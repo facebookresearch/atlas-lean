@@ -1,6 +1,6 @@
 # Expected sample size of the SPRT via Wald's equation and Kullback–Leibler divergence
 
-By Wald's equation, the expected stopping time of the sequential probability ratio test under either hypothesis equals the expected stopped log-likelihood ratio divided by the corresponding positive Kullback–Leibler divergence.
+For finite mean stopping times, Wald's equation divides the expected stopped log-likelihood ratio by the corresponding positive Kullback–Leibler divergence under the alternative, and divides its negative by the corresponding positive Kullback–Leibler divergence under the null.
 
 **Theorem.** Let $P_0, P_1$ be distinct mutually absolutely continuous probability measures such that the log-likelihood increment $Z_i = \ln(dP_1/dP_0)(X_i)$ is integrable under both $P_0$ and $P_1$, yielding finite positive Kullback–Leibler divergences
 
@@ -14,20 +14,22 @@ $$
 \mathbb{E}_1[N] = \frac{\mathbb{E}_1[\Lambda_N]}{D_{\mathrm{KL}}(P_1 \,\|\, P_0)}, \qquad \mathbb{E}_0[N] = \frac{-\mathbb{E}_0[\Lambda_N]}{D_{\mathrm{KL}}(P_0 \,\|\, P_1)}.
 $$
 
-In the zero-overshoot approximation where $\Lambda_N \in \{a, b\}$ with error rates $(\alpha, \beta)$, these specialize to
+Let $\alpha$ be the probability under $P_0$ of accepting $P_1$, and $\beta$ the probability under $P_1$ of accepting $P_0$. If $\Lambda_N\in\{a,b\}$ almost surely under $P_1$, the first equality below holds. If it does so almost surely under $P_0$, the second holds.
 
 $$
-\mathbb{E}_1[N] \approx \frac{(1 - \beta)b + \beta a}{D_{\mathrm{KL}}(P_1 \,\|\, P_0)}, \qquad \mathbb{E}_0[N] \approx \frac{-(1 - \alpha)a - \alpha b}{D_{\mathrm{KL}}(P_0 \,\|\, P_1)}.
+\mathbb{E}_1[N] = \frac{(1 - \beta)b + \beta a}{D_{\mathrm{KL}}(P_1 \,\|\, P_0)}, \qquad \mathbb{E}_0[N] = \frac{-(1 - \alpha)a - \alpha b}{D_{\mathrm{KL}}(P_0 \,\|\, P_1)}.
 $$
 
 **Derivation.** Under $P_j^{\otimes \mathbb{N}}$, the increments $Z_i$ are i.i.d., integrable, and $Z_k$ is independent of $\mathcal{F}_{k-1}$. Because $N$ is an $\mathbb{N}$-valued stopping time with finite mean, Wald's equation gives $\mathbb{E}_j[\Lambda_N] = \mathbb{E}_j[Z_1]\,\mathbb{E}_j[N]$. Since $P_0 \ne P_1$, both Kullback–Leibler divergences are strictly positive, allowing exact division.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Wald's sequential probability ratio test](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-time.md)
 - [Wald's equation](../../../../../../Probability/martingales/wald-s-equations/wald-s-equation/wald-equation.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Wald's sequential probability ratio test](../../../../../../Probability/hypothesis-testing/sequential-tests-and-quickest-change-detection/sprt-time.md)
 - [Wald's equation](../../../../../../Probability/martingales/wald-s-equations/wald-s-equation/wald-equation.md)
