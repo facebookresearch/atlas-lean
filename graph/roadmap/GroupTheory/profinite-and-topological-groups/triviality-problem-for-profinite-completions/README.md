@@ -11,3 +11,7 @@ Undecidability of the existence of finite quotients of finitely presented groups
 - [Profinite completions do not detect solvability of the conjugacy problem](profinitely-isomorphic-pair-unsolvable-conjugacy.md)
 - [Triviality is undecidable for super-perfect groups with compact classifying space and no finite quotients](triviality-undecidable-groups-without-finite-quotients.md)
 - [Whether an inclusion of finitely presented residually finite groups induces an isomorphism of profinite completions is undecidable](profinite-isomorphism-of-inclusions-undecidable.md)
+- [Fibre product of a group surjection](fibre-product-of-surjection.md)
+- [A diagonal kernel element has its centralizer in the fibre product](diagonal-kernel-centralizer.md)
+- [A fibre-product conjugacy test for quotient triviality](fibre-product-conjugacy-test.md)
+- [An undecidable quotient word problem forces undecidable fibre-product conjugacy](quotient-word-to-fibre-conjugacy.md)
