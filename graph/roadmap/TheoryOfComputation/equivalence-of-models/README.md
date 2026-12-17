@@ -17,6 +17,8 @@ Register (URM), counter and RAM machines, and theorems that Turing machines and 
 - [Cellular automata](cellular-automata/README.md)
 - [Computable predicates are decidable by multi-tape machines](tm2-decidable-implies-multi-tape-decidab.md)
 - [Recognizable predicates are recognizable by multi-tape machines](tm2-recognizable-implies-multi-tape-reco.md)
+- [Primitive recursive functions](primitive-recursive-functions.md)
+- [Partial recursive functions](partial-recursive-functions.md)
 - [Every partial recursive function is URM-computable](partrec-to-urm.md)
 - [RAM machines compute exactly the computable predicates](ram-decidable-iff-computable-pred.md)
 - [P systems with array insertion](p-systems-with-array-insertion/README.md)
