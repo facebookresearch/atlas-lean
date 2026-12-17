@@ -123,7 +123,8 @@ theorem isLE_totalRightDerived_homotopy_of_isGrothendieckAbelian
       (Q.objPreimage K) b inferInstance
   exact DerivedCategory.TStructure.t.isLE_of_iso (T.mapIso e) (b + (d : ℤ))
 
-local notation "T" => (F.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived
+local notation "T" => CategoryTheory.Functor.totalRightDerived
+  (F.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh)
   DerivedCategory.Qh (HomotopyCategory.quasiIso C (.up ℤ))
 
 /-- A uniform ordinary bound d≤3 kills H³ and H⁴ of the actual total right
@@ -132,15 +133,15 @@ theorem isZero_homology_three_and_four_totalRightDerived_truncLE_shift_two
     (d : ℕ) (hF : FunctorFamily.VanishesAbove F.rightDerived d)
     (X : DerivedCategory C) (hd : d ≤ 3) :
     IsZero ((DerivedCategory.homologyFunctor D 3).obj
-      (T.obj ((DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)))) ∧
+      ((T).obj ((DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)))) ∧
     IsZero ((DerivedCategory.homologyFunctor D 4).obj
-      (T.obj ((DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)))) := by
+      ((T).obj ((DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)))) := by
   let K := (DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)
   have hK : K.IsLE (-1) := inferInstance
-  letI : (T.obj K).IsLE (-1 + (d : ℤ)) :=
+  letI : ((T).obj K).IsLE (-1 + (d : ℤ)) :=
     F.isLE_totalRightDerived_homotopy_of_isGrothendieckAbelian d hF K (-1) hK
-  exact ⟨DerivedCategory.isZero_of_isLE (T.obj K) (-1 + (d : ℤ)) 3 (by omega),
-    DerivedCategory.isZero_of_isLE (T.obj K) (-1 + (d : ℤ)) 4 (by omega)⟩
+  exact ⟨DerivedCategory.isZero_of_isLE ((T).obj K) (-1 + (d : ℤ)) 3 (by omega),
+    DerivedCategory.isZero_of_isLE ((T).obj K) (-1 + (d : ℤ)) 4 (by omega)⟩
 
 /-- A uniform ordinary bound d≤4 kills H⁴ of the actual total right-derived
 functor on τ≤−1(X[2]); degree three can be the upper endpoint. -/
@@ -148,11 +149,11 @@ theorem isZero_homology_four_totalRightDerived_truncLE_shift_two
     (d : ℕ) (hF : FunctorFamily.VanishesAbove F.rightDerived d)
     (X : DerivedCategory C) (hd : d ≤ 4) :
     IsZero ((DerivedCategory.homologyFunctor D 4).obj
-      (T.obj ((DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)))) := by
+      ((T).obj ((DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)))) := by
   let K := (DerivedCategory.TStructure.t.truncLE (-1)).obj (X⟦(2 : ℤ)⟧)
   have hK : K.IsLE (-1) := inferInstance
-  letI : (T.obj K).IsLE (-1 + (d : ℤ)) :=
+  letI : ((T).obj K).IsLE (-1 + (d : ℤ)) :=
     F.isLE_totalRightDerived_homotopy_of_isGrothendieckAbelian d hF K (-1) hK
-  exact DerivedCategory.isZero_of_isLE (T.obj K) (-1 + (d : ℤ)) 4 (by omega)
+  exact DerivedCategory.isZero_of_isLE ((T).obj K) (-1 + (d : ℤ)) 4 (by omega)
 
 end CategoryTheory.Functor

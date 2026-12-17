@@ -80,14 +80,14 @@ theorem rightDerivedExactSourceMap_toRightDerivedZero_app (X : A) :
         F.rightDerivedZeroIsoSelf.hom.app (S.obj X) = α.app X := by
       change (α.app X ≫ F.rightDerivedZeroIsoSelf.inv.app (S.obj X)) ≫
         F.rightDerivedZeroIsoSelf.hom.app (S.obj X) = α.app X
-      simp only [Category.assoc, NatIso.inv_hom_id_app, Category.comp_id]
+      simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
     _ = (P.toRightDerivedZero.app X ≫
         (rightDerivedExactSourceMap S P F α 0).app X) ≫
         F.rightDerivedZeroIsoSelf.hom.app (S.obj X) := by
       rw [Category.assoc, h]
       change α.app X = P.rightDerivedZeroIsoSelf.inv.app X ≫
         (P.rightDerivedZeroIsoSelf.hom.app X ≫ α.app X)
-      simp only [← Category.assoc, NatIso.inv_hom_id_app, Category.id_comp]
+      simp only [← Category.assoc, Iso.inv_hom_id_app, Category.id_comp]
 
 /-- The normalized degree-zero map determines the entire source comparison morphism. -/
 theorem exactSourceDeltaMap_unique

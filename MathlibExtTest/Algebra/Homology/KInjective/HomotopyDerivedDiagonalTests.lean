@@ -14,6 +14,7 @@ Authors: Toskua
 
 module
 
+public import Mathlib.CategoryTheory.Abelian.Basic
 import MathlibExt.Algebra.Homology.KInjective.HomotopyRightDerivedTriangulated
 import MathlibExt.Algebra.Homology.ZeroDifferentialHomology
 import MathlibExtTest.Algebra.Homology.KInjective.UnboundedIntegerComplex
@@ -166,7 +167,7 @@ private theorem factory_model_map :
     (fun a : K ⟶ (CochainComplex.kInjectiveResolutionFunctor C).obj K =>
       (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map a)
     ((CochainComplex.kInjectiveResolutionInclusion C).naturality diagonalMap)
-  simpa only [Functor.map_comp, Functor.id_map, ← factory_comparison] using h.symm
+  simpa only [Functor.map_comp, Functor.id_map, ← factory_comparison, K, X, f] using h.symm
 
 private abbrev RF : DerivedCategory C ⥤ HC :=
   HomotopyCategory.KInjectiveResolution.totalRightDerived C (𝟭 HC)
@@ -416,7 +417,7 @@ example (g : model.obj ⟶ model.obj)
     (hg : packagedArrow.w.left ≫ g = f ≫ packagedArrow.w.right) : g = modelMap.hom :=
   HomotopyCategory.KInjectiveResolution.lift_unique C f g (by
     change q ≫ g = f ≫ q
-    simpa only [packaged_left, packaged_right] using hg)
+    simpa only [packaged_left, packaged_right, Arrow.mk, X, K] using hg)
 
 example : (HomotopyCategory.KInjectiveResolution.toDerived C).map modelMap ≠ 0 :=
   localized_modelMap_nonzero
@@ -444,6 +445,8 @@ end HomotopyDerivedDiagonalTests
 universe wD w vH uH v u
 
 namespace HomotopyCategory.KInjectiveResolution
+
+open CategoryTheory CategoryTheory.Limits
 
 variable (C : Type u) [Category.{v} C] [Abelian C]
   [IsGrothendieckAbelian.{w} C] [HasDerivedCategory.{wD} C]

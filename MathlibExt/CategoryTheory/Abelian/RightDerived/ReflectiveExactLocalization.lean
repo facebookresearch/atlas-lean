@@ -31,7 +31,7 @@ original counit identifies `R ⋙ L` with the identity functor on `D`.
 
 @[expose] public noncomputable section
 
-open CategoryTheory.Limits
+open CategoryTheory.Limits CategoryTheory.Functor
 
 universe uC vC uE vE uD vD
 

@@ -52,7 +52,7 @@ def cochainTotalDerivedSectionsIso :
 /-- The comparison preserves the native cochain unit and the actual homotopy unit. -/
 theorem cochainTotalDerivedSectionsIso_unit :
     cochainTermwiseToTotal J A ≫
-        whiskerLeft DerivedCategory.Q (cochainTotalDerivedSectionsIso J A).hom =
+        Functor.whiskerLeft DerivedCategory.Q (cochainTotalDerivedSectionsIso J A).hom =
       (globalSections J A).cochainUnitOfHomotopy (totalDerivedSections J A)
         (((globalSections J A).mapHomotopyCategory (.up ℤ) ⋙
           DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
@@ -67,7 +67,7 @@ theorem cochainTotalDerivedSectionsIso_unit_app (K : CochainComplex (Sheaf J A) 
         (((globalSections J A).mapHomotopyCategory (.up ℤ) ⋙
           DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
           (HomotopyCategory.quasiIso (Sheaf J A) (.up ℤ)))).app K := by
-  simpa only [NatTrans.comp_app, whiskerLeft_app] using
+  simpa only [NatTrans.comp_app, Functor.whiskerLeft_app] using
     congr_app (cochainTotalDerivedSectionsIso_unit J A) K
 
 /-- On an original bounded-below complex, the comparison recovers the existing sections unit. -/

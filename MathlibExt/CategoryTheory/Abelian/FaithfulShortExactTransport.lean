@@ -111,9 +111,14 @@ theorem rightDerivedConnecting_conjugate [HasInjectiveResolutions E]
           (T.rightDerived (q + 1)).map e.hom.hom.τ₁ := by
   have h₃ : e.hom.hom.τ₃ ≫ e.inv.hom.τ₃ = 𝟙 _ :=
     congrArg (fun φ : S ⟶ S => φ.hom.τ₃) e.hom_inv_id
+  have h := (Functor.rightDerivedConnecting T q).naturality e.hom
+  change (T.rightDerived q).map e.hom.hom.τ₃ ≫
+      (Functor.rightDerivedConnecting T q).app S' =
+    (Functor.rightDerivedConnecting T q).app S ≫
+      (T.rightDerived (q + 1)).map e.hom.hom.τ₁ at h
   apply (cancel_epi ((T.rightDerived q).map e.hom.hom.τ₃)).mp
   simpa only [← Category.assoc, ← Functor.map_comp, h₃, Functor.map_id,
-    Category.id_comp] using (Functor.rightDerivedConnecting T q).naturality e.hom
+    Category.id_comp] using h
 
 /-- An isomorphism `e : S ≅ S'` of short exact sequences conjugates the ordinary
 left-derived boundary in degree `q` by `L_(q+1) T(e₃⁻¹)` and `L_q T(e₁)`. -/

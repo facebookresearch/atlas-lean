@@ -54,9 +54,15 @@ theorem toRightDerivedZero_comp_rightDerivedCompIso_hom_app (X : C) :
     change (I.toRightDerivedZero' (F ⋙ G) ≫ ((K.sc 0).mapCyclesIso G).hom) ≫
         G.map (K.sc 0).iCycles = G.map (I.toRightDerivedZero' F) ≫ G.map (K.sc 0).iCycles
     calc
-      _ = I.toRightDerivedZero' (F ⋙ G) ≫ ((K.sc 0).map G).iCycles := by
+      (I.toRightDerivedZero' (F ⋙ G) ≫ ((K.sc 0).mapCyclesIso G).hom) ≫
+          G.map (K.sc 0).iCycles =
+        I.toRightDerivedZero' (F ⋙ G) ≫ ((K.sc 0).map G).iCycles := by
         rw [Category.assoc, ShortComplex.mapCyclesIso_hom_iCycles]
-      _ = (F ⋙ G).map (I.ι.f 0) := I.toRightDerivedZero'_comp_iCycles (F ⋙ G)
+      _ = (F ⋙ G).map (I.ι.f 0) := by
+        simpa only [K, HomologicalComplex.iCycles, HomologicalComplex.sc,
+          HomologicalComplex.shortComplexFunctor, HomologicalComplex.shortComplexFunctor',
+          Functor.mapHomologicalComplex, ShortComplex.map, Functor.comp_obj,
+          Functor.comp_map] using I.toRightDerivedZero'_comp_iCycles (F ⋙ G)
       _ = G.map (F.map (I.ι.f 0)) := rfl
       _ = G.map (I.toRightDerivedZero' F ≫ K.iCycles 0) :=
         congrArg (fun f => G.map f) (I.toRightDerivedZero'_comp_iCycles F).symm
@@ -68,8 +74,12 @@ theorem toRightDerivedZero_comp_rightDerivedCompIso_hom_app (X : C) :
       ((K.sc 0).mapHomologyIso G).hom = _
     rw [ShortComplex.homologyπ_comp_mapHomologyIso_hom,
       ← Category.assoc, hcycles, ← G.map_comp]
+    rfl
   rw [I.toRightDerivedZero_eq (F ⋙ G), rightDerivedCompIso_hom_app F G 0 X,
     I.toRightDerivedZero_eq F]
+  dsimp only [HomologicalComplex.mapHomologyFunctorIso, NatIso.ofComponents]
+  simp only [CochainComplex.isoHomologyπ₀, HomologicalComplex.isoHomologyπ_hom,
+    Category.assoc]
   change I.toRightDerivedZero' (F ⋙ G) ≫
       (((F ⋙ G).mapHomologicalComplex (.up ℕ)).obj I.cocomplex).homologyπ 0 ≫
         (I.isoRightDerivedObj (F ⋙ G) 0).inv ≫
