@@ -20,7 +20,7 @@ For the converse, the fundamental-domain theorem gives every base point a repres
 
 ## Expansion
 
-Relate the ordered endpoint pair to its primitive hyperbolic conjugacy class, and distinguish the least positive period from the period of a multiple traversal. For density, approximate the position of the frame as well as its endpoints. For the forward limit set, use the compact truncation and the future endpoint alone.
+For density, show that periodic oriented unit vectors approximate an arbitrary frame in both its ordered endpoints and its position along the lifted geodesic. For the forward limit set, pass from the compact base truncation to the compact set of frames over it. Show that a noncuspidal future endpoint forces visits to this set at arbitrarily late times, yielding a convergent subsequence, whereas a cuspidal future endpoint forces eventual departure from every compact set. Neither implication should assume anything about the past endpoint.
 
 ## Depends on
 
@@ -29,8 +29,13 @@ Relate the ordered endpoint pair to its primitive hyperbolic conjugacy class, an
 
 ## Proof depends on
 
+
 - [Euler–Lagrange for the ordinary continued fraction](../../../NumberTheory/continued-fractions-expansions/part-01/periodic-continued-fractions/continued-fraction-eventually-periodic-i.md)
 - [Fundamental domain of the modular group](../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/exists-smul-mem-half-open-and-eq.md)
+- [Quadratic endpoint criterion for modular geodesic periodicity](quadratic-endpoints-periodicity.md)
+- [Positive return times are multiples of the primitive period](modular-geodesic-return-times.md)
+- [Ordered quadratic endpoints and primitive hyperbolic classes](ordered-ends-primitive-classes.md)
+- [Compactness of the modular surface outside the open cusp](compact-modular-cusp-truncation.md)
 
 ## Sources
 
