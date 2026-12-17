@@ -13,4 +13,4 @@ So exhaustive search through $Q$ for such a $p$, followed by a search through $Q
 
 ## Sources
 
-- T. M. Chan and Q. He, "Reducing 3SUM to Convolution-3SUM", Symposium on Simplicity in Algorithms (SOSA), 2020, Section 5, "Still faster derandomization" (authors' PDF, p. 6), <https://people.csail.mit.edu/virgi/6.s078/papers/sosa3sum.pdf>.
+- T. M. Chan and Q. He, "Reducing 3SUM to Convolution-3SUM", Symposium on Simplicity in Algorithms (SOSA), 2020, Section 5, "Still faster derandomization" (p. 6 of the published version; the link is an open copy of it), <https://people.csail.mit.edu/virgi/6.s078/papers/sosa3sum.pdf>.
