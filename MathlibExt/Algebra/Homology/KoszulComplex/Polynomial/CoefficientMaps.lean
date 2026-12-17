@@ -236,7 +236,7 @@ theorem polynomialCoefficientBaseMap_intLinear_id (n : ℕ) :
     (polynomialCoefficientBaseMap (I := I) (RingHom.id R) n).toIntLinearMap =
       (LinearMap.id : Module.End ℤ ((Set.powersetCard I n →₀ MvPolynomial I R))) := by
   apply LinearMap.ext; intro c
-  have h := AddMonoidHom.congr_fun (polynomialCoefficientBaseMap_id (R := R) (I := I) n) c
+  have h := congrArg (fun g => g c) (polynomialCoefficientBaseMap_id (R := R) (I := I) n)
   exact h
 
 /-- Underlying module maps retain source-first coefficient composition. -/
@@ -245,7 +245,7 @@ theorem polynomialCoefficientBaseMap_intLinear_comp (f : R →+* S) (g : S →+*
       (polynomialCoefficientBaseMap g n).toIntLinearMap.comp
         (polynomialCoefficientBaseMap f n).toIntLinearMap := by
   apply LinearMap.ext; intro c
-  exact (AddMonoidHom.congr_fun (polynomialCoefficientBaseMap_comp f g n) c).symm
+  exact (congrArg (fun g => g c) (polynomialCoefficientBaseMap_comp f g n)).symm
 
 /-- The literal coefficient-ring endomorphisms act in the native underlying module-end ring. -/
 theorem polynomialCoefficientBaseMap_intLinear_mul (f g : R →+* R) (n : ℕ) :
