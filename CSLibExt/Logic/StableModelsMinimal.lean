@@ -114,15 +114,17 @@ private theorem example_minimal_one : Minimal exampleProgram.IsModel ({1} : Set 
   have h2 : 2 ∉ K := fun h => by simpa using hK1 h
   exact Set.singleton_subset_iff.mpr (((example_model_iff K).1 hK).2 h2)
 
+/-- A model of `exampleProgram` that does not contain `1` contains both `0` and `2`. -/
+private theorem example_pair_subset_of_not_one {K : Set ℕ} (hK : exampleProgram.IsModel K)
+    (h1 : 1 ∉ K) : ({0, 2} : Set ℕ) ⊆ K := by
+  obtain ⟨zero_of_not_one, one_of_not_two⟩ := (example_model_iff K).1 hK
+  exact Set.pair_subset (zero_of_not_one h1) (Classical.byContradiction (mt one_of_not_two h1))
+
 private theorem example_minimal_pair : Minimal exampleProgram.IsModel ({0, 2} : Set ℕ) := by
   refine ⟨(example_model_iff _).2 (by simp), ?_⟩
   intro K hK hK02
   have h1 : 1 ∉ K := fun h => by simpa using hK02 h
-  have h0 : 0 ∈ K := ((example_model_iff K).1 hK).1 h1
-  have h2 : 2 ∈ K := by
-    by_contra h2
-    exact h1 (((example_model_iff K).1 hK).2 h2)
-  exact Set.insert_subset_iff.mpr ⟨h0, Set.singleton_subset_iff.mpr h2⟩
+  exact example_pair_subset_of_not_one hK h1
 
 private theorem example_derive_one (S : Finset ℕ) :
     Cslib.Algorithms.SAT.Horn.derive
@@ -130,12 +132,19 @@ private theorem example_derive_one (S : Finset ℕ) :
   ext x
   simp [mem_derive_reduct_iff, exampleProgram, eq_comm]
 
+/-- If `Horn.derive R S = T` for every `S`, the Horn closure of `R` from `∅` is `T`. -/
+private theorem close_empty_of_derive_const {R : Cslib.Logic.LegacyPL.CNF} {T : Finset ℕ}
+    (hR : ∀ S, Cslib.Algorithms.SAT.Horn.derive R S = T) :
+    Cslib.Algorithms.SAT.Horn.close R ∅ = T := by
+  refine Finset.Subset.antisymm ?_ ?_
+  · exact Cslib.Algorithms.SAT.Horn.close_subset (Finset.empty_subset T)
+      (by simp only [hR, Finset.Subset.refl])
+  · simpa only [hR] using Cslib.Algorithms.SAT.Horn.derive_close_subset R ∅
+
 private theorem example_stable_one :
     IsStableModel exampleProgram.toStableModelInstance ({1} : Finset ℕ) := by
   unfold IsStableModel
-  rw [Cslib.Algorithms.SAT.Horn.close.eq_1, example_derive_one, ite_eq_right (by decide)]
-  simp only [Finset.empty_union]
-  rw [Cslib.Algorithms.SAT.Horn.close.eq_1, example_derive_one, ite_eq_left (by decide)]
+  exact close_empty_of_derive_const example_derive_one
 
 private theorem example_derive_pair (S : Finset ℕ) :
     Cslib.Algorithms.SAT.Horn.derive
@@ -145,26 +154,15 @@ private theorem example_derive_pair (S : Finset ℕ) :
 
 private theorem example_not_stable_pair :
     ¬IsStableModel exampleProgram.toStableModelInstance ({0, 2} : Finset ℕ) := by
-  have hc : Cslib.Algorithms.SAT.Horn.close
-      (reduct exampleProgram.toStableModelInstance {0, 2}) ∅ = {0} := by
-    rw [Cslib.Algorithms.SAT.Horn.close.eq_1, example_derive_pair,
-      ite_eq_right (by decide)]
-    simp only [Finset.empty_union]
-    rw [Cslib.Algorithms.SAT.Horn.close.eq_1, example_derive_pair,
-      ite_eq_left (by decide)]
-  simpa only [IsStableModel, hc] using (by decide : ({0} : Finset ℕ) ≠ {0, 2})
+  simpa only [IsStableModel, close_empty_of_derive_const example_derive_pair] using
+    (by decide : ({0} : Finset ℕ) ≠ {0, 2})
 
 private theorem example_minimal_models (I : Set ℕ) (hI : Minimal exampleProgram.IsModel I) :
     I = {1} ∨ I = {0, 2} := by
   by_cases h1 : 1 ∈ I
   · have hsub : ({1} : Set ℕ) ⊆ I := Set.singleton_subset_iff.mpr h1
     exact Or.inl ((hI.2 example_minimal_one.1 hsub).antisymm hsub)
-  · have h0 : 0 ∈ I := ((example_model_iff I).1 hI.1).1 h1
-    have h2 : 2 ∈ I := by
-      by_contra h2
-      exact h1 (((example_model_iff I).1 hI.1).2 h2)
-    have hsub : ({0, 2} : Set ℕ) ⊆ I :=
-      Set.insert_subset_iff.mpr ⟨h0, Set.singleton_subset_iff.mpr h2⟩
+  · have hsub : ({0, 2} : Set ℕ) ⊆ I := example_pair_subset_of_not_one hI.1 h1
     exact Or.inr ((hI.2 example_minimal_pair.1 hsub).antisymm hsub)
 
 /-- Every stable model of a finite ground normal logic program is an inclusion-minimal model

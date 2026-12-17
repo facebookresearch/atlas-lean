@@ -47,28 +47,29 @@ private theorem last_block {N : ℕ} (π : Equiv.Perm (Fin (N + 1))) (h : IsGood
       set i0 : Fin (N+1) := ⟨N - (e+1), by omega⟩ with hi0
       have hplus : (π ⟨N - e, by omega⟩ : Fin (N+1)).val = c + e := IH e (by omega) (by omega)
       set a : ℕ := (π i0).val with ha
+      set q : Fin (N+1) := π.symm ⟨c + e + 1, by omega⟩ with hq
+      have hqv : (π q).val = c + e + 1 := by rw [hq]; simp
+      have hqi : a ≠ c + e + 1 → q.val < i0.val := by
+        intro hac
+        have hne : q ≠ i0 := by intro heq; rw [heq] at hqv; omega
+        have hlt2 : q.val < N - e := by
+          by_contra hge2
+          push Not at hge2
+          have hIHq := IH (N - q.val) (by omega) (by omega)
+          have hqq : (⟨N - (N - q.val), by omega⟩ : Fin (N+1)) = q := by ext; simp; omega
+          rw [hqq] at hIHq
+          omega
+        have hnev : q.val ≠ i0.val := fun hh => hne (Fin.ext hh)
+        have hi0v : i0.val = N - (e+1) := by rw [hi0]
+        omega
+      have hik : i0.val < (⟨N - e, by omega⟩ : Fin (N+1)).val := by
+        simp only [hi0, Fin.val_mk]; omega
       have hge : c ≤ a := by
         by_contra hlt
         push Not at hlt
-        set p : Fin (N+1) := π.symm ⟨c + e + 1, by omega⟩ with hp
-        have hpv : (π p).val = c + e + 1 := by rw [hp]; simp
-        have hpi : p.val < i0.val := by
-          have hne : p ≠ i0 := by intro heq; rw [heq] at hpv; omega
-          have hlt2 : p.val < N - e := by
-            by_contra hge2
-            push Not at hge2
-            have hIHp := IH (N - p.val) (by omega) (by omega)
-            have hpp : (⟨N - (N - p.val), by omega⟩ : Fin (N+1)) = p := by ext; simp; omega
-            rw [hpp] at hIHp
-            omega
-          have hnev : p.val ≠ i0.val := fun hh => hne (Fin.ext hh)
-          have hi0v : i0.val = N - (e+1) := by rw [hi0]
-          omega
         have e1 : (π i0).val < (π ⟨N - e, by omega⟩ : Fin (N+1)).val := by rw [hplus, ← ha]; omega
-        have e2 : (π ⟨N - e, by omega⟩ : Fin (N+1)).val < (π p).val := by rw [hplus, hpv]; omega
-        have hik : i0.val < (⟨N - e, by omega⟩ : Fin (N+1)).val := by
-          simp only [hi0, Fin.val_mk]; omega
-        exact h312 p i0 ⟨N - e, by omega⟩ hpi hik ⟨e1, e2⟩
+        have e2 : (π ⟨N - e, by omega⟩ : Fin (N+1)).val < (π q).val := by rw [hplus, hqv]; omega
+        exact h312 q i0 ⟨N - e, by omega⟩ (hqi (by omega)) hik ⟨e1, e2⟩
       have hge2 : c + e + 1 ≤ a := by
         rcases Nat.lt_or_ge a (c + e + 1) with hlt | hge3
         · exfalso
@@ -85,25 +86,9 @@ private theorem last_block {N : ℕ} (π : Equiv.Perm (Fin (N + 1))) (h : IsGood
       have hle : a ≤ c + e + 1 := by
         by_contra hgt
         push Not at hgt
-        set q : Fin (N+1) := π.symm ⟨c + e + 1, by omega⟩ with hq
-        have hqv : (π q).val = c + e + 1 := by rw [hq]; simp
-        have hqi : q.val < i0.val := by
-          have hne : q ≠ i0 := by intro heq; rw [heq] at hqv; omega
-          have hlt2 : q.val < N - e := by
-            by_contra hge2
-            push Not at hge2
-            have hIHq := IH (N - q.val) (by omega) (by omega)
-            have hqq : (⟨N - (N - q.val), by omega⟩ : Fin (N+1)) = q := by ext; simp; omega
-            rw [hqq] at hIHq
-            omega
-          have hnev : q.val ≠ i0.val := fun hh => hne (Fin.ext hh)
-          have hi0v : i0.val = N - (e+1) := by rw [hi0]
-          omega
         have f1 : (π ⟨N - e, by omega⟩ : Fin (N+1)).val < (π q).val := by rw [hplus, hqv]; omega
         have f2 : (π q).val < (π i0).val := by rw [hqv, ← ha]; omega
-        have hik : i0.val < (⟨N - e, by omega⟩ : Fin (N+1)).val := by
-          simp only [hi0, Fin.val_mk]; omega
-        exact h231 q i0 ⟨N - e, by omega⟩ hqi hik ⟨f1, f2⟩
+        exact h231 q i0 ⟨N - e, by omega⟩ (hqi (by omega)) hik ⟨f1, f2⟩
       change a = c + (e + 1)
       omega
 
@@ -149,6 +134,27 @@ private lemma buildPerm_ge {m L : ℕ} (ρ : Equiv.Perm (Fin m)) (x : Fin (m + L
   have hn : ¬ x.val < m := by omega
   simp only [buildPerm, Equiv.coe_fn_mk, dite_eq_right hn]
 
+/-- If `i < j < k` in `Fin (m + L)` with `m ≤ k`, and `buildPerm m L ρ` sends `k` below `i`, then
+it sends `k` below `j` and `j` below `i`. -/
+private lemma buildPerm_tail_antitone {m L : ℕ} (ρ : Equiv.Perm (Fin m)) (i j k : Fin (m + L))
+    (hij : i.val < j.val) (hjk : j.val < k.val) (hkge : m ≤ k.val)
+    (hki : (buildPerm m L ρ k).val < (buildPerm m L ρ i).val) :
+    (buildPerm m L ρ k).val < (buildPerm m L ρ j).val ∧
+      (buildPerm m L ρ j).val < (buildPerm m L ρ i).val := by
+  have hkval : (buildPerm m L ρ k).val = 2*m + L - 1 - k.val := buildPerm_ge ρ k hkge
+  have hige : m ≤ i.val := by
+    by_contra hlt
+    push Not at hlt
+    have e1 : (buildPerm m L ρ i).val = (ρ ⟨i.val, hlt⟩).val := buildPerm_lt ρ i hlt
+    have e2 := (ρ ⟨i.val, hlt⟩).isLt
+    have := k.isLt
+    omega
+  have hjge : m ≤ j.val := by omega
+  have hival : (buildPerm m L ρ i).val = 2*m + L - 1 - i.val := buildPerm_ge ρ i hige
+  have hjval : (buildPerm m L ρ j).val = 2*m + L - 1 - j.val := buildPerm_ge ρ j hjge
+  have := i.isLt; have := j.isLt; have := k.isLt
+  omega
+
 private theorem buildPerm_good {m L : ℕ} (ρ : Equiv.Perm (Fin m)) (hρ : IsGood m ρ)
     (hL : L % 2 = 1) : IsGood (m + L) (buildPerm m L ρ) := by
   obtain ⟨hpar, h312, h231⟩ := hρ
@@ -166,19 +172,7 @@ private theorem buildPerm_good {m L : ℕ} (ρ : Equiv.Perm (Fin m)) (hρ : IsGo
       refine h312 ⟨i.val, hi⟩ ⟨j.val, hj⟩ ⟨k.val, hk⟩ hij hjk ?_
       rw [← buildPerm_lt ρ i hi, ← buildPerm_lt ρ j hj, ← buildPerm_lt ρ k hk]
       exact ⟨hjk', hki'⟩
-    · have hkge : m ≤ k.val := by omega
-      have hkval : (buildPerm m L ρ k).val = 2*m + L - 1 - k.val := buildPerm_ge ρ k hkge
-      have hige : m ≤ i.val := by
-        by_contra hlt
-        push Not at hlt
-        have e1 : (buildPerm m L ρ i).val = (ρ ⟨i.val, hlt⟩).val := buildPerm_lt ρ i hlt
-        have e2 := (ρ ⟨i.val, hlt⟩).isLt
-        have := k.isLt
-        omega
-      have hjge : m ≤ j.val := by omega
-      have hival : (buildPerm m L ρ i).val = 2*m + L - 1 - i.val := buildPerm_ge ρ i hige
-      have hjval : (buildPerm m L ρ j).val = 2*m + L - 1 - j.val := buildPerm_ge ρ j hjge
-      have := i.isLt; have := j.isLt; have := k.isLt
+    · obtain ⟨hkj, hji⟩ := buildPerm_tail_antitone ρ i j k hij hjk (by omega) hki'
       omega
   · intro i j k hij hjk ⟨hki', hij'⟩
     by_cases hk : k.val < m
@@ -187,19 +181,7 @@ private theorem buildPerm_good {m L : ℕ} (ρ : Equiv.Perm (Fin m)) (hρ : IsGo
       refine h231 ⟨i.val, hi⟩ ⟨j.val, hj⟩ ⟨k.val, hk⟩ hij hjk ?_
       rw [← buildPerm_lt ρ i hi, ← buildPerm_lt ρ j hj, ← buildPerm_lt ρ k hk]
       exact ⟨hki', hij'⟩
-    · have hkge : m ≤ k.val := by omega
-      have hkval : (buildPerm m L ρ k).val = 2*m + L - 1 - k.val := buildPerm_ge ρ k hkge
-      have hige : m ≤ i.val := by
-        by_contra hlt
-        push Not at hlt
-        have e1 : (buildPerm m L ρ i).val = (ρ ⟨i.val, hlt⟩).val := buildPerm_lt ρ i hlt
-        have e2 := (ρ ⟨i.val, hlt⟩).isLt
-        have := k.isLt
-        omega
-      have hjge : m ≤ j.val := by omega
-      have hival : (buildPerm m L ρ i).val = 2*m + L - 1 - i.val := buildPerm_ge ρ i hige
-      have hjval : (buildPerm m L ρ j).val = 2*m + L - 1 - j.val := buildPerm_ge ρ j hjge
-      have := i.isLt; have := j.isLt; have := k.isLt
+    · obtain ⟨hkj, hji⟩ := buildPerm_tail_antitone ρ i j k hij hjk (by omega) hki'
       omega
 
 private lemma block_val {N : ℕ} (π : Equiv.Perm (Fin (N + 1))) (h : IsGood (N + 1) π)
@@ -359,31 +341,8 @@ private lemma frontFixed_apply {N : ℕ} (b : Fin (N + 1)) (π : Equiv.Perm (Fin
 private lemma frontFixed_good {N : ℕ} (b : Fin (N + 1)) (π : Equiv.Perm (Fin (N + 1)))
     (h : IsGood (N + 1) π)
     (hπ : π (Fin.last N) = b) : IsGood b.val (frontFixed b π h hπ) := by
-  have hbN : b.val ≤ N := Nat.lt_succ_iff.mp b.isLt
-  obtain ⟨hpar, h312, h231⟩ := h
-  refine ⟨?_, ?_, ?_⟩
-  · intro i
-    have hlt : i.val < N + 1 := by have := i.isLt; omega
-    rw [frontFixed_apply b π ⟨hpar, h312, h231⟩ hπ i hlt]
-    exact hpar ⟨i.val, hlt⟩
-  · intro i j k hij hjk ⟨hjk', hki'⟩
-    have hli : i.val < N + 1 := by have := i.isLt; omega
-    have hlj : j.val < N + 1 := by have := j.isLt; omega
-    have hlk : k.val < N + 1 := by have := k.isLt; omega
-    rw [frontFixed_apply b π ⟨hpar, h312, h231⟩ hπ j hlj, frontFixed_apply b π ⟨hpar, h312, h231⟩ hπ
-        k hlk] at hjk'
-    rw [frontFixed_apply b π ⟨hpar, h312, h231⟩ hπ k hlk, frontFixed_apply b π ⟨hpar, h312, h231⟩ hπ
-        i hli] at hki'
-    exact h312 ⟨i.val, hli⟩ ⟨j.val, hlj⟩ ⟨k.val, hlk⟩ hij hjk ⟨hjk', hki'⟩
-  · intro i j k hij hjk ⟨hki', hij'⟩
-    have hli : i.val < N + 1 := by have := i.isLt; omega
-    have hlj : j.val < N + 1 := by have := j.isLt; omega
-    have hlk : k.val < N + 1 := by have := k.isLt; omega
-    rw [frontFixed_apply b π ⟨hpar, h312, h231⟩ hπ k hlk, frontFixed_apply b π ⟨hpar, h312, h231⟩ hπ
-        i hli] at hki'
-    rw [frontFixed_apply b π ⟨hpar, h312, h231⟩ hπ i hli, frontFixed_apply b π ⟨hpar, h312, h231⟩ hπ
-        j hlj] at hij'
-    exact h231 ⟨i.val, hli⟩ ⟨j.val, hlj⟩ ⟨k.val, hlk⟩ hij hjk ⟨hki', hij'⟩
+  subst hπ
+  exact frontPerm_good π h
 
 private lemma recon_last {N : ℕ} (b : Fin (N + 1)) (ρ : Equiv.Perm (Fin b.val))
     (hn : b.val + (N + 1 - b.val) = N + 1) :
@@ -404,21 +363,9 @@ private def fiberEquiv {N : ℕ} (b : Fin (N + 1)) (hb : (N - b.val) % 2 = 0) :
         (by have := Nat.lt_succ_iff.mp b.isLt; omega),
       recon_last b ρ.1 (by have := Nat.lt_succ_iff.mp b.isLt; omega)⟩⟩
   left_inv π := by
-    apply Subtype.ext
-    apply Equiv.ext
-    intro x
-    apply Fin.ext
-    have hπ := π.2.2
-    have hbN : b.val ≤ N := Nat.lt_succ_iff.mp b.isLt
-    by_cases hx : x.val < b.val
-    · rw [recon_lt _ _ _ x hx,
-        frontFixed_apply b π.1 π.2.1 hπ
-            ⟨x.val, by have := x.isLt; omega⟩ (by have := x.isLt; omega)]
-    · have hxge : b.val ≤ x.val := by omega
-      have hxN : x.val ≤ N := Nat.lt_succ_iff.mp x.isLt
-      have hlast : (π.1 (Fin.last N)).val = b.val := by rw [hπ]
-      rw [recon_ge _ _ _ x hxge, block_val π.1 π.2.1 x (by rw [hlast]; omega), hlast]
-      omega
+    obtain ⟨π, hg, hπ⟩ := π
+    subst hπ
+    exact Subtype.ext (recon_front π hg).symm
   right_inv ρ := by
     apply Subtype.ext
     apply Equiv.ext

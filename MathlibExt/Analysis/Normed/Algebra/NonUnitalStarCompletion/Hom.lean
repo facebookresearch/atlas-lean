@@ -87,14 +87,9 @@ noncomputable def fromCompletion
     nonUnitalCompletionStarRing_star_coe A a
   have hSmul : ∀ (r : R) (x : C), e (r • x) = r • e x := by
     intro r x
-    have hLeft : Continuous (fun x : C => e (r • x)) :=
-      he.comp (continuous_const_smul r)
-    have hRight : Continuous (fun x : C => r • e x) :=
-      (continuous_const_smul r).comp he
-    refine UniformSpace.Completion.induction_on
-      (α := A) (p := fun x : C => e (r • x) = r • e x) x
-      (isClosed_eq hLeft hRight) ?_
-    intro a
+    refine congrFun (UniformSpace.Completion.ext (α := A)
+      (he.comp (continuous_const_smul r)) ((continuous_const_smul r).comp he) fun a => ?_) x
+    show e (r • (a : C)) = r • e a
     rw [← hSmulCoe r a, hcoe (r • a), hcoe a]
     exact map_smul φ r a
   have hMul : ∀ x y : C, e (x * y) = e x * e y := by
@@ -111,14 +106,9 @@ noncomputable def fromCompletion
     exact map_mul φ a b
   have hStar : ∀ x : C, e (star x) = star (e x) := by
     intro x
-    have hLeft : Continuous (fun x : C => e (star x)) :=
-      he.comp continuous_star
-    have hRight : Continuous (fun x : C => star (e x)) :=
-      continuous_star.comp he
-    refine UniformSpace.Completion.induction_on
-      (α := A) (p := fun x : C => e (star x) = star (e x)) x
-      (isClosed_eq hLeft hRight) ?_
-    intro a
+    refine congrFun (UniformSpace.Completion.ext (α := A)
+      (he.comp continuous_star) (continuous_star.comp he) fun a => ?_) x
+    show e (star (a : C)) = star (e a)
     rw [hStarCoe a, hcoe (star a), hcoe a]
     exact map_star φ a
   exact
@@ -173,22 +163,9 @@ theorem fromCompletion_apply_coe
     let mC : DistribMulAction R C := inferInstance;
     letI : DistribMulAction R C := mC;
     fromCompletion φ hφ (a : C) = φ a := by
-  let C := UniformSpace.Completion A
-  let rC : NonUnitalNormedRing C := nonUnitalCompletionNormedRing A
-  let : NonUnitalNormedRing C := rC
-  let rS : StarRing C := nonUnitalCompletionStarRing A
-  let : StarRing C := rS
-  let mC : DistribMulAction R C := inferInstance
-  let : DistribMulAction R C := mC
-  let φa : A →+ B := AddMonoidHom.ofClass φ
-  have hφa : Continuous φa := hφ
-  let e : C →+ B := φa.extension hφa
-  have hFun : (fromCompletion φ hφ : C → B) = (e : C → B) :=
-    coe_fromCompletion φ hφ
-  change (fromCompletion φ hφ : C → B) (a : C) = φ a
-  calc
-    (fromCompletion φ hφ : C → B) (a : C) = e (a : C) := congrFun hFun (a : C)
-    _ = φ a := φa.extension_coe hφa a
+  intro C rC rS mC
+  exact (congrFun (coe_fromCompletion φ hφ) (a : C)).trans
+    ((AddMonoidHom.ofClass φ).extension_coe hφ a)
 
 /-- **Continuity of the extended star homomorphism.** Let a monoid `R` act distributively on a nonunital
 seminormed ring `A` with continuous ring involution and on a nonunital, possibly nonassociative ring
@@ -206,21 +183,9 @@ theorem continuous_fromCompletion
     let mC : DistribMulAction R C := inferInstance;
     letI : DistribMulAction R C := mC;
     Continuous (fromCompletion φ hφ : C → B) := by
-  let C := UniformSpace.Completion A
-  let rC : NonUnitalNormedRing C := nonUnitalCompletionNormedRing A
-  let : NonUnitalNormedRing C := rC
-  let rS : StarRing C := nonUnitalCompletionStarRing A
-  let : StarRing C := rS
-  let mC : DistribMulAction R C := inferInstance
-  let : DistribMulAction R C := mC
-  let φa : A →+ B := AddMonoidHom.ofClass φ
-  have hφa : Continuous φa := hφ
-  let e : C →+ B := φa.extension hφa
-  have hFun : (fromCompletion φ hφ : C → B) = (e : C → B) :=
-    coe_fromCompletion φ hφ
-  change Continuous (fromCompletion φ hφ : C → B)
-  rw [hFun]
-  exact φa.continuous_extension hφa
+  intro C rC rS mC
+  rw [coe_fromCompletion]
+  exact (AddMonoidHom.ofClass φ).continuous_extension hφ
 
 /-- **Uniqueness of the completion star homomorphism.** Let a monoid `R` act distributively on a
 nonunital seminormed ring `A` with continuous ring involution and on a nonunital, possibly

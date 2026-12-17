@@ -16,9 +16,12 @@ import MathlibExt.InformationTheory.HammingBallVolume
 /-!
 # Constant-weight slices of translates of a code
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §7.6, Exercise 7.18, p. 157.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §7.6, Exercise 7.18, p. 157, suggests translation and asks for the
+asymptotic rate $R+H_q(\lambda)-1-o(1)$ for $(\rho,L)$-(average) list decoding at
+$\rho<\lambda\le1-1/q$. Here the finite slice count and explicit rate loss are proved for
+ordinary lists; no average-radius result is claimed.
 -/
 
 namespace MathlibExt.Combinatorics.Coding.ListDecoding

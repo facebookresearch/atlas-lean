@@ -242,29 +242,41 @@ theorem weight_eq (X : V) (e : G.Edge) :
   · rw [visit_eq, ite_eq_right fun h => hc h.symm, ite_eq_right hc, Finset.sum_mul, add_zero]
     exact Finset.sum_congr rfl fun Y _ => by ring
 
+/-- At an admixture node `X` with parents `A ≠ B` the two admixture proportions are
+complementary: `prop X B = 1 - prop X A`. -/
+theorem prop_eq_one_sub_of_parents_eq_pair {X A B : V} (hX : G.parents X = {A, B})
+    (hAB : A ≠ B) : G.prop X B = 1 - G.prop X A := by
+  have hXr : X ≠ G.root := by
+    rintro rfl
+    exact Finset.insert_ne_empty A {B} (hX.symm.trans G.parents_root)
+  have hsum := G.sum_prop X hXr
+  rw [hX, Finset.sum_pair hAB] at hsum
+  linarith
+
 /-- The recursion at an admixture node `X` with parents `A ≠ B`: with `α = prop X A`,
 `w X = α w A + (1 - α) w B + w₀`, where `w₀` puts weight `α` on the edge `(X, A)`,
 `1 - α` on `(X, B)` and `0` elsewhere. -/
 theorem weight_admixture {X A B : V} (hX : G.parents X = {A, B}) (hAB : A ≠ B) :
     G.weight X = G.prop X A • G.weight A + (1 - G.prop X A) • G.weight B +
       fun e => if e.1.1 = X then G.prop X e.1.2 else 0 := by
-  have hXr : X ≠ G.root := by
-    rintro rfl
-    exact Finset.insert_ne_empty A {B} (hX.symm.trans G.parents_root)
-  have hsum := G.sum_prop X hXr
-  rw [hX, Finset.sum_pair hAB] at hsum
   funext e
   rw [weight_eq, hX, Finset.sum_pair hAB]
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-  rw [show G.prop X B = 1 - G.prop X A by linarith]
+  rw [G.prop_eq_one_sub_of_parents_eq_pair hX hAB]
+
+omit [DecidableEq V] in
+/-- At a tree node `X` with the single parent `Y` the admixture proportion is `prop X Y = 1`. -/
+private theorem prop_eq_one_of_parents_eq_singleton {X Y : V} (hX : G.parents X = {Y}) :
+    G.prop X Y = 1 := by
+  have hXr : X ≠ G.root := by
+    rintro rfl
+    simp [G.parents_root] at hX
+  simpa [hX] using G.sum_prop X hXr
 
 /-- The recursion at a tree node `X` with the single parent `Y`: `w X = w Y + 1_{(X, Y)}`. -/
 theorem weight_tree {X Y : V} (hX : G.parents X = {Y}) :
     G.weight X = G.weight Y + fun e => if e.1.1 = X then 1 else 0 := by
-  have hXr : X ≠ G.root := by
-    rintro rfl
-    simp [G.parents_root] at hX
-  have h1 : G.prop X Y = 1 := by simpa [hX] using G.sum_prop X hXr
+  have h1 := G.prop_eq_one_of_parents_eq_singleton hX
   funext e
   rw [weight_eq, hX, Finset.sum_singleton, h1, one_mul]
   simp only [Pi.add_apply]
@@ -438,6 +450,18 @@ theorem weight_eq_sum_paths (X : V) (e : G.Edge) :
 /-- The graph is a tree: no node has two parents. -/
 def IsTree : Prop := ∀ X, (G.parents X).card ≤ 1
 
+omit [DecidableEq V] in
+/-- On a tree every non-root node `X` has a single parent `Y`, with `prop X Y = 1`. -/
+private theorem IsTree.exists_parents_eq_singleton {G : AdmixtureGraph V} (hG : G.IsTree)
+    {X : V} (hX : X ≠ G.root) : ∃ Y, G.parents X = {Y} ∧ G.prop X Y = 1 := by
+  have hcard : (G.parents X).card = 1 := by
+    rcases G.card_parents X hX with h | h
+    · exact h
+    · have := hG X
+      omega
+  obtain ⟨Y, hY⟩ := Finset.card_eq_one.mp hcard
+  exact ⟨Y, hY, G.prop_eq_one_of_parents_eq_singleton hY⟩
+
 /-- On a tree every visit probability is `0` or `1`. -/
 theorem visit_eq_zero_or_one (hG : G.IsTree) (X c : V) :
     G.visit X c = 0 ∨ G.visit X c = 1 := by
@@ -448,13 +472,7 @@ theorem visit_eq_zero_or_one (hG : G.IsTree) (X c : V) :
     · exact Or.inr rfl
     · by_cases hX : X = G.root
       · simp [hX, G.parents_root]
-      · have hcard : (G.parents X).card = 1 := by
-          rcases G.card_parents X hX with h | h
-          · exact h
-          · have := hG X
-            omega
-        obtain ⟨Y, hY⟩ := Finset.card_eq_one.mp hcard
-        have hp : G.prop X Y = 1 := by simpa [hY] using G.sum_prop X hX
+      · obtain ⟨Y, hY, hp⟩ := hG.exists_parents_eq_singleton hX
         rw [hY, Finset.sum_singleton, hp, one_mul]
         exact ih Y (by simp [hY])
 
@@ -465,16 +483,9 @@ theorem weight_eq_zero_or_one (hG : G.IsTree) (X : V) (e : G.Edge) :
     intro h
     have he := e.2
     simp [h, G.parents_root] at he
-  have hcard : (G.parents e.1.1).card = 1 := by
-    rcases G.card_parents e.1.1 hc with h | h
-    · exact h
-    · have := hG e.1.1
-      omega
-  obtain ⟨Y, hY⟩ := Finset.card_eq_one.mp hcard
+  obtain ⟨Y, hY, hp⟩ := hG.exists_parents_eq_singleton hc
   have he : e.1.2 = Y := by simpa [hY] using e.2
-  have hp : G.prop e.1.1 e.1.2 = 1 := by
-    simpa [hY, he] using G.sum_prop e.1.1 hc
-  simpa [weight, hp] using G.visit_eq_zero_or_one hG X e.1.1
+  simpa [weight, he, hp] using G.visit_eq_zero_or_one hG X e.1.1
 
 section RouteProb
 
@@ -540,17 +551,6 @@ end RouteProb
 
 
 
-/-- At an admixture node `X` with parents `A ≠ B` the two admixture proportions are
-complementary: `prop X B = 1 - prop X A`. -/
-theorem prop_eq_one_sub_of_parents_eq_pair {X A B : V} (hX : G.parents X = {A, B})
-    (hAB : A ≠ B) : G.prop X B = 1 - G.prop X A := by
-  have hXr : X ≠ G.root := by
-    rintro rfl
-    exact Finset.insert_ne_empty A {B} (hX.symm.trans G.parents_root)
-  have hsum := G.sum_prop X hXr
-  rw [hX, Finset.sum_pair hAB] at hsum
-  linarith
-
 variable [Fintype V] {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- The drift model of an admixture graph: the populations are the nodes, the root frequency is
@@ -592,12 +592,7 @@ theorem f3_admixture {M : DriftModel μ G.Edge V} (hM : M.weight = G.weight) {X 
       G.prop X A ^ 2 * M.len ⟨(X, A), by simp [hX]⟩ +
         G.prop X B ^ 2 * M.len ⟨(X, B), by simp [hX]⟩ -
         G.prop X A * G.prop X B * f2 μ M.freq A B := by
-  have hXr : X ≠ G.root := by
-    rintro rfl
-    exact Finset.insert_ne_empty A {B} (hX.symm.trans G.parents_root)
   have hw := G.weight_admixture hX hAB
-  have hsum := G.sum_prop X hXr
-  rw [hX, Finset.sum_pair hAB] at hsum
   have h0 : ∀ Y ∈ G.parents X, ∀ e : G.Edge, e.1.1 = X → G.weight Y e = 0 :=
     fun Y hY e he => by rw [weight, he, G.visit_eq_zero_of_mem_parents hY, zero_mul]
   have hA0 := h0 A (by simp [hX])
@@ -626,7 +621,7 @@ theorem f3_admixture {M : DriftModel μ G.Edge V} (hM : M.weight = G.weight) {X 
     · have hne : ∀ Y (hY : Y ∈ G.parents X), e ≠ ⟨(X, Y), hY⟩ := fun Y hY h => he (by rw [h])
       rw [ite_eq_right (hne A _), ite_eq_right (hne B _), hw]
       simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, he, ite_false]
-      rw [show G.prop X B = 1 - G.prop X A by linarith]
+      rw [G.prop_eq_one_sub_of_parents_eq_pair hX hAB]
       ring
   rw [M.f3_freq, M.f2_freq, hM, Finset.mul_sum]
   simp_rw [key, Finset.sum_sub_distrib, Finset.sum_add_distrib]
@@ -639,12 +634,7 @@ theorem f3_admixture_of_len_eq_zero {M : DriftModel μ G.Edge V} (hM : M.weight 
     {X A B : V} (hX : G.parents X = {A, B}) (hAB : A ≠ B)
     (hA : M.len ⟨(X, A), by simp [hX]⟩ = 0) (hB : M.len ⟨(X, B), by simp [hX]⟩ = 0) :
     f3 μ M.freq X A B = -(G.prop X A * (1 - G.prop X A)) * f2 μ M.freq A B := by
-  have hXr : X ≠ G.root := by
-    rintro rfl
-    exact Finset.insert_ne_empty A {B} (hX.symm.trans G.parents_root)
-  have hsum := G.sum_prop X hXr
-  rw [hX, Finset.sum_pair hAB] at hsum
-  rw [G.f3_admixture hM hX hAB, hA, hB, show G.prop X B = 1 - G.prop X A by linarith]
+  rw [G.f3_admixture hM hX hAB, hA, hB, G.prop_eq_one_sub_of_parents_eq_pair hX hAB]
   ring
 
 /-- Tree check on a tree-shaped admixture graph, in a drift model with the graph's lineage

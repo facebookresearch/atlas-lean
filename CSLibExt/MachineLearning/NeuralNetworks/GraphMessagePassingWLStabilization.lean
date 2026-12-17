@@ -456,22 +456,6 @@ private theorem cross_stabilized_of_joint_card_eq {V W : Type*} [Fintype V]
   rw [← wlColor_fst_succ, ← wlColor_fst_succ]
   exact hvw
 
-/-- A map whose image has full cardinality is injective. -/
-private theorem Function.Injective.of_image_card_eq {V C : Type*} [Fintype V]
-    [DecidableEq C] (f : V → C)
-    (h : (Finset.univ.image f).card = Fintype.card V) : Function.Injective f := by
-  have hsurj : Function.Surjective
-      (fun v : V => (⟨f v, Finset.mem_image.mpr ⟨v, Finset.mem_univ v, rfl⟩⟩ :
-        ↥(Finset.univ.image f))) := by
-    intro t
-    obtain ⟨v, _, hvv⟩ := Finset.mem_image.mp t.property
-    exact ⟨v, Subtype.ext hvv⟩
-  have hcard : Fintype.card V = Fintype.card ↥(Finset.univ.image f) := by
-    rw [Fintype.card_coe, h]
-  have hinj := Function.Injective.of_surjective_of_card_eq hsurj hcard
-  intro a b hab
-  exact hinj (Subtype.ext hab)
-
 /-- If a map on `N ≥ 2` vertices has exactly `N - 1` distinct values, there is a unique
 colliding pair. -/
 private theorem exists_unique_collision_pair {V C : Type*} [Fintype V]
@@ -747,11 +731,13 @@ theorem wlColors_eq_of_eq_at_min_card_sub_one {C : Type u}
           Fintype.card W := by
         rw [← himgK, hcardV, hcard]
       have hinjV : Function.Injective
-          (wlColor G initialG (Fintype.card V - 1)) :=
-        Function.Injective.of_image_card_eq _ hcardV
+          (wlColor G initialG (Fintype.card V - 1)) := fun a b hab =>
+        Finset.card_image_iff.mp (hcardV.trans Finset.card_univ.symm)
+          (Finset.mem_univ a) (Finset.mem_univ b) hab
       have hinjW : Function.Injective
-          (wlColor H initialH (Fintype.card V - 1)) :=
-        Function.Injective.of_image_card_eq _ hcardW
+          (wlColor H initialH (Fintype.card V - 1)) := fun a b hab =>
+        Finset.card_image_iff.mp (hcardW.trans Finset.card_univ.symm)
+          (Finset.mem_univ a) (Finset.mem_univ b) hab
       have hexW : ∀ v : V, ∃ w : W,
           wlColor H initialH (Fintype.card V - 1) w =
             wlColor G initialG (Fintype.card V - 1) v := by

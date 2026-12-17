@@ -1,6 +1,10 @@
 # Maximal solutions and global existence
 
+- [Classical solution of a first-order initial value problem](solution-of-a-first-order-initial-value-problem.md)
+- [Extensions and maximal solutions of an ordinary differential equation](extensions-and-maximal-solutions.md)
 - [Gluing solutions of an ODE](has-deriv-at-piecewise-union-of-eq-on.md)
+- [Endpoint criterion for extending an ODE solution](endpoint-criterion-for-extending-an-ode-solution.md)
+- [Compact return criterion for extending an ODE solution](compact-return-criterion-for-extending-an-ode-solution.md)
 - [Global existence and uniqueness for globally Lipschitz ODEs](ode-global-exists-of-global-lipschitz.md)
 - [Solutions of locally Lipschitz ODEs that leave every compact set](ode-maximal-solution-exit-compact.md)
 - [Exponential growth path](exponential-growth-path/README.md)
@@ -12,3 +16,4 @@
 - [A barrier on a band above a level](le-of-band-deriv-neg.md)
 - [The derivative at a first hitting time](deriv-nonneg-of-first-hit.md)
 - [A barrier for finitely many functions](forall-lt-of-deriv-neg-at-max.md)
+- [Waiting at a zero of a scalar field](waiting-at-a-zero-of-a-scalar-field/README.md)

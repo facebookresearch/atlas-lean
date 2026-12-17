@@ -248,6 +248,15 @@ theorem consolidationMode_midpoint_time_zero {u0 H cv : ℝ} (hH : H ≠ 0) :
     field_simp
   rw [harg, Real.sin_pi_div_two, mul_one]
 
+/-- For `0 ≤ cv` and `0 ≤ t` (and any `H`), the time-decay factor of the mode is at most one:
+`exp (-cv * (π / H)^2 * t) ≤ 1`. -/
+private lemma exp_decay_factor_le_one {cv H t : ℝ} (hcv : 0 ≤ cv) (ht : 0 ≤ t) :
+    Real.exp (-cv * (Real.pi / H) ^ 2 * t) ≤ 1 := by
+  apply Real.exp_le_one_iff.mpr
+  have hpos : (0 : ℝ) ≤ cv * (Real.pi / H) ^ 2 * t :=
+    mul_nonneg (mul_nonneg hcv (sq_nonneg _)) ht
+  linarith
+
 /-- Physical decay bound: in the physical domain `0 < H`,
 `0 ≤ cv`, at nonnegative times the mode never exceeds the
 initial amplitude in absolute value, at any depth. -/
@@ -255,14 +264,7 @@ theorem consolidationMode_abs_le_amplitude {u0 H cv t z : ℝ}
     (hH : 0 < H) (hcv : 0 ≤ cv) (ht : 0 ≤ t) :
     |consolidationMode u0 H cv t z| ≤ |u0| := by
   rw [consolidationMode_eq hH.ne', abs_mul, abs_mul]
-  have hexp : Real.exp (-cv * (Real.pi / H) ^ 2 * t) ≤ 1 := by
-    have harg : -cv * (Real.pi / H) ^ 2 * t ≤ 0 := by
-      have hpos : (0 : ℝ) ≤ cv * (Real.pi / H) ^ 2 * t :=
-        mul_nonneg (mul_nonneg hcv (sq_nonneg _)) ht
-      linarith
-    calc Real.exp (-cv * (Real.pi / H) ^ 2 * t)
-        ≤ Real.exp 0 := Real.exp_monotone harg
-      _ = 1 := Real.exp_zero
+  have hexp := exp_decay_factor_le_one (H := H) hcv ht
   have hsin : |Real.sin (Real.pi * z / H)| ≤ 1 :=
     Real.abs_sin_le_one _
   have hexp' : |Real.exp (-cv * (Real.pi / H) ^ 2 * t)| ≤ 1 := by
@@ -414,15 +416,7 @@ private theorem consolidationModeSettlementOfStress_nonneg {n : ℕ} {mv : ℝ}
       · exact hu0
     · exact hHle
   have hfrac : (0:ℝ) ≤ 2 * mv * u0 * H / Real.pi := div_nonneg hnum hpi
-  have hsq : (0:ℝ) ≤ (Real.pi / H) ^ 2 := sq_nonneg _
-  have hprod : (0:ℝ) ≤ cv * (Real.pi / H) ^ 2 * t := by
-    apply mul_nonneg
-    · exact mul_nonneg hcv hsq
-    · exact ht
-  have hexp_arg : -cv * (Real.pi / H) ^ 2 * t ≤ 0 := by
-    have : cv * (Real.pi / H) ^ 2 * t ≥ 0 := hprod
-    linarith [hprod]
-  have hexp_le : Real.exp (-cv * (Real.pi / H) ^ 2 * t) ≤ 1 := Real.exp_le_one_iff.mpr hexp_arg
+  have hexp_le := exp_decay_factor_le_one (H := H) hcv ht
   have hsub : (0:ℝ) ≤ 1 - Real.exp (-cv * (Real.pi / H) ^ 2 * t) := sub_nonneg.mpr hexp_le
   exact mul_nonneg hfrac hsub
 

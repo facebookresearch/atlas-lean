@@ -22,7 +22,7 @@ so yield changes alter the bottleneck but do not enter the approximation $s\appr
 
 ## Remarks
 
-The source's claims beyond the statement above. Lin, Manhart and Amir, Results ("Fixation of mutations"): "If a mutation arises with significantly higher or lower yield than the rest of the population, the bottleneck population size $N_0$ immediately adjusts to keep the overall fold-change of the population during the growth cycle fixed to the dilution factor $D$ (Equation 4)." Discussion: "when the dilution factor $D$ is fixed, the population fold-change is always constrained to exactly equal $D$, and therefore $D$ alone determines the relative selection on growth and lag (Equation 3)."
+The source's claims beyond the statement above. Lin, Manhart and Amir, Results ("Fixation of mutations"): when a mutation appears whose yield is markedly above or below that in the remaining population, the bottleneck population size $N_0$ adjusts at once so that the population's overall fold-change over the growth cycle stays equal to the dilution factor $D$ (Equation 4). Discussion: with $D$ fixed, the population's fold-change must always be exactly $D$, so that $D$ by itself sets the relative selection between growth and lag (Equation 3).
 
 ## Sources
 

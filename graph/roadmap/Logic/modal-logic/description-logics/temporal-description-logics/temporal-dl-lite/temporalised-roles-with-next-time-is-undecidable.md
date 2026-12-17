@@ -4,7 +4,7 @@ There is no algorithm that [decides](../../../../../TheoryOfComputation/computab
 
 ## Remarks
 
-The source states: "Theorem 5. Satisfiability of $T^{\mathcal{R}}_{X}\textit{DL-Lite}^{\mathcal{N}}_{bool}$ KBs is undecidable." (p. 247). Its proof begins: "The proof is by reduction of the $\mathbb{N} \times \mathbb{N}$-tiling problem; see, e.g., (Börger, Grädel, & Gurevich 1997): given a finite set $T$ of tile types $t = (\mathit{up}(t), \mathit{down}(t), \mathit{left}(t), \mathit{right}(t))$, decide whether $T$ can tile the $\mathbb{N} \times \mathbb{N}$-grid." (p. 247), and continues: "We construct a $T^{\mathcal{R}}_{X}\textit{DL-Lite}^{\mathcal{N}}_{bool}$ KB $\mathcal{K}_T$ such that $\mathcal{K}_T$ is satisfiable iff $T$ tiles the $\mathbb{N} \times \mathbb{N}$-grid." (p. 247).
+Theorem 5 of the source (p. 247): no algorithm decides satisfiability of $T^{\mathcal{R}}_{X}\textit{DL-Lite}^{\mathcal{N}}_{bool}$ KBs. The proof (p. 247) reduces the $\mathbb{N} \times \mathbb{N}$-tiling problem (the source refers, e.g., to Börger, Grädel and Gurevich 1997), which asks, for a finite set $T$ of tile types $t = (\mathit{up}(t), \mathit{down}(t), \mathit{left}(t), \mathit{right}(t))$, whether $T$ tiles the $\mathbb{N} \times \mathbb{N}$-grid; from $T$ it builds a $T^{\mathcal{R}}_{X}\textit{DL-Lite}^{\mathcal{N}}_{bool}$ KB $\mathcal{K}_T$ that is satisfiable exactly when $T$ tiles that grid.
 
 ## Depends on
 

@@ -102,7 +102,6 @@ theorem pww_origin_rayCount_odd (hfin : (cluster 2 ω (origin 2)).Finite) (e : D
 
 theorem pww_orbitIsLoop_of_bdEdge_match (hfin : (cluster 2 ω (origin 2)).Finite) (e : Dart)
     (he : IsBoundaryDart (cluster 2 ω (origin 2)) e)
-    (ho : origin 2 ∈ cluster 2 ω (origin 2))
     (hExt : ∀ z, z ∉ cluster 2 ω (origin 2) → ∃ z0 : Site 2,
       ∃ p : (hypercubicLattice 2).Walk z z0,
       (∀ w ∈ p.support, w ∉ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support) ∧
@@ -116,7 +115,7 @@ theorem pww_orbitIsLoop_of_bdEdge_match (hfin : (cluster 2 ω (origin 2)).Finite
     (hqfar : ∀ p ∈ (olb_orbitLoop (cluster 2 ω (origin 2)) hfin e he).support, q 0 ≤ p 0)
     (γ : (hypercubicLattice 2).Walk (origin 2) q) :
     ccs_OrbitIsLoop (cluster 2 ω (origin 2)) :=
-  ooi_orbitIsLoop_of_witness (cluster 2 ω (origin 2)) hfin e he hExt ho
+  ooi_orbitIsLoop_of_witness (cluster 2 ω (origin 2)) hfin e he hExt
     (pww_origin_rayCount_odd (ω := ω) hfin e he hmatch hqK hqfar γ) hInt
 
 end Lattice

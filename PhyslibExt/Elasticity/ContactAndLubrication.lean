@@ -591,41 +591,42 @@ lemma isReynoldsSolution_unique {μ U h0 hL L : ℝ} {p p' : ℝ → ℝ} (h0pos
 
 /-! ### A.3. Positivity and load for the converging film -/
 
+/-- For `μ, U, L > 0`, `h0, hL > 0`, `h0 ≠ hL`, and `x ∈ (0, L)`, the quotient
+`6 μ U L (h0 - h) (h - hL) / h²` is positive, where `h = sliderFilm h0 hL L x`. -/
+private lemma sliderPressure_num_div_film_sq_pos {μ U h0 hL L x : ℝ} (hμ : 0 < μ) (hU : 0 < U)
+    (hL0 : 0 < L) (h0pos : 0 < h0) (hLpos : 0 < hL) (hne : h0 ≠ hL) (hx : x ∈ Set.Ioo 0 L) :
+    0 < 6 * μ * U * L * (h0 - sliderFilm h0 hL L x) * (sliderFilm h0 hL L x - hL) /
+      sliderFilm h0 hL L x ^ 2 := by
+  obtain ⟨hx0, hxL⟩ := hx
+  have hLne : L ≠ 0 := ne_of_gt hL0
+  have hpos : 0 < sliderFilm h0 hL L x :=
+    sliderFilm_pos h0pos hLpos hL0 ⟨le_of_lt hx0, le_of_lt hxL⟩
+  have hprod : (h0 - sliderFilm h0 hL L x) * (sliderFilm h0 hL L x - hL) =
+      (h0 - hL) ^ 2 * (x * (L - x)) / L ^ 2 := by
+    unfold sliderFilm
+    field_simp
+    ring
+  have hsq : 0 < (h0 - hL) ^ 2 := pow_two_pos_of_ne_zero (sub_ne_zero.mpr hne)
+  have n1 : (0 : ℝ) < 6 * μ * U * L :=
+    mul_pos (mul_pos (mul_pos (by norm_num) hμ) hU) hL0
+  rw [mul_assoc (6 * μ * U * L), hprod]
+  refine div_pos (mul_pos n1 ?_) (pow_pos hpos 2)
+  exact div_pos (mul_pos hsq (mul_pos hx0 (sub_pos.mpr hxL))) (pow_pos hL0 2)
+
 /-- For the converging film `h0 > hL > 0` with `μ, U, L > 0` the pressure is positive inside
 the slider. -/
 lemma sliderPressure_pos {μ U h0 hL L x : ℝ} (hμ : 0 < μ) (hU : 0 < U) (hL0 : 0 < L)
     (hLpos : 0 < hL) (hconv : hL < h0) (hx : x ∈ Set.Ioo 0 L) :
     0 < sliderPressure μ U h0 hL L x := by
   have h0pos : 0 < h0 := lt_trans hLpos hconv
-  have hLne : L ≠ 0 := ne_of_gt hL0
-  obtain ⟨hx0, hxL⟩ := hx
-  have hxIcc : x ∈ Set.Icc 0 L := ⟨le_of_lt hx0, le_of_lt hxL⟩
-  have hpos : 0 < sliderFilm h0 hL L x := sliderFilm_pos h0pos hLpos hL0 hxIcc
   have hdiff : 0 < h0 - hL := sub_pos.mpr hconv
-  have e1 : h0 - sliderFilm h0 hL L x = (h0 - hL) * x / L := by
-    unfold sliderFilm
-    field_simp
-    ring
-  have e2 : sliderFilm h0 hL L x - hL = (h0 - hL) * (L - x) / L := by
-    unfold sliderFilm
-    field_simp
-    ring
-  have g1 : 0 < h0 - sliderFilm h0 hL L x := by
-    rw [e1]
-    exact div_pos (mul_pos hdiff hx0) hL0
-  have g2 : 0 < sliderFilm h0 hL L x - hL := by
-    rw [e2]
-    exact div_pos (mul_pos hdiff (sub_pos.mpr hxL)) hL0
   have g3 : 0 < h0 ^ 2 - hL ^ 2 := by
     have hfac : h0 ^ 2 - hL ^ 2 = (h0 - hL) * (h0 + hL) := by ring
     rw [hfac]
     exact mul_pos hdiff (add_pos h0pos hLpos)
-  have g4 : 0 < sliderFilm h0 hL L x ^ 2 := pow_pos hpos 2
-  have n1 : (0 : ℝ) < 6 * μ * U * L :=
-    mul_pos (mul_pos (mul_pos (by norm_num) hμ) hU) hL0
   unfold sliderPressure
-  refine div_pos ?_ (mul_pos g3 g4)
-  exact mul_pos (mul_pos n1 g1) g2
+  rw [mul_comm (h0 ^ 2 - hL ^ 2), ← div_div]
+  exact div_pos (sliderPressure_num_div_film_sq_pos hμ hU hL0 h0pos hLpos (ne_of_gt hconv) hx) g3
 
 /-- Load per unit width in closed form, for positive end thicknesses `h0 ≠ hL` and `L > 0`:
 `W = 6 μ U L² / (h0 - hL)² (log (h0 / hL) - 2 (h0 - hL) / (h0 + hL))`. -/
@@ -752,43 +753,15 @@ lemma sliderPressure_neg_of_diverging {μ U h0 hL L x : ℝ} (hμ : 0 < μ) (hU 
     (hL0 : 0 < L) (h0pos : 0 < h0) (hdiv : h0 < hL) (hx : x ∈ Set.Ioo 0 L) :
     sliderPressure μ U h0 hL L x < 0 := by
   have hLpos : 0 < hL := lt_trans h0pos hdiv
-  have hLne : L ≠ 0 := ne_of_gt hL0
-  obtain ⟨hx0, hxL⟩ := hx
-  have hxIcc : x ∈ Set.Icc 0 L := ⟨le_of_lt hx0, le_of_lt hxL⟩
-  have hpos : 0 < sliderFilm h0 hL L x := sliderFilm_pos h0pos hLpos hL0 hxIcc
   have hdiff : h0 - hL < 0 := sub_neg.mpr hdiv
-  have e1 : h0 - sliderFilm h0 hL L x = (h0 - hL) * x / L := by
-    unfold sliderFilm
-    field_simp
-    ring
-  have e2 : sliderFilm h0 hL L x - hL = (h0 - hL) * (L - x) / L := by
-    unfold sliderFilm
-    field_simp
-    ring
-  have g1 : h0 - sliderFilm h0 hL L x < 0 := by
-    rw [e1]
-    exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hdiff hx0) hL0
-  have g2 : sliderFilm h0 hL L x - hL < 0 := by
-    rw [e2]
-    exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hdiff (sub_pos.mpr hxL)) hL0
   have g3 : h0 ^ 2 - hL ^ 2 < 0 := by
     have hfac : h0 ^ 2 - hL ^ 2 = (h0 - hL) * (h0 + hL) := by ring
     rw [hfac]
     exact mul_neg_of_neg_of_pos hdiff (add_pos h0pos hLpos)
-  have g4 : 0 < sliderFilm h0 hL L x ^ 2 := pow_pos hpos 2
-  have n1 : (0 : ℝ) < 6 * μ * U * L :=
-    mul_pos (mul_pos (mul_pos (by norm_num) hμ) hU) hL0
-  have npos : 0 < 6 * μ * U * L * (h0 - sliderFilm h0 hL L x) * (sliderFilm h0 hL L x - hL) := by
-    have hprod : 0 < (h0 - sliderFilm h0 hL L x) * (sliderFilm h0 hL L x - hL) :=
-      mul_pos_of_neg_of_neg g1 g2
-    have heq : 6 * μ * U * L * (h0 - sliderFilm h0 hL L x) * (sliderFilm h0 hL L x - hL) =
-        (6 * μ * U * L) * ((h0 - sliderFilm h0 hL L x) * (sliderFilm h0 hL L x - hL)) := by
-      ring
-    rw [heq]
-    exact mul_pos n1 hprod
-  have dneg : (h0 ^ 2 - hL ^ 2) * sliderFilm h0 hL L x ^ 2 < 0 := mul_neg_of_neg_of_pos g3 g4
   unfold sliderPressure
-  exact div_neg_of_pos_of_neg npos dneg
+  rw [mul_comm (h0 ^ 2 - hL ^ 2), ← div_div]
+  exact div_neg_of_pos_of_neg
+    (sliderPressure_num_div_film_sq_pos hμ hU hL0 h0pos hLpos (ne_of_lt hdiv) hx) g3
 
 /-- An outlet thickness `hL = 0` is rejected: for `h0, μ, U, L > 0` the stated Reynolds model
 with the film closing at `x = L` has no solution. -/
@@ -1323,6 +1296,18 @@ def IsCoulombTraction {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ 
   (v ≠ 0 → t = -(μ * N) • (‖v‖⁻¹ • v)) ∧ (v = 0 → ‖t‖ ≤ μ * N)
 
 
+/-- Frictional power of a sliding contact: at a nonzero slip velocity `v` a Coulomb traction
+delivers the power `⟪t, v⟫ = -(μ * N * ‖v‖)`, for every `μ` and `N`. -/
+private lemma IsCoulombTraction.inner_eq_of_ne_zero {μ N : ℝ} {v t : E} (hv : v ≠ 0)
+    (h : IsCoulombTraction μ N v t) :
+    ⟪t, v⟫_ℝ = -(μ * N * ‖v‖) := by
+  rw [h.1 hv, real_inner_smul_left, real_inner_smul_left, real_inner_self_eq_norm_sq]
+  have hnorm : ‖v‖ ≠ 0 := norm_ne_zero_iff.mpr hv
+  have hpow : ‖v‖⁻¹ * ‖v‖ ^ 2 = ‖v‖ := by
+    rw [pow_two, ← mul_assoc, inv_mul_cancel₀ hnorm, one_mul]
+  rw [hpow]
+  ring
+
 /-- Main result, frictional power: on the physical domain `0 ≤ μ`, `0 ≤ N` a Coulomb traction
 delivers the power `⟪t, v⟫ = -(μ * N * ‖v‖) ≤ 0`. A sliding contact (`v ≠ 0`) dissipates
 `μ * N * ‖v‖`; a sticking contact (`v = 0`) does no work, for every stick traction allowed
@@ -1334,14 +1319,8 @@ lemma IsCoulombTraction.inner_eq_and_nonpos {μ N : ℝ} {v t : E} (hμ : 0 ≤ 
   · subst hv
     rw [inner_zero_right, norm_zero, mul_zero, neg_zero]
     exact ⟨rfl, le_refl 0⟩
-  · rw [h.1 hv, real_inner_smul_left, real_inner_smul_left, real_inner_self_eq_norm_sq]
-    have hnorm : ‖v‖ ≠ 0 := norm_ne_zero_iff.mpr hv
-    have hpow : ‖v‖⁻¹ * ‖v‖ ^ 2 = ‖v‖ := by
-      rw [pow_two, ← mul_assoc, inv_mul_cancel₀ hnorm, one_mul]
-    rw [hpow]
-    have hNN : 0 ≤ μ * N * ‖v‖ := mul_nonneg (mul_nonneg hμ hN) (norm_nonneg _)
-    have heq : -(μ * N) * ‖v‖ = -(μ * N * ‖v‖) := by ring
-    rw [heq]
+  · have hNN : 0 ≤ μ * N * ‖v‖ := mul_nonneg (mul_nonneg hμ hN) (norm_nonneg _)
+    rw [h.inner_eq_of_ne_zero hv]
     exact ⟨rfl, neg_nonpos.mpr hNN⟩
 
 /-- Control, invalid sign: if `μ * N < 0`, the stick rule admits no traction
@@ -1356,13 +1335,9 @@ lemma IsCoulombTraction.inner_pos_of_mul_neg {μ N : ℝ} {v t : E} (hμN : μ *
     have hle := h.2 hv
     have hnn : 0 ≤ ‖t‖ := norm_nonneg _
     linarith
-  · rw [h.1 hv, real_inner_smul_left, real_inner_smul_left, real_inner_self_eq_norm_sq]
-    have hnorm : ‖v‖ ≠ 0 := norm_ne_zero_iff.mpr hv
-    have hpow : ‖v‖⁻¹ * ‖v‖ ^ 2 = ‖v‖ := by
-      rw [pow_two, ← mul_assoc, inv_mul_cancel₀ hnorm, one_mul]
-    rw [hpow]
-    have hpos : 0 < ‖v‖ := norm_pos_iff.mpr hv
-    exact mul_pos (neg_pos.mpr hμN) hpos
+  · have hpos : 0 < ‖v‖ := norm_pos_iff.mpr hv
+    rw [h.inner_eq_of_ne_zero hv]
+    exact neg_pos.mpr (mul_neg_of_neg_of_pos hμN hpos)
 
 /-- Slip and stick tractions are admissible contact states: for `0 ≤ μ` and `0 ≤ N` a Coulomb
 traction, sliding or sticking, is an admissible closed contact state (`g = 0`). A sliding

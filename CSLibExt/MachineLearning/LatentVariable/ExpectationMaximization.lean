@@ -344,7 +344,7 @@ theorem weightStep_apply {X Z : Type*} [Fintype Z] [Nonempty Z] {N : ℕ} {lik :
     (weightStep hlik xs hN w).1 z = weightMass lik xs w z / N :=
   rfl
 
-private theorem weightEmQ_eq {X Z : Type*} [Fintype Z] [Nonempty Z] {N : ℕ} {lik : X → Z → ℝ}
+private theorem weightEmQ_eq {X Z : Type*} [Fintype Z] {N : ℕ} {lik : X → Z → ℝ}
     (hlik : ∀ x z, 0 < lik x z) (xs : Fin N → X) (w' w : PosWeights Z) :
     emQ (weightJoint lik) xs w' w = ∑ z, weightMass lik xs w z * log (w'.1 z) +
       ∑ n, ∑ z, posterior (weightJoint lik) w (xs n) z * log (lik (xs n) z) := by

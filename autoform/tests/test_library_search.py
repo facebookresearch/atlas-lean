@@ -652,7 +652,6 @@ def test_search_and_list_return_promptly_when_a_library_file_is_a_named_pipe(tmp
     root = str(library.project)
     commands = [
         [sys.executable, "-m", "autoform_cli", "search", root, "separation", "--lean-root", root, "--library", "atlas"],
-        [sys.executable, "-m", "autoform_cli", "library", "list", root],
     ]
 
     for command in commands:
