@@ -45,7 +45,7 @@ for codes given as finsets of words, not for linear codes. The linear form is
 ## References
 
 * R. R. Varshamov, *Estimate of the number of signals in error correcting codes*, Dokl. Akad.
-  Nauk SSSR 117 (1957), 739–741.
+  Nauk SSSR 117 (1957), 739–741 (not read; unverified).
 * V. Guruswami, A. Rudra, M. Sudan, *Essential Coding Theory*, draft of August 26, 2025,
   Section 4.2 (Gilbert–Varshamov bound) and Proposition 3.3.3 (volume of a Hamming ball).
 -/
@@ -98,8 +98,9 @@ $\mathbb{F}_2$ satisfies
 
 $$2^n \le 2^k \sum_{i = 0}^{D - 1} \binom{n}{i}.$$
 
-Source: after R. R. Varshamov, *Estimate of the number of signals in error correcting codes*,
-Dokl. Akad. Nauk SSSR 117 (1957), 739–741. -/
+This is the binary case, in counting form, of the Gilbert–Varshamov bound for linear codes over a
+finite field with $q$ elements, which gives a linear code of length $n$, dimension $k + 1$ and
+minimum distance at least $D$ whenever $q^k \sum_{i = 0}^{D - 1} \binom{n}{i} (q - 1)^i < q^n$. -/
 theorem two_pow_le_two_pow_finrank_mul (n D : ℕ) (hD : 1 ≤ D) :
     ∃ C : Submodule (ZMod 2) (Fin n → ZMod 2), (∀ c ∈ C, c ≠ 0 → D ≤ hammingNorm c) ∧
       2 ^ n ≤ 2 ^ Module.finrank (ZMod 2) C * ∑ k ∈ range D, n.choose k := by

@@ -73,6 +73,11 @@ parameter $\mu$, and let $C_0 \subseteq \mathbb{F}_2^d$ be a linear code whose n
 all have Hamming weight at least $\delta_0 d$. Then the Tanner code of $C_0$ on $T$ is smooth with
 parameters $(d, \delta_0 / (16 d), 4 d, \delta_0^2 / 8)$.
 
+Source's version: Lemma 3.11 of the source takes $\alpha = \delta_0 / (8 d)$ and assumes that its
+graph has spectral expansion $\lambda < \delta_0 / 4$; here the second parameter is
+$\delta_0 / (16 d)$, and expansion is the bound on coordinate counts above, with
+$\mu \le \delta_0 d / 4$.
+
 Source: after Lemma 3.11 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally
 testable codes*, arXiv:2207.11929v1. -/
 theorem isSmooth_code {μ : ℝ} (hE : T.Expands μ)
