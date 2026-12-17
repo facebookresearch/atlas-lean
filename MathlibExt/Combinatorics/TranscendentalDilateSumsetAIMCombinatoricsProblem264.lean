@@ -1029,6 +1029,13 @@ private lemma card_le_card_add_sh {A : Finset (ℕ → ℤ)} (hA : A.Nonempty) :
     #A ≤ #(A + A.image shHom) :=
   card_le_card_add_right (hA.image _)
 
+/-- Plünnecke–Ruzsa in `ℝ`: `|k • B| ≤ (|A + B| / |A|)^k |A|` for a nonempty `A` and any `B`. -/
+private lemma card_nsmul_le_real {A : Finset (ℕ → ℤ)} (hA : A.Nonempty) (B : Finset (ℕ → ℤ))
+    (k : ℕ) : (#(k • B) : ℝ) ≤ ((#(A + B) : ℝ) / #A) ^ k * #A := by
+  have := (NNRat.cast_le (K := ℝ)).mpr (pluennecke_ruzsa_inequality_nsmul_add hA B k)
+  push_cast at this
+  exact this
+
 /-- A Plünnecke–Ruzsa estimate: for `S = A + Φ A`, `|S + Φ S| ≤ 81 K^8 |A|` with
 `K = |A + Φ A| / |A|`. -/
 private lemma card_double_le {A : Finset (ℕ → ℤ)} (hA : A.Nonempty) :
@@ -1065,12 +1072,6 @@ private lemma card_double_le {A : Finset (ℕ → ℤ)} (hA : A.Nonempty) :
     calc (#(X + B') : ℝ) ≤ N1 + #(A + A) + N1 := h1'
       _ ≤ (N1 : ℝ) ^ 2 / n + (N1 : ℝ) ^ 2 / n + (N1 : ℝ) ^ 2 / n := by linarith
       _ = 3 * (N1 : ℝ) ^ 2 / n := by ring
-  have hpl := pluennecke_ruzsa_inequality_nsmul_add hX B' 4
-  have hpl' : (#(4 • B') : ℝ) ≤ ((#(X + B') : ℝ) / n) ^ 4 * n := by
-    have := (NNRat.cast_le (K := ℝ)).mpr hpl
-    push_cast at this
-    rw [hXn] at this
-    exact this
   have hsub : (A + X) + (A + X).image shHom ⊆ 4 • B' := by
     rw [image_sh_add, show (4 : ℕ) • B' = B' + B' + B' + B' by
       rw [show (4 : ℕ) = 1 + 1 + 1 + 1 from rfl, add_nsmul, add_nsmul, add_nsmul, one_nsmul]]
@@ -1081,7 +1082,9 @@ private lemma card_double_le {A : Finset (ℕ → ℤ)} (hA : A.Nonempty) :
     exact add_subset_add (add_subset_add (add_subset_add hA' hX') hX') hXX'
   calc (#((A + X) + (A + X).image shHom) : ℝ) ≤ #(4 • B') := by
         exact_mod_cast card_le_card hsub
-    _ ≤ ((#(X + B') : ℝ) / n) ^ 4 * n := hpl'
+    _ ≤ ((#(X + B') : ℝ) / n) ^ 4 * n := by
+        rw [← hXn]
+        exact card_nsmul_le_real hX B' 4
     _ ≤ (3 * (N1 : ℝ) ^ 2 / n / n) ^ 4 * n := by gcongr
     _ = 81 * ((N1 : ℝ) / n) ^ 8 * n := by field_simp; ring
 
@@ -1131,6 +1134,12 @@ private lemma ind_mem_nsmul (U : Finset ℕ) (E' : Finset (ℕ → ℤ)) (h0 : (
       rw [heq]
       exact add_mem_add hT' (hE u (hTU hu))
 
+/-- For a nonempty `A`, the ratio `K = |A + Φ A| / |A|` is at least `1`. -/
+private lemma one_le_ratio {A : Finset (ℕ → ℤ)} (hA : A.Nonempty) :
+    (1 : ℝ) ≤ (#(A + A.image shHom) : ℝ) / #A := by
+  rw [one_le_div₀ (by exact_mod_cast hA.card_pos)]
+  exact_mod_cast card_le_card_add_sh hA
+
 /-- A down-set `A` using the coordinates in `U` has `|U| ≤ 4 K h` whenever `|A| ≤ 3^h`, where
 `K = |A + Φ A| / |A|`: by the Plünnecke–Ruzsa inequality the `h`-fold sums of the shifted unit
 vectors number at most `K^h |A|`, and they include the `binom |U| h` sums of `h` distinct ones. -/
@@ -1142,9 +1151,7 @@ private lemma dim_bound {A : Finset (ℕ → ℤ)} (hA : IsDown A) (hne : A.None
   set N1 := #(A + A.image shHom) with hN1
   set K : ℝ := N1 / n with hK
   have hnpos : (0 : ℝ) < n := by exact_mod_cast hne.card_pos
-  have hK1 : 1 ≤ K := by
-    rw [hK, le_div_iff₀ hnpos, one_mul]
-    exact_mod_cast card_le_card_add_sh hne
+  have hK1 : 1 ≤ K := one_le_ratio hne
   set E' : Finset (ℕ → ℤ) := insert 0 (U.image (fun u => ind {u + 1})) with hE'
   have h0A : (0 : ℕ → ℤ) ∈ A := by
     obtain ⟨a, ha⟩ := hne
@@ -1174,11 +1181,8 @@ private lemma dim_bound {A : Finset (ℕ → ℤ)} (hA : IsDown A) (hne : A.None
     · exact mem_image.mpr ⟨0, h0A, map_zero shHom⟩
     · exact mem_image.mpr ⟨ind {u}, hindA u hu, hsh_ind u⟩
   have hAE : (#(A + E') : ℝ) ≤ N1 := by exact_mod_cast card_le_card (add_subset_add_left hE'sub)
-  have hpl := pluennecke_ruzsa_inequality_nsmul_add hne E' h
   have hpl' : (#(h • E') : ℝ) ≤ K ^ h * n := by
-    have := (NNRat.cast_le (K := ℝ)).mpr hpl
-    push_cast at this
-    calc (#(h • E') : ℝ) ≤ ((#(A + E') : ℝ) / n) ^ h * n := this
+    calc (#(h • E') : ℝ) ≤ ((#(A + E') : ℝ) / n) ^ h * n := card_nsmul_le_real hne E' h
       _ ≤ K ^ h * n := by
           gcongr
           rw [hK]
@@ -1266,9 +1270,7 @@ private lemma core {A : Finset (ℕ → ℤ)} (hA : IsDown A) (hne : A.Nonempty)
   set K : ℝ := N1 / n with hK
   set M := #(S + S.image shHom) with hM
   have hnpos : (0 : ℝ) < n := by exact_mod_cast hne.card_pos
-  have hK1 : 1 ≤ K := by
-    rw [hK, le_div_iff₀ hnpos, one_mul]
-    exact_mod_cast card_le_card_add_sh hne
+  have hK1 : 1 ≤ K := one_le_ratio hne
   have hSdown : IsDown S := isDown_add_sh hA
   have hSsupp : Supp D S := supp_add (supp_mono (by omega) hsupp1) (supp_sh hsupp1)
   have hM' : (M : ℝ) ≤ 81 * K ^ 8 * n := card_double_le hne
@@ -1715,11 +1717,7 @@ private lemma main_comb {B : Finset (ℕ → ℤ)} {D0 : ℕ} (hB : Supp D0 B) (
   obtain ⟨A, hAdown, hAsupp, hAcard, hAsum⟩ := exists_down hB
   have hAne : A.Nonempty := card_pos.mp (hAcard ▸ hne.card_pos)
   rw [← hAcard] at ht ⊢
-  have hnpos : (0 : ℝ) < #A := by exact_mod_cast hAne.card_pos
-  have hK1 : 1 ≤ (#(A + A.image shHom) : ℝ) / #A := by
-    rw [le_div_iff₀ hnpos, one_mul]
-    exact_mod_cast card_le_card_add_sh hAne
-  have hfin := final_num #A ((#(A + A.image shHom) : ℝ) / #A) hAne.card_pos hK1
+  have hfin := final_num #A ((#(A + A.image shHom) : ℝ) / #A) hAne.card_pos (one_le_ratio hAne)
     (fun h L hh hL hn3 hbad => core hAdown hAne hAsupp h L hh hL hn3 hbad) ht
   calc Real.exp (Real.log 2 / 32 * Real.sqrt (Real.log #A)) * #A ≤
         ((#(A + A.image shHom) : ℝ) / #A) * #A := by gcongr

@@ -474,13 +474,41 @@ private lemma ksEventually_exists_root_norm_sub_lt
     le_of_tendsto_of_tendsto hleft hright (Filter.Eventually.of_forall hbound)
   exact hqk (norm_eq_zero.mp (hnormle.antisymm (norm_nonneg _)))
 
-/-- Specializing all but one variable of a stable polynomial to the closed upper half-plane
-leaves every root of a nonzero specialization in the closed lower half-plane. -/
-public theorem _root_.MvPolynomial.IsStable.roots_im_nonpos_univariateSpecialization
+/-- Let $p$ be a complex multivariate polynomial in variables indexed by a type $\sigma$ with
+decidable equality. If $p$ is stable and $x_j$ lies in the open upper half-plane for every
+$j \ne i$, then every root of the univariate specialization of $p$ at $i$ and $x$ lies in the
+closed lower half-plane. -/
+private lemma ksRoots_im_nonpos_of_im_pos
     {σ : Type*} [DecidableEq σ] {p : MvPolynomial σ ℂ} (hp : p.IsStable)
-    (i : σ) (a : σ → ℂ) (ha : ∀ j, j ≠ i → 0 ≤ (a j).im)
-    (hq : univariateSpecialization i a p ≠ 0) :
-    ∀ w ∈ (univariateSpecialization i a p).roots, w.im ≤ 0 := by
+    (i : σ) (x : σ → ℂ) (hx : ∀ j, j ≠ i → 0 < (x j).im) :
+    ∀ w ∈ (univariateSpecialization i x p).roots, w.im ≤ 0 := by
+  intro w hw
+  by_contra hn
+  have hwpos : 0 < w.im := lt_of_not_ge hn
+  have hall (j : σ) : 0 < (Function.update x i w j).im := by
+    by_cases hji : j = i
+    · subst j
+      simpa using hwpos
+    · rw [Function.update_of_ne hji]
+      exact hx j hji
+  have hnonzero := hp (Function.update x i w) hall
+  have hroot : (univariateSpecialization i x p).eval w = 0 :=
+    Polynomial.IsRoot.def.mp (Polynomial.isRoot_of_mem_roots hw)
+  rw [eval_univariateSpecialization i x w p] at hroot
+  exact hnonzero hroot
+
+/-- Let $p$ be a complex multivariate polynomial in variables indexed by a type $\sigma$ with
+decidable equality. If $p$ is stable and $a_j$ lies in the closed upper half-plane for every
+$j \ne i$, then there are points $z_n$ such that, as $n \to \infty$, each coefficient of the
+univariate specialization of $p$ at $i$ and $z_n$ tends to the corresponding coefficient of the
+specialization at $i$ and $a$, and for every $n$ every root of the specialization at $i$ and $z_n$
+lies in the closed lower half-plane. -/
+private lemma ksExists_tendsto_roots_im_nonpos
+    {σ : Type*} [DecidableEq σ] {p : MvPolynomial σ ℂ} (hp : p.IsStable)
+    (i : σ) (a : σ → ℂ) (ha : ∀ j, j ≠ i → 0 ≤ (a j).im) :
+    ∃ z : ℕ → σ → ℂ, (∀ k, Tendsto (fun n ↦ (univariateSpecialization i (z n) p).coeff k)
+        atTop (nhds ((univariateSpecialization i a p).coeff k))) ∧
+      ∀ n, ∀ w ∈ (univariateSpecialization i (z n) p).roots, w.im ≤ 0 := by
   let δ : ℕ → ℂ := fun n ↦ 1 / ((n : ℂ) + 1)
   let z : ℕ → σ → ℂ := fun n j ↦ if j = i then a j else a j + δ n * Complex.I
   have hδ : Tendsto δ atTop (nhds 0) := tendsto_one_div_add_atTop_nhds_zero_nat
@@ -488,37 +516,31 @@ public theorem _root_.MvPolynomial.IsStable.roots_im_nonpos_univariateSpecializa
     by_cases hji : j = i
     · simp [z, hji]
     · simpa [z, hji] using tendsto_const_nhds.add (hδ.mul_const Complex.I)
+  refine ⟨z, ksTendsto_coeff_univariateSpecialization i p z a atTop hz,
+    fun n ↦ ksRoots_im_nonpos_of_im_pos hp i (z n) fun j hji ↦ ?_⟩
+  have hδpos : 0 < (δ n).re := by
+    dsimp [δ]
+    rw [one_div, Complex.inv_re]
+    norm_num [Complex.normSq]
+    positivity
+  simp only [z, hji, ↓reduceIte, Complex.add_im, Complex.mul_im, Complex.I_im,
+    Complex.I_re, mul_one, mul_zero]
+  linarith [ha j hji]
+
+/-- Specializing all but one variable of a stable polynomial to the closed upper half-plane
+leaves every root of a nonzero specialization in the closed lower half-plane. -/
+public theorem _root_.MvPolynomial.IsStable.roots_im_nonpos_univariateSpecialization
+    {σ : Type*} [DecidableEq σ] {p : MvPolynomial σ ℂ} (hp : p.IsStable)
+    (i : σ) (a : σ → ℂ) (ha : ∀ j, j ≠ i → 0 ≤ (a j).im)
+    (hq : univariateSpecialization i a p ≠ 0) :
+    ∀ w ∈ (univariateSpecialization i a p).roots, w.im ≤ 0 := by
+  obtain ⟨z, hcoeff, hupper⟩ := ksExists_tendsto_roots_im_nonpos hp i a ha
   let q := univariateSpecialization i a p
   let P : ℕ → Polynomial ℂ := fun n ↦ univariateSpecialization i (z n) p
   have hdegree (n : ℕ) : (P n).natDegree ≤ p.degreeOf i := by
     rw [show P n = univariateSpecialization i (z n) p by rfl,
       ksUnivariateSpecialization_eq_map_polynomialIn]
     exact Polynomial.natDegree_map_le.trans_eq (degreeOf_eq_natDegree i p).symm
-  have hcoeff (k : ℕ) : Tendsto (fun n ↦ (P n).coeff k) atTop
-      (nhds (q.coeff k)) :=
-    ksTendsto_coeff_univariateSpecialization i p z a atTop hz k
-  have hupper (n : ℕ) (w : ℂ) (hw : w ∈ (P n).roots) : w.im ≤ 0 := by
-    by_contra hn
-    have hwpos : 0 < w.im := lt_of_not_ge hn
-    have hall (j : σ) : 0 < (Function.update (z n) i w j).im := by
-      by_cases hji : j = i
-      · subst j
-        simpa using hwpos
-      · rw [Function.update_of_ne hji]
-        have hδpos : 0 < (δ n).re := by
-          dsimp [δ]
-          rw [one_div, Complex.inv_re]
-          norm_num [Complex.normSq]
-          positivity
-        simp only [z, hji, ↓reduceIte, Complex.add_im, Complex.mul_im, Complex.I_im,
-          Complex.I_re, mul_one, mul_zero]
-        linarith [ha j hji]
-    have hnonzero := hp (Function.update (z n) i w) hall
-    have hroot : (P n).eval w = 0 :=
-      Polynomial.IsRoot.def.mp (Polynomial.isRoot_of_mem_roots hw)
-    rw [show (P n).eval w = MvPolynomial.eval (Function.update (z n) i w) p by
-      exact eval_univariateSpecialization i (z n) w p] at hroot
-    exact hnonzero hroot
   intro w hw
   by_contra hn
   have hwpos : 0 < w.im := lt_of_not_ge hn
@@ -544,14 +566,7 @@ private lemma ksRoots_im_nonpos_univariateSpecialization
     (hdegree : ∀ x, (univariateSpecialization i x p).natDegree = d)
     (a : σ → ℂ) (ha : ∀ j, j ≠ i → 0 ≤ (a j).im) :
     ∀ w ∈ (univariateSpecialization i a p).roots, w.im ≤ 0 := by
-  let δ : ℕ → ℂ := fun n ↦ 1 / ((n : ℂ) + 1)
-  let z : ℕ → σ → ℂ := fun n j ↦ if j = i then a j else a j + δ n * Complex.I
-  have hδ : Filter.Tendsto δ Filter.atTop (nhds 0) := by
-    exact tendsto_one_div_add_atTop_nhds_zero_nat
-  have hz (j : σ) : Filter.Tendsto (fun n ↦ z n j) Filter.atTop (nhds (a j)) := by
-    by_cases hji : j = i
-    · simp [z, hji]
-    · simpa [z, hji] using tendsto_const_nhds.add (hδ.mul_const Complex.I)
+  obtain ⟨z, hcoeff, hupper⟩ := ksExists_tendsto_roots_im_nonpos hp i a ha
   let q := univariateSpecialization i a p
   let P : ℕ → Polynomial ℂ := fun n ↦ univariateSpecialization i (z n) p
   have hqmonic : q.Monic := hmonic a
@@ -559,31 +574,6 @@ private lemma ksRoots_im_nonpos_univariateSpecialization
   have hPdegree (n : ℕ) : (P n).natDegree = q.natDegree := by
     rw [show (P n).natDegree = d by exact hdegree (z n),
       show q.natDegree = d by exact hdegree a]
-  have hcoeff (k : ℕ) : Filter.Tendsto (fun n ↦ (P n).coeff k) Filter.atTop
-      (nhds (q.coeff k)) :=
-    ksTendsto_coeff_univariateSpecialization i p z a Filter.atTop hz k
-  have hupper (n : ℕ) (w : ℂ) (hw : w ∈ (P n).roots) : w.im ≤ 0 := by
-    by_contra hn
-    have hwpos : 0 < w.im := lt_of_not_ge hn
-    have hall (j : σ) : 0 < (Function.update (z n) i w j).im := by
-      by_cases hji : j = i
-      · subst j
-        simpa using hwpos
-      · rw [Function.update_of_ne hji]
-        have hδpos : 0 < (δ n).re := by
-          dsimp [δ]
-          rw [one_div, Complex.inv_re]
-          norm_num [Complex.normSq]
-          positivity
-        simp only [z, hji, ↓reduceIte, Complex.add_im, Complex.mul_im, Complex.I_im,
-          Complex.I_re, mul_one, mul_zero]
-        linarith [ha j hji]
-    have hnonzero := hp (Function.update (z n) i w) hall
-    have hroot : (P n).eval w = 0 :=
-      Polynomial.IsRoot.def.mp (Polynomial.isRoot_of_mem_roots hw)
-    rw [show (P n).eval w = MvPolynomial.eval (Function.update (z n) i w) p by
-      exact eval_univariateSpecialization i (z n) w p] at hroot
-    exact hnonzero hroot
   exact ksRoots_im_nonpos_of_monic_limit q P hqmonic hPmonic hPdegree hcoeff hupper
 
 /-- A real-stable polynomial is real-rooted after specializing every variable but one to real
@@ -666,22 +656,8 @@ public theorem _root_.MvPolynomial.IsStable.sub_pderiv {σ : Type*}
   have hqz : q.eval (z i) ≠ 0 := by
     have hpz := hp z hz
     simpa [q, eval_univariateSpecialization] using hpz
-  have hroots : ∀ a ∈ q.roots, a.im ≤ 0 := by
-    intro a ha
-    by_contra hnot
-    have ha_pos : 0 < a.im := lt_of_not_ge hnot
-    have hupper : ∀ j, 0 < (Function.update z i a j).im := by
-      intro j
-      by_cases hji : j = i
-      · subst j
-        simpa using ha_pos
-      · simpa [Function.update_of_ne hji] using hz j
-    have hnonzero := hp (Function.update z i a) hupper
-    have hroot : q.eval a = 0 :=
-      Polynomial.IsRoot.def.mp (Polynomial.isRoot_of_mem_roots ha)
-    rw [show q.eval a = MvPolynomial.eval (Function.update z i a) p by
-      exact eval_univariateSpecialization i z a p] at hroot
-    exact hnonzero hroot
+  have hroots : ∀ a ∈ q.roots, a.im ≤ 0 :=
+    ksRoots_im_nonpos_of_im_pos hp i z fun j _ ↦ hz j
   have hne := ksEval_sub_derivative_ne_zero q (z i) (hz i) hqz hroots
   have hpoly : univariateSpecialization i z (p - pderiv i p) = q - q.derivative := by
     calc

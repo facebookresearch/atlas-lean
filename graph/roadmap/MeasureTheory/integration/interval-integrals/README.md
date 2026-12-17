@@ -13,3 +13,4 @@
 - [The integrand is positive at a positive zero](pos-of-integral-eq-zero.md)
 - [A positive zero of the running integral](exists-pos-integral-eq-zero.md)
 - [Exactly one positive zero](exists-unique-pos-integral-eq-zero.md)
+- [Continuous linear maps commute with interval integrals](continuous-linear-maps-commute-with-interval-integrals.md)

@@ -70,11 +70,9 @@ def chapter7StieltjesLaurentTerm (c : ℕ → ℝ) (s : ℂ) (k : ℕ) : ℂ :=
   (-1 : ℂ) ^ k * (c k : ℂ) / (k.factorial : ℂ) * (s - 1) ^ k
 
 private theorem auxNatCpowHasDerivAt (n : ℕ) (hn : n ≠ 0) (s : ℂ) :
-    HasDerivAt (fun u : ℂ => ((n : ℂ) ^ (-u))) (((n : ℂ) ^ (-s)) * Complex.log n * (-1)) s := by
-  have h1 : HasDerivAt (fun u : ℂ => -u) (-1) s := (hasDerivAt_id s).neg
-  have h2 := HasDerivAt.const_cpow (c := (n : ℂ)) (f := fun u : ℂ => -u) h1
+    HasDerivAt (fun u : ℂ => ((n : ℂ) ^ (-u))) (((n : ℂ) ^ (-s)) * Complex.log n * (-1)) s :=
+  HasDerivAt.const_cpow (c := (n : ℂ)) (f := fun u : ℂ => -u) (hasDerivAt_id s).neg
     (Or.inl (Nat.cast_ne_zero.mpr hn))
-  simpa [mul_comm] using h2
 
 private theorem auxNatCpowIterDeriv (n : ℕ) (hn : n ≠ 0) (k : ℕ) (s : ℂ) :
     iteratedDeriv k (fun u : ℂ => ((n : ℂ) ^ (-u))) s
@@ -126,22 +124,8 @@ private theorem auxSumCommFun (ι : Type*) (s : Finset ι) (F : ι → ℂ → �
     (hF : ∀ i ∈ s, Differentiable ℂ (F i)) :
     iteratedDeriv k (fun z => ∑ i ∈ s, F i z)
       = (fun z => ∑ i ∈ s, iteratedDeriv k (F i) z) := by
-  induction k with
-  | zero => simp [iteratedDeriv_zero]
-  | succ k ih =>
-      have hFItk : ∀ i ∈ s, Differentiable ℂ (iteratedDeriv k (F i)) := by
-        intro i hi
-        have hCD : ContDiff ℂ ⊤ (F i) := (hF i hi).contDiff
-        exact hCD.differentiable_iteratedDeriv k (by simp)
-      funext x
-      conv_lhs => rw [iteratedDeriv_succ, ih]
-      have hPi : (fun z => ∑ i ∈ s, iteratedDeriv k (F i) z)
-          = ∑ i ∈ s, iteratedDeriv k (F i) :=
-        funext (fun z => (Finset.sum_apply z s (fun i => iteratedDeriv k (F i))).symm)
-      rw [hPi, deriv_sum (fun i hi => (hFItk i hi).differentiableAt)]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [iteratedDeriv_succ]
+  funext x
+  exact iteratedDeriv_fun_sum (fun i hi => (hF i hi).contDiff.contDiffAt)
 
 private theorem auxSumComm (ι : Type*) (s : Finset ι) (F : ι → ℂ → ℂ) (k : ℕ)
     (hF : ∀ i ∈ s, Differentiable ℂ (F i)) (x : ℂ) :
@@ -183,11 +167,9 @@ private noncomputable def GFun (s : ℂ) : ℂ :=
 
 private theorem auxRealCpowHasDerivAt (t : ℝ) (ht : t ≠ 0) (s : ℂ) :
     HasDerivAt (fun u : ℂ => ((t : ℂ) ^ (-u)))
-      (((t : ℂ) ^ (-s)) * Complex.log (t : ℂ) * (-1)) s := by
-  have h1 : HasDerivAt (fun u : ℂ => -u) (-1) s := (hasDerivAt_id s).neg
-  have hne : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht
-  have h2 := HasDerivAt.const_cpow (c := (t : ℂ)) (f := fun u : ℂ => -u) h1 (Or.inl hne)
-  simpa [mul_comm] using h2
+      (((t : ℂ) ^ (-s)) * Complex.log (t : ℂ) * (-1)) s :=
+  HasDerivAt.const_cpow (c := (t : ℂ)) (f := fun u : ℂ => -u) (hasDerivAt_id s).neg
+    (Or.inl (Complex.ofReal_ne_zero.mpr ht))
 
 private theorem auxIntegrandHasDerivAt (t : ℝ) (ht : 0 < t) (j : ℕ) (x : ℂ) :
     HasDerivAt (fun u : ℂ => ((-(Real.log t : ℂ)) ^ j * ((t : ℂ) ^ (-u))))
@@ -210,14 +192,24 @@ private theorem auxUiccPos (m : ℕ) (hm : 1 ≤ m) (t : ℝ) (ht : t ∈ Set.uI
   rw [Set.uIcc_of_le h1m, Set.mem_Icc] at ht
   linarith [ht.1]
 
-private theorem auxCpowContOn (m : ℕ) (hm : 1 ≤ m) (s : ℂ) :
-    ContinuousOn (fun t : ℝ => ((t : ℂ) ^ (-s))) (Set.uIcc (1 : ℝ) (m : ℝ)) := by
-  have hbase : ContinuousOn (fun t : ℝ => (t : ℂ)) (Set.uIcc (1 : ℝ) (m : ℝ)) :=
+private theorem auxCpowContOnIcc (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) (s : ℂ) :
+    ContinuousOn (fun t : ℝ => ((t : ℂ) ^ (-s))) (Set.uIcc a b) := by
+  have hbase : ContinuousOn (fun t : ℝ => (t : ℂ)) (Set.uIcc a b) :=
     Complex.continuous_ofReal.continuousOn
   apply ContinuousOn.cpow_const hbase
   intro t ht
-  have hpos : 0 < t := auxUiccPos m hm t ht
+  have hpos : 0 < t := by
+    have hmem : t ∈ Set.Icc a b := by
+      have hu : Set.uIcc a b = Set.Icc a b := Set.uIcc_of_le hab
+      rw [hu] at ht
+      exact ht
+    have hle : a ≤ t := hmem.1
+    linarith
   exact Complex.ofReal_mem_slitPlane.mpr hpos
+
+private theorem auxCpowContOn (m : ℕ) (hm : 1 ≤ m) (s : ℂ) :
+    ContinuousOn (fun t : ℝ => ((t : ℂ) ^ (-s))) (Set.uIcc (1 : ℝ) (m : ℝ)) :=
+  auxCpowContOnIcc 1 (m : ℝ) one_pos (by exact_mod_cast hm) s
 
 private theorem auxLogPowContOn (m j : ℕ) (hm : 1 ≤ m) :
     ContinuousOn (fun t : ℝ => ((-(Real.log t : ℂ)) ^ j)) (Set.uIcc (1 : ℝ) (m : ℝ)) := by
@@ -449,22 +441,8 @@ private theorem auxIterDerivSub (f g : ℂ → ℂ) (hf : Differentiable ℂ f)
     (hg : Differentiable ℂ g) (k : ℕ) :
     iteratedDeriv k (fun s => f s - g s) =
       fun s => iteratedDeriv k f s - iteratedDeriv k g s := by
-  induction k with
-  | zero => simp [iteratedDeriv_zero]
-  | succ k ih =>
-      have hfCD : ContDiff ℂ ⊤ f := hf.contDiff
-      have hgCD : ContDiff ℂ ⊤ g := hg.contDiff
-      have hfk : Differentiable ℂ (iteratedDeriv k f) :=
-        hfCD.differentiable_iteratedDeriv k (by simp)
-      have hgk : Differentiable ℂ (iteratedDeriv k g) :=
-        hgCD.differentiable_iteratedDeriv k (by simp)
-      funext x
-      rw [iteratedDeriv_succ, ih]
-      have hsub : deriv (fun s => iteratedDeriv k f s - iteratedDeriv k g s) x =
-          deriv (iteratedDeriv k f) x - deriv (iteratedDeriv k g) x :=
-        deriv_sub (hfk.differentiableAt) (hgk.differentiableAt)
-      rw [hsub]
-      simp only [iteratedDeriv_succ]
+  funext x
+  exact iteratedDeriv_fun_sub hf.contDiff.contDiffAt hg.contDiff.contDiffAt
 
 private theorem auxSumComplexEqReal (k m : ℕ) :
     (∑ n ∈ Finset.Icc 1 m, ((((Real.log (n : ℝ))) : ℂ) ^ k / (n : ℂ))) =
@@ -499,21 +477,6 @@ private theorem auxIterDerivE (k m : ℕ) (hm : 1 ≤ m) :
     simp only [chapter7StieltjesApprox]
   rw [happrox, Complex.ofReal_sub]
   ring
-
-private theorem auxCpowContOnIcc (a b : ℝ) (ha : 0 < a) (hab : a ≤ b) (s : ℂ) :
-    ContinuousOn (fun t : ℝ => ((t : ℂ) ^ (-s))) (Set.uIcc a b) := by
-  have hbase : ContinuousOn (fun t : ℝ => (t : ℂ)) (Set.uIcc a b) :=
-    Complex.continuous_ofReal.continuousOn
-  apply ContinuousOn.cpow_const hbase
-  intro t ht
-  have hpos : 0 < t := by
-    have hmem : t ∈ Set.Icc a b := by
-      have hu : Set.uIcc a b = Set.Icc a b := Set.uIcc_of_le hab
-      rw [hu] at ht
-      exact ht
-    have hle : a ≤ t := hmem.1
-    linarith
-  exact Complex.ofReal_mem_slitPlane.mpr hpos
 
 private theorem auxIncrementEq (m : ℕ) (hm : 1 ≤ m) (s : ℂ) :
     EFun (m + 1) s - EFun m s =
