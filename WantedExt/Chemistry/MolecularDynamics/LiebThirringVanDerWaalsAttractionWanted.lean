@@ -8,47 +8,42 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Chemistry.MolecularDynamics.MolecularDynamicsModels
+public import Domains.Chemistry.MolecularDynamics.DiatomicSystems
 
 /-!
-# Rigorous van der Waals attraction between neutral atoms
+# Lieb–Thirring and Anapolitanos–Sigal van der Waals attraction between neutral atoms
 
-Two neutral atoms with clamped nuclei attract at large separation `R = |y|`: the interaction
-energy is at most `-c R⁻⁶` (Lieb–Thirring), and for atoms with nondegenerate ground states on
-their symmetry subspaces it equals `-σ R⁻⁶ + O(R⁻⁷)` with an explicit `σ > 0`, with force
-asymptotics `∇W(y) = 6σ y / |y|⁸ + O(|y|⁻⁸)` (Anapolitanos–Sigal).
+Two neutral atoms with clamped nuclei attract at large separation $R = |y|$: the interaction
+energy is at most $-cR^{-6}$ (Lieb–Thirring), and, for atoms with nondegenerate ground states
+when moving electrons from one atom to the other costs energy, it equals
+$-\sigma R^{-6} + O(R^{-7})$ with an explicit $\sigma > 0$ (Anapolitanos–Sigal).
 
 ## Conventions
 
-* Atomic units. Atom `A` has nuclear charge `Z_A` at `0` and atom `B` charge `Z_B` at `y`; the
-  `N = Z_A + Z_B` electrons are indexed so that `Fin.castAdd` gives the electrons of `A` and
-  `Fin.natAdd` those of `B` in the uncoupled (tensor-product) configuration.
-* Bottoms of spectra are given as greatest lower bounds (`IsGLB`) of `relSpectrum`, which pins
-  them uniquely; the spectra are nonempty and bounded below for Coulomb Hamiltonians.
-* Part 2 uses the spin-free formulation. A subspace of prescribed permutation symmetry is the
-  range of an orthogonal projection `P_c = ∑_π c(π) P_π` in the group algebra of the electron
-  permutations, `(P_π ψ)(x) = ψ(x ∘ π)`, with `c` idempotent under convolution and
-  `c(π⁻¹) = conj c(π)`. The atoms use projectors `c_A`, `c_B`; the diatomic Hamiltonian acts on
-  the range of its own projector `c_AB` on all `Z_A + Z_B` electrons, compatible with the atomic
-  ground states: `P_{c_AB} (ψ_A ⊗ ψ_B) ≠ 0`.
-* The Anapolitanos–Sigal threshold hypothesis, that `E_A + E_B` is the lowest two-cluster
-  threshold of `H(y)` on `ran P_{c_AB}`, is encoded as `E(y) → E_A + E_B` as `|y| → ∞` together
-  with a uniform gap: for large `|y|`, `E(y)` is a simple eigenvalue of `H(y)` on `ran P_{c_AB}`
-  at distance at least `η > 0` from the rest of its spectrum, and so from every other two-cluster
-  threshold.
-* The resolvent in `σ` is encoded by the unique solution `χ` of
-  `(H_A ⊗ 1 + 1 ⊗ H_B - E_A - E_B) χ = Φ` in the orthogonal complement of `ψ_A ⊗ ψ_B` within the
-  tensor product of the atomic subspaces, where the operator is bounded below by the gap; then
-  `σ = ⟪Φ, χ⟫`. The operator `H_A ⊗ 1 + 1 ⊗ H_B` is the Schrödinger operator with both nuclei at
-  the origin of their own electrons' coordinates, so `d_B = ∑_{j ∈ B} x_j` there.
+* Atomic units. Atom $A$ has nuclear charge $Z_A$ at the origin and atom $B$ charge $Z_B$ at
+  $y$; of the $Z_A + Z_B$ electrons, the first $Z_A$ belong to $A$ and the last $Z_B$ to $B$ in
+  the configuration of two non-interacting atoms, where each atom has its nucleus at the origin
+  of its own electrons' coordinates.
+* Ground-state energies are greatest lower bounds of spectra on the relevant subspaces.
+* The Lieb–Thirring statement is for electrons with spin on antisymmetric wavefunctions. The
+  Anapolitanos–Sigal statement is for antisymmetric functions of the positions alone, without
+  spin, and includes every ion: $p$ electrons around nucleus $A$ and $q = Z_A + Z_B - p$ around
+  nucleus $B$, for $p \ne Z_A$.
+* The constant $\sigma$ is $\langle \Phi, \chi \rangle$, where $\Phi = f\,\psi_A \otimes \psi_B$
+  for the dipole–dipole function $f$ and $\chi$ solves
+  $(H_A \otimes 1 + 1 \otimes H_B - E_A - E_B)\chi = \Phi - \beta\,\psi_A \otimes \psi_B$ with
+  $\beta = \langle \psi_A \otimes \psi_B, \Phi \rangle$, in the orthogonal complement of
+  $\psi_A \otimes \psi_B$ within the tensor product of the two antisymmetric subspaces.
 
-## Sources
+## References
 
-* Elliott H. Lieb and Walter E. Thirring, *Universal nature of van der Waals forces for Coulomb
-  systems*, Physical Review A 34 (1986) 40–46, https://doi.org/10.1103/physreva.34.40.
-* Ioannis Anapolitanos and Israel Michael Sigal, *Long-Range Behavior of the van der Waals
-  Force*, Communications on Pure and Applied Mathematics 70 (2017) 1633–1671,
-  https://doi.org/10.1002/cpa.21695.
+* E. H. Lieb and W. E. Thirring, *Universal nature of van der Waals forces for Coulomb systems*,
+  Physical Review A 34 (1986), 40–46, abstract, read through OpenAlex;
+  https://doi.org/10.1103/physreva.34.40.
+* I. Anapolitanos and I. M. Sigal, *Long-Range Behavior of the van der Waals Force*,
+  Communications on Pure and Applied Mathematics 70 (2017), 1633–1671, §1, Eqs. (1.1)–(1.4),
+  Property (E), Theorem 1.1 and Condition (D), §3, Eqs. (3.17)–(3.18), and §5, Lemma 5.4 and
+  Eq. (5.25); numbers from arXiv:1205.4652v2; https://doi.org/10.1002/cpa.21695.
 -/
 
 @[expose] public section
@@ -62,161 +57,114 @@ open Domains.Chemistry.MolecularDynamics
 open MeasureTheory Filter Topology
 open scoped InnerProductSpace
 
-/-- Nuclear charges `(Z_A, Z_B)` of the diatomic system. -/
-def diatomicCharges (ZA ZB : ℕ) : Fin 2 → ℝ :=
-  ![(ZA : ℝ), (ZB : ℝ)]
+/-- **Lieb–Thirring van der Waals bound.** Let $Z_A, Z_B \ge 1$. Let $E(y)$ be the greatest
+lower bound of the spectrum, on antisymmetric wavefunctions with spin, of the Hamiltonian of
+$Z_A + Z_B$ electrons in the field of a nucleus of charge $Z_A$ at the origin and one of charge
+$Z_B$ at $y \ne 0$, including the repulsion of the nuclei, and let $E_A$, $E_B$ be the
+ground-state energies of the two neutral atoms, also with spin on antisymmetric wavefunctions.
+Then there are $c > 0$ and $R_0 > 0$ with $E(y) - E_A - E_B \le -c|y|^{-6}$ whenever
+$|y| \ge R_0$.
 
-/-- Nuclear positions `(0, y)` of the diatomic system. -/
-def diatomicPositions (y : Fin 3 → ℝ) : Fin 2 → Fin 3 → ℝ :=
-  ![0, y]
-
-/-- The clamped-nuclei potential of a diatomic molecule with nuclei `Z_A` at `0` and `Z_B` at
-`y`, including the nuclear repulsion `Z_A Z_B / |y|`. -/
-def diatomicPotential (ZA ZB : ℕ) (y : Fin 3 → ℝ) (x : ElectronConfig (ZA + ZB)) : ℝ :=
-  electronicPotential (diatomicCharges ZA ZB) (diatomicPositions y) x +
-    nuclearRepulsion (diatomicCharges ZA ZB) (diatomicPositions y)
-
-/-- The potential of an isolated atom with `Z` electrons and nuclear charge `Z` at the origin. -/
-def atomicPotential (Z : ℕ) (x : ElectronConfig Z) : ℝ :=
-  electronicPotential ![(Z : ℝ)] ![0] x
-
-/-- The electrons of atom `A` in a configuration of `Z_A + Z_B` electrons. -/
-def electronsA {ZA ZB : ℕ} (x : ElectronConfig (ZA + ZB)) : ElectronConfig ZA :=
-  fun i => x (Fin.castAdd ZB i)
-
-/-- The electrons of atom `B` in a configuration of `Z_A + Z_B` electrons. -/
-def electronsB {ZA ZB : ℕ} (x : ElectronConfig (ZA + ZB)) : ElectronConfig ZB :=
-  fun j => x (Fin.natAdd ZA j)
-
-/-- The potential of `H_A ⊗ 1 + 1 ⊗ H_B`: two non-interacting atoms, each with its nucleus at
-the origin of its own electrons' coordinates. -/
-def uncoupledPotential (ZA ZB : ℕ) (x : ElectronConfig (ZA + ZB)) : ℝ :=
-  atomicPotential ZA (electronsA x) + atomicPotential ZB (electronsB x)
-
-/-- **Lieb–Thirring van der Waals bound.** For neutral atoms `A`, `B` (spin and antisymmetry
-included), with `E(y)` the bottom of the spectrum of the clamped-nuclei Hamiltonian including
-nuclear repulsion on antisymmetric wavefunctions and `E_A`, `E_B` the atomic ground-state
-energies, there are `c > 0` and `R₀` with `E(y) - E_A - E_B ≤ -c |y|⁻⁶` for `|y| ≥ R₀`.
-
-Sources: Elliott H. Lieb and Walter E. Thirring, *Universal nature of van der Waals forces for
-Coulomb systems*, Physical Review A 34 (1986) 40–46, https://doi.org/10.1103/physreva.34.40. -/
+Source: E. H. Lieb and W. E. Thirring, *Universal nature of van der Waals forces for Coulomb
+systems*, Physical Review A 34 (1986), 40–46, abstract, read through OpenAlex, which states the
+bound $-cR^{-6}$ for suitably oriented neutral molecules at separations larger than the sum of
+their diameters, for any statistics of the particles; https://doi.org/10.1103/physreva.34.40.
+The case of two atoms, whose energies do not depend on orientation, is the one stated here. -/
 public theorem_wanted lieb_thirring_van_der_waals (ZA ZB : ℕ) (hZA : 0 < ZA) (hZB : 0 < ZB)
     (W : Submodule ℂ (Lp ℂ 2 (spinMeasure (ZA + ZB))))
-    (hW : ∀ ψ, ψ ∈ W ↔ IsAntisymmetric ψ)
-    (WA : Submodule ℂ (Lp ℂ 2 (spinMeasure ZA))) (hWA : ∀ ψ, ψ ∈ WA ↔ IsAntisymmetric ψ)
-    (WB : Submodule ℂ (Lp ℂ 2 (spinMeasure ZB))) (hWB : ∀ ψ, ψ ∈ WB ↔ IsAntisymmetric ψ)
+    (hW : ∀ ψ, ψ ∈ W ↔ IsAntisymmetricSpinWave ψ)
+    (WA : Submodule ℂ (Lp ℂ 2 (spinMeasure ZA))) (hWA : ∀ ψ, ψ ∈ WA ↔ IsAntisymmetricSpinWave ψ)
+    (WB : Submodule ℂ (Lp ℂ 2 (spinMeasure ZB))) (hWB : ∀ ψ, ψ ∈ WB ↔ IsAntisymmetricSpinWave ψ)
     (H : (Fin 3 → ℝ) →
       Lp ℂ 2 (spinMeasure (ZA + ZB)) →ₗ.[ℂ] Lp ℂ 2 (spinMeasure (ZA + ZB)))
     (hH : ∀ y, y ≠ 0 → IsSpinSchrodingerOperator (diatomicPotential ZA ZB y) (H y))
     (HA : Lp ℂ 2 (spinMeasure ZA) →ₗ.[ℂ] Lp ℂ 2 (spinMeasure ZA))
-    (hHA : IsSpinSchrodingerOperator (atomicPotential ZA) HA)
+    (hHA : IsSpinSchrodingerOperator (ionPotential ZA ZA) HA)
     (HB : Lp ℂ 2 (spinMeasure ZB) →ₗ.[ℂ] Lp ℂ 2 (spinMeasure ZB))
-    (hHB : IsSpinSchrodingerOperator (atomicPotential ZB) HB)
+    (hHB : IsSpinSchrodingerOperator (ionPotential ZB ZB) HB)
     (E : (Fin 3 → ℝ) → ℝ) (hE : ∀ y, y ≠ 0 → IsGLB (relSpectrum (H y) W) (E y))
     (EA EB : ℝ) (hEA : IsGLB (relSpectrum HA WA) EA) (hEB : IsGLB (relSpectrum HB WB) EB) :
-    ∃ c > 0, ∃ R₀ > 0, ∀ y : Fin 3 → ℝ, R₀ ≤ dist3 y 0 →
-      E y - EA - EB ≤ -c / dist3 y 0 ^ 6
+    ∃ c > 0, ∃ R₀ > 0, ∀ y : Fin 3 → ℝ, R₀ ≤ distR3 y 0 →
+      E y - EA - EB ≤ -c / distR3 y 0 ^ 6
 
-/-- Coefficients `c` of an orthogonal projection `∑_π c(π) P_π` in the group algebra of the
-permutations of `n` electrons: idempotent under convolution, `c(π⁻¹) = conj c(π)`, nonzero. -/
-def IsPermutationProjector {n : ℕ} (c : Equiv.Perm (Fin n) → ℂ) : Prop :=
-  (∀ ρ, ∑ σ, c σ * c (σ⁻¹ * ρ) = c ρ) ∧ (∀ π, c π⁻¹ = starRingEnd ℂ (c π)) ∧ c ≠ 0
+/-- **Anapolitanos–Sigal van der Waals asymptotics.** Let $Z_A, Z_B \ge 1$ and work on
+antisymmetric functions of the electron positions, without spin. Let $H(y)$ be the Hamiltonian of
+$Z_A + Z_B$ electrons with nuclei of charges $Z_A$ at the origin and $Z_B$ at $y \ne 0$,
+including the repulsion of the nuclei, and $E(y)$ the greatest lower bound of its spectrum on
+the antisymmetric subspace. Let $H_A$, $H_B$ be the atomic Hamiltonians with ground-state
+energies $E_A$, $E_B$ on their antisymmetric subspaces, and suppose that
 
-/-- The symmetry subspace of `L²(ℝ^{3n})` given by a projector `c`: the `ψ` with
-`ψ = ∑_π c(π) ψ(· ∘ π)` almost everywhere. -/
-def symmetrySubspaceSet {n : ℕ} (c : Equiv.Perm (Fin n) → ℂ) :
-    Set (Lp ℂ 2 (volume : Measure (ElectronConfig n))) :=
-  {ψ | ⇑ψ =ᵐ[volume] fun x => ∑ π, c π * ψ (fun i => x (π i))}
+* (Condition (D)) the eigenspaces of $E_A$ and $E_B$ there are one-dimensional, spanned by
+  normalized $\psi_A$ and $\psi_B$;
+* (Property (E)) for every split of the $Z_A + Z_B$ electrons into $p \ne Z_A$ around nucleus
+  $A$ and $q = Z_A + Z_B - p$ around nucleus $B$, the ground-state energies $E_{A,p}$, $E_{B,q}$
+  of the two ions on their antisymmetric subspaces satisfy $E_A + E_B < E_{A,p} + E_{B,q}$.
 
-/-- The tensor product `WA ⊗ WB`: the closed span of the products `φ_A(x_A) φ_B(x_B)` with
-`φ_A ∈ WA` and `φ_B ∈ WB`, in `L²(ℝ^{3(Z_A + Z_B)})`. -/
-def tensorSubspace (ZA ZB : ℕ) (WA : Set (Lp ℂ 2 (volume : Measure (ElectronConfig ZA))))
-    (WB : Set (Lp ℂ 2 (volume : Measure (ElectronConfig ZB)))) :
-    Submodule ℂ (Lp ℂ 2 (volume : Measure (ElectronConfig (ZA + ZB)))) :=
-  (Submodule.span ℂ {ψ : Lp ℂ 2 (volume : Measure (ElectronConfig (ZA + ZB))) |
-    ∃ φA : Lp ℂ 2 (volume : Measure (ElectronConfig ZA)), φA ∈ WA ∧
-    ∃ φB : Lp ℂ 2 (volume : Measure (ElectronConfig ZB)), φB ∈ WB ∧
-    ⇑ψ =ᵐ[volume] fun x : ElectronConfig (ZA + ZB) =>
-      φA (electronsA x) * φB (electronsB x)}).topologicalClosure
+Let $H_A \otimes 1 + 1 \otimes H_B$ be the Hamiltonian of the two non-interacting atoms. Then
+there is $\sigma > 0$ such that for every unit vector $\hat y$, with $f$ the dipole–dipole
+function in the direction $\hat y$, the function $\Phi = f\,\psi_A \otimes \psi_B$ is square
+integrable and $\sigma = \langle \Phi, \chi \rangle$ for some $\chi$ in the domain of
+$H_A \otimes 1 + 1 \otimes H_B$ that lies in the tensor product of the two antisymmetric
+subspaces, is orthogonal to $\psi_A \otimes \psi_B$, and solves
+$(H_A \otimes 1 + 1 \otimes H_B - E_A - E_B)\chi = \Phi - \beta\,\psi_A \otimes \psi_B$ with
+$\beta = \langle \psi_A \otimes \psi_B, \Phi \rangle$; and there are $C$ and $R_0 > 0$ with
+$\big|E(y) - E_A - E_B + \sigma|y|^{-6}\big| \le C|y|^{-7}$ whenever $|y| \ge R_0$.
 
-/-- The dipole–dipole function `f = d_A · d_B - 3 (d_A · ŷ)(d_B · ŷ)` of the uncoupled
-configuration, with `d_A = ∑_{i ∈ A} x_i` and `d_B = ∑_{j ∈ B} x_j` (each atom centred at its own
-origin). -/
-def dipoleDipole (ZA ZB : ℕ) (yhat : Fin 3 → ℝ) (x : ElectronConfig (ZA + ZB)) : ℝ :=
-  let dA : Fin 3 → ℝ := fun a => ∑ i, electronsA x i a
-  let dB : Fin 3 → ℝ := fun a => ∑ j, electronsB x j a
-  (∑ a, dA a * dB a) - 3 * (∑ a, dA a * yhat a) * (∑ a, dB a * yhat a)
-
-/-- **Anapolitanos–Sigal van der Waals asymptotics (spin-free formulation).** Let the atomic
-Hamiltonians `H_A`, `H_B` act on subspaces of prescribed permutation symmetry, with bottoms of
-spectra `E_A`, `E_B` that are simple isolated eigenvalues (discrete spectrum of multiplicity one)
-with normalized ground states `ψ_A`, `ψ_B`. Let the diatomic Hamiltonian `H(y)` act on the range
-of a symmetry projector `P_{c_AB}` with `P_{c_AB} (ψ_A ⊗ ψ_B) ≠ 0`, with bottom of spectrum
-`E(y)`, and assume `E_A + E_B` is the lowest two-cluster threshold there (see the module
-docstring). Let `W(y) = E(y) - E_A - E_B`. Then there is `σ > 0` such that for every unit
-vector `ŷ`, `Φ = f ψ_A ⊗ ψ_B` is orthogonal to `ψ_A ⊗ ψ_B` and
-`σ = ⟪Φ, (H_A ⊗ 1 + 1 ⊗ H_B - E_A - E_B)⁻¹ Φ⟫` (resolvent on the complement of `ψ_A ⊗ ψ_B` in
-the tensor product of the atomic subspaces), so `σ` is independent of `ŷ`; and as `|y| → ∞`,
-`W(y) = -σ / |y|⁶ + O(|y|⁻⁷)` and `∇W(y) = 6σ y / |y|⁸ + O(|y|⁻⁸)`.
-
-Sources: Ioannis Anapolitanos and Israel Michael Sigal, *Long-Range Behavior of the van der
-Waals Force*, Communications on Pure and Applied Mathematics 70 (2017) 1633–1671,
-https://doi.org/10.1002/cpa.21695. -/
+Source: I. Anapolitanos and I. M. Sigal, *Long-Range Behavior of the van der Waals Force*,
+Communications on Pure and Applied Mathematics 70 (2017), 1633–1671, §1, Theorem 1.1, the case
+of two atoms on purely antisymmetric functions, with Property (E), Condition (D) and
+Eqs. (1.1)–(1.4), and the constant of Lemma 5.4, Eq. (5.25), with the dipole–dipole function of
+Eq. (3.18); numbers from arXiv:1205.4652v2; https://doi.org/10.1002/cpa.21695. The source
+proves that the law holds if and only if Property (E) holds; only the implication from
+Property (E) is stated here. -/
 public theorem_wanted anapolitanos_sigal_van_der_waals (ZA ZB : ℕ) (hZA : 0 < ZA) (hZB : 0 < ZB)
-    (cA : Equiv.Perm (Fin ZA) → ℂ) (hcA : IsPermutationProjector cA)
-    (cB : Equiv.Perm (Fin ZB) → ℂ) (hcB : IsPermutationProjector cB)
-    (cAB : Equiv.Perm (Fin (ZA + ZB)) → ℂ) (hcAB : IsPermutationProjector cAB)
     (WA : Submodule ℂ (Lp ℂ 2 (volume : Measure (ElectronConfig ZA))))
-    (hWA : (WA : Set _) = symmetrySubspaceSet cA)
+    (hWA : ∀ ψ, ψ ∈ WA ↔ IsAntisymmetricWave ψ)
     (WB : Submodule ℂ (Lp ℂ 2 (volume : Measure (ElectronConfig ZB))))
-    (hWB : (WB : Set _) = symmetrySubspaceSet cB)
-    (WAB : Submodule ℂ (Lp ℂ 2 (volume : Measure (ElectronConfig (ZA + ZB)))))
-    (hWAB : (WAB : Set _) = symmetrySubspaceSet cAB)
+    (hWB : ∀ ψ, ψ ∈ WB ↔ IsAntisymmetricWave ψ)
+    (W : Submodule ℂ (Lp ℂ 2 (volume : Measure (ElectronConfig (ZA + ZB)))))
+    (hW : ∀ ψ, ψ ∈ W ↔ IsAntisymmetricWave ψ)
     (H : (Fin 3 → ℝ) → Lp ℂ 2 (volume : Measure (ElectronConfig (ZA + ZB))) →ₗ.[ℂ]
       Lp ℂ 2 (volume : Measure (ElectronConfig (ZA + ZB))))
     (hH : ∀ y, y ≠ 0 → IsSchrodingerOperator (diatomicPotential ZA ZB y) (H y))
     (HA : Lp ℂ 2 (volume : Measure (ElectronConfig ZA)) →ₗ.[ℂ]
       Lp ℂ 2 (volume : Measure (ElectronConfig ZA)))
-    (hHA : IsSchrodingerOperator (atomicPotential ZA) HA)
+    (hHA : IsSchrodingerOperator (ionPotential ZA ZA) HA)
     (HB : Lp ℂ 2 (volume : Measure (ElectronConfig ZB)) →ₗ.[ℂ]
       Lp ℂ 2 (volume : Measure (ElectronConfig ZB)))
-    (hHB : IsSchrodingerOperator (atomicPotential ZB) HB)
+    (hHB : IsSchrodingerOperator (ionPotential ZB ZB) HB)
     (HAB : Lp ℂ 2 (volume : Measure (ElectronConfig (ZA + ZB))) →ₗ.[ℂ]
       Lp ℂ 2 (volume : Measure (ElectronConfig (ZA + ZB))))
     (hHAB : IsSchrodingerOperator (uncoupledPotential ZA ZB) HAB)
-    (E : (Fin 3 → ℝ) → ℝ) (hE : ∀ y, y ≠ 0 → IsGLB (relSpectrum (H y) WAB) (E y))
+    (E : (Fin 3 → ℝ) → ℝ) (hE : ∀ y, y ≠ 0 → IsGLB (relSpectrum (H y) W) (E y))
     (EA EB : ℝ) (hEA : IsGLB (relSpectrum HA WA) EA) (hEB : IsGLB (relSpectrum HB WB) EB)
-    (hEAsimple : EA ∈ relDiscreteSpectrum HA WA ∧
-      Module.finrank ℂ (relEigenspace HA WA EA) = 1)
-    (hEBsimple : EB ∈ relDiscreteSpectrum HB WB ∧
-      Module.finrank ℂ (relEigenspace HB WB EB) = 1)
+    (hDA : Module.finrank ℂ (relEigenspace HA WA EA) = 1)
+    (hDB : Module.finrank ℂ (relEigenspace HB WB EB) = 1)
+    (hion : ∀ p q : ℕ, p + q = ZA + ZB → p ≠ ZA →
+      ∀ (Wp : Submodule ℂ (Lp ℂ 2 (volume : Measure (ElectronConfig p))))
+        (Wq : Submodule ℂ (Lp ℂ 2 (volume : Measure (ElectronConfig q)))),
+      (∀ ψ, ψ ∈ Wp ↔ IsAntisymmetricWave ψ) → (∀ ψ, ψ ∈ Wq ↔ IsAntisymmetricWave ψ) →
+      ∀ (Hp : Lp ℂ 2 (volume : Measure (ElectronConfig p)) →ₗ.[ℂ]
+          Lp ℂ 2 (volume : Measure (ElectronConfig p)))
+        (Hq : Lp ℂ 2 (volume : Measure (ElectronConfig q)) →ₗ.[ℂ]
+          Lp ℂ 2 (volume : Measure (ElectronConfig q))),
+      IsSchrodingerOperator (ionPotential ZA p) Hp → IsSchrodingerOperator (ionPotential ZB q) Hq →
+      ∀ EAp EBq : ℝ, IsGLB (relSpectrum Hp Wp) EAp → IsGLB (relSpectrum Hq Wq) EBq →
+        EA + EB < EAp + EBq)
     (ψA : HA.domain) (hψA : ψA ∈ relEigenspace HA WA EA) (hψAn : ‖ψA.1‖ = 1)
     (ψB : HB.domain) (hψB : ψB ∈ relEigenspace HB WB EB) (hψBn : ‖ψB.1‖ = 1)
     (ψAB : Lp ℂ 2 (volume : Measure (ElectronConfig (ZA + ZB))))
     (hψAB : ⇑ψAB =ᵐ[volume] fun x : ElectronConfig (ZA + ZB) =>
-      ψA.1 (electronsA x) * ψB.1 (electronsB x))
-    (ψABsym : Lp ℂ 2 (volume : Measure (ElectronConfig (ZA + ZB))))
-    (hψABsym : ⇑ψABsym =ᵐ[volume] fun x : ElectronConfig (ZA + ZB) =>
-      ∑ π, cAB π * ψAB (fun i => x (π i)))
-    (hcompat : ψABsym ≠ 0)
-    (hthreshold : Tendsto E (comap (fun y => dist3 y 0) atTop) (𝓝 (EA + EB)))
-    (hgap : ∃ η > 0, ∃ R₁ : ℝ, ∀ y : Fin 3 → ℝ, R₁ ≤ dist3 y 0 →
-      Module.finrank ℂ (relEigenspace (H y) WAB (E y)) = 1 ∧
-      ∀ E' ∈ relSpectrum (H y) WAB, E' ≠ E y → E y + η ≤ E') :
+      ψA.1 (electronsA x) * ψB.1 (electronsB x)) :
     ∃ σ : ℝ, 0 < σ ∧
-      (∀ yhat : Fin 3 → ℝ, dist3 yhat 0 = 1 →
+      (∀ yhat : Fin 3 → ℝ, distR3 yhat 0 = 1 →
         ∃ Φ : Lp ℂ 2 (volume : Measure (ElectronConfig (ZA + ZB))),
           ⇑Φ =ᵐ[volume] (fun x : ElectronConfig (ZA + ZB) =>
             (dipoleDipole ZA ZB yhat x : ℂ) * ψAB x) ∧
-          ⟪ψAB, Φ⟫_ℂ = 0 ∧
-          ∃ χ : HAB.domain, χ.1 ∈ tensorSubspace ZA ZB WA WB ∧
-            ⟪ψAB, χ.1⟫_ℂ = 0 ∧
-            HAB χ - ((EA + EB : ℝ) : ℂ) • χ.1 = Φ ∧
+          ∃ χ : HAB.domain, χ.1 ∈ tensorSubspace ZA ZB WA WB ∧ ⟪ψAB, χ.1⟫_ℂ = 0 ∧
+            HAB χ - ((EA + EB : ℝ) : ℂ) • χ.1 = Φ - ⟪ψAB, Φ⟫_ℂ • ψAB ∧
             ⟪Φ, χ.1⟫_ℂ = (σ : ℂ)) ∧
-      (∃ C R₀ : ℝ, 0 < R₀ ∧ ∀ y : Fin 3 → ℝ, R₀ ≤ dist3 y 0 →
-        |E y - EA - EB + σ / dist3 y 0 ^ 6| ≤ C / dist3 y 0 ^ 7) ∧
-      (∃ C R₀ : ℝ, 0 < R₀ ∧ ∀ y : Fin 3 → ℝ, R₀ ≤ dist3 y 0 →
-        ∃ D : (Fin 3 → ℝ) →L[ℝ] ℝ, HasFDerivAt (fun y' => E y' - EA - EB) D y ∧
-          ∀ a : Fin 3, |D (Pi.single a 1) - 6 * σ * y a / dist3 y 0 ^ 8| ≤ C / dist3 y 0 ^ 8)
+      ∃ C R₀ : ℝ, 0 < R₀ ∧ ∀ y : Fin 3 → ℝ, R₀ ≤ distR3 y 0 →
+        |E y - EA - EB + σ / distR3 y 0 ^ 6| ≤ C / distR3 y 0 ^ 7
 
 end WantedExt.Chemistry.MolecularDynamics

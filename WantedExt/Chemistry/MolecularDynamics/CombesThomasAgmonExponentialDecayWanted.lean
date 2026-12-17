@@ -8,35 +8,33 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Chemistry.MolecularDynamics.MolecularDynamicsModels
+public import Domains.Chemistry.MolecularDynamics.ClampedNuclei
 
 /-!
 # Agmon–Combes–Thomas exponential decay of molecular bound states
 
-An eigenfunction of a molecular electronic Hamiltonian whose eigenvalue `E` lies below the
-bottom `Σ` of the essential spectrum decays exponentially: `e^{α|x|} ψ ∈ L²` for every
-`0 ≤ α < √(2(Σ - E))`, in atomic units.
+An eigenfunction of a molecular electronic Hamiltonian whose eigenvalue $E$ lies below the
+bottom $\Sigma$ of the essential spectrum decays exponentially: $e^{\alpha|x|}\psi \in L^2$ for
+every $0 \le \alpha < \sqrt{2(\Sigma - E)}$, in atomic units.
 
 ## Conventions
 
-* Atomic units; `H = ∑ᵢ (-½ Δ_{xᵢ} - ∑_A Z_A / |xᵢ - R_A|) + ∑_{i<j} 1 / |xᵢ - xⱼ|` is the
-  self-adjoint realization (`IsSchrodingerOperator`) on `L²(ℝ^{3N})`; by the Kato–Rellich theorem
-  it is self-adjoint on `H²(ℝ^{3N})` and smooth functions of bounded support form a core.
-* `|x|` is the Euclidean norm `configNorm` on `ℝ^{3N}`.
-* `Σ` is the greatest lower bound of the essential spectrum (`relEssentialSpectrum`); by the HVZ
-  theorem it equals the ground-state energy of the system with `N - 1` electrons, which is not
-  used in the statement.
-* The second statement is the version with spin on antisymmetric wavefunctions, with `Σ` the
-  bottom of the essential spectrum of the restriction to the antisymmetric subspace. Other
-  permutation-symmetry subspaces are not formalized here.
+* Atomic units. The Hamiltonian of $N$ electrons without spin in the field of $K$ clamped
+  nuclei, $H = \sum_{i} \big(-\frac12\Delta_{x_i} - \sum_{A} Z_A/|x_i - R_A|\big) +
+  \sum_{i<j} 1/|x_i - x_j|$, is its self-adjoint realization on $L^2(\mathbb R^{3N})$ from the
+  smooth compactly supported functions.
+* $|x|$ is the Euclidean norm on $\mathbb R^{3N}$, and $\Sigma$ is the greatest lower bound of
+  the essential spectrum, defined as the spectrum minus the isolated eigenvalues of finite
+  multiplicity.
 
-## Sources
+## References
 
 * J. M. Combes and L. Thomas, *Asymptotic behaviour of eigenfunctions for multiparticle
-  Schrödinger operators*, Communications in Mathematical Physics 34 (1973) 251–270,
-  https://doi.org/10.1007/bf01646473.
-* P. D. Hislop and I. M. Sigal, *Introduction to Spectral Theory*, Applied Mathematical Sciences,
-  Springer, 1996, https://doi.org/10.1007/978-1-4612-0741-2.
+  Schrödinger operators*, Communications in Mathematical Physics 34 (1973), 251–270, abstract,
+  read through the publisher's landing page; https://doi.org/10.1007/bf01646473.
+* I. Anapolitanos and I. M. Sigal, *Long-Range Behavior of the van der Waals Force*,
+  Communications on Pure and Applied Mathematics 70 (2017), 1633–1671, §2, Theorems 2.1 and 2.3;
+  numbers from arXiv:1205.4652v2; https://doi.org/10.1002/cpa.21695.
 -/
 
 @[expose] public section
@@ -49,16 +47,26 @@ open Domains.Chemistry.MolecularDynamics
 
 open MeasureTheory
 
-/-- **Combes–Thomas exponential decay.** Fix `N ≥ 1` electrons and `K` clamped nuclei of charges
-`Z_A > 0` at `R_A`, and let `H` be the clamped-nuclei Hamiltonian on `L²(ℝ^{3N})` with `Σ` the
-bottom of its essential spectrum. If `Hψ = Eψ` with `ψ ∈ dom H`, `ψ ≠ 0` and `E < Σ`, then
-`e^{α|x|} ψ ∈ L²(ℝ^{3N})` for every `0 ≤ α < √(2(Σ - E))`. Nothing is claimed for eigenvalues
-embedded in `[Σ, ∞)`.
+/-- **Combes–Thomas exponential decay.** Let $N \ge 1$, let $K$ nuclei of charges $Z_A > 0$ sit
+at positions $R_A \in \mathbb R^3$, and let $H$ be the clamped-nuclei Hamiltonian of $N$
+electrons on $L^2(\mathbb R^{3N})$, without spin or symmetry constraint, with $\Sigma$ the
+greatest lower bound of its essential spectrum. If $\psi \ne 0$ lies in the domain of $H$ and
+$H\psi = E\psi$ with $E < \Sigma$, then $e^{\alpha|x|}\psi(x)$ is square integrable for every
+$\alpha$ with $0 \le \alpha < \sqrt{2(\Sigma - E)}$. Nothing is claimed for eigenvalues at or
+above $\Sigma$.
 
-Sources: J. M. Combes and L. Thomas, *Asymptotic behaviour of eigenfunctions for multiparticle
-Schrödinger operators*, Communications in Mathematical Physics 34 (1973) 251–270,
-https://doi.org/10.1007/bf01646473; P. D. Hislop and I. M. Sigal, *Introduction to Spectral
-Theory*, Springer, 1996, https://doi.org/10.1007/978-1-4612-0741-2. -/
+Source: I. Anapolitanos and I. M. Sigal, *Long-Range Behavior of the van der Waals Force*,
+Communications on Pure and Applied Mathematics 70 (2017), 1633–1671, §2, Theorem 2.3, crediting
+J. M. Combes and L. Thomas, which states for the Hamiltonian of a neutral molecule the pointwise
+bound $|\psi(x)| \le C e^{-\delta|x|}$ for every $\delta < \sqrt{\Sigma - E}$, and Theorem 2.1,
+which identifies $\Sigma$; numbers
+from arXiv:1205.4652v2; https://doi.org/10.1002/cpa.21695. J. M. Combes and L. Thomas,
+*Asymptotic behaviour of eigenfunctions for multiparticle Schrödinger operators*,
+Communications in Mathematical Physics 34 (1973), 251–270, abstract, read through the
+publisher's landing page, which states that the decay rate depends on the distance from the
+energy to the nearest threshold; https://doi.org/10.1007/bf01646473. The cited sources do not
+state the range $\alpha < \sqrt{2(\Sigma - E)}$ for the kinetic energy $-\frac12\Delta$; it is
+part of the statement to prove. -/
 public theorem_wanted combes_thomas_exponential_decay (N K : ℕ) (hN : 1 ≤ N)
     (Z : Fin K → ℝ) (hZ : ∀ A, 0 < Z A) (R : Fin K → Fin 3 → ℝ)
     (H : Lp ℂ 2 (volume : Measure (ElectronConfig N)) →ₗ.[ℂ]
@@ -69,27 +77,5 @@ public theorem_wanted combes_thomas_exponential_decay (N K : ℕ) (hN : 1 ≤ N)
     (hψ : H ψ = (E : ℂ) • ψ.1)
     (α : ℝ) (hα0 : 0 ≤ α) (hα : α < Real.sqrt (2 * (Sig - E))) :
     MemLp (fun x => (Real.exp (α * configNorm x) : ℂ) * ψ.1 x) 2 volume
-
-/-- **Combes–Thomas exponential decay with spin, on antisymmetric wavefunctions.** The same
-conclusion for the clamped-nuclei Hamiltonian on `L²((ℝ³ × {↑, ↓})^N)` (identity on spin) and
-an antisymmetric eigenvector with eigenvalue below the bottom `Σ` of the essential spectrum
-relative to the antisymmetric subspace.
-
-Sources: J. M. Combes and L. Thomas, *Asymptotic behaviour of eigenfunctions for multiparticle
-Schrödinger operators*, Communications in Mathematical Physics 34 (1973) 251–270,
-https://doi.org/10.1007/bf01646473; P. D. Hislop and I. M. Sigal, *Introduction to Spectral
-Theory*, Springer, 1996, https://doi.org/10.1007/978-1-4612-0741-2. -/
-public theorem_wanted combes_thomas_exponential_decay_antisymmetric (N K : ℕ) (hN : 1 ≤ N)
-    (Z : Fin K → ℝ) (hZ : ∀ A, 0 < Z A) (R : Fin K → Fin 3 → ℝ)
-    (W : Submodule ℂ (Lp ℂ 2 (spinMeasure N))) (hW : ∀ ψ, ψ ∈ W ↔ IsAntisymmetric ψ)
-    (H : Lp ℂ 2 (spinMeasure N) →ₗ.[ℂ] Lp ℂ 2 (spinMeasure N))
-    (hH : IsSpinSchrodingerOperator (electronicPotential Z R) H)
-    (Sig : ℝ) (hSig : IsGLB (relEssentialSpectrum H W) Sig)
-    (E : ℝ) (hE : E < Sig) (ψ : H.domain) (hψW : ψ.1 ∈ W)
-    (hψ0 : ψ.1 ≠ 0)
-    (hψ : H ψ = (E : ℂ) • ψ.1)
-    (α : ℝ) (hα0 : 0 ≤ α) (hα : α < Real.sqrt (2 * (Sig - E))) :
-    MemLp (fun z => (Real.exp (α * configNorm z.1) : ℂ) * ψ.1 z) 2
-      (spinMeasure N)
 
 end WantedExt.Chemistry.MolecularDynamics
