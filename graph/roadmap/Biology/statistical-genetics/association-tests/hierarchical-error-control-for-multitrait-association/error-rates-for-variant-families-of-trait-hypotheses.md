@@ -1,31 +1,14 @@
 # Error rates for variant families of trait hypotheses
 
-**Setting.** A multitrait association study tests $H_{it}$: no association between variant $i \in \{1, \dots, M\}$ and trait $t \in \{1, \dots, P\}$. The hypotheses are grouped into variant families $F_i = \{H_{it} : t = 1, \dots, P\}$ with global nulls $H_{i\bullet} = \bigcap_{t=1}^{P} H_{it}$ (variant $i$ affects no trait). A variant is discovered when $H_{i\bullet}$ is rejected. Let $R$ and $V$ be the numbers of all rejections and false rejections, $R_i$ and $V_i$ their counts within $F_i$, $R_v$ and $V_v$ the numbers of rejected and falsely rejected global nulls $H_{i\bullet}$, and $\mathcal S(\mathbf p)$ the data-dependent set of selected families.
+**Setting.** For natural numbers $M$ and $P$, the hypotheses are the pairs $(i, t)$ of a variant $i \in \{0, \dots, M-1\}$ and a trait $t \in \{0, \dots, P-1\}$, pooled into $MP$ hypotheses; the variant family of $i$ is $\{(i, t) : t < P\}$. For a set $A$ of pairs, its slice in family $i$ is $A_i = \{t : (i, t) \in A\}$. For a set $H$ of true nulls and a set $R$ of rejections (of pairs, or of traits within one family, or of variants), the [false discovery proportion](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/false-discovery-proportion.md) is $\mathrm{FDP}(H, R) = |R \cap H| / \max\{|R|, 1\}$. Given the set $H_0$ of true trait nulls, the true variant global nulls are the variants $i$ with $(H_0)_i = \{0, \dots, P-1\}$; write $V(H_0)$ for their set. The discovered families of a set $R$ of pairs are the variants $i$ with $R_i \ne \emptyset$; write $D(R)$ for their set.
 
-**Definitions.**
+**Definitions.** Let $\mu$ be a measure on the vectors $p \in \mathbb{R}^{MP}$ of P-values, and let $R(p)$ be a set of rejected pairs, $R_v(p)$ a set of rejected variant global nulls and $\mathcal S(p)$ a set of selected families, each chosen from $p$. Then
 
-$$\mathrm{gFDR} = \mathbb E\!\left[\frac{V}{\max\{R, 1\}}\right], \qquad \mathrm{aFDR} = \frac1M \sum_{i=1}^{M} \mathbb E\!\left[\frac{V_i}{\max\{R_i, 1\}}\right], \qquad \mathrm{vFDR} = \mathbb E\!\left[\frac{V_v}{\max\{R_v, 1\}}\right],$$
+$$\mathrm{gFDR} = \int \mathrm{FDP}(H_0, R(p))\, d\mu(p), \qquad \mathrm{aFDR} = \frac1M \sum_{i=0}^{M-1} \int \mathrm{FDP}\big((H_0)_i, R(p)_i\big)\, d\mu(p), \qquad \mathrm{vFDR} = \int \mathrm{FDP}\big(V(H_0), R_v(p)\big)\, d\mu(p),$$
 
-$$\mathrm{sFDR} = \mathbb E\!\left[\frac{1}{\max\{|\mathcal S(\mathbf p)|, 1\}} \sum_{i \in \mathcal S(\mathbf p)} \frac{V_i}{\max\{R_i, 1\}}\right],$$
+$$\mathrm{sFDR} = \int \frac{1}{\max\{|\mathcal S(p)|, 1\}} \sum_{i \in \mathcal S(p)} \mathrm{FDP}\big((H_0)_i, R(p)_i\big)\, d\mu(p).$$
 
-together with $\mathrm{gFWER} = \Pr(V > 0)$ and $\mathrm{vFWER} = \Pr(V_v > 0)$.
-
-**Non-equivalence.** These rates differ on the same rejections. In the five-family, eight-trait example of the source (Table 1), ten rejections include two true nulls, so the global false discovery proportion is $2/10$; three families are discovered and one of them contains only true nulls, so the variant-level proportion is $1/3$; the average within-family proportion is $(0 + 1 + 1/6 + 0 + 0)/5 = 0.2\overline{3}$ over all families but $(0 + 1 + 1/6)/3 = 0.3\overline{8}$ over the selected ones. So a bound on one of these rates does not by itself bound another. For instance, when the $MP$ P-values are independent and the true-null ones are valid, the [Benjamini–Hochberg (BH) procedure](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md) at level $q$ applied to the pooled $MP$ P-values has gFDR at most $q$, and applied separately in each family it has aFDR at most $q$, by [BH FDR control](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r.md); neither bound extends to vFDR or sFDR, which in the source's simulations exceed $q$ under both strategies (Figure 1).
-
-## Expansion
-
-Pooled BH spreads its false rejections uniformly over true nulls. When most variants affect no trait, these rejections land in otherwise null families, each of which then counts as a false variant discovery with within-family false discovery proportion $1$; the selected-family average is dominated by such families. Per-family BH ignores the multiplicity over $M$ variants: the many families with no rejections contribute $0$ to aFDR and hide large false discovery proportions in the families that are reported. In simulations with $M = 3000$ variants, $P = 100$ traits and $60$ variants each associated with $25$ traits, both strategies hit their own target while vFDR and sFDR exceed it (Figure 1 of the source).
-
-The variant-family structure reflects how multitrait results are reported (lists of associated variants, each with the traits it influences); the grouping is a scientific choice, not a statement about dependence among the test statistics.
-
-Statement prerequisites:
-
-- [False discovery proportion](../../../../Probability/hypothesis-testing/valid-p-values-and-false-discovery-proportion/false-discovery-proportion.md)
-- [Benjamini–Hochberg rejection set](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/bh-rejections.md)
-
-Proof prerequisites:
-
-- [Benjamini–Hochberg FDR control](../../../../Probability/hypothesis-testing/benjamini-hochberg-procedure/integral-false-discovery-proportion-bh-r.md)
+**Statement.** Let $M = 5$ and $P = 8$, let $p_0 \in \mathbb{R}^{40}$, and let $H_0$ and $R_0$ be sets of pairs such that $|R_0| = 10$, $|R_0 \cap H_0| = 2$, $D(R_0) = \{0, 1, 2\}$, exactly one of the variants $0, 1, 2$ lies in $V(H_0)$, the family slices of $R_0$ have sizes $|(R_0)_i| = 3, 1, 6, 0, 0$ and $|(R_0)_i \cap (H_0)_i| = 0, 1, 1, 0, 0$ for $i = 0, 1, 2, 3, 4$. Take $\mu$ to be the point mass at $p_0$ and the constant decisions $R(p) = R_0$ and $R_v(p) = \mathcal S(p) = D(R_0)$. Then $\mathrm{gFDR} = 1/5$, $\mathrm{vFDR} = 1/3$, $\mathrm{aFDR} = 7/30$ and $\mathrm{sFDR} = 7/18$.
 
 ## Sources
 

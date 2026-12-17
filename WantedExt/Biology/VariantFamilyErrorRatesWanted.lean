@@ -18,7 +18,9 @@ namespace WantedExt.Biology.VariantFamilyErrorRatesWanted
 open MeasureTheory
 open MathlibExt.Probability.Statistics.MultipleTesting
 
-/-- The trait indices belonging to family `i` in a pooled set of hypotheses. -/
+/-- For a set $H$ of pooled hypotheses, where the hypothesis of variant $i < M$ and trait $t < P$ is
+the pooled index of the pair $(i, t)$ under Mathlib's bijection `finProdFinEquiv`, the slice of
+family $i$ is the set of traits $t$ whose pair $(i, t)$ lies in $H$. -/
 noncomputable def familySlice {M P : ℕ} (H : Finset (Fin (M * P))) (i : Fin M) :
     Finset (Fin P) :=
   Finset.univ.filter fun t => finProdFinEquiv (i, t) ∈ H
