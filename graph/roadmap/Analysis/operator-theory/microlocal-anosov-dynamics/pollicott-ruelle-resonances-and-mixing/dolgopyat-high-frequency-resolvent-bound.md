@@ -20,11 +20,9 @@ $$
 
 ## Expansion
 
-A complete expansion of the high-frequency spectral gap for contact Anosov flows should develop:
-
-- **Uniform non-integrability (UNI) from the contact condition:** prove that nondegeneracy of $d\alpha$ on $E_s \oplus E_u = \ker \alpha$ yields a uniform lower bound on the temporal distance (joint holonomy shift) function along small four-legged stable–unstable rectangles.
-- **Semiclassical rescaling and oscillatory cancellation:** rescale $\lambda = h^{-1}(1 + i h \nu)$ ($h \to 0^+$) and construct either Dolgopyat–Liverani transfer-operator cancellation estimates on leafwise anisotropic norms or Tsujii's FBI-transform / Nonnenmacher–Zworski semiclassical damped propagator bounds.
-- **Spectral radius contraction and resolvent summation:** prove contraction of the high-frequency damped transfer operator at logarithmic time $T \sim c \log(|\operatorname{Re}\lambda|)$ and sum the geometric series to obtain the strip $\Omega_{\gamma, M_0}$ and polynomial bound.
+- **Uniform non-integrability from contact geometry.** Derive a uniform quantitative lower bound for the temporal distance, the flow-time shift that closes a small four-legged stable–unstable rectangle, from nondegeneracy of $d\alpha$ on $E_s\oplus E_u$. Specify the stable and unstable directions in which the lower bound holds and control the error in the temporal-distance approximation.
+- **Semiclassical rescaling and oscillatory cancellation.** Justify the reduction at $\lambda=h^{-1}(1+ih\nu)$ as $h\to0^+$ and account for negative real frequencies as well. The local FBI kernel estimate gives off-diagonal decay, but not the global high-frequency estimate. Establish either the Dolgopyat–Liverani cancellation bound in leafwise anisotropic norms or the corresponding Tsujii FBI-transform or Nonnenmacher–Zworski damped propagator bound.
+- **Contraction and summation.** Prove high-frequency contraction of the damped transfer operator at logarithmic time $T\sim c\log|\operatorname{Re}\lambda|$, or establish the logarithmic resolvent-power estimate required by the block summation lemma. The lemma gives the conditional summation step in the Banach space where its hypotheses hold. Establish the needed bounds on, or transfer them to, the target space $H^{sG}(M)$ to obtain pole-freeness and the polynomial estimate throughout $\Omega_{\gamma,M_0}$.
 
 ## Depends on
 
@@ -34,10 +32,13 @@ A complete expansion of the high-frequency spectral gap for contact Anosov flows
 
 ## Proof depends on
 
+
 - [Contact Anosov flow](../anosov-and-contact-flows/contact-anosov-flow.md)
 - [Contact and Reeb properties of the canonical Liouville form on $SM$](../anosov-and-contact-flows/geodesic-vector-field-is-reeb-field.md)
 - [Meromorphic continuation of the Anosov resolvent](analytic-fredholm-meromorphic-resolvent.md)
 - [Non-stationary phase estimate](../../../distributions/oscillatory-integrals-and-kernels/non-stationary-phase-estimate.md)
+- [Off-diagonal decay of the local FBI transfer kernel](local-fbi-kernel-decay.md)
+- [Resolvent bounds from contracting logarithmic powers](resolvent-logarithmic-block-summation.md)
 
 ## Sources
 
