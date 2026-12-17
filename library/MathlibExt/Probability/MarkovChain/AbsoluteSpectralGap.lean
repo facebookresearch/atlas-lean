@@ -14,6 +14,7 @@ public import Mathlib.Basic.ENNReal.Inv
 public import MathlibExt.Probability.DirichletForm.SpectralGap
 
 import Mathlib.Analysis.InnerProductSpace.Spectrum
+import MathlibExt.Probability.DirichletForm.LogSobolevGap
 
 /-!
 # Absolute spectral gap of a finite reversible chain
@@ -27,7 +28,10 @@ For a finite row-stochastic matrix on at least two states and a strictly positiv
 law whose weights sum to one and satisfy detailed balance with the matrix,
 `contractionFactor_spec` shows that the absolute Rayleigh supremum and the weighted $L^2$ norm
 contraction factor both equal the largest modulus of a mean-zero eigenvalue, and that the absolute
-spectral gap lies in `[0, 1]`.
+spectral gap lies in `[0, 1]`. For such a chain, `spectralGap_eq_and_lazy` shows that the ordinary
+Dirichlet gap is one minus the signed Rayleigh supremum on nonzero mean-zero functions, and that on
+the lazy matrix `(I + P)/2` the absolute and ordinary gaps agree and equal half the original
+ordinary gap.
 
 The Rayleigh quotients use the prescribed weighted pairing. For strictly positive stationary
 weights, the norm ratios use that pairing's norm rather than the unweighted Euclidean norm.
@@ -475,5 +479,158 @@ theorem contractionFactor_spec [DecidableEq S] [Nontrivial S] (π : S → ℝ) (
     exact (hray g).trans (hratio g)
   · rw [absoluteGap_eq_one_sub, hfactor]
     exact sub_le_self _ (abs_nonneg _)
+
+/-! ## The ordinary gap and the lazy chain -/
+
+-- For strictly positive weights, the self-pairing of a nonzero function is positive.
+private theorem weightedPairing_self_pos {π : S → ℝ} (hπ : ∀ x, 0 < π x) {g : S → ℝ}
+    (hg : g ≠ 0) : 0 < weightedPairing π g g := by
+  obtain ⟨x, hx⟩ := Function.ne_iff.mp hg
+  rw [weightedPairing_eq_sum]
+  refine Finset.sum_pos' (fun y _ => ?_) ⟨x, Finset.mem_univ x, ?_⟩
+  · rw [mul_assoc]
+    exact mul_nonneg (hπ y).le (mul_self_nonneg (g y))
+  · rw [mul_assoc]
+    exact mul_pos (hπ x) (mul_self_pos.mpr hx)
+
+-- For weights summing to one, the variance of `f` is the self-pairing of `f` centred at its mean.
+private theorem weightedVariance_eq_weightedPairing_sub_mean {π : S → ℝ}
+    (hπ₁ : ∑ x, π x = 1) (f : S → ℝ) :
+    DirichletForm.weightedVariance π f =
+      weightedPairing π (fun x => f x - ∑ y, π y * f y) (fun x => f x - ∑ y, π y * f y) := by
+  rw [DirichletForm.weightedVariance_eq_sum_mul_sq_sub_mean π f hπ₁, weightedPairing_eq_sum]
+  exact Finset.sum_congr rfl fun x _ => by ring
+
+section SpectralGapLazy
+
+variable [DecidableEq S]
+
+-- The signed Rayleigh quotients of a reversible stochastic matrix are at most one.
+private theorem bddAbove_range_signedRayleigh {π : S → ℝ} {P : Matrix S S ℝ}
+    (hπ : ∀ x, 0 ≤ π x) (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) :
+    BddAbove (Set.range fun f : MeanZeroVector π =>
+      weightedPairing π f.val (P *ᵥ f.val) / weightedPairing π f.val f.val) := by
+  refine ⟨1, ?_⟩
+  rintro _ ⟨f, rfl⟩
+  exact div_le_one_of_le₀ ((le_abs_self _).trans (abs_weightedPairing_mulVec_le hπ hP hrev f.val))
+    (weightedPairing_self_nonneg hπ f.val)
+
+-- The Dirichlet form of a kernel with unit row sums does not see constant shifts.
+private theorem form_sub_one_sub_const {π : S → ℝ} {P : Matrix S S ℝ}
+    (hrow : ∀ x, ∑ y, P x y = 1) (f : S → ℝ) (c : ℝ) :
+    DirichletForm.form π (P - 1) (fun x => f x - c) (fun x => f x - c) =
+      DirichletForm.form π (P - 1) f f := by
+  simp only [DirichletForm.form_sub_one π hrow, sub_sub_sub_cancel_right]
+
+-- The ordinary gap is one minus the signed Rayleigh supremum: centring a function at its mean
+-- changes neither its Dirichlet form nor its variance.
+private theorem spectralGap_eq_one_sub_signedRayleighSup [Nontrivial S] (π : S → ℝ)
+    (P : Matrix S S ℝ) (hπ : ∀ x, 0 < π x) (hπ₁ : ∑ x, π x = 1)
+    (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) :
+    DirichletForm.spectralGap π (fun x => (hπ x).le) hπ₁ P = 1 - signedRayleighSup π P := by
+  have hrow : ∀ x, ∑ y, P x y = 1 := sum_row_of_mem_rowStochastic hP
+  have : Nonempty (MeanZeroVector π) := exists_meanZeroVector hπ₁
+  let R : MeanZeroVector π → ℝ := fun f =>
+    weightedPairing π f.val (P *ᵥ f.val) / weightedPairing π f.val f.val
+  have hbdd : BddAbove (Set.range R) :=
+    bddAbove_range_signedRayleigh (fun x => (hπ x).le) hP hrev
+  -- On a mean-zero `g`, the variance is the self-pairing.
+  have hvar (g : S → ℝ) (hmean : ∑ x, π x * g x = 0) :
+      DirichletForm.weightedVariance π g = weightedPairing π g g := by
+    rw [weightedVariance_eq_weightedPairing_sub_mean hπ₁ g]
+    simp [hmean]
+  -- On a nonzero mean-zero `g`, the quotient of the Dirichlet form by the variance is `1 - R g`.
+  have hquot (g : S → ℝ) (hg : g ≠ 0) (hmean : ∑ x, π x * g x = 0) :
+      DirichletForm.form π (P - 1) g g / DirichletForm.weightedVariance π g =
+        1 - weightedPairing π g (P *ᵥ g) / weightedPairing π g g := by
+    rw [hvar g hmean, dirichletForm_eq_weightedPairing_sub hP hrev g, sub_div,
+      div_self (weightedPairing_self_pos hπ hg).ne']
+  have hset : (fun f => DirichletForm.form π (P - 1) f f / DirichletForm.weightedVariance π f) ''
+      {f | DirichletForm.weightedVariance π f ≠ 0} = Set.range fun f => 1 - R f := by
+    ext r
+    constructor
+    · rintro ⟨f, hf, rfl⟩
+      -- Centre `f` at its mean.
+      set c := ∑ y, π y * f y with hc
+      have hf' : DirichletForm.weightedVariance π f =
+          weightedPairing π (fun x => f x - c) (fun x => f x - c) :=
+        weightedVariance_eq_weightedPairing_sub_mean hπ₁ f
+      have hg : (fun x => f x - c) ≠ 0 := by
+        intro h
+        apply hf
+        rw [hf', h]
+        simp [weightedPairing]
+      have hmean : ∑ x, π x * (f x - c) = 0 := by
+        simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hπ₁, one_mul, hc, sub_self]
+      refine ⟨⟨fun x => f x - c, hg, hmean⟩, ?_⟩
+      change 1 - weightedPairing π (fun x => f x - c) (P *ᵥ fun x => f x - c) /
+          weightedPairing π (fun x => f x - c) (fun x => f x - c) = _
+      rw [← hquot _ hg hmean, form_sub_one_sub_const hrow f c, hvar _ hmean, ← hf']
+    · rintro ⟨g, rfl⟩
+      refine ⟨g.val, ?_, hquot g.val g.property.1 g.property.2⟩
+      change DirichletForm.weightedVariance π g.val ≠ 0
+      rw [hvar g.val g.property.2]
+      exact (weightedPairing_self_pos hπ g.property.1).ne'
+  rw [DirichletForm.spectralGap, hset, signedRayleighSup]
+  exact (Antitone.map_ciSup_of_continuousAt (f := fun r : ℝ => 1 - r)
+    (continuous_sub_left (1 : ℝ)).continuousAt (fun a b hab => sub_le_sub_left hab 1)
+    hbdd).symm
+
+-- On the lazy chain, the absolute and the signed Rayleigh quotients agree.
+private theorem contractionFactor_lazyTransition {π : S → ℝ} {P : Matrix S S ℝ}
+    (hπ : ∀ x, 0 ≤ π x) (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) :
+    contractionFactor π (lazyTransition P) = signedRayleighSup π (lazyTransition P) := by
+  rw [contractionFactor_eq_sSup, signedRayleighSup_eq_sSup]
+  simp only [absRayleigh_lazyTransition_eq hπ hP hrev]
+
+-- Each signed Rayleigh quotient of the lazy chain is `1/2 + R/2`, with `R` that of the chain.
+private theorem signedRayleighSup_lazyTransition [Nontrivial S] {π : S → ℝ}
+    {P : Matrix S S ℝ} (hπ : ∀ x, 0 < π x) (hπ₁ : ∑ x, π x = 1)
+    (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) :
+    signedRayleighSup π (lazyTransition P) = 1 / 2 + 1 / 2 * signedRayleighSup π P := by
+  have : Nonempty (MeanZeroVector π) := exists_meanZeroVector hπ₁
+  have hfun : (fun f : MeanZeroVector π =>
+      weightedPairing π f.val (lazyTransition P *ᵥ f.val) / weightedPairing π f.val f.val) =
+      fun f => 1 / 2 + 1 / 2 *
+        (weightedPairing π f.val (P *ᵥ f.val) / weightedPairing π f.val f.val) := by
+    funext f
+    rw [weightedPairing_lazyTransition_mulVec, mul_div_assoc, add_div,
+      div_self (weightedPairing_self_pos hπ f.property.1).ne']
+    ring
+  rw [signedRayleighSup_eq_sSup, signedRayleighSup_eq_sSup, hfun]
+  exact (Monotone.map_ciSup_of_continuousAt (f := fun r : ℝ => 1 / 2 + 1 / 2 * r)
+    (by fun_prop : Continuous fun r : ℝ => 1 / 2 + 1 / 2 * r).continuousAt
+    (fun a b hab => by dsimp only; linarith)
+    (bddAbove_range_signedRayleigh (fun x => (hπ x).le) hP hrev)).symm
+
+/-- For a stochastic matrix on at least two states and a strictly positive probability law
+satisfying detailed balance with it, the ordinary Dirichlet gap is one minus the signed Rayleigh
+supremum on nonzero mean-zero functions. On the lazy matrix `(I + P)/2`, the absolute and
+ordinary gaps agree and equal half the original ordinary gap. -/
+theorem spectralGap_eq_and_lazy [Nontrivial S] (π : S → ℝ) (P : Matrix S S ℝ)
+    (hπ : ∀ x, 0 < π x) (hπ₁ : ∑ x, π x = 1)
+    (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) :
+    let γ := DirichletForm.spectralGap π (fun x => (hπ x).le) hπ₁ P
+    let lazyP : Matrix S S ℝ := (1 / 2 : ℝ) • (1 + P)
+    γ = 1 - signedRayleighSup π P ∧
+      absoluteGap π lazyP = DirichletForm.spectralGap π (fun x => (hπ x).le) hπ₁ lazyP ∧
+      absoluteGap π lazyP = γ / 2 := by
+  intro γ lazyP
+  obtain ⟨hLP, hLrev⟩ := PoincareMixing.lazy_mem_rowStochastic_and_detailedBalance hP hrev
+  have hgap : γ = 1 - signedRayleighSup π P :=
+    spectralGap_eq_one_sub_signedRayleighSup π P hπ hπ₁ hP hrev
+  have hlazy : DirichletForm.spectralGap π (fun x => (hπ x).le) hπ₁ lazyP =
+      1 - signedRayleighSup π lazyP :=
+    spectralGap_eq_one_sub_signedRayleighSup π _ hπ hπ₁ hLP hLrev
+  have habs : absoluteGap π lazyP = 1 - signedRayleighSup π lazyP :=
+    (absoluteGap_eq_one_sub π _).trans
+      (congrArg (1 - ·) (contractionFactor_lazyTransition (fun x => (hπ x).le) hP hrev))
+  refine ⟨hgap, habs.trans hlazy.symm, ?_⟩
+  have hsr : signedRayleighSup π lazyP = 1 / 2 + 1 / 2 * signedRayleighSup π P :=
+    signedRayleighSup_lazyTransition hπ hπ₁ hP hrev
+  rw [habs, hsr, hgap]
+  ring
+
+end SpectralGapLazy
 
 end MathlibExt.Probability.AbsoluteSpectralGap
