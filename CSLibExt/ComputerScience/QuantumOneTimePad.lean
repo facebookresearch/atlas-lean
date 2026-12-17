@@ -44,16 +44,10 @@ noncomputable def averageCiphertext {n : ℕ}
   ((4 : ℂ) ^ n)⁻¹ • ∑ a : Fin n → ZMod 2, ∑ b : Fin n → ZMod 2,
     pauliXZ a b * ρ * (pauliXZ a b)ᴴ
 
-/-- Pointwise doubling vanishes on bitstrings. -/
-private theorem bit_add_self {n : ℕ} (a : Fin n → ZMod 2) : a + a = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  exact CharTwo.add_self_eq_zero (a i)
-
 /-- Shifting twice by the same bitstring is the identity. -/
 private theorem add_add_self_cancel {n : ℕ} (x a : Fin n → ZMod 2) :
     (x + a) + a = x := by
-  rw [add_assoc, bit_add_self a, add_zero]
+  rw [add_assoc, bitstring_add_self a, add_zero]
 
 /-- Membership in a shifted singleton, read from either side. -/
 private theorem eq_add_swap {n : ℕ} (x y a : Fin n → ZMod 2) :
@@ -77,12 +71,6 @@ private theorem star_neg_one_pow (k : ℕ) : star ((-1 : ℂ) ^ k) = (-1 : ℂ) 
   rw [star_pow]
   have hs1 : star (-1 : ℂ) = -1 := by simp
   rw [hs1]
-
-/-- Cardinality of bitstrings. -/
-private theorem card_bitstring (n : ℕ) : Fintype.card (Fin n → ZMod 2) = 2 ^ n := by
-  have h2 : Fintype.card (ZMod 2) = 2 := ZMod.card 2
-  rw [Fintype.card_pi]
-  simp [h2, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 /-- A sum negated by the shift `x ↦ x + e` vanishes. -/
 private theorem sum_eq_zero_of_involution_neg {n : ℕ} (f : (Fin n → ZMod 2) → ℂ)
@@ -189,19 +177,6 @@ private theorem conjTranspose_mul_self {n : ℕ} (a b : Fin n → ZMod 2) :
         exact h h2
       rw [ite_eq_right hx, mul_zero]
     · rw [ite_eq_right hz, zero_mul]
-
-/-- `y + y' = 0 ↔ y = y'` on bitstrings. -/
-private theorem add_eq_zero_iff_eq {n : ℕ} (y y' : Fin n → ZMod 2) :
-    y + y' = 0 ↔ y = y' := by
-  constructor
-  · intro h
-    have hyy : y' + y' = (0 : Fin n → ZMod 2) := bit_add_self y'
-    have h1 : y + (y' + y') = y' := by rw [← add_assoc, h, zero_add]
-    rw [hyy, add_zero] at h1
-    exact h1
-  · intro h
-    subst h
-    exact bit_add_self y
 
 /-- The `X`-key phases cancel in the conjugated entry. -/
 private theorem dot_add_cancel {n : ℕ} (b y y' a : Fin n → ZMod 2) :
@@ -315,11 +290,11 @@ public theorem quantumOneTimePad (n : ℕ)
     simp only [hfactor, char_sum]
     by_cases h : y = y'
     · rw [h]
-      have hyy : y' + y' = (0 : Fin n → ZMod 2) := bit_add_self y'
+      have hyy : y' + y' = (0 : Fin n → ZMod 2) := bitstring_add_self y'
       rw [hyy, ite_eq_left rfl, ite_eq_left rfl]
       rw [← Finset.mul_sum, sum_shift_diag, hτ, mul_one, mul_one,
         four_pow_inv_mul_two_pow]
-    · have hne : y + y' ≠ 0 := fun hh => h ((add_eq_zero_iff_eq y y').mp hh)
+    · have hne : y + y' ≠ 0 := fun hh => h ((bitstring_add_eq_zero_iff y y').mp hh)
       rw [ite_eq_right hne, ite_eq_right h]
       simp
   exact ⟨hdec, havg ρ htrace, fun σ _ hσ => (havg ρ htrace).trans (havg σ hσ).symm⟩

@@ -11,14 +11,18 @@ module
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Fintype.BigOperators
 
+import Mathlib.Algebra.CharP.Two
 import Mathlib.Tactic.Abel
 
 /-!
 # Pauli XZ operators
 
 Pauli operators `X^a Z^b` in the computational basis, as matrices indexed by bitstrings,
-with the product phase rule. CSS code construction is not included here.
+with the product phase rule, and the facts about bitstrings `Fin n → ZMod 2` that their users
+share: each is its own negative, two add up to `0` exactly when they are equal, and there are
+`2 ^ n` of them. CSS code construction is not included here.
 -/
 
 @[expose] public section
@@ -73,6 +77,33 @@ theorem pauliXZ_mul {n : ℕ} (a b a' b' : Fin n → ZMod 2) :
         rw [hy, hz, add_assoc, add_comm a' a]
       · rw [ite_eq_right hy, zero_mul]
     · rw [ite_eq_right hz, mul_zero]
+
+/-! ### Bitstrings -/
+
+/-- Every bitstring is its own negative: `a + a = 0` for `a : Fin n → ZMod 2`. -/
+theorem bitstring_add_self {n : ℕ} (a : Fin n → ZMod 2) : a + a = 0 := by
+  funext i
+  simp only [Pi.add_apply, Pi.zero_apply]
+  exact CharTwo.add_self_eq_zero (a i)
+
+/-- Two bitstrings `a, a' : Fin n → ZMod 2` add up to `0` exactly when they are equal. -/
+theorem bitstring_add_eq_zero_iff {n : ℕ} (a a' : Fin n → ZMod 2) : a + a' = 0 ↔ a = a' := by
+  constructor
+  · intro h
+    have haa : a' + a' = (0 : Fin n → ZMod 2) := bitstring_add_self a'
+    have h1 : a + (a' + a') = a' := by
+      rw [← add_assoc, h, zero_add]
+    rw [haa, add_zero] at h1
+    exact h1
+  · intro h
+    subst h
+    exact bitstring_add_self a
+
+/-- There are `2 ^ n` bitstrings `Fin n → ZMod 2`. -/
+theorem card_bitstring (n : ℕ) : Fintype.card (Fin n → ZMod 2) = 2 ^ n := by
+  have h2 : Fintype.card (ZMod 2) = 2 := ZMod.card 2
+  rw [Fintype.card_pi]
+  simp [h2, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 end MathlibExt.Quantum.PauliXZ
 

@@ -92,31 +92,6 @@ private theorem phase_mul_self (m : ℕ) : (Complex.I ^ m * Complex.I ^ m) * (-1
   have h2 : (-1 : ℂ) ^ 2 = 1 := by ring
   rw [h2, one_pow]
 
-/-- Pointwise doubling vanishes on bitstrings. -/
-private theorem bit_add_self {k : ℕ} (a : Fin k → ZMod 2) : a + a = 0 := by
-  funext i
-  simp only [Pi.add_apply, Pi.zero_apply]
-  exact CharTwo.add_self_eq_zero (a i)
-
-/-- `a + a' = 0 ↔ a = a'` on bitstrings. -/
-private theorem bit_add_eq_zero_iff {k : ℕ} (a a' : Fin k → ZMod 2) : a + a' = 0 ↔ a = a' := by
-  constructor
-  · intro h
-    have haa : a' + a' = (0 : Fin k → ZMod 2) := bit_add_self a'
-    have h1 : a + (a' + a') = a' := by
-      rw [← add_assoc, h, zero_add]
-    rw [haa, add_zero] at h1
-    exact h1
-  · intro h
-    subst h
-    exact bit_add_self a
-
-/-- Cardinality of bitstrings. -/
-private theorem card_bitstring (k : ℕ) : Fintype.card (Fin k → ZMod 2) = 2 ^ k := by
-  have h2 : Fintype.card (ZMod 2) = 2 := ZMod.card 2
-  rw [Fintype.card_pi]
-  simp [h2, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-
 /-- Trace of the identity is `2^k`. -/
 private theorem trace_one_bit (k : ℕ) :
     Matrix.trace (1 : Matrix (Fin k → ZMod 2) (Fin k → ZMod 2) ℂ) = (2 : ℂ) ^ k := by
@@ -257,7 +232,7 @@ theorem hermPauli_isHermitian {k : ℕ} (a b : Fin k → ZMod 2) : (hermPauli a 
   rw [Matrix.conjTranspose_apply]
   unfold hermPauli
   rw [Matrix.smul_apply, Matrix.smul_apply, smul_eq_mul, smul_eq_mul, pauliXZ_apply, pauliXZ_apply]
-  have haa : a + a = (0 : Fin k → ZMod 2) := bit_add_self a
+  have haa : a + a = (0 : Fin k → ZMod 2) := bitstring_add_self a
   have hiff : (x = y + a) ↔ (y = x + a) := by
     constructor
     · intro h
@@ -299,8 +274,8 @@ theorem hermPauli_isHermitian {k : ℕ} (a b : Fin k → ZMod 2) : (hermPauli a 
 theorem hermPauli_mul_self {k : ℕ} (a b : Fin k → ZMod 2) : hermPauli a b * hermPauli a b = 1 := by
   unfold hermPauli
   rw [smul_mul_smul_comm, pauliXZ_mul]
-  have ha : a + a = (0 : Fin k → ZMod 2) := bit_add_self a
-  have hb : b + b = (0 : Fin k → ZMod 2) := bit_add_self b
+  have ha : a + a = (0 : Fin k → ZMod 2) := bitstring_add_self a
+  have hb : b + b = (0 : Fin k → ZMod 2) := bitstring_add_self b
   rw [ha, hb, pauliXZ_zero_zero, ← mul_smul]
   have hphase : (Complex.I ^ (∑ i, (a i).val * (b i).val) * Complex.I ^ (∑ i, (a i).val * (b i).val)) *
       (-1 : ℂ) ^ ((b ⬝ᵥ a).val) = 1 := by
@@ -315,17 +290,17 @@ theorem trace_hermPauli_mul_hermPauli {k : ℕ} (a b a' b' : Fin k → ZMod 2) :
   have hequiv : (a + a' = 0 ∧ b + b' = 0) ↔ (a = a' ∧ b = b') := by
     constructor
     · intro hcon
-      have ha : a = a' := (bit_add_eq_zero_iff a a').mp hcon.1
-      have hb : b = b' := (bit_add_eq_zero_iff b b').mp hcon.2
+      have ha : a = a' := (bitstring_add_eq_zero_iff a a').mp hcon.1
+      have hb : b = b' := (bitstring_add_eq_zero_iff b b').mp hcon.2
       exact ⟨ha, hb⟩
     · intro hcon
       obtain ⟨rfl, rfl⟩ := hcon
-      exact ⟨bit_add_self a, bit_add_self b⟩
+      exact ⟨bitstring_add_self a, bitstring_add_self b⟩
   have htr := trace_pauliXZ (a + a') (b + b')
   by_cases h : a = a' ∧ b = b'
   · obtain ⟨rfl, rfl⟩ := h
     have hcond : a + a = (0 : Fin k → ZMod 2) ∧ b + b = (0 : Fin k → ZMod 2) :=
-      ⟨bit_add_self a, bit_add_self b⟩
+      ⟨bitstring_add_self a, bitstring_add_self b⟩
     rw [ite_eq_left hcond] at htr
     rw [htr]
     have hphase : (Complex.I ^ (∑ i, (a i).val * (b i).val) * Complex.I ^ (∑ i, (a i).val * (b i).val)) *
@@ -476,8 +451,8 @@ private theorem inner_sum_b {k : ℕ} (a u x : Fin k → ZMod 2) :
 
 /-- `v = u + a ↔ a = v + u` on bitstrings. -/
 private theorem eq_add_iff {k : ℕ} (v u a : Fin k → ZMod 2) : (v = u + a) ↔ (a = v + u) := by
-  have huu : u + u = (0 : Fin k → ZMod 2) := bit_add_self u
-  have haa : a + a = (0 : Fin k → ZMod 2) := bit_add_self a
+  have huu : u + u = (0 : Fin k → ZMod 2) := bitstring_add_self u
+  have haa : a + a = (0 : Fin k → ZMod 2) := bitstring_add_self a
   constructor
   · intro h
     have h1 : (u + a) + u = v + u := by rw [← h]
