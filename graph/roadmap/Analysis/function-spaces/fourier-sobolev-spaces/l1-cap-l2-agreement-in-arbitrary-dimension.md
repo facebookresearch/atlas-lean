@@ -28,9 +28,9 @@ None.
 
 ## Expansion
 
-- Prove that $C_c^\infty$ functions are dense in $L^2(X)$ for every bounded $X\subset\mathbb R^n$ (used without proof in Teschl, §7.1, proof of Lemma 7.6, p. 190).
-- Prove that $L^2(X)$ embeds continuously in $L^1(X)$ for every bounded $X\subset\mathbb R^n$ (used without proof in Teschl, §7.1, proof of Lemma 7.6, p. 190).
-- Prove that for $f\in L^1(\mathbb R^n)\cap L^2(\mathbb R^n)$ the truncations $f\chi_{B_m(0)}$ converge to $f$ in both $L^1(\mathbb R^n)$ and $L^2(\mathbb R^n)$ (Teschl, §7.1, proof of Lemma 7.6, p. 190).
+- Prove that $C_c^\infty$ functions are dense in $L^2(X)$ for every bounded $X\subset\mathbb R^n$ (used without proof in Teschl, 2014, §7.1, proof of Lemma 7.6, p. 190).
+- Prove that $L^2(X)$ embeds continuously in $L^1(X)$ for every bounded $X\subset\mathbb R^n$ (used without proof in Teschl, 2014, §7.1, proof of Lemma 7.6, p. 190).
+- Prove that for $f\in L^1(\mathbb R^n)\cap L^2(\mathbb R^n)$ the truncations $f\chi_{B_m(0)}$ converge to $f$ in both $L^1(\mathbb R^n)$ and $L^2(\mathbb R^n)$ (Teschl, 2014, §7.1, proof of Lemma 7.6, p. 190).
 
 ## Sources
 
