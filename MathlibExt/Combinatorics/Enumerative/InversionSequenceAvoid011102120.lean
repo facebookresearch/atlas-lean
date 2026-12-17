@@ -12,7 +12,6 @@ public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternSets
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Triplewise
-import Mathlib.Tactic.FinCases
 
 /-!
 # Inversion sequences avoiding `011`, `102` and `120`
