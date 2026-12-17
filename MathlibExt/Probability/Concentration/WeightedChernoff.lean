@@ -26,7 +26,7 @@ The bound follows from Bernstein's inequality (`bernstein_inequality`): the cent
 Sources:
 - [F. Chung and L. Lu, *Connected components in random graphs with given expected degree sequences*
   (§2, Lemma 2.1, (2.1) and (2.2))][chung2002connected], which bounds the two tails with the
-  variance proxy `∑ i, c i ^ 2 * p i` (at most `C * E X`) in place of `C * E X`.
+  variance proxy `∑ i, c i ^ 2 * P(X i = 1)` (at most `C * E X`) in place of `C * E X`.
 - [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
   conjecture* (Theorem 4.1)][kang2023efl], stated as the weighted Chernoff inequality with only the
   two-sided bound.
@@ -292,10 +292,6 @@ where a fraction with denominator $0$ is read as $0$.
 
 Theorem 4.1 of Kang, Kelly, Kühn, Methuku and Osthus assumes $c_i > 0$ and $C = \max_i c_i$;
 here $C$ is any upper bound of the weights and every $t \ge 0$ is allowed.
-
-Lemma 2.1 of Chung and Lu bounds the lower tail by $\exp(-t^2/(2\nu))$ and the upper tail by
-$\exp(-t^2/(2(\nu + at/3)))$, where $\nu = \sum_i c_i^2 P(X_i = 1)$ and $a = \max_i c_i$; since
-$\nu \le C\mu$ and $a \le C$, the bound above follows.
 
 Sources:
 - [F. Chung and L. Lu, *Connected components in random graphs with given expected degree sequences*
