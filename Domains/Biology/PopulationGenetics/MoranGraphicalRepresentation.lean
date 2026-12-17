@@ -7,12 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Process.HasIndepIncrements.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.NCard
+public import MathlibExt.Probability.Process.MarkedPoissonProcess
 
 /-!
 # Graphical representation of the two-type Moran model
@@ -121,6 +121,92 @@ noncomputable def moranTransition (N : ℕ) (viability : Bool) (s u : ℝ≥0)
   classical
   exact NormedSpace.exp ((t : ℝ) • moranMatrix N viability s u ν)
 
+private def channelEquiv (N : ℕ) : Channel N ≃
+    (Fin N × Fin N) ⊕ ((Fin N × Fin N) ⊕ (Fin N × Fin 2)) where
+  toFun
+    | .neutral i j => Sum.inl (i, j)
+    | .selective i j => Sum.inr (Sum.inl (i, j))
+    | .mutation i a => Sum.inr (Sum.inr (i, a))
+  invFun
+    | Sum.inl (i, j) => .neutral i j
+    | Sum.inr (Sum.inl (i, j)) => .selective i j
+    | Sum.inr (Sum.inr (i, a)) => .mutation i a
+  left_inv e := by cases e <;> rfl
+  right_inv e := by rcases e with e | e <;> rcases e with _ | _ <;> rfl
+
+private theorem totalRate_channelRate (N : ℕ) (hN : 1 ≤ N) (s u : ℝ≥0)
+    (ν : Fin 2 → ℝ≥0) (hν_sum : ν 0 + ν 1 = 1) :
+    ProbabilityTheory.MarkedPoissonProcess.totalRate (channelRate N s u ν) =
+      (N : ℝ≥0) / 2 + N * s + N * u := by
+  have hN0 : (N : ℝ≥0) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt (by omega : 0 < N))
+  rw [ProbabilityTheory.MarkedPoissonProcess.totalRate, Fintype.sum_equiv (channelEquiv N)
+    (channelRate N s u ν) (fun e => channelRate N s u ν ((channelEquiv N).symm e))
+    (fun x => by rw [Equiv.symm_apply_apply])]
+  simp only [Fintype.sum_sum_type, Fintype.sum_prod_type, channelEquiv]
+  simp [channelRate]
+  field_simp [hN0]
+  rw [hν_sum]
+  ring
+
+private theorem mutation_channelRate_le (N : ℕ) (s u : ℝ≥0) (ν : Fin 2 → ℝ≥0)
+    (hν_le : ∀ a, ν a ≤ 1) (i : Fin N) (a : Fin 2) :
+    channelRate N s u ν (.mutation i a) ≤ u := by
+  simp only [channelRate]
+  exact mul_le_of_le_one_right (by positivity) (hν_le a)
+
+private theorem sum_channelGenerator_eq_moranGenerator (N : ℕ) (hN : 1 ≤ N)
+    (viability : Bool) (s u : ℝ≥0) (ν : Fin 2 → ℝ≥0) (f : Configuration N → ℝ)
+    (x : Configuration N) :
+    ∑ e : Channel N, (channelRate N s u ν e : ℝ) * (f (update N viability e x) - f x) =
+      moranGenerator N viability s u ν f x := by
+  have hN0 : (N : ℝ) ≠ 0 := by
+    exact_mod_cast (Nat.ne_of_gt (by omega : 0 < N))
+  rw [Fintype.sum_equiv (channelEquiv N)
+    (fun e => (channelRate N s u ν e : ℝ) * (f (update N viability e x) - f x))
+    (fun e => (channelRate N s u ν ((channelEquiv N).symm e) : ℝ) *
+      (f (update N viability ((channelEquiv N).symm e) x) - f x))
+    (fun e => by rw [Equiv.symm_apply_apply])]
+  cases viability <;>
+    simp only [Fintype.sum_sum_type, channelEquiv, moranGenerator, individualRate,
+      channelRate, update, Bool.false_eq_true, ite_false, ite_true, Fin.isValue] <;>
+    simp_rw [Fintype.sum_prod_type, Fin.sum_univ_two] <;>
+    rw [← add_assoc] <;>
+    congr 1 <;>
+    rw [← Finset.sum_add_distrib] <;>
+    apply Finset.sum_congr rfl <;>
+    intro i hi <;>
+    rw [← Finset.sum_add_distrib] <;>
+    apply Finset.sum_congr rfl <;>
+    intro j hj <;>
+    split_ifs with h <;>
+    simp [h] <;>
+    field_simp [hN0] <;>
+    simp
+
+private theorem uniformizedGenerator_eq_moranMatrix (N : ℕ) (hN : 1 ≤ N)
+    (viability : Bool) (s u : ℝ≥0) (ν : Fin 2 → ℝ≥0)
+    (hR : 0 < ProbabilityTheory.MarkedPoissonProcess.totalRate (channelRate N s u ν)) :
+    (ProbabilityTheory.MarkedPoissonProcess.totalRate (channelRate N s u ν) : ℝ) •
+        (ProbabilityTheory.IteratedRandomMap.markTransition
+          (ProbabilityTheory.MarkedPoissonProcess.markPMF (channelRate N s u ν) hR).toMeasure
+          (fun x e => update N viability e x) - 1) =
+      moranMatrix N viability s u ν := by
+  ext x y
+  rw [ProbabilityTheory.MarkedPoissonProcess.smul_markTransition_sub_one_apply]
+  simpa only [moranMatrix] using
+    sum_channelGenerator_eq_moranGenerator N hN viability s u ν
+      (fun z => if z = y then 1 else 0) x
+
+private theorem stateAfter_eq_run (N : ℕ) (viability : Bool) (g : EventStream N)
+    (x : Configuration N) (k : ℕ) :
+    stateAfter N viability g x k =
+      ProbabilityTheory.IteratedRandomMap.run (fun z e => update N viability e z) x
+        (fun l => (g l).2) k := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp only [stateAfter, ProbabilityTheory.IteratedRandomMap.run_succ, ih]
+
 /-- **Graphical representation of the two-type Moran model with selection and mutation.**
 For `N ≥ 1`, nonnegative selection and mutation rates, and mutation probabilities summing to
 one, there is a single untyped graphical law, independent of the initial configuration.
@@ -138,7 +224,7 @@ chronological construction precise; totalized exceptional streams have zero grap
 Source: E. Baake and A. Wakolbinger, "Lines of descent under selection", J. Stat. Phys. 172
 (2018), 156–174, https://doi.org/10.1007/s10955-017-1921-9, Section 2 and Figure 1;
 section and figure numbering as in arXiv:1710.08209v1, pp. 3–6. -/
-public theorem_wanted graphicalRepresentation (N : ℕ) (hN : 1 ≤ N) (s u : ℝ≥0)
+public theorem graphicalRepresentation (N : ℕ) (hN : 1 ≤ N) (s u : ℝ≥0)
     (ν : Fin 2 → ℝ≥0) (hν_le : ∀ a, ν a ≤ 1) (hν_sum : ν 0 + ν 1 = 1) :
     ∃ G : Measure (EventStream N), IsProbabilityMeasure G ∧
       (∀ᵐ g ∂G, 0 < (g 0).1 ∧ StrictMono (fun k => (g k).1) ∧
@@ -158,6 +244,57 @@ public theorem_wanted graphicalRepresentation (N : ℕ) (hN : 1 ≤ N) (s u : �
             ENNReal.ofReal (moranTransition N viability s u ν (t 0) x (y 0) *
               ∏ i : Fin n,
                 moranTransition N viability s u ν (t i.succ - t i.castSucc)
-                  (y i.castSucc) (y i.succ)))
+                  (y i.castSucc) (y i.succ))) := by
+  classical
+  let rate := channelRate N s u ν
+  have htotal : ProbabilityTheory.MarkedPoissonProcess.totalRate rate =
+      (N : ℝ≥0) / 2 + N * s + N * u := by
+    simpa only [rate] using totalRate_channelRate N hN s u ν hν_sum
+  have hpositive : 0 < ProbabilityTheory.MarkedPoissonProcess.totalRate rate := by
+    rw [htotal]
+    have hNpos : 0 < (N : ℝ≥0) := by exact_mod_cast (by omega : 0 < N)
+    positivity
+  have hrate_data : 0 < ProbabilityTheory.MarkedPoissonProcess.totalRate rate ∧
+      ∀ i a, rate (.mutation i a) ≤ u := by
+    exact ⟨hpositive, fun i a => mutation_channelRate_le N s u ν hν_le i a⟩
+  let hR := hrate_data.1
+  let G := ProbabilityTheory.MarkedPoissonProcess.eventStreamMeasure rate hR
+  have hproc := ProbabilityTheory.MarkedPoissonProcess.eventStream_markedCount_processes rate hR
+  refine ⟨G, inferInstance, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact ProbabilityTheory.MarkedPoissonProcess.ae_eventStreamMeasure_regular rate hR
+  · simpa only [G, channelCount, ProbabilityTheory.MarkedPoissonProcess.markedCount] using hproc.1
+  · simpa only [G, channelCount, ProbabilityTheory.MarkedPoissonProcess.markedCount, rate]
+      using hproc.2
+  · intro viability x t
+    have hf : Measurable fun p : Configuration N × Channel N =>
+        update N viability p.2 p.1 := Measurable.of_discrete
+    simpa only [readPath, eventCount, ProbabilityTheory.MarkedPoissonProcess.eventCount,
+      stateAfter_eq_run] using
+      ProbabilityTheory.MarkedPoissonProcess.measurable_run_eventCount
+        (fun z e => update N viability e z) hf x t
+  · filter_upwards
+      [ProbabilityTheory.MarkedPoissonProcess.ae_eventStreamMeasure_regular rate hR] with g hg
+    intro x
+    have hzero : eventCount N g 0 = 0 := by
+      rw [eventCount]
+      have hempty : {k : ℕ | (g k).1 ≤ 0} = ∅ := by
+        ext k
+        constructor
+        · intro hk
+          exact (not_le_of_gt
+            (lt_of_lt_of_le hg.1 (hg.2.1.monotone (Nat.zero_le k)))) hk
+        · intro hk
+          cases hk
+      rw [hempty]
+      simp
+    simp only [readPath, hzero, stateAfter]
+  · intro viability x n t ht y
+    have hf : Measurable fun p : Configuration N × Channel N =>
+        update N viability p.2 p.1 := Measurable.of_discrete
+    have hfd := ProbabilityTheory.MarkedPoissonProcess.eventStreamMeasure_run_fdd
+      rate hR (fun z e => update N viability e z) hf x t ht y
+    have hgen := uniformizedGenerator_eq_moranMatrix N hN viability s u ν hR
+    simpa only [G, readPath, eventCount, ProbabilityTheory.MarkedPoissonProcess.eventCount,
+      stateAfter_eq_run, rate, hgen, ProbabilityTheory.ctmcTransition, moranTransition] using hfd
 
 end WantedExt.Biology.MoranGraphicalRepresentationWanted

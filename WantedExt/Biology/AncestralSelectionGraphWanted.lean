@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.AncestralSelectionGraph
-public import WantedExt.Biology.MoranGraphicalRepresentationWanted
+public import Domains.Biology.PopulationGenetics.MoranGraphicalRepresentation
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.HasLaw
