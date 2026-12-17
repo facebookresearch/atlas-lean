@@ -14,11 +14,25 @@ The same authors proved earlier (LICS 2015) that the unrestricted version, with 
 
 ## Proof depends on
 
+
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Symmetric reachability for a halting rainworm](rainworm-halting-symmetric-reachability.md)
 
 ## Expansion
 
-The proof first restates finite determinacy as a question about green–red tuple-generating dependencies: whether a set of "green graph rewriting rules" finitely leads to a fixed structure, the red spider. It then encodes a *rainworm machine*, a restricted rewriting device whose non-termination ("the rainworm creeps forever") is undecidable by a standard simulation of Turing machines (Lemma 21 in the numbering of arXiv:1512.01681v1, proved there by textbook techniques). Because rewriting rules are symmetric while machine instructions are not, the encoding first shows (Lemmas 22 and 23 of arXiv:1512.01681v1, subsection "Creeping back and forth") that when the rainworm halts, the configurations reachable from the initial one under the symmetric closure of its rewriting are exactly those that rewrite forward to the final configuration, which controls the extra moves the symmetric rules allow.
+Section IV-B of arXiv:1512.01681v1 converts finite determinacy into a finite entailment problem. Replace each relation symbol by disjoint green and red copies of the same arity, leaving any fixed constant names shared. Two finite databases can be represented by one structure on the union of their domains, with the first database’s facts colored green and the second’s red. Adding isolated elements does not change either database’s query answers: every query variable occurs in a relational body atom, and no relational facts are added to either color. Conversely, keeping one color at a time and erasing its color gives two finite databases.
+
+For each view $Q(\bar y)=\exists\bar x\,\Phi(\bar x,\bar y)$, let $\Phi^G$ and $\Phi^R$ be the two colored bodies. Put the following tuple-generating dependency and its color reverse into $T_{\mathcal Q}$, with $\bar z$ a fresh list replacing $\bar x$:
+
+$$
+\forall\bar x\,\forall\bar y\,\bigl(\Phi^G(\bar x,\bar y)\Longrightarrow\exists\bar z\,\Phi^R(\bar z,\bar y)\bigr).
+$$
+
+The displayed dependency says that a witness for a green view answer guarantees a red witness at the same answer tuple. Its reverse gives the opposite inclusion. Thus satisfaction of $T_{\mathcal Q}$ is exactly agreement on all views (Definition 3 and Lemma 4). The same two inclusions express agreement on the target query. Since exchanging the colors preserves $T_{\mathcal Q}$ and the class of its finite models, the green-to-red target inclusion holds in every finite model if and only if both inclusions do. This gives CQfDP.3: in every finite model of $T_{\mathcal Q}$, at each tuple, the green target query implies the red target query.
+
+For the Boolean spider query, the connection from this entailment problem to green graph rewriting uses compilation and precompilation (Lemma 12 and Observation 13). In the resulting graph problem, finite forcing of the red spider is expressed by the presence of a 1–2 pattern in every finite model of the rules containing the designated starting edge.
+
+The rainworm instruction model and the equality of symmetric reachability with forward reachability to the terminal word are given in the linked Lemma 23(1) page. The remaining rainworm arguments are the simulation establishing undecidability of nontermination (Lemma 21); the backward configuration invariants, forward uniqueness, and uniform one-step predecessor bound (Lemma 22); and preservation of the trail condition, the bound on backward depth by the length of the halting run, and finiteness of the predecessor set (Lemma 23(2–4)). Lemma 24 then connects the machine to the graph rules: nontermination forces the 1–2 pattern in every finite model containing the starting edge, while termination yields a finite model containing that edge and omitting the pattern.
 
 ## Sources
 
