@@ -83,7 +83,7 @@ private theorem single_dotProduct_eq {k : ℕ} (j : Fin k) (v : Fin k → ℝ) :
     ((StdSimplex.single j : StdSimplex ℝ (Fin k)).weights : Fin k → ℝ) ⬝ᵥ v = v j := by
   simp [StdSimplex.weights_single, Finsupp.single_eq_pi_single, single_dotProduct]
 
-private theorem iInf_le_dotProduct {k : ℕ} [Nonempty (Fin k)] (v : Fin k → ℝ)
+private theorem iInf_le_dotProduct {k : ℕ} (v : Fin k → ℝ)
     (q : StdSimplex ℝ (Fin k)) : ⨅ j, v j ≤ (q.weights : Fin k → ℝ) ⬝ᵥ v := by
   calc ⨅ j, v j = ∑ j, q.weights j * ⨅ j, v j := by
         rw [← Finset.sum_mul, q.total_of_fintype, one_mul]
@@ -91,7 +91,7 @@ private theorem iInf_le_dotProduct {k : ℕ} [Nonempty (Fin k)] (v : Fin k → �
         mul_le_mul_of_nonneg_left (ciInf_le (Set.finite_range v).bddBelow j) (q.weights_nonneg j)
     _ = (q.weights : Fin k → ℝ) ⬝ᵥ v := rfl
 
-private theorem dotProduct_le_iSup {k : ℕ} [Nonempty (Fin k)] (v : Fin k → ℝ)
+private theorem dotProduct_le_iSup {k : ℕ} (v : Fin k → ℝ)
     (q : StdSimplex ℝ (Fin k)) : (q.weights : Fin k → ℝ) ⬝ᵥ v ≤ ⨆ j, v j := by
   calc (q.weights : Fin k → ℝ) ⬝ᵥ v = ∑ j, q.weights j * v j := rfl
     _ ≤ ∑ j, q.weights j * ⨆ j, v j := Finset.sum_le_sum fun j _ =>

@@ -12,23 +12,13 @@ $(P^\pi Q)(x, a) = \sum_{x' \in S} \sum_{a' \in A} P(x' \mid x, a)\, \pi(a' \mid
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Munos, Stepleton, Harutyunyan and Bellemare state: "We consider an agent interacting with a Markov
-Decision Process $(\mathcal{X}, \mathcal{A}, \gamma, P, r)$. $\mathcal{X}$ is a finite state space, $\mathcal{A}$ the
-action space, $\gamma \in [0, 1)$ the discount factor, $P$ the transition function mapping state-action pairs
-$(x, a) \in \mathcal{X} \times \mathcal{A}$ to distributions over $\mathcal{X}$, and
-$r : \mathcal{X} \times \mathcal{A} \to [-R_{\mathrm{MAX}}, R_{\mathrm{MAX}}]$ is the reward function. For notational
-simplicity we will consider a finite action space [...]. A policy $\pi$ is a mapping from $\mathcal{X}$ to a
-distribution over $\mathcal{A}$. A Q-function $Q$ maps each state-action pair $(x, a)$ to a value in $\mathbb{R}$; in
-particular, the reward $r$ is a Q-function. For a policy $\pi$ we define the operator $P^\pi$:
-$(P^\pi Q)(x, a) := \sum_{x' \in \mathcal{X}} \sum_{a' \in \mathcal{A}} P(x' \mid x, a) \pi(a' \mid x') Q(x', a')$."
-and "The Bellman operator $\mathcal{T}^\pi$ for a policy $\pi$ is defined as
-$\mathcal{T}^\pi Q := r + \gamma P^\pi Q$" (Section 1, p. 2).
+**The source's claims beyond the statement above.** Munos, Stepleton, Harutyunyan and Bellemare (Section 1, p. 2).
 
-Munos et al., Section 2, p. 3: "$\mathbb{E}_\pi Q(x, \cdot) := \sum_a \pi(a|x) Q(x, a)$".
+Munos et al., Section 2, p. 3.
 
-Munos et al., Section 1, p. 2: "Throughout, we write $\| \cdot \|$ for supremum norm".
+Munos et al., Section 1, p. 2.
 
-Munos et al., Theorem 2, p. 5: "$e$ is the vector with 1-components".
+Munos et al., Theorem 2, p. 5.
 
 ## Related topics
 
@@ -40,4 +30,4 @@ Munos et al., Theorem 2, p. 5: "$e$ is the vector with 1-components".
   Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2,
   <https://arxiv.org/abs/1606.02647v2>: Section 1 (p. 2, the setting, the definitions of $P^\pi$ and of the Bellman
   operator $\mathcal{T}^\pi$, and the supremum norm), Section 2 (p. 3, the notation $\mathbb{E}_\pi Q$), Theorem 2
-  (p. 5, the vector $e$).
+  (p. 5, the vector $e$) (not read; unverified).

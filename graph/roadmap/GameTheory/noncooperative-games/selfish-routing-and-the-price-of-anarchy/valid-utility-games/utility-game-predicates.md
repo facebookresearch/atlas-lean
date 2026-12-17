@@ -13,4 +13,4 @@ It is **basic** if it is valid and every individual bound is an equality. **Mono
 ## Sources
 
 - É. Tardos and T. Wexler, [Network Formation Games and the Potential Function Method](https://www.cs.cornell.edu/~eva/agtchap19.pdf), in *Algorithmic Game Theory*, §19.4.3, p. 502 of the authors' chapter (properties (i)–(iii), basicness and monotonicity, for the ground set $A=\bigcup_i S_i$; the source does not state them for a larger ground set).
-- A. Vetta, [Nash Equilibria in Competitive Societies, with Applications to Facility Location, Traffic Routing and Auctions](https://www.math.mcgill.ca/vetta/Research.dir/nash.ps), §2.3, pp. 7–8 of the author's manuscript (marginal and total payoff bounds).
+- A. Vetta, *Nash Equilibria in Competitive Societies, with Applications to Facility Location, Traffic Routing and Auctions*, FOCS (2002).
