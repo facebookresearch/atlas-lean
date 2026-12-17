@@ -28,7 +28,15 @@ None.
 
 ## Remarks
 
-This is an explicit spatial
+For any $x,y\in\mathbb R$, the probability of no candidate point between
+them is $e^{-T|x-y|}$. On that event the two labels coincide; otherwise
+the endpoint labels are independent. Therefore
+
+$$\mathbb E I_x=\alpha,\qquad
+ \operatorname{Cov}(I_x,I_y)=\alpha(1-\alpha)e^{-T|x-y|}.$$
+
+The two-state rates follow by retaining a candidate point only when its
+new label differs from the current one. This is an explicit spatial
 idealization, not an exact consequence of finite Wright–Fisher evolution.
 In the discrete random-mating recursion the covariance after an integer
 $n\ge0$ generations is $\alpha(1-\alpha)(1-r)^n$ for recombination
