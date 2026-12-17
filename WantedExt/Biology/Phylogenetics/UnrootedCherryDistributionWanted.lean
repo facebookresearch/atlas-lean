@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.CherryDistribution
+public import Domains.Biology.Phylogenetics.UnrootedCherryDistributionPitchforkMeanEq
 
 @[expose] public section
 
@@ -51,28 +52,6 @@ namespace WantedExt.Biology.Phylogenetics.UnrootedCherryDistributionWanted
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
 open WantedExt.Biology.ComputationalBiology.CherryDistributionWanted
 
-/-- The number of **pitchforks** of `T`: the three-element sets of taxa whose
-leaves are the leaves of a subtree joined to the rest of the tree by a single
-edge, that is, a cherry together with a third leaf on the neighbouring
-vertex. For `n ≥ 5` taxa these are the subtrees with exactly three leaves. -/
-noncomputable def pitchforkCount {X : Type} (T : UnrootedBinaryTree X) : ℕ :=
-  Nat.card {s : Finset X // s.card = 3 ∧ ∃ u v : T.V, T.G.Adj u v ∧
-    ∃ x ∈ s, (∀ y ∈ s, y ≠ x → T.G.Adj (T.label y : T.V) u) ∧
-      T.G.Adj (T.label x : T.V) v}
-
-/-- The isomorphism classes whose pitchfork count satisfies `P`. -/
-def pitchforkClassesWith (n : ℕ) (P : ℕ → Prop) : Set (TreeClass n) :=
-  {q | ∃ T : UnrootedBinaryTree (Fin n), Quot.mk _ T = q ∧ P (pitchforkCount T)}
-
-/-- The probability, under the uniform (PDA) model on `n` taxa, that the
-pitchfork count satisfies `P`. -/
-noncomputable def uniformPitchforkProb (n : ℕ) (P : ℕ → Prop) : ℝ :=
-  (Nat.card (pitchforkClassesWith n P) : ℝ) / Nat.card (TreeClass n)
-
-/-- The mean number of pitchforks under the uniform model on `n` taxa. -/
-noncomputable def pitchforkMean (n : ℕ) : ℝ :=
-  ∑ k ∈ Finset.range (n.choose 3 + 1), (k : ℝ) * uniformPitchforkProb n (· = k)
-
 /-- **The PDA cherry recursion** (Choi, Thompson and Wu, Theorem 3, Eq. (23)).
 For `n ≥ 4` and `1 < k < n` the uniform cherry probabilities satisfy
 `P(B_{n+1} = k) = (n + 2k - 3)/(2n - 3) P(Bₙ = k) + (n - 2k + 2)/(2n - 3) P(Bₙ = k - 1)`.
@@ -85,17 +64,6 @@ theorem_wanted uniformProb_cherryCount_succ (n k : ℕ) (hn : 4 ≤ n) (hk : 1 <
     uniformProb (n + 1) (· = k) =
       ((n : ℝ) + 2 * k - 3) / (2 * n - 3) * uniformProb n (· = k) +
         ((n : ℝ) - 2 * k + 2) / (2 * n - 3) * uniformProb n (· = k - 1)
-
-/-- **The PDA pitchfork mean** (Choi, Thompson and Wu, Proposition 2). For
-`n ≥ 6` the mean number of pitchforks of a uniform unrooted binary tree is
-`n(n-1)(n-2) / (2 (2n-5) (2n-7))`.
-
-Source: K. P. Choi, A. Thompson and T. Wu, "On cherry and pitchfork
-distributions of random rooted and unrooted phylogenetic trees", Theor. Popul.
-Biol. 132 (2020), 1-15; arXiv:2002.12643v1, Proposition 2. -/
-theorem_wanted pitchforkMean_eq (n : ℕ) (hn : 6 ≤ n) :
-    pitchforkMean n =
-      (n : ℝ) * (n - 1) * (n - 2) / (2 * (2 * n - 5) * (2 * n - 7))
 
 /-- **Strict log-concavity of the PDA cherry law** (Choi, Thompson and Wu,
 Theorem 7, Eq. (54)). For `n ≥ 4` and `2 ≤ k ≤ n / 2` the uniform cherry
