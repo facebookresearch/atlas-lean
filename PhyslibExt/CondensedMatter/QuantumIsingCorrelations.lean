@@ -66,46 +66,201 @@ variable {N : ℕ} [NeZero N]
 
 /-! ## A. Concrete mode fields and vacuum Wick traces -/
 
-/-- For N ≥ 1, the annihilation and creation coefficients of a finite mode field. -/
+/-- For $N\ge1$, a coefficient pair $a=(a^-,a^+)$ consists of two functions
+from the cyclic labels $0,\ldots,N-1$ to $\mathbb C$.
+
+Define the coefficient space $(\mathbb Z/N\mathbb Z\to\mathbb C)\times(\mathbb Z/N\mathbb
+Z\to\mathbb C)$.
+
+Source: derived here as the coefficient space of a finite mode field. -/
 abbrev Coefficients (N : ℕ) := (ZMod N → ℂ) × (ZMod N → ℂ)
 
-/-- For N ≥ 1, any real J,h and twist q, the annihilation part of the concrete
-Bogoliubov mode field with coefficient pair a. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+Define the annihilation matrix $A(a)=\sum_k a^-_k\gamma_k$.
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 noncomputable def annPart (J h : ℝ) (odd : Bool) (a : Coefficients N) : Operator N :=
   ∑ k, a.1 k • bogoliubovAnnihilation J h odd k
 
-/-- For N ≥ 1, any real J,h and twist q, the creation part of the concrete
-Bogoliubov mode field with coefficient pair a. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+Define the creation matrix $D(a)=\sum_k a^+_k\gamma_k^\dagger$.
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 noncomputable def crePart (J h : ℝ) (odd : Bool) (a : Coefficients N) : Operator N :=
   ∑ k, a.2 k • (bogoliubovAnnihilation J h odd k).conjTranspose
 
-/-- For N ≥ 1, any real J,h and twist q, the sum of the annihilation and
-creation parts on the original finite-spin space. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+Define the matrix field $\Phi(a)=A(a)+D(a)$.
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 noncomputable def modeField (J h : ℝ) (odd : Bool) (a : Coefficients N) : Operator N :=
   annPart J h odd a + crePart J h odd a
 
-/-- For N ≥ 1, the bilinear contraction Σₖ aₖ bₖ of annihilation coefficients
-from a and creation coefficients from b; no complex conjugation is inserted. -/
+/-- For $N\ge1$, a coefficient pair $a=(a^-,a^+)$ consists of two functions
+from the cyclic labels $0,\ldots,N-1$ to $\mathbb C$.
+
+Define the bilinear scalar $\chi(a,b)=\sum_{k=0}^{N-1}a^-_kb^+_k$. Complex conjugation is not part
+of this definition.
+
+Source: derived here as the contraction of finite annihilation and creation coefficients. -/
 noncomputable def contraction (a b : Coefficients N) : ℂ := ∑ k, a.1 k * b.2 k
 
-/-- For any real couplings and either twist, the annihilation part kills Q on the right. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+For every coefficient pair $a$, $A(a)Q_q=0$.
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 lemma annPart_vacuum (J h : ℝ) (odd : Bool) (a : Coefficients N) :
     annPart J h odd a * vacuum J h odd = 0 := by
   simp [annPart, Finset.sum_mul, annihilator_vacuum]
 
-/-- For any real couplings and either twist, Q kills the creation part on the left. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+For every coefficient pair $a$, $Q_qD(a)=0$.
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 lemma vacuum_crePart (J h : ℝ) (odd : Bool) (a : Coefficients N) :
     vacuum J h odd * crePart J h odd a = 0 := by
   simp [crePart, Finset.mul_sum, vacuum_creation]
 
-/-- Concrete annihilation parts anticommute, for any real couplings and either twist. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+For every two coefficient pairs, $A(a)A(b)+A(b)A(a)=0$.
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 lemma annPart_anticommute (J h : ℝ) (odd : Bool) (a b : Coefficients N) :
     annPart J h odd a * annPart J h odd b +
       annPart J h odd b * annPart J h odd a = 0 := by
   rw [annPart, annPart, weighted_anticommutator]
   simp [bogoliubov_all_anticommute]
 
-/-- The mixed finite-mode anticommutator is the coefficient contraction times I. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+For every two coefficient pairs, $A(a)D(b)+D(b)A(a)=\chi(a,b)I$.
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 lemma mixedPart_car (J h : ℝ) (odd : Bool) (a b : Coefficients N) :
     annPart J h odd a * crePart J h odd b +
       crePart J h odd b * annPart J h odd a =
@@ -116,7 +271,28 @@ lemma mixedPart_car (J h : ℝ) (odd : Bool) (a b : Coefficients N) :
   rw [← Finset.sum_smul]
   rfl
 
-/-- The annihilation part anticommutes with a mode field up to its contraction times I. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+For every two coefficient pairs, $A(a)\Phi(b)+\Phi(b)A(a)=\chi(a,b)I$.
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 lemma annPart_field_car (J h : ℝ) (odd : Bool) (a b : Coefficients N) :
     annPart J h odd a * modeField J h odd b +
       modeField J h odd b * annPart J h odd a =
@@ -130,7 +306,28 @@ lemma annPart_field_car (J h : ℝ) (odd : Bool) (a b : Coefficients N) :
       noncomm_ring
     _ = _ := by rw [annPart_anticommute, mixedPart_car, zero_add]
 
-/-- On the concrete Q, moving an annihilation part through a field leaves its contraction. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+For every two coefficient pairs, $A(a)\Phi(b)Q_q=\chi(a,b)Q_q$.
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 lemma annPart_field_vacuum (J h : ℝ) (odd : Bool) (a b : Coefficients N) :
     annPart J h odd a * modeField J h odd b * vacuum J h odd =
       contraction a b • vacuum J h odd := by
@@ -139,14 +336,56 @@ lemma annPart_field_vacuum (J h : ℝ) (odd : Bool) (a b : Coefficients N) :
   simpa only [add_mul, Matrix.mul_assoc, annPart_vacuum, mul_zero, add_zero,
     Matrix.smul_mul, one_mul] using hc
 
-/-- The trace with a leftmost creation part and rightmost Q vanishes, for any matrix R. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+For every coefficient pair $a$ and complex operator $R$ on $\mathcal H_N$,
+$\operatorname{tr}(D(a)RQ_q)=0$.
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 lemma creation_left_trace (J h : ℝ) (odd : Bool) (a : Coefficients N) (R : Operator N) :
     Matrix.trace (crePart J h odd a * R * vacuum J h odd) = 0 := by
   rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, vacuum_crePart, zero_mul,
     Matrix.trace_zero]
 
-/-- For any real couplings and either twist, the actual two-field vacuum trace
-equals the bilinear coefficient contraction. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+For every two coefficient pairs, $\operatorname{tr}(\Phi(a)\Phi(b)Q_q)=\chi(a,b)$.
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 lemma modeField_pair_trace (J h : ℝ) (odd : Bool) (a b : Coefficients N) :
     Matrix.trace (modeField J h odd a * modeField J h odd b * vacuum J h odd) =
       contraction a b := by
@@ -154,8 +393,33 @@ lemma modeField_pair_trace (J h : ℝ) (odd : Bool) (a b : Coefficients N) :
     annPart_field_vacuum, Matrix.trace_smul, vacuum_trace]
   simp
 
-/-- On the concrete Q, moving an annihilation part through three fields gives
-the three signed pair contractions. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+For every four coefficient pairs,
+$$
+A(a)\Phi(b)\Phi(c)\Phi(d)Q_q
+=\chi(a,b)\Phi(c)\Phi(d)Q_q-\chi(a,c)\Phi(b)\Phi(d)Q_q
++\chi(a,d)\Phi(b)\Phi(c)Q_q.
+$$
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 lemma annPart_four_vacuum (J h : ℝ) (odd : Bool) (a b c d : Coefficients N) :
     annPart J h odd a * modeField J h odd b * modeField J h odd c *
       modeField J h odd d * vacuum J h odd =
@@ -178,8 +442,32 @@ lemma annPart_four_vacuum (J h : ℝ) (odd : Bool) (a b c d : Coefficients N) :
       rw [annPart_field_car, annPart_field_car, annPart_field_car, annPart_vacuum]
       simp only [Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one, mul_zero, sub_zero]
 
-/-- Signed Wick four-point identity on the original finite-spin matrices, with all
-contractions derived from their concrete CAR and the constructed empty projector. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+A coefficient pair $a=(a^-,a^+)$ consists of two complex functions of the cyclic labels.
+Define $A(a)=\sum_k a^-_k\gamma_k$, $D(a)=\sum_k a^+_k\gamma_k^\dagger$,
+$\Phi(a)=A(a)+D(a)$ and $\chi(a,b)=\sum_k a^-_kb^+_k$.
+The contraction is bilinear; it inserts no complex conjugation.
+Let $Q_q=\prod_k(I-\gamma_k^\dagger\gamma_k)$ be the normalized empty-mode projector.
+
+For every four coefficient pairs, the actual finite-matrix trace is
+$$
+\operatorname{tr}(\Phi(a)\Phi(b)\Phi(c)\Phi(d)Q_q)
+=\chi(a,b)\chi(c,d)-\chi(a,c)\chi(b,d)+\chi(a,d)\chi(b,c).
+$$
+
+Source: derived here from the concrete matrix CAR and the empty-mode projector.
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3,
+(55)–(64), p. 15; §3.1, (66), p. 17)][mbeng2024quantumIsing] gives the Bogoliubov and vacuum
+conventions. -/
 lemma modeField_four_trace (J h : ℝ) (odd : Bool) (a b c d : Coefficients N) :
     Matrix.trace (modeField J h odd a * modeField J h odd b *
       modeField J h odd c * modeField J h odd d * vacuum J h odd) =
@@ -196,7 +484,16 @@ lemma modeField_four_trace (J h : ℝ) (odd : Bool) (a b c d : Coefficients N) :
 
 /-! ## B. Inverse transformations and actual site Majoranas -/
 
-/-- Recover the actual site annihilator using the existing Fourier column orthogonality. -/
+/-- For $N\ge1$, work on $\mathcal H_N=(\mathbb C^2)^{\otimes N}$ with the Pauli
+operators $X_j,Y_j,Z_j$ and $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+For a unit complex number $t$ and cyclic labels $k,j=0,\ldots,N-1$, define
+$\phi^t_{kj}=N^{-1/2}t^{-j}e^{-2\pi ijk/N}$ and $d^t_k=\sum_j\phi^t_{kj}c_j$.
+
+For every unit complex $t$ and cyclic site $j$, $c_j=\sum_k\overline{\phi^t_{kj}}d^t_k$.
+
+Source: the finite column-orthogonality proof is derived here. Fourier conventions: [G. B. Mbeng, A.
+Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3, (37)–(41), pp.
+12–13)][mbeng2024quantumIsing]. -/
 lemma site_inverse_coefficients (q : Circle) (j : ZMod N) :
     siteAnnihilation j = ∑ k : ZMod N,
       starRingEnd ℂ (fourierCoefficient q k j) • fourierAnnihilation q k := by
@@ -210,7 +507,36 @@ lemma site_inverse_coefficients (q : Circle) (j : ZMod N) :
       simp only [Finset.sum_smul]
     _ = _ := by simp [coefficient_column_orthogonality]
 
-/-- At positive critical coupling the companion mixing product is cos of half momentum. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For $J>0$ and every cyclic momentum $k$, $2u_kv_k=\cos(\theta_k/2)$.
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 lemma mixing_product_critical (J : ℝ) (hJ : 0 < J) (k : ZMod N) :
     2 * mixingCos J J false k * mixingSin J J false k =
       Real.cos (halfMomentum false k) := by
@@ -226,7 +552,36 @@ lemma mixing_product_critical (J : ℝ) (hJ : 0 < J) (k : ZMod N) :
         zero_add, add_zero, mul_one, modePhase_im, Real.sin_two_mul]
       ring
 
-/-- The coefficient square needed in the actual mixed Majorana contraction. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For $J>0$ and every cyclic momentum $k$, $(u_k+iv_k)^2=\sin(\theta_k/2)+i\cos(\theta_k/2)$.
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 lemma mixing_square_critical (J : ℝ) (hJ : 0 < J) (k : ZMod N) :
     ((mixingCos J J false k : ℂ) + Complex.I * (mixingSin J J false k : ℂ)) ^ 2 =
       (Real.sin (halfMomentum false k) : ℂ) +
@@ -239,27 +594,104 @@ lemma mixing_square_critical (J : ℝ) (hJ : 0 < J) (k : ZMod N) :
       Complex.ofReal_im, mul_zero, zero_mul, zero_add, one_mul] <;>
     nlinarith [hd, hp]
 
-/-- Nonnegative critical band real part excludes the negative-real-axis partner chart. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+
+Take $h=J\ge0$. For either sector $q$ and every cyclic momentum $k$, $\arg w_k\ne\pi$.
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 lemma critical_band_arg_ne_pi (J : ℝ) (hJ : 0 ≤ J) (odd : Bool) (k : ZMod N) :
     (bandVector J J odd k).arg ≠ Real.pi := by
   intro ha
   exact not_lt_of_ge (bandVector_re_nonneg_critical J hJ odd k)
     (Complex.arg_eq_pi_iff.mp ha).1
 
-/-- The actual partner operator equals the opposite-mode annihilator in the critical chart. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+
+Take $h=J\ge0$ and define $\eta_k=u_kd_{p_q(k)}+iv_kd_k^\dagger$. For either sector and every
+momentum, $\eta_k=\gamma_{p_q(k)}$.
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 lemma critical_partner_gamma (J : ℝ) (hJ : 0 ≤ J) (odd : Bool) (k : ZMod N) :
     bogoliubovPartner J J odd k = bogoliubovAnnihilation J J odd (partner odd k) := by
   symm
   rw [bogoliubov_at_partner, ite_eq_right (critical_band_arg_ne_pi J hJ odd k)]
 
-/-- Critical partner reindexing reverses the imaginary mixing coefficient. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+
+Take $h=J\ge0$. For either sector and every cyclic momentum, $v_{p_q(k)}=-v_k$.
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 lemma critical_partner_mixingSin (J : ℝ) (hJ : 0 ≤ J) (odd : Bool) (k : ZMod N) :
     mixingSin J J odd (partner odd k) = -mixingSin J J odd k := by
   simp only [mixingSin, bandVector_partner, Complex.arg_conj,
     ite_eq_right (critical_band_arg_ne_pi J hJ odd k), neg_div, Real.sin_neg]
 
-/-- Actual site matrices expressed in the critical Bogoliubov operators.
-The partner index is retained here so no finite-ring seam sign is discarded. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For $J\ge0$ and every cyclic site $j$,
+$$
+c_j=\sum_k\overline{\phi_{kj}}(u_k\gamma_k+iv_k\gamma_{p_0(k)}^\dagger).
+$$
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 lemma critical_site_inverse (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
     siteAnnihilation j = ∑ k : ZMod N,
       starRingEnd ℂ (fourierCoefficient (boundaryTwist N false) k j) •
@@ -276,8 +708,40 @@ lemma critical_site_inverse (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
       intro k _
       rw [inverse_bogoliubov, critical_partner_gamma (N := N) J hJ false k]
 
-/-- The actual site matrix with both sums in the same γ-mode labels.
-The minus sign in the creation coefficient comes from partner reindexing. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For $J\ge0$ and every cyclic site $j$, reindexing the creation sum gives
+$$
+c_j=\sum_k\overline{\phi_{kj}}u_k\gamma_k
+-i\sum_k\phi_{kj}v_k\gamma_k^\dagger.
+$$
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 lemma critical_site_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
     siteAnnihilation j =
       (∑ k : ZMod N,
@@ -321,7 +785,15 @@ lemma critical_site_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
       simp only [smul_add, smul_smul, Finset.sum_add_distrib]
       rw [hcre]
 
-/-- The fields c†+c and c†−c are the existing original Jordan–Wigner Majoranas. -/
+/-- For $N\ge1$, let $X_j,Y_j,Z_j$ be the Pauli operators on $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Put $S_j=\prod_{l<j}Z_l$, $a_j=S_jX_j$, $b_j=S_jY_j$ and
+$c_j=(a_j+ib_j)/2$. Site labels are $j=0,\ldots,N-1$.
+
+At each cyclic site, $c_j^\dagger+c_j=a_j$ and $c_j^\dagger-c_j=-ib_j$.
+
+Source: the finite matrix identities are derived here. Jordan–Wigner conventions: [G. B. Mbeng, A.
+Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§2, (27)–(33), pp.
+10–11)][mbeng2024quantumIsing]. -/
 lemma site_majorana_fields (j : ZMod N) :
     siteCreation j + siteAnnihilation j = majoranaX ((ZMod.finEquiv N).symm j) ∧
       siteCreation j - siteAnnihilation j =
@@ -329,7 +801,15 @@ lemma site_majorana_fields (j : ZMod N) :
   simp only [siteCreation, siteAnnihilation, creation, annihilation]
   constructor <;> module
 
-/-- The actual site-field product is Pauli Z, retaining its physical normalization. -/
+/-- For $N\ge1$, let $X_j,Y_j,Z_j$ be the Pauli operators on $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Put $S_j=\prod_{l<j}Z_l$, $a_j=S_jX_j$, $b_j=S_jY_j$ and
+$c_j=(a_j+ib_j)/2$. Site labels are $j=0,\ldots,N-1$.
+
+At each cyclic site, $(c_j^\dagger+c_j)(c_j^\dagger-c_j)=Z_j$.
+
+Source: the finite Pauli normalization is derived here. Observable conventions: [G. B. Mbeng, A.
+Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8, (229)–(235), p.
+55)][mbeng2024quantumIsing]. -/
 lemma site_majorana_product (j : ZMod N) :
     (siteCreation j + siteAnnihilation j) * (siteCreation j - siteAnnihilation j) =
       spinZ ((ZMod.finEquiv N).symm j) := by
@@ -340,24 +820,113 @@ lemma site_majorana_product (j : ZMod N) :
 
 /-! ## C. Site contractions and connected matrix traces -/
 
-/-- For N ≥ 1 and real J, the critical γ and γ† coefficients of the actual
-site Majorana Aⱼ=c†ⱼ+cⱼ, with the finite Fourier twist retained. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+Define the coefficient pair $\alpha_j=(\alpha^-_j,\alpha^+_j)$ for every real $J$ and cyclic site
+$j$.
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 noncomputable def aCoefficients (J : ℝ) (j : ZMod N) : Coefficients N :=
   (fun k => starRingEnd ℂ (fourierCoefficient (boundaryTwist N false) k j) *
       ((mixingCos J J false k : ℂ) + Complex.I * (mixingSin J J false k : ℂ)),
    fun k => fourierCoefficient (boundaryTwist N false) k j *
       ((mixingCos J J false k : ℂ) - Complex.I * (mixingSin J J false k : ℂ)))
 
-/-- For N ≥ 1 and real J, the critical γ and γ† coefficients of the actual
-site Majorana Bⱼ=c†ⱼ−cⱼ, with the finite Fourier twist retained. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+Define the coefficient pair $\beta_j=(\beta^-_j,\beta^+_j)$ for every real $J$ and cyclic site $j$.
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 noncomputable def bCoefficients (J : ℝ) (j : ZMod N) : Coefficients N :=
   (fun k => starRingEnd ℂ (fourierCoefficient (boundaryTwist N false) k j) *
       (-(mixingCos J J false k : ℂ) + Complex.I * (mixingSin J J false k : ℂ)),
    fun k => fourierCoefficient (boundaryTwist N false) k j *
       ((mixingCos J J false k : ℂ) + Complex.I * (mixingSin J J false k : ℂ)))
 
-/-- For nonnegative J at h=J, the actual site creation matrix has the
-adjoint coefficients of the critical inverse Bogoliubov expansion. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For $J\ge0$ and every cyclic site $j$,
+$$
+c_j^\dagger=i\sum_k\overline{\phi_{kj}}v_k\gamma_k
++\sum_k\phi_{kj}u_k\gamma_k^\dagger.
+$$
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 lemma site_creation_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
     siteCreation j =
       (∑ k : ZMod N,
@@ -375,7 +944,36 @@ lemma site_creation_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
     Complex.conj_ofReal, neg_neg]
   module
 
-/-- For nonnegative J at h=J, the concrete field with aCoefficients is c†ⱼ+cⱼ. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For $J\ge0$ and every cyclic site $j$, $\Phi(\alpha_j)=A_j=c_j^\dagger+c_j$.
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 lemma a_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
     modeField J J false (aCoefficients J j) = siteCreation j + siteAnnihilation j := by
   rw [site_creation_modes (N := N) J hJ, critical_site_modes (N := N) J hJ]
@@ -384,7 +982,36 @@ lemma a_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
     Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib]
   module
 
-/-- For nonnegative J at h=J, the concrete field with bCoefficients is c†ⱼ−cⱼ. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For $J\ge0$ and every cyclic site $j$, $\Phi(\beta_j)=B_j=c_j^\dagger-c_j$.
+
+Source: the finite matrix identity is derived here. The inverse transformation is discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§3.1.2,
+(82)–(83), p. 21)][mbeng2024quantumIsing]. -/
 lemma b_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
     modeField J J false (bCoefficients J j) = siteCreation j - siteAnnihilation j := by
   rw [site_creation_modes (N := N) J hJ, critical_site_modes (N := N) J hJ]
@@ -393,7 +1020,38 @@ lemma b_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
     Finset.sum_neg_distrib]
   module
 
-/-- For real J and any two actual sites, the A/A coefficient contraction is δᵢⱼ. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For every real $J$ and cyclic sites $i,j$, $\chi(\alpha_i,\alpha_j)=\delta_{ij}$, where
+$\delta_{ij}$ is one for equal sites and zero otherwise.
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma contraction_aa (J : ℝ) (i j : ZMod N) :
     contraction (aCoefficients J i) (aCoefficients J j) =
       if i = j then (1 : ℂ) else 0 := by
@@ -424,7 +1082,38 @@ lemma contraction_aa (J : ℝ) (i j : ZMod N) :
         _ = _ := by rw [hp, mul_one]
     _ = _ := coefficient_column_orthogonality (boundaryTwist N false) i j
 
-/-- For real J and any two actual sites, the B/B coefficient contraction is −δᵢⱼ. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For every real $J$ and cyclic sites $i,j$, $\chi(\beta_i,\beta_j)=-\delta_{ij}$, where $\delta_{ij}$
+is one for equal sites and zero otherwise.
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma contraction_bb (J : ℝ) (i j : ZMod N) :
     contraction (bCoefficients J i) (bCoefficients J j) =
       -(if i = j then (1 : ℂ) else 0) := by
@@ -437,8 +1126,41 @@ lemma contraction_bb (J : ℝ) (i j : ZMod N) :
       ring
     _ = _ := by rw [contraction_aa]
 
-/-- For J > 0 at h=J, the actual A/B contraction equals the finite Fourier
-sum with coefficient sin(θₖ/2)+I cos(θₖ/2). -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For $J>0$ and cyclic sites $i,j$,
+$$
+\chi(\alpha_i,\beta_j)=\sum_k\overline{\phi_{ki}}\phi_{kj}
+\bigl(\sin(\theta_k/2)+i\cos(\theta_k/2)\bigr).
+$$
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma contraction_ab_sum (J : ℝ) (hJ : 0 < J) (i j : ZMod N) :
     contraction (aCoefficients J i) (bCoefficients J j) =
       ∑ k : ZMod N,
@@ -456,7 +1178,37 @@ lemma contraction_ab_sum (J : ℝ) (hJ : 0 < J) (i j : ZMod N) :
       ring
     _ = _ := by rw [mixing_square_critical J hJ]
 
-/-- For nonnegative J at h=J, the B/A contraction is minus the reversed A/B contraction. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For $J\ge0$ and cyclic sites $i,j$, $\chi(\beta_i,\alpha_j)=-\chi(\alpha_j,\beta_i)$.
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma contraction_ba (J : ℝ) (hJ : 0 ≤ J) (i j : ZMod N) :
     contraction (bCoefficients J i) (aCoefficients J j) =
       -contraction (aCoefficients J j) (bCoefficients J i) := by
@@ -473,15 +1225,95 @@ lemma contraction_ba (J : ℝ) (hJ : 0 ≤ J) (i j : ZMod N) :
     rw [Matrix.smul_mul, Matrix.mul_smul, ← smul_add, add_comm, h, smul_zero]
   rw [hc, zero_mul, Matrix.trace_zero]
 
-/-- For nonnegative J at h=J, the actual site Pauli mean equals the A/B contraction. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+Here $Q$ has trace one. For $N\ge2$ and $J>0$, it is a ground density of the original
+periodic spin Hamiltonian
+$$
+H=-J\left(\sum_{j=0}^{N-2}X_jX_{j+1}+X_{N-1}X_0\right)-J\sum_j Z_j.
+$$
+Both bonds of the two-site ring are retained. Set
+$C^{AA}_{ij}=\chi(\alpha_i,\alpha_j)$, $C^{BB}_{ij}=\chi(\beta_i,\beta_j)$,
+$K_{ij}=\chi(\alpha_i,\beta_j)$ and $L_{ij}=\chi(\beta_i,\alpha_j)$;
+$\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
+
+For $J\ge0$ and every cyclic site $i$, $\operatorname{tr}(Z_iQ)=K_{ii}$.
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma actual_z_trace (J : ℝ) (hJ : 0 ≤ J) (i : ZMod N) :
     Matrix.trace (spinZ ((ZMod.finEquiv N).symm i) * vacuum J J false) =
       contraction (aCoefficients J i) (bCoefficients J i) := by
   rw [← site_majorana_product i, ← a_modes J hJ, ← b_modes J hJ]
   exact modeField_pair_trace J J false _ _
 
-/-- For nonnegative J at h=J, the actual two-site Pauli trace is the signed
-three-term Wick contraction of Aᵢ,Bᵢ,Aⱼ,Bⱼ, including coincidence. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+Here $Q$ has trace one. For $N\ge2$ and $J>0$, it is a ground density of the original
+periodic spin Hamiltonian
+$$
+H=-J\left(\sum_{j=0}^{N-2}X_jX_{j+1}+X_{N-1}X_0\right)-J\sum_j Z_j.
+$$
+Both bonds of the two-site ring are retained. Set
+$C^{AA}_{ij}=\chi(\alpha_i,\alpha_j)$, $C^{BB}_{ij}=\chi(\beta_i,\beta_j)$,
+$K_{ij}=\chi(\alpha_i,\beta_j)$ and $L_{ij}=\chi(\beta_i,\alpha_j)$;
+$\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
+
+For $J\ge0$ and any two cyclic sites, including coincidence,
+$$
+\operatorname{tr}(Z_iZ_jQ)=K_{ii}K_{jj}-C^{AA}_{ij}C^{BB}_{ij}+K_{ij}L_{ij}.
+$$
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma actual_zz_trace (J : ℝ) (hJ : 0 ≤ J) (i j : ZMod N) :
     Matrix.trace (spinZ ((ZMod.finEquiv N).symm i) *
       spinZ ((ZMod.finEquiv N).symm j) * vacuum J J false) =
@@ -496,8 +1328,50 @@ lemma actual_zz_trace (J : ℝ) (hJ : 0 ≤ J) (i j : ZMod N) :
     ← Matrix.mul_assoc]
   exact modeField_four_trace J J false _ _ _ _
 
-/-- For nonnegative J at h=J, the actual complex connected Pauli trace is
-δᵢⱼ−GᵢⱼGⱼᵢ. No Gaussian moments or translation invariance are assumed. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+Here $Q$ has trace one. For $N\ge2$ and $J>0$, it is a ground density of the original
+periodic spin Hamiltonian
+$$
+H=-J\left(\sum_{j=0}^{N-2}X_jX_{j+1}+X_{N-1}X_0\right)-J\sum_j Z_j.
+$$
+Both bonds of the two-site ring are retained. Set
+$C^{AA}_{ij}=\chi(\alpha_i,\alpha_j)$, $C^{BB}_{ij}=\chi(\beta_i,\beta_j)$,
+$K_{ij}=\chi(\alpha_i,\beta_j)$ and $L_{ij}=\chi(\beta_i,\alpha_j)$;
+$\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
+
+For $J\ge0$ and any two cyclic sites, including coincidence,
+$$
+\operatorname{tr}(Z_iZ_jQ)-\operatorname{tr}(Z_iQ)\operatorname{tr}(Z_jQ)
+=\delta_{ij}-K_{ij}K_{ji}.
+$$
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma actual_covariance_trace (J : ℝ) (hJ : 0 ≤ J) (i j : ZMod N) :
     Matrix.trace (spinZ ((ZMod.finEquiv N).symm i) *
         spinZ ((ZMod.finEquiv N).symm j) * vacuum J J false) -
@@ -513,12 +1387,21 @@ lemma actual_covariance_trace (J : ℝ) (hJ : 0 ≤ J) (i j : ZMod N) :
 
 /-! ## D. Odd antiperiodic finite trigonometric sums -/
 
-/-- For N ≥ 1 and any integer r, the odd half-angle (2r−1)π/(2N).
-The integer difference retains the antiperiodic seam sign. -/
+/-- Let $N\ge1$ be an integer and, for every integer $r$, put
+$\omega_N(r)=(2r-1)\pi/(2N)$. All sums below have exactly $N$ terms.
+
+Define the real angle $\omega_N(r)=(2r-1)\pi/(2N)$ for every integer $r$.
+
+Source: derived here from the finite geometric sum and the odd antiperiodic angles. -/
 noncomputable def oddAngle (N : ℕ) (r : ℤ) : ℝ :=
   (2 * (r : ℝ) - 1) * Real.pi / (2 * N)
 
-/-- For any integer r, cos(Nt)=0 and sin(Nt)²=1 for the odd half-angle t. -/
+/-- Let $N\ge1$ be an integer and, for every integer $r$, put
+$\omega_N(r)=(2r-1)\pi/(2N)$. All sums below have exactly $N$ terms.
+
+For every integer $r$, $\cos(N\omega_N(r))=0$ and $\sin^2(N\omega_N(r))=1$.
+
+Source: derived here from the finite geometric sum and the odd antiperiodic angles. -/
 lemma odd_endpoint (r : ℤ) :
     Real.cos ((N : ℝ) * oddAngle N r) = 0 ∧
       Real.sin ((N : ℝ) * oddAngle N r) ^ 2 = 1 := by
@@ -533,7 +1416,12 @@ lemma odd_endpoint (r : ℤ) :
   · simp [Real.cos_sub, Real.sin_int_mul_pi]
   · simpa [Real.sin_sub, Real.sin_int_mul_pi] using hs
 
-/-- For every integer r and N ≥ 1, the odd half-angle sine is nonzero. -/
+/-- Let $N\ge1$ be an integer and, for every integer $r$, put
+$\omega_N(r)=(2r-1)\pi/(2N)$. All sums below have exactly $N$ terms.
+
+For every integer $r$, $\sin\omega_N(r)\ne0$.
+
+Source: derived here from the finite geometric sum and the odd antiperiodic angles. -/
 lemma odd_angle_sin_ne_zero (r : ℤ) : Real.sin (oddAngle N r) ≠ 0 := by
   intro hz
   obtain ⟨m, hm⟩ := Real.sin_eq_zero_iff.mp hz
@@ -552,8 +1440,12 @@ lemma odd_angle_sin_ne_zero (r : ℤ) : Real.sin (oddAngle N r) ≠ 0 := by
   have hi : 2 * r - 1 = 2 * ((N : ℤ) * m) := by exact_mod_cast he
   omega
 
-/-- For N ≥ 1 and every integer r, the N odd-multiple sine sum is 1/sin(t).
-Derived by instantiating Mathlib Real.sin_mul_sum_sin and the odd endpoint. -/
+/-- Let $N\ge1$ be an integer and, for every integer $r$, put
+$\omega_N(r)=(2r-1)\pi/(2N)$. All sums below have exactly $N$ terms.
+
+For every integer $r$, $\sum_{k=0}^{N-1}\sin((2k+1)\omega_N(r))=1/\sin\omega_N(r)$.
+
+Source: derived here from the finite geometric sum and the odd antiperiodic angles. -/
 lemma odd_sine_sum (r : ℤ) :
     (∑ k ∈ Finset.range N, Real.sin ((2 * (k : ℝ) + 1) * oddAngle N r)) =
       1 / Real.sin (oddAngle N r) := by
@@ -571,8 +1463,12 @@ lemma odd_sine_sum (r : ℤ) :
   apply (eq_div_iff (odd_angle_sin_ne_zero (N := N) r)).mpr
   simpa only [mul_comm] using hs
 
-/-- For N ≥ 1 and every integer r, the N odd-multiple cosine sum is zero.
-Derived by instantiating Mathlib Real.sin_mul_sum_cos and the odd endpoint. -/
+/-- Let $N\ge1$ be an integer and, for every integer $r$, put
+$\omega_N(r)=(2r-1)\pi/(2N)$. All sums below have exactly $N$ terms.
+
+For every integer $r$, $\sum_{k=0}^{N-1}\cos((2k+1)\omega_N(r))=0$.
+
+Source: derived here from the finite geometric sum and the odd antiperiodic angles. -/
 lemma odd_cosine_sum (r : ℤ) :
     (∑ k ∈ Finset.range N, Real.cos ((2 * (k : ℝ) + 1) * oddAngle N r)) = 0 := by
   let t := oddAngle N r
@@ -589,9 +1485,17 @@ lemma odd_cosine_sum (r : ℤ) :
 
 /-! ## E. Finite mixed contraction and both seam signs -/
 
-/-- For N ≥ 1 and sites i,j, rewrite each twisted Fourier contribution to
-the mixed A/B contraction as the odd-angle exponential, retaining the
-integer representative difference and its antiperiodic seam sign. -/
+/-- Let $N\ge1$. For cyclic labels $k,j$, represented by $\hat k,\hat j\in\{0,\ldots,N-1\}$,
+put $\theta_k=(2\hat k+1)\pi/N$, $\phi_{kj}=N^{-1/2}e^{-i\hat j\theta_k}$ and
+$\omega_N(d)=(2d-1)\pi/(2N)$ for integers $d$.
+
+For any cyclic labels $i,j,k$,
+$$
+\overline{\phi_{ki}}\phi_{kj}\bigl(\sin(\theta_k/2)+i\cos(\theta_k/2)\bigr)
+=\frac{i}{N}e^{i(2\hat k+1)\omega_N(\hat i-\hat j)}.
+$$
+
+Source: derived here from the finite geometric sum and the odd antiperiodic angles. -/
 lemma mixed_phase_kernel (i j k : ZMod N) :
     (starRingEnd ℂ (fourierCoefficient (boundaryTwist N false) k i) *
       fourierCoefficient (boundaryTwist N false) k j) *
@@ -644,8 +1548,12 @@ lemma mixed_phase_kernel (i j k : ZMod N) :
       ring
     _ = _ := by rw [ha]
 
-/-- For N ≥ 1 and every integer r, the finite odd-multiple complex exponential
-sum is I/sin(t), with t=(2r−1)π/(2N). -/
+/-- Let $N\ge1$ be an integer and, for every integer $r$, put
+$\omega_N(r)=(2r-1)\pi/(2N)$. All sums below have exactly $N$ terms.
+
+For every integer $r$, $\sum_{k=0}^{N-1}e^{i(2k+1)\omega_N(r)}=i/\sin\omega_N(r)$.
+
+Source: derived here from the finite geometric sum and the odd antiperiodic angles. -/
 lemma odd_exponential_sum (r : ℤ) :
     (∑ k : ZMod N, Complex.exp
       (((2 * (k.val : ℝ) + 1) * oddAngle N r : ℝ) * Complex.I)) =
@@ -682,9 +1590,42 @@ lemma odd_exponential_sum (r : ℤ) :
     exact_mod_cast odd_sine_sum (N := N) r
   rw [hc, hs, zero_add]
 
-/-- For J > 0 at h=J, N ≥ 1 and actual sites i,j, the mixed A/B contraction
-is −1/[N sin((2(i−j)−1)π/(2N))], using integer representative differences.
-A shift by N changes the contraction sign; no unsigned cyclic difference is used. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+
+For $J>0$, let $\hat i,\hat j\in\{0,\ldots,N-1\}$ be the integer representatives of cyclic sites.
+With $\omega_N(d)=(2d-1)\pi/(2N)$, the exact finite mixed contraction is
+$$
+\chi(\alpha_i,\beta_j)=-\frac{1}{N\sin\omega_N(\hat i-\hat j)}.
+$$
+The integer difference is retained, including its antiperiodic seam sign.
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma mixed_contraction_finite (J : ℝ) (hJ : 0 < J) (i j : ZMod N) :
     contraction (aCoefficients J i) (bCoefficients J j) =
       -(1 : ℂ) / ((N : ℂ) *
@@ -703,8 +1644,47 @@ lemma mixed_contraction_finite (J : ℝ) (hJ : 0 < J) (i j : ZMod N) :
 
 /-! ## F. Actual original-spin covariance -/
 
-/-- For J > 0 at h=J and N ≥ 1, each actual site Pauli mean is the real
-number 1/[N sin(π/(2N))], viewed in ℂ. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+Here $Q$ has trace one. For $N\ge2$ and $J>0$, it is a ground density of the original
+periodic spin Hamiltonian
+$$
+H=-J\left(\sum_{j=0}^{N-2}X_jX_{j+1}+X_{N-1}X_0\right)-J\sum_j Z_j.
+$$
+Both bonds of the two-site ring are retained. Set
+$C^{AA}_{ij}=\chi(\alpha_i,\alpha_j)$, $C^{BB}_{ij}=\chi(\beta_i,\beta_j)$,
+$K_{ij}=\chi(\alpha_i,\beta_j)$ and $L_{ij}=\chi(\beta_i,\alpha_j)$;
+$\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
+
+For $J>0$ and every cyclic site $i$, $\operatorname{tr}(Z_iQ)=1/[N\sin(\pi/(2N))]$, as an equality
+of complex numbers.
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma actual_z_mean_complex (J : ℝ) (hJ : 0 < J) (i : ZMod N) :
     Matrix.trace (spinZ ((ZMod.finEquiv N).symm i) * vacuum J J false) =
       ((1 / ((N : ℝ) * Real.sin (halfAngle N)) : ℝ) : ℂ) := by
@@ -718,16 +1698,99 @@ lemma actual_z_mean_complex (J : ℝ) (hJ : 0 < J) (i : ZMod N) :
   push_cast
   rfl
 
-/-- For J > 0 at h=J and N ≥ 1, each actual site Pauli mean is
-1/[N sin(π/(2N))]. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+Here $Q$ has trace one. For $N\ge2$ and $J>0$, it is a ground density of the original
+periodic spin Hamiltonian
+$$
+H=-J\left(\sum_{j=0}^{N-2}X_jX_{j+1}+X_{N-1}X_0\right)-J\sum_j Z_j.
+$$
+Both bonds of the two-site ring are retained. Set
+$C^{AA}_{ij}=\chi(\alpha_i,\alpha_j)$, $C^{BB}_{ij}=\chi(\beta_i,\beta_j)$,
+$K_{ij}=\chi(\alpha_i,\beta_j)$ and $L_{ij}=\chi(\beta_i,\alpha_j)$;
+$\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
+
+For $J>0$ and every cyclic site $i$, $\operatorname{Re}\operatorname{tr}(Z_iQ)=1/[N\sin(\pi/(2N))]$.
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma actual_z_mean_real (J : ℝ) (hJ : 0 < J) (i : ZMod N) :
     (Matrix.trace (spinZ ((ZMod.finEquiv N).symm i) * vacuum J J false)).re =
       1 / ((N : ℝ) * Real.sin (halfAngle N)) := by
   rw [actual_z_mean_complex J hJ, Complex.ofReal_re]
 
-/-- For J > 0 at h=J and N ≥ 1, the actual real all-site connected covariance
-is δᵢⱼ minus the product of the two signed mixed sine contractions.
-The integer representative differences retain both finite-ring seam signs. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+Here $Q$ has trace one. For $N\ge2$ and $J>0$, it is a ground density of the original
+periodic spin Hamiltonian
+$$
+H=-J\left(\sum_{j=0}^{N-2}X_jX_{j+1}+X_{N-1}X_0\right)-J\sum_j Z_j.
+$$
+Both bonds of the two-site ring are retained. Set
+$C^{AA}_{ij}=\chi(\alpha_i,\alpha_j)$, $C^{BB}_{ij}=\chi(\beta_i,\beta_j)$,
+$K_{ij}=\chi(\alpha_i,\beta_j)$ and $L_{ij}=\chi(\beta_i,\alpha_j)$;
+$\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
+
+For $J>0$, let $\hat i,\hat j\in\{0,\ldots,N-1\}$ be the integer representatives
+of two cyclic sites. Define $g_N(d)=-1/[N\sin((2d-1)\pi/(2N))]$ for integers $d$.
+The all-site real connected covariance is
+$$
+\operatorname{Re}\operatorname{tr}(Z_iZ_jQ)
+-\operatorname{Re}\operatorname{tr}(Z_iQ)\operatorname{Re}\operatorname{tr}(Z_jQ)
+=\delta_{ij}-g_N(\hat i-\hat j)g_N(\hat j-\hat i).
+$$
+The formula includes coincident sites and retains both lifted differences.
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma actual_covariance_real_general (J : ℝ) (hJ : 0 < J) (i j : ZMod N) :
     (Matrix.trace (spinZ ((ZMod.finEquiv N).symm i) *
         spinZ ((ZMod.finEquiv N).symm j) * vacuum J J false)).re -
@@ -749,14 +1812,51 @@ lemma actual_covariance_real_general (J : ℝ) (hJ : 0 < J) (i j : ZMod N) :
       Complex.ofReal_re, Complex.ofReal_im,
     ite_apply, Complex.one_re, Complex.zero_re, zero_mul, mul_zero, sub_zero] using h
 
-/-- For J > 0, N ≥ 2 and 1 ≤ r < N, the actual original-spin ground covariance
-is 1/[N² sin((2r−1)π/(2N)) sin((2r+1)π/(2N))]. Both seam signs
-are retained; coincidence is excluded. N ≥ 2 follows from 0 < r < N.
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+Here $Q$ has trace one. For $N\ge2$ and $J>0$, it is a ground density of the original
+periodic spin Hamiltonian
+$$
+H=-J\left(\sum_{j=0}^{N-2}X_jX_{j+1}+X_{N-1}X_0\right)-J\sum_j Z_j.
+$$
+Both bonds of the two-site ring are retained. Set
+$C^{AA}_{ij}=\chi(\alpha_i,\alpha_j)$, $C^{BB}_{ij}=\chi(\beta_i,\beta_j)$,
+$K_{ij}=\chi(\alpha_i,\beta_j)$ and $L_{ij}=\chi(\beta_i,\alpha_j)$;
+$\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (arXiv:2009.09208v2,
-§8, (229)–(235), p. 55)][mbeng2024quantumIsing].
-The finite antiperiodic evaluation is derived here from the original-spin model. -/
+For $J>0$ and an integer distance $1\le r<N$, the distinct-site real covariance is
+$$
+\operatorname{Re}\operatorname{tr}(Z_0Z_rQ)
+-\operatorname{Re}\operatorname{tr}(Z_0Q)\operatorname{Re}\operatorname{tr}(Z_rQ)
+=\frac{1}{N^2\sin((2r-1)\pi/(2N))\sin((2r+1)\pi/(2N))}.
+$$
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma critical_connected_covariance (J : ℝ) (hJ : 0 < J) (r : ℕ) (hr : 0 < r) (hrN : r < N) :
     (Matrix.trace (spinZ ((ZMod.finEquiv N).symm (0 : ZMod N)) *
         spinZ ((ZMod.finEquiv N).symm (r : ZMod N)) * vacuum J J false)).re -
@@ -789,19 +1889,104 @@ lemma critical_connected_covariance (J : ℝ) (hJ : 0 < J) (r : ℕ) (hr : 0 < r
 
 /-! ## G. Two successive limits of the physical observable -/
 
-/-- For any real J, N ≥ 1 and distance r ≥ 0, the connected covariance of
-the original site Z₀ and Zᵣ in the constructed critical empty projector Q.
-The site label is reduced modulo N. For J > 0 and N ≥ 2, Q is the physical
-ground density; finitely many small-N terms do not affect a fixed-r limit. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+Here $Q$ has trace one. For $N\ge2$ and $J>0$, it is a ground density of the original
+periodic spin Hamiltonian
+$$
+H=-J\left(\sum_{j=0}^{N-2}X_jX_{j+1}+X_{N-1}X_0\right)-J\sum_j Z_j.
+$$
+Both bonds of the two-site ring are retained. Set
+$C^{AA}_{ij}=\chi(\alpha_i,\alpha_j)$, $C^{BB}_{ij}=\chi(\beta_i,\beta_j)$,
+$K_{ij}=\chi(\alpha_i,\beta_j)$ and $L_{ij}=\chi(\beta_i,\alpha_j)$;
+$\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
+
+For every real $J$, $N\ge1$ and nonnegative integer $r$, let $\bar r$ denote $r$ modulo $N$.
+Define the actual finite-spin covariance
+$$
+C_N^J(r)=\operatorname{Re}\operatorname{tr}(Z_0Z_{\bar r}Q)
+-\operatorname{Re}\operatorname{tr}(Z_0Q)\operatorname{Re}\operatorname{tr}(Z_{\bar r}Q).
+$$
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 noncomputable def criticalConnectedCovariance (J : ℝ) (N : ℕ) [NeZero N] (r : ℕ) : ℝ :=
   (Matrix.trace (spinZ ((ZMod.finEquiv N).symm (0 : ZMod N)) *
       spinZ ((ZMod.finEquiv N).symm (r : ZMod N)) * vacuum J J false)).re -
     (Matrix.trace (spinZ ((ZMod.finEquiv N).symm (0 : ZMod N)) * vacuum J J false)).re *
       (Matrix.trace (spinZ ((ZMod.finEquiv N).symm (r : ZMod N)) * vacuum J J false)).re
 
-/-- For J > 0 and fixed integer distance r ≥ 1, the actual connected Pauli
-covariance for N=n+2 tends to 4/[π²(4r²−1)]. Eventually r<N; small-N
-terms use the site label modulo N and do not affect the limit. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+Here $Q$ has trace one. For $N\ge2$ and $J>0$, it is a ground density of the original
+periodic spin Hamiltonian
+$$
+H=-J\left(\sum_{j=0}^{N-2}X_jX_{j+1}+X_{N-1}X_0\right)-J\sum_j Z_j.
+$$
+Both bonds of the two-site ring are retained. Set
+$C^{AA}_{ij}=\chi(\alpha_i,\alpha_j)$, $C^{BB}_{ij}=\chi(\beta_i,\beta_j)$,
+$K_{ij}=\chi(\alpha_i,\beta_j)$ and $L_{ij}=\chi(\beta_i,\alpha_j)$;
+$\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
+
+For fixed $J>0$ and fixed positive integer $r$, put
+$C_N^J(r)=\operatorname{Re}\operatorname{tr}(Z_0Z_{r\bmod N}Q)
+-\operatorname{Re}\operatorname{tr}(Z_0Q)\operatorname{Re}\operatorname{tr}(Z_{r\bmod N}Q)$.
+The sequence of actual finite-spin covariances satisfies
+$$
+\lim_{n\to\infty}C_{n+2}^J(r)=\frac{4}{\pi^2(4r^2-1)}.
+$$
+The distinct-site condition holds eventually in this fixed-distance limit.
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma critical_connected_covariance_tendsto (J : ℝ) (hJ : 0 < J) (r : ℕ) (hr : 0 < r) :
     Tendsto (fun n : ℕ => criticalConnectedCovariance J (n + 2) r) atTop
       (𝓝 (4 / (Real.pi ^ 2 * (4 * (r : ℝ) ^ 2 - 1)))) := by
@@ -857,9 +2042,54 @@ lemma critical_connected_covariance_tendsto (J : ℝ) (hJ : 0 < J) (r : ℕ) (hr
   exact hf.congr' heq.symm
 
 
-/-- For J > 0, r² times the thermodynamic limit of the actual original-spin
-connected Pauli covariance tends to 1/π² as r tends to infinity.
-The thermodynamic limit is taken first, at each fixed distance r ≥ 1. -/
+/-- For $N\ge1$, use the complex spin space $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+Let $X_j,Y_j,Z_j$ be the Pauli operators on site $j$, with $Z_j=+1$ on $|0\rangle$,
+and set $c_j=\frac12(\prod_{l<j}Z_l)(X_j+iY_j)$.
+Site and momentum labels are the cyclic integers $0,\ldots,N-1$.
+For real $J,h$ and $q\in\{0,1\}$, put $\theta_k=(2k+1)\pi/N$ if $q=0$ and
+$\theta_k=2k\pi/N$ if $q=1$, $\phi_{kj}=N^{-1/2}e^{-ij\theta_k}$ and
+$d_k=\sum_j\phi_{kj}c_j$. The partner is $p_0(k)=-k-1$ or $p_1(k)=-k$, modulo $N$.
+Write $w_k=2(h-J\cos\theta_k)+2iJ\sin\theta_k$, $u_k=\cos(\arg w_k/2)$,
+$v_k=\sin(\arg w_k/2)$ and $\gamma_k=u_kd_k-iv_kd_{p_q(k)}^\dagger$.
+Use $\arg0=0$ and argument $\pi$ on the negative real axis.
+Take $h=J$ and $q=0$ in these definitions. For each site $j$, define coefficient pairs
+$$
+\alpha^-_{j,k}=\overline{\phi_{kj}}(u_k+iv_k),\quad
+\alpha^+_{j,k}=\phi_{kj}(u_k-iv_k),
+$$
+$$
+\beta^-_{j,k}=\overline{\phi_{kj}}(-u_k+iv_k),\quad
+\beta^+_{j,k}=\phi_{kj}(u_k+iv_k).
+$$
+For pairs $a=(a^-,a^+)$ and $b=(b^-,b^+)$ put
+$\Phi(a)=\sum_k(a^-_k\gamma_k+a^+_k\gamma_k^\dagger)$ and
+$\chi(a,b)=\sum_k a^-_kb^+_k$.
+Write $A_j=c_j^\dagger+c_j$, $B_j=c_j^\dagger-c_j$ and
+$Q=\prod_k(I-\gamma_k^\dagger\gamma_k)$.
+Here $Q$ has trace one. For $N\ge2$ and $J>0$, it is a ground density of the original
+periodic spin Hamiltonian
+$$
+H=-J\left(\sum_{j=0}^{N-2}X_jX_{j+1}+X_{N-1}X_0\right)-J\sum_j Z_j.
+$$
+Both bonds of the two-site ring are retained. Set
+$C^{AA}_{ij}=\chi(\alpha_i,\alpha_j)$, $C^{BB}_{ij}=\chi(\beta_i,\beta_j)$,
+$K_{ij}=\chi(\alpha_i,\beta_j)$ and $L_{ij}=\chi(\beta_i,\alpha_j)$;
+$\delta_{ij}$ is one when the cyclic sites coincide and zero otherwise.
+
+Fix $J>0$ and define
+$C_N^J(r)=\operatorname{Re}\operatorname{tr}(Z_0Z_{r\bmod N}Q)
+-\operatorname{Re}\operatorname{tr}(Z_0Q)\operatorname{Re}\operatorname{tr}(Z_{r\bmod N}Q)$.
+For every positive integer $r$, the thermodynamic limit
+$L_J(r)=\lim_{n\to\infty}C_{n+2}^J(r)$ exists. Its subsequent large-distance limit is
+$$
+\lim_{r\to\infty,\ r\in\mathbb N}r^2L_J(r)=\frac{1}{\pi^2}.
+$$
+The size limit is taken before the distance limit.
+
+Source: the finite original-spin identity and its evaluation are derived here. The observable
+conventions are discussed in
+[G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners* (§8,
+(229)–(235), p. 55)][mbeng2024quantumIsing]. -/
 lemma critical_connected_covariance_scaled_limit (J : ℝ) (hJ : 0 < J) :
     Tendsto (fun r : ℕ => (r : ℝ) ^ 2 *
       limUnder atTop (fun n : ℕ => criticalConnectedCovariance J (n + 2) r))
