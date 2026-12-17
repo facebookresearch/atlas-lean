@@ -27,8 +27,8 @@ State the whole-plane potential-kernel difference for $\operatorname{Re}C_0$ and
 - Prove that $\operatorname{Re} C_0(0, \cdot)$ is the unique function on $B_0(\mathbb Z^2)$ with $\Delta \operatorname{Re} C_0 = \delta_1 - \delta_{-1}$ that tends to $0$ at infinity (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Theorem 11, p. 13).
 - Prove that $\operatorname{Re} C_0(0, w) = G_0(0, \tfrac{w-1}{2}) - G_0(0, \tfrac{w+1}{2})$, with $G_0$ the Green's function of $B_0(\mathbb Z^2)$ in its own coordinates (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Theorem 11, p. 13).
 - Prove that $G_0(0, v) = -\frac{1}{2\pi} \log |v| + c_0 + O(|v|^{-2})$ for a constant $c_0$ (used without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, Lemma 12, p. 13, citing A. Stöhr, 1954, Math. Nachr. 3).
-- Prove that $\operatorname{Re} C_0(0, w) = \operatorname{Re} \frac{1}{\pi w} + O(|w|^{-2})$ for $w \in B_0$ (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Theorem 11, p. 13).
-- Prove that $C_0(0, w) = i \operatorname{Im} \frac{1}{\pi w} + O(|w|^{-2})$ for $w \in B_1$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Theorem 11, p. 13).
+- Prove that $\operatorname{Re} C_0(0, w) = \frac{1}{2\pi} \operatorname{Re} \log \frac{w+1}{w-1} + O(|w|^{-2})$ (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Theorem 11, p. 13).
+- Prove that $\frac{1}{2\pi} \operatorname{Re} \log \frac{w+1}{w-1} = \operatorname{Re} \frac{1}{\pi w} + O(|w|^{-2})$ (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Theorem 11, p. 13).
 
 ## Sources
 
