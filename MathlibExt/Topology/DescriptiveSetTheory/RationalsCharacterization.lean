@@ -525,10 +525,11 @@ private theorem isGood_replaceS {X Y : Type*}
     · have hcs : c' ∈ s := (Set.mem_sdiff _).mp hcold |>.1
       exact ⟨c', hcs, Subset.rfl, Subset.rfl⟩
 
-/-- Splitting a block `b` of a good family into two blocks keeps the family good and refines it:
-the first block has the clopen sides `Bx ⊆ b.UX` and `By ⊆ b.UY`, which lie in the balls of
-radius `1 / (N + 1)` about `x0 ∈ Bx` and `y0 ∈ By`, the point `(x0, y0)` and the bound `N`; the
-second has the rest of `b`, no point and the bound `0`. -/
+/-- Let `b` be a block of a good family `s`, and let `Bx ⊆ b.UX` and `By ⊆ b.UY` be clopen sets
+with `x0 ∈ Bx` and `y0 ∈ By` that lie in the balls of radius `1 / (N + 1)` about `x0` and `y0`,
+such that the rest of `b`, `b.UX \ Bx` and `b.UY \ By`, is nonempty on both sides. Replacing `b` by
+the block with sides `Bx` and `By`, point `(x0, y0)` and bound `N`, and the block with sides
+`b.UX \ Bx` and `b.UY \ By`, no point and bound `0`, keeps the family good and refines it. -/
 private theorem isGood_replaceS_split {X Y : Type*}
     [PseudoMetricSpace X] [PseudoMetricSpace Y] {s : Set (Block X Y)}
     (hgood : IsGoodS s) {b : Block X Y} (hb : b ∈ s) {Bx : Set X} {By : Set Y}
@@ -764,8 +765,8 @@ private theorem exists_forwardS {X Y : Type*}
         _⟩ := exists_disjoint_clopen hbUX_clopen hxb hz_mem hxz hε
       obtain ⟨By, Bw, hBy_cl, hBw_cl, hyBy, hwBw, hByW, hBwW, hdisjY, hBy_ball,
         _⟩ := exists_disjoint_clopen hbUY_clopen hystar hw_mem hyw hε
-      set LX : Set X := b.UX \ Bx with hLX
-      set LY : Set Y := b.UY \ By with hLY
+      set LX : Set X := b.UX \ Bx
+      set LY : Set Y := b.UY \ By
       have hBz_sub : Bz ⊆ LX := fun y hy =>
         (Set.mem_sdiff _).mpr ⟨hBzW hy, Set.disjoint_right.mp hdisjX hy⟩
       have hBw_sub : Bw ⊆ LY := fun y hy =>
@@ -1291,8 +1292,8 @@ private theorem exists_shrinkXS {X Y : Type*}
       _⟩ := exists_disjoint_clopen hbUX_clopen hxb hz_mem hxz hε
     obtain ⟨By, Bw, hBy_cl, hBw_cl, htBy, hwBw, hByW, hBwW, hdisjY, hBy_ball,
       _⟩ := exists_disjoint_clopen hbUY_clopen ht0b hw_mem htw hε
-    set LX : Set X := b.UX \ Bx with hLX
-    set LY : Set Y := b.UY \ By with hLY
+    set LX : Set X := b.UX \ Bx
+    set LY : Set Y := b.UY \ By
     have hBz_sub : Bz ⊆ LX := fun y hy =>
       (Set.mem_sdiff _).mpr ⟨hBzW hy, Set.disjoint_right.mp hdisjX hy⟩
     have hBw_sub : Bw ⊆ LY := fun y hy =>
