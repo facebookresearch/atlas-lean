@@ -26,6 +26,5 @@
 - [Block charts with invertible corner are open](is-open-set-of-is-unit-det-to-blocks.md)
 - [Tangent and normal spaces of the rank locus are complementary](is-compl-tangent-space-normal-space.md)
 - [Tangent cone of the rank-at-most-k locus](tangent-cone-at-set-of-rank-le.md)
-- [Local manifold structure of the rank-k matrix locus](exists-local-graph.md)
 - [Tangent and normal dimensions for rank-one 2 × 2 matrices](finrank-normal-space-tangent-space-two-t.md)
 - [A rank-one 2 × 2 matrix](rank-two-two-one-example.md)
