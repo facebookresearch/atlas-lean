@@ -9,3 +9,5 @@
 - [Almost everywhere strong measurability of the convolution integrand on the product](aestrongly-measurable-convolution-integrand.md)
 - [Convolutions with radial decreasing kernels](convolutions-with-radial-decreasing-kernels/README.md)
 - [An exceptional center for self-convolution](an-exceptional-center-for-self-convolution.md)
+- [Uniform continuity of convolution at conjugate exponents](uniform-continuity-at-conjugate-exponents.md)
+- [No integrable identity for Euclidean convolution](no-integrable-identity-for-euclidean-convolution.md)
