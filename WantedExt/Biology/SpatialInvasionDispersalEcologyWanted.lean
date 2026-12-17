@@ -53,8 +53,8 @@ population genetics:
    state, while a large cross-diffusion pressure `ρ₁₂` creates non-constant positive steady states.
 5. **Bramson's logarithmic correction (1978, 1983):** for `∂ₜu = ∂ₓₓu + u (1 - u)` with initial
    data vanishing on a right half-line and positive at `-∞`, the front sits at
-   `2 t - (3 / 2) log t + C + o(1)` and the solution converges to the minimal-speed front in
-   that frame, uniformly in space.
+   `2 t - (3 / 2) log t + C + o(1)` and the solution converges to a front of speed `2` in that
+   frame, uniformly in space.
 6. **Fife–McLeod stability of bistable fronts (1977):** for a bistable `f`, the front of
    `∂ₜu = ∂ₓₓu + f(u)` is unique up to translation, its speed has the sign of `∫₀¹ f`, and it
    attracts every initial datum lying above the middle zero `α` near `-∞` and below `α` near
@@ -67,10 +67,13 @@ population genetics:
 
 Bounded domains of class `C²` are described by local defining functions (`IsBoundedC2Domain`)
 and the zero-flux condition by the normal component of the gradient (`HasZeroNormalDerivative`).
-Principal eigenvalues are defined by the Rayleigh principle. Each theorem about an evolution
-problem asserts that a solution in the stated class exists and describes every such solution.
+The principal eigenvalues (by the Rayleigh principle), the critical river length and the minimal
+front speed are written in place, as `let` bindings, in the statements that use them. Each
+theorem about an evolution problem asserts that a solution in the stated class exists and
+describes every such solution.
 
-Sources:
+## References
+
 - J. G. Skellam, *Random dispersal in theoretical populations*, Biometrika 38 (1951), 196–218.
 - H. Kierstead and L. B. Slobodkin, *The size of water masses containing plankton blooms*,
   J. Mar. Res. 12 (1953), 141–147.
@@ -107,23 +110,45 @@ namespace WantedExt.Biology.SpatialInvasionDispersalEcologyWanted
 
 /-! ## Bounded `C²` domains and the zero-flux boundary condition -/
 
-/-- `ψ` is a local defining function of class `C²` for `Ω` at the point `p`: `ψ` is `C²`, its
-gradient at `p` is nonzero, and on some neighborhood `U` of `p` the set `Ω` is the sublevel set
-`{x | ψ x < 0}`. When `p ∈ frontier Ω`, `gradient ψ p` is then an outward normal to `Ω` at `p`. -/
+/-- **Local defining function of class $C^2$.**
+
+Let $E$ be a finite-dimensional real inner product space, let $\Omega \subseteq E$ and let
+$p \in E$. A function $\psi : E \to \mathbb{R}$ is a local defining function of class $C^2$ for
+$\Omega$ at $p$ when $\psi$ is of class $C^2$ on $E$, its gradient $\nabla\psi(p)$ at $p$ is
+nonzero, and there is a neighborhood $U$ of $p$ such that
+$\Omega \cap U = \{x \in U : \psi(x) < 0\}$.
+
+Source: defined here. -/
 def IsLocalDefiningFunction {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (Ω : Set E) (p : E) (ψ : E → ℝ) : Prop :=
   ContDiff ℝ 2 ψ ∧ gradient ψ p ≠ 0 ∧ ∃ U ∈ 𝓝 p, Ω ∩ U = {x | ψ x < 0} ∩ U
 
-/-- `Ω` is a bounded domain of class `C²`: a bounded connected open set with a local defining
-function of class `C²` (`IsLocalDefiningFunction`) at each of its boundary points. -/
+/-- **Bounded domain of class $C^2$.**
+
+Let $E$ be a finite-dimensional real inner product space and let $\Omega \subseteq E$. The set
+$\Omega$ is a bounded domain of class $C^2$ when it is open, bounded, nonempty and connected, and
+at every point $p$ of its boundary $\partial\Omega$ there are a function $\psi : E \to \mathbb{R}$
+of class $C^2$ with nonzero gradient $\nabla\psi(p)$ and a neighborhood $U$ of $p$ such that
+$\Omega \cap U = \{x \in U : \psi(x) < 0\}$.
+
+Source: defined here. -/
 def IsBoundedC2Domain {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (Ω : Set E) : Prop :=
   IsOpen Ω ∧ Bornology.IsBounded Ω ∧ IsConnected Ω ∧
     ∀ p ∈ frontier Ω, ∃ ψ : E → ℝ, IsLocalDefiningFunction Ω p ψ
 
-/-- The homogeneous Neumann (zero-flux) boundary condition `∂w/∂ν = 0` on the boundary of `Ω`,
-for `w` differentiable in `Ω`: at every boundary point `p` and for every local defining function
-`ψ` of `Ω` at `p`, the normal component `⟪∇w(x), ∇ψ(p)⟫` tends to `0` as `x → p` within `Ω`. -/
+/-- **Zero-flux (homogeneous Neumann) boundary condition.**
+
+Let $E$ be a finite-dimensional real inner product space, let $\Omega \subseteq E$ and let
+$w : E \to \mathbb{R}$. The function $w$ satisfies the zero-flux condition
+$\partial w / \partial \nu = 0$ on the boundary $\partial\Omega$ when the following holds for
+every point $p \in \partial\Omega$ and every function $\psi : E \to \mathbb{R}$ of class $C^2$
+with nonzero gradient $\nabla\psi(p)$ for which some neighborhood $U$ of $p$ satisfies
+$\Omega \cap U = \{x \in U : \psi(x) < 0\}$: the inner product
+$\langle \nabla w(x), \nabla\psi(p) \rangle$ tends to $0$ as $x$ tends to $p$ within $\Omega$.
+At a point where $w$ is not differentiable, its gradient $\nabla w(x)$ is taken to be $0$.
+
+Source: defined here. -/
 def HasZeroNormalDerivative {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (Ω : Set E) (w : E → ℝ) : Prop :=
   ∀ p ∈ frontier Ω, ∀ ψ : E → ℝ, IsLocalDefiningFunction Ω p ψ →
@@ -131,20 +156,25 @@ def HasZeroNormalDerivative {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
 
 /-! ## Skellam and Kierstead–Slobodkin critical patch size -/
 
-/-- The principal Dirichlet eigenvalue `λ₁(Ω)` of `-Δ` on an open set `Ω`, by the Rayleigh
-principle: the infimum of `(∫ ‖∇φ‖²) / (∫ φ²)` over the nonzero `C¹` functions `φ` with compact
-support contained in `Ω`. -/
-noncomputable def dirichletPrincipalEigenvalue {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    (Ω : Set E) : ℝ :=
-  sInf {q : ℝ | ∃ φ : E → ℝ, ContDiff ℝ 1 φ ∧ HasCompactSupport φ ∧ tsupport φ ⊆ Ω ∧ φ ≠ 0 ∧
-    q = (∫ x, ‖gradient φ x‖ ^ 2) / ∫ x, φ x ^ 2}
+/-- **Classical solution of the diffusive logistic equation with hostile boundary.**
 
-/-- A classical solution of the diffusive logistic equation with hostile boundary,
-`∂ₜu = D Δu + r u (1 - u / K)` in `Ω`, `u = 0` on the boundary of `Ω`, `u(0, ·) = u₀`: `u` is
-continuous on `[0, ∞) × closure Ω`, equals `u₀` at time `0` and `0` on `frontier Ω`, and for
-`t > 0` and `x ∈ Ω` it is `C²` in space near `x` with time derivative
-`D Δu + r u (1 - u / K)` at `(t, x)`. -/
+Let $E$ be a finite-dimensional real inner product space, let $\Omega \subseteq E$ with closure
+$\bar\Omega$ and boundary $\partial\Omega$, let $D, r, K$ be real numbers and let
+$u_0 : E \to \mathbb{R}$. A function $u : \mathbb{R} \times E \to \mathbb{R}$, written $u(t, x)$,
+is a classical solution of the problem $\partial_t u = D\Delta u + ru(1 - u/K)$ in $\Omega$,
+$u = 0$ on $\partial\Omega$, $u(0, \cdot) = u_0$, when:
+1. $u$ is continuous on $[0, \infty) \times \bar\Omega$;
+2. $u(0, x) = u_0(x)$ for every $x \in \bar\Omega$;
+3. $u(t, x) = 0$ for every $t \ge 0$ and every $x \in \partial\Omega$;
+4. for every $t > 0$ and every $x \in \Omega$, the function $u(t, \cdot)$ is of class $C^2$ near
+   $x$, and $s \mapsto u(s, x)$ has derivative
+   $D\Delta u(t, \cdot)(x) + ru(t, x)(1 - u(t, x)/K)$ at $s = t$, where $\Delta$ is the
+   Laplacian in the space variable.
+
+Source: defined here. The equation is the diffusive logistic model of J. G. Skellam, *Random
+dispersal in theoretical populations*, Biometrika 38 (1951), 196–218 (not read; unverified),
+and of R. S. Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*, Wiley,
+Chichester, 2003, Chapter 3 (not read; unverified). -/
 structure IsDirichletLogisticSolution {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (Ω : Set E) (D r K : ℝ) (u₀ : E → ℝ) (u : ℝ → E → ℝ) : Prop where
   continuousOn : ContinuousOn (Function.uncurry u) (Set.Ici (0 : ℝ) ×ˢ closure Ω)
@@ -155,9 +185,21 @@ structure IsDirichletLogisticSolution {E : Type*} [NormedAddCommGroup E] [InnerP
     HasDerivAt (fun s => u s x)
       (D * Laplacian.laplacian (u t) x + r * u t x * (1 - u t x / K)) t
 
-/-- A positive classical steady state of the diffusive logistic equation with hostile boundary:
-`w` is continuous on `closure Ω`, vanishes on `frontier Ω`, is positive and `C²` in `Ω`, and
-satisfies `D Δw + r w (1 - w / K) = 0` in `Ω`. -/
+/-- **Positive classical steady state of the diffusive logistic equation with hostile
+boundary.**
+
+Let $E$ be a finite-dimensional real inner product space, let $\Omega \subseteq E$ with closure
+$\bar\Omega$ and boundary $\partial\Omega$, and let $D, r, K$ be real numbers. A function
+$w : E \to \mathbb{R}$ is a positive classical steady state of
+$\partial_t u = D\Delta u + ru(1 - u/K)$ in $\Omega$ with $u = 0$ on $\partial\Omega$ when $w$ is
+continuous on $\bar\Omega$, $w = 0$ on $\partial\Omega$, $w > 0$ in $\Omega$, $w$ is of class
+$C^2$ near every point of $\Omega$, and $D\Delta w + rw(1 - w/K) = 0$ in $\Omega$, where $\Delta$
+is the Laplacian.
+
+Source: defined here. The equation is the diffusive logistic model of J. G. Skellam, *Random
+dispersal in theoretical populations*, Biometrika 38 (1951), 196–218 (not read; unverified),
+and of R. S. Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*, Wiley,
+Chichester, 2003, Chapter 3 (not read; unverified). -/
 structure IsDirichletLogisticSteadyState {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (Ω : Set E) (D r K : ℝ) (w : E → ℝ) :
     Prop where
@@ -167,66 +209,98 @@ structure IsDirichletLogisticSteadyState {E : Type*} [NormedAddCommGroup E]
   contDiffAt : ∀ x ∈ Ω, ContDiffAt ℝ 2 w x
   equation : ∀ x ∈ Ω, D * Laplacian.laplacian w x + r * w x * (1 - w x / K) = 0
 
-/-- **Skellam–Kierstead–Slobodkin critical patch theorem** (Skellam 1951; Kierstead and
-Slobodkin 1953; Cantrell and Cosner 2003, Chapter 3). Let `Ω` be a bounded `C²` domain in a
-finite-dimensional real inner product space, let `D, r, K > 0`, write
-`λ₁ = dirichletPrincipalEigenvalue Ω`, and let `u₀` be continuous and nonnegative on
-`closure Ω`, zero on `frontier Ω`, and not identically zero in `Ω`. Then:
+/-- **Skellam–Kierstead–Slobodkin critical patch theorem, as a statement to prove.**
 
-1. (well-posedness) the diffusive logistic equation with hostile boundary and initial value `u₀`
-   has a classical solution (`IsDirichletLogisticSolution`);
-2. (persistence criterion) a positive steady state (`IsDirichletLogisticSteadyState`) exists if
-   and only if `λ₁ < r / D`;
-3. (extinction) if `r / D ≤ λ₁`, every solution with initial value `u₀` tends to `0` uniformly
-   on `closure Ω`;
-4. (persistence) if `λ₁ < r / D`, there is a positive steady state `u*`, every positive steady
-   state agrees with `u*` on `closure Ω`, and every solution with initial value `u₀` tends to
-   `u*` uniformly on `closure Ω`. -/
+Let $\Omega$ be a nonempty bounded connected open set of class $C^2$ in a finite-dimensional real
+inner product space (near each point $p$ of its boundary $\partial\Omega$, the set $\Omega$
+coincides with the set where some $C^2$ function with nonzero gradient at $p$ is negative), let
+$D, r, K > 0$, let $\lambda_1$ be the principal Dirichlet eigenvalue of $-\Delta$ on $\Omega$ (the
+infimum of $\int |\nabla\varphi|^2 / \int \varphi^2$, integrals over the whole space for Lebesgue
+measure, over nonzero $C^1$ functions $\varphi$ with compact support in $\Omega$), and let $u_0$
+be continuous and nonnegative on the closure $\bar\Omega$, zero on $\partial\Omega$ and not
+identically zero in $\Omega$. Consider $\partial_t u = D\Delta u + ru(1 - u/K)$ in $\Omega$ with
+$u = 0$ on $\partial\Omega$ and $u(0, \cdot) = u_0$, with classical solutions continuous on
+$[0, \infty) \times \bar\Omega$ and $C^2$ in space for $t > 0$, and positive steady states
+(solutions of $D\Delta w + rw(1 - w/K) = 0$ in $\Omega$) continuous on $\bar\Omega$, zero on
+$\partial\Omega$, positive and $C^2$ in $\Omega$. Then:
+1. a classical solution exists;
+2. a positive steady state exists if and only if $\lambda_1 < r/D$;
+3. if $r/D \le \lambda_1$, every solution tends to $0$ uniformly on $\bar\Omega$;
+4. if $\lambda_1 < r/D$, there is a positive steady state $u^*$, every positive steady state
+   equals $u^*$ on $\bar\Omega$, and every solution tends to $u^*$ uniformly on $\bar\Omega$.
+
+Source: J. G. Skellam, *Random dispersal in theoretical populations*, Biometrika 38 (1951),
+196–218 (not read; unverified); H. Kierstead and L. B. Slobodkin, *The size of water masses
+containing plankton blooms*, J. Mar. Res. 12 (1953), 141–147 (not read; unverified); R. S.
+Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*, Wiley, Chichester,
+2003, Chapter 3 (not read; unverified). The sources do not prove the existence, uniqueness and
+uniform convergence clauses in this exact classical-solution formulation, on an arbitrary bounded
+domain of class $C^2$ in any finite dimension. -/
 theorem_wanted skellam_critical_patch_dichotomy {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (Ω : Set E) (hΩ : IsBoundedC2Domain Ω) (D r K : ℝ) (hD : 0 < D) (hr : 0 < r) (hK : 0 < K)
     (u₀ : E → ℝ) (hu₀ : ContinuousOn u₀ (closure Ω)) (hu₀_nonneg : ∀ x ∈ closure Ω, 0 ≤ u₀ x)
     (hu₀_bdry : ∀ x ∈ frontier Ω, u₀ x = 0) (hu₀_ne : ∃ x ∈ Ω, u₀ x ≠ 0) :
+    let lam₁ : ℝ := sInf {q : ℝ | ∃ φ : E → ℝ, ContDiff ℝ 1 φ ∧ HasCompactSupport φ ∧
+      tsupport φ ⊆ Ω ∧ φ ≠ 0 ∧ q = (∫ x, ‖gradient φ x‖ ^ 2) / ∫ x, φ x ^ 2}
     (∃ u, IsDirichletLogisticSolution Ω D r K u₀ u) ∧
-    ((∃ w, IsDirichletLogisticSteadyState Ω D r K w) ↔
-      dirichletPrincipalEigenvalue Ω < r / D) ∧
-    (r / D ≤ dirichletPrincipalEigenvalue Ω →
+    ((∃ w, IsDirichletLogisticSteadyState Ω D r K w) ↔ lam₁ < r / D) ∧
+    (r / D ≤ lam₁ →
       ∀ u, IsDirichletLogisticSolution Ω D r K u₀ u →
         TendstoUniformlyOn u (fun _ => 0) atTop (closure Ω)) ∧
-    (dirichletPrincipalEigenvalue Ω < r / D →
+    (lam₁ < r / D →
       ∃ uStar, IsDirichletLogisticSteadyState Ω D r K uStar ∧
         (∀ w, IsDirichletLogisticSteadyState Ω D r K w → Set.EqOn w uStar (closure Ω)) ∧
         ∀ u, IsDirichletLogisticSolution Ω D r K u₀ u →
           TendstoUniformlyOn u uStar atTop (closure Ω))
 
-/-- **Critical patch length on an interval** (Skellam 1951; Kierstead and Slobodkin 1953). For
-`L > 0`, the interval `(0, L)` of `ℝ` is a bounded `C²` domain whose principal Dirichlet
-eigenvalue is `(π / L) ^ 2`; hence, for `D, r > 0`, the persistence criterion `λ₁ < r / D` of
-`skellam_critical_patch_dichotomy` holds exactly when `L` exceeds the critical patch length
-`π √(D / r)`. -/
+/-- **Critical patch length on an interval, as a statement to prove.**
+
+Let $L, D, r > 0$, and let $\lambda_1$ be the principal Dirichlet eigenvalue of $-d^2/dx^2$ on the
+interval $(0, L)$: the infimum of $\int_{\mathbb{R}} \varphi'(x)^2 \, dx / \int_{\mathbb{R}}
+\varphi(x)^2 \, dx$ over the nonzero functions $\varphi : \mathbb{R} \to \mathbb{R}$ of class
+$C^1$ whose support is compact and contained in $(0, L)$. Then:
+1. the interval $(0, L)$ is a bounded domain of class $C^2$ in $\mathbb{R}$: it is open, bounded,
+   nonempty and connected, and near each endpoint $p$ it coincides with the set where some $C^2$
+   function with nonzero derivative at $p$ is negative;
+2. $\lambda_1 = (\pi/L)^2$;
+3. $\lambda_1 < r/D$ holds if and only if $L > \pi\sqrt{D/r}$, the critical patch length.
+
+Source: J. G. Skellam, *Random dispersal in theoretical populations*, Biometrika 38 (1951),
+196–218 (not read; unverified); H. Kierstead and L. B. Slobodkin, *The size of water masses
+containing plankton blooms*, J. Mar. Res. 12 (1953), 141–147 (not read; unverified). The sources
+do not prove clause 1, nor the eigenvalue identity of clause 2 for this exact class of test
+functions. -/
 theorem_wanted skellam_critical_patch_length (L D r : ℝ) (hL : 0 < L) (hD : 0 < D) (hr : 0 < r) :
+    let lam₁ : ℝ := sInf {q : ℝ | ∃ φ : ℝ → ℝ, ContDiff ℝ 1 φ ∧ HasCompactSupport φ ∧
+      tsupport φ ⊆ Set.Ioo 0 L ∧ φ ≠ 0 ∧ q = (∫ x, ‖gradient φ x‖ ^ 2) / ∫ x, φ x ^ 2}
     IsBoundedC2Domain (Set.Ioo (0 : ℝ) L) ∧
-    dirichletPrincipalEigenvalue (Set.Ioo (0 : ℝ) L) = (Real.pi / L) ^ 2 ∧
-    (dirichletPrincipalEigenvalue (Set.Ioo (0 : ℝ) L) < r / D ↔
-      Real.pi * Real.sqrt (D / r) < L)
+    lam₁ = (Real.pi / L) ^ 2 ∧
+    (lam₁ < r / D ↔ Real.pi * Real.sqrt (D / r) < L)
 
 /-! ## Dockery–Hutson–Mischaikow–Pernarowski evolution of slow dispersal -/
 
-/-- The principal eigenvalue `σ₁(d, m)` of `-d Δ - m` on `Ω` with homogeneous Neumann boundary
-condition, by the Rayleigh principle: the infimum of
-`(d ∫_Ω ‖∇φ‖² - ∫_Ω m φ²) / ∫_Ω φ²` over the `C¹` functions `φ` on the whole space with
-`∫_Ω φ² ≠ 0`. -/
-noncomputable def neumannPrincipalEigenvalue {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
-    (Ω : Set E) (d : ℝ) (m : E → ℝ) : ℝ :=
-  sInf {q : ℝ | ∃ φ : E → ℝ, ContDiff ℝ 1 φ ∧ (∫ x in Ω, φ x ^ 2) ≠ 0 ∧
-    q = (d * (∫ x in Ω, ‖gradient φ x‖ ^ 2) - ∫ x in Ω, m x * φ x ^ 2) /
-      ∫ x in Ω, φ x ^ 2}
+/-- **Positive classical steady state of the diffusive logistic equation with zero-flux
+boundary.**
 
-/-- A positive classical steady state of the diffusive logistic equation
-`d Δw + w (m - w) = 0` in `Ω` with zero-flux boundary: `w` is continuous and positive on
-`closure Ω`, `C²` in `Ω`, solves the equation in `Ω`, and satisfies
-`HasZeroNormalDerivative Ω w`. -/
+Let $E$ be a finite-dimensional real inner product space, let $\Omega \subseteq E$ with closure
+$\bar\Omega$ and boundary $\partial\Omega$, let $d$ be a real number and let
+$m : E \to \mathbb{R}$. A function $w : E \to \mathbb{R}$ is a positive classical steady state of
+$d\Delta w + w(m - w) = 0$ in $\Omega$ with zero-flux boundary when:
+1. $w$ is continuous and positive on $\bar\Omega$;
+2. $w$ is of class $C^2$ near every point of $\Omega$ and $d\Delta w + w(m - w) = 0$ in $\Omega$,
+   where $\Delta$ is the Laplacian;
+3. for every $p \in \partial\Omega$ and every function $\psi : E \to \mathbb{R}$ of class $C^2$
+   with nonzero gradient $\nabla\psi(p)$ for which some neighborhood $U$ of $p$ satisfies
+   $\Omega \cap U = \{x \in U : \psi(x) < 0\}$, the inner product
+   $\langle \nabla w(x), \nabla\psi(p) \rangle$ tends to $0$ as $x$ tends to $p$ within
+   $\Omega$.
+
+Source: defined here. The equation is the one studied by J. Dockery, V. Hutson, K. Mischaikow
+and M. Pernarowski, *The evolution of slow dispersal rates: a reaction diffusion model*,
+J. Math. Biol. 37 (1998), 61–83 (not read; unverified), and by R. S. Cantrell and C. Cosner,
+*Spatial Ecology via Reaction-Diffusion Equations*, Wiley, Chichester, 2003, Chapter 5 (not read;
+unverified). -/
 structure IsNeumannLogisticSteadyState {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (Ω : Set E) (d : ℝ) (m w : E → ℝ) : Prop where
   continuousOn : ContinuousOn w (closure Ω)
@@ -235,12 +309,31 @@ structure IsNeumannLogisticSteadyState {E : Type*} [NormedAddCommGroup E] [Inner
   equation : ∀ x ∈ Ω, d * Laplacian.laplacian w x + w x * (m x - w x) = 0
   neumann : HasZeroNormalDerivative Ω w
 
-/-- A classical solution of the competition system of two phenotypes differing only in their
-diffusion rates, `∂ₜu = d₁ Δu + u (m - u - v)` and `∂ₜv = d₂ Δv + v (m - u - v)` in `Ω` with
-zero-flux boundary and initial values `u₀`, `v₀`: `u` and `v` are continuous on
-`[0, ∞) × closure Ω` and equal `u₀`, `v₀` at time `0` on `closure Ω`; for `t > 0` they are `C²` in
-space near every point of `Ω`, have the stated time derivatives there, and satisfy the zero-flux
-condition `HasZeroNormalDerivative`. -/
+/-- **Classical solution of the competition system of a slow and a fast diffuser.**
+
+Let $E$ be a finite-dimensional real inner product space, let $\Omega \subseteq E$ with closure
+$\bar\Omega$ and boundary $\partial\Omega$, let $d_1, d_2$ be real numbers and let
+$m, u_0, v_0 : E \to \mathbb{R}$. A pair of functions $u, v : \mathbb{R} \times E \to \mathbb{R}$
+is a classical solution of the system $\partial_t u = d_1\Delta u + u(m - u - v)$,
+$\partial_t v = d_2\Delta v + v(m - u - v)$ in $\Omega$ with zero-flux boundary and initial values
+$u_0, v_0$ when:
+1. $u$ and $v$ are continuous on $[0, \infty) \times \bar\Omega$;
+2. $u(0, x) = u_0(x)$ and $v(0, x) = v_0(x)$ for every $x \in \bar\Omega$;
+3. for every $t > 0$ and every $x \in \Omega$, the functions $u(t, \cdot)$ and $v(t, \cdot)$ are
+   of class $C^2$ near $x$, and $s \mapsto u(s, x)$ and $s \mapsto v(s, x)$ have derivatives
+   $d_1\Delta u(t, \cdot)(x) + u(t, x)(m(x) - u(t, x) - v(t, x))$ and
+   $d_2\Delta v(t, \cdot)(x) + v(t, x)(m(x) - u(t, x) - v(t, x))$ at $s = t$, where $\Delta$ is
+   the Laplacian in the space variable;
+4. for every $t > 0$, both $w = u(t, \cdot)$ and $w = v(t, \cdot)$ satisfy the zero-flux
+   condition: for every $p \in \partial\Omega$ and every function $\psi : E \to \mathbb{R}$ of
+   class $C^2$ with nonzero gradient $\nabla\psi(p)$ for which some neighborhood $U$ of $p$
+   satisfies $\Omega \cap U = \{x \in U : \psi(x) < 0\}$, the inner product
+   $\langle \nabla w(x), \nabla\psi(p) \rangle$ tends to $0$ as $x$ tends to $p$ within
+   $\Omega$.
+
+Source: defined here. The system is the model of J. Dockery, V. Hutson, K. Mischaikow and
+M. Pernarowski, *The evolution of slow dispersal rates: a reaction diffusion model*, J. Math.
+Biol. 37 (1998), 61–83 (not read; unverified). -/
 structure IsSlowFastCompetitionSolution {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (Ω : Set E) (d₁ d₂ : ℝ) (m u₀ v₀ : E → ℝ)
     (u v : ℝ → E → ℝ) : Prop where
@@ -256,24 +349,49 @@ structure IsSlowFastCompetitionSolution {E : Type*} [NormedAddCommGroup E]
       (d₂ * Laplacian.laplacian (v t) x + v t x * (m x - u t x - v t x)) t
   neumann : ∀ t : ℝ, 0 < t → HasZeroNormalDerivative Ω (u t) ∧ HasZeroNormalDerivative Ω (v t)
 
-/-- **Evolution of slow dispersal** (Dockery, Hutson, Mischaikow and Pernarowski 1998; Cantrell
-and Cosner 2003, Chapter 5). Let `Ω` be a bounded `C²` domain in a finite-dimensional real inner
-product space, let `m` be `C²`, non-constant on `Ω`, with `∫_Ω m > 0`, and let
-`0 < d₁ < d₂`. Then:
+/-- **Evolution of slow dispersal, as a statement to prove.**
 
-1. (monotone principal eigenvalue) `d ↦ neumannPrincipalEigenvalue Ω d m`, the principal
-   Neumann eigenvalue of `-d Δ - m`, is strictly increasing on `(0, ∞)`;
-2. (the slower diffuser wins) there is a positive steady state `u*` of
-   `d₁ Δw + w (m - w) = 0` with zero-flux boundary (`IsNeumannLogisticSteadyState`) such that for
-   all initial values `u₀, v₀` continuous and nonnegative on `closure Ω` with `u₀` not identically
-   zero in `Ω`, the competition system (`IsSlowFastCompetitionSolution`) has a classical
-   solution, and every solution satisfies `u → u*` and `v → 0` uniformly on `closure Ω`. -/
+Let $\Omega$ be a nonempty bounded connected open set of class $C^2$ in a finite-dimensional real
+inner product space $E$, with closure $\bar\Omega$ and boundary $\partial\Omega$: near each
+$p \in \partial\Omega$, the set $\Omega$ coincides with $\{\psi < 0\}$ for some function
+$\psi : E \to \mathbb{R}$ of class $C^2$ with $\nabla\psi(p) \neq 0$; call such a $\psi$ a
+defining function at $p$. A function $w$ satisfies the zero-flux condition when, for every
+$p \in \partial\Omega$ and every defining function $\psi$ at $p$,
+$\langle \nabla w(x), \nabla\psi(p) \rangle$ tends to $0$ as $x$ tends to $p$ within $\Omega$.
+Let $m : E \to \mathbb{R}$ be of class $C^2$, non-constant on $\Omega$, with $\int_\Omega m > 0$,
+and let $0 < d_1 < d_2$. For real $d$, let $\sigma_1(d)$ be the principal Neumann eigenvalue of
+$-d\Delta - m$ on $\Omega$, the infimum of
+$\bigl(d\int_\Omega |\nabla\varphi|^2 - \int_\Omega m\varphi^2\bigr) / \int_\Omega \varphi^2$ over
+the functions $\varphi : E \to \mathbb{R}$ of class $C^1$ with $\int_\Omega \varphi^2 \neq 0$
+(integrals for Lebesgue measure). Consider the competition system
+$\partial_t u = d_1\Delta u + u(m - u - v)$, $\partial_t v = d_2\Delta v + v(m - u - v)$ in
+$\Omega$ with zero-flux boundary and initial values $u_0, v_0$; its classical solutions are pairs
+$u, v$ continuous on $[0, \infty) \times \bar\Omega$, equal to $u_0, v_0$ at time $0$ on
+$\bar\Omega$, and, for $t > 0$, of class $C^2$ in space near every point of $\Omega$, satisfying
+the two equations in $\Omega$ and the zero-flux condition. Then:
+1. $\sigma_1$ is strictly increasing on $(0, \infty)$;
+2. there is a function $u^*$, continuous and positive on $\bar\Omega$, of class $C^2$ near every
+   point of $\Omega$, with $d_1\Delta u^* + u^*(m - u^*) = 0$ in $\Omega$ and the zero-flux
+   condition, such that for all initial values $u_0, v_0$ continuous and nonnegative on
+   $\bar\Omega$ with $u_0$ not identically zero in $\Omega$, the competition system has a
+   classical solution, and every classical solution satisfies $u(t, \cdot) \to u^*$ and
+   $v(t, \cdot) \to 0$ uniformly on $\bar\Omega$ as $t \to \infty$.
+
+Source: J. Dockery, V. Hutson, K. Mischaikow and M. Pernarowski, *The evolution of slow dispersal
+rates: a reaction diffusion model*, J. Math. Biol. 37 (1998), 61–83 (not read; unverified);
+R. S. Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*, Wiley,
+Chichester, 2003, Chapter 5 (not read; unverified). The sources do not prove the existence and
+uniform convergence clauses in this exact classical-solution formulation, with the zero-flux
+condition stated through defining functions. -/
 theorem_wanted dockery_slow_dispersal_wins {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (Ω : Set E) (hΩ : IsBoundedC2Domain Ω) (m : E → ℝ) (hm : ContDiff ℝ 2 m)
     (hm_nonconst : ∃ x ∈ Ω, ∃ y ∈ Ω, m x ≠ m y) (hm_int : 0 < ∫ x in Ω, m x)
     (d₁ d₂ : ℝ) (hd₁ : 0 < d₁) (hd₁₂ : d₁ < d₂) :
-    StrictMonoOn (fun d => neumannPrincipalEigenvalue Ω d m) (Set.Ioi 0) ∧
+    let σ₁ : ℝ → ℝ := fun d => sInf {q : ℝ | ∃ φ : E → ℝ, ContDiff ℝ 1 φ ∧
+      (∫ x in Ω, φ x ^ 2) ≠ 0 ∧
+      q = (d * (∫ x in Ω, ‖gradient φ x‖ ^ 2) - ∫ x in Ω, m x * φ x ^ 2) / ∫ x in Ω, φ x ^ 2}
+    StrictMonoOn σ₁ (Set.Ioi 0) ∧
     ∃ uStar, IsNeumannLogisticSteadyState Ω d₁ m uStar ∧
       ∀ u₀ v₀ : E → ℝ, ContinuousOn u₀ (closure Ω) → ContinuousOn v₀ (closure Ω) →
         (∀ x ∈ closure Ω, 0 ≤ u₀ x) → (∀ x ∈ closure Ω, 0 ≤ v₀ x) → (∃ x ∈ Ω, u₀ x ≠ 0) →
@@ -284,20 +402,26 @@ theorem_wanted dockery_slow_dispersal_wins {E : Type*} [NormedAddCommGroup E]
 
 /-! ## The drift paradox: critical river length -/
 
-/-- The critical river length
-`L_c = 2 D / √(4 r D - v²) · (π - arctan (√(4 r D - v²) / v))` of Speirs and Gurney (2001) for
-diffusion `D`, downstream drift speed `v` and growth rate `r`; it is meaningful for
-`0 < v < 2 √(r D)`. -/
-noncomputable def criticalRiverLength (D v r : ℝ) : ℝ :=
-  2 * D / Real.sqrt (4 * r * D - v ^ 2) *
-    (Real.pi - Real.arctan (Real.sqrt (4 * r * D - v ^ 2) / v))
+/-- **Classical solution of the logistic advection–diffusion equation in a river.**
 
-/-- A classical solution of the logistic advection–diffusion equation in a river `[0, L]`,
-`∂ₜu = D ∂ₓₓu - v ∂ₓu + r u (1 - u / K)`, with zero-flux upstream end `D ∂ₓu - v u = 0` at
-`x = 0`, hostile downstream end `u = 0` at `x = L`, and initial value `u₀`: `u` is continuous on
-`[0, ∞) × [0, L]` and equals `u₀` at time `0`; for `t > 0`, `u t` is twice differentiable on
-`(0, L)` with the stated time derivative there, has a right derivative `a` at `0` with
-`D a - v u(t, 0) = 0`, and `u(t, L) = 0` for `t ≥ 0`. -/
+Let $L, D, v, r, K$ be real numbers and let $u_0 : \mathbb{R} \to \mathbb{R}$. A function
+$u : \mathbb{R} \times \mathbb{R} \to \mathbb{R}$, written $u(t, x)$, is a classical solution of
+the river problem $\partial_t u = D\partial_{xx} u - v\partial_x u + ru(1 - u/K)$ on $(0, L)$, with
+zero-flux upstream end $D\partial_x u - vu = 0$ at $x = 0$, hostile downstream end $u = 0$ at
+$x = L$ and initial value $u_0$, when:
+1. $u$ is continuous on $[0, \infty) \times [0, L]$;
+2. $u(0, x) = u_0(x)$ for every $x \in [0, L]$;
+3. for every $t > 0$ and every $x \in (0, L)$, the function $u(t, \cdot)$ is twice
+   differentiable at $x$, and $s \mapsto u(s, x)$ has derivative
+   $D\partial_{xx} u(t, x) - v\partial_x u(t, x) + ru(t, x)(1 - u(t, x)/K)$ at $s = t$;
+4. for every $t > 0$, the function $u(t, \cdot)$ has a right derivative $a$ at $0$ (relative to
+   $[0, L]$) with $Da - vu(t, 0) = 0$;
+5. $u(t, L) = 0$ for every $t \ge 0$.
+
+Source: defined here. The model is that of D. C. Speirs and W. S. C. Gurney, *Population
+persistence in rivers and estuaries*, Ecology 82 (2001), 1219–1237 (not read; unverified), and
+of E. Pachepsky, F. Lutscher, R. M. Nisbet and M. A. Lewis, *Persistence, spread and the drift
+paradox*, Theor. Popul. Biol. 67 (2005), 61–73 (not read; unverified). -/
 structure IsRiverSolution (L D v r K : ℝ) (u₀ : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop where
   continuousOn : ContinuousOn (Function.uncurry u) (Set.Ici (0 : ℝ) ×ˢ Set.Icc 0 L)
   initial : ∀ x ∈ Set.Icc 0 L, u 0 x = u₀ x
@@ -310,10 +434,21 @@ structure IsRiverSolution (L D v r K : ℝ) (u₀ : ℝ → ℝ) (u : ℝ → �
     ∃ a : ℝ, HasDerivWithinAt (u t) a (Set.Icc 0 L) 0 ∧ D * a - v * u t 0 = 0
   downstream : ∀ t : ℝ, 0 ≤ t → u t L = 0
 
-/-- A positive classical steady state of the logistic advection–diffusion equation in the river
-`[0, L]`: `w` is continuous on `[0, L]`, positive on `[0, L)`, twice differentiable on `(0, L)`
-with `D w'' - v w' + r w (1 - w / K) = 0` there, has a right derivative `a` at `0` with
-`D a - v w(0) = 0`, and `w(L) = 0`. -/
+/-- **Positive classical steady state of the logistic advection–diffusion equation in a
+river.**
+
+Let $L, D, v, r, K$ be real numbers. A function $w : \mathbb{R} \to \mathbb{R}$ is a positive
+classical steady state of the river problem
+$\partial_t u = D\partial_{xx} u - v\partial_x u + ru(1 - u/K)$ on $(0, L)$, with zero-flux
+upstream end $D\partial_x u - vu = 0$ at $x = 0$ and hostile downstream end $u = 0$ at $x = L$,
+when $w$ is continuous on $[0, L]$ and positive on $[0, L)$, $w$ is twice differentiable at every
+point of $(0, L)$ with $Dw'' - vw' + rw(1 - w/K) = 0$ there, $w$ has a right derivative $a$ at $0$
+(relative to $[0, L]$) with $Da - vw(0) = 0$, and $w(L) = 0$.
+
+Source: defined here. The model is that of D. C. Speirs and W. S. C. Gurney, *Population
+persistence in rivers and estuaries*, Ecology 82 (2001), 1219–1237 (not read; unverified), and
+of E. Pachepsky, F. Lutscher, R. M. Nisbet and M. A. Lewis, *Persistence, spread and the drift
+paradox*, Theor. Popul. Biol. 67 (2005), 61–73 (not read; unverified). -/
 structure IsRiverSteadyState (L D v r K : ℝ) (w : ℝ → ℝ) : Prop where
   continuousOn : ContinuousOn w (Set.Icc 0 L)
   pos : ∀ x ∈ Set.Ico 0 L, 0 < w x
@@ -324,27 +459,45 @@ structure IsRiverSteadyState (L D v r K : ℝ) (w : ℝ → ℝ) : Prop where
   upstream : ∃ a : ℝ, HasDerivWithinAt w a (Set.Icc 0 L) 0 ∧ D * a - v * w 0 = 0
   downstream : w L = 0
 
-/-- **Drift paradox and critical river length** (Speirs and Gurney 2001; Pachepsky, Lutscher,
-Nisbet and Lewis 2005; the logistic dichotomy as in Cantrell and Cosner 2003, Chapter 3). Let
-`L, D, v, r, K > 0` and let `u₀` be continuous and nonnegative on `[0, L]` with `u₀(L) = 0` and
-`u₀` not identically zero. Say that the population persists when `v < 2 √(r D)` and
-`criticalRiverLength D v r < L`. Then:
+/-- **Drift paradox and critical river length, as a statement to prove.**
 
-1. (well-posedness) the river problem with initial value `u₀` has a classical solution
-   (`IsRiverSolution`);
-2. (persistence criterion) a positive steady state (`IsRiverSteadyState`) exists if and only if
-   the population persists; in particular a drift `v ≥ 2 √(r D)` washes the population out of
-   every river, whatever its length;
-3. (washout) if the population does not persist, every solution with initial value `u₀` tends to
-   `0` uniformly on `[0, L]`;
-4. (persistence) if the population persists, there is a positive steady state `w`, every
-   positive steady state agrees with `w` on `[0, L]`, and every solution with initial value `u₀`
-   tends to `w` uniformly on `[0, L]`. -/
+Let $L, D, v, r, K > 0$ and let $u_0$ be continuous and nonnegative on $[0, L]$ with
+$u_0(L) = 0$ and not identically zero on $[0, L]$. Consider the logistic advection–diffusion
+problem in a river $[0, L]$: $\partial_t u = D\partial_{xx} u - v\partial_x u + ru(1 - u/K)$ on
+$(0, L)$, with zero-flux upstream end $D\partial_x u - vu = 0$ at $x = 0$, hostile downstream end
+$u = 0$ at $x = L$, and $u(0, \cdot) = u_0$. Its classical solutions are the functions $u(t, x)$
+continuous on $[0, \infty) \times [0, L]$, equal to $u_0$ at time $0$, vanishing at $x = L$ for
+$t \ge 0$, and, for $t > 0$, twice differentiable in $x$ on $(0, L)$ with the equation holding
+there and with a right derivative $a$ in $x$ at $x = 0$ satisfying $Da - vu(t, 0) = 0$. Its
+positive steady states are the functions $w$ continuous on $[0, L]$, positive on $[0, L)$, twice
+differentiable on $(0, L)$ with $Dw'' - vw' + rw(1 - w/K) = 0$ there, with a right derivative $a$
+at $0$ satisfying $Da - vw(0) = 0$, and with $w(L) = 0$. Let
+$L_c = \frac{2D}{\sqrt{4rD - v^2}}\bigl(\pi - \arctan\frac{\sqrt{4rD - v^2}}{v}\bigr)$, and say
+that the population persists when $v < 2\sqrt{rD}$ and $L_c < L$. Then:
+1. a classical solution exists;
+2. a positive steady state exists if and only if the population persists; in particular, when
+   $v \ge 2\sqrt{rD}$ there is no positive steady state, whatever the length $L$;
+3. if the population does not persist, every classical solution tends to $0$ uniformly on
+   $[0, L]$ as $t \to \infty$;
+4. if the population persists, there is a positive steady state $w$, every positive steady state
+   equals $w$ on $[0, L]$, and every classical solution tends to $w$ uniformly on $[0, L]$ as
+   $t \to \infty$.
+
+Source: D. C. Speirs and W. S. C. Gurney, *Population persistence in rivers and estuaries*,
+Ecology 82 (2001), 1219–1237 (not read; unverified), for the critical length $L_c$; E. Pachepsky,
+F. Lutscher, R. M. Nisbet and M. A. Lewis, *Persistence, spread and the drift paradox*, Theor.
+Popul. Biol. 67 (2005), 61–73 (not read; unverified), for the washout threshold
+$v = 2\sqrt{rD}$; R. S. Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion
+Equations*, Wiley, Chichester, 2003, Chapter 3 (not read; unverified), for the logistic
+dichotomy. The sources do not prove the existence, uniqueness and uniform convergence clauses in
+this exact classical-solution formulation. -/
 theorem_wanted drift_paradox_critical_river_length (L D v r K : ℝ) (hL : 0 < L) (hD : 0 < D)
     (hv : 0 < v) (hr : 0 < r) (hK : 0 < K) (u₀ : ℝ → ℝ) (hu₀ : ContinuousOn u₀ (Set.Icc 0 L))
     (hu₀_nonneg : ∀ x ∈ Set.Icc 0 L, 0 ≤ u₀ x) (hu₀_L : u₀ L = 0)
     (hu₀_ne : ∃ x ∈ Set.Icc 0 L, u₀ x ≠ 0) :
-    let persists : Prop := v < 2 * Real.sqrt (r * D) ∧ criticalRiverLength D v r < L
+    let Lc : ℝ := 2 * D / Real.sqrt (4 * r * D - v ^ 2) *
+      (Real.pi - Real.arctan (Real.sqrt (4 * r * D - v ^ 2) / v))
+    let persists : Prop := v < 2 * Real.sqrt (r * D) ∧ Lc < L
     (∃ u, IsRiverSolution L D v r K u₀ u) ∧
     ((∃ w, IsRiverSteadyState L D v r K w) ↔ persists) ∧
     (¬ persists → ∀ u, IsRiverSolution L D v r K u₀ u →
@@ -355,11 +508,23 @@ theorem_wanted drift_paradox_critical_river_length (L D v r K : ℝ) (hL : 0 < L
 
 /-! ## Shigesada–Kawasaki–Teramoto cross-diffusion: the Lou–Ni theorems -/
 
-/-- A positive classical steady state of the Shigesada–Kawasaki–Teramoto competition system on
-the interval `[0, L]` with zero-flux boundary:
-`((d₁ + ρ₁₁ u + ρ₁₂ v) u)'' + u (a₁ - b₁ u - c₁ v) = 0` and
-`((d₂ + ρ₂₁ u + ρ₂₂ v) v)'' + v (a₂ - b₂ u - c₂ v) = 0` on `(0, L)`, where `u` and `v` are `C²`
-and positive on `[0, L]` and have zero one-sided derivatives at `0` and `L`. -/
+/-- **Positive classical steady state of the Shigesada–Kawasaki–Teramoto competition system.**
+
+Let $L$, $d_1, d_2$, $\rho_{11}, \rho_{12}, \rho_{21}, \rho_{22}$ and
+$a_1, a_2, b_1, b_2, c_1, c_2$ be real numbers. A pair of functions
+$u, v : \mathbb{R} \to \mathbb{R}$ is a positive classical steady state of the
+Shigesada–Kawasaki–Teramoto competition system on $[0, L]$ with zero-flux boundary when:
+1. $u$ and $v$ are of class $C^2$ on $[0, L]$ and positive on $[0, L]$;
+2. $u$ and $v$ have one-sided derivative $0$ (relative to $[0, L]$) at $0$ and at $L$;
+3. for every $x \in (0, L)$,
+   $((d_1 + \rho_{11}u + \rho_{12}v)u)''(x) + u(x)(a_1 - b_1u(x) - c_1v(x)) = 0$ and
+   $((d_2 + \rho_{21}u + \rho_{22}v)v)''(x) + v(x)(a_2 - b_2u(x) - c_2v(x)) = 0$, where a prime
+   denotes the derivative in $x$.
+
+Source: defined here. The system is that of N. Shigesada, K. Kawasaki and E. Teramoto, *Spatial
+segregation of interacting species*, J. Theor. Biol. 79 (1979), 83–99 (not read; unverified),
+whose steady states are studied by Y. Lou and W.-M. Ni, *Diffusion, self-diffusion and
+cross-diffusion*, J. Differential Equations 131 (1996), 79–131 (not read; unverified). -/
 structure IsSKTSteadyState (L d₁ d₂ ρ₁₁ ρ₁₂ ρ₂₁ ρ₂₂ a₁ a₂ b₁ b₂ c₁ c₂ : ℝ) (u v : ℝ → ℝ) :
     Prop where
   contDiffOn : ContDiffOn ℝ 2 u (Set.Icc 0 L) ∧ ContDiffOn ℝ 2 v (Set.Icc 0 L)
@@ -372,27 +537,40 @@ structure IsSKTSteadyState (L d₁ d₂ ρ₁₁ ρ₁₂ ρ₂₁ ρ₂₂ a₁
       deriv (deriv (fun y => (d₂ + ρ₂₁ * u y + ρ₂₂ * v y) * v y)) x +
         v x * (a₂ - b₂ * u x - c₂ * v x) = 0
 
-/-- **Lou–Ni theorems for the SKT cross-diffusion system** (Shigesada, Kawasaki and Teramoto
-1979; Lou and Ni 1996, Theorems 1.2 and 1.3, via Theorem 5.9). Consider the steady states
-(`IsSKTSteadyState`) on an interval `[0, L]`, `L > 0`, with positive reaction coefficients
-`aᵢ, bᵢ, cᵢ` in the weak competition case `c₁ / c₂ < a₁ / a₂ < b₁ / b₂`, and let
-`u* = (a₁ c₂ - a₂ c₁) / (b₁ c₂ - b₂ c₁)` and `v* = (b₁ a₂ - b₂ a₁) / (b₁ c₂ - b₂ c₁)`. Then:
+/-- **Lou–Ni theorems for the Shigesada–Kawasaki–Teramoto cross-diffusion system, as a statement
+to prove.**
 
-1. `u* > 0` and `v* > 0`;
-2. (weak self- and cross-diffusion: Theorem 1.2(i)) there is `C₃ > 0` such that for all
-   `d₁, d₂ > 0` and `ρᵢⱼ ≥ 0` with `ρ₁₁ / d₁, ρ₁₂ / d₁, ρ₂₁ / d₂, ρ₂₂ / d₂ ≤ C₃`, every steady
-   state equals `(u*, v*)` on `[0, L]`; in particular this holds without self- and
-   cross-diffusion (`ρᵢⱼ = 0`);
-3. (strong cross-diffusion creates patterns: Theorem 1.3(i)) if
-   `a₁ / a₂ > (b₁ / b₂ + c₁ / c₂) / 2`, then for every odd `k ≥ 1` and all `d₁, d₂ > 0` and
-   `ρ₁₁, ρ₂₁, ρ₂₂ ≥ 0` with
-   `(b₂ u* - c₂ v*) / ((k + 1) π / L)² < d₂ + 2 v* ρ₂₂ < (b₂ u* - c₂ v*) / (k π / L)²`, there is
-   `Λ` such that for every `ρ₁₂ ≥ Λ` there is a steady state `(u, v)` that is not constant on
-   `[0, L]`.
+Let $L > 0$ and let $a_1, a_2, b_1, b_2, c_1, c_2 > 0$ satisfy the weak competition condition
+$c_1/c_2 < a_1/a_2 < b_1/b_2$. For real $d_1, d_2$ and
+$\rho_{11}, \rho_{12}, \rho_{21}, \rho_{22}$, a steady state is a pair of functions $u, v$ that
+are of class $C^2$ and positive on $[0, L]$, have one-sided derivative $0$ at both ends of
+$[0, L]$, and satisfy, on $(0, L)$,
+$((d_1 + \rho_{11}u + \rho_{12}v)u)'' + u(a_1 - b_1u - c_1v) = 0$ and
+$((d_2 + \rho_{21}u + \rho_{22}v)v)'' + v(a_2 - b_2u - c_2v) = 0$, where a prime denotes the
+derivative in $x$. Let $u^* = (a_1c_2 - a_2c_1)/(b_1c_2 - b_2c_1)$ and
+$v^* = (b_1a_2 - b_2a_1)/(b_1c_2 - b_2c_1)$. Then:
+1. $u^* > 0$ and $v^* > 0$;
+2. (weak self- and cross-diffusion) there is $C_3 > 0$ such that, for all $d_1, d_2 > 0$ and
+   $\rho_{11}, \rho_{12}, \rho_{21}, \rho_{22} \ge 0$ with $\rho_{11}/d_1$, $\rho_{12}/d_1$,
+   $\rho_{21}/d_2$, $\rho_{22}/d_2 \le C_3$, every steady state equals the constant pair
+   $(u^*, v^*)$ on $[0, L]$; in particular this holds without self- and cross-diffusion, when all
+   $\rho_{ij}$ vanish;
+3. (strong cross-diffusion creates patterns) if $a_1/a_2 > (b_1/b_2 + c_1/c_2)/2$, then for every
+   odd positive integer $k$ and all $d_1, d_2 > 0$ and $\rho_{11}, \rho_{21}, \rho_{22} \ge 0$ with
+   $(b_2u^* - c_2v^*)/((k + 1)\pi/L)^2 < d_2 + 2v^*\rho_{22} < (b_2u^* - c_2v^*)/(k\pi/L)^2$, there
+   is a real number $\Lambda$ such that for every $\rho_{12} \ge \Lambda$ there is a steady state
+   $(u, v)$ that is not constant on $[0, L]$.
 
-On an interval the nonzero Neumann eigenvalues `(k π / L)²`, `k ≥ 1`, are all simple, so the
-parity hypothesis of Lou and Ni (Theorem 5.9: the multiplicities of the first `k` nonzero
-eigenvalues add up to an odd number) says exactly that `k` is odd. -/
+On an interval the nonzero Neumann eigenvalues $(k\pi/L)^2$, $k \ge 1$, of $-d^2/dx^2$ are all
+simple, so the parity hypothesis of Lou and Ni (the multiplicities of the first $k$ nonzero
+eigenvalues add up to an odd number) says exactly that $k$ is odd.
+
+Source: Y. Lou and W.-M. Ni, *Diffusion, self-diffusion and cross-diffusion*, J. Differential
+Equations 131 (1996), 79–131, Theorem 1.2(i) for clause 2 and Theorem 1.3(i), via Theorem 5.9,
+for clause 3 (not read; unverified); N. Shigesada, K. Kawasaki and E. Teramoto, *Spatial
+segregation of interacting species*, J. Theor. Biol. 79 (1979), 83–99 (not read; unverified),
+for the system. The sources do not prove clause 1, which is elementary algebra, nor the
+restatement of the parity hypothesis for an interval. -/
 theorem_wanted lou_ni_cross_diffusion_steady_states (L a₁ a₂ b₁ b₂ c₁ c₂ : ℝ) (hL : 0 < L)
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
     (hweak₁ : c₁ / c₂ < a₁ / a₂) (hweak₂ : a₁ / a₂ < b₁ / b₂) :
@@ -416,10 +594,25 @@ theorem_wanted lou_ni_cross_diffusion_steady_states (L a₁ a₂ b₁ b₂ c₁ 
 
 /-! ## The Cauchy problem `∂ₜu = Δu + f(u)` and traveling fronts -/
 
-/-- A solution of the Cauchy problem for `∂ₜu = Δu + f(u)` on the whole space `E`, with values in
-`[0, 1]` and initial value `u₀` attained in `L¹_loc`: for `t > 0`, `u t` takes values in `[0, 1]`
-and is `C²`, `u` is jointly continuous on `(0, ∞) × E`, the time derivative at `(t, x)` is
-`Δ(u t)(x) + f(u(t, x))`, and `∫_{‖x‖ ≤ R} |u(t, x) - u₀(x)| dx → 0` as `t → 0⁺` for every `R`. -/
+/-- **Solution of the Cauchy problem for a reaction–diffusion equation with values in
+$[0, 1]$.**
+
+Let $E$ be a finite-dimensional real inner product space, let $f : \mathbb{R} \to \mathbb{R}$
+and let $u_0 : E \to \mathbb{R}$. A function $u : \mathbb{R} \times E \to \mathbb{R}$, written
+$u(t, x)$, is a solution of the Cauchy problem $\partial_t u = \Delta u + f(u)$ on $E$,
+$u(0, \cdot) = u_0$, with values in $[0, 1]$, when:
+1. for every $t > 0$, the function $u(t, \cdot)$ takes values in $[0, 1]$ and is of class $C^2$
+   on $E$;
+2. $u$ is continuous on $(0, \infty) \times E$;
+3. for every $t > 0$ and every $x \in E$, the function $s \mapsto u(s, x)$ has derivative
+   $\Delta u(t, \cdot)(x) + f(u(t, x))$ at $s = t$, where $\Delta$ is the Laplacian in the space
+   variable;
+4. the initial value is attained in $L^1_{\mathrm{loc}}$: for every real $R$,
+   $\int_{|x| \le R} |u(t, x) - u_0(x)| \, dx \to 0$ as $t \to 0^+$, for Lebesgue measure.
+
+Source: defined here. The equation is the one studied by D. G. Aronson and H. F. Weinberger,
+*Multidimensional nonlinear diffusion arising in population genetics*, Adv. Math. 30 (1978),
+33–76 (not read; unverified). -/
 structure IsReactionDiffusionSolution {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (f : ℝ → ℝ) (u₀ : E → ℝ) (u : ℝ → E → ℝ) : Prop where
@@ -431,31 +624,52 @@ structure IsReactionDiffusionSolution {E : Type*} [NormedAddCommGroup E]
   initial_trace : ∀ R : ℝ,
     Tendsto (fun t => ∫ x in Metric.closedBall (0 : E) R, |u t x - u₀ x|) (𝓝[>] 0) (𝓝 0)
 
-/-- A traveling front of speed `c` for `∂ₜu = ∂ₓₓu + f(u)` joining `1` to `0`: a profile `U` with
-values in `[0, 1]`, twice differentiable with derivative `U'` and `U'' = -c U' - f(U)` (so that
-`u(t, x) = U(x - c t)` solves the equation), with `U → 1` at `-∞` and `U → 0` at `+∞`. -/
+/-- **Traveling front joining $1$ to $0$.**
+
+Let $f : \mathbb{R} \to \mathbb{R}$ and let $c$ be a real number. A pair of functions
+$U, U' : \mathbb{R} \to \mathbb{R}$ is a traveling front of speed $c$ for
+$\partial_t u = \partial_{xx} u + f(u)$ joining $1$ to $0$ when, at every point $z$, the function
+$U$ has derivative $U'(z)$ and the function $U'$ has derivative $-cU'(z) - f(U(z))$ (so that
+$u(t, x) = U(x - ct)$ solves the equation), $U$ takes values in $[0, 1]$, $U(z) \to 1$ as
+$z \to -\infty$, and $U(z) \to 0$ as $z \to +\infty$.
+
+Source: defined here. Fronts of this kind are studied by P. C. Fife and J. B. McLeod, *The
+approach of solutions of nonlinear diffusion equations to travelling front solutions*, Arch.
+Ration. Mech. Anal. 65 (1977), 335–361 (not read; unverified), and by D. G. Aronson and
+H. F. Weinberger, *Nonlinear diffusion in population genetics, combustion, and nerve pulse
+propagation*, in *Partial Differential Equations and Related Topics*, Lecture Notes in Math. 446,
+Springer, Berlin, 1975, 5–49 (not read; unverified). -/
 def IsTravelingFront (f : ℝ → ℝ) (c : ℝ) (U U' : ℝ → ℝ) : Prop :=
   (∀ z, HasDerivAt U (U' z) z ∧ HasDerivAt U' (-(c * U' z) - f (U z)) z) ∧
     (∀ z, U z ∈ Set.Icc (0 : ℝ) 1) ∧ Tendsto U atBot (𝓝 1) ∧ Tendsto U atTop (𝓝 0)
 
-/-- The minimal front speed `c*` of `∂ₜu = ∂ₓₓu + f(u)`: the infimum of the speeds `c` of the
-traveling fronts (`IsTravelingFront`) joining `1` to `0`. -/
-noncomputable def minimalFrontSpeed (f : ℝ → ℝ) : ℝ :=
-  sInf {c : ℝ | ∃ U U' : ℝ → ℝ, IsTravelingFront f c U U'}
-
 /-! ## Bramson's logarithmic correction for the Fisher–KPP equation -/
 
-/-- **Bramson's logarithmic correction for the Fisher–KPP equation** (Bramson 1978, 1983).
-Consider `∂ₜu = ∂ₓₓu + u (1 - u)` on `ℝ`, whose minimal front speed is `2`. Let `u₀` be measurable
-with values in `[0, 1]`, vanishing on a right half-line `[x₁, ∞)` and bounded below by some
-`δ > 0` on a left half-line `(-∞, x₂]`; the Heaviside datum `1_{x ≤ 0}` is an example. Then a
-solution (`IsReactionDiffusionSolution`) with initial value `u₀` exists, and for every solution
-`u` and every traveling front `U` of speed `2` (`IsFront 1 1 2 U U'`: `U'' + 2 U' + U (1 - U) = 0`,
-`0 < U < 1`, `U → 1` at `-∞`, `U → 0` at `+∞`) there are constants `C` and `m₀` such that
+/-- **Bramson's logarithmic correction for the Fisher–KPP equation, as a statement to prove.**
 
-1. `u(t, x + 2 t - (3 / 2) log t) → U(x - C)` uniformly in `x ∈ ℝ` as `t → ∞`;
-2. the median front position `m(t) = sup {x | u(t, x) ≥ 1 / 2}` satisfies
-   `m(t) = 2 t - (3 / 2) log t + m₀ + o(1)` as `t → ∞`. -/
+Consider $\partial_t u = \partial_{xx} u + u(1 - u)$ on $\mathbb{R}$. A solution with initial
+value $u_0$ is a function $u(t, x)$ such that, for every $t > 0$, $u(t, \cdot)$ takes values in
+$[0, 1]$ and is of class $C^2$; $u$ is continuous on $(0, \infty) \times \mathbb{R}$; the equation
+holds at every $t > 0$ and $x \in \mathbb{R}$; and
+$\int_{-R}^{R} |u(t, x) - u_0(x)| \, dx \to 0$ as $t \to 0^+$ for every real $R$. A traveling
+front of speed $2$ is a twice differentiable function $U : \mathbb{R} \to \mathbb{R}$ with
+$U'' + 2U' + U(1 - U) = 0$, $0 < U < 1$, $U(z) \to 1$ as $z \to -\infty$ and $U(z) \to 0$ as
+$z \to +\infty$. Let $u_0$ be measurable with values in $[0, 1]$, vanishing on a right half-line
+$[x_1, \infty)$ and bounded below by some $\delta > 0$ on a left half-line $(-\infty, x_2]$; the
+indicator function of $(-\infty, 0]$ is an example. Then a solution with initial value $u_0$
+exists, and for every solution $u$ and every traveling front $U$ of speed $2$ there are real
+constants $C$ and $m_0$ such that:
+1. $u(t, x + 2t - \frac{3}{2}\log t) \to U(x - C)$ uniformly in $x \in \mathbb{R}$ as
+   $t \to \infty$;
+2. the front position $m(t) = \sup\{x : u(t, x) \ge 1/2\}$ satisfies
+   $m(t) = 2t - \frac{3}{2}\log t + m_0 + o(1)$ as $t \to \infty$.
+
+Source: M. Bramson, *Maximal displacement of branching Brownian motion*, Comm. Pure Appl. Math.
+31 (1978), 531–581 (not read; unverified), for the logarithmic correction; M. Bramson,
+*Convergence of solutions of the Kolmogorov equation to travelling waves*, Mem. Amer. Math. Soc.
+44 (1983), no. 285 (not read; unverified), for the convergence to the front. The sources do not
+prove the existence clause, or the two limits for every solution, in this exact solution class
+with the initial value attained in $L^1_{\mathrm{loc}}$. -/
 theorem_wanted bramson_logarithmic_correction (u₀ : ℝ → ℝ) (hu₀ : Measurable u₀)
     (hu₀_mem : ∀ x, u₀ x ∈ Set.Icc (0 : ℝ) 1) (hu₀_right : ∃ x₁ : ℝ, ∀ x, x₁ ≤ x → u₀ x = 0)
     (hu₀_left : ∃ x₂ δ : ℝ, 0 < δ ∧ ∀ x, x ≤ x₂ → δ ≤ u₀ x) :
@@ -470,25 +684,38 @@ theorem_wanted bramson_logarithmic_correction (u₀ : ℝ → ℝ) (hu₀ : Meas
 
 /-! ## Fife–McLeod global stability of bistable fronts -/
 
-/-- **Fife–McLeod global exponential stability of bistable fronts** (Fife and McLeod 1977,
-Section 2 and Theorem 3.1). Let `f` be `C¹` (only its values on `[0, 1]` matter) and bistable:
-`f(0) = f(1) = 0`, `f < 0` on `(0, α)` and `f > 0` on `(α, 1)` for some `α ∈ (0, 1)`,
-`f'(0) < 0` and `f'(1) < 0`. Then, for `∂ₜu = ∂ₓₓu + f(u)` on `ℝ`:
+/-- **Fife–McLeod global exponential stability of bistable fronts, as a statement to prove.**
 
-1. (existence) there is a traveling front (`IsTravelingFront`) of some speed `c` with strictly
-   decreasing profile `U`;
-2. (uniqueness) any two traveling fronts have the same speed and profiles that are translates of
-   each other;
-3. (speed sign) the speed `c` of every traveling front has the sign of `∫₀¹ f`, and in fact
-   `c ∫ U'² = ∫₀¹ f`;
-4. (global exponential stability) for every continuous `u₀` with values in `[0, 1]`, bounded below
-   by some `β > α` near `-∞` and above by some `β < α` near `+∞`, a solution
-   (`IsReactionDiffusionSolution`) with initial value `u₀` exists, and for every such solution `u`
-   and every traveling front `U` of speed `c` there are `x₀` and `K, ω > 0` with
-   `|u(t, x) - U(x - c t - x₀)| ≤ K e^(-ω t)` for all `t > 0` and `x ∈ ℝ`.
+Let $f : \mathbb{R} \to \mathbb{R}$ be of class $C^1$ (only its values on $[0, 1]$ matter) and
+bistable: $f(0) = f(1) = 0$, $f < 0$ on $(0, \alpha)$ and $f > 0$ on $(\alpha, 1)$ for some
+$\alpha \in (0, 1)$, $f'(0) < 0$ and $f'(1) < 0$. Consider $\partial_t u = \partial_{xx} u + f(u)$
+on $\mathbb{R}$. A traveling front of speed $c$ is a pair of functions $U, U'$ on $\mathbb{R}$
+such that $U$ takes values in $[0, 1]$, $U$ has derivative $U'$, $U'$ has derivative
+$-cU' - f(U)$ (so that $u(t, x) = U(x - ct)$ solves the equation), $U(z) \to 1$ as
+$z \to -\infty$ and $U(z) \to 0$ as $z \to +\infty$. A solution with initial value $u_0$ is a
+function $u(t, x)$ such that, for every $t > 0$, $u(t, \cdot)$ takes values in $[0, 1]$ and is of
+class $C^2$; $u$ is continuous on $(0, \infty) \times \mathbb{R}$; the equation holds at every
+$t > 0$ and $x \in \mathbb{R}$; and $\int_{-R}^{R} |u(t, x) - u_0(x)| \, dx \to 0$ as
+$t \to 0^+$ for every real $R$. Then:
+1. (existence) there is a traveling front of some speed $c$ with strictly decreasing profile $U$;
+2. (uniqueness) any two traveling fronts have the same speed, and their profiles are translates
+   of each other;
+3. (speed sign) the speed $c$ of every traveling front has the sign of $\int_0^1 f$, and in fact
+   $c\int_{\mathbb{R}} U'(z)^2 \, dz = \int_0^1 f$;
+4. (global exponential stability) for every continuous $u_0$ with values in $[0, 1]$ that is
+   bounded below by some $\beta > \alpha$ near $-\infty$ and bounded above by some $\beta < \alpha$
+   near $+\infty$, a solution with initial value $u_0$ exists, and for every such solution $u$
+   and every traveling front $U$ of speed $c$ there are real numbers $x_0$ and $K, \omega > 0$
+   with $|u(t, x) - U(x - ct - x_0)| \le Ke^{-\omega t}$ for all $t > 0$ and $x \in \mathbb{R}$.
 
-Fife and McLeod take `U(-∞) = 0`; here the front is reflected to `U(-∞) = 1`, `U(+∞) = 0`, so the
-speed changes sign. -/
+Fife and McLeod take $U(-\infty) = 0$; here the front is reflected to $U(-\infty) = 1$,
+$U(+\infty) = 0$, so the speed changes sign.
+
+Source: P. C. Fife and J. B. McLeod, *The approach of solutions of nonlinear diffusion equations
+to travelling front solutions*, Arch. Ration. Mech. Anal. 65 (1977), 335–361, Section 2 for
+clauses 1 to 3 and Theorem 3.1 for clause 4 (not read; unverified). The source does not prove
+the existence part of clause 4 in this exact solution class with the initial value attained in
+$L^1_{\mathrm{loc}}$. -/
 theorem_wanted fife_mcleod_bistable_front_stability (f : ℝ → ℝ) (hf : ContDiff ℝ 1 f) (α : ℝ)
     (hα : α ∈ Set.Ioo (0 : ℝ) 1) (hf₀ : f 0 = 0) (hf₁ : f 1 = 0)
     (hf_neg : ∀ s ∈ Set.Ioo 0 α, f s < 0) (hf_pos : ∀ s ∈ Set.Ioo α 1, 0 < f s)
@@ -509,65 +736,109 @@ theorem_wanted fife_mcleod_bistable_front_stability (f : ℝ → ℝ) (hf : Cont
 
 /-! ## Aronson–Weinberger hair-trigger effect and spreading speed -/
 
-/-- **Aronson–Weinberger hair-trigger effect and spreading speed, monostable case** (Aronson and
-Weinberger 1975, 1978). Let `f` be `C¹` with `f(0) = f(1) = 0`, `f > 0` on `(0, 1)`, and
-`liminf_{s → 0⁺} s^(-(1 + 2 / d)) f(s) > 0`, i.e. `κ s^(1 + 2 / d) ≤ f(s)` on some `(0, δ)` with
-`κ, δ > 0` (this holds in particular when `f'(0) > 0`). Let `u₀ : ℝᵈ → ℝ` be measurable with
-values in `[0, 1]` and not almost everywhere zero. Then, for `∂ₜu = Δu + f(u)` on `ℝᵈ`:
+/-- **Aronson–Weinberger hair-trigger effect and spreading speed in the monostable case, as a
+statement to prove.**
 
-1. (well-posedness) a solution (`IsReactionDiffusionSolution`) with initial value `u₀` exists;
-2. (hair trigger) every such solution tends to `1` locally uniformly on `ℝᵈ`;
-3. (positive minimal speed) the minimal one-dimensional front speed `c* = minimalFrontSpeed f`
-   is positive;
-4. (spreading speed) if `u₀` has compact support, every such solution satisfies, for every
-   `ε > 0` and all large `t`: `u(t, x) < ε` whenever `‖x‖ ≥ c t`, for each `c > c*`; and
-   `u(t, x) > 1 - ε` whenever `‖x‖ ≤ c t`, for each `0 ≤ c < c*`. -/
+Let $d \ge 0$ be an integer and let $f : \mathbb{R} \to \mathbb{R}$ be of class $C^1$ with
+$f(0) = f(1) = 0$, $f > 0$ on $(0, 1)$, and $\kappa s^{1 + 2/d} \le f(s)$ for all
+$s \in (0, \delta)$, for some $\kappa, \delta > 0$ (for $d = 0$ the exponent is read as $1$; the
+condition holds in particular when $f'(0) > 0$). Let $c^*$ be the minimal front speed of
+$\partial_t u = \partial_{xx} u + f(u)$: the infimum of the real numbers $c$ for which there are
+functions $U, U'$ on $\mathbb{R}$ such that $U$ takes values in $[0, 1]$, $U$ has derivative
+$U'$, $U'$ has derivative $-cU' - f(U)$, $U(z) \to 1$ as $z \to -\infty$ and $U(z) \to 0$ as
+$z \to +\infty$ (so that $u(t, x) = U(x - ct)$ is a traveling front of speed $c$ joining $1$ to
+$0$). Consider $\partial_t u = \Delta u + f(u)$ on $\mathbb{R}^d$, with the Euclidean norm
+$|x|$. A solution with initial value $u_0$ is a function $u(t, x)$ such that, for every $t > 0$,
+$u(t, \cdot)$ takes values in $[0, 1]$ and is of class $C^2$; $u$ is continuous on
+$(0, \infty) \times \mathbb{R}^d$; the equation holds at every $t > 0$ and $x \in \mathbb{R}^d$;
+and $\int_{|x| \le R} |u(t, x) - u_0(x)| \, dx \to 0$ as $t \to 0^+$ for every real $R$. Let
+$u_0 : \mathbb{R}^d \to \mathbb{R}$ be measurable with values in $[0, 1]$ and not almost
+everywhere zero. Then:
+1. (existence) a solution with initial value $u_0$ exists;
+2. (hair trigger) every such solution tends to $1$ locally uniformly on $\mathbb{R}^d$ as
+   $t \to \infty$;
+3. (positive minimal speed) $c^* > 0$;
+4. (spreading speed) if $u_0$ has compact support, every such solution satisfies, for every
+   $\varepsilon > 0$ and all large $t$: $u(t, x) < \varepsilon$ whenever $|x| \ge ct$, for each
+   $c > c^*$; and $u(t, x) > 1 - \varepsilon$ whenever $|x| \le ct$, for each $0 \le c < c^*$.
+
+Source: D. G. Aronson and H. F. Weinberger, *Nonlinear diffusion in population genetics,
+combustion, and nerve pulse propagation*, in *Partial Differential Equations and Related Topics*,
+Lecture Notes in Math. 446, Springer, Berlin, 1975, 5–49 (not read; unverified), for the
+one-dimensional fronts and spreading; D. G. Aronson and H. F. Weinberger, *Multidimensional
+nonlinear diffusion arising in population genetics*, Adv. Math. 30 (1978), 33–76 (not read;
+unverified), for the hair-trigger effect with exponent $1 + 2/d$ and the spreading speed in
+$\mathbb{R}^d$. The sources do not prove the existence clause, or the convergence clauses for
+every solution, in this exact solution class with the initial value attained in
+$L^1_{\mathrm{loc}}$. -/
 theorem_wanted aronson_weinberger_hair_trigger (d : ℕ) (f : ℝ → ℝ) (hf : ContDiff ℝ 1 f)
     (hf₀ : f 0 = 0) (hf₁ : f 1 = 0) (hf_pos : ∀ s ∈ Set.Ioo (0 : ℝ) 1, 0 < f s)
     (hf_small : ∃ κ δ : ℝ, 0 < κ ∧ 0 < δ ∧
       ∀ s ∈ Set.Ioo 0 δ, κ * s ^ (1 + 2 / (d : ℝ)) ≤ f s)
     (u₀ : EuclideanSpace ℝ (Fin d) → ℝ) (hu₀ : Measurable u₀)
     (hu₀_mem : ∀ x, u₀ x ∈ Set.Icc (0 : ℝ) 1) (hu₀_ne : ¬ u₀ =ᵐ[volume] 0) :
+    let cStar : ℝ := sInf {c : ℝ | ∃ U U' : ℝ → ℝ, IsTravelingFront f c U U'}
     (∃ u, IsReactionDiffusionSolution f u₀ u) ∧
     (∀ u, IsReactionDiffusionSolution f u₀ u → TendstoLocallyUniformly u (fun _ => 1) atTop) ∧
-    0 < minimalFrontSpeed f ∧
+    0 < cStar ∧
     (HasCompactSupport u₀ → ∀ u, IsReactionDiffusionSolution f u₀ u →
-      (∀ c : ℝ, minimalFrontSpeed f < c → ∀ ε : ℝ, 0 < ε →
+      (∀ c : ℝ, cStar < c → ∀ ε : ℝ, 0 < ε →
         ∀ᶠ t in atTop, ∀ x, c * t ≤ ‖x‖ → u t x < ε) ∧
-      (∀ c : ℝ, 0 ≤ c → c < minimalFrontSpeed f → ∀ ε : ℝ, 0 < ε →
+      (∀ c : ℝ, 0 ≤ c → c < cStar → ∀ ε : ℝ, 0 < ε →
         ∀ᶠ t in atTop, ∀ x, ‖x‖ ≤ c * t → 1 - ε < u t x))
 
-/-- **Aronson–Weinberger spreading speed, bistable case** (Aronson and Weinberger 1975, 1978).
-Let `f` be `C¹` and bistable, `f(0) = f(1) = 0`, `f < 0` on `(0, α)` and `f > 0` on `(α, 1)` for
-some `α ∈ (0, 1)`, with `∫₀¹ f > 0`, and write `c* = minimalFrontSpeed f`. Then, for
-`∂ₜu = Δu + f(u)` on `ℝᵈ`:
+/-- **Aronson–Weinberger spreading speed in the bistable case, as a statement to prove.**
 
-1. (positive speed) `c* > 0`;
-2. (well-posedness) for every measurable `u₀ : ℝᵈ → ℝ` with values in `[0, 1]`, a solution
-   (`IsReactionDiffusionSolution`) with initial value `u₀` exists;
-3. (no faster spreading) if moreover `u₀` has compact support, every such solution satisfies, for
-   every `c > c*` and `ε > 0`, `u(t, x) < ε` whenever `‖x‖ ≥ c t`, for all large `t`;
-4. (threshold and spreading) for every `η > 0` with `α + η < 1` there is `R > 0` such that, if
-   moreover `u₀` has compact support and `u₀ ≥ α + η` on some closed ball of radius `R`, every
-   such solution tends to `1` locally uniformly and satisfies, for every `0 ≤ c < c*` and
-   `ε > 0`, `u(t, x) > 1 - ε` whenever `‖x‖ ≤ c t`, for all large `t`. -/
+Let $d \ge 0$ be an integer and let $f : \mathbb{R} \to \mathbb{R}$ be of class $C^1$ and
+bistable: $f(0) = f(1) = 0$, $f < 0$ on $(0, \alpha)$ and $f > 0$ on $(\alpha, 1)$ for some
+$\alpha \in (0, 1)$, with $\int_0^1 f > 0$. Let $c^*$ be the minimal front speed of
+$\partial_t u = \partial_{xx} u + f(u)$: the infimum of the real numbers $c$ for which there are
+functions $U, U'$ on $\mathbb{R}$ such that $U$ takes values in $[0, 1]$, $U$ has derivative
+$U'$, $U'$ has derivative $-cU' - f(U)$, $U(z) \to 1$ as $z \to -\infty$ and $U(z) \to 0$ as
+$z \to +\infty$ (so that $u(t, x) = U(x - ct)$ is a traveling front of speed $c$ joining $1$ to
+$0$). Consider $\partial_t u = \Delta u + f(u)$ on $\mathbb{R}^d$, with the Euclidean norm
+$|x|$. A solution with initial value $u_0$ is a function $u(t, x)$ such that, for every $t > 0$,
+$u(t, \cdot)$ takes values in $[0, 1]$ and is of class $C^2$; $u$ is continuous on
+$(0, \infty) \times \mathbb{R}^d$; the equation holds at every $t > 0$ and $x \in \mathbb{R}^d$;
+and $\int_{|x| \le R} |u(t, x) - u_0(x)| \, dx \to 0$ as $t \to 0^+$ for every real $R$. Then:
+1. (positive speed) $c^* > 0$;
+2. (existence) for every measurable $u_0 : \mathbb{R}^d \to \mathbb{R}$ with values in $[0, 1]$,
+   a solution with initial value $u_0$ exists;
+3. (no faster spreading) if moreover $u_0$ has compact support, every such solution satisfies,
+   for every $c > c^*$ and $\varepsilon > 0$, $u(t, x) < \varepsilon$ whenever $|x| \ge ct$, for
+   all large $t$;
+4. (threshold and spreading) for every $\eta > 0$ with $\alpha + \eta < 1$ there is $R > 0$ such
+   that, if moreover $u_0$ has compact support and $u_0 \ge \alpha + \eta$ on some closed ball of
+   radius $R$, every such solution tends to $1$ locally uniformly on $\mathbb{R}^d$ and satisfies,
+   for every $0 \le c < c^*$ and $\varepsilon > 0$, $u(t, x) > 1 - \varepsilon$ whenever
+   $|x| \le ct$, for all large $t$.
+
+Source: D. G. Aronson and H. F. Weinberger, *Nonlinear diffusion in population genetics,
+combustion, and nerve pulse propagation*, in *Partial Differential Equations and Related Topics*,
+Lecture Notes in Math. 446, Springer, Berlin, 1975, 5–49 (not read; unverified), for the
+one-dimensional bistable fronts and threshold behavior; D. G. Aronson and H. F. Weinberger,
+*Multidimensional nonlinear diffusion arising in population genetics*, Adv. Math. 30 (1978),
+33–76 (not read; unverified), for the spreading speed in $\mathbb{R}^d$. The sources do not prove
+the existence clause, or the convergence clauses for every solution, in this exact solution class
+with the initial value attained in $L^1_{\mathrm{loc}}$. -/
 theorem_wanted aronson_weinberger_bistable_spreading (d : ℕ) (f : ℝ → ℝ) (hf : ContDiff ℝ 1 f)
     (α : ℝ) (hα : α ∈ Set.Ioo (0 : ℝ) 1) (hf₀ : f 0 = 0) (hf₁ : f 1 = 0)
     (hf_neg : ∀ s ∈ Set.Ioo 0 α, f s < 0) (hf_pos : ∀ s ∈ Set.Ioo α 1, 0 < f s)
     (hf_int : 0 < ∫ s in (0 : ℝ)..1, f s) :
-    0 < minimalFrontSpeed f ∧
+    let cStar : ℝ := sInf {c : ℝ | ∃ U U' : ℝ → ℝ, IsTravelingFront f c U U'}
+    0 < cStar ∧
     (∀ u₀ : EuclideanSpace ℝ (Fin d) → ℝ, Measurable u₀ → (∀ x, u₀ x ∈ Set.Icc (0 : ℝ) 1) →
       ∃ u, IsReactionDiffusionSolution f u₀ u) ∧
     (∀ u₀ : EuclideanSpace ℝ (Fin d) → ℝ, Measurable u₀ → (∀ x, u₀ x ∈ Set.Icc (0 : ℝ) 1) →
       HasCompactSupport u₀ → ∀ u, IsReactionDiffusionSolution f u₀ u →
-        ∀ c : ℝ, minimalFrontSpeed f < c → ∀ ε : ℝ, 0 < ε →
+        ∀ c : ℝ, cStar < c → ∀ ε : ℝ, 0 < ε →
           ∀ᶠ t in atTop, ∀ x, c * t ≤ ‖x‖ → u t x < ε) ∧
     ∀ η : ℝ, 0 < η → α + η < 1 → ∃ R : ℝ, 0 < R ∧
       ∀ u₀ : EuclideanSpace ℝ (Fin d) → ℝ, Measurable u₀ → (∀ x, u₀ x ∈ Set.Icc (0 : ℝ) 1) →
         HasCompactSupport u₀ → (∃ x₀, ∀ x ∈ Metric.closedBall x₀ R, α + η ≤ u₀ x) →
         ∀ u, IsReactionDiffusionSolution f u₀ u →
           TendstoLocallyUniformly u (fun _ => 1) atTop ∧
-          ∀ c : ℝ, 0 ≤ c → c < minimalFrontSpeed f → ∀ ε : ℝ, 0 < ε →
+          ∀ c : ℝ, 0 ≤ c → c < cStar → ∀ ε : ℝ, 0 < ε →
             ∀ᶠ t in atTop, ∀ x, ‖x‖ ≤ c * t → 1 - ε < u t x
 
 end WantedExt.Biology.SpatialInvasionDispersalEcologyWanted
