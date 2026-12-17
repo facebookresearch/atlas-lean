@@ -18,15 +18,20 @@ In contrast, the same paper proves that bounded-time verification, which conside
 
 ## Depends on
 
+
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Clock Constraint](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/clock-constraint.md)
+- [Timed automata over finite timed words](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/decision-problems-for-timed-languages/timed-automata-over-finite-timed-words.md)
 
 ## Proof depends on
 
-None.
+
+- [Encoding timed events as singleton locations](singleton-event-automaton-encoding.md)
+- [Singleton event locations preserve accepting runs bijectively](singleton-event-run-bijection.md)
 
 ## Expansion
 
-As Ho and coauthors did for HyperMITL model checking, the universality problem for timed automata over finite timed words, which is undecidable, reduces to the general verification problem of HyperMITL in the point-based semantics. The paper shows that the point-based semantics reduces to the interval-based one, so the problem is undecidable there as well; for HCMTL with singular intervals, undecidability in the interval-based semantics also follows from the undecidability of verifying timed automata against MTL. A good expansion links pages for the undecidability of universality of timed automata over finite timed words, where executions are finite accepting runs (the result over infinite timed words with Büchi acceptance is a different problem), and for the reduction from the point-based to the interval-based semantics in Section V of the source.
+The automaton construction and accepting-run bijection supply the run-level step of the point-to-interval reduction in Section V-C. The remaining step for Corollary 14 is the formula translation and its satisfaction-preservation proof: temporal operators must range over the marked event points, path quantifiers must preserve the required shared prefixes, and the translation must preserve the prenex, nonsingular HyperMITL fragment. The verification reduction must also reconcile the nonempty event-run convention of the encoding with the input convention for finite timed words. The undecidability argument still needs the universality theorem for timed automata over finite timed words with final-state acceptance, not an infinite-word Büchi result, and the reduction from that universality problem to general point-based verification for future-only HyperMITL. The separate route for HCMTL with singular intervals still needs interval-based MTL verification undecidability and the embedding of MTL verification into HCMTL.
 
 ## Sources
 
