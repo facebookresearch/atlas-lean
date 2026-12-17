@@ -16,3 +16,5 @@ The articles describe regular surface charts, their tangent vectors and tangent 
 - [Reading lengths from a pair of parameters](length-in-parameters.md)
 - [Unsigned area on one patch and across charts](unsigned-area.md)
 - [Fundamental forms, Theorema Egregium, and Gauss–Bonnet](fundamental-forms-and-gauss-bonnet/README.md)
+- [Circle-product map for the normalized ring torus](ring-torus-product-map.md)
+- [Roman surface projection on antipodal classes](roman-surface-quotient-map.md)
