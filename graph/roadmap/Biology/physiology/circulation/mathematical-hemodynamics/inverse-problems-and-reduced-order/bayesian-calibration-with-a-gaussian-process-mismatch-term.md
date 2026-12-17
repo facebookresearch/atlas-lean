@@ -69,19 +69,17 @@ hyperparameters $w$ and $b$, and competing models are compared by information cr
 
 ## Expansion
 
-An expansion gives separate pages for the neural-network covariance function the source uses (cited from earlier
-work, its reference [25]) and for the three-element Windkessel
-outflow condition of Section 3.1. The source's one-dimensional network model (Section 3.1,
-equations (3.1)–(3.8)) also has its velocity profile (3.2) and inflow condition stated in the source, not here; a good
-expansion states the forward model on its own page, or links a canonical page for it, so that this page keeps only the
-statistical model.
+State the neural-network covariance function with hyperparameters $w$ and $b$ from the primary text of reference [25]. Complete the standalone forward model with the Stokes boundary-layer velocity profile and thickness convention in equation (3.2), checking the branch ranges against the typeset equation: the transcribed ranges share an endpoint where the two expressions need not coincide. Keep the calibration statement focused on the statistical model by referring to the standalone forward-model page for the mechanical equations and boundary conditions.
 
 ## Depends on
+
 
 - [Multivariate Gaussian density function](../../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-pdfreal.md), for the likelihoods of both error models
 - [Kernel matrix](../../../../../ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/kernel-matrix.md), for the covariance matrix of the latent process at the measurement times
 - [Regularized kernel matrices are positive definite](../../../../../ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/pos-def-kernel-matrix-add.md), for the positive definiteness of the regularized covariance matrix
 - [Density of the targets in Gaussian-process regression](../../../../../ComputerScience/machine-learning/supervised-learning/gaussian-process-regression/map-targets-eq-with-density.md), for the density of the latent process plus noise, applied to the residual between data and model
+- [Three-element Windkessel outflow condition](three-element-windkessel-outflow.md)
+- [One-dimensional pulmonary arterial network equations](pulmonary-arterial-network-equations.md)
 
 ## Proof depends on
 
