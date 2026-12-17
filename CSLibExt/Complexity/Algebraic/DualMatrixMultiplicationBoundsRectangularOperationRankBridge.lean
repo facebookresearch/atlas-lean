@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Complexity.Algebraic.RectangularCircuitExponent
 public import Mathlib.Algebra.CharP.Defs
+import CSLibExt.Complexity.Algebraic.GateTape
 import Mathlib.Algebra.Algebra.Rat
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.MvPolynomial.Funext
@@ -32,6 +33,7 @@ universe u v w
 namespace Cslib.Complexity.Algebraic.DualMatrixMultiplicationBoundsWanted
 
 open Cslib.Complexity.Algebraic MatrixMultiplicationExponent Filter
+open GateTape
 
 private noncomputable def operandPolynomial {F : Type u} [Field F] {A : Type v} {n : ℕ}
     (nodes : Fin n → MvPolynomial A F) : ArithmeticOperand F A n → MvPolynomial A F
@@ -373,132 +375,17 @@ private theorem decomposition_output_lower {F : Type u} [Field F] {m r n L : ℕ
   rw [he, Matrix.rank_one] at hr
   simpa using hr
 
-private abbrev Value (I : Type) (F : Type u) := (I → F) → F
-
-private structure Tape (I : Type) (F : Type u) [Field F] where
-  size : ℕ
-  value : ℕ → Value I F
-  valid (i : ℕ) (hi : i < size) : ∃ g : ArithmeticGate F I i,
-    ∀ x, g.evaluate x (fun j => value j x) = value i x
-
-private def wires {F : Type u} [Field F] {I : Type} (p : Tape I F) : Set (Value I F) :=
-  {f | ∃ a : ArithmeticOperand F I p.size, ∀ x, a.evaluate x (fun j => p.value j x) = f x}
-
-private theorem wires_node {F : Type u} [Field F] {I : Type} (p : Tape I F) {i : ℕ}
-    (hi : i < p.size) :
-    p.value i ∈ wires p := ⟨.node ⟨i, hi⟩, fun _ => rfl⟩
-
-private theorem wires_const {F : Type u} [Field F] {I : Type} (p : Tape I F) (a : F) :
-    (fun _ => a) ∈ wires p :=
-  ⟨.constant a, fun _ => rfl⟩
-
-private theorem wires_input {F : Type u} [Field F] {I : Type} (p : Tape I F) (i : I) :
-    (fun x => x i) ∈ wires p :=
-  ⟨.input i, fun _ => rfl⟩
-
-private theorem append_gate {F : Type u} [Field F] {I : Type} (p : Tape I F)
-    (g : ArithmeticGate F I p.size) (f : Value I F)
-    (hg : ∀ x, g.evaluate x (fun j => p.value j x) = f x) :
-    ∃ q : Tape I F, q.size = p.size + 1 ∧ wires p ⊆ wires q ∧ f ∈ wires q := by
-  let v (i : ℕ) := if i = p.size then f else p.value i
-  have old {i : ℕ} (hi : i < p.size) : v i = p.value i := by simp [v, hi.ne]
-  have last : v p.size = f := by simp [v]
-  let q : Tape I F := {
-    size := p.size + 1
-    value := v
-    valid := by
-      intro i hi
-      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hi) with h | rfl
-      · obtain ⟨a, ha⟩ := p.valid i h
-        exact ⟨a, fun x => by simpa only [old h, old (Nat.lt_trans (Fin.isLt _) h)] using ha x⟩
-      · exact ⟨g, fun x => by simpa only [old (Fin.isLt _), last] using hg x⟩ }
-  refine ⟨q, rfl, ?_, ?_⟩
-  · rintro _ ⟨a, ha⟩
-    cases a with
-    | constant c => exact ⟨.constant c, ha⟩
-    | input i => exact ⟨.input i, ha⟩
-    | node i =>
-      refine ⟨.node ⟨i, Nat.lt_succ_of_lt i.isLt⟩, fun x => ?_⟩
-      exact (congrFun (old i.isLt) x).trans (ha x)
-  · simpa only [q, last] using wires_node q (i := p.size) (Nat.lt_succ_self _)
-
-private def Builds {F : Type u} [Field F] {I : Type} (s : Set (Value I F)) (n : ℕ)
-    (t : Set (Value I F)) : Prop :=
-  ∀ p : Tape I F, s ⊆ wires p → ∃ q : Tape I F,
-    q.size ≤ p.size + n ∧ wires p ⊆ wires q ∧ t ⊆ wires q
-
-private theorem free {F : Type u} [Field F] {I : Type} {s t : Set (Value I F)}
-    (h : t ⊆ s) : Builds s 0 t :=
-  fun p hp => ⟨p, by simp, Set.Subset.rfl, h.trans hp⟩
-
-private theorem weaken {F : Type u} [Field F] {I : Type} {s t t' : Set (Value I F)} {n m : ℕ}
-    (h : Builds s n t) (hn : n ≤ m) (ht : t' ⊆ t) : Builds s m t' := by
-  intro p hp
-  obtain ⟨q, hq, hkeep, htq⟩ := h p hp
-  exact ⟨q, by omega, hkeep, ht.trans htq⟩
-
-private theorem seq {F : Type u} [Field F] {I : Type} {s t v : Set (Value I F)} {n m : ℕ}
-    (a : Builds s n t) (b : Builds t m v) : Builds s (n + m) v := by
-  intro p hp
-  obtain ⟨q, hq, hpq, ht⟩ := a p hp
-  obtain ⟨r, hr, hqr, hv⟩ := b q ht
-  exact ⟨r, by omega, hpq.trans hqr, hv⟩
-
-private theorem both {F : Type u} [Field F] {I : Type} {s t v : Set (Value I F)} {n m : ℕ}
-    (a : Builds s n t) (b : Builds s m v) : Builds s (n + m) (t ∪ v) := by
-  intro p hp
-  obtain ⟨q, hq, hpq, ht⟩ := a p hp
-  obtain ⟨r, hr, hqr, hv⟩ := b q (hp.trans hpq)
-  exact ⟨r, by omega, hpq.trans hqr, Set.union_subset (ht.trans hqr) hv⟩
-
-private theorem family {F : Type u} [Field F] {I : Type} {J : Type} [Fintype J]
-    {s : Set (Value I F)}
-    {t : J → Set (Value I F)} {n : J → ℕ} (h : ∀ j, Builds s (n j) (t j)) :
-    Builds s (∑ j, n j) (⋃ j, t j) := by
-  classical
-  suffices ∀ a : Finset J, Builds s (∑ j ∈ a, n j) (⋃ j ∈ a, t j) by
-    simpa using this Finset.univ
-  intro a
-  induction a using Finset.induction_on with
-  | empty => simpa using (free (s := s) (Set.empty_subset s))
-  | @insert j a hj ih =>
-    simpa [hj] using both (h j) ih
-
-private inductive Op | add | sub | mul
-
-private def Op.act {F : Type u} [Field F] {I : Type} (op : Op) (a b : Value I F) : Value I F :=
-  match op with
-  | .add => a + b
-  | .sub => a - b
-  | .mul => a * b
-
-private theorem one_gate {F : Type u} [Field F] {I : Type} {s : Set (Value I F)} (op : Op)
-    {a b : Value I F}
-    (ha : a ∈ s) (hb : b ∈ s) : Builds s 1 {op.act a b} := by
-  intro p hp
-  obtain ⟨v, hv⟩ := hp ha
-  obtain ⟨w, hw⟩ := hp hb
-  let g : ArithmeticGate F I p.size := match op with
-    | .add => .add v w
-    | .sub => .sub v w
-    | .mul => .mul v w
-  have hg (x) : g.evaluate x (fun j => p.value j x) = op.act a b x := by
-    cases op <;> simp [g, ArithmeticGate.evaluate, Op.act, hv, hw]
-  obtain ⟨q, hq, hkeep, hout⟩ := append_gate p g _ hg
-  exact ⟨q, hq.le, hkeep, Set.singleton_subset_iff.mpr hout⟩
-
-
 private theorem mono_source {F : Type u} [Field F] {I : Type}
-    {s s' t : Set (Value I F)} {n : ℕ} (h : Builds s n t) (hs : s ⊆ s') :
+    {s s' t : Set (WireValue I F)} {n : ℕ} (h : Builds s n t) (hs : s ⊆ s') :
     Builds s' n t := fun p hp => h p (hs.trans hp)
 
 private theorem builds_constant {F : Type u} [Field F] {I : Type}
-    (s : Set (Value I F)) (r : F) : Builds s 0 {fun _ => r} := by
+    (s : Set (WireValue I F)) (r : F) : Builds s 0 {fun _ => r} := by
   intro p _
-  exact ⟨p, by simp, Set.Subset.rfl, Set.singleton_subset_iff.mpr (wires_const p r)⟩
+  exact ⟨p, by simp, Set.Subset.rfl, Set.singleton_subset_iff.mpr (constant_mem_wires p r)⟩
 
 private theorem builds_scale {F : Type u} [Field F] {I : Type}
-    {s : Set (Value I F)} (r : F) (a : Value I F) (ha : a ∈ s) :
+    {s : Set (WireValue I F)} (r : F) (a : WireValue I F) (ha : a ∈ s) :
     Builds s 1 {r • a} := by
   intro p hp
   obtain ⟨v, hv⟩ := hp ha
@@ -506,11 +393,11 @@ private theorem builds_scale {F : Type u} [Field F] {I : Type}
   have hg (x) : g.evaluate x (fun j => p.value j x) = (r • a) x := by
     change r * v.evaluate x (fun j => p.value j x) = r * a x
     rw [hv x]
-  obtain ⟨q, hq, hkeep, hout⟩ := append_gate p g _ hg
+  obtain ⟨q, hq, hkeep, hout⟩ := exists_append_gate p g _ hg
   exact ⟨q, hq.le, hkeep, Set.singleton_subset_iff.mpr hout⟩
 
 private theorem builds_linear {F : Type u} [Field F] {I J : Type} [Fintype J]
-    {s : Set (Value I F)} (coeff : J → F) (a : J → Value I F) (ha : ∀ j, a j ∈ s) :
+    {s : Set (WireValue I F)} (coeff : J → F) (a : J → WireValue I F) (ha : ∀ j, a j ∈ s) :
     Builds s (2 * Fintype.card J) {∑ j, coeff j • a j} := by
   classical
   suffices ∀ t : Finset J, Builds s (2 * t.card) {∑ j ∈ t, coeff j • a j} by
@@ -522,30 +409,30 @@ private theorem builds_linear {F : Type u} [Field F] {I J : Type} [Fintype J]
     exact builds_constant s 0
   | @insert j t hj ih =>
     have hc := builds_scale (coeff j) (a j) (ha j)
-    have hboth := both hc ih
-    have hout := one_gate .add
+    have hboth := Builds.union hc ih
+    have hout := Builds.act .add
       (Set.mem_union_left {∑ k ∈ t, coeff k • a k} (Set.mem_singleton (coeff j • a j)))
       (Set.mem_union_right {coeff j • a j} (Set.mem_singleton (∑ k ∈ t, coeff k • a k)))
-    have hseq := seq hboth hout
-    convert hseq using 1 <;> simp [Finset.sum_insert, hj, Op.act]
+    have hseq := Builds.trans hboth hout
+    convert hseq using 1 <;> simp [Finset.sum_insert, hj, BinOp.act]
     omega
 
 private def entries {F : Type u} {I J K : Type}
-    (M : Matrix J K (Value I F)) : Set (Value I F) :=
+    (M : Matrix J K (WireValue I F)) : Set (WireValue I F) :=
   Set.range fun ij : J × K => M ij.1 ij.2
 
 private theorem entry {F : Type u} {I J K : Type}
-    (M : Matrix J K (Value I F)) (i : J) (j : K) : M i j ∈ entries M :=
+    (M : Matrix J K (WireValue I F)) (i : J) (j : K) : M i j ∈ entries M :=
   ⟨(i, j), rfl⟩
 
 private theorem builds_linear_entries {F : Type u} [Field F] {I J K S : Type}
-    [Fintype J] [Fintype K] [Fintype S] {s : Set (Value I F)}
-    (coeff : J → K → S → F) (a : J → K → S → Value I F)
+    [Fintype J] [Fintype K] [Fintype S] {s : Set (WireValue I F)}
+    (coeff : J → K → S → F) (a : J → K → S → WireValue I F)
     (ha : ∀ j k t, a j k t ∈ s) :
     Builds s (Fintype.card J * Fintype.card K * (2 * Fintype.card S))
       (entries (fun j k => ∑ t, coeff j k t • a j k t)) := by
   have h (jk : J × K) := builds_linear (coeff jk.1 jk.2) (a jk.1 jk.2) (ha jk.1 jk.2)
-  simpa [entries, Set.iUnion_singleton_eq_range, Fintype.card_prod] using family h
+  simpa [entries, Set.iUnion_singleton_eq_range, Fintype.card_prod] using Builds.iUnion h
 
 private def Index (q : ℕ) : ℕ → Type
   | 0 => Unit
@@ -570,27 +457,27 @@ private def recursiveCost (b r R : ℕ) : ℕ → ℕ
 
 private noncomputable def encodeLeft {F : Type u} [Field F] {I X Y : Type} {b r R : ℕ}
     (terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b))
-    (A : Matrix (Fin b × X) (Fin r × Y) (Value I F)) (s : Fin R) :
-    Matrix X Y (Value I F) :=
+    (A : Matrix (Fin b × X) (Fin r × Y) (WireValue I F)) (s : Fin R) :
+    Matrix X Y (WireValue I F) :=
   fun x y => ∑ a, (terms s).left a • A (a.1, x) (a.2, y)
 
 private noncomputable def encodeRight {F : Type u} [Field F] {I X Y : Type} {b r R : ℕ}
     (terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b))
-    (B : Matrix (Fin r × Y) (Fin b × X) (Value I F)) (s : Fin R) :
-    Matrix Y X (Value I F) :=
+    (B : Matrix (Fin r × Y) (Fin b × X) (WireValue I F)) (s : Fin R) :
+    Matrix Y X (WireValue I F) :=
   fun y x => ∑ a, (terms s).middle a • B (a.1, y) (a.2, x)
 
 private noncomputable def decode {F : Type u} [Field F] {I X : Type} {b r R : ℕ}
     (terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b))
-    (P : Fin R → Matrix X X (Value I F)) : Matrix (Fin b × X) (Fin b × X) (Value I F) :=
+    (P : Fin R → Matrix X X (WireValue I F)) : Matrix (Fin b × X) (Fin b × X) (WireValue I F) :=
   fun ix lz => ∑ s, (terms s).right (lz.1, ix.1) • P s ix.2 lz.2
 
 private theorem decoded_product_eq {F : Type u} [Field F] {I X Y : Type} [Fintype Y]
     {b r R : ℕ}
     (terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b))
     (ht : ∀ a c d, matrixMultiplicationTensor F b r b a c d = ∑ s, (terms s).eval a c d)
-    (A : Matrix (Fin b × X) (Fin r × Y) (Value I F))
-    (B : Matrix (Fin r × Y) (Fin b × X) (Value I F)) :
+    (A : Matrix (Fin b × X) (Fin r × Y) (WireValue I F))
+    (B : Matrix (Fin r × Y) (Fin b × X) (WireValue I F)) :
     decode terms (fun s => encodeLeft terms A s * encodeRight terms B s) = A * B := by
   classical
   funext ix lz input
@@ -615,7 +502,7 @@ private theorem decoded_product_eq {F : Type u} [Field F] {I X Y : Type} [Fintyp
 private theorem builds_encode_left {F : Type u} [Field F] {I X Y : Type}
     [Fintype X] [Fintype Y] {b r R : ℕ}
     (terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b))
-    (A : Matrix (Fin b × X) (Fin r × Y) (Value I F)) (s : Fin R) :
+    (A : Matrix (Fin b × X) (Fin r × Y) (WireValue I F)) (s : Fin R) :
     Builds (entries A) (Fintype.card X * Fintype.card Y * (2 * (b * r)))
       (entries (encodeLeft terms A s)) := by
   have h := builds_linear_entries (F := F) (I := I)
@@ -628,7 +515,7 @@ private theorem builds_encode_left {F : Type u} [Field F] {I X Y : Type}
 private theorem builds_encode_right {F : Type u} [Field F] {I X Y : Type}
     [Fintype X] [Fintype Y] {b r R : ℕ}
     (terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b))
-    (B : Matrix (Fin r × Y) (Fin b × X) (Value I F)) (s : Fin R) :
+    (B : Matrix (Fin r × Y) (Fin b × X) (WireValue I F)) (s : Fin R) :
     Builds (entries B) (Fintype.card X * Fintype.card Y * (2 * (b * r)))
       (entries (encodeRight terms B s)) := by
   have h := builds_linear_entries (F := F) (I := I)
@@ -643,7 +530,7 @@ private theorem builds_encode_right {F : Type u} [Field F] {I X Y : Type}
 private theorem builds_decode {F : Type u} [Field F] {I X : Type} [Fintype X]
     {b r R : ℕ}
     (terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b))
-    (P : Fin R → Matrix X X (Value I F)) :
+    (P : Fin R → Matrix X X (WireValue I F)) :
     Builds (⋃ s, entries (P s)) (2 * R * (b * b) * Fintype.card X ^ 2)
       (entries (decode terms P)) := by
   have h := builds_linear_entries (F := F) (I := I)
@@ -659,10 +546,10 @@ private theorem builds_block_step {F : Type u} [Field F] {I X Y : Type}
     [Fintype X] [Fintype Y] {b r R cost : ℕ}
     (terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b))
     (ht : ∀ a c d, matrixMultiplicationTensor F b r b a c d = ∑ s, (terms s).eval a c d)
-    (ih : ∀ (L : Matrix X Y (Value I F)) (M : Matrix Y X (Value I F)),
+    (ih : ∀ (L : Matrix X Y (WireValue I F)) (M : Matrix Y X (WireValue I F)),
       Builds (entries L ∪ entries M) cost (entries (L * M)))
-    (A : Matrix (Fin b × X) (Fin r × Y) (Value I F))
-    (B : Matrix (Fin r × Y) (Fin b × X) (Value I F)) :
+    (A : Matrix (Fin b × X) (Fin r × Y) (WireValue I F))
+    (B : Matrix (Fin r × Y) (Fin b × X) (WireValue I F)) :
     Builds (entries A ∪ entries B)
       (R * cost + 4 * R * (b * r) * (Fintype.card X * Fintype.card Y) +
         2 * R * (b * b) * Fintype.card X ^ 2) (entries (A * B)) := by
@@ -676,14 +563,14 @@ private theorem builds_block_step {F : Type u} [Field F] {I X Y : Type}
     mono_source (builds_encode_left terms A s) Set.subset_union_left
   have hM (s : Fin R) : Builds start _ (entries (M s)) :=
     mono_source (builds_encode_right terms B s) Set.subset_union_right
-  have he := both (family hL) (family hM)
+  have he := Builds.union (Builds.iUnion hL) (Builds.iUnion hM)
   have hr (s : Fin R) : Builds enc cost (entries (P s)) := by
     apply mono_source (ih (L s) (M s))
     rintro f (hf | hf)
     · exact Or.inl (Set.mem_iUnion.mpr ⟨s, hf⟩)
     · exact Or.inr (Set.mem_iUnion.mpr ⟨s, hf⟩)
   have hd := builds_decode terms P
-  have hall := seq he (seq (family hr) hd)
+  have hall := Builds.trans he (Builds.trans (Builds.iUnion hr) hd)
   change Builds start _ (entries (decode terms P)) at hall
   rw [show decode terms P = A * B from decoded_product_eq terms ht A B] at hall
   convert hall using 1
@@ -694,15 +581,15 @@ private theorem builds_recursive_product {F : Type u} [Field F] {I : Type}
     (b r R : ℕ)
     (terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b))
     (ht : ∀ a c d, matrixMultiplicationTensor F b r b a c d = ∑ s, (terms s).eval a c d)
-    (t : ℕ) (A : Matrix (Index b t) (Index r t) (Value I F))
-    (B : Matrix (Index r t) (Index b t) (Value I F)) :
+    (t : ℕ) (A : Matrix (Index b t) (Index r t) (WireValue I F))
+    (B : Matrix (Index r t) (Index b t) (WireValue I F)) :
     Builds (entries A ∪ entries B) (recursiveCost b r R t) (entries (A * B)) := by
   classical
   induction t with
   | zero =>
-    have h := one_gate .mul (Set.mem_union_left (entries B) (entry A () ()))
+    have h := Builds.act .mul (Set.mem_union_left (entries B) (entry A () ()))
       (Set.mem_union_right (entries A) (entry B () ()))
-    apply weaken h (by rfl)
+    apply Builds.mono h (by rfl)
     rintro _ ⟨⟨⟨⟩, ⟨⟩⟩, rfl⟩
     change (∑ j : Unit, A () j * B j ()) = A () () * B () ()
     simp
@@ -715,7 +602,7 @@ private theorem builds_recursive_product {F : Type u} [Field F] {I : Type}
     · rfl
 
 private theorem entries_reindex {F : Type u} {I J K J' K' : Type}
-    (A : Matrix J K (Value I F)) (e : J' ≃ J) (f : K' ≃ K) :
+    (A : Matrix J K (WireValue I F)) (e : J' ≃ J) (f : K' ≃ K) :
     entries (A.submatrix e f) = entries A := by
   apply Set.Subset.antisymm
   · rintro _ ⟨⟨i, j⟩, rfl⟩
@@ -728,35 +615,20 @@ private theorem builds_product_of_card {F : Type u} [Field F] {I J K : Type}
     (terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b))
     (ht : ∀ a c d, matrixMultiplicationTensor F b r b a c d = ∑ s, (terms s).eval a c d)
     (hJ : Fintype.card J = b ^ t) (hK : Fintype.card K = r ^ t)
-    (A : Matrix J K (Value I F)) (B : Matrix K J (Value I F)) :
+    (A : Matrix J K (WireValue I F)) (B : Matrix K J (WireValue I F)) :
     Builds (entries A ∪ entries B) (recursiveCost b r R t) (entries (A * B)) := by
   let e : Index b t ≃ J := Fintype.equivOfCardEq ((index_card b t).trans hJ.symm)
   let f : Index r t ≃ K := Fintype.equivOfCardEq ((index_card r t).trans hK.symm)
   simpa only [Matrix.submatrix_mul_equiv, entries_reindex] using
     builds_recursive_product b r R terms ht t (A.submatrix e f) (B.submatrix f e)
 
-private theorem to_circuit {F : Type u} [Field F] {I O : Type}
-    (p : Tape I F) (out : O → Value I F) (hout : ∀ o, out o ∈ wires p) :
-    ∃ c : ArithmeticCircuit F I O, c.size = p.size ∧ ∀ x o, c.evaluate x o = out o x := by
-  choose gates hg using p.valid
-  choose outputs ho using hout
-  let c : ArithmeticCircuit F I O := ⟨p.size, fun i => gates i i.isLt, outputs⟩
-  refine ⟨c, rfl, fun x o => ?_⟩
-  have node (i : ℕ) (hi : i < p.size) : c.evaluateNode x ⟨i, hi⟩ = p.value i x := by
-    induction i using Nat.strong_induction_on with
-    | ind i ih =>
-      rw [ArithmeticCircuit.evaluateNode.eq_1]
-      exact (congrArg ((gates i hi).evaluate x)
-        (funext fun j => ih j j.isLt (j.isLt.trans hi))).trans (hg i hi x)
-  exact (congrArg ((outputs o).evaluate x) (funext fun j => node j j.isLt)).trans (ho o x)
-
 private theorem padded_wires {F : Type u} [Field F] {I J K J' K' : Type}
-    (p : Tape I F) (A : Matrix J K (Value I F)) (ha : ∀ i j, A i j ∈ wires p) :
+    (p : GateTape I F) (A : Matrix J K (WireValue I F)) (ha : ∀ i j, A i j ∈ wires p) :
     entries (Matrix.fromBlocks A (0 : Matrix J K' _) (0 : Matrix J' K _) 0) ⊆ wires p := by
   rintro _ ⟨⟨i, j⟩, rfl⟩
   cases i <;> cases j
   · exact ha _ _
-  all_goals exact wires_const p 0
+  all_goals exact constant_mem_wires p 0
 
 private theorem padded_circuit {F : Type u} [Field F] (b r R t n q : ℕ)
     (terms : Fin R → RankOneTrilinearTerm F (Fin b × Fin r) (Fin r × Fin b) (Fin b × Fin b))
@@ -765,23 +637,23 @@ private theorem padded_circuit {F : Type u} [Field F] (b r R t n q : ℕ)
     ∃ c : MatrixArithmeticCircuit F n q n, IsMatrixMultiplication c ∧
       c.size ≤ recursiveCost b r R t := by
   let I := (Fin n × Fin q) ⊕ (Fin q × Fin n)
-  let L : Matrix (Fin n) (Fin q) (Value I F) := fun i j x => x (.inl (i, j))
-  let M : Matrix (Fin q) (Fin n) (Value I F) := fun j l x => x (.inr (j, l))
+  let L : Matrix (Fin n) (Fin q) (WireValue I F) := fun i j x => x (.inl (i, j))
+  let M : Matrix (Fin q) (Fin n) (WireValue I F) := fun j l x => x (.inr (j, l))
   let a := b ^ t - n
   let d := r ^ t - q
-  let LL : Matrix (Fin n ⊕ Fin a) (Fin q ⊕ Fin d) (Value I F) := Matrix.fromBlocks L 0 0 0
-  let MM : Matrix (Fin q ⊕ Fin d) (Fin n ⊕ Fin a) (Value I F) := Matrix.fromBlocks M 0 0 0
+  let LL : Matrix (Fin n ⊕ Fin a) (Fin q ⊕ Fin d) (WireValue I F) := Matrix.fromBlocks L 0 0 0
+  let MM : Matrix (Fin q ⊕ Fin d) (Fin n ⊕ Fin a) (WireValue I F) := Matrix.fromBlocks M 0 0 0
   have hJ : Fintype.card (Fin n ⊕ Fin a) = b ^ t := by simp [a, hn]
   have hK : Fintype.card (Fin q ⊕ Fin d) = r ^ t := by simp [d, hq]
-  let empty : Tape I F := ⟨0, 0, fun _ hi => (Nat.not_lt_zero _ hi).elim⟩
+  let empty : GateTape I F := ⟨0, 0, fun _ hi => (Nat.not_lt_zero _ hi).elim⟩
   have start : entries LL ∪ entries MM ⊆ wires empty := Set.union_subset
-    (padded_wires empty L fun i j => wires_input empty (.inl (i, j)))
-    (padded_wires empty M fun j l => wires_input empty (.inr (j, l)))
+    (padded_wires empty L fun i j => input_mem_wires empty (.inl (i, j)))
+    (padded_wires empty M fun j l => input_mem_wires empty (.inr (j, l)))
   obtain ⟨p, hp, _, hout⟩ := builds_product_of_card b r R t terms ht hJ hK LL MM empty start
   have out (ij : Fin n × Fin n) : (L * M) ij.1 ij.2 ∈ wires p := by
     have h := hout (entry (LL * MM) (.inl ij.1) (.inl ij.2))
     simpa [LL, MM, Matrix.fromBlocks_multiply] using h
-  obtain ⟨c, hs, hc⟩ := to_circuit p _ out
+  obtain ⟨c, hs, hc⟩ := exists_arithmeticCircuit p _ out
   refine ⟨c, ?_, hs.le.trans (by simpa [empty] using hp)⟩
   intro A B i j
   have hh := hc (matrixInput A B) (i, j)
@@ -1052,8 +924,8 @@ private def coordinateCost (J : Type) [Fintype J] : ℕ :=
 
 -- The gate simulation uses only the structure constants of one fixed K-basis of E.
 private theorem builds_coordinate_op {K E : Type*} {J I : Type} [Field K] [Field E] [Algebra K E]
-    [Fintype J] (B : Module.Basis J K E) (op : Op)
-    (p : Tape I K) (f g : (I → K) → E)
+    [Fintype J] (B : Module.Basis J K E) (op : BinOp)
+    (p : GateTape I K) (f g : (I → K) → E)
     (hf : ∀ i, (fun x => B.coord i (f x)) ∈ wires p)
     (hg : ∀ i, (fun x => B.coord i (g x)) ∈ wires p) :
     Builds (wires p) (coordinateCost J) (Set.range fun i : J => fun x =>
@@ -1061,28 +933,28 @@ private theorem builds_coordinate_op {K E : Type*} {J I : Type} [Field K] [Field
   classical
   cases op with
   | add =>
-    apply weaken _ (Nat.le_add_right _ _) Set.Subset.rfl
-    simpa only [map_add, Op.act, Pi.add_def, Set.iUnion_singleton_eq_range,
+    apply Builds.mono _ (Nat.le_add_right _ _) Set.Subset.rfl
+    simpa only [map_add, BinOp.act, Pi.add_def, Set.iUnion_singleton_eq_range,
       Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one] using
-      family (fun i : J => one_gate .add (hf i) (hg i))
+      Builds.iUnion (fun i : J => Builds.act .add (hf i) (hg i))
   | sub =>
-    apply weaken _ (Nat.le_add_right _ _) Set.Subset.rfl
-    simpa only [map_sub, Op.act, Pi.sub_def, Set.iUnion_singleton_eq_range,
+    apply Builds.mono _ (Nat.le_add_right _ _) Set.Subset.rfl
+    simpa only [map_sub, BinOp.act, Pi.sub_def, Set.iUnion_singleton_eq_range,
       Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one] using
-      family (fun i : J => one_gate .sub (hf i) (hg i))
+      Builds.iUnion (fun i : J => Builds.act .sub (hf i) (hg i))
   | mul =>
-    let z (il : J × J) : Value I K := fun x => B.coord il.1 (f x) * B.coord il.2 (g x)
+    let z (il : J × J) : WireValue I K := fun x => B.coord il.1 (f x) * B.coord il.2 (g x)
     have hp : Builds (wires p) (Fintype.card (J × J)) (Set.range z) := by
       simpa only [Set.iUnion_singleton_eq_range, Finset.sum_const, Finset.card_univ, smul_eq_mul,
-        mul_one, Op.act, Pi.mul_def, z] using
-        family (fun il : J × J => one_gate .mul (hf il.1) (hg il.2))
+        mul_one, BinOp.act, Pi.mul_def, z] using
+        Builds.iUnion (fun il : J × J => Builds.act .mul (hf il.1) (hg il.2))
     have hl (j : J) := builds_linear (fun il : J × J => B.coord j (B il.1 * B il.2))
       z (Set.mem_range_self (f := z))
     have hs : Builds (Set.range z) (Fintype.card J * (2 * Fintype.card (J × J)))
         (Set.range fun j : J => ∑ il, B.coord j (B il.1 * B il.2) • z il) := by
       simpa only [Set.iUnion_singleton_eq_range, Finset.sum_const, Finset.card_univ, smul_eq_mul]
-        using family hl
-    refine weaken (seq hp hs) (Nat.le_add_left _ _) ?_
+        using Builds.iUnion hl
+    refine Builds.mono (Builds.trans hp hs) (Nat.le_add_left _ _) ?_
     rintro _ ⟨j, rfl⟩
     refine ⟨j, funext fun x => ?_⟩
     simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, z] using
@@ -1097,18 +969,18 @@ private theorem coordinate_algebraMap {K E : Type*} {J : Type} [Field K] [Field 
 
 private theorem coordinate_operand_mem {K E : Type*} {I J : Type} [Field K] [Field E]
     [Algebra K E] (B : Module.Basis J K E) (j : J) (hj : B j = 1)
-    (p : Tape I K) {n : ℕ} (vals : (I → K) → Fin n → E)
+    (p : GateTape I K) {n : ℕ} (vals : (I → K) → Fin n → E)
     (hvals : ∀ v i, (fun x => B.coord i (vals x v)) ∈ wires p)
     (a : ArithmeticOperand E I n) (i : J) :
     (fun x => B.coord i (a.evaluate (algebraMap K E ∘ x) (vals x))) ∈ wires p := by
   classical
   cases a with
-  | constant z => exact wires_const p (B.coord i z)
+  | constant z => exact constant_mem_wires p (B.coord i z)
   | input a =>
     simp only [ArithmeticOperand.evaluate, Function.comp_apply, coordinate_algebraMap B j hj]
     by_cases h : j = i
-    · simpa only [h, ↓reduceIte] using wires_input p a
-    · simpa only [h, ↓reduceIte] using wires_const p 0
+    · simpa only [h, ↓reduceIte] using input_mem_wires p a
+    · simpa only [h, ↓reduceIte] using constant_mem_wires p 0
   | node v => exact hvals v i
 
 -- Induct over the original circuit's topological order, retaining every previously computed
@@ -1119,7 +991,7 @@ private theorem simulate_circuit {K E : Type*} {I O J : Type} [Field K] [Field E
     ∃ d : ArithmeticCircuit K I O, d.size ≤ coordinateCost J * c.size ∧
       ∀ x o, d.evaluate x o = B.coord j (c.evaluate (algebraMap K E ∘ x) o) := by
   let node (i : Fin c.size) (x : I → K) := c.evaluateNode (algebraMap K E ∘ x) i
-  have tape (n : ℕ) (hn : n ≤ c.size) : ∃ p : Tape I K, p.size ≤ coordinateCost J * n ∧
+  have tape (n : ℕ) (hn : n ≤ c.size) : ∃ p : GateTape I K, p.size ≤ coordinateCost J * n ∧
       ∀ (i : Fin c.size), i.val < n → ∀ l, (fun x => B.coord l (node i x)) ∈ wires p := by
     induction n with
     | zero => exact ⟨⟨0, 0, fun _ h => (Nat.not_lt_zero _ h).elim⟩, by simp,
@@ -1155,7 +1027,8 @@ private theorem simulate_circuit {K E : Type*} {I O J : Type} [Field K] [Field E
           subst v
           exact hout (Set.mem_range_self l)
   obtain ⟨p, hp, hnodes⟩ := tape c.size le_rfl
-  obtain ⟨d, hs, hd⟩ := to_circuit p (fun o x => B.coord j (c.evaluate (algebraMap K E ∘ x) o))
+  obtain ⟨d, hs, hd⟩ := exists_arithmeticCircuit p
+    (fun o x => B.coord j (c.evaluate (algebraMap K E ∘ x) o))
     (fun o => coordinate_operand_mem B j hj p (fun x v => node v x)
       (fun v l => hnodes v v.isLt l) (c.output o) j)
   exact ⟨d, hs.le.trans hp, hd⟩
