@@ -42,12 +42,18 @@ open Finset
 open Complex (I)
 open MathlibExt.Analysis.Calculus.DividedDifference
 
-/-- **Block offset.** $T = 2^{t+10}$. -/
+/-- **Block offset.** $T = 2^{t+10}$.
+
+Source: Balister et al., *Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020),
+Section 3 (the offset $T$, defined after Lemma 3.2). -/
 def rsShift (t : ℕ) : ℕ := 2 ^ (t + 10)
 
 /-- **Normalization.** $\sigma_t = \sqrt{2^{t+1}}$, the bound on $|P_t|$ and $|Q_t|$ on the unit
 circle, where $P_t$ and $Q_t$ are the Rudin–Shapiro polynomials, given by $P_0 = Q_0 = 1$,
-$P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and $Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
+$P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and $Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$.
+
+Source: Balister et al., *Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020),
+Section 3 (the factor $2^{-(t+1)/2}$ in the definitions of $\alpha$ and $\beta$). -/
 noncomputable def rsNorm (t : ℕ) : ℝ := √(2 ^ (t + 1))
 
 /-- **Positivity of $T$.** $0 < T$ for $T = 2^{t+10}$. -/
@@ -66,7 +72,9 @@ private noncomputable def wPt (t : ℕ) (x : ℝ) : ℂ := Complex.exp (((x / rs
 private theorem norm_wPt (t : ℕ) (x : ℝ) : ‖wPt t x‖ = 1 := Complex.norm_exp_ofReal_mul_I _
 
 /-- **Exponential term.** For complex $c$, real $\omega$ and $x$, and a natural number $m$, the
-value $c\,(i\omega)^m e^{i\omega x}$, the $m$-th derivative of $x \mapsto c\,e^{i\omega x}$. -/
+value $c\,(i\omega)^m e^{i\omega x}$, the $m$-th derivative of $x \mapsto c\,e^{i\omega x}$.
+
+Source: defined here. -/
 noncomputable def trigTerm (c : ℂ) (ω : ℝ) (m : ℕ) (x : ℝ) : ℂ :=
   c * ((ω : ℂ) * I) ^ m * Complex.exp ((ω : ℂ) * x * I)
 
@@ -89,7 +97,10 @@ $$H^{(m)}(x) = \sigma_t^{-1} \sum_{k < 2^t} \big(p_t(k)\,(i\omega_k)^m e^{i\omeg
 with $\omega_k = 1 + k/T$, $\omega'_k = 2 + k/T$, $T = 2^{t+10}$ and $\sigma_t = \sqrt{2^{t+1}}$;
 here $p_t(k)$ and $q_t(k)$ are the coefficients of $z^k$ in the Rudin–Shapiro polynomials $P_t$ and
 $Q_t$, given by $P_0 = Q_0 = 1$, $P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and
-$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. For $m = 0$ this is the function $H$. -/
+$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. For $m = 0$ this is the function $H$.
+
+Source: a form of the function $H$ of Balister et al., *Flat Littlewood polynomials exist*,
+Ann. of Math. 192 (2020), Section 3 (for $m = 0$), with its $m$-th derivatives defined here. -/
 noncomputable def hFun (t m : ℕ) (x : ℝ) : ℂ :=
   ((rsNorm t : ℂ))⁻¹ * ∑ k ∈ range (2 ^ t),
     (trigTerm (rsP t k) (1 + (k : ℝ) / (rsShift t : ℝ)) m x +
@@ -114,7 +125,9 @@ $$H^{(m)}(x) = \sigma_t^{-1} \sum_{k < 2^t} \big(p_t(k)\,(i\omega_k)^m e^{i\omeg
 with $\omega_k = 1 + k/T$, $\omega'_k = 2 + k/T$, $T = 2^{t+10}$ and $\sigma_t = \sqrt{2^{t+1}}$;
 here $p_t(k)$ and $q_t(k)$ are the coefficients of $z^k$ in the Rudin–Shapiro polynomials $P_t$ and
 $Q_t$, given by $P_0 = Q_0 = 1$, $P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and
-$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
+$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$.
+
+Source: defined here. -/
 noncomputable def fRe (t m : ℕ) (x : ℝ) : ℝ := (hFun t m x).re
 
 /-- **Derivative of $\operatorname{Re} H^{(m)}$.** The derivative of `fRe t m` is

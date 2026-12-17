@@ -60,12 +60,18 @@ def rsCoeff : ℕ → ℕ → ℤ × ℤ
 
 /-- **Coefficients of $P_s$.** The coefficient $p_s(k)$ of $z^k$ in $P_s$, where $P_s$ and $Q_s$ are
 the Rudin–Shapiro polynomials, given by $P_0 = Q_0 = 1$, $P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and
-$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
+$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$.
+
+Source: Balister et al., *Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020),
+Definition 3.1 (the coefficients of $P_s$). -/
 def rsP (s k : ℕ) : ℤ := (rsCoeff s k).1
 
 /-- **Coefficients of $Q_s$.** The coefficient $q_s(k)$ of $z^k$ in $Q_s$, where $P_s$ and $Q_s$ are
 the Rudin–Shapiro polynomials, given by $P_0 = Q_0 = 1$, $P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and
-$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
+$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$.
+
+Source: Balister et al., *Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020),
+Definition 3.1 (the coefficients of $Q_s$). -/
 def rsQ (s k : ℕ) : ℤ := (rsCoeff s k).2
 
 /-- **First coefficients.** $p_0(0) = 1$. -/
@@ -134,7 +140,10 @@ theorem rsP_eq_of_le {s s' k : ℕ} (h : k < 2 ^ s) (hs : s ≤ s') : rsP s' k =
 
 /-- **Rudin–Shapiro sequence.** The sequence $r_k = p_k(k)$, where $p_s(k)$ is the coefficient of
 $z^k$ in $P_s$, and $P_s$ and $Q_s$ are the Rudin–Shapiro polynomials, given by $P_0 = Q_0 = 1$,
-$P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and $Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
+$P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and $Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$.
+
+Source: Balister et al., *Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020),
+Section 3, the polynomials $P_{<n}$ before Lemma 3.2 (their coefficients). -/
 def rsSeq (k : ℕ) : ℤ := rsP k k
 
 /-- **Rudin–Shapiro sequence and $P_s$.** $r_k = p_s(k)$ for $k < 2^s$, where $p_s(k)$ is the
@@ -156,13 +165,17 @@ theorem rsSeq_pm_one (k : ℕ) : rsSeq k = 1 ∨ rsSeq k = -1 :=
 /-- **Derivative sums of $P_s$.** $D^j P_s(z) = \sum_{k < 2^s} (ik)^j p_s(k) z^k$ for complex $z$,
 where $p_s(k)$ and $q_s(k)$ are the coefficients of $z^k$ in the Rudin–Shapiro polynomials $P_s$ and
 $Q_s$, given by $P_0 = Q_0 = 1$, $P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and
-$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
+$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$.
+
+Source: defined here. -/
 def rsDP (s j : ℕ) (z : ℂ) : ℂ := ∑ k ∈ range (2 ^ s), ((k : ℂ) * I) ^ j * rsP s k * z ^ k
 
 /-- **Derivative sums of $Q_s$.** $D^j Q_s(z) = \sum_{k < 2^s} (ik)^j q_s(k) z^k$ for complex $z$,
 where $p_s(k)$ and $q_s(k)$ are the coefficients of $z^k$ in the Rudin–Shapiro polynomials $P_s$ and
 $Q_s$, given by $P_0 = Q_0 = 1$, $P_{s+1}(z) = P_s(z) + z^{2^s} Q_s(z)$ and
-$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$. -/
+$Q_{s+1}(z) = P_s(z) - z^{2^s} Q_s(z)$.
+
+Source: defined here. -/
 def rsDQ (s j : ℕ) (z : ℂ) : ℂ := ∑ k ∈ range (2 ^ s), ((k : ℂ) * I) ^ j * rsQ s k * z ^ k
 
 /-- **$P_s$ as a sum.** $D^0 P_s(z) = \sum_{k < 2^s} p_s(k) z^k$, where

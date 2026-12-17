@@ -39,9 +39,9 @@ $$G(\theta_0) = \sum_i \alpha_i \int_{I_i}
 
 where $D_n(\varphi) = 2\sum_{j < n} \cos((2j+1)\varphi)$.
 
-Source: a form of the renormalized sum $\tilde g_\alpha(\theta_0)$ in the proof of Balister et al.,
-*Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020), Lemma 5.6, written with the kernel
-$D_n$ of Observation 5.7 and with real weights $\alpha_i$ in place of signs. -/
+Source: a form of the renormalized sum $\tilde s_\alpha(\theta_0)$ in the proof of Balister et al.,
+*Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020), Lemma 5.6, equation (14), written
+with the kernel $D_n$ of Observation 5.7 and with real weights $\alpha_i$ in place of signs. -/
 noncomputable def kernelSum (F : BadFamily n) (α : Fin F.N → ℝ) (θ₀ : ℝ) : ℝ :=
   ∑ i, α i * ∫ θ in ((F.a i : ℝ) * π / n)..((F.b i : ℝ) * π / n),
     (oddKernel n (θ - θ₀) - oddKernel n (θ + θ₀))
