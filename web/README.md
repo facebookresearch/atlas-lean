@@ -4,6 +4,28 @@ The website of [ATLAS](https://github.com/facebookresearch/atlas-lean): the home
 all Maths, the search and Use ATLAS, Contribute, and, when the Research section is on, the open problems and the
 publications. It is a [Docusaurus](https://docusaurus.io/) 2 site.
 
+## Reading the graph
+
+An arrow points **from a prerequisite to what uses it**. In **Navigation → Display**, turn on **Syllabus** for a
+sparse overview and **Edges** for the selection and the links between result cards. Both switches start off.
+
+For example, open **Mathematical Physics → Fluid mechanics** and zoom in until you can see **Rotational fluid motion**
+and **Thin-airfoil theory**. The Blasius theorem in Thin-airfoil theory uses the complex velocity potential in
+Rotational fluid motion. That contributes to the grey arrow **Rotational fluid motion → Thin-airfoil theory**.
+Select Thin-airfoil theory: the same arrow turns blue. Open it and zoom back out: the blue arrow still replaces
+that grey one while the two parts are visible. Turning Edges off leaves the Syllabus overview.
+
+- **Grey between parts:** Syllabus summarises links between children of the same open part. Thicker means more
+  links; a dashed arrow means all of them are proof-only. For a pair linked both ways it keeps the stronger
+  direction (ties use the part IDs). It keeps at most three prerequisites per child, each weighing at least a
+  quarter of the strongest. It breaks cycles and drops shortcuts (A → C when A → B → C remains) and crowded
+  routes. Zooming out can hide routes or close a group.
+- **Blue between parts:** the selected part shows up to eight neighbours in each direction, ranked by the number
+  of distinct results in the other part. This can reveal a link omitted from the overview, or leave a grey link
+  outside the top eight. Links to the same closed tile combine in each direction; links inside it disappear.
+- **Between result cards:** dashed arrows mean proof-only dependencies. Selecting a result hides the overview
+  between parts and highlights its links, including faint shortcuts within its own part.
+
 ## Build
 
     npm ci

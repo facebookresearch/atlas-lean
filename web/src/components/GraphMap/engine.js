@@ -479,8 +479,8 @@ export default function createGraphMap(host, options) {
   // focusPart pins the view's part (the pinned title, the empty-stage hint) to a part the reader went to (ROOT for the
   // whole graph) until they move the map themselves; then it follows the part that fills the view.
   // picked: a part chosen with one click, shown where it is with its neighbours (a second click goes inside).
-  // opened: the part a second click went inside, whose arrows show whenever the view is in it (viewPart), until the next
-  // navigation; closing a local graph opened from it brings it back.
+  // opened: the part a second click went inside. It stays selected when zooming back out, until the next navigation;
+  // closing a local graph opened from it brings it back.
   // links: the shown part's neighbours by role (uses, used-by, both); linkHover: the neighbour under the pointer in the panel.
   // local: the result whose local graph replaces the map on the stage, with its level, view and layout, and the map's
   // camera and selection from before it opened, which Escape restores.
@@ -1040,7 +1040,8 @@ export default function createGraphMap(host, options) {
   function drawPartRoutes(record, arrowed) {
     // The slack keeps them at the part's fit, where opening it lands, whatever the rounding.
     if (state.selected || camera.k * (1 + 1e-9) < record.routeZoom) return;
-    var picked = state.picked, own = picked || (state.opened && viewPart() === part(state.opened) ? state.opened : null);
+    // Opening keeps the selection even when zooming out puts the parent in view. Match drawLinks' source.
+    var picked = state.picked, own = selId();
     function titleOf(id) { var p = part(id); return plain(p ? p.summary.title : id); }
     record.routes.forEach(function (route) {
       var mine = route.from === own ? "used-by:" + route.to : route.to === own ? "uses:" + route.from : null;
