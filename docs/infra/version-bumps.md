@@ -5,8 +5,8 @@ that all four have tagged.
 
 A bump touches many files, so `main` keeps conflicting with it, and new code on
 `main` keeps failing on the new toolchain. No saved build matches the new pins
-(`ci.yml` keys its cache on `lean-toolchain` and `lake-manifest.json`): the
-v4.36.0 bump's only complete CI build took 316 minutes, against a 360-minute
+(`ci.yml` keys its cache on `lean-toolchain` and `lake-manifest.json`), so a
+bump's first CI build is cold and can come close to the build's 360-minute
 limit.
 
 ## When
@@ -87,25 +87,14 @@ draft, or hold a change request on it, until step 6.
      Re-run the bump's own CI once a warm-up reports `Saved`: without it, that
      run is a cold build of several hours.
 
-6. **Land it.** Land it right after a merge of `main` whose required checks
-   passed, at a quiet hour (11:00 to 13:00 UTC has the fewest landings), through
-   the current route ([How PRs merge](merging.md#how-prs-merge)). If GitHub's
-   merge queue is in use, queue it at the front with `enqueuePullRequest`
-   (`jump: true`, `expectedHeadOid` set to the head you checked), which needs
-   the "Jump to the front of the queue" permission; jumping restarts every
-   build behind it, so only bumps jump. If `main` conflicts with the bump
-   before it lands, go back to step 4.
+6. **Land it** in a maintainers' batch
+   ([How PRs merge](merging.md#how-prs-merge)), right after a merge of `main`
+   whose required checks passed. If `main` conflicts with the bump before it
+   lands, go back to step 4.
 
-7. **After it merges,** dispatch Blueprint Pages on `main` once, so that later
-   runs find the Mathlib graph saved for the new pins:
-
-   ```sh
-   gh workflow run blueprint-pages.yml --repo facebookresearch/atlas-lean --ref main
-   ```
-
-   Pull requests that fail on the new toolchain wait until their authors merge
-   `main` and fix them. Post the common fixes on the bump pull request so they
-   are easy to find.
+7. **After it merges,** pull requests that fail on the new toolchain wait
+   until their authors merge `main` and fix them. Post the common fixes on the
+   bump pull request so they are easy to find.
 
 ## Contributors and agents
 
@@ -114,6 +103,4 @@ build its head in a separate worktree. Once it has merged, merge `main` into
 your branch and copy that build's `.lake` into your worktree
 (`cp -a --reflink=auto`), so only what changed gets rebuilt. A pull request
 whose CI ran before the bump merged has not been tested on the new toolchain:
-merge `main` into it and let CI run before it lands. The
-[atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md#after-a-lean-or-mathlib-bump)
-skill gives the queue's rules after a bump.
+merge `main` into it and let CI run before it lands.

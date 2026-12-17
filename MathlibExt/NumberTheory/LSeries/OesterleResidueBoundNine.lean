@@ -131,11 +131,6 @@ private theorem sq_add_eight_le {L : ℝ} (hL : 0 ≤ L) : (L + 8) ^ 2 ≤ 64 * 
   have h := Real.quadratic_le_exp_of_nonneg (show 0 ≤ L / 2 by linarith)
   nlinarith [sq_nonneg L]
 
--- `2t ≤ e^t` for `t ≥ 0`.
-private theorem two_mul_le_exp {t : ℝ} (ht : 0 ≤ t) : 2 * t ≤ Real.exp t := by
-  have h := Real.quadratic_le_exp_of_nonneg ht
-  nlinarith [sq_nonneg (t - 1)]
-
 end OesterleResidueBoundNine
 
 open OesterleResidueBoundNine
@@ -226,7 +221,7 @@ theorem mellinInv_div_sub_one_sq_mul_inv_sub_half_pow_three {σ : ℝ} (hσ : 1 
     have hsx : √x = Real.exp (Real.log x / 2) := by
       rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos hx]; ring_nf
     have h8 := sq_add_eight_le hL
-    have h2 := two_mul_le_exp (show 0 ≤ ε * Real.log x by positivity)
+    have h2 := Real.two_mul_le_exp (x := ε * Real.log x)
     have hex : 0 < Real.exp (Real.log x / 2) := Real.exp_pos _
     have hxe : Real.exp (Real.log x / 2) * Real.exp (Real.log x / 2) = x := by
       rw [← Real.exp_add, show Real.log x / 2 + Real.log x / 2 = Real.log x by ring,

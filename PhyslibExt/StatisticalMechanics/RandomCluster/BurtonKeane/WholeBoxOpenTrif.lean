@@ -204,7 +204,7 @@ lemma bc58_disjointRouting_of_originTrifModification {n : ℕ}
   exact ⟨G, a₁, a₂, a₃, hne, ⟨he1.1, he2.1, he3.1⟩, ⟨hi1, hi2, hi3⟩, hsep⟩
 
 lemma bc58_hroute_of_originTrifModification
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ)
     (hmod : ∀ n : ℕ, bc58_OriginTrifModification d n) :
     ∀ n : ℕ, 0 < μ (threeMeetBox d n) →

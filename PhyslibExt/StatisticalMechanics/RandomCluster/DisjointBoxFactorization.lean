@@ -74,7 +74,7 @@ lemma dgf_disjoint_product_dom_doubleCap {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) 
       (∑ ρ, A.indicator (fun _ => (1 : ℝ)) ρ * condBcProb G C' p q F ψ ρ) ≤ α)
     (hBcap : (∑ ρ, B.indicator (fun _ => (1 : ℝ)) ρ * bcProb G C p q ρ) ≤ β) :
     (∑ ρ, (A ∩ B).indicator (fun _ => (1 : ℝ)) ρ * bcProb G C p q ρ) ≤ α * β := by
-  have hAB := bcProb_disjoint_product_dom_wired G C hp hp1 hq C' hCC' hA hB hα hAcap
+  have hAB := bcProb_disjoint_product_dom_wired G C hp hp1 hq C' hCC' hA hB hAcap
   exact hAB.trans (mul_le_mul_of_nonneg_left hBcap hα)
 
 lemma dgf_boxMultiOpen_dependsOnOutside (M : ℕ) (F : Finset (Sym2 (boxVerts d M)))
