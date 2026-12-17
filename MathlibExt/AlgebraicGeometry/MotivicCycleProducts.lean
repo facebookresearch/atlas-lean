@@ -111,11 +111,8 @@ def shuffleFirst {a b : ℕ} (s : Shuffle a b) : ⦋a + b⦌ ⟶ ⦋a⦌ :=
   SimplexCategory.mkHom
     { toFun := fun i => ⟨(Finset.univ.filter fun j : Fin a =>
         (s.val (Fin.castAdd b j)).val < i.val).card, by
-        have h := Finset.card_le_card (Finset.filter_subset
-          (fun j : Fin a => (s.val (Fin.castAdd b j)).val < i.val)
-            Finset.univ)
-        simp only [Finset.card_univ, Fintype.card_fin] at h
-        omega⟩
+        apply Nat.lt_succ_of_le
+        apply card_finset_fin_le⟩
       monotone' := by
         intro i j hij
         change (Finset.univ.filter (fun x : Fin a =>
@@ -123,8 +120,8 @@ def shuffleFirst {a b : ℕ} (s : Shuffle a b) : ⦋a + b⦌ ⟶ ⦋a⦌ :=
           (Finset.univ.filter (fun x : Fin a =>
             (s.val (Fin.castAdd b x)).val < j.val)).card
         apply Finset.card_le_card
-        intro x hx
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
+        apply Finset.monotone_filter_right
+        intro _ _ hx
         exact lt_of_lt_of_le hx hij }
 
 /-- Second shuffle surjection: count second-block steps before this vertex. -/
@@ -132,11 +129,8 @@ def shuffleSecond {a b : ℕ} (s : Shuffle a b) : ⦋a + b⦌ ⟶ ⦋b⦌ :=
   SimplexCategory.mkHom
     { toFun := fun i => ⟨(Finset.univ.filter fun j : Fin b =>
         (s.val (Fin.natAdd a j)).val < i.val).card, by
-        have h := Finset.card_le_card (Finset.filter_subset
-          (fun j : Fin b => (s.val (Fin.natAdd a j)).val < i.val)
-            Finset.univ)
-        simp only [Finset.card_univ, Fintype.card_fin] at h
-        omega⟩
+        apply Nat.lt_succ_of_le
+        apply card_finset_fin_le⟩
       monotone' := by
         intro i j hij
         change (Finset.univ.filter (fun x : Fin b =>
@@ -144,8 +138,8 @@ def shuffleSecond {a b : ℕ} (s : Shuffle a b) : ⦋a + b⦌ ⟶ ⦋b⦌ :=
           (Finset.univ.filter (fun x : Fin b =>
             (s.val (Fin.natAdd a x)).val < j.val)).card
         apply Finset.card_le_card
-        intro x hx
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
+        apply Finset.monotone_filter_right
+        intro _ _ hx
         exact lt_of_lt_of_le hx hij }
 
 /-- The literal degreewise sheaf tensor bifunctor. -/
