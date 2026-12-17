@@ -28,17 +28,22 @@ identifying the pair-of-pants product on symplectic cohomology with the Chas–S
 
 ## Proof depends on
 
+
 - [Canonical symplectic structure on a cotangent bundle](../linear-and-local-symplectic-geometry/canonical-symplectic-structure-on-cotangent-bundle.md)
 - [Wrapped Floer cohomology via quadratic Hamiltonians and direct limits](../exact-and-wrapped-fukaya-categories/wrapped-floer-cohomology-and-continuation-direct-limit.md)
 - [Symplectic cohomology of a Liouville domain](../exact-and-wrapped-fukaya-categories/symplectic-cohomology-of-a-liouville-domain.md)
+- [Lagrangian action of a quadratic mechanical Hamiltonian](quadratic-cotangent-lagrangian-action.md)
+- [Sharp action bound for a cotangent lift](quadratic-cotangent-action-bound.md)
+- [Hybrid moduli space for the cotangent Morse–Floer comparison](cotangent-morse-floer-hybrid-space.md)
+- [Action rigidity for periodic hybrid trajectories](periodic-hybrid-action-rigidity.md)
 
 ## Expansion
 
-An expansion of the Abbondandolo–Schwarz isomorphisms breaks into:
+The quadratic Legendre transform and action bound give the variational comparison. The half-strip and half-cylinder spaces specify the hybrid boundary problem, and periodic action rigidity identifies the only possible trajectory at the diagonal action level. The remaining steps are:
 
-- **Legendre transform and quadratic energy functional:** relating the symplectic action functional of $H(q, p) = \frac{1}{2}|p|_g^2 + V(t, q)$ to the Riemannian energy functional $E(\gamma) = \int_0^1 (\frac{1}{2}|\dot\gamma|_g^2 - V(t, \gamma))\,dt$ on the Hilbert manifold $W^{1,2}([0, 1], Q)$ of paths/loops;
-- **Hybrid moduli spaces of half-strips / half-cylinders:** defining the Abbondandolo–Schwarz chain map from the Morse complex of $E$ to the Floer complex of $H$ by counting perturbed pseudoholomorphic half-strips (resp. half-cylinders) coupled to negative gradient flowlines of $E$;
-- **Action filtration triangularity and ring isomorphism:** showing the hybrid map is upper-triangular with diagonal $\pm 1$ in the action filtration (hence an isomorphism) and matches Pontryagin / Chas–Sullivan products via pair-of-pants / triangle degenerations, incorporating the $w_2(Q)$ orientation twist (Kragh 2013; Abbondandolo–Schwarz 2014 corrigendum).
+- **Hybrid chain map:** Verify the generator and grading correspondence, then establish transversality, compactness, coherent orientations, and the breaking and gluing identities that make the signed counts into chain maps in both boundary settings.
+- **Action-filtration isomorphism:** Establish the fixed-end version of diagonal rigidity and the regularity of stationary solutions in both settings. Show that the resulting signed matrices are triangular in the action ordering with diagonal entries $\pm1$, and justify inversion using finiteness below each action bound.
+- **Products and the orientation twist:** Prove that the triangle and pair-of-pants comparisons, via the respective moduli-space degenerations or cobordisms, identify the Pontryagin and Chas–Sullivan products. Identify the quadratic Floer models with the wrapped and symplectic cohomology groups in the stated gradings. Account for the integral signs associated with $w_2(Q)$, including the background class $b=\pi^*w_2(Q)$ and the transgressed local system in the trivial-background based-loop comparison.
 
 ## Sources
 
