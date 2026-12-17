@@ -19,11 +19,19 @@ None.
 
 ## Proof depends on
 
+
 - [Dynamic-rescaling nonlinear stability and blow-up theorem for the Hou–Luo model](../../../fixed-point-theory/radii-polynomial-and-pde-cap/cap-nonlinear-stability-to-finite-time-blowup-bootstrap.md)
+- [Stationary residual of a rescaled Hou–Luo profile](hou-luo-stationary-residual.md)
+- [Singular weight pair for the Hou–Luo perturbation energy](hou-luo-singular-weight-pair.md)
+- [Local weighted-energy identity for the Hou–Luo density derivative](hou-luo-density-local-energy-identity.md)
+- [Centered Hilbert-transform identity for odd vorticity](hou-luo-hilbert-centering.md)
 
 ## Expansion
 
-A complete expansion splits this theorem into: (1) construction of the semi-analytic plus compactly supported numerical approximate self-similar profile $(\bar{\omega}, \bar{\theta}_x)$ with interval-arithmetic verified $L^2$-weighted residual; (2) interval-verified sharp pointwise bounds on $\bar{c}_l x + \bar{u}(x) \ge 0.49 x$ ($x \ge 0$) and singular weights extracting local damping; (3) rigorous Hilbert-transform commutator and nonlocal cancellation inequalities closing linear stability; and (4) weighted-energy nonlinear stability and contraction in dynamic rescaling variables proving uniqueness of $(\theta_\infty, \omega_\infty)$, the bound $|\lambda - 2.99870| \le 6 \times 10^{-5}$, and finite-time blow-up.
+1. Construct the approximate profile $(\bar\omega,\bar\theta_x)$ by combining a semi-analytic tail with a compactly supported numerical correction, and certify its residual in the weighted $L^2$ norm by interval arithmetic. The stationary residual page defines the errors to be bounded.
+2. Certify $\bar c_l x+\bar u(x)\ge 0.49x$ for every $x\ge 0$, and prove the local damping inequalities for the verified profile and chosen singular weights. The weight and density energy pages give the weight formulas and the local density coefficient, but not its quantitative bound or the corresponding vorticity damping estimate.
+3. Prove the quantitative weighted Hilbert-transform commutator bounds and the remaining nonlocal cancellation inequalities that close linear stability. The centered Hilbert-transform identity gives the exact cancellation at the origin but no weighted norm bound.
+4. Establish the model-specific weighted nonlinear energy estimates and contraction in dynamic rescaling variables. Use them to prove convergence and uniqueness of $(\theta_\infty,\omega_\infty)$ in the small energy ball, the bound $|\lambda-2.99870|\le 6\times10^{-5}$, and finite-time blow-up in physical time. The sharp Hölder threshold also requires estimates for the physical density.
 
 ## Sources
 
