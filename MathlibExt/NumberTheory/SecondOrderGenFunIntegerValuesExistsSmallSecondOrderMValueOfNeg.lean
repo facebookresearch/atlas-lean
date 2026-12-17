@@ -37,42 +37,6 @@ Article 25.8.3, Lemma 9 (`jis-2025-25.8.3-lem-9`).
 
 namespace MetaMathlibExt
 
-/-- A rational number whose square is an integer is an integer. -/
-private theorem exists_intCast_eq_of_sq_eq {x : ℚ} {n : ℤ} (h : x ^ 2 = n) :
-    ∃ z : ℤ, x = z := by
-  have hden : x.den = 1 := by
-    have := congrArg Rat.den h
-    rw [Rat.den_pow, Rat.den_intCast] at this
-    simpa using this
-  exact ⟨x.num, (Rat.intCast_num_of_den_eq_one hden).symm⟩
-
-/-- An integer value of the generating function at `u / v` makes `M(u, v)` an integer. -/
-private theorem exists_mValue_eq_intCast {a b p u v : ℤ} (hv : v ≠ 0)
-    (h : ∃ z : ℤ, secondOrderGenValue a b p ((u : ℚ) / v) = z) :
-    ∃ z : ℤ, secondOrderMValue a b p u v = z := by
-  obtain ⟨k, hk⟩ := h
-  have hvq : (v : ℚ) ≠ 0 := by exact_mod_cast hv
-  by_cases hD : (v : ℚ) ^ 2 - p * u * v - u ^ 2 = 0
-  · exact ⟨0, by simp [secondOrderMValue, hD]⟩
-  have hδ : 1 - p * ((u : ℚ) / v) - ((u : ℚ) / v) ^ 2 ≠ 0 := by
-    have heq : 1 - p * ((u : ℚ) / v) - ((u : ℚ) / v) ^ 2 =
-        ((v : ℚ) ^ 2 - p * u * v - u ^ 2) / v ^ 2 := by field_simp
-    rw [heq]
-    exact div_ne_zero hD (pow_ne_zero 2 hvq)
-  have hval : secondOrderGenValue a b p ((u : ℚ) / v) =
-      v * (a * v - a * p * u + b * u) / (v ^ 2 - p * u * v - u ^ 2) := by
-    unfold secondOrderGenValue
-    rw [div_eq_div_iff hδ hD]
-    field_simp
-  apply exists_intCast_eq_of_sq_eq (n := (k * p + b - a * p) ^ 2 - 4 * k * (a - k))
-  push_cast
-  rw [← hk, hval]
-  unfold secondOrderMValue
-  generalize hDdef : (v : ℚ) ^ 2 - p * u * v - u ^ 2 = D at hD ⊢
-  field_simp
-  rw [← hDdef]
-  ring
-
 /-- An integer recurrence with negative quadratic invariant has a term satisfying
 `(q - 2) * μ n ^ 2 ≤ -E`. -/
 private theorem exists_sq_le {q E : ℤ} (hq : 2 < q) (hE : E < 0) (μ : ℤ → ℤ)
@@ -176,14 +140,14 @@ public theorem exists_small_secondOrderMValue_of_neg (a b p : ℤ) (hp : p ≠ 0
     push_cast
     exact h
   have hm0 : ∃ z : ℤ, secondOrderMValue a b p (A 0) (A (0 + 1)) = z :=
-    exists_mValue_eq_intCast hs hint
+    exists_secondOrderMValue_eq_intCast hs hint
   have hm1 : ∃ z : ℤ, secondOrderMValue a b p (A 1) (A (1 + 1)) = z := by
     have h2 : A (1 + 1) = p * s + r := rfl
     have hne : p * s + r ≠ 0 := h2 ▸ hnz (1 + 1)
     have hnb := (secondOrderGenValue_neighbors_integer a b p hp r s (hnz 0) hs
       (by rwa [add_comm]) hrs hint).1
     rw [h2]
-    refine exists_mValue_eq_intCast hne ?_
+    refine exists_secondOrderMValue_eq_intCast hne ?_
     push_cast
     rwa [add_comm]
   have hint_all (n : ℤ) : ∃ z : ℤ, secondOrderMValue a b p (A n) (A (n + 1)) = z := by
