@@ -41,47 +41,85 @@ variable (R : Type u) [Ring R] (M : ModuleCat.{max u v} Rᵐᵒᵖ)
 def principalLeftTorOneIso (a : R) (ha : IsRightRegular a) :
     (((ModuleCat.BalancedTensor.groupBifunctor R).obj M).leftDerived 1).obj
         (leftQuotient.{u, v} R a) ≅ annihilatorGroup Rᵐᵒᵖ (op a) M := by
-  letI : Projective (leftSequence.{u, v} R a).X₁ := by
+  let F := (ModuleCat.BalancedTensor.groupBifunctor R).obj M
+  let S := leftSequence.{u, v} R a
+  let hS := leftSequence_shortExact R a ha
+  let A : AddCommGrpCat.{max u v} := coefficientGroup Rᵐᵒᵖ M
+  let e₁ : F.obj S.X₁ ≅ A := regularLeftTensorUnitIso R M
+  let e₂ : F.obj S.X₂ ≅ A := regularLeftTensorUnitIso R M
+  let d : A ⟶ A := AddCommGrpCat.ofHom (coefficientAction Rᵐᵒᵖ (op a) M)
+  have he : F.map S.f ≫ e₂.hom = e₁.hom ≫ d := by
+    change F.map (leftDifferential.{u, v} R a) ≫
+        (regularLeftTensorUnitIso R M).hom =
+      (regularLeftTensorUnitIso R M).hom ≫
+        AddCommGrpCat.ofHom (coefficientAction Rᵐᵒᵖ (op a) M)
+    exact regularLeftTensorUnitIso_differential R M a
+  letI : Projective S.X₁ := by
     change Projective (leftRegular.{u, v} R)
     infer_instance
-  letI : Projective (leftSequence.{u, v} R a).X₂ := by
+  letI : Projective S.X₂ := by
     change Projective (leftRegular.{u, v} R)
     infer_instance
-  exact projectivePresentationFirstDerivedKernelIso
-      ((ModuleCat.BalancedTensor.groupBifunctor R).obj M)
-      (leftSequence.{u, v} R a) (leftSequence_shortExact R a ha) ≪≫
-    kernel.mapIso (((ModuleCat.BalancedTensor.groupBifunctor R).obj M).map
-        (leftDifferential.{u, v} R a))
-      (AddCommGrpCat.ofHom (coefficientAction Rᵐᵒᵖ (op a) M))
-      (regularLeftTensorUnitIso R M) (regularLeftTensorUnitIso R M)
-      (regularLeftTensorUnitIso_differential R M a) ≪≫
-    AddCommGrpCat.kernelIsoKer (AddCommGrpCat.ofHom (coefficientAction Rᵐᵒᵖ (op a) M))
+  exact projectivePresentationFirstDerivedKernelIso F S hS ≪≫
+    kernel.mapIso (F.map S.f) d e₁ e₂ he ≪≫ AddCommGrpCat.kernelIsoKer d
 
 /-- The scalar annihilator reader is the original native connecting map. -/
 @[reassoc]
 theorem principalLeftTorOneIso_hom_inclusion (a : R) (ha : IsRightRegular a) :
     (principalLeftTorOneIso R M a ha).hom ≫ annihilatorInclusion Rᵐᵒᵖ M (op a) =
-      LDdelta ((ModuleCat.BalancedTensor.groupBifunctor R).obj M) 0 (leftSequence R a)
+      LDdelta ((ModuleCat.BalancedTensor.groupBifunctor R).obj M) 0 (leftSequence.{u, v} R a)
         (leftSequence_shortExact R a ha) ≫
           ((ModuleCat.BalancedTensor.groupBifunctor R).obj M).fromLeftDerivedZero.app
             (leftRegular.{u, v} R) ≫ (regularLeftTensorUnitIso R M).hom := by
-  letI : Projective (leftSequence.{u, v} R a).X₁ := by
+  let F := (ModuleCat.BalancedTensor.groupBifunctor R).obj M
+  let S := leftSequence.{u, v} R a
+  let hS := leftSequence_shortExact R a ha
+  let A : AddCommGrpCat.{max u v} := coefficientGroup Rᵐᵒᵖ M
+  let e₁ : F.obj S.X₁ ≅ A := regularLeftTensorUnitIso R M
+  let e₂ : F.obj S.X₂ ≅ A := regularLeftTensorUnitIso R M
+  let d : A ⟶ A := AddCommGrpCat.ofHom (coefficientAction Rᵐᵒᵖ (op a) M)
+  have he : F.map S.f ≫ e₂.hom = e₁.hom ≫ d := by
+    change F.map (leftDifferential.{u, v} R a) ≫
+        (regularLeftTensorUnitIso R M).hom =
+      (regularLeftTensorUnitIso R M).hom ≫
+        AddCommGrpCat.ofHom (coefficientAction Rᵐᵒᵖ (op a) M)
+    exact regularLeftTensorUnitIso_differential R M a
+  letI : Projective S.X₁ := by
     change Projective (leftRegular.{u, v} R)
     infer_instance
-  letI : Projective (leftSequence.{u, v} R a).X₂ := by
+  letI : Projective S.X₂ := by
     change Projective (leftRegular.{u, v} R)
     infer_instance
-  simp only [principalLeftTorOneIso, Iso.trans_hom, Category.assoc,
-    annihilatorInclusion, AddCommGrpCat.kernelIsoKer_hom_comp_subtype,
-    kernel.mapIso_hom, kernel.map, kernel.lift_ι, kernel.lift_ι_assoc,
-    projectivePresentationFirstDerivedKernelIso_hom_ι_assoc,
-    projectivePresentationDelta, Category.assoc]
+  let P := projectivePresentationFirstDerivedKernelIso F S hS
+  let B := kernel.mapIso (F.map S.f) d e₁ e₂ he
+  let C := AddCommGrpCat.kernelIsoKer d
+  have hC : C.hom ≫ annihilatorInclusion Rᵐᵒᵖ M (op a) = kernel.ι d := by
+    simpa only [C, d, annihilatorInclusion] using
+      AddCommGrpCat.kernelIsoKer_hom_comp_subtype d
+  have hB : B.hom ≫ kernel.ι d = kernel.ι (F.map S.f) ≫ e₁.hom := by
+    simp only [B, kernel.mapIso_hom, kernel.map, kernel.lift_ι]
+  have hP : P.hom ≫ kernel.ι (F.map S.f) = projectivePresentationDelta F S hS :=
+    projectivePresentationFirstDerivedKernelIso_hom_ι F S hS
+  change (P ≪≫ B ≪≫ C).hom ≫ annihilatorInclusion Rᵐᵒᵖ M (op a) =
+    LDdelta F 0 S hS ≫ F.fromLeftDerivedZero.app S.X₁ ≫ e₁.hom
+  calc
+    _ = P.hom ≫ B.hom ≫ C.hom ≫ annihilatorInclusion Rᵐᵒᵖ M (op a) := by
+      simp only [Iso.trans_hom, Category.assoc]
+    _ = P.hom ≫ B.hom ≫ kernel.ι d :=
+      congrArg (fun f => P.hom ≫ B.hom ≫ f) hC
+    _ = P.hom ≫ kernel.ι (F.map S.f) ≫ e₁.hom :=
+      congrArg (fun f => P.hom ≫ f) hB
+    _ = (P.hom ≫ kernel.ι (F.map S.f)) ≫ e₁.hom :=
+      (Category.assoc _ _ _).symm
+    _ = projectivePresentationDelta F S hS ≫ e₁.hom :=
+      congrArg (fun f => f ≫ e₁.hom) hP
+    _ = _ := by simp only [projectivePresentationDelta, Category.assoc]
 
 /-- The inverse annihilator class has the same original connecting reader. -/
 @[reassoc]
 theorem principalLeftTorOneIso_inv_connecting (a : R) (ha : IsRightRegular a) :
     (principalLeftTorOneIso R M a ha).inv ≫
-        LDdelta ((ModuleCat.BalancedTensor.groupBifunctor R).obj M) 0 (leftSequence R a)
+        LDdelta ((ModuleCat.BalancedTensor.groupBifunctor R).obj M) 0 (leftSequence.{u, v} R a)
           (leftSequence_shortExact R a ha) ≫
             ((ModuleCat.BalancedTensor.groupBifunctor R).obj M).fromLeftDerivedZero.app
               (leftRegular.{u, v} R) ≫ (regularLeftTensorUnitIso R M).hom =
@@ -103,9 +141,15 @@ def principalLeftTorOneClass (a : R) (ha : IsRightRegular a)
 /-- The actual class reads as its original annihilated coefficient. -/
 theorem principalLeftTorOneClass_read (a : R) (ha : IsRightRegular a)
     (m : M) (hm : op a • m = 0) :
-    (principalLeftTorOneIso R M a ha).hom (principalLeftTorOneClass R M a ha m hm) =
-      ⟨m, hm⟩ :=
-  ConcreteCategory.congr_hom (principalLeftTorOneIso R M a ha).inv_hom_id ⟨m, hm⟩
+    (principalLeftTorOneIso R M a ha).hom.hom
+        (principalLeftTorOneClass R M a ha m hm) = ⟨m, hm⟩ := by
+  let A := annihilatorGroup Rᵐᵒᵖ (op a) M
+  let e := principalLeftTorOneIso R M a ha
+  let x : A := ⟨m, hm⟩
+  have h := congrArg (fun f : A ⟶ A => f.hom x) e.inv_hom_id
+  change e.hom.hom (e.inv.hom x) = x at h
+  change e.hom.hom (e.inv.hom x) = x
+  exact h
 
 /-- Every nonzero original annihilated coefficient has a nonzero native class. -/
 theorem principalLeftTorOneClass_ne_zero (a : R) (ha : IsRightRegular a)
@@ -193,7 +237,7 @@ theorem principalLeftTorOneIso_coefficient (a : R) (ha : IsRightRegular a)
             ((ModuleCat.BalancedTensor.groupBifunctor R).obj M) S hS ≫ f) hu
       _ = _ := (Category.assoc _ _ _).symm
   apply (cancel_mono (annihilatorInclusion Rᵐᵒᵖ M' (op a))).1
-  simpa only [Category.assoc, principalLeftTorOneIso_hom_inclusion,
+  simpa only [Category.assoc, S, hS, α, principalLeftTorOneIso_hom_inclusion,
     principalLeftTorOneIso_hom_inclusion_assoc, annihilatorInclusion_naturality,
     projectivePresentationDelta] using hc
 
@@ -218,7 +262,7 @@ theorem principalLeftTorOneClass_coefficient (a : R) (ha : IsRightRegular a)
 /-- The actual unit-normalized connecting arrow reads an original annihilator class. -/
 theorem principalLeftTorOneClass_connecting (a : R) (ha : IsRightRegular a)
     (m : M) (hm : op a • m = 0) :
-    (LDdelta ((ModuleCat.BalancedTensor.groupBifunctor R).obj M) 0 (leftSequence R a)
+    (LDdelta ((ModuleCat.BalancedTensor.groupBifunctor R).obj M) 0 (leftSequence.{u, v} R a)
       (leftSequence_shortExact R a ha) ≫
         ((ModuleCat.BalancedTensor.groupBifunctor R).obj M).fromLeftDerivedZero.app
           (leftRegular.{u, v} R) ≫ (regularLeftTensorUnitIso R M).hom)
