@@ -33,4 +33,4 @@ None.
 
 ## Sources
 
-- Russell Impagliazzo, Valentine Kabanets and Antonina Kolokolova, "An Axiomatic Approach to Algebrization", *Proceedings of the 41st ACM Symposium on Theory of Computing (STOC 2009)*, 2009, https://doi.org/10.1145/1536414.1536509 (Definitions 2.1 and 2.2, Theorems 2.3, 2.4, 3.1 and 3.2, Section 2).
+- Russell Impagliazzo, Valentine Kabanets and Antonina Kolokolova, "An Axiomatic Approach to Algebrization", *Proceedings of the 41st ACM Symposium on Theory of Computing (STOC 2009)*, 2009, https://doi.org/10.1145/1536414.1536509 (Definitions 2.1 and 2.2 and Theorems 2.3 and 2.4, Section 2; Theorems 3.1 and 3.2, Section 3).
