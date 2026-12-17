@@ -104,21 +104,8 @@ private noncomputable def compositionSum (w : ℕ → ℂ) (n : ℕ) : ℂ :=
   ∑ c : Composition n, (c.blocks.map w).prod
 
 private lemma compositionSeries (w : ℕ → ℂ) :
-    mk (compositionSum w) = 1 + X * (mk (fun j => w (j + 1)) * mk (compositionSum w)) := by
-  ext n
-  cases n with
-  | zero => simp [compositionSum, (Composition.blocks_eq_nil _).mpr rfl, composition_card]
-  | succ n =>
-    rw [map_add, coeff_succ_X_mul, coeff_mk, coeff_one, ite_eq_right (Nat.succ_ne_zero _),
-      zero_add, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-        (fun i j => coeff i (mk fun k => w (k + 1)) * coeff j (mk (compositionSum w)))]
-    simp only [coeff_mk]
-    unfold compositionSum
-    rw [Composition.sum_univ_succ n (fun l => (l.map w).prod),
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun c _ => by simp only [List.map_cons, List.prod_cons]
+    mk (compositionSum w) = 1 + X * (mk (fun j => w (j + 1)) * mk (compositionSum w)) :=
+  Composition.mk_sum_blocks_map_prod w
 
 private def blockWeight (q d e : ℂ) (j : ℕ) : ℂ := ((q + e) * j - e) * d ^ (j - 1)
 

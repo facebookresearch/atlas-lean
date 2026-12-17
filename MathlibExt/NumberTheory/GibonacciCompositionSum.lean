@@ -70,15 +70,8 @@ private lemma compositionSum_succ (w : ℕ → ℂ) (n : ℕ) :
   exact Finset.sum_congr rfl fun c _ => by simp only [List.map_cons, List.prod_cons]
 
 private lemma compositionSeries (w : ℕ → ℂ) :
-    mk (compositionSum w) = 1 + X * (mk (fun j => w (j + 1)) * mk (compositionSum w)) := by
-  ext n
-  cases n with
-  | zero => simp [compositionSum_zero]
-  | succ n =>
-    rw [map_add, coeff_succ_X_mul, coeff_mk, coeff_one, ite_eq_right (Nat.succ_ne_zero _),
-      zero_add, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-        (fun i j => coeff i (mk fun k => w (k + 1)) * coeff j (mk (compositionSum w)))]
-    simpa only [coeff_mk] using compositionSum_succ w n
+    mk (compositionSum w) = 1 + X * (mk (fun j => w (j + 1)) * mk (compositionSum w)) :=
+  Composition.mk_sum_blocks_map_prod w
 
 private def weight (a D x : ℂ) (j : ℕ) : ℂ := (D * j + a) * x ^ (j - 1)
 

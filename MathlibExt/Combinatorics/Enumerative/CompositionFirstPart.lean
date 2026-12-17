@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Combinatorics.Enumerative.Composition
 public import Mathlib.Data.Finset.NatAntidiagonal
+public import Mathlib.RingTheory.PowerSeries.Basic
 
 /-!
 # Sums over compositions by their first part
@@ -32,7 +33,7 @@ variable {M : Type*} [AddCommMonoid M]
 
 /-- A sum over the compositions of `0` is the value at the empty composition. -/
 theorem sum_univ_zero (f : List ℕ → M) : ∑ c : Composition 0, f c.blocks = f [] := by
-  simp [(Composition.blocks_eq_nil _).mpr rfl, composition_card, one_nsmul]
+  simp [(Composition.blocks_eq_nil _).mpr rfl, composition_card]
 
 /-- Remove the first part `a + 1` of a composition. -/
 private def tailComp {m k : ℕ} (a : ℕ) (c : Composition m) (ha : c.blocks.headI = a + 1)
@@ -112,5 +113,22 @@ theorem sum_univ_succ (n : ℕ) (f : List ℕ → M) :
     simp only [tailComp, hct, List.tail_cons]
     congr 2
     omega
+
+/-- **Generating function of weighted compositions.** For a weight `w : ℕ → R` in a commutative
+semiring, the power series `C` whose `n`-th coefficient is `∑ c ⊨ n, ∏ b ∈ c, w b` satisfies
+`C = 1 + X * (W * C)`, where `W` is the power series whose `j`-th coefficient is `w (j + 1)`. -/
+theorem mk_sum_blocks_map_prod {R : Type*} [CommSemiring R] (w : ℕ → R) :
+    PowerSeries.mk (fun n => ∑ c : Composition n, (c.blocks.map w).prod) =
+      1 + PowerSeries.X * (PowerSeries.mk (fun j => w (j + 1)) *
+        PowerSeries.mk (fun n => ∑ c : Composition n, (c.blocks.map w).prod)) := by
+  ext n
+  cases n with
+  | zero => simp [(Composition.blocks_eq_nil _).mpr rfl, composition_card]
+  | succ n =>
+    have h := sum_univ_succ n (fun l : List ℕ => (l.map w).prod)
+    rw [PowerSeries.coeff_mk, h, map_add, PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero n),
+      zero_add, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_mul]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    simp only [PowerSeries.coeff_mk, List.map_cons, List.prod_cons, Finset.mul_sum]
 
 end Composition
