@@ -565,8 +565,8 @@
      {"slug": "solid-and-spherical", "title": "Solid and spherical geometry", "description": "Solid angles and convex polyhedra in space, and geometry on the sphere.", "subfields": [{"slug": "spherical-geometry", "title": "Geometry on the sphere", "description": "Start with spherical distance and the isometries of the sphere. The later articles treat spherical triangles, their trigonometry and area, and distances under stereographic projection."}]},
      {"slug": "isometries-and-symmetry", "title": "Isometries and crystallographic groups", "description": "Distance-preserving maps of Euclidean space, their classification, and discrete symmetry groups such as wallpaper and space groups.", "subfields": [{"slug": "discrete-symmetry", "title": "Discrete groups and crystallography", "description": "Begin with discrete groups of Euclidean isometries and their planar examples. The later articles treat translation lattices, the Bieberbach theorems and the role of point groups in crystal elasticity."}]}
     ]},
-    {"slug": "polygon-geometry", "title": "Polygon geometry", "description": "Polygons in affine and Euclidean spaces: quadrilaterals, cyclic polygons and figures erected on polygon sides.", "msc": ["51M04", "52B05"], "subfields": [
-     {"slug": "polygons", "title": "Polygons and quadrilaterals", "description": "Theorems about quadrilaterals, cyclic polygons and squares erected on polygon sides."}
+    {"slug": "polygon-geometry", "title": "Polygon geometry", "description": "Polygons described by cyclically indexed vertices, the geometry of quadrilaterals, and reflected paths in polygonal rooms.", "msc": ["51M04", "52B05"], "subfields": [
+     {"slug": "polygons", "title": "Euclidean polygon geometry", "description": "Metric and affine identities for quadrilaterals in Euclidean spaces, circle and square constructions, and reflection in planar polygonal rooms. The last topic allows any number of sides at least three.", "msc": ["51M04"]}
     ]},
     {"slug": "convex-geometry", "title": "Convex geometry", "description": "Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theorems, partitions, sections, valuations and linear optimization over polyhedra.", "msc": ["52A20", "52A35", "52A21", "52A40", "90C05"], "subfields": [
      {"slug": "convex-spaces", "title": "Convex spaces", "description": "Convex spaces, which admit finite weighted averages whose weights form a standard simplex."},
@@ -19858,7 +19858,7 @@
   "MathlibExt/Geometry/Euclidean/BorsukNumber": {"to": "Geometry/discrete-geometry", "title": "Borsuk's conjecture"},
   "MathlibExt/Geometry/Euclidean/BrahmaguptaArea": {"to": "Geometry/polygon-geometry/polygons", "title": "Brahmagupta's formula"},
   "MathlibExt/Geometry/Euclidean/BrahmaguptaOrthodiagonal": {"to": "Geometry/polygon-geometry/polygons", "title": "Cyclic quadrilaterals"},
-  "MathlibExt/Geometry/Euclidean/Bretschneider": {"to": "Geometry/polygon-geometry/polygons", "title": "Polygons and quadrilaterals"},
+  "MathlibExt/Geometry/Euclidean/Bretschneider": {"to": "Geometry/polygon-geometry/polygons", "title": "Euclidean polygon geometry"},
   "MathlibExt/Geometry/Euclidean/BrocardPoint": {"to": "Geometry/euclidean-geometry/triangle-geometry/cevians-and-pedal-triangles", "title": "Cevians and isogonal conjugates"},
   "MathlibExt/Geometry/Euclidean/CarnotInradius": {"to": "Geometry/euclidean-geometry/triangle-geometry/triangle-circles", "title": "Signed distances and Carnot’s inradius–circumradius theorem", "folder": "carnot-s-theorem"},
   "MathlibExt/Geometry/Euclidean/CaseyTheorem": {"to": "Geometry/euclidean-geometry/circles-and-conics", "title": "Casey's theorem"},
