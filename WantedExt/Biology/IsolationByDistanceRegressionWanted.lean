@@ -19,28 +19,29 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # Rousset's isolation-by-distance regression
 
-Demes sit at the points of the lattice `ℤ` (a linear habitat) or `ℤ × ℤ` (a two-dimensional
-habitat) at unit spacing, and each holds `N` diploid individuals, that is `2N` genes, so the
-population density is `D = N`. Each generation, every gene descends from a parental gene whose
-deme lies at an offset drawn from a backward dispersal distribution `m`, and mutates to a new
-allele with probability `μ` (infinite alleles). `Q x` is the equilibrium probability that two
-distinct genes in demes differing by `x` are identical by descent, and
-`F_ST(x) = (Q 0 - Q x) / (1 - Q x)`. Rousset (1997) derived, as large-distance approximations,
-that in the limit `μ → 0⁺` the ratio `F_ST / (1 - F_ST)` grows like `r / (4 D σ²)` with the
-distance `r` on a line, and like `log r / (4 π D σ²)` in two dimensions, where `σ²` is the
-axial variance of dispersal.
+Demes sit at the points of the lattice $\mathbb{Z}$ (a linear habitat) or $\mathbb{Z}^2$ (a
+two-dimensional habitat) at unit spacing, and each holds $N$ diploid individuals, that is $2N$
+genes, so the population density is $D = N$. Each generation, every gene descends from a
+parental gene whose deme lies at an offset drawn from a backward dispersal distribution $m$, and
+mutates to a new allele with probability $\mu$ (infinite alleles). $Q(x)$ is the equilibrium
+probability that two distinct genes in demes differing by $x$ are identical by descent, and
+$F_{ST}(x) = (Q(0) - Q(x))/(1 - Q(x))$. Rousset (1997, Equations (7) and (8), p. 1221, and
+pp. 1224–1225) derived, as large-distance approximations, that in the limit $\mu \to 0^+$ the
+ratio $F_{ST}/(1 - F_{ST})$ grows like $r/(4D\sigma^2)$ with the distance $r$ on a line, and
+like $\log r/(4\pi D\sigma^2)$ in two dimensions, where $\sigma^2$ is the axial variance of
+dispersal.
 
 ## Main definitions
 
-* `IsDispersalKernel`: a symmetric dispersal distribution whose lineage displacements reach
+* IsDispersalKernel: a symmetric dispersal distribution whose lineage displacements reach
   every deme.
-* `IsEquilibriumIdentity`: Malécot's equilibrium recursion for identity by descent, written
+* IsEquilibriumIdentity: Malécot's equilibrium recursion for identity by descent, written
   with the one-generation transition of the displacement between two gene lineages.
 
 ## Main statements
 
-* `fstRatio_isolation_by_distance`: the low-mutation limit of `F_ST / (1 - F_ST)` is
-  asymptotic to `r / (4 D σ²)` in one dimension and to `log r / (4 π D σ²)` in two.
+* fstRatio_isolation_by_distance: the low-mutation limit of $F_{ST}/(1 - F_{ST})$ is
+  asymptotic to $r/(4D\sigma^2)$ in one dimension and to $\log r/(4\pi D\sigma^2)$ in two.
 
 ## References
 
@@ -48,7 +49,7 @@ axial variance of dispersal.
   isolation by distance*, Genetics 145 (1997), 1219–1228,
   https://doi.org/10.1093/genetics/145.4.1219.
 * F. Rousset, *Genetic Structure and Selection in Subdivided Populations*, Monographs in
-  Population Biology 40, Princeton University Press, Princeton, 2004.
+  Population Biology 40, Princeton University Press, Princeton, 2004 (not read; unverified).
 -/
 
 @[expose] public section
@@ -69,10 +70,13 @@ $m(y) > 0$ generate $G$ as a group. The last condition says that the displacemen
 gene lineages, each moving each generation by an independent draw from $m$, can reach every
 point of $G$.
 
-Source: defined here; it formalizes the backward dispersal distribution conditions in
-F. Rousset, *Genetic differentiation and estimation of gene flow from F-statistics under
-isolation by distance*, Genetics 145 (1997), 1219–1228,
-https://doi.org/10.1093/genetics/145.4.1219 (not read; unverified). -/
+Source: defined here; it formalizes the dispersal probabilities of F. Rousset, *Genetic
+differentiation and estimation of gene flow from F-statistics under isolation by distance*,
+Genetics 145 (1997), 1219–1228, https://doi.org/10.1093/genetics/145.4.1219 (Appendix,
+Identity by descent, p. 1227, where $m_l$ is the probability that the parent of a gene in deme
+$j$ lived in deme $j + l$), with the symmetry assumed on p. 1220 (symmetric dispersal on a
+line, isotropic dispersal in the plane). The condition that the lineage displacements reach
+every deme is added here. -/
 def IsDispersalKernel (m : G → ℝ) : Prop :=
   (∀ z, 0 ≤ m z) ∧ HasSum m 1 ∧ (∀ z, m (-z) = m z) ∧
     AddSubgroup.closure {w | ∃ x y, 0 < m x ∧ 0 < m y ∧ w = x - y} = ⊤
@@ -93,12 +97,15 @@ demes of their parents differ by $z$ with probability $P(x, z)$, and two genes w
 live in one deme descend from the same parental gene with probability $1/(2N)$. When $m$ is a
 dispersal distribution and $Q$ is bounded, both series converge absolutely.
 
-Source: Malécot's recursion in the form used by F. Rousset, *Genetic differentiation and
-estimation of gene flow from F-statistics under isolation by distance*, Genetics 145 (1997),
-1219–1228, https://doi.org/10.1093/genetics/145.4.1219 (not read; unverified), and by
-F. Rousset, *Genetic Structure and Selection in Subdivided Populations*, Monographs in
-Population Biology 40, Princeton University Press, Princeton, 2004 (not read; unverified).
-The formulation through the lineage-displacement kernel $P$ is defined here. -/
+Source: F. Rousset, *Genetic differentiation and estimation of gene flow from F-statistics
+under isolation by distance*, Genetics 145 (1997), 1219–1228,
+https://doi.org/10.1093/genetics/145.4.1219 (Appendix, Identity by descent, Equation (A1),
+p. 1227), which credits the recursion to Malécot (1951). For $G = \mathbb{Z}$, Equation (A1)
+is the recursion above term by term, with $\theta_j = Q(j)$, $\gamma = (1 - \mu)^2$ (the paper
+writes $u$ for $\mu$) and $z = x + l$; the paper treats the two-dimensional torus in the same
+way through its solution, Equation (A5). The probability $1/(2N)$ for $N$ diploid individuals
+per deme is stated on p. 1220. The boundedness condition and the formulation through the
+lineage-displacement kernel $P$ are defined here. -/
 def IsEquilibriumIdentity (m : G → ℝ) (N : ℕ) (μ : ℝ) (Q : G → ℝ) : Prop :=
   let P : G → G → ℝ := fun x z => ∑' y, m y * m (y + (z - x))
   (∃ C, ∀ x, |Q x| ≤ C) ∧
@@ -125,16 +132,28 @@ are identical by descent.
    $L(x)/\log\lVert x\rVert \to 1/(4\pi D\sigma^2)$ as $x$ leaves every finite set, where
    $\lVert x\rVert$ is the Euclidean length.
 
-The hypothesis $N \ge 1$ is the setting of the sources. With no individuals per deme, the
+The hypothesis $N \ge 1$ is the setting of the source (p. 1220). With no individuals per deme, the
 convention that division by zero gives zero makes the recursion force $Q_\mu = 0$, so both
 sides of each limit would be $0$.
 
 Source: F. Rousset, *Genetic differentiation and estimation of gene flow from F-statistics
 under isolation by distance*, Genetics 145 (1997), 1219–1228,
-https://doi.org/10.1093/genetics/145.4.1219 (not read; unverified); F. Rousset, *Genetic
-Structure and Selection in Subdivided Populations*, Monographs in Population Biology 40,
-Princeton University Press, Princeton, 2004 (not read; unverified). The sources derive these
-slopes as large-distance approximations; they do not prove the exact limits as stated. -/
+https://doi.org/10.1093/genetics/145.4.1219. The ratio $F_\mu(x)$ is the paper's
+$\beta_j = (\theta_0 - \theta_j)/(1 - \theta_j)$ (p. 1220, section on $F_{ST}$ and related
+quantities), written with probabilities of identity by descent; the paper reserves $F_{ST}$
+for the same expression in probabilities of identity in state, which are the same
+probabilities under infinite alleles. On the infinite line and plane, Equations (5) and (6)
+(pp. 1220–1221) approximate $\beta/(1 - \beta)$, and their low-mutation limits, written as
+$C_{ST}/(1 - C_{ST})$ (see Equation (A8), p. 1228), are Equations (7) and (8) (p. 1221):
+$A_1/(4N\sigma) + j/(4N\sigma^2)$ at distance $j$ on the line, and
+$(\ln(r/\sigma) - 0.116 + 2\pi A_2)/(4N\pi\sigma^2)$ at Euclidean distance $r$ in the plane,
+where $A_1$ and $A_2$ are constants of the dispersal distribution. The slope
+$1/(4N\pi\sigma^2)$ in the plane and the density $D = N$ at unit spacing are stated on
+p. 1224, and the inverse slope $4D\sigma^2$ on the line on p. 1225. The paper assumes
+symmetric dispersal on a line and isotropic dispersal in the plane, with $\sigma^2$ the axial
+variance (p. 1220); in the plane the statement assumes only equal axial second moments and no
+covariance. The source derives these slopes as large-distance approximations (Discussion,
+p. 1225); it does not prove the exact limits as stated. -/
 theorem_wanted fstRatio_isolation_by_distance (N : ℕ) (_hN : 1 ≤ N) :
     (∀ (m : ℤ → ℝ) (σ2 : ℝ) (Q : ℝ → ℤ → ℝ), IsDispersalKernel m →
       HasSum (fun z => m z * (z : ℝ) ^ 2) σ2 →
