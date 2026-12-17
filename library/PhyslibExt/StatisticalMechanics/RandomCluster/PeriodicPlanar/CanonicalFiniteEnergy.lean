@@ -83,7 +83,7 @@ lemma PeriodicGraph.bufferedRestrict_setOpen
         (setOpen (P.edgeIncl (P.bufferedRadius N) e) omega) =
       setOpen e (P.bufferedRestrict N omega) := by
   exact Function.update_comp_eq_of_injective omega
-    (P.edgeIncl_injective (P.bufferedRadius N)) e true
+    (Sym2.map.injective Subtype.val_injective) e true
 
 omit [Countable V] in
 lemma PeriodicGraph.bufferedRestrictLE_setClosed
@@ -105,7 +105,7 @@ lemma PeriodicGraph.bufferedRestrict_setClosed
         (setClosed (P.edgeIncl (P.bufferedRadius N) e) omega) =
       setClosed e (P.bufferedRestrict N omega) := by
   exact Function.update_comp_eq_of_injective omega
-    (P.edgeIncl_injective (P.bufferedRadius N)) e false
+    (Sym2.map.injective Subtype.val_injective) e false
 
 /-! ## B. Single-edge bounds in finite volume -/
 
