@@ -90,6 +90,7 @@ if [[ "$scope" == all || "$scope" == preflight ]]; then
   run_check "shell syntax" check_shell_syntax scripts/*.sh scripts/*/*.sh
   run_check "maintenance script regressions" scripts/test_scripts.sh
   run_check "library policy" scripts/checks/check_health.sh
+  run_check "import policy" python3 -I scripts/checks/import_policy.py
   run_check "copyright headers" python3 scripts/check_copyright.py --all
   run_check "new quoted passages" python3 -I scripts/checks/check_quoted_passages.py
 fi

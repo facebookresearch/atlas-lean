@@ -93,24 +93,29 @@ theorem copyChain_joint_eq_commonCause :
     simp_all [copyChainNet, commonCauseNet,
       InterveningVsConditioning.coin_true, InterveningVsConditioning.coin_false]
 
-/-- Under `do(X = false)`, the copy chain forces `Y = false`. -/
-theorem copyChain_intervene_false :
-    ∑ x with x 2 = true, (copyChainNet.intervene 1 false).joint x = 0 := by
+/-- In a three-node network on `Bool`, `P(x 2 = true | do(x 1 = a))` is the sum over `z : Bool` of
+the product of the tables of nodes `0` and `2` evaluated at the assignment `![z, a, true]`. -/
+private lemma sum_intervene_one_eq (b : BayesNet Bool 3) (a : Bool) :
+    ∑ x with x 2 = true, (b.intervene 1 a).joint x =
+      ∑ z : Bool, (b.cpt 0 (b.paVal 0 ![z, a, true])).weights z *
+        (b.cpt 2 (b.paVal 2 ![z, a, true])).weights true := by
   rw [Finset.sum_filter, InterveningVsConditioning.expand8]
   simp_rw [BayesNet.joint_intervene]
   simp_rw [show (univ.erase (1 : Fin 3)) = ({0, 2} : Finset (Fin 3)) from by decide]
   simp_rw [prod_pair (show (0 : Fin 3) ≠ 2 by decide)]
-  simp [copyChainNet, BayesNet.paVal, InterveningVsConditioning.coin_true,
-    InterveningVsConditioning.coin_false]
+  cases a <;> simp
+
+/-- Under `do(X = false)`, the copy chain forces `Y = false`. -/
+theorem copyChain_intervene_false :
+    ∑ x with x 2 = true, (copyChainNet.intervene 1 false).joint x = 0 := by
+  rw [sum_intervene_one_eq]
+  simp [copyChainNet, BayesNet.paVal, InterveningVsConditioning.coin_true]
 
 /-- **Intervening in the common-cause network.** Under the intervention `do(X = false)`, the
 common-cause network has `P(Y = true) = 1 / 2`. -/
 theorem commonCause_intervene_false :
     ∑ x with x 2 = true, (commonCauseNet.intervene 1 false).joint x = 1 / 2 := by
-  rw [Finset.sum_filter, InterveningVsConditioning.expand8]
-  simp_rw [BayesNet.joint_intervene]
-  simp_rw [show (univ.erase (1 : Fin 3)) = ({0, 2} : Finset (Fin 3)) from by decide]
-  simp_rw [prod_pair (show (0 : Fin 3) ≠ 2 by decide)]
+  rw [sum_intervene_one_eq]
   simp [commonCauseNet, BayesNet.paVal, InterveningVsConditioning.coin_true,
     InterveningVsConditioning.coin_false]
 
@@ -155,15 +160,23 @@ noncomputable def kidneyNet : BayesNet Bool 3 where
           InterveningVsConditioning.coin (192 / 263) (by norm_num) (by norm_num)
         else InterveningVsConditioning.coin (27 / 29) (by norm_num) (by norm_num)))
 
+/-- For `a b c : Bool` (large stone, treatment B, success), `kidneyNet.joint ![a, b, c]` is the
+number of the 700 patients with that stone size, treatment and outcome, divided by `700`. -/
+private lemma kidneyNet_joint (a b c : Bool) :
+    kidneyNet.joint ![a, b, c] =
+      (if a then (if b then (if c then 55 else 25) else (if c then 192 else 71))
+        else (if b then (if c then 234 else 36) else (if c then 81 else 6))) / 700 := by
+  rw [BayesNet.joint_eq_prod, Fin.prod_univ_three]
+  cases a <;> cases b <;> cases c <;>
+    simp [kidneyNet, InterveningVsConditioning.coin_true,
+      InterveningVsConditioning.coin_false] <;> norm_num
+
 theorem kidney_aggregate_B :
     (∑ x with x 1 = true ∧ x 2 = true, kidneyNet.joint x) /
       (∑ x with x 1 = true, kidneyNet.joint x) = 289 / 350 := by
   rw [Finset.sum_filter, Finset.sum_filter,
     InterveningVsConditioning.expand8, InterveningVsConditioning.expand8]
-  simp_rw [BayesNet.joint_eq_prod]
-  simp_rw [Fin.prod_univ_three]
-  simp [kidneyNet, InterveningVsConditioning.coin_true,
-    InterveningVsConditioning.coin_false]
+  simp [kidneyNet_joint]
   norm_num
 
 theorem kidney_aggregate_A :
@@ -171,10 +184,7 @@ theorem kidney_aggregate_A :
       (∑ x with x 1 = false, kidneyNet.joint x) = 273 / 350 := by
   rw [Finset.sum_filter, Finset.sum_filter,
     InterveningVsConditioning.expand8, InterveningVsConditioning.expand8]
-  simp_rw [BayesNet.joint_eq_prod]
-  simp_rw [Fin.prod_univ_three]
-  simp [kidneyNet, InterveningVsConditioning.coin_true,
-    InterveningVsConditioning.coin_false]
+  simp [kidneyNet_joint]
   norm_num
 
 theorem kidney_small_A :
@@ -182,10 +192,7 @@ theorem kidney_small_A :
       (∑ x with x 0 = false ∧ x 1 = false, kidneyNet.joint x) = 27 / 29 := by
   rw [Finset.sum_filter, Finset.sum_filter,
     InterveningVsConditioning.expand8, InterveningVsConditioning.expand8]
-  simp_rw [BayesNet.joint_eq_prod]
-  simp_rw [Fin.prod_univ_three]
-  simp [kidneyNet, InterveningVsConditioning.coin_true,
-    InterveningVsConditioning.coin_false]
+  simp [kidneyNet_joint]
   norm_num
 
 theorem kidney_small_B :
@@ -193,10 +200,7 @@ theorem kidney_small_B :
       (∑ x with x 0 = false ∧ x 1 = true, kidneyNet.joint x) = 13 / 15 := by
   rw [Finset.sum_filter, Finset.sum_filter,
     InterveningVsConditioning.expand8, InterveningVsConditioning.expand8]
-  simp_rw [BayesNet.joint_eq_prod]
-  simp_rw [Fin.prod_univ_three]
-  simp [kidneyNet, InterveningVsConditioning.coin_true,
-    InterveningVsConditioning.coin_false]
+  simp [kidneyNet_joint]
   norm_num
 
 theorem kidney_large_A :
@@ -204,10 +208,7 @@ theorem kidney_large_A :
       (∑ x with x 0 = true ∧ x 1 = false, kidneyNet.joint x) = 192 / 263 := by
   rw [Finset.sum_filter, Finset.sum_filter,
     InterveningVsConditioning.expand8, InterveningVsConditioning.expand8]
-  simp_rw [BayesNet.joint_eq_prod]
-  simp_rw [Fin.prod_univ_three]
-  simp [kidneyNet, InterveningVsConditioning.coin_true,
-    InterveningVsConditioning.coin_false]
+  simp [kidneyNet_joint]
   norm_num
 
 theorem kidney_large_B :
@@ -215,10 +216,7 @@ theorem kidney_large_B :
       (∑ x with x 0 = true ∧ x 1 = true, kidneyNet.joint x) = 11 / 16 := by
   rw [Finset.sum_filter, Finset.sum_filter,
     InterveningVsConditioning.expand8, InterveningVsConditioning.expand8]
-  simp_rw [BayesNet.joint_eq_prod]
-  simp_rw [Fin.prod_univ_three]
-  simp [kidneyNet, InterveningVsConditioning.coin_true,
-    InterveningVsConditioning.coin_false]
+  simp [kidneyNet_joint]
   norm_num
 
 /-- **Simpson reversal in the kidney-stone data.** In the three-node Bayesian network encoding the
@@ -258,10 +256,7 @@ success (node `2` true) is $634983/762700 \approx 0.833$. -/
 theorem kidney_intervene_A :
     ∑ x with x 2 = true, (kidneyNet.intervene 1 false).joint x =
       634983 / 762700 := by
-  rw [Finset.sum_filter, InterveningVsConditioning.expand8]
-  simp_rw [BayesNet.joint_intervene]
-  simp_rw [show (univ.erase (1 : Fin 3)) = ({0, 2} : Finset (Fin 3)) from by decide]
-  simp_rw [prod_pair (show (0 : Fin 3) ≠ 2 by decide)]
+  rw [sum_intervene_one_eq]
   simp [kidneyNet, BayesNet.paVal, InterveningVsConditioning.coin_true,
     InterveningVsConditioning.coin_false]
   norm_num
@@ -272,10 +267,7 @@ success (node `2` true) is $6231/8000 \approx 0.779$. -/
 theorem kidney_intervene_B :
     ∑ x with x 2 = true, (kidneyNet.intervene 1 true).joint x =
       6231 / 8000 := by
-  rw [Finset.sum_filter, InterveningVsConditioning.expand8]
-  simp_rw [BayesNet.joint_intervene]
-  simp_rw [show (univ.erase (1 : Fin 3)) = ({0, 2} : Finset (Fin 3)) from by decide]
-  simp_rw [prod_pair (show (0 : Fin 3) ≠ 2 by decide)]
+  rw [sum_intervene_one_eq]
   simp [kidneyNet, BayesNet.paVal, InterveningVsConditioning.coin_true,
     InterveningVsConditioning.coin_false]
   norm_num

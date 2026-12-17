@@ -71,59 +71,51 @@ private theorem exists_mem_Ioo_of_not_pulse (T : ℝ) (hT : 0 < T) {t : ℝ} (ht
   · exact (hp ⟨⌊t / T⌋₊, h0⟩).elim
   · exact h0
 
+/-- For `T > 0`, a function that is right-continuous at every pulse time `nT`, left-continuous at
+every pulse time `(m + 1)T` and differentiable inside every pulse interval `(nT, (n + 1)T)`
+(`n, m : ℕ`) is continuous on `[0, ∞)`. -/
+private theorem continuousOn_Ici_of_pulses (T : ℝ) (hT : 0 < T) {x : ℝ → ℝ}
+    (hright : ∀ n : ℕ, ContinuousWithinAt x (Ici ((n : ℝ) * T)) ((n : ℝ) * T))
+    (hleft : ∀ m : ℕ, ContinuousWithinAt x (Iio (((m : ℝ) + 1) * T)) (((m : ℝ) + 1) * T))
+    (hd : ∀ n : ℕ, ∀ t ∈ Ioo ((n : ℝ) * T) ((n + 1) * T), DifferentiableAt ℝ x t) :
+    ContinuousOn x (Ici 0) := by
+  intro t ht
+  simp only [mem_Ici] at ht
+  rcases eq_or_lt_of_le ht with rfl | hpos
+  · simpa using hright 0
+  · by_cases hp : t ∈ range (fun n : ℕ => (n : ℝ) * T)
+    · obtain ⟨n, hn⟩ := hp
+      subst hn
+      have hnpos : n ≠ 0 := by
+        rintro rfl
+        simp at hpos
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hnpos
+      push_cast
+      have hleft' : ContinuousWithinAt x (Iic (((m : ℝ) + 1) * T)) (((m : ℝ) + 1) * T) :=
+        continuousWithinAt_Iio_iff_Iic.1 (hleft m)
+      have hright' := hright (m + 1)
+      push_cast at hright'
+      have hunion := hleft'.union hright'
+      rw [Iic_union_Ici, continuousWithinAt_univ] at hunion
+      exact hunion.continuousWithinAt
+    · obtain ⟨n, hn⟩ := exists_mem_Ioo_of_not_pulse T hT hpos hp
+      exact (hd n t hn).continuousAt.continuousWithinAt
+
 /-- With `p = 0` the susceptibles are continuous on `[0, ∞)`. -/
 private theorem contOn_S (P : Params) {T : ℝ} (hT : 0 < T) {S I : ℝ → ℝ}
     (h : P.IsSolution T 0 S I) : ContinuousOn S (Ici 0) := by
-  intro t ht
-  simp only [mem_Ici] at ht
-  rcases eq_or_lt_of_le ht with rfl | hpos
-  · simpa using h.right_S 0
-  · by_cases hp : t ∈ range (fun n : ℕ => (n : ℝ) * T)
-    · obtain ⟨n, hn⟩ := hp
-      subst hn
-      have hnpos : n ≠ 0 := by
-        rintro rfl
-        simp at hpos
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hnpos
-      obtain ⟨L, hL, hS⟩ := h.pulse_S m
-      simp only [sub_zero, one_mul] at hS
-      push_cast at hS ⊢
-      rw [← hS] at hL
-      have hleft : ContinuousWithinAt S (Iic (((m : ℝ) + 1) * T)) (((m : ℝ) + 1) * T) :=
-        continuousWithinAt_Iio_iff_Iic.1 hL
-      have hright := h.right_S (m + 1)
-      push_cast at hright
-      have hunion := hleft.union hright
-      rw [Iic_union_Ici, continuousWithinAt_univ] at hunion
-      exact hunion.continuousWithinAt
-    · obtain ⟨n, hn⟩ := exists_mem_Ioo_of_not_pulse T hT hpos hp
-      exact (h.hasDerivAt_S n t hn).continuousAt.continuousWithinAt
+  refine continuousOn_Ici_of_pulses T hT h.right_S (fun m => ?_)
+    (fun n t hn => (h.hasDerivAt_S n t hn).differentiableAt)
+  obtain ⟨L, hL, hS⟩ := h.pulse_S m
+  simp only [sub_zero, one_mul] at hS
+  rw [← hS] at hL
+  exact hL
 
 /-- With `p = 0` the infected are continuous on `[0, ∞)`. -/
 private theorem contOn_I (P : Params) {T : ℝ} (hT : 0 < T) {S I : ℝ → ℝ}
-    (h : P.IsSolution T 0 S I) : ContinuousOn I (Ici 0) := by
-  intro t ht
-  simp only [mem_Ici] at ht
-  rcases eq_or_lt_of_le ht with rfl | hpos
-  · simpa using h.right_I 0
-  · by_cases hp : t ∈ range (fun n : ℕ => (n : ℝ) * T)
-    · obtain ⟨n, hn⟩ := hp
-      subst hn
-      have hnpos : n ≠ 0 := by
-        rintro rfl
-        simp at hpos
-      obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hnpos
-      have hL := h.pulse_I m
-      push_cast at hL ⊢
-      have hleft : ContinuousWithinAt I (Iic (((m : ℝ) + 1) * T)) (((m : ℝ) + 1) * T) :=
-        continuousWithinAt_Iio_iff_Iic.1 hL
-      have hright := h.right_I (m + 1)
-      push_cast at hright
-      have hunion := hleft.union hright
-      rw [Iic_union_Ici, continuousWithinAt_univ] at hunion
-      exact hunion.continuousWithinAt
-    · obtain ⟨n, hn⟩ := exists_mem_Ioo_of_not_pulse T hT hpos hp
-      exact (h.hasDerivAt_I n t hn).continuousAt.continuousWithinAt
+    (h : P.IsSolution T 0 S I) : ContinuousOn I (Ici 0) :=
+  continuousOn_Ici_of_pulses T hT h.right_I h.pulse_I
+    (fun n t hn => (h.hasDerivAt_I n t hn).differentiableAt)
 
 /-- Solution formula for scalar linear equations `x' = a x` on an interval. -/
 private theorem linear_eq {x a : ℝ → ℝ} {l r : ℝ} (hlr : l < r)
@@ -200,36 +192,28 @@ private theorem linear_eq {x a : ℝ → ℝ} {l r : ℝ} (hlr : l < r)
       rw [this]
     · exact hform t ⟨hl, hr⟩
 
-/-- The susceptibles stay positive. -/
-private theorem pos_S (P : Params) {T : ℝ} (hT : 0 < T) {S I : ℝ → ℝ}
-    (h : P.IsSolution T 0 S I) (hS0 : 0 < S 0) {t : ℝ} (ht : 0 ≤ t) : 0 < S t := by
-  have hSc := contOn_S P hT h
-  have hIc := contOn_I P hT h
-  have hstep : ∀ n : ℕ, 0 < S (n * T) →
-      ∀ u ∈ Icc ((n : ℝ) * T) ((n + 1) * T), 0 < S u := by
+/-- A function `x` with `x 0 > 0` that is continuous on `[0, ∞)` and solves `x' = a x` inside
+every pulse interval `(nT, (n + 1)T)`, where `a` is continuous on `[0, ∞)` and `T > 0`, stays
+positive on `[0, ∞)`. -/
+private theorem pos_of_linear_pulses (T : ℝ) (hT : 0 < T) {x a : ℝ → ℝ}
+    (hx : ContinuousOn x (Ici 0)) (ha : ContinuousOn a (Ici 0))
+    (hd : ∀ n : ℕ, ∀ u ∈ Ioo ((n : ℝ) * T) ((n + 1) * T), HasDerivAt x (a u * x u) u)
+    (hx0 : 0 < x 0) {t : ℝ} (ht : 0 ≤ t) : 0 < x t := by
+  have hstep : ∀ n : ℕ, 0 < x (n * T) →
+      ∀ u ∈ Icc ((n : ℝ) * T) ((n + 1) * T), 0 < x u := by
     intro n hn u hu
     have hnl : (n : ℝ) * T < (n + 1) * T := by nlinarith
     have hsub : Icc ((n : ℝ) * T) ((n + 1) * T) ⊆ Ici 0 := by
       intro y hy
       simp only [mem_Ici]
       exact (by positivity : (0 : ℝ) ≤ (n : ℝ) * T).trans hy.1
-    have hScn := hSc.mono hsub
-    have hIcn := hIc.mono hsub
-    have ha : ContinuousOn (fun t => P.A - S t - P.β₀ * I t) (Icc ((n : ℝ) * T) ((n + 1) * T)) :=
-      (continuousOn_const.sub hScn).sub (continuousOn_const.mul hIcn)
-    have hd : ∀ u ∈ Ioo ((n : ℝ) * T) ((n + 1) * T),
-        HasDerivAt S ((P.A - S u - P.β₀ * I u) * S u) u := by
-      intro u hu
-      have hSu := h.hasDerivAt_S n u hu
-      convert hSu using 1
-      ring
-    have hform := linear_eq hnl ha hScn hd hu
+    have hform := linear_eq hnl (ha.mono hsub) (hx.mono hsub) (hd n) hu
     rw [hform]
     exact mul_pos hn (exp_pos _)
-  have hnall : ∀ n : ℕ, 0 < S (n * T) := by
+  have hnall : ∀ n : ℕ, 0 < x (n * T) := by
     intro n
     induction n with
-    | zero => simpa using hS0
+    | zero => simpa using hx0
     | succ k ih =>
       have hmem : ((k + 1 : ℕ) : ℝ) * T ∈ Icc ((k : ℝ) * T) (((k : ℝ) + 1) * T) := by
         push_cast
@@ -238,6 +222,16 @@ private theorem pos_S (P : Params) {T : ℝ} (hT : 0 < T) {S I : ℝ → ℝ}
       exact hstep k ih _ hmem
   have hmem := mem_Ico_floor T hT ht
   exact hstep ⌊t / T⌋₊ (hnall ⌊t / T⌋₊) t (Ico_subset_Icc_self hmem)
+
+/-- The susceptibles stay positive. -/
+private theorem pos_S (P : Params) {T : ℝ} (hT : 0 < T) {S I : ℝ → ℝ}
+    (h : P.IsSolution T 0 S I) (hS0 : 0 < S 0) {t : ℝ} (ht : 0 ≤ t) : 0 < S t := by
+  have hSc := contOn_S P hT h
+  have hIc := contOn_I P hT h
+  refine pos_of_linear_pulses T hT (a := fun t => P.A - S t - P.β₀ * I t) hSc
+    ((continuousOn_const.sub hSc).sub (continuousOn_const.mul hIc)) (fun n u hu => ?_) hS0 ht
+  convert h.hasDerivAt_S n u hu using 1
+  ring
 
 /-- Volterra Lyapunov function for the endemic equilibrium. -/
 private noncomputable def lyap (P : Params) (S I : ℝ → ℝ) : ℝ → ℝ :=
@@ -261,41 +255,10 @@ private theorem endemic_eq (P : Params) (hβ : 0 < P.β₀) :
 private theorem pos_I (P : Params) {T : ℝ} (hT : 0 < T) {S I : ℝ → ℝ}
     (h : P.IsSolution T 0 S I) (hI0 : 0 < I 0) {t : ℝ} (ht : 0 ≤ t) : 0 < I t := by
   have hSc := contOn_S P hT h
-  have hIc := contOn_I P hT h
-  have hstep : ∀ n : ℕ, 0 < I (n * T) →
-      ∀ u ∈ Icc ((n : ℝ) * T) ((n + 1) * T), 0 < I u := by
-    intro n hn u hu
-    have hnl : (n : ℝ) * T < (n + 1) * T := by nlinarith
-    have hsub : Icc ((n : ℝ) * T) ((n + 1) * T) ⊆ Ici 0 := by
-      intro y hy
-      simp only [mem_Ici]
-      exact (by positivity : (0 : ℝ) ≤ (n : ℝ) * T).trans hy.1
-    have hScn := hSc.mono hsub
-    have hIcn := hIc.mono hsub
-    have ha : ContinuousOn (fun t => P.β₀ * S t - (P.σ + P.g))
-        (Icc ((n : ℝ) * T) ((n + 1) * T)) :=
-      (continuousOn_const.mul hScn).sub continuousOn_const
-    have hd : ∀ u ∈ Ioo ((n : ℝ) * T) ((n + 1) * T),
-        HasDerivAt I ((P.β₀ * S u - (P.σ + P.g)) * I u) u := by
-      intro u hu
-      have hIu := h.hasDerivAt_I n u hu
-      convert hIu using 1
-      ring
-    have hform := linear_eq hnl ha hIcn hd hu
-    rw [hform]
-    exact mul_pos hn (exp_pos _)
-  have hnall : ∀ n : ℕ, 0 < I (n * T) := by
-    intro n
-    induction n with
-    | zero => simpa using hI0
-    | succ k ih =>
-      have hmem : ((k + 1 : ℕ) : ℝ) * T ∈ Icc ((k : ℝ) * T) (((k : ℝ) + 1) * T) := by
-        push_cast
-        refine ⟨?_, le_rfl⟩
-        nlinarith [hT]
-      exact hstep k ih _ hmem
-  have hmem := mem_Ico_floor T hT ht
-  exact hstep ⌊t / T⌋₊ (hnall ⌊t / T⌋₊) t (Ico_subset_Icc_self hmem)
+  refine pos_of_linear_pulses T hT (a := fun t => P.β₀ * S t - (P.σ + P.g)) (contOn_I P hT h)
+    ((continuousOn_const.mul hSc).sub continuousOn_const) (fun n u hu => ?_) hI0 ht
+  convert h.hasDerivAt_I n u hu using 1
+  ring
 
 /-- Derivative of the Lyapunov function off the pulse set. -/
 private theorem hasDerivAt_lyap (P : Params) {T : ℝ} (hT : 0 < T) (hβ : 0 < P.β₀)
@@ -455,18 +418,8 @@ private theorem bound_S (P : Params) {T : ℝ} (hT : 0 < T) (hβ : 0 < P.β₀)
       (I t - (P.A - P.criticalLevel) / P.β₀ * log (I t)) ≤ lyap P S I 0 :=
     hanti (mem_Ici.mpr le_rfl) (mem_Ici.mpr ht) ht
   have hg := volterra_ge (I t) ((P.A - P.criticalLevel) / P.β₀) (hIpos t ht) hd
-  have h2c : (0 : ℝ) < 2 * P.criticalLevel := by positivity
-  have hlog : log (S t / (2 * P.criticalLevel)) ≤ S t / (2 * P.criticalLevel) - 1 :=
-    log_le_sub_one_of_pos (div_pos (hSpos t ht) h2c)
-  rw [log_div (hSpos t ht).ne' (ne_of_gt h2c)] at hlog
-  have hmul := mul_le_mul_of_nonneg_left hlog hc.le
-  have hclear : P.criticalLevel * (S t / (2 * P.criticalLevel) - 1) =
-      S t / 2 - P.criticalLevel := by
-    have hcne : P.criticalLevel ≠ 0 := hc.ne'
-    field_simp
-  rw [mul_sub] at hmul
-  rw [hclear] at hmul
-  linarith [hV0, hg, hmul]
+  have h2 := volterra_ge (S t) (2 * P.criticalLevel) (hSpos t ht) (by positivity)
+  linarith [hV0, hg, h2]
 
 /-- The infected are bounded. -/
 private theorem bound_I (P : Params) {T : ℝ} (hT : 0 < T) (hβ : 0 < P.β₀)
@@ -486,21 +439,9 @@ private theorem bound_I (P : Params) {T : ℝ} (hT : 0 < T) (hβ : 0 < P.β₀)
       (I t - (P.A - P.criticalLevel) / P.β₀ * log (I t)) ≤ lyap P S I 0 :=
     hanti (mem_Ici.mpr le_rfl) (mem_Ici.mpr ht) ht
   have hf := volterra_ge (S t) P.criticalLevel (hSpos t ht) hc
-  have h2d : (0 : ℝ) < 2 * ((P.A - P.criticalLevel) / P.β₀) := by positivity
-  have hlog : log (I t / (2 * ((P.A - P.criticalLevel) / P.β₀))) ≤
-      I t / (2 * ((P.A - P.criticalLevel) / P.β₀)) - 1 :=
-    log_le_sub_one_of_pos (div_pos (hIpos t ht) h2d)
-  rw [log_div (hIpos t ht).ne' (ne_of_gt h2d)] at hlog
-  have hmul := mul_le_mul_of_nonneg_left hlog hd.le
-  have hclear : (P.A - P.criticalLevel) / P.β₀ *
-      (I t / (2 * ((P.A - P.criticalLevel) / P.β₀)) - 1) =
-      I t / 2 - (P.A - P.criticalLevel) / P.β₀ := by
-    have hdne : (P.A - P.criticalLevel) / P.β₀ ≠ 0 := hd.ne'
-    set d : ℝ := (P.A - P.criticalLevel) / P.β₀ with hddef
-    field_simp
-  rw [mul_sub] at hmul
-  rw [hclear] at hmul
-  linarith [hV0, hf, hmul]
+  have h2 := volterra_ge (I t) (2 * ((P.A - P.criticalLevel) / P.β₀)) (hIpos t ht)
+    (by positivity)
+  linarith [hV0, hf, h2]
 
 /-- The susceptibles are Lipschitz on `[0, ∞)`. -/
 private theorem lipschitz_S (P : Params) {T : ℝ} (hT : 0 < T)

@@ -110,6 +110,14 @@ private theorem ceil_form_eq_floor_form {M : ℝ} (hM : 0 < M) :
       rw [Int.ceil_eq_iff]; push_cast; constructor <;> linarith
     simp only [hceil, Int.cast_add, Int.cast_natCast, Int.cast_one, add_sub_cancel_right]
 
+/-- For `0 < M`, the natural ceiling `⌈1/M⌉₊` is at least `1`, and its casts to `ℤ` and to `ℝ`
+equal the integer ceiling `⌈1/M⌉`. -/
+private theorem natCeil_facts {M : ℝ} (hM : 0 < M) :
+    1 ≤ ⌈1 / M⌉₊ ∧ (⌈1 / M⌉₊ : ℤ) = ⌈1 / M⌉ ∧ (⌈1 / M⌉₊ : ℝ) = (⌈1 / M⌉ : ℝ) := by
+  have hdiv : 0 < 1 / M := by positivity
+  exact ⟨Nat.one_le_ceil_iff.2 hdiv, Int.natCast_ceil_eq_ceil hdiv.le,
+    natCast_ceil_eq_intCast_ceil hdiv.le⟩
+
 /-- The greedy lower bound: if `0 < M`, every `x i` with `i ∈ s` lies in `[0, M]` and
 `∑ i ∈ s, x i = 1`, then `(⌈1/M⌉ - 1) * h M + h (1 - (⌈1/M⌉ - 1) * M) ≤ ∑ i ∈ s, h (x i)`. -/
 private theorem le_sum_negMulLog {ι : Type*} {s : Finset ι} {x : ι → ℝ} {M : ℝ} (hM : 0 < M)
@@ -117,11 +125,9 @@ private theorem le_sum_negMulLog {ι : Type*} {s : Finset ι} {x : ι → ℝ} {
     ((⌈1 / M⌉ : ℝ) - 1) * negMulLog M + negMulLog (1 - ((⌈1 / M⌉ : ℝ) - 1) * M) ≤
       ∑ i ∈ s, negMulLog (x i) := by
   obtain ⟨-, hlt, hle⟩ := ceil_facts hM
-  have h0 : (0 : ℝ) ≤ 1 / M := by positivity
-  have hK1 : 1 ≤ ⌈1 / M⌉₊ := Nat.one_le_iff_ne_zero.2 (by
-    rw [Ne, Nat.ceil_eq_zero, not_le]; positivity)
+  obtain ⟨hK1, -, hKr⟩ := natCeil_facts hM
   have hcast : ((⌈1 / M⌉₊ - 1 : ℕ) : ℝ) = (⌈1 / M⌉ : ℝ) - 1 := by
-    rw [Nat.cast_sub hK1, natCast_ceil_eq_intCast_ceil h0, Nat.cast_one]
+    rw [Nat.cast_sub hK1, hKr, Nat.cast_one]
   have hconv : ConvexOn ℝ (Set.Icc 0 M) fun y : ℝ => y * log y :=
     convexOn_mul_log.subset Set.Icc_subset_Ici_self (convex_Icc 0 M)
   have key := hconv.sum_le_mul_add_of_sum_eq (q := ⌈1 / M⌉₊ - 1)
@@ -185,12 +191,9 @@ private theorem greedy_facts {M : ℝ} (hM : 0 < M) (hM1 : M ≤ 1) {G : ℕ →
         ∑ k ∈ range n, negMulLog (G k) =
           ((⌈1 / M⌉ : ℝ) - 1) * negMulLog M + negMulLog (1 - ((⌈1 / M⌉ : ℝ) - 1) * M)) ∧
       (1 / 2 ≤ M → ∀ k, G k = if k = 0 then M else if k = 1 then 1 - M else 0) := by
-  obtain ⟨hz1, hlt, hle⟩ := ceil_facts hM
-  have h0 : (0 : ℝ) ≤ 1 / M := by positivity
-  obtain ⟨K, hK⟩ : ∃ K, K = ⌈1 / M⌉₊ := ⟨_, rfl⟩
-  have hKz : (K : ℤ) = ⌈1 / M⌉ := by rw [hK]; exact Int.natCast_ceil_eq_ceil h0
-  have hKr : (K : ℝ) = (⌈1 / M⌉ : ℝ) := by rw [hK]; exact natCast_ceil_eq_intCast_ceil h0
-  have hK1 : 1 ≤ K := by omega
+  obtain ⟨-, hlt, hle⟩ := ceil_facts hM
+  obtain ⟨hK1, hKz, hKr⟩ := natCeil_facts hM
+  generalize ⌈1 / M⌉₊ = K at hK1 hKz hKr
   rw [← hKr] at hlt hle
   have hG' : ∀ k, G k = if k + 1 < K then M else if k + 1 = K then 1 - ((K : ℝ) - 1) * M
       else 0 := by
@@ -221,8 +224,7 @@ private theorem greedy_facts {M : ℝ} (hM : 0 < M) (hM1 : M ≤ 1) {G : ℕ →
       rw [hK'] at hle ⊢
       linarith
     · omega
-  · rw [← hK] at hn
-    refine ⟨?_, ?_⟩
+  · refine ⟨?_, ?_⟩
     · have h := sum_greedy id rfl hK1 hn hG'
       simp only [id] at h
       rw [h]
@@ -251,10 +253,7 @@ private theorem even_facts {m : ℕ} {M : ℝ} (hIM : 1 / ((m + 1 : ℕ) : ℝ) 
   have hm1 : (0 : ℝ) < (m + 1 : ℕ) := by positivity
   have hIM' : 1 ≤ ((m : ℝ) + 1) * M := by
     rw [div_le_iff₀ hm1] at hIM; push_cast at hIM; linarith
-  have hM0 : 0 < M := by
-    by_contra h
-    have : ((m : ℝ) + 1) * M ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by positivity) (not_lt.1 h)
-    linarith
+  have hM0 : 0 < M := pos_of_mul_pos_right (one_pos.trans_le hIM') (by positivity)
   have hc0 : 0 ≤ (1 - M) / m := div_nonneg (by linarith) (Nat.cast_nonneg m)
   have hcM : (1 - M) / m ≤ M := by
     rcases Nat.eq_zero_or_pos m with hm | hm
@@ -413,11 +412,7 @@ theorem entropy_bounds_of_largest_entry (n : ℕ) [NeZero n] :
       have h := Finset.sum_le_sum fun i (_ : i ∈ (univ : Finset (Fin (m + 1)))) => hle i
       rw [hsum, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
       exact h
-    have hp0 : 0 < p 0 := by
-      by_contra h
-      have : ((m + 1 : ℕ) : ℝ) * p 0 ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos hpos.le (not_lt.1 h)
-      linarith
+    have hp0 : 0 < p 0 := pos_of_mul_pos_right (one_pos.trans_le hn) hpos.le
     refine ⟨by rw [div_le_iff₀ hpos, mul_comm]; exact hn, hp1,
       le_sum_negMulLog hp0 (fun i _ => ⟨hp i, hle i⟩) hsum, sum_negMulLog_le hp hsum⟩
   · -- the greedy vector `p**`
@@ -453,17 +448,7 @@ theorem entropy_bounds_of_largest_entry (n : ℕ) [NeZero n] :
         fun x hx => ⟨by linarith [hx.2], by linarith [hx.1]⟩
       exact qaryEntropy_strictMonoOn h2 (hmem b hb) (hmem a ha) (by linarith)
   · -- the piecewise form: `⌈1/M⌉ = K` on `[1/K, 1/(K - 1))`
-    have hK : (1 : ℝ) ≤ K := by
-      by_contra h
-      have hK0 : K = 0 := by
-        have : (K : ℝ) < 1 := not_le.1 h
-        exact_mod_cast Nat.lt_one_iff.1 (by exact_mod_cast this)
-      rw [hK0, Nat.cast_zero, zero_mul] at h2
-      linarith
-    have hM0 : 0 < M := by
-      by_contra h
-      have : (K : ℝ) * M ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) (not_lt.1 h)
-      linarith
+    have hM0 : 0 < M := pos_of_mul_pos_right (one_pos.trans_le h2) K.cast_nonneg
     have hceil : ⌈1 / M⌉ = (K : ℤ) := by
       rw [Int.ceil_eq_iff]
       push_cast

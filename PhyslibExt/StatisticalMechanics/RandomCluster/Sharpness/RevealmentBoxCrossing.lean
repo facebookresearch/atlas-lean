@@ -143,16 +143,11 @@ lemma reachProb_le_one {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
         unfold reachInd; split <;> norm_num
     _ = 1 := by simp only [one_mul]; exact hμ1
 
-lemma revealAdapt_le_reachProb {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
-    (hμ1 : ∑ ω, μ ω = 1) {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ) (e : E) :
-    revealAdapt μ σ f e ≤ reachProb μ σ f e :=
-  le_of_eq (revealAdapt_eq_reachProb hpos hμ1 σ f e)
-
 lemma revealAdapt_le_of_reachProb_le {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     (hμ1 : ∑ ω, μ ω = 1) {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ)
     {D : ℝ} (hreach : ∀ e, reachProb μ σ f e ≤ D) :
     ∀ e, revealAdapt μ σ f e ≤ D :=
-  fun e => (revealAdapt_le_reachProb hpos hμ1 σ f e).trans (hreach e)
+  fun e => (le_of_eq (revealAdapt_eq_reachProb hpos hμ1 σ f e)).trans (hreach e)
 
 lemma os_cov_lower_bound_from_reachBound {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     (hμ1 : ∑ ω, μ ω = 1) (hFKG : FKGLatticeCondition μ) (hmono : IsMonotonicMeasure μ)
