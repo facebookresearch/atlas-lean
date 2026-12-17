@@ -126,7 +126,9 @@ public theorem gutkovskiy_hundred : gutkovskiy 100 = 74 := by
 
 end
 
-private theorem gutkovskiy_step (n : ℕ) :
+/-- Successive terms of Gutkovskiy's sequence differ by at most one:
+`g n ≤ g (n + 1) ≤ g n + 1`. -/
+public theorem gutkovskiy_step (n : ℕ) :
     gutkovskiy n ≤ gutkovskiy (n + 1) ∧ gutkovskiy (n + 1) ≤ gutkovskiy n + 1 := by
   induction n using Nat.strongRecOn with
   | ind n ih =>
@@ -155,6 +157,49 @@ private theorem gutkovskiy_step (n : ℕ) :
         change gutkovskiy (n + 1) ≤ gutkovskiy (n + 2) ∧
           gutkovskiy (n + 2) ≤ gutkovskiy (n + 1) + 1
         omega
+
+/-- If `g (2 * k + g k) = 2 * k`, then `g (2 * k + g k + d) = 2 * k + d` for `d ≤ 2`: the
+next two recurrence calls both read `g k`. -/
+public theorem gutkovskiy_at_digit_of_even (k : ℕ)
+    (h : gutkovskiy (2 * k + gutkovskiy k) = 2 * k) (d : ℕ) (hd : d ≤ 2) :
+    gutkovskiy (2 * k + gutkovskiy k + d) = 2 * k + d := by
+  let t := 2 * k + gutkovskiy k
+  change gutkovskiy t = 2 * k at h
+  have h₁ : gutkovskiy (t + 1) = 2 * k + 1 := by
+    rw [gutkovskiy_succ, h, Nat.mul_div_cancel_left _ (by decide : 0 < 2)]
+    dsimp [t]
+    omega
+  have h₂ : gutkovskiy (t + 2) = 2 * k + 2 := by
+    rw [gutkovskiy_succ (t + 1), h₁, show (2 * k + 1) / 2 = k by omega]
+    dsimp [t]
+    omega
+  rcases (show d = 0 ∨ d = 1 ∨ d = 2 by omega) with rfl | rfl | rfl
+  · exact h
+  · exact h₁
+  · exact h₂
+
+/-- `g (2 * k + g k + d) = 2 * k + d` for every `k` and `d ≤ 2`. -/
+public theorem gutkovskiy_at_digit (k d : ℕ) (hd : d ≤ 2) :
+    gutkovskiy (2 * k + gutkovskiy k + d) = 2 * k + d := by
+  apply gutkovskiy_at_digit_of_even k _ d hd
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    let t := 2 * k + gutkovskiy k
+    have h₂ : gutkovskiy (t + 2) = 2 * k + 2 := gutkovskiy_at_digit_of_even k ih 2 le_rfl
+    have h₃ : gutkovskiy (t + 3) = t + 3 - gutkovskiy (k + 1) := by
+      rw [gutkovskiy_succ (t + 2), h₂, show (2 * k + 2) / 2 = k + 1 by omega]
+    -- Monotonicity at t+2 forces g(k+1) to be at most g(k)+1.
+    have hm : gutkovskiy (t + 2) ≤ gutkovskiy (t + 3) := (gutkovskiy_step (t + 2)).1
+    rw [h₂, h₃] at hm
+    have hi := (gutkovskiy_step k).1
+    rcases eq_or_lt_of_le hi with heq | hlt
+    · rw [show 2 * (k + 1) + gutkovskiy (k + 1) = t + 2 by dsimp [t]; omega, h₂]
+      omega
+    · have hinc : gutkovskiy (k + 1) = gutkovskiy k + 1 := by dsimp [t] at hm; omega
+      rw [show 2 * (k + 1) + gutkovskiy (k + 1) = t + 3 by dsimp [t]; omega, h₃, hinc]
+      dsimp [t]
+      omega
 
 private theorem gutkovskiy_half_succ (n : ℕ) :
     gutkovskiy (n + 1) / 2 = gutkovskiy n / 2 + gutkovskiy n % 2 := by
