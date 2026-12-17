@@ -19,3 +19,6 @@
 - [A cartesian DCO is functionally complete exactly when its partitioned assemblies are weakly locally cartesian closed](functional-completeness-iff-weakly-lcc.md)
 - [Frey's characterization of realizability toposes](characterization-of-realizability-toposes.md)
 - [Uniform entailment in the realizability tripos](uniform-entailment-in-the-realizability-tripos.md)
+- [Exact completion of a finite-limit category](finite-limit-exact-completion.md)
+- [The category of PCAs and applicative morphisms](applicative-morphisms-of-pcas.md)
+- [Strictification of partial combinatory algebras](strictification-of-pcas.md)
