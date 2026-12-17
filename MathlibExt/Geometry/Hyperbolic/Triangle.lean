@@ -227,7 +227,7 @@ private theorem vertexTwo_not_mem_span {b c α : ℝ} (hb : 0 < b) (hα : 0 < α
 
 private theorem angle_eq_of_cos_eq {x y z : Hyperboloid n} {θ : ℝ} (hθ : 0 ≤ θ) (hθπ : θ ≤ π)
     (h : Real.cos (angle x y z) = Real.cos θ) : angle x y z = θ :=
-  Real.injOn_cos ⟨angle_nonneg x y z, angle_le_pi x y z⟩ ⟨hθ, hθπ⟩ h
+  Real.injOn_cos ⟨Real.arccos_nonneg _, Real.arccos_le_pi _⟩ ⟨hθ, hθπ⟩ h
 
 /-- **Triangles with prescribed angles.** For all `α, β, γ > 0` with `α + β + γ < π` there is a
 nondegenerate triangle `p, q, r` in the hyperbolic plane (`p ≠ q` and `r ∉ span {p, q}`) whose

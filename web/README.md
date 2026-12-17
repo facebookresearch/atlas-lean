@@ -10,7 +10,7 @@ publications. It is a [Docusaurus](https://docusaurus.io/) 2 site.
     npm run build          # writes build/
     npm run start          # a local server with live reload
 
-The build needs the site's data in `static/` (below). Node 18 or later; atlas-lean's workflow builds with Node 20:
+The build needs the site's data in `static/` (below). Node 18 or later; the Website workflow builds with the runner's Node 20:
 `ATLAS_BUILD=public npm --prefix web ci && npm --prefix web run build`, into `web/build/`. The public build is served
 at `https://facebookresearch.github.io/atlas-lean/` (`baseUrl` `/atlas-lean/`, `trailingSlash: false`, no hash
 router).
@@ -36,8 +36,9 @@ Graph page and the search page are in every build.
 
 The data is made for each build by scripts (Python 3, standard library only) from inputs fetched beforehand: an
 atlas-lean checkout at a commit X, built with `lake build` (its own `.lake/packages/` holds Mathlib and Batteries),
-the map's data folder that atlas-lean's site build writes at X (`dependencies/map/data/`, here DATA), and Lean core's
-sources from X's toolchain (here LEAN_SRC, the folder holding `Init/` and `Std/`). The scripts fetch nothing; the only
+the map's data folder that the graph's render writes at X (`dependencies/map/data/`, here DATA; see
+[Graph data](#graph-data)), and Lean core's sources from X's toolchain (here LEAN_SRC, the folder holding `Init/` and
+`Std/`). The scripts fetch nothing; the only
 programs they run are git, to read a checkout's commit, and optionally the toolchain's lean, for its
 `--print-prefix`, both by absolute path (`--git`, default `/usr/bin/git`; `--lean`) and with an empty environment.
 They write into a static folder, STATIC, which is copied into `static/` before `npm run build`; refresh in this order:
@@ -58,7 +59,7 @@ The public build reads these paths, all under the site's base URL:
 
 | Path | Written by | Read |
 | --- | --- | --- |
-| `dependencies/map/data/{index.json, search.json.gz, relations.json.gz, parts/*.json.gz}` | atlas-lean's site build (published there, not in `static/`) | by the Graph page and the wiki |
+| `dependencies/map/data/{index.json, search.json.gz, relations.json.gz, parts/*.json.gz}` | the graph's render ([Graph data](#graph-data); published beside the build, not in `static/`) | by the Graph page and the wiki |
 | `dependencies/map/data/{overview,wiki-pages,uses,moved}.json.gz` | `refresh-graph-map.py --public` | by the Graph page, the wiki and the 404 page |
 | `dependencies/map/pin.json` | `refresh-graph-map.py --public` | at build time: the map's commit, date and pages root |
 | `wiki/manifest.json` | `refresh-wiki.py` | at build time (the Learn page) |
@@ -73,6 +74,62 @@ build's addresses.
 
 `static/search-preview/` holds the small embedding table the open-problems search uses to match by meaning
 (THIRD_PARTY_NOTICES.md).
+
+## Graph data
+
+The map's data (`dependencies/map/data/`) and the dependency catalog (`dependencies/index.json`) are the output of
+AutoformBot's render of the graph at X, after a Lean build. Render in a dedicated checkout of X (`lean-facts` rewrites
+pages and annotations: [What the tools own](../docs/graph/rules.md#what-the-tools-own)), with Python 3.11 to 3.14, uv
+and the toolchain in `lean-toolchain`, in Bash:
+
+```sh
+(
+set -euo pipefail
+uv venv .venv
+. .venv/bin/activate
+uv sync --locked --project autoform --active
+lake exe cache get
+lake build MathlibExt.Combinatorics.Enumerative.Nontrivial1234_3412Classes
+lake build MathlibExt.Combinatorics.Words.TernaryAbelianCubeFreeLowerBound
+lake build MathlibExt CSLibExt PhyslibExt Domains WantedExt
+
+scripts/checks/list_v2_modules.sh v2-modules.txt
+python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
+lake env lean --run scripts/graph/dump_v2_dependencies.lean v2-modules.txt \
+  build/mathlib-names.txt > v2-dependencies.jsonl
+python scripts/graph/extract_v2_lean_dependencies.py \
+  v2-dependencies.jsonl build/lean-dependencies.json \
+  --registry build/mathlib-registry.json --names build/mathlib-names.txt
+python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json \
+  --registry build/mathlib-registry.json
+autoform check graph --lean-root .
+python scripts/graph/cards.py moves build/card-moves.json
+autoform render graph --output site-src --lean-root . \
+  --require-declarations --ileans .lake/build/lib/lean
+)
+```
+
+DATA is then `site-src/dependencies/map/data/`. `cards.py moves` checks the move ledger and writes the receipt
+without which render keeps no moved address in the map ([Move ledger](../docs/graph/cards.md#move-ledger)).
+
+## Publishing
+
+The site is published by hand, from one commit X of `main`, with the Website workflow
+(`.github/workflows/website.yml`; its header gives the data bundle's layout):
+
+1. Make the data bundle `site-data.tar.gz` of X off GitHub, where the Lean build fits: `static/` holds what the three
+   scripts under [Data](#data) write; `root/` holds the site's copies of the task lists, `tasks.json` and
+   `graph-tasks.json` (agents pick from the [job list](../docs/contributing/picking-work.md#the-job-list) instead),
+   `dependencies/index.json.gz` and the render's
+   `dependencies/map/data/`.
+2. Attach it to a release tagged `website-data-<X>`.
+3. Run **Actions → Website → Run workflow** from `main` with X, the tag, the bundle's SHA-256 and a route: `pages`
+   (Pages source: GitHub Actions) or `branch` (replaces the `gh-pages` branch).
+
+The workflow checks the bundle and that every input names X, makes the public build, adds `root/` and checks the
+result. It publishes only when the repository variable `WEBSITE_PAGES` is `true`, and never over a site built from a
+later commit (the live `tasks.json` names its commit). `WEBSITE_UNRELEASED` lists paths of the built site that must
+not exist yet, such as a section not released. The site must stay under 950 MB: GitHub Pages publishes at most 1 GB.
 
 ## Old addresses
 

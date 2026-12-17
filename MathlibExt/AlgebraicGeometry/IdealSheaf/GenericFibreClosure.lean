@@ -113,7 +113,7 @@ quasi-compact. Let `𝒦` be the scheme theoretic image of `F ⟶ 𝒳`, cut out
 The Stacks Project, Lemma 29.26.16 (Tag 081I), applied to the flat morphism `j`, which is moreover
 a monomorphism. -/
 theorem Scheme.IdealSheafData.comap_ker_subschemeι_comp_pullbackFst_of_isFractionRing
-    {R K : Type u} [CommRing R] [IsDomain R] [Field K] [Algebra R K] [IsFractionRing R K]
+    {R K : Type u} [CommRing R] [Field K] [Algebra R K] [IsFractionRing R K]
     {𝒳 : Scheme.{u}} (p : 𝒳 ⟶ Spec (.of R))
     (I : (pullback p (Spec.map (CommRingCat.ofHom (algebraMap R K)))).IdealSheafData)
     [QuasiCompact (I.subschemeι ≫ pullback.fst p (Spec.map (CommRingCat.ofHom (algebraMap R K))))] :

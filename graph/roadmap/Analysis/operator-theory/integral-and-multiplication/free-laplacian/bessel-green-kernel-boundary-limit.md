@@ -15,7 +15,7 @@ $$\lim_{\varepsilon \downarrow 0} \frac{1}{\pi} \operatorname{Im} G_n(\lambda + 
 
 ## Expansion
 
-- Prove that as $\varepsilon \downarrow 0$ for $\lambda > 0$, the principal square root $a_\varepsilon = \sqrt{-(\lambda + i\varepsilon)}$ with $\operatorname{Re} a_\varepsilon > 0$ converges to $-i\sqrt{\lambda}$ (Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 204).
+- Prove that as $\varepsilon \downarrow 0$ for $\lambda > 0$, the principal square root $a_\varepsilon = \sqrt{-(\lambda + i\varepsilon)}$ with $\operatorname{Re} a_\varepsilon > 0$ converges to $-i\sqrt{\lambda}$ (used without proof in Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 204).
 - Prove that for every $x > 0$ and $\nu \in \mathbb R$, $K_\nu(-ix) = \frac{\pi i}{2} e^{i\pi\nu / 2} H_\nu^{(1)}(x)$ (used without proof in Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 204, citing Olver, Lozier, Boisvert, and Clark, 2010, NIST Handbook of Mathematical Functions, Equation 10.27.8).
 - Prove that for every $x > 0$ and $\nu \in \mathbb R$, $\operatorname{Re} H_\nu^{(1)}(x) = J_\nu(x)$ (used without proof in Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 204, citing Olver, Lozier, Boisvert, and Clark, 2010, NIST Handbook of Mathematical Functions, Equation 10.4.3).
 

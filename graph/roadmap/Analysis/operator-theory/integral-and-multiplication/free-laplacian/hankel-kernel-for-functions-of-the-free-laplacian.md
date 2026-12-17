@@ -37,14 +37,15 @@ The transform is understood by truncating the $s$-integral and taking its limit 
 - [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md)
 - [Weighted Stone formula for bounded continuous spectral functions](weighted-stone-formula.md)
 - [Boundary-value limit of the radial free Green kernel](bessel-green-kernel-boundary-limit.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Expansion
 
-- Prove that for $g(\xi) = f(|\xi|^2) \in L^2(\mathbb R^n)$, its inverse Fourier transform $\check g$ depends only on $|x|$ (Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 203).
-- Prove that $G_n(\lambda - i\varepsilon, r) = \overline{G_n(\lambda + i\varepsilon, r)}$ for every $\lambda \in \mathbb R$, $\varepsilon > 0$, and $r > 0$ (Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 203).
-- Prove that for $f \in C_c(0, \infty)$ and $u \in C_c(\mathbb R^n)$, $(f(H_0)u)(x) = \lim_{\varepsilon \downarrow 0} \frac{1}{\pi} \int_0^\infty f(\lambda) \int_{\mathbb R^n} \operatorname{Im} G_n(\lambda + i\varepsilon, |x - y|) u(y)\, dy\, d\lambda$ in $L^2(\mathbb R^n)$ (Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 203).
-- Prove that for $f \in C_c(0, \infty)$ and $r > 0$, $\frac{1}{4\pi} \int_0^\infty f(\lambda) (\sqrt{\lambda} / (2\pi r))^\nu J_\nu(r\sqrt{\lambda})\, d\lambda = (2\pi)^{-n/2} \int_0^\infty f(s^2) (s / r)^\nu J_\nu(sr)\, s\, ds$ (Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 204).
-- Prove that $C_c(0, \infty)$ is dense in the weighted $L^2$ space of [measurable functions](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $f$ satisfying $\int_0^\infty |f(s^2)|^2 s^{n-1}\, ds < \infty$ (Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 203).
+- Prove that for $g(\xi) = f(|\xi|^2) \in L^2(\mathbb R^n)$, its inverse Fourier transform $\check g$ depends only on $|x|$ (used without proof in Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 203).
+- Prove that $G_n(\lambda - i\varepsilon, r) = \overline{G_n(\lambda + i\varepsilon, r)}$ for every $\lambda \in \mathbb R$, $\varepsilon > 0$, and $r > 0$ (used without proof in Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 203).
+- Prove that for $f \in C_c(0, \infty)$ and $u \in C_c(\mathbb R^n)$, $(f(H_0)u)(x) = \lim_{\varepsilon \downarrow 0} \frac{1}{\pi} \int_0^\infty f(\lambda) \int_{\mathbb R^n} \operatorname{Im} G_n(\lambda + i\varepsilon, |x - y|) u(y)\, dy\, d\lambda$ in $L^2(\mathbb R^n)$ (stated without proof in Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 203).
+- Prove that for $f \in C_c(0, \infty)$ and $r > 0$, $\frac{1}{4\pi} \int_0^\infty f(\lambda) (\sqrt{\lambda} / (2\pi r))^\nu J_\nu(r\sqrt{\lambda})\, d\lambda = (2\pi)^{-n/2} \int_0^\infty f(s^2) (s / r)^\nu J_\nu(sr)\, s\, ds$ (used without proof in Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 204).
+- Prove that $C_c(0, \infty)$ is dense in the weighted $L^2$ space of [measurable functions](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $f$ satisfying $\int_0^\infty |f(s^2)|^2 s^{n-1}\, ds < \infty$ (used without proof in Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 203).
 
 ## Sources
 

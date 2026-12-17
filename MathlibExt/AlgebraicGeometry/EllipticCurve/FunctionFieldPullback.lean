@@ -1785,7 +1785,7 @@ variable {R : Type*} [CommRing R] [IsDedekindDomain R] {K : Type*} [Field K] [Al
   [IsFractionRing R K]
 
 omit [IsDedekindDomain R] in
-private lemma isUnit_of_forall_not_mem [IsDomain R] {r : R}
+private lemma isUnit_of_forall_not_mem {r : R}
     (hr : ∀ w : HeightOneSpectrum R, r ∉ w.asIdeal)
     (w₀ : HeightOneSpectrum R) : IsUnit r := by
   by_contra hu

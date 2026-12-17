@@ -20,7 +20,7 @@ strongly on $H$.
 
 ## Expansion
 
-- Prove that for every bounded continuous function $f : \mathbb R \to \mathbb C$ and every $x \in \mathbb R$, $\lim_{\varepsilon \downarrow 0} \frac{1}{\pi} \int_{\mathbb R} f(\lambda) \frac{\varepsilon}{(x - \lambda)^2 + \varepsilon^2}\, d\lambda = f(x)$ (not covered in Teschl, 2014, Section 4.1, Problem 4.3, p. 135).
+- Prove that for every bounded continuous function $f : \mathbb R \to \mathbb C$ and every $x \in \mathbb R$, $\lim_{\varepsilon \downarrow 0} \frac{1}{\pi} \int_{\mathbb R} f(\lambda) \frac{\varepsilon}{(x - \lambda)^2 + \varepsilon^2}\, d\lambda = f(x)$ (stated without proof in Teschl, 2014, Section 4.1, Problem 4.3, p. 135).
 - Prove that for every $\varepsilon > 0$ and every $x \in \mathbb R$, $\bigl|\frac{1}{\pi} \int_{\mathbb R} f(\lambda) \frac{\varepsilon}{(x - \lambda)^2 + \varepsilon^2}\, d\lambda\bigr| \le \|f\|_\infty$ (not covered in Teschl, 2014, Section 4.1, Problem 4.3, p. 135).
 - Prove that for $f_\varepsilon(x) = \frac{1}{2\pi i} \int_{\mathbb R} f(\lambda)\bigl((x - \lambda - i\varepsilon)^{-1} - (x - \lambda + i\varepsilon)^{-1}\bigr)\, d\lambda$, $f_\varepsilon(A) = \frac{1}{2\pi i} \int_{\mathbb R} f(\lambda)(R_A(\lambda + i\varepsilon) - R_A(\lambda - i\varepsilon))\, d\lambda$ (not covered in Teschl, 2014, Section 4.1, Problem 4.3, p. 135).
 
