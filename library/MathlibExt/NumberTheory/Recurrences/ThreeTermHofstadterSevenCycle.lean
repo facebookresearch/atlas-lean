@@ -95,24 +95,17 @@ private theorem next {K L M lam mu k : ℤ} {r : ℕ} {xs : Array ℤ}
       Option.map_some, Option.some.injEq] <;>
     (try dsimp [value, List.getD, List.getElem?_cons_zero, Option.getD_some]) <;> omega
 
-private theorem lookup_push (xs : Array ℤ) (v j : ℤ) :
-    threeTermHofstadterLookup true (xs.push v) j =
-      if j = (xs.size : ℤ) + 1 then some v else threeTermHofstadterLookup true xs j := by
-  by_cases hj : j ≤ 0
-  · simp [threeTermHofstadterLookup, hj, show j ≠ (xs.size : ℤ) + 1 by omega]
-  · simp only [threeTermHofstadterLookup, hj, ite_false, Array.getElem?_push]
-    simp only [show ((j - 1).toNat = xs.size) ↔ j = (xs.size : ℤ) + 1 by omega]
-
 private theorem pattern_push {K L M lam mu k : ℤ} {r : ℕ} {xs : Array ℤ}
     (p : Pattern K L M lam mu xs) (hK : K + 1 ≤ xs.size)
     (hr : r < 7) (hn : (xs.size : ℤ) + 1 = M + 7 * k + r) :
     Pattern K L M lam mu (xs.push (value K L M lam mu k r)) := by
   constructor
   · intro j hj h
-    simpa [lookup_push, show j ≠ (xs.size : ℤ) + 1 by omega] using p.linear j hj h
-  · simpa [lookup_push, show K + 1 ≠ (xs.size : ℤ) + 1 by omega] using p.six
+    simpa [threeTermHofstadterLookup_push, show j ≠ (xs.size : ℤ) + 1 by omega] using
+      p.linear j hj h
+  · simpa [threeTermHofstadterLookup_push, show K + 1 ≠ (xs.size : ℤ) + 1 by omega] using p.six
   · intro q s hs hlo hhi
-    rw [lookup_push]
+    rw [threeTermHofstadterLookup_push]
     split
     · have hq : q = k := by omega
       have hs' : s = r := by omega
