@@ -21,6 +21,7 @@ Here $r$ is the number of prime factors of $\deg\varphi$ counted with multiplici
 - [Degrees of isogenies multiply under composition](degree-is-multiplicative.md)
 - [The kernel of a nonzero isogeny has order its separable degree](kernel-order-equals-separable-degree.md)
 - [First isomorphism theorem for groups](../../../GroupTheory/group-basics/first-isomorphism-groups.md)
+- [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../../GroupTheory/permutation-groups/symmetric-groups/cauchy-theorem-groups.md)
 
 ## Expansion
 
@@ -28,6 +29,7 @@ Here $r$ is the number of prime factors of $\deg\varphi$ counted with multiplici
 - Prove that if the kernel of a nonzero separable isogeny $\varphi$ is contained in the kernel of an isogeny $\psi$ with the same domain, then $\psi=\lambda\circ\varphi$ for a unique isogeny $\lambda$ ([An isogeny factors through a separable isogeny with contained kernel](factorization-through-a-separable-isogeny.md)).
 - Prove that the number of geometric points in the kernel of a nonzero isogeny is its separable degree ([The kernel of a nonzero isogeny has order its separable degree](kernel-order-equals-separable-degree.md)).
 - Prove that the degree of a composite of nonzero isogenies is the product of the degrees of the factors ([Degrees of isogenies multiply under composition](degree-is-multiplicative.md)).
+- Prove that a finite group whose order is divisible by a prime $p$ has an element of order $p$ ([Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../../GroupTheory/permutation-groups/symmetric-groups/cauchy-theorem-groups.md)).
 
 Induction on $\deg\varphi$. If $\deg\varphi=1$, $\varphi$ is separable with trivial kernel, hence an isomorphism. Otherwise $G=\ker\varphi$ is a nontrivial finite abelian group, of order $\deg\varphi$, and contains a subgroup $H$ of prime order. Take the separable isogeny $\varphi_1\colon E\to E_1$ with kernel $H$; since $H\subseteq G$, $\varphi=\varphi'\circ\varphi_1$ for an isogeny $\varphi'\colon E_1\to E'$, separable because $\varphi$ is, with kernel $\varphi_1(G)\cong G/H$ (the first isomorphism theorem for $\varphi_1|_G$, whose kernel is $H$) of smaller order; apply the induction hypothesis to $\varphi'$. The degree formula is multiplicativity. Sutherland states this as Corollary 5.12 (together with Frobenius factors for inseparable isogenies). Galbraith's Theorem 25.1.2 gives a version over the ground field, with factors defined over $k$ after a multiplication map is split off; it is not stated here.
 
