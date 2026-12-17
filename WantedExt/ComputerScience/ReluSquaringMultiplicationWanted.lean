@@ -68,12 +68,12 @@ $x$ and every other coordinate $y$. Its depth is $L + 2$, input and output layer
 it has $d_1 + \dots + d_L + 1$ computation units, the output unit included, and
 $\sum_{k=0}^{L-1} (d_k + 1) d_{k+1} + d_L + 1$ weights, counting every connection between
 consecutive layers and one bias for each computation unit. The source's networks may also
-connect layers that are not consecutive; these networks have no such connections, so each of
-them is one of the source's networks.
+connect layers that are not consecutive, and its network for $f_m$ (its Fig. 2c) connects the
+input and every hidden layer to the output unit. The source does not prove these bounds for
+networks without such connections, as they are stated here.
 
 Source: [D. Yarotsky, *Error bounds for approximations with deep ReLU networks* (§2 and §3.1,
-Propositions 2 and 3)][yarotsky2017error], which states them for networks that may also connect
-layers that are not consecutive. -/
+Propositions 2 and 3)][yarotsky2017error], for the source's networks. -/
 theorem_wanted relu_approx_sq_mul :
     (∀ (m : ℕ) (f : ℝ → ℝ), 1 ≤ m →
       (∀ x, f x = x - ∑ s ∈ Finset.Icc 1 m, tentIter s x / 4 ^ s) →
