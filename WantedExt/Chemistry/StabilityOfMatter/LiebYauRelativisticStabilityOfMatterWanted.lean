@@ -38,9 +38,9 @@ Sources: E. H. Lieb and H.-T. Yau, The stability and instability of relativistic
 Math. Phys. 118 (1988), 177–213, abstract (stability for $z\alpha \le 2/\pi$ and
 $\alpha < 1/(47q)$, and instability for one electron and one nucleus when $z\alpha > 2/\pi$),
 https://doi.org/10.1007/bf01218577; E. H. Lieb and R. Seiringer, The Stability of Matter in
-Quantum Mechanics, Cambridge University Press, 2009, Chapter 8, pp. 139–163 (not read;
-unverified), https://doi.org/10.1017/cbo9780511819681. The abstract does not say which forms
-the stability and instability concern. -/
+Quantum Mechanics, Cambridge University Press, 2009, Chapter 8, pp. 139–163
+(not read; unverified), https://doi.org/10.1017/cbo9780511819681. The abstract does not say which
+forms the stability and instability concern. -/
 public theorem_wanted liebYau_relativisticStability :
     (∀ (q : ℕ) (α : ℝ), 1 ≤ q → 0 < α → α < 1 / (47 * (q : ℝ)) →
       ∀ (N K : ℕ) (Z : Fin K → ℝ) (R : Fin K → Fin 3 → ℝ), 1 ≤ N → 1 ≤ K →

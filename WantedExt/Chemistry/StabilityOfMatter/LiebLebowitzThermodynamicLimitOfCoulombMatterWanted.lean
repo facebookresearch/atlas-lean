@@ -32,7 +32,14 @@ exchange of two nuclei. The electrons have $q$ spin states and the nuclei $q_N$;
 labels in $\{1, \dots, \max(q, q_N)\}$, and the functions vanish unless every electron label is
 at most $q$ and every nuclear label at most $q_N$.
 
-Source: derived here. -/
+Sources: C. Hainzl, M. Lewin and J. P. Solovej, The thermodynamic limit of quantum Coulomb systems.
+Part II. Applications, arXiv:0806.1709v2, §2.2, equation (43), pp. 26–27, for quantum electrons and
+quantum nuclei in a bounded domain with Dirichlet Laplacians, bosonic nuclei and vector potential
+zero; it takes the grand-canonical energy, an infimum over all particle numbers, where here the
+particle numbers are fixed with $N = nZ$. D. Lundholm, Methods of modern mathematical physics:
+Uncertainty and exclusion principles in quantum mechanics, lecture notes, arXiv:1805.03063v1, §3.7,
+equations (3.46)–(3.47), p. 36, and §5.2, p. 73, for the statistics and for spin as an internal
+degree of freedom. -/
 def IsCoulombMatterGroundEnergy (q Z : ℕ) (M : ℝ) (qN : ℕ) (nucFermionic : Bool)
     (c : Fin 3 → ℝ) (r : ℝ) (n : ℕ) (E : ℝ) : Prop :=
   IsGroundStateEnergy
@@ -53,11 +60,19 @@ $n_j / |\Lambda_j| \to \rho$, where $|\Lambda_j| = \frac43 \pi r_j^3$. Then each
 energy $E(\Lambda_j, n_j)$ of neutral Coulomb matter with $n_j$ nuclei in $\Lambda_j$ is a real
 number, and $E(\Lambda_j, n_j) / |\Lambda_j| \to e(\rho)$.
 
-Sources: E. H. Lieb and J. L. Lebowitz, The constitution of matter: Existence of thermodynamics
-for systems composed of electrons and nuclei, Adv. Math. 9 (1972), 316–398 (not read;
-unverified), https://doi.org/10.1016/0001-8708(72)90023-0; E. H. Lieb and R. Seiringer, The
-Stability of Matter in Quantum Mechanics, Cambridge University Press, 2009, Chapter 14,
-pp. 247–275 (not read; unverified), https://doi.org/10.1017/cbo9780511819681. -/
+Sources: C. Hainzl, M. Lewin and J. P. Solovej, The thermodynamic limit of quantum Coulomb systems.
+Part I. General theory, arXiv:0806.1708v2, Introduction, p. 3, equation (2), and p. 4, equation (4),
+crediting E. H. Lieb and J. L. Lebowitz (1972) with the first proof of (4) for electrons and nuclei
+that are both dynamic quantum particles; C. Hainzl, M. Lewin and J. P. Solovej, The thermodynamic
+limit of quantum Coulomb systems. Part II. Applications, arXiv:0806.1709v2, §2.2, Theorem 8, p. 27,
+and Remark 18, p. 28, crediting Lieb and Lebowitz (1972) with Theorem 8 without magnetic field, for
+the grand-canonical ground state energy per unit volume. The cited sources do not state the neutral
+canonical form at fixed density, nor the convexity of $e$; they are part of the target statement to
+prove here. E. H. Lieb and J. L. Lebowitz, The constitution of matter: Existence of thermodynamics
+for systems composed of electrons and nuclei, Adv. Math. 9 (1972), 316–398 (not read; unverified),
+https://doi.org/10.1016/0001-8708(72)90023-0; E. H. Lieb and R. Seiringer, The Stability of Matter
+in Quantum Mechanics, Cambridge University Press, 2009, Chapter 14, pp. 247–275
+(not read; unverified), https://doi.org/10.1017/cbo9780511819681. -/
 public theorem_wanted liebLebowitz_thermodynamicLimit :
     ∀ (q Z : ℕ) (M : ℝ) (qN : ℕ) (nucFermionic : Bool), 1 ≤ q → 1 ≤ Z → 0 < M → 1 ≤ qN →
       ∃ e : ℝ → ℝ, ConvexOn ℝ (Set.Ioi 0) e ∧ ∀ ρ : ℝ, 0 < ρ →

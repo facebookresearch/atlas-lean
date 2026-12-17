@@ -39,9 +39,9 @@ fixed number of fermion species), https://doi.org/10.1063/1.1705209; E. H. Lieb 
 W. E. Thirring, Bound for the Kinetic Energy of Fermions Which Proves the Stability of Matter,
 Phys. Rev. Lett. 35 (1975), 687–689, abstract (a short proof of the stability of matter),
 https://doi.org/10.1103/physrevlett.35.687; E. H. Lieb and R. Seiringer, The Stability of Matter
-in Quantum Mechanics, Cambridge University Press, 2009, Chapter 7, pp. 121–138 (not read;
-unverified), https://doi.org/10.1017/cbo9780511819681. The abstracts read do not state clause 2,
-nor how $C$ depends on $q$ and $\bar Z$. -/
+in Quantum Mechanics, Cambridge University Press, 2009, Chapter 7, pp. 121–138
+(not read; unverified), https://doi.org/10.1017/cbo9780511819681. The abstracts read do not state
+clause 2, nor how $C$ depends on $q$ and $\bar Z$. -/
 public theorem_wanted dysonLenard_liebThirring_stabilityOfMatter :
     ∀ (q : ℕ) (Zbar : ℝ), 1 ≤ q → 0 < Zbar → ∃ C : ℝ,
       (∀ (N K : ℕ) (Z : Fin K → ℝ) (R : Fin K → Fin 3 → ℝ), 1 ≤ N → 1 ≤ K →
