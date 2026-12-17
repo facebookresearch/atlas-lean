@@ -367,11 +367,11 @@ private lemma integral_eq_circulation_add_flux {D : Set ℂ} {u v : ℂ → ℝ}
 
 /-- A steady `C¹` incompressible irrotational planar velocity on an open set `D` has holomorphic
 complex velocity `W = u - i v`. It has a holomorphic primitive on `D` when `D` is simply connected
-and on every disk contained in `D`, unique up to an additive complex constant on each open
-connected subdomain. Every primitive has harmonic real and imaginary parts with the velocity and
-stream-function derivative identities. At nonstagnation points, their level-curve tangent
-directions are orthogonal, and a `C¹` curve with constant stream function is tangent to the
-velocity.
+and on every disk of positive radius contained in `D`, unique up to an additive complex constant
+on each open connected subdomain. Every primitive has harmonic real and imaginary parts with the
+velocity and stream-function derivative identities. At nonstagnation points, their level-curve
+tangent directions are orthogonal, and a `C¹` curve with constant stream function is tangent to
+the velocity.
 
 For a `C¹` loop parametrized on `[0, 1]` and lying in `D`, continuation is represented by a
 function `F` agreeing locally along the loop with holomorphic primitives on disks contained in

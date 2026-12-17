@@ -40,7 +40,11 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E
 /-- **Holomorphic functions on simply connected domains have primitives.** If `U ⊆ ℂ` is open and
 simply connected (Mathlib's topological `IsSimplyConnected`) and `f : ℂ → E`, with values in a
 complex Banach space, is complex differentiable on `U`, then `f` is exact on `U`: some
-`g : ℂ → E` has complex derivative `f z` at every `z ∈ U`. -/
+`g : ℂ → E` has complex derivative `f z` at every `z ∈ U`.
+
+Derived here from Mathlib's disc case `DifferentiableOn.isExactOn_ball`, carried along the Riemann
+map of `MathlibExt.Analysis.Complex.RiemannMapping` (and Mathlib's `Differentiable.isExactOn_univ`
+when `U` is the whole plane). -/
 public theorem _root_.DifferentiableOn.isExactOn_of_isSimplyConnected (hU : IsOpen U)
     (hUc : IsSimplyConnected U) (hf : DifferentiableOn ℂ f U) : IsExactOn f U := by
   by_cases hUu : U = univ
