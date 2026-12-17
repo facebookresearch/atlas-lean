@@ -1265,7 +1265,8 @@ theorem tendstoInDistribution_scoreStatistic {ν : Measure 𝓧} {p : E → 𝓧
 
 -- The quadratic expansion of the log-likelihood ratio at the root,
 -- `2 (ℓₙ(θhat n) - ℓₙ(θ₀)) - n ⟪I(θ₀) (θhat n - θ₀), θhat n - θ₀⟫ → 0` in probability, under the
--- hypotheses of Wilks' theorem without joint measurability, positive definiteness and `dim E ≥ 1`.
+-- hypotheses of Wilks' theorem without joint measurability and `dim E ≥ 1`, and with
+-- `IsUnit (fisherInformation ν p θ₀)` in place of positive definiteness.
 -- `EstimatedInformation.tendstoInMeasure_two_mul_logLikelihood_sub_sub` states it publicly.
 private theorem tendstoInMeasure_two_mul_logLikelihood_sub_sub
     {ν : Measure 𝓧} {p : E → 𝓧 → ℝ} {θ₀ : E} {δ : ℝ} (hδ : 0 < δ)
