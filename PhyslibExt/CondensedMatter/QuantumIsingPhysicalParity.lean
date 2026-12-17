@@ -182,9 +182,7 @@ For every cyclic $k$, $P\gamma_k=-\gamma_kP$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§2, (27)–(28), p. 10; §3, (62), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem parity_bogoliubov (J h : ℝ) (odd : Bool) (k : ZMod N) :
     parity N * bogoliubovAnnihilation J h odd k =
       -(bogoliubovAnnihilation J h odd k * parity N) := by
@@ -280,9 +278,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; §3, (62)–(64), p.
 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma parity_occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) : Commute (parity N) (occupationProjector J h odd s config) := by
   classical
@@ -363,9 +359,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; §3, (62)–(64), p.
 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def physicalStateProjector (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) : Operator N :=
   parityProjector N odd * occupationProjector J h odd Finset.univ config
@@ -431,9 +425,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; §3, (62)–(64), p.
 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma physicalStateProjector_idempotent (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     physicalStateProjector J h odd config * physicalStateProjector J h odd config =
       physicalStateProjector J h odd config := by
@@ -510,9 +502,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; §3, (62)–(64), p.
 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma physicalStateProjector_hermitian (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     (physicalStateProjector J h odd config).conjTranspose =
       physicalStateProjector J h odd config := by
@@ -580,9 +570,7 @@ For either sector $q$, $\sum_{\sigma\in\{0,1\}^N}Q_q(\sigma)=P_q$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§2, (31)–(33), p. 11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem physicalStateProjector_sum (J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool, physicalStateProjector J h odd config) =
       parityProjector N odd := by
@@ -648,9 +636,7 @@ For $N=n+1\ge2$ and every configuration $\sigma$, $HQ_q(\sigma)=e_q(\sigma)Q_q(\
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§2, (31)–(33), p. 11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem spinHamiltonian_physicalStateProjector (n : ℕ) (hn : 1 ≤ n) (J h : ℝ)
     (odd : Bool) (config : ZMod (n + 1) → Bool) :
     spinHamiltonian n J h * physicalStateProjector J h odd config =
@@ -721,9 +707,7 @@ For $N=n+1\ge2$, $H=\sum_{q=0}^1\sum_{\sigma\in\{0,1\}^N}e_q(\sigma)Q_q(\sigma)$
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§2, (31)–(33), p. 11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem spinHamiltonian_physical_resolution (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) :
     spinHamiltonian n J h =
       (∑ config : ZMod (n + 1) → Bool, (occupationEnergy J h false config : ℂ) •
@@ -867,9 +851,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; §3, (62)–(64), p.
 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma physicalStateProjector_trace (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     Matrix.trace (physicalStateProjector J h odd config) =
       (Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin') : ℂ) := by
@@ -949,9 +931,7 @@ C}\operatorname{ran}Q_q(\sigma)=2^{N-1}$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§2, pp. 10–11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma physicalStateProjector_total_rank (J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool,
       Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin')) =

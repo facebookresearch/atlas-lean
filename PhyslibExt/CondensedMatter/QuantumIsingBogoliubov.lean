@@ -114,9 +114,7 @@ Define the complex band vector $w_{q,k}$ for every cyclic $k$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (46)–(48), pp. 13–14)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def bandVector (J h : ℝ) (odd : Bool) (k : ZMod N) : ℂ :=
   (2 * (h - J * (modePhase odd k).re) : ℝ) +
     (2 * J * (modePhase odd k).im : ℝ) * Complex.I
@@ -171,9 +169,7 @@ Define the nonnegative band energy $\varepsilon_{q,k}=|w_{q,k}|$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (55), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def bandEnergy (J h : ℝ) (odd : Bool) (k : ZMod N) : ℝ :=
   ‖bandVector J h odd k‖
 
@@ -227,9 +223,7 @@ Define the real mixing coefficient $u_k=\cos(\arg(w_{q,k})/2)$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def mixingCos (J h : ℝ) (odd : Bool) (k : ZMod N) : ℝ :=
   Real.cos ((bandVector J h odd k).arg / 2)
 
@@ -283,9 +277,7 @@ Define the real mixing coefficient $v_k=\sin(\arg(w_{q,k})/2)$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def mixingSin (J h : ℝ) (odd : Bool) (k : ZMod N) : ℝ :=
   Real.sin ((bandVector J h odd k).arg / 2)
 
@@ -339,9 +331,7 @@ For every cyclic $k$, $u_k^2+v_k^2=1$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma mixing_normalization (J h : ℝ) (odd : Bool) (k : ZMod N) :
     mixingCos J h odd k ^ 2 + mixingSin J h odd k ^ 2 = 1 :=
   Real.cos_sq_add_sin_sq _
@@ -396,9 +386,7 @@ For every cyclic $k$, $\varepsilon_{q,k}(u_k^2-v_k^2)=\operatorname{Re}w_{q,k}$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma energy_cos_coordinate (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bandEnergy J h odd k *
       (mixingCos J h odd k ^ 2 - mixingSin J h odd k ^ 2) =
@@ -463,9 +451,7 @@ For every cyclic $k$, $2\varepsilon_{q,k}u_kv_k=\operatorname{Im}w_{q,k}$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma energy_sin_coordinate (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bandEnergy J h odd k * (2 * mixingCos J h odd k * mixingSin J h odd k) =
       (bandVector J h odd k).im := by
@@ -529,9 +515,7 @@ For every cyclic $k$, $\varepsilon_{q,k}\ge0$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma bandEnergy_nonneg (J h : ℝ) (odd : Bool) (k : ZMod N) :
     0 ≤ bandEnergy J h odd k := norm_nonneg _
 
@@ -587,9 +571,7 @@ Define the canonical annihilator $\gamma_k$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def bogoliubovAnnihilation (J h : ℝ) (odd : Bool) (k : ZMod N) :
     Operator N :=
   (mixingCos J h odd k : ℂ) • fourierAnnihilation (boundaryTwist N odd) k -
@@ -646,9 +628,7 @@ Define the paired annihilator $\eta_k$, with coefficients evaluated at $k$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def bogoliubovPartner (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   (mixingCos J h odd k : ℂ) •
     fourierAnnihilation (boundaryTwist N odd) (partner odd k) +
@@ -704,9 +684,7 @@ For every cyclic $k$, $\gamma_k^\dagger=u_kd_k^\dagger+iv_kd_{p_q(k)}$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma bogoliubov_adjoint (J h : ℝ) (odd : Bool) (k : ZMod N) :
     (bogoliubovAnnihilation J h odd k).conjTranspose =
       (mixingCos J h odd k : ℂ) • fourierCreation (boundaryTwist N odd) k +
@@ -776,9 +754,7 @@ For every cyclic $k$, $\gamma_k\gamma_k^\dagger+\gamma_k^\dagger\gamma_k=I$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem bogoliubov_car (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bogoliubovAnnihilation J h odd k * (bogoliubovAnnihilation J h odd k).conjTranspose +
       (bogoliubovAnnihilation J h odd k).conjTranspose *
@@ -857,9 +833,7 @@ For every cyclic $k$, $\eta_k^\dagger=u_kd_{p_q(k)}^\dagger-iv_kd_k$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma bogoliubov_partner_adjoint (J h : ℝ) (odd : Bool) (k : ZMod N) :
     (bogoliubovPartner J h odd k).conjTranspose =
       (mixingCos J h odd k : ℂ) •
@@ -921,9 +895,7 @@ For every cyclic $k$, $\eta_k\eta_k^\dagger+\eta_k^\dagger\eta_k=I$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem bogoliubov_partner_car (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bogoliubovPartner J h odd k * (bogoliubovPartner J h odd k).conjTranspose +
       (bogoliubovPartner J h odd k).conjTranspose * bogoliubovPartner J h odd k = 1 := by
@@ -1008,9 +980,7 @@ If $k\ne p_q(k)$, then $\gamma_k\eta_k^\dagger+\eta_k^\dagger\gamma_k=0$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem bogoliubov_pair_car (J h : ℝ) (odd : Bool) (k : ZMod N)
     (hk : k ≠ partner odd k) :
     bogoliubovAnnihilation J h odd k * (bogoliubovPartner J h odd k).conjTranspose +
@@ -1072,9 +1042,7 @@ For every cyclic $k$, $\gamma_k\eta_k+\eta_k\gamma_k=0$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem bogoliubov_pair_anticommute (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bogoliubovAnnihilation J h odd k * bogoliubovPartner J h odd k +
       bogoliubovPartner J h odd k * bogoliubovAnnihilation J h odd k = 0 := by
@@ -1136,9 +1104,7 @@ Define the opposite-momentum matrix $A_{q,k}$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (46)–(48), pp. 13–14)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def pairedHamiltonian (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   ((bandVector J h odd k).re : ℂ) •
     (fourierCreation (boundaryTwist N odd) k * fourierAnnihilation (boundaryTwist N odd) k +
@@ -1262,9 +1228,7 @@ $A_{q,k}=\varepsilon_{q,k}(\gamma_k^\dagger\gamma_k+\eta_k^\dagger\eta_k-I)$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem paired_occupation_energy (J h : ℝ) (odd : Bool) (k : ZMod N) :
     pairedHamiltonian J h odd k = (bandEnergy J h odd k : ℂ) •
       ((bogoliubovAnnihilation J h odd k).conjTranspose * bogoliubovAnnihilation J h odd k +
@@ -1335,9 +1299,7 @@ For every cyclic $k$, $|\lambda_{q,k}|=1$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma modePhase_norm (odd : Bool) (k : ZMod N) : ‖modePhase odd k‖ = 1 := by
   have hc : ‖ZMod.stdAddChar k‖ = 1 := Circle.norm_coe (ZMod.toCircle k)
   rw [modePhase, norm_mul, Circle.norm_coe, hc, one_mul]
@@ -1392,9 +1354,7 @@ For every cyclic $k$, $w_{q,p_q(k)}=\overline{w_{q,k}}$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma bandVector_partner (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bandVector J h odd (partner odd k) = starRingEnd ℂ (bandVector J h odd k) := by
   have hp : modePhase odd (partner odd k) = starRingEnd ℂ (modePhase odd k) := by
@@ -1473,9 +1433,7 @@ For all cyclic $k,l$, $\gamma_k\gamma_l^\dagger+\gamma_l^\dagger\gamma_k=\delta_
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem bogoliubov_all_car (J h : ℝ) (odd : Bool) (k l : ZMod N) :
     bogoliubovAnnihilation J h odd k * (bogoliubovAnnihilation J h odd l).conjTranspose +
       (bogoliubovAnnihilation J h odd l).conjTranspose * bogoliubovAnnihilation J h odd k =
@@ -1545,9 +1503,7 @@ For all cyclic $k,l$, $\gamma_k\gamma_l+\gamma_l\gamma_k=0$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem bogoliubov_all_anticommute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
     bogoliubovAnnihilation J h odd k * bogoliubovAnnihilation J h odd l +
       bogoliubovAnnihilation J h odd l * bogoliubovAnnihilation J h odd k = 0 := by
@@ -1630,9 +1586,7 @@ For all cyclic $k,l$, $\gamma_k^\dagger\gamma_l^\dagger+\gamma_l^\dagger\gamma_k
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem bogoliubov_all_creation_car (J h : ℝ) (odd : Bool) (k l : ZMod N) :
     (bogoliubovAnnihilation J h odd k).conjTranspose *
         (bogoliubovAnnihilation J h odd l).conjTranspose +
@@ -1693,9 +1647,7 @@ $\gamma_{p_q(k)}=\eta_k$ otherwise.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma bogoliubov_at_partner (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bogoliubovAnnihilation J h odd (partner odd k) =
       if (bandVector J h odd k).arg = Real.pi then -bogoliubovPartner J h odd k
@@ -1758,9 +1710,7 @@ For every cyclic $k$, $\eta_k^\dagger\eta_k=\gamma_{p_q(k)}^\dagger\gamma_{p_q(k
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma bogoliubov_partner_occupation (J h : ℝ) (odd : Bool) (k : ZMod N) :
     (bogoliubovPartner J h odd k).conjTranspose * bogoliubovPartner J h odd k =
       (bogoliubovAnnihilation J h odd (partner odd k)).conjTranspose *
@@ -1820,9 +1770,7 @@ $\varepsilon_{q,k}^2=
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma bandEnergy_sq (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bandEnergy J h odd k ^ 2 =
       4 * ((h - J * (modePhase odd k).re) ^ 2 + J ^ 2 * (modePhase odd k).im ^ 2) := by
@@ -1884,9 +1832,7 @@ $\varepsilon_{q,k}=
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (55), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem bandEnergy_eq (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bandEnergy J h odd k =
       2 * Real.sqrt ((h - J * (modePhase odd k).re) ^ 2 + J ^ 2 * (modePhase odd k).im ^ 2) := by
@@ -1947,9 +1893,7 @@ For every cyclic $k$, $\gamma_k^2=0$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (56), (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem bogoliubov_nilpotent (J h : ℝ) (odd : Bool) (k : ZMod N) :
     bogoliubovAnnihilation J h odd k * bogoliubovAnnihilation J h odd k = 0 := by
   have hc := bogoliubov_all_anticommute J h odd k k
@@ -2090,9 +2034,7 @@ For $N=n+1\ge2$, $\sum_kA_{q,k}=2L_q$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma sum_paired_hamiltonian (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     ∑ k : ZMod (n + 1), pairedHamiltonian J h odd k =
       (2 : ℂ) • momentumHamiltonian n J h odd := by
@@ -2160,9 +2102,7 @@ Define the canonical occupation Hamiltonian $G_q$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def bogoliubovHamiltonian (J h : ℝ) (odd : Bool) : Operator N :=
   (∑ k : ZMod N, (bandEnergy J h odd k : ℂ) •
     ((bogoliubovAnnihilation J h odd k).conjTranspose * bogoliubovAnnihilation J h odd k)) -
@@ -2218,9 +2158,7 @@ For every $N\ge1$, $\sum_kA_{q,k}=2G_q$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (46)–(48), pp. 13–14; (55)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma sum_paired_occupation (J h : ℝ) (odd : Bool) :
     ∑ k : ZMod N, pairedHamiltonian J h odd k =
       (2 : ℂ) • bogoliubovHamiltonian J h odd := by
@@ -2283,9 +2221,7 @@ For $N=n+1\ge2$, $L_q=G_q$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (41), (62)–(64), pp. 13–15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem momentum_hamiltonian_bogoliubov (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     momentumHamiltonian n J h odd = bogoliubovHamiltonian (N := n + 1) J h odd := by
   have he := sum_paired_hamiltonian n hn J h odd
@@ -2344,9 +2280,7 @@ For $N=n+1\ge2$, $K_q=G_q$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§2, (28), p. 10; §3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem sector_hamiltonian_bogoliubov (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     sectorHamiltonian n J h odd = bogoliubovHamiltonian (N := n + 1) J h odd := by
   rw [sector_hamiltonian_fourier n hn J h odd]
@@ -2402,9 +2336,7 @@ For $N=n+1\ge2$, $HP_q=G_qP_q$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§2, (31)–(33), p. 11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem spin_hamiltonian_bogoliubov (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     spinHamiltonian n J h * parityProjector (n + 1) odd =
       bogoliubovHamiltonian (N := n + 1) J h odd * parityProjector (n + 1) odd := by
