@@ -1163,8 +1163,8 @@ lemma deg_T_eq (selb : Fin 6 → Fin 76 → Bool) (T : Finset Edge)
 
 /-- **Ning's 265-vertex multigraph has no nonempty $6$-divisible edge set.** In the loopless
 multigraph on the vertices $0, \dots, 264$ with 1326 edges that realizes six copies of $S'$,
-one gadget per term in each copy, with all six copies sharing one vertex, so that every nonempty set of edges has a vertex at which
-the number of its edges is not divisible by $6$.
+one gadget per term in each copy, with all six copies sharing one vertex, every nonempty set
+of edges has a vertex at which the number of its edges is not divisible by $6$.
 
 Source: B. Ning, *Counterexamples to the Alon–Friedland–Kalai conjecture*, arXiv:2612.06621v1
 (unrefereed preprint), Theorem 3(i) at $t = 6$, pp. 2–3, with the construction in its proof,
