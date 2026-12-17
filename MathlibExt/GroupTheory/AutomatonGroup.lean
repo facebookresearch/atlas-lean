@@ -166,11 +166,9 @@ theorem statePerm_mem_group (p : Fin q) : A.statePerm p ∈ A.group := by
   rw [group]
   exact Subgroup.subset_closure (Set.mem_range_self p)
 
-/-- The finite range of the state action generates the automaton group. -/
-theorem group_fg : A.group.FG :=
-  (Subgroup.fg_iff _).2 ⟨Set.range A.statePerm, rfl, Set.finite_range _⟩
-
-instance : Group.FG A.group := (Group.fg_iff_subgroup_fg _).2 A.group_fg
+instance : Group.FG A.group :=
+  (Group.fg_iff_subgroup_fg _).2
+    ((Subgroup.fg_iff _).2 ⟨Set.range A.statePerm, rfl, Set.finite_range _⟩)
 
 /-- A subgroup contains the automaton group exactly when it contains every state action. -/
 theorem group_le_iff {H : Subgroup (Equiv.Perm (List (Fin d)))} :

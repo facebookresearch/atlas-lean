@@ -48,13 +48,6 @@ def fixingSubgroupRestrict (h : K ≤ L) [Normal K (extendScalars h)] :
     K.fixingSubgroup →* Gal(extendScalars h / K) :=
   (AlgEquiv.restrictNormalHom (extendScalars h)).comp K.fixingSubgroupEquiv.toMonoidHom
 
-/-- `fixingSubgroupRestrict h σ` is the restriction of `σ` to `L`. -/
-@[simp]
-theorem coe_fixingSubgroupRestrict_apply (h : K ≤ L) [Normal K (extendScalars h)]
-    (σ : K.fixingSubgroup) (x : extendScalars h) :
-    (fixingSubgroupRestrict h σ x : E) = (σ : Gal(E/F)) x :=
-  AlgEquiv.restrictNormal_commutes (K.fixingSubgroupEquiv σ) (extendScalars h) x
-
 /-- **The kernel of the restriction `Gal(E/K) → Gal(L/K)` is `Gal(E/L)`**, for `K ≤ L` with
 `L/K` normal: an automorphism of `E` fixing `K` restricts to the identity of `L` if and only if it
 fixes `L`. -/
@@ -64,12 +57,17 @@ theorem ker_fixingSubgroupRestrict (h : K ≤ L) [Normal K (extendScalars h)] :
   rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, mem_fixingSubgroup_iff]
   constructor
   · intro hσ x hx
-    have := coe_fixingSubgroupRestrict_apply h σ ⟨x, (mem_extendScalars h).2 hx⟩
+    have := AlgEquiv.restrictNormal_commutes (K.fixingSubgroupEquiv σ) (extendScalars h)
+      ⟨x, (mem_extendScalars h).2 hx⟩
+    change (fixingSubgroupRestrict h σ ⟨x, (mem_extendScalars h).2 hx⟩ : E) = (σ : Gal(E/F)) x
+      at this
     rw [hσ] at this
     exact this.symm
   · intro hσ
     refine AlgEquiv.ext fun x => Subtype.ext ?_
-    rw [coe_fixingSubgroupRestrict_apply, AlgEquiv.one_apply]
+    have hcomm : (fixingSubgroupRestrict h σ x : E) = (σ : Gal(E/F)) x :=
+      AlgEquiv.restrictNormal_commutes (K.fixingSubgroupEquiv σ) (extendScalars h) x
+    rw [hcomm, AlgEquiv.one_apply]
     exact hσ x ((mem_extendScalars h).1 x.2)
 
 /-- **`Gal(E/L)` is a normal subgroup of `Gal(E/K)`**, for `K ≤ L` with `L/K` normal. -/
@@ -85,12 +83,6 @@ theorem finiteIndex_subgroupOf_fixingSubgroup (h : K ≤ L) [Normal K (extendSca
   rw [← ker_fixingSubgroupRestrict h]
   exact Subgroup.finiteIndex_ker _
 
-/-- **The restriction `Gal(E/K) → Gal(L/K)` is onto**, for `K ≤ L` with `L/K` and `E/K`
-normal. -/
-theorem fixingSubgroupRestrict_surjective (h : K ≤ L) [Normal K (extendScalars h)] [Normal K E] :
-    Function.Surjective (fixingSubgroupRestrict h) :=
-  (AlgEquiv.restrictNormalHom_surjective E).comp K.fixingSubgroupEquiv.surjective
-
 /-- **`Gal(E/K)/Gal(E/L) ≃ Gal(L/K)`**, for `K ≤ L` with `L/K` and `E/K` normal: the isomorphism
 induced by the restriction `σ ↦ σ|_L`. -/
 def quotientFixingSubgroupEquiv (h : K ≤ L) [Normal K (extendScalars h)] [Normal K E] :
@@ -98,7 +90,8 @@ def quotientFixingSubgroupEquiv (h : K ≤ L) [Normal K (extendScalars h)] [Norm
     K.fixingSubgroup ⧸ L.fixingSubgroup.subgroupOf K.fixingSubgroup ≃* Gal(extendScalars h / K) :=
   letI := normal_subgroupOf_fixingSubgroup h
   (QuotientGroup.quotientMulEquivOfEq (ker_fixingSubgroupRestrict h).symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective _ (fixingSubgroupRestrict_surjective h))
+    (QuotientGroup.quotientKerEquivOfSurjective _
+      ((AlgEquiv.restrictNormalHom_surjective E).comp K.fixingSubgroupEquiv.surjective))
 
 /-- `quotientFixingSubgroupEquiv h` maps the class of `σ` to the restriction of `σ` to `L`. -/
 @[simp]

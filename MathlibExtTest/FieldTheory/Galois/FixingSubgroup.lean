@@ -29,7 +29,8 @@ example (h : K ≤ L) [Normal K (extendScalars h)] [FiniteDimensional K (extendS
 example (h : K ≤ L) [Normal K (extendScalars h)] (σ : K.fixingSubgroup) (x : extendScalars h) :
     (fixingSubgroupRestrict h).ker = L.fixingSubgroup.subgroupOf K.fixingSubgroup ∧
       (fixingSubgroupRestrict h σ x : E) = (σ : Gal(E/F)) x :=
-  ⟨ker_fixingSubgroupRestrict h, coe_fixingSubgroupRestrict_apply h σ x⟩
+  ⟨ker_fixingSubgroupRestrict h,
+    AlgEquiv.restrictNormal_commutes (K.fixingSubgroupEquiv σ) (extendScalars h) x⟩
 
 -- For an algebraic closure, `Gal(E/K)/Gal(E/L) ≃ Gal(L/K)`.
 noncomputable example {K L : IntermediateField ℚ (AlgebraicClosure ℚ)} (h : K ≤ L)

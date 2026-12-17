@@ -1,4 +1,5 @@
-# The restriction `Gal(E/K) → Gal(L/K)` is onto
+# Restriction of field automorphisms between normal extensions is surjective
 
-**The restriction `Gal(E/K) → Gal(L/K)` is onto**, for `K ≤ L` with `L/K` and `E/K`
-normal.
+Let $F \subseteq K_1 \subseteq E$ be a tower of field extensions with both $K_1/F$ and $E/F$
+normal. Then the restriction homomorphism from $\mathrm{Aut}_F(E)$ to $\mathrm{Aut}_F(K_1)$ is
+surjective.
