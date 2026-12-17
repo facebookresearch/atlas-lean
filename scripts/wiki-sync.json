@@ -211290,7 +211290,7 @@
 "WantedExt.Biology.PoissonSpikeCountEncodingWanted.poisson_spike_count_likelihood": "977116647a620b71",
 "WantedExt.Biology.PoissonTypeDegreeDistributionsWanted.HasConstantDegreeRatio": "374e3244343100d0",
 "WantedExt.Biology.PoissonTypeDegreeDistributionsWanted.PoissonType": "521e8f67d8b92ef3",
-"WantedExt.Biology.PoissonTypeDegreeDistributionsWanted.poissonType_characterization": "fd658086cf4a543e",
+"WantedExt.Biology.PoissonTypeDegreeDistributionsWanted.poissonType_characterization": "33c8a21be305555b",
 "WantedExt.Biology.PoissonianInteractingTrajectoriesWanted.allSlopes_time_correct": "e22554ed112d1444",
 "WantedExt.Biology.PoissonianInteractingTrajectoriesWanted.pit_kinks_div_tendsto": "379e08535cfb9717",
 "WantedExt.Biology.PoissonianInteractingTrajectoriesWanted.pit_lintegral_kinks_le": "7496fcbdcf4e1dbb",
