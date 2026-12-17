@@ -25,7 +25,7 @@ Then $(u, v)$ satisfies the continuity equation at every point with $x > 0$, $y 
 2. it satisfies the wall conditions for every $x > 0$ if and only if $\varphi(0) = \varphi'(0) = 0$;
 3. it satisfies the matching condition for every $x > 0$ if and only if $\varphi'(\xi) \to 1$ as $\xi \to \infty$.
 
-So $(u, v)$ solves the boundary-layer problem exactly when $\varphi$ solves the Falkner–Skan boundary-value problem formed by the equation in item 1 and the conditions in items 2 and 3. For which $\beta$ this problem has a solution with $0 < \varphi' < 1$ and $\varphi'' > 0$ on $(0, \infty)$ is the subject of [Existence, uniqueness and nonexistence of normal Falkner–Skan solutions](existence-uniqueness-and-nonexistence-of-normal-falkner-skan-solutions.md).
+So $(u, v)$ solves the boundary-layer problem exactly when $\varphi$ solves the Falkner–Skan boundary-value problem formed by the equation in item 1 and the conditions in items 2 and 3. Its solutions are the subject of [Existence and uniqueness of the convex Falkner–Skan solution for a favourable pressure gradient](convex-falkner-skan-solution-for-a-favourable-pressure-gradient.md) for $\beta > 0$ and of [Falkner–Skan solutions for an adverse pressure gradient](falkner-skan-solutions-for-an-adverse-pressure-gradient.md) for $-\frac12 < \beta < 0$.
 
 ## Depends on
 
