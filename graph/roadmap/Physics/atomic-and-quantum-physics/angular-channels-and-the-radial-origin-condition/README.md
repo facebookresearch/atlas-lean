@@ -9,3 +9,7 @@ These pages decompose a three-dimensional radial Hamiltonian by angular momentum
 - [Radial and angular terms of the Laplacian](laplacian-in-polar-coordinates.md)
 - [Completeness of associated Legendre functions at fixed order](fixed-order-legendre-completeness.md)
 - [Closure over an orthogonal family of reducing subspaces](closure-of-reducing-direct-sums.md)
+- [Variation of constants for the Schrödinger equation](schrodinger-variation-of-constants.md)
+- [Endpoint square integrability persists across spectral parameters](endpoint-square-integrability-in-energy.md)
+- [Sup-norm estimate in terms of the free Laplacian](free-laplacian-sup-norm-estimate.md)
+- [Equality of free and perturbed full-space operator domains](full-space-schrodinger-domain-equality.md)
