@@ -18,3 +18,7 @@ The different in a tower through the upper numbering, Sen's filtration theorem, 
 - [Almost étale condition for a totally ramified Z_p-extension](almost-etale-condition-for-a-totally-ramified-z-p-extension.md)
 - [Different of the layers of a totally ramified Z_p-extension](different-of-the-layers-of-a-totally-ramified-z-p-extension.md)
 - [Tate's trace estimate for a totally ramified Z_p-extension](tate-s-trace-estimate-for-a-totally-ramified-z-p-extension.md)
+- [Finite quotients in exponential coordinates](deep-lie-filtration-quotients.md)
+- [Eventual upper-break spacing under a lower-break bound](eventual-upper-break-spacing.md)
+- [Triviality of Sen's saturated ramification quotient](sen-ramification-quotient-trivial.md)
+- [A shifted Lie subgroup lies in the upper ramification group](sen-closed-ramification-inclusion.md)
