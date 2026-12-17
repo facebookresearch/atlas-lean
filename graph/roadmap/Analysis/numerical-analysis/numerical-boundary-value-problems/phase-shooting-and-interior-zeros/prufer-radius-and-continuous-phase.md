@@ -1,6 +1,6 @@
 # Prüfer coordinates of a nonzero solution
 
-Fix $a<b$, real functions $p\in C^1[a,b]$, $q,r\in C[a,b]$ with $p,r>0$, and $\lambda\in\mathbb R$. Let $u$ be a nonzero real $C^2$ solution of $-(pu')'+qu=\lambda ru$. Its Prüfer coordinates are the radius $\rho$ and a continuous real angle $\theta$ of the state $(u,pu')$, in the convention
+Fix $a<b$, real functions $p\in C^1[a,b]$, $q,r\in C[a,b]$ with $p,r>0$ on $[a,b]$, and $\lambda\in\mathbb R$. Let $u$ be a real function, $C^2$ on $[a,b]$ and nonzero at some point of $[a,b]$, with $-(pu')'+qu=\lambda ru$ on $(a,b)$, all derivatives taken within $[a,b]$ (one-sided at $a$ and $b$). Fix $c\in[a,b]$ and an angle $\theta_0$ with $u(c)=\rho(c)\sin\theta_0$ and $p(c)u'(c)=\rho(c)\cos\theta_0$, where $\rho=\sqrt{u^2+(pu')^2}$. The Prüfer coordinates of $u$ are a pair of real functions $(\rho,\theta)$ on $[a,b]$ with $\theta$ continuous on $[a,b]$ and $\theta(c)=\theta_0$, in the convention
 
 $$
 u=\rho\sin\theta,\qquad pu'=\rho\cos\theta,\qquad
@@ -8,15 +8,6 @@ u=\rho\sin\theta,\qquad pu'=\rho\cos\theta,\qquad
 $$
 
 One selects the continuous angle by fixing a compatible value at one point, rather than resetting it to a principal angle at every point.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Real square root](../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
 
 ## Sources
 
