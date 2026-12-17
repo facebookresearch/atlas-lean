@@ -21,6 +21,11 @@ Counting the positive integer thresholds reached by a finite height gives its fl
 For a nonnegative measurable function, the sum of the masses of its positive integer
 superlevel sets is at most its integral. The integral is at most this sum plus the total mass
 of the space. Each threshold includes its endpoint.
+On a finite measure space, a nonnegative measurable real function is integrable exactly when the
+real masses of its positive integer superlevel sets are summable
+(`integrable_nonneg_iff_summable_integer_tails`). On the natural numbers with counting measure,
+the constant function $1/2$ is not integrable although all of its positive integer superlevel
+sets have measure zero (`count_half_not_integrable_zero_integer_tails`).
 -/
 
 public section
@@ -44,7 +49,8 @@ private lemma lintegral_floor_eq_tsum_integer_tails {f : X → ℝ≥0} (hf : Me
   exact (lintegral_congr fun x ↦ (ENat.toENNReal_coe ⌊f x⌋₊).symm).trans h
 
 /-- **The integer tail sum bounds the integral to within the total mass.**
-For a measurable $f:X\to[0,\infty)$, put $T=\sum_{n=1}^{\infty}\mu\{f\ge n\}$.
+For a measure $\mu$ on a measurable space $X$ and a measurable $f:X\to[0,\infty)$, put
+$T=\sum_{n=1}^{\infty}\mu\{f\ge n\}$.
 Then $T\le\int f\,d\mu\le T+\mu(X)$ as extended nonnegative numbers. The upper bound
 accounts for the part of each value left after rounding down.
 

@@ -32,7 +32,7 @@ private instance mbtInst1 : p.IsMaximal :=
   (Ideal.span_singleton_prime (by decide : (3:ℤ)≠0)).mpr
     (by norm_num : Prime (3:ℤ)) |>.isMaximal (by simp)
 
-private lemma rootInt {K : Type*} [Field K] [CharZero K] {x : K} (m : ℤ) (h : x ^ 2 = m) :
+private lemma rootInt {K : Type*} [Field K] {x : K} (m : ℤ) (h : x ^ 2 = m) :
     IsIntegral ℤ x := ⟨X^2-C (m:ℤ),monic_X_pow_sub_C _ (by decide : 2≠0),by
     change eval₂ (algebraMap ℤ K) x (X^2-C m)=0
     rw [eval₂_sub,eval₂_pow,eval₂_X,eval₂_C,h]; simp⟩

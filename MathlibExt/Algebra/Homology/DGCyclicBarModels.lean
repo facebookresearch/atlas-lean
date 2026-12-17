@@ -26,7 +26,7 @@ face and degeneracy. Its existence is separate from the Hodge-to-de Rham
 degeneration theorem. Kaledin's nonnegative grading restriction is kept
 as an explicit predicate on the actual cochain terms.
 
-References: Kaledin, arXiv:math/0611623v4, §1.3 and equations 1.16--1.17;
+References: Kaledin, arXiv:math/0611623v4, §1.3;
 Loday, Cyclic homology, §1.1. The cochain monoidal primitives are the
 completed, Apache-attributed DGSource ports.
 -/

@@ -28,7 +28,7 @@ and let $Q^*$ be the rate matrix with $Q^*_{ij} = \beta_j^{-1}$ for $i \neq j$ a
 
 ## Remarks
 
-The source's claims beyond the statement above. McVinish, Pollett and Shausan, Section 2.1, Corollary 2.2 (its mathematics typeset here): "Suppose $\chi(\beta,\gamma) < 0$. Then $\inf_{\pi\in\mathcal{S}}\sup_{Q\in\mathcal{Q}}\tau(\pi, Q) < 0$." The source states that "the recovery rates are all nonnegative" (Section 2.1, just before Corollary 2.2).
+The source's claims beyond the statement above. McVinish, Pollett and Shausan, Section 2.1, Corollary 2.2: if $\chi(\beta,\gamma) < 0$, then $\inf_{\pi\in\mathcal{S}}\sup_{Q\in\mathcal{Q}}\tau(\pi, Q) < 0$. The source takes every recovery rate to be nonnegative (Section 2.1, just before Corollary 2.2).
 
 ## Sources
 

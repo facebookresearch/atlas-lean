@@ -13,13 +13,13 @@ On a tubular neighborhood $U$ of $Q$ retracting smoothly onto $Q$, the relative 
 - [Symplectic manifold and symplectomorphism](symplectic-manifold-and-symplectomorphism.md)
 - [Symplectic vector fields and Cartan's magic formula](symplectic-vector-field-and-cartan-formula.md)
 - [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](../../../differential-topology/tubular-smooth-retraction.md)
-- [Local primitives of closed forms](../../../local-primitives-of-closed-forms.md)
+- [Local primitives of closed forms](../../../differential-forms-and-integration/local-primitives-of-closed-forms.md)
 
 ## Proof depends on
 
 - [Symplectic vector fields and Cartan's magic formula](symplectic-vector-field-and-cartan-formula.md)
 - [Smooth retraction onto a closed embedded manifold in $\mathbb{R}^n$](../../../differential-topology/tubular-smooth-retraction.md)
-- [Local primitives of closed forms](../../../local-primitives-of-closed-forms.md)
+- [Local primitives of closed forms](../../../differential-forms-and-integration/local-primitives-of-closed-forms.md)
 
 ## Sources
 

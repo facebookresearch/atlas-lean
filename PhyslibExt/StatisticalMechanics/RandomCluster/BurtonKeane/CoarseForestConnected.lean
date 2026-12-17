@@ -149,8 +149,7 @@ lemma bc65_cat2G_min_degree : ∀ v : Fin 6, 1 ≤ bc65_cat2G.degree v := by dec
 lemma bc65_cat3G_min_degree : ∀ v : Fin 8, 1 ≤ bc65_cat3G.degree v := by decide
 
 lemma bc65_connectedForest_caterpillar2 (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
-    {y₀ y₁ : Site d} (_hy₀box : y₀ ∈ box d R) (_hy₁box : y₁ ∈ box d R) (_hyne : y₀ ≠ y₁)
-    (_hy₀tri : bc61_IsCoarseTrifurcation ω L y₀) (_hy₁tri : bc61_IsCoarseTrifurcation ω L y₁)
+    {y₀ y₁ : Site d}
     (hpair : ∀ y, y ∈ box d R → bc61_IsCoarseTrifurcation ω L y → y = y₀ ∨ y = y₁)
     (lamL : Fin 6 → Site d)
     (hlammap : ∀ v, bc65_cat2G.degree v = 1 → lamL v ∈ vertexBoundary d R)

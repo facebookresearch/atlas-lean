@@ -26,7 +26,7 @@ where the sets are those of §3.5: $\mathrm{BV}(\mathcal O)$ is the set of unori
 
 ## Remarks
 
-The source notes that "It can be easily seen that a realization of $\mathbb{A}$ may exist only if $\mathbb{A}$ is proper" (Section 3.1, footnote 3); this fails, see the Expansion.
+The source notes as easy to see that $\mathbb{A}$ can have a realization only when $\mathbb{A}$ is proper (Section 3.1, footnote 3); this fails, see the Expansion.
 
 ## Expansion
 
