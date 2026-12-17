@@ -40,7 +40,9 @@ variable {β : Type*} [DecidableEq β]
 
 /-- **Signed sum.** For finite sets $T$ and $S$ and real numbers $u_i$, the sum
 $\sum_{i \in S \cap T} u_i - \sum_{i \in S \setminus T} u_i$, that is $\sum_{i \in S} \pm u_i$
-for the coloring of $S$ that is $+1$ on $T$ and $-1$ on $S \setminus T$. -/
+for the coloring of $S$ that is $+1$ on $T$ and $-1$ on $S \setminus T$.
+
+Source: defined here. -/
 def signSum (S T : Finset β) (u : β → ℝ) : ℝ :=
   ∑ i ∈ S, if i ∈ T then u i else -u i
 
@@ -101,7 +103,9 @@ theorem sum_exp_abs_signSum_le (S : Finset β) (u : β → ℝ) (t M : ℝ)
     _ ≤ _ := by linarith
 
 /-- **Integer weights.** The weight $q_\rho(k) = (1 - \rho)[k = 0] + \frac{\rho}{3} 2^{-|k|}$ on
-the integers. -/
+the integers.
+
+Source: defined here. -/
 noncomputable def intWeight (ρ : ℝ) (k : ℤ) : ℝ :=
   (if k = 0 then 1 - ρ else 0) + ρ / 3 * (1 / 2) ^ k.natAbs
 

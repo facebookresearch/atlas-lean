@@ -15,7 +15,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 Definitions shared by the modules of the proof of the theorem of Balister, Bollobás, Morris,
 Sahasrabudhe and Tiba (*Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020)) that some
 Littlewood polynomial of each degree $n \ge 2$ has modulus between $\delta\sqrt n$ and
-$\Delta\sqrt n$ on the unit circle.
+$\Delta\sqrt n$ on the unit circle. Theorem, lemma and equation numbers in these modules follow
+the arXiv version of the paper, arXiv:1907.09464v1.
 
 The proof writes the polynomial, multiplied by $z^{-2n}$, as
 $1 + 2c(\theta) + 2i\,(s_e(\theta) + s_o(\theta))$, where $c$ is a cosine polynomial on a set of
@@ -30,10 +31,15 @@ namespace MathlibExt.Analysis.FlatLittlewood
 
 open Real
 
-/-- **Even frequencies.** The even integers $k$ with $1 \le k \le 2n$. -/
+/-- **Even frequencies.** The even integers $k$ with $1 \le k \le 2n$.
+
+Source: defined here. -/
 def evenRange (n : ℕ) : Finset ℕ := (Finset.Icc 1 (2 * n)).filter Even
 
-/-- **Odd frequencies.** The odd integers $k$ with $k < 2n$, that is $1, 3, \ldots, 2n - 1$. -/
+/-- **Odd frequencies.** The odd integers $k$ with $k < 2n$, that is $1, 3, \ldots, 2n - 1$.
+
+Source: Balister et al., *Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020),
+Section 2 (the set $S_o$). -/
 def oddRange (n : ℕ) : Finset ℕ := (Finset.range (2 * n)).filter Odd
 
 /-- **Bad interval family.** A family of $N$ closed intervals $[a_i\pi/n, b_i\pi/n]$ in
@@ -59,7 +65,9 @@ structure BadFamily (n : ℕ) where
 
 /-- **Membership in a bad family.** For a bad family of intervals $[a_i\pi/n, b_i\pi/n]$, $i < N$
 (natural numbers $100 \le a_i < b_i \le a_i + 6$ with $2b_i + 200 \le n$ and $b_i + 1 \le a_j$ for
-$i < j$), the real number $\theta$ lies in $[a_i\pi/n, b_i\pi/n]$ for some $i$. -/
+$i < j$), the real number $\theta$ lies in $[a_i\pi/n, b_i\pi/n]$ for some $i$.
+
+Source: defined here. -/
 def BadFamily.Mem {n : ℕ} (F : BadFamily n) (θ : ℝ) : Prop :=
   ∃ i, (F.a i : ℝ) * π / n ≤ θ ∧ θ ≤ (F.b i : ℝ) * π / n
 
