@@ -13,3 +13,6 @@ Undecidability of positive existential theories of rings of complex entire and m
 - [Rational relations among Pell-curve exponents come from the base polynomials](pell-exponent-rational-relations.md)
 - [Functions congruent to integer polynomials form a subring](integer-polynomial-representative-ring.md)
 - [Evaluation at one agrees with congruence on integer-polynomial representatives](representative-evaluation-congruence.md)
+- [Holonomic formal power series](holonomic-power-series.md)
+- [Lacunary formal power series](lacunary-power-series.md)
+- [Lacunary holonomic entire functions are polynomials](lacunary-holonomic-entire-polynomial.md)
