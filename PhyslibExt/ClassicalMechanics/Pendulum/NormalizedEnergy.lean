@@ -35,7 +35,7 @@ number of turns apart, so the energy depends only on the point of the phase cyli
 ## iv. References
 
 * [G. Teschl, *Ordinary Differential Equations and Dynamical Systems*
-  (§6.7, pp. 203–204, (6.43)–(6.45) and (6.48))][teschl2012ode].
+  (§6.7, pp. 203–205, (6.43)–(6.45) and the discussion of (6.48))][teschl2012ode].
 
 ## A. Energy and level sets
 -/
@@ -59,7 +59,7 @@ the phase points $([\theta],v)$ on the cylinder $(\mathbb R/(2\pi\mathbb Z)) \ti
 such that $v^2/2 + 1 - \cos\theta = E$.
 
 Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems*
-(§6.7, pp. 203–204, (6.43)–(6.45) and the discussion of (6.48))][teschl2012ode]. -/
+(§6.7, (6.43)–(6.45) on p. 203, (6.48) on p. 204 and level sets on p. 205)][teschl2012ode]. -/
 def normalizedEnergyLevel (E : ℝ) : Set (Real.Angle × ℝ) :=
   {p | normalizedEnergy p = E}
 
@@ -69,7 +69,10 @@ def normalizedEnergyLevel (E : ℝ) : Set (Real.Angle × ℝ) :=
 For any real angle trajectory $\theta$ and time $t$, let $u$ be the angular velocity at $t$,
 with the derivative taken as zero where the trajectory is not differentiable.
 With $\omega = \sqrt{g/\ell}$, the physical energy at $t$ is
-$mg\ell\,H([\theta(t)],u/\omega)$, where $H$ is the normalized energy on the cylinder. -/
+$mg\ell\,H([\theta(t)],u/\omega)$, where $H$ is the normalized energy on the cylinder.
+
+Source: derived here from Physlib's definition of `SimplePendulum.energy` using
+`SimplePendulum.ω_sq_mul_inertia`. -/
 lemma energy_eq_normalizedEnergy (S : SimplePendulum) (θ : Time → EuclideanSpace ℝ (Fin 1))
     (t : Time) :
     S.energy θ t = S.m * S.g * S.ℓ *

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import PhyslibExt.ClassicalMechanics.Pendulum.NormalizedEnergy
+import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Geometric.Basic
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -18,6 +19,10 @@ two gives the same energy as the inverted rest state.
 -/
 
 open ClassicalMechanics.SimplePendulum
+
+example (q : ConfigurationSpace) (v : ℝ) :
+    normalizedEnergy (q.angle, v) = v ^ 2 / 2 + (1 - q.cos) :=
+  rfl
 
 example (θ v E : ℝ) :
     ((θ : Real.Angle), v) ∈ normalizedEnergyLevel E ↔
