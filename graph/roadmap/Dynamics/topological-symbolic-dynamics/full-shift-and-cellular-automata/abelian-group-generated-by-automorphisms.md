@@ -19,11 +19,14 @@ By contrast, given a finite set $F \subset \mathrm{Aut}(S^{\mathbb{Z}})$, it is 
 
 ## Proof depends on
 
-None.
+
+- [Two full-shift automorphism groups embed as a product on tagged conveyor belts](mixed-alphabet-product-embedding.md)
 
 ## Expansion
 
-For $|S| \ge 2$ the class of groups embeddable in $\mathrm{Aut}(S^{\mathbb{Z}})$ is closed under direct products (Theorem 1 of the source, for endomorphism monoids, and its corollary for automorphism groups): the actions of two automorphism groups are placed on alternating "conveyor belts" of a larger full shift and act independently. The source obtains the proposition by combining this closure property, the structure theorem for finitely generated abelian groups and the undecidability of the torsion problem of $\mathrm{Aut}(S^{\mathbb{Z}})$ for some alphabet $S$, a result of Kari quoted as Theorem 3; it states the reduction without detailed proof. Thus one can decide whether finitely many automorphisms generate an abelian group, but not which infinite abelian group they generate.
+The [mixed-alphabet product embedding](mixed-alphabet-product-embedding.md) realizes the two automorphism actions independently on alternating runs of tagged conveyor belts. Its proof extends the action from the dense shift-invariant set on which all runs are finite, using Salo’s Lemma 2. This construction alone does not give closure in a fixed alphabet $S$ with $|S|\ge 2$: the alphabet-transfer step uses Lemma 4, which follows from Lemma 7, and the general direct-product closure argument uses Lemma 5. The fixed-alphabet monoid theorem and its group corollary (Theorem 1 and Corollary 1) therefore remain unexpanded.
+
+Proposition 4 also uses the decomposition of an infinite finitely generated abelian group into a positive-rank free abelian group and a finite abelian group, and Kari’s undecidability of deciding whether a reversible cellular automaton on a suitable full shift has finite order (quoted as Theorem 3). Neither prerequisite is represented here. The source names these ingredients but does not detail the effective reduction from torsion to recognition of a fixed infinite abelian group. In contrast, Proposition 3 states that abelianness of the generated group is decidable, but omits the proof.
 
 ## Sources
 
