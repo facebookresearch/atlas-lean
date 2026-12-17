@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -965,7 +965,7 @@ open ModularForm
 
 variable {N : ℕ} {K : IntermediateField ℚ ℂ}
 
-private lemma kPole_fricke [NeZero N] {fricke : (Fin 2 → ZMod N) → ℍ → ℂ}
+private lemma kPole_fricke {fricke : (Fin 2 → ZMod N) → ℍ → ℂ}
     {v : Fin 2 → ZMod N}
     (hmd : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (fricke v))
     (hper : Function.Periodic ((fricke v * ModularForm.discriminant ^ 1) ∘

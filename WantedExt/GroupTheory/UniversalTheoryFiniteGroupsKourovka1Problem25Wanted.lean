@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.UniversalTheoryFiniteGroupsKourovka1Problem25Wa
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.25 (M. I.
-Kargapolov). UnsolvedMath record UM-00700020 (`KOU-1.25`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700020 (`KOU-1.25`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Universal sentences are coded in conjunctive normal form over literals `w = 1` and `w ≠ 1`; every
 quantifier-free formula of the language of groups is effectively equivalent to such a code and

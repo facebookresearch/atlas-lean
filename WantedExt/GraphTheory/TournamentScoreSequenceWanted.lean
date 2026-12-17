@@ -35,54 +35,22 @@ atoms, i.e. irreducible tournaments on `n ≥ 2` players,
 with `d` circular triads) and `tournamentCount n d` its
 `g_d(n)`; Theorems 8 and 10 are stated with these.
 
-The tournament definitions and Theorems 1, 4, 5 and 6
+The tournament definitions and Theorems 1, 4, 5, 6 and 8
 are proved in
-`MathlibExt.Combinatorics.Digraph.TournamentScoreSequence`.
+`MathlibExt.Combinatorics.Digraph.TournamentScoreSequence`,
+Propositions 2 and 3 in
+`MathlibExt.Algebra.PowerSeries.ExponentialGeneratingFunction`,
+and the atomic generators and Theorem 10 in
+`MathlibExt.Combinatorics.Digraph.TournamentCircularTriadEGF`.
 -/
 module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Algebra.PowerSeries.ExponentialGeneratingFunction
+public import MathlibExt.Combinatorics.Digraph.TournamentCircularTriadEGF
 public import MathlibExt.Combinatorics.Digraph.TournamentScoreSequence
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Combinatorics.Enumerative.Partition.Basic
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.RingTheory.PowerSeries.Inverse
-
-set_option autoImplicit false
-
-@[expose] public section
-
-namespace MathlibExt.GraphTheory.TournamentScoreSequenceWanted
-
-/-- The atomic generator `A_d(x) = ∑_n N(n, d) xⁿ / n!`.
-
-Source: Ian R. Harris and Ryan P. A. McShane, "Counting
-Tournaments with a Specified Number of Circular
-Triads", Journal of Integer Sequences 27 (2024), Article 24.8.7, Section 3. -/
-noncomputable def atomicGenerator (d : ℕ) : PowerSeries ℚ :=
-  PowerSeries.mk fun n => (atomCount n d : ℚ) / n.factorial
-
-/-- **Theorem 10**: the exponential generating function
-`G_d(x) = ∑_n g_d(n) xⁿ / n!` of tournaments with `d`
-circular triads is
-`∑_{r ∈ P_d} r!/(r₁! ⋯ r_d!) (1 - x)^{-(1+r)}
-  ∏_{i=1}^d A_i(x)^{r_i}`, the sum over partitions of `d`
-with multiplicities `r_i` and size `r`. Stated for every
-`d` (at `d = 0` both sides are `1/(1 - x)`), with the
-`n = 0` coefficient `g_d(0)` included.
-
-Source: Ian R. Harris and Ryan P. A. McShane, "Counting
-Tournaments with a Specified Number of Circular
-Triads", Journal of Integer Sequences 27 (2024), Article 24.8.7, Theorem 10
-(`jis-2024-24.8.7-thm-10`). -/
-theorem_wanted tournament_egf (d : ℕ) :
-    PowerSeries.mk (fun n => (tournamentCount n d : ℚ) / n.factorial) =
-      ∑ p : Nat.Partition d,
-        ((p.parts.card.factorial : ℚ) /
-            ∏ i ∈ p.parts.toFinset, ((p.parts.count i).factorial : ℚ)) •
-          ((1 - PowerSeries.X)⁻¹ ^ (1 + p.parts.card) *
-            (p.parts.map atomicGenerator).prod)
-
-end MathlibExt.GraphTheory.TournamentScoreSequenceWanted
