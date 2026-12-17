@@ -145,56 +145,6 @@ theorem constraint_of_not_assigned {x : N → Set G.Definition} {v : N}
   · next Y hY => simp [hv] at hY
   · rfl
 
-theorem join_mono {x y : N → Set G.Definition} (h : x ≤ y) (v : N) :
-    join G x v ⊆ join G y v :=
-  Set.iUnion₂_mono fun w _ => h w
-
-theorem constraint_mono {x y : N → Set G.Definition} (h : x ≤ y) (v : N) :
-    constraint G x v ⊆ constraint G y v := by
-  cases hv : G.assigned v with
-  | none =>
-    rw [constraint_of_not_assigned G hv, constraint_of_not_assigned G hv]
-    exact join_mono G h v
-  | some X =>
-    rw [constraint_of_assigned G hv, constraint_of_assigned G hv]
-    exact Set.union_subset_union_left _ fun d hd => ⟨join_mono G h v hd.1, hd.2⟩
-
-/-- **Constraint map of reaching definitions analysis.** The monotone map sending an assignment
-`x` of a set of definitions to every node to the right-hand sides of the constraints of all the
-nodes. Its fixed points are the solutions of the constraints. (Møller and Schwartzbach, *Static
-Program Analysis*, Section 5.7.) -/
-def constraintMap : (N → Set G.Definition) →o (N → Set G.Definition) where
-  toFun x v := constraint G x v
-  monotone' _ _ h v := constraint_mono G h v
-
-/-- **Reaching definitions analysis.** For a control-flow graph `G`, the result of reaching
-definitions analysis is the least solution of the constraints: the least `x` such that, for every
-node `v`, `x v = (JOIN(v) ↓ X) ∪ {v}` when `v` is an assignment to `X` and `x v = JOIN(v)`
-otherwise, where `JOIN(v)` is the union of `x w` over the predecessors `w` of `v`. The value at
-`v` approximates the set of definitions that may reach the point after `v`. (Møller and
-Schwartzbach, *Static Program Analysis*, Sections 5.7 and 5.8.) -/
-def reachingDefinitions : N → Set G.Definition :=
-  OrderHom.lfp (constraintMap G)
-
-/-- **The result of reaching definitions analysis is the least solution.** The result is a
-solution of the constraints, `x v = constraint x v` at every node, and lies below every other
-solution. (Møller and Schwartzbach, *Static Program Analysis*, Section 5.7.) -/
-theorem isLeast_reachingDefinitions :
-    IsLeast {x : N → Set G.Definition | ∀ v, x v = constraint G x v}
-      (reachingDefinitions G) := by
-  refine ⟨fun v => (congrFun (OrderHom.map_lfp (constraintMap G)) v).symm, fun x hx => ?_⟩
-  exact OrderHom.lfp_le_fixed _ (funext fun v => (hx v).symm)
-
-theorem reachingDefinitions_eq (v : N) :
-    reachingDefinitions G v = constraint G (reachingDefinitions G) v :=
-  (isLeast_reachingDefinitions G).1 v
-
-/-- **Nothing reaches the entry.** At the entry node, which has no predecessors and is not an
-assignment, the result of reaching definitions analysis is empty. -/
-theorem reachingDefinitions_entry : reachingDefinitions G G.entry = ∅ := by
-  rw [reachingDefinitions_eq, constraint_of_not_assigned G G.entry_not_assignment]
-  simp [join, G.entry_no_pred]
-
 /-- **Generated definitions.** `gen[v]` is `{v}` when `v` is an assignment and empty otherwise,
 since only an assignment node is a definition. (Myers, *Reaching definitions and SSA*, the gen
 and kill table.) -/
@@ -247,6 +197,51 @@ theorem constraint_eq_gen_union_diff_kill (x : N → Set G.Definition) (v : N) :
       · exact Or.inr (Subtype.ext h)
       · exact Or.inl ⟨h.1, h.2⟩
 
+theorem join_mono {x y : N → Set G.Definition} (h : x ≤ y) (v : N) :
+    join G x v ⊆ join G y v :=
+  Set.iUnion₂_mono fun w _ => h w
+
+theorem constraint_mono {x y : N → Set G.Definition} (h : x ≤ y) (v : N) :
+    constraint G x v ⊆ constraint G y v := by
+  rw [constraint_eq_gen_union_diff_kill, constraint_eq_gen_union_diff_kill]
+  exact Set.union_subset_union_right _ (Set.sdiff_subset_sdiff_left (join_mono G h v))
+
+/-- **Constraint map of reaching definitions analysis.** The monotone map sending an assignment
+`x` of a set of definitions to every node to the right-hand sides of the constraints of all the
+nodes. Its fixed points are the solutions of the constraints. (Møller and Schwartzbach, *Static
+Program Analysis*, Section 5.7.) -/
+def constraintMap : (N → Set G.Definition) →o (N → Set G.Definition) where
+  toFun x v := constraint G x v
+  monotone' _ _ h v := constraint_mono G h v
+
+/-- **Reaching definitions analysis.** For a control-flow graph `G`, the result of reaching
+definitions analysis is the least solution of the constraints: the least `x` such that, for every
+node `v`, `x v = (JOIN(v) ↓ X) ∪ {v}` when `v` is an assignment to `X` and `x v = JOIN(v)`
+otherwise, where `JOIN(v)` is the union of `x w` over the predecessors `w` of `v`. The value at
+`v` approximates the set of definitions that may reach the point after `v`. (Møller and
+Schwartzbach, *Static Program Analysis*, Sections 5.7 and 5.8.) -/
+def reachingDefinitions : N → Set G.Definition :=
+  OrderHom.lfp (constraintMap G)
+
+/-- **The result of reaching definitions analysis is the least solution.** The result is a
+solution of the constraints, `x v = constraint x v` at every node, and lies below every other
+solution. (Møller and Schwartzbach, *Static Program Analysis*, Section 5.7.) -/
+theorem isLeast_reachingDefinitions :
+    IsLeast {x : N → Set G.Definition | ∀ v, x v = constraint G x v}
+      (reachingDefinitions G) := by
+  refine ⟨fun v => (congrFun (OrderHom.map_lfp (constraintMap G)) v).symm, fun x hx => ?_⟩
+  exact OrderHom.lfp_le_fixed _ (funext fun v => (hx v).symm)
+
+theorem reachingDefinitions_eq (v : N) :
+    reachingDefinitions G v = constraint G (reachingDefinitions G) v :=
+  (isLeast_reachingDefinitions G).1 v
+
+/-- **Nothing reaches the entry.** At the entry node, which has no predecessors and is not an
+assignment, the result of reaching definitions analysis is empty. -/
+theorem reachingDefinitions_entry : reachingDefinitions G G.entry = ∅ := by
+  rw [reachingDefinitions_eq, constraint_of_not_assigned G G.entry_not_assignment]
+  simp [join, G.entry_no_pred]
+
 /-- **A definition reaches a node.** The definition `d` of a variable `X` reaches the point after
 the node `v` if some path in the control-flow graph from `d` to `v` contains no other definition
 of `X`: every node of the path is `d` itself or does not assign `X`. The path may revisit nodes,
@@ -266,11 +261,8 @@ theorem mem_constraint_of_mem_join {x : N → Set G.Definition} {d : G.Definitio
     d ∈ constraint G x v := by
   rcases hv with rfl | hv
   · exact mem_constraint_self G d
-  cases hX : G.assigned v with
-  | none => rwa [constraint_of_not_assigned G hX]
-  | some X =>
-    rw [constraint_of_assigned G hX]
-    exact Or.inl ⟨hd, fun h => hv (hX.trans h.symm)⟩
+  rw [constraint_eq_gen_union_diff_kill]
+  exact Or.inr ⟨hd, fun ⟨X, hX, hdX⟩ => hv (hX.trans hdX.symm)⟩
 
 /-- **Every solution contains the reaching definitions.** If a definition `d` reaches the point
 after a node `v`, then `d ∈ x v` for every solution `x` of the constraints. -/
@@ -343,9 +335,7 @@ theorem constraint_update_of_not_mem_successors {i j : N} (hj : j ∉ successors
     refine Set.iUnion₂_congr fun w hw => ?_
     have hwi : w ≠ i := fun h => hj ((mem_successors G).mpr (h ▸ hw))
     simp [Function.update_of_ne hwi]
-  cases hv : G.assigned j with
-  | none => rw [constraint_of_not_assigned G hv, constraint_of_not_assigned G hv, hjoin]
-  | some X => rw [constraint_of_assigned G hv, constraint_of_assigned G hv, hjoin]
+  rw [constraint_eq_gen_union_diff_kill, constraint_eq_gen_union_diff_kill, hjoin]
 
 
 /-- **The work-list algorithm computes reaching definitions.** On a control-flow graph with

@@ -452,30 +452,27 @@ private theorem e14_injective : Function.Injective e14 := fun _ _ h => congrArg 
 private theorem act_e14 (d : Multiplicative (ℤ × ℤ)) (q : QZ) : act d (e14 q) = e14 q := by
   ext <;> simp [act_apply, scale, e14]
 
-private theorem pow_x12 (u : UT) (n : ℕ) : (u ^ n).x12 = n * u.x12 := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_x12, ih]; push_cast; ring
+/-- If a coordinate `f : UT → ℚ` vanishes at `1` and satisfies `f (v * u) = f v + f u` for
+every `v`, then `f (u ^ n) = n * f u` for every `n : ℕ`. -/
+private theorem pow_coord (f : UT → ℚ) (u : UT) (h1 : f 1 = 0)
+    (hf : ∀ v, f (v * u) = f v + f u) (n : ℕ) : f (u ^ n) = n * f u := by
+  have h : Function.Semiconj f (· * u) (· + f u) := hf
+  simpa [h1] using (h.iterate_right n).eq (1 : UT)
 
-private theorem pow_x23 (u : UT) (n : ℕ) : (u ^ n).x23 = n * u.x23 := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_x23, ih]; push_cast; ring
+private theorem pow_x12 (u : UT) (n : ℕ) : (u ^ n).x12 = n * u.x12 :=
+  pow_coord x12 u one_x12 (mul_x12 · u) n
 
-private theorem pow_x34 (u : UT) (n : ℕ) : (u ^ n).x34 = n * u.x34 := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_x34, ih]; push_cast; ring
+private theorem pow_x23 (u : UT) (n : ℕ) : (u ^ n).x23 = n * u.x23 :=
+  pow_coord x23 u one_x23 (mul_x23 · u) n
 
-private theorem pow_x13 (u : UT) (h23 : u.x23 = 0) (n : ℕ) : (u ^ n).x13 = n * u.x13 := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_x13, ih, h23]; push_cast; ring
+private theorem pow_x34 (u : UT) (n : ℕ) : (u ^ n).x34 = n * u.x34 :=
+  pow_coord x34 u one_x34 (mul_x34 · u) n
 
-private theorem pow_x24 (u : UT) (h34 : u.x34 = 0) (n : ℕ) : (u ^ n).x24 = n * u.x24 := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [pow_succ, mul_x24, ih, h34]; push_cast; ring
+private theorem pow_x13 (u : UT) (h23 : u.x23 = 0) (n : ℕ) : (u ^ n).x13 = n * u.x13 :=
+  pow_coord x13 u one_x13 (fun v => by simp [h23]) n
+
+private theorem pow_x24 (u : UT) (h34 : u.x34 = 0) (n : ℕ) : (u ^ n).x24 = n * u.x24 :=
+  pow_coord x24 u one_x24 (fun v => by simp [h34]) n
 
 /-- Every torsion element of `UT` is central, with only its corner entry nonzero. -/
 private theorem eq_e14_of_pow_eq_one (u : UT) {n : ℕ} (hn : 0 < n) (h : u ^ n = 1) :
