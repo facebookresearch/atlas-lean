@@ -53,7 +53,9 @@ def substituteBasic {Variable FixedAtom : Type u}
   | .imp φ ψ => .imp (substituteBasic σ φ) (substituteBasic σ ψ)
   | .box φ => .box (substituteBasic σ φ)
 
-/-- The ordinary modal language uses `Cslib.Modal.Formula` and a single modality. -/
+/-- The ordinary modal language: formulas built from atoms, which are propositional variables or
+fixed (non-variable) atoms, and $\bot$ by implication and a single box $\Box$, with simultaneous
+substitution of formulas for the variables that leaves the fixed atoms unchanged. -/
 def basicLanguage (Variable FixedAtom : Type u) : ModalLanguage Variable FixedAtom PUnit where
   Formula := Cslib.Modal.Formula (Variable ⊕ FixedAtom)
   atom := .atom
