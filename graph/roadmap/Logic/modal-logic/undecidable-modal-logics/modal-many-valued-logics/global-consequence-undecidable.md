@@ -19,6 +19,8 @@ Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no
 
 ## Expansion
 
+Make the computable change of representation from word-based PCP to the base-$s$ numerical instances explicit, including the word and digit conventions. The path witness lies in every admissible frame class, and a countermodel in that class is also one over unrestricted frames. These two implications let the three-variable reduction decide PCP if the target relation is decidable.
+
 - Define, for a finite list of dominoes over a finite alphabet whose letters are coded injectively by the digits $1,\ldots,s-1$ with $s$ one more than the alphabet size, its numerical instance $P$: each word becomes the base-$s$ number whose digits, read from the left, are the codes of its letters (not covered in Vidal, 2022).
 - Prove that the passage from a domino list to its numerical instance is computable (not covered in Vidal, 2022).
 - Prove that a nonempty index sequence solves a domino list if and only if it solves its numerical instance (not covered in Vidal, 2022).
