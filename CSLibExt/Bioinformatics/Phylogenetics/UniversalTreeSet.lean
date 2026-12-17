@@ -19,6 +19,7 @@ import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.SimpleGraph.KneserLovasz
 
 /-! # Minimal size of a universal tree set
 
@@ -1191,16 +1192,9 @@ private lemma exists_edgePairing_of_edgeTransitive (G : SimpleGraph V) [Decidabl
       · simp only [h, dite_false, Finset.mem_singleton] at hu hv
         exact Or.inl (hu.trans hv.symm)
 
-/-- The odd graph $O_{m+1} = KG(2m+1, m)$ on `m`-element subsets of `Fin (2 * m + 1)`. -/
-private abbrev OddVert (m : ℕ) := {A : Finset (Fin (2 * m + 1)) // A.card = m}
-
-private def oddGraph (m : ℕ) : SimpleGraph (OddVert m) where
-  Adj A B := A ≠ B ∧ Disjoint A.1 B.1
-  symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.symm⟩⟩
-  loopless := ⟨fun _ h => h.1 rfl⟩
-
+open MathlibExt.Combinatorics.SimpleGraph.KneserLovaszWanted in
 private lemma oddGraph_card (m : ℕ) :
-    Fintype.card (OddVert m) = (2 * m + 1).choose m := by
+    Fintype.card (KneserVertex (2 * m + 1) m) = (2 * m + 1).choose m := by
   classical
   rw [Fintype.card_subtype]
   have hset : (Finset.univ.filter fun A : Finset (Fin (2 * m + 1)) => A.card = m) =
@@ -1208,19 +1202,19 @@ private lemma oddGraph_card (m : ℕ) :
     ext A; simp [Finset.mem_powersetCard]
   rw [hset, Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin]
 
+open MathlibExt.Combinatorics.SimpleGraph.KneserLovaszWanted in
 private lemma oddGraph_regular (m : ℕ) (hm : 1 ≤ m) :
-    letI : DecidableRel (oddGraph m).Adj := Classical.decRel _
-    (oddGraph m).IsRegularOfDegree (m + 1) := by
-  classical
+    (kneserGraph (2 * m + 1) m).IsRegularOfDegree (m + 1) := by
   intro A
   have hcompl_card : A.1ᶜ.card = m + 1 := by
     rw [Finset.card_compl, Fintype.card_fin, A.2]; omega
   rw [SimpleGraph.degree]
-  have hbij : ((oddGraph m).neighborFinset A).card = (A.1ᶜ.powersetCard m).card := by
+  have hbij : ((kneserGraph (2 * m + 1) m).neighborFinset A).card =
+      (A.1ᶜ.powersetCard m).card := by
     refine Finset.card_bij (fun B _ => B.1) ?_ ?_ ?_
     · intro B hB
       rw [SimpleGraph.mem_neighborFinset] at hB
-      exact Finset.mem_powersetCard.mpr ⟨Finset.disjoint_left.mp hB.2 |> fun h =>
+      exact Finset.mem_powersetCard.mpr ⟨Finset.disjoint_left.mp hB.1 |> fun h =>
         fun x hx => Finset.mem_compl.mpr (fun hxA => h hxA hx), B.2⟩
     · intro B1 _ B2 _ h
       exact Subtype.ext h
@@ -1233,18 +1227,21 @@ private lemma oddGraph_regular (m : ℕ) (hm : 1 ≤ m) :
         have hself : Disjoint A.1 A.1 := by simpa [heq] using hdisj
         have hempty : A.1 = ∅ := disjoint_self.mp hself
         have := A.2; rw [hempty, Finset.card_empty] at this; omega
-      exact ⟨⟨S, hS.2⟩, (SimpleGraph.mem_neighborFinset _ _ _).mpr ⟨hne, hdisj⟩, rfl⟩
+      exact ⟨⟨S, hS.2⟩, (SimpleGraph.mem_neighborFinset _ _ _).mpr ⟨hdisj, hne⟩, rfl⟩
   rw [hbij, Finset.card_powersetCard, hcompl_card, Nat.choose_succ_self_right]
 
-private lemma oddGraph_connected (m : ℕ) (hm : 1 ≤ m) : (oddGraph m).Connected := by
+open MathlibExt.Combinatorics.SimpleGraph.KneserLovaszWanted in
+private lemma oddGraph_connected (m : ℕ) (hm : 1 ≤ m) :
+    (kneserGraph (2 * m + 1) m).Connected := by
   classical
-  have : Nonempty (OddVert m) := by
+  have : Nonempty (KneserVertex (2 * m + 1) m) := by
     obtain ⟨S, hS⟩ := Finset.exists_subset_card_eq
       (show m ≤ (Finset.univ : Finset (Fin (2 * m + 1))).card by simp; omega)
     exact ⟨⟨S, hS.2⟩⟩
   refine ⟨fun A B => ?_⟩
   -- Induct on `(A.1 \ B.1).card`
-  suffices ∀ d (A B : OddVert m), (A.1 \ B.1).card = d → (oddGraph m).Reachable A B from
+  suffices ∀ d (A B : KneserVertex (2 * m + 1) m),
+      (A.1 \ B.1).card = d → (kneserGraph (2 * m + 1) m).Reachable A B from
     this _ A B rfl
   intro d
   induction d with
@@ -1272,7 +1269,7 @@ private lemma oddGraph_connected (m : ℕ) (hm : 1 ≤ m) : (oddGraph m).Connect
       rw [Finset.card_insert_of_notMem (fun h => hy.2 (Finset.mem_of_mem_erase h)),
         Finset.card_erase_of_mem hx.1, A.2]
       omega
-    let A1 : OddVert m := ⟨A1set, hA1_card⟩
+    let A1 : KneserVertex (2 * m + 1) m := ⟨A1set, hA1_card⟩
     -- Common neighbor `C := (A.1 ∪ A1.1)ᶜ` has card `m` and is disjoint from both `A` and `A1`
     have hunion : A.1 ∪ A1.1 = insert y A.1 := by
       ext z
@@ -1285,7 +1282,7 @@ private lemma oddGraph_connected (m : ℕ) (hm : 1 ≤ m) : (oddGraph m).Connect
     let Cset : Finset (Fin (2 * m + 1)) := (A.1 ∪ A1.1)ᶜ
     have hC_card : Cset.card = m := by
       rw [Finset.card_compl, Fintype.card_fin, hunion_card]; omega
-    let C : OddVert m := ⟨Cset, hC_card⟩
+    let C : KneserVertex (2 * m + 1) m := ⟨Cset, hC_card⟩
     have hAC_disj : Disjoint A.1 C.1 :=
       Finset.disjoint_left.mpr fun z hzA hzC =>
         (Finset.mem_compl.mp hzC) (Finset.mem_union_left _ hzA)
@@ -1302,8 +1299,8 @@ private lemma oddGraph_connected (m : ℕ) (hm : 1 ≤ m) : (oddGraph m).Connect
       have hself : Disjoint A1.1 A1.1 := by simpa [heq] using hA1C_disj
       have hempty : A1.1 = ∅ := disjoint_self.mp hself
       have := A1.2; rw [hempty, Finset.card_empty] at this; omega
-    have hstep1 : (oddGraph m).Adj A C := ⟨hAC_ne, hAC_disj⟩
-    have hstep2 : (oddGraph m).Adj C A1 := ⟨hCA1_ne, hA1C_disj.symm⟩
+    have hstep1 : (kneserGraph (2 * m + 1) m).Adj A C := ⟨hAC_disj, hAC_ne⟩
+    have hstep2 : (kneserGraph (2 * m + 1) m).Adj C A1 := ⟨hA1C_disj.symm, hCA1_ne⟩
     have hdiff : A1.1 \ B.1 = (A.1 \ B.1).erase x := by
       ext z
       simp only [A1, A1set, Finset.mem_sdiff, Finset.mem_insert, Finset.mem_erase]
@@ -1315,9 +1312,11 @@ private lemma oddGraph_connected (m : ℕ) (hm : 1 ≤ m) : (oddGraph m).Connect
       omega
     exact (hstep1.reachable.trans hstep2.reachable).trans (ih A1 B hcard_d)
 
+open MathlibExt.Combinatorics.SimpleGraph.KneserLovaszWanted in
 private lemma oddGraph_edgeTransitive (m : ℕ) :
-    ∀ A1 B1 A2 B2 : OddVert m, (oddGraph m).Adj A1 B1 → (oddGraph m).Adj A2 B2 →
-      ∃ φ : oddGraph m ≃g oddGraph m,
+    ∀ A1 B1 A2 B2 : KneserVertex (2 * m + 1) m,
+      (kneserGraph (2 * m + 1) m).Adj A1 B1 → (kneserGraph (2 * m + 1) m).Adj A2 B2 →
+      ∃ φ : kneserGraph (2 * m + 1) m ≃g kneserGraph (2 * m + 1) m,
         (φ A1 = A2 ∧ φ B1 = B2) ∨ (φ A1 = B2 ∧ φ B1 = A2) := by
   classical
   intro A1 B1 A2 B2 h1 h2
@@ -1325,9 +1324,9 @@ private lemma oddGraph_edgeTransitive (m : ℕ) :
   let C1 : Finset (Fin (2 * m + 1)) := (A1.1 ∪ B1.1)ᶜ
   let C2 : Finset (Fin (2 * m + 1)) := (A2.1 ∪ B2.1)ᶜ
   have hC1_card : C1.card = 1 := by
-    rw [Finset.card_compl, Finset.card_union_of_disjoint h1.2, Fintype.card_fin, A1.2, B1.2]; omega
+    rw [Finset.card_compl, Finset.card_union_of_disjoint h1.1, Fintype.card_fin, A1.2, B1.2]; omega
   have hC2_card : C2.card = 1 := by
-    rw [Finset.card_compl, Finset.card_union_of_disjoint h2.2, Fintype.card_fin, A2.2, B2.2]; omega
+    rw [Finset.card_compl, Finset.card_union_of_disjoint h2.1, Fintype.card_fin, A2.2, B2.2]; omega
   let eA : (A1.1 : Set (Fin (2 * m + 1))) ≃ (A2.1 : Set (Fin (2 * m + 1))) :=
     Fintype.equivOfCardEq (by simp [A1.2, A2.2])
   let eB : (B1.1 : Set (Fin (2 * m + 1))) ≃ (B2.1 : Set (Fin (2 * m + 1))) :=
@@ -1366,7 +1365,7 @@ private lemma oddGraph_edgeTransitive (m : ℕ) :
     · by_cases hxB : x ∈ B1.1
       · have hfx : f x = (eB ⟨x, hxB⟩).1 := by simp [f, hxA, hxB]
         have hmemB : f x ∈ B2.1 := hfx ▸ (eB ⟨x, hxB⟩).2
-        have hnotA : f x ∉ A2.1 := fun h => Finset.disjoint_left.mp h2.2 h hmemB
+        have hnotA : f x ∉ A2.1 := fun h => Finset.disjoint_left.mp h2.1 h hmemB
         have hsub : (⟨f x, hmemB⟩ : (B2.1 : Set _)) = eB ⟨x, hxB⟩ := Subtype.ext hfx
         simp only [g, hnotA, hmemB, dite_false, dite_true, hsub, Equiv.symm_apply_apply]
       · have hxC : x ∈ C1 := Finset.mem_compl.mpr (by simp [hxA, hxB])
@@ -1386,7 +1385,7 @@ private lemma oddGraph_edgeTransitive (m : ℕ) :
     · by_cases hyB : y ∈ B2.1
       · have hgy : g y = (eB.symm ⟨y, hyB⟩).1 := by simp [g, hyA, hyB]
         have hmemB : g y ∈ B1.1 := hgy ▸ (eB.symm ⟨y, hyB⟩).2
-        have hnotA : g y ∉ A1.1 := fun h => Finset.disjoint_left.mp h1.2 h hmemB
+        have hnotA : g y ∉ A1.1 := fun h => Finset.disjoint_left.mp h1.1 h hmemB
         have hsub : (⟨g y, hmemB⟩ : (B1.1 : Set _)) = eB.symm ⟨y, hyB⟩ := Subtype.ext hgy
         simp only [f, hnotA, hmemB, dite_false, dite_true, hsub, Equiv.apply_symm_apply]
       · have hyC : y ∈ C2 := Finset.mem_compl.mpr (by simp [hyA, hyB])
@@ -1397,23 +1396,23 @@ private lemma oddGraph_edgeTransitive (m : ℕ) :
         have hsub : (⟨g y, hmemC⟩ : (C1 : Set _)) = eC.symm ⟨y, hyC⟩ := Subtype.ext hgy
         simp only [f, hnotA, hnotB, dite_false, hsub, Equiv.apply_symm_apply]
   let π : Equiv.Perm (Fin (2 * m + 1)) := ⟨f, g, hgf, hfg⟩
-  let φEquiv : OddVert m ≃ OddVert m :=
+  let φEquiv : KneserVertex (2 * m + 1) m ≃ KneserVertex (2 * m + 1) m :=
     { toFun := fun S => ⟨S.1.map π.toEmbedding, by rw [Finset.card_map, S.2]⟩
       invFun := fun S => ⟨S.1.map π.symm.toEmbedding, by rw [Finset.card_map, S.2]⟩
       left_inv := fun S => Subtype.ext (by ext x; simp)
       right_inv := fun S => Subtype.ext (by ext x; simp) }
-  let φ : oddGraph m ≃g oddGraph m :=
+  let φ : kneserGraph (2 * m + 1) m ≃g kneserGraph (2 * m + 1) m :=
     { toEquiv := φEquiv
       map_rel_iff' := by
         intro S T
-        simp only [oddGraph, φEquiv, Equiv.coe_fn_mk, ne_eq, Subtype.mk.injEq,
+        simp only [kneserGraph_adj_iff, φEquiv, Equiv.coe_fn_mk, ne_eq, Subtype.mk.injEq,
           Finset.disjoint_left, Finset.mem_map, Equiv.coe_toEmbedding]
         constructor
-        · rintro ⟨hne, hdisj⟩
-          refine ⟨fun h => hne (by rw [h]), fun x hxS hxT =>
-            hdisj ⟨x, hxS, rfl⟩ ⟨x, hxT, rfl⟩⟩
-        · rintro ⟨hne, hdisj⟩
-          refine ⟨fun h => hne (Subtype.ext (Finset.map_injective _ h)), ?_⟩
+        · rintro ⟨hdisj, hne⟩
+          refine ⟨fun x hxS hxT => hdisj ⟨x, hxS, rfl⟩ ⟨x, hxT, rfl⟩,
+            fun h => hne (by rw [h])⟩
+        · rintro ⟨hdisj, hne⟩
+          refine ⟨?_, fun h => hne (Subtype.ext (Finset.map_injective _ h))⟩
           rintro y ⟨x1, hx1, rfl⟩ ⟨x2, hx2, hEq⟩
           exact hdisj hx1 (π.injective hEq ▸ hx2) }
   refine ⟨φ, Or.inl ⟨Subtype.ext ?_, Subtype.ext ?_⟩⟩
@@ -1433,16 +1432,17 @@ private lemma oddGraph_edgeTransitive (m : ℕ) :
       Equiv.coe_toEmbedding]
     constructor
     · rintro ⟨x, hx, rfl⟩
-      have hnotA : x ∉ A1.1 := fun h => Finset.disjoint_left.mp h1.2 h hx
+      have hnotA : x ∉ A1.1 := fun h => Finset.disjoint_left.mp h1.1 h hx
       simp only [π, Equiv.coe_fn_mk, f, hnotA, hx, dite_false, dite_true]
       exact (eB ⟨x, hx⟩).2
     · intro hy
       have hmemB : (eB.symm ⟨y, hy⟩).1 ∈ B1.1 := (eB.symm ⟨y, hy⟩).2
-      have hnotA : (eB.symm ⟨y, hy⟩).1 ∉ A1.1 := fun h => Finset.disjoint_left.mp h1.2 h hmemB
+      have hnotA : (eB.symm ⟨y, hy⟩).1 ∉ A1.1 := fun h => Finset.disjoint_left.mp h1.1 h hmemB
       refine ⟨(eB.symm ⟨y, hy⟩).1, hmemB, ?_⟩
       simp only [π, Equiv.coe_fn_mk, f, hnotA, hmemB, dite_false, dite_true, Subtype.coe_eta,
         Equiv.apply_symm_apply]
 
+open MathlibExt.Combinatorics.SimpleGraph.KneserLovaszWanted in
 /-- Near-perfect disjoint pairing of all `m`-subsets of `Fin (2 * m + 1)` (`m ≥ 1`). -/
 private lemma exists_disjoint_pairing_odd (m : ℕ) (hm : 1 ≤ m) :
     ∃ (k : ℕ) (pair : Fin k → Finset (Finset (Fin (2 * m + 1)))),
@@ -1452,7 +1452,7 @@ private lemma exists_disjoint_pairing_odd (m : ℕ) (hm : 1 ≤ m) :
       (∀ i, ∀ A ∈ pair i, ∀ B ∈ pair i, A = B ∨ Disjoint A B) := by
   classical
   obtain ⟨k, pairV, hk, hcov, hadj⟩ :=
-    exists_edgePairing_of_edgeTransitive (oddGraph m) (m + 1) (by omega)
+    exists_edgePairing_of_edgeTransitive (kneserGraph (2 * m + 1) m) (m + 1) (by omega)
       (oddGraph_regular m hm) (oddGraph_connected m hm) (oddGraph_edgeTransitive m)
   rw [oddGraph_card m] at hk
   refine ⟨k, fun i => (pairV i).image Subtype.val, hk, ?_, ?_, ?_⟩
@@ -1467,14 +1467,13 @@ private lemma exists_disjoint_pairing_odd (m : ℕ) (hm : 1 ≤ m) :
     obtain ⟨B', hB', rfl⟩ := Finset.mem_image.mp hB
     rcases hadj i A' hA' B' hB' with rfl | hdisj
     · exact Or.inl rfl
-    · exact Or.inr hdisj.2
+    · exact Or.inr hdisj.1
 
 end Matching
 
 /-! ### Part 3: Exact formula for `universalIncompatibility` -/
 
-/-- Displaying a split or its complement is equivalent to displaying its complement, and any
-two splits displayed by the same tree are compatible. -/
+/-- Any two splits displayed by the same tree are compatible. -/
 private lemma compatible_of_displayed {n : ℕ} {T : UnrootedBinaryTree (Fin n)}
     {A B : Finset (Fin n)}
     (hA : A ∈ edgeSplits T ∨ Aᶜ ∈ edgeSplits T)
@@ -1493,10 +1492,7 @@ private lemma two_mul_choose_pred (m : ℕ) (hm : 1 ≤ m) :
     have h1 : 2 * (m + 1) = (2 * m + 1) + 1 := by omega
     have h2 : 2 * (m + 1) - 1 = 2 * m + 1 := by omega
     rw [h2, h1, Nat.choose_succ_succ]
-    have hsymm : (2 * m + 1).choose (m + 1) = (2 * m + 1).choose m := by
-      have := Nat.choose_symm (show m ≤ 2 * m + 1 by omega)
-      simpa [show 2 * m + 1 - m = m + 1 by omega] using this
-    rw [Nat.succ_eq_add_one, hsymm]
+    rw [Nat.succ_eq_add_one, Nat.choose_symm_half m]
     simp only [Nat.add_sub_cancel]
     omega
 
