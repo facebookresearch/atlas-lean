@@ -28,9 +28,11 @@ suitable such sequence the order is exactly $p - \left(\frac{D}{p}\right)$, whic
 $p^2$: moving the trace by $2pt$ with the discriminant fixed changes $U_{N+1}$ by $pt(N+1)U_N$
 modulo $p^2$, and Cassini's identity forbids two consecutive terms divisible by $p$.
 
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 1 (`integers-2026-A102-thm-1`); H. C. Williams, *On numbers analogous to the Carmichael
-numbers*, Canad. Math. Bull. 20 (1977), 133–143, Theorem 4.
+## References
+
+* [C. Ballot, *On Absolute Lucas Pseudoprimes* (Theorem 1, p. 3)][ballot2026absolute]
+* [H. C. Williams, *On numbers analogous to the Carmichael numbers*
+  (Theorem 4)][williams1977numbers]
 -/
 
 namespace MetaMathlibExt
@@ -42,7 +44,7 @@ open isDCarmichael_mul_iff threeQR_isDCarmichael_iff
 -- First-order perturbation of a Lucas sequence with the discriminant fixed: if
 -- `P₁ = P₀ + 2 p t` and `Q₁ = Q₀ + p t P₀ + p² t²`, then
 -- `U_{N+1}(P₁, Q₁) ≡ U_{N+1}(P₀, Q₀) + p t (N + 1) U_N(P₀, Q₀) (mod p²)`.
-theorem lucasU_perturb_modEq (s₀ s₁ : LucasSequenceParams) (p t : ℤ)
+theorem lucasU_perturb_dvd (s₀ s₁ : LucasSequenceParams) (p t : ℤ)
     (hP : s₁.p = s₀.p + 2 * p * t) (hQ : s₁.q = s₀.q + p * t * s₀.p + p ^ 2 * t ^ 2)
     (N : ℕ) :
     p ^ 2 ∣ lucasU s₁ (N + 1) - lucasU s₀ (N + 1) - p * t * (N + 1) * lucasU s₀ N := by
@@ -191,7 +193,7 @@ private theorem squarefree_of_isDCarmichael {D : ℤ} {n : ℕ} (h : IsDCarmicha
   have h₁ := hall s₁ (by obtain ⟨a, b, hab⟩ := hc₁; exact ⟨a, b, hab⟩) hd₁ hcQ₁
   have hp2n : (p : ℤ) ^ 2 ∣ n := ⟨k, by rw [hk]; push_cast; ring⟩
   obtain ⟨N', hN'⟩ : ∃ N', N = N' + 1 := ⟨N - 1, by omega⟩
-  have hper := lucasU_perturb_modEq s₀ s₁ p t hP₁ hQ₁ N'
+  have hper := lucasU_perturb_dvd s₀ s₁ p t hP₁ hQ₁ N'
   rw [← hN'] at hper
   have hdvd : (p : ℤ) ^ 2 ∣ p * (t * (N' + 1) * lucasU s₀ N') := by
     have := dvd_sub (dvd_sub (hp2n.trans h₁) (hp2n.trans h₀)) hper
