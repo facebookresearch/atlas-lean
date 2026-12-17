@@ -30,9 +30,9 @@ Follow Lai–Zhou's Sections 2–5. Construct the rational functions and shifted
     $$
 
     (Lai and Zhou, 2021, arXiv:2103.00904v2, §2, (2.1) and (2.2), p. 2).
-- Prove that $R_n$ has degree at most $-n$ and a unique partial-fraction decomposition $R_n(t)=\sum_{i=1}^{s+1}\sum_{k=\delta_{\min}n}^{(m_2-\delta_{\min})n}a_{i,k}\,(t+k)^{-i}$ with rational coefficients $a_{i,k}$ (Lai and Zhou, 2021, arXiv:2103.00904v2, §2, (2.3), p. 2).
+- Prove that $R_n$ has degree at most $-n$ and a unique partial-fraction decomposition $R_n(t)=\sum_{i=1}^{s+1}\sum_{k=\delta_{\min}n}^{(m_2-\delta_{\min})n}a_{i,k}\,(t+k)^{-i}$ with rational coefficients $a_{i,k}$ (stated without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, §2, (2.3), p. 2).
 - Define, for $\theta\in\mathcal Z$, the sum $S_{n,\theta}=\sum_{t\ge1}R_n(t+\theta)$; for integers $i\ge2$ and real $\alpha>0$, the Hurwitz zeta value $\zeta(i,\alpha)=\sum_{t\ge0}(t+\alpha)^{-i}$; and the numbers $\rho_i=\sum_{k=\delta_{\min}n}^{(m_2-\delta_{\min})n}a_{i,k}$ for odd $3\le i\le s$ and $\rho_{0,\theta}=-\sum_{k=\delta_{\min}n}^{(m_2-\delta_{\min})n}\sum_{\ell=0}^{k}\sum_{i=1}^{s+1}a_{i,k}(\ell+\theta)^{-i}$ for $\theta\in\mathcal Z$ (Lai and Zhou, 2021, arXiv:2103.00904v2, §2, p. 2, and (2.4) and (2.5), p. 3).
-- Prove that for every positive even $n$ and every $\theta\in\mathcal Z$, $S_{n,\theta}=\rho_{0,\theta}+\sum_{3\le i\le s,\ i\text{ odd}}\rho_i\,\zeta(i,\theta)$ (used without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, §2, Lemma 2.1, pp. 2–3, citing Lemma 1 of S. Fischler, J. Sprang and W. Zudilin, *Many odd zeta values are irrational*, Compos. Math. 155 (2019)).
+- Prove that for every positive even $n$ and every $\theta\in\mathcal Z$, $S_{n,\theta}=\rho_{0,\theta}+\sum_{3\le i\le s,\ i\text{ odd}}\rho_i\,\zeta(i,\theta)$ (stated without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, §2, Lemma 2.1, pp. 2–3).
 - Define $D_N=\operatorname{lcm}(1,\ldots,N)$; for real $x,y$, the function
 
     $$
@@ -46,7 +46,7 @@ Follow Lai–Zhou's Sections 2–5. Construct the rational functions and shifted
     $\nu_0(x)=\min_{y\in\mathbb R}\nu(x,y)$; and $\Phi_n=\prod p^{\nu_0(n/p)}$, the product over primes $p$ with $\sqrt{3(2m_1+m_2)n}<p\le(m_2-2\delta_{\min})n$ (Lai and Zhou, 2021, arXiv:2103.00904v2, §3, Lemma 3.1, p. 3).
 - Prove that for even $n\ge s^2$, $1\le i\le s+1$ and $\delta_{\min}n\le k\le(m_2-\delta_{\min})n$, $\Phi_n^{-1}D_{(m_2-2\delta_{\min})n}^{\,s+1-i}\,a_{i,k}\in\mathbb Z$ (Lai and Zhou, 2021, arXiv:2103.00904v2, §3, Lemma 3.1 and its proof, pp. 3–5).
 - Prove that for even $n\ge s^2$ the numbers $\Phi_n^{-1}D_{(m_2-2\delta_{\min})n}^{\,s+1-i}\rho_i$ (odd $3\le i\le s$), $\Phi_n^{-1}D_{(m_2-2\delta_{\min})n}^{\,s+1}\rho_{0,\theta}$ ($\theta\in\mathcal Z\setminus\{1\}$) and $\Phi_n^{-1}\prod_{j=1}^{s+1}D_{\max\{(m_2-2\delta_{\min})n,(m_2-\delta_j)n\}+1}\,\rho_{0,1}$ are integers (Lai and Zhou, 2021, arXiv:2103.00904v2, §3, Lemma 3.2 and its proof, pp. 5–6).
-- Prove that $\lim_{n\to\infty}\frac1n\log\Phi_n=\int_0^1\nu_0(x)\,d\psi(x)+\int_0^{1/(m_2-2\delta_{\min})}\nu_0(x)\,d(1/x)$, with $\psi$ the digamma function (used without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, §4, Lemma 4.1, p. 6, citing M. Hata, *Rational approximations to π and some other numbers*, Acta Arith. 63 (1993), p. 341, and W. Zudilin, *Irrationality of values of the Riemann zeta function*, Izv. Math. 66 (2002), Lemma 4.4).
+- Prove that $\lim_{n\to\infty}\frac1n\log\Phi_n=\int_0^1\nu_0(x)\,d\psi(x)+\int_0^{1/(m_2-2\delta_{\min})}\nu_0(x)\,d(1/x)$, with $\psi$ the digamma function (stated without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, §4, Lemma 4.1, p. 6).
 - Define, for real $X>0$,
 
     $$
@@ -63,7 +63,7 @@ Follow Lai–Zhou's Sections 2–5. Construct the rational functions and shifted
 - Prove that $f'$ has exactly one zero $x_1$ in $(0,\infty)$ and that $f(X)=1$ has exactly one solution $x_0$ in $(0,\infty)$, with $x_0<x_1$ (Lai and Zhou, 2021, arXiv:2103.00904v2, §4, proof of Lemma 4.2, p. 7).
 - Prove that $\lim_{n\to\infty}S_{n,1}^{1/n}=g(x_0)$ (stated without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, §4, Lemma 4.2, p. 6, and its sketched proof, pp. 7–8).
 - Prove that $S_{n,1}/S_{n,\theta}\to1$ as $n\to\infty$ for every $\theta\in\mathcal Z$ (stated without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, §4, Lemma 4.2, p. 6, and its sketched proof, pp. 7–8).
-- Prove that $\zeta(3)$ is irrational ([Apéry's irrationality theorem for $\zeta(3)$](apery-zeta-three-irrational.md)).
+- Prove that the real part of $\zeta(3)$ is irrational ([Apéry's irrationality theorem for $\zeta(3)$](apery-zeta-three-irrational.md)).
 - Prove that at least one of $\zeta(5)$, $\zeta(7)$, $\zeta(9)$ and $\zeta(11)$ is irrational ([Zudilin's four-value irrationality theorem](zudilin-four-odd-values.md)).
 - Prove that for $i_1=3$ and $i_2\in\{5,7,9,11\}$ the matrix with rows $(1,2,3)$, $(1,2^{i_1},3^{i_1})$ and $(1,2^{i_2},3^{i_2})$ is invertible (used without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, proof of Theorem 1.2, p. 8).
 - Prove that for $i_1=3$ and $i_2\in\{5,7,9,11\}$ there are integers $w_1,w_2,w_3$ with $w_1+2^{i}w_2+3^{i}w_3=0$ for $i\in\{i_1,i_2\}$ and $w_1+2w_2+3w_3\ne0$ (Lai and Zhou, 2021, arXiv:2103.00904v2, proof of Theorem 1.2, p. 8).
@@ -71,6 +71,8 @@ Follow Lai–Zhou's Sections 2–5. Construct the rational functions and shifted
 - Prove that for $s=35$, $i_2\in\{5,7,9,11\}$ and the integers $w_1,w_2,w_3$ given for $i_1=3$ and this $i_2$, the number $\widetilde S_n=\sum_{b=1}^{3}w_b\sum_{k=1}^{b}S_{n,k/b}$ equals $\sum_{b=1}^{3}w_b\sum_{k=1}^{b}\rho_{0,k/b}+\sum_{i}\bigl(\sum_{b=1}^{3}w_b\,b^{i}\bigr)\rho_i\,\zeta(i)$, the last sum over odd $i$ with $5\le i\le35$ and $i\ne i_2$ (Lai and Zhou, 2021, arXiv:2103.00904v2, proof of Theorem 1.2, p. 8).
 - Prove that $\widetilde S_n=(w_1+2w_2+3w_3+o(1))\,S_{n,1}$ as $n\to\infty$ (Lai and Zhou, 2021, arXiv:2103.00904v2, proof of Theorem 1.2, p. 8, (4.1)).
 - Prove that if $\zeta(i)$ is rational for every odd $i$ with $5\le i\le35$ and $i\ne i_2$, there is a fixed integer $A\ge1$ with $A\,\Phi_n^{-1}\prod_{j=1}^{s+1}D_{\max\{(m_2-2\delta_{\min})n,(m_2-\delta_j)n\}+1}\,\widetilde S_n\in\mathbb Z$ for every even $n\ge s^2$ (Lai and Zhou, 2021, arXiv:2103.00904v2, proof of Theorem 1.2, p. 9, (4.2)).
+- Prove that $D_N=\exp\bigl((1+o(1))N\bigr)$ as $N\to\infty$ (used without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, proof of Theorem 1.2, p. 9).
+- Prove that $\lim_{n\to\infty}\bigl(\prod_{j=1}^{s+1}D_{\max\{(m_2-2\delta_{\min})n,(m_2-\delta_j)n\}+1}\bigr)^{1/n}=\exp\bigl(\sum_{j=1}^{s+1}\max\{m_2-2\delta_{\min},m_2-\delta_j\}\bigr)$ (stated without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, proof of Theorem 1.2, p. 9, (4.4)).
 - Define $C_1=\int_0^1\nu_0(x)\,d\psi(x)+\int_0^{1/(m_2-2\delta_{\min})}\nu_0(x)\,d(1/x)$ and
 
     $$
@@ -82,6 +84,7 @@ Follow Lai–Zhou's Sections 2–5. Construct the rational functions and shifted
     $$
 
     (Lai and Zhou, 2021, arXiv:2103.00904v2, proof of Theorem 1.2, (4.3) and the definition of $C_2$, p. 9).
+- Prove that $\lim_{n\to\infty}\bigl|A\,\Phi_n^{-1}\prod_{j=1}^{s+1}D_{\max\{(m_2-2\delta_{\min})n,(m_2-\delta_j)n\}+1}\,\widetilde S_n\bigr|^{1/n}=e^{-C_1+C_2}$ (Lai and Zhou, 2021, arXiv:2103.00904v2, proof of Theorem 1.2, p. 9, (4.6)).
 - Prove that for $s=35$, $m_1=209$, $m_2=243$, $\delta_j=4$ ($1\le j\le5$), $\delta_j=j-1$ ($6\le j\le11$), $\delta_j=2j-12$ ($12\le j\le32$) and $\delta_j=4j-76$ ($33\le j\le36$), $C_1>16779.93$ (stated without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, proof of Theorem 1.2, p. 9, which reports $C_1=16779.9312\ldots$ from the MATLAB program zeta35.m at [github.com/lzhou-xyz/zeta35](https://github.com/lzhou-xyz/zeta35/); its reduction of $C_1$ to a finite sum is §5, pp. 11–12).
 - Prove that for the same parameters $C_2<16779.29$ (stated without proof in Lai and Zhou, 2021, arXiv:2103.00904v2, proof of Theorem 1.2, p. 9, which reports $x_0=2.89493833\ldots$ and $C_2=16779.2826\ldots$ from the same MATLAB program; §5, p. 11, calls the computation of $x_0$ and $C_2$ straightforward).
 
