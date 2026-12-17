@@ -32,12 +32,11 @@ For instance, $z\mapsto z^2$ from the unit circle into the complex plane covers 
 - Prove that for an injective smooth immersion $f:M\to N$ and a [continuous map](../../../../../Topology/topological-spaces/continuous-map.md) $g:P\to M$ from a finite-dimensional real smooth manifold $P$, the map $g$ is smooth if and only if $f\circ g$ is smooth (not covered in Paulin, 2006–07, Propositions 2.16–2.18, pp. 24–25).
 - Prove that the lift $g$ in the vertical-line and positive-horizontal-ray example is discontinuous (not covered in Paulin, 2006–07, Propositions 2.16–2.18, pp. 24–25).
 - Prove that the composite $f\circ g$ in the vertical-line and positive-horizontal-ray example is smooth (not covered in Paulin, 2006–07, Propositions 2.16–2.18, pp. 24–25).
-- Prove that an injective smooth immersion with [compact](../../../../../Topology/compactness/compact-subsets/compact-subset.md) source is a smooth embedding (Paulin, 2006–07, Proposition 2.17, p. 25).
+- Prove that an injective smooth immersion with [compact](../../../../../Topology/compactness/compact-subsets/compact-subset.md) source is a smooth embedding (stated without proof in Paulin, 2006–07, Proposition 2.17, p. 25).
 - Prove that the inclusion $(0,1)\hookrightarrow\mathbb R$ is a smooth embedding with nonclosed image (stated without proof in Paulin, 2006–07, p. 25).
 - Prove that the inclusion $(0,1)\hookrightarrow\mathbb R$ is not proper (not covered in Paulin, 2006–07, Proposition 2.17, p. 25).
-- Prove that for a proper immersion $f:M\to N$, a point $y\in S$ with $f^{-1}(y)=\{x_1,\ldots,x_k\}$, and pairwise disjoint open embedding patches $U_i$ about $x_i$, there is an open neighbourhood $V$ of $y$ in $N$ with $f^{-1}(V)\subseteq\bigcup_{i=1}^k U_i$ (not covered in Paulin, 2006–07, Proposition 2.17, p. 25).
-- Prove that if every nonempty fibre of the proper immersion $f$ has exactly $k$ points, the patches and neighbourhood in the preceding step satisfy $f(U_i)\cap V=S\cap V$ for every $i$ (not covered in Paulin, 2006–07, Proposition 2.17, p. 25).
-- Prove that the image of a proper smooth immersion with constant finite nonempty-fibre cardinality is an embedded smooth submanifold (not covered in Paulin, 2006–07, Propositions 2.16–2.18, pp. 24–25).
+- Prove that for a proper immersion $f:M\to N$, a point $y\in S$ with $f^{-1}(y)=\{x_1,\ldots,x_k\}$, and pairwise disjoint open embedding patches $U_i$ about $x_i$, there is an open neighbourhood $V$ of $y$ in $N$ with $f^{-1}(V)\subseteq\bigcup_{i=1}^k U_i$ (stated without proof in Paulin, 2006–07, sketch of Exercise E.34(2), pp. 54–55).
+- Prove that if every nonempty fibre of the proper immersion $f$ has exactly $k$ points, the patches and neighbourhood in the preceding step satisfy $f(U_i)\cap V=S\cap V$ for every $i$ (stated without proof in Paulin, 2006–07, sketch of Exercise E.34(2), pp. 54–55).
 - Prove that $z\mapsto z^2$ from $\{z\in\mathbb C:|z|=1\}$ into $\mathbb C$ is a smooth two-sheeted covering of the unit circle (not covered in Paulin, 2006–07, Propositions 2.16–2.18, pp. 24–25).
 - Prove that this double-circle map is not a smooth embedding (not covered in Paulin, 2006–07, Propositions 2.16–2.18, pp. 24–25).
 - Prove that this double-circle map is not a covering of $\mathbb C$ (not covered in Paulin, 2006–07, Propositions 2.16–2.18, pp. 24–25).
@@ -56,12 +55,12 @@ For instance, $z\mapsto z^2$ from the unit circle into the complex plane covers 
 - [Constant rank coordinates](../../../../../Analysis/calculus-in-normed-spaces/constant-rank-theorem.md), in the full source-rank case, give the slice and its coordinate projection.
 - On a compact target neighbourhood, use [closed subsets of compact spaces](../../../../../Topology/compactness/closed-subset-compact.md), [compactness of continuous images](../../../../../Topology/compactness/compact-image.md), and [closedness of compact subsets in Hausdorff spaces](../../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md).
 - The winding example uses density of the orbit of an irrational circle rotation.
-- [Constant rank theorem](../../../../../Analysis/calculus-in-normed-spaces/constant-rank-theorem.md)
-- [A closed subset of a compact space is compact](../../../../../Topology/compactness/closed-subset-compact.md)
-- [The continuous image of a compact space is compact](../../../../../Topology/compactness/compact-image.md)
-- [A compact subset of a Hausdorff space is closed](../../../../../Topology/general-topology/hausdorff-separation/compact-in-hausdorff-closed.md)
 - [Smoothness test for an embedded submanifold](embedded-submanifold-smoothness-test.md)
 - [A proper injective immersion is a closed embedding](proper-injective-immersion-closed-embedding.md)
+- [Smooth embeddings](../smooth-embeddings/smooth-embedding.md)
+- [Manifold of smoothness class n](../../smooth-structures/smooth-manifold/manifold-of-smoothness-class-n.md)
+- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
+- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Smooth embeddings and embedded images](embedding-image-criterion.md)
 
 ## Sources

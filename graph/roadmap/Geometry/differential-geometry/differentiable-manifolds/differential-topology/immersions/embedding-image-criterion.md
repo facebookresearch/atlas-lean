@@ -4,8 +4,8 @@ Let $M$ and $N$ be finite-dimensional real smooth [manifolds](../../smooth-struc
 
 ## Expansion
 
-- Prove that for a smooth embedding $f:M\to N$ and $x\in M$, there is an ambient chart near $f(x)$ in which the full image $f(M)$ is a coordinate slice (Paulin, 2006–07, proof of Proposition 2.18, p. 25).
-- Prove that a smooth embedding restricts near each source point to a diffeomorphism onto a relatively open neighbourhood in its image (Paulin, 2006–07, proof of Proposition 2.18, p. 25).
+- Prove that for a smooth embedding $f:M\to N$ and $x\in M$, there is an ambient chart near $f(x)$ in which the full image $f(M)$ is a coordinate slice (Paulin, 2006–07, proof of Proposition 2.18, pp. 25–26).
+- Prove that a smooth embedding restricts near each source point to a diffeomorphism onto a relatively open neighbourhood in its image (Paulin, 2006–07, proof of Proposition 2.18, pp. 25–26).
 
 ## Depends on
 
