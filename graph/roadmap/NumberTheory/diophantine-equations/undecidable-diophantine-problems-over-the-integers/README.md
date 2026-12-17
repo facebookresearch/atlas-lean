@@ -11,3 +11,7 @@ Undecidability of Hilbert's tenth problem with few unknowns and bounded degree o
 - [Hilbert's tenth problem is undecidable over the Gaussian integers with twenty unknowns](h10-over-gaussian-integers-with-twenty-unknowns.md)
 - [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](h10-over-n-with-nine-unknowns.md)
 - [Diophantine sentences over the natural numbers with prefix ∃∀∃² and a bounded universal quantifier are undecidable](exists-forall-exists-two-with-bounded-universal.md)
+- [The norm of an imaginary quadratic integer does not decrease under multiplication by three and addition of one](imaginary-quadratic-norm-bound.md)
+- [Rationality of a weighted sum forces its algebraic-integer offset to be an integer](imaginary-quadratic-rational-sum.md)
+- [A rationality criterion for tuples of integers in an imaginary quadratic field](imaginary-quadratic-integer-criterion.md)
+- [One polynomial encodes two square conditions and a divisibility condition](combine-two-squares-and-divisibility.md)
