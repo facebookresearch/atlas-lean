@@ -15,6 +15,10 @@ and optimal strategies are computable in polynomial time by linear programming.
 - [Minimax strategy of a zero-sum matrix game](optimal-strategies-of-a-zero-sum-matrix-game-for/is-minimax-strategy.md)
 - [Polynomial-time computability under given encodings](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time-with-encoding.md)
 
+- Prove that $\max_{p \in \Delta_m} \min_{q \in \Delta_n} p^{\mathsf T} A q = \max_{p \in \Delta_m} \min_{1 \le j \le n} (A^{\mathsf T} p)_j$ (Roughgarden, 2016, §1.4, p. 3).
+- Prove that the column player's linear program has optimum $\min_{q \in \Delta_n} \max_{p \in \Delta_m} p^{\mathsf T} A q$ (stated without proof in Roughgarden, 2016, §1.4, pp. 4–5).
+- Prove that linear programs can be solved in polynomial time in the worst case (stated without proof in Roughgarden, 2016, §2.1, p. 5).
+
 ## Proof depends on
 
 - [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md)
