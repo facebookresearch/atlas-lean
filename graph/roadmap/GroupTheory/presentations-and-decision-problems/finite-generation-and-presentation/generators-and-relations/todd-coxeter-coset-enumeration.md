@@ -8,11 +8,13 @@ If $[G:H]$ is finite, the procedure, run with a deterministic strategy under whi
 
 ## Depends on
 
+
 - [Group given by generators and relations](presented-group.md)
 - [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
 - [Subgroup](../../../group-basics/subgroup.md)
 - [Index of a subgroup](../../../group-basics/cosets-index-and-normality/subgroup-index.md)
 - [Transitive action](../../../permutation-groups/group-actions/transitive-action.md)
+- [Complete pointed coset table](complete-coset-table.md)
 
 ## Proof depends on
 
@@ -22,7 +24,7 @@ Further prerequisites to separate are described under Expansion.
 
 ## Expansion
 
-Separate a precise model of coset tables and of the enumeration procedure with coincidence processing; soundness, that a complete table produced by the procedure is $G/H$ (the result of Artin's *Algebra*, 9.10, that Milne cites); termination when $[G:H]$ is finite for a fair strategy; and the worked example $\langle a,b,c\mid a^3,b^2,c^2,cba\rangle\cong S_3$ with $H=\langle c\rangle$ of index $3$.
+The [complete pointed coset table](complete-coset-table.md) specifies the output conditions. Give a precise model of the partial tables and enumeration moves, including how entries are introduced or deduced and how forced coincidences are propagated until conflicting entries are reconciled. Prove soundness: a complete table produced by these moves is isomorphic to $G/H$ as a pointed $G$-set, as in Artin’s *Algebra*, 9.10. Prove termination when $[G:H]$ is finite for a deterministic strategy that eventually fills every entry, scans every relator from every coset, and scans each chosen subgroup-generator word from the base point. The [three-coset example](three-label-todd-coxeter-table.md) identifies the table with the actual left coset action for $G=\langle a,b,c\mid a^3,b^2,c^2,cba\rangle$ and $H=\langle c\rangle$, giving $[G:H]=3$ and $G\cong S_3$.
 
 ## Background
 
