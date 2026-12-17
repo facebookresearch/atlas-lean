@@ -126,7 +126,7 @@ an infinite run, a sequence of states starting at a start state and following ev
 $w$, form a measurable set for the product σ-algebra.
 
 Source: introduced here, for the automata of [J. Michaliszyn and J. Otop, *Non-deterministic
-weighted automata evaluated over Markov chains* (Section 2.1)][michaliszyn2020nondeterministic],
+weighted automata evaluated over Markov chains* (Section 2)][michaliszyn2020nondeterministic],
 where words without runs have the value $\infty$. -/
 theorem measurableSet_nonempty_infiniteRun :
     MeasurableSet {w : ℕ → α | Nonempty (A.InfiniteRun w)} := by
@@ -202,7 +202,6 @@ theorem limAvg_expectation_eq_top_iff (A : WeightedNFA α Q) (M : MarkovSource �
               exact zero_le
     rw [htop, EReal.coe_ennreal_top]
     exact EReal.top_sub (EReal.coe_ennreal_eq_top_iff.not.mpr hneg.ne)
-
 
 end InfiniteWords
 
