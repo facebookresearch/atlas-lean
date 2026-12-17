@@ -15,3 +15,7 @@ How much does the direction of travel turn along a plane curve? Signed curvature
 - [Tangent turning number of an immersed loop](tangent-turning-number.md)
 - [Hopf's Umlaufsatz](hopf-umlaufsatz.md)
 - [Signed turn of a simple plane boundary with corners](turn-of-a-jordan-boundary.md)
+- [Total signed curvature of a cyclic chain of smooth arcs](cyclic-signed-curvature.md)
+- [Absolute curvature bounds the two chord endpoint angles on a short arc](chord-endpoint-angle-bound.md)
+- [Signed bending through the chord direction](signed-bending-via-chord.md)
+- [Signed vertex turn with incoming and outgoing chord errors](signed-vertex-turn-with-chord-errors.md)
