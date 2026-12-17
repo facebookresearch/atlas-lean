@@ -18,6 +18,7 @@ Probabilistic methods and random discrete structures outside random graphs: the 
 - [Lovász local lemma, general form](lovasz-local-lemma-general-finite.md)
 - [Proper random k-SAT](random-k-sat/README.md)
 - [The Park-Pham Expectation-Threshold Theorem and Applications](expectation-threshold-theorem-and-applications/README.md)
+- [Reconstructing right-neighborhood multiplicities](neighbor-union-oracle-inversion/README.md)
 
 ## Related topics
 

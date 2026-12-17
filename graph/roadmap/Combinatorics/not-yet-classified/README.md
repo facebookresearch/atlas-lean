@@ -92,7 +92,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Menger Splice](menger-splice/README.md)
 - [Min Weight Base](min-weight-base/README.md)
 - [Mumford Period](mumford-period/README.md)
-- [Neighbor Union Oracle Inversion](neighbor-union-oracle-inversion/README.md)
 - [Non Cut Site Insertion](non-cut-site-insertion/README.md)
 - [Observable](observable/README.md)
 - [Odd Latin Square Transversal](odd-latin-square-transversal/README.md)
