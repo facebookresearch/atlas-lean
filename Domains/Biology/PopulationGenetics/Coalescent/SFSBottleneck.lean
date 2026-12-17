@@ -146,9 +146,6 @@ theorem bottleneckOverlap_of_mem (hau : a ≤ u) (hu : u ≤ a + w) :
 theorem bottleneckOverlap_of_ge (hw : 0 ≤ w) (hu : a + w ≤ u) : bottleneckOverlap a w u = w := by
   rw [bottleneckOverlap, max_eq_left (by linarith), min_eq_right (by linarith)]
 
-theorem bottleneckOverlap_nonneg (hw : 0 ≤ w) (u : ℝ) : 0 ≤ bottleneckOverlap a w u :=
-  le_min (le_max_right _ _) hw
-
 theorem bottleneckOverlap_le (ha : 0 ≤ a) (hu : 0 ≤ u) : bottleneckOverlap a w u ≤ u := by
   unfold bottleneckOverlap
   simp only [min_def, max_def]
@@ -319,7 +316,7 @@ theorem measurable_bottleneckTime (a d f : ℝ) : Measurable (bottleneckTime a d
 /-- The intensity is nonnegative on `[0, ∞)` for `a ≥ 0`, `d ≥ 0` and `f > 0`. -/
 theorem bottleneckRate_nonneg (ha : 0 ≤ a) (hd : 0 ≤ d) (hf : 0 < f) (hs : 0 ≤ s) :
     0 ≤ bottleneckRate a d f s := by
-  have h0 := bottleneckOverlap_nonneg (a := a) hd s
+  have h0 : 0 ≤ bottleneckOverlap a d s := le_min (le_max_right _ _) hd
   have h1 := bottleneckOverlap_le (w := d) ha hs
   have h2 : 0 ≤ f⁻¹ * bottleneckOverlap a d s := mul_nonneg (inv_nonneg.2 hf.le) h0
   have hR : bottleneckRate a d f s =
