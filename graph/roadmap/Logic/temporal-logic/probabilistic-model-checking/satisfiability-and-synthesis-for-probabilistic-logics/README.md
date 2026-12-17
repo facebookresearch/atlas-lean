@@ -6,3 +6,7 @@ Satisfiability of PCTL, strategy synthesis for global window L-PCTL with history
 - [Satisfiability of PCTL is Σ¹₁-hard](satisfiability-of-pctl-is-sigma-1-1-hard.md)
 - [Strategy synthesis for global window L-PCTL with history-dependent randomized strategies is undecidable](synthesis-for-global-window-pctl-undecidable.md)
 - [Model checking the probabilistic trust logic PRTL* is undecidable](model-checking-the-trust-logic-prtl-is-undecidable.md)
+- [Geometry of the PCTL counter maps](pctl-counter-map-geometry.md)
+- [Convex region bounded by the counter orbit](pctl-counter-convex-region.md)
+- [Points below the counter orbit lie on decrement segments](pctl-counter-decrement-segment.md)
+- [Convex combinations of decrement images force containment](pctl-counter-region-closure.md)
