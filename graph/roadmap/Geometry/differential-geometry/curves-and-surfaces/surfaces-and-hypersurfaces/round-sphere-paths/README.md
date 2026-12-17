@@ -9,3 +9,5 @@ A great circle plays two roles in measuring spherical paths: it supplies shortes
 - [Spherical path length bounds the angle between its endpoints](spherical-path-length-bounds-angle.md)
 - [Arclength bisection determines a hemisphere containing a short loop](arclength-bisection-hemisphere.md)
 - [A spherical Jordan curve dividing the area equally has length at least two pi](equal-area-spherical-loop-length.md)
+- [Projection onto a pole's equator](equatorial-projection-map.md)
+- [Area density in spherical coordinates](spherical-area-density.md)
