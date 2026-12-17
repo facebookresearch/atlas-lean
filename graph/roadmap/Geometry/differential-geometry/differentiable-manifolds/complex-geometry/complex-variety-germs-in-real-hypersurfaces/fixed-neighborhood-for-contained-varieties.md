@@ -22,6 +22,13 @@ Here an analytic subvariety is locally a common zero set of holomorphic function
 
 Attach polarization of the real-analytic defining function and the passage from a regular parametrized patch to all local branches of an arbitrary germ in the proof of Theorem 6.8.5, p. 201.
 
+- Prove that every point $p\in M$ has a polydisc $U$ centered at $p$ on which a real-valued real-analytic defining function $r$ of $M$ is the restriction to $\{(z,\bar z):z\in U\}$ of a holomorphic function $r(z,\zeta)$ on $U\times U^*$, where $U^*=\{\bar z:z\in U\}$, and that this holomorphic extension is unique (Lebl, 2026, Section 3.1, Lemma 3.1.4, the discussion after it and Proposition 3.1.5, pp. 106–107).
+- Define, for such $U$ and $r$ and a point $q\in U$, the *Segre variety* $\Sigma_q(U,r)=\{z\in U:r(z,\bar q)=0\}$ (Lebl, 2026, Section 6.8, p. 198).
+- Prove that if $X\subseteq M\cap U$ is the image of a connected open set $V\subseteq\mathbb C^k$ under a holomorphic map, then $r(z,\bar\zeta)=0$ for all $z,\zeta\in X$ (Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
+- Prove that for every set $A\subseteq U$ the intersection $\bigcap_{a\in A}\Sigma_a(U,r)$ is a complex analytic subvariety of $U$ (used without proof in Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
+- Prove that if $r(z,\bar\zeta)=0$ for all $z,\zeta\in X$, then $Y'=\bigcap_{a\in X}\Sigma_a(U,r)$ and $Y=\bigcap_{a\in Y'}\Sigma_a(U,r)$ satisfy $X\subseteq Y\subseteq Y'$ and $Y\subseteq M$ (Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
+- Prove that it suffices to prove the theorem for germs $(X,q)$ at points $q$ where $X$ is a positive-dimensional complex submanifold, with a representative $X\subseteq M\cap U$ that is the image of a connected open subset of some $\mathbb C^k$ under a holomorphic map (stated without proof in Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
+
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.8, Theorem 6.8.5 and proof, p. 201; the complexified defining function and Segre representatives are described on pp. 198–199; germ containment is defined in Definition 6.1.3 and the discussion on p. 168.
