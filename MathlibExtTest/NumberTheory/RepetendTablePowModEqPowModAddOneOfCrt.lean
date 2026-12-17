@@ -15,7 +15,8 @@ import MathlibExt.NumberTheory.RepetendTablePowModEqPowModAddOneOfCrt
 
 The base `3` has order `42 = 6 * 7` modulo `49 = 7 ^ 2`. The examples take each sign `f` with
 `y ≡ 1` and `y ≡ 5` modulo `6`, and also an exponent `y = 7` divisible by `p`, with `d` and the
-least `k` allowed by the statement.
+least `k` allowed by the statement, and one exponent `k` above the bound of the source for the
+general form.
 -/
 
 namespace MathlibExtTest.NumberTheory.RepetendTablePowModEqPowModAddOneOfCrt
@@ -53,5 +54,11 @@ example : (3 ^ 7 % 7 ^ 2) ^ 13 % 7 ^ 2 = (3 ^ 7 % 7 ^ 2) ^ 2 % 7 ^ 2 + 1 :=
   MetaMathlibExt.pow_mod_eq_pow_mod_add_one_of_crt 7 2 1 3 7 2 13 1 (by decide) (by decide)
     (by decide) (by decide) order_three (Or.inl rfl) (by decide) (by decide) (by decide)
     (by decide) (by decide)
+
+/-- The general form allows `k ≥ 6 * p ^ j`: here `k = 55 = 13 + 42`. -/
+example : (3 ^ 1 % 7 ^ 2) ^ 55 % 7 ^ 2 = (3 ^ 1 % 7 ^ 2) ^ 2 % 7 ^ 2 + 1 :=
+  MetaMathlibExt.pow_mod_eq_pow_mod_add_one 7 2 1 3 1 2 55 1 (by decide) (by decide)
+    (by decide) (by decide) order_three (Or.inl rfl) (by decide) (by decide) (by decide)
+    (by decide)
 
 end MathlibExtTest.NumberTheory.RepetendTablePowModEqPowModAddOneOfCrt
