@@ -9,3 +9,7 @@ Transformer encoder and decoder models with explicit numeric regimes, their expr
 - [Emptiness of two-layer transformers without positional encodings is undecidable](emptiness-of-two-layer-nope-transformers.md)
 - [Satisfiability of transformer encoders with hardmax attention is undecidable](satisfiability-of-hardmax-transformer-encoders.md)
 - [Mechanistic interpretability](mechanistic-interpretability/README.md)
+- [The factoid sampling model](factoid-sampling-model.md)
+- [Coarsening a distribution by a partition](factoid-partition-coarsening.md)
+- [Generative miscalibration with adaptive bins](adaptive-generative-miscalibration.md)
+- [Expected positive mass loss under coarsening](expected-coarsening-mass-loss.md)
