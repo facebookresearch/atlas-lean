@@ -82,10 +82,10 @@ function addresses({ hashRoute, alive, extra, onPush }) {
 // router, or null under the browser router), extra() (the page's settings to keep in the address), onPush() (told when
 // the map adds a history entry), and what engine.js takes as it is: rootTitle, display, inset, ownsPop, onHover and
 // onHoverMove.
-export default function mountGraphMap(host, { base, wikiHref, githubHref, hashRoute, extra = () => '', onPush = () => {}, ...rest }) {
+export default function mountGraphMap(host, { base, wikiHref, githubHref, split, hashRoute, extra = () => '', onPush = () => {}, ...rest }) {
   let live = true;
   const { history, location } = addresses({ hashRoute, alive: () => live, extra, onPush });
-  const map = createGraphMap(host, { ...rest, loadJSON: graphData({ base, wikiHref, githubHref }), typeset, history, location });
+  const map = createGraphMap(host, { ...rest, loadJSON: graphData({ base, wikiHref, githubHref, split }), typeset, history, location });
   return {
     ...map,
     destroy() {

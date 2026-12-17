@@ -16,7 +16,6 @@ open scoped UpperHalfPlane
 #check @PeriodPair.covolume
 #check @PeriodPair.covolume_congr
 #check @PeriodPair.covolume_eq
-#check @PeriodPair.covolume_pos
 #check @PeriodPair.covolume_ofTau
 #check @PeriodPair.covolume_ofTau_upperHalfPlane
 #check @PeriodPair.covolume_eq_of_lattice_eq_smul

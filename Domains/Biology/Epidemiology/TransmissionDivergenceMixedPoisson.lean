@@ -251,7 +251,7 @@ private lemma mixed_poisson_law
     {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P]
     (Y : Ω → ℕ) (S : Ω → ℝ)
-    (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (ν : Measure ℝ)
     (L M : ℝ)
     (hY : Measurable Y) (hS : Measurable S)
     (hSlaw : HasLaw S ν P)
@@ -265,7 +265,7 @@ private lemma mixed_poisson_law
   rw [← h1, h2, hSlaw.map_eq]
 
 private lemma integrable_cast_compPoisson
-    (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (ν : Measure ℝ)
     (L M : ℝ) (hc : 0 ≤ L * M)
     (hνnn : ∀ᵐ g ∂ν, 0 ≤ g)
     (hνint : Integrable id ν) :
@@ -298,7 +298,7 @@ private lemma integrable_cast_compPoisson
     exact hcm.congr hrate'.symm
 
 private lemma integral_cast_compPoisson
-    (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (ν : Measure ℝ)
     (L M : ℝ) (hc : 0 ≤ L * M)
     (hνnn : ∀ᵐ g ∂ν, 0 ≤ g)
     (hint : Integrable (fun k : ℕ => ((k : ℕ) : ℝ))
@@ -321,7 +321,7 @@ private lemma integral_cast_compPoisson
   rw [integral_congr_ae hinner, integral_const_mul]
 
 private lemma memLp_cast_compPoisson
-    (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (ν : Measure ℝ)
     (L M : ℝ) (hc : 0 ≤ L * M)
     (hνnn : ∀ᵐ g ∂ν, 0 ≤ g)
     (hνint : Integrable id ν)
@@ -364,7 +364,7 @@ private lemma memLp_cast_compPoisson
     exact houter.congr hrate2.symm
 
 private lemma integral_sq_compPoisson
-    (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (ν : Measure ℝ)
     (L M : ℝ) (hc : 0 ≤ L * M)
     (hνnn : ∀ᵐ g ∂ν, 0 ≤ g)
     (hνint : Integrable id ν)
@@ -525,9 +525,9 @@ private lemma mixed_poisson_core
 
 private lemma gamma_zero_class
     {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P]
+    (P : Measure Ω)
     (K : Ω → ℕ) (G : Ω → ℝ)
-    (W : Measure ℝ) [IsProbabilityMeasure W]
+    (W : Measure ℝ)
     (L M : ℝ) (hc : 0 ≤ L * M)
     (m s : ℝ) (hm : 0 < m) (hs : 0 < s)
     (hW : W = gammaMeasure (m ^ 2 / s ^ 2) (m / s ^ 2))
@@ -598,9 +598,9 @@ private lemma poissonKernel_prob (L M : ℝ) (g : ℝ) :
 
 private lemma tail_tower
     {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P]
+    (P : Measure Ω)
     (Y : Ω → ℕ)
-    (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (ν : Measure ℝ)
     (L M : ℝ)
     (hYlaw : HasLaw Y
       (ν.bind fun g => poissonMeasure (Real.toNNReal (L * M * g))) P)
@@ -623,7 +623,7 @@ private lemma mixed_poisson_compare
     {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P]
     (K : Ω → ℕ) (G : Ω → ℝ)
-    (W : Measure ℝ) [IsProbabilityMeasure W]
+    (W : Measure ℝ)
     (L M : ℝ) (hc : 0 ≤ L * M)
     (hG : Measurable G)
     (hGlaw : HasLaw G W P)
