@@ -65,6 +65,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 def configHammingCount (omega eta : ConfigSpace (Sym2 V)) : Nat :=
   (diffSet G omega eta).card + (diffSet G eta omega).card
 
+omit [DecidableEq V] in
 lemma openCount_add_diffSet_card
     (omega eta : ConfigSpace (Sym2 V)) :
     openCount G omega + (diffSet G omega eta).card =
@@ -126,6 +127,7 @@ lemma numClustersBC_le_add_target_diffSet
   dsimp only [A, B, S] at hAdd hComponents
   omega
 
+omit [DecidableEq V] in
 /-- The score `o(ω) + 2 k_C(ω)` is at most `o(η) + 2 k_C(η)` plus the Hamming distance from `ω` to
 `η`. -/
 lemma bcScore_le_add_configHammingCount
@@ -139,6 +141,7 @@ lemma bcScore_le_add_configHammingCount
   unfold configHammingCount
   omega
 
+omit [DecidableEq V] in
 /-- If `k_C(η) ≤ k_D(η) + M`, then `o(ω) + 2 k_C(ω) ≤ o(η) + 2 k_D(η) + d_H(ω, η) + 2M`. -/
 lemma bcScore_le_add_configHammingCount_add_boundaryGap
     (C D : SimpleGraph V) [DecidableRel C.Adj] [DecidableRel D.Adj]

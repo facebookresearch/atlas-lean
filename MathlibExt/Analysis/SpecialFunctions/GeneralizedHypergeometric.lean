@@ -279,6 +279,21 @@ theorem lowerParametersAdmissible_forall_mem_ne_zero {bs : Multiset ℂ}
     ∀ b ∈ bs, ∀ n : ℕ, (ascPochhammer ℂ n).eval b ≠ 0 :=
   fun b hb n => lowerParametersAdmissible_ascPochhammer_ne_zero (b := b) hadm hb n
 
+/-- Let $K$ be a field and let $a$ and $b$ be finite multisets of elements of $K$.
+If $-N \in a$ for a natural number $N$, then for every $z \in K$ and every natural number
+$n > N$ the term $c_n z^n$ vanishes, where $c_n$ is the $n$-th generalized hypergeometric
+coefficient with upper parameters $a$ and lower parameters $b$. The condition $n > N$ is stated
+as $n \notin \{0, \dots, N\}$. -/
+private theorem coefficient_mul_pow_eq_zero_of_not_mem_range {a b : Multiset K} {N : ℕ} {z : K}
+    (hmem : -(N : K) ∈ a) :
+    ∀ n ∉ Finset.range (N + 1), generalizedHypergeometricCoefficient a b n * z ^ n = 0 := by
+  intro n hn
+  have hlt : N < n := by
+    simp [Finset.mem_range] at hn
+    omega
+  rw [generalizedHypergeometricCoefficient_eq_zero_of_neg_coe_nat_mem_upper a b hlt hmem,
+    zero_mul]
+
 /-- **Terminating generalized hypergeometric series are summable.** Let $a$ and $b$ be finite
 multisets of complex numbers, and let $c_n$ be the $n$-th generalized hypergeometric coefficient
 with upper parameters $a$ and lower parameters $b$. If $-N \in a$ for some natural number $N$,
@@ -292,18 +307,7 @@ theorem summableHypergeometric_of_neg_coe_nat_mem_upper
     (hmem : (-(N : ℂ) ∈ a)) :
     SummableHypergeometric a b z := by
   unfold SummableHypergeometric
-  have hzero : ∀ n : ℕ, N < n → generalizedHypergeometricCoefficient a b n * z ^ n = 0 := by
-    intro n hlt
-    rw [generalizedHypergeometricCoefficient_eq_zero_of_neg_coe_nat_mem_upper a b hlt hmem,
-      zero_mul]
-  have hzero' : ∀ n : ℕ, n ∉ Finset.range (N + 1) →
-      generalizedHypergeometricCoefficient a b n * z ^ n = 0 := by
-    intro n hn
-    have hlt : N < n := by
-      simp [Finset.mem_range] at hn
-      omega
-    exact hzero n hlt
-  exact summable_of_ne_finset_zero hzero'
+  exact summable_of_ne_finset_zero (coefficient_mul_pow_eq_zero_of_not_mem_range hmem)
 
 /-- **Terminating generalized hypergeometric series are finite sums.** Let $a$ and $b$ be finite
 multisets of complex numbers, and let $c_n$ be the $n$-th generalized hypergeometric coefficient
@@ -320,18 +324,7 @@ theorem generalizedHypergeometric_tsum_eq_finset_sum
     (hmem : (-(N : ℂ) ∈ a)) :
     (∑' n : ℕ, generalizedHypergeometricCoefficient a b n * z ^ n) =
       ∑ n ∈ Finset.range (N + 1), generalizedHypergeometricCoefficient a b n * z ^ n := by
-  have hzero : ∀ n : ℕ, N < n → generalizedHypergeometricCoefficient a b n * z ^ n = 0 := by
-    intro n hlt
-    rw [generalizedHypergeometricCoefficient_eq_zero_of_neg_coe_nat_mem_upper a b hlt hmem,
-      zero_mul]
-  have hzero' : ∀ n : ℕ, n ∉ Finset.range (N + 1) →
-      generalizedHypergeometricCoefficient a b n * z ^ n = 0 := by
-    intro n hn
-    have hlt : N < n := by
-      simp [Finset.mem_range] at hn
-      omega
-    exact hzero n hlt
-  exact tsum_eq_sum hzero'
+  exact tsum_eq_sum (coefficient_mul_pow_eq_zero_of_not_mem_range hmem)
 
 theorem generalizedHypergeometricValue_terminating_eq_finset_sum
     {a b : Multiset ℂ} {N : ℕ} {z : ℂ}

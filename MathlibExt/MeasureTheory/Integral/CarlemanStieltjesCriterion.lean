@@ -387,7 +387,7 @@ private lemma carleman_contDiff_affine {E : Type*} [NormedAddCommGroup E]
   fun_prop
 
 private lemma carleman_taylor_bound {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (g : ℝ → E)
+    [NormedSpace ℝ E] (g : ℝ → E)
     (hg : ContDiff ℝ (↑(⊤ : ℕ∞)) g) (C : ℝ) (r : ℕ) (hr : 0 < r) (x y : ℝ)
     (hC : ∀ t, ‖iteratedDeriv r g t‖ ≤ C) :
     ‖g y - ∑ k ∈ Finset.range r,
@@ -584,7 +584,7 @@ private lemma carleman_taylor_remainder_bound {E : Type*} [NormedAddCommGroup E]
       ring
 
 private lemma carleman_normalizedDeriv_growth {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (f : ℝ → E) (M : ℕ → ℝ)
+    [NormedSpace ℝ E] (f : ℝ → E) (M : ℕ → ℝ)
     (hf : ContDiff ℝ (↑(⊤ : ℕ∞)) f) (hMpos : ∀ n, 0 < M n)
     (hlog : ∀ n, M (n + 1) ^ 2 ≤ M n * M (n + 2))
     (hbound : ∀ n x, ‖iteratedDeriv n f x‖ ≤ M n) {q : ℕ}
@@ -669,7 +669,7 @@ private lemma carleman_normalizedDeriv_growth {E : Type*} [NormedAddCommGroup E]
         ring
 
 private lemma carleman_bang_growth {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (f : ℝ → E) (M : ℕ → ℝ)
+    [NormedSpace ℝ E] (f : ℝ → E) (M : ℕ → ℝ)
     (hf : ContDiff ℝ (↑(⊤ : ℕ∞)) f) (hMpos : ∀ n, 0 < M n)
     (hlog : ∀ n, M (n + 1) ^ 2 ≤ M n * M (n + 2))
     (hbound : ∀ n x, ‖iteratedDeriv n f x‖ ≤ M n) {q : ℕ} {x y : ℝ}
@@ -799,7 +799,7 @@ private lemma carleman_level_sequence (B : ℝ → ℝ) (hB : Continuous B) (hB0
 
 /-- A Denjoy--Carleman uniqueness theorem for globally bounded iterated derivatives. -/
 private theorem carleman_eq_zero_of_iteratedDeriv_bound {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (f : ℝ → E) (M : ℕ → ℝ)
+    [NormedSpace ℝ E] (f : ℝ → E) (M : ℕ → ℝ)
     (hf : ContDiff ℝ (↑(⊤ : ℕ∞)) f) (hMpos : ∀ n, 0 < M n)
     (hlog : ∀ n, M (n + 1) ^ 2 ≤ M n * M (n + 2))
     (hbound : ∀ n x, ‖iteratedDeriv n f x‖ ≤ M n)
@@ -945,7 +945,7 @@ private lemma carleman_eq_dirac_zero_of_moment_eq_zero
     _ = σ.map (fun _ : ℝ => 0) := Measure.map_congr hae
     _ = Measure.dirac 0 := by simp [Measure.map_const]
 
-private lemma carleman_memLp_id_nat {σ : Measure ℝ} [IsFiniteMeasure σ] (n : ℕ)
+private lemma carleman_memLp_id_nat {σ : Measure ℝ} (n : ℕ)
     (h : Integrable (fun x : ℝ => |x| ^ n) σ) : MemLp id n σ := by
   by_cases hn : n = 0
   · subst n
@@ -1051,25 +1051,33 @@ private lemma carleman_integrable_pow_of_memLp {ρ : Measure ℝ} [IsFiniteMeasu
   filter_upwards with x
   simp only [id_eq, Real.norm_eq_abs, norm_pow, abs_abs]
 
+/-- For a probability measure `σ` with `σ (Iio 0) = 0` and `|x| ^ k` integrable for all
+`k > 0`, `∫ y ^ n ∂(carlemanSymmetrization σ) = (1 + (-1) ^ n) * ∫ (√x) ^ n ∂σ`. -/
+private lemma carleman_integral_pow_symmetrization
+    (σ : Measure ℝ) [IsProbabilityMeasure σ] (hs : σ (Iio 0) = 0)
+    (hint : ∀ k : ℕ, 0 < k → Integrable (fun x : ℝ => |x| ^ k) σ) (n : ℕ) :
+    ∫ y, y ^ n ∂carlemanSymmetrization σ =
+      (1 + (-1) ^ n) * ∫ x, (Real.sqrt x) ^ n ∂σ := by
+  unfold carlemanSymmetrization
+  rw [integral_add_measure
+    (carleman_integrable_pow_of_memLp _ (carleman_memLp_sqrt_map σ hs hint n))
+    (carleman_integrable_pow_of_memLp _ (carleman_memLp_neg_sqrt_map σ hs hint n))]
+  rw [integral_map Real.continuous_sqrt.measurable.aemeasurable (by fun_prop)]
+  rw [integral_map (φ := fun x : ℝ => -Real.sqrt x)
+    (Real.continuous_sqrt.neg.measurable.aemeasurable) (by fun_prop)]
+  simp only [neg_pow (Real.sqrt _), integral_const_mul]
+  ring
+
 private lemma carleman_integral_pow_symmetrization_even
     (σ : Measure ℝ) [IsProbabilityMeasure σ] (hs : σ (Iio 0) = 0)
     (hint : ∀ k : ℕ, 0 < k → Integrable (fun x : ℝ => |x| ^ k) σ) (k : ℕ) :
     ∫ y, y ^ (2 * k) ∂carlemanSymmetrization σ =
       2 * ProbabilityTheory.moment id k σ := by
-  unfold carlemanSymmetrization
-  rw [integral_add_measure
-    (carleman_integrable_pow_of_memLp _ (carleman_memLp_sqrt_map σ hs hint (2 * k)))
-    (carleman_integrable_pow_of_memLp _ (carleman_memLp_neg_sqrt_map σ hs hint (2 * k)))]
-  rw [integral_map Real.continuous_sqrt.measurable.aemeasurable (by fun_prop)]
-  rw [integral_map (φ := fun x : ℝ => -Real.sqrt x)
-    (Real.continuous_sqrt.neg.measurable.aemeasurable) (by fun_prop)]
+  rw [carleman_integral_pow_symmetrization σ hs hint (2 * k), (even_two_mul k).neg_one_pow]
   have hp : (fun x : ℝ => (Real.sqrt x) ^ (2 * k)) =ᵐ[σ] fun x => x ^ k := by
     filter_upwards [carleman_ae_nonneg hs] with x hx
     rw [pow_mul, Real.sq_sqrt hx]
-  have hn : (fun x : ℝ => (-Real.sqrt x) ^ (2 * k)) =ᵐ[σ] fun x => x ^ k := by
-    filter_upwards [carleman_ae_nonneg hs] with x hx
-    rw [pow_mul, show (-Real.sqrt x) ^ 2 = (Real.sqrt x) ^ 2 by ring, Real.sq_sqrt hx]
-  rw [integral_congr_ae hp, integral_congr_ae hn]
+  rw [integral_congr_ae hp]
   unfold ProbabilityTheory.moment
   simp only [Pi.pow_apply, id_eq]
   ring
@@ -1078,20 +1086,8 @@ private lemma carleman_integral_pow_symmetrization_odd
     (σ : Measure ℝ) [IsProbabilityMeasure σ] (hs : σ (Iio 0) = 0)
     (hint : ∀ k : ℕ, 0 < k → Integrable (fun x : ℝ => |x| ^ k) σ) (k : ℕ) :
     ∫ y, y ^ (2 * k + 1) ∂carlemanSymmetrization σ = 0 := by
-  unfold carlemanSymmetrization
-  rw [integral_add_measure
-    (carleman_integrable_pow_of_memLp _ (carleman_memLp_sqrt_map σ hs hint (2 * k + 1)))
-    (carleman_integrable_pow_of_memLp _
-      (carleman_memLp_neg_sqrt_map σ hs hint (2 * k + 1)))]
-  rw [integral_map Real.continuous_sqrt.measurable.aemeasurable (by fun_prop)]
-  rw [integral_map (φ := fun x : ℝ => -Real.sqrt x)
-    (Real.continuous_sqrt.neg.measurable.aemeasurable) (by fun_prop)]
-  have hneg : (fun x : ℝ => (-Real.sqrt x) ^ (2 * k + 1)) =
-      -(fun x : ℝ => (Real.sqrt x) ^ (2 * k + 1)) := by
-    funext x
-    exact (show Odd (2 * k + 1) from ⟨k, by omega⟩).neg_pow _
-  rw [hneg, integral_neg']
-  ring
+  rw [carleman_integral_pow_symmetrization σ hs hint (2 * k + 1),
+    (odd_two_mul_add_one k).neg_one_pow, add_neg_cancel, zero_mul]
 
 private lemma carleman_integral_abs_pow_symmetrization_even
     (σ : Measure ℝ) [IsProbabilityMeasure σ] (hs : σ (Iio 0) = 0)
@@ -1156,7 +1152,7 @@ private lemma carleman_norm_iteratedDeriv_charFun_le {ρ : Measure ℝ} [IsFinit
   filter_upwards with x
   simp [norm_pow, Complex.norm_exp, Real.norm_eq_abs, Complex.mul_re]
 
-private lemma carleman_integral_abs_pow_cauchy {ρ : Measure ℝ} [IsFiniteMeasure ρ]
+private lemma carleman_integral_abs_pow_cauchy {ρ : Measure ℝ}
     (hint : ∀ n : ℕ, Integrable (fun x : ℝ => |x| ^ n) ρ) (a b : ℕ) :
     (∫ x, |x| ^ (a + b) ∂ρ) ^ 2 ≤
       (∫ x, |x| ^ (2 * a) ∂ρ) * ∫ x, |x| ^ (2 * b) ∂ρ := by
@@ -1202,7 +1198,7 @@ private lemma carleman_momentMajorant_odd {ρ : Measure ℝ} {n : ℕ} (hn : Odd
       ((∫ x, |x| ^ (n - 1) ∂ρ) * ∫ x, |x| ^ (n + 1) ∂ρ) := by
   simp [carlemanMomentMajorant, Nat.not_even_iff_odd.mpr hn]
 
-private lemma carleman_momentMajorant_logconvex {ρ : Measure ℝ} [IsFiniteMeasure ρ]
+private lemma carleman_momentMajorant_logconvex {ρ : Measure ℝ}
     (hint : ∀ n : ℕ, Integrable (fun x : ℝ => |x| ^ n) ρ) :
     ∀ n, carlemanMomentMajorant ρ (n + 1) ^ 2 ≤
       carlemanMomentMajorant ρ n * carlemanMomentMajorant ρ (n + 2) := by
@@ -1266,7 +1262,7 @@ private lemma carleman_momentMajorant_logconvex {ρ : Measure ℝ} [IsFiniteMeas
           _ = _ := by ring
 
 private lemma carleman_integral_abs_pow_le_momentMajorant
-    {ρ : Measure ℝ} [IsFiniteMeasure ρ]
+    {ρ : Measure ℝ}
     (hint : ∀ n : ℕ, Integrable (fun x : ℝ => |x| ^ n) ρ) (n : ℕ) :
     (∫ x, |x| ^ n ∂ρ) ≤ carlemanMomentMajorant ρ n := by
   rcases Nat.even_or_odd n with hn | hn

@@ -11,14 +11,12 @@ $$
 ## Depends on
 
 - [Completely additive Boolean algebra with operators](completely-additive-bao.md)
+- [Condition (R) for an operator of a Boolean algebra with operators](v-bao-first-order-proof/condition-r.md)
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-Link the join-infinite distributive law in a Boolean algebra, for joins that exist. It is used for one direction of the equivalence. The other direction constructs a subset with join $b$ whose image does not have $\Diamond_i b$ as its join.
+- [Condition (R) implies complete additivity](v-bao-first-order-proof/condition-r-implies-complete-additivity.md)
+- [Complete additivity implies condition (R)](v-bao-first-order-proof/complete-additivity-implies-condition-r.md)
 
 ## Sources
 

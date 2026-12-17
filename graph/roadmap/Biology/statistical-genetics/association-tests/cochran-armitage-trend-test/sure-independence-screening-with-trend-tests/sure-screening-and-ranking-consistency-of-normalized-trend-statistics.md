@@ -31,7 +31,7 @@ Each $\hat\omega_{j,k}$ is a smooth function of a handful of empirical cell freq
 ## Depends on
 
 - [Cochran–Armitage statistic of the first N subjects](../ca-stat.md)
-- [Cochran–Armitage trend statistic](../../../genomic-prediction-from-summary-statistics/trend-stat.md)
+- [Cochran–Armitage trend statistic](../../../polygenic-scores/genomic-prediction-from-summary-statistics/trend-stat.md)
 - [Generalized genetic model and the MAX3 trend test](../order-restricted-genetic-models-and-max3/generalized-genetic-model-and-the-max3-trend-test.md)
 
 ## Sources

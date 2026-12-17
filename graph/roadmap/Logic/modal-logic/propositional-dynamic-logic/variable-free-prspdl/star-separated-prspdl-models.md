@@ -4,7 +4,7 @@ A [PRSPDL model](../pdl-with-parallel-composition-prspdl.md) $\mathcal{M} = (S, 
 
 ## Remarks
 
-Balbiani and Tinchev state the condition for frames $\mathcal{F} = (W, R, \ast)$, on which models add a valuation: "$\ast$-separated frames, i.e. frames $\mathcal{F} = (W, R, \ast)$ such that for all $x, y, z, t \in W$, if $(x \ast y) \cap (z \ast t) \neq \emptyset$, then $x = z$ and $y = t$" (p. 19).
+Balbiani and Tinchev state the condition for frames $\mathcal{F} = (W, R, \ast)$, on which models add a valuation: such a frame is $\ast$-separated when, for all $x, y, z, t \in W$, a non-empty intersection $(x \ast y) \cap (z \ast t)$ forces $x = z$ and $y = t$ (p. 19).
 
 ## Depends on
 

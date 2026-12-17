@@ -17,6 +17,7 @@ import MathlibExt.Probability.MarkovChain.LyapunovReturn
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Sum
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
+import Mathlib.Probability.Distributions.Uniform
 import Mathlib.Tactic
 
 /-!
@@ -222,23 +223,25 @@ instance (l : ℕ) (q : PMF (Fin l)) (s : ℕ) : IsProbabilityMeasure (smallDele
   constructor
   simp only [smallDeletionLaw, sum_apply, smul_apply, measure_univ, smul_eq_mul, mul_one, pmf_sum]
 
-instance (s : ℕ) : IsProbabilityMeasure (duplicationLaw s) := by
-  constructor
-  unfold duplicationLaw
+/-- The law that is the Dirac mass at `0` when `s = 0`, and the uniform law on a finset `F` of
+`s` elements when `s ≠ 0`, gives mass `1` to every set `A` that contains `0` and every element
+of `F`. -/
+private lemma ite_uniform_apply_eq_one {s : ℕ} {F : Finset ℕ} (hF : F.card = s) {A : Set ℕ}
+    (h0 : 0 ∈ A) (hA : ∀ k ∈ F, k ∈ A) :
+    (if s = 0 then Measure.dirac 0 else (s : ℝ≥0∞)⁻¹ • ∑ k ∈ F, Measure.dirac k) A = 1 := by
   split_ifs with hs
-  · simp
-  · simp only [smul_apply, sum_apply, measure_univ, Finset.sum_const,
-      card_Icc_succ_two_mul, nsmul_eq_mul, mul_one, smul_eq_mul]
-    exact ENNReal.inv_mul_cancel (by exact_mod_cast hs) (ENNReal.natCast_ne_top s)
+  · exact Measure.dirac_apply_of_mem h0
+  · classical
+    rw [← hF, Finset.smul_sum]
+    change Measure.uniformOfFinset F A = 1
+    rw [Measure.uniformOfFinset_apply, Finset.filter_true_of_mem hA, hF]
+    exact ENNReal.div_self (by exact_mod_cast hs) (ENNReal.natCast_ne_top s)
 
-instance (s : ℕ) : IsProbabilityMeasure (largeDeletionLaw s) := by
-  constructor
-  unfold largeDeletionLaw
-  split_ifs with hs
-  · simp
-  · simp only [smul_apply, sum_apply, measure_univ, Finset.sum_const,
-      Finset.card_range, nsmul_eq_mul, mul_one, smul_eq_mul]
-    exact ENNReal.inv_mul_cancel (by exact_mod_cast hs) (ENNReal.natCast_ne_top s)
+instance (s : ℕ) : IsProbabilityMeasure (duplicationLaw s) :=
+  ⟨ite_uniform_apply_eq_one (card_Icc_succ_two_mul s) (Set.mem_univ 0) fun k _ => Set.mem_univ k⟩
+
+instance (s : ℕ) : IsProbabilityMeasure (largeDeletionLaw s) :=
+  ⟨ite_uniform_apply_eq_one (Finset.card_range s) (Set.mem_univ 0) fun k _ => Set.mem_univ k⟩
 
 namespace GenomeSizeModel
 
@@ -409,6 +412,20 @@ theorem tendsto_expectedLogChange_duplicationLaw :
   have hs0 : s ≠ 0 := by omega
   rw [expectedLogChange, integral_duplicationLaw hs0, sum_Icc_log]
 
+/-- Let `q` be a probability vector on `Fin l` and `g j s` sizes with
+`log (g j s) - log s → 0` as `s → ∞` for every `j`. Then the average
+`(∑ j, (q j).toReal * log (g j s)) - log s` also tends to `0`. -/
+private lemma tendsto_pmf_sum_log_sub_log {l : ℕ} (q : PMF (Fin l)) (g : Fin l → ℕ → ℕ)
+    (hg : ∀ j, Tendsto (fun s : ℕ => Real.log (g j s : ℝ) - Real.log s) atTop (𝓝 0)) :
+    Tendsto (fun s : ℕ => ∑ j, (q j).toReal * Real.log (g j s : ℝ) - Real.log s) atTop
+      (𝓝 0) := by
+  have h : Tendsto (fun s : ℕ => ∑ j, (q j).toReal * (Real.log (g j s : ℝ) - Real.log s))
+      atTop (𝓝 (∑ j : Fin l, (q j).toReal * 0)) :=
+    tendsto_finsetSum _ fun j _ => (hg j).const_mul _
+  simp only [mul_zero, Finset.sum_const_zero] at h
+  refine h.congr fun s => ?_
+  simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, pmf_sum_toReal, one_mul]
+
 /-- **Property 1, small insertions.** Given that the next mutation is a small insertion, with a
 law $q$ of the number of inserted bases that does not depend on the size, the expected change of
 the log size from size $s$ tends to $0$ as $s \to \infty$.
@@ -417,16 +434,9 @@ Source: S. Fischer, S. Bernard, G. Beslon and C. Knibbe, Bull. Math. Biol. 76(9)
 2249–2291, PMC4153982, Property 1 (third item), with the proof of Appendix 1, Property 5. -/
 theorem tendsto_expectedLogChange_smallInsertionLaw {l : ℕ} (q : PMF (Fin l)) :
     Tendsto (fun s : ℕ => expectedLogChange (smallInsertionLaw q s) s) atTop (𝓝 0) := by
-  have h : Tendsto (fun s : ℕ => ∑ j, (q j).toReal *
-      (Real.log ((s : ℝ) + ((j : ℕ) + 1 : ℕ)) - Real.log s)) atTop
-      (𝓝 (∑ j : Fin l, (q j).toReal * 0)) :=
-    tendsto_finsetSum _ fun j _ => (tendsto_log_add_sub_log _).const_mul _
-  simp only [mul_zero, Finset.sum_const_zero] at h
-  refine h.congr fun s => ?_
-  rw [expectedLogChange, integral_smallInsertionLaw]
-  simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, pmf_sum_toReal, one_mul]
-  push_cast
-  ring_nf
+  refine (tendsto_pmf_sum_log_sub_log q (fun j s => s + (j + 1)) fun j => ?_).congr fun s => ?_
+  · simpa only [Nat.cast_add] using tendsto_log_add_sub_log ((j : ℕ) + 1)
+  · rw [expectedLogChange, integral_smallInsertionLaw]
 
 /-- **Property 1, small deletions.** Given that the next mutation is a small deletion, with a
 law $q$ of the number of deleted bases that does not depend on the size, the expected change of
@@ -445,14 +455,9 @@ theorem tendsto_expectedLogChange_smallDeletionLaw {l : ℕ} (q : PMF (Fin l)) :
     filter_upwards [eventually_ge_atTop c] with s hs
     simp only [Function.comp, Nat.cast_sub hs]
     ring_nf
-  have h : Tendsto (fun s : ℕ => ∑ j, (q j).toReal *
-      (Real.log ((s - ((j : ℕ) + 1) : ℕ) : ℝ) - Real.log s)) atTop
-      (𝓝 (∑ j : Fin l, (q j).toReal * 0)) :=
-    tendsto_finsetSum _ fun j _ => (hj _).const_mul _
-  simp only [mul_zero, Finset.sum_const_zero] at h
-  refine h.congr fun s => ?_
+  refine (tendsto_pmf_sum_log_sub_log q (fun j s => s - (j + 1))
+    fun j => hj ((j : ℕ) + 1)).congr fun s => ?_
   rw [expectedLogChange, integral_smallDeletionLaw]
-  simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, pmf_sum_toReal, one_mul]
 
 namespace GenomeSizeModel
 
@@ -547,43 +552,25 @@ private lemma oneMutationLaw_Ioi_eq_zero {t u : ℕ} (hu : u ≤ t) :
     simp only [Set.mem_Ioi, not_lt]
     omega
   have hdup : duplicationLaw u (Set.Ioi (2 * t + M.lIns)) = 0 := by
-    unfold duplicationLaw
-    split_ifs
-    · rw [Measure.dirac_apply, Set.indicator_of_notMem]
-      simp
-    · simp only [smul_apply, sum_apply, smul_eq_mul]
-      rw [Finset.sum_eq_zero, mul_zero]
-      intro k hk
-      rw [Measure.dirac_apply, Set.indicator_of_notMem]
-      simp only [Finset.mem_Icc] at hk
-      simp only [Set.mem_Ioi, not_lt]
-      omega
+    rw [← prob_compl_eq_one_iff measurableSet_Ioi, Set.compl_Ioi]
+    refine ite_uniform_apply_eq_one (card_Icc_succ_two_mul u) (by simp) fun k hk => ?_
+    simp only [Finset.mem_Icc] at hk
+    simp only [Set.mem_Iic]
+    omega
   have hldel : largeDeletionLaw u (Set.Ioi (2 * t + M.lIns)) = 0 := by
-    unfold largeDeletionLaw
-    split_ifs
-    · rw [Measure.dirac_apply, Set.indicator_of_notMem]
-      simp
-    · simp only [smul_apply, sum_apply, smul_eq_mul]
-      rw [Finset.sum_eq_zero, mul_zero]
-      intro k hk
-      rw [Measure.dirac_apply, Set.indicator_of_notMem]
-      simp only [Finset.mem_range] at hk
-      simp only [Set.mem_Ioi, not_lt]
-      omega
+    rw [← prob_compl_eq_one_iff measurableSet_Ioi, Set.compl_Ioi]
+    refine ite_uniform_apply_eq_one (Finset.card_range u) (by simp) fun k hk => ?_
+    simp only [Finset.mem_range] at hk
+    simp only [Set.mem_Iic]
+    omega
   simp [oneMutationLaw, hins, hsdel, hdup, hldel]
 
 /-- A large deletion from a size at most `t` ends at most at `t`. -/
 private lemma largeDeletionLaw_Iic {t u : ℕ} (hu : u ≤ t) : largeDeletionLaw u (Set.Iic t) = 1 := by
-  unfold largeDeletionLaw
-  split_ifs with h0
-  · exact Measure.dirac_apply_of_mem (by simp)
-  · simp only [smul_apply, sum_apply, smul_eq_mul]
-    rw [Finset.sum_congr rfl fun k hk => Measure.dirac_apply_of_mem (by
-      simp only [Finset.mem_range] at hk
-      simp only [Set.mem_Iic]
-      omega)]
-    simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
-    exact ENNReal.inv_mul_cancel (by exact_mod_cast h0) (ENNReal.natCast_ne_top u)
+  refine ite_uniform_apply_eq_one (Finset.card_range u) (by simp) fun k hk => ?_
+  simp only [Finset.mem_range] at hk
+  simp only [Set.mem_Iic]
+  omega
 
 /-- One mutation from a size at most `t` ends at most at `t` with probability at least
 `μ_ldel / μ`. -/

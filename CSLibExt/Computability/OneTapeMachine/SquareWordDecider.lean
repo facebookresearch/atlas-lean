@@ -256,8 +256,8 @@ is concatenation in the original order and $v$ may be empty. All other inputs ar
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
 Exercise 1(b), p. 16 of Lecture 6 (PDF p. 117),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The decision machine, not a time bound, is posed as an exercise. The correctness and $(n+2)(2n+4)$
-transition guarantee for this integer-indexed one-tape implementation are proved here. -/
+The exercise asks for a decider, not a running-time bound. Correctness and the bound of
+$(n+2)(2n+4)$ transitions on a word of length $n$ are proved here for the integer-indexed tape. -/
 theorem squareWordDecider_decidesWithin :
     DecidesWithin squareWordDecider {w | ∃ v, w = v ++ v} (fun n => (n + 2) * (2 * n + 4)) := by
   intro w

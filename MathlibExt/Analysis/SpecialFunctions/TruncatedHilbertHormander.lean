@@ -21,10 +21,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 For $\varepsilon>0$ and $N>0$, let $H_{\varepsilon N}(x)=\frac1{\pi x}$ for $\varepsilon<|x|<N$ and
 $0$ otherwise. Uniformly in $\varepsilon$ and $N$, for every real $y$ the function
 $x\mapsto|H_{\varepsilon N}(x-y)-H_{\varepsilon N}(x)|$ is integrable on $\{|x|\ge2|y|\}$ with
-integral at most $8$. For $y\ne0$ the proof bounds the case where $x$ and $x-y$ both lie in the
-shell by $\frac{2a}{\pi(a^2+x^2)}$ with $a=2|y|$, which integrates to $2$ over $\mathbb R$; each
-shell term, from the case where exactly one of them lies in the shell, integrates to
-$\frac4\pi\log3$ whenever $\varepsilon>0$ and $N>0$.
+integral at most $8$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, p. 360.
 -/
@@ -84,7 +81,8 @@ private theorem integral_shell {α : ℝ} (hα : 0 < α) : ∫ x, shell α x = 4
   ring
 
 /-- **Hörmander's condition for the truncated Hilbert kernels, uniformly.** For all
-$0<\varepsilon$, $0<N$ and $y\in\mathbb R$, the function
+$0<\varepsilon$, $0<N$ and $y\in\mathbb R$, write $H_{\varepsilon N}(t)=1/(\pi t)$ when
+$\varepsilon<|t|<N$, and $H_{\varepsilon N}(t)=0$ otherwise. The function
 $x\mapsto|H_{\varepsilon N}(x-y)-H_{\varepsilon N}(x)|$ is integrable on $\{|x|\ge2|y|\}$ and its
 integral there is at most $8$.
 

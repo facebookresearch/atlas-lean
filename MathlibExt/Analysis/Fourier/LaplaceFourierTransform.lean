@@ -24,8 +24,8 @@ would be zero.
 * $e^{-|x|}$ has transform $2/(1+u^2)$: split the line at $0$ and integrate the exponentials
   $e^{(iu\mp1)x}$;
 * for $y>0$ the Poisson kernel $P(x,y)=\frac1\pi\frac{y}{x^2+y^2}$ has transform $e^{-|u|y}$. The
-  transform of $e^{-|x|}$ is integrable, so Fourier inversion recovers $e^{-|x|}$ from
-  $2/(1+u^2)$; rescaling the variable gives the transform of $P(\cdot,y)$.
+  transform of $e^{-|x|}$ is integrable by `integrable_inv_one_add_sq`, so Fourier inversion
+  recovers $e^{-|x|}$ from $2/(1+u^2)$; rescaling the variable gives the transform of $P(\cdot,y)$.
 -/
 
 public section

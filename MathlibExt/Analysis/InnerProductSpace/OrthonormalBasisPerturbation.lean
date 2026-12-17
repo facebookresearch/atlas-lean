@@ -13,8 +13,8 @@ import MathlibExt.Analysis.InnerProductSpace.RieszBasisStability
 /-!
 # Orthonormal families close to a Hilbert basis
 
-A square-summable perturbation of total squared size less than one gives a Riesz basis by
-Paley–Wiener stability. Its span is dense, so orthonormality upgrades it to a Hilbert basis.
+In a Hilbert space, an orthonormal family whose squared distances from a Hilbert basis are
+summable with sum less than one is itself a Hilbert basis.
 The same conclusion holds if the distances between corresponding vectors are summable with sum
 less than one (`OrthonormalBasisPerturbation.exists_hilbertBasis_of_tsum_norm_sub_lt_one`).
 -/
