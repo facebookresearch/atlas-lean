@@ -46,7 +46,7 @@ def ScottishBookProblem8Claim : Prop :=
 
 open Finset Filter
 open scoped Topology
-open MathlibExt.Analysis.RudinShapiro (abs_signs blockSum blockSum_succ signs sum_sq_blockSum_le)
+open MathlibExt.Analysis.RudinShapiro (abs_signs blockSum signs sum_sq_blockSum_le)
 
 -- Pad y on the left so that the same summation interval works for every antidiagonal in a block.
 private def padded (N : ℕ) (y : ℕ → ℝ) (i : ℕ) : ℝ := if N ≤ i then y (i - N) else 0

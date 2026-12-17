@@ -54,7 +54,7 @@ def ScottishBookProblem88Claim : Prop :=
 
 open Finset Filter
 open scoped Topology
-open MathlibExt.Analysis.RudinShapiro (abs_signs blockSum blockSum_succ signs sum_sq_blockSum_le)
+open MathlibExt.Analysis.RudinShapiro (abs_signs blockSum signs sum_sq_blockSum_le)
 
 -- tail sums
 private noncomputable def tailSum (m : ℕ) (b : Bool) (f : ℕ → ℝ) (i : ℕ) : ℝ :=
