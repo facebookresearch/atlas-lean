@@ -6,6 +6,7 @@ Normal modes of bounded waves and the harmonic content of periodic and nonlinear
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md)
 - [Quadratic Response Lines](quadratic-response-lines.md)
 - [Quadratic Response Spectrum](quadratic-response-spectrum.md)
+- [Two harmonic drives of a standing wave mode](two-harmonic-drives-of-a-standing-wave-mode/README.md)
 
 ## Initial data and displacement of a fixed-end string
 
