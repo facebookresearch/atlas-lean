@@ -4,3 +4,7 @@ Projecting a traversal onto a line retains some of its motion but can hide a gre
 
 - [Length seen from a random direction](directional-variation.md)
 - [Width, perimeter and taking the convex hull](width-and-perimeter.md)
+- [A chord cut cannot increase perimeter](chord-cut-perimeter.md)
+- [Perimeter of a convex polygon inside a Jordan region](enclosed-convex-polygon-perimeter.md)
+- [Perimeter of a convex body inside a Jordan region](enclosed-convex-body-perimeter.md)
+- [A compact convex plane body has rectifiable boundary](convex-boundary-rectifiable.md)
