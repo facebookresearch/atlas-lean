@@ -6,3 +6,7 @@ Trace identities of loop variables, evaluation of spin networks, Ashtekar connec
 - [Evaluation of the theta spin network](theta-network-evaluation.md)
 - [Ashtekar self-dual connection variables](ashtekar-self-dual-connection.md)
 - [Area spectrum on spin-network states](loop-quantum-gravity-area-spectrum.md)
+- [Smooth cylindrical functions of edge holonomies](cylindrical-holonomy-functions.md)
+- [Smeared triad action at an interior transverse puncture](transverse-puncture-flux-action.md)
+- [Signed vertex Laplacian for the area operator](signed-vertex-area-laplacian.md)
+- [Gauge-invariant Casimir form of the signed vertex Laplacian](gauge-invariant-area-casimir.md)

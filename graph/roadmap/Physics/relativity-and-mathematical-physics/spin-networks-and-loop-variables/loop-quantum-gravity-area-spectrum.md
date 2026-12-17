@@ -9,15 +9,25 @@ Setting. $\gamma > 0$ is the Barbero–Immirzi parameter of the real connection 
 
 ## Depends on
 
+
 - [Ashtekar self-dual connection variables](ashtekar-self-dual-connection.md)
+- [Smooth cylindrical functions of edge holonomies](cylindrical-holonomy-functions.md)
 
 ## Proof depends on
 
+
 - [Ashtekar self-dual connection variables](ashtekar-self-dual-connection.md)
+- [Smeared triad action at an interior transverse puncture](transverse-puncture-flux-action.md)
+- [Signed vertex Laplacian for the area operator](signed-vertex-area-laplacian.md)
+- [Gauge-invariant Casimir form of the signed vertex Laplacian](gauge-invariant-area-casimir.md)
 
 ## Expansion
 
-This node is to be broken down. A good expansion adds pages for: the holonomy–flux algebra; cylindrical functions and the Ashtekar–Lewandowski measure on the space of generalized connections; the spin-network basis from the Peter–Weyl theorem; the flux operators as derivations, acting at a transversal puncture as the $SU(2)$ generators; the regularization of $\hat A_S$ and its independence of the regulator; and self-adjointness of $\hat A_S$. The eigenvalue formula is a theorem about this kinematical operator. Whether it describes measurable areas depends on the unresolved dynamics of loop quantum gravity (the scalar constraint) and on the value of $\gamma$, which is usually fixed by matching black-hole entropy; this page claims no physical prediction. These eigenvalues are those of Ashtekar and Lewandowski, who use $\{A, E\} = G\delta$ with $\gamma = 1$ and $\ell_P^2 = G\hbar$, after replacing $G$ by $8\pi G\gamma$; Rovelli and Thiemann identified this dependence on $\gamma$. Rovelli and Smolin state the transversal spectrum as $\sum_l \ell_P^2 \sqrt{j_l(j_l + 1)}$ in units $G = 1$, without $\gamma$.
+The cylindrical-function page specifies finite holonomy dependence, and the transverse-flux page gives the generator insertion at an isolated crossing in the interior of an edge. The signed vertex Laplacian and its gauge-invariant Casimir form give the local differential expressions used in computing the area.
+
+The remaining prerequisites are the construction of the full holonomy–flux algebra; the construction of the Ashtekar–Lewandowski measure on generalized connections; and the derivation of the spin-network basis from Peter–Weyl theory. The flux construction must also treat endpoints, edges lying in the surface, and one-sided contacts whose tangent lies in the surface, and prove compatibility with graph refinement. The signed vertex Laplacian specifies the local expression under the area square root, but does not establish convergence of the regulated area operator to the sum of these roots, independence of the admissible regulator, or self-adjointness of the area operator. The spectral argument also requires joint spin recoupling and its application to the general and simple-puncture eigenvalue formulas.
+
+The spectrum is kinematical. Whether it describes measurable areas depends on the unresolved scalar constraint and on the value of $\gamma$, commonly fixed by matching black-hole entropy; the theorem makes no physical prediction. The 1997 Ashtekar–Lewandowski calculation uses bracket coefficient $G$, $\gamma=1$, and $\ell_P^2=G\hbar$ in its units. Replacing its $G\hbar$ by $8\pi\gamma\ell_P^2$ gives the normalization in the statement. Rovelli and Thiemann explain the dependence on $\gamma$; Rovelli and Smolin give the transverse sum $\ell_P^2\sum_l\sqrt{j_l(j_l+1)}$ in units $G=1$, without $\gamma$.
 
 ## Sources
 
