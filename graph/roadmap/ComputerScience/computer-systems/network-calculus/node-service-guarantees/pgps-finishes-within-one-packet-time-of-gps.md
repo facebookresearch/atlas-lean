@@ -4,11 +4,15 @@ In a [PGPS](packet-by-packet-generalized-processor-sharing.md) node of total rat
 
 ## Depends on
 
+
 - [Packet-by-packet generalized processor sharing](packet-by-packet-generalized-processor-sharing.md)
+- [Fluid GPS with packet finish times](fluid-gps-packet-finish-times.md)
 
-## Expansion
+## Proof depends on
 
-This page becomes ready once a fluid GPS model with per-packet finish times is stated: the [GPS page](../generalized-processor-sharing-offers-a-constant-rate-service-curve.md) defines GPS only by its rate guarantee. The source's proof, after Proposition 2.1.1, then needs that GPS and PGPS, both work conserving at total rate $c$, have the same busy periods. It takes the last packet $m_0$ sent by PGPS before packet $n$ whose GPS finish time is later, and notes that the packets $m_0 + 1, \dots, n$ arrived after $m_0$ started, by the PGPS selection rule. Counting the GPS service between that start and the GPS finish time of $n$ then gives the bound $L/c$.
+- [GPS and PGPS have the same aggregate busy periods](gps-pgps-share-busy-periods.md)
+- [Packets after the last GPS finish-time inversion arrive after it starts](pgps-arrivals-after-last-inversion.md)
+- [GPS service budget for the final packets of a PGPS busy-period segment](pgps-suffix-gps-service-budget.md)
 
 ## Sources
 
