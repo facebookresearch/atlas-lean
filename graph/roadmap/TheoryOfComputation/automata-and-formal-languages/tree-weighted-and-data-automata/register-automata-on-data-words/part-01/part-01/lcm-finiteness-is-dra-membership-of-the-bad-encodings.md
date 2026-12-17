@@ -13,9 +13,10 @@ None.
 
 ## Expansion
 
-- Prove that if every reachable configuration has counter sum at most $k$, then $L_M$ is recognized by a deterministic register automaton with $k$ registers (stated without proof in Clemente, Lasota and Piórkowski, 2022, proof of Lemma 8.2).
-- Prove that the languages of deterministic register automata are closed under complement (used without proof in Clemente, Lasota and Piórkowski, 2022, proof of Lemma 8.2).
+- Prove that if every reachable configuration has counter sum at most $k$, then $L_M$ is recognized by a deterministic register automaton with $k$ registers (stated without proof in Clemente, Lasota and Piórkowski, 2022, arXiv:2104.03690v4, proof of Lemma 8.2).
+- Prove that the languages of deterministic register automata are closed under complement (used without proof in Clemente, Lasota and Piórkowski, 2022, arXiv:2104.03690v4, proof of Lemma 8.2).
 
 ## Sources
 
 - L. Clemente, S. Lasota and R. Piórkowski, "Determinisability of register and timed automata", *Logical Methods in Computer Science* 18(2), 2022, paper 9, doi:10.46298/lmcs-18(2:9)2022; read as arXiv:2104.03690v4, <https://arxiv.org/abs/2104.03690v4>: Section 8.2.1, Lemma 8.2 and its proof.
+- arXiv:2104.03690v4 (2022), read; published as L. Clemente, S. Lasota and R. Piórkowski, *Determinisability of register and timed automata*, Logical Methods in Computer Science 18(2) (2022), paper 9. The step locators follow the arXiv version.
