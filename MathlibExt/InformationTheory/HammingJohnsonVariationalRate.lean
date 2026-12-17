@@ -14,17 +14,42 @@ Portions of this file are adapted from:
 The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
-Adapted portions: the Hamming and Johnson feasibility conditions and variational objectives.
+Adapted portions: the Hamming and Johnson feasibility conditions and variational objectives,
+and their minimum.
 -/
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Coding.AsymptoticBinaryRate
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+
+/-!
+# Hamming and Johnson variational rates
+
+This file defines the binary entropy in bits, the Hamming and Johnson variational rates of a
+real distance $\delta$, and their minimum, the combined variational rate.
+
+## Main definitions
+
+* `InformationTheory.hammingVariationalRate` and `InformationTheory.johnsonVariationalRate`: the
+  two variational rates.
+* `InformationTheory.combinedVariationalRate`: their minimum, for every real $\delta$.
+* `InformationTheory.hammingJohnsonVariationalRate`: that minimum, with its defining condition.
+
+## Implementation notes
+
+The declarations keep the namespace `InformationTheory`, so their full names match the wanted
+statement's page. `hammingJohnsonVariationalRate` keeps the two hypotheses $0 < \delta < 1/2$ of
+its statement. Its value is `combinedVariationalRate`, which needs neither.
+
+## References
+
+* [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Lean
+  formalization][openai2026tenproofs]
+-/
 
 @[expose] public section
 
@@ -91,13 +116,28 @@ noncomputable def johnsonVariationalRate (δ : ℝ) : ℝ :=
     r = 1 - binaryEntropyBits α + binaryEntropyBits u -
       α * binaryEntropyBits (β / α) - (1 - α) * binaryEntropyBits (γ / (1 - α))}
 
+/-- **Combined variational rate.** For real $\delta$,
+$V(\delta) = \min(V_H(\delta), V_J(\delta))$ is the smaller of the Hamming variational rate
+$V_H(\delta)$ and the Johnson variational rate $V_J(\delta)$. No condition is imposed on $\delta$.
+For $0 < \delta < 1/2$ this is the source's combined variational rate, whose Johnson conditions
+also require $0 < \delta < 1/2$.
+
+Source: [OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, Lean
+formalization (`ComparatorChallenges/B_BinaryCodes.lean`, lines 151–152)][openai2026tenproofs]. -/
+noncomputable def combinedVariationalRate (δ : ℝ) : ℝ :=
+  min (hammingVariationalRate δ) (johnsonVariationalRate δ)
+
+-- The value is `combinedVariationalRate`, which needs neither hypothesis on `δ`.
+set_option linter.unusedVariables false in
 /-- **Hamming and Johnson variational rates.** For $0 < \delta < 1/2$, the requested value is
 $V(\delta) = \min\big(V_H(\delta), V_J(\delta)\big)$, the smaller of the Hamming variational rate
 $V_H$ and the Johnson variational rate $V_J$ defined in this module.
 
 Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*,
 [`ComparatorChallenges/B_BinaryCodes.lean`, lines 25–31 and 55–152](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_BinaryCodes.lean#L25-L152). -/
-def_wanted hammingJohnsonVariationalRate (δ : ℝ) (hδ : 0 < δ) (hδ' : δ < 1 / 2) :
-    {V : ℝ // V = min (hammingVariationalRate δ) (johnsonVariationalRate δ)}
+@[nolint unusedArguments]
+noncomputable def hammingJohnsonVariationalRate (δ : ℝ) (hδ : 0 < δ) (hδ' : δ < 1 / 2) :
+    {V : ℝ // V = min (hammingVariationalRate δ) (johnsonVariationalRate δ)} :=
+  ⟨combinedVariationalRate δ, rfl⟩
 
 end InformationTheory
