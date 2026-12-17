@@ -30,6 +30,10 @@ extensions relate, and a bound on the degree of a splitting field. The tower law
 - [An algebraic extension of an algebraic extension is algebraic](algebraic-over-algebraic-is-algebraic.md)
 - [The elements algebraic over a subfield form a subfield](algebraic-elements-form-a-subfield.md)
 
+## Subspaces in a field extension
+
+- [Self-matching bases in field extensions](self-matching-bases-in-field-extensions/README.md)
+
 ## Splitting fields
 
 - [A polynomial of degree $n$ has a splitting field of degree at most $n!$](splitting-field-degree-at-most-factorial.md)

@@ -132,7 +132,7 @@ theorem elementDifferent_mem_differentIdeal
     [Algebra A K] [Algebra A L] [IsScalarTower A K L] [IsScalarTower A B L]
     [IsDomain A] [IsFractionRing A K]
     [FiniteDimensional K L] [Algebra.IsSeparable K L] [IsIntegralClosure B A L]
-    [IsFractionRing B L] [IsIntegrallyClosed A] [IsDedekindDomain B]
+    [IsIntegrallyClosed A] [IsDedekindDomain B]
     [Module.IsTorsionFree A B]
     (α : B) (hα : Algebra.adjoin K {algebraMap B L α} = ⊤) :
     elementDifferent A K L α ∈ differentIdeal A B := by
