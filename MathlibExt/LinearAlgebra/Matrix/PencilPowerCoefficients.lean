@@ -183,11 +183,6 @@ noncomputable def pencilDiff (k j : ℕ) : ℕ → ι → R :=
 -- `D^0_k = F_k`.
 theorem pencilDiff_zero_right (k : ℕ) : pencilDiff P Q v k 0 = pencilCoeff P Q v k := rfl
 
--- `D^{j+1}_k = backDiff D^j_k`.
-theorem pencilDiff_succ_right (k j : ℕ) :
-    pencilDiff P Q v k (j + 1) = backDiff (pencilDiff P Q v k j) :=
-  Function.iterate_succ_apply' _ _ _
-
 /-- **Sparse recursion of the constant differences.** For square matrices `P`, `Q` over a
 commutative ring, a vector `v` and `j ≤ i`, `D^j_0(i + 1) = P D^j_0(i)`, where `D^j_0` are the
 iterated backward differences of `F_0(i) = [y⁰] (P + y Q)ⁱ v`.
@@ -199,8 +194,8 @@ theorem pencilDiff_zero_succ {j i : ℕ} (h : j ≤ i) :
   | zero => exact pencilCoeff_zero_succ P Q v i
   | succ j ih =>
     obtain ⟨i, rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
-    rw [pencilDiff_succ_right, backDiff_succ, backDiff_succ, ih (by omega), ih (by omega),
-      mulVec_sub]
+    rw [pencilDiff, Function.iterate_succ_apply', ← pencilDiff, backDiff_succ, backDiff_succ,
+      ih (by omega), ih (by omega), mulVec_sub]
 
 /-- **Sparse recursion of the higher differences.** For square matrices `P`, `Q` over a commutative
 ring, a vector `v`, `k : ℕ` and `j ≤ i`, `D^j_{k+1}(i + 1) = P D^j_{k+1}(i) + Q D^j_k(i)`, where
@@ -214,8 +209,9 @@ theorem pencilDiff_succ_succ (k : ℕ) {j i : ℕ} (h : j ≤ i) :
   | zero => exact pencilCoeff_succ_succ P Q v k i
   | succ j ih =>
     obtain ⟨i, rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
-    rw [pencilDiff_succ_right, pencilDiff_succ_right, backDiff_succ, backDiff_succ,
-      backDiff_succ, ih (by omega), ih (by omega), mulVec_sub, mulVec_sub]
+    rw [pencilDiff, Function.iterate_succ_apply', pencilDiff, Function.iterate_succ_apply',
+      ← pencilDiff, ← pencilDiff, backDiff_succ, backDiff_succ, backDiff_succ,
+      ih (by omega), ih (by omega), mulVec_sub, mulVec_sub]
     abel
 
 end Algebra
@@ -501,7 +497,8 @@ private theorem geomConv_pencilDiff (P Q Pl : Matrix ι ι ℝ) (v : ι → ℝ)
       fun i hi => pencilDiff_succ_succ P Q v k (by omega)
     have hb : ∀ s, ‖pencilDiff P Q v k (k + 1) (N + k + 2 + s)‖ ≤ (2 * |c|) * ρ ^ s := by
       intro s
-      rw [pencilDiff_succ_right, show N + k + 2 + s = (N + k + 1 + s) + 1 by omega, backDiff_succ]
+      rw [pencilDiff, Function.iterate_succ_apply', ← pencilDiff,
+        show N + k + 2 + s = (N + k + 1 + s) + 1 by omega, backDiff_succ]
       have h1 := h (k + 2 + s)
       have h2 := h (k + 1 + s)
       rw [show N + (k + 2 + s) = N + k + 1 + s + 1 by omega] at h1

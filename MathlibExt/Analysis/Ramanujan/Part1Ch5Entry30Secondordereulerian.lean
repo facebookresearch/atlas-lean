@@ -409,6 +409,17 @@ private lemma e30_cpow_nat_mul (m n : ℕ) (z : ℂ) :
     ← Complex.ofReal_natCast n, Nat.cast_mul, Complex.ofReal_mul]
   exact Complex.mul_cpow_ofReal_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _) z
 
+private lemma e30_cpow_nat_prod (s : Finset ℕ) (f : ℕ → ℕ) (z : ℂ) :
+    ((((∏ i ∈ s, f i : ℕ))) : ℂ) ^ z = ∏ i ∈ s, ((((f i : ℕ))) : ℂ) ^ z := by
+  induction s using Finset.induction with
+  | empty =>
+    simp
+  | insert a t has ih =>
+    rw [Finset.prod_insert has, Finset.prod_insert has]
+    have hmul := e30_cpow_nat_mul (f a) (∏ i ∈ t, f i) z
+    rw [hmul]
+    rw [ih]
+
 private lemma e30_norm_cpow_nat (n : ℕ) (s : ℂ) (hs : s.re ≠ 0) :
     ‖((n : ℂ)) ^ (-s)‖ = Real.rpow (n : ℝ) (-s.re) := by
   have hbase : ((n : ℂ)) = (((n : ℝ)) : ℂ) := (Complex.ofReal_natCast n).symm
@@ -437,73 +448,50 @@ private lemma e30Fplus_one (s : ℂ) : e30Fplus s 1 = 1 := by
   unfold e30Fplus
   simp
 
+/-- For a squarefree natural number `n` and every `z : ℂ`, the product of `p ^ z` over the prime
+factors `p` of `n` equals `n ^ z`. -/
+private lemma e30_prod_primeFactors_cpow (n : ℕ) (hsq : Squarefree n) (z : ℂ) :
+    ∏ p ∈ n.primeFactors, (p : ℂ) ^ z = (n : ℂ) ^ z := by
+  have hcpow := e30_cpow_nat_prod n.primeFactors (fun p => p) z
+  rw [Nat.prod_primeFactors_of_squarefree hsq] at hcpow
+  exact hcpow.symm
+
+/-- For every `s : ℂ`, the function `e30Fplus s` (equal to `n ^ (-s)` at squarefree `n ≠ 0` and
+to `0` elsewhere) is the Entry 30 coefficient function of `p ↦ p ^ (-s)`. -/
+private lemma e30Fplus_eq_coeff (s : ℂ) :
+    e30Fplus s = chapter5Entry30Coeff (fun p => (p : ℂ) ^ (-s)) := by
+  funext n
+  by_cases hn : n = 0
+  · subst hn
+    rw [e30Fplus_zero, chapter5Entry30Coeff_zero]
+  · rw [chapter5Entry30Coeff_of_ne_zero _ n hn]
+    unfold e30Fplus
+    simp only [hn, ↓reduceIte]
+    split_ifs with hsq
+    · exact (e30_prod_primeFactors_cpow n hsq (-s)).symm
+    · rfl
+
 private lemma e30Fplus_mult (s : ℂ) (m n : ℕ) (hcop : Nat.Coprime m n) :
     e30Fplus s (m * n) = e30Fplus s m * e30Fplus s n := by
-  unfold e30Fplus
-  by_cases hm : m = 0
-  · subst hm
-    rw [Nat.coprime_zero_left] at hcop
-    subst hcop
-    simp
-  · by_cases hn : n = 0
-    · subst hn
-      rw [Nat.coprime_zero_right] at hcop
-      subst hcop
-      simp
-    · have hmn : m * n ≠ 0 := mul_ne_zero hm hn
-      simp only [hm, hn, hmn, ↓reduceIte]
-      by_cases hsq : Squarefree (m * n)
-      · have hsqm : Squarefree m := Squarefree.of_mul_left hsq
-        have hsqn : Squarefree n := Squarefree.of_mul_right hsq
-        simp only [hsq, hsqm, hsqn, ↓reduceIte]
-        exact e30_cpow_nat_mul m n (-s)
-      · have h : ¬(Squarefree m ∧ Squarefree n) := by
-          intro ⟨hsm, hsn⟩
-          apply hsq
-          rw [Nat.squarefree_mul_iff]
-          exact ⟨hcop, hsm, hsn⟩
-        by_cases hsm : Squarefree m
-        · have hsn : ¬Squarefree n := fun hs => h ⟨hsm, hs⟩
-          simp [hsq, hsn]
-        · simp [hsq, hsm]
+  rw [e30Fplus_eq_coeff]
+  exact chapter5Entry30Coeff_mul_of_coprime _ m n hcop
 
 private lemma e30Fplus_norm_le (s : ℂ) (hs : 1 < s.re) (n : ℕ) (hn : n ≠ 0) :
     ‖e30Fplus s n‖ ≤ Real.rpow (n : ℝ) (-s.re) := by
-  unfold e30Fplus
-  simp only [hn, ↓reduceIte]
-  by_cases hsq : Squarefree n
-  · simp only [hsq, ↓reduceIte]
-    have hsne : s.re ≠ 0 := by
-      intro hcon
-      linarith
-    exact (e30_norm_cpow_nat n s hsne).le
-  · simp only [hsq, ↓reduceIte, norm_zero]
-    exact Real.rpow_nonneg (Nat.cast_nonneg n) _
+  rw [e30Fplus_eq_coeff]
+  exact e30_coeff_norm_le _ s.re
+    (fun p _ => (e30_norm_cpow_nat p s (zero_lt_one.trans hs).ne').le) n hn
 
 private lemma e30_summable_Fplus_norm (s : ℂ) (hs : 1 < s.re) :
     Summable (fun n : ℕ => ‖e30Fplus s n‖) := by
-  have hbase : Summable (fun n : ℕ => Real.rpow (n : ℝ) (-s.re)) :=
-    e30_summable_rpow hs
-  apply Summable.of_nonneg_of_le (fun n => norm_nonneg _) _ hbase
-  intro n
-  by_cases hn : n = 0
-  · subst hn
-    rw [e30Fplus_zero, norm_zero]
-    exact Real.rpow_nonneg (Nat.cast_nonneg _) _
-  · exact e30Fplus_norm_le s hs n hn
+  rw [e30Fplus_eq_coeff]
+  exact e30_norm_summable _ s.re hs
+    (fun p _ => (e30_norm_cpow_nat p s (zero_lt_one.trans hs).ne').le)
 
 private lemma e30Fplus_prime_pow_ge_two (s : ℂ) (p e : ℕ) (hp : p.Prime) (he : 2 ≤ e) :
     e30Fplus s (p ^ e) = 0 := by
-  have hne : (p ^ e) ≠ 0 := pow_ne_zero e hp.ne_zero
-  have hnsq : ¬Squarefree (p ^ e) := by
-    intro hsq
-    have hle := (Nat.squarefree_iff_factorization_le_one hne).mp hsq p
-    have hfact : (p ^ e).factorization p = e := by
-      rw [Nat.factorization_pow]
-      simp [hp.factorization_self]
-    omega
-  unfold e30Fplus
-  simp [hnsq]
+  rw [e30Fplus_eq_coeff]
+  exact chapter5Entry30Coeff_prime_pow_of_two_le _ p e hp he
 
 private lemma e30Fplus_prime (s : ℂ) (p : ℕ) (hp : p.Prime) :
     e30Fplus s p = ((p : ℂ) ^ (-s)) := by
@@ -514,34 +502,9 @@ private lemma e30Fplus_prime (s : ℂ) (p : ℕ) (hp : p.Prime) :
 
 private lemma e30_tsum_Fplus_prime_pow (s : ℂ) (hs : 1 < s.re) (p : ℕ) (hp : p.Prime) :
     (∑' e : ℕ, e30Fplus s (p ^ e)) = 1 + ((p : ℂ) ^ (-s)) := by
-  have hsumm : Summable (e30Fplus s) := (e30_summable_Fplus_norm s hs).of_norm
-  have hp2 : 2 ≤ p := hp.two_le
-  have hinj : Function.Injective (fun e : ℕ => p ^ e) := Nat.pow_right_injective hp2
-  have hsummc : Summable (fun e : ℕ => e30Fplus s (p ^ e)) :=
-    hsumm.comp_injective hinj
-  have hvanish : ∀ e : ℕ, e ∉ ({0, 1} : Finset ℕ) →
-      e30Fplus s (p ^ e) = 0 := by
-    intro e he
-    have he01 : e ≠ 0 ∧ e ≠ 1 := by
-      simpa using he
-    have he2 : 2 ≤ e := by omega
-    exact e30Fplus_prime_pow_ge_two s p e hp he2
-  have hHasSum : HasSum (fun e : ℕ => e30Fplus s (p ^ e))
-      (∑ e ∈ ({0, 1} : Finset ℕ), e30Fplus s (p ^ e)) :=
-    hasSum_sum_of_ne_finset_zero hvanish
-  have hsum_eq : (∑ e ∈ ({0, 1} : Finset ℕ), e30Fplus s (p ^ e))
-      = 1 + ((p : ℂ) ^ (-s)) := by
-    rw [Finset.sum_pair (by decide)]
-    have e0 : p ^ (0 : ℕ) = 1 := pow_zero p
-    have e1 : p ^ (1 : ℕ) = p := pow_one p
-    have h0 : e30Fplus s (p ^ (0 : ℕ)) = 1 := by
-      rw [e0]; exact e30Fplus_one s
-    have h1 : e30Fplus s (p ^ (1 : ℕ)) = ((p : ℂ) ^ (-s)) := by
-      rw [e1]; exact e30Fplus_prime s p hp
-    change e30Fplus s (p ^ (0 : ℕ)) + e30Fplus s (p ^ (1 : ℕ)) = _
-    rw [h0, h1]
-  rw [hsum_eq] at hHasSum
-  exact HasSum.unique hsummc.hasSum hHasSum
+  rw [e30Fplus_eq_coeff]
+  exact e30_tsum_prime_pow _ s.re hs
+    (fun p _ => (e30_norm_cpow_nat p s (zero_lt_one.trans hs).ne').le) p hp
 
 private lemma e30_Fplus_shift (s : ℂ) (hs : 1 < s.re) :
     (∑' n : ℕ, e30Fplus s n)
@@ -620,24 +583,7 @@ private lemma e30_Splus_eq (s : ℂ) (hs : 1 < s.re) :
       rw [hy, hx]
       exact e30_cpow_two_mul pn s hp0
     have hnx : ‖x‖ < 1 := e30_norm_prime_cpow_lt_one pn hp s hs
-    have hny : ‖y‖ < 1 := by
-      have hsne2 : (2 * s).re ≠ 0 := by
-        intro hcon
-        rw [e30_two_mul_re] at hcon
-        have : s.re = 0 := by linarith
-        linarith
-      have hnormy : ‖y‖ = Real.rpow (pn : ℝ) (-(2 * s).re) := by
-        rw [hy]
-        exact e30_norm_cpow_nat pn (2 * s) hsne2
-      rw [hnormy]
-      have hp1 : (1 : ℝ) < (pn : ℝ) := by
-        have h2 : 2 ≤ pn := hp.two_le
-        have hc : (2 : ℝ) ≤ (pn : ℝ) := by exact_mod_cast h2
-        linarith
-      have hneg : -(2 * s).re < 0 := by
-        have : (2 * s).re = 2 * s.re := e30_two_mul_re s
-        linarith
-      exact Real.rpow_lt_one_of_one_lt_of_neg hp1 hneg
+    have hny : ‖y‖ < 1 := e30_norm_prime_cpow_lt_one pn hp (2 * s) h2re
     have h1x : (1 : ℂ) - x ≠ 0 := by
       intro hcon
       have hx1 : x = 1 := (sub_eq_zero.mp hcon).symm
@@ -983,17 +929,6 @@ lemma tsum_chapter5Entry30NonSquarefreeTerm (s : ℂ) (hs : 1 < s.re) :
   rw [e30_nsq_tsum s hs, e30_cpow_shift_tsum s hs, tsum_chapter5Entry30SquarefreeTerm s hs]
   field_simp
 
-private lemma e30_cpow_nat_prod (s : Finset ℕ) (f : ℕ → ℕ) (z : ℂ) :
-    ((((∏ i ∈ s, f i : ℕ))) : ℂ) ^ z = ∏ i ∈ s, ((((f i : ℕ))) : ℂ) ^ z := by
-  induction s using Finset.induction with
-  | empty =>
-    simp
-  | insert a t has ih =>
-    rw [Finset.prod_insert has, Finset.prod_insert has]
-    have hmul := e30_cpow_nat_mul (f a) (∏ i ∈ t, f i) z
-    rw [hmul]
-    rw [ih]
-
 /-- **Explicit form of the signed coefficient.** For $s \in \mathbb{C}$ and a natural number
 $n \ne 0$, the signed coefficient of $n$ equals $-n^{-s}$ if $n$ is squarefree with an odd number
 of distinct prime factors, $n^{-s}$ if $n$ is squarefree with an even number of distinct prime
@@ -1009,14 +944,7 @@ lemma chapter5Entry30SignedCoeff_of_ne_zero (s : ℂ) (n : ℕ) (hn : n ≠ 0) :
   rw [hchar]
   by_cases hsq : Squarefree n
   · simp only [hsq, ite_true]
-    have hprod_cpow : (∏ p ∈ n.primeFactors, ((((p : ℕ))) : ℂ) ^ (-s))
-        = ((((n : ℕ))) : ℂ) ^ (-s) := by
-      have hprod_nat : ∏ p ∈ n.primeFactors, p = n :=
-        Nat.prod_primeFactors_of_squarefree hsq
-      have hcpow := e30_cpow_nat_prod n.primeFactors (fun p => p) (-s)
-      rw [hprod_nat] at hcpow
-      exact hcpow.symm
-    rw [Finset.prod_neg, hprod_cpow]
+    rw [Finset.prod_neg, e30_prod_primeFactors_cpow n hsq (-s)]
     by_cases hodd : Odd n.primeFactors.card
     · simp [hodd, hodd.neg_one_pow]
     · have heven : Even n.primeFactors.card := Nat.not_odd_iff_even.mp hodd

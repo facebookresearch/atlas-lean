@@ -141,6 +141,20 @@ private lemma ofLp_sub_ne_zero {ι : Type} [Fintype ι] [DecidableEq ι]
   rw [WithLp.ofLp_eq_zero] at h
   exact hs (sub_eq_zero.mp h)
 
+/-- For `0 < A` and `0 < B`, `log (A / B) < t` holds exactly when `A < B * exp t`. -/
+private lemma log_div_lt_iff {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (t : ℝ) :
+    Real.log (A / B) < t ↔ A < B * Real.exp t := by
+  rw [Real.log_lt_iff_lt_exp (div_pos hA hB), div_lt_iff₀ hB, mul_comm]
+
+/-- For `0 < A` and `0 < B`, `t = log (A / B)` holds exactly when `B * exp t = A`. -/
+private lemma eq_log_div_iff {A B : ℝ} (hA : 0 < A) (hB : 0 < B) (t : ℝ) :
+    t = Real.log (A / B) ↔ B * Real.exp t = A := by
+  constructor
+  · rintro rfl
+    rw [Real.exp_log (div_pos hA hB), mul_div_cancel₀ A hB.ne']
+  · rintro rfl
+    rw [mul_div_cancel_left₀ _ hB.ne', Real.log_exp]
+
 /-- **The Bayes rule for two Gaussian laws is the matched-filter test.** For positive definite
 `R`, positive priors and costs with `C00 < C10`, `C11 < C01`, the finite-cost Bayes rule of the
 adapter applied to the Gaussian densities of `N(s0, R)` and `N(s1, R)` is, at every observation
@@ -179,44 +193,21 @@ theorem binaryCostRule_gaussian_eq_matchedFilterRule {ι : Type} [Fintype ι] [D
   have hthr : matchedThreshold s1 s0 R pi0 pi1 C00 C01 C10 C11 =
       Real.log (A / B) +
         (ofLp s1 ⬝ᵥ R⁻¹ *ᵥ ofLp s1 - ofLp s0 ⬝ᵥ R⁻¹ *ᵥ ofLp s0) / 2 := rfl
-  have hABpos : 0 < A / B := div_pos hApos hBpos
   have hlt : (A * MetaMathlibExt.multivariateGaussianPDFReal s0 R y <
       B * MetaMathlibExt.multivariateGaussianPDFReal s1 R y) ↔
       matchedThreshold s1 s0 R pi0 pi1 C00 C01 C10 C11 <
         matchedStatistic s1 s0 R y := by
-    rw [hp1eq, ← mul_assoc, mul_lt_mul_iff_of_pos_right hp0, mul_comm B, ← div_lt_iff₀ hBpos,
-      ← Real.log_lt_iff_lt_exp hABpos, hthr, hLR]
+    rw [hp1eq, ← mul_assoc, mul_lt_mul_iff_of_pos_right hp0, ← log_div_lt_iff hApos hBpos, hthr,
+      hLR]
     constructor <;> intro h <;> linarith [h]
   have heq : (B * MetaMathlibExt.multivariateGaussianPDFReal s1 R y =
       A * MetaMathlibExt.multivariateGaussianPDFReal s0 R y) ↔
       matchedStatistic s1 s0 R y =
         matchedThreshold s1 s0 R pi0 pi1 C00 C01 C10 C11 := by
-    rw [hp1eq, ← mul_assoc, mul_eq_mul_right_iff, or_iff_left (ne_of_gt hp0)]
-    have h1 : (B * Real.exp (MathlibExt.Probability.Distributions.CommonCovarianceLikelihood.commonCovarianceLogLR
-          s1 s0 R y) = A) ↔
-        Real.exp (MathlibExt.Probability.Distributions.CommonCovarianceLikelihood.commonCovarianceLogLR
-          s1 s0 R y) = A / B := by
-      rw [eq_div_iff (ne_of_gt hBpos), mul_comm]
-    rw [h1]
-    constructor
-    · intro h
-      have hlog : MathlibExt.Probability.Distributions.CommonCovarianceLikelihood.commonCovarianceLogLR
-            s1 s0 R y = Real.log (A / B) := by
-        rw [← h, Real.log_exp]
-      linarith [hlog, hthr, hLR]
-    · intro h
-      have hlog : MathlibExt.Probability.Distributions.CommonCovarianceLikelihood.commonCovarianceLogLR
-            s1 s0 R y = Real.log (A / B) := by
-        linarith [h, hthr, hLR]
-      rw [hlog, Real.exp_log hABpos]
-  by_cases h1c : A * MetaMathlibExt.multivariateGaussianPDFReal s0 R y <
-      B * MetaMathlibExt.multivariateGaussianPDFReal s1 R y
-  · rw [ite_eq_left h1c, ite_eq_left (hlt.mp h1c)]
-  · rw [ite_eq_right h1c, ite_eq_right (fun h => h1c (hlt.mpr h))]
-    by_cases h2c : B * MetaMathlibExt.multivariateGaussianPDFReal s1 R y =
-        A * MetaMathlibExt.multivariateGaussianPDFReal s0 R y
-    · rw [ite_eq_left h2c, ite_eq_left (heq.mp h2c)]
-    · rw [ite_eq_right h2c, ite_eq_right (fun h => h2c (heq.mpr h))]
+    rw [hp1eq, ← mul_assoc, mul_eq_mul_right_iff, or_iff_left (ne_of_gt hp0),
+      ← eq_log_div_iff hApos hBpos, hthr, hLR]
+    constructor <;> intro h <;> linarith [h]
+  exact if_congr hlt rfl (if_congr heq rfl rfl)
 
 /-! ## C. Bayes optimality -/
 
@@ -341,50 +332,18 @@ lemma matchedFilterRule_of_eq {ι : Type} [Fintype ι] [DecidableEq ι]
       else false := by
   have hA : (0:ℝ) < pi0 * (C10 - C00) := mul_pos hpi0 (sub_pos.mpr hC0)
   have hB : (0:ℝ) < pi1 * (C01 - C11) := mul_pos hpi1 (sub_pos.mpr hC1)
-  have hAB : (0:ℝ) < pi0 * (C10 - C00) / (pi1 * (C01 - C11)) := div_pos hA hB
   have hstat : matchedStatistic s s R y = 0 := by
     simp only [matchedStatistic, sub_self, WithLp.ofLp_zero, zero_dotProduct]
   have hthr : matchedThreshold s s R pi0 pi1 C00 C01 C10 C11 =
       Real.log (pi0 * (C10 - C00) / (pi1 * (C01 - C11))) := by
     simp only [matchedThreshold]
     rw [sub_self, zero_div, add_zero]
-  have hlt : Real.log (pi0 * (C10 - C00) / (pi1 * (C01 - C11))) < 0 ↔
-      pi0 * (C10 - C00) < pi1 * (C01 - C11) := by
-    have hlog1 : Real.log (1:ℝ) = 0 := Real.log_one
-    rw [← hlog1]
-    constructor
-    · intro h
-      have h' := (Real.log_lt_log_iff hAB (by norm_num : (0:ℝ) < 1)).mp h
-      have h'' := (div_lt_iff₀ hB).mp h'
-      linarith
-    · intro h
-      apply (Real.log_lt_log_iff hAB (by norm_num : (0:ℝ) < 1)).mpr
-      apply (div_lt_iff₀ hB).mpr
-      linarith
-  have heq : (0:ℝ) = Real.log (pi0 * (C10 - C00) / (pi1 * (C01 - C11))) ↔
-      pi1 * (C01 - C11) = pi0 * (C10 - C00) := by
-    constructor
-    · intro h
-      have hlog : Real.log (pi0 * (C10 - C00) / (pi1 * (C01 - C11))) = Real.log 1 := by
-        rw [← h, Real.log_one]
-      have hexp := congrArg Real.exp hlog
-      rw [Real.exp_log hAB, Real.exp_log (by norm_num : (0:ℝ) < 1)] at hexp
-      have hdiv := (div_eq_iff (ne_of_gt hB)).mp hexp
-      linarith
-    · intro h
-      have h1 : pi0 * (C10 - C00) / (pi1 * (C01 - C11)) = 1 :=
-        (div_eq_iff (ne_of_gt hB)).mpr (by linarith)
-      have hlog : Real.log (pi0 * (C10 - C00) / (pi1 * (C01 - C11))) = 0 := by
-        rw [h1, Real.log_one]
-      exact hlog.symm
   simp only [matchedFilterRule]
   rw [hstat, hthr]
-  by_cases h1c : Real.log (pi0 * (C10 - C00) / (pi1 * (C01 - C11))) < 0
-  · rw [ite_eq_left h1c, ite_eq_left (hlt.mp h1c)]
-  · rw [ite_eq_right h1c, ite_eq_right (fun h => h1c (hlt.mpr h))]
-    by_cases h2c : (0:ℝ) = Real.log (pi0 * (C10 - C00) / (pi1 * (C01 - C11)))
-    · rw [ite_eq_left h2c, ite_eq_left (heq.mp h2c)]
-    · rw [ite_eq_right h2c, ite_eq_right (fun h => h2c (heq.mpr h))]
+  have hlt := log_div_lt_iff hA hB 0
+  have heq := eq_log_div_iff hA hB 0
+  rw [Real.exp_zero, mul_one] at hlt heq
+  exact if_congr hlt rfl (if_congr heq rfl rfl)
 
 /-! ## F. Validation -/
 

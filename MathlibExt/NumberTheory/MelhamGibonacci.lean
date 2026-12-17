@@ -69,21 +69,25 @@ private theorem gib_shift {R : Type*} [CommRing R] (G : ℤ → R)
         push_cast; ring
       rw [eL, eM] at hrec
       rw [hPn1, hPn] at hrec
-      have fA0 := Nat.fib_add_two (n := n + 1)
-      have en : n + 1 + 2 = n + 1 + 1 + 1 := by ring
-      rw [en] at fA0
-      have fB0 := Nat.fib_add_two (n := n)
-      have en2 : n + 2 = n + 1 + 1 := by ring
-      rw [en2] at fB0
       have fAz : (Nat.fib (n + 1 + 1 + 1) : R) =
           (Nat.fib (n + 1) : R) + (Nat.fib (n + 1 + 1) : R) := by
-        simpa only [Nat.cast_add, Nat.cast_mul] using congrArg (fun m : ℕ => (m : R)) fA0
+        rw [Nat.fib_add_two, Nat.cast_add]
       have fBz : (Nat.fib (n + 1 + 1) : R) =
           (Nat.fib n : R) + (Nat.fib (n + 1) : R) := by
-        simpa only [Nat.cast_add, Nat.cast_mul] using congrArg (fun m : ℕ => (m : R)) fB0
+        rw [Nat.fib_add_two, Nat.cast_add]
       rw [hrec]
       linear_combination -(G (i + 1)) * fAz - (G i) * fBz
   exact (both m).1
+
+-- The entries just outside the middle pair are its difference and sum.
+private theorem gib_centered_neighbors {R : Type*} [Ring R] (G : ℤ → R)
+    (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (u : ℤ) :
+    G (u - 2) = G u - G (u - 1) ∧ G (u + 1) = G u + G (u - 1) := by
+  have h := hG (u - 2)
+  rw [show u - 2 + 2 = u by omega, show u - 2 + 1 = u - 1 by omega] at h
+  refine ⟨eq_sub_of_add_eq ?_, ?_⟩
+  · rw [add_comm, ← h]
+  · simpa only [show u - 1 + 2 = u + 1 by omega, show u - 1 + 1 = u by omega] using hG (u - 1)
 
 /-- Sum of squares of `2 * n` consecutive gibonacci values. -/
 private theorem gib_sum_sq {R : Type*} [CommRing R] (G : ℤ → R)
@@ -94,12 +98,7 @@ private theorem gib_sum_sq {R : Type*} [CommRing R] (G : ℤ → R)
   induction n with
   | zero => simp
   | succ n ih =>
-    have hc : G (k + (n : ℤ) + 1) = G (k + (n : ℤ)) + G (k + (n : ℤ) - 1) := by
-      have h := hG (k + (n : ℤ) - 1)
-      have e1 : (k + (n : ℤ) - 1) + 2 = k + (n : ℤ) + 1 := by ring
-      have e2 : (k + (n : ℤ) - 1) + 1 = k + (n : ℤ) := by ring
-      rw [e1, e2] at h
-      exact h
+    have hc := (gib_centered_neighbors G hG (k + (n : ℤ))).2
     have h2 : 2 * (n + 1) = 2 * n + 1 + 1 := by ring
     rw [h2, Finset.sum_range_succ, Finset.sum_range_succ, ih]
     have s1 := gib_shift G hG (k + (n : ℤ) - 1) n
@@ -116,55 +115,30 @@ private theorem gib_sum_sq {R : Type*} [CommRing R] (G : ℤ → R)
     have kr2 : k + (((n + 1 : ℕ)) : ℤ) = k + (n : ℤ) + 1 := by push_cast; ring
     have kF : 2 * n + 1 + 1 = 2 * n + 2 := by ring
     rw [kr1, kr2, kF, hc]
-    have d10 := Nat.fib_add n n
-    have ed1 : n + n + 1 = 2 * n + 1 := by ring
-    rw [ed1] at d10
     have d1 : (Nat.fib (2 * n + 1) : R) =
-        (Nat.fib n : R) * (Nat.fib n : R) +
-          (Nat.fib (n + 1) : R) * (Nat.fib (n + 1) : R) := by
-      simpa only [Nat.cast_add, Nat.cast_mul] using congrArg (fun m : ℕ => (m : R)) d10
-    have d20 := Nat.fib_add (n + 1) n
-    have ed2 : (n + 1) + n + 1 = 2 * n + 2 := by ring
-    rw [ed2] at d20
+        (Nat.fib (n + 1) : R) ^ 2 + (Nat.fib n : R) ^ 2 := by
+      rw [Nat.fib_two_mul_add_one, Nat.cast_add, Nat.cast_pow, Nat.cast_pow]
     have d2 : (Nat.fib (2 * n + 2) : R) =
         (Nat.fib (n + 1) : R) * (Nat.fib n : R) +
           (Nat.fib (n + 1 + 1) : R) * (Nat.fib (n + 1) : R) := by
-      simpa only [Nat.cast_add, Nat.cast_mul] using congrArg (fun m : ℕ => (m : R)) d20
-    have d30 := Nat.fib_add (n + 1) (n + 1)
-    have ed3 : (n + 1) + (n + 1) + 1 = 2 * n + 3 := by ring
-    rw [ed3] at d30
+      rw [show 2 * n + 2 = (n + 1) + n + 1 by ring, Nat.fib_add, Nat.cast_add, Nat.cast_mul,
+        Nat.cast_mul]
     have d3 : (Nat.fib (2 * n + 3) : R) =
-        (Nat.fib (n + 1) : R) * (Nat.fib (n + 1) : R) +
-          (Nat.fib (n + 1 + 1) : R) *
-            (Nat.fib (n + 1 + 1) : R) := by
-      simpa only [Nat.cast_add, Nat.cast_mul] using congrArg (fun m : ℕ => (m : R)) d30
-    have r10 := Nat.fib_add_two (n := 2 * n)
+        (Nat.fib (n + 1 + 1) : R) ^ 2 + (Nat.fib (n + 1) : R) ^ 2 := by
+      rw [show 2 * n + 3 = 2 * (n + 1) + 1 by ring, Nat.fib_two_mul_add_one, Nat.cast_add,
+        Nat.cast_pow, Nat.cast_pow]
     have r1 : (Nat.fib (2 * n) : R) + (Nat.fib (2 * n + 1) : R) =
         (Nat.fib (2 * n + 2) : R) := by
-      simpa only [Nat.cast_add, Nat.cast_mul] using congrArg (fun m : ℕ => (m : R)) r10.symm
-    have r20 := Nat.fib_add_two (n := 2 * n + 1)
-    have ea : (2 * n + 1) + 2 = 2 * n + 3 := by ring
-    have eb : (2 * n + 1) + 1 = 2 * n + 2 := by ring
-    rw [ea, eb] at r20
+      rw [Nat.fib_add_two, Nat.cast_add]
     have r2 : (Nat.fib (2 * n + 3) : R) =
         (Nat.fib (2 * n + 1) : R) +
         (Nat.fib (2 * n + 2) : R) := by
-      simpa only [Nat.cast_add, Nat.cast_mul] using congrArg (fun m : ℕ => (m : R)) r20
+      rw [Nat.fib_add_two, Nat.cast_add]
     linear_combination (G (k + (n : ℤ) - 1)) ^ 2 * r1 -
       (G (k + (n : ℤ) - 1)) ^ 2 * d1 -
       2 * (G (k + (n : ℤ) - 1)) * (G (k + (n : ℤ))) * d2 +
       (G (k + (n : ℤ))) ^ 2 * r1 + (G (k + (n : ℤ))) ^ 2 * r2 -
       (G (k + (n : ℤ))) ^ 2 * d3
-
--- The entries just outside the middle pair are its difference and sum.
-private theorem gib_centered_neighbors {R : Type*} [Ring R] (G : ℤ → R)
-    (hG : ∀ j : ℤ, G (j + 2) = G (j + 1) + G j) (u : ℤ) :
-    G (u - 2) = G u - G (u - 1) ∧ G (u + 1) = G u + G (u - 1) := by
-  have h := hG (u - 2)
-  rw [show u - 2 + 2 = u by omega, show u - 2 + 1 = u - 1 by omega] at h
-  refine ⟨eq_sub_of_add_eq ?_, ?_⟩
-  · rw [add_comm, ← h]
-  · simpa only [show u - 1 + 2 = u + 1 by omega, show u - 1 + 1 = u by omega] using hG (u - 1)
 
 /-- **Melham's gibonacci sum-of-squares identity, general form.** Let
 $G : \mathbb{Z} \to \mathbb{Z}$ satisfy $G(j+2) = G(j+1) + G(j)$ for every integer $j$, and let
@@ -311,13 +285,13 @@ theorem gibonacci_sum_sq_mul_sum_lucas_like
           G (k + n + 1) ^ 3 * (G (k + n + 2) + G (k + n))) := by
   let J (j : ℤ) := G (j + 1) + G (j - 1)
   have hJ (j : ℤ) : J (j + 2) = J (j + 1) + J j := by
-    have hp := hG (j + 1)
-    have hm := hG (j - 1)
-    rw [show j + 1 + 2 = j + 2 + 1 by omega] at hp
-    rw [show j - 1 + 2 = j + 2 - 1 by omega, show j - 1 + 1 = j + 1 - 1 by omega] at hm
+    have hp := (gib_centered_neighbors G hG (j + 2)).2
+    have hm := (gib_centered_neighbors G hG j).2
+    rw [show j + 2 - 1 = j + 1 by omega] at hp
     dsimp only [J]
-    rw [hp, hm]
-    ring
+    rw [show j + 2 - 1 = j + 1 by omega, show j + 1 + 1 = j + 2 by omega,
+      show j + 1 - 1 = j by omega]
+    linear_combination hp + hm
   have h := four_gibonacci_melham_type_identity G G G J hG hG hG hJ n k k k k
   have hsq : (∑ j ∈ Finset.range (2 * n), G (k + j) * G (k + j)) =
       ∑ j ∈ Finset.range (2 * n), G (j + k) ^ 2 := by

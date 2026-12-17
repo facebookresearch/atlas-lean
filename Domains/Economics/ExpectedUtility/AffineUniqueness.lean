@@ -70,15 +70,9 @@ theorem IsExpectedUtilityRepresentation.exists_pos_affine {X : Type*} [Fintype X
       exact h
     have eqv : ∀ x y : X, (u x = u y ↔ v x = v y) := by
       intro x y
-      constructor
-      · intro h
-        apply le_antisymm
-        · exact (ord x y).mp (le_of_eq h)
-        · exact (ord y x).mp (le_of_eq h.symm)
-      · intro h
-        apply le_antisymm
-        · exact (ord x y).mpr (le_of_eq h)
-        · exact (ord y x).mpr (le_of_eq h.symm)
+      have h := keyEq (StdSimplex.single x) (StdSimplex.single y)
+      simp only [expectedUtility_single] at h
+      exact h
     by_cases hConst : ∀ x y, u x = u y
     · obtain ⟨x0⟩ := hNonempty
       have hv_const : ∀ x y, v x = v y := fun x y => (eqv x y).mp (hConst x y)

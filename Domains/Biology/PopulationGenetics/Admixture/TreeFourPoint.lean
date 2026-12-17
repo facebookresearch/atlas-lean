@@ -122,44 +122,25 @@ theorem visit_eq_one_iff_reflTransGen_of_isTree (hG : G.IsTree) {X c : V} :
 /-- On a tree `visit · · = 1` is transitive: if the lineage of `X` passes through `c` and the
 lineage of `c` passes through `d`, then the lineage of `X` passes through `d`. -/
 theorem visit_trans_of_isTree (hG : G.IsTree) {X c d : V} (h₁ : G.visit X c = 1)
-    (h₂ : G.visit c d = 1) : G.visit X d = 1 := by
-  induction X using G.wf.induction with
-  | _ X ih =>
-    by_cases hXc : X = c
-    · subst hXc
-      exact h₂
-    by_cases hXr : X = G.root
-    · subst hXr
-      rw [G.visit_root_left hXc] at h₁
-      exact absurd h₁ zero_ne_one
-    obtain ⟨Y, hY⟩ := G.exists_parents_eq_singleton_of_isTree hG hXr
-    rw [G.visit_eq_visit_of_parents_eq_singleton hY hXc] at h₁
-    by_cases hXd : X = d
-    · subst hXd
-      exact G.visit_self X
-    rw [G.visit_eq_visit_of_parents_eq_singleton hY hXd]
-    exact ih Y (by simp [hY]) h₁
+    (h₂ : G.visit c d = 1) : G.visit X d = 1 :=
+  (G.visit_eq_one_iff_reflTransGen_of_isTree hG).2
+    (((G.visit_eq_one_iff_reflTransGen_of_isTree hG).1 h₂).trans
+      ((G.visit_eq_one_iff_reflTransGen_of_isTree hG).1 h₁))
 
 /-- On a tree two nodes on the lineage of `X` are comparable: one lies on the lineage of the
 other. -/
 theorem visit_chain_of_isTree (hG : G.IsTree) {X c d : V} (hc : G.visit X c = 1)
     (hd : G.visit X d = 1) : G.visit c d = 1 ∨ G.visit d c = 1 := by
-  induction X using G.wf.induction with
-  | _ X ih =>
-    by_cases hXc : X = c
-    · subst hXc
-      exact Or.inl hd
-    by_cases hXd : X = d
-    · subst hXd
-      exact Or.inr hc
-    by_cases hXr : X = G.root
-    · subst hXr
-      rw [G.visit_root_left hXc] at hc
-      exact absurd hc zero_ne_one
-    obtain ⟨Y, hY⟩ := G.exists_parents_eq_singleton_of_isTree hG hXr
-    rw [G.visit_eq_visit_of_parents_eq_singleton hY hXc] at hc
-    rw [G.visit_eq_visit_of_parents_eq_singleton hY hXd] at hd
-    exact ih Y (by simp [hY]) hc hd
+  have hU : Relator.RightUnique (fun a b : V => b ∈ G.parents a) := by
+    intro a b b' hb hb'
+    rw [G.parents_eq_singleton_of_mem_of_isTree hG hb] at hb'
+    exact (Finset.mem_singleton.mp hb').symm
+  have hpath {Y Z : V} :
+      G.visit Y Z = 1 ↔ Relation.ReflTransGen (fun a b : V => b ∈ G.parents a) Y Z :=
+    (G.visit_eq_one_iff_reflTransGen_of_isTree hG).trans Relation.reflTransGen_swap.symm
+  rcases (hpath.1 hc).total_of_right_unique hU (hpath.1 hd) with h | h
+  · exact Or.inl (hpath.2 h)
+  · exact Or.inr (hpath.2 h)
 
 /-- On a tree the lineage of `X` traverses the edge `e = (c, p)` exactly when it passes
 through the child endpoint `c`: `weight X e = visit X c`. -/
