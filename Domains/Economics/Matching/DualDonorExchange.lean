@@ -15,7 +15,7 @@ public import Mathlib.Order.Defs.Unbundled
 public import Mathlib.Tactic.FinCases
 
 /-!
-# Dual-donor exchange pools and exchanges
+# Blood-type model of dual-donor organ exchange
 
 The blood-type model of dual-donor organ exchange of Ergin, Sönmez and Ünver: the four blood
 types $O$, $A$, $B$, $AB$ ordered by compatibility, patients who come with two donors of their
