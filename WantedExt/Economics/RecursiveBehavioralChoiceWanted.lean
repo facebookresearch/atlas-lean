@@ -18,142 +18,169 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 /-!
 # Recursive, behavioral and random choice
 
-Koopmans's stationary recursive utility, Kreps–Porteus temporal lotteries, Epstein–Zin
-recursive preferences, Rabin's calibration theorem, and the Block–Marschak–Falmagne random
+Koopmans's stationary recursive utility theorem, the Kreps–Porteus and Epstein–Zin recursive
+preferences theorem, Rabin's calibration theorem, and the Block–Marschak–Falmagne random
 utility theorem.
 
 ## References
 
-* T. C. Koopmans (1960), https://doi.org/10.2307/1907722
-* D. M. Kreps, E. L. Porteus (1978), https://doi.org/10.2307/1913656
-* L. G. Epstein, S. E. Zin (1989), https://doi.org/10.2307/1913778
-* M. Rabin (2000), https://doi.org/10.1111/1468-0262.00158
-* J.-C. Falmagne (1978), https://doi.org/10.1016/0022-2496(78)90048-2
-  (with H. D. Block, J. Marschak, 1960)
+* T. C. Koopmans, Stationary ordinal utility and impatience, Econometrica 28(2) (1960),
+  287–309, https://doi.org/10.2307/1907722
+* D. M. Kreps and E. L. Porteus, Temporal resolution of uncertainty and dynamic choice theory,
+  Econometrica 46(1) (1978), 185–200, https://doi.org/10.2307/1913656
+* L. G. Epstein and S. E. Zin, Substitution, risk aversion, and the temporal behavior of
+  consumption and asset returns: a theoretical framework, Econometrica 57(4) (1989), 937–969,
+  https://doi.org/10.2307/1913778
+* M. Rabin, Risk aversion and expected-utility theory: a calibration theorem, Econometrica
+  68(5) (2000), 1281–1292, https://doi.org/10.1111/1468-0262.00158
+* H. D. Block and J. Marschak, Random orderings and stochastic theories of responses, in
+  Contributions to Probability and Statistics, Stanford University Press, 1960, 97–132
+* J.-C. Falmagne, A representation theorem for finite random scale systems, Journal of
+  Mathematical Psychology 18(1) (1978), 52–72, https://doi.org/10.1016/0022-2496(78)90048-2
 -/
 
-@[expose] public section
+set_option autoImplicit false
 
 namespace WantedExt.Economics.RecursiveBehavioralChoiceWanted
 
 open MeasureTheory
 
-universe u
+universe u w
 
 /-! ### Koopmans -/
 
-/-- Programs with values in `X`: sequences `x 0, x 1, ...` (period `t + 1` is index `t`).
-See https://doi.org/10.2307/1907722. -/
-def Programs {m : ℕ} (X : Set (Fin m → ℝ)) : Set (ℕ → Fin m → ℝ) :=
+-- Programs with values in X: sequences x 0, x 1, ... (period t + 1 is index t).
+private def Programs {m : ℕ} (X : Set (Fin m → ℝ)) : Set (ℕ → Fin m → ℝ) :=
   {x | ∀ t, x t ∈ X}
 
-/-- The program `(a, y)`: `a` first, then `y`. See https://doi.org/10.2307/1907722. -/
-def consProgram {E : Type*} (a : E) (y : ℕ → E) : ℕ → E
+-- The program (a, y): a first, then y.
+private def consProgram {E : Type*} (a : E) (y : ℕ → E) : ℕ → E
   | 0 => a
   | t + 1 => y t
 
-/-- The shift `σ x = (x 2, x 3, ...)`. See https://doi.org/10.2307/1907722. -/
-def shiftProgram {E : Type*} (x : ℕ → E) : ℕ → E :=
+-- The shift of a program: drop the first entry.
+private def shiftProgram {E : Type*} (x : ℕ → E) : ℕ → E :=
   fun t => x (t + 1)
 
-/-- Koopmans's postulates K1–K5; K1 is continuity for `d x y = sup_t ‖x t - y t‖`.
-See https://doi.org/10.2307/1907722. -/
-structure KoopmansPostulates {m : ℕ} (X : Set (Fin m → ℝ)) (U : (ℕ → Fin m → ℝ) → ℝ) :
-    Prop where
-  /-- K1: continuity for the uniform metric. -/
+-- Koopmans's postulates K1–K5 on a utility function for programs (Koopmans 1960).
+private structure KoopmansPostulates {m : ℕ} (X : Set (Fin m → ℝ))
+    (U : (ℕ → Fin m → ℝ) → ℝ) : Prop where
+  -- K1: continuity for the uniform distance, using the maximum norm on each period.
   k1 : ∀ x ∈ Programs X, ∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧ ∀ y ∈ Programs X,
     (∀ t, dist (x t) (y t) ≤ δ) → |U y - U x| < ε
-  /-- K2: sensitivity. -/
+  -- K2: sensitivity.
   k2 : ∃ a ∈ X, ∃ a' ∈ X, ∃ y ∈ Programs X, U (consProgram a y) ≠ U (consProgram a' y)
-  /-- K3: limited noncomplementarity. -/
+  -- K3: limited noncomplementarity.
   k3 : ∀ a ∈ X, ∀ a' ∈ X, ∀ y ∈ Programs X, ∀ y' ∈ Programs X,
     (U (consProgram a' y) ≤ U (consProgram a y) ↔
       U (consProgram a' y') ≤ U (consProgram a y')) ∧
     (U (consProgram a y') ≤ U (consProgram a y) ↔
       U (consProgram a' y') ≤ U (consProgram a' y))
-  /-- K4: stationarity. -/
+  -- K4: stationarity.
   k4 : ∃ a ∈ X, ∀ y ∈ Programs X, ∀ y' ∈ Programs X,
     (U (consProgram a y') ≤ U (consProgram a y) ↔ U y' ≤ U y)
-  /-- K5: extreme programs. -/
+  -- K5: extreme programs.
   k5 : ∃ xl ∈ Programs X, ∃ xu ∈ Programs X, ∀ x ∈ Programs X, U xl ≤ U x ∧ U x ≤ U xu
 
-/-- **Koopmans's stationary recursive utility theorem** (1960). Under K1–K5 on a nonempty
-compact convex `X ⊆ ℝ^m` there are a continuous nonconstant `u` and a continuous `V`,
-strictly increasing in each argument on `u(X) × U(X^ℕ)`, with `U x = V (u x₁) (U (σ x))`.
-See https://doi.org/10.2307/1907722. -/
-theorem_wanted koopmans_stationary_recursive_utility (m : ℕ) (X : Set (Fin m → ℝ))
+/-- **Koopmans's stationary recursive utility theorem.** Let $m$ be a natural number and
+$X \subseteq \mathbb{R}^m$ a nonempty, compact, convex set. A *program* is a sequence
+$x = (x_1, x_2, \dots)$ with every $x_t \in X$; $X^{\mathbb{N}}$ is the set of programs. For a
+program $x$ the *shift* is $\sigma x = (x_2, x_3, \dots)$, and for $a \in X$ and a program $y$,
+$(a, y)$ is the program $(a, y_1, y_2, \dots)$. On $\mathbb{R}^m$ let
+$\lVert v \rVert_\infty = \max_i \lvert v_i \rvert$. Let $U$ be a real-valued function on the
+sequences in $\mathbb{R}^m$ satisfying, with $a, a'$ ranging over $X$ and $x, y, y'$ over
+programs:
+
+- **K1 (continuity)** for every program $x$ and every $\varepsilon > 0$ there is
+  $\delta > 0$ such that $\lvert U(y) - U(x) \rvert < \varepsilon$ for every program $y$ with
+  $\lVert x_t - y_t \rVert_\infty \le \delta$ for all $t$;
+- **K2 (sensitivity)** $U(a, y) \ne U(a', y)$ for some $a, a', y$;
+- **K3 (limited noncomplementarity)** $U(a, y) \ge U(a', y) \iff U(a, y') \ge U(a', y')$,
+  and $U(a, y) \ge U(a, y') \iff U(a', y) \ge U(a', y')$, for all $a, a', y, y'$;
+- **K4 (stationarity)** there is $\bar{a} \in X$ with
+  $U(\bar{a}, y) \ge U(\bar{a}, y') \iff U(y) \ge U(y')$ for all programs $y, y'$;
+- **K5 (extreme programs)** there are programs $\underline{x}, \overline{x}$ with
+  $U(\underline{x}) \le U(x) \le U(\overline{x})$ for every program $x$.
+
+Then there are a function $u\colon \mathbb{R}^m \to \mathbb{R}$, continuous on $X$ and taking
+two different values on $X$, and a function $V\colon \mathbb{R}^2 \to \mathbb{R}$, continuous
+on $u(X) \times U(X^{\mathbb{N}})$, with $r \mapsto V(r, s)$ strictly increasing on $u(X)$ for
+every $s \in U(X^{\mathbb{N}})$ and $s \mapsto V(r, s)$ strictly increasing on
+$U(X^{\mathbb{N}})$ for every $r \in u(X)$, such that $U(x) = V(u(x_1), U(\sigma x))$ for
+every program $x$.
+
+Source: Tjalling C. Koopmans, *Stationary ordinal utility and impatience*, Econometrica
+28(2), 1960, https://doi.org/10.2307/1907722, pp. 287–309, the five postulates on a utility
+function for programs and the recursive form they imply (not read; unverified). -/
+public theorem_wanted koopmans_stationary_recursive_utility (m : ℕ) (X : Set (Fin m → ℝ))
     (U : (ℕ → Fin m → ℝ) → ℝ) :
     X.Nonempty → IsCompact X → Convex ℝ X → KoopmansPostulates X U →
     ∃ u : (Fin m → ℝ) → ℝ, ContinuousOn u X ∧ (∃ a ∈ X, ∃ a' ∈ X, u a ≠ u a') ∧
       ∃ V : ℝ → ℝ → ℝ, ContinuousOn (Function.uncurry V) ((u '' X) ×ˢ (U '' Programs X)) ∧
         (∀ r ∈ u '' X, StrictMonoOn (V r) (U '' Programs X)) ∧
-        (∀ w ∈ U '' Programs X, StrictMonoOn (fun r => V r w) (u '' X)) ∧
+        (∀ s ∈ U '' Programs X, StrictMonoOn (fun r => V r s) (u '' X)) ∧
         ∀ x ∈ Programs X, U x = V (u (x 0)) (U (shiftProgram x))
 
-/-! ### Kreps–Porteus temporal lotteries -/
+/-! ### Kreps–Porteus temporal lotteries and Epstein–Zin recursive preferences -/
 
-/-- Outcome space of temporal lotteries, with periods re-indexed backwards: index `k` is the
-period `t = T - k`, and `Z k` is that period's consumption set. `Outcome Z 0 = Z 0` (the last
-period) and `Outcome Z (k + 1) = Z (k + 1) × D_k`, where `D_k`, the lotteries from period
-`T - k` on, are the functions `Outcome Z k → ℝ` satisfying `IsTL Z k`.
-See https://doi.org/10.2307/1913656. -/
-def Outcome (Z : ℕ → Type u) : ℕ → Type u
+-- Outcome space of temporal lotteries, with periods indexed backwards: index k is the period
+-- T - k. Outcome Z 0 = Z 0 and Outcome Z (k + 1) = Z (k + 1) × (Outcome Z k → ℝ).
+private def Outcome (Z : ℕ → Type u) : ℕ → Type u
   | 0 => Z 0
   | k + 1 => Z (k + 1) × (Outcome Z k → ℝ)
 
-/-- `p` is a simple lottery. See https://doi.org/10.2307/1913656. -/
-def IsSimpleLottery {Y : Type*} (p : Y → ℝ) : Prop :=
+-- p is a simple lottery: nonnegative, vanishing off a finite set on which it sums to one.
+private def IsSimpleLottery {Y : Type*} (p : Y → ℝ) : Prop :=
   (∀ y, 0 ≤ p y) ∧ ∃ t : Finset Y, (∀ y ∉ t, p y = 0) ∧ ∑ y ∈ t, p y = 1
 
-/-- `p ∈ D_k`: a simple lottery whose continuation lotteries are again temporal lotteries.
-See https://doi.org/10.2307/1913656. -/
-def IsTL (Z : ℕ → Type u) : (k : ℕ) → (Outcome Z k → ℝ) → Prop
+-- p is a temporal lottery: a simple lottery whose continuation lotteries are again
+-- temporal lotteries.
+private def IsTL (Z : ℕ → Type u) : (k : ℕ) → (Outcome Z k → ℝ) → Prop
   | 0, p => IsSimpleLottery p
   | k + 1, p => IsSimpleLottery p ∧ ∀ zd : Outcome Z (k + 1), p zd ≠ 0 → IsTL Z k zd.2
 
-/-- Mixture `a p + (1 - a) q`. See https://doi.org/10.2307/1913656. -/
-def mixLottery {Y : Type*} (a : ℝ) (p q : Y → ℝ) : Y → ℝ :=
+-- Pointwise mixture a p + (1 - a) q.
+private def mixLottery {Y : Type*} (a : ℝ) (p q : Y → ℝ) : Y → ℝ :=
   fun y => a * p y + (1 - a) * q y
 
-/-- Expectation `E_p[V]`. See https://doi.org/10.2307/1913656. -/
-noncomputable def expectation {Y : Type*} (p V : Y → ℝ) : ℝ :=
+-- Expectation of V under p.
+private noncomputable def expectation {Y : Type*} (p V : Y → ℝ) : ℝ :=
   ∑ᶠ y, p y * V y
 
 open Classical in
-/-- Degenerate lottery `δ_y`. See https://doi.org/10.2307/1913656. -/
-noncomputable def dirac {Y : Type*} (y : Y) : Y → ℝ :=
+-- Degenerate lottery at y.
+private noncomputable def dirac {Y : Type*} (y : Y) : Y → ℝ :=
   fun y' => if y' = y then 1 else 0
 
-/-- Axioms KP1–KP4 on relations `R k` over `D_k`, `k < T`.
-See https://doi.org/10.2307/1913656. -/
-structure KPAxioms (Z : ℕ → Type u) (T : ℕ)
+-- Axioms KP1–KP4 on relations R k over temporal lotteries, k < T (Kreps–Porteus 1978).
+private structure KPAxioms (Z : ℕ → Type u) (T : ℕ)
     (R : (k : ℕ) → (Outcome Z k → ℝ) → (Outcome Z k → ℝ) → Prop) : Prop where
-  /-- KP1: weak order. -/
+  -- KP1: weak order.
   kp1 : ∀ k < T, (∀ p q, IsTL Z k p → IsTL Z k q → R k p q ∨ R k q p) ∧
     ∀ p q r, IsTL Z k p → IsTL Z k q → IsTL Z k r → R k p q → R k q r → R k p r
-  /-- KP2: continuity. -/
+  -- KP2: continuity.
   kp2 : ∀ k < T, ∀ p q r, IsTL Z k p → IsTL Z k q → IsTL Z k r →
     (R k p q ∧ ¬ R k q p) → (R k q r ∧ ¬ R k r q) →
     ∃ a ∈ Set.Ioo (0 : ℝ) 1, ∃ b ∈ Set.Ioo (0 : ℝ) 1,
       (R k (mixLottery a p r) q ∧ ¬ R k q (mixLottery a p r)) ∧
       (R k q (mixLottery b p r) ∧ ¬ R k (mixLottery b p r) q)
-  /-- KP3: independence. -/
+  -- KP3: independence.
   kp3 : ∀ k < T, ∀ p q r, IsTL Z k p → IsTL Z k q → IsTL Z k r →
     (R k p q ∧ ¬ R k q p) → ∀ a ∈ Set.Ioc (0 : ℝ) 1,
       R k (mixLottery a p r) (mixLottery a q r) ∧ ¬ R k (mixLottery a q r) (mixLottery a p r)
-  /-- KP4: temporal consistency. -/
+  -- KP4: temporal consistency.
   kp4 : ∀ k, k + 1 < T → ∀ (z : Z (k + 1)) (d d' : Outcome Z k → ℝ), IsTL Z k d →
     IsTL Z k d' →
     (R (k + 1) (dirac (Y := Outcome Z (k + 1)) (z, d)) (dirac (Y := Outcome Z (k + 1)) (z, d'))
       ↔ R k d d')
 
-/-- `I_k = {E_d[U_k] | d ∈ D_k}`. See https://doi.org/10.2307/1913656. -/
-def continuationValues (Z : ℕ → Type u) (U : (k : ℕ) → Outcome Z k → ℝ) (k : ℕ) : Set ℝ :=
+-- The set of expected continuation utilities E_d[U k] over temporal lotteries d.
+private def continuationValues (Z : ℕ → Type u) (U : (k : ℕ) → Outcome Z k → ℝ) (k : ℕ) :
+    Set ℝ :=
   {r | ∃ d : Outcome Z k → ℝ, IsTL Z k d ∧ r = expectation d (U k)}
 
-/-- Recursive expected utility representation `(U, u)`.
-See https://doi.org/10.2307/1913656. -/
-def IsRecursiveEURep (Z : ℕ → Type u) (T : ℕ)
+-- Recursive expected utility representation (U, v) of the family R.
+private def IsRecursiveEURep (Z : ℕ → Type u) (T : ℕ)
     (R : (k : ℕ) → (Outcome Z k → ℝ) → (Outcome Z k → ℝ) → Prop)
     (U : (k : ℕ) → Outcome Z k → ℝ) (v : (k : ℕ) → Z (k + 1) → ℝ → ℝ) : Prop :=
   (∀ k < T, ∀ p q, IsTL Z k p → IsTL Z k q →
@@ -162,9 +189,8 @@ def IsRecursiveEURep (Z : ℕ → Type u) (T : ℕ)
     ∀ (z : Z (k + 1)) (d : Outcome Z k → ℝ), IsTL Z k d →
       U (k + 1) (z, d) = v k z (expectation d (U k))
 
-/-- `R (k + 1)` weakly prefers early resolution of uncertainty.
-See https://doi.org/10.2307/1913656. -/
-def PrefersEarlyResolution (Z : ℕ → Type u)
+-- R (k + 1) weakly prefers early resolution of uncertainty.
+private def PrefersEarlyResolution (Z : ℕ → Type u)
     (R : (k : ℕ) → (Outcome Z k → ℝ) → (Outcome Z k → ℝ) → Prop) (k : ℕ) : Prop :=
   ∀ (z : Z (k + 1)) (d d' : Outcome Z k → ℝ), IsTL Z k d → IsTL Z k d' →
     ∀ a ∈ Set.Icc (0 : ℝ) 1,
@@ -172,95 +198,164 @@ def PrefersEarlyResolution (Z : ℕ → Type u)
           (dirac (Y := Outcome Z (k + 1)) (z, d')))
         (dirac (Y := Outcome Z (k + 1)) (z, mixLottery a d d'))
 
-/-- **Kreps–Porteus temporal lotteries theorem** (1978). For a horizon `T ≥ 1` and nonempty
-consumption sets: (1) a family of relations on temporal lotteries satisfies KP1–KP4 iff it
-has a recursive expected utility representation `(U, u)`; (2) given such a representation,
-at a non-final period early resolution of uncertainty is weakly preferred iff each
-`u_t(z, ·)` is convex on `I_{t+1}`.
-See https://doi.org/10.2307/1913656 and https://doi.org/10.2307/1913778. -/
-theorem_wanted kreps_porteus_temporal_lotteries (Z : ℕ → Type u) (T : ℕ)
-    (R : (k : ℕ) → (Outcome Z k → ℝ) → (Outcome Z k → ℝ) → Prop) :
-    (∀ k < T, Nonempty (Z k)) → 1 ≤ T →
-    (KPAxioms Z T R ↔ ∃ (U : (k : ℕ) → Outcome Z k → ℝ) (v : (k : ℕ) → Z (k + 1) → ℝ → ℝ),
-      IsRecursiveEURep Z T R U v) ∧
-    ∀ (U : (k : ℕ) → Outcome Z k → ℝ) (v : (k : ℕ) → Z (k + 1) → ℝ → ℝ),
-      IsRecursiveEURep Z T R U v → ∀ k, k + 1 < T →
-        (PrefersEarlyResolution Z R k ↔ ∀ z, ConvexOn ℝ (continuationValues Z U k) (v k z))
-
-/-! ### Epstein–Zin recursive preferences -/
-
-/-- Epstein–Zin aggregate `[(1 - β) c^ρ + β (∫ U^α dm)^(ρ/α)]^(1/ρ)`.
-See https://doi.org/10.2307/1913778. -/
-noncomputable def epsteinZinAggregate {D : Type*} [MeasurableSpace D] (β ρ α c : ℝ)
+-- The Epstein–Zin aggregate [(1 - β) c ^ ρ + β (∫ U ^ α dm) ^ (ρ / α)] ^ (1 / ρ).
+private noncomputable def epsteinZinAggregate {D : Type*} [MeasurableSpace D] (β ρ α c : ℝ)
     (m : Measure D) (U : D → ℝ) : ℝ :=
   ((1 - β) * c ^ ρ + β * (∫ e, U e ^ α ∂m) ^ (ρ / α)) ^ (1 / ρ)
 
-/-- **Epstein–Zin recursive preferences theorem** (1989). Let `D` be a compact metric space
-with a homeomorphism `ψ : D ≃ C × 𝓜(D)`, `C = [cl, ch]`, `0 < cl`, where `𝓜(D)` carries the
-topology of weak convergence. For `0 < β < 1` and nonzero `ρ, α < 1` there is a unique
-continuous positive `U` with `U(c, m) = [(1 - β) c^ρ + β (∫ U^α dm)^(ρ/α)]^(1/ρ)`, and every
-such `U` is `C`-valued. The logarithmic limits: as `ρ → 0` the aggregator (for `c > 0` and
-positive certainty-equivalent base `I = ∫ U^α dm`) tends to
-`exp ((1 - β) log c + (β / α) log I)`, and as `α → 0` the certainty equivalent
-`(∫ U^α dm)^(1/α)` of a continuous positive `U` tends to `exp ∫ log U dm`.
-See https://doi.org/10.2307/1913778. -/
-theorem_wanted epstein_zin_recursive_preferences (D : Type u) [MetricSpace D] [CompactSpace D]
-    [MeasurableSpace D] [BorelSpace D] (cl ch β ρ α : ℝ)
-    (ψ : D ≃ₜ (Set.Icc cl ch × ProbabilityMeasure D)) :
-    0 < cl → cl ≤ ch → 0 < β → β < 1 → ρ ≠ 0 → ρ < 1 → α ≠ 0 → α < 1 →
-    (∃! W : D → ℝ, Continuous W ∧ (∀ d, 0 < W d) ∧ ∀ d,
-      W d = epsteinZinAggregate β ρ α ((ψ d).1 : ℝ) ((ψ d).2 : Measure D) W) ∧
-    (∀ W : D → ℝ, Continuous W → (∀ d, 0 < W d) →
-      (∀ d, W d = epsteinZinAggregate β ρ α ((ψ d).1 : ℝ) ((ψ d).2 : Measure D) W) →
-      ∀ d, W d ∈ Set.Icc cl ch) ∧
-    (∀ c I : ℝ, 0 < c → 0 < I →
-      Filter.Tendsto (fun r : ℝ => ((1 - β) * c ^ r + β * I ^ (r / α)) ^ (1 / r))
-        (nhdsWithin 0 {0}ᶜ)
-        (nhds (Real.exp ((1 - β) * Real.log c + β / α * Real.log I)))) ∧
-    ∀ W : D → ℝ, Continuous W → (∀ d, 0 < W d) → ∀ m : ProbabilityMeasure D,
-      Filter.Tendsto (fun a : ℝ => (∫ e, W e ^ a ∂(m : Measure D)) ^ (1 / a))
-        (nhdsWithin 0 {0}ᶜ) (nhds (Real.exp (∫ e, Real.log (W e) ∂(m : Measure D))))
+/-- **Epstein–Zin and Kreps–Porteus recursive preferences theorem.**
+
+*Finite horizon.* Let $T$ be a natural number and $Z_0, Z_1, Z_2, \dots$ sets; the index $k$
+stands for the period $T - k$, so $Z_k$ is the set of consumptions $k$ periods before the
+last period. A *simple lottery* on a set $Y$ is a function $p\colon Y \to \mathbb{R}$ with
+$p \ge 0$ that vanishes outside some finite set $t \subseteq Y$ with
+$\sum_{y \in t} p(y) = 1$; for $p, q\colon Y \to \mathbb{R}$ and $a \in \mathbb{R}$ the
+mixture $a p + (1-a) q$ is taken pointwise, $\delta_y$ is the function equal to $1$ at $y$
+and $0$ elsewhere, and $E_p[V] = \sum_{y \in Y} p(y) V(y)$ for $V\colon Y \to \mathbb{R}$
+(a finite sum for a simple lottery $p$). Define the outcome sets $O_0 = Z_0$ and
+$O_{k+1} = Z_{k+1} \times \mathbb{R}^{O_k}$, and the sets of *temporal lotteries*
+$\mathcal{D}_k \subseteq \mathbb{R}^{O_k}$: $\mathcal{D}_0$ is the set of simple lotteries
+on $O_0$, and $\mathcal{D}_{k+1}$ is the set of simple lotteries $p$ on $O_{k+1}$ such that
+$d \in \mathcal{D}_k$ whenever $p(z, d) \ne 0$. Let $\succsim_k$ be a binary relation on
+$\mathbb{R}^{O_k}$ for every $k$, with asymmetric part $\succ_k$. The axioms are:
+
+- **KP1** for $k < T$, $\succsim_k$ is complete and transitive on $\mathcal{D}_k$;
+- **KP2** for $k < T$ and $p, q, r \in \mathcal{D}_k$ with $p \succ_k q \succ_k r$ there are
+  $a, b \in (0,1)$ with $a p + (1-a) r \succ_k q \succ_k b p + (1-b) r$;
+- **KP3** for $k < T$, $p, q, r \in \mathcal{D}_k$ with $p \succ_k q$, and $a \in (0,1]$:
+  $a p + (1-a) r \succ_k a q + (1-a) r$;
+- **KP4** for $k + 1 < T$, $z \in Z_{k+1}$ and $d, d' \in \mathcal{D}_k$:
+  $\delta_{(z,d)} \succsim_{k+1} \delta_{(z,d')} \iff d \succsim_k d'$.
+
+A *recursive expected utility representation* of $(\succsim_k)$ is a pair of families of
+functions $U_k\colon O_k \to \mathbb{R}$ and $u_k\colon Z_{k+1} \times \mathbb{R} \to
+\mathbb{R}$ such that $p \succsim_k q \iff E_p[U_k] \ge E_q[U_k]$ for $k < T$ and
+$p, q \in \mathcal{D}_k$, and, for $k + 1 < T$, every $u_k(z, \cdot)$ is strictly increasing on
+$I_k = \{E_d[U_k] : d \in \mathcal{D}_k\}$ and $U_{k+1}(z, d) = u_k(z, E_d[U_k])$ for all
+$z \in Z_{k+1}$ and $d \in \mathcal{D}_k$. For $k + 1 < T$, $\succsim_{k+1}$ *weakly prefers early
+resolution of uncertainty* if
+$a\,\delta_{(z,d)} + (1-a)\,\delta_{(z,d')} \succsim_{k+1} \delta_{(z,\ a d + (1-a) d')}$
+for all $z \in Z_{k+1}$, $d, d' \in \mathcal{D}_k$ and $a \in [0,1]$.
+
+*Infinite horizon.* Let $D$ be a compact metric space with its Borel $\sigma$-algebra, let
+$\mathcal{M}(D)$ be the space of Borel probability measures on $D$ with the topology of weak
+convergence, let $\underline{c}, \overline{c}$ be real numbers, $C = [\underline{c},
+\overline{c}]$, and let $\psi\colon D \to C \times \mathcal{M}(D)$ be a homeomorphism. Let
+$\beta, \rho, \alpha$ be real numbers. Write $(c_d, m_d) = \psi(d)$.
+
+Then:
+
+1. if $T \ge 1$ and $Z_k$ is nonempty for every $k < T$, then $(\succsim_k)$ satisfies
+   KP1–KP4 if and only if it has a recursive expected utility representation;
+2. if moreover $(U_k, u_k)$ is a recursive expected utility representation and
+   $k + 1 < T$, then $\succsim_{k+1}$ weakly prefers early resolution of uncertainty if and
+   only if, for every $z \in Z_{k+1}$, $I_k$ is convex and $u_k(z, \cdot)$ is convex on $I_k$;
+3. if $0 < \underline{c} \le \overline{c}$, $0 < \beta < 1$, $\rho \ne 0$, $\rho < 1$,
+   $\alpha \ne 0$ and $\alpha < 1$, then there is exactly one continuous function
+   $W\colon D \to \mathbb{R}$ with $W(d) > 0$ and
+   $$W(d) = \Big[ (1-\beta)\,c_d^{\rho} + \beta \Big( \int_D W^{\alpha}\,dm_d
+   \Big)^{\rho/\alpha} \Big]^{1/\rho}$$
+   for every $d \in D$, and every continuous positive $W$ satisfying this equation takes
+   values in $C$.
+
+Sources: David M. Kreps and Evan L. Porteus, *Temporal resolution of uncertainty and dynamic
+choice theory*, Econometrica 46(1), 1978, pp. 185–200, https://doi.org/10.2307/1913656,
+Section 3 (temporal consistency and the recursive representation) and Section 4 (the
+formulation on temporal lotteries) for part 1, and Section 5 (preference for early or late
+resolution of uncertainty) for part 2 (not read; unverified); Larry G. Epstein and Stanley
+E. Zin, *Substitution, risk aversion, and the temporal behavior of consumption and asset
+returns: a theoretical framework*, Econometrica 57(4), 1989, pp. 937–969,
+https://doi.org/10.2307/1913778, Section 3 and the appendices (recursive utility functions
+and their existence) for part 3 (not read; unverified). -/
+public theorem_wanted epstein_zin_kreps_porteus_recursive_preferences (Z : ℕ → Type u)
+    (T : ℕ) (R : (k : ℕ) → (Outcome Z k → ℝ) → (Outcome Z k → ℝ) → Prop)
+    (D : Type w) [MetricSpace D] [CompactSpace D] [MeasurableSpace D] [BorelSpace D]
+    (cl ch β ρ α : ℝ) (ψ : D ≃ₜ (Set.Icc cl ch × ProbabilityMeasure D)) :
+    ((∀ k < T, Nonempty (Z k)) → 1 ≤ T →
+      (KPAxioms Z T R ↔ ∃ (U : (k : ℕ) → Outcome Z k → ℝ) (v : (k : ℕ) → Z (k + 1) → ℝ → ℝ),
+        IsRecursiveEURep Z T R U v) ∧
+      ∀ (U : (k : ℕ) → Outcome Z k → ℝ) (v : (k : ℕ) → Z (k + 1) → ℝ → ℝ),
+        IsRecursiveEURep Z T R U v → ∀ k, k + 1 < T →
+          (PrefersEarlyResolution Z R k ↔
+            ∀ z, ConvexOn ℝ (continuationValues Z U k) (v k z))) ∧
+    (0 < cl → cl ≤ ch → 0 < β → β < 1 → ρ ≠ 0 → ρ < 1 → α ≠ 0 → α < 1 →
+      (∃! W : D → ℝ, Continuous W ∧ (∀ d, 0 < W d) ∧ ∀ d,
+        W d = epsteinZinAggregate β ρ α ((ψ d).1 : ℝ) ((ψ d).2 : Measure D) W) ∧
+      ∀ W : D → ℝ, Continuous W → (∀ d, 0 < W d) →
+        (∀ d, W d = epsteinZinAggregate β ρ α ((ψ d).1 : ℝ) ((ψ d).2 : Measure D) W) →
+        ∀ d, W d ∈ Set.Icc cl ch)
 
 /-! ### Rabin -/
 
-/-- **Rabin's calibration theorem** (2000, global form). If a strictly increasing concave `u`
-rejects the even-odds gamble lose `l`, gain `g` (`0 < l < g`) at every wealth, and
-`(g/l)^(k-1) ≥ 1 + l/g`, then lose `k (l + g)`, gain any `G > 0` is rejected at every
-wealth. See https://doi.org/10.1111/1468-0262.00158. -/
-theorem_wanted rabin_calibration (u : ℝ → ℝ) (l g : ℝ) (k : ℕ) :
-    StrictMono u → ConcaveOn ℝ Set.univ u → 0 < l → l < g →
-    (∀ w : ℝ, 1 / 2 * u (w - l) + 1 / 2 * u (w + g) < u w) →
-    0 < k → 1 + l / g ≤ (g / l) ^ (k - 1) →
-    ∀ w G : ℝ, 0 < G → 1 / 2 * u (w - (k : ℝ) * (l + g)) + 1 / 2 * u (w + G) < u w
+/-- **Rabin's calibration theorem.** Let $u\colon \mathbb{R} \to \mathbb{R}$ be strictly
+increasing and concave, and let $\ell, g$ be real numbers with $0 < \ell < g \le 2\ell$.
+Suppose that the 50-50 gamble lose $\ell$, gain $g$ is rejected at every wealth level:
+$\tfrac12 u(w - \ell) + \tfrac12 u(w + g) < u(w)$ for every $w \in \mathbb{R}$. Let $k$ be a
+positive integer. Then:
+
+1. for every positive integer $m$ with
+   $$2 \sum_{i=1}^{k} \Big( \frac{g}{\ell} \Big)^{i-1} > \sum_{i=0}^{m+1}
+   \Big( \frac{\ell}{g} \Big)^{i},$$
+   the 50-50 gamble lose $2k\ell$, gain $mg$ is rejected at every wealth level:
+   $\tfrac12 u(w - 2k\ell) + \tfrac12 u(w + mg) < u(w)$ for every $w \in \mathbb{R}$;
+2. if $2 \sum_{i=1}^{k} (g/\ell)^{i-1} \ge g/(g - \ell)$, then
+   $\tfrac12 u(w - 2k\ell) + \tfrac12 u(w + G) < u(w)$ for every $w \in \mathbb{R}$ and every
+   $G > 0$.
+
+Source: Matthew Rabin, *Risk aversion and expected-utility theory: a calibration theorem*,
+Econometrica 68(5), 2000, pp. 1281–1292, https://doi.org/10.1111/1468-0262.00158, Appendix,
+Theorem, part 1 (the lower bound on utility losses, under $g \le 2\ell$) and the proof of the
+Corollary (the inequality between the loss and gain bounds) (not read; unverified). -/
+public theorem_wanted rabin_calibration (u : ℝ → ℝ) (l g : ℝ) (k : ℕ) :
+    StrictMono u → ConcaveOn ℝ Set.univ u → 0 < l → l < g → g ≤ 2 * l →
+    (∀ w : ℝ, 1 / 2 * u (w - l) + 1 / 2 * u (w + g) < u w) → 0 < k →
+    (∀ m : ℕ, 0 < m →
+      (∑ i ∈ Finset.range (m + 2), (l / g) ^ i) < 2 * (∑ i ∈ Finset.range k, (g / l) ^ i) →
+      ∀ w : ℝ, 1 / 2 * u (w - 2 * (k : ℝ) * l) + 1 / 2 * u (w + (m : ℝ) * g) < u w) ∧
+    (g / (g - l) ≤ 2 * (∑ i ∈ Finset.range k, (g / l) ^ i) →
+      ∀ w G : ℝ, 0 < G → 1 / 2 * u (w - 2 * (k : ℝ) * l) + 1 / 2 * u (w + G) < u w)
 
 /-! ### Random utility -/
 
-/-- `p` is a random choice rule: on each nonempty menu, nonnegative and summing to `1`.
-See https://doi.org/10.1016/0022-2496(78)90048-2. -/
-def IsRandomChoiceRule {X : Type*} (p : X → Finset X → ℝ) : Prop :=
+-- p is a random choice rule: on each nonempty menu, nonnegative and summing to one.
+private def IsRandomChoiceRule {X : Type*} (p : X → Finset X → ℝ) : Prop :=
   ∀ A : Finset X, A.Nonempty → (∀ x ∈ A, 0 ≤ p x A) ∧ ∑ x ∈ A, p x A = 1
 
-/-- `p` is a random utility rule: there is a probability distribution `π` on strict linear
-orders of `X`, encoded as bijections `r : X ≃ Fin |X|` (lower rank is better), such that
-`p x A` is the `π`-probability that `x` is ranked above every other element of `A`.
-See https://doi.org/10.1016/0022-2496(78)90048-2. -/
-def IsRandomUtilityRule {X : Type*} [Fintype X] (p : X → Finset X → ℝ) : Prop :=
+-- p is a random utility rule: a probability π on rankings r (bijections onto ranks, lower
+-- rank is better) with p x A the π-probability that x is ranked above all of A.
+private def IsRandomUtilityRule {X : Type*} [Fintype X] (p : X → Finset X → ℝ) : Prop :=
   ∃ π : (X ≃ Fin (Fintype.card X)) → ℝ, (∀ r, 0 ≤ π r) ∧ ∑ᶠ r, π r = 1 ∧
     ∀ A : Finset X, A.Nonempty → ∀ x ∈ A,
       p x A = ∑ᶠ (r : X ≃ Fin (Fintype.card X)) (_ : ∀ y ∈ A, y ≠ x → r x < r y), π r
 
-/-- Block–Marschak polynomial `q(x, A) = ∑_{B ⊇ A} (-1)^|B \ A| p(x, B)`.
-See https://doi.org/10.1016/0022-2496(78)90048-2. -/
-def blockMarschak {X : Type*} [Fintype X] [DecidableEq X] (p : X → Finset X → ℝ) (x : X)
-    (A : Finset X) : ℝ :=
+-- The Block–Marschak polynomial of p at x and A.
+private def blockMarschak {X : Type*} [Fintype X] [DecidableEq X] (p : X → Finset X → ℝ)
+    (x : X) (A : Finset X) : ℝ :=
   ∑ B ∈ (Finset.univ : Finset X).powerset.filter (fun B => A ⊆ B),
     (-1 : ℝ) ^ (B \ A).card * p x B
 
-/-- **Block–Marschak–Falmagne theorem.** A random choice rule on a finite nonempty set is a
-random utility rule iff all Block–Marschak polynomials are nonnegative.
-See https://doi.org/10.1016/0022-2496(78)90048-2. -/
-theorem_wanted block_marschak_falmagne_random_utility {X : Type*} [Fintype X] [DecidableEq X]
-    [Nonempty X] (p : X → Finset X → ℝ) :
+/-- **Block–Marschak–Falmagne random utility theorem.** Let $X$ be a finite nonempty set with
+$n$ elements. A *random choice rule* is a function $p$ assigning a real number $p(x, A)$ to
+every $x \in X$ and every subset $A \subseteq X$ such that, for every nonempty $A$,
+$p(x, A) \ge 0$ for $x \in A$ and $\sum_{x \in A} p(x, A) = 1$. It is a *random utility rule*
+if there is a function $\pi \ge 0$ on the set of bijections $r\colon X \to \{0, 1, \dots,
+n-1\}$ (rankings, a lower rank being better) with $\sum_r \pi(r) = 1$ such that, for every
+nonempty $A \subseteq X$ and every $x \in A$, $p(x, A)$ is the sum of $\pi(r)$ over the
+rankings $r$ with $r(x) < r(y)$ for every $y \in A \setminus \{x\}$. Let $p$ be a random
+choice rule. Then $p$ is a random utility rule if and only if
+$$q(x, A) = \sum_{B \subseteq X,\ A \subseteq B} (-1)^{\lvert B \setminus A \rvert}\,
+p(x, B) \ge 0$$
+for every nonempty $A \subseteq X$ and every $x \in A$.
+
+Sources: H. D. Block and J. Marschak, *Random orderings and stochastic theories of responses*,
+in I. Olkin et al. (eds.), Contributions to Probability and Statistics, Stanford University
+Press, 1960, pp. 97–132, necessity of the conditions (not read; unverified); Jean-Claude
+Falmagne, *A representation theorem for finite random scale systems*, Journal of
+Mathematical Psychology 18(1), 1978, https://doi.org/10.1016/0022-2496(78)90048-2,
+pp. 52–72, sufficiency of the conditions for
+every finite $X$ (not read; unverified). -/
+public theorem_wanted block_marschak_falmagne_random_utility {X : Type*} [Fintype X]
+    [DecidableEq X] [Nonempty X] (p : X → Finset X → ℝ) :
     IsRandomChoiceRule p →
     (IsRandomUtilityRule p ↔ ∀ A : Finset X, A.Nonempty → ∀ x ∈ A, 0 ≤ blockMarschak p x A)
 
