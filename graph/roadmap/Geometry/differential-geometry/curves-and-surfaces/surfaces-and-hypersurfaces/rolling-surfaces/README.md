@@ -6,3 +6,7 @@ As one surface moves against another, the point touching the support changes on 
 - [Rotation in the tangent and normal spaces](rotation-tests.md)
 - [Recovering a roll from its initial position](initial-alignment.md)
 - [Following tangent planes along a surface and its Gauss image](moving-planes.md)
+- [Contact motion of embedded submanifolds](contact-motion.md)
+- [The affine isometry of a contact motion](affine-contact-isometry.md)
+- [The no-sliding condition](no-sliding.md)
+- [Velocity of the material point at contact](material-contact-velocity.md)
