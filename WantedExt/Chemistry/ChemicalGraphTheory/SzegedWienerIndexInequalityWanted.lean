@@ -32,21 +32,20 @@ open MetaMathlibExt.Complexity.NPComplete.MinimumWienerConnector (wienerIndex)
 /-- **Nonseparable vertex set.** A set $B$ of vertices of a simple graph $G$ is nonseparable if
 the subgraph of $G$ induced by $B$ is connected, which in particular makes $B$ nonempty, and has
 no cut vertex of its own: whenever $B$ has a vertex other than $x \in B$, the subgraph induced by
-$B \setminus \{x\}$ is connected. A single vertex and the two ends of an edge are nonseparable;
-for at least three vertices this is $2$-connectivity of the induced subgraph.
+$B \setminus \{x\}$ is connected.
 
-Source: R. Diestel, *Graph Theory*, 6th ed., Springer, 2025 (Section 3.1, p. 64), which
-defines blocks as the maximal connected subgraphs that have no cut vertex of their own; the
-condition here is the one before maximality, for induced subgraphs. -/
+Source: R. Diestel, *Graph Theory*, 6th ed., Springer, 2025 (Section 3.1, p. 64) (not read;
+unverified), for blocks as the maximal connected subgraphs that have no cut vertex of their own.
+The condition here, the one before maximality, for induced subgraphs, is derived here. -/
 def IsNonseparableVertexSet {V : Type*} (G : SimpleGraph V) (B : Set V) : Prop :=
   (G.induce B).Connected ∧ ∀ x ∈ B, (∃ y ∈ B, y ≠ x) → (G.induce (B \ {x})).Connected
 
 /-- **Block.** A block of a simple graph $G$ is a maximal connected subgraph that has no cut
-vertex of its own; single edges and isolated vertices can be blocks. Blocks are induced subgraphs,
-so a block is recorded by its vertex set $B$: $B$ is nonseparable and no strictly larger vertex
-set is nonseparable.
+vertex of its own. It is recorded here by its vertex set $B$: $B$ is nonseparable and no
+strictly larger vertex set is nonseparable.
 
-Source: R. Diestel, *Graph Theory*, 6th ed., Springer, 2025 (Section 3.1, p. 64). -/
+Source: R. Diestel, *Graph Theory*, 6th ed., Springer, 2025 (Section 3.1, p. 64) (not read;
+unverified). -/
 def IsBlockVertexSet {V : Type*} (G : SimpleGraph V) (B : Set V) : Prop :=
   IsNonseparableVertexSet G B ∧
     ∀ B' : Set V, IsNonseparableVertexSet G B' → B ⊆ B' → B' = B
@@ -62,12 +61,8 @@ graph.
 
 Source: M. Knor, R. Škrekovski and A. Tepeh, *Mathematical aspects of Wiener index*, Ars
 Mathematica Contemporanea 11 (2016) 327–352, https://doi.org/10.26493/1855-3974.795.ebf
-(Section 11, p. 345), crediting the inequality to S. Klavžar, A. Rajapakse and I. Gutman and
-the characterization of equality to A. A. Dobrynin and I. Gutman; S. Klavžar, A. Rajapakse and
-I. Gutman, *The Szeged and the Wiener index of graphs*, Applied Mathematics Letters 9(5) (1996)
-45–49, https://doi.org/10.1016/0893-9659(96)00071-7 (not read; unverified); A. A. Dobrynin and
-I. Gutman, *Solving a problem connected with distances in graphs*, Graph Theory Notes of New
-York 28 (1995) 21–23 (not read; unverified). -/
+(Section 11, p. 345), crediting the inequality to S. Klavžar, A. Rajapakse and I. Gutman (1996)
+and the characterization of equality to A. A. Dobrynin and I. Gutman (1995). -/
 public theorem_wanted wienerIndex_le_szegedIndexOfGraph (n : ℕ) (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] (hG : G.Connected) :
     wienerIndex G Finset.univ ≤ szegedIndexOfGraph G ∧

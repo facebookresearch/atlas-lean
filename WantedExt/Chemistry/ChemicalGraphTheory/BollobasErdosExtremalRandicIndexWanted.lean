@@ -35,9 +35,12 @@ other edges.
 Source: X. Li and Y. Shi, *A survey on the Randić index*, MATCH Communications in Mathematical
 and in Computer Chemistry 59 (2008) 127–156 (Theorem 2.13, p. 131), which states that the star
 attains the minimum of $R$ over the graphs of order $n$ without isolated vertices, crediting
-B. Bollobás and P. Erdős and, independently, L. Pavlović and I. Gutman. The characterization of
-equality: B. Bollobás and P. Erdős, *Graphs of extremal weights*, Ars Combinatoria 50 (1998)
-225–233 (not read; unverified). -/
+B. Bollobás and P. Erdős (1998) and, independently, L. Pavlović and I. Gutman (2001); S. O and
+Y. Shi, *Sharp bounds for the Randić index of graphs with given minimum and maximum degree*,
+Discrete Applied Mathematics 247 (2018) 111–115, https://doi.org/10.1016/j.dam.2018.03.064;
+read in arXiv version 1705.05963v1 (Section 1, p. 2), which states that every graph of order $n$
+without isolated vertices has $R \ge \sqrt{n - 1}$, with equality if and only if it is a star,
+crediting B. Bollobás and P. Erdős (1998). -/
 public theorem_wanted sqrt_sub_one_le_randicConnectivityIndex (n : ℕ) (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] (hn : 2 ≤ n) (hdeg : ∀ v : Fin n, 1 ≤ G.degree v) :
     Real.sqrt ((n : ℝ) - 1) ≤ randicConnectivityIndex G ∧

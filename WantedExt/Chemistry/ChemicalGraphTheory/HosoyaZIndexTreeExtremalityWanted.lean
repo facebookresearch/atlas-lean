@@ -32,8 +32,10 @@ namespace WantedExt.Chemistry.ChemicalGraphTheory
 /-- **Hosoya index of the star.** For every vertex $r$ of the vertex set $\{0, \dots, n - 1\}$,
 so that $n \ge 1$, the star $K_{1,n-1}$ with centre $r$ has Hosoya index $Z(K_{1,n-1}) = n$.
 
-Source: I. Gutman and O. E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer,
-1986, https://doi.org/10.1007/978-3-642-70982-1 (not read; unverified). -/
+Source: S. Wagner and I. Gutman, *Maxima and minima of the Hosoya index and the
+Merrifield-Simmons index: a survey of results and techniques*, Acta Applicandae Mathematicae
+112(3) (2010) 323–346, https://doi.org/10.1007/s10440-010-9575-5; read in the authors'
+preprint (Section 2.2, Theorem 2), which gives $Z(S_n) = n$. -/
 public theorem_wanted hosoyaMatchingIndex_starGraph (n : ℕ) (r : Fin n) :
     hosoyaMatchingIndex (SimpleGraph.starGraph r) = n
 
@@ -41,9 +43,11 @@ public theorem_wanted hosoyaMatchingIndex_starGraph (n : ℕ) (r : Fin n) :
 $i$ is adjacent to $i + 1$, has Hosoya index $Z(P_n) = F_{n+1}$, where $F_0 = 0$, $F_1 = 1$ and
 $F_{j+2} = F_{j+1} + F_j$ are the Fibonacci numbers.
 
-Source: H. Hosoya, *Topological index. A newly proposed quantity characterizing the topological
-nature of structural isomers of saturated hydrocarbons*, Bulletin of the Chemical Society of
-Japan 44(9) (1971) 2332–2339, https://doi.org/10.1246/bcsj.44.2332 (not read; unverified). -/
+Source: S. Wagner and I. Gutman, *Maxima and minima of the Hosoya index and the
+Merrifield-Simmons index: a survey of results and techniques*, Acta Applicandae Mathematicae
+112(3) (2010) 323–346, https://doi.org/10.1007/s10440-010-9575-5; read in the authors'
+preprint (Section 2.2, Theorem 2), which gives $Z(P_n) = F_{n+1}$ with $F_0 = 0$ and
+$F_1 = 1$. The source does not treat $n = 0$, where both sides are $1$. -/
 public theorem_wanted hosoyaMatchingIndex_pathGraph (n : ℕ) :
     hosoyaMatchingIndex (SimpleGraph.pathGraph n) = Nat.fib (n + 1)
 
@@ -58,11 +62,13 @@ left holds if and only if $T$ is isomorphic to a star $K_{1,n-1}$, and equality 
 and only if $T$ is isomorphic to the path $P_n$ on $0, \dots, n - 1$. For $n \le 3$, $T$ is
 isomorphic both to a star $K_{1,n-1}$ and to $P_n$, and both bounds are equalities.
 
-Source: H. Hosoya, *Topological index. A newly proposed quantity characterizing the topological
-nature of structural isomers of saturated hydrocarbons*, Bulletin of the Chemical Society of
-Japan 44(9) (1971) 2332–2339, https://doi.org/10.1246/bcsj.44.2332 (not read; unverified);
-I. Gutman and O. E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986,
-https://doi.org/10.1007/978-3-642-70982-1 (not read; unverified). -/
+Source: S. Wagner and I. Gutman, *Maxima and minima of the Hosoya index and the Merrifield-Simmons
+index: a survey of results and techniques*, Acta Applicandae Mathematicae 112(3) (2010) 323–346,
+https://doi.org/10.1007/s10440-010-9575-5; read in the authors' preprint (Section 2.2, Theorem 2,
+with the convention stated at the start of Section 2 that the extremal graphs of its theorems
+are unique unless stated otherwise), which states that among trees on $n$ vertices the star
+minimizes and the path maximizes $Z$, crediting I. Gutman (1977) and I. Gutman and O. E. Polansky
+(1986). The source does not state the case $n \le 3$. -/
 public theorem_wanted extremal_hosoyaMatchingIndex_of_isTree (n : ℕ) (T : SimpleGraph (Fin n))
     [DecidableRel T.Adj] (hT : T.IsTree) :
     n ≤ hosoyaMatchingIndex T ∧ hosoyaMatchingIndex T ≤ Nat.fib (n + 1) ∧

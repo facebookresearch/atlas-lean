@@ -47,9 +47,7 @@ For $n = 1$ both sides are $0$.
 
 Source: M. Knor, R. Škrekovski and A. Tepeh, *Mathematical aspects of Wiener index*, Ars
 Mathematica Contemporanea 11 (2016) 327–352, https://doi.org/10.26493/1855-3974.795.ebf
-(Theorem 2.1 and the remark after it, p. 329), crediting H. Wiener; H. Wiener, *Structural
-determination of paraffin boiling points*, Journal of the American Chemical Society 69(1)
-(1947) 17–20, https://doi.org/10.1021/ja01193a005 (not read; unverified). -/
+(Theorem 2.1 and the remark after it, p. 329), crediting H. Wiener (1947). -/
 public theorem_wanted wienerIndex_eq_sum_treeEdgeComponentOrder_mul (n : ℕ)
     (T : SimpleGraph (Fin n)) [DecidableRel T.Adj] (hT : T.IsTree) :
     (∀ u v : Fin n, T.Adj u v →
