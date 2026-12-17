@@ -16,13 +16,15 @@ Here $F_1^U(x,w)$ is the boundary value in the first variable of the continuum k
 ## Proof depends on
 
 - [Large-distance asymptotics of the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-asymptotics.md)
+- [Reflection formula for Kenyon’s signed half-plane coupling kernel](kenyon-half-plane-coupling-reflection.md)
+- [Odd reflection of the discrete Dirichlet Green function on a doubled graph](kenyon-flat-dirichlet-green-reflection.md)
 
 ## Expansion
 
-State the horizontal half-plane reflection formulas for the signed coupling function and the matching finite-domain Green-function estimates with a source within one mesh scale of the flat boundary.
+Establish the finite-domain Green-function estimates for a white source within $O(\varepsilon)$ of the flat horizontal boundary and a target tending to an interior point. Quantify how the source and its dipole endpoints sit relative to the discrete Dirichlet row. Show cancellation after scaling for the horizontal dipole associated with $W_0$, and identify the scaled normal-dipole contribution associated with $W_1$, including the regular correction to the half-plane term with boundary pole $2/(\pi(w-x))$. Control the exposed-square terms that enforce a single-valued conjugate when the domain has holes.
 
-- Prove that on the upper half-plane the coupling function with white source $v \in W_0$ is $C_H(v, w) = C_0(v, w) - C_0(\bar v, w)$ (Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, Eq. (4) and the boundary-value argument for it, p. 13).
-- Prove that for a white source $v \in W_1$ the half-plane coupling function is $C_H(v, w) = C_0(v, w) + C_0(\bar v, w)$ (Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, Eq. (5), p. 14).
+- Prove that on the upper half-plane the coupling function with white source $v \in W_0$ is $C_H(v, w) = C_0(v, w) - C_0(\bar v, w)$ (the case $j=0$ of the [reflection formula](kenyon-half-plane-coupling-reflection.md); Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, Eq. (4) and the boundary-value argument for it, p. 13).
+- Prove that for a white source $v \in W_1$ the half-plane coupling function is $C_H(v, w) = C_0(v, w) + C_0(\bar v, w)$ (the case $j=1$ of the [reflection formula](kenyon-half-plane-coupling-reflection.md); Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, Eq. (5), p. 14).
 - Prove that for $v \in W_0$ and $w \in B_k$, $C_H(v, w) = \mathcal P_{0k} \frac{v - \bar v}{\pi (w - v)(w - \bar v)} + O(|w - v|^{-2})$ (Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, p. 14).
 - Prove that for $v \in W_1$ and $w \in B_k$, $C_H(v, w) = \mathcal P_{1k} \frac{2w - v - \bar v}{\pi (w - v)(w - \bar v)} + O(|w - v|^{-2})$ (Kenyon, 1999, arXiv:math-ph/9910002v1, §5.2, p. 14).
 - Prove that for $v \in W_0$ within $O(\varepsilon)$ of a flat horizontal boundary point $z_1$, $\varepsilon^{-1} C_\varepsilon(v, w) = \varepsilon^{-1} C_H(v, w) + o(1)$ for the corresponding half-plane in $\varepsilon \mathbb Z^2$ (Kenyon, 1999, arXiv:math-ph/9910002v1, Theorem 14 and its proof, p. 17).
@@ -31,4 +33,5 @@ State the horizontal half-plane reflection formulas for the signed coupling func
 ## Sources
 
 - R. Kenyon, [*Conformal invariance of domino tiling*](https://doi.org/10.1214/aop/1019160260), Ann. Probab. 28 (2000), 759–795, [author version, arXiv:math-ph/9910002v1](https://arxiv.org/pdf/math-ph/9910002v1), §5.2, Eqs. (4)–(5), pp. 13–14; §5.3, Theorem 14 and the off-diagonal statement immediately after its proof, p. 17. The parity projection is the convention immediately after Theorem 13, p. 15.
+- R. Kenyon, "Conformal invariance of domino tiling", Ann. Probab. 28 (2000), 759–795, doi:10.1214/aop/1019160260, arXiv:math-ph/9910002v1, Section 5.3, proof of Corollary 19, p. 20 of the author version.
 - arXiv:math-ph/9910002v1 (1999), read; published as R. Kenyon, *Annals of Probability* 28(2):759–795, 2000. The step locators follow this version.

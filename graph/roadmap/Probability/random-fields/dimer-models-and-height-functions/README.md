@@ -35,3 +35,5 @@ Planar dimer models and Kasteleyn orientations, Pfaffian and determinant partiti
 - [The source in the finite coupling-column equations](kenyon-finite-coupling-cr-source.md)
 - [The two-site coupling source on the augmented black graph](kenyon-augmented-black-dipole.md)
 - [Single-valued conjugate of the coupling dipole](kenyon-single-valued-dimer-conjugate.md)
+- [Reflection formula for Kenyon’s signed half-plane coupling kernel](kenyon-half-plane-coupling-reflection.md)
+- [Odd reflection of the discrete Dirichlet Green function on a doubled graph](kenyon-flat-dirichlet-green-reflection.md)
