@@ -3,9 +3,10 @@
 Let $I$ and $J$ be half-open rectangular boxes in
 finitely many real coordinates, each with strictly positive side lengths. Suppose a set $s$ is
 contained in both closed boxes and its boundary has Lebesgue measure zero. For $f$ real-valued,
-bounded and continuous on $s$, its zero extension has the same tagged Riemann integral on $I$
-and $J$. Both integrals use closed-cell tags, Lebesgue volume weights and uniformly vanishing
-mesh.
+bounded and continuous on $s$, the tagged Riemann integrals of its zero extension on $I$ and on $J$
+are equal; this statement gives only the equality, and both integrals exist by
+`hasIntegral_riemann_indicator_of_null_frontier`. Both integrals use closed-cell tags, Lebesgue
+volume weights and uniformly vanishing mesh.
 
 ## Sources
 
