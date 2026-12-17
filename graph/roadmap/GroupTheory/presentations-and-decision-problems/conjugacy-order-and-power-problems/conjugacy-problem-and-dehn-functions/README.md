@@ -7,3 +7,6 @@ Finitely presented groups whose Dehn function is small, or which are combable or
 - [The conjugacy and power conjugacy problems are independent](conjugacy-versus-power-conjugacy.md)
 - [Some combable group has unsolvable conjugacy problem](combable-group-unsolvable-conjugacy.md)
 - [Some Cayley automatic group has undecidable conjugacy problem](cayley-automatic-undecidable-conjugacy.md)
+- [Bipartite chord diagram](bipartite-chord-diagram.md)
+- [Closeness of chords in a bipartite chord diagram](close-chords.md)
+- [The group presentation of an S-machine](s-machine-group-presentation.md)
