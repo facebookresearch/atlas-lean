@@ -24,10 +24,9 @@ input wire, and several outputs may select the same wire. We therefore count dis
 actually read by lines and distinct gate wires selected as outputs before imposing the graph
 conventions. An output gate need not be a sink, and parallel arguments are allowed.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Definition 3.5 (printed p. 135), Remark 3.7 (printed pp. 136–137), and Exercise 3.11
-(printed p. 156), <https://files.boazbarak.org/introtcs/lnotes_book.pdf> (incidence conventions
-and the NAND size bound; the statements for unrestricted signatures are generalizations).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The incidence bounds for inputs and
+selected gate outputs and their NAND specialization are proved here.
 -/
 
 @[expose] public section
@@ -42,10 +41,9 @@ variable {σ : Signature.{v}} {n m s : ℕ}
 $i$ as an argument. This includes lines whose value never reaches a designated output; merely
 selecting $i$ as an output does not count as reading it at a gate.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Definition 3.5 (printed p. 135) and Remark 3.7 (printed pp. 136–137),
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (input incidence; the set is defined
-here for arbitrary straight-line signatures). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The set of input wires read by gates of
+a straight-line program is defined here. -/
 def Program.gateReadInputs (p : Program σ n s) : Set (Fin n) :=
   {i | ∃ (j : Fin s) (a : Fin (σ.Arity (p.lines j).op)), (p.lines j).wires a = .input i}
 
@@ -53,10 +51,9 @@ def Program.gateReadInputs (p : Program σ n s) : Set (Fin n) :=
 program is bounded by the sum of its gate arities. Repeating a wire does not increase the
 left-hand count.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Remark 3.7 (printed pp. 136–137) and Exercise 3.11 (printed p. 156),
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (the input count for bounded fan-in;
-the sum for arbitrary arities is a generalization). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The bound by the sum of gate arities is
+proved here. -/
 theorem Program.ncard_gateReadInputs_le (p : Program σ n s) :
     p.gateReadInputs.ncard ≤ ∑ j, σ.Arity (p.lines j).op := by
   let Slot := Σ j : Fin s, Fin (σ.Arity (p.lines j).op)
@@ -76,10 +73,9 @@ theorem Program.ncard_gateReadInputs_le (p : Program σ n s) :
 distinct gate wires is at most the gate count $s$. Direct input outputs are excluded from this
 count, and repeated selections are counted once.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Definition 3.5 (printed p. 135) and Exercise 3.11 (printed p. 156),
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (output labels on distinct gates;
-counting only the gate-backed part adapts this to unrestricted output wiring). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The bound on distinct gate wires
+designated as outputs is proved here. -/
 theorem Circuit.ncard_gateOutputWires_le (c : Circuit σ n m) :
     (Set.range c.outputs ∩ Set.range Wire.gate).ncard ≤ c.size := by
   calc
@@ -92,10 +88,9 @@ theorem Circuit.ncard_gateOutputWires_le (c : Circuit σ n m) :
 /-- **Inputs sufficient for evaluation.** The output tuple depends only on inputs read by gates
 and inputs selected directly as outputs. This need not be a minimal set of coordinates.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Definition 3.5 (printed p. 135) and Remark 3.7 (printed pp. 136–137),
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf> (input-incidence motivation; this
-semantic consequence allows direct outputs and arbitrary interpretations). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Sufficiency of the stated input set for
+evaluation under arbitrary interpretations is proved here. -/
 theorem Circuit.dependsOn_gateReadInputs_union_direct (c : Circuit σ n m) {U : Type u}
     (I : Interpretation σ U) :
     DependsOn (c.eval I) (c.program.gateReadInputs ∪ Wire.input ⁻¹' Set.range c.outputs) := by
@@ -125,10 +120,9 @@ is a bare input, and distinct output positions select distinct wires. For $s$ ga
 and $m$ outputs, one has both $n\le 2s$ and $m\le s$. The printed minimum bound follows as
 $\min(n,2m)\le 2s$, with no rounding of $n/2$.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-Exercise 3.11 (printed p. 156), Definition 3.5 (printed p. 135), and Remark 3.7
-(printed pp. 136–137), <https://files.boazbarak.org/introtcs/lnotes_book.pdf> (minimum bound
-and graph conventions; the two component inequalities are kept explicitly here). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The two NAND incidence inequalities
+under the stated reading and output-selection conditions are proved here. -/
 theorem Circuit.nand_input_output_size (c : Circuit Nand n m)
     (hread : ∀ i, i ∈ c.program.gateReadInputs)
     (hgate : ∀ j, ∃ g, c.outputs j = .gate g) (hdistinct : Function.Injective c.outputs) :

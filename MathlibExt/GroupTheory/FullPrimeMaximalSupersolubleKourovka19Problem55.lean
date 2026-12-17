@@ -75,7 +75,7 @@ private def algebraAction (p : ℕ) (G V : Type) [Group G] [AddCommGroup V]
 
 -- A simple summand of the regular module moves the common nonidentity element.
 -- Any nontrivial kernel would contain that element.
-private lemma exists_faithful_simple {G : Type} [Group G] [Finite G] {p : ℕ}
+private lemma exists_faithful_simple {G : Type} [Group G] {p : ℕ}
     [Fact p.Prime] (hp : ¬ p ∣ Nat.card G) (a : G) (ha : a ≠ 1)
     (ha_mem : ∀ N : Subgroup G, N.Normal → N ≠ ⊥ → a ∈ N) :
     ∃ S : Submodule (ZMod p)[G] (ZMod p)[G],
@@ -200,7 +200,7 @@ private lemma ker_le_of_normal {T : Subgroup E} [Fact (Nat.Prime p)]
 
 -- Raising an element to the fresh prime gives an element of order coprime to that prime.
 -- Inside a nilpotent subgroup, it must then centralize the elementary abelian kernel.
-private lemma nilpotent_le_ker [Finite G] [Fact (Nat.Prime p)]
+private lemma nilpotent_le_ker [Fact (Nat.Prime p)]
     [IsSimpleModule (ZMod p)[G] V] {N : Subgroup E} [N.Normal] [Group.IsNilpotent N]
     (hp : ¬ p ∣ Nat.card G) (hfaith : Function.Injective (algebraAction p G V)) :
     N ≤ K := by
@@ -231,7 +231,7 @@ private lemma nilpotent_le_ker [Finite G] [Fact (Nat.Prime p)]
   exact ⟨orderOf_dvd_iff_pow_eq_one.mpr hpow, orderOf_dvd_natCard _⟩
 
 -- The first term after the identity maps to the identity, so the projected series is shorter.
-private lemma fittingHeight_of_extension [Finite G] [Fact (Nat.Prime p)]
+private lemma fittingHeight_of_extension [Fact (Nat.Prime p)]
     [IsSimpleModule (ZMod p)[G] V] (hp : ¬ p ∣ Nat.card G)
     (hfaith : Function.Injective (algebraAction p G V)) {h : ℕ}
     (hs : FittingHeightLE E (h + 1)) : FittingHeightLE G h := by

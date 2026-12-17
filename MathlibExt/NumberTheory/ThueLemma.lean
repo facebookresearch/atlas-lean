@@ -108,9 +108,7 @@ private theorem thue_ne (n a x y : ℤ) (N : ℕ)
   · rcases hne with h | h
     · intro hy0
       apply h
-      have hdd := (Int.modEq_iff_dvd).mp hmod
-      rw [hy0, mul_zero, zero_sub] at hdd
-      have hdx : n ∣ x := dvd_neg.mp hdd
+      have hdx : n ∣ x := hmod.dvd_iff.mpr (by rw [hy0, mul_zero]; exact dvd_zero n)
       exact eq_zero_of_dvd_of_abs_lt hdx (by rw [habsn]; exact hxN)
     · exact h
 
@@ -179,15 +177,9 @@ theorem thue_lemma_general (a n : ℤ) (hn : 1 < n) (hcop : Int.gcd a n = 1) :
       omega
     obtain ⟨x, y, hxb, hyb, hne, hmod⟩ :=
       thue_raw a n N A (k - 1) k hnN haA hNpos hlt'
-    have hxN : |x| < ((N : ℕ) : ℤ) := by
-      have h2 : ((((k - 1 : ℕ))) : ℤ) < ((N : ℕ) : ℤ) := by
-        have h3 : k - 1 < N := by
-          have h4 : k ≤ k * k := by
-            have h5 := Nat.mul_le_mul (le_refl k) hk1
-            rwa [mul_one] at h5
-          omega
-        exact_mod_cast h3
-      exact lt_of_le_of_lt hxb h2
+    have hxk : |x| < ((k : ℕ) : ℤ) :=
+      lt_of_le_of_lt hxb (by exact_mod_cast (by omega : k - 1 < k))
+    have hxN : |x| < ((N : ℕ) : ℤ) := hxk.trans (by exact_mod_cast hkN)
     have hyN : |y| < ((N : ℕ) : ℤ) :=
       lt_of_le_of_lt hyb (by exact_mod_cast hkN)
     obtain ⟨hx0, hy0⟩ := thue_ne n a x y N hnN hcop' hxN hyN hmod hne
@@ -199,14 +191,6 @@ theorem thue_lemma_general (a n : ℤ) (hn : 1 < n) (hcop : Int.gcd a n = 1) :
     have hsqrtN : Real.sqrt ((n : ℤ) : ℝ) = ((k : ℕ) : ℝ) := by
       rw [← hRN]
       exact hsqrt
-    have hxbR : |((x : ℤ) : ℝ)| < Real.sqrt ((n : ℤ) : ℝ) := by
-      rw [hsqrtN, ← Int.cast_abs]
-      have h1 : ((|x| : ℤ) : ℝ) ≤ ((((k - 1 : ℕ))) : ℝ) := by
-        exact_mod_cast hxb
-      have h2 : ((((k - 1 : ℕ))) : ℝ) < ((k : ℕ) : ℝ) := by
-        have h3 : k - 1 < k := by omega
-        exact_mod_cast h3
-      exact lt_of_le_of_lt h1 h2
     have hyk : |y| < ((k : ℕ) : ℤ) := by
       by_contra hc
       push Not at hc
@@ -222,29 +206,18 @@ theorem thue_lemma_general (a n : ℤ) (hn : 1 < n) (hcop : Int.gcd a n = 1) :
       have hkn : ((k : ℕ) : ℤ) ∣ n := by
         rw [hnk]
         exact dvd_mul_right _ _
-      have hdd : n ∣ a * y - x := (Int.modEq_iff_dvd).mp hmod
-      have hk1y : ((k : ℕ) : ℤ) ∣ a * y - x := hkn.trans hdd
-      have hk2y : ((k : ℕ) : ℤ) ∣ a * y := by
-        obtain ⟨c, rfl⟩ := hky
-        exact ⟨a * c, by ring⟩
-      have hkx : ((k : ℕ) : ℤ) ∣ x := by
-        have h3 : ((k : ℕ) : ℤ) ∣ (a * y - (a * y - x)) := dvd_sub hk2y hk1y
-        have heq2 : a * y - (a * y - x) = x := by ring
-        rwa [heq2] at h3
+      have hkx : ((k : ℕ) : ℤ) ∣ x := (hmod.of_dvd hkn).dvd_iff.mpr (hky.mul_left a)
       have hx0' : x = 0 := by
         apply eq_zero_of_dvd_of_abs_lt hkx
-        have habsk : |((k : ℕ) : ℤ)| = ((k : ℕ) : ℤ) :=
-          abs_of_nonneg (Nat.cast_nonneg k)
-        rw [habsk]
-        have hlt2 : ((((k - 1 : ℕ))) : ℤ) < ((k : ℕ) : ℤ) := by
-          have h3 : k - 1 < k := by omega
-          exact_mod_cast h3
-        exact lt_of_le_of_lt hxb hlt2
+        rw [Nat.abs_cast]
+        exact hxk
       exact hx0 hx0'
-    have hybR : |((y : ℤ) : ℝ)| < Real.sqrt ((n : ℤ) : ℝ) := by
+    -- An integer bound `|z| < k` gives the real bound `|z| < √n = k`.
+    have hbR : ∀ z : ℤ, |z| < ((k : ℕ) : ℤ) → |((z : ℤ) : ℝ)| < Real.sqrt ((n : ℤ) : ℝ) := by
+      intro z hz
       rw [hsqrtN, ← Int.cast_abs]
-      exact_mod_cast hyk
-    exact ⟨x, y, abs_pos.mpr hx0, hxbR, abs_pos.mpr hy0, hybR, hmod⟩
+      exact_mod_cast hz
+    exact ⟨x, y, abs_pos.mpr hx0, hbR x hxk, abs_pos.mpr hy0, hbR y hyk, hmod⟩
   · -- Non-square case: k * k < N; symmetric ranges give strict bounds directly.
     have hkkN : k < N := by
       have h4 : k * 1 ≤ k * k := Nat.mul_le_mul (le_refl k) hk1
@@ -262,13 +235,12 @@ theorem thue_lemma_general (a n : ℤ) (hn : 1 < n) (hcop : Int.gcd a n = 1) :
         exact_mod_cast hlt
       rw [hRN] at h1
       exact (Real.lt_sqrt (by positivity)).mpr h1
-    have hxbR : |((x : ℤ) : ℝ)| < Real.sqrt ((n : ℤ) : ℝ) := by
+    -- An integer bound `|z| ≤ k` gives the real bound `|z| < √n`.
+    have hbR : ∀ z : ℤ, |z| ≤ ((k : ℕ) : ℤ) → |((z : ℤ) : ℝ)| < Real.sqrt ((n : ℤ) : ℝ) := by
+      intro z hz
       rw [← Int.cast_abs]
-      exact lt_of_le_of_lt (by exact_mod_cast hxb) hkR
-    have hybR : |((y : ℤ) : ℝ)| < Real.sqrt ((n : ℤ) : ℝ) := by
-      rw [← Int.cast_abs]
-      exact lt_of_le_of_lt (by exact_mod_cast hyb) hkR
-    exact ⟨x, y, abs_pos.mpr hx0, hxbR, abs_pos.mpr hy0, hybR, hmod⟩
+      exact lt_of_le_of_lt (by exact_mod_cast hz) hkR
+    exact ⟨x, y, abs_pos.mpr hx0, hbR x hxb, abs_pos.mpr hy0, hbR y hyb, hmod⟩
 
 set_option linter.unusedVariables false in
 /--

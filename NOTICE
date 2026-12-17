@@ -71,6 +71,7 @@ Additional source notices
   - `MathlibExt/Combinatorics/SimpleGraph/FreeMapNoIsolated.lean`
   - `MathlibExt/Combinatorics/SimpleGraph/MulticolorTriangleRamsey.lean`
   - `MathlibExt/Combinatorics/SimpleGraph/PairLayer.lean`
+  - `MathlibExt/Combinatorics/SimpleGraph/RecursivePaletteRamsey.lean`
   - `MathlibExt/Geometry/Convex/CenteredSimplex.lean`
   - `MathlibExt/Geometry/Convex/LatticeCenteredBody.lean`
   - `MathlibExt/Geometry/Spherical/CohnElkiesAdmissible.lean`
@@ -108,6 +109,35 @@ Additional source notices
   488aade228ec37880b8fec178c173c07d279bb53,
   https://github.com/google-deepmind/formal-conjectures), copyright 2025 The
   Formal Conjectures Authors, licensed under the Apache License, Version 2.0.
+- `epoch-research/LeanOpenProblems`
+  (https://github.com/epoch-research/LeanOpenProblems), copyright 2026 Epoch AI,
+  released under the MIT License. Modules that draw on it name, in their header
+  or documentation, the files they draw on, at commit
+  782ad77ad7dd1182f7b21c1601f9b50a14344a35; the header of
+  `MathlibExt/NumberTheory/ErdosProblem1.lean` names it at commit
+  77882c437ca1dfefab3b27fa00f1d29788100311. Its license reads:
+
+    MIT License
+
+    Copyright (c) 2026 Epoch AI
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
 - `KitaKen1/oeis-a113249-family-square-terms-lean`
   (https://github.com/KitaKen1/oeis-a113249-family-square-terms-lean, revision
   9b999db08344184285e8050c2722c845fd5f5309) and
@@ -131,6 +161,11 @@ Additional source notices
     spells. Author: Kim Morrison.
   - `tauceti_tools/assets/scripts/pr_stats_graphs.py`: `percentile`. Authors:
     Kim Morrison and David Roe.
+- `scripts/redteam/upstream/`: the round instructions and audit reference are
+  copied and `scripts/redteam.py` is adapted from `CBirkbeck/mathlib-quality`
+  (https://github.com/CBirkbeck/mathlib-quality, revision
+  19f70887b0fdd0a7035aae793a08251fbafd8abd). The upstream MIT notice is in
+  `scripts/redteam/upstream/LICENSE`.
 
 Enriched categories, functors, and Reedy structures
 

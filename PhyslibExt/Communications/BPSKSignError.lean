@@ -279,7 +279,7 @@ private theorem prob_label_inter_noise {Ω : Type*} [MeasurableSpace Ω] {P : Me
 
 /-- Error jointly with label `+1`: `P(error ∧ S = 1) = p * Φ((τ - a) / σ)`. -/
 lemma prob_thresholdError_inter_label_pos (Ω : Type*) [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (S : Ω → ℤ) (Nz : Ω → ℝ) (a σ τ p : ℝ)
+    (P : Measure Ω) (S : Ω → ℤ) (Nz : Ω → ℝ) (a σ τ p : ℝ)
     (hσ : 0 < σ) (hSmeas : Measurable S) (hSval : ∀ ω, S ω = 1 ∨ S ω = -1)
     (hprior : P.real {ω | S ω = 1} = p)
     (hN : HasLaw Nz (gaussianReal 0 (σ ^ 2).toNNReal) P) (hindep : IndepFun S Nz P) :

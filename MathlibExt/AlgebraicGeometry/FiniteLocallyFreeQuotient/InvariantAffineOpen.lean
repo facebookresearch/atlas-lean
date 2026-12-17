@@ -133,10 +133,8 @@ private theorem W'_le : W' s t U ≤ U := by
   intro w hw
   have hw' : w ∈ W' s t U := hw
   rw [mem_W'_iff] at hw'
-  obtain ⟨e, hes, het⟩ := (hequiv X).refl (𝟙 X)
-  have h1 : s (e w) = w := by rw [← Scheme.Hom.comp_apply, hes]; rfl
-  have h2 : t (e w) = w := by rw [← Scheme.Hom.comp_apply, het]; rfl
-  simpa [h2] using (hw' (e w) h2).2
+  obtain ⟨e, -, h2⟩ := mem_cls_self s t hequiv w
+  simpa [h2] using (hw' e h2).2
 
 private theorem cls_subset_W' {x : X} (hx : cls s t x ⊆ (U : Set X)) :
     cls s t x ⊆ (W' s t U : Set X) := by
@@ -303,13 +301,7 @@ private theorem exists_basicOpen_of_finite {X : Scheme.{u}} {U : X.Opens} (hU : 
     hg (Set.mem_biUnion (Finset.mem_coe.mpr (Finset.mem_univ w)) h)
   refine ⟨g, ?_, ?_⟩
   · intro w hw
-    have h1 : P ⟨w, hw⟩ ∈ (PrimeSpectrum.basicOpen g : Set _) :=
-      (PrimeSpectrum.mem_basicOpen g (P ⟨w, hw⟩)).mpr (hg' ⟨w, hw⟩)
-    have h2 : P ⟨w, hw⟩ ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen g := by
-      rw [hU.fromSpec_preimage_basicOpen]; exact h1
-    have h3 : φ (P ⟨w, hw⟩) ∈ X.basicOpen g := h2
-    rw [hPφ ⟨w, hw⟩] at h3
-    exact h3
+    exact (hU.mem_basicOpen_iff_notMem_primeIdealOf ⟨w, hFU hw⟩ g).mpr (hg' ⟨w, hw⟩)
   · intro w hw
     have hwU : w ∈ U := X.basicOpen_le g hw
     by_contra hwV
@@ -319,11 +311,7 @@ private theorem exists_basicOpen_of_finite {X : Scheme.{u}} {U : X.Opens} (hU : 
       change φ.base p ∈ (V : Set X)ᶜ
       rw [Set.mem_compl_iff]; exact fun h => hwV (hp ▸ h)
     have hgp : g ∈ p.asIdeal := (PrimeSpectrum.subset_zeroLocus_vanishingIdeal C hpC) hgI
-    have hpg : p ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen g := by
-      change φ p ∈ X.basicOpen g
-      rw [hp]; exact hw
-    rw [hU.fromSpec_preimage_basicOpen] at hpg
-    exact (PrimeSpectrum.mem_basicOpen g p).mp hpg hgp
+    exact (hU.mem_basicOpen_iff_notMem_primeIdealOf ⟨w, hwU⟩ g).mp hw hgp
 
 section core
 
@@ -331,12 +319,7 @@ variable {X R : Scheme.{u}} (s t : R ⟶ X) [IsFinite s] [Flat s] [LocallyOfFini
 
 private theorem mem_basicOpen_iff_notMem {U : X.Opens} (hU : IsAffineOpen U) (g : Γ(X, U)) {w : X}
     (hw : w ∈ U) : w ∈ X.basicOpen g ↔ g ∉ (hU.primeIdealOf ⟨w, hw⟩).asIdeal := by
-  rw [← PrimeSpectrum.mem_basicOpen]
-  have key : hU.primeIdealOf ⟨w, hw⟩ ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen g ↔ w ∈ X.basicOpen g := by
-    change hU.fromSpec (hU.primeIdealOf ⟨w, hw⟩) ∈ X.basicOpen g ↔ _
-    rw [hU.fromSpec_primeIdealOf]
-  rw [← key, hU.fromSpec_preimage_basicOpen]
-  rfl
+  exact hU.mem_basicOpen_iff_notMem_primeIdealOf ⟨w, hw⟩ g
 
 private theorem fromSpec_mem {U : X.Opens} (hU : IsAffineOpen U) (p : PrimeSpectrum Γ(X, U)) :
     hU.fromSpec p ∈ U := by

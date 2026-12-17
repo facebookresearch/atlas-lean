@@ -141,7 +141,6 @@ private theorem card_le_of_subset {N d L : ℕ} {P Q : Finset (ℕ × ℕ)}
   omega
 
 private theorem saturated_of_card_eq {m : ℕ} {P : Finset (ℕ × ℕ)}
-    (_hP : IsStructure (fun _ _ : Unit => True) (2 - 1) (List.replicate (2 * m + 1) ()) P)
     (hcard : P.card = m) :
     ∀ a ∈ Finset.range (2 * m + 1) ×ˢ Finset.range (2 * m + 1), a ∉ P →
       ¬ IsStructure (fun _ _ : Unit => True) (2 - 1)
@@ -339,6 +338,6 @@ public theorem kSaturatedCount_zero_of_odd (n : ℕ) (hn : Odd n) :
     exact eq_nested_of_card m hP hcard
   · rintro rfl
     exact ⟨nested_isStructure m,
-      saturated_of_card_eq (nested_isStructure m) (nested_card m), nested_card m⟩
+      saturated_of_card_eq (nested_card m), nested_card m⟩
 
 end Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd

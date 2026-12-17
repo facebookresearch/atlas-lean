@@ -181,41 +181,36 @@ private lemma commutator_mem {x y z : Tri} (H : Subgroup Tri) (hx : x ∈ H) (hy
     (h : z * (y * x) = x * y) : z ∈ H :=
   (H.mul_mem_cancel_right (H.mul_mem hy hx)).mp (h ▸ H.mul_mem hx hy)
 
+/-- Let `N` be an additive commutative monoid and `H` a subgroup of `Tri`. If
+`row : (I → N) → Tri` maps `0` to `1` and sums to products, `L u, R w ∈ H` for all
+`u`, `w`, and `row (Pi.single i w) * (R w * L (Pi.single i 1)) = L (Pi.single i 1) * R w` for all
+`i`, `w`, then `row v ∈ H` for every `v : I → N`. -/
+private lemma row_mem_of_commutator {N : Type*} [AddCommMonoid N] (H : Subgroup Tri)
+    (row : (I → N) → Tri) (hzero : row 0 = 1) (hadd : ∀ x y, row (x + y) = row x * row y)
+    (L : V → Tri) (R : N → Tri) (hL : ∀ u, L u ∈ H) (hR : ∀ w, R w ∈ H)
+    (hcomm : ∀ i w, row (Pi.single i w) * (R w * L (Pi.single i 1)) = L (Pi.single i 1) * R w)
+    (v : I → N) : row v ∈ H := by
+  apply all_rows (entryPreimage H row hzero hadd) _ v
+  intro i w
+  exact commutator_mem H (hL (Pi.single i 1)) (hR w) (hcomm i w)
+
 private lemma entryD_mem (H : Subgroup Tri) (hm : ∀ v, entryA v ∈ H)
     (hn : ∀ v, entryB v ∈ H) (v : W) : entryD v ∈ H := by
-  let S := entryPreimage H entryD rfl (by
-    intro x y
-    ext <;> simp [entryD, mul_eq, multiply, weight_zero, add_comm])
-  apply all_rows S _ v
-  intro i w
-  apply commutator_mem H (hm (Pi.single i 1)) (hn w)
-  have hs (j k : I) : (Pi.single i w : W) j k = (Pi.single i 1 : V) j * w k := by
-    by_cases hj : j = i <;> simp [hj]
-  ext <;> simp [entryA, entryB, entryD, mul_eq, multiply, weight_zero, hs]
+  refine row_mem_of_commutator H entryD rfl (fun x y ↦ ?_) entryA entryB hm hn (fun i w ↦ ?_) v
+  · ext <;> simp [entryD, mul_eq, multiply, weight_zero, add_comm]
+  · ext <;> simp [entryA, entryB, entryD, mul_eq, multiply, weight_zero, Pi.single_apply, ite_apply]
 
 private lemma entryE_mem (H : Subgroup Tri) (hm : ∀ v, entryB v ∈ H)
     (hn : ∀ v, entryC v ∈ H) (v : W) : entryE v ∈ H := by
-  let S := entryPreimage H entryE rfl (by
-    intro x y
-    ext <;> simp [entryE, mul_eq, multiply, weight_zero, add_comm])
-  apply all_rows S _ v
-  intro i w
-  apply commutator_mem H (hm (Pi.single i 1)) (hn w)
-  have hs (j k : I) : (Pi.single i w : W) j k = (Pi.single i 1 : V) j * w k := by
-    by_cases hj : j = i <;> simp [hj]
-  ext <;> simp [entryB, entryC, entryE, mul_eq, multiply, weight_zero, hs]
+  refine row_mem_of_commutator H entryE rfl (fun x y ↦ ?_) entryB entryC hm hn (fun i w ↦ ?_) v
+  · ext <;> simp [entryE, mul_eq, multiply, weight_zero, add_comm]
+  · ext <;> simp [entryB, entryC, entryE, mul_eq, multiply, weight_zero, Pi.single_apply, ite_apply]
 
 private lemma entryF_mem (H : Subgroup Tri) (hm : ∀ v, entryA v ∈ H)
     (hn : ∀ v, entryE v ∈ H) (v : Z) : entryF v ∈ H := by
-  let S := entryPreimage H entryF rfl (by
-    intro x y
-    ext <;> simp [entryF, mul_eq, multiply, weight_zero, add_comm])
-  apply all_rows S _ v
-  intro i w
-  apply commutator_mem H (hm (Pi.single i 1)) (hn w)
-  have hs (j k l : I) : (Pi.single i w : Z) j k l = (Pi.single i 1 : V) j * w k l := by
-    by_cases hj : j = i <;> simp [hj]
-  ext <;> simp [entryA, entryE, entryF, mul_eq, multiply, weight_zero, hs]
+  refine row_mem_of_commutator H entryF rfl (fun x y ↦ ?_) entryA entryE hm hn (fun i w ↦ ?_) v
+  · ext <;> simp [entryF, mul_eq, multiply, weight_zero, add_comm]
+  · ext <;> simp [entryA, entryE, entryF, mul_eq, multiply, weight_zero, Pi.single_apply, ite_apply]
 
 private lemma generators (H : Subgroup Tri) (ht : diagonal 1 ∈ H)
     (hr : ∀ r i, simpleEntry r (Pi.single i 1) ∈ H) (x : Tri) : x ∈ H := by

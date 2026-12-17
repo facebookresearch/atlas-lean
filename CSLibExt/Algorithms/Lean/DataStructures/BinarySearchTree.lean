@@ -44,13 +44,15 @@ public instance instMembershipBinaryTree_cSLibExt {α : Type u} :
     Membership α (BinaryTree α) :=
   ⟨fun tree x => Mem x tree⟩
 
-/-- Nothing is a member of the empty tree. -/
+/-- **Mem nil.**
+Nothing is a member of the empty binary tree. -/
 @[simp] theorem mem_nil {α : Type u} {x : α} :
     x ∈ (BinaryTree.nil : BinaryTree α) ↔ False :=
   Iff.rfl
 
-/-- A member of a node is a member of its left subtree, its key, or a member of its right
-subtree. -/
+/-- **Mem node.**
+For a binary tree node with key $k$ and subtrees $L$ and $R$, an element $x$ is a member of the node
+if and only if $x \in L$, $x = k$ or $x \in R$. No ordering hypothesis is needed. -/
 @[simp] theorem mem_node {α : Type u} {x key : α}
     {left right : BinaryTree α} :
     x ∈ BinaryTree.node key left right ↔ x ∈ left ∨ x = key ∨ x ∈ right :=

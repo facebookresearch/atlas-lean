@@ -27,7 +27,7 @@ $$\lVert \theta \rVert(\tau, z) = \det(Y)^{1/4} \exp\bigl( -\pi \, {}^t y \, Y^{
 |\vartheta(z; \tau)|,$$
 
 with $\vartheta(z; \tau)$ the
-[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
+[Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md)
 (Pazuki's $\theta(\tau, z)$); the terms do not depend
 on the representatives $e$, since $\lVert \theta \rVert(\tau, \cdot)$ is invariant under translation
 by $\mathbb{Z}^g + \tau \mathbb{Z}^g$.
@@ -54,11 +54,11 @@ abéliennes sur les corps de nombres (d'après D. Masser et G. Wüstholz)*, Sém
   for the setting and $\overline{\mathcal{F}}$
 - [Base-point multiplicities of a hermitian linear system](base-point-multiplicities.md), for
   $\beta_\sigma$
-- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md),
+- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/arakelov-invariants/riemann-theta.md),
   for the Riemann theta function in $\lVert \theta \rVert$
 
 ## Sources
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: Lemma 5.4, p. 41, with the sentence before it on p. 40; the
-  numbering agrees with arXiv:0907.1458v2.
+  numbering agrees with arXiv:0907.1458v2. (not read; unverified)

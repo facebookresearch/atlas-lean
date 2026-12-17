@@ -15,7 +15,7 @@ For nonsmooth arcs the statement uses polygonal-supremum turn (Lebedeva–Petrun
 
 For the general theorem the solid is closed, convex, and has nonempty interior, as in §2 of Lebedeva–Petrunin. Compactness is an extra hypothesis for the polyhedral examples below the theorem, not a prerequisite for its bound.
 
-- [The compact case: a convex body in Euclidean space](../convex-bodies/hyperplane-slicing-problem/is-convex-body.md)
+- [The compact case: a convex body in Euclidean space](../convex-bodies/hyperplane-sections/hyperplane-slicing-problem/is-convex-body.md)
 - [Length of the unit tangent from its speed](../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 - [A distance-realising segment in a metric space](../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-segment.md) (use boundary distance, not chord distance)
 

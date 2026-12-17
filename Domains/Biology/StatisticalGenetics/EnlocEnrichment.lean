@@ -297,6 +297,22 @@ private theorem alpha_zero_of_odds (P : ColocPrior Unit) (α₁ : ℝ)
     (div_eq_one_iff_eq hden_ne).mpr hodds
   rw [hα1, hr1, Real.log_one]
 
+/-- If both cells with molecular-trait indicator `d` are positive, the log odds of
+`conditionalComplex P d` is the log of the ratio of the `γ = true` cell to the `γ = false`
+cell. -/
+private theorem logOdds_conditionalComplex (P : ColocPrior Unit) (d : Bool)
+    (h0 : 0 < snpMass P false d) (h1 : 0 < snpMass P true d) :
+    logOdds (conditionalComplex P d) = Real.log (snpMass P true d / snpMass P false d) := by
+  unfold conditionalComplex molecularMass
+  rw [add_comm (snpMass P false d) (snpMass P true d)]
+  exact logOdds_add_ratio (snpMass P true d) (snpMass P false d) h1 h0
+
+/-- For positive `a`, `b`, `c` and `d`, the difference of logs
+`log (a / b) - log (c / d)` is `log (a * d / (b * c))`. -/
+private theorem log_div_sub_log_div (a b c d : ℝ) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
+    (hd : 0 < d) : Real.log (a / b) - Real.log (c / d) = Real.log (a * d / (b * c)) := by
+  rw [← Real.log_div (div_pos ha hb).ne' (div_pos hc hd).ne', div_div_div_eq]
+
 /-- ENLOC's finite log-odds parameterization is equivalent to a strictly positive four-cell
 per-SNP prior with the stated coloc parameter conversion. It gives the joint causal
 probability, determines the complex-trait marginal from `(p_d, α₀, α₁)`, identifies `α₁` as
@@ -344,6 +360,11 @@ public theorem enrichment_parameterization (P : ColocPrior Unit) (α₀ α₁ : 
       have hcx_f : complexMass P false = P.p0 + P.p1 := complexMass_false P
       have hcx_t : complexMass P true = P.p2 + P.p12 := complexMass_true P
       have htot : P.p0 + P.p1 + P.p2 + P.p12 = 1 := by rw [hp0]; ring
+      have hcell_pos : (∀ γ d : Bool, 0 < snpMass P γ d) →
+          0 < P.p0 ∧ 0 < P.p1 ∧ 0 < P.p2 ∧ 0 < P.p12 := by
+        intro hpos
+        rw [← hff, ← hft, ← htf, ← htt]
+        exact ⟨hpos false false, hpos false true, hpos true false, hpos true true⟩
       have hIff : HasEnrichment P α₀ α₁ ↔
           (∀ γ d : Bool, 0 < snpMass P γ d) ∧
           α₀ = Real.log (P.p2 / snpMass P false false) ∧
@@ -351,14 +372,7 @@ public theorem enrichment_parameterization (P : ColocPrior Unit) (α₀ α₁ : 
         constructor
         · intro hEnr
           have hpos := pos_of_enrichment P α₀ α₁ hEnr
-          have hp0_pos : 0 < P.p0 := by rw [← hff]; exact hpos false false
-          have hp1_pos : 0 < P.p1 := by rw [← hft]; exact hpos false true
-          have hp2_pos : 0 < P.p2 := by rw [← htf]; exact hpos true false
-          have hp12_pos : 0 < P.p12 := by rw [← htt]; exact hpos true true
-          have hp0_ne : P.p0 ≠ 0 := hp0_pos.ne'
-          have hp1_ne : P.p1 ≠ 0 := hp1_pos.ne'
-          have hp2_ne : P.p2 ≠ 0 := hp2_pos.ne'
-          have hp12_ne : P.p12 ≠ 0 := hp12_pos.ne'
+          obtain ⟨hp0_pos, hp1_pos, hp2_pos, hp12_pos⟩ := hcell_pos hpos
           obtain ⟨-, hcond_f⟩ := hEnr false
           obtain ⟨-, hcond_t⟩ := hEnr true
           have hcond_f' : conditionalComplex P false = Real.sigmoid α₀ := by
@@ -368,20 +382,10 @@ public theorem enrichment_parameterization (P : ColocPrior Unit) (α₀ α₁ : 
             simpa using hcond_t
           have hlog_f : logOdds (conditionalComplex P false) =
               Real.log (P.p2 / P.p0) := by
-            have hcond_eq : conditionalComplex P false =
-                P.p2 / (P.p2 + P.p0) := by
-              unfold conditionalComplex
-              rw [htf, hmol_f, add_comm P.p0 P.p2]
-            rw [hcond_eq]
-            exact logOdds_add_ratio P.p2 P.p0 hp2_pos hp0_pos
+            rw [logOdds_conditionalComplex P false (hpos false false) (hpos true false), htf, hff]
           have hlog_t : logOdds (conditionalComplex P true) =
               Real.log (P.p12 / P.p1) := by
-            have hcond_eq : conditionalComplex P true =
-                P.p12 / (P.p12 + P.p1) := by
-              unfold conditionalComplex
-              rw [htt, hmol_t, add_comm P.p1 P.p12]
-            rw [hcond_eq]
-            exact logOdds_add_ratio P.p12 P.p1 hp12_pos hp1_pos
+            rw [logOdds_conditionalComplex P true (hpos false true) (hpos true true), htt, hft]
           have hα0_sig : logOdds (conditionalComplex P false) = α₀ := by
             rw [hcond_f']
             exact logOdds_sigmoid α₀
@@ -394,122 +398,46 @@ public theorem enrichment_parameterization (P : ColocPrior Unit) (α₀ α₁ : 
             rw [← hlog_t, hα01_sig]
           have hα1 : α₁ =
               Real.log (P.p12 * P.p0 / (P.p1 * P.p2)) := by
-            have hsub : α₁ = Real.log (P.p12 / P.p1) -
-                Real.log (P.p2 / P.p0) := by
-              rw [← hα01, ← hα0]
-              ring
-            rw [hsub]
-            rw [← Real.log_div (div_ne_zero hp12_ne hp1_ne)
-              (div_ne_zero hp2_ne hp0_ne)]
-            congr 1
-            field_simp
+            rw [← log_div_sub_log_div P.p12 P.p1 P.p2 P.p0 hp12_pos hp1_pos hp2_pos hp0_pos,
+              ← hα01, ← hα0]
+            ring
           refine ⟨hpos, ?_, ?_⟩
           · rw [hff]
             exact hα0
           · rw [hff]
             exact hα1
         · rintro ⟨hpos, hα0, hα1⟩
-          have hp0_pos : 0 < P.p0 := by rw [← hff]; exact hpos false false
-          have hp1_pos : 0 < P.p1 := by rw [← hft]; exact hpos false true
-          have hp2_pos : 0 < P.p2 := by rw [← htf]; exact hpos true false
-          have hp12_pos : 0 < P.p12 := by rw [← htt]; exact hpos true true
-          have hp0_ne : P.p0 ≠ 0 := hp0_pos.ne'
-          have hp1_ne : P.p1 ≠ 0 := hp1_pos.ne'
-          have hp2_ne : P.p2 ≠ 0 := hp2_pos.ne'
-          have hp12_ne : P.p12 ≠ 0 := hp12_pos.ne'
-          have hα0' : α₀ = Real.log (P.p2 / P.p0) := by
-            rw [hff] at hα0
-            exact hα0
-          have hα1' : α₁ =
-              Real.log (P.p12 * P.p0 / (P.p1 * P.p2)) := by
-            rw [hff] at hα1
-            exact hα1
-          have hlog_f : logOdds (conditionalComplex P false) =
-              Real.log (P.p2 / P.p0) := by
-            have hcond_eq : conditionalComplex P false =
-                P.p2 / (P.p2 + P.p0) := by
-              unfold conditionalComplex
-              rw [htf, hmol_f, add_comm P.p0 P.p2]
-            rw [hcond_eq]
-            exact logOdds_add_ratio P.p2 P.p0 hp2_pos hp0_pos
-          have hlog_t : logOdds (conditionalComplex P true) =
-              Real.log (P.p12 / P.p1) := by
-            have hcond_eq : conditionalComplex P true =
-                P.p12 / (P.p12 + P.p1) := by
-              unfold conditionalComplex
-              rw [htt, hmol_t, add_comm P.p1 P.p12]
-            rw [hcond_eq]
-            exact logOdds_add_ratio P.p12 P.p1 hp12_pos hp1_pos
-          have hsum : α₀ + α₁ = Real.log (P.p12 / P.p1) := by
-            rw [hα0', hα1']
-            rw [← Real.log_mul (div_ne_zero hp2_ne hp0_ne)
-              (div_ne_zero (mul_ne_zero hp12_ne hp0_ne)
-                (mul_ne_zero hp1_ne hp2_ne))]
-            congr 1
-            field_simp
+          obtain ⟨hp0_pos, hp1_pos, hp2_pos, hp12_pos⟩ := hcell_pos hpos
+          rw [hff] at hα0 hα1
           intro d
-          cases d with
-          | false =>
-              have hm_pos : 0 < molecularMass P false := by
-                rw [hmol_f]
-                exact add_pos hp0_pos hp2_pos
-              refine ⟨hm_pos, ?_⟩
-              have hlog : logOdds (conditionalComplex P false) = α₀ := by
-                rw [hlog_f, ← hα0']
-              have hcond_pos : 0 < conditionalComplex P false := by
-                unfold conditionalComplex
-                rw [htf, hmol_f]
-                exact div_pos hp2_pos (add_pos hp0_pos hp2_pos)
-              have hcond_lt : conditionalComplex P false < 1 := by
-                unfold conditionalComplex
-                rw [htf, hmol_f]
-                rw [div_lt_one (add_pos hp0_pos hp2_pos)]
-                linarith
-              have hsig : conditionalComplex P false =
-                  Real.sigmoid α₀ := by
-                have h := sigmoid_logOdds _ hcond_pos hcond_lt
-                rw [hlog] at h
-                exact h.symm
-              simpa using hsig
-          | true =>
-              have hm_pos : 0 < molecularMass P true := by
-                rw [hmol_t]
-                exact add_pos hp1_pos hp12_pos
-              refine ⟨hm_pos, ?_⟩
-              have hlog : logOdds (conditionalComplex P true) =
-                  α₀ + α₁ := by
-                rw [hlog_t, ← hsum]
-              have hcond_pos : 0 < conditionalComplex P true := by
-                unfold conditionalComplex
-                rw [htt, hmol_t]
-                exact div_pos hp12_pos (add_pos hp1_pos hp12_pos)
-              have hcond_lt : conditionalComplex P true < 1 := by
-                unfold conditionalComplex
-                rw [htt, hmol_t]
-                rw [div_lt_one (add_pos hp1_pos hp12_pos)]
-                linarith
-              have hsig : conditionalComplex P true =
-                  Real.sigmoid (α₀ + α₁) := by
-                have h := sigmoid_logOdds _ hcond_pos hcond_lt
-                rw [hlog] at h
-                exact h.symm
-              simpa using hsig
+          have hm_pos : 0 < molecularMass P d := add_pos (hpos false d) (hpos true d)
+          refine ⟨hm_pos, ?_⟩
+          have hlog : logOdds (conditionalComplex P d) =
+              α₀ + α₁ * (if d then 1 else 0) := by
+            rw [logOdds_conditionalComplex P d (hpos false d) (hpos true d)]
+            cases d with
+            | false =>
+                rw [htf, hff, hα0]
+                simp
+            | true =>
+                rw [htt, hft, hα0, hα1,
+                  ← log_div_sub_log_div P.p12 P.p1 P.p2 P.p0 hp12_pos hp1_pos hp2_pos hp0_pos]
+                simp
+          have hcond_pos : 0 < conditionalComplex P d := div_pos (hpos true d) hm_pos
+          have hcond_lt : conditionalComplex P d < 1 := by
+            unfold conditionalComplex
+            rw [div_lt_one hm_pos]
+            unfold molecularMass
+            linarith [hpos false d]
+          rw [← hlog, sigmoid_logOdds _ hcond_pos hcond_lt]
       constructor
       · exact hIff
       · intro hEnr
-        obtain ⟨hpos, -, hα1'⟩ := hIff.mp hEnr
-        have hp0_pos : 0 < P.p0 := by rw [← hff]; exact hpos false false
-        have hp1_pos : 0 < P.p1 := by rw [← hft]; exact hpos false true
-        have hp2_pos : 0 < P.p2 := by rw [← htf]; exact hpos true false
-        have hp12_pos : 0 < P.p12 := by rw [← htt]; exact hpos true true
-        have hp0_ne : P.p0 ≠ 0 := hp0_pos.ne'
+        obtain ⟨hpos, -, hα1⟩ := hIff.mp hEnr
+        obtain ⟨hp0_pos, hp1_pos, hp2_pos, hp12_pos⟩ := hcell_pos hpos
         have hp1_ne : P.p1 ≠ 0 := hp1_pos.ne'
         have hp2_ne : P.p2 ≠ 0 := hp2_pos.ne'
-        have hp12_ne : P.p12 ≠ 0 := hp12_pos.ne'
-        have hα1 : α₁ =
-            Real.log (P.p12 * P.p0 / (P.p1 * P.p2)) := by
-          rw [hff] at hα1'
-          exact hα1'
+        rw [hff] at hα1
         obtain ⟨hmf_pos, hcond_f⟩ := hEnr false
         obtain ⟨hmt_pos, hcond_t⟩ := hEnr true
         have hcond_f' : conditionalComplex P false =
@@ -571,11 +499,9 @@ public theorem enrichment_parameterization (P : ColocPrior Unit) (α₀ α₁ : 
               complexMass P false) = Real.log (P.p1 / P.p0) := by
             rw [hq0_eq]
             exact logOdds_add_ratio _ _ hp1_pos hp0_pos
-          rw [hlog1, hlog0, hα1]
-          rw [← Real.log_div (div_ne_zero hp12_ne hp2_ne)
-            (div_ne_zero hp1_ne hp0_ne)]
-          congr 1
-          field_simp
+          rw [hlog1, hlog0, hα1,
+            log_div_sub_log_div P.p12 P.p2 P.p1 P.p0 hp12_pos hp2_pos hp1_pos hp0_pos,
+            mul_comm P.p2 P.p1]
         · constructor
           · intro hα1z
             have hodds : P.p0 * P.p12 = P.p1 * P.p2 :=

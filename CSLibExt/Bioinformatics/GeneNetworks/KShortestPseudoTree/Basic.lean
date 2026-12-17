@@ -196,6 +196,25 @@ theorem IsSimplePath.take {P : List V} (h : IsSimplePath G s a P) {i : ℕ} (hi 
     IsSimplePath G s P[i] (P.take (i + 1)) :=
   ⟨h.1.take hi, h.2.sublist (List.take_sublist _ _)⟩
 
+/-- For a simple path `P` from `s` to `a` and an index `i < P.length`, the suffix `P.drop i` is a
+simple path from `P[i]` to `a`. -/
+private theorem IsSimplePath.drop {P : List V} (h : IsSimplePath G s a P) {i : ℕ} (hi : i < P.length) :
+    IsSimplePath G P[i] a (P.drop i) :=
+  ⟨h.1.drop hi, h.2.sublist (List.drop_sublist _ _)⟩
+
+/-- Joining simple paths at a shared vertex: if `A ++ [b]` is a simple path from `s` to `b`,
+`b :: R` is a simple path from `b` to `a`, and no vertex of `A` lies on `R`, then `A ++ b :: R` is
+a simple path from `s` to `a`. -/
+private theorem IsSimplePath.append_cons {A R : List V} {b : V} (hA : IsSimplePath G s b (A ++ [b]))
+    (hR : IsSimplePath G b a (b :: R)) (hdisj : ∀ x ∈ A, x ∉ R) :
+    IsSimplePath G s a (A ++ b :: R) := by
+  refine ⟨by simpa [List.append_assoc, List.singleton_append] using hA.1.append_tail hR.1, ?_⟩
+  rw [← List.singleton_append, ← List.append_assoc]
+  refine List.Nodup.append hA.nodup hR.nodup.of_cons fun x hx hxR => ?_
+  rcases List.mem_append.mp hx with hxA | hxb
+  · exact hdisj x hxA hxR
+  · exact hR.nodup.notMem (List.eq_of_mem_singleton hxb ▸ hxR)
+
 theorem IsSimplePath.eq_singleton {p : List V} (h : IsSimplePath G s s p) : p = [s] := by
   obtain ⟨h1, h2, -, h4⟩ := isSimplePath_iff.mp h
   obtain ⟨t, rfl⟩ : ∃ t, p = s :: t := by
@@ -581,17 +600,6 @@ theorem exists_mem_drop_or_exists_prefix_mem_topPaths_of_isDummyNode {a : V} {P 
     rwa [hP1s.getLast?_eq hb] at hbtop
   have hlt : pathLength d Q < pathLength d (P.take (i + 1)) :=
     pathLength_lt_of_mem_topPaths hQ (mem_simplePaths.mpr hP1s) hP1
-  -- The dummy node is not the last vertex of `P`.
-  have hi' : i + 1 < P.length := by
-    by_contra h
-    have hlen : i + 1 = P.length := by omega
-    have htake : P.take (i + 1) = P := by rw [hlen, List.take_length]
-    have hlast : P[i] = a := by
-      have := hP1s.getLast?_eq_some
-      rw [htake, hPs.getLast?_eq_some] at this
-      exact (Option.some_injective _ this).symm
-    rw [htake, hlast] at hP1
-    exact hP1 hP
   -- The vertex `B` does not occur again on `P` after position `i`.
   have hBnot : P[i] ∉ P.drop (i + 1) := by
     have hnd := hPs.nodup
@@ -608,29 +616,10 @@ theorem exists_mem_drop_or_exists_prefix_mem_topPaths_of_isDummyNode {a : V} {P 
   have hdrop : P.drop i = P[i] :: P.drop (i + 1) := List.drop_eq_getElem_cons hi
   refine ⟨Q ++ P.drop (i + 1), ?_, List.prefix_append _ _⟩
   have hRs : IsSimplePath G s a (Q ++ P.drop (i + 1)) := by
-    refine isSimplePath_iff.mpr ⟨?_, ?_, ?_, ?_⟩
-    · rw [List.head?_append_of_ne_nil _ hQs.ne_nil]
-      exact hQs.head?_eq
-    · have hne : P.drop (i + 1) ≠ [] := by
-        rw [Ne, List.drop_eq_nil_iff]
-        omega
-      rw [List.getLast?_append_of_ne_nil _ hne, List.getLast?_drop]
-      split_ifs with h
-      · omega
-      · exact hPs.getLast?_eq_some
-    · have hc1 : (Q' ++ [P[i]]).IsChain G.Adj := hQ' ▸ hQs.isChain
-      have hc2 : ([P[i]] ++ P.drop (i + 1)).IsChain G.Adj := by
-        rw [List.singleton_append, ← hdrop]
-        exact hPs.isChain.drop i
-      rw [hQ', List.append_assoc]
-      have := hc1.append_overlap hc2 (List.cons_ne_nil _ _)
-      rwa [List.append_assoc] at this
-    · rw [List.nodup_append]
-      refine ⟨hQs.nodup, hPs.nodup.sublist (List.drop_sublist _ _), ?_⟩
-      intro x hxQ y hy hxy
-      subst hxy
-      have hxB : x ≠ P[i] := fun h => hBnot (h ▸ hy)
-      exact hmeet x hxQ hxB (hdrop ▸ List.mem_cons_of_mem _ hy)
+    rw [hQ', List.append_assoc, List.singleton_append]
+    refine (hQ' ▸ hQs).append_cons (hdrop ▸ hPs.drop hi) fun x hx hxP => ?_
+    have hxB : x ≠ P[i] := fun h => hBnot (h ▸ hxP)
+    exact hmeet x (hQ' ▸ List.mem_append_left _ hx) hxB (hdrop ▸ List.mem_cons_of_mem _ hxP)
   refine mem_topPaths_of_pathLength_le (mem_simplePaths.mpr hRs) hP ?_
   have hsplitP := pathLength_eq_take_add_drop d P hi
   have hsplitR : pathLength d (Q ++ P.drop (i + 1)) = pathLength d Q + pathLength d (P.drop i) := by
@@ -777,38 +766,18 @@ theorem take_mem_topPaths_one (hd : ∀ u v, G.Adj u v → 0 ≤ d u v) {a : V} 
   have hQtake : Q.take (j + 1) = Q.take j ++ [Q[j]] := by
     rw [List.take_add_one, List.getElem?_eq_getElem hj]
     rfl
-  have hP2s : P2.IsChain G.Adj ∧ P2.Nodup :=
-    ⟨hPs.isChain.drop i, hPs.nodup.sublist (List.drop_sublist _ _)⟩
+  have hP2s : IsSimplePath G P[i] a P2 := hPs.drop hi
+  have hP2ts : IsSimplePath G Q[j] a (P2.drop t) := by
+    have := hP2s.drop ht
+    rwa [List.getElem_idxOf] at this
   have hRs : IsSimplePath G s a (Q.take j ++ P2.drop t) := by
-    refine isSimplePath_iff.mpr ⟨?_, ?_, ?_, ?_⟩
-    · rw [hP2t, ← List.singleton_append, ← List.append_assoc, ← hQtake,
-        List.head?_append_of_ne_nil]
-      · simp [List.head?_take, hQs.head?_eq]
-      · simp only [ne_eq, List.take_eq_nil_iff, Nat.add_one_ne_zero, false_or]
-        exact hQs.ne_nil
-    · rw [List.getLast?_append_of_ne_nil _ (by rw [hP2t]; exact List.cons_ne_nil _ _),
-        List.getLast?_drop]
-      split_ifs with h
-      · omega
-      · rw [hP2, List.getLast?_drop]
-        split_ifs with h'
-        · omega
-        · exact hPs.getLast?_eq_some
-    · have hc1 : (Q.take j ++ [Q[j]]).IsChain G.Adj := hQtake ▸ hQs.isChain.take (j + 1)
-      have hc2 : ([Q[j]] ++ P2.drop (t + 1)).IsChain G.Adj := by
-        rw [List.singleton_append, ← hP2t]
-        exact hP2s.1.drop t
-      rw [hP2t, ← List.singleton_append, ← List.append_assoc]
-      exact hc1.append_overlap hc2 (List.cons_ne_nil _ _)
-    · rw [List.nodup_append]
-      refine ⟨hQs.nodup.sublist (List.take_sublist _ _),
-        hP2s.2.sublist (List.drop_sublist _ _), ?_⟩
-      intro x hx y hy hxy
-      subst hxy
-      exact hbefore x hx (List.mem_of_mem_drop hy)
+    rw [hP2t] at hP2ts ⊢
+    exact (hQtake ▸ hQs.take hj).append_cons hP2ts fun x hx hxP =>
+      hbefore x hx (List.mem_of_mem_drop hxP)
   have hRlen : pathLength d (Q.take j ++ P2.drop t) ≤ pathLength d Q + pathLength d P2 := by
     rw [hP2t, pathLength_append_cons, ← hQtake, ← hP2t]
-    exact add_le_add (pathLength_take_le hd hQs.isChain hj) (pathLength_drop_le hd hP2s.1 ht)
+    exact add_le_add (pathLength_take_le hd hQs.isChain hj)
+      (pathLength_drop_le hd hP2s.isChain ht)
   have hsplit := pathLength_eq_take_add_drop d P hi
   have hmin := (mem_topPaths_one.mp hP).2 _ (mem_simplePaths.mpr hRs)
   rw [← hP2] at hsplit
