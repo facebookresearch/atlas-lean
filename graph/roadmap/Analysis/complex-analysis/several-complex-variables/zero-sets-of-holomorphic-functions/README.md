@@ -26,3 +26,7 @@
 ## Local holomorphic graphs
 
 - [A holomorphic zero set as a graph in prescribed coordinates](a-holomorphic-zero-set-as-a-graph-in-prescribed-coordinates.md)
+
+## Removable singularities
+
+- [Removable singularities on a holomorphic zero set](removable-zero-set/README.md)
