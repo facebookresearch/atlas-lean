@@ -68,7 +68,8 @@ inside the statement that uses it.
 - C. Collot, T. Ghoul, N. Masmoudi and V. T. Nguyen, *Refined description and stability for
   singular solutions of the 2D Keller–Segel system*, Comm. Pure Appl. Math. 75 (2022).
 - S. Douady and Y. Couder, *Phyllotaxis as a dynamical self organizing process I–III*,
-  J. Theor. Biol. 178 (1996), 255–312 (Part I not read; unverified).
+  J. Theor. Biol. 178 (1996), 255–312: Part II, 275–294, and Part III, 295–312; Part I,
+  255–274 (not read; unverified).
 - P. Atela, C. Golé and S. Hotton, *A dynamical system for plant pattern formation: a rigorous
   analysis*, J. Nonlinear Sci. 12 (2002), 641–676.
 - M. A. Biot, *Surface instability of rubber in compression*, Appl. Sci. Res. A 12 (1963),
@@ -135,19 +136,21 @@ $u, v : \mathbb R^2 \times \mathbb R \to \mathbb R$ such that:
    $R_C(t)^2\,u(R_C(t)\,y, t) \to U(y)$ as $t \to T^-$, for every $y \in \mathbb R^2$.
 
 Source: P. Raphaël and R. Schweyer, *On the stability of critical chemotactic aggregation*,
-Math. Ann. 359 (2014), 267–377, Theorem 1.1 (radial data of mass slightly above $8\pi$ that blow
-up in finite time with the soliton profile, at a scale equal to
-$\sqrt{T - t}\,\exp(-\sqrt{|\ln(T - t)|/2})$ up to a bounded factor); C. Collot, T. Ghoul,
-N. Masmoudi and V. T. Nguyen, *Refined description and stability for singular solutions of the
-2D Keller–Segel system*, Comm. Pure Appl. Math. 75 (2022), Theorem 1.1 (blow-up with the
-soliton profile at the scale law (12), asymptotic to $R_C$ for an explicit constant $C$). The
-collapse of radial solutions to a Dirac mass at the origin goes back to M. A. Herrero and
-J. J. L. Velázquez, *Singularity patterns in a chemotaxis model*, Math. Ann. 306 (1996),
-583–623, Theorem 1 (not read; unverified), and *A blow-up mechanism for a chemotaxis model*,
-Ann. Sc. Norm. Super. Pisa Cl. Sci. (4) 24 (1997), 633–683, Theorem 1.1, both in a disk with
-Neumann boundary conditions, the first with an elliptic and the second with a parabolic
-equation for the chemical. The precise classical-solution conditions of item 2 are formulated
-here; the credits do not cover them in this form. -/
+Math. Ann. 359 (2014), 267–377, Theorem 1.1, numbered as in the authors' 2012 submitted
+manuscript (radial data of mass slightly above $8\pi$ that blow up in finite time with the
+soliton profile, at a scale equal to $\sqrt{T - t}\,\exp(-\sqrt{|\ln(T - t)|/2})$ up to a
+bounded factor); C. Collot, T. Ghoul, N. Masmoudi and V. T. Nguyen, *Refined description and
+stability for singular solutions of the 2D Keller–Segel system*, Comm. Pure Appl. Math. 75
+(2022), Theorem 1.1 and the scale law (12), numbered as in arXiv:1912.00721v3 (blow-up with the
+soliton profile at a scale asymptotic to $R_C$ for an explicit constant $C$). The collapse of
+radial solutions to a Dirac mass at the origin goes back to M. A. Herrero and
+J. J. L. Velázquez, *A blow-up mechanism for a chemotaxis model*, Ann. Sc. Norm. Super. Pisa
+Cl. Sci. (4) 24 (1997), 633–683, Theorem 1.1, in a disk with Neumann boundary conditions and a
+parabolic equation for the chemical, and, as stated in the 1997 paper, Section 1, to their
+earlier paper *Singularity patterns in a chemotaxis model*, Math. Ann. 306 (1996), 583–623,
+Theorem 1 (not read; unverified), for the elliptic case in a disk. The precise
+classical-solution conditions of item 2 are formulated here; the credits do not cover them in
+this form. -/
 theorem_wanted chemotactic_collapse_blowup_profile :
     let U : Plane → ℝ := fun y => 8 / (1 + ‖y‖ ^ 2) ^ 2
     let R : ℝ → ℝ → ℝ → ℝ := fun C T t =>
@@ -184,9 +187,10 @@ opposite sides of $0$.
 Source: P. Atela, C. Golé and S. Hotton, *A dynamical system for plant pattern formation: a
 rigorous analysis*, J. Nonlinear Sci. 12 (2002), 641–676, Section 4.1 (canonical bases of a
 helical lattice, opposed bases and rhombic canonical bases, with parastichy numbers $m$ and
-$n$) and Section 5.3 (opposed rhombic lattices). Atela, Golé and Hotton also take the
-circumference to be $1$; the formulation by squared distances from the rim point $0$ and the
-rounding convention at half-integers are chosen here. -/
+$n$) and Section 5.3 (opposed rhombic lattices), numbered as in the authors' version dated
+1 July 2002. Atela, Golé and Hotton also take the circumference to be $1$; the formulation by
+squared distances from the rim point $0$ and the rounding convention at half-integers are
+chosen here. -/
 def IsOpposedRhombic (d h : ℝ) (m n : ℕ) : Prop :=
   let offset : ℝ → ℝ := fun θ => θ - round θ
   let sqDist : ℝ → ℕ → ℝ := fun θ j =>
@@ -233,12 +237,13 @@ rigorous analysis*, J. Nonlinear Sci. 12 (2002), 641–676, Theorem 3 in Section
 conditions (p1)–(p3) stated after it (the fixed points form branches of rhombic lattices with
 opposed parastichy bases, and the two Fibonacci branches converge to the divergences $\tau$ and
 $1 - \tau = \varphi^{-2}$, where $\tau = (\sqrt5 - 1)/2$), and Proposition 5.4 (the Fibonacci
-rule: as the rise decreases, a parastichy pair $(m, n)$ with $m > n$ passes to $(m, m + n)$);
-S. Douady and Y. Couder, *Phyllotaxis as a dynamical self organizing process I–III*, J. Theor.
-Biol. 178 (1996), 255–312, Part I, Fig. 4 (not read; unverified), for the main branch of the
-numerically computed divergence diagram. The credits do not cover the explicit values
-$h_3 = \sqrt{3}/14$ and $D(h_3) = 5/14$, and the measurement of distances from the rim point
-$0$ is chosen here. -/
+rule: as the rise decreases, a parastichy pair $(m, n)$ with $m > n$ passes to $(m, m + n)$),
+all numbered as in the authors' version dated 1 July 2002; S. Douady and Y. Couder,
+*Phyllotaxis as a dynamical self organizing process I–III*, J. Theor. Biol. 178 (1996),
+255–312, Part I, Fig. 4 (not read; unverified), as cited in Part II, Section 3, which refers to
+that figure for the main branch of the divergence diagram. The credits do not cover the
+explicit values $h_3 = \sqrt{3}/14$ and $D(h_3) = 5/14$, and the measurement of distances from
+the rim point $0$ is chosen here. -/
 theorem_wanted fibonacci_phyllotaxis_branch :
     let offset : ℝ → ℝ := fun θ => θ - round θ
     let sqDist : ℝ → ℝ → ℝ → ℕ → ℝ := fun d h θ j =>
@@ -370,7 +375,8 @@ Source: M. J. Ward and J. Wei, *Hopf bifurcations and oscillatory instabilities 
 solutions for the one-dimensional Gierer–Meinhardt model*, J. Nonlinear Sci. 13 (2003),
 209–264, Section 2, equation (2.2) (the unique positive solution on the line of
 $w'' - w + w^p = 0$ that tends to $0$ at infinity), and Appendix B (its explicit form for
-$p = 2$). The credits do not cover the integral normalization $\int w = \int w^2 = 6$. -/
+$p = 2$), numbered as in the authors' preprint. The credits do not cover the integral
+normalization $\int w = \int w^2 = 6$. -/
 theorem_wanted gierer_meinhardt_ground_state :
     let w : ℝ → ℝ := fun y => 3 / 2 * (Real.cosh (y / 2))⁻¹ ^ 2
     let w' : ℝ → ℝ := fun y => -(3 / 2) * Real.tanh (y / 2) * (Real.cosh (y / 2))⁻¹ ^ 2
@@ -401,14 +407,15 @@ pulse-splitting thresholds are not asserted.
 
 Source: M. J. Ward and J. Wei, *Hopf bifurcations and oscillatory instabilities of spike
 solutions for the one-dimensional Gierer–Meinhardt model*, J. Nonlinear Sci. 13 (2003),
-209–264, Section 2, Theorem 2.4, with the exponents $p = m = 2$ and $\alpha_0 = \gamma$ (for
-$\gamma > 0$, an eigenvalue $\nu \ne 0$ of largest real part has $\operatorname{Re}\nu > 0$ if
-$\gamma < 1$ and $\operatorname{Re}\nu < 0$ if $\gamma > 1$); J. Wei, *On single interior spike
-solutions of the Gierer–Meinhardt system: uniqueness and spectrum estimates*, European J. Appl.
-Math. 10 (1999), 353–378, Theorem 1.4 and Lemma A (not read; unverified), where Ward and Wei
-place the proof of the case $\gamma > 1$. The credits do not cover item 2 for $\gamma \le 0$,
-the reality of its eigenvalue, or the description of the eigenvalue $0$ in item 1, and the
-regularity and square-integrability conditions on the eigenfunctions are formulated here. -/
+209–264, Section 2, Theorem 2.4, numbered as in the authors' preprint, with the exponents
+$p = m = 2$ and $\alpha_0 = \gamma$ (for $\gamma > 0$, an eigenvalue $\nu \ne 0$ of largest
+real part has $\operatorname{Re}\nu > 0$ if $\gamma < 1$ and $\operatorname{Re}\nu < 0$ if
+$\gamma > 1$); J. Wei, *On single interior spike solutions of the Gierer–Meinhardt system:
+uniqueness and spectrum estimates*, European J. Appl. Math. 10 (1999), 353–378, Theorem 1.4
+and Lemma A (not read; unverified), as cited in Ward and Wei, proof of Theorem 2.4, for the
+case $\gamma > 1$. The credits do not cover item 2 for $\gamma \le 0$, the reality of its
+eigenvalue, or the description of the eigenvalue $0$ in item 1, and the regularity and
+square-integrability conditions on the eigenfunctions are formulated here. -/
 theorem_wanted gierer_meinhardt_nonlocal_eigenvalue (γ : ℝ) :
     let w : ℝ → ℝ := fun y => 3 / 2 * (Real.cosh (y / 2))⁻¹ ^ 2
     let w' : ℝ → ℝ := fun y => -(3 / 2) * Real.tanh (y / 2) * (Real.cosh (y / 2))⁻¹ ^ 2
@@ -472,9 +479,11 @@ $t$ and $x$,
   $S = \mu\partial_x\partial_t u + E\partial_x u - E\beta\partial_x^3 u + T_n n + T_\rho\rho$,
 
 where each $\partial_t$ is the derivative in $t$ with $x$ fixed, each $\partial_x$ the
-derivative in $x$ with $t$ fixed, and a derivative that does not exist is taken as $0$. This
-model has a normal-mode solution $n = Ne^{\sigma t}\cos(kx)$, $\rho = Re^{\sigma t}\cos(kx)$,
-$u = Ue^{\sigma t}\sin(kx)$ with real amplitudes $(N, R, U) \ne (0, 0, 0)$ if and only if
+derivative in $x$ with $t$ fixed, and a derivative that does not exist is taken as $0$. Murray
+(*Mathematical Biology II*, Chapter 6, Section 6.3; not read; unverified) gives the following
+dispersion relation for this model: it has a normal-mode solution $n = Ne^{\sigma t}\cos(kx)$,
+$\rho = Re^{\sigma t}\cos(kx)$, $u = Ue^{\sigma t}\sin(kx)$ with real amplitudes
+$(N, R, U) \ne (0, 0, 0)$ if and only if
 $A(\sigma + Dk^2) - n_0T_nk^2(\sigma + \alpha\rho_0k^2) = 0$, where
 $A = \mu k^2\sigma + Ek^2 + E\beta k^4 + s\rho_0 - \rho_0T_\rho k^2$.
 
@@ -515,6 +524,10 @@ $A(k, \sigma) = \mu k^2\sigma + Ek^2 + E\beta k^4 + s\rho_0 - \rho_0T_\rho k^2$.
    $k_\pm = \sqrt{((\tau' - E) \pm \sqrt{\Delta})/(2E\beta)}$,
    we have $\Delta > 0$ and $0 < k_- < k_+$, and the wavenumbers $k > 0$ having a growth rate
    $\sigma > 0$ with $P(k, \sigma) = 0$ are exactly those with $k_- < k < k_+$.
+
+Murray (*Mathematical Biology II*, Chapter 6, Sections 6.3–6.4; not read; unverified) derives
+the threshold and the band in items 2 and 3 for this model, and those two items are stated here
+as Murray's claim.
 
 Source: J. D. Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*,
 3rd ed., Springer, 2003, https://doi.org/10.1007/b98869, Chapter 6, Sections 6.3–6.4
