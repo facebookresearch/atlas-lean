@@ -16,11 +16,11 @@ This page records the cited research question and asserts no theorem or present-
 
 ## Expansion
 
-- Define $\mathrm{opt}(n,s)$ as the value of the $s$-round sign-preservation game with reuse on $n$ cells: in each round Player-P may stop or point at an empty cell $j$; Player-L may then remove any $-$ signs left of $j$ and any $+$ signs right of $j$, and places $+$ or $-$ in cell $j$; Player-P maximizes and Player-L minimizes the expected number of signs left at the end (Dagan, Daskalakis, Fishelson, Golowich, Kleinberg and Okoroafor, 2026, §2.2).
-- Prove that if $\mathrm{opt}(n,n)=O(n^{1-\varepsilon})$ for some $\varepsilon>0$, some forecaster guarantees expected calibration error $O(T^{2/3-\varepsilon/18})$ (Dagan, Daskalakis, Fishelson, Golowich, Kleinberg and Okoroafor, 2026, Theorem 1.2).
-- Prove that if $\mathrm{opt}(n,n^\alpha)=\Omega(n^\beta)$ for constants $\alpha,\beta>0$, some adversary forces expected calibration error $\tilde\Omega(T^{(\beta+1)/(\alpha+2)})$ (Dagan, Daskalakis, Fishelson, Golowich, Kleinberg and Okoroafor, 2026, Theorem 1.2).
-- Prove that $\mathrm{opt}(n,n)=O(n^{1-\varepsilon})$ for some $\varepsilon>0$ (Dagan, Daskalakis, Fishelson, Golowich, Kleinberg and Okoroafor, 2026, Theorem 1.3).
-- Prove that some oblivious adversary forces every forecaster to expected calibration error $\Omega(T^{0.54389})$ (Dagan, Daskalakis, Fishelson, Golowich, Kleinberg and Okoroafor, 2026, Theorem 1.4).
+- Define $\mathrm{opt}(n,s)$ as the value of the $s$-round sign-preservation game with reuse on $n$ cells: in each round Player-P may stop or point at an empty cell $j$; Player-L may then remove any $-$ signs left of $j$ and any $+$ signs right of $j$, and places $+$ or $-$ in cell $j$; Player-P maximizes and Player-L minimizes the expected number of signs left at the end (Dagan, Daskalakis, Fishelson, Golowich, Kleinberg and Okoroafor, 2026, arXiv:2406.13668v4, §2.2).
+- Prove that if $\mathrm{opt}(n,n)=O(n^{1-\varepsilon})$ for some $\varepsilon>0$, some forecaster guarantees expected calibration error $O(T^{2/3-\varepsilon/18})$ (Dagan, Daskalakis, Fishelson, Golowich, Kleinberg and Okoroafor, 2026, arXiv:2406.13668v4, Theorem 1.2).
+- Prove that if $\mathrm{opt}(n,n^\alpha)=\Omega(n^\beta)$ for constants $\alpha,\beta>0$, some adversary forces expected calibration error $\tilde\Omega(T^{(\beta+1)/(\alpha+2)})$ (Dagan, Daskalakis, Fishelson, Golowich, Kleinberg and Okoroafor, 2026, arXiv:2406.13668v4, Theorem 1.2).
+- Prove that $\mathrm{opt}(n,n)=O(n^{1-\varepsilon})$ for some $\varepsilon>0$ (Dagan, Daskalakis, Fishelson, Golowich, Kleinberg and Okoroafor, 2026, arXiv:2406.13668v4, Theorem 1.3).
+- Prove that some oblivious adversary forces every forecaster to expected calibration error $\Omega(T^{0.54389})$ (Dagan, Daskalakis, Fishelson, Golowich, Kleinberg and Okoroafor, 2026, arXiv:2406.13668v4, Theorem 1.4).
 
 ## Sources
 
