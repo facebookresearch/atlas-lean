@@ -69,6 +69,17 @@ private theorem no_pos_root_of_nonneg (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀)
   have hpos : 0 < b₀ * x ^ 2 + b₁ * x + b₂ := by linarith
   linarith
 
+/-- With `b₀ ≠ 0` and positive discriminant, there is `s > 0` with
+`s ^ 2 = discrim b₀ b₁ b₂`, and the roots of `b₀ * x ^ 2 + b₁ * x + b₂` are exactly
+`(-b₁ + s) / (2 * b₀)` and `(-b₁ - s) / (2 * b₀)`. -/
+private theorem roots_of_discrim_pos (b₀ b₁ b₂ : ℝ) (hb₀ : b₀ ≠ 0)
+    (hΔ : 0 < discrim b₀ b₁ b₂) :
+    ∃ s : ℝ, 0 < s ∧ s ^ 2 = discrim b₀ b₁ b₂ ∧ ∀ x : ℝ, b₀ * x ^ 2 + b₁ * x + b₂ = 0 ↔
+      x = (-b₁ + s) / (2 * b₀) ∨ x = (-b₁ - s) / (2 * b₀) := by
+  refine ⟨√(discrim b₀ b₁ b₂), Real.sqrt_pos.mpr hΔ, Real.sq_sqrt hΔ.le, fun x => ?_⟩
+  rw [pow_two]
+  exact quadratic_eq_zero_iff hb₀ (Real.mul_self_sqrt hΔ.le).symm x
+
 /-- With `b₀ > 0` and `b₂ < 0`, there is exactly one positive root. -/
 private theorem unique_pos_root_of_neg (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀)
     (hb₂ : b₂ < 0) :
@@ -79,25 +90,16 @@ private theorem unique_pos_root_of_neg (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀)
     mul_neg_of_pos_of_neg (mul_pos (by norm_num) hb₀) hb₂
   have hΔgt : b₁ ^ 2 < discrim b₀ b₁ b₂ := by unfold discrim; linarith
   have hΔ : 0 < discrim b₀ b₁ b₂ := lt_of_le_of_lt (sq_nonneg b₁) hΔgt
-  set s := √(discrim b₀ b₁ b₂) with hs_def
-  have hs2 : discrim b₀ b₁ b₂ = s * s := (Real.mul_self_sqrt hΔ.le).symm
-  have hs_pos : 0 < s := Real.sqrt_pos.mpr hΔ
-  have hsq : b₁ ^ 2 < s ^ 2 := by
-    rw [hs_def, Real.sq_sqrt hΔ.le]; exact hΔgt
+  obtain ⟨s, hs_pos, hs2, hsol⟩ := roots_of_discrim_pos b₀ b₁ b₂ hb₀' hΔ
+  have hsq : b₁ ^ 2 < s ^ 2 := hs2 ▸ hΔgt
   have habs : |b₁| < s := abs_lt_of_sq_lt_sq hsq hs_pos.le
   obtain ⟨hlo, hhi⟩ := abs_lt.mp habs
   have hpos_num : 0 < -b₁ + s := by linarith
   have hneg_num : -b₁ - s < 0 := by linarith
   have hden : 0 < 2 * b₀ := by positivity
-  have hsol : ∀ x : ℝ, b₀ * (x * x) + b₁ * x + b₂ = 0 ↔
-      x = (-b₁ + s) / (2 * b₀) ∨ x = (-b₁ - s) / (2 * b₀) :=
-    fun x => quadratic_eq_zero_iff hb₀' hs2 x
-  refine ⟨(-b₁ + s) / (2 * b₀), div_pos hpos_num hden, ?_, ?_⟩
-  · have h := (hsol _).mpr (Or.inl rfl)
-    simpa [pow_two] using h
+  refine ⟨(-b₁ + s) / (2 * b₀), div_pos hpos_num hden, (hsol _).mpr (Or.inl rfl), ?_⟩
   · intro x hx0 hx
-    have hx' : b₀ * (x * x) + b₁ * x + b₂ = 0 := by simpa [pow_two] using hx
-    rcases (hsol x).mp hx' with hpos_root | hneg_root
+    rcases (hsol x).mp hx with hpos_root | hneg_root
     · exact hpos_root
     · exfalso
       have hlt : (-b₁ - s) / (2 * b₀) < 0 :=
@@ -151,11 +153,9 @@ private theorem two_pos_roots (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀) (hb₂ :
       ∀ x : ℝ, 0 < x → b₀ * x ^ 2 + b₁ * x + b₂ = 0 → x = x1 ∨ x = x2 := by
   have hb₀' : b₀ ≠ 0 := ne_of_gt hb₀
   have h4 : 0 < 4 * b₀ * b₂ := by positivity
-  set s := √(discrim b₀ b₁ b₂) with hs_def
-  have hs2 : discrim b₀ b₁ b₂ = s * s := (Real.mul_self_sqrt hΔ.le).symm
-  have hs_pos : 0 < s := Real.sqrt_pos.mpr hΔ
+  obtain ⟨s, hs_pos, hs2, hsol⟩ := roots_of_discrim_pos b₀ b₁ b₂ hb₀' hΔ
   have hsq : s ^ 2 < (-b₁) ^ 2 := by
-    rw [hs_def, Real.sq_sqrt hΔ.le]
+    rw [hs2]
     have hnb : (-b₁) ^ 2 = b₁ ^ 2 := by ring
     rw [hnb]
     unfold discrim
@@ -164,9 +164,6 @@ private theorem two_pos_roots (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀) (hb₂ :
   have hden : 0 < 2 * b₀ := by positivity
   have hnum1 : 0 < -b₁ + s := add_pos (neg_pos.mpr hb₁) hs_pos
   have hnum2 : 0 < -b₁ - s := by linarith
-  have hsol : ∀ x : ℝ, b₀ * (x * x) + b₁ * x + b₂ = 0 ↔
-      x = (-b₁ + s) / (2 * b₀) ∨ x = (-b₁ - s) / (2 * b₀) :=
-    fun x => quadratic_eq_zero_iff hb₀' hs2 x
   have hx1 : 0 < (-b₁ + s) / (2 * b₀) := div_pos hnum1 hden
   have hx2 : 0 < (-b₁ - s) / (2 * b₀) := div_pos hnum2 hden
   have hne : (-b₁ + s) / (2 * b₀) ≠ (-b₁ - s) / (2 * b₀) := by
@@ -177,14 +174,8 @@ private theorem two_pos_roots (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀) (hb₂ :
     rcases mul_eq_zero.mp hcon2 with hs0 | h2b0
     · exact absurd hs0 hs_pos.ne'
     · exact absurd h2b0 h2b
-  refine ⟨(-b₁ + s) / (2 * b₀), (-b₁ - s) / (2 * b₀), hne, hx1, ?_, hx2, ?_, ?_⟩
-  · have h := (hsol _).mpr (Or.inl rfl)
-    simpa [pow_two] using h
-  · have h := (hsol _).mpr (Or.inr rfl)
-    simpa [pow_two] using h
-  · intro x _ hx
-    have hx' : b₀ * (x * x) + b₁ * x + b₂ = 0 := by simpa [pow_two] using hx
-    exact (hsol x).mp hx'
+  refine ⟨(-b₁ + s) / (2 * b₀), (-b₁ - s) / (2 * b₀), hne, hx1, (hsol _).mpr (Or.inl rfl),
+    hx2, (hsol _).mpr (Or.inr rfl), fun x _ hx => (hsol x).mp hx⟩
 
 /-- Outside the one- and two-equilibrium cases, there is no positive root. -/
 private theorem no_pos_root_of_neg_class (b₀ b₁ b₂ : ℝ) (hb₀ : 0 < b₀)
@@ -220,6 +211,30 @@ private theorem encard_zero_of_no_pos_root {E : Type*} {equilibrium : E → Prop
   obtain ⟨heq, hpos⟩ := he
   exact hN _ hpos (hquadratic e heq hpos)
 
+/-- If `force` maps the endemic equilibria bijectively onto the positive roots of
+`b₀ * x ^ 2 + b₁ * x + b₂`, both sets have the same cardinality. -/
+private theorem encard_endemic_eq_encard_pos_roots {E : Type*} {equilibrium : E → Prop}
+    {force : E → ℝ} {b₀ b₁ b₂ : ℝ}
+    (hquadratic : ∀ e, equilibrium e → 0 < force e →
+      b₀ * (force e) ^ 2 + b₁ * force e + b₂ = 0)
+    (hinjective : ∀ e e', equilibrium e → 0 < force e → equilibrium e' → 0 < force e' →
+      force e = force e' → e = e')
+    (hsurjective : ∀ x : ℝ, 0 < x → b₀ * x ^ 2 + b₁ * x + b₂ = 0 →
+      ∃ e, equilibrium e ∧ force e = x) :
+    {e | equilibrium e ∧ 0 < force e}.encard =
+      {x : ℝ | 0 < x ∧ b₀ * x ^ 2 + b₁ * x + b₂ = 0}.encard := by
+  have hinj : Set.InjOn force {e | equilibrium e ∧ 0 < force e} :=
+    fun e he e' he' => hinjective e e' he.1 he.2 he'.1 he'.2
+  rw [← hinj.encard_image]
+  congr 1
+  ext x
+  constructor
+  · rintro ⟨e, ⟨heq, hpos⟩, rfl⟩
+    exact ⟨hpos, hquadratic e heq hpos⟩
+  · rintro ⟨hx, hqx⟩
+    obtain ⟨e, heq, rfl⟩ := hsurjective x hx hqx
+    exact ⟨e, ⟨heq, hx⟩, rfl⟩
+
 /-- With a unique positive root, there is exactly one endemic equilibrium. -/
 private theorem encard_one_of_unique_pos_root {E : Type*} {equilibrium : E → Prop}
     {force : E → ℝ} {b₀ b₁ b₂ : ℝ}
@@ -233,20 +248,10 @@ private theorem encard_one_of_unique_pos_root {E : Type*} {equilibrium : E → P
       ∀ x : ℝ, 0 < x → b₀ * x ^ 2 + b₁ * x + b₂ = 0 → x = x0) :
     {e | equilibrium e ∧ 0 < force e}.encard = 1 := by
   obtain ⟨x0, hx0, hqx0, huniq⟩ := h1
-  obtain ⟨e0, heq0, hfe0⟩ := hsurjective x0 hx0 hqx0
-  have hpos0 : 0 < force e0 := by rw [hfe0]; exact hx0
-  rw [Set.encard_eq_one]
-  refine ⟨e0, ?_⟩
-  ext e
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
-  constructor
-  · intro he
-    obtain ⟨heq, hpos⟩ := he
-    have hfx : force e = x0 := huniq _ hpos (hquadratic e heq hpos)
-    exact hinjective e e0 heq hpos heq0 hpos0 (by rw [hfx, hfe0])
-  · intro heq
-    rw [heq]
-    exact ⟨heq0, hpos0⟩
+  have hroots : {x : ℝ | 0 < x ∧ b₀ * x ^ 2 + b₁ * x + b₂ = 0} = {x0} :=
+    Set.eq_singleton_iff_unique_mem.mpr ⟨⟨hx0, hqx0⟩, fun x hx => huniq x hx.1 hx.2⟩
+  rw [encard_endemic_eq_encard_pos_roots hquadratic hinjective hsurjective, hroots,
+    Set.encard_singleton]
 
 /-- With two positive roots, there are exactly two endemic equilibria. -/
 private theorem encard_two_of_two_pos_roots {E : Type*} {equilibrium : E → Prop}
@@ -262,28 +267,13 @@ private theorem encard_two_of_two_pos_roots {E : Type*} {equilibrium : E → Pro
       ∀ x : ℝ, 0 < x → b₀ * x ^ 2 + b₁ * x + b₂ = 0 → x = x1 ∨ x = x2) :
     {e | equilibrium e ∧ 0 < force e}.encard = 2 := by
   obtain ⟨x1, x2, hne, hx1, hqx1, hx2, hqx2, hcls⟩ := h2
-  obtain ⟨e1, heq1, hfe1⟩ := hsurjective x1 hx1 hqx1
-  obtain ⟨e2, heq2, hfe2⟩ := hsurjective x2 hx2 hqx2
-  have hpos1 : 0 < force e1 := by rw [hfe1]; exact hx1
-  have hpos2 : 0 < force e2 := by rw [hfe2]; exact hx2
-  have hne_e : e1 ≠ e2 := fun hcon => hne (by rw [← hfe1, ← hfe2, hcon])
-  have hset : {e | equilibrium e ∧ 0 < force e} = {e1, e2} := by
-    ext e
-    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
-    constructor
-    · intro he
-      obtain ⟨heq, hpos⟩ := he
-      have hfx := hcls _ hpos (hquadratic e heq hpos)
-      rcases hfx with hfx1 | hfx2
-      · left
-        exact hinjective e e1 heq hpos heq1 hpos1 (by rw [hfx1, hfe1])
-      · right
-        exact hinjective e e2 heq hpos heq2 hpos2 (by rw [hfx2, hfe2])
-    · intro hor
-      rcases hor with rfl | rfl
-      · exact ⟨heq1, hpos1⟩
-      · exact ⟨heq2, hpos2⟩
-  rw [hset, Set.encard_pair hne_e]
+  have hroots : {x : ℝ | 0 < x ∧ b₀ * x ^ 2 + b₁ * x + b₂ = 0} = {x1, x2} := by
+    ext x
+    refine ⟨fun hx => hcls x hx.1 hx.2, ?_⟩
+    rintro (rfl | rfl)
+    exacts [⟨hx1, hqx1⟩, ⟨hx2, hqx2⟩]
+  rw [encard_endemic_eq_encard_pos_roots hquadratic hinjective hsurjective, hroots,
+    Set.encard_pair hne]
 
 /-- At a double root `r`, the quadratic factors as `b₀ * (x - r) ^ 2`. -/
 private theorem factor_of_disc_zero (b₀ b₁ b₂ r : ℝ)

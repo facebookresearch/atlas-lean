@@ -341,6 +341,16 @@ private lemma roots_at {a e B t : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) (ht0 :
   congr 1
   field_simp
 
+/-- For `a > 0` and `c ≥ 0`, the quadratic `a u² + b u + c` has no positive root unless `b < 0`
+and `discrim a b c ≥ 0`. -/
+private lemma setOf_pos_quadratic_eq_zero_eq_empty {a b c : ℝ} (ha : 0 < a) (hc : 0 ≤ c)
+    (h : ¬ (b < 0 ∧ 0 ≤ discrim a b c)) :
+    {u : ℝ | 0 < u ∧ a * u ^ 2 + b * u + c = 0} = ∅ := by
+  refine Set.eq_empty_of_forall_notMem fun u ⟨hu, hq⟩ => h ⟨?_, ?_⟩
+  · nlinarith [mul_pos ha (pow_pos hu 2)]
+  · rw [discrim_eq_sq_of_quadratic_eq_zero (x := u) (by linear_combination hq)]
+    positivity
+
 private lemma roots_above {a e B t m : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) (ht0 : 0 < t)
     (hm : 0 < m) (hgt : (1 - t) ^ 2 < m * a) :
     {u : ℝ | 0 < u ∧ a * u ^ 2 + (m * a + e - 1 - B) * u + m * (e - B) = 0} = ∅ := by
@@ -351,9 +361,7 @@ private lemma roots_above {a e B t m : ℝ} (ha : 0 < a) (ht2 : t ^ 2 = e - B) (
     have hneg : (m * a - (1 - t) ^ 2) * (m * a - (1 + t) ^ 2) < 0 :=
       mul_neg_of_pos_of_neg (by linarith) (by nlinarith)
     linarith
-  refine (Set.ncard_eq_zero (Real.finite_setOf_pos_quadratic_eq_zero ha.ne' _ _)).1 ?_
-  rw [Real.ncard_setOf_pos_quadratic_eq_zero ha, ite_eq_right hc.not_gt, ite_eq_right hc.ne',
-    ite_eq_right (fun hd => hcase ⟨hd.1, hd.2.le⟩), ite_eq_right (fun hd => hcase ⟨hd.1, hd.2.ge⟩)]
+  exact setOf_pos_quadratic_eq_zero_eq_empty ha hc.le hcase
 
 end Family
 
@@ -701,12 +709,9 @@ theorem equilibria_saddleNode {e h δ s : ℝ} (he : 0 < e) (he1 : e < 1) (hh : 
         ite_eq_right (lt_irrefl 0), ite_eq_left rfl, ite_eq_left hb', Nat.cast_one]
     · have hb' : 0 ≤ m * (h + dispersalGain s δ) - 1 := by
         rw [div_le_iff₀ ha] at hle; linarith
-      have hempty : {u : ℝ | 0 < u ∧ (h + dispersalGain s δ) * u ^ 2 +
-          (m * (h + dispersalGain s δ) - 1) * u + 0 = 0} = ∅ := by
-        refine (Set.ncard_eq_zero (Real.finite_setOf_pos_quadratic_eq_zero ha.ne' _ _)).1 ?_
-        rw [Real.ncard_setOf_pos_quadratic_eq_zero ha, ite_eq_right (lt_irrefl 0), ite_eq_left rfl,
-          ite_eq_right (not_lt.2 hb')]
-      rw [positiveEquilibria_eq_image hm hs hδ, hc, hb, hempty, image_empty]
+      rw [positiveEquilibria_eq_image hm hs hδ, hc, hb,
+        setOf_pos_quadratic_eq_zero_eq_empty ha le_rfl (fun h => absurd h.1 (not_lt.2 hb')),
+        image_empty]
   · -- `B < e < 1`.
     intro hBe
     have hEB : 0 < e - dispersalGain s δ := sub_pos.2 hBe
@@ -729,30 +734,26 @@ theorem equilibria_saddleNode {e h δ s : ℝ} (he : 0 < e) (he1 : e < 1) (hh : 
       rw [coef_at ha ht2, ← ht2]
       field_simp
       ring
-    -- The two branches below `m⋆`.
-    set r₁ : ℝ → ℝ := fun m =>
-      (-(m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) -
-        √(discrim (h + dispersalGain s δ) (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
-          (m * (e - dispersalGain s δ)))) / (2 * (h + dispersalGain s δ)) with hr₁
-    set r₂ : ℝ → ℝ := fun m =>
-      (-(m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) +
-        √(discrim (h + dispersalGain s δ) (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
-          (m * (e - dispersalGain s δ)))) / (2 * (h + dispersalGain s δ)) with hr₂
-    have hr₁c : Continuous r₁ := by rw [hr₁]; simp only [discrim]; fun_prop
-    have hr₂c : Continuous r₂ := by rw [hr₂]; simp only [discrim]; fun_prop
-    have hr₁m : r₁ ((1 - t) ^ 2 / (h + dispersalGain s δ)) =
-        t * (1 - t) / (h + dispersalGain s δ) := by
-      simp only [hr₁]
-      rw [disc_at ha ht2, Real.sqrt_zero, sub_zero, coef_at ha ht2]
-      field_simp
-    have hr₂m : r₂ ((1 - t) ^ 2 / (h + dispersalGain s δ)) =
-        t * (1 - t) / (h + dispersalGain s δ) := by
-      simp only [hr₂]
-      rw [disc_at ha ht2, Real.sqrt_zero, add_zero, coef_at ha ht2]
-      field_simp
     -- Facts at `E₃`.
     set u₃ := t * (1 - t) / (h + dispersalGain s δ) with hu₃def
     set mstar := (1 - t) ^ 2 / (h + dispersalGain s δ) with hmstardef
+    -- The two branches `r (-1)` and `r 1` below `m⋆`; both tend to `E₃` as `m → m⋆`.
+    set r : ℝ → ℝ → ℝ := fun σ m =>
+      (-(m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) +
+        σ * √(discrim (h + dispersalGain s δ)
+          (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
+          (m * (e - dispersalGain s δ)))) / (2 * (h + dispersalGain s δ)) with hr
+    have hr_tendsto : ∀ σ, Tendsto (fun m => onLine s δ (r σ m)) (𝓝[<] mstar)
+        (𝓝 ![u₃, (s + δ * u₃) / (s + δ)]) := by
+      intro σ
+      have hrc : Continuous (r σ) := by rw [hr]; simp only [discrim]; fun_prop
+      have hrm : r σ mstar = u₃ := by
+        simp only [hr]
+        rw [disc_at ha ht2, Real.sqrt_zero, mul_zero, add_zero, coef_at ha ht2, hu₃def]
+        field_simp
+      have hc := ((continuous_onLine s δ).comp hrc).tendsto mstar
+      simp only [Function.comp_def, hrm] at hc
+      exact hc.mono_left nhdsWithin_le_nhds
     have hmu₃ : 0 < mstar + u₃ := by positivity
     have hQ₃ : (h + dispersalGain s δ) * u₃ ^ 2 +
         (mstar * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) * u₃ +
@@ -777,60 +778,48 @@ theorem equilibria_saddleNode {e h δ s : ℝ} (he : 0 < e) (he1 : e < 1) (hh : 
         ring
       rw [hlin₃, hQ₃, zero_div, zero_div, add_zero, sub_eq_zero] at key
       exact key
-    refine ⟨mstar, u₃, hmstar, rfl, hu₃, hsq, ⟨fun m => onLine s δ (r₁ m),
-      fun m => onLine s δ (r₂ m), fun m hm hlt => ?_, ?_, ?_⟩, ?_, hdet₃, htr₃, ?_, ?_, ?_, ?_,
-      fun m hlt => ?_⟩
+    refine ⟨mstar, u₃, hmstar, rfl, hu₃, hsq, ⟨fun m => onLine s δ (r (-1) m),
+      fun m => onLine s δ (r 1 m), fun m hm hlt => ?_, hr_tendsto (-1), hr_tendsto 1⟩, ?_, hdet₃,
+      htr₃, ?_, ?_, ?_, ?_, fun m hlt => ?_⟩
     · -- Two positive equilibria, a saddle and a stable node.
       have hma : m * (h + dispersalGain s δ) < (1 - t) ^ 2 := (lt_div_iff₀ ha).1 hlt
-      have hroots := roots_below ha ht2 ht0 ht1 hm hma
+      have hroots : {u : ℝ | 0 < u ∧ (h + dispersalGain s δ) * u ^ 2 +
+          (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) * u +
+            m * (e - dispersalGain s δ) = 0} = {r (-1) m, r 1 m} := by
+        simp only [roots_below ha ht2 ht0 ht1 hm hma, hr, neg_one_mul, one_mul, ← sub_eq_add_neg]
       have hD : 0 < discrim (h + dispersalGain s δ)
           (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
           (m * (e - dispersalGain s δ)) := by
         rw [disc_factor ht2]
         exact mul_pos_of_neg_of_neg (by linarith) (by nlinarith)
       have hsqrt := Real.sqrt_pos.2 hD
-      have hmem₁ : r₁ m ∈ {u : ℝ | 0 < u ∧ (h + dispersalGain s δ) * u ^ 2 +
-          (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) * u +
-            m * (e - dispersalGain s δ) = 0} := by
-        rw [hroots]; exact Or.inl rfl
-      have hmem₂ : r₂ m ∈ {u : ℝ | 0 < u ∧ (h + dispersalGain s δ) * u ^ 2 +
-          (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) * u +
-            m * (e - dispersalGain s δ) = 0} := by
-        rw [hroots]; exact Or.inr rfl
-      have e₁ : 2 * (h + dispersalGain s δ) * r₁ m =
-          -(m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) -
-            √(discrim (h + dispersalGain s δ)
-              (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
-              (m * (e - dispersalGain s δ))) := by
-        simp only [hr₁]; field_simp
-      have e₂ : 2 * (h + dispersalGain s δ) * r₂ m =
+      have hmem : r (-1) m ∈ ({r (-1) m, r 1 m} : Set ℝ) ∧ r 1 m ∈ ({r (-1) m, r 1 m} : Set ℝ) :=
+        ⟨Or.inl rfl, Or.inr rfl⟩
+      rw [← hroots] at hmem
+      obtain ⟨hmem₁, hmem₂⟩ := hmem
+      have hr2a : ∀ σ, 2 * (h + dispersalGain s δ) * r σ m =
           -(m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ) +
-            √(discrim (h + dispersalGain s δ)
+            σ * √(discrim (h + dispersalGain s δ)
               (m * (h + dispersalGain s δ) + e - 1 - dispersalGain s δ)
               (m * (e - dispersalGain s δ))) := by
-        simp only [hr₂]; field_simp
-      have hne : r₁ m ≠ r₂ m := by
+        intro σ; simp only [hr]; field_simp
+      have hne : r (-1) m ≠ r 1 m := by
         intro heq
-        have h2 : 2 * (h + dispersalGain s δ) * r₁ m = 2 * (h + dispersalGain s δ) * r₂ m := by
+        have h2 : 2 * (h + dispersalGain s δ) * r (-1) m =
+            2 * (h + dispersalGain s δ) * r 1 m := by
           rw [heq]
-        rw [e₁, e₂] at h2
+        rw [hr2a (-1), hr2a 1] at h2
         linarith
       refine ⟨by rw [positiveEquilibria_eq_image hm hs hδ, hroots, image_pair],
         (onLine_injective s δ).ne hne, ?_, ?_⟩
       · obtain ⟨hsad, -, -⟩ := linearType_at_root hm hs hδ hmem₁.1 hmem₁.2
         refine hsad ?_
-        rw [e₁]
+        rw [hr2a (-1)]
         linarith
       · obtain ⟨-, hnode, -⟩ := linearType_at_root hm hs hδ hmem₂.1 hmem₂.2
         refine hnode ?_
-        rw [e₂]
+        rw [hr2a 1]
         linarith
-    · have hc := ((continuous_onLine s δ).comp hr₁c).tendsto mstar
-      simp only [Function.comp_def, hr₁m] at hc
-      exact hc.mono_left nhdsWithin_le_nhds
-    · have hc := ((continuous_onLine s δ).comp hr₂c).tendsto mstar
-      simp only [Function.comp_def, hr₂m] at hc
-      exact hc.mono_left nhdsWithin_le_nhds
     · -- One positive equilibrium at `m⋆`.
       rw [positiveEquilibria_eq_image hmstar hs hδ, roots_at ha ht2 ht0 ht1, image_singleton]
       rfl

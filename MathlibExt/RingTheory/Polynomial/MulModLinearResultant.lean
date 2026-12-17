@@ -69,20 +69,23 @@ private theorem mem_degreeLT_divByMonic_of_mem_add (f : k[X]) (hf : Monic f) {m 
     have : p.natDegree - f.natDegree < m := by omega
     exact_mod_cast this
 
+/-- Over a nontrivial commutative ring, for monic `f` and `p` of degree less than
+`f.natDegree + m`, `psiMap` sends the pair `(p %ₘ f, p /ₘ f)` back to `p`. -/
+private theorem psiMap_modByMonic_divByMonic (f : k[X]) (hf : Monic f) {m : ℕ} (p : k[X])
+    (hp : p ∈ degreeLT k (f.natDegree + m)) :
+    ((psiMap f m (⟨p %ₘ f, mem_degreeLT_modByMonic f hf p⟩,
+      ⟨p /ₘ f, mem_degreeLT_divByMonic_of_mem_add f hf hp⟩) : degreeLT k _) : k[X]) = p := by
+  dsimp [psiMap, sylvesterMap]
+  rw [one_mul, add_comm]
+  exact modByMonic_add_div p f
+
 private theorem psiMap_surjective (f : k[X]) (hf : Monic f) (m : ℕ) :
     Function.Surjective (psiMap f m) := by
   intro h
   have hp : (h : k[X]) ∈ degreeLT k (f.natDegree + m) := h.property
   let r : degreeLT k f.natDegree := ⟨(h : k[X]) %ₘ f, mem_degreeLT_modByMonic f hf _⟩
   let s : degreeLT k m := ⟨(h : k[X]) /ₘ f, mem_degreeLT_divByMonic_of_mem_add f hf hp⟩
-  use (r, s)
-  have h_add : (h : k[X]) %ₘ f + f * ((h : k[X]) /ₘ f) = (h : k[X]) := modByMonic_add_div _ _
-  have h_eq : f * ((h : k[X]) /ₘ f) + (h : k[X]) %ₘ f = (h : k[X]) := by
-    rw [add_comm]; exact h_add
-  apply Subtype.ext
-  dsimp [psiMap, sylvesterMap]
-  simp only [one_mul]
-  exact h_eq
+  exact ⟨(r, s), Subtype.ext (psiMap_modByMonic_divByMonic f hf h hp)⟩
 
 private theorem psiMap_injective (f : k[X]) (hf : Monic f) (m : ℕ) :
     Function.Injective (psiMap f m) := by
@@ -156,17 +159,11 @@ private noncomputable def bMap (f : k[X]) (hf : Monic f) (q : k[X]) :
 private theorem bMap_zero_snd (f : k[X]) (hf : Monic f) (q : k[X])
     (s : degreeLT k q.natDegree) :
     bMap f hf q (0, s) = (0, s) := by
-  have h_eq : psiMap f q.natDegree (0, s) = sMap f q (0, s) := by
-    apply Subtype.ext
-    dsimp [psiMap, sMap, sylvesterMap]
-    simp
-  have h_equiv : psiEquiv f hf q.natDegree (0, s) = sMap f q (0, s) := by
-    calc psiEquiv f hf q.natDegree (0, s)
-        = psiMap f q.natDegree (0, s) := rfl
-      _ = sMap f q (0, s) := h_eq
-  dsimp [bMap]
-  rw [← h_equiv]
-  exact (psiEquiv f hf q.natDegree).symm_apply_apply (0, s)
+  refine (psiEquiv f hf q.natDegree).symm_apply_eq.mpr (Eq.symm ?_)
+  change psiMap f q.natDegree (0, s) = sMap f q (0, s)
+  apply Subtype.ext
+  dsimp [psiMap, sMap, sylvesterMap]
+  simp
 
 omit [Nontrivial k] in
 private theorem mem_degreeLT_mul_of_lt (f q : k[X]) (p : degreeLT k f.natDegree) :
@@ -204,23 +201,12 @@ private theorem bMap_fst_eq_mulMod (f : k[X]) (hf : Monic f) (q : k[X])
   let c : degreeLT k q.natDegree :=
     ⟨(q * (p : k[X])) /ₘ f,
       mem_degreeLT_divByMonic_of_mem_add f hf (mem_degreeLT_mul_of_lt f q p)⟩
-  have h_psi : psiMap f q.natDegree (r, c) = sMap f q (p, 0) := by
-    apply Subtype.ext
-    dsimp [r, c, psiMap, sMap, sylvesterMap]
-    simp only [one_mul, mul_zero, zero_add]
-    have h_add : (q * (p : k[X])) %ₘ f + f * ((q * (p : k[X])) /ₘ f) = q * (p : k[X]) :=
-      modByMonic_add_div _ _
-    have h_eq : f * ((q * (p : k[X])) /ₘ f) + (q * (p : k[X])) %ₘ f = q * (p : k[X]) := by
-      rw [add_comm]; exact h_add
-    exact h_eq
-  have h_equiv : psiEquiv f hf q.natDegree (r, c) = sMap f q (p, 0) := by
-    calc psiEquiv f hf q.natDegree (r, c)
-        = psiMap f q.natDegree (r, c) := rfl
-      _ = sMap f q (p, 0) := h_psi
   have h_B : bMap f hf q (p, 0) = (r, c) := by
-    dsimp [bMap]
-    rw [← h_equiv]
-    exact (psiEquiv f hf q.natDegree).symm_apply_apply (r, c)
+    refine (psiEquiv f hf q.natDegree).symm_apply_eq.mpr (Eq.symm ?_)
+    change psiMap f q.natDegree (r, c) = sMap f q (p, 0)
+    apply Subtype.ext
+    rw [psiMap_modByMonic_divByMonic f hf (q * (p : k[X])) (mem_degreeLT_mul_of_lt f q p)]
+    simp [sMap, sylvesterMap]
   have h_r_eq : r = mulModLinear f hf q p := by
     apply Subtype.ext
     rfl
@@ -246,56 +232,16 @@ private theorem toMatrix_B_prod_eq_fromBlocks (f : k[X]) (hf : Monic f) (q : k[X
     apply Prod.ext
     · exact Module.Basis.prod_apply_inr_fst (b := b1) (b' := b2) j2
     · exact Module.Basis.prod_apply_inr_snd (b := b1) (b' := b2) j2
-  ext (i1 | i2) (j1 | j2)
-  · calc ((bMap f hf q).toMatrix bProd bProd) (Sum.inl i1) (Sum.inl j1)
-        = bProd.repr (bMap f hf q (bProd (Sum.inl j1))) (Sum.inl i1) := by
-          rw [LinearMap.toMatrix_apply]
-      _ = bProd.repr (bMap f hf q (b1 j1, 0)) (Sum.inl i1) := by rw [h_inl]
-      _ = b1.repr (mulModLinear f hf q (b1 j1)) i1 := by
-          rw [Module.Basis.prod_repr_inl, bMap_fst_eq_mulMod f hf q _]
-      _ = ((mulModLinear f hf q).toMatrix b1 b1) i1 j1 := by
-          rw [LinearMap.toMatrix_apply]
-      _ = (Matrix.fromBlocks ((mulModLinear f hf q).toMatrix b1 b1)
-            0 ((correctionMap f hf q).toMatrix b1 b2) 1) (Sum.inl i1) (Sum.inl j1) := by
-          simp [Matrix.fromBlocks]
-  · calc ((bMap f hf q).toMatrix bProd bProd) (Sum.inl i1) (Sum.inr j2)
-        = bProd.repr (bMap f hf q (bProd (Sum.inr j2))) (Sum.inl i1) := by
-          rw [LinearMap.toMatrix_apply]
-      _ = bProd.repr ((0 : degreeLT k n), b2 j2) (Sum.inl i1) := by
-          rw [h_inr, bMap_zero_snd]
-      _ = 0 := by
-          rw [Module.Basis.prod_repr_inl]; simp
-      _ = (Matrix.fromBlocks ((mulModLinear f hf q).toMatrix b1 b1)
-            0 ((correctionMap f hf q).toMatrix b1 b2) 1) (Sum.inl i1) (Sum.inr j2) := by
-          simp [Matrix.fromBlocks]
-  · have h_corr : correctionMap f hf q (b1 j1) = (bMap f hf q (b1 j1, 0)).2 := rfl
-    calc ((bMap f hf q).toMatrix bProd bProd) (Sum.inr i2) (Sum.inl j1)
-        = bProd.repr (bMap f hf q (bProd (Sum.inl j1))) (Sum.inr i2) := by
-          rw [LinearMap.toMatrix_apply]
-      _ = bProd.repr (bMap f hf q (b1 j1, 0)) (Sum.inr i2) := by rw [h_inl]
-      _ = b2.repr (bMap f hf q (b1 j1, 0)).2 i2 := by
-          rw [Module.Basis.prod_repr_inr]
-      _ = b2.repr (correctionMap f hf q (b1 j1)) i2 := by
-          rw [h_corr]
-      _ = ((correctionMap f hf q).toMatrix b1 b2) i2 j1 := by
-          rw [LinearMap.toMatrix_apply]
-      _ = (Matrix.fromBlocks ((mulModLinear f hf q).toMatrix b1 b1)
-            0 ((correctionMap f hf q).toMatrix b1 b2) 1) (Sum.inr i2) (Sum.inl j1) := by
-          simp [Matrix.fromBlocks]
-  · calc ((bMap f hf q).toMatrix bProd bProd) (Sum.inr i2) (Sum.inr j2)
-        = bProd.repr (bMap f hf q (bProd (Sum.inr j2))) (Sum.inr i2) := by
-          rw [LinearMap.toMatrix_apply]
-      _ = bProd.repr ((0 : degreeLT k n), b2 j2) (Sum.inr i2) := by
-          rw [h_inr, bMap_zero_snd]
-      _ = b2.repr (b2 j2) i2 := by rw [Module.Basis.prod_repr_inr]
-      _ = (1 : Matrix (Fin m) (Fin m) k) i2 j2 := by
-          rw [Module.Basis.repr_self, Finsupp.single_apply]
-          by_cases heq : i2 = j2
-          · subst heq; simp
-          · simp [heq, Ne.symm heq]
-      _ = (Matrix.fromBlocks ((mulModLinear f hf q).toMatrix b1 b1)
-            0 ((correctionMap f hf q).toMatrix b1 b2) 1) (Sum.inr i2) (Sum.inr j2) := by
-          simp [Matrix.fromBlocks]
+  ext (i1 | i2) (j1 | j2) <;> rw [LinearMap.toMatrix_apply]
+  · rw [h_inl, Module.Basis.prod_repr_inl, bMap_fst_eq_mulMod]
+    simp [LinearMap.toMatrix_apply]
+  · rw [h_inr, bMap_zero_snd, Module.Basis.prod_repr_inl]
+    simp
+  · rw [h_inl, Module.Basis.prod_repr_inr]
+    simp [LinearMap.toMatrix_apply, correctionMap]
+    rfl
+  · rw [h_inr, bMap_zero_snd, Module.Basis.prod_repr_inr]
+    simp [Matrix.one_apply, Finsupp.single_apply, eq_comm]
 
 private theorem det_B_eq_det_mulMod (f : k[X]) (hf : Monic f) (q : k[X]) :
     LinearMap.det (bMap f hf q) = LinearMap.det (mulModLinear f hf q) := by

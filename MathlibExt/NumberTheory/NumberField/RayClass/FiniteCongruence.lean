@@ -125,6 +125,15 @@ private theorem valuation_eq_exp_neg_count
   rw [FractionalIdeal.count_well_defined K v hI hrep]
   ring
 
+/-- Private bridge: let `K` be a number field and `v` a nonzero prime ideal of `𝓞 K`. For a
+nonzero `x : K` and `n : ℤ`, the `v`-adic valuation of `x` is at most `exp (-n)` if and
+only if `n` is at most the `v`-adic count of the principal fractional ideal `(x)`. -/
+private theorem valuation_le_exp_neg_iff_le_count
+    (v : IsDedekindDomain.HeightOneSpectrum (𝓞 K)) {x : K} (hx : x ≠ 0) (n : ℤ) :
+    v.valuation K x ≤ WithZero.exp (-n) ↔
+      n ≤ FractionalIdeal.count K v (FractionalIdeal.spanSingleton (𝓞 K)⁰ x) := by
+  rw [valuation_eq_exp_neg_count v hx, WithZero.exp_le_exp, neg_le_neg_iff]
+
 /-- **Lower bound for the exponent of a sum.** Let $K$ be a number field and $\mathfrak p$ a nonzero
 prime ideal of $\mathcal O_K$. For $x \in K$ write $c_{\mathfrak p}(x)$ for the exponent of
 $\mathfrak p$ in the principal fractional ideal $x \mathcal O_K$, with the convention
@@ -155,20 +164,11 @@ theorem count_spanSingleton_add_ge_of_ne_zero
         FractionalIdeal.spanSingleton_zero
       rw [h0, FractionalIdeal.count_zero] at hy
       omega
-    · have evx := valuation_eq_exp_neg_count v hxx
-      have evy := valuation_eq_exp_neg_count v hyy
-      have evxy := valuation_eq_exp_neg_count v hxy
-      have hvx : v.valuation K x ≤ WithZero.exp (-n) := by
-        rw [evx, WithZero.exp_le_exp]
-        omega
-      have hvy : v.valuation K y ≤ WithZero.exp (-n) := by
-        rw [evy, WithZero.exp_le_exp]
-        omega
+    · have hvx := (valuation_le_exp_neg_iff_le_count v hxx n).mpr hx
+      have hvy := (valuation_le_exp_neg_iff_le_count v hyy n).mpr hy
       have hadd := Valuation.map_add (v.valuation K) x y
-      have hle : v.valuation K (x + y) ≤ WithZero.exp (-n) :=
-        le_trans hadd (max_le hvx hvy)
-      rw [evxy, WithZero.exp_le_exp] at hle
-      omega
+      exact (valuation_le_exp_neg_iff_le_count v hxy n).mp
+        (le_trans hadd (max_le hvx hvy))
 
 /-- **Ray elements have order zero at the primes dividing the modulus.** Let $m$ be a
 modulus of a number field $K$ and let $x \in K^\times$ be a ray element of $m$. Then for
@@ -228,6 +228,18 @@ theorem mem_rayElements_of_valuation_eq_one
   have hcount := WithZero.exp_inj.mp hval
   omega
 
+/-- Private bridge: let `K` be a number field and `v` a nonzero prime ideal of `𝓞 K`. For
+nonzero `a b : K`, the `v`-adic count of the principal fractional ideal `(a * b)` is the
+sum of the `v`-adic counts of `(a)` and `(b)`. -/
+private theorem count_spanSingleton_mul_of_ne_zero
+    (v : IsDedekindDomain.HeightOneSpectrum (𝓞 K)) {a b : K} (ha : a ≠ 0) (hb : b ≠ 0) :
+    FractionalIdeal.count K v (FractionalIdeal.spanSingleton (𝓞 K)⁰ (a * b)) =
+      FractionalIdeal.count K v (FractionalIdeal.spanSingleton (𝓞 K)⁰ a) +
+        FractionalIdeal.count K v (FractionalIdeal.spanSingleton (𝓞 K)⁰ b) := by
+  rw [map_mul, FractionalIdeal.count_mul K v
+    (FractionalIdeal.spanSingleton_ne_zero_iff.mpr ha)
+    (FractionalIdeal.spanSingleton_ne_zero_iff.mpr hb)]
+
 /-- **Product of two elements congruent to one at the finite part.** Let $m$ be a modulus
 of a number field $K$ and let $x, y \in K^\times$ both be congruent to $1$ at the finite
 part of $m$. If moreover $x$ is a ray element of $m$, then $xy$ is congruent to $1$ at the
@@ -262,30 +274,11 @@ theorem CongruentOneAtFinitePart.mul
           · have hcx := rayElement_count_spanSingleton_eq_zero
               m x hmem v hv
             have hsuby : (y : K) - 1 ≠ 0 := sub_ne_zero.mpr hyy
-            have hIx : FractionalIdeal.spanSingleton (𝓞 K)⁰ (x : K) ≠ 0 := by
-              rw [ne_eq, FractionalIdeal.spanSingleton_eq_zero_iff]
-              exact Units.ne_zero x
-            have hIy : FractionalIdeal.spanSingleton (𝓞 K)⁰
-                ((y : K) - 1) ≠ 0 := by
-              rw [ne_eq, FractionalIdeal.spanSingleton_eq_zero_iff]
-              exact hsuby
-            have hmul : FractionalIdeal.spanSingleton (𝓞 K)⁰
-                ((x : K) * ((y : K) - 1)) =
-                FractionalIdeal.spanSingleton (𝓞 K)⁰ (x : K) *
-                  FractionalIdeal.spanSingleton (𝓞 K)⁰ ((y : K) - 1) :=
-              (FractionalIdeal.spanSingleton_mul_spanSingleton _ _).symm
-            have hcmul : FractionalIdeal.count K v
-                (FractionalIdeal.spanSingleton (𝓞 K)⁰
-                  ((x : K) * ((y : K) - 1))) =
-                FractionalIdeal.count K v
-                  (FractionalIdeal.spanSingleton (𝓞 K)⁰ (x : K)) +
-                FractionalIdeal.count K v
-                  (FractionalIdeal.spanSingleton (𝓞 K)⁰ ((y : K) - 1)) := by
-              rw [hmul, FractionalIdeal.count_mul K v hIx hIy]
             have hbmul : finiteExponent m v ≤ FractionalIdeal.count K v
                 (FractionalIdeal.spanSingleton (𝓞 K)⁰
                   ((x : K) * ((y : K) - 1))) := by
-              rw [hcmul, hcx, zero_add]
+              rw [count_spanSingleton_mul_of_ne_zero v (Units.ne_zero x) hsuby,
+                hcx, zero_add]
               exact hby
             have hid : (x : K) * ((y : K) - 1) + ((x : K) - 1) =
                 ((x * y : Kˣ) : K) - 1 := by
@@ -320,30 +313,11 @@ theorem CongruentOneAtFinitePart.inv
         have hsub : (x : K) - 1 ≠ 0 := sub_ne_zero.mpr hxx
         have hsubinv : ((x⁻¹ : Kˣ) : K) - 1 ≠ 0 := sub_ne_zero.mpr hinv
         have hxne : (x : K) ≠ 0 := Units.ne_zero x
-        have hI1 : FractionalIdeal.spanSingleton (𝓞 K)⁰
-            (((x⁻¹ : Kˣ) : K) - 1) ≠ 0 := by
-          rw [ne_eq, FractionalIdeal.spanSingleton_eq_zero_iff]
-          exact hsubinv
-        have hIx : FractionalIdeal.spanSingleton (𝓞 K)⁰ (x : K) ≠ 0 := by
-          rw [ne_eq, FractionalIdeal.spanSingleton_eq_zero_iff]
-          exact hxne
         have hid : (((x⁻¹ : Kˣ) : K) - 1) * (x : K) = -((x : K) - 1) := by
           rw [Units.val_inv_eq_inv_val]
           field_simp
           ring
-        have hmul : FractionalIdeal.spanSingleton (𝓞 K)⁰
-            (((x⁻¹ : Kˣ) : K) - 1) *
-            FractionalIdeal.spanSingleton (𝓞 K)⁰ (x : K) =
-            FractionalIdeal.spanSingleton (𝓞 K)⁰ (-((x : K) - 1)) := by
-          rw [FractionalIdeal.spanSingleton_mul_spanSingleton, hid]
-        have hcmul : FractionalIdeal.count K v
-            (FractionalIdeal.spanSingleton (𝓞 K)⁰ (-((x : K) - 1))) =
-            FractionalIdeal.count K v
-              (FractionalIdeal.spanSingleton (𝓞 K)⁰
-                (((x⁻¹ : Kˣ) : K) - 1)) +
-            FractionalIdeal.count K v
-              (FractionalIdeal.spanSingleton (𝓞 K)⁰ (x : K)) := by
-          rw [← hmul, FractionalIdeal.count_mul K v hI1 hIx]
+        have hcmul := count_spanSingleton_mul_of_ne_zero v hsubinv hxne
         have hneg : FractionalIdeal.spanSingleton (𝓞 K)⁰ (-((x : K) - 1)) =
             FractionalIdeal.spanSingleton (𝓞 K)⁰ ((x : K) - 1) := by
           apply le_antisymm
@@ -353,7 +327,7 @@ theorem CongruentOneAtFinitePart.inv
           · rw [FractionalIdeal.spanSingleton_le_iff_mem,
               FractionalIdeal.mem_spanSingleton]
             exact ⟨-1, by simp⟩
-        rw [hneg, hcx, add_zero] at hcmul
+        rw [hid, hneg, hcx, add_zero] at hcmul
         exact Or.inr (by omega)
 
 /-- **The finite ray-one subgroup.** Let $K$ be a number field and $\mathfrak m$ a modulus of $K$
@@ -838,12 +812,9 @@ private theorem quotientUnits_div_eq_one_iff_congruent
           v (a - b) n).mpr hmem
       have hval := valuation_sub_one_eq_intValuation_sub m x a b hb hab v hv
       have hne : ((x : Kˣ) : K) - 1 ≠ 0 := sub_ne_zero.mpr hx
-      have hexp := valuation_eq_exp_neg_count v hne
-      rw [← hval] at hle
-      rw [hexp, WithZero.exp_le_exp] at hle
-      have hfe := finiteExponent_eq_count_normalizedFactors m v
-      rw [← hn] at hfe
-      omega
+      rw [← hval, valuation_le_exp_neg_iff_le_count v hne] at hle
+      rw [finiteExponent_eq_count_normalizedFactors m v, ← hn]
+      exact hle
   · intro h v hv
     set n := (UniqueFactorizationMonoid.normalizedFactors
       (m.finitePart : Ideal (𝓞 K))).count v.asIdeal with hn
@@ -866,21 +837,11 @@ private theorem quotientUnits_div_eq_one_iff_congruent
       exact Submodule.zero_mem _
     · have hle := (h v hv).resolve_left hx
       have hne : ((x : Kˣ) : K) - 1 ≠ 0 := sub_ne_zero.mpr hx
-      have hexp := valuation_eq_exp_neg_count v hne
       have hval := valuation_sub_one_eq_intValuation_sub m x a b hb hab v hv
-      have hfe := finiteExponent_eq_count_normalizedFactors m v
-      rw [← hn] at hfe
-      have hcount : -(FractionalIdeal.count K v
-          (FractionalIdeal.spanSingleton (𝓞 K)⁰
-            (((x : Kˣ) : K) - 1))) ≤ -((n : ℕ) : ℤ) := by
-        omega
-      have hle' : v.valuation K (((x : Kˣ) : K) - 1) ≤
-          WithZero.exp (-((n : ℕ) : ℤ)) := by
-        rw [hexp, WithZero.exp_le_exp]
-        exact hcount
-      rw [hval] at hle'
+      rw [finiteExponent_eq_count_normalizedFactors m v, ← hn,
+        ← valuation_le_exp_neg_iff_le_count v hne, hval] at hle
       exact (IsDedekindDomain.HeightOneSpectrum.intValuation_le_pow_iff_mem
-        v (a - b) n).mp hle'
+        v (a - b) n).mp hle
 
 /-- **Kernel criterion for the finite residue map.** Let $K$ be a number field and $\mathfrak m$ a
 modulus of $K$. A ray element $x$ of $\mathfrak m$ is sent to $1$ by the finite residue map of
@@ -933,12 +894,9 @@ theorem finiteResidueMap_eq_one_of_valuation_le
   intro v hv
   by_cases hx : (((z : Kˣ) : K)) = 1
   · exact Or.inl hx
-  · refine Or.inr ?_
-    have hne : (((z : Kˣ) : K) - 1) ≠ 0 := sub_ne_zero.mpr hx
-    have hexp := valuation_eq_exp_neg_count v hne
-    have hle := h v hv
-    rw [hexp, WithZero.exp_le_exp] at hle
-    omega
+  · have hne : (((z : Kˣ) : K) - 1) ≠ 0 := sub_ne_zero.mpr hx
+    exact Or.inr
+      ((valuation_le_exp_neg_iff_le_count v hne (finiteExponent m v)).mp (h v hv))
 
 end Modulus
 end NumberField
