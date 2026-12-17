@@ -568,7 +568,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 ## Almost-sure limits of the site frequency spectrum of an exponentially growing population
 
-- [Almost-sure limits of the site frequency spectrum at a fixed time and at a fixed size](sfs-limits.md)
 - [The hitting time of a large size is the deterministic approximation up to `o(1)`](hitting-time-sub-log-tendsto.md)
 - [Explicit limits for the birth–death process](birth-death-limits.md)
 
