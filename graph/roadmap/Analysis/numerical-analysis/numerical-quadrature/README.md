@@ -27,7 +27,7 @@ The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) +
 
 ## Weighted quadrature rules
 
-- [Integrable weight](integrable-weight.md)
+- [Integrability from a nonzero Bochner integral](integrable-weight.md)
 - [Weighted Integral eq set Integral](weighted-integral-eq-set-integral.md)
 - [Integrable mul weight of continuous On](integrable-mul-weight-of-continuous-on.md)
 - [Integrable eval mul weight](integrable-eval-mul-weight.md)
