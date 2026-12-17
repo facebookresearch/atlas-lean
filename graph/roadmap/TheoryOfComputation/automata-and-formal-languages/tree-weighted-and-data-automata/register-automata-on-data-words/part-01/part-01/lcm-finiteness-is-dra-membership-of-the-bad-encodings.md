@@ -14,7 +14,7 @@ None.
 ## Expansion
 
 - Prove that if every reachable configuration has counter sum at most $k$, then $L_M$ is recognized by a deterministic register automaton with $k$ registers (stated without proof in Clemente, Lasota and Piórkowski, 2022, proof of Lemma 8.2).
-- Prove that the languages of deterministic register automata are closed under complement (stated without proof in Clemente, Lasota and Piórkowski, 2022, proof of Lemma 8.2).
+- Prove that the languages of deterministic register automata are closed under complement (used without proof in Clemente, Lasota and Piórkowski, 2022, proof of Lemma 8.2).
 
 ## Sources
 

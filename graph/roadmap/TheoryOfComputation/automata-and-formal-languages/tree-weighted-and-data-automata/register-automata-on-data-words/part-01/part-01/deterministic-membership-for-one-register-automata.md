@@ -19,7 +19,7 @@ When the number $k$ of registers of the deterministic automaton is fixed, the pr
 ## Expansion
 
 - Prove that for every lossy counter machine $M$ with four counters a nondeterministic one-register automaton recognizing the complement of the language $L_M$ of reversal run encodings of $M$ exists, where $L_M$ consists of the data words over $(Q \cup \Delta \cup \{c_1, \ldots, c_4\}) \times \mathbb A$ whose letters, read without data values, spell $p_n \delta_n \mathrm{enc}(u_n) \cdots p_1 \delta_1 \mathrm{enc}(u_1)\, p_0\, \mathrm{enc}(u_0)$ for a run $(q_0, \mathbf 0) = (p_0, u_0) \xrightarrow{\delta_1} \cdots \xrightarrow{\delta_n} (p_n, u_n)$ of $M$, with $\mathrm{enc}(u) = c_1^{u(c_1)} \cdots c_4^{u(c_4)}$, whose data values are distinct within each block $\mathrm{enc}(u_i)$, and in which, for each $i \ge 1$ and counter $c_j$, an increment of $c_j$ by $\delta_i$ gives every non-last occurrence of $c_j$ in $\mathrm{enc}(u_i)$ an occurrence of $c_j$ with the same data value in $\mathrm{enc}(u_{i-1})$, a decrement gives every occurrence of $c_j$ in $\mathrm{enc}(u_i)$ such an occurrence that is not the last occurrence of $c_j$ in $\mathrm{enc}(u_{i-1})$, a zero test leaves both blocks without $c_j$, and any other operation gives every occurrence of $c_j$ in $\mathrm{enc}(u_i)$ such an occurrence (stated without proof in Clemente, Lasota and Piórkowski, 2022, Section 8.2.1).
-- Prove that this one-register automaton is computable from $M$ (used without proof in Clemente, Lasota and Piórkowski, 2022, Section 8.2.1).
+- Prove that this one-register automaton is computable from $M$ (stated without proof in Clemente, Lasota and Piórkowski, 2022, Section 8.2.1, after Lemma 8.2).
 
 ## Sources
 
