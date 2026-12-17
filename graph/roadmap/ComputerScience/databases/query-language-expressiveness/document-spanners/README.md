@@ -9,3 +9,7 @@ Document spanners extract relations of spans from strings; core spanners combine
 - [Language recognized by a document spanner](spanner-recognized-language.md)
 - [Erasing pattern languages admit polynomial-time spanner encodings](patterns-to-equality-spanners.md)
 - [Containment after Boolean projection is language inclusion](boolean-projection-containment.md)
+- [Language of an extended regular expression](extended-regular-expression-language.md)
+- [Variable-star-free extended regular expressions](variable-star-free-regex.md)
+- [Regex paths](regex-path.md)
+- [Decomposition into regex path languages](variable-star-free-path-decomposition.md)
