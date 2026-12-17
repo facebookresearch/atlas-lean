@@ -51,18 +51,6 @@ example {k G ι : Type*} [CommRing k] [Group G] [Fintype ι] (g : ι → G)
     (augPowPi k ι n).map (relMap g) = augPow k G (n + 1) :=
   map_relMap_augPowPi g hg n
 
-/-- The dimension of `Iⁿ k[G]^ι` for a finite group `G`. -/
-example {k G ι : Type*} [Field k] [Group G] [Finite G] [Fintype ι] (n : ℕ) :
-    Module.finrank k (augPowPi k ι n : Submodule k (ι → MonoidAlgebra k G)) =
-      Fintype.card ι * Module.finrank k (augPow k G n) :=
-  finrank_augPowPi n
-
-/-- The linear extension of a character `χ` sends `a * (g - 1)` to `ε a * χ g`; on `g - 1` itself
-it gives `χ g`. -/
-example {k G : Type*} [CommRing k] [Group G] (χ : G →* Multiplicative k) (g : G) :
-    charExt χ (of k G g - 1) = Multiplicative.toAdd (χ g) := by
-  simpa using charExt_mul_of_sub_one χ 1 g
-
 /-- In `𝔽₂[C₂]` the square of the augmentation ideal vanishes, as `(g - 1)² = g² - 1 = 0`. -/
 example : augPow (ZMod 2) (Multiplicative (ZMod 2)) 2 = ⊥ := by
   rw [augPow_succ_eq, pow_one, augIdeal_eq_span, Submodule.span_mul_span, Submodule.span_eq_bot]

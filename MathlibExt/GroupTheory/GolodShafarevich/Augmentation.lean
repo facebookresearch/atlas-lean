@@ -37,8 +37,10 @@ variable {k : Type*} [CommRing k] {G : Type*} [Group G]
 section Augmentation
 
 variable (k G) in
-/-- The augmentation ideal of the group algebra `k[G]`: the kernel of the augmentation
-`k[G] → k`, which sends every element of `G` to `1`, viewed as a `k`-submodule of `k[G]`. -/
+/-- **Augmentation ideal.** Let $k$ be a commutative ring and $G$ a group. The augmentation ideal
+$I \subseteq k[G]$ of the group algebra $k[G]$ is the kernel of the augmentation
+$\varepsilon\colon k[G] \to k$, the $k$-algebra homomorphism that sends every element of $G$ to
+$1$, regarded as a $k$-submodule of $k[G]$. -/
 noncomputable def augIdeal : Submodule k (MonoidAlgebra k G) :=
   LinearMap.ker (MonoidAlgebra.lift k k G 1).toLinearMap
 
@@ -64,7 +66,7 @@ theorem one_notMem_augIdeal [Nontrivial k] : (1 : MonoidAlgebra k G) ∉ augIdea
 
 /-- For every `x : k[G]`, the element `x - ε x • 1`, where `ε` is the augmentation, is a
 `k`-linear combination of the elements `h - 1` with `h ∈ G`. -/
-theorem sub_algebraMap_mem_span (x : MonoidAlgebra k G) :
+private theorem sub_algebraMap_mem_span (x : MonoidAlgebra k G) :
     x - algebraMap k (MonoidAlgebra k G) (MonoidAlgebra.lift k k G 1 x) ∈
       span k (Set.range fun h : G => of k G h - 1) := by
   induction x using MonoidAlgebra.induction_linear with
@@ -92,8 +94,11 @@ end Augmentation
 section Filtration
 
 variable (k G) in
-/-- The `n`-th term of the augmentation filtration of `k[G]`: the `k`-submodule `Iⁿ k[G]`, where
-`I` is the augmentation ideal. It is `Iⁿ` for `n ≥ 1` and all of `k[G]` for `n = 0`. -/
+/-- **Powers of the augmentation ideal.** Let $k$ be a commutative ring, $G$ a group, $n$ a natural
+number and $I$ the augmentation ideal of the group algebra $k[G]$, the kernel of the $k$-algebra
+homomorphism $k[G] \to k$ that sends every element of $G$ to $1$. This is the $k$-submodule
+$I^n \cdot k[G]$ of $k[G]$: the $k$-span of the products $a_1 \cdots a_n b$ with
+$a_1, \dots, a_n \in I$ and $b \in k[G]$. For $n = 0$ it is all of $k[G]$. -/
 noncomputable def augPow (n : ℕ) : Submodule k (MonoidAlgebra k G) :=
   augIdeal k G ^ n * ⊤
 
@@ -157,8 +162,13 @@ section RelMap
 variable {ι : Type*}
 
 variable (k ι) in
-/-- The `k`-submodule `Iⁿ k[G]^ι` of `k[G]^ι`: the families all of whose entries lie in
-`augPow k G n`. -/
+/-- **Powers of the augmentation ideal in a product of copies of the group algebra.** Let $k$ be
+a commutative ring, $G$ a group, $\iota$ a set, $n$ a natural number and $I$ the augmentation ideal
+of the group algebra $k[G]$, the kernel of the $k$-algebra homomorphism $k[G] \to k$ that sends
+every element of $G$ to $1$. Let $I^n \cdot k[G]$ be the $k$-span of the products
+$a_1 \cdots a_n b$ with $a_1, \dots, a_n \in I$ and $b \in k[G]$ (all of $k[G]$ for $n = 0$). This
+is the $k$-submodule of $k[G]^\iota$, the $k$-module of all families $(x_i)_{i \in \iota}$ of
+elements of $k[G]$, of the families with $x_i \in I^n \cdot k[G]$ for every $i \in \iota$. -/
 noncomputable def augPowPi (n : ℕ) : Submodule k (ι → MonoidAlgebra k G) :=
   Submodule.pi Set.univ fun _ : ι => augPow k G n
 
@@ -181,8 +191,11 @@ theorem smul_mem_augPowPi_succ {a : MonoidAlgebra k G} (ha : a ∈ augIdeal k G)
 
 variable [Fintype ι]
 
-/-- For a family `g : ι → G`, the left `k[G]`-linear map `k[G]^ι → k[G]` that sends `x` to
-`∑ i, x i * (g i - 1)`, viewed as a `k`-linear map. -/
+/-- **Relation map of a family of group elements.** Let $k$ be a commutative ring, $G$ a group
+and $(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$. This is the
+$k$-linear map $\varphi\colon k[G]^\iota \to k[G]$ from the $k$-module of families
+$x = (x_i)_{i \in \iota}$ of elements of the group algebra $k[G]$, given by
+$\varphi(x) = \sum_{i \in \iota} x_i \, (g_i - 1)$. -/
 noncomputable def relMap (g : ι → G) : (ι → MonoidAlgebra k G) →ₗ[k] MonoidAlgebra k G :=
   ∑ i, LinearMap.mulRight k (of k G (g i) - 1) ∘ₗ LinearMap.proj i
 
@@ -249,7 +262,10 @@ theorem map_relMap_augPowPi (g : ι → G) (hg : Subgroup.closure (Set.range g) 
     refine ⟨x • z, mem_augPowPi.2 fun i => ?_, relMap_smul g x z⟩
     simpa [augPow] using mul_mem_mul hx (mem_top : z i ∈ ⊤)
 
-/-- The kernel `K` of `relMap g`: the families `x` with `∑ i, x i * (g i - 1) = 0`. -/
+/-- **Kernel of the relation map.** Let $k$ be a commutative ring, $G$ a group and
+$(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$. This is the
+$k$-submodule $K$ of $k[G]^\iota$ of the families $x = (x_i)_{i \in \iota}$ of elements of the
+group algebra $k[G]$ with $\sum_{i \in \iota} x_i \, (g_i - 1) = 0$. -/
 noncomputable abbrev relKer (g : ι → G) : Submodule k (ι → MonoidAlgebra k G) :=
   LinearMap.ker (relMap g)
 
@@ -258,9 +274,12 @@ theorem smul_mem_relKer (g : ι → G) (a : MonoidAlgebra k G) {x : ι → Monoi
   rw [LinearMap.mem_ker] at hx ⊢
   rw [relMap_smul, hx, mul_zero]
 
-/-- The `k`-span of the elements `h • x - x` of `k[G]^ι` with `h ∈ G` and `x` in the kernel `K`
-of `relMap g`. By `relKerGen_eq_span_smul` it is the submodule `I K` spanned by the `a • x` with
-`a` in the augmentation ideal `I` and `x ∈ K`. -/
+/-- **The submodule $IK$ of relations.** Let $k$ be a commutative ring, $G$ a group,
+$(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$, and
+$K \subseteq k[G]^\iota$ the $k$-submodule of the families $x = (x_i)_{i \in \iota}$ of elements of
+the group algebra $k[G]$ with $\sum_{i \in \iota} x_i \, (g_i - 1) = 0$. This is the $k$-span of
+the families $hx - x$ with $h \in G$ and $x \in K$, where $hx = (h x_i)_{i \in \iota}$ multiplies
+every entry of $x$ on the left by $h$. -/
 noncomputable def relKerGen (g : ι → G) : Submodule k (ι → MonoidAlgebra k G) :=
   span k {y | ∃ h : G, ∃ x ∈ relKer (k := k) g, y = of k G h • x - x}
 
@@ -269,8 +288,14 @@ theorem relKerGen_le (g : ι → G) : relKerGen (k := k) g ≤ relKer g := by
   rintro _ ⟨h, x, hx, rfl⟩
   exact sub_mem (smul_mem_relKer g _ hx) hx
 
-/-- `relKerGen g` is the submodule `I K`: the `k`-span of the elements `a • x` with `a` in the
-augmentation ideal and `x` in the kernel `K` of `relMap g`. -/
+/-- **The submodule $IK$ of relations is spanned by products.** Let $k$ be a commutative ring,
+$G$ a group, $(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$, $I$
+the augmentation ideal of the group algebra $k[G]$, the kernel of the $k$-algebra homomorphism
+$k[G] \to k$ that sends every element of $G$ to $1$, and $K \subseteq k[G]^\iota$ the
+$k$-submodule of the families $x = (x_i)_{i \in \iota}$ with
+$\sum_{i \in \iota} x_i \, (g_i - 1) = 0$. Then the $k$-span of the families $hx - x$ with
+$h \in G$ and $x \in K$ equals the $k$-span of the families $ax$ with $a \in I$ and $x \in K$, where
+$hx$ and $ax$ multiply every entry of $x$ on the left. -/
 theorem relKerGen_eq_span_smul (g : ι → G) :
     relKerGen (k := k) g =
       span k {y | ∃ a ∈ augIdeal k G, ∃ x ∈ relKer (k := k) g, y = a • x} := by

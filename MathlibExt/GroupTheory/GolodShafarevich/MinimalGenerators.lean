@@ -29,9 +29,11 @@ namespace MathlibExt.GroupTheory.GolodShafarevich
 
 open MonoidAlgebra
 
-/-- **Proper subgroups of a finite `p`-group are killed by a character.** Let `p` be a prime, `Q`
-a finite `p`-group and `H` a proper subgroup. Then there is a nontrivial homomorphism
-`χ : Q →* Multiplicative (ZMod p)` whose kernel contains `H`. -/
+/-- **Proper subgroups of a finite $p$-group lie in the kernel of a character.** Let $p$ be a
+prime, $Q$ a finite $p$-group (a finite group in which the order of every element is a power of
+$p$) and $H$ a subgroup of $Q$ with $H \ne Q$. Then there is a group homomorphism
+$\chi\colon Q \to \mathbb{Z}/p\mathbb{Z}$, into the additive group of $\mathbb{Z}/p\mathbb{Z}$, that
+is not identically $0$ and whose kernel contains $H$. -/
 theorem exists_ne_one_le_ker_of_ne_top {p : ℕ} [hp : Fact p.Prime] {Q : Type*} [Group Q]
     [Finite Q] (hQ : IsPGroup p Q) {H : Subgroup Q} (hH : H ≠ ⊤) :
     ∃ χ : Q →* Multiplicative (ZMod p), χ ≠ 1 ∧ H ≤ χ.ker := by
@@ -60,17 +62,17 @@ variable {k : Type*} [CommRing k] {G : Type*} [Group G]
 
 /-- The linear extension `k[G] → k` of a homomorphism `χ` from `G` to the additive group
 of `k`. -/
-noncomputable def charExt (χ : G →* Multiplicative k) : MonoidAlgebra k G →ₗ[k] k :=
+private noncomputable def charExt (χ : G →* Multiplicative k) : MonoidAlgebra k G →ₗ[k] k :=
   (MonoidAlgebra.basis G k).constr k fun h => Multiplicative.toAdd (χ h)
 
-theorem charExt_single (χ : G →* Multiplicative k) (h : G) (c : k) :
+private theorem charExt_single (χ : G →* Multiplicative k) (h : G) (c : k) :
     charExt χ (single h c) = c * Multiplicative.toAdd (χ h) := by
   have : single h c = c • MonoidAlgebra.basis G k h := by
     rw [basis_apply, smul_single, smul_eq_mul, mul_one]
   rw [charExt, this, map_smul, Module.Basis.constr_basis, smul_eq_mul]
 
 /-- `charExt χ (a * (g - 1)) = ε a * χ g`, where `ε` is the augmentation. -/
-theorem charExt_mul_of_sub_one (χ : G →* Multiplicative k) (a : MonoidAlgebra k G) (g : G) :
+private theorem charExt_mul_of_sub_one (χ : G →* Multiplicative k) (a : MonoidAlgebra k G) (g : G) :
     charExt χ (a * (of k G g - 1)) =
       MonoidAlgebra.lift k k G 1 a * Multiplicative.toAdd (χ g) := by
   induction a using MonoidAlgebra.induction_linear with
@@ -84,11 +86,15 @@ theorem charExt_mul_of_sub_one (χ : G →* Multiplicative k) (a : MonoidAlgebra
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Relations among a separated generating family.** Let `k` be a commutative ring without zero
-divisors and `g : ι → G` a family such that for each `j` some homomorphism
-`χ : G →* Multiplicative k` sends every `g i` with `i ≠ j` to `1` and `g j` to an element other
-than `1`. Then every `x` in the kernel of `relMap g` has all its entries in the augmentation
-ideal. -/
+/-- **Relations among a separated family of group elements.** Let $k$ be a commutative ring
+without zero divisors, $G$ a group and $(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by
+a finite set $\iota$. Suppose that for each $j \in \iota$ there is a group homomorphism
+$\chi\colon G \to k$, into the additive group of $k$, with $\chi(g_i) = 0$ for every $i \ne j$ and
+$\chi(g_j) \ne 0$. Let $I$ be the augmentation ideal of the group algebra $k[G]$, the kernel of the
+$k$-algebra homomorphism $k[G] \to k$ that sends every element of $G$ to $1$. Then for every family
+$x = (x_i)_{i \in \iota}$ of elements of $k[G]$ with $\sum_{i \in \iota} x_i \, (g_i - 1) = 0$,
+every entry $x_i$ lies in $I \cdot k[G]$, the $k$-span of the products $ab$ with $a \in I$ and
+$b \in k[G]$. -/
 theorem relKer_le_augPowPi_one [NoZeroDivisors k] (g : ι → G)
     (hχ : ∀ j, ∃ χ : G →* Multiplicative k, (∀ i, i ≠ j → χ (g i) = 1) ∧ χ (g j) ≠ 1) :
     relKer (k := k) g ≤ augPowPi k ι 1 := by

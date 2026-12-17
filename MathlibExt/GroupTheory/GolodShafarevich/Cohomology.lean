@@ -192,11 +192,17 @@ private theorem mem_dualAnnihilator_of_theta_eq_zero (hσ : ∀ h, relMap g (σ 
 
 end Cocycle
 
-/-- Let `k` be a field, `G` a finite group and `g : ι → G` a family indexed by a finite type that
-generates `G`. If every entry of every element of `relKer g` lies in the augmentation ideal, then
-the dimension of `relKer g` is at most the dimension of `relKerGen g` plus the dimension of
-`H²(G, k)`, the second cohomology group of `G` with coefficients in the trivial representation
-`k`. -/
+/-- **Relations and the second cohomology group.** Let $k$ be a field, $G$ a finite group, $I$
+the augmentation ideal of the group algebra $k[G]$, the kernel of the $k$-algebra homomorphism
+$k[G] \to k$ that sends every element of $G$ to $1$, and $(g_i)_{i \in \iota}$ a family of elements
+of $G$, indexed by a finite set $\iota$, that generates $G$. Let $K \subseteq k[G]^\iota$ be the
+$k$-submodule of the families $x = (x_i)_{i \in \iota}$ of elements of $k[G]$ with
+$\sum_{i \in \iota} x_i \, (g_i - 1) = 0$, and $W$ the $k$-span of the families $hx - x$ with
+$h \in G$ and $x \in K$, where $hx = (h x_i)_{i \in \iota}$. Suppose that every entry of every
+element of $K$ lies in $I \cdot k[G]$, the $k$-span of the products $ab$ with $a \in I$ and
+$b \in k[G]$. Then $\dim_k K \le \dim_k W + \dim_k H^2(G, k)$, where $H^2(G, k)$ is the second
+group cohomology of $G$ with coefficients in $k$ on which $G$ acts trivially, and the dimension of
+an infinite-dimensional space is taken to be $0$. -/
 theorem finrank_relKer_le_finrank_relKerGen_add_finrank_H2 {k G : Type u} [Field k] [Group G]
     [Finite G] {ι : Type*} [Fintype ι] (g : ι → G) (hg : Subgroup.closure (Set.range g) = ⊤)
     (hK : relKer (k := k) g ≤ augPowPi k ι 1) :

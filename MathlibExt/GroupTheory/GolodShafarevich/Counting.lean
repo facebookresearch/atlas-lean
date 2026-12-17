@@ -37,7 +37,7 @@ variable {k : Type*} [Field k] {G : Type*} [Group G]
 
 /-- For a linear map `f` and a subspace `S` of a finite-dimensional space, the dimensions of
 `f(S)` and of `S ∩ ker f` add up to the dimension of `S`. -/
-theorem finrank_map_add_finrank_inf_ker {V W : Type*} [AddCommGroup V] [Module k V]
+private theorem finrank_map_add_finrank_inf_ker {V W : Type*} [AddCommGroup V] [Module k V]
     [AddCommGroup W] [Module k W] [FiniteDimensional k V] (f : V →ₗ[k] W) (S : Submodule k V) :
     finrank k (S.map f) + finrank k (S ⊓ LinearMap.ker f : Submodule k V) = finrank k S := by
   have h := LinearMap.lift_rank_map_add_rank_inf_ker f S
@@ -45,8 +45,10 @@ theorem finrank_map_add_finrank_inf_ker {V W : Type*} [AddCommGroup V] [Module k
   simp only [Cardinal.lift_natCast] at h
   exact_mod_cast h
 
-/-- For subspaces `W ≤ K` of a finite-dimensional space, there are `m = dim K - dim W` vectors of
-`K` which span `K` modulo `W`. -/
+/-- **Spanning a subspace modulo a smaller one.** Let $k$ be a field, $V$ a finite-dimensional
+vector space over $k$, and $W \subseteq K$ subspaces of $V$. Then there are a natural number $m$
+and vectors $l_1, \dots, l_m \in K$ (none when $m = 0$) such that $K$ is contained in the sum of
+$W$ and the span of $l_1, \dots, l_m$, and $\dim_k W + m = \dim_k K$. -/
 theorem exists_fin_span_sup_eq {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
     {K W : Submodule k V} (hWK : W ≤ K) :
     ∃ (m : ℕ) (l : Fin m → V), (∀ j, l j ∈ K) ∧ K ≤ span k (Set.range l) ⊔ W ∧
@@ -75,7 +77,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- For a finite group `G`, the dimension of `Iⁿ k[G]^ι` is `|ι|` times the dimension
 of `Iⁿ`. -/
-theorem finrank_augPowPi [Finite G] (n : ℕ) :
+private theorem finrank_augPowPi [Finite G] (n : ℕ) :
     finrank k (augPowPi k ι n : Submodule k (ι → MonoidAlgebra k G)) =
       Fintype.card ι * finrank k (augPow k G n) := by
   let Φ : (ι → augPow k G n) →ₗ[k] (ι → MonoidAlgebra k G) :=
@@ -105,21 +107,21 @@ end Pi
 variable {ι : Type*} {m : ℕ}
 
 /-- The `k`-linear map `k[G]^m → k[G]^ι` sending `y` to `∑ j, y j • l j`. -/
-noncomputable def combMap (l : Fin m → ι → MonoidAlgebra k G) :
+private noncomputable def combMap (l : Fin m → ι → MonoidAlgebra k G) :
     (Fin m → MonoidAlgebra k G) →ₗ[k] (ι → MonoidAlgebra k G) where
   toFun y := ∑ j, y j • l j
   map_add' y z := by simp [add_smul, Finset.sum_add_distrib]
   map_smul' c y := by simp [Finset.smul_sum, smul_assoc]
 
-theorem combMap_apply (l : Fin m → ι → MonoidAlgebra k G) (y : Fin m → MonoidAlgebra k G) :
+private theorem combMap_apply (l : Fin m → ι → MonoidAlgebra k G) (y : Fin m → MonoidAlgebra k G) :
     combMap l y = ∑ j, y j • l j :=
   rfl
 
-theorem smul_combMap (l : Fin m → ι → MonoidAlgebra k G) (a : MonoidAlgebra k G)
+private theorem smul_combMap (l : Fin m → ι → MonoidAlgebra k G) (a : MonoidAlgebra k G)
     (y : Fin m → MonoidAlgebra k G) : a • combMap l y = combMap l (a • y) := by
   simp [combMap_apply, Finset.smul_sum, mul_smul]
 
-theorem span_range_le_range_combMap (l : Fin m → ι → MonoidAlgebra k G) :
+private theorem span_range_le_range_combMap (l : Fin m → ι → MonoidAlgebra k G) :
     span k (Set.range l) ≤ LinearMap.range (combMap l) := by
   classical
   refine span_le.2 ?_
@@ -132,7 +134,7 @@ theorem span_range_le_range_combMap (l : Fin m → ι → MonoidAlgebra k G) :
   · simp
 
 /-- If each `l j` lies in `I k[G]^ι`, then `combMap l` maps `Iⁿ k[G]^m` into `Iⁿ⁺¹ k[G]^ι`. -/
-theorem combMap_mem_augPowPi_succ (l : Fin m → ι → MonoidAlgebra k G)
+private theorem combMap_mem_augPowPi_succ (l : Fin m → ι → MonoidAlgebra k G)
     (hl : ∀ j, l j ∈ augPowPi k ι 1) {n : ℕ}
     {y : Fin m → MonoidAlgebra k G} (hy : y ∈ augPowPi k (Fin m) n) :
     combMap l y ∈ augPowPi k ι (n + 1) := by
@@ -145,7 +147,8 @@ theorem combMap_mem_augPowPi_succ (l : Fin m → ι → MonoidAlgebra k G)
 variable [Fintype ι] (g : ι → G) (l : Fin m → ι → MonoidAlgebra k G)
 
 /-- If `K ⊆ span l + I K`, then `K ⊆ (k[G]-span of l) + Iⁿ k[G]^ι` for every `n`. -/
-theorem relKer_le_range_combMap_sup (hKl : relKer (k := k) g ≤ span k (Set.range l) ⊔ relKerGen g)
+private theorem relKer_le_range_combMap_sup
+    (hKl : relKer (k := k) g ≤ span k (Set.range l) ⊔ relKerGen g)
     (n : ℕ) : relKer (k := k) g ≤ LinearMap.range (combMap l) ⊔ augPowPi k ι n := by
   induction n with
   | zero => simp
@@ -164,10 +167,20 @@ theorem relKer_le_range_combMap_sup (hKl : relKer (k := k) g ≤ span k (Set.ran
       exact LinearMap.mem_range_self _ _
     · exact smul_mem_augPowPi_succ (of_sub_one_mem_augIdeal h) hv
 
-/-- **Counting inequality.** Let `G` be finite, `g : ι → G` generate `G`, suppose every element
-of `K = ker (relMap g)` has its entries in the augmentation ideal, and let `l : Fin m → k[G]^ι`
-be elements of `K` with `K ⊆ span l + relKerGen g`. With `N = dim k[G]` and
-`b n = N - dim Iⁿ`, for every `n` we have `|ι| * b (n + 1) + b 1 ≤ b (n + 2) + m * b n`. -/
+/-- **Counting inequality for the augmentation filtration.** Let $k$ be a field, $G$ a finite
+group, $I$ the augmentation ideal of the group algebra $k[G]$, the kernel of the $k$-algebra
+homomorphism $k[G] \to k$ that sends every element of $G$ to $1$, and $(g_i)_{i \in \iota}$ a
+family of elements of $G$, indexed by a finite set $\iota$, that generates $G$. For a natural
+number $n$ write $I^n \cdot k[G]$ for the $k$-span of the products $a_1 \cdots a_n b$ with
+$a_1, \dots, a_n \in I$ and $b \in k[G]$ (all of $k[G]$ for $n = 0$). Let $K \subseteq k[G]^\iota$
+be the $k$-submodule of the families $x = (x_i)_{i \in \iota}$ of elements of $k[G]$ with
+$\sum_{i \in \iota} x_i \, (g_i - 1) = 0$, and suppose that every entry of every element of $K$
+lies in $I \cdot k[G]$. Let $m$ be a natural number and $l_1, \dots, l_m \in K$ such that $K$ is
+contained in the sum of the $k$-span of $l_1, \dots, l_m$ and the $k$-span of the families
+$hx - x$ with $h \in G$ and $x \in K$, where $hx = (h x_i)_{i \in \iota}$. Write
+$N = \dim_k k[G]$ and $b_n = N - \dim_k (I^n \cdot k[G])$, with subtraction of natural numbers
+truncated at $0$. Then $|\iota| \, b_{n+1} + b_1 \le b_{n+2} + m \, b_n$ for every natural number
+$n$. -/
 theorem card_mul_add_le [Finite G] (hg : Subgroup.closure (Set.range g) = ⊤)
     (hK : relKer (k := k) g ≤ augPowPi k ι 1) (hlK : ∀ j, l j ∈ relKer (k := k) g)
     (hKl : relKer (k := k) g ≤ span k (Set.range l) ⊔ relKerGen g) (n : ℕ) :
