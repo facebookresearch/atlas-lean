@@ -8,3 +8,7 @@ Satisfiability of PCTL, strategy synthesis for global window L-PCTL with history
 - [Synthesis for flat non-strict global window formulas is decided by finite approximations in the negative case](global-window-synthesis-by-finite-approximations.md)
 - [Strategies for global window formulas that follow a two-counter machine](two-counter-machines-as-global-window-synthesis.md)
 - [Model checking the probabilistic trust logic PRTL* is undecidable](model-checking-the-trust-logic-prtl-is-undecidable.md)
+- [Geometry of the PCTL counter maps](pctl-counter-map-geometry.md)
+- [Convex region bounded by the counter orbit](pctl-counter-convex-region.md)
+- [Points below the counter orbit lie on decrement segments](pctl-counter-decrement-segment.md)
+- [Convex combinations of decrement images force containment](pctl-counter-region-closure.md)
