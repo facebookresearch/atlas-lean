@@ -212,12 +212,6 @@ theorem awayMapNatCast_algebraMap (f : A →+* B) (n : ℕ) (x : A) :
     awayMapNatCast f n (algebraMap A _ x) = algebraMap B _ (f x) :=
   IsLocalization.map_eq _ _
 
-/-- `awayMapNatCast f n` extends `f`: its composite with `A → A[1/n]` is the composite of `f`
-with `B → B[1/n]`. -/
-theorem awayMapNatCast_comp_algebraMap (f : A →+* B) (n : ℕ) :
-    (awayMapNatCast f n).comp (algebraMap A _) = (algebraMap B _).comp f :=
-  IsLocalization.map_comp _
-
 /-- `awayMapNatCast · n` maps the identity of `A` to the identity of `A[1/n]`. -/
 @[simp]
 theorem awayMapNatCast_id (n : ℕ) :

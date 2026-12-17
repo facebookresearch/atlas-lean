@@ -8,7 +8,7 @@
 - [Level rook placements](level-rook-placements.md)
 - [Level rook number](level-rook-number.md)
 - [The $m$-falling factorial](m-falling-factorial.md)
-- [M Falling Factorial succ](m-falling-factorial-succ.md)
+- [Product over a successor initial range of natural numbers](m-falling-factorial-succ.md)
 - [The value $1\downarrow_{3,2} = 3$](m-falling-factorial-one-three-two.md)
 - [The $m$-weight of a file placement](file-placement-weight.md)
 - [The $3$-weight of the placement of Figure 4](file-placement-weight-figure-four.md)

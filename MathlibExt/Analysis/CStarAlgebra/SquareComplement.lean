@@ -43,13 +43,6 @@ element `b ∈ D`. -/
 def normSquareComplement (a : D) : D :=
   CFC.sqrt (algebraMap ℝ D (‖a‖ ^ 2) - star a * a)
 
-/-- **Positivity of the square complement.** Let `D` be a unital complex C*-algebra with a
-star-compatible partial order and `a ∈ D`. Its norm-square complement is the positive
-continuous-functional-calculus square root `b = √(‖a‖² 1 - a* a)`. The complement element `b` is
-positive. -/
-theorem normSquareComplement_nonneg (a : D) : 0 ≤ normSquareComplement a :=
-  CFC.sqrt_nonneg _
-
 /-- **Adjoint square and complement square.** Let `D` be a unital complex C*-algebra with a
 star-compatible partial order and `a ∈ D`. Its norm-square complement is the positive
 continuous-functional-calculus square root `b = √(‖a‖² 1 - a* a)`. The identity `a* a + b* b = ‖a‖²
@@ -61,7 +54,7 @@ theorem star_mul_self_add_normSquareComplement (a : D) :
     sub_nonneg.mpr (CStarAlgebra.star_mul_le_algebraMap_norm_sq a)
   have hSquare : star (normSquareComplement a) * normSquareComplement a =
       algebraMap ℝ D (‖a‖ ^ 2) - star a * a := by
-    rw [(normSquareComplement_nonneg a).star_eq]
+    rw [(CFC.sqrt_nonneg _).star_eq]
     exact CFC.sqrt_mul_sqrt_self _ hd
   rw [add_comm (star a * a) _, hSquare]
   exact sub_add_cancel _ _

@@ -65,14 +65,6 @@ coefficients in `A`. -/
 def evalPowerSeriesRange {β : P} (hβ : β ∈ I) : Subring (AdicCompletion I P) :=
   ((evalPowerSeries I hβ).comp (PowerSeries.map (algebraMap A P))).range
 
-/-- For a commutative ring `A`, a commutative `A`-algebra `P` and `β` in an ideal `I` of `P`, an
-element of the `I`-adic completion of `P` lies in `A⟦β⟧` if and only if it is the value at `β` of
-a series with coefficients in `A`. -/
-theorem mem_evalPowerSeriesRange {β : P} (hβ : β ∈ I) {y : AdicCompletion I P} :
-    y ∈ evalPowerSeriesRange A I hβ ↔
-      ∃ f : A⟦X⟧, evalPowerSeries I hβ (PowerSeries.map (algebraMap A P) f) = y :=
-  RingHom.mem_range
-
 /-- The series `log(1 - X) = -Σ_{n ≥ 1} Xⁿ/n` over a commutative ring `P`, written with given
 elements `inv n` for `1/n`: its coefficient in degree `n ≥ 1` is `-inv n`, and in degree `0` it
 is `0`. It is not built from Mathlib's `PowerSeries.log`, which needs a `ℚ`-algebra, as `P` is not
@@ -127,7 +119,7 @@ private theorem evalPowerSeries_coe' {x : P} (hx : x ∈ I) (Q : Polynomial P) :
 /-- The value at `β` of a series with coefficients in `A` lies in `A⟦β⟧`. -/
 private theorem evalPowerSeries_map_mem {β : P} (hβI : β ∈ I) (f : A⟦X⟧) :
     evalPowerSeries I hβI (PowerSeries.map (algebraMap A P) f) ∈ evalPowerSeriesRange A I hβI :=
-  (mem_evalPowerSeriesRange A I hβI).mpr ⟨f, rfl⟩
+  RingHom.mem_range.mpr ⟨f, rfl⟩
 
 variable (p : ℕ)
 
@@ -174,12 +166,12 @@ theorem eq_zero_of_forall_mem_pow_mul {β : P} (hβI : β ∈ I) (ξ : A) {pinv 
   refine ext_evalₐ fun m => ?_
   rw [map_zero]
   choose y hy hxy using h
-  choose f hf using fun k => (mem_evalPowerSeriesRange A I hβI).mp (hy k)
+  choose f hf using fun k => RingHom.mem_range.mp (hy k)
   choose w hw using fun k => exists_evalₐ_natCast_pow_mul A I p hβI ξ hpβ (f k) m
   have hk : ∀ k, evalₐ I m ((p : AdicCompletion I P) ^ m * x) =
       Ideal.Quotient.mk (I ^ m) (algebraMap A P ((p : A) ^ k * w k)) := by
     intro k
-    rw [hxy k, mul_left_comm, map_mul, ← hf k, hw k]
+    rw [hxy k, mul_left_comm, map_mul, ← hf k, RingHom.comp_apply, hw k]
     simp only [map_mul, map_pow, map_natCast]
   have hw0 : w 0 ∈ Ideal.span {ξ ^ m} := by
     refine hsepA m (w 0) fun k => ?_
@@ -415,8 +407,8 @@ theorem mul_evalPowerSeries_logOneSubSeries_notMem [Fact p.Prime] {β : P} (hβI
         rw [e, h, sub_self]
       exact sub_eq_zero.mp (hbreg _ h')
   have hbS : b ∈ S := by
-    refine (mem_evalPowerSeriesRange A I hβI).mpr ⟨X, ?_⟩
-    rw [PowerSeries.map_X, evalPowerSeries_X' I hβI, hbdef]
+    refine RingHom.mem_range.mpr ⟨X, ?_⟩
+    rw [RingHom.comp_apply, PowerSeries.map_X, evalPowerSeries_X' I hβI, hbdef]
   have hpS : ∀ k : ℕ, ((p : AdicCompletion I P) ^ k) ∈ S := fun k =>
     Subring.pow_mem _ (natCast_mem _ p) k
   -- Step 1: `a = p^r a'` with `a' ∉ p A⟦β⟧`.
@@ -439,7 +431,8 @@ theorem mul_evalPowerSeries_logOneSubSeries_notMem [Fact p.Prime] {β : P} (hβI
     rw [hr] at this
     exact this ⟨y, hy, by rw [haa', hy']; ring⟩
   -- Step 2: the first coefficient outside `(p, ξ)`.
-  obtain ⟨f, hf⟩ := (mem_evalPowerSeriesRange A I hβI).mp ha'S
+  obtain ⟨f, hf⟩ := RingHom.mem_range.mp ha'S
+  rw [RingHom.comp_apply] at hf
   have hcex : ∃ n, coeff n f ∉ Ideal.span {(p : A), ξ} := by
     by_contra hc
     obtain ⟨y, hy, hy'⟩ := exists_eq_natCast_mul_of_coeff_mem A I p hβI ξ hpβ f
@@ -523,7 +516,8 @@ theorem mul_evalPowerSeries_logOneSubSeries_notMem [Fact p.Prime] {β : P} (hβI
     linear_combination (-1 : AdicCompletion I P) * hkey + (π * b ^ (p ^ j)) * ha'dec +
       (s * b ^ (p ^ j)) * hpp + (b ^ (i + p ^ j) * π) * hHdec - (π * H) * eiN - (a' * T') * e2N
   -- `σ ∈ β^{i+N} A⟦β⟧`, then cancel `β^{i+N}`.
-  obtain ⟨g0, hg0⟩ := (mem_evalPowerSeriesRange A I hβI).mp hσS
+  obtain ⟨g0, hg0⟩ := RingHom.mem_range.mp hσS
+  rw [RingHom.comp_apply] at hg0
   have hev0 : evalₐ I (i + p ^ j)
       (evalPowerSeries I hβI (PowerSeries.map (algebraMap A P) g0)) = 0 := by
     rw [hg0, hσZ, map_mul, map_pow, hbdef, evalₐ_algebraMap I, ← map_pow,
