@@ -15,3 +15,4 @@ its Theta Nullwerte.
 - [Theta embedding of level r](theta-embedding.md)
 - [The theta embedding is determined up to a finite group](ambiguity-of-the-theta-embedding.md)
 - [Theta Nullwerte of the theta embedding](theta-nullwerte.md)
+- [The image of the good-choice map is invariant under torsion translations](good-choice-image-invariance.md)
