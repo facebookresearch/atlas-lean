@@ -10,10 +10,15 @@ $$\int_{C_n}F_n(z)\,dz\sim\frac{\Gamma(1/3)}{3c_n}e^{f_n(\zeta_n)}.$$
 
 - [Saddle of a holomorphic modulus](modulus-saddle.md)
 
+## Proof depends on
+
+- [Exact cubic integral on an outgoing ray](oriented-cubic-model-ray.md)
+
 ## Sources
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VIII.10, the descending directions, printed p. 601, and Theorem VIII.10, Eq. (98) and its proof, printed p. 602](https://ac.cs.princeton.edu/home/AC.pdf). The theorem starts at the saddle and assumes the other endpoint lies in one of its three valleys. The estimate with the stated initial ray and negligible tail, without a valley condition on the other endpoint, is derived here from the proof’s half-line calculation.
 
 ## Expansion
 
-Formalize the estimate for the stated initial ray, with the phase determined by the chosen cube root.
+Show that after the change of variable $t=c_n(z-\zeta_n)$, exponentiating the uniform cubic remainder changes the normalized initial-ray integral by a quantity tending to zero. Use $L_n\to+\infty$ to pass from the truncated cubic integral to the half-line model, retaining the factor $1/c_n$ from the oriented change of variable. Then use the assumed negligibility of the rest of $C_n$ relative to the full integral to obtain the stated equivalence, without imposing a valley condition on $B_n$.
+

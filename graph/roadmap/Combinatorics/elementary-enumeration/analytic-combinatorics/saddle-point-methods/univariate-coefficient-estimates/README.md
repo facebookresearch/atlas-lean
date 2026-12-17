@@ -29,3 +29,5 @@ Contour estimates near saddle points, admissibility and Gaussian mass profiles, 
 - [Uniform quadratic approximation on a straight saddle segment](central-quadratic-approximation.md)
 - [Gaussian mass on an expanding scaled interval](scaled-gaussian-window.md)
 - [Negligible contour tails preserve the central asymptotic](negligible-contour-tail-reduction.md)
+- [Gamma evaluation of the cubic half-line integral](cubic-half-line-gamma-integral.md)
+- [Exact cubic integral on an outgoing ray](oriented-cubic-model-ray.md)
