@@ -533,12 +533,8 @@ namespace BinarysortTraceSafe
 theorem bind_result_of_eq_some {α β} (current : TraceResult α)
     (next : α → TraceResult β) (value : α)
     (hresult : current.result = some value) :
-    (current.bind next).result = (next value).result := by
-  change (current.bind next).erase = (next value).erase
-  rw [TraceResult.erase_bind]
-  change current.result.bind (fun item => (next item).result) = _
-  rw [hresult]
-  rfl
+    (current.bind next).result = (next value).result :=
+  TraceResult.bind_result_of_eq_some current next value hresult
 
 theorem pure {α} (value : α) : BinarysortTraceSafe (TraceResult.pure value) := by
   exact

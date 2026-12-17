@@ -1959,33 +1959,6 @@ private theorem prepend {α}
 
 end MergeLoCorePost
 
-private theorem mergeLoTempReadTraced_safe (storage : TempStorage κ ν)
-    (index : Int) (hindex : TempIndexInBounds storage index)
-    (hlive : storage.Live) :
-    MovementTraceSafe (TraceResult.tempPayloadRead? storage index) := by
-  constructor
-  · simp [TraceResult.trace_tempPayloadRead, AccessTrace.singletonAccess]
-  · simp [TraceResult.trace_tempPayloadRead, AccessTrace.singletonAccess]
-  · rw [TraceResult.trace_tempPayloadRead]
-    simpa [AccessTrace.allAccessesInBounds, AccessTrace.singletonAccess,
-      AccessEvent.InBounds, TempIndexInBounds] using hindex
-  · rw [TraceResult.trace_tempPayloadRead]
-    simpa [AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
-      AccessEvent.TempPayloadLive, TempStorage.Live] using hlive
-
-private theorem mergeLoMainKeyReadTraced_safe (slice : SortSlice κ ν)
-    (index : Int) (hindex : SortSlice.IndexInBounds slice index) :
-    MovementTraceSafe (TraceResult.sortSliceKeysRead? slice index) := by
-  constructor
-  · simp [TraceResult.trace_sortSliceKeysRead, AccessTrace.singletonAccess]
-  · simp [TraceResult.trace_sortSliceKeysRead, AccessTrace.singletonAccess]
-  · rw [TraceResult.trace_sortSliceKeysRead]
-    simpa [AccessTrace.allAccessesInBounds, AccessTrace.singletonAccess,
-      AccessEvent.InBounds, SortSlice.IndexInBounds] using hindex
-  · simp [TraceResult.trace_sortSliceKeysRead,
-      AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
-      AccessEvent.TempPayloadLive]
-
 /-- A single main-data incrementing copy has the full movement contract needed
 by the merge invariant. -/
 theorem mergeLoCopyBIncrTraced_safe
@@ -2265,7 +2238,7 @@ private theorem mergeLoOrdinaryTraced_safe
       (Int.ofNat machine.aPos)).erase = some firstA
     rw [TraceResult.erase_tempPayloadRead]
     exact hfirstA
-  have hfirstASafe := mergeLoTempReadTraced_safe machine.state.a
+  have hfirstASafe := tempPayloadRead_safe machine.state.a
     (Int.ofNat machine.aPos) (hinvariant.aPosInBounds (by omega))
     hinvariant.tempLive
   rcases SortSlice.read_eq_some_of_indexInBounds machine.state.data machine.bPos
@@ -2275,7 +2248,7 @@ private theorem mergeLoOrdinaryTraced_safe
         some firstB := by
     change machine.state.data.read? machine.bPos = some firstB
     exact hfirstB
-  have hfirstBSafe := mergeLoMainKeyReadTraced_safe machine.state.data
+  have hfirstBSafe := sortSliceKeysRead_safe machine.state.data
     machine.bPos (hinvariant.bPosInBounds hnb)
   let tracedAfterReads := fun (left right : SortSliceEntry κ ν) =>
     if iflt machine.state.key_compare right.key left.key then
@@ -2691,7 +2664,7 @@ private theorem mergeLoGallopSuffixTraced_safe
               (Int.ofNat afterB.aPos)).erase = some firstA
             rw [TraceResult.erase_tempPayloadRead]
             exact hfirstA
-          have hfirstASafe := mergeLoTempReadTraced_safe afterB.state.a
+          have hfirstASafe := tempPayloadRead_safe afterB.state.a
             (Int.ofNat afterB.aPos)
             (hafterBInv.aPosInBounds (by omega)) hafterBInv.tempLive
           rcases mergeLoTempRun_exists_of_initialized afterB.state.a
@@ -2992,7 +2965,7 @@ private theorem mergeLoGallopingTraced_safe
         some firstB := by
     change adjusted.state.data.read? adjusted.bPos = some firstB
     exact hfirstB
-  have hfirstBSafe := mergeLoMainKeyReadTraced_safe adjusted.state.data
+  have hfirstBSafe := sortSliceKeysRead_safe adjusted.state.data
     adjusted.bPos (hadjustedInv.bPosInBounds (by simpa [hadjustedNb] using hnb))
   have hinitialized : MergeLoTempRangeInitialized adjusted.state.a
       adjusted.aPos adjusted.na := by
@@ -3328,62 +3301,6 @@ private theorem mergeLoLoopTraced_safe
             hinvariant hfuel hna hnb ih
 
 /-! ## Trace-witness composition -/
-
-private theorem hasAccess_bind_left {α β}
-    (current : TraceResult α) (next : α → TraceResult β)
-    (kind : AccessKind) (region : AccessRegion)
-    (hcurrent : current.trace.HasAccess kind region) :
-    (current.bind next).trace.HasAccess kind region := by
-  rw [TraceResult.trace_bind]
-  cases current.result with
-  | none => exact hcurrent
-  | some value => exact hcurrent.compose_left
-
-private theorem hasAccess_bind_right {α β}
-    (current : TraceResult α) (next : α → TraceResult β)
-    (value : α) (kind : AccessKind) (region : AccessRegion)
-    (hresult : current.result = some value)
-    (hnext : (next value).trace.HasAccess kind region) :
-    (current.bind next).trace.HasAccess kind region := by
-  rw [TraceResult.trace_bind, hresult]
-  exact hnext.compose_right
-
-private theorem hasTempAccess_bind_left {α β}
-    (current : TraceResult α) (next : α → TraceResult β)
-    (kind : AccessKind) (hcurrent : current.trace.HasTempAccess kind) :
-    (current.bind next).trace.HasTempAccess kind := by
-  rcases hcurrent with ⟨backing, hcurrent⟩
-  exact ⟨backing, hasAccess_bind_left current next kind
-    (.tempPayload backing) hcurrent⟩
-
-private theorem hasTempAccess_bind_right {α β}
-    (current : TraceResult α) (next : α → TraceResult β)
-    (value : α) (kind : AccessKind)
-    (hresult : current.result = some value)
-    (hnext : (next value).trace.HasTempAccess kind) :
-    (current.bind next).trace.HasTempAccess kind := by
-  rcases hnext with ⟨backing, hnext⟩
-  exact ⟨backing, hasAccess_bind_right current next value kind
-    (.tempPayload backing) hresult hnext⟩
-
-private theorem tempPayloadRead_hasTempAccess
-    (storage : TempStorage κ ν) (index : Int) :
-    (TraceResult.tempPayloadRead? storage index).trace.HasTempAccess .read := by
-  refine ⟨storage.backing, ?_⟩
-  refine ⟨AccessEvent.mk .read (.tempPayload storage.backing) index
-    storage.cells.size, ?_, rfl, rfl⟩
-  simp [TraceResult.trace_tempPayloadRead, AccessTrace.singletonAccess]
-
-private theorem tempToMainCellTraced_hasTempRead
-    (state : MergeState κ ν) (mainDst tempSrc : Int) :
-    (tempToMainCellTraced? state mainDst tempSrc).trace.HasTempAccess .read := by
-  have hkey : (tempToMainKeyTraced? state mainDst tempSrc).trace.HasTempAccess
-      .read := by
-    unfold tempToMainKeyTraced?
-    exact hasTempAccess_bind_left _ _ .read
-      (tempPayloadRead_hasTempAccess state.a tempSrc)
-  unfold tempToMainCellTraced?
-  exact hasTempAccess_bind_left _ _ .read hkey
 
 private theorem mergeLoSucceedTraced_hasTempRead
     (origin : MergeState κ ν) (tempTotal : Nat) (endIndex : Int)
@@ -3988,19 +3905,6 @@ theorem erase_mergeLoTemporaryGallopRightRaw
       aesop
     simp only [hguard, if_false]
 
-private theorem traceErase_bind_reachable
-    {α β : Type*}
-    (traced : TraceResult α) (raw : Option α)
-    (nextTraced : α → TraceResult β) (next : α → Option β)
-    (hsource : traced.erase = raw)
-    (hnext : ∀ value, raw = some value →
-      (nextTraced value).erase = next value) :
-    (traced.bind nextTraced).erase = raw.bind next := by
-  rw [TraceResult.erase_bind, hsource]
-  cases hraw : raw with
-  | none => simp
-  | some value => simpa [hraw] using hnext value hraw
-
 private theorem traceErase_bindAcross_reachable
     {α β : Type*}
     (traced : TraceResult α) (raw : Option α)
@@ -4049,12 +3953,12 @@ theorem erase_mergeLoGallopRoundTraced
     let adjustedState := { machine.state with min_gallop := minGallop }
     let adjusted : MergeLoMachine κ ν :=
       { machine with state := adjustedState, minGallop := minGallop }
-    apply traceErase_bind_reachable
+    apply TraceResult.erase_bind_congr
       (TraceResult.sortSliceKeysRead? adjusted.state.data adjusted.bPos)
       (adjusted.state.data.read? adjusted.bPos)
       _ _ (TraceResult.erase_sortSliceKeysRead _ _)
     intro firstB _
-    apply traceErase_bind_reachable
+    apply TraceResult.erase_bind_congr
       (mergeLoTraceOption
         (mergeLoTempRun? adjusted.state.a adjusted.aPos adjusted.na))
       (mergeLoTempRun? adjusted.state.a adjusted.aPos adjusted.na)
@@ -4087,7 +3991,7 @@ theorem erase_mergeLoGallopRoundTraced
       · simp only [hover, if_true]
         rfl
       · simp only [hover, if_false]
-        apply traceErase_bind_reachable
+        apply TraceResult.erase_bind_congr
           (tempToMainMemcpyTraced? (.lo .gallopTempToData)
             mergeLoGallopTempToDataPermit gallopA.index
             { machine.state with
@@ -4113,7 +4017,7 @@ theorem erase_mergeLoGallopRoundTraced
           · simp only [hna1, if_true]
             exact erase_mergeLoCopyBTraced _
           · simp only [hna1, if_false]
-            apply traceErase_bind_reachable
+            apply TraceResult.erase_bind_congr
               (mergeLoCopyBIncrTraced? _)
               (mergeLoCopyBIncr? _)
               _ _ (erase_mergeLoCopyBIncrTraced _)
@@ -4122,7 +4026,7 @@ theorem erase_mergeLoGallopRoundTraced
             · simp only [hnb0, if_true]
               exact erase_mergeLoSucceedTraced _
             · simp only [hnb0, if_false]
-              apply traceErase_bind_reachable
+              apply TraceResult.erase_bind_congr
                 (TraceResult.tempPayloadRead? afterB.state.a
                   (Int.ofNat afterB.aPos))
                 (mergeLoTempRead? afterB.state.a afterB.aPos)
@@ -4169,7 +4073,7 @@ theorem erase_mergeLoGallopRoundTraced
                   rw [← mainDataMemmove_bind_eq_raw
                     afterB.state afterB.dest afterB.bPos gallopB.index
                     rawAfterMove]
-                  apply traceErase_bind_reachable
+                  apply TraceResult.erase_bind_congr
                     (mainDataMemmoveTraced? afterB.state afterB.dest afterB.bPos
                       gallopB.index)
                     (mainDataMemmove? afterB.state afterB.dest afterB.bPos
@@ -4181,7 +4085,7 @@ theorem erase_mergeLoGallopRoundTraced
                   · simp only [hnbDone, if_true]
                     exact erase_mergeLoSucceedTraced _
                   · simp only [hnbDone, if_false]
-                    apply traceErase_bind_reachable
+                    apply TraceResult.erase_bind_congr
                       (mergeLoCopyAIncrTraced? _)
                       (mergeLoCopyAIncr? _)
                       _ _ (erase_mergeLoCopyAIncrTraced _)

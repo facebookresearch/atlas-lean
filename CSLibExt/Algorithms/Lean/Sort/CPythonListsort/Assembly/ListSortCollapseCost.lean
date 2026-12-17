@@ -40,26 +40,6 @@ theorem PolicyForestMatches.openForestLengths_eq_pendingRunLengths
   simpa [openForestLengths, pendingRunLengths, Function.comp_def,
     RunSpan.ofPendingRun] using hspans
 
-private theorem pendingRunRead_result_of_get?
-    (state : MergeState κ ν) (i : Nat) (run : PendingRun)
-    (hget : state.pending[i]? = some run) :
-    (TraceResult.pendingRunRead? state (Int.ofNat i)).result = some run := by
-  change (TraceResult.pendingRunRead? state (Int.ofNat i)).erase = some run
-  rw [TraceResult.erase_pendingRunRead]
-  have hnonnegative : 0 ≤ Int.ofNat i := Int.natCast_nonneg _
-  rw [if_pos hnonnegative]
-  simpa using hget
-
-private theorem traceResult_bind_result_of_eq_some {α β}
-    (current : TraceResult α) (next : α → TraceResult β) (value : α)
-    (hresult : current.result = some value) :
-    (current.bind next).result = (next value).result := by
-  change (current.bind next).erase = (next value).erase
-  rw [TraceResult.erase_bind]
-  change current.result.bind (fun item => (next item).result) = _
-  rw [hresult]
-  rfl
-
 /-- Exact source selector pin for stacks of depth at least three.
 
 The final three pending runs are exposed as `a,b,c`.  The returned merge index
@@ -109,8 +89,8 @@ theorem forceCollapseIndexTraced_exact_selector
   have hcGet : state.pending[before.length + 2]? = some c := by
     rw [← Array.getElem?_toList, hruns]
     simp
-  have haRead := pendingRunRead_result_of_get? state before.length a haGet
-  have hcRead := pendingRunRead_result_of_get? state (before.length + 2) c hcGet
+  have haRead := TraceResult.pendingRunRead_result_of_getElem? state before.length a haGet
+  have hcRead := TraceResult.pendingRunRead_result_of_getElem? state (before.length + 2) c hcGet
   have haMem : a ∈ state.pending.toList := by simp [hruns]
   have hcMem : c ∈ state.pending.toList := by simp [hruns]
   have haNonnegative :=
@@ -128,7 +108,7 @@ theorem forceCollapseIndexTraced_exact_selector
   have hfollowingIndex : state.pending.size - 2 + 1 =
       before.length + 2 := by omega
   rw [hpreviousIndex, hfollowingIndex]
-  rw [traceResult_bind_result_of_eq_some _ _ a haRead]
+  rw [TraceResult.bind_result_of_eq_some _ _ a haRead]
   change Option.map _ _ = _
   rw [hcRead]
   simp [hslt, hsize]
@@ -214,8 +194,8 @@ private theorem mergeForceCollapseLoop_cost
           ⟨hmerged.returnCode, by simp [hmerged.resultFuel]⟩
         have hresult' := hresult
         rw [mergeForceCollapseLoopTraced?, if_pos hmany,
-          traceResult_bind_result_of_eq_some _ _ i hindex,
-          traceResult_bind_result_of_eq_some _ _ merged hmerged.resultEq,
+          TraceResult.bind_result_of_eq_some _ _ i hindex,
+          TraceResult.bind_result_of_eq_some _ _ merged hmerged.resultEq,
           if_pos hsuccess] at hresult'
         have hmergedMax : merged.state.listlen.toNat ≤ PY_LIST_MAX := by
           rw [hmerged.stableFrame.listlen]

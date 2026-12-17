@@ -1164,6 +1164,72 @@ theorem compose_right {earlier later : AccessTrace} {kind : AccessKind}
 
 end AccessTrace.HasTempAccess
 
+/-- An access in the trace of the first computation of a bind is in the trace of the
+bind. -/
+theorem hasAccess_bind_left {α β}
+    (current : TraceResult α) (next : α → TraceResult β)
+    (kind : AccessKind) (region : AccessRegion)
+    (hcurrent : current.trace.HasAccess kind region) :
+    (current.bind next).trace.HasAccess kind region := by
+  rw [TraceResult.trace_bind]
+  cases current.result with
+  | none => exact hcurrent
+  | some value => exact hcurrent.compose_left
+
+/-- If the first computation of a bind succeeds with `value`, an access in the trace of
+`next value` is in the trace of the bind. -/
+theorem hasAccess_bind_right {α β}
+    (current : TraceResult α) (next : α → TraceResult β)
+    (value : α) (kind : AccessKind) (region : AccessRegion)
+    (hresult : current.result = some value)
+    (hnext : (next value).trace.HasAccess kind region) :
+    (current.bind next).trace.HasAccess kind region := by
+  rw [TraceResult.trace_bind, hresult]
+  exact hnext.compose_right
+
+/-- A temporary-payload access in the trace of the first computation of a bind is in the
+trace of the bind. -/
+theorem hasTempAccess_bind_left {α β}
+    (current : TraceResult α) (next : α → TraceResult β)
+    (kind : AccessKind) (hcurrent : current.trace.HasTempAccess kind) :
+    (current.bind next).trace.HasTempAccess kind := by
+  rcases hcurrent with ⟨backing, hcurrent⟩
+  exact ⟨backing, hasAccess_bind_left current next kind
+    (.tempPayload backing) hcurrent⟩
+
+/-- If the first computation of a bind succeeds with `value`, a temporary-payload access in
+the trace of `next value` is in the trace of the bind. -/
+theorem hasTempAccess_bind_right {α β}
+    (current : TraceResult α) (next : α → TraceResult β)
+    (value : α) (kind : AccessKind)
+    (hresult : current.result = some value)
+    (hnext : (next value).trace.HasTempAccess kind) :
+    (current.bind next).trace.HasTempAccess kind := by
+  rcases hnext with ⟨backing, hnext⟩
+  exact ⟨backing, hasAccess_bind_right current next value kind
+    (.tempPayload backing) hresult hnext⟩
+
+/-- The trace of a temporary-payload read contains a temporary-payload read. -/
+theorem tempPayloadRead_hasTempAccess {κ ν}
+    (storage : TempStorage κ ν) (index : Int) :
+    (TraceResult.tempPayloadRead? storage index).trace.HasTempAccess .read := by
+  refine ⟨storage.backing, ?_⟩
+  refine ⟨AccessEvent.mk .read (.tempPayload storage.backing) index
+    storage.cells.size, ?_, rfl, rfl⟩
+  simp [TraceResult.trace_tempPayloadRead, AccessTrace.singletonAccess]
+
+/-- The trace of a temporary-to-main cell copy contains a temporary-payload read. -/
+theorem tempToMainCellTraced_hasTempRead {κ ν}
+    (state : MergeState κ ν) (mainDst tempSrc : Int) :
+    (tempToMainCellTraced? state mainDst tempSrc).trace.HasTempAccess .read := by
+  have hkey : (tempToMainKeyTraced? state mainDst tempSrc).trace.HasTempAccess
+      .read := by
+    unfold tempToMainKeyTraced?
+    exact hasTempAccess_bind_left _ _ .read
+      (tempPayloadRead_hasTempAccess state.a tempSrc)
+  unfold tempToMainCellTraced?
+  exact hasTempAccess_bind_left _ _ .read hkey
+
 /-- Complete local trace obligations shared by all merge movements. -/
 structure MovementTraceSafe {α} (execution : TraceResult α) : Prop where
   fuel : execution.trace.fuelExhausted = false
@@ -1217,7 +1283,8 @@ theorem bind {α β} (current : TraceResult α) (next : α → TraceResult β)
 
 end MovementTraceSafe
 
-private theorem keyRead_safe {κ ν} (slice : SortSlice κ ν) (index : Int)
+/-- A key read at an index in the bounds of a sort slice is `MovementTraceSafe`. -/
+theorem sortSliceKeysRead_safe {κ ν} (slice : SortSlice κ ν) (index : Int)
     (hindex : SortSlice.IndexInBounds slice index) :
     MovementTraceSafe (TraceResult.sortSliceKeysRead? slice index) := by
   constructor
@@ -1269,7 +1336,9 @@ private theorem valuesWrite_safe {κ ν} (slice : SortSlice κ ν) (index : Int)
       AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
       AccessEvent.TempPayloadLive]
 
-private theorem tempRead_safe {κ ν} (storage : TempStorage κ ν) (index : Int)
+/-- A temporary-payload read at an index in the bounds of live temporary storage is
+`MovementTraceSafe`. -/
+theorem tempPayloadRead_safe {κ ν} (storage : TempStorage κ ν) (index : Int)
     (hindex : TempIndexInBounds storage index) (hlive : storage.Live) :
     MovementTraceSafe (TraceResult.tempPayloadRead? storage index) := by
   constructor
@@ -1295,6 +1364,23 @@ private theorem tempWrite_safe {κ ν} (storage : TempStorage κ ν) (index : In
   · rw [TraceResult.trace_tempPayloadWrite]
     simpa [AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
       AccessEvent.TempPayloadLive, TempStorage.Live] using hlive
+
+/-- A pending-run read at an index `index` with `0 ≤ index` and `index.toNat` below the number
+of pending runs is `MovementTraceSafe`. -/
+theorem pendingRunRead_safe {κ ν} (state : MergeState κ ν) (index : Int)
+    (hindex : 0 ≤ index ∧ index.toNat < state.pending.size) :
+    MovementTraceSafe (TraceResult.pendingRunRead? state index) := by
+  constructor
+  · simp [TraceResult.trace_pendingRunRead, AccessTrace.singletonAccess]
+  · simp [TraceResult.trace_pendingRunRead, AccessTrace.singletonAccess]
+  · rw [TraceResult.trace_pendingRunRead]
+    simpa [AccessTrace.allAccessesInBounds, AccessTrace.singletonAccess,
+      AccessEvent.InBounds] using
+        (show 0 ≤ index ∧ index < Int.ofNat state.pending.size from
+          ⟨hindex.1, (Int.toNat_lt hindex.1).mp hindex.2⟩)
+  · simp [TraceResult.trace_pendingRunRead,
+      AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
+      AccessEvent.TempPayloadLive]
 
 /-! ## One-cell totality and complete trace safety -/
 
@@ -1361,7 +1447,7 @@ private theorem mainToTempKeyTraced_safe_of_bounds {κ ν}
     simpa using hread
   unfold mainToTempKeyTraced?
   apply MovementTraceSafe.bind _ _ entry hreadTraced
-  · exact keyRead_safe state.data mainSrc hmain
+  · exact sortSliceKeysRead_safe state.data mainSrc hmain
   · exact MovementTraceSafe.map _ _
       (tempWrite_safe state.a tempDst entry htemp hlive)
 
@@ -1432,7 +1518,7 @@ private theorem tempToMainKeyTraced_safe_of_bounds {κ ν}
     exact hread
   unfold tempToMainKeyTraced?
   apply MovementTraceSafe.bind _ _ entry hreadTraced
-  · exact tempRead_safe state.a tempSrc htemp hlive
+  · exact tempPayloadRead_safe state.a tempSrc htemp hlive
   · exact MovementTraceSafe.map _ _
       (keyWrite_safe state.data mainDst entry hmain)
 
@@ -1451,7 +1537,7 @@ private theorem tempToMainValuesTraced_safe_of_bounds {κ ν}
     exact hread
   unfold tempToMainValuesTraced?
   apply MovementTraceSafe.bind _ _ entry hreadTraced
-  · exact tempRead_safe state.a tempSrc htemp hlive
+  · exact tempPayloadRead_safe state.a tempSrc htemp hlive
   · exact MovementTraceSafe.map _ _
       (valuesWrite_safe state.data mainDst entry hmain)
 

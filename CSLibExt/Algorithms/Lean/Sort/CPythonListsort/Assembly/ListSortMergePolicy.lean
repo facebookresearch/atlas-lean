@@ -747,26 +747,6 @@ private theorem mergedTree_powerValid
   · simp [replayBoundaryPower, SpannedMergeTree.merge, RunSpan.merge,
       hleftLength, hrightLength]
 
-private theorem pendingRunRead_result_of_get?
-    (state : MergeState κ ν) (i : Nat) (run : PendingRun)
-    (hget : state.pending[i]? = some run) :
-    (TraceResult.pendingRunRead? state (Int.ofNat i)).result = some run := by
-  change (TraceResult.pendingRunRead? state (Int.ofNat i)).erase = some run
-  rw [TraceResult.erase_pendingRunRead]
-  have hnonnegative : 0 ≤ Int.ofNat i := Int.natCast_nonneg _
-  rw [if_pos hnonnegative]
-  simpa using hget
-
-private theorem traceResult_bind_result_of_eq_some {α β}
-    (current : TraceResult α) (next : α → TraceResult β) (value : α)
-    (hresult : current.result = some value) :
-    (current.bind next).result = (next value).result := by
-  change (current.bind next).erase = (next value).erase
-  rw [TraceResult.erase_bind]
-  change current.result.bind (fun item => (next item).result) = _
-  rw [hresult]
-  rfl
-
 private theorem traceResult_map_result_of_eq_some {α β}
     (current : TraceResult α) (transform : α → β) (value : α)
     (hresult : current.result = some value) :
@@ -827,10 +807,10 @@ private theorem foundNewRunLoop_policyReplay
         have hread :
             (TraceResult.pendingRunRead? state (Int.ofNat i)).result =
               some preceding :=
-          pendingRunRead_result_of_get? state i preceding hget
+          TraceResult.pendingRunRead_result_of_getElem? state i preceding hget
         have hresult' := hresult
         simp only [foundNewRunLoopTraced?, hmany, if_true] at hresult'
-        rw [traceResult_bind_result_of_eq_some _ _ preceding hread] at hresult'
+        rw [TraceResult.bind_result_of_eq_some _ _ preceding hread] at hresult'
         cases hstored : preceding.power with
         | none =>
             simp only [hstored] at hresult'
@@ -847,7 +827,7 @@ private theorem foundNewRunLoop_policyReplay
                 omega
               rcases mergeAt_safe state scanned i hlayout hmax hposition
                   hInv hLive hMode with ⟨merged, hmerged⟩
-              rw [traceResult_bind_result_of_eq_some _ _ merged
+              rw [TraceResult.bind_result_of_eq_some _ _ merged
                 hmerged.resultEq] at hresult'
               have hsuccess :
                   merged.returnCode = 0 ∧ !merged.fuelExhausted :=
@@ -1292,10 +1272,10 @@ theorem foundNewRun_policyReplay
     have htopRead :
         (TraceResult.pendingRunRead? state
           (Int.ofNat (state.pending.size - 1))).result = some top :=
-      pendingRunRead_result_of_get? state _ top htopGet
+      TraceResult.pendingRunRead_result_of_getElem? state _ top htopGet
     have hresult := hsafety.resultEq
     rw [foundNewRunTraced?, if_neg hempty] at hresult
-    rw [traceResult_bind_result_of_eq_some _ _ top htopRead] at hresult
+    rw [TraceResult.bind_result_of_eq_some _ _ top htopRead] at hresult
     by_cases hguard :
         ((!state.listlen.msb) && decide (state.basekeys ≤ top.base) &&
           (0 : PySSize).slt top.len && decide (0 < newRun.len.toNat) &&
@@ -1543,8 +1523,8 @@ private theorem mergeForceCollapseLoop_policyReplay
           ⟨hmerged.returnCode, by simp [hmerged.resultFuel]⟩
         have hresult' := hresult
         rw [mergeForceCollapseLoopTraced?, if_pos hmany,
-          traceResult_bind_result_of_eq_some _ _ i hindex,
-          traceResult_bind_result_of_eq_some _ _ merged hmerged.resultEq,
+          TraceResult.bind_result_of_eq_some _ _ i hindex,
+          TraceResult.bind_result_of_eq_some _ _ merged hmerged.resultEq,
           if_pos hsuccess] at hresult'
         rcases mergeAt_policyReplay input forest state scanned i merged
             hmatch hlayout hmerged with
@@ -1642,8 +1622,8 @@ private theorem mergeForceCollapseLoop_formedLengths_eq_nil
           ⟨hmerged.returnCode, by simp [hmerged.resultFuel]⟩
         have hresult' := hresult
         rw [mergeForceCollapseLoopTraced?, if_pos hmany,
-          traceResult_bind_result_of_eq_some _ _ i hindex,
-          traceResult_bind_result_of_eq_some _ _ merged hmerged.resultEq,
+          TraceResult.bind_result_of_eq_some _ _ i hindex,
+          TraceResult.bind_result_of_eq_some _ _ merged hmerged.resultEq,
           if_pos hsuccess] at hresult'
         have hmergedMax : merged.state.listlen.toNat ≤ PY_LIST_MAX := by
           rw [hmerged.stableFrame.listlen]

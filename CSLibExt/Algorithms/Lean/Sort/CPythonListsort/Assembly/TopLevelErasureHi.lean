@@ -26,19 +26,6 @@ universe u v
 
 variable {κ : Type u} {ν : Type v}
 
-private theorem mergeHiErase_bind_reachable
-    {α β : Type*}
-    (traced : TraceResult α) (raw : Option α)
-    (nextTraced : α → TraceResult β) (next : α → Option β)
-    (hsource : traced.erase = raw)
-    (hnext : ∀ value, raw = some value →
-      (nextTraced value).erase = next value) :
-    (traced.bind nextTraced).erase = raw.bind next := by
-  rw [TraceResult.erase_bind, hsource]
-  cases hraw : raw with
-  | none => simp
-  | some value => simpa [hraw] using hnext value hraw
-
 /-- Raw-domain erasure for the recursive `merge_hi` phase driver. -/
 theorem erase_mergeHiLoopTraced (fuel : Nat) (cursor : MergeHiCursor κ ν) :
     (mergeHiLoopTraced? fuel cursor).erase = mergeHiLoop? fuel cursor := by
@@ -62,13 +49,13 @@ theorem erase_mergeHiLoopTraced (fuel : Nat) (cursor : MergeHiCursor κ ν) :
         · rw [if_neg hCopyA, if_neg hCopyA]
           cases hPhase : cursor.phase with
           | straight aCount bCount =>
-              apply mergeHiErase_bind_reachable
+              apply TraceResult.erase_bind_congr
                 (TraceResult.tempPayloadRead? cursor.state.a cursor.ssb)
                 (mergeHiTempRead? cursor.state.a cursor.ssb) _ _
                 ((TraceResult.erase_tempPayloadRead _ _).trans
                   (mergeTempRead_eq_mergeHiTempRead _ _))
               intro right _
-              apply mergeHiErase_bind_reachable
+              apply TraceResult.erase_bind_congr
                 (TraceResult.sortSliceKeysRead? cursor.state.data cursor.ssa)
                 (cursor.state.data.read? cursor.ssa) _ _
                 (TraceResult.erase_sortSliceKeysRead _ _)
@@ -76,7 +63,7 @@ theorem erase_mergeHiLoopTraced (fuel : Nat) (cursor : MergeHiCursor κ ν) :
               by_cases hCompare :
                   iflt cursor.state.key_compare right.key left.key = true
               · simp only [hCompare, if_true]
-                apply mergeHiErase_bind_reachable
+                apply TraceResult.erase_bind_congr
                   (mergeHiCopyDataDecrTraced? cursor.state cursor.dest
                     cursor.ssa)
                   (mergeHiCopyDataDecr? cursor.state cursor.dest cursor.ssa)
@@ -84,7 +71,7 @@ theorem erase_mergeHiLoopTraced (fuel : Nat) (cursor : MergeHiCursor κ ν) :
                 intro copied _
                 exact ih _
               · simp only [hCompare]
-                apply mergeHiErase_bind_reachable
+                apply TraceResult.erase_bind_congr
                   (mergeHiCopyTempDecrTraced? cursor.state cursor.dest
                     cursor.ssb)
                   (mergeHiCopyTempDecr? cursor.state cursor.dest cursor.ssb)
@@ -137,7 +124,7 @@ private theorem erase_mergeHiTracedAllocatedTail (state : MergeState κ ν)
     (mergeHiTracedAllocatedTail? state ssa ssb na nb).erase =
       mergeHiAllocatedTail? state ssa ssb na nb := by
   unfold mergeHiTracedAllocatedTail? mergeHiAllocatedTail?
-  apply mergeHiErase_bind_reachable
+  apply TraceResult.erase_bind_congr
     (mainToTempMemcpyTraced? (.hi .initialDataToTemp)
       mergeHiInitialDataToTempPermit nb state 0 ssb)
     (mergeHiMemcpyDataToTemp? .initialDataToTemp rfl nb state 0 ssb)
@@ -145,7 +132,7 @@ private theorem erase_mergeHiTracedAllocatedTail (state : MergeState κ ν)
   · exact (erase_mainToTempMemcpyTraced _ _ _ _ _ _).trans
       (mainToTempMemcpy_eq_mergeHiMemcpyDataToTemp _ _ _ _ _ _)
   · intro copiedTemp _
-    apply mergeHiErase_bind_reachable
+    apply TraceResult.erase_bind_congr
       (mergeHiCopyDataDecrTraced? copiedTemp
         (ssb + Int.ofNat (nb - 1)) (ssa + Int.ofNat (na - 1)))
       (mergeHiCopyDataDecr? copiedTemp

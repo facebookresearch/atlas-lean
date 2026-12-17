@@ -97,12 +97,6 @@ theorem bind {α β} (current : TraceResult α) (next : α → TraceResult β)
 
 end ListSortTraceSafety
 
-private theorem traceResult_bind_result_of_eq_some {α β}
-    (current : TraceResult α) (next : α → TraceResult β) (value : α)
-    (hResult : current.result = some value) :
-    (current.bind next).result = (next value).result := by
-  simp [TraceResult.bind, hResult]
-
 private theorem mergeMemorySegment_of_events_nil {α}
     (execution : TraceResult α) (snapshot : MergeMemorySnapshot)
     (hEvents : execution.trace.memoryEvents = []) :
@@ -293,7 +287,7 @@ private theorem finishListSortTraced_success_safe
                 ((reverseSlicePhaseTraced?
                   (finalReversePhase state.a.hasValues) state.data 0
                     (Int.ofNat inputSize)).bind cleanup).result = some result
-              exact (traceResult_bind_result_of_eq_some _ _ reversed
+              exact (TraceResult.bind_result_of_eq_some _ _ reversed
                 hreverse.resultEq).trans (by
                   simp [cleanup, updated, result, hreverse.resultFuel,
                     TraceResult.pure, TraceResult.appendMemoryEvent])
@@ -569,7 +563,7 @@ private theorem ListSortExecutionPost.bind_segment {α}
     (hNext : ListSortExecutionPost (next value) mode middle result) :
     ListSortExecutionPost (current.bind next) mode start result := by
   refine
-    { resultEq := (traceResult_bind_result_of_eq_some _ _ value hResult).trans
+    { resultEq := (TraceResult.bind_result_of_eq_some _ _ value hResult).trans
         hNext.resultEq
       returnCode := hNext.returnCode
       resultFuel := hNext.resultFuel
@@ -1493,7 +1487,7 @@ private theorem listSortScanTraced_safe_core :
                     counted.length target
                     ({ installed with data := sorted.slice }, force,
                       sorted.fuelExhausted)).result = some result :=
-              (traceResult_bind_result_of_eq_some _ _ sorted
+              (TraceResult.bind_result_of_eq_some _ _ sorted
                 hSorted.resultEq).trans hAfter.resultEq
             simpa [listSortAfterCountTraced?, hCounted.resultFuel,
               hCountedValid, countedState, nextMinrun, installed, target,
@@ -1502,7 +1496,7 @@ private theorem listSortScanTraced_safe_core :
           exact
             { resultEq := by
                 rw [listSortScanTraced?, if_neg hRemaining]
-                exact (traceResult_bind_result_of_eq_some _ _ counted
+                exact (TraceResult.bind_result_of_eq_some _ _ counted
                   hCounted.resultEq).trans hPostCountEq
               returnCode := hAfter.returnCode
               resultFuel := hAfter.resultFuel
@@ -1679,7 +1673,7 @@ private theorem listSortScanTraced_safe_core :
           exact
             { resultEq := by
                 rw [listSortScanTraced?, if_neg hRemaining]
-                exact (traceResult_bind_result_of_eq_some _ _ counted
+                exact (TraceResult.bind_result_of_eq_some _ _ counted
                   hCounted.resultEq).trans hPostCountEq
               returnCode := hAfter.returnCode
               resultFuel := hAfter.resultFuel
@@ -1963,7 +1957,7 @@ private theorem listSortImplTraced_success
         have hCombinedEq :
             ((listSortInitialReverseTraced? state input.entries.size).bind
               afterReverse).result = some result :=
-          (traceResult_bind_result_of_eq_some _ _ reversed
+          (TraceResult.bind_result_of_eq_some _ _ reversed
             hInitialReverseEq).trans hAfterReverseEq
         refine ⟨result, ?_⟩
         exact

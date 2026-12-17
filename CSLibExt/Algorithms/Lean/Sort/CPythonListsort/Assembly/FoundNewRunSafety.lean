@@ -107,43 +107,6 @@ def foundNewRunTraced? (state : MergeState κ ν) (n2 : Nat) :
         else
           TraceResult.failure
 
-private theorem TraceResult.bind_result_of_eq_some {α β}
-    (current : TraceResult α) (next : α → TraceResult β) (value : α)
-    (hresult : current.result = some value) :
-    (current.bind next).result = (next value).result := by
-  change (current.bind next).erase = (next value).erase
-  rw [TraceResult.erase_bind]
-  change current.result.bind (fun item => (next item).result) = _
-  rw [hresult]
-  rfl
-
-private theorem pendingRunRead_result_of_bounds (state : MergeState κ ν)
-    (index : Nat) (hindex : index < state.pending.size) :
-    (TraceResult.pendingRunRead? state (Int.ofNat index)).result =
-      some state.pending[index] := by
-  change (TraceResult.pendingRunRead? state (Int.ofNat index)).erase = _
-  rw [TraceResult.erase_pendingRunRead]
-  have hnonnegative : 0 ≤ Int.ofNat index := Int.natCast_nonneg _
-  rw [if_pos hnonnegative]
-  have htoi : (Int.ofNat index).toNat = index := rfl
-  rw [htoi]
-  exact Array.getElem?_eq_getElem hindex
-
-private theorem pendingRunRead_safe (state : MergeState κ ν) (index : Int)
-    (hindex : 0 ≤ index ∧ index.toNat < state.pending.size) :
-    MovementTraceSafe (TraceResult.pendingRunRead? state index) := by
-  constructor
-  · simp [TraceResult.trace_pendingRunRead, AccessTrace.singletonAccess]
-  · simp [TraceResult.trace_pendingRunRead, AccessTrace.singletonAccess]
-  · rw [TraceResult.trace_pendingRunRead]
-    simpa [AccessTrace.allAccessesInBounds, AccessTrace.singletonAccess,
-      AccessEvent.InBounds] using
-        (show 0 ≤ index ∧ index < Int.ofNat state.pending.size from
-          ⟨hindex.1, (Int.toNat_lt hindex.1).mp hindex.2⟩)
-  · simp [TraceResult.trace_pendingRunRead,
-      AccessTrace.tempPayloadAccessesLive, AccessTrace.singletonAccess,
-      AccessEvent.TempPayloadLive]
-
 private theorem pendingRunPowerWrite_safe (state : MergeState κ ν)
     (index : Int) (power : Nat)
     (hindex : 0 ≤ index ∧ index.toNat < state.pending.size) :
@@ -411,7 +374,7 @@ private theorem foundNewRunLoopTraced_safe
             have hget : state.pending[state.pending.size - 2] = preceding := by
               rw [Array.getElem?_eq_getElem hindex] at hlookup
               exact Option.some.inj hlookup
-            rw [pendingRunRead_result_of_bounds state
+            rw [TraceResult.pendingRunRead_result_of_bounds state
               (state.pending.size - 2) hindex, hget]
           have hreadSafe : MovementTraceSafe
               (TraceResult.pendingRunRead? state
@@ -841,7 +804,7 @@ private theorem foundNewRun_safe_core
         have hget : state.pending[state.pending.size - 1] = top := by
           rw [Array.getElem?_eq_getElem htopIndex] at htopLookup
           exact Option.some.inj htopLookup
-        rw [pendingRunRead_result_of_bounds state
+        rw [TraceResult.pendingRunRead_result_of_bounds state
           (state.pending.size - 1) htopIndex, hget]
       have htopReadSafe : MovementTraceSafe
           (TraceResult.pendingRunRead? state
@@ -1066,7 +1029,7 @@ theorem foundNewRunTraced_top_read_prefix
   have hread :
       (TraceResult.pendingRunRead? state
         (Int.ofNat (state.pending.size - 1))).result = some top := by
-    exact pendingRunRead_result_of_bounds state _ hindex
+    exact TraceResult.pendingRunRead_result_of_bounds state _ hindex
   unfold foundNewRunTraced?
   rw [if_neg hnotEmpty, TraceResult.trace_bind, hread]
   simp only [TraceResult.trace_pendingRunRead, AccessTrace.compose,
@@ -1132,7 +1095,7 @@ theorem foundNewRunLoopTraced_secondLast_read_prefix
   have hread :
       (TraceResult.pendingRunRead? state
         (Int.ofNat (state.pending.size - 2))).result = some preceding := by
-    exact pendingRunRead_result_of_bounds state _ hindex
+    exact TraceResult.pendingRunRead_result_of_bounds state _ hindex
   simp only [foundNewRunLoopTraced?, hmany, if_pos,
     TraceResult.trace_bind, hread, TraceResult.trace_pendingRunRead,
     AccessTrace.compose, AccessTrace.singletonAccess, List.singleton_append]
@@ -1164,7 +1127,7 @@ theorem foundNewRunLoopTraced_merge_trace_order
     have hget : state.pending[state.pending.size - 2] = preceding := by
       rw [Array.getElem?_eq_getElem hindex] at hlookup
       exact Option.some.inj hlookup
-    rw [pendingRunRead_result_of_bounds state
+    rw [TraceResult.pendingRunRead_result_of_bounds state
       (state.pending.size - 2) hindex, hget]
   simp only [foundNewRunLoopTraced?, hmany, if_pos,
     TraceResult.trace_bind, hread]
