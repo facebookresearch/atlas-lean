@@ -1276,7 +1276,9 @@ theorem no_divisible (T : Finset Edge) (hT : T.Nonempty) :
 /-! ### The conjecture and its refutation -/
 
 /-- **Loopless multigraph.** A loopless multigraph $G$ with vertex set $V$ and edge set $E$.
-Each edge has an unordered pair of distinct endpoints, and parallel edges are allowed. -/
+Each edge has an unordered pair of distinct endpoints, and parallel edges are allowed.
+
+Derived here: the encoding by an endpoint pair per edge is the formalization's own choice. -/
 structure LGraph (V E : Type) where
   /-- The unordered pair of endpoints of each edge. -/
   ends : E → Sym2 V
@@ -1304,7 +1306,7 @@ def AFKConjecture (k : ℕ) : Prop :=
     3 ≤ Fintype.card V → (k - 1) * Fintype.card V < Fintype.card E →
       G.HasDivisibleSubgraph k
 
-/-- The Alon–Friedland–Kalai conjecture fails for $k = 6$. The witness is a loopless multigraph
+/-- **The Alon–Friedland–Kalai conjecture fails for $k = 6$.** The witness is a loopless multigraph
 with $265$ vertices and $1326 = 5 \cdot 265 + 1$ edges in which no nonempty set of edges gives
 every vertex a degree divisible by $6$.
 
