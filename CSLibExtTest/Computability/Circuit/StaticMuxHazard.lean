@@ -36,9 +36,8 @@ example : repairedTrace 2 1 0 (7 / 3) = true := repairedTrace_eq_true 2 1 0 (7 /
 /-- The left endpoint of the glitch interval is included. -/
 example : muxTrace 2 1 0 1 = false := by
   apply muxTrace_eq_false_of_mem_glitch
-  · norm_num
-  · rw [Set.mem_Ico]
-    constructor <;> norm_num
+  rw [Set.mem_Ico]
+  constructor <;> norm_num
 
 /-- The right endpoint of the glitch interval is excluded. -/
 example : muxTrace 2 1 0 2 = true := muxTrace_eq_true_of_ge 2 1 0 2 (by norm_num)

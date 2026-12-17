@@ -65,12 +65,13 @@ theorem bundle_transfer_owner {ι γ : Type*} [Fintype γ] [DecidableEq γ]
 single-good values: if `g` belongs to `j ≠ i`, `i` has positive value and `j` keeps positive
 value without `g`, then moving `g` from `j` to `i` cannot increase the product of the two
 bundle values. -/
-theorem exchange_le {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq γ]
+theorem exchange_le {ι γ : Type*} [Fintype ι] [Fintype γ]
     [DecidableEq ι] {v : ι → γ → ℝ} {A : γ → ι} (hA : IsMaxNashWelfare v A)
     (hv : ∀ i g, 0 ≤ v i g)
     {i j : ι} {g : γ} (hg : g ∈ bundle A j) (hij : i ≠ j)
     (hi : 0 < value v A i) (hj : 0 < value v A j - v j g) :
     (value v A i + v i g) * (value v A j - v j g) ≤ value v A i * value v A j := by
+  classical
   have hAg : A g = j := by
     have h := hg
     unfold bundle at h

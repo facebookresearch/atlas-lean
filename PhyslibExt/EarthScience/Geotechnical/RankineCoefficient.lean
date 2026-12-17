@@ -68,16 +68,20 @@ namespace EarthScience
 noncomputable def rankineActiveCoefficient (φ : ℝ) : ℝ :=
   (1 - Real.sin φ) / (1 + Real.sin φ)
 
+/-- On the friction-angle domain `0 ≤ φ < π / 2`, `sin φ` is nonnegative and
+`cos φ` is positive. -/
+private lemma sin_nonneg_cos_pos_of_domain {φ : ℝ} (h0 : 0 ≤ φ)
+    (h1 : φ < Real.pi / 2) : 0 ≤ Real.sin φ ∧ 0 < Real.cos φ :=
+  ⟨Real.sin_nonneg_of_nonneg_of_le_pi h0 (by linarith [Real.pi_pos]),
+    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], h1⟩⟩
+
 /-- Range of the active coefficient on the physical
 friction-angle domain: `0 < K_a ≤ 1` (the positivity is
 what the wall pressure and resultant consumers need). -/
 lemma rankineActiveCoefficient_pos_le_one {φ : ℝ} (h0 : 0 ≤ φ)
     (h1 : φ < Real.pi / 2) :
     0 < rankineActiveCoefficient φ ∧ rankineActiveCoefficient φ ≤ 1 := by
-  have hcos : 0 < Real.cos φ :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], h1⟩
-  have hsin0 : 0 ≤ Real.sin φ :=
-    Real.sin_nonneg_of_nonneg_of_le_pi h0 (by linarith [Real.pi_pos])
+  obtain ⟨hsin0, hcos⟩ := sin_nonneg_cos_pos_of_domain h0 h1
   have hs1 : Real.sin φ < 1 := by
     nlinarith [Real.sin_sq_add_cos_sq φ, Real.sin_le_one φ,
       Real.neg_one_le_sin φ, mul_pos hcos hcos]
@@ -90,20 +94,15 @@ lemma sqrt_rankineActiveCoefficient {φ : ℝ} (h0 : 0 ≤ φ)
     (h1 : φ < Real.pi / 2) :
     Real.sqrt (rankineActiveCoefficient φ)
       = Real.cos φ / (1 + Real.sin φ) := by
-  have hs : 0 ≤ Real.sin φ :=
-    Real.sin_nonneg_of_nonneg_of_le_pi h0 (by linarith [Real.pi_pos, h1])
-  have hc : 0 < Real.cos φ :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos, h0], h1⟩
+  obtain ⟨hs, hc⟩ := sin_nonneg_cos_pos_of_domain h0 h1
   have h1s : (0 : ℝ) < 1 + Real.sin φ := by linarith
   have h1sne : (1 : ℝ) + Real.sin φ ≠ 0 := ne_of_gt h1s
-  have hcos2 : Real.cos φ ^ 2 = (1 - Real.sin φ) * (1 + Real.sin φ) := by
-    have h := Real.sin_sq_add_cos_sq φ
-    linear_combination h
   have hsq : (Real.cos φ / (1 + Real.sin φ)) ^ 2
       = rankineActiveCoefficient φ := by
     unfold rankineActiveCoefficient
-    rw [div_pow, hcos2]
+    rw [div_pow, Real.cos_sq']
     field_simp
+    ring
   have hnonneg : 0 ≤ Real.cos φ / (1 + Real.sin φ) :=
     div_nonneg hc.le h1s.le
   rw [← hsq]
@@ -115,16 +114,10 @@ lemma sqrt_rankineActiveCoefficient' {φ : ℝ} (h0 : 0 ≤ φ)
     Real.sqrt (rankineActiveCoefficient φ)
       = (1 - Real.sin φ) / Real.cos φ := by
   rw [sqrt_rankineActiveCoefficient h0 h1]
-  have hs : 0 ≤ Real.sin φ :=
-    Real.sin_nonneg_of_nonneg_of_le_pi h0 (by linarith [Real.pi_pos, h1])
-  have hc : 0 < Real.cos φ :=
-    Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos, h0], h1⟩
+  obtain ⟨hs, hc⟩ := sin_nonneg_cos_pos_of_domain h0 h1
   have h1s : (0 : ℝ) < 1 + Real.sin φ := by linarith
-  have hcos2 : Real.cos φ ^ 2 = (1 - Real.sin φ) * (1 + Real.sin φ) := by
-    have h := Real.sin_sq_add_cos_sq φ
-    linear_combination h
   rw [div_eq_div_iff h1s.ne' hc.ne']
-  linear_combination hcos2
+  linear_combination Real.cos_sq' φ
 
 /-- Main result: on the compression-positive physical domain,
 the principal-stress limit equality is the Rankine active
@@ -136,8 +129,7 @@ theorem rankine_principal_limit_iff {σ1 σ3 c φ : ℝ}
     (σ1 - σ3) / 2 = ((σ1 + σ3) / 2) * Real.sin φ + c * Real.cos φ ↔
       σ3 = rankineActiveCoefficient φ * σ1
         - 2 * c * Real.sqrt (rankineActiveCoefficient φ) := by
-  have hs : 0 ≤ Real.sin φ :=
-    Real.sin_nonneg_of_nonneg_of_le_pi h0 (by linarith [Real.pi_pos, h1])
+  have hs := (sin_nonneg_cos_pos_of_domain h0 h1).1
   have h1s : (0 : ℝ) < 1 + Real.sin φ := by linarith
   have h1sne : (1 : ℝ) + Real.sin φ ≠ 0 := ne_of_gt h1s
   rw [sqrt_rankineActiveCoefficient h0 h1]

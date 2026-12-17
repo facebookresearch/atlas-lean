@@ -47,3 +47,13 @@ example {A B : Type*} [CommRing A] [CommRing B] [Algebra A B]
 example (A : Type*) [CommRing A] : ringKrullDim (A × A) = ringKrullDim A :=
   ringKrullDim_eq_of_integral_of_injective
     (FaithfulSMul.algebraMap_injective A (A × A))
+
+-- Generic API example: a prime minimal over a nonzerodivisor has height one.
+example {R : Type*} [CommRing R] [IsNoetherianRing R] {x : R} (hx : x ∈ nonZeroDivisors R)
+    {p : Ideal R} (hp : p ∈ (Ideal.span {x}).minimalPrimes) : p.height = 1 :=
+  Ideal.height_eq_one_of_mem_minimalPrimes_span_singleton hx hp
+
+-- Standard specialization: in a Noetherian domain every nonzero element is a nonzerodivisor.
+example {R : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R] {x : R} (hx : x ≠ 0)
+    {p : Ideal R} (hp : p ∈ (Ideal.span {x}).minimalPrimes) : p.height = 1 :=
+  Ideal.height_eq_one_of_mem_minimalPrimes_span_singleton (mem_nonZeroDivisors_of_ne_zero hx) hp

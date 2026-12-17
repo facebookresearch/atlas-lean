@@ -57,11 +57,7 @@ private theorem ode_eq (a k b : ℝ) (ha : 0 < a) (f g : ℝ → ℝ)
     (hg' : ∀ x ∈ Set.Icc 0 a, derivWithin g (Set.Icc 0 a) x - k * g x = -b)
     (h0 : f 0 = g 0) : Set.EqOn f g (Set.Icc 0 a) := by
   let q := fun x => (f x - g x) * Real.exp (-k * x)
-  have he (x : ℝ) : HasDerivAt (fun y => Real.exp (-k * y))
-      (Real.exp (-k * x) * -k) x :=
-    by
-      simpa only [Function.comp_def, mul_one, id_eq] using (Real.hasDerivAt_exp (-k * x)).comp x
-        ((hasDerivAt_id x).const_mul (-k))
+  have he (x : ℝ) := (hasDerivAt_const_mul (x := x) (-k)).exp
   have hq (x : ℝ) (hx : x ∈ Set.Icc 0 a) : HasDerivWithinAt q 0 (Set.Icc 0 a) x := by
     convert ((hf x hx).hasDerivWithinAt.sub (hg x hx).hasDerivWithinAt).mul
       (he x).hasDerivWithinAt using 1
@@ -99,9 +95,7 @@ private theorem exponential_profile (k b c₀ : ℝ) (hk : k ≠ 0) :
   refine ⟨(contDiff_const.mul (Real.contDiff_exp.comp
     (contDiff_const.mul contDiff_id))).add contDiff_const, ?_⟩
   intro x
-  have he : HasDerivAt (fun y : ℝ => Real.exp (k * y)) (Real.exp (k * x) * k) x := by
-    simpa only [Function.comp_def, mul_one, id_eq] using
-      (Real.hasDerivAt_exp (k * x)).comp x ((hasDerivAt_id x).const_mul k)
+  have he := (hasDerivAt_const_mul (x := x) k).exp
   convert (he.const_mul (c₀ - b / k)).add_const (b / k) using 1
   field_simp
   ring
@@ -144,10 +138,7 @@ private theorem profile_exists (a D w c₀ cₐ J : ℝ) (ha : 0 < a) (hD : 0 < 
     · simp only [vtrap, ↓reduceIte, Real.exp_zero, mul_one]
       constructor <;> intro h <;> field_simp at h ⊢ <;> nlinarith
   · have hk : w / a ≠ 0 := div_ne_zero hw ha0
-    have he : Real.exp w - 1 ≠ 0 := by
-      intro h
-      apply hw
-      exact Real.exp_injective (by simpa only [Real.exp_zero] using sub_eq_zero.mp h)
+    have he : Real.exp w - 1 ≠ 0 := sub_ne_zero.mpr ((Real.exp_eq_one_iff w).not.mpr hw)
     refine ⟨fun x => (c₀ - (J / D) / (w / a)) * Real.exp ((w / a) * x) +
       (J / D) / (w / a), (exponential_profile (w / a) (J / D) c₀ hk).1,
       (exponential_profile (w / a) (J / D) c₀ hk).2, ?_, ?_⟩
@@ -160,14 +151,10 @@ private theorem vtrap_reflection (w : ℝ) : vtrap (-w) = Real.exp w * vtrap w :
   by_cases hw : w = 0
   · subst w
     simp [vtrap]
-  · have he : Real.exp w - 1 ≠ 0 := by
-      intro h
-      apply hw
-      exact Real.exp_injective (by simpa only [Real.exp_zero] using sub_eq_zero.mp h)
+  · have he : Real.exp w ≠ 1 := (Real.exp_eq_one_iff w).not.mpr hw
     rw [MathlibExt.Biology.Biophysics.HodgkinHuxley.vtrap_of_ne (neg_ne_zero.mpr hw),
       MathlibExt.Biology.Biophysics.HodgkinHuxley.vtrap_of_ne hw, Real.exp_neg]
-    field_simp [show 1 - Real.exp w ≠ 0 from
-      sub_ne_zero.mpr (Ne.symm (sub_ne_zero.mp he))]
+    field_simp [sub_ne_zero.mpr he.symm]
     ring
 
 /-- The Bernoulli factor `ψ(w) = w / (exp(w) - 1)` for `w ≠ 0`, `ψ(0) = 1`, is continuous

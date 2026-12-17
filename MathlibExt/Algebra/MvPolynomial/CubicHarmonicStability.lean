@@ -265,6 +265,14 @@ private lemma mem_of_C_mul_mem (S : Submodule ℂ CubicPoly) (v : CubicPoly) (L 
   have := S.smul_mem L⁻¹ h
   rwa [smul_eq_C_mul, ← mul_assoc, ← map_mul, inv_mul_cancel₀ hL, map_one, one_mul] at this
 
+/-- A nonzero submodule contained in the line `span ℂ {v}` contains `v`. -/
+private lemma mem_of_le_span_singleton_of_ne_bot (S : Submodule ℂ CubicPoly) (v : CubicPoly)
+    (hS : S ≤ Submodule.span ℂ {v}) (h : S ≠ ⊥) : v ∈ S := by
+  by_contra hv
+  have hd : Disjoint S (Submodule.span ℂ {v}) :=
+    Submodule.disjoint_span_singleton_of_notMem hv
+  exact h (hd.eq_bot_of_le hS)
+
 private theorem one_mem_of_stable (ν : Fin 3 → ℂ)
     (h01 : ν 0 - ν 1 - 1 ≠ 0) (h02 : ν 0 - ν 2 - 1 ≠ 0) (h12 : ν 1 - ν 2 - 1 ≠ 0)
     (S₀ S₂ : Submodule ℂ CubicPoly)
@@ -278,11 +286,7 @@ private theorem one_mem_of_stable (ν : Fin 3 → ℂ)
     · exact Or.inl hL
     · exact Or.inr (mem_of_C_mul_mem S₀ 1 L hL (by rwa [mul_one]))
   rcases hne with h0 | h2
-  · obtain ⟨s, hs, hs0⟩ := (Submodule.ne_bot_iff _).1 h0
-    obtain ⟨z, rfl⟩ := Submodule.mem_span_singleton.1 (hS₀ hs)
-    have hz : z ≠ 0 := by rintro rfl; exact hs0 (zero_smul _ _)
-    rw [smul_eq_C_mul, mul_one] at hs
-    exact (key z hs).resolve_left hz
+  · exact mem_of_le_span_singleton_of_ne_bot S₀ 1 hS₀ h0
   · obtain ⟨p, hp, hp0⟩ := (Submodule.ne_bot_iff _).1 h2
     obtain ⟨α, β, rfl⟩ := Submodule.mem_span_pair.1 (hS₂ hp)
     rw [smul_eq_C_mul, smul_eq_C_mul] at hp hp0
@@ -321,19 +325,10 @@ private theorem X_two_mem_of_stable (ν : Fin 3 → ℂ) (h01 : ν 0 - ν 1 - 1 
     (hst : ∀ p ∈ S₂, cubicLowerOne (cubicXi ν p) ∈ S₁)
     (hne : S₁ ≠ ⊥ ∨ S₂ ≠ ⊥) : (X 2 : CubicPoly) ∈ S₁ := by
   rcases hne with h1 | h2
-  · obtain ⟨s, hs, hs0⟩ := (Submodule.ne_bot_iff _).1 h1
-    obtain ⟨z, rfl⟩ := Submodule.mem_span_singleton.1 (hS₁ hs)
-    have hz : z ≠ 0 := by rintro rfl; exact hs0 (zero_smul _ _)
-    rw [smul_eq_C_mul] at hs
-    exact mem_of_C_mul_mem S₁ _ z hz hs
-  · obtain ⟨p, hp, hp0⟩ := (Submodule.ne_bot_iff _).1 h2
-    obtain ⟨z, rfl⟩ := Submodule.mem_span_singleton.1 (hS₂ hp)
-    have hz : z ≠ 0 := by rintro rfl; exact hp0 (zero_smul _ _)
-    rw [smul_eq_C_mul] at hp
-    have h := hst _ hp
-    rw [cubicLowerOne_cubicXi_X01] at h
-    refine mem_of_C_mul_mem S₁ _ _ ?_ h
-    exact mul_ne_zero (mul_ne_zero (by norm_num) hz) h01
+  · exact mem_of_le_span_singleton_of_ne_bot S₁ (X 2) hS₁ h1
+  · have h := hst _ (mem_of_le_span_singleton_of_ne_bot S₂ (X 0 * X 1) hS₂ h2)
+    rw [← one_mul (X 0 * X 1 : CubicPoly), ← C_1, cubicLowerOne_cubicXi_X01] at h
+    exact mem_of_C_mul_mem S₁ _ _ (mul_ne_zero (by norm_num) h01) h
 
 private theorem X_one_mem_of_stable (ν : Fin 3 → ℂ) (h02 : ν 0 - ν 2 - 1 ≠ 0)
     (S₁ S₂ : Submodule ℂ CubicPoly)
@@ -342,19 +337,10 @@ private theorem X_one_mem_of_stable (ν : Fin 3 → ℂ) (h02 : ν 0 - ν 2 - 1 
     (hst : ∀ p ∈ S₂, cubicLowerOne (cubicXi ν p) ∈ S₁)
     (hne : S₁ ≠ ⊥ ∨ S₂ ≠ ⊥) : (X 1 : CubicPoly) ∈ S₁ := by
   rcases hne with h1 | h2
-  · obtain ⟨s, hs, hs0⟩ := (Submodule.ne_bot_iff _).1 h1
-    obtain ⟨z, rfl⟩ := Submodule.mem_span_singleton.1 (hS₁ hs)
-    have hz : z ≠ 0 := by rintro rfl; exact hs0 (zero_smul _ _)
-    rw [smul_eq_C_mul] at hs
-    exact mem_of_C_mul_mem S₁ _ z hz hs
-  · obtain ⟨p, hp, hp0⟩ := (Submodule.ne_bot_iff _).1 h2
-    obtain ⟨z, rfl⟩ := Submodule.mem_span_singleton.1 (hS₂ hp)
-    have hz : z ≠ 0 := by rintro rfl; exact hp0 (zero_smul _ _)
-    rw [smul_eq_C_mul] at hp
-    have h := hst _ hp
-    rw [cubicLowerOne_cubicXi_X02] at h
-    refine mem_of_C_mul_mem S₁ _ _ ?_ h
-    exact mul_ne_zero (mul_ne_zero (by norm_num) hz) h02
+  · exact mem_of_le_span_singleton_of_ne_bot S₁ (X 1) hS₁ h1
+  · have h := hst _ (mem_of_le_span_singleton_of_ne_bot S₂ (X 0 * X 2) hS₂ h2)
+    rw [← one_mul (X 0 * X 2 : CubicPoly), ← C_1, cubicLowerOne_cubicXi_X02] at h
+    exact mem_of_C_mul_mem S₁ _ _ (mul_ne_zero (by norm_num) h02) h
 
 private lemma ne_zero_of_re_ne_zero {z : ℂ} (h : z.re ≠ 0) : z ≠ 0 :=
   fun hz => h (by simp [hz])

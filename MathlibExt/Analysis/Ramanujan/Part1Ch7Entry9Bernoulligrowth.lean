@@ -232,7 +232,7 @@ private theorem entry9_tail_majorant (x : ℂ) (J : ℕ) (hJ : ‖x‖ ≤ (J : 
   exact hb
 
 /-- summability at a fixed `r` with `Re r < 0`, by comparison past `J`. -/
-private theorem entry9_summable (x : ℂ) (_hx : chapter7Admissible x) (r : ℂ) (hr : r.re < 0) :
+private theorem entry9_summable (x : ℂ) (r : ℂ) (hr : r.re < 0) :
     Summable (chapter7PowerDifferenceTerm r x) := by
   obtain ⟨J, hJ⟩ := exists_nat_ge ‖x‖
   obtain ⟨hmajor, hbound⟩ := entry9_tail_majorant x J hJ r.re ‖r‖ hr (norm_nonneg r)
@@ -253,7 +253,7 @@ theorem ramanujan_part1_ch7_entry9_bernoulligrowth
       DifferentiableOn ℂ (fun r : ℂ => chapter7PowerDifferenceSum r x)
         {r : ℂ | r.re < 0} := by
   have hsumm : ∀ r : ℂ, r.re < 0 → Summable (chapter7PowerDifferenceTerm r x) :=
-    fun r hr => entry9_summable x hx r hr
+    fun r hr => entry9_summable x r hr
   refine ⟨hsumm, ?_⟩
   intro r0 hr0
   have hr0neg : r0.re < 0 := hr0
