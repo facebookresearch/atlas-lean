@@ -14,11 +14,21 @@ The result adapts to every class of finite modular lattices that contains the pa
 
 ## Proof depends on
 
-None.
+
+- [Projective presentations within a class of algebras](projective-algebra-presentations.md)
+- [Reducing quasi-identities to identities using a projective presentation](projective-quasi-identity-reduction.md)
+- [Frames in modular lattices](modular-lattice-frames.md)
+- [Stable elements relative to a modular lattice frame](stable-elements-of-frames.md)
 
 ## Expansion
 
-The proof reduces Slobodskoi's theorem, that the restricted word problem for finite groups is unsolvable. Following Freese's technique, group presentations are captured within free modular lattices: towers of skew frames combine $n$ frames, one for each group generator; reductions of frames force group relations on elements that remain stable under reduction; and glueing constructions over lattices of submodules of free $(\mathbb Z/p\mathbb Z)G$-modules provide the finite models. Quasi-identities over such projective presentations are then reduced to identities in a bounded number of variables. A good expansion links Slobodskoi's theorem and each of these steps.
+The linked definitions specify projective presentations, frames, and stability. The linked reduction lemma translates group quasi-identities into lattice identities once the projective presentation and the two model conditions are supplied. The application requires the following further results:
+
+- Slobodskoi’s fixed finite group presentation with an undecidable restricted word problem over finite groups (Theorem 1.1).
+- The construction in free modular lattices of a tower with one skew $(4,3)$-frame per group generator, and the effective projective presentation of the tower on $n+6$ generators (Theorem 3.9 and Corollary 3.10).
+- The lattice-term operations on the stable elements and the tower reductions that produce stable group generators, preserve previously obtained generators, and impose each new relator without losing the earlier ones or changing the prescribed images in the canonical models (Observation 4.3, §§5.1–5.3, and §8).
+- The construction of finite models from submodule lattices over the group ring $(\mathbb Z/p^2\mathbb Z)[G]$, including the pieces over $(\mathbb Z/p\mathbb Z)[G]$, and the gluing of the single-generator models into a tower that retains the embedding of the finite group (§6.1, Fact 7.2, Lemma 7.3, and Theorem 7.4).
+- The verification in §8 that these constructions supply the terms, closure of the interpreted finite groups, and embeddings required by Lemma 2.4 for the fixed group presentation, with the resulting lattice identities using at most $n+6$ variables.
 
 ## Sources
 
