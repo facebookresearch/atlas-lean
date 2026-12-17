@@ -19,3 +19,7 @@ The start of the theory of Lie algebras: subalgebras, quotients, the center and 
 - [Engel's theorem: nilpotent operators are simultaneously strictly upper triangular](engel-strictly-upper-triangular.md)
 - [Lie's theorem: a solvable Lie algebra acts by upper triangular matrices](lie-theorem-upper-triangular.md)
 - [The derived algebra of a solvable Lie algebra in characteristic zero is nilpotent](derived-algebra-of-solvable-is-nilpotent.md)
+- [The derived series commutes with extension of the base field](derived-series-base-change.md)
+- [Field extension preserves and reflects solvability of Lie algebras](solvability-base-change.md)
+- [Field extension preserves and reflects nilpotence of Lie algebras](nilpotence-base-change.md)
+- [The strictly upper triangular Lie algebra is nilpotent](strictly-upper-triangular-nilpotent.md)

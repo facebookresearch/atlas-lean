@@ -12,16 +12,18 @@ Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional 
 
 ## Proof depends on
 
+
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md), for the extension of scalars
 - [Representation of a Lie algebra](lie-algebra-representation.md), for the adjoint action
 - [Lie's theorem: a solvable Lie algebra acts by upper triangular matrices](lie-theorem-upper-triangular.md), applied to the adjoint representation after extending scalars to an algebraic closure
 - [Center of a Lie algebra](lie-algebra-center.md), the kernel of the adjoint representation
 - [A central extension of a nilpotent Lie algebra is nilpotent](nilpotent-central-extension.md)
 - [A Lie algebra that embeds in a nilpotent Lie algebra is nilpotent](nilpotent-of-injective-hom.md), for subalgebras of the strictly upper triangular matrices
-
-## Expansion
-
-Attach scalar extension of the derived series and solvability (Milne, Proposition 3.3), descent of nilpotence (Proposition 2.4), and nilpotence of the strictly upper triangular Lie algebra (the flag calculation on p. 27).
+- [The derived series commutes with extension of the base field](derived-series-base-change.md)
+- [Field extension preserves and reflects solvability of Lie algebras](solvability-base-change.md)
+- [Field extension preserves and reflects nilpotence of Lie algebras](nilpotence-base-change.md)
+- [The strictly upper triangular Lie algebra is nilpotent](strictly-upper-triangular-nilpotent.md)
+- [The image of a solvable Lie algebra under a surjective homomorphism is solvable](solvable-image.md)
 
 ## Sources
 
