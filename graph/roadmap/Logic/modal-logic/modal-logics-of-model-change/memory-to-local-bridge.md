@@ -35,7 +35,7 @@ $\Diamond s$; the translation leaves an already remembered world unchanged.
 - Prove that if $\mathcal M,s\models\mathrm{Tr}(\varphi)\wedge\mathit{Cond}_{s,b}$, then for every world $v$ of $\mathcal M'$, every set $M_0$ of its worlds and every subformula $\psi$ of $\varphi$, $\psi$ holds at $v$ in $\mathcal M'$ with memory $M_0$ if and only if $(\psi)'$ holds at $v$ in $(W,R(M_0),V)$ (Fervari, 2014, proof of Theorem 5.2.4).
 - Define, for a model $(W,R,V)$ and worlds $s,b\notin W$, its extension with the worlds $W\cup\{s,b\}$, the relation $R\cup\{(s,s),(b,b)\}$, and $V$ extended by making $s$ true exactly at $s$ and $b$ true exactly at $b$ (Fervari, 2014, proof of Theorem 5.2.4).
 - Prove that this extension satisfies $\mathit{Cond}_{s,b}$ at $s$ (stated without proof in Fervari, 2014, proof of Theorem 5.2.4).
-- Prove that $\psi$ holds at a world $w$ of $(W,R,V)$ with memory $M$ if and only if $(\psi)'$ holds at $w$ in the extension with the edges in both directions between $s$ and the worlds of $M$ added (Fervari, 2014, proof of Theorem 5.2.4).
+- Prove that $\psi$ holds at a world $w$ of $(W,R,V)$ with memory $M$ if and only if $(\psi)'$ holds at $w$ in the extension with the edge $(s,b)$ and the edges in both directions between $s$ and the worlds of $M$ added (stated without proof in Fervari, 2014, proof of Theorem 5.2.4).
 
 ## Sources
 
