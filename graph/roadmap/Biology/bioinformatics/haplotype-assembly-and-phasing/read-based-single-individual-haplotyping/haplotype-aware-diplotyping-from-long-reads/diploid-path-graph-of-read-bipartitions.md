@@ -12,7 +12,7 @@ A start-to-end path $D$ is a **diploid path**; the unions of the first and secon
 
 **Size** (Methods, the bounds stated before Lemma 1). With $\mathrm{maxCov} = \max_j |A_j|$, $G$ has at most $2 + (2n-1)\,2^{\mathrm{maxCov}}$ vertices and at most $2n\,2^{\mathrm{maxCov}}$ edges.
 
-The source writes the vertex set as the plain union "$V_G=\{start,end\}\cup(\bigcup_j\mathbf B_j\cup\mathbf C_j)$", and "The graph is naturally organized by the columns of $\mathbf M$", its diploid paths $D=(D_1=\mathrm{start},D_2,\dots,D_{2n+1}=\mathrm{end})$ visiting $\mathcal B_j$ at $D_{2j}$ and $\mathcal C_j$ at $D_{2j+1}$ (Methods, "A graphical representation of read partitions"); taken as a plain union, the definition can merge vertices of different layers, see the Expansion.
+The source writes the vertex set as the plain union $V_G=\{start,end\}\cup(\bigcup_j\mathbf B_j\cup\mathbf C_j)$ and lays the graph out, in a natural way, along the columns of $\mathbf M$, its diploid paths $D=(D_1=\mathrm{start},D_2,\dots,D_{2n+1}=\mathrm{end})$ visiting $\mathcal B_j$ at $D_{2j}$ and $\mathcal C_j$ at $D_{2j+1}$ (Methods, "A graphical representation of read partitions"); taken as a plain union, the definition can merge vertices of different layers, see the Expansion.
 
 ## Expansion
 

@@ -68,7 +68,7 @@ variable {R : Type*} [CommRing R] {D E : Type*} [Category* D] [Category* E]
   [Abelian D] [Abelian E] [Linear R D] [Linear R E]
 
 /-- Two maps of injective resolutions lifting `f` have the same image in the homotopy category. -/
-private theorem quotient_map_desc_eq [EnoughInjectives D] {X Y : D} (f : X ⟶ Y)
+private theorem quotient_map_desc_eq {X Y : D} (f : X ⟶ Y)
     (I : InjectiveResolution Y) (J : InjectiveResolution X) (φ : J.cocomplex ⟶ I.cocomplex)
     (h : J.ι ≫ φ = (CochainComplex.single₀ D).map f ≫ I.ι) :
     (HomotopyCategory.quotient D (ComplexShape.up ℕ)).map (InjectiveResolution.desc f I J) =

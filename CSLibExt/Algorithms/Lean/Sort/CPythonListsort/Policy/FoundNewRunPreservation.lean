@@ -333,15 +333,12 @@ private theorem foundNewRunLoop_preserves_ready
               · rw [if_pos hmergeSuccess] at hloop'
                 have hmergedFuel : merged.fuelExhausted = false := by
                   simpa using hmergeSuccess.2
-                have houtside : newRun ∉ state.pending.toList :=
-                  newRun_not_mem_of_layout hlayout hnewBase
                 have hpolicy := mergeTop_preserves_poweredPrefix
                   state scanned older preceding top newRun precedingPower power
                   merged hmax hlayout hpowered
                   (by simpa [hbefore, List.append_assoc] using hsplit)
-                  hnewBase hnewNonnegative hnewPositive hnewWithin houtside
+                  hnewBase hnewPositive hnewWithin
                   hprecedingPower rfl hpower hguard hmergeOpt
-                  hmergeSuccess.1 hmergedFuel
                 let mergedTop : PendingRun :=
                   { preceding with len := preceding.len + top.len }
                 have hmergedSplit : merged.state.pending.toList =
@@ -431,7 +428,6 @@ theorem foundNewRun_preserves_readyToPush
     (hnewNonnegative : newRun.len.Nonnegative)
     (hnewPositive : 0 < newRun.len.toNat)
     (hnewWithin : scanned + newRun.len.toNat ≤ state.listlen.toNat)
-    (_hnewOutside : newRun ∉ state.pending.toList)
     (hfound : foundNewRun? state newRun.len.toNat = some result)
     (hcode : result.returnCode = 0)
     (hfuel : result.fuelExhausted = false) :

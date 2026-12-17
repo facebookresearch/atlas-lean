@@ -14,6 +14,7 @@ module
 public import CSLibExt.AutomatedReasoning.StringConstraints.Syntax
 public import CSLibExt.Computability.Decidability.PCP
 public import Mathlib.Computability.RegularExpressions
+import Cslib.Computability.Languages.RegularExpressions
 
 /-!
 # PCP characterization of a string-constraint family
@@ -121,21 +122,10 @@ def blockDomino (b : List (BlockSym α)) : Post.Domino α :=
   | _ => ([], [])
 
 /-- Membership in a sum of regular expressions. -/
+@[deprecated "Use `RegularExpression.mem_sum_matches'`." (since := "2026-12-15")]
 theorem mem_sum_matches {rs : List (RegularExpression α)} {w : List α} :
-    w ∈ (rs.sum).matches' ↔ ∃ r ∈ rs, w ∈ r.matches' := by
-  induction rs with
-  | nil => simp [RegularExpression.matches'_zero, Language.notMem_zero]
-  | cons r rs ih =>
-    rw [List.sum_cons, RegularExpression.matches'_add, Language.mem_add, ih]
-    constructor
-    · rintro (h | h)
-      · exact ⟨r, List.mem_cons_self, h⟩
-      · obtain ⟨r', hr', h'⟩ := h
-        exact ⟨r', List.mem_cons_of_mem _ hr', h'⟩
-    · rintro ⟨r', hr', h'⟩
-      rcases List.mem_cons.mp hr' with rfl | hr'
-      · exact Or.inl h'
-      · exact Or.inr ⟨r', hr', h'⟩
+    w ∈ (rs.sum).matches' ↔ ∃ r ∈ rs, w ∈ r.matches' :=
+  RegularExpression.mem_sum_matches' rs w
 
 /-- Membership in the index-word language: the word is a concatenation
 of domino letters. -/
@@ -148,7 +138,7 @@ theorem mem_dominoRegex {P : List (Post.Domino α)} {w : List (BlockSym α)} :
   · rintro ⟨bs, rfl, hbs⟩
     refine ⟨bs, rfl, fun b hb => ?_⟩
     have hb' := hbs b hb
-    rw [mem_sum_matches] at hb'
+    rw [RegularExpression.mem_sum_matches'] at hb'
     obtain ⟨r, hr, hbr⟩ := hb'
     rw [List.mem_map] at hr
     obtain ⟨d, hd, hfd⟩ := hr
@@ -158,7 +148,7 @@ theorem mem_dominoRegex {P : List (Post.Domino α)} {w : List (BlockSym α)} :
   · rintro ⟨bs, rfl, hbs⟩
     refine ⟨bs, rfl, fun b hb => ?_⟩
     obtain ⟨d, hd, rfl⟩ := hbs b hb
-    rw [mem_sum_matches]
+    rw [RegularExpression.mem_sum_matches']
     refine ⟨RegularExpression.char (Sum.inl d), ?_, ?_⟩
     · rw [List.mem_map]
       exact ⟨d, hd, rfl⟩

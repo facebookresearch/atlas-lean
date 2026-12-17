@@ -12,10 +12,10 @@ import MathlibExt.NumberTheory.TwoDenominationPostage
 
 open MathlibExt.NumberTheory
 
-example : twoStampRange 4 3 = 10 := by rw [twoStampRange_eq 4 3 (by decide) (by decide)]; decide
+example : twoStampRange 4 3 = 10 := by rw [twoStampRange_eq 4 3 (by decide)]; decide
 
-example : twoStampRange 4 4 = 10 := by rw [twoStampRange_eq 4 4 (by decide) (by decide)]; decide
+example : twoStampRange 4 4 = 10 := by rw [twoStampRange_eq 4 4 (by decide)]; decide
 
-example : twoStampRange 3 12 = 3 := by rw [twoStampRange_eq 3 12 (by decide) (by decide)]; decide
+example : twoStampRange 3 12 = 3 := by rw [twoStampRange_eq 3 12 (by decide)]; decide
 
 #print axioms twoStampRange_greatest
