@@ -6,10 +6,6 @@ Let $(X, A)$ be a CW pair and let $n \ge 0$ be an integer. Suppose every cell of
 
 All $0$-cells of $X$ lie in $A$. Cellular approximation applied to a map from a point joins each point of $X$ by a path to a $0$-cell, so each path component of $X$ meets $A$. For $x_0 \in A$, cellular approximation in $A$ gives a path in $A$ to a $0$-cell $x_1$. Change of basepoint for relative homotopy groups then lets us take $x_0 = x_1$. Give $D^i$ cells $s_0, e^{i-1}, e^i$ with $\partial D^i$ a subcomplex, and take $f\colon (D^i, \partial D^i, s_0) \to (X, A, x_0)$. Cellular approximation rel $\{s_0\}$ deforms $f|_{\partial D^i}$ in $A$ rel $s_0$ to a cellular map. Extend this by the homotopy extension property for CW pairs, then deform rel $\partial D^i$ into $X^i \subseteq A$. All homotopies fix $s_0$, so the compression criterion gives $[f] = 0$.
 
-## Expansion
-
-A good expansion of this node links each result it uses: Change of basepoint for relative homotopy groups: a path $\gamma$ in $A$ from $x_0$ to $x_1$ induces a bijection $\pi_n(X, A, x_1) \to \pi_n(X, A, x_0)$, a group isomorphism for $n \ge 2$, depending only on the homotopy class of $\gamma$ rel endpoints.
-
 ## Depends on
 
 - [CW complexes](../cw-complex.md)
@@ -23,6 +19,7 @@ A good expansion of this node links each result it uses: Change of basepoint for
 - [Compression criterion: a map (D^n, S^{n−1}, s_0) → (X, A, x_0) represents zero in π_n(X, A, x_0) iff it is homotopic rel S^{n−1} to a map into A](homotopy-compression-criterion.md)
 - [Path component of a point](../../../general-topology/path-component.md)
 - [Relative homotopy groups of a pair of spaces](relative-homotopy-group.md)
+- [Change of basepoint for relative homotopy groups](relative-homotopy-basepoint-change/relative-homotopy-group-basepoint-change.md)
 
 ## Sources
 
