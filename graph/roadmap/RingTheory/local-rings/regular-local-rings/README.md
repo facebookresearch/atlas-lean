@@ -17,3 +17,4 @@
 - [Adjoining a root of an Eisenstein-like polynomial preserves regularity](adjoin-root-of-monic-of-coeff-mem-maxima.md)
 - [Regular local rings of dimension at most two are UFDs](unique-factorization-monoid-of-ring-krul.md)
 - [Every regular local ring is Cohen-Macaulay](regular-local-cohen-macaulay.md)
+- [Free Of Regular Sequence](free-of-regular-sequence/README.md)

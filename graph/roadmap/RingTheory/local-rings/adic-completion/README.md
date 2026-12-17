@@ -18,3 +18,4 @@
 - [The adic completion of a Noetherian ring is flat over the ring](completion-flat.md)
 - [Cohen ring](cohen-ring.md)
 - [Cohen structure theorem](cohen-structure-theorem.md)
+- [Adic Completion Maps](adic-completion-maps/README.md)

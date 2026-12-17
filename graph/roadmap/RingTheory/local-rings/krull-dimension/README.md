@@ -20,3 +20,4 @@
 - [The number of variables of a Noether normalization is the dimension](noether-normalization-determines-dimension.md)
 - [Quotients and local dimensions when maximal prime chains have uniform length](equicodimensional-rings-and-prime-ideals.md)
 - [In a finitely generated domain over a field every maximal chain of primes has length the dimension](maximal-chains-in-finitely-generated-domains.md)
+- [Trdeg Quotient Bound](exists-not-mem-under-forall-trdeg-quotie.md)
