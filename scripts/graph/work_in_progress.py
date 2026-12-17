@@ -44,7 +44,8 @@ or merged since the job list's commit, claims one of its tasks or nodes, it is t
 longer offered, and holds none of its claims; until then they are not free tasks either, and are offered only
 through it. The header's `stats` count the
 open pull requests per stage, give their median age in that stage as of `indexed_through`, and count the
-takeovers.
+takeovers. A row's `subjects` are the subjects of its claims, legacy ones included: the top folders of the graph
+(such as Biology) of their nodes in tasks.json, derived again on each run.
 
 Pull requests created before LEGACY_CUTOVER also keep the claims today's picker gave them, from --legacy (by
 default the release asset legacy-claims.json): that picker's `--type author --json` report, which work-data.yml
@@ -123,6 +124,7 @@ LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\[bot\])?")
 OID = re.compile(r"[0-9a-f]{40}")
 CURSOR = re.compile(r"[A-Za-z0-9+/=:_-]{1,200}")
 ARTICLE_ID = re.compile(r"af_[0-9a-f]{24}")
+SUBJECT = re.compile(r"[A-Za-z0-9_]+")  # a top folder of the graph, such as Biology
 # A claim line, matched in linear time (its value is stripped in Python), in the first BODY_MAX characters of a
 # body or comment: nothing reads past them, so no text can make a pattern run long.
 CLAIM_LINE = re.compile(r"^[ \t]*(Tasks|Nodes):([^\n]*)$", re.MULTILINE)
@@ -527,6 +529,12 @@ def claimed_ids(row: dict) -> set[str]:
     return {i for part in (row["claims"], row.get("legacy", {})) for ids in part.values() for i in ids}
 
 
+def subjects_of(row: dict, where: dict[str, str]) -> list[str]:
+    """The subjects of the task and node ids a row claims, legacy claims included, sorted: those *where* gives them,
+    each id of tasks.json with the top folder of the graph its node is in."""
+    return sorted({where[i] for i in claimed_ids(row) if i in where})
+
+
 def merge_holders(rows, names: set[str], onboarded: set[str], now: datetime) -> dict[str, dict | None]:
     """Each merge area's holder: the earliest live merge task naming it, then the lowest number (a row with
     `merge_task`, by an onboarded author, opened less than MERGE_LAPSE ago), or None."""
@@ -699,6 +707,10 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
     cursor = "" if full or old is None else old.get("cursor")  # "": start a full pass; None: none under way
     reread: set[int] = set()
     legacy = load_legacy(legacy_json, tasks)
+    # Each task and node of tasks.json with its subject: the top folder of the graph its node is in, such as Biology.
+    where = {task["id"]: task["node"].split("/")[0] for task in tasks[0]["tasks"]}
+    where.update((node, node.split("/")[0]) for node in tasks[2])
+    where = {i: subject for i, subject in where.items() if SUBJECT.fullmatch(subject)}  # what check() accepts
 
     def take(node: dict) -> None:
         number = node["number"]
@@ -790,6 +802,7 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
             room = len(extra) if cap is None else max(0, cap - sum(map(len, row["claims"].values())))
             if extra[:room]:
                 row["legacy"] = {k: [i for kk, i in extra[:room] if kk == k] for k in ("tasks", "nodes")}
+        row["subjects"] = subjects_of(row, where)  # derived again as tasks.json moves on, never carried over
         done = classify({k: v for k, v in row.items() if k not in ("stage", "since", "waiting_on", "review",
                                                                     "lapsed", "takeover", "taken_over_by")},
                         cut, onboarded, set(rows), now,
@@ -839,22 +852,31 @@ def unchanged(progress: dict, previous: object) -> bool:
 
 def check(progress: object, tasks: object | None = None, names: set[str] = frozenset()) -> dict:
     """*progress* when it holds only what an in-progress list may: metadata of the shapes above, claims of known ids,
-    and the merge areas main names (`names`, `other` among them)."""
+    their subjects (in *tasks* when it is the job list *progress* was built from), and the merge areas main names
+    (`names`, `other` among them)."""
     def ok_time(text: object) -> bool:
         try:
             return isinstance(text, str) and moment(text).tzinfo is not None
         except ValueError:
             return False
-    ids = None
+    ids = subjects = None
     if tasks is not None:
-        _, task_ids, node_ids = load_tasks(tasks)
+        data, task_ids, node_ids = load_tasks(tasks)
         ids = task_ids | node_ids
+        if isinstance(progress, dict) and data.get("commit") == progress.get("tasks_commit"):
+            # Only the job list the list was built from: the publisher may hold a newer one.
+            subjects = {node.split("/")[0] for node in node_ids | {task["node"] for task in data["tasks"]}}
 
     def ok_claims(claims: object) -> bool:
         return (isinstance(claims, dict) and set(claims) == {"tasks", "nodes"}
                 and all(isinstance(v, list) and all(isinstance(i, str) and (ids is None or i in ids) for i in v)
                         for v in claims.values())
                 and all(ARTICLE_ID.fullmatch(i) for i in claims["tasks"]))
+
+    def ok_subjects(names: object) -> bool:
+        return (isinstance(names, list) and all(isinstance(name, str) and SUBJECT.fullmatch(name) is not None
+                                                and (subjects is None or name in subjects) for name in names)
+                and names == sorted(set(names)))
 
     def ok_login(name: object, empty: bool = False) -> bool:
         return (empty and name is None) or (isinstance(name, str) and LOGIN.fullmatch(name) is not None)
@@ -898,7 +920,7 @@ def check(progress: object, tasks: object | None = None, names: set[str] = froze
         known = None if progress["required_checks"] is None else {item["context"]
                                                                   for item in progress["required_checks"]}
         for row in progress["rows"]:
-            good = good and (set(row) - {"legacy", "merge_task"} == row_keys and type(row["pr"]) is int
+            good = good and (set(row) - {"legacy", "merge_task", "subjects"} == row_keys and type(row["pr"]) is int
                              and row["pr"] > 0 and (row.get("merge_task") is None or (
                                  set(row["merge_task"]) == {"areas"} and isinstance(row["merge_task"]["areas"], list)
                                  and row["merge_task"]["areas"] and set(row["merge_task"]["areas"]) <= names))
@@ -907,6 +929,7 @@ def check(progress: object, tasks: object | None = None, names: set[str] = froze
                              and all(ok_time(row[k]) for k in ("created", "updated", "pushed", "since",
                                                                "verified_at", "author_acted"))
                              and ok_claims(row["claims"]) and ok_claims(row.get("legacy", {"tasks": [], "nodes": []}))
+                             and ok_subjects(row.get("subjects", []))  # absent from a row an older list wrote
                              and all(set(r) == {"login", "claimed", "acted", "verdict", "at"} and ok_login(r["login"])
                                      and ok_time(r["claimed"]) and ok_time(r["acted"])
                                      and r["verdict"] in (None, "approved", "changes_requested")

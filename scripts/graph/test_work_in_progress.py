@@ -611,6 +611,86 @@ class MergeTasks(unittest.TestCase):
             self.assertIn("/scripts/landing/merge_areas.py\n", part)
 
 
+
+class Subjects(unittest.TestCase):
+    def test_subjects_come_from_claims_legacy_ones_included(self):
+        legacy = json.loads((FIXTURES / "legacy-claims.json").read_text())
+        old = work_in_progress.stamp(work_in_progress.LEGACY_CUTOVER - timedelta(days=1))
+        progress = run(FakeGitHub([pr(101, body="no claim line", created=old),  # legacy: T3 and NODE, both Algebra
+                                   pr(102, body=f"Tasks: {T2} {T4}", created=old),  # and a legacy T3
+                                   pr(103, body=f"Nodes: {COMMA_NODE}"), pr(104, body="no claim line"),
+                                   pr(105, body=f"Tasks: {T1}", branch="merge/lean/x")]),  # a merge task claims none
+                       legacy=legacy, now=work_in_progress.LEGACY_CUTOVER + timedelta(hours=2))
+        self.assertEqual({n: row["subjects"] for n, row in rows(progress).items()},
+                         {101: ["Algebra"], 102: ["Algebra", "Biology", "Combinatorics"], 103: ["Combinatorics"],
+                          104: [], 105: []})
+
+    def test_a_row_not_read_again_follows_the_job_list(self):
+        legacy = json.loads((FIXTURES / "legacy-claims.json").read_text())
+        old = work_in_progress.stamp(work_in_progress.LEGACY_CUTOVER - timedelta(days=1))
+        prs = [pr(1, body=f"Tasks: {T1} {T2}", created=old), pr(2, body=f"Tasks: {T4}", created=old),
+               pr(101, body="no claim line", created=old)]
+        now = work_in_progress.LEGACY_CUTOVER + timedelta(hours=2)
+        first = run(FakeGitHub(prs), legacy=legacy, now=now)
+        self.assertEqual([row["subjects"] for row in first["rows"]],
+                         [["Algebra", "Biology"], ["Combinatorics"], ["Algebra"]])
+        # The next job list moves T1 to another subject, drops T4 (done), and drops #101's legacy T3 and NODE.
+        moved = tasks_json()
+        moved["tasks"] = [dict(task, node="Analysis/limits/sylow") if task["id"] == T1 else task
+                          for task in moved["tasks"] if task["id"] not in (T3, T4)]
+        moved["nodes"] = [node for node in moved["nodes"] if node["id"] != NODE]
+        github = FakeGitHub(prs)
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):  # no row read again
+            built = work_in_progress.index(github, moved, first, None, legacy, OWNERS, now + timedelta(minutes=15),
+                                           entries=ENTRIES)
+        self.assertEqual(github.details_read(), [])
+        self.assertEqual([row["subjects"] for row in work_in_progress.check(built, moved, NAMES)["rows"]],
+                         [["Analysis", "Biology"], [], []])
+
+    def test_rows_of_an_older_list_get_subjects_on_the_next_run_and_bad_ones_are_refused(self):
+        first = run(FakeGitHub([pr(1, body=f"Tasks: {T2}")]))
+        older = copy.deepcopy(first)
+        del older["rows"][0]["subjects"]
+        work_in_progress.check(older, tasks_json(), NAMES)  # a list written before `subjects`
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
+            again = run(FakeGitHub([pr(1, body=f"Tasks: {T2}")]), previous=older, now=NOW + timedelta(minutes=15))
+        self.assertEqual(rows(again)[1]["subjects"], ["Biology"])
+        for bad in (["Biology", "Algebra"], ["Biology", "Biology"], ["Physics"], "Biology", [1], None):
+            with self.subTest(bad=bad):
+                broken = copy.deepcopy(first)
+                broken["rows"][0]["subjects"] = bad
+                with self.assertRaises(work_in_progress.Failure):
+                    work_in_progress.check(broken, tasks_json(), NAMES)
+        broken["rows"][0]["subjects"] = ["Physics"]
+        work_in_progress.check(broken, None, NAMES)  # without the job list, any sorted names
+
+    def test_only_the_job_list_the_list_was_built_from_bounds_its_subjects(self):
+        built = run(FakeGitHub([pr(1, body=f"Tasks: {T1}")]))
+        self.assertEqual(rows(built)[1]["subjects"], ["Algebra"])
+        # A newer job list, which the publisher may download, keeps T1 but moves every Algebra entry to Analysis.
+        newer = tasks_json()
+        newer["commit"] = "d" * 40
+        newer["tasks"] = [dict(task, node=task["node"].replace("Algebra/", "Analysis/", 1),
+                               area=task["area"].replace("Algebra/", "Analysis/", 1)) for task in newer["tasks"]]
+        newer["nodes"] = [node for node in newer["nodes"] if not node["id"].startswith("Algebra/")]
+        self.assertEqual(work_tasks.check(newer), newer)
+        work_in_progress.check(built, newer, NAMES)
+        same = dict(newer, commit=built["tasks_commit"])  # that job list as the list's own: Algebra is unknown
+        with self.assertRaises(work_in_progress.Failure):
+            work_in_progress.check(built, same, NAMES)
+        odd = tasks_json()  # a top folder check() would refuse gives no subject, so the writer still publishes
+        odd["tasks"] = [dict(task, node="Bio logy/x/y") if task["id"] == T1 else task for task in odd["tasks"]]
+        out = work_in_progress.index(FakeGitHub([pr(1, body=f"Tasks: {T1}")]), odd, None, None, None, OWNERS, NOW,
+                                     entries=ENTRIES)
+        self.assertEqual(rows(work_in_progress.check(out, odd, NAMES))[1]["subjects"], [])
+        for bad in (["Bio logy"], ["Algebra/groups"], [""], ["Biologi\u00e9"]):
+            with self.subTest(bad=bad):
+                broken = copy.deepcopy(built)
+                broken["rows"][0]["subjects"] = bad
+                for job_list in (newer, None):
+                    with self.assertRaises(work_in_progress.Failure):
+                        work_in_progress.check(broken, job_list, NAMES)
+
 class Takeovers(unittest.TestCase):
     @staticmethod
     def asked(number, **fields):
