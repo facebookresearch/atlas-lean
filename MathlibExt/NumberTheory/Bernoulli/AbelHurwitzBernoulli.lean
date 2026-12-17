@@ -133,6 +133,27 @@ private noncomputable def hurwitzQ (u : ℚ) (N : ℕ) : Polynomial ℚ :=
     Polynomial.C (((Nat.choose N i : ℕ) : ℚ) * ((Nat.factorial i : ℕ) : ℚ)) *
       ((Polynomial.X + Polynomial.C u) ^ (N - i))
 
+/-- For `k ≤ N`, any `c : ℚ` and any polynomial `L` with `L' = 1`,
+`d/dX [C(binom(N+1, k) c) L^(N+1-k)] = (N+1) C(binom(N, k) c) L^(N-k)`. -/
+private lemma derivative_C_choose_mul_pow (N k : ℕ) (hk : k ≤ N) (c : ℚ) (L : Polynomial ℚ)
+    (hL : Polynomial.derivative L = 1) :
+    Polynomial.derivative
+        (Polynomial.C (((Nat.choose (N + 1) k : ℕ) : ℚ) * c) * L ^ (N + 1 - k))
+      = Polynomial.C (((N + 1 : ℕ) : ℚ)) *
+        (Polynomial.C (((Nat.choose N k : ℕ) : ℚ) * c) * L ^ (N - k)) := by
+  rw [Polynomial.derivative_C_mul, Polynomial.derivative_pow, hL, mul_one]
+  have hexp : N + 1 - k - 1 = N - k := by omega
+  rw [hexp]
+  have hcast : (((Nat.choose (N + 1) k : ℕ) : ℚ)) * (((N + 1 - k : ℕ)) : ℚ)
+      = ((N + 1 : ℕ) : ℚ) * (((Nat.choose N k : ℕ) : ℚ)) := by
+    have h2 : (((Nat.choose (N + 1) k : ℕ) : ℚ)) * (((N + 1 - k : ℕ)) : ℚ)
+        = (((Nat.choose N k : ℕ) : ℚ)) * (((N + 1 : ℕ)) : ℚ) := by
+      exact_mod_cast (Nat.choose_mul_succ_eq N k).symm
+    rw [h2]; ring
+  rw [← mul_assoc, ← mul_assoc, ← Polynomial.C_mul, ← Polynomial.C_mul]
+  congr 2
+  linear_combination c * hcast
+
 -- Derivative of each summand of P.
 private lemma deriv_hurwitzP_term (u : ℚ) (N a : ℕ) (ha : a ≤ N) :
     Polynomial.derivative
@@ -140,32 +161,9 @@ private lemma deriv_hurwitzP_term (u : ℚ) (N a : ℕ) (ha : a ≤ N) :
           ((Polynomial.X - Polynomial.C (a : ℚ)) ^ (N + 1 - a)))
       = Polynomial.C (((N + 1 : ℕ) : ℚ)) *
         (Polynomial.C (((Nat.choose N a : ℕ) : ℚ) * (u + (a : ℚ)) ^ a) *
-          ((Polynomial.X - Polynomial.C (a : ℚ)) ^ (N - a))) := by
-  rw [Polynomial.derivative_C_mul, Polynomial.derivative_X_sub_C_pow]
-  have hchoose := Nat.choose_mul_succ_eq N a
-  have hexp : N + 1 - a - 1 = N - a := by omega
-  rw [hexp]
-  have hcast : (((Nat.choose (N + 1) a : ℕ) : ℚ)) * (((N + 1 - a : ℕ)) : ℚ)
-      = ((N + 1 : ℕ) : ℚ) * (((Nat.choose N a : ℕ) : ℚ)) := by
-    have h2 : (((Nat.choose (N + 1) a : ℕ) : ℚ)) * (((N + 1 - a : ℕ)) : ℚ)
-        = (((Nat.choose N a : ℕ) : ℚ)) * (((N + 1 : ℕ)) : ℚ) := by
-      exact_mod_cast hchoose.symm
-    rw [h2]; ring
-  have hC : Polynomial.C (((Nat.choose (N + 1) a : ℕ) : ℚ) * (u + (a : ℚ)) ^ a)
-        * (Polynomial.C (((N + 1 - a : ℕ)) : ℚ))
-      = Polynomial.C (((N + 1 : ℕ) : ℚ)) *
-        Polynomial.C (((Nat.choose N a : ℕ) : ℚ) * (u + (a : ℚ)) ^ a) := by
-    rw [← Polynomial.C_mul, ← Polynomial.C_mul]
-    congr 1
-    linear_combination ((u + (a : ℚ)) ^ a) * hcast
-  have hrw : Polynomial.C (((Nat.choose (N + 1) a : ℕ) : ℚ) * (u + (a : ℚ)) ^ a)
-        * (Polynomial.C (((N + 1 - a : ℕ)) : ℚ) *
-          ((Polynomial.X - Polynomial.C (a : ℚ)) ^ (N - a)))
-      = (Polynomial.C (((Nat.choose (N + 1) a : ℕ) : ℚ) * (u + (a : ℚ)) ^ a)
-        * (Polynomial.C (((N + 1 - a : ℕ)) : ℚ))) *
-          ((Polynomial.X - Polynomial.C (a : ℚ)) ^ (N - a)) := by ring
-  rw [hrw, hC]
-  ring
+          ((Polynomial.X - Polynomial.C (a : ℚ)) ^ (N - a))) :=
+  derivative_C_choose_mul_pow N a ha ((u + (a : ℚ)) ^ a) (Polynomial.X - Polynomial.C (a : ℚ))
+    (Polynomial.derivative_X_sub_C _)
 
 -- Derivative of each summand of Q.
 private lemma deriv_hurwitzQ_term (u : ℚ) (N i : ℕ) (hi : i ≤ N) :
@@ -174,73 +172,53 @@ private lemma deriv_hurwitzQ_term (u : ℚ) (N i : ℕ) (hi : i ≤ N) :
           ((Polynomial.X + Polynomial.C u) ^ (N + 1 - i)))
       = Polynomial.C (((N + 1 : ℕ) : ℚ)) *
         (Polynomial.C (((Nat.choose N i : ℕ) : ℚ) * ((Nat.factorial i : ℕ) : ℚ)) *
-          ((Polynomial.X + Polynomial.C u) ^ (N - i))) := by
-  rw [Polynomial.derivative_C_mul, Polynomial.derivative_X_add_C_pow]
-  have hchoose := Nat.choose_mul_succ_eq N i
-  have hexp : N + 1 - i - 1 = N - i := by omega
-  rw [hexp]
-  have hcast : (((Nat.choose (N + 1) i : ℕ) : ℚ)) * (((N + 1 - i : ℕ)) : ℚ)
-      = ((N + 1 : ℕ) : ℚ) * (((Nat.choose N i : ℕ) : ℚ)) := by
-    have h2 : (((Nat.choose (N + 1) i : ℕ) : ℚ)) * (((N + 1 - i : ℕ)) : ℚ)
-        = (((Nat.choose N i : ℕ) : ℚ)) * (((N + 1 : ℕ)) : ℚ) := by
-      exact_mod_cast hchoose.symm
-    rw [h2]; ring
-  have hC : Polynomial.C (((Nat.choose (N + 1) i : ℕ) : ℚ) * ((Nat.factorial i : ℕ) : ℚ))
-        * (Polynomial.C (((N + 1 - i : ℕ)) : ℚ))
+          ((Polynomial.X + Polynomial.C u) ^ (N - i))) :=
+  derivative_C_choose_mul_pow N i hi ((Nat.factorial i : ℕ) : ℚ) (Polynomial.X + Polynomial.C u)
+    (Polynomial.derivative_X_add_C u)
+
+/-- Let `c : ℕ → ℚ` and `L : ℕ → ℚ[X]`. Suppose that for every `k ≤ N` the summand
+`C(binom(N+1, k) c k) (L k)^(N+1-k)` has derivative `(N+1) C(binom(N, k) c k) (L k)^(N-k)`.
+Then differentiating `∑_{k=0}^{N+1} C(binom(N+1, k) c k) (L k)^(N+1-k)` gives
+`(N+1) ∑_{k=0}^{N} C(binom(N, k) c k) (L k)^(N-k)`; the top term `k = N+1` is constant. -/
+private lemma derivative_sum_C_choose_mul_pow (c : ℕ → ℚ) (L : ℕ → Polynomial ℚ) (N : ℕ)
+    (hterm : ∀ k ≤ N,
+      Polynomial.derivative
+          (Polynomial.C (((Nat.choose (N + 1) k : ℕ) : ℚ) * c k) * L k ^ (N + 1 - k))
+        = Polynomial.C (((N + 1 : ℕ) : ℚ)) *
+          (Polynomial.C (((Nat.choose N k : ℕ) : ℚ) * c k) * L k ^ (N - k))) :
+    Polynomial.derivative
+        (∑ k ∈ Finset.range (N + 1 + 1),
+          Polynomial.C (((Nat.choose (N + 1) k : ℕ) : ℚ) * c k) * L k ^ (N + 1 - k))
       = Polynomial.C (((N + 1 : ℕ) : ℚ)) *
-        Polynomial.C (((Nat.choose N i : ℕ) : ℚ) * ((Nat.factorial i : ℕ) : ℚ)) := by
-    rw [← Polynomial.C_mul, ← Polynomial.C_mul]
-    congr 1
-    linear_combination ((Nat.factorial i : ℕ) : ℚ) * hcast
-  have hrw : Polynomial.C (((Nat.choose (N + 1) i : ℕ) : ℚ) * ((Nat.factorial i : ℕ) : ℚ))
-        * (Polynomial.C (((N + 1 - i : ℕ)) : ℚ) *
-          ((Polynomial.X + Polynomial.C u) ^ (N - i)))
-      = (Polynomial.C (((Nat.choose (N + 1) i : ℕ) : ℚ) * ((Nat.factorial i : ℕ) : ℚ))
-        * (Polynomial.C (((N + 1 - i : ℕ)) : ℚ))) *
-          ((Polynomial.X + Polynomial.C u) ^ (N - i)) := by ring
-  rw [hrw, hC]
-  ring
+        ∑ k ∈ Finset.range (N + 1),
+          Polynomial.C (((Nat.choose N k : ℕ) : ℚ) * c k) * L k ^ (N - k) := by
+  rw [Polynomial.derivative_sum, Finset.sum_range_succ]
+  have htop : Polynomial.derivative
+        (Polynomial.C (((Nat.choose (N + 1) (N + 1) : ℕ) : ℚ) * c (N + 1)) *
+          L (N + 1) ^ (N + 1 - (N + 1)))
+        = 0 := by
+    have h0 : N + 1 - (N + 1) = 0 := by omega
+    rw [h0, pow_zero, mul_one, Polynomial.derivative_C]
+  rw [htop, add_zero, Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro k hk
+  have hk' : k ≤ N := by
+    have := Finset.mem_range.mp hk
+    omega
+  exact hterm k hk'
 
 -- Full derivative laws, peeling off the top (constant) term.
 private lemma deriv_hurwitzP (u : ℚ) (N : ℕ) :
     Polynomial.derivative (hurwitzP u (N + 1))
-      = Polynomial.C (((N + 1 : ℕ) : ℚ)) * hurwitzP u N := by
-  simp only [hurwitzP]
-  rw [Polynomial.derivative_sum, Finset.sum_range_succ]
-  have htop : Polynomial.derivative
-        (Polynomial.C (((Nat.choose (N + 1) (N + 1) : ℕ) : ℚ) *
-            (u + ((N + 1 : ℕ) : ℚ)) ^ (N + 1)) *
-          ((Polynomial.X - Polynomial.C (((N + 1 : ℕ) : ℚ))) ^ (N + 1 - (N + 1))))
-        = 0 := by
-    have h0 : N + 1 - (N + 1) = 0 := by omega
-    rw [h0, pow_zero, mul_one, Polynomial.derivative_C]
-  rw [htop, add_zero, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro a ha
-  have ha' : a ≤ N := by
-    have := Finset.mem_range.mp ha
-    omega
-  exact deriv_hurwitzP_term u N a ha'
+      = Polynomial.C (((N + 1 : ℕ) : ℚ)) * hurwitzP u N :=
+  derivative_sum_C_choose_mul_pow (fun a => (u + (a : ℚ)) ^ a)
+    (fun a => Polynomial.X - Polynomial.C (a : ℚ)) N (deriv_hurwitzP_term u N)
 
 private lemma deriv_hurwitzQ (u : ℚ) (N : ℕ) :
     Polynomial.derivative (hurwitzQ u (N + 1))
-      = Polynomial.C (((N + 1 : ℕ) : ℚ)) * hurwitzQ u N := by
-  simp only [hurwitzQ]
-  rw [Polynomial.derivative_sum, Finset.sum_range_succ]
-  have htop : Polynomial.derivative
-        (Polynomial.C (((Nat.choose (N + 1) (N + 1) : ℕ) : ℚ) *
-            ((Nat.factorial (N + 1) : ℕ) : ℚ)) *
-          ((Polynomial.X + Polynomial.C u) ^ (N + 1 - (N + 1))))
-        = 0 := by
-    have h0 : N + 1 - (N + 1) = 0 := by omega
-    rw [h0, pow_zero, mul_one, Polynomial.derivative_C]
-  rw [htop, add_zero, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hi' : i ≤ N := by
-    have := Finset.mem_range.mp hi
-    omega
-  exact deriv_hurwitzQ_term u N i hi'
+      = Polynomial.C (((N + 1 : ℕ) : ℚ)) * hurwitzQ u N :=
+  derivative_sum_C_choose_mul_pow (fun i => ((Nat.factorial i : ℕ) : ℚ))
+    (fun _ => Polynomial.X + Polynomial.C u) N (deriv_hurwitzQ_term u N)
 
 -- Eval of Q at Y = -u: only the i = N term survives, giving N!.
 private lemma eval_neg_hurwitzQ (u : ℚ) (N : ℕ) :
