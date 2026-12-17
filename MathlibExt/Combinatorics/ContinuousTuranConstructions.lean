@@ -118,19 +118,19 @@ variable {F : Type*} [Field F]
 def brownQ (w : Fin 3 → F) : F := w 0 * w 1 + w 2 ^ 2
 
 /-- The polar form of `brownQ`. -/
-def brownB (u w : Fin 3 → F) : F := u 0 * w 1 + u 1 * w 0 + 2 * (u 2 * w 2)
+private def brownB (u w : Fin 3 → F) : F := u 0 * w 1 + u 1 * w 0 + 2 * (u 2 * w 2)
 
 /-- The linear map with `brownB u w = brownM u ⬝ᵥ w`. -/
-def brownM (w : Fin 3 → F) : Fin 3 → F := ![w 1, w 0, 2 * w 2]
+private def brownM (w : Fin 3 → F) : Fin 3 → F := ![w 1, w 0, 2 * w 2]
 
 /-- `brownQ (u - w) = brownQ u + brownQ w - brownB u w`. -/
-theorem brownQ_sub (u w : Fin 3 → F) :
+private theorem brownQ_sub (u w : Fin 3 → F) :
     brownQ (u - w) = brownQ u + brownQ w - brownB u w := by
   simp only [brownQ, brownB, Pi.sub_apply]
   ring
 
 /-- `brownQ (v - l • A) = brownQ v + l ^ 2 * brownQ A - l * brownB v A`. -/
-theorem brownQ_sub_smul (v A : Fin 3 → F) (l : F) :
+private theorem brownQ_sub_smul (v A : Fin 3 → F) (l : F) :
     brownQ (v - l • A) = brownQ v + l ^ 2 * brownQ A - l * brownB v A := by
   simp only [brownQ, brownB, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   ring
@@ -141,21 +141,21 @@ theorem brownQ_neg (w : Fin 3 → F) : brownQ (-w) = brownQ w := by
   ring
 
 /-- `brownB u w` is the dot product of `brownM u` and `w`. -/
-theorem brownB_eq_dotProduct (u w : Fin 3 → F) : brownB u w = brownM u ⬝ᵥ w := by
+private theorem brownB_eq_dotProduct (u w : Fin 3 → F) : brownB u w = brownM u ⬝ᵥ w := by
   simp only [brownB, brownM, dotProduct, Fin.sum_univ_three, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
   ring
 
 /-- `brownB (b' - b) (a' - a)` is
 `brownQ (b - a') + brownQ (b' - a) - brownQ (b - a) - brownQ (b' - a')`. -/
-theorem brownB_sub_sub (a a' b b' : Fin 3 → F) :
+private theorem brownB_sub_sub (a a' b b' : Fin 3 → F) :
     brownB (b' - b) (a' - a) =
       brownQ (b - a') + brownQ (b' - a) - brownQ (b - a) - brownQ (b' - a') := by
   simp only [brownB, brownQ, Pi.sub_apply]
   ring
 
 /-- On the plane orthogonal to a nonzero isotropic vector, `brownQ` takes only square values. -/
-theorem isSquare_brownQ {u w : Fin 3 → F} (hw : w ≠ 0) (hQ : brownQ w = 0)
+private theorem isSquare_brownQ {u w : Fin 3 → F} (hw : w ≠ 0) (hQ : brownQ w = 0)
     (hB : brownB u w = 0) : IsSquare (brownQ u) := by
   simp only [brownQ, brownB] at hQ hB ⊢
   by_cases h0 : w 0 = 0
@@ -178,7 +178,7 @@ theorem isSquare_brownQ {u w : Fin 3 → F} (hw : w ≠ 0) (hQ : brownQ w = 0)
 
 /-- Three collinear points `v, v - A, v - l A` cannot all lie on the sphere `brownQ = r` with
 `r` a nonsquare: such a sphere contains no line. -/
-theorem brown_collinear {r : F} (hr : ¬ IsSquare r) {v A : Fin 3 → F} {l : F}
+private theorem brown_collinear {r : F} (hr : ¬ IsSquare r) {v A : Fin 3 → F} {l : F}
     (hA : A ≠ 0) (hl0 : l ≠ 0) (hl1 : l ≠ 1) (h1 : brownQ v = r) (h2 : brownQ (v - A) = r)
     (h3 : brownQ (v - l • A) = r) : False := by
   rw [brownQ_sub] at h2
@@ -194,7 +194,7 @@ theorem brown_collinear {r : F} (hr : ¬ IsSquare r) {v A : Fin 3 → F} {l : F}
   exact hr (h1 ▸ isSquare_brownQ hA hQA0 (hQA ▸ hQA0))
 
 /-- If `X × Y = 0` with `X ≠ 0`, then `Y` is a multiple of `X`. -/
-theorem exists_smul_of_cross_eq_zero {X Y : Fin 3 → F} (hX : X ≠ 0)
+private theorem exists_smul_of_cross_eq_zero {X Y : Fin 3 → F} (hX : X ≠ 0)
     (h : crossProduct X Y = 0) : ∃ l : F, Y = l • X := by
   rw [cross_apply] at h
   have h0 : X 1 * Y 2 - X 2 * Y 1 = 0 := by simpa using congrFun h 0
@@ -325,7 +325,7 @@ end Brown
 /-- Over a finite field `F` with `q` elements, for every `r : F` at least `q³ (q - 1) q`
 ordered pairs `(a, b)` of points of `F³` satisfy `brownQ (b - a) = r`: from every `a`,
 the points `a + (x, (r - z²) / x, z)` with `x ≠ 0` do. -/
-theorem card_brown {F : Type*} [Field F] [Fintype F] [DecidableEq F] (r : F) :
+theorem le_card_brown {F : Type*} [Field F] [Fintype F] [DecidableEq F] (r : F) :
     Fintype.card F ^ 3 * ((Fintype.card F - 1) * Fintype.card F) ≤
       (Finset.univ.filter fun ab : (Fin 3 → F) × (Fin 3 → F) =>
         brownQ (ab.2 - ab.1) = r).card := by

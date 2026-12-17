@@ -536,7 +536,7 @@ open scoped ENNReal NNReal
 namespace opxD_plus_stack_isTheta
 
 open MetaMathlibExt.ContinuousTuran (measurePreserving_vec3 exists_cells brownQ brown_free
-  card_brown)
+  le_card_brown)
 
 /-- The points of a set `H ⊆ ℝ` that have at most `R` of `H` to their right form a set of
 measure at most `R`. -/
@@ -1507,7 +1507,7 @@ private theorem opxD_three_ge {r c n : ℝ} (hr : 0 < r) (hc : 0 < c) (hn : 8 * 
   rw [hMu] at key
   have hEc : (p : ℝ) ^ 3 * (((p : ℝ) - 1) * p) ≤ E.card := by
     rw [hEcard]
-    have h := card_brown (F := ZMod p) ρ
+    have h := le_card_brown (F := ZMod p) ρ
     rw [ZMod.card] at h
     calc (p : ℝ) ^ 3 * (((p : ℝ) - 1) * p) = ((p ^ 3 * ((p - 1) * p) : ℕ) : ℝ) := by
           push_cast [Nat.cast_sub hp.one_le]

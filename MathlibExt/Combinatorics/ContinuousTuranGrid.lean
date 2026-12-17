@@ -35,7 +35,7 @@ namespace opx_grid_three_columns_isTheta
 open MeasureTheory Set
 open scoped ENNReal
 open MetaMathlibExt.ContinuousTuran (measurePreserving_vec3 exists_cells brownQ brown_free
-  card_brown)
+  le_card_brown)
 
 -- Use the third coordinate for the columns and the first coordinate for the rows.
 private theorem measurePreserving_rotatedCoords :
@@ -285,7 +285,7 @@ private theorem lower {X Y : Finset ℝ} (hX : X.card = 3) (hY : 3 ≤ Y.card) :
   have harea := (cells_lower hX hY hu hgap hE hEfree).trans (opx_mono_left _ hfit)
   have hcount : (p : ℝ) ^ 3 * (((p : ℝ) - 1) * p) ≤ E.card := by
     rw [hEcard]
-    have h := card_brown (F := ZMod p) ρ
+    have h := le_card_brown (F := ZMod p) ρ
     rw [ZMod.card] at h
     calc (p : ℝ) ^ 3 * ((p - 1) * p) = ((p ^ 3 * ((p - 1) * p) : ℕ) : ℝ) := by
           push_cast [Nat.cast_sub hp.one_le]
