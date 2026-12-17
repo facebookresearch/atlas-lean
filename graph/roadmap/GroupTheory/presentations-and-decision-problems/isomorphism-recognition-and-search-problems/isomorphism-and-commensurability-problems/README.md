@@ -7,3 +7,7 @@ Undecidability of the isomorphism problem, and its comparison with the commensur
 - [Isomorphism of finitely generated subgroups is undecidable in groups containing $F_2 \times F_2$](isomorphism-fg-subgroups-products-of-free-groups.md)
 - [The isomorphism problem is unsolvable for combable groups](isomorphism-problem-combable-groups.md)
 - [Isomorphism of finitely presented subgroups of some biautomatic CAT(0) group is undecidable](isomorphism-of-subgroups-of-biautomatic-group-undecidable.md)
+- [Groups with no nontrivial finite quotients](nfq-group.md)
+- [The mapping torus of a group automorphism](automorphism-mapping-torus.md)
+- [An isomorphism criterion for mapping tori over the same group](mapping-torus-isomorphism-criterion.md)
+- [Finite-index subgroups of mapping tori with NFQ base](finite-index-subgroups-of-nfq-tori.md)
