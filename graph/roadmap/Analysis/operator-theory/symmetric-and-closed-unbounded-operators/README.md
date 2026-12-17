@@ -15,6 +15,7 @@ Operators defined on a subspace of a complex Hilbert space: symmetric operators 
 - [An essentially self-adjoint operator has exactly one self-adjoint extension](essentially-self-adjoint-unique-extension.md)
 - [The inverse of an injective self-adjoint operator is self-adjoint](inverse-of-an-injective-self-adjoint-operator.md)
 - [A densely defined operator is bounded exactly when its adjoint is bounded and everywhere defined](bounded-iff-adjoint-bounded.md)
+- [Kato–Rellich theorem](kato-rellich-theorem.md)
 
 ## Related topics
 
