@@ -19,6 +19,10 @@ Infinite-width scaling limits for neural network training: the deterministic inf
 - [Mean-field Wasserstein gradient-flow PDE for two-layer networks](mean-field-wasserstein-gradient-flow-pde.md)
 - [Propagation of chaos for mean-field SGD on two-layer networks](mean-field-propagation-of-chaos.md)
 - [Global convergence of mean-field Wasserstein gradient flow](mean-field-global-convergence.md)
+- [Concentration of one ReLU Gram entry at initialization](relu-gram-entry-concentration.md)
+- [Uniform perturbation bound for the ReLU Gram matrix](relu-gram-uniform-perturbation.md)
+- [Residual decay under a uniform spectral gap](ntk-residual-decay-under-gap.md)
+- [Hidden-weight displacement under a ReLU Gram spectral gap](relu-weight-displacement-under-gap.md)
 
 ## Related topics
 
