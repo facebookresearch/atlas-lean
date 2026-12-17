@@ -37,11 +37,12 @@ equilibrium geometry, $E = -\langle T \rangle = \frac12\langle V \rangle$.
 
 * J. C. Slater, *The Virial and Molecular Structure*, The Journal of Chemical Physics 1 (1933),
   687–691, abstract, read through OpenAlex; https://doi.org/10.1063/1.1749227.
-* V. Fock, *Bemerkung zum Virialsatz*, Zeitschrift für Physik 63 (1930), 855–858 (not read;
-  unverified); https://doi.org/10.1007/bf01339281.
-* P.-O. Löwdin, *Scaling problem, virial theorem, and connected relations in quantum
-  mechanics*, Journal of Molecular Spectroscopy 3 (1959), 46–66 (not read; unverified);
-  https://doi.org/10.1016/0022-2852(59)90006-2.
+* W. H. E. Schwarz, G. Frenking and S. Pan, *Clarification of Some Bonding Concepts: Virial Theorem,
+  Electron Pair Repulsion, and Rotational Barriers*, Journal of Computational Chemistry 46 (2025),
+  e70085, §2.2, Eqs. (1) and (2a)–(2b) and the paragraphs after them, and §2.3, reference [9],
+  crediting V. Fock, *Bemerkung zum Virialsatz*, Zeitschrift für Physik 63 (1930), 855–858,
+  https://doi.org/10.1007/bf01339281, with the quantum virial theorem;
+  https://doi.org/10.1002/jcc.70085.
 -/
 
 @[expose] public section
@@ -69,8 +70,14 @@ Source: J. C. Slater, *The Virial and Molecular Structure*, The Journal of Chemi
 (1933), 687–691, abstract, read through OpenAlex, which states that for fixed nuclei the mean
 kinetic energy of the electrons is minus the mean total energy plus a term from the virial of the
 external force, derivable from the energy as a function of the nuclear positions;
-https://doi.org/10.1063/1.1749227. V. Fock, *Bemerkung zum Virialsatz*, Zeitschrift für Physik
-63 (1930), 855–858 (not read; unverified). -/
+https://doi.org/10.1063/1.1749227. W. H. E. Schwarz, G. Frenking and S. Pan, *Clarification of
+Some Bonding Concepts: Virial Theorem, Electron Pair Repulsion, and Rotational Barriers*, Journal
+of Computational Chemistry 46 (2025), e70085, §2.2, Eq. (1), $2T_e = r \cdot \partial V/\partial
+r - R \cdot \partial E/\partial R$, with $r \cdot \partial V/\partial r = -V$ for Coulomb point
+charges and the vanishing of $\partial E/\partial R$ at stationary structures (the paragraph
+after it), and Eqs. (2a)–(2b), the formulas for the kinetic and potential energies in the case of
+two centres, crediting V. Fock (1930) with the quantum virial theorem (§2.3, reference [9]);
+https://doi.org/10.1002/jcc.70085. -/
 public theorem_wanted quantum_molecular_virial (N K : ℕ) (Z : Fin K → ℝ) (hZ : ∀ A, 0 < Z A)
     (W : Submodule ℂ (Lp ℂ 2 (spinMeasure N))) (hW : ∀ ψ, ψ ∈ W ↔ IsAntisymmetricSpinWave ψ)
     (H : (Fin K → Fin 3 → ℝ) → Lp ℂ 2 (spinMeasure N) →ₗ.[ℂ] Lp ℂ 2 (spinMeasure N))
