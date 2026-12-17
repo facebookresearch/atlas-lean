@@ -11,6 +11,7 @@ Discrete valuation rings and general valuation rings, their completions and fini
 - [Valuations on rings and their support](valuations-on-rings-and-their-support/README.md)
 - [Residue fields of valuation rings](residue-fields-of-valuation-rings/README.md)
 - [Lifting a character of a split finite free algebra over a discrete valuation ring](exists-alg-hom-residue-eq.md)
+- [Henselization of a ring along an ideal](henselization-of-a-ring-along-an-ideal/README.md)
 - [Localizations of discrete valuation rings](is-localization-away-of-irreducible.md)
 - [Valuation rings of one-variable function fields are PIDs](is-principal-ideal-ring-of-finite-dimens.md)
 - [Valuation at infinity of a rational function field](valuation-at-infinity-of-a-rational-function/README.md)
