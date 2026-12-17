@@ -9,9 +9,9 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`Theorems/Thm_Algebra_TensorProduct_isDomain_and_isIntegrallyClosed_of_isReduced_fibre.lean`
+`Theorems/Thm_IsIntegrallyClosedIn_of_isReduced_quotient_span_singleton.lean`
 and
-`P2M/Sol/S_Algebra_TensorProduct_isDomain_and_isIntegrallyClosed_of_isReduced_fibre.lean`
+`P2M/Sol/S_IsIntegrallyClosedIn_of_isReduced_quotient_span_singleton.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
@@ -96,14 +96,14 @@ private theorem mem_span_of_isIntegral_mk' {B : Type*} [CommRing B] (ϖ : B)
 
 /-- **Integral closedness in a localization away from an element.** Let `ϖ` be a nonzerodivisor of
 a commutative ring `B` such that `B ⧸ (ϖ)` is reduced, and let `L` be the localization of `B`
-away from `ϖ`. Then `B` is integrally closed in `L`: if `b / ϖ ^ (m + 1)` is integral over `B`,
-a power of `b` lies in `(ϖ)`, so `b` does, and the fraction equals one with denominator
-`ϖ ^ m`. -/
+away from `ϖ`. Then `B` is integrally closed in `L`. -/
 theorem isIntegrallyClosedIn_of_isReduced_quotient_span_singleton
     {B : Type*} [CommRing B] (ϖ : B) (hϖ : ϖ ∈ nonZeroDivisors B)
     [IsReduced (B ⧸ Ideal.span {ϖ})]
     (L : Type*) [CommRing L] [Algebra B L] [IsLocalization.Away ϖ L] :
     IsIntegrallyClosedIn B L := by
+  -- If `b / ϖ ^ (m + 1)` is integral over `B`, a power of `b` lies in `(ϖ)`, so `b` does, and the
+  -- fraction equals one with denominator `ϖ ^ m`.
   have hle : Submonoid.powers ϖ ≤ nonZeroDivisors B := (Submonoid.powers_le).mpr hϖ
   have hinj : Function.Injective (algebraMap B L) := IsLocalization.injective L hle
   rw [isIntegrallyClosedIn_iff]
