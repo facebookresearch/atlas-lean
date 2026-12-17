@@ -59,7 +59,8 @@ noncomputable def unitDisc : SmoothDomain where
 
 example : unitDisc.carrier = Metric.ball 0 1 := unitDisc_set
 
-example : 0 < (volume unitDisc.carrier).toReal := unitDisc.volume_carrier_toReal_pos
+example : 0 < (volume unitDisc.carrier).toReal :=
+  ENNReal.toReal_pos unitDisc.volume_carrier_pos.ne' unitDisc.volume_carrier_lt_top.ne
 
 /-! ### The Flory–Huggins potential and the viscosity -/
 
@@ -106,7 +107,7 @@ theorem l2_zero (μ : Measure (ℝ × E 2)) : MemLp (Function.uncurry (0 : ℝ �
   (MemLp.zero : MemLp (0 : ℝ × E 2 → ℝ) 2 μ)
 
 theorem spatialMean_const (c : ℝ) : spatialMean M₀.Ω.carrier (fun _ => c) = c := by
-  have h := M₀.Ω.volume_carrier_toReal_pos
+  have h := ENNReal.toReal_pos M₀.Ω.volume_carrier_pos.ne' M₀.Ω.volume_carrier_lt_top.ne
   simp only [spatialMean, setIntegral_const, smul_eq_mul, Measure.real]
   field_simp
 
