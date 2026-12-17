@@ -124,8 +124,13 @@ theorem resolutionHomologyMap_composition {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z
       resolutionHomologyMap F P T θ n := by
   rw [← Functor.map_comp]
   apply resolutionHomologyMap_eq_of_same_lift F (f ≫ g) P T (φ ≫ ψ) θ
-  · simpa only [HomologicalComplex.comp_f, Category.assoc, hψ] using
-      congrArg (fun t => t ≫ g) hφ
+  · change (φ.f 0 ≫ ψ.f 0) ≫ T.π.f 0 = P.π.f 0 ≫ (f ≫ g)
+    calc
+      _ = φ.f 0 ≫ (ψ.f 0 ≫ T.π.f 0) := Category.assoc _ _ _
+      _ = φ.f 0 ≫ (Q.π.f 0 ≫ g) := by rw [hψ]
+      _ = (φ.f 0 ≫ Q.π.f 0) ≫ g := (Category.assoc _ _ _).symm
+      _ = (P.π.f 0 ≫ f) ≫ g := congrArg (fun t => t ≫ g) hφ
+      _ = _ := Category.assoc _ _ _
   · exact hθ
 
 /-- The actual mapped homology of any resolution vanishes above degree one. -/
