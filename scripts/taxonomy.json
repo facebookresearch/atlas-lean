@@ -26154,7 +26154,7 @@
   "WantedExt/Algebra/OrderedPartitionPermutationPolynomialsWanted": {"to": "FieldTheory/finite-fields", "title": "Permutation polynomials"},
   "WantedExt/Algebra/PalindromicZeroOneWanted": {"to": "Algebra/polynomials", "title": "Reciprocal 0,1-polynomials"},
   "WantedExt/Algebra/Polynomial/ArithmeticProgressionIrreducibleWanted": {"to": "Algebra/polynomials", "title": "Polynomials with coefficients in arithmetic progression"},
-  "WantedExt/Algebra/PowerSeries/BezivinMahlerDFiniteWanted": {"to": "NumberTheory/digits-numeration/numeration-automatic", "title": "Mahler functions"},
+  "MathlibExt/Algebra/PowerSeries/BezivinMahlerDFinite": {"to": "NumberTheory/digits-numeration/numeration-automatic", "title": "Mahler functions"},
   "WantedExt/Algebra/PowerSeries/BinomialConvolutionRationalWanted": {"to": "Algebra/polynomials", "title": "Binomial convolutions of rational power series"},
   "WantedExt/Algebra/PowerSeries/UnifiedCatalanTypePolynomialsWanted": {"to": "Algebra/orthogonal-polynomials", "title": "Catalan-type polynomials"},
   "MathlibExt/Algebra/RationalFunctionFareyPathLemmas": {"to": "NumberTheory/continued-fractions-expansions", "title": "Polynomial continued fractions and Farey paths"},
