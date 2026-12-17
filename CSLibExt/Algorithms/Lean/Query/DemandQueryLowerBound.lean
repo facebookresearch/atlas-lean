@@ -178,7 +178,8 @@ theorem choose_sub_one_le_countQueries {k : ℕ} (hk : 1 ≤ k)
     {A : FreeM (ValueQuery (2 * k) V) (Bundle (2 * k))}
     (hA : CorrectOn A twoPrices) :
     (2 * k).choose k - 1 ≤ A.countQueries (valueOracle baseVal) :=
-  (choose_sub_one_le_card_queries hk hA).trans (card_toFinset_queries_le _ _)
+  (choose_sub_one_le_card_queries hk hA).trans
+    ((List.toFinset_card_le _).trans (length_queries _ _).le)
 
 /-- On any `m` goods, a deterministic value-query algorithm that returns exact demand for every
 normalized monotone valuation at uniform price `2` queries at least `2 ^ m - 2` distinct bundles

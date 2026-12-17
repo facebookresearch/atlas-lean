@@ -137,17 +137,6 @@ noncomputable def torsionPts :=
 noncomputable instance instZModModule : Module (ZMod p) (torsionPts W p) :=
   AddSubgroup.torsionBy.zmodModule
 
-/-- **Membership in the $p$-torsion subgroup.** Let $W$ be a Weierstrass curve over $\mathbb{Q}$,
-let $p$ be a natural number, let $W(\overline{\mathbb{Q}})$ be the group of nonsingular points of
-$W$ with coordinates in the algebraic closure $\overline{\mathbb{Q}}$, together with the point at
-infinity, and let $W[p]$ be its $p$-torsion subgroup. A point $x \in W(\overline{\mathbb{Q}})$
-lies in $W[p]$ if and only if $p x = 0$, where $p x$ is the sum of $p$ copies of $x$ and $0$ is
-the point at infinity. -/
-theorem mem_torsionPts_iff {x : Affine.Point (W.baseChange (AlgebraicClosure ℚ))} :
-    x ∈ torsionPts W p ↔ p • x = 0 := by
-  change x ∈ AddSubgroup.torsionBy _ _ ↔ _
-  exact AddSubgroup.torsionBy.nsmul_iff
-
 /-- **The Galois action preserves $p$-torsion points.** Let $W$ be a Weierstrass curve over
 $\mathbb{Q}$, let $p$ be a natural number, let $W(\overline{\mathbb{Q}})$ be the group of
 nonsingular points of $W$ with coordinates in the algebraic closure $\overline{\mathbb{Q}}$,
@@ -159,7 +148,9 @@ the point $\sigma \cdot x$ lies in $W[p]$. -/
 theorem galPointHom_mem (σ : Field.absoluteGaloisGroup ℚ)
     {x : Affine.Point (W.baseChange (AlgebraicClosure ℚ))}
     (hx : x ∈ torsionPts W p) : galPointHom W σ x ∈ torsionPts W p := by
-  rw [mem_torsionPts_iff] at hx ⊢
+  change x ∈ AddSubgroup.torsionBy _ _ at hx
+  change galPointHom W σ x ∈ AddSubgroup.torsionBy _ _
+  rw [AddSubgroup.torsionBy.nsmul_iff] at hx ⊢
   rw [← map_nsmul]
   rw [hx, map_zero]
 

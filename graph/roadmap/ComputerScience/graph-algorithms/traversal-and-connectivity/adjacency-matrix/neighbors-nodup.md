@@ -1,4 +1,5 @@
-# Out-neighbor lists have no duplicates
+# Filtering a duplicate-free list preserves having no duplicates
 
-For an adjacency matrix $m$ on the vertex set
-$\{0, \dots, n-1\}$ and a vertex $i$, no vertex occurs twice in the out-neighbor list of $i$.
+Let $\alpha$ be a type, $p \colon \alpha \to \mathrm{Bool}$ a Boolean predicate, and $l$ a
+list over $\alpha$ with no duplicate entries. Then the filtered list of entries of $l$
+satisfying $p$ also has no duplicate entries.

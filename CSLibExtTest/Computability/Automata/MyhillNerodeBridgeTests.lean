@@ -35,7 +35,8 @@ example (x : List Bool) :
 
 /-- The local quotient form of Myhill-Nerode, derived from upstream's. -/
 example {Symbol : Type} (L : Language Symbol) : L.IsRegular ↔ Finite (NerodeClass L) := by
-  rw [Language.IsRegular.iff_finite_nerodeQuotient, finite_nerodeClass_iff_finite_nerodeQuotient]
+  rw [Language.IsRegular.iff_finite_nerodeQuotient,
+    Equiv.finite_iff (nerodeClassEquivNerodeQuotient L)]
 
 /-- The local residual lower bound, derived from upstream `dfa_num_state_min`. -/
 example {Symbol State : Type} [Finite State] (M : DFA Symbol State) {L : Language Symbol}

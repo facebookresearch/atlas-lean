@@ -125,7 +125,8 @@ theorem addOrderOf_ne_of_isMulCommutative_of_index_le_two (W : Affine ℚ) {p : 
     exact hSstab σ x hv
   -- The point `P` gives a nonzero element of `T`.
   have hPmem : ι P ∈ torsionPts W p := by
-    rw [mem_torsionPts_iff, ← map_nsmul, ← hP, addOrderOf_nsmul_eq_zero, map_zero]
+    change ι P ∈ AddSubgroup.torsionBy _ _
+    rw [AddSubgroup.torsionBy.nsmul_iff, ← map_nsmul, ← hP, addOrderOf_nsmul_eq_zero, map_zero]
   have hPne : ι P ≠ 0 := by
     intro h0
     rw [← map_zero ι] at h0

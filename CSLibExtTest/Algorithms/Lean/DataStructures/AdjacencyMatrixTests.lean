@@ -74,7 +74,7 @@ example : List.Pairwise (· < ·) ([0, 1, 3] : List (Fin 4)) := by
   rwa [he] at h
 
 example : (graph.neighbors 0).Nodup :=
-  graph.neighbors_nodup 0
+  List.Nodup.filter _ (List.nodup_finRange 4)
 
 -- Repeated insertion of the same edge changes nothing observable.
 public def graphTwice : AdjacencyMatrix 4 :=

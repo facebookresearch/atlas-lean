@@ -123,13 +123,6 @@ theorem roe_V_nonneg {d : ι → ℕ} {c : ι → ℝ} (hc : ∀ i, 0 ≤ c i) :
   Finset.sum_nonneg fun i _ => hc i
 
 omit [Fintype ι] in
-/-- Each summand of `roe_lhs` is interval integrable on `[0, 1]`. -/
-theorem roe_summand_intervalIntegrable (d : ι → ℕ) (c : ι → ℝ) (i : ι) :
-    IntervalIntegrable (fun u => (d i : ℝ) * (1 - u) ^ (d i - 1) * c i)
-      MeasureTheory.volume 0 1 := by
-  apply Continuous.intervalIntegrable; fun_prop
-
-omit [Fintype ι] in
 /-- `∫₀¹ d (1-u)^(d-1) c du` is `c` if `d ≠ 0` and `0` otherwise. -/
 theorem roe_integral_summand (d : ι → ℕ) (c : ι → ℝ) (i : ι) :
     (∫ u in (0:ℝ)..1, (d i : ℝ) * (1 - u) ^ (d i - 1) * c i)
@@ -154,7 +147,7 @@ theorem roe_integral_lhs (d : ι → ℕ) (c : ι → ℝ) :
     (∫ u in (0:ℝ)..1, roe_lhs d c u) = roe_V d c := by
   unfold roe_lhs roe_V
   rw [intervalIntegral.integral_finsetSum
-      (fun i _ => roe_summand_intervalIntegrable d c i)]
+      (fun i _ => Continuous.intervalIntegrable (by fun_prop) 0 1)]
   rw [show (∑ i : ι, ∫ u in (0:ℝ)..1, (d i : ℝ) * (1 - u) ^ (d i - 1) * c i)
       = ∑ i : ι, (if d i = 0 then (0:ℝ) else c i) from by
     apply Finset.sum_congr rfl; intro i _; rw [roe_integral_summand]]
