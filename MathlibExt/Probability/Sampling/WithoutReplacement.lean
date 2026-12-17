@@ -320,4 +320,20 @@ theorem card_sample_tail_le (s : Finset ι) (c : ι → ℝ) {R t : ℝ} (hR : 0
   have h6 := le_of_mul_le_mul_right h4 (Real.exp_pos _)
   linarith
 
+omit [DecidableEq ι] in
+/-- **Distinct-label subset weights under independent sampling.** If nonnegative label weights
+sum to one over a finite set of size $n$, the sum of their products over its $k$-element subsets
+is at most $\binom{n}{k}/n^k$. For $k\le n$, Maclaurin's inequality bounds the mean product on
+$k$ distinct labels by the $k$th power of the arithmetic mean of the weights, here $1/n$.
+For $k>n$, there are no such subsets and both sides vanish. Each $k$-element subset has $k!$
+orderings.
+
+Source: Maclaurin's inequality for elementary symmetric means; the [finite nonnegative-weight form](https://github.com/facebookresearch/atlas-lean/blob/21202fb81c1586be10ebe395b84d929ed3101cd8/MathlibExt/Probability/Sampling/WithoutReplacement.lean#L125-L129),
+specializes to the displayed bound when the weights sum to one. -/
+theorem sum_prod_powersetCard_le_of_sum_one (s : Finset ι) (p : ι → ℝ) (hp : ∀ i ∈ s, 0 ≤ p i)
+    (h : ∑ i ∈ s, p i = 1) (k : ℕ) :
+    ∑ t ∈ s.powersetCard k, ∏ i ∈ t, p i ≤ ((s.card.choose k : ℕ) : ℝ) / (s.card : ℝ) ^ k := by
+  classical
+  simpa [h, div_pow, div_eq_mul_inv] using esymm_le s p hp k
+
 end Finset
