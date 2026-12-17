@@ -13,18 +13,28 @@ Conventions: clause 1 with $\mathcal{A} = \mathbb{C}[z]$ is Denef's theorem; an 
 
 ## Depends on
 
+
 - [Hilbert's tenth problem over a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/hilbert-s-tenth-problem-over-a-ring.md)
 - [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Entire functions](../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Entire functions of finite order](finite-order-entire-function.md)
+- [Holonomic formal power series](holonomic-power-series.md)
+- [Lacunary formal power series](lacunary-power-series.md)
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Lacunary holonomic entire functions are polynomials](lacunary-holonomic-entire-polynomial.md)
 
 ## Expansion
 
-The key fact is that if $f, g \in \mathcal{H}_{\mathrm{fin}}$ satisfy the Pell equation $f^2 - (z^2 - 1) g^2 = 1$, then $f$ and $g$ are holonomic. In a ring whose holonomic elements are the polynomials, the solutions of this Pell equation are therefore exactly its polynomial solutions $(\pm x_n, \pm y_n)$, and Denef's argument for polynomial rings applies: the set $\{ y(1) : y \text{ a second coordinate of a solution} \}$ is $\mathbb{Z}$, and it is positive existentially definable over $\mathcal{L}_z$. Since the positive existential theory of $\mathbb{Z}$ is undecidable by the Davis–Putnam–Robinson–Matiyasevich theorem, so is that of $\mathcal{A}$. A good expansion links pages for the holonomicity of Pell solutions of finite order (Theorem 1.3 of the source), for the fact that lacunary holonomic entire functions are polynomials, and for Denef's theorem for polynomial rings.
+The lacunary case uses Corollary 2.2 to show that the holonomic elements are exactly the polynomials. The corollary uses the equivalence between holonomicity of a series and a polynomial-coefficient recurrence for its coefficients (Lemma 2.1).
+
+The Pell holonomicity step is Theorem 1.3: for finite-order entire $f$ and $g$ satisfying $f^2-(z^2-1)g^2=1$, it uses the parametrization of entire Pell solutions in Lemma 3.2 and the holonomic closure properties in Lemma 2.3. Once holonomicity confines solutions in $\mathcal A$ to $\mathbb C[z]$, Lemma 3.1 supplies both the classification of polynomial Pell solutions and the identity $y_n(1)=n$ for their second coordinates, indexed by $n\in\mathbb Z$.
+
+Denef’s polynomial-ring theorem is the case $\mathcal A=\mathbb C[z]$. For the transfer to $\mathcal A$, the positive existential definition in §4 uses the constant test $\exists u\,(u^2=t^5-1)$, justified by Picard’s theorem, and the equality test $\exists q\,((z-1)q=y-t)$ for $y(1)=t$ when $y$ is a polynomial and $t$ is constant. Together with the Pell classification these tests define exactly the integer values of the second coordinates at $1$. Restricting quantified variables to that definable copy of $\mathbb Z$ reduces its positive existential theory to that of $\mathcal A$; the linked Davis–Putnam–Robinson–Matiyasevich theorem supplies undecidability.
 
 ## Sources
 
