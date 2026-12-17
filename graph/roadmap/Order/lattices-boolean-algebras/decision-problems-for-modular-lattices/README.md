@@ -9,3 +9,7 @@ Algorithmic questions about equations in modular lattices and in lattices of sub
 - [The restricted word problem and the triviality problem for modular lattices are unsolvable](restricted-word-problem-for-modular-lattices.md)
 - [The restricted word problem is unsolvable for finite modular lattices with subspace lattices of unbounded dimension](restricted-word-problem-finite-modular-lattices.md)
 - [The word problem for the free modular lattice on five generators is unsolvable](word-problem-for-free-modular-lattice-on-five-generators.md)
+- [An n-frame in a modular lattice](modular-lattice-n-frame.md)
+- [The unit set of a 4-frame](four-frame-unit-set.md)
+- [Group elements give units of the canonical 4-frame](group-elements-as-frame-units.md)
+- [Group-ring submodule lattices embed into subspace lattices](group-ring-submodule-embedding.md)

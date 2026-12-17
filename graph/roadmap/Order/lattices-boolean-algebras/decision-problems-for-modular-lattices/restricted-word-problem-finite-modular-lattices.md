@@ -17,11 +17,19 @@ The number of generators of the presentation can be reduced to $5$. In particula
 
 ## Proof depends on
 
-None.
+
+- [An n-frame in a modular lattice](modular-lattice-n-frame.md)
+- [The unit set of a 4-frame](four-frame-unit-set.md)
+- [Group elements give units of the canonical 4-frame](group-elements-as-frame-units.md)
+- [Group-ring submodule lattices embed into subspace lattices](group-ring-submodule-embedding.md)
 
 ## Expansion
 
-The proof reduces Slobodskoi's theorem, that the restricted word problem for finite groups is unsolvable, which a good expansion links. A group presentation is translated into a lattice presentation by adding a $4$-frame and one lattice generator for each group generator, and turning each group relation into a lattice relation via von Neumann's coordinate ring of the frame, whose units form a group. If a word is a consequence of the group presentation in finite groups, its translation is a consequence of the lattice presentation in finite modular lattices; if some finite group $G$ refutes it, the lattice of submodules of $R^4$ with $R = F[G]$ gives a finite model refuting the translation, and it embeds into the subspace lattice of a vector space of dimension $4|G|$ over $F$. The reduction to $5$ generators uses an equivalent four-generator presentation of frames.
+The undecidability input is Slobodskoi's theorem on the restricted word problem for finite groups, quoted as Theorem 1.1 by Herrmann. The reduction adjoins a $4$-frame and one lattice generator per group generator. The frame and unit-set pages give the frame relations and the unit membership equations, but the translation still needs the coordinate-ring construction, lattice terms for multiplication and inversion, and a proof that translating group relators and query words with identity $c_{13}$ preserves consequences in every finite modular-lattice model. In the coordinates of Section 5.1, the join with $a_1$ in the unit membership test is $a_1\vee a_3$, not the $a_1\vee a_2$ printed in Section 9.
+
+For the reverse direction, the group-ring pages give the proposed units and the submodule lattice embedding in dimension $4|G|$. The remaining step is to show that the coordinate units faithfully interpret the finite group, so the assigned relators hold and the translated query still fails. Taking $F$ to be the coefficient division ring of an available subspace lattice of dimension at least $4|G|$, one then places that countermodel in the interval of subspaces below a $4|G|$-dimensional subspace, preserving joins and meets.
+
+The five-generator bound also requires the equivalence of the $m$-frame presentation, for $m\ge 3$, with a four-generator presentation cited in Section 9, and the argument that frame perspectivities pack the group generators into one additional lattice generator and recover each of them.
 
 ## Sources
 
