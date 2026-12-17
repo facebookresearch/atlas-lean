@@ -493,16 +493,10 @@ theorem fitA_lt_fitB_of_ends (hN : 2 ≤ N) (h1 : fitA N a b w 1 < fitB N c d w 
 -- With the fitness of `A` above that of `B` at `1` and below it at `N - 1`, the difference of
 -- the two fitnesses strictly decreases over the interior states.
 theorem fitA_sub_fitB_strictAnti (hN : 2 ≤ N) (h1 : fitB N c d w 1 < fitA N a b w 1)
-    (h2 : fitA N a b w (N - 1) < fitB N c d w (N - 1)) {i j : ℕ} (hi0 : 1 ≤ i) (hij : i < j)
-    (hjN : j < N) :
+    (h2 : fitA N a b w (N - 1) < fitB N c d w (N - 1)) {i j : ℕ} (hij : i < j) :
     fitA N a b w j - fitB N c d w j < fitA N a b w i - fitB N c d w i := by
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hi1 : (1 : ℝ) ≤ i := by exact_mod_cast hi0
   have hij' : (i : ℝ) < j := by exact_mod_cast hij
-  have hjN' : (j : ℝ) ≤ (N : ℝ) - 1 := by
-    have : j + 1 ≤ N := hjN
-    have : ((j : ℝ)) + 1 ≤ N := by exact_mod_cast this
-    linarith
   have hN3 : (3 : ℝ) ≤ N := by
     by_contra hcon
     push Not at hcon
@@ -523,16 +517,10 @@ theorem fitA_sub_fitB_strictAnti (hN : 2 ≤ N) (h1 : fitB N c d w 1 < fitA N a 
 
 -- The mirror statement for the coordination case.
 theorem fitA_sub_fitB_strictMono (hN : 2 ≤ N) (h1 : fitA N a b w 1 < fitB N c d w 1)
-    (h2 : fitB N c d w (N - 1) < fitA N a b w (N - 1)) {i j : ℕ} (hi0 : 1 ≤ i) (hij : i < j)
-    (hjN : j < N) :
+    (h2 : fitB N c d w (N - 1) < fitA N a b w (N - 1)) {i j : ℕ} (hij : i < j) :
     fitA N a b w i - fitB N c d w i < fitA N a b w j - fitB N c d w j := by
   have hN2 : (2 : ℝ) ≤ N := by exact_mod_cast hN
-  have hi1 : (1 : ℝ) ≤ i := by exact_mod_cast hi0
   have hij' : (i : ℝ) < j := by exact_mod_cast hij
-  have hjN' : (j : ℝ) ≤ (N : ℝ) - 1 := by
-    have : j + 1 ≤ N := hjN
-    have : ((j : ℝ)) + 1 ≤ N := by exact_mod_cast this
-    linarith
   have hN3 : (3 : ℝ) ≤ N := by
     by_contra hcon
     push Not at hcon
@@ -613,7 +601,7 @@ theorem exists_pivot_coexistence (h1 : 1 < ratio N a b c d w 1)
   · rw [ratio_lt_one_iff hN hc hd hw0 hw1 hiN]
     have hstrict := fitA_sub_fitB_strictAnti (a := a) (b := b) (c := c) (d := d) (w := w) hN
       ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h1)
-      ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h2) hm1 hmi hiN
+      ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h2) hmi
     have hle := (ratio_le_one_iff hN hc hd hw0 hw1 hmN).1 hmr
     linarith
 
@@ -636,7 +624,7 @@ theorem exists_pivot_coordination (h1 : ratio N a b c d w 1 < 1)
   · rw [one_lt_ratio_iff hN hc hd hw0 hw1 hiN]
     have hstrict := fitA_sub_fitB_strictMono (a := a) (b := b) (c := c) (d := d) (w := w) hN
       ((ratio_lt_one_iff hN hc hd hw0 hw1 (by omega)).1 h1)
-      ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h2) hm1 hmi hiN
+      ((one_lt_ratio_iff hN hc hd hw0 hw1 (by omega)).1 h2) hmi
     have hge' : fitB N c d w m ≤ fitA N a b w m := by
       by_contra hcon
       push Not at hcon

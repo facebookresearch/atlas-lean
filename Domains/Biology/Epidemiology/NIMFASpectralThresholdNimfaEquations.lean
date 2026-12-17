@@ -48,7 +48,7 @@ Source: B. Prasse and P. Van Mieghem, "Time-dependent solution of the NIMFA equa
 the epidemic threshold", Journal of Mathematical Biology 81 (2020), 1299–1355,
 https://doi.org/10.1007/s00285-020-01542-6, Section 1 (Definition 1 and equation (1), the
 homogeneous NIMFA (4), and the steady state of Definition 2, equation (3)). -/
-public theorem nimfa_equations {V : Type*} [Fintype V] [DecidableEq V]
+public theorem nimfa_equations {V : Type*} [Fintype V]
     (G : SimpleGraph V)
     (β δ : ℝ) (hβ : 0 < β) (hδ : 0 < δ) :
     let A := G.adjMatrix ℝ

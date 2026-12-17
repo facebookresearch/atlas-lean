@@ -159,7 +159,7 @@ private theorem prod_range_sub_mul_eq_prod_one_sub_add (n : ℕ) (x : ℝ) :
     push_cast
     linear_combination (-((n : ℝ) + 2 - x)) * ih
 
-private theorem integrand_eq (n : ℕ) (hn : 2 ≤ n) (x : ℝ) (_hx0 : 0 ≤ x) (hx1 : x < 1) :
+private theorem integrand_eq (n : ℕ) (hn : 2 ≤ n) (x : ℝ) (hx1 : x < 1) :
     (n : ℝ) * (-1 : ℝ) ^ (n + 1) * (∏ j ∈ Finset.range n, (x - (j : ℝ))) / (n.factorial : ℝ)
       = (n : ℝ) ^ (-x) * (x * (Real.Gamma (1 - x))⁻¹)
         * ((n : ℝ) ^ 2 / (((n : ℝ) + 1 - x) * ((n : ℝ) - x)))
@@ -221,7 +221,7 @@ private theorem abs_integrand_sub_le (n : ℕ) (hn : 2 ≤ n) (x : ℝ)
     have hGs_ne : Real.Gamma (1 - x) ≠ 0 := ne_of_gt hGs
     have hGS : (0 : ℝ) < Real.GammaSeq (1 - x) n := gammaSeq_pos hs (by omega)
     have hGS_ne : Real.GammaSeq (1 - x) n ≠ 0 := ne_of_gt hGS
-    have hN4 := integrand_eq n hn x hx0 hx1lt
+    have hN4 := integrand_eq n hn x hx1lt
     set D : ℝ := ((n : ℝ) + 1 - x) * ((n : ℝ) - x) with hD
     set A : ℝ := (n : ℝ) ^ 2 / D with hA
     set B : ℝ := Real.Gamma (1 - x) / Real.GammaSeq (1 - x) n with hB

@@ -267,6 +267,37 @@ private theorem prod_rnDeriv_eq_ofReal_exp (P₀ P₁ : Measure X) [IsProbabilit
   rw [llr, Real.exp_log hpos, ENNReal.ofReal_toReal (hω i).2.ne]
 
 
+/-- **SPRT stopping events as sums over the stopping time.** Let `P₀` and `P₁` be mutually
+absolutely continuous probability measures, `T` the SPRT stopping time with log-boundaries `a` and
+`b`, `S` a measurable set of reals, `Eₙ = {T = n, Λₙ ∈ S}` and `c : ℝ`. Then
+`P₁^ℕ(⋃ₙ Eₙ) = ∑ₙ ∫_{Eₙ} e^{Λₙ} dP₀^ℕ` and `e^c P₀^ℕ(⋃ₙ Eₙ) = ∑ₙ ∫_{Eₙ} e^c dP₀^ℕ`. -/
+private theorem infinitePi_sprtStop_eq_tsum {P₀ P₁ : Measure X} [IsProbabilityMeasure P₀]
+    [IsProbabilityMeasure P₁] (h₁₀ : P₁ ≪ P₀) (h₀₁ : P₀ ≪ P₁) (a b : ℝ) {S : Set ℝ}
+    (hS : MeasurableSet S) {E : ℕ → Set (ℕ → X)}
+    (hE : E = fun n : ℕ => {ω | sprtTime P₀ P₁ h₁₀ h₀₁ a b ω = n ∧ llrSum P₀ P₁ h₁₀ h₀₁ n ω ∈ S})
+    (c : ℝ) :
+    Measure.infinitePi (fun _ : ℕ => P₁) {ω | ∃ n, ω ∈ E n} = ∑' n, ∫⁻ ω in E n,
+        ENNReal.ofReal (Real.exp (llrSum P₀ P₁ h₁₀ h₀₁ n ω)) ∂Measure.infinitePi (fun _ : ℕ => P₀) ∧
+      ENNReal.ofReal (Real.exp c) * Measure.infinitePi (fun _ : ℕ => P₀) {ω | ∃ n, ω ∈ E n} =
+        ∑' n, ∫⁻ _ in E n, ENNReal.ofReal (Real.exp c) ∂Measure.infinitePi (fun _ : ℕ => P₀) := by
+  have hEn : ∀ n, MeasurableSet[observationFiltration X n] (E n) := fun n => by
+    rw [hE]
+    exact ((isStoppingTime_sprtTime P₀ P₁ h₁₀ h₀₁ a b).measurableSet_eq n).inter
+      (adapted_llrSum P₀ P₁ h₁₀ h₀₁ n hS)
+  have hEm : ∀ n, MeasurableSet (E n) := fun n => (observationFiltration X).le n _ (hEn n)
+  have hdisj : Pairwise (Function.onFun Disjoint E) := by
+    intro n m hnm
+    refine Set.disjoint_left.mpr fun ω h1 h2 => hnm ?_
+    rw [hE] at h1 h2
+    exact_mod_cast h1.1.symm.trans h2.1
+  simp only [Set.ofPred_exists, Set.ofPred_mem_eq]
+  rw [measure_iUnion hdisj hEm, measure_iUnion hdisj hEm, ← ENNReal.tsum_mul_left]
+  refine ⟨tsum_congr fun n => ?_, tsum_congr fun n => (setLIntegral_const _ _).symm⟩
+  rw [infinitePi_apply_eq_setLIntegral_prod_rnDeriv P₀ P₁ h₁₀ n (hEn n)]
+  refine setLIntegral_congr_fun_ae (hEm n) ?_
+  filter_upwards [ae_rnDeriv_coord P₀ P₁ h₀₁] with ω hω _
+  exact prod_rnDeriv_eq_ofReal_exp P₀ P₁ h₁₀ h₀₁ n hω
+
 /-- **Wald's inequality on the acceptance of the null hypothesis.** For the SPRT with
 log-boundaries `a` and `b`, `P₁(accept P₀) ≤ e^a P₀(accept P₀)`, where both events require the
 test to stop. This is the first line of Wald's inequalities, `β = ∫_{λ_N ≤ A} λ_N dP₀ ≤ A (1 - α)`
@@ -278,30 +309,10 @@ theorem sprt_acceptZero_le {P₀ P₁ : Measure X} [IsProbabilityMeasure P₀]
     Measure.infinitePi (fun _ : ℕ => P₁) (sprtAcceptZero P₀ P₁ h₁₀ h₀₁ a b) ≤
       ENNReal.ofReal (Real.exp a) *
         Measure.infinitePi (fun _ : ℕ => P₀) (sprtAcceptZero P₀ P₁ h₁₀ h₀₁ a b) := by
-  set E : ℕ → Set (ℕ → X) := fun n =>
-    {ω | sprtTime P₀ P₁ h₁₀ h₀₁ a b ω = n} ∩ (llrSum P₀ P₁ h₁₀ h₀₁ n) ⁻¹' Set.Iic a with hEdef
-  have hU : sprtAcceptZero P₀ P₁ h₁₀ h₀₁ a b = ⋃ n, E n := by
-    ext ω; simp [sprtAcceptZero, hEdef]
-  have hEn : ∀ n, MeasurableSet[observationFiltration X n] (E n) := fun n =>
-    ((isStoppingTime_sprtTime P₀ P₁ h₁₀ h₀₁ a b).measurableSet_eq n).inter
-      (adapted_llrSum P₀ P₁ h₁₀ h₀₁ n measurableSet_Iic)
-  have hEm : ∀ n, MeasurableSet (E n) := fun n => (observationFiltration X).le n _ (hEn n)
-  have hdisj : Pairwise (Function.onFun Disjoint E) := by
-    intro n m hnm
-    refine Set.disjoint_left.mpr fun ω h1 h2 => hnm ?_
-    have := h1.1.symm.trans h2.1
-    exact_mod_cast this
-  have hcoord := ae_rnDeriv_coord P₀ P₁ h₀₁
-  have hn : ∀ n, Measure.infinitePi (fun _ : ℕ => P₁) (E n) ≤
-      ENNReal.ofReal (Real.exp a) * Measure.infinitePi (fun _ : ℕ => P₀) (E n) := by
-    intro n
-    rw [infinitePi_apply_eq_setLIntegral_prod_rnDeriv P₀ P₁ h₁₀ n (hEn n), ← setLIntegral_const]
-    refine lintegral_mono_ae ((ae_restrict_iff' (hEm n)).mpr ?_)
-    filter_upwards [hcoord] with ω hω hmem
-    rw [prod_rnDeriv_eq_ofReal_exp P₀ P₁ h₁₀ h₀₁ n hω]
-    exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr hmem.2)
-  rw [hU, measure_iUnion hdisj hEm, measure_iUnion hdisj hEm, ← ENNReal.tsum_mul_left]
-  exact ENNReal.tsum_le_tsum hn
+  obtain ⟨h₁, h₀⟩ := infinitePi_sprtStop_eq_tsum h₁₀ h₀₁ a b measurableSet_Iic rfl a
+  refine (h₁.trans_le (tsum_le_tsum fun n => ?_)).trans_eq h₀.symm
+  exact setLIntegral_mono measurable_const fun ω hω =>
+    ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr hω.2)
 
 /-- **Wald's inequality on the acceptance of the alternative.** For the SPRT with log-boundaries
 `a` and `b`, `e^b P₀(accept P₁) ≤ P₁(accept P₁)`: the second line of Wald's inequalities,
@@ -315,29 +326,10 @@ theorem sprt_acceptOne_ge {P₀ P₁ : Measure X} [IsProbabilityMeasure P₀]
     ENNReal.ofReal (Real.exp b) *
         Measure.infinitePi (fun _ : ℕ => P₀) (sprtAcceptOne P₀ P₁ h₁₀ h₀₁ a b) ≤
       Measure.infinitePi (fun _ : ℕ => P₁) (sprtAcceptOne P₀ P₁ h₁₀ h₀₁ a b) := by
-  set E : ℕ → Set (ℕ → X) := fun n =>
-    {ω | sprtTime P₀ P₁ h₁₀ h₀₁ a b ω = n} ∩ (llrSum P₀ P₁ h₁₀ h₀₁ n) ⁻¹' Set.Ici b with hEdef
-  have hU : sprtAcceptOne P₀ P₁ h₁₀ h₀₁ a b = ⋃ n, E n := by
-    ext ω; simp [sprtAcceptOne, hEdef]
-  have hEn : ∀ n, MeasurableSet[observationFiltration X n] (E n) := fun n =>
-    ((isStoppingTime_sprtTime P₀ P₁ h₁₀ h₀₁ a b).measurableSet_eq n).inter
-      (adapted_llrSum P₀ P₁ h₁₀ h₀₁ n measurableSet_Ici)
-  have hEm : ∀ n, MeasurableSet (E n) := fun n => (observationFiltration X).le n _ (hEn n)
-  have hdisj : Pairwise (Function.onFun Disjoint E) := by
-    intro n m hnm
-    refine Set.disjoint_left.mpr fun ω h1 h2 => hnm ?_
-    have := h1.1.symm.trans h2.1
-    exact_mod_cast this
-  have hcoord := ae_rnDeriv_coord P₀ P₁ h₀₁
-  have hn : ∀ n, ENNReal.ofReal (Real.exp b) * Measure.infinitePi (fun _ : ℕ => P₀) (E n) ≤
-      Measure.infinitePi (fun _ : ℕ => P₁) (E n) := by
-    intro n
-    rw [infinitePi_apply_eq_setLIntegral_prod_rnDeriv P₀ P₁ h₁₀ n (hEn n), ← setLIntegral_const]
-    refine lintegral_mono_ae ((ae_restrict_iff' (hEm n)).mpr ?_)
-    filter_upwards [hcoord] with ω hω hmem
-    rw [prod_rnDeriv_eq_ofReal_exp P₀ P₁ h₁₀ h₀₁ n hω]
-    exact ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr hmem.2)
-  rw [hU, measure_iUnion hdisj hEm, measure_iUnion hdisj hEm, ← ENNReal.tsum_mul_left]
-  exact ENNReal.tsum_le_tsum hn
+  obtain ⟨h₁, h₀⟩ := infinitePi_sprtStop_eq_tsum h₁₀ h₀₁ a b measurableSet_Ici rfl b
+  refine (h₀.trans_le (tsum_le_tsum fun n => ?_)).trans_eq h₁.symm
+  refine setLIntegral_mono ?_ fun ω hω => ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr hω.2)
+  exact ((adapted_llrSum P₀ P₁ h₁₀ h₀₁ n).mono ((observationFiltration X).le n) le_rfl).exp
+    |>.ennreal_ofReal
 
 end MeasureTheory
