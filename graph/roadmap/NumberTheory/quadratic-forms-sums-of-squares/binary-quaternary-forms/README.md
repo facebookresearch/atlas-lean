@@ -25,3 +25,4 @@ Reduction theory, discriminants and class numbers of binary forms, quaternary fo
 - [Legendre composition for coprime leading coefficients](legendre-bilinear-composition.md)
 - [Primitive representations at a fixed discriminant](primitive-discriminant-congruence/README.md)
 - [Primes represented by x² − 2y² and x² − 3y²](real-quadratic-prime-norms/README.md)
+- [Oesterlé’s Petersson norm formula for the leading constant](oesterle-c1-petersson-norm.md)
