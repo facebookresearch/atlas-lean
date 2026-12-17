@@ -18,3 +18,4 @@ Near the origin, the exponential gives normal coordinates, and its radii minimis
 
 - [Normal coordinates at a point](normal-coordinates/README.md)
 - [Radial minimisation in a normal ball](radial-minimisation/README.md)
+- [The Jacobi field from varying initial velocity](radial-jacobi-field-formula.md)

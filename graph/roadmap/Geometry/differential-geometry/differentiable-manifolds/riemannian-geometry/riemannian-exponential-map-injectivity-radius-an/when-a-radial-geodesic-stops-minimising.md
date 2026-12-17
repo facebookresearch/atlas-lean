@@ -20,11 +20,11 @@ On a unit circle, the two arcs to the antipode tie at $\pi$ although the exponen
 
 ## Expansion
 
-- Define $c(u)$ as the supremum of finite nonnegative times with $d(p,\gamma(t))=t$. Equality holds through a finite cut time, or at every finite time if the cut time is infinite. For $s>0$, the strict-extension domain contains $su$ exactly when $s<c(u)$.
-- For the Jacobi field starting with $J_w(0)=0$ and $D_tJ_w(0)=w$, show $J_w(t)=dE_{tu}(tw)$. At $t>0$ the multiplicity of conjugacy along this shot is the dimension of the kernel of this differential.
-- At every $0<t<c(u)$ the unit-speed segment to $\gamma(t)$ is the unique minimiser with that parametrisation and $dE_{tu}$ is nonsingular.
-- Given a minimising shot of length $t>0$, it ends at its cut time exactly when it first becomes conjugate there or a different minimiser arrives there, with both possibilities allowed.
-- Identify the pointwise radius at $p$ with the infimum of $c(u)$ over the unit sphere in $T_pM$, with empty infimum $+\infty$, by testing open tangent balls.
+- Define $c(u)$ as the supremum of the finite nonnegative times $t$ with $d(p,\gamma(t))=t$. Show that equality holds up to and including a finite cut time, or at every finite time if $c(u)=+\infty$. For $s>0$, show that $su$ belongs to the strict-extension domain exactly when $s<c(u)$.
+- For $t>0$, identify the space of Jacobi fields vanishing at $0$ and $t$ with $\ker dE_{tu}$, so that the multiplicity of conjugacy is the dimension of this kernel.
+- For every $0<t<c(u)$, prove that the radial segment is the unique unit-speed minimiser on $[0,t]$ between its endpoints and that $dE_{tu}$ is nonsingular.
+- For a radial segment of length $t>0$ known to minimise, prove that $t=c(u)$ exactly when $t$ is its first conjugate time or a distinct unit-speed minimiser on $[0,t]$ has the same endpoints. The two alternatives may both hold.
+- Test open tangent balls to identify the pointwise injectivity radius at $p$ with the infimum of $c(u)$ over the unit sphere in $T_pM$, using $+\infty$ for the infimum of the empty set.
 
 ## Depends on
 
@@ -37,11 +37,13 @@ On a unit circle, the two arcs to the antipode tie at $\pi$ although the exponen
 
 ## Proof depends on
 
+
 - [The exponential at zero](apply-zero.md)
 - [Zero in the extension domain](zero-mem-injectivity-domain.md)
 - [Geodesic velocity curves](../geodesic-flow/is-geodesic-velocity-curve.md)
 - [Distance-realising segments](../../../../metric-geometry/geodesics-in-metric-spaces/is-geodesic-segment.md)
 - [Metric and geodesic completeness](../hopf-rinow-theorem/hopf-rinow.md)
+- [The Jacobi field from varying initial velocity](radial-jacobi-field-formula.md)
 
 ## Sources
 
