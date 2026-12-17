@@ -49,7 +49,8 @@ this file; `C10` is the separate test library):
 * `C1` (model): inputs `n`, `edges`, `s`, `t`; `negEdges`, `revNegEdges`.
 * `C2` (bridge, private): `negEdges_toDirectedAdjacency`,
   `isWeightedPath_negEdges_iff`, `revNegEdges_edge_iff`,
-  `isWeightedPath_revNegEdges_iff`, `isAcyclic_revNegEdges`.
+  `isWeightedPath_reverse_map_revneg`, `isWeightedPath_revNegEdges_iff`,
+  `isAcyclic_revNegEdges`.
 * `C3` (forward run): `forward_run_ok`, `earliestStart_spec`,
   `earliestStart_eq_none_iff`.
 * `C4` (reversed run): `reversed_run_ok`, `longestToSink_spec`,
@@ -411,8 +412,8 @@ private theorem revNegEdges_edge_iff {n : Nat} {edges : List (Edge n)}
     refine ⟨{ source := e'.target, target := e'.source, weight := -e'.weight },
       List.mem_map.mpr ⟨e', he', rfl⟩, htgt, hsrc⟩
 
-/-- Reversing a weighted path from `u` to `v` and negating its weights gives a path from `v`
-to `u` along any edge list that contains the new edges. (`C2`, private) -/
+/-- Reversing a weighted path from `u` to `v` and negating its weights gives a weighted path
+from `v` to `u` along any edge list that contains the new edges. (`C2`, private) -/
 private theorem isWeightedPath_reverse_map_revneg {n : Nat} {E E' : List (Edge n)}
     {u v : Fin n} {q : List (Edge n)} (h : IsWeightedPath E u v q)
     (hmem : ∀ y ∈ (q.map fun e =>
