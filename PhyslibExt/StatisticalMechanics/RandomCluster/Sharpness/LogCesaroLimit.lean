@@ -73,26 +73,23 @@ lemma harmonicReal_eq (n : ℕ) : harmonicReal n = (harmonic n : ℝ) := by
   · intro i _
     rw [one_div]
 
-lemma harmonicReal_div_log_tendsto_one :
-    Tendsto (fun n => harmonicReal n / Real.log (n : ℝ)) atTop (nhds 1) := by
-  have hdiff : Tendsto (fun n : ℕ => harmonicReal n - Real.log (n : ℝ)) atTop
-      (nhds Real.eulerMascheroniConstant) := by
-    simpa only [harmonicReal_eq] using tendsto_harmonic_sub_log
+/-- If `a n - log n` converges to a finite limit, then `a n / log n → 1`. -/
+private lemma tendsto_div_log_one_of_sub_log {a : ℕ → ℝ} {c : ℝ}
+    (h : Tendsto (fun n : ℕ => a n - Real.log (n : ℝ)) atTop (nhds c)) :
+    Tendsto (fun n : ℕ => a n / Real.log (n : ℝ)) atTop (nhds 1) := by
   have hlog : Tendsto (fun n : ℕ => Real.log (n : ℝ)) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  have hzero : Tendsto
-      (fun n : ℕ => (harmonicReal n - Real.log (n : ℝ)) / Real.log (n : ℝ))
-      atTop (nhds 0) := hdiff.div_atTop hlog
-  have hadd : Tendsto
-      (fun n : ℕ => (harmonicReal n - Real.log (n : ℝ)) / Real.log (n : ℝ) + 1)
-      atTop (nhds 1) := by
-    simpa using hzero.add_const 1
-  refine hadd.congr' ?_
-  filter_upwards [eventually_ge_atTop 2] with n hn
-  have hlog : Real.log (n : ℝ) ≠ 0 :=
-    (Real.log_pos (by exact_mod_cast (show 1 < n by omega))).ne'
-  field_simp
-  ring
+  have hne : ∀ᶠ n : ℕ in atTop, Real.log (n : ℝ) ≠ 0 := hlog.eventually_ne_atTop 0
+  have hlo : (fun n : ℕ => a n - Real.log (n : ℝ)) =o[atTop]
+      (fun n : ℕ => Real.log (n : ℝ)) :=
+    Asymptotics.isLittleO_of_tendsto' (hne.mono fun _ hn h0 => absurd h0 hn)
+      (h.div_atTop hlog)
+  exact (Asymptotics.isEquivalent_iff_tendsto_one hne).mp hlo.isEquivalent
+
+lemma harmonicReal_div_log_tendsto_one :
+    Tendsto (fun n => harmonicReal n / Real.log (n : ℝ)) atTop (nhds 1) :=
+  tendsto_div_log_one_of_sub_log (c := Real.eulerMascheroniConstant)
+    (by simpa only [harmonicReal_eq] using tendsto_harmonic_sub_log)
 
 /-- The logarithmic Cesàro average `(1 / log n) ∑_{i=1}^{n} u i / i`. -/
 noncomputable def logCesaro (u : ℕ → ℝ) (n : ℕ) : ℝ :=
@@ -256,30 +253,19 @@ lemma logRatio_partialSum_tendsto_one {u : ℕ → ℝ} {l : ℝ}
     simpa [avg, S] using hu.cesaro
   have hlogavg : Tendsto (fun n => Real.log (avg n)) atTop
       (nhds (Real.log l)) := havg.log hl.ne'
-  have hlogn : Tendsto (fun n : ℕ => Real.log (n : ℝ)) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
-  have hzero : Tendsto
-      (fun n => Real.log (avg n) / Real.log (n : ℝ)) atTop (nhds 0) :=
-    hlogavg.div_atTop hlogn
-  have hone : Tendsto
-      (fun n => 1 + Real.log (avg n) / Real.log (n : ℝ))
-      atTop (nhds 1) := by
-    simpa using tendsto_const_nhds.add hzero
-  apply hone.congr'
   have havgPos : ∀ᶠ n in atTop, 0 < avg n :=
     havg.eventually (Ioi_mem_nhds hl)
-  filter_upwards [Filter.eventually_ge_atTop 2, havgPos] with n hn havgn
-  have hn0 : (n : ℝ) ≠ 0 := by positivity
-  have hlogn0 : Real.log (n : ℝ) ≠ 0 :=
-    (Real.log_pos (by exact_mod_cast (show 1 < n by omega))).ne'
-  have hS : S n = (n : ℝ) * avg n := by
-    unfold avg
-    field_simp
-  unfold BetaThresholdBound.logRatio
-  change 1 + Real.log (avg n) / Real.log (n : ℝ) =
-    Real.log (S n) / Real.log (n : ℝ)
-  rw [hS, Real.log_mul hn0 havgn.ne']
-  field_simp
+  have hsub : Tendsto (fun n : ℕ => Real.log (S n) - Real.log (n : ℝ)) atTop
+      (nhds (Real.log l)) := by
+    refine hlogavg.congr' ?_
+    filter_upwards [Filter.eventually_ge_atTop 1, havgPos] with n hn havgn
+    have hn0 : (n : ℝ) ≠ 0 := by positivity
+    have hS : S n = (n : ℝ) * avg n := by
+      unfold avg
+      field_simp
+    rw [hS, Real.log_mul hn0 havgn.ne']
+    ring
+  exact tendsto_div_log_one_of_sub_log hsub
 
 lemma wiredBox_logCesaro_tendsto {d : ℕ} {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     Tendsto

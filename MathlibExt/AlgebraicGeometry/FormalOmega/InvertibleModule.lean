@@ -20,7 +20,7 @@ for `<Y>` in the list below:
 `Module_Invertible_of_isLocalizedModule_of_span_range_eq_top`
 `IsLocalizedModule_existsUnique_forall_comp_eq_of_span_eq_top`
 `LinearMap_exists_forall_localizedModule_mk_eq_of_forall_exists_chart`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -53,10 +53,10 @@ universe u v w
 
 open scoped TensorProduct
 
-/-- If `Q` is finite projective, the set of primes `x` with `range f ≤ x • ⊤` is closed. -/
+/-- If `Q` is projective, the set of primes `x` with `range f ≤ x • ⊤` is closed. -/
 theorem Module.isClosed_setOf_range_le_smul_top
     {R : Type*} [CommRing R] {P Q : Type*} [AddCommGroup P] [Module R P] [AddCommGroup Q]
-    [Module R Q] [Module.Finite R Q] [Module.Projective R Q] (f : P →ₗ[R] Q) :
+    [Module R Q] [Module.Projective R Q] (f : P →ₗ[R] Q) :
     IsClosed {x : PrimeSpectrum R | LinearMap.range f ≤ x.asIdeal • (⊤ : Submodule R Q)} := by
   classical
   let s : Set R := {r | ∃ (φ : Q →ₗ[R] R) (p : P), r = φ (f p)}

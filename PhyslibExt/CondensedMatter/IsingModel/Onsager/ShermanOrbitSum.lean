@@ -128,10 +128,6 @@ def ons_orbitSetoid (E : Type*) [Fintype E] [DecidableEq E] (n : ℕ) [NeZero n]
 noncomputable def ons_rep (v : Fin n → E) : Fin n → E :=
   (Quotient.mk (ons_orbitSetoid E n) v).out
 
-lemma ons_rep_rel (v : Fin n → E) :
-    (ons_orbitSetoid E n).r (ons_rep v) v :=
-  Quotient.exact (Quotient.out_eq (Quotient.mk (ons_orbitSetoid E n) v))
-
 /-- The number of sequences whose chosen orbit representative is `r`; for a representative `r` this
 is the size of its rotation orbit, and `0` otherwise. -/
 noncomputable def ons_orbitCard (r : Fin n → E) : ℕ :=
@@ -166,7 +162,8 @@ lemma ons_sum_fiberwise_orbit {f : (Fin n → E) → ℂ}
       apply Finset.sum_congr rfl
       intro v hv
       have hrep : ons_rep v = r := (Finset.mem_filter.mp hv).2
-      have hval : f (ons_rep v) = f v := ons_eq_of_rel hf (ons_rep_rel v)
+      have hval : f (ons_rep v) = f v :=
+        ons_eq_of_rel hf (Quotient.exact (Quotient.out_eq (Quotient.mk (ons_orbitSetoid E n) v)))
       rw [← hval, hrep]
     rw [h1, Finset.sum_const, nsmul_eq_mul]
     rfl

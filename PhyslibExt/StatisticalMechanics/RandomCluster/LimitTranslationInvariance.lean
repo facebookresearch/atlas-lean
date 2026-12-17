@@ -158,28 +158,14 @@ lemma plc_freePlacement_of_decay {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
   rw [plc_htrans_iff_centred_shift_free m (Multiplicative.toAdd g) N hNm t t']
   exact hm hNm
 
-lemma plc_wiredCentredShiftDecay_refl {p : ℝ} (hp : 0 < p) (hp1 : p < 1) (N : ℕ)
-    (t : Finset (Sym2 (boxVerts d N))) :
-    WiredCentredShiftIdentity hp hp1 N t t :=
-  Filter.Eventually.of_forall fun _ _ => rfl
-
-lemma plc_freeCentredShiftDecay_refl {p : ℝ} (hp : 0 < p) (hp1 : p < 1) (N : ℕ)
-    (t : Finset (Sym2 (boxVerts d N))) :
-    FreeCentredShiftIdentity hp hp1 N t t :=
-  Filter.Eventually.of_forall fun _ _ => rfl
-
 lemma plc_wiredCentredShiftDecay_one {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (s : Finset (Sym2 (Site d))) :
     ∃ (N : ℕ) (t t' : Finset (Sym2 (boxVerts d N))),
       s = t.image (edgeIncl d N)
         ∧ s.image (fun e => (1 : Multiplicative (Site d))⁻¹ • e) = t'.image (edgeIncl d N)
         ∧ WiredCentredShiftIdentity hp hp1 N t t' := by
-  classical
   obtain ⟨N, t, hst⟩ := cdc_finset_in_box s
-  refine ⟨N, t, t, hst, ?_, plc_wiredCentredShiftDecay_refl hp hp1 N t⟩
-  rw [hst, Finset.image_image]
-  refine Finset.image_congr fun e _ => ?_
-  simp only [Function.comp_apply, inv_one, one_smul]
+  exact ⟨N, t, t, hst, by simpa using hst, Filter.Eventually.of_forall fun _ _ => rfl⟩
 
 lemma plc_freeCentredShiftDecay_one {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (s : Finset (Sym2 (Site d))) :
@@ -187,12 +173,8 @@ lemma plc_freeCentredShiftDecay_one {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
       s = t.image (edgeIncl d N)
         ∧ s.image (fun e => (1 : Multiplicative (Site d))⁻¹ • e) = t'.image (edgeIncl d N)
         ∧ FreeCentredShiftIdentity hp hp1 N t t' := by
-  classical
   obtain ⟨N, t, hst⟩ := cdc_finset_in_box s
-  refine ⟨N, t, t, hst, ?_, plc_freeCentredShiftDecay_refl hp hp1 N t⟩
-  rw [hst, Finset.image_image]
-  refine Finset.image_congr fun e _ => ?_
-  simp only [Function.comp_apply, inv_one, one_smul]
+  exact ⟨N, t, t, hst, by simpa using hst, Filter.Eventually.of_forall fun _ _ => rfl⟩
 
 /-! ## C. Translation invariance of the limits -/
 

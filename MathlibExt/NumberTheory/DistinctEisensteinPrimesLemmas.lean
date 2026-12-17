@@ -1,0 +1,59 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# Sums of distinct Eisenstein primes: the rational-prime lemmas
+
+Two classical lemmas cited in Elchin Hasanalizade,
+"Sums of Distinct Eisenstein Primes", *INTEGERS* 24
+(2024), Article A57
+(<https://math.colgate.edu/~integers/vol24.html>), where
+they are Lemmas 2 (Breusch) and 3 (Makowski) and are the
+inputs to the paper's main theorem on sums of distinct
+Eisenstein primes. Lemma 2 (`exists_prime_modEq_five_between`) is
+proved in `MathlibExt.NumberTheory.DistinctEisensteinPrimesExistsPrimeModEqFiveBetween`.
+From the journal PDF, Lemma 1, Corollary 1 and
+Theorem 1 are stated too: elements `a + bω` of
+`E = {a + bω : a, b ≥ 0}` are pairs `(a, b) : ℕ × ℕ`,
+sums of distinct elements are sums over a `Finset`, and
+"prime in `E`" is the paper's classification into the
+types I-III (`IsEisensteinPrimeInE`).
+
+Numerically checked: Lemma 2 (strict inequalities) for
+`7 ≤ x ≤ 20000`, Lemma 3 for `162 ≤ n ≤ 500`, where
+`161` is indeed the largest nonrepresentable integer,
+and Theorem 1 for `a, b ≤ 110`.
+-/
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Nat.Prime.Basic
+public import MathlibExt.NumberTheory.DistinctEisensteinPrimes
+public import MathlibExt.NumberTheory.DistinctEisensteinPrimesExistsPrimeModEqFiveBetween
+public import MathlibExt.NumberTheory.DistinctEisensteinPrimeSums
+
+set_option autoImplicit false
+
+@[expose] public section
+
+namespace MathlibExt.NumberTheory.DistinctEisensteinPrimesWanted
+
+/-- Small cases: `2`, `5ω` and `2 + ω` (norm `3`) are
+primes of `E`; `3` and `1 + ω` (a unit) are not.
+
+Source: Elchin Hasanalizade, "Sums of Distinct
+Eisenstein Primes", INTEGERS 24 (2024), Article A57,
+Sections 2 and 3. -/
+theorem isEisensteinPrimeInE_small :
+    IsEisensteinPrimeInE (2, 0) ∧ IsEisensteinPrimeInE (0, 5) ∧
+      IsEisensteinPrimeInE (2, 1) ∧ ¬ IsEisensteinPrimeInE (3, 0) ∧
+      ¬ IsEisensteinPrimeInE (1, 1) := by
+  decide
+
+end MathlibExt.NumberTheory.DistinctEisensteinPrimesWanted

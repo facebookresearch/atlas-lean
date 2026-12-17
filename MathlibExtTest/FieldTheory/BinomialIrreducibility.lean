@@ -12,7 +12,7 @@ anthropics/fermats-last-theorem at
 6e837e75355538c7f80bab5b956861e86c4eacc2:
 Theorems/Thm_Polynomial_X_pow_sub_C_irreducible_of_isCoprime_apply.lean
 Theorems/Thm_Polynomial_irreducible_X_pow_sub_C_of_monoidHom_units_coprime.lean
-Copyright 2026 Anthropic, PBC.
+Copyright 2026 Anthropic, PBC
 Licensed under Apache 2.0, https://www.apache.org/licenses/LICENSE-2.0.
 The source names no individual authors for these statements.
 -/

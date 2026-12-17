@@ -204,24 +204,23 @@ lemma observationLaw_map_card (lam : ℝ) (hlam : Admissible lam) (offspring : P
       iidMultiset_map_card ((channel lam hlam i).bind (observationLaw lam hlam offspring h)) n
   simp only [hmap, PMF.bind_pure]
 
+/-- For an injective map `f`, the pushforward `p.map f` gives `f a` the mass that `p` gives
+`a`. -/
+private lemma map_apply_apply_of_injective {α β : Type*} {f : α → β}
+    (hf : Function.Injective f) (p : PMF α) (a : α) : p.map f (f a) = p a := by
+  classical
+  simp only [PMF.map_apply, hf.eq_iff, tsum_ite_eq']
+
 /-- A given multiset can arise only from its own cardinality in the offspring mixture. -/
 lemma observationLaw_node_apply (lam : ℝ) (hlam : Admissible lam) (offspring : PMF ℕ) (h : ℕ)
     (i : Spin) (m : Multiset (Observation h)) :
     observationLaw lam hlam offspring (h + 1) i (Observation.node h m) = offspring m.card *
       iidMultiset ((channel lam hlam i).bind (observationLaw lam hlam offspring h)) m.card m := by
-  classical
-  have hmap (n : ℕ) :
-      ((iidMultiset ((channel lam hlam i).bind (observationLaw lam hlam offspring h)) n).map
-        (Observation.node h)) (Observation.node h m) =
-      iidMultiset ((channel lam hlam i).bind (observationLaw lam hlam offspring h)) n m := by
-    rw [PMF.map_apply, tsum_eq_single m]
-    · simp
-    · intro x hx
-      simp [Ne.symm hx]
-  rw [observationLaw_succ, PMF.bind_apply, tsum_eq_single m.card]
-  · rw [hmap]
-  · intro n hn
-    rw [hmap, iidMultiset_apply_eq_zero_of_card_ne _ (Ne.symm hn), mul_zero]
+  rw [observationLaw_succ, PMF.bind_apply]
+  simp_rw [map_apply_apply_of_injective (Observation.node h).injective]
+  rw [tsum_eq_single m.card]
+  intro n hn
+  rw [iidMultiset_apply_eq_zero_of_card_ne _ (Ne.symm hn), mul_zero]
 
 /-- With no offspring, every positive-depth observation is the empty multiset. -/
 lemma observationLaw_no_offspring (lam : ℝ) (hlam : Admissible lam) (h : ℕ) (i : Spin) :
@@ -248,13 +247,8 @@ def marginal (law : Spin → PMF α) : PMF α := uniformSpin.bind law
 
 lemma joint_apply (law : Spin → PMF α) (i : Spin) (o : α) :
     joint law (i, o) = uniformSpin i * law i o := by
-  classical
   rw [joint, PMF.bind_apply, tsum_eq_single i]
-  · congr 1
-    rw [PMF.map_apply, tsum_eq_single o]
-    · simp
-    · intro x hx
-      simp [Ne.symm hx]
+  · rw [map_apply_apply_of_injective (Prod.mk_right_injective i) (law i) o]
   · intro j hj
     simp [PMF.map_apply, Ne.symm hj]
 
