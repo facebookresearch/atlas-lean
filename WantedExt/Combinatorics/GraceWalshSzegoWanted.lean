@@ -43,7 +43,8 @@ restriction $t \mapsto Q(t, t, \dots, t)$ vanishes at some $t \in \mathbb{C}$ wi
 This is the open-disc case of the coincidence theorem; other circular regions are not covered.
 
 Source: [R. Pemantle, M. C. Wilson and S. Melczer, *Analytic Combinatorics in Several Variables*
-(§6.4, Lemma 6.43, p. 175)][pemantle2024acsv]. -/
+(§6.4, Lemma 6.43, p. 175)][pemantle2024acsv], stated there for symmetric multi-affine polynomials,
+with no condition on $d$ or $R$. -/
 public theorem_wanted grace_walsh_szego_disc (d : ℕ) (hd : 1 ≤ d) (R : ℝ) (hR : 0 < R)
     (Q : MvPolynomial (Fin d) ℂ) (hQ : Q.IsSymmetric)
     (hQaff : StatMech.LeeYang.IsMultiAffine fun z : Fin d → ℂ => MvPolynomial.eval z Q)
