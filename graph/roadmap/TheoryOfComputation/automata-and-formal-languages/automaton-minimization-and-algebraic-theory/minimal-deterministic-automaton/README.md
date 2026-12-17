@@ -14,7 +14,7 @@
 - [The minimized DFA is accessible](minimized-dfa-accessible.md)
 - [Nerode classes and reachable residuals](nerode-class-equiv-minimized-state.md)
 - [Reachable residuals of the minimized DFA](minimized-state-equiv-iterated.md)
-- [When finite, the minimized DFA has as many states as there are Nerode classes](minimized-dfa-card-eq-nerode.md)
+- [Equivalent finite types have the same cardinality](minimized-dfa-card-eq-nerode.md)
 - [Deterministic automata on finite words as DFAs](to-dfa.md)
 - [DFAs as deterministic automata on finite words](of-dfa.md)
 - [A deterministic automaton and its DFA accept the same language](language-to-dfa.md)

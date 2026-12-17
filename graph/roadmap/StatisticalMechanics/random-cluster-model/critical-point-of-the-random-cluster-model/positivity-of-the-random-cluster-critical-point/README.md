@@ -4,7 +4,7 @@
 
 - [Monotonicity of the open subgraph](open-graph-mono.md)
 - [Monotonicity of the wired graph](wired-graph-mono.md)
-- [Wired cluster count is antitone](num-clusters-wired-antitone.md)
+- [Adding edges does not increase the number of connected components of a finite simple graph](num-clusters-wired-antitone.md)
 - [Holley cross inequality for wired and Bernoulli weights, $q \ge 1$](wired-fk-weight-edge-product-cross.md)
 - [Holley cross inequality for wired and $q = 1$ laws, $q \ge 1$](wired-fk-prob-fk-prob-one-cross.md)
 - [Wired law at most the $q = 1$ law on increasing events, $q \ge 1$](wired-fk-prob-le-fk-prob-one-increasing.md)

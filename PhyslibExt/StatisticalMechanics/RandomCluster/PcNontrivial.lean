@@ -87,13 +87,6 @@ lemma wiredGraph_mono {a b : ConfigSpace (Sym2 V)} (h : a ≤ b) :
   exact sup_le_sup_right (openGraph_mono G h) _
 
 omit [DecidablePred bdry] in
-/-- The wired cluster count `k¹(ω)` is antitone in `ω`. -/
-lemma numClustersWired_antitone {a b : ConfigSpace (Sym2 V)} (h : a ≤ b) :
-    numClustersWired G bdry b ≤ numClustersWired G bdry a := by
-  unfold numClustersWired
-  exact SimpleGraph.ConnectedComponent.card_le_card_of_le (wiredGraph_mono G bdry h)
-
-omit [DecidablePred bdry] in
 /-- Holley cross inequality between the wired random-cluster weight and the Bernoulli product
 weight, for `q ≥ 1`. -/
 lemma wiredFkWeight_edgeProduct_cross {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
@@ -105,7 +98,7 @@ lemma wiredFkWeight_edgeProduct_cross {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq
       = edgeProduct G p (a ⊓ b) * edgeProduct G p (a ⊔ b) := by
     rw [edgeProduct_logModular G p a b]; ring
   have hk : numClustersWired G bdry a ≤ numClustersWired G bdry (a ⊓ b) :=
-    numClustersWired_antitone G bdry inf_le_left
+    SimpleGraph.ConnectedComponent.card_le_card_of_le (wiredGraph_mono G bdry inf_le_left)
   have hclust : q ^ numClustersWired G bdry a ≤ q ^ numClustersWired G bdry (a ⊓ b) :=
     pow_le_pow_right₀ hq hk
   have hepa : (0 : ℝ) ≤ edgeProduct G p a := (edgeProduct_pos G hp hp1 a).le

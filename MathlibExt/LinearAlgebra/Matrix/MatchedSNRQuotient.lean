@@ -38,19 +38,6 @@ open _root_.Matrix
 noncomputable def matchedSNR {ι : Type} [Fintype ι] (R : Matrix ι ι ℝ) (s w : ι → ℝ) : ℝ :=
   (w ⬝ᵥ s) ^ 2 / (w ⬝ᵥ R *ᵥ w)
 
-/-- Nonzero denominator: for positive definite `R` and `w ≠ 0`, `0 < wᵀRw`. -/
-theorem quadForm_pos_of_ne_zero {ι : Type} [Fintype ι] (R : Matrix ι ι ℝ)
-    (hR : R.PosDef) (w : ι → ℝ) (hw : w ≠ 0) :
-    0 < w ⬝ᵥ R *ᵥ w := by
-  simpa using hR.dotProduct_mulVec_pos hw
-
-/-- The whitened signal energy `sᵀR⁻¹s` is positive for positive definite `R` and
-`s ≠ 0`. -/
-theorem inv_quadForm_pos_of_ne_zero {ι : Type} [Fintype ι] [DecidableEq ι]
-    (R : Matrix ι ι ℝ) (hR : R.PosDef) (s : ι → ℝ) (hs : s ≠ 0) :
-    0 < s ⬝ᵥ R⁻¹ *ᵥ s := by
-  simpa using (Matrix.PosDef.inv hR).dotProduct_mulVec_pos hs
-
 /-- For positive definite `R`, applying `R` undoes `R⁻¹`: `R (R⁻¹ s) = s`. -/
 private theorem mulVec_inv_mulVec_of_posDef {ι : Type} [Fintype ι] [DecidableEq ι]
     (R : Matrix ι ι ℝ) (hR : R.PosDef) (s : ι → ℝ) :
@@ -84,7 +71,7 @@ theorem sq_dotProduct_le_inv_quadForm_mul_quadForm {ι : Type} [Fintype ι] [Dec
 theorem matchedSNR_le_dotProduct_inv_mulVec {ι : Type} [Fintype ι] [DecidableEq ι]
     (R : Matrix ι ι ℝ) (hR : R.PosDef) (s w : ι → ℝ) (hs : s ≠ 0) (hw : w ≠ 0) :
     matchedSNR R s w ≤ s ⬝ᵥ R⁻¹ *ᵥ s := by
-  have hd : 0 < w ⬝ᵥ R *ᵥ w := quadForm_pos_of_ne_zero _ hR _ hw
+  have hd : 0 < w ⬝ᵥ R *ᵥ w := by simpa using hR.dotProduct_mulVec_pos hw
   have h := sq_dotProduct_le_inv_quadForm_mul_quadForm _ hR s w
   show (w ⬝ᵥ s) ^ 2 / (w ⬝ᵥ R *ᵥ w) ≤ s ⬝ᵥ R⁻¹ *ᵥ s
   rw [div_le_iff₀ hd]
@@ -95,7 +82,7 @@ theorem matchedSNR_le_dotProduct_inv_mulVec {ι : Type} [Fintype ι] [DecidableE
 theorem matchedSNR_inv_mulVec_smul {ι : Type} [Fintype ι] [DecidableEq ι]
     (R : Matrix ι ι ℝ) (hR : R.PosDef) (s : ι → ℝ) (hs : s ≠ 0) (c : ℝ) (hc : c ≠ 0) :
     matchedSNR R s (c • R⁻¹ *ᵥ s) = s ⬝ᵥ R⁻¹ *ᵥ s := by
-  have he : 0 < s ⬝ᵥ R⁻¹ *ᵥ s := inv_quadForm_pos_of_ne_zero _ hR _ hs
+  have he : 0 < s ⬝ᵥ R⁻¹ *ᵥ s := by simpa using (Matrix.PosDef.inv hR).dotProduct_mulVec_pos hs
   have he' : s ⬝ᵥ R⁻¹ *ᵥ s ≠ 0 := ne_of_gt he
   have hm1 : (R⁻¹ *ᵥ s) ⬝ᵥ s = s ⬝ᵥ R⁻¹ *ᵥ s := dotProduct_comm _ _
   have hm2 : (R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ (R⁻¹ *ᵥ s) = s ⬝ᵥ R⁻¹ *ᵥ s := by
@@ -120,8 +107,8 @@ theorem matchedSNR_inv_mulVec_smul {ι : Type} [Fintype ι] [DecidableEq ι]
 theorem matchedSNR_eq_dotProduct_inv_mulVec_iff {ι : Type} [Fintype ι] [DecidableEq ι]
     (R : Matrix ι ι ℝ) (hR : R.PosDef) (s w : ι → ℝ) (hs : s ≠ 0) (hw : w ≠ 0) :
     matchedSNR R s w = s ⬝ᵥ R⁻¹ *ᵥ s ↔ ∃ c : ℝ, c ≠ 0 ∧ w = c • R⁻¹ *ᵥ s := by
-  have he : 0 < s ⬝ᵥ R⁻¹ *ᵥ s := inv_quadForm_pos_of_ne_zero _ hR _ hs
-  have hd : 0 < w ⬝ᵥ R *ᵥ w := quadForm_pos_of_ne_zero _ hR _ hw
+  have he : 0 < s ⬝ᵥ R⁻¹ *ᵥ s := by simpa using (Matrix.PosDef.inv hR).dotProduct_mulVec_pos hs
+  have hd : 0 < w ⬝ᵥ R *ᵥ w := by simpa using hR.dotProduct_mulVec_pos hw
   have he' : s ⬝ᵥ R⁻¹ *ᵥ s ≠ 0 := ne_of_gt he
   have hd' : w ⬝ᵥ R *ᵥ w ≠ 0 := ne_of_gt hd
   have hRs : (R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ w = w ⬝ᵥ s := inv_mulVec_dotProduct_mulVec_of_posDef R hR s w

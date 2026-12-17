@@ -1,3 +1,5 @@
-# Positivity of the whitened signal energy
+# The inverse of a positive-definite matrix is positive definite
 
-Let $\iota$ be a finite index set, $R \in \mathbb{R}^{\iota \times \iota}$ positive definite and $s \in \mathbb{R}^{\iota}$ nonzero. Then $s^{\top} R^{-1} s > 0$.
+Let $n$ be a finite type with decidable equality, $K$ a partially ordered star-field, and
+$M \in M_n(K)$ a positive-definite matrix. Then the inverse matrix $M^{-1}$ is positive
+definite.
