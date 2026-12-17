@@ -24,3 +24,4 @@
 - [Structures on the domain `ℕ`](structure.md)
 - [Satisfaction of a query body in a structure](struct-satisfies.md)
 - [Answers of a query in a structure](struct-answers.md)
+- [Unary-view successor checks force a chain from zero to last in finite structures](unary-view-finite-successor-chain.md)
