@@ -20,7 +20,8 @@ For every half period `L > 0`:
   coefficients zero, the partial sums `S_N(t) = c`, and a Fourier series that converges in order
   to `c` at every point;
 * `cos (π t / L)` has the cosine coefficient `a₁ = 1`;
-* every admissible `h` has `b₀ = 0`.
+* every admissible `h` has `b₀ = 0`, and the constant term `a₀ / 2` of its Fourier series is its
+  mean over a period.
 -/
 
 open MeasureTheory Filter Topology
@@ -136,6 +137,15 @@ example :
   rw [e1, e2]
   simp only [Real.sin_neg, Real.cos_neg, Real.sin_pi, mul_zero, neg_zero, sub_zero, smul_eq_mul]
   field_simp
+  ring
+
+/-- The constant term `a₀ / 2` of the Fourier series is the mean `(1 / (2L)) ∫_{-L}^{L} h` of `h`
+over a period. -/
+example (h : ℝ → ℝ) (hper : Function.Periodic h (2 * L))
+    (hint : IntegrableOn h (Set.Icc (-L) L)) (t : ℝ) :
+    fourierSeriesTerm L hL h hper hint t 0 = 1 / (2 * L) * ∫ x in -L..L, h x := by
+  simp only [fourierSeriesTerm, ↓reduceIte, cosCoeff, Nat.cast_zero, zero_mul, zero_div,
+    Real.cos_zero, mul_one]
   ring
 
 /-- Every admissible `h` has the sine coefficient `b₀ = 0`. -/
