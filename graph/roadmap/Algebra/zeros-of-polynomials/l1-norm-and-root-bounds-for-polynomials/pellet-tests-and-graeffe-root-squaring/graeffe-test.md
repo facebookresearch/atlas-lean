@@ -22,4 +22,5 @@ Specify the ceiling in the iteration count and the strict comparison on the coef
 
 ## Sources
 
-- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A simple near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v3), arXiv:1509.06231v3 (published version: J. Symbolic Comput. 86, 51–96); §2, pp. 9–10 (binary logarithms and disk transform); §3.2, equation (6), p. 13, and Algorithm 2, p. 14. Equation (1), p. 4, gives the input normalization.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v4), arXiv:1509.06231v4 (8 November 2016), §2 for the disk substitution; §3.2, (6) and Lemma 1, pp. 14–15, and Algorithm 2, p. 15. Equation (1), p. 4, applies to the input.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, *A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*, Journal of Symbolic Computation 86 (2018), 51–96 (not read; unverified)

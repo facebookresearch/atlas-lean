@@ -22,4 +22,5 @@ The required coefficient identity is the finite Taylor expansion of the translat
 
 ## Sources
 
-- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A simple near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v3), arXiv:1509.06231v3 (published version: J. Symbolic Comput. 86, 51–96); §2, p. 10, for the change of variable; §3.1, paragraph after Definition 1, p. 11, for the equivalence. Equation (1), p. 4, gives the input normalization.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v4), arXiv:1509.06231v4 (8 November 2016), §2 for the translated and rescaled polynomial, and §3.1, Definition 1 and (3), p. 12, for the unit-disk form of the comparison; equation (1), p. 4.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, *A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*, Journal of Symbolic Computation 86 (2018), 51–96 (not read; unverified)

@@ -16,8 +16,12 @@ Let $F\in\mathbb C[X]$ have degree $n\ge2$ and leading coefficient $a_n$ with $1
 
 ## Expansion
 
+The shifted polynomial after squaring can have an unnormalized leading coefficient. Before applying the normalized criterion, multiply the iterate by a power of two that puts the absolute value of that coefficient in $(1/4,1]$. Both sides of the strict coefficient inequality acquire the same positive factor, and the roots and their multiplicities are unchanged. This uses the normalization remark after equation (1) in v4, p. 4.
+
 One needs the multiplicity-preserving change of variables and preservation of the open unit-disk count under root squaring. The count to which Pellet’s theorem is applied is the one for the transformed polynomial.
 
 ## Sources
 
-- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A simple near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v3), arXiv:1509.06231v3 (published version: J. Symbolic Comput. 86, 51–96); §3.2, Lemma 3(b), p. 13, and its proof and Algorithm 2, p. 14. Equation (1), p. 4, gives the input normalization.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v4), arXiv:1509.06231v4 (8 November 2016), §3.2, Lemma 1(b), pp. 14–15, and Algorithm 2, p. 15; the scaling remark follows (1), p. 4. The coefficient comparison uses the root count stated in Theorem 1, p. 13.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, *A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*, Journal of Symbolic Computation 86 (2018), 51–96 (not read; unverified)
+- Q. Rahman and G. Schmeisser, *Analytic Theory of Polynomials*, Clarendon Press, 2002, §9.2, cited through Becker et al., arXiv:1509.06231v4, Theorem 1 p. 13, for Pellet’s theorem (not read; unverified)

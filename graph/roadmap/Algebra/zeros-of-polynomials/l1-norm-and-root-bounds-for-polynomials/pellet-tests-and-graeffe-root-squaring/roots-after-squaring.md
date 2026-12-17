@@ -25,4 +25,5 @@ The one-step proof identifies the leading term, factors the even–odd expressio
 
 ## Sources
 
-- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A simple near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v3), arXiv:1509.06231v3 (published version: J. Symbolic Comput. 86, 51–96); §3.2, Theorem 3 (factorization clause) and Algorithm 1 (iteration and leading coefficient), p. 13; §7.2, p. 52, for the multiplicity argument. The independent coefficient-norm bounds of Theorem 3 are not stated here.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v4), arXiv:1509.06231v4 (8 November 2016), §3.2, Theorem 3 and Algorithm 1, p. 14, for the factorization and leading term; Appendix 7.2, p. 57, for the multiplicities.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, *A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*, Journal of Symbolic Computation 86 (2018), 51–96 (not read; unverified)
