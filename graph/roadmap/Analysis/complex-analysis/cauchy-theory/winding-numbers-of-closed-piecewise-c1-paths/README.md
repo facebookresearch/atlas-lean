@@ -17,6 +17,7 @@
 
 - [Winding numbers vanish near infinity](eventually-winding-number-eq-zero.md)
 - [Integral of the divided difference off the path](curve-integral-dslope-of-not-mem.md)
+- [Orienting a piecewise smooth boundary by its winding numbers](orienting-a-piecewise-smooth-boundary-by-its-winding-numbers.md)
 
 ## Circles
 
