@@ -135,7 +135,7 @@ private lemma vTail_shift_le {r : ℝ → ℝ} {a z : ℝ} (h : TailShape r a)
 end TailShapeLemmas
 
 /-- `∏ xᵢ - ∏ yᵢ ≤ Σ (xᵢ - yᵢ)` for `0 ≤ yᵢ ≤ xᵢ ≤ 1`. -/
-private theorem prod_sub_prod_le_sum : ∀ {n : ℕ} (x y : Fin n → ℝ), (∀ i, 0 ≤ y i) →
+theorem prod_sub_prod_le_sum : ∀ {n : ℕ} (x y : Fin n → ℝ), (∀ i, 0 ≤ y i) →
     (∀ i, y i ≤ x i) → (∀ i, x i ≤ 1) → ∏ i, x i - ∏ i, y i ≤ ∑ i, (x i - y i)
   | 0, _, _, _, _, _ => by simp
   | n + 1, x, y, hy, hyx, hx1 => by
@@ -160,7 +160,9 @@ private theorem prod_sub_prod_le_sum : ∀ {n : ℕ} (x y : Fin n → ℝ), (∀
       nlinarith
     linarith
 
-private lemma integrableOn_one_sub_prod {n : ℕ} {G : Fin n → ℝ → ℝ} (hm : ∀ i, Measurable (G i))
+/-- For measurable `[0, 1]`-valued functions `G i : ℝ → ℝ` integrable on `(0, ∞)`, `x ↦ 1 - ∏ i,
+(1 - G i x)` is integrable on `(0, ∞)`. -/
+theorem integrableOn_one_sub_prod {n : ℕ} {G : Fin n → ℝ → ℝ} (hm : ∀ i, Measurable (G i))
     (hG : ∀ i x, G i x ∈ Icc (0 : ℝ) 1) (hi : ∀ i, IntegrableOn (G i) (Ioi 0)) :
     IntegrableOn (fun x => 1 - ∏ i, (1 - G i x)) (Ioi 0) := by
   refine (integrable_finsetSum Finset.univ fun i _ => hi i).mono' ?_ ?_
