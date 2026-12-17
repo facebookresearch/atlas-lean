@@ -17,19 +17,25 @@ the page on Heisenberg groups and the Stone–von Neumann theorem uses.
 
 ## Expansion
 
-A good expansion has statement pages for Pontryagin duality, for the duality between compact and discrete
-abelian groups, and for the self-duality of local fields, each citing the sources below with locators.
-Prasad deduces Pontryagin duality for groups with a compact open subgroup from the Peter–Weyl theorem, and
-in general from the structure theorem $L \cong E \times \mathbb{R}^n$ with $E$ having a compact open subgroup.
+The character-group definition and the two topology-switching results are separate statements. The contravariant equivalence between compact Hausdorff abelian groups and discrete abelian groups is a further result, obtained using Peter–Weyl.
+
+The general Pontryagin duality statement includes both local compactness of $\widehat L$ and the assertion that the evaluation map $x\mapsto(\chi\mapsto\chi(x))$ is a topological group isomorphism onto $\widehat{\widehat L}$. Its proof prerequisites include the biduality argument for a group $E$ with a compact open subgroup, using compact–discrete duality and the annihilator of that subgroup, and a separate biduality argument for $\mathbb{R}^n$. The general case uses the Pontryagin–van Kampen structure theorem $L\cong E\times\mathbb{R}^n$, with $n\geq 0$, and the behavior of evaluation under finite products.
+
+Local-field self-duality is a separate theorem: for a nontrivial continuous additive character $\psi$ taking values in the complex unit circle, the map $a\mapsto\psi(a\,\cdot)$ identifies the additive group of the local field with its compact-open dual. The circle is identified with $\mathbb{T}$ by $t\mapsto e^{2\pi i t}$; non-unitary characters are outside this statement.
 
 ## Depends on
 
+
 - [Topological group](../../Topology/topological-groups/topological-group.md), for the setting
+- [Pontryagin dual of a locally compact abelian group](pontryagin-dual.md)
 
 ## Proof depends on
 
+
 - [Unitary representations of locally compact groups and representations of compact groups](../../RepresentationTheory/lie-and-topological-representations/unitary-representations-and-representations-of-compact-groups.md), for
   the Peter–Weyl theorem behind the duality of compact and discrete groups
+- [Compactness of the dual of a discrete abelian group](dual-of-discrete-group-is-compact.md)
+- [Discreteness of the dual of a compact abelian group](dual-of-compact-group-is-discrete.md)
 
 ## Sources
 
