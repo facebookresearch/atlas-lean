@@ -246,44 +246,6 @@ private theorem eq_of_reduced (hD : D < 0) {f g : ℤ × ℤ × ℤ}
   rw [hfix] at hγ
   exact eq_of_root hf hg hfa hga rf (hγ ▸ rg)
 
-/-- Gauss reducedness is decidable, as in the definition of `reducedFormsOfDiscriminant`. -/
-private local instance decidableIsGaussReducedAux (a b c : ℤ) : Decidable (IsGaussReduced a b c) :=
-  inferInstanceAs (Decidable (0 < a ∧ discrim a b c < 0 ∧ |b| ≤ a ∧ a ≤ c ∧
-    ((|b| = a ∨ a = c) → 0 ≤ b)))
-
-/-- Membership in the finite set of reduced forms of discriminant `D`. -/
-private theorem mem_reducedForms {q : ℤ × ℤ × ℤ} :
-    q ∈ MetaMathlibExt.reducedFormsOfDiscriminant D ↔
-      IsGaussReduced q.1 q.2.1 q.2.2 ∧ discrim q.1 q.2.1 q.2.2 = D := by
-  unfold MetaMathlibExt.reducedFormsOfDiscriminant
-  rw [Finset.mem_filter]
-  refine ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
-  obtain ⟨hred, hd⟩ := h
-  obtain ⟨a, b, c⟩ := q
-  simp only at hred hd ⊢
-  have ha := hred.pos
-  have hb := hred.abs_le
-  have hac := hred.le
-  have hbl := (abs_le.mp hb).1
-  have hbu := (abs_le.mp hb).2
-  have hb2 : b ^ 2 ≤ a ^ 2 := by nlinarith [sq_abs b, abs_nonneg b]
-  have h3 : 3 * a ^ 2 ≤ -D := by rw [← hd]; unfold discrim; nlinarith
-  rw [Finset.mem_biUnion]
-  refine ⟨a, ?_, ?_⟩
-  · rw [Finset.mem_Icc]
-    refine ⟨ha, ?_⟩
-    have hle : a.toNat * a.toNat ≤ (-D).toNat := by
-      have : (a.toNat : ℤ) * a.toNat ≤ ((-D).toNat : ℤ) := by
-        rw [Int.toNat_of_nonneg ha.le, Int.toNat_of_nonneg (by nlinarith)]; nlinarith
-      exact_mod_cast this
-    have := Nat.le_sqrt.mpr hle
-    have e : ((a.toNat : ℕ) : ℤ) = a := Int.toNat_of_nonneg ha.le
-    omega
-  · rw [Finset.mem_image]
-    refine ⟨b, Finset.mem_Icc.mpr ⟨hbl, hbu⟩, ?_⟩
-    have : b ^ 2 - D = 4 * a * c := by rw [← hd]; unfold discrim; ring
-    rw [this, Int.mul_ediv_cancel_left _ (by positivity)]
-
 end Aux
 
 /-- **Form classes and proper ideal classes of an imaginary quadratic order.** Let $D$ be an
@@ -375,7 +337,7 @@ theorem formClasses_equiv_properIdealClasses {D : ℤ}
       fun q => Int.gcd (Int.gcd q.1 q.2.1 : ℤ) q.2.2 = 1
     have hmemT : ∀ q, q ∈ T ↔ (IsGaussReduced q.1 q.2.1 q.2.2 ∧ discrim q.1 q.2.1 q.2.2 = D) ∧
         Int.gcd (Int.gcd q.1 q.2.1 : ℤ) q.2.2 = 1 := fun q => by
-      rw [Finset.mem_filter, mem_reducedForms]
+      rw [Finset.mem_filter, MetaMathlibExt.GaussClassNumberTotient.mem_reducedForms]
     let G : T → Quot (fun f g : {f : ℤ × ℤ × ℤ // Int.gcd (Int.gcd f.1 f.2.1 : ℤ) f.2.2 = 1 ∧
         0 < f.1 ∧ discrim f.1 f.2.1 f.2.2 = D} => ProperlyEquivalent f.1 g.1) := fun q =>
       Quot.mk _ ⟨q.1, ((hmemT q.1).mp q.2).2, ((hmemT q.1).mp q.2).1.1.pos,

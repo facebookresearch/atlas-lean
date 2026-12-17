@@ -729,41 +729,6 @@ local instance decidableIsGaussReducedLocal (a b c : ℤ) : Decidable (IsGaussRe
   inferInstanceAs (Decidable (0 < a ∧ discrim a b c < 0 ∧ |b| ≤ a ∧ a ≤ c ∧
     ((|b| = a ∨ a = c) → 0 ≤ b)))
 
-/-- **Membership in the finite search set of reduced forms.** A triple `q = (a, b, c)` lies in
-`reducedFormsOfDiscriminant d` if and only if `(a, b, c)` is Gauss-reduced and has discriminant
-`b² - 4ac = d`. -/
-public theorem mem_reducedForms {d : ℤ} {q : ℤ × ℤ × ℤ} :
-    q ∈ reducedFormsOfDiscriminant d ↔
-      IsGaussReduced q.1 q.2.1 q.2.2 ∧ discrim q.1 q.2.1 q.2.2 = d := by
-  unfold reducedFormsOfDiscriminant
-  rw [Finset.mem_filter]
-  refine ⟨fun h => h.2, fun h => ⟨?_, h⟩⟩
-  obtain ⟨hred, hd⟩ := h
-  obtain ⟨a, b, c⟩ := q
-  simp only at hred hd ⊢
-  have ha := hred.pos
-  have hb := hred.abs_le
-  have hac := hred.le
-  have hbl := (abs_le.mp hb).1
-  have hbu := (abs_le.mp hb).2
-  have hb2 : b ^ 2 ≤ a ^ 2 := by nlinarith [sq_abs b, abs_nonneg b]
-  have h3 : 3 * a ^ 2 ≤ -d := by rw [← hd]; unfold discrim; nlinarith
-  rw [Finset.mem_biUnion]
-  refine ⟨a, ?_, ?_⟩
-  · rw [Finset.mem_Icc]
-    refine ⟨ha, ?_⟩
-    have hle : a.toNat * a.toNat ≤ (-d).toNat := by
-      have : (a.toNat : ℤ) * a.toNat ≤ ((-d).toNat : ℤ) := by
-        rw [Int.toNat_of_nonneg ha.le, Int.toNat_of_nonneg (by nlinarith)]; nlinarith
-      exact_mod_cast this
-    have := Nat.le_sqrt.mpr hle
-    have e : ((a.toNat : ℕ) : ℤ) = a := Int.toNat_of_nonneg ha.le
-    omega
-  · rw [Finset.mem_image]
-    refine ⟨b, Finset.mem_Icc.mpr ⟨hbl, hbu⟩, ?_⟩
-    have : b ^ 2 - d = 4 * a * c := by rw [← hd]; unfold discrim; ring
-    rw [this, Int.mul_ediv_cancel_left _ (by positivity)]
-
 theorem gaussClassNumber_eq (d : ℤ) :
     gaussClassNumber d = ((reducedFormsOfDiscriminant d).filter fun q => cont q = 1).card := rfl
 
