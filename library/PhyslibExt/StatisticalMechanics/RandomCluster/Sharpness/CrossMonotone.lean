@@ -18,7 +18,7 @@ step, hence the tail conditional law.
 
 ## i. Overview
 
-`cmn_cross_pred_eq` rewrites the cross term; with `CrossVFKG` this gives `cmn_Cross41` and
+`cmn_cross_pred_eq` rewrites the cross term; with `CrossVFKG` this gives
 `cmn_tailCondLaw`, unconditional under positivity, normalization and monotonicity of `μ`. This file
 is one step of the OSSS chain for monotonic measures: `AdaptMConditional` (OSSS from
 `AdaptStepCovBound`) ← `AdaptDisintegration` (`AdaptCondBBB` ⇒ `AdaptStepCovBound`) ←
@@ -249,13 +249,6 @@ lemma cmn_cross_pred_eq (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) 
     rw [integral_const, show (ubfTail n (t+1)).real Set.univ = 1 from probReal_univ, one_smul]
   rw [hcrossdef, hI, integral_const_mul, ← hM₂disint, hM₂mean]
 
-lemma cmn_Cross41 {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω) (hμ1 : ∑ ω, μ ω = 1)
-    (hmono : IsMonotonicMeasure μ) {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ}
-    (hf : Monotone f) (hfC : ∀ ω, |f ω| ≤ 1) (t : ℕ) (htn : t < n)
-    (A : {i : Fin n // (i : ℕ) < t} → ℝ) :
-    cvf_Cross41 μ σ f t htn A :=
-  le_of_eq (cmn_cross_pred_eq μ hpos hμ1 hmono σ hf hfC t htn A).symm
-
 /-- For a finite set `E`, a positive weight `μ` on `{0, 1}^E` with total mass `1` that is monotonic
   (`IsMonotonicMeasure`), an enumeration `σ` of `E` and a nondecreasing `f` with `|f| ≤ 1`, the tail
   conditional law `acp_TailCondLaw μ σ f` holds: at every step, the conditional law of the tail
@@ -265,7 +258,7 @@ lemma cmn_tailCondLaw {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω) (h
     (hf : Monotone f) (hfC : ∀ ω, |f ω| ≤ 1) :
     acp_TailCondLaw μ σ f :=
   cvf_tailCondLaw_of_cross41 hpos hμ1 σ hfC
-    (fun t htn A => cmn_Cross41 hpos hμ1 hmono σ hf hfC t htn A)
+    (fun t htn A => le_of_eq (cmn_cross_pred_eq μ hpos hμ1 hmono σ hf hfC t htn A).symm)
 
 end AdaptDisintegration
 
