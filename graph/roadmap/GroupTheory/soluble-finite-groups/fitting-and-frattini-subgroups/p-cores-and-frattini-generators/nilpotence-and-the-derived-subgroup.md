@@ -17,7 +17,7 @@ For a finite group $G$, nilpotence is equivalent to the inclusion $[G,G]\leq\Phi
 
 ## Expansion
 
-- Prove that if $f:G\to N$ is a [group homomorphism](../../../semigroups-and-monoids/group-homomorphism.md) and $H$ is a [normal subgroup](../../../group-basics/normal-subgroup.md) of $N$, then the inverse image $f^{-1}(H)$ is a normal subgroup of $G$ (Mathlib, `Subgroup.Normal.comap`).
+- Prove that if $f:G\to N$ is a group homomorphism and $H$ is a normal subgroup of $N$, then the inverse image $f^{-1}(H)$ is a normal subgroup of $G$ (The mathlib Community, 2026, `Subgroup.Normal.comap`).
 
 ## Sources
 
