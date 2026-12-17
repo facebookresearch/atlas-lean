@@ -21,18 +21,20 @@ subvariety given by the period theorem (*Polarisations et isogénies*, p. 2096).
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+Show that the addition map $B\times B^\perp\to A$, $(x,y)\mapsto x+y$, is an isogeny, and prove both inequalities for its degree $b$:
 
-- the orthogonal abelian subvariety, with the bound $h^0(B, L)\, h^0(B^\perp, L) / h^0(A, L) \le
-  h^0(B, L)^2$ for the degree of the addition isogeny $B \times B^\perp \to A$ (*Théorème des
-  périodes*, §2.2, p. 351, which cites Bertrand, Théorème 3).
+$$b\le \frac{h^0(B,L|_B)\,h^0(B^\perp,L|_{B^\perp})}{h^0(A,L)}\le h^0(B,L|_B)^2.$$
+
+Here $h^0(X,M)=\dim_k H^0(X,M)$ is the dimension of the space of global sections. Gaudron and Rémond, §2.2, p. 351, state these claims and refer to Bertrand, Theorem 3.
 
 ## Depends on
+
 
 - [Stable Faltings height](faltings-height.md)
 - [Polarization](../polarization.md), for $\phi_L$
 - [Dual abelian variety](../dual-abelian-variety.md), for $\widehat A$, $\widehat B$ and dual
   homomorphisms
+- [Orthogonal abelian subvariety](orthogonal-abelian-subvariety.md)
 
 ## Proof depends on
 
