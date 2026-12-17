@@ -18,3 +18,6 @@ Description logics extended by circumscription or by abstraction and refinement,
 - [Description logics with abstraction and refinement](description-logics-with-abstraction-and.md)
 - [Variations of description logics with abstraction and refinement are undecidable](variations-of-description-logics-with.md)
 - [PTime query evaluation for ALCF ontologies is undecidable unless PTime = NP](ptime-query-evaluation-for-alcf-ontologies-is.md)
+- [Successor inclusions give a spine with a branch at each node](grid-spine-and-branches.md)
+- [Abstraction followed by refinement forces a missing grid edge](dag-abstraction-closes-square.md)
+- [Grid squares with distinct bases of the same parity are disjoint](parity-classes-of-grid-squares.md)
