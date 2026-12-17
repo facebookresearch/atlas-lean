@@ -81,14 +81,25 @@ the moduli application, which is the concern of 3 and of the pages it uses.
 
 ## Depends on
 
+
 - [Toroidal compactifications of unitary Shimura varieties](toroidal-compactifications-of-unitary-shimura-varieties.md),
   for the compactifications in the library's form of 3
+- [Good differential forms along a normal crossings divisor](good-differential-forms.md)
+- [Good hermitian metrics along a normal crossings divisor](good-hermitian-metrics.md)
 
 ## Proof depends on
 
 - [Toroidal compactifications of unitary Shimura varieties](toroidal-compactifications-of-unitary-shimura-varieties.md),
   for the toroidal compactifications in the unitary application of 3, not for the proportionality
   factor or the push-forward along flag bundles
+
+## Expansion
+
+1. **Good metrics and Chern numbers.** The definitions of good forms and good metrics are separate prerequisites. Expand Mumford's Theorem 1.4, restated in Burgos Gil–Kramer–Kühn, Proposition 3.27(ii): the Chern forms of a good metric are good and locally integrable, and their currents represent the Chern classes of the extension. Account for the resulting integral identity for polynomials of top weighted degree, and for its comparison with the normalized flag intersection number using item 2.
+2. **Flag push-forward.** State the complete flag-bundle Gysin formula of Darondeau–Pragacz, §1.2 and Theorem 1.1, then justify its conversion to item 2: match the signs and reverse ordering of the tautological quotient roots, the antisymmetrization and discriminant, and the normalization of the fibre-point class $\mathrm{fp}$. Justify the dimension and intersection-number comparison between a flag refinement satisfying the unique lifting condition on field-valued points and the fibre product of complete flag bundles. Retain the lifting condition: a flag on the pullback bundles alone does not imply the identity.
+3. **Canonical extensions and proportionality.** Establish the canonical extensions of automorphic vector bundles on smooth toroidal compactifications and the goodness of their invariant metrics (Mumford, §§2–3). Separate the descent requirement (neatness, or a free action) from the stack version, which requires its own integration convention. Expand proportionality for top-degree Chern numbers with a constant independent of the bundle and polynomial, retaining the hypotheses of the algebraic formulation (Hörmann, Theorem 4.2.1: axioms (F, T, M, B) and reductive $P_M$). For the unitary application, justify the flag-refinement formula for weight-line intersection numbers as the component's covolume times the corresponding compact-dual flag degree, including the convention that fixes the covolume normalization.
+
+Items 1 and 2 are independent of the moduli application in item 3.
 
 ## Sources
 
