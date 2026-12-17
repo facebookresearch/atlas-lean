@@ -157,7 +157,7 @@ private theorem stateSat_sim (labels : ∀ ⦃s t⦄, R s t → ∀ a, v s a ↔
     · exact Or.inl (ihρ (fun i => hrel (i + k)) hk)
     · exact Or.inr ⟨j, hj, ihπ (fun i => hrel (i + j)) hsat⟩
 
-/-- **Bisimulation preserves CTL* and simulation preserves ACTL*.** Let $M$ and $N$ be total
+/-- **Bisimulation preserves CTL* and simulation preserves ACTL*.** Let $M$ and $N$ be
 Kripke structures (unit-labelled transition systems with valuations) over the same atoms,
 and let $R$ relate only states that agree on every atom. At any related states $s$ of $M$
 and $t$ of $N$:
@@ -172,7 +172,6 @@ structure. See Christel Baier and Joost-Pieter Katoen, *Principles of Model Chec
 Lemma 7.26(a) and Theorem 7.76(a) → (b), and Joost-Pieter Katoen, *Model Checking*,
 Lecture 15, slides 45 and 47 (universal syntax and preservation). -/
 theorem stateSat_bisimulation_and_actlStar_simulation {M : LTS S Unit} {N : LTS T Unit}
-    (_serialM : CTL.Serial M) (_serialN : CTL.Serial N)
     (labels : ∀ ⦃s t⦄, R s t → ∀ a, v s a ↔ w t a) {s : S} {t : T} (hst : R s t) :
     (M.IsBisimulation N R → ∀ φ : StateFormula Atom, StateSat M v φ s ↔ StateSat N w φ t) ∧
     (M.IsSimulation N R → ∀ φ : StateFormula Atom, φ.IsUniversal →

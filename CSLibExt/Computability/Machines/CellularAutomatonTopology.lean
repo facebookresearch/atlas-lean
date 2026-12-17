@@ -21,11 +21,13 @@ the configuration space $S^{\mathbb Z^d}$ with the product topology is compact. 
 transition map of every cellular automaton on this space is continuous and commutes with each
 coordinate shift.
 
-Source: J. Kari, [*Cellular
-Automata*](https://users.utu.fi/jkari/wp-content/uploads/sites/1251/2026/02/fullnotes.pdf),
-Spring 2026, §1.7, Proposition 3, and §5.2, Corollaries 75–76, for translation equivariance,
-compactness of the configuration space, and continuity of the global transition map. Kari
-assumes positive dimension (§1.3); the Lean theorem also covers dimension zero. -/
+Source: Jarkko Kari,
+[*Cellular Automata*](https://users.utu.fi/jkari/wp-content/uploads/sites/1251/2026/02/fullnotes.pdf),
+University of Turku, Spring 2026, §1.3, p. 3, takes $d>0$. Proposition 3 (§1.7, pp. 12–13)
+covers every translation; this statement takes the coordinate shifts. Section 5.2, Corollaries
+75–76, pp. 105–106, gives compactness and continuity for the metric whose topology has a
+cylinder basis. Compactness and continuity for the product topology are proved here. The proof
+also covers $d=0$, with no coordinate shifts. -/
 theorem cellularAutomaton_topology_wanted {d : ℕ} {S : Type*}
     [Finite S] [TopologicalSpace S] [DiscreteTopology S]
     (A : CellularAutomaton d S) :

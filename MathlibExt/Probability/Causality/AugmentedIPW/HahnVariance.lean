@@ -222,6 +222,11 @@ theorem memLp_comp_mul (hX : Measurable X) {f : 𝒳 → ℝ} (hf : Measurable f
   MemLp.mul (p := ⊤) (q := 2) (r := 2) (memLp_top_of_bound (hf.comp hX).aestronglyMeasurable C
     (Eventually.of_forall fun _ => hC _)) hg
 
+/-- For `0 < ε ≤ a`, the inverse satisfies `‖a⁻¹‖ ≤ ε⁻¹`. -/
+private theorem norm_inv_le_of_le {ε a : ℝ} (hε : 0 < ε) (h : ε ≤ a) : ‖a⁻¹‖ ≤ ε⁻¹ := by
+  rw [Real.norm_eq_abs, abs_inv, abs_of_pos (hε.trans_le h)]
+  exact inv_anti₀ hε h
+
 end Helpers
 
 section Arm
@@ -240,12 +245,9 @@ theorem arm_memLp_integral_sq {S : Set Ω} (hS : MeasurableSet S) (hX : Measurab
       Integrable (fun ω => s (X ω) / p (X ω)) μ ∧
       ∫ ω, (S.indicator (fun ω => R ω / p (X ω)) ω) ^ 2 ∂μ = ∫ ω, s (X ω) / p (X ω) ∂μ := by
   have hp0 : ∀ x, 0 < p x := fun x => hε.trans_le (hpε x)
-  have hinv : ∀ x, ‖(p x)⁻¹‖ ≤ ε⁻¹ := fun x => by
-    rw [Real.norm_eq_abs, abs_inv, abs_of_pos (hp0 x)]
-    exact inv_anti₀ hε (hpε x)
-  have hinv2 : ∀ x, ‖((p x) ^ 2)⁻¹‖ ≤ (ε ^ 2)⁻¹ := fun x => by
-    rw [Real.norm_eq_abs, abs_inv, abs_of_pos (pow_pos (hp0 x) 2)]
-    exact inv_anti₀ (pow_pos hε 2) (pow_le_pow_left₀ hε.le (hpε x) 2)
+  have hinv : ∀ x, ‖(p x)⁻¹‖ ≤ ε⁻¹ := fun x => norm_inv_le_of_le hε (hpε x)
+  have hinv2 : ∀ x, ‖((p x) ^ 2)⁻¹‖ ≤ (ε ^ 2)⁻¹ := fun x =>
+    norm_inv_le_of_le (pow_pos hε 2) (pow_le_pow_left₀ hε.le (hpε x) 2)
   have hpt : (S.indicator fun ω => R ω / p (X ω)) = fun ω => (p (X ω))⁻¹ * S.indicator R ω := by
     funext ω; by_cases h : ω ∈ S <;> simp [h, div_eq_inv_mul]
   have hmem : MemLp (S.indicator fun ω => R ω / p (X ω)) 2 μ := by
@@ -441,13 +443,8 @@ omit [IsProbabilityMeasure μ] in
 theorem memLp_efficientAugmentation :
     MemLp (fun ω => efficientAugmentation e m₀ m₁ (X ω)) 2 μ := by
   obtain ⟨ε, hε, heε⟩ := hH.overlap
-  have hb₁ : ∀ x, ‖(e x)⁻¹‖ ≤ ε⁻¹ := fun x => by
-    rw [Real.norm_eq_abs, abs_inv, abs_of_pos (hε.trans_le (heε x).1)]
-    exact inv_anti₀ hε (heε x).1
-  have hb₀ : ∀ x, ‖(1 - e x)⁻¹‖ ≤ ε⁻¹ := fun x => by
-    have : ε ≤ 1 - e x := by linarith [(heε x).2]
-    rw [Real.norm_eq_abs, abs_inv, abs_of_pos (hε.trans_le this)]
-    exact inv_anti₀ hε this
+  have hb₁ : ∀ x, ‖(e x)⁻¹‖ ≤ ε⁻¹ := fun x => norm_inv_le_of_le hε (heε x).1
+  have hb₀ : ∀ x, ‖(1 - e x)⁻¹‖ ≤ ε⁻¹ := fun x => norm_inv_le_of_le hε (by linarith [(heε x).2])
   have h := (memLp_comp_mul hH.measurable_X hH.measurable_e.inv hb₁ hH.memLp_m₁).add
     (memLp_comp_mul hH.measurable_X (measurable_const.sub hH.measurable_e).inv hb₀ hH.memLp_m₀)
   refine h.ae_eq (Eventually.of_forall fun ω => ?_)

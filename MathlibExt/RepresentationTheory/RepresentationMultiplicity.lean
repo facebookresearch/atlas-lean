@@ -47,6 +47,22 @@ namespace CharacterTheory
 
 universe uK uG uV uW
 
+/-- Let `G` be a monoid, `k` a commutative semiring, and `ρ`, `σ`, and `τ` representations of
+`G` on the `k`-modules `V`, `W`, and `W'`, respectively, whose underlying additive structures are
+commutative monoids. Postcomposition with a representation equivalence `e : σ ≃ τ` induces a
+`k`-linear equivalence `Hom_G(ρ, σ) ≃ Hom_G(ρ, τ)`. -/
+private def intertwiningMapCongrRight
+    {k G V W W' : Type*} [CommSemiring k] [Monoid G] [AddCommMonoid V] [Module k V]
+    [AddCommMonoid W] [Module k W] [AddCommMonoid W'] [Module k W']
+    (ρ : Representation k G V) {σ : Representation k G W} {τ : Representation k G W'}
+    (e : Representation.Equiv σ τ) : ρ.IntertwiningMap σ ≃ₗ[k] ρ.IntertwiningMap τ where
+  toFun f := Representation.IntertwiningMap.comp e.toIntertwiningMap f
+  invFun g := Representation.IntertwiningMap.comp e.symm.toIntertwiningMap g
+  left_inv f := by ext v; simp [Representation.IntertwiningMap.comp]
+  right_inv g := by ext w; simp [Representation.IntertwiningMap.comp]
+  map_add' f g := by ext; simp [Representation.IntertwiningMap.comp]
+  map_smul' c f := by ext; simp [Representation.IntertwiningMap.comp]
+
 open scoped Classical in
 /-- **Schur's lemma, dimension form.** Let $G$ be a finite group, $k$ an algebraically closed
 field, and $\rho$, $\sigma$ irreducible representations of $G$ on finite-dimensional $k$-vector
@@ -64,16 +80,8 @@ theorem finrank_intertwiningMap_eq_one_or_zero
       if Nonempty (Representation.Equiv σ ρ) then 1 else 0 := by
   split_ifs with h
   · obtain ⟨e⟩ := h
-    have equiv : (ρ.IntertwiningMap σ) ≃ₗ[k] (σ.IntertwiningMap σ) := {
-      toFun := fun f => Representation.IntertwiningMap.comp f e.toIntertwiningMap
-      invFun := fun g => Representation.IntertwiningMap.comp g e.symm.toIntertwiningMap
-      left_inv := by intro f; ext v; simp [Representation.IntertwiningMap.comp]
-      right_inv := by intro g; ext w; simp [Representation.IntertwiningMap.comp]
-      map_add' := by intro f g; ext; simp [Representation.IntertwiningMap.comp]
-      map_smul' := by intro c f; ext; simp [Representation.IntertwiningMap.comp]
-    }
-    rw [LinearEquiv.finrank_eq equiv]
-    exact Representation.IsIrreducible.finrank_intertwiningMap_self σ
+    rw [LinearEquiv.finrank_eq (intertwiningMapCongrRight ρ e)]
+    exact Representation.IsIrreducible.finrank_intertwiningMap_self ρ
   · haveI : IsEmpty (ρ.Equiv σ) := by
       rw [isEmpty_iff]; intro e; exact h ⟨e.symm⟩
     haveI : Subsingleton (ρ.IntertwiningMap σ) := inferInstance
@@ -106,15 +114,6 @@ theorem multiplicity_eq_finrank_intertwiningMap
         Module.finrank k ((ρ i).IntertwiningMap (ρ p.1)) := by
     intro i
     obtain ⟨e⟩ := h_decomp
-    have equiv1 : (ρ i).IntertwiningMap σ ≃ₗ[k] (ρ i).IntertwiningMap
-        (Representation.directSum (ι := (j : ι) × Fin (d j)) (fun p => ρ p.1)) := {
-      toFun := fun f => Representation.IntertwiningMap.comp e.toIntertwiningMap f
-      invFun := fun g => Representation.IntertwiningMap.comp e.symm.toIntertwiningMap g
-      left_inv := fun f => by ext v; simp [Representation.IntertwiningMap.comp]
-      right_inv := fun g => by ext w; simp [Representation.IntertwiningMap.comp]
-      map_add' := fun f g => by ext; simp [Representation.IntertwiningMap.comp]
-      map_smul' := fun c f => by ext; simp [Representation.IntertwiningMap.comp]
-    }
     have equiv2 : (ρ i).IntertwiningMap
         (Representation.directSum (ι := (j : ι) × Fin (d j)) (fun p => ρ p.1)) ≃ₗ[k]
         ((p : (j : ι) × Fin (d j)) → (ρ i).IntertwiningMap (ρ p.1)) := {
@@ -160,8 +159,8 @@ theorem multiplicity_eq_finrank_intertwiningMap
         apply LinearMap.ext; intro u
         simp [LinearMap.comp_apply, map_smul, LinearMap.smul_apply, Pi.smul_apply]
     }
-    rw [LinearEquiv.finrank_eq equiv1, LinearEquiv.finrank_eq equiv2,
-        Module.finrank_pi_fintype]
+    rw [LinearEquiv.finrank_eq (intertwiningMapCongrRight (ρ i) e),
+        LinearEquiv.finrank_eq equiv2, Module.finrank_pi_fintype]
   intro idx
   rw [h_hom_dist idx]
   have h_schur : ∀ p : (j : ι) × Fin (d j),
@@ -169,16 +168,11 @@ theorem multiplicity_eq_finrank_intertwiningMap
       if p.1 = idx then 1 else 0 := by
     intro ⟨j, _⟩
     simp only
+    rw [finrank_intertwiningMap_eq_one_or_zero (ρ idx) (ρ j)]
     by_cases h : j = idx
-    · cases h
-      simp only [ite_true]
-      exact Representation.IsIrreducible.finrank_intertwiningMap_self (ρ idx)
-    · simp only [h, ite_false]
-      have hne : ¬Nonempty ((ρ idx).Equiv (ρ j)) :=
-        h_pairwise idx j (fun hij => h hij.symm)
-      haveI : IsEmpty ((ρ idx).Equiv (ρ j)) := isEmpty_iff.mpr (fun e => hne ⟨e⟩)
-      haveI : Subsingleton ((ρ idx).IntertwiningMap (ρ j)) := inferInstance
-      exact Module.finrank_zero_of_subsingleton
+    · subst h
+      rw [ite_eq_left ⟨Representation.Equiv.refl (ρ j)⟩, ite_eq_left rfl]
+    · rw [ite_eq_right (h_pairwise j idx h), ite_eq_right h]
   simp_rw [h_schur]
   rw [Fintype.sum_sigma]
   have h1 : ∀ x : ι, ∑ _ : Fin (d x), (if x = idx then 1 else 0 : ℕ) =

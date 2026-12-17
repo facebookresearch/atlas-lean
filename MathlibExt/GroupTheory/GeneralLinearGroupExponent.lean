@@ -361,6 +361,21 @@ private theorem charpoly_dvd_X_pow_sub_one_of_mem_GL (p m : ℕ) (hp : p.Prime)
     rw [← h5', ← hfrob]
   exact dvd_trans hdesc (dvd_trans hA3 h5)
 
+/-- Let $p$ be a prime and let $R$ be a ring equipped with a finite-dimensional
+$\mathbb{F}_p$-algebra structure of dimension $m$. The order of every unit of $R$ divides the
+exponent of $\mathrm{GL}_m(\mathbb{F}_p)$, since left multiplication embeds $R^\times$ into it. -/
+private theorem orderOf_unit_dvd_exponent_GL {p m : ℕ} [Fact p.Prime] {R : Type*} [Ring R]
+    [Algebra (ZMod p) R] [Module.Finite (ZMod p) R]
+    (hfr : Module.finrank (ZMod p) R = m) (u : Rˣ) :
+    orderOf u ∣ Monoid.exponent (Matrix.GeneralLinearGroup (Fin m) (ZMod p)) := by
+  let b := Module.finBasisOfFinrankEq (ZMod p) R hfr
+  let f : R →* Matrix (Fin m) (Fin m) (ZMod p) :=
+    (Algebra.leftMulMatrix b).toRingHom.toMonoidHom
+  have hf : Function.Injective (Units.map f) :=
+    Units.map_injective (Algebra.leftMulMatrix_injective b)
+  rw [← orderOf_injective _ hf u]
+  exact Monoid.order_dvd_exponent _
+
 private theorem pow_sub_one_dvd_exponent_of_mem_Icc (p m : ℕ) (hp : p.Prime)
     (d : ℕ) (hd : d ∈ Finset.Icc 1 m) : p ^ d - 1 ∣
     Monoid.exponent (Matrix.GeneralLinearGroup (Fin m) (ZMod p)) := by
@@ -380,36 +395,15 @@ private theorem pow_sub_one_dvd_exponent_of_mem_Icc (p m : ℕ) (hp : p.Prime)
       ((GaloisField p d) × (Fin (m - d) → ZMod p)) = m := by
     rw [Module.finrank_prod, hE, Module.finrank_pi, Fintype.card_fin]
     omega
-  let b := Module.finBasisOfFinrankEq (ZMod p)
-    ((GaloisField p d) × (Fin (m - d) → ZMod p)) hfr
-  let f : ((GaloisField p d) × (Fin (m - d) → ZMod p)) →* Matrix (Fin m) (Fin m) (ZMod p) :=
-    (Algebra.leftMulMatrix b).toRingHom.toMonoidHom
-  have hf : Function.Injective f := Algebra.leftMulMatrix_injective b
-  have hφinj : Function.Injective
-      (Units.map f : ((GaloisField p d) × (Fin (m - d) → ZMod p))ˣ →
-        (Matrix (Fin m) (Fin m) (ZMod p))ˣ) := by
-    intro u v h
-    apply Units.ext
-    exact hf (Units.ext_iff.mp h)
   have hinl : Function.Injective
       (MonoidHom.inl (GaloisField p d) (Fin (m - d) → ZMod p)) := by
     intro a c h
     exact congrArg Prod.fst h
   let u := Units.map (MonoidHom.inl (GaloisField p d) (Fin (m - d) → ZMod p)) ζ
-  have hinl_map : Function.Injective
-      (Units.map (MonoidHom.inl (GaloisField p d) (Fin (m - d) → ZMod p))) := by
-    intro a c h
-    apply Units.ext
-    exact hinl (Units.ext_iff.mp h)
   have e1 : orderOf u = orderOf ζ :=
-    orderOf_injective _ hinl_map ζ
-  have e2 : orderOf (Units.map f u) = orderOf u :=
-    orderOf_injective _ hφinj u
-  have e3 : orderOf (Units.map f u) ∣
-      Monoid.exponent (Matrix.GeneralLinearGroup (Fin m) (ZMod p)) :=
-    Monoid.order_dvd_exponent _
-  rw [← hord, ← e1, ← e2]
-  exact e3
+    orderOf_injective _ (Units.map_injective hinl) ζ
+  rw [← hord, ← e1]
+  exact orderOf_unit_dvd_exponent_GL hfr u
 
 private theorem pow_clog_dvd_exponent (p m : ℕ) (hp : p.Prime) (hm : 0 < m) :
     p ^ Nat.clog p m ∣
@@ -503,25 +497,8 @@ private theorem pow_clog_dvd_exponent (p m : ℕ) (hp : p.Prime) (hm : 0 < m) :
       rw [hpb]
       exact Polynomial.natDegree_X_pow m
     have := (AdjoinRoot.powerBasis' hmonic).finite
-    let b := Module.finBasisOfFinrankEq (ZMod p)
-      (AdjoinRoot (Polynomial.X ^ m : Polynomial (ZMod p))) hfr
-    let f : AdjoinRoot (Polynomial.X ^ m : Polynomial (ZMod p)) →*
-        Matrix (Fin m) (Fin m) (ZMod p) :=
-      (Algebra.leftMulMatrix b).toRingHom.toMonoidHom
-    have hf : Function.Injective f := Algebra.leftMulMatrix_injective b
-    have hφinj : Function.Injective
-        (Units.map f : (AdjoinRoot (Polynomial.X ^ m : Polynomial (ZMod p)))ˣ →
-          (Matrix (Fin m) (Fin m) (ZMod p))ˣ) := by
-      intro v w h
-      apply Units.ext
-      exact hf (Units.ext_iff.mp h)
-    have e2 : orderOf (Units.map f u) = orderOf u :=
-      orderOf_injective _ hφinj u
-    have e3 : orderOf (Units.map f u) ∣
-        Monoid.exponent (Matrix.GeneralLinearGroup (Fin m) (ZMod p)) :=
-      Monoid.order_dvd_exponent _
-    rw [← hord, ← e2]
-    exact e3
+    rw [← hord]
+    exact orderOf_unit_dvd_exponent_GL hfr u
 
 /-- **Exponent of the general linear group over a prime field.** Let $p$ be a prime and let
 $m \ge 1$. The exponent of the group $\mathrm{GL}_m(\mathbb{F}_p)$ of invertible $m \times m$

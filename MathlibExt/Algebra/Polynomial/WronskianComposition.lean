@@ -115,6 +115,14 @@ private theorem eval_ne_zero_of_isCoprime {u v : k[X]} (huv : IsCoprime u v) {x 
   have := congr_arg (eval x) hab
   simp [hu, hv] at this
 
+/-- For polynomials `u` and `v` over a field, if `u` and `v` are coprime and
+`u.eval x = c * v.eval x`, then `v.eval x ≠ 0` and `u.eval x / v.eval x = c`. -/
+private theorem ne_zero_and_div_eq_of_eval_eq {u v : k[X]} (huv : IsCoprime u v) {c x : k}
+    (hx : u.eval x = c * v.eval x) :
+    v.eval x ≠ 0 ∧ u.eval x / v.eval x = c := by
+  have hv : v.eval x ≠ 0 := fun h0 => eval_ne_zero_of_isCoprime huv h0 (by rw [hx, h0, mul_zero])
+  exact ⟨hv, by rw [hx, mul_div_cancel_right₀ _ hv]⟩
+
 private theorem eq_of_eval_eq_off_finite [Infinite k] {f g : k[X]} {S : Set k} (hS : S.Finite)
     (h : ∀ x, x ∉ S → f.eval x = g.eval x) : f = g := by
   apply eq_of_infinite_eval_eq
@@ -185,9 +193,7 @@ private theorem exists_card_fib_eq {f g : k[X]} (hfg : IsCoprime f g)
     obtain ⟨e1, e2⟩ := hcon
     have hwa : (wronskian f g).eval a = 0 := by
       simp only [wronskian, eval_sub, eval_mul, e1, e2]; ring
-    by_cases hga : g.eval a = 0
-    · exact eval_ne_zero_of_isCoprime hfg hga (by rw [e1, hga, mul_zero])
-    · exact hc2 a ((mem_roots hw).mpr hwa) (by rw [e1, mul_div_cancel_right₀ _ hga])
+    exact hc2 a ((mem_roots hw).mpr hwa) (ne_zero_and_div_eq_of_eval_eq hfg e1).2
   rw [fib, Multiset.toFinset_card_of_nodup (nodup_roots hsep),
     ← (IsAlgClosed.splits (f - C c * g)).natDegree_eq_card_roots, hdeg]
 
@@ -276,9 +282,7 @@ private theorem U_ne_C_mul_V (c : k) : U ≠ C c * V := by
   have hne : (fib u v w).Nonempty := by
     rw [← Finset.card_pos, hcard]; exact hu
   obtain ⟨x, hx⟩ := hne
-  have hux : u.eval x = w * v.eval x := eval_eq_of_mem_fib hx
-  have hvx : v.eval x ≠ 0 := fun h0 => eval_ne_zero_of_isCoprime huv h0 (by rw [hux, h0, mul_zero])
-  have hw' : u.eval x / v.eval x = w := by rw [hux, mul_div_cancel_right₀ _ hvx]
+  obtain ⟨hvx, hw'⟩ := ne_zero_and_div_eq_of_eval_eq huv (eval_eq_of_mem_fib hx)
   have e1 := hU x hvx
   have e2 := hV x hvx
   rw [hw'] at e1 e2
@@ -304,31 +308,22 @@ private theorem exists_large_fibre :
     simp only [Finset.mem_biUnion] at hx
     obtain ⟨w, hw1, hx⟩ := hx
     have hsw : s.eval w = c * t.eval w := eval_eq_of_mem_fib hw1
-    have hux : u.eval x = w * v.eval x := eval_eq_of_mem_fib hx
-    have hvx : v.eval x ≠ 0 := fun h0 =>
-      eval_ne_zero_of_isCoprime huv h0 (by rw [hux, h0, mul_zero])
-    have hw2 : u.eval x / v.eval x = w := by rw [hux, mul_div_cancel_right₀ _ hvx]
+    obtain ⟨hvx, hw2⟩ := ne_zero_and_div_eq_of_eval_eq huv (eval_eq_of_mem_fib hx)
     rw [mem_fib hUVne, hU x hvx, hV x hvx, hw2, hsw]
     ring
   have hdisj : ((fib s t c : Finset k) : Set k).PairwiseDisjoint fun w => fib u v w := by
     intro w₁ _ w₂ _ hne
     rw [Function.onFun, Finset.disjoint_left]
     intro x hx₁ hx₂
-    apply hne
-    have e₁ : u.eval x = w₁ * v.eval x := eval_eq_of_mem_fib hx₁
-    have e₂ : u.eval x = w₂ * v.eval x := eval_eq_of_mem_fib hx₂
-    have hvx : v.eval x ≠ 0 := fun h0 =>
-      eval_ne_zero_of_isCoprime huv h0 (by rw [e₁, h0, mul_zero])
-    exact mul_right_cancel₀ hvx (e₁.symm.trans e₂)
+    have hratio₁ := (ne_zero_and_div_eq_of_eval_eq huv (eval_eq_of_mem_fib hx₁)).2
+    have hratio₂ := (ne_zero_and_div_eq_of_eval_eq huv (eval_eq_of_mem_fib hx₂)).2
+    exact hne (hratio₁.symm.trans hratio₂)
   calc max s.natDegree t.natDegree * max u.natDegree v.natDegree
       = ∑ w ∈ fib s t c, (fib u v w).card := by
         rw [Finset.sum_const_nat (m := max u.natDegree v.natDegree) fun w hw1 => ?_, hSst c hc1]
         apply hSuv
         intro hmem
-        have hsw : s.eval w = c * t.eval w := eval_eq_of_mem_fib hw1
-        have htw : t.eval w ≠ 0 := fun h0 =>
-          eval_ne_zero_of_isCoprime hst h0 (by rw [hsw, h0, mul_zero])
-        exact hc2 w hmem (by rw [hsw, mul_div_cancel_right₀ _ htw])
+        exact hc2 w hmem (ne_zero_and_div_eq_of_eval_eq hst (eval_eq_of_mem_fib hw1)).2
     _ = ((fib s t c).biUnion fun w => fib u v w).card := (Finset.card_biUnion hdisj).symm
     _ ≤ (fib U V c).card := Finset.card_le_card hsub
 
