@@ -27,15 +27,16 @@ many-one reduction to it) and polynomial time is membership in `Cslib.Complexity
 
 ## Statements
 
-* `oosLinearDec_npHard`: the OOS problem is NP-hard already when the assembly is the linear genome
-  `(0, 1), (1, 2), …, (n - 1, n)` with unknown orientations (Lemma 6, by reduction from MAX 2-DNF;
-  the proved part of the reduction is `isOOSSolution_linear_iff`).
 * `oosCircularDec_npHard`: the OOS problem is NP-hard already when the assembly is the circular
   genome on `n + 3` scaffolds with unknown orientations (Lemma 7, by reduction from MAX-CUT; the
   proved part of the reduction is `isOOSSolution_circular_iff`).
 * `oosDec_npHard`: the OOS problem is NP-hard (Theorem 8).
 * `noosDec_mem_P`: the OOS problem restricted to non-branching orientation-imposing points, the
   NOOS problem, is decided in polynomial time (Theorem 14).
+
+NP-hardness already when the assembly is the linear genome `(0, 1), (1, 2), …, (n - 1, n)` with
+unknown orientations (Lemma 6), `oosLinearDec_npHard`, is proved in
+`Domains.Biology.ComputationalBiology.OrderedScaffoldOrientationNPHard`.
 
 Not recorded: the decompositions along connected components of the orientation-imposing points
 and along their articulation vertices (Theorems 12 and 13), and the running-time bound of the
@@ -52,16 +53,6 @@ Scaffolds: Complexity and Algorithms", arXiv:1911.11190 (2019), Sections 3.3 and
 namespace WantedExt.Biology.ComputationalBiology.OrderedScaffoldOrientationWanted
 
 open Domains.Biology.ComputationalBiology.OrderedScaffoldOrientation
-
-/-- **NP-hardness of orienting a linear genome.** The decision problem `oosLinearDec`, which
-accepts the encoded OOS instances whose assembly is the linear genome
-`List.ofFn (linearGenome n)` for some `n` (the unoriented points `(0, 1), …, (n - 1, n)`) and
-that pass `OOSAccepts` (positively weighted orientation-imposing points on scaffolds of the
-assembly, and a non-conflicting realization reaching the objective `K`), is NP-hard.
-
-Source: S. Aganezov, P. Avdeyev, N. Alexeev, Y. Rong and M. A. Alekseyev, "Orienting Ordered
-Scaffolds: Complexity and Algorithms", arXiv:1911.11190 (2019), Section 3.3, Lemma 6. -/
-theorem_wanted oosLinearDec_npHard : Cslib.Complexity.NPHard oosLinearDec
 
 /-- **NP-hardness of orienting a circular genome.** The decision problem `oosCircularDec`, which
 accepts the encoded OOS instances whose assembly is the circular genome
