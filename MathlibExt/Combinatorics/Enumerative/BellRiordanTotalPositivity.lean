@@ -412,12 +412,12 @@ public theorem riordanArray_hasNonnegativeMinors_of_coeffMatrix {a z : ℕ → �
 namespace BellRiordan
 
 /-- In a bidiagonal minor only the order-preserving permutation can contribute. -/
-private theorem linearFactor_totallyNonneg (u : ℝ) (hu : 0 ≤ u) (N : ℕ) :
-    (truncation N (1 + C u * X) X).IsTotallyNonneg := by
-  let M := truncation N (1 + C u * X) X
+private theorem bidiagonal_totallyNonneg (a u : ℝ) (ha : 0 ≤ a) (hu : 0 ≤ u) (N : ℕ) :
+    (truncation N (C a + C u * X) X).IsTotallyNonneg := by
+  let M := truncation N (C a + C u * X) X
   have entry (i j : Fin N) : M i j =
-      (if i.val = j.val then 1 else 0) + (if i.val = j.val + 1 then u else 0) := by
-    simp only [M, truncation, Matrix.of_apply, add_mul, one_mul, mul_assoc,
+      (if i.val = j.val then a else 0) + (if i.val = j.val + 1 then u else 0) := by
+    simp only [M, truncation, Matrix.of_apply, add_mul, mul_assoc,
       ← pow_succ', map_add, coeff_X_pow, coeff_C_mul]
     split_ifs <;> simp_all
   intro k rows cols hr hc
@@ -447,6 +447,10 @@ private theorem linearFactor_totallyNonneg (u : ℝ) (hu : 0 ≤ u) (N : ℕ) :
     have he := mono.eq_of_range_eq strictMono_id (by simp [σ.surjective.range_eq])
     exact hσ (Equiv.ext fun i => congrFun he i)
   · simp
+
+private theorem linearFactor_totallyNonneg (u : ℝ) (hu : 0 ≤ u) (N : ℕ) :
+    (truncation N (1 + C u * X) X).IsTotallyNonneg := by
+  simpa only [map_one] using bidiagonal_totallyNonneg 1 u zero_le_one hu N
 
 /-- In a geometric Toeplitz minor, either the top row is supported in the first
 column, or two columns are proportional. -/
