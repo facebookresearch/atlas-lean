@@ -494,7 +494,7 @@ private noncomputable def cliquePotential {V α : Type*} [Fintype V] [DecidableE
     (p : (V → α) → ℝ) (r : V → α) (C : Set V) (x : V → α) : ℝ :=
   Real.exp (logPotential p r (Set.toFinite C).toFinset x)
 
-private theorem toFinite_toFinset_coe {V : Type*} [Fintype V] [DecidableEq V]
+private theorem toFinite_toFinset_coe {V : Type*} [Fintype V]
     (A : Finset V) : (Set.toFinite (A : Set V)).toFinset = A := by
   apply Finset.coe_injective
   rw [Set.Finite.coe_toFinset]
