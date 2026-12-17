@@ -16,8 +16,8 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 # Series and limits in `ℝ≥0∞`
 
 An extended natural number is the series of the indicators of the natural numbers below
-it; shifting and cutting off series over `ℕ` in `ℝ≥0∞`; subtracting a natural number from
-an extended natural number; and a bound and a limit for `ENNReal.ofReal (max 1 _)`.
+it; shifting and cutting off series over `ℕ` in `ℝ≥0∞`; and a bound and a limit for
+`ENNReal.ofReal (max 1 _)`.
 -/
 
 @[expose] public section
@@ -42,14 +42,6 @@ theorem toENNReal_eq_tsum_ite_lt (k : ℕ∞) :
     · intro n hn
       simpa using hn
 
-/-- For `t : ℕ∞` and natural numbers `j`, `m`: `j < t - m ↔ j + m < t`. -/
-theorem natCast_lt_sub_natCast_iff (t : ℕ∞) (j m : ℕ) :
-    (j : ℕ∞) < t - (m : ℕ∞) ↔ ((j + m : ℕ) : ℕ∞) < t := by
-  induction t using ENat.recTopCoe with
-  | top => simp
-  | coe t =>
-    rw [← ENat.natCast_sub, Nat.cast_lt, Nat.cast_lt]
-    omega
 
 end ENat
 

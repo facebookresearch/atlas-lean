@@ -299,7 +299,9 @@ private theorem enat_sub_eq_tsum (t : WithTop ℕ) (m : ℕ) :
   rw [ENat.toENNReal_eq_tsum_ite_lt]
   congr 1
   funext j
-  have h := ENat.natCast_lt_sub_natCast_iff t j m
+  have h : (j : ℕ∞) < (show ℕ∞ from t) - m ↔ ((j + m : ℕ) : ℕ∞) < (show ℕ∞ from t) := by
+    rw [Nat.cast_add]
+    exact lt_tsub_iff_right
   by_cases hj : ((j + m : ℕ) : WithTop ℕ) < t
   · rw [ite_eq_left (h.2 hj), ite_eq_left hj]
   · rw [ite_eq_right (mt h.1 hj), ite_eq_right hj]

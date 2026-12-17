@@ -204,7 +204,10 @@ private theorem averageDetectionDelay_eq (P₀ P₁ : Measure X) [IsProbabilityM
     have hsub : ∀ j : ℕ, {ω | (j : WithTop ℕ) <
         (show WithTop ℕ from ((show ℕ∞ from τ ω) - ((n + 1 : ℕ) : ℕ∞) : ℕ∞))} =
         {ω | ((j + (n + 1) : ℕ) : WithTop ℕ) < τ ω} := fun j =>
-      Set.ext fun ω => ENat.natCast_lt_sub_natCast_iff (τ ω) j (n + 1)
+      Set.ext fun ω => show (j : ℕ∞) < (show ℕ∞ from τ ω) - ((n + 1 : ℕ) : ℕ∞) ↔
+          ((j + (n + 1) : ℕ) : ℕ∞) < (show ℕ∞ from τ ω) by
+        rw [Nat.cast_add]
+        exact lt_tsub_iff_right
     rw [lintegral_enat_eq_tsum
       (T := fun ω => (show WithTop ℕ from ((show ℕ∞ from τ ω) - ((n + 1 : ℕ) : ℕ∞) : ℕ∞))) _
       (fun j => by rw [hsub j]; exact hSm _)]
