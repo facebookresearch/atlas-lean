@@ -54,7 +54,7 @@ of a bipartite graph and parity checks on the right. A `MathlibExt` module canno
 * M. Sipser and D. A. Spielman, *Expander codes*, IEEE Trans. Inform. Theory 42 (1996),
   1710–1722 (not read; unverified).
 * I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*,
-  arXiv:2207.11929, Section 3.1.
+  arXiv:2207.11929v1, Section 3, equations (3.2) and (3.3).
 -/
 
 namespace MathlibExt.Combinatorics.Coding.TannerCode
@@ -157,12 +157,12 @@ set $E$ and maps $p_v$, and a linear code $C_0 \subseteq \mathbb{F}_2^d$, the li
 $x \in \mathbb{F}_2^E$ such that for every vertex $v$ the local view
 $x \circ p_v = (x(p_v(t)))_{t < d}$ lies in $C_0$.
 
-Source: after the expander codes of Section 3.1 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and
-S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1, which are defined there on Cayley
-graphs; after R. M. Tanner, *A recursive approach to low complexity codes*, IEEE Trans. Inform.
-Theory 27 (1981), 533–547 (not read; unverified); and after the expander codes of M. Sipser and
-D. A. Spielman, *Expander codes*, IEEE Trans. Inform. Theory 42 (1996), 1710–1722 (not read;
-unverified). -/
+Source: after the expander codes of Section 3 (equations (3.2) and (3.3)) of I. Dinur, S. Evra,
+R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1, which are
+defined there on Cayley graphs; after R. M. Tanner, *A recursive approach to low complexity
+codes*, IEEE Trans. Inform. Theory 27 (1981), 533–547 (not read; unverified); and after the
+expander codes of M. Sipser and D. A. Spielman, *Expander codes*, IEEE Trans. Inform. Theory 42
+(1996), 1710–1722 (not read; unverified). -/
 def code (C₀ : Submodule (ZMod 2) (Fin d → ZMod 2)) : Submodule (ZMod 2) (ι → ZMod 2) where
   carrier := {x | ∀ v, x ∘ T.port v ∈ C₀}
   zero_mem' := fun _ => C₀.zero_mem
