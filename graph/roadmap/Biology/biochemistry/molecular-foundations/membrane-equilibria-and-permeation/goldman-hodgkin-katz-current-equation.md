@@ -32,13 +32,15 @@ Under the constant-field membrane ion-transport model, the steady outward electr
 
 ## Proof depends on
 
+
 - [Constant-field membrane ion-transport model](constant-field-membrane-transport-model.md)
 - [Constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md)
 - [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
+- [Goldman current at nonzero voltage](goldman-current-at-nonzero-voltage.md)
 
 ## Expansion
 
-Remaining decomposition before the page can be marked ready: one page each for the current–voltage relation and for the zero-current characterization, each resting on a source whose text states it.
+The nonzero-voltage quotient is covered by the Goldman current at nonzero voltage. The current–voltage decomposition still requires source support for the all-voltage Bernoulli-factor form, including the unique steady current at zero voltage and its value as the continuous extension. The zero-current characterization requires a source that states all three cases: every voltage is a zero when both bulk concentrations vanish; no finite voltage is a zero when exactly one concentration is positive; and the Nernst potential is the unique zero when both concentrations are positive.
 
 ## Sources
 
