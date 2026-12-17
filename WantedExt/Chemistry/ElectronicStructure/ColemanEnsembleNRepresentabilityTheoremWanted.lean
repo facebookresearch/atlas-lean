@@ -9,9 +9,9 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Complex.Order
-public import Domains.Chemistry.ElectronicStructure.ElectronicStructureModels
+public import Domains.Chemistry.ElectronicStructure.FermionDensityMatrices
 
-/-! # Coleman's ensemble `N`-representability theorem for one-particle density matrices -/
+/-! # Coleman's ensemble $N$-representability theorem for one-particle density matrices -/
 
 @[expose] public section
 
@@ -20,15 +20,27 @@ namespace WantedExt.Chemistry.ElectronicStructure
 open Domains.Chemistry.ElectronicStructure
 open scoped ComplexOrder
 
-/-- Coleman's theorem. Let `1 ≤ N = n + 1 ≤ d` and `𝔥 = ℂ^d`. A Hermitian `d × d` matrix `γ` is
-the one-particle reduced density matrix `γ_Γ = N tr_{2,…,N} Γ` (normalized by `tr γ_Γ = N`) of
-some `N`-fermion density matrix `Γ` on `⋀ᴺ ℂ^d` if and only if `0 ≤ γ ≤ 1` and `tr γ = N`.
-Moreover, in that case one can write `γ = U diag(λ) U*` with `U` unitary and choose `Γ` as a
-convex combination of at most `d` projections onto Slater determinants built from columns of
-`U`, i.e. from eigenvectors of `γ`.
+/-- Coleman's theorem. Let $N = n + 1 \le d$ and let $\gamma$ be a Hermitian complex
+$d \times d$ matrix. Then:
 
-Sources: A. J. Coleman, *Structure of Fermion Density Matrices*, Reviews of Modern Physics 35
-(1963), no. 3, 668–686, https://doi.org/10.1103/revmodphys.35.668. -/
+1. $\gamma$ is the one-particle reduced density matrix, normalized to trace $N$, of some
+   $N$-fermion density matrix on $(\mathbb C^d)^{\otimes N}$ if and only if $\gamma$ and
+   $1 - \gamma$ are positive semidefinite and $\operatorname{tr}\gamma = N$;
+2. in that case there are a unitary $U$ and real $\lambda_0, \dots, \lambda_{d-1}$ with
+   $\gamma = U\operatorname{diag}(\lambda)U^*$, and weights $t_1, \dots, t_m \ge 0$ with
+   $m \le d$ and $\sum_\alpha t_\alpha = 1$, together with injective maps
+   $c_\alpha : \{0, \dots, n\} \to \{0, \dots, d - 1\}$, such that
+   $\Gamma = \sum_\alpha t_\alpha|\Phi_\alpha\rangle\langle\Phi_\alpha|$ is an $N$-fermion
+   density matrix with one-particle reduced density matrix $\gamma$, where $\Phi_\alpha$ is the
+   Slater determinant of the columns $c_\alpha(0), \dots, c_\alpha(n)$ of $U$.
+
+Source: A. J. Coleman, *Structure of Fermion Density Matrices*, Reviews of Modern Physics 35
+(1963), 668–686, as cited in M. Altunbulak and A. Klyachko, *The Pauli Principle Revisited*,
+Communications in Mathematical Physics 282 (2008), 287–322, §3.2.1, the remark after the proof
+of Theorem 3, reference [5] (not read; unverified). Part 1, in terms of the spectrum of
+$\gamma$: M. Altunbulak and A. Klyachko, *The Pauli Principle Revisited*, Communications in
+Mathematical Physics 282 (2008), 287–322, §3.2.1, Theorem 3 and the remark after its proof on a
+one-column diagram; numbers from arXiv:0802.0918v1; https://doi.org/10.1007/s00220-008-0552-z. -/
 public theorem_wanted coleman_ensemble_n_representability (n d : ℕ) (hnd : n + 1 ≤ d)
     (γ : Matrix (Fin d) (Fin d) ℂ) (hγ : γ.IsHermitian) :
     ((∃ Γ, IsFermionDensityMatrix n d Γ ∧ fermionOneRDM Γ = γ) ↔

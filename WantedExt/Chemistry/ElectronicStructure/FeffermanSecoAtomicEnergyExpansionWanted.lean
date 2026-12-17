@@ -8,11 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.Order.Filter.AtTopBot.Basic
-public import Domains.Chemistry.ElectronicStructure.ElectronicStructureModels
+public import Domains.Chemistry.ElectronicStructure.ThomasFermi
 
-/-! # Fefferman–Seco and Dirac–Schwinger `Z^{5/3}` atomic energy asymptotics -/
+/-! # Fefferman–Seco and Dirac–Schwinger $Z^{5/3}$ atomic energy asymptotics -/
 
 @[expose] public section
 
@@ -22,50 +20,80 @@ namespace WantedExt.Chemistry.ElectronicStructure
 
 open Domains.Chemistry.ElectronicStructure
 
-open Filter MeasureTheory
+open MeasureTheory
 
-/-- `ρ₁` minimizes the neutral Thomas–Fermi functional of the `Z = 1` atom (nucleus at the
-origin, `q = 2`, `γ₂ = (3/10)(3π²)^{2/3}`): it is admissible, `∫ ρ₁ = 1`, and
-`𝓔^TF(ρ₁) = E^TF(Z = 1)`. -/
-def IsUnitTFAtomMinimizer (ρ : Position → ℝ) : Prop :=
-  IsTFDensity ρ ∧ ∫ x, ρ x = 1 ∧
-    thomasFermiFunctional 2 (fun _ : Fin 1 => 1) (fun _ => 0) ρ =
-      neutralTFEnergy 2 (fun _ : Fin 1 => 1) (fun _ => 0)
+/-- The Fefferman–Seco theorem, in the source's units: the kinetic energy of an electron is
+$-\Delta$, and electrons have $q \ge 1$ spin states.
 
-/-- The Thomas–Fermi coefficient `c_TF = -E^TF(Z = 1) ≈ 0.7687` for `q = 2`. -/
-def thomasFermiCoefficient : ℝ :=
-  -neutralTFEnergy 2 (fun _ : Fin 1 => 1) (fun _ => 0)
+For integers $Z, N \ge 1$ and a spin assignment $\mathrm{spin} : \{0, \dots, N - 1\} \to
+\{0, \dots, q - 1\}$, let $E(Z, q, N, \mathrm{spin})$ be the infimum of
 
-/-- Dirac's exchange constant `c_D = (3/4)(3/π)^{1/3}`. -/
-def diracExchangeConstant : ℝ :=
-  (3 / 4) * (3 / Real.pi) ^ (1 / 3 : ℝ)
+$$\int_{(\mathbb R^3)^N}\Big(\sum_{i, a}|G_{(i, a)}(x)|^2 + \Big(\sum_{i<j}\frac1{|x_i - x_j|} -
+\sum_i\frac Z{|x_i|}\Big)|\Psi(x)|^2\Big)dx$$
 
-/-- The Dirac–Schwinger coefficient `c_DS = (11/9) c_D ∫ ρ₁^{4/3} ≈ 0.2699`, computed from a
-density `ρ₁` (the unit Thomas–Fermi atom minimizer in the theorem below). -/
-def diracSchwingerCoefficient (ρ : Position → ℝ) : ℝ :=
-  (11 / 9) * diracExchangeConstant * ∫ x, ρ x ^ (4 / 3 : ℝ)
+over complex functions $\Psi$ on $(\mathbb R^3)^N$ with
+$\Psi(x \circ \sigma) = \operatorname{sgn}(\sigma)\Psi(x)$ for every permutation $\sigma$ of
+the electrons that preserves the spin assignment, with weak derivatives $G_{(i, a)}$ in $L^2$
+along the coordinate $a$ of electron $i$, and with $\int|\Psi|^2 = 1$; this is the quadratic
+form of $\sum_i(-\Delta_{x_i} - Z/|x_i|) + \sum_{i<j}|x_i - x_j|^{-1}$, one nucleus of charge
+$Z$ at the origin. Let $E(Z, q)$ be the infimum of $E(Z, q, N, \mathrm{spin})$ over all $N \ge 1$
+and all spin assignments, taken as one infimum over all admissible energies.
 
-/-- The Fefferman–Seco three-term expansion. Hartree atomic units (kinetic energy `-½ Δ`),
-`q = 2` spin states, neutral atom with nucleus of charge `Z` at the origin:
-`E(Z) = inf spec H_Z` with
-`H_Z = ∑ᵢ (-½ Δᵢ - Z/|xᵢ|) + ∑_{i<j} |xᵢ - xⱼ|⁻¹` on `L²_as((ℝ³ × {1, 2})^Z)`. The minimizer
-`ρ₁` of the neutral `Z = 1` Thomas–Fermi atom exists, and for any such minimizer there is
-`ε > 0` with `E(Z) = -c_TF Z^{7/3} + ½ Z² - c_DS Z^{5/3} + O(Z^{5/3-ε})` as `Z → ∞`, where
-`c_DS = (11/9) c_D ∫ ρ₁^{4/3}`. The Scott coefficient `½ = q/4` refers to `-½ Δ` and `q = 2`;
-in the spinless `-Δ` normalization of the source it is `1/8`.
+A Thomas–Fermi solution is a pair of real functions $(\rho_1, V_1)$ on $\mathbb R^3$, each
+depending only on $|x|$, with $\rho_1 \ge 0$, $\rho_1$ and $\rho_1^{5/3}$ integrable, and, for
+every $x \neq 0$, $y \mapsto \rho_1(y)/|x - y|$ integrable, $V_1(x) < 0$, $\rho_1(x) > 0$,
 
-Sources: C. L. Fefferman and L. A. Seco, *On the energy of a large atom*, Bulletin of the
-American Mathematical Society 23 (1990), no. 2, 525–530,
-https://doi.org/10.1090/s0273-0979-1990-15969-5. -/
-public theorem_wanted fefferman_seco_expansion :
-    (∃ ρ₁ : Position → ℝ, IsUnitTFAtomMinimizer ρ₁) ∧
-    ∀ ρ₁ : Position → ℝ, IsUnitTFAtomMinimizer ρ₁ →
-      ∃ ε : ℝ, 0 < ε ∧
-        Asymptotics.IsBigO atTop
-          (fun Z : ℕ =>
-            clampedNucleiEnergy 2 Z (fun _ : Fin 1 => (Z : ℝ)) (fun _ => 0) -
-              (-thomasFermiCoefficient * (Z : ℝ) ^ (7 / 3 : ℝ) + (1 / 2) * (Z : ℝ) ^ 2 -
-                diracSchwingerCoefficient ρ₁ * (Z : ℝ) ^ (5 / 3 : ℝ)))
-          (fun Z : ℕ => (Z : ℝ) ^ (5 / 3 - ε))
+$$V_1(x) = -\frac1{|x|} + \int\frac{\rho_1(y)}{|x - y|}\,dy, \qquad
+\rho_1(x) = \frac1{6\pi^2}|V_1(x)|^{3/2}.$$
+
+With $c_{\mathrm{TF}} = \frac35(6\pi^2)^{2/3}$, $c_{\mathrm D} = (81/(32\pi))^{1/3}$,
+
+$$-c_0 = c_{\mathrm{TF}}\int\rho_1^{5/3} - \int\frac{\rho_1(x)}{|x|}\,dx +
+\frac12\int\int\frac{\rho_1(x)\rho_1(y)}{|x - y|}\,dy\,dx, \qquad
+c_1 = c_{\mathrm D}\int\rho_1^{4/3},$$
+
+the theorem states that a Thomas–Fermi solution exists, and that for each $q \ge 1$ there are
+constants $C$ and $Z_0$ such that for every Thomas–Fermi solution and every integer
+$Z \ge Z_0$
+
+$$\Big|E(Z, q) - \Big(-c_0q^{2/3}Z^{7/3} + \frac q8Z^2 - \Big(1 + \frac q9\Big)q^{1/3}c_1Z^{5/3}
+\Big)\Big| \le C\,Z^{5/3 - 1/2835}.$$
+
+Here an infimum of a set of reals that is empty or not bounded below, an integral of a function
+that is not integrable, and a quotient by $0$ are $0$, and powers with real exponents are real
+powers.
+
+Source: C. L. Fefferman and L. A. Seco, *On the Dirac and Schwinger corrections to the
+ground-state energy of an atom*, Advances in Mathematics 107 (1994), 1–185, section
+"Computation of the Ground-State Energy", Eq. (1) with the definition of $E(Z, q)$ after it,
+Eqs. (95)–(96) and the Main Theorem; numbers and pages from the authors' version hosted by
+L. A. Seco, https://seco.risklab.ca/wp-content/uploads/2023/01/Dirac-Schwinger-correction.pdf;
+https://doi.org/10.1006/aima.1994.1060. The source calls the solution of the Thomas–Fermi
+equations a universal function and does not prove that it exists. -/
+public theorem_wanted fefferman_seco_expansion (q : ℕ) (hq : 1 ≤ q) :
+    let sectorEnergy : (Z N : ℕ) → ((Fin N → PhysicalSpace) → ℂ) →
+        (Fin N × Fin 3 → (Fin N → PhysicalSpace) → ℂ) → ℝ := fun Z N Ψ G =>
+      ∫ x, (∑ p, ‖G p x‖ ^ 2 +
+        (electronRepulsion x - ∑ i, (Z : ℝ) / ‖x i‖) * ‖Ψ x‖ ^ 2)
+    let E : ℕ → ℝ := fun Z => sInf {e : ℝ | ∃ (N : ℕ) (spin : Fin N → Fin q)
+      (Ψ : (Fin N → PhysicalSpace) → ℂ) (G : Fin N × Fin 3 → (Fin N → PhysicalSpace) → ℂ), 1 ≤ N ∧
+      (∀ σ : Equiv.Perm (Fin N), spin ∘ σ = spin → ∀ x,
+        Ψ (x ∘ σ) = ((Equiv.Perm.sign σ : ℤ) : ℂ) * Ψ x) ∧
+      HasWeakL2Derivatives electronCoordinateDirection Ψ G ∧ ∫ x, ‖Ψ x‖ ^ 2 = 1 ∧
+      e = sectorEnergy Z N Ψ G}
+    let IsTFSolution : (PhysicalSpace → ℝ) → (PhysicalSpace → ℝ) → Prop := fun ρ V =>
+      IsTFDensity ρ ∧ (∀ x y, ‖x‖ = ‖y‖ → ρ x = ρ y ∧ V x = V y) ∧
+      ∀ x, x ≠ 0 → Integrable (fun y => ρ y / dist x y) ∧ V x < 0 ∧ 0 < ρ x ∧
+        V x = -‖x‖⁻¹ + (∫ y, ρ y / dist x y) ∧
+        ρ x = (1 / (6 * Real.pi ^ 2)) * |V x| ^ (3 / 2 : ℝ)
+    let cTF : ℝ := (3 / 5) * (6 * Real.pi ^ 2) ^ (2 / 3 : ℝ)
+    let cD : ℝ := (81 / (32 * Real.pi)) ^ (1 / 3 : ℝ)
+    (∃ ρ V, IsTFSolution ρ V) ∧
+    ∃ C Z₀ : ℝ, ∀ ρ V, IsTFSolution ρ V → ∀ Z : ℕ, Z₀ ≤ Z →
+      |E Z - (-(-(cTF * ∫ x, ρ x ^ (5 / 3 : ℝ)) + (∫ x, ρ x / ‖x‖) - directCoulombEnergy ρ ρ) *
+          (q : ℝ) ^ (2 / 3 : ℝ) * (Z : ℝ) ^ (7 / 3 : ℝ) + (q : ℝ) / 8 * (Z : ℝ) ^ 2 -
+        (1 + (q : ℝ) / 9) * (q : ℝ) ^ (1 / 3 : ℝ) * (cD * ∫ x, ρ x ^ (4 / 3 : ℝ)) *
+          (Z : ℝ) ^ (5 / 3 : ℝ))| ≤
+        C * (Z : ℝ) ^ (5 / 3 - 1 / 2835 : ℝ)
 
 end WantedExt.Chemistry.ElectronicStructure
