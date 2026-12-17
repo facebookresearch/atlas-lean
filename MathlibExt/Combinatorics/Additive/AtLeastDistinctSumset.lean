@@ -91,7 +91,7 @@ $r$ distinct elements of $A$. Then $h^{(\ge r)}A = (h - r)A + r^{\wedge}A$.
 Source: Jagannath Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025),
 Article A12, Lemma 2, equation (5) (`integers-2025-A12-lem-2`). -/
 public theorem atLeastDistinctSumset_eq_nsmul_add_restrictedSumset {G : Type*}
-    [AddCommGroup G] [DecidableEq G] (A : Finset G) (hA : A.Nonempty) (r h : ℕ) (hr : 1 ≤ r)
+    [AddCommGroup G] [DecidableEq G] (A : Finset G) (r h : ℕ) (hr : 1 ≤ r)
     (hrk : r ≤ A.card) (hrh : r ≤ h) :
     atLeastDistinctSumset h r A = (h - r) • A + restrictedSumset r A := by
   ext x

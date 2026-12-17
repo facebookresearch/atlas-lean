@@ -306,7 +306,6 @@ theorem size_parallel {F : Type u} {A : Type v} {B : Type w}
     (c.parallel r).size = r * c.size := rfl
 
 private theorem eval_parallelOperand {F : Type u} {A : Type v} {B : Type w}
-    [Add F] [Sub F] [Mul F]
     (c : ArithmeticCircuit F A B) (r : ℕ) (t : Fin r)
     {n N : ℕ} (hn : n ≤ c.size)
     (hN : ∀ j : Fin n,
