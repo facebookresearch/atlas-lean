@@ -80,6 +80,44 @@ at relative price `p`: `{x ≥ 0 | p x₁ + x₂ ≤ L / a₂}`. -/
 noncomputable def specializeGood2Set (c : Country) (p : ℝ) : Set (ℝ × ℝ) :=
   {x | 0 ≤ x.1 ∧ 0 ≤ x.2 ∧ p * x.1 + x.2 ≤ c.L / c.a₂}
 
+/-- The triangle `{x ≥ 0 | A x₁ + B x₂ ≤ C}` (with `A, B, C > 0`) is strictly contained in the
+budget set `{x ≥ 0 | p x₁ + x₂ ≤ D}` (with `p, D > 0`) iff the triangle's axis intercepts `C / A`
+and `C / B` are at most the budget set's intercepts `D / p` and `D`, with at least one strictly
+smaller. -/
+private lemma triangle_ssubset_budgetSet_iff {A B C p D : ℝ} (hA : 0 < A) (hB : 0 < B)
+    (hC : 0 < C) (hp : 0 < p) (hD : 0 < D) :
+    {x : ℝ × ℝ | 0 ≤ x.1 ∧ 0 ≤ x.2 ∧ A * x.1 + B * x.2 ≤ C} ⊂
+        {x | 0 ≤ x.1 ∧ 0 ≤ x.2 ∧ p * x.1 + x.2 ≤ D} ↔
+      (C / A ≤ D / p ∧ C / B ≤ D) ∧ (C / A < D / p ∨ C / B < D) := by
+  have hCA : A * (C / A) = C := mul_div_cancel₀ C hA.ne'
+  have hCB : B * (C / B) = C := mul_div_cancel₀ C hB.ne'
+  have hDp : p * (D / p) = D := mul_div_cancel₀ D hp.ne'
+  rw [div_le_div_iff₀ hA hp, div_le_iff₀ hB, div_lt_div_iff₀ hA hp, div_lt_iff₀ hB,
+    Set.ssubset_def]
+  constructor
+  · rintro ⟨hsub, hnot⟩
+    -- the triangle's vertices `(C / A, 0)` and `(0, C / B)` lie in the budget set
+    have h1 : p * (C / A) + 0 ≤ D :=
+      (hsub (a := (C / A, 0)) ⟨by positivity, le_rfl, by simp [hCA]⟩).2.2
+    have h2 : p * 0 + C / B ≤ D :=
+      (hsub (a := (0, C / B)) ⟨le_rfl, by positivity, by simp [hCB]⟩).2.2
+    have hle : C * p ≤ D * A ∧ C ≤ D * B := ⟨by nlinarith, by nlinarith⟩
+    refine ⟨hle, ?_⟩
+    by_contra hcon
+    push Not at hcon
+    -- with equal intercepts the budget set lies in the triangle
+    refine hnot fun x ⟨hx1, hx2, hx⟩ => ⟨hx1, hx2, ?_⟩
+    nlinarith
+  · rintro ⟨⟨h1, h2⟩, hlt⟩
+    refine ⟨fun x ⟨hx1, hx2, hx⟩ => ⟨hx1, hx2, ?_⟩, fun hsub => ?_⟩
+    · nlinarith
+    -- a vertex of the budget set beyond the triangle's intercept lies outside the triangle
+    rcases hlt with h | h
+    · have := (hsub (a := (D / p, 0)) ⟨by positivity, le_rfl, by simp [hDp]⟩).2.2
+      nlinarith
+    · have := (hsub (a := (0, D)) ⟨le_rfl, hD.le, by simp⟩).2.2
+      nlinarith
+
 /-- For a country (unit labor requirements `a₁, a₂ > 0`, labor endowment `L > 0`) and a positive
 world price, specializing in good 1 strictly enlarges the consumption set iff the world price
 exceeds the autarky price. -/
@@ -88,61 +126,12 @@ theorem autarkySet_ssubset_specializeGood1Set_iff (c : Country) {p : ℝ} (hp : 
   have ha₁ : 0 < c.a₁ := c.a₁_pos
   have ha₂ : 0 < c.a₂ := c.a₂_pos
   have hL : 0 < c.L := c.L_pos
-  have ha₁ne : c.a₁ ≠ 0 := ne_of_gt ha₁
-  constructor
-  · intro h
-    rw [Set.ssubset_iff_subset_ne] at h
-    by_contra hcon
-    push Not at hcon
-    have hpa : p * c.a₂ ≤ c.a₁ := by
-      have hcon' : p ≤ c.a₁ / c.a₂ := hcon
-      exact (le_div_iff₀ ha₂).mp hcon'
-    have hsub : specializeGood1Set c p ⊆ autarkySet c := by
-      intro x hx
-      obtain ⟨hx1, hx2, hle⟩ := hx
-      refine ⟨hx1, hx2, ?_⟩
-      have hA : (p * x.1 + x.2) * c.a₁ ≤ p * c.L := by
-        have h := mul_le_mul_of_nonneg_right hle ha₁.le
-        have hrw : p * (c.L / c.a₁) * c.a₁ = p * c.L := by
-          calc p * (c.L / c.a₁) * c.a₁
-              = p * (c.L / c.a₁ * c.a₁) := by ring
-            _ = p * c.L := by rw [div_mul_cancel₀ _ ha₁ne]
-        rwa [hrw] at h
-      have hB : 0 ≤ (c.a₁ - p * c.a₂) * x.2 := mul_nonneg (sub_nonneg.mpr hpa) hx2
-      have hC : (c.a₁ * x.1 + c.a₂ * x.2) * p ≤ c.L * p := by linarith [hA, hB]
-      exact le_of_mul_le_mul_right hC hp
-    exact h.2 (Set.Subset.antisymm h.1 hsub)
-  · intro hprice
-    have hpa : c.a₁ < p * c.a₂ := by
-      have hprice' : c.a₁ / c.a₂ < p := hprice
-      exact (div_lt_iff₀ ha₂).mp hprice'
-    have hsubset : autarkySet c ⊆ specializeGood1Set c p := by
-      intro x hx
-      obtain ⟨hx1, hx2, hle⟩ := hx
-      refine ⟨hx1, hx2, ?_⟩
-      rw [← mul_div_assoc, le_div_iff₀ ha₁]
-      have hAp := mul_le_mul_of_nonneg_right hle hp.le
-      have hB : 0 ≤ (p * c.a₂ - c.a₁) * x.2 :=
-        mul_nonneg (le_of_lt (sub_pos.mpr hpa)) hx2
-      linarith [hAp, hB]
-    refine (Set.ssubset_iff_of_subset hsubset).mpr ⟨(0, p * (c.L / c.a₁)), ?_, ?_⟩
-    · change (0:ℝ) ≤ 0 ∧ 0 ≤ p * (c.L / c.a₁) ∧
-        p * 0 + p * (c.L / c.a₁) ≤ p * (c.L / c.a₁)
-      refine ⟨le_rfl, le_of_lt (mul_pos hp (div_pos hL ha₁)), ?_⟩
-      simp
-    · intro hmem
-      obtain ⟨-, -, hle⟩ := hmem
-      have hle' : c.a₁ * 0 + c.a₂ * (p * (c.L / c.a₁)) ≤ c.L := hle
-      rw [mul_zero, zero_add] at hle'
-      have h2 := mul_le_mul_of_nonneg_right hle' ha₁.le
-      have hrw : c.a₂ * (p * (c.L / c.a₁)) * c.a₁ = (p * c.a₂) * c.L := by
-        calc c.a₂ * (p * (c.L / c.a₁)) * c.a₁
-            = (c.a₂ * p) * (c.L / c.a₁ * c.a₁) := by ring
-          _ = (c.a₂ * p) * c.L := by rw [div_mul_cancel₀ _ ha₁ne]
-          _ = (p * c.a₂) * c.L := by ring
-      rw [hrw] at h2
-      have h4 := mul_lt_mul_of_pos_right hpa hL
-      linarith [h2, h4]
+  refine (triangle_ssubset_budgetSet_iff ha₁ ha₂ hL hp (by positivity)).trans ?_
+  -- the `x₁`-intercepts agree, so the `x₂`-intercepts decide
+  rw [mul_div_cancel_left₀ _ hp.ne']
+  simp only [le_refl, lt_irrefl, true_and, false_or, and_iff_right_of_imp le_of_lt]
+  rw [autarkyPrice]
+  field_simp
 
 /-- For a country (unit labor requirements `a₁, a₂ > 0`, labor endowment `L > 0`) and a positive
 world price, specializing in good 2 strictly enlarges the consumption set iff the world price is
@@ -152,62 +141,11 @@ theorem autarkySet_ssubset_specializeGood2Set_iff (c : Country) {p : ℝ} (hp : 
   have ha₁ : 0 < c.a₁ := c.a₁_pos
   have ha₂ : 0 < c.a₂ := c.a₂_pos
   have hL : 0 < c.L := c.L_pos
-  have ha₂ne : c.a₂ ≠ 0 := ne_of_gt ha₂
-  constructor
-  · intro h
-    rw [Set.ssubset_iff_subset_ne] at h
-    by_contra hcon
-    push Not at hcon
-    have hpa : c.a₁ ≤ p * c.a₂ := by
-      have hcon' : c.a₁ / c.a₂ ≤ p := hcon
-      exact (div_le_iff₀ ha₂).mp hcon'
-    have hsub : specializeGood2Set c p ⊆ autarkySet c := by
-      intro x hx
-      obtain ⟨hx1, hx2, hle⟩ := hx
-      refine ⟨hx1, hx2, ?_⟩
-      have hA : (p * x.1 + x.2) * c.a₂ ≤ c.L := by
-        have h := mul_le_mul_of_nonneg_right hle ha₂.le
-        have hrw : c.L / c.a₂ * c.a₂ = c.L := div_mul_cancel₀ _ ha₂ne
-        rwa [hrw] at h
-      have hB : 0 ≤ (p * c.a₂ - c.a₁) * x.1 := mul_nonneg (sub_nonneg.mpr hpa) hx1
-      linarith [hA, hB]
-    exact h.2 (Set.Subset.antisymm h.1 hsub)
-  · intro hprice
-    have hpa : p * c.a₂ < c.a₁ := by
-      have hprice' : p < c.a₁ / c.a₂ := hprice
-      exact (lt_div_iff₀ ha₂).mp hprice'
-    have hsubset : autarkySet c ⊆ specializeGood2Set c p := by
-      intro x hx
-      obtain ⟨hx1, hx2, hle⟩ := hx
-      refine ⟨hx1, hx2, ?_⟩
-      rw [le_div_iff₀ ha₂]
-      have hB : 0 ≤ (c.a₁ - p * c.a₂) * x.1 :=
-        mul_nonneg (le_of_lt (sub_pos.mpr hpa)) hx1
-      linarith [hle, hB]
-    refine (Set.ssubset_iff_of_subset hsubset).mpr ⟨((c.L / c.a₂) / p, 0), ?_, ?_⟩
-    · change 0 ≤ (c.L / c.a₂) / p ∧ (0:ℝ) ≤ 0 ∧
-        p * ((c.L / c.a₂) / p) + 0 ≤ c.L / c.a₂
-      refine ⟨le_of_lt (div_pos (div_pos hL ha₂) hp), le_rfl, ?_⟩
-      have hw1 : p * ((c.L / c.a₂) / p) = c.L / c.a₂ := mul_div_cancel₀ _ hp.ne'
-      rw [hw1, add_zero]
-    · intro hmem
-      obtain ⟨-, -, hle⟩ := hmem
-      have hle' : c.a₁ * ((c.L / c.a₂) / p) + c.a₂ * 0 ≤ c.L := hle
-      rw [mul_zero, add_zero] at hle'
-      have h2 := mul_le_mul_of_nonneg_right hle' hp.le
-      have hrw : c.a₁ * ((c.L / c.a₂) / p) * p = c.a₁ * (c.L / c.a₂) := by
-        calc c.a₁ * ((c.L / c.a₂) / p) * p
-            = c.a₁ * (((c.L / c.a₂) / p) * p) := by ring
-          _ = c.a₁ * (c.L / c.a₂) := by rw [div_mul_cancel₀ _ hp.ne']
-      rw [hrw] at h2
-      have h3 := mul_le_mul_of_nonneg_right h2 ha₂.le
-      have hrw2 : c.a₁ * (c.L / c.a₂) * c.a₂ = c.a₁ * c.L := by
-        calc c.a₁ * (c.L / c.a₂) * c.a₂
-            = c.a₁ * ((c.L / c.a₂) * c.a₂) := by ring
-          _ = c.a₁ * c.L := by rw [div_mul_cancel₀ _ ha₂ne]
-      rw [hrw2] at h3
-      have h5 := mul_lt_mul_of_pos_right hpa hL
-      linarith [h3, h5]
+  refine (triangle_ssubset_budgetSet_iff ha₁ ha₂ hL hp (by positivity)).trans ?_
+  -- the `x₂`-intercepts agree, so the `x₁`-intercepts decide
+  simp only [le_refl, lt_irrefl, and_true, or_false, and_iff_right_of_imp le_of_lt]
+  rw [autarkyPrice]
+  field_simp
 
 /-- **Potential mutual gains from Ricardian trade.** For two countries, each with positive unit
 labor requirements and a positive labor endowment: if the world price `p` satisfies

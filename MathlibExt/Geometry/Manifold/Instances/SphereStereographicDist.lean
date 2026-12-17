@@ -88,18 +88,21 @@ theorem norm_stereoInvFun_sub_pole_sq (hv : ‖v‖ = 1) (w : (ℝ ∙ v)ᗮ) :
   field_simp
   ring
 
+/-- For nonnegative reals `a, b` and any real `D`, if `a ^ 2 = b ^ 2 / D` then `a = b / √D`. -/
+private lemma eq_div_sqrt_of_sq_eq_sq_div {a b D : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (h : a ^ 2 = b ^ 2 / D) : a = b / √D := by
+  rw [← Real.sqrt_sq ha, h, Real.sqrt_div (sq_nonneg b), Real.sqrt_sq hb]
+
 /-- Distances under the inverse stereographic projection:
 `dist (σ⁻¹ u) (σ⁻¹ w) = 4 dist u w / √((‖u‖ ^ 2 + 4) (‖w‖ ^ 2 + 4))`. -/
 theorem dist_stereographic_symm (hv : ‖v‖ = 1) (u w : (ℝ ∙ v)ᗮ) :
     dist ((stereographic hv).symm u) ((stereographic hv).symm w) =
       4 * dist u w / √((‖u‖ ^ 2 + 4) * (‖w‖ ^ 2 + 4)) := by
-  have hD : 0 < (‖u‖ ^ 2 + 4) * (‖w‖ ^ 2 + 4) := by positivity
-  rw [Subtype.dist_eq, dist_eq_norm, dist_eq_norm, eq_div_iff (Real.sqrt_pos.2 hD).ne']
-  change ‖(stereoInvFun hv u : E) - stereoInvFun hv w‖ * _ = _
-  rw [← Real.sqrt_sq (norm_nonneg ((stereoInvFun hv u : E) - stereoInvFun hv w)),
-    norm_stereoInvFun_sub_stereoInvFun_sq, ← Real.sqrt_mul (by positivity),
-    div_mul_cancel₀ _ hD.ne',
-    show (16 : ℝ) * ‖u - w‖ ^ 2 = (4 * ‖u - w‖) ^ 2 by ring, Real.sqrt_sq (by positivity)]
+  rw [Subtype.dist_eq, dist_eq_norm, dist_eq_norm]
+  change ‖(stereoInvFun hv u : E) - stereoInvFun hv w‖ = _
+  refine eq_div_sqrt_of_sq_eq_sq_div (norm_nonneg _) (by positivity) ?_
+  rw [norm_stereoInvFun_sub_stereoInvFun_sq]
+  ring
 
 /-- The inverse stereographic projection is `1`-Lipschitz. -/
 theorem lipschitzWith_stereographic_symm (hv : ‖v‖ = 1) :
@@ -134,17 +137,10 @@ theorem dist_stereographic (hv : ‖v‖ = 1) {x y : sphere (0 : E) 1} (hx : (x 
     (hy : (y : E) ≠ v) :
     dist (stereographic hv x) (stereographic hv y) =
       2 * dist x y / √((1 - ⟪v, (x : E)⟫) * (1 - ⟪v, (y : E)⟫)) := by
-  have hpos : ∀ z : sphere (0 : E) 1, (z : E) ≠ v → 0 < 1 - ⟪v, (z : E)⟫ := fun z hz ↦ by
-    have : ⟪v, (z : E)⟫ < 1 :=
-      (inner_lt_one_iff_real_of_norm_eq_one hv (norm_eq_of_mem_sphere z)).2 (Ne.symm hz)
-    linarith
-  have hD := mul_pos (hpos x hx) (hpos y hy)
-  rw [Subtype.dist_eq, Subtype.dist_eq, dist_eq_norm, dist_eq_norm,
-    eq_div_iff (Real.sqrt_pos.2 hD).ne',
-    ← Real.sqrt_sq (norm_nonneg ((stereographic hv x : E) - stereographic hv y))]
-  rw [norm_stereographic_sub_sq hv hx hy, ← Real.sqrt_mul (by positivity),
-    div_mul_cancel₀ _ hD.ne', show (4 : ℝ) * ‖(x : E) - y‖ ^ 2 = (2 * ‖(x : E) - y‖) ^ 2 by ring,
-    Real.sqrt_sq (by positivity)]
+  rw [Subtype.dist_eq, Subtype.dist_eq, dist_eq_norm, dist_eq_norm]
+  refine eq_div_sqrt_of_sq_eq_sq_div (norm_nonneg _) (by positivity) ?_
+  rw [norm_stereographic_sub_sq hv hx hy]
+  ring
 
 /-- The norm of the stereographic projection of `x ≠ v`:
 `‖σ x‖ ^ 2 = 4 (1 + ⟪v, x⟫) / (1 - ⟪v, x⟫)`. -/

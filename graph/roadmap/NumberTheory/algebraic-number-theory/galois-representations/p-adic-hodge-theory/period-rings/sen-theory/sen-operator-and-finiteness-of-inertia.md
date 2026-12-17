@@ -11,6 +11,10 @@ Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discre
 - [Sen's theorem on the Lie algebra of the image](sen-lie-algebra-theorem.md), for Theorem 4.47 when $k$ is algebraically closed: $\Theta = 0$ if and only if the Lie algebra $\mathfrak{g}$ of $\rho(G_K)$ is $0$, together with the fact listed there that $\mathfrak{g} = 0$ exactly when the compact $p$-adic Lie group $\rho(G_K)$ has a trivial open subgroup, that is, is finite
 - [Sen's operator of a C-representation](sen-operator.md), for the passage to the general case, in which $G_K$ is replaced by $I_K$ and $K$ by the completion of $K^{\mathrm{ur}}$, whose residue field is algebraically closed and whose absolute Galois group is $I_K$; this uses that $\Theta$ does not change under that replacement, which Fontaine–Ouyang leave implicit and which follows from the characterization (4.17)
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by S. Sen, Invent. Math. 62 (1980), 89–116 (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),

@@ -37,6 +37,19 @@ namespace Reliability
 
 open MeasureTheory Set
 
+/-- If `P ω` implies `Q ω` for every `ω ∈ B`, then
+`μ {ω | P ω} ≤ μ {ω | Q ω} + μ Bᶜ`, for an arbitrary measure `μ`. -/
+private theorem measure_le_add_compl_of_imp {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) {P Q : Ω → Prop} (B : Set Ω)
+    (himp : ∀ ω : Ω, ω ∈ B → P ω → Q ω) :
+    μ {ω : Ω | P ω} ≤ μ {ω : Ω | Q ω} + μ Bᶜ := by
+  calc μ {ω : Ω | P ω}
+      ≤ μ ({ω : Ω | P ω} ∩ B) + μ ({ω : Ω | P ω} \ B) :=
+        measure_le_inter_add_sdiff μ {ω : Ω | P ω} B
+    _ ≤ μ {ω : Ω | Q ω} + μ Bᶜ :=
+        add_le_add (measure_mono fun ω hω => himp ω hω.2 hω.1)
+          (measure_mono fun ω hω => hω.2)
+
 /-- Distribution-free error bracket, upper side: if `|g - L| ≤ delta` on
 an event `B`, then `P (g ≤ 0) ≤ P (L ≤ delta) + P (Bᶜ)`, with no
 measurability or distribution assumption. -/
@@ -44,21 +57,9 @@ theorem measure_failure_bracket_upper {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (g L : Ω → ℝ) (B : Set Ω) (delta : ℝ)
     (h : ∀ ω : Ω, ω ∈ B → |g ω - L ω| ≤ delta) :
     μ {ω : Ω | g ω ≤ 0} ≤ μ {ω : Ω | L ω ≤ delta} + μ Bᶜ := by
-  calc μ {ω : Ω | g ω ≤ 0}
-      ≤ μ ({ω : Ω | L ω ≤ delta} ∪ Bᶜ) := by
-        apply measure_mono
-        intro ω hω
-        simp only [Set.mem_ofPred_eq] at hω
-        by_cases hB : ω ∈ B
-        · have habs := h ω hB
-          rw [abs_le] at habs
-          simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_compl_iff]
-          left
-          linarith [habs.1, habs.2]
-        · simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_compl_iff]
-          right
-          exact hB
-    _ ≤ μ {ω : Ω | L ω ≤ delta} + μ Bᶜ := measure_union_le _ _
+  refine measure_le_add_compl_of_imp μ B fun ω hB hg => ?_
+  have habs := abs_le.mp (h ω hB)
+  linarith [habs.1]
 
 /-- Distribution-free error bracket, lower side: under the same premise,
 `P (L ≤ -delta) ≤ P (g ≤ 0) + P (Bᶜ)`. -/
@@ -66,21 +67,9 @@ theorem measure_failure_bracket_lower {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (g L : Ω → ℝ) (B : Set Ω) (delta : ℝ)
     (h : ∀ ω : Ω, ω ∈ B → |g ω - L ω| ≤ delta) :
     μ {ω : Ω | L ω ≤ -delta} ≤ μ {ω : Ω | g ω ≤ 0} + μ Bᶜ := by
-  calc μ {ω : Ω | L ω ≤ -delta}
-      ≤ μ ({ω : Ω | g ω ≤ 0} ∪ Bᶜ) := by
-        apply measure_mono
-        intro ω hω
-        simp only [Set.mem_ofPred_eq] at hω
-        by_cases hB : ω ∈ B
-        · have habs := h ω hB
-          rw [abs_le] at habs
-          simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_compl_iff]
-          left
-          linarith [habs.1, habs.2]
-        · simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_compl_iff]
-          right
-          exact hB
-    _ ≤ μ {ω : Ω | g ω ≤ 0} + μ Bᶜ := measure_union_le _ _
+  refine measure_le_add_compl_of_imp μ B fun ω hB hL => ?_
+  have habs := abs_le.mp (h ω hB)
+  linarith [habs.2]
 /-- The bracket in subtracted form, for an arbitrary measure:
 `μ (L ≤ -delta) - μ Bᶜ ≤ μ (g ≤ 0) ≤ μ (L ≤ delta) + μ Bᶜ` in `ℝ≥0∞`
 truncated subtraction. -/

@@ -461,19 +461,8 @@ theorem ucBase1_notper2 : ¬ Function.IsPeriodicPt (dartNextSub unitCell) 2 ucBa
   have hd := congrArg Dart.dir h2; rw [ucDart3_dir, ucDart1_dir] at hd
   have := congrFun hd 1; simp at this
 
-theorem ucBase1_orbitPeriod : dartOrbitPeriod unitCell ucBase1 = 4 := by
-  unfold dartOrbitPeriod
-  have hdvd : Function.minimalPeriod (dartNextSub unitCell) ucBase1 ∣ 4 :=
-    Function.isPeriodicPt_iff_minimalPeriod_dvd.mp ucBase1_period4
-  have hper := Function.isPeriodicPt_minimalPeriod (dartNextSub unitCell) ucBase1
-  set m := Function.minimalPeriod (dartNextSub unitCell) ucBase1 with hm
-  have hmem : m = 1 ∨ m = 2 ∨ m = 4 := by
-    have hle := Nat.le_of_dvd (by norm_num) hdvd; interval_cases m <;> omega
-  rcases hmem with h | h | h
-  · rw [h] at hper; rw [Function.IsPeriodicPt, iterate_one] at hper
-    exact absurd hper ucBase1_notfix
-  · rw [h] at hper; exact absurd hper ucBase1_notper2
-  · exact h
+theorem ucBase1_orbitPeriod : dartOrbitPeriod unitCell ucBase1 = 4 :=
+  minimalPeriod_eq_prime_pow (p := 2) (k := 1) ucBase1_notper2 ucBase1_period4
 
 theorem ucBase2_period4 : Function.IsPeriodicPt (dartNextSub unitCell) 4 ucBase2 := by
   unfold Function.IsPeriodicPt Function.IsFixedPt
@@ -495,19 +484,8 @@ theorem ucBase2_notper2 : ¬ Function.IsPeriodicPt (dartNextSub unitCell) 2 ucBa
   have hd := congrArg Dart.dir h2; rw [ucDart0_dir, ucDart2_dir] at hd
   have := congrFun hd 0; simp at this
 
-theorem ucBase2_orbitPeriod : dartOrbitPeriod unitCell ucBase2 = 4 := by
-  unfold dartOrbitPeriod
-  have hdvd : Function.minimalPeriod (dartNextSub unitCell) ucBase2 ∣ 4 :=
-    Function.isPeriodicPt_iff_minimalPeriod_dvd.mp ucBase2_period4
-  have hper := Function.isPeriodicPt_minimalPeriod (dartNextSub unitCell) ucBase2
-  set m := Function.minimalPeriod (dartNextSub unitCell) ucBase2 with hm
-  have hmem : m = 1 ∨ m = 2 ∨ m = 4 := by
-    have hle := Nat.le_of_dvd (by norm_num) hdvd; interval_cases m <;> omega
-  rcases hmem with h | h | h
-  · rw [h] at hper; rw [Function.IsPeriodicPt, iterate_one] at hper
-    exact absurd hper ucBase2_notfix
-  · rw [h] at hper; exact absurd hper ucBase2_notper2
-  · exact h
+theorem ucBase2_orbitPeriod : dartOrbitPeriod unitCell ucBase2 = 4 :=
+  minimalPeriod_eq_prime_pow (p := 2) (k := 1) ucBase2_notper2 ucBase2_period4
 
 theorem ucBase3_period4 : Function.IsPeriodicPt (dartNextSub unitCell) 4 ucBase3 := by
   unfold Function.IsPeriodicPt Function.IsFixedPt
@@ -529,19 +507,8 @@ theorem ucBase3_notper2 : ¬ Function.IsPeriodicPt (dartNextSub unitCell) 2 ucBa
   have hd := congrArg Dart.dir h2; rw [ucDart1_dir, ucDart3_dir] at hd
   have := congrFun hd 1; simp at this
 
-theorem ucBase3_orbitPeriod : dartOrbitPeriod unitCell ucBase3 = 4 := by
-  unfold dartOrbitPeriod
-  have hdvd : Function.minimalPeriod (dartNextSub unitCell) ucBase3 ∣ 4 :=
-    Function.isPeriodicPt_iff_minimalPeriod_dvd.mp ucBase3_period4
-  have hper := Function.isPeriodicPt_minimalPeriod (dartNextSub unitCell) ucBase3
-  set m := Function.minimalPeriod (dartNextSub unitCell) ucBase3 with hm
-  have hmem : m = 1 ∨ m = 2 ∨ m = 4 := by
-    have hle := Nat.le_of_dvd (by norm_num) hdvd; interval_cases m <;> omega
-  rcases hmem with h | h | h
-  · rw [h] at hper; rw [Function.IsPeriodicPt, iterate_one] at hper
-    exact absurd hper ucBase3_notfix
-  · rw [h] at hper; exact absurd hper ucBase3_notper2
-  · exact h
+theorem ucBase3_orbitPeriod : dartOrbitPeriod unitCell ucBase3 = 4 :=
+  minimalPeriod_eq_prime_pow (p := 2) (k := 1) ucBase3_notper2 ucBase3_period4
 
 theorem ucBase1_totalTurnZ : totalTurnZ unitCell ucDart1 4 = -4 := by
   apply totalTurnZ_four_of_all_left
@@ -603,19 +570,9 @@ theorem singleton_boundaryDart_tail (v : Site 2) (e : Dart)
 theorem singleton_boundaryDart_dir (v : Site 2) (e : Dart)
     (_he : IsBoundaryDart ({v} : Set (Site 2)) e) :
     e.dir = ![1, 0] ∨ e.dir = ![-1, 0] ∨ e.dir = ![0, 1] ∨ e.dir = ![0, -1] := by
-  have hadj := e.adj
-  rw [hypercubicLattice_adj, Fin.sum_univ_two] at hadj
-  have key : ((e.dir 0).natAbs = 1 ∧ (e.dir 1).natAbs = 0) ∨
-             ((e.dir 0).natAbs = 0 ∧ (e.dir 1).natAbs = 1) := by
-    have hd : e.dir = e.head - e.tail := rfl
-    rw [hd]; simp only [Pi.sub_apply]; omega
-  rcases key with ⟨h0, h1⟩ | ⟨h0, h1⟩
-  · rcases Int.natAbs_eq_iff.mp h0 with h | h
-    · left; funext i; fin_cases i <;> simp_all [Dart.dir]
-    · right; left; funext i; fin_cases i <;> simp_all [Dart.dir]
-  · rcases Int.natAbs_eq_iff.mp h1 with h | h
-    · right; right; left; funext i; fin_cases i <;> simp_all [Dart.dir]
-    · right; right; right; funext i; fin_cases i <;> simp_all [Dart.dir]
+  have hd : e.dir = e.head - e.tail := rfl
+  rcases adj_neighbor_cases e.head e.tail e.adj.symm with h | h | h | h <;>
+    rw [hd, h, add_sub_cancel_left] <;> simp
 
 /-- The boundary darts of a single cell `{v}` are the translates by `v` of the four boundary darts
 of the unit cell. -/
