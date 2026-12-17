@@ -16,7 +16,7 @@ For a commutative ring $A$ with identity, write $N$ for the set of elements with
 
 ## Expansion
 
-A proof needs [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md) (Altman–Kleiman, Corollary (2.31), p. 10).
+A proof needs [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../../commutative-rings/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md) (Altman–Kleiman, Corollary (2.31), p. 10).
 
 ## Remarks
 

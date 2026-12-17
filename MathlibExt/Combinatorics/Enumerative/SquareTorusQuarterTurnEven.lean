@@ -61,7 +61,7 @@ private theorem period_pos {A : Type*} [Finite A] (f : Equiv.Perm A) (q : Orbit 
   apply IsPeriodicPt.minimalPeriod_pos (orderOf_pos f)
   simp [IsPeriodicPt, IsFixedPt, ← Equiv.Perm.coe_pow, pow_orderOf_eq_one]
 
-private theorem period_pow {A : Type*} [Finite A] (f : Equiv.Perm A) (q : Orbit f) (m : ℕ) :
+private theorem period_pow {A : Type*} (f : Equiv.Perm A) (q : Orbit f) (m : ℕ) :
     (f ^ (m % period f q)) q.out = (f ^ m) q.out := by
   simp only [Equiv.Perm.coe_pow, period, iterate_mod_minimalPeriod_eq]
 
