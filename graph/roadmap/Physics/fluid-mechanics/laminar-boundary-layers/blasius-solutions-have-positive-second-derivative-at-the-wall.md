@@ -22,7 +22,10 @@ None.
 ## Proof depends on
 
 - [Picard–Lindelöf theorem with an explicit existence interval](../../../Analysis/ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md): uniqueness for the first-order system satisfied by $(f, f', f'')$, which gives item 1 because the zero function solves the problem.
-- [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): $f''(\eta) \exp\big(\frac12 \int_0^\eta f\big)$ has derivative zero, so $f''(\eta)$ has the sign of $f''(0)$.
+- [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): the derivative of $\eta \mapsto \frac12 \int_0^\eta f$, which is $\frac12 f(\eta)$.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the derivative of $E(\eta) = \exp\big(\frac12 \int_0^\eta f\big)$, which is $\frac12 f(\eta) E(\eta)$, the real exponential being its own derivative (`Real.hasDerivAt_exp` in Mathlib); at the origin in its form for derivatives within $[0, T)$ (`HasDerivWithinAt.comp`).
+- [Derivative of a product of functions with values in a normed algebra](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): $f'' E$ has derivative $\big(f''' + \frac12 f f''\big) E = 0$ (at the origin within $[0, T)$, `HasDerivWithinAt.mul` in Mathlib).
+- [Zero derivative within a closed interval gives a constant function](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): $f'' E$ is constant on each $[0, \eta]$ with $\eta < T$, so $f''(\eta) = f''(0)/E(\eta)$ has the sign of $f''(0)$.
 - [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): the signs of $f'$ and $f$ in item 2 and in the consequence.
 
 ## Sources
