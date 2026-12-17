@@ -12,9 +12,9 @@ $$\limsup_{t \to T^{*}} \|f(\cdot,t)\|_{L^p(\Omega)} = +\infty \quad\text{and}\q
 
 for some finite $T^{*}$, $T^{**}$ and every $p \ge 1$.
 
-**Theorem 3.2 (blow-up driven by releases).** If $\mu > 0$, then for every positive initial datum there is a threshold $\mu^{*}$ such that for every $\mu > \mu^{*}$ the solution blows up in finite time in the same sense, for every $p \ge 1$.
+**Theorem 3.2 (blow-up driven by releases).** If $\mu > 0$, the source states that for every positive initial datum there is a threshold $\mu^{*}$ such that for every $\mu > \mu^{*}$ the solution blows up in finite time in the same sense, for every $p \ge 1$; the male half fails: for spatially constant positive initial data the solution is spatially constant and $\|m(\cdot,t)\|_{L^p}$ stays bounded up to every finite time.
 
-**Corollaries 1 and 2.** The same two statements hold for the original four-compartment spatial model that also tracks released YY females $r$ (with $\partial_t r = \Delta r + \mu - \delta r$ and supermales produced by matings with $r$).
+**Corollaries 1 and 2.** The source states the same two statements for the original four-compartment spatial model that also tracks released YY females $r$ (with $\partial_t r = \Delta r + \mu - \delta r$ and supermales produced by matings with $r$).
 
 The thresholds obtained in the proofs are not claimed to be sharp; numerical experiments in the source suggest that much smaller initial data or release rates already give negative male densities or blow-up.
 

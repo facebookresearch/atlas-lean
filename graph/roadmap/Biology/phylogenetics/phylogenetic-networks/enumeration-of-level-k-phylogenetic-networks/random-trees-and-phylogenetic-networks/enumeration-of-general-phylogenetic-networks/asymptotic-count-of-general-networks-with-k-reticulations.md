@@ -16,7 +16,7 @@ These are the same leading terms as for tree-child networks with $k$ reticulatio
 
 ## Remarks
 
-The source's claims beyond the statement above. "The result reveals that the first and second order asymptotics are the same as the once for vertex-labeled tree-child networks (see [13])." (Mansouri, arXiv:2005.14547, Section 1, after Theorem 1.)
+The source's claims beyond the statement above. By the result, the first- and second-order asymptotics coincide with those for vertex-labeled tree-child networks (see [13]) (Mansouri, arXiv:2005.14547, Section 1, after Theorem 1).
 
 ## Expansion
 

@@ -22,4 +22,4 @@ Existence is [Complex representations of a finite group admit a unitary structur
 ## Sources
 
 - E. Kowalski, [*Representation theory*](https://people.math.ethz.ch/~kowalski/representation-theory.pdf), version of 17 February 2017, Definition 2.2.5(1), p. 21 (irreducibility); proof of Proposition 3.4.17, p. 121 (the positive scalar operator $\Phi^*\Phi$); Exercise 3.4.20, p. 121 (poses the invariant-inner-product formulation); Proposition 6.2.1 and its proof, pp. 252–253 (uniqueness for irreducibles, including finite groups).
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §3.6, Theorem 3.11, second sentence and proof, p. 39.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §3.6, Theorem 3.11, second sentence and proof, p. 39. (not read; unverified)

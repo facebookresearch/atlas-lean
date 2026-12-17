@@ -63,11 +63,10 @@ theorem decay_hasDerivAt (lam N0 t : ℝ) :
   rw [MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_bolus]
   ring
 
-set_option linter.unusedVariables false in
-/-- For `λ > 0` and `N0 > 0`, at the half-life `log 2 / λ`, half the initial inventory
+/-- For `λ > 0`, at the half-life `log 2 / λ`, half the initial inventory
 remains. This is `CompartmentKinetics.amount_bolus_add_halfLife` at time zero, via
 `CompartmentKinetics.amount_bolus`. -/
-theorem decay_halfLife_value (lam N0 : ℝ) (hlam : 0 < lam) (hN0 : 0 < N0) :
+theorem decay_halfLife_value (lam N0 : ℝ) (hlam : 0 < lam) :
     N0 * Real.exp (-lam * (Real.log 2 / lam)) = N0 / 2 := by
   have h := MathlibExt.Biology.Biophysics.CompartmentKinetics.amount_bolus_add_halfLife
     (ne_of_gt hlam) N0 (0 : ℝ)
