@@ -28,6 +28,8 @@ The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-sp
 - [Chromatic fracture square](chromatic-fracture-square.md)
 - [The chromatic convergence theorem](chromatic-convergence.md)
 - [The Adams–Novikov spectral sequence](adams-novikov-spectral-sequence.md)
+- [$E_*$-Adams resolution](e-star-adams-resolution.md)
+- [The $E_2$-term of the Adams spectral sequence](adams-spectral-sequence-e2-term.md)
 - [Examples: the Moore spectrum and elliptic height](chromatic-examples.md)
 
 - [Chromatic descent, Lubin–Tate realization, and telescopes](chromatic-descent-and-telescopes/README.md)
