@@ -21,3 +21,7 @@ Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-cate
 - [Lekili–Polishchuk wrapped HMS for punctured surfaces and nodal stacky curves](lekili-polishchuk-hms-for-punctured-surfaces-and-nodal-curves.md)
 - [Bocklandt's noncommutative mirror symmetry for punctured surfaces via dimers](bocklandt-noncommutative-hms-for-punctured-surfaces-via-dimers.md)
 - [Sheridan's homological mirror symmetry for Calabi–Yau hypersurfaces](sheridan-hms-for-calabi-yau-hypersurfaces-via-pair-of-pants.md)
+- [The cotangent-neighborhood setup for Sheridan’s pair-of-pants sphere](pair-of-pants-cotangent-setup.md)
+- [The perturbing gradient crosses each real coordinate wall positively](pair-of-pants-positive-gradient.md)
+- [Divisor avoidance for a cotangent graph over the sphere](pair-of-pants-divisor-avoidance.md)
+- [Sheridan’s exact immersed sphere in the pair of pants](pair-of-pants-exact-sphere.md)
