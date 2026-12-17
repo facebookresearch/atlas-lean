@@ -16,8 +16,10 @@ import Mathlib.Tactic.FinCases
 # Tests for finite DAGs
 
 The examples check the directed path and the directed 3-cycle, the empty and edgeless
-digraphs, parents, rooted trees and subgraphs of DAGs, and the undirected acyclicity
-criterion.
+digraphs, parents, rooted trees and subgraphs of DAGs, the undirected acyclicity
+criterion, and directed cycles of digraphs that are not acyclic: the directed cycle found in the
+directed 3-cycle runs through all three vertices, and the one found in a digraph whose only edge
+is a loop is that loop.
 -/
 
 @[expose] public section
@@ -156,6 +158,44 @@ example : ¬ diamond.IsRootedTree 0 := by
 example : (⊥ : Digraph (Fin 3)).IsAcyclic :=
   isAcyclic_of_le (G := path3) (fun _u _v h => h.elim) path3_isAcyclic
 
+/-- A directed cycle of the directed 3-cycle runs through all three vertices. -/
+example : ∃ c : List (Fin 3), c.length = 3 ∧ c.Nodup ∧ ∀ v ∈ c, cycle3.Adj v (c.formPerm v) := by
+  obtain ⟨c, hne, hnd, hc⟩ := cycle3.exists_cycle_of_not_isAcyclic not_isAcyclic_cycle3
+  refine ⟨c, le_antisymm ?_ ?_, hnd, hc⟩
+  · simpa using hnd.length_le_card
+  · have hsucc : ∀ v ∈ c, v + 1 ∈ c := fun v hv => by
+      have h : c.formPerm v = v + 1 := hc v hv
+      rw [← h]
+      exact List.formPerm_apply_mem_of_mem hv
+    obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil c hne
+    have hall : ∀ w : Fin 3, w ∈ c := fun w => by
+      have key : ∀ v w : Fin 3, w = v ∨ w = v + 1 ∨ w = v + 1 + 1 := by decide
+      rcases key v w with rfl | rfl | rfl
+      · exact hv
+      · exact hsucc v hv
+      · exact hsucc _ (hsucc v hv)
+    have h := List.toFinset_card_le c
+    rw [Finset.eq_univ_of_forall fun w => List.mem_toFinset.2 (hall w)] at h
+    simpa using h
+
+/-- The digraph on `Fin 2` whose only edge is a loop at `0`. -/
+def loop0 : Digraph (Fin 2) where
+  Adj i j := i = 0 ∧ j = 0
+
+/-- Its directed cycle is the loop `[0]`. -/
+example : ∃ c : List (Fin 2), c = [0] ∧ ∀ v ∈ c, loop0.Adj v (c.formPerm v) := by
+  obtain ⟨c, hne, hnd, hc⟩ :=
+    loop0.exists_cycle_of_not_isAcyclic fun h => h 0 (Relation.TransGen.single ⟨rfl, rfl⟩)
+  refine ⟨c, ?_, hc⟩
+  have h0 : ∀ v ∈ c, v = 0 := fun v hv => (hc v hv).1
+  obtain ⟨a, l, rfl⟩ := List.exists_cons_of_ne_nil hne
+  rw [h0 a List.mem_cons_self]
+  cases l with
+  | nil => rfl
+  | cons b l =>
+    have hab : a = b := (h0 a List.mem_cons_self).trans (h0 b (by simp)).symm
+    exact absurd (hab ▸ List.mem_cons_self) (List.nodup_cons.1 hnd).1
+
 #print axioms Digraph.isAcyclic_iff_wellFounded
 #print axioms Digraph.IsAcyclic.exists_isTopologicalOrder
 #print axioms Digraph.isAcyclic_iff_exists_isTopologicalOrder
@@ -163,5 +203,6 @@ example : (⊥ : Digraph (Fin 3)).IsAcyclic :=
 #print axioms Digraph.mem_parentsOf
 #print axioms Digraph.isAcyclic_of_le
 #print axioms Digraph.cycle3_not_isTopologicalOrder
+#print axioms Digraph.exists_cycle_of_not_isAcyclic
 
 end MathlibExtTest.Combinatorics.FiniteDAG

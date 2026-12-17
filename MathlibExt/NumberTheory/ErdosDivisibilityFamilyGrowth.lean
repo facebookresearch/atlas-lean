@@ -231,16 +231,18 @@ private lemma upper_mem_basis_of_prime {n p : ℕ} (hp : p.Prime) (hpn : p ≤ n
     p ∈ upper_basis n :=
   mem_union_left _ (mem_union_left _ (mem_union_right _ (Nat.mem_primesLE.mpr ⟨hpn, hp⟩)))
 
-private lemma upper_le_floor_cbrt {n p : ℕ} (hp : p ^ 3 ≤ n) :
-    p ≤ ⌊(n : ℝ) ^ ((1 : ℝ) / 3)⌋₊ := by
+/-- If `u ^ k ≤ n ^ j` with `k ≠ 0`, then `u ≤ ⌊n ^ e⌋₊` for any real `e` with `e * k = j`. -/
+private lemma le_floor_rpow_of_pow_le {n u j k : ℕ} {e : ℝ} (hk : k ≠ 0) (he : e * k = j)
+    (h : u ^ k ≤ n ^ j) : u ≤ ⌊(n : ℝ) ^ e⌋₊ := by
   apply Nat.le_floor
-  by_contra h
-  rw [not_le] at h
-  have h3 : ((n : ℝ) ^ ((1 : ℝ) / 3)) ^ 3 < (p : ℝ) ^ 3 :=
-    pow_lt_pow_left₀ h (by positivity) (by norm_num)
-  rw [cbrt_pow_three] at h3
-  have : (n : ℝ) < ((p ^ 3 : ℕ) : ℝ) := by push_cast; exact h3
-  exact absurd hp (not_le.mpr (by exact_mod_cast this))
+  refine le_of_pow_le_pow_left₀ hk (by positivity) ?_
+  rw [← Real.rpow_natCast ((n : ℝ) ^ e), ← Real.rpow_mul (Nat.cast_nonneg n), he,
+    Real.rpow_natCast]
+  exact_mod_cast h
+
+private lemma upper_le_floor_cbrt {n p : ℕ} (hp : p ^ 3 ≤ n) :
+    p ≤ ⌊(n : ℝ) ^ ((1 : ℝ) / 3)⌋₊ :=
+  le_floor_rpow_of_pow_le (j := 1) (k := 3) three_ne_zero (by norm_num) (by simpa using hp)
 
 private lemma upper_mul_mem_basis_of_cube_le {n p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hp3 : p ^ 3 ≤ n) (hq3 : q ^ 3 ≤ n) : p * q ∈ upper_basis n := by
@@ -456,17 +458,7 @@ private lemma upper_card_smallSet_le (n : ℕ) :
   have hsub : upper_smallSet n ⊆ Icc 1 ⌊(n : ℝ) ^ ((3 : ℝ) / 5)⌋₊ := by
     intro u hu
     simp only [upper_smallSet, mem_filter, mem_Icc] at hu
-    refine mem_Icc.mpr ⟨hu.1.1, Nat.le_floor ?_⟩
-    by_contra h
-    rw [not_le] at h
-    have h5 : ((n : ℝ) ^ ((3 : ℝ) / 5)) ^ 5 < (u : ℝ) ^ 5 :=
-      pow_lt_pow_left₀ h (by positivity) (by norm_num)
-    have hc : ((n : ℝ) ^ ((3 : ℝ) / 5)) ^ 5 = (n : ℝ) ^ 3 := by
-      rw [← Real.rpow_natCast, ← Real.rpow_mul (Nat.cast_nonneg n)]
-      norm_num
-    rw [hc] at h5
-    have : ((n ^ 3 : ℕ) : ℝ) < ((u ^ 5 : ℕ) : ℝ) := by push_cast; exact h5
-    exact absurd hu.2 (not_le.mpr (by exact_mod_cast this))
+    exact mem_Icc.mpr ⟨hu.1.1, le_floor_rpow_of_pow_le (by norm_num) (by norm_num) hu.2⟩
   have h1 := card_le_card hsub
   rw [Nat.card_Icc, Nat.add_sub_cancel] at h1
   calc ((upper_smallSet n).card : ℝ) ≤ (⌊(n : ℝ) ^ ((3 : ℝ) / 5)⌋₊ : ℝ) := by exact_mod_cast h1

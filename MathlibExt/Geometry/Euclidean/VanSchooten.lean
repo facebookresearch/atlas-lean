@@ -70,7 +70,7 @@ private lemma perp_eq_zero_of_norm_eq {w u v : EuclideanSpace ℝ (Fin 2)} {s : 
       + (u.ofLp 0 * v.ofLp 0 + u.ofLp 1 * v.ofLp 1) ^ 2
       = ((u.ofLp 0) ^ 2 + (u.ofLp 1) ^ 2) * ((v.ofLp 0) ^ 2 + (v.ofLp 1) ^ 2) := by
     ring
-  set det := u.ofLp 0 * v.ofLp 1 - u.ofLp 1 * v.ofLp 0 with hdet
+  set det := u.ofLp 0 * v.ofLp 1 - u.ofLp 1 * v.ofLp 0
   have hdet_sq : det ^ 2 = 3 * s ^ 4 / 4 := by
     rw [huvc, husq, hvsq] at hlag
     linear_combination hlag
@@ -79,26 +79,17 @@ private lemma perp_eq_zero_of_norm_eq {w u v : EuclideanSpace ℝ (Fin 2)} {s : 
     rw [hzero] at hdet_sq
     have hs4 : (0 : ℝ) < s ^ 4 := pow_pos hs 4
     nlinarith
-  have hSx : w.ofLp 0 = 0 := by
-    have hmem : w.ofLp 0 * (u.ofLp 0 * v.ofLp 1 - u.ofLp 1 * v.ofLp 0) = 0 := by
-      linear_combination (v.ofLp 1) * horth1 - (u.ofLp 1) * horth2
-    rw [← hdet] at hmem
-    rcases mul_eq_zero.mp hmem with h | h
-    · exact h
-    · exact absurd h hdet_ne
-  have hSy : w.ofLp 1 = 0 := by
-    have hmem : w.ofLp 1 * (u.ofLp 0 * v.ofLp 1 - u.ofLp 1 * v.ofLp 0) = 0 := by
-      linear_combination (-(v.ofLp 0)) * horth1 + (u.ofLp 0) * horth2
-    rw [← hdet] at hmem
-    rcases mul_eq_zero.mp hmem with h | h
-    · exact h
-    · exact absurd h hdet_ne
-  have h60 : ‖w‖ ^ 2 = 0 := by
-    have h := norm_sq_coord_eq w
-    rw [hSx, hSy] at h
-    simpa using h
-  have h70 : ‖w‖ = 0 := (pow_eq_zero_iff (by norm_num : (2 : ℕ) ≠ 0)).mp h60
-  exact norm_eq_zero.mp h70
+  let M : Matrix (Fin 2) (Fin 2) ℝ := !![u.ofLp 0, u.ofLp 1; v.ofLp 0, v.ofLp 1]
+  have hM : IsUnit M := by
+    rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two_of]
+    exact hdet_ne.isUnit
+  have hMw : M.mulVec w.ofLp = 0 := by
+    ext i
+    fin_cases i <;> simp [M, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+    · linear_combination horth1
+    · linear_combination horth2
+  have hw : w.ofLp = 0 := Matrix.mulVec_injective_of_isUnit hM (hMw.trans M.mulVec_zero.symm)
+  exact (WithLp.ofLp_eq_zero 2).mp hw
 
 private lemma centroid_eq_zero {a b c : EuclideanSpace ℝ (Fin 2)} {r s : ℝ}
     (ha : ‖a‖ = r) (hb : ‖b‖ = r) (hc : ‖c‖ = r)
@@ -128,6 +119,14 @@ private lemma centroid_eq_zero {a b c : EuclideanSpace ℝ (Fin 2)} {r s : ℝ}
     rw [e, e2, norm_neg]
     exact hca
   exact perp_eq_zero_of_norm_eq h1 h2 hab hbc huv hs
+
+/-- If $x$ and $c$ have the same norm and $\|x - p\| < \|c - p\|$, then
+$\langle p, c\rangle < \langle p, x\rangle$. -/
+private lemma inner_lt_inner_of_norm_sub_lt {p x c : EuclideanSpace ℝ (Fin 2)}
+    (hxc : ‖x‖ = ‖c‖) (h : ‖x - p‖ < ‖c - p‖) : inner ℝ p c < inner ℝ p x := by
+  have hsq := pow_lt_pow_left₀ h (norm_nonneg _) two_ne_zero
+  rw [norm_sub_sq_real, norm_sub_sq_real, hxc, real_inner_comm p x, real_inner_comm p c] at hsq
+  linarith
 
 /-- **Van Schooten's theorem.** Let $A$, $B$, $C$, $P$ and $O$ be points of the Euclidean plane
 $\mathbb{R}^2$ and let $r > 0$. Suppose that $AB = BC = CA$, that $A$, $B$, $C$ and $P$ lie
@@ -286,39 +285,10 @@ theorem vanSchooten_general (A B C P O : EuclideanSpace ℝ (Fin 2)) (r : ℝ) (
     rw [norm_sub_sq_real, hpnorm, hbnorm]
   have hZ2 : ‖p - c‖ ^ 2 = r ^ 2 - 2 * inner ℝ p c + r ^ 2 := by
     rw [norm_sub_sq_real, hpnorm, hcnorm]
-  have hCa2 : ‖c - p‖ ^ 2 = r ^ 2 - 2 * inner ℝ c p + r ^ 2 := by
-    rw [norm_sub_sq_real, hcnorm, hpnorm]
-  have hAa2 : ‖a - p‖ ^ 2 = r ^ 2 - 2 * inner ℝ a p + r ^ 2 := by
-    rw [norm_sub_sq_real, hanorm, hpnorm]
-  have hBa2 : ‖b - p‖ ^ 2 = r ^ 2 - 2 * inner ℝ b p + r ^ 2 := by
-    rw [norm_sub_sq_real, hbnorm, hpnorm]
-  have hXpos : 0 < ‖c - p‖ := (norm_nonneg _).trans_lt h1n
-  have hsq1 : ‖c - p‖ ^ 2 > ‖a - p‖ ^ 2 := by
-    have hgt : 0 < ‖c - p‖ - ‖a - p‖ := by linarith [h1n]
-    have hnn := norm_nonneg (a - p)
-    have hsum : 0 < ‖c - p‖ + ‖a - p‖ := by linarith [hXpos]
-    have hmul := mul_pos hgt hsum
-    have e : (‖c - p‖ - ‖a - p‖) * (‖c - p‖ + ‖a - p‖)
-        = ‖c - p‖ ^ 2 - ‖a - p‖ ^ 2 := by ring
-    rw [e] at hmul
-    linarith [hmul]
-  have hsq2 : ‖c - p‖ ^ 2 > ‖b - p‖ ^ 2 := by
-    have hgt : 0 < ‖c - p‖ - ‖b - p‖ := by linarith [h2n]
-    have hnn := norm_nonneg (b - p)
-    have hsum : 0 < ‖c - p‖ + ‖b - p‖ := by linarith [hXpos]
-    have hmul := mul_pos hgt hsum
-    have e : (‖c - p‖ - ‖b - p‖) * (‖c - p‖ + ‖b - p‖)
-        = ‖c - p‖ ^ 2 - ‖b - p‖ ^ 2 := by ring
-    rw [e] at hmul
-    linarith [hmul]
-  have hPU : inner ℝ p a > inner ℝ p c := by
-    have cpu : inner ℝ c p = inner ℝ p c := real_inner_comm p c
-    have apu : inner ℝ a p = inner ℝ p a := real_inner_comm p a
-    linarith [hsq1, hCa2, hAa2]
-  have hPV : inner ℝ p b > inner ℝ p c := by
-    have cpu : inner ℝ c p = inner ℝ p c := real_inner_comm p c
-    have bpu : inner ℝ b p = inner ℝ p b := real_inner_comm p b
-    linarith [hsq2, hCa2, hBa2]
+  have hPU : inner ℝ p a > inner ℝ p c :=
+    inner_lt_inner_of_norm_sub_lt (hanorm.trans hcnorm.symm) h1n
+  have hPV : inner ℝ p b > inner ℝ p c :=
+    inner_lt_inner_of_norm_sub_lt (hbnorm.trans hcnorm.symm) h2n
   have hsum : inner ℝ p a + inner ℝ p b + inner ℝ p c = 0 := by
     rw [← inner_add_right, ← inner_add_right, hcent]
     exact inner_zero_right p

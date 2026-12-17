@@ -83,15 +83,7 @@ private theorem iIndep_comap_eval {S : Type*} [MeasurableSpace S]
 private theorem measurableSet_cylinderEvents_cylinder {S : Type*} [MeasurableSpace S]
     (J : Finset ℕ) (Tset : Set (∀ _ : ↥J, S)) (hTset : MeasurableSet Tset) :
     MeasurableSet[cylinderEvents (↑J : Set ℕ)] (cylinder (α := fun _ : ℕ => S) J Tset) := by
-  have hrestr : Measurable[cylinderEvents (↑J : Set ℕ)]
-      (fun ω : ℕ → S => fun i : ↥J => ω ↑i) := by
-    rw [@measurable_pi_iff]
-    intro i
-    exact measurable_cylinderEvent_apply (Finset.mem_coe.mpr i.2)
-  have heq : cylinder (α := fun _ : ℕ => S) J Tset =
-      (fun ω : ℕ → S => fun i : ↥J => ω ↑i) ⁻¹' Tset := rfl
-  rw [heq]
-  exact hrestr hTset
+  exact measurable_restrict_cylinderEvents (X := fun _ : ℕ => S) (↑J : Set ℕ) hTset
 
 /-- The preimage of a cylinder over `J` under a coordinate permutation is measurable
 with respect to the coordinates in the permuted index set. -/
@@ -100,17 +92,12 @@ private theorem measurableSet_cylinderEvents_preimage {S : Type*} [MeasurableSpa
     (σ : Equiv.Perm ℕ) :
     MeasurableSet[cylinderEvents (⇑σ '' ↑J : Set ℕ)]
       ((fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' (cylinder (α := fun _ : ℕ => S) J Tset)) := by
-  have hmap : Measurable[cylinderEvents (⇑σ '' ↑J : Set ℕ)]
-      (fun ω : ℕ → S => fun i : ↥J => ω (⇑σ ↑i)) := by
-    rw [@measurable_pi_iff]
-    intro i
-    have hmem : ⇑σ ↑i ∈ ⇑σ '' (↑J : Set ℕ) := ⟨↑i, Finset.mem_coe.mpr i.2, rfl⟩
-    exact measurable_cylinderEvent_apply hmem
-  have heq : (fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' (cylinder (α := fun _ : ℕ => S) J Tset) =
-      (fun ω : ℕ → S => fun i : ↥J => ω (⇑σ ↑i)) ⁻¹' Tset :=
-    (Set.preimage_comp).symm
-  rw [heq]
-  exact hmap hTset
+  have hperm : Measurable[cylinderEvents (⇑σ '' (↑J : Set ℕ)), cylinderEvents (↑J : Set ℕ)]
+      (fun ω : ℕ → S => ω ∘ ⇑σ) := by
+    rw [measurable_cylinderEvents_iff]
+    intro i hi
+    exact measurable_cylinderEvent_apply ⟨i, hi, rfl⟩
+  exact hperm (measurableSet_cylinderEvents_cylinder J Tset hTset)
 
 /-- **Hewitt–Savage zero–one law.** Let $\mu$ be a probability measure on a measurable space
 $S$, and let $E \subseteq S^{\mathbb{N}}$ be a set that is measurable for the product σ-algebra and
@@ -274,29 +261,17 @@ theorem hewitt_savage_zero_one_general
           ((Measure.infinitePi (fun _ : ℕ => μ))
             ((fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F)).toReal := by
       rw [hmul, ENNReal.toReal_mul]
+    have hclose : ∀ G : Set (ℕ → S), MeasurableSet G → ∀ c : ℝ,
+        (Measure.infinitePi (fun _ : ℕ => μ) (symmDiff E G)).toReal < c →
+        |(Measure.infinitePi (fun _ : ℕ => μ) E).toReal -
+          (Measure.infinitePi (fun _ : ℕ => μ) G).toReal| < c := fun G hG c hc =>
+      (abs_measureReal_sub_le_measureReal_symmDiff hE.nullMeasurableSet
+        hG.nullMeasurableSet).trans_lt hc
     have e1 : |(Measure.infinitePi (fun _ : ℕ => μ) E).toReal -
         ((Measure.infinitePi (fun _ : ℕ => μ)) F).toReal| < δ := by
-      have h := abs_measureReal_sub_le_measureReal_symmDiff
-        (μ := Measure.infinitePi (fun _ : ℕ => μ))
-        hE.nullMeasurableSet hFmeas.nullMeasurableSet
-      simp only [Measure.real] at h
-      have hcomm : ((Measure.infinitePi (fun _ : ℕ => μ))
-            (symmDiff E F)).toReal =
-          ((Measure.infinitePi (fun _ : ℕ => μ)) (symmDiff F E)).toReal := by
-        rw [symmDiff_comm]
-      linarith
-    have e2 : |(Measure.infinitePi (fun _ : ℕ => μ) E).toReal -
-        ((Measure.infinitePi (fun _ : ℕ => μ))
-          ((fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F)).toReal| < δ := by
-      have h := abs_measureReal_sub_le_measureReal_symmDiff
-        (μ := Measure.infinitePi (fun _ : ℕ => μ))
-        hE.nullMeasurableSet hF'meas.nullMeasurableSet
-      simp only [Measure.real] at h
-      have hcongr : ((Measure.infinitePi (fun _ : ℕ => μ))
-            (symmDiff E ((fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F))).toReal =
-          ((Measure.infinitePi (fun _ : ℕ => μ)) (symmDiff F E)).toReal := by
-        rw [hEF']
-      linarith
+      apply hclose F hFmeas δ
+      rw [symmDiff_comm E F]
+      exact hFreal
     have hcapmeas : MeasurableSet (F ∩
         (fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F) :=
       hFmeas.inter hF'meas
@@ -311,44 +286,21 @@ theorem hewitt_savage_zero_one_general
     have hub : ((Measure.infinitePi (fun _ : ℕ => μ))
           (symmDiff E (F ∩
             (fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F))).toReal < 2 * δ := by
-      have hmono : ((Measure.infinitePi (fun _ : ℕ => μ))
+      have h : ((Measure.infinitePi (fun _ : ℕ => μ))
             (symmDiff E (F ∩
               (fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F))).toReal ≤
-          ((Measure.infinitePi (fun _ : ℕ => μ))
-            (symmDiff E F ∪
-              symmDiff E ((fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F))).toReal := by
-        have h := measureReal_mono (μ := Measure.infinitePi (fun _ : ℕ => μ)) hsub2
-        simpa only [Measure.real] using h
-      have hunion : ((Measure.infinitePi (fun _ : ℕ => μ))
-            (symmDiff E F ∪
-              symmDiff E ((fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F))).toReal ≤
           ((Measure.infinitePi (fun _ : ℕ => μ)) (symmDiff E F)).toReal +
             ((Measure.infinitePi (fun _ : ℕ => μ))
-              (symmDiff E ((fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F))).toReal := by
-        have h := measureReal_union_le (μ := Measure.infinitePi (fun _ : ℕ => μ))
-          (symmDiff E F)
-          (symmDiff E ((fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F))
-        simpa only [Measure.real] using h
-      have hEF'real : ((Measure.infinitePi (fun _ : ℕ => μ))
-            (symmDiff E ((fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F))).toReal =
-          ((Measure.infinitePi (fun _ : ℕ => μ)) (symmDiff F E)).toReal := by
-        rw [hEF']
-      have hcomm : ((Measure.infinitePi (fun _ : ℕ => μ))
-            (symmDiff E F)).toReal =
-          ((Measure.infinitePi (fun _ : ℕ => μ)) (symmDiff F E)).toReal := by
-        rw [symmDiff_comm]
+              (symmDiff E ((fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F))).toReal :=
+        (measureReal_mono hsub2).trans (measureReal_union_le _ _)
+      rw [symmDiff_comm E F, hEF'] at h
       linarith
     have hstep1 : |(Measure.infinitePi (fun _ : ℕ => μ) E).toReal -
         ((Measure.infinitePi (fun _ : ℕ => μ)) F).toReal *
           ((Measure.infinitePi (fun _ : ℕ => μ))
             ((fun ω : ℕ → S => ω ∘ ⇑σ) ⁻¹' F)).toReal| < 2 * δ := by
-      have h := abs_measureReal_sub_le_measureReal_symmDiff
-        (μ := Measure.infinitePi (fun _ : ℕ => μ))
-        hE.nullMeasurableSet hcapmeas.nullMeasurableSet
-      simp only [Measure.real] at h
-      rw [hmulr] at h
-      have hub' := hub
-      linarith
+      rw [← hmulr]
+      exact hclose _ hcapmeas (2 * δ) hub
     have hstep1' : |(Measure.infinitePi (fun _ : ℕ => μ) E).toReal -
         ((Measure.infinitePi (fun _ : ℕ => μ)) F).toReal *
           ((Measure.infinitePi (fun _ : ℕ => μ)) F).toReal| < 2 * δ := by

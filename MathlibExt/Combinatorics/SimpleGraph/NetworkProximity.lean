@@ -226,6 +226,16 @@ theorem closestProximity_self (G : SimpleGraph V) (C : Finset V) :
     Finset.sum_eq_zero fun c hc => by simp [vertexSetDist_eq_zero_of_mem G hc]
   simp [hsum]
 
+/-- In a connected graph, if `T` is nonempty and the distances from the vertices of `C` to `T`
+sum to `0`, then `C ⊆ T`. -/
+private theorem subset_of_sum_vertexSetDist_eq_zero {G : SimpleGraph V} (hconn : G.Connected)
+    {C T : Finset V} (hT : T.Nonempty) (h : ∑ c ∈ C, (vertexSetDist G c T : ℝ) = 0) :
+    C ⊆ T := by
+  intro c hc
+  have hcz : (vertexSetDist G c T : ℝ) = 0 :=
+    (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Nat.cast_nonneg _).mp h c hc
+  exact (vertexSetDist_eq_zero_iff hconn c hT).mp (Nat.cast_eq_zero.mp hcz)
+
 /-- On a connected graph, the closest network proximity between two nonempty finite vertex sets
 `C` and `T` is `0` if and only if `C = T`. -/
 theorem closestProximity_eq_zero_iff {G : SimpleGraph V} (hconn : G.Connected)
@@ -241,23 +251,9 @@ theorem closestProximity_eq_zero_iff {G : SimpleGraph V} (hconn : G.Connected)
     have hsum :
         ∑ c ∈ C, (vertexSetDist G c T : ℝ) + ∑ t ∈ T, (vertexSetDist G t C : ℝ) = 0 :=
       h0.resolve_right hden.ne'
-    have hCnonneg : 0 ≤ ∑ c ∈ C, (vertexSetDist G c T : ℝ) :=
-      Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
-    have hTnonneg : 0 ≤ ∑ t ∈ T, (vertexSetDist G t C : ℝ) :=
-      Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
-    have hCsum : ∑ c ∈ C, (vertexSetDist G c T : ℝ) = 0 := by linarith
-    have hTsum : ∑ t ∈ T, (vertexSetDist G t C : ℝ) = 0 := by linarith
-    have hCsub : C ⊆ T := by
-      intro c hc
-      have hcz : (vertexSetDist G c T : ℝ) = 0 :=
-        (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Nat.cast_nonneg _).mp hCsum c hc
-      exact (vertexSetDist_eq_zero_iff hconn c hT).mp (Nat.cast_eq_zero.mp hcz)
-    have hTsub : T ⊆ C := by
-      intro t ht
-      have htz : (vertexSetDist G t C : ℝ) = 0 :=
-        (Finset.sum_eq_zero_iff_of_nonneg fun _ _ => Nat.cast_nonneg _).mp hTsum t ht
-      exact (vertexSetDist_eq_zero_iff hconn t hC).mp (Nat.cast_eq_zero.mp htz)
-    exact Finset.Subset.antisymm hCsub hTsub
+    obtain ⟨hCsum, hTsum⟩ := (add_eq_zero_iff_of_nonneg (by positivity) (by positivity)).mp hsum
+    exact Finset.Subset.antisymm (subset_of_sum_vertexSetDist_eq_zero hconn hT hCsum)
+      (subset_of_sum_vertexSetDist_eq_zero hconn hC hTsum)
   · rintro rfl
     exact closestProximity_self G C
 
@@ -269,6 +265,15 @@ theorem closestProximity_pos_iff {G : SimpleGraph V} (hconn : G.Connected)
   rw [lt_iff_le_and_ne, ne_comm]
   simp [closestProximity_nonneg G C T, closestProximity_eq_zero_iff hconn hC hT]
 
+/-- When `G` has finite diameter (`G.ediam ≠ ⊤`), the distances from the vertices of `A` to `B`
+sum to at most `|A| * G.diam`. -/
+private theorem sum_vertexSetDist_le_card_mul_diam {G : SimpleGraph V} (hfin : G.ediam ≠ ⊤)
+    (A B : Finset V) :
+    ∑ a ∈ A, (vertexSetDist G a B : ℝ) ≤ (A.card : ℝ) * (G.diam : ℝ) := by
+  simpa only [nsmul_eq_mul] using
+    Finset.sum_le_card_nsmul A (fun a => (vertexSetDist G a B : ℝ)) (G.diam : ℝ)
+      (fun a _ => Nat.cast_le.mpr (vertexSetDist_le_diam hfin a B))
+
 /-- When `G` has finite diameter (`G.ediam ≠ ⊤`), closest network proximity is at most `G.diam`. -/
 theorem closestProximity_le_diam_of_ediam_ne_top {G : SimpleGraph V} (hfin : G.ediam ≠ ⊤)
     (C T : Finset V) :
@@ -279,18 +284,8 @@ theorem closestProximity_le_diam_of_ediam_ne_top {G : SimpleGraph V} (hfin : G.e
   · rw [← hden0, div_zero]
     exact Nat.cast_nonneg _
   · rw [div_le_iff₀ hden_pos]
-    have hC : ∑ c ∈ C, (vertexSetDist G c T : ℝ) ≤ (C.card : ℝ) * (G.diam : ℝ) := by
-      calc
-        ∑ c ∈ C, (vertexSetDist G c T : ℝ)
-            ≤ ∑ _c ∈ C, (G.diam : ℝ) :=
-          Finset.sum_le_sum fun c _ => Nat.cast_le.mpr (vertexSetDist_le_diam hfin c T)
-        _ = (C.card : ℝ) * (G.diam : ℝ) := by simp
-    have hT : ∑ t ∈ T, (vertexSetDist G t C : ℝ) ≤ (T.card : ℝ) * (G.diam : ℝ) := by
-      calc
-        ∑ t ∈ T, (vertexSetDist G t C : ℝ)
-            ≤ ∑ _t ∈ T, (G.diam : ℝ) :=
-          Finset.sum_le_sum fun t _ => Nat.cast_le.mpr (vertexSetDist_le_diam hfin t C)
-        _ = (T.card : ℝ) * (G.diam : ℝ) := by simp
+    have hC := sum_vertexSetDist_le_card_mul_diam hfin C T
+    have hT := sum_vertexSetDist_le_card_mul_diam hfin T C
     linarith
 
 /-- On a finite connected graph, closest network proximity is at most the graph diameter

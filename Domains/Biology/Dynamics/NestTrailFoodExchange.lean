@@ -637,39 +637,41 @@ private theorem pos_lowS (β γ M N : ℝ) (hβ : 0 < β) (hγ : 0 < γ)
   unfold lowS
   positivity
 
+/-- Barrier lower bound for one coordinate: let `0 < a` and `0 ≤ k`, and suppose that for
+every `t > 0` we have `0 ≤ x t`, `y t ≤ 1`, and `x` has derivative
+`a * (1 - x t) - k * x t * y t` at `t`. Then eventually `a / (2 * (a + k)) ≤ x t`. -/
+private theorem eventually_barrier_le (a k : ℝ) (ha : 0 < a) (hk : 0 ≤ k)
+    (x y : ℝ → ℝ) (hx0 : ∀ t, 0 < t → 0 ≤ x t) (hy1 : ∀ t, 0 < t → y t ≤ 1)
+    (hx : ∀ t, 0 < t → HasDerivAt x (a * (1 - x t) - k * x t * y t) t) :
+    ∀ᶠ t in atTop, a / (2 * (a + k)) ≤ x t := by
+  have hck : a + k ≠ 0 := ne_of_gt (by positivity)
+  have hL : (a + k) * (a / (2 * (a + k))) = a / 2 := by
+    field_simp
+  apply MathlibExt.Analysis.ODE.BarrierDissipation.eventually_ge_of_deriv_ge
+    (t₀ := 0) (c := a / 2) (f' := fun t => a * (1 - x t) - k * x t * y t)
+  · positivity
+  · exact hx
+  · intro t ht hle
+    have hle1 : k * x t * y t ≤ k * x t :=
+      mul_le_of_le_one_right (mul_nonneg hk (hx0 t ht)) (hy1 t ht)
+    have hle2 : (a + k) * x t ≤ (a + k) * (a / (2 * (a + k))) :=
+      mul_le_mul_of_nonneg_left hle (by positivity)
+    linarith
+
 private theorem eventually_R_ge (α β γ M N : ℝ) (hα : 0 < α) (hβ : 0 < β)
     (hγ : 0 < γ) (hM : 0 < M) (hN : 0 < N) (z : ℝ → ℝ × ℝ)
     (hz : IsIntegralCurveOn z (fun _ => field α β γ M N) (Set.Ici 0))
     (hz0 : z 0 ∈ square) : ∀ᶠ t in atTop, lowR α β M N ≤ (z t).1 := by
   have hk1 := pos_k1 β M N hβ hM hN
   have hmem := mem_square_of_mem_Ici α β γ M N hα hβ hγ hM hN z hz hz0
-  have hck : α + k1 β M N ≠ 0 := ne_of_gt (by positivity)
-  have hL : (α + k1 β M N) * lowR α β M N = α / 2 := by
-    unfold lowR
-    field_simp
-  apply MathlibExt.Analysis.ODE.BarrierDissipation.eventually_ge_of_deriv_ge
-    (t₀ := 0) (L := lowR α β M N) (c := α / 2) (f := fun t => (z t).1)
-    (f' := fun t => (field α β γ M N (z t)).1)
-  · positivity
+  refine eventually_barrier_le α (k1 β M N) hα hk1.le (fun t => (z t).1)
+    (fun t => (z t).2) ?_ ?_ ?_
   · intro t ht
-    have hw := hz t (le_of_lt ht)
-    have hnhds : Set.Ici (0 : ℝ) ∈ 𝓝 t := Ici_mem_nhds ht
-    have hd := hw.hasDerivAt hnhds
-    exact HasFDerivAt.comp_hasDerivAt t
-      (hasFDerivAt_fst (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := z t)) hd
-  · intro t ht hle
-    have hRt := hmem t ht.le
-    obtain ⟨⟨hR0, -⟩, ⟨-, hS1⟩⟩ := (mem_square_iff (z t)).mp hRt
-    have hle1 : k1 β M N * (z t).1 * (z t).2 ≤ k1 β M N * (z t).1 * 1 :=
-      mul_le_mul_of_nonneg_left hS1 (mul_nonneg hk1.le hR0)
-    rw [mul_one] at hle1
-    have hle2 : (α + k1 β M N) * (z t).1 ≤
-        (α + k1 β M N) * lowR α β M N :=
-      mul_le_mul_of_nonneg_left hle (by positivity)
-    have hfield : (field α β γ M N (z t)).1 =
-        α * (1 - (z t).1) - k1 β M N * (z t).1 * (z t).2 := rfl
-    rw [hfield]
-    linarith
+    exact ((mem_square_iff (z t)).mp (hmem t ht.le)).1.1
+  · intro t ht
+    exact ((mem_square_iff (z t)).mp (hmem t ht.le)).2.2
+  · intro t ht
+    exact ((hz t ht.le).hasDerivAt (Ici_mem_nhds ht)).fst
 
 private theorem eventually_S_ge (α β γ M N : ℝ) (hα : 0 < α) (hβ : 0 < β)
     (hγ : 0 < γ) (hM : 0 < M) (hN : 0 < N) (z : ℝ → ℝ × ℝ)
@@ -677,33 +679,29 @@ private theorem eventually_S_ge (α β γ M N : ℝ) (hα : 0 < α) (hβ : 0 < �
     (hz0 : z 0 ∈ square) : ∀ᶠ t in atTop, lowS β γ M N ≤ (z t).2 := by
   have hk2 := pos_k2 β M N hβ hM hN
   have hmem := mem_square_of_mem_Ici α β γ M N hα hβ hγ hM hN z hz hz0
-  have hck : γ + k2 β M N ≠ 0 := ne_of_gt (by positivity)
-  have hL : (γ + k2 β M N) * lowS β γ M N = γ / 2 := by
-    unfold lowS
-    field_simp
-  apply MathlibExt.Analysis.ODE.BarrierDissipation.eventually_ge_of_deriv_ge
-    (t₀ := 0) (L := lowS β γ M N) (c := γ / 2) (f := fun t => (z t).2)
-    (f' := fun t => (field α β γ M N (z t)).2)
-  · positivity
+  refine eventually_barrier_le γ (k2 β M N) hγ hk2.le (fun t => (z t).2)
+    (fun t => (z t).1) ?_ ?_ ?_
   · intro t ht
-    have hw := hz t (le_of_lt ht)
-    have hnhds : Set.Ici (0 : ℝ) ∈ 𝓝 t := Ici_mem_nhds ht
-    have hd := hw.hasDerivAt hnhds
-    exact HasFDerivAt.comp_hasDerivAt t
-      (hasFDerivAt_snd (𝕜 := ℝ) (E := ℝ) (F := ℝ) (p := z t)) hd
-  · intro t ht hle
-    have hRt := hmem t ht.le
-    obtain ⟨⟨hR0, hR1⟩, ⟨hS0, -⟩⟩ := (mem_square_iff (z t)).mp hRt
-    have hle1 : k2 β M N * (z t).1 * (z t).2 ≤ k2 β M N * 1 * (z t).2 := by
-      have h := mul_le_mul_of_nonneg_right hR1 (mul_nonneg hk2.le hS0)
-      linarith
-    have hle2 : (γ + k2 β M N) * (z t).2 ≤
-        (γ + k2 β M N) * lowS β γ M N :=
-      mul_le_mul_of_nonneg_left hle (by positivity)
+    exact ((mem_square_iff (z t)).mp (hmem t ht.le)).2.1
+  · intro t ht
+    exact ((mem_square_iff (z t)).mp (hmem t ht.le)).1.2
+  · intro t ht
+    have hd : HasDerivAt (fun t => (z t).2) (field α β γ M N (z t)).2 t :=
+      ((hz t ht.le).hasDerivAt (Ici_mem_nhds ht)).snd
     have hfield : (field α β γ M N (z t)).2 =
-        γ * (1 - (z t).2) - k2 β M N * (z t).1 * (z t).2 := rfl
-    rw [hfield]
-    linarith
+        γ * (1 - (z t).2) - k2 β M N * (z t).2 * (z t).1 := by
+      simp only [field, k2]
+      ring
+    rwa [hfield] at hd
+
+/-- The open positive quadrant `{z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1}` is open, and the
+vector field `F α β γ M N` is `C¹` on it. -/
+private theorem isOpen_and_contDiffOn_posQuadrant (α β γ M N : ℝ) :
+    IsOpen {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1} ∧
+      ContDiffOn ℝ 1 (F α β γ M N) {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1} :=
+  ⟨(isOpen_lt continuous_const (continuous_apply 0)).inter
+      (isOpen_lt continuous_const (continuous_apply 1)),
+    (contDiff_F α β γ M N).contDiffOn⟩
 
 private theorem tendsto_equilibrium (α β γ M N : ℝ) (hα : 0 < α) (hβ : 0 < β)
     (hγ : 0 < γ) (hM : 0 < M) (hN : 0 < N) (z : ℝ → ℝ × ℝ)
@@ -751,17 +749,12 @@ private theorem tendsto_equilibrium (α β γ M N : ℝ) (hα : 0 < α) (hβ : 0
       fin_cases i
       · exact hR1
       · exact hS1
-  have hU : IsOpen {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1} :=
-    (isOpen_lt continuous_const (continuous_apply 0)).inter
-      (isOpen_lt continuous_const (continuous_apply 1))
+  obtain ⟨hU, hFreg⟩ := isOpen_and_contDiffOn_posQuadrant α β γ M N
   have hKU : Set.Icc (fun _ => δ) (fun _ => 1) ⊆
       {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1} := by
     intro z hz
     obtain ⟨hlo, -⟩ := hz
     exact ⟨lt_of_lt_of_le hδpos (hlo 0), lt_of_lt_of_le hδpos (hlo 1)⟩
-  have hFreg : ContDiffOn ℝ 1 (F α β γ M N)
-      {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1} :=
-    (contDiff_F α β γ M N).contDiffOn.mono (Set.subset_univ _)
   obtain ⟨p, hpK, hp0, hlim⟩ :=
     MathlibExt.Analysis.ODE.PlanarCompetitive.exists_tendsto_of_competitive hU
       hFreg (competitive α β γ M N hβ hM hN)
@@ -830,12 +823,7 @@ private theorem eq_equilibrium_of_periodic (α β γ M N : ℝ) (hα : 0 < α)
     exact ⟨lt_of_lt_of_le hδR (hT₁ _ (le_trans (le_max_left _ _) hge)),
       lt_of_lt_of_le hδS (hT₂ _ (le_trans (le_max_right _ _) hge))⟩
   have hzU := integralCurveOn_symm α β γ M N hz
-  have hU : IsOpen {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1} :=
-    (isOpen_lt continuous_const (continuous_apply 0)).inter
-      (isOpen_lt continuous_const (continuous_apply 1))
-  have hFreg : ContDiffOn ℝ 1 (F α β γ M N)
-      {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1} :=
-    (contDiff_F α β γ M N).contDiffOn.mono (Set.subset_univ _)
+  obtain ⟨hU, hFreg⟩ := isOpen_and_contDiffOn_posQuadrant α β γ M N
   have hγU : ∀ s, 0 ≤ s → (fun t => prodEquiv.symm (z t)) s ∈
       {z : Fin 2 → ℝ | 0 < z 0 ∧ 0 < z 1} := by
     intro s hs

@@ -62,3 +62,5 @@ treat cohomological dimension and duality.
 - [Homogeneous Cochains Iso](homogeneous-cochains-iso.md)
 
 - [To Rep Functor](to-rep-functor.md)
+
+- [The cohomological dimension is the supremum of the cohomological $p$-dimensions](cohomological-dimension-eq-i-sup-and-str.md)
