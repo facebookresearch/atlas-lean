@@ -23,10 +23,10 @@ None.
 
 ## Expansion
 
-- Prove the equivalence of (1) and (2) (Stacks Project, proof of Theorem 53.2.6, Tag 0BY1).
-- Prove that the categories in (3), (4), (5) and (6) are the same (Stacks Project, proof of Theorem 53.2.6, Tag 0BY1).
-- Prove that the functor (5) $\to$ (1) is fully faithful (Stacks Project, proof of Theorem 53.2.6, Tag 0BY1).
-- Prove that every $K/k$ in (1) is the function field of a normal projective curve (Stacks Project, proof of Theorem 53.2.6, Tag 0BY1).
+- Prove the equivalence of (1) and (2) (The Stacks project authors, 2026, proof of Theorem 53.2.6, Tag 0BY1).
+- Prove that the categories in (3), (4), (5) and (6) are the same (The Stacks project authors, 2026, proof of Theorem 53.2.6, Tag 0BY1).
+- Prove that the functor (5) $\to$ (1) is fully faithful (The Stacks project authors, 2026, proof of Theorem 53.2.6, Tag 0BY1).
+- Prove that every $K/k$ in (1) is the function field of a normal projective curve (The Stacks project authors, 2026, proof of Theorem 53.2.6, Tag 0BY1).
 
 ## Sources
 
