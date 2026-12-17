@@ -38,8 +38,7 @@ $$
 
 ## Expansion
 
-- Prove that the $T$-periodic matrices $P(t, t_0)$ and $P(s, t_0)^{-1}$ in Floquet's factorization $\Pi(t, s) = P(t, t_0) \exp((t - s) Q(t_0)) P(s, t_0)^{-1}$ are bounded on $\mathbb R$ (used without proof in Teschl, 2012, Section 3.7, Corollary 3.25, p. 100).
-- Prove that there exists a constant $C_1 > 0$ such that $\|\Pi(t, s)\| \le C_1$ for all $t \ge s \ge 0$ (not covered in Teschl, 2012, Section 3.7, Corollary 3.25, p. 100).
+Attach Teschl's constant-coefficient boundedness estimate (3.43) and the integrable-perturbation estimate of Theorem 3.23 used for Corollary 3.25.
 
 ## Sources
 
