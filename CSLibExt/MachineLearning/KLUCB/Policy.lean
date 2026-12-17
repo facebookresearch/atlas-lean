@@ -30,8 +30,8 @@ in $\{0,1\}$, reading $\hat p$ as the fraction of the arm's rewards equal to $1$
 
 ## Main statements
 
-* `le_klIndex`, `le_klIndex_of`, `klIndex_le_of_forall`: the index is at least $p$ and at
-  least every $q$ within the budget.
+* `le_klIndex`, `klIndex_le_of_forall`: the index is at least $p$ and bounded above whenever
+  every $q$ within the budget is bounded.
 * `le_klIndex_iff`, `klIndex_lt_iff`, `mul_binaryRelativeEntropy_klIndex_le`: for $p \le q$,
   $q$ is at most `klIndex p s b` exactly when $s \, d(p, q) \le \max(b, 0)$, and the supremum is
   attained.
@@ -82,21 +82,6 @@ bound is `ENNReal.ofReal b`, and the supremum is taken in the complete lattice `
 noncomputable def klIndex (p : unitInterval) (s : ℕ) (b : ℝ) : unitInterval :=
   sSup {q : unitInterval | (s : ℝ≥0∞) * binaryRelativeEntropy p q ≤ ENNReal.ofReal b}
 
-/-- **A point within the budget is at most the KL-UCB upper confidence bound.** For $p,q\in[0,1]$,
-$s\in\mathbb N$ and a real $b$, where $d(p,q)$ is the relative entropy of the Bernoulli law of
-parameter $p$ with respect to that of parameter $q$, in nats, with $0\log\frac0x=0$ and
-$d(p,q)=\infty$ when $q=0<p$ or $p<q=1$, and $0\cdot\infty=0$: if $s\,d(p,q)\le\max(b,0)$, then $q$
-is at most the KL-UCB upper confidence bound of $p$ with $s$ samples and budget $b$ (`klIndex`).
-
-Source: A. Garivier and O. Cappé, “The KL-UCB algorithm for bounded stochastic bandits and beyond”,
-Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
-https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf, Section 2, p. 362 (the upper
-confidence bound is the largest $q$ within the budget); the statement for the supremum is proved
-here. -/
-theorem le_klIndex_of {p q : unitInterval} {s : ℕ} {b : ℝ}
-    (h : (s : ℝ≥0∞) * binaryRelativeEntropy p q ≤ ENNReal.ofReal b) : q ≤ klIndex p s b :=
-  le_sSup h
-
 /-- **The KL-UCB upper confidence bound is at least the mean.** Let $\Theta=[0,1]$.
 For $p\in\Theta$, $s\in\mathbb N$ and a real budget $b$, the KL-UCB upper confidence bound of $p$
 with $s$ samples and budget $b$
@@ -107,7 +92,8 @@ Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 35
 https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf, Section 2, p. 362 (defines the upper
 confidence bound as the largest $q\in\Theta$ within the budget); the statement is proved here. -/
 theorem le_klIndex (p : unitInterval) (s : ℕ) (b : ℝ) : p ≤ klIndex p s b :=
-  le_klIndex_of (by
+  le_sSup (by
+    change (s : ℝ≥0∞) * binaryRelativeEntropy p p ≤ ENNReal.ofReal b
     rw [(binaryRelativeEntropy_eq_zero_iff p p).2 rfl, mul_zero]
     exact zero_le)
 
@@ -213,7 +199,7 @@ https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf, Section 2, p. 362
 p. 363 (the bound is computed only after each arm has been played once); the value for $0$ samples
 is introduced here. -/
 theorem klIndex_zero_samples (p : unitInterval) (b : ℝ) : klIndex p 0 b = 1 :=
-  le_antisymm (Subtype.coe_le_coe.1 (klIndex p 0 b).2.2) (le_klIndex_of (by simp))
+  le_antisymm (Subtype.coe_le_coe.1 (klIndex p 0 b).2.2) (le_sSup (by simp))
 
 /-! ### Counts read off a history -/
 
