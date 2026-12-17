@@ -8,6 +8,7 @@ These are the methods of C. Fefferman and E. M. Stein (*Some maximal inequalitie
 - [Multilinear singular integral forms](multilinear-singular-integral-forms/README.md)
 - [Bounded mean oscillation](bounded-mean-oscillation/README.md)
 - [Regularity from sharp maximal functions](regularity-from-sharp-maximal-functions/README.md)
+- [Lipschitz approximation with small disagreement in $W^{1,1}$](lipschitz-approximation-with-small-disagreement-in-w11.md)
 
 ## Related topics
 
