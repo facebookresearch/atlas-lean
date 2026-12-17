@@ -148,6 +148,20 @@ theorem variance_comp_eq (hlaw : HasLaw (W 0) μ P) (f : (Fin k × Fin r) × Fin
   rw [← hlaw.map_eq, variance_map Measurable.of_discrete.aemeasurable hlaw.aemeasurable]
   rfl
 
+omit [IsProbabilityMeasure P] in
+/-- **The law of one coordinate of the joint Gaussian limit.** Let `W 0` have law `μ` under `P`
+and let `Y` be defined on a space with measure `ν`. If, under `ν`, every linear combination
+`∑ a, s a * Y z a` is centered Gaussian with variance `Var[∑ a, s a * influence μ m (W 0) a]`
+computed under `P` (as in `tendstoInDistribution_estimator`), then, under `ν`, the coordinate `a`
+of `Y` is centered Gaussian of variance `asymVar μ m a`. -/
+private theorem hasLaw_coord {E : Type*} [MeasurableSpace E] {ν : Measure E} {m : Fin k}
+    {Y : E → Coord k r m → ℝ} (hlaw : HasLaw (W 0) μ P) (hY : ∀ s : Coord k r m → ℝ,
+      HasLaw (fun z => ∑ a, s a * Y z a)
+        (gaussianReal 0 (Var[fun ω => ∑ a, s a * influence μ m (W 0 ω) a; P]).toNNReal) ν)
+    (a : Coord k r m) : HasLaw (fun z => Y z a) (gaussianReal 0 (asymVar μ m a).toNNReal) ν := by
+  simpa [asymVar, Pi.single_apply, variance_comp_eq hlaw (fun w => influence μ m w a)] using
+    hY (Pi.single a 1)
+
 /-- **The scalar limit of one coordinate.** Under the hypotheses of the merged joint theorem
 (i.i.d. subjects with law `μ`, `P(min T C ≥ m) ≠ 0`), for every coordinate `a`,
 `√n (estimator a - ajMap m (cellMean μ) a)` converges in distribution to a centered Gaussian of
@@ -162,15 +176,8 @@ theorem exists_tendstoInDistribution_coord (hind : iIndepFun W P)
         (fun (n : ℕ) ω => √(n : ℝ) *
           (estimator m (empiricalCauseData W n ω) a - ajMap m (cellMean μ) a))
         atTop Z (fun _ => P) (stdGaussian (EuclideanSpace ℝ (Cell k r))) := by
-  classical
   obtain ⟨Y, -, hY, hconv⟩ := tendstoInDistribution_estimator hind hlaw m hm
-  refine ⟨fun z => Y z a, ?_, ?_⟩
-  · have h := hY (Pi.single a 1)
-    simp only [Pi.single_apply, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ,
-      ite_true] at h
-    rwa [variance_comp_eq (hlaw 0) (fun w => influence μ m w a)] at h
-  · exact (hconv.continuous_comp (continuous_apply a)).congr
-      (fun n => ae_of_all _ fun ω => rfl) (ae_of_all _ fun _ => rfl)
+  exact ⟨fun z => Y z a, hasLaw_coord (hlaw 0) hY a, hconv.continuous_comp (continuous_apply a)⟩
 
 /-- **Pointwise asymptotic coverage of the fixed-grid Wald interval.** Let the subjects be
 i.i.d. with law `μ` (no independence of `(T, J)` and `C` assumed), with `P(min T C ≥ m) ≠ 0`, and
@@ -242,30 +249,20 @@ theorem tendsto_coverage_gridBand_estimator (hind : iIndepFun W P)
   obtain ⟨Y, hYg, hY, hconv⟩ := tendstoInDistribution_estimator hind hlaw m hm
   let L : (Coord k r m → ℝ) →L[ℝ] (ι → ℝ) :=
     ContinuousLinearMap.pi fun i => ContinuousLinearMap.proj (g i)
-  set v : ι → NNReal := fun i => (asymVar μ m (g i)).toNNReal with hvdef
+  set v : ι → NNReal := fun i => (asymVar μ m (g i)).toNNReal
   have hv0 : ∀ i, v i ≠ 0 := fun i => toNNReal_ne_zero (hv i)
   have hsq : ∀ i, √((v i : ℝ)) = √(asymVar μ m (g i)) := fun i => sqrt_coe_toNNReal (hv i).le
   have hYi : ∀ i, HasLaw (fun x => L (Y x) i) (gaussianReal 0 (v i))
-      (stdGaussian (EuclideanSpace ℝ (Cell k r))) := fun i => by
-    have h := hY (Pi.single (g i) 1)
-    simp only [Pi.single_apply, ite_mul, one_mul, zero_mul, sum_ite_eq', mem_univ,
-      ite_true] at h
-    rwa [variance_comp_eq (hlaw 0) (fun w => influence μ m w (g i))] at h
-  have hlim : TendstoInDistribution
-      (fun (n : ℕ) ω i => √(n : ℝ) * (estimator m (empiricalCauseData W n ω) (g i) -
-        ajMap m (cellMean μ) (g i)))
-      atTop (fun x => L (Y x)) (fun _ => P) (stdGaussian (EuclideanSpace ℝ (Cell k r))) :=
-    (hconv.continuous_comp L.continuous).congr (fun n => ae_of_all _ fun ω => rfl)
-      (ae_of_all _ fun _ => rfl)
+      (stdGaussian (EuclideanSpace ℝ (Cell k r))) := fun i => hasLaw_coord (hlaw 0) hY (g i)
+  have hlim := hconv.continuous_comp L.continuous
   refine ⟨fun x => L (Y x), hYg.map L, hYi, fun z se hse hse_meas => ?_, fun z ⟨i⟩ => ?_,
     fun z => ?_⟩
-  · have h := tendsto_coverage_gridBand hv0 z hlim hYi
+  · simpa only [hsq, Function.comp_apply] using tendsto_coverage_gridBand
+      (est := fun n ω i => estimator m (empiricalCauseData W n ω) (g i))
+      (A := fun i => ajMap m (cellMean μ) (g i)) hv0 z hlim hYi
       (by simpa only [hsq] using hse) hse_meas
-    simpa only [hsq] using h
-  · have h := gridBand_limit_le_pointwise hv0 hYi z i
-    simpa only [hsq, nominalLevel] using h
-  · have h := one_sub_card_mul_le_gridBand_limit hv0 hYi z
-    simpa only [hsq, nominalLevel] using h
+  · simpa only [hsq, nominalLevel] using gridBand_limit_le_pointwise hv0 hYi z i
+  · simpa only [hsq, nominalLevel] using one_sub_card_mul_le_gridBand_limit hv0 hYi z
 
 end Limits
 

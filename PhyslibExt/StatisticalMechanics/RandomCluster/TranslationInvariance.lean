@@ -84,6 +84,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 noncomputable def reCfg (σ : V ≃ V) (ω : ConfigSpace (Sym2 V)) : ConfigSpace (Sym2 V) :=
   fun e => ω (Sym2.map σ e)
 
+omit [Fintype V] [DecidableEq V] in
 lemma fkTI_reCfg_apply (σ : V ≃ V) (ω : ConfigSpace (Sym2 V)) (e : Sym2 V) :
     reCfg σ ω e = ω (Sym2.map σ e) := rfl
 
@@ -145,6 +146,7 @@ lemma fkTI_mem_edgeFinset_map_symm (σ : V ≃ V)
   rw [Sym2.map_mk, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
   rw [← hσ]; simpa using he
 
+omit [DecidableEq V] in
 lemma fkTI_edgeProduct_reCfg (σ : V ≃ V)
     (hσ : ∀ x y, G.Adj (σ x) (σ y) ↔ G.Adj x y) (p : ℝ) (ω : ConfigSpace (Sym2 V)) :
     edgeProduct G p (reCfg σ ω) = edgeProduct G p ω := by

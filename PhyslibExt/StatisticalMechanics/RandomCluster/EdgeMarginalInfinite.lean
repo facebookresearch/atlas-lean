@@ -79,6 +79,7 @@ private lemma emi_bool_gap_eq_one {b c : Bool} (h : b ≤ c) (hne : b ≠ c) :
   · exact ((by decide : ¬(true ≤ false)) h).elim
   · exact (hne rfl).elim
 
+omit [DecidableEq E] in
 private lemma emi_gap_nonneg_of_le {z : ConfigSpace E × ConfigSpace E}
     (hz : z.1 ≤ z.2) : 0 ≤ emi_gap z := by
   unfold emi_gap
@@ -86,6 +87,7 @@ private lemma emi_gap_nonneg_of_le {z : ConfigSpace E × ConfigSpace E}
   intro e _
   exact emi_bool_gap_nonneg (hz e)
 
+omit [DecidableEq E] in
 private lemma emi_one_le_gap_of_le_ne {z : ConfigSpace E × ConfigSpace E}
     (hz : z.1 ≤ z.2) (hne : z.1 ≠ z.2) : 1 ≤ emi_gap z := by
   have hex : ∃ e : E, z.1 e ≠ z.2 e := by

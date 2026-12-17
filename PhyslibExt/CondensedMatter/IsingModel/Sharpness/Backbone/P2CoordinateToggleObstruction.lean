@@ -136,6 +136,7 @@ lemma coordinateToggleData_isEmpty_of_left_zero_right_ne
 
 /-! ## B. Emptiness for the vacuum selector -/
 
+omit [LinearOrder V] in
 /-- The vacuum selector has zero actual mass on nonempty words. -/
 lemma vacuumActualMass_cons_eq_zero
     (beta : Real) (J : Sym2 V -> Real)

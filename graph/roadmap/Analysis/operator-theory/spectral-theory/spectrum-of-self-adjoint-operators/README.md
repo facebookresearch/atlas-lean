@@ -21,3 +21,6 @@
 - [Singular sequences and the essential spectrum](mem-essential-spectrum-tfae.md)
 - [Singular sequences and the essential spectrum of a self-adjoint operator](singular-sequences.md)
 - [Free-band rigidity for a whole-line discrete Schrödinger operator](free-band-rigidity-for-a-discrete-schrodinger-operator.md)
+- [Spectral projections at continuity points](spectral-projections-at-continuity-points/README.md)
+- [The spectrum of a self-adjoint operator from its interval projections](the-spectrum-from-projections-of-open-intervals.md)
+- [Negative modes for equal Robin parameters](negative-modes-for-equal-robin-parameters/README.md)

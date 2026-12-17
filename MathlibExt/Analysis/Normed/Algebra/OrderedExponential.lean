@@ -672,7 +672,7 @@ theorem isOrderedExp_const (A : 𝔸) (t : ℝ) :
 omit [NormOneClass 𝔸] in
 /-- **Two-piece `Y`:** for `Y = A` on `[0, t₁)` and `Y = B` from `t₁` on, the time-ordered
 exponential is `exp (s A)` up to `t₁` and `exp (t₁ A) * exp ((s - t₁) B)` after. -/
-theorem isOrderedExp_piecewise (A B : 𝔸) {t₁ t : ℝ} (h₁ : 0 ≤ t₁) (h : t₁ ≤ t) :
+theorem isOrderedExp_piecewise (A B : 𝔸) {t₁ t : ℝ} (h₁ : 0 ≤ t₁) :
     IsOrderedExp (fun s => if s < t₁ then A else B)
       (fun s => if s ≤ t₁ then exp (s • A) else exp (t₁ • A) * exp ((s - t₁) • B)) t := by
   have hcA := continuous_exp_smul_aux A

@@ -88,7 +88,7 @@ private theorem cycle3_of_acyclic {V : Type*} {Pa : V → Finset V}
 
 /-- Minimizing the ancestor count over a nonempty finset gives an element with no member
 strictly before it. -/
-private theorem exists_min_anc {V : Type*} [DecidableEq V] [Fintype V] {Pa : V → Finset V}
+private theorem exists_min_anc {V : Type*} [Fintype V] {Pa : V → Finset V}
     (h : IsAcyclic Pa) (s : Finset V) (hne : s.Nonempty) :
     ∃ y ∈ s, ∀ b ∈ s, Relation.TransGen (fun u w => u ∈ Pa w) b y → False := by
   classical
@@ -125,7 +125,7 @@ private theorem exists_min_anc {V : Type*} [DecidableEq V] [Fintype V] {Pa : V �
 
 /-- Maximizing the ancestor count over a nonempty finset gives an element with no member
 strictly after it. -/
-private theorem exists_max_anc {V : Type*} [DecidableEq V] [Fintype V] {Pa : V → Finset V}
+private theorem exists_max_anc {V : Type*} [Fintype V] {Pa : V → Finset V}
     (h : IsAcyclic Pa) (s : Finset V) (hne : s.Nonempty) :
     ∃ y ∈ s, ∀ a ∈ s, Relation.TransGen (fun u w => u ∈ Pa w) y a → False := by
   classical
