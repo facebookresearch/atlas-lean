@@ -286,10 +286,7 @@ theorem affineHash_affineHashInv {k a a' b y : ℕ} (ha' : a * a' ≡ 1 [MOD 4 ^
   have hu : a' * y % 4 ^ k < 4 ^ k := Nat.mod_lt _ (by positivity)
   rw [rotHalves_rotHalves (xor_lt_four_pow hu hb), Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
   have ha'' : a' * a ≡ 1 [MOD 4 ^ k] := by rwa [Nat.mul_comm] at ha'
-  have h : a' * a * y ≡ 1 * y [MOD 4 ^ k] := ha''.mul_right y
-  rw [Nat.mul_mod, Nat.mod_mod, ← Nat.mul_mod]
-  have : a * (a' * y) = a' * a * y := by ring
-  rw [this, h, one_mul, Nat.mod_eq_of_lt hy]
+  exact mul_mod_four_pow_cancel (a := a') (a' := a) ha'' hy
 
 -- An odd multiplier has an inverse modulo `4 ^ k`, from its Bézout coefficients.
 theorem exists_mul_modEq_one {k a : ℕ} (ha : Odd a) : ∃ a', a * a' ≡ 1 [MOD 4 ^ k] := by
@@ -326,59 +323,29 @@ theorem div_lt_two_pow_ceil {k p y : ℕ} (hp : 0 < p) (hy : y < 4 ^ k) :
       four_pow_eq_two_pow]
     push_cast
     ring
-  set m := ⌈(2 * k : ℝ) - Real.logb 2 p⌉ with hm
-  rcases le_or_gt m 0 with hm0 | hm0
-  · have h1 : (2 * k : ℝ) ≤ Real.logb 2 p := by
-      have := Int.le_ceil ((2 * k : ℝ) - Real.logb 2 p)
-      rw [← hm] at this
-      have : (m : ℝ) ≤ 0 := by exact_mod_cast hm0
-      linarith
-    have h2 : ((4 ^ k : ℕ) : ℝ) ≤ p := by
-      rw [hpow]
-      calc (2 : ℝ) ^ (2 * k : ℝ) ≤ (2 : ℝ) ^ Real.logb 2 p :=
-            Real.rpow_le_rpow_of_exponent_le (by norm_num) h1
-        _ = p := Real.rpow_logb (by norm_num) (by norm_num) hp'
-    have h3 : 4 ^ k ≤ p := by exact_mod_cast h2
-    rw [Nat.div_eq_of_lt (lt_of_lt_of_le hy h3), Int.toNat_of_nonpos hm0]
-    norm_num
-  · have h1 : (2 * k : ℝ) - Real.logb 2 p ≤ (m.toNat : ℝ) := by
-      have := Int.le_ceil ((2 * k : ℝ) - Real.logb 2 p)
-      rw [← hm] at this
-      have hc : ((m.toNat : ℕ) : ℝ) = (m : ℝ) := by
-        exact_mod_cast Int.toNat_of_nonneg hm0.le
-      linarith
-    have h2 : ((4 ^ k : ℕ) : ℝ) ≤ p * 2 ^ m.toNat := by
-      have h4 : (2 : ℝ) ^ ((2 * k : ℝ) - Real.logb 2 p) ≤ (2 : ℝ) ^ (m.toNat : ℝ) :=
-        Real.rpow_le_rpow_of_exponent_le (by norm_num) h1
-      rw [Real.rpow_sub (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) hp',
-        Real.rpow_natCast, div_le_iff₀ hp'] at h4
-      rw [hpow]
-      linarith
-    have h3 : 4 ^ k ≤ p * 2 ^ m.toNat := by exact_mod_cast h2
-    rw [Nat.div_lt_iff_lt_mul hp]
-    calc y < 4 ^ k := hy
-      _ ≤ p * 2 ^ m.toNat := h3
-      _ = 2 ^ m.toNat * p := Nat.mul_comm _ _
+  set m := ⌈(2 * k : ℝ) - Real.logb 2 p⌉
+  have h2 : ((4 ^ k : ℕ) : ℝ) ≤ p * 2 ^ m.toNat := by
+    have h4 : (2 : ℝ) ^ ((2 * k : ℝ) - Real.logb 2 p) ≤ (2 : ℝ) ^ m.toNat := by
+      rw [← Real.rpow_natCast, Int.ceil_toNat]
+      exact Real.rpow_le_rpow_of_exponent_le (by norm_num) (Nat.le_ceil _)
+    rw [Real.rpow_sub (by norm_num), Real.rpow_logb (by norm_num) (by norm_num) hp',
+      div_le_iff₀ hp'] at h4
+    rw [hpow]
+    linarith
+  have h3 : 4 ^ k ≤ p * 2 ^ m.toNat := by exact_mod_cast h2
+  rw [Nat.div_lt_iff_lt_mul hp]
+  calc y < 4 ^ k := hy
+    _ ≤ p * 2 ^ m.toNat := h3
+    _ = 2 ^ m.toNat * p := Nat.mul_comm _ _
 
 -- Each of the values `0, …, h` fits in `⌈log₂ (h + 1)⌉` bits.
 theorem lt_two_pow_ceil_logb {h c : ℕ} (hc : c ≤ h) :
     c < 2 ^ (⌈Real.logb 2 (h + 1)⌉).toNat := by
-  have hpos : (0 : ℝ) < h + 1 := by positivity
-  have h0 : 0 ≤ Real.logb 2 ((h : ℝ) + 1) :=
-    Real.logb_nonneg (by norm_num) (by linarith [(Nat.cast_nonneg h : (0 : ℝ) ≤ h)])
-  set m := ⌈Real.logb 2 ((h : ℝ) + 1)⌉ with hm
-  have hm0 : 0 ≤ m := Int.ceil_nonneg h0
-  have h1 : ((h : ℝ) + 1) ≤ 2 ^ m.toNat := by
-    have hc' : ((m.toNat : ℕ) : ℝ) = (m : ℝ) := by exact_mod_cast Int.toNat_of_nonneg hm0
-    calc ((h : ℝ) + 1) = (2 : ℝ) ^ Real.logb 2 ((h : ℝ) + 1) :=
-          (Real.rpow_logb (by norm_num) (by norm_num) hpos).symm
-      _ ≤ (2 : ℝ) ^ (m.toNat : ℝ) := by
-          apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
-          rw [hc', hm]
-          exact Int.le_ceil _
-      _ = 2 ^ m.toNat := Real.rpow_natCast _ _
-  have h2 : h + 1 ≤ 2 ^ m.toNat := by exact_mod_cast h1
-  omega
+  have hcast : ((h : ℝ) + 1) = ((h + 1 : ℕ) : ℝ) := by push_cast; rfl
+  have hclog : ⌈Real.logb 2 ((h + 1 : ℕ) : ℝ)⌉₊ = Nat.clog 2 (h + 1) := by
+    exact_mod_cast Real.natCeil_logb_natCast 2 (h + 1)
+  rw [Int.ceil_toNat, hcast, hclog]
+  exact (Nat.lt_succ_of_le hc).trans_le (Nat.le_pow_clog (by norm_num) (h + 1))
 
 /-! ### Hamming distance one -/
 
@@ -782,6 +749,16 @@ theorem swapMiddle_append {ℓ : ℕ} {p s : List (Fin 4)} {m : Fin 4} (hp : p.l
   subst hp
   simp [swapMiddle, List.drop_append]
 
+/-- For words `p` and `s` of length `ℓ` and a letter `m`, the rewritten word
+`swapMiddle ℓ (p ++ m :: s)` has first `2ℓ` letters `p ++ s` and, after them, only `m`. -/
+private theorem take_drop_swapMiddle_append {ℓ : ℕ} {p s : List (Fin 4)} (m : Fin 4)
+    (hp : p.length = ℓ) (hs : s.length = ℓ) :
+    (swapMiddle ℓ (p ++ m :: s)).take (2 * ℓ) = p ++ s ∧
+      (swapMiddle ℓ (p ++ m :: s)).drop (2 * ℓ) = [m] := by
+  have hl : (p ++ s).length = 2 * ℓ := by simp; omega
+  rw [swapMiddle_append hp]
+  exact ⟨List.take_left' hl, List.drop_left' hl⟩
+
 -- Every entry the scans mark has a Hamming-one partner recording the other species.
 theorem weakMarks_sound {ℓ : ℕ} {T : List (List (Fin 4) × Origin)}
     (hT : ∀ e ∈ T, e.1.length = 2 * ℓ + 1) {x : List (Fin 4) × Origin}
@@ -812,11 +789,9 @@ theorem weakMarks_sound {ℓ : ℕ} {T : List (List (Fin 4) × Origin)}
     have hk := take_eq_of_mem_prefixBlocks hG hXG hYG
     obtain ⟨p, s, m, hp, hs, he⟩ := exists_middle_decomp (length_of_mem_bothStrands hT heL)
     obtain ⟨p', s', m', hp', hs', hf⟩ := exists_middle_decomp (length_of_mem_bothStrands hT hfL)
-    simp only [he, hf, swapMiddle_append hp, swapMiddle_append hp'] at hk hY ⊢
-    have hl : (p ++ s).length = 2 * ℓ := by simp; omega
-    have hl' : (p' ++ s').length = 2 * ℓ := by simp; omega
-    rw [List.take_left' hl, List.take_left' hl'] at hk
-    rw [List.drop_left' hl, List.drop_left' hl'] at hY
+    obtain ⟨hke, hYe⟩ := take_drop_swapMiddle_append m hp hs
+    obtain ⟨hkf, hYf⟩ := take_drop_swapMiddle_append m' hp' hs'
+    simp only [he, hf, hke, hkf, hYe, hYf] at hk hY ⊢
     obtain ⟨rfl, rfl⟩ := List.append_inj hk (hp.trans hp'.symm)
     exact hammingOne_iff.2 ⟨p, s, m, m', fun h => hY.1 (by rw [h]), rfl, rfl⟩
 
@@ -878,20 +853,16 @@ theorem weakMarks_complete {ℓ : ℕ} {T : List (List (Fin 4) × Origin)}
       mem_sortByCode.2 (List.mem_map.2 ⟨e, heB, rfl⟩)
     have hYmem : (swapMiddle ℓ f.1, f) ∈ sortByCode B' :=
       mem_sortByCode.2 (List.mem_map.2 ⟨f, hfB, rfl⟩)
-    have hl2 : (p ++ s).length = 2 * ℓ := by simp; omega
+    obtain ⟨hke, hd2⟩ := take_drop_swapMiddle_append m hpl hsl
+    obtain ⟨hkf, hd2'⟩ := take_drop_swapMiddle_append m' hpl hsl'
     have hkey : (swapMiddle ℓ e.1).take (2 * ℓ) = (swapMiddle ℓ f.1).take (2 * ℓ) := by
-      rw [hed, hfd, swapMiddle_append hpl, swapMiddle_append hpl, List.take_left' hl2,
-        List.take_left' hl2]
+      rw [hed, hfd, hke, hkf]
     obtain ⟨G, hG, hXG, hYG⟩ := exists_mem_prefixBlocks (m := 1) hB'sorted
       (fun X hX => by rw [hlenB' X hX]) hXmem hYmem hkey
-    have hd2 : (swapMiddle ℓ e.1).drop (2 * ℓ) = [m] := by
-      rw [hed, swapMiddle_append hpl, List.drop_left' hl2]
-    have hd2' : (swapMiddle ℓ f.1).drop (2 * ℓ) = [m'] := by
-      rw [hfd, swapMiddle_append hpl, List.drop_left' hl2]
     refine List.mem_append.2 (Or.inr (List.mem_flatMap.2 ⟨B, hB, ?_⟩))
     refine List.mem_flatMap.2 ⟨G, hG, List.mem_map.2 ⟨(swapMiddle ℓ e.1, e),
       List.mem_filter.2 ⟨hXG, List.any_eq_true.2 ⟨(swapMiddle ℓ f.1, f), hYG, ?_⟩⟩, rfl⟩⟩
-    simp [hd2, hd2', hmm, ho]
+    simp [hed, hfd, hd2, hd2', hmm, ho]
 
 -- The marking returns exactly the weak entries.
 theorem mem_weakEntries_iff {ℓ : ℕ} {T : List (List (Fin 4) × Origin)}

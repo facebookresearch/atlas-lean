@@ -87,6 +87,15 @@ private theorem optCost_eq (P : OnlineProblem Unit Bool) (σ : List Unit) :
         P.feasible τ ∧ τ.map Prod.fst = σ},
       ENNReal.ofReal (P.cost τ) := rfl
 
+/-- One step of a `skiStrategy (some t)` run after the days `past`: the answer to
+the next request `r` is whether the new day `past.length + 1` equals `t`. -/
+private theorem runFrom_skiStrategy_some_cons (t : ℕ) (past : List Unit)
+    (r : Unit) (σ : List Unit) :
+    runFrom (skiStrategy (some t)) past (r :: σ)
+      = (r, decide (past.length + 1 = t))
+        :: runFrom (skiStrategy (some t)) (past ++ [r]) σ := by
+  simp [runFrom, skiStrategy, Bool.beq_eq_decide_eq]
+
 /-- The first buy day recorded by a `skiStrategy (some t)` run. -/
 private theorem findIdx_runFrom_some (t : ℕ) (past σ : List Unit) :
     (runFrom (skiStrategy (some t)) past σ).findIdx (fun p => p.2)
@@ -97,28 +106,10 @@ private theorem findIdx_runFrom_some (t : ℕ) (past σ : List Unit) :
       simp only [runFrom, List.findIdx_nil, List.length_nil]
       rw [ite_eq_right (by omega)]
   | cons r σ ih =>
-      simp only [runFrom, List.findIdx_cons, skiStrategy]
-      have hl : (past ++ [r]).length = past.length + 1 := by simp
-      rw [hl]
-      by_cases h : past.length + 1 = t
-      · have hpos : (((past.length + 1) == t) = true) := by
-          rw [h, beq_self_eq_true]
-        rw [ite_eq_left hpos]
-        have c2 : t ≤ past.length + (r :: σ).length := by
-          simp only [List.length_cons]
-          omega
-        rw [ite_eq_left ⟨h.le, c2⟩]
-        omega
-      · have hneg : ¬ (((past.length + 1) == t) = true) := by
-          rw [beq_iff_eq]
-          exact h
-        rw [ite_eq_right hneg, ih (past ++ [r])]
-        simp only [hl, List.length_cons]
-        split_ifs with h1 h2
-        · omega
-        · omega
-        · omega
-        · omega
+      rw [runFrom_skiStrategy_some_cons, List.findIdx_cons, ih (past ++ [r])]
+      simp only [decide_eq_true_eq, List.length_append, List.length_cons,
+        List.length_nil]
+      split_ifs <;> omega
 
 /-- A `skiStrategy none` run never buys. -/
 private theorem findIdx_runFrom_none (past σ : List Unit) :
@@ -156,27 +147,11 @@ private theorem filter_runFrom_some_le (t : ℕ) (past σ : List Unit) :
       simp only [runFrom, List.filter_nil, List.length_nil]
       split_ifs <;> omega
   | cons r σ ih =>
-      simp only [runFrom, List.filter_cons, skiStrategy]
-      have hl : (past ++ [r]).length = past.length + 1 := by simp
-      rw [hl]
-      by_cases h : past.length + 1 = t
-      · have hpos : (((past.length + 1) == t) = true) := by
-          rw [h, beq_self_eq_true]
-        rw [ite_eq_left hpos, List.length_cons]
-        have hcond : ¬ (t ≤ past.length) := by omega
-        rw [ite_eq_right hcond]
-        have htail := ih (past ++ [r])
-        rw [hl, ite_eq_left h.ge] at htail
-        omega
-      · have hneg : ¬ (((past.length + 1) == t) = true) := by
-          rw [beq_iff_eq]
-          exact h
-        rw [ite_eq_right hneg]
-        have htail := ih (past ++ [r])
-        rw [hl] at htail
-        have hcond : (t ≤ past.length + 1) ↔ (t ≤ past.length) := by omega
-        simp only [hcond] at htail
-        exact htail
+      rw [runFrom_skiStrategy_some_cons, List.filter_cons]
+      have htail := ih (past ++ [r])
+      simp only [decide_eq_true_eq, apply_ite List.length, List.length_append,
+        List.length_cons, List.length_nil] at htail ⊢
+      split_ifs at htail ⊢ <;> omega
 
 /-- A `skiStrategy none` run buys never. -/
 private theorem filter_runFrom_none (past σ : List Unit) :
@@ -299,16 +274,8 @@ theorem breakEven_competitive {B : ℕ} (hB : 1 ≤ B) :
   rw [algCost_skiStrategy, ski_optCost, ENNReal.ofReal_zero, add_zero,
     ← ENNReal.ofReal_mul hc0]
   apply ENNReal.ofReal_le_ofReal
-  have hnat := SkiRental.cost_breakEven_le hB σ.length
-  have hcast : ((B * SkiRental.cost B (SkiRental.breakEven B) σ.length : ℕ) : ℝ)
-      ≤ (((2 * B - 1) * SkiRental.opt B σ.length : ℕ) : ℝ) :=
-    Nat.cast_le.mpr hnat
-  rw [Nat.cast_mul, Nat.cast_mul, cast_two_mul_sub_one B hB] at hcast
-  rw [div_mul_eq_mul_div, le_div_iff₀ hBpos]
-  calc (SkiRental.cost B (SkiRental.breakEven B) σ.length : ℝ) * (B : ℝ)
-      = (B : ℝ) * (SkiRental.cost B (SkiRental.breakEven B) σ.length : ℝ) :=
-        mul_comm _ _
-    _ ≤ (2 * (B : ℝ) - 1) * (SkiRental.opt B σ.length : ℝ) := hcast
+  rw [div_mul_eq_mul_div, ← cast_two_mul_sub_one B hB, le_div_iff₀' hBpos]
+  exact_mod_cast SkiRental.cost_breakEven_le hB σ.length
 
 theorem breakEven_competitive_two {B : ℕ} (hB : 1 ≤ B) :
     StrictCompetitive (skiProblem B) (skiStrategy (SkiRental.breakEven B)) 2 := by
@@ -382,55 +349,14 @@ private theorem filter_ge_two_of_two_true (τ : List (Unit × Bool)) (i j : ℕ)
     (hi : i < τ.length) (hj : j < τ.length) (hne : i ≠ j)
     (h1 : (τ[i]'hi).2 = true) (h2 : (τ[j]'hj).2 = true) :
     2 ≤ (τ.filter (fun p => p.2)).length := by
-  induction τ generalizing i j with
-  | nil => simp only [List.length_nil] at hi; omega
-  | cons x xs ih =>
-      cases i with
-      | zero =>
-          cases j with
-          | zero => exact absurd rfl hne
-          | succ j =>
-              simp only [List.getElem_cons_zero] at h1
-              simp only [List.getElem_cons_succ] at h2
-              rw [List.filter_cons, ite_eq_left h1, List.length_cons]
-              have hj' : j < xs.length := by
-                have hhj := hj
-                simp only [List.length_cons] at hhj
-                omega
-              have hIH := filter_ge_one_of_true xs j hj' h2
-              omega
-      | succ i =>
-          cases j with
-          | zero =>
-              simp only [List.getElem_cons_succ] at h1
-              simp only [List.getElem_cons_zero] at h2
-              rw [List.filter_cons, ite_eq_left h2, List.length_cons]
-              have hi' : i < xs.length := by
-                have hhi := hi
-                simp only [List.length_cons] at hhi
-                omega
-              have hIH := filter_ge_one_of_true xs i hi' h1
-              omega
-          | succ j =>
-              simp only [List.getElem_cons_succ] at h1 h2
-              have hi' : i < xs.length := by
-                have hhi := hi
-                simp only [List.length_cons] at hhi
-                omega
-              have hj' : j < xs.length := by
-                have hhj := hj
-                simp only [List.length_cons] at hhj
-                omega
-              have hne' : i ≠ j := fun h => hne (by rw [h])
-              have hlen : (xs.filter (fun p => p.2)).length
-                  ≤ ((x :: xs).filter (fun p => p.2)).length := by
-                rw [List.filter_cons]
-                split_ifs with hc
-                · rw [List.length_cons]
-                  exact Nat.le_succ _
-                · exact le_rfl
-              have hIH := ih i j hi' hj' hne' h1 h2
-              omega
+  wlog hij : i < j generalizing i j
+  · exact this j i hj hi hne.symm h2 h1 (by omega)
+  rw [← List.take_append_drop j τ, List.filter_append, List.length_append]
+  have hfront := filter_ge_one_of_true (τ.take j) i (by simp; omega)
+    (by simpa using h1)
+  have hback := filter_ge_one_of_true (τ.drop j) 0 (by simp; omega)
+    (by simpa using h2)
+  omega
 
 /-- The answer recorded at position `j` of a run. -/
 private theorem snd_runFrom (A : Strategy Unit Bool) (past σ : List Unit)
@@ -597,20 +523,10 @@ theorem ski_strictLowerBound {B : ℕ} (hB : 1 ≤ B) :
   have hcs : c * (SkiRental.opt B d : ℝ)
       < ((2 * (B : ℝ) - 1) / (B : ℝ)) * (SkiRental.opt B d : ℝ) :=
     mul_lt_mul_of_pos_right hc hoptpos
-  have hnatR : ((2 * B - 1 : ℕ) : ℝ) * (SkiRental.opt B d : ℝ)
-      ≤ (B : ℝ) * (SkiRental.cost B s d : ℝ) := by
-    have h : ((((2 * B - 1) * SkiRental.opt B d : ℕ)) : ℝ)
-        ≤ (((B * SkiRental.cost B s d : ℕ)) : ℝ) :=
-      Nat.cast_le.mpr hnat
-    rw [Nat.cast_mul, Nat.cast_mul] at h
-    exact h
-  rw [cast_two_mul_sub_one B hB] at hnatR
   have hle : ((2 * (B : ℝ) - 1) / (B : ℝ)) * (SkiRental.opt B d : ℝ)
       ≤ (SkiRental.cost B s d : ℝ) := by
-    rw [div_mul_eq_mul_div, div_le_iff₀ hBpos]
-    calc (2 * (B : ℝ) - 1) * (SkiRental.opt B d : ℝ)
-        ≤ (B : ℝ) * (SkiRental.cost B s d : ℝ) := hnatR
-      _ = (SkiRental.cost B s d : ℝ) * (B : ℝ) := mul_comm _ _
+    rw [div_mul_eq_mul_div, ← cast_two_mul_sub_one B hB, div_le_iff₀' hBpos]
+    exact_mod_cast hnat
   have hreal : c * (SkiRental.opt B d : ℝ)
       < (SkiRental.cost B s d : ℝ) :=
     lt_of_lt_of_le hcs hle

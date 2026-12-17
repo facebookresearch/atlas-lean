@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -692,7 +692,7 @@ private theorem isCoprime_conj_int {a b : ℤ} (hab : IsCoprime a b) (ha : Odd a
     _ = ((s * 2 + t * (a ^ 2 - 5 * b ^ 2) : ℤ) : Zphi) := by push_cast; ring
     _ = 1 := hst'
 
-private theorem isCoprime_conj_half (z : Zphi) (_him : Odd z.im)
+private theorem isCoprime_conj_half (z : Zphi)
     (hab : IsCoprime (sA z) (sB z)) (h5 : ¬(5 : ℤ) ∣ sA z) :
     IsCoprime z (conj z) := by
   have h5' : Prime (5 : ℤ) := by norm_num
@@ -948,9 +948,8 @@ private theorem key_lemma_half {a b w : ℤ} (hab : IsCoprime a b) (ha : Odd a)
     obtain ⟨t, rfl⟩ := hdw
     have h5a2 : (5 : ℤ) ∣ a ^ 2 := ⟨b ^ 2 + 2500 * t ^ 5, by linear_combination hw⟩
     exact h5a (Int.Prime.dvd_pow' (by norm_num) h5a2)
-  have him : Odd ξ.im := ⟨γ, hγ⟩
   have hcopz : IsCoprime ξ (conj ξ) := by
-    apply isCoprime_conj_half ξ him
+    apply isCoprime_conj_half ξ
     · rw [hsA, hsB]; exact hab
     · rw [hsA]; exact h5a
   have h5b : (5 : ℤ) ∣ b := dvd_trans ⟨5, by norm_num⟩ h25b
@@ -1387,7 +1386,7 @@ private structure Desc2 where
   hside : IsFifthPower (5 ^ e * d)
   hquartic : ∃ w : ℤ, c ^ 4 + 10 * c ^ 2 * d ^ 2 + 5 * d ^ 4 = 16 * w ^ 5
 
-private theorem shape_extraction_odd {x y z : ℤ} (_hx0 : x ≠ 0) (hy : Odd y)
+private theorem shape_extraction_odd {x y z : ℤ} (hy : Odd y)
     (hz : Even z) (hcop : IsCoprime y z) (h5x : (5 : ℤ) ∣ x)
     (heq : x ^ 5 + y ^ 5 = z ^ 5) :
     ∃ q r : ℤ, IsCoprime q r ∧ Odd q ∧ Odd r ∧ ¬(5 : ℤ) ∣ q ∧ (5 : ℤ) ∣ r ∧
@@ -1558,8 +1557,8 @@ private theorem first_instance_odd {q r : ℤ} (hcop : IsCoprime q r) (hq : Odd 
   exact ⟨⟨c, d, 4, hcd, hcodd, hdodd, h5c, h5d, hd0, hside',
     ⟨w', by rw [hk, hw']⟩⟩⟩
 
-private theorem isCoprime_AB {c d A : ℤ} (hcop : IsCoprime c d) (_hcodd : Odd c)
-    (_hdodd : Odd d) (_h5c : ¬(5 : ℤ) ∣ c) (hA : 2 * A = c ^ 2 + 5 * d ^ 2) :
+private theorem isCoprime_AB {c d A : ℤ} (hcop : IsCoprime c d)
+    (hA : 2 * A = c ^ 2 + 5 * d ^ 2) :
     IsCoprime A (d ^ 2) := by
   obtain ⟨u, v, huv⟩ := hcop
   have h2 : (u * c + v * d) ^ 2 = 1 := by rw [huv]; ring
@@ -1577,7 +1576,7 @@ private theorem desc2_step (D : Desc2) : ∃ D' : Desc2, D'.d < D.d := by
   have hA : 2 * A = c ^ 2 + 5 * d ^ 2 := by rw [hAval, hj, hl]; ring
   have hAodd : Odd A := ⟨j^2 + j + 5*l^2 + 5*l + 1, by rw [hAval]; ring⟩
   have hBodd : Odd (d ^ 2) := hdodd.pow
-  have hcopAB : IsCoprime A (d ^ 2) := isCoprime_AB hcd hcodd hdodd h5c hA
+  have hcopAB : IsCoprime A (d ^ 2) := isCoprime_AB hcd hA
   have h5A : ¬(5 : ℤ) ∣ A := by
     intro h5a
     obtain ⟨t, ht⟩ := h5a
@@ -1667,12 +1666,12 @@ private theorem desc2_false : ¬ Nonempty Desc2 := by
       exact ih D'.d.toNat (by omega) D' rfl
   exact key D₀.d.toNat D₀ rfl
 
-private theorem case_two_odd {x y z : ℤ} (hx0 : x ≠ 0) (_hxodd : Odd x) (hy : Odd y)
+private theorem case_two_odd {x y z : ℤ} (hy : Odd y)
     (hz : Even z) (hcopyz : IsCoprime y z) (h5x : (5 : ℤ) ∣ x) :
     x ^ 5 + y ^ 5 ≠ z ^ 5 := by
   intro heq
   obtain ⟨q, r, hcop, hq, hr, h5q, h5r, hside, hquart⟩ :=
-    shape_extraction_odd hx0 hy hz hcopyz h5x heq
+    shape_extraction_odd hy hz hcopyz h5x heq
   exact desc2_false (first_instance_odd hcop hq hr h5q h5r hside hquart)
 
 end FermatLastTheoremFive
@@ -1718,17 +1717,17 @@ private theorem normalize_parity {x y z : ℤ} (hx : x ≠ 0) (hy : y ≠ 0) (hz
         exact (Int.even_pow.mp h5).1
       exact ⟨x, y, z, hx, hy, hz, hxo, hyo, hze, hxy, hyz, hxz, heq, rfl⟩
 
-private theorem flt_five_coprime {a b c : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) (hc : c ≠ 0)
+private theorem flt_five_coprime {a b c : ℤ} (hc : c ≠ 0)
     (hao : Odd a) (hbo : Odd b) (hce : Even c)
     (hab : IsCoprime a b) (hbc : IsCoprime b c) (hac : IsCoprime a c) :
     a ^ 5 + b ^ 5 ≠ c ^ 5 := by
   by_cases h5c : (5 : ℤ) ∣ c
   · exact case_two_even hc hao hbo hab h5c
   by_cases h5a : (5 : ℤ) ∣ a
-  · exact case_two_odd ha hao hbo hce hbc h5a
+  · exact case_two_odd hbo hce hbc h5a
   by_cases h5b : (5 : ℤ) ∣ b
   · rw [add_comm]
-    exact case_two_odd hb hbo hao hce hac h5b
+    exact case_two_odd hao hce hac h5b
   exact case_one h5a h5b h5c
 
 private theorem flt_five_int : FermatLastTheoremWith ℤ 5 := by
@@ -1750,9 +1749,9 @@ private theorem flt_five_int : FermatLastTheoremWith ℤ 5 := by
   have hxz : IsCoprime x z := by
     have h := isCoprime_of_gcd_eq_one_of_FLT Hg3 (n := 5) (by linear_combination heq)
     simpa using h.neg_right
-  obtain ⟨a, b, c, ha, hb, hc, hao, hbo, hce, hab, hbc, hac, heq5, -⟩ :=
+  obtain ⟨a, b, c, -, -, hc, hao, hbo, hce, hab, hbc, hac, heq5, -⟩ :=
     normalize_parity hx hy hz hxy hyz hxz heq
-  exact flt_five_coprime ha hb hc hao hbo hce hab hbc hac heq5
+  exact flt_five_coprime hc hao hbo hce hab hbc hac heq5
 
 end FermatLastTheoremFive
 

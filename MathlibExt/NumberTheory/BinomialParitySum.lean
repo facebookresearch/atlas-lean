@@ -124,6 +124,30 @@ private theorem add_eq_shift_of_choose_mod_two_eq_one {m ℓ k : ℕ} (hm : 0 < 
   apply Bool.eq_iff_iff.mpr
   simpa only [List.mem_toFinset, Nat.mem_bitIndices] using Finset.ext_iff.mp heq i
 
+/-- Every set bit of a number `a < 2 ^ ℓ` is also set in `2 ^ ℓ - 1`. -/
+private theorem testBit_two_pow_sub_one_of_lt {ℓ a : ℕ} (ha : a < 2 ^ ℓ) :
+    ∀ i, a.testBit i → (2 ^ ℓ - 1).testBit i := by
+  intro i hi
+  rw [Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
+  exact (Nat.pow_lt_pow_iff_right (by decide)).mp ((Nat.ge_two_pow_of_testBit hi).trans_lt ha)
+
+/-- Let `c > 0` and suppose every `k ≤ n` with `f k` odd satisfies `c * k = n`, so at most one
+such term is odd. If the decidable proposition `P` holds exactly when some `f k` with `k ≤ n` is
+odd, then $\sum_{k=0}^{n} (f(k) \bmod 2)$ is `1` when `P` holds and `0` otherwise. -/
+private theorem sum_mod_two_eq_ite_of_mul_eq {f : ℕ → ℕ} {c n : ℕ} (hc : 0 < c) (P : Prop)
+    [Decidable P] (hf : ∀ k ≤ n, f k % 2 = 1 → c * k = n) (hP : P ↔ ∃ k ≤ n, f k % 2 = 1) :
+    ∑ k ∈ Finset.range (n + 1), f k % 2 = if P then 1 else 0 := by
+  have hsummand : ∀ k ∈ Finset.range (n + 1), f k % 2 = if f k % 2 = 1 then 1 else 0 := by
+    intro k _
+    rcases Nat.mod_two_eq_zero_or_one (f k) with h | h <;> simp [h]
+  rw [Finset.sum_congr rfl hsummand, Finset.sum_ite_zero]
+  · refine if_congr (hP.trans ?_).symm rfl rfl
+    simp only [Finset.mem_range_succ_iff]
+  · intro i hi j hj hi' hj'
+    have hci : c * i = n := hf i (Finset.mem_range_succ_iff.mp hi) hi'
+    have hcj : c * j = n := hf j (Finset.mem_range_succ_iff.mp hj) hj'
+    exact Nat.eq_of_mul_eq_mul_left hc (hci.trans hcj.symm)
+
 end sum_choose_two_pow_mul_mod_two_two_pow_sub_one
 
 open sum_choose_two_pow_mul_mod_two_two_pow_sub_one in
@@ -165,38 +189,24 @@ public theorem sum_choose_two_pow_mul_mod_two_two_pow_sub_one (m ℓ : ℕ) :
       exact (Nat.one_lt_pow hne (by decide)).not_ge h
     · intro h
       simp [h]
-  have hterm (k : ℕ) (hk : k ∈ Finset.range (n + 1)) :
+  have hterm (k : ℕ) (hk : k ≤ n) :
       ((q * k).choose (n + k) * n.choose k) % 2 = 1 ↔ (q - 1) * k = n := by
     have hk' : k < 2 ^ ℓ := by
       have hp : 1 ≤ (2 : ℕ) ^ ℓ := Nat.succ_le_of_lt (by positivity)
-      simpa only [n, Nat.sub_add_cancel hp] using Finset.mem_range.mp hk
-    have hchoose : n.choose k % 2 = 1 := by
-      apply (choose_mod_two_eq_one_iff n k).mpr
-      intro i hi
-      change (2 ^ ℓ - 1).testBit i = true
-      rw [Nat.testBit_two_pow_sub_one, decide_eq_true_eq]
-      by_contra! hle
-      have hlt := hk'.trans_le (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hle)
-      simp [Nat.testBit_lt_two_pow hlt] at hi
+      simpa only [n, Nat.sub_add_cancel hp] using Nat.lt_add_one_of_le hk
+    have hchoose : n.choose k % 2 = 1 :=
+      (choose_mod_two_eq_one_iff n k).mpr (testBit_two_pow_sub_one_of_lt hk')
     have hle : k ≤ q * k := Nat.le_mul_of_pos_left k (by dsimp [q]; positivity)
     rw [Nat.mul_mod, hchoose, mul_one, Nat.mod_mod, Nat.sub_mul, one_mul, Nat.sub_eq_iff_eq_add hle]
     refine ⟨fun h => (add_eq_shift_of_choose_mod_two_eq_one (Nat.pos_of_ne_zero hm) hℓ' hk' h).symm,
       fun h => ?_⟩
     rw [h, Nat.choose_self]
-  by_cases h : m ∣ ℓ
-  · obtain ⟨a, ha⟩ := hdiv.mpr h
-    have ha' : a ∈ Finset.range (n + 1) := Finset.mem_range.mpr
-      ((Nat.le_mul_of_pos_left a hq).trans_lt (ha ▸ Nat.lt_succ_self n))
-    rw [ite_eq_left h, Finset.sum_eq_single_of_mem a ha']
-    · exact (hterm a ha').mpr ha.symm
-    · intro k hk hne
-      exact (Nat.mod_two_eq_zero_or_one _).resolve_right fun h₁ =>
-        hne (Nat.eq_of_mul_eq_mul_left hq ((hterm k hk).mp h₁ |>.trans ha))
-  · rw [ite_eq_right h]
-    apply Finset.sum_eq_zero
-    intro k hk
-    exact (Nat.mod_two_eq_zero_or_one _).resolve_right fun h₁ =>
-      h (hdiv.mp ⟨k, ((hterm k hk).mp h₁).symm⟩)
+  refine sum_mod_two_eq_ite_of_mul_eq hq _ (fun k hk => (hterm k hk).mp) (hdiv.symm.trans ⟨?_, ?_⟩)
+  · rintro ⟨a, ha⟩
+    have ha' : a ≤ n := ha ▸ Nat.le_mul_of_pos_left a hq
+    exact ⟨a, ha', (hterm a ha').mpr ha.symm⟩
+  · rintro ⟨k, hk, h⟩
+    exact ⟨k, ((hterm k hk).mp h).symm⟩
 
 -- The mask after adding a low bit gains a low bit exactly when the two low bits are both 1.
 private theorem adjacentMask_bit (b : Bool) (n : ℕ) :
@@ -667,14 +677,7 @@ private theorem oddTerm_run_split (m ℓ n k a : ℕ) (hm : 0 < m) (hℓ : 0 < �
   have hab : a < q := by dsimp [q]; rw [pow_succ]; omega
   have hbb : b < q := by dsimp [q]; rw [pow_succ]; omega
   have hsmall : b + a < q := by dsimp [q]; rw [pow_succ]; omega
-  have hmask : BitSubset a b := by
-    intro i hi
-    change (2 ^ ℓ - 1).testBit i = true
-    rw [Nat.testBit_two_pow_sub_one]
-    apply decide_eq_true
-    by_contra! hp
-    have hlt := ha.trans_le (Nat.pow_le_pow_right (by decide : 0 < (2 : ℕ)) hp)
-    simp [Nat.testBit_lt_two_pow hlt] at hi
+  have hmask : BitSubset a b := testBit_two_pow_sub_one_of_lt ha
   change OddTerm m (b + q * n) (a + q * k) ↔ _
   rw [oddTerm_iff, oddTerm_iff, bitSubset_add_mul (ℓ + 1) a b k n hab hbb]
   have hs : b + q * n + (a + q * k) = b + a + q * (n + k) := by rw [Nat.mul_add]; ac_rfl
@@ -890,7 +893,7 @@ private theorem exists_pos_binary_run
 
 end sum_choose_two_pow_mul_mod_two_eq
 
-open sum_choose_two_pow_mul_mod_two_eq in
+open sum_choose_two_pow_mul_mod_two_two_pow_sub_one sum_choose_two_pow_mul_mod_two_eq in
 /-- **Binomial parity sums detect run length divisibility.** For all natural numbers $m$ and $n$,
 the sum
 $$\sum_{k=0}^{n} \left( \binom{2^m k}{n + k} \binom{n}{k} \bmod 2 \right)$$
@@ -920,21 +923,9 @@ public theorem sum_choose_two_pow_mul_mod_two_eq (m n : ℕ) :
       have hk : k < n + k := by omega
       rw [pow_zero, one_mul, Nat.choose_eq_zero_of_lt hk, zero_mul, Nat.zero_mod]
   · obtain ⟨hunique, hex⟩ := oddTerm_spec m (Nat.pos_of_ne_zero hm) n
-    by_cases hn : ∀ ℓ ∈ binaryRunLengths n, m ∣ ℓ
-    · obtain ⟨k, hk⟩ := hex.mpr hn
-      have hmem := Finset.mem_range.mpr ((oddTerm_le hk).trans_lt (Nat.lt_succ_self n))
-      rw [ite_eq_left hn, Finset.sum_eq_single_of_mem k hmem]
-      · exact hk
-      · intro i _ hij
-        apply (Nat.mod_two_eq_zero_or_one _).resolve_right
-        intro hz
-        have hi := factor_eq_of_add_eq_mul (hunique i hz)
-        have hk' := factor_eq_of_add_eq_mul (hunique k hk)
-        have hpos : 0 < 2 ^ m - 1 := Nat.sub_pos_of_lt (Nat.one_lt_pow hm (by decide))
-        exact hij (Nat.eq_of_mul_eq_mul_left hpos (hi.trans hk'.symm))
-    · rw [ite_eq_right hn]
-      apply Finset.sum_eq_zero
-      intro k _
-      exact (Nat.mod_two_eq_zero_or_one _).resolve_right fun hk => hn (hex.mp ⟨k, hk⟩)
+    have hpos : 0 < 2 ^ m - 1 := Nat.sub_pos_of_lt (Nat.one_lt_pow hm (by decide))
+    exact sum_mod_two_eq_ite_of_mul_eq hpos _
+      (fun k _ hk => factor_eq_of_add_eq_mul (hunique k hk))
+      (hex.symm.trans ⟨fun ⟨k, hk⟩ => ⟨k, oddTerm_le hk, hk⟩, fun ⟨k, _, hk⟩ => ⟨k, hk⟩⟩)
 
 end MetaMathlibExt

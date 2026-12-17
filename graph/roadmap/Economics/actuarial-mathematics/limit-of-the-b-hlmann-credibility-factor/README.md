@@ -1,0 +1,16 @@
+# Limit of the Bühlmann credibility factor
+
+- [Credibility Factor](credibility-factor.md)
+- [Tendsto credibility Factor](tendsto-credibility-factor.md)
+- [Credibility Factor zero between](credibility-factor-zero-between.md)
+- [Class Mean](class-mean.md)
+- [Sample Mean](sample-mean.md)
+- [Centered Risk](centered-risk.md)
+- [Integral means](integral-means.md)
+- [Integrable squared Error](integrable-squared-error.md)
+- [Centered Risk eq](centered-risk-eq.md)
+- [Centered Risk sub optimal](centered-risk-sub-optimal.md)
+- [Is Min On centered Risk iff](is-min-on-centered-risk-iff.md)
+- [Is Min On centered Risk zero between](is-min-on-centered-risk-zero-between.md)
+- [Is Min On centered Risk zero within](is-min-on-centered-risk-zero-within.md)
+- [Centered Risk zero variances](centered-risk-zero-variances.md)

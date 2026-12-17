@@ -30,7 +30,8 @@ namespace MathlibExt.Algebra.RegularSetSubgroupEquivalenceKourovka10Problem48Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.48 (N. D.
-Podufalov). UnsolvedMath record UM-00700663 (`KOU-10.48`), dataset ulamai/UnsolvedMath v1.8.0.
+Podufalov). UnsolvedMath record UM-00700663 (`KOU-10.48`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `V = (ZMod p)^m` with matrices acting on row vectors (`Matrix.vecMul`). Part (a) asks for a study,
 not a proposition, and is not formalized. Equivalence is reachability by finitely many steps

@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -704,7 +704,7 @@ theorem tangent_surjective_addMv :
     Function.Surjective (tangent : CartierModule p (addMv d R) → Fin d → R) :=
   fun v => ⟨addLinear p v, tangent_addLinear v⟩
 
-theorem addLinear_ne_zero [Nontrivial R] {v : Fin d → R} (hv : v ≠ 0) : addLinear p v ≠ 0 := by
+theorem addLinear_ne_zero {v : Fin d → R} (hv : v ≠ 0) : addLinear p v ≠ 0 := by
   intro h
   apply hv
   have := tangent_addLinear (p := p) v

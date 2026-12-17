@@ -139,21 +139,8 @@ private lemma krausAmplification_mul_comp (k : ℕ) (K : Matrix m n ℂ)
           intro p _
           rw [krausAmplification_apply, Matrix.comp_apply]
     _ = (∑ p : n, K a p * M i₁ j₁' p q) := by
-          have h_collapse : ∀ i₁' : Fin k, i₁' ≠ i₁ →
-              (∑ p : n, (if i₁ = i₁' then K a p else 0) * M i₁' j₁' p q) = 0 := by
-            intro i₁' hi
-            have h_eq : (fun p : n => (if i₁ = i₁' then K a p else 0) * M i₁' j₁' p q) =
-                fun _ : n => (0 : ℂ) := by
-              funext p
-              simp [ite_eq_right (Ne.symm hi)]
-            rw [h_eq, Finset.sum_const_zero]
-          calc
-            (∑ i₁' : Fin k, ∑ p : n, (if i₁ = i₁' then K a p else 0) * M i₁' j₁' p q)
-                = (∑ p : n, K a p * M i₁ j₁' p q) := by
-              rw [Finset.sum_eq_single i₁
-                (fun i₁' _ hi => h_collapse i₁' hi)
-                (by simp)]
-              simp
+          rw [Finset.sum_comm]
+          simp [ite_mul]
 
 omit [Fintype m] [DecidableEq m] [DecidableEq n] in
 private lemma aux_double_sum_eq (K : Matrix m n ℂ) (Mij : Matrix n n ℂ) (a : m) (b : m) :
@@ -231,33 +218,9 @@ private lemma comp_map_kraus_eq_mul (k : ℕ) (K : Matrix m n ℂ)
     have h4 : (∑ j₁' : Fin k, ∑ q : n,
         (∑ p : n, K a p * M i₁ j₁' p q) *
           (if j₁' = j₁ then star (K b q) else 0)) =
-        ∑ j₁' : Fin k, ∑ q : n,
-          if j₁' = j₁ then (∑ p : n, K a p * M i₁ j₁' p q) * star (K b q) else 0 := by
-      apply Finset.sum_congr rfl
-      intro j₁' _
-      apply Finset.sum_congr rfl
-      intro q _
-      by_cases hj : j₁' = j₁
-      · simp [hj]
-      · simp [hj]
-    have h_collapse : ∀ j₁' : Fin k, j₁' ≠ j₁ →
-        (∑ q : n, if j₁' = j₁ then (∑ p : n, K a p * M i₁ j₁' p q) * star (K b q) else 0) =
-          0 := by
-      intro j₁' hj
-      have h_eq :
-          (fun q : n =>
-            if j₁' = j₁ then (∑ p : n, K a p * M i₁ j₁' p q) * star (K b q) else 0) =
-          fun _ : n => (0 : ℂ) := by
-        funext q
-        simp [ite_eq_right hj]
-      rw [h_eq, Finset.sum_const_zero]
-    have h5 : (∑ j₁' : Fin k, ∑ q : n,
-        if j₁' = j₁ then (∑ p : n, K a p * M i₁ j₁' p q) * star (K b q) else 0) =
         (∑ q : n, (∑ p : n, K a p * M i₁ j₁ p q) * star (K b q)) := by
-      rw [Finset.sum_eq_single j₁
-        (fun j₁' _ hj => h_collapse j₁' hj)
-        (by simp)]
-      simp
+      rw [Finset.sum_comm]
+      simp [mul_ite]
     calc
       (krausAmplification k K * Matrix.comp (Fin k) (Fin k) n n ℂ M *
             (krausAmplification k K)ᴴ) (i₁, a) (j₁, b)
@@ -270,9 +233,7 @@ private lemma comp_map_kraus_eq_mul (k : ℕ) (K : Matrix m n ℂ)
       _ = ∑ j₁' : Fin k, ∑ q : n,
               (∑ p : n, K a p * M i₁ j₁' p q) *
                 (if j₁' = j₁ then star (K b q) else 0) := h3
-      _ = ∑ j₁' : Fin k, ∑ q : n,
-              if j₁' = j₁ then (∑ p : n, K a p * M i₁ j₁' p q) * star (K b q) else 0 := h4
-      _ = (∑ q : n, (∑ p : n, K a p * M i₁ j₁ p q) * star (K b q)) := h5
+      _ = (∑ q : n, (∑ p : n, K a p * M i₁ j₁ p q) * star (K b q)) := h4
       _ = (∑ p : n, ∑ q : n, K a p * M i₁ j₁ p q * star (K b q)) :=
             aux_double_sum_eq K (M i₁ j₁) a b
   exact h_mul.symm
@@ -414,16 +375,8 @@ theorem krausLinearMap_fin_one (K : Fin 1 → Matrix m n ℂ) :
     _ = singleKrausLinearMap (K 0) X := rfl
 
 theorem kraus_fin_one (K : Fin 1 → Matrix m n ℂ) :
-    kraus K = singleKraus (K 0) := by
-  classical
-  apply DFunLike.ext
-  intro X
-  calc
-    kraus K X = ∑ i : Fin 1, K i * X * (K i)ᴴ := by
-      simp [kraus_apply]
-    _ = K 0 * X * (K 0)ᴴ := by
-      rw [Fin.sum_univ_one]
-    _ = singleKraus (K 0) X := rfl
+    kraus K = singleKraus (K 0) :=
+  LinearMap.ofClass_injective (krausLinearMap_fin_one K)
 
 variable {s : Type*} [Fintype s]
 
@@ -443,15 +396,8 @@ theorem krausLinearMap_reindexEquiv (e : r ≃ s) (K : r → Matrix m n ℂ) :
       simp [krausLinearMap_apply]
 
 theorem kraus_reindexEquiv (e : r ≃ s) (K : r → Matrix m n ℂ) :
-    kraus (K ∘ e.symm) = kraus K := by
-  have h_toLinearMap : (kraus (K ∘ e.symm)).toLinearMap = (kraus K).toLinearMap := by
-    rw [toLinearMap_kraus, toLinearMap_kraus, krausLinearMap_reindexEquiv]
-  apply DFunLike.ext
-  intro X
-  calc
-    kraus (K ∘ e.symm) X = (kraus (K ∘ e.symm)).toLinearMap X := rfl
-    _ = (kraus K).toLinearMap X := by rw [h_toLinearMap]
-    _ = kraus K X := rfl
+    kraus (K ∘ e.symm) = kraus K :=
+  LinearMap.ofClass_injective (krausLinearMap_reindexEquiv e K)
 
 section Composition
 
@@ -528,18 +474,8 @@ theorem krausLinearMap_krausCompFamily (K : r → Matrix l n ℂ) (L : s → Mat
     _ = ((krausLinearMap L).comp (krausLinearMap K)) X := rfl
 
 theorem kraus_krausCompFamily (K : r → Matrix l n ℂ) (L : s → Matrix m l ℂ) :
-    kraus (krausCompFamily K L) = CompletelyPositiveMap.comp (kraus L) (kraus K) := by
-  have h_toLinearMap :
-      (kraus (krausCompFamily K L)).toLinearMap =
-        (CompletelyPositiveMap.comp (kraus L) (kraus K)).toLinearMap := by
-    rw [toLinearMap_kraus, krausLinearMap_krausCompFamily, toLinearMap_comp, toLinearMap_kraus,
-      toLinearMap_kraus]
-  apply DFunLike.ext
-  intro X
-  calc
-    kraus (krausCompFamily K L) X = (kraus (krausCompFamily K L)).toLinearMap X := rfl
-    _ = (CompletelyPositiveMap.comp (kraus L) (kraus K)).toLinearMap X := by rw [h_toLinearMap]
-    _ = CompletelyPositiveMap.comp (kraus L) (kraus K) X := rfl
+    kraus (krausCompFamily K L) = CompletelyPositiveMap.comp (kraus L) (kraus K) :=
+  LinearMap.ofClass_injective (krausLinearMap_krausCompFamily K L)
 
 end Composition
 
@@ -554,28 +490,9 @@ private lemma singleKraus_choi_entry (K : Matrix m n ℂ) (i j : n) (a b : m) :
   have h_Ksingle : ∀ q : n, (K * Matrix.single i j (1 : ℂ)) a q =
       if q = j then K a i else 0 := by
     intro q
-    rw [Matrix.mul_apply]
     by_cases hq : q = j
-    · have h_eq : ∀ p : n, K a p * Matrix.single i j (1 : ℂ) p q =
-          if p = i then K a p else (0 : ℂ) := by
-        intro p
-        rw [Matrix.single_apply]
-        by_cases hp : p = i
-        · simp [hp, hq]
-        · simp [hp, Ne.symm hp, hq]
-      simp_rw [h_eq]
-      rw [Finset.sum_eq_single i
-        (fun p _ hp => by simp [hp])
-        (by simp)]
-      simp [hq]
-    · have h_eq : ∀ p : n, K a p * Matrix.single i j (1 : ℂ) p q = (0 : ℂ) := by
-        intro p
-        have hj : j ≠ q := Ne.symm hq
-        rw [Matrix.single_apply]
-        simp [hj]
-      simp_rw [h_eq]
-      rw [Finset.sum_const_zero]
-      simp [hq]
+    · simp [hq, Matrix.mul_single_apply_same]
+    · simp [hq, Matrix.mul_single_apply_of_ne]
   -- Second multiplication collapses to `q = j`.
   calc
     (K * Matrix.single i j (1 : ℂ) * Kᴴ) a b
@@ -585,17 +502,8 @@ private lemma singleKraus_choi_entry (K : Matrix m n ℂ) (i j : n) (a b : m) :
           apply Finset.sum_congr rfl
           intro q _
           rw [h_Ksingle]
-    _ = ∑ q : n, if q = j then K a i * Kᴴ q b else 0 := by
-          apply Finset.sum_congr rfl
-          intro q _
-          by_cases hq : q = j
-          · simp [hq]
-          · simp [hq]
     _ = K a i * Kᴴ j b := by
-          rw [Finset.sum_eq_single j
-            (fun q _ hq => by simp [hq])
-            (by simp)]
-          simp
+          simp [ite_mul]
     _ = K a i * star (K b j) := by
           rw [Matrix.conjTranspose_apply]
 
