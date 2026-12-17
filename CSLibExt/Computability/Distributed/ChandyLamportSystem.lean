@@ -31,8 +31,8 @@ processes.
 
 The channels are the edges of a `Digraph` on the processes, so there is at most one channel from
 one process to another, and a channel from a process to itself is allowed. A global state gives a
-message sequence for every ordered pair of processes; in the global states of a computation, the
-pairs that are not edges stay empty.
+message sequence for every ordered pair of processes; in a computation, the pairs that are not
+edges carry no message, since every message is sent along an edge.
 
 ## References
 
