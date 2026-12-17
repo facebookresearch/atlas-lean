@@ -17,9 +17,8 @@ $$\|\exp(t A)\| \le C \qquad \text{for every } t \ge 0.$$
 
 ## Expansion
 
-- Prove that in Jordan canonical form $A = U J U^{-1}$, every Jordan block of $J$ for an eigenvalue with $\operatorname{Re} \alpha_j = 0$ has size $1$ (Teschl, 2012, Section 3.2, Theorem 3.4, p. 71).
-- Prove that for every Jordan block $J_j$ of $J$ with $\operatorname{Re} \alpha_j < 0$, every entry of $\exp(t J_j)$ is bounded on $[0, \infty)$ (Teschl, 2012, Section 3.2, Corollary 3.5, Equation (3.43), p. 71).
+- Prove that for every Jordan block $J_j$ of $J$ with $\operatorname{Re} \alpha_j < 0$, every entry of $\exp(t J_j)$ is bounded on $[0, \infty)$ (stated without proof in Teschl, 2012, Section 3.2, the paragraph before Theorem 3.4, pp. 70–71).
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, AMS, 2012, Section 3.2, Corollary 3.5, Equation (3.43), p. 71.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, AMS, 2012, Section 3.2, Corollary 3.5, Equation (3.43), p. 71; read in the author's preliminary version posted with the permission of the AMS (preface dated April 2012), SHA-256 362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e.
