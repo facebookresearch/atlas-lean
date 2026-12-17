@@ -10,14 +10,11 @@ Let $R$ be a commutative ring with identity and let $M$ be a closed connected $n
 - Prove that the homomorphism $H_n(M;R)\to\Gamma_R(M)$ is bijective ([For a compact subset $A$ of a topological $n$-manifold $M$ and a commutative ring $R$: $H_i(M, M - A; R) = 0$ for $i > n$, and a section of $M_R \to M$ determines a unique class in $H_n(M, M - A; R)$ restricting to it at each point of $A$](manifold-homology-relative-compact-set.md)).
 - Prove that, $M$ being connected, two sections of $M_R\to M$ that agree at one point agree everywhere (stated without proof in Hatcher, 2002, §3.3, proof of Theorem 3.26, p. 236).
 - Prove that for each $r\in R$ the points $\pm\mu_x\otimes r$ of $M_R$, for $x\in M$ and $\mu_x$ a generator of $H_n(M,M\setminus\{x\};\mathbb Z)$, form a subcovering space $M_r$, that $M_R$ is the union of the $M_r$, and that $M_r$ and $M_s$ are disjoint unless $s=\pm r$ (stated without proof in Hatcher, 2002, §3.3, structure of $M_R$, p. 235).
-- Prove that each $M_r$ is open and closed in $M_R$ (not covered in Hatcher, 2002, §3.3, structure of $M_R$, p. 235).
 - Prove that if $2r=0$ then $x\mapsto\mu_x\otimes r$ does not depend on the choice of generator $\mu_x$ and is a section of $M_R\to M$ (stated without proof in Hatcher, 2002, §3.3, structure of $M_R$, p. 235).
 - Prove that $M$ is not orientable ([An orientable manifold is R-orientable for every commutative ring R](orientable-manifold-r-orientable.md)).
 - Prove that $\widetilde M$ does not have exactly two components ([A nonempty connected manifold is orientable iff its orientation cover has two components](orientation-cover/orientable-iff-orientation-cover-two-components.md)).
 - Prove that $\widetilde M$ has one or two components (stated without proof in Hatcher, 2002, §3.3, proof of Proposition 3.25, p. 235).
 - Prove that if $2r\ne0$ then $M_r\to M$ is isomorphic to the orientation cover $\widetilde M\to M$ (stated without proof in Hatcher, 2002, §3.3, structure of $M_R$, p. 235).
-- Prove that a section of $M_R\to M$ takes all its values in a single $M_r$ (not covered in Hatcher, 2002, §3.3, p. 236).
-- Prove that a connected two-sheeted covering space of $M$ has no section (not covered in Hatcher, 2002, §3.3, p. 236).
 
 Missing proof prerequisite: two lifts of one map to a covering space that agree at one point of a connected domain agree everywhere (Hatcher, Proposition 1.34, p. 62); applied to sections of $M_R \to M$, it shows that over a connected manifold a section is determined by its value at one point. Also the canonical isomorphism $H_n(M, M \setminus \{x\}; R) \cong H_n(M, M \setminus \{x\}; \mathbb{Z}) \otimes R$, from the universal coefficient theorem for homology (Hatcher, Theorem 3A.3, p. 264), which describes $M_R$ through the orientation cover.
 
