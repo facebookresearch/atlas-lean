@@ -6,25 +6,29 @@ A moving line poses the opposite question: can it turn over without making *any*
 
 ## Expansion
 
-- Local support means that one branch near the contact stays on one closed side of the other branch. Their tangent lines must agree: transverse branches pass from one open side to the other. Their velocity vectors can still point in opposite directions; reversing one traversal coorients them.
-- At cooriented contact represent the branches by heights $f,g$ with $f(0)=g(0)=f'(0)=g'(0)=0$. If $f\ge g$ near zero, then $k_f\ge k_g$ at zero: the signed curvatures there are $f''(0)$ and $g''(0)$. With the order of heights reversed the curvature inequality is reversed too.
-- Strict inequality $k_f>k_g$ at zero implies $f(x)>g(x)$ on both sides for all sufficiently small nonzero $x$. Equality of the two curvatures gives no such test: against $g=0$, the branches $f=x^4$ and $f=x^3$ respectively stay on one side and cross.
-- A strict curvature comparison at one cooriented contact need not extend to global support. For example, the graph $y=x^2(1-x^2)$ lies strictly above its horizontal tangent for small nonzero $x$, yet below it when $|x|>1$. This compares curvatures at the contact only.
-- For a separating simple curve, global support at a contact requires the entire other curve to lie in one of its closed sides. Local support only compares the branches near the specified contact.
-- Fix an origin and let $J$ rotate vectors to the left by $\pi/2$. An oriented affine line has unique coordinates $(u,h)\in S^1\times\mathbb R$: its forward direction is $u$ and its equation is $\langle x,Ju\rangle=h$. These coordinates give the space of oriented lines the topology of a cylinder. Reversing the *same* line sends $(u,h)$ to $(-u,-h)$, not generally to $(-u,h)$; the two points are not identified.
-- Delete from the cylinder the locus of both orientations of every tangent line to the given trace. At a regular point $p$ with unit tangent $T$, its two forbidden points are $(T,\langle p,JT\rangle)$ and $(-T,-\langle p,JT\rangle)$; at a pointed tip with a common limiting tangent line, include that line too. A nontangent starting line can return with reversed orientation without a tangency exactly when its two representatives lie in the same path component of the complement. The intermediate lines may translate as well as rotate; only the initial and final geometric lines must coincide.
-- In the first configuration the two low horizontal feet extend in opposite directions. Tracing the curve from the left foot, it rises through a constriction, rounds the top and returns to the right foot. In line space, traversing it in the two senses gives two disjoint simple traces, each omitting a direction; there is no bitangent joining them. As in Paulin’s first diagram, their complement has a component reaching both ends of the cylinder. The horizontal line below the feet can be lowered with either orientation into that component, so it can be reversed.
-- In the second drawing the two branches rise from opposite sides to a pointed tip with a common vertical tangent. In the third the curve climbs from a left-hand tail, bends over at the right and ends on another leftward tail. In both, choose the horizontal reference tangent as height zero and measure direction by an angle modulo $2\pi$. The forbidden set contains a path from $(0,0)$ to $(\pi,0)$ and its image under $(\theta,h)\mapsto(\theta+\pi,-h)$. Their concatenation has odd winding and separates the cylinder’s two ends. The two orientations of the horizontal starting line below the trace lower towards opposite ends, so neither drawing permits reversal. It is the tangent locus in each diagram, not the appearance of a peak or hook alone, that gives this obstruction.
+- At a common tangent the velocities can point in opposite directions. Reverse one traversal in that case to coorient the branches.
+- In coordinates with the common forward tangent horizontal and its left normal pointing upward, represent the branches by $y=f(x)$ and $y=g(x)$, with $f(0)=g(0)=f'(0)=g'(0)=0$. Identify their signed curvatures at contact as $k_f=f''(0)$ and $k_g=g''(0)$. If $f\ge g$ near zero, then $k_f\ge k_g$; reversing the height order reverses the curvature inequality.
+- A strict inequality $k_f>k_g$ implies $f(x)>g(x)$ for all sufficiently small nonzero $x$ on both sides of zero. Equal curvature does not decide the side: relative to $g=0$, the graph of $x^4$ stays on one side and the graph of $x^3$ crosses.
+- The strict comparison at one contact does not imply global support. The graph of $x^2(1-x^2)$ lies above its horizontal tangent for sufficiently small nonzero $x$, but below it for $|x|>1$. Global support tests the entire curve, not just its branch at contact.
+- Delete both orientations of every tangent line from the oriented-line cylinder. At a regular point $p$ with unit tangent $T$, the deleted pair is $(T,\langle p,JT\rangle)$ and $(-T,-\langle p,JT\rangle)$; at a pointed tip with a common limiting tangent line, delete both orientations of that line as well. A nontangent starting line can return with its orientation reversed exactly when its two representatives lie in the same path component of the complement. The intervening lines may translate as well as rotate, and transverse crossings of the trace are permitted.
+- In Paulin’s first drawing, the two low horizontal feet extend in opposite directions; from the left foot the curve rises through a constriction, rounds the top, and returns to the right foot. The two traversal senses give disjoint simple tangent traces in the cylinder, each missing a direction, with no bitangent joining them. The complement has a component reaching both ends. Lowering the horizontal starting line in either orientation leads into that component, so reversal is possible.
+- In the second drawing, branches from opposite sides meet at a tip with a common vertical tangent. In the third, the curve rises from a left-hand tail, bends at the right, and ends on another leftward tail. In each drawing, take the horizontal reference tangent at height zero and use direction angle modulo $2\pi$. The forbidden locus contains a path from $(0,0)$ to $(\pi,0)$ and its image under $(\theta,h)\mapsto(\theta+\pi,-h)$. Their concatenation has odd winding and separates the two cylinder ends. Lowering the two orientations of the horizontal starting line leads toward opposite ends, so neither drawing permits reversal. The obstruction comes from the tangent locus, not from the shape of a tip or hook alone.
 
 ## Depends on
+
 
 - [Path component of a point](../../../../../Topology/general-topology/path-component.md)
 - [Velocity in the Euclidean plane](../hopf-s-umlaufsatz/velocity.md)
 - [Signed curvature in arclength](../hopf-s-umlaufsatz/signed-curvature.md)
+- [Local support of plane branches](local-support-of-plane-branches.md)
+- [Global support by a separating plane curve](global-support-by-a-plane-curve.md)
+- [Cylinder coordinates for oriented affine lines](oriented-line-cylinder.md)
 
 ## Proof depends on
 
+
 - [Strict second-derivative test applied to the height difference](../../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/is-strict-local-min-of-deriv-deriv-pos.md)
+- [Local support forces a common tangent](local-support-forces-tangency.md)
 
 ## Sources
 

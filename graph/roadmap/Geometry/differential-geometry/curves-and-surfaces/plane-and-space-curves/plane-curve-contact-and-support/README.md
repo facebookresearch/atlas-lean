@@ -9,3 +9,7 @@ The circle fitted to a smooth plane curve at a point measures its bending there,
 - [Tangent directions on a convex boundary](convex-boundary.md)
 - [Inscribed discs and curvature bounds in a Jordan region](inscribed-discs.md)
 - [Vertices and circles that support the whole boundary](vertices-and-support.md)
+- [Local support of plane branches](local-support-of-plane-branches.md)
+- [Local support forces a common tangent](local-support-forces-tangency.md)
+- [Global support by a separating plane curve](global-support-by-a-plane-curve.md)
+- [Cylinder coordinates for oriented affine lines](oriented-line-cylinder.md)
