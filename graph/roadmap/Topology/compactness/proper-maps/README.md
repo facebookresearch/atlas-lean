@@ -1,4 +1,4 @@
-# Proper Interval Endpoints
+# Proper maps
 
 - [Properness in terms of distance to the nearer endpoint](is-proper-map-iff-endpoint-distance.md)
 - [Escape toward either endpoint under a proper interval map](tendsto-endpoint-distance-and-no-interio.md)

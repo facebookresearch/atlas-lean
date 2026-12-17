@@ -1,4 +1,4 @@
-# Dense Piecewise
+# Continuity of piecewise defined functions
 
 - [Agreement of two continuous formulas at a boundary point](continuous-at-piecewise-iff-eq-on-fronti.md)
 - [Continuity points of the rational identity and irrational square splice](continuous-at-rat-id-irrational-sq-iff.md)

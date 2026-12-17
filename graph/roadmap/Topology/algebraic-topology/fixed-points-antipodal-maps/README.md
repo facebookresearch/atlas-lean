@@ -6,3 +6,6 @@ Fixed-point and antipodal-map theorems of algebraic topology: Brouwer's fixed-po
 - [Lefschetz fixed-point theorem](lefschetz-fixed-point-theorem/README.md)
 - [Borsuk–Ulam theorem](borsuk-ulam.md)
 - [Ham sandwich theorem](ham-sandwich.md)
+- [A bounded chain endomorphism has the same alternating trace on chains and homology](alternating-trace-eq-homology-trace.md)
+- [Simplicial Lefschetz fixed-point theorem](simplicial-lefschetz-fixed-point-theorem/README.md)
+- [Commutative real division algebras](commutative-real-division-algebras/README.md)

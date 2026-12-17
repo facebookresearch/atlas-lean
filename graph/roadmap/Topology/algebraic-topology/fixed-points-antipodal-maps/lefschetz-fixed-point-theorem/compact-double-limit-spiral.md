@@ -12,7 +12,7 @@ Since this map is homotopic to the identity, its Lefschetz number $\tau$ equals 
 
 ## Depends on
 
-- [Compact space](../../../topological-spaces/compact-space.md)
+- [Compact space](../../../topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Path component](../../../general-topology/path-component.md)
 - [Homeomorphism](../../../topological-spaces/homeomorphism.md)
 - [Homotopy of continuous maps](../../homotopy-theory/homotopy.md)

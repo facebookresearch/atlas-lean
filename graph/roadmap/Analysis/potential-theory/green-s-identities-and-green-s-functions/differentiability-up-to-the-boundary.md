@@ -4,7 +4,7 @@ For a bounded open set $U\subset\mathbb R^n$ and a nonnegative integer $k$, the 
 
 ## Depends on
 
-- [Uniform continuity of a function on a subset](../../../Topology/uniform-spaces/uniform-continuity-real.md)
+- [Uniform continuity of a function on a subset](../../../Topology/uniform-spaces/uniform-spaces-and-uniform-continuity/uniform-continuity-real.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)

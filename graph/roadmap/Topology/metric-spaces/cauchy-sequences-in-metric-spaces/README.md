@@ -1,4 +1,4 @@
-# Cauchy Step Lengths
+# Cauchy sequences in metric spaces
 
 ## Topological Space
 

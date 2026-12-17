@@ -23,7 +23,7 @@ Clause 2 answers Problem 9.3 of Clark, Davey, Freese and Jackson. Their Problem 
 - [Evaluation of terms in a structure](evaluation-of-first-order-terms.md)
 - [Equivalence relation](../../../Order/ordered-sets/equivalence-relation.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
-- [Compact space](../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Hausdorff space](../../../Topology/general-topology/hausdorff-separation/hausdorff-space.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Inverse limit as compatible tuples](../../../Topology/general-topology/inverse-limits-of-topological-spaces/carrier.md)

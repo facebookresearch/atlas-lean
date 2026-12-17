@@ -5,7 +5,7 @@ Let $X$ be a compact metric space and let $K$ be $\mathbb R$ or $\mathbb C$. If 
 ## Depends on
 
 - [Real and complex function algebras](algebra-of-functions.md)
-- [Compact space](../../topological-spaces/compact-space.md)
+- [Compact space](../../topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Continuous map between topological spaces](../../topological-spaces/continuous-map.md)
 - [Closure of a subset](../../topological-spaces/open-and-closed-sets/closure-of-subset.md)
 

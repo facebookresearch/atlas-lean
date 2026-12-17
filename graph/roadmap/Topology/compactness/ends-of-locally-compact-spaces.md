@@ -48,7 +48,7 @@ For example, the exhaustion of $\mathbb R$ by $[-n,n]$ gives two coherent tails,
 ## Depends on
 
 - [Hausdorff space](../general-topology/hausdorff-separation/hausdorff-space.md)
-- [Compact space](../topological-spaces/compact-space.md)
+- [Compact space](../topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [Inverse limit as compatible tuples](../general-topology/inverse-limits-of-topological-spaces/carrier.md)
 - [Product topology](../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
 - [Closure of a subset](../topological-spaces/open-and-closed-sets/closure-of-subset.md)

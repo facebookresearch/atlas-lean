@@ -1,4 +1,4 @@
-# Exponential Law
+# Compact-open topology
 
 ## Continuous Map
 

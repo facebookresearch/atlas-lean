@@ -1,4 +1,4 @@
-# Hopf Division
+# Commutative real division algebras
 
 ## Euclidean Space
 

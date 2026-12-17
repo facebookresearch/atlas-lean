@@ -6,3 +6,4 @@
 - [Constant maps between topological spaces are continuous](constant-map-continuous.md)
 - [Points of continuity of a Baire-one map](baire-one-continuity-points.md)
 - [Is Baire One](is-baire-one.md)
+- [Puncture Cutoff](puncture-cutoff/README.md)

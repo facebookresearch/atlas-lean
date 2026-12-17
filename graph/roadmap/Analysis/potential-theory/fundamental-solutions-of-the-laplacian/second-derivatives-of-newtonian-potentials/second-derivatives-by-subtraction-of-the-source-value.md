@@ -33,7 +33,7 @@ Here the derivatives of $G$ are taken in its argument; the volume integral conve
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): bounded sets lie in some ball.
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
-- [Compact space](../../../../Topology/topological-spaces/compact-space.md)
+- [Compact space](../../../../Topology/topological-spaces/neighbourhood-filters-and-limits/compact-space.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): here $p=\infty$.
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 - [Volume of the unit ball](../../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md)
