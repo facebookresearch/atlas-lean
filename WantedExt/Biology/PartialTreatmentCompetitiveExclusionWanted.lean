@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.SIS
 public import Domains.Biology.Dynamics.TuringBranches
-public import Mathlib.Analysis.ODE.Basic
+public import Domains.Biology.Epidemiology.PartialTreatment
 
 /-!
 # Competitive exclusion under partial treatment
@@ -23,44 +23,6 @@ namespace WantedExt.Biology.PartialTreatmentCompetitiveExclusionWanted
 
 open Filter Matrix
 open scoped Topology
-
-/-- Infection proportions in the order `(w_u, w_t, r_u, r_t)`. -/
-abbrev State := Fin 4 → ℝ
-
-/-- Nonnegative infections within the untreated and treated population capacities. -/
-def stateSpace (f : ℝ) : Set State :=
-  {x | (∀ i, 0 ≤ x i) ∧ x 0 + x 2 ≤ 1 - f ∧ x 1 + x 3 ≤ f}
-
-/-- The well-mixed SIS system without co-infection or super-infection. -/
-noncomputable def field (κ g f ε c : ℝ) (x : State) : State :=
-  ![κ * (x 0 + (1 - ε) * x 1) * ((1 - f) - x 0 - x 2) - g * x 0,
-    κ * (x 0 + (1 - ε) * x 1) * (f - x 1 - x 3) - g * x 1,
-    κ * (1 - c) * (x 2 + x 3) * ((1 - f) - x 0 - x 2) - g * x 2,
-    κ * (1 - c) * (x 2 + x 3) * (f - x 1 - x 3) - g * x 3]
-
-/-- Sensitive-strain new-infection matrix at the infection-free equilibrium. -/
-noncomputable def sensitiveInfections (κ f ε : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![κ * (1 - f), κ * (1 - f) * (1 - ε);
-     κ * f, κ * f * (1 - ε)]
-
-/-- Resistant-strain new-infection matrix at the infection-free equilibrium. -/
-noncomputable def resistantInfections (κ f c : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
-  !![κ * (1 - c) * (1 - f), κ * (1 - c) * (1 - f);
-     κ * (1 - c) * f, κ * (1 - c) * f]
-
-/-- Sensitive-only endemic state with total prevalence `1 - 1 / R`. -/
-noncomputable def sensitiveEndemic (f R : ℝ) : State :=
-  ![(1 - f) * (1 - 1 / R), f * (1 - 1 / R), 0, 0]
-
-/-- Resistant-only endemic state with total prevalence `1 - 1 / R`. -/
-noncomputable def resistantEndemic (f R : ℝ) : State :=
-  ![0, 0, (1 - f) * (1 - 1 / R), f * (1 - 1 / R)]
-
-/-- Local attraction relative to the physical state space by every forward solution. -/
-def IsLocallyAttracting (κ g f ε c : ℝ) (e : State) : Prop :=
-  ∃ δ > 0, ∀ x : ℝ → State,
-    IsIntegralCurveOn x (fun _ => field κ g f ε c) (Set.Ici 0) →
-    x 0 ∈ stateSpace f → dist (x 0) e < δ → Tendsto x atTop (𝓝 e)
 
 /-- **Competitive exclusion under partial treatment.** In the four-compartment well-mixed
 SIS model, with positive transmission and recovery, coverage `f ∈ [0, 1]`, efficacy
