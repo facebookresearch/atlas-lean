@@ -24,7 +24,7 @@ This node is to be broken down. A good expansion adds: (1) retarded potentials o
 - Prove that for $x(t)=x_0\cos(\omega t)$ the average of $\ddot x(t)^2$ over one period is $\tfrac12\omega^4x_0^2$ (Feynman, Leighton and Sands, 2010, Vol. I, §32-2).
 - Prove that for $x(t)=x_0\cos(\omega t)$ with $\ddot x=-\omega^2x$, the averages over one period of $\tfrac12m\dot x^2$ and of $\tfrac12m\omega^2x^2$ are equal (stated without proof in Feynman, Leighton and Sands, 2010, Vol. I, §32-3).
 - Prove that for $x(t)=x_0\cos(\omega t)$, twice the average over one period of $\tfrac12m\dot x^2$ is $\tfrac12m\omega^2x_0^2$ (Feynman, Leighton and Sands, 2010, Vol. I, §32-3).
-- Prove that if an energy $\mathcal E(t)>0$ satisfies $d\mathcal E/dt=-\gamma\,\mathcal E$ with a constant $\gamma$, then $\mathcal E(t)=\mathcal E(0)\,e^{-\gamma t}$ (Feynman, Leighton and Sands, 2010, Vol. I, §32-3).
+- Prove that if an energy $\mathcal E(t)>0$ satisfies $d\mathcal E/dt=-\gamma\,\mathcal E$ with a constant $\gamma$, then $\mathcal E(t)=\mathcal E(0)\,e^{-\gamma t}$ (stated without proof in Feynman, Leighton and Sands, 2010, Vol. I, §32-3).
 
 ## Sources
 
