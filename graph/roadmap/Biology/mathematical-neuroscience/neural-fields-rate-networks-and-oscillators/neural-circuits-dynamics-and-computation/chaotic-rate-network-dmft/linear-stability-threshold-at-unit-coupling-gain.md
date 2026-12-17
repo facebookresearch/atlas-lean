@@ -17,16 +17,20 @@ By the circular law for i.i.d. Gaussian random matrices, the silent equilibrium 
 
 ## Depends on
 
+
 - [Sompolinsky–Crisanti–Sommers random recurrent rate network](sompolinsky-crisanti-sommers-random-rate-network.md)
+- [Empirical spectral distribution of a finite matrix](empirical-spectral-distribution.md)
 
 ## Proof depends on
 
+
 - [Sompolinsky–Crisanti–Sommers random recurrent rate network](sompolinsky-crisanti-sommers-random-rate-network.md)
+- [Circular law for non-Hermitian i.i.d. random matrices](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/circular-law-theorem.md)
 
 ## Expansion
 
-1. Formalize the Ginibre circular law for i.i.d. centered Gaussian matrices $J_{ij} \sim \mathcal{N}(0, g^2/N)$ (Tao–Vu 2010) and Geman's (1986) almost-sure spectral-radius convergence $\rho(J) \to g$.
-2. Deduce $\max_k \operatorname{Re}(\lambda_k(-I_N + J)) \to g - 1$ almost surely and apply Hartman–Grobman / linear-stability criteria to establish local exponential stability ($g < 1$) and instability ($g > 1$).
+1. For the Gaussian bulk limit, apply the circular law to $\sqrt{N}J_N/g$, whose entries are independent standard real Gaussians, and dilate the limiting measure by $g$. Establish separately Geman’s almost-sure spectral-radius limit $\rho(J_N)\to g$; convergence of the empirical spectral distributions alone does not exclude outlying eigenvalues.
+2. Deduce that the largest eigenvalue real part of $J_N$ tends almost surely to $g$: the bulk limit supplies the lower bound through positive mass near the right edge of the disk, and the spectral-radius limit supplies the upper bound. Use the eigenvalue shift by $-1$ to obtain the almost-sure spectral-abscissa limit $g-1$ for $-I_N+J_N$. Apply the linearization criteria to show that the silent equilibrium is locally exponentially stable with probability tending to one for $0<g<1$ and unstable with probability tending to one for $g>1$.
 
 ## Sources
 
