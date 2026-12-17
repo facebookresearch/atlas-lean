@@ -726,7 +726,8 @@ The values at the divisors of `168` are those of Tables 2 and 4 of Piwek's paper
 set_option hygiene false in
 /-- Closes `Nat.card {x : G // x ^ n = 1} = tbl l (Nat.gcd n 168)` for a finite group `G` with
 decidable equality and exponent dividing `E`, through `card_pow_eq_one_eq_tbl E`, checking the
-counts at the divisors of `E` and the order of `G` by kernel computation. -/
+counts at the divisors of `E` and the order of `G` by kernel computation. The exponent must be
+the variable `n` of the enclosing statement, which the macro reads by name. -/
 local macro "tbl_decide " E:term:max : tactic =>
   `(tactic| (
     refine card_pow_eq_one_eq_tbl $E _ (by norm_num) (by decide) ?_ ?_ n
@@ -739,7 +740,8 @@ set_option hygiene false in
 /-- Closes `Nat.card {x : Ext p G χ // x ^ n = 1} = tbl l (Nat.gcd n 168)` for a semidirect
 product of exponent dividing `E` in which every element of `G` satisfies `g ^ k = 1`, through
 `card_pow_eq_one_eq_tbl E`: the counts come from `card_ext_pow_eq_one_gcd`, and they and the
-order of the product are checked by kernel computation. -/
+order of the product are checked by kernel computation. The exponent must be the variable `n`
+of the enclosing statement, which the macro reads by name. -/
 local macro "tbl_ext_decide " E:term:max ppSpace G:term:max ppSpace k:term:max : tactic =>
   `(tactic| (
     refine card_pow_eq_one_eq_tbl $E _ (by norm_num) (by decide) ?_ ?_ n
