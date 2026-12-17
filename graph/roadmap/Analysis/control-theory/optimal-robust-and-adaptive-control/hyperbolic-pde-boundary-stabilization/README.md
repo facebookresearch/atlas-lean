@@ -21,3 +21,7 @@ Quasilinear 1D hyperbolic balance laws, Riemann invariants, Coron–Bastin–d'A
 - [Stabilization of ring-road stop-and-go traffic waves by a single Lagrangian autonomous vehicle](lagrangian-av-stabilization-of-ring-road-stop-and-go-waves.md)
 - [Local exact boundary controllability of 1D quasilinear hyperbolic systems](exact-boundary-controllability-1d-quasilinear-hyperbolic.md)
 - [Boundary stabilization of 1D nonlinear hyperbolic balance laws on networks](boundary-stabilization-of-hyperbolic-networks-frontier.md)
+- [Subcritical density–velocity balance laws and the Hayat–Shang source condition](hayat-shang-subcritical-source-condition.md)
+- [Exact Riccati solution for subcritical density–velocity flows](hayat-shang-riccati-weight-identity.md)
+- [Hayat–Shang gain ranges for local feedback at both ends](hayat-shang-two-end-feedback-gains.md)
+- [The Hayat–Shang source condition for positive isentropic Euler pipe flow](hayat-shang-euler-pipe-source-sign.md)
