@@ -13,7 +13,12 @@ In the setting of [dlt-models of a degeneration](dlt-model-of-a-degeneration-and
 
 ## Expansion
 
-- Prove that if $X$ is projective over $C^\circ$, then $X$ has a good minimal dlt-model over $C$ if and only if $K_X$ is semi-ample over $C^\circ$ (stated without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, Theorem 2.3.6(1) and its proof, p. 6).
+- Prove that if $X$ is projective over $C^\circ$ and $K_X$ is semi-ample over $C^\circ$, then $X$ has a good minimal dlt-model over $C$ (stated without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, Theorem 2.3.6(1) and its proof, p. 6).
+- Prove the existence statement for good minimal models of dlt pairs that the proof applies (used without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, proof of Theorem 2.3.6(1), p. 6, citing Hacon and Xu, 2013, *Existence of log canonical closures*, 2.12).
+- Prove that the algebra $R(\mathcal Y/C,m(K_{\mathcal Y}+(\mathcal Y_s)_{\mathrm{red}})-\mathcal Y_s)$ is finitely generated (used without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, proof of Theorem 2.3.6(1), p. 6, citing Birkar, Cascini, Hacon and McKernan, 2010, *Existence of minimal models for varieties of log general type*).
+- Prove that for a projective dlt-model $\mathcal Y$ and a good minimal dlt-model $\mathcal X$ of $X$ ($X$ projective, $K_X$ semi-ample), $\operatorname{Sk}(\mathcal X)\subseteq\operatorname{Sk}(\mathcal Y)$ and $\operatorname{Sk}(\mathcal X)$ is obtained from $\operatorname{Sk}(\mathcal Y)$ by finitely many elementary collapses (used without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, Theorem 3.2.8 and its proof, pp. 9–10, citing de Fernex, Kollár and Xu, 2012, *The dual complex of singularities*, Corollary 22).
+- Prove that the skeleton of the toroidal embedding of a proper snc-model is a strong deformation retract of its generic fiber over $D$ (used without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, proof of Theorem 3.1.3, p. 7, citing Thuillier, 2007, *Géométrie toroïdale et géométrie analytique non archimédienne*, 3.26).
+- Prove that for a proper snc-model $\mathcal Y$ of $X$ over $C$, $\operatorname{Sk}(\mathcal Y)$ is a strong deformation retract of $X_K^{\mathrm{an}}$ (Nicaise and Xu, 2016, arXiv:1307.4041v2, Theorem 3.1.3 and its proof, p. 7).
 - Prove that if $X$ is projective over $C^\circ$, $K_X$ is semi-ample and $\mathcal X$ is a good minimal dlt-model of $X$, then $\operatorname{Sk}(\mathcal X)$ is a strong deformation retract of $X_K^{\mathrm{an}}$ (Nicaise and Xu, 2016, arXiv:1307.4041v2, Corollary 3.2.9 and its proof, p. 10).
 
 ## Sources

@@ -12,6 +12,10 @@ $$\frac{\mu_E}{N_E}=\frac{\mu_F}{N_F} .$$
 
 None.
 
+## Expansion
+
+- Prove that the identification $\mathcal X_K\cong\mathcal Y_K$ extends to an isomorphism between open neighborhoods of the generic points of $E$ and $F$ (stated without proof in Mustață and Nicaise, 2015, proof of Proposition 4.3.4, p. 383).
+
 ## Sources
 
 - Mircea Mustață and Johannes Nicaise, *Weight functions on non-Archimedean analytic spaces and the Kontsevich–Soibelman skeleton*, Algebraic Geometry 2 (2015), no. 3, 365–404 ([doi:10.14231/AG-2015-016](https://doi.org/10.14231/AG-2015-016)), §4.3.2 and Proposition 4.3.4 with its proof, p. 383.

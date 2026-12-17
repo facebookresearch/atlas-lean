@@ -23,7 +23,12 @@ None.
 
 ## Expansion
 
-- Prove that every element of $\widehat{\mathcal O}_{\mathcal X,\xi}$ has such an expansion, and that for every such $\alpha$ there is a unique real valuation $v_\alpha$ of $K(X)$ with these values; it extends $v_K$ and does not depend on the choice of the $z_i$ (Mustață and Nicaise, 2015, Proposition 2.4.4 and its proof, pp. 372–374).
+- Prove that every element of $\widehat{\mathcal O}_{\mathcal X,\xi}$ has such an expansion (Mustață and Nicaise, 2015, Proposition 2.4.4(i) and Lemma 2.4.3 with their proofs, pp. 372–373).
+- Prove that the associated graded ring of $\widehat{\mathcal O}_{\mathcal X,\xi}$ is the polynomial ring over its residue field in the classes of $z_1,\dots,z_r$ (used without proof in Mustață and Nicaise, 2015, proof of Proposition 2.4.4, p. 373, citing Grothendieck, 1964, *Éléments de géométrie algébrique IV (première partie)*, 17.1.1).
+- Prove that $\min\{\alpha\cdot\beta:c_\beta\ne0\}$ does not depend on the expansion of $f$, so that it determines at most one function $v_\alpha$ on $K(X)^\times$, and that $v_\alpha(\pi)=1$ for a uniformizer $\pi$ of $R$ (Mustață and Nicaise, 2015, proof of Proposition 2.4.4, pp. 373–374).
+- Prove that $v_\alpha$ is a valuation of $K(X)$ (stated without proof in Mustață and Nicaise, 2015, proof of Proposition 2.4.4, p. 374).
+- Prove that $v_\alpha$ does not depend on the choice of $z_1,\dots,z_r$ (stated without proof in Mustață and Nicaise, 2015, proof of Proposition 2.4.4, p. 374).
+- Main has no page yet defining divisors with strict normal crossings on a regular scheme of finite type over a discrete valuation ring, which the definition uses (main's strict normal crossings pages are relative to a field); a good expansion adds one and lists it under Depends on.
 
 ## Sources
 

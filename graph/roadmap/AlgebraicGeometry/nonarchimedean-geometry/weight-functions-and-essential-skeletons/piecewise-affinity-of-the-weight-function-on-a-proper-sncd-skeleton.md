@@ -17,8 +17,10 @@ None.
 
 ## Expansion
 
-- Prove that for every Cartier divisor $D$ on $\mathcal X$ supported on $\mathcal X_k$, the function $x\mapsto v_x(D)$ on $\widehat{\mathcal X}_\eta$ is continuous (Mustață and Nicaise, 2015, Proposition 2.2.4 and its proof, p. 370).
-- Prove that for every nonzero rational function $h$ on $X$ and every closed face $\sigma$ of $\operatorname{Sk}(\mathcal X)$ of a generic point $\xi$, the function $x\mapsto v_x(h)$ on $\sigma$, in barycentric coordinates, is concave if $\xi$ is not in the closure of the poles of $h$, convex if $\xi$ is not in the closure of the zeros of $h$, and affine if $\xi$ is in neither (Mustață and Nicaise, 2015, Proposition 3.2.2 and its proof, p. 380).
+- Prove that for every Cartier divisor $D$ on $\mathcal X$ the function $x\mapsto v_x(D)$ is continuous on the set of $x\in\widehat{\mathcal X}_\eta$ whose image in $X$ is not in the support of $D$ (Mustață and Nicaise, 2015, Proposition 2.2.4 and its proof, p. 370).
+- Prove that for every open subscheme $\mathcal U$ of $\mathcal X$, $\widehat{\mathcal U}_\eta=\operatorname{red}_{\mathcal X}^{-1}(\mathcal U_k)$ is a closed analytic domain of $\widehat{\mathcal X}_\eta$ (used without proof in Mustață and Nicaise, 2015, proof of Proposition 2.2.4, p. 370, citing Berkovich, 1994, *Vanishing cycles for formal schemes*, §1).
+- Prove that for every nonzero rational function $h$ on $X$ and every closed face $\sigma$ of $\operatorname{Sk}(\mathcal X)$ of a generic point $\xi$, the function $x\mapsto v_x(h)$ on $\operatorname{Sk}(\mathcal X)$ is continuous and piecewise affine, and on $\sigma$, in barycentric coordinates, it is concave if $\xi$ is not in the closure of the poles of $h$, convex if $\xi$ is not in the closure of the zeros of $h$, and affine if $\xi$ is in neither (Mustață and Nicaise, 2015, Proposition 3.2.2 and its proof, p. 380).
+- Prove that if $\omega=h\,\omega_0$ with $h$ a nonzero rational function and $\omega_0$ a generator of the stalk of $\omega^{\otimes m}_{\mathcal X/R}$ at $\xi$, and $x_j=0$ are local equations at $\xi$ of the components $E_j$ through $\xi$, then $\operatorname{wt}_{\mathcal X,\omega}(x)=v_x\bigl(h\prod_jx_j^m\bigr)$ for every $x$ in the closed face of $\xi$ (Mustață and Nicaise, 2015, proof of Proposition 4.4.3, p. 386).
 
 ## Sources
 

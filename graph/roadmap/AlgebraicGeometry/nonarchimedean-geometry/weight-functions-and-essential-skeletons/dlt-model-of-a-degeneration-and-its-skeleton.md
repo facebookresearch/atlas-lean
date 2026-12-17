@@ -6,7 +6,7 @@ A **model** of $X$ over $C$ is a flat separated $C$-scheme of finite type $\math
 
 A **dlt-model** of $X$ is a normal model $\mathcal X$, proper over $C$, such that the pair $(\mathcal X,(\mathcal X_s)_{\mathrm{red}})$ is divisorially log terminal: it is log canonical, and each of its log canonical centers meets $\mathcal X^{\mathrm{snc}}$. A dlt-model is a **good minimal dlt-model** if $\mathcal X$ is $\mathbb Q$-factorial and $K_{\mathcal X}+(\mathcal X_s)_{\mathrm{red}}$ is semi-ample over $C$, where $K_{\mathcal X}$ is a relative canonical divisor of $\mathcal X$ over $C$.
 
-The base change $\mathcal X^{\mathrm{snc}}_R$ of $\mathcal X^{\mathrm{snc}}$ to $\operatorname{Spec}R$ is an [sncd-model](sncd-model-and-its-berkovich-skeleton.md) of $X_K$, and the **skeleton** of $\mathcal X$ is $\operatorname{Sk}(\mathcal X)=\operatorname{Sk}(\mathcal X^{\mathrm{snc}}_R)\subseteq X_K^{\mathrm{an}}$. The **dual complex** of the pair $(\mathcal X,(\mathcal X_s)_{\mathrm{red}})$ is the cell complex with one cell for each irreducible component of each intersection of irreducible components of $\mathcal X_s$, glued along the inclusions of these strata.
+The base change $\mathcal X^{\mathrm{snc}}_R$ of $\mathcal X^{\mathrm{snc}}$ to $\operatorname{Spec}R$ is an [sncd-model](sncd-model-and-its-berkovich-skeleton.md) of $X_K$, and the **skeleton** of $\mathcal X$ is $\operatorname{Sk}(\mathcal X)=\operatorname{Sk}(\mathcal X^{\mathrm{snc}}_R)\subseteq X_K^{\mathrm{an}}$. The **dual complex** of the pair $(\mathcal X,(\mathcal X_s)_{\mathrm{red}})$ is the cell complex with one $(c-1)$-cell for each irreducible component of an intersection of $c$ distinct irreducible components of $\mathcal X_s$, glued along the inclusions of these strata.
 
 ## Depends on
 
@@ -15,6 +15,10 @@ The base change $\mathcal X^{\mathrm{snc}}_R$ of $\mathcal X^{\mathrm{snc}}$ to 
 ## Proof depends on
 
 None.
+
+## Expansion
+
+- Main has no page yet defining log canonical and dlt pairs, their log canonical centers, $\mathbb Q$-factoriality and semi-ampleness relative to a curve, which the definition uses; a good expansion adds them and lists them under Depends on.
 
 ## Sources
 
