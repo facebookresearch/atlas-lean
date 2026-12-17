@@ -15,11 +15,15 @@ Huet and Lucchesi proved this independently, and Goldfarb later lowered the orde
 
 ## Proof depends on
 
+
 - [MPCP is undecidable](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md)
+- [Modified Post correspondence reduces to third-order unification](mpcp-reduces-to-third-order-unification.md)
 
 ## Expansion
 
-Both original proofs reduce Post's correspondence problem. Spies and Forster give a simplified version of Huet's proof as a reduction from the modified correspondence problem, in which a solution must start with a fixed first pair (their Theorem 4.7). The reduction produces third-order unification problems that are solvable exactly when the correspondence instance has a solution.
+Huet and Lucchesi both reduce Post's correspondence problem (Spies and Forster, Section 1). Spies and Forster's [modified correspondence reduction](mpcp-reduces-to-third-order-unification.md) instead fixes the first card and constructs a constant-free order-three equation with a unifier exactly when the correspondence instance has a solution (Definition 4.1 and Theorem 4.7).
+
+The consequence for unrestricted unification uses conservativity (Section 3.1, Lemma 3.8 and Corollary 3.9): an order-three instance that has an unrestricted well-typed unifier also has an order-three unifier. Thus forgetting the order restriction preserves both solvability and nonsolvability.
 
 ## Sources
 
