@@ -19,3 +19,7 @@ Models of default: the hazard process of a default time and the conditional expe
 - [Riccati coefficient for default survival](default-survival-riccati-coefficient.md)
 - [Existence and uniqueness of the portfolio contagion fixed point](portfolio-contagion-fixed-point.md)
 - [Affine survival transform for the limiting square-root intensity](affine-transform-for-default-survival.md)
+- [Valuation of a discounted recovery paid at default](discounted-recovery-at-default.md)
+- [Valuation of discounted dividends paid before default](discounted-dividends-before-default.md)
+- [Ex-dividend price of a defaultable claim](ex-dividend-price-of-a-defaultable-claim.md)
+- [Ex-dividend price of a fixed-spread credit default swap](fixed-spread-cds-valuation.md)
