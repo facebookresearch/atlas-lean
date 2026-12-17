@@ -24,7 +24,6 @@ The proof inputs are additivity of the Frobenius iterate on finite sums and its 
 - Prove that for a commutative ring $R$ with identity of prime characteristic $p$, the Frobenius map $F_R \colon R \to R$, $x \mapsto x^p$, is a unital semiring homomorphism ([The Frobenius power endomorphism](../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md)).
 - Prove that for a commutative ring $R$ with identity of prime characteristic $p$, any finite subset $T$ of an index set $I$, any function $b \colon I \to R$, and any integer $n \ge 0$, $\bigl(\sum_{j \in T} b(j)\bigr)^{p^n} = \sum_{j \in T} b(j)^{p^n}$ ([Taking a Frobenius power term by term in a finite sum](../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/finite-sums.md)).
 - Prove that for a commutative ring $R$ with identity of prime characteristic $p$, the semiring endomorphisms $F_j \colon R \to R$, $x \mapsto x^{p^j}$ ($j \ge 0$), satisfy $F_{m + n} = F_m \circ F_n$ for all nonnegative integers $m, n$ ([Adding iteration indices composes the Frobenius endomorphisms](../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/composition.md)).
-- Prove that if $J=(u_1,\ldots,u_t)$ and $x=\sum_{i=1}^t a_iu_i$ with $a_1,\ldots,a_t\in R$, then with $q=p^e$ one has $x^q=\sum_{i=1}^t a_i^q u_i^q$ (not covered in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, §2, p. 3).
 
 ## Related results
 

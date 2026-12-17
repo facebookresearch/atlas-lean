@@ -59,6 +59,19 @@ public theorem gobelResidueWalk_le (p l : ℕ) (hlp : l < p) (n : ℕ) :
         rw [gobelResidueWalk_succ_of_eq_zero p l n hn1 hx0']
         exact Nat.zero_le p
 
+/-- For natural numbers $p$, $l$ and $n$ with $1 \le n$, let $\tilde g_l$ be the residue walk
+for $p$ starting at $l$. If $0 < \tilde g_l(n) < p$, then, as integers,
+$\tilde g_l(n + 1) = \tilde g_l(n) + J(n) \cdot J(\tilde g_l(n))$, where $J(a)$ is the Jacobi
+symbol $\left(\frac{a}{p}\right)$; no truncation at $0$ occurs. -/
+private theorem gobelResidueWalk_succ_cast_of_between (p l n : ℕ) (hn : 1 ≤ n)
+    (hx : 0 < gobelResidueWalk p l n ∧ gobelResidueWalk p l n < p) :
+    (gobelResidueWalk p l (n + 1) : ℤ) =
+      gobelResidueWalk p l n + jacobiSym (n : ℤ) p * jacobiSym (gobelResidueWalk p l n : ℤ) p := by
+  rw [gobelResidueWalk_succ_of_between p l n hn hx]
+  refine Int.toNat_of_nonneg ?_
+  rw [← jacobiSym.mul_left]
+  rcases jacobiSym.trichotomy ((n : ℤ) * gobelResidueWalk p l n) p with h | h | h <;> omega
+
 private theorem gobelResidueWalk_ge_and_parity (p l : ℕ) (hp : p.Prime) (hlodd : Odd l)
     (hlp : l < p) (n : ℕ) (hn1 : 1 ≤ n) :
     n ≤ p → n ≤ gobelResidueWalk p l n ∧
@@ -80,16 +93,12 @@ private theorem gobelResidueWalk_ge_and_parity (p l : ℕ) (hp : p.Prime) (hlodd
           (Nat.coprime_of_lt_prime (by omega : n ≠ 0) hlt hp).symm
         have hcop_x : (gobelResidueWalk p l n : ℤ).gcd p = 1 :=
           (Nat.coprime_of_lt_prime (by omega : gobelResidueWalk p l n ≠ 0) hxp hp).symm
+        have hc := gobelResidueWalk_succ_cast_of_between p l n hn1 ⟨hx0, hxp⟩
         by_cases heq : gobelResidueWalk p l n = n
         · have hsq : jacobiSym (n : ℤ) p * jacobiSym (gobelResidueWalk p l n : ℤ) p = 1 := by
             rw [heq, ← pow_two, jacobiSym.sq_one hcop_n]
-          have hstep := gobelResidueWalk_succ_of_between p l n hn1 ⟨hx0, hxp⟩
-          rw [hsq] at hstep
-          have hton : Int.toNat ((gobelResidueWalk p l n : ℤ) + 1) =
-              gobelResidueWalk p l n + 1 := by omega
-          rw [hton, heq] at hstep
-          rw [hstep]
-          exact ⟨le_rfl, Or.inr rfl⟩
+          rw [hsq] at hc
+          refine ⟨by omega, Or.inr (by omega)⟩
         · have hgt : n < gobelResidueWalk p l n := by omega
           have hpar : gobelResidueWalk p l n % 2 = n % 2 := by
             rcases ih_par with hx_p|hpar
@@ -101,22 +110,12 @@ private theorem gobelResidueWalk_ge_and_parity (p l : ℕ) (hp : p.Prime) (hlodd
           have hprod : jacobiSym (n : ℤ) p * jacobiSym (gobelResidueWalk p l n : ℤ) p = 1 ∨
               jacobiSym (n : ℤ) p * jacobiSym (gobelResidueWalk p l n : ℤ) p = -1 := by
             rcases h1 with h1|h1 <;> rcases h2 with h2|h2 <;> simp [h1, h2]
-          have hstep := gobelResidueWalk_succ_of_between p l n hn1 ⟨hx0, hxp⟩
           rcases hprod with hs|hs
-          · rw [hs] at hstep
-            have hton : Int.toNat ((gobelResidueWalk p l n : ℤ) + 1) =
-                gobelResidueWalk p l n + 1 := by omega
-            rw [hton] at hstep
+          · rw [hs] at hc
             by_cases hx1p : gobelResidueWalk p l n + 1 = p
-            · rw [hstep]
-              exact ⟨by omega, Or.inl hx1p⟩
-            · rw [hstep]
-              refine ⟨by omega, Or.inr (by omega)⟩
-          · rw [hs] at hstep
-            have hton : Int.toNat ((gobelResidueWalk p l n : ℤ) + -1) =
-                gobelResidueWalk p l n - 1 := by omega
-            rw [hton] at hstep
-            rw [hstep]
+            · exact ⟨by omega, Or.inl (by omega)⟩
+            · refine ⟨by omega, Or.inr (by omega)⟩
+          · rw [hs] at hc
             refine ⟨by omega, Or.inr (by omega)⟩
       · have hpx : p ≤ gobelResidueWalk p l n := by omega
         have hle := gobelResidueWalk_le p l hlp n
@@ -202,13 +201,8 @@ private theorem gobelResidueWalk_add_complement (p l : ℕ) (hpodd : Odd p)
             rw [show (y : ℤ) = (p : ℤ) - (x : ℤ) by omega, Int.sub_emod_left])
         _ = -jacobiSym (x : ℤ) p := by
           rw [jacobiSym.neg _ hpodd, ZMod.χ₄_nat_three_mod_four hmod, neg_one_mul]
-    have add_nonneg (z : ℕ) (hz : 0 < z) :
-        0 ≤ (z : ℤ) + jacobiSym (n : ℤ) p * jacobiSym (z : ℤ) p := by
-      rw [← jacobiSym.mul_left]
-      rcases jacobiSym.trichotomy ((n : ℤ) * z) p with h | h | h <;> omega
-    rw [gobelResidueWalk_succ_of_between p l n hn hx',
-      gobelResidueWalk_succ_of_between p (p - l) n hn hy',
-      Int.toNat_of_nonneg (add_nonneg x hx'.1), Int.toNat_of_nonneg (add_nonneg y hy'.1)]
+    rw [gobelResidueWalk_succ_cast_of_between p l n hn hx',
+      gobelResidueWalk_succ_cast_of_between p (p - l) n hn hy']
     change (x : ℤ) + jacobiSym (n : ℤ) p * jacobiSym (x : ℤ) p +
       ((y : ℤ) + jacobiSym (n : ℤ) p * jacobiSym (y : ℤ) p) = p
     rw [hsign, mul_neg]
