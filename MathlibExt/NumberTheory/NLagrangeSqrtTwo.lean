@@ -36,8 +36,8 @@ namespace MetaMathlibExt
 section Silver
 
 open Filter Topology
-open MetaMathlibExt.CompleteQuotients (cq revFn revFn_succ cq_gt_one rev_nonneg cut_eq
-  tendsto_convergent quality lt_quality_iff)
+open MetaMathlibExt.CompleteQuotients (cq revFn revFn_succ one_lt_cq rev_nonneg
+  floor_cq_add_revFn_add_fract tendsto_convergent quality lt_quality_iff)
 
 private theorem quality_convergent {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
     quality ξ (ξ.convergent k) =
@@ -49,9 +49,9 @@ private theorem quality_convergent {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
   rw [Nat.add_sub_cancel] at h
   have hpos : 0 < (⌊cq ξ (k + 1)⌋ : ℝ) + revFn (fun i => ⌊cq ξ i⌋) (k + 1) +
       Int.fract (cq ξ (k + 1)) := by
-    have h1 : 1 < cq ξ (k + 1) := cq_gt_one hξ (by omega)
+    have h1 : 1 < cq ξ (k + 1) := one_lt_cq hξ (by omega)
     have h2 := rev_nonneg hξ (k + 1)
-    rw [cut_eq]
+    rw [floor_cq_add_revFn_add_fract]
     linarith [h1, h2]
   have hdenpos : 0 < ((ξ.convergent k).den : ℝ) := by exact_mod_cast (ξ.convergent k).pos
   rw [quality, ← abs_of_pos hpos, ← h, abs_div, abs_pow, abs_neg, abs_one, one_pow, abs_mul,
@@ -70,7 +70,7 @@ private noncomputable abbrev R (x : ℝ) (k : ℕ) := revFn (fun i ↦ ⌊cq x i
 private noncomputable abbrev V (x : ℝ) (k : ℕ) := quality x (x.convergent k)
 
 private lemma score_cut {x : ℝ} (hx : Irrational x) (k : ℕ) : V x k = cq x (k+1) + R x (k+1) :=
-  (quality_convergent hx k).trans (cut_eq _)
+  (quality_convergent hx k).trans (floor_cq_add_revFn_add_fract _)
 
 private lemma infinite_of_freq {x c : ℝ} (hx : Irrational x) (hc : 0 < c)
     (h : ∃ᶠ k : ℕ in atTop, c < V x k) :

@@ -34,7 +34,7 @@ noncomputable def cq (ξ : ℝ) : ℕ → ℝ :=
   fun k => (fun x : ℝ => (Int.fract x)⁻¹)^[k] ξ
 
 /-- The fractional part of an irrational number is irrational. -/
-theorem irr_fract (y : ℝ) (hy : Irrational y) : Irrational (Int.fract y) := by
+theorem irrational_fract (y : ℝ) (hy : Irrational y) : Irrational (Int.fract y) := by
   unfold Irrational
   intro hmem
   obtain ⟨q, hq⟩ := hmem
@@ -45,20 +45,20 @@ theorem irr_fract (y : ℝ) (hy : Irrational y) : Irrational (Int.fract y) := by
     exact Int.floor_add_fract y⟩
 
 /-- The complete quotients of an irrational number are irrational. -/
-theorem cq_irr {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) : Irrational (cq ξ k) := by
+theorem irrational_cq {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) : Irrational (cq ξ k) := by
   induction k with
   | zero => exact hξ
   | succ k ih =>
     have hstep : cq ξ (k + 1) = (Int.fract (cq ξ k))⁻¹ := by
       simp [cq, Function.iterate_succ_apply']
     rw [hstep]
-    exact (irr_fract _ ih).inv
+    exact (irrational_fract _ ih).inv
 
 /-- The complete quotients of an irrational number have nonzero fractional parts. -/
-theorem fract_cq_ne {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
+theorem fract_cq_ne_zero {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
     Int.fract (cq ξ k) ≠ 0 := by
   intro h0
-  apply (cq_irr hξ k)
+  apply (irrational_cq hξ k)
   exact ⟨(⌊cq ξ k⌋ : ℚ), by
     push_cast
     have h1 := Int.floor_add_fract (cq ξ k)
@@ -85,22 +85,22 @@ theorem revFn_succ {a : ℕ → ℤ} (k : ℕ) :
 
 /-- For irrational `ξ` and `1 ≤ k`, the complete quotient `cq ξ k` is greater than
 `1`. -/
-theorem cq_gt_one {ξ : ℝ} (hξ : Irrational ξ) {k : ℕ} (hk : 1 ≤ k) :
+theorem one_lt_cq {ξ : ℝ} (hξ : Irrational ξ) {k : ℕ} (hk : 1 ≤ k) :
     1 < cq ξ k := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
   have hstep : cq ξ (k + 1) = (Int.fract (cq ξ k))⁻¹ := by
     simp [cq, Function.iterate_succ_apply']
   rw [hstep]
   have h0 : 0 < Int.fract (cq ξ k) :=
-    lt_of_le_of_ne' (Int.fract_nonneg _) (fract_cq_ne hξ k)
+    lt_of_le_of_ne' (Int.fract_nonneg _) (fract_cq_ne_zero hξ k)
   have h1 : Int.fract (cq ξ k) < 1 := Int.fract_lt_one _
   exact one_lt_inv_iff₀.mpr ⟨h0, h1⟩
 
 /-- For irrational `ξ` and `1 ≤ k`, the partial quotient `⌊cq ξ k⌋` is at least `1`. -/
-theorem floor_cq_ge_one {ξ : ℝ} (hξ : Irrational ξ) {k : ℕ} (hk : 1 ≤ k) :
+theorem one_le_floor_cq {ξ : ℝ} (hξ : Irrational ξ) {k : ℕ} (hk : 1 ≤ k) :
     1 ≤ ⌊cq ξ k⌋ := by
   rw [Int.le_floor]
-  simpa using (cq_gt_one hξ hk).le
+  simpa using (one_lt_cq hξ hk).le
 
 /-- For irrational `ξ`, the reversed continued fractions of the partial quotients
 `⌊cq ξ i⌋` are nonnegative. -/
@@ -112,12 +112,12 @@ theorem rev_nonneg {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
   | more k ih0 ih1 =>
     rw [revFn_succ k]
     have ha : (1 : ℝ) ≤ ((⌊cq ξ (k + 1)⌋ : ℤ) : ℝ) := by
-      exact_mod_cast floor_cq_ge_one hξ (by omega : 1 ≤ k + 1)
+      exact_mod_cast one_le_floor_cq hξ (by omega : 1 ≤ k + 1)
     exact one_div_nonneg.mpr (by linarith)
 
 /-- `⌊cq ξ k⌋ + revFn (fun i => ⌊cq ξ i⌋) k + Int.fract (cq ξ k)` equals
 `cq ξ k + revFn (fun i => ⌊cq ξ i⌋) k`. -/
-theorem cut_eq {ξ : ℝ} (k : ℕ) :
+theorem floor_cq_add_revFn_add_fract {ξ : ℝ} (k : ℕ) :
     (⌊cq ξ k⌋ : ℝ) + revFn (fun i => ⌊cq ξ i⌋) k + Int.fract (cq ξ k) =
       cq ξ k + revFn (fun i => ⌊cq ξ i⌋) k := by
   linear_combination Int.floor_add_fract (cq ξ k)

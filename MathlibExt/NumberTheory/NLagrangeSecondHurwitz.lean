@@ -37,8 +37,8 @@ namespace MetaMathlibExt
 section SecondHurwitz
 
 open Filter Topology
-open MetaMathlibExt.CompleteQuotients (cq fract_cq_ne revFn revFn_one revFn_succ cq_gt_one
-  floor_cq_ge_one rev_nonneg cut_eq tendsto_convergent quality lt_quality_iff)
+open MetaMathlibExt.CompleteQuotients (cq fract_cq_ne_zero revFn revFn_one revFn_succ one_lt_cq
+  one_le_floor_cq rev_nonneg floor_cq_add_revFn_add_fract tendsto_convergent quality lt_quality_iff)
 
 private theorem quality_convergent {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
     quality ξ (ξ.convergent k) =
@@ -50,9 +50,9 @@ private theorem quality_convergent {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
   rw [Nat.add_sub_cancel] at h
   have hpos : 0 < (⌊cq ξ (k + 1)⌋ : ℝ) + revFn (fun i => ⌊cq ξ i⌋) (k + 1) +
       Int.fract (cq ξ (k + 1)) := by
-    have h1 : 1 < cq ξ (k + 1) := cq_gt_one hξ (by omega)
+    have h1 : 1 < cq ξ (k + 1) := one_lt_cq hξ (by omega)
     have h2 := rev_nonneg hξ (k + 1)
-    rw [cut_eq]
+    rw [floor_cq_add_revFn_add_fract]
     linarith [h1, h2]
   have hdenpos : 0 < ((ξ.convergent k).den : ℝ) := by exact_mod_cast (ξ.convergent k).pos
   rw [quality, ← abs_of_pos hpos, ← h, abs_div, abs_pow, abs_neg, abs_one, one_pow, abs_mul,
@@ -72,7 +72,8 @@ private noncomputable abbrev digit (x : ℝ) (k : ℕ) := ⌊cq x k⌋
 private noncomputable abbrev qual (x : ℝ) (k : ℕ) := quality x (x.convergent k)
 
 private lemma cut_at {x : ℝ} (hx : Irrational x) (k : ℕ) :
-    qual x k = cq x (k+1) + back x (k+1) := (quality_convergent hx k).trans (cut_eq _)
+    qual x k = cq x (k+1) + back x (k+1) :=
+  (quality_convergent hx k).trans (floor_cq_add_revFn_add_fract _)
 
 private lemma tail_rec (x : ℝ) (k : ℕ) : cq x (k+1) = (Int.fract (cq x k))⁻¹ := by
   simp [cq,Function.iterate_succ_apply']
@@ -86,7 +87,7 @@ private lemma back_rat (x : ℝ) (k : ℕ) : ∃ r : ℚ, (r:ℝ) = back x (k+1)
 
 private lemma back_pos {x : ℝ} (hx : Irrational x) (k : ℕ) : 0 < back x (k+2) := by
   rw [back,revFn_succ]; have h : (1 : ℝ) ≤ (digit x (k+1):ℝ) := by
-    exact_mod_cast floor_cq_ge_one hx (by omega : 1 ≤ k+1)
+    exact_mod_cast one_le_floor_cq hx (by omega : 1 ≤ k+1)
   apply one_div_pos.mpr; change 0 < (digit x (k+1):ℝ) + back x (k+1)
   linarith [rev_nonneg hx (k+1)]
 
@@ -95,7 +96,7 @@ private lemma back_le {x : ℝ} (hx : Irrational x) (k : ℕ) : back x (k+1) ≤
   | zero => rw [back,revFn_one]; norm_num
   | succ k =>
     rw [back,revFn_succ]; have h : (1 : ℝ) ≤ (digit x (k+1):ℝ) := by
-      exact_mod_cast floor_cq_ge_one hx (by omega : 1 ≤ k+1)
+      exact_mod_cast one_le_floor_cq hx (by omega : 1 ≤ k+1)
     have hh := rev_nonneg hx (k+1)
     apply (div_le_iff₀ (by dsimp [digit] at h; linarith)).mpr; dsimp [digit] at h; linarith
 
@@ -125,7 +126,7 @@ private lemma three_cuts {x : ℝ} (hx : Irrational x) (k : ℕ) (hd : 2 ≤ dig
     Real.sqrt 8 < qual x k ∨ Real.sqrt 8 < qual x (k+1) ∨ Real.sqrt 8 < qual x (k+2) := by
   let u := back x (k+2); let v := Int.fract (cq x (k+2)); let b : ℝ := digit x (k+2)
   have hu : 0 < u := back_pos hx k
-  have hv : 0 < v := lt_of_le_of_ne' (Int.fract_nonneg _) (fract_cq_ne hx _)
+  have hv : 0 < v := lt_of_le_of_ne' (Int.fract_nonneg _) (fract_cq_ne_zero hx _)
   have hb : 2 ≤ b := by change 2 ≤ (digit x (k+2) : ℝ); exact_mod_cast hd
   have hQ : cq x (k+2) = b+v := (Int.floor_add_fract _).symm
   have hmid : qual x (k+1) = b+u+v := by rw [cut_at hx,hQ]; dsimp [u]; ring
@@ -163,7 +164,7 @@ private lemma ones_value {x : ℝ} (hx : Irrational x) (N : ℕ) (H : ∀ k ≥ 
     rw [tail_rec,one_div,inv_inv]
     simpa only [H k hk,Int.cast_one] using (Int.floor_add_fract (cq x k)).symm
   have step k (hk : N ≤ k) : |cq x k-phi| ≤ (1/phi)*|cq x (k+1)-phi| := by
-    have hpos := cq_gt_one hx (k := k+1) (by omega)
+    have hpos := one_lt_cq hx (k := k+1) (by omega)
     have he : cq x k-phi = (phi-cq x (k+1))/(phi*cq x (k+1)) := by
       rw [hrec k hk]; nth_rw 1 [← hi]; field_simp; ring
     rw [he,abs_div,abs_mul,abs_of_pos (by linarith : 0<phi),abs_of_pos (by linarith : 0<cq x (k+1)),
@@ -199,7 +200,7 @@ private lemma golden_orbit_of_tail {x : ℝ} (hx : Irrational x) (N : ℕ) (h : 
       let z := digit x k
       refine ⟨z*a+c,z*b+d,a,b,?_,?_⟩
       · rw [show (z*a+c)*b-(z*b+d)*a = -(a*d-b*c) by ring,abs_neg,hdet]
-      · have hpos := cq_gt_one hx (k := k+1) (by omega)
+      · have hpos := one_lt_cq hx (k := k+1) (by omega)
         have hbot : (c:ℝ)*phi+d ≠ 0 := by intro hz; rw [hz,div_zero] at hxk; linarith
         have htop : (a:ℝ)*phi+b ≠ 0 := by intro hz; rw [hz,zero_div] at hxk; linarith
         have hrec : cq x k = (z:ℝ)+1/cq x (k+1) := by
@@ -223,7 +224,7 @@ public theorem infinite_sqrt_eight_approximants_of_not_golden {x : ℝ} (hx : Ir
     by_contra! H
     obtain ⟨N,hN⟩ := eventually_atTop.mp H
     apply hng (golden_orbit_of_tail hx (N+1) (ones_value hx _ (fun k hk ↦ by
-      have := hN k (by omega); have := floor_cq_ge_one hx (k := k) (by omega)
+      have := hN k (by omega); have := one_le_floor_cq hx (k := k) (by omega)
       dsimp [digit] at *; omega)))
   have hf : ∃ᶠ k : ℕ in atTop, Real.sqrt 8 < qual x k := by
     apply frequently_atTop.mpr; intro N
@@ -254,7 +255,7 @@ private lemma transition_cut {x : ℝ} (hx : Irrational x) {k : ℕ} (hk : 1 ≤
     have H : (digit x (j+1+2):ℝ) ≤ 2 := by exact_mod_cast h₃
     dsimp [digit] at H; linarith
   have hv : (1/3 : ℝ) ≤ Int.fract (cq x (j+1+1)) := by
-    have hpos := cq_gt_one hx (k := j+1+2) (by omega)
+    have hpos := one_lt_cq hx (k := j+1+2) (by omega)
     have H := one_div_le_one_div_of_le (by linarith : 0 < cq x (j+1+2)) hC.le
     rwa [tail_rec x (j+1+1),one_div (Int.fract _ )⁻¹,inv_inv] at H
   rw [qual,quality_convergent hx]; change _ ≤ (digit x (j+1+1):ℝ) + back x (j+1+1) + _
@@ -286,7 +287,7 @@ public theorem lagrange_mixed_one_two_lower_bound {x : ℝ} (hx : Irrational x)
   have hlt : s < i := lt_of_le_of_ne hsi (fun h ↦ by have hh := congrArg (digit x) h; omega)
   have he : i-1+1=i := by omega
   have ha : digit x (i-1) ≠ 2 := fun h ↦ (Nat.find_min ht (m := i-1) (by omega)) ⟨by omega,h⟩
-  have ha₀ := floor_cq_ge_one hx (k := i-1) (by omega)
+  have ha₀ := one_le_floor_cq hx (k := i-1) (by omega)
   change 1 ≤ digit x (i-1) at ha₀
   refine ⟨i-1,by omega,EReal.coe_le_coe_iff.mpr (transition_cut hx (by omega) ?_ ?_ ?_)⟩
   · have := hN (i-1) (by omega); omega

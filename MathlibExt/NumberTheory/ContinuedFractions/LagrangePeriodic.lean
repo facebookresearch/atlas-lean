@@ -73,7 +73,7 @@ re-exports it.
 
 namespace MetaMathlibExt
 
-open MetaMathlibExt.CompleteQuotients (irr_fract)
+open MetaMathlibExt.CompleteQuotients (irrational_fract)
 
 section
 /-- **Eventually periodic continued fractions.** Let $x$ be a real number with regular continued
@@ -110,7 +110,7 @@ private theorem cfXi_succ (x : ℝ) (n : ℕ) : cfXi x (n + 1) = (Int.fract (cfX
 /-- Every complete quotient of an irrational is irrational. -/
 private theorem irr_cfXi (x : ℝ) (hx : Irrational x) : ∀ n : ℕ, Irrational (cfXi x n)
   | 0 => by rwa [cfXi_zero]
-  | (n + 1) => by rw [cfXi_succ]; exact (irr_fract _ (irr_cfXi x hx n)).inv
+  | (n + 1) => by rw [cfXi_succ]; exact (irrational_fract _ (irr_cfXi x hx n)).inv
 
 /-- The fractional part of a complete quotient never vanishes. -/
 private theorem fract_cfXi_ne (x : ℝ) (hx : Irrational x) (n : ℕ) :
