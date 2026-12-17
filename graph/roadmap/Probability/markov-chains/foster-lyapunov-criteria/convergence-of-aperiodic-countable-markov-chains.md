@@ -21,6 +21,8 @@ In particular $P^n(x,y)\to\pi(y)$ for each $x,y$. The conclusion concerns laws a
 
 ## Expansion
 
+State two inputs of the cited proof that have no page yet. Lemma 5.6.5 (Durrett, p. 313): if a state $x$ has period one, then $P^m(x,x)>0$ for all large $m$, which rests on a fact about sets of positive integers closed under addition with greatest common divisor one; it makes the product chain irreducible and is the only place the proof uses aperiodicity. The hitting step (p. 314): the irreducible recurrent product chain started from $\delta_x\otimes\pi$ reaches the pair $(x,x)$ almost surely, which is Theorem 5.3.2 (p. 282): if $x$ is recurrent and $\rho_{xy}>0$, then $y$ is recurrent and $\rho_{yx}=1$. Recurrence of the product chain itself follows from the stationary-probability page listed above.
+
 - Prove that if a state $x$ has period one, meaning that the positive integers $n$ with $P^n(x,x)>0$ have greatest common divisor one, then there is an $m_0$ with $P^m(x,x)>0$ for every $m\ge m_0$ (Durrett, 2019, Lemma 5.6.5, p. 313).
 - Prove that if a set $I$ of positive integers has greatest common divisor one, then there are $i_1,\ldots,i_k\in I$ and integers $c_1,\ldots,c_k$ with $c_1i_1+\cdots+c_ki_k=1$ (used without proof in Durrett, 2019, proof of Lemma 5.6.5, p. 313).
 - Prove that if $P_x(T_x<\infty)=1$ and $P_x(T_y<\infty)>0$, where $T_z=\inf\{n\ge1:X_n=z\}$ for each state $z$, then $P_y(T_x<\infty)=1$ (Durrett, 2019, Theorem 5.3.2, p. 282).
