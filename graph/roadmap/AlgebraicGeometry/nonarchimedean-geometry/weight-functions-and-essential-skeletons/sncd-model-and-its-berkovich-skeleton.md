@@ -26,7 +26,6 @@ None.
 
 - Prove that the generic fiber $\widehat{\mathcal X}_\eta$ of the $\mathfrak m$-adic completion of $\mathcal X$ is canonically a compact analytic domain of $X^{\mathrm{an}}$ (stated without proof in Mustață and Nicaise, 2015, §2.2.2, p. 369).
 - Prove that every element of $\widehat{\mathcal O}_{\mathcal X,\xi}$ has such an expansion (Mustață and Nicaise, 2015, Proposition 2.4.4(i) and Lemma 2.4.3 with their proofs, pp. 372–373).
-- Prove that the associated graded ring of $\widehat{\mathcal O}_{\mathcal X,\xi}$ is the polynomial ring over its residue field in the classes of $z_1,\dots,z_r$ (used without proof in Mustață and Nicaise, 2015, proof of Proposition 2.4.4, p. 373, citing Grothendieck, 1964, *Éléments de géométrie algébrique IV (première partie)*, 17.1.1).
 - Prove that $\min\{\alpha\cdot\beta:c_\beta\ne0\}$ does not depend on the expansion of $f$, so that it determines at most one function $v_\alpha$ on $K(X)^\times$, and that $v_\alpha(\pi)=1$ for a uniformizer $\pi$ of $R$ (Mustață and Nicaise, 2015, proof of Proposition 2.4.4, pp. 373–374).
 - Prove that $v_\alpha$ is a valuation of $K(X)$ (stated without proof in Mustață and Nicaise, 2015, proof of Proposition 2.4.4, p. 374).
 - Prove that $v_\alpha$ does not depend on the choice of $z_1,\dots,z_r$ (stated without proof in Mustață and Nicaise, 2015, proof of Proposition 2.4.4, p. 374).
