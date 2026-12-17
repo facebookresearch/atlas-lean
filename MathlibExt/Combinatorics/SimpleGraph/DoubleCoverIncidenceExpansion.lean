@@ -13,9 +13,12 @@ public import MathlibExt.Combinatorics.SimpleGraph.SpectralExpander
 /-!
 # Vertex expansion in the incidence graph of a bipartite double cover
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.2.3, Theorem 11.2.15, pp. 209–211.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.2.3, Theorem 11.2.15, pp. 209–211. The book proves expansion of
+the edge–vertex incidence graph of the double cover using an unnormalized spectral parameter.
+Here its neighbourhood is represented by tagged endpoints, and the spectral hypothesis is on
+normalized adjacency.
 -/
 
 @[expose] public section
@@ -113,9 +116,12 @@ coordinate sum zero, and put $c=d\lambda$. Fix $0<\beta\le d$. For any set
 $S$ of ordered adjacent pairs with $|S|\le\beta(\beta-c)N/d$, at least $2|S|/\beta$ endpoints
 occur, counting first endpoints and second endpoints in separate copies of the vertex set.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.2, Theorem 11.2.15, pp. 209–211 (edge-to-vertex expansion). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §11.2.3, Theorem 11.2.15, pp. 209–211. The book uses an
+unnormalized bound $c$ and $c\le\beta\le d$. Here $c=d\lambda$ for normalized adjacency, and
+the size hypothesis is the absolute cutoff $|S|\le\beta(\beta-c)N/d$; for $0<\beta<c$ it is
+vacuous. -/
 theorem coverEndpoints_expansion [Nonempty V] {d : ℕ} {lam β : ℝ} (h : IsSpectralExpander G d lam)
     (hβ : 0 < β) (hβd : β ≤ d) (S : Finset (V × V))
     (hS : S ⊆ G.interedges univ univ)
