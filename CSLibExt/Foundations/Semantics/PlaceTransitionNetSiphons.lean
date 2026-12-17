@@ -69,7 +69,7 @@ ${}^\bullet S$ be the set of transitions $t$ with $w(t, p) > 0$ for some $p \in 
 transitions with an output place in $S$), and let $S^\bullet$ be the set of transitions $t$ with
 $w(p, t) > 0$ for some $p \in S$ (the transitions with an input place in $S$). The set $S$ is a
 siphon of $N$ if it is nonempty and ${}^\bullet S \subseteq S^\bullet$, that is, if every
-transition with an output place in $S$ has an input place in $S$. The empty set is not a siphon.
+transition with an output place in $S$ has an input place in $S$.
 
 Source: [D. Angeli, P. De Leenheer and E. D. Sontag, *A Petri net approach to the study of
 persistence in chemical reaction networks* (§3, pp. 8–10, Definition 3.3)][angeli2006persistence],
@@ -86,7 +86,7 @@ $Q^\bullet$ be the set of transitions $t$ with $w(p, t) > 0$ for some $p \in Q$ 
 with an input place in $Q$), and let ${}^\bullet Q$ be the set of transitions $t$ with
 $w(t, p) > 0$ for some $p \in Q$ (the transitions with an output place in $Q$). The set $Q$ is a
 trap of $N$ if it is nonempty and $Q^\bullet \subseteq {}^\bullet Q$, that is, if every
-transition with an input place in $Q$ has an output place in $Q$. The empty set is not a trap.
+transition with an input place in $Q$ has an output place in $Q$.
 
 Source: [M. Blondin, A. Finkel, C. Haase and S. Haddad, *Approaching the Coverability Problem
 Continuously* (§2, pp. 4–5, and §4.3, p. 11)][blondin2016coverability]. -/
