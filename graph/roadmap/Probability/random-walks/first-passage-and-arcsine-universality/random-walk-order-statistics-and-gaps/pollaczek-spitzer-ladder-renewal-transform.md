@@ -18,10 +18,6 @@ $$
 
 The ordinary Laplace transform of $U$ as a function is this same factor divided by $\lambda$. These transforms and the integral of the logarithm use the ordinary Lebesgue integral.
 
-## Expansion
-
-Separate the equality between the strict ladder renewal measure and the positive-meander occupation measure, and the transform of that occupation measure at generating parameter one. Track the mass at the origin through the two transforms.
-
 ## Depends on
 
 - [Ladder epochs, ladder heights, and first-passage survival time](../fluctuation-theory-and-sparre-andersen/ladder-epochs-and-ladder-heights.md)
@@ -34,7 +30,11 @@ Separate the equality between the strict ladder renewal measure and the positive
 
 ## Proof depends on
 
+
 - [Pollaczek–Spitzer formula for continuous symmetric random walks](../fluctuation-theory-and-sparre-andersen/pollaczek-spitzer-formula.md)
+- [Strict ladder renewal measure equals positive-meander occupation](ladder-renewal-meander-identity.md)
+- [Pollaczek–Spitzer transform of positive-meander occupation at one](meander-transform-at-one.md)
+- [Ordinary Laplace transform of cumulative meander occupation](meander-cumulative-laplace-transform.md)
 
 ## Sources
 

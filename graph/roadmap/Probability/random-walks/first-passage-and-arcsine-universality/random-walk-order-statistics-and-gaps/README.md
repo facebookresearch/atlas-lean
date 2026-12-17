@@ -11,6 +11,10 @@ Extreme-value statistics of strongly correlated random-walk trajectories: descen
 - [Stationary first gap of a continuous symmetric walk via ladder heights](stationary-first-gap-via-ladder-heights.md)
 - [Power-law tail of the stationary first gap of a Lévy flight](stationary-levy-first-gap-power-tail.md)
 - [Mean of the stationary first gap across the Lévy index one](stationary-levy-first-gap-mean-transition.md)
+- [Positive-meander occupation measure](positive-meander-occupation-measure.md)
+- [Strict ladder renewal measure equals positive-meander occupation](ladder-renewal-meander-identity.md)
+- [Pollaczek–Spitzer transform of positive-meander occupation at one](meander-transform-at-one.md)
+- [Ordinary Laplace transform of cumulative meander occupation](meander-cumulative-laplace-transform.md)
 
 ## Sources
 
