@@ -11,6 +11,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import MathlibExt.GroupTheory.BurnsidePaqbReduction
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.GroupTheory.BurnsidePaqb.ClassSum
 
 /-!
 # Conjugacy classes of dihedral groups
@@ -99,12 +100,6 @@ private theorem r_one_zpow_neg (j : ℕ) :
   rfl
 
 variable [NeZero n]
-
-private theorem conjClass_eq_of_isConj {a b : DihedralGroup n} (h : IsConj a b) :
-    conjClass a = conjClass b := by
-  ext x
-  simp only [mem_conjClass_iff]
-  exact ⟨fun hx => hx.trans h, fun hx => hx.trans h.symm⟩
 
 private theorem conjClass_r (k : ZMod n) : conjClass (r k) = {r k, r (-k)} := by
   ext x
