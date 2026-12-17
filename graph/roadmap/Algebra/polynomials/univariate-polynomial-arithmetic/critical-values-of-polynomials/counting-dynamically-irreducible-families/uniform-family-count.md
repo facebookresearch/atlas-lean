@@ -16,18 +16,24 @@ The same $\varepsilon(q)$ works for all $r$; the additive $2$ in the exponent is
 
 ## Depends on
 
+
 - [The Galois field with pⁿ elements](../../../../../FieldTheory/finite-fields/finite-field-existence.md) supplies the coefficient field of odd order, and [Polynomials in one variable over a semiring](../../polynomial-ring.md) supplies the formal polynomial ring.
 - [Composition of regular functions](../../../polynomial-maps-between-affine-spaces/comp.md) specializes to univariate substitution; [Irreducible elements in a monoid](../../../../divisibility-and-gcd/irreducible-elements.md) gives the factorization condition in the multiplicative monoid of that polynomial ring.
+- [Dynamic irreducibility of a quadratic family](dynamically-irreducible-quadratic-family.md)
+- [The finite-subset count of dynamically irreducible quadratic families](quadratic-family-count.md)
 
 ## Proof depends on
+
 
 - Lemma 2.2 (v2, p. 4) shows that applying $T_a(f)(X)=f(aX)/a$ to every member, for a common $a\in\mathbb F_q^\times$, preserves dynamic irreducibility in both directions and allows a chosen member to be made monic.
 - In §4, (4.1) counts candidates for a further quadratic by its values at three distinct arguments, and (4.2) combines this count with the exceptional families to bound the possibilities with a distinguished monic member.
 - Section 5 recovers unrestricted families from the normalized ones with at most $q-1$ choices of the common scaling for each normalized family.
+- [Common scaling preserves dynamic irreducibility](family-scaling-invariance.md)
+- [Reduction of the family count to sets with a monic member](monic-member-count-reduction.md)
 
 ## Expansion
 
-Formalize the count as a cardinality of finite subsets, and prove the upper bound with the threshold in $q$ and the error in the exponent independent of $r$.
+Use the finite-subset definition of $\operatorname{DI}_q(r)$. For (4.1), show that pairing a monic member with a member outside its exceptional set yields three distinct critical images from words of length at most three. Justify over odd prime powers that every further member sends those three points into the admissible nonsquare-test set $\Gamma$, and bound $|\Gamma|$ by $q^{1/2+\eta(q)}$ with $\eta(q)\to 0$ uniformly over eligible pairs. Prove that evaluation at three distinct field elements determines a quadratic, giving at most $|\Gamma|^3$ candidates for each further member. For (4.2), establish the single-polynomial counts for monic and unrestricted quadratics and the $O(q)$ bound, with an absolute constant, for the exceptional set: scalar multiples of the monic member, its §2 equivalence class, and members whose pair with it has at most two joint critical images. Combine the case in which all other members are exceptional with the case in which some member lies outside that set to bound the number of unordered families containing a monic member. Apply the scaling comparison and absorb the counting losses into a single exponent error tending to zero with $q$, with both that error and the threshold in $q$ independent of $r$.
 
 ## Related results
 
