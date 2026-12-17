@@ -22,11 +22,12 @@ $$
 
 ## Expansion
 
-- Prove that for every bounded [measurable](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) subset $B \subset \mathbb R^n$, $\chi_B (H_0 + i)^{-1}$ is compact on $L^2(\mathbb R^n)$ (Teschl, 2014, Section 7.4, Equation (7.46), p. 201).
+- Prove that for every bounded measurable subset $B \subset \mathbb R^n$, $\chi_B (H_0 + i)^{-1}$ is compact on $L^2(\mathbb R^n)$ (stated without proof in Teschl, 2014, Section 7.4, Equation (7.46), p. 201).
 
 ## Sources
 
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §7.4, (7.46)–(7.47), p. 201; §5.2, Theorem 5.7, (5.18), p. 152.
+- G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*, 2nd ed., online edition posted with the permission of the AMS (PDF of 13 March 2018), read (SHA-256 ee2cfd1c9fdc41ef5a585ef8e9657dc632f92b557aeb9c052afe5164a02a2917).
 
 ## Related topics
 
