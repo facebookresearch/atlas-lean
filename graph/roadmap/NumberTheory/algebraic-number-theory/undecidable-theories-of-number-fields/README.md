@@ -25,3 +25,6 @@ Undecidability of the first-order theory, or of a fragment of it, of the rationa
 - [The non-integers are Diophantine over the rationals with 32 unknowns, so ∀⁹∃³² sentences over the rationals are undecidable](q-minus-z-diophantine-with-32-unknowns.md)
 - [Finiteness of consecutive divisor blocks in a number ring](finite-consecutive-divisor-blocks.md)
 - [The natural numbers are first-order definable in a number ring](natural-numbers-definable-in-a-number-ring.md)
+- [A uniformly definable family of finite sets containing every initial segment defines the natural numbers](finite-initial-segments-define-naturals.md)
+- [Algebraic integers with all conjugates in the closed interval from −2 to 2 are cyclotomic sums](cyclotomic-form-of-bounded-integers.md)
+- [The least strict upper bound on all conjugates permitting infinitely many totally positive algebraic integers is 4](totally-real-integer-threshold.md)
