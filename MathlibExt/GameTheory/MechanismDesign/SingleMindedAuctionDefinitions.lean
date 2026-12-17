@@ -8,10 +8,31 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.MechanismDesign.TaxationPrinciple
 public import Mathlib.Basic.NNReal.Defs
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+
+/-!
+# Single-minded bidders and combinatorial auction mechanisms
+
+A single-minded bidder in a combinatorial auction wants one nonempty bundle of goods: an award
+that contains the bundle is worth a fixed nonnegative amount to it, and any other award is worth
+nothing. This module collects the basic notions for auctions among such bidders, with finitely
+many goods and bidders: the value of an award, the award that gives each winner exactly the
+bundle it reported and each loser the empty set, exactness of a winner rule with its payments
+(winning bundles are pairwise disjoint and losers are charged nothing), quasilinear utility, the
+bids with which a bidder wins a given bundle when the other reports are fixed, strict-value
+monotonicity of a winner rule, and the critical value of a bundle.
+`singleMindedAuctionDefinitions` gives each notion by its defining formula, and its fields record
+those formulas. The critical value is the infimum of the winning bids when some bid wins and is
+absent when none does, so that no real number stands for the infimum of the empty set; the
+infimum itself need not be a winning bid.
+
+## References
+
+* [L. Blumrosen and N. Nisan, *Combinatorial auctions* (§1.2, Definitions 1.3, 1.4 and 1.7,
+  Lemma 1.9)][blumrosen2007combinatorial]
+-/
 
 @[expose] public section
 
@@ -70,6 +91,10 @@ structure AuctionDefinitions (G I : Type*) [Fintype G] [Fintype I]
   criticalValue_empty : ∀ winners i others S, winningBids winners i others S = ∅ →
     criticalValue winners i others S = none
 
+attribute [nolint docBlame] AuctionDefinitions.value AuctionDefinitions.award
+  AuctionDefinitions.isExact AuctionDefinitions.utility AuctionDefinitions.winningBids
+  AuctionDefinitions.strictValueMonotone AuctionDefinitions.criticalValue
+
 /-- **Single-minded bidders and combinatorial auction mechanisms.** For finite goods and
 bidders, supply the valuation, exact awards, exactness predicate, quasilinear utility,
 winning-bid sets, strict-value monotonicity predicate and optional critical values with the
@@ -86,7 +111,44 @@ Sources: L. Blumrosen and N. Nisan, “Combinatorial Auctions”, in *Algorithmi
 Cambridge University Press, 2007, §11.2, Definitions 11.3, 11.4 and 11.7; Lemma 11.9.
 D. Lehmann, L. I. O'Callaghan and Y. Shoham, “Truth revelation in approximately efficient
 combinatorial auctions”, *Journal of the ACM* 49(5), 2002, §§5 and 9. -/
-def_wanted singleMindedAuctionDefinitions (G I : Type*) [Fintype G] [Fintype I]
-    [DecidableEq G] [DecidableEq I] : AuctionDefinitions G I
+noncomputable def singleMindedAuctionDefinitions (G I : Type*) [Fintype G] [Fintype I]
+    [DecidableEq G] [DecidableEq I] : AuctionDefinitions G I where
+  value t A := if t.1.val ⊆ A then (t.2 : ℝ) else 0
+  award reports W i := if i ∈ W then (reports i).1.val else ∅
+  isExact winners payment := ∀ reports,
+    (∀ i ∈ winners reports, ∀ j ∈ winners reports, i ≠ j →
+      Disjoint (reports i).1.val (reports j).1.val) ∧
+    (∀ i, i ∉ winners reports → payment reports i = 0)
+  utility t reports W p i :=
+    Taxation.quasilinearUtility
+      (fun (j : I) (v : BidderType G) (A : I → Finset G) ↦
+        if v.1.val ⊆ A j then (v.2 : ℝ) else 0)
+      i t (fun j ↦ if j ∈ W then (reports j).1.val else ∅, p)
+  winningBids winners i others S :=
+    {b | ∃ hb : 0 ≤ b, i ∈ winners (Taxation.reportProfile others (S, ⟨b, hb⟩))}
+  strictValueMonotone winners := ∀ i others S S' b b',
+    b ∈ ({b | ∃ hb : 0 ≤ b, i ∈ winners (Taxation.reportProfile others (S, ⟨b, hb⟩))} :
+      Set ℝ) →
+    S'.val ⊆ S.val → b < b' →
+    b' ∈ ({b | ∃ hb : 0 ≤ b, i ∈ winners (Taxation.reportProfile others (S', ⟨b, hb⟩))} :
+      Set ℝ)
+  criticalValue winners i others S := by
+    classical
+    exact if ({b | ∃ hb : 0 ≤ b, i ∈ winners (Taxation.reportProfile others (S, ⟨b, hb⟩))} :
+        Set ℝ).Nonempty then
+      some (sInf {b | ∃ hb : 0 ≤ b, i ∈ winners (Taxation.reportProfile others (S, ⟨b, hb⟩))})
+    else none
+  value_spec _ _ := rfl
+  award_spec _ _ _ := rfl
+  isExact_spec _ _ := Iff.rfl
+  utility_spec _ _ _ _ _ := rfl
+  utility_missing_good t reports W p i hi ht := by
+    simp [Taxation.quasilinearUtility, hi, ht]
+  winningBids_spec _ _ _ _ _ := Iff.rfl
+  strictValueMonotone_spec _ := Iff.rfl
+  criticalValue_nonempty winners i others S h := by
+    simp [h]
+  criticalValue_empty winners i others S h := by
+    simp [h]
 
 end MathlibExt.GameTheory.MechanismDesign.SingleMinded
