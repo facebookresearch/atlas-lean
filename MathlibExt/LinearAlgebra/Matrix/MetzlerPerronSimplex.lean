@@ -48,6 +48,8 @@ then the normalized left Perron vector.
 * `norm_le_of_mem_spectrum_of_vecMul_eq_smul`: for an irreducible nonnegative `W` on a nonempty
   finite index type, the eigenvalue `r` of the positive left eigenvector `u` bounds the modulus
   of every complex eigenvalue, so it is the spectral radius (the Perron root).
+* `Matrix.IsIrreducible.exists_pos_vecMul_eq_smul`: such a `W` has a left eigenvector with
+  positive entries for the largest modulus of a complex eigenvalue, which is positive.
 -/
 
 @[expose] public section
@@ -356,5 +358,42 @@ theorem norm_le_of_mem_spectrum_of_vecMul_eq_smul [DecidableEq ι] [Nonempty ι]
   rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not,
     Algebra.algebraMap_eq_smul_one] at hμ
   exact hμ
+
+open MathlibExt.LinearAlgebra.Matrix.PerronFrobeniusWanted in
+/-- **Positive left Perron vector of an irreducible matrix.** Let $A$ be a real square matrix
+with rows and columns indexed by a nonempty finite set $S$, and suppose $A$ is irreducible: its
+entries are nonnegative, and for all $i, j \in S$ there is a path $i = i_0, i_1, \dots, i_k = j$
+of length $k \ge 1$ with $A_{i_{t-1} i_t} > 0$ for every $t$. Let $r$ be the largest absolute
+value $|\mu|$ of a complex eigenvalue $\mu$ of $A$, that is, of a complex number $\mu$ with
+$\det(\mu E - A_{\mathbb{C}}) = 0$, where $E$ is the identity matrix and $A_{\mathbb{C}}$ is the
+complexification of $A$. Then $r > 0$, and there is a vector $w \in \mathbb{R}^S$ with $w_i > 0$
+for every $i \in S$ such that $w^{\mathsf T} A = r\, w^{\mathsf T}$, that is,
+$\sum_{i \in S} w_i A_{ij} = r\, w_j$ for every $j \in S$.
+
+Source: [A. E. Brouwer and W. H. Haemers, *Spectra of graphs* (§2.2, Theorem 2.2.1 (i), (iii)
+and (iv), p. 22, and the proof of (iv), p. 23)][brouwer2011spectra], where irreducibility asks
+for a positive $(i, j)$ entry of some power of $A$ without saying whether the zeroth power
+counts. -/
+theorem _root_.Matrix.IsIrreducible.exists_pos_vecMul_eq_smul [DecidableEq ι] [Nonempty ι]
+    (hA : W.IsIrreducible) {r : ℝ}
+    (hr : IsGreatest {x : ℝ | ∃ μ : ℂ,
+      (μ • (1 : Matrix ι ι ℂ) - toComplexMatrix W).det = 0 ∧ ‖μ‖ = x} r) :
+    0 < r ∧ ∃ w : ι → ℝ, (∀ i, 0 < w i) ∧ w ᵥ* W = r • w := by
+  obtain ⟨s, v, hs, hv, hWv, -⟩ := hA.transpose.perron_frobenius
+  have hvW : v ᵥ* W = s • v := by rw [← Matrix.mulVec_transpose]; exact hWv
+  obtain ⟨hsmem, hbound⟩ := norm_le_of_mem_spectrum_of_vecMul_eq_smul hA hv hvW
+  have key : ∀ μ : ℂ, μ ∈ spectrum ℂ (W.map (algebraMap ℝ ℂ)) ↔
+      (μ • (1 : Matrix ι ι ℂ) - toComplexMatrix W).det = 0 := by
+    intro μ
+    rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not,
+      Algebra.algebraMap_eq_smul_one]
+    rfl
+  have hsr : s = r := by
+    apply le_antisymm
+    · exact hr.2 ⟨s, (key s).mp hsmem, by rw [Complex.norm_real, Real.norm_of_nonneg hs.le]⟩
+    · obtain ⟨μ, hμ, rfl⟩ := hr.1
+      exact hbound μ ((key μ).mpr hμ)
+  subst hsr
+  exact ⟨hs, v, hv, hvW⟩
 
 end MetaMathlibExt.Matrix
