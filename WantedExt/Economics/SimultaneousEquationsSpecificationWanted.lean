@@ -82,7 +82,14 @@ private def reducedFormBlock12 {G K : ℕ} (S₁ : Finset (Fin G)) (T₁ : Finse
     (P : Matrix (Fin G) (Fin K) ℝ) : Matrix {j : Fin G // j ∈ S₁} {k : Fin K // k ∉ T₁} ℝ :=
   P.submatrix Subtype.val Subtype.val
 
-/-- **Koopmans–Rubin–Leipnik rank and order conditions for SEM identification.** Consider the
+/-- **Koopmans–Rubin–Leipnik rank and order conditions for SEM identification.** Koopmans (1949) and
+Koopmans, Rubin and Leipnik (1950, the identification section; both not read; unverified) state that
+one equation of a linear simultaneous equations model with $G$ endogenous variables is identified by
+linear restrictions on its coefficients exactly when a rank condition holds, and only if the order
+condition holds that there are at least $G - 1$ independent restrictions; for exclusion restrictions
+these take a reduced-form rank form and a counting form.
+
+The statement to prove here: consider the
 linear simultaneous equations model $B y_t + \Gamma x_t = u_t$ with $G$ endogenous and $K$
 exogenous variables. A structure $(B, \Gamma, \Sigma)$ consists of a nonsingular real
 $G \times G$ matrix $B$, a real $G \times K$ matrix $\Gamma$ and a positive definite
@@ -115,11 +122,11 @@ $T_1$, if equation $i$ is identified under these exclusions then $K - K_1 \ge G_
 equation $i$ is identified under these exclusions if and only if
 $\operatorname{rank}(\Pi_{12}) = G_1 - 1$.
 
-Sources: Tjalling C. Koopmans, "Identification Problems in Economic Model Construction",
+Sources: Tjalling C. Koopmans, *Identification Problems in Economic Model Construction*,
 Econometrica 17(2):125–144, 1949, https://doi.org/10.2307/1905689, the rank and order
 criteria for identification of one equation by linear restrictions (not read; unverified).
-Tjalling C. Koopmans, Herman Rubin and Roy B. Leipnik, "Measuring the Equation Systems of
-Dynamic Economics", in T. C. Koopmans (ed.), Statistical Inference in Dynamic Economic
+Tjalling C. Koopmans, Herman Rubin and Roy B. Leipnik, *Measuring the Equation Systems of
+Dynamic Economics*, in T. C. Koopmans (ed.), Statistical Inference in Dynamic Economic
 Models, Cowles Commission Monograph 10, Wiley, 1950, the identification section and its
 rank and order conditions (not read; unverified). -/
 public theorem_wanted koopmans_rubin_leipnik_rank_order_conditions {G K R : ℕ}
@@ -164,7 +171,14 @@ private def IsChiSquared (μ : Measure ℝ) (r : ℕ) : Prop :=
 private def hausmanStat {k : ℕ} (n : ℕ) (q : Fin k → ℝ) (W : Matrix (Fin k) (Fin k) ℝ) : ℝ :=
   (n : ℝ) * (q ⬝ᵥ (W *ᵥ q))
 
-/-- **Hausman specification test asymptotic chi-square theorem.** Let
+/-- **Hausman specification test asymptotic chi-square theorem.** Hausman (1978, Lemma 2.1,
+Corollary 2.6 and Theorem 2.1; not read; unverified) states that when one of two consistent, jointly
+asymptotically normal estimators is asymptotically efficient, it has zero asymptotic covariance with
+the difference of the two, the difference has asymptotic covariance equal to the difference of their
+asymptotic covariances, and the quadratic-form statistic built from the difference is asymptotically
+chi-square with $k$ degrees of freedom.
+
+The statement to prove here: let
 $(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space, $\beta \in \mathbb{R}^k$ a
 parameter, $\hat\beta_{0,n}$ and $\hat\beta_{1,n}$ two sequences of measurable estimators in
 $\mathbb{R}^k$, $\hat q_n = \hat\beta_{1,n} - \hat\beta_{0,n}$, and $V_0, V_1, C$ real
@@ -195,7 +209,7 @@ $H_n = n\, \hat q_n^\top (\hat V_{1,n} - \hat V_{0,n})^{-1} \hat q_n$, which is 
 event that $\hat V_{1,n} - \hat V_{0,n}$ is singular, converges in distribution to
 $\chi^2_k$.
 
-Source: J. A. Hausman, "Specification Tests in Econometrics", Econometrica 46(6):1251–1271,
+Source: J. A. Hausman, *Specification Tests in Econometrics*, Econometrica 46(6):1251–1271,
 1978, https://doi.org/10.2307/1913827, Lemma 2.1 (zero asymptotic covariance), Corollary 2.6
 (asymptotic variance of the contrast) and Theorem 2.1 (chi-square limit of the statistic)
 (not read; unverified). -/

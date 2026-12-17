@@ -58,8 +58,15 @@ private def maxUtility {Ω : Type*} {J : ℕ} (ε : Fin J → Ω → ℝ) (V : F
     (ω : Ω) : ℝ :=
   ⨆ k, V k + ε k ω
 
-/-- **McFadden's conditional logit and extreme-value random utility equivalence theorem.**
-Let $(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space, let $J \ge 1$ be the number of
+/-- **McFadden's conditional logit and extreme-value random utility equivalence theorem.** McFadden
+(2001, equation (1) and subsection B; not read; unverified) states that the additive random utility
+model with independent type I extreme value disturbances gives the conditional logit choice
+probabilities, and describes the expected maximum utility and its gradient for such models; Yellott
+(1977, the main characterization theorem; not read; unverified) states the converse for independent
+identically distributed disturbances and choice sets of three or more alternatives.
+
+The statement to prove here:
+let $(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space, let $J \ge 1$ be the number of
 alternatives, and let $\varepsilon_1, \dots, \varepsilon_J$ and $e_1, \dots, e_J$ be real
 random variables on $\Omega$. For systematic utilities $V \in \mathbb{R}^J$, a choice set
 $C \subseteq \{1, \dots, J\}$ and $j \in C$, let
@@ -104,13 +111,13 @@ $V \in \mathbb{R}^J$ and every $j$. Then there is $\eta \in \mathbb{R}$ such tha
 has the Gumbel law of location $\eta$, $\mathbb{P}(e_j \le x) = \exp(-e^{-(x - \eta)})$ for
 all $j$ and $x$.
 
-Sources: Daniel McFadden, "Economic Choices", The American Economic Review 91(3):351–378,
+Sources: Daniel McFadden, *Economic Choices*, The American Economic Review 91(3):351–378,
 2001, https://doi.org/10.1257/aer.91.3.351, the derivation of the multinomial logit model,
-equation (1), from independent extreme value disturbances, and subsection B, "Models for
-RUM-Consistent Choice Probabilities", on the expected maximum utility of generalized extreme
+equation (1), from independent extreme value disturbances, and subsection B, *Models for
+RUM-Consistent Choice Probabilities*, on the expected maximum utility of generalized extreme
 value models and its gradient (not read; unverified).
-John I. Yellott, Jr., "The relationship between Luce's Choice Axiom, Thurstone's Theory of
-Comparative Judgment, and the double exponential distribution", Journal of Mathematical
+John I. Yellott, Jr., *The relationship between Luce's Choice Axiom, Thurstone's Theory of
+Comparative Judgment, and the double exponential distribution*, Journal of Mathematical
 Psychology 15(2):109–144, 1977, https://doi.org/10.1016/0022-2496(77)90026-8, the main
 characterization theorem for choice sets of three or more alternatives
 (not read; unverified). -/
@@ -206,7 +213,16 @@ private def IsCommonValuePayoff {n : ℕ} (u : (Fin n → ℝ) → ℝ) : Prop :
 private def ascendingPrice {n : ℕ} (u : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   u fun i => if i.val ≤ 1 then kthHighest x 2 else kthHighest x (i.val + 1)
 
-/-- **Athey–Haile nonparametric identification of auction models.** Let
+/-- **Athey–Haile nonparametric identification of auction models.** Athey and Haile (2002, Theorems
+1, 2, 4 and 8; not read; unverified) state that in standard auctions with independent private values
+the value distribution is identified from the law of any single order statistic, in particular of
+the transaction price, and with asymmetric bidders from the winner's identity and the price, while
+it is not identified from the transaction price for some affiliated and common-value models; Guerre,
+Perrigne and Vuong (2000, equation (3) and Theorem 1; not read; unverified) state that in the
+first-price auction each value is recovered from its equilibrium bid through the bid distribution
+and density, so that the value distribution is identified from the bid distribution.
+
+The statement to prove here: let
 $(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space and let $n \ge 2$ be the number of
 bidders. For a function $F : \mathbb{R} \to \mathbb{R}$ and $1 \le k \le n$, the
 order-statistic transform is
@@ -270,11 +286,11 @@ permutations of the coordinates and two common-value payoffs $u_1, u_2$ with
 $\mu_f(u_1 \ne u_2) > 0$ whose ascending-auction transaction prices have the same law under
 $\mu_f$.
 
-Sources: Susan Athey and Philip A. Haile, "Identification of Standard Auction Models",
+Sources: Susan Athey and Philip A. Haile, *Identification of Standard Auction Models*,
 Econometrica 70(6):2107–2140, 2002, https://doi.org/10.1111/1468-0262.00371, Section 3.1,
 Theorem 1 with equation (4) in its proof (items 1 to 4 and 7), Theorem 2 (item 8), Theorem 4
 (item 9) and Theorem 8 (item 10) (not read; unverified). Emmanuel Guerre, Isabelle Perrigne and
-Quang Vuong, "Optimal Nonparametric Estimation of First-Price Auctions", Econometrica
+Quang Vuong, *Optimal Nonparametric Estimation of First-Price Auctions*, Econometrica
 68(3):525–574, 2000, https://doi.org/10.1111/1468-0262.00123, Section 2.1, equation (3) and
 Theorem 1 (items 5 and 6) (not read; unverified). -/
 public theorem_wanted athey_haile_gpv_auction_identification {Ω : Type*} [MeasurableSpace Ω]
