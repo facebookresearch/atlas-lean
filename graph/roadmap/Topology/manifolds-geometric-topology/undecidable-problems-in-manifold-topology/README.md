@@ -14,3 +14,7 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Isomorphism problems for simply connected Liouville domains and contact manifolds are algorithmically unsolvable](liouville-and-contact-isomorphism-undecidable.md)
 - [Triangulations of an unrecognizable manifold are not connected within a computable number of moves](no-computably-ergodic-moves-for-triangulations.md)
 - [The number of triangulations of an algorithmically unrecognizable 4-manifold is not computable](number-of-triangulations-is-not-computable.md)
+- [Finite group presentation](finite-group-presentation.md)
+- [Markov’s five-dimensional handle construction](markov-five-dimensional-handlebody.md)
+- [The boundaries in Markov’s construction recover the presented group](markov-boundary-fundamental-group.md)
+- [Markov’s boundary lemma in dimension four](markov-boundary-lemma-in-dimension-four.md)
