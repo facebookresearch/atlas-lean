@@ -26,13 +26,16 @@ Its proof uses the inputs listed under Expansion.
 
 ## Expansion
 
+This node is still to be broken down. A good expansion states and links:
+
+- the curvature of the metric on $\mathcal{O}_X(P)$, from property 3 of Arakelov's theorem (de
+  Jong, p. 312);
+- the smoothness and curvature of the Arakelov metric on $\Omega^1_X$;
+- the local formula for $\lVert dz \rVert_{\mathrm{Ar}}$ from the adjunction isomorphism and
+  property 2.
+
 - Prove that for every divisor $D$ on $X$ the metric on $\mathcal{O}_X(D)$ with $\log \lVert 1 \rVert(Q) = \mathrm{gr}_X(D, Q)$ away from the support of $D$ has curvature form a multiple of $\mu$ (stated without proof in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
 - Define the Arakelov metric $\lVert \cdot \rVert_{\mathrm{Ar}}$ on $\Omega^1_X$ as the metric that makes the adjunction isomorphism $\mathcal{O}_{X \times X}(-\Delta_X)|_{\Delta_X} \cong \Omega^1_X$ an isometry, for the metric $\lVert 1_{\Delta_X} \rVert(P, Q) = G(P, Q)$ on $\mathcal{O}_{X \times X}(\Delta_X)$ (de Jong, 2004, arXiv:math/0312357v2, Section 2).
-- Prove that the curvature form of $\lVert \cdot \rVert_{\mathrm{Ar}}$ is a multiple of $\mu$ (used without proof in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1, citing S. Ju. Arakelov, *An intersection theory for divisors on an arithmetic surface*, 1974).
-- Prove that the metric $\lVert \cdot \rVert_{\mathrm{Ar}}$ on $\Omega^1_X$ is smooth (not covered in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
-- Prove that for a local coordinate $z$ at a point $a$ of $X$, $-\log \lVert dz \rVert_{\mathrm{Ar}}(a) = \lim_{b \to a} \bigl( \mathrm{gr}_X(a, b) - \log \lvert z(a) - z(b) \rvert \bigr)$ (stated without proof in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
-- Prove that the metric on $\mathcal{O}_X(P)$ with $\lVert s \rVert(Q) = G(P, Q)$ for the canonical section $s$ is smooth (not covered in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
-- Prove that the curvature form of the metric on $\mathcal{O}_X(P)$ is exactly $\mu$ (not covered in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
 
 ## Sources
 
