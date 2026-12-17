@@ -29,7 +29,7 @@ namespace LinearMap
 $M$ over a commutative semiring $R$. Their dual maps on $\operatorname{Hom}_R(M,R)$ commute if and
 only if $S$ and $T$ commute on $M$. Here the dual of $S$ sends a functional $f$ to $f\circ S$.
 
-Source: S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
+Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5E, Exercise 5, p. 180](https://linear.axler.net/LADR4e.pdf#page=194), for finite-dimensional
 real or complex vector spaces. The extension to projective modules over commutative semirings,
 without a finiteness assumption, is derived here. -/

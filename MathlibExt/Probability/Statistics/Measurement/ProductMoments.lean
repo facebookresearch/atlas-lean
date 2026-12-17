@@ -54,7 +54,7 @@ theorem localIndepPMF_toReal_apply {ι : Type*} [Fintype ι] [DecidableEq ι]
     rw [e, e']
     exact ENNReal.toReal_ofReal (hq0 i)
 
-private theorem localIndepPMF_m1_factor {ι : Type*} [Fintype ι] [DecidableEq ι]
+private theorem localIndepPMF_m1_factor {ι : Type*} [DecidableEq ι]
     (q : ι → ℝ) (i j : ι) :
     (∑ b : Bool, ((if i = j then (if b then (1 : ℝ) else 0) else 1)
       * (if b then q j else 1 - q j)))
@@ -64,7 +64,7 @@ private theorem localIndepPMF_m1_factor {ι : Type*} [Fintype ι] [DecidableEq �
     simp
   · simp [hj]
 
-private theorem localIndepPMF_m2_factor {ι : Type*} [Fintype ι] [DecidableEq ι]
+private theorem localIndepPMF_m2_factor {ι : Type*} [DecidableEq ι]
     (q : ι → ℝ) (i j k : ι) :
     (∑ b : Bool, (((if i = k then (if b then (1 : ℝ) else 0) else 1)
       * (if j = k then (if b then (1 : ℝ) else 0) else 1))
