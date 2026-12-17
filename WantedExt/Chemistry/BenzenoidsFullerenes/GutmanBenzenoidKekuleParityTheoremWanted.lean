@@ -119,11 +119,8 @@ Hückel matrix with $\alpha = 0$ and $\beta = 1$: $n$ is even or $K(B) = 0$;
 $\det A = (-1)^{n/2} K(B)^2$ when $n$ is even and $\det A = 0$ when $n$ is odd; and $A$ has a
 nonzero real null vector exactly when $K(B) = 0$.
 
-Source: M. J. S. Dewar and H. C. Longuet-Higgins, *The correspondence between the resonance and
-molecular orbital theories*, Proceedings of the Royal Society of London, Series A 214 (1952),
-482–493, https://doi.org/10.1098/rspa.1952.0184 (not read; unverified); S. J. Cyvin and
-I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46,
-Springer, 1988, Ch. 3, pp. 24–32, and Ch. 14, pp. 245–272 (not read; unverified),
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, pp. 24–32, and Ch. 14, pp. 245–272 (not read; unverified),
 https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted gutman_det_adjMatrix (B : BenzenoidSystem) [DecidableRel B.graph.Adj] :
     (Even B.vertices.card ∨ kekuleCount B.graph = 0) ∧

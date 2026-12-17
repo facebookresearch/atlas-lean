@@ -30,10 +30,14 @@ matrix of $L(P)$, the Hückel matrix with $\alpha = 0$ and $\beta = 1$, counted 
 
 P. W. Fowler and J. I. Steer, *The leapfrog principle: a rule for electron counts of carbon
 clusters*, Journal of the Chemical Society, Chemical Communications (1987), 1403,
-https://doi.org/10.1039/c39870001403 (not read; unverified); D. E. Manolopoulos, D. R. Woodall
-and P. W. Fowler, *Electronic stability of fullerenes: eigenvalue theorems for leapfrog carbon
+https://doi.org/10.1039/c39870001403 (not read; unverified); D. E. Manolopoulos, D. R. Woodall and
+P. W. Fowler, *Electronic stability of fullerenes: eigenvalue theorems for leapfrog carbon
 clusters*, Journal of the Chemical Society, Faraday Transactions 88 (1992), 2427,
-https://doi.org/10.1039/ft9928802427 (not read; unverified).
+https://doi.org/10.1039/ft9928802427 (not read; unverified); J. Berger and J. E. Avron, *A
+classification scheme for toroidal molecules*, Journal of the Chemical Society, Faraday Transactions
+91 (1995), 4037, https://doi.org/10.1039/ft9959104037, read as arXiv:mtrl-th/9502001v2; D. Ye, Z. Qi
+and H. Zhang, *On $k$-resonant fullerene graphs*, SIAM Journal on Discrete Mathematics 23 (2009),
+1023–1044, https://doi.org/10.1137/080712763, read as arXiv:0801.1483v2.
 -/
 
 @[expose] public section
@@ -50,12 +54,16 @@ the vertices of the leapfrog of $F$ whose graph is the leapfrog graph $L(F)$; it
 vertices, as many pentagonal faces as $F$, and $f_6(F) + n$ hexagonal faces, where $f_6(F)$ is
 the number of hexagonal faces of $F$.
 
-Source: D. E. Manolopoulos, D. R. Woodall and P. W. Fowler, *Electronic stability of fullerenes:
-eigenvalue theorems for leapfrog carbon clusters*, Journal of the Chemical Society, Faraday
-Transactions 88 (1992), 2427, https://doi.org/10.1039/ft9928802427 (not read; unverified);
-P. W. Fowler and J. I. Steer, *The leapfrog principle: a rule for electron counts of carbon
+Source: P. W. Fowler and J. I. Steer, *The leapfrog principle: a rule for electron counts of carbon
 clusters*, Journal of the Chemical Society, Chemical Communications (1987), 1403,
-https://doi.org/10.1039/c39870001403 (not read; unverified). -/
+https://doi.org/10.1039/c39870001403 (not read; unverified), as cited in J. Berger and J. E. Avron,
+*A classification scheme for toroidal molecules*, Journal of the Chemical Society, Faraday
+Transactions 91 (1995), 4037, https://doi.org/10.1039/ft9959104037, read as arXiv:mtrl-th/9502001v2,
+§5, p. 17, which states that the leapfrog turns every old vertex into a hexagon and multiplies the
+number of atoms by $3$; D. Ye, Z. Qi and H. Zhang, *On $k$-resonant fullerene graphs*, SIAM Journal
+on Discrete Mathematics 23 (2009), 1023–1044, https://doi.org/10.1137/080712763, read as
+arXiv:0801.1483v2, §3, p. 4, which notes that the leapfrog of a fullerene graph is a fullerene
+graph; the counts of pentagons and hexagons are derived here. -/
 public theorem_wanted leapfrog_isFullerene {V : Type*} (F : FullereneGraph V) :
     ∃ L : FullereneGraph (LeapfrogVertex F.toCubicPolyhedron),
       L.graph = leapfrogGraph F.toCubicPolyhedron ∧
@@ -71,9 +79,13 @@ with $v \in e'$, and no edge of $M$ joins two leapfrog vertices with the same fa
 Fries number of $L$ is $n$, and every fullerene graph with $N$ vertices has Fries number at most
 $\lfloor N/3 \rfloor$.
 
-Source: P. W. Fowler and J. I. Steer, *The leapfrog principle: a rule for electron counts of
-carbon clusters*, Journal of the Chemical Society, Chemical Communications (1987), 1403,
-https://doi.org/10.1039/c39870001403 (not read; unverified). -/
+Source: D. Ye, Z. Qi and H. Zhang, *On $k$-resonant fullerene graphs*, SIAM Journal on Discrete
+Mathematics 23 (2009), 1023–1044, https://doi.org/10.1137/080712763, read as arXiv:0801.1483v2, §3,
+pp. 4–5, which describes the perfect matching $M_0$ of the leapfrog formed by the edges crossing the
+edges of the original graph, proves in Lemma 3.1 that every face not lying inside a face of the
+original graph alternates for $M_0$, and describes a Fries structure as a perfect matching
+alternating on the largest possible number $n/3$ of hexagons; the other conditions on $M$ are
+derived here. -/
 public theorem_wanted leapfrog_kekule_fries {V : Type*} (F : FullereneGraph V)
     (L : FullereneGraph (LeapfrogVertex F.toCubicPolyhedron))
     (hL : L.graph = leapfrogGraph F.toCubicPolyhedron) :
@@ -92,8 +104,11 @@ $L(P)$, counted with multiplicity, are positive, and at most $\lfloor N/2 \rfloo
 
 Source: D. E. Manolopoulos, D. R. Woodall and P. W. Fowler, *Electronic stability of fullerenes:
 eigenvalue theorems for leapfrog carbon clusters*, Journal of the Chemical Society, Faraday
-Transactions 88 (1992), 2427, https://doi.org/10.1039/ft9928802427 (not read;
-unverified). -/
+Transactions 88 (1992), 2427, https://doi.org/10.1039/ft9928802427 (not read; unverified), as cited
+in J. Berger and J. E. Avron, *A classification scheme for toroidal molecules*, Journal of the
+Chemical Society, Faraday Transactions 91 (1995), 4037, https://doi.org/10.1039/ft9959104037, read
+as arXiv:mtrl-th/9502001v2, §5, p. 17, which states that leapfrog structures have closed shells in
+the Hückel spectrum. -/
 public theorem_wanted leapfrog_closedShell {V : Type*} (P : CubicPolyhedron V)
     [Fintype (LeapfrogVertex P)] [DecidableEq (LeapfrogVertex P)]
     [DecidableRel (leapfrogGraph P).Adj] :
@@ -107,10 +122,10 @@ public theorem_wanted leapfrog_closedShell {V : Type*} (P : CubicPolyhedron V)
 /-- For a cubic polyhedron with four vertices, fewer than $6$ eigenvalues of the adjacency matrix
 of its leapfrog graph, counted with multiplicity, are positive, and $0$ is an eigenvalue of it.
 
-Source: D. E. Manolopoulos, D. R. Woodall and P. W. Fowler, *Electronic stability of fullerenes:
-eigenvalue theorems for leapfrog carbon clusters*, Journal of the Chemical Society, Faraday
-Transactions 88 (1992), 2427, https://doi.org/10.1039/ft9928802427 (not read;
-unverified). -/
+Source: derived here: the graph of a cubic polyhedron with four vertices is the complete graph on
+four vertices, whose faces are its four triangles, and its leapfrog is the truncated tetrahedron,
+whose adjacency matrix, computed here, has the eigenvalues $3$, $2$, $0$, $-1$ and $-2$ with
+multiplicities $1$, $3$, $2$, $3$ and $3$. -/
 public theorem_wanted leapfrog_tetrahedron {V : Type*} (P : CubicPolyhedron V)
     (hP : Nat.card V = 4) [Fintype (LeapfrogVertex P)] [DecidableEq (LeapfrogVertex P)]
     [DecidableRel (leapfrogGraph P).Adj] :
@@ -121,10 +136,10 @@ public theorem_wanted leapfrog_tetrahedron {V : Type*} (P : CubicPolyhedron V)
 /-- For a fullerene graph with $20$ vertices, exactly $30$ eigenvalues of the adjacency matrix of
 its leapfrog graph, counted with multiplicity, are positive and exactly $30$ are negative.
 
-Source: D. E. Manolopoulos, D. R. Woodall and P. W. Fowler, *Electronic stability of fullerenes:
-eigenvalue theorems for leapfrog carbon clusters*, Journal of the Chemical Society, Faraday
-Transactions 88 (1992), 2427, https://doi.org/10.1039/ft9928802427 (not read;
-unverified). -/
+Source: derived here: the dodecahedron is the fullerene graph with $20$ vertices (D. Ye, Z. Qi and
+H. Zhang, *On $k$-resonant fullerene graphs*, SIAM Journal on Discrete Mathematics 23 (2009),
+1023–1044, https://doi.org/10.1137/080712763, read as arXiv:0801.1483v2, §1, p. 1), and the
+adjacency matrix of its leapfrog, computed here, has $30$ positive and $30$ negative eigenvalues. -/
 public theorem_wanted leapfrog_dodecahedron {V : Type*} (F : FullereneGraph V)
     (hF : Nat.card V = 20) [Fintype (LeapfrogVertex F.toCubicPolyhedron)]
     [DecidableEq (LeapfrogVertex F.toCubicPolyhedron)]

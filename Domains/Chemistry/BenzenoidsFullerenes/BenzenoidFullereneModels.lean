@@ -171,20 +171,25 @@ def graph (B : BenzenoidSystem) : SimpleGraph B.Vertex :=
 /-- A peak of a benzenoid system: a vertex whose height in the drawing with vertical edges is
 greater than the height of each of its neighbours in the system.
 
-Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
-Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
-Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
-(not read; unverified). -/
+Source: B.-H. He, J. Langner, R. Podeszwa and H. A. Witek, *Can the John–Sachs Theorem Be Extended
+to Clar Covers?*, MATCH Communications in Mathematical and in Computer Chemistry 86 (2021), 141–163,
+https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §2, p. 143, where a
+peak is a vertex all of whose neighbours lie below it; S. J. Cyvin and I. Gutman, *Kekulé Structures
+in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 2, p. 10 (not read;
+unverified; page from the book's subject index), https://doi.org/10.1007/978-3-662-00892-8. -/
 def IsPeak (B : BenzenoidSystem) (v : B.Vertex) : Prop :=
   ∀ w : B.Vertex, B.graph.Adj v w → hexHeight w.1 < hexHeight v.1
 
 /-- A valley of a benzenoid system: a vertex whose height in the drawing with vertical edges is
 less than the height of each of its neighbours in the system.
 
-Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
-Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
-Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
-(not read; unverified). -/
+Source: B.-H. He, J. Langner, R. Podeszwa and H. A. Witek, *Can the John–Sachs Theorem Be Extended
+to Clar Covers?*, MATCH Communications in Mathematical and in Computer Chemistry 86 (2021), 141–163,
+https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §2, p. 143, where a
+valley is a vertex all of whose neighbours lie above it; S. J. Cyvin and I. Gutman, *Kekulé
+Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 2, p. 10
+(not read; unverified; page from the book's subject index),
+https://doi.org/10.1007/978-3-662-00892-8. -/
 def IsValley (B : BenzenoidSystem) (v : B.Vertex) : Prop :=
   ∀ w : B.Vertex, B.graph.Adj v w → hexHeight v.1 < hexHeight w.1
 
@@ -203,20 +208,22 @@ abbrev Valley (B : BenzenoidSystem) : Type :=
 /-- A monotone walk in a benzenoid system: a walk along which the height in the drawing with
 vertical edges strictly decreases at every step.
 
-Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
-Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
-Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
-(not read; unverified). -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified; page from the book's subject
+index, entry for monotonic paths), https://doi.org/10.1007/978-3-662-00892-8; B.-H. He, J. Langner,
+R. Podeszwa and H. A. Witek, *Can the John–Sachs Theorem Be Extended to Clar Covers?*, MATCH
+Communications in Mathematical and in Computer Chemistry 86 (2021), 141–163,
+https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §2, p. 143, for the
+vertices reached from a peak by going only downward. -/
 def IsMonotoneWalk (B : BenzenoidSystem) {u v : B.Vertex} (w : B.graph.Walk u v) : Prop :=
   ∀ d ∈ w.darts, hexHeight d.snd.1 < hexHeight d.fst.1
 
 /-- The number of monotone walks from $u$ to $v$ in a benzenoid system, taken to be $0$ if there
 were infinitely many.
 
-Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
-Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
-Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
-(not read; unverified). -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified; page from the book's subject
+index, entry for monotonic paths), https://doi.org/10.1007/978-3-662-00892-8. -/
 noncomputable def monotonePathCount (B : BenzenoidSystem) (u v : B.Vertex) : ℕ :=
   Nat.card {w : B.graph.Walk u v // B.IsMonotoneWalk w}
 
@@ -225,10 +232,9 @@ families of $k$ pairwise vertex-disjoint monotone walks joining $P_i$ to $Q_{\si
 $i$, for a permutation $\sigma$ of $\{0, \dots, k - 1\}$, each family recorded together with
 $\sigma$.
 
-Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
-Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
-Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
-(not read; unverified). -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified; page from the book's subject
+index, entry for independent monotonic paths), https://doi.org/10.1007/978-3-662-00892-8. -/
 def MonotonePathSystem (B : BenzenoidSystem) {k : ℕ} (P Q : Fin k → B.Vertex) : Type :=
   {F : (σ : Equiv.Perm (Fin k)) ×
       ((i : Fin k) → {w : B.graph.Walk (P i) (Q (σ i)) // B.IsMonotoneWalk w}) //
@@ -273,11 +279,13 @@ def remainingVertices (B : BenzenoidSystem) (S : Finset (ℤ × ℤ)) : Set B.Ve
 such that the graph $B - V(S)$ induced on the vertices lying on no hexagon of $S$ has
 $K(B - V(S)) > 0$; when no vertex remains, that graph has exactly one perfect matching.
 
-Source: P. Hansen and M. Zheng, *The Clar number of a benzenoid hydrocarbon and linear
-programming*, Journal of Mathematical Chemistry 15 (1994), 93–107,
-https://doi.org/10.1007/bf01277551 (not read; unverified); H. Abeledo and G. W. Atkinson,
-*Unimodularity of the Clar number problem*, Linear Algebra and its Applications 420 (2007),
-441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read; unverified). -/
+Source: E. R. Bérczi-Kovács and A. Bernáth, *The complexity of the Clar number problem and an FPT
+algorithm*, arXiv:1508.06889v1 (2015), §1, p. 2, which defines Clar sets of $2$-connected plane
+graphs with a perfect matching and notes that a set of pairwise vertex-disjoint even faces is a Clar
+set exactly when deleting their vertices leaves a graph with a perfect matching; E. Bérczi-Kovács
+and A. Frank, *A network flow approach to a common generalization of Clar and Fries numbers*,
+Discrete Mathematics 347 (2024), 114145, https://doi.org/10.1016/j.disc.2024.114145, read as
+arXiv:2307.03285v2, §1, p. 2. -/
 def IsClarSet (B : BenzenoidSystem) (S : Finset (ℤ × ℤ)) : Prop :=
   S ⊆ B.hexagons ∧
     (∀ s ∈ S, ∀ t ∈ S, s ≠ t → Disjoint (hexagonVertices s) (hexagonVertices t)) ∧
@@ -286,11 +294,11 @@ def IsClarSet (B : BenzenoidSystem) (S : Finset (ℤ × ℤ)) : Prop :=
 /-- The Clar number $\mathrm{Cl}(B)$ of a benzenoid system $B$: the largest size of a Clar set of
 $B$, and $0$ when $B$ has no Clar set.
 
-Source: P. Hansen and M. Zheng, *The Clar number of a benzenoid hydrocarbon and linear
-programming*, Journal of Mathematical Chemistry 15 (1994), 93–107,
-https://doi.org/10.1007/bf01277551 (not read; unverified); H. Abeledo and G. W. Atkinson,
-*Unimodularity of the Clar number problem*, Linear Algebra and its Applications 420 (2007),
-441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read; unverified). -/
+Source: E. R. Bérczi-Kovács and A. Bernáth, *The complexity of the Clar number problem and an FPT
+algorithm*, arXiv:1508.06889v1 (2015), §1, p. 2; E. Bérczi-Kovács and A. Frank, *A network flow
+approach to a common generalization of Clar and Fries numbers*, Discrete Mathematics 347 (2024),
+114145, https://doi.org/10.1016/j.disc.2024.114145, read as arXiv:2307.03285v2, §1, p. 2; the value
+$0$ without a Clar set is a convention here. -/
 noncomputable def clarNumber (B : BenzenoidSystem) : ℕ :=
   sSup {n | ∃ S : Finset (ℤ × ℤ), B.IsClarSet S ∧ S.card = n}
 
@@ -298,9 +306,12 @@ noncomputable def clarNumber (B : BenzenoidSystem) : ℕ :=
 $B$ that are alternating for a single perfect matching of the graph of $B$, and $0$ when that
 graph has no perfect matching.
 
-Source: H. Abeledo and G. W. Atkinson, *Unimodularity of the Clar number problem*, Linear Algebra
-and its Applications 420 (2007), 441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read;
-unverified). -/
+Source: E. Bérczi-Kovács and A. Frank, *A network flow approach to a common generalization of Clar
+and Fries numbers*, Discrete Mathematics 347 (2024), 114145,
+https://doi.org/10.1016/j.disc.2024.114145, read as arXiv:2307.03285v2, §1, p. 2, where the Fries
+number of a plane graph with a perfect matching is the largest number of its inner faces that
+alternate for a single perfect matching; the value $0$ without a perfect matching is a convention
+here. -/
 noncomputable def friesNumber (B : BenzenoidSystem) : ℕ :=
   sSup {n | ∃ M : B.graph.Subgraph, M.IsPerfectMatching ∧
     Set.ncard {s : ℤ × ℤ | B.IsAlternatingHexagon M s} = n}
@@ -322,9 +333,17 @@ abbrev KekuleStructure (B : BenzenoidSystem) : Type :=
 $Q_0, \dots, Q_{k-1}$ of vertices: $W_{ij}$ is the number of monotone walks from $P_i$ to $Q_j$.
 
 Source: P. John and H. Sachs, *Calculating the numbers of perfect matchings and of spanning trees,
-Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*,
-Topics in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22
-(not read; unverified). -/
+Pauling's orders, the characteristic polynomial, and the eigenvectors of a benzenoid system*, Topics
+in Current Chemistry 153 (1990), 145–179, https://doi.org/10.1007/3-540-51505-4_22, Theorem 1 (not
+read; unverified), as cited in B.-H. He, J. Langner, R. Podeszwa and H. A. Witek, *Can the
+John–Sachs Theorem Be Extended to Clar Covers?*, MATCH Communications in Mathematical and in
+Computer Chemistry 86 (2021), 141–163,
+https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §2, p. 144, whose
+matrix has as entries the numbers of Kekulé structures of the regions between the peaks and the
+valleys; S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 3, p. 26 (not read; unverified; page from the book's subject
+index, entries for the John–Sachs theorem and for monotonic paths),
+https://doi.org/10.1007/978-3-662-00892-8. -/
 noncomputable def peakValleyMatrix (B : BenzenoidSystem) {k : ℕ} (P Q : Fin k → B.Vertex) :
     Matrix (Fin k) (Fin k) ℤ :=
   Matrix.of fun i j => (B.monotonePathCount (P i) (Q j) : ℤ)
@@ -359,11 +378,13 @@ vertices and columns by the disjoint union of its hexagons and its edges: $\math
 when $v$ is a vertex of the hexagon $s$, $\mathbf A_{v,e} = 1$ when $v$ is an end of the edge $e$,
 and every other entry is $0$.
 
-Source: P. Hansen and M. Zheng, *The Clar number of a benzenoid hydrocarbon and linear
-programming*, Journal of Mathematical Chemistry 15 (1994), 93–107,
-https://doi.org/10.1007/bf01277551 (not read; unverified); H. Abeledo and G. W. Atkinson,
-*Unimodularity of the Clar number problem*, Linear Algebra and its Applications 420 (2007),
-441–448, https://doi.org/10.1016/j.laa.2006.07.026 (not read; unverified). -/
+Source: P. Hansen and M. Zheng, *The Clar number of a benzenoid hydrocarbon and linear programming*,
+Journal of Mathematical Chemistry 15 (1994), 93–107, https://doi.org/10.1007/bf01277551 (not read;
+unverified), as cited in E. Bérczi-Kovács and A. Frank, *A network flow approach to a common
+generalization of Clar and Fries numbers*, Discrete Mathematics 347 (2024), 114145,
+https://doi.org/10.1016/j.disc.2024.114145, read as arXiv:2307.03285v2, §1, p. 2, where the matrix
+is $[F, Q]$, with $F$ the incidence matrix of vertices and inner faces and $Q$ the incidence matrix
+of vertices and edges. -/
 def clarFriesMatrix (B : BenzenoidSystem) : Matrix B.Vertex (B.Hexagon ⊕ B.graph.edgeSet) ℤ :=
   Matrix.of fun v =>
     Sum.elim (fun s => if v.1 ∈ hexagonVertices s.1 then 1 else 0)
@@ -374,10 +395,13 @@ vertices are the Kekulé structures of $B$, two of them being adjacent when the 
 difference of their edge sets is the edge set of one hexagon of $B$.
 
 Source: F. Zhang, X. Guo and R. Chen, *Z-transformation graphs of perfect matchings of hexagonal
-systems*, Discrete Mathematics 72 (1988), 405–415, https://doi.org/10.1016/0012-365x(88)90233-6
-(not read; unverified); H. Zhang, P. C. B. Lam and W. C. Shiu, *Resonance Graphs and a Binary
-Coding for the 1-Factors of Benzenoid Systems*, SIAM Journal on Discrete Mathematics 22 (2008),
-971–984, https://doi.org/10.1137/070699287 (not read; unverified). -/
+systems*, Discrete Mathematics 72 (1988), 405–415, https://doi.org/10.1016/0012-365x(88)90233-6 (not
+read; unverified), as cited in H. Zhang, *Z-transformation graphs of perfect matchings of plane
+bipartite graphs: a survey*, MATCH Communications in Mathematical and in Computer Chemistry 56
+(2006), 457–476, https://match.pmf.kg.ac.rs/electronic_versions/Match56/n3/match56n3_457-476.pdf,
+Abstract and §1, p. 457, which states that this graph was introduced there for hexagonal systems,
+two perfect matchings being adjacent when they differ only in a hexagon; Definition 3.1 there, §3,
+p. 461. -/
 def resonanceGraph (B : BenzenoidSystem) : SimpleGraph (KekuleStructure B) :=
   SimpleGraph.fromRel fun M₁ M₂ =>
     ∃ s ∈ B.hexagons, symmDiff M₁.1.edgeSet M₂.1.edgeSet = B.hexagonEdgeSet s
@@ -387,7 +411,10 @@ all lie in the subgraph $G$.
 
 Source: H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete
 Applied Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
-unverified). -/
+unverified), as cited in H. Zhang, W. C. Shiu and P. K. Sun, *A relation between Clar covering
+polynomial and cube polynomial*, arXiv:1210.5322v1 (2012), §1, p. 2, which defines Clar covers of
+subgraphs of a hexagonal system, formed of hexagons and edges; the set $\mathcal H(G)$ of the
+hexagons of a subgraph is made explicit here. -/
 def hexagonsOf (B : BenzenoidSystem) (G : B.graph.Subgraph) : Set (ℤ × ℤ) :=
   {s | s ∈ B.hexagons ∧ B.hexagonEdgeSet s ⊆ G.edgeSet}
 
@@ -404,8 +431,10 @@ $S$.
 
 Source: H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete
 Applied Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
-unverified), where a Clar cover of $G$ is a spanning subgraph of $G$ each of whose components is
-an edge or a hexagon in $\mathcal H(G)$; its encoding by pairs is derived here. -/
+unverified), as cited in H. Zhang, W. C. Shiu and P. K. Sun, *A relation between Clar covering
+polynomial and cube polynomial*, arXiv:1210.5322v1 (2012), §1, p. 2, where a Clar cover of a
+subgraph $G$ of a hexagonal system is a spanning subgraph of $G$ each of whose components is a
+hexagon or an edge; its encoding by pairs is derived here. -/
 abbrev ClarCover (B : BenzenoidSystem) (G : B.graph.Subgraph) : Type :=
   {C : Finset (ℤ × ℤ) × B.graph.Subgraph //
     (∀ s ∈ C.1, s ∈ hexagonsOf B G) ∧
@@ -419,7 +448,10 @@ hexagons, taken to be $0$ if there were infinitely many.
 
 Source: H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete
 Applied Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
-unverified). -/
+unverified), as cited in H. Zhang, W. C. Shiu and P. K. Sun, *A relation between Clar covering
+polynomial and cube polynomial*, arXiv:1210.5322v1 (2012), §1, p. 2, Eq. (1), the sum of $z(H, k)
+x^k$ with $z(H, k)$ the number of Clar covers with $k$ hexagons; the value $0$ for infinitely many
+covers is a convention here. -/
 noncomputable def clarCoveringPolynomial (B : BenzenoidSystem) (G : B.graph.Subgraph) : ℕ[X] :=
   ∑ k ∈ Finset.range (B.hexagons.card + 1),
     Polynomial.C (Nat.card {C : ClarCover B G // C.1.1.card = k}) * X ^ k
@@ -429,22 +461,18 @@ noncomputable def clarCoveringPolynomial (B : BenzenoidSystem) (G : B.graph.Subg
 /-- The transfer matrix $\mathsf L = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ of a linearly
 annelated hexagon.
 
-Source: M. Gordon and W. H. T. Davison, *Theory of Resonance Topology of Fully Aromatic
-Hydrocarbons. I*, The Journal of Chemical Physics 20 (1952), 428–435,
-https://doi.org/10.1063/1.1700437 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
-Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 6,
-pp. 59–82 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8. -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 6, pp. 59–82 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8. -/
 def linearTransfer : Matrix (Fin 2) (Fin 2) ℕ :=
   !![1, 1; 0, 1]
 
 /-- The transfer matrix $\mathsf A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$ of an
 angularly annelated hexagon.
 
-Source: M. Gordon and W. H. T. Davison, *Theory of Resonance Topology of Fully Aromatic
-Hydrocarbons. I*, The Journal of Chemical Physics 20 (1952), 428–435,
-https://doi.org/10.1063/1.1700437 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
-Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 6,
-pp. 59–82 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8. -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 6, pp. 59–82 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8. -/
 def angularTransfer : Matrix (Fin 2) (Fin 2) ℕ :=
   !![1, 1; 1, 0]
 
@@ -452,23 +480,19 @@ def angularTransfer : Matrix (Fin 2) (Fin 2) ℕ :=
 labels: $\mathsf L$ when $H_{i+1} + H_{i-1} = 2 H_i$ and $\mathsf A$ otherwise, where for $i = 0$
 the index $i - 1$ is read as $0$.
 
-Source: M. Gordon and W. H. T. Davison, *Theory of Resonance Topology of Fully Aromatic
-Hydrocarbons. I*, The Journal of Chemical Physics 20 (1952), 428–435,
-https://doi.org/10.1063/1.1700437 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
-Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 6,
-pp. 59–82 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8, for the matrices of
-linear and angular annelation; the test of collinear labels is derived here. -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 6, pp. 59–82 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8, for the matrices of linear and angular annelation; the
+test of collinear labels is derived here. -/
 def annelationMatrix (H : ℕ → ℤ × ℤ) (i : ℕ) : Matrix (Fin 2) (Fin 2) ℕ :=
   if H (i + 1) + H (i - 1) = H i + H i then linearTransfer else angularTransfer
 
 /-- The ordered product $M_m \cdots M_2 M_1$ of the transfer matrices of the hexagons
 $H_1, \dots, H_m$, with the highest index on the left; for $m = 0$ it is the identity matrix.
 
-Source: M. Gordon and W. H. T. Davison, *Theory of Resonance Topology of Fully Aromatic
-Hydrocarbons. I*, The Journal of Chemical Physics 20 (1952), 428–435,
-https://doi.org/10.1063/1.1700437 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
-Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 6,
-pp. 59–82 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8. -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 6, pp. 59–82 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8. -/
 def transferProduct (H : ℕ → ℤ × ℤ) : ℕ → Matrix (Fin 2) (Fin 2) ℕ
   | 0 => 1
   | m + 1 => annelationMatrix H (m + 1) * transferProduct H m
@@ -493,8 +517,14 @@ $s, s + d, \dots, s + m d$: the edges of the graph of a benzenoid system both of
 on the hexagons $s + t d$ and $s + (t + 1) d$ for some integer $t$ with $-1 \le t \le m$.
 
 Source: H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
-https://doi.org/10.1007/bf02579161 (not read; unverified), for cut segments and the edges they
-cross; their description by runs of hexagons is derived here. -/
+https://doi.org/10.1007/bf02579161 (not read; unverified), as cited in H. Lei, Y.-N. Yeh and
+H. Zhang, *Anti-forcing numbers of perfect matchings of graphs*, Discrete Applied Mathematics 202
+(2016), 95–105, https://doi.org/10.1016/j.dam.2015.08.024, read as arXiv:1406.3796v1, §4, Lemma 4.7,
+p. 14, for a set of parallel edges of a hexagonal system, consecutive ones on a common hexagon and
+the first and last on the boundary, which is an edge cut; Z. Che, *Existence of perfect matchings in
+a plane bipartite graph*, Czechoslovak Mathematical Journal 60 (2010), 489–494,
+https://doi.org/10.1007/s10587-010-0029-z, §2, for the cut segment and the edges it crosses; their
+description by runs of hexagons is derived here. -/
 def cutEdges (B : BenzenoidSystem) (d s : ℤ × ℤ) (m : ℕ) : Set (Sym2 B.Vertex) :=
   {e | e ∈ B.graph.edgeSet ∧ ∃ t : ℤ, -1 ≤ t ∧ t ≤ (m : ℤ) ∧
     ∀ v ∈ e, v.1 ∈ hexagonVertices (hexStep s d t) ∧ v.1 ∈ hexagonVertices (hexStep s d (t + 1))}
@@ -502,8 +532,10 @@ def cutEdges (B : BenzenoidSystem) (d s : ℤ × ℤ) (m : ℕ) : Set (Sym2 B.Ve
 /-- The side $B_S$ of the cut with crossed edge set $S$, as above: the vertices reachable, in the
 graph of the benzenoid system with the edges of $S$ deleted, from a black end of an edge of $S$.
 
-Source: H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
-https://doi.org/10.1007/bf02579161 (not read; unverified). -/
+Source: Z. Che, *Existence of perfect matchings in a plane bipartite graph*, Czechoslovak
+Mathematical Journal 60 (2010), 489–494, https://doi.org/10.1007/s10587-010-0029-z, §2, where the
+black bank of an orthogonal edge cut is the component, after the cut edges are deleted, that
+contains the black vertices next to the cut segment. -/
 def cutSide (B : BenzenoidSystem) (d s : ℤ × ℤ) (m : ℕ) : Set B.Vertex :=
   {v | ∃ e ∈ cutEdges B d s m, ∃ u ∈ e,
     IsBlack u.1 ∧ (B.graph.deleteEdges (cutEdges B d s m)).Reachable u v}
@@ -512,7 +544,10 @@ def cutSide (B : BenzenoidSystem) (d s : ℤ × ℤ) (m : ℕ) : Set B.Vertex :=
 benzenoid system: the number of black vertices in $X$ minus the number of white vertices in $X$.
 
 Source: H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
-https://doi.org/10.1007/bf02579161 (not read; unverified). -/
+https://doi.org/10.1007/bf02579161 (not read; unverified), as cited in Z. Che, *Existence of perfect
+matchings in a plane bipartite graph*, Czechoslovak Mathematical Journal 60 (2010), 489–494,
+https://doi.org/10.1007/s10587-010-0029-z, §2, Theorem 2.1, which bounds the number of black minus
+the number of white vertices of a bank. -/
 noncomputable def colourExcess (B : BenzenoidSystem) (X : Set B.Vertex) : ℤ :=
   (Set.ncard {v | v ∈ X ∧ IsBlack v.1} : ℤ) - Set.ncard {v | v ∈ X ∧ ¬ IsBlack v.1}
 
@@ -521,8 +556,11 @@ noncomputable def colourExcess (B : BenzenoidSystem) (X : Set B.Vertex) : ℤ :=
 /-- The interval $I(a, b)$ of a graph: the vertices $x$ with $d(a, x) + d(x, b) = d(a, b)$, where
 $d$ is the graph distance, taken to be $0$ between vertices in different components.
 
-Source: H. M. Mulder, *The structure of median graphs*, Discrete Mathematics 24 (1978), 197–204,
-https://doi.org/10.1016/0012-365x(78)90199-1 (not read; unverified). -/
+Source: H. Zhang, *Z-transformation graphs of perfect matchings of plane bipartite graphs: a
+survey*, MATCH Communications in Mathematical and in Computer Chemistry 56 (2006), 457–476,
+https://match.pmf.kg.ac.rs/electronic_versions/Match56/n3/match56n3_457-476.pdf, §6, p. 468, where
+the interval of two vertices of a connected graph consists of the vertices on shortest paths between
+them; the distance $0$ between components is a convention here. -/
 def graphInterval {W : Type*} (G : SimpleGraph W) (a b : W) : Set W :=
   {x | G.dist a x + G.dist x b = G.dist a b}
 
@@ -543,9 +581,13 @@ def IsAlternatingFace {V : Type*} (P : CubicPolyhedron V) (M : P.graph.Subgraph)
 /-- The Fries number of a cubic polyhedron: the largest number of its faces that are alternating
 for a single perfect matching of its graph, and $0$ when its graph has no perfect matching.
 
-Source: P. W. Fowler and J. I. Steer, *The leapfrog principle: a rule for electron counts of
-carbon clusters*, Journal of the Chemical Society, Chemical Communications (1987), 1403,
-https://doi.org/10.1039/c39870001403 (not read; unverified). -/
+Source: D. Ye, Z. Qi and H. Zhang, *On $k$-resonant fullerene graphs*, SIAM Journal on Discrete
+Mathematics 23 (2009), 1023–1044, https://doi.org/10.1137/080712763, read as arXiv:0801.1483v2, §1,
+p. 2, where the Fries number of a fullerene graph is the largest number of hexagons alternating for
+a single perfect matching; E. Bérczi-Kovács and A. Frank, *A network flow approach to a common
+generalization of Clar and Fries numbers*, Discrete Mathematics 347 (2024), 114145,
+https://doi.org/10.1016/j.disc.2024.114145, read as arXiv:2307.03285v2, §1, p. 2, for plane graphs
+and their inner faces; the value $0$ without a perfect matching is a convention here. -/
 noncomputable def CubicPolyhedron.friesNumber {V : Type*} (P : CubicPolyhedron V) : ℕ :=
   sSup {k | ∃ M : P.graph.Subgraph, M.IsPerfectMatching ∧
     Set.ncard {f : Finset V | IsAlternatingFace P M f} = k}
@@ -561,12 +603,16 @@ abbrev LeapfrogVertex {V : Type*} (P : CubicPolyhedron V) : Type _ :=
 $(\varphi', e')$ are adjacent when $\varphi = \varphi'$ and the edges $e \ne e'$ share a vertex,
 or when $e = e'$ and $\varphi \ne \varphi'$.
 
-Source: D. E. Manolopoulos, D. R. Woodall and P. W. Fowler, *Electronic stability of fullerenes:
-eigenvalue theorems for leapfrog carbon clusters*, Journal of the Chemical Society, Faraday
-Transactions 88 (1992), 2427, https://doi.org/10.1039/ft9928802427 (not read; unverified);
-P. W. Fowler and J. I. Steer, *The leapfrog principle: a rule for electron counts of carbon
+Source: P. W. Fowler and J. I. Steer, *The leapfrog principle: a rule for electron counts of carbon
 clusters*, Journal of the Chemical Society, Chemical Communications (1987), 1403,
-https://doi.org/10.1039/c39870001403 (not read; unverified). -/
+https://doi.org/10.1039/c39870001403 (not read; unverified), as cited in J. Berger and J. E. Avron,
+*A classification scheme for toroidal molecules*, Journal of the Chemical Society, Faraday
+Transactions 91 (1995), 4037, https://doi.org/10.1039/ft9959104037, read as arXiv:mtrl-th/9502001v2,
+§5, p. 17, for the leapfrog operation, which multiplies the number of atoms by $3$; D. Ye, Z. Qi and
+H. Zhang, *On $k$-resonant fullerene graphs*, SIAM Journal on Discrete Mathematics 23 (2009),
+1023–1044, https://doi.org/10.1137/080712763, read as arXiv:0801.1483v2, §3, p. 4, which defines the
+leapfrog of a fullerene graph by adding a vertex in each face, joining it to the vertices of that
+face and taking the dual; the description by pairs of a face and an edge is derived here. -/
 def leapfrogGraph {V : Type*} (P : CubicPolyhedron V) : SimpleGraph (LeapfrogVertex P) :=
   SimpleGraph.fromRel fun a b =>
     (a.1.1 = b.1.1 ∧ a.1.2 ≠ b.1.2 ∧ ∃ v : V, v ∈ a.1.2 ∧ v ∈ b.1.2) ∨

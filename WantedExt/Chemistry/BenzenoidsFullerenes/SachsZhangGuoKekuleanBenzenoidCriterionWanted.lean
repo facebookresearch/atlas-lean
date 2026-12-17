@@ -32,7 +32,11 @@ crossed edges are deleted, from a black end of a crossed edge.
 H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
 https://doi.org/10.1007/bf02579161 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
 Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988,
-https://doi.org/10.1007/978-3-662-00892-8 (not read; unverified).
+https://doi.org/10.1007/978-3-662-00892-8 (not read; unverified); Z. Che, *Existence of perfect
+matchings in a plane bipartite graph*, Czechoslovak Mathematical Journal 60 (2010), 489–494,
+https://doi.org/10.1007/s10587-010-0029-z; H. Lei, Y.-N. Yeh and H. Zhang, *Anti-forcing numbers of
+perfect matchings of graphs*, Discrete Applied Mathematics 202 (2016), 95–105,
+https://doi.org/10.1016/j.dam.2015.08.024, read as arXiv:1406.3796v1.
 -/
 
 @[expose] public section
@@ -48,8 +52,12 @@ open Domains.Chemistry.BenzenoidsFullerenes
 direction $d$: all of them are hexagons of $B$, while $s - d$ and $s + (m + 1) d$ are not.
 
 Source: H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
-https://doi.org/10.1007/bf02579161 (not read; unverified), for straight cut segments; their
-encoding by runs of hexagons is derived here. -/
+https://doi.org/10.1007/bf02579161 (not read; unverified), as cited in H. Lei, Y.-N. Yeh and
+H. Zhang, *Anti-forcing numbers of perfect matchings of graphs*, Discrete Applied Mathematics 202
+(2016), 95–105, https://doi.org/10.1016/j.dam.2015.08.024, read as arXiv:1406.3796v1, §4, Lemma 4.7,
+p. 14; Z. Che, *Existence of perfect matchings in a plane bipartite graph*, Czechoslovak
+Mathematical Journal 60 (2010), 489–494, https://doi.org/10.1007/s10587-010-0029-z, §2, for cut
+segments; their encoding by runs of hexagons is derived here. -/
 def IsCutRun (B : BenzenoidSystem) (d s : ℤ × ℤ) (m : ℕ) : Prop :=
   (∀ t : ℤ, 0 ≤ t → t ≤ (m : ℤ) → hexStep s d t ∈ B.hexagons) ∧
     hexStep s d (-1) ∉ B.hexagons ∧ hexStep s d ((m : ℤ) + 1) ∉ B.hexagons
@@ -67,10 +75,13 @@ $$0 \le n_{\mathrm b}(B_S) - n_{\mathrm w}(B_S) \le m + 2,$$
 where $n_{\mathrm b}(X)$ and $n_{\mathrm w}(X)$ are the numbers of black and of white vertices
 in $X$ and $m + 2$ is the number of edges of $S$.
 
-Source: H. Sachs, *Perfect matchings in hexagonal systems*, Combinatorica 4 (1984), 89–99,
-https://doi.org/10.1007/bf02579161 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
-Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 5,
-pp. 51–58 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8. -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 5, pp. 51–58 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8; H. Sachs, *Perfect matchings in hexagonal systems*,
+Combinatorica 4 (1984), 89–99, https://doi.org/10.1007/bf02579161 (not read; unverified), as cited
+in Z. Che, *Existence of perfect matchings in a plane bipartite graph*, Czechoslovak Mathematical
+Journal 60 (2010), 489–494, https://doi.org/10.1007/s10587-010-0029-z, §2, Theorem 2.1, for (2),
+stated there for hexagonal systems with as many black as white vertices. -/
 public theorem_wanted sachs_kekulean_iff (B : BenzenoidSystem) :
     (0 < kekuleCount B.graph ↔
       ∃ k : ℕ, ∃ (P : Fin k ≃ B.Peak) (Q : Fin k ≃ B.Valley),

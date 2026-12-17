@@ -76,11 +76,9 @@ where $M_i$ is $\mathsf L = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}$ when
 $H_{i+1} + H_{i-1} = 2 H_i$ and $\mathsf A = \begin{pmatrix} 1 & 1 \\ 1 & 0 \end{pmatrix}$
 otherwise, and the empty product, for $h = 2$, is the identity matrix.
 
-Source: M. Gordon and W. H. T. Davison, *Theory of Resonance Topology of Fully Aromatic
-Hydrocarbons. I*, The Journal of Chemical Physics 20 (1952), 428–435,
-https://doi.org/10.1063/1.1700437 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
-Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 6,
-pp. 59–82 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8. -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 6, pp. 59–82 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted gordonDavison_kekuleCount (B : BenzenoidSystem)
     (hcata : IsCatacondensed B) (H : ℕ → ℤ × ℤ) (hH : IsUnbranchedNumbering B H) :
     (B.hexagons.card = 1 → kekuleCount B.graph = 2) ∧
@@ -94,11 +92,9 @@ with the Fibonacci numbers $F_0 = 0$, $F_1 = F_2 = 1$; moreover $K(B) = h + 1$ e
 $H_{i+1} + H_{i-1} = 2 H_i$ for every $1 \le i \le h - 2$, and $K(B) = F_{h+2}$ exactly when
 $H_{i+1} + H_{i-1} \ne 2 H_i$ for every $1 \le i \le h - 2$.
 
-Source: M. Gordon and W. H. T. Davison, *Theory of Resonance Topology of Fully Aromatic
-Hydrocarbons. I*, The Journal of Chemical Physics 20 (1952), 428–435,
-https://doi.org/10.1063/1.1700437 (not read; unverified); S. J. Cyvin and I. Gutman, *Kekulé
-Structures in Benzenoid Hydrocarbons*, Lecture Notes in Chemistry 46, Springer, 1988, Ch. 6,
-pp. 59–82 (not read; unverified), https://doi.org/10.1007/978-3-662-00892-8. -/
+Source: S. J. Cyvin and I. Gutman, *Kekulé Structures in Benzenoid Hydrocarbons*, Lecture Notes in
+Chemistry 46, Springer, 1988, Ch. 6, pp. 59–82 (not read; unverified),
+https://doi.org/10.1007/978-3-662-00892-8. -/
 public theorem_wanted gordonDavison_bounds (B : BenzenoidSystem)
     (hcata : IsCatacondensed B) (H : ℕ → ℤ × ℤ) (hH : IsUnbranchedNumbering B H) :
     0 < kekuleCount B.graph ∧

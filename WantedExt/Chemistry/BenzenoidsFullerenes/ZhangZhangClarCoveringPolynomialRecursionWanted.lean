@@ -28,8 +28,15 @@ components.
 ## References
 
 H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete Applied
-Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
-unverified).
+Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read; unverified);
+C.-P. Chou and H. A. Witek, *An Algorithm and FORTRAN Program for Automatic Computation of the
+Zhang–Zhang Polynomial of Benzenoids*, MATCH Communications in Mathematical and in Computer
+Chemistry 68 (2012), 3–30,
+https://match.pmf.kg.ac.rs/electronic_versions/Match68/n1/match68n1_3-30.pdf; H. Zhang, W. C. Shiu
+and P. K. Sun, *A relation between Clar covering polynomial and cube polynomial*, arXiv:1210.5322v1
+(2012); B.-H. He, J. Langner, R. Podeszwa and H. A. Witek, *Can the John–Sachs Theorem Be Extended
+to Clar Covers?*, MATCH Communications in Mathematical and in Computer Chemistry 86 (2021), 141–163,
+https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf.
 -/
 
 @[expose] public section
@@ -52,7 +59,13 @@ disjoint vertex sets.
 
 Source: H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete
 Applied Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
-unverified). -/
+unverified), as cited in C.-P. Chou and H. A. Witek, *An Algorithm and FORTRAN Program for Automatic
+Computation of the Zhang–Zhang Polynomial of Benzenoids*, MATCH Communications in Mathematical and
+in Computer Chemistry 68 (2012), 3–30,
+https://match.pmf.kg.ac.rs/electronic_versions/Match68/n1/match68n1_3-30.pdf, §3, pp. 10–11,
+Properties 5 and 7, the product over disjoint parts and the value $1$ for the empty graph, whose
+proofs it attributes to that work among others; the value $0$ for a graph with an isolated vertex is
+derived here. -/
 public theorem_wanted clarCoveringPolynomial_basic (B : BenzenoidSystem) :
     clarCoveringPolynomial B ⊥ = 1 ∧
       (∀ G : B.graph.Subgraph, (∃ v ∈ G.verts, ∀ w, ¬ G.Adj v w) →
@@ -71,7 +84,13 @@ set of the hexagon $s$.
 
 Source: H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete
 Applied Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
-unverified). -/
+unverified), as cited in C.-P. Chou and H. A. Witek, *An Algorithm and FORTRAN Program for Automatic
+Computation of the Zhang–Zhang Polynomial of Benzenoids*, MATCH Communications in Mathematical and
+in Computer Chemistry 68 (2012), 3–30,
+https://match.pmf.kg.ac.rs/electronic_versions/Match68/n1/match68n1_3-30.pdf, §3, pp. 9–10,
+Properties 1–4, which give the corresponding recursions for a bond and attribute their proofs to
+that work among others; the form for a vertex is derived here: a Clar cover covers $u$ by an edge
+$uw$ or by a hexagon through $u$. -/
 public theorem_wanted clarCoveringPolynomial_recursion (B : BenzenoidSystem)
     (G : B.graph.Subgraph) (u : B.Vertex) (hu : u ∈ G.verts) :
     clarCoveringPolynomial B G =
@@ -85,7 +104,12 @@ $\zeta(G) = \zeta(G - u - v) + \zeta(G - u - w) + x\,\zeta(G - V(s))$.
 
 Source: H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete
 Applied Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
-unverified). -/
+unverified), as cited in C.-P. Chou and H. A. Witek, *An Algorithm and FORTRAN Program for Automatic
+Computation of the Zhang–Zhang Polynomial of Benzenoids*, MATCH Communications in Mathematical and
+in Computer Chemistry 68 (2012), 3–30,
+https://match.pmf.kg.ac.rs/electronic_versions/Match68/n1/match68n1_3-30.pdf, §3, pp. 9–10,
+Properties 2 and 4, from which this follows: Property 2 for the bond $uv$, which lies on the single
+hexagon $s$, and Property 4 for the bond $uw$ once $uv$ is deleted. -/
 public theorem_wanted clarCoveringPolynomial_degreeTwo (B : BenzenoidSystem)
     (G : B.graph.Subgraph) (u v w : B.Vertex) (s : ℤ × ℤ) (hvw : v ≠ w)
     (hN : ∀ x : B.Vertex, G.Adj u x ↔ x = v ∨ x = w) (hs : s ∈ hexagonsOf B G)
@@ -104,7 +128,14 @@ $\sum_{\mathcal S} K(B - V(\mathcal S))$ over the Clar sets $\mathcal S$ of size
 
 Source: H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete
 Applied Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
-unverified). -/
+unverified), as cited in H. Zhang, W. C. Shiu and P. K. Sun, *A relation between Clar covering
+polynomial and cube polynomial*, arXiv:1210.5322v1 (2012), §1, p. 3, which states that the
+coefficient of $x^{\mathrm{Cl}(H)}$ is the number of Clar formulas; B.-H. He, J. Langner,
+R. Podeszwa and H. A. Witek, *Can the John–Sachs Theorem Be Extended to Clar Covers?*, MATCH
+Communications in Mathematical and in Computer Chemistry 86 (2021), 141–163,
+https://match.pmf.kg.ac.rs/electronic_versions/Match86/n1/match86n1_141-163.pdf, §1, p. 142, which
+lists the values at $0$ and $1$, the degree and the leading coefficient; the sum over Clar sets is
+derived here. -/
 public theorem_wanted clarCoveringPolynomial_benzenoid (B : BenzenoidSystem) :
     (clarCoveringPolynomial B ⊤).eval 0 = kekuleCount B.graph ∧
       (clarCoveringPolynomial B ⊤).eval 1 = Nat.card (ClarCover B ⊤) ∧
@@ -121,7 +152,12 @@ $\zeta(B) = 3 + 2x$ for one with two hexagons.
 
 Source: H. Zhang and F. Zhang, *The Clar covering polynomial of hexagonal systems I*, Discrete
 Applied Mathematics 69 (1996), 147–167, https://doi.org/10.1016/0166-218x(95)00081-2 (not read;
-unverified). -/
+unverified), as cited in C.-P. Chou and H. A. Witek, *An Algorithm and FORTRAN Program for Automatic
+Computation of the Zhang–Zhang Polynomial of Benzenoids*, MATCH Communications in Mathematical and
+in Computer Chemistry 68 (2012), 3–30,
+https://match.pmf.kg.ac.rs/electronic_versions/Match68/n1/match68n1_3-30.pdf, §5, p. 16, Eq. (8),
+which gives $1 + m(1 + x)$ for the linear chain of $m$ hexagons and says that this agrees with that
+work; the cases $m = 1$ and $m = 2$ are these. -/
 public theorem_wanted clarCoveringPolynomial_benzene_naphthalene (B : BenzenoidSystem) :
     (B.hexagons.card = 1 → clarCoveringPolynomial B ⊤ = 2 + X) ∧
       (B.hexagons.card = 2 → clarCoveringPolynomial B ⊤ = 3 + 2 * X)

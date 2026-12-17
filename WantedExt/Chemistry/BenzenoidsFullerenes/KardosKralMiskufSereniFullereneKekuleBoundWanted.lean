@@ -22,9 +22,10 @@ structures).
 
 F. Kardoš, D. Král', J. Miškuf and J.-S. Sereni, *Fullerene graphs have exponentially many perfect
 matchings*, Journal of Mathematical Chemistry 46 (2009), 443–447,
-https://doi.org/10.1007/s10910-008-9471-7, read as arXiv:0801.1438v2; J. Petersen, *Die Theorie
-der regulären graphs*, Acta Mathematica 15 (1891), 193–220, https://doi.org/10.1007/BF02392606
-(not read; unverified).
+https://doi.org/10.1007/s10910-008-9471-7, read as arXiv:0801.1438v2; J. Petersen, *Die Theorie der
+regulären graphs*, Acta Mathematica 15 (1891), 193–220, https://doi.org/10.1007/BF02392606 (not
+read; unverified); P. Žigert Pleteršek, *Equivalence of the generalized Zhang–Zhang polynomial and
+the generalized cube polynomial*, arXiv:1612.02986v1 (2016).
 -/
 
 @[expose] public section
@@ -41,10 +42,12 @@ $\Phi(F) \ge 2^{(n - 380)/61}$, a real power, where $\Phi(F)$ is its number of K
 (perfect matchings).
 
 Source: J. Petersen, *Die Theorie der regulären graphs*, Acta Mathematica 15 (1891), 193–220,
-https://doi.org/10.1007/BF02392606 (not read; unverified), for $\Phi(F) \ge 1$, stated there for
-finite $3$-regular graphs without bridges, the source not proving that a fullerene graph, being
-$3$-connected, has no bridge; F. Kardoš, D. Král', J. Miškuf and J.-S. Sereni, *Fullerene graphs
-have exponentially many perfect matchings*, Journal of Mathematical Chemistry 46 (2009), 443–447,
+https://doi.org/10.1007/BF02392606 (not read; unverified), as cited in P. Žigert Pleteršek,
+*Equivalence of the generalized Zhang–Zhang polynomial and the generalized cube polynomial*,
+arXiv:1612.02986v1 (2016), §2, p. 3, for $\Phi(F) \ge 1$: it states Petersen's theorem, that every
+bridgeless $3$-regular graph has a perfect matching, and concludes that every fullerene graph has
+one; F. Kardoš, D. Král', J. Miškuf and J.-S. Sereni, *Fullerene graphs have exponentially many
+perfect matchings*, Journal of Mathematical Chemistry 46 (2009), 443–447,
 https://doi.org/10.1007/s10910-008-9471-7, read as arXiv:0801.1438v2 (Corollary 2.2, p. 6), for
 $\Phi(F) \ge 2^{(n - 380)/61}$. -/
 public theorem_wanted fullerene_kekuleCount_exponential {V : Type*} (F : FullereneGraph V) :
