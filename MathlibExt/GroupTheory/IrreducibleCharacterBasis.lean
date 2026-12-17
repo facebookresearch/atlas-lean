@@ -105,6 +105,17 @@ private def irrCharPairing {G : Type*} [Group G] [Finite G] (W : FDRep ℂ G) :
           congr 1
           exact (Finset.mul_sum _ _ _).symm }
 
+open Classical in
+/-- **Row orthogonality for `irrCharPairing`.** Let $G$ be a finite group and let $V$, $W$ be
+simple finite-dimensional complex representations of $G$. Then pairing the character of $V$
+against $W$ gives $1$ if $V \cong W$ and $0$ otherwise. -/
+private theorem irrCharPairing_character {G : Type*} [Group G] [Finite G]
+    (V W : FDRep ℂ G) [Simple V] [Simple W] :
+    irrCharPairing W V.character = if Nonempty (V ≅ W) then 1 else 0 := by
+  let _ := Fintype.ofFinite G
+  change (Nat.card G : ℂ)⁻¹ * ∑ᶠ g, V.character g * W.character g⁻¹ = _
+  rw [finsum_eq_sum_of_fintype, FDRep.char_orthonormal]
+
 /-- **Characters of nonisomorphic simple representations are linearly independent.** Let $G$ be
 a finite group and let $(V_i)_{i \in I}$ be a family of simple finite-dimensional complex
 representations of $G$ such that $V_i \cong V_j$ implies $i = j$. Then the characters of the
@@ -120,9 +131,7 @@ public theorem linearIndependent_character {I G : Type*} [Group G] [Finite G]
   simp only [map_zero, map_sum, map_smul] at hp
   have hpair : ∀ j, irrCharPairing (V i) (V j).character = if j = i then 1 else 0 := by
     intro j
-    let _ := Fintype.ofFinite G
-    change (Nat.card G : ℂ)⁻¹ * ∑ᶠ g, (V j).character g * (V i).character g⁻¹ = _
-    rw [finsum_eq_sum_of_fintype, FDRep.char_orthonormal]
+    rw [irrCharPairing_character]
     by_cases hj : j = i
     · simp [hj]
     · have hno : ¬Nonempty (V j ≅ V i) := fun hIso ↦ hj (hV hIso)
@@ -248,52 +257,7 @@ private theorem irrCharModuleOp_comm {G M : Type*} [Group G] [Finite G]
     (f : G → ℂ) (hf : IsClassFunction f) (h : G) (x : M) :
     (Representation.ofModule' (k := ℂ) (G := G) M) h (irrCharModuleOp f x) =
       irrCharModuleOp f ((Representation.ofModule' (k := ℂ) (G := G) M) h x) := by
-  classical
-  let _ := Fintype.ofFinite G
-  let σ := Representation.ofModule' (k := ℂ) (G := G) M
-  have hconj : ∀ u : G, f (u⁻¹ * h) = f (h * u⁻¹) := by
-    intro u
-    have h1 := hf (h * u⁻¹) u⁻¹
-    rw [inv_inv] at h1
-    have h2 : u⁻¹ * (h * u⁻¹) * u = u⁻¹ * h := by group
-    rw [h2] at h1
-    exact h1
-  have eL_apply : ∀ u : G, (Equiv.inv G).trans (Equiv.mulRight h) u = u⁻¹ * h :=
-    fun u ↦ rfl
-  have eR_apply : ∀ u : G, (Equiv.inv G).trans (Equiv.mulLeft h) u = h * u⁻¹ :=
-    fun u ↦ rfl
-  have pushL : σ h (∑ g, f g • σ g⁻¹ x) = ∑ g, f g • σ (h * g⁻¹) x := by
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun g _ ↦ ?_
-    rw [map_smul]
-    congr 1
-    rw [← LinearMap.comp_apply, ← Module.End.mul_eq_comp, map_mul]
-  have pushR : (∑ g, f g • σ g⁻¹ (σ h x)) = ∑ g, f g • σ (g⁻¹ * h) x := by
-    refine Finset.sum_congr rfl fun g _ ↦ ?_
-    congr 1
-    rw [← LinearMap.comp_apply, ← Module.End.mul_eq_comp, map_mul]
-  have reL : (∑ g, f g • σ (h * g⁻¹) x) = ∑ u, f (h * u⁻¹) • σ u x := by
-    rw [← Equiv.sum_comp ((Equiv.inv G).trans (Equiv.mulRight h))
-      (fun g ↦ f g • σ (h * g⁻¹) x)]
-    refine Finset.sum_congr rfl fun u _ ↦ ?_
-    show f ((Equiv.inv G).trans (Equiv.mulRight h) u) •
-        σ (h * ((Equiv.inv G).trans (Equiv.mulRight h) u)⁻¹) x = _
-    rw [eL_apply]
-    have harg : h * (u⁻¹ * h)⁻¹ = u := by group
-    rw [harg, hconj u]
-  have reR : (∑ g, f g • σ (g⁻¹ * h) x) = ∑ u, f (h * u⁻¹) • σ u x := by
-    rw [← Equiv.sum_comp ((Equiv.inv G).trans (Equiv.mulLeft h))
-      (fun g ↦ f g • σ (g⁻¹ * h) x)]
-    refine Finset.sum_congr rfl fun u _ ↦ ?_
-    show f ((Equiv.inv G).trans (Equiv.mulLeft h) u) •
-        σ (((Equiv.inv G).trans (Equiv.mulLeft h) u)⁻¹ * h) x = _
-    rw [eR_apply]
-    have harg : (h * u⁻¹)⁻¹ * h = u := by group
-    rw [harg]
-  unfold irrCharModuleOp
-  simp only [finsum_eq_sum_of_fintype, LinearMap.sum_apply, LinearMap.smul_apply]
-  change σ h (∑ g, f g • σ g⁻¹ x) = ∑ g, f g • σ g⁻¹ (σ h x)
-  rw [pushL, pushR, reL, reR]
+  exact irrCharOp_comm (Representation.ofModule' (k := ℂ) (G := G) M) f hf h x
 
 private theorem irrCharModuleOp_eq_smul {G : Type*} [Group G] [Finite G]
     (M : Type) [AddCommGroup M] [Module ℂ[G] M] [Module ℂ M]
@@ -600,20 +564,11 @@ public theorem mem_span_irrCharacters_of_isClassFunction (G : Type*)
       by_cases heq : χ = χW
       · subst χ
         rw [ite_eq_left rfl]
-        unfold FDRep.irrCharPairing
-        change (Nat.card G : ℂ)⁻¹ *
-          ∑ᶠ g : G, W.character g * W.character g⁻¹ = 1
-        rw [finsum_eq_sum_of_fintype]
-        have hself := FDRep.char_orthonormal W W
+        have hself := FDRep.irrCharPairing_character W W
         rw [ite_eq_left ⟨Iso.refl W⟩] at hself
         exact hself
       · obtain ⟨V, hV, hχ⟩ := χ.property
-        rw [ite_eq_right heq]
-        unfold FDRep.irrCharPairing
-        change (Nat.card G : ℂ)⁻¹ *
-          ∑ᶠ g : G, χ.1 g * W.character g⁻¹ = 0
-        rw [finsum_eq_sum_of_fintype]
-        rw [← hχ, FDRep.char_orthonormal]
+        rw [ite_eq_right heq, ← hχ, FDRep.irrCharPairing_character]
         have hno : ¬Nonempty (V ≅ W) := by
           intro hIso
           apply heq

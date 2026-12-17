@@ -117,14 +117,14 @@ theorem inhom_real_eq_wprob [Fintype E] [DecidableEq E]
   rfl
 
 set_option linter.unusedFintypeInType false in
-set_option linter.unusedDecidableInType false in
 /-- The **BK inequality** for an inhomogeneous Bernoulli product measure on a finite set. -/
-theorem inhom_bk_inequality [Fintype E] [DecidableEq E]
+theorem inhom_bk_inequality [Fintype E]
     (p : E → ℝ≥0) (hp : ∀ e, p e ≤ 1)
     {A B : Set (ConfigSpace E)} (hA : IsIncreasing A) (hB : IsIncreasing B) :
     (inhomBernoulliProductMeasure p hp).real (disjointOccurrence A B) ≤
       (inhomBernoulliProductMeasure p hp).real A *
         (inhomBernoulliProductMeasure p hp).real B := by
+  classical
   let phi : E → Bool → ℝ :=
     fun e b => (bernoulliMeasure (p e) (hp e)).real {b}
   have hphi0 : ∀ e b, 0 ≤ phi e b := fun _ _ => measureReal_nonneg

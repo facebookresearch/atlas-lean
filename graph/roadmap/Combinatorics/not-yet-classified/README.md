@@ -332,3 +332,5 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Tensor Walk Expansion](tensor-walk-expansion/README.md)
 - [Threshold Graph](threshold-graph/README.md)
 - [Tournament Pancyclic](tournament-pancyclic/README.md)
+- [Birthday Survival Mass Inventory](birthday-survival-mass-inventory/README.md)
+- [Common Subsequence Index Pair Census](common-subsequence-index-pair-census/README.md)
