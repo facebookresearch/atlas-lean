@@ -104,7 +104,7 @@ lemma sum_cutMassNumerator_eq_sourcePairDisconn (beta : ℝ)
         have hmem : o ∈ f m := by rw [hm]; exact hoS
         have hnot : ¬ CurrentConnected G m g o :=
           (mem_notConnComp G).mp hmem
-        exact fun hconn => hnot hconn.symm
+        exact fun hconn => hnot (SimpleGraph.Reachable.symm hconn)
       · exact fun hm => hm.1
     · rw [ite_eq_right hoS]
       have hc := gatedSourcePairSum_congr_sources G beta J ∅ ∅
@@ -113,7 +113,7 @@ lemma sum_cutMassNumerator_eq_sourcePairDisconn (beta : ℝ)
           constructor
           · rintro ⟨hm, hP⟩
             have hnot : ¬ CurrentConnected G m g o :=
-              fun hconn => hP hconn.symm
+              fun hconn => hP (SimpleGraph.Reachable.symm hconn)
             have hmem : o ∈ f m := (mem_notConnComp G).mpr hnot
             apply hoS
             rw [← hm]
@@ -189,7 +189,7 @@ lemma isingCutMass_eq_zero_of_mem_root (beta : ℝ) (J : Sym2 V → ℝ)
   have hne : notConnComp G m g ≠ S := by
     intro heq
     have hmem : g ∈ notConnComp G m g := by rw [heq]; exact hg
-    exact (mem_notConnComp G).mp hmem (CurrentConnected.refl G m g)
+    exact (mem_notConnComp G).mp hmem (SimpleGraph.Reachable.refl g)
   simp [m, hne]
 
 lemma isingCutMass_nonneg (beta : ℝ) (J : Sym2 V → ℝ)
@@ -249,7 +249,7 @@ lemma sum_localCorr_mul_cutMassNumerator_eq_sourcePairDisconn
           exact hgood.1
         have hnot : ¬ CurrentConnected G m g o :=
           (mem_notConnComp G).mp hmem
-        exact fun hconn => hnot hconn.symm
+        exact fun hconn => hnot (SimpleGraph.Reachable.symm hconn)
       · exact fun hm => hm.1
     · rw [ite_eq_right hgood]
       have hc := gatedSourcePairSum_congr_sources G beta J {o, x} ∅
@@ -264,13 +264,13 @@ lemma sum_localCorr_mul_cutMassNumerator_eq_sourcePairDisconn
           constructor
           · rintro ⟨hm, hP⟩
             have hnotO : ¬ CurrentConnected G m g o :=
-              fun hconn => hP hconn.symm
+              fun hconn => hP (SimpleGraph.Reachable.symm hconn)
             have ho : o ∈ f m := (mem_notConnComp G).mpr hnotO
             have hnotX : ¬ CurrentConnected G m g x := fun hgx =>
-              hnotO (CurrentConnected.trans G hgx hconnOX.symm)
+              hnotO (SimpleGraph.Reachable.trans hgx (SimpleGraph.Reachable.symm hconnOX))
             have hx : x ∈ f m := (mem_notConnComp G).mpr hnotX
             have hg : g ∉ f m := fun hgmem =>
-              (mem_notConnComp G).mp hgmem (CurrentConnected.refl G m g)
+              (mem_notConnComp G).mp hgmem (SimpleGraph.Reachable.refl g)
             apply hgood
             constructor
             · rw [← hm]; exact ho

@@ -234,7 +234,7 @@ lemma deltaEvent_notConnComp_iff
   · rintro ⟨hS, hoxc, hygC, hnog⟩
     have hoS : o ∉ S := by
       rw [← hS, mem_notConnComp]
-      exact not_not.mpr (CurrentConnected.refl G m o)
+      exact not_not.mpr (SimpleGraph.Reachable.refl o)
     have hxS : x ∉ S := by
       rw [← hS, mem_notConnComp]
       exact not_not.mpr hoxc
@@ -244,7 +244,7 @@ lemma deltaEvent_notConnComp_iff
     have hyS : y ∈ S := by
       rw [← hS, mem_notConnComp]
       intro hoyc
-      exact hnog (CurrentConnected.trans G hoyc hygC)
+      exact hnog (SimpleGraph.Reachable.trans hoyc hygC)
     exact ⟨⟨hyS, hgS, hoS, hxS⟩, hS⟩
   · rintro ⟨⟨hyS, hgS, hoS, hxS⟩, hS⟩
     have hny : ¬ CurrentConnected G m o y := by
@@ -279,7 +279,7 @@ lemma middleEvent_notConnComp_iff {o x y g : V} (hox : o ≠ x)
   · rintro ⟨hS, hygC, hnog⟩
     have hgS : g ∉ S := by
       rw [← hS, mem_notConnComp]
-      exact not_not.mpr (CurrentConnected.refl G m g)
+      exact not_not.mpr (SimpleGraph.Reachable.refl g)
     have hyS : y ∉ S := by
       rw [← hS, mem_notConnComp]
       exact not_not.mpr hygC.symm
@@ -289,7 +289,7 @@ lemma middleEvent_notConnComp_iff {o x y g : V} (hox : o ≠ x)
     have hxS : x ∈ S := by
       rw [← hS, mem_notConnComp]
       intro hgx
-      exact hnog (CurrentConnected.trans G hoxC hgx.symm)
+      exact hnog (SimpleGraph.Reachable.trans hoxC (SimpleGraph.Reachable.symm hgx))
     exact ⟨⟨hoS, hxS, hyS, hgS⟩, hS⟩
   · rintro ⟨⟨hoS, hxS, hyS, hgS⟩, hS⟩
     have hygC : CurrentConnected G m y g := by
@@ -324,7 +324,7 @@ lemma middleEvent_notConnCompO_iff {o x y g : V} (hox : o ≠ x)
   · rintro ⟨hS, hygC, hnog⟩
     have hoS : o ∉ S := by
       rw [← hS, mem_notConnComp]
-      exact not_not.mpr (CurrentConnected.refl G m o)
+      exact not_not.mpr (SimpleGraph.Reachable.refl o)
     have hxS : x ∉ S := by
       rw [← hS, mem_notConnComp]
       exact not_not.mpr hoxC
@@ -334,7 +334,7 @@ lemma middleEvent_notConnCompO_iff {o x y g : V} (hox : o ≠ x)
     have hyS : y ∈ S := by
       rw [← hS, mem_notConnComp]
       intro hoyC
-      exact hnog (CurrentConnected.trans G hoyC hygC)
+      exact hnog (SimpleGraph.Reachable.trans hoyC hygC)
     exact ⟨⟨hyS, hgS, hoS, hxS⟩, hS, hygC⟩
   · rintro ⟨⟨hyS, hgS, hoS, hxS⟩, hS, hygC⟩
     have hnog : ¬ CurrentConnected G m o g := by
@@ -416,7 +416,7 @@ lemma sourcePairDisconn_eq_deltaPair_add (β : ℝ) (J : Sym2 V → ℝ)
           · exact h2.2.2
       have hdisj : ¬ (P₁ m ∧ P₂ m) := by
         rintro ⟨h1, h2⟩
-        exact h1.2.2 (CurrentConnected.trans G h2.1 h1.2.1)
+        exact h1.2.2 (SimpleGraph.Reachable.trans h2.1 h1.2.1)
       by_cases hd : CurrentConnected G m o g <;>
         by_cases h1 : P₁ m <;> by_cases h2 : P₂ m <;>
         simp [hp, hq, m, P₁, P₂, hd, h1, h2] at hiff hdisj ⊢
@@ -584,13 +584,13 @@ lemma sourcePairDisconn_partition_o_self (β : ℝ) (J : Sym2 V → ℝ)
       · rintro ⟨hS, hnog⟩
         have hoS : o ∉ S := by
           rw [← hS, mem_notConnComp]
-          exact not_not.mpr (CurrentConnected.refl G m o)
+          exact not_not.mpr (SimpleGraph.Reachable.refl o)
         have hgS : g ∈ S := by
           rw [← hS, mem_notConnComp]
           exact hnog
         have hyS : y ∈ S := by
           rw [← hS, mem_notConnComp]
-          exact fun hoyC => hnog (CurrentConnected.trans G hoyC hygC)
+          exact fun hoyC => hnog (SimpleGraph.Reachable.trans hoyC hygC)
         exact ⟨⟨hyS, hgS, hoS⟩, hS⟩
       · rintro ⟨⟨_, hgS, _⟩, hS⟩
         refine ⟨hS, ?_⟩
@@ -628,7 +628,7 @@ lemma middlePairSum_partition_g_self (β : ℝ) (J : Sym2 V → ℝ)
       · rintro ⟨hS, hygC, hnog⟩
         have hgS : g ∉ S := by
           rw [← hS, mem_notConnComp]
-          exact not_not.mpr (CurrentConnected.refl G m g)
+          exact not_not.mpr (SimpleGraph.Reachable.refl g)
         have hyS : y ∉ S := by
           rw [← hS, mem_notConnComp]
           exact not_not.mpr hygC.symm
@@ -704,11 +704,11 @@ lemma ising_delta_bound_cleared_self (β : ℝ) (J : Sym2 V → ℝ)
         · rintro ⟨hS, hygC, hnog⟩
           have hoS : o ∉ S := by
             rw [← hS, mem_notConnComp]
-            exact not_not.mpr (CurrentConnected.refl G m o)
+            exact not_not.mpr (SimpleGraph.Reachable.refl o)
           have hgS : g ∈ S := by rw [← hS, mem_notConnComp]; exact hnog
           have hyS : y ∈ S := by
             rw [← hS, mem_notConnComp]
-            exact fun hoyC => hnog (CurrentConnected.trans G hoyC hygC)
+            exact fun hoyC => hnog (SimpleGraph.Reachable.trans hoyC hygC)
           exact ⟨⟨hyS, hgS, hoS⟩, hS, hygC⟩
         · rintro ⟨⟨_, hgS, _⟩, hS, hygC⟩
           refine ⟨hS, hygC, ?_⟩

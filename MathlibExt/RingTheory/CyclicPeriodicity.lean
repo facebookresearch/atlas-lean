@@ -129,12 +129,6 @@ theorem coe_cyclicTotalPeriodicity_apply {m : ℕ} (x : cyclicTotalCochains R A 
       x :=
   (rfl)
 
-variable (R A M) in
-/-- The periodicity map is injective. -/
-theorem cyclicTotalPeriodicity_injective (m : ℕ) :
-    Function.Injective (cyclicTotalPeriodicity R A M m) :=
-  Submodule.inclusion_injective _
-
 /-- A total cochain of degree `m + 2` lies in the image of the periodicity map exactly when its
 components in columns zero and one, the rows `m + 2` and `m + 1`, vanish. -/
 theorem mem_range_cyclicTotalPeriodicity_iff {m : ℕ} {x : cyclicTotalCochains R A M (m + 2)} :
@@ -525,7 +519,8 @@ theorem exact_cyclicTotalHomologyPeriodicity_homologyMap_cyclicTotalComplexToHoc
         ⟨_, (cyclicTotalDifferential R A M (m + 1) b).2⟩ :=
       Subtype.ext (by rw [Submodule.coe_sub, hwb, add_sub_cancel_right])
     have hw : cyclicTotalDifferential R A M m w = 0 := by
-      apply cyclicTotalPeriodicity_injective R A M (m + 1)
+      apply Submodule.inclusion_injective (cyclicTotalCochains_mono (Nat.le_add_right (m + 1) 2))
+      change cyclicTotalPeriodicity R A M (m + 1) _ = cyclicTotalPeriodicity R A M (m + 1) _
       rw [← cyclicTotalDifferential_cyclicTotalPeriodicity, hSw, map_sub, hx, map_zero, zero_sub,
         neg_eq_zero]
       exact cyclicTotalDifferential_cyclicTotalDifferential b

@@ -57,10 +57,10 @@ example (x : WittVector p k) :
   FractionRing.addValuation_algebraMap_nonneg p k x
 
 example (x : K(p, k)) (hx : x ≠ 0) : FractionRing.addValuation p k x ≠ ⊤ :=
-  (FractionRing.addValuation_eq_top_iff p k).not.2 hx
+  (AddValuation.top_iff _).not.2 hx
 
 example : FractionRing.addValuation p k 0 = ⊤ :=
-  (FractionRing.addValuation_eq_top_iff p k).2 rfl
+  (AddValuation.top_iff _).2 rfl
 
 -- The value at `p ^ 2 ∈ 𝕎 k`, computed through `IsDiscreteValuationRing.addVal`.
 example :

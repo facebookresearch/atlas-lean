@@ -234,10 +234,10 @@ private theorem exists_cyclicTotalDifferential_eq_of_coe_eq_coe_cyclicTotalDiffe
   obtain ⟨w, z, hw⟩ := exists_cyclicTotalPeriodicity_eq_add_cyclicTotalDifferential y hy
     (barCoboundary_eq_zero_of_cyclicTotalDifferential_apply_eq_zero y hy
       (by rw [← h]; exact coe_cyclicTotalCochains_apply_of_lt v (by omega)))
-  refine ⟨w, cyclicTotalPeriodicity_injective R A M (n + 1) (Subtype.ext ?_)⟩
-  rw [← cyclicTotalDifferential_cyclicTotalPeriodicity, hw, map_add,
-    cyclicTotalDifferential_cyclicTotalDifferential, add_zero, ← h,
-    coe_cyclicTotalPeriodicity_apply]
+  refine ⟨w, Subtype.ext ?_⟩
+  rw [← coe_cyclicTotalPeriodicity_apply (R := R) (A := A) (M := M) (m := n + 1),
+    ← cyclicTotalDifferential_cyclicTotalPeriodicity, hw, map_add,
+    cyclicTotalDifferential_cyclicTotalDifferential, add_zero, ← h]
 
 end Cochains
 

@@ -44,8 +44,8 @@ variable {X : Type*} [MeasurableSpace X] {m : Measure X}
 private def InUnitInterval (u : Lp ℝ 2 m) : Prop := ∀ᵐ x ∂m, 0 ≤ u x ∧ u x ≤ 1
 
 private theorem clamp_mem (x : Lp ℝ 2 m) : InUnitInterval (unitContractionLp x) := by
-  filter_upwards [unitContractionLp_ae_eq x] with t ht
-  rw [ht]
+  filter_upwards [lipschitzWith_unitClamp.coeFn_compLp (by simp) x] with t ht
+  rw [unitContractionLp, ht, Function.comp_apply]
   exact ⟨le_max_left _ _, max_le zero_le_one (min_le_right _ _)⟩
 
 -- The variational inequality for the metric projection onto the unit interval in L².
@@ -53,9 +53,10 @@ private theorem inner_clamp_nonpos (x z : Lp ℝ 2 m) (hz : InUnitInterval z) :
     ⟪x - unitContractionLp x, z - unitContractionLp x⟫ ≤ 0 := by
   rw [MeasureTheory.L2.inner_def]
   apply integral_nonpos_of_ae
-  filter_upwards [hz, unitContractionLp_ae_eq x, Lp.coeFn_sub x (unitContractionLp x),
-    Lp.coeFn_sub z (unitContractionLp x)] with t hzt ht hx hz'
-  simp only [hx, hz', Pi.sub_apply, ht, Real.inner_apply]
+  filter_upwards [hz, lipschitzWith_unitClamp.coeFn_compLp (by simp) x,
+    Lp.coeFn_sub x (unitContractionLp x), Lp.coeFn_sub z (unitContractionLp x)] with t hzt ht hx hz'
+  rw [hx, hz']
+  simp only [Pi.sub_apply, unitContractionLp, ht, Function.comp_apply, Real.inner_apply]
   rcases le_total (x t) 0 with h | h
   · simp [min_eq_left (h.trans zero_le_one), max_eq_left h,
       mul_nonpos_of_nonpos_of_nonneg h hzt.1]

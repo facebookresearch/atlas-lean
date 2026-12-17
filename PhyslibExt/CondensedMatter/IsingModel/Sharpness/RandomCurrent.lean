@@ -128,22 +128,6 @@ lemma currentSubgraph_le (n : Current V) : currentSubgraph G n ≤ G :=
 def CurrentConnected (n : Current V) (x y : V) : Prop :=
   (currentSubgraph G n).Reachable x y
 
-omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
-@[refl]
-lemma CurrentConnected.refl (n : Current V) (x : V) : CurrentConnected G n x x :=
-  SimpleGraph.Reachable.refl x
-
-omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
-lemma CurrentConnected.symm {n : Current V} {x y : V}
-    (h : CurrentConnected G n x y) : CurrentConnected G n y x :=
-  SimpleGraph.Reachable.symm h
-
-omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
-lemma CurrentConnected.trans {n : Current V} {x y z : V}
-    (hxy : CurrentConnected G n x y) (hyz : CurrentConnected G n y z) :
-    CurrentConnected G n x z :=
-  SimpleGraph.Reachable.trans hxy hyz
-
 /-! ## C. Backbones -/
 
 /-- The subgraph of `G` of edges with odd multiplicity. -/
