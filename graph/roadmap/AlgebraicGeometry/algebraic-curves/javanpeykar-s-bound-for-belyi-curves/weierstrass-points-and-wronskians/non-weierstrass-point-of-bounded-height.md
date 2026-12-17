@@ -4,18 +4,18 @@ This node is still to be broken down. Let $Y$ be a smooth projective connected c
 $\overline{\mathbb{Q}}$ of genus $g \ge 1$. For every finite morphism $\pi \colon Y \to
 \mathbb{P}^1_{\overline{\mathbb{Q}}}$ ramified over exactly three points there is a
 non-Weierstrass point $b$ of $Y$ whose
-[height](../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md) satisfies
+[height](../../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md) satisfies
 
 $$h(b) \le 6378033 \, \frac{(\deg \pi)^5}{g}.$$
 
 ## Depends on
 
-- [Arakelov invariants of a curve over $\overline{\mathbb{Q}}$](../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md), for the
+- [Arakelov invariants of a curve over $\overline{\mathbb{Q}}$](../../arakelov-invariants-of-curves/arakelov-invariants-of-a-curve.md), for the
   height and the Weierstrass points
 
 ## Proof depends on
 
-- [Height bound for points of a Belyi curve above small rational numbers](height-bound-above-small-rationals.md)
+- [Height bound for points of a Belyi curve above small rational numbers](../effective-constants-and-heights/height-bound-above-small-rationals.md)
 
 The other inputs are listed under Expansion.
 
