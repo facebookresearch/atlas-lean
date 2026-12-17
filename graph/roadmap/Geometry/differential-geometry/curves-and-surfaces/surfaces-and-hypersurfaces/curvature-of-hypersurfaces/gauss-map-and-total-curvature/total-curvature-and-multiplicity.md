@@ -4,10 +4,10 @@ There are three measurements one can make from the Gauss map $N$ of a smooth clo
 
 ## Expansion
 
-- Write $\omega$ for the unit sphere's area form and $\mu_M$ for the compatible area form on $M$. Evaluating on an oriented orthonormal pair gives $N^*\omega=K\mu_M$, including where the normal derivative has rank less than two. Integrating and using the degree of $N$ gives $\int_M K\,dA=4\pi\deg N=2\pi\chi(M)$. It is the integral of **signed** curvature, not an area measure assigned to the image set.
-- At a regular direction $a$, write $m(a)=\#N^{-1}(a)$. Then $\int_M |K|\,dA=\int_{S^2}m(a)\,dA_{S^2}(a)$, whereas the area of $N(M)$ integrates $\mathbf 1_{m>0}$ over regular directions. For the first formula apply unsigned substitution to each inverse sheet and sum over a countable measurable partition of the regular values into pieces in such discs. Critical points contribute zero Jacobian; regular points mapping to critical values contribute zero in inverse charts. The omitted directions have spherical area zero.
-- On the torus of tube radius $r$ about a horizontal circle of radius $R>r>0$, write the point as $((R+r\cos u)\cos v,(R+r\cos u)\sin v,r\sin u)$. The outward normal is $(\cos u\cos v,\cos u\sin v,\sin u)$. Each nonpolar direction has two preimages: the two meridian angles have the same sine and opposite cosines, and the longitudes differ by $\pi$. Since $K=\cos u/[r(R+r\cos u)]$, one sheet contributes $+1$ and the other $-1$. The polar fibres are circles, not regular fibres. Thus signed curvature integrates to $0$, absolute curvature to $8\pi$, and the image as a set has area $4\pi$.
-- In the genus-two model positioned as in Sadun’s proof, take the upward unit vector. It is a regular value with three preimages: one sheet preserves orientation and two reverse it. The signed count is $1-2=-1$, so the total signed curvature is $-4\pi$. This counts one specified direction in that position.
+- Let $\omega$ be the outward-oriented unit sphere's area form and $\mu_M$ the compatible area form on $M$. Evaluate $N^*\omega$ on an oriented orthonormal pair to verify $N^*\omega=K\mu_M$, also where $dN$ has rank less than two. Integrate by degree and identify $\deg N$ with $\chi(M)/2$ to obtain $\int_M K\,dA=4\pi\deg N=2\pi\chi(M)$. This is a signed integral on $M$, not the area of its Gauss image.
+- Identify $J_N=|K|$ using the common Euclidean tangent plane $N(x)^\perp$ at $x$ and $N(x)$. The [surface area formula with multiplicity](surface-area-formula-with-multiplicity.md) then gives $\int_M |K|\,dA=\int_{S^2}m(a)\,dA_{S^2}(a)$, where $m(a)=\#N^{-1}(\{a\})$. To pass to regular directions, note that $J_N$ vanishes on the critical locus. Applying the same formula to that locus shows that its image has spherical area zero. Regular points lying over those values also have area zero by inverse charts. In the sheetwise calculation, partition the regular directions into countably many measurable pieces lying in discs that admit inverse sheets, apply unsigned substitution on each sheet, and sum. The area of $N(M)$ instead integrates the indicator of $m(a)>0$ over the regular directions.
+- For the ring torus with tube radius $r$ and horizontal center-circle radius $R>r>0$, use the parametrization $((R+r\cos u)\cos v,(R+r\cos u)\sin v,r\sin u)$ with both angles modulo $2\pi$. Its outward normal is $(\cos u\cos v,\cos u\sin v,\sin u)$. Verify that every nonpolar direction has two preimages: their meridian angles have equal sines and opposite cosines, and their longitudes differ by $\pi$. From $K=\cos u/[r(R+r\cos u)]$, the two sheet signs are $+1$ and $-1$. Each polar fibre is a circle of critical points. Deduce the signed integral $0$, the absolute integral $8\pi$, and the image area $4\pi$.
+- In the genus-two embedding positioned as in Sadun’s proof, verify that the upward unit vector is regular and has three preimages: one orientation-preserving and two orientation-reversing. The signed count for this particular direction in that position is $1-2=-1$, giving total signed curvature $-4\pi$.
 
 ## Depends on
 
@@ -22,8 +22,11 @@ The Euler characteristic $\chi(M)$ of a closed surface: the alternating count of
 
 ## Proof depends on
 
+
 - [The integral of a pulled-back top form is scaled by the degree](../../../../differentiable-manifolds/differential-forms-and-integration/mapping-degree-by-integration/top-degree-pullback-and-integration.md)
 - [Unsigned change of variables on each diffeomorphic surface sheet](../../smooth-embedded-surface-patches/unsigned-area.md)
+- [The tangential Jacobian of a surface map](tangential-surface-jacobian.md)
+- [The surface area formula with multiplicity](surface-area-formula-with-multiplicity.md)
 
 ## Sources
 

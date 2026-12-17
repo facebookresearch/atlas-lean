@@ -6,3 +6,5 @@ For closed oriented surfaces in Euclidean three-space, the articles examine sign
 - [Indices of zeros of a projected constant vector field](projected-vector-indices.md)
 - [Signed and absolute total curvature of a closed surface](total-curvature-and-multiplicity.md)
 - [Total Gaussian curvature of a graph with a level rim](graph-curvature-from-boundary-slope.md)
+- [The tangential Jacobian of a surface map](tangential-surface-jacobian.md)
+- [The surface area formula with multiplicity](surface-area-formula-with-multiplicity.md)
