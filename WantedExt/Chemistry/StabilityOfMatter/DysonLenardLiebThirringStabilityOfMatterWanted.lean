@@ -18,33 +18,41 @@ namespace WantedExt.Chemistry.StabilityOfMatter
 
 open Domains.Chemistry.StabilityOfMatter
 
-/-- **Stability of matter.** In Hartree units, fix `q ≥ 1` spin states and `Z̄ > 0`. There is
-`C = C(q, Z̄)` such that for all `N, K ≥ 1`, charges `0 < Zₖ ≤ Z̄` and distinct positions `Rₖ`,
-the clamped-nuclei Hamiltonian `H_N(R)` (nuclear repulsion included) on antisymmetric functions
-of positions and spins satisfies `⟨ψ, H_N ψ⟩ ≥ -C (N + K) ‖ψ‖²`, i.e. `E_N(R) ≥ -C (N + K)`
-(smooth compactly supported functions form a form core). Second clause: the same bound for the
-Hamiltonian with dynamic nuclei of arbitrary masses `Mₖ > 0`; no symmetry is imposed on the
-nuclei, which covers every nuclear statistics. The nuclei also carry `q` spin labels; with no
-symmetry imposed on them, this leaves the ground-state energy of the spin-independent
-Hamiltonian unchanged.
+/-- **Stability of matter.** Hartree atomic units. Fix $q \ge 1$ spin states and
+$\bar Z > 0$. There is a real number $C$ with the following two properties.
+
+1. For all $N, K \ge 1$, charges $0 < Z_k \le \bar Z$ and pairwise distinct positions
+$R_1, \dots, R_K \in \mathbb{R}^3$, let $H_N(R)$ be the clamped-nuclei electronic Hamiltonian of
+$N$ electrons, nuclear repulsion included. Every smooth compactly supported $\psi$ of the $N$
+electrons that is antisymmetric under the joint exchange of the positions and spin labels of
+two electrons satisfies $\langle \psi, H_N(R) \psi \rangle \ge -C (N + K) \|\psi\|^2$.
+2. For all $N, K \ge 1$, charges $0 < Z_k \le \bar Z$ and masses $M_k > 0$, let $H$ be the
+Hamiltonian of $N$ electrons and $K$ mobile nuclei of masses $M_k$ and charges $Z_k$, with all
+Coulomb pairs interacting. Every particle, nuclei included, carries one of $q$ spin labels, on
+which $H$ does not act. Every smooth compactly supported $\psi$ that is antisymmetric under the
+joint exchange of the positions and spin labels of two electrons, with no condition on the
+nuclei, satisfies $\langle \psi, H \psi \rangle \ge -C (N + K) \|\psi\|^2$.
 
 Sources: F. J. Dyson and A. Lenard, Stability of Matter. I, J. Math. Phys. 8 (1967), 423–434,
-https://doi.org/10.1063/1.1705209; E. H. Lieb and W. E. Thirring, Bound for the Kinetic Energy
-of Fermions Which Proves the Stability of Matter, Phys. Rev. Lett. 35 (1975), 687–689,
+abstract (a lower bound proportional to the number of particles when all particles belong to a
+fixed number of fermion species), https://doi.org/10.1063/1.1705209; E. H. Lieb and
+W. E. Thirring, Bound for the Kinetic Energy of Fermions Which Proves the Stability of Matter,
+Phys. Rev. Lett. 35 (1975), 687–689, abstract (a short proof of the stability of matter),
 https://doi.org/10.1103/physrevlett.35.687; E. H. Lieb and R. Seiringer, The Stability of Matter
-in Quantum Mechanics, Cambridge University Press, 2009,
-https://doi.org/10.1017/cbo9780511819681. -/
+in Quantum Mechanics, Cambridge University Press, 2009, Chapter 7, pp. 121–138 (not read;
+unverified), https://doi.org/10.1017/cbo9780511819681. The abstracts read do not state clause 2,
+nor how $C$ depends on $q$ and $\bar Z$. -/
 public theorem_wanted dysonLenard_liebThirring_stabilityOfMatter :
     ∀ (q : ℕ) (Zbar : ℝ), 1 ≤ q → 0 < Zbar → ∃ C : ℝ,
       (∀ (N K : ℕ) (Z : Fin K → ℝ) (R : Fin K → Fin 3 → ℝ), 1 ≤ N → 1 ≤ K →
         (∀ k, 0 < Z k ∧ Z k ≤ Zbar) → Function.Injective R →
         ∀ φ : SpinWaveFn N q, electronicAdmissible .fermionic φ →
-          -C * ((N : ℝ) + K) * normSq φ ≤ energyExpectation (electronicAction Z R) φ) ∧
+          -C * ((N : ℝ) + K) * waveNormSq φ ≤ energyExpectation (electronicAction Z R) φ) ∧
       (∀ (N K : ℕ) (Z M : Fin K → ℝ), 1 ≤ N → 1 ≤ K →
         (∀ k, 0 < Z k ∧ Z k ≤ Zbar) → (∀ k, 0 < M k) →
-        ∀ φ : SpinWaveFn (N + K) q, IsTestFunction φ →
+        ∀ φ : SpinWaveFn (N + K) q, IsSmoothCompactWave φ →
           IsExchangeSymmetric (Fin.append (fun _ : Fin N => (none : Option (Fin K)))
             (fun k => some k)) Option.isNone φ →
-          -C * ((N : ℝ) + K) * normSq φ ≤ energyExpectation (moleculeAction N K M Z) φ)
+          -C * ((N : ℝ) + K) * waveNormSq φ ≤ energyExpectation (moleculeAction N K M Z) φ)
 
 end WantedExt.Chemistry.StabilityOfMatter

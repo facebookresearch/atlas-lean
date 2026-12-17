@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Domains.Chemistry.StabilityOfMatter.CoulombHamiltonian
+public import Domains.Chemistry.StabilityOfMatter.RelativisticEnergy
 
 /-! # Lieb–Yau relativistic stability of matter and critical nuclear charge -/
 
@@ -19,61 +18,41 @@ namespace WantedExt.Chemistry.StabilityOfMatter
 
 open Domains.Chemistry.StabilityOfMatter
 
-open MeasureTheory
+/-- **Lieb–Yau theorem.** Hartree atomic units, with fine-structure constant $\alpha > 0$ and
+speed of light $c = 1/\alpha$. The relativistic kinetic energy of one electron is
+$T = \sqrt{-c^2\Delta + c^4} - c^2$ and its massless version is $T_0 = c\sqrt{-\Delta}$, both
+defined by Fourier multiplication. For $q \ge 1$ spin states, $N$ electrons and $K$ clamped
+nuclei with charges $Z_k > 0$ at pairwise distinct positions $R_k$, let $V_c$ be the full
+Coulomb energy (electron–electron, electron–nucleus and nucleus–nucleus terms), and let
+$\mathcal{E}^{\mathrm{rel}}(\psi)$ and $\mathcal{E}^{0}(\psi)$ be the quadratic forms of
+$\sum_i T_i + V_c$ and $\sum_i T_{0,i} + V_c$ at a smooth compactly supported $\psi$.
 
-/-- Fourier transform `f̂(ξ) = ∫ e^{-2πi x·ξ} f(x) dx` on `ℝ^{3n}`; with this convention `-Δᵢ`
-is multiplication by `4π² |ξᵢ|²`. -/
-noncomputable def fourierFn {n : ℕ} (f : Positions n → ℂ) (ξ : Positions n) : ℂ :=
-  ∫ x, Complex.exp (-(2 * Real.pi * Complex.I) * ((∑ i, ∑ a, x i a * ξ i a : ℝ) : ℂ)) * f x
-
-/-- The kinetic form `∑_σ ∫ ∑ᵢ t(|ξᵢ|) |φ̂_σ(ξ)|² dξ` of the Fourier multiplier `t(|ξᵢ|)` per
-particle. -/
-noncomputable def kineticFormFourier {n q : ℕ} (t : ℝ → ℝ) (φ : SpinWaveFn n q) : ℝ :=
-  ∑ σ, ∫ ξ, (∑ i, t (euclidDist (ξ i) 0)) * ‖fourierFn (φ σ) ξ‖ ^ 2
-
-/-- Symbol of the massless kinetic energy `T₀ = c √(-Δ)`: `2π c |ξ|`. -/
-noncomputable def masslessSymbol (c : ℝ) (k : ℝ) : ℝ := c * (2 * Real.pi * k)
-
-/-- Symbol of `T = √(-c² Δ + c⁴) - c²`: `√((2π c |ξ|)² + c⁴) - c²`. -/
-noncomputable def massiveSymbol (c : ℝ) (k : ℝ) : ℝ :=
-  Real.sqrt ((c * (2 * Real.pi * k)) ^ 2 + c ^ 4) - c ^ 2
-
-/-- The relativistic energy form `∑ᵢ ⟨Tᵢ⟩ + ⟨V_c⟩` of `N` electrons and clamped nuclei, with the
-full Coulomb energy `V_c` (nuclear repulsion included). -/
-noncomputable def relativisticForm {N q K : ℕ} (t : ℝ → ℝ) (Z : Fin K → ℝ)
-    (R : Fin K → Fin 3 → ℝ) (φ : SpinWaveFn N q) : ℝ :=
-  kineticFormFourier t φ + ∫ p, coulombPotential (fun _ => -1) Z R (nuclearRepulsion Z R) p.2 *
-    ‖onConfig φ p‖ ^ 2 ∂configMeasure N q
-
-/-- **Lieb–Yau.** Hartree units, `c = 1 / α`, `q = 2`. (1) For `λ ≥ 0`, the form
-`√(-Δ) - λ / |x|` on `L²(ℝ³)` is nonnegative if `λ ≤ 2/π` and unbounded below if `λ > 2/π`.
-(2) If `α ≤ 1/94` and `Zₖ α ≤ 2/π` for all `k`, then `H⁰_N ≥ 0` and
-`H^rel_N ≥ -N c²` for all `N, K ≥ 1` and distinct positions. (3) If `Zₖ α > 2/π` for some `k`,
-then for `N = 1` both `H⁰_1` and `H^rel_1` are unbounded below. Forms are evaluated on smooth
-compactly supported (antisymmetric) functions, a form core.
+1. If $q \ge 1$, $\alpha < 1/(47q)$ and $Z_k \alpha \le 2/\pi$ for every $k$, then for all
+$N, K \ge 1$, all pairwise distinct positions and every smooth compactly supported $\psi$
+antisymmetric under the joint exchange of the positions and spin labels of two electrons,
+$\mathcal{E}^{0}(\psi) \ge 0$ and $\mathcal{E}^{\mathrm{rel}}(\psi) \ge -N c^2 \|\psi\|^2$.
+2. If $K = 1$ and $Z_1 \alpha > 2/\pi$, then for $N = 1$ and every $q \ge 1$, both forms are
+unbounded below on the smooth compactly supported $\psi$ with $\|\psi\| = 1$.
 
 Sources: E. H. Lieb and H.-T. Yau, The stability and instability of relativistic matter, Comm.
-Math. Phys. 118 (1988), 177–213, https://doi.org/10.1007/bf01218577; E. H. Lieb and
-R. Seiringer, The Stability of Matter in Quantum Mechanics, Cambridge University Press, 2009,
-https://doi.org/10.1017/cbo9780511819681. -/
+Math. Phys. 118 (1988), 177–213, abstract (stability for $z\alpha \le 2/\pi$ and
+$\alpha < 1/(47q)$, and instability for one electron and one nucleus when $z\alpha > 2/\pi$),
+https://doi.org/10.1007/bf01218577; E. H. Lieb and R. Seiringer, The Stability of Matter in
+Quantum Mechanics, Cambridge University Press, 2009, Chapter 8, pp. 139–163 (not read;
+unverified), https://doi.org/10.1017/cbo9780511819681. The abstract does not say which forms
+the stability and instability concern. -/
 public theorem_wanted liebYau_relativisticStability :
-    (∀ lam : ℝ, 0 ≤ lam →
-      (lam ≤ 2 / Real.pi → ∀ f : SpinWaveFn 1 1, IsTestFunction f →
-        0 ≤ kineticFormFourier (masslessSymbol 1) f -
-          lam * ∫ p, ‖onConfig f p‖ ^ 2 / euclidDist (p.2 0) 0 ∂configMeasure 1 1) ∧
-      (2 / Real.pi < lam → ∀ B : ℝ, ∃ f : SpinWaveFn 1 1, IsTestFunction f ∧ normSq f = 1 ∧
-        kineticFormFourier (masslessSymbol 1) f -
-          lam * ∫ p, ‖onConfig f p‖ ^ 2 / euclidDist (p.2 0) 0 ∂configMeasure 1 1 < -B)) ∧
-    (∀ α : ℝ, 0 < α → α ≤ 1 / 94 → ∀ (N K : ℕ) (Z : Fin K → ℝ) (R : Fin K → Fin 3 → ℝ),
-      1 ≤ N → 1 ≤ K → (∀ k, 0 < Z k ∧ Z k * α ≤ 2 / Real.pi) → Function.Injective R →
-      ∀ φ : SpinWaveFn N 2, electronicAdmissible .fermionic φ →
-        0 ≤ relativisticForm (masslessSymbol (1 / α)) Z R φ ∧
-        -(N : ℝ) * (1 / α) ^ 2 * normSq φ ≤ relativisticForm (massiveSymbol (1 / α)) Z R φ) ∧
-    (∀ α : ℝ, 0 < α → ∀ (K : ℕ) (Z : Fin K → ℝ) (R : Fin K → Fin 3 → ℝ), 1 ≤ K →
-      (∀ k, 0 < Z k) → Function.Injective R → (∃ k, 2 / Real.pi < Z k * α) → ∀ B : ℝ,
-        (∃ φ : SpinWaveFn 1 2, IsTestFunction φ ∧ normSq φ = 1 ∧
+    (∀ (q : ℕ) (α : ℝ), 1 ≤ q → 0 < α → α < 1 / (47 * (q : ℝ)) →
+      ∀ (N K : ℕ) (Z : Fin K → ℝ) (R : Fin K → Fin 3 → ℝ), 1 ≤ N → 1 ≤ K →
+        (∀ k, 0 < Z k ∧ Z k * α ≤ 2 / Real.pi) → Function.Injective R →
+        ∀ φ : SpinWaveFn N q, electronicAdmissible .fermionic φ →
+          0 ≤ relativisticForm (masslessSymbol (1 / α)) Z R φ ∧
+          -(N : ℝ) * (1 / α) ^ 2 * waveNormSq φ ≤ relativisticForm (massiveSymbol (1 / α)) Z R φ) ∧
+    (∀ (q : ℕ) (α : ℝ), 1 ≤ q → 0 < α → ∀ (Z : Fin 1 → ℝ) (R : Fin 1 → Fin 3 → ℝ),
+      2 / Real.pi < Z 0 * α → ∀ B : ℝ,
+        (∃ φ : SpinWaveFn 1 q, IsSmoothCompactWave φ ∧ waveNormSq φ = 1 ∧
           relativisticForm (masslessSymbol (1 / α)) Z R φ < -B) ∧
-        (∃ φ : SpinWaveFn 1 2, IsTestFunction φ ∧ normSq φ = 1 ∧
+        (∃ φ : SpinWaveFn 1 q, IsSmoothCompactWave φ ∧ waveNormSq φ = 1 ∧
           relativisticForm (massiveSymbol (1 / α)) Z R φ < -B))
 
 end WantedExt.Chemistry.StabilityOfMatter
