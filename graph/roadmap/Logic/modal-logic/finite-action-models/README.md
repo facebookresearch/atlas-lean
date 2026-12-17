@@ -25,6 +25,8 @@ Without common knowledge, the reduction axioms allow elimination of action modal
 - [Action-model formulas with common knowledge](common-knowledge-formula.md)
 - [Satisfaction of action-model formulas with common knowledge](common-knowledge-satisfaction.md)
 - [Axiomatizing action-model logic with common knowledge](common-knowledge-calculus.md)
+- [The action-model calculus with common knowledge](eal-c-calculus.md)
+- [Soundness and completeness of action-model logic with common knowledge](soundness-and-completeness-with-common-knowledge.md)
 
 ## Sources
 
