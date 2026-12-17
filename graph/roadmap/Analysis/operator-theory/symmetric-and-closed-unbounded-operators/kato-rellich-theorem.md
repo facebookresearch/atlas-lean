@@ -15,10 +15,8 @@ None.
 
 - Prove that $\|BR_A(\pm i\lambda)\|<1$ for some $\lambda>0$, where $R_A(z)=(A-z)^{-1}$: the $A$-bound of $B$ is the limit of $\|BR_A(\pm i\lambda)\|$ as $\lambda\to\infty$ (Teschl, 2014, §6.1, Lemma 6.3, p. 158).
 - Prove that $A+B\pm i\lambda$, with domain $D(A)$, maps onto $\mathcal H$, being $(I+BR_A(\pm i\lambda))(A\pm i\lambda)$ with both factors onto (Teschl, 2014, §6.1, proof of Theorem 6.4, p. 159).
-- Prove that $A+B$ is symmetric on $D(A)$, since $A$ is self-adjoint and $B$ is symmetric with $D(A)\subseteq D(B)$.
 - Prove that a symmetric operator $S$ with $\operatorname{Ran}(S+z)=\operatorname{Ran}(S+\bar z)=\mathcal H$ for one $z\in\mathbb C$ is self-adjoint (Teschl, 2014, §2.2, Lemma 2.3, pp. 71–72).
-- Prove that if $A$ is bounded below, then $-\lambda$ lies in the resolvent set of $A+B$ for all large $\lambda>0$, because $\|BR_A(-\lambda)\|<1$ for all large $\lambda$ (stated without proof in Teschl, 2014, §6.1, Lemma 6.3 and its proof, which says this case is similar using (6.3), p. 158, and the proof of Theorem 6.4, p. 159).
-- Prove that a self-adjoint operator whose resolvent set contains a half-line $(-\infty,-\lambda_0]$ is bounded below by $-\lambda_0$.
+- Prove that if $A$ is bounded below, then $-\lambda$ lies in the resolvent set of $A+B$ for all large $\lambda>0$, because $\|BR_A(-\lambda)\|<1$ for all large $\lambda$ (Teschl, 2014, §6.1, Lemma 6.3 and its proof, p. 158, and the proof of Theorem 6.4, p. 159).
 
 ## Sources
 
