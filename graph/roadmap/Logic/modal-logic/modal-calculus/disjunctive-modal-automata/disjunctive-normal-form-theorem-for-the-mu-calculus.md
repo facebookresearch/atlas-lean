@@ -14,12 +14,17 @@ On labelled binary trees, where every state has exactly one $l$-transition and o
 
 ## Proof depends on
 
+
 - [Safra–Piterman determinization of Büchi automata: state bound](../../../../TheoryOfComputation/omega-automata-and-games/parity-automata/safra-piterman-determinization-of-b-chi-automata/safra-piterman-wanted.md)
 - [The cover construction and disjunctive formulas of the modal μ-calculus](cover-modality-and-disjunctive-mu-formulas.md)
+- [Well-named formulas and their binding function](well-named-mu-calculus-binding.md)
+- [Guardedness in the modal μ-calculus](guarded-mu-calculus-formula.md)
+- [Tableaux for guarded modal μ-calculus formulas](mu-calculus-tableau.md)
+- [Markings of modal μ-calculus tableaux](mu-calculus-tableau-marking.md)
 
 ## Expansion
 
-The proof needs pages for guarded and well-named formulas (Kozen's guardedness, Proposition 2.4), for tableaux and markings (Section 3, Theorem 3.11 of the first source), for determinization of parity conditions on paths, and for the read-off of a formula from a coloured tree with back edges. The binary-tree consequence is a separate page linking to existing tree automata pages.
+The syntactic definitions of well-namedness and guardedness, the tableau rules, and ordinary markings are proof prerequisites. The reduction to guarded form (Proposition 2.4) and the justification for taking the input well named remain separate steps. The tableau semantics still requires the dependency order and least-fixed-point traces, local and global consistency of markings, and the equivalence between satisfaction and existence of a consistent marking (Section 3, Theorem 3.11). The parity step still requires recognition of paths carrying a least-fixed-point trace, determinization for that path language, and the construction and verification of the finite coloured tree with back edges (Lemma 4.5); a generic determinization bound alone does not give those steps. The bottom-up formula read-off still needs a precise construction and a proof that it yields a disjunctive formula with an equivalent tableau (Theorem 4.4). The labelled binary-tree specialization, including its singleton covers and the correspondence with nondeterministic parity tree automata, remains a separate statement with dependencies on tree-automata definitions (Remark 5.8).
 
 ## Sources
 
