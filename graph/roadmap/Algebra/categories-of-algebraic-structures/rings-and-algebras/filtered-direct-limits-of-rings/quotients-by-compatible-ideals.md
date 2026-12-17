@@ -19,7 +19,7 @@ $$
 
 - [The ring of stage representatives in a filtered colimit](ring-of-stage-representatives.md)
 - [The universal property of the filtered-colimit ring](mapping-out-of-the-filtered-limit.md)
-- [Has Exact Filtered Colimits Of Shape](../../../not-yet-classified/exact-filtered-colimits/has-exact-filtered-colimits-of-shape.md)
+- [Has Exact Filtered Colimits Of Shape](../../modules/limits-and-colimits/directed-unions-and-exact-filtered-colimits-of-m/exact-filtered-colimits/has-exact-filtered-colimits-of-shape.md)
 
 ## Sources
 

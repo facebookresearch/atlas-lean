@@ -12,7 +12,7 @@ $$
 - [The Schur functor attached to a symmetric-group representation](schur-functor.md)
 - [Diagonal action of the general linear group on tensor powers](gl-action.md)
 - [Young's lattice](../../../Order/lattices-boolean-algebras/young-s-lattice/young-s-lattice.md)
-- [Exterior Power Functor](../../../Algebra/not-yet-classified/exterior-power/exterior-power-functor.md)
+- [Exterior Power Functor](../../../Algebra/categories-of-algebraic-structures/modules/tensor-products-and-hom-functors/exterior-power-functors-on-modules/exterior-power-functor.md)
 
 ## Proof depends on
 

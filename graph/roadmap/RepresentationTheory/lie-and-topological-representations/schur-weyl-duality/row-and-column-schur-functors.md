@@ -9,7 +9,7 @@ Let $k$ be a field of characteristic zero and $V$ a finite-dimensional $k$-vecto
 - [Permutation action of the symmetric group on tensor powers](sym-action.md)
 - [Diagonal action of the general linear group on tensor powers](gl-action.md)
 - [Young's lattice](../../../Order/lattices-boolean-algebras/young-s-lattice/young-s-lattice.md)
-- [Exterior Power Functor](../../../Algebra/not-yet-classified/exterior-power/exterior-power-functor.md)
+- [Exterior Power Functor](../../../Algebra/categories-of-algebraic-structures/modules/tensor-products-and-hom-functors/exterior-power-functors-on-modules/exterior-power-functor.md)
 
 ## Proof depends on
 

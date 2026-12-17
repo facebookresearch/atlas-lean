@@ -9,7 +9,7 @@ Let $k$ be a field and $N$ a normal subgroup of a group $G$. Suppose the restric
 - [Homogeneous component of a simple module type](homogeneous-component.md)
 - [Inertia group of a module](inertia-group.md)
 - [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
-- [Induce Scalars](../../../../Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars/induce-scalars.md)
+- [Induce Scalars](../../../../Algebra/categories-of-algebraic-structures/modules/change-of-rings/induction-and-restriction-of-scalars/induce-scalars.md)
 - [Balanced](../../../../LinearAlgebra/multilinear-algebra/balanced-tensor-products-over-a-possibly-noncomm/balanced.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 

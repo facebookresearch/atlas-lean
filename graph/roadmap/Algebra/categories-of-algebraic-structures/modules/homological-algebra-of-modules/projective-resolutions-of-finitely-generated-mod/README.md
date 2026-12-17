@@ -1,4 +1,4 @@
-# Projective Resolution
+# Projective resolutions of finitely generated modules
 
 ## FGModule Cat
 

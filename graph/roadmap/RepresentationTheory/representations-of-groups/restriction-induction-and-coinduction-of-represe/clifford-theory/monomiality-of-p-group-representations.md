@@ -7,7 +7,7 @@ Let $k$ be an algebraically closed field, $p$ a prime, and $P$ a finite $p$-grou
 - [A finite group is a p-group exactly when its order is a power of p](../../../../GroupTheory/finite-p-groups/basic-structure-of-finite-p-groups/a-finite-group-is-a-p-group-exactly-when-its-order-is-a-power-of-p.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Simple module over a ring](../../../../Algebra/modules/simple-module.md)
-- [Induce Scalars](../../../../Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars/induce-scalars.md)
+- [Induce Scalars](../../../../Algebra/categories-of-algebraic-structures/modules/change-of-rings/induction-and-restriction-of-scalars/induce-scalars.md)
 - [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
 - [The one-dimensional representation of a character](../../../../GroupTheory/group-rings/torsion-endotrivial-modules/character-rep.md)
 

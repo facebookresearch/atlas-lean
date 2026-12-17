@@ -16,7 +16,7 @@ It sends $S$ to $k[G]\otimes_{k[T]}S$. Its inverse sends $U$ to the $W$-homogene
 - [Simple module over a ring](../../../../Algebra/modules/simple-module.md)
 - [Inertia group of a module](inertia-group.md)
 - [Homogeneous component of a simple module type](homogeneous-component.md)
-- [Induce Scalars](../../../../Algebra/categories-of-algebraic-structures/modules/induction-and-restriction-of-scalars/induce-scalars.md)
+- [Induce Scalars](../../../../Algebra/categories-of-algebraic-structures/modules/change-of-rings/induction-and-restriction-of-scalars/induce-scalars.md)
 - [Balanced](../../../../LinearAlgebra/multilinear-algebra/balanced-tensor-products-over-a-possibly-noncomm/balanced.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 
