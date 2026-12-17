@@ -139,7 +139,7 @@ example : absoluteGap uniformWeight (lazyTransition alternatingKernel) = 1 := by
   rw [absoluteGap_eq_one_sub, hcontract, sub_zero]
 
 /-- The alternating chain has signed supremum minus one. -/
-example : signedRayleighSup uniformWeight alternatingKernel = -1 := by
+private theorem alternating_signed : signedRayleighSup uniformWeight alternatingKernel = -1 := by
   rw [signedRayleighSup_eq_sSup, range_eq_singleton_of_centered _ (-1), csSup_singleton]
   intro f
   rw [centered_signed, neg_div, div_self (centered_self_pos f).ne']
@@ -216,11 +216,6 @@ private theorem uniformWeight_pos (i : Fin 2) : 0 < uniformWeight i := by
 
 private theorem uniformWeight_sum : ∑ i, uniformWeight i = 1 := by
   norm_num [uniformWeight, Fin.sum_univ_two]
-
-private theorem alternating_signed : signedRayleighSup uniformWeight alternatingKernel = -1 := by
-  rw [signedRayleighSup_eq_sSup, range_eq_singleton_of_centered _ (-1), csSup_singleton]
-  intro f
-  rw [centered_signed, neg_div, div_self (centered_self_pos f).ne']
 
 /-- The alternating chain has Dirichlet gap two, one minus its signed supremum `-1`, and its lazy
 version has absolute and ordinary gaps one. -/

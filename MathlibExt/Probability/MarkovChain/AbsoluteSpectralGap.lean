@@ -493,7 +493,7 @@ private theorem weightedPairing_self_pos {π : S → ℝ} (hπ : ∀ x, 0 < π x
   · rw [mul_assoc]
     exact mul_pos (hπ x) (mul_self_pos.mpr hx)
 
--- For weights summing to one, the variance of `f` is the self-pairing of `f` minus its mean.
+-- For weights summing to one, the variance of `f` is the self-pairing of `f` centred at its mean.
 private theorem weightedVariance_eq_weightedPairing_sub_mean {π : S → ℝ}
     (hπ₁ : ∑ x, π x = 1) (f : S → ℝ) :
     DirichletForm.weightedVariance π f =
@@ -534,7 +534,7 @@ private theorem spectralGap_eq_one_sub_signedRayleighSup [Nontrivial S] (π : S 
     weightedPairing π f.val (P *ᵥ f.val) / weightedPairing π f.val f.val
   have hbdd : BddAbove (Set.range R) :=
     bddAbove_range_signedRayleigh (fun x => (hπ x).le) hP hrev
-  -- On a nonzero mean-zero `g`, the variance is the self-pairing.
+  -- On a mean-zero `g`, the variance is the self-pairing.
   have hvar (g : S → ℝ) (hmean : ∑ x, π x * g x = 0) :
       DirichletForm.weightedVariance π g = weightedPairing π g g := by
     rw [weightedVariance_eq_weightedPairing_sub_mean hπ₁ g]
