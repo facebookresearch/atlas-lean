@@ -6,6 +6,7 @@
 - [Holomorphic functions of several variables are continuously differentiable](cont-diff-on-one-of-differentiable-on-pi.md)
 - [Two holomorphic corrections to the normal coordinate of a hypersurface](two-holomorphic-corrections-to-the-normal-coordinate-of-a-hypersurface.md)
 - [Holomorphy and the coordinate Cauchy–Riemann equations on an open set](holomorphy-and-the-coordinate-cauchy-riemann-equations-on-an-open-set.md)
+- [Tangential restriction of the barred derivative to a complex hyperplane](tangential-restriction-of-the-barred-derivative-to-a-complex-hyperplane.md)
 - [Coefficients of a closed form are holomorphic in the unused barred directions](coefficients-of-a-closed-form-are-holomorphic-in-the-unused-barred-directions.md)
 - [Holomorphic functions of several variables are smooth](cont-diff-on-infty-of-differentiable-on.md)
 - [Gluing local complexifications on products of conjugate polydiscs](gluing-local-complexifications-on-products-of-conjugate-polydiscs.md)
