@@ -6,7 +6,7 @@ Let $G$ be a group, $n \in \mathbb{N}$, and $\varphi\colon F(n) \to G$ a group h
 
 ## Remarks
 
-The source's claims beyond the statement above. R. D. Gray, §2 before Theorem 2.4 (arXiv:1902.03822v3): “Let $G$ be a finitely generated group with a finite group generating set $X$. This means that $X \cup X^{-1}$ is a monoid generating set for $G$ and there is a canonical monoid homomorphism $\pi : (X \cup X^{-1})^* \to G$.” “Given a fixed subset $S$ of $G$ the *membership problem for $S$ within $G$* is the decision problem with input a word $w \in (X \cup X^{-1})^*$ and question: $\pi(w) \in S$?”
+The source's claims beyond the statement above. R. D. Gray, §2 before Theorem 2.4 (arXiv:1902.03822v3): take a finitely generated group $G$ and a finite set $X$ generating it as a group; then $X \cup X^{-1}$ already generates $G$ as a monoid, and $\pi : (X \cup X^{-1})^* \to G$ is the natural monoid map. Once a subset $S$ of $G$ is fixed, the decision question called the *membership problem for $S$ within $G$* is, given a word $w \in (X \cup X^{-1})^*$, to decide whether $\pi(w) \in S$.
 
 ## Expansion
 
