@@ -15,7 +15,7 @@ where $\dim$ is the [Krull dimension](../krull-dimension/krull-dimension.md).
 
 ## Expansion
 
-- Prove that $\dim(R/\mathfrak p) \geq \operatorname{depth}(M)$ for every associated prime $\mathfrak p$ of $M$ (The Stacks Project, Lemma 10.72.9, Tag 0BK4).
+- Prove that $\dim(R/\mathfrak p) \geq \operatorname{depth}(M)$ for every associated prime $\mathfrak p$ of $M$ (The Stacks project authors, 2026, Lemma 10.72.9, Tag 0BK4).
 
 ## Depends on
 
