@@ -6,6 +6,7 @@ Whole-forest breadth-first search puts all roots in the same queue before examin
 - [Stopped active-queue law for one Galton–Watson tree](single-tree-stopped-active-queue-law.md)
 - [Stopped breadth-first code of an ordered Galton–Watson forest](whole-forest-stopped-breadth-first-code.md)
 - [Total progeny is the first empty queue in forest exploration](first-empty-queue-of-a-forest.md)
+- [Concatenated breadth-first forest codes have independent increments](concatenated-forest-code-increments.md)
 
 ## Sources
 

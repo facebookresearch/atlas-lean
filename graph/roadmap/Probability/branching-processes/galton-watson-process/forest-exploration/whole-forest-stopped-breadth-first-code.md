@@ -11,11 +11,10 @@ Let $X_1,X_2,\ldots$ be independent with law $\nu$, put $W_0=0$ and $W_n=\sum_{i
 
 ## Proof depends on
 
+
 - [Labelled Galton–Watson trees and projection to generation counts](../ulam-harris-labelled-galton-watson-trees-and-pro.md)
-
-## Expansion
-
-Link the whole-forest breadth-first coding, its stopping rule as the first hit of $-k$, and the branching-property argument identifying the increment law of the concatenated code. Tree-by-tree breadth-first enumeration is not the enumeration used in this theorem.
+- [Total progeny is the first empty queue in forest exploration](first-empty-queue-of-a-forest.md)
+- [Concatenated breadth-first forest codes have independent increments](concatenated-forest-code-increments.md)
 
 ## Sources
 
