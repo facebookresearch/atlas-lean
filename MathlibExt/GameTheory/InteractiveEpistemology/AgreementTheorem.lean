@@ -79,15 +79,11 @@ noncomputable def dialogue {ι : Type*} (A : Set Ω) (r₀ : ι → Setoid Ω) (
     ι → Setoid Ω :=
   (dialogueStep μ A)^[n] r₀
 
-theorem dialogue_succ {ι : Type*} (A : Set Ω) (r₀ : ι → Setoid Ω) (n : ℕ) :
-    dialogue μ A r₀ (n + 1) = dialogueStep μ A (dialogue μ A r₀ n) :=
-  Function.iterate_succ_apply' _ _ _
-
 /-- **Partitions only get finer during a dialogue.** -/
 theorem dialogue_antitone {ι : Type*} (A : Set Ω) (r₀ : ι → Setoid Ω) :
     Antitone (dialogue μ A r₀) :=
   antitone_nat_of_succ_le fun n i => by
-    rw [dialogue_succ]
+    rw [dialogue, Function.iterate_succ_apply']
     exact inf_le_left
 
 section Finite
@@ -102,16 +98,6 @@ theorem posterior_eq_cond (r : Setoid Ω) (A : Set Ω) (ω : Ω) :
     ENNReal.toReal_inv, posterior, Set.inter_comm, div_eq_inv_mul]
   rfl
 
-omit [Finite Ω] in
-open Classical in
--- The real measure of a set on a finite space is the sum of the masses of its points.
-private theorem measureReal_eq_sum_ite [Fintype Ω] [IsFiniteMeasure μ] (S : Set Ω) :
-    μ.real S = ∑ x, if x ∈ S then μ.real {x} else 0 := by
-  rw [← Finset.sum_filter, sum_measureReal_singleton]
-  congr 1
-  ext x
-  simp
-
 open Classical in
 /-- **The tower step of the agreement theorem.** Let `r` be finer than `s`. If the posterior of
 `A` for partition `r` equals `a` throughout the `s`-cell of `ω`, then
@@ -123,41 +109,30 @@ theorem measureReal_inter_cell_eq_mul [IsFiniteMeasure μ] {r s : Setoid Ω} (hr
     {a : ℝ} (h : ∀ ω' ∈ cell s ω, posterior μ r A ω' = a) :
     μ.real (A ∩ cell s ω) = a * μ.real (cell s ω) := by
   have := Fintype.ofFinite Ω
-  set w : Ω → ℝ := fun x => μ.real {x} with hw
-  let f : Ω → ℝ := fun x => if s x ω then (if x ∈ A then w x else 0) - a * w x else 0
-  have hsum : ∑ x, f x = 0 := by
-    refine sum_eq_zero_of_forall_sum_cell_eq_zero r fun y => ?_
-    rw [cellFinset, Finset.sum_filter]
-    by_cases hy : s y ω
-    · have hpost := h y hy
-      have hC : ∑ x, (if r x y then f x else 0) =
-          μ.real (A ∩ cell r y) - a * μ.real (cell r y) := by
-        rw [measureReal_eq_sum_ite μ (A ∩ cell r y), measureReal_eq_sum_ite μ (cell r y),
-          Finset.mul_sum, ← Finset.sum_sub_distrib]
-        refine Finset.sum_congr rfl fun x _ => ?_
-        by_cases hxy : r x y
-        · have hxs : s x ω := s.trans (Setoid.le_def.mp hrs hxy) hy
-          by_cases hxA : x ∈ A <;> simp [f, hxy, hxs, hxA, w]
-        · simp [hxy]
-      rw [hC]
-      by_cases h0 : μ.real (cell r y) = 0
-      · have : μ.real (A ∩ cell r y) = 0 :=
-          le_antisymm (h0 ▸ measureReal_mono Set.inter_subset_right) measureReal_nonneg
-        rw [this, h0]; ring
-      · rw [← hpost, posterior, div_mul_cancel₀ _ h0, sub_self]
-    · refine Finset.sum_eq_zero fun x _ => ?_
-      by_cases hxy : r x y
-      · have hxs : ¬ s x ω := fun hxs => hy (s.trans (s.symm (Setoid.le_def.mp hrs hxy)) hxs)
-        simp [f, hxy, hxs]
-      · simp [hxy]
-  have hsplit : ∑ x, f x = μ.real (A ∩ cell s ω) - a * μ.real (cell s ω) := by
-    rw [measureReal_eq_sum_ite μ (A ∩ cell s ω), measureReal_eq_sum_ite μ (cell s ω),
-      Finset.mul_sum, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun x _ => ?_
-    by_cases hxs : s x ω
-    · by_cases hxA : x ∈ A <;> simp [f, hxs, hxA, w]
-    · simp [f, hxs]
-  linarith
+  have hmeas : ∀ S : Set Ω, MeasurableSet S := fun S => (Set.toFinite S).measurableSet
+  -- The `r`-cells inside `cell s ω` are the fibers of the quotient map `q` over the
+  -- classes `Q` of the points of `cell s ω`; sum both sides over them.
+  let q : Ω → Quotient r := Quotient.mk r
+  let Q : Finset (Quotient r) := (cellFinset s ω).image q
+  have hQ : q ⁻¹' (Q : Set (Quotient r)) = cell s ω := by
+    ext x
+    simp only [Q, Set.mem_preimage, Finset.mem_coe, Finset.mem_image, mem_cellFinset]
+    constructor
+    · rintro ⟨y, hy, hyx⟩
+      exact s.trans (cell_mono hrs y (Quotient.exact hyx.symm)) hy
+    · exact fun hx => ⟨x, hx, rfl⟩
+  rw [Set.inter_comm, ← measureReal_restrict_apply' (hmeas A), ← hQ,
+    ← sum_measureReal_preimage_singleton (μ := μ.restrict A) Q fun _ _ => hmeas _,
+    ← sum_measureReal_preimage_singleton (μ := μ) Q fun _ _ => hmeas _, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun b hb => ?_
+  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hb
+  -- On the `r`-cell of `y`, `μ(A ∩ cell r y) = a · μ(cell r y)`, also when the cell is null.
+  have hfiber : q ⁻¹' {q y} = cell r y := by
+    ext x
+    exact ⟨fun hx => Quotient.exact hx, fun hx => Quotient.sound hx⟩
+  rw [hfiber, measureReal_restrict_apply' (hmeas A), ← h y (mem_cellFinset.mp hy),
+    posterior_eq_cond, measureReal_def, measureReal_def, ← ENNReal.toReal_mul,
+    ProbabilityTheory.cond_mul_eq_inter (hmeas _), Set.inter_comm]
 
 /-- **Agreement theorem** (Aumann 1976, Proposition, p. 1237, for any family of agents). Agents
 `i : ι` share the prior `μ` and have information partitions `r i`. If it is common knowledge at
@@ -234,9 +209,9 @@ theorem geanakoplos_polemarchakis [IsFiniteMeasure μ] {ι : Type*} [Finite ι] 
       fun r s h => Setoid.ext fun a b => iff_of_eq (congrFun (congrFun h a) b)
   obtain ⟨T, hT⟩ := WellFoundedLT.antitone_chain_condition (dialogue_antitone μ A r₀)
   refine ⟨T, fun n hn => (hT n hn).symm, fun ω hM i j => ?_⟩
-  have hfix : dialogueStep μ A (dialogue μ A r₀ T) = dialogue μ A r₀ T := by
-    rw [← dialogue_succ]
-    exact (hT (T + 1) (Nat.le_succ T)).symm
+  have hfix : dialogueStep μ A (dialogue μ A r₀ T) = dialogue μ A r₀ T :=
+    (Function.iterate_succ_apply' (dialogueStep μ A) T r₀).symm.trans
+      (hT (T + 1) (Nat.le_succ T)).symm
   exact posterior_eq_of_dialogueStep_eq μ A _ hfix ω hM i j
 
 end Finite

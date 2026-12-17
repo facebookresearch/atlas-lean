@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/FareyRankInvFormula.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7ad951ae74243a99f91a2595609a12059f290bf7bb80421e221e95cd2c35d13c", "rationale": "Prove fareyRank_inv_formula and move it from WantedExt/NumberTheory/FareyNumeratorWanted.lean, preserving its name, statement and docstring. Also: Prove Corollary 6 by cancelling the Möbius remainder correction over the common shift."}
-  ]
-}

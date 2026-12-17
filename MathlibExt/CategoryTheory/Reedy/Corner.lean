@@ -416,24 +416,16 @@ theorem latchingCornerSourceMap_inr {f g : Arrow (J ⥤ C)} (s : f ⟶ g) (j : J
 theorem latchingCornerSourceMap_id (f : Arrow (J ⥤ C)) (j : J) :
     latchingCornerSourceMap r (𝟙 f) j =
       𝟙 (pushout (latchingMap r f.left j) (colimMap (r.latchingTransformation f.hom j))) := by
-  apply pushout.hom_ext
-  · rw [latchingCornerSourceMap_inl r, Arrow.id_left, NatTrans.id_app,
-      Category.id_comp, Category.comp_id]
-  · rw [latchingCornerSourceMap_inr r, Arrow.id_right, latchingColimMap_id r,
-      Category.id_comp, Category.comp_id]
+  simp only [latchingCornerSourceMap, Arrow.id_left, Arrow.id_right, NatTrans.id_app,
+    latchingColimMap_id r, pushout.map_id]
 
 /-- The exact original pushout comparisons preserve all original square compositions. -/
 theorem latchingCornerSourceMap_comp {f g h : Arrow (J ⥤ C)} (s : f ⟶ g) (t : g ⟶ h) (j : J) :
     latchingCornerSourceMap r (s ≫ t) j =
       latchingCornerSourceMap r s j ≫ latchingCornerSourceMap r t
       j := by
-  apply pushout.hom_ext
-  · rw [latchingCornerSourceMap_inl r, ← Category.assoc, latchingCornerSourceMap_inl r,
-      Category.assoc, latchingCornerSourceMap_inl r, Arrow.comp_left,
-        NatTrans.comp_app, Category.assoc]
-  · rw [latchingCornerSourceMap_inr r, ← Category.assoc, latchingCornerSourceMap_inr r,
-      Category.assoc, latchingCornerSourceMap_inr r, Arrow.comp_right, latchingColimMap_comp r,
-        Category.assoc]
+  simp only [latchingCornerSourceMap, pushout.map_comp, Arrow.comp_left, Arrow.comp_right,
+    NatTrans.comp_app, latchingColimMap_comp r]
 
 /-- The same original natural square commutes on its unchanged latching corner maps. -/
 theorem latchingCornerSourceMap_corner {f g : Arrow (J ⥤ C)} (s : f ⟶ g) (j : J) :
@@ -588,24 +580,16 @@ theorem matchingCornerTargetMap_snd {f g : Arrow (J ⥤ C)} (s : f ⟶ g) (j : J
 theorem matchingCornerTargetMap_id (f : Arrow (J ⥤ C)) (j : J) :
     matchingCornerTargetMap r (𝟙 f) j =
       𝟙 (pullback (limMap (r.matchingTransformation f.hom j)) (matchingMap r f.right j)) := by
-  apply pullback.hom_ext
-  · rw [matchingCornerTargetMap_fst r, Arrow.id_left, matchingLimMap_id r,
-      Category.comp_id, Category.id_comp]
-  · rw [matchingCornerTargetMap_snd r, Arrow.id_right, NatTrans.id_app,
-      Category.comp_id, Category.id_comp]
+  simp only [matchingCornerTargetMap, Arrow.id_left, Arrow.id_right, NatTrans.id_app,
+    matchingLimMap_id r, pullback.map_id]
 
 /-- The exact original pullback comparisons preserve all original square compositions. -/
 theorem matchingCornerTargetMap_comp {f g h : Arrow (J ⥤ C)} (s : f ⟶ g) (t : g ⟶ h) (j : J) :
     matchingCornerTargetMap r (s ≫ t) j =
       matchingCornerTargetMap r s j ≫ matchingCornerTargetMap r t
       j := by
-  apply pullback.hom_ext
-  · rw [matchingCornerTargetMap_fst r, Category.assoc, matchingCornerTargetMap_fst r,
-      ← Category.assoc, matchingCornerTargetMap_fst r, Arrow.comp_left, matchingLimMap_comp r,
-        Category.assoc]
-  · rw [matchingCornerTargetMap_snd r, Category.assoc, matchingCornerTargetMap_snd r,
-      ← Category.assoc, matchingCornerTargetMap_snd r, Arrow.comp_right,
-        NatTrans.comp_app, Category.assoc]
+  simp only [matchingCornerTargetMap, pullback.map_comp, Arrow.comp_left, Arrow.comp_right,
+    NatTrans.comp_app, matchingLimMap_comp r]
 
 /-- The same original natural square commutes on its unchanged matching corner maps. -/
 theorem matchingCornerTargetMap_corner {f g : Arrow (J ⥤ C)} (s : f ⟶ g) (j : J) :

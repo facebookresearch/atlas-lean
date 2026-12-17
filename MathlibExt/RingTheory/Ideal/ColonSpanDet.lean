@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -2406,11 +2406,11 @@ section Cycle
 variable {P : Type u} [CommRing P]
 
 omit [CommRing P] in
-theorem concat_inl {J I : Type} [LinearOrder J] [LinearOrder I] (f : J → P) (x : I → P)
+theorem concat_inl {J I : Type} (f : J → P) (x : I → P)
     (j : J) : concat f x (toLex (Sum.inl j)) = f j := rfl
 
 omit [CommRing P] in
-theorem concat_inr {J I : Type} [LinearOrder J] [LinearOrder I] (f : J → P) (x : I → P)
+theorem concat_inr {J I : Type} (f : J → P) (x : I → P)
     (i : I) : concat f x (toLex (Sum.inr i)) = x i := rfl
 
 variable {n : ℕ}

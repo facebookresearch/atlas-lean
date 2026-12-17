@@ -421,16 +421,13 @@ omit [NeZero n] in
 lemma down_up (p : ZMod m) : down (up p) = p := by
   rw [down, val_up, ZMod.natCast_zmod_val]
 
-omit [NeZero n] [NeZero m] in
-lemma val_neg_one_succ : (-1 : ZMod (m + 1)).val = m := ZMod.val_neg_one m
-
 omit [NeZero n] in
 lemma up_down {y : ZMod (m + 1)} (hy : y.val < m) : up (down y) = y := by
   rw [zmod_eq_iff, val_up, down, ZMod.val_natCast, Nat.mod_eq_of_lt hy]
 
 omit [NeZero n] in
 lemma up_ne_neg_one (p : ZMod m) : up p ≠ -1 := by
-  rw [Ne, zmod_eq_iff, val_up, val_neg_one_succ]
+  rw [Ne, zmod_eq_iff, val_up, ZMod.val_neg_one]
   exact ne_of_lt p.val_lt
 
 omit [NeZero n] [NeZero m] in
@@ -438,7 +435,7 @@ lemma val_lt_of_ne_neg_one {y : ZMod (m + 1)} (hy : y ≠ -1) : y.val < m := by
   have := y.val_lt
   rcases Nat.lt_succ_iff_lt_or_eq.mp this with h | h
   · exact h
-  · exact absurd (zmod_eq_iff.2 (by rw [h, val_neg_one_succ])) hy
+  · exact absurd (zmod_eq_iff.2 (by rw [h, ZMod.val_neg_one])) hy
 
 omit [NeZero n] in
 lemma up_injective : Function.Injective (up : ZMod m → ZMod (m + 1)) := fun p q h => by
@@ -449,7 +446,7 @@ def upEmb : ZMod m ↪ ZMod (m + 1) := ⟨up, up_injective⟩
 
 omit [NeZero n] in
 lemma zero_ne_neg_one : (0 : ZMod (m + 1)) ≠ -1 := by
-  rw [Ne, zmod_eq_iff, ZMod.val_zero, val_neg_one_succ]
+  rw [Ne, zmod_eq_iff, ZMod.val_zero, ZMod.val_neg_one]
   exact (NeZero.pos m).ne
 
 omit [NeZero n] [NeZero m] in
@@ -610,13 +607,13 @@ lemma cuts_extend {β : Perm (SignedPos m)} (hβ : β ∈ hyperoctahedral m)
       exact absurd (congrArg Prod.snd (β.injective this)) (by simp)
     by_cases hlast : p.val + 1 = m
     · have hp1 : up p + 1 = -1 := by
-        rw [zmod_eq_iff, val_add_one_eq, val_up, val_neg_one_succ]; split_ifs <;> omega
+        rw [zmod_eq_iff, val_add_one_eq, val_up, ZMod.val_neg_one]; split_ifs <;> omega
       have hp1' : p + 1 = 0 := by
         rw [zmod_eq_iff, val_add_one_eq, ZMod.val_zero]; split_ifs; omega
       rw [hp1, hp1', h0, extend_fix]
       cases y2
       · simp only [nextPos_false, ne_eq, Prod.mk.injEq, and_true]
-        rw [zmod_eq_iff, zmod_eq_iff, val_add_one_eq, val_add_one_eq, val_up, val_neg_one_succ,
+        rw [zmod_eq_iff, zmod_eq_iff, val_add_one_eq, val_add_one_eq, val_up, ZMod.val_neg_one,
           ZMod.val_zero]
         constructor <;> intro h1 h2 <;> apply h1 <;> split_ifs at h2 ⊢ <;> omega
       · simp
@@ -786,15 +783,25 @@ theorem genomeCount_eq_allCut : ∀ (N : ℕ) [NeZero N] (S : Finset (ZMod N)),
     rw [← genomeCount_map_subRight S (j + 1), ← hT, ← hTdown, genomeCount_succ_map_up,
       ih (m + 1) (by omega), hcard]
 
+/-- For nonzero `n` with a `Fintype (Genome n)` instance, the number of cosets with cut set `S`,
+counted as a `Finset`, is `genomeCount n S`. -/
+private lemma card_filter_genomeCuts [Fintype (Genome n)] (S : Finset (ZMod n)) :
+    (univ.filter fun q : Genome n => genomeCuts q = S).card = genomeCount n S := by
+  rw [genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+/-- For nonzero `n` with a `Fintype (Genome n)` instance, the number of cosets whose cut set lies
+in the family `t` is `∑ S ∈ t, genomeCount n S`. -/
+private lemma card_filter_genomeCuts_mem [Fintype (Genome n)] (t : Finset (Finset (ZMod n))) :
+    (univ.filter fun q : Genome n => genomeCuts q ∈ t).card = ∑ S ∈ t, genomeCount n S := by
+  rw [← Finset.sum_card_fiberwise_eq_card_filter (univ : Finset (Genome n)) t genomeCuts]
+  exact Finset.sum_congr rfl fun S _ => card_filter_genomeCuts S
+
 theorem sum_choose_mul_allCut :
     ∑ j ∈ range (n + 1), n.choose j * allCut j = Nat.card (Genome n) := by
   classical
   have h1 : Nat.card (Genome n) = ∑ S ∈ (univ : Finset (ZMod n)).powerset, genomeCount n S := by
-    rw [Nat.card_eq_fintype_card, ← Finset.card_univ,
-      Finset.card_eq_sum_card_fiberwise (f := genomeCuts)
-        (t := (univ : Finset (ZMod n)).powerset) (fun q _ => Finset.mem_powerset.2 (subset_univ _))]
-    refine Finset.sum_congr rfl fun S _ => ?_
-    rw [genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype]
+    rw [← card_filter_genomeCuts_mem, Finset.filter_true_of_mem fun q _ =>
+      Finset.mem_powerset.2 (subset_univ _), Finset.card_univ, Nat.card_eq_fintype_card]
   rw [h1]
   simp_rw [genomeCount_eq_allCut]
   rw [Finset.sum_powerset_apply_card, Finset.card_univ, ZMod.card]
@@ -854,20 +861,8 @@ theorem card_genome_cuts_card (k : ℕ) :
   rw [← allCut_eq_pureOptCount]
   have h : Nat.card {q : Genome n // (genomeCuts q).card = k} =
       ∑ S ∈ (univ : Finset (ZMod n)).powersetCard k, genomeCount n S := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_subtype,
-      Finset.card_eq_sum_card_fiberwise (f := genomeCuts)
-        (t := (univ : Finset (ZMod n)).powersetCard k)]
-    · refine Finset.sum_congr rfl fun S hS => ?_
-      rw [genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype]
-      congr 1
-      ext q
-      simp only [mem_filter, mem_univ, true_and]
-      constructor
-      · rintro ⟨_, h⟩; exact h
-      · intro h; exact ⟨by rw [h]; exact (Finset.mem_powersetCard.1 hS).2, h⟩
-    · intro q hq
-      rw [Finset.mem_coe, Finset.mem_powersetCard]
-      exact ⟨subset_univ _, (mem_filter.1 (Finset.mem_coe.1 hq)).2⟩
+    rw [← card_filter_genomeCuts_mem, Nat.card_eq_fintype_card, Fintype.card_subtype]
+    simp only [Finset.mem_powersetCard, subset_univ, true_and]
   rw [h, Finset.sum_congr rfl fun S hS => by
     rw [genomeCount_eq_allCut n S, (Finset.mem_powersetCard.1 hS).2]]
   rw [Finset.sum_const, Finset.card_powersetCard, Finset.card_univ, ZMod.card, smul_eq_mul]
@@ -1315,9 +1310,7 @@ lemma transposition_of_cuts (i : ZMod n) {a b : ℕ} (ha : 0 < a) (hab : a < b) 
       · have := congrArg ZMod.val (add_eq_left.mp h.symm)
         rw [ZMod.val_cast_of_lt hb, ZMod.val_zero] at this; omega
   have hF : (univ.filter fun r : Genome n => genomeCuts r = S).card = 4 := by
-    have := genomeCount_eq_allCut n S
-    rw [hcardS, allCut_three, genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype] at this
-    exact this
+    rw [card_filter_genomeCuts, genomeCount_eq_allCut, hcardS, allCut_three]
   set Q : Bool → Bool → Genome n := fun fx fy => Quotient.mk _ (T fx fy)
   set Q4 : Genome n := Quotient.mk _ T4
   have hne : ∀ {β γ : hyperoctahedral n} (u v : ZMod n),
@@ -1560,9 +1553,7 @@ theorem exists_four_cuts_not_blockInterchange (hn : 4 ≤ n) :
     rwa [ZMod.val_cast_of_lt (by omega), ZMod.val_cast_of_lt (by omega)] at this
   set F := univ.filter fun q : Genome n => genomeCuts q = S
   have hF : F.card = 25 := by
-    have := genomeCount_eq_allCut n S
-    rw [hS, allCut_four, genomeCount, Nat.card_eq_fintype_card, Fintype.card_subtype] at this
-    exact this
+    rw [card_filter_genomeCuts, genomeCount_eq_allCut, hS, allCut_four]
   -- the block interchanges with cut set `S`, by their parameters
   set g : ZMod n × ℕ × ℕ × ℕ × Bool × Bool → Genome n := fun t =>
     if ht : t.2.1 + t.2.2.1 + t.2.2.2.1 ≤ n then

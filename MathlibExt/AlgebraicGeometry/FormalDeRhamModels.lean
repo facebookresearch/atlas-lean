@@ -154,12 +154,6 @@ def difference : S.productComplex ⟶ S.productComplex :=
   Pi.lift (fun n : ℕ ↦ Pi.π S.globalComplex n -
     Pi.π S.globalComplex (n + 1) ≫ S.globalTransition n)
 
-@[simp] theorem difference_projection (n : ℕ) :
-    S.difference ≫ Pi.π S.globalComplex n =
-      Pi.π S.globalComplex n -
-        Pi.π S.globalComplex (n + 1) ≫ S.globalTransition n := by
-  exact Pi.lift_comp_π _ _
-
 /-- The actual formal de Rham complex, as the cochain Milnor fiber. -/
 def complex : CochainComplex (ModuleCat.{1} P.Residue) ℤ :=
   (CochainComplex.mappingCone S.difference)⟦(-1 : ℤ)⟧

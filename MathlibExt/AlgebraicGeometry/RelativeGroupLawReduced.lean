@@ -24,7 +24,7 @@ and the corresponding `P2M/Sol/S_*.lean` proof files
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -249,7 +249,7 @@ theorem ρ₀_ι (c : k) : (ρ₀ k g L).hom ((ι k g L).hom c) = c := by
 
 theorem mem_maximalIdeal_of_map_eq_zero {A : Type u} [CommRing A] [IsLocalRing A] {K : Type u}
   [Field K]
-    (f : A →+* K) [IsLocalHom f] (a : A) (h : f a = 0) : a ∈ maximalIdeal A := by
+    (f : A →+* K) (a : A) (h : f a = 0) : a ∈ maximalIdeal A := by
   rw [mem_maximalIdeal, mem_nonunits_iff]
   intro hu
   have := hu.map f
@@ -447,24 +447,29 @@ theorem one_coe (T : Scheme.{u}) (t : T ⟶ Spec (CommRingCat.of k)) : (L.one t)
   have := L.one_natural (𝟙 _) t t (Category.comp_id _)
   rw [← this]; rfl
 
+/-- For a relative group law `L` on `g : G ⟶ Spec k` over a field `k`, let `x` and `y` be
+`G`-points over `t : T ⟶ Spec k` and let `u` and `v` be `G`-points over
+`t' : T' ⟶ Spec k`. If `ψ : T' ⟶ T` satisfies `ψ ≫ t = t'`, `ψ ≫ x.left = u.left`, and
+`ψ ≫ y.left = v.left`, then `ψ ≫ (L.mul t x y).left = (L.mul t' u v).left`. -/
+private theorem mul_pullback {T T' : Scheme.{u}} (t : T ⟶ Spec (CommRingCat.of k))
+    (t' : T' ⟶ Spec (CommRingCat.of k)) (ψ : T' ⟶ T) (hψ : ψ ≫ t = t')
+    (x y : Over.mk t ⟶ Over.mk g) (u v : Over.mk t' ⟶ Over.mk g)
+    (hu : ψ ≫ x.left = u.left) (hv : ψ ≫ y.left = v.left) :
+    ψ ≫ (L.mul t x y).left = (L.mul t' u v).left := by
+  have nat := congrArg (fun φ => φ.left) (L.mul_natural t t' ψ hψ x y)
+  simp only [Over.comp_left, Over.homMk_left] at nat
+  rw [nat]
+  exact mul_left_congr k g L rfl _ _ u v hu hv
+
 include hτfst hτι in
 
 theorem fstA_Q : Spec.map (fstA k g L) ≫ Q k g L τ' hτι = G.fromSpecStalk (ePt k g L) := by
   have hψ : Spec.map (fstA k g L) ≫ tT k g L = tA k g L := by
     rw [tT, ← Category.assoc, ← Spec.map_comp, inclA_fstA, Spec.map_id, Category.id_comp]
-  have nat := congrArg (fun φ => φ.left) (L.mul_natural (tT k g L) (tA k g L) (Spec.map (fstA k g
-    L)) hψ
-    (P₁ k g L) (P₂ k g L τ' hτι))
-  simp only [Over.comp_left, Over.homMk_left] at nat
-  show Spec.map (fstA k g L) ≫ (L.mul (tT k g L) (P₁ k g L) (P₂ k g L τ' hτι)).left = _
-  rw [nat]
-  have e1 : ((Over.homMk (U := Over.mk (tA k g L)) (V := Over.mk (tT k g L))
-      (Spec.map (fstA k g L)) hψ ≫ P₁ k g L)).left = G.fromSpecStalk (ePt k g L)
-    := by
+  have e1 : Spec.map (fstA k g L) ≫ (P₁ k g L).left = G.fromSpecStalk (ePt k g L) := by
     show Spec.map (fstA k g L) ≫ Spec.map (inclA k g L) ≫ G.fromSpecStalk (ePt k g L) = _
     rw [← Category.assoc, ← Spec.map_comp, inclA_fstA, Spec.map_id, Category.id_comp]
-  have e2 : (Over.homMk (Spec.map (fstA k g L)) hψ ≫ P₂ k g L τ' hτι).left = (L.one (tA k g L)).left
-    := by
+  have e2 : Spec.map (fstA k g L) ≫ (P₂ k g L τ' hτι).left = (L.one (tA k g L)).left := by
     rw [one_coe]
     show Spec.map (fstA k g L) ≫ Spec.map (jK k g L) ≫ Spec.map τ' ≫ G.fromSpecStalk (ePt k g L) = _
     have : τ' ≫ jK k g L ≫ fstA k g L = ρ₀ k g L ≫ ι k g L :=
@@ -473,13 +478,10 @@ theorem fstA_Q : Spec.map (fstA k g L) ≫ Q k g L τ' hτι = G.fromSpecStalk (
         rw [fst_tszeMap, hτfst])
     rw [← Spec.map_comp_assoc, ← Spec.map_comp_assoc, this, Spec.map_comp_assoc, Spec_ρ₀, Spec_ι];
       rfl
-  rw [mul_left_congr k g L rfl
-    (Over.homMk (U := Over.mk (tA k g L)) (V := Over.mk (tT k g L)) (Spec.map (fstA k g L)) hψ ≫
-      P₁ k g L)
-    (Over.homMk (U := Over.mk (tA k g L)) (V := Over.mk (tT k g L)) (Spec.map (fstA k g L)) hψ ≫
-      P₂ k g L τ' hτι)
-    (Over.homMk (U := Over.mk (tA k g L)) (V := Over.mk g) (G.fromSpecStalk (ePt k g L)) rfl)
-    (L.one (tA k g L)) e1 e2, L.mul_one]
+  show Spec.map (fstA k g L) ≫ (L.mul (tT k g L) (P₁ k g L) (P₂ k g L τ' hτι)).left = _
+  rw [mul_pullback k g L (tT k g L) (tA k g L) (Spec.map (fstA k g L)) hψ (P₁ k g L)
+    (P₂ k g L τ' hτι) (Over.homMk (G.fromSpecStalk (ePt k g L)) rfl) (L.one (tA k g L)) e1 e2,
+    L.mul_one]
   rfl
 
 include hτfst hτι in
@@ -487,26 +489,17 @@ include hτfst hτι in
 theorem jres_Q : Spec.map (jres k g L) ≫ Q k g L τ' hτι = tpt k g L τ' := by
   have hψ : Spec.map (jres k g L) ≫ tT k g L = tK k := by
     rw [tT, tA, ← Spec_ι, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp, ι_inclA_jres]; rfl
-  have nat := congrArg (fun φ => φ.left) (L.mul_natural (tT k g L) (tK k) (Spec.map (jres k g L)) hψ
-    (P₁ k g L) (P₂ k g L τ' hτι))
-  simp only [Over.comp_left, Over.homMk_left] at nat
-  show Spec.map (jres k g L) ≫ (L.mul (tT k g L) (P₁ k g L) (P₂ k g L τ' hτι)).left = _
-  rw [nat]
-  have e1 : ((Over.homMk (Spec.map (jres k g L)) hψ ≫ P₁ k g L)).left = (L.one (tK k)).left := by
+  have e1 : Spec.map (jres k g L) ≫ (P₁ k g L).left = (L.one (tK k)).left := by
     rw [one_coe]
     show Spec.map (jres k g L) ≫ Spec.map (inclA k g L) ≫ G.fromSpecStalk (ePt k g L) = _
     rw [← Category.assoc, ← Spec.map_comp, inclA_jres, Spec.map_comp, Category.assoc, Spec_ρ₀]; rfl
-  have e2 : (Over.homMk (U := Over.mk (tK k)) (V := Over.mk (tT k g L))
-      (Spec.map (jres k g L)) hψ ≫ P₂ k g L τ' hτι).left = tpt k g L τ' := by
+  have e2 : Spec.map (jres k g L) ≫ (P₂ k g L τ' hτι).left = tpt k g L τ' := by
     show Spec.map (jres k g L) ≫ Spec.map (jK k g L) ≫ tpt k g L τ' = _
     rw [← Category.assoc, ← Spec.map_comp, jK_jres, Spec.map_id, Category.id_comp]
-  rw [mul_left_congr k g L rfl
-    (Over.homMk (U := Over.mk (tK k)) (V := Over.mk (tT k g L)) (Spec.map (jres k g L)) hψ ≫
-      P₁ k g L)
-    (Over.homMk (U := Over.mk (tK k)) (V := Over.mk (tT k g L)) (Spec.map (jres k g L)) hψ ≫
-      P₂ k g L τ' hτι) (L.one (tK k))
-    (Over.homMk (U := Over.mk (tK k)) (V := Over.mk g) (tpt k g L τ')
-      (tpt_over k g L τ' hτι)) e1 e2, L.one_mul]
+  show Spec.map (jres k g L) ≫ (L.mul (tT k g L) (P₁ k g L) (P₂ k g L τ' hτι)).left = _
+  rw [mul_pullback k g L (tT k g L) (tK k) (Spec.map (jres k g L)) hψ (P₁ k g L)
+    (P₂ k g L τ' hτι) (L.one (tK k)) (Over.homMk (tpt k g L τ') (tpt_over k g L τ' hτι)) e1 e2,
+    L.one_mul]
   rfl
 
 include hτfst hτι in
@@ -674,13 +667,13 @@ public theorem isReduced_of_isReduced_stalk_one_of_isAlgClosed
   exact isReduced_of_injective (β.hom.stalkMap _).hom
     ((ConcreteCategory.isIso_iff_bijective _).1 hst).1
 
-/-- At the identity of a relative group law on a scheme locally of finite type
-over a field, every element of the stalk differs from a constant by an element
+/-- At the identity of a relative group law on a scheme over a field, every
+element of the stalk differs from a constant by an element
 of the maximal ideal, and every cotangent functional at the identity lifts to
 a derivation of the stalk. -/
 public theorem forall_exists_sub_algebraMap_mem_and_exists_derivation_stalk_one
     (k : Type u) [Field k] {G : Scheme.{u}} (g : G ⟶ Spec (CommRingCat.of k))
-    [LocallyOfFiniteType g] (L : RelativeGroupLaw k g) :
+    (L : RelativeGroupLaw k g) :
     let e : ↥G := (L.one (𝟙 (Spec (CommRingCat.of k)))).left (IsLocalRing.closedPoint k)
     letI : Algebra k (G.presheaf.stalk e) :=
       ((G.presheaf.germ ⊤ e trivial).hom.comp

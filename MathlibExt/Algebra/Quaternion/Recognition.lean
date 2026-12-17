@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -46,6 +46,7 @@ namespace QuaternionRecog
 
 variable {D : Type*} [Ring D] [Algebra ℚ D]
 
+omit [Algebra ℚ D] in
 private theorem mul_eq_zero_iff_of_units (hdiv : ∀ x : D, x ≠ 0 → IsUnit x) {x y : D} : x * y = 0
   ↔ x = 0 ∨ y = 0 := by
   constructor

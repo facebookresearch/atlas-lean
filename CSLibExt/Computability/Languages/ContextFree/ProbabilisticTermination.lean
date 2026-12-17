@@ -38,9 +38,6 @@ theorem terminationByDepth_subset_eventualTermination (h : ℕ) :
     terminationByDepth h ⊆ eventualTermination :=
   fun _ hx => Set.mem_iUnion.mpr ⟨h, hx⟩
 
-theorem measurableSet_eventualTermination : MeasurableSet eventualTermination :=
-  MeasurableSet.iUnion measurableSet_terminationByDepth
-
 /-- Continuity from below: the probability of terminating within depth `h` increases to
 the probability of eventual termination. -/
 theorem tendsto_law_terminationByDepth {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -70,14 +67,20 @@ theorem cgTotal_eq_iterate_pgf_binaryOffspring {p : ℝ} (hp0 : 0 ≤ p) (hp1 : 
     rw [cgTotal_succ, Function.iterate_succ_apply',
       GaltonWatson.pgf_binaryOffspring hp0 hp1, ih]
 
+/-- For `0 ≤ p ≤ 1`, the cutoff mass of the trees of depth at most `h` is the probability
+that generation `h` of the Galton-Watson process with binary offspring law is empty. -/
+private theorem cgTotal_eq_law_real_zero {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (h : ℕ) :
+    cgTotal p (1 - p) h = (GaltonWatson.law (GaltonWatson.binaryOffspring p) h).real {0} := by
+  rw [cgTotal_eq_iterate_pgf_binaryOffspring hp0 hp1 h,
+    GaltonWatson.law_binaryOffspring_real_zero hp0 hp1 h]
+
 /-- Terminating within depth `h` has the probability that generation `h` of the
 Galton-Watson process with binary offspring law is empty. -/
 theorem law_terminationByDepth_eq_law_real_zero {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (h : ℕ) :
     BinaryTreeAddressLaw.law p hp0 hp1 (terminationByDepth h) =
       ENNReal.ofReal ((GaltonWatson.law (GaltonWatson.binaryOffspring p) h).real {0}) := by
-  rw [law_terminationByDepth, cgTotal_eq_iterate_pgf_binaryOffspring hp0 hp1 h,
-    GaltonWatson.law_binaryOffspring_real_zero hp0 hp1 h]
+  rw [law_terminationByDepth, cgTotal_eq_law_real_zero hp0 hp1 h]
 
 /-- The probability of eventual termination is the extinction probability of the
 Galton-Watson process with binary offspring law. -/
@@ -85,59 +88,42 @@ theorem law_eventualTermination {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination =
       ENNReal.ofReal (GaltonWatson.extinctionProb (GaltonWatson.binaryOffspring p)) := by
   haveI := GaltonWatson.binaryOffspring_isProbabilityMeasure hp0 hp1
-  have h2 : Tendsto
-      (fun h => ENNReal.ofReal ((GaltonWatson.law (GaltonWatson.binaryOffspring p) h).real {0}))
-      atTop
-      (𝓝 (ENNReal.ofReal (GaltonWatson.extinctionProb (GaltonWatson.binaryOffspring p)))) :=
-    (ENNReal.continuous_ofReal.tendsto _).comp (GaltonWatson.tendsto_law_real_zero (GaltonWatson.binaryOffspring p))
-  have hfun : (fun h => ENNReal.ofReal ((GaltonWatson.law (GaltonWatson.binaryOffspring p) h).real {0}))
-      = (fun h => BinaryTreeAddressLaw.law p hp0 hp1 (terminationByDepth h)) :=
-    funext fun h => (law_terminationByDepth_eq_law_real_zero hp0 hp1 h).symm
-  rw [hfun] at h2
-  exact tendsto_nhds_unique (tendsto_law_terminationByDepth hp0 hp1) h2
+  refine tendsto_nhds_unique (tendsto_law_terminationByDepth hp0 hp1) ?_
+  exact ((ENNReal.continuous_ofReal.tendsto _).comp
+    (GaltonWatson.tendsto_law_real_zero (GaltonWatson.binaryOffspring p))).congr
+    fun h => (law_terminationByDepth_eq_law_real_zero hp0 hp1 h).symm
+
+/-- For `0 ≤ p ≤ 1`, the real-valued probability of eventual termination is the extinction
+probability of the Galton-Watson process with binary offspring law. -/
+private theorem toReal_law_eventualTermination {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    (BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination).toReal =
+      GaltonWatson.extinctionProb (GaltonWatson.binaryOffspring p) := by
+  have hL := GaltonWatson.isLeast_extinctionProb_binaryOffspring' hp0 hp1
+  rw [law_eventualTermination hp0 hp1, ENNReal.toReal_ofReal hL.1.1.1]
 
 /-- The probability of eventual termination is the least root in `[0, 1]` of
 `s = 1 - p + p * s ^ 2`. -/
 theorem isLeast_law_eventualTermination {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     IsLeast {s | s ∈ Set.Icc (0 : ℝ) 1 ∧ s = 1 - p + p * s ^ 2}
       (BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination).toReal := by
-  have hL := GaltonWatson.isLeast_extinctionProb_binaryOffspring' hp0 hp1
-  rw [law_eventualTermination hp0 hp1, ENNReal.toReal_ofReal hL.1.1.1]
-  exact hL
+  rw [toReal_law_eventualTermination hp0 hp1]
+  exact GaltonWatson.isLeast_extinctionProb_binaryOffspring' hp0 hp1
 
 /-- The cutoff sums of Chi and Geman converge to the probability of eventual
 termination. -/
 theorem tendsto_chiGemanS_law_eventualTermination {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     Tendsto (chiGemanS p (1 - p)) atTop
       (𝓝 (BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination).toReal) := by
-  have hlink : ∀ h, chiGemanS p (1 - p) (h + 1) =
-      (GaltonWatson.law (GaltonWatson.binaryOffspring p) h).real {0} := by
-    intro h
-    rw [chiGemanS_link, cgTotal_eq_iterate_pgf_binaryOffspring hp0 hp1 h,
-      GaltonWatson.law_binaryOffspring_real_zero hp0 hp1 h]
-  have hfun : (fun h => chiGemanS p (1 - p) (h + 1))
-      = (fun h => (GaltonWatson.law (GaltonWatson.binaryOffspring p) h).real {0}) :=
-    funext hlink
   haveI := GaltonWatson.binaryOffspring_isProbabilityMeasure hp0 hp1
-  have htail : Tendsto (fun h => chiGemanS p (1 - p) (h + 1)) atTop
-      (𝓝 (⨆ h, (GaltonWatson.law (GaltonWatson.binaryOffspring p) h).real {0})) := by
-    rw [hfun]
-    simpa [GaltonWatson.extinctionProb] using GaltonWatson.tendsto_law_real_zero (GaltonWatson.binaryOffspring p)
-  have hfull := (tendsto_add_atTop_iff_nat (f := chiGemanS p (1 - p)) 1).mp htail
-  have hL := GaltonWatson.isLeast_extinctionProb_binaryOffspring' hp0 hp1
-  have hR : (BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination).toReal =
-      ⨆ h, (GaltonWatson.law (GaltonWatson.binaryOffspring p) h).real {0} :=
-    (congrArg ENNReal.toReal (law_eventualTermination hp0 hp1)).trans
-      (ENNReal.toReal_ofReal hL.1.1.1)
-  rw [hR]
-  exact hfull
+  rw [toReal_law_eventualTermination hp0 hp1]
+  refine (tendsto_add_atTop_iff_nat (f := chiGemanS p (1 - p)) 1).mp ?_
+  exact (GaltonWatson.tendsto_law_real_zero (GaltonWatson.binaryOffspring p)).congr fun h => by
+    rw [chiGemanS_link, cgTotal_eq_law_real_zero hp0 hp1 h]
 
 /-- Termination is almost sure exactly in the subcritical and critical regime. -/
 theorem law_eventualTermination_eq_one_iff {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination = 1 ↔ p ≤ 1 / 2 := by
-  have hL := GaltonWatson.isLeast_extinctionProb_binaryOffspring' hp0 hp1
-  rw [law_eventualTermination hp0 hp1, ← ENNReal.ofReal_one,
-    ENNReal.ofReal_eq_ofReal_iff hL.1.1.1 zero_le_one,
+  rw [← ENNReal.toReal_eq_one_iff, toReal_law_eventualTermination hp0 hp1,
     GaltonWatson.extinctionProb_binaryOffspring_eq_one_iff hp0 hp1]
 
 theorem law_eventualTermination_of_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
@@ -165,7 +151,9 @@ theorem law_compl_eventualTermination_of_gt {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p �
     rw [hE]
     exact ENNReal.ofReal_ne_top
   have hq : 0 ≤ (1 - p) / p := div_nonneg (by linarith) (by linarith)
-  rw [measure_compl measurableSet_eventualTermination hfin, @measure_univ _ _ _ hprob, hE,
+  have hmeas : MeasurableSet eventualTermination :=
+    MeasurableSet.iUnion measurableSet_terminationByDepth
+  rw [measure_compl hmeas hfin, @measure_univ _ _ _ hprob, hE,
     ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ hq]
   congr 1
   have hpne : p ≠ 0 := by linarith
@@ -205,7 +193,7 @@ theorem binaryGrammar_eventualTermination {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤
       (p ≤ 1 / 2 → BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination = 1) ∧
       (1 / 2 < p → BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination =
         ENNReal.ofReal ((1 - p) / p)) :=
-  ⟨measurableSet_eventualTermination, tendsto_law_terminationByDepth hp0 hp1,
+  ⟨MeasurableSet.iUnion measurableSet_terminationByDepth, tendsto_law_terminationByDepth hp0 hp1,
     law_eventualTermination hp0 hp1, isLeast_law_eventualTermination hp0 hp1,
     fun hp => law_eventualTermination_of_le hp0 hp1 hp,
     fun hp => law_eventualTermination_of_gt hp0 hp1 hp⟩
