@@ -13,11 +13,16 @@ Let $F$ be a free group of infinite rank $\varkappa$. The source proves that the
 
 ## Proof depends on
 
-None.
+
+- [A twisted fixed-point subgroup of a free-group involution](twisted-fixed-subgroup-of-involution.md)
+- [Every element of an infinite-rank free group is a product of two primitive elements](two-primitive-elements-factorization.md)
+- [Sign changes in the centralizer of a paired-basis involution](paired-basis-centralizer-sign-changes.md)
+- [Automorphisms encode all self-maps of half a free basis](self-map-coding-by-free-automorphisms.md)
+- [The first-order theory of the ring of integers is undecidable](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/first-order-theory-of-the-integers-is-undecidable.md)
 
 ## Expansion
 
-The source interprets, inside $\mathrm{Aut}(F)$ by first-order formulas, the second-order logic of the cardinal $\varkappa$, which in particular interprets arithmetic; a structure that interprets the ring of integers has undecidable first-order theory, because the first-order theory of $(\mathbb{Z}, +, \cdot)$ is undecidable (a classical result of Church and Gödel).
+For the forward direction of Theorem 7.1, the function-coding step starts with a named free basis. To obtain that structure uniformly from the pure group $\operatorname{Aut}(F)$, the proof still needs the parameter-free definition of inner automorphisms, the interpretation of the free factors with their membership and free-product relations, and the recovery of a basis from definably specified parameters. The passage from the resulting evaluation structure to a uniform effective translation of full second-order sentences about a set of size $\varkappa$ also remains to be accounted for. For undecidability, one still needs the interpretation of arithmetic, including how to obtain the ring $(\mathbb Z,+,\cdot)$, and the effective reduction from its linked undecidable first-order theory to the first-order theory of $\operatorname{Aut}(F)$. The reverse interpretation in Theorem 7.1 and the instability conclusion of Proposition 7.3 are separate remaining steps.
 
 ## Sources
 
