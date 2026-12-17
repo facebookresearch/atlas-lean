@@ -31,6 +31,7 @@ $$
 
 Frank and Lieb's proof of data processing for $\alpha \in [1/2, 1)$ depends on Ando's convexity theorem, which does not yet have a Blueprint page. A complete expansion adds pages for:
 
+- **Ando's convexity theorem:** Joint convexity of $(A, B) \mapsto \operatorname{Tr}(K^* A^q K B^r)$ for $q \in [1, 2]$ and $r \in [-1, 0]$ with $q + r \ge 1$ (Ando 1979; Frank–Lieb 2013, p. 2).
 - **Order monotonicity $\alpha \mapsto \widetilde{D}_\alpha$:** Prove Theorem 7 of Müller-Lennert et al. (2013) via noncommutative Hölder / Schatten-norm interpolation.
 
 ## Depends on
