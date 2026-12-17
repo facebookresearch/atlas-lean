@@ -635,22 +635,7 @@ private lemma dickRho_range_aux : ∀ n : ℕ, ∀ x : ℝ, 0 ≤ x → x ≤ (n
         linarith [hmono, hlt2]
       exact ⟨hlower, hupper⟩
 
-/--
-**Existence and uniqueness of the Dickman–de Bruijn function.** There is exactly one function
-$\rho : \mathbb{R} \to \mathbb{R}$ that is a Dickman–de Bruijn function, that is, such that
-$\rho(u) = 0$ for $u < 0$, $0 \le \rho(u) \le 1$ for $u \ge 0$, $\rho$ is continuous on
-$[0, \infty)$, $\rho(u) = 1$ for $0 \le u \le 1$, and for every $u > 1$ the function $\rho$ is
-differentiable at $u$ with $u \rho'(u) + \rho(u - 1) = 0$.
-
-Source: [O. Gorodetsky, *Rigidity of Averages over the Two Largest Prime
-Factors*](https://arxiv.org/abs/2608.05191), which characterizes the unique continuous function on
-the nonnegative reals and specifies its zero extension to negative inputs; Lean packages those
-clauses in `Real.IsDickmanDeBruijn`.
-
-Proves `Wanted` entry `existsUnique_isDickmanDeBruijn`.
--/
-theorem existsUnique_isDickmanDeBruijn :
-    ∃! ρ : ℝ → ℝ, IsDickmanDeBruijn ρ := by
+private theorem dickRho_spec : IsDickmanDeBruijn dickRho := by
   have hRho_maps : Set.MapsTo dickRho (Set.Ici (0 : ℝ)) (Set.Icc (0 : ℝ) 1) := by
     intro x hx
     simp only [Set.mem_Ici] at hx
@@ -674,7 +659,25 @@ theorem existsUnique_isDickmanDeBruijn :
       rw [hval]
       field_simp
       ring
-  exact ⟨dickRho, hRho, fun σ hσ => dick_unique σ dickRho hσ hRho⟩
+  exact hRho
+
+/--
+**Existence and uniqueness of the Dickman–de Bruijn function.** There is exactly one function
+$\rho : \mathbb{R} \to \mathbb{R}$ that is a Dickman–de Bruijn function, that is, such that
+$\rho(u) = 0$ for $u < 0$, $0 \le \rho(u) \le 1$ for $u \ge 0$, $\rho$ is continuous on
+$[0, \infty)$, $\rho(u) = 1$ for $0 \le u \le 1$, and for every $u > 1$ the function $\rho$ is
+differentiable at $u$ with $u \rho'(u) + \rho(u - 1) = 0$.
+
+Source: [O. Gorodetsky, *Rigidity of Averages over the Two Largest Prime
+Factors*](https://arxiv.org/abs/2608.05191), which characterizes the unique continuous function on
+the nonnegative reals and specifies its zero extension to negative inputs; Lean packages those
+clauses in `Real.IsDickmanDeBruijn`.
+
+Proves `Wanted` entry `existsUnique_isDickmanDeBruijn`.
+-/
+theorem existsUnique_isDickmanDeBruijn :
+    ∃! ρ : ℝ → ℝ, IsDickmanDeBruijn ρ := by
+  exact ⟨dickRho, dickRho_spec, fun σ hσ => dick_unique σ dickRho hσ dickRho_spec⟩
 
 end Real
 end
