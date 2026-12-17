@@ -9,7 +9,7 @@ Let $\Omega \subseteq \mathbb{R}^d$ be open and connected and $F \in C^3(\Omega)
 
 ## Proof depends on
 
-None.
+- [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 
 ## Expansion
 

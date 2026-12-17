@@ -21,6 +21,7 @@ The proof rests on the sharp capacity estimate of Theorem 3.1 and the representa
 
 - [Representation of mean hitting times by capacities and equilibrium potentials](mean-hitting-time-capacity-equilibrium-potential-representation.md)
 - [Sharp asymptotics of capacities for reversible diffusions](sharp-capacity-asymptotics-reversible-diffusion.md)
+- [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 
 ## Expansion
 
