@@ -6,18 +6,27 @@ This frontier node covers mathematical criteria for nonautonomous tipping in cli
 
 ## Depends on
 
+
 - [Saddle-node bifurcation criterion for smooth 0D energy-balance models](smooth-ebm-saddle-node-bifurcation.md)
 - [Bistability window and hysteresis thresholds of the piecewise-linear 0D EBM](piecewise-linear-ebm-bistability-window-and-hysteresis.md)
 - [Lyapunov potential functional for the 1D diffusive energy-balance model](ebm-potential-functional-and-lyapunov-descent.md)
+- [Fixed-radius tracking of a moving equilibrium](fixed-radius-equilibrium-tracking.md)
+- [Linearly coupled cubic climate tipping elements](linearly-coupled-cubic-tipping-model.md)
 
 ## Proof depends on
 
+
 - [Saddle-node bifurcation criterion for smooth 0D energy-balance models](smooth-ebm-saddle-node-bifurcation.md)
 - [Bistability window and hysteresis thresholds of the piecewise-linear 0D EBM](piecewise-linear-ebm-bistability-window-and-hysteresis.md)
+- [Pullback solution of the moving-equilibrium linear model](linear-pullback-solution.md)
+- [A sufficient tracking bound from past equilibrium drift](linear-tracking-drift-bound.md)
 
 ## Expansion
 
-A complete expansion splits this umbrella node into: (1) formal definition of pullback attractors and quasistatic equilibrium tracking for nonautonomous parameter ramps $Q(rt)$; (2) basin instability as a sufficient condition for rate-induced tipping at critical ramp rate $r_c > 0$ (Ashwin, Wieczorek, Vitolo, and Cox 2012); (3) overshoot safe-return bounds when forcing temporarily exceeds a static fold threshold; and (4) threshold-lowering inequalities for two linearly coupled fold-bifurcating climate subsystems (ice-albedo coupled to overturning or permafrost).
+1. Define pullback attractors and quasistatic equilibrium tracking for general nonautonomous ramps $Q(rt)$. The fixed-radius tracking definition, pullback solution, and sufficient drift bound address only the linear model.
+2. State and prove a sufficient basin-instability condition for rate-induced tipping, including the hypotheses that yield a positive critical ramp rate $r_c$. A fixed-radius bound for avoiding tipping is not a basin-instability criterion.
+3. Establish safe-return bounds for forcing that temporarily exceeds a static fold threshold.
+4. Derive analytic threshold-lowering inequalities for two linearly coupled fold-bifurcating subsystems, including an ice-albedo element coupled to overturning or permafrost. The cubic network equations specify the coupling but do not establish a two-element cascade criterion.
 
 ## Sources
 
