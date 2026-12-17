@@ -30,3 +30,7 @@
 ## Removable singularities
 
 - [Removable singularities on a holomorphic zero set](removable-zero-set/README.md)
+
+## Irreducible germs and plane curve branches
+
+- [Irreducible analytic germs and plane curve branches](irreducible-germs-and-plane-branches/README.md)
