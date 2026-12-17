@@ -17,3 +17,5 @@
 - [Hadamard product of power series](hadamard-product.md)
 - [Pólya–Schoenberg conjecture](hadamard-product-of-convex-is-convex.md)
 - [Ruscheweyh–Sheil-Small proof of the Pólya–Schoenberg conjecture](hadamard-product-of-convex-is-convex-hol.md)
+- [AMR22 Problem6010](amr22-problem6010/README.md)
+- [Hayman Problem685](hayman-problem685/README.md)

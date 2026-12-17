@@ -14,3 +14,7 @@
 - [A left inverse of an injective holomorphic map is holomorphic on its range](range-mem-nhds-and-mdifferentiable-at-of.md)
 - [The range of an injective holomorphic map is open](is-open-range-of-injective.md)
 - [A bijective holomorphic map of one-dimensional complex manifolds is biholomorphic](exists-homeomorph-of-bijective.md)
+
+## Normalized Quartic Composition
+
+- [Normalized Quartic Composition](normalized-quartic-composition/README.md)

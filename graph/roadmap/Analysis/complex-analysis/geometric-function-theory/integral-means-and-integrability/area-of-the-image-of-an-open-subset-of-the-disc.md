@@ -29,4 +29,4 @@ $$
 
 ## Related topics
 
-- [Conformal Derivative Square Integral holds](../../../not-yet-classified/brennan-integrability/conformal-derivative-square-integral-hol.md): a related assertion for maps onto the unit disc, whose image area is fixed.
+- [Conformal Derivative Square Integral holds](brennan-integrability/conformal-derivative-square-integral-hol.md): a related assertion for maps onto the unit disc, whose image area is fixed.

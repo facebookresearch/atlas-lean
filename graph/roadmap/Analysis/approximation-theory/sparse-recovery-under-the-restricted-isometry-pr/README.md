@@ -29,6 +29,7 @@ high probability.
 - [A vector supported on a set $T$ is $|T|$-sparse](hamming-norm-le-card.md)
 - [Restricted isometry implies the restricted nullspace property](restricted-nullspace-of-has-rip.md)
 - [The null-space property under restricted isometry](sum-abs-le-of-mul-vec-eq-zero.md)
+- [Sparse Energy Bound](norm-to-euclidean-lin-le-of-sparse.md)
 
 ## Related topics
 
