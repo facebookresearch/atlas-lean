@@ -12,6 +12,7 @@ public import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.RingTheory.ZMod.UnitsCyclic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
+import MathlibExt.NumberTheory.RepetendTable.DigitDifference
 import MathlibExt.NumberTheory.RepetendTable.LastDigit
 import MathlibExt.NumberTheory.RepetendTable.TwoRowColumns
 import MathlibExt.NumberTheory.RepetendTable.OrderSix
@@ -32,8 +33,9 @@ equal digit sums and digit differences equal up to sign
 (`MetaMathlibExt.repetend_digit_diff_of_columns_eq`), and the digit differences of the two
 rows are known (`MetaMathlibExt.repetend_digit_diffs_of_orderOf_eq_six`). This leaves three
 pairs, which the digits of the row `b` settle: each digit satisfies
-`n * r_j = b * b_j - b_(j+1)`, where `b_j = b ^ j % n` (`digit_mul_eq` below), and the powers
-`b_j` are given by `MetaMathlibExt.pow_mod_eqs_of_orderOf_eq_six`. The digits then satisfy
+`n * r_j = b * b_j - b_(j+1)`, where `b_j = b ^ j % n` (`MetaMathlibExt.repetend_digit_sub_eq`
+with `y = m = 1` and `d = 0`), and the powers `b_j` are given by
+`MetaMathlibExt.pow_mod_eqs_of_orderOf_eq_six`. The digits then satisfy
 `r_1 + r_4 = r_3 = r_2 + r_5`, and the last digit `r_5` is not zero.
 
 ## References
@@ -45,22 +47,6 @@ pairs, which the digits of the row `b` settle: each digit satisfies
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- The repetend digit formula: for natural numbers `n`, `c` and `j`, the digit
-`r = ⌊c ^ (j + 1) / n⌋ mod c` satisfies `n * r = c * (c ^ j mod n) - c ^ (j + 1) mod n`. -/
-private theorem digit_mul_eq (n c j : ℕ) :
-    (n : ℤ) * ((c ^ (j + 1) / n % c : ℕ) : ℤ) =
-      (c : ℤ) * ((c ^ j % n : ℕ) : ℤ) - ((c ^ (j + 1) % n : ℕ) : ℤ) := by
-  have hdigit : c ^ (j + 1) / n % c = c * (c ^ j % n) / n := by
-    rw [← Nat.mod_mul_left_div_self, pow_succ', Nat.mul_mod_mul_left]
-  have hrem : c * (c ^ j % n) % n = c ^ (j + 1) % n := by
-    rw [Nat.mul_mod_mod, pow_succ']
-  have h := Nat.div_add_mod (c * (c ^ j % n)) n
-  rw [hrem, ← hdigit] at h
-  have h' : (n : ℤ) * ((c ^ (j + 1) / n % c : ℕ) : ℤ) + ((c ^ (j + 1) % n : ℕ) : ℤ) =
-      (c : ℤ) * ((c ^ j % n : ℕ) : ℤ) := by
-    exact_mod_cast h
-  linarith
 
 /-- The digits of a row of an order-six repetend table of `t * p ^ k`: if
 `n * X_j = b * c_j - c_(j+1)` for `j = 1, …, 5`, with the powers `c_j = b ^ j % n` of
@@ -283,10 +269,16 @@ public theorem repetend_columns_one_to_four_pairwise_ne (p k t : ℕ) (hp : p.Pr
   have hc5' : ((b ^ (4 + 1) % n : ℕ) : ℤ) = n - b + 1 - H := hc5
   have hc6' : ((b ^ (5 + 1) % n : ℕ) : ℤ) = 1 := hc6
   have hn0 : (n : ℤ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
-  -- The digits of the row `b`.
-  obtain ⟨hX1, hX3, hX4, hX25⟩ := row_digits hn0 (digit_mul_eq n b 1) (digit_mul_eq n b 2)
-    (digit_mul_eq n b 3) (digit_mul_eq n b 4) (digit_mul_eq n b 5) hc1 hc2' hc3' hc4' hc5' hc6'
-    hsq
+  -- The digits of the row `b`, from the digit formula (Lemma 7 with `y = m = 1` and `d = 0`).
+  have hdigit (j : ℕ) : (n : ℤ) * ((b ^ (j + 1) / n % b : ℕ) : ℤ) =
+      (b : ℤ) * ((b ^ j % n : ℕ) : ℤ) - ((b ^ (j + 1) % n : ℕ) : ℤ) := by
+    have h := repetend_digit_sub_eq n b 1 1 0 j (by omega) hbC
+    simp only [mul_one, one_mul, mul_zero, pow_zero, pow_one, zero_add, Nat.mod_eq_of_lt hbn,
+      Nat.div_eq_of_lt hbn, Nat.zero_mod, Nat.mod_eq_of_lt hn, Nat.cast_zero, sub_zero,
+      Nat.cast_one] at h
+    linarith
+  obtain ⟨hX1, hX3, hX4, hX25⟩ := row_digits hn0 (hdigit 1) (hdigit 2) (hdigit 3) (hdigit 4)
+    (hdigit 5) hc1 hc2' hc3' hc4' hc5' hc6' hsq
   have hX5 : X 5 ≠ 0 := by
     have hlast : b ^ (5 + 1) / n % b ≠ 0 := by
       simpa only [hbO] using repetend_last_digit_ne_zero n b (by omega) hb2 hbC
