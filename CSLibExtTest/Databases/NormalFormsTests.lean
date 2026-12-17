@@ -23,6 +23,8 @@ Attributes `A, B, C = 0, 1, 2`, values natural numbers.
 * `F = {AB → C, C → A}`: the scheme `ABC` is not in BCNF (`C → A`); the BCNF decomposition is
   `{AC, BC}`, both in BCNF, lossless, and (as is well known for this example) not
   dependency-preserving.
+* A scheme with at most two attributes is in BCNF when no attribute is constant; for
+  `∅ → B` the scheme `AB` is not in BCNF.
 * Synthesis from `F` with the candidate key `BC` is lossless and dependency-preserving.
 * For `G = {A → B, C → D}`, the dependency schemes `AB, CD` alone are lossy, and the synthesized
   decomposition with the key scheme `AC` is lossless.
@@ -80,6 +82,20 @@ def F : Finset (FD (Fin 3)) := {⟨{0, 1}, {2}⟩, ⟨{2}, {0}⟩}
 example : ¬ IsBCNF F Finset.univ := by decide
 
 example : IsBCNF F {0, 2} ∧ IsBCNF F {1, 2} := by decide
+
+-- Two-attribute schemes are in BCNF when no attribute is constant.
+example : IsBCNF F {0, 2} := isBCNF_of_card_le_two (by decide) (by decide)
+
+example {G : Finset (FD (Fin 3))} {a b : Fin 3} (hG : ∀ c, ¬ Derives G ⟨∅, {c}⟩) :
+    IsBCNF G {a, b} :=
+  isBCNF_of_card_le_two Finset.card_le_two fun c _ => hG c
+
+/-- `∅ → B`: the attribute `B` is constant. -/
+def Fconst : Finset (FD (Fin 3)) := {⟨∅, {1}⟩}
+
+-- Without the hypothesis the two-attribute statement fails: `∅ → B` is nontrivial in `AB` and
+-- `∅` is not a superkey of `AB`.
+example : ¬ IsBCNF Fconst {0, 1} := by decide
 
 #guard bcnfDecomposition F (List.finRange 3) Finset.univ == [{0, 2}, {1, 2}]
 

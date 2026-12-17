@@ -29,7 +29,9 @@ its projections onto the schemes (`joinProjections`).
   (`SatisfiesOn`, the projection of `F⁺` onto `S`).
 * **Boyce–Codd normal form**: `IsBCNF F S` says every nontrivial dependency `X → Y` derivable from
   `F` with `X, Y ⊆ S` has `X` a superkey of `S`; `isBCNF_iff` reduces it to the absence of a
-  violating `X ⊆ S`, which makes it decidable. `bcnfDecomposition F l S` is the BCNF decomposition
+  violating `X ⊆ S`, which makes it decidable. `isBCNF_of_card_le_two`: a scheme with at most two
+  attributes, none of them derivable from the empty set, is in BCNF.
+  `bcnfDecomposition F l S` is the BCNF decomposition
   algorithm: while a scheme has a violation `X` (found by enumerating the subsets of the attributes
   listed in `l`), split it into `X⁺ ∩ S` and `S \ (X⁺ \ X)`.
   `bcnfDecomposition_lossless`: the decomposition is lossless, by Heath's theorem at every split;
@@ -417,6 +419,34 @@ theorem isBCNF_iff {F : Finset (FD A)} {S : Finset A} :
 
 instance (F : Finset (FD A)) (S : Finset A) : Decidable (IsBCNF F S) :=
   decidable_of_iff _ isBCNF_iff.symm
+
+omit [Fintype A] in
+/-- **Schemes with at most two attributes are in BCNF.** Let $F$ be a finite set of functional
+dependencies and $S$ a scheme with at most two attributes such that $F$ derives
+$\emptyset \to \{a\}$ for no attribute $a \in S$ (no attribute of $S$ is constant under $F$). Then
+$S$ is in Boyce–Codd normal form for $F$.
+
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 11.13; the formulation,
+with its hypothesis on constant attributes, is derived here. -/
+theorem isBCNF_of_card_le_two {F : Finset (FD A)} {S : Finset A} (hS : S.card ≤ 2)
+    (h : ∀ a ∈ S, ¬ Derives F ⟨∅, {a}⟩) : IsBCNF F S := by
+  intro X hXS Y hYS hXY
+  by_cases hYX : Y ⊆ X
+  · exact Or.inl hYX
+  right
+  obtain ⟨b, hbY, hbX⟩ := Finset.not_subset.mp hYX
+  have hXb : Derives F ⟨X, {b}⟩ := hXY.decompose (Finset.singleton_subset_iff.mpr hbY)
+  rcases Finset.eq_empty_or_nonempty X with rfl | ⟨a, haX⟩
+  · exact absurd hXb (h b (hYS hbY))
+  have hab : a ≠ b := fun e => hbX (e ▸ haX)
+  have hSab : S = {a, b} := (Finset.eq_of_subset_of_card_le
+    (Finset.insert_subset_iff.mpr ⟨hXS haX, Finset.singleton_subset_iff.mpr (hYS hbY)⟩)
+    (by rw [Finset.card_pair hab]; exact hS)).symm
+  refine hXb.union_left.decompose fun c hc => ?_
+  rw [hSab, Finset.mem_insert, Finset.mem_singleton] at hc
+  rcases hc with rfl | rfl
+  · exact Finset.mem_union_left _ haX
+  · exact Finset.mem_union_right _ (Finset.mem_singleton_self _)
 
 /-- **Candidate BCNF violations.** Given a list $l$ of attributes and a set $S$ of attributes, the
 candidate violations of BCNF in $S$ are all subsets of the set of attributes that occur in $l$ and
