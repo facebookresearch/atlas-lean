@@ -16,16 +16,20 @@ once, not once per Fermat-test base.
 
 ## Proof depends on
 
-- [Convergence for odd base-2 pseudoprimes](odd-pseudoprime-reciprocal-sum.md), sufficient for qualitative convergence after proving the subset relation.
+- [Carmichael numbers by the coprime-base Fermat congruence](pseudoprime-carmichael-reciprocal-sums-proof/carmichael-iff-coprime-fermat-congruence.md)
+- [Carmichael numbers up to $10^{21}$](pseudoprime-carmichael-reciprocal-sums-proof/carmichael-reciprocal-sum-small-range.md)
+- [Carmichael numbers between $10^{21}$ and $e^{100}$](pseudoprime-carmichael-reciprocal-sums-proof/carmichael-reciprocal-sum-middle-range.md)
+- [Carmichael numbers beyond $e^{100}$](pseudoprime-carmichael-reciprocal-sums-proof/carmichael-reciprocal-sum-large-range.md)
 
-## Expansion
+The set $\mathcal C$ is the set of Carmichael numbers, by the first linked page. Bayless and Kinlaw add
+the three ranges: $0.0047188 + 17.5412697 + 10.326409 < 27.8724 < 28$ (Theorem 13, p. 14). The series
+converges since its terms are positive and its partial sums are bounded.
+
+## Remarks
 
 Connect the existing Carmichael predicate to this coprime-base formulation,
 and show that Carmichael numbers are odd and are base-2 pseudoprimes.
 Subset comparison proves convergence but only inherits the bound $33$.
-For the sharper bound $28$, expand the Carmichael-specific estimates of
-Bayless–Kinlaw and their explicit tail control. Link those prerequisites
-before exposing the numerical bound as a proof task.
 
 ## Sources
 

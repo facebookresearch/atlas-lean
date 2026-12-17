@@ -18,9 +18,14 @@ pseudoprimes defined by $2^n\equiv2\pmod n$.
 
 ## Proof depends on
 
-The counting estimate and explicit tail bounds are specified under Expansion.
+- [Base-2 pseudoprimes up to $10^{19}$](pseudoprime-carmichael-reciprocal-sums-proof/pseudoprime-reciprocal-sum-small-range.md)
+- [Base-2 pseudoprimes between $10^{19}$ and $e^{100}$](pseudoprime-carmichael-reciprocal-sums-proof/pseudoprime-reciprocal-sum-middle-range.md)
+- [Base-2 pseudoprimes beyond $e^{100}$](pseudoprime-carmichael-reciprocal-sums-proof/pseudoprime-reciprocal-sum-large-range.md)
 
-## Expansion
+Bayless and Kinlaw add the three ranges: $0.0152612 + 20.369621 + 12.5915827 < 32.9765 < 33$ (Theorem 12,
+p. 11). The series converges since its terms are positive and its partial sums are bounded.
+
+## Remarks
 
 Reuse Mathlib's `Nat.FermatPsp n 2` predicate and add the base-2 pseudoprime
 counting estimate sufficient for partial summation. Separate the qualitative
