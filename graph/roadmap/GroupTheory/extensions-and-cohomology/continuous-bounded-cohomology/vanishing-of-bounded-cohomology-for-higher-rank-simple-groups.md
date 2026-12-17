@@ -10,17 +10,26 @@ $$
 
 ## Depends on
 
+
 - [Banach G-module and coefficient module](banach-g-module-and-coefficient-module.md)
 - [Continuous bounded cohomology of a locally compact group](continuous-bounded-cohomology-of-locally-compact-groups.md)
+- [Semi-separable coefficient module](semi-separable-coefficient-module.md)
 
 ## Proof depends on
 
+
 - [Burger-Monod computation of continuous bounded cohomology via amenable spaces](burger-monod-amenable-space-resolution-theorem.md)
 - [Furstenberg boundary G/P of a semisimple Lie group is a G-boundary](parabolic-quotient-is-a-strong-boundary.md)
+- [Topology and sufficient orientation of the spherical Tits building](topologized-spherical-tits-building.md)
+- [Closed range of the final measurable building coboundary](closed-range-of-building-coboundary.md)
+- [Finite exact-sequence criterion for bounded-cohomology vanishing](exact-sequence-vanishing-criterion.md)
 
 ## Expansion
 
-Split out: (1) the spherical Tits building $\mathcal{T}$ of $\mathbf{G}(k)$ as a sufficiently oriented topologized complex and Solomon–Tits acyclicity below the top degree $r - 1$ (Monod Crelle Section 2, Theorem 2.7); (2) lifting exactness to $L^\infty_{\mathrm{w}^*}(\mathcal{T}^{(p)}; V)$ via closed-range open mapping on $L^1$-preduals (Monod Crelle Theorem 3.9); (3) the Mautner phenomenon and Howe–Moore ergodicity on maximal parabolic quotients for semi-separable modules (Monod Crelle Proposition 3.15); and (4) the spectral-sequence / exact-sequence degree doubling from $r$ to $2r$ (Monod Crelle Theorem 1.1).
+1. The topology and sufficient orientation of the spherical Tits building are specified. The continuous Solomon–Tits calculation remains: prove exactness in augmented degrees below the top degree $r-1$ using the relative cohomology sequence, excision, and the intermediate Bruhat filtration steps (Section 2.B, Theorem 2.7, Lemmas 2.4–2.5, and Proposition 2.9).
+2. The final measurable coboundary has closed range. The remaining part of Theorem 3.9 is to transfer augmented exactness from continuous cochains to the weak-star measurable, essentially bounded cochains using continuous vectors (Proposition 3.5 and Corollary 3.7). Closed range of the final map does not assert surjectivity onto the top cochain space.
+3. Semi-separability is defined. The fixed-vector implication for the split tori associated with parabolics (Proposition 3.15) and its use for maximal-parabolic quotients remain to be isolated, with any Howe–Moore ergodicity input justified separately from the Mautner fixed-vector argument.
+4. Proposition 3.2 supplies the finite exact-sequence criterion. The degree-doubling step remains: build the sequence from the two opposite copies under the diagonal action and verify the required cohomology vanishings through total degree $2r-1$ (Section 1.F and Section 4.A, proof of Theorem 1.2(i), which implies Theorem 1.1).
 
 ## Sources
 
