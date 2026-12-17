@@ -24,18 +24,19 @@ determinant is always zero when there is no perfect matching, and zero with prob
 
 namespace Cslib.Algorithms.Lean.Matrix
 
-/-- **Edmonds' theorem and the randomized bipartite matching test.** Let $G$ be a bipartite
-graph whose left and right vertex sets are both indexed by $\{1, \dots, n\}$ (here `Fin n`, with
-`adj i j` meaning that $ij$ is an edge), and let $E_G$ be its Edmonds matrix over
-$\mathbb{Z}[x_{ij}]$, with $(E_G)_{ij} = x_{ij}$ if $ij$ is an edge and $0$ otherwise. A perfect
-matching of $G$ pairs every right vertex $j$ with a left vertex $\sigma(j)$ by a permutation
-$\sigma$ using only edges. Then $\det E_G \ne 0$ as a polynomial if and only if $G$ has a
-perfect matching. Consequently, if the variables are replaced by values drawn independently and
-uniformly from a finite subset $T$ of an integral domain (for example a field or $\mathbb{Z}$),
-then: if $G$ has no perfect matching the determinant is always $0$; if $G$ has one, the
-determinant is $0$ with probability at most $n/|T|$. The probability is
-`edmondsSingularFraction adj T`, the fraction of substitutions in $T^{n^2}$ at which the
-determinant vanishes; for empty $T$ it is $0$ and the bound holds trivially.
+/-- **Edmonds' theorem and the randomized bipartite matching test.** Let $G$ be a bipartite graph
+whose left and right vertex sets are both indexed by $\{0, \dots, n-1\}$, given by a relation that
+says which pairs $ij$, with $i$ on the left and $j$ on the right, are edges, and let $E_G$ be its
+Edmonds matrix over $\mathbb{Z}[x_{ij}]$, with $(E_G)_{ij} = x_{ij}$ if $ij$ is an edge and $0$
+otherwise. A perfect matching of $G$ pairs every right vertex $j$ with a left vertex $\sigma(j)$ by
+a permutation $\sigma$ of $\{0, \dots, n-1\}$ using only edges. Then $\det E_G \ne 0$ as a
+polynomial if and only if $G$ has a perfect matching. Consequently, for an integral domain $R$ (for
+example a field or $\mathbb{Z}$): if $G$ has no perfect matching, the determinant is $0$ for every
+assignment of values in $R$ to the variables; and if $G$ has one, then for a finite subset $T$ of
+$R$ the fraction of substitutions in $T^{n^2}$ at which the determinant vanishes is at most $n/|T|$
+(for empty $T$ the fraction is $0$ and the bound holds trivially).
+
+
 
 Source: J. Edmonds, "Systems of Distinct Representatives and Linear Algebra", Journal of
 Research of the National Bureau of Standards, Section B 71B(4), 1967; J. T. Schwartz, "Fast
