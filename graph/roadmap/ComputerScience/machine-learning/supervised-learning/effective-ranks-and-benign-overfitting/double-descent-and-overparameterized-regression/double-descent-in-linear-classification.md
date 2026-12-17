@@ -28,18 +28,21 @@ Consider binary linear classification in $\mathbb{R}^d$ with $n$ i.i.d. Gaussian
 
 ## Proof depends on
 
+
 - [Effective rank $r_k$](../eff-rank.md)
 - [Effective rank $R_k$](../eff-rank-large.md)
 - [Benign overfitting of minimum-norm interpolation in linear regression](../benign-overfitting-of-minimum-norm-interpolation-in-linear-r.md)
 - [Minimum-norm ridgeless linear regression estimator](minimum-norm-interpolating-linear-estimator.md)
+- [A positive dual certificate for hard-margin SVM interpolation](hard-margin-svm-interpolation-kkt.md)
+- [A uniform sign bound for a perturbed scalar Gram matrix](inverse-gram-uniform-sign-bound.md)
+- [Squared prediction error for a one-sparse Gaussian signal](one-sparse-gaussian-regression-risk.md)
+- [Sign disagreement probability for a one-sparse Gaussian signal](one-sparse-gaussian-classification-risk.md)
 
 ## Expansion
 
-A complete expansion formalizes Theorems 11 and 13 of Muthukumar et al. (2021):
-
-1. **Deterministic KKT equivalence lemma.** Prove that whenever $X$ has full row rank and every coordinate of $D_y (X X^\top)^{-1} y$ is strictly positive (where $D_y = \operatorname{diag}(y)$), $\hat{w}_{2,\mathrm{binary}} = X^\top (X X^\top)^{-1} y$ satisfies the primal and dual KKT conditions of hard-margin SVM, hence $\hat{w}_{\mathrm{SVM}} = \hat{w}_{2,\mathrm{binary}}$.
-2. **Probabilistic support-vector proliferation (Theorem 11).** Bound the off-diagonal fluctuation of $(X X^\top)^{-1}$ for Gaussian designs under Condition (11) to prove positivity of all $n$ dual coordinates with probability at least $1 - 2 / n$.
-3. **Bi-level classification vs. regression risk separation (Theorem 13).** Compute the survival and contamination terms of the real-response and binary-label interpolators under the $(p, q, r)$ bi-level covariance in the $1$-sparse model to establish $\mathcal{R} \to 1$ with $\mathcal{C} \to 0$ on $(1 - r) < q < (1 - r) + (p - 1) / 2$ (and $\mathcal{C} \to 1/2$ above that threshold).
+1. **Deterministic equivalence.** The [KKT criterion](hard-margin-svm-interpolation-kkt.md) gives equality of the hard-margin SVM and the minimum-norm binary-label interpolator when all signed inverse-Gram coordinates are positive.
+2. **Support-vector proliferation (Theorem 11).** Under condition (11), establish the Gaussian Gram-matrix concentration from Lemma 20, including the sample-size range of the stated probability guarantee. The [uniform sign bound](inverse-gram-uniform-sign-bound.md) converts the operator-norm and minimum-eigenvalue estimates into strict positivity for all coordinates and all label vectors at once. Under condition (12), separately justify the inverse-Wishart quadratic-form bounds and the positivity argument for a fixed label vector independent of the features.
+3. **Bi-level risk separation (Theorem 13).** The [squared-loss identity](one-sparse-gaussian-regression-risk.md) and [classification-error identity](one-sparse-gaussian-classification-risk.md) reduce the risks to survival and contamination. Establish and specialize the Appendix D bounds as in Appendix E, for both the real-response and binary-label interpolators in the one-sparse bi-level model. Derive convergence in probability to $(0,0)$ below $1-r$, to $(1,0)$ between $1-r$ and $(1-r)+(p-1)/2$, and to $(1,1/2)$ above the second threshold through $q=p-r$. The stated endpoint $q=0$ requires separate justification: the displayed covariance has zero variance outside the favored block there, and Definition 5 excludes that endpoint. Neither threshold equality is asserted.
 
 ## Sources
 
