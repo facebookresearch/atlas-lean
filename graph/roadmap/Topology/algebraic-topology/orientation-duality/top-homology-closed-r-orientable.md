@@ -4,9 +4,10 @@ Let $R$ be a commutative ring with identity and let $M$ be a closed connected $n
 
 ## Expansion
 
-- Prove that the sections of $M_R\to M$ form an $R$-module $\Gamma_R(M)$ under pointwise addition and scalar multiplication in the fibres $H_n(M,M\setminus\{x\};R)$ (Hatcher, 2002, §3.3, proof of Theorem 3.26, p. 236).
-- Prove that for every $\alpha\in H_n(M;R)$ the map $x\mapsto j_x(\alpha)$ is a section of $M_R\to M$, because $j_x$ factors through $H_n(M,M\setminus B;R)$ for every open ball $B$ containing $x$, and that $\alpha\mapsto(x\mapsto j_x(\alpha))$ is an $R$-module homomorphism $H_n(M;R)\to\Gamma_R(M)$ (Hatcher, 2002, §3.3, discussion after Theorem 3.26 and proof of Theorem 3.26, p. 236).
-- Prove that the homomorphism $H_n(M;R)\to\Gamma_R(M)$ is bijective, taking $A=M$, which is compact ([For a compact subset $A$ of a topological $n$-manifold $M$ and a commutative ring $R$: $H_i(M, M - A; R) = 0$ for $i > n$, and a section of $M_R \to M$ determines a unique class in $H_n(M, M - A; R)$ restricting to it at each point of $A$](manifold-homology-relative-compact-set.md)).
+- Prove that the sections of $M_R\to M$ form an $R$-module $\Gamma_R(M)$ under pointwise addition and scalar multiplication in the fibres $H_n(M,M\setminus\{x\};R)$ (stated without proof in Hatcher, 2002, §3.3, proof of Theorem 3.26, p. 236).
+- Prove that for every $\alpha\in H_n(M;R)$ the map $x\mapsto j_x(\alpha)$ is a section of $M_R\to M$ (stated without proof in Hatcher, 2002, §3.3, discussion after Theorem 3.26, p. 236).
+- Prove that $\alpha\mapsto(x\mapsto j_x(\alpha))$ is an $R$-module homomorphism $H_n(M;R)\to\Gamma_R(M)$ (stated without proof in Hatcher, 2002, §3.3, proof of Theorem 3.26, p. 236).
+- Prove that the homomorphism $H_n(M;R)\to\Gamma_R(M)$ is bijective ([For a compact subset $A$ of a topological $n$-manifold $M$ and a commutative ring $R$: $H_i(M, M - A; R) = 0$ for $i > n$, and a section of $M_R \to M$ determines a unique class in $H_n(M, M - A; R)$ restricting to it at each point of $A$](manifold-homology-relative-compact-set.md)).
 - Prove that, $M$ being connected, two sections of $M_R\to M$ that agree at one point agree everywhere (stated without proof in Hatcher, 2002, §3.3, proof of Theorem 3.26, p. 236).
 - Prove that if $x\mapsto\mu_x$ is an $R$-orientation of $M$, then for every $c\in R$ the map $y\mapsto c\,\mu_y$ is a section of $M_R\to M$, and every element of $H_n(M,M\setminus\{x\};R)$ is $c\,\mu_x$ for some $c\in R$ (stated without proof in Hatcher, 2002, §3.3, structure of $M_R$ and proof of Theorem 3.26, pp. 235–236).
 
