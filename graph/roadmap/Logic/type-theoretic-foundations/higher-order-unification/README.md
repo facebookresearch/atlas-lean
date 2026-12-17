@@ -26,3 +26,6 @@ Unification of simply typed λ-terms up to β-conversion, graded by the order of
 - [Second-order interpolation equations](second-order-interpolation-equation.md)
 - [Packing an interpolation system into one function variable](one-variable-interpolation-packing.md)
 - [One-variable interpolation packing preserves solvability](interpolation-packing-preserves-solvability.md)
+- [Renaming constants preserves the paired ground reductions](labelled-rewrite-equivalence.md)
+- [Decomposition of the packed rigid reachability constraint](packed-constraint-decomposition.md)
+- [The packed constraint is solvable exactly when the paired reductions exist](packed-constraint-solvability.md)
