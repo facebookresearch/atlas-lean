@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryDivisor
-import MathlibExt.NumberTheory.ArithmeticFunction.UnitaryConvolution
 import MathlibExt.NumberTheory.PrimitivePrimeDivisorPowAddOne
 import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryDivisorPrimePow
 
@@ -33,14 +32,6 @@ The paper's `σ**(n)` is `MetaMathlibExt.sigmaBiunitary n`.
 -/
 
 namespace MetaMathlibExt
-
-open Finset
-
-namespace exists_prime_ge_five_dvd_sigmaBiunitary_prime_pow
-
-end exists_prime_ge_five_dvd_sigmaBiunitary_prime_pow
-
-open exists_prime_ge_five_dvd_sigmaBiunitary_prime_pow
 
 /-- **Prime factors at least $5$ of biunitary divisor sums of prime powers.** For every prime $p$
 and every integer $g \ge 2$ with $(p, g) \ne (2, 4)$, the biunitary divisor sum $\sigma^{**}(p^g)$

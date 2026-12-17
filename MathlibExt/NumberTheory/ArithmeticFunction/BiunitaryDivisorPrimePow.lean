@@ -14,9 +14,10 @@ import MathlibExt.NumberTheory.ArithmeticFunction.UnitaryConvolution
 /-!
 # Biunitary divisors of a prime power
 
-The biunitary divisors of `p ^ g` are the powers `p ^ i` with `i ≤ g` and `2 * i ≠ g`
-(`sigmaBiunitary_prime_pow_eq_sum`). Pairing the lower half of the exponents with the upper half
-shows that `p ^ (g / 2 + 1) + 1` divides their sum (`pow_add_one_dvd_sigmaBiunitary_prime_pow`).
+For a prime `p` and `0 < g`, the biunitary divisors of `p ^ g` are the powers `p ^ i` with `i ≤ g`
+and `2 * i ≠ g`, so their sum is the sum of those powers (`sigmaBiunitary_prime_pow_eq_sum`).
+Pairing the lower half of the exponents with the upper half shows that `p ^ (g / 2 + 1) + 1`
+divides their sum (`pow_add_one_dvd_sigmaBiunitary_prime_pow`).
 -/
 
 @[expose] public section
@@ -49,8 +50,8 @@ private theorem biunitary_pow_iff {p g i : ℕ} (hp : p.Prime) (hg : 0 < g) (hi 
     have he := Nat.pow_right_injective hp.two_le (h.symm.trans h')
     omega
 
-/-- The sum of the biunitary divisors of `p ^ g`: every power up to `p ^ g` except the middle
-one. -/
+/-- For a prime `p` and `0 < g`, the sum of the biunitary divisors of `p ^ g` is the sum of the
+`p ^ i` with `i ≤ g` and `2 * i ≠ g` (all of them when `g` is odd). -/
 theorem sigmaBiunitary_prime_pow_eq_sum {p g : ℕ} (hp : p.Prime) (hg : 0 < g) :
     sigmaBiunitary (p ^ g) = ∑ i ∈ range (g + 1), if 2 * i = g then 0 else p ^ i := by
   rw [sigmaBiunitary, biunitaryDivisors, sum_filter, Nat.sum_divisors_prime_pow hp]
@@ -58,8 +59,9 @@ theorem sigmaBiunitary_prime_pow_eq_sum {p g : ℕ} (hp : p.Prime) (hg : 0 < g) 
   intro i hi
   simp [biunitary_pow_iff hp hg (Nat.le_of_lt_succ (mem_range.mp hi)), ite_not]
 
-/-- `p ^ (g / 2 + 1) + 1` divides the sum of the biunitary divisors of `p ^ g`: pair the lower
-block of exponents with its translate, skipping the middle exponent when `g` is even. -/
+/-- For a prime `p` and `0 < g`, `p ^ (g / 2 + 1) + 1` divides the sum of the biunitary divisors
+of `p ^ g`: pair the lower block of exponents with its translate, skipping the middle exponent
+when `g` is even. -/
 theorem pow_add_one_dvd_sigmaBiunitary_prime_pow {p : ℕ} (hp : p.Prime) (g : ℕ) (hg : 0 < g) :
     p ^ (g / 2 + 1) + 1 ∣ sigmaBiunitary (p ^ g) := by
   let n := g / 2 + 1
