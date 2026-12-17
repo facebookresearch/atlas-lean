@@ -61,7 +61,7 @@ private theorem succ_le_two_pow (q : ℕ) : q + 1 ≤ 2 ^ q := by
       _ = 2 ^ (q + 1) := by rw [pow_succ']
 
 /-- Elementary exponential-vs-polynomial bound used in Lemma 4. -/
-private theorem nat_le_of_two_pow_le_mul_pow {a d k n : ℕ}
+theorem nat_le_of_two_pow_le_mul_pow {a d k n : ℕ}
     (h : 2 ^ n ≤ 2 ^ a * (d * n + 1) ^ k) :
     n ≤ 2 * (a + 2 * k * (d + 1) * k) := by
   by_cases hk : k = 0

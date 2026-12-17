@@ -57,6 +57,8 @@ namespace WeightedFieldGhost
 
 open StatMech.Ising
 open StatMech.Sharpness.FieldGhostDict
+open StatMech.Sharpness.HcovAssembly (even_card_singleton_symmDiff_singleton
+  odd_card_singleton_symmDiff_pair)
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -439,45 +441,6 @@ noncomputable def weightedFieldDelta (β h : ℝ) (J : Sym2 V -> ℝ)
   sourcePairDisconnSum (withGhost G) β (ghostCoupling h β J)
     (hcaFieldSource o z) ∅ (some o) none
 
-omit [Fintype V] in
-private lemma odd_source_card (o x y : V) (hxy : x ≠ y) :
-    Odd ((({o} : Finset V) ∆ {x, y}).card) := by
-  by_cases hox : o = x
-  · subst x
-    have heq : ({o} : Finset V) ∆ {o, y} = {y} := by
-      ext z
-      simp only [Finset.mem_symmDiff, Finset.mem_singleton, Finset.mem_insert]
-      aesop
-    rw [heq]
-    simp
-  · by_cases hoy : o = y
-    · subst y
-      have heq : ({o} : Finset V) ∆ {x, o} = {x} := by
-        ext z
-        simp only [Finset.mem_symmDiff, Finset.mem_singleton, Finset.mem_insert]
-        aesop
-      rw [heq]
-      simp
-    · have heq : ({o} : Finset V) ∆ {x, y} = {o, x, y} := by
-        ext z
-        simp only [Finset.mem_symmDiff, Finset.mem_singleton, Finset.mem_insert]
-        aesop
-      rw [heq, Finset.card_insert_of_notMem (by simp [hox, hoy]),
-        Finset.card_insert_of_notMem (by simp [hxy]), Finset.card_singleton]
-      decide
-
-private lemma even_field_source_card (o z : V) :
-    Even ((({o} : Finset V) ∆ {z}).card) := by
-  by_cases hoz : o = z
-  · subst z
-    simp
-  · have heq : ({o} : Finset V) ∆ {z} = {o, z} := by
-      ext x
-      simp only [Finset.mem_symmDiff, Finset.mem_singleton, Finset.mem_insert]
-      aesop
-    rw [heq, Finset.card_insert_of_notMem (by simp [hoz]), Finset.card_singleton]
-    decide
-
 lemma weightedBond_covariance_sourcePair (β h : ℝ) (J : Sym2 V -> ℝ)
     (o x y : V) (hxy : x ≠ y) :
     (currentSum (withGhost G) β (ghostCoupling h β J) ∅) ^ 2 *
@@ -487,7 +450,7 @@ lemma weightedBond_covariance_sourcePair (β h : ℝ) (J : Sym2 V -> ℝ)
       weightedBondDelta G β h J o s(x, y) := by
   let S : Finset V := ({o} : Finset V) ∆ {x, y}
   let A : Finset (Option V) := insert none (S.map someEmb)
-  have hSodd : Odd S.card := odd_source_card o x y hxy
+  have hSodd : Odd S.card := odd_card_singleton_symmDiff_pair o x y hxy
   have hpair : Even (({x, y} : Finset V).card) := by
     rw [Finset.card_insert_of_notMem (by simp [hxy]), Finset.card_singleton]
     decide
@@ -536,7 +499,7 @@ lemma weightedField_covariance_sourcePair (β h : ℝ) (J : Sym2 V -> ℝ)
       weightedFieldDelta G β h J o z := by
   let S : Finset V := ({o} : Finset V) ∆ {z}
   let A : Finset (Option V) := S.map someEmb
-  have hSeven : Even S.card := even_field_source_card o z
+  have hSeven : Even S.card := even_card_singleton_symmDiff_singleton o z
   have hzodd : Odd (({z} : Finset V).card) := by simp
   have hood : Odd (({o} : Finset V).card) := by simp
   have hrepS := weightedExpectation_eq_currentRatio_even G β h J S hSeven

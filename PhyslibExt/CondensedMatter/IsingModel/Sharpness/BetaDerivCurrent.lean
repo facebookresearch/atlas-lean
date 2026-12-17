@@ -284,7 +284,9 @@ noncomputable def hcaFieldDelta (β h : ℝ) (o z : V) : ℝ :=
     (hcaFieldSource o z) ∅ (some o) none
 
 omit [Fintype V] in
-private lemma odd_card_singleton_symmDiff_pair (o x y : V) (hxy : x ≠ y) :
+/-- The symmetric difference of a singleton `{o}` and a pair `{x, y}` of distinct points has odd
+cardinality. -/
+theorem odd_card_singleton_symmDiff_pair (o x y : V) (hxy : x ≠ y) :
     Odd ((({o} : Finset V) ∆ {x, y}).card) := by
   classical
   by_cases hox : o = x
@@ -311,7 +313,8 @@ private lemma odd_card_singleton_symmDiff_pair (o x y : V) (hxy : x ≠ y) :
         Finset.card_insert_of_notMem (by simp [hxy]), Finset.card_singleton]
       decide
 
-private lemma even_card_singleton_symmDiff_singleton (o z : V) :
+/-- The symmetric difference of two singletons has even cardinality. -/
+theorem even_card_singleton_symmDiff_singleton (o z : V) :
     Even ((({o} : Finset V) ∆ {z}).card) := by
   classical
   by_cases hoz : o = z
