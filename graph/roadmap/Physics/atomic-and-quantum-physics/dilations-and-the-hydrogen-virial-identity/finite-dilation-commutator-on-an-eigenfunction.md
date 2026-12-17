@@ -15,10 +15,7 @@ Only the finite dilation $U(s)$ is applied to the eigenfunction: no assumption t
 
 - [Dilation of the free Laplacian on its Sobolev domain](free-scaling-on-the-sobolev-domain.md): the free domain is invariant under every dilation.
 - [The unitary dilation group and its generator](the-unitary-dilation-group-and-its-generator.md): $U(-s)=U(s)^*$; symmetry of $H$ on $D(H)$ makes an eigenvalue real, so the two eigenvalue terms in (10.11) cancel.
-
-## Expansion
-
-Attach symmetry of the free operator on its stated domain (Theorem 7.17, p. 198), so that symmetry of the sum allows $H$ to pass between the two arguments in (10.11), p. 259.
+- [Self-adjointness of the free Laplacian](../../../Analysis/operator-theory/integral-and-multiplication/free-laplacian/self-adjointness-of-the-free-laplacian.md): $H_0$ is symmetric on its domain, so $H$ is symmetric on $D(H)$.
 
 ## Sources
 
