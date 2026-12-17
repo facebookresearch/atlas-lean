@@ -62,3 +62,18 @@ example : betaRatio (Real.pi / 3) = 4 / 5 := by
 example : Real.arccos (-(1 / 3 : ℝ)) ∉ betaDomain := by
   intro h
   exact (lt_irrefl _) h.2
+
+/-- Attainment and strict lower bound for `beta`. -/
+example : IsLeast (betaRatio '' betaDomain) beta ∧ (0.79607 : ℝ) < beta :=
+  isLeast_beta_and_lt
+
+/-- The sign characterization at a cut arc and at an uncut arc. -/
+example : arcScore ((1 : ℝ) * 1) (1 * -1) (1 * -1) = 1 :=
+  (arcScore_sign_eq_one_iff 1 1 (-1) (Or.inl rfl) (Or.inl rfl) (Or.inr rfl)).2 ⟨rfl, by norm_num⟩
+
+example : arcScore ((1 : ℝ) * 1) (1 * 1) (1 * 1) ≠ 1 := fun h =>
+  ((arcScore_sign_eq_one_iff 1 1 1 (Or.inl rfl) (Or.inl rfl) (Or.inl rfl)).1 h).2 rfl
+
+/-- A family of zero vectors is not a solution of the relaxation: its vectors are not unit. -/
+example (w : Bool → Bool → ℝ≥0) : ¬ IsRelaxationSolution (E := ℝ) w (fun _ => 0) := fun h => by
+  simpa using h.1 none

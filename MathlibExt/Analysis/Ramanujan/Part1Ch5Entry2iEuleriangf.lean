@@ -115,76 +115,41 @@ private theorem neg_one_sub_pow (i j : ℕ) (h : j ≤ i) :
     _ = ((-1 : ℝ) ^ (i - j) * (-1) ^ j) * (-1) ^ j := by ring
     _ = (-1) ^ i * (-1) ^ j := by rw [h2]
 
+/-- For `p ≤ 2 * n`, writing `choose (2 * n) p = (2 * n)! / (p! * (2 * n - p)!)`,
+`((-1) ^ n * (n!) ^ 2 / (2 * n)!) * choose (2 * n) p * (-1) ^ (2 * n - p)` equals
+`(-1) ^ n * (-1) ^ (2 * n - p) * (n!) ^ 2 / (p! * (2 * n - p)!)`. -/
+private theorem scalar_match_eq_signed_factorial_ratio (n p : ℕ) (hp : p ≤ 2 * n) :
+    ((-1 : ℝ) ^ n * ((n.factorial : ℝ) ^ 2) / ((2 * n).factorial : ℝ)) *
+      ((2 * n).choose p : ℝ) * (-1 : ℝ) ^ (2 * n - p) =
+      (-1 : ℝ) ^ n * (-1 : ℝ) ^ (2 * n - p) * ((n.factorial : ℝ) ^ 2) /
+        ((p.factorial : ℝ) * ((2 * n - p).factorial : ℝ)) := by
+  rw [Nat.cast_choose ℝ hp]
+  field_simp
+
 private theorem scalar_match_upper (n k : ℕ) (hk : k ≤ n) :
     ((-1 : ℝ) ^ n * ((n.factorial : ℝ) ^ 2) / ((2 * n).factorial : ℝ)) *
       ((2 * n).choose (n + k) : ℝ) * (-1 : ℝ) ^ (2 * n - (n + k)) =
       (-1 : ℝ) ^ k * ((n.factorial : ℝ) ^ 2) /
         (((n + k).factorial : ℝ) * ((n - k).factorial : ℝ)) := by
-  have hle : n + k ≤ 2 * n := by omega
   have hsub : 2 * n - (n + k) = n - k := by omega
-  have key : ((2 * n).choose (n + k) : ℝ) * ((n + k).factorial : ℝ) *
-      ((n - k).factorial : ℝ) = ((2 * n).factorial : ℝ) := by
-    have h := Nat.choose_mul_factorial_mul_factorial hle
-    have h2 : 2 * n - (n + k) = n - k := by omega
-    rw [h2] at h
-    exact_mod_cast h
-  have hF1 : ((n + k).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hF2 : ((n - k).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hF3 : ((2 * n).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  rw [hsub, neg_one_sub_pow n k hk,
-    show (-1 : ℝ) ^ n * (n.factorial : ℝ) ^ 2 / ((2 * n).factorial : ℝ) *
-      ((2 * n).choose (n + k) : ℝ) * ((-1 : ℝ) ^ n * (-1) ^ k)
-      = ((n.factorial : ℝ) ^ 2 * ((2 * n).choose (n + k) : ℝ) * (-1 : ℝ) ^ k /
-        ((2 * n).factorial : ℝ)) * ((-1 : ℝ) ^ n * (-1) ^ n) from by ring,
-    neg_one_pow_mul_self n, mul_one]
-  field_simp
-  linear_combination key
+  rw [scalar_match_eq_signed_factorial_ratio n (n + k) (by omega), hsub,
+    neg_one_sub_pow n k hk, ← mul_assoc, neg_one_pow_mul_self n, one_mul]
 
 private theorem scalar_match_lower (n k : ℕ) (hk : k ≤ n) :
     ((-1 : ℝ) ^ n * ((n.factorial : ℝ) ^ 2) / ((2 * n).factorial : ℝ)) *
       ((2 * n).choose (n - k) : ℝ) * (-1 : ℝ) ^ (2 * n - (n - k)) =
       (-1 : ℝ) ^ k * ((n.factorial : ℝ) ^ 2) /
         (((n + k).factorial : ℝ) * ((n - k).factorial : ℝ)) := by
-  have hle : n - k ≤ 2 * n := by omega
   have hsub : 2 * n - (n - k) = n + k := by omega
-  have key : ((2 * n).choose (n - k) : ℝ) * ((n - k).factorial : ℝ) *
-      ((n + k).factorial : ℝ) = ((2 * n).factorial : ℝ) := by
-    have h := Nat.choose_mul_factorial_mul_factorial hle
-    have h2 : 2 * n - (n - k) = n + k := by omega
-    rw [h2] at h
-    exact_mod_cast h
-  have hF1 : ((n + k).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hF2 : ((n - k).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hF3 : ((2 * n).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  rw [hsub, pow_add,
-    show (-1 : ℝ) ^ n * (n.factorial : ℝ) ^ 2 / ((2 * n).factorial : ℝ) *
-      ((2 * n).choose (n - k) : ℝ) * ((-1 : ℝ) ^ n * (-1) ^ k)
-      = ((n.factorial : ℝ) ^ 2 * ((2 * n).choose (n - k) : ℝ) * (-1 : ℝ) ^ k /
-        ((2 * n).factorial : ℝ)) * ((-1 : ℝ) ^ n * (-1) ^ n) from by ring,
-    neg_one_pow_mul_self n, mul_one]
-  field_simp
-  linear_combination key
+  rw [scalar_match_eq_signed_factorial_ratio n (n - k) (by omega), hsub, pow_add, ← mul_assoc,
+    neg_one_pow_mul_self n, one_mul, mul_comm ((n - k).factorial : ℝ)]
 
 private theorem scalar_match_center (n : ℕ) :
     ((-1 : ℝ) ^ n * ((n.factorial : ℝ) ^ 2) / ((2 * n).factorial : ℝ)) *
       ((2 * n).choose n : ℝ) * (-1 : ℝ) ^ (2 * n - n) = 1 := by
   have hsub : 2 * n - n = n := by omega
-  have key : ((2 * n).choose n : ℝ) * ((n.factorial : ℝ)) *
-      ((n.factorial : ℝ)) = ((2 * n).factorial : ℝ) := by
-    have h := Nat.add_choose_mul_factorial_mul_factorial n n
-    have h2 : n + n = 2 * n := by ring
-    rw [h2] at h
-    exact_mod_cast h
-  have hF1 : ((n.factorial : ℝ)) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have hF3 : ((2 * n).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  rw [hsub,
-    show (-1 : ℝ) ^ n * (n.factorial : ℝ) ^ 2 / ((2 * n).factorial : ℝ) *
-      ((2 * n).choose n : ℝ) * (-1 : ℝ) ^ n
-      = ((n.factorial : ℝ) ^ 2 * ((2 * n).choose n : ℝ) /
-        ((2 * n).factorial : ℝ)) * ((-1 : ℝ) ^ n * (-1) ^ n) from by ring,
-    neg_one_pow_mul_self n, mul_one]
-  field_simp
-  linear_combination key
+  rw [scalar_match_eq_signed_factorial_ratio n n (by omega), hsub, neg_one_pow_mul_self n,
+    one_mul, ← sq, div_self (pow_ne_zero 2 (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)))]
 
 private theorem sum_range_two_mul_add_one_eq {A : Type*} [AddCommMonoid A] (G : ℕ → A) (n : ℕ) :
     ∑ j ∈ Finset.range (2 * n + 1), G j =
@@ -878,6 +843,15 @@ private theorem psAct_sub (M : ℕ) (f g : PowerSeries ℝ) (phi : ℝ[X]) :
   unfold psAct
   rw [map_sub, map_sub, LinearMap.sub_apply]
 
+/-- If `phi.natDegree < M`, then shifting the polynomial `psAct M f phi` by `h` gives
+the action of `exp (h X) * f` on `phi`, i.e. `psAct M (rescale h psE * f) phi`. -/
+private theorem chapter5PolynomialShift_psAct (M : ℕ) (h : ℝ) (f : PowerSeries ℝ) (phi : ℝ[X])
+    (hM : phi.natDegree < M) :
+    chapter5PolynomialShift h (psAct M f phi) =
+      psAct M (PowerSeries.rescale h psE * f) phi := by
+  rw [chapter5PolynomialShift_eq_taylor,
+    taylor_eq_psAct M h _ (lt_of_le_of_lt (psAct_natDegree_le M f phi) hM), psAct_mul M _ _ phi hM]
+
 private theorem minus_identity (phi : ℝ[X]) :
     chapter5PolynomialShift 1 (chapter5Entry2MinusSolution phi) -
       chapter5PolynomialShift (-1) (chapter5Entry2MinusSolution phi) =
@@ -893,25 +867,14 @@ private theorem minus_identity (phi : ℝ[X]) :
     intro n hn
     rw [← Polynomial.smul_eq_C_mul, entry2F_eq_smul_psAct phi n _ hM, ← mul_smul,
       hcb n, ← LinearMap.smul_apply, ← psAct_smul]
-  have hMd : (chapter5Entry2MinusSolution phi).natDegree < phi.natDegree + 1 := by
-    rw [hMinus]
-    exact lt_of_le_of_lt (psAct_natDegree_le _ _ _) hM
   have sh1 : chapter5PolynomialShift (1 : ℝ) (chapter5Entry2MinusSolution phi) =
       psAct (phi.natDegree + 1) (psE *
         (∑ n ∈ Finset.range (phi.natDegree / 2 + 1), (psC n) • psW ^ n)) phi := by
-    have t1 : chapter5PolynomialShift (1 : ℝ) (chapter5Entry2MinusSolution phi) =
-        psAct (phi.natDegree + 1) (PowerSeries.rescale 1 (psE))
-          (chapter5Entry2MinusSolution phi) :=
-      ((Polynomial.taylor_apply _ _).trans rfl).symm.trans (taylor_eq_psAct _ 1 _ hMd)
-    rw [t1, hMinus, ← psAct_mul _ _ _ phi hM, rescale_one_exp]
+    rw [hMinus, chapter5PolynomialShift_psAct _ 1 _ phi hM, rescale_one_exp]
   have sh2 : chapter5PolynomialShift (-1 : ℝ) (chapter5Entry2MinusSolution phi) =
       psAct (phi.natDegree + 1) (psEb *
         (∑ n ∈ Finset.range (phi.natDegree / 2 + 1), (psC n) • psW ^ n)) phi := by
-    have t2 : chapter5PolynomialShift (-1 : ℝ) (chapter5Entry2MinusSolution phi) =
-        psAct (phi.natDegree + 1) (psEb)
-          (chapter5Entry2MinusSolution phi) :=
-      ((Polynomial.taylor_apply _ _).trans rfl).symm.trans (taylor_eq_psAct _ (-1) _ hMd)
-    rw [t2, hMinus, ← psAct_mul _ _ _ phi hM]
+    rw [hMinus, chapter5PolynomialShift_psAct _ (-1) _ phi hM]
   have hkill : psAct (phi.natDegree + 1) (psG (phi.natDegree / 2)) phi = 0 :=
     psAct_eq_zero_of_X_pow_dvd _ _ _ (psDvd _) hN2
   have hC2X : psAct (phi.natDegree + 1)
@@ -962,25 +925,14 @@ private theorem plus_identity (phi : ℝ[X]) :
     intro n hn
     rw [← Polynomial.smul_eq_C_mul, entry2F_eq_smul_psAct phi n _ hM, ← mul_smul,
       hpb n, one_smul]
-  have hMd : (chapter5Entry2PlusSolution phi).natDegree < phi.natDegree + 1 := by
-    rw [hPlus]
-    exact lt_of_le_of_lt (psAct_natDegree_le _ _ _) hM
   have sh1 : chapter5PolynomialShift (1 : ℝ) (chapter5Entry2PlusSolution phi) =
       psAct (phi.natDegree + 1) (psE *
         (∑ n ∈ Finset.range (phi.natDegree / 2 + 1), psW ^ n)) phi := by
-    have t1 : chapter5PolynomialShift (1 : ℝ) (chapter5Entry2PlusSolution phi) =
-        psAct (phi.natDegree + 1) (PowerSeries.rescale 1 (psE))
-          (chapter5Entry2PlusSolution phi) :=
-      ((Polynomial.taylor_apply _ _).trans rfl).symm.trans (taylor_eq_psAct _ 1 _ hMd)
-    rw [t1, hPlus, ← psAct_mul _ _ _ phi hM, rescale_one_exp]
+    rw [hPlus, chapter5PolynomialShift_psAct _ 1 _ phi hM, rescale_one_exp]
   have sh2 : chapter5PolynomialShift (-1 : ℝ) (chapter5Entry2PlusSolution phi) =
       psAct (phi.natDegree + 1) (psEb *
         (∑ n ∈ Finset.range (phi.natDegree / 2 + 1), psW ^ n)) phi := by
-    have t2 : chapter5PolynomialShift (-1 : ℝ) (chapter5Entry2PlusSolution phi) =
-        psAct (phi.natDegree + 1) (psEb)
-          (chapter5Entry2PlusSolution phi) :=
-      ((Polynomial.taylor_apply _ _).trans rfl).symm.trans (taylor_eq_psAct _ (-1) _ hMd)
-    rw [t2, hPlus, ← psAct_mul _ _ _ phi hM]
+    rw [hPlus, chapter5PolynomialShift_psAct _ (-1) _ phi hM]
   have geom : (1 - psW) * (∑ n ∈ Finset.range (phi.natDegree / 2 + 1), psW ^ n) =
       1 - psW ^ (phi.natDegree / 2 + 1) := by
     have h := mul_geom_sum psW (phi.natDegree / 2 + 1)

@@ -22,9 +22,9 @@ The affine test site retains the actual perfectoid rings and bounded maps.
 The ring and plus-ring presheaves are literal restrictions of the affine
 structural presheaves. Reindexing is actual composition of sheaf maps.
 
-The map from a pro-etale relation to its quotient's kernel pair is the
-native pullback lift of its two legs. Its invertibility is a separate
-construction/proof request, not part of the definition of a relation.
+The map from a pro-étale relation to its quotient's kernel pair is the pullback lift of its two
+legs. Its invertibility follows from the equivalence relation axioms, rather than being assumed
+in the definition; see `relationToKernelIsIso` in `DiamondRelationKernelPair`.
 
 Sources: Scholze, arXiv:1709.07343v4, Definitions 8.1, 12.1 and 14.1;
 Proposition 11.3(ii). The sites here are universe-bounded models, rather than a claim of size
