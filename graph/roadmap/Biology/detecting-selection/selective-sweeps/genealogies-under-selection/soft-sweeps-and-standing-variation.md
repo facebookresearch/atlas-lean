@@ -8,15 +8,22 @@ For adaptation from standing variation, Hermisson and Pennings (2005) approximat
 
 ## Depends on
 
+
 - [Ewens sampling formula](../../../population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/ewens-prob.md)
 - [Law of the number of alleles](../../ewens-watterson-test/num-alleles-prob-eq.md)
 - [Beta-binomial estimation of the beneficial mutation supply from soft sweeps](../../genealogy-based-inference-of-selection/soft-sweeps-from-recurrent-mutation/beta-binomial-estimation-of-the-beneficial-mutation-supply.md)
+- [Selective-phase lineage events in a recurrent-mutation sweep](recurrent-mutation-sweep-coalescent.md)
 
 ## Expansion
 
-1. The recurrent-mutation model, the selective phase, and the structured coalescent in the beneficial and ancestral parts with escape by mutation and by recombination.
-2. The spectrum of ancestral polymorphisms, and the $(k - 1) : 1$ ratio of singletons to $(n - 1)$-tons.
-3. The standing-variation model, the Poisson approximation with mean $\Theta_u\log(1 + R_\alpha)$, and the probability of fixation of multiple independent copies (Equation 20), with its range of validity ($\alpha_d \ge 10$).
+1. Specify the quantitative forward haploid recurrent-mutation model and give the one-generation coalescence, mutation-escape, and recombination-escape approximations conditional on the beneficial-allele frequency path (Equations (3)–(5)). The selective phase and elementary lineage transitions are defined separately.
+2. Justify the neutral-equilibrium carrier law in Equation (12) and state the ancestral polymorphism spectrum averaged over the number of origins, conditioning on more than one origin as in Equations (11) and (15). The spectrum at fixed $k$ and its singleton-to-$(n-1)$-ton ratio are separate results.
+3. Set out the standing-variation model at the environmental change. Obtain the Poisson mean $\Theta_u\log(1+R_\alpha)$ by matching the fixation probability in Equation (8), and give the conditional probability of fixation from more than one independent copy (Equation (20)), including the reported validity regime $\alpha_d\ge 10$ and the limit as $\Theta_u\to 0$.
+
+## Proof depends on
+
+- [Ancestral frequency spectrum conditional on the number of origins](conditional-ancestral-sweep-spectrum.md)
+- [Singleton-to-highest-frequency ratio in the ancestral spectrum](soft-sweep-singleton-ratio.md)
 
 ## Sources
 
