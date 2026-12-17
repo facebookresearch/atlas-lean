@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
+public import Physlib.ClassicalMechanics.Pendulum.SimplePendulum.Basic
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # Normalized pendulum energy on the cylinder
@@ -23,10 +25,12 @@ number of turns apart, so the energy depends only on the point of the phase cyli
 
 * `normalizedEnergy` gives the energy at a phase point.
 * `normalizedEnergyLevel` collects the phase points with a prescribed energy.
+* `energy_eq_normalizedEnergy` converts Physlib's physical energy to normalized units.
 
 ## iii. Table of contents
 
 * A. Energy and level sets
+* B. Relation to physical energy
 
 ## iv. References
 
@@ -58,5 +62,20 @@ Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems*
 (§6.7, pp. 203–204, (6.43)–(6.45) and the discussion of (6.48))][teschl2012ode]. -/
 def normalizedEnergyLevel (E : ℝ) : Set (Real.Angle × ℝ) :=
   {p | normalizedEnergy p = E}
+
+/-! ## B. Relation to physical energy -/
+
+/-- Let $m,\ell,g > 0$ be the mass, length and gravitational acceleration of a simple pendulum.
+For any real angle trajectory $\theta$ and time $t$, let $u$ be the angular velocity at $t$,
+with the derivative taken as zero where the trajectory is not differentiable.
+With $\omega = \sqrt{g/\ell}$, the physical energy at $t$ is
+$mg\ell\,H([\theta(t)],u/\omega)$, where $H$ is the normalized energy on the cylinder. -/
+lemma energy_eq_normalizedEnergy (S : SimplePendulum) (θ : Time → EuclideanSpace ℝ (Fin 1))
+    (t : Time) :
+    S.energy θ t = S.m * S.g * S.ℓ *
+      normalizedEnergy ((θ t 0 : Real.Angle), Time.deriv θ t 0 / S.ω) := by
+  simp only [energy, kineticEnergy, potentialEnergy, normalizedEnergy, Real.Angle.cos_coe,
+    PiLp.inner_apply, Fin.sum_univ_one, RCLike.inner_apply, conj_trivial, ← S.ω_sq_mul_inertia]
+  field_simp [S.ω_ne_zero]
 
 end ClassicalMechanics.SimplePendulum
