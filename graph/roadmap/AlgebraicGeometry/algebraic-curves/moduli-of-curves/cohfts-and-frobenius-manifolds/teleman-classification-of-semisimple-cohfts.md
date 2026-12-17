@@ -53,6 +53,11 @@ in $H^*(\overline{\mathcal{M}}_{g,n}, \mathbb{C})$ for every $g, n \ge 0$ with $
 - Prove that at such a point the diagonal entries of $E_k$ are determined by its off-diagonal entries through the vanishing of the diagonal entries of $[(\xi\cdot),E_{k+1}]$ and of $\mu$ (Teleman, 2012, arXiv:0712.0160v3, Section 8.14, proof of Theorem 8.15, p. 42).
 - Prove that the equations $[(\xi_0\cdot),E_{k+1}]=(\mu+k)E_k$, $k\ge0$, are equivalent to the equation $\frac{dF}{dz}+\frac{\mu}{z}\circ F=\frac{(\xi\cdot)}{z^2}\circ F$ for $F(z)=E(z)\circ\exp\bigl(-(\xi\cdot)/z\bigr)\circ\Pi$ (stated without proof in Teleman, 2012, arXiv:0712.0160v3, Section 8.11, Remark 8.13(ii), p. 41).
 
+This landmark frontier theorem is still to be expanded into modular steps:
+
+- construction of the moduli space of stable quotients / twisted loop action on the homological field theory associated to a semisimple Frobenius algebra and reduction to the rank-$1$ case via idempotent splitting (Teleman 2012, §2–§4);
+- proof via the Madsen–Weiss theorem that the deformation complex of a rank-$1$ CohFT is controlled by $H^*(B\Gamma_\infty, \mathbb{C}) \cong \mathbb{C}[\kappa_1, \kappa_2, \dots]$, whose obstructions vanish and whose infinitesimal deformations are spanned precisely by the Lie algebra $\mathfrak{g}_+$ of Givental's twisted loop group (Teleman 2012, Theorem 1 and §6–§8);
+
 ## Sources
 
 - C. Teleman, *The structure of 2D semi-simple field theories*, Invent. Math. 188 (2012), Theorem 1 and Theorem 2, pp. 525–588, [https://doi.org/10.1007/s00222-011-0352-5](https://doi.org/10.1007/s00222-011-0352-5).
