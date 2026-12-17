@@ -22,6 +22,8 @@ Through the specification of `singleMindedAuctionDefinitions`, with goods `Fin 2
 * an award that contains the true request is worth the true value, and an award that misses a
   good of the true request is worth nothing;
 * a winner receives its reported request and a loser nothing;
+* a truthful winner gets its value minus its payment, and a winner whose report omits a good of
+  its true request gets minus its payment;
 * the rule in which nobody wins and nobody pays is exact, and the rule in which every bidder wins
   is not exact when the two bidders report the same request;
 * the rule in which every bidder always wins is strictly value monotone, with critical value `0`,
@@ -60,6 +62,15 @@ example : D.value (r01, 3) {0} = 0 := by
 example (reports : Fin 2 → BidderType (Fin 2)) :
     D.award reports {0} 0 = (reports 0).1.val ∧ D.award reports {0} 1 = ∅ := by
   simp [D.award_spec]
+
+-- A truthful winner gets its value minus its payment.
+example (p : Fin 2 → ℝ) : D.utility (r0, 3) (fun _ ↦ (r0, 3)) {0} p 0 = 3 - p 0 := by
+  rw [D.utility_spec]
+  simp [Taxation.quasilinearUtility, D.value_spec, D.award_spec]
+
+-- A winner whose report omits a good of its true request gets minus its payment.
+example (p : Fin 2 → ℝ) : D.utility (r01, 3) (fun _ ↦ (r0, 3)) {0} p 0 = -p 0 :=
+  D.utility_missing_good _ _ _ _ _ (by simp) (by decide)
 
 -- Nobody wins and nobody pays: the rule is exact.
 example : D.isExact (fun _ ↦ ∅) (fun _ _ ↦ 0) := by

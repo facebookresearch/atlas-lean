@@ -19,10 +19,10 @@ A single-minded bidder in a combinatorial auction wants one nonempty bundle of g
 that contains the bundle is worth a fixed nonnegative amount to it, and any other award is worth
 nothing. This module collects the basic notions for auctions among such bidders, with finitely
 many goods and bidders: the value of an award, the award that gives each winner exactly the
-bundle it reported and each loser the empty set, exactness of a winner rule with its payments
-(winning bundles are pairwise disjoint and losers are charged nothing), quasilinear utility, the
-bids with which a bidder wins a given bundle when the other reports are fixed, strict-value
-monotonicity of a winner rule, and the critical value of a bundle.
+bundle it reported and each loser the empty set, the two conditions on a winner rule with
+payments that the winning bundles be pairwise disjoint and that losers pay nothing, quasilinear
+utility, the bids with which a bidder wins a given bundle when the other reports are fixed,
+strict-value monotonicity of a winner rule, and the critical value of a bundle.
 `singleMindedAuctionDefinitions` gives each notion by its defining formula, and its fields record
 those formulas. The critical value is the infimum of the winning bids when some bid wins and is
 absent when none does, so that no real number stands for the infimum of the empty set; the
