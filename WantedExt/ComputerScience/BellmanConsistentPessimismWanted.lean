@@ -19,22 +19,27 @@ set_option autoImplicit false
 
 namespace Cslib.Algorithms.Lean.MarkovDecision.Simplex
 
-/-- **Bellman-consistent pessimism for offline policy selection.** In a finite stochastic MDP
-with rewards in `[0, Rmax]`, discount `0 ≤ γ < 1`, deterministic initial state `s₀`, and finite
-nonempty policy and value classes, each value function is bounded by `Vmax = Rmax / (1 - γ)`.
-The law `ν` of the indexed data is the product of the transition masses under `μ` and `M.prob`;
-`D` is a realization of that law. Each entry `((s, a), s')` represents `(s, a, M.reward s a, s')`,
-so repeated observations retain their multiplicity, and `D'` is the dataset of these tuples, on
-which the existing `BellmanConsistentPessimism.loss`, `BellmanConsistentPessimism.bellmanError`
-and `BellmanConsistentPessimism.versionSpace` are evaluated.
+/-- **Bellman-consistent pessimism for offline policy selection.** Let $M$ be a stochastic Markov
+decision process with finite state set $S$, finite action set $A$, transition probabilities $P(s'
+\mid s, a)$ and rewards $R(s, a) \in [0, R_{\max}]$, let $0 \le \gamma < 1$, let $s_0 \in S$ and let
+$V_{\max} = R_{\max} / (1 - \gamma)$. Let $\Pi$ be a finite nonempty set of stochastic policies and
+$F$ a finite nonempty set of functions $S \times A \to [0, V_{\max}]$; for a function $f$ on $S
+\times A$ write $f(s, \pi) = \sum_a \pi(a \mid s) f(s, a)$. Let $n \ge 1$, let $\mu$ be a
+probability distribution on $S \times A$, and let $D = ((s_i, a_i), s'_i)_{i < n}$ have positive
+probability under the law $\nu$ that draws the pairs $(s_i, a_i)$ independently from $\mu$ and each
+$s'_i$ from $P(\cdot \mid s_i, a_i)$. Let $D'$ be the dataset of the tuples $(s_i, a_i, R(s_i, a_i),
+s'_i)$, and on it let $\mathcal L(f', f, \pi) = \frac1n \sum_i (f'(s_i, a_i) - R(s_i, a_i) - \gamma
+f(s'_i, \pi))^2$, $\mathcal E(f, \pi) = \mathcal L(f, f, \pi) - \min_{f' \in F} \mathcal L(f', f,
+\pi)$ and, for $\varepsilon > 0$, $F_{\pi, \varepsilon} = \{f \in F : \mathcal E(f, \pi) \le
+\varepsilon\}$, the version space of $\pi$.
 
-For `ε > 0`, suppose every candidate policy's version space is nonempty. All regression minima
-are attained, and there exist initial-state minimizing and maximizing functions in each version
-space, their pointwise difference, and a policy maximizing the minimizing initial-state value.
-The extrema and the policy may break ties arbitrarily. No minimum over an empty version space
-is assigned a value. Here `f(s, π)` is the existing `π.expect f s`, and the policy return `J(π)`
-is the existing `stochValue M γ hM hγ0 hγ1 π s₀`. The selection criterion uses only the initial
-state among Bellman-consistent functions. No statistical error or regret guarantee is asserted.
+If every version space $F_{\pi, \varepsilon}$ with $\pi \in \Pi$ is nonempty, then: for every $\pi
+\in \Pi$ and $f \in F$ the minimum of $\mathcal L(\cdot, f, \pi)$ over $F$ is attained at some $g
+\in F$, and $\mathcal E(f, \pi) = \mathcal L(f, f, \pi) - \mathcal L(g, f, \pi)$; for every $\pi \in
+\Pi$ there are $f_{\pi, \min}, f_{\pi, \max} \in F_{\pi, \varepsilon}$ minimizing and maximizing $f
+\mapsto f(s_0, \pi)$ over $F_{\pi, \varepsilon}$, with difference $\Delta f_\pi = f_{\pi, \max} -
+f_{\pi, \min}$; and some $\hat\pi \in \Pi$ maximizes $f_{\pi, \min}(s_0, \pi)$ over $\pi \in \Pi$.
+Ties may be broken arbitrarily. No statistical error or regret guarantee is asserted.
 
 Source: T. Xie, C.-A. Cheng, N. Jiang, P. Mineiro and A. Agarwal, *Bellman-consistent Pessimism
 for Offline Reinforcement Learning*, Advances in Neural Information Processing Systems 34

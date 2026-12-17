@@ -27863,7 +27863,6 @@
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.eq_mrpValue": "d51c4955c54dda74",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.eq_stochValue": "6ce64505da6e3058",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.exists_bellmanConsistentDistributionShift_le_one_le_iSup_div": "d19dd60a81da4e7c",
-"Cslib.Algorithms.Lean.MarkovDecision.Simplex.exists_bellmanConsistentPessimism": "7ba71dfe8fae9f85",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.exists_isBellmanConsistentPessimism_iff": "f71ffd41fbf397fd",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.generativeModelSampleBound": "fc442cb2dcb52ac1",
 "Cslib.Algorithms.Lean.MarkovDecision.Simplex.hStepValue": "e1b5daf8af340764",
