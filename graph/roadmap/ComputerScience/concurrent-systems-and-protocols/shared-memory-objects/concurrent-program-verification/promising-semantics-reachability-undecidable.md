@@ -14,13 +14,17 @@ The proof also works when executions are restricted to $3$ context switches. Rea
 
 ## Proof depends on
 
+
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [Generation branch of the PS 2.0 PCP program](ps2-pcp-generation-branch.md)
+- [Separator checks make relaxed reads select a subsequence](ps2-separated-reads-form-subsequence.md)
+- [Reciprocal subsequences recover a PCP solution](ps2-reciprocal-subsequences-pcp.md)
 
 ## Expansion
 
-The reduction is from the Post correspondence problem. The program has two processes, six memory locations and two registers, whose finite data domain consists of the PCP alphabet, the indices $0, 1, \dots, n$ and two separator symbols. Process $p_1$ can run in a generation mode, in which it promises the indices of a guessed solution to the location $\mathit{index}$ and the letters of the corresponding words $u_i$ to $x$, or in a validation mode, in which it reads indices from $\mathit{index}'$ and checks that it can read the letters of $v_i$ from $y$ for each index $i$, writing back what it read to $\mathit{index}$ and $x$; process $p_2$ only copies $x$ into $y$ and $\mathit{index}$ into $\mathit{index}'$ (Figure 5). The promises are fulfilled exactly when $v_{i_1} \cdots v_{i_k} = u_{i_1} \cdots u_{i_k}$. Under relaxed accesses a reader could skip writes, so the construction uses unboundedly many promises to force each reader to observe every write of the writer in order, which makes the check faithful. The target labels are reachable exactly when the instance has a solution.
+The generation branch specifies the first process's writes in Figure 5. The complete program still requires the two-process setup with six shared locations, two local registers, and zero initialization, together with the two marked targets and the remaining code. In particular, specify how the relay process sets the termination flag, reads indices and checks the corresponding $u_i$ on $x$, and copies the indices and letters to $\mathit{index}'$ and $y$ before enabling validation. Specify how the validating process reads those indices, checks the corresponding $v_i$ on $y$, and writes the values back to $\mathit{index}$ and $x$. The separator writes at the ends of the relay and validation word blocks must be reconciled with the displayed reads that check for a separator after the last letter.
 
-A good expansion links pages for the program of Figure 5 and for the lemma that unboundedly many promises force each reader to observe every write of the writer, in order, under relaxed accesses.
+For the execution argument, show how the first process can post and certify an arbitrarily long finite stream of index and letter promises in generation mode without fulfilling them in the actual execution. Then derive both subsequence inclusions for each of the index and letter streams from the relay and validation steps and the obligations to fulfill the promises. The separator lemma prevents rereading a letter or index message but does not prevent skipping it; the reciprocal inclusions are needed to rule out skips in executions reaching the marked targets. Prove that validation discharges the promises exactly for matching concatenations on the common nonempty index sequence. Finally, establish both directions of the reachability equivalence: a PCP solution yields a consistent execution reaching both targets, and any consistent execution reaching both targets yields a PCP solution.
 
 ## Sources
 
