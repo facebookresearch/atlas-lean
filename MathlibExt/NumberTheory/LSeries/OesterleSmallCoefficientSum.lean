@@ -60,8 +60,8 @@ $$\sum_{n \le N} b_n \le h(D),$$
 where `h(D)` is the Gauss class number. When `B(s) = ζ_K(s)/ζ(2s)` (Oesterlé's (1.3.2)), this is his
 `∑_{n ≤ √d/2} ν_n ≤ h`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §1.4 b) (p. 312). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.4 b)
+(p. 312))][oesterle1985nombres]. -/
 theorem sum_reducedFormsCoeffs_le_gaussClassNumber {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
     (h4 : D ≠ -4) {N : ℕ} (hN : (N : ℝ) ≤ √|(D : ℝ)| / 2) :

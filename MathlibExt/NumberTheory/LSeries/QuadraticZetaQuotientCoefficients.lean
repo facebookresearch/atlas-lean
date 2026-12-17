@@ -35,8 +35,8 @@ giving `χ_D(p)^k + χ_D(p)^{k-1}`. The Euler product comes from Mathlib's
 
 ## Source
 
-J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, (1.3.2) and §1.4 b) (p. 312).
+[J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* ((1.3.2) and §1.4 b)
+(p. 312))][oesterle1985nombres].
 -/
 
 @[expose] public section
@@ -259,8 +259,8 @@ Here `χ_D` is the Kronecker symbol `MetaMathlibExt.kroneckerSym D`, `ν_D` is
 coefficient Oesterlé writes `ν_n`; that identification is not part of this statement. For `D = 1`,
 `χ_1 = 1` and the product is `ζ(s)²/ζ(2s)`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, (1.3.2) and §1.4 b) (p. 312). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* ((1.3.2) and §1.4 b)
+(p. 312))][oesterle1985nombres]. -/
 theorem absMoebius_mul_kroneckerSym_values_hasProd {D : ℤ} (hD : IsFundamentalDiscriminant D) :
     (nu D).IsMultiplicative ∧
       (∀ p : ℕ, p.Prime → ∀ k : ℕ, 1 ≤ k →

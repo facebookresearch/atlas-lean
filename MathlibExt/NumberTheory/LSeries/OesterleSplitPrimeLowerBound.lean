@@ -31,9 +31,8 @@ This is `p^h ≥ |D|/4`
 (`natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one`)
 taken to the power `1/h`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, Lemme 1, part 2 (p. 318), using §1.4 a)
-(p. 312). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5, Lemme 1,
+part 2 (p. 318), using §1.4 a) (p. 312))][oesterle1985nombres]. -/
 theorem natAbs_div_four_rpow_inv_gaussClassNumber_le {D : ℤ} (hD : D < 0)
     (h4 : D % 4 = 0 ∨ D % 4 = 1) {p : ℕ} (hp : p.Prime) (hk : kroneckerSym D p = 1) :
     ((D.natAbs : ℝ) / 4) ^ (1 / (gaussClassNumber D : ℝ)) ≤ p := by

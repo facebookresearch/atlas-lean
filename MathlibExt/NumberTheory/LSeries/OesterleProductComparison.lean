@@ -112,8 +112,8 @@ with `‖α_p‖, ‖β_p‖, ‖α'_p‖, ‖β'_p‖ ≤ √p` for `p ∈ P`. 
 $$\prod_{p \in P} \frac{|G_p(1)|}{1 + p^{-1}} \le \Bigl(\prod_{p \in P,\ p < U} |G_p(1)|\Bigr)
   \Bigl(\prod_{p \in P}\Bigl(1 + \frac1p\Bigr)\Bigr)^{-1} \Bigl(\frac{1 + u}{1 - u}\Bigr)^{2|P|}.$$
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5 and Théorème 2 (p. 318). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5 and Théorème 2
+(p. 318))][oesterle1985nombres]. -/
 theorem prod_norm_eulerFactor_div_le {P : Finset ℕ} {U : ℝ} (hU : 4 ≤ U) {α β α' β' : ℕ → ℂ}
     (hab : ∀ p ∈ P,
       ‖α p‖ ≤ √(p : ℝ) ∧ ‖β p‖ ≤ √(p : ℝ) ∧ ‖α' p‖ ≤ √(p : ℝ) ∧ ‖β' p‖ ≤ √(p : ℝ)) :

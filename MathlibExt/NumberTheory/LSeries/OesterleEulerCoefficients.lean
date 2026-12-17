@@ -272,9 +272,9 @@ where `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` for every prime `p` (Oesterlé
 every prime `p` and every `k ≥ 0`, `g_{p^k}` is the coefficient of `X^k` in
 `(1 + α_p X)(1 + β_p X)(1 + α'_p X)⁻¹(1 + β'_p X)⁻¹` (`eulerFactorCoeff`).
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3, conditions (C1) and (C2) (p. 314), as used in
-§3.5 (pp. 318–319): the comparison of the Dirichlet coefficients at the powers of `p`. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3, conditions
+(C1) and (C2) (p. 314), as used in §3.5 (pp. 318–319))][oesterle1985nombres]: the comparison of
+the Dirichlet coefficients at the powers of `p`. -/
 theorem lSeries_coeff_prime_pow_eq {g : ℕ → ℂ} {α β α' β' : ℕ → ℂ}
     (hg : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable g s)
     (hprod : ∀ s : ℂ, 3 / 2 < s.re →
