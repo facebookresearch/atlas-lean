@@ -95,23 +95,19 @@ private lemma integral_mul_label {D : Measure (X × Bool)} [IsProbabilityMeasure
   have hQm : Measurable (fun x => (kernelTrueProb κ x : ℝ)) :=
     measurable_subtype_coe.comp (measurable_kernelTrueProb κ)
   have hD := Measure.disintegrate D κ
+  have hgm : AEStronglyMeasurable (fun z : X × Bool => g z.1) D :=
+    (hg.comp measurable_fst).aestronglyMeasurable
+  have hgK' : ∀ᵐ z ∂D, ‖g z.1‖ ≤ K :=
+    ae_of_all _ fun z => (Real.norm_eq_abs _).trans_le (hgK z.1)
   have hint1 : Integrable (fun z : X × Bool => g z.1 * (z.2.toNat : ℝ)) (D.fst ⊗ₘ κ) := by
     rw [hD]
-    refine integrable_of_ae_abs_le
-      ((hg.comp measurable_fst).mul measurable_label).aestronglyMeasurable K
-      (ae_of_all _ fun z => ?_)
-    obtain ⟨h0, h1⟩ := label_mem_Icc z
-    rw [abs_mul, abs_of_nonneg h0]
-    nlinarith [hgK z.1, abs_nonneg (g z.1)]
+    exact (Integrable.of_mem_Icc 0 1 measurable_label.aemeasurable
+      (ae_of_all _ label_mem_Icc)).bdd_mul hgm hgK'
   have hint2 : Integrable (fun z : X × Bool => g z.1 * (kernelTrueProb κ z.1 : ℝ))
       (D.fst ⊗ₘ κ) := by
     rw [hD]
-    refine integrable_of_ae_abs_le
-      ((hg.comp measurable_fst).mul (hQm.comp measurable_fst)).aestronglyMeasurable K
-      (ae_of_all _ fun z => ?_)
-    obtain ⟨h0, h1⟩ := (kernelTrueProb κ z.1).2
-    rw [abs_mul, abs_of_nonneg h0]
-    nlinarith [hgK z.1, abs_nonneg (g z.1)]
+    exact (Integrable.of_mem_Icc 0 1 (hQm.comp measurable_fst).aemeasurable
+      (ae_of_all _ fun z => (kernelTrueProb κ z.1).2)).bdd_mul hgm hgK'
   rw [← hD, Measure.integral_compProd hint1, Measure.integral_compProd hint2]
   refine integral_congr_ae (ae_of_all _ fun x => ?_)
   simp only
@@ -132,6 +128,17 @@ private lemma sq_projIcc_sub_le {q : ℝ} (hq : q ∈ Icc (0 : ℝ) 1) (t : ℝ)
     · rw [min_eq_left ht1, max_eq_right zero_le_one]
       nlinarith
 
+/-- For a finite measure, `(f - q) ^ 2` is integrable if `f` and `q` are a.e. strongly measurable
+and take values in `[0, 1]` a.e. -/
+private lemma integrable_sq_sub_of_mem_Icc {D : Measure (X × Bool)} [IsFiniteMeasure D]
+    {f q : X × Bool → ℝ} (hf : AEStronglyMeasurable f D) (hq : AEStronglyMeasurable q D)
+    (hf01 : ∀ᵐ z ∂D, f z ∈ Icc (0 : ℝ) 1) (hq01 : ∀ᵐ z ∂D, q z ∈ Icc (0 : ℝ) 1) :
+    Integrable (fun z => (f z - q z) ^ 2) D := by
+  refine integrable_of_ae_abs_le ((hf.sub hq).pow 2) 1 ?_
+  filter_upwards [hf01, hq01] with z hfz hqz
+  rw [abs_of_nonneg (sq_nonneg _)]
+  nlinarith [hfz.1, hfz.2, hqz.1, hqz.2]
+
 -- The first clause of the theorem, for any measurable auditor with values in `[-1, 1]`.
 private lemma correction_le {D : Measure (X × Bool)} [IsProbabilityMeasure D] {pstar : X → ℝ}
     (hQmeas : Measurable pstar) (hQ01' : ∀ x, pstar x ∈ Icc (0 : ℝ) 1)
@@ -147,28 +154,17 @@ private lemma correction_le {D : Measure (X × Bool)} [IsProbabilityMeasure D] {
     (hQmeas.comp measurable_fst).aestronglyMeasurable
   have hPm : Measurable (fun z : X × Bool => p z.1) := hpm.comp measurable_fst
   have hCm : Measurable (fun z : X × Bool => c z.1) := hcm.comp measurable_fst
+  have hP01 : ∀ᵐ z ∂D, p z.1 ∈ Icc (0 : ℝ) 1 := ae_of_all _ fun z => hp z.1
+  have hCK : ∀ᵐ z ∂D, ‖c z.1‖ ≤ 1 :=
+    ae_of_all _ fun z => (Real.norm_eq_abs _).trans_le (abs_le.2 (hc z.1))
   -- Integrability of the terms.
-  have hCY : Integrable (fun z : X × Bool => c z.1 * (z.2.toNat : ℝ)) D := by
-    refine integrable_of_ae_abs_le (hCm.mul measurable_label).aestronglyMeasurable 1
-      (ae_of_all _ fun z => ?_)
-    obtain ⟨h0, h1⟩ := label_mem_Icc z
-    obtain ⟨hc0, hc1⟩ := hc z.1
-    rw [abs_le]
-    constructor <;> nlinarith
-  have hCP : Integrable (fun z : X × Bool => c z.1 * p z.1) D := by
-    refine integrable_of_ae_abs_le (hCm.mul hPm).aestronglyMeasurable 1
-      (ae_of_all _ fun z => ?_)
-    obtain ⟨h0, h1⟩ := hp z.1
-    obtain ⟨hc0, hc1⟩ := hc z.1
-    rw [abs_le]
-    constructor <;> nlinarith
-  have hCQ : Integrable (fun z : X × Bool => c z.1 * pstar z.1) D := by
-    refine integrable_of_ae_abs_le (hCm.aestronglyMeasurable.mul hQm) 1 ?_
-    filter_upwards [hQ01] with z hz
-    obtain ⟨h0, h1⟩ := hz
-    obtain ⟨hc0, hc1⟩ := hc z.1
-    rw [abs_le]
-    constructor <;> nlinarith
+  have hCY : Integrable (fun z : X × Bool => c z.1 * (z.2.toNat : ℝ)) D :=
+    (Integrable.of_mem_Icc 0 1 measurable_label.aemeasurable
+      (ae_of_all _ label_mem_Icc)).bdd_mul hCm.aestronglyMeasurable hCK
+  have hCP : Integrable (fun z : X × Bool => c z.1 * p z.1) D :=
+    (Integrable.of_mem_Icc 0 1 hPm.aemeasurable hP01).bdd_mul hCm.aestronglyMeasurable hCK
+  have hCQ : Integrable (fun z : X × Bool => c z.1 * pstar z.1) D :=
+    (Integrable.of_mem_Icc 0 1 hQm.aemeasurable hQ01).bdd_mul hCm.aestronglyMeasurable hCK
   -- The residual against `p*`: `E[c (p - p*)] ≤ -α`.
   have hY := hlabel c hcm (fun x => abs_le.2 (hc x))
   have hkey : ∫ z, c z.1 * (p z.1 - pstar z.1) ∂D ≤ -α := by
@@ -195,13 +191,8 @@ private lemma correction_le {D : Measure (X × Bool)} [IsProbabilityMeasure D] {
     have hα2 : α ^ 2 * c z.1 ^ 2 ≤ α ^ 2 := by nlinarith [sq_nonneg α]
     nlinarith
   -- Integrate.
-  have hPQ : Integrable (fun z : X × Bool => (p z.1 - pstar z.1) ^ 2) D := by
-    refine integrable_of_ae_abs_le ((hPm.aestronglyMeasurable.sub hQm).pow 2) 1 ?_
-    filter_upwards [hQ01] with z hz
-    obtain ⟨h0, h1⟩ := hz
-    obtain ⟨hp0, hp1⟩ := hp z.1
-    rw [abs_of_nonneg (sq_nonneg _)]
-    nlinarith
+  have hPQ : Integrable (fun z : X × Bool => (p z.1 - pstar z.1) ^ 2) D :=
+    integrable_sq_sub_of_mem_Icc hPm.aestronglyMeasurable hQm hP01 hQ01
   have hCPQ : Integrable (fun z : X × Bool => c z.1 * (p z.1 - pstar z.1)) D := by
     have := hCP.sub hCQ
     refine this.congr (ae_of_all _ fun z => ?_)
@@ -214,12 +205,8 @@ private lemma correction_le {D : Measure (X × Bool)} [IsProbabilityMeasure D] {
         (fun z : X × Bool => (projIcc 0 1 zero_le_one (p z.1 + α * c z.1) : ℝ)) :=
       (continuous_subtype_val.comp continuous_projIcc).measurable.comp
         (hPm.add (hCm.const_mul α))
-    refine integrable_of_ae_abs_le ((hproj.aestronglyMeasurable.sub hQm).pow 2) 1 ?_
-    filter_upwards [hQ01] with z hz
-    obtain ⟨h0, h1⟩ := hz
-    obtain ⟨hr0, hr1⟩ := (projIcc 0 1 zero_le_one (p z.1 + α * c z.1)).2
-    rw [abs_of_nonneg (sq_nonneg _)]
-    nlinarith
+    exact integrable_sq_sub_of_mem_Icc hproj.aestronglyMeasurable hQm
+      (ae_of_all _ fun z => (projIcc 0 1 zero_le_one (p z.1 + α * c z.1)).2) hQ01
   have hrhs : Integrable (fun z : X × Bool =>
       (p z.1 - pstar z.1) ^ 2 + 2 * α * (c z.1 * (p z.1 - pstar z.1)) + α ^ 2) D :=
     (hPQ.add (hCPQ.const_mul (2 * α))).add (integrable_const _)
