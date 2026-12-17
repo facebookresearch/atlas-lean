@@ -153,17 +153,22 @@ private def IsPerfectEquilibrium [DecidableEq I] (G : FiniteExtensiveGame ι I A
     (∀ k, IsPerturbedEquilibrium G (η k) (bk k)) ∧
     ∀ J a, Filter.Tendsto (fun k => bk k J a) Filter.atTop (nhds (b J a))
 
-/-- **Selten's theorem.** Let $\Gamma$ be a finite extensive game with a finite set $N$ of
-players and a finite set $A$ of actions, given as follows. The histories form a finite set $H$
-of finite sequences of actions that contains the empty history $\varnothing$ and every initial
-segment of its members; $ha$ denotes $h$ followed by the action $a$. Every history $h$ has an
-owner, which is a player or chance, and an information label $\ell(h)$; every chance history
-$h$ has move probabilities $\rho(h, a)$, positive for the available actions
-$A(h) = \lbrace a : ha \in H \rbrace$, zero for the other actions, and summing to $1$ when $h$
-has a successor; and every player $i$ has a payoff $\pi_i(z)$ at every terminal history $z$,
-one with no successor in $H$. A decision node of player $i$ is a history in $H$ with a
-successor that is owned by $i$; two decision nodes with the same label have the same owner and
-the same available actions.
+/-- **Selten's theorem.** Selten (1975, Section 11, Theorem 6, p. 48, with Theorems 4 and 5 on the
+agent normal form, and Section 8, Theorem 2 and its Corollary, p. 39; not read; unverified) states
+that every perturbed game of a finite extensive game with perfect recall has an equilibrium, that
+such a game has a perfect equilibrium, and that every perfect equilibrium is subgame perfect and a
+Nash equilibrium.
+
+The statement to prove here: let $\Gamma$ be a finite extensive game with a finite set $N$ of
+players and a finite set $A$ of actions, given as follows. The histories form a finite set $H$ of
+finite sequences of actions that contains the empty history $\varnothing$ and every initial segment
+of its members; $ha$ denotes $h$ followed by the action $a$. Every history $h$ has an owner, which
+is a player or chance, and an information label $\ell(h)$; every chance history $h$ has move
+probabilities $\rho(h, a)$, positive for the available actions
+$A(h) = \lbrace a : ha \in H \rbrace$, zero for the other actions, and summing to $1$ when $h$ has a
+successor; and every player $i$ has a payoff $\pi_i(z)$ at every terminal history $z$, one with no
+successor in $H$. A decision node of player $i$ is a history in $H$ with a successor that is owned
+by $i$; two decision nodes with the same label have the same owner and the same available actions.
 
 - A behavior profile assigns to every label $J$ a vector $b(J, \cdot)$ on $A$ such that, at every
   decision node $h$, $b(\ell(h), \cdot)$ is a probability vector supported on $A(h)$. The move
@@ -203,8 +208,8 @@ If $\Gamma$ has perfect recall, then:
 2. $\Gamma$ has a perfect equilibrium;
 3. every perfect equilibrium is subgame perfect and a Nash equilibrium.
 
-Sources: Reinhard Selten, "Reexamination of the perfectness concept for equilibrium points in
-extensive games", *International Journal of Game Theory* 4(1):25–55, 1975,
+Sources: Reinhard Selten, *Reexamination of the perfectness concept for equilibrium points in
+extensive games*, *International Journal of Game Theory* 4(1):25–55, 1975,
 https://doi.org/10.1007/bf01766400, Theorem 6, Section 11, p. 48 (clause 2, via Theorems 4
 and 5 on the agent normal form, which also give the existence part of clause 1), and Theorem 2
 and its Corollary, Section 8, p. 39 (clause 3) (not read; unverified). That every perturbed
@@ -258,15 +263,21 @@ private noncomputable def outcomeDistribution (G : FiniteExtensiveGame ι I A)
     (b : I → A → ℝ) : List A → ℝ :=
   fun z => if z ∈ terminals G then condProb G b [] z else 0
 
-/-- **Kreps–Wilson theorem.** Let $\Gamma$ be a finite extensive game with a finite set $N$ of
+/-- **Kreps–Wilson theorem.** Kreps and Wilson (1982, Section 6, Propositions 1 and 3, p. 876, and
+Theorem 2, p. 881, and Section 7, Proposition 5, p. 882; not read; unverified) state that every
+finite extensive game with perfect recall has a sequential equilibrium, that every perfect
+equilibrium is the strategy part of a sequential equilibrium, that the strategies of every
+sequential equilibrium are subgame perfect, and that for generic terminal payoffs the set of outcome
+distributions of sequential equilibria is finite.
+
+The statement to prove here: let $\Gamma$ be a finite extensive game with a finite set $N$ of
 players and a finite set $A$ of actions: a finite set $H$ of histories (finite action sequences,
-containing the empty history $\varnothing$ and closed under initial segments; $ha$ is $h$
-followed by $a$), owners (a player or chance), information labels $\ell(h)$, chance
-probabilities $\rho(h, a)$ positive on the available actions $A(h) = \lbrace a : ha \in H
-\rbrace$, zero elsewhere and summing to $1$ at chance histories with a successor, and payoffs
-$\pi_i(z)$ at the terminal histories $z$ (those with no successor). A decision node of player
-$i$ is a history with a successor owned by $i$; decision nodes with equal labels have equal
-owners and equal available actions.
+containing the empty history $\varnothing$ and closed under initial segments; $ha$ is $h$ followed
+by $a$), owners (a player or chance), information labels $\ell(h)$, chance probabilities
+$\rho(h, a)$ positive on the available actions $A(h) = \lbrace a : ha \in H \rbrace$, zero elsewhere
+and summing to $1$ at chance histories with a successor, and payoffs $\pi_i(z)$ at the terminal
+histories $z$ (those with no successor). A decision node of player $i$ is a history with a successor
+owned by $i$; decision nodes with equal labels have equal owners and equal available actions.
 
 - A behavior profile assigns to every label $J$ a vector $b(J, \cdot)$ on $A$ such that, at every
   decision node $h$, $b(\ell(h), \cdot)$ is a probability vector supported on $A(h)$; it is
@@ -319,11 +330,11 @@ If $\Gamma$ has perfect recall, then:
    for every $v \notin C$ the set of outcome distributions of sequential equilibria of
    $\Gamma_v$ is finite.
 
-Sources: David M. Kreps and Robert Wilson, "Sequential Equilibria", *Econometrica*
+Sources: David M. Kreps and Robert Wilson, *Sequential Equilibria*, *Econometrica*
 50(4):863–894, 1982, https://doi.org/10.2307/1912767, Section 6, Proposition 1, p. 876
 (clause 1); Section 7, Proposition 5, p. 882 (clause 2); Section 6, Proposition 3, p. 876
-(clause 3); Section 6, Theorem 2, p. 881, with the definition of "generic" on p. 878
-(clause 4) (not read; unverified). -/
+(clause 3); Section 6, Theorem 2, p. 881, with its definition of a generic game on
+p. 878 (clause 4) (not read; unverified). -/
 public theorem_wanted kreps_wilson_sequential_equilibrium_existence
     [Fintype ι] [DecidableEq ι] [DecidableEq I] (G : FiniteExtensiveGame ι I A) :
     HasPerfectRecall G →
@@ -377,17 +388,24 @@ private def IsStableSet (G : ι → (∀ j, S j) → ℝ) (T : Set (∀ j, S j �
   IsClosed T ∧ (∀ σ ∈ T, IsNashMixed G σ) ∧ IsStabilizing G T ∧
     ∀ T' ⊆ T, IsClosed T' → IsStabilizing G T' → T' = T
 
-/-- **Kohlberg–Mertens theorem.** Fix a finite set $N$ of players and nonempty finite pure
-strategy sets $S_i$, let $S = \prod_j S_j$, and let $\mathcal{G} = \mathbb{R}^{N \times S}$ be
-the space of games, a game $G$ giving player $i$ the payoff $G_i(s)$ at $s \in S$. A mixed
-profile is a family $\sigma = (\sigma_j)_j$ of vectors $\sigma_j \in \mathbb{R}^{S_j}$; for a
-pure strategy $x \in S_i$ and a function $H$ on $S$, $H(x, \sigma_{-i}) = \sum_{s \in S}
-\prod_{j \ne i} \sigma_j(s_j) \, H(s)$ over the profiles $s$ with $s_i = x$, and
-$H(\sigma) = \sum_{s \in S} \prod_j \sigma_j(s_j) \, H(s)$. The profile $\sigma$ is a mixed Nash
-equilibrium of $G$ if every $\sigma_j$ lies in the probability simplex $\Delta(S_j)$ and
-$G_i(x, \sigma_{-i}) \le G_i(\sigma)$ for every $i$ and $x \in S_i$. The equilibrium graph
-$E \subseteq \mathcal{G} \times \prod_j \mathbb{R}^{S_j}$ is the set of pairs $(G, \sigma)$ with
-$\sigma$ a mixed Nash equilibrium of $G$, with the subspace topology, and $p(G, \sigma) = G$.
+/-- **Kohlberg–Mertens theorem.** Kohlberg and Mertens (1986, Section 3.2, Theorem 1 and its proof,
+pp. 1021–1022, and Section 3.5, p. 1027; not read; unverified) state that the graph of the Nash
+equilibrium correspondence over the space of games is homeomorphic to the space of games, by a
+homeomorphism that is joined to the projection by a proper linear homotopy, so that their extensions
+to the one-point compactifications are homotopic, and that every game has a stable set of equilibria
+contained in a single connected component of its set of equilibria.
+
+The statement to prove here: fix a finite set $N$ of players and nonempty finite pure strategy sets
+$S_i$, let $S = \prod_j S_j$, and let $\mathcal{G} = \mathbb{R}^{N \times S}$ be the space of games,
+a game $G$ giving player $i$ the payoff $G_i(s)$ at $s \in S$. A mixed profile is a family
+$\sigma = (\sigma_j)_j$ of vectors $\sigma_j \in \mathbb{R}^{S_j}$; for a pure strategy $x \in S_i$
+and a function $H$ on $S$, $H(x, \sigma_{-i}) = \sum_{s \in S} \prod_{j \ne i} \sigma_j(s_j) \,
+H(s)$ over the profiles $s$ with $s_i = x$, and $H(\sigma) = \sum_{s \in S} \prod_j \sigma_j(s_j) \,
+H(s)$. The profile $\sigma$ is a mixed Nash equilibrium of $G$ if every $\sigma_j$ lies in the
+probability simplex $\Delta(S_j)$ and $G_i(x, \sigma_{-i}) \le G_i(\sigma)$ for every $i$ and
+$x \in S_i$. The equilibrium graph $E \subseteq \mathcal{G} \times \prod_j \mathbb{R}^{S_j}$ is the
+set of pairs $(G, \sigma)$ with $\sigma$ a mixed Nash equilibrium of $G$, with the subspace
+topology, and $p(G, \sigma) = G$.
 
 For a game $G$ let $g_i(x) = |S_{-i}|^{-1} \sum_{s : s_i = x} G_i(s)$ be its averages, where
 $|S_{-i}| = \prod_{j \ne i} |S_j|$, and $\tilde G_i(s) = G_i(s) - g_i(s_i)$. Let
@@ -418,7 +436,7 @@ $\theta(G, \sigma)_i(s) = \tilde G_i(s) + \sigma_i(s_i) + G_i(s_i, \sigma_{-i})$
    point of $T$, and no closed proper subset of $T$ has this property. Then every game $G$ has a
    stable set contained in a single connected component of its set of mixed Nash equilibria.
 
-Sources: Elon Kohlberg and Jean-François Mertens, "On the Strategic Stability of Equilibria",
+Sources: Elon Kohlberg and Jean-François Mertens, *On the Strategic Stability of Equilibria*,
 *Econometrica* 54(5):1003–1037, 1986, https://doi.org/10.2307/1912320, Section 3.2, Theorem 1
 and its proof, pp. 1021–1022 (clauses 1 to 3), and Section 3.5, p. 1027 (clause 4)
 (not read; unverified). The description of the inverse by nearest points in clause 1 and the
@@ -463,12 +481,17 @@ private def IsDisturbedBayesEq (G : ι → (∀ j, S j) → ℝ) (ε : ℝ)
     ∀ i, Filter.Eventually (fun θ => ∀ x, 0 < β i θ x → ∀ y,
       interimPayoff G ε ν β i θ y ≤ interimPayoff G ε ν β i θ x) (ae (ν i))
 
-/-- **Harsanyi's purification theorem.** Fix a finite set $N$ of players, nonempty finite pure
-strategy sets $S_i$ with $S = \prod_j S_j$, and a game with payoffs $G_i(s)$. Mixed strategies
-are vectors $\sigma_j \in \mathbb{R}^{S_j}$; for a function $H$ on $S$ and $x \in S_i$ write
-$H(x, \sigma_{-i}) = \sum_{s : s_i = x} \prod_{j \ne i} \sigma_j(s_j) \, H(s)$ and
-$H(\sigma) = \sum_s \prod_j \sigma_j(s_j) \, H(s)$, and let $\Delta(S_j)$ be the probability
-simplex in $\mathbb{R}^{S_j}$.
+/-- **Harsanyi's purification theorem.** Harsanyi (1973, Theorem 1 and its Corollary, p. 9,
+Theorem 2, p. 10, and Theorem 7, p. 20; not read; unverified) states that in every equilibrium of a
+game with randomly disturbed payoffs almost every type of every player uses a pure strategy, and
+that for almost all games every equilibrium is the limit, as the disturbances vanish, of the
+strategy distributions induced by pure-strategy equilibria of the disturbed games.
+
+The statement to prove here: fix a finite set $N$ of players, nonempty finite pure strategy sets
+$S_i$ with $S = \prod_j S_j$, and a game with payoffs $G_i(s)$. Mixed strategies are vectors
+$\sigma_j \in \mathbb{R}^{S_j}$; for a function $H$ on $S$ and $x \in S_i$ write $H(x, \sigma_{-i})
+= \sum_{s : s_i = x} \prod_{j \ne i} \sigma_j(s_j) \, H(s)$ and $H(\sigma) = \sum_s \prod_j
+\sigma_j(s_j) \, H(s)$, and let $\Delta(S_j)$ be the probability simplex in $\mathbb{R}^{S_j}$.
 
 For every player $i$ let $\nu_i$ be a probability measure on the type space $\mathbb{R}^S$ with
 a density $f_i$ with respect to Lebesgue measure, where $f_i$ is continuously differentiable,
@@ -502,11 +525,11 @@ $x \ne \bar s_i$, has a bijective derivative at $\sigma$.
    $G^{\varepsilon}$, and $\nu_i(\lbrace \theta : b^{\varepsilon}_i(\theta) = x \rbrace) \to
    \sigma_i(x)$ as $\varepsilon \to 0^{+}$ for every $i$ and $x \in S_i$.
 
-Sources: John C. Harsanyi, "Games with randomly disturbed payoffs: A new rationale for
-mixed-strategy equilibrium points", *International Journal of Game Theory* 2(1):1–23, 1973,
+Sources: John C. Harsanyi, *Games with randomly disturbed payoffs: A new rationale for
+mixed-strategy equilibrium points*, *International Journal of Game Theory* 2(1):1–23, 1973,
 https://doi.org/10.1007/bf01737554, Theorem 1 and its Corollary, p. 9, and Theorem 2, p. 10
-(clause 1), and Theorem 7, p. 20, with the definition of "almost all games" on p. 19
-(clause 2) (not read; unverified). Stating clause 2 for regular equilibria, rather than for
+(clause 1), and Theorem 7, p. 20, with its definition of almost all games
+on p. 19 (clause 2) (not read; unverified). Stating clause 2 for regular equilibria, rather than for
 quasi-strong equilibria of almost all games, is this formalization's own formulation. -/
 public theorem_wanted harsanyi_purification_theorem [∀ i, Nonempty (S i)]
     (G : ι → (∀ j, S j) → ℝ) (ν : ι → Measure ((∀ j, S j) → ℝ)) :

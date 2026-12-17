@@ -158,10 +158,16 @@ private def IsHierarchyMap {ι Θ : Type} [TopologicalSpace Θ] {T : ι → Type
   ∀ i t k, (((φ i t) k).1 : Measure (WithBorel (Level ι Θ i k))) =
     Measure.map (psiOf φ k i) ((β i t).1 : Measure (WithBorel (Θ × Others T i)))
 
-/-- **Mertens–Zamir theorem.** Let $\Theta$ be a nonempty compact Hausdorff space of states and
-$N$ a finite set of players. For a topological space $X$, $\Delta(X)$ is the space of regular
-Borel probability measures on $X$ with the topology of weak convergence; products carry the
-product topology, and $X_{-i} = \prod_{j \ne i} X_j$ for a family of spaces $(X_j)_j$.
+/-- **Mertens–Zamir theorem.** Mertens and Zamir (1985, Section 2, Theorem 2.9; not read;
+unverified) state that the universal beliefs space exists and is unique: the coherent belief
+hierarchies under which coherence is common certainty form a compact space homeomorphic to the space
+of beliefs about the states and the other players' hierarchies, and every type space maps into it by
+exactly one belief-preserving map.
+
+The statement to prove here: let $\Theta$ be a nonempty compact Hausdorff space of states and $N$ a
+finite set of players. For a topological space $X$, $\Delta(X)$ is the space of regular Borel
+probability measures on $X$ with the topology of weak convergence; products carry the product
+topology, and $X_{-i} = \prod_{j \ne i} X_j$ for a family of spaces $(X_j)_j$.
 
 - The levels of player $i$ are $X^0_i = \Theta$ and
   $X^{k+1}_i = X^k_i \times \prod_{j \ne i} \Delta(X^k_j)$. A hierarchy of player $i$ is a
@@ -203,8 +209,8 @@ Then:
    $H_i$, is the induced hierarchy map of $(T, \beta)$; and $(T, \beta)$ has at most one induced
    hierarchy map.
 
-Sources: Jean-François Mertens and Shmuel Zamir, "Formulation of Bayesian analysis for games
-with incomplete information", *International Journal of Game Theory* 14(1):1–29, 1985,
+Sources: Jean-François Mertens and Shmuel Zamir, *Formulation of Bayesian analysis for games
+with incomplete information*, *International Journal of Game Theory* 14(1):1–29, 1985,
 https://doi.org/10.1007/bf01770224, Section 2, Theorem 2.9 (existence and uniqueness of the
 universal beliefs space) (not read; unverified). -/
 public theorem_wanted mertens_zamir_universal_type_space {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -251,13 +257,21 @@ private def IsDistEquilibrium {ι T₀ : Type*} [Fintype ι] [DecidableEq ι] {T
   (∀ i, IsMeasurableStrategy (τ i)) ∧ ∀ i (τ' : T i → ProbabilityMeasure (A i)),
     IsMeasurableStrategy τ' → distPayoff η u (Function.update τ i τ') i ≤ distPayoff η u τ i
 
-/-- **Milgrom–Weber theorem.** Let $N$ be a finite set of players. Let $T_0$ and every $T_i$,
+/-- **Milgrom–Weber theorem.** Milgrom and Weber (1985, Section 3, Theorem 1, p. 626, with
+conditions R1 and R2, and Section 5, Theorem 4, p. 630; not read; unverified) state that a game of
+incomplete information with equicontinuous payoffs and absolutely continuous information has an
+equilibrium in distributional strategies, and that, when moreover the common component and the
+action sets are finite, the private types are atomless and conditionally independent given the
+common component, and every payoff depends only on the common component and the own type, there is
+such an equilibrium in pure strategies.
+
+The statement to prove here: let $N$ be a finite set of players. Let $T_0$ and every $T_i$,
 $i \in N$, be complete separable metric spaces, and every action space $A_i$ a nonempty compact
 metric space, all with their Borel $\sigma$-algebras; put $T = T_0 \times \prod_i T_i$ and
-$A = \prod_i A_i$, with the product $\sigma$-algebras. Let $\eta$ be a probability measure on
-$T$ (the common prior), and let $u_i \colon A \times T \to \mathbb{R}$ be payoffs that are
-bounded and jointly measurable on $A \times T$. Let $\eta_0$ and $\eta_i$ be the marginals of
-$\eta$ on $T_0$ and on $T_i$.
+$A = \prod_i A_i$, with the product $\sigma$-algebras. Let $\eta$ be a probability measure on $T$
+(the common prior), and let $u_i \colon A \times T \to \mathbb{R}$ be payoffs that are bounded and
+jointly measurable on $A \times T$. Let $\eta_0$ and $\eta_i$ be the marginals of $\eta$ on $T_0$
+and on $T_i$.
 
 A strategy of player $i$ is a map $\tau_i$ from $T_i$ to the Borel probability measures on
 $A_i$ such that $t_i \mapsto \tau_i(t_i)(B)$ is measurable for every Borel set $B \subseteq A_i$;
@@ -283,8 +297,8 @@ $\eta_0 \otimes \bigotimes_i \eta_i$. Then:
    $\alpha_i \colon T_i \to A_i$ whose point-mass strategies $t_i \mapsto \delta_{\alpha_i(t_i)}$
    form an equilibrium in distributional strategies.
 
-Sources: Paul R. Milgrom and Robert J. Weber, "Distributional Strategies for Games with
-Incomplete Information", *Mathematics of Operations Research* 10(4):619–632, 1985,
+Sources: Paul R. Milgrom and Robert J. Weber, *Distributional Strategies for Games with
+Incomplete Information*, *Mathematics of Operations Research* 10(4):619–632, 1985,
 https://doi.org/10.1287/moor.10.4.619, Section 3, Theorem 1 (Existence Theorem), p. 626, with
 conditions R1 and R2 (clause 1), and Section 5, Theorem 4 (Purification Theorem), p. 630
 (clause 2) (not read; unverified). Representing a distributional strategy by its conditional
@@ -354,18 +368,23 @@ private def ggSurvivors (φ : (Fin 2 → Fin 2 → Fin 2 → ℝ) → ℝ)
   | k + 1 => fun i => {s | s ∈ ggSurvivors φ f ε k i ∧ ∀ x, ¬ ∀ s' ∈ ggSurvivors φ f ε k i.rev,
       ggInterim φ f ε i x (s x) s' < ggInterim φ f ε i x (s x).rev s'}
 
-/-- **Carlsson–van Damme theorem.** Two players $i \in \lbrace 1, 2 \rbrace$ each choose an
-action $a$ or $b$, and $j$ denotes the other player. A game is a payoff vector
-$g \in \mathbb{R}^8$, $g_i(c_1, c_2)$ being the payoff of player $i$ at the action profile
-$(c_1, c_2)$. The profile $(a, a)$ is a strict Nash equilibrium of $g$ if
-$g_1(b, a) < g_1(a, a)$ and $g_2(a, b) < g_2(a, a)$, and $(b, b)$ is one if
-$g_1(a, b) < g_1(b, b)$ and $g_2(b, a) < g_2(b, b)$. The profile $(a, a)$ strictly
-risk-dominates $(b, b)$ in $g$ if
-$\big(g_1(b, b) - g_1(a, b)\big)\big(g_2(b, b) - g_2(b, a)\big) <
-\big(g_1(a, a) - g_1(b, a)\big)\big(g_2(a, a) - g_2(a, b)\big)$; this inequality is read for
-every game, also where $(b, b)$ is not a strict equilibrium. A mixed Nash equilibrium of $g$ is
-a pair $(p, q) \in [0, 1]^2$ of probabilities of $a$ for players $1$ and $2$ that are best
-replies to each other in the expected payoffs.
+/-- **Carlsson–van Damme theorem.** Carlsson and van Damme (1993, Section 2, pp. 993–994, and
+Section 3, Theorem, p. 996; not read; unverified) state that in a two-player global game with two
+actions per player, when the observed game has a risk-dominant strict equilibrium and is joined,
+through suitable games, to a game in which that equilibrium action is strictly dominant, then for
+small enough noise every strategy that survives iterated strict dominance plays the risk-dominant
+equilibrium action at that observation.
+
+The statement to prove here: two players $i \in \lbrace 1, 2 \rbrace$ each choose an action $a$ or
+$b$, and $j$ denotes the other player. A game is a payoff vector $g \in \mathbb{R}^8$,
+$g_i(c_1, c_2)$ being the payoff of player $i$ at the action profile $(c_1, c_2)$. The profile
+$(a, a)$ is a strict Nash equilibrium of $g$ if $g_1(b, a) < g_1(a, a)$ and $g_2(a, b) < g_2(a, a)$,
+and $(b, b)$ is one if $g_1(a, b) < g_1(b, b)$ and $g_2(b, a) < g_2(b, b)$. The profile $(a, a)$
+strictly risk-dominates $(b, b)$ in $g$ if $\big(g_1(b, b) - g_1(a, b)\big)\big(g_2(b, b) - g_2(b,
+a)\big) < \big(g_1(a, a) - g_1(b, a)\big)\big(g_2(a, a) - g_2(a, b)\big)$; this inequality is read
+for every game, also where $(b, b)$ is not a strict equilibrium. A mixed Nash equilibrium of $g$ is
+a pair $(p, q) \in [0, 1]^2$ of probabilities of $a$ for players $1$ and $2$ that are best replies
+to each other in the expected payoffs.
 
 Let $U \subseteq \mathbb{R}^8$ be bounded, open and connected. Let the prior density
 $\varphi \colon \mathbb{R}^8 \to \mathbb{R}$ be positive on $U$, zero outside $U$, bounded,
@@ -393,7 +412,7 @@ that for every $\varepsilon \in (0, \bar \varepsilon)$ every strategy of either 
 survives every round of iterated strict dominance in $G(\varepsilon)$ plays $a$ at the
 observation $g^{\ast}$.
 
-Sources: Hans Carlsson and Eric van Damme, "Global Games and Equilibrium Selection",
+Sources: Hans Carlsson and Eric van Damme, *Global Games and Equilibrium Selection*,
 *Econometrica* 61(5):989–1018, 1993, https://doi.org/10.2307/2951491, Section 2, risk
 dominance (2.1) and the sets of games where an equilibrium is strict, dominance solvable or
 risk-dominant, pp. 993–994, and Section 3, Theorem, p. 996 (not read; unverified). The interim
@@ -457,13 +476,20 @@ private def feasibleIR (π : (∀ i, A i) → Y → ℝ) (r : ∀ i, A i → Y �
       stagePayoff π r (Function.update α i (fun z => if z = x then 1 else 0)) i)) ''
         {α : ∀ j, A j → ℝ | ∀ j, α j ∈ stdSimplex ℝ (A j)}) < v i}
 
-/-- **Fudenberg–Levine–Maskin folk theorem.** Consider a stage game with a finite set $N$ of
-players, finite action sets $A_i$, $A = \prod_i A_i$, a finite set $Y$ of public signals, signal
-distributions $\pi(\cdot \mid a)$ on $Y$ for $a \in A$ (nonnegative and summing to $1$), and
-ex post payoffs $r_i(a_i, y)$. Mixed actions are probability vectors $\alpha_i$ on $A_i$; for a
-mixed profile $\alpha$, $\pi(y \mid \alpha) = \sum_a \prod_i \alpha_i(a_i) \, \pi(y \mid a)$ and
-the expected stage payoff is
-$u_i(\alpha) = \sum_a \prod_j \alpha_j(a_j) \sum_y \pi(y \mid a) \, r_i(a_i, y)$;
+/-- **Fudenberg–Levine–Maskin folk theorem.** Fudenberg, Levine and Maskin (1994, Section 3,
+Theorem 3.1, and Section 5, Theorem 5.1; not read; unverified) state that every smooth set of
+locally self-decomposable payoff vectors consists of perfect public equilibrium payoffs for all
+discount factors near $1$, and that, under individual and pairwise full rank and when the feasible
+and strictly individually rational payoffs have full dimension, every smooth set in the interior of
+those payoffs, and hence every interior payoff vector, is a perfect public equilibrium payoff for
+all discount factors near $1$.
+
+The statement to prove here: consider a stage game with a finite set $N$ of players, finite action
+sets $A_i$, $A = \prod_i A_i$, a finite set $Y$ of public signals, signal distributions
+$\pi(\cdot \mid a)$ on $Y$ for $a \in A$ (nonnegative and summing to $1$), and ex post payoffs
+$r_i(a_i, y)$. Mixed actions are probability vectors $\alpha_i$ on $A_i$; for a mixed profile
+$\alpha$, $\pi(y \mid \alpha) = \sum_a \prod_i \alpha_i(a_i) \, \pi(y \mid a)$ and the expected
+stage payoff is $u_i(\alpha) = \sum_a \prod_j \alpha_j(a_j) \sum_y \pi(y \mid a) \, r_i(a_i, y)$;
 $(x, \alpha_{-i})$ is the profile in which player $i$ plays the action $x$ and the others play
 $\alpha$.
 
@@ -500,8 +526,8 @@ $\mathbb{R}^N$. Then:
 2. for every $v$ in the interior of $V^{\ast}$ there is $\underline{\delta} < 1$ with
    $v \in E(\delta)$ for every $\delta \in (\underline{\delta}, 1)$.
 
-Sources: Drew Fudenberg, David Levine, and Eric Maskin, "The Folk Theorem with Imperfect Public
-Information", *Econometrica* 62(5):997–1039, 1994, https://doi.org/10.2307/2951505, Section 3,
+Sources: Drew Fudenberg, David Levine, and Eric Maskin, *The Folk Theorem with Imperfect Public
+Information*, *Econometrica* 62(5):997–1039, 1994, https://doi.org/10.2307/2951505, Section 3,
 Theorem 3.1 (smooth sets of locally self-decomposable payoffs lie in $E(\delta)$ for $\delta$
 near $1$), and Section 5, Theorem 5.1 (the folk theorem under individual and pairwise full rank,
 clauses 1 and 2) (not read; unverified). The description of a smooth set by a defining function
