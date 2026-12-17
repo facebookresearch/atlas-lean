@@ -1,6 +1,10 @@
 # Joint spectral radius and switched linear systems
 
 Stability of switched linear systems, the joint spectral radius of finite sets of matrices, and the complexity of Lyapunov functions certifying stability.
+- [Finiteness property of the joint spectral radius](joint-spectral-radius-finiteness-property.md)
+- [Piecewise algebraic Lyapunov function](piecewise-algebraic-lyapunov-function.md)
+- [A switching trajectory that stays at Lyapunov level one](unit-level-switching-trajectory.md)
+- [A compact invariant set forces a product to attain the unit joint spectral radius](compact-invariant-set-optimal-product.md)
 
 ## The system and its certificates
 
