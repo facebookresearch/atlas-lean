@@ -36,82 +36,98 @@ namespace CategoryTheory.Limits.ModuleRoosRestriction
 variable {R : Type uR} [Ring R] {S : Type uS} [Ring S]
     (f : R →+* S) (A : ℕᵒᵖ ⥤ ModuleCat.{v} S)
 
-local notation "H" => ModuleCat.restrictScalars.{v} f
-local notation "P" => sequentialProduct A
-local notation "Q" => sequentialProduct (A ⋙ H)
-local notation "q" => SequentialRoos.productComparison H A
-
 /-- The actual comparison retains the original carrier projection, despite changing scalars. -/
-theorem productComparison_coordinate (a : H.obj P) (m : ℕ) :
-    (Pi.π (fun m : ℕ => (A ⋙ H).obj (op m)) m).hom (q.hom a) =
+theorem productComparison_coordinate
+    (a : (ModuleCat.restrictScalars.{v} f).obj (sequentialProduct A)) (m : ℕ) :
+    (Pi.π (fun m : ℕ => (A ⋙ ModuleCat.restrictScalars.{v} f).obj (op m)) m).hom
+        ((SequentialRoos.productComparison (ModuleCat.restrictScalars.{v} f) A).hom a) =
       (Pi.π (fun m : ℕ => A.obj (op m)) m).hom a := by
   have h := congrArg
-    (fun g : H.obj P ⟶ (A ⋙ H).obj (op m) => g.hom a)
-    (SequentialRoos.productComparison_π H A m)
-  change (Pi.π (fun m : ℕ => (A ⋙ H).obj (op m)) m).hom (q.hom a) =
+    (fun g : (ModuleCat.restrictScalars.{v} f).obj (sequentialProduct A) ⟶
+      (A ⋙ ModuleCat.restrictScalars.{v} f).obj (op m) => g.hom a)
+    (SequentialRoos.productComparison_π (ModuleCat.restrictScalars.{v} f) A m)
+  change (Pi.π (fun m : ℕ => (A ⋙ ModuleCat.restrictScalars.{v} f).obj (op m)) m).hom
+      ((SequentialRoos.productComparison (ModuleCat.restrictScalars.{v} f) A).hom a) =
     (Pi.π (fun m : ℕ => A.obj (op m)) m).hom a at h
   exact h
 
 /-- Original product coordinates earn injectivity of the canonical comparison. -/
-theorem productComparison_injective : Function.Injective q.hom := by
+theorem productComparison_injective :
+    Function.Injective
+      (SequentialRoos.productComparison (ModuleCat.restrictScalars.{v} f) A).hom := by
   intro a b hab
   apply moduleRoos_eq_of_coordinates A
   intro m
-  have h := congrArg (fun x : Q =>
-    (Pi.π (fun m : ℕ => (A ⋙ H).obj (op m)) m).hom x) hab
+  have h := congrArg (fun x : (sequentialProduct (A ⋙ ModuleCat.restrictScalars.{v} f)) =>
+    (Pi.π (fun m : ℕ => (A ⋙ (ModuleCat.restrictScalars.{v} f)).obj (op m)) m).hom x) hab
   simpa only [productComparison_coordinate] using h
 
 /-- Native source/target product charts earn surjectivity without an assumed product Iso. -/
-theorem productComparison_surjective : Function.Surjective q.hom := by
+theorem productComparison_surjective :
+    Function.Surjective
+      (SequentialRoos.productComparison (ModuleCat.restrictScalars.{v} f) A).hom := by
   intro b
   let eS := ModuleCat.piIsoPi (fun m : ℕ => A.obj (op m))
-  let eR := ModuleCat.piIsoPi (fun m : ℕ => (A ⋙ H).obj (op m))
-  let a : P := eS.inv.hom (eR.hom.hom b)
+  let eR := ModuleCat.piIsoPi (fun m : ℕ => (A ⋙ (ModuleCat.restrictScalars.{v} f)).obj (op m))
+  let a : (sequentialProduct A) := eS.inv.hom (eR.hom.hom b)
   refine ⟨a, ?_⟩
-  apply moduleRoos_eq_of_coordinates (A ⋙ H)
+  apply moduleRoos_eq_of_coordinates (A ⋙ (ModuleCat.restrictScalars.{v} f))
   intro m
   rw [productComparison_coordinate]
   change (Pi.π (fun m : ℕ => A.obj (op m)) m).hom
       (eS.inv.hom (eR.hom.hom b)) =
-    (Pi.π (fun m : ℕ => (A ⋙ H).obj (op m)) m).hom b
+    (Pi.π (fun m : ℕ => (A ⋙ (ModuleCat.restrictScalars.{v} f)).obj (op m)) m).hom b
   rw [moduleRoos_product_inverse_coordinate, moduleRoos_product_coordinate]
 
 /-- The original product comparison is an Iso with independent scalar/module universes. -/
-theorem productComparison_isIso : IsIso q := by
-  let e : H.obj P ≅ Q :=
-    (LinearEquiv.ofBijective q.hom
+theorem productComparison_isIso :
+    IsIso (SequentialRoos.productComparison (ModuleCat.restrictScalars.{v} f) A) := by
+  let e : (ModuleCat.restrictScalars.{v} f).obj (sequentialProduct A) ≅
+      sequentialProduct (A ⋙ ModuleCat.restrictScalars.{v} f) :=
+    (LinearEquiv.ofBijective
+      (SequentialRoos.productComparison (ModuleCat.restrictScalars.{v} f) A).hom
       ⟨productComparison_injective f A, productComparison_surjective f A⟩).toModuleIso
   change IsIso e.hom
   infer_instance
 
 /-- Preservation of just the displayed product follows from its actual native comparison. -/
 theorem preservesDisplayedProduct :
-    PreservesLimit (Discrete.functor (fun m : ℕ => A.obj (op m))) H := by
-  letI : IsIso q := productComparison_isIso f A
-  exact PreservesProduct.of_iso_comparison H (fun m : ℕ => A.obj (op m))
+    PreservesLimit (Discrete.functor (fun m : ℕ => A.obj (op m)))
+      (ModuleCat.restrictScalars.{v} f) := by
+  letI : IsIso (SequentialRoos.productComparison (ModuleCat.restrictScalars.{v} f) A) :=
+    productComparison_isIso f A
+  exact PreservesProduct.of_iso_comparison
+    (ModuleCat.restrictScalars.{v} f) (fun m : ℕ => A.obj (op m))
 
 /-- Native finite cokernel preservation gives the actual restriction-of-scalars cokernel Iso. -/
-theorem cokernelComparison_isIso : IsIso (SequentialRoos.cokernelComparison H A) := by
+theorem cokernelComparison_isIso :
+    IsIso (SequentialRoos.cokernelComparison (ModuleCat.restrictScalars.{v} f) A) := by
   letI := preservesDisplayedProduct f A
-  exact SequentialRoos.cokernelComparison_isIso_of_preserved_product H A
+  exact SequentialRoos.cokernelComparison_isIso_of_preserved_product
+    (ModuleCat.restrictScalars.{v} f) A
 
 /-- Native finite kernel preservation gives the original chosen-limit map Iso. -/
-theorem limitPost_isIso : IsIso (limit.post A H) := by
+theorem limitPost_isIso : IsIso (limit.post A (ModuleCat.restrictScalars.{v} f)) := by
   letI := preservesDisplayedProduct f A
-  exact SequentialRoos.limitPost_isIso_of_preserved_roos_product_kernel H A
+  exact SequentialRoos.limitPost_isIso_of_preserved_roos_product_kernel
+    (ModuleCat.restrictScalars.{v} f) A
 
 /-- The cokernel Iso retains the image of the original quotient projection. -/
 @[reassoc]
 theorem cokernelComparison_π :
-    H.map (sequentialLimOneπ A) ≫ SequentialRoos.cokernelComparison H A =
-      q ≫ sequentialLimOneπ (A ⋙ H) :=
-  SequentialRoos.cokernelComparison_π H A
+    (ModuleCat.restrictScalars.{v} f).map (sequentialLimOneπ A) ≫
+        SequentialRoos.cokernelComparison (ModuleCat.restrictScalars.{v} f) A =
+      (SequentialRoos.productComparison (ModuleCat.restrictScalars.{v} f) A) ≫
+        sequentialLimOneπ (A ⋙ ModuleCat.restrictScalars.{v} f) :=
+  SequentialRoos.cokernelComparison_π (ModuleCat.restrictScalars.{v} f) A
 
 /-- The actual chosen-limit comparison retains the original full product inclusion. -/
 @[reassoc]
 theorem limitPost_toProduct :
-    limit.post A H ≫ sequentialLimitToProduct (A ⋙ H) =
-      H.map (sequentialLimitToProduct A) ≫ q :=
-  SequentialRoos.limitPost_toProduct H A
+    limit.post A (ModuleCat.restrictScalars.{v} f) ≫
+        sequentialLimitToProduct (A ⋙ ModuleCat.restrictScalars.{v} f) =
+      (ModuleCat.restrictScalars.{v} f).map (sequentialLimitToProduct A) ≫
+        SequentialRoos.productComparison (ModuleCat.restrictScalars.{v} f) A :=
+  SequentialRoos.limitPost_toProduct (ModuleCat.restrictScalars.{v} f) A
 
 end CategoryTheory.Limits.ModuleRoosRestriction
