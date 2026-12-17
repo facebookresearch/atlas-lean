@@ -4,6 +4,7 @@
 
 - [Existence for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-existence.md)
 - [Two inverse spectral sums locate a point mass on a Dirichlet string](recovering-a-string-point-mass-from-two-spectral-sums.md)
+- [Optimal nonnegative potentials for interval Dirichlet levels](optimal-nonnegative-potentials-for-interval-dirichlet-levels.md)
 - [Uniqueness for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-uniqueness.md)
 - [Existence for the one-dimensional Dirichlet problem](dirichlet-1d-exists.md)
 - [Uniqueness for the one-dimensional Dirichlet problem](dirichlet-1d-unique.md)
@@ -11,3 +12,4 @@
 - [Green functions for second-order Dirichlet problems](green-functions-for-dirichlet-problems/README.md)
 - [Two-solution Green kernels on the line](two-solution-green-kernels-on-the-line/README.md)
 - [Spectral theory of regular Sturm–Liouville problems](regular-sturm-liouville-spectral-theory/README.md)
+- [Minimal and maximal Sturm–Liouville domains](minimal-and-maximal-sturm-liouville-domains/README.md)

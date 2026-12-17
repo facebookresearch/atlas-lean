@@ -201,12 +201,19 @@ private theorem prior_integral (K : ℕ) (σ : Fin (K + 1) → ℝ≥0)
     exact (sampling_integrable (σ k ^ 2) (s ^ 2) (by positivity) x).smul_measure
       ENNReal.ofReal_ne_top
 
-private theorem prior_probability (K : ℕ) (σ : Fin (K + 1) → ℝ≥0)
-    (π : Fin (K + 1) → ℝ) (hπ : π ∈ simplex K) : IsProbabilityMeasure (prior K σ π) := by
+/-- For weights `π` in the simplex and any variances `v`, the mixture
+`∑ k, π k • N(0, v k)` of centred normal laws is a probability measure. -/
+private theorem mixture_isProbabilityMeasure (K : ℕ) (v : Fin (K + 1) → ℝ≥0)
+    (π : Fin (K + 1) → ℝ) (hπ : π ∈ simplex K) :
+    IsProbabilityMeasure (∑ k, ENNReal.ofReal (π k) • gaussianReal 0 (v k)) := by
   constructor
-  simp only [prior, sum_apply, smul_apply, measure_univ, smul_eq_mul,
-    mul_one, ← ENNReal.ofReal_sum_of_nonneg (fun k _ => ((mem_simplex_iff K π).mp hπ).1 k),
+  simp only [sum_apply, smul_apply, measure_univ, smul_eq_mul, mul_one,
+    ← ENNReal.ofReal_sum_of_nonneg (fun k _ => ((mem_simplex_iff K π).mp hπ).1 k),
     ((mem_simplex_iff K π).mp hπ).2, ENNReal.ofReal_one]
+
+private theorem prior_probability (K : ℕ) (σ : Fin (K + 1) → ℝ≥0)
+    (π : Fin (K + 1) → ℝ) (hπ : π ∈ simplex K) : IsProbabilityMeasure (prior K σ π) :=
+  mixture_isProbabilityMeasure K (fun k => σ k ^ 2) π hπ
 
 private theorem prior_sampling_lintegral (K : ℕ) (σ : Fin (K + 1) → ℝ≥0)
     (π : Fin (K + 1) → ℝ) (hπ : π ∈ simplex K) (s : ℝ≥0) (hs : 0 < s) (x : ℝ) :
@@ -439,12 +446,7 @@ private theorem bayes_compProd (K : ℕ) (σ : Fin (K + 1) → ℝ≥0)
       posteriorKernel K σ hσ₀ π hπ s hs).map Prod.swap =
         prior K σ π ⊗ₘ samplingKernel s := by
   let := prior_probability K σ π hπ
-  let hQ : IsProbabilityMeasure
-      (∑ k, ENNReal.ofReal (π k) • gaussianReal 0 (σ k ^ 2 + s ^ 2)) := by
-    constructor
-    simp only [sum_apply, smul_apply, measure_univ, smul_eq_mul, mul_one,
-      ← ENNReal.ofReal_sum_of_nonneg (fun k _ => ((mem_simplex_iff K π).mp hπ).1 k),
-      ((mem_simplex_iff K π).mp hπ).2, ENNReal.ofReal_one]
+  let hQ := mixture_isProbabilityMeasure K (fun k => σ k ^ 2 + s ^ 2) π hπ
   apply Measure.ext_prod
   intro A B hA hB
   rw [Measure.map_apply measurable_swap (hA.prod hB)]
@@ -651,12 +653,7 @@ public theorem adaptive_shrinkage_model {Ω : Type*} [MeasurableSpace Ω]
       have hσk : 0 ≤ σ k := by simpa only [hσ₀] using hσ.monotone (Fin.zero_le k)
       exact ne_of_gt (add_pos_of_nonneg_of_pos
         (by simpa only [pow_two] using mul_nonneg hσk hσk) (pow_pos (hs j) 2)))).symm
-  let hprob (j : Fin J) :
-      IsProbabilityMeasure (∑ k, ENNReal.ofReal (π k) • gaussianReal 0 (σ k ^ 2 + s j ^ 2)) := by
-    constructor
-    simp only [sum_apply, smul_apply, measure_univ, smul_eq_mul, mul_one,
-      ← ENNReal.ofReal_sum_of_nonneg (fun k _ => ((mem_simplex_iff K π).mp hπ).1 k),
-      ((mem_simplex_iff K π).mp hπ).2, ENNReal.ofReal_one]
+  let hprob (j : Fin J) := mixture_isProbabilityMeasure K (fun k => σ k ^ 2 + s j ^ 2) π hπ
   have hmarg (j : Fin J) : μ.map (βHat j) =
       ∑ k, ENNReal.ofReal (π k) • gaussianReal 0 (σ k ^ 2 + s j ^ 2) := by
     have h := congrArg (fun ν : Measure (Fin J → ℝ) => ν.map (fun x => x j)) hproduct

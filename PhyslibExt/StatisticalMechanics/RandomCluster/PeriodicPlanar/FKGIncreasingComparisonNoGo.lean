@@ -75,10 +75,6 @@ counterexample. -/
 def fkgComparisonEdgeOpenEvent : Set (ConfigSpace (Sym2 (Fin 2))) :=
   {omega | omega s(0, 1) = true}
 
-lemma aspectOrientationCertainEvent_measurable :
-    MeasurableSet fkgComparisonCertainEvent :=
-  MeasurableSet.univ
-
 lemma aspectOrientationAbsentEvent_measurable :
     MeasurableSet fkgComparisonEdgeOpenEvent := by
   have hpre : fkgComparisonEdgeOpenEvent =
@@ -109,9 +105,8 @@ lemma aspectOrientationCounterexample_isFKG :
 @[simp] lemma aspectOrientationCertainEvent_measureReal :
     (Measure.dirac fkgComparisonCounterexampleConfig).real
         fkgComparisonCertainEvent = 1 := by
-  rw [Measure.real, Measure.dirac_apply' _
-    aspectOrientationCertainEvent_measurable]
-  simp [fkgComparisonCertainEvent]
+  rw [fkgComparisonCertainEvent, Measure.real, Measure.dirac_apply' _ MeasurableSet.univ]
+  simp
 
 @[simp] lemma aspectOrientationAbsentEvent_measureReal :
     (Measure.dirac fkgComparisonCounterexampleConfig).real
@@ -138,7 +133,7 @@ lemma not_fkg_implies_increasing_event_orientation_comparison :
     (Measure.dirac fkgComparisonCounterexampleConfig)
     aspectOrientationCounterexample_isFKG.probability
     fkgComparisonCertainEvent fkgComparisonEdgeOpenEvent
-    aspectOrientationCertainEvent_measurable
+    MeasurableSet.univ
     aspectOrientationAbsentEvent_measurable
     aspectOrientationCertainEvent_increasing
     aspectOrientationAbsentEvent_increasing

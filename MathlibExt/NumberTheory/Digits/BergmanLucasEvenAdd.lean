@@ -52,29 +52,28 @@ namespace bergman_lucas_even_add
 open BasePhiConjugate
 open BasePhiRepresentations (value_pow_le_of_mem)
 
+/-- If $n \ge 1$ and $k \le L_{2n-1}$, then $k < \varphi^{2n-1}$. -/
+private theorem cast_lt_goldenRatio_zpow {n k : ℕ} (hn : 1 ≤ n)
+    (hk : k ≤ lucasNumber (2 * n - 1)) : (k : ℝ) < φ ^ ((2 : ℤ) * (n : ℤ) - 1) := by
+  have hkL : (k : ℝ) ≤ (lucasNumber (2 * n - 1) : ℝ) := by exact_mod_cast hk
+  have hL := BasePhiLucasPowers.lucas_odd_lt (n - 1)
+  rw [show ((2 * (n - 1) + 1 : ℕ) : ℤ) = (2 : ℤ) * (n : ℤ) - 1 by omega,
+    show 2 * (n - 1) + 1 = 2 * n - 1 by omega] at hL
+  linarith
+
 private theorem upper_bound {S : Finset ℤ} {n k : ℕ} (hn : 1 ≤ n)
     (hk : k ≤ lucasNumber (2 * n - 1)) (hSk : basePhiValue S = k) :
     ∀ i ∈ S, i ≤ 2 * (n : ℤ) - 2 := by
   intro i hi
   by_contra hlt
   have hlt : 2 * (n : ℤ) - 2 < i := not_le.mp hlt
-  have hexp : ((2 * n - 1 : ℕ) : ℤ) ≤ i := by
-    have hcast : ((2 * n - 1 : ℕ) : ℤ) = 2 * (n : ℤ) - 1 := by
-      rw [show 2 * n - 1 = 2 * (n - 1) + 1 by omega, Nat.cast_add, Nat.cast_mul,
-        Nat.cast_sub hn]
-      push_cast
-      ring
-    rw [hcast]
-    omega
-  have hle : φ ^ ((2 * n - 1 : ℕ) : ℤ) ≤ φ ^ i :=
+  have hexp : (2 : ℤ) * (n : ℤ) - 1 ≤ i := by omega
+  have hle : φ ^ ((2 : ℤ) * (n : ℤ) - 1) ≤ φ ^ i :=
     zpow_le_zpow_right₀ Real.one_lt_goldenRatio.le hexp
   have h1 : φ ^ i ≤ (k : ℝ) := by
     rw [← hSk]
     exact value_pow_le_of_mem hi
-  have h2 : (k : ℝ) ≤ (lucasNumber (2 * n - 1) : ℝ) := by exact_mod_cast hk
-  have h3 := BasePhiLucasPowers.lucas_odd_lt (n - 1)
-  rw [show 2 * (n - 1) + 1 = 2 * n - 1 by omega] at h3
-  linarith
+  linarith [cast_lt_goldenRatio_zpow hn hk]
 
 private theorem min_ge {S : Finset ℤ} {n k : ℕ} (hn : 1 ≤ n)
     (hk : k ≤ lucasNumber (2 * n - 1)) (hS : IsBergmanExpansion S)
@@ -136,16 +135,7 @@ private theorem min_ge {S : Finset ℤ} {n k : ℕ} (hn : 1 ≤ n)
     have h4 : φ ^ (-m + -1) = φ⁻¹ * φ ^ (-m) := by
       rw [zpow_add₀ Real.goldenRatio_ne_zero, zpow_neg_one, mul_comm]
     linarith
-  have h2 : (k : ℝ) ≤ (lucasNumber (2 * n - 1) : ℝ) := by exact_mod_cast hk
-  have h3 := BasePhiLucasPowers.lucas_odd_lt (n - 1)
-  rw [show 2 * (n - 1) + 1 = 2 * n - 1 by omega] at h3
-  have hexp2 : ((2 * n - 1 : ℕ) : ℤ) = (2 : ℤ) * (n : ℤ) - 1 := by
-    rw [show 2 * n - 1 = 2 * (n - 1) + 1 by omega, Nat.cast_add, Nat.cast_mul,
-      Nat.cast_sub hn]
-    push_cast
-    ring
-  rw [hexp2] at h3
-  linarith
+  linarith [cast_lt_goldenRatio_zpow hn hk]
 
 private theorem lower_bound {S : Finset ℤ} {n k : ℕ} (hn : 1 ≤ n)
     (hk : k ≤ lucasNumber (2 * n - 1)) (hS : IsBergmanExpansion S)

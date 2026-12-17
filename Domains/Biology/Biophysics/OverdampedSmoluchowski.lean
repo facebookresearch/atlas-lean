@@ -76,6 +76,17 @@ noncomputable def meanDriftVelocity (L γ F : ℝ) (U : ℝ → ℝ)
     (P : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ x in 0..L, -(deriv U x - F) / γ * P x t
 
+/-- If the potential `U` and the slice `P(·, t)` are `C²`, then the drift integrand
+`x ↦ -(U'(x) - F) / γ * P(x, t)` and the probability current `x ↦ J(x, t)` are differentiable. -/
+private lemma differentiable_drift_and_current (γ D F t : ℝ) {U : ℝ → ℝ} {P : ℝ → ℝ → ℝ}
+    (hU : ContDiff ℝ 2 U) (hCt : ContDiff ℝ 2 (fun x => P x t)) :
+    Differentiable ℝ (fun x => -(deriv U x - F) / γ * P x t) ∧
+      Differentiable ℝ (fun x => probabilityCurrent γ D F U P x t) := by
+  have hdrift : Differentiable ℝ (fun x => -(deriv U x - F) / γ * P x t) :=
+    ((hU.differentiable_deriv_two.sub_const F).neg.div_const γ).mul
+      (hCt.differentiable (by decide))
+  exact ⟨hdrift, hdrift.sub (hCt.differentiable_deriv_two.const_mul D)⟩
+
 /-- **Current identities and stationary drift in a periodic potential.**
 For positive period `L`, friction `γ`, Boltzmann constant `kB` and temperature `T`, set
 `D = kB T / γ` and `β = (kB T)⁻¹`. For any constant real force `F` and `C²`, `L`-periodic potential
@@ -122,8 +133,6 @@ public theorem current_eq (L γ kB T D F : ℝ) (hL : 0 < L) (hγ : 0 < γ)
     rw [hD]
     exact div_pos hkBT hγ
   have hUdiff : Differentiable ℝ U := hU.differentiable (by decide)
-  have hUderiv_diff : Differentiable ℝ (deriv U) := hU.differentiable_deriv_two
-  have hUderiv_cont : Continuous (deriv U) := hU.continuous_deriv (by decide)
   intro β
   have hDβ : D * β = 1 / γ := by
     change D * (kB * T)⁻¹ = 1 / γ
@@ -134,18 +143,8 @@ public theorem current_eq (L γ kB T D F : ℝ) (hL : 0 < L) (hγ : 0 < γ)
       rw [hD, ← mul_div_assoc, mul_div_cancel_left₀ _ hγne]
     rw [hγD]
   · intro t ht
-    have hCt : ContDiff ℝ 2 (fun x => P x t) := hC t ht
-    have hPt_cont : Continuous (fun x => P x t) := hCt.continuous
-    have hPt'_cont : Continuous (deriv fun x => P x t) :=
-      hCt.continuous_deriv (by decide)
-    have hdrift_cont : Continuous fun x => -(deriv U x - F) / γ * P x t :=
-      ((hUderiv_cont.sub continuous_const).neg.div_const γ).mul hPt_cont
-    refine ⟨?_, hdrift_cont.intervalIntegrable 0 L⟩
-    have heq : (fun x => probabilityCurrent γ D F U P x t)
-        = (fun x => -(deriv U x - F) / γ * P x t) - fun x => D * deriv (fun y => P y t) x :=
-      rfl
-    rw [heq]
-    exact (hdrift_cont.sub (hPt'_cont.const_mul D)).intervalIntegrable 0 L
+    obtain ⟨hdrift, hcurrent⟩ := differentiable_drift_and_current γ D F t hU (hC t ht)
+    exact ⟨hcurrent.continuous.intervalIntegrable 0 L, hdrift.continuous.intervalIntegrable 0 L⟩
   · intro x t ht
     have hCt : ContDiff ℝ 2 (fun x => P x t) := hC t ht
     have hPt_diff : Differentiable ℝ (fun x => P x t) := hCt.differentiable (by decide)
@@ -197,28 +196,13 @@ public theorem current_eq (L γ kB T D F : ℝ) (hL : 0 < L) (hγ : 0 < γ)
     have hsta : ∀ x t, 0 < t →
         HasDerivAt (fun y => probabilityCurrent γ D F U P y t) 0 x := by
       intro x t ht
-      have hCt : ContDiff ℝ 2 (fun x => P x t) := hC t ht
-      have hPt_diff : Differentiable ℝ (fun x => P x t) := hCt.differentiable (by decide)
-      have hPt'_diff : Differentiable ℝ (deriv fun x => P x t) := hCt.differentiable_deriv_two
-      have hJ_diff : DifferentiableAt ℝ (fun y => probabilityCurrent γ D F U P y t) x := by
-        have heq : (fun y => probabilityCurrent γ D F U P y t)
-            = (fun y => -(deriv U y - F) / γ * P y t) - fun y => D * deriv (fun z => P z t) y :=
-          rfl
-        rw [heq]
-        refine DifferentiableAt.sub ?_ ((hPt'_diff x).const_mul D)
-        have heq2 : (fun y => -(deriv U y - F) / γ * P y t)
-            = (fun y => -(deriv U y - F) / γ) * (fun y => P y t) := rfl
-        rw [heq2]
-        refine DifferentiableAt.mul ?_ (hPt_diff x)
-        have heq3 : (fun y => -(deriv U y - F) / γ)
-            = fun y => (-(deriv U - fun _ : ℝ => F)) y / γ := rfl
-        rw [heq3]
-        exact ((hUderiv_diff x).sub (differentiableAt_const F)).neg.div_const γ
+      have hJ_diff : Differentiable ℝ (fun y => probabilityCurrent γ D F U P y t) :=
+        (differentiable_drift_and_current γ D F t hU (hC t ht)).2
       have hJ0 : deriv (fun y => probabilityCurrent γ D F U P y t) x = 0 := by
         have hder := (hJ x t ht).deriv
         rw [hstat x t ht] at hder
         exact neg_eq_zero.mp hder.symm
-      have h := hJ_diff.hasDerivAt
+      have h := (hJ_diff x).hasDerivAt
       rw [hJ0] at h
       exact h
     have htime_const : ∀ x t t', 0 < t → 0 < t' → P x t = P x t' := by

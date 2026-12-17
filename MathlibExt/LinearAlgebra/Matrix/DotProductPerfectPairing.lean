@@ -261,10 +261,7 @@ private theorem f_injective : Function.Injective f := by
   exact sub_eq_zero.mp (hfB _ this)
 
 include hXE in
-private theorem X_injective : Function.Injective X := by
-  intro y y' h
-  have : X (y - y') ∈ E := by rw [map_sub, h, sub_self]; exact E.zero_mem
-  exact sub_eq_zero.mp (hXE _ this)
+private theorem X_injective : Function.Injective X := f_injective E X hXE
 
 include hfB in
 private theorem finite_L : Module.Finite ℤ L := Module.Finite.of_injective f (f_injective B f hfB)
@@ -298,10 +295,7 @@ private theorem range_f_inf_B : LinearMap.range f ⊓ B = ⊥ := by
   rw [Submodule.mem_bot, hfB y hyB, map_zero]
 
 include hXE in
-private theorem range_X_inf_E : LinearMap.range X ⊓ E = ⊥ := by
-  rw [eq_bot_iff]
-  rintro _ ⟨⟨y, rfl⟩, hyE⟩
-  rw [Submodule.mem_bot, hXE y hyE, map_zero]
+private theorem range_X_inf_E : LinearMap.range X ⊓ E = ⊥ := range_f_inf_B E X hXE
 
 include hB hE hBE hf hX hfB hXE hZ hsat in
 private theorem perp_B_eq : perp B = LinearMap.range X ⊔ E := by

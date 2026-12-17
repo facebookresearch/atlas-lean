@@ -71,6 +71,27 @@ theorem completionLeftTensorEmbedding_tmul (x : E) (y : F) :
   simp only [mapIsometry_apply, TensorProduct.map_tmul]
   rfl
 
+/-- **Dense range from completed pure tensors.**
+
+Let H,K be inner product spaces over an RCLike field 𝕜, let M be a 𝕜-module, and let
+I:M→H⊗̂K be 𝕜-linear. If s⊆H and t⊆K are dense and the range of I contains every completed
+pure tensor x⊗y with x∈s and y∈t, then I has dense range.
+-/
+private theorem denseRange_of_tmul_mem_range {H K M : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [NormedAddCommGroup K] [InnerProductSpace 𝕜 K]
+    [AddCommGroup M] [Module 𝕜 M] (I : M →ₗ[𝕜] Completion (H ⊗[𝕜] K))
+    (s : Set H) (t : Set K) (hs : Dense s) (ht : Dense t)
+    (h : ∀ x ∈ s, ∀ y ∈ t, ((x ⊗ₜ[𝕜] y : H ⊗[𝕜] K) : Completion (H ⊗[𝕜] K)) ∈ range I) :
+    DenseRange I := by
+  have hP := dense_span_completed_tmul (𝕜 := 𝕜) s t (hs.mono Submodule.subset_span)
+    (ht.mono Submodule.subset_span)
+  have hSpan : Submodule.span 𝕜 {z | ∃ x ∈ s, ∃ y ∈ t,
+      z = ((x ⊗ₜ[𝕜] y : H ⊗[𝕜] K) : Completion (H ⊗[𝕜] K))} ≤ LinearMap.range I := by
+    apply Submodule.span_le.mpr
+    rintro z ⟨x, hx, y, hy, rfl⟩
+    exact h x hx y hy
+  exact hP.mono hSpan
+
 /-- **Dense range of the left-factor completion embedding.**
 
 Let E,F be inner product spaces over an RCLike field 𝕜 in independent universes. Write Ê,F̂
@@ -80,26 +101,20 @@ dense range in the completed tensor norm.
 -/
 theorem denseRange_completionLeftTensorEmbedding :
     DenseRange (completionLeftTensorEmbedding (𝕜 := 𝕜) (E := E) (F := F)) := by
-  let s : Set (Completion E) := range ((↑) : E → Completion E)
-  let t : Set F := univ
-  have hs : Dense (Submodule.span 𝕜 s : Set (Completion E)) := by
-    intro x
-    exact (closure_mono Submodule.subset_span) (Completion.denseRange_coe x)
-  have ht : Dense (Submodule.span 𝕜 t : Set F) := by
-    simpa only [t, Submodule.span_univ, Submodule.top_coe] using (dense_univ : Dense (univ : Set F))
-  let P : Set (Completion ((Completion E) ⊗[𝕜] F)) :=
-    {z | ∃ x ∈ s, ∃ y ∈ t,
-      z = (x ⊗ₜ[𝕜] y : Completion ((Completion E) ⊗[𝕜] F))}
-  have hP : Dense (Submodule.span 𝕜 P : Set (Completion ((Completion E) ⊗[𝕜] F))) :=
-    dense_span_completed_tmul s t hs ht
-  have hSpan : Submodule.span 𝕜 P ≤
-      (completionLeftTensorEmbedding (𝕜 := 𝕜) (E := E) (F := F)).toLinearMap.range := by
-    apply Submodule.span_le.mpr
-    rintro z ⟨x, ⟨a, rfl⟩, y, _hy, rfl⟩
-    exact ⟨((a ⊗ₜ[𝕜] y : E ⊗[𝕜] F) : Completion (E ⊗[𝕜] F)),
-      completionLeftTensorEmbedding_tmul a y⟩
-  intro z
-  exact (closure_mono hSpan) (hP z)
+  refine denseRange_of_tmul_mem_range (completionLeftTensorEmbedding (𝕜 := 𝕜)).toLinearMap
+    (range ((↑) : E → Completion E)) (univ : Set F) Completion.denseRange_coe dense_univ ?_
+  rintro _ ⟨a, rfl⟩ y _
+  exact ⟨((a ⊗ₜ[𝕜] y : E ⊗[𝕜] F) : Completion (E ⊗[𝕜] F)), completionLeftTensorEmbedding_tmul a y⟩
+
+/-- **An isometry with dense range out of a complete space is surjective.**
+
+Let α be a complete emetric space, β an emetric space, and f:α→β an isometry with dense
+range. Then f is surjective.
+-/
+private theorem surjective_of_isometry_of_denseRange {α β : Type*} [EMetricSpace α]
+    [CompleteSpace α] [EMetricSpace β] {f : α → β} (hf : Isometry f) (hd : DenseRange f) :
+    Function.Surjective f :=
+  range_eq_univ.mp (hf.isClosedEmbedding.isClosed_range.dense_iff.mp hd)
 
 /-- **Surjectivity of the left-factor completion embedding.**
 
@@ -109,13 +124,9 @@ for their completions, E⊗̂F for the completion of the inner-product tensor no
 under completionLeftTensorEmbedding.
 -/
 theorem surjective_completionLeftTensorEmbedding :
-    Function.Surjective (completionLeftTensorEmbedding (𝕜 := 𝕜) (E := E) (F := F)) := by
-  let I := completionLeftTensorEmbedding (𝕜 := 𝕜) (E := E) (F := F)
-  have hclosed : IsClosed (range I) := I.isometry.isClosedEmbedding.isClosed_range
-  intro z
-  have hz : z ∈ closure (range I) := denseRange_completionLeftTensorEmbedding z
-  rw [hclosed.closure_eq] at hz
-  exact hz
+    Function.Surjective (completionLeftTensorEmbedding (𝕜 := 𝕜) (E := E) (F := F)) :=
+  surjective_of_isometry_of_denseRange completionLeftTensorEmbedding.isometry
+    denseRange_completionLeftTensorEmbedding
 
 /-- **Isometric equivalence after completing the left factor.**
 
@@ -200,26 +211,10 @@ dense range in the completed tensor norm.
 -/
 theorem denseRange_completionRightTensorEmbedding :
     DenseRange (completionRightTensorEmbedding (𝕜 := 𝕜) (E := E) (F := F)) := by
-  let s : Set E := univ
-  let t : Set (Completion F) := range ((↑) : F → Completion F)
-  have hs : Dense (Submodule.span 𝕜 s : Set E) := by
-    simpa only [s, Submodule.span_univ, Submodule.top_coe] using (dense_univ : Dense (univ : Set E))
-  have ht : Dense (Submodule.span 𝕜 t : Set (Completion F)) := by
-    intro y
-    exact (closure_mono Submodule.subset_span) (Completion.denseRange_coe y)
-  let P : Set (Completion (E ⊗[𝕜] (Completion F))) :=
-    {z | ∃ x ∈ s, ∃ y ∈ t,
-      z = (x ⊗ₜ[𝕜] y : Completion (E ⊗[𝕜] (Completion F)))}
-  have hP : Dense (Submodule.span 𝕜 P : Set (Completion (E ⊗[𝕜] (Completion F)))) :=
-    dense_span_completed_tmul s t hs ht
-  have hSpan : Submodule.span 𝕜 P ≤
-      (completionRightTensorEmbedding (𝕜 := 𝕜) (E := E) (F := F)).toLinearMap.range := by
-    apply Submodule.span_le.mpr
-    rintro z ⟨x, _hx, y, ⟨b, rfl⟩, rfl⟩
-    exact ⟨((x ⊗ₜ[𝕜] b : E ⊗[𝕜] F) : Completion (E ⊗[𝕜] F)),
-      completionRightTensorEmbedding_tmul x b⟩
-  intro z
-  exact (closure_mono hSpan) (hP z)
+  refine denseRange_of_tmul_mem_range (completionRightTensorEmbedding (𝕜 := 𝕜)).toLinearMap
+    (univ : Set E) (range ((↑) : F → Completion F)) dense_univ Completion.denseRange_coe ?_
+  rintro x _ _ ⟨b, rfl⟩
+  exact ⟨((x ⊗ₜ[𝕜] b : E ⊗[𝕜] F) : Completion (E ⊗[𝕜] F)), completionRightTensorEmbedding_tmul x b⟩
 
 /-- **Surjectivity of the right-factor completion embedding.**
 
@@ -229,13 +224,9 @@ for their completions, E⊗̂F for the completion of the inner-product tensor no
 under completionRightTensorEmbedding.
 -/
 theorem surjective_completionRightTensorEmbedding :
-    Function.Surjective (completionRightTensorEmbedding (𝕜 := 𝕜) (E := E) (F := F)) := by
-  let I := completionRightTensorEmbedding (𝕜 := 𝕜) (E := E) (F := F)
-  have hclosed : IsClosed (range I) := I.isometry.isClosedEmbedding.isClosed_range
-  intro z
-  have hz : z ∈ closure (range I) := denseRange_completionRightTensorEmbedding z
-  rw [hclosed.closure_eq] at hz
-  exact hz
+    Function.Surjective (completionRightTensorEmbedding (𝕜 := 𝕜) (E := E) (F := F)) :=
+  surjective_of_isometry_of_denseRange completionRightTensorEmbedding.isometry
+    denseRange_completionRightTensorEmbedding
 
 /-- **Isometric equivalence after completing the right factor.**
 
