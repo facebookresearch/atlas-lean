@@ -14,11 +14,15 @@ The manifold $M$ is diffeomorphic to $SO(N) \times \mathbb T^N$ for some large $
 
 ## Proof depends on
 
+
 - [The halting problem for single-tape machines is undecidable](../../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [A degree-56 transition tracker yields a Turing-complete field on Euclidean 17-space](turing-complete-polynomial-field-r17.md)
+- [Polynomial compactification transfers Turing completeness to the 17-sphere](turing-complete-polynomial-field-s17.md)
+- [An Euler embedding preserves open-set reachability on the sphere](embedded-euler-orbit-reachability.md)
 
 ## Expansion
 
-The proof first builds a Turing complete polynomial vector field on $\mathbb R^n$, from the simulation of the transition function of a Turing machine by non-autonomous polynomial ODEs (Graça, Campagnolo and Buescu), and from it a Turing complete polynomial vector field $Y$ of degree $58$ on $\mathbb S^{17}$ (Section 4 of the source). Torres de Lizaur's embedding theorem realizes the flow of any polynomial vector field on a sphere as the Euler flow on an invariant submanifold $\Phi(\mathbb S^{17})$ of $\mathfrak X^\infty_{\mathrm{vol}}(M)$ for a constructible compact Riemannian manifold $(M, g)$. The trajectory of $Y$ through $p$ meets $U_{t^*}$ iff the Euler solution with initial datum $\Phi(p)$ meets an open neighborhood $V_{t^*}$ of $\Phi(U_{t^*})$ with $V_{t^*} \cap \Phi(\mathbb S^{17}) = \Phi(U_{t^*})$, so the Euler equations inherit Turing completeness, and the undecidability of the halting problem gives the undecidable reachability. A variation of the construction gives a Turing complete analytic diffeomorphism of $\mathbb S^{17}$, a counterexample to a conjecture of Moore (Theorem 1.3 of the source). A good expansion links pages for Torres de Lizaur's embedding theorem and for the Turing complete polynomial vector field on $\mathbb S^{17}$ (Theorem 4.1 of the source).
+The Euclidean construction needs Graça, Campagnolo, and Buescu’s non-autonomous polynomial transition-tracking theorem, quoted as Theorem 3.1, Hainry’s 16-variable degree-56 universal-machine instance cited in Remark 3.4, and a reduction from arbitrary machines to that machine preserving input and prescribed-output queries. Proposition 3.2 turns tracking into a reachability test, and the compactification step of Theorem 4.1 sends the resulting degree-56 field to a polynomial field of degree at most 58 on the 17-sphere by positive time reparametrization and inverse stereographic projection. Torres de Lizaur’s result, quoted as Theorem 5.2, supplies the constructible compact Riemannian manifold and the invariant Euler embedding of the spherical field; the orbit-transfer lemma gives the open-set equivalence once that embedding is given. The effective reduction still needs to construct the initial Euler field and ambient open target from the machine data. Ordinary halting then reduces to finitely many reachability tests, one for each possible symbol in the scanned cell of the output tape. Separately, the proof of Theorem 1.3 uses a time map of the slowed flow to obtain a Turing-complete analytic diffeomorphism of the 17-sphere, giving the counterexample to Moore’s conjecture.
 
 ## Sources
 
