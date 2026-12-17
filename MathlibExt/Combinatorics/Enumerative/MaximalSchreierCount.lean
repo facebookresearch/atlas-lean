@@ -24,31 +24,6 @@ namespace MetaMathlibExt.maximalSchreierCount_formula_and_recurrence
 
 open Finset
 
-/-- Count with an offset in the cardinality constraint, to track finite differences. -/
-private def family (p q t n : ℕ) : Finset (Finset ℕ) :=
-  (Icc 1 n).powerset.filter fun F =>
-    n ∈ F ∧ ∃ a ∈ F, F ⊆ Icc a n ∧ q * a = p * (F.card + t)
-
-private theorem mem_family {p q t n : ℕ} {F : Finset ℕ} :
-    F ∈ family p q t n ↔
-      n ∈ F ∧ ∃ a ∈ F, 0 < a ∧ F ⊆ Icc a n ∧ q * a = p * (F.card + t) := by
-  simp only [family, mem_filter, mem_powerset, subset_iff, mem_Icc]
-  grind
-
-private theorem card_family_zero {p q : ℕ} (hq : 0 < q) (n : ℕ) :
-    (family p q 0 n).card = maximalSchreierCount p q n := by
-  unfold maximalSchreierCount
-  congr 1
-  ext F
-  simp only [mem_family, mem_filter, mem_powerset, subset_iff, mem_Icc, Nat.add_zero]
-  constructor
-  · rintro ⟨hn, a, ha, hpos, hb, he⟩
-    exact ⟨fun x hx => ⟨hpos.trans_le (hb hx).1, (hb hx).2⟩, hn,
-      fun x hx => he ▸ Nat.mul_le_mul_left q (hb hx).1, a, ha, he⟩
-  · rintro ⟨hb, hn, hmin, a, ha, he⟩
-    refine ⟨hn, a, ha, (hb ha).1, fun x hx => ⟨?_, (hb hx).2⟩, he⟩
-    exact (Nat.le_of_mul_le_mul_left (he.symm ▸ hmin x hx) hq)
-
 private theorem reduced_indices {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (a b : ℕ) :
     q * a = p * b ↔ ∃ k, a = p / p.gcd q * k ∧ b = q / p.gcd q * k := by
   let g := p.gcd q
@@ -112,10 +87,10 @@ private theorem formula {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (n : ℕ) :
   have hg := Nat.gcd_pos_of_pos_left q hp
   have hr : 0 < r := Nat.div_pos (Nat.gcd_le_left q hp) hg
   have hs : 0 < s := Nat.div_pos (Nat.gcd_le_right p hq) hg
-  let S := family p q 0 n
+  let S := maximalSchreierFamily p q 0 n
   have hmem (F : Finset ℕ) : F ∈ S ↔
       ∃ k, 0 < k ∧ F.card = s * k ∧ r * k ∈ F ∧ n ∈ F ∧ F ⊆ Icc (r * k) n := by
-    rw [mem_family]
+    rw [mem_maximalSchreierFamily]
     simp only [Nat.add_zero, reduced_indices hp hq]
     constructor
     · rintro ⟨hn, a, ha, hpos, hsub, k, rfl, hcard⟩
@@ -179,7 +154,7 @@ private theorem formula {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (n : ℕ) :
         obtain ⟨hs', hn⟩ := ‹s = 1 ∧ n = r›
         refine ⟨⟨1, by decide, by simp [hs'], by simp [hn], by simp, by simp [hn]⟩, by simp⟩
       · simp
-  rw [← card_family_zero hq,
+  rw [← card_maximalSchreierFamily_zero hq,
     ← card_filter_add_card_filter_not (s := S) (fun F => 2 ≤ F.card), hsmall]
   change large.card + _ = _
   rw [hlarge]
@@ -188,9 +163,9 @@ private theorem formula {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (n : ℕ) :
 /-- Above the singleton range, moving the maximum past no other element preserves the
 cardinality and the minimum. -/
 private theorem replace_max {p q t n m : ℕ} {F : Finset ℕ} (ht : t < q) (hpn : p < n)
-    (hF : F ∈ family p q t n) (hbelow : ∀ x ∈ F, x ≠ n → x < m) :
-    insert m (F.erase n) ∈ family p q t m := by
-  obtain ⟨hn, a, ha, hpos, hsub, he⟩ := mem_family.mp hF
+    (hF : F ∈ maximalSchreierFamily p q t n) (hbelow : ∀ x ∈ F, x ≠ n → x < m) :
+    insert m (F.erase n) ∈ maximalSchreierFamily p q t m := by
+  obtain ⟨hn, a, ha, hpos, hsub, he⟩ := mem_maximalSchreierFamily.mp hF
   have han : a ≠ n := by
     rintro rfl
     have hone : F = {a} := by
@@ -207,7 +182,7 @@ private theorem replace_max {p q t n m : ℕ} {F : Finset ℕ} (ht : t < q) (hpn
     intro h
     exact (hbelow m (mem_erase.mp h).2 (mem_erase.mp h).1).false
   have hcard := card_pos.mpr ⟨n, hn⟩
-  apply mem_family.mpr
+  apply mem_maximalSchreierFamily.mpr
   refine ⟨mem_insert_self .., a, mem_insert_of_mem (mem_erase.mpr ⟨han, ha⟩), hpos, ?_, ?_⟩
   · intro x hx
     rcases mem_insert.mp hx with rfl | hx
@@ -217,115 +192,75 @@ private theorem replace_max {p q t n m : ℕ} {F : Finset ℕ} (ht : t < q) (hpn
   · rwa [card_insert_of_notMem hm, card_erase_of_mem hn, Nat.sub_add_cancel hcard]
 
 private theorem difference_step {p q t m : ℕ} (ht : t < q) (hm : p < m) :
-    (family p q t (m + 1)).card = (family p q t m).card + (family p q (t + 1) m).card := by
-  let S := family p q t (m + 1)
-  have withPrev : (S.filter fun F => m ∈ F).card = (family p q (t + 1) m).card := by
+    (maximalSchreierFamily p q t (m + 1)).card =
+      (maximalSchreierFamily p q t m).card + (maximalSchreierFamily p q (t + 1) m).card := by
+  let S := maximalSchreierFamily p q t (m + 1)
+  have withPrev : (S.filter fun F => m ∈ F).card = (maximalSchreierFamily p q (t + 1) m).card := by
     apply card_nbij' (fun F => F.erase (m + 1)) (insert (m + 1))
     · intro F hF
       obtain ⟨hF, hmF⟩ := mem_filter.mp hF
-      obtain ⟨hn, a, ha, hpos, hsub, he⟩ := mem_family.mp hF
+      obtain ⟨hn, a, ha, hpos, hsub, he⟩ := mem_maximalSchreierFamily.mp hF
       have ham := (mem_Icc.mp (hsub hmF)).1
       have hcard := card_pos.mpr ⟨m, hmF⟩
-      refine mem_family.mpr ⟨mem_erase.mpr ⟨by omega, hmF⟩, a, mem_erase.mpr ⟨by omega, ha⟩,
-        hpos, ?_, ?_⟩
+      refine mem_maximalSchreierFamily.mpr ⟨mem_erase.mpr ⟨by omega, hmF⟩, a,
+        mem_erase.mpr ⟨by omega, ha⟩, hpos, ?_, ?_⟩
       · simp only [subset_iff, mem_erase, mem_Icc] at *
         grind
       · rw [card_erase_of_mem hn, show F.card - 1 + (t + 1) = F.card + t by omega]
         exact he
     · intro F hF
-      obtain ⟨hmF, a, ha, hpos, hsub, he⟩ := mem_family.mp hF
+      obtain ⟨hmF, a, ha, hpos, hsub, he⟩ := mem_maximalSchreierFamily.mp hF
       have hnew : m + 1 ∉ F := fun h => (Nat.not_succ_le_self m) (mem_Icc.mp (hsub h)).2
-      refine mem_filter.mpr ⟨mem_family.mpr ⟨mem_insert_self .., a, mem_insert_of_mem ha,
-        hpos, ?_, ?_⟩, mem_insert_of_mem hmF⟩
+      refine mem_filter.mpr ⟨mem_maximalSchreierFamily.mpr ⟨mem_insert_self .., a,
+        mem_insert_of_mem ha, hpos, ?_, ?_⟩, mem_insert_of_mem hmF⟩
       · simp only [subset_iff, mem_insert, mem_Icc] at *
         grind
       · rwa [card_insert_of_notMem hnew, show F.card + 1 + t = F.card + (t + 1) by omega]
     · intro F hF
-      exact insert_erase (mem_family.mp (mem_filter.mp hF).1).1
+      exact insert_erase (mem_maximalSchreierFamily.mp (mem_filter.mp hF).1).1
     · intro F hF
-      obtain ⟨-, a, -, -, hsub, -⟩ := mem_family.mp hF
+      obtain ⟨-, a, -, -, hsub, -⟩ := mem_maximalSchreierFamily.mp hF
       apply erase_insert
       intro h
       have := (mem_Icc.mp (hsub h)).2
       omega
-  have withoutPrev : (S.filter fun F => m ∉ F).card = (family p q t m).card := by
+  have withoutPrev : (S.filter fun F => m ∉ F).card = (maximalSchreierFamily p q t m).card := by
     apply card_nbij' (fun F => insert m (F.erase (m + 1))) (fun F => insert (m + 1) (F.erase m))
     · intro F hF
       obtain ⟨hF, hmF⟩ := mem_filter.mp hF
       apply replace_max ht (by omega : p < m + 1) hF
-      obtain ⟨-, a, -, -, hsub, -⟩ := mem_family.mp hF
+      obtain ⟨-, a, -, -, hsub, -⟩ := mem_maximalSchreierFamily.mp hF
       intro x hx hxn
       have := (mem_Icc.mp (hsub hx)).2
       grind
     · intro F hF
       refine mem_filter.mpr ⟨replace_max ht hm hF ?_, by simp⟩
-      obtain ⟨-, a, -, -, hsub, -⟩ := mem_family.mp hF
+      obtain ⟨-, a, -, -, hsub, -⟩ := mem_maximalSchreierFamily.mp hF
       intro x hx _
       exact Nat.lt_succ_of_le (mem_Icc.mp (hsub hx)).2
     · intro F hF
       obtain ⟨hF, hmF⟩ := mem_filter.mp hF
-      have hnF := (mem_family.mp hF).1
+      have hnF := (mem_maximalSchreierFamily.mp hF).1
       ext x
       simp only [mem_insert, mem_erase]
       grind
     · intro F hF
-      obtain ⟨hmF, a, -, -, hsub, -⟩ := mem_family.mp hF
+      obtain ⟨hmF, a, -, -, hsub, -⟩ := mem_maximalSchreierFamily.mp hF
       ext x
       simp only [mem_insert, mem_erase, subset_iff, mem_Icc] at *
       grind
   rw [← withPrev, ← withoutPrev, add_comm (card _), card_filter_add_card_filter_not]
 
 /-- Translating every element by `p` adds `p*q` to the minimum constraint. -/
-private theorem translate {p q : ℕ} (hp : 0 < p) (m : ℕ) :
-    (family p q 0 m).card = (family p q q (m + p)).card := by
-  let lift (F : Finset ℕ) := F.image (· + p)
-  have hinj : Function.Injective (fun x : ℕ => x + p) := fun _ _ h => Nat.add_right_cancel h
-  have hcard (F : Finset ℕ) : (lift F).card = F.card := card_image_of_injective _ hinj
-  have hlift (F : Finset ℕ) : lift F ∈ family p q q (m + p) ↔ F ∈ family p q 0 m := by
-    simp only [mem_family, hcard, lift, mem_image, Nat.add_zero]
-    constructor
-    · rintro ⟨⟨_, hm, heqm⟩, _, ⟨a, ha, rfl⟩, -, hsub, he⟩
-      rw [Nat.mul_add, Nat.mul_add, Nat.mul_comm q p] at he
-      have he' : q * a = p * F.card := Nat.add_right_cancel he
-      have hpos := Nat.mul_pos hp (card_pos.mpr ⟨a, ha⟩)
-      refine ⟨hinj heqm ▸ hm, a, ha, ?_, ?_, he'⟩
-      · exact Nat.pos_of_mul_pos_left (he'.symm ▸ hpos)
-      · intro x hx
-        have := mem_Icc.mp (hsub (mem_image_of_mem (fun x : ℕ => x + p) hx))
-        exact mem_Icc.mpr ⟨by omega, by omega⟩
-    · rintro ⟨hm, a, ha, hpos, hsub, he⟩
-      refine ⟨⟨m, hm, rfl⟩, a + p, ⟨a, ha, rfl⟩, by omega, ?_, ?_⟩
-      · intro y hy
-        obtain ⟨x, hx, rfl⟩ := mem_image.mp hy
-        have := mem_Icc.mp (hsub hx)
-        exact mem_Icc.mpr ⟨by omega, by omega⟩
-      · rw [Nat.mul_add, Nat.mul_add, he, Nat.mul_comm q p]
-  apply card_nbij lift (fun F hF => (hlift F).mpr hF)
-  · intro F _ G _ h
-    exact Finset.image_injective hinj h
-  · intro G hG
-    obtain ⟨-, a, ha, -, hsub, he⟩ := mem_family.mp hG
-    have hnonneg : q * p < q * a := by
-      have hpos := Nat.mul_pos hp (card_pos.mpr ⟨a, ha⟩)
-      rw [he, Nat.mul_add, Nat.mul_comm q p]
-      omega
-    have hpa : p < a := Nat.lt_of_mul_lt_mul_left hnonneg
-    let F := G.image (· - p)
-    have hFG : lift F = G := by
-      ext y
-      simp only [lift, F, mem_image, subset_iff, mem_Icc] at *
-      grind
-    exact ⟨F, (hlift F).mp (hFG ▸ hG), hFG⟩
-
 private theorem recurrence {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (n : ℕ) (hn : p + q + 1 ≤ n) :
     (maximalSchreierCount p q n : ℤ) =
       ∑ i ∈ Icc 1 q, (-1) ^ (i + 1) * (q.choose i : ℤ) * maximalSchreierCount p q (n - i) +
         maximalSchreierCount p q (n - (p + q)) := by
   let f (m : ℕ) : ℤ := maximalSchreierCount p q m
   have iter (t : ℕ) (ht : t ≤ q) (m : ℕ) (hm : p < m) :
-      (fwdDiff 1)^[t] f m = (family p q t m).card := by
+      (fwdDiff 1)^[t] f m = (maximalSchreierFamily p q t m).card := by
     induction t generalizing m with
-    | zero => simp [f, card_family_zero hq]
+    | zero => simp [f, card_maximalSchreierFamily_zero hq]
     | succ t ih =>
       rw [Function.iterate_succ_apply']
       change (fwdDiff 1)^[t] f (m + 1) - (fwdDiff 1)^[t] f m = _
@@ -342,8 +277,8 @@ private theorem recurrence {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (n : ℕ) (hn :
       Nat.cast_id, term]
     rw [Nat.choose_symm hiq, show q - (q - i) = i by omega,
       show n - q + (q - i) = n - i by omega]
-  have hshift := translate (q := q) hp (n - (p + q))
-  rw [show n - (p + q) + p = n - q by omega, card_family_zero hq] at hshift
+  have hshift := card_maximalSchreierFamily_zero_eq_card_add (q := q) hp (n - (p + q))
+  rw [show n - (p + q) + p = n - q by omega, card_maximalSchreierFamily_zero hq] at hshift
   have hsplit : range (q + 1) = insert 0 (Icc 1 q) := by
     ext i
     simp only [mem_range, mem_insert, mem_Icc]
