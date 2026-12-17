@@ -11,21 +11,6 @@ Let $Q_8 = \{\pm 1, \pm i, \pm j, \pm k\}$ be the quaternion group of order $8$,
 | $\chi_4$  | $1$ | $1$  | $-1$ | $-1$ | $1$  |
 | $\chi_5$  | $2$ | $-2$ | $0$  | $0$  | $0$  |
 
-## Expansion
-
-Statement prerequisites:
-
-- [Isomorphism classes of simple representations](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/irr.md), for the isomorphism classes
-- [Character of an isomorphism class](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun.md), for their characters
-- [Conjugacy class](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/conj-class.md), for the conjugacy classes and their sizes
-- [Class functions on a group](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/is-class-function.md), for class functions
-
-Proof prerequisites:
-
-- [Number of irreducible characters](../../../../GroupTheory/characters-of-finite-groups/irreducible-characters-and-class-functions/card-irr-characters-eq-card-conj-classes.md), for the number of rows
-- [Sum of squared degrees](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/sum-deg-sq.md), for the degrees, the values at the identity
-- [Orthogonality of irreducible characters](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-inner-orth.md), to check or complete the rows
-
 ## Sources
 
 - P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Example 3.15, p. 41; §3.3, pp. 35–36.
