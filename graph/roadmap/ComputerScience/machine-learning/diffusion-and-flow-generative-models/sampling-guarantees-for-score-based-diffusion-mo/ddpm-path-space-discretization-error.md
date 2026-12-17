@@ -8,30 +8,31 @@ $$
 
 ## Depends on
 
+
 - [Forward Ornstein–Uhlenbeck marginal](ou-marginal.md)
 - [Score of a density](log-density-score.md)
 - [DDPM sampler step](ddpm-step.md)
 - [Total variation distance between finite measures](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- [Continuous-time DDPM sampler path law](ddpm-sampler-path-law.md)
 
 ## Proof depends on
+
 
 - [Girsanov's theorem for bounded progressive drift](../../../../Probability/stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md)
 - [Optional stopping theorem in continuous time](../../../../Probability/martingales/optional-stopping-theorem/stopped-value-ae-eq-cond-exp-of-le-of-co.md)
 - [Data-processing inequality for the Kullback–Leibler divergence](../../../../InformationTheory/information-inequalities/data-processing-inequality/kl-div-map-le.md)
 - [Lower semicontinuity of the Kullback–Leibler divergence](../../../../InformationTheory/information-inequalities/donsker-varadhan-variational-formula/lower-semicontinuity-of-the-kl-divergence.md)
 - [Pinsker's inequality, square-root form](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/total-variation-dist-le-sqrt-kl-div.md)
+- [Second-moment bound for the forward Ornstein–Uhlenbeck marginal](ou-forward-second-moment.md)
+- [Second-moment bound for the forward Ornstein–Uhlenbeck score](ou-forward-score-second-moment.md)
+- [Mean-square movement of the forward Ornstein–Uhlenbeck process](ou-forward-movement-bound.md)
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **The two path laws.** The time reversal of the forward process on $[0, T]$, which solves $dX_t = \{X_t + 2\,\nabla \ln q_{T-t}(X_t)\}\,dt + \sqrt2\,dB_t$ with $X_0 \sim q_T$, and the continuous-time sampler $dX_t = \{X_t + 2\, s_{T-kh}(X_{kh})\}\,dt + \sqrt2\,dB_t$ on $[kh, (k+1)h]$ with $X_0 \sim q_T$, whose law after each step of length $h$ from a point is a step of the discrete sampler.
-2. **Moment and movement bounds** along the forward process $(\bar X_t)$: $\mathbb{E}[\|\bar X_t\|^2] \le d \vee m_2^2$ and $\mathbb{E}[\|\nabla \ln q_t(\bar X_t)\|^2] \le L d$ for $t \ge 0$, and $\mathbb{E}[\|\bar X_t - \bar X_s\|^2] \lesssim \delta^2 m_2^2 + \delta d$ for $0 \le s < t$ with $\delta = t - s \le 1$.
-3. **The score perturbation bound** that controls $\nabla \ln (q_{T-kh}/q_{T-t})$ over one step.
-4. **The change of measure** for the adapted drift $b_t = \sqrt2\,\{s_{T-kh}(X_{kh}) - \nabla \ln q_{T-t}(X_t)\}$ on $[kh, (k+1)h]$, with $\mathbb{E}\int_0^T \|b_t\|^2\,dt < \infty$ under $Q^{\leftarrow}_T$.
-   - It needs Girsanov's theorem for a $d$-dimensional Brownian motion $B$ and an $\mathbb{R}^d$-valued progressively measurable drift with $\mathbb{E}\int_0^T \|b_t\|^2\,dt < \infty$, under the condition $\mathbb{E}\,\mathcal{E}(L)_T = 1$ for $L_t = \int_0^t \langle b_s, dB_s \rangle$ (the source's Theorem 9). The linked Girsanov theorem is only its case $d = 1$ with a bounded drift, and applying it to each coordinate does not give the joint law of a $d$-dimensional Brownian motion, so the expansion proves the vector statement.
-   - Novikov's condition need not hold, so the bound is first proved for the laws $P^n$ of the process that runs the sampler up to the stopping time $T_n = \inf\{t : \int_0^t \|b_s\|^2\,ds \ge n\} \wedge T$ and the reverse process after it, using $\mathbb{E}\, L_{T_n} = 0$ by optional stopping.
-   - For the truncations $\pi_\varepsilon(\omega)(t) = \omega(t \wedge (T - \varepsilon))$ on $C([0, T]; \mathbb{R}^d)$, $\pi_\varepsilon$ pushes $P^n$ forward to laws converging weakly to $\pi_{\varepsilon\#} P^{q_T}_T$. Lower semicontinuity and the data-processing inequality for the KL divergence give $\mathrm{KL}(\pi_{\varepsilon\#} Q^{\leftarrow}_T \,\|\, \pi_{\varepsilon\#} P^{q_T}_T) \le \liminf_n \mathrm{KL}(Q^{\leftarrow}_T \,\|\, P^n)$, and lower semicontinuity again, as $\varepsilon \to 0$, gives the bound for $Q^{\leftarrow}_T$ and $P^{q_T}_T$.
+1. **Path-law identifications.** Define $Q_T^{\leftarrow}$ by reversing the forward Ornstein–Uhlenbeck paths on $[0,T]$ and establish its SDE $dX_t=\{X_t+2\nabla\ln q_{T-t}(X_t)\}\,dt+\sqrt{2}\,dB_t$ with $X_0\sim q_T$. For the [continuous-time sampler path law](ddpm-sampler-path-law.md), identify the conditional transition from a point at $kh$ to the next grid time $(k+1)h$ with the [DDPM sampler step](ddpm-step.md), for $k=0,\ldots,N-1$.
+2. **Score perturbation.** Establish the one-step pointwise bound used in Appendix B.2 for $\nabla\ln(q_{T-kh}/q_{T-t})$ when $kh\le t\le(k+1)h$. Combine it with the score-estimation error and the linked forward moment and movement bounds to show that the adapted drift $b_t=\sqrt{2}\{s_{T-kh}(X_{kh})-\nabla\ln q_{T-t}(X_t)\}$ has finite expected energy $\mathbb E_{Q_T^{\leftarrow}}\int_0^T\|b_t\|^2\,dt$ and to bound that energy quantitatively.
+3. **Vector change of measure.** Establish the dimension-$d$ Girsanov statement of Theorem 9 for a $d$-dimensional Brownian motion $B$ and a progressively measurable $\mathbb R^d$-valued drift $b$ with finite expected energy under the reference law. For $L_t=\int_0^t\langle b_s,dB_s\rangle$, show that $L$ is a square-integrable martingale and that $\mathbb E\mathcal E(L)_T=1$ makes the stochastic exponential a martingale and $B_t-\int_0^t b_s\,ds$ a joint $d$-dimensional Brownian motion under the law with density $\mathcal E(L)_T$. The linked scalar bounded-drift result does not supply this joint statement.
+4. **Localization and the KL limit.** Novikov's condition is not guaranteed. For $T_n=\inf\{t\in[0,T]:\int_0^t\|b_s\|^2\,ds\ge n\}\wedge T$, with $\inf\varnothing=+\infty$, verify normalization of the stopped exponential and identify the tilted law $P^n$ as the sampler until $T_n$ and the reverse dynamics thereafter. Use $\mathbb E_{Q_T^{\leftarrow}}L_{T_n}=0$ by optional stopping to obtain the stopped KL bound. For $0<a<T$, prove weak convergence of the pushforwards of $P^n$ to the pushforward of $P_T^{q_T}$ by $\pi_a(\omega)(t)=\omega(t\wedge(T-a))$. Apply KL lower semicontinuity and data processing to get $\mathrm{KL}((\pi_a)_\#Q_T^{\leftarrow}\,\|\,(\pi_a)_\#P_T^{q_T})\le\liminf_n\mathrm{KL}(Q_T^{\leftarrow}\,\|\,P^n)$. Finally, use uniform convergence of $\pi_a(\omega)$ to $\omega$ for each continuous path as $a\downarrow0$ and lower semicontinuity again to pass to the full path laws.
 
 ## Sources
 
