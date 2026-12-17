@@ -21,6 +21,10 @@ Constraint system, label cover and independent set games played by players shari
 - [Polynomial-time decision for independent sets of fixed size](fixed-size-independent-set-in-polynomial-time.md)
 - [Independent set games with entangled players are RE-complete](independent-set-games-are-re-complete.md)
 - [Quantum smooth label cover is RE-hard](quantum-smooth-label-cover-is-re-hard.md)
+- [The ordered dummy clause–variable game](dummy-clause-variable-game.md)
+- [Dummy clauses preserve synchronous quantum value one](dummy-game-preserves-perfect-completeness.md)
+- [The connectivity graph of a two-player game](nonlocal-game-connectivity-graph.md)
+- [Collision bound for dummy clause projections](dummy-clause-projection-smoothness.md)
 
 ## Sources
 
