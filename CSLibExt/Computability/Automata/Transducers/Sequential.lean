@@ -41,7 +41,9 @@ transduction.
 * `SequentialTransducer.isRegular_preimage`: inverse sequential transduction preserves
   regular languages: the set of inputs whose output lands in a regular language is
   regular (a product of the transducer with a DFA for the language).
-The forward-image theorem is in `CSLibExt.Computability.Automata.Transducers.SequentialImage`.
+* `sequential_transducer_image_isRegular` (in
+  `CSLibExt.Computability.Automata.Transducers.SequentialImage`): forward sequential transduction
+  preserves regular languages.
 -/
 
 @[expose] public section
