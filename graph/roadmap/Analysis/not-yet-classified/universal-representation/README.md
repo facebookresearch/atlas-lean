@@ -8,7 +8,7 @@
 - [Norm universal State GNSOperator le](norm-universal-state-gnsoperator-le.md)
 - [Universal State GNSRepresentation](universal-state-gnsrepresentation.md)
 - [Universal State GNSRepresentation apply](universal-state-gnsrepresentation-apply.md)
-- [Norm universal State GNSRepresentation le](norm-universal-state-gnsrepresentation-l.md)
+- [Non-unital star algebra homomorphisms of complex C*-algebras are contractive](norm-universal-state-gnsrepresentation-l.md)
 - [Universal State Cyclic Vector](universal-state-cyclic-vector.md)
 - [Norm universal State Cyclic Vector](norm-universal-state-cyclic-vector.md)
 - [Dense universal State Cyclic Vector span](dense-universal-state-cyclic-vector-span.md)

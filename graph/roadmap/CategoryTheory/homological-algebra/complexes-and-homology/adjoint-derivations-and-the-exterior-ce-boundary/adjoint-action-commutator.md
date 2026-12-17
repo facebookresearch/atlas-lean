@@ -1,4 +1,5 @@
-# Adjoint Action commutator
+# A Lie algebra homomorphism preserves the Lie bracket
 
-Let R be a commutative ring and L an R-Lie algebra, with E = ExteriorAlgebra R L. For x, y :
-L, adjointAction R L ⁅x,y⁆ = ad_x ∘ ad_y − ad_y ∘ ad_x as R-linear endomorphisms of E.
+Let $R$ be a commutative ring, let $L_1$ and $L_2$ be Lie algebras over $R$, and let $f : L_1 \to L_2$ be a morphism of $R$-Lie algebras. For all $x, y \in L_1$,
+
+$$f([x, y]) = [f(x), f(y)].$$

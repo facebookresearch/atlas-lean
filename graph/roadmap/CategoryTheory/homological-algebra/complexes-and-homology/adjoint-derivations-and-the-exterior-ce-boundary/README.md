@@ -6,7 +6,7 @@
 - [Adjoint Action ι mul](adjoint-action-mul.md)
 - [Adjoint Action mul](adjoint-action-mul-2.md)
 - [Adjoint Action mem exterior Power](adjoint-action-mem-exterior-power.md)
-- [Adjoint Action commutator](adjoint-action-commutator.md)
+- [A Lie algebra homomorphism preserves the Lie bracket](adjoint-action-commutator.md)
 - [Adjoint Action commutator apply](adjoint-action-commutator-apply.md)
 - [Boundary](boundary.md)
 - [Boundary algebra Map](boundary-algebra-map.md)

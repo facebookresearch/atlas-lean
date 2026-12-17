@@ -247,20 +247,13 @@ theorem orderedWord_linearIndependent (b : Module.Basis I R L) :
   rw [← h]
   exact (orderedBasis b).linearIndependent
 
-/-- For a commutative ring R and an R-Lie algebra L with an
-R-basis b indexed by a linearly ordered type I, the underlying
-R-module of U_R(L) is free, with its ordered-word PBW basis.
-The index type I may be infinite. -/
-theorem free_of_basis (b : Module.Basis I R L) : Module.Free R U :=
-  Module.Free.of_basis (orderedBasis b)
-
 /-- For a commutative ring R and an R-Lie algebra L whose
 underlying R-module is free, the underlying R-module of U_R(L)
 is also free. No finite-rank hypothesis is imposed on L. -/
 theorem free_of_free [Module.Free R L] : Module.Free R U := by
   classical
   letI : LinearOrder (Module.Free.ChooseBasisIndex R L) := linearOrderOfSTO WellOrderingRel
-  exact free_of_basis (Module.Free.chooseBasis R L)
+  exact Module.Free.of_basis (orderedBasis (Module.Free.chooseBasis R L))
 
 /-- For a commutative ring R and an R-Lie algebra L with
 ordered basis b, the degree-one projection U_R(L) →ₗ[R] L sends

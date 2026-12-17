@@ -1,6 +1,3 @@
-# Free of basis
+# A module with a basis is free
 
-For a commutative ring R and an R-Lie algebra L with an
-R-basis b indexed by a linearly ordered type I, the underlying
-R-module of U_R(L) is free, with its ordered-word PBW basis.
-The index type I may be infinite.
+Let $R$ be a semiring and let $M$ be an $R$-module. If $M$ admits an $R$-basis indexed by some type $\iota$, then $M$ is a free $R$-module.
