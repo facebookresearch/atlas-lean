@@ -568,7 +568,7 @@ private theorem rosenthal_pairsHold_initial_even {K : Type*}
           simpa [rosenthalTail, mul_add, add_assoc] using h (i + 1) (by omega)
 
 private theorem rosenthal_exists_finite_pair_obstruction
-    {K : Type*} [TopologicalSpace K] [CompactSpace K] [Nonempty K]
+    {K : Type*} [TopologicalSpace K] [CompactSpace K]
     (R : K → ℕ → ℕ → Prop) (hclosed : ∀ i j, IsClosed {k | R k i j})
     (φ : ℕ → ℕ) (h : ¬∃ k, ∀ n, R k (φ (2 * n)) (φ (2 * n + 1))) :
     ∃ N, ¬∃ k, ∀ n < N, R k (φ (2 * n)) (φ (2 * n + 1)) := by
@@ -604,7 +604,7 @@ private def rosenthalPairObstruction {K : Type*}
   ∃ N, s.length = 2 * N ∧ ¬∃ k, rosenthalPairsHold R k s
 
 private theorem rosenthal_closed_ramsey
-    {K : Type*} [TopologicalSpace K] [CompactSpace K] [Nonempty K]
+    {K : Type*} [TopologicalSpace K] [CompactSpace K]
     (R : K → ℕ → ℕ → Prop) (hclosed : ∀ i j, IsClosed {k | R k i j})
     {φ : ℕ → ℕ} (hφ : StrictMono φ) :
     ∃ ψ : ℕ → ℕ, StrictMono ψ ∧ Set.range ψ ⊆ Set.range φ ∧
@@ -638,7 +638,7 @@ private theorem rosenthal_closed_ramsey
     exact hk j
 
 private theorem rosenthal_finite_closed_ramsey
-    {C K : Type*} [TopologicalSpace K] [CompactSpace K] [Nonempty K]
+    {C K : Type*} [TopologicalSpace K] [CompactSpace K]
     (colors : Finset C) (R : C → K → ℕ → ℕ → Prop)
     (hclosed : ∀ c i j, IsClosed {k | R c k i j})
     {φ : ℕ → ℕ} (hφ : StrictMono φ)
@@ -729,7 +729,7 @@ private def rosenthalGap {K alpha : Type*} [Dist alpha]
   epsilon ≤ dist (f i k) (f j k)
 
 private theorem rosenthal_exists_uniform_cell_pair
-    {K 𝕜 : Type*} [TopologicalSpace K] [CompactSpace K] [Nonempty K]
+    {K 𝕜 : Type*} [TopologicalSpace K] [CompactSpace K]
     [RCLike 𝕜] (f : ℕ → K → 𝕜) (hf : ∀ n, Continuous (f n))
     (B epsilon delta : ℝ) (hdelta : 0 < delta)
     (hbound : ∀ n k, ‖f n k‖ ≤ B) {φ : ℕ → ℕ} (hφ : StrictMono φ)
@@ -1277,7 +1277,7 @@ private structure RosenthalSequenceState where
   strict : StrictMono seq
 
 private theorem rosenthal_pointwiseCauchy_or_uniformlySeparated
-    {K α : Type*} [TopologicalSpace K] [CompactSpace K] [Nonempty K]
+    {K α : Type*} [TopologicalSpace K] [CompactSpace K]
     [PseudoMetricSpace α] (f : ℕ → K → α) (hf : ∀ n, Continuous (f n)) :
     (∃ ε : ℝ, 0 < ε ∧ ∃ φ : ℕ → ℕ, StrictMono φ ∧
       ∀ θ : ℕ → ℕ, StrictMono θ → rosenthalPaired (rosenthalGap f ε) (φ ∘ θ)) ∨

@@ -10,8 +10,8 @@ This library's maintainers checked the cited formal development independently on
 
 The sources' claims beyond the statement above.
 
-- Dinur, Mossel and Regev (SIAM J. Comput. 39(3) (2009), abstract): "We study the AprxColoring$(q,Q)$ problem: Given a graph $G$, decide whether $\chi(G)\le q$ or $\chi(G)\ge Q$. We present hardness results for this problem for any constants $3\le q<Q$. For $q\ge4$, our result is based on Khot's 2-to-1 label cover, which is conjectured to be NP-hard […]. For $q=3$, we base our hardness result on a certain “[…]-shaped” variant of his conjecture."
-- Bulín, Krokhin and Opršal (STOC 2019; abstract as given in arXiv:1811.00970v1): "we show that, for any $k\geq 3$, it is NP-hard to find a $(2k-1)$-colouring of a given $k$-colourable graph."
+- Dinur, Mossel and Regev (SIAM J. Comput. 39(3) (2009), abstract) study the problem AprxColoring$(q,Q)$ of deciding, for a graph $G$, whether $\chi(G)\le q$ or $\chi(G)\ge Q$, and give hardness results for every pair of constants $3\le q<Q$: for $q\ge4$ from the 2-to-1 label cover of Khot (conjecturally NP-hard), and for $q=3$ from a variant of his conjecture of a particular shape.
+- Bulín, Krokhin and Opršal (STOC 2019; abstract as given in arXiv:1811.00970v1) prove that for every $k\geq 3$, finding a $(2k-1)$-colouring of a $k$-colourable graph is NP-hard.
 
 ## Sources
 

@@ -108,7 +108,7 @@ private theorem surjective_of_isNilpotent_ker {T T₀ : Scheme.{u}} (k : T₀ �
 
 private theorem exists_of_forall_exists_nhd {X Y T T₀ : Scheme.{u}} (q : Y ⟶ X)
     [FormallyUnramified q] [LocallyOfFiniteType q]
-    (k : T₀ ⟶ T) [Surjective k] (t : T ⟶ X) (s₀ : T₀ ⟶ Y) (hs₀ : s₀ ≫ q = k ≫ t)
+    (k : T₀ ⟶ T) [Surjective k] (t : T ⟶ X) (s₀ : T₀ ⟶ Y)
     (H : ∀ p : T, ∃ (U : T.Opens) (_ : p ∈ U) (sU : (U : Scheme.{u}) ⟶ Y),
       sU ≫ q = U.ι ≫ t ∧ (k ∣_ U) ≫ sU = (k ⁻¹ᵁ U).ι ≫ s₀) :
     ∃ s : T ⟶ Y, s ≫ q = t ∧ k ≫ s = s₀ := by
@@ -252,7 +252,7 @@ private theorem existsUnique_comp_eq_of_isNilpotent_ker {X Y T T₀ : Scheme.{u}
     (t : T ⟶ X) (s₀ : T₀ ⟶ Y) (hs₀ : s₀ ≫ q = k ≫ t) :
     ∃! s : T ⟶ Y, s ≫ q = t ∧ k ≫ s = s₀ := by
   haveI : Surjective k := surjective_of_isNilpotent_ker k hk
-  obtain ⟨s, hs, hks⟩ := exists_of_forall_exists_nhd q k t s₀ hs₀ (exists_nhd_lift q k hk t s₀ hs₀)
+  obtain ⟨s, hs, hks⟩ := exists_of_forall_exists_nhd q k t s₀ (exists_nhd_lift q k hk t s₀ hs₀)
   refine ⟨s, ⟨hs, hks⟩, fun s' hs' => ?_⟩
   exact eq_of_comp_eq_of_surjective q k (hs'.1.trans hs.symm) (hs'.2.trans hks.symm)
 

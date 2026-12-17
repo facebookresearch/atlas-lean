@@ -261,8 +261,11 @@ noncomputable def canonicalFaceWalk (hfin : (cluster 2 ω (origin 2)).Finite) :
   have hret : (dartNext (cluster 2 ω (origin 2)))^[dartOrbitPeriod (cluster 2 ω (origin 2))
         ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩]
         (exitDart (ω := ω) hfin) = exitDart (ω := ω) hfin := by
-    have := dartOrbitPeriod_iterate (cluster 2 ω (origin 2))
-      ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩
+    have : (dartNextSub (cluster 2 ω (origin 2)))^[dartOrbitPeriod (cluster 2 ω (origin 2))
+        ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩]
+        ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩ =
+        ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩ :=
+      Function.iterate_minimalPeriod
     have h2 := congrArg Subtype.val this
     rwa [dartNextSub_iterate_val] at h2
   rw [hret, dartFace_exitDart (ω := ω) hfin]
