@@ -872,9 +872,9 @@ private theorem srpt_swap_sched_eq_some_a_iff {J : Type u} [Fintype J] [LinearOr
         · exact hsa
         · exact False.elim (h1 ⟨hsr, hrt, hsb, hrank⟩)
 
-/-- Under the hypotheses of `srpt_swap_sched_eq_some_a_iff`, the service of `a` before `t` in
-the exchanged schedule is its service before `s` in `sched` plus the number of steps from `s`
-to `t` that the exchange gives to `a`. -/
+/-- Under the hypotheses of `srpt_swap_sched_eq_some_a_iff` and `s < t`, the service of `a`
+before `t` in the exchanged schedule is its service before `s` in `sched` plus the number of
+steps from `s` to `t` that the exchange gives to `a`. -/
 private theorem servedBefore_srpt_swap_sched_a {J : Type u} [Fintype J] [LinearOrder J]
     [DecidableEq J] (jobs : J → Job) (sched : Nat → Option J) (t s : Nat) (a b : J)
     (q : Nat) (hs : s < t)
@@ -935,8 +935,8 @@ private theorem servedBefore_lt_processing_of_sched_eq {J : Type u} [DecidableEq
     srpt_comp_served_mono sched b (by omega)
   omega
 
-/-- When the exchange of `srpt_swap_sched` applies, the exchanged schedule agrees with `sched`
-before `s`. -/
+/-- When the exchange of `srpt_swap_sched` applies and `s < t`, the exchanged schedule agrees
+with `sched` before `s`. -/
 private theorem srpt_swap_sched_eq_of_lt {J : Type u} [Fintype J] [LinearOrder J]
     [DecidableEq J] (jobs : J → Job) (sched : Nat → Option J) (t s : Nat) (a b : J)
     (q : Nat) (hs : s < t)
@@ -1000,7 +1000,6 @@ private theorem srpt_scomp_gap_a {J : Type u} [Fintype J]
     · exact hmin r (by omega) hlt
     · rw [← heq, hss]
       exact fun h => hab (Option.some_inj.mp h).symm
-  have hpt := srpt_swap_sched_eq_some_a_iff jobs sched t s a b q hE hnoa
   have hsplit := servedBefore_srpt_swap_sched_a jobs sched t s a b q hs hE hnoa
   have hrank := srpt_scompa_gap_rank sched s b
     (remaining jobs sched a s) t (le_of_lt hs)
@@ -1548,7 +1547,6 @@ private theorem srpt_swap_gap_count {J : Type u} [Fintype J]
       · rw [← heq, hss]
         exact fun h => hab (Option.some_inj.mp h).symm
     have hagree := srpt_swap_sched_eq_of_lt jobs sched t s a b q hs hE
-    have hpt := srpt_swap_sched_eq_some_a_iff jobs sched t s a b q hE hnoa
     have hsplit := servedBefore_srpt_swap_sched_a jobs sched t s a b q hs hE hnoa
     have hrank := srpt_scompa_gap_rank sched s b
       (remaining jobs sched a s) t (le_of_lt hs)
