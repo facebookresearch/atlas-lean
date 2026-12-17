@@ -14,15 +14,19 @@ Moreover, there is a fixed vector $p : \mathbb R^{n+1} \to \mathbb R^n$ of compu
 
 ## Depends on
 
+
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Extensions and maximal solutions of an ordinary differential equation](../extensions-and-maximal-solutions.md)
 
 ## Proof depends on
 
+
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [A reciprocal coupling forces a finite right endpoint under positive drift](reciprocal-coupling-right-endpoint.md)
 
 ## Expansion
 
-The proof embeds a universal Turing machine into a polynomial initial-value problem whose solution simulates the machine robustly: one component $x_q(t)$ stays at most $m - 11/16$ while the machine (with halting state $m$) has not halted, and is at least $m - 5/16$ after it halts. A good expansion links a page for this simulation result of Graça, Campagnolo and Buescu. Coupling with $z_1' = x_q - (m - 1/2)$, $z_2' = ((m - 1/2) - x_q) z_2^2$, $z_1(0) = z_2(0) = -1$, the solution exists for all positive time if the machine never halts, while after halting $z_1$ increases at rate at least $3/16$, reaches $0$, and $z_2 = 1/z_1$ blows up, so the maximal interval is bounded exactly when the machine halts. The fixed system of degree at most $56$ comes from a small universal Turing machine with $4$ states and $6$ symbols. The source notes that boundedness is decidable for some subclasses, for instance for linear differential equations.
+The reduction needs a polynomial IVP that encodes the input to a universal Turing machine in its initial data and has a solution for all forward times. With halting state $m$, a state coordinate $x_q$ must satisfy the robust bounds used in Section 4, equation (5): for each nonnegative integer step $k$ at which the machine has not halted, $x_q(t)\le m-11/16$ for $0\le t\le k$; if the machine has halted by step $k$, then $x_q(t)\ge m-5/16$ for $t\ge k$. These estimates give the two drift conditions in the [forward reciprocal coupling](reciprocal-coupling-right-endpoint.md), which yields an infinite right endpoint for a nonhalting run and a finite right endpoint for a halting run. To conclude that the maximal interval is bounded exactly when the machine halts, the reduction also needs the time-reversed construction that gives a finite left endpoint for the same halting input. The fixed-system refinement requires the polynomial construction and componentwise degree bound of $56$ using the universal machine with four states and six symbols. The linear exception requires global existence for linear systems with continuous coefficients on $\mathbb R$ (Theorem 14), which makes the boundedness question decidable for that subclass.
 
 ## Sources
 
