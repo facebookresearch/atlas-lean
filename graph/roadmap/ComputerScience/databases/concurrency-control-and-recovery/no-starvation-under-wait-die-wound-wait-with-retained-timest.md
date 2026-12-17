@@ -5,32 +5,24 @@ statements separate from their deadlock freedom.
 
 ## Expansion
 
-A sound expansion has separate pages for:
+1. **Deadlock freedom.** Relate every wait-for edge in a snapshot to a current request–holder conflict governed by the scheme. Apply the local direction lemmas to show that timestamps strictly increase along wait-for edges under wait-die and strictly decrease under wound-wait. Use these inequalities to rule out circular wait in both schemes.
+2. **No starvation.** State and prove sufficient hypotheses for every transaction eventually to commit. Account for each proposed condition: only finitely many transactions with a smaller timestamp than any given transaction ever exist (for example, with an increasing clock started at a fixed time and finitely many arrivals in each bounded interval); each attempt issues finitely many lock requests and takes finitely many steps between them; a transaction that holds all its requested locks commits; only scheme-induced rollbacks abort transactions; and the lock manager grants a released lock to some waiting transaction when there is one. Determine what additional scheduling, restart, or lock-grant progress is needed for the conclusion.
+3. **Limits of weaker hypotheses.** Give executions showing that weak fairness of lock-manager actions alone does not ensure eventual commit, that a transaction can commit without previously becoming the oldest active transaction, and that an external abort on every attempt once the transaction holds its requested locks can prevent it from ever committing.
 
-1. **Schemes.** Transactions carry distinct timestamps, a smaller timestamp meaning older, and request exclusive
-   locks. When $T_i$ requests a lock held by $T_j$: under wait-die, $T_i$ waits if it is older than $T_j$ and is
-   rolled back otherwise; under wound-wait, $T_j$ is rolled back if $T_i$ is older and $T_i$ waits otherwise. A
-   rolled-back transaction restarts with its original timestamp.
-2. **Deadlock freedom.** Under wait-die every wait-for edge goes from an older to a younger transaction, and under
-   wound-wait from a younger to an older one, so neither scheme reaches a snapshot with circular wait.
-3. **No starvation,** under explicit assumptions: only finitely many transactions with smaller timestamps than any
-   given one ever exist (for example, timestamps are issued from an increasing clock and arrivals are finite in
-   every bounded interval); each run of a transaction issues finitely many lock requests with finitely many steps
-   between them; a transaction that holds all the locks it requests commits; the only aborts are the rollbacks
-   the scheme itself causes; and the lock manager grants a released lock to some waiting transaction. Then every
-   transaction eventually commits.
-4. **Insufficiency of weaker hypotheses,** with examples: weak fairness of lock-manager actions alone does
-   not suffice, a transaction need not become the oldest before it commits, and a transaction that is aborted
-   for an outside reason each time it holds its locks never commits.
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Weak and strong fairness on omega-executions.
+- Statement prerequisite: Define weak and strong fairness of actions on executions indexed by the natural numbers.
 
 ## Depends on
 
+
 - [Wait-for relation](../../concurrent-systems-and-protocols/deadlock-and-circular-wait/waits-for.md)
 - [Circular wait](../../concurrent-systems-and-protocols/deadlock-and-circular-wait/circular-wait.md)
+- [Wait-die for exclusive-lock conflicts](wait-die-conflict-rule.md)
+- [Wound-wait for exclusive-lock conflicts](wound-wait-conflict-rule.md)
+
+## Proof depends on
+
+- [Wait-die permits waiting only for a younger holder](wait-die-wait-direction.md)
+- [Wound-wait permits waiting only for an older holder](wound-wait-wait-direction.md)
 
 ## Sources
 
