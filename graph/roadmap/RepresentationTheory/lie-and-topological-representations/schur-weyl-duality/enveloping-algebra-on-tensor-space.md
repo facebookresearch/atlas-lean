@@ -24,7 +24,7 @@ Attach the generation of the symmetric tensors in an algebra by the operators $\
 
 - Prove that under the canonical identification $\operatorname{End}_k(V^{\otimes n}) \cong (\operatorname{End}_k(V))^{\otimes n}$, $\operatorname{End}_A(V^{\otimes n}) = S^n(\operatorname{End}_k(V))$ (stated without proof in Etingof et al., 2024, Section 5.18, proof of Theorem 5.18.2, p. 123).
 - Prove that for a finite set $\sigma$ of variables and every $n \ge 0$, in $\mathbb{Q}[x_i : i \in \sigma]$ one has $e_n = \sum_{\lambda \vdash n} \frac{\varepsilon_\lambda}{z_\lambda} p_\lambda$, where $p_k = \sum_{i \in \sigma} x_i^k$, $p_\lambda = p_{\lambda_1} \cdots p_{\lambda_\ell}$, $\varepsilon_\lambda = (-1)^{n-\ell}$, and $z_\lambda = \prod_a a^{r_a} r_a!$ ([Elementary symmetric polynomials in terms of power sums](../../../Algebra/polynomials/deep-power-sum-congruences/esymm-eq-sum-partitions.md)).
-- Prove that for any finite-dimensional associative algebra $R$ over a field $k$ of characteristic zero and any $a \in R$, evaluating the rational polynomial $P(p_1, \dots, p_n) = \sum_{\lambda \vdash n} \frac{\varepsilon_\lambda}{z_\lambda} p_\lambda$ at $(\Delta_n(a), \Delta_n(a^2), \dots, \Delta_n(a^n))$ yields $a^{\otimes n}$ (Etingof et al., 2024, Section 5.18, proof of Lemma 5.18.3(ii), p. 123).
+- Prove that for any associative algebra $R$ over a field $k$ of characteristic zero, any $a \in R$ and any polynomial $P$ with rational coefficients such that $P(p_1, \dots, p_n) = x_1 \cdots x_n$ for the power sums $p_k = \sum_{i=1}^n x_i^k$ in $n$ variables, $P(\Delta_n(a), \Delta_n(a^2), \dots, \Delta_n(a^n)) = a^{\otimes n}$ (Etingof et al., 2024, Section 5.18, proof of Lemma 5.18.3(ii), p. 123).
 
 ## Sources
 
