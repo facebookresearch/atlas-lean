@@ -15,4 +15,6 @@
 - [Harmonic Poisson extension with an $L^p$ boundary trace](poisson-extension-of-integrable-power-data.md)
 - [Hadamard instability of harmonic Cauchy data](hadamard-instability-of-harmonic-cauchy-data.md)
 - [Interval mass and Hölder control from Poisson heights](interval-mass-and-holder-control-from-poisson-heights.md)
+- [A decaying exponential as a Gaussian mixture](exponential-gaussian-mixture.md)
+- [Gamma integral for the height-one Poisson kernel](gamma-integral-for-poisson-slice.md)
 - [A logarithmic normal slope for the harmonic extension of an exponential cusp](logarithmic-normal-slope-of-a-harmonic-extension.md)
