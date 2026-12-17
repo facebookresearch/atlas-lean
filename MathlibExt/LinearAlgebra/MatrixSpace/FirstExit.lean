@@ -98,13 +98,14 @@ private theorem exists_observed_wong_chain {T : Type z} [AddCommGroup T] [Module
       rw [secondWongSeq_one]
       exact Submodule.apply_mem_map₂ LinearMap.id hD hkernel
     have hkill : F (D (x - P w)) = 0 :=
-      mem_ker.mp (hZero ((secondWongSeq_monotone A B (Nat.succ_le_succ (Nat.zero_le k))) hW1))
+      mem_ker.mp (hZero ((monotone_nat_of_le_succ (secondWongSeq_le_succ A B)
+        (Nat.succ_le_succ (Nat.zero_le k))) hW1))
     have hobs : F (D (P w)) ≠ 0 := by
       have heq : F (D x) = F (D (P w)) := sub_eq_zero.mp (by simpa only [map_sub] using hkill)
       exact fun h => hFx (heq.trans h)
     let L : W →ₗ[K] T := F.comp (D.comp P)
     have hRange' : secondWongSeq A B k ≤ A.range :=
-      (secondWongSeq_monotone A B (Nat.le_succ k)).trans hRange
+      (monotone_nat_of_le_succ (secondWongSeq_le_succ A B) (Nat.le_succ k)).trans hRange
     have hLzero : secondWongSeq A B k ≤ L.ker := by
       intro y hy
       have hAy : A (P y) = y := hP y (hRange' hy)
@@ -223,7 +224,7 @@ private theorem limit_contained_of_contained_multiple [FiniteDimensional K W]
   have hpref : Submodule.map₂ LinearMap.id B ((secondWongSeq A B r).comap A) ≤
       secondWongSeq A B r := heq.le
   exact (secondWongSeq_le_of_prefixed A B hpref _).trans
-    ((secondWongSeq_monotone A B (Nat.le_succ r)).trans hRange)
+    ((monotone_nat_of_le_succ (secondWongSeq_le_succ A B) (Nat.le_succ r)).trans hRange)
 
 private theorem exists_first_exit_index (A : V →ₗ[K] W) (B : Submodule K (V →ₗ[K] W))
     (j : ℕ) (hExit : ¬secondWongSeq A B j ≤ A.range) :

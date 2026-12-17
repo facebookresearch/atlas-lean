@@ -157,30 +157,7 @@ theorem exists_measureReal_failure_ge_half_kernel {Θ X : Type*} [MeasurableSpac
     1 / 2 ≤ ((P θ).bind κ).real {y | ε < |y - τ θ|} ∨
       1 / 2 ≤ ((P θ').bind κ).real {y | ε < |y - τ θ'|} := by
   have hbind : (P θ).bind κ = (P θ').bind κ := by rw [hP]
-  haveI : IsProbabilityMeasure ((P θ).bind κ) := ⟨by
-    rw [Measure.bind_apply MeasurableSet.univ (Kernel.measurable κ).aemeasurable]
-    have h1 : ∀ a, (κ a : Measure ℝ) Set.univ = 1 :=
-      fun a => @measure_univ _ _ _ (IsMarkovKernel.isProbabilityMeasure a)
-    simp_rw [h1, lintegral_const, measure_univ, mul_one]
-  ⟩
-  have hdisj : Disjoint {y | |y - τ θ| ≤ ε} {y | |y - τ θ'| ≤ ε} :=
-    Set.disjoint_left.2 fun y (h1 : |y - τ θ| ≤ ε) (h2 : |y - τ θ'| ≤ ε) => by
-      linarith [abs_sub_le (τ θ) y (τ θ'), abs_sub_comm (τ θ) y]
-  have hm : ∀ c : ℝ, MeasurableSet {y | |y - c| ≤ ε} := fun c =>
-    measurableSet_le (continuous_abs.measurable.comp (measurable_id.sub_const _)) measurable_const
-  have hsum : ((P θ).bind κ).real {y | |y - τ θ| ≤ ε}
-      + ((P θ').bind κ).real {y | |y - τ θ'| ≤ ε} ≤ 1 := by
-    rw [← hbind]
-    rw [← measureReal_union hdisj (hm _)]
-    exact measureReal_le_one
-  have hc : ∀ c : ℝ, {y | ε < |y - c|} = {y | |y - c| ≤ ε}ᶜ := fun c => by
-    ext y
-    simp [not_le]
-  rw [← hP] at hsum ⊢
-  rw [hc, hc, probReal_compl_eq_one_sub (hm _), probReal_compl_eq_one_sub (hm _)]
-  by_contra hne
-  rw [not_or, not_le, not_le] at hne
-  linarith [hne.1, hne.2]
+  exact exists_measureReal_failure_ge_half (fun t => (P t).bind κ) τ hbind measurable_id hε hsep
 
 /-- **Deterministic estimators are the special case.** With `κ := Kernel.deterministic δ`,
 the kernel bound is the deterministic bound; the proof is one invocation, not a new

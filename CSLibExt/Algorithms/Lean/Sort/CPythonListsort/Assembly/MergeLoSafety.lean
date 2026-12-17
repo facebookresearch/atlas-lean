@@ -187,8 +187,6 @@ theorem mergeLoTemporary_validRange (storage : TempStorage κ ν)
 the materialized-slice gallop used by the reviewed transcription. -/
 theorem erase_mergeLoTemporaryGallopRight (state : MergeState κ ν)
     (start count : Nat) (slice : SortSlice κ ν) (key : κ)
-    (hbound : start + count ≤ state.a.cells.size)
-    (hinitialized : MergeLoTempRangeInitialized state.a start count)
     (hslice : mergeLoTempRun? state.a start count = some slice)
     (hcount : 0 < count) (hmax : count ≤ PY_LIST_MAX) :
     (gallopRightTraced? state
@@ -196,7 +194,6 @@ theorem erase_mergeLoTemporaryGallopRight (state : MergeState κ ν)
         gallopRight? state slice 0 key count 0 := by
   apply erase_gallopRightTraced_eq_slice state
     (.temporary state.a (Int.ofNat start)) slice 0 key count 0
-  · exact mergeLoTemporary_validRange state.a start count hbound hinitialized
   · exact tempRun_agreesWithSlice_of_eq_some state.a start count slice hslice
   · exact hcount
   · omega

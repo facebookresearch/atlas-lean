@@ -16,9 +16,13 @@ import Mathlib.Tactic
 /-!
 # Quotient decoding for Chinese-remainder messages
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.11(2), pp. 267–268.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.11(2a–b), (12.19), pp. 267–268, asks for a
+bounded congruence pair and quotient recovery for distinct prime moduli, with $K$ the product
+of the $k$ smallest primes. A validated finite search and its exact success criterion for
+positive pairwise coprime moduli and arbitrary natural cutoff $K$ are proved here; no
+running-time bound is claimed.
 -/
 
 public section
@@ -152,12 +156,13 @@ $p_i$ over those $i$ with $m\not\equiv a_i\pmod{p_i}$ (the empty product is $1$)
 natural numbers $y$ and $z$ with $y^2<NK$, $z>0$, $Kz^2\le N$ and $y\equiv rz\pmod N$, the
 integer $B(y-mz)$ is a multiple of $N$ with absolute value strictly below $N$, and $y=mz$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §12.4, Exercise 12.11(2b), pp. 267–268 (states $m=y/z$ for every such
-pair, for $n$ distinct primes $p_i$, $K$ the product of the $k$ smallest of them for an integer
-$1\le k<n$, $m<K$ and received entries in $\mathbb{Z}_{p_i}$); the exercise does not state the
-divisibility and the bound for $B(y-mz)$, other moduli or other $K$. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §12.4, Exercise 12.11(2b), (12.19), pp. 267–268, asks to prove
+$m=y/z$ for every admissible pair, for increasing prime moduli, reduced residues, $K$ the
+product of the $k$ smallest primes, and a message $m<K$ with $B\le\sqrt{N/K}$. The certificate
+$N\mid B(y-mz)$ with $|B(y-mz)|<N$ and its extension to positive pairwise coprime moduli,
+arbitrary $K$ and unreduced natural entries are proved here. -/
 theorem solution_certificate {K m y z : ℕ} (hp : ∀ i, 0 < p i) (h : Pairwise (Nat.Coprime on p))
     (hm : m < K) (hb : K * badProduct p a m ^ 2 ≤ ∏ i, p i)
     (hs : Admissible (∏ i, p i) K (pack p a h) y z) :

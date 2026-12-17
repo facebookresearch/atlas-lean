@@ -548,7 +548,7 @@ theorem term3_le (r : ℕ) {K y a t : ℝ} (hK : 0 ≤ K) (hy : 0 < y) (hy2 : y 
         (r * 2 ^ r * (4 * Real.exp (-(2 * Real.pi ^ 2 / a * t)))) * 1) := by gcongr
     _ = _ := by ring_nf
 
-theorem term4_eq (r : ℕ) {y a t : ℝ} (ha : 0 < a) (_ht : 0 < t) (hyt : y = a / t) :
+theorem term4_eq (r : ℕ) {y a t : ℝ} (ha : 0 < a) (hyt : y = a / t) :
     Real.exp (2 * (a * t) + r - r / (8 * y)) =
       Real.exp (2 * a * t) * (Real.exp r * Real.exp (-((r : ℝ) / (8 * a) * t))) := by
   rw [← Real.exp_add, ← Real.exp_add, hyt]; congr 1; field_simp; ring
@@ -683,7 +683,7 @@ private theorem coef_asymp_abs (r : ℕ) (hr : 1 ≤ r) : ∃ c > 0, ∀ᶠ n : 
       (by rw [hY])))
   have b2 := term2_le r (A := cA r) (a := a) hK0' hA.le hm1 htm
   have b3 := term3_le r (a := a) hK0' hy0 hy2 (by positivity) ht0 hyt
-  have b4 := term4_eq r (y := y) (by positivity : 0 < a) ht0 hyt
+  have b4 := term4_eq r (y := y) (by positivity : 0 < a) hyt
   have hsum := hb.trans (add_le_add (add_le_add (add_le_add b1 b2) b3) b4.le)
   -- the decay
   have hlow := main_lower r hr hz
