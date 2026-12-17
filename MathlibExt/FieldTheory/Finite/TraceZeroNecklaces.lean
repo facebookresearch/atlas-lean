@@ -48,52 +48,6 @@ polynomials over $F$.
 
 namespace MetaMathlibExt
 
-section OrbitTransport
-
-variable (F K : Type*) [Field F] [Fintype F] [Field K] [Algebra F K]
-
--- Transport the whole tuple orbit using the inverse Frobenius generator.
-private theorem image_tupleRotationOrbit_eq_range [Finite K] (n : ℕ) (hn : Module.finrank F K = n)
-    (β : K) (hβ : LinearIndependent F (fun i : Fin n => β ^ (Fintype.card F ^ (i : ℕ))))
-    (a : Fin n → F) :
-    let e : (Fin n → F) → K := fun b => ∑ i, b i • β ^ (Fintype.card F ^ (i : ℕ))
-    e '' tupleRotationOrbit a = Set.range (fun τ : K ≃ₐ[F] K => τ (e a)) := by
-  classical
-  let := Fintype.ofFinite K
-  let σ := FiniteField.frobeniusAlgEquivOfAlgebraic F K
-  have hσ : Function.Bijective (fun i : Fin n => σ ^ (i : ℕ)) := by
-    subst n
-    exact FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow F K
-  let e : (Fin n → F) → K := fun b => ∑ i, b i • β ^ (Fintype.card F ^ (i : ℕ))
-  have hrot := (normalBasisMap_bijective_frobenius F K n hn β hβ).2
-  -- Frobenius precomposes by the inverse rotation, so forward rotation uses inverse Frobenius.
-  have hstep (a : Fin n → F) : e (a ∘ ⇑(finRotate n)) = σ⁻¹ (e a) := by
-    apply σ.injective
-    rw [AlgEquiv.aut_inv, AlgEquiv.apply_symm_apply]
-    change e (a ∘ ⇑(finRotate n)) ^ Fintype.card F = e a
-    simpa only [e, Function.comp_assoc, Equiv.self_comp_symm,
-      Function.comp_id] using hrot (a ∘ ⇑(finRotate n))
-  have hiter (a : Fin n → F) (m : ℕ) :
-      e (a ∘ ⇑(finRotate n ^ m)) = (σ⁻¹ ^ m) (e a) := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [pow_succ (finRotate n), Equiv.Perm.coe_mul, ← Function.comp_assoc, hstep, ih,
-        pow_succ', AlgEquiv.mul_apply]
-  ext z
-  constructor
-  · rintro ⟨b, hb, rfl⟩
-    obtain ⟨m, rfl⟩ := mem_tupleRotationOrbit_iff.mp hb
-    exact ⟨σ⁻¹ ^ m, (hiter a m).symm⟩
-  · rintro ⟨τ, rfl⟩
-    obtain ⟨i, hi⟩ := hσ.surjective τ⁻¹
-    change σ ^ (i : ℕ) = τ⁻¹ at hi
-    refine ⟨_, mem_tupleRotationOrbit_iff.mpr ⟨(i : ℕ), rfl⟩, ?_⟩
-    change e (a ∘ ⇑(finRotate n ^ (i : ℕ))) = τ (e a)
-    rw [hiter, inv_pow, hi, inv_inv]
-
-end OrbitTransport
-
 variable (F K : Type*) [Field F] [Fintype F] [Field K] [Fintype K] [Algebra F K]
 
 omit [Fintype K] in
