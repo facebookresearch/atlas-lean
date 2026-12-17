@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummands
+public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsSevenModEight
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsModFour
 public import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsOddDesignatedSummandsCountSixteenMulAddTwelve
@@ -98,16 +99,6 @@ Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 2
 (`integers-2024-A16-thm-2`). -/
 public theorem_wanted oddDesignatedSummandsCount_two_pow_mul_eight_mul_add_seven (α n : ℕ) :
     oddDesignatedSummandsCount (2 ^ α * (8 * n + 7)) ≡ 0 [ZMOD 8]
-
-/-- **$PD_2(8n+7)$ is divisible by 8.** Let $PD_2(n)$ be the number of partitions of $n$ with
-designated summands in which every part is odd. For every $n \ge 0$,
-$PD_2(8n + 7) \equiv 0 \pmod 8$.
-
-Source: James A. Sellers, *New Infinite Families of Congruences Modulo Powers of 2 for 2-Regular
-Partitions with Designated Summands*, INTEGERS 24 (2024), Article A16, Theorem 9
-(`integers-2024-A16-thm-9`). -/
-public theorem_wanted oddDesignatedSummandsCount_eight_mul_add_seven (n : ℕ) :
-    oddDesignatedSummandsCount (8 * n + 7) ≡ 0 [ZMOD 8]
 
 end
 
