@@ -18,8 +18,8 @@ None.
 
 ## Expansion
 
-- Prove that $\det A=\sum_{j=1}^{3}(-1)^{3+j}a_{3j}\det A_{3j}$ for every real $3\times3$ matrix $A=(a_{ij})$, where $A_{3j}$ is $A$ with row $3$ and column $j$ deleted (used without proof in Teschl, §3.5, p. 88, (3.112)).
-- Prove that $(W(u,v))'(t)=u(t)v''(t)-u''(t)v(t)$ for all $u,v\in C^2(I;\mathbb R)$ and $t\in I$ (used without proof in Teschl, §3.5, p. 88, (3.112)).
+- Prove that $\det A=\sum_{j=1}^{3}(-1)^{3+j}a_{3j}\det A_{3j}$ for every real $3\times3$ matrix $A=(a_{ij})$, where $A_{3j}$ is $A$ with row $3$ and column $j$ deleted (used without proof in Teschl, 2012, §3.5, p. 88, (3.112)).
+- Prove that $(W(u,v))'(t)=u(t)v''(t)-u''(t)v(t)$ for all $u,v\in C^2(I;\mathbb R)$ and $t\in I$ (used without proof in Teschl, 2012, §3.5, p. 88, (3.112)).
 
 ## Sources
 
