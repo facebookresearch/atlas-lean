@@ -34,3 +34,6 @@ The homology of topological manifolds: local homology and R-orientations, fundam
 - [The coefficient comparison is an isomorphism when the preceding homology group vanishes](homology-coefficients-previous-zero.md)
 - [Integral local homology vanishes outside the manifold dimension](integral-local-homology-vanishes.md)
 - [Top-degree local homology is obtained by extending integral coefficients](local-homology-coefficient-isomorphism.md)
+- [The boundary of a compact topological manifold has a collar](compact-manifold-boundary-collar.md)
+- [Relative cohomology of a compact manifold as compactly supported cohomology of its interior](collar-compact-support-cohomology.md)
+- [Boundary of a singular chain capped with a cochain](../homology-cohomology/part-01/cap-product-boundary-formula.md)
