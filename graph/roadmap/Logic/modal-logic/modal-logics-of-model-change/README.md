@@ -16,6 +16,7 @@ Modal logics with operators that delete points or change links of a model, such 
 - [Local sabotage satisfiability is undecidable](local-sabotage-satisfiability-undecidable.md)
 - [Memory satisfiability reduces to local sabotage satisfiability](memory-to-local-sabotage.md)
 - [Global sabotage satisfiability is undecidable](global-sabotage-satisfiability-undecidable.md)
+- [Global sabotage satisfiability is undecidable: the steps](global-sabotage-satisfiability-undecidable-proof/README.md)
 - [Local bridge satisfiability is undecidable](local-bridge-satisfiability-undecidable.md)
 - [Memory satisfiability reduces to local bridge satisfiability](memory-to-local-bridge.md)
 - [Global bridge satisfiability is undecidable](global-bridge-satisfiability-undecidable.md)
