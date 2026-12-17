@@ -36,11 +36,12 @@ $$
 
 ## Depends on
 
-- [Momentum-shell RG and Gaussian fixed-point scaling dimensions for phi^4 theory](momentum-shell-rg-and-gaussian-fixed-point.md): momentum-shell RG setup and tree-level dimensions $y_r = 2$, $y_u = 4 - d$
+- [First-order momentum-shell recursion relations of the Landau–Ginzburg Hamiltonian](first-order-momentum-shell-recursion-relations.md): momentum-shell RG setup
+- [Linearized first-order RG and the stability of the Gaussian fixed point](gaussian-fixed-point-linearized-first-order-rg.md): dimensions $y_r = 2$, $y_u = 4 - d$ at the Gaussian fixed point
 
 ## Proof depends on
 
-- [Momentum-shell RG and Gaussian fixed-point scaling dimensions for phi^4 theory](momentum-shell-rg-and-gaussian-fixed-point.md): shell Gaussian integration and Wick contraction of one-loop tadpole and bubble diagrams
+- [First-order momentum-shell recursion relations of the Landau–Ginzburg Hamiltonian](first-order-momentum-shell-recursion-relations.md): shell Gaussian integration and the first-order (tadpole) contraction
 
 ## Expansion
 
