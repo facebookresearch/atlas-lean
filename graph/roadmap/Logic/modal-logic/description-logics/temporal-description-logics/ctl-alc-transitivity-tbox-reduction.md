@@ -11,17 +11,19 @@ Fix $\mathrm{CTL}_{\mathcal{ALC}}^{\mathsf{EF},\mathsf{AG}}$ or $\mathrm{CTL}_{\
 
 ## Proof depends on
 
-None.
+
+- [The temporal translation and TBox for a transitive rigid role](ctl-alc-transitivity-translation.md)
+- [Interpreting fresh names by role restrictions preserves concept extensions](ctl-alc-transitivity-forward-preservation.md)
+- [The fresh-name expansion satisfies the global translation TBox](ctl-alc-transitivity-expansion-models-tbox.md)
+- [Closing the rigid role recovers the translated concept extensions](ctl-alc-transitivity-closure-preservation.md)
 
 ## Expansion
 
-The construction is the temporal adaptation of a technique of Tobies. In the source's negation-normal-form presentation, introduce a fresh concept name $X_D$ for each relevant universal restriction $\forall r.D$ and require globally
+The [temporal translation](ctl-alc-transitivity-translation.md) adapts Tobies's construction. Its normal-form closure supplies the fresh-name index for each universal restriction and for the dual of each existential restriction. The TBox defines each fresh name by two opposite inclusions and adds a propagation inclusion along the rigid role.
 
-$$
-X_D\equiv\forall r.D^{\mathrm{tr}},\qquad X_D\sqsubseteq\forall r.X_D .
-$$
+The [forward preservation lemma](ctl-alc-transitivity-forward-preservation.md) identifies all extensions in this closure when fresh names are assigned the original universal-restriction extensions at every time node. The [global TBox lemma](ctl-alc-transitivity-expansion-models-tbox.md) verifies both defining inclusions using those equalities and verifies propagation using transitivity. The [reverse preservation lemma](ctl-alc-transitivity-closure-preservation.md) identifies the translated and original extensions after replacing the common rigid relation by its positive-length transitive closure. The propagation inclusion along finite role paths gives one direction of the universal case, and the defining inclusions together with the original edges give the other. In each induction, the dual of the existential filler is in the closure and is smaller than the restriction; the temporal cases use the same time tree and quantify over descendants, including the current node in the non-strict fragment and excluding it in the strict fragment.
 
-Here the equivalence stands for the two opposite inclusions. The propagation inclusion carries the restriction along $r$-edges. In the forward direction the proof interprets $X_D$ by the restriction $\forall r.D$ in the transitive-role model. In the reverse direction it closes the same rigid relation transitively and uses the inclusions to preserve the truth of the translated subexpressions. A further expansion should separate and prove the two translation-preservation statements, with the normal-form closure and temporal cases. The related product-model construction in Appendix A, Lemma 15, gives the preservation inductions for the two-modal presentation used in the proof of Theorem 2.
+The remaining prerequisite is an effective, extension-preserving conversion of arbitrary input concepts to the stated negation normal form within each fragment, with an effective fresh-name choice for the subsequent translation. After that preprocessing, the pointwise equalities at the root and the global TBox check give the two satisfiability directions. Appendix A, Lemma 15, Claims 1 and 2, gives the parallel preservation inductions for the two-modal product-model presentation used in the proof of Theorem 2; those claims concern a different translation and are not needed as premises of the temporal lemmas.
 
 ## Sources
 
