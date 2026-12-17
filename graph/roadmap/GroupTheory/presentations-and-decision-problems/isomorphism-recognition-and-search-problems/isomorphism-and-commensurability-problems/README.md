@@ -25,3 +25,6 @@ Undecidability of the isomorphism problem, and its comparison with the commensur
 - [Groups of type F₃](group-of-type-f3.md)
 - [Generators of the fibre product of a group quotient with itself](generators-of-quotient-fibre-product.md)
 - [A change of stable letter removes an inner twist from an HNN relation](remove-inner-twist-from-hnn-relation.md)
+- [Property Ψ for a finitely presented group](property-psi.md)
+- [Double of a group along a subgroup](group-double-along-subgroup.md)
+- [Change of free basis for a surjection with half the basis in its kernel](stabilized-nielsen-normalization.md)
