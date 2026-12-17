@@ -46,12 +46,6 @@ theorem piIsoPi_inv_comp_π [HasProduct f] (j : J) :
       ofHom (Pi.evalAddMonoidHom (fun j => f j) j) :=
   limit.isoLimitCone_inv_π _ _
 
-@[simp, elementwise]
-theorem piIsoPi_hom_comp_eval [HasProduct f] (j : J) :
-    (piIsoPi f).hom ≫ ofHom (Pi.evalAddMonoidHom (fun j => f j) j) =
-      Pi.π f j :=
-  IsLimit.conePointUniqueUpToIso_inv_comp _ (limit.isLimit _) (Discrete.mk j)
-
 /-- Element-level inverse law: projecting the reverse image recovers the family. -/
 theorem piIsoPi_inv_apply [HasProduct f]
     (y : ∀ j, ↥(f j)) (j : J) :
@@ -110,7 +104,8 @@ lemma discreteLimitIsoPi_hom_eval {I : Type w}
   let e : (∏ᶜ f : AddCommGrpCat.{max w u}) ≅ AddCommGrpCat.of (∀ j : I, f j) := piIsoPi f
   let p : AddCommGrpCat.of (∀ j : I, f j) ⟶ f i :=
     ofHom (Pi.evalAddMonoidHom (fun j : I => f j) i)
-  have he : e.hom ≫ p = Pi.π f i := piIsoPi_hom_comp_eval f i
+  have he : e.hom ≫ p = Pi.π f i :=
+    IsLimit.conePointUniqueUpToIso_inv_comp _ (limit.isLimit _) (Discrete.mk i)
   change ((Pi.isoLimit F).inv ≫ e.hom) ≫ p = limit.π F ⟨i⟩
   exact (Category.assoc (Pi.isoLimit F).inv e.hom p).trans
     ((congrArg (fun a : (∏ᶜ f : AddCommGrpCat.{max w u}) ⟶ f i =>

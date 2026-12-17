@@ -227,6 +227,13 @@ lemma site_eq_zero_of_not_lexPositive_or_neg {d : Site 2}
   funext k
   fin_cases k <;> simp [h0, h1]
 
+/-- Two hexagonal vertices `u`, `v` have the same base site if neither `v.1 - u.1` nor
+`u.1 - v.1` is lexicographically positive. -/
+private lemma hexVertex_fst_eq_of_not_lexPositive {u v : HexVertex}
+    (h : ¬ siteLexPositive (v.1 - u.1)) (hr : ¬ siteLexPositive (u.1 - v.1)) :
+    v.1 = u.1 :=
+  sub_eq_zero.mp (site_eq_zero_of_not_lexPositive_or_neg h (by simpa only [neg_sub] using hr))
+
 /-- The order `false ≤ true` on colours, used to normalize pairs with the same base site. -/
 def boolOrdered (b c : Bool) : Prop := b = false ∨ c = true
 
@@ -266,11 +273,7 @@ lemma hexagonalPairNormal_symm (u v : HexVertex) :
     simp [hexagonalPairNormal, h, hn]
   · by_cases hr : siteLexPositive (u.1 - v.1)
     · simp [hexagonalPairNormal, h, hr]
-    · have hz : v.1 - u.1 = 0 := by
-        apply site_eq_zero_of_not_lexPositive_or_neg h
-        simpa only [neg_sub] using hr
-      have hvu : v.1 = u.1 := sub_eq_zero.mp hz
-      have huv : u.1 = v.1 := hvu.symm
+    · have huv : u.1 = v.1 := (hexVertex_fst_eq_of_not_lexPositive h hr).symm
       rcases u with ⟨x, b⟩
       rcases v with ⟨y, c⟩
       simp only at huv
@@ -309,25 +312,14 @@ lemma hexagonalPairOrbitFrom_to (e : Sym2 HexVertex) :
       · simp only [hexagonalPairOrbitFrom]
         rw [show v.1 + (u.1 - v.1) = u.1 by abel]
         exact Sym2.eq_swap
-      · have hz : v.1 - u.1 = 0 := by
-          apply site_eq_zero_of_not_lexPositive_or_neg h
-          simpa only [neg_sub] using hr
-        have hvu : v.1 = u.1 := sub_eq_zero.mp hz
+      all_goals
+        have hvu := hexVertex_fst_eq_of_not_lexPositive h hr
         rcases u with ⟨ux, ub⟩
         rcases v with ⟨vx, vb⟩
         simp only at hvu
         subst vx
         simp only [hexagonalPairOrbitFrom]
-      · have hz : v.1 - u.1 = 0 := by
-          apply site_eq_zero_of_not_lexPositive_or_neg h
-          simpa only [neg_sub] using hr
-        have hvu : v.1 = u.1 := sub_eq_zero.mp hz
-        rcases u with ⟨ux, ub⟩
-        rcases v with ⟨vx, vb⟩
-        simp only at hvu
-        subst vx
-        simp only [hexagonalPairOrbitFrom]
-        exact Sym2.eq_swap
+      exact Sym2.eq_swap
 
 lemma hexagonalPairOrbitTo_from
     (a : Site 2 × HexagonalPairShape) :
@@ -443,34 +435,24 @@ instance (s : HexagonalPairShape) :
 /-- The three edge directions are in bijection with the triangular edge shapes. -/
 noncomputable def triangularEdgePairShapeEquiv :
     Fin 3 ≃ {s : TriangularPairShape // IsTriangularEdgePairShape s} :=
-  Equiv.ofBijective
-    (fun i => ⟨triangularEdgePairShape i, ⟨i, rfl⟩⟩)
-    ⟨fun _ _ h => triangularEdgePairShape_injective
-        (congrArg Subtype.val h),
-      fun s => by
-        rcases s with ⟨s, i, hi⟩
-        exact ⟨i, Subtype.ext hi⟩⟩
+  Equiv.ofBijective (Set.rangeFactorization triangularEdgePairShape)
+    (Set.rangeFactorization_bijective.mpr triangularEdgePairShape_injective)
 
 /-- The three edge directions are in bijection with the hexagonal edge shapes. -/
 noncomputable def hexagonalEdgePairShapeEquiv :
     Fin 3 ≃ {s : HexagonalPairShape // IsHexagonalEdgePairShape s} :=
-  Equiv.ofBijective
-    (fun i => ⟨hexagonalEdgePairShape i, ⟨i, rfl⟩⟩)
-    ⟨fun _ _ h => hexagonalEdgePairShape_injective
-        (congrArg Subtype.val h),
-      fun s => by
-        rcases s with ⟨s, i, hi⟩
-        exact ⟨i, Subtype.ext hi⟩⟩
+  Equiv.ofBijective (Set.rangeFactorization hexagonalEdgePairShape)
+    (Set.rangeFactorization_bijective.mpr hexagonalEdgePairShape_injective)
 
 /-- The displacement `(n + 2, 0)`, never an edge displacement. -/
 def longPairDisplacement (n : Nat) : Site 2 :=
   ![(n : Int) + 2, 0]
 
 lemma longPairDisplacement_nonnegative (n : Nat) :
-    siteLexNonnegative (longPairDisplacement n) := by
-  left
-  simp only [longPairDisplacement, Matrix.cons_val_zero]
-  exact add_pos_of_nonneg_of_pos (Int.natCast_nonneg n) (by norm_num)
+    siteLexNonnegative (longPairDisplacement n) :=
+  Or.inl (by
+    change (0 : Int) < ((n + 2 : Nat) : Int)
+    exact Int.ofNat_lt_ofNat_of_lt (Nat.zero_lt_succ (n + 1)))
 
 /-- The triangular non-edge shape with displacement `(n + 2, 0)`. -/
 def triangularNonedgePairShape (n : Nat) : TriangularPairShape :=
@@ -504,11 +486,9 @@ def triangularNonedgePairShapeEmbedding :
 
 /-- The hexagonal non-edge shape with displacement `(n + 2, 0)` between black vertices. -/
 def hexagonalNonedgePairShape (n : Nat) : HexagonalPairShape :=
-  Sum.inl (⟨longPairDisplacement n, by
-    left
-    simp only [longPairDisplacement, Matrix.cons_val_zero]
-    exact add_pos_of_nonneg_of_pos (Int.natCast_nonneg n) (by norm_num)⟩,
-      false, false)
+  Sum.inl (⟨longPairDisplacement n, Or.inl (by
+    change (0 : Int) < ((n + 2 : Nat) : Int)
+    exact Int.ofNat_lt_ofNat_of_lt (Nat.zero_lt_succ (n + 1)))⟩, false, false)
 
 lemma hexagonalNonedgePairShape_not_edge (n : Nat) :
     ¬ IsHexagonalEdgePairShape (hexagonalNonedgePairShape n) := by
@@ -577,7 +557,8 @@ lemma triHexPairShapeEquiv_edge (i : Fin 3) :
   rw [show (⟨triangularEdgePairShape i, ⟨i, rfl⟩⟩ :
       {s : TriangularPairShape // IsTriangularEdgePairShape s}) =
         triangularEdgePairShapeEquiv i by rfl]
-  simp [hexagonalEdgePairShapeEquiv, Equiv.ofBijective]
+  rw [Equiv.symm_apply_apply]
+  rfl
 
 /-- Base-site correction for the third edge direction, matching `triHexIndexEquiv`. -/
 def triHexPairShapeOffset (s : TriangularPairShape) : Site 2 :=

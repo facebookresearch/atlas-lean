@@ -14,6 +14,7 @@ module
 public import Cslib.Algorithms.Lean.TimeM
 public import CSLibExt.Computability.CookLevin
 public import MathlibExt.Computability.Complexity
+import Cslib.Foundations.Data.Polynomial.Monotone
 
 /-!
 # Declared polynomial-time predicates and reductions over `TimeM`
@@ -121,18 +122,6 @@ def DeclaredPolyManyOneRedVia (f : List Bool → TimeM Nat (List Bool))
     (L₁ L₂ : DecisionProblem) : Prop :=
   ComputesInDeclaredPolyTime f ∧ ∀ x, L₁ x = L₂ (f x).ret
 
-/-- Evaluation of a polynomial with natural coefficients is monotone. -/
-private theorem polyEval_mono (p : Polynomial ℕ) {m n : ℕ} (h : m ≤ n) :
-    p.eval m ≤ p.eval n := by
-  induction p using Polynomial.induction_on with
-  | C a => simp
-  | add p q hp hq =>
-    simp only [eval_add]
-    exact Nat.add_le_add hp hq
-  | monomial k a _ih =>
-    simp only [eval_mul, eval_C, eval_pow, eval_X]
-    exact Nat.mul_le_mul le_rfl (Nat.pow_le_pow_left h _)
-
 /-- **Every decision problem has a timed decider in declared polynomial time.** For every decision
 problem $L$ there is a timed function $f$ from lists of Booleans to Booleans that decides in
 declared polynomial time and whose output $f(x)$ equals $L(x)$ for every list $x$ of Booleans.
@@ -152,7 +141,7 @@ theorem verifierInDeclaredPolyTime_of_decidesInDeclaredPolyTime
     {f : List Bool → TimeM Nat Bool} (hf : DecidesInDeclaredPolyTime f) :
     VerifierInDeclaredPolyTime (fun xw => f xw.1) := by
   obtain ⟨p, hp⟩ := hf
-  exact ⟨p, fun xw => le_trans (hp xw.1) (polyEval_mono p (Nat.le_add_right _ _))⟩
+  exact ⟨p, fun xw => le_trans (hp xw.1) (Polynomial.eval_mono p (Nat.le_add_right _ _))⟩
 
 /-- **A decider is a verifier with witness bound zero.** Let $L$ be a decision problem and let $f$
 be a timed decider whose return value on every bit string $x$ equals $L(x)$. Then the verifier
@@ -198,7 +187,7 @@ theorem declaredPolyManyOneRedVia_trans
     obtain ⟨ht₁, hl₁⟩ := hf₁ x
     obtain ⟨ht₂, hl₂⟩ := hf₂ (f₁ x).ret
     have hmono : p₂.eval (f₁ x).ret.length ≤ p₂.eval (p₁.eval x.length) :=
-      polyEval_mono p₂ hl₁
+      Polynomial.eval_mono p₂ hl₁
     constructor
     · simp only [TimeM.time_bind, eval_add, eval_comp]
       exact Nat.add_le_add ht₁ (le_trans ht₂ hmono)
@@ -227,7 +216,7 @@ theorem decidesInDeclaredPolyTime_comp_reduction
   refine ⟨pr + pd.comp pr, fun x => ?_⟩
   obtain ⟨htf, hlf⟩ := hf x
   simp only [TimeM.time_bind, eval_add, eval_comp]
-  exact Nat.add_le_add htf (le_trans (hgt (f x).ret) (polyEval_mono pd hlf))
+  exact Nat.add_le_add htf (le_trans (hgt (f x).ret) (Polynomial.eval_mono pd hlf))
 
 /-- **A declared-time reduction followed by a decider for the target decides the source.** Let
 $L_1$ and $L_2$ be decision problems, let $f$ be a declared-time many-one reduction from $L_1$ to
@@ -277,7 +266,7 @@ theorem verifies_comp_reduction
     obtain ⟨htf, hlf⟩ := hf x
     have hV' := hq ((f x).ret, w)
     have h1 : pr.eval x.length ≤ pr.eval (x.length + w.length) :=
-      polyEval_mono pr (Nat.le_add_right _ _)
+      Polynomial.eval_mono pr (Nat.le_add_right _ _)
     have h2 : (f x).ret.length ≤ pr.eval (x.length + w.length) :=
       le_trans hlf h1
     have h3 : (f x).ret.length + w.length ≤
@@ -286,7 +275,7 @@ theorem verifies_comp_reduction
       exact Nat.add_le_add h2 (Nat.le_add_left _ _)
     simp only [TimeM.time_bind, TimeM.time_map]
     rw [eval_add, eval_comp]
-    exact Nat.add_le_add (le_trans htf h1) (le_trans hV' (polyEval_mono q h3))
+    exact Nat.add_le_add (le_trans htf h1) (le_trans hV' (Polynomial.eval_mono q h3))
   · intro x
     constructor
     · intro hx
@@ -294,7 +283,7 @@ theorem verifies_comp_reduction
       obtain ⟨w, hwlen, hwV⟩ := (hV (f x).ret).mp hx
       refine ⟨w, ?_, ?_⟩
       · simp only [eval_comp]
-        exact le_trans hwlen (polyEval_mono p (hf x).2)
+        exact le_trans hwlen (Polynomial.eval_mono p (hf x).2)
       · simp only [TimeM.ret_bind, TimeM.ret_map]
         rw [hwV]
         simp only [Bool.true_and, decide_eq_true_eq]

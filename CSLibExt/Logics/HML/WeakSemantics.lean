@@ -403,6 +403,7 @@ def toWeakHMLModel (lts : LTS State Label) :
   lts := ⟨lts.STr⟩
   v := fun _ a => nomatch a
 
+omit [HasTau Label] in
 /-- The canonical translation sends diamonds to CSLib dynamic diamonds, by
 definition of the modality on a constant family. -/
 theorem ObservationFormula.tr_diamond_eq_dynDiamond (label : Label)

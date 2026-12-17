@@ -9,6 +9,7 @@ Stratified critical equations, one-way certificates at the torus boundary, minim
 - [Logarithmic minors on a critical stratum](logarithmic-minors-on-a-critical-stratum.md)
 - [Constructible systems for stratified critical points](constructible-systems-for-stratified-critical-points.md)
 - [Generic finiteness of smooth critical points](generic-finiteness-of-smooth-critical-points.md)
+- [Critical incidence of a stratified pole set](critical-incidence-of-a-stratified-pole-set.md)
 - [Critical point at infinity in a fixed direction](critical-point-at-infinity.md)
 - [Finite critical value at infinity in a fixed direction](finite-critical-value-at-infinity.md)
 - [Saturated closure of an algebraic critical piece](saturated-closure-of-a-critical-piece.md)

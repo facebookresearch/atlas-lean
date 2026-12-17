@@ -136,8 +136,6 @@ private theorem keyCost_eq_weightedKeyDepth_add_sum {n : Nat}
 private theorem expectedSearchCost_eq_one_add_weightedDepth
     (n : Nat) (p : Vector Real n) (q : Vector Real (n + 1))
     (tree : BinaryTree (Fin n)) (complete : inorder tree = List.finRange n)
-    (_pNonnegative : ∀ i : Fin n, 0 ≤ p[i.val])
-    (_qNonnegative : ∀ i : Fin (n + 1), 0 ≤ q[i.val])
     (normalized : (∑ i : Fin n, p[i.val]) + ∑ i : Fin (n + 1), q[i.val] = 1) :
     expectedSearchCost n p q tree complete =
       1 + weightedKeyDepth p 0 tree +
@@ -146,22 +144,9 @@ private theorem expectedSearchCost_eq_one_add_weightedDepth
             rw [dummyDepths_length, BinaryTree.numLeaves_eq_numNodes_succ,
               numNodes_eq_length_inorder, complete]
             simp⟩) • q[i.val] := by
-  have hLength : (dummyDepths tree 0).length = n + 1 := by
-    rw [dummyDepths_length, BinaryTree.numLeaves_eq_numNodes_succ,
-      numNodes_eq_length_inorder, complete]
-    simp
-  rw [expectedSearchCost]
-  change keyCost p 0 tree +
-      (∑ i : Fin (n + 1), ((dummyDepths tree 0)[i.val]'(by omega) + 1) • q[i.val]) =
-    1 + weightedKeyDepth p 0 tree +
-      ∑ i : Fin (n + 1), ((dummyDepths tree 0)[i.val]'(by omega)) • q[i.val]
-  rw [keyCost_eq_weightedKeyDepth_add_sum p tree complete]
+  rw [expectedSearchCost, keyCost_eq_weightedKeyDepth_add_sum p tree complete]
   simp only [add_nsmul, one_nsmul, Finset.sum_add_distrib]
-  calc
-    _ = ((∑ i : Fin n, p[i.val]) + ∑ i : Fin (n + 1), q[i.val]) +
-        weightedKeyDepth p 0 tree +
-        ∑ i : Fin (n + 1), ((dummyDepths tree 0)[i.val]'(by omega)) • q[i.val] := by
-          ac_rfl
-    _ = _ := by rw [normalized]
+  rw [← normalized]
+  ac_rfl
 
 end Cslib.Algorithms.Lean.OptimalBST

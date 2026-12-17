@@ -186,6 +186,16 @@ private theorem initial_fits {n : ℕ} (S G : RankedHistory n) {q : ℕ}
   have hbc : b = c := by simpa using hsub (mem_union_right {a} (mem_singleton_self b))
   exact hUV (by rw [hac, hbc])
 
+/-- For a nonnegative weight `K` and an epoch list `(P, t) :: es` whose durations are all
+nonnegative, every summand `intervalMass P G q m t * pathSum G K es (q + m)` of the
+`pathSum` recursion is nonnegative. -/
+private theorem pathSum_term_nonneg {n : ℕ} (G : RankedHistory n) {K : ℕ → ℝ}
+    (hK : ∀ a, 0 ≤ K a) {P : List (Finset (Fin n))} {t : ℝ}
+    {es : List (List (Finset (Fin n)) × ℝ)} (hs : ∀ e ∈ (P, t) :: es, 0 ≤ e.2) (q m : ℕ) :
+    0 ≤ intervalMass P G q m t * pathSum G K es (q + m) :=
+  mul_nonneg (intervalMass_nonneg P G _ _ (hs _ List.mem_cons_self))
+    (pathSum_nonneg G hK es (fun e he => hs e (List.mem_cons_of_mem _ he)) _)
+
 private theorem pathSum_positive_of_initial {n : ℕ} (G : RankedHistory n) {K : ℕ → ℝ}
     (hK : ∀ a, 0 ≤ K a) (es : List (List (Finset (Fin n)) × ℝ))
     (hs : ∀ e ∈ es, 0 ≤ e.2) {q : ℕ} (hq : q < n) (hp : 0 < K q) :
@@ -195,15 +205,10 @@ private theorem pathSum_positive_of_initial {n : ℕ} (G : RankedHistory n) {K :
   | cons e es ih =>
     rcases e with ⟨P, t⟩
     rw [pathSum]
-    apply lt_of_lt_of_le (b := intervalMass P G q 0 t * pathSum G K es (q + 0))
-    · exact mul_pos (Real.exp_pos _) (by
-        simpa using ih (fun e he => hs e (List.mem_cons_of_mem _ he)) hq hp)
-    · apply single_le_sum (f := fun m : ℕ =>
-        intervalMass P G q m t * pathSum G K es (q + m)) (a := 0)
-      · intro m hm
-        exact mul_nonneg (intervalMass_nonneg P G _ _ (hs _ List.mem_cons_self))
-          (pathSum_nonneg G hK es (fun e he => hs e (List.mem_cons_of_mem _ he)) _)
-      · exact mem_range.mpr (by omega)
+    refine sum_pos' (fun m _ => pathSum_term_nonneg G hK hs q m)
+      ⟨0, mem_range.mpr (by omega), ?_⟩
+    exact mul_pos (Real.exp_pos _) (by
+      simpa using ih (fun e he => hs e (List.mem_cons_of_mem _ he)) hq hp)
 
 private theorem pathSum_positive_support {n : ℕ} (G : RankedHistory n) {K : ℕ → ℝ}
     (hK : ∀ a, 0 ≤ K a) (es : List (List (Finset (Fin n)) × ℝ))
@@ -216,11 +221,8 @@ private theorem pathSum_positive_support {n : ℕ} (G : RankedHistory n) {K : �
   | cons e es ih =>
     rcases e with ⟨Q, t⟩
     rw [pathSum] at hp
-    have hnn (m : ℕ) (_ : m ∈ range (n - q)) :
-        0 ≤ intervalMass Q G q m t * pathSum G K es (q + m) :=
-      mul_nonneg (intervalMass_nonneg Q G _ _ (hs _ List.mem_cons_self))
-        (pathSum_nonneg G hK es (fun e he => hs e (List.mem_cons_of_mem _ he)) _)
-    obtain ⟨m, hm, hpos⟩ := (sum_pos_iff_of_nonneg hnn).mp hp
+    obtain ⟨m, hm, hpos⟩ :=
+      (sum_pos_iff_of_nonneg fun m _ => pathSum_term_nonneg G hK hs q m).mp hp
     have hqm : q + m < n := by have := mem_range.mp hm; omega
     have hpair : 0 < intervalMass Q G q m t ∧ 0 < pathSum G K es (q + m) :=
       (mul_pos_iff.mp hpos).resolve_right fun h =>
@@ -292,21 +294,16 @@ public theorem boundaryMass_pos_iff (S : DatedTree n) (G : RankedHistory n) (hn 
         rw [List.take_succ_eq_append_getElem (by simpa using hk),
           List.getElem_map, List.getElem_finRange]
         rfl
+      have hterm (a m : ℕ) : 0 ≤ intervalMass (epoch S j).1 G a m (epoch S j).2 *
+          (if n - (a + m) = ℓ then (1 : ℝ) else 0) :=
+        mul_nonneg (intervalMass_nonneg _ G a m ht.le) (hnn (a + m))
       rw [boundaryMass, htake, pathSum_append_epoch]
       apply pathSum_positive_of_initial G
-      · intro a
-        exact sum_nonneg fun m _ => mul_nonneg
-          (intervalMass_nonneg _ G a m ht.le) (hnn (a + m))
+      · exact fun a => sum_nonneg fun m _ => hterm a m
       · exact hs k
       · omega
-      · have hterm : 0 < intervalMass (epoch S j).1 G 0 q (epoch S j).2 *
-            (if n - (0 + q) = ℓ then (1 : ℝ) else 0) := by
-          simpa [he] using intervalMass_positive (epoch S j).1 G ht
-            (by simpa using hq) (by simpa [epoch, j] using hf)
-        apply lt_of_lt_of_le hterm
-        exact single_le_sum (f := fun m : ℕ => intervalMass (epoch S j).1 G 0 m (epoch S j).2 *
-          (if n - (0 + m) = ℓ then (1 : ℝ) else 0))
-          (fun m _ => mul_nonneg (intervalMass_nonneg _ G 0 m ht.le) (hnn (0 + m)))
-          (mem_range.mpr (by simpa using hq))
+      · refine sum_pos' (fun m _ => hterm 0 m) ⟨q, mem_range.mpr (by simpa using hq), ?_⟩
+        simpa [he] using intervalMass_positive (epoch S j).1 G ht
+          (by simpa using hq) (by simpa [epoch, j] using hf)
 
 end Domains.Biology.PopulationGenetics.RankedGeneTree
