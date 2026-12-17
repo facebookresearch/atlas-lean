@@ -19,3 +19,7 @@ Functorial and continuous bounded cohomology of locally compact groups, Banach a
 - [Restriction isomorphism in bounded cohomology for higher-rank lattices](bounded-cohomology-isomorphism-for-higher-rank-lattices.md)
 - [Monod's CAT(0) superrigidity theorem for irreducible lattices in products](geometric-superrigidity-for-lattices-in-products.md)
 - [Monod-Shalom orbit equivalence superrigidity via bounded cohomology](orbit-equivalence-superrigidity-via-bounded-cohomology.md)
+- [Semi-separable coefficient modules](semi-separable-coefficient-module.md)
+- [Ergodicity with coefficients](ergodicity-with-coefficients.md)
+- [Augmented bounded cochain complex of a finite join](augmented-bounded-join-complex.md)
+- [Exactness below the top degree of the bounded join complex](bounded-join-complex-exactness.md)
