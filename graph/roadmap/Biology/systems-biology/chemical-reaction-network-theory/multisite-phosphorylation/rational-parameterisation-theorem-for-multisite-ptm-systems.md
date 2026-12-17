@@ -4,7 +4,11 @@ For a multisite post-translational modification system of the class considered b
 
 ## Depends on
 
+
 - [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
+- [Reaction networks for multisite post-translational modification](multisite-ptm-reaction-network.md)
+- [Eliminating the complexes of a modification subnetwork](ptm-enzyme-complex-elimination.md)
+- [Solving reduced modform balances by tree-weight ratios](ptm-modform-balance-elimination.md)
 
 ## Proof depends on
 
@@ -12,10 +16,10 @@ For a multisite post-translational modification system of the class considered b
 
 ## Expansion
 
-1. The model: modforms, enzyme mechanisms in the source's class, mass-action steady states and the projectivized variety of modform concentrations.
-2. The linear framework: steady states of each enzyme's action as a Laplacian on a labelled graph, solved by the matrix-tree theorem (see the [Markov chain tree theorem](../../stochastic-mass-action-metabolic-control-and-flu/tree-weight-vec-mul-eq-zero.md)).
-3. The rational parameterisation and its domain of definition.
-4. Consequences for multistability (the number of steady states can grow with the number of sites), as separate statements.
+1. Define the projection of the real mass-action steady-state locus onto the modform coordinates and its projectivization by nonzero real scaling. Distinguish this projective set from its algebraic completion (§3.6).
+2. Record the subnetwork flux identity (14) and its steady-state consequence (Lemma 3): each subnetwork has zero net free-enzyme flux even when it shares its enzyme with other subnetworks. The linked elimination results give the two Laplacian systems.
+3. Combine the elimination steps into the full steady-state reconstruction of Theorem 2, including its converse on $\rho_1\ne 0$. State the projective parameterization for the projection of steady states on that locus. For $N\ge 2$ this is not the unrestricted projection in §3.6: taking all free enzymes and complexes to be zero makes every modform vector steady, including nonzero vectors with $s_1=0$, whereas the ratio map has first projective coordinate $1$.
+4. Keep growth in the number of stable steady states as a separate result, with the hypotheses and proof from the primary work cited as reference [41] in §4. The [existing futile-cycle lower bound](at-least-n-1-or-n-steady-states-in-the-n-site-futile-cycle.md) counts positive steady states and does not assert their stability.
 
 ## Sources
 
