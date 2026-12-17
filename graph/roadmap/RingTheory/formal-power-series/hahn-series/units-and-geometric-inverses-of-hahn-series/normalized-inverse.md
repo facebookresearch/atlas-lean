@@ -8,10 +8,6 @@ Here $ux$ has leading term $1$, so its difference from $1$ has positive order (i
 
 The pinned inverse operation is total, with $0^{-1}=0$. More precisely, its power family uses the actual powers of an argument of positive order, and otherwise uses $1,0,0,\ldots$. At $x=0$ the conventions $a=0$, $c=0$, and $0^{-1}=0$ give $u=0$; the power family at $1-ux=1$ has this latter value and the entire expression is zero. This does not assert that the ordinary geometric sum at $1$ exists.
 
-## Related results
-
-- [A countable allowance for the support of an inverse](https://github.com/facebookresearch/atlas-lean/blob/858ae4859ada2b77f01f7b02894da1ff9ba715c4/graph/roadmap/RingTheory/formal-power-series/hahn-series/cardinality-and-support-of-hahn-series/bound-for-an-inverse.md)
-
 ## Sources
 
 - Jörn Müller and Alexander Strohmaier, [*The theory of Hahn-meromorphic functions, a holomorphic Fredholm theorem, and its applications*](https://msp.org/apde/2014/7-3/apde-v7-n3-p08-p.pdf), *Analysis & PDE* 7 (2014), §2, paragraph following Proposition 2.2, pp. 747–748, for the positive-order geometric inverse over an ordered exponent group. The normalization and total convention at zero are those of the pinned formula.
