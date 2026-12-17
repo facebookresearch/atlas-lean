@@ -595,6 +595,48 @@ theorem bhvDist_sq_shift (s : Finset (Fin (n + 1))) (hs : IsThick n s)
   exact ⟨move s hs x t, moveHeight s hs x ht, fun y =>
     globalBound (move s hs) (height s) (moveZero s hs) (moveLocal s hs) x y t ht⟩
 
+open scoped Classical in
+/-- **Signed split height at an approximate Fréchet mean.** Given a finite sample of
+`m` trees, suppose the sum of squared BHV distances at `μ` is at most `ε` above that
+at every competitor. For any thick split `s`, write `b` for its length minus the
+Euclidean norm of the incompatible lengths. The sum of the observed heights exceeds
+`m * b μ` by at most `√(m * ε)`. Repeated observations count separately. At an exact
+minimizer the error term vanishes.
+
+Derived by optimizing the common displacement in `bhvDist_sq_shift`. -/
+theorem bhvHeight_deficit {m : ℕ} (sample : Fin m → TreeSpace n) (μ : TreeSpace n)
+    (ε : ℝ) (hμ : ∀ z : TreeSpace n, ∑ i, bhvDist μ (sample i) ^ 2 ≤
+      (∑ i, bhvDist z (sample i) ^ 2) + ε)
+    (s : Finset (Fin (n + 1))) (hs : IsThick n s) :
+    let b := fun w : TreeSpace n => w.1 s -
+      Real.sqrt (∑ j : Finset (Fin (n + 1)), if Compatible s j then 0 else w.1 j ^ 2)
+    (∑ i, b (sample i)) - m * b μ ≤ Real.sqrt (m * ε) := by
+  classical
+  intro b
+  by_cases empty : m = 0
+  · subst m; simp
+  have hm : 0 < (m : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero empty)
+  let d := (∑ i, b (sample i)) - m * b μ
+  by_cases hd : 0 < d
+  · let t := d / m
+    have ht : 0 < t := div_pos hd hm
+    obtain ⟨z, _, bound⟩ := bhvDist_sq_shift s hs μ t ht.le
+    have le : ∑ i, bhvDist z (sample i) ^ 2 ≤
+        ∑ i, (bhvDist μ (sample i) ^ 2 + 2 * t * (b μ - b (sample i)) + t ^ 2) :=
+      Finset.sum_le_sum fun i _ => bound (sample i)
+    rw [sum_add_distrib, sum_add_distrib, ← mul_sum, sum_sub_distrib,
+      sum_const, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, nsmul_eq_mul] at le
+    have quad : 2 * t * d - m * t ^ 2 ≤ ε := by
+      unfold d
+      linarith only [hμ z, le]
+    have td : (m : ℝ) * t = d := mul_div_cancel₀ _ hm.ne'
+    apply Real.le_sqrt_of_sq_le
+    change d ^ 2 ≤ (m : ℝ) * ε
+    calc
+      _ = (m : ℝ) * (2 * t * d - m * t ^ 2) := by rw [← td]; ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left quad hm.le
+  · exact (le_of_not_gt hd).trans (Real.sqrt_nonneg _)
+
 end
 
 end WantedExt.Biology.SplitSumWanted

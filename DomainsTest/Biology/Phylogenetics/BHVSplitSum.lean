@@ -79,4 +79,24 @@ example (x : TreeSpace 3) : ∃ z, score z = score x ∧
   change score z = score x + 0 at hz
   exact ⟨z, hz.trans (add_zero _), fun y => by simpa using bound y⟩
 
+-- The estimate includes an empty sample without dividing by its size.
+example (x : TreeSpace 3) (sample : Fin 0 → TreeSpace 3) :
+    (∑ i, score (sample i)) - 0 * score x ≤ Real.sqrt (0 * (0 : ℝ)) := by
+  have h := bhvHeight_deficit sample x 0 (by intro z; simp) s thick
+  simpa only [Nat.cast_zero, score] using h
+
+-- Two observations of the conflicting unit edge give an explicit tolerance.
+-- Any tree within one half of the minimum has height at least -3/2.
+example (x : TreeSpace 3) (h : ∀ z : TreeSpace 3,
+    2 * bhvDist x oneEdge ^ 2 ≤ 2 * bhvDist z oneEdge ^ 2 + 1 / 2) :
+    -(3 / 2 : ℝ) ≤ score x := by
+  have le := bhvHeight_deficit (fun _ : Fin 2 => oneEdge) x (1 / 2) (by
+    intro z
+    simpa only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      Nat.cast_ofNat] using h z) s thick
+  change (∑ _i : Fin 2, score oneEdge) - (↑(2 : ℕ) : ℝ) * score x ≤
+    Real.sqrt ((↑(2 : ℕ) : ℝ) * (1 / 2)) at le
+  norm_num [score_one] at le
+  linarith
+
 end DomainsTest.Biology.Phylogenetics.BHVSplitSum
