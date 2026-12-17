@@ -785,7 +785,8 @@ lemma critical_site_modes (J : ℝ) (hJ : 0 ≤ J) (j : ZMod N) :
       simp only [smul_add, smul_smul, Finset.sum_add_distrib]
       rw [hcre]
 
-/-- For $N\ge1$, let $X_j,Y_j,Z_j$ be the Pauli operators on $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+/-- For $N\ge1$, let $X_j,Y_j,Z_j$ be the Pauli operators on
+$\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
 Put $S_j=\prod_{l<j}Z_l$, $a_j=S_jX_j$, $b_j=S_jY_j$ and
 $c_j=(a_j+ib_j)/2$. Site labels are $j=0,\ldots,N-1$.
 
@@ -801,7 +802,8 @@ lemma site_majorana_fields (j : ZMod N) :
   simp only [siteCreation, siteAnnihilation, creation, annihilation]
   constructor <;> module
 
-/-- For $N\ge1$, let $X_j,Y_j,Z_j$ be the Pauli operators on $\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
+/-- For $N\ge1$, let $X_j,Y_j,Z_j$ be the Pauli operators on
+$\mathcal H_N=(\mathbb C^2)^{\otimes N}$.
 Put $S_j=\prod_{l<j}Z_l$, $a_j=S_jX_j$, $b_j=S_jY_j$ and
 $c_j=(a_j+ib_j)/2$. Site labels are $j=0,\ldots,N-1$.
 
