@@ -10,3 +10,6 @@ Minsky counter machines whose counters may decrease nondeterministically, and th
 - [Reliable runs of a budgeted machine match original runs](budgeted-reliable-run-equivalence.md)
 - [The counter-total bound detects loss in budgeted runs](budgeted-run-loss-bound.md)
 - [Reliable Minsky acceptance reduces to lossy Büchi acceptance](minsky-acceptance-to-lossy-buchi.md)
+- [The bankruptcy-restart counter machine](bankruptcy-restart-machine.md)
+- [First budget records certify reliable runs](first-budget-record-reliable-run.md)
+- [Unbounded reliable runs lift to bankruptcy-restart runs](unbounded-reliable-run-lifts.md)
