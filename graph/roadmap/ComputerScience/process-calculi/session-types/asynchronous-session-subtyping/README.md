@@ -8,3 +8,6 @@ Subtyping of binary session types under asynchronous communication, where a subt
 - [Orphan-message-free asynchronous session subtyping is undecidable](orphan-message-free-session-subtyping.md)
 - [Bounded asynchronous session subtyping is undecidable](bounded-asynchronous-session-subtyping.md)
 - [Asynchronous session subtyping without covariance and contravariance is undecidable](asynchronous-subtyping-without-variance.md)
+- [Single-consuming queue machine](single-consuming-queue-machine.md)
+- [Finite-control encoding for a single-consuming queue machine](single-consuming-finite-control-encoding.md)
+- [Queue-content encoding for a single-consuming queue machine](single-consuming-queue-encoding.md)
