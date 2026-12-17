@@ -42,16 +42,14 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   (M : HomologicalComplex₂ Cᵒᵖ (.down ℤ) (.down ℤ)) [M.HasTotal (.down ℤ)]
   (hneg : ∀ p q : ℤ, q < 0 → IsZero ((M.X p).X q))
 
-local instance productTotalSpectralFamily_hasProduct (n : ℤ) :
-    HasProduct (productTotalNatFamily M n) :=
-  productTotalNatHasProduct M hneg n
-
 local notation "K" => (M.total (.down ℤ)).unop
 local notation "F" => productTotalNativeTailFunctor M hneg
 
 /-- The computed finite band of the original unop total between two natural cutoffs. -/
-def productTotalNativeBand (l u : ℕ) : CochainComplex C ℤ :=
-  HomologicalComplex.countableProductBand K
+def productTotalNativeBand (l u : ℕ) : CochainComplex C ℤ := by
+  letI : ∀ k : ℤ, HasProduct (productTotalNatFamily M k) :=
+    fun k => productTotalNatHasProduct M hneg k
+  exact HomologicalComplex.countableProductBand K
     (productTotalNatFamily M) (productTotalNatTermIso M hneg)
     (productTotalNatDiagonal M) (productTotalNatEarlier M)
     (productTotalNatDifferential_rows M hneg) l u
@@ -77,6 +75,8 @@ private theorem productTotalTailDepth_le {i j : OrderDual ℤ} (f : i ⟶ j) :
 def productTotalTailIntervalQuotientIso (S : ComposableArrows (OrderDual ℤ) 1) :
     cokernel (F.map S.hom) ≅
       productTotalNativeBand M hneg ((S.obj' 1 : ℤ).toNat) ((S.obj' 0 : ℤ).toNat) := by
+  letI : ∀ k : ℤ, HasProduct (productTotalNatFamily M k) :=
+    fun k => productTotalNatHasProduct M hneg k
   let h : (S.obj' 1 : ℤ).toNat ≤ (S.obj' 0 : ℤ).toNat := by
     exact productTotalTailDepth_le S.hom
   exact HomologicalComplex.countableProductTailQuotientIso K
@@ -89,12 +89,16 @@ def productTotalTailIntervalQuotientIso (S : ComposableArrows (OrderDual ℤ) 1)
 @[reassoc (attr := simp)]
 theorem productTotalTailIntervalQuotientIso_π_hom
     (S : ComposableArrows (OrderDual ℤ) 1) :
+    letI : ∀ k : ℤ, HasProduct (productTotalNatFamily M k) :=
+      fun k => productTotalNatHasProduct M hneg k
     cokernel.π (F.map S.hom) ≫ (productTotalTailIntervalQuotientIso M hneg S).hom =
       HomologicalComplex.countableProductBandProjection K
         (productTotalNatFamily M) (productTotalNatTermIso M hneg)
         (productTotalNatDiagonal M) (productTotalNatEarlier M)
         (productTotalNatDifferential_rows M hneg)
         ((S.obj' 1 : ℤ).toNat) ((S.obj' 0 : ℤ).toNat) := by
+  letI : ∀ k : ℤ, HasProduct (productTotalNatFamily M k) :=
+    fun k => productTotalNatHasProduct M hneg k
   exact HomologicalComplex.countableProductTailQuotientIso_π_hom K
     (productTotalNatFamily M) (productTotalNatTermIso M hneg)
     (productTotalNatDiagonal M) (productTotalNatEarlier M)
@@ -115,6 +119,8 @@ native total cell projection, before homology. -/
 theorem productTotalTailIntervalQuotientIso_original_coordinate
     (S : ComposableArrows (OrderDual ℤ) 1) (n : ℤ)
     (r : Pi.finiteBandIndex ((S.obj' 1 : ℤ).toNat) ((S.obj' 0 : ℤ).toNat)) :
+    letI : ∀ k : ℤ, HasProduct (productTotalNatFamily M k) :=
+      fun k => productTotalNatHasProduct M hneg k
     (cokernel.π (F.map S.hom)).f n ≫
         (productTotalTailIntervalQuotientIso M hneg S).hom.f n ≫ Pi.π _ r =
       (kernel.ι (HomologicalComplex.countableProductPrefixProjection K
@@ -122,6 +128,8 @@ theorem productTotalTailIntervalQuotientIso_original_coordinate
         (productTotalNatDiagonal M) (productTotalNatEarlier M)
         (productTotalNatDifferential_rows M hneg) ((S.obj' 1 : ℤ).toNat))).f n ≫
       productTotalNatProjection M n r.1.val := by
+  letI : ∀ k : ℤ, HasProduct (productTotalNatFamily M k) :=
+    fun k => productTotalNatHasProduct M hneg k
   have h := HomologicalComplex.countableProductTailQuotientXIso_π K
     (productTotalNatFamily M) (productTotalNatTermIso M hneg)
     (productTotalNatDiagonal M) (productTotalNatEarlier M)
