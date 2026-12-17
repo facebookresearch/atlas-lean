@@ -22,6 +22,9 @@ gets into a batch, and whose approval counts, is in
   and `skipKernelTC`.
 - **Protected paths:** a change to CI, the build, agent guidance or security
   files also needs an approval accepted for those paths.
+- **Within the merge task's areas:** every path it changes lies in the areas
+  of the merge task the batch lands under
+  ([Merge tasks](merging.md#merge-tasks)).
 
 Pull requests that change only comments, links, placements or credits get
 scripted checks and a light read; a full review is kept for the risky kinds:
@@ -32,7 +35,9 @@ famous problems, build and agent files, and outside authors.
 - **Build and axiom audit:** a full build of the libraries and their tests
   from a clean checkout; every result rests only on `propext`,
   `Classical.choice` and `Quot.sound`, with no `sorry` or other escape hatch.
-- **`scripts/check.sh preflight`.**
+- **`scripts/check.sh preflight`**, which also lists, without failing, the
+  quoted passages the batch adds to the graph's pages and to Lean doc comments
+  (`scripts/checks/check_quoted_passages.py`).
 - **Graph checks:** pages match their generator, link rows name existing
   declarations, placements and the taxonomy hold, and a held page changes only
   with a maintainer's sign-off and keeps its hold.

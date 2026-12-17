@@ -16,7 +16,7 @@ Boundary conventions. If some $D(X_i)$ is empty then no value of any other varia
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Bessiere, Hebrard, Hnich and Walsh (arXiv:0903.1139v1, §3.1, p. 5) write: "An algorithm like GAC-Schema [8] removes values from the initial domain of variables till we have the (unique) maximal generalised arc consistent subdomain." Their question NOGACWIPEOUT (§3.1, p. 5) reads: "Is there any non empty $D' \subseteq D$ on which ISITGAC[$\mathcal{C}$, $D'$] answers “yes”?"
+**The source's claims beyond the statement above.** Bessiere, Hebrard, Hnich and Walsh (arXiv:0903.1139v1, §3.1, p. 5) note that an algorithm such as GAC-Schema [8] keeps removing values from the variables' initial domains until it reaches the largest subdomain that is generalised arc consistent, which is unique. Their question NOGACWIPEOUT (§3.1, p. 5) asks whether some non-empty $D' \subseteq D$ makes ISITGAC[$\mathcal{C}$, $D'$] answer yes.
 
 ## Depends on
 

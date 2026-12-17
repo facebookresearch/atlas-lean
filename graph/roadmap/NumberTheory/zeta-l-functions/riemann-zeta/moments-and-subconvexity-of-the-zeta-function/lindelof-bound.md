@@ -13,7 +13,7 @@ It follows from the Riemann hypothesis by the conditional bound of the same form
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Harper (2020, §2; quoted from the seminar text, Séminaire Bourbaki no 1159 (March 2019), p. 8) writes: "the classical Lindelöf Hypothesis (the truth of which follows from the Riemann Hypothesis) conjectures that |ζ(1/2 + it)| ≪_ε t^ε for any ε > 0 and all large t." Venkatasubbareddy and Sankaranarayanan (*INTEGERS* 24 (2024), Article A110, Lemma 8, (24)) state: "The Riemann hypothesis implies that $\zeta(\sigma + it) = \mathcal{O}(|t|^\epsilon)$ (24) for $\frac{1}{2} \le \sigma \le 1$ and $|t| \ge t_0$". In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative write: "We hereby certify that both the statement and the proof of the Riemann Hypothesis are correct." They write that "the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann Hypothesis."
+**The source's claims beyond the statement above.** Harper (2020, §2; quoted from the seminar text, Séminaire Bourbaki no 1159 (March 2019), p. 8) recalls the classical Lindelöf Hypothesis, a consequence of the Riemann Hypothesis, which predicts |ζ(1/2 + it)| ≪_ε t^ε for every ε > 0 once t is large. Venkatasubbareddy and Sankaranarayanan (*INTEGERS* 24 (2024), Article A110, Lemma 8, (24)) state that, under the Riemann hypothesis, $\zeta(\sigma + it) = \mathcal{O}(|t|^\epsilon)$ (24) when $\frac{1}{2} \le \sigma \le 1$ and $|t| \ge t_0$. In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative certify as correct the Riemann Hypothesis's statement and its proof, and say that Alpöge’s library establishes precisely Mathlib’s formulation of the Riemann Hypothesis.
 
 ## Proof depends on
 

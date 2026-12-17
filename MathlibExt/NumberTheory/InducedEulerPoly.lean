@@ -58,6 +58,7 @@ variable (F : Type*) [Field F] [NumberField F] {K : Type*} [Field K] [NumberFiel
 def primeFibre (p : HeightOneSpectrum (𝓞 F)) : Set (HeightOneSpectrum (𝓞 K)) :=
   {𝔓 | 𝔓.under (𝓞 F) = p}
 
+omit [NumberField F] [NumberField K] in
 @[simp] theorem mem_primeFibre (p : HeightOneSpectrum (𝓞 F)) (𝔓 : HeightOneSpectrum (𝓞 K)) :
     𝔓 ∈ primeFibre F p ↔ 𝔓.under (𝓞 F) = p :=
   Iff.rfl

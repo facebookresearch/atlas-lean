@@ -23,15 +23,15 @@ and $r_i(\mu)=0$ for every species $i$ present in the support of $\mu$. For $I\s
 
 *(1)* For every $I\in E_1$, $I\ne\{1,\dots,n\}$, there is $\alpha_I>0$ such that for every compact $K$ in the interior $\mathcal S^I_+$ of the face of $I$ (all species of $I$ positive),
 
-$$\lim_{\operatorname{dist}(z,K)\to 0,\ z\in\mathcal S_+}\ \mathbb{P}_z\Big\{\lim_{t\to\infty}\tfrac1t\ln X_i(t)\le-\alpha_I,\ i\notin I\Big\}=1:$$
+$$\lim_{\operatorname{dist}(z,K)\to 0,\ z\in\mathcal S_+}\ \mathbb{P}_z\Big\{\limsup_{t\to\infty}\tfrac1t\ln X_i(t)\le-\alpha_I,\ i\notin I\Big\}=1$$
 
-started from an interior state $z\in\mathcal S_+$ (all species positive) near the community $I$, the outsiders go extinct exponentially fast with probability close to one.
+(the source prints $\lim$; the limit need not exist): started from an interior state $z\in\mathcal S_+$ (all species positive) near the community $I$, the outsiders go extinct exponentially fast with probability close to one.
 
 *(2)* If every $J\notin E_1$ satisfies $\max_i r_i(\nu)>0$ for all $\nu\in\mathcal{M}^{J,+}$, and the union $\bigcup_{I\in E_1}\mathcal S^I_+$ of the interiors of the $E_1$ faces is accessible, then from every interior state
 
 $$\sum_{I\in E_1}p_{z,I}=1,$$
 
-where $p_{z,I}$ is the probability that the empirical occupation measures concentrate on $\mathrm{Conv}(\mathcal{M}^{I,+})$ and each outsider $j\notin I$ decays at a rate $r_j(\mu)$ for some such $\mu$. Thus almost surely the community ends up at one of the attracting subcommunities in $E_1$, and the extinct species are exactly those outside it.
+where $p_{z,I}$ is the probability that the empirical occupation measures concentrate on $\mathrm{Conv}(\mathcal{M}^{I,+})$ and along subsequences on which the occupation measures converge to some $\mu\in\mathrm{Conv}(\mathcal M^{I,+})$, each outsider $j\notin I$ has log-growth rate $r_j(\mu)$ (the source states convergence of these rates). Thus almost surely the community ends up at one of the attracting subcommunities in $E_1$, and the extinct species are exactly those outside it.
 
 The same classification holds in continuous time (the source's Theorems 3.4–3.5) for the Kolmogorov system
 

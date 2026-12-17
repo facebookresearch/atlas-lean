@@ -248,15 +248,7 @@ private theorem lintegral_ofReal_eq_of_le {ν μ : Measure ℝ≥0} (hle : ν �
   set g := hh.mk h
   have hgm : Measurable g := hh.measurable_mk
   have hhg : h =ᵐ[μ] g := hh.ae_eq_mk
-  set T := (toMeasurable μ {x | h x ≠ g x})ᶜ with hT_def
-  have hTm : MeasurableSet T := (measurableSet_toMeasurable _ _).compl
-  have hTae : ∀ᵐ x ∂μ, x ∈ T := by
-    rw [ae_iff]
-    simp only [hT_def, mem_compl_iff, not_not, ofPred_mem_eq, measure_toMeasurable]
-    exact hhg
-  have hTeq : ∀ x ∈ T, h x = g x := fun x hx => by
-    by_contra hne
-    exact hx (subset_toMeasurable _ _ hne)
+  obtain ⟨T, hTae, hTm, hTeq⟩ := hhg.exists_measurable_mem
   set B := T ∩ {x | 0 < g x}
   have hBm : MeasurableSet B := hTm.inter (measurableSet_lt measurable_const hgm)
   have hBpos : B ⊆ {x | 0 < h x} := fun x hx => by
@@ -317,28 +309,22 @@ private theorem aemeasurable_wage_bill {R : Measure (ℝ≥0 × ℝ≥0 × ℝ�
   have hw' := hw.mono_measure hle
   set g := hw'.mk _
   have hgm : Measurable g := hw'.measurable_mk
-  have hwg := hw'.ae_eq_mk
-  set N := toMeasurable (hired R) {x | (w x : ℝ) ≠ g x}
-  have hNm : MeasurableSet N := measurableSet_toMeasurable _ _
-  have hN0 : hired R N = 0 := by
-    rw [measure_toMeasurable]
-    exact hwg
-  rw [hired_apply R hNm] at hN0
+  obtain ⟨T, hTae, hTm, hTeq⟩ := hw'.ae_eq_mk.exists_measurable_mem
+  have hN0 : hired R Tᶜ = 0 := mem_ae_iff.1 hTae
+  rw [hired_apply R hTm.compl] at hN0
   have hθ : Measurable fun p : ℝ≥0 × ℝ≥0 × ℝ≥0 => (p.2.2 : ℝ≥0∞) :=
     measurable_snd.snd.coe_nnreal_ennreal
-  have hθ0 : ∀ᵐ p ∂R, p ∈ N ×ˢ (univ : Set (ℝ≥0 × ℝ≥0)) → (p.2.2 : ℝ≥0∞) = 0 := by
-    rw [← ae_restrict_iff' (hNm.prod MeasurableSet.univ)]
+  have hθ0 : ∀ᵐ p ∂R, p ∈ Tᶜ ×ˢ (univ : Set (ℝ≥0 × ℝ≥0)) → (p.2.2 : ℝ≥0∞) = 0 := by
+    rw [← ae_restrict_iff' (hTm.compl.prod MeasurableSet.univ)]
     exact (lintegral_eq_zero_iff hθ).1 hN0
   refine ⟨fun p => (p.2.2 : ℝ) * g p.1, measurable_snd.snd.coe_nnreal_real.mul
     (hgm.comp measurable_fst), ?_⟩
   filter_upwards [hθ0] with p hp
-  by_cases hpN : p.1 ∈ N
-  · have : (p.2.2 : ℝ≥0∞) = 0 := hp ⟨hpN, mem_univ _⟩
-    simp [ENNReal.coe_eq_zero.1 this]
-  · have : (w p.1 : ℝ) = g p.1 := by
-      by_contra hne
-      exact hpN (subset_toMeasurable _ _ hne)
+  by_cases hpT : p.1 ∈ T
+  · have : (w p.1 : ℝ) = g p.1 := hTeq _ hpT
     simp [this]
+  · have : (p.2.2 : ℝ≥0∞) = 0 := hp ⟨hpT, mem_univ _⟩
+    simp [ENNReal.coe_eq_zero.1 this]
 
 /-! ### Equilibrium allocations maximize total output -/
 

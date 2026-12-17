@@ -32,7 +32,7 @@ open MetaMathlibExt MetaMathlibExt.UniformBoundModL
 namespace MetaMathlibExt.WeightOneGaloisBridges
 
 /-- The transformation law of Théorème 4.1's statement is `HasNebentypus` in weight one. -/
-theorem hasNebentypus_of_law {N : ℕ} [NeZero N] {ε : DirichletCharacter ℂ N}
+theorem hasNebentypus_of_law {N : ℕ} {ε : DirichletCharacter ℂ N}
     {f : ModularForm (Gamma1 N) 1}
     (hfε : ∀ γ : SL(2, ℤ), γ ∈ Gamma0 N → ∀ τ : UpperHalfPlane,
       f (γ • τ) =

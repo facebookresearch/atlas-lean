@@ -10,7 +10,7 @@ where $A$ and $C$ are formulas and $\Pi$, $\Gamma_1$ and $\Gamma_2$ are finite, 
 
 ## Remarks
 
-The source states: "Corollary 3. A sequent is derivable in $\mathrm{SMALC}_\Sigma + (\mathrm{cut})$ if and only if it is derivable in $\mathrm{SMALC}_\Sigma$." (p. 15), and: "Due to the special status of the cut rule, we always explicitly state whether we're using it in our derivations. Namely, we use the notation $\mathrm{SMALC}_\Sigma$ for the cut-free calculus and $\mathrm{SMALC}_\Sigma + (\mathrm{cut})$ for the calculus with the cut rule." (p. 5).
+Corollary 3 of the source (p. 15): adding the cut rule to $\mathrm{SMALC}_\Sigma$ derives no new sequents, a sequent being derivable in $\mathrm{SMALC}_\Sigma + (\mathrm{cut})$ exactly when it is derivable in $\mathrm{SMALC}_\Sigma$. Because the cut rule has a special status, the source always says explicitly whether a derivation uses it: $\mathrm{SMALC}_\Sigma$ names the cut-free calculus and $\mathrm{SMALC}_\Sigma + (\mathrm{cut})$ the calculus with cut (p. 5).
 
 ## Depends on
 

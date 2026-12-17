@@ -133,7 +133,7 @@ declaration in that file under that name, whose docstring opens with "opening",
 takes the title. DEPENDENCIES.json is the dependency dump the pages were last
 ordered by, so every page keeps its path.
 
-Run it with a Python that has Autoform installed (see blueprint-pages.yml).
+Run it with a Python that has Autoform installed, as CI's `check the graph` does.
 """
 
 from __future__ import annotations
@@ -183,8 +183,7 @@ DEFAULTS = {"object": {"type": "lean", "uri": "../.."}}
 # The repository an annotation's Lean link names when the page credits a Mathlib declaration (Autoform's links format).
 MATHLIB = "https://github.com/leanprover-community/mathlib4"
 STATE = wiki.ROOT / "scripts" / "wiki-sync.json"
-# The site's Markdown extensions, which a folder page is rendered with to check an edit: the graph's own copy of
-# website/mkdocs.yml's list (see that file).
+# The site's Markdown extensions, which a folder page is rendered with to check an edit (see that file).
 SITE_PATH = "scripts/graph/site_markdown.yml"
 SITE = wiki.ROOT / SITE_PATH
 LEAN_SECTIONS = ("Depends on", "Proof depends on")
