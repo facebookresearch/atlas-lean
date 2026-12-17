@@ -159,7 +159,7 @@ lemma arc_trif_arm_data (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
   exact ⟨c, zr, hadj, hne, hcut, fun i => ⟨hzrb i, hzrw i⟩⟩
 
 lemma arc_armForestReaching_of_residue_single_boundary (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    {x : Site d} (_hxbox : x ∈ box d n) (_htri : IsTrifurcation d ω x)
+    {x : Site d}
     (hsingle : ∀ y, y ∈ box d n → IsTrifurcation d ω y → y = x)
     (c : Fin 3 → Site d)
     (hadj : ∀ i, (openSubgraph d ω).Adj x (c i))
@@ -173,7 +173,7 @@ lemma arc_armForestReaching_of_residue_single_boundary (ω : ConfigSpace (Sym2 (
   sfa_armForestReaching_star ω n c hsingle hadj hbdry hne hinj hcut
 
 lemma arc_Tcount_le_boundary_of_residue_single_boundary (ω : ConfigSpace (Sym2 (Site d)))
-    (n : ℕ) {x : Site d} (hxbox : x ∈ box d n) (htri : IsTrifurcation d ω x)
+    (n : ℕ) {x : Site d}
     (hsingle : ∀ y, y ∈ box d n → IsTrifurcation d ω y → y = x)
     (c : Fin 3 → Site d)
     (hadj : ∀ i, (openSubgraph d ω).Adj x (c i))
@@ -185,7 +185,7 @@ lemma arc_Tcount_le_boundary_of_residue_single_boundary (ω : ConfigSpace (Sym2 
     (hinj : Function.Injective c) :
     Tcount d ω n ≤ boxSV_boundaryCard d n :=
   sfa_Tcount_le_boundary_of_armForestReaching ω n
-    (arc_armForestReaching_of_residue_single_boundary ω n hxbox htri hsingle c hadj hne hcut
+    (arc_armForestReaching_of_residue_single_boundary ω n hsingle c hadj hne hcut
       hbdry hinj)
 
 /-! ## C. A ray example -/

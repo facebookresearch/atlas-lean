@@ -112,7 +112,7 @@ private lemma exp_ge_of_pow_le_27 {t c : ℝ} {n : ℕ} (ht : (n : ℝ) ≤ t)
   have h3 : Real.exp (n : ℝ) ≤ Real.exp t := Real.exp_le_exp.mpr ht
   linarith
 
-private lemma log_gt_of_exp_lt {d c : ℝ} (_hd : 0 < d) (h : Real.exp c < d) : c < Real.log d := by
+private lemma log_gt_of_exp_lt {d c : ℝ} (h : Real.exp c < d) : c < Real.log d := by
   have := Real.log_lt_log (Real.exp_pos c) h
   rwa [Real.log_exp] at this
 
@@ -309,7 +309,7 @@ private lemma el_marraki_step {α β A B D u0 v0 T0 T K_C eps0_ub eps_ub target 
 /-- Stitches `|M x| ≤ A x / (log x)^α` on `[u0, exp T]` with `|M x| ≤ C x / (log x)^γ` on
 `[exp T, ∞)` when `α ≤ γ` and `A * T^(γ - α) ≤ C`. -/
 private lemma el_marraki_stitch {α γ A C u0 T : ℝ}
-    (hαγ : α ≤ γ) (hA : 0 ≤ A) (hu0 : 1 < u0) (_hT : 0 < T)
+    (hαγ : α ≤ γ) (hA : 0 ≤ A) (hu0 : 1 < u0)
     (hoverlap : A * T ^ (γ - α) ≤ C)
     (hleft : ∀ x, u0 ≤ x → |mertensSum x| ≤ A * x / (Real.log x) ^ α)
     (hright : ∀ x, Real.exp T ≤ x → |mertensSum x| ≤ C * x / (Real.log x) ^ γ) :
@@ -368,7 +368,7 @@ private theorem el_marraki_step1
     exact rpow_le_of_le_pow_eq (x := 149.76) (c := 12.2377) (e := ((1 - 0 : ℝ) / (1 + 1))) (p :=
       1) (q := 2) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
   have hlogD : (1 : ℝ) < Real.log 3.202 :=
-    log_gt_of_exp_lt (by norm_num) (by linarith [Real.exp_one_lt_d9])
+    log_gt_of_exp_lt (by linarith [Real.exp_one_lt_d9])
   have hpi2 := pi_sq_gt
   have hF0 : elMarrakiF (1 / 4345) 0.00776291 0 1 3.202 0 ≤ 0.0029478 := by
     simp only [elMarrakiF, sub_zero, Real.rpow_zero, div_one, Real.rpow_one, mul_one]
@@ -486,7 +486,7 @@ private theorem el_marraki_step1
     have he : ((0 + 1 : ℝ) * 1 / (1 + 1)) = 1 / 2 := by norm_num
     intro x hx; rw [← he]; exact hstep x hx
   exact el_marraki_stitch (α := 0) (γ := 1 / 2) (A := 1 / 4345) (C := 0.002969)
-    (u0 := 2160535) (T := 166.4) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (u0 := 2160535) (T := 166.4) (by norm_num) (by norm_num) (by norm_num)
     (by
       have heq : (1 / 2 : ℝ) - 0 = (1 - 0 : ℝ) / (1 + 1) := by norm_num
       rw [heq]; linarith)
@@ -638,7 +638,7 @@ public theorem el_marraki_thm2
     intro x hx; rw [← he]; exact hstep x hx
   have hlarge : ∀ x, 2160535 ≤ x → |mertensSum x| ≤ 0.10917 * x / (Real.log x) ^ (1 : ℝ) :=
     el_marraki_stitch (α := 1 / 2) (γ := 1) (A := 0.002969) (C := 0.10917)
-      (u0 := 2160535) (T := 1352) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (u0 := 2160535) (T := 1352) (by norm_num) (by norm_num) (by norm_num)
       (by
         have heq : (1 : ℝ) - 1 / 2 = (2 - 1 / 2 : ℝ) / (2 + 1) := by norm_num
         rw [heq]; linarith)
@@ -794,7 +794,7 @@ private theorem el_marraki_step3
     have he : ((1 + 1 : ℝ) * 2 / (2 + 1)) = 4 / 3 := by norm_num
     intro x hx; rw [← he]; exact hstep x hx
   exact el_marraki_stitch (α := 1) (γ := 4 / 3) (A := 0.10917) (C := 1.364)
-    (u0 := 685) (T := 1950) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (u0 := 685) (T := 1950) (by norm_num) (by norm_num) (by norm_num)
     (by
       have heq : (4 / 3 : ℝ) - 1 = (2 - 1 : ℝ) / (2 + 1) := by norm_num
       rw [heq]; linarith)
@@ -828,7 +828,7 @@ private theorem el_marraki_step4
     simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Nat.factorial,
       pow_zero, zero_add] at hb
     rw [abs_le] at hb; norm_num at hb
-    exact log_gt_of_exp_lt (by norm_num) (by linarith)
+    exact log_gt_of_exp_lt (by linarith)
   have hpi2 := pi_sq_gt
   have hBpi : 6 * (8.072 : ℝ) / (Real.pi ^ 2 * (1.532 : ℝ) ^ (2 : ℝ)) < 2.0909 := by
     rw [Real.rpow_two]
@@ -970,7 +970,7 @@ private theorem el_marraki_step4
     have he : ((4 / 3 + 1 : ℝ) * 2 / (2 + 1)) = 14 / 9 := by norm_num
     intro x hx; rw [← he]; exact hstep x hx
   exact el_marraki_stitch (α := 4 / 3) (γ := 14 / 9) (A := 1.364) (C := 7.8538)
-    (u0 := 685) (T := 2637) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (u0 := 685) (T := 2637) (by norm_num) (by norm_num) (by norm_num)
     (by
       have heq : (14 / 9 : ℝ) - 4 / 3 = (2 - 4 / 3 : ℝ) / (2 + 1) := by norm_num
       rw [heq]; linarith)
@@ -1151,7 +1151,7 @@ private theorem el_marraki_step5
     have he : ((14 / 9 + 1 : ℝ) * 3 / (3 + 1)) = 23 / 12 := by norm_num
     intro x hx; rw [← he]; exact hstep x hx
   exact el_marraki_stitch (α := 14 / 9) (γ := 23 / 12) (A := 7.8538) (C := 173.9913)
-    (u0 := 685) (T := 5319) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (u0 := 685) (T := 5319) (by norm_num) (by norm_num) (by norm_num)
     (by
       have heq : (23 / 12 : ℝ) - 14 / 9 = (3 - 14 / 9 : ℝ) / (3 + 1) := by norm_num
       rw [heq]; linarith)
