@@ -16,18 +16,27 @@ $$
 
 ## Depends on
 
+
 - [Schwarzschild metric](../../physical-cosmology/black-holes/schwarzschild-metric.md)
 - [Kerr metric in Boyer–Lindquist coordinates](../../physical-cosmology/rotating-black-holes/kerr-metric-boyer-lindquist.md)
 - [Einstein field equation with matter and cosmological constant](../../physical-cosmology/general-relativity-foundations/einstein-equation-with-matter.md)
+- [The weighted tensor Regge–Wheeler equation](schwarzschild-tensor-regge-wheeler.md)
+- [The spin +2 physical-space Chandrasekhar operator](spin-plus-two-chandrasekhar-map.md)
 
 ## Proof depends on
 
+
 - [Schwarzschild metric](../../physical-cosmology/black-holes/schwarzschild-metric.md)
 - [Kerr metric in Boyer–Lindquist coordinates](../../physical-cosmology/rotating-black-holes/kerr-metric-boyer-lindquist.md)
+- [Angular pure-gauge perturbations of Schwarzschild](schwarzschild-angular-pure-gauge.md)
+- [The spherically symmetric Schwarzschild mass mode](schwarzschild-linearized-mass-mode.md)
 
 ## Expansion
 
-Break this frontier theorem into: (1) linearized double-null structure and Bianchi equations around Schwarzschild and identification of pure gauge and $\ell = 0, 1$ linearized Kerr modes; (2) derivation of the spin-$\pm 2$ Teukolsky equations for $\alpha, \underline{\alpha}$ and the physical-space Chandrasekhar transformation to the Regge–Wheeler equation; (3) boundedness, Morawetz, and $r^p$ decay estimates for Regge–Wheeler and transport back to $\alpha, \underline{\alpha}$; and (4) elliptic Hodge estimates on spheres and initial-data/horizon-normalized gauge fixing recovering decay of all linearized Ricci coefficients and metric perturbations.
+1. Derive the linearized double-null structure and Bianchi equations. Construct the residual null-coordinate pure-gauge families, construct the three rotational linearized Kerr modes, and identify the normalized $\ell=0,1$ projection with the full four-parameter reference Kerr family.
+2. Derive the spin-$\pm2$ Teukolsky equations for the gauge-invariant extreme curvature components $\alpha$ and $\underline{\alpha}$. Give the spin-$-2$ physical-space Chandrasekhar operator and prove that each spin's operator, with the corresponding rescaling, sends Teukolsky solutions to solutions of the weighted tensor Regge–Wheeler equation.
+3. Prove the Regge–Wheeler boundedness, Morawetz, and $r^p$ estimates leading to polynomial decay, and the transport estimates transferring that control back to $\alpha$ and $\underline{\alpha}$.
+4. Prove the elliptic Hodge estimates on the symmetry spheres, the initial-data gauge normalization for boundedness, and the additional horizon renormalization for decay. Use these steps to recover boundedness and decay of the full system, including all linearized Ricci coefficients and metric perturbations.
 
 ## Sources
 

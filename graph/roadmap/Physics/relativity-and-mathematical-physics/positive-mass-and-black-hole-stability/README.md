@@ -16,3 +16,7 @@ Asymptotically flat initial data and ADM energy-momentum, Bartnik's coordinate i
 - [Sign of the Schwarzschild Morawetz angular weight](schwarzschild-morawetz-angular-weight.md)
 - [Virial identity for the separated radial wave equation](separated-radial-virial-identity.md)
 - [Balance law for the separated Kerr horizon-generator current](kerr-corotating-current-balance.md)
+- [Angular pure-gauge perturbations of Schwarzschild](schwarzschild-angular-pure-gauge.md)
+- [The spherically symmetric Schwarzschild mass mode](schwarzschild-linearized-mass-mode.md)
+- [The weighted tensor Regge–Wheeler equation](schwarzschild-tensor-regge-wheeler.md)
+- [The spin +2 physical-space Chandrasekhar operator](spin-plus-two-chandrasekhar-map.md)
