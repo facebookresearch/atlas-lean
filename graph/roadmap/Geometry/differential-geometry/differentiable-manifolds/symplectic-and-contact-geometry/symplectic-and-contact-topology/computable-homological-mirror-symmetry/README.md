@@ -21,3 +21,7 @@ Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-cate
 - [Lekili–Polishchuk wrapped HMS for punctured surfaces and nodal stacky curves](lekili-polishchuk-hms-for-punctured-surfaces-and-nodal-curves.md)
 - [Bocklandt's noncommutative mirror symmetry for punctured surfaces via dimers](bocklandt-noncommutative-hms-for-punctured-surfaces-via-dimers.md)
 - [Sheridan's homological mirror symmetry for Calabi–Yau hypersurfaces](sheridan-hms-for-calabi-yau-hypersurfaces-via-pair-of-pants.md)
+- [Compact circle generators for the exact Fukaya category of a punctured torus](compact-generators-for-punctured-torus.md)
+- [Arc generators for the wrapped Fukaya category of a punctured torus](wrapped-generators-for-punctured-torus.md)
+- [The Auslander order of a nodal balloon chain or ring](auslander-order-on-balloon-curves.md)
+- [Cycle lengths of the commutator for the strip-gluing permutation](strip-gluing-commutator-cycles.md)
