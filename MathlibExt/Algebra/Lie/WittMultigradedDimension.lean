@@ -794,7 +794,7 @@ private theorem wittExists_lyndonSuffix_le {α : Type*} [LinearOrder α]
         rw [has, hst, List.append_assoc]
 
 private theorem wittLongestLyndonSuffix_le_suffix {α : Type*} [LinearOrder α]
-    {w : List α} (_hw : IsLyndonWord w) (hw2 : 2 ≤ w.length)
+    {w : List α} (hw2 : 2 ≤ w.length)
     {a q : List α} (ha : a ≠ []) (hq : q ≠ []) (hwq : w = a ++ q) :
     wittLongestLyndonSuffix w hw2 ≤ q := by
   obtain ⟨b, s, hs, hsL, hqbs, hsle⟩ := wittExists_lyndonSuffix_le q hq
@@ -833,7 +833,7 @@ private theorem wittLongestLyndonSuffix_le_suffix {α : Type*} [LinearOrder α]
   exact hvle.trans hsle
 
 private theorem wittStandardFactorization_append {α : Type*} [LinearOrder α]
-    {u v : List α} (hu : IsLyndonWord u) (hv : IsLyndonWord v) (_huv : u < v)
+    {u v : List α} (hu : IsLyndonWord u) (hv : IsLyndonWord v)
     (hu2 : 2 ≤ u.length)
     (hvu : v ≤ wittLongestLyndonSuffix u hu2) :
     let hw2 : 2 ≤ (u ++ v).length := by
@@ -872,7 +872,7 @@ private theorem wittStandardFactorization_append {α : Type*} [LinearOrder α]
     have hu_decomp : u = u.take k ++ q := by
       exact (List.take_append_drop k u).symm
     have hbq : wittLongestLyndonSuffix u hu2 ≤ q :=
-      wittLongestLyndonSuffix_le_suffix hu hu2 ht hq hu_decomp
+      wittLongestLyndonSuffix_le_suffix hu2 ht hq hu_decomp
     have hsuffix : wittLongestLyndonSuffix (u ++ v) hw2 = q ++ v := by
       rw [wittLongestLyndonSuffix, show wittLongestLyndonSuffixIndex (u ++ v) hw2 = k from rfl,
         List.drop_append_of_le_length huk]
@@ -904,7 +904,7 @@ private theorem wittLyndonBracket_append (K : Type) [Field K] {r : ℕ}
   have hw2 : 2 ≤ (u ++ v).length := by
     simp only [List.length_append]
     omega
-  have hfac := wittStandardFactorization_append hu hv _huv hu2 hvu
+  have hfac := wittStandardFactorization_append hu hv hu2 hvu
   rw [wittLyndonBracket]
   split_ifs with hlen
   · omega

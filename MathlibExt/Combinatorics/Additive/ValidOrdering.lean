@@ -1171,7 +1171,7 @@ private lemma split_large_finset {α : Type*} [DecidableEq α] (S : Finset α) (
 
 private lemma absorb_into_blocks {G : Type*} [AddCommGroup G] [DecidableEq G] [Finite G]
     (H B : Finset G) (hH : AddDissociated (H : Set G))
-    (hHB : Disjoint H B) (hB : 0 ∉ B) (m : ℕ) (_hm : 0 < m)
+    (hHB : Disjoint H B) (hB : 0 ∉ B) (m : ℕ)
     (hsize : 2 ^ B.card * m ≤ H.card) :
     ∃ blocks : List (Finset G), blocks ≠ [] ∧ blocks.Pairwise Disjoint ∧
       (∀ D ∈ blocks, m ≤ D.card ∧ AddDissociated (D : Set G)) ∧
@@ -1695,7 +1695,6 @@ private lemma choose_positive_pair (P : Finset ℤ) (T : Finset ℤ) (d : ℤ)
   exact Finset.mem_image.mpr ⟨_, ht, he⟩
 
 private lemma signed_adjustment (P Q : Finset ℤ) (d : ℤ)
-    (_hP : ∀ x ∈ P, 0 < x) (_hQ : ∀ x ∈ Q, 0 < x)
     (hlarge : 20 ≤ P.card) (hPQ : Q.card ≤ P.card) :
     ∃ Bp ⊆ P, ∃ Bq ⊆ Q, Bp.card = 2 ∧ Bq.card ≤ 9 ∧
       let P' := P \ Bp
@@ -2677,7 +2676,7 @@ private def boundaryActive {s K : ℕ} (j : boundaryIndex s K) : Prop :=
 
 attribute [local instance] boundaryActive_decidable
 
-private lemma residue_two {s t : ℕ} (_hs : 0 < s) (ht : t < 2 * s) :
+private lemma residue_two {s t : ℕ} (ht : t < 2 * s) :
     t = t % s ∨ t = t % s + s := by
   by_cases h : t < s
   · exact Or.inl (Nat.mod_eq_of_lt h).symm
@@ -2710,11 +2709,11 @@ private lemma boundary_incident_count {s K : ℕ} (hs : 0 < s) (b : Fin s) :
     have hT : j.1.val ∈ T := by
       rcases hb with hb | hb
       · have he : b.val = j.1.val % s := congrArg Fin.val hb
-        have hh := residue_two hs j.1.isLt
+        have hh := residue_two j.1.isLt
         simp only [T, Finset.mem_insert, Finset.mem_singleton]
         omega
       · have he : b.val = (j.1.val + 1) % s := congrArg Fin.val hb
-        have hh := residue_two hs hj'.1.1
+        have hh := residue_two hj'.1.1
         simp only [T, Finset.mem_insert, Finset.mem_singleton]
         omega
     exact Finset.mem_product.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hT⟩,
@@ -2728,7 +2727,7 @@ private lemma boundary_incident_count {s K : ℕ} (hs : 0 < s) (b : Fin s) :
 
 private lemma boundary_scope_has_fibers {n s K : ℕ} (L : Fin n → ℕ) (C : Fin n → Fin s)
     (hc : ∀ i b, C i = b ↔ L i = b.val ∨ L i = b.val + s)
-    (hs : 2 ≤ s) (_hpieces : ∀ t < 2 * s, K ≤ (pieceSet L t).card)
+    (hs : 2 ≤ s)
     (j : boundaryIndex s K) (hj : boundaryActive j) :
     pieceSet L j.1.val ⊆ originalSet C (boundaryLeft (by omega) j) ∧
       pieceSet L (j.1.val + 1) ⊆ originalSet C (boundaryRight (by omega) j) ∧
@@ -2739,12 +2738,12 @@ private lemma boundary_scope_has_fibers {n s K : ℕ} (L : Fin n → ℕ) (C : F
     apply Finset.mem_filter.mpr
     refine ⟨Finset.mem_univ _, (hc i _).mpr ?_⟩
     rw [(Finset.mem_filter.mp hi).2]
-    exact residue_two (by omega) ht
+    exact residue_two ht
   refine ⟨hp _ j.1.isLt, hp _ hj.1, ?_⟩
   intro h
   have hh : j.1.val % s = (j.1.val + 1) % s := congrArg Fin.val h
-  have h1 := residue_two (by omega : 0 < s) j.1.isLt
-  have h2 := residue_two (by omega : 0 < s) hj.1
+  have h1 := residue_two j.1.isLt
+  have h2 := residue_two hj.1
   omega
 
 private def boundaryEvent {n s K : ℕ} {G : Type*} [AddCommMonoid G]
@@ -2773,7 +2772,7 @@ private lemma boundary_local_probability {n s K R : ℕ} {G : Type*} [AddCommGro
         boundaryEvent L C f j (Function.update e b a)) ≤ 1 / (R : ℝ) := by
     have hjA := (Finset.mem_filter.mp hj).2.1
     have hjb := (Finset.mem_filter.mp hj).2.2
-    have hp := boundary_scope_has_fibers L C hc hs hpieces j hjA
+    have hp := boundary_scope_has_fibers L C hc hs j hjA
     have hu : j.2.1.val ≤ (pieceSet L j.1.val).card :=
       j.2.1.isLt.le.trans (hpieces _ j.1.isLt)
     have hv : j.2.2.val ≤ (pieceSet L (j.1.val + 1)).card :=
@@ -2915,7 +2914,7 @@ private lemma boundaryEvent_dependence {n s K : ℕ} {G : Type*} [AddCommGroup G
     (he : ∀ b ∈ boundaryScope (by omega) j, e b = e' b) :
     boundaryEvent L C f j e ↔ boundaryEvent L C f j e' := by
   by_cases hj : boundaryActive j
-  · have hp := boundary_scope_has_fibers L C hc hs hpieces j hj
+  · have hp := boundary_scope_has_fibers L C hc hs j hj
     have hh := boundary_scope_dependence L C f j.1.val j.2.1.val j.2.2.val
       (boundaryLeft (by omega) j) (boundaryRight (by omega) j) hp.1 hp.2.1
       (j.2.1.isLt.le.trans (hpieces _ j.1.isLt))
@@ -3448,7 +3447,7 @@ private lemma concatenate_valid (p : ℕ) (d : ℤ) (l r : List ℤ) (core : Lis
       exact hcore _ _ (by omega) (by omega) (sub_eq_zero.mpr (add_left_cancel he))
 
 private lemma weakCross_append_left (a : ℤ) (l r : List ℤ)
-    (_ha : 0 < a) (hl : ∀ x ∈ l, 0 < x) (hr : ∀ x ∈ r, 0 < x)
+    (hl : ∀ x ∈ l, 0 < x) (hr : ∀ x ∈ r, 0 < x)
     (hc : weakCross 0 l r) (ht : l.sum - r.sum ≠ 0 ∨ l = [] ∧ r = [])
     (hs : 0 ≤ l.sum + a - r.sum) : weakCross 0 (l ++ [a]) r := by
   intro k hk j hj hkj hz
@@ -3523,7 +3522,7 @@ private lemma positive_plain_ordering (P Q : Finset ℤ)
           omega
         have ho := append_singleton_ordering P a haP l hln hl
         refine ⟨l ++ [a], r, ho.1, ho.2, hrn, hr, ?_⟩
-        apply weakCross_append_left a l r (hP a haP) (list_pos_of_toFinset hl
+        apply weakCross_append_left a l r (list_pos_of_toFinset hl
           (fun x hx => hP x (Finset.mem_of_mem_erase hx))) (list_pos_of_toFinset hr hQ)
           hc (Or.inl ht)
         rw [hls, hrs, hps]
@@ -3904,7 +3903,7 @@ private lemma indexed_core_ordering {s K R : ℕ} {G : Type*} [AddCommGroup G] [
     have hbsize := hsize b
     have hKr : 2 * K ≤ R := by nlinarith
     have hp := layoutEnum_piece_card D b
-    rcases residue_two hs0 ht with h | h
+    rcases residue_two ht with h | h
     · change t = b.val at h
       rw [h, hp.1]
       omega
@@ -3979,7 +3978,7 @@ private lemma sum_weights_union_le {G : Type*} [DecidableEq G] (S T : Finset G) 
   have hn : 0 ≤ ∑ x ∈ S ∩ T, w x := Finset.sum_nonneg (fun x _ => hw x)
   linarith
 
-private lemma edge_weights_le {p : ℕ} (l r : List ℤ) (D _F : Finset (ZMod p)) (K : ℕ) (delta : ZMod p) :
+private lemma edge_weights_le {p : ℕ} (l r : List ℤ) (D : Finset (ZMod p)) (K : ℕ) (delta : ZMod p) :
     (∑ x ∈ edgeForbidden ((initialSumsMod p l).image Neg.neg) (initialSumsMod p r) delta false,
       subsetWeight D K x) ≤
         prefixCost (fun z => subsetWeight D K (-(z : ZMod p))) l + subsetWeight D K (-(l.sum : ZMod p)) +
@@ -4209,7 +4208,7 @@ private lemma positive_ends_for_blocks (p : ℕ) [Fact p.Prime] (P Q : Finset �
   have hcn4 := prefixCost_nonneg (fun z => subsetWeight D K ((d : ZMod p) - (z : ZMod p)))
     (fun z => subsetWeight_nonneg D K _) r
   refine ⟨l, r, hln, hl, hrn, hr, hcross, ?_, ?_⟩
-  · have hh := edge_weights_le l r D F K (d : ZMod p)
+  · have hh := edge_weights_le l r D K (d : ZMod p)
     have hn1 := subsetWeight_nonneg F K ((d : ZMod p) + (l.sum : ZMod p))
     have hn2 := subsetWeight_nonneg F K (r.sum : ZMod p)
     linarith
@@ -4363,7 +4362,7 @@ private lemma SignedConfig.card {p R : ℕ} {A : Finset (ZMod p)} (c : SignedCon
         (by have := c.small; have := abs_nonneg c.d; omega), blockUnion_card c.blocks c.pairwise]
 
 private lemma signed_concatenation_ordering (p : ℕ) (P Q : Finset ℤ) (blocks : List (Finset (ZMod p)))
-    (_d : ℤ) (A : Finset (ZMod p)) (R : ℕ) (cfg : SignedConfig p A R)
+    (A : Finset (ZMod p)) (R : ℕ) (cfg : SignedConfig p A R)
     (hP : cfg.P = P) (hQ : cfg.Q = Q) (hB : cfg.blocks = blocks)
     (l r : List ℤ) (core : List (ZMod p))
     (hln : l.Nodup) (hl : l.toFinset = P) (hrn : r.Nodup) (hr : r.toFinset = Q)
@@ -4434,7 +4433,7 @@ private lemma SignedConfig.empty_ordering {p R : ℕ} {A : Finset (ZMod p)} (c :
     (list_pos_of_toFinset hr c.negative) hsmall hc (by simp)
     (by intro i j hij hj; simp only [List.length_nil] at hj; omega)
     (by intro k hk hkn; simp at hkn) (by intro k hk hkn; simp at hkn)
-  exact signed_concatenation_ordering p c.P c.Q [] 0 A R c rfl rfl h l r [] hln hl hrn hr
+  exact signed_concatenation_ordering p c.P c.Q [] A R c rfl rfl h l r [] hln hl hrn hr
     (by simp) (by simp [blockUnion]) hv
 
 private lemma list_indexed_union {G : Type*} [DecidableEq G] (blocks : List (Finset G)) :
@@ -4511,7 +4510,7 @@ private lemma SignedConfig.with_edges_ordering {p R K : ℕ} [Fact p.Prime] {A :
   have hv := concatenate_valid p c.d l r core (list_pos_of_toFinset hl c.positive)
     (list_pos_of_toFinset hr c.negative) hsmall (crossValid_weak hcross) hcsum hci hcl hcr
   have hcset' : core.toFinset = blockUnion c.blocks := hcset.trans (list_indexed_union c.blocks)
-  exact signed_concatenation_ordering p c.P c.Q c.blocks c.d A R c rfl rfl rfl
+  exact signed_concatenation_ordering p c.P c.Q c.blocks A R c rfl rfl rfl
     l r core hln hl hrn hr hcn hcset' hv
 
 private lemma image_neg_pos (p : ℕ) (P : Finset ℤ) :
@@ -4599,7 +4598,7 @@ private noncomputable def SignedConfig.negate {p R : ℕ} {A : Finset (ZMod p)} 
 private lemma SignedConfig.absorb {p R : ℕ} [Fact p.Prime] {A : Finset (ZMod p)}
     (c : SignedConfig p A R) (H : Finset (ZMod p)) (rest : List (Finset (ZMod p)))
     (hblocks : c.blocks = H :: rest) (Bp Bq : Finset ℤ) (hBp : Bp ⊆ c.P) (hBq : Bq ⊆ c.Q)
-    (M : ℕ) (hM : 0 < M) (hMR : M ≤ R)
+    (M : ℕ) (hMR : M ≤ R)
     (hHsize : 2 ^ (Bp.card + Bq.card) * M ≤ H.card) :
     ∃ c' : SignedConfig p A M,
       c'.P = c.P \ Bp ∧ c'.Q = c.Q \ Bq ∧ c'.d = c.d + Bp.sum id - Bq.sum id ∧ c'.blocks ≠ [] := by
@@ -4641,7 +4640,7 @@ private lemma SignedConfig.absorb {p R : ℕ} [Fact p.Prime] {A : Finset (ZMod p
       have h2 : Bq.sum id ≤ c.Q.sum id := Finset.sum_le_sum_of_subset_of_nonneg hBq
         (fun x hx _ => (c.negative x hx).le)
       omega)
-  obtain ⟨new, hnewn, hnewp, hnewD, hnewu⟩ := absorb_into_blocks H B hHd hHB hB0 M hM (by rwa [hBc])
+  obtain ⟨new, hnewn, hnewp, hnewD, hnewu⟩ := absorb_into_blocks H B hHd hHB hB0 M (by rwa [hBc])
   change blockUnion new = H ∪ B at hnewu
   have hpair := List.pairwise_cons.mp (hblocks ▸ c.pairwise)
   have hrestsep : Disjoint B (blockUnion rest) :=
@@ -4861,15 +4860,14 @@ private lemma SignedConfig.large_ends_ordering {p R K : ℕ} [Fact p.Prime] {A :
       (hb : c.blocks ≠ []) (hP : 20 ≤ c.P.card) (hPQ : c.Q.card ≤ c.P.card)
       (hcount : 8 * (B.card + 2) ^ 2 < R.choose K) : HasOrdering B := by
     obtain ⟨Bp, hBp, Bq, hBq, hBpc, hBqc, hrest⟩ :=
-      signed_adjustment c.P c.Q c.d c.positive c.negative hP hPQ
+      signed_adjustment c.P c.Q c.d hP hPQ
     obtain ⟨H, rest, hblocks⟩ := List.exists_cons_of_ne_nil hb
     have hH := (c.block_size H (by rw [hblocks]; simp)).1
     have hexp : 2 ^ (Bp.card + Bq.card) ≤ 2048 := by
       have hbc : Bp.card + Bq.card ≤ 11 := by omega
       exact (Nat.pow_le_pow_right (by omega : 0 < 2) hbc).trans (by norm_num)
-    have hRp : 0 < R := by nlinarith
     obtain ⟨c', hP', hQ', hd', hb'⟩ := c.absorb H rest hblocks Bp Bq hBp hBq (16 * R)
-      (by omega) (by omega) (by nlinarith [Nat.mul_le_mul_right (16 * R) hexp])
+      (by omega) (by nlinarith [Nat.mul_le_mul_right (16 * R) hexp])
     dsimp only at hrest
     have hPne := hrest.1
     have hdz := hrest.2.1

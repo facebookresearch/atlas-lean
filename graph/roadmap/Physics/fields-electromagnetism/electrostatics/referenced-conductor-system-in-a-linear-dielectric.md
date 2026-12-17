@@ -27,7 +27,7 @@ The reference fixes the additive constant of the potential: adding a constant to
 
 ## Remarks
 
-The source's claims beyond the statement above. Green, Art. 4, treats a homogeneous medium: of the interior and exterior potentials, "each of them will satisfy LAPLACE's equation". The tensor equation $\nabla\cdot(\epsilon\nabla\varphi)=0$ of the definition generalises this. Green, Art. 4, also refers the potential to zero at infinity, and Art. 5 refers it to zero on a surface connected to the earth.
+The source's claims beyond the statement above. Green, Art. 4, treats a homogeneous medium: of the interior and exterior potentials, each satisfies LAPLACE's equation. The tensor equation $\nabla\cdot(\epsilon\nabla\varphi)=0$ of the definition generalises this. Green, Art. 4, also refers the potential to zero at infinity, and Art. 5 refers it to zero on a surface connected to the earth.
 
 ## Expansion
 
