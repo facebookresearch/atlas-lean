@@ -7,3 +7,4 @@ A path can bend in space without turning within its surface. Projecting accelera
 - [Paths on graphs and in mirrors](graph-and-mirror-paths.md)
 - [How much a geodesic bends on a convex graph](bending-on-a-graph.md)
 - [Curvature from the lengths of distance circles](distance-circles.md)
+- [The geodesic equation on a height graph](height-graph-geodesic-equation.md)
