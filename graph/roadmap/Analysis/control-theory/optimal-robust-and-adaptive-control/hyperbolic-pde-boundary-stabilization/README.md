@@ -21,3 +21,7 @@ Quasilinear 1D hyperbolic balance laws, Riemann invariants, Coron–Bastin–d'A
 - [Stabilization of ring-road stop-and-go traffic waves by a single Lagrangian autonomous vehicle](lagrangian-av-stabilization-of-ring-road-stop-and-go-waves.md)
 - [Local exact boundary controllability of 1D quasilinear hyperbolic systems](exact-boundary-controllability-1d-quasilinear-hyperbolic.md)
 - [Boundary stabilization of 1D nonlinear hyperbolic balance laws on networks](boundary-stabilization-of-hyperbolic-networks-frontier.md)
+- [Hayat’s interior inequality for positive characteristic weights](hayat-interior-weight-inequality.md)
+- [Hayat’s endpoint condition for weighted boundary feedback](hayat-endpoint-weight-condition.md)
+- [Uniform weighted decay for smooth hyperbolic trajectories](hayat-uniform-even-exponent-decay.md)
+- [Passage from uniform weighted norm decay to C¹ decay](hayat-weighted-norm-limit-c1.md)
