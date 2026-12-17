@@ -50,18 +50,6 @@ namespace StatMech.SLE
 theorem tendsto_self_div_of_tendsto_const (F : ℂ → ℂ) (c : ℂ)
     (hF : Tendsto (fun z => F z - z) (cocompact ℂ) (𝓝 c)) :
     Tendsto (fun z => z / F z) (cocompact ℂ) (𝓝 1) := by
-  have hFc : Tendsto F (cocompact ℂ) (cocompact ℂ) := by
-    rw [tendsto_cocompact_iff_norm]
-    have hzn : Tendsto (fun z : ℂ => ‖z‖) (cocompact ℂ) atTop := tendsto_norm_cocompact_atTop
-    have hb : Tendsto (fun z => -‖F z - z‖) (cocompact ℂ) (𝓝 (-‖c‖)) := hF.norm.neg
-    apply tendsto_atTop_mono (f := fun z => ‖z‖ - ‖F z - z‖)
-    · intro z
-      have : ‖z‖ ≤ ‖F z‖ + ‖F z - z‖ := by
-        calc ‖z‖ = ‖F z - (F z - z)‖ := by rw [sub_sub_cancel]
-          _ ≤ ‖F z‖ + ‖F z - z‖ := norm_sub_le _ _
-      linarith
-    · have : Tendsto (fun z => ‖z‖ + - ‖F z - z‖) (cocompact ℂ) atTop := hzn.atTop_add hb
-      simpa [sub_eq_add_neg] using this
   have hquot : Tendsto (fun z => F z / z) (cocompact ℂ) (𝓝 1) := by
     have hprod : Tendsto (fun z => (F z - z) * z⁻¹) (cocompact ℂ) (𝓝 (c * 0)) :=
       hF.mul tendsto_inv_cocompact
@@ -74,11 +62,7 @@ theorem tendsto_self_div_of_tendsto_const (F : ℂ → ℂ) (c : ℂ)
     field_simp; ring
   have hinv : Tendsto (fun z => (F z / z)⁻¹) (cocompact ℂ) (𝓝 (1 : ℂ)⁻¹) :=
     hquot.inv₀ (by norm_num)
-  rw [inv_one] at hinv
-  apply hinv.congr'
-  filter_upwards [eventually_ne_zero_cocompact,
-    hFc.eventually eventually_ne_zero_cocompact] with z hz hFz
-  rw [inv_div]
+  simpa only [inv_one, inv_div] using hinv
 
 /-- If `G z - z → 0` at infinity, then `z · loewnerField W t (G z) = 2z/(G z - W_t) → 2`: the
 heuristic rate `d/dt hcap = 2` of the Loewner flow. -/
@@ -93,28 +77,12 @@ theorem tendsto_mul_loewnerField (W : ℝ → ℝ) (t : ℝ) (G : ℂ → ℂ)
     simpa using this
   have hratio : Tendsto (fun z => z / (G z - (W t : ℂ))) (cocompact ℂ) (𝓝 1) :=
     tendsto_self_div_of_tendsto_const (fun z => G z - (W t : ℂ)) (-(W t : ℂ)) hF
-  have hGWc : Tendsto (fun z => G z - (W t : ℂ)) (cocompact ℂ) (cocompact ℂ) := by
-    rw [tendsto_cocompact_iff_norm]
-    have hzn : Tendsto (fun z : ℂ => ‖z‖) (cocompact ℂ) atTop := tendsto_norm_cocompact_atTop
-    have hb : Tendsto (fun z => -‖(G z - (W t : ℂ)) - z‖) (cocompact ℂ) (𝓝 (-‖-(W t : ℂ)‖)) :=
-      hF.norm.neg
-    apply tendsto_atTop_mono (f := fun z => ‖z‖ - ‖(G z - (W t : ℂ)) - z‖)
-    · intro z
-      have : ‖z‖ ≤ ‖G z - (W t : ℂ)‖ + ‖(G z - (W t : ℂ)) - z‖ := by
-        calc ‖z‖ = ‖(G z - (W t : ℂ)) - ((G z - (W t : ℂ)) - z)‖ := by rw [sub_sub_cancel]
-          _ ≤ ‖G z - (W t : ℂ)‖ + ‖(G z - (W t : ℂ)) - z‖ := norm_sub_le _ _
-      linarith
-    · have : Tendsto (fun z => ‖z‖ + - ‖(G z - (W t : ℂ)) - z‖) (cocompact ℂ) atTop :=
-        hzn.atTop_add hb
-      simpa [sub_eq_add_neg] using this
   have hh : Tendsto (fun z => 2 * (z / (G z - (W t : ℂ)))) (cocompact ℂ) (𝓝 ((2 : ℂ) * 1)) :=
     hratio.const_mul 2
   rw [mul_one] at hh
-  apply hh.congr'
-  filter_upwards [eventually_ne_zero_cocompact,
-    hGWc.eventually eventually_ne_zero_cocompact] with z hz hGz
-  simp only [loewnerField_apply]
-  field_simp
+  apply hh.congr
+  intro z
+  rw [loewnerField_apply, mul_div_left_comm z (2 : ℂ)]
 
 /-- A function with derivative `2` on `[0, ∞)` and value `0` at `0` is `t ↦ 2t`. -/
 theorem coeff_ode_solution {a₁ : ℝ → ℝ}

@@ -98,6 +98,10 @@ private theorem b_at {n : ℕ} (a b : Fin n) :
     word false (.inr (a, b)) a = (min a.val b.val, true) := by
   simp only [word, Bool.false_eq_true, ↓reduceIte]
   split_ifs <;> simp_all; omega
+/-- For `a.val < b.val`, the word of the code `(a, b)` has entry `(a.val, s)` at position `b`. -/
+private theorem word_at_b (s : Bool) {n : ℕ} {a b : Fin n} (h : a.val < b.val) :
+    word s (.inr (a, b)) b = (a.val, s) := by
+  cases s <;> simp [word, h, h.le] <;> omega
 private theorem extend_b {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤ n)
     (hr : ∀ i, rule false (word false c i) (v, t)) :
     ∃ d : Code (n + 1), word false d = Fin.snoc (word false c) (v, t) := by
@@ -111,16 +115,11 @@ private theorem extend_b {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤
             have hneq := hr ⟨v, hvn⟩
             simp [rule, word] at hneq
           subst v
-          refine ⟨.inl (), funext fun i => ?_⟩
-          cases i using Fin.lastCases <;>
-            simp only [word, Fin.val_last,
-              Fin.val_castSucc, Fin.snoc_last, Fin.snoc_castSucc]
+          exact ⟨.inl (), funext (Fin.forall_iff_castSucc.mpr
+            ⟨by simp [word], fun i => by simp [word]⟩)⟩
       | true =>
-          refine ⟨.inr (Fin.last n, ⟨v, by omega⟩), funext fun i => ?_⟩
-          cases i using Fin.lastCases <;>
-            simp only [word, Bool.false_eq_true, ↓reduceIte, Fin.val_last,
-              Fin.val_castSucc, Fin.snoc_last, Fin.snoc_castSucc] <;>
-            split_ifs <;> simp_all <;> omega
+          exact ⟨.inr (Fin.last n, ⟨v, by omega⟩), funext (Fin.forall_iff_castSucc.mpr
+            ⟨by simp [word, hb, not_lt.mpr hb], fun i => by simp [word]⟩)⟩
   | inr p =>
       obtain ⟨a, b⟩ := p
       have ha := hr a
@@ -132,11 +131,8 @@ private theorem extend_b {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤
             have hmv : min a.val b.val = v := by simpa [rule] using ha
             exact hmv.symm
           subst v
-          refine ⟨.inr (a.castSucc, b.castSucc), funext fun i => ?_⟩
-          cases i using Fin.lastCases <;>
-            simp only [word, Bool.false_eq_true, ↓reduceIte, Fin.val_last,
-              Fin.val_castSucc, Fin.snoc_last, Fin.snoc_castSucc];
-            split_ifs <;> simp_all <;> omega
+          exact ⟨.inr (a.castSucc, b.castSucc), funext (Fin.forall_iff_castSucc.mpr
+            ⟨by simp [word, a.isLt.not_gt, b.isLt.ne'], fun i => by simp [word]⟩)⟩
       | false =>
           have hv : v ≤ min a.val b.val := by
             simpa [rule] using ha
@@ -154,16 +150,13 @@ private theorem extend_b {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤
             by_contra h
             have hlt : a.val < b.val := by omega
             have hneq := hr b
-            simp only [rule, word, Bool.false_eq_true, ↓reduceIte] at hneq
-            split_ifs at hneq <;> simp_all; omega
+            rw [word_at_b false hlt] at hneq
+            simp [rule] at hneq; omega
           have hab' : a = b := Fin.ext hab
           subst b
           subst v
-          refine ⟨.inr (a.castSucc, Fin.last n), funext fun i => ?_⟩
-          cases i using Fin.lastCases <;>
-            simp only [word, Bool.false_eq_true, ↓reduceIte, Fin.val_last,
-              Fin.val_castSucc, Fin.snoc_last, Fin.snoc_castSucc] <;>
-            split_ifs <;> simp_all <;> omega
+          exact ⟨.inr (a.castSucc, Fin.last n), funext (Fin.forall_iff_castSucc.mpr
+            ⟨by simp [word, a.isLt, a.isLt.not_gt], fun i => by simp [word, i.isLt.ne]⟩)⟩
 private theorem extend_c {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤ n)
     (hr : ∀ i, rule true (word true c i) (v, t)) :
     ∃ d : Code (n + 1), word true d = Fin.snoc (word true c) (v, t) := by
@@ -177,10 +170,8 @@ private theorem extend_c {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤
             have hneq := hr ⟨v, hvn⟩
             simp [rule, word] at hneq
           subst v
-          refine ⟨.inl (), funext fun i => ?_⟩
-          cases i using Fin.lastCases <;>
-            simp only [word, Fin.val_last,
-              Fin.val_castSucc, Fin.snoc_last, Fin.snoc_castSucc]
+          exact ⟨.inl (), funext (Fin.forall_iff_castSucc.mpr
+            ⟨by simp [word], fun i => by simp [word]⟩)⟩
       | false =>
           have hvn : n ≤ v + 1 := by
             by_contra h
@@ -188,17 +179,11 @@ private theorem extend_c {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤
             simp [rule, word] at hl
           by_cases hv : v = n
           · subst v
-            refine ⟨.inr (Fin.last n, Fin.last n), funext fun i => ?_⟩
-            cases i using Fin.lastCases <;>
-              simp only [word, ↓reduceIte, Fin.val_last,
-                Fin.val_castSucc, Fin.snoc_last, Fin.snoc_castSucc] <;>
-              split_ifs <;> simp_all
+            exact ⟨.inr (Fin.last n, Fin.last n), funext (Fin.forall_iff_castSucc.mpr
+              ⟨by simp [word], fun i => by simp [word]⟩)⟩
           · have hn : n = v + 1 := by omega
-            refine ⟨.inr (Fin.last n, ⟨v, by omega⟩), funext fun i => ?_⟩
-            cases i using Fin.lastCases <;>
-              simp only [word, ↓reduceIte, Fin.val_last,
-                Fin.val_castSucc, Fin.snoc_last, Fin.snoc_castSucc] <;>
-              split_ifs <;> simp_all <;> omega
+            exact ⟨.inr (Fin.last n, ⟨v, by omega⟩), funext (Fin.forall_iff_castSucc.mpr
+              ⟨by simp [word, hn], fun i => by simp [word]; omega⟩)⟩
   | inr p =>
       obtain ⟨a, b⟩ := p
       by_cases hab : a.val ≤ b.val
@@ -219,24 +204,18 @@ private theorem extend_c {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤
               by_contra h
               have hlt : a.val < b.val := by omega
               have hneq := hr b
-              simp only [rule, word, ↓reduceIte] at hneq
-              split_ifs at hneq <;> simp_all; omega
+              rw [word_at_b true hlt] at hneq
+              simp [rule] at hneq; omega
             have hab' : a = b := Fin.ext hba
             subst b
             subst v
-            refine ⟨.inr (a.castSucc, Fin.last n), funext fun i => ?_⟩
-            cases i using Fin.lastCases <;>
-              simp only [word, ↓reduceIte, Fin.val_last,
-                Fin.val_castSucc, Fin.snoc_last, Fin.snoc_castSucc] <;>
-              split_ifs <;> simp_all <;> omega
+            exact ⟨.inr (a.castSucc, Fin.last n), funext (Fin.forall_iff_castSucc.mpr
+              ⟨by simp [word, a.isLt, a.isLt.not_gt], fun i => by simp [word, i.isLt.ne]⟩)⟩
         | false =>
             by_cases hva : v = a.val
             · subst v
-              refine ⟨.inr (a.castSucc, b.castSucc), funext fun i => ?_⟩
-              cases i using Fin.lastCases <;>
-                simp only [word, ↓reduceIte, Fin.val_last,
-                  Fin.val_castSucc, Fin.snoc_last, Fin.snoc_castSucc];
-                split_ifs <;> simp_all <;> omega
+              exact ⟨.inr (a.castSucc, b.castSucc), funext (Fin.forall_iff_castSucc.mpr
+                ⟨by simp [word, hab, a.isLt.not_gt, b.isLt.ne'], fun i => by simp [word]⟩)⟩
             · have hvnext : a.val = v + 1 := by
                 by_contra h
                 have hlt : v + 1 < a.val := by omega
@@ -246,15 +225,13 @@ private theorem extend_c {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤
                 by_contra h
                 have hlt : a.val < b.val := by omega
                 have hl := hr b
-                simp only [rule, word, Bool.false_eq_true, ↓reduceIte] at hl
-                split_ifs at hl <;> simp_all; omega
+                rw [word_at_b true hlt] at hl
+                simp [rule] at hl; omega
               have hab' : a = b := Fin.ext hba
               subst b
-              refine ⟨.inr (Fin.last n, ⟨v, by omega⟩), funext fun i => ?_⟩
-              cases i using Fin.lastCases <;>
-                simp only [word, ↓reduceIte, Fin.val_last,
-                  Fin.val_castSucc, Fin.snoc_last, Fin.snoc_castSucc] <;>
-                split_ifs <;> simp_all <;> omega
+              exact ⟨.inr (Fin.last n, ⟨v, by omega⟩), funext (Fin.forall_iff_castSucc.mpr
+                ⟨by simp [word, show ¬ n ≤ v by omega],
+                  fun i => by simp [word, hvnext, show ¬ n ≤ v by omega]⟩)⟩
       · have hlt : b.val < a.val := by omega
         have ha := hr a
         have hb' := hr b
@@ -270,11 +247,8 @@ private theorem extend_c {n : ℕ} (c : Code n) (v : ℕ) (t : Bool) (hb : v ≤
             have hvge : b.val ≤ v := by simpa [rule] using hb'
             have hv : v = b.val := Nat.le_antisymm hvle hvge
             subst v
-            refine ⟨.inr (a.castSucc, b.castSucc), funext fun i => ?_⟩
-            cases i using Fin.lastCases <;>
-              simp only [word, ↓reduceIte, Fin.val_last,
-                Fin.val_castSucc, Fin.snoc_last, Fin.snoc_castSucc];
-              split_ifs <;> simp_all <;> omega
+            exact ⟨.inr (a.castSucc, b.castSucc), funext (Fin.forall_iff_castSucc.mpr
+              ⟨by simp [word, hab, b.isLt.not_ge, a.isLt.not_gt], fun i => by simp [word]⟩)⟩
         | true =>
             have hv : v ≤ b.val := by simpa [rule] using ha
             have hneq := hr ⟨v, by omega⟩

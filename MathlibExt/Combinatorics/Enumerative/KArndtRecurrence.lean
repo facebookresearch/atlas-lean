@@ -140,9 +140,8 @@ private lemma count_pair (k : ℤ) (n m : ℕ) :
       · intro c hc
         obtain ⟨hs, hv⟩ := mem_filter.mp hc
         rw [Nat.mem_antidiagonalTuple, Fin.sum_univ_succ, Fin.sum_univ_succ] at hs
-        have ha := hv.1 0
-        have hb := hv.1 (Fin.succ 0)
-        have hba := hv.2 0 (Fin.succ 0) rfl rfl
+        rw [← Fin.cons_self_tail c, ← Fin.cons_self_tail (Fin.tail c), valid_cons] at hv
+        obtain ⟨ha, hb, hba, hvt⟩ := hv
         change 0 < c 1 at hb
         change (c 1 : ℤ) + k < c 0 at hba
         change c 0 + (c 1 + ∑ i : Fin m, c i.succ.succ) = n at hs
@@ -151,8 +150,7 @@ private lemma count_pair (k : ℤ) (n m : ℕ) :
         · change c 1 - 1 + 1 < c 0 + c 1 ∧ _
           dsimp [split]
           omega
-        · exact ⟨fun i ↦ hv.1 i.succ.succ, fun i j hi hj ↦
-            hv.2 i.succ.succ j.succ.succ (by simp; omega) (by simp; omega)⟩
+        · exact hvt
       · rintro ⟨⟨s, t⟩, j, c⟩ hz
         obtain ⟨_, hj, ht, _⟩ := (mem_pieces _ _ _).mp hz
         have hj := ((lt_pairCount k s j).mp hj).1

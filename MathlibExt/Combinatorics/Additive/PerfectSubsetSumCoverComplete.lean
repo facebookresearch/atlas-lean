@@ -1956,8 +1956,8 @@ private theorem card_affIndep_mul_factorial (m k : ℕ) :
 
 /-- Bijection between subsets of an affinely independent set `A` of size `k + 1` of fixed parity
 and the coset of `dirSubspace A`. -/
-private theorem affIndep_subset_sums_bijective {m k : ℕ} {A : Finset (Fin m → ZMod 2)}
-    (_hcard : A.card = k + 1) (haff : IsAffIndep A) {v₀ : Fin m → ZMod 2} (hv₀ : v₀ ∈ A) :
+private theorem affIndep_subset_sums_bijective {m : ℕ} {A : Finset (Fin m → ZMod 2)}
+    (haff : IsAffIndep A) {v₀ : Fin m → ZMod 2} (hv₀ : v₀ ∈ A) :
     (∀ u ∈ dirSubspace A, ∃! I : Finset A, Even I.card ∧ ∑ x ∈ I, (x : Fin m → ZMod 2) = u) ∧
     (∀ u ∈ dirSubspace A, ∃! I : Finset A, Odd I.card ∧ ∑ x ∈ I, (x : Fin m →
       ZMod 2) = v₀ + u) := by
@@ -2187,7 +2187,7 @@ private theorem isPerfectCover_elem_prod_zmod_of_param {m n k : ℕ} (hn : 1 ≤
   refine ⟨?_, by rw [hfilt, hSodd_card]⟩
   -- Prove IsPerfectCover (Sodd ∪ T): every g ∈ G has a unique subset sum!
   have ⟨v₀, hv₀, _⟩ := hAaff
-  have hbijA := affIndep_subset_sums_bijective hAcard hAaff hv₀
+  have hbijA := affIndep_subset_sums_bijective hAaff hv₀
   intro g
   -- Decompose g.1 into U ⊕ V (or v₀ + U ⊕ V if g.2 is odd).
   have hdecomp (w : Fin m → ZMod 2) :

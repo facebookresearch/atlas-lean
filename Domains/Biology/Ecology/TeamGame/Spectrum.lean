@@ -141,8 +141,7 @@ theorem eq_const_of_adaptiveOperator_eq {f : Lp ℝ p unitMeasure} {l : ℝ} (hf
     obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
       (continuous_adaptiveFun f).continuousOn (s := Icc (0 : ℝ) 1)
     have hfb : ∀ᵐ x ∂unitMeasure, ‖f x‖ ≤ |l⁻¹| * M := by
-      filter_upwards [hrep, (ae_restrict_iff' measurableSet_Icc).2
-        (Eventually.of_forall fun x hx => hx)] with x hx hxI
+      filter_upwards [hrep, ae_restrict_mem measurableSet_Icc] with x hx hxI
       have : f x = l⁻¹ * adaptiveFun f x := by rw [hx]; field_simp
       rw [this, norm_mul, Real.norm_eq_abs]
       exact mul_le_mul_of_nonneg_left (hM x hxI) (abs_nonneg _)
@@ -157,17 +156,15 @@ theorem eq_const_of_adaptiveOperator_eq {f : Lp ℝ p unitMeasure} {l : ℝ} (hf
         rw [(mul_eq_zero.1 h1).resolve_left hl, mul_zero]
       · rw [hκ, ite_eq_right h0, zero_mul]
     have hfA : ∫ x, f x * adaptiveFun f x ∂unitMeasure = 0 := by
-      have hc : Integrable (fun x => f x * (x - 1 / 2)) unitMeasure := by
-        simpa [mul_comm] using (integrable_of_lp f).bdd_mul
+      have hc : Integrable (fun x => f x * (x - 1 / 2)) unitMeasure :=
+        (integrable_of_lp f).mul_bdd (c := 1)
           (continuous_id.sub continuous_const).aestronglyMeasurable.restrict
-          ((ae_restrict_iff' measurableSet_Icc).2 (Eventually.of_forall fun x hx => by
-            rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [hx.1, hx.2]) :
-            ∀ᵐ x ∂unitMeasure, ‖x - 1 / 2‖ ≤ (1 : ℝ))
-      have hg : Integrable (fun x => f x * gradientFun f x) unitMeasure := by
-        simpa [mul_comm] using (integrable_of_lp f).bdd_mul
-          (continuous_gradientFun he).aestronglyMeasurable.restrict
-          ((ae_restrict_iff' measurableSet_Icc).2 (Eventually.of_forall fun x hx => by
-            rw [Real.norm_eq_abs]; exact abs_gradientFun_le he hx))
+          (ae_restrict_of_forall_mem measurableSet_Icc fun x hx => by
+            rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [hx.1, hx.2])
+      have hg : Integrable (fun x => f x * gradientFun f x) unitMeasure :=
+        (integrable_of_lp f).mul_bdd (continuous_gradientFun he).aestronglyMeasurable.restrict
+          (ae_restrict_of_forall_mem measurableSet_Icc fun x hx => by
+            rw [Real.norm_eq_abs]; exact abs_gradientFun_le he hx)
       have : (fun x => f x * adaptiveFun f x) =
           fun x => f x * gradientFun f x - κ * (f x * (x - 1 / 2)) := by
         funext x; simp only [adaptiveFun, ← hκ]; ring

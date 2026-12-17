@@ -250,7 +250,8 @@ cp "$REPO_ROOT/scripts/checks/"{check_diagnostics.sh,check_declaration_collision
   "$TMP_ROOT/repo/scripts/checks/"
 mkdir -p "$TMP_ROOT/repo/docs/contributing"
 touch "$TMP_ROOT/repo/"{lean-toolchain,README.md,docs/contributing/reviewing.md}
-touch "$TMP_ROOT/repo/scripts/check_copyright.py" "$TMP_ROOT/repo/scripts/checks/check_quoted_passages.py"
+touch "$TMP_ROOT/repo/scripts/check_copyright.py" "$TMP_ROOT/repo/scripts/checks/check_quoted_passages.py" \
+  "$TMP_ROOT/repo/scripts/checks/import_policy.py"
 printf '#!/usr/bin/env bash\nexit 0\n' >"$TMP_ROOT/repo/scripts/test_scripts.sh"
 chmod +x "$TMP_ROOT/repo/scripts/test_scripts.sh"
 # LC_ALL=C keeps bash's syntax-error messages untranslated for the greps below.
@@ -1208,10 +1209,12 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_queue
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_areas.py -v
 python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_merge_tasks.py -v
+python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_import_policy.py -v
 
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/redteam" -p test_redteam_port.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_audit_parallel.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_references.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_public_reference_workflow.py -v

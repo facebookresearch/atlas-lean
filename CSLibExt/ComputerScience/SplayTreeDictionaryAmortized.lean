@@ -111,6 +111,10 @@ def runCost {α : Type u} [LinearOrder α] (commands : ℕ → ℕ × Operation 
 
 open BinarySearchTree
 
+/-- The base-2 logarithm of a natural number is nonnegative (`Real.logb 2 0 = 0`). -/
+private theorem logb_natCast_nonneg (n : ℕ) : 0 ≤ Real.logb 2 (n : ℝ) :=
+  le_trans (Nat.cast_nonneg (Nat.log2 n)) (Real.log2_le_logb n)
+
 private theorem log_size_le (a n : ℕ) (hn : 1 ≤ n) (ha : a ≤ n) :
     Real.logb 2 (a : ℝ) ≤ Real.logb 2 (n : ℝ) := by
   rcases Nat.eq_zero_or_pos a with h | h
@@ -152,8 +156,7 @@ private theorem split_potential {α : Type u} [LinearOrder α] (x : α) (t : Bin
           have hb := log_size_le _ _ hn hs
           simp only [SplayTree.split, ite_eq_right h, ite_eq_left h', potential]
           linarith
-        · have hb : 0 ≤ Real.logb 2 ((BinaryTree.node k l r).numNodes : ℝ) :=
-            Real.logb_nonneg (by norm_num) (by exact_mod_cast hn)
+        · have hb := logb_natCast_nonneg (BinaryTree.node k l r).numNodes
           simp only [SplayTree.split, ite_eq_right h, ite_eq_right h', potential]
           linarith
 
@@ -167,6 +170,18 @@ private theorem splay_charge {α : Type u} [LinearOrder α] (x : α) (t : Binary
   have hl := log_size_le _ _ hn hs
   linarith
 
+/-- If `a` and `b` have at most `n ≥ 1` nodes in total, then `log₂` of the size of
+`node k a b` is at most `log₂ n + 1`, since that node has at most `2 * n` nodes. -/
+private theorem logb_node_le {α : Type u} (k : α) (a b : BinaryTree α) (n : ℕ) (hn : 1 ≤ n)
+    (h : a.numNodes + b.numNodes ≤ n) :
+    Real.logb 2 ((BinaryTree.node k a b).numNodes : ℝ) ≤ Real.logb 2 (n : ℝ) + 1 := by
+  have hb := log_size_le (BinaryTree.node k a b).numNodes (2 * n) (by omega)
+    (by simp only [BinaryTree.numNodes]; omega)
+  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
+  rw [Nat.cast_mul, Nat.cast_ofNat, Real.logb_mul (by norm_num) hn0,
+    Real.logb_self_eq_one (by norm_num)] at hb
+  linarith
+
 private theorem insert_potential {α : Type u} [LinearOrder α] (x : α)
     (t : BinaryTree α) (n : ℕ) (hn : 1 ≤ n) (hs : t.numNodes ≤ n) :
     potential (SplayTree.insert x t) ≤ potential (splay x t) +
@@ -174,15 +189,8 @@ private theorem insert_potential {α : Type u} [LinearOrder α] (x : α)
   have hp := split_potential x (splay x t)
   have hsize := split_size x (splay x t)
   rw [numNodes_splay] at hsize
-  have hnode : (BinaryTree.node x (SplayTree.split x (splay x t)).1
-      (SplayTree.split x (splay x t)).2).numNodes ≤ 2 * n := by
-    simp only [BinaryTree.numNodes]; omega
-  have hb := log_size_le _ _ (by omega : 1 ≤ 2 * n) hnode
-  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-  have hlog : Real.logb 2 ((2 * n : ℕ) : ℝ) = 1 + Real.logb 2 (n : ℝ) := by
-    rw [Nat.cast_mul, Nat.cast_ofNat, Real.logb_mul (by norm_num) hn0]
-    norm_num
-  rw [hlog] at hb
+  have hb := logb_node_le x (SplayTree.split x (splay x t)).1 (SplayTree.split x (splay x t)).2
+    n hn (hsize.trans hs)
   simp only [SplayTree.insert, potential]
   linarith
 
@@ -272,18 +280,12 @@ private theorem split_charge {α : Type u} [LinearOrder α] (x : α) (t : Binary
   have hz := split_size x (splay x t)
   rw [numNodes_splay] at hz
   by_cases h : root? (splay x t) = some x
-  · have hn2 : (BinaryTree.node x (SplayTree.split x (splay x t)).1 .nil).numNodes ≤
-        2 * n := by simp only [BinaryTree.numNodes]; omega
-    have hb2 := log_size_le _ _ (by omega : 1 ≤ 2 * n) hn2
-    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-    rw [Nat.cast_mul, Nat.cast_ofNat, Real.logb_mul (by norm_num) hn0] at hb2
-    norm_num at hb2
+  · have hb2 := logb_node_le x (SplayTree.split x (splay x t)).1 .nil n hn
+      (by simp only [BinaryTree.numNodes]; omega)
     simp only [step, ite_eq_left h, forestPotential, List.map_cons, List.map_nil,
-      List.sum_cons, List.sum_nil, potential, BinaryTree.numNodes, Nat.cast_add,
-      Nat.cast_one, add_zero]
+      List.sum_cons, List.sum_nil, potential, Nat.cast_add, Nat.cast_one, add_zero]
     linarith
-  · have hl : 0 ≤ Real.logb 2 (n : ℝ) :=
-      Real.logb_nonneg (by norm_num) (by exact_mod_cast hn)
+  · have hl := logb_natCast_nonneg n
     simp only [step, ite_eq_right h, forestPotential, List.map_cons, List.map_nil,
       List.sum_cons, List.sum_nil, Nat.cast_add, Nat.cast_one]
     linarith
@@ -420,8 +422,7 @@ private theorem erase_charge {α : Type u} [LinearOrder α] (x : α) (t : Binary
     ((eraseWithCost x t).2 : ℝ) + potential (eraseWithCost x t).1 - potential t ≤
       7 * Real.logb 2 (n : ℝ) + 4 := by
   have hc := splay_charge x t n hn hs
-  have hlgn : 0 ≤ Real.logb 2 (n : ℝ) :=
-    Real.logb_nonneg (by norm_num) (by exact_mod_cast hn)
+  have hlgn := logb_natCast_nonneg n
   have hz : (splay x t).numNodes ≤ n := by rwa [numNodes_splay]
   cases ht : splay x t with
   | nil =>
@@ -432,9 +433,7 @@ private theorem erase_charge {α : Type u} [LinearOrder α] (x : α) (t : Binary
       have hls : l.numNodes ≤ n := by simp only [BinaryTree.numNodes] at hz; omega
       have hcls := splay_charge x l n hn hls
       by_cases hx : x = k
-      · have hroot : 0 ≤ Real.logb 2 ((BinaryTree.node k l r).numNodes : ℝ) :=
-          Real.logb_nonneg (by norm_num) (by exact_mod_cast (by simp :
-            1 ≤ (BinaryTree.node k l r).numNodes))
+      · have hroot := logb_natCast_nonneg (BinaryTree.node k l r).numNodes
         cases hj : splay x l with
         | nil =>
             simp only [eraseWithCost, ht, ite_eq_left hx, hj, Nat.cast_add, Nat.cast_one]
@@ -449,9 +448,7 @@ private theorem erase_charge {α : Type u} [LinearOrder α] (x : α) (t : Binary
               simp only [BinaryTree.numNodes] at hz hzs ⊢; omega
             have hb := log_size_le _ _ hn hjz
             have hrr := potential_nonneg rr
-            have hrootl : 0 ≤ Real.logb 2 ((BinaryTree.node a ll rr).numNodes : ℝ) :=
-              Real.logb_nonneg (by norm_num) (by exact_mod_cast (by simp :
-                1 ≤ (BinaryTree.node a ll rr).numNodes))
+            have hrootl := logb_natCast_nonneg (BinaryTree.node a ll rr).numNodes
             simp only [eraseWithCost, ht, ite_eq_left hx, hj, Nat.cast_add, Nat.cast_one,
               potential]
             simp only [potential] at hc hcls
@@ -464,8 +461,7 @@ private theorem step_bound {α : Type u} [LinearOrder α] (op : Operation α)
     ((step op t).2 : ℝ) + forestPotential (step op t).1 - potential t ≤
         8 * (Real.logb 2 (n : ℝ) + 1) ∧
       Correct op t ∧ ∀ s ∈ (step op t).1, Ordered s := by
-  have hlgn : 0 ≤ Real.logb 2 (n : ℝ) :=
-    Real.logb_nonneg (by norm_num) (by exact_mod_cast hn)
+  have hlgn := logb_natCast_nonneg n
   cases op with
   | access x =>
       have hc := splay_charge x t n hn hs

@@ -1020,6 +1020,9 @@
      {"slug": "tree-weighted-and-data-automata", "title": "Tree, weighted and data automata", "description": "Weighted automata and rational series, register automata on data words, forest algebras, polyregular functions, pomset automata, two-dimensional automata and logic over finite words."}
     ]},
     {"slug": "omega-automata-and-games", "title": "Automata on infinite words and infinite games", "description": "Büchi, generalized Büchi, parity, Rabin, Streett and Muller automata on infinite words, their emptiness and conversions, and parity games with attractors and traps.", "msc": ["68Q45", "03D05", "91A43"], "subfields": []},
+    {"slug": "computational-complexity", "title": "Computational complexity", "description": "Computational resource bounds, complexity classes, reductions and completeness.", "subfields": [
+     {"slug": "reductions-and-completeness", "title": "Reductions and completeness", "description": "Reductions and complete problems for NP and other complexity classes.", "subfields": []}
+    ]},
     {"slug": "complexity-classes", "title": "Complexity classes", "description": "Definitions of time and space complexity on machine models (P, NP, PSPACE, EXP, L, NL, the polynomial hierarchy, FPT and W[1]), polynomial-time encodings and reductions, simulation overheads, Blum measures, and inclusions and collapses among deterministic and nondeterministic classes (Savitch, Immerman–Szelepcsényi, Karp–Lipton, Ladner, Mahaney). Randomized, counting, circuit and quantum classes have their own fields.", "msc": ["68Q15", "03D15"], "subfields": []},
     {"slug": "hierarchy-theorems-and-barriers", "title": "Hierarchy theorems and proof barriers", "description": "Time and space hierarchy theorems and diagonalization against time-bounded machines, separations such as P ≠ EXP, and barriers to separating classes: relativization (Baker–Gill–Solovay, oracle separations), natural proofs and algebrization.", "msc": ["68Q15", "03D15"], "subfields": []},
     {"slug": "randomized-and-quantum-complexity", "title": "Randomized, interactive and quantum complexity", "description": "Probabilistic classes (RP, BPP), Arthur–Merlin and interactive proofs (AM, MA, IP = PSPACE, graph (non)isomorphism), BPP versus nonuniform and alternating classes, randomized reductions (Valiant–Vazirani), and quantum classes BQP and QMA.", "msc": ["68Q10", "68Q12", "68Q87"], "subfields": []},
@@ -3014,6 +3017,7 @@
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackFPTAS": {"to": "ComputerScience/dynamic-programming", "title": "Zero-one knapsack problem"},
   "CSLibExt/Algorithms/Lean/Approximation/KnapsackGreedyAuction": {"to": "GameTheory/mechanism-design", "title": "Single-Parameter Auctions"},
   "CSLibExt/Algorithms/Lean/Approximation/ListScheduling": {"to": "ComputerScience/approximation-algorithms", "title": "List scheduling on identical machines"},
+  "CSLibExt/Algorithms/Lean/Approximation/ListSchedulingRounded": {"to": "ComputerScience/approximation-algorithms", "title": "List scheduling on identical machines"},
   "CSLibExt/Algorithms/Lean/Approximation/ListSchedulingTicks": {"to": "ComputerScience/approximation-algorithms", "title": "List scheduling on identical machines"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxNTimesCoverage": {"to": "ComputerScience/approximation-algorithms", "title": "Maximum n-times coverage"},
   "CSLibExt/Algorithms/Lean/Approximation/MaxSatRounding": {"to": "ComputerScience/approximation-algorithms", "title": "Randomized rounding for MAX-SAT"},
@@ -13844,6 +13848,7 @@
   "MathlibExt/Algebra/WeightedHawaiiConjecture": {"to": "Algebra/zeros-of-polynomials", "title": "Real zeros of Laguerre-type expressions"},
   "MathlibExt/Algebra/ZModPermutationPolynomial": {"to": "FieldTheory/finite-fields", "title": "Permutation polynomials"},
   "MathlibExt/Algebra/ZModPowerSum": {"to": "FieldTheory/finite-fields", "title": "Permutation polynomials"},
+  "MathlibExt/AlgebraicGeometry/AbelianDeRhamComparison": {"to": "AlgebraicGeometry/p-adic-cohomology", "title": "Abelian De Rham Comparison", "folder": "abelian-de-rham-comparison"},
   "MathlibExt/AlgebraicGeometry/AbelianSchemes": {"to": "AlgebraicGeometry/abelian-varieties/abelian-schemes", "title": "Abelian schemes and relative Poincare families"},
   "MathlibExt/AlgebraicGeometry/AdelicCompletionOperationsAdmissible": {"to": "AlgebraicGeometry/arakelov-geometry/adelic-metrics-and-heights", "title": "Heights of points for completed adelic metrics"},
   "MathlibExt/AlgebraicGeometry/AdicThickening": {"to": "AlgebraicGeometry/schemes-and-morphisms/projective-schemes-and-adic-thickenings", "title": "Adic thickenings of a scheme over an affine base"},
@@ -22452,7 +22457,7 @@
   "MathlibExt/NumberTheory/ModularForms/ModularPolynomial/DiagonalLeadingTerm": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular functions"},
   "MathlibExt/NumberTheory/ModularForms/ModularPolynomial/JExpansion": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Fourier expansions of modular forms"},
   "MathlibExt/NumberTheory/ModularForms/ModularPolynomial/RealLUnique": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "The modular polynomial"},
-  "MathlibExt/NumberTheory/ModularForms/ModularPolynomialReps": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "Degree of a singular modulus"},
+  "MathlibExt/NumberTheory/ModularForms/ModularPolynomialReps": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "Coset representatives for the modular polynomial"},
   "MathlibExt/NumberTheory/ModularForms/NebentypusHeckeEigenvalueIntegral": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Fourier expansions of modular forms"},
   "MathlibExt/NumberTheory/ModularForms/NebentypusIntegralLattice": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Fourier expansions of modular forms"},
   "MathlibExt/NumberTheory/ModularForms/NebentypusParity": {"to": "NumberTheory/modular-forms-q-series/modular-forms", "title": "Modular forms and the slash action"},
@@ -26073,6 +26078,7 @@
   "WantedExt/Algebra/PowerSeries/UnifiedCatalanTypePolynomialsWanted": {"to": "Algebra/orthogonal-polynomials", "title": "Catalan-type polynomials"},
   "MathlibExt/Algebra/RationalFunctionFareyPathLemmas": {"to": "NumberTheory/continued-fractions-expansions", "title": "Polynomial continued fractions and Farey paths"},
   "WantedExt/Algebra/VirtualQuandleWanted": {"to": "Algebra/nonassociative-algebras", "title": "Virtual racks and quandles"},
+  "WantedExt/AlgebraicGeometry/AbelianDeRhamComparisonWanted": {"to": "AlgebraicGeometry/p-adic-cohomology", "title": "Abelian De Rham Comparison", "folder": "abelian-de-rham-comparison"},
   "WantedExt/AlgebraicGeometry/BernsteinWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Bernstein's theorem on sparse polynomial systems"},
   "WantedExt/AlgebraicGeometry/BezoutWanted": {"to": "AlgebraicGeometry/varieties-and-projective-geometry", "title": "Bézout's theorem"},
   "WantedExt/AlgebraicGeometry/CrystallineFrobeniusNormalizationWanted": {"to": "AlgebraicGeometry/p-adic-cohomology", "title": "Crystalline Dieudonné modules of p-divisible groups"},
