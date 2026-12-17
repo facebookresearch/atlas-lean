@@ -33,21 +33,24 @@ An analogous modular parametrization on $\Gamma_1(5)$ applies to Apéry's $\zeta
 
 ## Proof depends on
 
+
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [A](../../../../not-yet-classified/sequences/a.md)
 - [B](../../../../not-yet-classified/sequences/b.md)
 - [Congruence subgroup $\Gamma_1(N)$](../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
 - [Congruence subgroup $\Gamma_0(N)$](../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
 - [Picard–Fuchs differential equations for the Apéry generating functions](apery-picard-fuchs-differential-equations.md)
+- [The Apéry parameter realizes the level-six Fricke quotient](level-six-apery-fricke-cover.md)
+- [Integral inverse series for the level-six Apéry parameter](level-six-apery-integral-inverse.md)
+- [The Apéry weight-four L-value from the zeta value at zero](apery-weight-four-l-value-at-three.md)
 
 ## Expansion
 
-Separate the modular-form components needed for this parametrization:
+The Fricke quotient and the integral local inverse give the geometric prerequisites. The remaining steps are:
 
-1. Modularity of the Dedekind eta-quotient $t(\tau)$ on $X_0(6)$ and invariance under the Fricke involution $W_6 : \tau \mapsto -1/(6\tau)$, realizing $t$ as the degree-$2$ branched cover $X_0(6) \to X_0(6)/W_6 \cong \mathbb{P}^1$ (Hauptmodul for $\Gamma_0(6)^+ = \langle \Gamma_0(6), W_6 \rangle$) ramified at the fixed points of $W_6$ with critical values $t(i/\sqrt{6}) = (\sqrt{2} - 1)^4$ and $t(2/5 + i\sqrt{6}/30) = (\sqrt{2} + 1)^4$, together with its local inverse $q(t) \in \mathbb{Z}[[t]]$.
-2. Identity between the eta-quotient $E(\tau)$ and the weight-$2$ Eisenstein combination in $M_2(\Gamma_0(6))$, together with the Picard–Fuchs differential equation $L_3 E(q(t)) = 0$ identifying $E(q(t)) = \sum_{n=0}^{\infty} b_n t^n$.
-3. Fricke involution identities $E|_2 W_6 = -E$ and $F|_4 W_6 = -F$, Hecke's $L$-value transformation $(\zeta(3) - f)|_{-2} W_6 = -(\zeta(3) - f)$, and the inhomogeneous equation $L_3(E(q(t)) f(q(t))) = 6$ identifying $E(q(t)) f(q(t)) = \sum_{n=0}^{\infty} a_n t^n$.
-4. Analytic continuation of $E(\tau)(\zeta(3) - f(\tau))$ as a single-valued function of $t$ on $|t| < (\sqrt{2} + 1)^4$ via Fricke invariance across the order-$2$ branch point at $\tau = i/\sqrt{6}$.
+1. Identify the eta quotient $E(\tau)$ with the stated weight-two Eisenstein combination in $M_2(\Gamma_0(6))$. Verify $L_3 E(q(t))=0$ and use the normalization at $t=0$ to identify $E(q(t))=\sum_{n\ge0} b_n t^n$.
+2. Supply the proof prerequisites for the conditional L-value evaluation: the meromorphic continuation of the Riemann zeta series, its regularity at zero, and $\zeta(0)=-1/2$. Establish $E|_2W_6=-E$ and $F|_4W_6=-F$, and use Hecke’s transformation together with $L(F,3)=\zeta(3)$ to obtain $(\zeta(3)-f)|_{-2}W_6=-(\zeta(3)-f)$. Verify $L_3(E(q(t))f(q(t)))=6$ and use the normalization at $t=0$ to identify $E(q(t))f(q(t))=\sum_{n\ge0}a_n t^n$.
+3. Use the resulting Fricke invariance of $E(\tau)(\zeta(3)-f(\tau))$ to prove that the germ at $t=0$ extends as a single-valued holomorphic function across the branch value $t=(\sqrt{2}-1)^4$ corresponding to the point of ramification index two at $\tau=i/\sqrt{6}$, and throughout $|t|<(\sqrt{2}+1)^4$.
 
 ## Sources
 

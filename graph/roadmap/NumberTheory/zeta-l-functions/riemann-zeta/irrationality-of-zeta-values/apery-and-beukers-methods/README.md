@@ -3,6 +3,10 @@
 Apéry's binomial recurrences, Poincaré–Perron asymptotics, and irrationality measures for $\zeta(2)$ and $\zeta(3)$, Beukers's double and triple integrals via shifted Legendre polynomials, Picard–Fuchs differential equations, and the $\Gamma_1(6)$ modular parametrization.
 
 For $\zeta(3)$, the closed-form binomial sequences, three-term recurrences, Casoratian, denominator bound $2 d_n^3 a_n \in \mathbb{Z}$, and irrationality theorem are already recorded under [Sequences](../../../../not-yet-classified/sequences/README.md), [Recurrence](../../../../not-yet-classified/recurrence/README.md), [Integrality](../../../../not-yet-classified/integrality/README.md), [Approximation](../../../../not-yet-classified/approximation/README.md), and [Zeta Three](../apery-zeta-three-irrational.md). The pages below supply the $\zeta(2)$ Apéry development, the sharp Poincaré–Perron growth and irrationality-measure bounds $\mu(\zeta(2)) \le 11.8508$ and $\mu(\zeta(3)) \le 13.4179$ (with the worked $n = 0, 1, 2$ verification), Beukers's integral proofs, and the Picard–Fuchs and modular-form interpretations.
+- [A Fricke coordinate on the level-six modular curve](level-six-fricke-coordinate.md)
+- [The Apéry parameter realizes the level-six Fricke quotient](level-six-apery-fricke-cover.md)
+- [Integral inverse series for the level-six Apéry parameter](level-six-apery-integral-inverse.md)
+- [The Apéry weight-four L-value from the zeta value at zero](apery-weight-four-l-value-at-three.md)
 
 ## Reading order
 
