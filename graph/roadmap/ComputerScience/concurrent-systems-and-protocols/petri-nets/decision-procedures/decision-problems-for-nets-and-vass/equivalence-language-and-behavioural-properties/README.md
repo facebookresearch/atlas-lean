@@ -19,3 +19,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Regularity of labeled Petri net languages is undecidable](regularity-of-labeled-petri-net-languages.md)
 - [Weak approximate detectability of labeled Petri nets is undecidable](weak-approximate-detectability-of-labeled-petri.md)
 - [Weak detectability of labeled Petri nets is undecidable](weak-detectability-of-labeled-petri-nets-undecidable.md)
+- [Two-counter halting reduces to bounded execution](two-counter-halting-to-bounded-execution.md)
+- [The two-counter simulation net](bounded-counter-simulation-net.md)
+- [The conjunctive nu-calculus on prefix-closed languages](conjunctive-nu-calculus.md)
+- [The reachability-graph constraint formula for counter simulation](counter-simulation-graph-formula.md)
