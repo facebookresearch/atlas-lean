@@ -144,8 +144,14 @@ private theorem ansatzField_lipschitz_box (Ω : ℝ) (w : ℂ) {F : ℝ → ℂ}
     _ = ‖A‖ + M * R := by ring
     _ = (L : ℝ) := rfl
 
-private theorem ansatz_norm_lt_one_on_Icc (Ω : ℝ) (w : ℂ) (hw : w.im ≤ 0)
-    {F α : ℝ → ℂ} (hF : Continuous F) {T : ℝ} (hT : 0 ≤ T) (h₀ : ‖α 0‖ < 1)
+/-- **The disk is invariant for a prescribed ansatz trajectory.** Let $T\ge0$, let `w` have
+nonpositive imaginary part, and let `F` be continuous on `[0,T]`. If `α` has derivative
+`ansatzField Ω w (F t) (α t)` at every `t ∈ [0,T]` and `‖α 0‖ < 1`, then `‖α T‖ < 1`.
+
+Source: [E. Ott and T. M. Antonsen, *Low dimensional behavior of large systems of globally
+coupled oscillators* (§III, Eq. (9) and the complex-frequency correction)][ottantonsen2008oa]. -/
+theorem ansatz_norm_lt_one_on_Icc (Ω : ℝ) (w : ℂ) (hw : w.im ≤ 0)
+    {F α : ℝ → ℂ} {T : ℝ} (hF : ContinuousOn F (Icc 0 T)) (hT : 0 ≤ T) (h₀ : ‖α 0‖ < 1)
     (hα : ∀ t ∈ Icc 0 T, HasDerivAt α (ansatzField Ω w (F t) (α t)) t) : ‖α T‖ < 1 := by
   let gap : ℝ → ℝ := fun t ↦ 1 - ‖α t‖ ^ 2
   have hgap₀ : 0 < gap 0 := by dsimp [gap]; nlinarith [norm_nonneg (α 0)]
@@ -153,7 +159,7 @@ private theorem ansatz_norm_lt_one_on_Icc (Ω : ℝ) (w : ℂ) (hw : w.im ≤ 0)
   -- Clamp the coefficient to the compact time interval to obtain a globally continuous primitive.
   let rate : ℝ → ℝ := fun t ↦ (F t * α t).re
   have hrate : ContinuousOn rate (Icc 0 T) := continuous_re.continuousOn.comp
-    (hF.continuousOn.mul hαc) (mapsTo_univ _ _)
+    (hF.mul hαc) (mapsTo_univ _ _)
   let clamp : ℝ → ℝ := fun t ↦ max 0 (min t T)
   have hclampC : Continuous clamp := continuous_const.max (continuous_id.min continuous_const)
   have hclampMem (t : ℝ) : clamp t ∈ Icc 0 T :=
@@ -231,7 +237,7 @@ theorem exists_unique_ansatz_solution (K Λ Ω : ℝ) (r : ℝ → ℂ) (hr : Co
       exact (hL t hx.1.1).dist_le_mul x hx.1.2 y hy.1.2)
   have hαder (t : ℝ) (ht : t ∈ J) : HasDerivAt α (ansatzField Ω w (F t) (α t)) t := (hsol t ht).2
   have hαdisk (t : ℝ) (ht : t ∈ J) (h₀t : 0 ≤ t) : ‖α t‖ < 1 :=
-    ansatz_norm_lt_one_on_Icc Ω w hw hF h₀t (by rwa [hinit])
+    ansatz_norm_lt_one_on_Icc Ω w hw hF.continuousOn h₀t (by rwa [hinit])
       (fun s hs ↦ hαder s (hJint 0 hJ₀ t ht hs))
   have hall (t : ℝ) (ht : 0 ≤ t) : t ∈ J := by
     by_contra hnot
