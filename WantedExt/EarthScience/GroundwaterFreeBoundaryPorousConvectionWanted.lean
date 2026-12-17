@@ -22,7 +22,7 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 
 Formal target statements for three exact results built on Darcy's law:
 
-1. **Charny's exact Dupuit discharge** (Dupuit 1863; Charny 1951): the exact free-boundary
+1. **Charny's exact Dupuit discharge** (Charny 1951): the exact free-boundary
    solution of steady unconfined seepage through a rectangular aquifer between two reservoirs
    carries exactly the Dupuit discharge `K (H₁² - H₂²) / (2L)`, with or without a seepage face.
 2. **Theis's confined-aquifer similarity solution** (Theis 1935; Cooper and Jacob 1946): the
@@ -32,13 +32,11 @@ Formal target statements for three exact results built on Darcy's law:
 3. **Horton–Rogers–Lapwood porous convection threshold** (Horton and Rogers 1945; Lapwood 1948):
    normal modes of the Darcy–Boussinesq conduction state have real growth rates
    `σ = Ra a²/(j²π² + a²) - (j²π² + a²)`; the conduction state is linearly stable iff
-   `Ra_D ≤ 4π²`, the marginal mode is `j = 1`, `a = π`, and the energy method gives global
-   nonlinear `L²` stability for `Ra_D < 4π²`.
+   `Ra_D ≤ 4π²`, the marginal mode is `j = 1`, `a = π`, and the thermal energy of every
+   classical periodic perturbation decays exponentially for `Ra_D < 4π²`.
 -/
 
 set_option autoImplicit false
-
-@[expose] public section
 
 open Filter Set Topology MeasureTheory
 
@@ -48,58 +46,59 @@ noncomputable section
 
 /-! ## Charny's exact Dupuit seepage discharge -/
 
-/-- **Unconfined seepage domain.** The flow domain
-$\Omega = \{(x, z) : 0 < x < L,\ 0 < z < \eta(x)\}$ under the free surface $z = \eta(x)$. -/
-def seepageDomain (L : ℝ) (η : ℝ → ℝ) : Set (ℝ × ℝ) :=
+-- Unconfined seepage domain. $\Omega = \{(x, z) : 0 < x < L,\ 0 < z < \eta(x)\}$.
+private def seepageDomain (L : ℝ) (η : ℝ → ℝ) : Set (ℝ × ℝ) :=
   {p | 0 < p.1 ∧ p.1 < L ∧ 0 < p.2 ∧ p.2 < η p.1}
 
-/-- **Horizontal partial derivative.** The derivative $\partial_x \varphi(x, z)$ of a head field
-$\varphi$. -/
-def partialX (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+-- Horizontal partial derivative $\partial_x \varphi(x, z)$.
+private def partialX (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun x => φ (x, p.2)) p.1
 
-/-- **Vertical partial derivative.** The derivative $\partial_z \varphi(x, z)$ of a head field
-$\varphi$. -/
-def partialZ (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+-- Vertical partial derivative $\partial_z \varphi(x, z)$.
+private def partialZ (φ : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun z => φ (p.1, z)) p.2
 
-/-- **Boundary gradient trace.** The trace $(\partial_x \varphi, \partial_z \varphi)$ at $p$,
-taken as the derivative of $\varphi$ within the closed flow region $\overline{\Omega}$ minus the
-finite set of corner points. -/
-def boundaryGrad (L : ℝ) (η : ℝ → ℝ) (corners : Finset (ℝ × ℝ)) (φ : ℝ × ℝ → ℝ)
+-- Boundary gradient trace. $(\partial_x \varphi, \partial_z \varphi)$ at $p$, taken as the
+-- derivative of $\varphi$ within the closed flow region minus the finite set of corner points.
+private def boundaryGrad (L : ℝ) (η : ℝ → ℝ) (corners : Finset (ℝ × ℝ)) (φ : ℝ × ℝ → ℝ)
     (p : ℝ × ℝ) : ℝ × ℝ :=
   (fderivWithin ℝ φ (closure (seepageDomain L η) \ (corners : Set (ℝ × ℝ))) p (1, 0),
     fderivWithin ℝ φ (closure (seepageDomain L η) \ (corners : Set (ℝ × ℝ))) p (0, 1))
 
-/-- **Darcy discharge.** The discharge per unit width through the vertical section at $x$:
-$q(x) = -K \int_0^{\eta(x)} \partial_x \varphi(x, z)\,dz$. -/
-def darcyDischarge (K : ℝ) (η : ℝ → ℝ) (φ : ℝ × ℝ → ℝ) (x : ℝ) : ℝ :=
+-- Darcy discharge. $q(x) = -K \int_0^{\eta(x)} \partial_x \varphi(x, z)\,dz$.
+private def darcyDischarge (K : ℝ) (η : ℝ → ℝ) (φ : ℝ × ℝ → ℝ) (x : ℝ) : ℝ :=
   -K * ∫ z in (0 : ℝ)..η x, partialX φ (x, z)
 
-/-- **Dupuit discharge.** The discharge $K (H_1^2 - H_2^2) / (2L)$. -/
-def dupuitDischarge (K H₁ H₂ L : ℝ) : ℝ :=
+-- Dupuit discharge. $K (H_1^2 - H_2^2) / (2L)$.
+private def dupuitDischarge (K H₁ H₂ L : ℝ) : ℝ :=
   K * (H₁ ^ 2 - H₂ ^ 2) / (2 * L)
 
 /-- **Charny's exact Dupuit seepage discharge.**
-Let a homogeneous isotropic aquifer of conductivity $K > 0$ on the impermeable base $z = 0$ occupy
-$0 < x < L$, with reservoir levels $H_1$ at $x = 0$ and $H_2$ at $x = L$, $0 \le H_2 < H_1$. Let the
-free surface $\eta$ be continuous on $[0, L]$, piecewise $C^1$, positive on $(0, L)$, with
-$\eta(0) = H_1$ and $\eta(L) \ge H_2$, and let the head $\varphi$ be harmonic in
-$\Omega = \{0 < x < L,\ 0 < z < \eta(x)\}$, bounded, continuous on $\overline{\Omega}$, $C^1$ up to
-the boundary except at finitely many corner points, with integrable traces
-$\partial_x \varphi(x, \cdot)$. Assume $\varphi = H_1$ on $x = 0$; $\varphi = H_2$ on $x = L$,
-$0 < z < H_2$; $\varphi = z$ on the seepage face $x = L$, $H_2 < z < \eta(L)$;
-$\partial_z \varphi = 0$ on $z = 0$; and $\varphi = z$ with zero normal flux
-$-\eta' \partial_x \varphi + \partial_z \varphi = 0$ on $z = \eta(x)$. Then for every $0 < x < L$
-the Darcy discharge $q = -K \int_0^{\eta(x)} \partial_x \varphi\,dz$ equals the Dupuit value
-$K (H_1^2 - H_2^2)/(2L)$.
+Let $K > 0$, $L > 0$ and $0 \le H_2 < H_1$. Let $\eta : \mathbb{R} \to \mathbb{R}$ be continuous on
+$[0, L]$, $C^1$ on $(0, L)$ minus a finite set $E$, and positive on $(0, L)$, with $\eta(0) = H_1$
+and $\eta(L) \ge H_2$ (so a seepage face $H_2 < z < \eta(L)$ at $x = L$ may be present or absent),
+and let $\Omega = \{(x, z) : 0 < x < L,\ 0 < z < \eta(x)\}$. Let $F \subset \mathbb{R}^2$ be finite
+and let $\varphi : \mathbb{R}^2 \to \mathbb{R}$ be $C^2$ on $\Omega$ with
+$\partial_x^2 \varphi + \partial_z^2 \varphi = 0$ on $\Omega$, bounded on $\Omega$, continuous on
+$\overline{\Omega}$ and $C^1$ on $\overline{\Omega} \setminus F$, such that
+$z \mapsto \partial_x \varphi(x, z)$ is integrable on $[0, \eta(x)]$ for every $0 < x < L$. On the
+boundary, let $(\partial_x \varphi, \partial_z \varphi)$ denote the derivative of $\varphi$ within
+$\overline{\Omega} \setminus F$. Assume $\varphi(0, z) = H_1$ for $0 < z < H_1$;
+$\varphi(L, z) = H_2$ for $0 < z < H_2$; $\varphi(L, z) = z$ for $H_2 < z < \eta(L)$;
+$\partial_z \varphi(x, 0) = 0$ for $0 < x < L$ with $(x, 0) \notin F$;
+$\varphi(x, \eta(x)) = \eta(x)$ for $0 < x < L$; and
+$-\eta'(x)\,\partial_x \varphi(x, \eta(x)) + \partial_z \varphi(x, \eta(x)) = 0$ for
+$x \in (0, L) \setminus E$ with $(x, \eta(x)) \notin F$. Then for every $0 < x < L$ the discharge
+$-K \int_0^{\eta(x)} \partial_x \varphi(x, z)\,dz$ equals $K(H_1^2 - H_2^2)/(2L)$.
 
-Sources: J. Dupuit, *Études théoriques et pratiques sur le mouvement des eaux dans les canaux
-découverts et à travers les terrains perméables*, 2nd ed., Dunod, Paris (1863); I. A. Charny,
-*A rigorous derivation of Dupuit's formula for unconfined seepage with seepage surface*,
-Doklady Akademii Nauk SSSR 79 (1951); P. Ya. Polubarinova-Kochina, *Theory of Ground Water
-Movement*, Princeton University Press (1962); J. Bear, *Dynamics of Fluids in Porous Media*,
-American Elsevier (1972). -/
+Sources:
+- I. A. Charny, A rigorous derivation of Dupuit's formula for unconfined seepage with seepage
+  surface, *Doklady Akademii Nauk SSSR* 79 (1951), the note beginning on p. 937, for the exact
+  discharge formula and its independence of the seepage face (not read; unverified).
+- P. Ya. Polubarinova-Kochina, *Theory of Ground Water Movement*, translated by J. M. R. De
+  Wiest, Princeton University Press (1962), Chapter VII, on seepage through a rectangular dam
+  with a seepage face, which presents Dupuit's discharge formula and Charny's proof that it is
+  exact, for the setup and the discharge formula (not read; unverified). -/
 public theorem_wanted charny_exact_dupuit_seepage_discharge
     (K L H₁ H₂ : ℝ) (η : ℝ → ℝ) (φ : ℝ × ℝ → ℝ)
     (corners : Finset (ℝ × ℝ)) (kinks : Finset ℝ)
@@ -129,54 +128,64 @@ public theorem_wanted charny_exact_dupuit_seepage_discharge
 
 /-! ## Theis's confined-aquifer similarity solution -/
 
-/-- **Theis well function.** The exponential integral $W(u) = \int_u^\infty e^{-y} / y\,dy$. -/
-def wellFunction (u : ℝ) : ℝ :=
+-- Theis well function. $W(u) = \int_u^\infty e^{-y} / y\,dy$.
+private def wellFunction (u : ℝ) : ℝ :=
   ∫ y in Ioi u, Real.exp (-y) / y
 
-/-- **Theis similarity variable.** The variable $u = r^2 S / (4 T t)$. -/
-def theisVariable (S T r t : ℝ) : ℝ :=
+-- Theis similarity variable. $u = r^2 S / (4 T t)$.
+private def theisVariable (S T r t : ℝ) : ℝ :=
   r ^ 2 * S / (4 * T * t)
 
-/-- **Theis drawdown.** The drawdown $s(r, t) = Q\, W(r^2 S / (4 T t)) / (4 \pi T)$. -/
-def theisDrawdown (Q S T r t : ℝ) : ℝ :=
+-- Theis drawdown. $s(r, t) = Q\, W(r^2 S / (4 T t)) / (4 \pi T)$.
+private def theisDrawdown (Q S T r t : ℝ) : ℝ :=
   Q / (4 * Real.pi * T) * wellFunction (theisVariable S T r t)
 
-/-- **Radial derivative.** The radial partial derivative $\partial_r s(r, t)$. -/
-def radialDeriv (s : ℝ → ℝ → ℝ) (r t : ℝ) : ℝ :=
+-- Radial derivative $\partial_r s(r, t)$.
+private def radialDeriv (s : ℝ → ℝ → ℝ) (r t : ℝ) : ℝ :=
   deriv (fun ρ => s ρ t) r
 
-/-- **Second radial derivative.** The second radial partial derivative $\partial_r^2 s(r, t)$. -/
-def radialDeriv2 (s : ℝ → ℝ → ℝ) (r t : ℝ) : ℝ :=
+-- Second radial derivative $\partial_r^2 s(r, t)$.
+private def radialDeriv2 (s : ℝ → ℝ → ℝ) (r t : ℝ) : ℝ :=
   deriv (fun ρ => deriv (fun ρ' => s ρ' t) ρ) r
 
-/-- **Time derivative.** The time partial derivative $\partial_t s(r, t)$. -/
-def timeDeriv (s : ℝ → ℝ → ℝ) (r t : ℝ) : ℝ :=
+-- Time derivative $\partial_t s(r, t)$.
+private def timeDeriv (s : ℝ → ℝ → ℝ) (r t : ℝ) : ℝ :=
   deriv (fun τ => s r τ) t
 
-/-- **Radial confined-aquifer equation.** The drawdown $s$ solves
-$S \partial_t s = T (\partial_r^2 s + \frac{1}{r} \partial_r s)$ at every $r > 0$, $t > 0$. -/
-def IsRadialAquiferSolution (S T : ℝ) (s : ℝ → ℝ → ℝ) : Prop :=
+-- Radial confined-aquifer equation.
+-- $S \partial_t s = T (\partial_r^2 s + \frac{1}{r} \partial_r s)$ at every $r > 0$, $t > 0$.
+private def IsRadialAquiferSolution (S T : ℝ) (s : ℝ → ℝ → ℝ) : Prop :=
   ∀ r t : ℝ, 0 < r → 0 < t →
     S * timeDeriv s r t = T * (radialDeriv2 s r t + (1 / r) * radialDeriv s r t)
 
 /-- **Theis's nonequilibrium confined-aquifer similarity solution.**
-For an infinite homogeneous confined aquifer of transmissivity $T > 0$ and storativity $S > 0$,
-pumped at constant rate $Q > 0$ by a well of vanishing radius from $t = 0$:
-1. $s(r, t) = Q W(u)/(4\pi T)$, $u = r^2 S/(4Tt)$, is $C^\infty$ on $r, t > 0$, solves
-   $S \partial_t s = T (\partial_r^2 s + \frac{1}{r} \partial_r s)$, tends to $0$ as $t \to 0^+$
-   (fixed $r > 0$) and as $r \to \infty$ (fixed $t > 0$), and satisfies the well condition
-   $2\pi T r \partial_r s \to -Q$ as $r \to 0^+$;
-2. it is the unique solution of the form $s = F(u)$ with $F \in C^2(0, \infty)$, $F(u) \to 0$ as
-   $u \to \infty$, satisfying the equation and the well condition;
-3. $W(u) = -\gamma - \ln u - \sum_{k \ge 1} (-u)^k / (k\, k!)$ for $u > 0$ (convergent), so
-   $W(u) = -\gamma - \ln u + O(u)$ as $u \to 0^+$, which is the Cooper–Jacob approximation.
+Let $T, S, Q > 0$. Let $W(u) = \int_u^\infty e^{-y}/y\,dy$, $u(r, t) = r^2 S/(4Tt)$ and
+$s(r, t) = \frac{Q}{4\pi T} W(u(r, t))$. Say that a function $\tilde s(r, t)$ solves the radial
+equation if $S\,\partial_t \tilde s = T(\partial_r^2 \tilde s + \frac{1}{r}\partial_r \tilde s)$ at
+every $r > 0$ and $t > 0$. Then:
+1. $s$ is $C^k$ on $\{(r, t) : r > 0,\ t > 0\}$ for every $k \in \mathbb{N}$ and solves the radial
+   equation; $s(r, t) \to 0$ as $t \to 0^+$ for every $r > 0$; $s(r, t) \to 0$ as $r \to \infty$ for
+   every $t > 0$; and $2\pi T r\,\partial_r s(r, t) \to -Q$ as $r \to 0^+$ for every $t > 0$.
+   Moreover, if $F : \mathbb{R} \to \mathbb{R}$ is $C^2$ on $(0, \infty)$, $F(v) \to 0$ as
+   $v \to \infty$, $(r, t) \mapsto F(u(r, t))$ solves the radial equation, and
+   $2\pi T r\,\partial_r F(u(r, t)) \to -Q$ as $r \to 0^+$ for every $t > 0$, then
+   $F(v) = \frac{Q}{4\pi T} W(v)$ for every $v > 0$.
+2. For every $u > 0$ the series $\sum_{k \ge 1} (-u)^k/(k\,k!)$ converges to
+   $-\gamma - \ln u - W(u)$, where $\gamma$ is the Euler–Mascheroni constant. There is a constant
+   $C$ such that $|W(u) - (-\gamma - \ln u)| \le C u$ for every $0 < u \le 1$.
 
-Sources: C. V. Theis, *The relation between the lowering of the piezometric surface and the
-rate and duration of discharge of a well using ground-water storage*, Transactions, American
-Geophysical Union 16 (1935); H. H. Cooper and C. E. Jacob, *A generalized graphical method for
-evaluating formation constants and summarizing well-field history*, Transactions, American
-Geophysical Union 27 (1946); J. Bear, *Dynamics of Fluids in Porous Media*, American Elsevier
-(1972). -/
+Sources:
+- C. V. Theis, The relation between the lowering of the piezometric surface and the rate and
+  duration of discharge of a well using ground-water storage, *Transactions, American Geophysical
+  Union* 16 (1935), no. 2, pp. 519-524,
+  [DOI:10.1029/tr016i002p00519](https://doi.org/10.1029/tr016i002p00519), at the derivation of the
+  drawdown formula with the exponential-integral well function $W(u)$ and the series for $W(u)$, for
+  item 1 and the series in item 2 (not read; unverified).
+- H. H. Cooper and C. E. Jacob, A generalized graphical method for evaluating formation constants
+  and summarizing well-field history, *Transactions, American Geophysical Union* 27 (1946), no.
+  4, pp. 526-534, [DOI:10.1029/tr027i004p00526](https://doi.org/10.1029/tr027i004p00526), at the
+  truncation of the series for $W(u)$ to its logarithmic terms for small $u$, for the last
+  sentence of item 2 (not read; unverified). -/
 public theorem_wanted theis_confined_aquifer_similarity_solution
     (T S Q : ℝ) (hT : 0 < T) (hS : 0 < S) (hQ : 0 < Q) :
     let s := theisDrawdown Q S T
@@ -202,44 +211,35 @@ public theorem_wanted theis_confined_aquifer_similarity_solution
 
 /-! ## Horton–Rogers–Lapwood porous convection threshold -/
 
-/-- **Rayleigh–Darcy number.** The dimensionless number
-$\mathrm{Ra}_D = \rho_0 g \beta_T \Delta T K D / (\mu \kappa_m)$. -/
-def rayleighDarcy (ρ₀ g βT ΔT K D μ κm : ℝ) : ℝ :=
+-- Rayleigh–Darcy number. $\mathrm{Ra}_D = \rho_0 g \beta_T \Delta T K D / (\mu \kappa_m)$.
+private def rayleighDarcy (ρ₀ g βT ΔT K D μ κm : ℝ) : ℝ :=
   ρ₀ * g * βT * ΔT * K * D / (μ * κm)
 
-/-- **Coordinate partial derivative.** The partial derivative $\partial_i f(x) = Df(x)\, e_i$ of
-a field $f : \mathbb{R}^3 \to E$ in the $i$-th coordinate direction (coordinates $x_0 = x$,
-$x_1 = y$, $x_2 = z$, with $z$ vertical). -/
-def partialDeriv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+-- Coordinate partial derivative. $\partial_i f(x) = Df(x)\, e_i$ on $\mathbb{R}^3$, with
+-- coordinates $x_0 = x$, $x_1 = y$, $x_2 = z$ and $z$ vertical.
+private def partialDeriv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : (Fin 3 → ℝ) → E) (i : Fin 3) (x : Fin 3 → ℝ) : E :=
   fderiv ℝ f x (Pi.single i (1 : ℝ))
 
-/-- **Laplacian.** The operator $\Delta f = \sum_i \partial_i^2 f$ on $\mathbb{R}^3$. -/
-def laplacian {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+-- Laplacian. $\Delta f = \sum_i \partial_i^2 f$ on $\mathbb{R}^3$.
+private def laplacian {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : (Fin 3 → ℝ) → E) (x : Fin 3 → ℝ) : E :=
   ∑ i, partialDeriv (partialDeriv f i) i x
 
-/-- **Horizontal Laplacian.** The operator $\Delta_H f = \partial_x^2 f + \partial_y^2 f$. -/
-def horizontalLaplacian {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+-- Horizontal Laplacian. $\Delta_H f = \partial_x^2 f + \partial_y^2 f$.
+private def horizontalLaplacian {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : (Fin 3 → ℝ) → E) (x : Fin 3 → ℝ) : E :=
   partialDeriv (partialDeriv f 0) 0 x + partialDeriv (partialDeriv f 1) 1 x
 
-/-- **Normal-mode field.** The field $c \sin(j\pi z)\, e^{i(kx + ly) + \sigma t}$ with complex
-amplitude $c$, vertical mode number $j$, horizontal wavenumbers $(k, l)$ and complex growth rate
-$\sigma$. -/
-def normalModeField (c : ℂ) (j : ℕ) (k l : ℝ) (σ : ℂ) (x : Fin 3 → ℝ) (t : ℝ) : ℂ :=
+-- Normal-mode field. $c \sin(j\pi z)\, e^{i(kx + ly) + \sigma t}$.
+private def normalModeField (c : ℂ) (j : ℕ) (k l : ℝ) (σ : ℂ) (x : Fin 3 → ℝ) (t : ℝ) : ℂ :=
   c * (Real.sin ((j : ℝ) * Real.pi * x 2) : ℂ) *
     Complex.exp (Complex.I * ((k * x 0 + l * x 1 : ℝ) : ℂ) + σ * (t : ℂ))
 
-/-- **Linearized Horton–Rogers–Lapwood normal mode.** A nontrivial normal mode
-$w = W \sin(j\pi z)\, e^{i(kx+ly)+\sigma t}$,
-$\theta = \Theta \sin(j\pi z)\, e^{i(kx+ly)+\sigma t}$ of the dimensionless Darcy–Boussinesq
-equations linearized about the conduction state, in pressure-eliminated form:
-$\Delta w = \mathrm{Ra}\, \Delta_H \theta$ (curl-curl of Darcy's law
-$u = -\nabla p + \mathrm{Ra}\, \theta e_z$, $\nabla \cdot u = 0$) and
-$\partial_t \theta = w + \Delta \theta$ in $0 < z < 1$; the impermeable isothermal conditions
-$w = \theta = 0$ at $z = 0, 1$ hold by construction. -/
-def IsLinearizedHRLMode (Ra : ℝ) (j : ℕ) (k l : ℝ) (σ W Θ : ℂ) : Prop :=
+-- Linearized Horton–Rogers–Lapwood normal mode. Nontrivial amplitudes $(W, \Theta)$ with
+-- $\Delta w = \mathrm{Ra}\, \Delta_H \theta$ and $\partial_t \theta = w + \Delta \theta$
+-- in $0 < z < 1$.
+private def IsLinearizedHRLMode (Ra : ℝ) (j : ℕ) (k l : ℝ) (σ W Θ : ℂ) : Prop :=
   (W ≠ 0 ∨ Θ ≠ 0) ∧
   ∀ (x : Fin 3 → ℝ) (t : ℝ), 0 < x 2 → x 2 < 1 →
     laplacian (fun y => normalModeField W j k l σ y t) x =
@@ -247,36 +247,30 @@ def IsLinearizedHRLMode (Ra : ℝ) (j : ℕ) (k l : ℝ) (σ W Θ : ℂ) : Prop 
     deriv (fun τ => normalModeField Θ j k l σ x τ) t =
         normalModeField W j k l σ x t + laplacian (fun y => normalModeField Θ j k l σ y t) x
 
-/-- **Normal-mode growth rate.** The growth rate
-$\sigma = \mathrm{Ra}\, a^2 / (j^2\pi^2 + a^2) - (j^2\pi^2 + a^2)$ of the mode with vertical
-number $j$ and horizontal wavenumber $a$. -/
-def hrlGrowthRate (Ra : ℝ) (j : ℕ) (a : ℝ) : ℝ :=
+-- Normal-mode growth rate. $\sigma = \mathrm{Ra}\, a^2 / (j^2\pi^2 + a^2) - (j^2\pi^2 + a^2)$.
+private def hrlGrowthRate (Ra : ℝ) (j : ℕ) (a : ℝ) : ℝ :=
   Ra * a ^ 2 / ((j : ℝ) ^ 2 * Real.pi ^ 2 + a ^ 2) - ((j : ℝ) ^ 2 * Real.pi ^ 2 + a ^ 2)
 
-/-- **Linear stability of the conduction state.** Every normal mode with $j \ge 1$ and horizontal
-wavenumber $a = \sqrt{k^2 + l^2} > 0$ has $\operatorname{Re} \sigma \le 0$. -/
-def IsLinearlyStableConduction (Ra : ℝ) : Prop :=
+-- Linear stability of the conduction state. Every normal mode with $j \ge 1$ and
+-- $k^2 + l^2 > 0$ has $\operatorname{Re} \sigma \le 0$.
+private def IsLinearlyStableConduction (Ra : ℝ) : Prop :=
   ∀ (j : ℕ) (k l : ℝ) (σ W Θ : ℂ), 0 < j → 0 < k ^ 2 + l ^ 2 →
     IsLinearizedHRLMode Ra j k l σ W Θ → σ.re ≤ 0
 
-/-- **Periodicity cell.** The horizontal periodicity cell
-$[0, \ell_0) \times [0, \ell_1) \times (0, 1)$ of the layer. -/
-def periodicCell (ℓ₀ ℓ₁ : ℝ) : Set (Fin 3 → ℝ) :=
+-- Periodicity cell. $[0, \ell_0) \times [0, \ell_1) \times (0, 1)$.
+private def periodicCell (ℓ₀ ℓ₁ : ℝ) : Set (Fin 3 → ℝ) :=
   {x | 0 ≤ x 0 ∧ x 0 < ℓ₀ ∧ 0 ≤ x 1 ∧ x 1 < ℓ₁ ∧ 0 < x 2 ∧ x 2 < 1}
 
-/-- **Thermal energy.** The squared $L^2$ norm $\int_{\mathrm{cell}} \theta^2$ of a temperature
-perturbation over one periodicity cell. -/
-def thermalEnergy (ℓ₀ ℓ₁ : ℝ) (θ : (Fin 3 → ℝ) → ℝ) : ℝ :=
+-- Thermal energy. $\int_{\mathrm{cell}} \theta^2$ over one periodicity cell.
+private def thermalEnergy (ℓ₀ ℓ₁ : ℝ) (θ : (Fin 3 → ℝ) → ℝ) : ℝ :=
   ∫ x in periodicCell ℓ₀ ℓ₁, θ x ^ 2
 
-/-- **Nonlinear Darcy–Boussinesq perturbation.** A classical $C^2$ solution $(u, p, \theta)$,
-horizontally $(\ell_0, \ell_1)$-periodic, of the full nonlinear dimensionless Darcy–Boussinesq
-perturbation equations about the conduction state for $t > 0$ in $0 < z < 1$:
-$u = -\nabla p + \mathrm{Ra}\, \theta e_z$, $\nabla \cdot u = 0$,
-$\partial_t \theta + u \cdot \nabla \theta = w + \Delta \theta$ (with $w = u_z$), with
-impermeable isothermal boundaries $w = \theta = 0$ at $z = 0, 1$. -/
-def IsDarcyBoussinesqPerturbation (Ra ℓ₀ ℓ₁ : ℝ) (u : ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ)
-    (p θ : ℝ → (Fin 3 → ℝ) → ℝ) : Prop :=
+-- Nonlinear Darcy–Boussinesq perturbation. A $C^2$, horizontally periodic solution of
+-- $u = -\nabla p + \mathrm{Ra}\, \theta e_z$, $\nabla \cdot u = 0$,
+-- $\partial_t \theta + u \cdot \nabla \theta = w + \Delta \theta$ for $t > 0$, $0 < z < 1$, with
+-- $w = \theta = 0$ at $z = 0, 1$.
+private def IsDarcyBoussinesqPerturbation (Ra ℓ₀ ℓ₁ : ℝ)
+    (u : ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ) (p θ : ℝ → (Fin 3 → ℝ) → ℝ) : Prop :=
   ContDiff ℝ 2 (fun q : ℝ × (Fin 3 → ℝ) => u q.1 q.2) ∧
   ContDiff ℝ 2 (fun q : ℝ × (Fin 3 → ℝ) => p q.1 q.2) ∧
   ContDiff ℝ 2 (fun q : ℝ × (Fin 3 → ℝ) => θ q.1 q.2) ∧
@@ -292,26 +286,53 @@ def IsDarcyBoussinesqPerturbation (Ra ℓ₀ ℓ₁ : ℝ) (u : ℝ → (Fin 3 �
   (∀ (t : ℝ) (x : Fin 3 → ℝ), 0 ≤ t → (x 2 = 0 ∨ x 2 = 1) → u t x 2 = 0 ∧ θ t x = 0)
 
 /-- **Horton–Rogers–Lapwood porous convection threshold.**
-For a saturated porous layer $0 < z < D$ heated from below under the Darcy–Boussinesq equations,
-with permeability $K$, viscosity $\mu$, reference density $\rho_0$, expansion coefficient $\beta_T$,
-gravity $g$, effective diffusivity $\kappa_m$ and temperature difference $\Delta T$, all positive,
-and $\mathrm{Ra}_D = \rho_0 g \beta_T \Delta T K D / (\mu \kappa_m)$:
-1. every normal mode $\propto \sin(j\pi z)\, e^{i(kx+ly)+\sigma t}$ ($j \ge 1$,
-   $a = \sqrt{k^2 + l^2} > 0$) has the real growth rate
-   $\sigma = \mathrm{Ra}_D a^2/(j^2\pi^2 + a^2) - (j^2\pi^2 + a^2)$, and such a mode exists;
-2. growth rates are real (principle of exchange of stabilities);
-3. the neutral curve is $\mathrm{Ra}_D = (j^2\pi^2 + a^2)^2 / a^2$;
-4. the conduction state is linearly stable iff $\mathrm{Ra}_D \le 4\pi^2$;
-5. at $\mathrm{Ra}_D = 4\pi^2$ the marginal mode is exactly $j = 1$, $a = \pi$;
-6. for $\mathrm{Ra}_D < 4\pi^2$, the energy method gives global nonlinear stability: there is
-   $c > 0$ with $\|\theta(t)\|_{L^2}^2 \le e^{-ct} \|\theta(0)\|_{L^2}^2$ for every classical
-   periodic perturbation.
+Let $\rho_0, g, \beta_T, \Delta T, K, D, \mu, \kappa_m > 0$ and
+$\mathrm{Ra}_D = \rho_0 g \beta_T \Delta T K D/(\mu \kappa_m)$. On $\mathbb{R}^3$ with coordinates
+$(x, y, z)$, let $\Delta$ be the Laplacian and $\Delta_H = \partial_x^2 + \partial_y^2$. For
+$j \in \mathbb{N}$, $k, l \in \mathbb{R}$ and $\sigma, W, \Theta \in \mathbb{C}$, call
+$(j, k, l, \sigma, W, \Theta)$ a normal mode if $(W, \Theta) \ne (0, 0)$ and the fields $w = W e$
+and $\theta = \Theta e$, with $e(x, y, z, t) = \sin(j\pi z)\,e^{i(kx + ly) + \sigma t}$, satisfy
+$\Delta w = \mathrm{Ra}_D\,\Delta_H \theta$ and $\partial_t \theta = w + \Delta \theta$ at every
+point with $0 < z < 1$. Let $\sigma(j, a) = \mathrm{Ra}_D\,a^2/(j^2\pi^2 + a^2) - (j^2\pi^2 + a^2)$,
+and call the conduction state linearly stable if every normal mode with $j \ge 1$ and
+$k^2 + l^2 > 0$ has $\operatorname{Re}\sigma \le 0$. For $\ell_0, \ell_1 > 0$, a periodic
+perturbation is a triple of functions $u(t, x) \in \mathbb{R}^3$, $p(t, x)$ and $\theta(t, x)$ of
+$(t, x) \in \mathbb{R} \times \mathbb{R}^3$, each $C^2$ in $(t, x)$, $\ell_0$-periodic in $x$ and
+$\ell_1$-periodic in $y$, such that $u = -\nabla p + \mathrm{Ra}_D\,\theta e_z$,
+$\nabla \cdot u = 0$ and $\partial_t \theta + u \cdot \nabla \theta = w + \Delta \theta$, where
+$w = u_z$, for $t > 0$ and $0 < z < 1$, and $w = \theta = 0$ at $z = 0$ and $z = 1$ for $t \ge 0$;
+its energy is $E(t) = \int \theta(t, x)^2\,dx$ over the cell
+$[0, \ell_0) \times [0, \ell_1) \times (0, 1)$. Then:
+1. for $j \ge 1$ and $k^2 + l^2 > 0$, every normal mode has $\sigma = \sigma(j, \sqrt{k^2 + l^2})$,
+   and a normal mode with this $\sigma$ exists;
+2. every normal mode with $j \ge 1$ and $k^2 + l^2 > 0$ has $\operatorname{Im}\sigma = 0$;
+3. for $j \ge 1$ and $a > 0$, $\sigma(j, a) = 0$ if and only if
+   $\mathrm{Ra}_D = (j^2\pi^2 + a^2)^2/a^2$;
+4. the conduction state is linearly stable if and only if $\mathrm{Ra}_D \le 4\pi^2$;
+5. if $\mathrm{Ra}_D = 4\pi^2$, then for $j \ge 1$ and $a > 0$, $\sigma(j, a) = 0$ if and only if
+   $j = 1$ and $a = \pi$;
+6. if $\mathrm{Ra}_D < 4\pi^2$, there is $c > 0$ such that for all $\ell_0, \ell_1 > 0$ and every
+   periodic perturbation, $E(t) \le e^{-ct} E(0)$ for every $t \ge 0$.
 
-Sources: C. W. Horton and F. T. Rogers, *Convection currents in a porous medium*, Journal of
-Applied Physics 16 (1945); E. R. Lapwood, *Convection of a fluid in a porous medium*,
-Proceedings of the Cambridge Philosophical Society 44 (1948); D. A. Nield and A. Bejan,
-*Convection in Porous Media*, 5th ed., Springer (2017); B. Straughan, *The Energy Method,
-Stability, and Nonlinear Convection*, 2nd ed., Springer (2004). -/
+Sources:
+- C. W. Horton and F. T. Rogers, Convection currents in a porous medium, *Journal of Applied
+  Physics* 16 (1945), no. 6, pp. 367-370,
+  [DOI:10.1063/1.1707601](https://doi.org/10.1063/1.1707601), at the linear stability analysis of a
+  porous layer heated from below, for the critical value $4\pi^2$ (not read; unverified).
+- E. R. Lapwood, Convection of a fluid in a porous medium, *Proceedings of the Cambridge
+  Philosophical Society* 44 (1948), no. 4, pp. 508-521,
+  [DOI:10.1017/s030500410002452x](https://doi.org/10.1017/s030500410002452x), at the normal-mode
+  analysis with impermeable isothermal boundaries, for the growth rates, the neutral curve and the
+  critical mode $j=1$, $a=\pi$ (not read; unverified).
+- D. A. Nield and A. Bejan, *Convection in Porous Media*, 5th ed., Springer (2017),
+  [DOI:10.1007/978-3-319-49562-0](https://doi.org/10.1007/978-3-319-49562-0), Chapter 6, Internal
+  Natural Convection: Heating from Below, §6.1, the Horton–Rogers–Lapwood problem, for the scaling,
+  the definition of $\mathrm{Ra}_D$ and the linear results (not read; unverified).
+- B. Straughan, *The Energy Method, Stability, and Nonlinear Convection*, 2nd ed., Springer
+  (2004), [DOI:10.1007/978-0-387-21740-6](https://doi.org/10.1007/978-0-387-21740-6), §3.4.1, The
+  Darcy equations, p. 56, for the Darcy–Boussinesq equations, and §4.2.1, The Bénard problem for
+  the Darcy equations, pp. 64-69, for the global nonlinear stability in $L^2$ for
+  $\mathrm{Ra}_D<4\pi^2$ (not read; unverified). -/
 public theorem_wanted horton_rogers_lapwood_porous_convection
     (ρ₀ g βT ΔT K D μ κm : ℝ) (hρ₀ : 0 < ρ₀) (hg : 0 < g) (hβT : 0 < βT) (hΔT : 0 < ΔT)
     (hK : 0 < K) (hD : 0 < D) (hμ : 0 < μ) (hκm : 0 < κm) :

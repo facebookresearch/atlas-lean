@@ -26,20 +26,17 @@ and melt migration:
 
 1. **McKenzie compaction length and magma solitary waves** (McKenzie 1984;
    Scott and Stevenson 1984; Barcilon and Richter 1986): dispersion of linear
-   porosity waves, existence and uniqueness (up to translation) of traveling
-   solitary porosity waves for permeability exponent `n > 1` and amplitude
-   `A > 1`, and the closed-form implicit profile for `n = 3`.
+   porosity waves, existence and uniqueness of solitary porosity waves for
+   permeability exponent `n > 1` and amplitude `A > 1`, and the closed-form
+   implicit profile for `n = 3`.
 2. **Schreinemakers's metamorphic phase-diagram rule** (Schreinemakers
-   1915–1925; Zen 1966; Spear 1993): reaction-space dimension `2`, unique
-   phase-absent univariant reactions, distinct Clapeyron tangent lines,
-   stable/metastable half-curves, and the Morey–Schreinemakers sector-angle
-   bound `< π` around a nondegenerate invariant point of `c` components and
-   `c + 2` phases.
+   1915–1925; Zen 1966): reaction-space dimension `2`, unique phase-absent
+   univariant reactions, non-collinear univariant normals, stable/metastable
+   half-curves, and the divariant sectors between stable half-curves around a
+   nondegenerate invariant point of `c` components and `c + 2` phases.
 -/
 
 set_option autoImplicit false
-
-@[expose] public section
 
 open Filter Set
 
@@ -47,27 +44,15 @@ namespace WantedExt.EarthScience.MagmaDynamicsMetamorphicPhaseRulesWanted
 
 noncomputable section
 
-/-- **McKenzie compaction length.** The characteristic length
-$\delta_c = \sqrt{k_0 (\zeta + 4\eta/3) / \mu}$. -/
-def compactionLength (k₀ ζ η μ : ℝ) : ℝ :=
-  Real.sqrt (k₀ * (ζ + (4 / 3 : ℝ) * η) / μ)
-
-/-- **Percolation velocity.** The characteristic percolation velocity
-$w_0 = k_0 \Delta\rho\, g / (\mu \phi_0)$. -/
-def percolationSpeed (k₀ Δρ g μ φ₀ : ℝ) : ℝ :=
-  k₀ * Δρ * g / (μ * φ₀)
-
-/-- **Solitary-wave potential.** The potential integral
-$V(c, n, f) = \int_1^f \frac{c (s - 1) - (s^n - 1)}{c s^n}\,ds$ governing traveling solitary
-porosity waves $\frac{1}{2} (f')^2 = V(c, n, f)$ of the one-dimensional magma equation. -/
-def magmaWavePotential (c n f : ℝ) : ℝ :=
+-- Solitary-wave potential.
+-- $V(c, n, f) = \int_1^f \frac{c (s - 1) - (s^n - 1)}{c s^n}\,ds$.
+private def magmaWavePotential (c n f : ℝ) : ℝ :=
   ∫ s in (1 : ℝ)..f, (c * (s - 1) - (s ^ n - 1)) / (c * s ^ n)
 
-/-- **Implicit cubic-permeability soliton profile.** The coordinate formula $|\xi| = \Xi_A(f)$
-for the $n = 3$ magma solitary-wave profile with amplitude $A > 1$ and $1 < f \le A$, where
-$\Xi_A(f) = \sqrt{A + 1/2}\, (2 r + \frac{1}{q} \ln \frac{q + r}{q - r})$ with $r = \sqrt{A - f}$
-and $q = \sqrt{A - 1}$. -/
-def magmaSolitonN3Coord (A f : ℝ) : ℝ :=
+-- Implicit cubic-permeability soliton coordinate.
+-- $\Xi_A(f) = \sqrt{A + 1/2}\, (2 r + \frac{1}{q} \ln \frac{q + r}{q - r})$ with
+-- $r = \sqrt{A - f}$ and $q = \sqrt{A - 1}$.
+private def magmaSolitonN3Coord (A f : ℝ) : ℝ :=
   Real.sqrt (A + (1 / 2 : ℝ)) *
     (2 * Real.sqrt (A - f) +
       (1 / Real.sqrt (A - 1)) *
@@ -75,23 +60,41 @@ def magmaSolitonN3Coord (A f : ℝ) : ℝ :=
           (Real.sqrt (A - 1) - Real.sqrt (A - f))))
 
 /-- **McKenzie compaction length and magma solitary waves.**
-For permeability exponent $n > 1$:
-1. A plane-wave perturbation $\psi(z, t) = \cos(\kappa z - \omega t)$ satisfies the linearized magma
-   PDE $\partial_t \psi + n \partial_z \psi - \partial_z^2 \partial_t \psi = 0$ identically in
-   $(z, t)$ if and only if $\omega = n \kappa / (1 + \kappa^2)$.
-2. For every amplitude $A > 1$, there exist a unique wave speed $c > n$ satisfying
-   $\int_1^A (c (s - 1) - (s^n - 1)) / s^n\,ds = 0$ and a unique even $C^2$ traveling wave profile
-   $f : \mathbb{R} \to \mathbb{R}$ with peak $f(0) = A$, range $1 < f(\xi) \le A$, exponential decay
-   $f(\xi) \to 1$ as $|\xi| \to \infty$, and first integral
-   $\frac{1}{2} f'(\xi)^2 = V(c, n, f(\xi))$, where $V$ is the solitary-wave potential.
-3. When $n = 3$, $c = 2A + 1$ and $|\xi| = \Xi_A(f(\xi))$ whenever $1 < f(\xi) < A$, where $\Xi_A$
-   is the implicit cubic-permeability profile.
+The setting is the dimensionless one-dimensional magma equation
+$\partial_t f + \partial_z(f^n) - \partial_z(f^n\,\partial_z\partial_t f) = 0$ for the porosity
+$\phi = \phi_0 f$ with permeability exponent $n$, in which lengths are measured in units of the
+compaction length $\delta_c = \sqrt{k_0(\zeta + 4\eta/3)/\mu}$ and speeds in units of the
+percolation speed $w_0 = k_0\,\Delta\rho\,g/(\mu\phi_0)$. Let $n > 1$ and $A > 1$, and for real $c$
+and $y$ let $V(c, n, y) = \int_1^y \frac{c(s - 1) - (s^n - 1)}{c\,s^n}\,ds$. Then:
+1. For all real $\kappa$ and $\omega$, the function $\psi(z, t) = \cos(\kappa z - \omega t)$
+   satisfies $\partial_t \psi + n\,\partial_z \psi - \partial_z^2 \partial_t \psi = 0$ at every
+   $(z, t) \in \mathbb{R}^2$ if and only if $\omega = n\kappa/(1 + \kappa^2)$.
+2. There is exactly one real $c$ such that $c > n$, $\int_1^A (c(s - 1) - (s^n - 1))/s^n\,ds = 0$,
+   and there is exactly one function $f : \mathbb{R} \to \mathbb{R}$ with the following properties:
+   $f$ is $C^2$; $f(0) = A$; $f(-\xi) = f(\xi)$ and $1 < f(\xi) \le A$ for every $\xi$; there are
+   $\alpha > 0$ and $C > 0$ with $|f(\xi) - 1| \le C e^{-\alpha|\xi|}$ for every $\xi$;
+   $\frac{1}{2} f'(\xi)^2 = V(c, n, f(\xi))$ for every $\xi$; and $c$ and $f$ satisfy item 3.
+3. If $n = 3$, then $c = 2A + 1$, and $|\xi| = \Xi_A(f(\xi))$ for every $\xi$ with $1 < f(\xi) < A$,
+   where $\Xi_A(y) = \sqrt{A + 1/2}\,\bigl(2r + \frac{1}{q}\ln\frac{q + r}{q - r}\bigr)$ with
+   $r = \sqrt{A - y}$ and $q = \sqrt{A - 1}$.
 
-Sources: D. McKenzie, *The generation and compaction of partially molten rock*,
-Journal of Petrology 25 (1984); D. R. Scott and D. J. Stevenson, *Magma
-solitons*, Geophysical Research Letters 11 (1984); V. Barcilon and F. M.
-Richter, *Nonlinear waves in compacting media*, Journal of Fluid Mechanics 164
-(1986). -/
+Sources:
+- D. McKenzie, The generation and compaction of partially molten rock, *Journal of Petrology* 25
+  (1984), no. 3, pp. 713-765,
+  [DOI:10.1093/petrology/25.3.713](https://doi.org/10.1093/petrology/25.3.713), at the sections that
+  derive the equations of melt percolation through a compacting matrix and define the compaction
+  length, for the compaction length and the percolation speed in the preamble (not read;
+  unverified).
+- D. R. Scott and D. J. Stevenson, Magma solitons, *Geophysical Research Letters* 11 (1984), no. 11,
+  pp. 1161-1164, [DOI:10.1029/gl011i011p01161](https://doi.org/10.1029/gl011i011p01161), at the
+  derivation of the dimensionless one-dimensional magma equation and of its solitary-wave solutions,
+  including the closed form for $n=3$, for the magma equation and items 2 and 3 (not read;
+  unverified).
+- V. Barcilon and F. M. Richter, Nonlinear waves in compacting media, *Journal of Fluid
+  Mechanics* 164 (1986), pp. 429-448,
+  [DOI:10.1017/s0022112086002628](https://doi.org/10.1017/s0022112086002628), at the linear
+  dispersion analysis of the magma equation and the construction of its solitary waves for
+  general $n$, for items 1 and 2 (not read; unverified). -/
 public theorem_wanted mckenzie_magma_compaction_solitary_waves
     (n A : ℝ) (hn : 1 < n) (hA : 1 < A) :
     (∀ κ ω : ℝ,
@@ -114,10 +117,10 @@ public theorem_wanted mckenzie_magma_compaction_solitary_waves
           c = 2 * A + 1 ∧
           ∀ ξ : ℝ, 1 < f ξ → f ξ < A → |ξ| = magmaSolitonN3Coord A (f ξ)))
 
-/-- **Stoichiometric reaction space.** The space
-$\mathcal{R} = \{\nu \in \mathbb{R}^{c+2} : \sum_k \nu_k x_k = 0\}$ for $c + 2$ phases of fixed
-compositions $x_k \in \mathbb{R}^c$. -/
-def reactionSpace {c : ℕ} (x : Fin (c + 2) → Fin c → ℝ) :
+-- Stoichiometric reaction space.
+-- $\mathcal{R} = \{\nu \in \mathbb{R}^{c+2} : \sum_k \nu_k x_k = 0\}$ for $c + 2$ phases of fixed
+-- compositions $x_k \in \mathbb{R}^c$.
+private def reactionSpace {c : ℕ} (x : Fin (c + 2) → Fin c → ℝ) :
     Submodule ℝ (Fin (c + 2) → ℝ) where
   carrier := {ν | ∀ j : Fin c, ∑ k : Fin (c + 2), ν k * x k j = 0}
   add_mem' := by
@@ -130,23 +133,18 @@ def reactionSpace {c : ℕ} (x : Fin (c + 2) → Fin c → ℝ) :
     intro a u hu j
     simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum, hu j, mul_zero]
 
-/-- **Molar volume.** The pressure derivative of the molar Gibbs energy $G_k(P, T)$, giving the
-molar volume $V_k(P, T) = \partial_P G_k(P, T)$. -/
-noncomputable def molarVolume (G : ℝ × ℝ → ℝ) (P T : ℝ) : ℝ :=
+-- Molar volume. $V_k(P, T) = \partial_P G_k(P, T)$.
+private noncomputable def molarVolume (G : ℝ × ℝ → ℝ) (P T : ℝ) : ℝ :=
   deriv (fun p => G (p, T)) P
 
-/-- **Molar entropy.** The negative temperature derivative of the molar Gibbs energy $G_k(P, T)$,
-giving the molar entropy $S_k(P, T) = -\partial_T G_k(P, T)$. -/
-noncomputable def molarEntropy (G : ℝ × ℝ → ℝ) (P T : ℝ) : ℝ :=
+-- Molar entropy. $S_k(P, T) = -\partial_T G_k(P, T)$.
+private noncomputable def molarEntropy (G : ℝ × ℝ → ℝ) (P T : ℝ) : ℝ :=
   -deriv (fun t => G (P, t)) T
 
-/-- **Schreinemakers system.** Thermodynamic nondegeneracy and invariant-point hypotheses for a
-$c$-component, $(c + 2)$-phase Schreinemakers bundle at $(P_0, T_0)$, with $c \ge 1$ and $C^2$
-molar Gibbs energies $G_k$: all $c + 2$ phases coexist at $(P_0, T_0)$, that is
-$G_k(P_0, T_0) = \lambda \cdot x_k$ for one chemical-potential vector $\lambda \in \mathbb{R}^c$;
-(N1) any $c$ of the compositions $x_k$ are linearly independent; and (N2) no nonzero reaction
-$\nu \in \mathcal{R}$ has $\Delta V = \Delta S = 0$ at $(P_0, T_0)$. -/
-structure SchreinemakersSystem (c : ℕ) where
+-- Schreinemakers system. A $c$-component, $(c + 2)$-phase bundle with $c \ge 1$, $C^2$ molar
+-- Gibbs energies, all phases coexisting at $(P_0, T_0)$, (N1) any $c$ compositions linearly
+-- independent, and (N2) no nonzero reaction with $\Delta V = \Delta S = 0$ at $(P_0, T_0)$.
+private structure SchreinemakersSystem (c : ℕ) where
   hc : 1 ≤ c
   comp : Fin (c + 2) → Fin c → ℝ
   gibbs : Fin (c + 2) → ℝ × ℝ → ℝ
@@ -162,11 +160,10 @@ structure SchreinemakersSystem (c : ℕ) where
      ∑ k : Fin (c + 2), ν k * molarEntropy (gibbs k) P₀ T₀ = 0) →
     ν = 0
 
-/-- **Stable divariant assemblage.** The $c$-phase divariant assemblage omitting phases $i$ and
-$j$ is stable at $(P, T)$: some chemical-potential vector $\mu \in \mathbb{R}^c$ matches the $c$
-present phases, $G_k = \mu \cdot x_k$, while both absent phases have strictly higher molar Gibbs
-energy, $G_i > \mu \cdot x_i$ and $G_j > \mu \cdot x_j$. -/
-def IsDivariantStable {c : ℕ} (sys : SchreinemakersSystem c)
+-- Stable divariant assemblage. The $c$-phase assemblage omitting phases $i$ and $j$ is stable
+-- at $p$: some $\mu$ has $G_k(p) = \mu \cdot x_k$ for $k \ne i, j$, while $G_i(p) > \mu \cdot x_i$
+-- and $G_j(p) > \mu \cdot x_j$.
+private def IsDivariantStable {c : ℕ} (sys : SchreinemakersSystem c)
     (i j : Fin (c + 2)) (p : ℝ × ℝ) : Prop :=
   ∃ μ : Fin c → ℝ,
     (∀ k : Fin (c + 2), k ≠ i → k ≠ j →
@@ -175,30 +172,47 @@ def IsDivariantStable {c : ℕ} (sys : SchreinemakersSystem c)
     sys.gibbs j p > ∑ m : Fin c, μ m * sys.comp j m
 
 /-- **Schreinemakers's metamorphic phase-diagram rule.**
-Around a nondegenerate invariant point $(P_0, T_0)$ of a $c$-component, $(c + 2)$-phase system
-satisfying (N1) and (N2):
-1. The reaction space $\mathcal{R}$ has dimension $2$.
-2. For each absent phase $i$, there is a reaction $\nu^{(i)} \in \mathcal{R}$ with $\nu^{(i)}_i = 0$
-   and $\nu^{(i)}_k \ne 0$ for all $k \ne i$, unique up to nonzero real scaling.
-3. The normal vectors $(\Delta V^{(i)}, -\Delta S^{(i)})$ of the $c + 2$ univariant curves
-   $\Delta G^{(i)}(P, T) = 0$ at $(P_0, T_0)$ are pairwise non-collinear (giving pairwise distinct
-   Clapeyron lines $dP/dT = \Delta S^{(i)}/\Delta V^{(i)}$ when $\Delta V^{(i)} \ne 0$).
-4. Each univariant curve $(i)$ has a $C^2$ local parameterization $\gamma_i$ through $(P_0, T_0)$
-   with nonzero tangent ray $u_i = \gamma_i'(0)$ whose positive half ($t > 0$) is stable
-   ($G_i > \mu \cdot x_i$) and negative half ($t < 0$) is metastable ($G_i < \mu \cdot x_i$).
-5. For every pair $i \ne j$, the stable rays $u_i$ and $u_j$ are linearly independent (spanning an
-   angle strictly less than $\pi$, the Morey–Schreinemakers rule), every ray strictly inside the
-   positive cone $\{a u_i + b u_j : a > 0,\ b > 0\}$ enters the stable divariant field of the
-   assemblage omitting $i$ and $j$, and every ray outside the closed positive cone leaves it for
-   small positive step size.
+Let $c \ge 1$, and consider $c + 2$ phases $k$ with compositions $x_k \in \mathbb{R}^c$ and molar
+Gibbs energies $G_k : \mathbb{R}^2 \to \mathbb{R}$ of $(P, T)$, each $C^2$. Write
+$V_k = \partial_P G_k$ and $S_k = -\partial_T G_k$, let
+$\mathcal{R} = \{\nu \in \mathbb{R}^{c+2} : \sum_k \nu_k x_k = 0\}$ be the reaction space, and for
+$\nu \in \mathcal{R}$ put $\Delta V(\nu) = \sum_k \nu_k V_k(P_0, T_0)$ and
+$\Delta S(\nu) = \sum_k \nu_k S_k(P_0, T_0)$. Assume that all phases coexist at $(P_0, T_0)$, that
+is, $G_k(P_0, T_0) = \lambda \cdot x_k$ for every $k$ and one $\lambda \in \mathbb{R}^c$; that (N1)
+any $c$ of the $x_k$ are linearly independent; and that (N2) the only $\nu \in \mathcal{R}$ with
+$\Delta V(\nu) = \Delta S(\nu) = 0$ is $\nu = 0$. For phases $i \ne j$ and $p \in \mathbb{R}^2$,
+call the assemblage without $i$ and $j$ stable at $p$ if some $\mu \in \mathbb{R}^c$ has
+$G_k(p) = \mu \cdot x_k$ for every $k \ne i, j$, $G_i(p) > \mu \cdot x_i$ and
+$G_j(p) > \mu \cdot x_j$. Then:
+1. $\mathcal{R}$ has dimension $2$. For each $i$ there is $\nu \in \mathcal{R}$ with $\nu_i = 0$ and
+   $\nu_k \ne 0$ for every $k \ne i$, and every $\nu' \in \mathcal{R}$ with $\nu'_i = 0$ is a real
+   multiple of $\nu$. For $i \ne j$ and nonzero $\nu^{(i)}, \nu^{(j)} \in \mathcal{R}$ with
+   $\nu^{(i)}_i = 0$ and $\nu^{(j)}_j = 0$,
+   $\Delta V(\nu^{(i)})\,\Delta S(\nu^{(j)}) - \Delta S(\nu^{(i)})\,\Delta V(\nu^{(j)}) \ne 0$.
+2. There are $\varepsilon > 0$, curves $\gamma_k : \mathbb{R} \to \mathbb{R}^2$ and vectors
+   $u_k \in \mathbb{R}^2$ such that, for every $i$: $\gamma_i$ is $C^2$ on
+   $(-\varepsilon, \varepsilon)$; $\gamma_i(0) = (P_0, T_0)$; $u_i = \gamma_i'(0) \ne 0$; for
+   $0 < t < \varepsilon$ some $\mu \in \mathbb{R}^c$ has $G_k(\gamma_i(t)) = \mu \cdot x_k$ for
+   every $k \ne i$ and $G_i(\gamma_i(t)) > \mu \cdot x_i$; and for $-\varepsilon < t < 0$ some
+   $\mu \in \mathbb{R}^c$ has $G_k(\gamma_i(t)) = \mu \cdot x_k$ for every $k \ne i$ and
+   $G_i(\gamma_i(t)) < \mu \cdot x_i$.
+3. The $\varepsilon$, $\gamma_k$ and $u_k$ of item 2 can be chosen so that, in addition, for all
+   $i \ne j$: $u_i$ and $u_j$ are linearly independent; for all $a, b > 0$ there is $\delta > 0$
+   such that the assemblage without $i$ and $j$ is stable at $(P_0, T_0) + t(a u_i + b u_j)$ for
+   every $0 < t < \delta$; and for every $w \in \mathbb{R}^2$ that is not $a u_i + b u_j$ with
+   $a, b \ge 0$ there is $\delta > 0$ such that it is not stable at $(P_0, T_0) + t w$ for any
+   $0 < t < \delta$.
 
-Sources: F. A. H. Schreinemakers, *In-, mono- and divariant equilibria*,
-Proceedings of the Koninklijke Akademie van Wetenschappen te Amsterdam
-(1915–1925); E-an Zen, *Construction of Pressure-Temperature Diagrams for
-Multicomponent Systems After the Method of Schreinemakers: A Geometric
-Approach*, U.S. Geological Survey Bulletin 1225 (1966); F. S. Spear,
-*Metamorphic Phase Equilibria and Pressure-Temperature-Time Paths*,
-Mineralogical Society of America (1993). -/
+Sources:
+- F. A. H. Schreinemakers, In-, mono- and divariant equilibria. I, *Proceedings of the Section of
+  Sciences, Koninklijke Akademie van Wetenschappen te Amsterdam* 18 (1915), the paper beginning on
+  p. 116, the first of the series (1915-1925), for the arrangement of the univariant curves and
+  divariant fields about an invariant point of $c+2$ phases in items 1-3 (not read; unverified).
+- E-an Zen, Construction of Pressure-Temperature Diagrams for Multicomponent Systems After the
+  Method of Schreinemakers: A Geometric Approach, U.S. Geological Survey Bulletin 1225 (1966),
+  [DOI:10.3133/b1225](https://doi.org/10.3133/b1225), at the statement of Schreinemakers's rules
+  and of the Morey–Schreinemakers rule that no divariant field about an invariant point spans
+  more than $180^\circ$, for items 1-3 (not read; unverified). -/
 public theorem_wanted schreinemakers_metamorphic_phase_diagram_rule
     {c : ℕ} (sys : SchreinemakersSystem c) :
     Module.finrank ℝ (reactionSpace sys.comp) = 2 ∧
