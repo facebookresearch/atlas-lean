@@ -373,6 +373,16 @@ private theorem sInf_image_gt_eq {K : Set ℝ} {μ : ℕ} {ρ : ℝ} {u : ℕ}
 
 
 
+/-- If `s` maps the ordinals below `ω ^ ω` onto a layer of the self-similar compact set `K`,
+then the block infima of `s` over any set of block indices below `ω ^ ω` are bounded
+below. -/
+private theorem bddBelow_blockInf_image {K : Set ℝ} {μ : ℕ} {ρ : ℝ} {u : ℕ}
+    {s : Ordinal.{0} → ℝ} (hK : IsSelfSimilarCompactSet K μ ρ)
+    (hsK : s '' Set.Iio (ω ^ ω) = selfSimilarLayer K u) {S : Set Ordinal.{0}}
+    (hS : S ⊆ Set.Iio (ω ^ ω)) : BddBelow (blockInf s '' S) := ⟨0, by
+  rintro _ ⟨α, hα, rfl⟩
+  exact le_blockInf (fun n => s_nonneg hK hsK (block_lt (hS hα) n))⟩
+
 /-- The supremum of the indices of layer points above a derived point is a
 multiple of `ω`, and the point is the infimum of the block infima below it. -/
 private theorem gamma_form {K : Set ℝ} {μ : ℕ} {ρ : ℝ} {u : ℕ}
@@ -527,10 +537,8 @@ private theorem gamma_form {K : Set ℝ} {μ : ℕ} {ρ : ℝ} {u : ℕ}
             exact hlt
         obtain ⟨α, hαq, hβα⟩ := hdiv
         have hαlt : α < ω ^ ω := lt_of_lt_of_le hαq hqle
-        have hbddBlock : BddBelow (blockInf s '' Set.Iio q) := ⟨0, by
-          rintro _ ⟨α', hα', rfl⟩
-          exact le_blockInf (fun n => s_nonneg hK hsK
-            (block_lt (lt_of_lt_of_le (Set.mem_Iio.mp hα') hqle) n))⟩
+        have hbddBlock : BddBelow (blockInf s '' Set.Iio q) :=
+          bddBelow_blockInf_image hK hsK (Set.Iio_subset_Iio hqle)
         have hLle : blockInf s α ≤ s β := by
           rw [blockInf_eq_sInf_Iio hK hs hsK hαlt]
           exact csInf_le ⟨0, by
@@ -586,10 +594,7 @@ private theorem sInf_block_Iic {K : Set ℝ} {μ : ℕ} {ρ : ℝ} {u : ℕ}
     (hsK : s '' Set.Iio (ω ^ ω) = selfSimilarLayer K u) {δ : Ordinal.{0}}
     (hδ : δ < ω ^ ω) : sInf (blockInf s '' Set.Iic δ) = blockInf s δ := by
   apply le_antisymm
-  · exact csInf_le ⟨0, by
-      rintro _ ⟨α, hα, rfl⟩
-      exact le_blockInf (fun n => s_nonneg hK hsK
-        (block_lt (lt_of_le_of_lt (Set.mem_Iic.mp hα) hδ) n))⟩
+  · exact csInf_le (bddBelow_blockInf_image hK hsK (Set.Iic_subset_Iio.mpr hδ))
       (Set.mem_image_of_mem _ (Set.mem_Iic.mpr le_rfl))
   · apply le_csInf ⟨blockInf s δ, Set.mem_image_of_mem _ (Set.mem_Iic.mpr le_rfl)⟩
     rintro _ ⟨α, hα, rfl⟩
@@ -617,10 +622,8 @@ private theorem mem_derivedSet_of_isSuccLimit {K : Set ℝ} {μ : ℕ} {ρ : ℝ
   obtain ⟨α, hαmem, rfl⟩ := hymem
   have hαq : α < q := Set.mem_Iio.mp hαmem
   have hαlt : α < ω ^ ω := lt_of_lt_of_le hαq hqle
-  have hbddBlock : BddBelow (blockInf s '' Set.Iio q) := ⟨0, by
-    rintro _ ⟨α', hα', rfl⟩
-    exact le_blockInf (fun n => s_nonneg hK hsK
-      (block_lt (lt_of_lt_of_le (Set.mem_Iio.mp hα') hqle) n))⟩
+  have hbddBlock : BddBelow (blockInf s '' Set.Iio q) :=
+    bddBelow_blockInf_image hK hsK (Set.Iio_subset_Iio hqle)
   have hzle : z ≤ blockInf s α := by
     rw [hz]
     exact csInf_le hbddBlock (Set.mem_image_of_mem _ (Set.mem_Iio.mpr hαq))
@@ -686,18 +689,12 @@ private theorem gap {K : Set ℝ} {μ : ℕ} {ρ : ℝ} {u : ℕ}
   have hqα : q ≤ α := by
     by_contra hltq
     have hαq : α < q := not_le.mp hltq
-    have hbddBlock : BddBelow (blockInf s '' Set.Iio q) := ⟨0, by
-      rintro _ ⟨α', hα', rfl⟩
-      exact le_blockInf (fun n => s_nonneg hK hsK
-        (block_lt (lt_of_lt_of_le (Set.mem_Iio.mp hα') hqle) n))⟩
+    have hbddBlock : BddBelow (blockInf s '' Set.Iio q) :=
+      bddBelow_blockInf_image hK hsK (Set.Iio_subset_Iio hqle)
     have : z ≤ blockInf s α := by
       rw [hz]
       exact csInf_le hbddBlock (Set.mem_image_of_mem _ (Set.mem_Iio.mpr hαq))
     exact absurd this (not_le_of_gt hlt)
-  have hbddBlock : BddBelow (blockInf s '' Set.Iio q) := ⟨0, by
-    rintro _ ⟨α', hα', rfl⟩
-    exact le_blockInf (fun n => s_nonneg hK hsK
-      (block_lt (lt_of_lt_of_le (Set.mem_Iio.mp hα') hqle) n))⟩
   have hge : s (ω * α) ≤ z := by
     rw [hz]
     apply le_csInf ⟨blockInf s 0, Set.mem_image_of_mem _ (Set.mem_Iio.mpr
@@ -743,6 +740,20 @@ private theorem blockInf_not_mem_derivedSet {K : Set ℝ} {μ : ℕ} {ρ : ℝ} 
     (ε := s (ω * α) - blockInf s α) hpos
   exact gap hK hs hsK hα hwB (by linarith) (by linarith)
 
+/-- Two functions that are strictly decreasing on the ordinals below `o` and have the same
+image of `Set.Iio o` agree at every ordinal below `o`. -/
+private theorem eq_of_strictAntiOn_image_eq {f g : Ordinal.{0} → ℝ} {o : Ordinal.{0}}
+    (hf : StrictAntiOn f (Set.Iio o)) (hg : StrictAntiOn g (Set.Iio o))
+    (h : f '' Set.Iio o = g '' Set.Iio o) {a : Ordinal.{0}} (ha : a < o) : f a = g a := by
+  let A : Set.Iio o → ℝᵒᵈ := fun b => OrderDual.toDual (f b)
+  let B : Set.Iio o → ℝᵒᵈ := fun b => OrderDual.toDual (g b)
+  have hA : StrictMono A := fun b c hbc => hf b.2 c.2 hbc
+  have hB : StrictMono B := fun b c hbc => hg b.2 c.2 hbc
+  have hrange : Set.range A = Set.range B := by
+    have h' := congrArg (Set.image OrderDual.toDual) h
+    rw [image_image, image_image] at h'
+    simpa only [image_eq_range, A, B] using h'
+  exact congrArg OrderDual.ofDual (congrFun ((hA.range_inj_of_wellFoundedLT hB).mp hrange) ⟨a, ha⟩)
 
 
 
@@ -800,34 +811,10 @@ public theorem isSelfSimilarCompactSet_layer_enum_tendsto {K : Set ℝ} {μ : �
       obtain ⟨hy1, hy2⟩ := hmemB y hy
       obtain ⟨β, hβ, hβeq⟩ := exists_block_eq hK (ht u) (htK u) hy1 hy2
       exact ⟨β, hβ, hβeq.symm⟩
-  have hEq : blockInf (t u) α = t (u + 1) α := by
-    let A' : Set.Iio (ω ^ ω : Ordinal.{0}) → ℝᵒᵈ :=
-      fun a => OrderDual.toDual (blockInf (t u) a)
-    let B' : Set.Iio (ω ^ ω : Ordinal.{0}) → ℝᵒᵈ :=
-      fun a => OrderDual.toDual (t (u + 1) a)
-    have hA : StrictMono A' := fun a b hab =>
-      blockInf_strictAnti hK (ht u) (htK u) a.2 b.2 hab
-    have hB : StrictMono B' := fun a b hab => ht (u + 1) a.2 b.2 hab
-    have hrange : Set.range A' = Set.range B' := by
-      ext y
-      constructor
-      · rintro ⟨a, rfl⟩
-        have hmem : blockInf (t u) a ∈ selfSimilarLayer K (u + 1) := hLmem a a.2
-        rw [← htK (u + 1)] at hmem
-        obtain ⟨γ, hγ, hγeq⟩ := hmem
-        exact ⟨⟨γ, hγ⟩, congrArg OrderDual.toDual hγeq⟩
-      · rintro ⟨a, rfl⟩
-        have hmem : t (u + 1) a ∈ selfSimilarLayer K (u + 1) := by
-          rw [← htK (u + 1)]
-          exact ⟨a, a.2, rfl⟩
-        rw [← hrange1] at hmem
-        obtain ⟨γ, hγ, hγeq⟩ := hmem
-        exact ⟨⟨γ, hγ⟩, congrArg OrderDual.toDual hγeq⟩
-    have hcongr := congrFun ((hA.range_inj_of_wellFoundedLT hB).mp hrange) ⟨α, hα⟩
-    have h3 := congrArg OrderDual.ofDual hcongr
-    change OrderDual.ofDual (OrderDual.toDual (blockInf (t u) α)) =
-      OrderDual.ofDual (OrderDual.toDual (t (u + 1) α)) at h3
-    simpa using h3
+  have hEq : blockInf (t u) α = t (u + 1) α :=
+    eq_of_strictAntiOn_image_eq
+      (fun a ha b hb hab => blockInf_strictAnti hK (ht u) (htK u) ha hb hab) (ht (u + 1))
+      (by rw [hrange1, htK (u + 1)]) hα
   rw [← hEq]
   exact block_tendsto hK (ht u) (htK u) hα
 
@@ -870,19 +857,9 @@ public theorem isSelfSimilarCompactSet_layer_enum_tendsto_last {K : Set ℝ} {μ
     simpa only [pow_one, one_mul, zero_add] using hK.layer_image_mul_pow 0 1
   have himage : (fun a => ρ * t μ a) '' Set.Iio (ω ^ ω) = t 0 '' Set.Iio (ω ^ ω) := by
     rw [← image_image, htK μ, hscale, htK 0]
-  let A : Set.Iio (ω ^ ω : Ordinal.{0}) → ℝᵒᵈ := fun a => OrderDual.toDual (ρ * t μ a)
-  let B : Set.Iio (ω ^ ω : Ordinal.{0}) → ℝᵒᵈ := fun a => OrderDual.toDual (t 0 a)
-  have hA : StrictMono A := by
-    intro a b hab
-    change ρ * t μ b < ρ * t μ a
-    exact mul_lt_mul_of_pos_left (ht μ a.2 b.2 hab) hρ
-  have hB : StrictMono B := fun a b hab => ht 0 a.2 b.2 hab
-  have hrange : Set.range A = Set.range B := by
-    have h := congrArg (Set.image OrderDual.toDual) himage
-    rw [image_image, image_image] at h
-    simpa only [image_eq_range, A, B] using h
   have heq : ρ * t μ α = t 0 α :=
-    congrArg OrderDual.ofDual (congrFun ((hA.range_inj_of_wellFoundedLT hB).mp hrange) ⟨α, hα⟩)
+    eq_of_strictAntiOn_image_eq (f := fun a => ρ * t μ a)
+      (fun a ha b hb hab => mul_lt_mul_of_pos_left (ht μ ha hb hab) hρ) (ht 0) himage hα
   have hvalue : t μ α = t 0 α / ρ := (eq_div_iff hρ.ne').mpr (by simpa [mul_comm] using heq)
   simpa only [Nat.sub_add_cancel (Nat.succ_le_of_lt hμ), hvalue] using
     isSelfSimilarCompactSet_layer_enum_tendsto hK ht htK (μ - 1) hα

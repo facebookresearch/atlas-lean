@@ -18,6 +18,7 @@ import MathlibExt.Logic.ActionLogicOmegaCut
 ## Main results
 
 * `MathlibExt.ActionLogic.complete`: semantic validity implies derivability.
+* `MathlibExt.ActionLogic.act_subset_omega`: every sequent derivable in ACT is derivable in ACTω.
 
 Source: S. Kuznetsov, “Action Logic is Undecidable” (doi:10.1145/3445810). Page references are to
 the [author's version](https://arxiv.org/abs/1912.11273v1).
@@ -692,5 +693,14 @@ public theorem complete {s : System} {Γ : List (Formula V s.hasStar)} {a} :
   have j := h (Alg V s) (algStar s) (alg_model s) (fun x => cls (.var x))
   rw [context_cls, eval_cls] at j
   simpa using cut_admissible (Γ := []) (Δ := []) (prod_derives Γ) j
+
+/-- **Syntactic inclusion of ACT in ACTω.** For every sequent in their common language, if
+`Γ ⊢ a` is derivable in ACT, then the same sequent is derivable in ACTω. This direction follows
+from ACT soundness, restriction to star-continuous action lattices, and ACTω completeness;
+it does not assert the converse. Kuznetsov, “Action Logic is Undecidable”, §1.1, p. 3 (model
+classes), and §1.2, p. 5 (soundness and completeness). -/
+public theorem act_subset_omega {Γ : List (Formula V true)} {a} :
+    Derives .act Γ a → Derives .omega Γ a :=
+  fun d => complete (Valid.omega_of_act (Derives.sound d))
 
 end MathlibExt.ActionLogic

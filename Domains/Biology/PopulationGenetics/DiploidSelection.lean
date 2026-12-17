@@ -137,14 +137,30 @@ private lemma sum_mul_marginalFitness (p : ι → ℝ) (w : ι → ι → ℝ) :
   rw [he, hs]
   ring
 
+/-- Over a finite allele set, marginal fitnesses are nonnegative for nonnegative genotype
+fitnesses `w` and nonnegative frequencies `q`. -/
+private lemma marginalFitness_nonneg {q : ι → ℝ} {w : ι → ι → ℝ} (hw0 : ∀ i j, 0 ≤ w i j)
+    (hq : ∀ i, 0 ≤ q i) (i : ι) : 0 ≤ marginalFitness q w i :=
+  Finset.sum_nonneg fun j _ =>
+    mul_nonneg (div_nonneg (add_nonneg (hw0 i j) (hw0 j i)) zero_le_two) (hq j)
+
 /-- Alleles absent before selection stay absent, and selected frequencies are nonnegative. -/
 private lemma diploidSelect_facts {p : ι → ℝ} {w : ι → ι → ℝ} (hp0 : ∀ i, 0 ≤ p i)
     (hw0 : ∀ i j, 0 ≤ w i j) (hpos : 0 < diploidMeanFitness p w) :
     (∀ i, 0 ≤ diploidSelect p w i) ∧ (∀ i, p i = 0 → diploidSelect p w i = 0) ∧
       ∑ i, diploidSelect p w i = 1 := by
-  refine ⟨fun i => div_nonneg (mul_nonneg (hp0 i) (Finset.sum_nonneg fun j _ =>
-    mul_nonneg (div_nonneg (add_nonneg (hw0 i j) (hw0 j i)) zero_le_two) (hp0 j))) hpos.le,
+  refine ⟨fun i => div_nonneg (mul_nonneg (hp0 i) (marginalFitness_nonneg hw0 hp0 i)) hpos.le,
     fun i hi => by simp [diploidSelect, hi], sum_diploidSelect hpos.ne'⟩
+
+/-- Over a finite allele set, for nonnegative genotype fitnesses `w` and nonnegative
+frequencies `q`, the marginal fitness of allele `i` is positive as soon as some allele `j` has
+positive frequency `q j` and positive symmetrized fitness `(w i j + w j i) / 2` with `i`. -/
+private lemma marginalFitness_pos {q : ι → ℝ} {w : ι → ι → ℝ} (hw0 : ∀ i j, 0 ≤ w i j)
+    (hq : ∀ k, 0 ≤ q k) {i j : ι} (hij : 0 < (w i j + w j i) / 2) (hqj : 0 < q j) :
+    0 < marginalFitness q w i :=
+  Finset.sum_pos' (f := fun k => (w i k + w k i) / 2 * q k)
+    (fun k _ => mul_nonneg (div_nonneg (add_nonneg (hw0 i k) (hw0 k i)) zero_le_two) (hq k))
+    ⟨j, Finset.mem_univ j, mul_pos hij hqj⟩
 
 /-- Mean fitness stays positive after one generation of diploid viability selection (for
 nonnegative frequencies and fitnesses; normalization is not needed). -/
@@ -153,9 +169,6 @@ theorem diploidMeanFitness_diploidSelect_pos {p : ι → ℝ} {w : ι → ι →
     (hpos : 0 < diploidMeanFitness p w) :
     0 < diploidMeanFitness (diploidSelect p w) w := by
   obtain ⟨hs0, -, -⟩ := diploidSelect_facts hp0 hw0 hpos
-  have hm0 : ∀ q : ι → ℝ, (∀ i, 0 ≤ q i) → ∀ i, 0 ≤ marginalFitness q w i := fun q hq i =>
-    Finset.sum_nonneg fun j _ =>
-      mul_nonneg (div_nonneg (add_nonneg (hw0 i j) (hw0 j i)) zero_le_two) (hq j)
   rw [← sum_mul_marginalFitness]
   have hpos' := hpos
   rw [← sum_mul_marginalFitness] at hpos'
@@ -165,29 +178,20 @@ theorem diploidMeanFitness_diploidSelect_pos {p : ι → ℝ} {w : ι → ι →
   obtain ⟨i, -, hi⟩ := Finset.exists_lt_of_sum_lt (f := fun _ => (0 : ℝ))
     (s := Finset.univ) (g := fun i => p i * marginalFitness p w i)
     (by rw [Finset.sum_const_zero]; exact hpos')
-  obtain ⟨hpi, hmi⟩ := pos_of (hp0 i) (hm0 p hp0 i) hi
+  obtain ⟨hpi, hmi⟩ := pos_of (hp0 i) (marginalFitness_nonneg hw0 hp0 i) hi
   obtain ⟨j, -, hj⟩ := Finset.exists_lt_of_sum_lt (f := fun _ => (0 : ℝ))
     (s := Finset.univ) (g := fun j => (w i j + w j i) / 2 * p j)
     (by rw [Finset.sum_const_zero]; exact hmi)
   obtain ⟨hwij, hpj⟩ := pos_of (div_nonneg (add_nonneg (hw0 i j) (hw0 j i)) zero_le_two)
     (hp0 j) hj
-  have hmj : 0 < marginalFitness p w j := by
-    refine lt_of_lt_of_le ?_ (Finset.single_le_sum
-      (f := fun k => (w j k + w k j) / 2 * p k) (fun k _ =>
-        mul_nonneg (div_nonneg (add_nonneg (hw0 j k) (hw0 k j)) zero_le_two) (hp0 k))
-      (Finset.mem_univ i))
-    rw [add_comm (w j i)]
-    exact mul_pos hwij hpi
+  have hmj : 0 < marginalFitness p w j :=
+    marginalFitness_pos hw0 hp0 (by rwa [add_comm (w j i)]) hpi
   have hsi : 0 < diploidSelect p w i := div_pos (mul_pos hpi hmi) hpos
   have hsj : 0 < diploidSelect p w j := div_pos (mul_pos hpj hmj) hpos
-  have hm'i : 0 < marginalFitness (diploidSelect p w) w i :=
-    lt_of_lt_of_le (mul_pos hwij hsj) (Finset.single_le_sum
-      (f := fun k => (w i k + w k i) / 2 * diploidSelect p w k) (fun k _ =>
-        mul_nonneg (div_nonneg (add_nonneg (hw0 i k) (hw0 k i)) zero_le_two) (hs0 k))
-      (Finset.mem_univ j))
+  have hm'i : 0 < marginalFitness (diploidSelect p w) w i := marginalFitness_pos hw0 hs0 hwij hsj
   exact lt_of_lt_of_le (mul_pos hsi hm'i) (Finset.single_le_sum
     (f := fun k => diploidSelect p w k * marginalFitness (diploidSelect p w) w k)
-    (fun k _ => mul_nonneg (hs0 k) (hm0 _ hs0 k)) (Finset.mem_univ i))
+    (fun k _ => mul_nonneg (hs0 k) (marginalFitness_nonneg hw0 hs0 k)) (Finset.mem_univ i))
 
 /-- **Diploid Baum–Eagon mean-fitness inequality, sharp form.** With
 nonnegative allele frequencies and genotype fitnesses and positive mean fitness, one generation
@@ -218,15 +222,10 @@ theorem two_mul_relEntropy_le_log_diploidMeanFitness_diploidSelect {p : ι → �
   have hmean : ∀ r : ι → ℝ,
       diploidMeanFitness r w = ∑ x : ι × ι, r x.1 * r x.2 * ws x.1 x.2 := by
     intro r
-    rw [Fintype.sum_prod_type]
-    have hs : ∑ i, ∑ j, r i * r j * w j i = diploidMeanFitness r w := by
-      rw [Finset.sum_comm]
-      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-    have : ∑ i, ∑ j, r i * r j * ws i j =
-        (diploidMeanFitness r w + ∑ i, ∑ j, r i * r j * w j i) / 2 := by
-      simp only [hws, diploidMeanFitness, ← Finset.sum_add_distrib, Finset.sum_div]
-      exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
-    rw [this, hs]; ring
+    rw [Fintype.sum_prod_type, ← sum_mul_marginalFitness]
+    exact Finset.sum_congr rfl fun i _ => by
+      simp only [hws, marginalFitness, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun j _ => by ring
   have hmarg : ∀ i, marginalFitness p w i = ∑ j, ws i j * p j := fun i => rfl
   -- genotype weights
   set π : ι × ι → ℝ := fun x => p x.1 * p x.2 * ws x.1 x.2 / W with hπ
@@ -253,16 +252,9 @@ theorem two_mul_relEntropy_le_log_diploidMeanFitness_diploidSelect {p : ι → �
     have h1 : 0 < p x.1 := (hp0 _).lt_of_ne fun h => by rw [← h] at h3; simp at h3
     have h2 : 0 < p x.2 := (hp0 _).lt_of_ne fun h => by rw [← h] at h3; simp at h3
     have h4 : 0 < ws x.1 x.2 := (hws0 _ _).lt_of_ne fun h => by rw [← h] at h3; simp at h3
-    have hm1 : 0 < marginalFitness p w x.1 := by
-      rw [hmarg]
-      exact lt_of_lt_of_le (mul_pos h4 h2) (Finset.single_le_sum
-        (f := fun k => ws x.1 k * p k) (fun k _ => mul_nonneg (hws0 _ _) (hp0 k))
-        (Finset.mem_univ _))
-    have hm2 : 0 < marginalFitness p w x.2 := by
-      rw [hmarg]
-      refine lt_of_lt_of_le (mul_pos (h4.trans_eq (hwsymm _ _)) h1) (Finset.single_le_sum
-        (f := fun k => ws x.2 k * p k) (fun k _ => mul_nonneg (hws0 _ _) (hp0 k))
-        (Finset.mem_univ _))
+    have hm1 : 0 < marginalFitness p w x.1 := marginalFitness_pos hw0 hp0 h4 h2
+    have hm2 : 0 < marginalFitness p w x.2 :=
+      marginalFitness_pos hw0 hp0 (h4.trans_eq (hwsymm _ _)) h1
     exact ⟨h1, h2, div_pos (mul_pos h1 hm1) hpos, div_pos (mul_pos h2 hm2) hpos⟩
   -- the ratio of mean fitnesses as a π-average
   set ρ : ι × ι → ℝ := fun x => q x.1 * q x.2 / (p x.1 * p x.2) with hρ
@@ -385,9 +377,8 @@ theorem diploidSelect_two_sub (w : Fin 2 → Fin 2 → ℝ) (x : ℝ)
   rw [(hasDerivAt_diploidMeanFitness_two w x).deriv]
   have hsum : diploidMeanFitness ![x, 1 - x] w =
       x * marginalFitness ![x, 1 - x] w 0 + (1 - x) * marginalFitness ![x, 1 - x] w 1 := by
-    simp only [diploidMeanFitness, marginalFitness, Fin.sum_univ_two, Matrix.cons_val_zero,
-      Matrix.cons_val_one]
-    ring
+    simpa only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] using
+      (sum_mul_marginalFitness (![x, 1 - x] : Fin 2 → ℝ) w).symm
   simp only [diploidSelect, Matrix.cons_val_zero]
   rw [div_sub' hw, div_eq_div_iff hw (mul_ne_zero two_ne_zero hw), hsum]
   ring

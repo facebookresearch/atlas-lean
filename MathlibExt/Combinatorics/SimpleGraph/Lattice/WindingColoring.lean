@@ -302,19 +302,21 @@ theorem wcl_faceRegion_bot_reconnect :
       (by rw [ne_eq, Sym2.eq_iff]; simp only [site2_eq]; norm_num)
   exact (e1.reachable.trans e2.reachable).trans e3.reachable
 
+/-- For a lattice-adjacent pair of faces `f0`, `g0`, a cut coloring for `H` and the dual edge
+`f0g0` gives `f0` and `g0` different colors. -/
+private theorem wcl_cutColoring_endpoints_differ (H : SimpleGraph (Site 2)) {f0 g0 : Site 2}
+    (hfg : (hypercubicLattice 2).Adj f0 g0) {φ : Site 2 → Prop}
+    (hcut : whc_CutColoring H f0 g0 φ) : ¬ (φ f0 ↔ φ g0) := by
+  rw [iff_comm, Classical.not_iff]
+  exact ((hcut f0 g0 hfg).mp (Or.inr rfl)).symm
+
 theorem wcl_deleted_separated_of_closedEven (H : SimpleGraph (Site 2)) {f0 g0 : Site 2}
     (hfg : (hypercubicLattice 2).Adj f0 g0)
     (hce : wcl_ClosedEven (wcl_cutFlip H f0 g0)) :
     ¬ ((whb_faceRegion H).deleteEdges {s(f0, g0)}).Reachable f0 g0 := by
-  set φ := wcl_windingColoring (wcl_cutFlip H f0 g0) f0 with hφ
-  have hcut : whc_CutColoring H f0 g0 φ :=
-    wcl_windingColoring_isCutColoring H f0 g0 hce f0
-  have hflank : ¬ (φ f0 ↔ φ g0) := by
-    have := hcut f0 g0 hfg
-    have hmark : whc_isCross H f0 g0 ∨ s(f0, g0) = s(f0, g0) := Or.inr rfl
-    rw [this] at hmark
-    tauto
-  exact whc_deleted_separated H f0 g0 φ hcut hflank
+  let φ := wcl_windingColoring (wcl_cutFlip H f0 g0) f0
+  have hcut : whc_CutColoring H f0 g0 φ := wcl_windingColoring_isCutColoring H f0 g0 hce f0
+  exact whc_deleted_separated H f0 g0 φ hcut (wcl_cutColoring_endpoints_differ H hfg hcut)
 
 /-- For every graph `H` of `ℤ²` and dual edge `f0g0` such that the cut flip relation has even
 loops, there is a cut coloring distinguishing `f0` from `g0`, and `f0`, `g0` are disconnected
@@ -327,14 +329,9 @@ def wcl_CorrectColoringResidue : Prop :=
 
 theorem wcl_correctColoringResidue_holds : wcl_CorrectColoringResidue := by
   intro H f0 g0 hfg hce
-  refine ⟨wcl_windingColoring (wcl_cutFlip H f0 g0) f0,
-    wcl_windingColoring_isCutColoring H f0 g0 hce f0, ?_,
-    wcl_deleted_separated_of_closedEven H hfg hce⟩
-  set φ := wcl_windingColoring (wcl_cutFlip H f0 g0) f0
-  have := (wcl_windingColoring_isCutColoring H f0 g0 hce f0) f0 g0 hfg
-  have hmark : whc_isCross H f0 g0 ∨ s(f0, g0) = s(f0, g0) := Or.inr rfl
-  rw [this] at hmark
-  tauto
+  have hcut := wcl_windingColoring_isCutColoring H f0 g0 hce f0
+  exact ⟨wcl_windingColoring (wcl_cutFlip H f0 g0) f0, hcut,
+    wcl_cutColoring_endpoints_differ H hfg hcut, wcl_deleted_separated_of_closedEven H hfg hce⟩
 
 theorem wcl_witness_closedEven :
     wcl_ClosedEven (wcl_cutFlip whc_Htest ![(0:ℤ), 0] ![(0:ℤ), -1]) :=

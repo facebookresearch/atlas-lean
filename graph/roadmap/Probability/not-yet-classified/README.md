@@ -116,6 +116,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Graph Walk](part-17/graph-walk/README.md)
 - [Group Rank Projector](part-17/group-rank-projector/README.md)
 - [Holley FKG](part-17/holley-fkg/README.md)
+- [Iid Maximum](part-17/iid-maximum/README.md)
 - [Inspection Swap Layer Offsets](part-17/inspection-swap-layer-offsets/README.md)
 - [Integration](part-17/integration/README.md)
 - [Integration Subcritical](part-17/integration-subcritical/README.md)
