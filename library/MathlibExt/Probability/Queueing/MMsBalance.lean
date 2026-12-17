@@ -20,6 +20,9 @@ import MathlibExt.Probability.MarkovChain.BirthDeathBalance
 For `s` parallel servers, with real arrival rate `λ` and per-server service rate `μ`,
 the balance equations have constant birth rate `λ` and death rate `min n s * μ`
 in state `n`. This module concerns the balance equations, not process stationarity.
+For a single server, with `0 ≤ λ` and `0 < μ`, `mm1_balance_distribution` derives from the case
+`s = 1` that a balance distribution exists exactly when `λ < μ`, and that it is then the
+geometric distribution `(1 - ρ) * ρ ^ n` with `ρ = λ / μ`.
 
 ## References
 
@@ -126,5 +129,51 @@ public theorem mms_balance_distribution (s : ℕ) (hs : 1 ≤ s) {arrival servic
       · exact Finset.sum_congr rfl fun n hn ↦ hθ_prefix n (Finset.mem_range.mp hn).le
       · rw [tsum_congr hθ_tail, tsum_mul_left, tsum_geometric_of_lt_one hρnonneg hρstable,
           hθ_prefix s le_rfl, ← div_eq_mul_inv, div_div]
+
+/-- **Geometric balance distribution of the M/M/1 queue.** Let $\lambda \ge 0$ be the arrival
+rate and $\mu > 0$ the service rate of a single server, so that the birth–death rates on
+$\{0, 1, 2, \dots\}$ are $\lambda_n = \lambda$ and $\mu_n = \mu$ for $n \ge 1$. A sequence of
+nonnegative masses $\pi_n$, $n \ge 0$, of total mass $1$ that satisfies the balance relations
+$\lambda \pi_n = \mu \pi_{n+1}$ for every $n \ge 0$ exists if and only if $\lambda < \mu$.
+Every such sequence is, with $\rho = \lambda / \mu$, the geometric distribution
+$\pi_n = (1 - \rho) \rho^n$ for every $n \ge 0$; the formula includes $\lambda = 0$, with
+$0^0 = 1$.
+
+Source: derived here. -/
+public theorem mm1_balance_distribution {arrival service : ℝ} (harrival : 0 ≤ arrival)
+    (hservice : 0 < service) :
+    ((∃ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧ HasSum π 1 ∧
+        ∀ n, arrival * π n = service * π (n + 1)) ↔ arrival < service) ∧
+      ∀ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧ HasSum π 1 ∧
+        (∀ n, arrival * π n = service * π (n + 1)) →
+        ∀ n, π n = (1 - arrival / service) * (arrival / service) ^ n := by
+  -- With one server, the M/M/s death rate in every state `n + 1` is `μ`.
+  have hbridge (π : ℕ → ℝ) :
+      ((∀ n, 0 ≤ π n) ∧ HasSum π 1 ∧ ∀ n, arrival * π n = service * π (n + 1)) ↔
+        IsMMsBalanceDistribution 1 arrival service π := by
+    have hrate (n : ℕ) : mmsDeathRate 1 service (n + 1) = service := by
+      simp [mmsDeathRate]
+    simp only [IsMMsBalanceDistribution, hrate]
+  have h := mms_balance_distribution 1 le_rfl harrival hservice
+  dsimp only at h
+  simp only [Nat.cast_one, one_mul, Nat.factorial_one, div_one, pow_one, Finset.sum_range_one,
+    pow_zero, Nat.factorial_zero] at h
+  have hexists : (∃ π : ℕ → ℝ, (∀ n, 0 ≤ π n) ∧ HasSum π 1 ∧
+      ∀ n, arrival * π n = service * π (n + 1)) ↔ arrival < service := by
+    simp only [hbridge]
+    exact h.1
+  refine ⟨hexists, fun π hπ n ↦ ?_⟩
+  obtain ⟨-, -, htail, hZ⟩ := h.2 π ((hbridge π).mp hπ)
+  set ρ := arrival / service
+  have hρ1 : ρ < 1 := (div_lt_one hservice).mpr (hexists.mp ⟨π, hπ⟩)
+  -- The normalizing constant of the M/M/s case at `s = 1` is `1 + ρ / (1 - ρ) = 1 / (1 - ρ)`.
+  have hρ0 : π 0 = 1 - ρ := by
+    have hsum : 1 + ρ / (1 - ρ) = 1 / (1 - ρ) := by
+      field_simp [(sub_pos.mpr hρ1).ne']
+      ring
+    rwa [hsum, one_div, one_div, inv_inj] at hZ
+  rcases n with _ | n
+  · simp [hρ0]
+  · rw [htail (n + 1) (by omega), hρ0]
 
 end ProbabilityTheory
