@@ -17,17 +17,17 @@ While every compact embedded constant-mean-curvature (CMC) hypersurface in $\mat
 
 ## Proof depends on
 
+
 - [First and second variation of hypersurface area and the Jacobi operator](../mean-curvature-flow/first-and-second-variation-of-hypersurface-area.md)
 - [Mean curvature of the unit sphere](../../curvature-of-regular-level-sets/level-set-mean-curvature-sphere.md)
+- [Local holomorphicity of the Hopf coefficient](hopf-coefficient-holomorphicity.md)
 
 ## Expansion
 
-A complete expansion should decompose the rigidity and gluing pipeline into:
-
-1. Alexandrov's method of moving planes using the elliptic Hopf boundary-point lemma to prove reflection symmetry across hyperplanes in every direction, and Hopf's holomorphic quadratic differential on CMC $2$-spheres.
-2. Explicit parametrization of the one-parameter family of rotationally symmetric Delaunay unduloids ($H \equiv 2$) with neck parameter $\tau \in (0, 1/4)$ and construction of initial approximate CMC surfaces by smoothly transitioning between tangent unit spheres and rescaled Delaunay necks (and fusing Wente tori for genus $2$).
-3. Weighted Hölder-space linear theory for the Jacobi operator $L = \Delta + |A|^2$ on unit spheres (whose kernel consists of the $3$-dimensional space of coordinate translations) and thin Delaunay necks.
-4. Matching of geometric parameters (sphere displacements, neck sizes, and non-degenerate force-balancing conditions) to cancel the approximate cokernel of $L$, followed by contraction mapping and Lyapunov–Schmidt reduction for sufficiently small $\tau > 0$.
+1. Prove reflection symmetry across a hyperplane in every direction by Alexandrov’s moving-plane argument, including the elliptic Hopf boundary-point lemma at boundary contact. For Hopf’s rigidity argument, the [local holomorphicity of the Hopf coefficient](hopf-coefficient-holomorphicity.md) supplies the conformal-coordinate calculation. Show that the local expressions define a global holomorphic quadratic differential, that it vanishes on a CMC two-sphere, and that the resulting total umbilicity forces roundness.
+2. Parametrize the rotationally symmetric Delaunay unduloids with $H=2$ and neck parameter $\tau\in(0,1/4)$. Construct approximate CMC surfaces by smoothly interpolating between tangent unit spheres and rescaled Delaunay necks, and treat the genus-two construction by fusing Wente tori.
+3. Develop the weighted Hölder-space theory for the Jacobi operator $L=\Delta+|A|^2$ on the unit spheres and thin Delaunay necks, including the identification of the sphere kernel with the three-dimensional space of normal components of translations.
+4. Match sphere displacements and neck sizes under the nondegenerate force-balancing conditions to cancel the approximate cokernel of $L$, then carry out the contraction-mapping and Lyapunov–Schmidt arguments for sufficiently small $\tau>0$.
 
 ## Sources
 
