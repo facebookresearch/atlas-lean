@@ -9,6 +9,10 @@ Mathematical models of in-context learning in transformers: formal prompt risk, 
 - [Multilayer transformers implement general in-context learning algorithms](multilayer-transformer-in-context-algorithm-implementation.md)
 - [In-context learning as implicit Bayesian inference over latent concepts](icl-as-implicit-bayesian-inference.md)
 - [Softmax self-attention as a Nadaraya–Watson kernel smoother](softmax-attention-as-nadaraya-watson-kernel-smoother.md)
+- [Normalized ReLU self-attention](normalized-relu-attention.md)
+- [Uniform approximation by a bounded sum of ReLUs](relu-sum-approximability.md)
+- [One ReLU attention head supplies the ridge-penalty update](ridge-penalty-attention-head.md)
+- [Positional encoding of a train–validation split](train-validation-position-indicator.md)
 
 ## Related topics
 
