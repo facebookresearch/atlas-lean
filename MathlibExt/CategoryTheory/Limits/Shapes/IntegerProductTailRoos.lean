@@ -122,7 +122,7 @@ theorem integerProductTailRoosInverseRow_transition (N : ℕ) :
   · rw [integerProductTailCoordinate_below A (cut N) s hs]
     exact CategoryTheory.Limits.comp_zero.trans CategoryTheory.Limits.comp_zero.symm
   · obtain ⟨m, rfl⟩ := Int.le.dest (le_of_not_gt hs)
-    rw [Preadditive.sub_comp, Category.assoc, integerProductTailMap_coordinate]
+    erw [Preadditive.sub_comp, Category.assoc, integerProductTailMap_coordinate]
     cases m with
     | zero =>
         rw [integerProductTailCoordinate_below A (cut (N + 1)) _ (by omega),
@@ -175,6 +175,7 @@ theorem integerProductTailDifference_inverse : D ≫ I = 𝟙 P := by
     have hsum := integerTailCellSum_difference
       (fun l => z (N + l) (cut N + (m : ℤ))) m
     dsimp only [integerProductTailTower] at hsum hz
+    simp only [Nat.cast_add, Nat.cast_one] at hsum
     rw [hz, sub_zero] at hsum
     have htel : (∑ j ∈ Finset.range (m + 1),
         (z (N + j) (cut N + (m : ℤ)) - z (N + j + 1) (cut N + (m : ℤ)))) =

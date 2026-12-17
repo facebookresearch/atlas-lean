@@ -39,8 +39,10 @@ def sequentialSuccessorTransition (A : ℕᵒᵖ ⥤ C) : sequentialSuccessorTow
     have h : sequentialSuccessorIndex.map f ≫
         ((homOfLE (Nat.le_succ j.unop)).op) =
       ((homOfLE (Nat.le_succ i.unop)).op) ≫ f := Subsingleton.elim _ _
-    simpa only [Functor.map_comp] using
-      congrArg (fun g : op (i.unop + 1) ⟶ j => A.map g) h
+    exact (A.map_comp (sequentialSuccessorIndex.map f)
+      ((homOfLE (Nat.le_succ j.unop)).op)).symm.trans
+      ((congrArg (fun g : op (i.unop + 1) ⟶ j => A.map g) h).trans
+        (A.map_comp ((homOfLE (Nat.le_succ i.unop)).op) f))
 
 @[simp]
 theorem sequentialSuccessorTransition_app (A : ℕᵒᵖ ⥤ C) (n : ℕ) :

@@ -45,9 +45,10 @@ def cyclesMap (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
   have hπ : cokernel.π ((inclusion F p (p + 1) (by omega)).f (n + 1)) =
       cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1)) ≫
         quotientMap F p p 1 r le_rfl (by omega) (n + 1) := by
-    simpa only [Nat.cast_one, inclusion_self, HomologicalComplex.id_f,
-      Category.id_comp] using
-      (quotientMap_π F p p 1 r le_rfl (by omega) (n + 1)).symm
+    have h := (quotientMap_π F p p 1 r le_rfl (by omega) (n + 1)).symm
+    simp only [Nat.cast_one, inclusion_self, HomologicalComplex.id_f,
+      Category.id_comp] at h
+    exact h
   calc
     (CochainComplex.DecreasingDiagram.ι F p r n ≫ π.f n) ≫ Q.d n (n + 1) =
         (CochainComplex.DecreasingDiagram.ι F p r n ≫
@@ -59,7 +60,8 @@ def cyclesMap (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
           (quotientMap F p p 1 r le_rfl (by omega) (n + 1) ≫
             (QuotientModel.complexXIso F p 1 (n + 1)).inv) := by
       dsimp only [π]
-      simp only [QuotientModel.projection_f, Nat.cast_one, hπ, Category.assoc]
+      simp only [QuotientModel.projection_f, Nat.cast_one, Category.assoc]
+      rw [hπ]
     _ = 0 := by rw [ι_d_π, zero_comp]
 
 /-- The adjacent cycles map retains the original near-cycle and quotient projections. -/
@@ -83,7 +85,7 @@ theorem cyclesMap_transition (p : ℤ) (r s : ℕ) (n : ℤ)
         cyclesMap F p r n hr = cyclesMap F p s n hs := by
   apply (cancel_mono ((QuotientModel.complex F p 1).iCycles n)).1
   simp only [Category.assoc, cyclesMap_i, CochainComplex.DecreasingDiagram.map_ι_assoc,
-    inclusion_self, HomologicalComplex.id_f, Category.comp_id]
+    inclusion_self, HomologicalComplex.id_f, Category.id_comp, Category.comp_id]
 
 /-- This is the actual adjacent homology projection before any page comparison. -/
 abbrev homologyProjection (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
@@ -111,8 +113,8 @@ def complexMap (p : ℤ) (r : ℕ) (hr : 1 ≤ r) :
 theorem projection_complexMap (p : ℤ) (r : ℕ) (hr : 1 ≤ r) :
     QuotientModel.projection F p r ≫ complexMap F p r hr =
       QuotientModel.projection F p 1 := by
-  simp only [complexMap, QuotientModel.projection, cokernel.map,
-    cokernel.π_desc, Category.id_comp, Nat.cast_one]
+  simp only [complexMap, QuotientModel.projection, Nat.cast_one]
+  rw [cokernel.map, cokernel.π_desc, Category.id_comp]
 
 /-- The same cochain projection square holds at every degree. -/
 @[reassoc]
