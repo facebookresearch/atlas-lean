@@ -14,3 +14,7 @@ A homeomorphism of the circle preserves or reverses cyclic order. For one that p
 - [Haar probability is the unique invariant law of an irrational rotation](irrational-rotation-haar-uniqueness.md)
 - [Cyclic order of a rational periodic orbit](cyclic-order-of-a-rational-periodic-orbit.md)
 - [Lift criterion for conjugacy to a rational rotation](lift-criterion-for-conjugacy-to-a-rational-rotation.md)
+- [Conjugacy preserves a uniformly dense eigenfunction span](uniform-eigenfunction-span-conjugacy.md)
+- [Circle characters are eigenfunctions of rotations](circle-rotation-character-eigenvalues.md)
+- [A uniformly dense eigenfunction span gives an invariant metric](eigenfunction-invariant-metric.md)
+- [One dense two-sided orbit of an isometry makes every orbit dense](isometry-dense-orbits.md)
