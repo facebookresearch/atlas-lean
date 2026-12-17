@@ -19,3 +19,7 @@ Expansions of Presburger arithmetic by scalar multiplications, rounded Hardy fie
 - [Presburger arithmetic with the generalized polynomial ⌊βn⌊αn⌉⌉ is undecidable](presburger-arithmetic-with-a-generalized-polynomial.md)
 - [Sine-Presburger arithmetic is undecidable with four quantifier blocks](sine-presburger-arithmetic-is-undecidable.md)
 - [The one-alternation fragment of Presburger arithmetic with divisibility is undecidable](one-alternation-presburger-arithmetic-with.md)
+- [The second nonzero digit relation for powers of two bases](second-nonzero-digit-relation.md)
+- [A shrinking interval contained in the target and disjoint from its predecessors](shrinking-interval-avoids-earlier-ones.md)
+- [An isolated scaled interval near a power of the smaller base](isolated-scaled-power-interval.md)
+- [Finite word patterns in consecutive digit fibers](finite-patterns-in-digit-fibers.md)

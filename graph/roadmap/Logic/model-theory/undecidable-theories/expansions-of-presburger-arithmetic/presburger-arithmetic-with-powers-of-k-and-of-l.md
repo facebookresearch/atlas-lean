@@ -18,11 +18,18 @@ By Büchi's theorem, each $\mathrm{FO}(\mathbb N, +, V_k)$ is decidable, where $
 
 ## Proof depends on
 
+
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [The second nonzero digit relation for powers of two bases](second-nonzero-digit-relation.md)
+- [Finite word patterns in consecutive digit fibers](finite-patterns-in-digit-fibers.md)
 
 ## Expansion
 
-Part 2 reduces to part 1, since by Bès, $k^{\mathbb N}$ is definable in $(\mathbb N, +, X)$ for any $k$-recognizable $X$ not definable in $(\mathbb N, +)$. For part 1, for $x \in k^{\mathbb N}$ let $S(x) \subseteq \ell^{\mathbb N}$ be the set of $y \in \ell^{\mathbb N}$ such that $x$ is the second largest power of $k$ with a nonzero digit in the base-$k$ expansion of $y$; for instance $3^3 = 2^4 + 2^3 + 2 + 1$, so $3^3 \in S(2^3)$. The sets $S(x)$ are uniformly definable in $(\mathbb N, +, k^{\mathbb N}, \ell^{\mathbb N})$, each is finite by a corollary of Baker's theorem on linear forms in logarithms, and every pattern of finite sets occurs among tuples $(S(k^m), \ldots, S(k^{m+n}))$ (Lemma 3.4). This lets formulas quantify over tuples of finite subsets of $\mathbb N^2$, and, following the undecidability proof for the weak monadic second-order theory of the grid, the halting problem is encoded.
+Part 2 reduces to part 1 by Bès’s theorem: if $X$ is $k$-recognizable but not definable in $(\mathbb N,+)$, then $k^{\mathbb N}$ is definable in $(\mathbb N,+,X)$. Hieronymi and Schulz cite this as Fact 1.2 without proving it. Applying it to both predicates allows each power predicate to be replaced by its defining formula.
+
+For part 1, one can arrange $k<\ell$ by exchanging the two predicates. The digit-relation page gives a single first-order formula for all fibers $S(x)$: the base-$k$ expansion has leading digit $1$, and its next nonzero digit has place value $x$. Finiteness of each fiber remains a separate step. If $y\in S(x)$ and $z$ is its leading place value, then $x\le y-z<kx$; the bounded-gap consequence of Baker’s theorem bounds the pairs of powers $z\in k^{\mathbb N}$ and $y\in\ell^{\mathbb N}$ with such a difference.
+
+The finite-pattern page gives the windowed realization in Lemma 3.4. To control rows $0$ through $R$ for a word over $\{0,\ldots,R\}$, use the lemma with parameter $R+1$. The subsequent grid coding remains separate: Section 3.1 encodes tuples of finite subsets of $\mathbb N^2$ by words, and Section 3.2 uses these patterns, the successor bijection of Lemma 3.16, and the membership test of Definition 3.18 to realize the tuples on finite grids (Lemma 3.20). The final step is the effective translation from a machine to a first-order sentence asserting the existence of an accepting computation on the blank tape, using the initialization, transition, and acceptance conditions of a finite computation tableau as in the weak monadic second-order grid argument.
 
 ## Sources
 
