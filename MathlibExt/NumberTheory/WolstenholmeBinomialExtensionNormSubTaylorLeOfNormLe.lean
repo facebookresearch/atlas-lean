@@ -183,7 +183,7 @@ private theorem field_id {p : ℕ} [Fact p.Prime] (j q m : ℕ) (hm : 1 ≤ m)
   exact hcast
 
 private theorem term_le {p : ℕ} [Fact p.Prime] {B : Type*} [NormedAddCommGroup B]
-    [NormedSpace ℚ_[p] B] [IsUltrametricDist B] (j q m : ℕ) (a : ℕ → B)
+    [NormedSpace ℚ_[p] B] (j q m : ℕ) (a : ℕ → B)
     (t h : ℚ_[p]) (C : ℝ) (ht : ‖t‖ ≤ 1) (hm : 1 ≤ m) (hmp : m ≤ p)
     (hh : ‖h‖ ≤ (p : ℝ)⁻¹) (hC : ‖j.descFactorial m • a j‖ ≤ C)
     (hmq : m ≤ q) (hqj : q ≤ j) :

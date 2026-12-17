@@ -1,6 +1,6 @@
 # Projected subgradient descent for tropical principal polytopes
 
-**Tree space.** Ultrametric trees on $m$ leaves are encoded by their distance vectors in $\mathbb{R}^e/\mathbb{R}\mathbf{1}$, $e = \binom{m}{2}$. A tree metric $D$ of a tree $T$ is an ultrametric iff $T$ is equidistant, and then $T$ is recoverable from $D$; the image of the space $\mathcal{U}_m$ of ultrametrics in $\mathbb{R}^e/\mathbb{R}\mathbf{1}$ is the tropical linear space $\operatorname{Trop}(L_m)$, and is generated in max-plus algebra by the extreme clade ultrametrics. The tropical metric is
+**Tree space.** Ultrametric trees on $m$ leaves are encoded by their distance vectors in $\mathbb{R}^e/\mathbb{R}\mathbf{1}$, $e = \binom{m}{2}$. A tree metric $D$ of a tree $T$ is an ultrametric iff $T$ is equidistant, and then $T$ is recoverable from $D$; the image of the space $\mathcal{U}_m$ of ultrametrics in $\mathbb{R}^e/\mathbb{R}\mathbf{1}$ is the tropical linear space $\operatorname{Trop}(L_m)$. The tropical metric is
 
 $$d_{\mathrm{tr}}(x,y) = \max_i(x_i - y_i) - \min_i(x_i - y_i).$$
 
@@ -8,7 +8,7 @@ $$d_{\mathrm{tr}}(x,y) = \max_i(x_i - y_i) - \min_i(x_i - y_i).$$
 
 $$\pi_{\mathcal{P}}(x) = \bigoplus_{l=1}^s \lambda_l \odot D^{(l)}, \qquad \lambda_l = \min_i\bigl(x_i - D^{(l)}_i\bigr),$$
 
-with $\oplus = \max$ and $\odot = +$, is a nearest point of $\mathcal{P}$ to $x$ in $d_{\mathrm{tr}}$. The projection $\pi_{\mathcal{U}_m}$ onto ultrametrics is also a nearest-point map, $d_{\mathrm{tr}}(x,\pi_{\mathcal{U}_m}(x)) \le d_{\mathrm{tr}}(x,y)$ for all $y \in \mathcal{U}_m$, and it is non-expansive: $d_{\mathrm{tr}}(\pi_{\mathcal{U}_m}(u),\pi_{\mathcal{U}_m}(v)) \le d_{\mathrm{tr}}(u,v)$.
+with $\oplus = \max$ and $\odot = +$, is a nearest point of $\mathcal{P}$ to $x$ in $d_{\mathrm{tr}}$. $\mathcal{U}_m$ is closed under coordinatewise maximum and under adding constants. The source takes it to be generated in max-plus algebra by the extreme clade ultrametrics and the projection $\pi_{\mathcal{U}_m}$ onto these to be a nearest-point map; $\pi_{\mathcal{U}_m}$ is non-expansive, $d_{\mathrm{tr}}(\pi_{\mathcal{U}_m}(u),\pi_{\mathcal{U}_m}(v)) \le d_{\mathrm{tr}}(u,v)$, and its values are ultrametrics, but it need not fix ultrametrics: it sends the balanced four-leaf tree (distance 1 within the cherries, 2 between) to the star tree.
 
 **Tropical PCA.** Given gene trees $u_1,\dots,u_n \in \mathcal{U}_m$, the $(s-1)$-th order tropical principal polytope minimizes
 

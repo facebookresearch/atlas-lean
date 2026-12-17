@@ -447,23 +447,20 @@ private theorem twoState_mem {j : ℕ} (hj : j ≤ N) :
   simp only [Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   omega
 
+/-- The two-type states with `N` individuals are the states `(j, N - j)` for `j = 0, …, N`:
+`piAntidiag univ N` on `Fin 2` is `range (N + 1)` mapped by `j ↦ ![j, N - j]`. -/
+private theorem piAntidiag_fin_two_eq_map (N : ℕ) :
+    piAntidiag univ N = (range (N + 1)).map
+      ⟨fun j => ![j, N - j], Function.LeftInverse.injective (g := fun a => a 0) fun _ => rfl⟩ := by
+  rw [piAntidiag_univ_fin_eq_antidiagonalTuple, Nat.antidiagonalTuple_two,
+    Nat.antidiagonal_eq_map, map_map]
+  rfl
+
 -- The sum over the two-type states is a sum over `j = 0, …, N`.
 private theorem sum_piAntidiag_fin_two (N : ℕ) (F : (Fin 2 → ℕ) → ℝ) :
     ∑ a ∈ piAntidiag univ N, F a = ∑ j ∈ range (N + 1), F ![j, N - j] := by
-  symm
-  refine sum_nbij' (fun j => ![j, N - j]) (fun a => a 0) (fun j hj => ?_) (fun a ha => ?_)
-    (fun j _ => ?_) (fun a ha => ?_) (fun j _ => rfl)
-  · exact twoState_mem (Nat.lt_succ_iff.1 (mem_range.1 hj))
-  · rw [mem_piAntidiag, Fin.sum_univ_two] at ha
-    rw [mem_range]
-    omega
-  · simp
-  · rw [mem_piAntidiag, Fin.sum_univ_two] at ha
-    funext i
-    fin_cases i
-    · simp
-    · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-      omega
+  rw [piAntidiag_fin_two_eq_map, sum_map]
+  rfl
 
 private theorem vec_two_eq_iff {a b c d : ℕ} : (![a, b] : Fin 2 → ℕ) = ![c, d] ↔ a = c ∧ b = d := by
   constructor
@@ -623,6 +620,27 @@ private theorem pos_of_isStationary {p : (Fin 2 → ℝ) → Fin 2 → ℝ} {s :
     exact zero_ne_one hsum
   exact fun j hj => (hall j hj).2 h0
 
+-- The positivity of the moves up and down, from the hypotheses of
+-- `abs_reproductionProb_sub_lt_of_isStationary`.
+private theorem up_pos_down_pos {p : (Fin 2 → ℝ) → Fin 2 → ℝ} (hN : N ≠ 0)
+    (hsum : ∀ x ∈ Set.Icc (0 : ℝ) 1, ∑ i, p ![x, 1 - x] i = 1)
+    (hpos : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 < p ![x, 1 - x] 0 ∧ p ![x, 1 - x] 0 < 1) :
+    (∀ j < N, 0 < up p N j) ∧ ∀ j < N, 0 < down p N (j + 1) := by
+  have hNpos : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero hN
+  have hX : ∀ j ≤ N, (j : ℝ) / N ∈ Set.Icc (0 : ℝ) 1 := fun j hj =>
+    ⟨by positivity, (div_le_one hNpos).2 (by exact_mod_cast hj)⟩
+  refine ⟨fun j hj => ?_, fun j hj => ?_⟩
+  · have h1 : (j : ℝ) / N < 1 := (div_lt_one hNpos).2 (by exact_mod_cast hj)
+    rw [up, popDist_twoState hN hj.le]
+    simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    exact mul_pos (hpos _ (hX j hj.le)).1 (by linarith)
+  · have h := hsum _ (hX (j + 1) hj)
+    have h0 := (hpos _ (hX (j + 1) hj)).2
+    rw [Fin.sum_univ_two] at h
+    rw [down, popDist_twoState hN hj]
+    simp only [Matrix.cons_val_zero]
+    exact mul_pos (by linarith) (by positivity)
+
 /-- **Two-type stationary maxima and interior minima nearly solve `ā = p(ā)`.** Let `p` be
 reproduction weights on two types such that, at the population distributions `(x, 1 - x)` with
 `0 ≤ x ≤ 1`, `p_0(x, 1 - x) + p_1(x, 1 - x) = 1`, and `p_0(x, 1 - x)` is continuous in `x` and
@@ -673,7 +691,7 @@ theorem abs_reproductionProb_sub_lt_of_isStationary {p : (Fin 2 → ℝ) → Fin
     rw [div_lt_iff₀ hNpos]
     linarith
   have hX : ∀ j ≤ N, (j : ℝ) / N ∈ Set.Icc (0 : ℝ) 1 := fun j hj =>
-    ⟨by positivity, (div_le_one hNpos).2 (by exact_mod_cast hj)⟩
+    unitInterval.div_mem j.cast_nonneg N.cast_nonneg (by exact_mod_cast hj)
   have hp0 : ∀ j ≤ N, p (popDist N ![j, N - j]) 0 = g (j / N) := fun j hj => by
     rw [popDist_twoState hN0 hj]
   have hp1 : ∀ j ≤ N, p (popDist N ![j, N - j]) 1 = 1 - g (j / N) := fun j hj => by
@@ -692,14 +710,8 @@ theorem abs_reproductionProb_sub_lt_of_isStationary {p : (Fin 2 → ℝ) → Fin
   have hdown : ∀ j ≤ N, down p N j = (1 - g (j / N)) * (j / N) := fun j hj => by
     rw [down, hp1 j hj, hd0 j hj]
   have hgpos : ∀ j ≤ N, 0 < g (j / N) ∧ g (j / N) < 1 := fun j hj => hpos _ (hX j hj)
-  have hspos := pos_of_isStationary hs
-    (fun j hj => by
-      rw [hup j hj.le]
-      have h1 : (j : ℝ) / N < 1 := (div_lt_one hNpos).2 (by exact_mod_cast hj)
-      exact mul_pos (hgpos j hj.le).1 (by linarith))
-    (fun j hj => by
-      rw [hdown (j + 1) hj]
-      exact mul_pos (by linarith [(hgpos (j + 1) hj).2]) (by positivity))
+  obtain ⟨hup', hdown'⟩ := up_pos_down_pos hN0 hsum hpos
+  have hspos := pos_of_isStationary hs hup' hdown'
   have hdb := detailedBalance hs
   have hclose : ∀ j ≤ N, |g (j / N) - j / N| < ε →
       ∀ i, |p (popDist N ![j, N - j]) i - popDist N ![j, N - j] i| < ε := by
@@ -844,28 +856,6 @@ theorem abs_reproductionProb_sub_lt_of_isStationary {p : (Fin 2 → ℝ) → Fin
       nlinarith [hgk.2]
     constructor <;> linarith [hg.2]
 
-
--- The positivity of the moves up and down, from the hypotheses of
--- `abs_reproductionProb_sub_lt_of_isStationary`.
-private theorem up_pos_down_pos {p : (Fin 2 → ℝ) → Fin 2 → ℝ} (hN : N ≠ 0)
-    (hsum : ∀ x ∈ Set.Icc (0 : ℝ) 1, ∑ i, p ![x, 1 - x] i = 1)
-    (hpos : ∀ x ∈ Set.Icc (0 : ℝ) 1, 0 < p ![x, 1 - x] 0 ∧ p ![x, 1 - x] 0 < 1) :
-    (∀ j < N, 0 < up p N j) ∧ ∀ j < N, 0 < down p N (j + 1) := by
-  have hNpos : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero hN
-  have hX : ∀ j ≤ N, (j : ℝ) / N ∈ Set.Icc (0 : ℝ) 1 := fun j hj =>
-    ⟨by positivity, (div_le_one hNpos).2 (by exact_mod_cast hj)⟩
-  refine ⟨fun j hj => ?_, fun j hj => ?_⟩
-  · have h1 : (j : ℝ) / N < 1 := (div_lt_one hNpos).2 (by exact_mod_cast hj)
-    rw [up, popDist_twoState hN hj.le]
-    simp only [Matrix.cons_val_one, Matrix.cons_val_fin_one]
-    exact mul_pos (hpos _ (hX j hj.le)).1 (by linarith)
-  · have h := hsum _ (hX (j + 1) hj)
-    have h0 := (hpos _ (hX (j + 1) hj)).2
-    rw [Fin.sum_univ_two] at h
-    rw [down, popDist_twoState hN hj]
-    simp only [Matrix.cons_val_zero]
-    exact mul_pos (by linarith) (by positivity)
-
 -- A stationary distribution in product form, for positive moves up and down.
 private theorem exists_isStationary_two {p : (Fin 2 → ℝ) → Fin 2 → ℝ}
     (hup : ∀ j < N, 0 < up p N j) (hdown : ∀ j < N, 0 < down p N (j + 1)) :
@@ -881,22 +871,15 @@ private theorem exists_isStationary_two {p : (Fin 2 → ℝ) → Fin 2 → ℝ}
   have hZpos : 0 < Z := sum_pos (fun j hj => hθpos j (Nat.lt_succ_iff.1 (mem_range.1 hj)))
     ⟨0, mem_range.2 (Nat.succ_pos N)⟩
   refine ⟨fun a => θ (a 0) / Z, ⟨fun a ha => ?_, ?_, fun b hb => ?_⟩⟩
-  · have : a 0 ≤ N := by
-      rw [mem_piAntidiag, Fin.sum_univ_two] at ha
-      omega
-    exact (div_pos (hθpos _ this) hZpos).le
+  · rw [piAntidiag_fin_two_eq_map, mem_map] at ha
+    obtain ⟨j, hj, rfl⟩ := ha
+    exact (div_pos (hθpos j (Nat.lt_succ_iff.1 (mem_range.1 hj))) hZpos).le
   · rw [sum_piAntidiag_fin_two, ← sum_div, div_eq_one_iff_eq hZpos.ne']
     exact sum_congr rfl fun j _ => by simp
-  · obtain ⟨j, hj, rfl⟩ : ∃ j ≤ N, b = ![j, N - j] := by
-      refine ⟨b 0, ?_, ?_⟩
-      · rw [mem_piAntidiag, Fin.sum_univ_two] at hb
-        omega
-      · rw [mem_piAntidiag, Fin.sum_univ_two] at hb
-        funext i
-        fin_cases i
-        · simp
-        · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_fin_one]
-          omega
+  · rw [piAntidiag_fin_two_eq_map, mem_map] at hb
+    obtain ⟨j, hj, rfl⟩ := hb
+    rw [mem_range, Nat.lt_succ_iff] at hj
+    dsimp only [Function.Embedding.coeFn_mk]
     rw [sum_mul_incentiveKernel_twoState p _ hj]
     simp only [Matrix.cons_val_zero]
     have hA : (if 0 < j then θ (j - 1) / Z * up p N (j - 1) else 0) = θ j / Z * down p N j := by
