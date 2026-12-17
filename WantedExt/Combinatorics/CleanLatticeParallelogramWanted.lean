@@ -98,20 +98,6 @@ public theorem_wanted stdCleanParallelogram_symmetry {a n : ℕ} (ha : 1 ≤ a) 
         stdCleanParallelogram a n ∧
       Isometry fun p : ℝ × ℝ => ((a + 1 : ℝ) - p.1, (n : ℝ) - p.2)
 
-/-- **The last partial quotient of $n/a$ is at least $2$.** Let $a$ and $n$ be natural numbers
-with $1 \le a < n$, and let $n/a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of
-$n/a$, where $q_0 = \lfloor n/a \rfloor$ and $m$ is the number of partial quotients after $q_0$
-produced by the continued fraction algorithm (so $m = 0$ exactly when $a$ divides $n$). Then
-$q_m \ge 2$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 7 (`integers-2026-A10-lem-7`). -/
-public theorem_wanted partialQuotient_last_ge_two {a n m : ℕ} (ha : 1 ≤ a) (han : a < n)
-    (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m) :
-    2 ≤ partialQuotient ((n : ℚ) / a) m
-
-
 /-- **Vertices of the interior hull of a standard clean parallelogram.** Let $1 \le a < n$ with
 $\gcd(a, n) = 1$, let $P_{a,n} = \{s (1, 0) + t (a, n) : 0 \le s \le 1,\ 0 \le t \le 1\}$, and let
 $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, with $m \ge 2$.
@@ -133,27 +119,6 @@ public theorem_wanted extremePoints_interiorHull_stdCleanParallelogram {a n m : 
     Set.extremePoints ℝ (convexHull ℝ (interior (stdCleanParallelogram a n) ∩ latticePoints)) =
       {u (-1), um - u (-1)} ∪ {p | ∃ i : ℕ, Odd i ∧ i < m ∧ (p = u i ∨ p = um - u i)} ∪
         {p | ∃ i : ℕ, Even i ∧ i < m ∧ (p = v i ∨ p = um - v i)}
-
-/-- **Vertices and area of the interior hull of a standard clean parallelogram.** Let
-$1 \le a < n$ with $\gcd(a, n) = 1$, let
-$P_{a,n} = \{s (1, 0) + t (a, n) : 0 \le s \le 1,\ 0 \le t \le 1\}$, let
-$n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, and let $H$ be the
-convex hull of the lattice points in the interior of $P_{a,n}$. If $H$ has positive area, then
-$H$ has $2(m + 1)$ vertices when $q_0 > 1$ and $2m$ vertices otherwise (that is, when $q_0 = 1$),
-and $q_0 + q_1 + \dots + q_m = \mathrm{area}(P_{a,n}) - \mathrm{area}(H)$.
-
-Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
-between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 11 (`integers-2026-A10-lem-11`). -/
-public theorem_wanted interiorHull_stdCleanParallelogram_vertices_area {a n m : ℕ} (ha : 1 ≤ a)
-    (han : a < n) (hcop : Nat.Coprime a n)
-    (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m)
-    (hpos : 0 < volume (convexHull ℝ (interior (stdCleanParallelogram a n) ∩ latticePoints))) :
-    let H := convexHull ℝ (interior (stdCleanParallelogram a n) ∩ latticePoints)
-    let q := partialQuotient ((n : ℚ) / a)
-    (Set.extremePoints ℝ H).ncard = (if 1 < q 0 then 2 * (m + 1) else 2 * m) ∧
-      ((∑ i ∈ Finset.range (m + 1), q i : ℚ) : ℝ) =
-        (volume (stdCleanParallelogram a n)).toReal - (volume H).toReal
 
 /-- **Clean interior hulls and Fibonacci numbers.** Let $F_0 = 0$, $F_1 = 1$,
 $F_{k+2} = F_{k+1} + F_k$ be the Fibonacci numbers. Let $1 \le a < n$ with $\gcd(a, n) = 1$, let
