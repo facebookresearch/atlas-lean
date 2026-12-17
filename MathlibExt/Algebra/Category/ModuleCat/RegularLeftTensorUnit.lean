@@ -58,11 +58,11 @@ def regularLeftTensorCurry :
         { toFun := fun x => op x.down.unop.unop • m
           map_zero' := by
             change op (0 : R) • m = 0
-            rw [op_zero, zero_smul]
+            rw [MulOpposite.op_zero, zero_smul]
           map_add' := by
             intro x y
             change op (x.down.unop.unop + y.down.unop.unop) • m = _
-            rw [op_add, add_smul] }
+            rw [MulOpposite.op_add, add_smul] }
       map_add' := ?_
       map_smul' := ?_ }
   · intro m n
@@ -74,7 +74,7 @@ def regularLeftTensorCurry :
     intro x
     simp only [ChainComplex.homGroupModule_smul_apply]
     change op x.down.unop.unop • (r • m) = op (r.unop * x.down.unop.unop) • m
-    rw [op_mul, op_unop, mul_smul]
+    simp only [MulOpposite.op_mul, MulOpposite.op_unop, mul_smul]
 
 /-- The curried action has its original coefficient coordinate. -/
 theorem regularLeftTensorCurry_apply (m : M) (x : leftRegular.{u, v} R) :
@@ -116,9 +116,14 @@ theorem regularLeftTensorUnitInv_apply (m : M) :
 theorem regularLeftTensorUnitInv_hom :
     regularLeftTensorUnitInv R M ≫ regularLeftTensorUnitHom R M =
       𝟙 (coefficientGroup Rᵐᵒᵖ M) := by
-  ext m
-  simp only [AddCommGrpCat.comp_apply, regularLeftTensorUnitInv_apply,
-    regularLeftTensorUnitHom_mk, unop_op, op_one, one_smul, AddCommGrpCat.id_apply]
+  letI : Module ℤ (leftRegular.{u, v} R) :=
+    Module.compHom (leftRegular.{u, v} R) (algebraMap ℤ R)
+  apply AddCommGrpCat.hom_ext
+  apply AddMonoidHom.ext
+  intro m
+  change (regularLeftTensorUnitHom R M).hom ((regularLeftTensorUnitInv R M).hom m) = m
+  rw [regularLeftTensorUnitInv_apply, regularLeftTensorUnitHom_mk]
+  simp only [MulOpposite.unop_op, MulOpposite.op_one, one_smul]
 
 /-- The original balancing equation proves the other inverse identity. -/
 theorem regularLeftTensorUnitHom_inv :
@@ -128,8 +133,11 @@ theorem regularLeftTensorUnitHom_inv :
     Module.compHom (leftRegular.{u, v} R) (algebraMap ℤ R)
   apply ModuleCat.BalancedTensor.groupHom_ext R M (leftRegular.{u, v} R) _
   intro m x
-  simp only [AddCommGrpCat.comp_apply, regularLeftTensorUnitHom_mk,
-    regularLeftTensorUnitInv_apply, AddCommGrpCat.id_apply]
+  change (regularLeftTensorUnitInv R M).hom
+      ((regularLeftTensorUnitHom R M).hom
+        (TensorProduct.Balanced.mk ℤ R M (leftRegular.{u, v} R) m x)) =
+    TensorProduct.Balanced.mk ℤ R M (leftRegular.{u, v} R) m x
+  rw [regularLeftTensorUnitHom_mk, regularLeftTensorUnitInv_apply]
   have hx : x.down.unop.unop • (ULift.up (op (op (1 : R))) : leftRegular.{u, v} R) = x := by
     apply ULift.ext
     apply MulOpposite.unop_injective

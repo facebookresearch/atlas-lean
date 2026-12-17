@@ -30,6 +30,8 @@ namespace CochainComplex.HomComplex.CohomologyClass
 
 universe u v t
 
+section Preadditive
+
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   {F F' G G' K K' : CochainComplex C ℤ} {a b c : ℤ}
 
@@ -100,9 +102,12 @@ theorem comp_eq_of_mk_eq (x x' : Cocycle F G a) (y y' : Cocycle G K b)
     mk (x.comp y h) = mk (x'.comp y' h) := by
   simpa only [comp_mk] using congrArg₂ (fun u v => comp u v h) hx hy
 
+end Preadditive
+
 section Derived
 
-variable [Abelian C] [HasDerivedCategory.{t} C]
+variable {C : Type u} [Category.{v} C] [Abelian C] [HasDerivedCategory.{t} C]
+  {F F' G G' : CochainComplex C ℤ} {a : ℤ}
 
 /-- The original degree-zero source map is ordinary precomposition of the native shifted reader. -/
 theorem toShiftedHom_precompMap (f : F' ⟶ F) (x : CohomologyClass F G a) :

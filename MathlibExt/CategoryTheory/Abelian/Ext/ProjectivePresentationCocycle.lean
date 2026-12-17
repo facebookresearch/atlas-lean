@@ -187,9 +187,25 @@ theorem presentationConeComparison_augmentation :
       ((single).map S.g).f 0 =
     ((P).cochainComplexXIso 0 0 rfl).hom ≫ (presentationAugmentation S).f 0 ≫
       (HomologicalComplex.singleObjXSelf (.up ℤ) 0 S.X₃).inv
-  erw [Cochain.toSingleMk_v, HomologicalComplex.single_map_f_self,
-    presentationAugmentation_f_zero]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  have hSingle := HomologicalComplex.single_map_f_self (V := C) (.up ℤ) (0 : ℤ) S.g
+  calc
+    (Cochain.toSingleMk (X := S.X₂) (p := 0) (q := 0) (n := 0) f₀ rfl).v 0 0 rfl ≫
+        ((single).map S.g).f 0 =
+        (f₀ ≫ (HomologicalComplex.singleObjXSelf (.up ℤ) 0 S.X₂).inv) ≫
+          ((single).map S.g).f 0 :=
+      congrArg (fun f => f ≫ ((single).map S.g).f 0)
+        (Cochain.toSingleMk_v (K := (P).cochainComplex) (p := 0) (q := 0) (n := 0) f₀ rfl)
+    _ = (f₀ ≫ (HomologicalComplex.singleObjXSelf (.up ℤ) 0 S.X₂).inv) ≫
+        ((HomologicalComplex.singleObjXSelf (.up ℤ) 0 S.X₂).hom ≫ S.g ≫
+          (HomologicalComplex.singleObjXSelf (.up ℤ) 0 S.X₃).inv) :=
+      congrArg (fun f => (f₀ ≫ (HomologicalComplex.singleObjXSelf (.up ℤ) 0 S.X₂).inv) ≫ f)
+        hSingle
+    _ = f₀ ≫ S.g ≫ (HomologicalComplex.singleObjXSelf (.up ℤ) 0 S.X₃).inv := by
+      simp only [Category.assoc, Iso.inv_hom_id_assoc]
+    _ = ((P).cochainComplexXIso 0 0 rfl).hom ≫ (presentationAugmentation S).f 0 ≫
+        (HomologicalComplex.singleObjXSelf (.up ℤ) 0 S.X₃).inv :=
+      congrArg (fun f => f₀ ≫ f ≫ (HomologicalComplex.singleObjXSelf (.up ℤ) 0 S.X₃).inv)
+        (presentationAugmentation_f_zero S).symm
 
 /-- The actual cone comparison reads its first projection as the original degree-one cocycle. -/
 theorem presentationConeComparison_fst :

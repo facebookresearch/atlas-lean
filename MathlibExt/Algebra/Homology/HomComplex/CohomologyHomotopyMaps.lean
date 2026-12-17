@@ -43,7 +43,7 @@ theorem mk_ofHom_eq_of_homotopy {f g : F ⟶ G} (h : Homotopy f g) :
   rw [mk_eq_mk_iff]
   refine ⟨(-1 : ℤ), by decide, Cochain.ofHomotopy h, ?_⟩
   change δ (-1) 0 (Cochain.ofHomotopy h) = Cochain.ofHom f - Cochain.ofHom g
-  exact Cochain.δ_ofHomotopy h
+  exact CochainComplex.HomComplex.δ_ofHomotopy h
 
 /-- Actual precomposition by homotopic source maps retains the same native cohomology class. -/
 theorem precompMap_eq_of_homotopy {f g : F ⟶ G} (h : Homotopy f g)
