@@ -25,3 +25,7 @@
 - [Boundary-preserving discretization of the Wright–Fisher SDE](sde-discretization-near-boundaries.md)
 - [Time-dependent Wright–Fisher diffusions](time-dependent-wright-fisher-diffusions/README.md)
 - [Fixed-count binomial–Beta kernel](fixed-count-binomial-beta-kernel.md)
+- [Ratio of successive line-of-descent coefficients](line-count-coefficient-ratio.md)
+- [Decay of the line-of-descent coefficient ratios](line-count-ratio-decay.md)
+- [Uniform cutoff for strict decrease of line-of-descent coefficients](line-count-uniform-decrease-cutoff.md)
+- [Parity brackets for a decreasing alternating series](alternating-sum-parity-brackets.md)
