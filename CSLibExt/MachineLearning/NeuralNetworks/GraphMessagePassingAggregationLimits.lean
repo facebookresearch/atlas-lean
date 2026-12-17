@@ -22,6 +22,7 @@ import Mathlib.Order.ConditionallyCompleteLattice.Finset
 import Mathlib.Tactic.FinCases
 import Mathlib.Algebra.Group.ULift
 import Mathlib.Algebra.Module.ULift
+import MathlibExt.Data.Multiset.MapFiberwise
 
 /-!
 # Aggregation limits of mean, max, and ReLU-sum message passing
@@ -122,6 +123,9 @@ functions; no finite multilayer perceptron result is claimed.
 @[expose] public section
 
 set_option autoImplicit false
+
+open Multiset (map_eq_of_map_eq_fiberwise map_eq_of_map_eq_cross exists_eq_right_of_map_univ_eq
+  exists_eq_left_of_map_univ_eq)
 
 namespace CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing
 
@@ -971,87 +975,6 @@ private theorem SameSupport_trans {X : Type*} {X₁ X₂ X₃ : Multiset X}
     (h12 : SameSupport X₁ X₂) (h23 : SameSupport X₂ X₃) : SameSupport X₁ X₃ :=
   fun x => (h12 x).trans (h23 x)
 
-private theorem exists_right_match {α : Type*} {cG : V → α} {cH : W → α}
-    (hmulti : Finset.univ.val.map cG = Finset.univ.val.map cH) (v : V) :
-    ∃ w : W, cH w = cG v := by
-  have hmem : cG v ∈ Finset.univ.val.map cH := by
-    rw [← hmulti, Multiset.mem_map]
-    exact ⟨v, Finset.mem_coe.mpr (Finset.mem_univ v), rfl⟩
-  obtain ⟨w, -, hcw⟩ := Multiset.mem_map.mp hmem
-  exact ⟨w, hcw⟩
-
-private theorem exists_left_match {α : Type*} {cG : V → α} {cH : W → α}
-    (hmulti : Finset.univ.val.map cG = Finset.univ.val.map cH) (w : W) :
-    ∃ v : V, cG v = cH w := by
-  have hmem : cH w ∈ Finset.univ.val.map cG := by
-    rw [hmulti, Multiset.mem_map]
-    exact ⟨w, Finset.mem_coe.mpr (Finset.mem_univ w), rfl⟩
-  obtain ⟨v, -, hcv⟩ := Multiset.mem_map.mp hmem
-  exact ⟨v, hcv⟩
-
-private theorem map_eq_of_map_eq_fiberwise {X : Type*} {α β : Type*}
-    (c : X → α) (g : X → β) (H : ∀ x y : X, c x = c y → g x = g y)
-    (s t : Multiset X) (h : Multiset.map c s = Multiset.map c t) :
-    Multiset.map g s = Multiset.map g t := by
-  let q : X → Quotient (Setoid.ker c) := Quotient.mk _
-  let c' : Quotient (Setoid.ker c) → α :=
-    Quotient.lift c (fun x y hxy => hxy)
-  let g' : Quotient (Setoid.ker c) → β :=
-    Quotient.lift g (fun x y hxy => H x y hxy)
-  have hc : c = c' ∘ q := rfl
-  have hg : g = g' ∘ q := rfl
-  have hc'inj : Function.Injective c' := by
-    intro a b hab
-    induction a using Quotient.inductionOn with
-    | h x =>
-      induction b using Quotient.inductionOn with
-      | h y =>
-        apply Quotient.sound
-        exact hab
-  have h1 : Multiset.map c' (Multiset.map q s) =
-      Multiset.map c' (Multiset.map q t) := by
-    rw [Multiset.map_map, Multiset.map_map, ← hc]
-    exact h
-  have h2 : Multiset.map q s = Multiset.map q t :=
-    Multiset.map_injective hc'inj h1
-  calc Multiset.map g s = Multiset.map g' (Multiset.map q s) := by
-        rw [Multiset.map_map, ← hg]
-    _ = Multiset.map g' (Multiset.map q t) := by rw [h2]
-    _ = Multiset.map g t := by rw [Multiset.map_map, ← hg]
-
-private theorem map_eq_of_map_eq_cross {X Y : Type*} {α β : Type*}
-    {cG : X → α} {cH : Y → α} {gG : X → β} {gH : Y → β}
-    {s : Multiset X} {t : Multiset Y}
-    (hmulti : Multiset.map cG s = Multiset.map cH t)
-    (hcross : ∀ x y, cG x = cH y → gG x = gH y)
-    (hleft : ∀ x x', cG x = cG x' → gG x = gG x')
-    (hright : ∀ y y', cH y = cH y' → gH y = gH y') :
-    Multiset.map gG s = Multiset.map gH t := by
-  have hci : (Sum.elim cG cH) ∘ Sum.inl = cG := rfl
-  have hco : (Sum.elim cG cH) ∘ Sum.inr = cH := rfl
-  have hgi : (Sum.elim gG gH) ∘ Sum.inl = gG := rfl
-  have hgo : (Sum.elim gG gH) ∘ Sum.inr = gH := rfl
-  have hST : Multiset.map (Sum.elim cG cH) (Multiset.map Sum.inl s) =
-      Multiset.map (Sum.elim cG cH) (Multiset.map Sum.inr t) := by
-    rw [Multiset.map_map, Multiset.map_map, hci, hco]
-    exact hmulti
-  have hfib : ∀ x y : X ⊕ Y, Sum.elim cG cH x = Sum.elim cG cH y →
-      Sum.elim gG gH x = Sum.elim gG gH y := by
-    intro x y h
-    cases x with
-    | inl x =>
-      cases y with
-      | inl y => exact hleft x y h
-      | inr y => exact hcross x y h
-    | inr x =>
-      cases y with
-      | inl y => exact (hcross y x h.symm).symm
-      | inr y => exact hright x y h
-  have hcon := map_eq_of_map_eq_fiberwise (Sum.elim cG cH) (Sum.elim gG gH)
-    hfib _ _ hST
-  rw [Multiset.map_map, Multiset.map_map, hgi, hgo] at hcon
-  exact hcon
-
 /-- With distribution-invariant layers below the depth, a common
 distribution-equitable pair forces equal graph embeddings. Hypotheses: invariance
 for every `k < depth` and `IsCommonDistributionEquitable`; both graphs share the
@@ -1095,7 +1018,7 @@ theorem graphEmbedding_eq_of_isCommonDistributionEquitable
       have hB : ∀ v₁ v₂, cG v₁ = cG v₂ →
           (φ0 ∘ initialG) v₁ = (φ0 ∘ initialG) v₂ := by
         intro v₁ v₂ huv
-        obtain ⟨w, hcw⟩ := exists_right_match hmulti v₁
+        obtain ⟨w, hcw⟩ := exists_eq_right_of_map_univ_eq hmulti v₁
         have e1 := hinit v₁ w hcw.symm
         have e2 := hinit v₂ w (huv.symm.trans hcw.symm)
         simp only [Function.comp_apply]
@@ -1103,7 +1026,7 @@ theorem graphEmbedding_eq_of_isCommonDistributionEquitable
       have hC : ∀ w₁ w₂, cH w₁ = cH w₂ →
           (φ0 ∘ initialH) w₁ = (φ0 ∘ initialH) w₂ := by
         intro w₁ w₂ huv
-        obtain ⟨v, hcv⟩ := exists_left_match hmulti w₁
+        obtain ⟨v, hcv⟩ := exists_eq_left_of_map_univ_eq hmulti w₁
         have e1 := hinit v w₁ hcv
         have e2 := hinit v w₂ (hcv.trans huv)
         simp only [Function.comp_apply]
@@ -1193,7 +1116,7 @@ theorem graphEmbedding_eq_of_isCommonDistributionEquitable
         rw [hold]
         apply congrArg _ _
         apply hinvk
-        obtain ⟨w, hcw⟩ := exists_right_match hmulti v₁
+        obtain ⟨w, hcw⟩ := exists_eq_right_of_map_univ_eq hmulti v₁
         have h1 := hnb v₁ w hcw.symm
         have h2 := hnb v₂ w (huv.symm.trans hcw.symm)
         have hdist0 := SameDistribution_trans h1
@@ -1261,7 +1184,7 @@ theorem graphEmbedding_eq_of_isCommonDistributionEquitable
         rw [hold]
         apply congrArg _ _
         apply hinvk
-        obtain ⟨v, hcv⟩ := exists_left_match hmulti w₁
+        obtain ⟨v, hcv⟩ := exists_eq_left_of_map_univ_eq hmulti w₁
         have h1 := hnb v w₁ hcv
         have h2 := hnb v w₂ (hcv.trans huv)
         have hdist0 := SameDistribution_trans
@@ -1700,7 +1623,7 @@ theorem graphEmbedding_eq_of_isCommonSupportEquitable
       have hB : ∀ v₁ v₂, cG v₁ = cG v₂ →
           (φ0 ∘ initialG) v₁ = (φ0 ∘ initialG) v₂ := by
         intro v₁ v₂ huv
-        obtain ⟨w, hcw⟩ := exists_right_match hmulti v₁
+        obtain ⟨w, hcw⟩ := exists_eq_right_of_map_univ_eq hmulti v₁
         have e1 := hinit v₁ w hcw.symm
         have e2 := hinit v₂ w (huv.symm.trans hcw.symm)
         simp only [Function.comp_apply]
@@ -1708,7 +1631,7 @@ theorem graphEmbedding_eq_of_isCommonSupportEquitable
       have hC : ∀ w₁ w₂, cH w₁ = cH w₂ →
           (φ0 ∘ initialH) w₁ = (φ0 ∘ initialH) w₂ := by
         intro w₁ w₂ huv
-        obtain ⟨v, hcv⟩ := exists_left_match hmulti w₁
+        obtain ⟨v, hcv⟩ := exists_eq_left_of_map_univ_eq hmulti w₁
         have e1 := hinit v w₁ hcv
         have e2 := hinit v w₂ (hcv.trans huv)
         simp only [Function.comp_apply]
@@ -1765,7 +1688,7 @@ theorem graphEmbedding_eq_of_isCommonSupportEquitable
         rw [hold]
         apply congrArg _ _
         apply hinvk
-        obtain ⟨w, hcw⟩ := exists_right_match hmulti v₁
+        obtain ⟨w, hcw⟩ := exists_eq_right_of_map_univ_eq hmulti v₁
         have h1 := hnb v₁ w hcw.symm
         have h2 := hnb v₂ w (huv.symm.trans hcw.symm)
         have hsupp0 := SameSupport_trans h1 (SameSupport_symm h2)
@@ -1801,7 +1724,7 @@ theorem graphEmbedding_eq_of_isCommonSupportEquitable
         rw [hold]
         apply congrArg _ _
         apply hinvk
-        obtain ⟨v, hcv⟩ := exists_left_match hmulti w₁
+        obtain ⟨v, hcv⟩ := exists_eq_left_of_map_univ_eq hmulti w₁
         have h1 := hnb v w₁ hcv
         have h2 := hnb v w₂ (hcv.trans huv)
         have hsupp0 := SameSupport_trans (SameSupport_symm h1) h2

@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassingWL
 public import CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassingWLStabilization
+import MathlibExt.Data.Multiset.MapFiberwise
 
 /-!
 # Equitable-coloring and isomorphism characterization of 1-WL
@@ -56,6 +57,9 @@ neighbor-multiset agreement.
 @[expose] public section
 
 set_option autoImplicit false
+
+open Multiset (map_eq_of_map_eq_fiberwise map_eq_of_map_eq_cross exists_eq_right_of_map_univ_eq
+  exists_eq_left_of_map_univ_eq)
 
 namespace CSLibExt.MachineLearning.NeuralNetworks.GraphMessagePassing
 
@@ -140,36 +144,6 @@ theorem isEquitableColoring_wlColor_of_le {C : Type u} (initial : V → C) {K : 
   have hbase := (wlColor_eq_iff_at_card_sub_one G initial hK u v).mp huv
   exact (wlColor_eq_iff_at_card_sub_one G initial hK1 u v).mpr hbase
 
-private theorem map_eq_of_map_eq_fiberwise {X : Type*} {α β : Type*}
-    (c : X → α) (g : X → β) (H : ∀ x y : X, c x = c y → g x = g y)
-    (s t : Multiset X) (h : Multiset.map c s = Multiset.map c t) :
-    Multiset.map g s = Multiset.map g t := by
-  let q : X → Quotient (Setoid.ker c) := Quotient.mk _
-  let c' : Quotient (Setoid.ker c) → α :=
-    Quotient.lift c (fun x y hxy => hxy)
-  let g' : Quotient (Setoid.ker c) → β :=
-    Quotient.lift g (fun x y hxy => H x y hxy)
-  have hc : c = c' ∘ q := rfl
-  have hg : g = g' ∘ q := rfl
-  have hc'inj : Function.Injective c' := by
-    intro a b hab
-    induction a using Quotient.inductionOn with
-    | h x =>
-      induction b using Quotient.inductionOn with
-      | h y =>
-        apply Quotient.sound
-        exact hab
-  have h1 : Multiset.map c' (Multiset.map q s) =
-      Multiset.map c' (Multiset.map q t) := by
-    rw [Multiset.map_map, Multiset.map_map, ← hc]
-    exact h
-  have h2 : Multiset.map q s = Multiset.map q t :=
-    Multiset.map_injective hc'inj h1
-  calc Multiset.map g s = Multiset.map g' (Multiset.map q s) := by
-        rw [Multiset.map_map, ← hg]
-    _ = Multiset.map g' (Multiset.map q t) := by rw [h2]
-    _ = Multiset.map g t := by rw [Multiset.map_map, ← hg]
-
 /-- Coarsest equitable partition property (universal refinement): every equitable coloring `c` of
 `G` that refines `initial` refines `wlColor G initial k` at every round `k`. -/
 theorem wlColor_eq_of_isEquitableColoring {C : Type u} {α : Type*}
@@ -252,24 +226,6 @@ theorem wlStableSetoid_isGreatest {C : Type u} (initial : V → C) :
     exact wlColor_eq_of_isEquitableColoring G initial (Quotient.mk s) hseq
       hinit k x y hsound
 
-private theorem exists_right_match {α : Type*} {cG : V → α} {cH : W → α}
-    (hmulti : Finset.univ.val.map cG = Finset.univ.val.map cH) (v : V) :
-    ∃ w : W, cH w = cG v := by
-  have hmem : cG v ∈ Finset.univ.val.map cH := by
-    rw [← hmulti, Multiset.mem_map]
-    exact ⟨v, Finset.mem_coe.mpr (Finset.mem_univ v), rfl⟩
-  obtain ⟨w, -, hcw⟩ := Multiset.mem_map.mp hmem
-  exact ⟨w, hcw⟩
-
-private theorem exists_left_match {α : Type*} {cG : V → α} {cH : W → α}
-    (hmulti : Finset.univ.val.map cG = Finset.univ.val.map cH) (w : W) :
-    ∃ v : V, cG v = cH w := by
-  have hmem : cH w ∈ Finset.univ.val.map cG := by
-    rw [hmulti, Multiset.mem_map]
-    exact ⟨w, Finset.mem_coe.mpr (Finset.mem_univ w), rfl⟩
-  obtain ⟨v, -, hcv⟩ := Multiset.mem_map.mp hmem
-  exact ⟨v, hcv⟩
-
 /-- A common equitable coloring restricts to an equitable coloring on the left graph `G`. -/
 theorem IsCommonEquitableColoring.isEquitableColoring_left {C : Type u}
     {initialG : V → C} {initialH : W → C} {α : Type*} {cG : V → α} {cH : W → α}
@@ -277,7 +233,7 @@ theorem IsCommonEquitableColoring.isEquitableColoring_left {C : Type u}
     IsEquitableColoring G cG := by
   obtain ⟨hmulti, -, hnb⟩ := h
   intro u v huv
-  obtain ⟨w, hcw⟩ := exists_right_match hmulti u
+  obtain ⟨w, hcw⟩ := exists_eq_right_of_map_univ_eq hmulti u
   have e1 := hnb u w hcw.symm
   have e2 := hnb v w (huv.symm.trans hcw.symm)
   rw [e1, e2]
@@ -289,7 +245,7 @@ theorem IsCommonEquitableColoring.isEquitableColoring_right {C : Type u}
     IsEquitableColoring H cH := by
   obtain ⟨hmulti, -, hnb⟩ := h
   intro u v huv
-  obtain ⟨v', hcv⟩ := exists_left_match hmulti v
+  obtain ⟨v', hcv⟩ := exists_eq_left_of_map_univ_eq hmulti v
   have e1 := hnb v' u (hcv.trans huv.symm)
   have e2 := hnb v' v hcv
   rw [← e1, ← e2]
@@ -369,39 +325,6 @@ theorem graphEmbedding_iso {C : Type u} {F : ℕ → Type u} {O : Type*}
   apply graphEmbedding_eq_of_wlColors_eq G H layers φ0 initialG initialH depth readout
   exact wlColors_iso G H initialG initialH φ hinit depth
 
-private theorem map_eq_of_map_eq_cross {X Y : Type*} {α β : Type*}
-    {cG : X → α} {cH : Y → α} {gG : X → β} {gH : Y → β}
-    {s : Multiset X} {t : Multiset Y}
-    (hmulti : Multiset.map cG s = Multiset.map cH t)
-    (hcross : ∀ x y, cG x = cH y → gG x = gH y)
-    (hleft : ∀ x x', cG x = cG x' → gG x = gG x')
-    (hright : ∀ y y', cH y = cH y' → gH y = gH y') :
-    Multiset.map gG s = Multiset.map gH t := by
-  have hci : (Sum.elim cG cH) ∘ Sum.inl = cG := rfl
-  have hco : (Sum.elim cG cH) ∘ Sum.inr = cH := rfl
-  have hgi : (Sum.elim gG gH) ∘ Sum.inl = gG := rfl
-  have hgo : (Sum.elim gG gH) ∘ Sum.inr = gH := rfl
-  have hST : Multiset.map (Sum.elim cG cH) (Multiset.map Sum.inl s) =
-      Multiset.map (Sum.elim cG cH) (Multiset.map Sum.inr t) := by
-    rw [Multiset.map_map, Multiset.map_map, hci, hco]
-    exact hmulti
-  have hfib : ∀ x y : X ⊕ Y, Sum.elim cG cH x = Sum.elim cG cH y →
-      Sum.elim gG gH x = Sum.elim gG gH y := by
-    intro x y h
-    cases x with
-    | inl x =>
-      cases y with
-      | inl y => exact hleft x y h
-      | inr y => exact hcross x y h
-    | inr x =>
-      cases y with
-      | inl y => exact (hcross y x h.symm).symm
-      | inr y => exact hright x y h
-  have hcon := map_eq_of_map_eq_fiberwise (Sum.elim cG cH) (Sum.elim gG gH)
-    hfib _ _ hST
-  rw [Multiset.map_map, Multiset.map_map, hgi, hgo] at hcon
-  exact hcon
-
 /-- Soundness of common equitable colorings: if `(G, initialG)` and `(H, initialH)` admit a common
 equitable coloring, then they have equal 1-WL color multisets at every round. -/
 theorem wlColors_eq_of_isCommonEquitableColoring {C : Type u} {α : Type*}
@@ -415,13 +338,13 @@ theorem wlColors_eq_of_isCommonEquitableColoring {C : Type u} {α : Type*}
   obtain ⟨hmulti, hinit, hnb⟩ := h
   have hGinit : ∀ x y : V, cG x = cG y → initialG x = initialG y := by
     intro x y hxy
-    obtain ⟨w, hcw⟩ := exists_right_match hmulti x
+    obtain ⟨w, hcw⟩ := exists_eq_right_of_map_univ_eq hmulti x
     have e1 := hinit x w hcw.symm
     have e2 := hinit y w (hxy.symm.trans hcw.symm)
     rw [e1, e2]
   have hHinit : ∀ x y : W, cH x = cH y → initialH x = initialH y := by
     intro x y hxy
-    obtain ⟨v, hcv⟩ := exists_left_match hmulti x
+    obtain ⟨v, hcv⟩ := exists_eq_left_of_map_univ_eq hmulti x
     have e1 := hinit v x hcv
     have e2 := hinit v y (hcv.trans hxy)
     rw [← e1, ← e2]
