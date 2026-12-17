@@ -27,27 +27,39 @@ equals $\alpha K + \beta\,(T \times K)$, where $T$ is the unit tangent, $K$ the 
 $\times$ the cross product of $\mathbb{R}^3$, $\alpha$ a real coefficient called the filament
 tension and $\beta$ a second real coefficient.
 
-1. **Filament tension law.** The length $L(t)$ of a closed filament that moves by the law
-   satisfies $L'(t) = -\alpha \int \kappa^2\,ds$, where $\kappa = |K|$ is the curvature and $s$
-   is arc length; $L$ decreases strictly when $\alpha > 0$ and increases strictly when
-   $\alpha < 0$; for $t \le t'$, $L(t')^2 \le L(t)^2 - 8\pi^2\alpha\,(t' - t)$ when $\alpha > 0$
-   and the reverse inequality holds when $\alpha < 0$; and when $\alpha > 0$ the time interval
-   on which the hypotheses hold ends at most $L(t)^2/(8\pi^2\alpha)$ after $t$.
-2. **Collapse and drift of scroll rings.** A circular ring of radius $\rho(t)$ at height
-   $\zeta(t)$ moves by the law exactly when $\rho' = -\alpha/\rho$ and $\zeta' = \beta/\rho$;
-   then $\rho(t')^2 = \rho(t)^2 - 2\alpha\,(t' - t)$, and when $\alpha > 0$ the time interval
-   on which the hypotheses hold ends at most $\rho(t)^2/(2\alpha)$ after $t$.
+1. **Filament tension law.** The first statement asks to prove that the length $L(t)$ of a
+   closed filament that moves by the law satisfies $L'(t) = -\alpha \int \kappa^2\,ds$, where
+   $\kappa = |K|$ is the curvature and $s$ is arc length; that $L$ decreases strictly when
+   $\alpha > 0$ and increases strictly when $\alpha < 0$; that for $t \le t'$,
+   $L(t')^2 \le L(t)^2 - 8\pi^2\alpha\,(t' - t)$ when $\alpha > 0$, with the reverse inequality
+   when $\alpha < 0$; and that when $\alpha > 0$ the time interval on which the hypotheses hold
+   ends at most $L(t)^2/(8\pi^2\alpha)$ after $t$.
+2. **Collapse and drift of scroll rings.** The second statement asks to prove that a circular
+   ring of radius $\rho(t)$ at height $\zeta(t)$ moves by the law exactly when
+   $\rho' = -\alpha/\rho$ and $\zeta' = \beta/\rho$; that then
+   $\rho(t')^2 = \rho(t)^2 - 2\alpha\,(t' - t)$; and that when $\alpha > 0$ the time interval on
+   which the hypotheses hold ends at most $\rho(t)^2/(2\alpha)$ after $t$.
 
 Twist of the scroll wave around its filament is not modeled. The derivation of the law from a
 reaction–diffusion equation, and any formula for the coefficients $\alpha$ and $\beta$, are not
-stated here.
+stated here. Each declaration below gives the sources of its parts, with locators, and says
+which parts no source states.
 
 ## References
 
 - J. P. Keener, *The dynamics of three-dimensional scroll waves in excitable media*, Physica D
-  31 (1988), 269–276 (not read; unverified).
+  31 (1988), 269–276 (only the abstract, p. 269, read).
 - V. N. Biktashev, A. V. Holden and H. Zhang, *Tension of organizing filaments of scroll waves*,
-  Phil. Trans. R. Soc. Lond. A 347 (1994), 611–630 (not read; unverified).
+  Phil. Trans. R. Soc. Lond. A 347 (1994), 611–630 (§1, p. 613; §2, p. 615; §3, Eqs. (3.25)
+  to (3.28), p. 617; §4, Eqs. (4.1) to (4.4), pp. 618–619).
+- V. N. Biktashev, *Scroll wave turbulence*, Scholarpedia 9(3) (2014), 1835,
+  doi:10.4249/scholarpedia.1835, revision 143315 (section The concept of filament tension,
+  Eqs. (3) to (5)).
+- J. F. Totz, H. Engel and O. Steinbock, *Spatial confinement causes lifetime enhancement and
+  expansion of vortex rings with positive filament tension*, New J. Phys. 17 (2015), 093043
+  (§1, §3 and §4, Eq. (2), numbered as in the accepted manuscript posted by the publisher).
+- J. Szenthe, *On the total curvature of closed curves in Riemannian manifolds*, Publ. Math.
+  Debrecen 15 (1968), 99–105 (p. 99).
 - W. Fenchel, *Über Krümmung und Windung geschlossener Raumkurven*, Math. Ann. 101 (1929),
   238–252 (not read; unverified).
 -/
@@ -74,10 +86,27 @@ a vector divided by $0$ is taken to be $0$. The curve satisfies Keener's law wit
 $\alpha$ and $\beta$ at time $t$ and parameter $u$ when
 $$V - (V \cdot T(u))\,T(u) = \alpha K + \beta\,(T(u) \times K).$$
 
-Source: derived here. The law is meant as the zero-twist filament-motion law of J. P. Keener,
-*The dynamics of three-dimensional scroll waves in excitable media*, Physica D 31 (1988),
-269–276 (not read; unverified), with $\alpha$ the filament tension and with the parametrization
-meant to orient the filament by the sense of rotation of the scroll wave.
+Source: V. N. Biktashev, *Scroll wave turbulence*, Scholarpedia 9(3) (2014), 1835,
+doi:10.4249/scholarpedia.1835, revision 143315, section The concept of filament tension, Eq. (3):
+for small curvature and small twist, the time derivative of the filament position is, to lowest
+order, $\alpha$ times its second arc-length derivative plus $\beta$ times the cross product of its
+first and second arc-length derivatives, which is $\alpha K + \beta\,(T \times K)$ in the notation
+above, for a parametrization in which each point moves at right angles to the filament; the article
+calls $\alpha$ the filament tension and credits the perturbation theory behind the equation to
+Yakushevich (1984), Keener (1988) and Biktashev, Holden and Zhang (1994). In V. N. Biktashev, A. V.
+Holden and H. Zhang, *Tension of organizing filaments of scroll waves*, Phil. Trans. R. Soc. Lond. A
+347 (1994), 611–630, the filament equations (2.10) to (2.12) of §2, pp. 614–615, are presented on p.
+615 as the ones Keener obtained; §3, Eq. (3.25), p. 617, finds that several of their coefficients
+are zero when the two-dimensional spiral does not meander, which leaves the position equations
+(3.27) and (3.28); and §4, Eq. (4.1), p. 618, merges these two into a single equation for the
+filament in the same orthogonal parametrization, whose curvature coefficient is named the filament
+tension on p. 619. J. P. Keener, *The dynamics of three-dimensional scroll waves in excitable
+media*, Physica D 31 (1988), 269–276, states in its abstract, p. 269 (the only part read), that it
+derives equations for the motion of the filament and for the twist by multiple-scale perturbation
+theory. The following are choices of this formalization: the law constrains only the part of the
+velocity normal to the curve, so that any regular parametrization may be used; the orientation of
+the curve, which fixes the sign of the term with $\beta$, is that of its parametrization; and a
+missing derivative and a division by $0$ are read as above.
 -/
 def SatisfiesKeenerLaw (α β : ℝ) (γ : ℝ → ℝ → EuclideanSpace ℝ (Fin 3)) (t u : ℝ) : Prop :=
   let T : ℝ → EuclideanSpace ℝ (Fin 3) := fun v => ‖deriv (γ t) v‖⁻¹ • deriv (γ t) v
@@ -113,7 +142,7 @@ the length of the curve over one period at time $t$. Assume that:
   $$V - (V \cdot T)\,T = \alpha K + \beta\,(T \times K),$$
   with every term evaluated at $(t, u)$.
 
-Then:
+The statement asks to prove that:
 
 1. for every $t \in (a, b)$, $L$ is differentiable at $t$ with
    $$L'(t) = -\alpha \int_0^1 |K(t, u)|^2\,|\partial_u \gamma(t, u)|\,du;$$
@@ -125,15 +154,26 @@ Then:
    $(a, b)$;
 6. if $\alpha > 0$, then $b - t \le L(t)^2/(8\pi^2\alpha)$ for every $t \in (a, b)$.
 
-Source: the law of motion is attributed to J. P. Keener, *The dynamics of three-dimensional
-scroll waves in excitable media*, Physica D 31 (1988), 269–276 (not read; unverified), and the
-length law with its sign dichotomy (clauses 1 to 3) to V. N. Biktashev, A. V. Holden and
-H. Zhang, *Tension of organizing filaments of scroll waves*, Phil. Trans. R. Soc. Lond. A 347
-(1994), 611–630 (not read; unverified). The hypotheses, the parametrization with period $1$ and
-clauses 4 to 6 are formulated here and are not attributed to these works. Fenchel's theorem,
-that the integral of the curvature of a closed space curve with respect to arc length is at
-least $2\pi$, is cited as background for clauses 4 to 6: W. Fenchel, *Über Krümmung und Windung
-geschlossener Raumkurven*, Math. Ann. 101 (1929), 238–252 (not read; unverified).
+Source: clauses 1 to 3 rest on V. N. Biktashev, A. V. Holden and H. Zhang, *Tension of organizing
+filaments of scroll waves*, Phil. Trans. R. Soc. Lond. A 347 (1994), 611–630, §4, Eqs. (4.3) and
+(4.4) and the paragraph after them, p. 618: for a closed filament that moves by their Eq. (4.1), the
+derivative of its total length is minus the filament tension times the integral of the squared
+curvature with respect to arc length, so a filament that is not straight shortens when the tension
+is positive; when the tension is negative they find Eq. (4.1) ill-posed, and the length grows
+monotonically along such solutions as exist. Eq. (5) of V. N. Biktashev, *Scroll wave turbulence*,
+Scholarpedia 9(3) (2014), 1835, doi:10.4249/scholarpedia.1835, revision 143315, section The concept
+of filament tension, gives the same law for closed filaments, with shortening for $\alpha > 0$ and
+lengthening for $\alpha < 0$. Both works state the law for a parametrization whose points move at
+right angles to the filament, within the validity of the asymptotic theory. The equations of motion
+behind it are credited to J. P. Keener, *The dynamics of three-dimensional scroll waves in excitable
+media*, Physica D 31 (1988), 269–276, as cited in Biktashev, Holden and Zhang (1994), §2, p. 615; of
+Keener's paper only the abstract, p. 269, was read. The hypotheses, the parametrization with period
+$1$ and the law imposed on the normal part of the velocity are this formalization's. Neither work
+states clauses 4 to 6. Fenchel's theorem, cited as background for them, says that a closed curve in
+Euclidean space has total curvature at least $2\pi$; it is credited to W. Fenchel, *Über Krümmung
+und Windung geschlossener Raumkurven*, Math. Ann. 101 (1929), 238–252 (not read; unverified), as
+stated and cited in J. Szenthe, *On the total curvature of closed curves in Riemannian manifolds*,
+Publ. Math. Debrecen 15 (1968), 99–105, p. 99.
 -/
 theorem_wanted filament_tension_length_law
     (α β a b : ℝ) (γ : ℝ → ℝ → EuclideanSpace ℝ (Fin 3))
@@ -174,7 +214,7 @@ $$T = \frac{\partial_u R}{|\partial_u R|}, \qquad K = \frac{\partial_u T}{|\part
 the unit tangent, the curvature vector and the velocity of the ring, all functions of $(t, u)$.
 Say that the ring moves by Keener's law with coefficients $\alpha$ and $\beta$ at $(t, u)$ when
 $$V - (V \cdot T)\,T = \alpha K + \beta\,(T \times K)$$
-with every term evaluated at $(t, u)$. Then:
+with every term evaluated at $(t, u)$. The statement asks to prove that:
 
 1. the ring moves by Keener's law at every $t \in (a, b)$ and every $u \in \mathbb{R}$ if and
    only if $\rho'(t) = -\alpha/\rho(t)$ and $\zeta'(t) = \beta/\rho(t)$ for every
@@ -187,10 +227,25 @@ with every term evaluated at $(t, u)$. Then:
      $b - t \le \rho(t)^2/(2\alpha)$ for every $t \in (a, b)$;
    - if $\alpha < 0$, $\rho$ is strictly increasing on $(a, b)$.
 
-Source: the ring equations $\rho' = -\alpha/\rho$ and $\zeta' = \beta/\rho$ of clause 1 are
-attributed to J. P. Keener, *The dynamics of three-dimensional scroll waves in excitable media*,
-Physica D 31 (1988), 269–276 (not read; unverified). The parametrization of the ring and
-clause 2 are formulated here and are not attributed to that work.
+Source: J. F. Totz, H. Engel and O. Steinbock, *Spatial confinement causes lifetime enhancement and
+expansion of vortex rings with positive filament tension*, New J. Phys. 17 (2015), 093043, §4, Eq.
+(2), describe a scroll ring in a medium without boundaries by $dR/dt = -\alpha/R$ for its radius $R$
+and $dz/dt = \beta/R$ for its position $z$ along its axis, with $\alpha$ the filament tension, and
+credit these equations to three earlier works, Biktashev, Holden and Zhang (1994) among them; they
+are the two equations of clause 1. In §1 and §3 the same paper states that, for $\alpha > 0$, the
+radius follows $R(t) = \sqrt{R_0^2 - 2\alpha t}$, where $R_0$ is the initial radius, and that the
+ring disappears after the time $R_0^2/(2\alpha)$; for $\alpha > 0$ these match the first identity
+and the time bound of clause 2. Section and equation numbers are those of the accepted manuscript
+posted by the publisher. V. N. Biktashev, A. V. Holden and H. Zhang, *Tension of organizing
+filaments of scroll waves*, Phil. Trans. R. Soc. Lond. A 347 (1994), 611–630, §1, p. 613, say that
+the filament tension agrees numerically with the factor relating how fast the radius of an untwisted
+circular filament changes to the reciprocal of that radius. J. P. Keener, *The dynamics of
+three-dimensional scroll waves in excitable media*, Physica D 31 (1988), 269–276, states in its
+abstract, p. 269 (the only part read), that it applies its filament equations to a circular filament
+with evenly spread twist to find whether the ring shrinks or grows and how it drifts along its axis.
+The parametrization of the ring and its counterclockwise orientation, which fixes the sign of
+$\beta$ in clause 1, the equivalence of clause 1 with the law at every point of the ring, the
+relation between $\zeta$ and $\rho$ and the monotonicity in clause 2 are not taken from these works.
 -/
 theorem_wanted scroll_ring_collapse_and_drift
     (α β a b : ℝ) (ρ ζ : ℝ → ℝ) (hρ : ∀ t ∈ Set.Ioo a b, 0 < ρ t)
