@@ -77,3 +77,4 @@
 - [A fraction of a nonnegative real is at most the whole](mul-nat-cast-div-le-self.md)
 
 - [Is Pre Brownian Real On](is-pre-brownian-real-on.md)
+- [Lipschitz Integrands](lipschitz-integrands/README.md)
