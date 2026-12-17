@@ -114,6 +114,21 @@ public theorem digitRank_lt {B q d : ℤ} (hB : 2 ≤ B) (hd0 : 0 ≤ d) (hd : d
       simp only [digitRank, ite_eq_right hq, ite_eq_left han, add_zero]
       omega
 
+/-- **One base-$(-B)$ digit step.** Let $B \ge 2$ and $a$ be integers. Then the remainder
+$d = a \bmod (-B)$ satisfies $0 \le d < B$, the quotient $q = a / (-B)$ satisfies $-Bq + d = a$,
+and if $a \ne 0$ then the rank of $q$ is less than the rank of $a$. -/
+private theorem digit_decomp {B : ℤ} (hB : 2 ≤ B) (a : ℤ) :
+    0 ≤ a % (-B) ∧ a % (-B) < B ∧ -B * (a / (-B)) + a % (-B) = a ∧
+      (a ≠ 0 → digitRank (a / (-B)) < digitRank a) := by
+  have hd0 : 0 ≤ a % (-B) := Int.emod_nonneg _ (by omega)
+  have hd : a % (-B) < B := by
+    rw [Int.emod_neg]
+    exact Int.emod_lt_of_pos _ (by omega)
+  have ea : -B * (a / (-B)) + a % (-B) = a := Int.mul_ediv_add_emod a (-B)
+  refine ⟨hd0, hd, ea, fun ha => ?_⟩
+  have hlt := digitRank_lt hB hd0 hd (ea ▸ ha)
+  rwa [ea] at hlt
+
 private theorem digitSumAux_zero (B : ℤ) (f : ℕ) : negBaseSqDigitSumAux (-B) f 0 = 0 := by
   cases f <;> simp [negBaseSqDigitSumAux]
 
@@ -137,26 +152,12 @@ private theorem digitSumAux_stable {B : ℤ} (hB : 2 ≤ B) {f g : ℕ} {a : ℤ
       unfold digitRank at hg
       omega
     obtain ⟨g, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hgpos.ne'
-    let d := a % (-B)
-    let q := (a - d) / (-B)
-    have hb : -B ≠ 0 := by omega
-    have hd0 : 0 ≤ d := Int.emod_nonneg _ hb
-    have hd : d < B := by
-      dsimp [d]
-      rw [Int.emod_neg]
-      exact Int.emod_lt_of_pos _ (by omega)
-    have ea : -B * q + d = a := by
-      have hdecomp := Int.mul_ediv_add_emod a (-B)
-      have hquot : q = a / (-B) := by
-        dsimp [q, d]
-        rw [show a - a % (-B) = (-B) * (a / (-B)) by linarith]
-        rw [mul_comm, Int.mul_ediv_cancel _ hb]
-      rw [hquot, hdecomp]
-    have hqa : digitRank q < digitRank a := by
-      rw [← ea]
-      exact digitRank_lt hB hd0 hd (ea ▸ ha)
-    simp only [negBaseSqDigitSumAux, ite_eq_right ha]
-    rw [ih (show digitRank q ≤ f by omega) (show digitRank q ≤ g by omega)]
+    obtain ⟨-, -, -, hqa⟩ := digit_decomp hB a
+    replace hqa := hqa ha
+    have hquot : (a - a % (-B)) / (-B) = a / (-B) := by
+      rw [← Int.mul_ediv_self a (-B), Int.mul_ediv_cancel_left _ (by omega)]
+    simp only [negBaseSqDigitSumAux, ite_eq_right ha, hquot]
+    rw [ih (show digitRank (a / (-B)) ≤ f by omega) (show digitRank (a / (-B)) ≤ g by omega)]
 
 /-- **Digit recurrence for the negative-base digit-square sum.** Let $B \ge 2$, $d$ and $q$ be
 integers with $0 \le d < B$. Then the sum of the squares of the base-$(-B)$ digits of $-Bq + d$ is
@@ -472,11 +473,7 @@ private theorem digitSum_pos {B : ℤ} (hB : 2 ≤ B) (a : ℤ) (ha : a ≠ 0) :
     0 < negBaseSqDigitSum (-B) a := by
   induction h : digitRank a using Nat.strong_induction_on generalizing a with
   | ind n ih =>
-    have hd₀ := Int.emod_nonneg a (show -B ≠ 0 by omega)
-    have hdB : a % (-B) < B := by
-      rw [Int.emod_neg]
-      exact Int.emod_lt_of_pos _ (by omega)
-    have he := Int.mul_ediv_add_emod a (-B)
+    obtain ⟨hd₀, hdB, he, hlt⟩ := digit_decomp hB a
     have hs : negBaseSqDigitSum (-B) a = (a % (-B)) ^ 2 + negBaseSqDigitSum (-B) (a / (-B)) :=
       (congrArg (negBaseSqDigitSum (-B)) he.symm).trans (digitSum_cons hB hd₀ hdB)
     rw [hs]
@@ -486,9 +483,7 @@ private theorem digitSum_pos {B : ℤ} (hB : 2 ≤ B) (a : ℤ) (ha : a ≠ 0) :
       intro hd
       simp [hq, hd] at he
       exact ha he.symm
-    · have hlt := digitRank_lt hB hd₀ hdB (he ▸ ha)
-      rw [he, h] at hlt
-      exact add_pos_of_nonneg_of_pos (sq_nonneg _) (ih _ hlt _ hq rfl)
+    · exact add_pos_of_nonneg_of_pos (sq_nonneg _) (ih _ (h ▸ hlt ha) _ hq rfl)
 
 -- Once the low part has terminated, all remaining digits come from `x`.
 private theorem digitSum_append {B : ℤ} (hB : 2 ≤ B) (m : ℕ) (a x : ℤ)
@@ -505,17 +500,13 @@ private theorem digitSum_append {B : ℤ} (hB : 2 ≤ B) (m : ℕ) (a x : ℤ)
   | succ m ih =>
     let q := a / (-B)
     let d := a % (-B)
-    have hd₀ : 0 ≤ d := Int.emod_nonneg _ (by omega)
-    have hdB : d < B := by
-      dsimp [d]
-      rw [Int.emod_neg]
-      exact Int.emod_lt_of_pos _ (by omega)
-    have he : -B * q + d = a := Int.mul_ediv_add_emod a (-B)
+    obtain ⟨hd₀, hdB, he, hlt⟩ :
+        0 ≤ d ∧ d < B ∧ -B * q + d = a ∧ (a ≠ 0 → digitRank q < digitRank a) :=
+      digit_decomp hB a
     have hq : digitRank q ≤ m := by
       by_cases haz : a = 0
       · simp [q, haz, digitRank]
-      · have hlt := digitRank_lt hB hd₀ hdB (he ▸ haz)
-        rw [he] at hlt
+      · have := hlt haz
         omega
     rw [show a + (-B) ^ (m + 1) * x = -B * (q + (-B) ^ m * x) + d by
       rw [pow_succ, ← he]; ring]

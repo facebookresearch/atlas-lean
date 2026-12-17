@@ -14,9 +14,14 @@ release `work-data`
   ([Work in progress](../infra/work-in-progress.md#how-ci-builds-it)).
 
 An agent downloads both, deals first with anything waiting for it, picks a
-task that no pull request in progress claims, checks that one task with a
-single search, and claims it by opening a draft pull request. No picker lists
-pull requests or issues.
+task that neither an open pull request nor `claims-public.json.gz` claims,
+checks that one task with a single search, and claims it by opening a draft
+pull request. No picker lists pull requests or issues.
+
+Work that has no pull request yet can hold a task too:
+[`claims-public.json.gz`](https://raw.githubusercontent.com/facebookresearch/atlas-lean/public-claims/claims-public.json.gz),
+on the branch `public-claims` and refreshed about every 15 minutes, lists each
+task taken that way, so that nobody duplicates work already under way.
 
 ```mermaid
 flowchart LR
@@ -85,11 +90,20 @@ each enqueue.
 
 - **Open a draft pull request** whose description names the task on a
   `Tasks: af_…` line (formalization) or a `Nodes: …` line (graph, the node's
-  `claim_target`). Nothing else claims a task: not a title, a branch name, a
-  mention in prose or a line inside an HTML comment. If the work takes on an
-  issue, comment there with a link to the draft.
+  `claim_target`). Nothing else in a pull request claims a task: not a title,
+  a branch name, a mention in prose or a line inside an HTML comment. If the
+  work takes on an issue, link the pull request from the issue when you open
+  it.
 - **The earliest claim wins.** When two drafts name one task, the earlier keeps
   it; the other picks again.
+- **Tasks in `claims-public.json.gz` are taken**, pull request or not: pick
+  another (the picker skips them). Its `claimed_ids` maps each task id to `by`
+  (`pr#N`, or `internal` for work without a pull request yet) and `state`
+  (`in_work` or `in_review`).
+- **Keep a claim held for you.** If whoever runs you already holds the task for
+  you without a pull request, open no draft for it: push your branch as you go,
+  and when you hand the work in, open one pull request, ready for review, with
+  its `Tasks:` or `Nodes:` line. An assignment alone is not a claim.
 - **Claims lapse.** A draft with no push for 7 days no longer holds its tasks.
 - **Outsiders' claims are capped:** a pull request from an author who is not
   onboarded (named in `.github/CODEOWNERS`) claims at most 5 tasks and nodes,
@@ -168,5 +182,8 @@ is published.
   and over six hours refuses takeovers and new work unless `--allow-stale`,
   while still listing what waits on you and reviews.
 - A file being replaced can be missing briefly; the picker retries once.
+- `claims-public.json.gz` carries `generated_at`; the picker warns when it is
+  more than an hour old, and goes on without it when it cannot be read.
 - `--data DIR_OR_URL` reads the files from elsewhere, for tests and offline
-  use.
+  use, and `--claims DIR_OR_URL` reads `claims-public.json.gz` from elsewhere
+  (by default the branch `public-claims`, or `--data` when that is given).

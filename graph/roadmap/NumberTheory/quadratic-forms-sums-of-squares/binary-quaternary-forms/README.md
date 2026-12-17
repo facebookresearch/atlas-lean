@@ -12,6 +12,7 @@ Reduction theory, discriminants and class numbers of binary forms, quaternary fo
 - [Fowler's discriminant bound](fowler-s-discriminant-bound/README.md)
 - [Kronecker's class number sums](kronecker-s-class-number-sums/README.md)
 - [Proof of Oesterlé's form of Goldfeld's criterion](goldfeld-oesterle-class-number-criterion-proof/README.md)
+- [Proof of Oesterlé's class number bound](oesterle-class-number-bound-proof/README.md)
 - [Representation numbers of quaternary quadratic forms](representation-numbers-of-quaternary-quadratic-f/README.md)
 - [Representations by x² + y² − z²](representations-by-x-y-z/README.md)
 - [Goldfeld's class number criterion](goldfeld-class-number-criterion.md)

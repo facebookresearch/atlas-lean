@@ -61,7 +61,7 @@ example : ((({0, 1, 2, 3, 4} : Finset ℤ)) : Set ℤ).IsAPOfLength
   have hA : ({0, 1, 2, 3, 4} : Finset ℤ).Nonempty := ⟨0, by decide⟩
   have hcard : ({0, 1, 2, 3, 4} : Finset ℤ).card = 5 := by decide
   have heq : (atLeastDistinctSumset 3 2 ({0, 1, 2, 3, 4} : Finset ℤ)).card = 11 := by
-    have hdecomp := atLeastDistinctSumset_eq_nsmul_add_restrictedSumset _ hA 2 3 (by omega)
+    have hdecomp := atLeastDistinctSumset_eq_nsmul_add_restrictedSumset ({0, 1, 2, 3, 4} : Finset ℤ) 2 3 (by omega)
       (by omega) (by omega)
     have hr2 : restrictedSumset 2 ({0, 1, 2, 3, 4} : Finset ℤ) = {1, 2, 3, 4, 5, 6, 7} := by
       decide

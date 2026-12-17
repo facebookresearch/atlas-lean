@@ -89,12 +89,6 @@ noncomputable def supportedRiskSum (p : PMF ((S × Bool) × Bool)) (t : Bool) : 
 noncomputable def missingArmMass (p : PMF ((S × Bool) × Bool)) (t : Bool) : ℝ :=
   ∑ x ∈ univ.filter (fun x => armMass p x t = 0), stratumMass p x
 
--- Cell masses are nonnegative.
-omit [Fintype S] in
-theorem armMass_nonneg (p : PMF ((S × Bool) × Bool)) (x : S) (t : Bool) :
-    0 ≤ armMass p x t :=
-  ENNReal.toReal_nonneg
-
 section Model
 
 variable {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω} [MeasurableSpace S]
@@ -289,7 +283,8 @@ theorem one_arm_risk_bounds (hX : Measurable X) (hA : Measurable A) (t : Bool)
       simp only [Set.mem_ofPred_eq, Set.mem_union]
       constructor
       · intro h
-        rcases (armMass_nonneg p (X ω) t).lt_or_eq with h' | h'
+        have hnn : 0 ≤ armMass p (X ω) t := ENNReal.toReal_nonneg
+        rcases hnn.lt_or_eq with h' | h'
         · exact Or.inl ⟨h', h⟩
         · exact Or.inr ⟨h'.symm, h⟩
       · rintro (⟨_, h⟩ | ⟨_, h⟩) <;> exact h
