@@ -9,7 +9,7 @@ The **Fair Proportion** index has $\gamma(x,e) = 1/|c_T(e)|$ for $x \in c_T(e)$;
 
 **Theorem.**
 1. For every diversity index, $\gamma(x,e) \le 1$, $\sum_{x \in c_T(e)}\gamma(x,e) = 1$, and the length of a pendant edge goes entirely to its leaf.
-2. (Convexity) For fixed $T$ and $\ell$, the set $S(T,\ell) \subset \mathbb R^{|X|}$ of index score vectors $(\varphi_\ell(x))_{x \in X}$ of all diversity indices is convex and compact, and its dimension depends only on the shape of $T$; Fair Proportion and Equal-Splits are two points of this space.
+2. (Convexity) For fixed $T$ and $\ell$, the set $S(T,\ell) \subset \mathbb R^{|X|}$ of index score vectors $(\varphi_\ell(x))_{x \in X}$ of all diversity indices is convex and compact. It is the image under a linear map of the set of admissible coefficient families, which depends only on the shape of $T$; its dimension is at most that set's and can depend on $\ell$. The source states that it depends only on the shape. Fair Proportion and Equal-Splits are two points of this space.
 3. (Continuity characterizes Fair Proportion) A diversity index $\psi$ satisfies $\lim_{\ell(e) \to 0}\psi_T(x) = \psi_{T/e}(x)$ for every tree $T$, every leaf $x$ and every interior edge $e$ (where $T/e$ contracts $e$) if and only if $\psi$ is the Fair Proportion index.
 
 ## Expansion

@@ -8,8 +8,7 @@ $$\sum_{j<m} \Bigl(3 \log_2 \frac{W}{w(x_j)} + 1\Bigr) + \sum_{i \in t} \log_2 \
 
 Each access has amortized cost at most $3 \log_2 (W / w(x_j)) + 1$, and over the sequence the
 potential drops by at most $\sum_i \log_2 (W / w(i))$, because the subtree at the node holding
-$i$ always has weight between $w(i)$ and $W$. Sleator and Tarjan obtain their balance,
-static-optimality and static-finger theorems from this bound by choosing the weights.
+$i$ always has weight between $w(i)$ and $W$.
 
 ## Informally uses
 

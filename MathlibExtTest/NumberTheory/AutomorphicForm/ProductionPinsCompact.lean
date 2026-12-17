@@ -57,7 +57,7 @@ example (F : Type u) [Field F] [NumberField F] (D : Set (AdelicGL2 (𝓞 F) F))
 /-- The Hecke generators have identity infinite part. -/
 theorem heckeGen_mem_finiteAdelicGL2Subgroup (F : Type u) [Field F] [NumberField F]
     (v : HeightOneSpectrum (𝓞 F)) : heckeGen (𝓞 F) F v ∈ finiteAdelicGL2Subgroup F := by
-  rw [mem_finiteAdelicGL2Subgroup_iff]
+  rw [finiteAdelicGL2Subgroup, MonoidHom.mem_ker]
   ext i j
   fin_cases i <;> fin_cases j <;> rfl
 

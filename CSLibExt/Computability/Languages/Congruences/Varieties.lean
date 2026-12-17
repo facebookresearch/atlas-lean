@@ -94,7 +94,14 @@ theorem IsAperiodic.pow_stabilize {M : Type*} [Monoid M] {x : M} {n : ℕ}
     rwa [Nat.add_sub_cancel' hk] at h2
   rw [e1, e2]
 
-/-- Over a finite monoid, aperiodicity is uniform: one exponent works for every element.
+/-- **Aperiodicity of a finite monoid is uniform.**
+If a finite monoid is aperiodic, then a single exponent $k$ works for every element: $x^{k+1} = x^k$
+for all $x$.
+
+Source: S. Eilenberg, *Automata, Languages, and Machines*, Vol. B, Academic Press, 1976, Chapter V,
+Example 3.3 (the finite aperiodic monoids are described by the identities $x^{n+1} = x^n$ for a
+single $n$).
+
 Source: Pin, "Mathematical Foundations of Automata Theory", Proposition IV.3.2. -/
 theorem IsAperiodic.exists_uniform {M : Type*} [Monoid M] [Finite M]
     (h : IsAperiodic M) : ∃ k, ∀ x : M, x ^ (k + 1) = x ^ k := by
@@ -104,8 +111,15 @@ theorem IsAperiodic.exists_uniform {M : Type*} [Monoid M] [Finite M]
   apply IsAperiodic.pow_stabilize (Classical.choose_spec (h x))
   exact Finset.le_sup (f := fun x ↦ Classical.choose (h x)) (Finset.mem_univ x)
 
-/-- A surjective image of an aperiodic monoid is aperiodic: quotients of aperiodic monoids
-are aperiodic. Source: Pin, "Mathematical Foundations of Automata Theory", Proposition IV.3.4. -/
+/-- **Quotients of aperiodic monoids are aperiodic.**
+If a monoid $M$ is aperiodic and $f : M \to N$ is a surjective monoid homomorphism, then $N$ is
+aperiodic.
+
+Source: S. Eilenberg, *Automata, Languages, and Machines*, Vol. B, Academic Press, 1976, Chapter V,
+Example 3.3 (for finite monoids: the aperiodic monoids form a variety, closed under quotients); the
+statement here also applies to infinite monoids.
+
+Source: Pin, "Mathematical Foundations of Automata Theory", Proposition IV.3.4. -/
 theorem IsAperiodic.of_surjective {M N : Type*} [Monoid M] [Monoid N]
     (hM : IsAperiodic M) (f : M →* N) (hf : Function.Surjective f) : IsAperiodic N := by
   intro y
@@ -113,7 +127,13 @@ theorem IsAperiodic.of_surjective {M N : Type*} [Monoid M] [Monoid N]
   obtain ⟨n, hn⟩ := hM x
   exact ⟨n, by simp only [← map_pow, hn]⟩
 
-/-- A submonoid of an aperiodic monoid is aperiodic.
+/-- **Submonoids of aperiodic monoids are aperiodic.**
+Every submonoid of an aperiodic monoid is aperiodic.
+
+Source: S. Eilenberg, *Automata, Languages, and Machines*, Vol. B, Academic Press, 1976, Chapter V,
+Example 3.3 (for finite monoids: the aperiodic monoids form a variety, closed under submonoids); the
+statement here also applies to infinite monoids.
+
 Source: Pin, "Mathematical Foundations of Automata Theory", Proposition IV.3.4. -/
 theorem IsAperiodic.submonoid {M : Type*} [Monoid M] (hM : IsAperiodic M)
     (S : Submonoid M) : IsAperiodic S := by
@@ -146,7 +166,13 @@ theorem IsAperiodic.prod {M N : Type*} [Monoid M] [Monoid N]
   · simpa using hx
   · simpa using hy
 
-/-- Aperiodicity is preserved under monoid isomorphism.
+/-- **Aperiodicity is preserved by isomorphism.**
+If a monoid $M$ is aperiodic and $N$ is isomorphic to $M$ as a monoid, then $N$ is aperiodic.
+
+Source: S. Eilenberg, *Automata, Languages, and Machines*, Vol. B, Academic Press, 1976, Chapter V,
+Example 3.3 (for finite monoids: the aperiodic monoids form a variety, closed under isomorphic
+copies); the statement here also applies to infinite monoids.
+
 Source: Pin, "Mathematical Foundations of Automata Theory", Proposition IV.3.4. -/
 theorem IsAperiodic.of_mulEquiv {M N : Type*} [Monoid M] [Monoid N]
     (hM : IsAperiodic M) (e : M ≃* N) : IsAperiodic N :=
@@ -166,13 +192,26 @@ def IsPseudovariety (P : ∀ (M : Type), [Monoid M] → [Finite M] → Prop) : P
   (∀ (M N : Type) [Monoid M] [Finite M] [Monoid N] [Finite N],
     P M → P N → P (M × N))
 
-/-- The trivial monoid is aperiodic: it has only one element, so every power is `1`.
+/-- **The trivial monoid is aperiodic.**
+The one-element monoid is aperiodic: its only element $x = 1$ satisfies $x^1 = x^0$.
+
+Source: S. Eilenberg, *Automata, Languages, and Machines*, Vol. B, Academic Press, 1976, Chapter V,
+Example 3.3 (for finite monoids: the aperiodic monoids form a variety, which contains the trivial
+monoid); the statement here also applies to infinite monoids.
+
 Source: Pin, "Mathematical Foundations of Automata Theory", Proposition IV.3.4. -/
 theorem IsAperiodic.of_punit : IsAperiodic PUnit := by
   intro x
   exact ⟨0, by simp⟩
 
-/-- The aperiodic finite monoids form a pseudovariety.
+/-- **The aperiodic finite monoids form a pseudovariety.**
+The class of aperiodic finite monoids, those in which every element $x$ satisfies $x^{n+1} = x^n$
+for some $n$, is a pseudovariety: it contains the trivial monoid and is closed under submonoids,
+quotients by surjective homomorphisms, and finite direct products.
+
+Source: S. Eilenberg, *Automata, Languages, and Machines*, Vol. B, Academic Press, 1976, Chapter V,
+Example 3.3 (the finite aperiodic monoids form a variety of finite monoids).
+
 Source: Pin, "Mathematical Foundations of Automata Theory", Proposition IV.3.4. -/
 theorem aperiodic_isPseudovariety :
     IsPseudovariety (fun (M : Type) [Monoid M] [Finite M] ↦ IsAperiodic M) := by
@@ -206,8 +245,10 @@ def IsVariety (V : ∀ {α : Type} [Finite α], Language α → Prop) : Prop :=
   (∀ {α β : Type} [Finite α] [Finite β] {L : Language α}
     {φ : FreeMonoid β →* FreeMonoid α}, V L → V (wordMorphismPreimage φ L))
 
-/-- Star-free languages: those built from the empty language and singletons by Boolean
-operations and concatenation, with no Kleene star. Source: Schützenberger, "On finite
+/-- **Is Star Free.**
+Star-free languages: those built from the empty language and the one-letter languages $\{a\}$, one
+for each letter $a$, by complement, union and concatenation, with no Kleene star. The language
+containing only the empty word is not a generator. Source: Schützenberger, "On finite
 monoids having only trivial subgroups", Information and Control 8 (1965), 190-194. -/
 inductive IsStarFree : Language Symbol → Prop
   | empty : IsStarFree 0
@@ -216,8 +257,15 @@ inductive IsStarFree : Language Symbol → Prop
   | union {L K : Language Symbol} : IsStarFree L → IsStarFree K → IsStarFree (L + K)
   | concat {L K : Language Symbol} : IsStarFree L → IsStarFree K → IsStarFree (L * K)
 
-/-- Every star-free language is regular: Boolean operations and concatenation preserve
-regularity. Source: Sipser, "Introduction to the Theory of Computation", 3rd ed.,
+/-- **Star-free languages are regular.**
+Every star-free language, built from the empty language and the one-letter languages by complement,
+finite union and concatenation, is regular.
+
+Source: M. Sipser, *Introduction to the Theory of Computation*, 3rd ed., Theorems 1.25 and 1.26
+(closure of the regular languages under union and concatenation) and Exercise 1.14(a) (closure under
+complement); regularity of the star-free languages follows by induction on their construction.
+
+Source: Sipser, "Introduction to the Theory of Computation", 3rd ed.,
 Theorem 1.19. -/
 theorem IsStarFree.isRegular {L : Language Symbol} (h : IsStarFree L) : L.IsRegular := by
   induction h with
@@ -242,7 +290,10 @@ theorem IsAperiodic.of_syntacticMonoid_empty :
   simp only [zero_add, pow_one, pow_zero]
   exact hx
 
-/-- The powers of a word in the free monoid list out as repetitions of its letter list.
+/-- **The letters of a power of a word.**
+For a word $w$ and $k \in \mathbb{N}$, the letter list of $w^k$ is the concatenation of $k$ copies
+of the letter list of $w$.
+
 Source: Mathlib, `FreeMonoid.toList_prod`. -/
 theorem toList_pow (w : FreeMonoid Symbol) (k : ℕ) :
     FreeMonoid.toList (w ^ k) = (List.replicate k (FreeMonoid.toList w)).flatten := by
@@ -264,7 +315,9 @@ theorem syntacticRel_pow_of_pow_eq {L : Language Symbol} {w : FreeMonoid Symbol}
     exact h
   exact hrel u v
 
-/-- The length of the list of a power is the exponent times the length of the word.
+/-- **The length of a power of a word.**
+For a word $w$ and a natural number $k$, the word $w^k$ has length $k \cdot |w|$.
+
 Source: Mathlib, `FreeMonoid.toList_mul`. -/
 theorem length_toList_pow (w : FreeMonoid Symbol) (k : ℕ) :
     (FreeMonoid.toList (w ^ k)).length = k * (FreeMonoid.toList w).length := by
@@ -318,10 +371,13 @@ theorem dead_singleton_of_length_one_ne {a : Symbol} {x : FreeMonoid Symbol}
   simp only [FreeMonoid.toList_mul, hu, hv, List.nil_append, List.append_nil] at h
   exact hne h
 
-/-- The syntactic monoid of a singleton language is aperiodic. The case analysis is on the
-length of a representative word `x`: length zero gives `x = 1`; length one either equals
-`[a]` (then `x ^ 3` and `x ^ 2` are both dead) or differs from `[a]` (then `x` and `x ^ 2`
-are both dead); length at least two makes `x` and `x ^ 2` both dead.
+/-- **A one-letter language has an aperiodic syntactic monoid.**
+For a letter $a$, the syntactic monoid of the language consisting of the one-letter word $a$ alone
+is aperiodic. For a word $x$: if $x$ is empty its class is the identity; if $x = a$, then $x^3$ and
+$x^2$ occur in no word of the language in any context; if $x$ is another word of length one, or has
+length at least two, then $x$ and $x^2$ occur in no word of the language in any context, so in each
+case consecutive powers are syntactically equivalent.
+
 Source: Schützenberger, "On finite monoids having only trivial subgroups",
 Information and Control 8 (1965), 190-194. -/
 theorem IsAperiodic.of_syntacticMonoid_singleton (a : Symbol) :
@@ -464,15 +520,15 @@ theorem exists_split_pow {w : FreeMonoid Symbol} (N : ℕ) (X1 X2 : List Symbol)
     · refine ⟨N + 1, d, X2, 0, hW, hX1, ?_, by omega⟩
       simp
 
-/-- Aperiodicity of syntactic monoids is preserved under language concatenation. For a word
-`x`, let `kL`, `kK` be the stabilization exponents of its classes in the two syntactic
-monoids, and put `N = kL + kK + 1`. A split of `u * x ^ (N + 1) * v` in `L * K` either
-cuts in `u` or `v`, where one side stabilizes by `N ≥ kL, kK`, or cuts inside the repeated
-block, where the cut can be shifted by one copy: if the left part already contains more
-than `kL` full copies, delete a copy on the left; otherwise the right part contains more
-than `kK` full copies, so delete a copy on the right. The reverse direction inserts a
-copy by the same case split. This is the syntactic form of the Schützenberger product
-argument.
+/-- **Concatenation preserves aperiodic syntactic monoids.**
+If the syntactic monoids of languages $L$ and $K$ are aperiodic, then so is the syntactic monoid of
+their concatenation $LK$. For a word $x$ whose classes satisfy $x^{k_L+1} \equiv x^{k_L}$ in the
+syntactic monoid of $L$ and $x^{k_K+1} \equiv x^{k_K}$ in that of $K$, the exponent $N = k_L + k_K +
+1$ works for $LK$: a cut of $u\, x^{N+1} v$ into a word of $L$ followed by a word of $K$ either
+falls in $u$ or $v$, where one side stabilizes, or falls inside the repeated block, where one copy
+can be removed on whichever side holds more than $k_L$, respectively $k_K$, full copies; the
+converse inserts a copy by the same case split.
+
 Source: Schützenberger, "On finite monoids having only trivial subgroups",
 Information and Control 8 (1965), 190-194. -/
 theorem IsAperiodic.of_syntacticMonoid_concat {L K : Language Symbol}
@@ -620,10 +676,11 @@ theorem IsAperiodic.of_syntacticMonoid_concat {L K : Language Symbol}
         exact hiff.mpr hLmem
   exact pow_eq_of_syntacticRel hrel
 
-/-- Schützenberger's theorem, forward direction: every star-free language has an aperiodic
-syntactic monoid. The induction follows the star-free construction: empty by triviality,
-singletons by the dead-word case analysis, complement and union by the corresponding
-preservation lemmas, concatenation by the one-copy shift argument.
+/-- **Star-free languages have aperiodic syntactic monoids.**
+Every star-free language (built from the empty language and the one-letter languages by complement,
+finite union and concatenation) has an aperiodic syntactic monoid. This is the forward direction of
+Schützenberger's theorem; the proof is by induction on the construction of the language.
+
 Source: Schützenberger, "On finite monoids having only trivial subgroups",
 Information and Control 8 (1965), 190-194. -/
 theorem IsStarFree.aperiodic_syntacticMonoid {L : Language Symbol} (h : IsStarFree L) :

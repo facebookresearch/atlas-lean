@@ -76,17 +76,42 @@ namespace SplayTree
 
 variable {α : Type u}
 
-/-- **Splay-tree potential.** With unit weights, the potential of a binary tree is the sum over
-its nodes of `log₂` of the number of nodes in the subtree rooted there (Sleator and Tarjan,
-*Self-adjusting binary search trees*, J. ACM 32(3) (1985), §2, with all weights equal to one). -/
+/-- **Splay-tree potential.**
+For a binary tree $t$, write $|u|$ for the number of nodes of a subtree $u$. The potential of $t$
+is
+
+$$\Phi(t) = \sum_{x \in t} \log_2 |t_x|,$$
+
+the sum over the nodes $x$ of $t$ of the rank $\log_2 |t_x|$ of the subtree $t_x$ rooted at
+$x$. This is Sleator and Tarjan's potential with every item of weight one, so that the size
+$s(x)$ of a node is the number of nodes below it.
+
+Source: D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
+652–686, §2 (sizes, ranks and potential; binary logarithms throughout). -/
 noncomputable def potential : BinaryTree α → ℝ
   | .nil => 0
   | .node k l r =>
       potential l + potential r + Real.logb 2 ((BinaryTree.node k l r).numNodes : ℝ)
 
-/-- **Number of rotations performed by splaying.** `rotations x t` counts the single rotations
-performed by `SplayTree.splay x t`: one for a zig step and two for a zig-zig or zig-zag step
-(Sleator and Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985), §2). -/
+/-- **Number of rotations performed by splaying.**
+Over a linear order, the number of rotations performed by the splay operation at a key $x$ on a
+binary tree is defined recursively. It is $0$ for the empty tree. For a node with key $k$, left
+subtree $l$ and right subtree $r$:
+
+- if $x = k$, it is $0$;
+- if $x < k$: it is $0$ if $l$ is empty; otherwise, with $l$ having key $k'$ and subtrees $l'$
+  (left) and $r'$ (right), it is $1$ if $x = k'$; if $x < k'$ it is $1$ when $l'$ is empty and
+  two plus the number of rotations for $x$ on $l'$ otherwise; if $x > k'$ it is $1$ when $r'$ is
+  empty and two plus the number of rotations for $x$ on $r'$ otherwise;
+- if $x > k$: symmetrically, it is $0$ if $r$ is empty; otherwise, with $r$ having key $k'$ and
+  subtrees $l'$ and $r'$, it is $1$ if $x = k'$; if $x > k'$ it is $1$ when $r'$ is empty and two
+  plus the number of rotations for $x$ on $r'$ otherwise; if $x < k'$ it is $1$ when $l'$ is empty
+  and two plus the number of rotations for $x$ on $l'$ otherwise.
+
+A zig step counts one rotation and a zig-zig or zig-zag step counts two.
+
+Source: D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
+652–686, §2 (zig, zig-zig and zig-zag steps). -/
 def rotations [LinearOrder α] (x : α) : BinaryTree α → ℕ
   | .nil => 0
   | .node k l r =>
@@ -124,11 +149,16 @@ there are none (Sleator and Tarjan, *Self-adjusting binary search trees*, J. ACM
 def cost [LinearOrder α] (x : α) (t : BinaryTree α) : ℕ :=
   max 1 (rotations x t)
 
-/-- **Subtree at the end of the search path.** `focus x t` is the subtree of `t` rooted at the
-last node visited by the binary-search descent for `x`: the node containing `x` if `x` is
-present, and otherwise the node whose missing child the search would follow. This is the node
-that splaying moves to the root, and its subtree size is the `s(x)` of the Sleator–Tarjan access
-lemma. -/
+/-- **Subtree at the end of the search path.**
+Over a linear order, the focus of a key $x$ in a binary tree is defined recursively. The empty
+tree has empty focus. For a node with key $k$, left subtree $l$ and right subtree $r$: if $x = k$,
+the focus is the node itself; if $x < k$, it is the node itself when $l$ is empty and the focus
+of $x$ in $l$ otherwise; if $x > k$, it is the node itself when $r$ is empty and the focus of $x$
+in $r$ otherwise.
+
+So the focus is the subtree rooted at the last node visited by the binary-search descent for $x$:
+the node holding $x$ if the descent finds it, and otherwise the node at which the descent would
+leave the tree through an empty child. -/
 def focus [LinearOrder α] (x : α) : BinaryTree α → BinaryTree α
   | .nil => .nil
   | .node k l r =>
@@ -155,16 +185,28 @@ private theorem lg_mono {m n : ℕ} (hm : 1 ≤ m) (h : m ≤ n) :
 
 end Arithmetic
 
-/-- **Weight of a binary tree.** The sum of the weights `w` of the keys stored in its nodes; for
-`w = 1` it is the number of nodes. With positive weights, this is the size `s(x)` of Sleator and
-Tarjan (*Self-adjusting binary search trees*, J. ACM 32(3) (1985), §2). -/
+/-- **Weight of a binary tree.**
+For a real weight function $w$ on keys, the weight $W(t)$ of a binary tree $t$ is the sum, over the
+nodes of $t$, of $w(k)$ for the key $k$ of the node. With positive weights, the weight of the
+subtree rooted at a node $x$ is Sleator and Tarjan's size $s(x)$.
+
+Source: D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
+652–686, §2 (item weights and node sizes). -/
 def weight (w : α → ℝ) : BinaryTree α → ℝ
   | .nil => 0
   | .node k l r => weight w l + w k + weight w r
 
-/-- **Weighted splay-tree potential.** The sum over the nodes of a binary tree of `log₂` of the
-weight of the subtree rooted there: the potential of Sleator and Tarjan for item weights `w`
-(*Self-adjusting binary search trees*, J. ACM 32(3) (1985), §2). -/
+/-- **Weighted splay-tree potential.**
+For real item weights $w$, the potential of a binary tree $t$ is
+
+$$\Phi_w(t) = \sum_{x \in t} \log_2 W(t_x),$$
+
+the sum over the nodes $x$ of the rank $r(x) = \log_2 s(x)$, where $s(x) = W(t_x)$ is the weight of
+the subtree rooted at $x$. Here $\log_2 y$ stands for $\log_2 |y|$ when $y \ne 0$, and $\log_2 0 =
+0$; for positive weights every subtree weight is positive and these conventions are not needed.
+
+Source: D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
+652–686, §2 (sizes, ranks and potential). -/
 noncomputable def potentialW (w : α → ℝ) : BinaryTree α → ℝ
   | .nil => 0
   | .node k l r => potentialW w l + potentialW w r + Real.logb 2 (weight w (.node k l r))
@@ -195,8 +237,10 @@ theorem weight_eq_sum_inorder (w : α → ℝ) : ∀ t : BinaryTree α,
       simp [List.sum_cons]
       ring
 
-/-- **Splaying preserves the weight of a tree.** For every weight function `w`, the splayed tree
-`splay x t` has the same weight as `t`, since splaying preserves the inorder sequence of keys. -/
+/-- **Splaying preserves the weight of a tree.**
+For every weight function $w$, key $x$ and binary tree $t$, the splayed tree $S_x(t)$ has the same
+weight as $t$: $W(S_x(t)) = W(t)$. Splaying preserves the inorder sequence of keys, and the weight
+is the sum of $w$ over that sequence. -/
 theorem weight_splay [LinearOrder α] (w : α → ℝ) (x : α) (t : BinaryTree α) :
     weight w (splay x t) = weight w t := by
   rw [weight_eq_sum_inorder, weight_eq_sum_inorder, inorder_splay]
@@ -671,8 +715,8 @@ theorem access_lemma_weighted [LinearOrder α] {w : α → ℝ} (hw : ∀ a, 0 <
       3 * (Real.logb 2 (weight w t) - Real.logb 2 (weight w (focus x t))) + 1 :=
   access_aux hw x t.numNodes t le_rfl
 
-/-- **Unit weights give the number of nodes.** With every weight equal to one, the weight of a
-binary tree is its number of nodes. -/
+/-- **Unit weights give the number of nodes.**
+With every weight equal to one, the weight of a binary tree is its number of nodes: $W(t) = |t|$. -/
 theorem weight_one : ∀ t : BinaryTree α, weight (fun _ => (1 : ℝ)) t = t.numNodes
   | .nil => by simp [weight]
   | .node k l r => by
@@ -714,8 +758,9 @@ theorem amortized_cost_le [LinearOrder α] (x : α) (t : BinaryTree α) :
   have := lg_nonneg (focus x t).numNodes
   linarith
 
-/-- **The splay-tree potential is nonnegative.** Every term of the potential is `log₂` of a
-subtree size, which is at least one. -/
+/-- **The splay-tree potential is nonnegative.**
+For every binary tree $t$, $\Phi(t) \ge 0$: each term of the potential is $\log_2$ of a subtree
+size, which is at least one. -/
 theorem potential_nonneg : ∀ t : BinaryTree α, 0 ≤ potential t
   | .nil => le_rfl
   | .node k l r => by
@@ -725,10 +770,13 @@ theorem potential_nonneg : ∀ t : BinaryTree α, 0 ≤ potential t
       simp only [potential]
       linarith
 
-/-- **Upper bound on the splay-tree potential.** A tree with `n` nodes has potential at most
-`n log₂ n`, since each of its `n` subtrees has at most `n` nodes (Sleator and Tarjan,
-*Self-adjusting binary search trees*, J. ACM 32(3) (1985), §2, the bound on the net potential
-drop before Theorem 1, with unit weights). -/
+/-- **Upper bound on the splay-tree potential.**
+A binary tree with $n$ nodes has potential at most $n \log_2 n$ (which is $0$ for $n = 0$): each of
+its $n$ subtrees has at most $n$ nodes.
+
+Source: D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
+652–686, §2, the remark before Theorem 1 (net decrease in potential at most $\sum_i \log_2(W/w(i))$,
+which is $n \log_2 n$ for unit weights). -/
 theorem potential_le : ∀ t : BinaryTree α,
     potential t ≤ (t.numNodes : ℝ) * Real.logb 2 (t.numNodes : ℝ)
   | .nil => by simp [potential]
@@ -753,14 +801,19 @@ theorem potential_le : ∀ t : BinaryTree α,
       rw [hsum] at hlT hrT
       nlinarith
 
-/-- **Trees of a run of splays.** `splayRun xs t i` is the tree obtained from `t` by splaying
-successively at `xs 0, xs 1, …, xs (i - 1)`. -/
+/-- **Trees of a run of splays.**
+Over a linear order, for a sequence of keys $x_0, x_1, \dots$ and a binary tree $t$, the trees
+$t_0, t_1, \dots$ of the run of splays are defined by $t_0 = t$ and $t_{i+1} = S_{x_i}(t_i)$, the
+result of splaying $t_i$ at $x_i$. So $t_i$ is obtained from $t$ by splaying successively at
+$x_0, \dots, x_{i-1}$. -/
 def splayRun [LinearOrder α] (xs : ℕ → α) (t : BinaryTree α) : ℕ → BinaryTree α
   | 0 => t
   | i + 1 => splay (xs i) (splayRun xs t i)
 
-/-- **Splaying preserves the number of nodes along a run.** Every tree `splayRun xs t i` has as
-many nodes as `t`. -/
+/-- **Splaying preserves the number of nodes along a run.**
+Over a linear order, for every sequence of keys $x_0, x_1, \dots$, every binary tree $t$ and every
+$i \in \mathbb{N}$, the tree obtained from $t$ by splaying successively at $x_0, \dots, x_{i-1}$
+has as many nodes as $t$. -/
 theorem numNodes_splayRun [LinearOrder α] (xs : ℕ → α) (t : BinaryTree α) :
     ∀ i, (splayRun xs t i).numNodes = t.numNodes
   | 0 => rfl
@@ -1019,8 +1072,8 @@ private theorem rotationsMax_eq_rotations_aux [LinearOrder α] (n : Nat) (t : Bi
                           _ = rotations a (.node k l (.node rk rl (.node s b c))) :=
                               hrot.symm
 
-/-- **Splaying for the rightmost key costs as many rotations as splaying for
-an upper bound.** For a search tree `t` and a key `a` at least every key of
+/-- **Splaying for the rightmost key costs as many rotations as splaying for an upper bound.**
+For a search tree `t` and a key `a` at least every key of
 `t`, splaying for the rightmost key costs as many rotations as splaying for `a`. -/
 public theorem rotationsMax_eq_rotations [LinearOrder α] {t : BinaryTree α}
     (hOrd : BinarySearchTree.Ordered t) {a : α} (ha : ∀ y ∈ t, y ≤ a) :
@@ -1209,9 +1262,9 @@ private theorem mem_node_iff {x k : α} {l r : BinaryTree α} :
     x ∈ BinaryTree.node k l r ↔ x ∈ l ∨ x = k ∨ x ∈ r :=
   Iff.rfl
 
-/-- **In a search tree the search for a present key ends at its node.** If `t` is a binary search
-tree containing `x`, the subtree `focus x t` at the end of the search path is rooted at a node
-holding `x`. -/
+/-- **In a search tree the search for a present key ends at its node.**
+If $t$ is a binary search tree containing the key $x$, the subtree at the end of the search path
+$\mathrm{focus}(x, t)$ is rooted at a node holding $x$. -/
 theorem focus_eq_node_of_mem {x : α} :
     ∀ {t : BinaryTree α}, BinarySearchTree.Ordered t → x ∈ t → ∃ l r, focus x t = .node x l r
   | .nil, _, hx => False.elim hx
@@ -1371,8 +1424,12 @@ theorem access_sequence_le_weighted {w : α → ℝ} (hw : ∀ a, 0 < w a) (xs :
   rw [hsplit]
   linarith
 
-/-- **Access frequency.** The number of indices `j < m` with `xs j = i`, the `q(i)` of Sleator and
-Tarjan (*Self-adjusting binary search trees*, J. ACM 32(3) (1985), §2). -/
+/-- **Access frequency.**
+For a sequence $x_0, x_1, \dots$ of keys and $m \ge 0$, the access frequency $q(i)$ of a key
+$i$ is the number of indices $j < m$ with $x_j = i$.
+
+Source: D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
+652–686, §2 (before Theorem 2). -/
 def accessCount (xs : ℕ → α) (m : ℕ) (i : α) : ℕ :=
   ((Finset.range m).filter (fun j => xs j = i)).card
 
