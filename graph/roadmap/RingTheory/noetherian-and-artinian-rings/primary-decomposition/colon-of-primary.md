@@ -11,7 +11,7 @@ $(Q:x)$ depends on where $x\in A$ lies:
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Prime two-sided ideal](../../../Algebra/associative-algebras/jacobson-s-commutativity-theorem/is-prime-ideal.md)
+- [Prime two-sided ideal](../../../Algebra/associative-algebras/prime-and-primitive-rings/jacobson-s-commutativity-theorem/is-prime-ideal.md)
 - [Radical of an ideal](../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 - [Primary ideals and their specified radicals](primary-ideal.md)
 - [The colon of an ideal by an element](colon-by-an-element.md)

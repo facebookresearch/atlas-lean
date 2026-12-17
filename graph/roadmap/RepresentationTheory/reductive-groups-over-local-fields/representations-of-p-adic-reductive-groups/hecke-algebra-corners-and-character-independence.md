@@ -42,7 +42,7 @@ It also writes out these steps of its own proof:
 
 ## Proof depends on
 
-- [Burnside's theorem on matrix algebras](../../../Algebra/associative-algebras/burnside-matrix.md), for the image of $A$ in each $\mathrm{End}_{\mathbb{C}}(M_i)$
+- [Burnside's theorem on matrix algebras](../../../Algebra/associative-algebras/prime-and-primitive-rings/burnside-matrix.md), for the image of $A$ in each $\mathrm{End}_{\mathbb{C}}(M_i)$
 
 ## Sources
 

@@ -14,7 +14,7 @@ Every element of $\mathbb{A}$ has a unique normal form as a finite sum $\sum_{\b
 
 ## Remarks
 
-The purely differential case $K[x_1, \dots, x_d]\langle D_{x_1}, \dots, D_{x_d} \rangle$ is the Weyl algebra, whose representation-theoretic formulation appears on [Weyl algebra of polynomial differential operators](../../../Algebra/associative-algebras/weyl-algebra.md).
+The purely differential case $K[x_1, \dots, x_d]\langle D_{x_1}, \dots, D_{x_d} \rangle$ is the Weyl algebra, whose representation-theoretic formulation appears on [Weyl algebra of polynomial differential operators](../../../Algebra/associative-algebras/constructions-of-rings-and-algebras/weyl-algebra.md).
 
 ## Depends on
 

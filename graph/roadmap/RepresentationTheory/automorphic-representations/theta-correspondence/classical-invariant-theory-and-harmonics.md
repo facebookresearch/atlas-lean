@@ -57,7 +57,7 @@ and should get their own pages if wanted.
 
 - [Explicit formulas for the Weil representation](explicit-formulas-for-the-weil-representation.md), for the Fock model, on which the members of a dual pair act in the last item
 - [Harish-Chandra modules](../../reductive-groups-over-local-fields/representations-of-real-reductive-groups/harish-chandra-modules.md), for $(\mathfrak{g}, K)$-modules in the last item
-- [Weyl algebra of polynomial differential operators](../../../Algebra/associative-algebras/weyl-algebra.md), for the Weyl algebra of polynomial-coefficient differential operators on $U$, for all the items
+- [Weyl algebra of polynomial differential operators](../../../Algebra/associative-algebras/constructions-of-rings-and-algebras/weyl-algebra.md), for the Weyl algebra of polynomial-coefficient differential operators on $U$, for all the items
 
 ## Proof depends on
 

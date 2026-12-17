@@ -6,7 +6,7 @@ Let $P$ be a prime ideal of a Boolean ring $B$: it is proper, and $xy\in P$ impl
 
 - [Boolean ring](boolean-ring.md)
 - [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md)
-- [Prime two-sided ideal](../../associative-algebras/jacobson-s-commutativity-theorem/is-prime-ideal.md)
+- [Prime two-sided ideal](../../associative-algebras/prime-and-primitive-rings/jacobson-s-commutativity-theorem/is-prime-ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
 - [Field](../field.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../RingTheory/commutative-rings/maximal-ideal-field.md)

@@ -8,7 +8,7 @@ For every differential field $K$ with one derivation, no algorithm decides wheth
 
 For the division rings the source proves: if $K$ is a differential field with derivations $\frac{d}{dx_1}, \dots, \frac{d}{dx_k}$ and field of constants $C$, Hilbert's tenth problem over $K(\partial_1, \dots, \partial_k)$ with ring of coefficients $\mathbb{Q}(\partial_1, \dots, \partial_k)$ has a negative answer if $C = \mathbb{R}$, or if $C = \mathbb{C}$ and $k \ge 2$ (Theorem 1.2.6 of arXiv:2410.03485v1).
 
-The source notes that $K[\partial]$ is sometimes called a Weyl algebra; the classical [Weyl algebra of polynomial differential operators](../../../Algebra/associative-algebras/weyl-algebra.md) has polynomial rather than field coefficients.
+The source notes that $K[\partial]$ is sometimes called a Weyl algebra; the classical [Weyl algebra of polynomial differential operators](../../../Algebra/associative-algebras/constructions-of-rings-and-algebras/weyl-algebra.md) has polynomial rather than field coefficients.
 
 ## Depends on
 

@@ -4,8 +4,8 @@ For a prime $p$, $B_{p,\infty}$ denotes the unique (up to isomorphism) quaternio
 
 ## Depends on
 
-- [Is Maximal Order](../../../../../Algebra/not-yet-classified/order/is-maximal-order.md)
-- [Is Definite Ramified Exactly At](../../../../../Algebra/not-yet-classified/order/is-definite-ramified-exactly-at.md)
+- [Is Maximal Order](../../../../../Algebra/associative-algebras/central-simple-and-quaternion-algebras/orders-in-quaternion-algebras-and-optimal-embedd/order/is-maximal-order.md)
+- [Is Definite Ramified Exactly At](../../../../../Algebra/associative-algebras/central-simple-and-quaternion-algebras/orders-in-quaternion-algebras-and-optimal-embedd/order/is-definite-ramified-exactly-at.md)
 
 ## Sources
 

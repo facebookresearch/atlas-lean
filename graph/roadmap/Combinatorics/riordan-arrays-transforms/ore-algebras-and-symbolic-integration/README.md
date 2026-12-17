@@ -20,7 +20,7 @@ Non-commutative operator rings and symbolic integration foundations for certifie
 
 ## Related topics
 
-- [Weyl algebra of polynomial differential operators](../../../Algebra/associative-algebras/weyl-algebra.md): the purely differential instance of a multivariable Ore algebra
+- [Weyl algebra of polynomial differential operators](../../../Algebra/associative-algebras/constructions-of-rings-and-algebras/weyl-algebra.md): the purely differential instance of a multivariable Ore algebra
 - [Gröbner basis](../../../RingTheory/ideals-and-constructions/gr-bner-bases/is-groebner-basis.md): commutative ideal reduction generalized to solvable Ore algebras
 - [Buchberger's criterion](../../../RingTheory/ideals-and-constructions/gr-bner-bases/is-groebner-basis-of-s-polynomial.md): commutative S-polynomial criterion lifted to left ideals in Ore algebras
 - [Initial-value uniqueness and finite zero-testing for P-recursive sequences](../holonomic-and-p-recursive-theory/precursive-initial-value-uniqueness.md): finite-prefix closure used in certificate verification

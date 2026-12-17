@@ -3,7 +3,7 @@
 B. Poonen proves that $\mathbb{Z}$ is defined in $\mathbb{Q}$ by a formula with two universal
 quantifiers followed by seven existential quantifiers in front of one polynomial equation
 ([Theorem 4.1](../exists-forall-two-exists-seven-poonen.md)). For $a, b \in \mathbb{Q}^\times$ the
-[quaternion algebra $H_{a,b}$](../../../../Algebra/associative-algebras/splitting-of-quaternion-algebras/quaternion-algebra-ramified-primes.md)
+[quaternion algebra $H_{a,b}$](../../../../Algebra/associative-algebras/central-simple-and-quaternion-algebras/splitting-of-quaternion-algebras/quaternion-algebra-ramified-primes.md)
 gives the set $S_{a,b}$ of reduced traces of its elements of reduced norm $1$. The structure of
 $H_{a,b} \otimes \mathbb{Q}_p$ (Lemma 2.1), the Hasse principle for rational numbers represented by
 quadratic forms (Lemma 2.2) and a point count on curves over finite fields

@@ -32,7 +32,7 @@ Here atomic means that every nonzero nonunit is a finite product of irreducibles
 - [Localization preserves unique factorization of the multiplicative monoid](localization-preserves-factorization.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
-- [Prime two-sided ideal](../../../Algebra/associative-algebras/jacobson-s-commutativity-theorem/is-prime-ideal.md)
+- [Prime two-sided ideal](../../../Algebra/associative-algebras/prime-and-primitive-rings/jacobson-s-commutativity-theorem/is-prime-ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
