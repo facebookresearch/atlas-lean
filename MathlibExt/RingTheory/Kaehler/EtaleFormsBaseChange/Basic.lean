@@ -40,11 +40,6 @@ variable [Algebra R A] [Algebra R B] [Algebra A B] [IsScalarTower R A B]
 def tensorFormsMap (n : ℕ) : B ⊗[A] Forms R A n →ₗ[B] Forms R B n :=
   (formsMap R A B n).liftBaseChange B
 
-/-- The actual scalar extension has the original coefficient and form restriction value. -/
-theorem tensorFormsMap_tmul (n : ℕ) (b : B) (x : Forms R A n) :
-    tensorFormsMap R A B n (b ⊗ₜ[A] x) = b • formsMap R A B n x :=
-  LinearMap.liftBaseChange_tmul _ _ _ _
-
 section FormallyEtale
 
 variable [Algebra.FormallyEtale A B]
@@ -94,7 +89,7 @@ theorem tensorFormsEquivOfFormallyEtale_toLinearMap (n : ℕ) :
   apply TensorProduct.ext'
   intro b x
   exact (tensorFormsEquivOfFormallyEtale_tmul R A B n b x).trans
-    (tensorFormsMap_tmul R A B n b x).symm
+    (LinearMap.liftBaseChange_tmul B (formsMap R A B n) b x).symm
 
 /-- The original forms map is a base-change map under formal étaleness in every degree. -/
 theorem isBaseChange_formsMap_of_formallyEtale (n : ℕ) : IsBaseChange B (formsMap R A B n) := by
