@@ -135,6 +135,12 @@ def equivPermutationSubtype :
   left_inv s := by cases s; rfl
   right_inv s := by cases s; rfl
 
+/-- For n, N : ℕ, a strictly increasing f : Fin n → Fin N and i : Fin n, exactly i.val indices
+j : Fin n satisfy (f j).val < (f i).val. -/
+private theorem card_filter_val_lt_of_strictMono {n N : ℕ} (f : Fin n → Fin N) (hf : StrictMono f)
+    (i : Fin n) : (Finset.univ.filter fun j => (f j).val < (f i).val).card = i.val := by
+  simp_rw [Fin.val_fin_lt, hf.lt_iff_lt, Finset.filter_gt_eq_Iio, Fin.card_Iio]
+
 /-- For p, q : ℕ and an ordered (p, q)-shuffle s, and i : Fin p, the left rank at the vertex
 (s.perm (Fin.castAdd q i)).castSucc has value i.val. Equivalently, exactly i.val left
 positions precede the shuffled position of the i-th original left element. -/
@@ -143,15 +149,7 @@ theorem leftHom_leftPosition (s : Shuffle p q) (i : Fin p) :
   classical
   rw [leftHom_val_eq_card_filter_leftPositions, leftPositions,
     Set.powersetCard.val_ofFinEmb, Finset.filter_map, Finset.card_map]
-  have hfilter : Finset.univ.filter (fun j : Fin p =>
-      (s.perm (Fin.castAdd q j)).val < (s.perm (Fin.castAdd q i)).val) =
-        Finset.Iio i := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Iio]
-    exact s.isShuffle.1.lt_iff_lt
-  change (Finset.univ.filter (fun j : Fin p =>
-    (s.perm (Fin.castAdd q j)).val < (s.perm (Fin.castAdd q i)).val)).card = i.val
-  rw [hfilter, Fin.card_Iio]
+  exact card_filter_val_lt_of_strictMono (fun j => s.perm (Fin.castAdd q j)) s.isShuffle.1 i
 
 /-- For p, q : ℕ and an ordered (p, q)-shuffle s, and i : Fin q, the right rank at the vertex
 (s.perm (Fin.natAdd p i)).castSucc has value i.val. Thus exactly i.val right positions precede
@@ -161,15 +159,7 @@ theorem rightHom_rightPosition (s : Shuffle p q) (i : Fin q) :
   classical
   rw [rightHom_val_eq_card_filter_rightPositions, rightPositions,
     Set.powersetCard.val_ofFinEmb, Finset.filter_map, Finset.card_map]
-  have hfilter : Finset.univ.filter (fun j : Fin q =>
-      (s.perm (Fin.natAdd p j)).val < (s.perm (Fin.natAdd p i)).val) =
-        Finset.Iio i := by
-    ext j
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_Iio]
-    exact s.isShuffle.2.lt_iff_lt
-  change (Finset.univ.filter (fun j : Fin q =>
-    (s.perm (Fin.natAdd p j)).val < (s.perm (Fin.natAdd p i)).val)).card = i.val
-  rw [hfilter, Fin.card_Iio]
+  exact card_filter_val_lt_of_strictMono (fun j => s.perm (Fin.natAdd p j)) s.isShuffle.2 i
 
 /-- For p, q : ℕ and an ordered (p, q)-shuffle s, the order-preserving vertex map s.leftHom : ⦋p +
 q⦌ ⟶ ⦋p⦌ is surjective as a function Fin (p + q + 1) → Fin (p + 1). The ranks before left
@@ -219,6 +209,13 @@ epimorphism in the simplex category because its underlying right rank function i
 instance rightHom_epi (s : Shuffle p q) : Epi s.rightHom :=
   SimplexCategory.epi_iff_surjective.mpr (rightHom_surjective s)
 
+/-- For n : ℕ, a, b : Fin n and a decidable proposition P, if b.val = a.val + (if P then 1 else 0),
+then a < b holds if and only if P holds. -/
+private theorem lt_iff_of_val_eq_add_ite {n : ℕ} {a b : Fin n} {P : Prop} [Decidable P]
+    (h : b.val = a.val + if P then 1 else 0) : a < b ↔ P := by
+  rw [Fin.lt_def, h]
+  split_ifs <;> simp [*]
+
 /-- Let A be a type with multiplication and a two-sided unit, let s be an ordered (p, q)-shuffle
 with permutation σ, and let a : Fin p → A and b : Fin q → A be words. For each i : Fin (p +
 q), pullbackEdges s.leftHom a i * pullbackEdges s.rightHom b i = Fin.append a b (σ.symm i).
@@ -244,14 +241,10 @@ theorem pullbackEdges_mul {A : Type*} [MulOneClass A] (s : Shuffle p q)
       exact ((mem_rightPositions_iff_not_mem_leftPositions s _).mp hright) hmem
     have hl : s.leftHom.toOrderHom (s.perm (Fin.castAdd q j)).castSucc <
         s.leftHom.toOrderHom (s.perm (Fin.castAdd q j)).succ := by
-      have hs := leftHom_step s (s.perm (Fin.castAdd q j))
-      rw [ite_eq_left hmem] at hs
-      exact Fin.lt_def.mpr (by omega)
+      exact (lt_iff_of_val_eq_add_ite (leftHom_step s (s.perm (Fin.castAdd q j)))).mpr hmem
     have hr : ¬s.rightHom.toOrderHom (s.perm (Fin.castAdd q j)).castSucc <
         s.rightHom.toOrderHom (s.perm (Fin.castAdd q j)).succ := by
-      have hs := rightHom_step s (s.perm (Fin.castAdd q j))
-      rw [ite_eq_right hnmem] at hs
-      exact Fin.not_lt.mpr (Fin.le_iff_val_le_val.mpr (by omega))
+      exact mt (lt_iff_of_val_eq_add_ite (rightHom_step s (s.perm (Fin.castAdd q j)))).mp hnmem
     simp only [SimplexCategory.pullbackEdges, dite_eq_left hl, dite_eq_right hr, mul_one]
     congr 1
     apply Fin.ext
@@ -264,14 +257,10 @@ theorem pullbackEdges_mul {A : Type*} [MulOneClass A] (s : Shuffle p q)
       (mem_rightPositions_iff_not_mem_leftPositions s _).mp hmem
     have hl : ¬s.leftHom.toOrderHom (s.perm (Fin.natAdd p j)).castSucc <
         s.leftHom.toOrderHom (s.perm (Fin.natAdd p j)).succ := by
-      have hs := leftHom_step s (s.perm (Fin.natAdd p j))
-      rw [ite_eq_right hnmem] at hs
-      exact Fin.not_lt.mpr (Fin.le_iff_val_le_val.mpr (by omega))
+      exact mt (lt_iff_of_val_eq_add_ite (leftHom_step s (s.perm (Fin.natAdd p j)))).mp hnmem
     have hr : s.rightHom.toOrderHom (s.perm (Fin.natAdd p j)).castSucc <
         s.rightHom.toOrderHom (s.perm (Fin.natAdd p j)).succ := by
-      have hs := rightHom_step s (s.perm (Fin.natAdd p j))
-      rw [ite_eq_left hmem] at hs
-      exact Fin.lt_def.mpr (by omega)
+      exact (lt_iff_of_val_eq_add_ite (rightHom_step s (s.perm (Fin.natAdd p j)))).mpr hmem
     simp only [SimplexCategory.pullbackEdges, dite_eq_right hl, dite_eq_left hr, one_mul]
     congr 1
     apply Fin.ext
