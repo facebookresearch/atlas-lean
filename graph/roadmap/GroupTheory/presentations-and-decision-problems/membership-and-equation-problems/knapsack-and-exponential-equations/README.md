@@ -8,3 +8,7 @@ Knapsack problems and exponential equations ask whether a product of powers of g
 - [Knapsack is undecidable for direct powers of the Heisenberg group](knapsack-undecidable-direct-powers-heisenberg.md)
 - [Knapsack is undecidable in some finitely generated abelian-by-cyclic group](knapsack-undecidable-abelian-by-cyclic.md)
 - [Systems of exponent equations are undecidable in solvable Baumslag–Solitar groups](exponent-equations-undecidable-bs-1-q.md)
+- [Central coordinate of a product of Heisenberg powers](heisenberg-product-central-coordinate.md)
+- [Encoding integer multiplication by Heisenberg powers](heisenberg-integer-multiplication.md)
+- [Solutions of exponential expressions in a direct product](exponential-solutions-in-direct-products.md)
+- [Reduction from integer exponential equations to cyclic-product membership](exponential-to-cyclic-product-membership.md)
