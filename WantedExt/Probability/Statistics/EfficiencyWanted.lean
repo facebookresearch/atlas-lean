@@ -11,6 +11,8 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+public import Mathlib.MeasureTheory.Group.Convolution
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import MathlibExt.Probability.Statistics.HajekConvolution
 
@@ -25,6 +27,10 @@ Section 2.
   with unknown symmetric shape `G`, the information bound `I(G)⁻¹` of the model with `G` known
   is attained without knowing `G` (Bickel 1982, Example 1 and Theorem 2.2, due to Beran (1974)
   and Stone (1975)).
+* `anderson_lemma_gaussian_convolution`: Anderson's lemma for a centred nondegenerate Gaussian
+  law on `ℝ^d` (T. W. Anderson 1955, Theorem 1; van der Vaart, *Asymptotic Statistics*, Lemma
+  8.5): a shift does not increase the mass of a closed convex symmetric set, and convolving with
+  a probability law does not decrease the expected value of a bowl-shaped loss.
 
 Hájek's convolution theorem `hajek_convolution` is re-exported here, under its original name,
 from `MathlibExt.Probability.Statistics.HajekConvolution`.
@@ -85,5 +91,46 @@ example : ¬ ∃ T : (Fin 0 → ℝ) → ℝ, ∀ (x : Fin 0 → ℝ) (c : ℝ),
   have hx : (fun i : Fin 0 => (Fin.elim0 i : ℝ) + 1) = Fin.elim0 := funext fun i => i.elim0
   rw [hx] at h
   linarith
+
+/-- **Anderson's lemma for Gaussian convolutions.** Let `d ≥ 1`, let `S` be a symmetric positive
+definite `d × d` real matrix, and let `ℓ : ℝ^d → [0, ∞)` be a bowl-shaped loss: `ℓ (-x) = ℓ x` for
+every `x`, and for every `c ≥ 0` the sublevel set `{x | ℓ x ≤ c}` is convex and closed. Then, for
+the centred Gaussian law `N_d(0, S)`:
+
+1. (Anderson's shift inequality) for every closed convex centrally symmetric set `C ⊆ ℝ^d` and
+   every shift `y`, `N_d(0, S)(C + y) ≤ N_d(0, S)(C)`;
+2. (convolution risk dominance) for every Borel probability measure `M` on `ℝ^d`,
+   `∫ ℓ d(N_d(0, S) * M) ≥ ∫ ℓ dN_d(0, S)` in `[0, ∞]`.
+
+The loss takes values in `ℝ≥0` and both integrals are lower Lebesgue integrals, which is the
+statement in `[0, ∞]`; central symmetry `-C = C` is stated pointwise as `x ∈ C → -x ∈ C`, which is
+equivalent because negation is an involution.
+
+Source: T. W. Anderson, The integral of a symmetric unimodal function over a symmetric convex set
+and some probability inequalities, *Proc. Amer. Math. Soc.* 6 (1955), 170–176, Theorem 1;
+A. W. van der Vaart, *Asymptotic Statistics*, Cambridge University Press, 1998, Lemma 8.5;
+H. Strasser, *Mathematical Theory of Statistics*, de Gruyter, 1985, Lemma 38.4. -/
+theorem_wanted anderson_lemma_gaussian_convolution {d : ℕ} (hd : 1 ≤ d)
+    (S : Matrix (Fin d) (Fin d) ℝ) (hS : S.PosDef)
+    (ℓ : EuclideanSpace ℝ (Fin d) → ℝ≥0) (hsymm : ∀ x, ℓ (-x) = ℓ x)
+    (hsub : ∀ c : ℝ≥0, Convex ℝ {x | ℓ x ≤ c} ∧ IsClosed {x | ℓ x ≤ c}) :
+    (∀ C : Set (EuclideanSpace ℝ (Fin d)), IsClosed C → Convex ℝ C → (∀ x ∈ C, -x ∈ C) →
+        ∀ y : EuclideanSpace ℝ (Fin d),
+          multivariateGaussian 0 S ((fun x => x + y) '' C) ≤ multivariateGaussian 0 S C) ∧
+    (∀ M : Measure (EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure M →
+        ∫⁻ x, (ℓ x : ℝ≥0∞) ∂(multivariateGaussian 0 S) ≤
+          ∫⁻ x, (ℓ x : ℝ≥0∞) ∂((multivariateGaussian 0 S).conv M))
+
+/-- The hypotheses of `anderson_lemma_gaussian_convolution` on the loss are satisfiable: the zero
+loss is symmetric, and each of its sublevel sets is the whole space, which is convex and closed. -/
+example (d : ℕ) : (∀ x : EuclideanSpace ℝ (Fin d), (fun _ => (0 : ℝ≥0)) (-x) =
+      (fun _ => (0 : ℝ≥0)) x) ∧
+    ∀ c : ℝ≥0, Convex ℝ {x : EuclideanSpace ℝ (Fin d) | (fun _ => (0 : ℝ≥0)) x ≤ c} ∧
+      IsClosed {x : EuclideanSpace ℝ (Fin d) | (fun _ => (0 : ℝ≥0)) x ≤ c} := by
+  refine ⟨fun _ => rfl, fun c => ?_⟩
+  have h : {x : EuclideanSpace ℝ (Fin d) | (fun _ => (0 : ℝ≥0)) x ≤ c} = Set.univ :=
+    Set.eq_univ_of_forall fun _ => by simp
+  rw [h]
+  exact ⟨convex_univ, isClosed_univ⟩
 
 end MathlibExt.Probability.Statistics.EfficiencyWanted

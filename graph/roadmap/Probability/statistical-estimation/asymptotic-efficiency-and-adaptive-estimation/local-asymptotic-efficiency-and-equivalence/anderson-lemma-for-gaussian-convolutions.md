@@ -41,15 +41,6 @@ $$
 
 using (1) on every centrally symmetric closed convex sublevel set $C_c$.
 
-## Depends on
-
-- [The multivariate Gaussian density](../../../distributions/continuous/multivariate-normal-distribution/gaussian-density/multivariate-gaussian-eq-with-density.md)
-
-## Proof depends on
-
-- [Prékopa–Leindler inequality](../../../../Geometry/convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/prekopa-leindler.md)
-- [Brunn–Minkowski inequality](../../../../Geometry/convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/brunn-minkowski.md)
-
 ## Sources
 
 - T. W. Anderson, "The integral of a symmetric unimodal function over a symmetric convex set and some probability inequalities", *Proceedings of the American Mathematical Society* 6(2) (1955), 170–176, Theorem 1, [DOI:10.1090/S0002-9939-1955-0069229-1](https://doi.org/10.1090/S0002-9939-1955-0069229-1).
