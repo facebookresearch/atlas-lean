@@ -44,3 +44,6 @@ Functorial and continuous bounded cohomology of locally compact groups, Banach a
 - [Topology and sufficient orientation of the spherical Tits building](topologized-spherical-tits-building.md)
 - [Closed range of the final measurable building coboundary](closed-range-of-building-coboundary.md)
 - [Finite exact-sequence criterion for bounded-cohomology vanishing](exact-sequence-vanishing-criterion.md)
+- [Ergodicity with coefficients](ergodicity-with-coefficients.md)
+- [Augmented bounded cochain complex of a finite join](augmented-bounded-join-complex.md)
+- [Exactness below the top degree of the bounded join complex](bounded-join-complex-exactness.md)
