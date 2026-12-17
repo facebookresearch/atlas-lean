@@ -45,11 +45,22 @@ magnetic quantum numbers, times a constant independent of them.
 * DLMF §34.1, Eq. (34.1.1), and §34.2, Eqs. (34.2.1)–(34.2.3), NIST Digital Library of
   Mathematical Functions, release 1.2.8 of 2026-09-15, https://dlmf.nist.gov/34.1,
   https://dlmf.nist.gov/34.2.
-* C. Eckart, *The Application of Group Theory to the Quantum Dynamics of Monatomic Systems*,
-  Reviews of Modern Physics 2 (1930), 305–380 (not read; unverified);
-  https://doi.org/10.1103/revmodphys.2.305.
-* A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957
-  (not read; unverified).
+* R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley, 2021–22,
+  https://bohr.physics.berkeley.edu/classes/221/notes/: Notes 12, *Rotations in Quantum Mechanics,
+  and Rotations of Spin-1/2 Systems*, §3, Eqs. (2)–(5), §4, Eq. (11), and §13, Eq. (52); Notes 13,
+  *Representations of the Angular Momentum Operators and Rotations*, §5, Eqs. (47)–(49), and §6,
+  Eq. (58); Notes 18, *Coupling of Ket Spaces and the Addition of Angular Momenta*, §10, Eq. (45),
+  and §11, Eqs. (47a), (48), (51) and (52), crediting E. U. Condon and G. H. Shortley, *The Theory
+  of Atomic Spectra*, Cambridge University Press, 1935, for the sign convention (48); Notes 20, *The
+  Wigner-Eckart Theorem*, §5, Eq. (30), and §7, Eq. (44) and the selection rules after Eq. (45).
+* P. Rudra, *Irreducible Tensor Operators and the Wigner-Eckart Theorem for Finite Magnetic Groups*,
+  Bulletin de l'Académie Polonaise des Sciences, Série des sciences math., astr. et phys. 25 (1977),
+  521, §3, Eq. (10), and §1, p. 1, references [3]–[5], crediting C. Eckart, *The Application of
+  Group Theory to the Quantum Dynamics of Monatomic Systems*, Reviews of Modern Physics 2 (1930),
+  305–380, https://doi.org/10.1103/revmodphys.2.305, with the theorem; numbers from
+  arXiv:0911.0276v1.
+* G. Teschl, *Mathematical Methods in Quantum Mechanics*, Graduate Studies in Mathematics 99,
+  American Mathematical Society, 2009, §2.1, Eq. (2.10), p. 57.
 -/
 
 @[expose] public section
@@ -70,8 +81,13 @@ $D$ is continuous, and for each $a \in \{x, y, z\}$ and every path $\gamma$ in $
 $\gamma(t) = \exp(-\mathrm i t\sigma_a/2)$, every entry satisfies
 $\frac{d}{dt} D(\gamma(t))_{\mu m}|_{t=0} = -\mathrm i (J_a)_{\mu m}$.
 
-Source: A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957
-(not read; unverified). -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, https://bohr.physics.berkeley.edu/classes/221/notes/: Notes 12, §4, Eq. (11), the
+generators $J_k = \mathrm i\hbar\, \partial U/\partial\theta_k$ at $\theta = 0$, and §13,
+Eq. (52), the rotations about the coordinate axes; Notes 13, §5, Eqs. (47)–(49), the matrices of
+the generators in the standard angular momentum basis, and §6, Eq. (58), the action of a rotation
+on that basis through $D^j_{m'm}$. The cited notes do not require $D$ to be continuous; that
+requirement is part of this definition. -/
 def IsStandardIrrep (twoJ : ℕ) (D : SU₂ →* Matrix (Fin (twoJ + 1)) (Fin (twoJ + 1)) ℂ) :
     Prop :=
   Continuous D ∧
@@ -99,9 +115,12 @@ norm $1$, and $\langle j j; k (l - j) | l l \rangle > 0$.
 
 Source: DLMF §34.1, Eq. (34.1.1), and §34.2, Eqs. (34.2.1)–(34.2.3) (NIST Digital Library of
 Mathematical Functions, release 1.2.8 of 2026-09-15), https://dlmf.nist.gov/34.1, for the
-coefficients and when they vanish. The characterization by the action of the total angular
-momentum and the sign condition is credited to A. R. Edmonds, *Angular Momentum in Quantum
-Mechanics*, Princeton University Press, 1957 (not read; unverified). -/
+coefficients and when they vanish. R. G. Littlejohn, *Physics 221A lecture notes*, University of
+California, Berkeley, 2021–22, Notes 18, *Coupling of Ket Spaces and the Addition of Angular
+Momenta*, §11, Eq. (47a), the coupled vectors, Eq. (52), the action of the total $J_-$ on them,
+and Eq. (48), the sign condition, crediting E. U. Condon and G. H. Shortley, *The Theory of
+Atomic Spectra*, Cambridge University Press, 1935; §11 refers to Notes 13, §4, for the standard
+action of $J_\pm$; https://bohr.physics.berkeley.edu/classes/221/notes/jjcouple.pdf. -/
 def IsCondonShortleyCG (cg : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ twoJ twoK twoL : ℕ,
     let w : Fin (twoL + 1) → Fin (twoJ + 1) × Fin (twoK + 1) → ℝ := fun r ip =>
@@ -123,8 +142,12 @@ def IsCondonShortleyCG (cg : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ → ℝ
 strongly continuous unitary representation: each $U(g)$ is unitary and $g \mapsto U(g)v$ is
 continuous for every vector $v$.
 
-Source: A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957
-(not read; unverified). -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, Notes 12, *Rotations in Quantum Mechanics, and Rotations of Spin-1/2 Systems*, §3,
+Eqs. (2)–(5), a representation of rotations by unitary operators;
+https://bohr.physics.berkeley.edu/classes/221/notes/spinrot.pdf. G. Teschl, *Mathematical Methods
+in Quantum Mechanics*, Graduate Studies in Mathematics 99, American Mathematical Society, 2009,
+§2.1, Eq. (2.10), p. 57, strong continuity, stated there for one-parameter unitary groups. -/
 def IsStronglyContinuousUnitaryRep {𝓗 : Type*} [NormedAddCommGroup 𝓗]
     [InnerProductSpace ℂ 𝓗] [CompleteSpace 𝓗] (U : SU₂ →* (𝓗 →L[ℂ] 𝓗)) : Prop :=
   (∀ g, U g ∈ unitary (𝓗 →L[ℂ] 𝓗)) ∧ ∀ v : 𝓗, Continuous fun g => U g v
@@ -140,12 +163,25 @@ $\langle \alpha' j' m' | T_q | \alpha j m \rangle = \langle j m; k q | j' m' \ra
 $m$, $q$, $m'$. In particular a nonzero matrix element has $m' = m + q$ and
 $|j - k| \le j' \le j + k$ with $j + k + j'$ an integer.
 
-Source: C. Eckart, *The Application of Group Theory to the Quantum Dynamics of Monatomic
-Systems*, Reviews of Modern Physics 2 (1930), 305–380 (not read; unverified);
-https://doi.org/10.1103/revmodphys.2.305. A. R. Edmonds, *Angular Momentum in Quantum
-Mechanics*, Princeton University Press, 1957 (not read; unverified). The vanishing conditions
-are those of DLMF §34.2, Eqs. (34.2.1)–(34.2.3) (NIST Digital Library of Mathematical Functions,
-release 1.2.8 of 2026-09-15), https://dlmf.nist.gov/34.2. -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, Notes 20, *The Wigner-Eckart Theorem*, §7, Eq. (44), which states that the matrix
+element is the Clebsch–Gordan coefficient times a reduced matrix element independent of the
+magnetic quantum numbers, and the selection rules after Eq. (45), for irreducible tensor
+operators defined by §5, Eq. (30);
+https://bohr.physics.berkeley.edu/classes/221/notes/wigeck.pdf. P. Rudra, *Irreducible Tensor
+Operators and the Wigner-Eckart Theorem for Finite Magnetic Groups*, Bulletin de l'Académie
+Polonaise des Sciences, Série des sciences math., astr. et phys. 25 (1977), 521, §3, Eq. (10),
+the theorem for groups with only linear elements, and §1, p. 1, references [3]–[5], crediting C.
+Eckart, *The Application of Group Theory to the Quantum Dynamics of Monatomic Systems*, Reviews
+of Modern Physics 2 (1930), 305–380; numbers from arXiv:0911.0276v1;
+https://doi.org/10.1103/revmodphys.2.305. The vanishing conditions are those of DLMF §34.2,
+Eqs. (34.2.1)–(34.2.3) (NIST Digital Library of Mathematical Functions, release 1.2.8 of
+2026-09-15), https://dlmf.nist.gov/34.2. The cited notes state the theorem for the rotation
+operators of a quantum system, with standard angular momentum bases of kets and, in §5, tensor
+operators of integer order. They do not state it for half-integer order, for bounded operators on
+a Hilbert space carrying a strongly continuous unitary representation of $SU(2)$, or for
+orthonormal families that transform by $D^j$ and $D^{j'}$; these are part of the statement to
+prove. -/
 public theorem_wanted wigner_eckart {𝓗 : Type*} [NormedAddCommGroup 𝓗]
     [InnerProductSpace ℂ 𝓗] [CompleteSpace 𝓗] (twoJ twoK twoJ' : ℕ)
     (Dj : SU₂ →* Matrix (Fin (twoJ + 1)) (Fin (twoJ + 1)) ℂ) (hDj : IsStandardIrrep twoJ Dj)

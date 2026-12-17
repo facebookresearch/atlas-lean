@@ -43,9 +43,15 @@ is the Hessian of $\lambda$ at $x_0$.
 
 ## References
 
-* M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion for
-  polyatomic molecules*, Communications in Mathematical Physics 143 (1992), 607–639, abstract,
-  read through the publisher's landing page; https://doi.org/10.1007/bf02099269.
+* M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion for polyatomic
+  molecules*, Communications in Mathematical Physics 143 (1992), 607–639, abstract, read through the
+  publisher's landing page; https://doi.org/10.1007/bf02099269.
+* T. Jecko, *On the mathematical treatment of the Born-Oppenheimer approximation*, Journal of
+  Mathematical Physics 55 (2014), 053504, §3, Eqs. (3.6)–(3.9) and the remark after them, p. 7; §4,
+  pp. 9 and 12; §6, pp. 18–19; numbers from arXiv:1303.5833v7; https://doi.org/10.1063/1.4870855.
+* B. Simon, *Semiclassical analysis of low lying eigenvalues. I. Non-degenerate minima: asymptotic
+  expansions*, Annales de l'Institut Henri Poincaré Section A 38 (1983), 295–308, §1, Eqs. (3) and
+  (6), pp. 296 and 298; http://www.numdam.org/item/AIHPA_1983__38_3_295_0/.
 -/
 
 @[expose] public section
@@ -66,9 +72,13 @@ self-adjoint realization of $-h^2\Delta_x \otimes 1 + H_e(x)$ from the smooth co
 supported functions $f$ with $f(x)$ in the domain of $H_e(x)$ for every $x$ and
 $x \mapsto H_e(x) f(x)$ continuous.
 
-Source: M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion
-for polyatomic molecules*, Communications in Mathematical Physics 143 (1992), 607–639
-(not read; unverified); https://doi.org/10.1007/bf02099269. -/
+Source: T. Jecko, *On the mathematical treatment of the Born-Oppenheimer approximation*, Journal
+of Mathematical Physics 55 (2014), 053504, §3, Eqs. (3.7) and (3.9), p. 7, the nuclear kinetic
+energy plus the direct integral of the electronic Hamiltonians $Q(x)$, with the remark after
+Eq. (3.9) that Klein, Martinez, Seiler and Wang move the reduced masses into the interaction, and
+§4, p. 9, where the inverse reduced masses carry the factor $\epsilon^2$ in their work; numbers
+from arXiv:1303.5833v7; https://doi.org/10.1063/1.4870855. The cited survey does not fix a
+domain; the realization from smooth compactly supported functions is part of this definition. -/
 def IsFibredSchrodinger {n : ℕ} {𝓗e : Type} [NormedAddCommGroup 𝓗e] [InnerProductSpace ℂ 𝓗e]
     [CompleteSpace 𝓗e] (He : (Fin n → ℝ) → 𝓗e →ₗ.[ℂ] 𝓗e) (h : ℝ)
     (H : Lp 𝓗e 2 (volume : Measure (Fin n → ℝ)) →ₗ.[ℂ] Lp 𝓗e 2 (volume : Measure (Fin n → ℝ))) :
@@ -83,9 +93,13 @@ def IsFibredSchrodinger {n : ℕ} {𝓗e : Type} [NormedAddCommGroup 𝓗e] [Inn
 $-\Delta_y + \frac12 \sum_{i,j} y_i A_{ij} y_j$ on $L^2(\mathbb R^n)$: its self-adjoint
 realization from the smooth compactly supported functions.
 
-Source: M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion
-for polyatomic molecules*, Communications in Mathematical Physics 143 (1992), 607–639
-(not read; unverified); https://doi.org/10.1007/bf02099269. -/
+Source: B. Simon, *Semiclassical analysis of low lying eigenvalues. I. Non-degenerate minima:
+asymptotic expansions*, Annales de l'Institut Henri Poincaré Section A 38 (1983), 295–308, §1,
+Eq. (6), p. 298, the operator $K^a = -\Delta + g(x^{(a)}) + \sum_{i,j} A^a_{ij} x_i x_j$, taken
+with $g = 0$, where by Eq. (3), p. 296, $A^a$ is half the Hessian of the potential at its
+minimum; here $A$ is the Hessian, hence the factor $\frac12$;
+http://www.numdam.org/item/AIHPA_1983__38_3_295_0/. The cited paper does not fix a domain; the
+realization from smooth compactly supported functions is part of this definition. -/
 def IsHarmonicOscillator {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
     (K : Lp ℂ 2 (volume : Measure (Fin n → ℝ)) →ₗ.[ℂ] Lp ℂ 2 (volume : Measure (Fin n → ℝ))) :
     Prop :=
@@ -104,9 +118,13 @@ $U(x)\,\partial_j\big(U(\cdot)^{-1}\iota v\big)(x) = A_j(x) v$ for every $v \in 
 the domain of $H_e(x)$ consists of the $\varphi$ with $U(x)\varphi$ in the image of $\iota$, and
 $U(x) H_e(x)\varphi = K(x) d$ whenever $\iota d = U(x)\varphi$.
 
-Source: M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion
-for polyatomic molecules*, Communications in Mathematical Physics 143 (1992), 607–639
-(not read; unverified); https://doi.org/10.1007/bf02099269. -/
+Source: T. Jecko, *On the mathematical treatment of the Born-Oppenheimer approximation*, Journal
+of Mathematical Physics 55 (2014), 053504, §4, p. 12, the paragraph on the trick of Hunziker that
+Klein, Martinez, Seiler and Wang use: a change of the electronic variables depending on the
+nuclear position, made only locally near each position $x_0$, after which the singularities of
+the electronic Hamiltonian no longer depend on the nuclear position; numbers from
+arXiv:1303.5833v7; https://doi.org/10.1063/1.4870855. The cited survey does not state the
+hypothesis in the operator form above; that form is part of this definition. -/
 def IsLocallySmoothFamily {n : ℕ} {𝓗e : Type} [NormedAddCommGroup 𝓗e]
     [InnerProductSpace ℂ 𝓗e] (He : (Fin n → ℝ) → 𝓗e →ₗ.[ℂ] 𝓗e) : Prop :=
   ∀ x₀ : Fin n → ℝ, ∃ O : Set (Fin n → ℝ), IsOpen O ∧ x₀ ∈ O ∧
@@ -137,12 +155,17 @@ one eigenvalue $E(h)$ of $H(h) = -h^2\Delta \otimes 1 + H_e(x)$, counted with mu
 there are real $a_j$ such that for every $J$,
 $E(h) = \lambda(x_0) + he + \sum_{3 \le j \le J} a_j h^{j/2} + O(h^{(J+1)/2})$.
 
-Source: M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion
-for polyatomic molecules*, Communications in Mathematical Physics 143 (1992), 607–639,
-abstract, read through the publisher's landing page, which states expansions of eigenvalues to
-all orders in $h$ for a class of potentials that covers the Coulomb interaction;
-https://doi.org/10.1007/bf02099269. The cited abstract does not state the hypotheses (H1)–(H3)
-or the form of the expansion; they are part of the statement to prove. -/
+Source: M. Klein, A. Martinez, R. Seiler and X. P. Wang, *On the Born-Oppenheimer expansion for
+polyatomic molecules*, Communications in Mathematical Physics 143 (1992), 607–639, abstract, read
+through the publisher's landing page, which states expansions of eigenvalues to all orders in $h$
+for a class of potentials that covers the Coulomb interaction;
+https://doi.org/10.1007/bf02099269. T. Jecko, *On the mathematical treatment of the
+Born-Oppenheimer approximation*, Journal of Mathematical Physics 55 (2014), 053504, §6,
+pp. 18–19, which reports that Klein, Martinez, Seiler and Wang obtain, near the infimum of a
+simple lowest electronic level, eigenvalues given by complete asymptotic expansions in powers of
+$\epsilon^{1/2}$; numbers from arXiv:1303.5833v7; https://doi.org/10.1063/1.4870855. The cited
+sources do not state the hypotheses (H1)–(H3) or the form of the expansion above; they are part
+of the statement to prove. -/
 public theorem_wanted born_oppenheimer_expansion {n : ℕ} {𝓗e : Type} [NormedAddCommGroup 𝓗e]
     [InnerProductSpace ℂ 𝓗e] [CompleteSpace 𝓗e] (He : (Fin n → ℝ) → 𝓗e →ₗ.[ℂ] 𝓗e)
     (hHe : ∀ x, IsSelfAdjoint (He x))

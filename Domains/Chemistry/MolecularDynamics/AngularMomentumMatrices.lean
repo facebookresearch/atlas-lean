@@ -31,12 +31,15 @@ $J_-$ on a tensor product of two such representations.
 
 ## References
 
-* E. U. Condon and G. H. Shortley, *The Theory of Atomic Spectra*, Cambridge University Press,
-  1935 (not read; unverified), as the reference that DLMF §34.1 (NIST Digital Library of
-  Mathematical Functions, release 1.2.8 of 2026-09-15), https://dlmf.nist.gov/34.1, names for
-  the phase convention of Clebsch–Gordan coefficients.
-* A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957
-  (not read; unverified).
+* R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley, 2021–22,
+  https://bohr.physics.berkeley.edu/classes/221/notes/: Notes 12, *Rotations in Quantum Mechanics,
+  and Rotations of Spin-1/2 Systems*, §7, Eq. (27), and §13, Eq. (52); Notes 13, *Representations of
+  the Angular Momentum Operators and Rotations*, §4, Eqs. (38) and (42), and §5, Eqs. (47)–(49);
+  Notes 18, *Coupling of Ket Spaces and the Addition of Angular Momenta*, §11, Eq. (48), crediting
+  E. U. Condon and G. H. Shortley, *The Theory of Atomic Spectra*, Cambridge University Press, 1935,
+  for the phase convention of Clebsch–Gordan coefficients.
+* DLMF §34.1, Eq. (34.1.1), and §34.2, Eq. (34.2.2), NIST Digital Library of Mathematical Functions,
+  release 1.2.8 of 2026-09-15, https://dlmf.nist.gov/34.1, https://dlmf.nist.gov/34.2.
 -/
 
 @[expose] public section
@@ -55,16 +58,19 @@ def magneticNumber (twoJ : ℕ) (i : Fin (twoJ + 1)) : ℝ :=
 
 /-- The real diagonal matrix of $J_z$ in the standard basis: $J_z e_m = m e_m$.
 
-Source: E. U. Condon and G. H. Shortley, *The Theory of Atomic Spectra*, Cambridge University
-Press, 1935 (not read; unverified). -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, Notes 13, *Representations of the Angular Momentum Operators and Rotations*, §5,
+Eq. (47), with $\hbar = 1$; https://bohr.physics.berkeley.edu/classes/221/notes/repsamos.pdf. -/
 def angMomZReal (twoJ : ℕ) : Matrix (Fin (twoJ + 1)) (Fin (twoJ + 1)) ℝ :=
   Matrix.diagonal (magneticNumber twoJ)
 
 /-- The matrix of the raising operator in the standard basis:
 $J_+ e_m = \sqrt{(j - m)(j + m + 1)}\, e_{m+1}$.
 
-Source: E. U. Condon and G. H. Shortley, *The Theory of Atomic Spectra*, Cambridge University
-Press, 1935 (not read; unverified). -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, Notes 13, *Representations of the Angular Momentum Operators and Rotations*, §4,
+Eq. (42), with the phase convention stated after it, and §5, Eq. (48a), with $\hbar = 1$;
+https://bohr.physics.berkeley.edu/classes/221/notes/repsamos.pdf. -/
 def raisingMatrix (twoJ : ℕ) : Matrix (Fin (twoJ + 1)) (Fin (twoJ + 1)) ℝ :=
   fun μ m => if (μ : ℕ) = (m : ℕ) + 1 then
     Real.sqrt (((twoJ : ℝ) / 2 - magneticNumber twoJ m) *
@@ -73,8 +79,10 @@ def raisingMatrix (twoJ : ℕ) : Matrix (Fin (twoJ + 1)) (Fin (twoJ + 1)) ℝ :=
 /-- The matrix of the lowering operator in the standard basis:
 $J_- e_m = \sqrt{(j + m)(j - m + 1)}\, e_{m-1}$.
 
-Source: E. U. Condon and G. H. Shortley, *The Theory of Atomic Spectra*, Cambridge University
-Press, 1935 (not read; unverified). -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, Notes 13, *Representations of the Angular Momentum Operators and Rotations*, §4,
+Eq. (38), and §5, Eq. (48b), with $\hbar = 1$;
+https://bohr.physics.berkeley.edu/classes/221/notes/repsamos.pdf. -/
 def loweringMatrix (twoJ : ℕ) : Matrix (Fin (twoJ + 1)) (Fin (twoJ + 1)) ℝ :=
   fun μ m => if (μ : ℕ) + 1 = (m : ℕ) then
     Real.sqrt (((twoJ : ℝ) / 2 + magneticNumber twoJ m) *
@@ -82,30 +90,37 @@ def loweringMatrix (twoJ : ℕ) : Matrix (Fin (twoJ + 1)) (Fin (twoJ + 1)) ℝ :
 
 /-- The complex matrix of $J_x = (J_+ + J_-)/2$ in the standard basis.
 
-Source: E. U. Condon and G. H. Shortley, *The Theory of Atomic Spectra*, Cambridge University
-Press, 1935 (not read; unverified). -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, Notes 13, *Representations of the Angular Momentum Operators and Rotations*, §5,
+Eq. (49), the first formula, with $\hbar = 1$;
+https://bohr.physics.berkeley.edu/classes/221/notes/repsamos.pdf. -/
 def angMomXMatrix (twoJ : ℕ) : Matrix (Fin (twoJ + 1)) (Fin (twoJ + 1)) ℂ :=
   fun μ m => ((raisingMatrix twoJ μ m + loweringMatrix twoJ μ m : ℝ) : ℂ) / 2
 
 /-- The complex matrix of $J_y = (J_+ - J_-)/(2\mathrm i)$ in the standard basis.
 
-Source: E. U. Condon and G. H. Shortley, *The Theory of Atomic Spectra*, Cambridge University
-Press, 1935 (not read; unverified). -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, Notes 13, *Representations of the Angular Momentum Operators and Rotations*, §5,
+Eq. (49), the second formula, with $\hbar = 1$;
+https://bohr.physics.berkeley.edu/classes/221/notes/repsamos.pdf. -/
 def angMomYMatrix (twoJ : ℕ) : Matrix (Fin (twoJ + 1)) (Fin (twoJ + 1)) ℂ :=
   fun μ m => ((raisingMatrix twoJ μ m - loweringMatrix twoJ μ m : ℝ) : ℂ) / (2 * Complex.I)
 
 /-- The complex matrix of $J_z$ in the standard basis.
 
-Source: E. U. Condon and G. H. Shortley, *The Theory of Atomic Spectra*, Cambridge University
-Press, 1935 (not read; unverified). -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, Notes 13, *Representations of the Angular Momentum Operators and Rotations*, §5,
+Eq. (47), with $\hbar = 1$; https://bohr.physics.berkeley.edu/classes/221/notes/repsamos.pdf. -/
 def angMomZMatrix (twoJ : ℕ) : Matrix (Fin (twoJ + 1)) (Fin (twoJ + 1)) ℂ :=
   fun μ m => (angMomZReal twoJ μ m : ℂ)
 
 /-- The rotation $\exp(-\mathrm i t\sigma_x/2) = \cos(t/2) I - \mathrm i \sin(t/2)\sigma_x$ of
 $SU(2)$.
 
-Source: A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957
-(not read; unverified). -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, Notes 12, *Rotations in Quantum Mechanics, and Rotations of Spin-1/2 Systems*, §13,
+Eq. (52), the matrix of $U(\hat x, \theta)$ at $\theta = t$, and §7, Eq. (27);
+https://bohr.physics.berkeley.edu/classes/221/notes/spinrot.pdf. -/
 def su2RotX (t : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(Real.cos (t / 2) : ℂ), -Complex.I * (Real.sin (t / 2) : ℂ);
     -Complex.I * (Real.sin (t / 2) : ℂ), (Real.cos (t / 2) : ℂ)]
@@ -113,8 +128,10 @@ def su2RotX (t : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
 /-- The rotation $\exp(-\mathrm i t\sigma_y/2) = \cos(t/2) I - \mathrm i \sin(t/2)\sigma_y$ of
 $SU(2)$.
 
-Source: A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957
-(not read; unverified). -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, Notes 12, *Rotations in Quantum Mechanics, and Rotations of Spin-1/2 Systems*, §13,
+Eq. (52), the matrix of $U(\hat y, \theta)$ at $\theta = t$, and §7, Eq. (27);
+https://bohr.physics.berkeley.edu/classes/221/notes/spinrot.pdf. -/
 def su2RotY (t : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(Real.cos (t / 2) : ℂ), -(Real.sin (t / 2) : ℂ);
     (Real.sin (t / 2) : ℂ), (Real.cos (t / 2) : ℂ)]
@@ -122,8 +139,10 @@ def su2RotY (t : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
 /-- The rotation $\exp(-\mathrm i t\sigma_z/2) = \operatorname{diag}(e^{-\mathrm i t/2},
 e^{\mathrm i t/2})$ of $SU(2)$.
 
-Source: A. R. Edmonds, *Angular Momentum in Quantum Mechanics*, Princeton University Press, 1957
-(not read; unverified). -/
+Source: R. G. Littlejohn, *Physics 221A lecture notes*, University of California, Berkeley,
+2021–22, Notes 12, *Rotations in Quantum Mechanics, and Rotations of Spin-1/2 Systems*, §13,
+Eq. (52), the matrix of $U(\hat z, \theta)$ at $\theta = t$, and §7, Eq. (27);
+https://bohr.physics.berkeley.edu/classes/221/notes/spinrot.pdf. -/
 def su2RotZ (t : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![Complex.exp (-Complex.I * (t : ℂ) / 2), 0; 0, Complex.exp (Complex.I * (t : ℂ) / 2)]
 
