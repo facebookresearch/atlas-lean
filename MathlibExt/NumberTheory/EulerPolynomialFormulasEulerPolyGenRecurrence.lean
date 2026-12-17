@@ -86,7 +86,9 @@ noncomputable def eulerPolyGen (α : ℂ) (n : ℕ) : ℂ[X] :=
   ∑ k ∈ Finset.range (n + 1),
     C ((Nat.choose n k : ℂ) * eulerNumGen α k) * X ^ (n - k)
 
-private theorem aux_stable (α : ℂ) (n f : ℕ) (h : n ≤ f) :
+/-- Whenever $n \le f$, the fuel-bounded value $a_\alpha(f, n)$ (`eulerNumGenAux α f n`) equals the
+Euler number of order $\alpha$, `eulerNumGen α n`. -/
+theorem eulerNumGenAux_stable (α : ℂ) (n f : ℕ) (h : n ≤ f) :
     eulerNumGenAux α f n = eulerNumGen α n := by
   induction n using Nat.strong_induction_on generalizing f with
   | ind n ih =>
@@ -104,7 +106,11 @@ private theorem aux_stable (α : ℂ) (n f : ℕ) (h : n ≤ f) :
         have hk' : k ≤ n := mem_range_succ_iff.mp hk
         rw [ih k (by omega) f (by omega), ih k (by omega) n hk']
 
-private theorem num_succ (α : ℂ) (n : ℕ) :
+/-- **Recurrence for the Euler numbers of order α.** For every $n$, the Euler numbers of order
+$\alpha$ satisfy $E_{n+1}^{(\alpha)}(0) = -\alpha E_n^{(\alpha)}(0) +
+\frac{\alpha}{2} \sum_{k=0}^{n} \binom{n}{k} E_k^{(\alpha)}(0) \, E_{n-k}(0)$, where $E_m(x)$ is the
+Euler polynomial. -/
+theorem eulerNumGen_succ (α : ℂ) (n : ℕ) :
     eulerNumGen α (n + 1) = -α * eulerNumGen α n + (α / 2) *
       ∑ k ∈ range (n + 1), (n.choose k : ℂ) * eulerNumGen α k *
         (((eulerPoly (n - k)).eval (0 : ℚ) : ℚ) : ℂ) := by
@@ -112,7 +118,7 @@ private theorem num_succ (α : ℂ) (n : ℕ) :
   congr 2
   apply sum_congr rfl
   intro k hk
-  rw [aux_stable α k n (mem_range_succ_iff.mp hk)]
+  rw [eulerNumGenAux_stable α k n (mem_range_succ_iff.mp hk)]
 
 private theorem euler_zero : (eulerPoly 0).eval (0 : ℚ) = 1 := by
   norm_num [eulerPoly, Polynomial.bernoulli_one]
@@ -184,7 +190,7 @@ private theorem poly_succ (α : ℂ) (m : ℕ) :
     simp only [coeff_X_mul_zero, poly_coeff]
     rw [convolution (eulerNumGen α)
       (fun r => (((eulerPoly r).eval (0 : ℚ) : ℚ) : ℂ)) m 0 (Nat.zero_le m)]
-    simpa using num_succ α m
+    simpa using eulerNumGen_succ α m
   | succ j =>
     rw [coeff_X_mul]
     simp only [poly_coeff]
@@ -193,7 +199,7 @@ private theorem poly_succ (α : ℂ) (m : ℕ) :
         (fun r => (((eulerPoly r).eval (0 : ℚ) : ℚ) : ℂ)) m (j + 1) (by omega)]
       rw [Nat.choose_succ_succ', Nat.cast_add]
       have hsub : m - j = (m - (j + 1)) + 1 := by omega
-      rw [show m + 1 - (j + 1) = m - j by omega, hsub, num_succ]
+      rw [show m + 1 - (j + 1) = m - j by omega, hsub, eulerNumGen_succ]
       ring
     · have hs : ∑ k ∈ range (m + 1), (m.choose k : ℂ) *
           (((eulerPoly (m - k)).eval (0 : ℚ) : ℚ) : ℂ) *
