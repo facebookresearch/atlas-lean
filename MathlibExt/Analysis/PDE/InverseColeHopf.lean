@@ -54,8 +54,8 @@ open scoped ContDiff Topology Interval
 
 namespace ColeHopf
 
-open MathlibExt.Analysis.PDE.SpaceTimeCalculus (slice_x slice_t contDiff_dx contDiff_dt
-  integral_hasDerivAt_time integral_logarithmic_derivative)
+open MathlibExt.Analysis.PDE.SpaceTimeCalculus (hasDerivAt_slice_x contDiff_dx contDiff_dt
+  hasDerivAt_integral_time integral_logarithmic_derivative)
 
 /-- Logarithmic time-normalization rate at a fixed spatial base point. -/
 noncomputable def normalizationRate (ν : ℝ) (u : ℝ → ℝ → ℝ) (x₀ t : ℝ) : ℝ :=
@@ -126,8 +126,8 @@ theorem integral_timeDeriv_of_burgers (ν : ℝ) (u : ℝ → ℝ → ℝ)
   have hdt := (contDiff_dt hu (by norm_num) (m := 1) (by norm_num)).continuous
   apply intervalIntegral.integral_eq_sub_of_hasDerivAt
   · intro y _
-    have h0 := slice_x hu (by norm_num) t y
-    have h1 := slice_x hx (by norm_num) t y
+    have h0 := hasDerivAt_slice_x hu (by norm_num) t y
+    have h1 := hasDerivAt_slice_x hx (by norm_num) t y
     convert (h1.const_mul ν).sub ((h0.pow 2).div_const 2) using 1
     have he := hb y
     simp only [iteratedDeriv_succ, iteratedDeriv_zero] at he
@@ -144,7 +144,7 @@ theorem inverseProfile_hasDerivAt_t (ν : ℝ) (hν : ν ≠ 0) (u : ℝ → ℝ
     HasDerivAt (fun s => inverseProfile ν u t₀ x₀ s x)
       (normalizationRate ν u x t * inverseProfile ν u t₀ x₀ t x) t := by
   have hA := ((normalizationRate_continuous ν u hu x₀).integral_hasStrictDerivAt t₀ t).hasDerivAt
-  have hP := (integral_hasDerivAt_time hu x₀ x t).div_const (2 * ν)
+  have hP := (hasDerivAt_integral_time hu x₀ x t).div_const (2 * ν)
   have hd := (hA.sub hP).exp
   rw [integral_timeDeriv_of_burgers ν u hu t x₀ x hb] at hd
   have hcoeff : normalizationRate ν u x₀ t -
@@ -164,7 +164,7 @@ theorem inverseProfile_iteratedDeriv_two (ν : ℝ) (u : ℝ → ℝ → ℝ)
       (u t x ^ 2 / (4 * ν ^ 2) - deriv (u t) x / (2 * ν)) *
         inverseProfile ν u t₀ x₀ t x := by
   have hc : Continuous (u t) := hu.continuous.comp (continuous_const.prodMk continuous_id)
-  have h0 := slice_x hu (by norm_num) t x
+  have h0 := hasDerivAt_slice_x hu (by norm_num) t x
   have h1 := inverseProfile_hasDerivAt_x ν u t₀ x₀ t x hc
   have he : deriv (inverseProfile ν u t₀ x₀ t) =
       (fun y => -u t y / (2 * ν) * inverseProfile ν u t₀ x₀ t y) :=
