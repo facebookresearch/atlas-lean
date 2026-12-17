@@ -130,7 +130,7 @@ Statement sources, from the module's former `AperySums-SOURCES.md` (kept in pull
 * https://web.archive.org/web/20150911173217/http://mathforum.org/kb/message.jspa?messageID=3704516&tstart=0
 * https://www.numdam.org/item/?id=GAU_1981-1982__9_1_A9_0
 * https://www.numdam.org/item/JTNB_2015__27_1_245_0/
-* https://www.researchgate.net/profile/F-Beukers/publication/27708775
+* https://www.researchgate.net/profile/F-Beukers/publication/27708775 (not read; unverified)
 * https://www.youtube.com/watch?v=4eGnSQR39LE
 -/
 

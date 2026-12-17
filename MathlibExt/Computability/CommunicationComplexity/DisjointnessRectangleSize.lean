@@ -20,7 +20,7 @@ member of $B$, then the rectangle $A\times B$ has at most $2^n$ points. This inc
 families. The source uses $n>0$; the theorem here also covers $n=0$.
 
 Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft of 2016-02-22,
-<https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf>, Chapter 1, Claim 1.15, p. 22. -/
+<https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf>, Chapter 1, Claim 1.15, p. 22 (not read; unverified). -/
 theorem card_disjointness_rectangle_le {n : ℕ} (A B : Finset (Fin n → Bool))
     (h : ∀ x ∈ A, ∀ y ∈ B, disjFn n x y = false) : A.card * B.card ≤ 2 ^ n := by
   classical

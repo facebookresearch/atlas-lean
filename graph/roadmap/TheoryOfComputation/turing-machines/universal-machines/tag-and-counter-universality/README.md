@@ -9,3 +9,6 @@ Cocke–Minsky 2-tag simulation and Woods–Neary polynomial-time 2-tag simulati
 - [Minsky's prime-exponent simulation of k-counter machines by two-counter machines](minsky-k-counter-to-two-counter-prime-encoding.md)
 - [Simulation of 2-tag systems by three-counter and two-counter machines](two-tag-to-two-counter-simulation.md)
 - [Decidability and non-universality of deterministic one-counter machines](one-counter-machine-decidability.md)
+- [Counter state at a simulation boundary](at-boundary.md)
+- [Counter state representing a single-tape configuration](represents.md)
+- [Binary simulation of a single-tape machine by a counter machine](binary-simulation.md)

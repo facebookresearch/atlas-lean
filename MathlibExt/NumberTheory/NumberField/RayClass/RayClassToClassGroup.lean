@@ -39,7 +39,7 @@ Source-to-API map:
   via `rayClassMap_surjective`, obtains a principal generator via
   `ClassGroup.mk_eq_one_iff` and `FractionalIdeal.isPrincipal_iff`, proves
   `a ≠ 0`, forms `Units.mk0 a`, and lands in `rayElements m` through the
-  definitional `mem_rayElements_iff` comap criterion; the source's valuation
+  definitional `Subgroup.mem_comap` criterion; the source's valuation
   reconstruction (the analogue of lines 1206--1247) is obsolete and not ported.
 - The transported `residueSignToRayClassGroup` corollary has no ATLAS source
   span; it crosses `rayElementsQuotientEquivResidueSign` using E3's
@@ -225,7 +225,7 @@ theorem rayClassToClassGroup_ker (m : Modulus K) :
       rw [coe_toPrincipalIdeal, hα, Units.val_mk0]
       exact ha_val'
     have hα_coprime : α ∈ rayElements m := by
-      rw [mem_rayElements_iff, ← hI_eq_topi]
+      rw [rayElements, Subgroup.mem_comap, ← hI_eq_topi]
       exact I.property
     set γ : rayElements m := ⟨α, hα_coprime⟩ with hγ
     have hγ_eq : principalRayIdealMap m γ = I := by

@@ -383,6 +383,7 @@ lemma inducedBcZ_empty (p q : ℝ) (psi : ConfigSpace (Sym2 V)) :
   rw [hf]
   simp
 
+omit [Fintype V] in
 /-- Let `0 ≤ c`, let `W` be a weight, and let `Z I ψ` be numbers with `Z ∅ ψ = W ψ` and
 `Z (insert e I) ψ = Z I (setClosed e ψ) + Z I (setOpen e ψ)` whenever `e ∉ I`. Suppose that for
 every edge `e` and configuration `ψ`, `c * (W (setOpen e ψ) + W (setClosed e ψ))` is at most both

@@ -1286,16 +1286,6 @@ private lemma hasDerivAt_CK_tsum {u : ℝ}
   exact hasDerivAt_tsum_of_isPreconnected hsumu' isOpen_Ioo
     (convex_Ioo (-r) r).isPreconnected hderiv hbound h0mem summable_ckTerm_zero hu_mem
 
-private lemma tan_nonneg_of_mem {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < Real.pi / 2) :
-    0 ≤ Real.tan r := by
-  have hpi : 0 < Real.pi := Real.pi_pos
-  have h0mem : (0 : ℝ) ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have hrmem : r ∈ Set.Ioo (-(Real.pi / 2)) (Real.pi / 2) := by
-    constructor <;> linarith
-  have h := (Real.strictMonoOn_tan.le_iff_le h0mem hrmem).mpr hr0
-  rwa [Real.tan_zero] at h
-
 private lemma tan_lt_one_of_lt_pi_div_four {r : ℝ} (hr0 : 0 ≤ r)
     (hr1 : r < Real.pi / 4) : Real.tan r < 1 := by
   have hpi : 0 < Real.pi := Real.pi_pos
@@ -1319,7 +1309,8 @@ private lemma norm_aTerm'_le {r y : ℝ} (hr0 : 0 < r) (hr1 : r < Real.pi / 4)
   have hcos : Real.cos y ≠ 0 := cos_ne_zero_of_mem_Ioo hymem
   have hcos2_pos : 0 < Real.cos y ^ 2 := by positivity
   have htan_le := abs_tan_le_tan_of_mem hr0 hr1' hy
-  have hq_nn : 0 ≤ Real.tan r := tan_nonneg_of_mem (le_of_lt hr0) hr1'
+  have hq_nn : 0 ≤ Real.tan r :=
+    Real.tan_nonneg_of_nonneg_of_le_pi_div_two (le_of_lt hr0) (le_of_lt hr1')
   have hH : chapter9OddHarmonic (j + 1) ≤ ((((j + 1 : ℕ))) : ℝ) :=
     oddHarmonic_le_card (j + 1)
   have hHnn : 0 ≤ chapter9OddHarmonic (j + 1) := Entry8Arcsin.oddHarmonic_nonneg _
@@ -1379,7 +1370,7 @@ private lemma summable_aTerm'_bound {r : ℝ} (hr0 : 0 < r)
     Summable (fun j : ℕ => (Real.tan r * (1 + Real.tan r ^ 2))
       * (((j : ℝ) + 1) * (Real.tan r ^ 2) ^ j)) := by
   have hq_nn : 0 ≤ Real.tan r :=
-    tan_nonneg_of_mem (le_of_lt hr0) (by linarith [Real.pi_pos])
+    Real.tan_nonneg_of_nonneg_of_le_pi_div_two (le_of_lt hr0) (by linarith [Real.pi_pos])
   have hq1 : Real.tan r < 1 := tan_lt_one_of_lt_pi_div_four (le_of_lt hr0) hr1
   have hr2 : (Real.tan r ^ 2) < 1 := by nlinarith [hq_nn, hq1]
   have hr2_nn : 0 ≤ (Real.tan r ^ 2) := by positivity
@@ -1437,7 +1428,8 @@ private lemma norm_lTerm'_le {r y : ℝ} (hr0 : 0 < r) (hr1 : r < Real.pi / 4)
   have hden_pos : 0 < ((((2 * (j + 1) : ℕ))) : ℝ) * Real.cos y ^ 2 :=
     mul_pos hD hcos2_pos
   have htan_le := abs_tan_le_tan_of_mem hr0 hr1' hy
-  have hq_nn : 0 ≤ Real.tan r := tan_nonneg_of_mem (le_of_lt hr0) hr1'
+  have hq_nn : 0 ≤ Real.tan r :=
+    Real.tan_nonneg_of_nonneg_of_le_pi_div_two (le_of_lt hr0) (le_of_lt hr1')
   have hH : chapter9OddHarmonic (j + 1) ≤ ((((j + 1 : ℕ))) : ℝ) :=
     oddHarmonic_le_card (j + 1)
   have hHnn : 0 ≤ chapter9OddHarmonic (j + 1) := Entry8Arcsin.oddHarmonic_nonneg _
@@ -1501,7 +1493,7 @@ private lemma summable_lTerm'_bound {r : ℝ} (hr0 : 0 < r)
     Summable (fun j : ℕ => (Real.tan r * (1 + Real.tan r ^ 2) / 2)
       * (Real.tan r ^ 2) ^ j) := by
   have hq_nn : 0 ≤ Real.tan r :=
-    tan_nonneg_of_mem (le_of_lt hr0) (by linarith [Real.pi_pos])
+    Real.tan_nonneg_of_nonneg_of_le_pi_div_two (le_of_lt hr0) (by linarith [Real.pi_pos])
   have hq1 : Real.tan r < 1 := tan_lt_one_of_lt_pi_div_four (le_of_lt hr0) hr1
   have hr2 : (Real.tan r ^ 2) < 1 := by nlinarith [hq_nn, hq1]
   have hr2_nn : 0 ≤ (Real.tan r ^ 2) := by positivity

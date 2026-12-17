@@ -103,7 +103,7 @@ private theorem isPath_three {α : Type*} {b : BayesNet α 3} {x y : Fin 3} {p :
     exact Or.inr ⟨m, Ne.symm hnd.1.1, hnd.2, rfl, hch⟩
   · simp at hlen
 
-theorem chain_dsep {α : Type*} [Nonempty α]
+theorem chain_dsep {α : Type*}
     (cpt : (k : Fin 3) → (chainPa k → α) → StdSimplex ℝ α) :
     (BayesNet.mk chainPa cpt).DSeparated {0} {2} {1} := by
   intro x hx y hy p hp
@@ -120,7 +120,7 @@ theorem fork_edge {α : Type*}
   change (∃ h : (i : ℕ) < j, (⟨i, h⟩ : Fin j) ∈ forkPa j) ↔ _
   fin_cases i <;> fin_cases j <;> decide
 
-theorem fork_dsep {α : Type*} [Nonempty α]
+theorem fork_dsep {α : Type*}
     (cpt : (k : Fin 3) → (forkPa k → α) → StdSimplex ℝ α) :
     (BayesNet.mk forkPa cpt).DSeparated {1} {2} {0} := by
   intro x hx y hy p hp
