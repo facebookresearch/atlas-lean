@@ -13,17 +13,12 @@ risk minimization rule, which minimizes $L_S(h) + \varepsilon_{n(h)}(m, w(n(h))\
 $n(h) = \min\{n : h \in \mathcal{H}_n\}$, is a nonuniform learner with sample complexity
 $m^{NUL}(\varepsilon, \delta, h) \le m^{UC}_{\mathcal{H}_{n(h)}}(\varepsilon/2, w(n(h))\delta)$.
 
-## Expansion
-
-This node states a precise result. A good expansion adds a page for each of the following
-prerequisites and links it under the dependency sections below:
-
-- Statement prerequisite: Nonuniform learnability and nonuniform learners for binary classification with the 0-1 loss.
-
 ## Depends on
+
 
 - [Learners and agnostic PAC learnability](agnostic-pac-learning-and-uniform-convergence/learners-and-agnostic-pac-learnability.md)
 - [Uniform convergence property and eps-representative samples](agnostic-pac-learning-and-uniform-convergence/uniform-convergence-property-and-eps-representative-samples.md)
+- [Nonuniform learnability for binary classification](nonuniform-learnability.md)
 
 ## Proof depends on
 
