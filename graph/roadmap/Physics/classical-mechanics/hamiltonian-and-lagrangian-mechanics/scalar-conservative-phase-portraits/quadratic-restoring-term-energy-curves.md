@@ -21,8 +21,7 @@ Near $(0,0)$ the nonconstant trajectories are closed curves around that equilibr
 
 ## Expansion
 
-- Prove that for small $C>0$ the level set $\tfrac12y^2+\tfrac12x^2-\tfrac13x^3=C$ has a component near $(0,0)$ that is a closed curve around $(0,0)$ and lies in any given neighbourhood of $(0,0)$ once $C$ is small enough (stated without proof in Lebl, 2026, §8.2.4, Example 8.2.4, p. 362).
-- Prove that if every neighbourhood $U$ of an equilibrium $p$ of a planar autonomous system contains a neighbourhood $W$ of $p$ such that the trajectory through each point of $W\setminus\{p\}$ is a closed curve around $p$ that lies in $U$ and contains no critical point, then $p$ is a stable center (used without proof in Lebl, 2026, §8.2.4, Example 8.2.4, p. 362).
+Attach the local closed-orbit argument for the cubic energy curves at the origin in Lebl, §8.2.4, Example 8.2.4, p. 362, illustrated in Figure 8.1 on p. 353.
 
 ## Sources
 
