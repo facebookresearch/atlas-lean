@@ -119,20 +119,21 @@ theorem translate_nonneg {v : ℕ → ℝ} (hv : ∀ k, 0 ≤ v k) (a m : ℕ) :
 
 /-- For a finite set `s`, a real number `c` and a sequence `v`, the residual in degree `m` is
 `c * v m` minus the sum over `a ∈ s` of `translate a v m`. -/
-def residual (s : Finset ℕ) (c : ℝ) (v : ℕ → ℝ) (m : ℕ) : ℝ :=
+def momentResidual (s : Finset ℕ) (c : ℝ) (v : ℕ → ℝ) (m : ℕ) : ℝ :=
   c * v m - ∑ a ∈ s, translate a v m
 
 /-- The terms with `i = 0` of the translates combine with `c * v m`: the residual is
 `(c - #s) * v m` minus the sum over `a ∈ s` of `lower a v m`. -/
-theorem residual_eq (s : Finset ℕ) (c : ℝ) (v : ℕ → ℝ) (m : ℕ) :
-    residual s c v m = (c - s.card) * v m - ∑ a ∈ s, lower a v m := by
-  simp [residual, translate_split, sum_add_distrib, nsmul_eq_mul]
+theorem momentResidual_eq (s : Finset ℕ) (c : ℝ) (v : ℕ → ℝ) (m : ℕ) :
+    momentResidual s c v m = (c - s.card) * v m - ∑ a ∈ s, lower a v m := by
+  simp [momentResidual, translate_split, sum_add_distrib, nsmul_eq_mul]
   ring
 
 /-- The residual of `v - w` is the residual of `v` minus that of `w`. -/
-theorem residual_sub (s : Finset ℕ) (c : ℝ) (v w : ℕ → ℝ) (m : ℕ) :
-    residual s c (fun k => v k - w k) m = residual s c v m - residual s c w m := by
-  simp [residual, translate_sub, sum_sub_distrib]
+theorem momentResidual_sub (s : Finset ℕ) (c : ℝ) (v w : ℕ → ℝ) (m : ℕ) :
+    momentResidual s c (fun k => v k - w k) m =
+      momentResidual s c v m - momentResidual s c w m := by
+  simp [momentResidual, translate_sub, sum_sub_distrib]
   ring
 
 private theorem lower_nonneg {m : ℕ} {v : ℕ → ℝ} (hv : ∀ k < m, 0 ≤ v k) (a : ℕ) :
@@ -141,25 +142,25 @@ private theorem lower_nonneg {m : ℕ} {v : ℕ → ℝ} (hv : ∀ k < m, 0 ≤ 
   have := mem_Icc.mp hi
   omega
 
-/-- If `#s < c m` and the residual `residual s (c m) v m` is nonnegative for every `m`, then
+/-- If `#s < c m` and the residual `momentResidual s (c m) v m` is nonnegative for every `m`, then
 the sequence `v` is nonnegative. -/
-theorem nonneg_of_residual {s : Finset ℕ} {c : ℕ → ℝ} {v : ℕ → ℝ}
-    (hc : ∀ m, (s.card : ℝ) < c m) (h : ∀ m, 0 ≤ residual s (c m) v m) :
+theorem nonneg_of_momentResidual {s : Finset ℕ} {c : ℕ → ℝ} {v : ℕ → ℝ}
+    (hc : ∀ m, (s.card : ℝ) < c m) (h : ∀ m, 0 ≤ momentResidual s (c m) v m) :
     ∀ m, 0 ≤ v m := by
   intro m
   induction m using Nat.strong_induction_on with
   | ind m ih =>
     have he := h m
-    rw [residual_eq] at he
+    rw [momentResidual_eq] at he
     have hs := sum_nonneg (s := s) fun a _ => lower_nonneg ih a
     exact nonneg_of_mul_nonneg_right (by linarith) (sub_pos.mpr (hc m))
 
-/-- If `#s < c`, the sequence `v` is nonnegative and `residual s c v m` is positive, then
+/-- If `#s < c`, the sequence `v` is nonnegative and `momentResidual s c v m` is positive, then
 `v m` is positive. -/
-theorem pos_of_residual {s : Finset ℕ} {c : ℝ} {v : ℕ → ℝ} {m : ℕ}
-    (hc : (s.card : ℝ) < c) (hv : ∀ k, 0 ≤ v k) (h : 0 < residual s c v m) :
+theorem pos_of_momentResidual {s : Finset ℕ} {c : ℝ} {v : ℕ → ℝ} {m : ℕ}
+    (hc : (s.card : ℝ) < c) (hv : ∀ k, 0 ≤ v k) (h : 0 < momentResidual s c v m) :
     0 < v m := by
-  rw [residual_eq] at h
+  rw [momentResidual_eq] at h
   have hs := sum_nonneg (s := s) fun a _ => lower_nonneg (m := m) (fun k _ => hv k) a
   exact pos_of_mul_pos_right (by linarith) (sub_nonneg.mpr hc.le)
 
@@ -173,7 +174,7 @@ theorem card_digits {b d : ℕ} (hd : d < b) : ((digits b d).card : ℝ) = b - 1
 
 /-- For `1 < b` and `d < b`, the number of base-`b` digits other than `d` is less than
 `b ^ (m + 1)`. -/
-theorem coeff_lt {b d : ℕ} (hb : 1 < b) (hd : d < b) (m : ℕ) :
+theorem card_digits_lt_pow {b d : ℕ} (hb : 1 < b) (hd : d < b) (m : ℕ) :
     ((digits b d).card : ℝ) < (b : ℝ) ^ (m + 1) := by
   rw [card_digits hd]
   have hb' : 1 ≤ (b : ℝ) := by exact_mod_cast hb.le
@@ -235,8 +236,8 @@ private theorem translate_uniform (b a m : ℕ) :
   linear_combination (a : ℝ) ^ i * b * hr
 
 private theorem uniform_stationary (b m : ℕ) :
-    residual (range b) ((b : ℝ) ^ (m + 1)) (uniformMoment b) m = 0 := by
-  simp only [residual, translate_uniform, ← mul_sum]
+    momentResidual (range b) ((b : ℝ) ^ (m + 1)) (uniformMoment b) m = 0 := by
+  simp only [momentResidual, translate_uniform, ← mul_sum]
   have ht := sum_range_sub (fun n : ℕ => (n : ℝ) ^ (m + 1)) b
   simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, zero_pow (Nat.succ_ne_zero _),
     sub_zero] at ht
@@ -254,7 +255,7 @@ theorem translate_tendsto {v : ℕ → ℕ → ℝ} {l : ℕ → ℝ}
 the coefficient `b ^ (m + 1)` vanishes in every degree `m` is the sequence of uniform moments
 `b / (m + 1)`. -/
 theorem limit_eq_uniform {b : ℕ} (hb : 1 < b) {l : ℕ → ℝ} (h0 : l 0 = b)
-    (hl : ∀ m, residual (range b) ((b : ℝ) ^ (m + 1)) l m = 0) :
+    (hl : ∀ m, momentResidual (range b) ((b : ℝ) ^ (m + 1)) l m = 0) :
     ∀ m, l m = uniformMoment b m := by
   intro m
   induction m using Nat.strong_induction_on with
@@ -266,7 +267,7 @@ theorem limit_eq_uniform {b : ℕ} (hb : 1 < b) {l : ℕ → ℝ} (h0 : l 0 = b)
       have heq (a : ℕ) : lower a l (m + 1) = lower a (uniformMoment b) (m + 1) := by
         refine sum_congr rfl fun i hi => ?_
         rw [ih _ (by have := mem_Icc.mp hi; omega)]
-      simp only [residual_eq, card_range, heq] at he hu
+      simp only [momentResidual_eq, card_range, heq] at he hu
       have hp : (b : ℝ) ^ 1 < (b : ℝ) ^ (m + 1 + 1) :=
         pow_lt_pow_right₀ (by exact_mod_cast hb) (by omega)
       rw [pow_one] at hp
@@ -287,9 +288,9 @@ private theorem translate_pos {v : ℕ → ℝ} (hv : ∀ k, 0 ≤ v k)
   exact ⟨m, by simp, by simpa using mul_pos (pow_pos (Nat.cast_pos.mpr ha) m) h0⟩
 
 private theorem pos_of_digit {s : Finset ℕ} {c : ℝ} {v : ℕ → ℝ} {m a : ℕ}
-    (hc : (s.card : ℝ) < c) (hv : ∀ k, 0 ≤ v k) (h : 0 ≤ residual s c v m)
+    (hc : (s.card : ℝ) < c) (hv : ∀ k, 0 ≤ v k) (h : 0 ≤ momentResidual s c v m)
     (ha : a ∈ s) (ha' : 0 < a) (hm : 1 ≤ m) (h0 : 0 < v 0) : 0 < v m := by
-  rw [residual_eq] at h
+  rw [momentResidual_eq] at h
   have hs : 0 < ∑ n ∈ s, lower n v m := by
     apply sum_pos' (fun n _ => lower_nonneg (fun k _ => hv k) n)
     refine ⟨a, ha, sum_pos' (fun i _ => mul_nonneg (by positivity) (hv _)) ?_⟩
@@ -304,8 +305,8 @@ private def forcing (b d : ℕ) (u : ℕ → ℕ → ℝ) : ℕ → ℕ → ℝ
 variable {b d : ℕ} {u : ℕ → ℕ → ℝ}
 
 private theorem row_eq (hd : d < b) (hu : OrdinaryMomentRecurrence b d u) (j m : ℕ) :
-    residual (digits b d) ((b : ℝ) ^ (m + 1)) (u j) m = forcing b d u j m := by
-  rw [residual_eq, card_digits hd, sum_lower, show (b : ℝ) ^ (m + 1) - (b - 1) =
+    momentResidual (digits b d) ((b : ℝ) ^ (m + 1)) (u j) m = forcing b d u j m := by
+  rw [momentResidual_eq, card_digits hd, sum_lower, show (b : ℝ) ^ (m + 1) - (b - 1) =
     (b : ℝ) ^ (m + 1) - b + 1 by ring]
   cases j with
   | zero =>
@@ -328,12 +329,12 @@ private theorem moment_nonneg (hb : 1 < b) (hd : d < b) (hu : OrdinaryMomentRecu
     (j : ℕ) : ∀ m, 0 ≤ u j m := by
   induction j with
   | zero =>
-    apply nonneg_of_residual (coeff_lt hb hd)
+    apply nonneg_of_momentResidual (card_digits_lt_pow hb hd)
     intro m
     rw [row_eq hd hu]
     simp [forcing, apply_ite]
   | succ j ih =>
-    apply nonneg_of_residual (coeff_lt hb hd)
+    apply nonneg_of_momentResidual (card_digits_lt_pow hb hd)
     intro m
     rw [row_eq hd hu]
     exact translate_nonneg ih d m
@@ -352,7 +353,7 @@ private theorem exceptional_zero (hu : OrdinaryMomentRecurrence 2 1 u) {m : ℕ}
     norm_num [digitPowerSum, sum_range_succ, hip]
   rw [sum_eq_zero (fun i hi => by rw [hz i hi]; ring)] at h
   apply (mul_eq_zero.mp h).resolve_left
-  have hc := coeff_lt (b := 2) (d := 1) (by decide) (by decide) m
+  have hc := card_digits_lt_pow (b := 2) (d := 1) (by decide) (by decide) m
   rw [card_digits (by decide : 1 < 2)] at hc
   push_cast at *
   linarith
@@ -370,11 +371,11 @@ private theorem moment_zero_iff (hb : 1 < b) (hd : d < b) (hu : OrdinaryMomentRe
       cases j with
       | zero => simp at h
       | succ j =>
-        apply pos_of_residual (coeff_lt hb hd m) (hn _)
+        apply pos_of_momentResidual (card_digits_lt_pow hb hd m) (hn _)
         rw [row_eq hd hu]
         exact translate_pos (hn j) (by decide : 0 < 1) (h0 j)
     · obtain ⟨a, ha, ha'⟩ := exists_pos_digit hb he
-      apply pos_of_digit (coeff_lt hb hd m) (hn j) _ ha ha' hm (h0 j)
+      apply pos_of_digit (card_digits_lt_pow hb hd m) (hn j) _ ha ha' hm (h0 j)
       rw [row_eq hd hu]
       cases j with
       | zero => simp [forcing, show m ≠ 0 by omega]
@@ -388,15 +389,15 @@ private theorem increasing (hb : 1 < b) (hd : d < b) (hu : OrdinaryMomentRecurre
       ∀ m, 1 ≤ m → u n m < u (n + 1) m := by
     let v := fun k => u (n + 1) k - u n k
     have step (m : ℕ) (hm : 1 ≤ m) :
-        0 < residual (digits b d) ((b : ℝ) ^ (m + 1)) v m := by
+        0 < momentResidual (digits b d) ((b : ℝ) ^ (m + 1)) v m := by
       dsimp [v]
-      rw [residual_sub, row_eq hd hu, row_eq hd hu]
+      rw [momentResidual_sub, row_eq hd hu, row_eq hd hu]
       exact sub_pos.mpr (hs m hm)
-    have hn : ∀ m, 0 ≤ v m := nonneg_of_residual (coeff_lt hb hd) (fun m => by
+    have hn : ∀ m, 0 ≤ v m := nonneg_of_momentResidual (card_digits_lt_pow hb hd) (fun m => by
       cases m with
-      | zero => simp [v, MomentRecurrence.residual, translate, degree_zero hu]
+      | zero => simp [v, momentResidual, translate, degree_zero hu]
       | succ m => exact (step _ (by omega)).le)
-    exact fun m hm => sub_pos.mp (pos_of_residual (coeff_lt hb hd m) hn (step m hm))
+    exact fun m hm => sub_pos.mp (pos_of_momentResidual (card_digits_lt_pow hb hd m) hn (step m hm))
   induction j with
   | zero =>
     apply lift
@@ -428,9 +429,9 @@ private theorem increasing (hb : 1 < b) (hd : d < b) (hu : OrdinaryMomentRecurre
 private theorem gap_residual_ge (hb : 1 < b) (hd : d < b) (hu : OrdinaryMomentRecurrence b d u)
     (j m : ℕ) :
     b * forcing b d u j m - forcing b d u j (m + 1) ≤
-      residual (digits b d) ((b : ℝ) ^ (m + 2)) (gap (u j)) m := by
+      momentResidual (digits b d) ((b : ℝ) ^ (m + 2)) (gap (u j)) m := by
   rw [← row_eq hd hu, ← row_eq hd hu]
-  simp only [MomentRecurrence.residual, translate_gap, sum_sub_distrib, gap, mul_sub, mul_sum]
+  simp only [momentResidual, translate_gap, sum_sub_distrib, gap, mul_sub, mul_sum]
   have hs : ∑ a ∈ digits b d, (1 + (a : ℝ)) * translate a (u j) m ≤
       ∑ a ∈ digits b d, (b : ℝ) * translate a (u j) m := by
     refine sum_le_sum fun a ha => mul_le_mul_of_nonneg_right ?_
@@ -443,7 +444,7 @@ private theorem gap_residual_ge (hb : 1 < b) (hd : d < b) (hu : OrdinaryMomentRe
 private theorem gap_residual_succ_ge (hb : 1 < b) (hd : d < b)
     (hu : OrdinaryMomentRecurrence b d u) (j m : ℕ) :
     translate d (gap (u j)) m ≤
-      residual (digits b d) ((b : ℝ) ^ (m + 2)) (gap (u (j + 1))) m := by
+      momentResidual (digits b d) ((b : ℝ) ^ (m + 2)) (gap (u (j + 1))) m := by
   apply le_trans _ (gap_residual_ge hb hd hu (j + 1) m)
   rw [translate_gap]
   apply sub_le_sub_right
@@ -457,19 +458,19 @@ private theorem gap_nonneg (hb : 1 < b) (hd : d < b) (hu : OrdinaryMomentRecurre
     have h (m : ℕ) := gap_residual_ge hb hd hu 0 m
     simp only [forcing, Nat.succ_ne_zero, ↓reduceIte, sub_zero] at h
     have hn : ∀ m, 0 ≤ gap (u 0) m := by
-      apply nonneg_of_residual (fun m => coeff_lt hb hd (m + 1))
+      apply nonneg_of_momentResidual (fun m => card_digits_lt_pow hb hd (m + 1))
       intro m
       exact le_trans (mul_nonneg (Nat.cast_nonneg _) (by split <;> positivity)) (h m)
-    refine ⟨hn, pos_of_residual (coeff_lt hb hd 1) hn ?_⟩
+    refine ⟨hn, pos_of_momentResidual (card_digits_lt_pow hb hd 1) hn ?_⟩
     have h0 := h 0
     simp only [↓reduceIte] at h0
     exact lt_of_lt_of_le (by positivity) h0
   | succ j ih =>
     have h (m : ℕ) := gap_residual_succ_ge hb hd hu j m
     have hn : ∀ m, 0 ≤ gap (u (j + 1)) m :=
-      nonneg_of_residual (fun m => coeff_lt hb hd (m + 1))
+      nonneg_of_momentResidual (fun m => card_digits_lt_pow hb hd (m + 1))
         (fun m => (translate_nonneg ih.1 d m).trans (h m))
-    exact ⟨hn, pos_of_residual (coeff_lt hb hd 1) hn
+    exact ⟨hn, pos_of_momentResidual (card_digits_lt_pow hb hd 1) hn
       (ih.2.trans_le ((translate_ge ih.1 d 0).trans (h 0)))⟩
 
 private theorem gap_pos (hb : 1 < b) (hd : d < b) (hu : OrdinaryMomentRecurrence b d u)
@@ -480,27 +481,27 @@ private theorem gap_pos (hb : 1 < b) (hd : d < b) (hu : OrdinaryMomentRecurrence
     cases j with
     | zero => exact (hne (exceptional_zero hu hm)).elim
     | succ j =>
-      exact pos_of_residual (coeff_lt hb hd (m + 1)) (hg _).1
+      exact pos_of_momentResidual (card_digits_lt_pow hb hd (m + 1)) (hg _).1
         ((translate_pos (hg j).1 (by decide : 0 < 1) (hg j).2).trans_le
           (gap_residual_succ_ge hb hd hu j m))
   · obtain ⟨a, ha, ha'⟩ := exists_pos_digit hb he
-    apply pos_of_digit (coeff_lt hb hd (m + 1)) (hg j).1 _ ha ha' hm (hg j).2
+    apply pos_of_digit (card_digits_lt_pow hb hd (m + 1)) (hg j).1 _ ha ha' hm (hg j).2
     cases j with
     | zero => simpa [forcing, show m ≠ 0 by omega] using gap_residual_ge hb hd hu 0 m
     | succ j => exact (translate_nonneg (hg j).1 d m).trans (gap_residual_succ_ge hb hd hu j m)
 
 private theorem limit_stationary (hd : d < b) (hu : OrdinaryMomentRecurrence b d u)
     {l : ℕ → ℝ} (hl : ∀ m, Tendsto (fun j => u j m) atTop (nhds (l m))) (m : ℕ) :
-    residual (range b) ((b : ℝ) ^ (m + 1)) l m = 0 := by
+    momentResidual (range b) ((b : ℝ) ^ (m + 1)) l m = 0 := by
   have hs (k : ℕ) := (tendsto_add_atTop_iff_nat 1).mpr (hl k)
-  have h : residual (digits b d) ((b : ℝ) ^ (m + 1)) l m = translate d l m := by
+  have h : momentResidual (digits b d) ((b : ℝ) ^ (m + 1)) l m = translate d l m := by
     refine tendsto_nhds_unique_of_eventuallyEq
       (((hs m).const_mul _).sub (tendsto_finsetSum _ fun a _ => translate_tendsto hs a m))
       (translate_tendsto hl d m) ?_
     exact Eventually.of_forall fun j => row_eq hd hu (j + 1) m
-  rw [MomentRecurrence.residual,
+  rw [momentResidual,
     ← (range b).sum_erase_add (fun a => translate a l m) (mem_range.mpr hd)]
-  unfold MomentRecurrence.residual at h
+  unfold momentResidual at h
   linarith
 
 private theorem moment_tendsto (hb : 1 < b) (hd : d < b) (hu : OrdinaryMomentRecurrence b d u)
