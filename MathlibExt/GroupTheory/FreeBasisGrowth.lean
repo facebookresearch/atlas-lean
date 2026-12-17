@@ -370,3 +370,81 @@ theorem hasExponentialGrowth [Finite ι] (b : FreeGroupBasis ι G) (hn : 2 ≤ N
     hx.trans_le (le_limsup_of_frequently_le lower upper)
 
 end FreeGroupBasis
+
+namespace MathlibExt.GroupTheory.FreeGroupGrowthWanted
+
+open MathlibExt.GroupTheory.FinitelyGeneratedBranchGroupsKourovka15Problem14Wanted
+  (HasExponentialGrowth)
+
+/-- The ball of radius `r` for the standard generator of the infinite cyclic group has `2r + 1`
+elements, the integers of absolute value at most `r`. -/
+private theorem intGenerators_growth (r : ℕ) :
+    Group.Generators.intGenerators.growth r = 2 * r + 1 := by
+  have e : {g : Multiplicative ℤ // Group.Generators.intGenerators.wordLength g ≤ r} ≃
+      (Finset.Icc (-(r : ℤ)) r) :=
+    { toFun := fun g => ⟨Multiplicative.toAdd g.1, by
+        have h := g.2
+        rw [← ofAdd_toAdd g.1, Group.Generators.wordLength_intGenerators] at h
+        rw [Finset.mem_Icc]
+        omega⟩
+      invFun := fun k => ⟨Multiplicative.ofAdd k.1, by
+        have h := Finset.mem_Icc.1 k.2
+        rw [Group.Generators.wordLength_intGenerators]
+        omega⟩
+      left_inv := fun g => Subtype.ext (ofAdd_toAdd g.1)
+      right_inv := fun k => Subtype.ext (toAdd_ofAdd k.1) }
+  rw [Group.Generators.growth, Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe,
+    Int.card_Icc]
+  omega
+
+-- The frozen statement's binder hn is not referenced by name; this keeps its unused-variable
+-- warning off.
+set_option linter.unusedVariables false in
+/-- **Growth of a free group with respect to a free basis.** For a basis indexed by `Fin n`
+with `n ≥ 2`, the word-ball growth is both `1 + 2n ∑ j < r, (2n - 1)^j` and
+`1 + n / (n - 1) ((2n - 1)^r - 1)`, and its reciprocal-radius roots converge to `2n - 1`.
+Such groups have exponential growth. For the infinite cyclic group with its standard generator,
+the growth is `2r + 1` and these roots converge to `1`. The finite index type records finite rank;
+the closed form and roots are interpreted over the reals.
+
+Source: Clara Löh, *Geometric Group Theory*, Universität Regensburg, summer semester 2022,
+version of July 29, 2022, Examples 5.1.2, 5.2.7 and 5.4.2,
+https://loeh.app.uni-regensburg.de/teaching/ggt_ss22/lecture_notes.pdf. -/
+public theorem growth_freeGroupBasis :
+    (∀ (n : ℕ) (G : Type*) [Group G] (b : FreeGroupBasis (Fin n) G) (hn : 2 ≤ n),
+      let P := b.toGenerators
+      (∀ r : ℕ,
+        P.growth r = 1 + 2 * n * (∑ j ∈ Finset.range r, (2 * n - 1) ^ j) ∧
+        (P.growth r : ℝ) =
+          1 + (n : ℝ) / ((n : ℝ) - 1) * ((2 * (n : ℝ) - 1) ^ r - 1)) ∧
+      Filter.Tendsto (fun r : ℕ => (P.growth r : ℝ) ^ ((1 : ℝ) / r))
+        Filter.atTop (nhds (2 * (n : ℝ) - 1)) ∧
+      HasExponentialGrowth G) ∧
+    (∀ r : ℕ, Group.Generators.intGenerators.growth r = 2 * r + 1) ∧
+    Filter.Tendsto
+      (fun r : ℕ => (Group.Generators.intGenerators.growth r : ℝ) ^ ((1 : ℝ) / r))
+      Filter.atTop (nhds 1)
+    := by
+  refine ⟨?_, intGenerators_growth, ?_⟩
+  · intro n G _ b hn
+    dsimp only
+    have hc : Nat.card (Fin n) = n := Nat.card_eq_fintype_card.trans (Fintype.card_fin n)
+    have hn' : 2 ≤ Nat.card (Fin n) := by rw [hc]; exact hn
+    refine ⟨fun r => ⟨?_, ?_⟩, ?_, b.hasExponentialGrowth hn'⟩
+    · rw [b.growth_eq_sum, hc]
+    · rw [b.growth_eq_geom hn', hc]
+    · have h := b.tendsto_growth_root (by omega)
+      rw [hc] at h
+      simpa only [one_div] using h
+  · have h1 : Nat.card Unit = 1 := Nat.card_unique
+    have hb := (FreeGroupBasis.ofFreeGroup Unit).tendsto_growth_root (by rw [h1])
+    rw [h1] at hb
+    have he : (fun r : ℕ => (Group.Generators.intGenerators.growth r : ℝ) ^ ((1 : ℝ) / r)) =
+        fun r : ℕ =>
+          ((FreeGroupBasis.ofFreeGroup Unit).toGenerators.growth r : ℝ) ^ ((r : ℝ)⁻¹) := by
+      funext r
+      rw [intGenerators_growth, (FreeGroupBasis.ofFreeGroup Unit).growth_rank_one h1, one_div]
+    rw [he]
+    simpa only [Nat.cast_one, mul_one, show (2 : ℝ) - 1 = 1 by norm_num] using hb
+
+end MathlibExt.GroupTheory.FreeGroupGrowthWanted

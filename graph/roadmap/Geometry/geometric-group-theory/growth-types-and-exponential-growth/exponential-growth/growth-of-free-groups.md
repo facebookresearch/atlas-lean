@@ -6,20 +6,21 @@ $$
 \beta_{F,S}(r)=1+2n\sum_{j=0}^{r-1}(2n-1)^j=1+\frac{n}{n-1}\bigl((2n-1)^r-1\bigr),
 $$
 
-and the exponential growth rate $\lim_{r\to\infty}\beta_{F,S}(r)^{1/r}$ equals $2n-1$. For $n=1$, $\beta_{\mathbb{Z},\{1\}}(r)=2r+1$ and the rate is $1=2n-1$. Non-abelian free groups of finite rank have exponential growth.
+and the exponential growth rate $\lim_{r\to\infty}\beta_{F,S}(r)^{1/r}$ equals $2n-1$. For $n=1$, $\beta_{\mathbb{Z},\{1\}}(r)=2r+1$ and the rate is $1=2n-1$. For $n\ge2$, $F$ has exponential growth.
 
-## Depends on
+## Expansion
 
-- [Groups of exponential growth](../../branch-and-thompson-groups/amenability-and-growth-of-branch-groups/has-exponential-growth.md), for exponential growth
-- [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md), for the nonabelian condition
+Statement prerequisites:
 
+- [Groups of exponential growth](../../branch-and-thompson-groups/amenability-and-growth-of-branch-groups/has-exponential-growth.md)
+- [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Growth function of a generating family](../../growth-of-groups/growth.md)
 - [Free group](../../../../GroupTheory/free-groups/free-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Reduced-word normal form of an element of a free group](../../../../GroupTheory/free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
-- [Growth functions of two generating families dominate each other](../generators-and-growth-functions/growth-le-growth-mul.md), to pass from a free basis to every finite generating family
+- [Growth functions of two generating families dominate each other](../generators-and-growth-functions/growth-le-growth-mul.md)
 
 ## Sources
 
