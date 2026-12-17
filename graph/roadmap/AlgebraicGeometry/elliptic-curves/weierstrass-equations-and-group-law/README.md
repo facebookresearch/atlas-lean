@@ -11,5 +11,5 @@ Weierstrass curves over rings and fields and the group law on their points: chan
 - [Weierstrass curves](weierstrass-curves/README.md)
 - [Centred place gate](is-centred.md)
 - [Trivial $p$-torsion on a nodal cubic in characteristic $p$](eq-zero-of-prime-smul-eq-zero-of-is-node.md)
-- [Automorphism groups of elliptic curves](automorphism-group-of-an-elliptic-curve.md)
+- [Endomorphism rings and complex multiplication](endomorphism-rings-and-complex-multiplication/README.md)
 - [The local rings of an elliptic curve at its affine points are discrete valuation rings](is-discrete-valuation-ring-localization.md)

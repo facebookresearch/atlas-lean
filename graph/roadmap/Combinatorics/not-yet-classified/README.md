@@ -219,6 +219,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [The Ruzsa–Turjányi ratio tends to infinity](ruzsa-turjanyi.md)
 - [Neighborhood Independence](indep-neighbors-card.md)
 - [Written on the Wall II, Conjecture 100](conjecture100.md)
+- [Adaptive Group Splitting](adaptive-group-splitting/README.md)
 - [Thue Morse Overlap Free](thue-morse-overlap-free/README.md)
 - [Sperner Parity](sperner-parity/README.md)
 - [Random Polynomial Agreement](random-polynomial-agreement/README.md)
