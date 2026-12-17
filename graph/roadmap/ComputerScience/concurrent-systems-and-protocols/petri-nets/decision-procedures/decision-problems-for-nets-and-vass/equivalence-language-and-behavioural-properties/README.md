@@ -23,3 +23,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Configuration domain of an event structure](event-structure-domain.md)
 - [Hairing of an event structure](event-structure-hairing.md)
 - [Treewidth of a graph](graph-treewidth.md)
+- [Labeled environment of an open net](open-net-environment.md)
+- [Stop-dead traces for deadlock freedom](stop-dead-traces.md)
+- [Stop-dead traces for responsiveness](responsive-stop-dead-traces.md)
+- [Accordance with no final markings detects absence of a weakly terminating controller](weak-termination-empty-finals-reduction.md)
