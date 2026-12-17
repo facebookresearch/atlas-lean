@@ -26,23 +26,27 @@ Mao, Szmuk and Açıkmeşe (2016, Section III, Theorems 2 and 4) prove exactness
 
 ## Expansion
 
-A modular breakdown requires separate pages for:
+1. **Exactness of the $\ell_1$ penalty.** Prove that if $z^\star$ is a strict local minimizer of the original nonlinear program satisfying LICQ and second-order sufficient conditions, with equality multipliers $\lambda^\star$, then $\mu>\|\lambda^\star\|_\infty$ makes $z^\star$ a local minimizer of $J_\mu$ on $\mathcal C$. The [feasible-point multiplier correspondence](scp-feasible-penalty-stationarity.md) gives the converse stationarity transfer in normal-cone form, and hence the original KKT equations for a smooth inequality representation under LICQ. It does not prove local-minimum preservation.
 
-1. **Exactness of the $\ell_1$ penalty function.** Prove that for any strict local minimizer $z^\star$ of the original NLP satisfying LICQ and second-order sufficient conditions with Lagrange multipliers $\lambda^\star$, taking $\mu > \|\lambda^\star\|_\infty$ makes $z^\star$ a local minimizer of $J_\mu$ (and conversely any feasible stationary point of $J_\mu$ under LICQ is a KKT point of the NLP).
+2. **Quadratic model error and acceptance.** Establish the bound $|J_\mu(z)-\hat J_\mu(z;z^{(k)})|=O(\|z-z^{(k)}\|^2)$ from the Lipschitz derivative assumption. The [small-radius lemma](scp-uniform-small-radius-acceptance.md) already supplies a linear lower bound on predicted decrease and a ratio at least $\rho_{\min}$ for sufficiently small radii, for any $0<\rho_{\min}<1$. At a nonstationary iterate, retries that contract the radius by a fixed factor in $(0,1)$ upon rejection therefore reach an accepted strict decrease after finitely many contractions.
 
-2. **Trust-region Cauchy decrease and ratio acceptance.** Bound the linearization error $|J_\mu(z) - \hat J_\mu(z; z^{(k)})| = O(\|z - z^{(k)}\|^2)$ to show that when $z^{(k)}$ is non-stationary, shrinking $\Delta_k$ eventually achieves acceptance ratio $\rho_k \ge \rho_{\min} > 0$.
-
-3. **Global subsequential stationarity.** Combine the telescoping descent $\sum_k (J_\mu(z^{(k)}) - J_\mu(z^{(k+1)})) < \infty$ with compactness of $\mathcal{C}$ to prove that every accumulation point is stationary for $J_\mu$, and feasible accumulation points under LICQ are KKT points of the original problem (Mao–Szmuk–Açıkmeşe 2016; Bonalli et al. 2019).
+3. **Global subsequential stationarity.** Use compactness of $\mathcal C$ to obtain accumulation points and a lower bound on $J_\mu$. At a putative nonstationary accumulation point, use the radius update and the small-radius lemma to bound the accepted radii away from zero along the subsequence. Use the [zero-prediction test](scp-zero-prediction-stationarity.md) and a fixed feasible comparison point to bound accepted decreases below by a positive constant along a tail of that subsequence. This contradicts the finite telescoping sum $\sum_k(J_\mu(z^{(k)})-J_\mu(z^{(k+1)}))<\infty$. Apply the feasible-point multiplier correspondence from item 1 to obtain KKT stationarity at feasible accumulation points under LICQ. This argument concerns the transcribed problem whose only nonconvex constraints are the dynamics; it does not cover nonconvex inequalities such as obstacle clearance. GuSTO's continuous-time subsequential convergence to a Pontryagin extremal is a distinct result.
 
 ## Depends on
 
+
 - [Trapezoidal and Hermite–Simpson direct collocation](trapezoidal-and-hermite-simpson-direct-collocation.md)
 - [Karush–Kuhn–Tucker conditions with mixed constraints under LICQ](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
+- [Constrained Clarke stationarity for an ℓ₁ dynamics penalty](scp-penalty-clarke-stationarity.md)
 
 ## Proof depends on
 
+
 - [Trapezoidal and Hermite–Simpson direct collocation](trapezoidal-and-hermite-simpson-direct-collocation.md)
 - [Karush–Kuhn–Tucker conditions with mixed constraints under LICQ](../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/karush-kuhn-tucker-mixed.md)
+- [Multiplier correspondence at a feasible point of the ℓ₁-penalized problem](scp-feasible-penalty-stationarity.md)
+- [Zero predicted reduction implies penalized SCP stationarity](scp-zero-prediction-stationarity.md)
+- [Uniform small-radius acceptance near a nonstationary SCP point](scp-uniform-small-radius-acceptance.md)
 
 ## Sources
 
