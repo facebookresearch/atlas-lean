@@ -16,3 +16,4 @@ Two further topics treat special classes of varieties: locally finite varieties 
 
 - [Locally finite varieties of groups](locally-finite-varieties-of-groups/README.md)
 - [Varieties of quasigroups isotopic to groups](varieties-of-quasigroups-isotopic-to-groups/README.md)
+- [Locally finite variety](is-locally-finite-variety.md)

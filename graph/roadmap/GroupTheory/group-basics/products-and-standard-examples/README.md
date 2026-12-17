@@ -4,6 +4,9 @@ Direct products of groups and their internal recognition, and the dihedral group
 
 - [Direct product of two groups](direct-product-of-groups.md)
 - [Recognition of a group as the direct product of two normal subgroups](internal-direct-product-criterion.md)
+- [Recognition of a finite internal direct product](recognizing-a-finite-internal-direct-product.md)
+- [Subgroups of the square group and its half-turn quotient](subgroups-of-the-square-group-and-its-half-turn-quotient.md)
+- [The square group as a semidirect product with a Klein four normal factor](the-square-group-with-a-klein-four-normal-factor.md)
 - [Elements of two normal subgroups with trivial intersection commute](commuting-elements-of-disjoint-normal-subgroups.md)
 - [Dihedral group](dihedral-group.md)
 

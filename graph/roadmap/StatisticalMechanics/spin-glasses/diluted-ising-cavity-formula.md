@@ -35,7 +35,7 @@ Build the hierarchy and prove well-definedness by domination by the integrable i
 
 ## Sources
 
-- [Pinned source statement](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DilutedSpin.lean#L146-L151)
+- [Claimed statement: `DilutedSpin.lean`, lines 146–151](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/DilutedSpin.lean#L146-L151)
 - [Scope of the source formalization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/221.md)
 - [Accompanying manuscript: The Mézard–Parisi formula for diluted spin glasses](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-Mezard-Parisi-formula-for-diluted-spin-glasses-September-23-2026/paper.pdf)
 - [Background: Mézard and Parisi, The Bethe lattice spin glass revisited](https://arxiv.org/abs/cond-mat/0009418)

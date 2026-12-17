@@ -18,19 +18,19 @@ $$
 
 Conversely, if $I = \{1,\dots,n\}$, every strategy satisfying these equations is an ESS.
 
-2. (Pure ESS.) Using only patch $i$ is an ESS iff, for every $j \ne i$,
+2. (Two patches.) For $n = 2$, a mixed ESS exists whenever, for both $i = 1,2$ and $j \ne i$,
 
 $$
-\mu_j - \frac{\sigma_{jj}}{2} < -\frac{\sigma_{jj}}{2} + \sigma_{ij} - \frac{\sigma_{ii}}{2}.
+\mu_j - \frac{\sigma_{jj}}{2} > -\frac{\sigma_{jj}}{2} + \sigma_{ij} - \frac{\sigma_{ii}}{2}.
 $$
-
-3. (Two patches.) For $n = 2$, a mixed ESS exists whenever the reverse strict inequalities hold for both $i = 1,2$ ($j \ne i$).
 
 Compared with the deterministic ideal free distribution ($\alpha_i \propto \mu_i/\kappa_i$ on the patches with $\mu_i > 0$), noise can make the ESS use sink patches with $\mu_i < 0$: spatial bet hedging.
 
-## Expansion
+## Remarks
 
-For fixed resident $\alpha$, $\beta \mapsto \mathcal I(\alpha,\beta)$ is a strictly concave quadratic on the simplex vanishing at $\beta = \alpha$. So $\alpha$ is an ESS iff it is the strict maximizer of this function over $\Delta_n$, and the Karush–Kuhn–Tucker conditions give the equations on the support (equality of the gradient across used patches) and inequalities off the support. Positive definiteness of $\Sigma$ gives the strict concavity, which makes the KKT conditions sufficient when all patches are used. For a single-patch strategy the gradient condition reduces to the stated pairwise inequalities.
+**The source's claims beyond the statement above.**
+
+As printed, the "only if" direction does not hold; the statement above does not include it. Its proof argues only that direction, with the strict inequality (Appendix D).
 
 ## Sources
 

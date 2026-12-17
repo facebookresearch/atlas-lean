@@ -16,5 +16,5 @@ State the algebraic/number theoretic parameter facts and the exact combinatorial
 
 ## Sources
 
-- [Comparator statement: `OAI.GrahamSpherical.full_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GrahamSpherical.lean#L58-L60)
+- [Claimed statement: `OAI.GrahamSpherical.full_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/GrahamSpherical.lean#L58-L60)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/172.md)

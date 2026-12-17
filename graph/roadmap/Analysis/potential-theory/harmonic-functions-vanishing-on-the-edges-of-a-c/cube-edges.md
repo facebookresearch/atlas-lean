@@ -1,4 +1,4 @@
-# Edges of the cube $(-1, 1)^3$
+# Edges of the cube $[-1, 1]^3$
 
 The union of the edges of the cube $[-1, 1]^3$ in
 $\mathbb{R}^3$: the set of points $x$ with every coordinate in $[-1, 1]$ such that at least two

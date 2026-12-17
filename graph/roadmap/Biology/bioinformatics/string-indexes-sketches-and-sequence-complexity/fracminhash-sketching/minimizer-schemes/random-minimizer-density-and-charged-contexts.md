@@ -16,7 +16,7 @@ This recovers, without the earlier heuristic independence assumptions on the str
 
 ## Remarks
 
-Zheng, Kingsford and Marçais state the count as Lemma 2 (Specific Density by Charged Contexts) of their paper on polar sets: "For a given sequence $S$ and a minimizer, the number of selected locations by the minimizer equals the number of charged contexts plus 1" (2021, Section 2.2.3). There they assume that "$S$ is relatively long compared to these parameters" (2021, Section 2.1), so the case of a string shorter than one window, which has no selected position and no context, stays implicit. In their earlier paper, the source of the Lemma and the Theorem, they write instead that "counting picked $k$-mers in a string is equivalent to counting charged contexts (in other words, only charged contexts contribute to the density)" (2020, Section 2.1), as the later paper also says informally before its Lemma 2; read as an equality of the two counts, this is one short of their Lemma 2's count, and their conclusion is that the density equals the probability that a uniformly random context is charged.
+Zheng, Kingsford and Marçais state the count as Lemma 2 (Specific Density by Charged Contexts) of their paper on polar sets: for a sequence $S$ and a minimizer, this minimizer selects as many locations as there are charged contexts, plus 1 (2021, Section 2.2.3). There they assume $S$ to be fairly long relative to these parameters (2021, Section 2.1), so the case of a string shorter than one window, which has no selected position and no context, stays implicit. In their earlier paper, the source of the Lemma and the Theorem, they write instead that counting the $k$-mers picked in a string is the same as counting the charged contexts; put differently, the density comes from charged contexts alone (2020, Section 2.1), as the later paper also says informally before its Lemma 2; read as an equality of the two counts, this is one short of their Lemma 2's count, and their conclusion is that the density equals the probability that a uniformly random context is charged.
 
 ## Expansion
 
@@ -27,6 +27,10 @@ Zheng, Kingsford and Marçais state the count as Lemma 2 (Specific Density by Ch
 $$\Big(1 - o(1/w)\Big)\frac{2}{w+1} \le P_{c,O}(c \text{ charged}) \le P(I(c)) + \frac{2}{w+1} = \frac{2}{w+1} + o(1/w).$$
 
 The count is Lemma 2 of Zheng, Kingsford and Marçais (2021, Section 2.2.3). Derived here, not stated in the sources: its proof, an example and the limit. In a string with at least one window, the positions picked by consecutive windows never decrease, since a window's pick is still the smallest $k$-mer of the next window unless it has left it or the new last $k$-mer is smaller. So a context is charged exactly when its last window picks a position to the right of every earlier pick, a position no earlier window selected, and an uncharged context selects nothing new. The selected positions are therefore the first window's pick and one new position for each charged context: their number is $1$ plus the number of charged contexts. For $w = 2$, $k = 1$, the dictionary order and $S = 010$, the windows $01$ and $10$ pick positions $0$ and $2$, so two positions are selected, while the only context, $010$, is the one charged context. The extra $1$ does not affect the density: in a uniformly random string of length $n \ge w + k$, each of the $n - w - k + 1$ contexts is uniformly random, so the expected fraction of selected positions is $\bigl(1 + (n - w - k + 1)\,p\bigr)/(n - k + 1)$, with $p$ the probability that a uniformly random context is charged, and this tends to $p$ as $n \to \infty$.
+
+## Related topics
+
+- [Density of random minimizers](../random-minimizer-density.md): the theorem above as its formal statement, linked to its declaration.
 
 ## Sources
 
