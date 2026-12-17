@@ -313,6 +313,7 @@ theorem odd_card_singleton_symmDiff_pair (o x y : V) (hxy : x ≠ y) :
         Finset.card_insert_of_notMem (by simp [hxy]), Finset.card_singleton]
       decide
 
+omit [Fintype V] in
 /-- The symmetric difference of two singletons has even cardinality. -/
 theorem even_card_singleton_symmDiff_singleton (o z : V) :
     Even ((({o} : Finset V) ∆ {z}).card) := by
