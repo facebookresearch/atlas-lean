@@ -1,6 +1,6 @@
 # Squire modes of a viscous parallel shear flow decay
 
-A normal-mode disturbance of a viscous parallel shear flow that carries vertical vorticity but no vertical velocity always decays: its decay rate is the viscosity times a ratio of integrals that is positive for every nonzero vorticity profile vanishing at the walls.
+A normal-mode disturbance of a viscous parallel shear flow that carries vertical vorticity, vanishing at both walls, but no vertical velocity always decays: its decay rate is the viscosity times a ratio of integrals that is positive for every nonzero vorticity profile vanishing at the walls.
 
 Let $h > 0$ and $\nu > 0$, let $U \in C([-h, h])$ be real-valued, the profile of a parallel base flow $u = U(z)\,e_x$ in the channel $-h \le z \le h$, let $k_x > 0$ and $k_y \ge 0$ with $k^2 = k_x^2 + k_y^2$, and let $\omega \in \mathbb C$. Suppose that $\zeta \in C^2([-h, h]; \mathbb C)$ is not identically zero and solves the homogeneous Squire equation with zero wall-normal vorticity at both walls,
 
@@ -22,7 +22,7 @@ so the vorticity disturbance $\zeta(z)\,e^{i(k_xx + k_yy - \omega t)}$ decays ex
 
 ## Remarks
 
-The source's claims beyond the statement above. The equation is the Squire equation of [Orr–Sommerfeld and Squire equations](orr-sommerfeld-and-squire-equations.md) with zero vertical velocity, whose solutions the source calls Squire modes, and it concludes that vertical vorticity cannot by itself make the flow unstable: it grows only when the vertical velocity drives it (Section 5.5, p. 216).
+The source's claims beyond the statement above. The equation is the Squire equation of [Orr–Sommerfeld and Squire equations](orr-sommerfeld-and-squire-equations.md) with zero vertical velocity, whose solutions the source calls Squire modes, and it concludes that, with zero vertical vorticity at the walls (as the no-slip condition gives), vertical vorticity cannot by itself make the flow unstable: it grows only when the vertical velocity drives it (Section 5.5, p. 216).
 
 ## Sources
 
