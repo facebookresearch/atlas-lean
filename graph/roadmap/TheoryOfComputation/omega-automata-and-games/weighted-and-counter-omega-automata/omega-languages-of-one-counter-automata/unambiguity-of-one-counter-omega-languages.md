@@ -13,11 +13,18 @@ The same holds for context-free $\omega$-languages given by Büchi pushdown auto
 
 ## Proof depends on
 
-None.
+
+- [Unambiguity of a real-time Büchi one-counter ω-language lies in Π¹₂](one-counter-language-unambiguity-bound.md)
+- [An omitted even-coordinate word gives a non-Borel interleaving section](non-borel-interleaving-section.md)
+- [The three padded word codings preserve non-Borelness](counter-word-codings-preserve-non-borel.md)
 
 ## Expansion
 
-Membership: that an automaton is unambiguous is a $\Pi^1_1$ statement (any two accepting runs on the same word are equal), and the property is a number quantifier over $y$ in front of it and a $\Pi^1_2$ equivalence. Hardness reduces universality of Turing machines on infinite words. Fix a $\boldsymbol\Sigma^1_1$-complete $\omega$-language $L$ accepted by a one-counter automaton, and let $\theta(z)$ index a machine accepting $(L\otimes\Sigma^\omega)\cup(\Sigma^\omega\otimes L(\mathcal M_z))$, where $\otimes$ interleaves two words. If $L(\mathcal M_z)=\Sigma^\omega$, the automaton $\mathcal C_{H(\theta(z))}$ accepts $\Omega^\omega$, unambiguously. Otherwise a section of the language is $L$, so the language is not Borel, and this survives the codings; by a result of Finkel and Simonnet a non-Borel context-free $\omega$-language is inherently ambiguous.
+The membership bound uses the $\Pi^1_1$ test that any two accepting runs on the same word agree, the $\Pi^1_2$ language-equivalence test, and an existential number quantifier for the index of an unambiguous recognizer.
+
+For hardness, the starting problem is $\Pi^1_2$-complete universality for nondeterministic Turing machines on infinite words with $1'$-acceptance. The reduction requires a fixed $\boldsymbol{\Sigma}^1_1$-complete language $L\subseteq\Sigma^\omega$ accepted by a one-counter automaton and an injective computable index map $\theta$ with $L(\mathcal M_{\theta(z)})=(L\otimes\Sigma^\omega)\cup(\Sigma^\omega\otimes L(\mathcal M_z))$. It also requires the effective simulation $H$ that realizes the successive word codings, with words outside each coding image adjoined, as the language of $\mathcal C_{H(\theta(z))}$.
+
+In the universal case, the interleaved union fills $\Sigma^\omega$ and the simulation must yield $\Omega^\omega$. That language has an unambiguous one-state recognizer with an unchanged counter; the particular output automaton need not itself be unambiguous. In the nonuniversal case, fixing an omitted word in the even positions gives the section $L$. The section and coding lemmas give non-Borelness at the language level; the simulation identity is needed to transfer that conclusion to the output automaton. Finally, Finkel and Simonnet’s theorem that a non-Borel context-free $\omega$-language admits no unambiguous Büchi pushdown recognizer rules out an equivalent unambiguous real-time Büchi one-counter automaton.
 
 ## Sources
 
