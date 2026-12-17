@@ -35,27 +35,37 @@ private theorem sumComponent_naturality {M N : RightModule k C} (a b : M ⟶ N)
       dgComp k (a.dgApp x + b.dgApp x) (N.toEnrichedFunctor.dgMap n f) (zero_add n) := by
   simp only [dgComp_add, add_dgComp, a.dgComp_dgMap_dgApp f, b.dgComp_dgMap_dgApp f]
 
-private def addMaps {M N : RightModule k C} (a b : M ⟶ N) : M ⟶ N :=
+namespace MathlibExt.CategoryTheory.DGModuleBiproductModels
+
+/-- **Sum of DG-module maps.** Over a field, the componentwise sum of two maps of right DG
+modules is a map of right DG modules. -/
+def moduleMapSum {M N : RightModule k C} (a b : M ⟶ N) : M ⟶ N :=
   DGNatTrans.ofDGApp (fun x ↦ a.dgApp x + b.dgApp x)
     (fun x ↦ (dgCycles k _ _).add_mem (a.dgApp_mem_dgCycles x) (b.dgApp_mem_dgCycles x))
     (sumComponent_naturality a b)
 
-private theorem component_addMaps {M N : RightModule k C} (a b : M ⟶ N) (x : Cᵒᵖ) :
-    moduleComponent (addMaps a b) x = moduleComponent a x + moduleComponent b x := by
+/-- **Components of a sum of DG-module maps.** At every object the component of
+`moduleMapSum a b` is the sum of the components of `a` and `b`. -/
+theorem moduleComponent_moduleMapSum {M N : RightModule k C} (a b : M ⟶ N) (x : Cᵒᵖ) :
+    moduleComponent (moduleMapSum a b) x = moduleComponent a x + moduleComponent b x := by
   ext1 i
-  change ((addMaps a b).dgApp x : Cochain _ _ 0).v i i _ = _
-  have hx : (addMaps a b).dgApp x = a.dgApp x + b.dgApp x :=
+  change ((moduleMapSum a b).dgApp x : Cochain _ _ 0).v i i _ = _
+  have hx : (moduleMapSum a b).dgApp x = a.dgApp x + b.dgApp x :=
     DGNatTrans.dgApp_ofDGApp _ _ (sumComponent_naturality a b) x
   rw [hx]
   rfl
 
-private theorem eq_of_components {M N : RightModule k C} {a b : M ⟶ N}
+/-- **DG-module maps are determined by their components.** Over a field, two maps of right DG
+modules with the same component at every object are equal. -/
+theorem moduleMap_ext_of_components {M N : RightModule k C} {a b : M ⟶ N}
     (h : ∀ x : Cᵒᵖ, moduleComponent a x = moduleComponent b x) : a = b := by
   apply DGNatTrans.ext_dgApp
   intro x
   apply Cochain.ext₀
   intro i
   exact congrArg (fun f ↦ HomologicalComplex.Hom.f f i) (h x)
+
+end MathlibExt.CategoryTheory.DGModuleBiproductModels
 
 namespace WantedExt.AlgebraicGeometry.DGInductionDiagramFoundationsWanted
 
@@ -64,18 +74,18 @@ def dg_module_biproduct_map (k : Type u) [Field k] (C : DGCat k)
     (M N M' N' : RightModule k C) (P : ModuleBiproductModel M N)
     (Q : ModuleBiproductModel M' N') (f : M ⟶ M') (g : N ⟶ N') :
     ModuleBiproductMapModel P Q f g where
-  map := addMaps (P.fst ≫ f ≫ Q.inl) (P.snd ≫ g ≫ Q.inr)
+  map := moduleMapSum (P.fst ≫ f ≫ Q.inl) (P.snd ≫ g ≫ Q.inr)
   inl_eq := by
-    apply eq_of_components
+    apply moduleMap_ext_of_components
     intro x
-    simp only [moduleComponent_comp, component_addMaps, Preadditive.comp_add, P.fst_eq, P.snd_eq,
-      ← Category.assoc, P.inl_eq, biprod.inl_fst, biprod.inl_snd, Category.id_comp,
+    simp only [moduleComponent_comp, moduleComponent_moduleMapSum, Preadditive.comp_add, P.fst_eq,
+      P.snd_eq, ← Category.assoc, P.inl_eq, biprod.inl_fst, biprod.inl_snd, Category.id_comp,
       zero_comp, add_zero]
   inr_eq := by
-    apply eq_of_components
+    apply moduleMap_ext_of_components
     intro x
-    simp only [moduleComponent_comp, component_addMaps, Preadditive.comp_add, P.fst_eq, P.snd_eq,
-      ← Category.assoc, P.inr_eq, biprod.inr_fst, biprod.inr_snd, Category.id_comp,
+    simp only [moduleComponent_comp, moduleComponent_moduleMapSum, Preadditive.comp_add, P.fst_eq,
+      P.snd_eq, ← Category.assoc, P.inr_eq, biprod.inr_fst, biprod.inr_snd, Category.id_comp,
       zero_comp, zero_add]
 
 end WantedExt.AlgebraicGeometry.DGInductionDiagramFoundationsWanted
