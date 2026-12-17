@@ -42,25 +42,6 @@ open Finset
 
 variable {n : ℕ}
 
-/-- For a finite epoch $0\le e<n-2$ with populations $P$ and
-duration $t$, suppose $g_{e+1}\le\ell\le n$. Theorem 2 gives the conditioning identity
-for the ordered boundary masses:
-
-$$B_{e+1}(\ell)=\sum_{k=\max(\ell,g_e)}^n I_P(n-k,k-\ell,t) B_e(k).$$
-
-The younger boundary has $k$ lineages, the incoming prefix has $n-k$ mergers, and the
-interval integral $I_P$ prescribes the next $k-\ell$ mergers. -/
-theorem_wanted boundaryMass_condition (S : DatedTree n) (G : RankedHistory n)
-    (e : Fin (n - 2)) {ℓ : ℕ} (hℓ : ℓ ∈ Icc (minimumLineages S G (e.val + 1)) n) :
-    boundaryMass S G (e.val + 1) ℓ = ∑ k ∈ Icc (max ℓ (minimumLineages S G e.val)) n,
-      intervalMass (epoch S e).1 G (n - k) (k - ℓ) (epoch S e).2 * boundaryMass S G e.val k
-
-/-- For a dated tree and prescribed history on the same $n\ge2$
-leaves, the sum of the final spectral-table entries divided by their root history counts equals
-$P(G\mid S)$, independently defined by the ordered waiting-time integrals. -/
-theorem_wanted tableProbability_correct (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n) :
-    tableProbability S G = rankedProbability S G
-
 /-- Corollaries 4–5 and the algorithm: a single program, on raw trees and ages, outputs all
 boundary and transition tables and the ranked probability in at most `C n^5` unit steps.
 The cost model counts real arithmetic, exponential, indexing, and comparisons; this is not
