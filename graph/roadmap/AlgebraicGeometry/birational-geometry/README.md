@@ -16,3 +16,5 @@ Resolution of singularities and principalization of ideals in characteristic zer
 - [Singularities of pairs and the minimal model program](singularities-of-pairs/README.md)
 - [Deformation invariance of plurigenera for families of varieties of general type](plurigenus-families/README.md)
 - [Gabber's prime-to-ℓ alterations of proper pairs](prime-to-ell-alterations/README.md)
+- [Multiplier ideal of a normal pair on a log resolution](multiplier-ideal-of-a-normal-pair.md)
+- [Nadel vanishing for normal pairs](nadel-vanishing-for-normal-pairs.md)
