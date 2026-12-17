@@ -9,3 +9,5 @@ This folder covers the density of polynomial multiples of a Gaussian, the oscill
 - [Scaled Cartesian Hermite products in three dimensions](scaled-cartesian-hermite-products.md)
 - [Energy of a one-dimensional Hermite factor](energy-of-each-hermite-factor.md)
 - [The complete Cartesian oscillator eigenbasis](complete-cartesian-oscillator-eigenbasis.md)
+- [Degree of the oscillator Hermite polynomials](degree-of-physicists-hermite-polynomials.md)
+- [Triangular change of basis for Hermite polynomials](triangular-hermite-polynomial-basis.md)
