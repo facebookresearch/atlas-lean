@@ -1245,7 +1245,7 @@ private theorem eq_smul_chowDegree (N : _root_.Matroid α) [N.Finite] [N.Looples
   linarith
 
 omit [M.Finite] in
-private theorem rank_eq [M.Loopless] {r r₁ r₂ : ℕ} (hr : M.eRank = r + 1)
+private theorem rank_eq {r r₁ r₂ : ℕ} (hr : M.eRank = r + 1)
     (hr₁ : (M ／ G.1).eRank = r₁ + 1) (hr₂ : (M ↾ G.1).eRank = r₂ + 1) : r = r₂ + (r₁ + 1) := by
   have h := _root_.Matroid.eRank_contract_add_eRk (M := M) G.2.1.subset_ground
   rw [hr₁, ← _root_.Matroid.eRank_restrict, hr₂, hr] at h

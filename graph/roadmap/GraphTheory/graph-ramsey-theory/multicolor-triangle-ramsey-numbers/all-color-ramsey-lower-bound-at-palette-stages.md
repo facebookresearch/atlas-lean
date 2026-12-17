@@ -4,7 +4,7 @@ This is the statement that for every integer $k\ge K(3)$ there is an integer $H\
 
 $$K(H)=H\max(2,\lceil\log H\rceil)(w(w+1)+1),\qquad w=\lceil2H\log H\rceil.$$
 
-This is a bound for all color counts above the first eligible stage, not just for the sequence $K(H)$. OpenAI's unrefereed Ten Advances (2026) claims a bound of this form for the color counts $k_H=Hs(H)\lceil\log H\rceil$, with $s(H)=m(m+1)+1$ and $m=\lceil2H\log H\rceil$, and with unspecified absolute constants. The constant $e^{-38}$ and the stage counts $K(H)$ are those of `allColourPaletteRamsey_exponential_bound_sharp`, a claimed statement of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`).
+This is a bound for all color counts above the first eligible stage, not just for the sequence $K(H)$. OpenAI's unrefereed Ten Advances (2026) claims a bound of this form for the color counts $k_H=Hs(H)\lceil\log H\rceil$, with $s(H)=m(m+1)+1$ and $m=\lceil2H\log H\rceil$, and with unspecified absolute constants. The constant $e^{-38}$ and the stage counts $K(H)$ are those of `allColourPaletteRamsey_exponential_bound_sharp`, a claimed statement of OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`) (not read; unverified).
 
 ## Depends on
 
