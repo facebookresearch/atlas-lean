@@ -44,22 +44,23 @@ strategy-proofness.
 
 ## Implementation notes
 
-The prices form a linearly ordered type with a least element `⊥`, the base price; the other prices
-are the increased prices. The source takes a finite set of nonnegative real prices, and its
-footnote 14 says that the analysis carries over to any finite linearly ordered set of terms. It
-also takes the number of flexible-price positions at each branch to be at most the number of its
-positions. The definitions here need none of these assumptions. An allocation is a finite set of
-contracts; with finitely many cadets, every set of contracts with at most one contract per cadet is
-finite.
+Allocations and the axioms take the prices to form a linearly ordered type with a least element
+`⊥`, the base price, and call the other prices increased; preferences, schemes and markets use only
+the relation `<` on prices. Greenberg, Pathak and Sönmez take a finite set of nonnegative real
+prices, and their footnote 14 says that the analysis carries over to any finite linearly ordered set
+of terms. They also take the number of flexible-price positions at each branch to be at most the
+number of its positions. The definitions here need none of these assumptions. An allocation is a
+finite set of contracts; with finitely many cadets, every set of contracts with at most one contract
+per cadet is finite.
 
 Strict orders are `MathlibExt.Order.StrictTotalOrder`s whose relation `lt x y` reads as `x` ranked
 above `y`: preferred, of higher priority or of higher claim. A cadet's weak preference `x ⪰ y` is
 `lt x y ∨ x = y`.
 
-The source defines a legitimate claim for a price-reduced version only on an assignment at an
-increased price (Definition 4), and one for a price-elevated version only on an assignment below
-the highest price (Definition 5). These restrictions are left out here: no price lies below the
-base price, and none lies above a highest price.
+Greenberg, Pathak and Sönmez define a legitimate claim for a price-reduced version only on an
+assignment at an increased price (Definition 4), and one for a price-elevated version only on an
+assignment below the highest price (Definition 5). These restrictions are left out here: no price
+lies below the base price, and none lies above a highest price.
 
 ## References
 
@@ -78,8 +79,8 @@ variable {I B T : Type*}
 /-- **Cadet preference in cadet branching.** For a set $B$ of branches and a set $T$ of prices
 compared by a relation $<$, a cadet preference is a strict total order $\succ$ on the branch-price
 pairs $(b, t) \in B \times T$ together with remaining unmatched, written $\varnothing$, where
-$x \succ y$ reads as $x$ preferred to $y$, such that $(b, t) \succ (b, t')$ for every branch $b$
-and all prices $t < t'$: at the same branch, a cheaper position is preferred. The set of cadet
+$x \succ y$ reads as $x$ preferred to $y$, such that $(b, t) \succ (b, t')$ for every branch $b$ and
+all prices $t < t'$: at the same branch, a cheaper position is preferred. The set of cadet
 preferences is written $\mathcal P$.
 
 Source: introduced here, for the cadet preferences of [K. Greenberg, P. A. Pathak and T. Sönmez,
@@ -91,18 +92,18 @@ structure CadetPreference (B T : Type*) [LT T] extends StrictTotalOrder (Option 
   lt_of_price_lt : ∀ (b : B) {t t' : T}, t < t' → lt (some (b, t)) (some (b, t'))
 
 /-- **Price responsiveness scheme in cadet branching.** For a set $I$ of cadets, a strict total
-order $\pi$ on $I$, where $i \mathrel{\pi} j$ reads as $i$ having higher baseline priority than
-$j$, and a set $T$ of prices compared by a relation $<$, a price responsiveness scheme for $\pi$
-is a strict total order $\omega$ on the cadet-price pairs $I \times T$, where
+order $\pi$ on $I$, where $i \mathrel{\pi} j$ reads as $i$ having higher baseline priority than $j$,
+and a set $T$ of prices compared by a relation $<$, a price responsiveness scheme for $\pi$ is a
+strict total order $\omega$ on the cadet-price pairs $I \times T$, where
 $(i, t) \mathrel{\omega} (j, t')$ reads as cadet $i$ at price $t$ having a higher claim than cadet
 $j$ at price $t'$, such that $(i, t) \mathrel{\omega} (j, t)$ if and only if $i \mathrel{\pi} j$,
-for all cadets $i, j$ and every price $t$, and $(i, t') \mathrel{\omega} (i, t)$ for every cadet
-$i$ and all prices $t < t'$.
+for all cadets $i, j$ and every price $t$, and $(i, t') \mathrel{\omega} (i, t)$ for every cadet $i$
+and all prices $t < t'$.
 
-Source: introduced here, for the price responsiveness policies of [K. Greenberg, P. A. Pathak and
-T. Sönmez, *Redesigning the US Army's branching process: a case study in minimalist market design*
-(§3.2, p. 13)][greenberg2023branching], which are defined there for a finite set of nonnegative
-real prices. -/
+Source: introduced here, for the price responsiveness policies of [K. Greenberg, P. A. Pathak and T.
+Sönmez, *Redesigning the US Army's branching process: a case study in minimalist market design*
+(§3.2, p. 13)][greenberg2023branching], which are defined there for a finite set of nonnegative real
+prices. -/
 structure PriceResponsivenessScheme {I : Type*} (π : StrictTotalOrder I) (T : Type*) [LT T]
     extends StrictTotalOrder (I × T) where
   /-- At the same price, claims follow the baseline priority order. -/
@@ -111,11 +112,11 @@ structure PriceResponsivenessScheme {I : Type*} (π : StrictTotalOrder I) (T : T
   lt_of_price_lt : ∀ (i : I) {t t' : T}, t < t' → lt (i, t') (i, t)
 
 /-- **Cadet branching market.** For a set $I$ of cadets, a set $B$ of branches and a set $T$ of
-prices compared by a relation $<$, a cadet branching market gives each branch $b$ a number $q^b$
-of identical positions, a number $q^b_f$ of flexible-price positions, a baseline priority order
-$\pi^b$, which is a strict total order on $I$ where $i \mathrel{\pi^b} j$ reads as $i$ having
-higher priority than $j$ at $b$, and a price responsiveness scheme $\omega^b$ for $\pi^b$, which
-is a strict total order on $I \times T$ such that $(i, t) \mathrel{\omega^b} (j, t)$ if and only if
+prices compared by a relation $<$, a cadet branching market gives each branch $b$ a number $q^b$ of
+identical positions, a number $q^b_f$ of flexible-price positions, a baseline priority order
+$\pi^b$, which is a strict total order on $I$ where $i \mathrel{\pi^b} j$ reads as $i$ having higher
+priority than $j$ at $b$, and a price responsiveness scheme $\omega^b$ for $\pi^b$, which is a
+strict total order on $I \times T$ such that $(i, t) \mathrel{\omega^b} (j, t)$ if and only if
 $i \mathrel{\pi^b} j$, for all cadets $i, j$ and every price $t$, and
 $(i, t') \mathrel{\omega^b} (i, t)$ for every cadet $i$ and all prices $t < t'$.
 
@@ -133,9 +134,9 @@ structure Market (I B T : Type*) [LT T] where
   /-- The price responsiveness scheme $\omega^b$ at branch $b$. -/
   scheme : (b : B) → PriceResponsivenessScheme (priority b) T
 
-/-- **Contract in cadet branching.** For a set $I$ of cadets, a set $B$ of branches and a set $T$
-of prices, a contract $x = (i, b, t)$ matches the cadet $i(x) = i$ with the branch $b(x) = b$ at
-the price $t(x) = t$.
+/-- **Contract in cadet branching.** For a set $I$ of cadets, a set $B$ of branches and a set $T$ of
+prices, a contract $x = (i, b, t)$ matches the cadet $i(x) = i$ with the branch $b(x) = b$ at the
+price $t(x) = t$.
 
 Source: introduced here, for the contracts of [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.3,
@@ -156,13 +157,13 @@ section Allocation
 
 variable [DecidableEq I] [DecidableEq B] [LinearOrder T] [OrderBot T]
 
-/-- **Allocation in cadet branching.** In a cadet branching market with cadets $I$, branches $B$
-and a linearly ordered set $T$ of prices whose least element $t^0$ is the base price, where each
-branch $b$ has $q^b$ positions and $q^b_f$ flexible-price positions, an allocation is a finite set
-$X$ of contracts $(i, b, t)$, each matching a cadet $i$ with a branch $b$ at a price $t$, with at
-most one contract per cadet, and, for every branch $b$, at most $q^b$ contracts with branch $b$ and
-at most $q^b_f$ contracts with branch $b$ and a price in $T^+ = T \setminus \{t^0\}$, the set of
-increased prices.
+/-- **Allocation in cadet branching.** In a cadet branching market with cadets $I$, branches $B$ and
+a linearly ordered set $T$ of prices whose least element $t^0$ is the base price, where each branch
+$b$ has $q^b$ positions and $q^b_f$ flexible-price positions, an allocation is a finite set $X$ of
+contracts $(i, b, t)$, each matching a cadet $i$ with a branch $b$ at a price $t$, with at most one
+contract per cadet, and, for every branch $b$, at most $q^b$ contracts with branch $b$ and at most
+$q^b_f$ contracts with branch $b$ and a price in $T^+ = T \setminus \{t^0\}$, the set of increased
+prices.
 
 Source: introduced here, for the allocations of [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.3,
@@ -183,8 +184,9 @@ structure Allocation (M : Market I B T) where
 variable {M : Market I B T}
 
 /-- **Assignment of a cadet in cadet branching.** In a cadet branching market with cadets $I$,
-branches $B$ and prices $T$, let $X$ be an allocation: a finite set of contracts $(i, b, t)$, each
-matching a cadet $i$ with a branch $b$ at a price $t$, with at most one contract per cadet. The
+branches $B$ and a linearly ordered set $T$ of prices whose least element is the base price, let $X$
+be an allocation, a finite set of contracts $(i, b, t)$, each matching a cadet $i$ with a branch $b$
+at a price $t$, with at most one contract per cadet and within the capacities of the branches. The
 assignment $X_i$ of a cadet $i$ is $(b, t)$ if $(i, b, t) \in X$, and $\varnothing$ (unmatched) if
 no contract in $X$ has the cadet $i$.
 
@@ -235,15 +237,15 @@ end Allocation
 
 variable (M)
 
-/-- **Mechanism in cadet branching.** In a cadet branching market with cadets $I$, branches $B$
-and prices $T$, given a message space $\mathcal S_i$ for each cadet $i$, a mechanism is an outcome
-function $\varphi$ that selects an allocation $\varphi(s)$ for each message profile
-$s = (s_i)_{i \in I}$ with $s_i \in \mathcal S_i$. An allocation is a finite set of contracts
-$(i, b, t)$, each matching a cadet $i$ with a branch $b$ at a price $t$, with at most one contract
-per cadet and, for every branch $b$, at most $q^b$ contracts with branch $b$ and at most $q^b_f$
-contracts with branch $b$ at an increased price, where $q^b$ and $q^b_f$ are the numbers of
-positions and of flexible-price positions of $b$ and the increased prices are those other than the
-least price.
+/-- **Mechanism in cadet branching.** In a cadet branching market with cadets $I$, branches $B$ and
+a linearly ordered set $T$ of prices whose least element is the base price, given a message space
+$\mathcal S_i$ for each cadet $i$, a mechanism is an outcome function $\varphi$ that selects an
+allocation $\varphi(s)$ for each message profile $s = (s_i)_{i \in I}$ with $s_i \in \mathcal S_i$.
+An allocation is a finite set of contracts $(i, b, t)$, each matching a cadet $i$ with a branch $b$
+at a price $t$, with at most one contract per cadet and, for every branch $b$, at most $q^b$
+contracts with branch $b$ and at most $q^b_f$ contracts with branch $b$ at an increased price, where
+$q^b$ and $q^b_f$ are the numbers of positions and of flexible-price positions of $b$ and the
+increased prices are those other than the least price.
 
 Source: introduced here, for the mechanisms of [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.3,
@@ -251,12 +253,12 @@ p. 17)][greenberg2023branching], which are defined there for a finite set of non
 prices. -/
 abbrev Mechanism (S : I → Type*) : Type _ := ((i : I) → S i) → M.Allocation
 
-/-- **Direct mechanism in cadet branching.** In a cadet branching market with cadets $I$,
-branches $B$ and prices $T$, a direct mechanism is a mechanism whose message space is the set
-$\mathcal P$ of cadet preferences for every cadet: an outcome function that selects an allocation
-for each profile of cadet preferences. A cadet preference is a strict total order on the
-branch-price pairs $(b, t)$ and remaining unmatched, $\varnothing$, under which a cheaper position
-at the same branch is preferred.
+/-- **Direct mechanism in cadet branching.** In a cadet branching market with cadets $I$, branches
+$B$ and a linearly ordered set $T$ of prices whose least element is the base price, a direct
+mechanism is a mechanism whose message space is the set $\mathcal P$ of cadet preferences for every
+cadet: an outcome function that selects an allocation for each profile of cadet preferences. A cadet
+preference is a strict total order on the branch-price pairs $(b, t)$ and remaining unmatched,
+$\varnothing$, under which a cheaper position at the same branch is preferred.
 
 Source: introduced here, for the direct mechanisms of [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.3,
@@ -267,14 +269,15 @@ abbrev DirectMechanism : Type _ := M.Mechanism fun _ : I => CadetPreference B T
 variable {M}
 
 /-- **Mechanism with a property of allocations in cadet branching.** In a cadet branching market
-with cadets $I$, branches $B$ and prices $T$, a mechanism $\varphi$, with a message space
-$\mathcal S_i$ for each cadet $i$, has a property $p$ of allocations, such as individual
-rationality, nonwastefulness, the absence of priority reversals or respect for the price
-responsiveness schemes, if every allocation it selects has it: $p(\varphi(s))$ holds for every
-message profile $s = (s_i)_{i \in I}$ with $s_i \in \mathcal S_i$.
+with cadets $I$, branches $B$ and a linearly ordered set $T$ of prices whose least element is the
+base price, a mechanism $\varphi$, with a message space $\mathcal S_i$ for each cadet $i$, has a
+property $p$ of allocations, such as individual rationality, nonwastefulness, the absence of
+priority reversals or respect for the price responsiveness schemes for given cadet preferences, if
+every allocation it selects has it: $p(\varphi(s))$ holds for every message profile
+$s = (s_i)_{i \in I}$ with $s_i \in \mathcal S_i$.
 
-Source: introduced here, for mechanisms that satisfy an axiom in [K. Greenberg, P. A. Pathak and
-T. Sönmez, *Redesigning the US Army's branching process: a case study in minimalist market design*
+Source: introduced here, for mechanisms that satisfy an axiom in [K. Greenberg, P. A. Pathak and T.
+Sönmez, *Redesigning the US Army's branching process: a case study in minimalist market design*
 (§3.4, Definitions 1, 2, 3 and 6, pp. 18–21)][greenberg2023branching], where these properties are
 defined for a finite set of nonnegative real prices. -/
 def Mechanism.Satisfies {S : I → Type*} (φ : M.Mechanism S) (p : M.Allocation → Prop) : Prop :=
@@ -284,13 +287,14 @@ namespace Allocation
 
 variable (X : M.Allocation) (P : I → CadetPreference B T)
 
-/-- **Individually rational allocation in cadet branching.** In a cadet branching market with
-cadets $I$, branches $B$ and prices $T$, let each cadet $i$ have a cadet preference $\succ_i$, a
-strict total order on the branch-price pairs $(b, t)$ and remaining unmatched, $\varnothing$, under
-which a cheaper position at the same branch is preferred. An allocation $X$ is individually
-rational if $X_i \succeq_i \varnothing$ for every cadet $i$, where $X_i$ is the assignment of $i$ in
-$X$, which is $(b, t)$ if $X$ holds the contract $(i, b, t)$ and $\varnothing$ if $X$ holds no
-contract with the cadet $i$, and $x \succeq_i y$ means that $x \succ_i y$ or $x = y$.
+/-- **Individually rational allocation in cadet branching.** In a cadet branching market with cadets
+$I$, branches $B$ and a linearly ordered set $T$ of prices whose least element is the base price,
+let each cadet $i$ have a cadet preference $\succ_i$, a strict total order on the branch-price pairs
+$(b, t)$ and remaining unmatched, $\varnothing$, under which a cheaper position at the same branch
+is preferred. An allocation $X$ is individually rational if $X_i \succeq_i \varnothing$ for every
+cadet $i$, where $X_i$ is the assignment of $i$ in $X$, which is $(b, t)$ if $X$ holds the contract
+$(i, b, t)$ and $\varnothing$ if $X$ holds no contract with the cadet $i$, and $x \succeq_i y$ means
+that $x \succ_i y$ or $x = y$.
 
 Source: introduced here, for individual rationality in [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.4,
@@ -304,9 +308,9 @@ branches $B$ and a linearly ordered set $T$ of prices whose least element $t^0$ 
 where each branch $b$ has $q^b$ positions, let each cadet $i$ have a cadet preference $\succ_i$, a
 strict total order on the branch-price pairs $(b, t)$ and remaining unmatched, $\varnothing$, under
 which a cheaper position at the same branch is preferred. An allocation $X$, a finite set of
-contracts $(i, b, t)$ with at most one contract per cadet, is nonwasteful if
-$\varnothing \succ_i (b, t^0)$ for every branch $b$ with fewer than $q^b$ contracts in $X$ and every
-cadet $i$ who is unmatched in $X$, that is, with no contract in $X$.
+contracts $(i, b, t)$ with at most one contract per cadet and within the capacities of the branches,
+is nonwasteful if $\varnothing \succ_i (b, t^0)$ for every branch $b$ with fewer than $q^b$
+contracts in $X$ and every cadet $i$ who is unmatched in $X$, that is, with no contract in $X$.
 
 Source: introduced here, for nonwastefulness in [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.4,
@@ -317,18 +321,18 @@ def IsNonwasteful : Prop :=
     X.assignment i = none → (P i).lt none (some (b, ⊥))
 
 /-- **Allocation with no priority reversal in cadet branching.** In a cadet branching market with
-cadets $I$, branches $B$ and prices $T$, where each branch $b$ has a baseline priority order
-$\pi^b$, a strict total order on $I$ with $i \mathrel{\pi^b} j$ read as $i$ having higher priority
-than $j$ at $b$, let each cadet $i$ have a cadet preference $\succ_i$, a strict total order on the
-branch-price pairs $(b, t)$ and remaining unmatched, $\varnothing$, under which a cheaper position
-at the same branch is preferred. An allocation $X$ has no priority reversal if
-$j \mathrel{\pi^b} i$ for all cadets $i, j$, every branch $b$ and every price $t$ such that
-$X_j = (b, t)$ and $(b, t) \succ_i X_i$, where $X_i$ is the assignment of $i$ in $X$, which is
-$(b', t')$ if $X$ holds the contract $(i, b', t')$ and $\varnothing$ if $X$ holds no contract with
-the cadet $i$.
+cadets $I$, branches $B$ and a linearly ordered set $T$ of prices whose least element is the base
+price, where each branch $b$ has a baseline priority order $\pi^b$, a strict total order on $I$ with
+$i \mathrel{\pi^b} j$ read as $i$ having higher priority than $j$ at $b$, let each cadet $i$ have a
+cadet preference $\succ_i$, a strict total order on the branch-price pairs $(b, t)$ and remaining
+unmatched, $\varnothing$, under which a cheaper position at the same branch is preferred. An
+allocation $X$ has no priority reversal if $j \mathrel{\pi^b} i$ for all cadets $i, j$, every branch
+$b$ and every price $t$ such that $X_j = (b, t)$ and $(b, t) \succ_i X_i$, where $X_i$ is the
+assignment of $i$ in $X$, which is $(b', t')$ if $X$ holds the contract $(i, b', t')$ and
+$\varnothing$ if $X$ holds no contract with the cadet $i$.
 
-Source: introduced here, for the absence of priority reversals in [K. Greenberg, P. A. Pathak and
-T. Sönmez, *Redesigning the US Army's branching process: a case study in minimalist market design*
+Source: introduced here, for the absence of priority reversals in [K. Greenberg, P. A. Pathak and T.
+Sönmez, *Redesigning the US Army's branching process: a case study in minimalist market design*
 (§3.4, Definition 3, p. 19)][greenberg2023branching], where it is defined for a finite set of
 nonnegative real prices. -/
 def HasNoPriorityReversal : Prop :=
@@ -336,8 +340,8 @@ def HasNoPriorityReversal : Prop :=
     (P i).lt (some (b, t)) (X.assignment i) → (M.priority b).lt j i
 
 /-- **Legitimate claim for a price-reduced assignment in cadet branching.** In a cadet branching
-market with cadets $I$, branches $B$ and a linearly ordered set $T$ of prices, where each branch
-$b$ has a price responsiveness scheme $\omega^b$, a strict total order on $I \times T$ with
+market with cadets $I$, branches $B$ and a linearly ordered set $T$ of prices, where each branch $b$
+has a price responsiveness scheme $\omega^b$, a strict total order on $I \times T$ with
 $(j, t') \mathrel{\omega^b} (i, t)$ read as cadet $j$ at price $t'$ having a higher claim at $b$
 than cadet $i$ at price $t$, let each cadet $i$ have a cadet preference $\succ_i$, a strict total
 order on the branch-price pairs $(b, t)$ and remaining unmatched, $\varnothing$, under which a
@@ -348,18 +352,17 @@ $(b, t') \succ_j X_j$ and $(j, t') \mathrel{\omega^b} (i, t)$, where the assignm
 $(b', t'')$ if $X$ holds the contract $(j, b', t'')$ and $\varnothing$ if $X$ holds no contract with
 the cadet $j$.
 
-Source: introduced here, for legitimate claims for a price-reduced version in [K. Greenberg,
-P. A. Pathak and T. Sönmez, *Redesigning the US Army's branching process: a case study in
-minimalist market design* (§3.4, Definition 4, p. 20)][greenberg2023branching], where they are
-defined for a finite set of nonnegative real prices and an assignment at a price above the least
-price. -/
+Source: introduced here, for legitimate claims for a price-reduced version in [K. Greenberg, P. A.
+Pathak and T. Sönmez, *Redesigning the US Army's branching process: a case study in minimalist
+market design* (§3.4, Definition 4, p. 20)][greenberg2023branching], where they are defined for a
+finite set of nonnegative real prices and an assignment at a price above the least price. -/
 def HasPriceReducedClaim (j i : I) : Prop :=
   j ≠ i ∧ ∃ (b : B) (t : T), X.assignment i = some (b, t) ∧
     ∃ t' < t, (P j).lt (some (b, t')) (X.assignment j) ∧ (M.scheme b).lt (j, t') (i, t)
 
 /-- **Legitimate claim for a price-elevated assignment in cadet branching.** In a cadet branching
-market with cadets $I$, branches $B$ and a linearly ordered set $T$ of prices whose least element
-is the base price, where each branch $b$ has $q^b_f$ flexible-price positions and a price
+market with cadets $I$, branches $B$ and a linearly ordered set $T$ of prices whose least element is
+the base price, where each branch $b$ has $q^b_f$ flexible-price positions and a price
 responsiveness scheme $\omega^b$, a strict total order on $I \times T$ with
 $(j, t') \mathrel{\omega^b} (i, t)$ read as cadet $j$ at price $t'$ having a higher claim at $b$
 than cadet $i$ at price $t$, let each cadet $i$ have a cadet preference $\succ_i$, a strict total
@@ -372,20 +375,19 @@ contracts with branch $b$ at an increased price, a price other than the base pri
 assignment $X_j$ of $j$ is $(b', t'')$ if $X$ holds the contract $(j, b', t'')$ and $\varnothing$ if
 $X$ holds no contract with the cadet $j$.
 
-Source: introduced here, for legitimate claims for a price-elevated version in [K. Greenberg,
-P. A. Pathak and T. Sönmez, *Redesigning the US Army's branching process: a case study in
-minimalist market design* (§3.4, Definition 5, p. 20)][greenberg2023branching], where they are
-defined for a finite set of nonnegative real prices and an assignment at a price below the highest
-price. -/
+Source: introduced here, for legitimate claims for a price-elevated version in [K. Greenberg, P. A.
+Pathak and T. Sönmez, *Redesigning the US Army's branching process: a case study in minimalist
+market design* (§3.4, Definition 5, p. 20)][greenberg2023branching], where they are defined for a
+finite set of nonnegative real prices and an assignment at a price below the highest price. -/
 def HasPriceElevatedClaim (j i : I) : Prop :=
   j ≠ i ∧ ∃ (b : B) (t : T), X.assignment i = some (b, t) ∧
     (∃ t', t < t' ∧ (P j).lt (some (b, t')) (X.assignment j) ∧ (M.scheme b).lt (j, t') (i, t)) ∧
     (X.contracts.filter fun x => x.branch = b ∧ x.price ≠ ⊥).card < M.flexCapacity b
 
 /-- **Allocation respecting the price responsiveness schemes in cadet branching.** In a cadet
-branching market with cadets $I$, branches $B$ and a linearly ordered set $T$ of prices whose
-least element is the base price, where each branch $b$ has $q^b_f$ flexible-price positions and a
-price responsiveness scheme $\omega^b$, a strict total order on $I \times T$ with
+branching market with cadets $I$, branches $B$ and a linearly ordered set $T$ of prices whose least
+element is the base price, where each branch $b$ has $q^b_f$ flexible-price positions and a price
+responsiveness scheme $\omega^b$, a strict total order on $I \times T$ with
 $(j, t') \mathrel{\omega^b} (i, t)$ read as cadet $j$ at price $t'$ having a higher claim at $b$
 than cadet $i$ at price $t$, let each cadet $i$ have a cadet preference $\succ_i$, a strict total
 order on the branch-price pairs $(b, t)$ and remaining unmatched, $\varnothing$, under which a
@@ -397,26 +399,26 @@ increased price, a price other than the base price, with $(b, t') \succ_j X_j$ a
 $(j, t') \mathrel{\omega^b} (i, t)$. Here the assignment $X_k$ of a cadet $k$ is $(b', t'')$ if $X$
 holds the contract $(k, b', t'')$ and $\varnothing$ if $X$ holds no contract with the cadet $k$.
 
-Source: introduced here, for the enforcement of the price responsiveness policy in [K. Greenberg,
-P. A. Pathak and T. Sönmez, *Redesigning the US Army's branching process: a case study in
-minimalist market design* (§3.4, Definition 6, p. 21)][greenberg2023branching], where it is
-defined for a finite set of nonnegative real prices. -/
+Source: introduced here, for the enforcement of the price responsiveness policy in [K. Greenberg, P.
+A. Pathak and T. Sönmez, *Redesigning the US Army's branching process: a case study in minimalist
+market design* (§3.4, Definition 6, p. 21)][greenberg2023branching], where it is defined for a
+finite set of nonnegative real prices. -/
 def RespectsPriceResponsiveness : Prop :=
   ∀ i j : I, ¬ X.HasPriceReducedClaim P j i ∧ ¬ X.HasPriceElevatedClaim P j i
 
 end Allocation
 
-/-- **Strategy-proof direct mechanism in cadet branching.** In a cadet branching market with
-cadets $I$, branches $B$ and prices $T$, a direct mechanism $\varphi$, an outcome function that
-selects an allocation $\varphi(\succ)$ for each profile $\succ = (\succ_j)_{j \in I}$ of cadet
-preferences, is strategy-proof if $\varphi_i(\succ) \succeq_i \varphi_i(\succ_{-i}, \succ'_i)$ for
-every profile $\succ$, every cadet $i$ and every cadet preference $\succ'_i$. A cadet preference
-is a strict total order on the branch-price pairs $(b, t)$ and remaining unmatched, $\varnothing$,
-under which a cheaper position at the same branch is preferred. Here $\varphi_i(\succ)$ is the
-assignment of $i$ in $\varphi(\succ)$, which is $(b, t)$ if $\varphi(\succ)$ holds the contract
-$(i, b, t)$ and $\varnothing$ if it holds no contract with the cadet $i$; the profile
-$(\succ_{-i}, \succ'_i)$ replaces $\succ_i$ by $\succ'_i$; and $x \succeq_i y$ means that
-$x \succ_i y$ or $x = y$.
+/-- **Strategy-proof direct mechanism in cadet branching.** In a cadet branching market with cadets
+$I$, branches $B$ and a linearly ordered set $T$ of prices whose least element is the base price, a
+direct mechanism $\varphi$, an outcome function that selects an allocation $\varphi(\succ)$ for each
+profile $\succ = (\succ_j)_{j \in I}$ of cadet preferences, is strategy-proof if
+$\varphi_i(\succ) \succeq_i \varphi_i(\succ_{-i}, \succ'_i)$ for every profile $\succ$, every cadet
+$i$ and every cadet preference $\succ'_i$. A cadet preference is a strict total order on the
+branch-price pairs $(b, t)$ and remaining unmatched, $\varnothing$, under which a cheaper position
+at the same branch is preferred. Here $\varphi_i(\succ)$ is the assignment of $i$ in
+$\varphi(\succ)$, which is $(b, t)$ if $\varphi(\succ)$ holds the contract $(i, b, t)$ and
+$\varnothing$ if it holds no contract with the cadet $i$; the profile $(\succ_{-i}, \succ'_i)$
+replaces $\succ_i$ by $\succ'_i$; and $x \succeq_i y$ means that $x \succ_i y$ or $x = y$.
 
 Source: introduced here, for strategy-proofness in [K. Greenberg, P. A. Pathak and T. Sönmez,
 *Redesigning the US Army's branching process: a case study in minimalist market design* (§3.4,

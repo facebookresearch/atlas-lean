@@ -124,7 +124,8 @@ private def priorityFirst : PriceResponsivenessScheme byIndex (Fin 2) where
   lt_iff_priority_lt := by simp only [ofRank_lt, byIndex_lt]; decide
   lt_of_price_lt := by simp only [ofRank_lt]; decide
 
-private theorem ultimate_lt {p q : Fin 2 × Fin 2} : ultimate.lt p q ↔ ultimateRank p < ultimateRank q :=
+private theorem ultimate_lt {p q : Fin 2 × Fin 2} :
+    ultimate.lt p q ↔ ultimateRank p < ultimateRank q :=
   Iff.rfl
 
 private theorem priorityFirst_lt {p q : Fin 2 × Fin 2} :
