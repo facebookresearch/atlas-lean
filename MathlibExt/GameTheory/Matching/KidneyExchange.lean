@@ -144,6 +144,10 @@ donor to belong to a single pair. -/
 def IsExchangePool (compatible : D → P → Prop) (V : Finset (P × D)) : Prop :=
   ∀ v ∈ V, ¬ compatible v.2 v.1
 
+instance instDecidableIsExchangePool (compatible : D → P → Prop) [DecidableRel compatible]
+    (V : Finset (P × D)) : Decidable (IsExchangePool compatible V) :=
+  by unfold IsExchangePool; infer_instance
+
 /-- **Compatibility graph of a kidney exchange pool.** Given a compatibility relation saying which
 donors can give a kidney to which patients, and a finite set $V$ of patient–donor pairs $(p, d)$,
 the compatibility graph $D(V)$ is the directed graph on patient–donor pairs with an edge from $u$
