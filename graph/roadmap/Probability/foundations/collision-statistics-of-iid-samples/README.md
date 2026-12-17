@@ -9,3 +9,5 @@
 - [Iid Tuple](iid-tuple.md)
 - [Iid Distinct Probability](iid-distinct-probability.md)
 - [Iid Repeat Probability](iid-repeat-probability.md)
+- [Capped Seed Collision Allocation](capped-seed-collision-allocation/README.md)
+- [Noncollision Marginal Flattening](noncollision-marginal-flattening/README.md)

@@ -56,7 +56,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Odd Moment Bit Sampler](part-02/odd-moment-bit-sampler/README.md)
 - [Ones Complement Sum](part-02/ones-complement-sum/README.md)
 - [Overlap Evaluation Fiber](part-02/overlap-evaluation-fiber/README.md)
-- [Overlapping Rival Error Swaps](part-02/overlapping-rival-error-swaps/README.md)
 - [Parity Check Log Odds](part-02/parity-check-log-odds/README.md)
 - [Parvaresh Vardy Neighbor Expansion](part-02/parvaresh-vardy-neighbor-expansion/README.md)
 - [Parvaresh Vardy Power List](part-02/parvaresh-vardy-power-list/README.md)

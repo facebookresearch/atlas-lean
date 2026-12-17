@@ -15,3 +15,4 @@
 - [A first-passage bound](mul-one-sub-pow-restrict-compl-le-pow-ap.md)
 - [Uniform returns under a drift condition](of-real-exp-le-pow-apply.md)
 - [Entering a set from outside under a drift condition](mul-one-sub-div-le-pow-apply.md)
+- [Harmonic and superharmonic tests for a Markov chain](harmonic-and-superharmonic-tests.md)

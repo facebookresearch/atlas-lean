@@ -19,3 +19,4 @@
 - [Restriction theorem](map-restrict-pi.md)
 - [Thinned Poisson Point Process](thinned-poisson-point-process.md)
 - [Thinning with a position-dependent retention probability](thinning-with-position-dependent-retention.md)
+- [Poisson Level Spacing](poisson-level-spacing/README.md)

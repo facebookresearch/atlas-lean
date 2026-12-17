@@ -14,3 +14,4 @@
 - [First-step formula for the finite-horizon law, nonnegative integrands](lintegral-path-law-succ.md)
 - [Law of the state at time $n$](path-law-state-last.md)
 - [Law from an absorbing state](path-law-of-absorbing.md)
+- [Reward Moment Recursion](reward-moment-recursion/README.md)

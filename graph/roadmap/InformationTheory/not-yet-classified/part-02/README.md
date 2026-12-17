@@ -48,7 +48,6 @@
 - [Odd Moment Bit Sampler](odd-moment-bit-sampler/README.md)
 - [Ones Complement Sum](ones-complement-sum/README.md)
 - [Overlap Evaluation Fiber](overlap-evaluation-fiber/README.md)
-- [Overlapping Rival Error Swaps](overlapping-rival-error-swaps/README.md)
 - [Parity Check Log Odds](parity-check-log-odds/README.md)
 - [Parvaresh Vardy Neighbor Expansion](parvaresh-vardy-neighbor-expansion/README.md)
 - [Parvaresh Vardy Power List](parvaresh-vardy-power-list/README.md)

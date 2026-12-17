@@ -24,7 +24,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Positivity Of Scalar Measures](positivity-of-scalar-measures/README.md)
 - [Real Line Differentiation](real-line-differentiation/README.md)
 - [Rotating Phase Measure](rotating-phase-measure/README.md)
-- [Signed Measure Fourier Uniqueness](signed-measure-fourier-uniqueness/README.md)
 - [Singular Densities](singular-densities/README.md)
 - [Singular Variation Add](singular-variation-add/README.md)
 - [Upper Lebesgue Sum](upper-lebesgue-sum/README.md)

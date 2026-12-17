@@ -52,3 +52,7 @@
 ## Expected number of points of a thinning
 
 - [Expected number of points of a thinning](lintegral-thinning.md)
+
+## The exponential martingale of a Poisson process
+
+- [Mean-one exponential Poisson martingale](exponential-martingale.md)

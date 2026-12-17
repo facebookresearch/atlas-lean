@@ -33,3 +33,4 @@
 - [Russo's formula, derivative form](deriv-prob-eq-sum-pivotal-prob.md)
 - [Covariance with one coordinate, for an arbitrary event](cov-open-edge-eq.md)
 - [Russo's formula, covariance form, for an arbitrary event](has-deriv-at-prob-eq-sum-cov.md)
+- [Overlapping Rival Error Swaps](overlapping-rival-error-swaps/README.md)
