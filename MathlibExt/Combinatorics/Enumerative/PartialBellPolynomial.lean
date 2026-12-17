@@ -48,31 +48,30 @@ def partialBellPolynomial {R : Type*} [CommSemiring R]
       ∏ i, x (i.val + 1) ^ m i
 
 /-- **Two descriptions of the index set of a partial Bell polynomial.** For natural numbers $n$
-and $k$, the tuples $\kappa : \{0, \ldots, n\} \to \mathbb{N}$ with $\sum_i \kappa_i = k$ and
-$\sum_i (i + 1) \kappa_i = n$ are the same whether drawn from all tuples with sum $k$ or from
-the tuples with entries at most $n$, the index set of `partialBellPolynomial n k`. -/
-theorem filter_piAntidiag_eq_filter_piFinset (n k : ℕ) :
-    (Finset.univ.piAntidiag k).filter (fun κ : Fin (n + 1) → ℕ => n = ∑ i, (κ i) * (i.val + 1))
-      = (Fintype.piFinset (fun _ : Fin (n + 1) => Finset.range (n + 1))).filter
-          (fun j => (∑ i, j i = k) ∧ (∑ i, (i.val + 1) * j i = n)) := by
-  ext κ
-  simp only [Finset.mem_filter, Finset.mem_piAntidiag, Fintype.mem_piFinset, Finset.mem_range]
+and $k$, the tuples $m : \{0, \ldots, n\} \to \mathbb{N}$ with $\sum_i (i + 1) m_i = n$ and
+$\sum_i m_i = k$ are the same whether drawn from the tuples with entries at most $n$, as in the
+definition of `partialBellPolynomial n k`, or from all tuples with sum $k$. -/
+theorem partialBellPolynomial_indexSet_eq_filter_piAntidiag (n k : ℕ) :
+    (Fintype.piFinset (fun _ : Fin (n + 1) => Finset.range (n + 1))).filter
+        (fun m => (∑ i, (i.val + 1) * m i = n) ∧ ∑ i, m i = k) =
+      (Finset.univ.piAntidiag k).filter
+        (fun m : Fin (n + 1) → ℕ => n = ∑ i, m i * (i.val + 1)) := by
+  ext m
+  simp only [Finset.mem_filter, Finset.mem_piAntidiag, Fintype.mem_piFinset, Finset.mem_range,
+    Finset.mem_univ, implies_true, and_true]
+  have hcomm : ∑ i, m i * (i.val + 1) = ∑ i, (i.val + 1) * m i :=
+    Finset.sum_congr rfl fun i _ => Nat.mul_comm _ _
+  rw [hcomm]
   constructor
-  · rintro ⟨⟨hsum, _⟩, hn⟩
-    refine ⟨fun i => ?_, hsum, ?_⟩
-    · have hle : κ i ≤ ∑ j, (κ j) * (j.val + 1) := by
-        calc κ i ≤ (κ i) * (i.val + 1) := Nat.le_mul_of_pos_right _ (by omega)
-          _ ≤ ∑ j, (κ j) * (j.val + 1) :=
-              Finset.single_le_sum (f := fun j => κ j * (j.val + 1))
-                (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
-      omega
-    · calc ∑ i, (i.val + 1) * κ i
-            = ∑ i, κ i * (i.val + 1) := Finset.sum_congr rfl (fun i _ => Nat.mul_comm _ _)
-        _ = n := hn.symm
-  · rintro ⟨_, hsum, hn⟩
-    refine ⟨⟨hsum, fun i _ => Finset.mem_univ i⟩, ?_⟩
-    calc n = ∑ i, (i.val + 1) * κ i := hn.symm
-      _ = ∑ i, κ i * (i.val + 1) := Finset.sum_congr rfl (fun i _ => Nat.mul_comm _ _)
+  · rintro ⟨_, hn, hk⟩
+    exact ⟨hk, hn.symm⟩
+  · rintro ⟨hk, hn⟩
+    refine ⟨fun i => ?_, hn.symm, hk⟩
+    have hle : (i.val + 1) * m i ≤ ∑ j, (j.val + 1) * m j :=
+      Finset.single_le_sum (f := fun j : Fin (n + 1) => (j.val + 1) * m j)
+        (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
+    have : m i ≤ (i.val + 1) * m i := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
+    omega
 
 /-- **The coefficients of a partial Bell polynomial are integers.** If
 $m : \{0, \ldots, n\} \to \mathbb{N}$ satisfies $\sum_i (i + 1) m_i = n$, then
