@@ -4,11 +4,7 @@ Let $n\ge1$, let $a_0,\ldots,a_n$ be real numbers with $a_n\ne0$, and let $L=a_n
 
 $$\sum_{k=0}^{n}(-1)^k a_k\int_{\mathbb R}h(t)\,\varphi^{(k)}(t)\,dt=\varphi(0)$$
 
-for every smooth compactly supported [test function](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md) $\varphi:\mathbb R\to\mathbb R$, where $\varphi^{(k)}$ is the $k$-th derivative of $\varphi$.
-
-## Remarks
-
-The source's claims beyond the statement above. The zero initial data are taken before the impulse, not as a requirement that the right derivatives vanish after it: for the impulse response of $x''+\omega_0^2x=\delta$, the initial condition is $x'(0^-)=\lim_{t\uparrow0}x'(t)=0$, and $x'$ has a jump at $t=0$ (Lebl, 2026, *Notes on Diffy Qs*, version 6.11, §6.4.3, Remark 6.4.2, p. 316).
+for every smooth compactly supported [test function](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md) $\varphi:\mathbb R\to\mathbb R$, where $\varphi^{(k)}$ is the $k$-th derivative of $\varphi$. The zero initial data are taken before the impulse, not as a requirement that the right derivatives vanish after it.
 
 ## Related topics
 
