@@ -25,6 +25,7 @@ group with the automorphism group of the fibre functor with values in finite set
 - [Finite colimits of finite étale coverings](finite-colimits-of-finite-etale-coverings.md)
 - [Base change of finite étale coverings is exact](base-change-of-finite-etale-coverings-is-exact.md)
 - [Finite étale schemes over a separably closed field](finite-etale-schemes-over-a-separably-closed-field.md)
+- [The étale fundamental group of the spectrum of a field is its absolute Galois group](fundamental-group-of-the-spectrum-of-a-field.md)
 - [The geometric fibre functor on finite étale coverings](geometric-fibre-functor-on-finite-etale-coverings.md)
 - [The geometric fibre functor is exact](geometric-fibre-functor-is-exact.md)
 - [Monomorphisms of finite étale coverings](monomorphisms-of-finite-etale-coverings.md)

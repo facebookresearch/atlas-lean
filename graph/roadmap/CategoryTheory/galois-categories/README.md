@@ -4,3 +4,4 @@ Grothendieck's axiomatic Galois theory: Galois categories and fiber functors, Ga
 
 - [Galois categories: a graduate reading guide](curriculum/README.md)
 - [Finite étale maps through a prescribed separable closure](finite-tale-maps-through-a-prescribed-separable/README.md)
+- [Surjectivity of the induced map of fundamental groups](surjectivity-of-the-induced-map-of-fundamental-groups.md)
