@@ -158,7 +158,22 @@ overfull.
 
 Maintainers make batches with `scripts/graph/graph_batch.py` (`make`,
 `verify`, `refresh`, `base`); its docstring gives the procedure, the trailers
-and the hold list (`--held`) of planned pages a batch never links. After an
+and the hold list (`--held`) of planned pages a batch never links. A sync run
+outside a batch, such as a cut's, writes no `Graph-sync-through:` trailer: a
+`synced` line of `scripts/graph-batch-resolved.txt`, added in a reviewed pull
+request, records the state of `main` it synced through, and the next batch
+starts there. The tool reads that record from the checkout it runs in, which
+must be a clean, up-to-date checkout of upstream `main`, never a branch.
+
+On a `main` that merges pull requests other than with the merge queue's own
+merges, `--merged` takes the list `scripts/landing/merged_list.py` writes. It
+lists the merges history holds, not the changes that survive: a pull request
+that a later commit reverted is still listed, as #31138, #31246, #32660 and
+#34845 are in `e0bdd9c5..414712a7`, which the carry that landed them reverts.
+Being listed does not show that a pull request's `Place:` and `Graph:` lines
+still apply: a `withhold-pr` line of `scripts/graph-batch-resolved.txt`, added
+in a reviewed pull request, withholds the description of one whose change stays
+reverted, so that a batch applies none of its lines. After an
 upstream merge, a maintainer runs the sync over the whole project
 (`python scripts/graph/sync_wiki.py declarations`) and commits only the
 editorial and source changes.

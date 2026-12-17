@@ -22,7 +22,7 @@ The only denominator is the fixed nonzero constant $3$; there is no parameter-de
 
 ## Remarks
 
-University of Cambridge DoITPoMS, “Nucleation and crystallization” (ice in pure water, displayed work formula): “Assuming that these nuclei are spherical with radius r, the work done in forming the nucleus is:”
+University of Cambridge DoITPoMS, “Nucleation and crystallization” (ice in pure water, displayed work formula): taking the nuclei to be spheres of radius r, it gives the work of forming a nucleus by the displayed formula.
 
 $$
 W = {4 \over 3}\pi {r^3}\Delta {G_v} + 4\pi {r^2}\gamma

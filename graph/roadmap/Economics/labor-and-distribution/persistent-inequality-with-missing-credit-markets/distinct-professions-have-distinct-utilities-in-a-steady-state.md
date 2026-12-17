@@ -19,7 +19,7 @@ using $w(h) > w(h')$ and that $u$ is strictly increasing, which holds because $u
 
 ## Remarks
 
-Mookherjee and Ray (2003), Section 3.1, Proposition 2 states: "Suppose that two dynasties inhabit two distinct professions in some steady state. Then they must enjoy different levels of consumption (and utility) at every date."
+Mookherjee and Ray (2003), Section 3.1, Proposition 2: two dynasties that occupy distinct professions in a steady state have different consumption, and different utility, at every date.
 
 ## Sources
 - D. Mookherjee and D. Ray, "Persistent inequality", *Review of Economic Studies* 70(2):369–393, 2003, <https://doi.org/10.1111/1467-937X.00248> (version read: the typeset journal article): Section 3.1, Proposition 2, and its proof in the Appendix.
