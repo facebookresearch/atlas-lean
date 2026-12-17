@@ -11,3 +11,7 @@ Undecidable, existentially undecidable and finitely undecidable theories of fiel
 - [Separably closed fields are finitely undecidable](separably-closed-fields-are-finitely.md)
 - [Robinson's arithmetic Q is interpretable in the compositum of all quadratic fields](theory-of-the-compositum-of-quadratic-fields.md)
 - [Hahn series fields over an infinite field with a total residue map are undecidable](hahn-series-with-total-residue-map-undecidable.md)
+- [A quadratic lift that preserves the residue field](totally-ramified-quadratic-lift.md)
+- [Adjoining a square root of p gives the prescribed quadratic residue extension](residue-after-adjoining-root-of-p.md)
+- [An existential ring formula for the valuation ring in Dittmann’s construction](existential-formula-for-valuation-ring.md)
+- [An existential ring formula for the maximal ideal in Dittmann’s construction](existential-formula-for-maximal-ideal.md)
