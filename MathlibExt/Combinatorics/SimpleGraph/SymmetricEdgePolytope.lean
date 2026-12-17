@@ -68,9 +68,10 @@ Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.o
 @[expose] public def face [Fintype V] (G : SimpleGraph V) (f : V → ℝ) : Set (V → ℝ) :=
     {x ∈ polytope G | ∑ v, f v * x v = 1}
 
-/-- **Geometric facet.** A nonempty exposed face of the real symmetric edge polytope
-whose affine dimension is one below that of the polytope. Dimensions are taken in the
-affine hull, not in the ambient vertex space.
+/-- **Geometric facet.** `IsFacet G F` holds when `F` is a nonempty exposed face of the real
+symmetric edge polytope with `finrank (vectorSpan F) + 1 = finrank (vectorSpan (polytope G))`.
+Dimensions are the `Module.finrank` of the direction spaces of the affine hulls, not of the ambient
+vertex space; `Module.finrank` is `0` on an infinite-dimensional space.
 
 Source: Higashitani, Jochemko and Michałek, [§3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6), relative facets. -/
 @[expose] public def IsFacet (G : SimpleGraph V) (F : Set (V → ℝ)) := F.Nonempty ∧ IsExposed ℝ
@@ -418,9 +419,10 @@ public theorem facet_iff_unique [Fintype V] [Nontrivial V] {G : SimpleGraph V} (
     exact ⟨g, ⟨ok, eq⟩, fun h ⟨ok', eq'⟩ => same_label ok' ok (eq'.symm.trans eq)⟩
   · rintro ⟨g, ⟨ok, rfl⟩, _⟩; exact (facet_iff_connected conn _ (real_valid ok)).mpr ok.2.2
 
-/-- **Bijection from labels to facet subsets.** For a finite connected graph with at least
-two vertices, send a valid integer potential vanishing at the root to its level-one section.
-This counts geometric facet subsets, not choices of a normal or of a tight spanning tree.
+-- This counts geometric facet subsets, not choices of a normal or of a tight spanning tree.
+/-- **Bijection from labels to facet subsets.** For a finite connected graph with at least two
+vertices, `labelEquiv` sends a label `g` (`Label G o g`) to its level-one section, a bijection onto
+the facets.
 
 Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6), facet functions modulo additive constants. -/
 public noncomputable def labelEquiv [Fintype V] [Nontrivial V] {G : SimpleGraph V} (conn :
