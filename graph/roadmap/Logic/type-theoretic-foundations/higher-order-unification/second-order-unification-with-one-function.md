@@ -17,12 +17,16 @@ This fragment differs from [simple second-order unification with one second-orde
 
 ## Proof depends on
 
+
 - [Rigid reachability is undecidable](rigid-reachability-is-undecidable.md)
 - [One second-order equation for a rigid reachability constraint](second-order-equation-encoding-a-rigid-constraint.md)
+- [The packed constraint is solvable exactly when the paired reductions exist](packed-constraint-solvability.md)
 
 ## Expansion
 
-Theorem 2 of the source follows from its Lemmas 1, 4 and 5. Lemmas 1 and 4 make the solvability of the [rigid reachability constraints](rigid-reachability-problems.md) $(R_u, s_{t_{id}}, t)$ undecidable in $t_{id}$, which is the content of Theorem 1. Lemma 5 turns each constraint, computably, into one second-order equation with one function variable occurring twice. So a decision procedure for these second-order problems would decide the constraints. Levy and Veanes describe the argument as using an analogue of their Lemma 2, which is not directly applicable to these constraints (Section 4, paragraph after Corollary 7; Section 7, item 11). They also note that solvability of a single equation of the form in their Lemma 2 is already undecidable by this result (end of Section 6).
+The hardness premise is Lemma 1 of Ganzinger, Jacquemard and Veanes: an effective construction of two fixed tree automata and two ground rule systems for which the existence of the paired reductions, with both terms accepted by their respective automata, is undecidable in the input configuration term. Section 3 cites the construction and sketches the shifted pairing; the construction and its undecidability proof are not covered by the linked lemmas. [Lemma 4](packed-constraint-solvability.md) identifies that decision problem with solvability of the [packed constraints](packed-rigid-reachability-constraint.md), giving the hardness step of [Theorem 1](rigid-reachability-is-undecidable.md). The [equation encoding](second-order-equation-encoding-a-rigid-constraint.md) of Lemma 5 computably maps each of these constraints to one second-order equation with two occurrences of the sole function variable. A decision procedure for those equations would therefore decide the constraint family, yielding Theorem 2.
+
+Levy and Veanes describe Lemma 5 as an analogue of their Lemma 2, not a direct application (Section 4, after Corollary 7, and Section 7, item 11). Their lemma requires the instantiated target and rule sides to be ground over the original signature. The rules in the packed constraints are already ground, but an arbitrary unifier of the encoded equation need not initially give a target ground over the original signature, since substitutions can use the fresh list symbols. Levy and Veanes also record, at the end of Section 6, the consequence that unifiability of a single equation of the syntactic form in their Lemma 2 is undecidable; this is a consequence of the specialized reduction, not the assertion of their Lemma 2.
 
 ## Sources
 
