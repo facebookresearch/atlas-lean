@@ -16,13 +16,15 @@ infinitely often.
 - [Carmichael numbers](carmichael-reciprocal-sum.md), with reciprocal sum less than $28$.
 - [Prime pairs with any fixed positive even gap](fixed-gap-prime-reciprocal-sum.md), not necessarily consecutive primes.
 - [Sophie Germain primes](sophie-germain-reciprocal-sum.md), and consequently safe primes.
+- [Primes $p$ with $ap+b$ prime](linear-prime-pair-reciprocal-sum.md), for coprime $a, b > 0$ with $ab$ even: Wagstaff's general theorem behind the two entries above.
 
 ## Divisor conditions and perfect powers
 
 - [Amicable numbers](amicable-reciprocal-sum.md), with reciprocal sum less than $215$.
 - [Primitive nondeficient numbers](primitive-nondeficient-reciprocal-sum.md), including all perfect numbers, even or odd.
 - [Powerful numbers](powerful-reciprocal-sum.md), with an exact zeta quotient.
-- [Perfect powers](goldbach-euler-perfect-powers.md): the Goldbach–Euler identity for shifted reciprocals, and convergence of the unshifted reciprocal sum.
+- [Perfect powers](goldbach-euler-sum-over-perfect-powers.md): the Goldbach–Euler identity for shifted reciprocals, and convergence of the unshifted reciprocal sum.
+- [The Goldbach–Euler sum over perfect powers: the steps](goldbach-euler-perfect-powers-proof/README.md): the proof by convergent series, through the double series of reciprocal powers.
 
 ## Digit restrictions
 

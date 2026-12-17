@@ -20,13 +20,13 @@ where $0 < G_1 < G_2$ are the expected severities of infection for the two types
 
 ## Remarks
 
-The source leaves implicit that $T > 0$, $0 \le u_m \le u_M \le 1$ and $n_j > 0$: the interval $[0, T]$ "represents a wave of the epidemic" (Assumption 1), an action is "the fraction of time this person spends in public places", with $u_M = 1$ "in the absence of a restriction", and $n_j$ is the "total mass of players" of type $j$ (Section 2).
+The source leaves implicit that $T > 0$, $0 \le u_m \le u_M \le 1$ and $n_j > 0$: the interval $[0, T]$ is one epidemic wave (Assumption 1), an action is the share of the person's time spent in public places, with $u_M = 1$ when no restriction applies, and $n_j$ is the overall player mass of type $j$ (Section 2).
 
-The source derives $\partial^2 J_i/\partial u_i^2 < 0$ for every pair of distributions and concludes: "Therefore, the possible actions minimizing the individual cost are $u_i = u_m$ and $u_i = u_M$" (Section 2); this fails, see the Expansion.
+The source derives $\partial^2 J_i/\partial u_i^2 < 0$ for every pair of distributions and concludes that only $u_i = u_m$ and $u_i = u_M$ can minimize the individual cost (Section 2); this fails, see the Expansion.
 
-The source states Corollary 1 under equal valuation alone (Section 3), and its proof uses "Since, $s_{11} = s_{21}$, $s_{12} = s_{22}$ and $G_2 > G_1$ we have: $G_2(1 - I_0)(e^{-u_m F} - e^{-u_M F}) > (u_M - u_m)(s_{21}\bar u_1 + s_{22}\bar u_2)$", which needs $e^{-u_m F} > e^{-u_M F}$; this fails, see the Expansion.
+The source states Corollary 1 under equal valuation alone (Section 3), and its proof derives $G_2(1 - I_0)(e^{-u_m F} - e^{-u_M F}) > (u_M - u_m)(s_{21}\bar u_1 + s_{22}\bar u_2)$ from $s_{11} = s_{21}$, $s_{12} = s_{22}$ and $G_2 > G_1$, which needs $e^{-u_m F} > e^{-u_M F}$; this fails, see the Expansion.
 
-The source's Lemma 1 (Section 4) states that "The limit of the variation $\bar{J}_{j}^{\text{dev}}-\bar{J}_{j}$, as $\varepsilon\rightarrow 0$, is a linear function of $\delta\mu_{j}$", namely $\mathcal{K}^j \delta\mu_j$, where $\bar{J}_{j}^{\text{dev}}$ and $\bar{J}_{j}$ are the deviators' mean cost after and before the deviation, and that the limit defining $\mathcal{L}^j \delta\mu_j$ is a bounded linear functional of $\delta\mu_j$, $\int f^{\text{var}}_{j}(u')\,\delta\mu_j(du')$ "with $f^{\text{var}}_{j,V,\mu_{1},\mu_{2}}(u^{\prime})$ continuous".
+The source's Lemma 1 (Section 4) states that, as $\varepsilon\rightarrow 0$, the change $\bar{J}_{j}^{\text{dev}}-\bar{J}_{j}$ tends to an expression linear in $\delta\mu_{j}$, namely $\mathcal{K}^j \delta\mu_j$, where $\bar{J}_{j}^{\text{dev}}$ and $\bar{J}_{j}$ are the deviators' mean cost after and before the deviation, and that the limit defining $\mathcal{L}^j \delta\mu_j$ is a bounded linear functional of $\delta\mu_j$, $\int f^{\text{var}}_{j}(u')\,\delta\mu_j(du')$ with $f^{\text{var}}_{j,V,\mu_{1},\mu_{2}}(u^{\prime})$ continuous.
 
 ## Expansion
 

@@ -18,7 +18,7 @@ So the probability that a random $d$-player two-strategy game has no internal eq
 
 ## Remarks
 
-The source's claims beyond the statement above. "The idea of the proof is as follows. We first show that the contributions to the persistence exponent of intervals $(0, n^{-1/6})$ and $(n^{1/6}, \infty)$ are negligible. We then apply the method of [DM15] to prove that the main contribution from the interval $(n^{-1/6}, n^{1/6})$ can be calculated approximately from that of a centered stationary Gaussian process with autocorrelation function $R(t) = e^{-t^2/4}$." (arXiv:1804.05908v2, Section 1.2.)
+The source's claims beyond the statement above. The source outlines its proof in two steps: the intervals $(0, n^{-1/6})$ and $(n^{1/6}, \infty)$ contribute negligibly to the persistence exponent, and then, by the method of [DM15], the dominant contribution, from the interval $(n^{-1/6}, n^{1/6})$, is approximated by that of a centred stationary Gaussian process whose autocorrelation function is $R(t) = e^{-t^2/4}$ (arXiv:1804.05908v2, Section 1.2).
 
 ## Sources
 

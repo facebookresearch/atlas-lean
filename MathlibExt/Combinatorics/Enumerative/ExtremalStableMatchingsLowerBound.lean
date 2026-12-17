@@ -149,9 +149,6 @@ def blockSwap (s : Fin (n / 2) → Bool) : Equiv.Perm (Fin n) :=
         · simp only [h, hs, ↓reduceDIte, Bool.false_eq_true, ↓reduceIte]
       · simp only [h, ↓reduceDIte])
 
-theorem blockSwap_symm (s : Fin (n / 2) → Bool) : (blockSwap s).symm = blockSwap s :=
-  Function.Involutive.toPerm_symm _
-
 theorem blockSwap_apply_eq_or (s : Fin (n / 2) → Bool) (x : Fin n) :
     blockSwap s x = x ∨ blockSwap s x = blockPartner x := by
   simp only [blockSwap, Function.Involutive.coe_toPerm]
@@ -195,7 +192,8 @@ theorem isStableMatching_crossedBlockProfile_blockSwap (s : Fin (n / 2) → Bool
   have hp : blockSwap s i = blockPartner i := (blockSwap_apply_eq_or s i).resolve_left self
   rw [hp, manRank_crossedBlockProfile_blockPartner (hp ▸ self)] at hm
   obtain rfl := eq_of_manRank_crossedBlockProfile_eq_zero (Nat.lt_one_iff.mp hm)
-  rw [blockSwap_symm, hp, womanRank_crossedBlockProfile_blockPartner] at hw
+  rw [show (blockSwap s).symm = blockSwap s from Function.Involutive.toPerm_symm _, hp,
+    womanRank_crossedBlockProfile_blockPartner] at hw
   exact Nat.not_lt_zero _ hw
 
 /-- **The crossed-block profile has at least $2^{\lfloor n/2 \rfloor}$ stable matchings.** -/

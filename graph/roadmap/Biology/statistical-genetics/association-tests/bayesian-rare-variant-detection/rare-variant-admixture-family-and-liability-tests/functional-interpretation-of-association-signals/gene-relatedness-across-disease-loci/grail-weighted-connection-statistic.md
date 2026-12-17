@@ -16,7 +16,7 @@ the p-value of gene $g$ is $p_g = \mathbb P(C \ge c_g)$. A query region with $n_
 
 The source's claims beyond the statement above.
 
-"Simulations on random groups of SNPs demonstrate that the *ptext* values approximately estimate Type I error rates, being approximately uniformly distributed under the null hypothesis (see Figure S1). However, we recommend the use of careful simulations or controls rather than actual theoretical *p*-values to reinforce the significance of GRAIL's findings – as we do in the examples below." (Raychaudhuri et al. 2009, Results, "Summary of statistical approach")
+Raychaudhuri et al. (2009, Results, "Summary of statistical approach") report that, in simulations with random SNP groups, the *ptext* values serve as rough estimates of Type I error rates and are roughly uniform when the null hypothesis holds (see Figure S1); they nonetheless advise relying on carefully designed simulations or on controls, not on the *p*-values given by theory, to support how significant GRAIL's findings are, as they do in their own examples.
 
 ## Sources
 

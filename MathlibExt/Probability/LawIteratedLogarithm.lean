@@ -1891,7 +1891,7 @@ private lemma lil_clt_tail_eventually
   exact hn.le
 
 private lemma lil_shifted_sum_identDistrib
-    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (X : ℕ → Ω → ℝ) (hMeas : ∀ j, Measurable (X j))
     (hIndep : iIndepFun X μ) (hIdent : ∀ j, IdentDistrib (X j) (X 0) μ μ)
     (s n : ℕ) :
@@ -2160,7 +2160,7 @@ private lemma lilSmallBlock_measurable
     fun j _ ↦ hMeas (s + j)).const_mul _
 
 private lemma lilSmallBlock_measurable_block
-    {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ)
+    {Ω : Type*} (X : ℕ → Ω → ℝ)
     (s ell : ℕ) (a : ℝ) :
     MeasurableSet[⨆ j ∈ (Finset.Ico s (s + ell) : Set ℕ),
       MeasurableSpace.comap (X j) Real.measurableSpace]
@@ -2323,7 +2323,7 @@ private lemma lilLowerEvent_measurable
   exact lilSmallBlock_measurable X hMeas _ _ _
 
 private lemma lilLowerEvent_measurable_block
-    {Ω : Type*} [MeasurableSpace Ω] (X : ℕ → Ω → ℝ)
+    {Ω : Type*} (X : ℕ → Ω → ℝ)
     (q k : ℕ) :
     MeasurableSet[⨆ j ∈ (Finset.Ico (lilLowerN q k) (lilLowerN q (k + 1)) : Set ℕ),
       MeasurableSpace.comap (X j) Real.measurableSpace]

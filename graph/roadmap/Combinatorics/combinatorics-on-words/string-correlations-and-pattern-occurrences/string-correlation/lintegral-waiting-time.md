@@ -9,7 +9,7 @@ included).
 
 ## Remarks
 
-Odlyzko's version, for a fair coin: "the expected number of coin tosses until A appears is $\sum_{n=0}^\infty f(n)2^{-n} = F(2)$, and by (4.2) this is $2AA_2$" (Section 5.1), with $AA_t$ the autocorrelation of $A$ read "as a polynomial in the variable $t$, with the most significant bits being the ones on the left" (Section 3).
+Odlyzko's version, for a fair coin (Section 5.1): A first shows up after $\sum_{n=0}^\infty f(n)2^{-n} = F(2)$ tosses on average, which (4.2) evaluates to $2AA_2$; here $AA_t$ is the autocorrelation of $A$, the bit string read as a polynomial in $t$ with its leftmost bit the most significant (Section 3).
 
 ## Sources
 

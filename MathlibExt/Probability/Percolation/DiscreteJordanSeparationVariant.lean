@@ -60,8 +60,7 @@ def djfx_DiscreteJordanSeparation' : Prop :=
 /-- The conclusion of `djfx_DiscreteJordanSeparation'` holds for `K = ∅`, vacuously: the
 face-boundary graph of `∅` has no edges. -/
 theorem djfx_separation'_holds_empty {a b : Site 2}
-    (hpos : ∃ a' : Site 2, (faceBoundaryGraph (∅ : Set (Site 2))).Adj a a')
-    (_hreach : (faceBoundaryGraph (∅ : Set (Site 2))).Reachable a b) :
+    (hpos : ∃ a' : Site 2, (faceBoundaryGraph (∅ : Set (Site 2))).Adj a a') :
     ∃ c : (faceBoundaryGraph (∅ : Set (Site 2))).Walk a a, c.IsCycle ∧ b ∈ c.support := by
   obtain ⟨a', hadj⟩ := hpos
   exact absurd hadj (djsf_faceBoundaryGraph_empty_not_adj a a')
