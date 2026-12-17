@@ -37,7 +37,7 @@ private theorem countUp_stateAt (n x k : ℕ) : (countUp δ n).stateAt x k = x +
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [Tree.stateAt_succ, ih]
+    rw [Tree.stateAt, Function.iterate_succ_apply', ← Tree.stateAt, ih]
     rfl
 
 private theorem countUp_mem_region_success (n x : ℕ) :

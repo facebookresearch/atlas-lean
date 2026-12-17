@@ -52,7 +52,8 @@ private lemma switchOn_stateAt_eq_left {s : Status} {a b : Tree X δ} {x : X} {k
   induction j with
   | zero => rfl
   | succ j ih =>
-    rw [stateAt_succ, stateAt_succ, ih (by omega)]
+    rw [stateAt, stateAt, Function.iterate_succ_apply', Function.iterate_succ_apply', ← stateAt,
+      ← stateAt, ih (by omega)]
     simp [switchOn, h j (by omega)]
 
 -- While the first child returns `s` along the second child's trajectory, the switch follows the
@@ -64,7 +65,8 @@ private lemma switchOn_stateAt_eq_right {s : Status} {a b : Tree X δ} {x : X} {
   induction j with
   | zero => rfl
   | succ j ih =>
-    rw [stateAt_succ, stateAt_succ, ih (by omega)]
+    rw [stateAt, stateAt, Function.iterate_succ_apply', Function.iterate_succ_apply', ← stateAt,
+      ← stateAt, ih (by omega)]
     simp [switchOn, h j (by omega)]
 
 /-- **Sequence compositions of finite-time-successful behavior trees.** Let $T_1$ and $T_2$ be
