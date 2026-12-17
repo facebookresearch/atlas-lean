@@ -29,7 +29,9 @@ A solution of the boundary-value problem on `[0, ∞)` is a function `Φ` with a
 such that `Φ` has derivative `Φ'(X)` and `Φ'` has derivative `sinh Φ(X)` within `[0, ∞)` at every
 `X ≥ 0`, and `Φ(X) → 0` as `X → ∞`. Uniqueness is asserted on `[0, ∞)`. The prescribed-charge form
 and the signed formula for `g` are a labelled extension of the textbook derivation; the bridge
-between surface potential, `g` and `h` is stated as two-sided inverses.
+between surface potential, `g` and `h` is stated as two-sided inverses. The profile `gcProfile`,
+the solution predicate `IsDecayingPBSolution` and the prescribed-charge theorem
+`existsUnique_charge` are in `Domains.Biology.Biophysics.GouyChapmanProfile`.
 
 Sources: G. Gouy, "Sur la constitution de la charge électrique à la surface d'un électrolyte",
 Journal de Physique Théorique et Appliquée 9 (1910) 457–468;
@@ -45,6 +47,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Domains.Biology.Biophysics.GouyChapman
+public import Domains.Biology.Biophysics.GouyChapmanProfile
 public import Domains.Biology.Biophysics.GouyChapmanRescaling
 public import MathlibExt.Analysis.SpecialFunctions.GouyChapmanBridge
 
@@ -53,17 +56,6 @@ public import MathlibExt.Analysis.SpecialFunctions.GouyChapmanBridge
 namespace WantedExt.Biology.Biophysics.GouyChapmanWanted
 
 open Filter Topology Set
-
-/-- The **Gouy–Chapman profile** `Φ(X) = 2 ln((1 + g e^{-X}) / (1 - g e^{-X}))`. -/
-noncomputable def gcProfile (g X : ℝ) : ℝ :=
-  2 * Real.log ((1 + g * Real.exp (-X)) / (1 - g * Real.exp (-X)))
-
-/-- `Φ` solves the reduced planar Poisson–Boltzmann equation `Φ_XX = sinh Φ` on `[0, ∞)` with
-derivative `Φ'` (both derivatives taken within `[0, ∞)`) and decays: `Φ(X) → 0` as `X → ∞`. -/
-def IsDecayingPBSolution (Φ Φ' : ℝ → ℝ) : Prop :=
-  (∀ X, 0 ≤ X → HasDerivWithinAt Φ (Φ' X) (Ici 0) X ∧
-      HasDerivWithinAt Φ' (Real.sinh (Φ X)) (Ici 0) X) ∧
-    Tendsto Φ atTop (𝓝 0)
 
 /-- **Prescribed surface potential** (Gouy 1910, Chapman 1913; Tokmakoff, Section 6.7): for every
 real `Φ₀`, with `g = tanh(Φ₀ / 4)`, the profile `gcProfile g` (with its derivative) is a decaying
@@ -76,19 +68,6 @@ public theorem_wanted existsUnique_potential (Φ₀ : ℝ) :
       gcProfile (Real.tanh (Φ₀ / 4)) 0 = Φ₀ ∧
       ∀ Φ Φ' : ℝ → ℝ, IsDecayingPBSolution Φ Φ' → Φ 0 = Φ₀ →
         ∀ X, 0 ≤ X → Φ X = gcProfile (Real.tanh (Φ₀ / 4)) X
-
-/-- **Prescribed surface charge** (labelled extension of Tokmakoff, Section 6.7): for every real
-`h`, with `g = h / (2 + √(4 + h²))`, the profile `gcProfile g` has a derivative `Φ'` making it a
-decaying solution of `Φ_XX = sinh Φ` on `[0, ∞)` with `-Φ'(0) = h`, and every decaying solution
-`Φ` with derivative `Φ'` and `-Φ'(0) = h` equals `gcProfile g` on `[0, ∞)`.
-
-Source: Tokmakoff, Section 6.7, after Gouy (1910) and Chapman (1913). -/
-public theorem_wanted existsUnique_charge (h : ℝ) :
-    (∃ Φ' : ℝ → ℝ, IsDecayingPBSolution (gcProfile (h / (2 + Real.sqrt (4 + h ^ 2)))) Φ' ∧
-        -Φ' 0 = h) ∧
-      ∀ Φ Φ' : ℝ → ℝ, IsDecayingPBSolution Φ Φ' → -Φ' 0 = h →
-        ∀ X, 0 ≤ X → Φ X = gcProfile (h / (2 + Real.sqrt (4 + h ^ 2))) X
-
 
 /-- **The printed branch for positive charge** (Tokmakoff, Section 6.7): for `e, ε, k_B, T, C₀ > 0`
 and `σ > 0`, with `h = 4π ℓ_B σ λ_D / e` and `a = x₀ / λ_D > 0`,
