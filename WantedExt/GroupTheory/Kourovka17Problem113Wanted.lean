@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-17.113`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-17.113`), CC BY 4.0.
 # 2-generator `p`-groups of deficiency zero and high class (Kourovka 17.113)
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 17.113 (J. Wiegold).

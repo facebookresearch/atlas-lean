@@ -300,7 +300,7 @@ theorem integral_pullCount_ucb_le [NeZero k]
     have h := HasSubgaussianMGF.measure_sum_range_ge_le_of_iIndepFun
       (iIndepFun_sub_entry ν a (ν.mean a)) (n := s)
       (fun m _ ↦ hasSubgaussianMGF_sub_entry hν m a) (ε := s * bonus δ s)
-      (mul_nonneg hsR.le (bonus_nonneg δ s))
+      (mul_nonneg hsR.le (Real.sqrt_nonneg _))
     rw [← setOf_empMean_le_eq a _ _ hs1, tail_exponent_eq hs1] at h
     have hset : E₁ s = {x | empMean (fun m ↦ x m a) s ≤ ν.mean a - bonus δ s} := by
       ext x

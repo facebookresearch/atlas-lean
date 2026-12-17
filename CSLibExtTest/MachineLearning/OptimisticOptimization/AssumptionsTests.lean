@@ -36,7 +36,8 @@ open Set Cslib.MachineLearning.OptimisticOptimization
 /-! ## The dyadic partition of `[0, 1)` -/
 
 -- The semi-metric, `δ`, the bounded diameters and the well-shaped cells are public, for the tests
--- of near-optimal cells.
+-- of near-optimal cells; the value of the semi-metric and `two_pow_mul_halfLength` are public too,
+-- for the tests of the loss of StoSOO.
 
 /-- The semi-metric `ℓ(x, y) = |x - y|` on `[0, 1)`. -/
 public noncomputable def absDist : SemiMetric (Ico (0 : ℝ) 1) where
@@ -45,7 +46,8 @@ public noncomputable def absDist : SemiMetric (Ico (0 : ℝ) 1) where
   symm' _ _ := abs_sub_comm _ _
   eq_zero_iff' x y := by rw [abs_eq_zero, sub_eq_zero, Subtype.ext_iff]
 
-theorem absDist_apply (x y : Ico (0 : ℝ) 1) : absDist x y = |(x : ℝ) - y| := rfl
+public theorem absDist_apply (x y : Ico (0 : ℝ) 1) : absDist x y = |(x : ℝ) - y| := by
+  rfl
 
 /-- `δ(h) = 2^{-h-1}`, half the length of the dyadic intervals of depth `h`. -/
 public noncomputable def halfLength (h : ℕ) : ℝ := 1 / 2 ^ (h + 1)
@@ -64,7 +66,7 @@ theorem mem_dyadic_cell_iff (h : ℕ) (i : Fin (2 ^ h)) (x : Ico (0 : ℝ) 1) :
   rw [dyadic_cell, mem_preimage, mem_Ico, div_le_iff₀ (by positivity),
     lt_div_iff₀ (by positivity), mul_comm (x : ℝ)]
 
-theorem two_pow_mul_halfLength (h : ℕ) : (2 : ℝ) ^ h * halfLength h = 1 / 2 := by
+public theorem two_pow_mul_halfLength (h : ℕ) : (2 : ℝ) ^ h * halfLength h = 1 / 2 := by
   rw [halfLength, pow_succ]
   field_simp
 

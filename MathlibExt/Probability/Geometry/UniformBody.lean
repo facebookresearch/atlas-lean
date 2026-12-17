@@ -26,10 +26,6 @@ namespace MathlibExt.Probability.IsotropicConstant
 open MeasureTheory
 open scoped ENNReal
 
-theorem bodyVolume_pos {n : ℕ} (K : FullDimensionalBody n) :
-    0 < volume (K.body : Set (EuclideanSpace ℝ (Fin n))) :=
-  Measure.measure_pos_of_nonempty_interior volume K.interior_nonempty
-
 theorem bodyVolume_ne_top {n : ℕ} (K : FullDimensionalBody n) :
     volume (K.body : Set (EuclideanSpace ℝ (Fin n))) ≠ ⊤ :=
   K.body.isCompact.measure_ne_top
@@ -47,32 +43,32 @@ theorem bodyDensity_logConcave {n : ℕ} (K : FullDimensionalBody n) :
     ThinShell.IsLogConcaveDensity (bodyDensity K) := by
   apply ThinShell.isLogConcaveDensity_indicator_const K.body.convex K.body.isCompact.measurableSet
   exact ENNReal.toReal_pos (ENNReal.inv_ne_zero.mpr (bodyVolume_ne_top K))
-    (ENNReal.inv_ne_top.mpr (bodyVolume_pos K).ne')
+    (ENNReal.inv_ne_top.mpr
+      (Measure.measure_pos_of_nonempty_interior volume K.interior_nonempty).ne')
 
 theorem bodyLaw_probability {n : ℕ} (K : FullDimensionalBody n) :
     IsProbabilityMeasure (bodyLaw K) :=
-  ProbabilityTheory.cond_isProbabilityMeasure_of_finite (bodyVolume_pos K).ne'
+  ProbabilityTheory.cond_isProbabilityMeasure_of_finite
+    (Measure.measure_pos_of_nonempty_interior volume K.interior_nonempty).ne'
     (bodyVolume_ne_top K)
 
 theorem bodyLaw_eq_withDensity {n : ℕ} (K : FullDimensionalBody n) :
     bodyLaw K = volume.withDensity (fun x => ENNReal.ofReal (bodyDensity K x)) :=
   ThinShell.cond_eq_withDensity_indicator volume K.body.isCompact.measurableSet
-    (bodyVolume_pos K).ne'
+    (Measure.measure_pos_of_nonempty_interior volume K.interior_nonempty).ne'
+
+/-- Every continuous real function on $\mathbb{R}^n$ is integrable under the uniform law of a
+full-dimensional convex body $K$, since $K$ is compact. -/
+private theorem bodyLaw_integrable_of_continuous {n : ℕ} (K : FullDimensionalBody n)
+    {f : EuclideanSpace ℝ (Fin n) → ℝ} (hf : Continuous f) : Integrable f (bodyLaw K) := by
+  simpa only [bodyLaw, ProbabilityTheory.cond, Measure.restrict_apply_univ] using
+    Integrable.to_average (hf.continuousOn.integrableOn_compact (μ := volume) K.body.isCompact)
 
 theorem bodyLaw_integrable_coord {n : ℕ} (K : FullDimensionalBody n) (i : Fin n) :
-    Integrable (fun x => x i) (bodyLaw K) := by
-  apply (integrable_smul_measure (ENNReal.inv_ne_zero.mpr (bodyVolume_ne_top K))
-    (ENNReal.inv_ne_top.mpr (bodyVolume_pos K).ne')).mpr
-  exact ContinuousOn.integrableOn_compact K.body.isCompact
-    (PiLp.continuous_apply 2 (fun _ : Fin n => ℝ) i).continuousOn
+    Integrable (fun x => x i) (bodyLaw K) := bodyLaw_integrable_of_continuous K (by fun_prop)
 
 theorem bodyLaw_integrable_coord_mul {n : ℕ} (K : FullDimensionalBody n) (i j : Fin n) :
-    Integrable (fun x => x i * x j) (bodyLaw K) := by
-  apply (integrable_smul_measure (ENNReal.inv_ne_zero.mpr (bodyVolume_ne_top K))
-    (ENNReal.inv_ne_top.mpr (bodyVolume_pos K).ne')).mpr
-  exact ContinuousOn.integrableOn_compact K.body.isCompact
-    ((PiLp.continuous_apply 2 (fun _ : Fin n => ℝ) i).mul
-      (PiLp.continuous_apply 2 (fun _ : Fin n => ℝ) j)).continuousOn
+    Integrable (fun x => x i * x j) (bodyLaw K) := bodyLaw_integrable_of_continuous K (by fun_prop)
 
 theorem bodyDensity_mul_log {n : ℕ} (K : FullDimensionalBody n) :
     (fun x => bodyDensity K x * Real.log (bodyDensity K x)) =
@@ -113,7 +109,9 @@ theorem bodyDensity_entropy {n : ℕ} (K : FullDimensionalBody n) :
     differentialEntropy (bodyDensity K) =
       Real.log (volume (K.body : Set (EuclideanSpace ℝ (Fin n)))).toReal := by
   have hv : (volume (K.body : Set (EuclideanSpace ℝ (Fin n)))).toReal ≠ 0 :=
-    ne_of_gt (ENNReal.toReal_pos (bodyVolume_pos K).ne' (bodyVolume_ne_top K))
+    ne_of_gt (ENNReal.toReal_pos
+      (Measure.measure_pos_of_nonempty_interior volume K.interior_nonempty).ne'
+      (bodyVolume_ne_top K))
   rw [differentialEntropy, bodyDensity_mul_log, integral_indicator_const _
     K.body.isCompact.measurableSet]
   simp only [smul_eq_mul, Measure.real, ENNReal.toReal_inv, Real.log_inv]
@@ -129,7 +127,9 @@ $\exp\big(\frac{1}{n} \int_{\mathbb{R}^n} f_K(x) \log f_K(x) \, dx\big) (\det C_
 theorem bodyLogConcaveLaw_isotropicConstant {n : ℕ} (K : FullDimensionalBody n) :
     lawIsotropicConstant (bodyLogConcaveLaw K) = bodyIsotropicConstant K := by
   have hv : 0 < (volume (K.body : Set (EuclideanSpace ℝ (Fin n)))).toReal :=
-    ENNReal.toReal_pos (bodyVolume_pos K).ne' (bodyVolume_ne_top K)
+    ENNReal.toReal_pos
+      (Measure.measure_pos_of_nonempty_interior volume K.interior_nonempty).ne'
+      (bodyVolume_ne_top K)
   have hn : (n : ℝ) ≠ 0 := by exact_mod_cast K.dimension_pos.ne'
   have hd : 0 ≤ (covarianceMatrix (bodyLaw K)).det :=
     covarianceMatrix_det_nonneg (bodyLogConcaveLaw K)

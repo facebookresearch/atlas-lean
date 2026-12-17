@@ -110,14 +110,16 @@ private theorem dold_prime_zmod (a : ℕ → ℕ) (m p n : ℕ) (hp : p.Prime)
     have hh := (ZMod.intCast_eq_intCast_iff _ _ p).mpr (by simpa using hc)
     simpa using hh
   simpa only [Nat.cast_mul] using hc'
+/-- Frobenius over `ZMod p` for a prime `p`: `expand p f = f ^ p` for every power series `f`. -/
+private theorem expand_eq_pow_zmod (p : ℕ) (hp : p.Prime) (f : PowerSeries (ZMod p)) :
+    f.expand p hp.ne_zero = f ^ p := by
+  have : Fact p.Prime := ⟨hp⟩
+  simpa only [ZMod.card] using FiniteField.PowerSeries.expand_card f
 private theorem coeff_prime_pow (p : ℕ) (hp : p.Prime)
     (f : PowerSeries (ZMod p)) (n : ℕ) :
     PowerSeries.coeff n (f ^ p) =
       if p ∣ n then PowerSeries.coeff (n / p) f else 0 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have he : f.expand p hp.ne_zero = f ^ p := by
-    simpa only [ZMod.card] using FiniteField.PowerSeries.expand_card f
-  rw [← he, PowerSeries.coeff_expand]
+  rw [← expand_eq_pow_zmod p hp f, PowerSeries.coeff_expand]
 open PowerSeries in
 private theorem schroder_prime_zmod (p : ℕ) (hp : p.Prime) (hp2 : 2 < p) :
     (Nat.largeSchroder p : ZMod p) = 4 := by
@@ -141,13 +143,12 @@ private theorem schroder_prime_zmod (p : ℕ) (hp : p.Prime) (hp2 : 2 < p) :
     rw [← hsq, ← pow_mul, ← pow_mul, ← pow_add, ← pow_succ']
     congr 1
     omega
-  have hex (f : PowerSeries (ZMod p)) : f.expand p hp.ne_zero = f ^ p := by
-    simpa only [ZMod.card] using FiniteField.PowerSeries.expand_card f
   have hHp : H ^ p = 1 - PowerSeries.X ^ p - 2 * F ^ p := by
-    rw [← hex H]
-    simp only [H, map_sub, map_mul, map_ofNat, map_one, PowerSeries.expand_X, hex F]
+    rw [← expand_eq_pow_zmod p hp H]
+    simp only [H, map_sub, map_mul, map_ofNat, map_one, PowerSeries.expand_X,
+      expand_eq_pow_zmod p hp F]
   have hDp : D ^ p = PowerSeries.X ^ (2 * p) - 6 * PowerSeries.X ^ p + 1 := by
-    rw [← hex D]
+    rw [← expand_eq_pow_zmod p hp D]
     simp only [D, map_add, map_sub, map_mul, map_pow, map_ofNat, map_one,
       PowerSeries.expand_X, ← pow_mul, mul_comm p 2]
   have hF : PowerSeries.coeff 1 F = 1 := by simp [F, hs]
@@ -208,10 +209,8 @@ private theorem schroder_prime_zmod (p : ℕ) (hp : p.Prime) (hp2 : 2 < p) :
     PowerSeries.coeff_X_pow_mul'] at hcoef
   simp only [show ¬ 2 * p ≤ p + 1 by omega, ite_false, show p ≤ p + 1 by omega,
     ite_true, Nat.add_sub_cancel_left, hH, hHn, hEn, hE1, hFE] at hcoef
-  have ht : (2 : ZMod p) ≠ 0 := by
-    change ((2 : ℕ) : ZMod p) ≠ 0
-    exact fun h => Nat.not_dvd_of_pos_of_lt (by omega) hp2
-      ((ZMod.natCast_eq_zero_iff 2 p).mp h)
+  have ht : (2 : ZMod p) ≠ 0 :=
+    (ZMod.natCast_eq_zero_iff 2 p).not.mpr (Nat.not_dvd_of_pos_of_lt (by norm_num) hp2)
   apply (mul_left_cancel₀ ht)
   linear_combination -hcoef
 private theorem not_almost_of_prime_residue (a : ℕ → ℕ) (n c : ℕ) (hn : 0 < n)
@@ -221,10 +220,8 @@ private theorem not_almost_of_prime_residue (a : ℕ → ℕ) (n c : ℕ) (hn : 
   rintro ⟨m, hm, h⟩
   obtain ⟨p, hbound, hp⟩ := Nat.exists_infinite_primes (m + c + 3)
   have : Fact p.Prime := ⟨hp⟩
-  have hmz : (m : ZMod p) ≠ 0 := fun hz =>
-    Nat.not_dvd_of_pos_of_lt hm (by omega) ((ZMod.natCast_eq_zero_iff m p).mp hz)
-  have hcz : (c : ZMod p) ≠ 0 := fun hz =>
-    Nat.not_dvd_of_pos_of_lt hc (by omega) ((ZMod.natCast_eq_zero_iff c p).mp hz)
+  have hmz := (ZMod.natCast_eq_zero_iff m p).not.mpr (Nat.not_dvd_of_pos_of_lt hm (by omega))
+  have hcz := (ZMod.natCast_eq_zero_iff c p).not.mpr (Nat.not_dvd_of_pos_of_lt hc (by omega))
   have he := dold_prime_zmod a m p n hp hn h
   rw [hres p hp (by omega), mul_add] at he
   have hz : (m : ZMod p) * (c : ZMod p) = 0 := by linear_combination he

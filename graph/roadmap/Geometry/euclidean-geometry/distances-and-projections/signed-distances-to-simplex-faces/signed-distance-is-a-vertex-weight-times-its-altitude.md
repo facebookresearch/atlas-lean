@@ -1,0 +1,5 @@
+# Signed distance is a vertex weight times its altitude
+
+Let $P$ be an affine space modelled on a real inner product space, with distance $d$ induced by the norm of displacement vectors. Fix an integer $n\ge1$ and an $n$-simplex in $P$ with affinely independent vertices $p_0,\ldots,p_n$. For $0\le i\le n$, let $H_i$ be the affine span of the vertices other than $p_i$, and $h_i$ the orthogonal projection of $p_i$ onto $H_i$. Write $D_i$ for the signed distance from $H_i$ measured towards $p_i$: it takes the component of $x-h_i$ along the unit vector pointing from $h_i$ to $p_i$. Take real weights $w_0,\ldots,w_n$ with $\sum_{j=0}^n w_j=1$ and let $x$ be the corresponding affine combination of the vertices. Then $D_i(x)=w_i\,\|p_i-h_i\|$; the weights need not be nonnegative.
+
+Source: Mathlib, [SignedDist, line 316](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Euclidean/SignedDist.lean#L316 "Affine.Simplex.signedInfDist_affineCombination").

@@ -59,6 +59,35 @@ def Legal (available : S → Set A) : (t : ℕ) → History S A t → Prop
   | 0, _ => True
   | t + 1, h => Legal available t h.1 ∧ h.2.1 ∈ available (last t h.1)
 
+-- Sequences of `t + 1` states and `t` actions read as histories with `t` transitions: the
+-- states `(s₀, …, s_t)` and actions `(a₀, …, a_{t-1})` give `(…((s₀, (a₀, s₁)), (a₁, s₂)) …)`.
+def pathEquiv (S A : Type u) : (t : ℕ) → ((Fin (t + 1) → S) × (Fin t → A)) ≃ History S A t
+  | 0 =>
+    { toFun := fun p => p.1 0
+      invFun := fun s => (fun _ => s, Fin.elim0)
+      left_inv := fun p => Prod.ext (funext fun | ⟨0, _⟩ => rfl) (funext fun i => i.elim0)
+      right_inv := fun _ => rfl }
+  | t + 1 =>
+    { toFun := fun p => (pathEquiv S A t (Fin.init p.1, Fin.init p.2),
+        (p.2 (Fin.last t), p.1 (Fin.last (t + 1))))
+      invFun := fun h => (Fin.snoc ((pathEquiv S A t).symm h.1).1 h.2.2,
+        Fin.snoc ((pathEquiv S A t).symm h.1).2 h.2.1)
+      left_inv := fun p => by simp [Fin.snoc_init_self]
+      right_inv := fun h => by simp [Fin.init_snoc, Fin.snoc_last] }
+
+-- The history of a sequence of `t + 2` states and `t + 1` actions: that of its first `t + 1`
+-- states and `t` actions, then its last action and state.
+theorem pathEquiv_succ (t : ℕ) (p : (Fin (t + 2) → S) × (Fin (t + 1) → A)) :
+    pathEquiv S A (t + 1) p = (pathEquiv S A t (Fin.init p.1, Fin.init p.2),
+      (p.2 (Fin.last t), p.1 (Fin.last (t + 1)))) :=
+  rfl
+
+-- The last state of the history of a sequence is its last state.
+theorem last_pathEquiv : ∀ (t : ℕ) (p : (Fin (t + 1) → S) × (Fin t → A)),
+    last t (pathEquiv S A t p) = p.1 (Fin.last t)
+  | 0, _ => rfl
+  | _ + 1, _ => rfl
+
 end History
 
 /-- A history-dependent randomized policy chooses an action law after every finite history.
@@ -74,6 +103,13 @@ structure HistoryPolicy {S A : Type u} (available : S → Set A) where
 namespace HistoryPolicy
 
 variable {S A : Type u} {available : S → Set A}
+
+/- Every set of available actions is nonempty when a policy exists: the action law at the history
+made of a state `s` is a PMF that gives mass `0` to the actions not available at `s`. -/
+theorem available_nonempty (π : HistoryPolicy available) (s : S) : (available s).Nonempty := by
+  obtain ⟨a, ha⟩ := (π.actionLaw 0 s).support_nonempty
+  exact ⟨a, Classical.by_contradiction fun h ↦
+    (PMF.mem_support_iff _ _).1 ha (π.available_mass 0 s a h)⟩
 
 /-- The alternating policy and transition factors for a finite history, in temporal order. -/
 noncomputable def factors (M : MDP S A ℝ) (π : HistoryPolicy available) :
@@ -137,8 +173,39 @@ private theorem sum_weight (t : ℕ) : ∑ h : History S A t, π.weight M s₀ t
         rw [← Finset.mul_sum, hM.2, mul_one]
       _ = _ := by rw [← Finset.mul_sum, hrow, mul_one]
 
-/-- The finite-history PMF from start `s₀`. The mass is the product of the conditional policy
-and transition probabilities along the history, and zero for a different initial state. -/
+/-- **History-dependent randomized policies and trajectory laws.** Let a finite MDP have states
+$S$, actions $A$ with sets $A(s)$ of available actions and transition probabilities $P$. A history
+of length $t$ is $h_t = (s_0, a_0, \dots, s_t)$ with $a_j \in A(s_j)$. A history-dependent
+randomized policy assigns to every history $h_t$ a probability distribution $\pi(\cdot \mid h_t)$
+on $A(s_t)$. Together with an initial state $s_0$ it determines, for each $t$, a probability mass
+function on histories of length $t$, by the finite product of the policy and transition kernels:
+a history $h_t$ that starts at $s_0$ has mass
+$\prod_{j=0}^{t-1} \pi(a_j \mid h_j) \, P(s_{j+1} \mid s_j, a_j)$, where
+$h_j = (s_0, a_0, \dots, s_j)$, and a history that starts at another state has mass $0$.
+
+In Lean, the MDP is `M : MDP S A ℝ` on finite types `S` and `A`, stochastic
+(`hM : M.Stochastic`: the transition probabilities `M.prob s a s'` are nonnegative and sum to `1`
+over `s'`), and the available actions are `available : S → Set A`. A history with `t`
+transitions is a term of `History S A t`, the nested pairs `(…((s₀, (a₀, s₁)), (a₁, s₂)) …)`, and
+`History.Legal available t h` says that its actions are available. The policy is
+`π : HistoryPolicy available`: its action law `π.actionLaw t h` is a PMF on `A` that gives mass `0`
+to the actions not available at the last state of `h`, and it is given for every history, legal or
+not. `law M hM π s₀ t` is a PMF on all of `History S A t`: the mass of a history is the product
+above, `weight`, or `0` for another initial state (`law_toReal_apply`, `law_toReal_apply_succ`),
+and a history that is not legal has mass `0` (`law_apply_eq_zero_of_not_legal`).
+
+The source has, for an MDP $M = (\mathcal S, \mathcal A, P, r, \gamma, \mu)$, "A transition function
+$P : \mathcal S \times \mathcal A \to \Delta(\mathcal S)$" (Section 1.1, p. 3); it writes the
+history as "$\tau_t := (s_0, a_0, r_0, s_1, \dots, a_{t-1}, r_{t-1}, s_t)$" and states: "a policy is
+a (possibly randomized) mapping $\pi : \mathcal H \to \Delta(\mathcal A)$, where $\mathcal H$ is the
+set of all finite trajectories of the form above (i.e. histories of all lengths that end in a
+state). At time $t$, the action is sampled as $a_t \sim \pi(\cdot \mid \tau_t)$." (Section 1.1.1,
+p. 4). The statement above records no rewards in the histories, where the source's agent "receives
+the immediate reward $r_t = r(s_t, a_t)$" (Section 1.1.1, p. 3), and restricts the actions to the
+sets $A(s)$.
+
+Source: A. Agarwal, K. Brantley, N. Jiang, S. M. Kakade and W. Sun, *Reinforcement Learning:
+Theory and Algorithms*, working draft of June 27, 2026, Sections 1.1 and 1.1.1 (pp. 3–4). -/
 noncomputable def law (t : ℕ) : PMF (History S A t) :=
   PMF.ofFintype (fun h => ENNReal.ofReal (π.weight M s₀ t h)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun h _ => weight_nonneg M π s₀ hM.1 t h),

@@ -40,7 +40,7 @@ private theorem tri_ceil_zero (k : ℕ) (hk : 1 ≤ k) : (0 + k - 1) / k = 0 := 
   rw [h0]
   exact Nat.div_eq_of_lt (by omega)
 
-private theorem S_obtain (a d h k n : ℕ) (c : ℕ → ℕ) (_hsup : ∀ i, k < i → c i = 0)
+private theorem S_obtain (a d h k n : ℕ) (c : ℕ → ℕ)
     (heq : n = ∑ i ∈ Finset.range (k + 1),
       c i * (if i = 0 then a else h * a + i * d)) :
     ∃ u v C : ℕ, n = u * a + v * d ∧ h * C ≤ u ∧ C ≤ v ∧ v ≤ C * k := by
@@ -111,6 +111,17 @@ private theorem S_zero_mem (S : Set ℕ) (a d h k : ℕ)
   refine ⟨fun _ => 0, fun i _ => rfl, ?_⟩
   simp
 
+/-- For `j ≤ k`, the coefficient vector that is `n` at index `j` and `0` elsewhere
+gives the sum `n` times the `j`-th generator, where the generators are `a` for
+index `0` and `h * a + i * d` for `1 ≤ i ≤ k`. -/
+private theorem S_sum_indicator (a d h k j n : ℕ) (hj : j ≤ k) :
+    ∑ i ∈ Finset.range (k + 1),
+        (if i = j then n else 0) * (if i = 0 then a else h * a + i * d)
+      = n * (if j = 0 then a else h * a + j * d) := by
+  have hjmem : j ∈ Finset.range (k + 1) := Finset.mem_range.mpr (by omega)
+  rw [Finset.sum_eq_single_of_mem j hjmem (fun i _ hij => by simp [hij])]
+  simp
+
 private theorem S_gen_mem (S : Set ℕ) (a d h k j : ℕ) (hj : j ≤ k)
     (hS : S = { n | ∃ c : ℕ → ℕ, (∀ i, k < i → c i = 0) ∧
       n = ∑ i ∈ Finset.range (k + 1),
@@ -122,21 +133,7 @@ private theorem S_gen_mem (S : Set ℕ) (a d h k j : ℕ) (hj : j ≤ k)
   · intro i hi
     have hne : i ≠ j := by omega
     simp [hne]
-  · have hjmem : j ∈ Finset.range (k + 1) := Finset.mem_range.mpr (by omega)
-    have hsum : ∑ i ∈ Finset.range (k + 1),
-          (if i = j then 1 else 0) * (if i = 0 then a else h * a + i * d)
-        = (if j = 0 then a else h * a + j * d) := by
-      have hcongr : ∀ i ∈ Finset.range (k + 1),
-            (if i = j then 1 else 0) * (if i = 0 then a else h * a + i * d)
-            = (if i = j then (if i = 0 then a else h * a + i * d) else 0) := by
-        intro i _
-        by_cases hij : i = j
-        · simp [hij]
-        · simp [hij]
-      rw [Finset.sum_congr rfl hcongr]
-      rw [Finset.sum_ite_eq' _ j _]
-      simp [hjmem]
-    exact hsum.symm
+  · rw [S_sum_indicator a d h k j 1 hj, one_mul]
 
 private theorem S_add_mem (S : Set ℕ) (a d h k : ℕ) (m n : ℕ) (hm : m ∈ S) (hn : n ∈ S)
     (hS : S = { n | ∃ c : ℕ → ℕ, (∀ i, k < i → c i = 0) ∧
@@ -169,17 +166,8 @@ private theorem S_ceil_intro (a d h k U V : ℕ) (hk : 1 ≤ k)
     · intro i hi
       have hne : i ≠ 0 := by omega
       simp [hne]
-    · have h0mem : (0 : ℕ) ∈ Finset.range (k + 1) :=
-        Finset.mem_range.mpr (by omega)
-      have hcongr : ∀ i ∈ Finset.range (k + 1),
-            (if i = 0 then U else 0) * (if i = 0 then a else h * a + i * d)
-            = (if i = 0 then U * (if i = 0 then a else h * a + i * d) else 0) := by
-        intro i _
-        by_cases hij : i = 0
-        · simp [hij]
-        · simp [hij]
-      rw [Finset.sum_congr rfl hcongr, Finset.sum_ite_eq' _ 0 _]
-      simp [h0mem]
+    · rw [S_sum_indicator a d h k 0 U (Nat.zero_le k)]
+      simp
   · have hVpos : 1 ≤ V := by omega
     have hkpos : 0 < k := by omega
     have hCe1 : 1 ≤ (V + k - 1) / k := by
@@ -210,54 +198,11 @@ private theorem S_ceil_intro (a d h k U V : ℕ) (hk : 1 ≤ k)
       have hik : i ≠ k := by omega
       have hif : i ≠ f := by omega
       simp [hi0, hik, hif]
-    · have h0mem : (0 : ℕ) ∈ Finset.range (k + 1) :=
-        Finset.mem_range.mpr (by omega)
-      have hkmem : k ∈ Finset.range (k + 1) := Finset.mem_range.mpr (by omega)
-      have hfmem : f ∈ Finset.range (k + 1) :=
-        Finset.mem_range.mpr (by omega)
-      have e0 : ∑ i ∈ Finset.range (k + 1),
-            (if i = 0 then W else 0)
-              * (if i = 0 then a else h * a + i * d)
-          = W * a := by
-        have hcongr : ∀ i ∈ Finset.range (k + 1),
-              (if i = 0 then W else 0)
-                * (if i = 0 then a else h * a + i * d)
-              = (if i = 0 then W * (if i = 0 then a else h * a + i * d) else 0) := by
-          intro i _
-          by_cases hij : i = 0
-          · simp [hij]
-          · simp [hij]
-        rw [Finset.sum_congr rfl hcongr, Finset.sum_ite_eq' _ 0 _]
-        simp [h0mem]
-      have ek : ∑ i ∈ Finset.range (k + 1),
-            (if i = k then m else 0) * (if i = 0 then a else h * a + i * d)
-          = m * (h * a + k * d) := by
-        have hcongr : ∀ i ∈ Finset.range (k + 1),
-              (if i = k then m else 0) * (if i = 0 then a else h * a + i * d)
-              = (if i = k then m * (if i = 0 then a else h * a + i * d) else 0) := by
-          intro i _
-          by_cases hij : i = k
-          · simp [hij]
-          · simp [hij]
-        rw [Finset.sum_congr rfl hcongr, Finset.sum_ite_eq' _ k _]
-        have hk0 : k ≠ 0 := by omega
-        simp [hkmem, hk0]
-      have ef : ∑ i ∈ Finset.range (k + 1),
-            (if i = f then 1 else 0)
-              * (if i = 0 then a else h * a + i * d)
-          = 1 * (h * a + f * d) := by
-        have hcongr : ∀ i ∈ Finset.range (k + 1),
-              (if i = f then 1 else 0)
-                * (if i = 0 then a else h * a + i * d)
-              = (if i = f then 1
-                  * (if i = 0 then a else h * a + i * d) else 0) := by
-          intro i _
-          by_cases hij : i = f
-          · simp [hij]
-          · simp [hij]
-        rw [Finset.sum_congr rfl hcongr, Finset.sum_ite_eq' _ f _]
-        have hf0 : f ≠ 0 := by omega
-        simp [hfmem, hf0]
+    · have hk0 : k ≠ 0 := by omega
+      have hf0 : f ≠ 0 := by omega
+      have e0 := S_sum_indicator a d h k 0 W (Nat.zero_le k)
+      have ek := S_sum_indicator a d h k k m le_rfl
+      have ef := S_sum_indicator a d h k f 1 hfk
       have hsplit : ∑ i ∈ Finset.range (k + 1),
             (((if i = 0 then W else 0)
               + (if i = k then m else 0) + (if i = f then 1 else 0))
@@ -274,12 +219,13 @@ private theorem S_ceil_intro (a d h k U V : ℕ) (hk : 1 ≤ k)
         apply Finset.sum_congr rfl
         intro i _
         ring
-      rw [hsplit, e0, ek, ef, hW, ← hfm]
+      rw [hsplit, e0, ek, ef, ite_eq_left rfl, ite_eq_right hk0, ite_eq_right hf0,
+        hW, ← hfm]
       ring
 
 private theorem S_mod_bound (a d h k U V u v C : ℕ) (ha : 0 < a) (hk : 0 < k)
     (hgcd : Nat.gcd a d = 1)
-    (hCu : h * C ≤ u) (_hCv : C ≤ v) (hvk : v ≤ C * k)
+    (hCu : h * C ≤ u) (hvk : v ≤ C * k)
     (hVlt : V < a)
     (heq : U * a + V * d = u * a + v * d) :
     h * ((V + k - 1) / k) ≤ U := by
@@ -331,14 +277,14 @@ private theorem S_mod_bound (a d h k U V u v C : ℕ) (ha : 0 < a) (hk : 0 < k)
   _ ≤ u + t * d := Nat.add_le_add_right hCu _
   _ = U := hU.symm
 
-private theorem tri_div_sub (x k q r : ℕ) (_hk : 0 < k) (_hr1 : 1 ≤ r) (hrk : r ≤ k)
+private theorem tri_div_sub (x k q r : ℕ) (hrk : r ≤ k)
     (hlo : q * k + 1 ≤ x) (hhi : x ≤ q * k + r) : (x - 1) / k = q := by
   apply Nat.div_eq_of_lt_le
   · omega
   · have h1 : (q + 1) * k = q * k + k := by ring
     omega
 
-private theorem tri_div_add (x k q r : ℕ) (_hk : 0 < k) (_hr1 : 1 ≤ r) (hrk : r ≤ k)
+private theorem tri_div_add (x k q r : ℕ) (_hk : 0 < k) (hrk : r ≤ k)
     (hlo : q * k + 1 ≤ x) (hhi : x ≤ q * k + r) : (x + k - 1) / k = q + 1 := by
   apply Nat.div_eq_of_lt_le
   · have h1 : (q + 1) * k = q * k + k := by ring
@@ -409,7 +355,7 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
     have hyaS : y + a ∈ S := hyadd a haS hane
     rw [hS] at hyaS
     obtain ⟨c, hcsup, hceq⟩ := hyaS
-    obtain ⟨u, v, C, huv, hCu0, hCv0, hvk0⟩ := S_obtain a d h k (y + a) c hcsup hceq
+    obtain ⟨u, v, C, huv, hCu0, hCv0, hvk0⟩ := S_obtain a d h k (y + a) c hceq
     have hu1 : 1 ≤ u := by
       by_contra hcon
       push Not at hcon
@@ -453,7 +399,7 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
       rw [h1, huv]
     have hbound2 : h * ((v % a + k - 1) / k) ≤ u' + (v / a) * d + 1 :=
       S_mod_bound a d h k (u' + (v / a) * d + 1) (v % a) (u' + 1) v C
-        ha hk hgcd (by omega) hCv0 hvk0 hV0lt hyaeq
+        ha hk hgcd (by omega) hvk0 hV0lt hyaeq
     have hHeq : h * ((v % a + k - 1) / k) = u' + (v / a) * d + 1 := by omega
     have hVpos : 1 ≤ v % a := by
       by_contra hcon
@@ -483,11 +429,11 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
       rw [hS] at hyjS
       obtain ⟨cc, hccsup, hcceq⟩ := hyjS
       obtain ⟨uu, vv, CC, huveq, hCCu, hCCv, hvvk⟩ :=
-        S_obtain a d h k _ cc hccsup hcceq
+        S_obtain a d h k _ cc hcceq
       have heq2 : (u' + (v / a) * d + (if j = 0 then 1 else h)) * a
           + (v % a + j) * d = uu * a + vv * d := hval.symm.trans huveq
       have hle2 := S_mod_bound a d h k _ _ _ _ _ ha hk hgcd
-        hCCu hCCv hvvk hlt heq2
+        hCCu hvvk hlt heq2
       have hhle : (if j = 0 then 1 else h) ≤ h := by
         by_cases hj0 : j = 0
         · simp only [hj0, ite_true]
@@ -539,10 +485,10 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
       omega
     have hVhi : v % a ≤ q * k + r := by omega
     have hWe : (v % a + k - 1) / k = q + 1 :=
-      tri_div_add _ _ _ _ hk hr1 hrk hVlo hVhi
+      tri_div_add _ _ _ _ hk hrk hVlo hVhi
     rw [hWe] at hHeq
     refine ⟨v % a, by omega, by omega, ?_⟩
-    have hdivq : (v % a - 1) / k = q := tri_div_sub _ _ _ _ hk hr1 hrk hVlo hVhi
+    have hdivq : (v % a - 1) / k = q := tri_div_sub _ _ _ _ hrk hVlo hVhi
     have e2 : u' + (v / a) * d + 1 = h * (q + 1) := hHeq.symm
     have hplus : y + a
         = (h * a * q + (h - 1) * a + d * (v % a)) + a := by
@@ -571,9 +517,9 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
     have hxa : x < a := by omega
     have hxlo : q * k + 1 ≤ x := by omega
     have hxhi : x ≤ q * k + r := by omega
-    have hdivq : (x - 1) / k = q := tri_div_sub x k q r hk hr1 hrk hxlo hxhi
+    have hdivq : (x - 1) / k = q := tri_div_sub x k q r hrk hxlo hxhi
     have hdivq1 : (x + k - 1) / k = q + 1 :=
-      tri_div_add x k q r hk hr1 hrk hxlo hxhi
+      tri_div_add x k q r hk hrk hxlo hxhi
     have ehq : h * q * a = h * a * q := by ring
     have hyUV : h * a * ((x - 1) / k) + (h - 1) * a + d * x
         = (h * q + (h - 1)) * a + x * d := by
@@ -715,12 +661,12 @@ theorem tripathi_pseudo_frobenius_arithmetic_progression_general
     · intro hyS
       rw [hS] at hyS
       obtain ⟨c, hcsup, hceq⟩ := hyS
-      obtain ⟨u, v, C, hueq, hCu, hCv, hvk⟩ := S_obtain _ _ _ _ _ c hcsup hceq
+      obtain ⟨u, v, C, hueq, hCu, hCv, hvk⟩ := S_obtain _ _ _ _ _ c hceq
       have heq2 : (h * q + (h - 1)) * a + x * d = u * a + v * d := by
         rw [← hyUV]
         exact hueq
       have hle2 := S_mod_bound a d h k _ _ _ _ _ ha hk hgcd
-        hCu hCv hvk hxa heq2
+        hCu hvk hxa heq2
       rw [hdivq1] at hle2
       have hexpand : h * (q + 1) = h * q + h := by ring
       omega

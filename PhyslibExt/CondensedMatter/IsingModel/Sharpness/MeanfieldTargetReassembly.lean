@@ -105,7 +105,7 @@ lemma mtr_crossing_compl_eq_sum_surfaces (p : Sym2 W -> Real)
         probV p (mpiSurfaceEvent H B S) := by
   rw [← mtr_probV_compl p (mpiCrossingEvent H o B), mtr_probV_eq_wprob]
   exact mpi_wprob_crossing_compl_eq_sum_surfaces H
-    (mtrLaw p) (mtrLaw_sum_one p) o B
+    (mtrLaw p) o B
 
 omit [DecidableRel H.Adj] in
 lemma mtr_probV_eq_sum_inter_surfaces (p : Sym2 W -> Real)

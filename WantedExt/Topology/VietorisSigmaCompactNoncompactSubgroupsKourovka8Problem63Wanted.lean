@@ -20,6 +20,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Subgroup.Defs
 public import Mathlib.Topology.Algebra.Group.Defs
 public import Mathlib.Topology.Separation.Hausdorff
+public import MathlibExt.Topology.VietorisSigmaCompactNoncompactSubgroupsKourovka8Problem63
 
 @[expose] public section
 
@@ -28,7 +29,8 @@ namespace MathlibExt.Topology.VietorisSigmaCompactNoncompactSubgroupsKourovka8Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.63 (I. V.
-Protasov). UnsolvedMath record UM-00700512 (`KOU-8.63`), dataset ulamai/UnsolvedMath v1.8.0.
+Protasov). UnsolvedMath record UM-00700512 (`KOU-8.63`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `G` is a Hausdorff locally compact topological group. The `E`-topology on the closed subgroups is
 the Vietoris topology, with subbase `{H | H ⊆ U}` and `{H | H ∩ U ≠ ∅}`, `U` open (Protasov writes
@@ -42,14 +44,6 @@ for 9.46, which it poses for the `E`-topology). The Chabauty reading is excluded
 of a locally compact group is always compact (survey §1.1), so the hypothesis would always hold and
 `ℝ`, with uncountably many closed non-compact subgroups `aℤ`, would refute the statement.
 -/
-
-/-- The `E`-topology (Vietoris topology) on the closed subgroups of `G`, with subbasic open sets
-`{H | H ⊆ U}` and `{H | H ∩ U ≠ ∅}` for open `U`. -/
-abbrev vietorisTopology (G : Type) [TopologicalSpace G] [Group G] :
-    TopologicalSpace {H : Subgroup G // IsClosed (H : Set G)} :=
-  TopologicalSpace.generateFrom
-    ({S | ∃ U : Set G, IsOpen U ∧ S = {H | (H.1 : Set G) ⊆ U}} ∪
-      {S | ∃ U : Set G, IsOpen U ∧ S = {H | ((H.1 : Set G) ∩ U).Nonempty}})
 
 /-- Kourovka 8.63 (I. V. Protasov): if the space of closed subgroups of a locally compact group `G`
 is `σ`-compact in the `E`-topology, then `G` has at most countably many closed non-compact

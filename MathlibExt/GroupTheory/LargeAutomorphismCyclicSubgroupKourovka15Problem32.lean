@@ -31,7 +31,7 @@ from the centralizer of a characteristic cyclic subgroup.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 15.32 (Ya. G. Berkovich). UnsolvedMath
-record UM-00701120 (`KOU-15.32`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-00701120 (`KOU-15.32`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The function is replaced by the explicit threshold `f(k) = 64k + 2` of the resolution, which does
 not depend on `p` and implies the existential reading. `m - k` is natural subtraction, harmless
@@ -125,7 +125,7 @@ private def elementaryAutEnd {p : ℕ} {G : Type*} [CommGroup G]
   map_one' := LinearMap.ext fun _ => rfl
   map_mul' _ _ := LinearMap.ext fun _ => rfl
 
-private theorem elementary_aut_bound_aux {G : Type*} [CommGroup G] [Finite G]
+private theorem elementary_aut_bound_aux {G : Type*} [CommGroup G]
     [Nontrivial G] {p d a b : ℕ} [Fact p.Prime] [Module (ZMod p) (Additive G)]
     [Module.Finite (ZMod p) (Additive G)] (hcard : Nat.card G = p ^ d)
     (f : MulAut G) (hf : f ^ p ^ a = 1) (hbd : d ≤ p ^ b) : f ^ p ^ b = 1 := by
@@ -151,7 +151,7 @@ private theorem elementary_aut_bound {G : Type*} [CommGroup G] [Finite G]
   · exact DFunLike.ext _ _ fun _ => Subsingleton.elim _ _
   let addModule : Module (ZMod p) (Additive G) := AddCommGroup.zmodModule hexp
   have finiteModule : Module.Finite (ZMod p) (Additive G) := Module.Finite.of_finite
-  exact @elementary_aut_bound_aux G _ _ hG p d a b _ addModule finiteModule hcard f hf hbd
+  exact @elementary_aut_bound_aux G _ hG p d a b _ addModule finiteModule hcard f hf hbd
 
 private def affinePerm {G : Type*} [Group G] (f : MulAut G) (c : G) : Perm G :=
   Equiv.mulLeft c * MulAut.toPerm G f
@@ -200,7 +200,7 @@ private theorem perm_bound {X : Type*} [Finite X] {p a t : ℕ}
   rw [Nat.card_eq_fintype_card] at hsize
   exact perm_bound_by_support hp s hs (s.sum_cycleType_le.trans_lt hsize)
 
-private theorem affine_pow_frattini {G : Type*} [Group G] [Finite G] {p : ℕ}
+private theorem affine_pow_frattini {G : Type*} [Group G] {p : ℕ}
     (c x : G) {f : MulAut G} (hf : quotientAut (frattini G) f = 1)
     (hc : c ^ p ∈ frattini G) :
     x⁻¹ * (affinePerm f c ^ p) x ∈ frattini G := by
@@ -378,12 +378,12 @@ private theorem cyclic_affine_translation_bound {A : Type*} [Group A] [Finite A]
     rw [pow_succ', pow_mul, affine_pow_eq f x p]
     exact ih hf' hy
 
-private theorem cyclic_aut_comm {A : Type*} [Group A] [Finite A] [IsCyclic A]
+private theorem cyclic_aut_comm {A : Type*} [Group A] [IsCyclic A]
     (f g : MulAut A) : f * g = g * f := by
   apply (IsCyclic.mulAutMulEquiv A).injective
   simp only [map_mul, mul_comm]
 
-private theorem conj_cyclic_invariant {G : Type*} [Group G] [Finite G]
+private theorem conj_cyclic_invariant {G : Type*} [Group G]
     (A : Subgroup G) [A.Characteristic] [IsCyclic A] (f : MulAut G) (x : G) :
     (MulAut.conjNormal (H := A)) (f x) = MulAut.conjNormal x := by
   let F := MulAut.characteristic A f
@@ -563,7 +563,7 @@ private theorem aut_order_ne_group_card {G : Type*} [Group G] [Finite G]
   have hle := (prime_pow_eq_one_iff hp hord).mp hpred
   omega
 
-private theorem exists_cyclic_of_order {G : Type*} [Group G] [Finite G] {p k m : ℕ}
+private theorem exists_cyclic_of_order {G : Type*} [Group G] {p k m : ℕ}
     (hp : p.Prime) (hkm : k ≤ m) (hG : Nat.card G = p ^ m)
     {x : G} (hx : orderOf x = p ^ (m - k)) :
     ∃ C : Subgroup G, IsCyclic C ∧ C.index = p ^ k := by
@@ -623,8 +623,8 @@ private theorem exists_cyclic_of_large_aut {G : Type*} [Group G] [Finite G]
     Nat.pow_div (Nat.sub_le _ _) hp.pos, Nat.sub_sub_self hae]
 
 /--
-**Large automorphisms of p-groups force cyclic subgroups of given index.** For every prime $p$ and
-all natural numbers $k$ and $m$ with $m \ge 64k + 2$, if a finite group $G$ of order $p^m$ has an
+**Kourovka Problem 15.32 with threshold $64k + 2$, as a statement.** For every prime $p$ and all
+natural numbers $k$ and $m$ with $m \ge 64k + 2$, if a finite group $G$ of order $p^m$ has an
 automorphism of order $p^{m-k}$, then $G$ has a cyclic subgroup of index $p^k$.
 
 Resolved true: Jayadevan proved this with the threshold $f(k) = 64k + 2$; the Kourovka Notebook

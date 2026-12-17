@@ -227,6 +227,89 @@ public theorem speedDensityFrom_dominance (c h θ₁ θ₂ c0 y : ℝ)
   field_simp [hy0, hy1, hpy.ne', hpy1.ne', hpc.ne', hpc1.ne',
     (Real.exp_pos _).ne']
 
+/-- Vanishing boundary flux at an endpoint, approached from inside `(0, 1)`: for
+the mutation-dominance coefficient pair with basepoint `c0 ∈ (0, 1)`, nonnegative
+mutation rates `θ₁`, `θ₂`, a test function `f` that is `C²` on `[0, 1]`, and a point
+`x ∈ [0, 1]` with `x ^ θ₁ * (1 - x) ^ θ₂ = 0`, the flux
+`deriv f y / scaleDensityFrom …` tends to `0` as `y` tends to `x` within
+`(0, 1)`. -/
+private theorem tendsto_deriv_div_scaleDensityFrom_dominance_nhdsWithin_Ioo
+    (c h θ₁ θ₂ c0 x : ℝ) (f : ℝ → ℝ)
+    (hc0 : c0 ∈ Ioo (0 : ℝ) 1) (hθ₁ : 0 ≤ θ₁) (hθ₂ : 0 ≤ θ₂)
+    (hf : ContDiffOn ℝ 2 f (Icc 0 1)) (hx : x ∈ Icc (0 : ℝ) 1)
+    (hx0 : x ^ θ₁ * (1 - x) ^ θ₂ = 0) :
+    Tendsto (fun y => deriv f y /
+      scaleDensityFrom (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + dominanceDrift c h x)
+        (fun x => x * (1 - x)) c0 y) (𝓝[Ioo 0 1] x) (𝓝 0) := by
+  have hC0 : 0 < c0 ^ θ₁ * (1 - c0) ^ θ₂ *
+      Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2) :=
+    mul_pos (mul_pos (Real.rpow_pos_of_pos hc0.1 θ₁)
+      (Real.rpow_pos_of_pos (sub_pos.mpr hc0.2) θ₂)) (Real.exp_pos _)
+  have hIoo : ∀ᶠ y in 𝓝[Ioo 0 1] x, y ∈ Ioo (0 : ℝ) 1 := self_mem_nhdsWithin
+  have hcongr : (fun y => deriv f y / scaleDensityFrom
+        (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + dominanceDrift c h x)
+        (fun x => x * (1 - x)) c0 y)
+      =ᶠ[𝓝[Ioo 0 1] x]
+      (fun y => deriv f y * ((c0 ^ θ₁ * (1 - c0) ^ θ₂ *
+        Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹ *
+        (Real.exp (4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2) *
+          (y ^ θ₁ * (1 - y) ^ θ₂)))) := by
+    filter_upwards [hIoo] with y hy
+    have hS := scaleDensityFrom_dominance c h θ₁ θ₂ c0 y hc0 hy
+    have hpy : y ^ θ₁ ≠ 0 := (Real.rpow_pos_of_pos hy.1 θ₁).ne'
+    have hpy1 : (1 - y) ^ θ₂ ≠ 0 :=
+      (Real.rpow_pos_of_pos (sub_pos.mpr hy.2) θ₂).ne'
+    rw [hS]
+    simp only [mutationScaleDensity]
+    rw [Real.rpow_neg hy.1.le θ₁,
+      Real.rpow_neg (sub_nonneg.mpr hy.2.le) θ₂, Real.exp_neg]
+    field_simp [hC0.ne', hpy, hpy1, (Real.exp_pos _).ne']
+  have hDW : ContinuousOn (derivWithin f (Icc (0 : ℝ) 1))
+      (Icc (0 : ℝ) 1) :=
+    hf.continuousOn_derivWithin uniqueDiffOn_Icc_zero_one (by decide)
+  have hTderiv : Tendsto (deriv f) (𝓝[Ioo 0 1] x)
+      (𝓝 (derivWithin f (Icc (0 : ℝ) 1) x)) := by
+    have hT : Tendsto (derivWithin f (Icc (0 : ℝ) 1)) (𝓝[Ioo 0 1] x)
+        (𝓝 (derivWithin f (Icc (0 : ℝ) 1) x)) :=
+      (hDW.continuousWithinAt hx).tendsto.mono_left
+        (nhdsWithin_mono x Ioo_subset_Icc_self)
+    have hagr : derivWithin f (Icc (0 : ℝ) 1) =ᶠ[𝓝[Ioo 0 1] x] deriv f := by
+      filter_upwards [hIoo] with y hy
+      exact derivWithin_of_mem_nhds (Icc_mem_nhds hy.1 hy.2)
+    exact Filter.Tendsto.congr' hagr hT
+  have hTrpow : Tendsto (fun y : ℝ => y ^ θ₁) (𝓝[Ioo 0 1] x) (𝓝 (x ^ θ₁)) :=
+    ((Real.continuous_rpow_const hθ₁).tendsto x).mono_left nhdsWithin_le_nhds
+  have hTrpow1 : Tendsto (fun y : ℝ => (1 - y) ^ θ₂) (𝓝[Ioo 0 1] x)
+      (𝓝 ((1 - x) ^ θ₂)) :=
+    (((Real.continuous_rpow_const hθ₂).comp
+      (continuous_const.sub continuous_id)).tendsto x).mono_left nhdsWithin_le_nhds
+  have hTexp : Tendsto
+      (fun y : ℝ => Real.exp (4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2))
+      (𝓝[Ioo 0 1] x)
+      (𝓝 (Real.exp (4 * c * h * x + 2 * c * (1 - 2 * h) * x ^ 2))) := by
+    have h1c : Continuous (fun y : ℝ => 4 * c * h * y) :=
+      continuous_id.const_mul (4 * c * h)
+    have h2c : Continuous (fun y : ℝ => 2 * c * (1 - 2 * h) * y ^ 2) :=
+      (continuous_id.pow 2).const_mul (2 * c * (1 - 2 * h))
+    have hpoly : Continuous
+        (fun y : ℝ => 4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2) :=
+      h1c.add h2c
+    exact ((Real.continuous_exp.comp hpoly).tendsto x).mono_left
+      nhdsWithin_le_nhds
+  have hB : Tendsto (fun _ : ℝ => (c0 ^ θ₁ * (1 - c0) ^ θ₂ *
+      Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹)
+      (𝓝[Ioo 0 1] x)
+      (𝓝 ((c0 ^ θ₁ * (1 - c0) ^ θ₂ *
+        Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹)) :=
+    tendsto_const_nhds
+  have hFinal : Tendsto (fun y => deriv f y * ((c0 ^ θ₁ * (1 - c0) ^ θ₂ *
+      Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹ *
+      (Real.exp (4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2) *
+        (y ^ θ₁ * (1 - y) ^ θ₂)))) (𝓝[Ioo 0 1] x) (𝓝 0) := by
+    have hmul := hTderiv.mul (hB.mul (hTexp.mul (hTrpow.mul hTrpow1)))
+    rwa [hx0, mul_zero, mul_zero, mul_zero] at hmul
+  exact Filter.Tendsto.congr' hcongr.symm hFinal
+
 /-- Vanishing boundary flux at `0` for the mutation-dominance coefficient pair with
 basepoint `c0`: under positive mutation rates the flux
 `deriv f y / scaleDensityFrom …` tends to `0` as `y` tends to `0` from the right.
@@ -240,106 +323,10 @@ public theorem tendsto_deriv_div_scaleDensityFrom_dominance_zero
     Tendsto (fun y => deriv f y /
       scaleDensityFrom (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + dominanceDrift c h x)
         (fun x => x * (1 - x)) c0 y) (𝓝[>] 0) (𝓝 0) := by
-  have hC0 : 0 < c0 ^ θ₁ * (1 - c0) ^ θ₂ *
-      Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2) :=
-    mul_pos (mul_pos (Real.rpow_pos_of_pos hc0.1 θ₁)
-      (Real.rpow_pos_of_pos (sub_pos.mpr hc0.2) θ₂)) (Real.exp_pos _)
-  have hIoo : ∀ᶠ y in 𝓝[>] (0 : ℝ), y ∈ Ioo (0 : ℝ) 1 := by
-    have h1 : ∀ᶠ y in 𝓝[>] (0 : ℝ), y ∈ Set.Ioi 0 := self_mem_nhdsWithin
-    have h2 : ∀ᶠ y in 𝓝[>] (0 : ℝ), y ∈ Set.Iio 1 :=
-      Filter.Eventually.filter_mono nhdsWithin_le_nhds
-        (eventually_of_mem (Iio_mem_nhds zero_lt_one) (fun y hy => hy))
-    filter_upwards [h1, h2] with y hy0 hy1
-    exact ⟨hy0, hy1⟩
-  have hcongr : (fun y => deriv f y / scaleDensityFrom
-        (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + dominanceDrift c h x)
-        (fun x => x * (1 - x)) c0 y)
-      =ᶠ[𝓝[>] (0 : ℝ)]
-      (fun y => deriv f y * ((c0 ^ θ₁ * (1 - c0) ^ θ₂ *
-        Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹ *
-        (Real.exp (4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2) *
-          (y ^ θ₁ * (1 - y) ^ θ₂)))) := by
-    filter_upwards [hIoo] with y hy
-    have hS := scaleDensityFrom_dominance c h θ₁ θ₂ c0 y hc0 hy
-    have hpy : y ^ θ₁ ≠ 0 := (Real.rpow_pos_of_pos hy.1 θ₁).ne'
-    have hpy1 : (1 - y) ^ θ₂ ≠ 0 :=
-      (Real.rpow_pos_of_pos (sub_pos.mpr hy.2) θ₂).ne'
-    rw [hS]
-    simp only [mutationScaleDensity]
-    rw [Real.rpow_neg hy.1.le θ₁,
-      Real.rpow_neg (sub_nonneg.mpr hy.2.le) θ₂, Real.exp_neg]
-    field_simp [hC0.ne', hpy, hpy1, (Real.exp_pos _).ne']
-  have hDW : ContinuousOn (derivWithin f (Icc (0 : ℝ) 1))
-      (Icc (0 : ℝ) 1) :=
-    hf.continuousOn_derivWithin uniqueDiffOn_Icc_zero_one (by decide)
-  have hle : 𝓝[>] (0 : ℝ) ≤ 𝓝[Icc (0 : ℝ) 1] 0 := by
-    have hIooEq : Set.Ioo (0 : ℝ) 1 = Set.Ioi 0 ∩ Set.Iio 1 := by
-      ext y
-      simp only [Set.mem_Ioo, Set.mem_inter_iff, Set.mem_Ioi, Set.mem_Iio]
-    have hmem : Set.Iio (1 : ℝ) ∈ 𝓝[>] (0 : ℝ) :=
-      mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds zero_lt_one)
-    have heq : 𝓝[Set.Ioo (0 : ℝ) 1] (0 : ℝ) = 𝓝[>] (0 : ℝ) := by
-      rw [hIooEq, Set.inter_comm]
-      exact nhdsWithin_inter_of_mem hmem
-    rw [← heq]
-    exact nhdsWithin_mono 0 Set.Ioo_subset_Icc_self
-  have hTderiv : Tendsto (deriv f) (𝓝[>] (0 : ℝ))
-      (𝓝 (derivWithin f (Icc (0 : ℝ) 1) 0)) := by
-    have hCWA : ContinuousWithinAt (derivWithin f (Icc (0 : ℝ) 1))
-        (Icc (0 : ℝ) 1) 0 :=
-      hDW.continuousWithinAt (left_mem_Icc.mpr zero_le_one)
-    have hT0 : Tendsto (derivWithin f (Icc (0 : ℝ) 1))
-        (𝓝[Icc (0 : ℝ) 1] 0) (𝓝 (derivWithin f (Icc (0 : ℝ) 1) 0)) := hCWA
-    have hT : Tendsto (derivWithin f (Icc (0 : ℝ) 1)) (𝓝[>] (0 : ℝ))
-        (𝓝 (derivWithin f (Icc (0 : ℝ) 1) 0)) := hT0.mono_left hle
-    have hagr : derivWithin f (Icc (0 : ℝ) 1) =ᶠ[𝓝[>] (0 : ℝ)] deriv f := by
-      filter_upwards [hIoo] with y hy
-      exact derivWithin_of_mem_nhds (Icc_mem_nhds hy.1 hy.2)
-    exact Filter.Tendsto.congr' hagr hT
-  have hTrpow : Tendsto (fun y : ℝ => y ^ θ₁) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    have h0 : Tendsto (fun y : ℝ => y ^ θ₁) (𝓝 0) (𝓝 ((0 : ℝ) ^ θ₁)) :=
-      Real.continuousAt_rpow_const 0 θ₁ (Or.inr hθ₁.le)
-    have h : Tendsto (fun y : ℝ => y ^ θ₁) (𝓝[>] (0 : ℝ))
-        (𝓝 ((0 : ℝ) ^ θ₁)) :=
-      h0.mono_left nhdsWithin_le_nhds
-    simpa only [Real.zero_rpow hθ₁.ne'] using h
-  have hTrpow1 : Tendsto (fun y : ℝ => (1 - y) ^ θ₂) (𝓝[>] (0 : ℝ))
-      (𝓝 1) := by
-    have hcont : ContinuousAt (fun y : ℝ => (1 - y) ^ θ₂) 0 :=
-      (continuousAt_const.sub continuousAt_id).rpow_const
-        (Or.inr hθ₂.le)
-    have h0 : Tendsto (fun y : ℝ => (1 - y) ^ θ₂) (𝓝 0)
-        (𝓝 (((1 : ℝ) - 0) ^ θ₂)) := hcont
-    have h1 : ((1 : ℝ) - 0) ^ θ₂ = 1 := by
-      rw [sub_zero, Real.one_rpow]
-    rw [h1] at h0
-    exact h0.mono_left nhdsWithin_le_nhds
-  have hTexp : Tendsto
-      (fun y : ℝ => Real.exp (4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2))
-      (𝓝[>] (0 : ℝ))
-      (𝓝 (Real.exp (4 * c * h * 0 + 2 * c * (1 - 2 * h) * 0 ^ 2))) := by
-    have h1c : Continuous (fun y : ℝ => 4 * c * h * y) :=
-      continuous_id.const_mul (4 * c * h)
-    have h2c : Continuous (fun y : ℝ => 2 * c * (1 - 2 * h) * y ^ 2) :=
-      (continuous_id.pow 2).const_mul (2 * c * (1 - 2 * h))
-    have hpoly : Continuous
-        (fun y : ℝ => 4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2) :=
-      h1c.add h2c
-    exact ((Real.continuous_exp.comp hpoly).tendsto 0).mono_left
-      nhdsWithin_le_nhds
-  have hB : Tendsto (fun _ : ℝ => (c0 ^ θ₁ * (1 - c0) ^ θ₂ *
-      Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹)
-      (𝓝[>] (0 : ℝ))
-      (𝓝 ((c0 ^ θ₁ * (1 - c0) ^ θ₂ *
-        Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹)) :=
-    tendsto_const_nhds
-  have hFinal : Tendsto (fun y => deriv f y * ((c0 ^ θ₁ * (1 - c0) ^ θ₂ *
-      Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹ *
-      (Real.exp (4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2) *
-        (y ^ θ₁ * (1 - y) ^ θ₂)))) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    have hmul := hTderiv.mul (hB.mul (hTexp.mul (hTrpow.mul hTrpow1)))
-    simpa using hmul
-  exact Filter.Tendsto.congr' hcongr.symm hFinal
+  rw [← nhdsWithin_Ioo_eq_nhdsGT zero_lt_one]
+  exact tendsto_deriv_div_scaleDensityFrom_dominance_nhdsWithin_Ioo c h θ₁ θ₂ c0 0 f
+    hc0 hθ₁.le hθ₂.le hf (left_mem_Icc.mpr zero_le_one)
+    (by rw [Real.zero_rpow hθ₁.ne', zero_mul])
 
 private theorem tendsto_deriv_div_scaleDensityFrom_dominance_one_zero
     (c h θ₁ θ₂ c0 : ℝ) (f : ℝ → ℝ)
@@ -348,108 +335,10 @@ private theorem tendsto_deriv_div_scaleDensityFrom_dominance_one_zero
     Tendsto (fun y => deriv f y /
       scaleDensityFrom (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + dominanceDrift c h x)
         (fun x => x * (1 - x)) c0 y) (𝓝[<] 1) (𝓝 0) := by
-  have hC0 : 0 < c0 ^ θ₁ * (1 - c0) ^ θ₂ *
-      Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2) :=
-    mul_pos (mul_pos (Real.rpow_pos_of_pos hc0.1 θ₁)
-      (Real.rpow_pos_of_pos (sub_pos.mpr hc0.2) θ₂)) (Real.exp_pos _)
-  have hIoo : ∀ᶠ y in 𝓝[<] (1 : ℝ), y ∈ Ioo (0 : ℝ) 1 := by
-    have h1 : ∀ᶠ y in 𝓝[<] (1 : ℝ), y ∈ Set.Iio 1 := self_mem_nhdsWithin
-    have h2 : ∀ᶠ y in 𝓝[<] (1 : ℝ), y ∈ Set.Ioi 0 :=
-      Filter.Eventually.filter_mono nhdsWithin_le_nhds
-        (eventually_of_mem (Ioi_mem_nhds zero_lt_one) (fun y hy => hy))
-    filter_upwards [h2, h1] with y hy0 hy1
-    exact ⟨hy0, hy1⟩
-  have hcongr : (fun y => deriv f y / scaleDensityFrom
-        (fun x => (θ₁ * (1 - x) - θ₂ * x) / 2 + dominanceDrift c h x)
-        (fun x => x * (1 - x)) c0 y)
-      =ᶠ[𝓝[<] (1 : ℝ)]
-      (fun y => deriv f y * ((c0 ^ θ₁ * (1 - c0) ^ θ₂ *
-        Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹ *
-        (Real.exp (4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2) *
-          (y ^ θ₁ * (1 - y) ^ θ₂)))) := by
-    filter_upwards [hIoo] with y hy
-    have hS := scaleDensityFrom_dominance c h θ₁ θ₂ c0 y hc0 hy
-    have hpy : y ^ θ₁ ≠ 0 := (Real.rpow_pos_of_pos hy.1 θ₁).ne'
-    have hpy1 : (1 - y) ^ θ₂ ≠ 0 :=
-      (Real.rpow_pos_of_pos (sub_pos.mpr hy.2) θ₂).ne'
-    rw [hS]
-    simp only [mutationScaleDensity]
-    rw [Real.rpow_neg hy.1.le θ₁,
-      Real.rpow_neg (sub_nonneg.mpr hy.2.le) θ₂, Real.exp_neg]
-    field_simp [hC0.ne', hpy, hpy1, (Real.exp_pos _).ne']
-  have hDW : ContinuousOn (derivWithin f (Icc (0 : ℝ) 1))
-      (Icc (0 : ℝ) 1) :=
-    hf.continuousOn_derivWithin uniqueDiffOn_Icc_zero_one (by decide)
-  have hle : 𝓝[<] (1 : ℝ) ≤ 𝓝[Icc (0 : ℝ) 1] 1 := by
-    have hIooEq : Set.Ioo (0 : ℝ) 1 = Set.Iio 1 ∩ Set.Ioi 0 := by
-      rw [Set.inter_comm]
-      ext y
-      simp only [Set.mem_Ioo, Set.mem_inter_iff, Set.mem_Ioi, Set.mem_Iio]
-    have hmem : Set.Ioi (0 : ℝ) ∈ 𝓝[<] (1 : ℝ) :=
-      mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds zero_lt_one)
-    have heq : 𝓝[Set.Ioo (0 : ℝ) 1] (1 : ℝ) = 𝓝[<] (1 : ℝ) := by
-      rw [hIooEq, Set.inter_comm]
-      exact nhdsWithin_inter_of_mem hmem
-    rw [← heq]
-    exact nhdsWithin_mono 1 Set.Ioo_subset_Icc_self
-  have hTderiv : Tendsto (deriv f) (𝓝[<] (1 : ℝ))
-      (𝓝 (derivWithin f (Icc (0 : ℝ) 1) 1)) := by
-    have hCWA : ContinuousWithinAt (derivWithin f (Icc (0 : ℝ) 1))
-        (Icc (0 : ℝ) 1) 1 :=
-      hDW.continuousWithinAt (right_mem_Icc.mpr zero_le_one)
-    have hT1 : Tendsto (derivWithin f (Icc (0 : ℝ) 1))
-        (𝓝[Icc (0 : ℝ) 1] 1) (𝓝 (derivWithin f (Icc (0 : ℝ) 1) 1)) := hCWA
-    have hT : Tendsto (derivWithin f (Icc (0 : ℝ) 1)) (𝓝[<] (1 : ℝ))
-        (𝓝 (derivWithin f (Icc (0 : ℝ) 1) 1)) := hT1.mono_left hle
-    have hagr : derivWithin f (Icc (0 : ℝ) 1) =ᶠ[𝓝[<] (1 : ℝ)] deriv f := by
-      filter_upwards [hIoo] with y hy
-      exact derivWithin_of_mem_nhds (Icc_mem_nhds hy.1 hy.2)
-    exact Filter.Tendsto.congr' hagr hT
-  have hTrpow : Tendsto (fun y : ℝ => y ^ θ₁) (𝓝[<] (1 : ℝ)) (𝓝 1) := by
-    have hcont : ContinuousAt (fun y : ℝ => y ^ θ₁) 1 :=
-      continuousAt_id.rpow_const (Or.inl one_ne_zero)
-    have h1 : Tendsto (fun y : ℝ => y ^ θ₁) (𝓝 1) (𝓝 ((1 : ℝ) ^ θ₁)) :=
-      hcont
-    have hv : ((1 : ℝ) ^ θ₁) = 1 := Real.one_rpow θ₁
-    rw [hv] at h1
-    exact h1.mono_left nhdsWithin_le_nhds
-  have hTrpow1 : Tendsto (fun y : ℝ => (1 - y) ^ θ₂) (𝓝[<] (1 : ℝ))
-      (𝓝 0) := by
-    have hcont : ContinuousAt (fun y : ℝ => (1 - y) ^ θ₂) 1 :=
-      (continuousAt_const.sub continuousAt_id).rpow_const
-        (Or.inr hθ₂.le)
-    have h1 : Tendsto (fun y : ℝ => (1 - y) ^ θ₂) (𝓝 1)
-        (𝓝 (((1 : ℝ) - 1) ^ θ₂)) := hcont
-    have hv : ((1 : ℝ) - 1) ^ θ₂ = 0 := by
-      rw [sub_self, Real.zero_rpow hθ₂.ne']
-    rw [hv] at h1
-    exact h1.mono_left nhdsWithin_le_nhds
-  have hTexp : Tendsto
-      (fun y : ℝ => Real.exp (4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2))
-      (𝓝[<] (1 : ℝ))
-      (𝓝 (Real.exp (4 * c * h * 1 + 2 * c * (1 - 2 * h) * 1 ^ 2))) := by
-    have h1c : Continuous (fun y : ℝ => 4 * c * h * y) :=
-      continuous_id.const_mul (4 * c * h)
-    have h2c : Continuous (fun y : ℝ => 2 * c * (1 - 2 * h) * y ^ 2) :=
-      (continuous_id.pow 2).const_mul (2 * c * (1 - 2 * h))
-    have hpoly : Continuous
-        (fun y : ℝ => 4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2) :=
-      h1c.add h2c
-    exact ((Real.continuous_exp.comp hpoly).tendsto 1).mono_left
-      nhdsWithin_le_nhds
-  have hB : Tendsto (fun _ : ℝ => (c0 ^ θ₁ * (1 - c0) ^ θ₂ *
-      Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹)
-      (𝓝[<] (1 : ℝ))
-      (𝓝 ((c0 ^ θ₁ * (1 - c0) ^ θ₂ *
-        Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹)) :=
-    tendsto_const_nhds
-  have hFinal : Tendsto (fun y => deriv f y * ((c0 ^ θ₁ * (1 - c0) ^ θ₂ *
-      Real.exp (4 * c * h * c0 + 2 * c * (1 - 2 * h) * c0 ^ 2))⁻¹ *
-      (Real.exp (4 * c * h * y + 2 * c * (1 - 2 * h) * y ^ 2) *
-        (y ^ θ₁ * (1 - y) ^ θ₂)))) (𝓝[<] (1 : ℝ)) (𝓝 0) := by
-    have hmul := hTderiv.mul (hB.mul (hTexp.mul (hTrpow.mul hTrpow1)))
-    simpa using hmul
-  exact Filter.Tendsto.congr' hcongr.symm hFinal
+  rw [← nhdsWithin_Ioo_eq_nhdsLT zero_lt_one]
+  exact tendsto_deriv_div_scaleDensityFrom_dominance_nhdsWithin_Ioo c h θ₁ θ₂ c0 1 f
+    hc0 _hθ₁.le hθ₂.le hf (right_mem_Icc.mpr zero_le_one)
+    (by rw [sub_self, Real.zero_rpow hθ₂.ne', mul_zero])
 
 /-- Vanishing boundary flux at `1` for the mutation-dominance coefficient pair with
 basepoint `c0`: under positive mutation rates the flux
