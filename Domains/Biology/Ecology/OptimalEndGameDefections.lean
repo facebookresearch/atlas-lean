@@ -633,6 +633,28 @@ private theorem optimum_spec {a b c q : ℝ} (hE : ∃ j : ℕ, 1 ≤ j ∧
   rw [dite_eq_left hE]
   exact ⟨Nat.find_spec hE, fun m hm => Nat.find_min hE hm⟩
 
+/-- If `0 ≤ t`, `g` is strictly increasing on `[0, t]`, and `g (k + 1) ≤ g k` whenever
+`k + 1 ≤ t`, then `⌊t⌋₊ ≤ k`. -/
+private theorem floor_le_of_succ_le {g : ℝ → ℝ} {t : ℝ} (ht0 : 0 ≤ t)
+    (hinc : StrictMonoOn g (Set.Icc 0 t)) {k : ℕ}
+    (h : ((k + 1 : ℕ) : ℝ) ≤ t → g ((k + 1 : ℕ) : ℝ) ≤ g k) : ⌊t⌋₊ ≤ k := by
+  by_contra hlt
+  rw [not_le] at hlt
+  have hk1t : ((k + 1 : ℕ) : ℝ) ≤ t := (Nat.le_floor_iff ht0).mp (Nat.succ_le_of_lt hlt)
+  have hk : (k : ℝ) < ((k + 1 : ℕ) : ℝ) := Nat.cast_lt.mpr (Nat.lt_succ_self k)
+  exact not_le_of_gt (hinc ⟨Nat.cast_nonneg k, hk.le.trans hk1t⟩ ⟨Nat.cast_nonneg _, hk1t⟩ hk)
+    (h hk1t)
+
+/-- If `g` is strictly decreasing on `[t, ∞)` and `g (k - 1) ≤ g k` (with truncated subtraction
+on `ℕ`), then `k ≤ ⌈t⌉₊`. -/
+private theorem le_ceil_of_pred_le {g : ℝ → ℝ} {t : ℝ} (hdec : StrictAntiOn g (Set.Ici t))
+    {k : ℕ} (h : g ((k - 1 : ℕ) : ℝ) ≤ g k) : k ≤ ⌈t⌉₊ := by
+  by_contra hlt
+  rw [not_le] at hlt
+  have htk : t ≤ ((k - 1 : ℕ) : ℝ) := Nat.ceil_le.mp (by omega)
+  have hk : ((k - 1 : ℕ) : ℝ) < (k : ℝ) := Nat.cast_lt.mpr (by omega)
+  exact not_le_of_gt (hdec htk (htk.trans hk.le) hk) h
+
 -- For a unimodal gain with maximizer `t`, the integer optimum is `⌊t⌋` or `⌈t⌉`, the gain
 -- increases up to it, and it maximizes the gain over all integers.
 private theorem optimum_props {a b c q t : ℝ} (ht0 : 0 < t)
@@ -669,37 +691,17 @@ private theorem optimum_props {a b c q t : ℝ} (ht0 : 0 < t)
     induction m, hkm using Nat.le_induction with
     | base => exact le_rfl
     | succ m hkm ih => exact (ih (by omega)).trans (hstep m (by omega))
-  have htJ : t < (optimum a b c q : ℝ) + 1 := by
-    by_contra hle
-    rw [not_lt] at hle
-    have := hinc ⟨Nat.cast_nonneg _, by linarith⟩ ⟨Nat.cast_nonneg _, by push_cast; linarith⟩
-      (by push_cast; linarith : (optimum a b c q : ℝ) < ((optimum a b c q + 1 : ℕ) : ℝ))
-    linarith
-  have hfloor : ⌊t⌋₊ ≤ optimum a b c q := by
-    have := Nat.floor_le ht0.le
-    by_contra hlt
-    rw [not_le] at hlt
-    have : (optimum a b c q : ℝ) + 1 ≤ ⌊t⌋₊ := by exact_mod_cast hlt
-    linarith
+  have hfloor : ⌊t⌋₊ ≤ optimum a b c q := floor_le_of_succ_le ht0.le hinc fun _ => hJd.le
   have hceil : optimum a b c q ≤ ⌈t⌉₊ := by
-    by_contra hlt
-    rw [not_le] at hlt
-    have hj : ⌈t⌉₊ ≤ optimum a b c q - 1 := by omega
-    have htj : t ≤ ((optimum a b c q - 1 : ℕ) : ℝ) := (Nat.le_ceil t).trans (by exact_mod_cast hj)
     have h1 := hstep (optimum a b c q - 1) (by omega)
     rw [show optimum a b c q - 1 + 1 = optimum a b c q by omega] at h1
-    have h2 := hdec htj (htj.trans (by exact_mod_cast Nat.sub_le (optimum a b c q) 1 :
-      ((optimum a b c q - 1 : ℕ) : ℝ) ≤ (optimum a b c q : ℝ)))
-      (by exact_mod_cast (show optimum a b c q - 1 < optimum a b c q by omega) :
-        ((optimum a b c q - 1 : ℕ) : ℝ) < (optimum a b c q : ℝ))
-    linarith
+    exact le_ceil_of_pred_le hdec h1
   have hglob : ∀ k : ℕ, defectionGain a b c q k ≤ defectionGain a b c q (optimum a b c q) := by
     intro k
     rcases le_or_gt k (optimum a b c q) with hk | hk
     · exact hmono k _ hk le_rfl
-    · have ht1 : t ≤ ((optimum a b c q + 1 : ℕ) : ℝ) := by
-        push_cast
-        linarith
+    · have ht1 : t ≤ ((optimum a b c q + 1 : ℕ) : ℝ) :=
+        (Nat.lt_of_floor_lt (Nat.lt_succ_of_le hfloor)).le
       have h1 : defectionGain a b c q k ≤
           defectionGain a b c q ((optimum a b c q + 1 : ℕ) : ℝ) := by
         rcases (show optimum a b c q + 1 ≤ k by omega).eq_or_lt with h | h
@@ -987,28 +989,12 @@ theorem optimal_defections_and_loner_cutoff (a b c d : unitInterval)
       · intro n k hn hk
         rw [bestReply_iff a b c d q ha] at hk
         obtain ⟨hkn, hkmax⟩ := hk
-        have hfl : ⌊t⌋₊ ≤ k := by
-          by_contra hlt
-          rw [not_le] at hlt
-          have hk1t : ((k + 1 : ℕ) : ℝ) ≤ t :=
-            (show ((k + 1 : ℕ) : ℝ) ≤ ⌊t⌋₊ by exact_mod_cast hlt).trans (Nat.floor_le ht0.le)
-          have hlt' := hinc ⟨Nat.cast_nonneg k, le_trans (by push_cast; linarith) hk1t⟩
-            ⟨Nat.cast_nonneg _, hk1t⟩ (by push_cast; linarith : (k : ℝ) < ((k + 1 : ℕ) : ℝ))
+        have hfl : ⌊t⌋₊ ≤ k := floor_le_of_succ_le ht0.le hinc fun hk1t => by
           have hk1n : k + 1 ≤ n := by
             have : ((k + 1 : ℕ) : ℝ) < n := hk1t.trans_lt hn
             exact_mod_cast this.le
-          have := hkmax (k + 1) hk1n
-          linarith
-        have hce : k ≤ ⌈t⌉₊ := by
-          by_contra hlt
-          rw [not_le] at hlt
-          have htk : t ≤ ((k - 1 : ℕ) : ℝ) :=
-            (Nat.le_ceil t).trans (by exact_mod_cast (show ⌈t⌉₊ ≤ k - 1 by omega))
-          have h2 := hdec htk (htk.trans (by exact_mod_cast Nat.sub_le k 1 :
-            ((k - 1 : ℕ) : ℝ) ≤ (k : ℝ))) (by exact_mod_cast (show k - 1 < k by omega) :
-              ((k - 1 : ℕ) : ℝ) < (k : ℝ))
-          have := hkmax (k - 1) (by omega)
-          linarith
+          exact hkmax (k + 1) hk1n
+        have hce : k ≤ ⌈t⌉₊ := le_ceil_of_pred_le hdec (hkmax (k - 1) (by omega))
         have := Nat.ceil_le_floor_add_one t
         omega
     · intro q hq q' hq' hqq

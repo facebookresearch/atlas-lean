@@ -117,6 +117,13 @@ private theorem endemic_coordinates (p : Params) :
   apply Prod.ext <;> dsimp [endemicEq, R₀] <;>
     field_simp [ne_of_gt p.A_pos, ne_of_gt p.β_pos, ne_of_gt hq]
 
+/-- A trace–determinant pair with negative determinant `Δ < 0` is not linearly stable. -/
+private theorem not_isLinearlyStable_of_det_neg {τ Δ : ℝ} (h : Δ < 0) :
+    ¬ IsLinearlyStable τ Δ := by
+  rw [isLinearlyStable_iff]
+  intro hs
+  linarith [hs.2]
+
 /-- **Threshold and Belyakov transition of the logistic SIR model without vaccination.**
 For positive parameters, with `σ = μ + d` and `R₀ = A β / (σ + g)`: `E₀`, `E₁` and `E₂`
 are the equilibria of the `(S, I)` system (each annihilates `field`, and every zero of
@@ -179,7 +186,6 @@ public theorem threshold_belyakov (p : Params) :
   let s := q / p.β
   have hs : 0 < s := div_pos hq p.β_pos
   have hcut : 0 < 4 * p.β := by linarith only [p.β_pos]
-  have hsplit : (1 + 1 / (4 * p.β)) * s = s + s / (4 * p.β) := by ring
   have hb : p.β ≠ 0 := ne_of_gt p.β_pos
   have hsβ : p.β * s = q := by
     dsimp [s]
@@ -192,9 +198,12 @@ public theorem threshold_belyakov (p : Params) :
     rw [hR, lt_div_iff₀ hs, one_mul]
   have hgt : p.R₀ < 1 ↔ p.A < s := by
     rw [hR, div_lt_iff₀ hs, one_mul]
-  have hd0 : (p.jacobian p.trivialEq).det = -p.A * q := by
-    simp [jacobian, trivialEq, Matrix.det_fin_two, q]
-    ring
+  have hd0 : (p.jacobian p.trivialEq).det < 0 := by
+    have : (p.jacobian p.trivialEq).det = -p.A * q := by
+      simp [jacobian, trivialEq, Matrix.det_fin_two, q]
+      ring
+    rw [this]
+    exact mul_neg_of_neg_of_pos (by linarith [p.A_pos]) hq
   have ht1 : (p.jacobian p.diseaseFreeEq).trace = -p.A + (p.A * p.β - q) := by
     simp [jacobian, diseaseFreeEq, Matrix.trace_fin_two, q]
     ring
@@ -211,16 +220,14 @@ public theorem threshold_belyakov (p : Params) :
     rw [he]
     simp [jacobian, Matrix.det_fin_two, hbi, hsβ, q]
     ring
-  have hdisc : (p.jacobian p.endemicEq).trace ^ 2 -
-      4 * (p.jacobian p.endemicEq).det = s * (s - 4 * p.β * (p.A - s)) := by
-    rw [ht2, hd2, ← hsβ]
+  have hdisc : (p.jacobian p.endemicEq).trace ^ 2 - 4 * (p.jacobian p.endemicEq).det =
+      4 * p.β * s ^ 2 * (1 + 1 / (4 * p.β) - p.R₀) := by
+    rw [ht2, hd2, ← hsβ, hR]
+    field_simp
     ring
+  have hk : 0 < 4 * p.β * s ^ 2 := mul_pos hcut (pow_pos hs 2)
   have hnot0 : ¬ IsLinearlyStable (p.jacobian p.trivialEq).trace
-      (p.jacobian p.trivialEq).det := by
-    rw [isLinearlyStable_iff, hd0]
-    intro h
-    have := mul_pos p.A_pos hq
-    linarith [h.2]
+      (p.jacobian p.trivialEq).det := not_isLinearlyStable_of_det_neg hd0
   have hstable1 : p.R₀ < 1 → IsLinearlyStable (p.jacobian p.diseaseFreeEq).trace
       (p.jacobian p.diseaseFreeEq).det := by
     intro h
@@ -238,6 +245,11 @@ public theorem threshold_belyakov (p : Params) :
       simpa only [one_mul] using (lt_div_iff₀ hq).1 h
     rw [linearType_eq_saddle_iff, hd1]
     exact mul_neg_of_neg_of_pos (by linarith [p.A_pos]) (by linarith)
+  have hstable2 : 1 < p.R₀ → IsLinearlyStable (p.jacobian p.endemicEq).trace
+      (p.jacobian p.endemicEq).det := by
+    intro h
+    rw [isLinearlyStable_iff, ht2, hd2]
+    exact ⟨by linarith, mul_pos hq (sub_pos.2 (hlt.1 h))⟩
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hstable1, hsaddle1, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp [field, trivialEq]
   · simp [field, diseaseFreeEq]
@@ -273,65 +285,32 @@ public theorem threshold_belyakov (p : Params) :
       linarith only [hh]
     · intro h
       exact ⟨hs, div_pos (sub_pos.2 h) p.β_pos⟩
-  · intro _
-    rw [linearType_eq_saddle_iff, hd0]
-    exact mul_neg_of_neg_of_pos (by linarith [p.A_pos]) hq
+  · exact fun _ => linearType_eq_saddle_iff.2 hd0
   · intro h
     simp [endemicEq, diseaseFreeEq, h]
   · rintro ⟨hlo, hhi⟩
-    have hAs := hlt.1 hlo
-    have hbound : p.A - s < s / (4 * p.β) := by
-      rw [hR, div_lt_iff₀ hs, hsplit] at hhi
-      linarith only [hhi]
-    have hbound' := (lt_div_iff₀ hcut).1 hbound
-    rw [linearType_eq_stableNode_iff, ht2, hd2]
-    refine ⟨mul_pos hq (by linarith), by linarith, ?_⟩
-    have hnonneg : 0 ≤ s * (s - 4 * p.β * (p.A - s)) :=
-      mul_nonneg hs.le (by nlinarith only [hbound'])
-    rw [← hdisc, ht2, hd2] at hnonneg
+    obtain ⟨hτ, hΔ⟩ := isLinearlyStable_iff.1 (hstable2 hlo)
+    rw [linearType_eq_stableNode_iff]
+    refine ⟨hΔ, hτ, ?_⟩
+    have := mul_pos hk (sub_pos.2 hhi)
     linarith
   · intro h
-    have hlo : 1 < p.R₀ := by
-      have : 0 < 1 / (4 * p.β) := div_pos one_pos hcut
-      linarith
-    have hAs := hlt.1 hlo
-    have hbound : s / (4 * p.β) < p.A - s := by
-      rw [hR, lt_div_iff₀ hs, hsplit] at h
-      linarith only [h]
-    have hbound' := (div_lt_iff₀ hcut).1 hbound
-    rw [linearType_eq_stableFocus_iff, ht2, hd2]
-    refine ⟨mul_pos hq (by linarith), by linarith, ?_⟩
-    have hneg : s * (s - 4 * p.β * (p.A - s)) < 0 :=
-      mul_neg_of_pos_of_neg hs (by nlinarith only [hbound'])
-    rw [← hdisc, ht2, hd2] at hneg
+    have hlo : 1 < p.R₀ := (lt_add_of_pos_right 1 (div_pos one_pos hcut)).trans h
+    obtain ⟨hτ, hΔ⟩ := isLinearlyStable_iff.1 (hstable2 hlo)
+    rw [linearType_eq_stableFocus_iff]
+    refine ⟨hΔ, hτ, ?_⟩
+    have := mul_neg_of_pos_of_neg hk (sub_neg.2 h)
     linarith
   · intro h
-    have hbound : p.A - s = s / (4 * p.β) := by
-      rw [hR] at h
-      have hh := (div_eq_iff (ne_of_gt hs)).1 h
-      rw [hsplit] at hh
-      linarith only [hh]
-    have hbound' := (div_eq_iff (ne_of_gt hcut)).1 hbound.symm
-    have hz : s * (s - 4 * p.β * (p.A - s)) = 0 := by
-      have : s - 4 * p.β * (p.A - s) = 0 := by nlinarith only [hbound']
-      rw [this, mul_zero]
-    rw [← hdisc] at hz
+    rw [h, sub_self, mul_zero] at hdisc
     linarith
   · intro h
-    refine ⟨hstable1 h, hnot0, ?_⟩
-    rw [isLinearlyStable_iff, hd2]
-    have hAs := hgt.1 h
-    intro hh
-    have := mul_neg_of_pos_of_neg hq (by linarith : p.A - s < 0)
-    linarith [hh.2]
+    refine ⟨hstable1 h, hnot0, not_isLinearlyStable_of_det_neg ?_⟩
+    rw [hd2]
+    exact mul_neg_of_pos_of_neg hq (sub_neg.2 (hgt.1 h))
   · intro h
-    refine ⟨?_, hnot0, ?_⟩
-    · rw [isLinearlyStable_iff, ht2, hd2]
-      exact ⟨by linarith, mul_pos hq (sub_pos.2 (hlt.1 h))⟩
-    · rw [isLinearlyStable_iff]
-      have := (linearType_eq_saddle_iff).1 (hsaddle1 h)
-      intro hh
-      linarith [hh.2]
+    exact ⟨hstable2 h, hnot0,
+      not_isLinearlyStable_of_det_neg (linearType_eq_saddle_iff.1 (hsaddle1 h))⟩
 
 end Params
 

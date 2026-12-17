@@ -10,7 +10,7 @@ where $\left\{ {n \atop k} \right\}$ is the Stirling number of the second kind, 
 
 ## Remarks
 
-The source's claims beyond the statement above. O'Meara (2010), section "Computational Complexity of the Problem", equation (2): "Thus, for *n* samples being assigned to an unknown number of species, there are [equation (2)] possible rooted bifurcating species topologies (*n* ≥ 2)." Section "Approach 1: KC delimitation": "Had there been no knowledge about the placement or assignment of any of the 20 samples, […] possible delimited species trees would have had to be evaluated." (Elided: $6.03 \times 10^{23}$; the copy's text layer flattens the exponent.) Section "Search Strategy": "If the initial species has 25 samples in it, there are *S*(25,2), or 16,777,215, different possible assignments of samples to the 2 resulting species."
+The source's claims beyond the statement above. O'Meara (2010), section "Computational Complexity of the Problem", equation (2): with *n* samples assigned to a number of species that is not known, equation (2) counts the rooted bifurcating species topologies that are possible (*n* ≥ 2). Section "Approach 1: KC delimitation": with no knowledge of how the 20 samples are placed or assigned, delimited species trees, $6.03 \times 10^{23}$ of them, would have needed evaluating. Section "Search Strategy": an initial species containing 25 samples admits *S*(25,2), that is 16,777,215, distinct ways of assigning its samples to the 2 species that result.
 
 ## Sources
 

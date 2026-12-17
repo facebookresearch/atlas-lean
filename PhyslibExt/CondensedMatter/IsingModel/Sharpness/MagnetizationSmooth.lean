@@ -63,21 +63,15 @@ lemma gtd_isingWeight_contDiff (β : ℝ) (s : ConfigSpace V) :
   apply ContDiff.sub contDiff_const
   exact ContDiff.mul contDiff_id contDiff_const
 
-lemma gtd_num_contDiff (β : ℝ) (f : ConfigSpace V → ℝ) :
-    ContDiff ℝ ⊤ (fun h => ∑ s : ConfigSpace V, f s * isingWeight G β h s) :=
-  ContDiff.sum (fun s _ => contDiff_const.mul (gtd_isingWeight_contDiff G β s))
-
-lemma gtd_isingZ_contDiff (β : ℝ) :
-    ContDiff ℝ ⊤ (fun h => isingZ G β h) :=
-  ContDiff.sum (fun s _ => gtd_isingWeight_contDiff G β s)
-
 lemma gtd_expectation_contDiff (β : ℝ) (f : ConfigSpace V → ℝ) :
     ContDiff ℝ ⊤ (fun h => isingExpectation G β h f) := by
   have hfun : (fun h => isingExpectation G β h f)
       = (fun h => (∑ s : ConfigSpace V, f s * isingWeight G β h s) / isingZ G β h) := by
     funext h; exact expectation_eq_div G β h f
   rw [hfun]
-  exact ContDiff.div (gtd_num_contDiff G β f) (gtd_isingZ_contDiff G β)
+  exact ContDiff.div
+    (ContDiff.sum fun s _ => contDiff_const.mul (gtd_isingWeight_contDiff G β s))
+    (ContDiff.sum fun s _ => gtd_isingWeight_contDiff G β s)
     (fun h => isingZ_ne_zero G β h)
 
 lemma gtd_magnetization_contDiff (β : ℝ) (o : V) :

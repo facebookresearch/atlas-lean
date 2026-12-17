@@ -203,42 +203,38 @@ private theorem tr_commutator_conj (E P : S₂) :
   rw [h]
   ring
 
-private theorem trace_product_sq_ge_four_of_trace_zero {A B : S₂}
-    (hA : tr A = 0) (hB : tr B = 0) : 4 ≤ tr (A * B) ^ 2 := by
+/-- A trace-zero matrix `A` in `SL(2, ℝ)` has `A 1 1 = -A 0 0`, its determinant condition reads
+`(A 0 0)² + A 0 1 * A 1 0 = -1`, and `A 0 1 ≠ 0`. -/
+private theorem trace_zero_entries (A : S₂) (hA : tr A = 0) :
+    mat A 1 1 = -mat A 0 0 ∧ mat A 0 0 ^ 2 + mat A 0 1 * mat A 1 0 = -1 ∧ mat A 0 1 ≠ 0 := by
   let a := mat A 0 0
   let b := mat A 0 1
   let c := mat A 1 0
-  let p := mat B 0 0
-  let q := mat B 0 1
-  let r := mat B 1 0
   have hAd : mat A 1 1 = -a := by
     change trace (mat A) = 0 at hA
     rw [trace_fin_two] at hA
     change a + mat A 1 1 = 0 at hA
-    linarith
-  have hBd : mat B 1 1 = -p := by
-    change trace (mat B) = 0 at hB
-    rw [trace_fin_two] at hB
-    change p + mat B 1 1 = 0 at hB
     linarith
   have hdetA : a ^ 2 + b * c = -1 := by
     have h := det_fin_two (mat A)
     rw [A.prop, hAd] at h
     change 1 = a * -a - b * c at h
     linarith
-  have hdetB : p ^ 2 + q * r = -1 := by
-    have h := det_fin_two (mat B)
-    rw [B.prop, hBd] at h
-    change 1 = p * -p - q * r at h
-    linarith
-  have hb : b ≠ 0 := by
-    intro hb
-    rw [hb, zero_mul, add_zero] at hdetA
-    linarith [sq_nonneg a]
-  have hq : q ≠ 0 := by
-    intro hq
-    rw [hq, zero_mul, add_zero] at hdetB
-    linarith [sq_nonneg p]
+  refine ⟨hAd, hdetA, fun hb ↦ ?_⟩
+  change b = 0 at hb
+  rw [hb, zero_mul, add_zero] at hdetA
+  linarith [sq_nonneg a]
+
+private theorem trace_product_sq_ge_four_of_trace_zero {A B : S₂}
+    (hA : tr A = 0) (hB : tr B = 0) : 4 ≤ tr (A * B) ^ 2 := by
+  obtain ⟨hAd, hdetA, hb⟩ := trace_zero_entries A hA
+  obtain ⟨hBd, hdetB, hq⟩ := trace_zero_entries B hB
+  let a := mat A 0 0
+  let b := mat A 0 1
+  let c := mat A 1 0
+  let p := mat B 0 0
+  let q := mat B 0 1
+  let r := mat B 1 0
   let N := (b * p - a * q) ^ 2 + b ^ 2 + q ^ 2
   have h : (b * q) * tr (A * B) = -N := by
     change b * q * trace (mat A * mat B) = -N

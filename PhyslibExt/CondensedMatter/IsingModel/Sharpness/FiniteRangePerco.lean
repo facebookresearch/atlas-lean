@@ -519,10 +519,6 @@ noncomputable def frpOneStepClosure (K : FiniteRangeKernel d)
     (S : Finset (Site d)) : Finset (Site d) :=
   S ∪ (S ×ˢ frpSteps K).image (fun xz => xz.1 + xz.2)
 
-lemma frp_subset_oneStepClosure (K : FiniteRangeKernel d)
-    (S : Finset (Site d)) : S ⊆ frpOneStepClosure K S :=
-  Finset.subset_union_left
-
 lemma frp_boundary_snd_mem_closure (K : FiniteRangeKernel d)
     (S : Finset (Site d)) {q : Site d × Site d}
     (hq : q ∈ frpBoundaryPairs K S) : q.2 ∈ frpOneStepClosure K S := by
@@ -540,7 +536,7 @@ lemma frp_exitEvent_eq_finite (K : FiniteRangeKernel d)
       connEvent (frpGraph K) (frpOneStepClosure K S : Set (Site d))
         u (S : Set (Site d))ᶜ :=
   frp_exitEvent_eq_of_window K S (frpOneStepClosure K S) u huS
-    (frp_subset_oneStepClosure K S) (fun _ hq => frp_boundary_snd_mem_closure K S hq)
+    Finset.subset_union_left (fun _ hq => frp_boundary_snd_mem_closure K S hq)
 
 lemma frp_exitEvent_dependsOn (K : FiniteRangeKernel d)
     (S : Finset (Site d)) (u : Site d) (huS : u ∈ S) :
