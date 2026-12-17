@@ -15,7 +15,14 @@ Identify the Euclidean plane with $\mathbb C$ using its standard origin and unit
 
 ## Expansion
 
-A good expansion first defines straightedge-and-compass construction from an arbitrary, possibly infinite, set of initial points; [Straightedge-and-compass point constructions](../../../Geometry/euclidean-geometry/foundations-and-constructions/straightedge-and-compass-constructions/straightedge-and-compass-closure.md) treats finite initial sets with at least two points. The proof also uses Lipman’s Theorem 1 (p. 1), the correspondence between constructible collections and fields closed under conjugation and square roots, which has no page yet.
+- Prove that the constructible points of a constructible collection form a subfield of $\mathbb C$ that is closed under complex conjugation and under square roots (stated without proof in Lipman, 2009, p. 1, (∗)).
+- Prove that every constructible line of a constructible collection contains two constructible points (stated without proof in Lipman, 2009, p. 1, exercise (a)).
+- Prove that the centre of every constructible circle of a constructible collection is constructible and that some constructible point lies on the circle (stated without proof in Lipman, 2009, p. 1, exercise (b)).
+- Prove that the lines and the circles of a constructible collection are determined by its set of constructible points (stated without proof in Lipman, 2009, p. 1, exercise (d)).
+- Prove that for a subfield $F\subseteq\mathbb C$ closed under complex conjugation and square roots, the points of $F$, the lines through two points of $F$ and the circles with centre in $F$ passing through a point of $F$ form a constructible collection (stated without proof in Lipman, 2009, p. 1, exercise (g)).
+- Prove that associating to each constructible collection its set of points is a one-one correspondence between constructible collections and subfields of $\mathbb C$ closed under complex conjugation and square roots (Lipman, 2009, p. 1, Theorem 1 and its proof).
+- Prove that for a set $F\subseteq\mathbb C$ the points of the least constructible collection containing $F$ form the smallest subfield of $\mathbb C$ containing $F$ that is closed under complex conjugation and square roots (stated without proof in Lipman, 2009, p. 1, Corollary).
+- Prove that a point is obtainable by finitely many straightedge-and-compass steps from $S\cup\{0,1\}$, for an arbitrary and possibly infinite $S\subseteq\mathbb C$, exactly when it is a point of the least constructible collection containing $S\cup\{0,1\}$ (not covered in Lipman, 2009, p. 1).
 
 ## Sources
 
