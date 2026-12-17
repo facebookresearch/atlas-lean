@@ -98,10 +98,11 @@ structure IsJahnTellerSetting {K : ℕ} {G : Type*} [Group G] {ℋ : Type*}
   irreducible : ∀ W' : Submodule ℝ ℋ, W' ≤ W → (∀ g, ∀ w ∈ W', U g w ∈ W') →
     W' = ⊥ ∨ W' = W
 
-/-- **Jahn–Teller theorem, linear coupling.** In a Jahn–Teller setting, let $\Gamma_{\mathrm{int}}$
+/-- **Jahn–Teller theorem, linear coupling.** As stated by Jahn and Teller (1937, body of the
+article), the target statement to prove here: in a Jahn–Teller setting, let $\Gamma_{\mathrm{int}}$
 be the representation of $G$ on the internal mode space $Q$, the displacements modulo rigid
-translations and linearized rigid rotations, induced by the Cartesian displacement
-representation. Then:
+translations and linearized rigid rotations, induced by the Cartesian displacement representation.
+Then:
 
 * the matrix elements $\langle V(q)w,w'\rangle$ with $w,w'\in W$ are invariant,
   $\langle V(D_gu)\,U(g)w,\,U(g)w'\rangle=\langle V(u)w,w'\rangle$ for all $g$ and all
@@ -143,13 +144,14 @@ public theorem_wanted jahnTeller_linear_coupling {K : ℕ} {G : Type*} [Group G]
       ∀ b : OrthonormalBasis (Fin (Module.finrank ℝ W)) ℝ W,
         ∑ i, inner ℝ (Vc q (b i : ℋ)) (b i : ℋ) = 0
 
-/-- **Jahn–Teller theorem, symmetry allows the coupling.** In every Jahn–Teller setting, with
+/-- **Jahn–Teller theorem, symmetry allows the coupling.** As stated by Jahn and Teller (1937, body
+of the article), the target statement to prove here: in every Jahn–Teller setting, with
 $\Gamma_{\mathrm{int}}$ the representation of $G$ on the internal mode space $Q$, there is a linear
 map $\Phi$ from $Q$ to linear operators on $\mathcal H$ such that each $\Phi(x)$ maps $W$ into $W$,
-is symmetric on $W$ and has trace $\sum_i\langle\Phi(x)b_i,b_i\rangle=0$ in every orthonormal
-basis $(b_i)$ of $W$; $\Phi$ is equivariant on $W$,
-$\Phi(\Gamma_{\mathrm{int}}(g)x)\,U(g)w=U(g)\,\Phi(x)w$ for $w\in W$; and
-$\Phi(x)w\ne0$ for some $w\in W$ and some $x\in Q$ with $\sum_{g\in G}\Gamma_{\mathrm{int}}(g)x=0$.
+is symmetric on $W$ and has trace $\sum_i\langle\Phi(x)b_i,b_i\rangle=0$ in every orthonormal basis
+$(b_i)$ of $W$; $\Phi$ is equivariant on $W$,
+$\Phi(\Gamma_{\mathrm{int}}(g)x)\,U(g)w=U(g)\,\Phi(x)w$ for $w\in W$; and $\Phi(x)w\ne0$ for some
+$w\in W$ and some $x\in Q$ with $\sum_{g\in G}\Gamma_{\mathrm{int}}(g)x=0$.
 
 Source: H. A. Jahn and E. Teller, *Stability of polyatomic molecules in degenerate electronic
 states - I—Orbital degeneracy*, Proceedings of the Royal Society of London. Series A 161 (1937)
@@ -171,17 +173,18 @@ public theorem_wanted jahnTeller_symmetry_allows_coupling {K : ℕ} {G : Type*} 
       (∀ (g : G) x, ∀ w ∈ W, Φ (ρ g x) (U g w) = U g (Φ x w)) ∧
       ∃ x, ∑ g, ρ g x = 0 ∧ ∃ w ∈ W, Φ x w ≠ 0
 
-/-- **Jahn–Teller theorem, instability.** In a Jahn–Teller setting, let $q$ be an internal
-displacement whose class $[q]$ in the internal mode space satisfies
+/-- **Jahn–Teller theorem, instability.** As stated by Jahn and Teller (1937, abstract p. 220 and
+body of the article), the target statement to prove here: in a Jahn–Teller setting, let $q$ be an
+internal displacement whose class $[q]$ in the internal mode space satisfies
 $\sum_{g\in G}\Gamma_{\mathrm{int}}(g)[q]=0$, and suppose $\langle V(q)w,w'\rangle\ne0$ for some
 $w,w'\in W$. Let $E_-(R_c)$ be the infimum of the spectrum of $H_e(R_c)$ in the open window
-$(E_0-\varepsilon,E_0+\varepsilon)$ (with the convention that the infimum of the empty set is
-$0$), and let $\mu_{\min}(q)$ and $\mu_{\max}(q)$ be the infimum and the supremum of
+$(E_0-\varepsilon,E_0+\varepsilon)$ (with the convention that the infimum of the empty set is $0$),
+and let $\mu_{\min}(q)$ and $\mu_{\max}(q)$ be the infimum and the supremum of
 $\langle V(q)w,w\rangle$ over unit vectors $w\in W$. Then $\mu_{\min}(q)<0<\mu_{\max}(q)$;
-$E_-(R_0+tq)=E_0+t\,\mu_{\min}(q)+o(t)$ as $t\to0^+$ and
-$E_-(R_0+tq)=E_0+t\,\mu_{\max}(q)+o(t)$ as $t\to0^-$; $E_-(R_0)=E_0$; $R_0$ is not a local
-minimum of $E_-$ on $(\mathbb R^3)^K$; $t\mapsto E_-(R_0+tq)$ is not differentiable at $0$; and
-for some $\delta>0$, $E_-(R_0+tq)<E_0$ and $E_-(R_0-tq)<E_0$ for $0<t<\delta$.
+$E_-(R_0+tq)=E_0+t\,\mu_{\min}(q)+o(t)$ as $t\to0^+$ and $E_-(R_0+tq)=E_0+t\,\mu_{\max}(q)+o(t)$ as
+$t\to0^-$; $E_-(R_0)=E_0$; $R_0$ is not a local minimum of $E_-$ on $(\mathbb R^3)^K$;
+$t\mapsto E_-(R_0+tq)$ is not differentiable at $0$; and for some $\delta>0$, $E_-(R_0+tq)<E_0$ and
+$E_-(R_0-tq)<E_0$ for $0<t<\delta$.
 
 Source: H. A. Jahn and E. Teller, *Stability of polyatomic molecules in degenerate electronic
 states - I—Orbital degeneracy*, Proceedings of the Royal Society of London. Series A 161 (1937)

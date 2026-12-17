@@ -24,12 +24,13 @@ namespace WantedExt.Chemistry.PotentialEnergySurfaces
 open scoped ContDiff
 
 open Classical in
-/-- **Von Neumann–Wigner codimension count, real symmetric matrices.** Let $n\ge2$, identify the
-real symmetric $n\times n$ matrices with their entries $(a_{ij})_{i\le j}$, a real vector space of
-dimension $n(n+1)/2$ with the supremum norm, and let $\Sigma$ be the set of those with a repeated
-eigenvalue. For a matrix, its multiplicity pattern is the multiset of the multiplicities of the
-distinct roots of its characteristic polynomial, and the stratum $S_\kappa$ is the set of matrices
-with pattern $\kappa$. Then:
+/-- **Von Neumann–Wigner codimension count, real symmetric matrices.** As stated by von Neumann and
+Wigner (1929, reprint p. 294) and, for general strata, by Arnold (1989, Appendix 10), the target
+statement to prove here: let $n\ge2$, identify the real symmetric $n\times n$ matrices with their
+entries $(a_{ij})_{i\le j}$, a real vector space of dimension $n(n+1)/2$ with the supremum norm, and
+let $\Sigma$ be the set of those with a repeated eigenvalue. For a matrix, its multiplicity pattern
+is the multiset of the multiplicities of the distinct roots of its characteristic polynomial, and
+the stratum $S_\kappa$ is the set of matrices with pattern $\kappa$. Then:
 
 * $\Sigma$ is the zero set of a real polynomial in the entries, and is closed;
 * there are finitely many multisets $\kappa$ of positive integers with sum $n$, and $\Sigma$ is the
@@ -41,14 +42,19 @@ with pattern $\kappa$. Then:
   codimension $2$, is contained in $\Sigma$, is the intersection of $\Sigma$ with an open set, and
   is dense in $\Sigma$.
 
-Source: J. Rawlinson, *Eigenvalue crossings in equivariant families of matrices*,
-arXiv:2410.18068v1 (2024), §2, p. 3, for the codimension $2$ of the real symmetric matrices with a
-doubly degenerate lowest eigenvalue, crediting J. von Neumann and E. P. Wigner, *Über das
-Verhalten von Eigenwerten bei adiabatischen Prozessen*, Physikalische Zeitschrift 30 (1929),
-reprinted in *The Collected Works of Eugene Paul Wigner*, Springer (1993), p. 294
-(not read; unverified), <https://doi.org/10.1007/978-3-662-02781-3_20>; the codimension of a
-general stratum: V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd ed., Graduate
-Texts in Mathematics 60, Springer (1989), Appendix 10 (not read; unverified),
+Source: P. Breiding, K. Kozhasov and A. Lerario, *On the Geometry of the Set of Symmetric Matrices
+with Repeated Eigenvalues*, Arnold Mathematical Journal 4 (2018), §1, p. 424, for the discriminant,
+a polynomial in the entries that is a sum of squares of real polynomials and vanishes exactly on the
+real symmetric matrices with a repeated eigenvalue, a set of codimension $2$ whose smooth points are
+the matrices with exactly two repeated eigenvalues, and §1.2, p. 427, for the stratification by the
+multiplicities of the eigenvalues, crediting B. Shapiro and A. Vainshtein (1995, Lemma 1), and the
+codimension $\sum_i w_i(i-1)(i+2)/2$ of the stratum with $w_i$ eigenvalues of multiplicity $i$,
+crediting V. I. Arnold (1972, Lemma 1.1), <https://doi.org/10.1007/s40598-018-0095-0>;
+J. von Neumann and E. P. Wigner, *Über das Verhalten von Eigenwerten bei adiabatischen Prozessen*,
+Physikalische Zeitschrift 30 (1929), reprinted in *The Collected Works of Eugene Paul Wigner*,
+Springer (1993), p. 294 (not read; unverified), <https://doi.org/10.1007/978-3-662-02781-3_20>;
+V. I. Arnold, *Mathematical Methods of Classical Mechanics*, 2nd ed., Graduate Texts in Mathematics
+60, Springer (1989), Appendix 10 (not read; unverified),
 <https://doi.org/10.1007/978-1-4757-2063-1>. -/
 public theorem_wanted realDegenerateSet_codimension (n : ℕ) (hn : 2 ≤ n) :
     let D : Set (SymCoords n) := {a | HasRepeatedEigenvalue (symMatrixOfCoords a)}
@@ -70,11 +76,13 @@ public theorem_wanted realDegenerateSet_codimension (n : ℕ) (hn : 2 ≤ n) :
     D ⊆ closure (stratum generic)
 
 open Classical in
-/-- **Von Neumann–Wigner codimension count, complex Hermitian matrices.** Let $n\ge2$, identify
-the complex Hermitian $n\times n$ matrices with their real diagonal entries and their complex
-entries above the diagonal (the entries below are the complex conjugates), a real vector space of
-dimension $n^2$ with the supremum norm, and let $\Sigma$ be the set of those with a repeated
-eigenvalue. With multiplicity patterns and strata $S_\kappa$ as in the real case:
+/-- **Von Neumann–Wigner codimension count, complex Hermitian matrices.** As stated by von Neumann
+and Wigner (1929, reprint p. 294) and, for general strata, by Arnold (1989, Appendix 10), the target
+statement to prove here: let $n\ge2$, identify the complex Hermitian $n\times n$ matrices with their
+real diagonal entries and their complex entries above the diagonal (the entries below are the
+complex conjugates), a real vector space of dimension $n^2$ with the supremum norm, and let $\Sigma$
+be the set of those with a repeated eigenvalue. With multiplicity patterns and strata $S_\kappa$ as
+in the real case:
 
 * $\Sigma$ is the zero set of a real polynomial in the real coordinates (the diagonal entries and
   the real and imaginary parts of the entries above the diagonal), and is closed;
@@ -122,10 +130,11 @@ public theorem_wanted complexDegenerateSet_codimension (n : ℕ) (hn : 2 ≤ n) 
       stratum generic = O ∩ D) ∧
     D ⊆ closure (stratum generic)
 
-/-- **Von Neumann–Wigner codimension count, the case $n=2$.** For reals $a,b,c$ and a complex
-number $z$: the real symmetric matrix with rows $(a,b)$ and $(b,c)$ has a repeated eigenvalue if
-and only if $a=c$ and $b=0$ (two real conditions), and the complex Hermitian matrix with rows
-$(a,z)$ and $(\bar z,c)$ has a repeated eigenvalue if and only if $a=c$, $\operatorname{Re}z=0$ and
+/-- **Von Neumann–Wigner codimension count, the case $n=2$.** As stated by von Neumann and Wigner
+(1929, reprint p. 294), the target statement to prove here: for reals $a,b,c$ and a complex number
+$z$: the real symmetric matrix with rows $(a,b)$ and $(b,c)$ has a repeated eigenvalue if and only
+if $a=c$ and $b=0$ (two real conditions), and the complex Hermitian matrix with rows $(a,z)$ and
+$(\bar z,c)$ has a repeated eigenvalue if and only if $a=c$, $\operatorname{Re}z=0$ and
 $\operatorname{Im}z=0$ (three real conditions).
 
 Source: J. von Neumann and E. P. Wigner, *Über das Verhalten von Eigenwerten bei adiabatischen

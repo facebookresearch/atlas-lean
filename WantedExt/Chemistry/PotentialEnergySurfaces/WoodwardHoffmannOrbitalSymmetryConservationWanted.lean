@@ -30,9 +30,9 @@ natural number $M$ of doubly occupied orbitals: some real $c$ that is not a root
 characteristic polynomial of $A$ has exactly $M$ roots, counted with multiplicity, below it.
 
 Source: R. B. Woodward and R. Hoffmann, *The Conservation of Orbital Symmetry*, Angewandte Chemie
-International Edition in English 8 (1969) (abstract, p. 781), <https://doi.org/10.1002/anie.196907811>;
-the closed-shell gap condition is credited to the body of the same article
-(not read; unverified). -/
+International Edition in English 8 (1969) (abstract, p. 781),
+<https://doi.org/10.1002/anie.196907811>; the closed-shell gap condition is credited to the body of
+the same article (not read; unverified). -/
 def HasClosedShellGap {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (M : ℕ) : Prop :=
   ∃ c : ℝ, (A.charpoly.roots.filter (· < c)).card = M ∧ c ∉ A.charpoly.roots
 
@@ -63,11 +63,13 @@ def HaveSameOccupiedSymmetry {n : ℕ} {C : Type*} [Group C]
           LinearMap.range T ≤ S})
     homDim (occ A) = homDim (occ A')
 
-/-- **Woodward–Hoffmann orbital symmetry conservation.** Let $C$ be a finite group acting on
-$\mathbb R^n$ through orthogonal matrices $\rho(g)$, and let $s\mapsto h(s)$ be a family of real
-symmetric $n\times n$ matrices, continuous on $[0,1]$, commuting with every $\rho(g)$. Let
-$1\le M<n$ and assume that $h(s)$ has a gapped closed shell for $M$ for every $s\in[0,1]$. Then for
-all $s,s'\in[0,1]$ the occupied spaces of $h(s)$ and $h(s')$ have equal symmetry content for $M$.
+/-- **Woodward–Hoffmann orbital symmetry conservation.** As stated by Woodward and Hoffmann (1969,
+abstract p. 781 and body of the article), the target statement to prove here: let $C$ be a finite
+group acting on $\mathbb R^n$ through orthogonal matrices $\rho(g)$, and let $s\mapsto h(s)$ be a
+family of real symmetric $n\times n$ matrices, continuous on $[0,1]$, commuting with every
+$\rho(g)$. Let $1\le M<n$ and assume that $h(s)$ has a gapped closed shell for $M$ for every
+$s\in[0,1]$. Then for all $s,s'\in[0,1]$ the occupied spaces of $h(s)$ and $h(s')$ have equal
+symmetry content for $M$.
 
 Source: R. B. Woodward and R. Hoffmann, *The Conservation of Orbital Symmetry*, Angewandte Chemie
 International Edition in English 8 (1969) (abstract, p. 781), which states that orbital symmetry
@@ -82,16 +84,18 @@ public theorem_wanted orbitalSymmetry_conserved {n : ℕ} {C : Type*} [Group C] 
     (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasClosedShellGap (h s) M) :
     ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ s' ∈ Set.Icc (0 : ℝ) 1, HaveSameOccupiedSymmetry ρ (h s) (h s') M
 
-/-- **Symmetry-forbidden reactions.** With $C$, $\rho$, $h$ and $M$ as in the conservation
-statement (the family symmetric for every $s$ and commuting with every $\rho(g)$), assume gapped
-closed shells for $M$ only at $s=0$ and $s=1$. If the occupied spaces of $h(0)$ and $h(1)$ do not
-have equal symmetry content for $M$, then $h(s)$ has no gapped closed shell for $M$ for some
-$s\in[0,1]$.
+/-- **Symmetry-forbidden reactions.** As stated by Woodward and Hoffmann (1969, abstract p. 781 and
+body of the article), the target statement to prove here: with $C$, $\rho$, $h$ and $M$ as in the
+conservation statement (the family symmetric for every $s$ and commuting with every $\rho(g)$),
+assume gapped closed shells for $M$ only at $s=0$ and $s=1$. If the occupied spaces of $h(0)$ and
+$h(1)$ do not have equal symmetry content for $M$, then $h(s)$ has no gapped closed shell for $M$
+for some $s\in[0,1]$.
 
 Source: R. B. Woodward and R. Hoffmann, *The Conservation of Orbital Symmetry*, Angewandte Chemie
-International Edition in English 8 (1969) (abstract, p. 781), which states that concerted
-reactions proceed with difficulty when reactant and product orbitals do not match in symmetry,
-<https://doi.org/10.1002/anie.196907811>. -/
+International Edition in English 8 (1969) (abstract, p. 781), which states that concerted reactions
+proceed with difficulty when reactant and product orbitals do not match in symmetry,
+<https://doi.org/10.1002/anie.196907811>; the closing of the gap along the path is credited to the
+body of the same article (not read; unverified). -/
 public theorem_wanted gap_closes_of_symmetry_mismatch {n : ℕ} {C : Type*} [Group C]
     [Fintype C] (ρ : C →* Matrix.orthogonalGroup (Fin n) ℝ) (h : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (hcont : ContinuousOn h (Set.Icc 0 1)) (hsymm : ∀ s, (h s).IsSymm)
@@ -101,7 +105,8 @@ public theorem_wanted gap_closes_of_symmetry_mismatch {n : ℕ} {C : Type*} [Gro
     (hdiff : ¬ HaveSameOccupiedSymmetry ρ (h 0) (h 1) M) :
     ∃ s ∈ Set.Icc (0 : ℝ) 1, ¬ HasClosedShellGap (h s) M
 
-/-- **Dewar–Zimmerman rule.** Let $n\ge3$, $\alpha\in\mathbb R$, $\beta<0$ and signs
+/-- **Dewar–Zimmerman rule.** As stated by Dewar (1966, p. 75) and Zimmerman (1966, p. 1564), the
+target statement to prove here: let $n\ge3$, $\alpha\in\mathbb R$, $\beta<0$ and signs
 $\sigma_0,\dots,\sigma_{n-1}\in\{\pm1\}$, and let $h(\sigma)=\alpha I+\beta A(\sigma)$ be the cyclic
 Hückel matrix, where $A(\sigma)_{i,i+1}=A(\sigma)_{i+1,i}=\sigma_i$ with indices modulo $n$ and all
 other entries are $0$. The array is of Hückel type if $\prod_i\sigma_i=1$ and of Möbius type if
@@ -118,10 +123,16 @@ $\prod_i\sigma_i=-1$. Then:
 
 Source: M. J. S. Dewar, *A molecular orbital theory of organic chemistry—VIII: Aromaticity and
 electrocyclic reactions*, Tetrahedron 22, Supplement 8 (1966), p. 75 (not read; unverified),
-<https://doi.org/10.1016/s0040-4020(01)82171-2>; H. E. Zimmerman, *On Molecular Orbital
-Correlation Diagrams, the Occurrence of Möbius Systems in Cyclization Reactions, and Factors
-Controlling Ground- and Excited-State Reactions. I*, Journal of the American Chemical Society 88
-(1966), p. 1564 (not read; unverified), <https://doi.org/10.1021/ja00959a052>. -/
+<https://doi.org/10.1016/s0040-4020(01)82171-2>; H. E. Zimmerman, *On Molecular Orbital Correlation
+Diagrams, the Occurrence of Möbius Systems in Cyclization Reactions, and Factors Controlling
+Ground- and Excited-State Reactions. I*, Journal of the American Chemical Society 88 (1966), p. 1564
+(not read; unverified), <https://doi.org/10.1021/ja00959a052>; R. F. Langler, G. Salgado and
+C. Mendizabal, *Hückel and Möbius annulenes: relationships between their Hückel-level orbitals and
+their Hückel-level energies*, Química Nova 23 (2000), p. 841, for the orbital energies of Hückel
+annulenes as the vertices of a regular polygon inscribed with a vertex down in a circle, crediting
+A. A. Frost and B. Musulin, and of Möbius annulenes as those of a polygon inscribed with a side
+down, crediting H. E. Zimmerman, and p. 843, for Hückel annulenes with $4k+2$ $\pi$ electrons being
+aromatic and those with $4k$ antiaromatic, <https://doi.org/10.1590/s0100-40422000000600020>. -/
 public theorem_wanted dewarZimmerman_rule (n : ℕ) (hn : 3 ≤ n) (α β : ℝ) (hβ : β < 0)
     (σ : Fin n → ℤˣ) :
     let huckel : (Fin n → ℤˣ) → Matrix (Fin n) (Fin n) ℝ := fun τ =>
