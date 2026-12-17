@@ -27,3 +27,7 @@ Simple Riemannian manifolds, solenoidal-potential decomposition of symmetric ten
 - [Pestov transport estimate without conjugate points](pestov-transport-bound-no-conjugate-points.md)
 - [Commutator of geodesic transport with the fiberwise Szegő projection](fiber-szego-transport-commutator.md)
 - [Microlocal products of Szegő-projected invariant distributions](szego-products-of-invariant-distributions.md)
+- [Regularized resolvent sum of a mixing Anosov flow](anosov-regularized-resolvent-sum.md)
+- [Smooth kernel of the Anosov resolvent sum](anosov-resolvent-smooth-kernel.md)
+- [Finite-time splitting of the forward resolvent finite part](anosov-forward-finite-part-splitting.md)
+- [Tensor normal kernel as a weighted pushforward](xray-tensor-kernel-weighted-pushforward.md)
