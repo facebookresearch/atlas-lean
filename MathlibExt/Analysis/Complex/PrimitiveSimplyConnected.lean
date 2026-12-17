@@ -31,7 +31,6 @@ because `ψ ∘ φ` is the identity near `z`. Simple connectivity is Mathlib's t
 -/
 
 open Function Metric Set
-open scoped Topology
 
 namespace Complex
 

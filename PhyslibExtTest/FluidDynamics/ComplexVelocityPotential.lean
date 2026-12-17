@@ -17,8 +17,9 @@ import Mathlib.Analysis.Convex.Contractible
 
 The stagnation-point flow `u = x`, `v = -y` on the whole plane is incompressible and irrotational,
 with complex velocity `W z = z`. For it, `WantedExt.Physics.complex_velocity_potential` gives the
-velocity identities of the potential `z ^ 2 / 2`, and, the plane being simply connected, zero
-circulation and zero flux round every `C¹` loop.
+velocity identities of the potential `z ^ 2 / 2`, and its form without connectedness,
+`FluidDynamics.PlanarPotentialFlow.complex_velocity_potential`, gives zero circulation and zero
+flux round every `C¹` loop, the plane being simply connected.
 -/
 
 open Set Complex
@@ -76,8 +77,8 @@ example (γ : ℝ → ℂ) (hγ : ContDiffOn ℝ 1 γ (Icc 0 1)) (h01 : γ 0 = �
         -(γ t).im * (derivWithin γ (Icc 0 1) t).im) = 0 ∧
       (∫ t in (0 : ℝ)..1, (γ t).re * (derivWithin γ (Icc 0 1) t).im -
         -(γ t).im * (derivWithin γ (Icc 0 1) t).re) = 0 := by
-  obtain ⟨-, -, hsc, -, -, hloop⟩ := WantedExt.Physics.complex_velocity_potential univ isOpen_univ
-    isConnected_univ _ _ contDiffOn_re contDiffOn_neg_im incompressible irrotational
+  obtain ⟨-, -, hsc, -, -, hloop⟩ := FluidDynamics.PlanarPotentialFlow.complex_velocity_potential
+    univ isOpen_univ _ _ contDiffOn_re contDiffOn_neg_im incompressible irrotational
   obtain ⟨-, -, hP, hexact, -, -⟩ := hloop γ hγ (fun _ _ => mem_univ _) h01
   have h0 := hP.symm.trans (not_not.1 fun hne => hexact hne (hsc isSimplyConnected_univ))
   exact ⟨by simpa using congrArg Complex.re h0, by simpa using congrArg Complex.im h0⟩
