@@ -187,7 +187,7 @@ example : double.maxDegree = 2 := by
     intro v _
     exact (double_degree v).le
   · calc 2 = double.degree 0 := (double_degree 0).symm
-      _ ≤ double.maxDegree := double.degree_le_maxDegree 0
+      _ ≤ double.maxDegree := Finset.le_sup (f := double.degree) (Finset.mem_univ 0)
 
 /-- A single edge has max degree one. -/
 example : single.maxDegree = 1 := by
@@ -197,7 +197,7 @@ example : single.maxDegree = 1 := by
     intro v _
     exact (single_degree v).le
   · calc 1 = single.degree 0 := (single_degree 0).symm
-      _ ≤ single.maxDegree := single.degree_le_maxDegree 0
+      _ ≤ single.maxDegree := Finset.le_sup (f := single.degree) (Finset.mem_univ 0)
 
 /-- The edgeless multigraph on two vertices. -/
 def empty2 : EdgeIndexedMultigraph (Fin 2) Empty where
