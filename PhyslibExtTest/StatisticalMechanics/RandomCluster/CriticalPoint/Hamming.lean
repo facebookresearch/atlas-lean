@@ -14,7 +14,7 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.Hammin
 # Tests for `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.Hamming`
 
 On `ConfigSpace (Fin 2)` with the increasing event `A = {ω | ω 0 = true}`:
-* `hammingToSet A` of the all-closed configuration is `1` (upper bound from `hammingToSet_le`,
+* `hammingToSet A` of the all-closed configuration is `1` (upper bound from `Nat.sInf_le`,
   lower bound from `hammingToSet_eq_zero_iff`);
 * `hammingToSet_eq_zero_of_mem` on the all-open configuration;
 * `hammingToSet_antitone` comparing all-closed with all-open.
@@ -40,7 +40,8 @@ theorem A_isIncreasing : IsIncreasing A := by
 /-- The all-closed configuration is at Hamming distance `1` from `A`. -/
 theorem hammingToSet_A_false : hammingToSet A (fun _ => false) = 1 := by
   have hle : hammingToSet A (fun _ => false) ≤ 1 :=
-    (hammingToSet_le A (a := ![true, false]) rfl _).trans (by decide)
+    (Nat.sInf_le (s := hammingDist (fun _ => false) '' A) ⟨![true, false], rfl, rfl⟩).trans
+      (by decide)
   have hne : hammingToSet A (fun _ => false) ≠ 0 := by
     rw [Ne, hammingToSet_eq_zero_iff A ⟨fun _ => true, rfl⟩]
     simp [A]

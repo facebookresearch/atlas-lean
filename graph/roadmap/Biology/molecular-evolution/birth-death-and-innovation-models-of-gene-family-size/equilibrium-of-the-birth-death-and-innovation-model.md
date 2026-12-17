@@ -24,7 +24,7 @@ so the equilibrium frequencies follow the truncated logarithmic distribution; in
 
 ## Remarks
 
-The source's claims beyond the statement above. The source works at large $N$, as it says after its Proposition 1: "The principal goal of the treatment that follows is the analysis of the asymptotic behavior of equilibrium frequencies and sizes of domain families … at large $N$." After its Proposition 2 it draws the consequence for an asymptotic power law: "If, additionally, the degree of the asymptotic is *not equal* to -1, then the system dynamics *cannot* be described by a *simple* BDIM."
+The source's claims beyond the statement above. The source works at large $N$: after its Proposition 1 it says that what follows aims chiefly at how domain-family sizes and their equilibrium frequencies behave asymptotically at large $N$. After its Proposition 2 it draws the consequence for an asymptotic power law: if in addition the asymptotic's degree differs from -1, no simple BDIM can describe the system's dynamics.
 
 ## Expansion
 

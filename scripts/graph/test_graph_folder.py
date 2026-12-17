@@ -12,7 +12,7 @@ from contextlib import redirect_stderr
 from pathlib import Path
 from unittest.mock import patch
 
-# Run as scripts.graph.test_graph_folder from the repository's root (Blueprint Pages), or discovered in its folder
+# Run as scripts.graph.test_graph_folder from the repository's root (CI's `check the graph`), or discovered in its folder
 # (scripts/test_scripts.sh): the modules beside it, and ci_scope, which mirrors its names, by their folders.
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(1, str(Path(__file__).resolve().parents[1]))
@@ -188,7 +188,7 @@ class Strict(unittest.TestCase):
             self.assertRegex(errors.getvalue(), r"^error: the checkout .* has both graph/ and blueprint/")
             shutil.rmtree(root / "graph")
             self.assertEqual(graph_folder.at_import(root), "blueprint")
-            # A module imported there runs its own command to the same line: card_moves, through its shim.
+            # A module imported there runs its own command to the same line: card_moves.
             (root / "graph" / "roadmap").mkdir(parents=True)
             scripts = Path(graph_folder.__file__).resolve().parent
             (root / "scripts" / "graph").mkdir(parents=True)

@@ -16,7 +16,7 @@ No curvature assumption on $X$ is needed.
 
 ## Remarks
 
-The source's claims beyond the statement above. Nye (arXiv:1508.02906v4, Section 5): "the most studied space, due to Billera, Holmes and Vogtmann [5] and known as BHV tree space, is a cubical complex"; "There are $M=(2N-3)!!$ different possible fully resolved topologies, so $\mathcal{T}_{N}^{\text{int}}$ consists of $M$ copies of $\mathbb{R}_{\geq 0}^{N-2}$ which are glued along their boundaries"; "By filling each orthant with an infinite array of $(N-2)$-cubes, it can be seen that $\mathcal{T}_{N}^{\text{int}}$ is a cubical complex."
+The source's claims beyond the statement above. Nye (arXiv:1508.02906v4, Section 5): BHV tree space, the most studied of these spaces, due to Billera, Holmes and Vogtmann [5], is a cubical complex; since $M=(2N-3)!!$ fully resolved topologies are possible, $\mathcal{T}_{N}^{\text{int}}$ is made of $M$ copies of $\mathbb{R}_{\geq 0}^{N-2}$ glued to one another at their boundaries; and filling every orthant by an endless array of $(N-2)$-cubes shows $\mathcal{T}_{N}^{\text{int}}$ to be a cubical complex.
 
 ## Expansion
 

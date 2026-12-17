@@ -560,7 +560,7 @@ end Coeff
 
 section Surjectivity
 
-variable {𝕜 : Type u} [RCLike 𝕜] {ι : Type v} [DecidableEq ι]
+variable {𝕜 : Type u} [RCLike 𝕜] {ι : Type v}
 
 /-- **Every functional on $c_0$ comes from $\ell^1$.** Let $\mathbb{K}$ be the real or complex
 field and $\iota$ an index type. For every continuous linear functional $\varphi$ on

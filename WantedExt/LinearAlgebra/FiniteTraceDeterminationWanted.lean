@@ -11,15 +11,16 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
 public import Mathlib.LinearAlgebra.Semisimple
 public import Mathlib.LinearAlgebra.Trace
+public import MathlibExt.LinearAlgebra.FiniteTraceConjugacy
 
 /-!
 # Determining an invertible endomorphism from finitely many power traces
 
 Two invertible endomorphisms of vector spaces of dimensions at most `r` have
 the same characteristic polynomial if their traces agree on any `2 * r`
-consecutive positive powers. For semisimple endomorphisms this also determines
-their linear conjugacy class. The vector spaces may have different dimensions;
-no equality of dimensions is assumed.
+consecutive positive powers. The semisimple conjugacy criterion is proved in
+`MathlibExt.LinearAlgebra.FiniteTraceConjugacy` and re-exported here. The vector spaces may
+have different dimensions; no equality of dimensions is assumed.
 
 Invertibility matters when the interval starts after the zeroth power: zero
 eigenvalues do not contribute to any positive power trace. Characteristic zero
@@ -65,20 +66,5 @@ public theorem_wanted charpoly_eq_of_trace_powers
       LinearMap.trace K V (A ^ (start + k)) =
         LinearMap.trace K W (B ^ (start + k))) :
     A.charpoly = B.charpoly
-
-/-- **Deligne, Lemma 2.9**, in terms of linear conjugacy: two invertible
-semisimple endomorphisms on spaces of dimensions at most `r` are linearly
-conjugate exactly when their traces agree on any `2 * r` consecutive positive
-powers. Over a general characteristic-zero field, semisimplicity is understood
-as semisimplicity of the induced `K[X]`-module, as in Mathlib. -/
-public theorem_wanted trace_powers_iff_linear_conjugate
-    (A : Module.End K V) (B : Module.End K W) (r start : ℕ)
-    (hV : Module.finrank K V ≤ r) (hW : Module.finrank K W ≤ r)
-    (hA : IsUnit A) (hB : IsUnit B)
-    (hsemisimpleA : A.IsSemisimple) (hsemisimpleB : B.IsSemisimple) :
-    (∀ k : ℕ, 1 ≤ k → k ≤ 2 * r →
-      LinearMap.trace K V (A ^ (start + k)) =
-        LinearMap.trace K W (B ^ (start + k))) ↔
-      ∃ e : V ≃ₗ[K] W, e.conj A = B
 
 end MathlibExt.LinearAlgebra.FiniteTraceDeterminationWanted
