@@ -15,100 +15,97 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 /-!
 # Hastings–Murray existence theorem for periodic oscillations in the Oregonator
 
-The dimensionless Field–Noyes (Oregonator) model of the Belousov–Zhabotinsky reaction,
-`ẋ = s (y - x y + x - q x²)`, `ẏ = (f z - y - x y) / s`, `ż = w (x - z)` with `s, w, f > 0` and
-`0 < q < 1`, has the positively invariant box
-`B = [1, q⁻¹] × [f q / (1 + q), f / (2 q)] × [1, q⁻¹]` and a unique equilibrium `p` in the open
-positive octant, which lies in `B`. Hastings and Murray proved that for every `s, w, f > 0`
-there is `q₀(s, w, f) ∈ (0, 1)` such that for `0 < q < q₀`, whenever the Jacobian at `p` has one
-negative real eigenvalue and two eigenvalues with positive real part, the system has a
-nonconstant periodic solution contained in `B`.
+The dimensionless Field–Noyes (Oregonator) model of the Belousov–Zhabotinsky reaction is
 
-Conventions: states are `u : Fin 3 → ℝ` with `u 0 = x` (scaled `HBrO₂`), `u 1 = y` (scaled
-`Br⁻`) and `u 2 = z` (scaled oxidized catalyst). A Jacobian is the matrix of partial
-derivatives; eigenvalues are counted with algebraic multiplicity via a factorization of the
-complexified characteristic polynomial. Uniqueness and stability of the periodic orbit are not
-claimed.
+$$\dot x = s\,(y - xy + x - qx^2), \qquad \dot y = \frac{fz - y - xy}{s}, \qquad
+  \dot z = w\,(x - z),$$
 
-Sources: S. P. Hastings and J. D. Murray, *The existence of oscillatory solutions in the
+with parameters $s, w, f > 0$ and $0 < q < 1$, where $x$, $y$ and $z$ are the scaled
+concentrations of bromous acid, bromide and the oxidized catalyst. It has the positively
+invariant box
+
+$$B = [1, q^{-1}] \times \Bigl[\frac{fq}{1 + q}, \frac{f}{2q}\Bigr] \times [1, q^{-1}]$$
+
+and a unique equilibrium $p$ in the open positive octant, which lies in $B$. Hastings and Murray
+proved that for all $s, w, f > 0$ there is $q_0(s, w, f) \in (0, 1)$ such that for $0 < q < q_0$,
+whenever the Jacobian at $p$ has one negative real eigenvalue and two eigenvalues with positive
+real part, the system has a nonconstant periodic solution contained in $B$. Neither uniqueness
+nor stability of the periodic solution is claimed.
+
+Source: S. P. Hastings and J. D. Murray, *The existence of oscillatory solutions in the
 Field–Noyes model for the Belousov–Zhabotinskii reaction*, SIAM Journal on Applied Mathematics
-28 (1975), no. 3, 678–688, https://doi.org/10.1137/0128057.
+28 (1975), no. 3, 678–688 (not read; unverified).
 -/
 
 @[expose] public section
 
 namespace WantedExt.Chemistry.StoichiometricKinetics
 
-/-- The Oregonator vector field
-`(s (y - x y + x - q x²), (f z - y - x y) / s, w (x - z))` at `u = (x, y, z)`.
+/-- **The Oregonator box and its equilibrium.** Let $s, w, f > 0$ and $0 < q < 1$, and let
+$F(x, y, z) = \bigl(s(y - xy + x - qx^2),\ (fz - y - xy)/s,\ w(x - z)\bigr)$ and
+$B = [1, q^{-1}] \times [fq/(1 + q), f/(2q)] \times [1, q^{-1}]$. Then:
 
-Sources: S. P. Hastings and J. D. Murray, SIAM J. Appl. Math. 28 (1975), 678–688,
-https://doi.org/10.1137/0128057. -/
-noncomputable def oregonatorField (s w f q : ℝ) (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
-  ![s * (u 1 - u 0 * u 1 + u 0 - q * u 0 ^ 2), (f * u 2 - u 1 - u 0 * u 1) / s,
-    w * (u 0 - u 2)]
+- $B$ is positively invariant: every $u : \mathbb R \to \mathbb R^3$ that, at every $t \ge 0$,
+  has right derivative (within $[0, \infty)$) equal to $F(u(t))$ and starts in $B$ stays in $B$
+  for all $t \ge 0$;
+- a point $p = (x, y, z)$ with $x, y, z > 0$ is an equilibrium, $F(p) = 0$, if and only if
+  $z = x$, $y = fx/(1 + x)$ and $qx^2 + (f + q - 1)x - (1 + f) = 0$;
+- there is exactly one equilibrium with all three coordinates positive, and it lies in $B$.
 
-/-- The box `B = [1, q⁻¹] × [f q / (1 + q), f / (2 q)] × [1, q⁻¹]`.
+The box and these facts were not checked against the source.
 
-Sources: S. P. Hastings and J. D. Murray, SIAM J. Appl. Math. 28 (1975), 678–688,
-https://doi.org/10.1137/0128057. -/
-def oregonatorBox (f q : ℝ) : Set (Fin 3 → ℝ) :=
-  {u | 1 ≤ u 0 ∧ u 0 ≤ q⁻¹ ∧ f * q / (1 + q) ≤ u 1 ∧ u 1 ≤ f / (2 * q) ∧
-    1 ≤ u 2 ∧ u 2 ≤ q⁻¹}
-
-/-- `J` is the Jacobian (matrix of partial derivatives `J i k = ∂F_i/∂u_k`) of the Oregonator
-vector field at `p`.
-
-Sources: S. P. Hastings and J. D. Murray, SIAM J. Appl. Math. 28 (1975), 678–688,
-https://doi.org/10.1137/0128057. -/
-def OregonatorIsJacobian (s w f q : ℝ) (p : Fin 3 → ℝ) (J : Matrix (Fin 3) (Fin 3) ℝ) :
-    Prop :=
-  ∀ i k : Fin 3,
-    HasDerivAt (fun t : ℝ ↦ oregonatorField s w f q (Function.update p k t) i) (J i k) (p k)
-
-/-- Basic facts on the Oregonator for `s, w, f > 0` and `0 < q < 1`: the box `B` is positively
-invariant (every forward solution starting in `B` stays in `B`); a point `p` of the open
-positive octant is an equilibrium iff `z = x`, `y = f x / (1 + x)` and
-`q x² + (f + q - 1) x - (1 + f) = 0`; and there is exactly one equilibrium in the open positive
-octant, which lies in `B`.
-
-Sources: S. P. Hastings and J. D. Murray, *The existence of oscillatory solutions in the
-Field–Noyes model for the Belousov–Zhabotinskii reaction*, SIAM J. Appl. Math. 28 (1975),
-678–688, https://doi.org/10.1137/0128057. -/
+Source: S. P. Hastings and J. D. Murray, *The existence of oscillatory solutions in the
+Field–Noyes model for the Belousov–Zhabotinskii reaction*, SIAM Journal on Applied Mathematics
+28 (1975), 678–688 (not read; unverified). -/
 public theorem_wanted oregonator_box_invariant_and_unique_equilibrium (s w f q : ℝ) :
+    let F : (Fin 3 → ℝ) → Fin 3 → ℝ := fun u ↦
+      ![s * (u 1 - u 0 * u 1 + u 0 - q * u 0 ^ 2), (f * u 2 - u 1 - u 0 * u 1) / s,
+        w * (u 0 - u 2)]
+    let B : Set (Fin 3 → ℝ) := {u | 1 ≤ u 0 ∧ u 0 ≤ q⁻¹ ∧ f * q / (1 + q) ≤ u 1 ∧
+      u 1 ≤ f / (2 * q) ∧ 1 ≤ u 2 ∧ u 2 ≤ q⁻¹}
     0 < s → 0 < w → 0 < f → 0 < q → q < 1 →
       (∀ u : ℝ → Fin 3 → ℝ,
-        (∀ t : ℝ, 0 ≤ t → HasDerivWithinAt u (oregonatorField s w f q (u t)) (Set.Ici (0 : ℝ)) t) →
-          u 0 ∈ oregonatorBox f q → ∀ t : ℝ, 0 ≤ t → u t ∈ oregonatorBox f q) ∧
+        (∀ t : ℝ, 0 ≤ t → HasDerivWithinAt u (F (u t)) (Set.Ici (0 : ℝ)) t) →
+          u 0 ∈ B → ∀ t : ℝ, 0 ≤ t → u t ∈ B) ∧
       (∀ p : Fin 3 → ℝ, (∀ i, 0 < p i) →
-        (oregonatorField s w f q p = 0 ↔
+        (F p = 0 ↔
           p 2 = p 0 ∧ p 1 = f * p 0 / (1 + p 0) ∧
             q * p 0 ^ 2 + (f + q - 1) * p 0 - (1 + f) = 0)) ∧
-      ∃ p : Fin 3 → ℝ, ((∀ i, 0 < p i) ∧ oregonatorField s w f q p = 0) ∧
-        p ∈ oregonatorBox f q ∧
-        ∀ p' : Fin 3 → ℝ, (∀ i, 0 < p' i) → oregonatorField s w f q p' = 0 → p' = p
+      ∃ p : Fin 3 → ℝ, ((∀ i, 0 < p i) ∧ F p = 0) ∧ p ∈ B ∧
+        ∀ p' : Fin 3 → ℝ, (∀ i, 0 < p' i) → F p' = 0 → p' = p
 
-/-- Hastings–Murray: for all `s, w, f > 0` there is `q₀ ∈ (0, 1)` such that for every
-`q ∈ (0, q₀)` the following holds. If `p` is the equilibrium of the Oregonator in the open
-positive octant and its Jacobian `J` has eigenvalues `μ₁, μ₂, μ₃` (with multiplicity) with
-`μ₁` real and negative and `Re μ₂, Re μ₃ > 0`, then there is a nonconstant periodic solution
-`u` of the Oregonator, defined for all times, with `u(t) ∈ B` for all `t`.
+/-- **Hastings–Murray periodic orbits in the Oregonator.** For all $s, w, f > 0$ there is
+$q_0 \in (0, 1)$ such that for every $q \in (0, q_0)$ the following holds, with $F$ and $B$ as in
+the statement on the box. Let $p \in (0, \infty)^3$ satisfy $F(p) = 0$ and let $J$ be the
+Jacobian of $F$ at $p$: its entry $(i, k)$ is the derivative at $p_k$ of $t \mapsto F_i(p)$ with
+the coordinate $p_k$ replaced by $t$. If the characteristic polynomial of $J$ factors over
+$\mathbb C$ as $(\lambda - \mu_1)(\lambda - \mu_2)(\lambda - \mu_3)$ with $\mu_1$ real and
+negative and $\operatorname{Re} \mu_2 > 0$, $\operatorname{Re} \mu_3 > 0$, then there is a
+differentiable $u : \mathbb R \to \mathbb R^3$ with $\dot u(t) = F(u(t))$ for every real $t$
+that is periodic with some period $T > 0$, is not constant, and has $u(t) \in B$ for every real
+$t$.
 
-Sources: S. P. Hastings and J. D. Murray, *The existence of oscillatory solutions in the
-Field–Noyes model for the Belousov–Zhabotinskii reaction*, SIAM J. Appl. Math. 28 (1975),
-678–688, https://doi.org/10.1137/0128057. -/
+Source: S. P. Hastings and J. D. Murray, *The existence of oscillatory solutions in the
+Field–Noyes model for the Belousov–Zhabotinskii reaction*, SIAM Journal on Applied Mathematics
+28 (1975), 678–688 (not read; unverified). -/
 public theorem_wanted oregonator_periodic_orbit_exists :
     ∀ s w f : ℝ, 0 < s → 0 < w → 0 < f →
       ∃ q₀ : ℝ, 0 < q₀ ∧ q₀ < 1 ∧ ∀ q : ℝ, 0 < q → q < q₀ →
-        ∀ p : Fin 3 → ℝ, (∀ i, 0 < p i) → oregonatorField s w f q p = 0 →
-          ∀ J : Matrix (Fin 3) (Fin 3) ℝ, OregonatorIsJacobian s w f q p J →
+        let F : (Fin 3 → ℝ) → Fin 3 → ℝ := fun u ↦
+          ![s * (u 1 - u 0 * u 1 + u 0 - q * u 0 ^ 2), (f * u 2 - u 1 - u 0 * u 1) / s,
+            w * (u 0 - u 2)]
+        let B : Set (Fin 3 → ℝ) := {u | 1 ≤ u 0 ∧ u 0 ≤ q⁻¹ ∧ f * q / (1 + q) ≤ u 1 ∧
+          u 1 ≤ f / (2 * q) ∧ 1 ≤ u 2 ∧ u 2 ≤ q⁻¹}
+        ∀ p : Fin 3 → ℝ, (∀ i, 0 < p i) → F p = 0 →
+          ∀ J : Matrix (Fin 3) (Fin 3) ℝ,
+            (∀ i k : Fin 3, HasDerivAt (fun t : ℝ ↦ F (Function.update p k t) i) (J i k) (p k)) →
             (∃ μ₁ μ₂ μ₃ : ℂ, J.charpoly.map (algebraMap ℝ ℂ) =
                 (Polynomial.X - Polynomial.C μ₁) * (Polynomial.X - Polynomial.C μ₂) *
                   (Polynomial.X - Polynomial.C μ₃) ∧
               μ₁.im = 0 ∧ μ₁.re < 0 ∧ 0 < μ₂.re ∧ 0 < μ₃.re) →
-            ∃ u : ℝ → Fin 3 → ℝ, (∀ t : ℝ, HasDerivAt u (oregonatorField s w f q (u t)) t) ∧
+            ∃ u : ℝ → Fin 3 → ℝ, (∀ t : ℝ, HasDerivAt u (F (u t)) t) ∧
               (∃ T : ℝ, 0 < T ∧ ∀ t : ℝ, u (t + T) = u t) ∧
               (∃ t₁ t₂ : ℝ, u t₁ ≠ u t₂) ∧
-              ∀ t : ℝ, u t ∈ oregonatorBox f q
+              ∀ t : ℝ, u t ∈ B
 
 end WantedExt.Chemistry.StoichiometricKinetics
