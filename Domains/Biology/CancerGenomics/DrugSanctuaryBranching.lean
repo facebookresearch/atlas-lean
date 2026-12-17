@@ -778,6 +778,12 @@ private lemma ae_clock_pos (P : Params) (hP : P.IsValid) :
   unfold stepLaw JumpHold.inputMeasure
   exact QuasiMeasurePreserving.ae hmp.quasiMeasurePreserving hstep
 
+/-- Almost surely the initial population equals the prescribed count vector. -/
+theorem population_zero_ae {P : Params} (hP : P.IsValid) (n₀ : CellType → ℕ) :
+    (fun ω ↦ population P n₀ ω 0) =ᵐ[stepLaw P hP] fun _ ↦ n₀ := by
+  filter_upwards [ae_clock_pos P hP] with ω hω
+  exact path_zero_time (EventJumpHold.holdRate_pos _ (eventRate_nonneg hP)) n₀ hω
+
 /-- **Initial value of the generating function.** For parameters in the ranges of
 `Params.IsValid`, initial counts `n₀` and dummy variables `x`, the generating function of the
 population at time `0` is `∏_k x_k ^ n₀_k`.
