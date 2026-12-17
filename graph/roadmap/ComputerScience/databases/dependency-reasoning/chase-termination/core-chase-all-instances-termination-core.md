@@ -14,15 +14,14 @@ The dependencies are part of the input; constants may occur in them. For a fixed
 
 ## Proof depends on
 
-None.
+
+- [Core chase termination on all null-free databases belongs to Π⁰₂](core-chase-all-instances-pi2-upper-bound.md)
 
 ## Expansion
 
-*Membership.* A set $\Sigma$ is outside $\mathsf{CT}^{\mathsf{core}}_{\forall\forall}$ exactly when the core chase does not terminate on some instance. Termination on a fixed instance is recursively enumerable, so with an oracle for it one can semi-decide the complement by enumerating all instances; hence the class is in $\Pi^0_2$.
+*Membership.* Bridge the null-free database upper bound to finite instances that may contain labeled nulls. The nontrivial direction is to show that termination on every null-free database implies termination on every finite instance: justify freezing the input nulls to distinct fresh constants absent from the instance and $\Sigma$, and explain why termination on the frozen input suffices even though core minimization can move nulls but must fix constants. Reconcile the target's schema convention with the upper bound's ambient database vocabulary, accounting for predicates absent from $\Sigma$ if the schema is restricted to the rule predicates. The uniform semidecision result specializes to fixed null-free inputs; record separately the RE argument for fixed inputs containing labeled nulls, whose complexity is stated by Grahne and Onet in Theorem 5(2) and Corollary 2.
 
-*Hardness.* The reduction is from uniform termination of word rewriting systems (does the system terminate on every input word), which is $\Pi^0_2$-hard. A word rewriting system $R$ is translated into dependencies $\Sigma_R$ and each word $w$ into an instance $D_w$ such that $R$ terminates on $w$ exactly when the chase terminates on $D_w$; a flooding construction makes the chase with $\Sigma_R$ terminate on every instance when $R$ is uniformly terminating, and the same reduction serves the core chase and the standard chase.
-
-A good expansion links pages for the $\Pi^0_2$-hardness of uniform termination of word rewriting systems and for the recursive enumerability of core chase termination on a fixed instance.
+*Hardness.* Establish that uniform termination of finite word rewriting systems is $\Pi^0_2$-hard, with the termination predicate used by the reduction stated explicitly. Give the effective translations from a rewriting system $R$ to a dependency set $\Sigma_R$ and from an input word $w$ to an instance $D_w$. Prove that $R$ terminates on $w$ exactly when the core chase with $\Sigma_R$ terminates on $D_w$. Prove that the flooding rules ensure termination on every finite instance, not just the encoded words, when $R$ is uniformly terminating. Verify that the same translations and flooding argument also give the corresponding reduction for existence of a terminating standard chase sequence.
 
 ## Sources
 
