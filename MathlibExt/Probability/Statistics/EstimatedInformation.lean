@@ -69,10 +69,10 @@ plug-in versions.
 
 ## Duplication
 
-`VectorInference` is outside this file's ownership, so some of its private material is copied
-here; all copies are private and faithful. `tendstoInMeasure_two_mul_logLikelihood_sub_sub`
-applies the private lemma of the same name in `VectorInference`, which its proof of Wilks'
-theorem uses; this module imports it with `import all`.
+Some private material of `VectorInference` is copied here; all copies are private and faithful.
+`tendstoInMeasure_two_mul_logLikelihood_sub_sub` applies the private lemma of the same name in
+`VectorInference`, which its proof of Wilks' theorem uses; this module imports it with
+`import all`.
 
 ## References
 
