@@ -11,3 +11,4 @@
 ## Tensor products of fields
 
 - [Field extensions stay irreducible under finite separable base change](irreducible-space-tensor-product-of-is-s.md)
+- [Bases after linearly disjoint base change](bases-after-linearly-disjoint-base-change/README.md)
