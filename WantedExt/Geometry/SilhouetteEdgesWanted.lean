@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Geometry.EquiprojectivePolyhedraWanted
-public import WantedExt.Geometry.CompensatingEdgeFacePairsWanted
+public import MathlibExt.Geometry.CompensatingEdgeFacePairs
 
 @[expose] public section
 
