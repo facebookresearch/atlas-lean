@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumGap
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindromeLimit
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumPalindrome
 public import MathlibExt.Combinatorics.Enumerative.UpperWythoffUnsumDigitSums
+public import MathlibExt.Combinatorics.Enumerative.WythoffGapPrefix
 public import MathlibExt.Combinatorics.Enumerative.WalnutOeisProblemsMemGreedySubsumfreeIff
 
 /-!
@@ -60,20 +61,6 @@ public theorem greedySubsumfreeBelow_one_two_three :
     greedySubsumfreeBelow 1 2 3 26 = {1, 2, 3, 4, 5, 13, 14, 15, 25} := by
   set_option maxRecDepth 100000 in
   decide
-
-/-- **A word $3V3$ between markers is followed by a word starting with $3V$.** Let $V$ be a
-finite word of natural numbers, and suppose that the $j$-th word between markers of the unsum
-gap sequence is $3V3$. Then $3V$ is a prefix of the $(j+1)$-th word between markers, and if the
-$(j+1)$-th word has the same digit sum as the $j$-th word, then the two words are equal.
-
-Source: Bosma, Bruin, Fokkink, Grube, Reuijl, and Tromp, *Using Walnut to Solve
-Problems from the OEIS*, Journal of Integer Sequences 28 (2025), Article 25.3.8,
-Lemma 6 (`jis-2025-25.3.8-lem-6`). -/
-public theorem_wanted upperWythoffUnsumWord_prefix_next {j : ℕ} {V : List ℕ}
-    (h : upperWythoffUnsumWord j = 3 :: V ++ [3]) :
-    (3 :: V) <+: upperWythoffUnsumWord (j + 1) ∧
-      ((upperWythoffUnsumWord (j + 1)).sum = (upperWythoffUnsumWord j).sum →
-        upperWythoffUnsumWord (j + 1) = upperWythoffUnsumWord j)
 
 /-- **Iterates of the period-doubling substitution.** Write the period-doubling substitution
 $a \mapsto ab$, $b \mapsto aa$ over the letters $a = 1$ and $b = 0$, so that it sends $1$ to $10$
