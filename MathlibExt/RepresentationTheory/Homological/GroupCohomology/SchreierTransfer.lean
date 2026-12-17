@@ -42,25 +42,59 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G]
 variable {H : Subgroup G}
 
-/-- Finite representatives for low-degree transfer.
+/-- **Finite representatives for low-degree transfer**
 
-For a finite-index subgroup H and right transversal T, the representative subtype T is given
-its finite enumeration for the transfer sums. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+|T| = [G:H]<\infty.
+\]
+
+Source: derived here.
+-/
 noncomputable local instance corestrictionRightTransversalFintype
     (T : H.RightTransversal) [H.FiniteIndex] : Fintype (T : Set G) :=
   @Fintype.ofFinite (T : Set G) (T.2.finite_right)
 
-/-- The degree-zero norm of a right transversal.
+/-- **Degree-zero norm of a right transversal**
 
-For x ∈ A, define N_T(x) = ∑ₜ ρ(t⁻¹)x over the finite right transversal. This is a k-linear
-endomorphism of the coefficient module A. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+N_T(x) = \sum_{t\in T}\rho(t^{-1})x.
+\]
+
+Source: derived here.
+-/
 noncomputable def corestrictionZero (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] : A →ₗ[k] A := by
   exact ∑ t : (T : Set G), A.ρ (t : G)⁻¹
 
-/-- The representative sum for the degree-zero norm.
+/-- **Representative sum for the degree-zero norm**
 
-The value of corestrictionZero A T at x is ∑ₜ ρ(t⁻¹)x. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+N_T(x) = \sum_{t\in T}\rho(t^{-1})x.
+\]
+
+Source: derived here.
+-/
 @[simp]
 theorem corestrictionZero_apply (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] (a : A) :
@@ -68,10 +102,21 @@ theorem corestrictionZero_apply (A : Rep k G)
       ∑ t : (T : Set G), A.ρ (t : G)⁻¹ a := by
   simp [corestrictionZero]
 
-/-- The degree-one Schreier cochain transfer.
+/-- **Degree-one Schreier cochain transfer**
 
-For c : H → A, define cor_T(c)(g) = ∑ₜ ρ(t⁻¹)c(a(t,g)), where tg = a(t,g)r(t,g). This is a
-k-linear map from H-cochains to G-cochains. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+L^1_T(c)(g) = \sum_{t\in T}\rho(t^{-1})c(a_T(t, g)).
+\]
+
+Source: derived here.
+-/
 noncomputable def corestrictionCochainOne (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
     (H → A) →ₗ[k] (G → A) where
@@ -86,9 +131,21 @@ noncomputable def corestrictionCochainOne (A : Rep k G)
     simp only [Pi.smul_apply, map_smul, RingHom.id_apply]
     rw [Finset.smul_sum]
 
-/-- Values of the degree-one Schreier transfer.
+/-- **Values of the degree-one Schreier transfer**
 
-At g ∈ G, the transferred cochain has value ∑ₜ ρ(t⁻¹)c(a(t,g)). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+L^1_T(c)(g) = \sum_{t\in T}\rho(t^{-1})c(a_T(t, g)).
+\]
+
+Source: derived here.
+-/
 @[simp]
 theorem corestrictionCochainOne_apply (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex]
@@ -98,10 +155,20 @@ theorem corestrictionCochainOne_apply (A : Rep k G)
         A.ρ (t : G)⁻¹ (f (T.schreierFactor t g)) := by
   rfl
 
-/-- A transferred degree-zero differential summand.
+/-- **Transferred degree-zero differential summand**
 
-The Schreier decomposition gives ρ(t⁻¹)(ρ(a(t,g))x − x) = ρ(g r(t,g)⁻¹)x − ρ(t⁻¹)x. This term
-identity uses the restricted H-action on the source. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Let \(N_T\) be the norm, \(L^1_T,L^2_T\) the stated cochain transfers, and
+\(d^0,d^1\) the group-cochain differentials. The symbols \(\pi_H,\pi_G\) denote projection of
+cocycles to cohomology; \(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+\rho(t^{-1})(\rho(a_T(t, g))x-x) = \rho(g r_T(t, g)^{-1})x-\rho(t^{-1})x.
+\]
+
+Source: derived here.
+-/
 theorem corestrictionCochainOne_d₀₁_term (A : Rep k G)
     (T : H.RightTransversal) (a : A) (t : (T : Set G)) (g : G) :
     A.ρ (t : G)⁻¹
@@ -112,12 +179,24 @@ theorem corestrictionCochainOne_d₀₁_term (A : Rep k G)
   congr 1
   change A.ρ (t : G)⁻¹
       (A.ρ (T.schreierFactor t g : G) a) = _
-  rw [← Module.End.mul_apply, ← map_mul,
+  rw [← mul_apply_eq_comp, ← map_mul,
     T.inv_mul_schreierFactor t g]
 
-/-- Reindexing the leading norm term by a representative permutation.
+/-- **Reindexing the leading norm term by a representative permutation**
 
-For fixed g, the sum ∑ₜ ρ(g r(t,g)⁻¹)x equals ∑ₜ ρ(g t⁻¹)x, since t ↦ r(t,g) permutes T. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+\sum_{t\in T}\rho(g r_T(t, g)^{-1})x = \sum_{t\in T}\rho(g t^{-1})x.
+\]
+
+Source: derived here.
+-/
 theorem sum_rho_mul_schreierRep_inv (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] (a : A) (g : G) :
     ∑ t : (T : Set G), A.ρ (g * (T.schreierRep t g : G)⁻¹) a =
@@ -125,9 +204,21 @@ theorem sum_rho_mul_schreierRep_inv (A : Rep k G)
   (T.schreierRepEquiv g).sum_comp
     (fun t : (T : Set G) => A.ρ (g * (t : G)⁻¹) a)
 
-/-- Transfer commutes with the first cochain differential.
+/-- **Transfer commutes with the first cochain differential**
 
-For d⁰x(h) = ρ(h)x − x, the chosen degree-one transfer satisfies cor_T(d⁰x) = d⁰(N_T(x)). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+L^1_T(d^0x) = d^0N_T(x).
+\]
+
+Source: derived here.
+-/
 theorem corestrictionCochainOne_d₀₁ (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] (a : A) :
     corestrictionCochainOne A T
@@ -160,12 +251,24 @@ theorem corestrictionCochainOne_d₀₁ (A : Rep k G)
   congr 1
   apply Finset.sum_congr rfl
   intro t _
-  rw [← Module.End.mul_apply, ← map_mul]
+  rw [← mul_apply_eq_comp, ← map_mul]
 
-/-- A Schreier summand of the one-cocycle equation.
+/-- **Schreier summand of the one-cocycle equation**
 
-For an H-one-cocycle c, the summand ρ(t⁻¹)c(a(t,g₁g₂)) equals ρ(g₁r(t,g₁)⁻¹)c(a(r(t,g₁),g₂)) +
-ρ(t⁻¹)c(a(t,g₁)). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Let \(N_T\) be the norm, \(L^1_T,L^2_T\) the stated cochain transfers, and
+\(d^0,d^1\) the group-cochain differentials. The symbols \(\pi_H,\pi_G\) denote projection of
+cocycles to cohomology; \(\overline L^n_T\) is the map induced by the formula on classes. Here
+\(c\in Z^1(H,A|_H)\).
+
+\[
+\rho(t^{-1})c(a_T(t, g_1g_2)) = \rho(g_1r_T(t, g_1)^{-1})c(a_T(r_T(t, g_1),
+g_2))+\rho(t^{-1})c(a_T(t, g_1)).
+\]
+
+Source: derived here.
+-/
 theorem corestrictionCochainOne_mul_term (A : Rep k G)
     (T : H.RightTransversal)
     (f : groupCohomology.cocycles₁ (Rep.res (Subgroup.subtype H) A))
@@ -183,13 +286,24 @@ theorem corestrictionCochainOne_mul_term (A : Rep k G)
   change A.ρ (t : G)⁻¹
       (A.ρ (T.schreierFactor t g₁ : G)
         (f (T.schreierFactor (T.schreierRep t g₁) g₂))) = _
-  rw [← Module.End.mul_apply, ← map_mul,
+  rw [← mul_apply_eq_comp, ← map_mul,
     T.inv_mul_schreierFactor t g₁]
 
-/-- Reindexing the leading one-cocycle sum.
+/-- **Reindexing the leading one-cocycle sum**
 
-For any c : H → A, summing ρ(g₁r(t,g₁)⁻¹)c(a(r(t,g₁),g₂)) over T gives ρ(g₁) times the
-transfer sum at g₂. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+\sum_{t\in T}\rho(g_1r_T(t, g_1)^{-1})f(a_T(r_T(t, g_1), g_2)) = \rho(g_1)L^1_T(f)(g_2).
+\]
+
+Source: derived here.
+-/
 theorem sum_rho_mul_schreierRep_inv_factor (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex]
     (f : H → A) (g₁ g₂ : G) :
@@ -212,16 +326,27 @@ theorem sum_rho_mul_schreierRep_inv_factor (A : Rep k G)
         A.ρ g₁ (A.ρ (t : G)⁻¹ (f (T.schreierFactor t g₂))) := by
       apply Finset.sum_congr rfl
       intro t _
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
     _ = A.ρ g₁
         (∑ t : (T : Set G),
           A.ρ (t : G)⁻¹ (f (T.schreierFactor t g₂))) := by
       rw [map_sum]
 
-/-- Degree-one transfer preserves cocycles.
+/-- **Degree-one transfer preserves cocycles**
 
-If c is an H-one-cocycle for the restricted representation A|H, its transferred cochain
-satisfies the G-one-cocycle equation. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes. Here \(c\in Z^1(H,A|_H)\).
+
+\[
+c\in Z^1(H, A|_H)\Longrightarrow L^1_T(c)\in Z^1(G, A).
+\]
+
+Source: derived here.
+-/
 theorem corestrictionCochainOne_mem_cocycles₁ (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex]
     (f : groupCohomology.cocycles₁ (Rep.res (Subgroup.subtype H) A)) :
@@ -243,10 +368,21 @@ theorem corestrictionCochainOne_mem_cocycles₁ (A : Rep k G)
   rw [hterms, Finset.sum_add_distrib,
     sum_rho_mul_schreierRep_inv_factor]
 
-/-- The linear transfer map on one-cocycles.
+/-- **Linear transfer map on one-cocycles**
 
-Restrict the chosen-transversal degree-one cochain map to Z¹(H,A|H), obtaining a k-linear map
-to Z¹(G,A). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes. Here \(c\in Z^1(H,A|_H)\).
+
+\[
+L^1_T:Z^1(H, A|_H)\longrightarrow Z^1(G, A)\quad\text{is }k\text{-linear}.
+\]
+
+Source: derived here.
+-/
 noncomputable def corestrictionCocyclesOne (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
     groupCohomology.cocycles₁ (Rep.res (Subgroup.subtype H) A) →ₗ[k]
@@ -266,10 +402,21 @@ noncomputable def corestrictionCocyclesOne (A : Rep k G)
           (Rep.res (Subgroup.subtype H) A)) : H → A) = _
     exact map_smul (corestrictionCochainOne A T) r (f : H → A)
 
-/-- The cochain underlying a transferred one-cocycle.
+/-- **Cochain underlying a transferred one-cocycle**
 
-For c ∈ Z¹(H,A|H), the underlying G-cochain of corestrictionCocyclesOne A T c is
-corestrictionCochainOne A T c. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes. Here \(c\in Z^1(H,A|_H)\).
+
+\[
+L^1_T(c)(g) = \sum_{t\in T}\rho(t^{-1})c(a_T(t, g)).
+\]
+
+Source: derived here.
+-/
 @[simp]
 theorem coe_corestrictionCocyclesOne (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex]
@@ -278,20 +425,42 @@ theorem coe_corestrictionCocyclesOne (A : Rep k G)
       corestrictionCochainOne A T f :=
   rfl
 
-/-- The class of a transferred one-cocycle.
+/-- **Class of a transferred one-cocycle**
 
-Transfer an H-one-cocycle by the chosen Schreier formula and project the resulting G-one-
-cocycle to H¹(G,A). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes. Here \(c\in Z^1(H,A|_H)\).
+
+\[
+c\longmapsto\pi_G(L^1_T(c))\in H^1(G, A).
+\]
+
+Source: derived here.
+-/
 noncomputable def corestrictionCocycleOneClass (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
     groupCohomology.cocycles₁ (Rep.res (Subgroup.subtype H) A) →ₗ[k]
       groupCohomology.H1 A :=
   (groupCohomology.H1π A).hom.comp (corestrictionCocyclesOne A T)
 
-/-- Coboundaries vanish under the transferred class map.
+/-- **Coboundaries vanish under the transferred class map**
 
-The kernel of the source projection Z¹(H,A|H) → H¹(H,A|H) is contained in the kernel of the
-transferred class map to H¹(G,A). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+\ker\pi_H\subseteq\ker(\pi_G\circ L^1_T).
+\]
+
+Source: derived here.
+-/
 theorem corestrictionCocycleOneClass_ker (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
     LinearMap.ker
@@ -311,10 +480,21 @@ theorem corestrictionCocycleOneClass_ker (A : Rep k G)
   rw [← corestrictionCochainOne_d₀₁]
   exact congrArg (corestrictionCochainOne A T) ha
 
-/-- The degree-one cohomology map of a right transversal.
+/-- **Degree-one cohomology map of a right transversal**
 
-The chosen Schreier transfer descends through the quotient by source coboundaries to a
-k-linear map H¹(H,A|H) → H¹(G,A). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+\overline L^1_T:H^1(H, A|_H)\longrightarrow H^1(G, A), \qquad[c]\longmapsto[L^1_T(c)].
+\]
+
+Source: derived here.
+-/
 noncomputable def corestrictionH1OfRightTransversal (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
     groupCohomology.H1 (Rep.res (Subgroup.subtype H) A) →ₗ[k]
@@ -331,10 +511,21 @@ noncomputable def corestrictionH1OfRightTransversal (A : Rep k G)
             inferInstance)
   q.comp e.symm.toLinearMap
 
-/-- The degree-one transfer on a represented class.
+/-- **Degree-one transfer on a represented class**
 
-For an H-one-cocycle c, applying the chosen H¹ transfer to its class gives the class of the
-transferred G-one-cocycle. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes. Here \(c\in Z^1(H,A|_H)\).
+
+\[
+\overline L^1_T(\pi_H(c)) = \pi_G(L^1_T(c)).
+\]
+
+Source: derived here.
+-/
 @[simp]
 theorem corestrictionH1OfRightTransversal_H1π (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex]

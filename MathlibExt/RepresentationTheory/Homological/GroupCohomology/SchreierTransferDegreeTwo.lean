@@ -40,18 +40,40 @@ universe u
 variable {k G : Type u} [CommRing k] [Group G]
 variable {H : Subgroup G}
 
-/-- Finite representatives for binary cochain transfer.
+/-- **Finite representatives for binary cochain transfer**
 
-The finite-index hypothesis gives a finite enumeration of T for the degree-two sum. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+|T| = [G:H]<\infty.
+\]
+
+Source: derived here.
+-/
 noncomputable local instance corestrictionDegreeTwoRightTransversalFintype
     (T : H.RightTransversal) [H.FiniteIndex] : Fintype (T : Set G) :=
   @Fintype.ofFinite (T : Set G) (T.2.finite_right)
 
-/-- The degree-two Schreier cochain transfer.
+/-- **Degree-two Schreier cochain transfer**
 
-For f : H × H → A and successive factors a₀,a₁ of t₀g₁ = a₀t₁ and t₁g₂ = a₁t₂, sum
-ρ(t₀⁻¹)f(a₀,a₁) over t₀ ∈ T. This is a k-linear map from binary H-cochains to binary
-G-cochains. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+L^2_T(z)(g_1, g_2) = \sum_{t\in T}\rho(t^{-1})z(a_T(t, g_1), a_T(r_T(t, g_1), g_2)).
+\]
+
+Source: derived here.
+-/
 noncomputable def corestrictionCochainTwo (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
     (H × H → A) →ₗ[k] (G × G → A) where
@@ -67,9 +89,21 @@ noncomputable def corestrictionCochainTwo (A : Rep k G)
     simp only [Pi.smul_apply, map_smul, RingHom.id_apply]
     rw [Finset.smul_sum]
 
-/-- The binary representative formula for transfer.
+/-- **Binary representative formula for transfer**
 
-At (g₁,g₂), the transfer is ∑ₜ ρ(t⁻¹)f(a(t,g₁),a(r(t,g₁),g₂)). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+L^2_T(z)(g_1, g_2) = \sum_{t\in T}\rho(t^{-1})z(a_T(t, g_1), a_T(r_T(t, g_1), g_2)).
+\]
+
+Source: derived here.
+-/
 @[simp]
 theorem corestrictionCochainTwo_apply (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex]
@@ -81,10 +115,21 @@ theorem corestrictionCochainTwo_apply (A : Rep k G)
             T.schreierFactor (T.schreierRep t g₁) g₂)) :=
   rfl
 
-/-- An inverse-weighted degree-one differential term.
+/-- **Inverse-weighted degree-one differential term**
 
-For successive factors a₀,a₁, the weighted differential ρ(t⁻¹)d¹b(a₀,a₁) has the three terms
-with signs +,−,+: the updated leading action, the factor of g₁g₂, and the factor of g₁. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Let \(N_T\) be the norm, \(L^1_T,L^2_T\) the stated cochain transfers, and
+\(d^0,d^1\) the group-cochain differentials. The symbols \(\pi_H,\pi_G\) denote projection of
+cocycles to cohomology; \(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+\rho(t^{-1})d^1b(a_T(t, g_1), a_T(r_T(t, g_1), g_2)) = \rho(g_1r_T(t, g_1)^{-1})b(a_T(r_T(t,
+g_1), g_2))-\rho(t^{-1})b(a_T(t, g_1g_2))+\rho(t^{-1})b(a_T(t, g_1)).
+\]
+
+Source: derived here.
+-/
 theorem corestrictionCochainTwo_d₁₂_term (A : Rep k G)
     (T : H.RightTransversal) (b : H → A)
     (t : (T : Set G)) (g₁ g₂ : G) :
@@ -102,13 +147,24 @@ theorem corestrictionCochainTwo_d₁₂_term (A : Rep k G)
   change A.ρ (t : G)⁻¹
       (A.ρ (T.schreierFactor t g₁ : G)
         (b (T.schreierFactor (T.schreierRep t g₁) g₂))) = _
-  rw [← Module.End.mul_apply, ← map_mul,
+  rw [← mul_apply_eq_comp, ← map_mul,
     T.inv_mul_schreierFactor t g₁]
 
-/-- Binary transfer commutes with the degree-one differential.
+/-- **Binary transfer commutes with the degree-one differential**
 
-For b : H → A, cor_T²(d¹b) = d¹(cor_T¹b), with the restricted H-action on the source and
-G-action on the target. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+L^2_T(d^1b) = d^1L^1_T(b).
+\]
+
+Source: derived here.
+-/
 theorem corestrictionCochainTwo_d₁₂ (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] (b : H → A) :
     corestrictionCochainTwo A T
@@ -136,10 +192,22 @@ theorem corestrictionCochainTwo_d₁₂ (A : Rep k G)
   rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
   rw [sum_rho_mul_schreierRep_inv_factor]
 
-/-- Reindexing a transfer sum with two remaining factors.
+/-- **Reindexing a transfer sum with two remaining factors**
 
-The sum starting at r(t,g₁) on the remaining pair (g₂,g₃), weighted by ρ(g₁r(t,g₁)⁻¹), equals
-ρ(g₁) times the ordinary binary transfer sum on that pair. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+\sum_{t\in T}\rho(g_1r_T(t, g_1)^{-1})f(a_T(r_T(t, g_1), g_2), a_T(r_T(r_T(t, g_1), g_2),
+g_3)) = \rho(g_1)L^2_T(f)(g_2, g_3).
+\]
+
+Source: derived here.
+-/
 theorem sum_rho_mul_schreierRep_inv_twoFactor (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex]
     (f : H × H → A) (g₁ g₂ g₃ : G) :
@@ -175,7 +243,7 @@ theorem sum_rho_mul_schreierRep_inv_twoFactor (A : Rep k G)
               T.schreierFactor (T.schreierRep t g₂) g₃))) := by
       apply Finset.sum_congr rfl
       intro t _
-      rw [← Module.End.mul_apply, ← map_mul]
+      rw [← mul_apply_eq_comp, ← map_mul]
     _ = A.ρ g₁
         (∑ t : (T : Set G),
           A.ρ (t : G)⁻¹
@@ -183,11 +251,23 @@ theorem sum_rho_mul_schreierRep_inv_twoFactor (A : Rep k G)
               T.schreierFactor (T.schreierRep t g₂) g₃))) := by
       rw [map_sum]
 
-/-- The two-cocycle identity on a Schreier scan.
+/-- **Two-cocycle identity on a Schreier scan**
 
-For an H-two-cocycle f and successive factors a₀,a₁,a₂, apply its identity f(a₀a₁,a₂) +
-f(a₀,a₁) = ρ(a₀)f(a₁,a₂) + f(a₀,a₁a₂) and then weight by ρ(t⁻¹). The leading action becomes
-ρ(g₁r(t,g₁)⁻¹). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Let \(N_T\) be the norm, \(L^1_T,L^2_T\) the stated cochain transfers, and
+\(d^0,d^1\) the group-cochain differentials. The symbols \(\pi_H,\pi_G\) denote projection of
+cocycles to cohomology; \(\overline L^n_T\) is the map induced by the formula on classes. Here
+\(z\in Z^2(H,A|_H)\).
+
+\[
+\rho(t^{-1})\bigl(z(a_T(t, g_1g_2), a_T(r_T(t, g_1g_2), g_3))+z(a_T(t, g_1), a_T(r_T(t, g_1),
+g_2))\bigr) = \rho(g_1r_T(t, g_1)^{-1})z(a_T(r_T(t, g_1), g_2), a_T(r_T(r_T(t, g_1), g_2),
+g_3))+\rho(t^{-1})z(a_T(t, g_1), a_T(r_T(t, g_1), g_2g_3)).
+\]
+
+Source: derived here.
+-/
 theorem corestrictionCochainTwo_cocycle_term (A : Rep k G)
     (T : H.RightTransversal)
     (f : groupCohomology.cocycles₂ (Rep.res (Subgroup.subtype H) A))
@@ -219,13 +299,24 @@ theorem corestrictionCochainTwo_cocycle_term (A : Rep k G)
         (f (T.schreierFactor (T.schreierRep t g₁) g₂,
           T.schreierFactor
             (T.schreierRep (T.schreierRep t g₁) g₂) g₃))) = _
-  rw [← Module.End.mul_apply, ← map_mul,
+  rw [← mul_apply_eq_comp, ← map_mul,
     T.inv_mul_schreierFactor t g₁]
 
-/-- Binary transfer preserves two-cocycles.
+/-- **Binary transfer preserves two-cocycles**
 
-An H-two-cocycle for A|H is sent by the chosen-transversal binary transfer to a G-two-cocycle
-for A. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes. Here \(z\in Z^2(H,A|_H)\).
+
+\[
+z\in Z^2(H, A|_H)\Longrightarrow L^2_T(z)\in Z^2(G, A).
+\]
+
+Source: derived here.
+-/
 theorem corestrictionCochainTwo_mem_cocycles₂ (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex]
     (f : groupCohomology.cocycles₂ (Rep.res (Subgroup.subtype H) A)) :
@@ -257,9 +348,21 @@ theorem corestrictionCochainTwo_mem_cocycles₂ (A : Rep k G)
   rw [hterms, Finset.sum_add_distrib,
     sum_rho_mul_schreierRep_inv_twoFactor]
 
-/-- The transfer map on two-cocycles.
+/-- **Transfer map on two-cocycles**
 
-Restrict the k-linear binary transfer to obtain Z²(H,A|H) → Z²(G,A). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes. Here \(z\in Z^2(H,A|_H)\).
+
+\[
+L^2_T:Z^2(H, A|_H)\longrightarrow Z^2(G, A)\quad\text{is }k\text{-linear}.
+\]
+
+Source: derived here.
+-/
 noncomputable def corestrictionCocyclesTwo (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
     groupCohomology.cocycles₂ (Rep.res (Subgroup.subtype H) A) →ₗ[k]
@@ -280,10 +383,21 @@ noncomputable def corestrictionCocyclesTwo (A : Rep k G)
           (Rep.res (Subgroup.subtype H) A)) : H × H → A) = _
     exact map_smul (corestrictionCochainTwo A T) r (f : H × H → A)
 
-/-- The cochain underlying a transferred two-cocycle.
+/-- **Cochain underlying a transferred two-cocycle**
 
-The binary G-cochain underlying corestrictionCocyclesTwo A T f is corestrictionCochainTwo A T
-f. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes. Here \(z\in Z^2(H,A|_H)\).
+
+\[
+L^2_T(z)(g_1, g_2) = \sum_{t\in T}\rho(t^{-1})z(a_T(t, g_1), a_T(r_T(t, g_1), g_2)).
+\]
+
+Source: derived here.
+-/
 @[simp]
 theorem coe_corestrictionCocyclesTwo (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex]
@@ -292,19 +406,42 @@ theorem coe_corestrictionCocyclesTwo (A : Rep k G)
       corestrictionCochainTwo A T f :=
   rfl
 
-/-- The class of a transferred two-cocycle.
+/-- **Class of a transferred two-cocycle**
 
-Transfer an H-two-cocycle and project its resulting G-two-cocycle to H²(G,A). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes. Here \(z\in Z^2(H,A|_H)\).
+
+\[
+z\longmapsto\pi_G(L^2_T(z))\in H^2(G, A).
+\]
+
+Source: derived here.
+-/
 noncomputable def corestrictionCocycleTwoClass (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
     groupCohomology.cocycles₂ (Rep.res (Subgroup.subtype H) A) →ₗ[k]
       groupCohomology.H2 A :=
   (groupCohomology.H2π A).hom.comp (corestrictionCocyclesTwo A T)
 
-/-- Two-coboundaries vanish under the transferred class map.
+/-- **Two-coboundaries vanish under the transferred class map**
 
-The kernel of Z²(H,A|H) → H²(H,A|H) is contained in the kernel of the chosen-transversal
-transferred class map to H²(G,A). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+\ker\pi_H\subseteq\ker(\pi_G\circ L^2_T).
+\]
+
+Source: derived here.
+-/
 theorem corestrictionCocycleTwoClass_ker (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
     LinearMap.ker
@@ -324,10 +461,21 @@ theorem corestrictionCocycleTwoClass_ker (A : Rep k G)
   rw [← corestrictionCochainTwo_d₁₂]
   exact congrArg (corestrictionCochainTwo A T) hb
 
-/-- The degree-two cohomology transfer of a right transversal.
+/-- **Degree-two cohomology transfer of a right transversal**
 
-The binary transfer descends through the source coboundary quotient to a k-linear map
-H²(H,A|H) → H²(G,A). -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes.
+
+\[
+\overline L^2_T:H^2(H, A|_H)\longrightarrow H^2(G, A), \qquad[z]\longmapsto[L^2_T(z)].
+\]
+
+Source: derived here.
+-/
 noncomputable def corestrictionH2OfRightTransversal (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
     groupCohomology.H2 (Rep.res (Subgroup.subtype H) A) →ₗ[k]
@@ -344,10 +492,21 @@ noncomputable def corestrictionH2OfRightTransversal (A : Rep k G)
             inferInstance)
   q.comp e.symm.toLinearMap
 
-/-- Degree-two transfer on a binary cocycle class.
+/-- **Degree-two transfer on a binary cocycle class**
 
-Applying the chosen H² transfer to the class of an H-two-cocycle gives the class of its
-transferred G-two-cocycle. -/
+Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\), and \(T\) a
+right transversal for \(H\le G\). Write \(tg=a_T(t,g)r_T(t,g)\), and write \(\rho\) for the
+action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let \(N_T\) be the
+norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
+differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
+\(\overline L^n_T\) is the map induced by the formula on classes. Here \(z\in Z^2(H,A|_H)\).
+
+\[
+\overline L^2_T(\pi_H(z)) = \pi_G(L^2_T(z)).
+\]
+
+Source: derived here.
+-/
 @[simp]
 theorem corestrictionH2OfRightTransversal_H2π (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex]

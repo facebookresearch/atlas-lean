@@ -36,18 +36,36 @@ universe u
 
 variable {G : Type u} [Group G] {H : Subgroup G} {K : Subgroup H}
 
-/-- A representative product in a subgroup tower.
+/-- **Representative product in a subgroup tower**
 
-For s ∈ S and t ∈ T, this map sends (s,t) to the ambient product st ∈ G, where S is a
-K-transversal in H and T an H-transversal in G. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+\mu(s, t) = \iota(s)t\in G.
+\]
+
+Source: derived here.
+-/
 def productRep (S : K.RightTransversal) (T : H.RightTransversal)
     (p : ↥(S : Set H) × ↥(T : Set G)) : G :=
   ((p.1 : H) : G) * (p.2 : G)
 
-/-- Uniqueness of pairs of product representatives.
+/-- **Uniqueness of pairs of product representatives**
 
-If st = s′t′ for s,s′ ∈ S and t,t′ ∈ T, then (s,t) = (s′,t′). Thus the representative product
-map S × T → G is injective. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+\iota(s)t = \iota(s')t'\Longrightarrow(s, t) = (s', t').
+\]
+
+Source: derived here.
+-/
 theorem productRep_injective (S : K.RightTransversal)
     (T : H.RightTransversal) : Function.Injective (productRep S T) := by
   intro p q hpq
@@ -59,23 +77,53 @@ theorem productRep_injective (S : K.RightTransversal)
     congrArg (fun r : H × ↥(T : Set G) => r.2) hpair
   exact Prod.ext hs ht
 
-/-- The set of product representatives.
+/-- **Set of product representatives**
 
-This is the subset of G consisting of all st with s ∈ S and t ∈ T. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+P = \{\iota(s)t:s\in S, \ t\in T\}.
+\]
+
+Source: derived here.
+-/
 def productSet (S : K.RightTransversal) (T : H.RightTransversal) : Set G :=
   Set.range (productRep S T)
 
-/-- Pair coordinates on the product representative set.
+/-- **Pair coordinates on the product representative set**
 
-The injective product map identifies S × T with its image {st | s ∈ S, t ∈ T} in G. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+S\times T\overset{\sim}{\longrightarrow}P, \qquad(s, t)\longmapsto\iota(s)t.
+\]
+
+Source: derived here.
+-/
 noncomputable def productRepEquiv (S : K.RightTransversal)
     (T : H.RightTransversal) :
     ↥(S : Set H) × ↥(T : Set G) ≃ ↥(productSet S T : Set G) :=
   Equiv.ofInjective (productRep S T) (productRep_injective S T)
 
-/-- Ambient values of the product-set equivalence.
+/-- **Ambient values of the product-set equivalence**
 
-The representative corresponding to (s,t) has ambient value st ∈ G. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+\iota_P(\mu(s, t)) = \iota(s)t.
+\]
+
+Source: derived here.
+-/
 @[simp]
 theorem productRepEquiv_coe_apply (S : K.RightTransversal)
     (T : H.RightTransversal) (p : ↥(S : Set H) × ↥(T : Set G)) :
@@ -83,11 +131,19 @@ theorem productRepEquiv_coe_apply (S : K.RightTransversal)
       productRep S T p :=
   rfl
 
-/-- Decomposition through two successive transversals.
+/-- **Decomposition through two successive transversals**
 
-This equivalence sends G to the product of the image of K in G and the product representative
-set. It decomposes first through T, then decomposes the H-factor through S; its inverse
-multiplies the two ambient components. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+g = h_gt_g, \quad h_g = k_gs_g\quad\Longmapsto\quad g = \iota(k_g)\mu(s_g, t_g).
+\]
+
+Source: derived here.
+-/
 noncomputable def productDecompositionEquiv (S : K.RightTransversal)
     (T : H.RightTransversal) :
     G ≃ (K.map H.subtype) × ↥(productSet S T : Set G) where
@@ -154,25 +210,54 @@ noncomputable def productDecompositionEquiv (S : K.RightTransversal)
         ((((k : K) : H) * (s : H) : H), t), Equiv.apply_symm_apply]
       rw [← S.2.equiv_symm_apply ((k, s)), Equiv.apply_symm_apply]
 
-/-- The product right transversal.
+/-- **Product right transversal**
 
-The set of products st with s ∈ S and t ∈ T is a right transversal for K mapped into G along
-the subgroup inclusion H → G. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+P = ST\text{ is a right transversal for }\iota(K)\le G.
+\]
+
+Source: derived here.
+-/
 noncomputable def product (S : K.RightTransversal)
     (T : H.RightTransversal) : (K.map H.subtype).RightTransversal :=
   ⟨productSet S T, (productDecompositionEquiv S T).symm.bijective⟩
 
-/-- Pair coordinates on the product transversal.
+/-- **Pair coordinates on the product transversal**
 
-The product transversal for the image of K in G is equivalent to S × T by (s,t) ↦ st. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+S\times T\overset{\sim}{\longrightarrow}ST, \qquad(s, t)\longmapsto\iota(s)t.
+\]
+
+Source: derived here.
+-/
 noncomputable def productEquiv (S : K.RightTransversal)
     (T : H.RightTransversal) :
     ↥(S : Set H) × ↥(T : Set G) ≃ ↥((product S T : Set G)) :=
   productRepEquiv S T
 
-/-- Ambient values of product-transversal coordinates.
+/-- **Ambient values of product-transversal coordinates**
 
-Under the pair-coordinate equivalence, the element corresponding to (s,t) has value st in G. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+\iota_{ST}(\mu(s, t)) = \iota(s)t.
+\]
+
+Source: derived here.
+-/
 @[simp]
 theorem productEquiv_coe_apply (S : K.RightTransversal)
     (T : H.RightTransversal) (p : ↥(S : Set H) × ↥(T : Set G)) :
@@ -180,10 +265,20 @@ theorem productEquiv_coe_apply (S : K.RightTransversal)
       productRep S T p :=
   rfl
 
-/-- The two-step decomposition of a product representative.
+/-- **Two-step decomposition of a product representative**
 
-Write tg = ht′ using T, and then sh = ks′ using S. The product transversal decomposes stg with
-subgroup factor k mapped into G and representative s′t′. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+h = a_T(t, g), \qquad(a_P(\mu(s, t), g), r_P(\mu(s, t), g)) = (\iota(a_S(s, h)), \mu(r_S(s,
+h), r_T(t, g))).
+\]
+
+Source: derived here.
+-/
 theorem product_schreierDecomposition (S : K.RightTransversal)
     (T : H.RightTransversal) (s : (S : Set H)) (t : (T : Set G))
     (g : G) :
@@ -225,10 +320,19 @@ theorem product_schreierDecomposition (S : K.RightTransversal)
       simp only [Subgroup.coe_mul]
       rw [mul_assoc, ← T.schreierFactor_mul_schreierRep, ← mul_assoc]
 
-/-- The representative from two successive Schreier steps.
+/-- **Representative from two successive Schreier steps**
 
-Starting at st, the product-transversal representative after g is the product of
-r_S(s,a_T(t,g)) and r_T(t,g). -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+r_P(\mu(s, t), g) = \mu(r_S(s, a_T(t, g)), r_T(t, g)).
+\]
+
+Source: derived here.
+-/
 theorem product_schreierRep (S : K.RightTransversal)
     (T : H.RightTransversal) (s : (S : Set H)) (t : (T : Set G))
     (g : G) :
@@ -240,10 +344,19 @@ theorem product_schreierRep (S : K.RightTransversal)
     (product_schreierDecomposition S T s t g)
   exact h
 
-/-- The subgroup factor from two successive Schreier steps.
+/-- **Subgroup factor from two successive Schreier steps**
 
-Starting at st, the product-transversal factor after g is the image in G of a_S(s,a_T(t,g)) ∈
-K. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+a_P(\mu(s, t), g) = \iota(a_S(s, a_T(t, g))).
+\]
+
+Source: derived here.
+-/
 theorem product_schreierFactor (S : K.RightTransversal)
     (T : H.RightTransversal) (s : (S : Set H)) (t : (T : Set G))
     (g : G) :
@@ -263,10 +376,19 @@ universe u
 
 variable {G : Type u} [Group G] {H : Subgroup G} {K : Subgroup H}
 
-/-- Representative scans through a subgroup tower.
+/-- **Representative scans through a subgroup tower**
 
-For g : Fin n → G, the product-transversal scan at i is the product-coordinate pair formed by
-the S-scan of the T-factor tuple at i and the T-scan of g at i. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+r^i_P(\mu(s, t), \mathbf g) = \mu(r^i_S(s, \mathbf a_T(t, \mathbf g)), r^i_T(t, \mathbf g)).
+\]
+
+Source: derived here.
+-/
 theorem product_schreierRepScan {n : ℕ}
     (S : K.RightTransversal) (T : H.RightTransversal)
     (s : (S : Set H)) (t : (T : Set G)) (g : Fin n → G)
@@ -284,10 +406,19 @@ theorem product_schreierRepScan {n : ℕ}
         schreierRepScan_get_succ, schreierRepScan_get_succ]
       rfl
 
-/-- Factor tuples through a subgroup tower.
+/-- **Factor tuples through a subgroup tower**
 
-The factor tuple of the product transversal is obtained by scanning the T-factor tuple through
-S and mapping each resulting K-element into the subgroup image in G. -/
+Let \(K\le H\le G\), with inclusion \(\iota:H\to G\). Let \(S\) be a right \(K\)-transversal
+in \(H\) and \(T\) a right \(H\)-transversal in \(G\). Set \(P=ST\), \(\mu(s,t)=\iota(s)t\),
+and write \(a,r\) for each Schreier factor and representative. For a tuple of length \(n\),
+\(r^i\) denotes its scan, \(0\le i\le n\), and \(\mathbf a\) its factor tuple.
+
+\[
+\mathbf a_P(\mu(s, t), \mathbf g) = \iota\mathbf a_S(s, \mathbf a_T(t, \mathbf g)).
+\]
+
+Source: derived here.
+-/
 theorem product_schreierFactorTuple {n : ℕ}
     (S : K.RightTransversal) (T : H.RightTransversal)
     (s : (S : Set H)) (t : (T : Set G)) (g : Fin n → G) :
