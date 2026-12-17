@@ -72,7 +72,6 @@ namespace CuckooHashing
 
 variable {K : Type u} {V : Type v} {m : Nat} {h1 h2 : K → Fin m}
 
-variable [DecidableEq K]
 
 /-- **Empty cuckoo hash table.** The empty cuckoo hash table has every slot of both tables
 vacant. -/
@@ -273,7 +272,6 @@ def insertAux (table : CuckooHashing K V m h1 h2) (cur : K × V) (first : Bool) 
               ⟨table.table1, table.table2.set (h2 cur.1).val (some cur) (h2 cur.1).isLt⟩
               occ true fuel
 
-omit [DecidableEq K] in
 /--
 **Induction principle for the eviction loop.** Let $P(T, c, T')$ be a property of a starting
 table $T$, a key–value pair $c = (k, v)$ and a resulting table $T'$. Suppose the following hold
@@ -424,6 +422,8 @@ private theorem valid_insertAux (table : CuckooHashing K V m h1 h2) (cur : K × 
   · intro table cur _ _ _ ih valid
     exact ih (valid_update2 table cur.1 cur.2 valid)
 
+variable [DecidableEq K]
+
 /--
 **Cuckoo hash table lookup.** For a cuckoo hash table $T$ with hash functions $h_1$ and $h_2$ and a
 key $k$, the lookup of $k$ in $T$ returns $v$ if slot $h_1(k)$ of the first table holds a pair
@@ -517,6 +517,7 @@ public theorem lookup_sound (table : CuckooHashing K V m h1 h2) (key : K) (value
               exact Or.inr ⟨h2 key, by rw [second, same₂, hv]⟩
             · simp [lookup, first, second, same, same₂] at found
 
+omit [DecidableEq K] in
 private theorem stored_at_hash (table : CuckooHashing K V m h1 h2) (valid : Valid table)
     (key : K) (value : V) (stored : Stored table key value) :
     table.table1.get (h1 key) = some (key, value) ∨
@@ -651,6 +652,7 @@ public def insert (table : CuckooHashing K V m h1 h2) (key : K) (value : V) (fue
   else
     insertAux table (key, value) true fuel
 
+omit [DecidableEq K] in
 private theorem valid_clear2 (table : CuckooHashing K V m h1 h2) (s : Fin m)
     (valid : Valid table) :
     Valid (⟨table.table1, table.table2.set s.val none s.isLt⟩ : CuckooHashing K V m h1 h2) := by
