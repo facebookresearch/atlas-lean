@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import MathlibExt.Probability.CoalescingBrownian
+public import MathlibExt.Probability.CoalescingBrownianRegularity
 
 /-!
 # A weak law for lengths of coalescing Brownian paths
@@ -29,15 +29,6 @@ open Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal Topology
 
 namespace ProbabilityTheory.CoalescingBrownian
-
-/-- For `0 < m < n`, each proper run length agrees almost everywhere with a measurable
-function. The total length of the size class is finite almost surely. These are regularity
-properties of the lengths in §1.3, not assertions about the finiteness of their means. -/
-theorem_wanted properLength_regular {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {n m : ℕ} (D : Drivers n P) (g : Geometry)
-    (hm : 0 < m) (hmn : m < n) :
-    (∀ i : ℕ, AEMeasurable (D.branchLength g i m) P) ∧
-      ∀ᵐ ω ∂P, D.totalLength g m ω ≠ ⊤
 
 /-- Shuai, Proposition 1.1: a run on the line with a neighbor on either side has expected
 duration `1/n²`. Label `i` here is label `i+1` in the paper. -/
