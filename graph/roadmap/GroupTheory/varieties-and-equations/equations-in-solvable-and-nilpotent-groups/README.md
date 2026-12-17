@@ -27,3 +27,7 @@ Solvability of equations and systems of equations with constants in metabelian, 
 - [Quotients by normal subgroups definable by equations are interpretable by equations](quotients-by-equationally-definable-normal-subgroups.md)
 - [Finitely generated metabelian groups are verbally elliptic](finitely-generated-metabelian-groups-are-verbally-elliptic.md)
 - [Maximal nilpotent subgroups of fixed class are definable by equations when finitely generated](maximal-nilpotent-subgroups-e-definable.md)
+- [Integer polynomial equations reduce to quadratic systems](diophantine-quadratic-reduction.md)
+- [Three commutator equations force a common exponent](class-two-paired-exponents.md)
+- [Quadratic integer systems encode as equations in free class-two nilpotent groups](class-two-quadratic-system-encoding.md)
+- [Top-weight commutators are multiplicative in the last two slots](top-commutator-last-two-slots.md)

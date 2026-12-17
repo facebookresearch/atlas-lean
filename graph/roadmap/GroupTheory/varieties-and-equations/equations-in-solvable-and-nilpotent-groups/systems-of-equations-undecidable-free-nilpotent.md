@@ -18,11 +18,15 @@ By contrast, there is an algorithm deciding any single equation in $H(\mathbb{Z}
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Integer polynomial equations reduce to quadratic systems](diophantine-quadratic-reduction.md)
+- [Quadratic integer systems encode as equations in free class-two nilpotent groups](class-two-quadratic-system-encoding.md)
+- [Top-weight commutators are multiplicative in the last two slots](top-commutator-last-two-slots.md)
 
 ## Expansion
 
-A system of quadratic Diophantine equations $\alpha_i + \sum_j \beta_{ij} x_j + \sum_{j,k} \gamma_{ijk} x_j x_k = 0$ in $n$ integer unknowns $x_1, \dots, x_n$ is encoded in $N(2, q)$ by a system with twice as many variables and $3n$ extra equations, the three equations $[a, y_j] = 1$, $[b, y'_j] = 1$ and $[b, y_j] = [y'_j, a]$ for each unknown (the source writes $3q$ and $1 \le j \le q$, a slip for the number of unknowns), that force each variable into a cyclic subgroup modulo the commutator subgroup, so that commutators multiply exponents. In step $p \ge 3$ the source uses iterated commutators $[R, b, y_j]$ and $[R, y_j, y_k]$ with $R = [a, b, \dots, b]$. Solvability of systems of quadratic Diophantine equations is undecidable by Matiyasevich's theorem, since every Diophantine equation reduces to such a system by introducing auxiliary variables.
+The remaining proof step is the higher-class solvability equivalence in Proposition 6. For $p\ge 3$ and distinct free generators $a,b$ in $N(p,q)$, let $R$ be the left-nested commutator starting with $a$ followed by $p-3$ copies of $b$, with $R=a$ when $p=3$. The reduction uses $[R,b,b]$ for the constant term, $[R,b,y_j]$ for the linear terms, and $[R,y_j,y_k]$ for the quadratic terms. Last-slot and penultimate-slot multiplicativity are available, but the proof still needs to justify that the exponent in the $[R,b,b]$ basis direction gives exactly the prescribed integer polynomial for arbitrary input tuples, accounting for contributions omitted by the printed expansion. The converse must also be recorded: each integer solution lifts to a group solution by setting $y_j=b^{x_j}$.
 
 ## Sources
 
