@@ -40,6 +40,11 @@ In particular, $\mathrm{DR}_g(0, \dots, 0) = (-1)^g \lambda_g$, and $\mathrm{DR}
 - Prove that for $k=0$, $\mathrm{DR}_g(A)=\mathrm{Coeff}_{r^0}\, r\,\epsilon_*c_g(-R^\bullet\pi_*\mathcal{L})$ (Janda, Pandharipande, Pixton and Zvonkine, 2016, arXiv:1602.04705v2, Sections 2.5.3–2.5.4, (28)–(29), p. 40).
 - Prove that $P^{d,k}_g(a_1,\dots,a_n)$ is, for fixed $g$, $d$, $k$ and $n$, polynomial in $a_1,\dots,a_n$ on $\{(a_1,\dots,a_n)\in\mathbb{Z}^n : \sum_i a_i = k(2g-2+n)\}$ (used without proof in Janda, Pandharipande, Pixton and Zvonkine, 2016, arXiv:1602.04705v2, Appendix, Section A.4, p. 53, citing A. Pixton, *On combinatorial properties of the explicit expression for double ramification cycles*, in preparation).
 
+This frontier theorem is still to be expanded into modular steps:
+
+- definition of the moduli space of rubber stable maps to $\mathbb{P}^1$ relative to $0, \infty$ and its virtual fundamental class defining $\mathrm{DR}_g(A)$ (Janda–Pandharipande–Pixton–Zvonkine 2017, §0.2);
+- polynomiality of Pixton's mod-$r$ graph weighting sums $P_g^{d,r}(A)$ via Ehrhart-type lattice counting (recorded in the polynomiality node for $S(r)$);
+
 ## Sources
 
 - F. Janda, R. Pandharipande, A. Pixton, and D. Zvonkine, *Double ramification cycles on the moduli spaces of curves*, Publ. Math. IHÉS 125 (2017), Theorem 1, pp. 221–266, [https://doi.org/10.1007/s10240-017-0088-x](https://doi.org/10.1007/s10240-017-0088-x).
