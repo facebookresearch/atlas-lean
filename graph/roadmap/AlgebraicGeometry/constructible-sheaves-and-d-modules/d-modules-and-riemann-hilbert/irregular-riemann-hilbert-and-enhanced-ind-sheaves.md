@@ -14,25 +14,30 @@ is fully faithful, sends holonomic complexes into $\mathbb{R}$-constructible enh
 
 ## Expansion
 
-A good expansion contains:
-
-1. **Ind-sheaves and subanalytic site:** Kashiwara–Schapira category $D^b(I\mathbf{k}_X)$, subanalytic sheaves, and the ind-sheaf $\mathcal{O}^t_X$ of tempered holomorphic functions.
-2. **Enhanced ind-sheaves:** bordered spaces $X \times \mathbb{R}_\infty$, convolution product $\stackrel{+}{\otimes}$, and the category $E^b_{\mathbb{R}\text{-c}}(I\mathbb{C}_X)$ encoding exponential growth rates.
-3. **Kedlaya–Mochizuki good formal structure:** ramified Hukuhara–Levelt–Turrittin decomposition of irregular meromorphic flat connections along normal-crossing divisors.
-4. **Full faithfulness and functorial compatibility:** deducing full faithfulness and compatibility with pullback, proper direct image, tensor product, and duality from the holonomic reconstruction isomorphism and the normal-crossing Stokes model.
+1. **Ind-sheaves, the subanalytic site, and tempering.** Starting with the bounded derived category of ind-sheaves, specify the subanalytic site and explain the relation between sheaves on that site and ind-sheaves. Use the [subanalytic ind-presentation](../../not-yet-classified/subanalytic-ind-distribution-models/subanalytic-ind-presentation.md) and [tempered distribution source](../../not-yet-classified/subanalytic-ind-distribution-models/tempered-ind-distribution-source.md) to develop the comparison and the derived construction of $\mathcal O_X^t$ from tempered distributions.
+2. **Enhancement and exponential growth.** The [bordered proper direct image](bordered-ind-sheaf-proper-image.md) supplies the boundary quotient and graph pushforward used by [additive convolution on bordered representatives](bordered-additive-convolution.md). The [local real-constructibility test](real-constructible-enhanced-ind-sheaves.md) specifies the target subcategory. Prove that additive convolution descends to the enhanced quotient and identify the enhanced exponential models with real-part inequalities in the extra coordinate.
+3. **Good formal structure and the normal-crossing model.** The localized exponential module supplies the rank-one factors. Establish the Kedlaya–Mochizuki reduction by modification, the ramified Hukuhara–Levelt–Turrittin decomposition into exponential factors with regular singular coefficients along a normal-crossing divisor, and the passage from that formal decomposition to the sectorial Stokes model.
+4. **Constructibility, full faithfulness, and functoriality.** Starting from the linked holonomic reconstruction isomorphism, justify the comparison on derived Hom complexes and the passage to the contravariant enhanced solution functor. Give the normal-crossing reduction proving real-constructibility for all holonomic complexes, and establish the comparison maps for inverse image, direct image proper on the support, tensor product, and duality, including the applicable shifts.
 
 ## Depends on
+
 
 - [Bernstein's inequality and finite length of holonomic $\mathcal{D}_X$-modules](bernstein-inequality-and-holonomic-d-modules.md)
 - [Kashiwara–Mebkhout regular Riemann–Hilbert correspondence](riemann-hilbert-correspondence-regular-holonomic.md)
 - [Lagrangian microsupport of $\mathbb{R}$- and $\mathbb{C}$-constructible sheaves](../kashiwara-schapira-microsupport/microsupport-of-constructible-sheaves.md)
 - [Actual holonomic reconstruction is Iso](../../not-yet-classified/native-enhanced-riemann-hilbert/actual-holonomic-reconstruction-is-iso.md)
+- [Ind Sheaf](../../not-yet-classified/compact-support-ind-sheaves/ind-sheaf.md)
+- [Enhanced Quotient](../../not-yet-classified/enhanced-ind-quotient-models/enhanced-quotient.md)
+- [Additive convolution on bordered derived ind-sheaves](bordered-additive-convolution.md)
+- [Real-constructibility of enhanced ind-sheaves](real-constructible-enhanced-ind-sheaves.md)
 
 ## Proof depends on
+
 
 - [Kashiwara–Mebkhout regular Riemann–Hilbert correspondence](riemann-hilbert-correspondence-regular-holonomic.md)
 - [Kashiwara's constructibility theorem and microsupport–characteristic variety identity](kashiwara-constructibility-and-microsupport-comparison.md)
 - [Actual holonomic reconstruction is Iso](../../not-yet-classified/native-enhanced-riemann-hilbert/actual-holonomic-reconstruction-is-iso.md)
+- [Localized exponential differential module](localized-exponential-d-module.md)
 
 ## Sources
 
