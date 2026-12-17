@@ -399,7 +399,7 @@ private theorem kurGam_rep_desubst (r s m : ℕ) (hr : 1 ≤ r) (hm : 3 * r < m)
     have h2 : 3 * (s / 3) ≤ s := by omega
     omega
 
-private theorem kurGam_rep_short (q s m : ℕ) (_hq : 1 ≤ q) (hq3 : q % 3 ≠ 0)
+private theorem kurGam_rep_short (q s m : ℕ) (hq3 : q % 3 ≠ 0)
     (hG : ∀ i, i + q < m → kurGam (s + i) = kurGam (s + i + q)) :
     m ≤ q + 3 := by
   by_contra hcon
@@ -514,7 +514,7 @@ private theorem kurGam_rep_bound : ∀ q s m : ℕ, 1 ≤ q →
         obtain ⟨hGM, hmM⟩ := kurGam_rep_desubst (q / 3) s m hr1 h3r hG'
         have ihM := ih (q / 3) hrq (s / 3) ((s + m - 1) / 3 - s / 3 + 1) hr1 hGM
         omega
-      · have hm3 := kurGam_rep_short q s m hq hq0 hG
+      · have hm3 := kurGam_rep_short q s m hq0 hG
         by_cases hq1 : q = 1
         · subst hq1
           have hm1 := kurGam_rep_one s m hG
@@ -596,7 +596,7 @@ private theorem kurWord_two_pos {q s m : ℕ}
   exact kurPerm3_twopt _ _ _ _ hne' c₁ c₂
 
 /-- N9(ii): lift an ω-repetition of period 3q to a γ-repetition of period q. -/
-private theorem kurWord_rep_lift (q s m : ℕ) (_hq : 1 ≤ q) (hm : 3 * q + 3 ≤ m)
+private theorem kurWord_rep_lift (q s m : ℕ) (hm : 3 * q + 3 ≤ m)
     (h : ORep s m (3 * q)) :
     (∀ i, i + q < (s + (m - 3 * q) - 1) / 3 - s / 3 + 1 + q →
       kurGam (s / 3 + i) = kurGam (s / 3 + i + q)) ∧
@@ -1052,7 +1052,7 @@ private theorem kurWord_rep_bound (p s m : ℕ) (hp : 1 ≤ p) (h : ORep s m p) 
       by_cases hm2 : m ≤ 3 * q + 2
       · omega
       · have hm2' : 3 * q + 3 ≤ m := by omega
-        obtain ⟨hG, hmM⟩ := kurWord_rep_lift q s m hq hm2' h
+        obtain ⟨hG, hmM⟩ := kurWord_rep_lift q s m hm2' h
         have hN7 := kurGam_rep_bound q (s / 3)
           ((s + (m - 3 * q) - 1) / 3 - s / 3 + 1 + q) hq hG
         omega
