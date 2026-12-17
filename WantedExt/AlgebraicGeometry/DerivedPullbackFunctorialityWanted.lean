@@ -12,6 +12,7 @@ public import MathlibExt.AlgebraicGeometry.DerivedGlobalCotangentModels
 public import MathlibExt.AlgebraicGeometry.DerivedClosedFormComplexes
 public import Mathlib.Algebra.Homology.Homotopy
 public import MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic
+public import MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackIdHomotopic
 
 /-!
 # Well-definedness and functoriality of the global pullback maps
@@ -48,17 +49,6 @@ open MathlibExt.AlgebraicGeometry.DerivedGlobalCotangentModels
 universe u
 
 variable {k : Type u} [CommRing k]
-
-section NC
-
-variable {Q : AlgebraReplacementFunctor k} {D : AffineDRSystem Q} {p : ℕ}
-  {NC : NegativeCyclicDiagram D.functor (p : ℤ)}
-
-/-- Pullback along the identity is homotopic to the identity. -/
-theorem_wanted ncPullback_id_homotopic {X : Prestack k} (G : GlobalNCModel D p NC X) :
-    Nonempty (Homotopy (ncPullback (𝟙 X) G G) (𝟙 (ncComplex G)))
-
-end NC
 
 section Forms
 
