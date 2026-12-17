@@ -140,7 +140,13 @@ when it is for the low type. An equilibrium fails the intuitive criterion if the
 $e\ge 0$ with $\sigma_H(\lbrace e\rbrace)=\sigma_L(\lbrace e\rbrace)=0$ and a type for which $e$
 is not equilibrium dominated such that, for every surviving belief $q$ at $e$, the type's payoff
 at almost every level under its strategy is smaller than $q\theta_H+(1-q)\theta_L-c(e,\theta)$
-for its productivity $\theta$; otherwise it satisfies the intuitive criterion. Then:
+for its productivity $\theta$; otherwise it satisfies the intuitive criterion.
+
+Spence (1973, Section 5; not read; unverified) states that the signaling model has a continuum of
+equilibria, and Cho and Kreps (1987, Section IV.3 and Section V, Case A; not read; unverified) state
+that with two types the intuitive criterion selects the least-cost separating equilibrium.
+
+The statement to prove here:
 
 1. (Multiplicity.) There are $e_1<e_2$ such that for every $e\in[e_1,e_2]$ there is a separating
    perfect Bayesian equilibrium in which $\sigma_H$ is the point mass at $e$ and $\sigma_L$ is
@@ -150,10 +156,10 @@ for its productivity $\theta$; otherwise it satisfies the intuitive criterion. T
    at $0$, $\sigma_H$ is the point mass at $e^*$, $\beta(0)=0$ and $\beta(e^*)=1$; and every
    perfect Bayesian equilibrium satisfying the intuitive criterion has these four properties.
 
-Sources: Michael Spence, "Job Market Signaling", *The Quarterly Journal of Economics*
+Sources: Michael Spence, *Job Market Signaling*, *The Quarterly Journal of Economics*
 87(3):355–374, 1973, https://doi.org/10.2307/1882010, Section 5 (the continuum of signaling
-equilibria) (not read; unverified). In-Koo Cho and David M. Kreps, "Signaling Games and Stable
-Equilibria", *The Quarterly Journal of Economics* 102(2):179–221, 1987,
+equilibria) (not read; unverified). In-Koo Cho and David M. Kreps, *Signaling Games and Stable
+Equilibria*, *The Quarterly Journal of Economics* 102(2):179–221, 1987,
 https://doi.org/10.2307/1885060, Section IV.3 (equilibrium dominance and the intuitive
 criterion) and Section V, Case A (two types) (not read; unverified).
 -/
@@ -250,7 +256,16 @@ $\lambda\Pi(p_H,\beta)$ if $V(p_H,\beta)>V(p_H,\alpha_H)$ (and $0$ otherwise) pl
 $(1-\lambda)\Pi(p_L,\beta)$ if $V(p_L,\beta)>V(p_L,\alpha_L)$ (and $0$ otherwise). Let
 $\alpha_H^*=(p_Hd,\,d-p_Hd)$, full insurance at the high-risk odds. A low-risk candidate is a
 contract $\alpha$ with $\Pi(p_L,\alpha)=0$ and $V(p_H,\alpha)\le V(p_H,\alpha_H^*)$ that
-maximizes $V(p_L,\cdot)$ among all such contracts. Then:
+maximizes $V(p_L,\cdot)$ among all such contracts.
+
+Rothschild and Stiglitz (1976, Section I.6; not read; unverified) state that with two classes
+of customers no equilibrium pools them, that in an equilibrium the high-risk customers are
+fully insured and the low-risk customers partially insured, and that an equilibrium may fail to
+exist; Mas-Colell, Whinston and Green (1995, Section 13.D, pp. 460–467, Lemma 13.D.2 and
+Proposition 13.D.2; not read; unverified) state these results with strictly profitable
+deviations.
+
+The statement to prove here:
 
 1. (The candidate.) There is exactly one low-risk candidate.
 2. (No pooling.) For $0<\lambda<1$, every equilibrium has $\alpha_L\ne\alpha_H$.
@@ -263,8 +278,8 @@ maximizes $V(p_L,\cdot)$ among all such contracts. Then:
 5. (Non-existence.) There is $\lambda_0\in(0,1)$ such that no equilibrium exists for any
    $\lambda\in(0,\lambda_0)$.
 
-Sources: Michael Rothschild and Joseph Stiglitz, "Equilibrium in Competitive Insurance Markets:
-An Essay on the Economics of Imperfect Information", *The Quarterly Journal of Economics*
+Sources: Michael Rothschild and Joseph Stiglitz, *Equilibrium in Competitive Insurance Markets:
+An Essay on the Economics of Imperfect Information*, *The Quarterly Journal of Economics*
 90(4):629–649, 1976, https://doi.org/10.2307/1885326, Section I.6 (equilibrium with two classes
 of customers) (not read; unverified); their Section I.4 defines equilibrium with nonnegative
 rather than strictly positive deviation profit. Andreu Mas-Colell, Michael D. Whinston and Jerry
@@ -388,7 +403,14 @@ there is a function $R$ of the price alone such that, after every history $h$ an
 $v\in[\underline v,\bar v]$ below the cutoff after $h$ has $v\ge k(h,p)$ exactly when
 $v\ge R(p)$. The distribution satisfies the Lipschitz condition at $\underline v$ if there are
 $L>0$ and $\eta\in(0,\bar v-\underline v]$ with $F(v)\ge(v-\underline v)/L$ for every
-$v\in[\underline v,\underline v+\eta]$. Then:
+$v\in[\underline v,\underline v+\eta]$.
+
+Gul, Sonnenschein and Wilson (1986, Section 3, Theorem 1 and its corollary, the remark opening
+Section 4, and Section 5, Theorem 3 and footnote 14; not read; unverified) state that, as the period
+length shrinks, the monopolist's initial price tends to the lowest valuation in the gap case, and to
+cost in the no-gap case with stationary buyers.
+
+The statement to prove here:
 
 1. (Gap case.) Suppose $c<\underline v$ and the Lipschitz condition at $\underline v$. For every
    $z>0$, the buyers are stationary in every subgame-perfect equilibrium; and for every
@@ -399,8 +421,8 @@ $v\in[\underline v,\underline v+\eta]$. Then:
    initial price in every subgame-perfect equilibrium with stationary buyers is less than
    $c+\varepsilon$.
 
-Source: Faruk Gul, Hugo Sonnenschein, and Robert Wilson, "Foundations of dynamic monopoly and the
-Coase conjecture", *Journal of Economic Theory* 39(1):155–190, 1986,
+Source: Faruk Gul, Hugo Sonnenschein, and Robert Wilson, *Foundations of dynamic monopoly and the
+Coase conjecture*, *Journal of Economic Theory* 39(1):155–190, 1986,
 https://doi.org/10.1016/0022-0531(86)90024-4, Section 3, Theorem 1 and its corollary, and the
 remark opening Section 4 (gap case), and Section 5, Theorem 3 and footnote 14 (no-gap case)
 (not read; unverified).

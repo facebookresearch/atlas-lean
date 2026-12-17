@@ -91,7 +91,11 @@ finitely additive; $\varphi(av+bw)$ agrees on coalitions with $a\,\varphi v+b\,\
 reals $a,b$; $\varphi(\theta_*v)$ agrees on coalitions with $\theta_*(\varphi v)$ for every
 automorphism $\theta$; $\varphi v$ is monotonic whenever $v$ is; and $(\varphi v)(I)=v(I)$.
 
-Then there is a value $\varphi$ on $pNA$ with the following three properties.
+Aumann and Shapley (1974, Chapter I, Theorem A and Theorem B; not read; unverified) state that there
+is a unique value on $pNA$ and that it is given by the diagonal formula.
+
+The statement to prove here: there is a value $\varphi$ on $pNA$ with the following three
+properties.
 
 1. (Uniqueness.) For every value $\psi$ on $pNA$ and every $v\in pNA$, the games $\psi v$ and
    $\varphi v$ agree on coalitions.

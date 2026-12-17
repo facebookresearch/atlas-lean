@@ -129,7 +129,16 @@ or at any response node whose offer lies in $[0,1]$, by replacing her own part o
 (her offers after the histories at which she proposes and her responses after the histories at
 which she responds) by the corresponding part of the alternative profile. Put
 $$x^*=\frac{1-\delta_2}{1-\delta_1\delta_2},\qquad y^*=\frac{1-\delta_1}{1-\delta_1\delta_2}.$$
-Then the following hold.
+
+Rubinstein (1982, Section 5, Proposition 1 and its proof, pp. 104–105, and Theorem, p. 106;
+Section 6, Conclusion 2, p. 108; and the remark on p. 107) shows that the stationary strategies of
+item 1 form a perfect equilibrium, that the partition $(x^*,1-x^*)$ is the unique
+perfect-equilibrium partition, and that agreement is reached in the first period. Osborne and
+Rubinstein (1994, Section 7.3, Proposition 122.1; not read; unverified) state that the
+subgame-perfect equilibrium strategies themselves are unique; that clause, item 2, rests on this
+unread source alone and is an open target, not an established result.
+
+The statement to prove here:
 
 1. (Equilibrium.) The stationary profile is a subgame-perfect equilibrium: after every history
    player 1 proposes the partition $(x^*,1-x^*)$ and player 2 proposes $(1-y^*,y^*)$; player 2
@@ -141,7 +150,7 @@ Then the following hold.
 3. (Immediate agreement.) Under the stationary profile the first offer $x^*$ is accepted at
    once, and the payoffs from the start of the game are $(x^*,1-x^*)$.
 
-Sources: Ariel Rubinstein, "Perfect Equilibrium in a Bargaining Model", *Econometrica*
+Sources: Ariel Rubinstein, *Perfect Equilibrium in a Bargaining Model*, *Econometrica*
 50(1):97–109, 1982, https://doi.org/10.2307/1912531, Section 5, Proposition 1 and its proof,
 pp. 104–105 (the stationary strategies form a perfect equilibrium), Section 5, Theorem, p. 106,
 Section 6, Conclusion 2, p. 108 (the perfect-equilibrium partition is unique), and the remark on
@@ -249,7 +258,15 @@ $$(1-\delta)g_i(a)+\delta\sum_{y\in Y}\rho(y\mid a)w_i(y)\ \ge\
 (1-\delta)g_i(a_i',a_{-i})+\delta\sum_{y\in Y}\rho(y\mid a_i',a_{-i})w_i(y);$$
 $B(W)$ is the set of vectors $(1-\delta)g(a)+\delta\sum_y\rho(y\mid a)w(y)$ over all such pairs
 $(a,w)$, and $W$ is self-generating if $W\subseteq B(W)$. Let $W_0$ be the convex hull of
-$\lbrace g(a):a\in A\rbrace$ and $W_{k+1}=B(W_k)$. Then:
+$\lbrace g(a):a\in A\rbrace$ and $W_{k+1}=B(W_k)$.
+
+Abreu, Pearce and Stacchetti (1990, Section 3, Theorems 1 and 2, Section 4, Lemma 1 and Theorem 4,
+and Section 5, Theorem 5; not read; unverified) state self-generation, factorization, compactness
+and the iterative algorithm for a real-valued public signal with a density, and Mailath and
+Samuelson (2006, Section 7.3, Propositions 7.3.1, 7.3.2 and 7.3.3 and Corollary 7.3.1; not read;
+unverified) state them for a finite signal set.
+
+The statement to prove here:
 
 1. (Self-generation.) Every bounded self-generating set $W\subseteq\mathbb{R}^N$ satisfies
    $W\subseteq E_{\mathrm{pure}}(\delta)$.
@@ -259,8 +276,8 @@ $\lbrace g(a):a\in A\rbrace$ and $W_{k+1}=B(W_k)$. Then:
 4. (Iteration.) Every $W_k$ is compact, $W_{k+1}\subseteq W_k$ for every $k$, and
    $\bigcap_k W_k=E_{\mathrm{pure}}(\delta)$.
 
-Sources: Dilip Abreu, David Pearce, and Ennio Stacchetti, "Toward a Theory of Discounted Repeated
-Games with Imperfect Monitoring", *Econometrica* 58(5):1041–1063, 1990,
+Sources: Dilip Abreu, David Pearce, and Ennio Stacchetti, *Toward a Theory of Discounted Repeated
+Games with Imperfect Monitoring*, *Econometrica* 58(5):1041–1063, 1990,
 https://doi.org/10.2307/2938299, Section 3, Theorem 1 (self-generation) and Theorem 2
 (factorization), Section 4, Lemma 1 and Theorem 4 (compactness), and Section 5, Theorem 5 (the
 algorithm), for a real-valued public signal with a density (not read; unverified). George J.

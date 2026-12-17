@@ -246,7 +246,7 @@ announcement (the announcement $r=0$) in items 1 and 2.
    under the announcement $\varphi(X_0)$, for every measurable
    $\varphi\colon\mathbb{R}\to\mathbb{R}$.
 
-Source: Paul R. Milgrom and Robert J. Weber, "A Theory of Auctions and Competitive Bidding",
+Source: Paul R. Milgrom and Robert J. Weber, *A Theory of Auctions and Competitive Bidding*,
 *Econometrica* 50(5):1089–1122, 1982, https://doi.org/10.2307/1911865, Section 1, p. 1090, and
 Section 2.3, p. 1095 (strategic equivalence of the Dutch and first-price auctions); Section 4,
 Theorem 6, p. 1100, Theorem 8, p. 1102, and Theorem 9, p. 1103 (second-price auction); Section 5,
@@ -436,6 +436,12 @@ $P^\mu$, no admissible drift with integrable exponential term gives the agent a 
 utility, and the agent's expected utility is at least $-e^{-r\bar w}$. It is an optimal contract
 if it is implementable and no implementable pair gives the principal a higher expected utility.
 
+Holmström and Milgrom (1987, Section 4 and Section 5; not read; unverified) state that in the
+Brownian model the optimal scheme is linear in the end-of-period account balances, and give explicit
+solutions of the one-dimensional model.
+
+The statement to prove here:
+
 1. (Linearity.) In every Brownian agency model, in every dimension $d$, there are
    $\alpha\in\mathbb{R}$, $\beta\in\mathbb{R}^d$ and $m\in A$ such that the wage
    $\alpha+\beta\cdot X_1$ together with the constant drift $m$ is an optimal contract.
@@ -445,8 +451,8 @@ if it is implementable and no implementable pair gives the principal a higher ex
    $$m'-c(m')-\frac{\sigma^2}{2}\bigl(r\,c'(m')^2+R\,(1-c'(m'))^2\bigr)$$
    over $m'\in A$, and $\beta=c'(m)$, where $c'$ is the derivative of $c$.
 
-Source: Bengt Holmström and Paul Milgrom, "Aggregation and Linearity in the Provision of
-Intertemporal Incentives", *Econometrica* 55(2):303–328, 1987, https://doi.org/10.2307/1913238,
+Source: Bengt Holmström and Paul Milgrom, *Aggregation and Linearity in the Provision of
+Intertemporal Incentives*, *Econometrica* 55(2):303–328, 1987, https://doi.org/10.2307/1913238,
 Section 4 (the Brownian model, whose optimal scheme is linear in the end-of-period account
 balances) and Section 5 (explicit solutions of the one-dimensional model) (not read; unverified).
 -/

@@ -163,9 +163,14 @@ $f(x,y\mid a^*)>0$. A pair $(s',a')$ is a Pareto improvement on $(s,a)$ if $(s',
 incentive compatible, $U(s',a')\ge U(s,a)$, the principal's payoff at $(s',a')$ is at least that
 at $(s,a)$, and one of these two inequalities is strict.
 
-Assume that $a\mapsto f(x,y\mid a)$ is differentiable for every $(x,y)$, that $u$ and $c$ are
-differentiable with $c'(a)>0$ for every $a\in A$, and that the first-order approach is valid both
-in the outcome contracts and in the contracts. Then:
+Holmström (1979, Section 4, condition (13) and Proposition 1, and Section 5, conditions (16) and
+(17) and Proposition 3; not read; unverified) states that, when the first-order approach is valid,
+an optimal contract satisfies a first-order condition of the form in item 1, and that a second
+signal $y$ yields a Pareto improvement exactly when it is informative about the action.
+
+The statement to prove here: assume that $a\mapsto f(x,y\mid a)$ is differentiable for every
+$(x,y)$, that $u$ and $c$ are differentiable with $c'(a)>0$ for every $a\in A$, and that the
+first-order approach is valid both in the outcome contracts and in the contracts. Then:
 
 1. (Characterization.) If $(s,a^*)$ is optimal in the contracts and $a^*$ lies in the interior of
    $A$, there are $\lambda\ge 0$ and $\mu>0$ such that for $\nu$-almost every $(x,y)$ with
@@ -177,7 +182,7 @@ in the outcome contracts and in the contracts. Then:
    Conversely, if some contract $s'$ and action $a'$ give a Pareto improvement on $(s,a^*)$, then
    $y$ is informative about $a$.
 
-Source: Bengt Holmström, "Moral Hazard and Observability", *The Bell Journal of Economics*
+Source: Bengt Holmström, *Moral Hazard and Observability*, *The Bell Journal of Economics*
 10(1):74–91, 1979, https://doi.org/10.2307/3003320, Section 4, condition (13) and Proposition 1,
 and Section 5, conditions (16) and (17) and Proposition 3 (not read; unverified).
 -/
@@ -285,17 +290,23 @@ of $A$. A pair solves the relaxed problem if it satisfies the first-order condit
 $U(s,a)\ge\bar U$, and every pair with these two properties gives the principal at most its
 payoff.
 
-If the family satisfies the monotone likelihood ratio property and the convexity of the
-distribution function condition, then every solution $(s,a)$ of the relaxed problem is optimal,
-and its wage schedule is nondecreasing: $s_j\le s_k$ whenever $j\le k$.
+Rogerson (1985, Section 4 and Section 5, Proposition 1 and Corollaries 1 and 3; not read;
+unverified) states that under the monotone likelihood ratio property and the convexity of the
+distribution function condition the first-order approach is valid and the optimal wage schedule is
+nondecreasing; Mirrlees (1999, Section 4; not read; unverified) gives examples in which the
+first-order approach is invalid.
+
+The statement to prove here: if the family satisfies the monotone likelihood ratio property and the
+convexity of the distribution function condition, then every solution $(s,a)$ of the relaxed problem
+is optimal, and its wage schedule is nondecreasing: $s_j\le s_k$ whenever $j\le k$.
 
 The cited sources state the relaxed problem with the condition $\partial_aU(s,a)=0$ and do not
 state its form at endpoints of $A$; it is part of the statement to prove.
 
-Sources: William P. Rogerson, "The First-Order Approach to Principal-Agent Problems",
+Sources: William P. Rogerson, *The First-Order Approach to Principal-Agent Problems*,
 *Econometrica* 53(6):1357–1367, 1985, https://doi.org/10.2307/1913212, Section 4 (the
 conditions) and Section 5, Proposition 1 and Corollaries 1 and 3 (not read; unverified). J. A.
-Mirrlees, "The Theory of Moral Hazard and Unobservable Behaviour: Part I", *The Review of
+Mirrlees, *The Theory of Moral Hazard and Unobservable Behaviour: Part I*, *The Review of
 Economic Studies* 66(1):3–21, 1999, https://doi.org/10.1111/1467-937x.00075, Section 4 (examples
 in which the first-order approach is invalid) (not read; unverified).
 -/
@@ -364,7 +375,12 @@ functions of output; it is budget balanced if $\sum_is_i(y)=y$ for every real $y
 is a Nash equilibrium under it if, for every agent $i$ and every $t\ge 0$,
 $s_i(x(a'))-v_i(t)\le s_i(x(a))-v_i(a_i)$, where $a'$ is $a$ with $a_i$ replaced by $t$.
 
-Let $n\ge 2$ and let $a^*$ be efficient with $a^*_i>0$ for every $i$. Then:
+Holmström (1982, Section 2, Theorem 1 and Theorem 2 with the sharing rules (8); not read;
+unverified) states that no budget-balanced sharing rule makes an efficient effort profile a Nash
+equilibrium, and that sharing rules which break the budget can.
+
+The statement to prove here: let $n\ge 2$ and let $a^*$ be efficient with $a^*_i>0$ for every $i$.
+Then:
 
 1. (Impossibility.) No budget-balanced sharing rule whose functions $s_i$ are all differentiable
    makes $a^*$ a Nash equilibrium.
@@ -374,7 +390,7 @@ Let $n\ge 2$ and let $a^*$ be efficient with $a^*_i>0$ for every $i$. Then:
    $s_i(y)=0$ otherwise satisfies $\sum_is_i(y)\le y$ for every $y\ge 0$, and $a^*$ is a Nash
    equilibrium under it.
 
-Source: Bengt Holmström, "Moral Hazard in Teams", *The Bell Journal of Economics*
+Source: Bengt Holmström, *Moral Hazard in Teams*, *The Bell Journal of Economics*
 13(2):324–340, 1982, https://doi.org/10.2307/3003457, Section 2, Theorem 1 (impossibility under
 budget balance) and Theorem 2 with the sharing rules (8) (budget breaking)
 (not read; unverified).
@@ -543,7 +559,7 @@ Assume that every ownership allocation has exactly one investment equilibrium. T
 The cited source does not state the clause for an essential agent or the restriction to
 ownership allocations in which every asset has one owner; it is part of the statement to prove.
 
-Source: Oliver Hart and John Moore, "Property Rights and the Nature of the Firm", *Journal of
+Source: Oliver Hart and John Moore, *Property Rights and the Nature of the Firm*, *Journal of
 Political Economy* 98(6):1119–1158, 1990, https://doi.org/10.1086/261729, Section II,
 Assumptions 1–6, pp. 1125–1127, and Proposition 1, p. 1130 (underinvestment); Section III, the
 definition of an indispensable agent and Proposition 6, p. 1133, and the definition of strictly
