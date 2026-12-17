@@ -45,6 +45,7 @@ import MathlibExt.Analysis.Calculus.EulerMaclaurinFormula
 import MathlibExt.Analysis.Ramanujan.PeriodicBernoulli
 import MathlibExt.Analysis.SpecialFunctions.ExpSubOneMittagLeffler
 import Mathlib.Analysis.PSeries
+import MathlibExt.Combinatorics.Enumerative.StirlingMatrix
 
 @[expose] public section
 
@@ -848,17 +849,12 @@ private lemma ch6Entry14_sum_int_Icc_zero_eq_sum_range (J : ℕ) (f : ℤ → �
     rw [Finset.mem_Icc] at hj
     rw [Int.toNat_of_nonneg hj.1]
 
-private lemma ch6Entry14_sum_Icc_one_eq_sum_range (n : ℕ) (f : ℕ → ℝ) :
-    ∑ k ∈ Finset.Icc 1 n, f k = ∑ j ∈ Finset.range n, f (j + 1) := by
-  rw [Finset.range_eq_Ico, Finset.sum_Ico_add' f 0 n (c := 1)]
-  simp only [zero_add, Finset.Ico_add_one_right_eq_Icc]
-
 private lemma ch6Entry14_minusCorrection_eq_sum_Icc (n : ℕ) (x : ℝ) :
     chapter6Entry14MinusCorrection n x =
       ∑ k ∈ Finset.Icc 1 n,
         (bernoulli (2 * k) : ℝ) ^ 2 * x ^ (2 * k - 1) /
           ((2 * k : ℝ) * ((2 * k).factorial : ℝ)) := by
-  rw [ch6Entry14_sum_Icc_one_eq_sum_range]
+  rw [MetaMathlibExt.sum_Icc_one_eq_sum_range]
   unfold chapter6Entry14MinusCorrection
   apply Finset.sum_congr rfl
   intro j _

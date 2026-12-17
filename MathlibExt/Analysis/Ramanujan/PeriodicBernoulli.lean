@@ -196,25 +196,6 @@ theorem integrableOn_tail
   rw [hsr]
   simp [mellinBase, hx.le, smul_eq_mul]
 
-/-- `∑ k ∈ Icc 1 N, f k = ∑ j ∈ range N, f (j + 1)`. -/
-theorem sum_Icc_one_eq_sum_range {M : Type*} [AddCommMonoid M]
-    (N : ℕ) (f : ℕ → M) :
-    (∑ k ∈ Finset.Icc 1 N, f k) = ∑ j ∈ Finset.range N, f (j + 1) := by
-  rw [eq_comm]
-  apply Finset.sum_bij (fun j _ => j + 1)
-  · intro j hj
-    simp only [Finset.mem_range, Finset.mem_Icc] at hj ⊢
-    omega
-  · intro j₁ hj₁ j₂ hj₂ h
-    omega
-  · intro k hk
-    simp only [Finset.mem_Icc] at hk
-    refine ⟨k - 1, ?_, ?_⟩
-    · simp only [Finset.mem_range]
-      omega
-    · omega
-  · intro j hj
-    rfl
 
 end
 

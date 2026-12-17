@@ -50,6 +50,7 @@ import Mathlib.Tactic.NormNum
 import MathlibExt.Analysis.Calculus.EulerMaclaurinFormula
 import MathlibExt.Analysis.Ramanujan.Part1Ch7Entry1Powersum
 import MathlibExt.Analysis.Ramanujan.PeriodicBernoulli
+import MathlibExt.Combinatorics.Enumerative.StirlingMatrix
 
 @[expose] public section
 
@@ -67,9 +68,10 @@ namespace Entry19Gaussdigamma
 open scoped Nat Real BigOperators Interval Polynomial ContDiff
 open Asymptotics Filter Finset Complex Topology MeasureTheory
 open MathlibExt.Analysis.Ramanujan.Part1Ch7.Entry1Powersum
-open MetaMathlibExt (bernoulliKernel bernoulliKernel_continuous bernoulliKernel_norm_le)
+open MetaMathlibExt (bernoulliKernel bernoulliKernel_continuous bernoulliKernel_norm_le
+  sum_Icc_one_eq_sum_range)
 open MathlibExt.Analysis.Ramanujan.PeriodicBernoulli (eulerMaclaurin_bernoulliKernel mellinIntegral
-  mellinIntegral_eq_integral integrableOn_tail sum_Icc_one_eq_sum_range)
+  mellinIntegral_eq_integral integrableOn_tail)
 
 noncomputable section
 

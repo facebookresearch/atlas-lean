@@ -27,6 +27,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.Ramanujan.PeriodicBernoulli
+import MathlibExt.Combinatorics.Enumerative.StirlingMatrix
 
 /-!
 # Ramanujan's asymptotic expansion for power sums
@@ -43,10 +44,10 @@ namespace Entry1Powersum
 
 open scoped Nat Real BigOperators Interval Polynomial ContDiff
 open Asymptotics Filter Finset Complex Topology MeasureTheory
-open MetaMathlibExt (bernoulliKernel bernoulliKernel_continuous bernoulliKernel_norm_le)
-open MathlibExt.Analysis.Ramanujan.PeriodicBernoulli (eulerMaclaurin_bernoulliKernel mellinIntegral
-  mellinIntegral_differentiableAt mellinIntegral_eq_integral integrableOn_tail
+open MetaMathlibExt (bernoulliKernel bernoulliKernel_continuous bernoulliKernel_norm_le
   sum_Icc_one_eq_sum_range)
+open MathlibExt.Analysis.Ramanujan.PeriodicBernoulli (eulerMaclaurin_bernoulliKernel mellinIntegral
+  mellinIntegral_differentiableAt mellinIntegral_eq_integral integrableOn_tail)
 
 noncomputable section
 
@@ -527,7 +528,7 @@ private theorem ch7Entry1PowerSum_tendsto_zeta (r : ℂ) (hr : r.re < -1) :
     hf.congr_fun fun n => (heq n).symm
   refine hsum.tendsto_sum_nat.congr' (Eventually.of_forall fun n => ?_)
   unfold chapter7PowerSum
-  exact (sum_Icc_one_eq_sum_range n (chapter7NatCpow · r)).symm
+  exact (sum_Icc_one_eq_sum_range (chapter7NatCpow · r) n).symm
 
 private theorem ch7Entry1Tail_tendsto_zero (N : ℕ) (r : ℂ) :
     Tendsto (powerSumTail N r) atTop (𝓝 0) := by
