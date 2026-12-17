@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Phylogenetics.FewReticulationNetworkCounts
+public import Domains.Biology.Phylogenetics.FewReticulationNetworkCountsLeafLabelledCountEq
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Data.Rat.Cast.Order
@@ -195,24 +196,6 @@ theorem_wanted vertexLabelledNormalCount_eq (n : ℕ) (hn : 1 ≤ n) :
                 (3 * (2 * n - 1))) -
             2 ^ n * ((1 / 192) *
               (144 * n ^ 4 - 751 * n ^ 3 - 1089 * n ^ 2 + 9106 * n - 7080))))
-
-/-- **Leaf-labelled counts from vertex-labelled ones** (Fuchs, Gittenberger and Mansouri, the
-displays after Eqs. (4) and (6)). A network with $\ell$ leaves and $k$ reticulation vertices has
-$2\ell + 2k - 1$ vertices, and
-
-$$\tilde T_{k,\ell} = \frac{\ell!}{(2\ell + 2k - 1)!}\,T_{k,\,2\ell + 2k - 1}, \qquad
-\tilde N_{k,\ell} = \frac{\ell!}{(2\ell + 2k - 1)!}\,N_{k,\,2\ell + 2k - 1}.$$
-
-Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
-networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
-Section 1, the displays following Eq. (4) and Eq. (6). -/
-theorem_wanted leafLabelledCount_eq (k ℓ : ℕ) :
-    (leafLabelledTreeChildCount k ℓ : ℚ) =
-      (ℓ.factorial : ℚ) / ((2 * ℓ + 2 * k - 1).factorial : ℚ) *
-        (vertexLabelledTreeChildCount k (2 * ℓ + 2 * k - 1) : ℚ) ∧
-    (leafLabelledNormalCount k ℓ : ℚ) =
-      (ℓ.factorial : ℚ) / ((2 * ℓ + 2 * k - 1).factorial : ℚ) *
-        (vertexLabelledNormalCount k (2 * ℓ + 2 * k - 1) : ℚ)
 
 /-- **Leaf-labelled tree-child networks with one reticulation** (Fuchs, Gittenberger and
 Mansouri, Theorem 3(i) with the display after Eq. (4)). For $\ell \ge 1$,
