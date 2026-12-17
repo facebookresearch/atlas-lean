@@ -251,18 +251,11 @@ theorem triangleShape_equilateralShape :
     triangleShape 0 1 equilateralShape = equilateralShape ∧
       triangleShape 1 equilateralShape 0 = equilateralShape ∧
       triangleShape equilateralShape 0 1 = equilateralShape := by
-  have hccw : IsCCW 0 1 equilateralShape := by
-    simpa [IsCCW, signedArea2] using equilateralShape_im_pos
-  have h0 : triangleShape 0 1 equilateralShape = equilateralShape := by simp [triangleShape]
-  have hne : equilateralShape ≠ 0 := fun h => by
-    have := equilateralShape_im_pos; rw [h] at this; simp at this
-  have hne1 : 1 - equilateralShape ≠ 0 := fun h => by
-    have := equilateralShape_im_pos; rw [← sub_eq_zero.1 h] at this; simp at this
-  refine ⟨h0, ?_, ?_⟩
-  · rw [triangleShape_second hccw.ne hccw.cyclic.ne, h0]
-    field_simp; linear_combination equilateralShape_sq_sub
-  · rw [triangleShape_third hccw.ne hccw.cyclic.cyclic.ne, h0]
-    field_simp; linear_combination -equilateralShape_sq_sub
+  obtain ⟨_, h₁, h₂, h₃⟩ := triangleShape_zero_one_of_rel (z₂ := equilateralShape)
+    (z₃ := equilateralShape) equilateralShape_im_pos
+    (by linear_combination (equilateralShape + 1) * equilateralShape_sq_sub)
+    (by linear_combination equilateralShape_sq_sub)
+  exact ⟨h₁, h₂, h₃⟩
 
 /-- If `z₁, z₂, z₃` lie in the upper half-plane and `z₁ z₂ z₃ = -1`, their arguments sum to `π`.
 This is the complex form of the angle sum of a triangle (Mathlib's
