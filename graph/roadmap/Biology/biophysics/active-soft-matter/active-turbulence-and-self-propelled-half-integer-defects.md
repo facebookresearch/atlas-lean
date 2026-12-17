@@ -16,21 +16,23 @@ moving toward the comet head for extensile $\zeta > 0$ and toward the tail for c
 
 ## Depends on
 
+
 - [Simha–Ramaswamy generic hydrodynamic instability of active nematics](simha-ramaswamy-generic-hydrodynamic-instability.md)
 - [Spontaneous-flow instability threshold in a confined active gel slab](spontaneous-flow-transition-in-a-confined-active-gel-slab.md)
+- [Active nematic stress and incompressible active nematodynamics](active-nematic-stress-and-hydrodynamic-equations.md)
 
 ## Proof depends on
 
+
 - [Simha–Ramaswamy generic hydrodynamic instability of active nematics](simha-ramaswamy-generic-hydrodynamic-instability.md)
 - [Spontaneous-flow instability threshold in a confined active gel slab](spontaneous-flow-transition-in-a-confined-active-gel-slab.md)
+- [Separation law for an active disclination pair](active-defect-pair-separation-law.md)
 
 ## Expansion
 
-Expand this frontier active-defect umbrella into precise analytical sub-pages:
-
-1. **Active force density of $\pm 1/2$ disclinations:** Evaluate $\mathbf{f}^{\mathrm{act}} = -\zeta\nabla\cdot(\mathbf{n}\otimes\mathbf{n} - \frac{1}{2}\mathbf{I})$ explicitly in polar coordinates $(r, \varphi)$ for $\theta = \pm\frac{1}{2}\varphi$ and prove angular cancellation for $m = -1/2$ versus nonvanishing dipole force for $m = +1/2$.
-2. **Screened 2D Stokes flow around a $+1/2$ defect:** Solve $(\eta \Delta - \Gamma)\mathbf{v} - \nabla p + \mathbf{f}^{\mathrm{act}} = \mathbf{0}$, $\nabla\cdot\mathbf{v} = 0$ explicitly via Bessel functions to derive the exact propulsion speed $v_{+1/2}(\zeta, \eta, \Gamma)$.
-3. **Unbinding threshold of a $\pm 1/2$ pair:** Compare the elastic attraction between the two defects with the active self-propulsion of the $+1/2$ defect to find the separation above which the pair unbinds.
+1. **Active force density of half-integer disclinations.** For $\theta=\pm\varphi/2$, evaluate $-\zeta\nabla\cdot(\mathbf n\otimes\mathbf n-\mathbf I/2)$ in polar coordinates. Establish the cancellation of the angular average for charge $-1/2$ and the nonzero polar force component for charge $+1/2$.
+2. **Screened Stokes propulsion.** Specify the core and boundary conditions for the incompressible two-dimensional Stokes problem with substrate drag $\Gamma>0$, solve it using Bessel functions, and derive the exact $+1/2$ core propulsion speed as a function of $\zeta$, $\eta$, and $\Gamma$.
+3. **Pair unbinding.** The linked separation law gives finite-time annihilation below $2K/(\mu u)$, constant separation at equality, and unbounded growth above it for an aligned pair with constant drag $\mu$ and prescribed outward advection $u>0$. The law takes $u$ as an input; it does not derive it from the hydrodynamic equations.
 
 ## Sources
 

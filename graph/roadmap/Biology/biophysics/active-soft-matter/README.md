@@ -12,3 +12,4 @@ Continuum mechanics of nematic liquid crystals and active biological gels: Frank
 - [Contractile actomyosin active-gel constitutive equations](contractile-actomyosin-active-gel-constitutive-law.md)
 - [Spontaneous-flow instability threshold in a confined active gel slab](spontaneous-flow-transition-in-a-confined-active-gel-slab.md)
 - [Self-propelled half-integer disclinations and active nematic turbulence](active-turbulence-and-self-propelled-half-integer-defects.md)
+- [Separation law for an active disclination pair](active-defect-pair-separation-law.md)
