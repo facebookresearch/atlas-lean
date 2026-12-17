@@ -12,11 +12,13 @@ where $dr/d\mu(x)$ is the response of $r$ to a unit impulse of mortality at age 
 
 ## Expansion
 
-1. The model: survivorship, maternity and the Euler–Lotka equation, whose real root $r$ exists and is unique by [Lotka's characteristic equation](lotka-characteristic-equation-unique-real-root-r-0-iff-r0-1-dominance.md).
-2. Differentiability of $r$ under perturbations of $\mu$ and $m$ by the implicit function theorem, using $\bar A > 0$.
-3. The two sensitivity formulas, with the perturbation of mortality at one age as a unit impulse (Caswell, eqs. (3.16)–(3.22)), the fertility sensitivity (eq. (3.25)), and their forms in terms of the stable age distribution and reproductive value (eqs. (3.7)–(3.8)).
-4. Monotonicity in $x$: the constant value before maturity and the strict decrease where reproduction occurs, read off from the first formula.
-5. The discrete-age version for life tables with survival probabilities $p_a$, as a separate statement.
+1. Establish the continuous age profile from the mortality tail formula: its magnitude is $1/\bar A$ when there is no discounted maternity below age $x$, and it is non-increasing in $x$. For any two ages $x<y$, the decrease is strict exactly when $\int_x^y e^{-ra}l(a)m(a)\,da>0$. Strict decrease throughout an interval requires this condition on every nondegenerate subinterval; positive mass somewhere in the interval alone does not suffice.
+2. The [Leslie survival sensitivity](leslie-survival-growth-sensitivity.md) gives the discrete derivative with respect to $p_i$ for the per-step growth factor $\lambda$. A separate statement for the intrinsic rate $r=\log\lambda$ requires the logarithmic chain rule.
+
+## Proof depends on
+
+- [Growth-rate sensitivity to a mortality impulse](mortality-impulse-growth-sensitivity.md)
+- [Growth-rate sensitivity to a fertility impulse](fertility-impulse-growth-sensitivity.md)
 
 ## Sources
 
