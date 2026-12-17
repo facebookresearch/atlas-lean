@@ -35,6 +35,10 @@ example : (1 + 1 : ℕ).Prime :=
   (bernoulli_derivative_integral_iff 1 le_rfl).2.2
     one_mem_bernoulliIntegralDerivativeIndices_one
 
+example : polynomialDenominator (Polynomial.bernoulli 0) =
+    UniqueFactorizationMonoid.radical 1 :=
+  (bernoulli_derivative_integral_iff 1 le_rfl).2.1.mp coprimePart_values.1
+
 -- `n = 2`: `𝔻^⊥₂ = 1`, so `B₂'(x) = 2x - 1` is integral and the denominator of `B₁(x)` is
 -- `rad 2 = 2`.
 example : 2 ∈ bernoulliIntegralDerivativeIndices 1 :=
@@ -76,14 +80,23 @@ private theorem denom_bernoulli_two : polynomialDenominator (Polynomial.bernoull
 
 -- B₃′ = 3B₂ has denominator 2; B₄″ = 12B₂ has denominator 1.
 example : polynomialDenominator (derivative (Polynomial.bernoulli 3)) = 2 := by
-  rw [derivative_bernoulli, polynomialDenominator_natCast_mul _ _ (by decide), denom_bernoulli_two]
+  rw [derivative_bernoulli, polynomialDenominator_natCast_mul, denom_bernoulli_two]
   decide
 
 example : polynomialDenominator (derivative^[2] (Polynomial.bernoulli 4)) = 1 := by
   rw [Function.iterate_succ_apply', Function.iterate_one, derivative_bernoulli,
     ← C_eq_natCast, derivative_C_mul, derivative_bernoulli, C_eq_natCast, ← mul_assoc,
-    ← Nat.cast_mul, polynomialDenominator_natCast_mul _ _ (by decide), denom_bernoulli_two]
+    ← Nat.cast_mul, polynomialDenominator_natCast_mul, denom_bernoulli_two]
   decide
+
+-- Scaling by zero leaves denominator 6 / gcd(6, 0) = 1; computing the zero polynomial agrees.
+example : polynomialDenominator (((0 : ℕ) : ℚ[X]) * Polynomial.bernoulli 2) = 1 := by
+  rw [polynomialDenominator_natCast_mul, denom_bernoulli_two]
+  decide
+
+example : polynomialDenominator (((0 : ℕ) : ℚ[X]) * Polynomial.bernoulli 2) = 1 := by
+  rw [Nat.cast_zero, zero_mul, polynomialDenominator_eq_one_iff]
+  simp
 
 -- A second derivative of the linear polynomial B₁ vanishes.
 example : polynomialDenominator (derivative^[2] (Polynomial.bernoulli 1)) = 1 := by
