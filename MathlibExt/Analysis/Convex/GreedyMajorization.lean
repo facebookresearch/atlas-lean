@@ -8,10 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.BigOperators.Finprod
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Analysis.Convex.Slope
 import Mathlib.Tactic.FieldSimp
@@ -42,6 +44,8 @@ and bounds `∑ i ∈ s, max (x i - r) 0` by `q * (M - r)`. For `r = 0` and `r =
 
 * `ConvexOn.sum_le_mul_add_of_sum_eq`: the bound `∑ i ∈ s, f (x i) ≤ q * f M + f r`.
 * `StrictConvexOn.sum_eq_mul_add_iff_of_sum_eq`: its equality case.
+* `MathlibExt.GreedyMajorization.eq_greedy_of_card`: a sequence whose entries are `0`, `r` or
+  its maximum `p 0`, with `q` of them equal to `p 0`, is the greedy vector, in order.
 
 ## References
 
@@ -373,3 +377,124 @@ theorem StrictConvexOn.sum_eq_mul_add_iff_of_sum_eq {f : ℝ → ℝ} {M r : ℝ
     rcases eq_or_ne r 0 with h' | h'
     · rw [h', hf0]; simp
     · rw [div_self h', one_mul]
+
+/-! ### Greedy vectors among sequences -/
+
+namespace MathlibExt.GreedyMajorization
+
+/-- A sum over a sequence that vanishes from `N` on, of a function that vanishes at `0`, is
+its sum over `range N`. -/
+theorem finsum_comp_eq_sum_range {p : ℕ → ℝ} {N : ℕ} (hN : ∀ i, N ≤ i → p i = 0)
+    (g : ℝ → ℝ) (hg : g 0 = 0) : ∑ᶠ i, g (p i) = ∑ i ∈ range N, g (p i) := by
+  apply finsum_eq_sum_of_support_subset
+  intro i hi
+  rw [Function.mem_support] at hi
+  rw [Finset.coe_range, Set.mem_Iio]
+  by_contra h
+  exact hi (by rw [hN i (not_lt.1 h), hg])
+
+/-- A sum over a sequence that vanishes from `N` on is its sum over `range N`. -/
+theorem finsum_eq_sum_range {p : ℕ → ℝ} {N : ℕ} (hN : ∀ i, N ≤ i → p i = 0) :
+    ∑ᶠ i, p i = ∑ i ∈ range N, p i :=
+  finsum_comp_eq_sum_range hN id rfl
+
+/-- A sequence with finite support vanishes from some index on. -/
+theorem exists_eq_zero_of_le {p : ℕ → ℝ} (hfin : (Function.support p).Finite) :
+    ∃ N, ∀ i, N ≤ i → p i = 0 := by
+  obtain ⟨B, hB⟩ := hfin.bddAbove
+  refine ⟨B + 1, fun i hi => ?_⟩
+  by_contra h
+  have := hB (Function.mem_support.2 h)
+  omega
+
+/-- An antitone nonnegative vector, vanishing from `N` on and with sum `q * p 0 + r` over
+`range N`, whose terms below `N` are `0`, `r` or `p 0` with exactly `q` of them equal to
+`p 0 > 0`, is the greedy vector `(p 0, …, p 0, r, 0, …)`. -/
+theorem eq_greedy_of_card {p : ℕ → ℝ} {N q : ℕ} {r : ℝ} (hp : ∀ i, 0 ≤ p i)
+    (hanti : Antitone p) (hN : ∀ i, N ≤ i → p i = 0) (hsum : ∑ i ∈ range N, p i = q * p 0 + r)
+    (hM : 0 < p 0) (hr0 : 0 ≤ r)
+    (hval : ∀ i ∈ range N, p i = 0 ∨ p i = r ∨ p i = p 0)
+    (hcard : ((range N).filter fun i => p i = p 0).card = q) :
+    ∀ i, p i = if i < q then p 0 else if i = q then r else 0 := by
+  classical
+  have hMi : ∀ i, p i = p 0 → i < N := fun i h => by
+    by_contra h'
+    rw [hN i (not_lt.1 h')] at h
+    exact hM.ne h
+  have hdown : ∀ i j, j ≤ i → p i = p 0 → p j = p 0 := fun i j hji h =>
+    le_antisymm (hanti (Nat.zero_le j)) (h ▸ hanti hji)
+  -- the entries equal to `p 0` are the first `q`
+  have hiff : ∀ i, p i = p 0 ↔ i < q := by
+    intro i
+    constructor
+    · intro h
+      have hsub : range (i + 1) ⊆ (range N).filter fun j => p j = p 0 := fun j hj => by
+        have hj' : j ≤ i := Nat.lt_succ_iff.1 (Finset.mem_range.1 hj)
+        have hpj := hdown i j hj' h
+        exact Finset.mem_filter.2 ⟨Finset.mem_range.2 (hMi j hpj), hpj⟩
+      have := Finset.card_le_card hsub
+      rw [Finset.card_range, hcard] at this
+      omega
+    · intro hi
+      by_contra h
+      have hsub : ((range N).filter fun j => p j = p 0) ⊆ range i := fun j hj => by
+        obtain ⟨-, hpj⟩ := Finset.mem_filter.1 hj
+        rw [Finset.mem_range]
+        by_contra hij
+        exact h (hdown j i (not_lt.1 hij) hpj)
+      have := Finset.card_le_card hsub
+      rw [Finset.card_range, hcard] at this
+      omega
+  have hqN : q ≤ N := hcard ▸ (Finset.card_filter_le _ _).trans (Finset.card_range N).le
+  have hrest : ∀ i, q ≤ i → p i = 0 ∨ p i = r := fun i hi => by
+    by_cases hiN : i < N
+    · rcases hval i (Finset.mem_range.2 hiN) with h | h | h
+      · exact Or.inl h
+      · exact Or.inr h
+      · exact absurd ((hiff i).1 h) (not_lt.2 hi)
+    · exact Or.inl (hN i (not_lt.1 hiN))
+  -- the entries from `q` on add up to `r`
+  have hIco : ∑ i ∈ Finset.Ico q N, p i = r := by
+    have h1 := Finset.sum_range_add_sum_Ico p hqN
+    have h2 : ∑ i ∈ range q, p i = q * p 0 := by
+      rw [Finset.sum_congr rfl fun i hi => (hiff i).2 (Finset.mem_range.1 hi)]
+      simp
+    rw [h2, hsum] at h1
+    linarith
+  intro i
+  rcases lt_trichotomy i q with hi | hi | hi
+  · rw [ite_eq_left hi]; exact (hiff i).2 hi
+  · subst hi
+    rw [ite_eq_right (lt_irrefl i), ite_eq_left rfl]
+    rcases hrest i le_rfl with h | h
+    · -- every later entry then vanishes, so `r = 0`
+      have hz : ∑ j ∈ Finset.Ico i N, p j = 0 :=
+        Finset.sum_eq_zero fun j hj => le_antisymm
+          (h ▸ hanti (Finset.mem_Ico.1 hj).1) (hp j)
+      rw [h]; linarith
+    · exact h
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+    rcases hrest i hi.le with h | h
+    · exact h
+    · rcases hr0.eq_or_lt with hr | hr
+      · rw [h, hr]
+      · -- a second entry `r` would make the entries from `q` on add up to at least `2 * r`
+        exfalso
+        have hiN : i < N := by
+          by_contra hiN
+          rw [hN i (not_lt.1 hiN)] at h
+          exact hr.ne h
+        have hpq : r ≤ p q := h ▸ hanti hi.le
+        have hpair : p q + p i ≤ ∑ j ∈ Finset.Ico q N, p j := by
+          rw [← Finset.sum_pair (f := p) (by omega : q ≠ i)]
+          exact Finset.sum_le_sum_of_subset_of_nonneg
+            (by
+              intro j hj
+              simp only [Finset.mem_insert, Finset.mem_singleton] at hj
+              rcases hj with rfl | rfl
+              · exact Finset.mem_Ico.2 ⟨le_rfl, by omega⟩
+              · exact Finset.mem_Ico.2 ⟨hi.le, hiN⟩)
+            (fun j _ _ => hp j)
+        linarith
+
+end MathlibExt.GreedyMajorization
