@@ -21,3 +21,7 @@ Feature learning beyond fixed kernels in high-dimensional single- and multi-inde
 - [Gaussian equivalence and large-step feature learning after one gradient step](one-step-gd-lazy-vs-feature-learning-phase-transition.md)
 - [Fixed-kernel lower bound for high-dimensional spherical targets](fixed-kernel-lower-bound-for-single-index-models.md)
 - [Multi-index representation learning separates gradient-trained networks from fixed kernels](representation-learning-quadratic-multi-index-separation.md)
+- [First-layer projection with a shrinking spherical mask](shrinking-mask-first-layer-projection.md)
+- [Nested sums of Hermite monomials](nested-hermite-monomial-sum.md)
+- [Tail bound for a noisy Gaussian Hermite monomial](gaussian-hermite-monomial-label-tail.md)
+- [Comparison bounds for discrete power growth](discrete-power-growth-comparison.md)
