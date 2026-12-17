@@ -26,7 +26,7 @@ fresh variable and do not remove objects on which free arrows depend.
 ## References
 
 * [M. Shulman, *Comparing material and structural set theories*
-  (§3, Definitions 3.1–3.3)][shulman2018materialStructural]
+  (§3, Definition 3.1, Notation 3.2 and Definition 3.3)][shulman2018materialStructural]
 -/
 
 @[expose] public section
@@ -35,7 +35,10 @@ namespace CategoryTheory.StructuralSetTheory.CategoryLanguage
 
 universe v u
 
-/-- A finite context of object variables and arrows with specified endpoints. -/
+/-- A finite context of object variables and arrows with specified endpoints.
+
+Source: [M. Shulman, *Comparing material and structural set theories*
+(§3, Notation 3.2)][shulman2018materialStructural]. -/
 structure Context where
   /-- Number of object variables. -/
   objectCount : ℕ
@@ -71,7 +74,13 @@ inductive ArrowTerm (Γ : Context) : Fin Γ.objectCount → Fin Γ.objectCount �
   | comp {X Y Z : Fin Γ.objectCount} (f : ArrowTerm Γ X Y) (g : ArrowTerm Γ Y Z) :
       ArrowTerm Γ X Z
 
-/-- Formulas with dependent object/arrow binders and equality only of parallel arrows. -/
+/-- Formulas with dependent object/arrow binders and equality only of parallel arrows.
+
+Falsehood, implication and the two universal quantifiers are primitive. Negation, truth,
+conjunction, disjunction and the two existential quantifiers are classical abbreviations below.
+
+Source: [M. Shulman, *Comparing material and structural set theories*
+(§3, Definition 3.1)][shulman2018materialStructural]. -/
 inductive Formula : Context → Type
   /-- Falsehood. -/
   | falsum {Γ : Context} : Formula Γ
@@ -84,6 +93,35 @@ inductive Formula : Context → Type
   /-- Universal quantification over a fresh arrow with the specified endpoints. -/
   | allArrow {Γ : Context} (X Y : Fin Γ.objectCount) (φ : Formula (Γ.withArrow X Y)) :
       Formula Γ
+
+namespace Formula
+
+/-- Classical negation, derived from implication and falsehood. -/
+def not {Γ : Context} (φ : Formula Γ) : Formula Γ :=
+  .imp φ .falsum
+
+/-- Classical truth, derived as the negation of falsehood. -/
+def top {Γ : Context} : Formula Γ :=
+  .not .falsum
+
+/-- Classical conjunction, derived from implication and falsehood. -/
+def and {Γ : Context} (φ ψ : Formula Γ) : Formula Γ :=
+  .not (.imp φ (.not ψ))
+
+/-- Classical disjunction, derived from implication and falsehood. -/
+def or {Γ : Context} (φ ψ : Formula Γ) : Formula Γ :=
+  .imp (.not φ) ψ
+
+/-- Existential quantification over a fresh object, derived classically. -/
+def exObj {Γ : Context} (φ : Formula Γ.withObj) : Formula Γ :=
+  .not (.allObj (.not φ))
+
+/-- Existential quantification over a fresh arrow, derived classically. -/
+def exArrow {Γ : Context} (X Y : Fin Γ.objectCount)
+    (φ : Formula (Γ.withArrow X Y)) : Formula Γ :=
+  .not (.allArrow X Y (.not φ))
+
+end Formula
 
 /-- A well-typed interpretation of a finite context in a category. -/
 structure Assignment (Γ : Context) (C : Type u) [Category.{v} C] where
@@ -118,7 +156,10 @@ def ArrowTerm.realize {Γ : Context} {C : Type u} [Category.{v} C]
   | _, _, .id X, a => 𝟙 (a.obj X)
   | _, _, .comp f g, a => f.realize a ≫ g.realize a
 
-/-- Satisfaction for the dependent first-order language of categories. -/
+/-- Satisfaction for the dependent first-order language of categories.
+
+Source: [M. Shulman, *Comparing material and structural set theories*
+(§3, Definition 3.3)][shulman2018materialStructural]. -/
 def Formula.Realize {C : Type u} [Category.{v} C] :
     {Γ : Context} → Formula Γ → Assignment Γ C → Prop
   | _, .falsum, _ => False
@@ -126,5 +167,55 @@ def Formula.Realize {C : Type u} [Category.{v} C] :
   | _, .imp φ ψ, a => φ.Realize a → ψ.Realize a
   | _, .allObj φ, a => ∀ X : C, φ.Realize (a.withObj X)
   | _, .allArrow X Y φ, a => ∀ f : a.obj X ⟶ a.obj Y, φ.Realize (a.withArrow X Y f)
+
+namespace Formula
+
+variable {Γ : Context} {C : Type u} [Category.{v} C]
+
+/-- Satisfaction of derived negation is logical negation. -/
+@[simp] theorem realize_not (φ : Formula Γ) (a : Assignment Γ C) :
+    φ.not.Realize a ↔ ¬φ.Realize a := by
+  rfl
+
+/-- The derived truth formula is always satisfied. -/
+@[simp] theorem realize_top (a : Assignment Γ C) :
+    (Formula.top : Formula Γ).Realize a := by
+  simp [Formula.top, Formula.not, Formula.Realize]
+
+/-- Satisfaction of derived conjunction is logical conjunction. -/
+@[simp] theorem realize_and (φ ψ : Formula Γ) (a : Assignment Γ C) :
+    (φ.and ψ).Realize a ↔ φ.Realize a ∧ ψ.Realize a := by
+  classical
+  simp [Formula.and, Formula.not, Formula.Realize]
+
+/-- Satisfaction of derived disjunction is logical disjunction. -/
+@[simp] theorem realize_or (φ ψ : Formula Γ) (a : Assignment Γ C) :
+    (φ.or ψ).Realize a ↔ φ.Realize a ∨ ψ.Realize a := by
+  classical
+  simp only [Formula.or, Formula.not, Formula.Realize]
+  constructor
+  · intro h
+    by_cases hp : φ.Realize a
+    · exact Or.inl hp
+    · exact Or.inr (h hp)
+  · rintro (hp | hq) hn
+    · exact (hn hp).elim
+    · exact hq
+
+/-- Satisfaction of a derived object existential supplies a witness object. -/
+@[simp] theorem realize_exObj (φ : Formula Γ.withObj) (a : Assignment Γ C) :
+    φ.exObj.Realize a ↔ ∃ X : C, φ.Realize (a.withObj X) := by
+  classical
+  simp [Formula.exObj, Formula.not, Formula.Realize]
+
+/-- Satisfaction of a derived arrow existential supplies a witness morphism. -/
+@[simp] theorem realize_exArrow (X Y : Fin Γ.objectCount)
+    (φ : Formula (Γ.withArrow X Y)) (a : Assignment Γ C) :
+    (φ.exArrow X Y).Realize a ↔ ∃ f : a.obj X ⟶ a.obj Y,
+      φ.Realize (a.withArrow X Y f) := by
+  classical
+  simp [Formula.exArrow, Formula.not, Formula.Realize]
+
+end Formula
 
 end CategoryTheory.StructuralSetTheory.CategoryLanguage

@@ -43,4 +43,24 @@ example (X Y : Fin Γ.objectCount) :
   intro f
   rfl
 
+-- Every derived propositional connective has its standard classical semantics.
+example (φ ψ : Formula Γ) :
+    (φ.and ψ).Realize a ↔ φ.Realize a ∧ ψ.Realize a := by simp
+
+example (φ ψ : Formula Γ) :
+    (φ.or ψ).Realize a ↔ φ.Realize a ∨ ψ.Realize a := by simp
+
+-- The identity witnesses an existentially bound endomorphism.
+example (X : Fin Γ.objectCount) :
+    (Formula.exArrow X X
+      (.equal (.var 0) (.id ((Γ.withArrow X X).source 0)))).Realize a := by
+  rw [Formula.realize_exArrow]
+  exact ⟨𝟙 _, rfl⟩
+
+-- With an inhabited category, a fresh object identity witnesses the object existential.
+example [Nonempty C] :
+    (Formula.exObj (Γ := Γ) (.equal (.id 0) (.id 0))).Realize a := by
+  rw [Formula.realize_exObj]
+  exact ⟨Classical.choice inferInstance, rfl⟩
+
 #lint only unusedArguments in MathlibExt.CategoryTheory.StructuralSetTheory.CategoryLanguage

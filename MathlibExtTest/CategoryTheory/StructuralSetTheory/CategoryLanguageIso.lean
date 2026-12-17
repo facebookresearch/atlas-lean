@@ -56,7 +56,6 @@ private def bareSwap : AssignmentIso bareBool bareBool where
   comm i := Fin.elim0 i
 
 -- Even identical assignments need not have a unique compatible isomorphism.
--- Replacement of contexts must require uniqueness of the whole isomorphism tuple.
 example : AssignmentIso.refl bareBool ≠ bareSwap := by
   intro h
   have hh := congrArg (fun e : AssignmentIso bareBool bareBool => (e.objIso 0).hom false) h

@@ -22,7 +22,7 @@ These operations are derived for the language described in the reference below.
 ## References
 
 * [M. Shulman, *Comparing material and structural set theories*
-  (§3, Definitions 3.1–3.3)][shulman2018materialStructural]
+  (§3, Definition 3.1, Notation 3.2 and Definition 3.3)][shulman2018materialStructural]
 -/
 
 @[expose] public section
