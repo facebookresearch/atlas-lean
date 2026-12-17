@@ -6,10 +6,6 @@ Let $f\colon X \to Y$ be a homotopy equivalence of topological spaces: there is 
 
 For a homotopy $\varphi_t\colon X \to X'$ and the path $h(t) = \varphi_t(x_0)$, the change of basepoint along a homotopy gives $\varphi_{0*} = \beta_h \varphi_{1*}$ on $\pi_n$. Apply this to $g f \simeq \mathrm{id}_X$. By functoriality of induced homomorphisms, $g_* f_* = (gf)_*$, which equals $\beta_h$ times the identity and is an isomorphism by the change-of-basepoint isomorphism theorem. Hence $f_*\colon \pi_n(X, x_0) \to \pi_n(Y, f(x_0))$ is injective. The same argument for $fg \simeq \mathrm{id}_Y$ at the basepoint $f(x_0)$ makes $g_*\colon \pi_n(Y, f(x_0)) \to \pi_n(X, gf(x_0))$ injective. Since $g_* f_*$ is bijective and $g_*$ is injective, $f_*$ is also surjective.
 
-## Expansion
-
-A good expansion of this node links each result it uses: Homotopy equivalence: a continuous map $\varphi\colon X \to Y$ between topological spaces with a continuous map $\psi\colon Y \to X$ (a homotopy inverse) such that $\psi \circ \varphi \simeq \mathrm{id}_X$ and $\varphi \circ \psi \simeq \mathrm{id}_Y$; If $\varphi_t\colon X \to Y$ is a homotopy and $h$ is the path $t \mapsto \varphi_t(x_0)$, then $\varphi_{0*} = \beta_h \circ \varphi_{1*}$ on $\pi_n(X, x_0)$ for every $n \ge 1$, where $\beta_h$ is the change-of-basepoint isomorphism; Change of basepoint: a path γ from x_0 to x_1 induces an isomorphism π_n(X, x_1) → π_n(X, x_0) that depends only on the homotopy class of γ rel endpoints.
-
 ## Depends on
 
 - [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
@@ -19,6 +15,12 @@ A good expansion of this node links each result it uses: Homotopy equivalence: a
 ## Proof depends on
 
 - [Homotopy of continuous maps](../homotopy.md)
+- [Change of basepoint isomorphism for higher homotopy groups](homotopy-group-basepoint-change/homotopy-group-basepoint-change.md)
+- [Action of a free homotopy on induced homomorphisms of higher homotopy groups](homotopy-group-basepoint-change/homotopy-group-free-homotopy-basepoint-change.md)
+
+## Expansion
+
+- Define homotopy equivalence of topological spaces (used without definition in Hatcher, *Algebraic Topology*, Section 4.1, p. 342).
 
 ## Sources
 
