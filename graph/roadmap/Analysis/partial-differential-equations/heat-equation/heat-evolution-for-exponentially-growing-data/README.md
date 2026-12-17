@@ -10,3 +10,8 @@
 ## Polynomial initial data
 
 - [Gaussian heat evolution of a polynomial on the line](gaussian-heat-evolution-of-a-polynomial-on-the-line.md)
+
+## Positive-time bounds for bounded initial data
+
+- [Instantaneous spread of nonnegative temperature](instantaneous-spread-of-nonnegative-temperature.md)
+- [Uniform decay of heat flow from smooth compactly supported data](uniform-decay-of-heat-flow-from-compactly-supported-data.md)
