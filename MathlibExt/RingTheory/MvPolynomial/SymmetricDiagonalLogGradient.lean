@@ -68,7 +68,8 @@ In particular this holds when $w$ is a root of the diagonal restriction
 $\delta_Q(t) = Q(t, \dots, t)$. The multiple may be zero.
 
 Source: [R. Pemantle, M. C. Wilson and S. Melczer, *Analytic Combinatorics in Several Variables*
-(§13.7, p. 451)][pemantle2024acsv]. -/
+(§13.7, p. 451)][pemantle2024acsv], which states it at a diagonal point whose common coordinate is a
+root of $\delta_Q$; the form without that condition, over any commutative ring, is derived here. -/
 theorem diagonal_logGradient_eq_smul_one (hd : 0 < d) {Q : _root_.MvPolynomial (Fin d) R}
     (hQ : Q.IsSymmetric) (w : R) :
     (fun j => w * eval (fun _ => w) (pderiv j Q)) =
