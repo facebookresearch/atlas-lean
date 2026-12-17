@@ -140,7 +140,7 @@ theorem polynomialExterior_zeroEquiv_eq_sum_repr (z : K R 0) :
   classical
   calc
     exteriorPower.zeroEquiv (P R) (V R) z = exteriorPower.zeroEquiv (P R) (V R)
-        ((polynomialExteriorBasis R 0).linearCombination
+        (Finsupp.linearCombination (P R) (polynomialExteriorBasis R 0)
           ((polynomialExteriorBasis R 0).repr z)) := by
       rw [Module.Basis.linearCombination_repr]
     _ = _ := by
