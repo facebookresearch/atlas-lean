@@ -62,29 +62,29 @@ inside the statement that uses it.
 - M. A. Herrero and J. J. L. Velázquez, *Singularity patterns in a chemotaxis model*,
   Math. Ann. 306 (1996), 583–623 (not read; unverified).
 - M. A. Herrero and J. J. L. Velázquez, *A blow-up mechanism for a chemotaxis model*,
-  Ann. Sc. Norm. Super. Pisa Cl. Sci. (4) 24 (1997), 633–683 (not read; unverified).
+  Ann. Sc. Norm. Super. Pisa Cl. Sci. (4) 24 (1997), 633–683.
 - P. Raphaël and R. Schweyer, *On the stability of critical chemotactic aggregation*,
-  Math. Ann. 359 (2014), 267–377 (not read; unverified).
+  Math. Ann. 359 (2014), 267–377.
 - C. Collot, T. Ghoul, N. Masmoudi and V. T. Nguyen, *Refined description and stability for
-  singular solutions of the 2D Keller–Segel system*, Comm. Pure Appl. Math. 75 (2022)
-  (not read; unverified).
+  singular solutions of the 2D Keller–Segel system*, Comm. Pure Appl. Math. 75 (2022).
 - S. Douady and Y. Couder, *Phyllotaxis as a dynamical self organizing process I–III*,
-  J. Theor. Biol. 178 (1996), 255–312 (not read; unverified).
+  J. Theor. Biol. 178 (1996), 255–312 (Part I not read; unverified).
 - P. Atela, C. Golé and S. Hotton, *A dynamical system for plant pattern formation: a rigorous
-  analysis*, J. Nonlinear Sci. 12 (2002), 641–676 (not read; unverified).
+  analysis*, J. Nonlinear Sci. 12 (2002), 641–676.
 - M. A. Biot, *Surface instability of rubber in compression*, Appl. Sci. Res. A 12 (1963),
   168–182 (not read; unverified).
 - M. Ben Amar and A. Goriely, *Growth and instability in elastic tissues*, J. Mech. Phys. Solids
-  53 (2005), 2284–2319 (not read; unverified).
+  53 (2005), 2284–2319.
+- M. Destrade, *Rayleigh waves and surface stability for Bell materials in compression;
+  comparison with rubber*, Q. J. Mech. Appl. Math. 56 (2003), 593–604.
 - A. Goriely, *The Mathematics and Mechanics of Biological Growth*, Springer, 2017
   (not read; unverified).
 - J. Wei, *On single interior spike solutions of the Gierer–Meinhardt system: uniqueness and
   spectrum estimates*, European J. Appl. Math. 10 (1999), 353–378 (not read; unverified).
 - J. Wei and M. Winter, *Spikes for the two-dimensional Gierer–Meinhardt system: the weak
-  coupling case*, J. Nonlinear Sci. 11 (2001), 415–458 (not read; unverified).
+  coupling case*, J. Nonlinear Sci. 11 (2001), 415–458.
 - M. J. Ward and J. Wei, *Hopf bifurcations and oscillatory instabilities of spike solutions for
-  the one-dimensional Gierer–Meinhardt model*, J. Nonlinear Sci. 13 (2003), 209–264
-  (not read; unverified).
+  the one-dimensional Gierer–Meinhardt model*, J. Nonlinear Sci. 13 (2003), 209–264.
 - G. F. Oster, J. D. Murray and A. K. Harris, *Mechanical aspects of mesenchymal morphogenesis*,
   J. Embryol. Exp. Morphol. 78 (1983), 83–125 (not read; unverified).
 - J. D. Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*, 3rd ed.,
@@ -134,15 +134,20 @@ $u, v : \mathbb R^2 \times \mathbb R \to \mathbb R$ such that:
 5. (collapse profile) there is a prefactor $C > 0$ such that
    $R_C(t)^2\,u(R_C(t)\,y, t) \to U(y)$ as $t \to T^-$, for every $y \in \mathbb R^2$.
 
-Source: M. A. Herrero and J. J. L. Velázquez, *Singularity patterns in a chemotaxis model*,
-Math. Ann. 306 (1996), 583–623 (not read; unverified); M. A. Herrero and J. J. L. Velázquez,
-*A blow-up mechanism for a chemotaxis model*, Ann. Sc. Norm. Super. Pisa Cl. Sci. (4) 24 (1997),
-633–683 (not read; unverified); P. Raphaël and R. Schweyer, *On the stability of critical
-chemotactic aggregation*, Math. Ann. 359 (2014), 267–377, Theorem 1.1 (not read; unverified);
-C. Collot, T. Ghoul, N. Masmoudi and V. T. Nguyen, *Refined description and stability for
-singular solutions of the 2D Keller–Segel system*, Comm. Pure Appl. Math. 75 (2022),
-Theorem 1.1 (not read; unverified). The precise classical-solution conditions of item 2 are
-formulated here; the sources do not state them in this form. -/
+Source: P. Raphaël and R. Schweyer, *On the stability of critical chemotactic aggregation*,
+Math. Ann. 359 (2014), 267–377, Theorem 1.1 (radial data of mass slightly above $8\pi$ that blow
+up in finite time with the soliton profile, at a scale equal to
+$\sqrt{T - t}\,\exp(-\sqrt{|\ln(T - t)|/2})$ up to a bounded factor); C. Collot, T. Ghoul,
+N. Masmoudi and V. T. Nguyen, *Refined description and stability for singular solutions of the
+2D Keller–Segel system*, Comm. Pure Appl. Math. 75 (2022), Theorem 1.1 (blow-up with the
+soliton profile at the scale law (12), asymptotic to $R_C$ for an explicit constant $C$). The
+collapse of radial solutions to a Dirac mass at the origin goes back to M. A. Herrero and
+J. J. L. Velázquez, *Singularity patterns in a chemotaxis model*, Math. Ann. 306 (1996),
+583–623, Theorem 1 (not read; unverified), and *A blow-up mechanism for a chemotaxis model*,
+Ann. Sc. Norm. Super. Pisa Cl. Sci. (4) 24 (1997), 633–683, Theorem 1.1, both in a disk with
+Neumann boundary conditions, the first with an elliptic and the second with a parabolic
+equation for the chemical. The precise classical-solution conditions of item 2 are formulated
+here; the credits do not cover them in this form. -/
 theorem_wanted chemotactic_collapse_blowup_profile :
     let U : Plane → ℝ := fun y => 8 / (1 + ‖y‖ ^ 2) ^ 2
     let R : ℝ → ℝ → ℝ → ℝ := fun C T t =>
@@ -176,11 +181,12 @@ natural number $j \ge 1$, and $\langle md\rangle\,\langle nd\rangle < 0$: the pr
 $n$ are equally far from the rim point $0$, no previous primordium is closer, and they lie on
 opposite sides of $0$.
 
-Source: defined here, as the parastichy condition of the Fibonacci-branch statement. The
-helical-lattice setting follows S. Douady and Y. Couder, *Phyllotaxis as a dynamical self
-organizing process I–III*, J. Theor. Biol. 178 (1996), 255–312 (not read; unverified), and
-P. Atela, C. Golé and S. Hotton, *A dynamical system for plant pattern formation: a rigorous
-analysis*, J. Nonlinear Sci. 12 (2002), 641–676 (not read; unverified). -/
+Source: P. Atela, C. Golé and S. Hotton, *A dynamical system for plant pattern formation: a
+rigorous analysis*, J. Nonlinear Sci. 12 (2002), 641–676, Section 4.1 (canonical bases of a
+helical lattice, opposed bases and rhombic canonical bases, with parastichy numbers $m$ and
+$n$) and Section 5.3 (opposed rhombic lattices). Atela, Golé and Hotton also take the
+circumference to be $1$; the formulation by squared distances from the rim point $0$ and the
+rounding convention at half-integers are chosen here. -/
 def IsOpposedRhombic (d h : ℝ) (m n : ℕ) : Prop :=
   let offset : ℝ → ℝ := fun θ => θ - round θ
   let sqDist : ℝ → ℕ → ℝ := fun θ j =>
@@ -222,12 +228,17 @@ $(F_k, F_{k+1})$ and $(F_{k+1}, F_{k+2})$: this is the hexagonal transition
 $(F_k, F_{k+1}) \mapsto (F_{k+1}, F_{k+2})$. Only the fixed points of Hofmeister's rule are
 asserted, not their stability under the placement dynamics.
 
-Source: S. Douady and Y. Couder, *Phyllotaxis as a dynamical self organizing process I–III*,
-J. Theor. Biol. 178 (1996), 255–312 (not read; unverified); P. Atela, C. Golé and S. Hotton,
-*A dynamical system for plant pattern formation: a rigorous analysis*, J. Nonlinear Sci. 12
-(2002), 641–676 (not read; unverified). The sources do not state or prove the explicit values
-$h_3 = \sqrt{3}/14$ and $D(h_3) = 5/14$ in this form, and the normalization of the lattice (unit
-circumference, distances measured from the rim point $0$) is chosen here. -/
+Source: P. Atela, C. Golé and S. Hotton, *A dynamical system for plant pattern formation: a
+rigorous analysis*, J. Nonlinear Sci. 12 (2002), 641–676, Theorem 3 in Section 5 with the
+conditions (p1)–(p3) stated after it (the fixed points form branches of rhombic lattices with
+opposed parastichy bases, and the two Fibonacci branches converge to the divergences $\tau$ and
+$1 - \tau = \varphi^{-2}$, where $\tau = (\sqrt5 - 1)/2$), and Proposition 5.4 (the Fibonacci
+rule: as the rise decreases, a parastichy pair $(m, n)$ with $m > n$ passes to $(m, m + n)$);
+S. Douady and Y. Couder, *Phyllotaxis as a dynamical self organizing process I–III*, J. Theor.
+Biol. 178 (1996), 255–312, Part I, Fig. 4 (not read; unverified), for the main branch of the
+numerically computed divergence diagram. The credits do not cover the explicit values
+$h_3 = \sqrt{3}/14$ and $D(h_3) = 5/14$, and the measurement of distances from the rim point
+$0$ is chosen here. -/
 theorem_wanted fibonacci_phyllotaxis_branch :
     let offset : ℝ → ℝ := fun θ => θ - round θ
     let sqDist : ℝ → ℝ → ℝ → ℕ → ℝ := fun d h θ j =>
@@ -261,10 +272,11 @@ $(U_1(x_2)\sin(kx_1), U_2(x_2)\cos(kx_1))$ and incremental pressure $P(x_2)\cos(
   $2\mu\ell_2^2 U_2'(0) - P(0) = 0$ (normal) hold;
 - $U_1(y)$, $U_2(y)$ and $P(y)$ tend to $0$ as $y \to -\infty$.
 
-Source: defined here, as the incremental problem of the growing half-space statement. The
-setting follows M. A. Biot, *Surface instability of rubber in compression*, Appl. Sci. Res. A 12
-(1963), 168–182 (not read; unverified), and M. Ben Amar and A. Goriely, *Growth and instability
-in elastic tissues*, J. Mech. Phys. Solids 53 (2005), 2284–2319 (not read; unverified). -/
+Source: A. Goriely, *The Mathematics and Mechanics of Biological Growth*, Springer, 2017,
+Section 11.8.2 (the half-plane in compression) and Section 11.10.1 (bifurcation of the
+half-plane) (not read; unverified). The incremental formalism is that of M. Ben Amar and
+A. Goriely, *Growth and instability in elastic tissues*, J. Mech. Phys. Solids 53 (2005),
+2284–2319, Section 3. The coordinates and the form of the modes are chosen here. -/
 def IsIncrementalSurfaceMode (μ l₁ l₂ k : ℝ) (U₁ U₂ P : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 U₁ ∧ ContDiff ℝ 2 U₂ ∧ ContDiff ℝ 1 P ∧
     (∀ y : ℝ, y < 0 →
@@ -309,11 +321,18 @@ $kU_1(y) + U_2'(y) = 0$; at the surface $U_1'(0) - kU_2(0) = 0$ and
 $2\mu\gamma^2 U_2'(0) - P(0) = 0$; and $U_1(y)$, $U_2(y)$ and $P(y)$ tend to $0$ as
 $y \to -\infty$. Thresholds for growing spherical or cylindrical shells are not asserted.
 
-Source: M. A. Biot, *Surface instability of rubber in compression*, Appl. Sci. Res. A 12 (1963),
-168–182 (not read; unverified); M. Ben Amar and A. Goriely, *Growth and instability in elastic
-tissues*, J. Mech. Phys. Solids 53 (2005), 2284–2319 (not read; unverified); A. Goriely, *The
-Mathematics and Mechanics of Biological Growth*, Springer, 2017 (not read; unverified). The
-sources do not state or prove the explicit bracket $1.839 < \gamma_c < 1.8393$ in this form. -/
+Source: M. Ben Amar and A. Goriely, *Growth and instability in elastic tissues*, J. Mech. Phys.
+Solids 53 (2005), 2284–2319, Section 2, equation (1) (the decomposition $F = AG$), and
+Section 3 (incremental deformations of a grown body); M. Destrade, *Rayleigh waves and surface
+stability for Bell materials in compression; comparison with rubber*, Q. J. Mech. Appl. Math.
+56 (2003), 593–604, Section 3.3, equation (3.8) (Biot's bifurcation criterion
+$\lambda_1^3 + \lambda_1^2\lambda_2 + 3\lambda_1\lambda_2^2 - \lambda_2^3 = 0$ for an
+incompressible neo-Hookean half-space with stretch $\lambda_1$ along the surface and
+$\lambda_2$ normal to it, which is the condition of item 3 for $\xi = \lambda_1/\lambda_2$);
+A. Goriely, *The Mathematics and Mechanics of Biological Growth*, Springer, 2017,
+Sections 11.8.2 and 11.10.1 (not read; unverified). Ben Amar and Goriely apply the formalism to
+growing spherical shells, not to the half-space, and the credits do not cover the growth form
+of the bifurcation condition or the explicit bracket $1.839 < \gamma_c < 1.8393$. -/
 theorem_wanted growing_half_space_surface_instability (μ : ℝ) (hμ : 0 < μ) :
     let G : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun γ => !![γ, 0; 0, 1]
     let F : ℝ → Matrix (Fin 2) (Fin 2) ℝ := fun γ => !![1, 0; 0, γ]
@@ -347,11 +366,11 @@ state for the exponent $p = 2$ and its claimed derivative. Then:
    $v'' = v - v^2$ on $\mathbb R$, $v > 0$, and $v(y) \to 0$ as $y \to \pm\infty$ is a
    translate of $w$: there is a real $c$ with $v(y) = w(y - c)$ for every $y$.
 
-Source: J. Wei, *On single interior spike solutions of the Gierer–Meinhardt system: uniqueness
-and spectrum estimates*, European J. Appl. Math. 10 (1999), 353–378 (not read; unverified);
-J. Wei and M. Winter, *Spikes for the two-dimensional Gierer–Meinhardt system: the weak coupling
-case*, J. Nonlinear Sci. 11 (2001), 415–458 (not read; unverified). The sources do not state or
-prove the exact integral normalization $\int w = \int w^2 = 6$ in this form. -/
+Source: M. J. Ward and J. Wei, *Hopf bifurcations and oscillatory instabilities of spike
+solutions for the one-dimensional Gierer–Meinhardt model*, J. Nonlinear Sci. 13 (2003),
+209–264, Section 2, equation (2.2) (the unique positive solution on the line of
+$w'' - w + w^p = 0$ that tends to $0$ at infinity), and Appendix B (its explicit form for
+$p = 2$). The credits do not cover the integral normalization $\int w = \int w^2 = 6$. -/
 theorem_wanted gierer_meinhardt_ground_state :
     let w : ℝ → ℝ := fun y => 3 / 2 * (Real.cosh (y / 2))⁻¹ ^ 2
     let w' : ℝ → ℝ := fun y => -(3 / 2) * Real.tanh (y / 2) * (Real.cosh (y / 2))⁻¹ ^ 2
@@ -380,12 +399,16 @@ $\phi''$ square-integrable.
 Multi-spike steady states, explicit competition and Hopf thresholds, and Gray–Scott
 pulse-splitting thresholds are not asserted.
 
-Source: J. Wei, *On single interior spike solutions of the Gierer–Meinhardt system: uniqueness
-and spectrum estimates*, European J. Appl. Math. 10 (1999), 353–378 (not read; unverified);
-M. J. Ward and J. Wei, *Hopf bifurcations and oscillatory instabilities of spike solutions for
-the one-dimensional Gierer–Meinhardt model*, J. Nonlinear Sci. 13 (2003), 209–264
-(not read; unverified). The regularity and square-integrability conditions on the
-eigenfunctions are formulated here; the sources do not state them in this form. -/
+Source: M. J. Ward and J. Wei, *Hopf bifurcations and oscillatory instabilities of spike
+solutions for the one-dimensional Gierer–Meinhardt model*, J. Nonlinear Sci. 13 (2003),
+209–264, Section 2, Theorem 2.4, with the exponents $p = m = 2$ and $\alpha_0 = \gamma$ (for
+$\gamma > 0$, an eigenvalue $\nu \ne 0$ of largest real part has $\operatorname{Re}\nu > 0$ if
+$\gamma < 1$ and $\operatorname{Re}\nu < 0$ if $\gamma > 1$); J. Wei, *On single interior spike
+solutions of the Gierer–Meinhardt system: uniqueness and spectrum estimates*, European J. Appl.
+Math. 10 (1999), 353–378, Theorem 1.4 and Lemma A (not read; unverified), where Ward and Wei
+place the proof of the case $\gamma > 1$. The credits do not cover item 2 for $\gamma \le 0$,
+the reality of its eigenvalue, or the description of the eigenvalue $0$ in item 1, and the
+regularity and square-integrability conditions on the eigenfunctions are formulated here. -/
 theorem_wanted gierer_meinhardt_nonlocal_eigenvalue (γ : ℝ) :
     let w : ℝ → ℝ := fun y => 3 / 2 * (Real.cosh (y / 2))⁻¹ ^ 2
     let w' : ℝ → ℝ := fun y => -(3 / 2) * Real.tanh (y / 2) * (Real.cosh (y / 2))⁻¹ ^ 2
@@ -422,12 +445,10 @@ in $x$ with $t$ fixed, applied in the order written ($\partial_x\partial_t u$ di
 $\partial_t u$ in $x$). No smoothness is assumed: a derivative that does not exist is taken as
 $0$.
 
-Source: defined here, as the linearized model of the dispersion-relation statement. The model
-follows G. F. Oster, J. D. Murray and A. K. Harris, *Mechanical aspects of mesenchymal
-morphogenesis*, J. Embryol. Exp. Morphol. 78 (1983), 83–125 (not read; unverified), and J. D.
-Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*, 3rd ed.,
-Springer, 2003, https://doi.org/10.1007/b98869, Chapter 6, Sections 6.2–6.3
-(not read; unverified). -/
+Source: J. D. Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*,
+3rd ed., Springer, 2003, https://doi.org/10.1007/b98869, Chapter 6, Sections 6.2–6.3
+(not read; unverified), for the Oster–Murray–Harris model and its linearization. The
+convention that a derivative that does not exist is taken as $0$ is chosen here. -/
 def IsLinearizedOMHSolution (D α μ E β s n₀ ρ₀ Tn Tρ : ℝ) (n ρ u : ℝ → ℝ → ℝ) : Prop :=
   ∀ t x : ℝ,
     timeDeriv n t x =
@@ -457,12 +478,10 @@ $u = Ue^{\sigma t}\sin(kx)$ with real amplitudes $(N, R, U) \ne (0, 0, 0)$ if an
 $A(\sigma + Dk^2) - n_0T_nk^2(\sigma + \alpha\rho_0k^2) = 0$, where
 $A = \mu k^2\sigma + Ek^2 + E\beta k^4 + s\rho_0 - \rho_0T_\rho k^2$.
 
-Source: G. F. Oster, J. D. Murray and A. K. Harris, *Mechanical aspects of mesenchymal
-morphogenesis*, J. Embryol. Exp. Morphol. 78 (1983), 83–125 (not read; unverified); J. D.
-Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*, 3rd ed.,
-Springer, 2003, https://doi.org/10.1007/b98869, Chapter 6, Section 6.3 (not read; unverified).
-The nondegeneracy hypotheses $\sigma \ne 0$ and $\sigma + Dk^2 \ne 0$ are added here; the
-sources do not state them in this form. -/
+Source: J. D. Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*,
+3rd ed., Springer, 2003, https://doi.org/10.1007/b98869, Chapter 6, Section 6.3
+(not read; unverified). The nondegeneracy hypotheses $\sigma \ne 0$ and $\sigma + Dk^2 \ne 0$
+are added here; the credit does not cover them in this form. -/
 theorem_wanted omh_dispersion_relation (D α μ E β s n₀ ρ₀ Tn Tρ k σ : ℝ) (hk : 0 < k)
     (hσ : σ ≠ 0) (hσD : σ + D * k ^ 2 ≠ 0) :
     (∃ N R U : ℝ, (N ≠ 0 ∨ R ≠ 0 ∨ U ≠ 0) ∧
@@ -497,12 +516,10 @@ $A(k, \sigma) = \mu k^2\sigma + Ek^2 + E\beta k^4 + s\rho_0 - \rho_0T_\rho k^2$.
    we have $\Delta > 0$ and $0 < k_- < k_+$, and the wavenumbers $k > 0$ having a growth rate
    $\sigma > 0$ with $P(k, \sigma) = 0$ are exactly those with $k_- < k < k_+$.
 
-Source: G. F. Oster, J. D. Murray and A. K. Harris, *Mechanical aspects of mesenchymal
-morphogenesis*, J. Embryol. Exp. Morphol. 78 (1983), 83–125 (not read; unverified); J. D.
-Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*, 3rd ed.,
-Springer, 2003, https://doi.org/10.1007/b98869, Chapter 6, Sections 6.3–6.4
+Source: J. D. Murray, *Mathematical Biology II: Spatial Models and Biomedical Applications*,
+3rd ed., Springer, 2003, https://doi.org/10.1007/b98869, Chapter 6, Sections 6.3–6.4
 (not read; unverified). The derivative identities of item 1 and the closed form of the band
-edges $k_\pm$ are computed here; the sources do not state them in this form. -/
+edges $k_\pm$ are computed here; the credit does not cover them in this form. -/
 theorem_wanted omh_mechanical_traction_threshold (μ E β s n₀ ρ₀ lam τ : ℝ) (hμ : 0 < μ)
     (hE : 0 < E) (hβ : 0 < β) (hs : 0 < s) (hn₀ : 0 < n₀) (hρ₀ : 0 < ρ₀) (hlam : 0 ≤ lam) :
     let traction : ℝ → ℝ → ℝ := fun n ρ => τ * n * ρ / (1 + lam * n ^ 2)
