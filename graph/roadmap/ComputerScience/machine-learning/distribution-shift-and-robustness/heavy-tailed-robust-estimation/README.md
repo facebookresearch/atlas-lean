@@ -20,3 +20,7 @@ Sub-Gaussian mean and covariance estimation under minimal moment assumptions: fa
 - [Polynomial-time sub-Gaussian multivariate mean estimation via sum-of-squares SDP](hopkins-polynomial-time-sub-gaussian-mean.md)
 - [SDP-guided descent for sub-Gaussian multivariate mean estimation](fast-spectral-descent-sub-gaussian-mean.md)
 - [Robust covariance estimation under L4–L2 norm equivalence](mendelson-zhivotovskiy-robust-covariance-estimation.md)
+- [Single-block stability of the centrality SDP](hopkins-centrality-sdp-bounded-differences.md)
+- [Quadratic dual certificate for certifiable centrality](hopkins-centrality-dual-certificate.md)
+- [Pseudoexpectation of bounded degree](sos-pseudoexpectation.md)
+- [First-moment rounding for a pseudoexpectation](pseudoexpectation-first-moment-rounding.md)
