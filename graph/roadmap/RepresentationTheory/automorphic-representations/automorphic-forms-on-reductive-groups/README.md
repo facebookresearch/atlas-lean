@@ -22,3 +22,4 @@ Automorphic forms and automorphic representations of a reductive group over a nu
 - [The right-translation character of a left-invariant top form](translation-character-of-top-forms.md)
 - [Adelic Haar measure from a left-invariant top form](adelic-haar-measure-from-top-forms.md)
 - [Adelic unimodularity in the absence of rational characters](adelic-unimodularity-no-characters.md)
+- [Defining sum of an adelic Eisenstein series over the rationals](adelic-eisenstein-series-sum.md)
