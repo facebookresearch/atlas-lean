@@ -13,3 +13,6 @@ Finitely presented groups whose Dehn function is small, or which are combable or
 - [Double of a group along a subgroup](double-along-subgroup.md)
 - [A subgroup with undecidable membership in a square of a free group](free-square-undecidable-membership.md)
 - [A centralizer condition makes subgroup membership equivalent to conjugacy by a subgroup element](membership-via-subgroup-conjugacy.md)
+- [Bipartite chord diagram](bipartite-chord-diagram.md)
+- [Closeness of chords in a bipartite chord diagram](close-chords.md)
+- [The group presentation of an S-machine](s-machine-group-presentation.md)
