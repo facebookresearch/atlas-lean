@@ -4,7 +4,11 @@ This node covers the Falkner–Skan boundary-value problem
 
 $$f''' + ff'' + \beta\big(1 - f'^2\big) = 0 \quad \text{on } [0, \infty), \qquad f(0) = f'(0) = 0, \qquad \lim_{\eta \to \infty} f'(\eta) = 1,$$
 
-for $-\frac12 < \beta < 0$, the decelerating outer flows $u_1x^m$, $m < 0$, of the [Falkner–Skan similarity reduction](falkner-skan-similarity-reduction.md). It covers the critical parameter $\beta^*$ at which the wall shear $f''(0)$ of the attached solution vanishes, the onset of laminar separation in this family, the attached solutions above $\beta^*$, and the solutions with reversed flow next to the wall. Positive $\beta$ and the nonexistence of convex solutions for $\beta \le -\frac12$ are on [Existence and uniqueness of the convex Falkner–Skan solution for a favourable pressure gradient](convex-falkner-skan-solution-for-a-favourable-pressure-gradient.md).
+for $-\frac12 < \beta < 0$. Its targets are a critical value of $\beta$ for this family, the attached solutions above it and the solutions with reversed flow next to the wall, each stated for a class of solutions that the expansion fixes, since the answers depend on that class. Positive $\beta$, and the nonexistence of convex solutions for $\beta \le -\frac12$, are on [Existence and uniqueness of the convex Falkner–Skan solution for a favourable pressure gradient](convex-falkner-skan-solution-for-a-favourable-pressure-gradient.md).
+
+## Context
+
+With $\beta = 2m/(m+1)$, the range $-\frac12 < \beta < 0$ corresponds to $-\frac15 < m < 0$, the decelerating outer flows $u_1x^m$ of the [Falkner–Skan similarity reduction](falkner-skan-similarity-reduction.md); there $f''(0)$ is the wall shear in similarity variables, which Tong relates to the friction between the wall and the fluid (Section 3.5.3, p. 104).
 
 ## Depends on
 
@@ -16,18 +20,19 @@ None.
 
 ## Expansion
 
-A good expansion states, each from a source that proves it:
+A good expansion fixes a class of solutions for each statement and proves it from a source:
 
-1. that for $-\frac12 < \beta < 0$ the convex solutions need not be unique (Brighi and Hoernel, Section 5, p. 20, point to several), so that a uniqueness statement fixes how fast $f'$ tends to $1$, for instance by asking for a finite displacement integral $\int_0^\infty \big(1 - f'(\eta)\big)\,d\eta$;
-2. the critical value $\beta^* \in (-\frac12, 0)$: below it no solution with $0 < f' < 1$ and $f'' > 0$ on $(0, \infty)$ exists, and at it such a solution with $f''(0) = 0$ does;
-3. for $\beta^* \le \beta < 0$, existence and uniqueness, in the class fixed in item 1, of a solution with $0 < f' < 1$ and $f'' > 0$ on $(0, \infty)$, and its monotone dependence on $\beta$;
-4. the second branch of solutions for $\beta^* < \beta < 0$, with $f''(0) < 0$ and reversed flow next to the wall.
+1. for the class of normal solutions as Wang and Gao define it ($0 < f' < 1$ and $f'' > 0$ on $(0, \infty)$, with no condition on how $f'$ tends to $1$; p. 539), whether a value of $\beta$ in $(-\frac12, 0)$ has more than one such solution, as Brighi and Hoernel's remark on several convex solutions for negative $\beta$ suggests (Section 5, p. 20), and a condition that singles one out, for instance a finite displacement integral $\int_0^\infty \big(1 - f'(\eta)\big)\,d\eta$;
+2. in the class fixed in item 1, the set of $\beta$ for which a solution exists, its lower end $\beta^*$ if it has one, and whether the solution there has $f''(0) = 0$; nonexistence below $\beta^*$ in a restricted class leaves the same question open for all normal solutions, a target of its own;
+3. in that class, uniqueness of the solution and its monotone dependence on $\beta$;
+4. the second branch of solutions with $f''(0) < 0$ and reversed flow next to the wall;
+5. in what sense $\beta^*$ marks the onset of laminar separation in this family, which depends on the class chosen.
 
-Wang and Gao state items 2 and 3 for all solutions with $0 < f' < 1$ and $f'' > 0$ on $(0, \infty)$, with no condition on the approach of $f'$ to $1$ (Theorems 4–6, p. 551). Their proofs use the representation (2.1) of p. 541 for the function $w(t) = f''(\eta)$ of $t = f'(\eta)$; since $\int_0^1 (1 - t)\,dt/w(t) = \int_0^\infty \big(1 - f'(\eta)\big)\,d\eta$, the first integral in (2.1) converges only for solutions with a finite displacement integral, so an expansion that follows them states their results for that class and checks that their existence argument produces solutions in it. Schlichting reports Hartree's computed separation at $\beta = -0.199$, $m = -0.091$ (NACA TM 1217, Chapter IX e, pp. 81–82), Wang and Gao give $\beta^* \approx -0.199$ (Remark, p. 549), and Tong finds the vanishing wall shear numerically at $m \approx -0.0904$ and describes the reversed-flow branch (Section 3.5.3, p. 104).
+Wang and Gao state, for normal solutions in the sense of p. 539, that some $\beta^* \in (-\frac12, 0)$ has a solution with $f''(0) = 0$ (Proposition 5, p. 548), that each $\beta \ge \beta^*$ has exactly one and each $\beta < \beta^*$ none (Theorems 4 and 6, p. 551), and that the solutions increase with $\beta$ (Theorem 5, p. 551). Their proofs use the representation (2.1) of p. 541 for the function $w(t) = f''(\eta)$ of $t = f'(\eta)$. Since $\int_0^1 (1 - t)\,dt/w(t) = \int_0^\infty \big(1 - f'(\eta)\big)\,d\eta$, and the factor $\beta + \beta t + t$ in (2.1) tends to $1 + 2\beta > 0$ as $t \to 1$, the first integral in (2.1) converges only for solutions with a finite displacement integral. An expansion that follows them therefore states their results for that class, and checks both that their existence argument produces solutions in it and what remains of each claim outside it. Schlichting reports Hartree's computed separation at $\beta = -0.199$, $m = -0.091$ (NACA TM 1217, Chapter IX e, pp. 81–82), Wang and Gao give $\beta^* \approx -0.199$ (Remark, p. 549), and Tong finds the vanishing wall shear numerically at $m \approx -0.0904$ and describes the reversed-flow branch (Section 3.5.3, p. 104).
 
 ## Sources
 
-- J. Wang and W. Gao, "Uniqueness, existence and nonexistence of normal solutions to a problem in boundary layer theory", *Tohoku Mathematical Journal* 51 (1999), 539–553: (1.3)–(1.7), p. 540; (2.1)–(2.4) and Proposition 1, p. 541; Proposition 5, p. 548; Theorems 1–3 and the Remark, p. 549; Theorems 4–6, p. 551; [doi.org](https://doi.org/10.2748/tmj/1178224718).
+- J. Wang and W. Gao, "Uniqueness, existence and nonexistence of normal solutions to a problem in boundary layer theory", *Tohoku Mathematical Journal* 51 (1999), 539–553: the definition of a normal solution, p. 539; (1.3)–(1.7), p. 540; (2.1)–(2.4) and Proposition 1, p. 541; Proposition 5, p. 548; Theorems 1–3 and the Remark, p. 549; Theorems 4–6, p. 551; [doi.org](https://doi.org/10.2748/tmj/1178224718).
 - B. Brighi and J.-D. Hoernel, "On a general similarity boundary layer equation", *Acta Mathematica Universitatis Comenianae* 77 (2008), no. 1, 9–22, Section 5, p. 20; [journal PDF](https://www.iam.fmph.uniba.sk/amuc/_vol-77/_no_1/_brighi/brighi.pdf).
 - H. Schlichting, *Lecture Series "Boundary Layer Theory", Part I: Laminar Flows*, NACA Technical Memorandum 1217 (April 1949), Chapter IX, Section e, Hartree's solutions, the table and the discussion that follows it, pp. 81–82; [NASA Technical Reports Server](https://ntrs.nasa.gov/citations/20040021320).
 - D. Tong, *Fluid Mechanics*, University of Cambridge lecture notes, PDF version dated 10 June 2026, Section 3.5.3, "Boundary Layers with Pressure Gradients", p. 104; [lecture notes (PDF)](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf).
