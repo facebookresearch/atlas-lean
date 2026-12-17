@@ -14,6 +14,7 @@ import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 import Mathlib.RingTheory.PowerSeries.Expand
 import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
+import all MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
@@ -26,8 +27,10 @@ The congruence for $p \equiv 5, 7 \pmod{8}$ follows by reducing the generating f
 $\psi(q) f_2^3 / f_{2p}$ modulo $p$. In the numerator, the exponents from Ramanujan's $\psi$
 and Jacobi's cube give a quadratic form whose only zero modulo $p$ is the trivial one.
 
-The Euler expansion and nonvanishing proofs are adapted from
-`OddDistinctsPentagonalRecurrence` in this directory.
+The transfer between functions on the unit disk and integer power series (`Represents`,
+`represents_euler`, `Represents.eq_of_eval'` and `eulerFunction_ne_zero`) comes from
+`QSeriesTransfer` in this directory. The Euler expansion `euler_eq_expand` follows from
+`qEulerProduct_eq_expand` and `qEulerProduct_one` in `QEulerProduct`.
 -/
 
 open PowerSeries
@@ -100,19 +103,11 @@ end
 
 namespace generalizedCubicPartition
 
+open QSeriesTransfer
+
 private lemma euler_eq_expand (k : ℕ) (hk : k ≠ 0) :
     𝔣 k = expand k hk (𝔣 1) := by
-  have hcont : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-    · simp [coeff_expand, hd]
-  have h := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) hcont
-  rw [qEulerProduct_one]
-  simpa [qEulerProduct, Function.comp_def, pow_mul] using h.tprod_eq
+  rw [qEulerProduct_one, qEulerProduct_eq_expand k hk]
 
 private abbrev triangular (u : ℕ) : ℕ := (u + 1).choose 2
 
@@ -191,27 +186,16 @@ private lemma diagonal_eq_euler {q : ℂ} (hq : ‖q‖ < 1) :
   rw [eulerFunction_eq_tprod hq]
   simp only [QPochhammer.qPochhammerInfRaw, pow_succ']
 
-private lemma euler_ne_zero {q : ℂ} (hq : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
-  rw [eulerFunction_eq_tprod hq]
-  simp_rw [sub_eq_add_neg]
-  apply tprod_one_add_ne_zero_of_summable
-  · intro n he
-    have he' : q ^ (n + 1) = 1 := by linear_combination -he
-    have hn := pow_lt_one₀ (norm_nonneg q) hq (Nat.succ_ne_zero n)
-    rwa [← norm_pow, he', norm_one, lt_self_iff_false] at hn
-  · simpa [pow_succ, norm_mul, norm_pow] using
-      (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_right ‖q‖
-
 private lemma psi_mul_euler : psiSeries * 𝔣 1 = 𝔣 2 ^ 2 := by
   have h₁ := represents_euler 1 one_ne_zero
   have h₂ := represents_euler 2 two_ne_zero
   rw [pow_two]
-  refine (represents_psi.mul h₁).eq_of_eval (h₂.mul h₂) fun q _ hq ↦ ?_
+  refine (represents_psi.mul h₁).eq_of_eval' (h₂.mul h₂) fun q hq ↦ ?_
   have hq₂ : ‖q ^ 2‖ < 1 := by
     rw [norm_pow]
     exact pow_lt_one₀ (norm_nonneg _) hq two_ne_zero
   have h := (ramanujan_psi_f_chi_eq_qPochhammer q hq).1
-  rw [diagonal_eq_euler hq, diagonal_eq_euler hq₂, eq_div_iff (euler_ne_zero hq)] at h
+  rw [diagonal_eq_euler hq, diagonal_eq_euler hq₂, eq_div_iff (eulerFunction_ne_zero hq)] at h
   simpa [sq] using h
 
 end Transfer

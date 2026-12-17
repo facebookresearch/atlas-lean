@@ -19,6 +19,7 @@ import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
+import all MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 
 /-!
@@ -58,22 +59,13 @@ namespace MetaMathlibExt
 
 namespace oddDistincts_pentagonal_recurrence
 
+open QSeriesTransfer
+
 /-! ### Products of Euler functions -/
 
 private lemma norm_pow_lt {q : ℂ} (h : ‖q‖ < 1) {k : ℕ} (hk : k ≠ 0) : ‖q ^ k‖ < 1 := by
   rw [norm_pow]
   exact pow_lt_one₀ (norm_nonneg _) h hk
-
-private lemma euler_ne {q : ℂ} (h : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
-  rw [eulerFunction_eq_tprod h]
-  simp_rw [sub_eq_add_neg]
-  apply tprod_one_add_ne_zero_of_summable
-  · intro n he
-    have he' : q ^ (n + 1) = 1 := by linear_combination -he
-    have := pow_lt_one₀ (norm_nonneg q) h (Nat.succ_ne_zero n)
-    rwa [← norm_pow, he', norm_one, lt_self_iff_false] at this
-  · simpa [pow_succ, norm_mul, norm_pow] using
-      (summable_geometric_of_lt_one (norm_nonneg q) h).mul_right ‖q‖
 
 private lemma summable_norm_pow_lin {q : ℂ} (h : ‖q‖ < 1) (a b : ℕ) (ha : a ≠ 0) :
     Summable (fun n : ℕ => ‖q ^ (a * n + b)‖) := by
@@ -102,7 +94,8 @@ private lemma odd_minus_prod {q : ℂ} (h : ‖q‖ < 1) :
   have hall := HasProd.even_mul_odd (f := fun n : ℕ => 1 - q ^ (n + 1)) hm.hasProd hodd
   have huniq := hall.unique (hasProd_eulerFunction h)
   have hval : eulerFunction q / eulerFunction (q ^ 2) = ∏' n : ℕ, (1 - q ^ (2 * n + 1)) := by
-    rw [← huniq, mul_div_assoc, div_self (euler_ne (norm_pow_lt h two_ne_zero)), mul_one]
+    rw [← huniq, mul_div_assoc, div_self (eulerFunction_ne_zero (norm_pow_lt h two_ne_zero)),
+      mul_one]
   rw [hval]
   exact hm.hasProd
 
@@ -117,9 +110,9 @@ private lemma odd_plus_prod {q : ℂ} (h : ‖q‖ < 1) :
     (g := fun n : ℕ => (1 + q ^ (2 * n + 1)) * (1 - q ^ (2 * n + 1))) fun n => by ring
   have huniq := hprod.unique he
   rw [← pow_mul] at huniq
-  have h1 := euler_ne h
-  have h2 := euler_ne (norm_pow_lt h two_ne_zero)
-  have h4 := euler_ne (norm_pow_lt h (by norm_num : (4 : ℕ) ≠ 0))
+  have h1 := eulerFunction_ne_zero h
+  have h2 := eulerFunction_ne_zero (norm_pow_lt h two_ne_zero)
+  have h4 := eulerFunction_ne_zero (norm_pow_lt h (by norm_num : (4 : ℕ) ≠ 0))
   have hval : ∏' n : ℕ, (1 + q ^ (2 * n + 1)) =
       eulerFunction (q ^ 2) ^ 2 / (eulerFunction q * eulerFunction (q ^ 4)) := by
     field_simp
@@ -160,8 +153,8 @@ private lemma phi_eq {q : ℂ} (h : ‖q‖ < 1) :
   have hB := odd_plus_prod h
   have hP := (hA.mul hB).mul hB
   rw [show (∑' m : ℤ, q ^ wPhi m) = ∑' m : ℤ, q ^ (m * m).toNat from rfl, hj, hP.tprod_eq]
-  have h1 := euler_ne h
-  have h4 := euler_ne (norm_pow_lt h (by norm_num : (4 : ℕ) ≠ 0))
+  have h1 := eulerFunction_ne_zero h
+  have h4 := eulerFunction_ne_zero (norm_pow_lt h (by norm_num : (4 : ℕ) ≠ 0))
   field_simp
 
 open Analysis.SpecialFunctions.JacobiTripleProduct in
@@ -205,7 +198,7 @@ private lemma psi_eq {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
   have huniq := hsplit.unique hodd
   have hP := (hA.mul hm1.hasProd).mul hm3.hasProd
   rw [hj, hP.tprod_eq, mul_assoc (eulerFunction (q ^ 4)), huniq]
-  have h2 := euler_ne (norm_pow_lt h two_ne_zero)
+  have h2 := eulerFunction_ne_zero (norm_pow_lt h two_ne_zero)
   field_simp
 
 /-! ### The rearrangement of `ψ(-q) φ(q)` -/
@@ -400,9 +393,9 @@ private lemma analytic_identity {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
   have hφ := phi_eq h
   have hb := bilinear h
   set Φ := ∑' m : ℤ, q ^ wPhi m
-  have h1 := euler_ne h
-  have h2 := euler_ne (norm_pow_lt h two_ne_zero)
-  have h4 := euler_ne (norm_pow_lt h (by norm_num : (4 : ℕ) ≠ 0))
+  have h1 := eulerFunction_ne_zero h
+  have h2 := eulerFunction_ne_zero (norm_pow_lt h two_ne_zero)
+  have h4 := eulerFunction_ne_zero (norm_pow_lt h (by norm_num : (4 : ℕ) ≠ 0))
   have hne : eulerFunction (q ^ 2) ^ 2 * (eulerFunction q * eulerFunction (q ^ 4)) ≠ 0 := by
     positivity
   refine mul_left_cancel₀ hne ?_

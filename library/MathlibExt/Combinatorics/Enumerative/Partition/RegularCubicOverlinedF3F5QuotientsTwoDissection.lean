@@ -303,7 +303,7 @@ private lemma rescale_odd {k : ℕ} (ho : Odd k) :
 
 end f3_f5_quotients_two_dissection
 
-open f3_f5_quotients_two_dissection one_div_f1_pow_four_eight_twelve_two_dissection
+open f3_f5_quotients_two_dissection QSeriesTransfer
 
 @[expose] public section
 

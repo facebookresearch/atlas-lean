@@ -33,6 +33,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientThreeDissection
+import all MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import MathlibExt.Combinatorics.Enumerative.Partition.KTupleRegularPartitions
 import MathlibExt.Combinatorics.Enumerative.Partition.OddDesignatedSummandsF1MulF3TwoDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
@@ -51,6 +52,8 @@ open PowerSeries
 open scoped PowerSeries.WithPiTopology
 
 namespace MetaMathlibExt
+
+open QSeriesTransfer
 
 @[expose] public section
 
@@ -206,10 +209,10 @@ private lemma f1_sq_div_f2_dissection {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1)
         2 * q * (eulerFunction (q ^ 3) * eulerFunction (q ^ 18) ^ 2 /
           (eulerFunction (q ^ 6) * eulerFunction (q ^ 9))) := by
   have hc := eulerFunction_sq_mul_three_dissection hq h
-  have n2 := euler_ne (norm_pow_lt_one h two_ne_zero)
-  have n6 := euler_ne (norm_pow_lt_one h (by decide : (6 : ℕ) ≠ 0))
-  have n9 := euler_ne (norm_pow_lt_one h (by decide : (9 : ℕ) ≠ 0))
-  have n18 := euler_ne (norm_pow_lt_one h (by decide : (18 : ℕ) ≠ 0))
+  have n2 := eulerFunction_ne_zero (norm_pow_lt_one h two_ne_zero)
+  have n6 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (6 : ℕ) ≠ 0))
+  have n9 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (9 : ℕ) ≠ 0))
+  have n18 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (18 : ℕ) ≠ 0))
   field_simp
   linear_combination hc
 
@@ -245,12 +248,12 @@ private lemma analytic_f2_cube_div_f1_cube {q : ℂ} (hq : q ≠ 0) (h : ‖q‖
   set f6 := eulerFunction (q ^ 6)
   set f9 := eulerFunction (q ^ 9)
   set f18 := eulerFunction (q ^ 18)
-  have n1 : f1 ≠ 0 := euler_ne h
-  have n2 : f2 ≠ 0 := euler_ne (norm_pow_lt_one h two_ne_zero)
-  have n3 : f3 ≠ 0 := euler_ne (norm_pow_lt_one h (by decide : (3 : ℕ) ≠ 0))
-  have n6 : f6 ≠ 0 := euler_ne (norm_pow_lt_one h (by decide : (6 : ℕ) ≠ 0))
-  have n9 : f9 ≠ 0 := euler_ne (norm_pow_lt_one h (by decide : (9 : ℕ) ≠ 0))
-  have n18 : f18 ≠ 0 := euler_ne (norm_pow_lt_one h (by decide : (18 : ℕ) ≠ 0))
+  have n1 : f1 ≠ 0 := eulerFunction_ne_zero h
+  have n2 : f2 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one h two_ne_zero)
+  have n3 : f3 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (3 : ℕ) ≠ 0))
+  have n6 : f6 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (6 : ℕ) ≠ 0))
+  have n9 : f9 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (9 : ℕ) ≠ 0))
+  have n18 : f18 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one h (by decide : (18 : ℕ) ≠ 0))
   set u := f9 ^ 2 / f18
   set v := f3 * f18 ^ 2 / (f6 * f9)
   set w := f6 * f9 ^ 2 / (f3 * f18)
@@ -291,8 +294,8 @@ private lemma analytic_f2_cube_div_f1_cube {q : ℂ} (hq : q ≠ 0) (h : ‖q‖
     rw [← hmul, ← h0, ← h1, ← h2]
     set d1 := eulerFunction ((omega * q) ^ 2)
     set d2 := eulerFunction ((omega ^ 2 * q) ^ 2)
-    have n2a : d1 ≠ 0 := euler_ne (norm_pow_lt_one (norm_omega_mul h) two_ne_zero)
-    have n2b : d2 ≠ 0 := euler_ne (norm_pow_lt_one (norm_omega_sq_mul h) two_ne_zero)
+    have n2a : d1 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one (norm_omega_mul h) two_ne_zero)
+    have n2b : d2 ≠ 0 := eulerFunction_ne_zero (norm_pow_lt_one (norm_omega_sq_mul h) two_ne_zero)
     have hlhs : (f1 ^ 2 / f2) *
         (eulerFunction (omega * q) ^ 2 / d1) *
         (eulerFunction (omega ^ 2 * q) ^ 2 / d2) *

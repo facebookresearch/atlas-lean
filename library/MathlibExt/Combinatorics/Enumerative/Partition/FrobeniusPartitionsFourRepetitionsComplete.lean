@@ -27,6 +27,7 @@ import all MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 import all MathlibExt.Combinatorics.Enumerative.Partition.LevelFiveEulerDissection
 import all MathlibExt.Combinatorics.Enumerative.Partition.MercaSignedTriangularSum
 import all MathlibExt.Combinatorics.Enumerative.Partition.MercaTwiceSquareSum
+import all MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import all MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
 import all MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 
@@ -49,7 +50,7 @@ namespace MetaMathlibExt
 namespace FrobeniusPartitionsFourRepetitionsComplete
 
 open Analysis.SpecialFunctions.JacobiTripleProduct
-open one_div_f1_pow_four_eight_twelve_two_dissection
+open ReciprocalEulerDissection QSeriesTransfer
 open one_div_f1_cube_f5_two_dissection
 
 /-! ### Laurent series constant-term extraction on the unit circle -/

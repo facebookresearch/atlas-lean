@@ -21,6 +21,7 @@ import MathlibExt.Analysis.SpecialFunctions.QPochhammer
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientInversePsiThreeDissection
 import MathlibExt.Combinatorics.Enumerative.Partition.EulerQuotientSixNineIdentity
 import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
+import all MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 import MathlibExt.Combinatorics.Enumerative.Partition.RamanujanPartitionCongruence
 import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.Ramanujan
@@ -54,6 +55,7 @@ namespace MetaMathlibExt
 namespace generalizedCubicPartitionCongruences
 
 open QPochhammer
+open QSeriesTransfer
 
 local notation "𝔣" => qEulerProduct
 
@@ -61,20 +63,9 @@ private lemma norm_pow_lt {q : ℂ} (hq : ‖q‖ < 1) {k : ℕ} (hk : k ≠ 0) 
   rw [norm_pow]
   exact pow_lt_one₀ (norm_nonneg _) hq hk
 
-private lemma euler_ne_zero {q : ℂ} (hq : ‖q‖ < 1) : eulerFunction q ≠ 0 := by
-  rw [eulerFunction_eq_tprod hq]
-  simp_rw [sub_eq_add_neg]
-  apply tprod_one_add_ne_zero_of_summable
-  · intro n he
-    have he' : q ^ (n + 1) = 1 := by linear_combination -he
-    have hn := pow_lt_one₀ (norm_nonneg q) hq (Nat.succ_ne_zero n)
-    rwa [← norm_pow, he', norm_one, lt_self_iff_false] at hn
-  · simpa [pow_succ, norm_mul, norm_pow] using
-      (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_right ‖q‖
-
 private lemma diag_ne_zero {q : ℂ} (hq : ‖q‖ < 1) : qPochhammerInfRaw q q ≠ 0 := by
   rw [qPochhammerInfRaw_eq_eulerFunction hq]
-  exact euler_ne_zero hq
+  exact eulerFunction_ne_zero hq
 
 private lemma theta_one_two_formula {x : ℂ} (hx : ‖x‖ < 1) :
     ramanujanThetaRaw x (x ^ 2) =
@@ -398,8 +389,8 @@ private lemma euler_six_pow_seven {q : ℂ} (hq : ‖q‖ < 1) :
   simp only [← pow_mul] at hed
   norm_num at hed
   rw [hed] at hneg
-  have n₃ := euler_ne_zero h₃
-  have n₁₂ := euler_ne_zero h₁₂
+  have n₃ := eulerFunction_ne_zero h₃
+  have n₁₂ := eulerFunction_ne_zero h₁₂
   field_simp at hneg ⊢
   linear_combination hneg
 
@@ -464,7 +455,7 @@ private lemma euler_six_pow_seven_series :
   have lhs := h6.pow 7
   have rhs := h3.mul (Represents.add ((h4.pow 3).mul (hn9.pow 3))
     (((represents_X.pow 3).mul (hn1.pow 3)).mul (h36.pow 3)))
-  exact lhs.eq_of_eval rhs fun _ _ hq ↦ euler_six_pow_seven hq
+  exact lhs.eq_of_eval' rhs fun _ hq ↦ euler_six_pow_seven hq
 
 end Transfer
 
