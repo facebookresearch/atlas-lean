@@ -16,7 +16,7 @@ $$W(t) = W(s)\exp\left(\int_s^t \operatorname{tr} A(r)\,dr\right).$$
 
 ## Expansion
 
-- Prove that if $a : I \to \mathbb{R}$ is continuous and $w : I \to \mathbb{R}$ is differentiable with $w'(t) = a(t)\,w(t)$ for every $t \in I$, then $w(t) = w(s)\exp\left(\int_s^t a(r)\,dr\right)$ for all $s, t \in I$ (used without proof in Teschl, §3.4, p. 83).
+- Prove that if $a : I \to \mathbb{R}$ is continuous and $w : I \to \mathbb{R}$ is differentiable with $w'(t) = a(t)\,w(t)$ for every $t \in I$, then $w(t) = w(s)\exp\left(\int_s^t a(r)\,dr\right)$ for all $s, t \in I$ (used without proof in Teschl, 2012, §3.4, p. 83).
 
 ## Sources
 

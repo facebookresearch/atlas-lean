@@ -27,8 +27,8 @@ The solutions need not be independent.
 
 ## Expansion
 
-- Prove that for each $j$ the vector $\bigl(u_j(t), u_j'(t), \ldots, u_j^{(n-1)}(t)\bigr)$ solves $x'(t) = A(t)\,x(t)$ on $I$, where $A(t)$ is the $n \times n$ matrix with entries $A_{i,i+1}(t) = 1$ for $0 \le i < n-1$, last row $\bigl(-q_0(t), \ldots, -q_{n-1}(t)\bigr)$ and all other entries $0$ (stated without proof in Teschl, §3.5, p. 87).
-- Prove that $\det(B^{\mathsf T}) = \det B$ for every real $n \times n$ matrix $B$ (not covered in Teschl, §3.5, p. 88).
+- Prove that for each $j$ the vector $\bigl(u_j(t), u_j'(t), \ldots, u_j^{(n-1)}(t)\bigr)$ solves $x'(t) = A(t)\,x(t)$ on $I$, where $A(t)$ is the $n \times n$ matrix with entries $A_{i,i+1}(t) = 1$ for $0 \le i < n-1$, last row $\bigl(-q_0(t), \ldots, -q_{n-1}(t)\bigr)$ and all other entries $0$ (stated without proof in Teschl, 2012, §3.5, p. 87).
+- Prove that $\det(B^{\mathsf T}) = \det B$ for every real $n \times n$ matrix $B$ (not covered in Teschl, 2012, §3.5, p. 88).
 
 ## Sources
 
