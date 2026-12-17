@@ -16,11 +16,19 @@ Conventions: $K$ is uncountable, so the coefficients are restricted to the finit
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Integer polynomial solvability reduces to the positive existential theory of integer pairs](integer-pair-existential-undecidability.md)
+- [Two equations over complex rational functions combine into one](complex-function-field-conjunction.md)
+- [A Diophantine model transfers integer-pair undecidability](integer-pair-diophantine-transfer.md)
 
 ## Expansion
 
-Following Denef's method, the proof builds a Diophantine model in $K$, with coefficients in $\mathbb{Z}[t_1, t_2]$, of the structure $\langle \mathbb{Z} \times \mathbb{Z}, +, \mid, \mathcal{Z}, \mathcal{W} \rangle$, where $+$ is componentwise addition, $(n, 1) \mid (m, s)$ holds exactly when $m = ns$, $\mathcal{Z}(n, m)$ holds exactly when $m = 0$, and $\mathcal{W}((m, n), (r, s))$ holds exactly when $m = s$ and $n = r$; the existential theory of this structure is undecidable because multiplication of integers can be recovered from it. The pairs of integers are represented by pairs of points on two quadratic twists of a fixed elliptic curve $E : y^2 = x^3 + ax + b$ over $\mathbb{Q}$ without complex multiplication, namely $(t_i^3 + a t_i + b) Y^2 = X^3 + aX + b$ for $i = 1, 2$; each has rank one over $K$, generated modulo torsion by the point $(t_i, 1)$, and the pair $(m, n)$ corresponds to the multiples $m(t_1, 1)$ and $n(t_2, 1)$. The relations are then expressed through the coordinates of these points. A good expansion links pages for the rank-one twists of $E$ over $K$, for the existential undecidability of the structure $\langle \mathbb{Z} \times \mathbb{Z}, +, \mid, \mathcal{Z}, \mathcal{W} \rangle$, and for the transfer of undecidability along a Diophantine model.
+The integer-pair reduction and the Davis–Putnam–Robinson–Matiyasevich theorem give positive existential undecidability with the fixed parameter $(0,1)$. The model-transfer criterion is conditional; it does not construct the model.
+
+The geometric input is the rank-one calculation in Proposition 4.4. For a curve $E:y^2=x^3+ax+b$ over $\mathbb Q$ without complex multiplication and with $b\ne 0$, one needs to show that each twist $(t_i^3+at_i+b)Y^2=X^3+aX+b$, for $i=1,2$, has its group of $K$-points generated modulo its $2$-torsion subgroup by the infinite-order point $(t_i,1)$. The pair $(m,n)$ is encoded by the corresponding multiples of these two points. In the source, the model is constructed over $F=K(h_1,h_2)$ with $h_i^2=t_i^3+at_i+b$: the pair is represented on $E$ by $mP_1+nP_2$, where $P_i=(t_i,h_i)$.
+
+The construction requires existential definitions of the cyclic subgroups and the model domain, including the identity point, as well as the named parameter, addition, and the predicates $\mathcal Z$, $\mathcal W$, and $D$. For $\mathcal W$, Proposition 4.2 reduces coordinate swapping to the other relations. For $D((m,1),(n,r))$, Theorem 4.5 gives the coordinate equation when $n$ and $r$ are both nonzero; the cases $n=0$ or $r=0$ require separate treatment. Finally, the positive existential problem over $F$, with the square roots named and a predicate for membership in $K$, must be reduced to the positive existential problem over $K$.
 
 ## Sources
 
