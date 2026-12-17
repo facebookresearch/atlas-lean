@@ -267,6 +267,21 @@ theorem gcPValue_lt_one {lam x : ℝ} (hlam : 0 < lam) (hx : 0 < x) : gcPValue l
 
 /-! ### Rejection probability of a rescaled Gaussian score -/
 
+/-- A score with law `𝒩(0, v)`, `v ≠ 0`, squared and divided by its variance `v` has law
+`χ²₁`. -/
+private theorem hasLaw_sq_div_chiSquareMeasure {Ω : Type*} {m : MeasurableSpace Ω}
+    {P : Measure Ω} {Z : Ω → ℝ} {v : ℝ≥0} (hv : v ≠ 0) (hZ : HasLaw Z (gaussianReal 0 v) P) :
+    HasLaw (fun ω => Z ω ^ 2 / v) (chiSquareMeasure 1) P := by
+  have hv0 : (0 : ℝ) < v := lt_of_le_of_ne v.2 (by exact_mod_cast hv.symm)
+  have hW : HasLaw (fun ω => Z ω / √(v : ℝ)) (gaussianReal 0 1) P := by
+    convert gaussianReal_div_const hZ (√(v : ℝ)) using 2 <;>
+      simp [← NNReal.coe_inj, Real.sq_sqrt hv0.le, hv0.ne']
+  have hsq : HasLaw (fun z : ℝ => z ^ 2) (chiSquareMeasure 1) (gaussianReal 0 1) :=
+    ⟨by fun_prop, gaussianReal_map_sq⟩
+  convert hsq.comp hW using 1
+  funext ω
+  simp [div_pow, Real.sq_sqrt hv0.le]
+
 /-- A score with law `𝒩(0, v)`, `v ≠ 0`, divided by `k > 0`: the rejection probability of
 `Z² / k > c` is the `χ²₁` tail at `c k / v`. -/
 theorem measure_reject_eq_chiSqOneTail {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}
@@ -274,18 +289,12 @@ theorem measure_reject_eq_chiSqOneTail {Ω : Type*} {m : MeasurableSpace Ω} {P 
     (hk : 0 < k) (c : ℝ) :
     P {ω | c < Z ω ^ 2 / k} = chiSqOneTail (c * k / v) := by
   have hv0 : (0 : ℝ) < v := lt_of_le_of_ne v.2 (by exact_mod_cast hv.symm)
-  have hW := gaussianReal_div_const hZ (√(v : ℝ))
-  rw [zero_div] at hW
-  replace hW : HasLaw (fun ω => Z ω / √(v : ℝ)) (gaussianReal 0 1) P := by
-    convert hW using 2
-    ext
-    simp [Real.sq_sqrt hv0.le, hv0.ne']
-  have hset : {ω | c < Z ω ^ 2 / k} = {ω | c * k / v < (Z ω / √(v : ℝ)) ^ 2} := by
+  have hset : {ω | c < Z ω ^ 2 / k} = {ω | c * k / v < Z ω ^ 2 / v} := by
     ext ω
-    simp only [Set.mem_ofPred_eq, div_pow, Real.sq_sqrt hv0.le]
+    simp only [Set.mem_ofPred_eq]
     rw [lt_div_iff₀ hk, div_lt_div_iff_of_pos_right hv0]
-  rw [hset, hW.measure_eq (p := fun x => c * k / v < x ^ 2)
-    (measurableSet_lt measurable_const (by fun_prop)), chiSqOneTail_eq_gaussianReal]
+  rw [hset]
+  exact (hasLaw_sq_div_chiSquareMeasure hv hZ).measure_eq measurableSet_Ioi
 
 /-! ### Calibration conditional on exact Gaussian score laws -/
 
@@ -335,21 +344,8 @@ theorem chiSqOneTail_lt_measure_reject_uncorrected (hlam : 1 < (G.lam : ℝ)) (j
 
 /-- In the model the corrected statistic `χ²_j / λ` of every null marker has law `χ²₁`. -/
 theorem hasLaw_sq_div (j : ι) :
-    HasLaw (fun ω => G.score j ω ^ 2 / G.lam) (chiSquareMeasure 1) P := by
-  have hW := gaussianReal_div_const (G.hasLaw_score j) (√(G.lam : ℝ))
-  rw [zero_div] at hW
-  replace hW : HasLaw (fun ω => G.score j ω / √(G.lam : ℝ)) (gaussianReal 0 1) P := by
-    convert hW using 2
-    ext
-    simp [Real.sq_sqrt G.lam_pos.le, G.lam_pos.ne']
-  have hsq : HasLaw (fun z : ℝ => z ^ 2) (chiSquareMeasure 1) (gaussianReal 0 1) :=
-    ⟨by fun_prop, gaussianReal_map_sq⟩
-  have hfun : (fun ω => G.score j ω ^ 2 / G.lam) =
-      (fun z : ℝ => z ^ 2) ∘ fun ω => G.score j ω / √(G.lam : ℝ) := by
-    funext ω
-    simp [div_pow, Real.sq_sqrt G.lam_pos.le]
-  rw [hfun]
-  exact hsq.comp hW
+    HasLaw (fun ω => G.score j ω ^ 2 / G.lam) (chiSquareMeasure 1) P :=
+  hasLaw_sq_div_chiSquareMeasure G.lam_ne_zero (G.hasLaw_score j)
 
 open MathlibExt.Probability.Statistics.MultipleTesting
   MathlibExt.Probability.Statistics.ExactTests in
