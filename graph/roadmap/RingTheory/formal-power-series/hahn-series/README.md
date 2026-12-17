@@ -6,3 +6,4 @@
 - [Embedding the exponents of a Hahn series](embedding-the-exponents-of-a-hahn-series/README.md)
 - [Expansion and decimation of Laurent series](expansion-and-decimation-of-laurent-series/README.md)
 - [Finite monoid algebras as Hahn series](finite-monoid-algebras-as-hahn-series/README.md)
+- [Formal Laurent series and the rational function field](formal-laurent-series-basics/README.md)

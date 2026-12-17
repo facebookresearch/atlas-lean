@@ -95,7 +95,7 @@ lemma bfd_tendsto_perEdge_of_nearSubadditive (u c : ℕ → ℝ)
 variable {V : ℕ → Type*} [∀ n, Fintype (V n)] [∀ n, DecidableEq (V n)]
   (Gn : ∀ n, SimpleGraph (V n)) [∀ n, DecidableRel (Gn n).Adj]
 
-lemma bfd_ambientTiltLogZ_tendsto_of_nearSubadditive (q : ℝ) (hq : 0 < q) (t : ℝ)
+lemma bfd_ambientTiltLogZ_tendsto_of_nearSubadditive (q : ℝ) (t : ℝ)
     (hE : ∀ n, 0 < (Gn n).edgeFinset.card)
     (c : ℕ → ℝ)
     (hsub : Subadditive (fun n => -Real.log (fkZ (Gn n) (fsc_logistic t) q) + c n))
@@ -114,9 +114,6 @@ lemma bfd_ambientTiltLogZ_tendsto_of_nearSubadditive (q : ℝ) (hq : 0 < q) (t :
       = fun n => - (u n / e n) + Real.log (1 + Real.exp t) := by
     funext n
     unfold ivp2_ambientTiltLogZ
-    have hp0 : (0 : ℝ) < fsc_logistic t := fsc_logistic_pos t
-    have hp1 : fsc_logistic t < 1 := fsc_logistic_lt_one t
-    have hZ : 0 < fkZ (Gn n) (fsc_logistic t) q := fkZ_pos (Gn n) hp0 hp1 hq
     have hEne : ((Gn n).edgeFinset.card : ℝ) ≠ 0 := by exact_mod_cast (hE n).ne'
     simp only [hu, hedef]
     field_simp
