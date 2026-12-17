@@ -8,21 +8,27 @@ Consider the end-to-end fault-tolerant compilation of Shor's factoring algorithm
 
 ## Expansion
 
-This is an umbrella frontier node. A complete expansion adds self-contained pages for:
+The coset encoding, its endpoint behavior under addition of the modulus, and the cost of preparing the encodings of zero and one supply ingredients for the arithmetic analysis. The following steps are still needed:
 
-- **Oblivious carry runways and coset modular representation:** Formal correctness and error-budget analysis of Gidney's coset encoding of residues modulo $N$ and piecewise carry-runway parallel adders whose Toffoli count and workspace overheads are linear in the number of pieces $\lceil n / c_{\mathrm{sep}} \rceil$, where $c_{\mathrm{sep}}$ is the runway spacing, but only logarithmic in $n$ (Gidney–Ekerå 2021, Section 2).
-- **2D nearest-neighbor and multimode routing volume bounds:** Explicit space-time overhead for lattice-surgery routing of windowed modular exponentiation on planar 2D grids versus random-access multimode/qLDPC memory architectures (Gouzien–Sangouard 2021; Gouzien et al. 2023; Roffe et al. 2023).
-- **Sub-cubic multiplication in fault-tolerant factoring:** Space–time tradeoff analysis of reversible Karatsuba and FFT-based modular multiplication versus schoolbook windowed multiplication at finite vs. asymptotic $n$.
-- **Bridging exact finite-gate-set factoring:** Connecting approximate windowed fault-tolerant Shor circuits to the exact probability-one finite-gate-set factoring framework.
+- **Coset and carry-runway correctness and error budget.** Bound the accumulated approximation error from implementing modular additions with padded coset states. Prove correctness and bound the error of piecewise parallel addition with oblivious carry runways. Quantify the Toffoli-count and workspace overheads separately in terms of the number of pieces $\lceil n/c_{\mathrm{sep}}\rceil$, where $c_{\mathrm{sep}}$ is the runway spacing in bits, including the dependence on logarithmic-in-$n$ padding.
+- **Planar, multimode, and qLDPC routing.** Derive explicit space–time overhead bounds for routing windowed modular exponentiation by lattice surgery on a planar nearest-neighbor grid, and comparable bounds for random-access multimode memory and quantum low-density parity-check (qLDPC) architectures.
+- **Sub-cubic reversible modular multiplication.** Compare the space–time costs of reversible Karatsuba and FFT-based modular multiplication with schoolbook windowed multiplication, both at finite operand sizes and asymptotically.
+- **Exact finite-gate-set factoring.** Connect approximate windowed fault-tolerant Shor circuits to probability-one factoring over a fixed finite gate set. The existing exact factoring result does not establish this connection.
 
 ## Depends on
 
+
 - [Stabilizer-nullity lower bound on non-Clifford $T$-count](stabilizer-nullity-lower-bound-on-non-clifford-t-count.md)
 - [Probability-one complete factoring with a fixed finite quantum gate set](../../../ComputerScience/quantum-algorithms/exact-factoring-over-a-fixed-gate-set.md)
+- [Windowed modular multiplication and exponentiation](windowed-modular-multiplication-and-exponentiation.md)
 
 ## Proof depends on
 
+
 - [Stabilizer-nullity lower bound on non-Clifford $T$-count](stabilizer-nullity-lower-bound-on-non-clifford-t-count.md)
+- [Padded coset encoding of modular residues](padded-coset-encoding.md)
+- [Adding the modulus changes only the coset endpoints](coset-shift-endpoints.md)
+- [Gate cost of preparing padded coset states for zero and one](coset-basis-state-preparation-cost.md)
 
 ## Sources
 
