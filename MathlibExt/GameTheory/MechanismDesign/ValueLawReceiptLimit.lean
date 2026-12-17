@@ -55,31 +55,6 @@ open MathlibExt.GameTheory.MechanismDesign.RevenueCurveLaw
 
 namespace MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
 
-private theorem prod_sub_prod_le_sum : ∀ {n : ℕ} (x y : Fin n → ℝ), (∀ i, 0 ≤ y i) →
-    (∀ i, y i ≤ x i) → (∀ i, x i ≤ 1) → ∏ i, x i - ∏ i, y i ≤ ∑ i, (x i - y i)
-  | 0, _, _, _, _, _ => by simp
-  | n + 1, x, y, hy, hyx, hx1 => by
-    rw [Fin.prod_univ_succ, Fin.prod_univ_succ, Fin.sum_univ_succ]
-    have ih := prod_sub_prod_le_sum (fun i => x i.succ) (fun i => y i.succ) (fun i => hy _)
-      (fun i => hyx _) (fun i => hx1 _)
-    have hX : ∏ i : Fin n, x i.succ ≤ 1 :=
-      Finset.prod_le_one₀ (fun i _ => (hy _).trans (hyx _)) (fun i _ => hx1 _)
-    have hY : 0 ≤ ∏ i : Fin n, y i.succ := Finset.prod_nonneg fun i _ => hy _
-    have h0 := hy 0
-    have h01 := hyx 0
-    have hx0 := hx1 0
-    have hS : 0 ≤ ∑ i : Fin n, (x i.succ - y i.succ) :=
-      Finset.sum_nonneg fun i _ => sub_nonneg.mpr (hyx _)
-    have e : x 0 * ∏ i : Fin n, x i.succ - y 0 * ∏ i : Fin n, y i.succ =
-        (x 0 - y 0) * ∏ i : Fin n, x i.succ +
-          y 0 * (∏ i : Fin n, x i.succ - ∏ i : Fin n, y i.succ) := by
-      ring
-    have h1 := mul_le_mul_of_nonneg_left hX (sub_nonneg.mpr h01)
-    have h2 := mul_le_mul_of_nonneg_left ih h0
-    have h3 : y 0 * ∑ i : Fin n, (x i.succ - y i.succ) ≤ ∑ i : Fin n, (x i.succ - y i.succ) := by
-      nlinarith
-    linarith
-
 /-- Anonymous revenue at price `p` of independent buyers with curves `rr i`. -/
 private noncomputable def apCurve {N : ℕ} (rr : Fin N → ℝ → ℝ) (p : ℝ) : ℝ :=
   p * (1 - ∏ i, (1 - sellQuantile (rr i) p))
