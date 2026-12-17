@@ -37,12 +37,15 @@ $$Kf(G) = n \sum_{\mu_i \ne 0} \frac{1}{\mu_i},$$
 
 the sum running over the nonzero Laplacian eigenvalues. For $n = 1$ both sides are $0$.
 
-Source: I. Gutman and B. Mohar, *The quasi-Wiener and the Kirchhoff indices coincide*, Journal
-of Chemical Information and Computer Sciences 36(5) (1996) 982–985,
-https://doi.org/10.1021/ci960007t (not read; unverified), for the formula; A. E. Brouwer and
-W. H. Haemers, *Spectra of Graphs*, Springer, 2012; read in the authors' version of 1 February
-2011 (Section 1.3, p. 3, for the Laplacian being positive semidefinite; Proposition 1.3.7, p. 7,
-for the multiplicity of the eigenvalue $0$ being the number of connected components). -/
+Source: P. Milošević, E. Milovanović, M. Matejić and I. Milovanović, *On relations between Kirchhoff
+index, Laplacian energy, Laplacian-energy-like invariant and degree deviation of graphs*, Filomat
+34(3) (2020) 1025–1033, https://doi.org/10.2298/FIL2003025M (Section 1, pp. 1025–1026), which states
+$Kf(G) = n \sum_{i=1}^{n-1} 1/\mu_i$ for a connected graph with Laplacian eigenvalues
+$\mu_1 \ge \dots \ge \mu_{n-1} > \mu_n = 0$, crediting I. Gutman and B. Mohar (1996), for the
+formula; A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, Springer, 2012; read in the authors'
+version of 1 February 2011 (Section 1.3, p. 3, for the Laplacian being positive semidefinite;
+Proposition 1.3.7, p. 7, for the multiplicity of the eigenvalue $0$ being the number of connected
+components). -/
 public theorem_wanted resistanceKirchhoffIndex_eq_mul_sum_inv_laplacian_eigenvalues (n : ℕ)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hG : G.Connected) :
     let μ : Fin n → ℝ := (G.isHermitian_lapMatrix ℝ).eigenvalues

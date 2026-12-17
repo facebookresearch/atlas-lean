@@ -64,11 +64,8 @@ the sums running over the $\Theta$-classes.
 Source: S. Klavžar, *A bird's eye view of the cut method and a survey of its applications in
 chemical graph theory*, MATCH Communications in Mathematical and in Computer Chemistry 60 (2008)
 255–274 (p. 258, for $\Theta$ being an equivalence relation on partial cubes; Theorem 3.1,
-p. 259, for the two components and the Wiener index, crediting Klavžar, Gutman and Mohar;
-Theorem 4.1, p. 261, for the Szeged index); S. Klavžar, I. Gutman and B. Mohar, *Labeling of
-benzenoid systems which reflects the vertex-distance relations*, Journal of Chemical Information
-and Computer Sciences 35(3) (1995) 590–593, https://doi.org/10.1021/ci00025a030 (not read;
-unverified). -/
+p. 259, for the two components and the Wiener index, crediting S. Klavžar, I. Gutman and
+B. Mohar (1995); Theorem 4.1, p. 261, for the Szeged index). -/
 public theorem_wanted wienerIndex_szegedIndexOfGraph_eq_sum_djokovicWinklerClasses (n : ℕ)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hG : G.Connected)
     (hcube : IsPartialCubeGraph G) :
@@ -90,10 +87,11 @@ encoded combinatorially: the hexagons of $H$ are connected under the relation of
 edge, which in particular makes $H$ nonempty, and the hexagons not in $H$ are connected under
 the same relation, so that the union has no holes.
 
-Source: S. Klavžar, I. Gutman and B. Mohar, *Labeling of benzenoid systems which reflects the
-vertex-distance relations*, Journal of Chemical Information and Computer Sciences 35(3) (1995)
-590–593, https://doi.org/10.1021/ci00025a030 (not read; unverified). The combinatorial encoding
-is derived here. -/
+Source: N. Tratnik, *The Wiener polarity index of benzenoid systems and nanotubes*, Croatica Chemica
+Acta 91(3) (2018) 309–315, https://doi.org/10.5562/cca3291 (p. 310), which defines a benzenoid
+system as the part of the hexagonal lattice, vertices and edges, on and inside a cycle $Z$ of the
+lattice, with the hexagons inside $Z$ as its hexagons. The combinatorial encoding is derived here.
+-/
 def IsBenzenoidSystem (H : Finset (ℤ × ℤ)) : Prop :=
   (hexagonCenterGraph.induce (H : Set (ℤ × ℤ))).Connected ∧
     (hexagonCenterGraph.induce (H : Set (ℤ × ℤ))ᶜ).Connected
@@ -103,13 +101,14 @@ every benzenoid system $H$, the benzenoid graph of $H$ has finitely many vertice
 connected, is a partial cube, and for every edge $e$ its Djoković–Winkler class
 $\{f \in E : e \mathbin{\Theta} f\}$ is the elementary cut of $e$.
 
-Source: S. Klavžar, *A bird's eye view of the cut method and a survey of its applications in
-chemical graph theory*, MATCH Communications in Mathematical and in Computer Chemistry 60 (2008)
-255–274 (p. 258, for benzenoid graphs being partial cubes; p. 259, for their $\Theta$-classes
-being their orthogonal cuts); S. Klavžar, I. Gutman and B. Mohar, *Labeling of benzenoid
-systems which reflects the vertex-distance relations*, Journal of Chemical Information and
-Computer Sciences 35(3) (1995) 590–593, https://doi.org/10.1021/ci00025a030 (not read;
-unverified). -/
+Source: N. Tratnik, *The Wiener polarity index of benzenoid systems and nanotubes*, Croatica Chemica
+Acta 91(3) (2018) 309–315, https://doi.org/10.5562/cca3291 (p. 310), which states that benzenoid
+systems are partial cubes, each elementary cut being one of their $\Theta$-classes; S. Klavžar, *A
+bird's eye view of the cut method and a survey of its applications in chemical graph theory*, MATCH
+Communications in Mathematical and in Computer Chemistry 60 (2008) 255–274 (p. 258, for benzenoid
+graphs being partial cubes; p. 259, for their $\Theta$-classes being their orthogonal cuts, stated
+with equation (1), which it credits to S. Klavžar, I. Gutman and B. Mohar (1995) and to I. Gutman
+and S. Klavžar (1996)). -/
 public theorem_wanted isPartialCubeGraph_benzenoidGraph (H : Finset (ℤ × ℤ))
     (hH : IsBenzenoidSystem H) :
     Finite (BenzenoidVertex H) ∧ (benzenoidGraph H).Connected ∧

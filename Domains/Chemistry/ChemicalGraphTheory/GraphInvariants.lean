@@ -121,9 +121,12 @@ instance : DecidableRel starK15UnionTriangleGraph.Adj :=
 the Hosoya index $Z(G)$ is the number of matchings of $G$: sets of pairwise disjoint edges of
 $G$, the empty set included.
 
-Source: H. Hosoya, *Topological index. A newly proposed quantity characterizing the topological
-nature of structural isomers of saturated hydrocarbons*, Bulletin of the Chemical Society of
-Japan 44(9) (1971) 2332–2339, https://doi.org/10.1246/bcsj.44.2332 (not read; unverified). -/
+Source: S. Wagner and I. Gutman, *Maxima and minima of the Hosoya index and the
+Merrifield-Simmons index: a survey of results and techniques*, Acta Applicandae Mathematicae
+112(3) (2010) 323–346, https://doi.org/10.1007/s10440-010-9575-5; read in the authors'
+preprint (Section 1), which defines $Z(G)$ as the sum over $k \ge 0$ of the
+number of ways to choose $k$ pairwise disjoint edges of $G$, this number being $1$ for $k = 0$,
+crediting H. Hosoya (1971). -/
 def hosoyaMatchingIndex {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : ℕ :=
   (G.edgeFinset.powerset.filter fun M ↦
     ∀ e ∈ M, ∀ f ∈ M, e ≠ f → ∀ v : Fin n, v ∈ e → v ∉ f).card
@@ -156,8 +159,7 @@ graph $G$ are related, written $e \mathbin{\Theta} f$, if
 $$d(x, u) + d(y, v) \ne d(x, v) + d(y, u),$$
 
 where $d$ is the path distance of $G$, for some labelling of the ends of $e$ and of $f$. The
-condition holds for one labelling exactly when it holds for every labelling. The distance
-between two vertices in different connected components is taken to be $0$.
+distance between two vertices in different connected components is taken to be $0$.
 
 Source: S. Klavžar, *A bird's eye view of the cut method and a survey of its applications in
 chemical graph theory*, MATCH Communications in Mathematical and in Computer Chemistry 60 (2008)
@@ -214,10 +216,11 @@ encoding by triangles of centres, the two ends of an edge of the tiling are two 
 exactly two common centres, those of the two hexagons on either side of the edge, and the edge
 lies on a hexagon with centre in $H$ when one of these two centres is in $H$.
 
-Source: S. Klavžar, I. Gutman and B. Mohar, *Labeling of benzenoid systems which reflects the
-vertex-distance relations*, Journal of Chemical Information and Computer Sciences 35(3) (1995)
-590–593, https://doi.org/10.1021/ci00025a030 (not read; unverified). The encoding by triangles
-of hexagon centres is derived here. -/
+Source: N. Tratnik, *The Wiener polarity index of benzenoid systems and nanotubes*, Croatica Chemica
+Acta 91(3) (2018) 309–315, https://doi.org/10.5562/cca3291 (p. 310), which defines a benzenoid
+system as the part of the hexagonal lattice, vertices and edges, on and inside a cycle $Z$ of the
+lattice, with the hexagons inside $Z$ as its hexagons. The encoding by triangles of hexagon centres
+is derived here. -/
 def benzenoidGraph (H : Finset (ℤ × ℤ)) : SimpleGraph (BenzenoidVertex H) :=
   SimpleGraph.fromRel fun t t' : BenzenoidVertex H ↦
     (t.1.1 ∩ t'.1.1).card = 2 ∧ ∃ h ∈ t.1.1 ∩ t'.1.1, h ∈ H
@@ -232,10 +235,11 @@ centres $h_0 + k (h_1 - h_0)$ and $h_0 + (k + 1)(h_1 - h_0)$ and every centre
 $h_0 + j (h_1 - h_0)$ with $0 < j \le k$ or with $k < j \le 0$ lies in $H$. The cut of $e$
 contains $e$, the case $k = 0$.
 
-Source: S. Klavžar, I. Gutman and B. Mohar, *Labeling of benzenoid systems which reflects the
-vertex-distance relations*, Journal of Chemical Information and Computer Sciences 35(3) (1995)
-590–593, https://doi.org/10.1021/ci00025a030 (not read; unverified). The description by lines
-of hexagon centres is derived here. -/
+Source: N. Tratnik, *The Wiener polarity index of benzenoid systems and nanotubes*, Croatica Chemica
+Acta 91(3) (2018) 309–315, https://doi.org/10.5562/cca3291 (p. 310), which defines an elementary cut
+of a benzenoid system as the straight segment through the midpoint of a boundary edge, orthogonal to
+it, up to the next boundary edge it meets, and also as the set of edges this segment crosses. The
+description by lines of hexagon centres is derived here. -/
 def benzenoidElementaryCut (H : Finset (ℤ × ℤ)) (e : Sym2 (BenzenoidVertex H)) :
     Set (Sym2 (BenzenoidVertex H)) :=
   {f | f ∈ (benzenoidGraph H).edgeSet ∧

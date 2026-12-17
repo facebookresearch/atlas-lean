@@ -63,8 +63,14 @@ $0, \dots, n - 1$, and equality on the right if and only if $T$ is isomorphic to
 $K_{1,n-1}$. For $n \le 3$, $T$ is isomorphic both to $P_n$ and to a star $K_{1,n-1}$, and both
 bounds are equalities.
 
-Source: L. Lovász and J. Pelikán, *On the eigenvalues of trees*, Periodica Mathematica Hungarica
-3(1–2) (1973) 175–182, https://doi.org/10.1007/bf02018473 (not read; unverified). -/
+Source: S. K. Simić and D. V. Tošić, *The index of trees with specified maximum degree*, MATCH
+Communications in Mathematical and in Computer Chemistry 54 (2005) 351–362 (Section 1, p. 352),
+which states that among the trees of a fixed order those with the largest and the smallest
+largest adjacency eigenvalue are the stars and the paths, crediting L. Lovász and J. Pelikán
+(1973); A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, Springer, 2012; read in the
+authors' version of 1 February 2011 (Section 1.4.4, p. 9, and Section 1.4.2, p. 8), for the
+values $2 \cos(\pi/(n + 1))$ at the path and $\sqrt{n - 1}$ at the star. The sources do not
+state the case $n \le 3$. -/
 public theorem_wanted lovasz_pelikan_largestAdjacencyEigenvalue_of_isTree (n : ℕ)
     (T : SimpleGraph (Fin n)) [DecidableRel T.Adj] (hT : T.IsTree) :
     2 * Real.cos (Real.pi / ((n : ℝ) + 1)) ≤ largestAdjacencyEigenvalue T ∧

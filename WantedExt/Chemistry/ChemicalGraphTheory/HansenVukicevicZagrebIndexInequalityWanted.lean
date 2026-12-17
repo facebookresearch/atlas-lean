@@ -38,12 +38,11 @@ statement allows isolated vertices and several connected components.
 
 Source: B. Liu and Z. You, *A survey on comparing Zagreb indices*, MATCH Communications in
 Mathematical and in Computer Chemistry 65 (2011) 581–593 (Theorem 2.1, p. 582), which states
-the inequality for all chemical graphs, crediting P. Hansen and D. Vukičević;
+the inequality for all chemical graphs, crediting P. Hansen and D. Vukičević (2007);
 S. Stevanović, *On a relation between the Zagreb indices*, Croatica Chemica Acta 84(1) (2011)
 17–19, https://doi.org/10.5562/cca1579 (p. 17), which states the inequality for connected
-graphs and reports it proved for chemical graphs; P. Hansen and D. Vukičević,
-*Comparing the Zagreb indices*, Croatica Chemica Acta 80(2) (2007) 165–168 (not read;
-unverified). The statement above, like Liu and You's, has no connectivity hypothesis. -/
+graphs and reports it proved for chemical graphs. The statement above, like Liu and You's, has
+no connectivity hypothesis. -/
 public theorem_wanted zagrebFirstIndex_div_le_zagrebSecondIndex_div_of_degree_le_four (n : ℕ)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (hn : 1 ≤ n) (hm : 1 ≤ G.edgeFinset.card)
     (hchem : ∀ v : Fin n, G.degree v ≤ 4) :
@@ -55,7 +54,7 @@ $m \ge 1$ edges is $d$-regular, then $M_1(G)/n = M_2(G)/m$. The statement has no
 Source: B. Liu and Z. You, *A survey on comparing Zagreb indices*, MATCH Communications in
 Mathematical and in Computer Chemistry 65 (2011) 581–593 (Theorem 2.1, p. 582), which states
 equality for chemical graphs in which every edge joins vertices with the same pair of degrees,
-crediting P. Hansen and D. Vukičević. The source does not prove the case $d > 4$. -/
+crediting P. Hansen and D. Vukičević (2007). The source does not prove the case $d > 4$. -/
 public theorem_wanted zagrebFirstIndex_div_eq_zagrebSecondIndex_div_of_isRegularOfDegree (n : ℕ)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (d : ℕ) (hn : 1 ≤ n)
     (hm : 1 ≤ G.edgeFinset.card) (hreg : G.IsRegularOfDegree d) :
@@ -69,7 +68,7 @@ vertex outside $A$. Then $M_1(G)/n = M_2(G)/m$. The statement has no bound on $a
 Source: B. Liu and Z. You, *A survey on comparing Zagreb indices*, MATCH Communications in
 Mathematical and in Computer Chemistry 65 (2011) 581–593 (Theorem 2.1, p. 582), which states
 equality for chemical graphs in which every edge joins vertices with the same pair of degrees,
-crediting P. Hansen and D. Vukičević. The source does not prove the case of degrees above
+crediting P. Hansen and D. Vukičević (2007). The source does not prove the case of degrees above
 $4$. -/
 public theorem_wanted zagrebFirstIndex_div_eq_zagrebSecondIndex_div_of_semiregular_bipartite
     (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (a b : ℕ) (A : Set (Fin n))

@@ -57,10 +57,13 @@ $0$ is $0$. In particular $r(x, y) = 0$ when $x$ and $y$ lie in different connec
 of $G$, where the effective conductance is $0$; for a disconnected graph, $Kf(G)$ is therefore
 the sum of $r(x, y)$ over the pairs of distinct vertices in the same component.
 
-Source: I. Gutman and B. Mohar, *The quasi-Wiener and the Kirchhoff indices coincide*, Journal
-of Chemical Information and Computer Sciences 36(5) (1996) 982–985,
-https://doi.org/10.1021/ci960007t (not read; unverified). The convention for vertices in
-different components is derived here. -/
+Source: P. Milošević, E. Milovanović, M. Matejić and I. Milovanović, *On relations between Kirchhoff
+index, Laplacian energy, Laplacian-energy-like invariant and degree deviation of graphs*, Filomat
+34(3) (2020) 1025–1033, https://doi.org/10.2298/FIL2003025M (Section 1, p. 1026), which defines
+$Kf(G)$ as the sum over $i < j$ of the resistance distances $r_{ij}$, the resistance between $i$ and
+$j$ when every edge is a unit resistor, crediting the resistance distance to D. J. Klein and
+M. Randić (1993). The description of $r(x, y)$ through the Laplacian energy and the convention for
+vertices in different components are derived here. -/
 noncomputable def resistanceKirchhoffIndex {n : ℕ} (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] : ℝ :=
   ∑ x : Fin n, ∑ y : Fin n,
