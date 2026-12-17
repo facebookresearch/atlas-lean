@@ -22,4 +22,4 @@
 - [Continuation language of a Moore class](moore-residual.md)
 - [Moore classes are the reachable residuals](moore-equiv.md)
 - [Moore's automaton is the minimal automaton](reindex-moore-dfa.md)
-- [Equivalent finite types have equal cardinality](card-moore-state.md)
+- [Moore's automaton has one state per Nerode class](card-moore-state.md)
