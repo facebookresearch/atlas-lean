@@ -8,4 +8,4 @@ $$\rho_F(f) = \mu\{q \in \Delta S : q \cdot (u \circ f) \ge q \cdot (u \circ g) 
 
 ## Sources
 
-- J. Lu, "Random choice and private information", *Econometrica* 84(6) (2016), 1983–2027, <https://doi.org/10.3982/ECTA12821>, Section 2 (states, prizes, acts, menus, random choice rules with their $\sigma$-algebras and outer measures, regularity, information representations) and Theorem 1.
+- J. Lu, "Random choice and private information", *Econometrica* 84(6) (2016), 1983–2027, <https://doi.org/10.3982/ECTA12821>, Section 2 (states, prizes, acts, menus (finite sets of acts; nonempty, as $\rho_F(F) = 1$ requires), random choice rules with their $\sigma$-algebras and outer measures, regularity, information representations) and Theorem 1.
