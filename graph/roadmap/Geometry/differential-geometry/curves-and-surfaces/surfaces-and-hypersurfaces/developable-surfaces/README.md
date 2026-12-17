@@ -11,3 +11,6 @@ A surface swept out by straight segments need not be flat: its tangent plane can
 - [Complete parallel lines on a proper flat surface](complete-generators.md)
 - [The common orthogonal subspace of a moving plane](moving-plane-common-orthogonal.md)
 - [A transverse velocity completes the moving plane](transverse-velocity-spans-plane.md)
+- [A curve-length-preserving map does not stretch chords](length-preserving-chord-bound.md)
+- [A whole straight axis fixes the height](whole-axis-height-preservation.md)
+- [Vertical fibers map onto whole vertical lines](vertical-fibers-are-whole-lines.md)
