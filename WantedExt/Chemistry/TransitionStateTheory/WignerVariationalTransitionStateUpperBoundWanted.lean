@@ -43,18 +43,21 @@ def CrossesOnceFromReactantToProduct {f : ℕ}
     ∀ t ∈ Set.Ioo a b, s (φ t z).1 = 0 ↔ t = t₀
 
 open Classical in
-/-- **Wigner's variational upper bound.** Let $\Omega\subseteq\mathbb R^f$ be open, let $H$ be of
-class $C^2$ on the phase space $\Omega\times\mathbb R^f$ with points $z=(q,p)$, and let $\varphi$
-be a flow that, from every $z\in\Omega\times\mathbb R^f$, satisfies $\varphi_0z=z$, stays in
-$\Omega\times\mathbb R^f$ for all times and solves $\tfrac{d}{dt}\varphi_tz=X_H(\varphi_tz)$, where
-$X_H=(\partial H/\partial p,-\partial H/\partial q)$ with partial derivatives taken from the
-Fréchet derivative (taken to be $0$ where $H$ is not differentiable). Let $R,P\subseteq\Omega$ be
-disjoint closed sets, $\beta>0$, and suppose $e^{-\beta H}$ is integrable on $R\times\mathbb R^f$
-with $Q_R=\int_{R\times\mathbb R^f}e^{-\beta H}\,dq\,dp>0$. Let $s$ be of class $C^1$ on $\Omega$
-with $s<0$ on $R$, $s>0$ on $P$ and $Ds(q)\ne0$ where $s(q)=0$, and put
+/-- **Wigner's variational upper bound.** As stated by Wigner (1937, abstract p. 720) for the upper
+bound and by Keck (1967, abstract p. 85 and body of the chapter) for its variational form and the
+equality criterion, the target statement to prove here: let $\Omega\subseteq\mathbb R^f$ be open,
+let $H$ be of class $C^2$ on the phase space $\Omega\times\mathbb R^f$ with points $z=(q,p)$, and
+let $\varphi$ be a flow that, from every $z\in\Omega\times\mathbb R^f$, satisfies $\varphi_0z=z$,
+stays in $\Omega\times\mathbb R^f$ for all times and solves
+$\tfrac{d}{dt}\varphi_tz=X_H(\varphi_tz)$, where
+$X_H=(\partial H/\partial p,-\partial H/\partial q)$ with partial derivatives taken from the Fréchet
+derivative (taken to be $0$ where $H$ is not differentiable). Let $R,P\subseteq\Omega$ be disjoint
+closed sets, $\beta>0$, and suppose $e^{-\beta H}$ is integrable on $R\times\mathbb R^f$ with
+$Q_R=\int_{R\times\mathbb R^f}e^{-\beta H}\,dq\,dp>0$. Let $s$ be of class $C^1$ on $\Omega$ with
+$s<0$ on $R$, $s>0$ on $P$ and $Ds(q)\ne0$ where $s(q)=0$, and put
 $\dot s(z)=\nabla s(q)\cdot\partial H/\partial p(z)$ and $\dot s_+=\max(\dot s,0)$. For a weight
-$\Psi\ge0$ and $\varepsilon>0$ let $S_\varepsilon=\{(q,p) : q\in\Omega,\ |s(q)|<\varepsilon\}$
-and let the smeared one-way flux be
+$\Psi\ge0$ and $\varepsilon>0$ let $S_\varepsilon=\{(q,p) : q\in\Omega,\ |s(q)|<\varepsilon\}$ and
+let the smeared one-way flux be
 
 $$F_\Psi(\varepsilon)=\frac{1}{2\varepsilon}\int_{S_\varepsilon}\Psi\dot s_+e^{-\beta H}dq\,dp,$$
 

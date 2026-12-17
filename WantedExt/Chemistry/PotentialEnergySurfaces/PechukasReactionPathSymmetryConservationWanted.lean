@@ -23,7 +23,8 @@ namespace WantedExt.Chemistry.PotentialEnergySurfaces
 
 open Filter Topology
 
-/-- **Pechukas theorem, conservation of symmetry.** Let a finite group $G$ act on $\mathbb R^m$ by
+/-- **Pechukas theorem, conservation of symmetry.** As stated by Pechukas (1976, body of the
+article), the target statement to prove here: let a finite group $G$ act on $\mathbb R^m$ by
 additive isometries commuting with real scalars (orthogonal maps), let $U\subseteq\mathbb R^m$ be
 open and $G$-invariant, and let $V$ be of class $C^2$ on $U$ with $V(gy)=V(y)$ for $g\in G$,
 $y\in U$. Let $I\ni0$ be an open interval (an open preconnected subset of $\mathbb R$) and
@@ -51,13 +52,14 @@ public theorem_wanted pechukas_stabilizer_conserved {m : ℕ} {G : Type*} [Group
         xinf ∈ U → gradient V xinf = 0 ∧
           MulAction.stabilizer G (x 0) ≤ MulAction.stabilizer G xinf
 
-/-- **Pechukas theorem, branches from a transition state.** With $G$, $U$ and $V$ as in the
-conservation statement, let $x^\ast\in U$ be a transition state of $V$ with transition vector $v$.
-For a vector $w$, let the branch $B_w$ be the set of points $\gamma(t)$, $t<b$, of steepest-descent
-curves $\gamma$ of $V$ in $U$ on a half-line $(-\infty,b)$ that leave $x^\ast$ along $w$ there; and
-let the unstable set be $x^\ast$ together with the points $\gamma(t)$, $t<b$, of steepest-descent
-curves in $U$ on a half-line $(-\infty,b)$ with $\gamma(t)\to x^\ast$ as $t\to-\infty$. Then there
-is a homomorphism $\chi$ from the stabilizer $G_{x^\ast}$ to $\{\pm1\}$ with $gv=\chi(g)v$, and:
+/-- **Pechukas theorem, branches from a transition state.** As stated by Pechukas (1976, body of the
+article), the target statement to prove here: with $G$, $U$ and $V$ as in the conservation
+statement, let $x^\ast\in U$ be a transition state of $V$ with transition vector $v$. For a vector
+$w$, let the branch $B_w$ be the set of points $\gamma(t)$, $t<b$, of steepest-descent curves
+$\gamma$ of $V$ in $U$ on a half-line $(-\infty,b)$ that leave $x^\ast$ along $w$ there; and let the
+unstable set be $x^\ast$ together with the points $\gamma(t)$, $t<b$, of steepest-descent curves in
+$U$ on a half-line $(-\infty,b)$ with $\gamma(t)\to x^\ast$ as $t\to-\infty$. Then there is a
+homomorphism $\chi$ from the stabilizer $G_{x^\ast}$ to $\{\pm1\}$ with $gv=\chi(g)v$, and:
 
 * the unstable set is $\{x^\ast\}\cup B_v\cup B_{-v}$, the branches $B_v$ and $B_{-v}$ are disjoint
   and neither contains $x^\ast$;

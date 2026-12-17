@@ -58,12 +58,13 @@ def HasGroundSign {E : Type*} {n : ℕ} (H : E → Fin n → Fin n → ℝ) (γ 
   ∃ u : unitInterval → Fin n → ℝ, Continuous u ∧
     (∀ t, IsGroundEigenvector (Matrix.of (H (γ t))) (u t)) ∧ u 1 = ((w : ℤ) : ℝ) • u 0
 
-/-- **Longuet-Higgins theorem, sign of a loop.** Let $n\ge2$, let $M\subseteq\mathbb R^m$ be open
-and connected, and let $H:\mathbb R^m\to\mathbb R^{n\times n}$ be continuous on $M$ with $H(R)$
+/-- **Longuet-Higgins theorem, sign of a loop.** As stated by Longuet-Higgins (1975, body of the
+article), the target statement to prove here: let $n\ge2$, let $M\subseteq\mathbb R^m$ be open and
+connected, and let $H:\mathbb R^m\to\mathbb R^{n\times n}$ be continuous on $M$ with $H(R)$
 symmetric for $R\in M$. Let $\gamma:[0,1]\to\mathbb R^m$ be a continuous closed curve,
 $\gamma(0)=\gamma(1)$, such that for every $t$, $\gamma(t)\in M$ and $H(\gamma(t))$ has no
-degenerate ground level. Then some continuous $u:[0,1]\to\mathbb R^n$ has $u(t)$ a normalized
-ground eigenvector of $H(\gamma(t))$ for every $t$, and there is exactly one $w\in\{\pm1\}$ with
+degenerate ground level. Then some continuous $u:[0,1]\to\mathbb R^n$ has $u(t)$ a normalized ground
+eigenvector of $H(\gamma(t))$ for every $t$, and there is exactly one $w\in\{\pm1\}$ with
 $u(1)=w\,u(0)$ for every such $u$.
 
 Source: H. C. Longuet-Higgins, *The intersection of potential energy surfaces in polyatomic
@@ -81,9 +82,10 @@ public theorem_wanted groundSign_existsUnique {m n : ℕ} (hn : 2 ≤ n)
     ∃! w : ℤˣ, ∀ u : unitInterval → Fin n → ℝ, Continuous u →
       (∀ t, IsGroundEigenvector (Matrix.of (H (γ t))) (u t)) → u 1 = ((w : ℤ) : ℝ) • u 0
 
-/-- **Longuet-Higgins theorem, homotopy invariance and obstruction.** With $n$, $M$ and $H$ as in
-the sign-of-a-loop statement, let $N$ be the set of points $R\in M$ at which $H(R)$ has no
-degenerate ground level. Then:
+/-- **Longuet-Higgins theorem, homotopy invariance and obstruction.** As stated by Longuet-Higgins
+(1975, abstract p. 147 and body of the article), the target statement to prove here: with $n$, $M$
+and $H$ as in the sign-of-a-loop statement, let $N$ be the set of points $R\in M$ at which $H(R)$
+has no degenerate ground level. Then:
 
 * for loops $p,q$ in $N$ based at the same point and homotopic in $N$ relative to their
   endpoints, if $p$ has ground-state sign $w$ then so does $q$;
@@ -118,15 +120,15 @@ public theorem_wanted groundSign_homomorphism {m n : ℕ} (hn : 2 ≤ n)
       HasGroundSign H γ (-1) →
         ∃ z ∈ Metric.closedBall (0 : ℂ) 1, IsGroundDegenerate (Matrix.of (H (F z)))
 
-/-- **Longuet-Higgins theorem, counting conical intersections.** With $n$ and $M$ as in the
-sign-of-a-loop statement, let $H$ be of class $C^1$ on $M$ with symmetric values there, and let
+/-- **Longuet-Higgins theorem, counting conical intersections.** As stated by Longuet-Higgins (1975,
+body of the article), the target statement to prove here: with $n$ and $M$ as in the sign-of-a-loop
+statement, let $H$ be of class $C^1$ on $M$ with symmetric values there, and let
 $F:\mathbb C\to\mathbb R^m$ be of class $C^1$ on the closed unit disc, map it into $M$, and trace
-the closed curve $\gamma(t)=F(e^{2\pi i t})$, $t\in[0,1]$. Suppose the points $z$ of the closed
-disc at which $H(F(z))$ has a degenerate ground level form a finite set $P$ of points with
-$|z|<1$, and that at each $z\in P$ the ground level $e$ of $H(F(z))$ is a root of multiplicity
-exactly $2$ of the characteristic polynomial and the family $z\mapsto H(F(z))$ on
-$\mathbb C\cong\mathbb R^2$ has a transverse conical intersection at $z$ for $e$. Then $\gamma$ has
-ground-state sign $(-1)^{|P|}$.
+the closed curve $\gamma(t)=F(e^{2\pi i t})$, $t\in[0,1]$. Suppose the points $z$ of the closed disc
+at which $H(F(z))$ has a degenerate ground level form a finite set $P$ of points with $|z|<1$, and
+that at each $z\in P$ the ground level $e$ of $H(F(z))$ is a root of multiplicity exactly $2$ of the
+characteristic polynomial and the family $z\mapsto H(F(z))$ on $\mathbb C\cong\mathbb R^2$ has a
+transverse conical intersection at $z$ for $e$. Then $\gamma$ has ground-state sign $(-1)^{|P|}$.
 
 Source: H. C. Longuet-Higgins, *The intersection of potential energy surfaces in polyatomic
 molecules*, Proceedings of the Royal Society of London. A 344 (1975) (abstract, p. 147),

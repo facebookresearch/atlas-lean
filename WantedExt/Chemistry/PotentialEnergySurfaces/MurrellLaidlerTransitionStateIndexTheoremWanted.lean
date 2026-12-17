@@ -22,8 +22,9 @@ namespace WantedExt.Chemistry.PotentialEnergySurfaces
 
 open scoped Manifold ContDiff
 
-/-- **Morse index as a count of negative Hessian eigenvalues.** Let $V:\mathbb R^m\to\mathbb R$ be
-twice continuously differentiable near $x$, and let $A$ be its Hessian matrix at $x$, with entries
+/-- **Morse index as a count of negative Hessian eigenvalues.** As stated by Milnor (1963, Part I,
+§2), the target statement to prove here: let $V:\mathbb R^m\to\mathbb R$ be twice continuously
+differentiable near $x$, and let $A$ be its Hessian matrix at $x$, with entries
 $A_{ij}=D^2V(x)[e_i,e_j]$ for the standard basis $(e_i)$. Then $A$ is symmetric and the Morse index
 of $x$, the largest dimension of a subspace on which $D^2V(x)$ is negative definite, equals the
 number of negative eigenvalues of $A$ counted with multiplicity.
@@ -39,11 +40,11 @@ public theorem_wanted morseIndex_eq_card_neg_eigenvalues {m : ℕ}
     ∃ hA : A.IsHermitian, morseIndex 𝓘(ℝ, EuclideanSpace ℝ (Fin m)) V x =
       (Finset.univ.filter fun i : Fin m => hA.eigenvalues i < 0).card
 
-/-- **Invariance of the index under linear changes of coordinates.** Let $U\subseteq\mathbb R^m$
-be open, $V$ of class $C^2$ on $U$, and $x^\ast\in U$ a nondegenerate critical point of $V$. For
-every invertible continuous linear map $L$ of $\mathbb R^m$, the point $Lx^\ast$ is a nondegenerate
-critical point of the potential $V\circ L^{-1}$ in the coordinates $y=Lx$, with the same Morse
-index.
+/-- **Invariance of the index under linear changes of coordinates.** As stated by Milnor (1963,
+Part I, §2), the target statement to prove here: let $U\subseteq\mathbb R^m$ be open, $V$ of class
+$C^2$ on $U$, and $x^\ast\in U$ a nondegenerate critical point of $V$. For every invertible
+continuous linear map $L$ of $\mathbb R^m$, the point $Lx^\ast$ is a nondegenerate critical point of
+the potential $V\circ L^{-1}$ in the coordinates $y=Lx$, with the same Morse index.
 
 Source: J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press
 (1963), Part I, §2 (independence of the index from the coordinate system) (not read; unverified). -/
@@ -57,12 +58,13 @@ public theorem_wanted morseIndex_comp_continuousLinearEquiv {m : ℕ}
       morseIndex 𝓘(ℝ, EuclideanSpace ℝ (Fin m)) (V ∘ L.symm) (L xstar) =
         morseIndex 𝓘(ℝ, EuclideanSpace ℝ (Fin m)) V xstar
 
-/-- **Local sublevel sets at a nondegenerate critical point.** Let $U\subseteq\mathbb R^m$ be
-open, $V$ smooth ($C^\infty$) on $U$, and $x^\ast\in U$ a nondegenerate critical point of Morse
-index $k$. There is $r_0>0$ such that for every $0<r<r_0$ the set
-$N_r=\{x : |x-x^\ast|<r,\ V(x)<V(x^\ast)\}$ (Euclidean norm) is empty if $k=0$; if $k=1$, contains
-points $a,b$ not joined by any path in $N_r$ while every point of $N_r$ is joined in $N_r$ to $a$ or
-to $b$; and is nonempty and path-connected if $k\ge2$.
+/-- **Local sublevel sets at a nondegenerate critical point.** Milnor (1963, Part I, §2, Lemma 2.2)
+states the Morse lemma; the target statement to prove here, a consequence of it for local sublevel
+sets: let $U\subseteq\mathbb R^m$ be open, $V$ smooth ($C^\infty$) on $U$, and $x^\ast\in U$ a
+nondegenerate critical point of Morse index $k$. There is $r_0>0$ such that for every $0<r<r_0$ the
+set $N_r=\{x : |x-x^\ast|<r,\ V(x)<V(x^\ast)\}$ (Euclidean norm) is empty if $k=0$; if $k=1$,
+contains points $a,b$ not joined by any path in $N_r$ while every point of $N_r$ is joined in $N_r$
+to $a$ or to $b$; and is nonempty and path-connected if $k\ge2$.
 
 Source: J. Milnor, *Morse Theory*, Annals of Mathematics Studies 51, Princeton University Press
 (1963), Part I, §2, Lemma 2.2 (the Morse lemma) (not read; unverified). -/
@@ -85,13 +87,16 @@ public theorem_wanted local_sublevel_path_components {m : ℕ}
         (Metric.ball xstar r ∩ {x | V x < V xstar}).Nonempty ∧
           IsPathConnected (Metric.ball xstar r ∩ {x | V x < V xstar}))
 
-/-- **Murrell–Laidler index-1 theorem.** Let $U\subseteq\mathbb R^m$ be open and path-connected,
-$V$ smooth ($C^\infty$) on $U$, and $A,B\in U$. Let $c$ be a real number and $\gamma$ a continuous
-path in $U$ from $A$ to $B$ such that every continuous path in $U$ from $A$ to $B$ reaches a value
-of $V$ at least $c$, and $V(\gamma(t))\le c$ for all $t$; so $c=\inf_\delta\max_tV(\delta(t))$ is
-the minimax value and $\gamma$ a minimax path. Suppose $V(A)<c$, $V(B)<c$, the value $c$ is taken
-along $\gamma$ at exactly one parameter $t^\ast$, and $\gamma(t^\ast)$ is a nondegenerate critical
-point of $V$. Then $\gamma(t^\ast)$ has Morse index exactly $1$.
+/-- **Murrell–Laidler index-1 theorem.** Murrell and Laidler (1968, abstract p. 371) state that each
+activated state is the lowest pass between one pair of valleys; the target statement to prove here,
+an index form of that claim resting on the Morse lemma of Milnor (1963, Part I, §2, Lemma 2.2): let
+$U\subseteq\mathbb R^m$ be open and path-connected, $V$ smooth ($C^\infty$) on $U$, and $A,B\in U$.
+Let $c$ be a real number and $\gamma$ a continuous path in $U$ from $A$ to $B$ such that every
+continuous path in $U$ from $A$ to $B$ reaches a value of $V$ at least $c$, and $V(\gamma(t))\le c$
+for all $t$; so $c=\inf_\delta\max_tV(\delta(t))$ is the minimax value and $\gamma$ a minimax path.
+Suppose $V(A)<c$, $V(B)<c$, the value $c$ is taken along $\gamma$ at exactly one parameter $t^\ast$,
+and $\gamma(t^\ast)$ is a nondegenerate critical point of $V$. Then $\gamma(t^\ast)$ has Morse index
+exactly $1$.
 
 Source: J. N. Murrell and K. J. Laidler, *Symmetries of activated complexes*, Transactions of the
 Faraday Society 64 (1968) (abstract, p. 371), which argues from multidimensional potential energy

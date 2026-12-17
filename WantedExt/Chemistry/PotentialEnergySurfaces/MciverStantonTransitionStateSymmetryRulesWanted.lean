@@ -23,13 +23,14 @@ namespace WantedExt.Chemistry.PotentialEnergySurfaces
 open Filter Topology
 open scoped Manifold
 
-/-- **McIver–Stanton rules, reactant and product.** Let a finite group $G$ act on $\mathbb R^m$
-by additive isometries commuting with real scalars (orthogonal maps), let $U\subseteq\mathbb R^m$
-be open and $G$-invariant, and let $V$ be of class $C^2$ on $U$ with $V(gy)=V(y)$ for $g\in G$,
-$y\in U$. Let $x^\ast\in U$ be a transition state of $V$ with transition vector $v$, and let
-$\gamma_+,\gamma_-:\mathbb R\to\mathbb R^m$ be steepest-descent curves of $V$ in $U$ for all
-times that leave $x^\ast$ along $v$ and $-v$ respectively and converge, as $t\to\infty$, to points
-$x_+,x_-\in U$. Write $G_{x^\ast}$ for the stabilizer of $x^\ast$. Then:
+/-- **McIver–Stanton rules, reactant and product.** As stated by Stanton and McIver (1975, p. 3632)
+and summarized by Pechukas (1976, abstract p. 1516), the target statement to prove here: let a
+finite group $G$ act on $\mathbb R^m$ by additive isometries commuting with real scalars (orthogonal
+maps), let $U\subseteq\mathbb R^m$ be open and $G$-invariant, and let $V$ be of class $C^2$ on $U$
+with $V(gy)=V(y)$ for $g\in G$, $y\in U$. Let $x^\ast\in U$ be a transition state of $V$ with
+transition vector $v$, and let $\gamma_+,\gamma_-:\mathbb R\to\mathbb R^m$ be steepest-descent
+curves of $V$ in $U$ for all times that leave $x^\ast$ along $v$ and $-v$ respectively and converge,
+as $t\to\infty$, to points $x_+,x_-\in U$. Write $G_{x^\ast}$ for the stabilizer of $x^\ast$. Then:
 
 * every $g\in G_{x^\ast}$ with $gv=v$ fixes $x_+$ and $x_-$;
 * every $g\in G_{x^\ast}$ with $gv=-v$ satisfies $gx_+=x_-$ and $gx_-=x_+$;
@@ -67,13 +68,13 @@ public theorem_wanted mciverStanton_endpoint_rules {m : ℕ} {G : Type*} [Group 
       ((¬ ∃ g ∈ MulAction.stabilizer G xstar, g • xp = xm) →
         ∀ g ∈ MulAction.stabilizer G xstar, g • xp = xp ∧ g • xm = xm))
 
-/-- **McIver–Stanton rules, degenerate negative modes.** With $G$, $U$ and $V$ as in the
-reactant-and-product rules, let $x\in U$ be a nondegenerate critical point of $V$ and $W$ a
-subspace of $\mathbb R^m$ of dimension at least $2$, invariant under the stabilizer $G_x$, with no
-$G_x$-invariant subspaces other than $\{0\}$ and $W$, and contained in the span of the eigenvectors
-of the Hessian of $V$ at $x$ for negative eigenvalues (vectors $w$ with
-$D^2V(x)[w,u]=\mu\,\langle w,u\rangle$ for all $u$, for some $\mu<0$). Then the Morse index of $x$
-is at least $2$, so $x$ is not a transition state.
+/-- **McIver–Stanton rules, degenerate negative modes.** As stated by Stanton and McIver (1975,
+p. 3632), the target statement to prove here: with $G$, $U$ and $V$ as in the reactant-and-product
+rules, let $x\in U$ be a nondegenerate critical point of $V$ and $W$ a subspace of $\mathbb R^m$ of
+dimension at least $2$, invariant under the stabilizer $G_x$, with no $G_x$-invariant subspaces
+other than $\{0\}$ and $W$, and contained in the span of the eigenvectors of the Hessian of $V$ at
+$x$ for negative eigenvalues (vectors $w$ with $D^2V(x)[w,u]=\mu\,\langle w,u\rangle$ for all $u$,
+for some $\mu<0$). Then the Morse index of $x$ is at least $2$, so $x$ is not a transition state.
 
 Source: R. E. Stanton and J. W. McIver, *Group theoretical selection rules for the transition
 states of chemical reactions*, Journal of the American Chemical Society 97 (1975), p. 3632

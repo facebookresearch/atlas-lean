@@ -23,12 +23,13 @@ namespace WantedExt.Chemistry.PotentialEnergySurfaces
 
 open Filter Topology Asymptotics
 
-/-- **Teller's conical intersection normal form.** Let $U\subseteq\mathbb R^m$ be open and let
+/-- **Teller's conical intersection normal form.** As stated by Teller (1937, pp. 109–116), the
+target statement to prove here: let $U\subseteq\mathbb R^m$ be open and let
 $H:\mathbb R^m\to\mathbb R^{n\times n}$ be of class $C^1$ on $U$ with $H(R)$ symmetric for $R\in U$.
 Let $R_0\in U$, let $e_0$ be a root of multiplicity exactly $2$ of the characteristic polynomial of
-$H(R_0)$, let $u_0,u_1$ be orthonormal eigenvectors of $H(R_0)$ for $e_0$, and suppose the
-splitting forms $\ell_1=\tfrac12(h_{00}-h_{11})$ and $\ell_2=h_{01}$, built from the linear coupling
-entries $h_{ij}(q)=u_i\cdot\big(DH(R_0)[q]\,u_j\big)$, are linearly independent; let
+$H(R_0)$, let $u_0,u_1$ be orthonormal eigenvectors of $H(R_0)$ for $e_0$, and suppose the splitting
+forms $\ell_1=\tfrac12(h_{00}-h_{11})$ and $\ell_2=h_{01}$, built from the linear coupling entries
+$h_{ij}(q)=u_i\cdot\big(DH(R_0)[q]\,u_j\big)$, are linearly independent; let
 $s=\tfrac12(h_{00}+h_{11})$. Then $m\ge2$, and for some $\delta>0$:
 
 * near $R_0$, the set of $R\in U$ at which $H(R)$ has an eigenvalue $\mu$ with $|\mu-e_0|<\delta$ of
@@ -40,11 +41,11 @@ $s=\tfrac12(h_{00}+h_{11})$. Then $m\ge2$, and for some $\delta>0$:
 * $E_\pm(q)=e_0+s(q)\pm\sqrt{\ell_1(q)^2+\ell_2(q)^2}+o(\|q\|)$ as $q\to0$.
 
 Source: E. Teller, *The Crossing of Potential Surfaces*, The Journal of Physical Chemistry 41
-(1937) (not read; unverified), <https://doi.org/10.1021/j150379a010>; J. Rawlinson, *Eigenvalue
-crossings in equivariant families of matrices*, arXiv:2410.18068v1 (2024), §2, p. 3, for the
-degeneracy set as the zero set of a map to $\mathbb R^2$ that is transverse to $0$, a submanifold
-of codimension $2$, crediting J. von Neumann and E. P. Wigner, *Über das Verhalten von Eigenwerten
-bei adiabatischen Prozessen*, Physikalische Zeitschrift 30 (1929). -/
+(1937), pp. 109–116 (not read; unverified), <https://doi.org/10.1021/j150379a010>; J. Rawlinson,
+*Eigenvalue crossings in equivariant families of matrices*, arXiv:2410.18068v1 (2024), §2, p. 3, for
+the degeneracy set as the zero set of a map to $\mathbb R^2$ that is transverse to $0$, a
+submanifold of codimension $2$, crediting J. von Neumann and E. P. Wigner, *Über das Verhalten von
+Eigenwerten bei adiabatischen Prozessen*, Physikalische Zeitschrift 30 (1929). -/
 public theorem_wanted conicalIntersection_local_form {m n : ℕ}
     (U : Set (EuclideanSpace ℝ (Fin m))) (hU : IsOpen U)
     (H : EuclideanSpace ℝ (Fin m) → Fin n → Fin n → ℝ) (hH : ContDiffOn ℝ 1 H U)
