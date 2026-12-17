@@ -65,3 +65,23 @@
 - [Inclusion of nested flat orders](inclusion.md)
 - [Finite subalgebras over a principal ideal domain are free](module-free-of-finite.md)
 - [Finite subalgebras over a principal ideal domain are flat](module-flat-of-finite.md)
+
+## Augmented Weil algebras
+
+- [Augmented Weil Algebra](augmented-weil-algebra.md)
+- [Ker augmentation le nilradical](ker-augmentation-le-nilradical.md)
+- [Lifted Augmentation](lifted-augmentation.md)
+- [Lifted Augmentation apply](lifted-augmentation-apply.md)
+- [Down comp lifted Augmentation](down-comp-lifted-augmentation.md)
+- [To Over](to-over.md)
+- [To Over Functor](to-over-functor.md)
+- [Forget To Comm Alg Cat](forget-to-comm-alg-cat.md)
+- [Forget To Comm Alg Cat obj](forget-to-comm-alg-cat-obj.md)
+- [Augmentation comm](augmentation-comm.md)
+- [Hom Mk](hom-mk.md)
+- [Forget To Comm Alg Cat map hom Mk](forget-to-comm-alg-cat-map-hom-mk.md)
+- [Hom Equiv](hom-equiv.md)
+- [Hom ext](hom-ext.md)
+- [Iso Mk](iso-mk.md)
+- [Forget To Comm Alg Cat map iso Mk hom](forget-to-comm-alg-cat-map-iso-mk-hom.md)
+- [Forget To Comm Alg Cat map iso Mk inv](forget-to-comm-alg-cat-map-iso-mk-inv.md)
