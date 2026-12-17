@@ -260,7 +260,6 @@ private lemma mem_tri2 (x : Plane) (hX : |x.ofLp 0| ≤ 1 / 2)
 
 /-- Membership criterion for the top covering triangle. -/
 private lemma mem_triTop (x : Plane) (hSlo : 1 / 2 ≤ Real.sqrt 3 * x.ofLp 1)
-    (_hShi : Real.sqrt 3 * x.ofLp 1 ≤ 1)
     (hX : |x.ofLp 0| ≤ 1 - Real.sqrt 3 * x.ofLp 1) : x ∈ triTop := by
   have hXpair := abs_le.mp hX
   unfold triTop
@@ -276,7 +275,6 @@ private lemma mem_triTop (x : Plane) (hSlo : 1 / 2 ≤ Real.sqrt 3 * x.ofLp 1)
 
 /-- Membership criterion for the bottom covering triangle. -/
 private lemma mem_triBot (x : Plane) (hShi : Real.sqrt 3 * x.ofLp 1 ≤ -1 / 2)
-    (_hSlo : -1 ≤ Real.sqrt 3 * x.ofLp 1)
     (hX : |x.ofLp 0| ≤ 1 + Real.sqrt 3 * x.ofLp 1) : x ∈ triBot := by
   have hXpair := abs_le.mp hX
   unfold triBot
@@ -312,7 +310,7 @@ private lemma palHex_subset_union : palHex ⊆ tri1 ∪ tri2 ∪ triTop ∪ triB
       have h2 : -(1 - S) ≤ X := by linarith [ha2]
       exact abs_le.mpr ⟨h2, h1⟩
     have hmem : x ∈ triTop := by
-      apply mem_triTop x _ hSle1 hXtop
+      apply mem_triTop x _ hXtop
       linarith [hTop]
     simp only [Set.mem_union]
     tauto
@@ -322,7 +320,7 @@ private lemma palHex_subset_union : palHex ⊆ tri1 ∪ tri2 ∪ triTop ∪ triB
         have h2 : -(1 + S) ≤ X := by linarith [hb2]
         exact abs_le.mpr ⟨h2, h1⟩
       have hmem : x ∈ triBot := by
-        apply mem_triBot x _ hSge1 hXbot
+        apply mem_triBot x _ hXbot
         linarith [hBot]
       simp only [Set.mem_union]
       tauto
@@ -540,7 +538,7 @@ private lemma supInner_mem (K : Set Plane) (hK : IsCompact K) (hne : K.Nonempty)
   exact ⟨x, hxK, hxx⟩
 
 /-- On a nonempty compact set `K`, every point of `K` lies below the support value. -/
-private lemma supInner_ge (K : Set Plane) (hK : IsCompact K) (_hne : K.Nonempty)
+private lemma supInner_ge (K : Set Plane) (hK : IsCompact K)
     (u : Plane) (x : Plane) (hx : x ∈ K) : inner ℝ u x ≤ supInner K u := by
   have hcont : Continuous (fun x : Plane => inner ℝ u x) :=
     (Continuous.inner continuous_const continuous_id)
@@ -599,7 +597,7 @@ private lemma supInner_sub_le (K : Set Plane) (hK : IsCompact K) (hne : K.Nonemp
   have hle : inner ℝ (u1 - u2) x1 ≤ ‖u1 - u2‖ * ‖x1‖ := real_inner_le_norm _ _
   have hC1 : ‖u1 - u2‖ * ‖x1‖ ≤ ‖u1 - u2‖ * C :=
     mul_le_mul_of_nonneg_left (hC x1 hx1K) (norm_nonneg _)
-  have hge : inner ℝ u2 x1 ≤ supInner K u2 := supInner_ge K hK hne u2 x1 hx1K
+  have hge : inner ℝ u2 x1 ≤ supInner K u2 := supInner_ge K hK u2 x1 hx1K
   have heq : inner ℝ u1 x1 - supInner K u2 ≤ inner ℝ (u1 - u2) x1 := by
     rw [inner_sub_left]
     linarith [hge]
@@ -637,7 +635,7 @@ private def infInner (K : Set Plane) (u : Plane) : ℝ :=
   sInf ((fun x : Plane => inner ℝ u x) '' K)
 
 /-- On a nonempty compact set `K`, the infimum lies below every value on `K`. -/
-private lemma infInner_le (K : Set Plane) (hK : IsCompact K) (_hne : K.Nonempty)
+private lemma infInner_le (K : Set Plane) (hK : IsCompact K)
     (u : Plane) (x : Plane) (hx : x ∈ K) : infInner K u ≤ inner ℝ u x := by
   have hcont : Continuous (fun x : Plane => inner ℝ u x) :=
     (Continuous.inner continuous_const continuous_id)
@@ -1126,8 +1124,8 @@ private lemma covers_compact (K : Set Plane) (hK : IsCompact K) (hne : K.Nonempt
   have hmem : ∀ i : Fin 3,
       |inner ℝ (huVec i) (rotFun ψ x - -rotFun ψ t)| ≤ 1 / 2 := by
     intro i
-    have hx1 : inner ℝ (uvec i θ₀) x ≤ sP i := supInner_ge K hK hne _ x hxK
-    have hx0 : sM i ≤ inner ℝ (uvec i θ₀) x := infInner_le K hK hne _ x hxK
+    have hx1 : inner ℝ (uvec i θ₀) x ≤ sP i := supInner_ge K hK _ x hxK
+    have hx0 : sM i ≤ inner ℝ (uvec i θ₀) x := infInner_le K hK _ x hxK
     have hy := hyJ i
     have hti : inner ℝ (uvec i θ₀) t = y i := ht i
     have hexpand : inner ℝ (huVec i) (rotFun ψ x - -rotFun ψ t) =

@@ -801,7 +801,7 @@ private lemma action_power_order {p h v L r : ℕ} (hp : p.Prime) (hhL : h ≤ L
     omega
   rw [he, Nat.mul_div_right _ (pow_pos hp.pos _)]
 
-private lemma power_fix_lower {p h L r : ℕ} (_hp : p.Prime) (_hhL : h ≤ L)
+private lemma power_fix_lower {p h L r : ℕ}
     (hr : orderOf (r : ZMod (p ^ L)) = p ^ (L - h)) :
     r ^ (p ^ (L - h)) ≡ 1 [MOD p ^ L] := by
   apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
@@ -1198,7 +1198,7 @@ private lemma full_cyclotomic_diagonals {p h v L r : ℕ} (hp : p.Prime)
     simpa only [Nat.cast_pow] using (ZMod.natCast_eq_natCast_iff _ _ _).mpr he
   exact Fin.ext (pow_injOn_Iio_orderOf (by simp [hrL]) (by simp [hrL]) he')
 
-private lemma orbit_scalar_power {p h t L r : ℕ} (_hp : p.Prime) (_hhL : h ≤ L)
+private lemma orbit_scalar_power {p h t L r : ℕ}
     {K : Type*} [Field K] (z : K) (hz : z ^ (p ^ (h + t)) = 1)
     (hfix : (r : ZMod (p ^ h)) = 1) :
     ∀ i : Fin (p ^ (L - h)), (z ^ (r ^ i.val)) ^ (p ^ t) = z ^ (p ^ t) := by
@@ -1254,7 +1254,7 @@ private lemma build_shift_block {p n m h t L r qA qB : ℕ}
   let u : (ZMod (p ^ (h + t)))ˣ := ZMod.unitOfCoprime (r ^ d)
     ((hrp.pow_left d).pow_right (h + t))
   have hfixu : (u : ZMod (p ^ (h + t))).val ≡ 1 [MOD p ^ L] := by
-    have hfix := power_fix_lower hp hhL (hr L (le_trans hLv hvn))
+    have hfix := power_fix_lower (h := h) (hr L (le_trans hLv hvn))
     have he : ((u : ZMod (p ^ (h + t))).val : ZMod (p ^ L)) = (r ^ d : ℕ) := by
       have hcast := congrArg (ZMod.castHom (pow_dvd_pow p hLv) (ZMod (p ^ L)))
         (ZMod.natCast_zmod_val (u : ZMod (p ^ (h + t))))
@@ -1309,7 +1309,7 @@ private lemma build_shift_block {p n m h t L r qA qB : ℕ}
     intro x
     funext i
     change (z ^ (r ^ i.val)) ^ (p ^ t) * x i = (algebraMap F K (ζ ^ qA)) * x i
-    rw [orbit_scalar_power hp hhL z hz.pow_eq_one
+    rw [orbit_scalar_power (L := L) z hz.pow_eq_one
       (pow_one_of_order (le_trans (Nat.le_add_right h t) hvn) hr), hζA]
   have hBpow : B ^ (p ^ t) = algebraMap F _ (ζ ^ qB) := by
     rw [← hdD]
@@ -1542,8 +1542,8 @@ private lemma tail_block_large {p n m h t L r : ℕ}
     intro x
     funext i
     change (z ^ (r ^ i.val)) ^ d * x i = _
-    have he := orbit_scalar_power (h := h) (t := t) (L := h + t) hp
-      (Nat.le_add_right h t) z hz.pow_eq_one
+    have he := orbit_scalar_power (h := h) (t := t) (L := h + t)
+      z hz.pow_eq_one
       (pow_one_of_order (le_trans (Nat.le_add_right h t) hvn) hr)
       (show Fin (p ^ ((h + t) - h)) from ⟨i.val, by simp [d]⟩)
     change (z ^ (r ^ i.val)) ^ (p ^ t) = z ^ (p ^ t) at he
@@ -1753,11 +1753,11 @@ private lemma separate_scalar_power {G : Type*} [Group G] (a b : G)
     rw [← map_pow, ← map_sub]
     exact fun he ↦ hne (sub_eq_zero.mp (hA (he.trans (map_zero _).symm)))
 
-private lemma distinct_root_powers {F : Type*} [Field F] {N : ℕ} (_hN : 0 < N)
+private lemma distinct_root_powers {F : Type*} [Field F] {N : ℕ}
     {z : F} (hz : IsPrimitiveRoot z N) {i j : ℕ} (hi : i < N) (hj : j < N)
     (hij : i ≠ j) : z ^ i ≠ z ^ j := fun h ↦ hij (hz.pow_inj hi hj h)
 
-private lemma scaled_index_injective {p h e : ℕ} (hp : p.Prime) (_he : e ≤ h) :
+private lemma scaled_index_injective {p h e : ℕ} (hp : p.Prime) :
     Function.Injective (fun i : Fin (p ^ e) ↦ p ^ (h - e) * i.val) := by
   intro i j hij
   exact Fin.ext (Nat.mul_left_cancel (pow_pos hp.pos _) hij)
@@ -1886,9 +1886,9 @@ private lemma separates_base {G : Type*} [Group G] (a b : G) {p H M d v : ℕ}
     f.a_power f.b_power g.a_power g.b_power
   · rw [pow_one]
   · rw [pow_one]
-    exact distinct_root_powers (pow_pos hp.pos _) f.primitive
+    exact distinct_root_powers f.primitive
       (scaled_index_lt hp (min_le_left H M) i) (scaled_index_lt hp (min_le_left H M) j)
-      (fun h ↦ hij (scaled_index_injective hp (min_le_left H M) h))
+      (fun h ↦ hij (scaled_index_injective hp h))
 
 private lemma separates_tail_same_level {G : Type*} [Group G] (a b : G) {p H L d v : ℕ}
     (hp : p.Prime) (hHL : H ≤ L) (hd : 0 < d)
@@ -1902,7 +1902,7 @@ private lemma separates_tail_same_level {G : Type*} [Group G] (a b : G) {p H L d
     f.b_power f.a_power g.b_power g.a_power
   · rw [pow_one]
   · rw [pow_one]
-    apply distinct_root_powers (pow_pos hp.pos _) f.primitive
+    apply distinct_root_powers f.primitive
     · exact scaled_index_lt hp hHL ⟨(i : ZMod (p ^ H)).val, ZMod.val_lt _⟩
     · exact scaled_index_lt hp hHL ⟨(j : ZMod (p ^ H)).val, ZMod.val_lt _⟩
     · intro he
@@ -2320,7 +2320,7 @@ private lemma range_fiber_sum {A : Type*} [AddCommMonoid A] (l u k : ℕ) (f : �
     have hi : i.val ≠ k := by intro he; exact hk (he ▸ i.prop)
     simp [hi]
 
-private lemma fiberCard_level (p H M L : ℕ) [NeZero p] (_hp : p.Prime) :
+private lemma fiberCard_level (p H M L : ℕ) [NeZero p] :
     Fintype.card (Fib (level (p := p) (H := H) (M := M)) L) =
       (if H = L then p ^ min H M else 0) +
       (if H + 1 ≤ L ∧ L ≤ M then (p ^ H).totient else 0) := by
@@ -2387,7 +2387,7 @@ private lemma fiberCard_linearLevel (p h m L : ℕ) [NeZero p] (hp : p.Prime) :
   classical
   unfold linearLevel
   rw [fiberCard_sigma (fun (v : Range 0 h) (i : Index p v.val m) ↦ level i) L]
-  simp_rw [fiberCard_level p _ m L hp]
+  simp_rw [fiberCard_level p _ m L]
   rw [Finset.sum_add_distrib, range_fiber_sum 0 h L (fun v ↦ p ^ min v m)]
   simp only [Nat.zero_le, true_and]
   by_cases hLm : L ≤ m
@@ -2675,7 +2675,7 @@ private lemma formulaB_equiv (p n m s k : ℕ) (hp : p.Prime) (hh : 1 ≤ n - s)
     ((AlgEquiv.prodCongr hl.some hn).trans appendTriple)⟩
 
 private lemma formulaC_equiv (p n m s k : ℕ) (hp : p.Prime) (hh : 1 ≤ n - s)
-    (_hk : 1 ≤ k) (hm : m = n - s + k) (hks : s < k) :
+    (hm : m = n - s + k) (hks : s < k) :
     Nonempty (TotalAlgebra p (n - s) m s ≃ₐ[ℚ] DecompositionC p n m s) := by
   classical
   have hcase : n - s ≤ m := by omega
@@ -2776,7 +2776,7 @@ public theorem exists_algEquiv_splitMetacyclic
     · intro hks
       exact ⟨E.trans (MetacyclicReindex.formulaB_equiv p n m s k hp hh hk hmk hks).some⟩
     · intro hsk
-      exact ⟨E.trans (MetacyclicReindex.formulaC_equiv p n m s k hp hh hk hmk hsk).some⟩
+      exact ⟨E.trans (MetacyclicReindex.formulaC_equiv p n m s k hp hh hmk hsk).some⟩
 
 end MonoidAlgebra
 

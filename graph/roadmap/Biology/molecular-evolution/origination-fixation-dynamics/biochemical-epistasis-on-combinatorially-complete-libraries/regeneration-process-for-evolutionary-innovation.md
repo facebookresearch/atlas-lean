@@ -8,9 +8,9 @@ A new function requires a target sequence that is $k$ mutational steps away from
 
 The source's claims beyond the statement above.
 
-The frequencies at steady state, assuming neutrality (Fig. 3, legend): "x₀ = v/(v + w) and xᵢ = (w/u)(v/(v + w))(u/(v + u))ⁱ".
+The frequencies at steady state, assuming neutrality (Fig. 3, legend): $x_0 = v/(v + w)$ and $x_i = (w/u)\,(v/(v + w))\,(u/(v + u))^i$.
 
-> Sexual reproduction and exchange of genetic material can further increase the efficiency of the search processes by a linear factor.
+The source adds that sexual reproduction, together with genetic exchange, can raise the efficiency of searching further, by a linear factor.
 
 ## Sources
 

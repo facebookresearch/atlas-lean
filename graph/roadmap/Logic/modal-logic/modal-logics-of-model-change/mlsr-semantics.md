@@ -20,10 +20,10 @@ $$
 \varphi:= p\,|\,\neg\varphi\,|\,(\varphi\vee\varphi)\,|\,\Diamond\varphi\,|\,\langle-\varphi\rangle\varphi,
 $$
 
-"with $p\in\mathsf{PROP}$. Dual modal operators $\Box, [-\varphi]$ are defined as usual." Its removal clause (Definition 1.1) reads, for a relational model $\mathcal{M}=(W, R, V)$ with $R\subseteq W\times W$,
+with $p\in\mathsf{PROP}$, the dual operators $\Box$ and $[-\varphi]$ being defined in the usual way. Its removal clause (Definition 1.1) reads, for a relational model $\mathcal{M}=(W, R, V)$ with $R\subseteq W\times W$,
 
 $$
 \mathcal{M}, s\models \langle-\varphi\rangle\psi \text{ iff there is a point } t \neq s \text{ in } \mathcal{M} \text{ with } \mathcal{M}, t \models \varphi \text{ and } \mathcal{M}-\{t\}, s\models\psi,
 $$
 
-"where $\mathcal{M}-\{t\}$ is the submodel of $\mathcal{M}$ having just the point $t$ removed from its domain". The semantics here has one diamond $\Diamond_i$ for each relation $R_i$ and primitive falsity $\bot$.
+where $\mathcal{M}-\{t\}$ is the submodel of $\mathcal{M}$ whose domain lacks exactly the point $t$. The semantics here has one diamond $\Diamond_i$ for each relation $R_i$ and primitive falsity $\bot$.
