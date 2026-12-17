@@ -57,9 +57,9 @@ open BigOperators
 
 /-! ## A. Turning products under surgery -/
 
-/-- If reversing a state turns its direction by a half turn, then for a loop that visits `e`
-and `rev e`, the first position `ons_l` where it meets `e` or `rev e` comes strictly before the
-last position `ons_m` where it meets the reverse of its entry at `ons_l`. -/
+/-- For an involution `rev` that turns the direction of every state by a half turn, and a loop
+that visits `e` and `rev e`, the first position `ons_l` where the loop meets `e` or `rev e` comes
+strictly before the last position `ons_m` where it meets the reverse of its entry at `ons_l`. -/
 private lemma ons_l_lt_m_of_dir
     {E : Type*} [DecidableEq E] {n : ℕ} [NeZero n]
     {rev : E → E} (hrev : Function.Involutive rev)
@@ -81,9 +81,11 @@ private lemma ons_l_lt_m_of_dir
     generalize hmu : dir (loop l) = mu at hdirs
     fin_cases mu <;> simp at hdirs
 
-/-- **Surgery split of a loop product.** For a factor `F` on pairs of consecutive states
-with `F (rev a) (rev b) = φ (F b a)`, surgery on `e` keeps the factors of the loop outside
-the reversed segment `l ≤ k < m` and turns those inside it into their images under `φ`. -/
+/-- **Surgery split of a loop product.** Let `rev` be an involution, `loop` a loop that visits
+`e` and `rev e`, and `l = ons_l e rev loop < m = ons_m e rev loop`. For a factor `F` on pairs of
+consecutive states with `F (rev a) (rev b) = φ (F b a)`, surgery on `e` keeps the factors of the
+loop outside the reversed segment `l ≤ k < m` and turns those inside it into their images under
+`φ`. -/
 private lemma ons_prod_surgery_split
     {E : Type*} [DecidableEq E] {M : Type*} [CommMonoid M]
     {n : ℕ} [NeZero n]
