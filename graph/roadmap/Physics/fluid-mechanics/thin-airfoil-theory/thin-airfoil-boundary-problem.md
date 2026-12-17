@@ -28,11 +28,12 @@ The **circulation** of the sheet is $\Gamma = \int_0^c \gamma(\xi)\,d\xi$, count
 
 ## Context
 
-The model is steady, two-dimensional, incompressible and inviscid flow past a thin airfoil, linearized in the angle
-of attack and the camber. The left side of the equation is minus the vertical velocity that the sheet induces at
-the point $x$ of the chord, and the right side is, to first order, the free-stream velocity component normal to
-the camber line; the equation says that the total velocity at $x$ is tangent to the camber line. The Kutta
-condition is the model's form of the requirement that the flow leave a sharp trailing edge smoothly.
+The model is the two-dimensional flow of an incompressible, inviscid fluid past a thin airfoil section, linearized
+in the angle of attack and the camber (NACA Report 833, p. 18; Lecture 2 notes, p. 1). The left side of the
+equation is minus the vertical velocity that the sheet induces at the point $x$ of the chord, and the right side
+is, to first order, the free-stream velocity component normal to the camber line; the equation says that the total
+velocity at $x$ is tangent to the camber line. The Kutta condition is the model's form of the requirement that the
+flow leave a sharp trailing edge smoothly.
 
 ## Depends on
 
@@ -52,6 +53,7 @@ None.
 - H. J. Allen, [*General theory of airfoil sections having arbitrary shape or pressure distribution*](https://ntrs.nasa.gov/citations/19930091910),
   NACA Report 833 (1945): the velocity induced on the chord, eq. (1), p. 1, the tangency condition, eq. (2), p. 2,
   and, p. 2, the Kutta condition for a sharp trailing edge, under which the flow leaves the edge smoothly and the
-  vorticity there vanishes, in contrast with a strut whose rounded trailing edge carries no lift in inviscid theory.
+  vorticity there vanishes, in contrast with a strut whose rounded trailing edge carries no lift in inviscid theory;
+  the assumptions of an incompressible, inviscid fluid and of small camber and camber slope, p. 18.
 - F. W. J. Olver et al. (eds.), [*NIST Digital Library of Mathematical Functions*](https://dlmf.nist.gov/1.4#v),
   Release 1.2.9 of 2026-12-15, §1.4(v), eq. (1.4.24): the Cauchy principal value with symmetric cutoffs.

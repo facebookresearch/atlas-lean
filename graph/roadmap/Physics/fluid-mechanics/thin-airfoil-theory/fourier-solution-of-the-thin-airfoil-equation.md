@@ -44,8 +44,8 @@ The source's claims beyond the statement above. The lecture notes cited below ob
 slope by the cosine integrals $A_0 = \alpha - \frac1\pi\int_0^\pi Z'\,d\theta$ and
 $A_n = \frac2\pi\int_0^\pi Z' \cos n\theta\,d\theta$, with $Z'$ evaluated at $\tfrac c2 (1 - \cos\theta)$
 (Lecture 3 notes, p. 2). Allen writes the strength of a sheet that need not meet the Kutta condition with one more
-term, $A_0'' \tan\tfrac\theta2$, which is unbounded at the trailing edge, and the Kutta condition sets $A_0'' = 0$
-(NACA Report 833, eqs. (4) and (13), p. 2).
+term, $2U A_0'' \tan\tfrac\theta2$, which diverges at the trailing edge when $A_0'' \ne 0$, and the Kutta condition
+sets $A_0'' = 0$ (NACA Report 833, eqs. (4) and (13), p. 2).
 
 ## Sources
 
