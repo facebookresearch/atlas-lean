@@ -63,21 +63,23 @@ private def SatisfiesMinimalLiberalism {X : Type*} {n : ℕ}
   ∃ j k : Fin n, j ≠ k ∧ ∃ x y z w : X, IsDecisiveOver f j x y ∧ IsDecisiveOver f k z w
 
 /-- **Sen's impossibility of a Paretian liberal.** Let $n$ be a natural number, with individuals
-$1,\dots,n$, and let $X$ be a set of alternatives. An ordering of $X$ is a complete and
-transitive relation on $X$; the strict part $P$ of a relation $R$ is given by $x\,P\,y$ iff
-$x\,R\,y$ and not $y\,R\,x$; and a profile of orderings is a tuple $R=(R_1,\dots,R_n)$ of
-orderings of $X$, with strict parts $P_i$. There is no rule $f$ assigning a relation $R^f$ on $X$,
-with strict part $P^f$, to every tuple $R$ of relations on $X$ such that all three of the
-following hold:
+$1,\dots,n$, and let $X$ be a set of alternatives. An ordering of $X$ is a complete and transitive
+relation on $X$; the strict part $P$ of a relation $R$ is given by $x\,P\,y$ iff $x\,R\,y$ and not
+$y\,R\,x$; and a profile of orderings is a tuple $R=(R_1,\dots,R_n)$ of orderings of $X$, with
+strict parts $P_i$.
 
-1. for every profile $R$ of orderings, $R^f$ is reflexive and complete and $P^f$ is acyclic:
-   there are no $k\ge 1$ and $x_1,\dots,x_k\in X$ with
-   $x_1\,P^f\,x_2\,P^f\cdots P^f\,x_k\,P^f\,x_1$;
+Sen (1970, Section II, Theorem II; not read; unverified) states that no social decision function on
+the unrestricted domain satisfies both the weak Pareto principle and minimal liberalism. The
+statement to prove here: there is no rule $f$ assigning a relation $R^f$ on $X$, with strict part
+$P^f$, to every tuple $R$ of relations on $X$ such that all three of the following hold:
+
+1. for every profile $R$ of orderings, $R^f$ is reflexive and complete and $P^f$ is acyclic: there
+   are no $k\ge 1$ and $x_1,\dots,x_k\in X$ with $x_1\,P^f\,x_2\,P^f\cdots P^f\,x_k\,P^f\,x_1$;
 2. (weak Pareto) for every profile $R$ of orderings and all $x,y\in X$, if $x\,P_i\,y$ for every
    individual $i$, then $x\,P^f\,y$;
-3. (minimal liberalism) there are individuals $j\ne k$ and alternatives $x\ne y$ and $z\ne w$
-   such that, for every profile $R$ of orderings, $x\,P_j\,y$ implies $x\,P^f\,y$, $y\,P_j\,x$
-   implies $y\,P^f\,x$, $z\,P_k\,w$ implies $z\,P^f\,w$, and $w\,P_k\,z$ implies $w\,P^f\,z$.
+3. (minimal liberalism) there are individuals $j\ne k$ and alternatives $x\ne y$ and $z\ne w$ such
+   that, for every profile $R$ of orderings, $x\,P_j\,y$ implies $x\,P^f\,y$, $y\,P_j\,x$ implies
+   $y\,P^f\,x$, $z\,P_k\,w$ implies $z\,P^f\,w$, and $w\,P_k\,z$ implies $w\,P^f\,z$.
 
 Source: Amartya Sen, *The Impossibility of a Paretian Liberal*, Journal of Political Economy
 78(1):152–157, 1970, https://doi.org/10.1086/259614, Section II, Theorem II and its proof
@@ -90,8 +92,15 @@ public theorem_wanted sen_impossibility_paretian_liberal {X : Type*} {n : ℕ} :
 natural number, and let $\Delta(C)$ be the set of lotteries on $C$, the functions
 $p\colon C\to\mathbb{R}$ with $p(c)\ge 0$ for every $c\in C$ and $\sum_{c\in C}p(c)=1$. Let
 $u_0,u_1,\dots,u_n\colon C\to\mathbb{R}$, and for $p\in\Delta(C)$ and $i\in\{0,1,\dots,n\}$ write
-$U_i(p)=\sum_{c\in C}p(c)\,u_i(c)$. Assume Pareto indifference: for all $p,q\in\Delta(C)$, if
-$U_i(p)=U_i(q)$ for every $i\in\{1,\dots,n\}$, then $U_0(p)=U_0(q)$. Then:
+$U_i(p)=\sum_{c\in C}p(c)\,u_i(c)$.
+
+Harsanyi (1955, Section III; not read; unverified) states that if society is indifferent between two
+prospects whenever every individual is, then social expected utility is, up to an additive constant,
+a weighted sum of the individual expected utilities; Weymark (1991, Chapter 8, Theorem 8, parts (b)
+and (c); not read; unverified) and d'Aspremont and Mongin (2008, Chapter 7, Section 7.1; not read;
+unverified) state versions of this aggregation theorem. The statement to prove here: assume Pareto
+indifference, that is, for all $p,q\in\Delta(C)$, if $U_i(p)=U_i(q)$ for every $i\in\{1,\dots,n\}$,
+then $U_0(p)=U_0(q)$. Then:
 
 1. there are real numbers $a_1,\dots,a_n$ and $b$ with $U_0(p)=\sum_{i=1}^{n}a_i\,U_i(p)+b$ for
    every $p\in\Delta(C)$;
@@ -142,15 +151,20 @@ private def SatisfiesParetoIndifference {X : Type*} {n : ℕ}
     (F : (X → Fin n → ℝ) → X → X → Prop) : Prop :=
   ∀ (u : X → Fin n → ℝ) (x y : X), u x = u y → F u x y ∧ F u y x
 
-/-- **Welfarism theorem (strong neutrality).** Let $n$ be a natural number and let $X$ be a set
-with at least three elements. A utility profile is a map $u\colon X\to\mathbb{R}^n$, written
-$u(x)=(u_1(x),\dots,u_n(x))$. Let $F$ assign to every utility profile $u$ a relation $R_u$ on
-$X$ that is complete and transitive. Assume independence of irrelevant alternatives (for all
-profiles $u,u'$ and all $x,y\in X$ with $u(x)=u'(x)$ and $u(y)=u'(y)$, $x\,R_u\,y$ iff
-$x\,R_{u'}\,y$) and Pareto indifference (for every profile $u$ and all $x,y\in X$ with
-$u(x)=u(y)$, both $x\,R_u\,y$ and $y\,R_u\,x$). Then there is a complete and transitive relation
-$R^{\ast}$ on $\mathbb{R}^n$ such that $x\,R_u\,y$ iff $u(x)\,R^{\ast}\,u(y)$, for every profile
-$u$ and all $x,y\in X$.
+/-- **Welfarism theorem (strong neutrality).** Let $n$ be a natural number and let $X$ be a set with
+at least three elements. A utility profile is a map $u\colon X\to\mathbb{R}^n$, written
+$u(x)=(u_1(x),\dots,u_n(x))$. Let $F$ assign to every utility profile $u$ a relation $R_u$ on $X$
+that is complete and transitive.
+
+d'Aspremont and Gevers (1977, Lemmas 2 and 3; not read; unverified) state that, with at least three
+alternatives, a social welfare functional on the unrestricted domain that satisfies independence of
+irrelevant alternatives and Pareto indifference ranks the alternatives through a single ordering of
+their utility vectors. The statement to prove here: assume independence of irrelevant alternatives
+(for all profiles $u,u'$ and all $x,y\in X$ with $u(x)=u'(x)$ and $u(y)=u'(y)$, $x\,R_u\,y$ iff
+$x\,R_{u'}\,y$) and Pareto indifference (for every profile $u$ and all $x,y\in X$ with $u(x)=u(y)$,
+both $x\,R_u\,y$ and $y\,R_u\,x$). Then there is a complete and transitive relation $R^{\ast}$ on
+$\mathbb{R}^n$ such that $x\,R_u\,y$ iff $u(x)\,R^{\ast}\,u(y)$, for every profile $u$ and all
+$x,y\in X$.
 
 Source: Claude d'Aspremont and Louis Gevers, *Equity and the Informational Basis of Collective
 Choice*, The Review of Economic Studies 44(2):199–209, 1977, https://doi.org/10.2307/2297061,
