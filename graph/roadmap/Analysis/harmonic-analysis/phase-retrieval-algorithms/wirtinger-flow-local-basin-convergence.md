@@ -13,13 +13,27 @@ $$
 
 ## Depends on
 
+
 - [Wirtinger flow regularity condition and deterministic linear convergence](wirtinger-flow-regularity-condition.md)
 - [Spectral initialization for phase retrieval](spectral-initialization-for-phase-retrieval.md)
+- [Wirtinger flow objective and complex gradient](wirtinger-flow-objective-and-gradient.md)
 
 ## Proof depends on
 
+
 - [Wirtinger flow regularity condition and deterministic linear convergence](wirtinger-flow-regularity-condition.md)
 - [Spectral initialization for phase retrieval](spectral-initialization-for-phase-retrieval.md)
+- [Second moment of a Gaussian phase-retrieval curvature term](gaussian-phase-curvature-second-moment.md)
+- [Concentration of the Gaussian spectral initialization matrix](gaussian-spectral-matrix-concentration.md)
+- [Local smoothness from deterministic sensing bounds](wirtinger-flow-local-smoothness-bound.md)
+- [Local curvature and smoothness imply Wirtinger flow regularity](wirtinger-flow-curvature-smoothness-rc.md)
+
+## Expansion
+
+- Prove the complex-Gaussian local curvature inequality uniformly on the radius-$1/8$ unit-signal basin. The directional second moment is available; the Hessian mean and concentration, their real quadratic-form consequence, the remaining Gaussian moment estimates, the fixed-direction lower-tail bound, and the covering argument over directions and radii still need to be accounted for (§§7.3, 7.6.2).
+- Verify the deterministic smoothness hypotheses: control the sample covariance and the sensing-vector norms, and use the weighted spectral matrix bound to control the mixed quadratic form. On the intersection of the smoothness and uniform curvature events, apply the curvature–smoothness criterion to obtain regularity on the entire basin. The proof in §7.7 uses the norm bound $\max_{1\le r\le m}\|a_r\|_2^2\le 6n$ to obtain $\beta=3n+550$ and hence admit a step size of order $1/n$.
+- Use the existing spectral initialization page for basin entry. Account for the top-eigenvector and norm estimates in §7.8, the normalization used for the initializer, and the rescaling from a unit signal and a signal-norm step to the implemented initial-estimate-norm step. Combine initialization and regularity with the existing deterministic contraction on a common event, and establish that event's probability separately. The sensing-norm failure estimate in §7.1 contributes $m e^{-1.5n}$, whereas Theorem 3.3 prints $m e^{-1.5m}$. The §7.1 term cannot be bounded by $c_1n^{-2}$ uniformly over all $m\ge c_0n\log n$. Before concluding the target probability, handle the large-$m$ regime with a separate estimate or justified truncation, and verify that the resulting argument still gives the required basin and step-size bounds.
+- Back the real-Gaussian analogue separately, including its basin conditions, initialization, and probability estimates; the complex-Gaussian moment and concentration pages do not supply those results.
 
 ## Sources
 
