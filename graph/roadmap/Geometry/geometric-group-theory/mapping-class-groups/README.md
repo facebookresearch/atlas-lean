@@ -18,3 +18,7 @@ The pages introduce mapping classes, intersection numbers, Dehn twists and their
 - [Harvey's curve complex of a surface](curve-complex-of-a-surface.md)
 - [Nielsen–Thurston classification of surface homeomorphisms](nielsen-thurston-classification.md)
 - [Masur–Minsky theorem: hyperbolicity of the curve complex](masur-minsky-hyperbolicity-of-curve-complex.md)
+- [The arc-and-curve graph of a surface](arc-and-curve-graph-of-a-surface.md)
+- [Unicorn paths in the arc graph](unicorn-paths.md)
+- [Unicorn triangles are 1-slim](unicorn-triangle-slimness.md)
+- [A 2-Lipschitz retraction onto the curve graph](arc-and-curve-graph-retraction.md)
