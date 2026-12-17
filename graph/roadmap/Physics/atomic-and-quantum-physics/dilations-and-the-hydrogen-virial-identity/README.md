@@ -9,3 +9,4 @@ These pages cover the spatial dilation of a wave function, the scaling of kineti
 - [Finite dilation commutator on an eigenfunction](finite-dilation-commutator-on-an-eigenfunction.md)
 - [Energy balance for a degree-minus-one potential](energy-balance-for-a-degree-minus-one-potential.md)
 - [Negative Coulomb trial states by spatial dilation](negative-coulomb-trial-states-by-spatial-dilation.md)
+- [Strong limit of the dilation difference quotient](strong-dilation-difference-quotient.md)

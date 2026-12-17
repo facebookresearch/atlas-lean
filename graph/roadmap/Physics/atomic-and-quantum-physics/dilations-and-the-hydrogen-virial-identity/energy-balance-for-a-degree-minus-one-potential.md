@@ -13,15 +13,17 @@ In particular, for the attractive hydrogen potential this holds for each normali
 
 ## Proof depends on
 
+
 - [Finite dilation commutator on an eigenfunction](finite-dilation-commutator-on-an-eigenfunction.md)
 - [Two scaling weights of the Coulomb Hamiltonian](two-scaling-weights-of-the-coulomb-hamiltonian.md): use the free kinetic scaling; for $V$ use its assumed degree rather than any pointwise formula.
 - [The unitary dilation group and its generator](the-unitary-dilation-group-and-its-generator.md)
 - [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Plancherel inner-product identity on $L^2$](../../../Analysis/harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): compute the kinetic expectation in Fourier variables using the free multiplier (7.32), with the multiplier scaled to the chosen Fourier convention.
+- [Strong limit of the dilation difference quotient](strong-dilation-difference-quotient.md)
 
 ## Expansion
 
-Attach the strong limit of $(H-H(s))/s$ on the free domain: (10.10) gives $2H_0+V$, with the opposite sign to the last expectation printed in (10.12), p. 259. Its expectation vanishes either way. For the strict positivity of $T_\psi$ for a nonzero vector use the free Fourier multiplier (7.32), p. 198.
+Attach the free Fourier multiplier from §7.3, p. 198, (7.32), scaled to the chosen Fourier convention. Use it with Plancherel to establish $T_\psi=\langle\psi,H_0\psi\rangle>0$ for every nonzero $\psi\in H^2(\mathbb R^n)$: the multiplier is positive off the Lebesgue-null set $\{0\}$.
 
 ## Sources
 
