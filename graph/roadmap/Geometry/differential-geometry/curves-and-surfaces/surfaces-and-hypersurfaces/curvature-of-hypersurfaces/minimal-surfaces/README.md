@@ -8,3 +8,7 @@ A minimal surface has zero first-order change of area when its boundary is held 
 - [Immersions from holomorphic null data](null-data.md)
 - [Polynomial and exponential minimal immersions](explicit-immersions.md)
 - [Global minimal surfaces and the Bernstein problem](global-minimal-surfaces-and-bernstein/README.md)
+- [The area derivative of a vertical graph variation](vertical-graph-area-derivative.md)
+- [Compact tests characterize zero graph flux divergence](graph-flux-compact-tests.md)
+- [The graph flux divergence equals twice the upward mean curvature](graph-mean-curvature-flux.md)
+- [Scherk’s square patch is an embedded minimal graph](scherk-square-minimal-graph.md)

@@ -4,11 +4,10 @@ When a surface is the graph of a smooth height $h$, changing $h$ without changin
 
 ## Expansion
 
-- On the closure of a bounded smooth planar domain $D$, prescribe $h|_{\partial D}$ and put $W=(1+|\nabla h|^2)^{1/2}$. For a smooth height the area is $\int_D W\,dx\,dy$; in a direction $\eta\in C_c^\infty(D)$ its derivative is $\int_D (\nabla h/W)\cdot\nabla\eta\,dx\,dy$.
-- Integrating by parts gives stationarity under all these tests if and only if $\operatorname{div}(\nabla h/W)=0$ throughout $D$. Indeed, extend the compactly supported product $\eta\nabla h/W$ by zero: each partial derivative in its divergence integrates to zero by one-variable integration along lines. If the continuous divergence of $\nabla h/W$ had a strict sign near a point, a nonnegative bump positive there would give a nonzero pairing. For the upward unit normal and $b_{ij}=\langle X_{ij},N\rangle$, this divergence is $2H$, not $H$. Thus vertical tests suffice to detect minimality of a graph.
-- Clearing the positive denominator $W^3$ gives $(1+h_y^2)h_{xx}-2h_xh_yh_{xy}+(1+h_x^2)h_{yy}=0$. It is this equation, rather than the linear Laplace equation on the height, that applies in horizontal coordinates.
-- On $Q=(-\pi/2,\pi/2)^2$, the level equation $e^z\cos x=\cos y$ has the single height $h=\log(\cos y/\cos x)$. Its graph is embedded by projection onto $Q$. The slopes $(\tan x,-\tan y)$ give $h_{xy}=0$, $h_{xx}=\sec^2 x$ and $h_{yy}=-\sec^2 y$, so the two pure-derivative terms cancel.
-- At an interior point of an $x=\pm\pi/2$ side the height tends to $+\infty$; on the open $y=\pm\pi/2$ sides it tends to $-\infty$. At each corner the ratio of the two cosines can tend to any prescribed positive number. The finite limits there fill a vertical line in the closure, not in the graph over $Q$.
+- The [vertical area derivative](vertical-graph-area-derivative.md) turns stationarity at fixed boundary trace into the [compact-test condition for the graph flux](graph-flux-compact-tests.md). Integration by parts uses the zero extension of the compactly supported product of the test function and the flux: each coordinate derivative integrates to zero by integrating first along that coordinate. A nonnegative test function supported where the continuous divergence has strict sign rules out a nonzero divergence. The [curvature identity](graph-mean-curvature-flux.md) identifies the divergence with $2H$. Since $W^3>0$, the numerator gives the nonlinear minimal-surface equation in horizontal coordinates, not the ordinary Laplace equation for the height.
+- For [Scherk’s embedded graph](scherk-square-minimal-graph.md), the slopes are $h_x=\tan x$ and $h_y=-\tan y$. The mixed derivative vanishes, and $h_{xx}=\sec^2 x$ and $h_{yy}=-\sec^2 y$ make the two pure-derivative terms cancel.
+- As $(x,y)$ approaches a point of an open side $x=\pm\pi/2$ from within $Q$, the height tends to $+\infty$; on an open side $y=\pm\pi/2$ it tends to $-\infty$. Hence the height has no finite continuous extension to the closed square.
+- At any corner, let the inward distances from the two incident sides be $t$ in the $x$ direction and $rt$ in the $y$ direction, for a fixed $r>0$. As $t\downarrow0$, the ratio $\cos y/\cos x=\sin(rt)/\sin t$ tends to $r$. Thus every finite height occurs as a limit at each corner. The whole vertical line above each corner lies in the Euclidean closure, but no point of that line lies in the graph over $Q$.
 
 ## Depends on
 
@@ -17,8 +16,13 @@ When a surface is the graph of a smooth height $h$, changing $h$ without changin
 
 ## Proof depends on
 
+
 - [Interchanging the coordinate integrations](../../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): Fubini first identifies the plane integral of each compactly supported partial derivative with its iterated integral; choose the order with the differentiated variable innermost, where the fundamental theorem of calculus applies.
 - [Smooth localised test functions](../../../../../../Analysis/distributions/test-function-partition-of-unity.md) (apply the construction to a one-point compact set in a sign neighbourhood)
+- [The area derivative of a vertical graph variation](vertical-graph-area-derivative.md)
+- [Compact tests characterize zero graph flux divergence](graph-flux-compact-tests.md)
+- [The graph flux divergence equals twice the upward mean curvature](graph-mean-curvature-flux.md)
+- [Scherk’s square patch is an embedded minimal graph](scherk-square-minimal-graph.md)
 
 ## Sources
 
