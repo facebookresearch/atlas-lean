@@ -4,22 +4,28 @@ A measured factor changes where a matrix is read; a change of basis changes its 
 
 ## Expansion
 
-- Let $h:(X,\mu,T)\to(Y,\nu,S)$ be measurable with $h_*\mu=\nu$ and $hT=Sh$ a.e. A matrix family $N$ on $Y$ pulls back to $N\circ h$; its $n$-step product is $N_n\circ h$ a.e. The moment bounds and the common full-measure set for vectors pull back too, giving precisely $\lambda_i\circ h$ and $V_i\circ h$, with their original multiplicities.
-- For measurable $C:X\to GL_d(\mathbb R)$ with $\log^+\|C^{\pm1}\|\in L^1$, the coordinate change $M'(x)=C(Tx)M(x)C(x)^{-1}$ preserves the two moment conditions. Such changes form an equivalence relation (identity, inverse and composition); products telescope to $C(T^nx)P_n(x)C(x)^{-1}$.
-- The endpoint logs $\log^+\|C(T^nx)^{\pm1}\|$ are $o(n)$ a.e., since the probabilities of exceeding $n\varepsilon$ are summable for every $\varepsilon>0$. Applying both norm bounds to the endpoint shows that the rates are unchanged and that the new flag at $x$ is $C(x)V_i(x)$.
-- On a measurable $A$ of positive mass, use $\mu_A=\mu|_A/\mu(A)$ and the first positive return $r$ with $I(x)=T^{r(x)}x$. Work up to null sets: recurrence gives finite successive returns and $I$ preserves $\mu_A$. Each log moment of $Q(x)=P_{r(x)}(x)$ is bounded by the corresponding excursion sum of $h=\log^+\|M^{\pm1}\|$. For $h\ge0$, $\int_A\sum_{j<r}h(T^jx)\,d\mu\le\int_X h\,d\mu$ (sum from $j=0$). Indeed, truncate at $j\le N$ and use stationarity to write the terms as integrals of $h(T^Nx)$ on the disjoint events that the last visit through time $N$ was at $N-j$. This also gives $r\in L^1(\mu_A)$ by taking $h=1$.
-- Write $r_k=\sum_{j=0}^{k-1}r\circ I^j$. Then $Q_k=P_{r_k}$ and $r_k/k\to b=\mathbb E_{\mu_A}[r\mid\mathcal I_I]$ a.e., with $1\le b<\infty$. Taking this subsequence in each vector limit multiplies all rates at a point by $b$ and leaves its flag and multiplicities unchanged. If $T$ is ergodic, so is $I$ and Kac's formula gives $b=1/\mu(A)$.
-- On the uniform three-cycle with a singleton section and scalar matrix $2$, one return takes three steps: the induced exponent is $\log 8$. The positive entrance times on the whole cycle have mean $2$, not $3$; their ambient time average cannot replace the return-map average.
+- For a measurable factor $h:(X,\mu,T)\to(Y,\nu,S)$ with $h_*\mu=\nu$ and $h\circ T=S\circ h$ almost everywhere, the $n$-step product of $N\circ h$ is $N_n\circ h$ almost everywhere. Both log moments and the common full-measure set for all vectors pull back, so the rates and flag are $\lambda_i\circ h$ and $V_i\circ h$, with the same multiplicities.
+- For measurable $C:X\to GL_d(\mathbb R)$ with both $\log^+\|C\|$ and $\log^+\|C^{-1}\|$ integrable, the change $M'(x)=C(Tx)M(x)C(x)^{-1}$ preserves both log-moment conditions. Identity, inversion and composition of the coordinate changes give an equivalence relation. The $n$-step products telescope to $C(T^nx)P_n(x)C(x)^{-1}$.
+- For either sign and each $\varepsilon>0$, the probabilities that $\log^+\|C(T^nx)^{\pm1}\|>n\varepsilon$ are summable by stationarity and integrability. Thus both endpoint logs are $o(n)$ almost everywhere. Comparing vector norms in both directions gives unchanged rates and the transported flag $C(x)V_i(x)$, with unchanged multiplicities.
+- Let $A$ have positive measure and use its normalized probability $\mu_A$, its first positive return time $r$, and its first-return map $I$. Recurrence gives finite successive returns almost everywhere in $A$. For $Q(x)=P_{r(x)}(x)$, submultiplicativity bounds each $\log^+\|Q(x)^{\pm1}\|$ by the excursion sum of the corresponding $\log^+\|M^{\pm1}\|$, using the operator norm and $\log^+t=\max(0,\log t)$. For nonnegative measurable $f$, the bound is $\int_A\sum_{j=0}^{r(x)-1}f(T^jx)\,d\mu(x)\le\int_X f\,d\mu$. To see the disjointness, truncate at $0\le j\le N$ and shift each term by $N-j$ using stationarity: its integrand is $f(T^Nx)$ on the event that the last visit to $A$ through time $N$ occurred at $N-j$. The bound gives both induced log moments, and taking $f=1$ also gives $r\in L^1(\mu_A)$.
+- With $r_k(x)=\sum_{j=0}^{k-1}r(I^jx)$, the induced $k$-step product is $P_{r_k(x)}(x)$. Birkhoff on the return map gives $r_k/k\to b=\mathbb E_{\mu_A}[r\mid\mathcal I_I]$ almost everywhere, where $\mathcal I_I$ is the sigma-algebra of sets invariant modulo $\mu_A$-null sets and $1\le b<\infty$ almost everywhere. If $T$ is ergodic, $I$ is ergodic and Kac’s formula gives $b=1/\mu(A)$. Restricting each original vector limit to the times $r_k$ and multiplying by $r_k/k$ scales every rate at $x$ by $b(x)$ without changing the flag or multiplicities.
+- On the uniform three-cycle with a singleton section and constant scalar matrix $2$, the first return from the section takes three steps and the induced exponent is $\log 8$. On the entire cycle the positive entrance times are $1,2,3$, so their ambient time average is $2$, not the return-map average $3$.
 
 ## Depends on
 
+
 - [The forward growth filtration](lyapunov-flags.md)
 - [Recurrence within a set of finite invariant measure](../ae-frequently-mem-of-mem.md)
+- [The first-return map preserves the section probability](first-return-preserves-measure.md)
 
 ## Proof depends on
 
+
 - [Sublinear endpoint growth](../kingman-s-subadditive-ergodic-theorem/tendsto-comp-div-at-top.md)
 - [Pointwise conditional-expectation limit](../birkhoff-ergodic-theorem/tendsto-birkhoff-average-cond-exp-ae.md)
+- [Kac’s formula for the mean first return](kac-first-return-mean.md)
+- [First returns inherit ergodicity](first-return-inherits-ergodicity.md)
+- [The induced product equals the product at the return time](product-at-successive-returns.md)
 
 ## Sources
 
