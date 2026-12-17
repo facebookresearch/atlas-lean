@@ -54,8 +54,8 @@ public def sentinelInsert {α : Type u} {n : Nat}
   have hy2 := (allocated_set store1 x hx1 prevX y).trans hy1
   let currentY2 := (store2.get y).get hy2
   have nextPreserved : currentY2.next = oldY.next :=
-    (y_next_after_prev store1 x y hx1 hy1).trans
-      (y_next_after_set store x y hx hy)
+    (next_get_set_prev_of_isSome store1 x y hx1 hy1).trans
+      (next_get_set_next_of_isSome store x y hx hy)
   have hn2 : currentY2.next.isSome := by rw [nextPreserved]; exact hn
   let z := currentY2.next.get hn2
   have he : oldY.next = some z :=
@@ -120,7 +120,8 @@ public theorem sentinelInsert_ret {α : Type u} {n : Nat}
   have hy2 := (allocated_set store1 x hx1 prevX y).trans hy1
   let currentY2 := (store2.get y).get hy2
   have hp : currentY2.next = oldY.next :=
-    (y_next_after_prev store1 x y hx1 hy1).trans (y_next_after_set store x y hx hy)
+    (next_get_set_prev_of_isSome store1 x y hx1 hy1).trans
+      (next_get_set_next_of_isSome store x y hx hy)
   have hn2 : currentY2.next.isSome := by rw [hp]; exact hn
   let z := oldY.next.get hn
   have hOld : oldY.next = some z := (Option.some_get hn).symm
@@ -135,7 +136,7 @@ public theorem sentinelInsert_ret {α : Type u} {n : Nat}
   have hy3 := (allocated_set store2 z hz2 newZ y).trans hy2
   let updated := store.set x.val (some { (store.get x).get hx with
     next := oldY.next, prev := some y }) x.isLt
-  have hS2 : store2 = updated := first_two_store store x y hx hy
+  have hS2 : store2 = updated := set_set_next_prev store x y hx hy
   let backlinked := updated.set z.val
     ((updated.get z).map fun (node : Node α (Fin n)) => { node with prev := some x })
     z.isLt
