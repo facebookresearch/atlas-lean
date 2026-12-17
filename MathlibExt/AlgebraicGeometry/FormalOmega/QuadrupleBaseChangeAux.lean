@@ -20,7 +20,7 @@ for `<Y>` in the list below, where `CF_` abbreviates `CerednikDrinfeld_FormalOme
 `CF_DrinfeldDatum_isBaseChangeAlong_of_isBaseChangeAlong_of_isIsomorphic`
 `CF_DrinfeldDatum_IsQuadrupleOf_map_of_isBaseChangeAlong`
 `CF_DrinfeldDatum_isQuadrupleOf_of_forall_isBaseChangeAlong_away`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4

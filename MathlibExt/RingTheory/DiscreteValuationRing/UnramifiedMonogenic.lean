@@ -70,7 +70,7 @@ variable {A B : Type*} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
   [Algebra A B] [Module.Finite A B] [IsLocalHom (algebraMap A B)]
   [Module.IsTorsionFree A B] [IsAdicComplete (maximalIdeal A) A]
 
-set_option linter.unusedSectionVars false in
+omit [Module.Finite A B] [Module.IsTorsionFree A B] [IsAdicComplete (maximalIdeal A) A] in
 /-- The residue of a generator over `A` generates the residue field: if
 `B = A[α]` then `ResidueField B = ResidueField A[residue B α]`. -/
 private theorem adjoin_residue_top_of_adjoin_top (α : B)
@@ -88,7 +88,7 @@ private theorem adjoin_residue_top_of_adjoin_top (α : B)
   rw [Polynomial.map_aeval_eq_aeval_map (ψ := residue B) (φ := residue A) rfl]
   exact ⟨p.map (residue A), rfl⟩
 
-set_option linter.unusedSectionVars false in
+omit [IsLocalHom (algebraMap A B)] in
 /-- If the reduced minimal polynomial of `α : B` is separable, then it is
 irreducible: a factorization into coprime factors, normalized to monic
 factors, would lift by Hensel factorization to a factorization of the
@@ -192,7 +192,7 @@ private theorem reduced_minpoly_irreducible (α : B)
       rw [hqC]
       exact Polynomial.isUnit_C.mpr (isUnit_iff_ne_zero.mpr hb0)
 
-set_option linter.unusedSectionVars false in
+omit [IsAdicComplete (maximalIdeal A) A] in
 /-- Forward direction of Corollary 10.15: if the residue-field extension is
 separable and the degrees agree, then the generator produced by monogenicity
 has separable reduced minimal polynomial. -/

@@ -29,7 +29,7 @@ namespace MathlibExt.GroupTheory.CongruenceKernelFreeProfiniteKourovka3Problem40
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 3.40 (I. R.
 Shafarevich; V. P. Platonov). UnsolvedMath record UM-00700189 (`KOU-3.40`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `SL₂(ℤ)^` is Mathlib's profinite completion `ProfiniteGrp.ProfiniteCompletion.completion` (the limit
 of the quotients by normal subgroups of finite index, with the projections of

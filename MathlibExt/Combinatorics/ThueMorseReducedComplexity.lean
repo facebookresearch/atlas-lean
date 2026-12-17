@@ -440,18 +440,10 @@ public theorem minAlt_maxAlt_two_mul (n : ℕ) (hn : 2 ≤ n) :
     ⟨2 * iLo', by rw [← hiLo']; exact (evenCount iLo').1⟩
   rw [show 2 * n - 1 + 1 = 2 * n by omega] at heven
   -- For odd length both start parities use the same smaller window.
-  have oddBounds (i : ℕ) :
-      2 * n ≤ changes (2 * n) i + hi ∧ changes (2 * n) i + lo ≤ 2 * n := by
-    obtain ⟨j, hj⟩ : ∃ j, i = 2 * j ∨ i = 2 * j + 1 := ⟨i / 2, by omega⟩
-    have hb := h.bounds j
-    rcases hj with rfl | rfl
-    · have := (changes_two_mul n j).1
-      omega
-    · have := (changes_two_mul n j).2
-      omega
-  obtain ⟨hoddMin, hoddMax⟩ := extrema_of_add_bounds oddBounds
-    ⟨2 * iHi, by rw [← hiHi]; exact (changes_two_mul n iHi).1⟩
-    ⟨2 * iLo, by rw [← hiLo]; exact (changes_two_mul n iLo).1⟩
+  obtain ⟨hoddMin, hoddMax⟩ := extrema_of_bounds (bounds_two_mul h)
+  -- The attained extrema are at most `2 * n`, so the subtractions do not truncate.
+  have hH := (changes_two_mul n iHi).1
+  have hL := (changes_two_mul n iLo).1
   exact ⟨by omega, by omega, by omega, by omega⟩
 
 /-- **Quadrupling recurrences for Thue–Morse alternation extrema.** For a natural number $k$, let

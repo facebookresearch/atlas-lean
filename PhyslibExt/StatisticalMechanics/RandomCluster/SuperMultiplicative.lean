@@ -108,22 +108,9 @@ lemma fsm_reach_inl_inl (a b : V) :
 
 lemma fsm_reach_inr_inr (a b : W) :
     (G ⊕g H).Reachable (Sum.inr a) (Sum.inr b) ↔ H.Reachable a b := by
-  constructor
-  · intro h
-    rw [reachable_eq_reflTransGen] at h ⊢
-    have key : ∀ x, Relation.ReflTransGen (G ⊕g H).Adj (Sum.inr a) x →
-        ∃ a', x = Sum.inr a' ∧ Relation.ReflTransGen H.Adj a a' := by
-      intro x hx
-      induction hx with
-      | refl => exact ⟨a, rfl, Relation.ReflTransGen.refl⟩
-      | @tail y z hprev hadj ih =>
-        obtain ⟨a', rfl, hra'⟩ := ih
-        match z, hadj with
-        | Sum.inr c', hadj => exact ⟨c', rfl, hra'.tail (by simpa using hadj)⟩
-        | Sum.inl c', hadj => simp at hadj
-    obtain ⟨a', haeq, hra'⟩ := key (Sum.inr b) h
-    cases haeq; exact hra'
-  · rintro ⟨p⟩; exact ⟨p.map Embedding.sumInr.toHom⟩
+  -- The swap isomorphism `G ⊕g H ≃g H ⊕g G` sends `Sum.inr` to `Sum.inl`.
+  rw [← fsm_reach_inl_inl H G a b]
+  exact (Iso.sumComm.reachable_iff (u := Sum.inr a) (v := Sum.inr b)).symm
 
 end Reach
 
@@ -188,6 +175,8 @@ variable {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
 
 -/
 
+omit [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] [DecidableRel G.Adj]
+  [DecidableRel H.Adj] in
 lemma fsm_edgeSet_sum :
     (G ⊕g H).edgeSet =
       (Sym2.map Sum.inl '' G.edgeSet) ∪ (Sym2.map Sum.inr '' H.edgeSet) := by
@@ -253,9 +242,11 @@ lemma fsm_edgeFinset_sum :
     rw [fsm_edgeSet_sum]; simp [Set.mem_image]
   rw [he]
 
+omit [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] in
 lemma fsm_map_inl_injective : Function.Injective (Sym2.map (Sum.inl : V → V ⊕ W)) :=
   Sym2.map.injective Sum.inl_injective
 
+omit [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] in
 lemma fsm_map_inr_injective : Function.Injective (Sym2.map (Sum.inr : W → V ⊕ W)) :=
   Sym2.map.injective Sum.inr_injective
 
@@ -346,6 +337,8 @@ lemma fsm_edgeProduct_combine (p : ℝ) (σ : Sym2 V → Bool) (τ : Sym2 W → 
   · rw [Finset.prod_image (fun x _ y _ h => fsm_map_inr_injective h)]
     exact Finset.prod_congr rfl fun e _ => by rw [fsm_combine_map_inr]
 
+omit [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] [DecidableRel G.Adj]
+  [DecidableRel H.Adj] in
 lemma fsm_openSub_combine (σ : Sym2 V → Bool) (τ : Sym2 W → Bool) :
     openSub (G ⊕g H) (fsm_combine σ τ) = (openSub G σ) ⊕g (openSub H τ) := by
   ext x y
@@ -448,6 +441,7 @@ lemma fsm_numClusters_iso (φ : G ≃g H) (ω : Sym2 W → Bool) :
   unfold numClusters
   exact Fintype.card_congr (SimpleGraph.Iso.connectedComponentEquiv (fsm_openSubIso G H φ ω))
 
+omit [DecidableEq V] in
 lemma fsm_edgeProduct_iso (φ : G ≃g H) (p : ℝ) (ω : Sym2 W → Bool) :
     edgeProduct G p (fun e => ω (Sym2.map φ.toEquiv e)) = edgeProduct H p ω := by
   classical
