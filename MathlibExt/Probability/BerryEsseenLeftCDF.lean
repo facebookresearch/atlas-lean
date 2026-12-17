@@ -39,9 +39,20 @@ def leftRightCDFErrorEquivalence : Prop :=
     sSup (Set.range (fun x : ℝ ↦
       |(normalizedLaw μ n).real (Set.Iio x) - normalCDF x|)) = kolmogorovError μ n
 
-/-- For any real probability law and positive sample size, the supremum error of the
-strict-event CDF of the normalized sum against the standard normal CDF equals the
-Kolmogorov error computed with the non-strict CDF. No moment assumptions are needed. -/
+/-- **Equality of strict and non-strict CDF errors for a probability law.**
+Let $\mu$ be a probability measure on $\mathbb{R}$ and let $n \ge 1$ be an integer. Under a
+probability measure $P$, let $X_1, \ldots, X_n$ be independent with common law $\mu$, and write
+$S_n = \sum_{i=1}^n X_i$. If $\Phi$ is the standard normal CDF, then
+
+$$
+\sup_{x \in \mathbb{R}} \bigl|P(S_n/\sqrt{n} < x) - \Phi(x)\bigr|
+= \sup_{x \in \mathbb{R}} \bigl|P(S_n/\sqrt{n} \le x) - \Phi(x)\bigr|.
+$$
+
+The sum is divided only by $\sqrt{n}$, with no centring or division by a standard deviation.
+No moment assumptions are required.
+
+Source: derived here. -/
 theorem leftRightCDFErrorEquivalence_of_isProbabilityMeasure {μ : Measure ℝ}
     [IsProbabilityMeasure μ] (n : ℕ+) : sSup (range (fun x : ℝ ↦
       |(normalizedLaw μ n).real (Iio x) - normalCDF x|)) = kolmogorovError μ n := by
