@@ -28,3 +28,5 @@ Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-cate
 - [The graded chain category with zero length-two products](radical-square-zero-graded-chain.md)
 - [An explicit dg resolution of the graded chain category](graded-chain-dg-resolution.md)
 - [Gluing disjoint vertex pairs in graded chains](graded-chain-vertex-gluing.md)
+- [The graded trivial-extension algebra Q4](q4-trivial-extension.md)
+- [Boundary periods on a moment-map torus in the quartic pencil](quartic-torus-boundary-period.md)

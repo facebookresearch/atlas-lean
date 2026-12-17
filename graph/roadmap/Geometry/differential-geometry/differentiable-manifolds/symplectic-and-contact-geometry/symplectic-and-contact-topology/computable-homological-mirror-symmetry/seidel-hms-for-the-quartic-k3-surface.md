@@ -19,18 +19,20 @@ $$
 
 ## Proof depends on
 
+
 - [Relative Fukaya category and first-order Hochschild deformation](relative-fukaya-category-and-first-order-deformation.md)
 - [Formal $A_\infty$-deformations and Hochschild obstruction theory](../hochschild-calculus-and-calabi-yau-structures/deformations-and-hochschild-obstruction-theory-of-a-infinity-algebras.md)
 - [Seidel's long exact triangle for Lagrangian Dehn twists](../exact-and-wrapped-fukaya-categories/seidel-long-exact-triangle-for-lagrangian-dehn-twists.md)
+- [The graded trivial-extension algebra Q4](q4-trivial-extension.md)
+- [Boundary periods on a moment-map torus in the quartic pencil](quartic-torus-boundary-period.md)
 
 ## Expansion
 
-Decomposing Seidel's quartic K3 HMS theorem into intermediate results requires:
-
-- **Affine quartic $M = X_4 \setminus D$ and vanishing-cycle Lagrangian spheres:** constructing a distinguished configuration of $64$ (or $16$ / $\Gamma$-equivariant) exact Lagrangian $2$-spheres in the affine quartic complement via Lefschetz fibrations and matching cycles;
-- **Algebraic classification of $Q_4$ and $Q_{64}$ (Seidel §3–5 and §10):** computing the twisted Hochschild cohomology $HH^2$ of the directed endomorphism algebra of the affine vanishing cycles and proving that all nontrivial first-order $A_\infty$-deformations are unique up to mirror-map reparametrization $\psi$;
-- **First-order disk count crossing the hyperplane divisor $D$:** verifying that the order-$q^1$ relative Fukaya deformation class in $HH^2$ is nonzero by counting rigid degree-$1$ disks intersecting $D$ once;
-- **Split-generation of $\mathcal F(X_4)$:** applying Seidel's Dehn twist exact triangles and monodromy negativity (Seidel §7–9) to prove that the vanishing spheres split-generate $D^\pi \mathcal F(X_4)$.
+- **Affine quartic and vanishing spheres:** Identify the affine fibre as the complement of the coordinate boundary divisor. Construct the distinguished configuration of 64 exact Lagrangian two-spheres for the Fermat pencil, including the matching-cycle and equivariant descriptions.
+- **Algebra and deformation classification:** Starting from the graded definition of $Q_4$, construct $Q_{64}$ and identify the affine vanishing-cycle endomorphism model. Compute the relevant twisted $HH^2$ and establish uniqueness up to formal reparametrization under the nonzero first-order and symmetry hypotheses of the classification.
+- **First-order nonvanishing:** The boundary-period formula is one ingredient in the torus degeneration in §11a. Establish the intersection-number-one contribution at order $q$, where the divisor is the union of the four coordinate hyperplane sections, and apply the criterion of Corollary 8.23 to obtain Proposition 11.1. The period formula alone does not count rigid disks or establish nonvanishing.
+- **Split-generation:** Establish the graded monodromy negativity used in Corollary 9.6, combine it with the Dehn-twist action and the split-generation criterion, and verify the hypotheses for the Fermat vanishing spheres in the projective quartic.
+- **Coefficients:** Seidel’s Notation 1.1 uses complex power series and their Puiseux field. The comparison needed to justify the rational coefficient field in the statement is separate from these proof steps.
 
 ## Sources
 
