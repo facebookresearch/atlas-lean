@@ -24,12 +24,12 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 Three statements to prove, covering two classical results on swimming at zero Reynolds number.
 
-1. **Purcell's scallop theorem and the Shapere–Wilczek geometry of self-propulsion.** A deforming
-   swimmer is described by a curve $s(t)$ in a real normed shape space $E$, by its position
-   $X(t) \in \mathbb{R}^3$ and by its orientation $R(t)$, a linear operator on $\mathbb{R}^3$.
-   A connection $A$ assigns to each shape $\sigma$ a linear map $A_\sigma$ from shape velocities
-   to pairs $(U, W)$ of a velocity $U \in \mathbb{R}^3$ and a linear operator $W$ on
-   $\mathbb{R}^3$, and the motion solves $\dot X = R U$ and $\dot R = R \circ W$ with
+1. **Purcell's scallop theorem and the geometry of self-propulsion after Shapere and Wilczek.**
+   A deforming swimmer is described by a curve $s(t)$ in a real normed shape space $E$, by its
+   position $X(t) \in \mathbb{R}^3$ and by its orientation $R(t)$, a linear operator on
+   $\mathbb{R}^3$. A connection $A$ assigns to each shape $\sigma$ a linear map $A_\sigma$ from
+   shape velocities to pairs $(U, W)$ of a velocity $U \in \mathbb{R}^3$ and a linear operator $W$
+   on $\mathbb{R}^3$, and the motion solves $\dot X = R U$ and $\dot R = R \circ W$ with
    $(U, W) = A_{s(t)} \dot s(t)$. The first statement says that, for a continuous connection,
    the solution along a time-changed stroke is the time-changed solution, and that the net motion
    vanishes along every stroke $\sigma \circ \theta$ with $\theta(T) = \theta(0)$. The second
@@ -38,26 +38,29 @@ Three statements to prove, covering two classical results on swimming at zero Re
    $s_0 + \varepsilon \gamma$ moves the swimmer by $\varepsilon^2$ times one half of the loop
    integral of the curvature at $s_0$, up to $O(\varepsilon^3)$.
 2. **G. I. Taylor's swimming sheet.** For a sheet $y = b \sin(kx - \omega t)$, Taylor's
-   first-order stream function is biharmonic above the sheet, satisfies the first-order boundary
-   conditions on $y = 0$, and has horizontal velocity tending to $0$ far from the sheet; his
-   second-order stream function satisfies the second-order conditions; and every second-order
-   stream function satisfying those conditions has horizontal velocity tending to
-   $\omega k / 2$ far from the sheet. The statement is meant to express that the sheet swims,
-   at leading order in $b$, with speed $\omega k b^2 / 2$ opposite to the direction of wave
-   propagation when $\omega > 0$.
+   first-order stream function, up to a constant factor, is biharmonic above the sheet, satisfies
+   the first-order boundary conditions on $y = 0$, and has horizontal velocity tending to $0$ far
+   from the sheet; an explicit second-order stream function, given in the statement, satisfies
+   the second-order conditions; and every second-order stream function satisfying those
+   conditions has horizontal velocity tending to $\omega k / 2$ far from the sheet. Taylor (1951,
+   Eq. (34), p. 454, and p. 455) and Lauga and Powers (2009, Section 5.1, Eq. (23), p. 9) give,
+   at leading order in $b$, the swimming speed $\omega k b^2 / 2$, against the direction in which
+   the waves travel. The statement is meant to express that result, for a sheet whose points move
+   only vertically and for $\omega > 0$.
 
 ## References
 
-- E. M. Purcell, *Life at low Reynolds number*, Amer. J. Phys. 45 (1977), 3–11
-  (not read; unverified).
+- E. M. Purcell, *Life at low Reynolds number*, Amer. J. Phys. 45 (1977), 3–11.
 - A. Shapere and F. Wilczek, *Geometry of self-propulsion at low Reynolds number*, J. Fluid Mech.
   198 (1989), 557–585 (not read; unverified).
+- J. E. Avron and O. Raz, *A geometric theory of swimming: Purcell's swimmer and its symmetrized
+  cousin*, preprint arXiv:0712.2047v1 (2007), published in New J. Phys. 10 (2008), 063016; the
+  preprint was read, and its numbering is the one cited.
 - E. Lauga and T. R. Powers, *The hydrodynamics of swimming microorganisms*, Rep. Prog. Phys. 72
-  (2009), 096601 (not read; unverified).
+  (2009), 096601.
 - G. I. Taylor, *Analysis of the swimming of microscopic organisms*, Proc. R. Soc. Lond. A 209
-  (1951), 447–461 (not read; unverified).
-- S. Childress, *Mechanics of Swimming and Flying*, Cambridge University Press, 1981
-  (not read; unverified).
+  (1951), 447–461.
+- E. Lauga, *Propulsion in a viscoelastic fluid*, Phys. Fluids 19 (2007), 083104.
 -/
 
 @[expose] public section
@@ -66,7 +69,7 @@ open Asymptotics Filter Topology
 
 namespace WantedExt.Biology.LowReynoldsBiologicalLocomotionWanted
 
-/-! ## The scallop theorem and the Shapere–Wilczek gauge theory -/
+/-! ## The scallop theorem and the swimming connection -/
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -85,9 +88,17 @@ $$\dot X(t) = R(t) \, U_{s(t)} \dot s(t), \qquad \dot R(t) = R(t) \circ W_{s(t)}
 where $\dot s(t)$ is the derivative of $s$ at $t$, taken to be $0$ where $s$ is not
 differentiable. No orthogonality is required of $R(t)$ and no skew-symmetry of $W_\sigma v$.
 
-Source: derived here. The equations are meant as the kinematics of a deforming swimmer in
-A. Shapere and F. Wilczek, *Geometry of self-propulsion at low Reynolds number*, J. Fluid Mech.
-198 (1989), 557–585 (not read; unverified).
+Source: A. Shapere and F. Wilczek, *Geometry of self-propulsion at low Reynolds number*,
+J. Fluid Mech. 198 (1989), 557–585 (not read; unverified), state that the motion of a deforming
+swimmer is governed by a connection on shape space, a gauge field in their terms; the equations
+above are meant to follow that description. For planar swimmers with two shape parameters,
+J. E. Avron and O. Raz, *A geometric theory of swimming: Purcell's swimmer and its symmetrized
+cousin*, arXiv:0712.2047v1, Section 3, Eqs. (3.1)–(3.3), write the change in position and
+orientation as linear in the change of shape; in a homogeneous and isotropic fluid its coefficients
+are coefficients that depend on the shape alone, turned by the rotation that gives the orientation
+of the swimmer. In the same section they call the choice of the reference point of the swimmer a
+choice of gauge, in the terminology of Shapere and Wilczek. The general form above, on a real
+normed shape space and with $R(t)$ an arbitrary linear operator, is chosen here.
 -/
 def SolvesSwimmingKinematics
     (A : E → E →L[ℝ] (EuclideanSpace ℝ (Fin 3) ×
@@ -126,14 +137,23 @@ Then:
    with $\theta(T) = \theta(0)$. If $(X, R)$ solves the swimming kinematics along
    $\sigma \circ \theta$ on $[0, T]$, then $X(T) = X(0)$ and $R(T) = R(0)$.
 
-Source: part 2 is attributed to E. M. Purcell, *Life at low Reynolds number*, Amer. J. Phys. 45
-(1977), 3–11 (not read; unverified). The description of the motion by a connection on shape
-space, and part 1, are attributed to A. Shapere and F. Wilczek, *Geometry of self-propulsion at
-low Reynolds number*, J. Fluid Mech. 198 (1989), 557–585 (not read; unverified), and to
-E. Lauga and T. R. Powers, *The hydrodynamics of swimming microorganisms*, Rep. Prog. Phys. 72
-(2009), 096601, Section 4.4 (not read; unverified). The formulation for an arbitrary continuous
-connection on a real normed space, and the hypotheses on the curves, on the time change and on
-the solutions, are chosen here.
+Source: E. M. Purcell, *Life at low Reynolds number*, Amer. J. Phys. 45 (1977), 3–11, p. 5 and
+Figs. 5–7. Purcell argues there that at low Reynolds number the motion produced by a change of
+shape depends only on the succession of shapes, not on how fast it is run through or in which
+direction of time, so that a swimmer that changes shape and then runs back through the same shapes
+in reverse order ends where it began; a body with one degree of freedom, such as his one-hinged
+scallop, can move in no other way. E. Lauga and T. R. Powers, *The hydrodynamics of swimming
+microorganisms*, Rep. Prog. Phys. 72 (2009), 096601, Section 4.4, pp. 7–9, credit two properties to
+Purcell: the distance travelled between two shapes is independent of how fast the shape changes
+(Eqs. (14)–(17), p. 8), and a periodic stroke whose shapes are the same run forwards and backwards
+gives no net motion, whatever the rates (Eq. (18), p. 8). Their outline proofs treat translations
+only, and they say that rotations can be included without difficulty. Part 1 formalizes the first
+property, and part 2 the second, in the setting above. A. Shapere and F. Wilczek, *Geometry of
+self-propulsion at low Reynolds number*, J. Fluid Mech. 198 (1989), 557–585 (not read; unverified),
+state that the motion is governed by a connection on shape space, the setting used here. The
+formulation for an arbitrary continuous connection on a real normed space, with rotations, the time
+changes allowed (which need not be monotone), and the hypotheses on the curves and on the
+solutions, are chosen here.
 -/
 theorem_wanted scallop_theorem_reparametrization_invariance
     (A : E → E →L[ℝ] (EuclideanSpace ℝ (Fin 3) ×
@@ -153,7 +173,8 @@ theorem_wanted scallop_theorem_reparametrization_invariance
         (R : ℝ → EuclideanSpace ℝ (Fin 3) →L[ℝ] EuclideanSpace ℝ (Fin 3)),
         SolvesSwimmingKinematics A (σ ∘ θ) T X R → X T = X 0 ∧ R T = R 0
 
-/-- **Shapere–Wilczek holonomy and curvature theorem, as a statement to prove.**
+/-- **Holonomy and curvature of the swimming connection, after Shapere and Wilczek, as a statement
+to prove.**
 
 Let $E$ be a real normed vector space. Write $\mathbb{R}^3$ for three-dimensional Euclidean space
 and $L(\mathbb{R}^3)$ for the space of linear operators on $\mathbb{R}^3$. Let $A$ assign to
@@ -193,10 +214,23 @@ Then:
    $|\varepsilon| < \delta$, using the operator norm on $L(\mathbb{R}^3)$.
 
 Source: A. Shapere and F. Wilczek, *Geometry of self-propulsion at low Reynolds number*,
-J. Fluid Mech. 198 (1989), 557–585 (not read; unverified), to which the curvature of the
-swimming connection and both parts are attributed. The formulation for a twice continuously
-differentiable connection on a real normed space, the sign conventions of the bracket and of the
-curvature, and the form of the error terms are chosen here.
+J. Fluid Mech. 198 (1989), 557–585 (not read; unverified), as cited in Avron and Raz (below,
+Sections 1 and 2) and in Lauga and Powers (below, Section 4.4, p. 8, reference [75]). Shapere and
+Wilczek state that the motion of a swimmer is governed by a connection on shape space, a gauge
+field in their terms, whose curvature gives the net motion of small closed strokes; parts 1 and 2
+are attributed to them as claims that have not been checked against their paper. J. E. Avron and
+O. Raz, *A geometric theory of swimming: Purcell's swimmer and its symmetrized cousin*,
+arXiv:0712.2047v1, credit the notion of swimming curvature to Shapere and Wilczek (Sections 1 and
+2). For planar swimmers with two shape parameters they state that integrating the equations of
+motion in the frame of the swimmer around a small closed stroke gives a net motion equal to a
+curvature times the area element, this curvature having the structure of a field strength in
+non-abelian gauge theory (Section 3, Eqs. (3.9)–(3.10)), and that when the curvature is abelian,
+Stokes' theorem gives the motion over a whole stroke as the integral of the curvature over the
+region the stroke encloses (Section 2, Eq. (2.6), and Section 3). E. Lauga and T. R. Powers, *The
+hydrodynamics of swimming microorganisms*, Rep. Prog. Phys. 72 (2009), 096601, Section 4.4, p. 8,
+cite Shapere and Wilczek among the works that treat swimming at low Reynolds number geometrically.
+The formulation for a twice continuously differentiable connection on a real normed space, the sign
+conventions of the bracket and of the curvature, and the form of the error terms are chosen here.
 -/
 theorem_wanted shapere_wilczek_holonomy_curvature
     (A : E → E →L[ℝ] (EuclideanSpace ℝ (Fin 3) ×
@@ -230,7 +264,7 @@ theorem_wanted shapere_wilczek_holonomy_curvature
 
 /-! ## Taylor's swimming sheet -/
 
-/-- **G. I. Taylor's swimming sheet theorem, as a statement to prove.**
+/-- **The swimming speed of G. I. Taylor's swimming sheet, as a statement to prove.**
 
 Fix real numbers $\omega$, $k$ and $t$ with $k > 0$, and write $\theta(x) = kx - \omega t$. For a
 function $\psi$ of the plane coordinates $(x, y)$ write
@@ -267,14 +301,29 @@ Then:
    $y \to \infty$.
 
 Source: G. I. Taylor, *Analysis of the swimming of microscopic organisms*, Proc. R. Soc. Lond. A
-209 (1951), 447–461 (not read; unverified), to which the functions $\psi_1$ and $\Psi_2$ and the
-limit $\omega k / 2$ are attributed; there $\psi_1$ and $\Psi_2$ are meant as the terms of order
-$b$ and $b^2$ of the stream function of a two-dimensional Stokes flow above the sheet
-$y = b \sin \theta(x)$, the conditions at $y = 0$ as the no-slip conditions at those orders, and
-$b^2$ times the limit as the swimming speed of the sheet. See also S. Childress, *Mechanics of
-Swimming and Flying*, Cambridge University Press, 1981 (not read; unverified). The admissibility
-conditions other than the boundary conditions, and the uniqueness form of part 3, are chosen
-here.
+209 (1951), 447–461. Taylor takes the sheet $y = b \sin(kx - \sigma t)$, in axes that move with
+the mean position of its material points (Eq. (1), p. 449), and a stream function satisfying the
+biharmonic equation (Eqs. (3)–(4), pp. 449–450). His first-order solution (Eqs. (5)–(10),
+p. 450) is, with $\sigma = \omega$, the function $-b \, \psi_1$, his stream function having the
+sign opposite to the one used here, and it gives no flow at infinity at that order (Eq. (9)). He
+then takes the sheet to be inextensible (p. 452) and carries the expansion to fourth order in
+$b k$; the leading term of his swimming speed is $\omega k b^2 / 2$, against the direction of the
+waves (Eq. (34), p. 454, and p. 455). E. Lauga and T. R. Powers, *The hydrodynamics of swimming
+microorganisms*, Rep. Prog. Phys. 72 (2009), 096601, Section 5.1, p. 9, review the calculation
+for a sheet whose material points move only vertically: no slip on the sheet (Eq. (21)), an
+unknown uniform flow at infinity (Eq. (22)) and an expansion in $b k$ give the swimming velocity
+$-\omega k b^2 / 2$ along the direction of the waves (Eq. (23)), and they note that this leading
+term is the same for an inextensible sheet. E. Lauga, *Propulsion in a viscoelastic fluid*,
+Phys. Fluids 19 (2007), 083104, uses the sign convention for the stream function used here and
+units with $k = \omega = 1$; in those units its no-slip conditions on $y = 0$ at first and second
+order are the conditions above (Section II A, Eqs. (4b) and (5b), p. 083104-3), and its
+first-order stream function, the same as for a Newtonian fluid, is $\psi_1$ (Section III B,
+Eq. (14), p. 083104-4). As there, $b \psi_1 + b^2 \psi_2$ is meant as the stream function to
+second order in $b$, and $b^2$ times the limit in part 3 as the horizontal velocity of the fluid
+far from the sheet in the frame of the sheet, which is minus the swimming velocity (Eqs. (22)–(23)
+of Lauga and Powers). The function $\Psi_2$ is written in none of these works; it is supplied with
+this statement. The admissibility conditions other than the boundary conditions, and the
+uniqueness form of part 3, are chosen here.
 -/
 theorem_wanted taylor_swimming_sheet (ω k t : ℝ) (hk : 0 < k) :
     let biharmonic : (ℝ → ℝ → ℝ) → ℝ → ℝ → ℝ := fun ψ x y =>
