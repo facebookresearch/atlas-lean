@@ -34,6 +34,7 @@ $$
 ## Proof depends on
 
 - [Minkowski's convex body theorem](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/minkowski-convex-body-theorem.md)
+- [Normed vector space](../../../Analysis/banach-spaces/normed-spaces/normed-space.md)
 
 ## Expansion
 
