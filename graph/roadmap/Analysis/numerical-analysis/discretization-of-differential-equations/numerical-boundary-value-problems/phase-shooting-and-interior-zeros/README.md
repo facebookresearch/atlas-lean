@@ -13,6 +13,7 @@ This folder covers Prüfer coordinates for regular Sturm–Liouville equations, 
 - [The left shooting phase increases with the parameter](order-of-the-shooting-phase-in-the-parameter.md)
 - [The shooting phase is continuous in the parameter](shooting-phase-is-continuous-in-the-parameter.md)
 - [The shooting phase tends to zero at low parameters](shooting-phase-at-low-parameters.md)
+- [Low-parameter limit of the right-normalized Prüfer phase](low-parameter-prufer-phase-limits.md)
 - [The right boundary condition as a condition on the terminal phase](right-boundary-condition-as-a-terminal-phase.md)
 - [Terminal phase at the ordered shooting eigenvalues](terminal-phase-at-ordered-eigenvalues.md)
 - [Recovering the two Robin endpoint coefficients from frequencies](recovering-robin-endpoints-from-two-frequencies.md)
