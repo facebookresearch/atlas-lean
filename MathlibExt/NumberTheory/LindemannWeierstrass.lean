@@ -30,7 +30,7 @@ import MathlibExt.NumberTheory.LindemannPreliminaries
 
 section
 open MathlibExt.NumberTheory.Lindemann (exists_int_poly_eval_zero_ne_zero_of_isIntegral
-  exists_monic_coeff_zero_ne_zero_of_isIntegral exists_prime_gt_mul_pow_div_factorial_lt_one)
+  exists_prime_gt_mul_pow_div_factorial_lt_one)
 
 namespace MathlibExt.NumberTheory.LindemannWeierstrassWanted
 
