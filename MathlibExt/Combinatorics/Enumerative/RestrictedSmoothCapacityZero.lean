@@ -89,9 +89,11 @@ private theorem capacity_raiseWord {m : ℕ} (w : Fin (m + 1) → ℕ) :
     ((univ.filter (j.succ < ·)).sup (raiseWord w)) - (w j + 1) = _
   omega
 
-/-- A return to 1 would hold water between the forced second letter 2 and the final letter. -/
-private theorem dry_tail_ge_two {m : ℕ} {w : Fin (m + 2) → ℕ}
-    (hw : w ∈ restrictedSmoothWords (m + 2)) (he : 3 ≤ w (Fin.last (m + 1)))
+/-- In a restricted smooth word `w` of length `m + 2` with capacity `0` whose last letter is at
+least `2`, every letter after the first is at least `2`: a return to `1` would hold water
+between the forced second letter `2` and the final letter. -/
+public theorem dry_tail_ge_two {m : ℕ} {w : Fin (m + 2) → ℕ}
+    (hw : w ∈ restrictedSmoothWords (m + 2)) (he : 2 ≤ w (Fin.last (m + 1)))
     (hd : wordCapacity w = 0) (j : Fin (m + 1)) : 2 ≤ w j.succ := by
   obtain ⟨hpos, hfirst, hstep⟩ := (mem_restrictedSmoothWords_iff _).mp hw
   have hzero := hfirst 0 rfl
