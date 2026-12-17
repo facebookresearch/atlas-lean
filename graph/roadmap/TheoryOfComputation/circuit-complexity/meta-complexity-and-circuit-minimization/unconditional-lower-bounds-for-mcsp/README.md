@@ -25,3 +25,7 @@ Lower bounds for MCSP and MKTP against AC0[p] circuits, De Morgan formulas, one-
 - [The parity-block generator](parity-block-generator.md)
 - [KT bound for parity-block generator outputs](parity-block-generator-kt-bound.md)
 - [An abstaining MKTP solver distinguishes parity-block outputs](mktp-distinguishes-parity-generator.md)
+- [Bernoulli truth-table hybrid for MCSP](mcsp-bernoulli-hybrid.md)
+- [An adjacent mean gap in the MCSP hybrid](mcsp-hybrid-adjacent-mean-gap.md)
+- [An MCSP threshold separates adjacent hybrid distributions](mcsp-hybrid-threshold-separation.md)
+- [Translating coin biases by fixing inputs to zero](coin-bias-translation-by-restriction.md)
