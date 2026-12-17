@@ -13,7 +13,7 @@ public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.Schrei
 public import MathlibExt.RepresentationTheory.Homological.GroupCohomology.FiniteIndexCorestriction
 
 /-!
-# **Schreier cochains in the native coinduced representation**
+# **Schreier cochains in the coinduced representation**
 
 Let \(k\) be a commutative ring, \(A\) a \(k\)-linear representation of \(G\),
 and \(T\) a right transversal for \(H\le G\). Write \(x=h_x t_x\) and
@@ -23,7 +23,7 @@ and \(T\) a right transversal for \(H\le G\). Write \(x=h_x t_x\) and
 \widetilde z(g_1,g_2)(x)=h_x z(a(t_x,g_1),a(r(t_x,g_1),g_2))
 \]
 are cochains with values in the existing coinduced representation. They preserve
-one- and two-cocycles. For finite index the native coinduction counit has the
+one- and two-cocycles. For finite index the coinduction counit has the
 right-transversal formula \(f\mapsto\sum_{t\in T}t^{-1}f(t)\).
 
 Source: derived here.
@@ -57,11 +57,25 @@ private theorem transversal_equiv_mul_right (T : H.RightTransversal) (x g : G) :
       rw [T.2.equiv_mul_left]
       rfl
 
-/-- **A one-cochain with coinduced coefficients.** For \(c:H\to A\),
-the native coinduced vector at \(g\in G\) has value
-\(\widetilde c(g)(x)=h_x c(a(t_x,g))\), where \(x=h_x t_x\).
+/-- **Schreier one-cochains with coinduced coefficients**
 
-Source: derived here.
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+For \(c:H\to A\), define \(\widetilde c:G\to C\) by
+\[
+\widetilde c(g)(x)=h_x c(a(t_x,g)).
+\]
+
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, Corollary (1.5.7),
+p. 51 (not read; unverified).
 -/
 def schreierCoinducedCochainOne (A : Rep k G) (T : H.RightTransversal)
     (f : H → A) (g : G) : coind H.subtype (res H.subtype A) := by
@@ -75,8 +89,22 @@ def schreierCoinducedCochainOne (A : Rep k G) (T : H.RightTransversal)
       (f (T.schreierFactor (T.2.equiv x).2 g)))
   rw [map_mul, mul_apply_eq_comp]
 
-/-- **The coinduced one-cochain reader.** At \(x=h_x t_x\), the value is
-\(\widetilde c(g)(x)=h_x c(a(t_x,g))\).
+/-- **Values of a Schreier coinduced one-cochain**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+For \(c:H\to A\), put \(\widetilde c:G\to C\) by the Schreier construction.
+For \(g,x\in G\), its value is
+\[
+\widetilde c(g)(x)=h_x c(a(t_x,g)).
+\]
 
 Source: derived here.
 -/
@@ -86,10 +114,26 @@ theorem schreierCoinducedCochainOne_apply (A : Rep k G) (T : H.RightTransversal)
     (schreierCoinducedCochainOne A T f g).1 x =
       A.ρ ((T.2.equiv x).1 : G) (f (T.schreierFactor (T.2.equiv x).2 g)) := rfl
 
-/-- **Schreier lifting preserves one-cocycles.** If \(c\in Z^1(H,A|_H)\),
-then \(\widetilde c\in Z^1(G,\operatorname{Coind}_H^G(A|_H))\).
+/-- **Schreier lifting of one-cocycles**
 
-Source: derived here.
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+For \(c\in Z^1(H,A|_H)\), put
+\(\widetilde c(g)(x)=h_x c(a(t_x,g))\). Then
+\[
+\widetilde c\in Z^1(G,C).
+\]
+
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, Corollary (1.5.7),
+p. 51 (not read; unverified).
 -/
 def schreierCoinducedCocycleOne (A : Rep k G) (T : H.RightTransversal)
     (f : cocycles₁ (res H.subtype A)) : cocycles₁ (coind H.subtype (res H.subtype A)) := by
@@ -112,10 +156,25 @@ def schreierCoinducedCocycleOne (A : Rep k G) (T : H.RightTransversal)
       (T.schreierFactor (T.2.equiv x).2 g₁ : G)) _ + _
   rw [map_mul, mul_apply_eq_comp]
 
-/-- **A two-cochain with coinduced coefficients.** For \(z:H\times H\to A\),
-\(\widetilde z(g_1,g_2)(x)=h_x z(a(t_x,g_1),a(r(t_x,g_1),g_2))\).
+/-- **Schreier two-cochains with coinduced coefficients**
 
-Source: derived here.
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+For \(z:H\times H\to A\), define \(\widetilde z:G\times G\to C\) by
+\[
+\widetilde z(g_1,g_2)(x)=h_x z(a(t_x,g_1),a(r(t_x,g_1),g_2)).
+\]
+
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, Corollary (1.5.7),
+p. 51 (not read; unverified).
 -/
 def schreierCoinducedCochainTwo (A : Rep k G) (T : H.RightTransversal)
     (f : H × H → A) (g : G × G) : coind H.subtype (res H.subtype A) := by
@@ -128,8 +187,22 @@ def schreierCoinducedCochainTwo (A : Rep k G) (T : H.RightTransversal)
     A.ρ (h : G) (A.ρ ((T.2.equiv x).1 : G) _)
   rw [map_mul, mul_apply_eq_comp]
 
-/-- **The coinduced two-cochain reader.** The value at \(x=h_x t_x\) is
-\(h_x z(a(t_x,g_1),a(r(t_x,g_1),g_2))\).
+/-- **Values of a Schreier coinduced two-cochain**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+For \(z:H\times H\to A\), let \(\widetilde z:G\times G\to C\) be its
+Schreier lift. For \(g_1,g_2,x\in G\), its value is
+\[
+\widetilde z(g_1,g_2)(x)=h_x z(a(t_x,g_1),a(r(t_x,g_1),g_2)).
+\]
 
 Source: derived here.
 -/
@@ -141,10 +214,26 @@ theorem schreierCoinducedCochainTwo_apply (A : Rep k G) (T : H.RightTransversal)
         (f (T.schreierFactor (T.2.equiv x).2 g₁,
           T.schreierFactor (T.schreierRep (T.2.equiv x).2 g₁) g₂)) := rfl
 
-/-- **Schreier lifting preserves two-cocycles.** If \(z\in Z^2(H,A|_H)\),
-then \(\widetilde z\in Z^2(G,\operatorname{Coind}_H^G(A|_H))\).
+/-- **Schreier lifting of two-cocycles**
 
-Source: derived here.
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+For \(z\in Z^2(H,A|_H)\), put
+\(\widetilde z(g_1,g_2)(x)=h_x z(a(t_x,g_1),a(r(t_x,g_1),g_2))\). Then
+\[
+\widetilde z\in Z^2(G,C).
+\]
+
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, Corollary (1.5.7),
+p. 51 (not read; unverified).
 -/
 def schreierCoinducedCocycleTwo (A : Rep k G) (T : H.RightTransversal)
     (f : cocycles₂ (res H.subtype A)) : cocycles₂ (coind H.subtype (res H.subtype A)) := by
@@ -174,9 +263,19 @@ def schreierCoinducedCocycleTwo (A : Rep k G) (T : H.RightTransversal)
   simpa only [map_sub, map_add, map_zero, map_mul, mul_apply_eq_comp] using
     congrArg (A.ρ ((T.2.equiv x).1 : G)) hf
 
-/-- **The weighted coinduced reader depends only on a right coset.** For
-\(f\in\operatorname{Coind}_H^G(A|_H)\) and \(Hx=Hy\),
-\(x^{-1}f(x)=y^{-1}f(y)\).
+/-- **A coinduced weighted value depends only on its right coset**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\), with action written \(gv\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\) consist of functions \(w:G\to A\)
+with \(w(hx)=h w(x)\) for \(h\in H\), on which \(G\) acts by
+\((g\cdot w)(x)=w(xg)\).
+
+Let \(f\in C\) and \(x,y\in G\) have the same right coset, \(Hx=Hy\).
+Then
+\[
+x^{-1}f(x)=y^{-1}f(y).
+\]
 
 Source: derived here.
 -/
@@ -194,13 +293,17 @@ theorem coinducedWeightedRead_eq (A : Rep k G)
   dsimp [a]
   group
 
-/-- **Inner conjugation changes a one-cocycle by a boundary.** For a
-\(k\)-linear representation \(B\) of \(H\), \(c\in Z^1(H,B)\), and
-\(a,h\in H\),
+/-- **Inner conjugation of a one-cocycle**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup,
+and \(B\) a \(k\)-linear representation of \(H\). Write \(hv\) for its action.
+Let \(c\in Z^1(H,B)\) and \(a,h\in H\). Then
+
 \[
 a^{-1}c(aha^{-1})=c(h)+h c(a^{-1})-c(a^{-1}).
 \]
-The correction is the degree-zero coboundary of \(c(a^{-1})\).
+The correction is \(d^0(c(a^{-1}))(h)\), where
+\(d^0:B\to(H\to B)\) is given by \(d^0(b)(h)=hb-b\).
 
 Source: derived here.
 -/
@@ -231,14 +334,19 @@ theorem cocycleOne_inner_conjugation (B : Rep k H) (f : cocycles₁ B) (a h : H)
       abel
     _ = 0 := by simpa only [add_comm] using hi
 
-/-- **Inner conjugation changes a two-cocycle by a boundary.** For
-\(z\in Z^2(H,B)\) and \(a\in H\), put
-\(b(h)=a^{-1}(z(aha^{-1},a)-z(a,h))\). Then
+/-- **Inner conjugation of a two-cocycle**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup,
+and \(B\) a \(k\)-linear representation of \(H\), with action written \(hv\).
+Let \(z\in Z^2(H,B)\) and \(a,h_1,h_2\in H\). Define \(b:H\to B\) by
+\(b(h)=a^{-1}(z(aha^{-1},a)-z(a,h))\). The differential
+\(d^1:(H\to B)\to(H\times H\to B)\) is
+\(d^1b(h_1,h_2)=h_1b(h_2)-b(h_1h_2)+b(h_1)\). Then
+
 \[
 a^{-1}z(ah_1a^{-1},ah_2a^{-1})-z(h_1,h_2)=d^1b(h_1,h_2).
 \]
-This identity uses the three ordinary two-cocycle equations and requires
-no normalization of \(z\).
+This identity applies to every two-cocycle, without a normalization assumption.
 
 Source: derived here.
 -/
@@ -290,9 +398,23 @@ section FiniteIndex
 variable [H.FiniteIndex] [DecidableRel (QuotientGroup.rightRel H)]
 attribute [local instance] Subgroup.fintypeQuotientOfFiniteIndex
 
-/-- **The native coinduction counit is the transversal trace.** For a finite-index
-subgroup \(H\), right transversal \(T\), and coinduced vector \(f\),
-\(\varepsilon(f)=\sum_{t\in T}t^{-1}f(t)\).
+/-- **The coinduction counit as a transversal trace**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+Assume \([G:H]<\infty\) and that the right-coset relation is decidable.
+Let \(\varepsilon:C\to A\) be the counit of the coinduction–restriction
+adjunction. For \(f\in C\),
+\[
+\varepsilon(f)=\sum_{t\in T}t^{-1}f(t).
+\]
 
 Source: derived here.
 -/
@@ -319,6 +441,7 @@ theorem coindResCounit_apply_rightTransversal (A : Rep k G) (T : H.RightTransver
   exact coinducedWeightedRead_eq A f q.out (T.2.rightQuotientEquiv q)
     ((Quotient.out_eq q).trans (T.2.mk''_rightQuotientEquiv q).symm)
 
+omit [H.FiniteIndex] [DecidableRel (QuotientGroup.rightRel H)] in
 /-- **The identity coset representative.** If \(1=h_0t_0\) is the
 transversal decomposition, then \(t_0=h_0^{-1}\in H\).
 
@@ -334,6 +457,7 @@ private theorem identity_transversal_value (T : H.RightTransversal) :
       group
     _ = _ := by rw [h, mul_one]
 
+omit [H.FiniteIndex] [DecidableRel (QuotientGroup.rightRel H)] in
 /-- **Schreier factors in the identity coset.** Put \(a=h_0^{-1}=t_0\).
 For \(h\in H\), the decomposition of \(t_0h\) has factor \(aha^{-1}\)
 and representative \(t_0\).
@@ -355,9 +479,26 @@ private theorem identity_transversal_step (T : H.RightTransversal) (h : H) :
   simp only [Subgroup.coe_mul, Subgroup.coe_inv]
   group
 
-/-- **Shapiro recovers the original one-cocycle class.** The class of the
-Schreier coinduced cocycle maps to \([c]\in H^1(H,A|_H)\) under the
-native Shapiro isomorphism.
+omit [H.FiniteIndex] [DecidableRel (QuotientGroup.rightRel H)] in
+/-- **Shapiro recovers the original one-cocycle class**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+Let \(c\in Z^1(H,A|_H)\), and let \(\widetilde c\in Z^1(G,C)\) be
+the Schreier lift, \(\widetilde c(g)(x)=h_x c(a(t_x,g))\).
+The Shapiro isomorphism
+\(\operatorname{Sh}_1:H^1(G,C)\cong H^1(H,A|_H)\) is induced by
+\(\phi\mapsto(h\mapsto\phi(h)(1))\) on one-cocycles. It satisfies
+\[
+\operatorname{Sh}_1([\widetilde c])=[c].
+\]
 
 Source: derived here.
 -/
@@ -389,9 +530,27 @@ theorem coindIso_schreierCocycleOne (A : Rep k G) (T : H.RightTransversal)
   rw [cocycleOne_inner_conjugation]
   abel
 
-/-- **Shapiro recovers the original two-cocycle class.** The native
-Shapiro isomorphism sends the class of the Schreier coinduced cocycle
-to \([z]\in H^2(H,A|_H)\).
+omit [H.FiniteIndex] [DecidableRel (QuotientGroup.rightRel H)] in
+/-- **Shapiro recovers the original two-cocycle class**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+Let \(z\in Z^2(H,A|_H)\), and let \(\widetilde z\in Z^2(G,C)\) be
+the Schreier lift
+\(\widetilde z(g_1,g_2)(x)=h_xz(a(t_x,g_1),a(r(t_x,g_1),g_2))\).
+The Shapiro isomorphism
+\(\operatorname{Sh}_2:H^2(G,C)\cong H^2(H,A|_H)\) is induced by
+\(\phi\mapsto((h_1,h_2)\mapsto\phi(h_1,h_2)(1))\) on two-cocycles. It satisfies
+\[
+\operatorname{Sh}_2([\widetilde z])=[z].
+\]
 
 Source: derived here.
 -/
@@ -427,9 +586,33 @@ theorem coindIso_schreierCocycleTwo (A : Rep k G) (T : H.RightTransversal)
     B.ρ a⁻¹ (f (a * h₁ * a⁻¹, a * h₂ * a⁻¹)) - f (h₁, h₂)
   exact (cocycleTwo_inner_conjugation B f a h₁ h₂).symm
 
-/-- **The native corestriction has the degree-one Schreier formula.**
+/-- **The degree-one Schreier formula for corestriction**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+Assume \([G:H]<\infty\) and that the right-coset relation is decidable.
+Let \(\varepsilon:C\to A\) be the counit of coinduction and restriction,
+and let \(\operatorname{Sh}_n:H^n(G,C)\cong H^n(H,A|_H)\) be the Shapiro
+isomorphism, induced by evaluation at \(1\) after restriction to \(H\).
+Write \(\operatorname{cor}_H^G=\varepsilon_*\circ\operatorname{Sh}_n^{-1}\)
+for corestriction in degree \(n\).
+
+For a one-cochain \(c:H\to A\), define \(L_T^1(c):G\to A\) by
+\(L_T^1(c)(g)=\sum_{t\in T}t^{-1}c(a(t,g))\).
+The induced map is
+\(\overline L_T^1:H^1(H,A|_H)\to H^1(G,A)\).
+
 For \(c\in Z^1(H,A|_H)\),
-\(\operatorname{cor}_H^G([c])=[L_T^1(c)]\).
+\[
+\operatorname{cor}_H^G([c])=[L_T^1(c)].
+\]
 
 Source: derived here.
 -/
@@ -460,9 +643,34 @@ theorem cor_H1π_rightTransversal (A : Rep k G) (T : H.RightTransversal)
   rw [schreierCoinducedCochainOne_apply, ht, Subgroup.coe_one, map_one,
     one_apply_eq_self]
 
-/-- **The native corestriction has the degree-two Schreier formula.**
+/-- **The degree-two Schreier formula for corestriction**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+Assume \([G:H]<\infty\) and that the right-coset relation is decidable.
+Let \(\varepsilon:C\to A\) be the counit of coinduction and restriction,
+and let \(\operatorname{Sh}_n:H^n(G,C)\cong H^n(H,A|_H)\) be the Shapiro
+isomorphism, induced by evaluation at \(1\) after restriction to \(H\).
+Write \(\operatorname{cor}_H^G=\varepsilon_*\circ\operatorname{Sh}_n^{-1}\)
+for corestriction in degree \(n\).
+
+For a two-cochain \(z:H\times H\to A\), define
+\(L_T^2(z):G\times G\to A\) by
+\(L_T^2(z)(g_1,g_2)=\sum_{t\in T}t^{-1}z(a(t,g_1),a(r(t,g_1),g_2))\).
+The induced map is
+\(\overline L_T^2:H^2(H,A|_H)\to H^2(G,A)\).
+
 For \(z\in Z^2(H,A|_H)\),
-\(\operatorname{cor}_H^G([z])=[L_T^2(z)]\).
+\[
+\operatorname{cor}_H^G([z])=[L_T^2(z)].
+\]
 
 Source: derived here.
 -/
@@ -493,9 +701,33 @@ theorem cor_H2π_rightTransversal (A : Rep k G) (T : H.RightTransversal)
   rw [schreierCoinducedCochainTwo_apply, ht, Subgroup.coe_one, map_one,
     one_apply_eq_self]
 
-/-- **The formula-induced degree-one map is the native corestriction.**
-The linear maps \(\overline L_T^1\) and \(\operatorname{cor}_H^G\)
-agree on all of \(H^1(H,A|_H)\).
+/-- **The induced degree-one transfer is corestriction**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+Assume \([G:H]<\infty\) and that the right-coset relation is decidable.
+Let \(\varepsilon:C\to A\) be the counit of coinduction and restriction,
+and let \(\operatorname{Sh}_n:H^n(G,C)\cong H^n(H,A|_H)\) be the Shapiro
+isomorphism, induced by evaluation at \(1\) after restriction to \(H\).
+Write \(\operatorname{cor}_H^G=\varepsilon_*\circ\operatorname{Sh}_n^{-1}\)
+for corestriction in degree \(n\).
+
+For a one-cochain \(c:H\to A\), define \(L_T^1(c):G\to A\) by
+\(L_T^1(c)(g)=\sum_{t\in T}t^{-1}c(a(t,g))\).
+The induced map is
+\(\overline L_T^1:H^1(H,A|_H)\to H^1(G,A)\).
+
+As \(k\)-linear maps \(H^1(H,A|_H)\to H^1(G,A)\),
+\[
+\overline L_T^1=\operatorname{cor}_H^G.
+\]
 
 Source: derived here.
 -/
@@ -506,9 +738,34 @@ theorem corestrictionH1OfRightTransversal_eq_cor (A : Rep k G) (T : H.RightTrans
   refine H1_induction_on x fun f => ?_
   rw [corestrictionH1OfRightTransversal_H1π, cor_H1π_rightTransversal]
 
-/-- **The formula-induced degree-two map is the native corestriction.**
-The linear maps \(\overline L_T^2\) and \(\operatorname{cor}_H^G\)
-agree on all of \(H^2(H,A|_H)\).
+/-- **The induced degree-two transfer is corestriction**
+
+Let \(k\) be a commutative ring, \(G\) a group, \(H\le G\) a subgroup, and
+\(A\) a \(k\)-linear representation of \(G\). Write \(hv\) for the action of
+\(h\in G\) on \(v\in A\). Let \(T\) be a right transversal for \(H\), with
+\(x=h_x t_x\), \(h_x\in H\), \(t_x\in T\), and
+\(tg=a(t,g)r(t,g)\), \(a(t,g)\in H\), \(r(t,g)\in T\).
+Let \(C=\operatorname{Coind}_H^G(A|_H)\): its vectors are functions
+\(w:G\to A\) satisfying \(w(hx)=h w(x)\) for \(h\in H\), and its
+\(G\)-action is \((g\cdot w)(x)=w(xg)\).
+
+Assume \([G:H]<\infty\) and that the right-coset relation is decidable.
+Let \(\varepsilon:C\to A\) be the counit of coinduction and restriction,
+and let \(\operatorname{Sh}_n:H^n(G,C)\cong H^n(H,A|_H)\) be the Shapiro
+isomorphism, induced by evaluation at \(1\) after restriction to \(H\).
+Write \(\operatorname{cor}_H^G=\varepsilon_*\circ\operatorname{Sh}_n^{-1}\)
+for corestriction in degree \(n\).
+
+For a two-cochain \(z:H\times H\to A\), define
+\(L_T^2(z):G\times G\to A\) by
+\(L_T^2(z)(g_1,g_2)=\sum_{t\in T}t^{-1}z(a(t,g_1),a(r(t,g_1),g_2))\).
+The induced map is
+\(\overline L_T^2:H^2(H,A|_H)\to H^2(G,A)\).
+
+As \(k\)-linear maps \(H^2(H,A|_H)\to H^2(G,A)\),
+\[
+\overline L_T^2=\operatorname{cor}_H^G.
+\]
 
 Source: derived here.
 -/

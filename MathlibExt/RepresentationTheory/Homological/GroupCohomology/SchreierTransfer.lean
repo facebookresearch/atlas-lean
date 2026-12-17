@@ -74,7 +74,8 @@ differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to coho
 N_T(x) = \sum_{t\in T}\rho(t^{-1})x.
 \]
 
-Source: derived here.
+Source: J. S. Milne, *Class Field Theory*, version 4.03 (2020),
+Chapter II, Example 1.29, p. 70 (not read; unverified).
 -/
 noncomputable def corestrictionZero (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] : A →ₗ[k] A := by
@@ -115,7 +116,9 @@ differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to coho
 L^1_T(c)(g) = \sum_{t\in T}\rho(t^{-1})c(a_T(t, g)).
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def corestrictionCochainOne (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
@@ -298,6 +301,8 @@ norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-co
 differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
 \(\overline L^n_T\) is the map induced by the formula on classes.
 
+Let \(f:H\to A\) be any function.
+
 \[
 \sum_{t\in T}\rho(g_1r_T(t, g_1)^{-1})f(a_T(r_T(t, g_1), g_2)) = \rho(g_1)L^1_T(f)(g_2).
 \]
@@ -381,7 +386,9 @@ differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to coho
 L^1_T:Z^1(H, A|_H)\longrightarrow Z^1(G, A)\quad\text{is }k\text{-linear}.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def corestrictionCocyclesOne (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
@@ -438,7 +445,9 @@ differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to coho
 c\longmapsto\pi_G(L^1_T(c))\in H^1(G, A).
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def corestrictionCocycleOneClass (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
@@ -493,7 +502,9 @@ differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to coho
 \overline L^1_T:H^1(H, A|_H)\longrightarrow H^1(G, A), \qquad[c]\longmapsto[L^1_T(c)].
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def corestrictionH1OfRightTransversal (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :

@@ -54,7 +54,9 @@ is the map induced by the formula on classes.
 q_{T, U}(t) = \text{the representative in }U\text{ of }Ht.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def changeRep (T U : H.RightTransversal)
     (t : (T : Set G)) : (U : Set G) :=
@@ -75,7 +77,9 @@ is the map induced by the formula on classes.
 t = b_{T, U}(t)q_{T, U}(t), \qquad b_{T, U}(t)\in H.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def changeFactor (T U : H.RightTransversal)
     (t : (T : Set G)) : H :=
@@ -142,7 +146,9 @@ is the map induced by the formula on classes.
 q_{T, U}:T\overset{\sim}{\longrightarrow}U.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def changeRepEquiv (T U : H.RightTransversal) :
     (T : Set G) ≃ (U : Set G) where
@@ -326,7 +332,9 @@ classes.
 B_{T, U}(c) = \sum_{t\in T}\rho(t^{-1})c(b_{T, U}(t)).
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def corestrictionChangeZero (A : Rep k G)
     (T U : H.RightTransversal) [H.FiniteIndex] :
@@ -437,6 +445,8 @@ transfers, and \(d^0,d^1\) the group-cochain differentials. The symbols \(\pi_H,
 projection of cocycles to cohomology; \(\overline L^n_T\) is the map induced by the formula on
 classes.
 
+Let \(f:H\to A\) be any function.
+
 \[
 \sum_{t\in T}\rho(q(t)^{-1})f(a_U(q(t), g)) = \sum_{u\in U}\rho(u^{-1})f(a_U(u, g)).
 \]
@@ -466,6 +476,8 @@ T}\rho(t^{-1})c(b_{T,U}(t))\). Let \(N_T\) be the norm, \(L^1_T,L^2_T\) the stat
 transfers, and \(d^0,d^1\) the group-cochain differentials. The symbols \(\pi_H,\pi_G\) denote
 projection of cocycles to cohomology; \(\overline L^n_T\) is the map induced by the formula on
 classes.
+
+Let \(f:H\to A\) be any function.
 
 \[
 \sum_{t\in T}\rho(g r_T(t, g)^{-1})f(b(r_T(t, g))) = \rho(g)B_{T, U}(f).

@@ -47,7 +47,9 @@ tuple.
 t\longmapsto e(t).
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 def mapMulEquivRep (e : G ≃* G') (T : H.RightTransversal)
     (t : (T : Set G)) : G' :=
@@ -65,7 +67,9 @@ tuple.
 e(T) = \{e(t):t\in T\}.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 def mapMulEquivSet (e : G ≃* G') (T : H.RightTransversal) : Set G' :=
   Set.range (mapMulEquivRep e T)
@@ -82,7 +86,9 @@ tuple.
 T\overset{\sim}{\longrightarrow}e(T), \qquad t\longmapsto e(t).
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def mapMulEquivRangeEquiv (e : G ≃* G')
     (T : H.RightTransversal) :
@@ -123,7 +129,9 @@ tuple.
 e(T)\text{ is a right transversal for }e(H)\le G'.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable abbrev mapMulEquiv (e : G ≃* G') (T : H.RightTransversal) :
     (H.map (e : G →* G')).RightTransversal := by
@@ -172,7 +180,9 @@ tuple.
 e_T:T\overset{\sim}{\longrightarrow}e(T), \qquad e_T(t) = e(t).
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def mapMulEquivRepEquiv (e : G ≃* G')
     (T : H.RightTransversal) :

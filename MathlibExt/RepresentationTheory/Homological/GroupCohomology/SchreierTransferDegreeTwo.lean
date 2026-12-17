@@ -72,7 +72,9 @@ differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to coho
 L^2_T(z)(g_1, g_2) = \sum_{t\in T}\rho(t^{-1})z(a_T(t, g_1), a_T(r_T(t, g_1), g_2)).
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def corestrictionCochainTwo (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
@@ -200,6 +202,8 @@ action on \(A\). Assume \([G:H]<\infty\), so every displayed sum is finite. Let 
 norm, \(L^1_T,L^2_T\) the stated cochain transfers, and \(d^0,d^1\) the group-cochain
 differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to cohomology;
 \(\overline L^n_T\) is the map induced by the formula on classes.
+
+Let \(f:H\times H\to A\) be any function.
 
 \[
 \sum_{t\in T}\rho(g_1r_T(t, g_1)^{-1})f(a_T(r_T(t, g_1), g_2), a_T(r_T(r_T(t, g_1), g_2),
@@ -361,7 +365,9 @@ differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to coho
 L^2_T:Z^2(H, A|_H)\longrightarrow Z^2(G, A)\quad\text{is }k\text{-linear}.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def corestrictionCocyclesTwo (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
@@ -419,7 +425,9 @@ differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to coho
 z\longmapsto\pi_G(L^2_T(z))\in H^2(G, A).
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def corestrictionCocycleTwoClass (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :
@@ -474,7 +482,9 @@ differentials. The symbols \(\pi_H,\pi_G\) denote projection of cocycles to coho
 \overline L^2_T:H^2(H, A|_H)\longrightarrow H^2(G, A), \qquad[z]\longmapsto[L^2_T(z)].
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def corestrictionH2OfRightTransversal (A : Rep k G)
     (T : H.RightTransversal) [H.FiniteIndex] :

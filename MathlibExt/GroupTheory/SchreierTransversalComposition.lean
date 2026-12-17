@@ -47,7 +47,9 @@ and write \(a,r\) for each Schreier factor and representative. For a tuple of le
 \mu(s, t) = \iota(s)t\in G.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 def productRep (S : K.RightTransversal) (T : H.RightTransversal)
     (p : ↥(S : Set H) × ↥(T : Set G)) : G :=
@@ -88,7 +90,9 @@ and write \(a,r\) for each Schreier factor and representative. For a tuple of le
 P = \{\iota(s)t:s\in S, \ t\in T\}.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 def productSet (S : K.RightTransversal) (T : H.RightTransversal) : Set G :=
   Set.range (productRep S T)
@@ -104,7 +108,9 @@ and write \(a,r\) for each Schreier factor and representative. For a tuple of le
 S\times T\overset{\sim}{\longrightarrow}P, \qquad(s, t)\longmapsto\iota(s)t.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def productRepEquiv (S : K.RightTransversal)
     (T : H.RightTransversal) :
@@ -142,7 +148,9 @@ and write \(a,r\) for each Schreier factor and representative. For a tuple of le
 g = h_gt_g, \quad h_g = k_gs_g\quad\Longmapsto\quad g = \iota(k_g)\mu(s_g, t_g).
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def productDecompositionEquiv (S : K.RightTransversal)
     (T : H.RightTransversal) :
@@ -221,7 +229,9 @@ and write \(a,r\) for each Schreier factor and representative. For a tuple of le
 P = ST\text{ is a right transversal for }\iota(K)\le G.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def product (S : K.RightTransversal)
     (T : H.RightTransversal) : (K.map H.subtype).RightTransversal :=
@@ -238,7 +248,9 @@ and write \(a,r\) for each Schreier factor and representative. For a tuple of le
 S\times T\overset{\sim}{\longrightarrow}ST, \qquad(s, t)\longmapsto\iota(s)t.
 \]
 
-Source: derived here.
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*,
+2nd ed., electronic edition 2.3, Chapter I, §5, subsection 4, "Corestriction",
+p. 47 (not read; unverified).
 -/
 noncomputable def productEquiv (S : K.RightTransversal)
     (T : H.RightTransversal) :
