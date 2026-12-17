@@ -529,3 +529,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Sphere Lower Homotopy](sphere-lower-homotopy/README.md)
 - [Tensor Coefficients](tensor-coefficients/README.md)
 - [Uniform Interval Gluing](uniform-interval-gluing/README.md)
+- [Reduced generalized cohomology theory](reduced-cohomology-theory.md)
+- [Based CWComplex](based-cwcomplex/README.md)
+- [Circle Product](circle-product/README.md)
+- [Sigma](sigma/README.md)
