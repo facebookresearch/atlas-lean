@@ -25,6 +25,8 @@ Thus the overlap concentrates around its quenched Gibbs mean in mean square afte
 
 ## Expansion
 
+Separate the two fluctuation estimates used in the source: (1) the thermal-fluctuation bound from concavity of the perturbed free entropy and the Nishimori identity (SI Lemma 29); (2) the quenched-fluctuation bound (SI Lemma 30), using the generalized-linear-model free-entropy concentration theorem (SI Theorem 6), with Efron–Stein/product-variable and Gaussian concentration inputs.
+
 - Define $L=\frac1n\sum_{i=1}^n\big(\frac{x_i^2}2-x_iX_i^*-\frac{x_iZ'_i}{2\sqrt{R_1}}\big)$, where $x$ is a posterior sample, $R_1=R_1(t,\varepsilon)$ is the signal-to-noise ratio of the side observations $Y'_{t,i}=\sqrt{R_1}X_i^*+Z'_i$, and $Z'_i$ is their Gaussian noise (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Appendix E.2).
 - Prove that $\mathbb E\langle(L-\mathbb E\langle L\rangle_{n,t,\varepsilon})^2\rangle_{n,t,\varepsilon}\ge\frac14\mathbb E\langle(Q_n-\mathbb E\langle Q_n\rangle_{n,t,\varepsilon})^2\rangle_{n,t,\varepsilon}$ (used without proof in Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Appendix E.2, citing Barbier and Macris, 2018, *The adaptive interpolation method: a simple scheme to prove replica formulas in Bayesian inference*, §6).
 - Prove that $\int_{B_n}\mathbb E\langle(L-\langle L\rangle_{n,t,\varepsilon})^2\rangle_{n,t,\varepsilon}\,d\varepsilon\le\rho(1+\rho)/n$ (Barbier, Krzakala, Macris, Miolane and Zdeborová, 2019, SI Lemma 29).
