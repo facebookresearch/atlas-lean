@@ -6,6 +6,7 @@
 - [Two inverse spectral sums locate a point mass on a Dirichlet string](recovering-a-string-point-mass-from-two-spectral-sums.md)
 - [Optimal nonnegative potentials for interval Dirichlet levels](optimal-nonnegative-potentials-for-interval-dirichlet-levels.md)
 - [Uniqueness for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-uniqueness.md)
+- [Time factors of positive, zero and negative interval wave modes](time-factors-of-positive-zero-and-negative-wave-modes.md)
 - [Existence for the one-dimensional Dirichlet problem](dirichlet-1d-exists.md)
 - [Uniqueness for the one-dimensional Dirichlet problem](dirichlet-1d-unique.md)
 - [Single-mode heat-equation solution](single-mode-heat-equation-solution/README.md)
