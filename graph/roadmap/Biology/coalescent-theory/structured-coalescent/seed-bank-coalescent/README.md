@@ -15,3 +15,5 @@
 - [Seed bank diffusion with simultaneous switching](seed-bank-diffusion-with-simultaneous-switching/README.md)
 - [Seed bank coalescent with simultaneous switching](seed-bank-coalescent-with-simultaneous-switching/README.md)
 - [F_ST and site frequency spectrum of seed-bank coalescents](fst-and-site-frequency-spectrum-of-seed-bank-coalescents/README.md)
+- [Seed-bank generators commute with restriction](seed-bank-generator-restriction.md)
+- [Consistency of finite seed-bank path laws](seed-bank-finite-path-consistency.md)
