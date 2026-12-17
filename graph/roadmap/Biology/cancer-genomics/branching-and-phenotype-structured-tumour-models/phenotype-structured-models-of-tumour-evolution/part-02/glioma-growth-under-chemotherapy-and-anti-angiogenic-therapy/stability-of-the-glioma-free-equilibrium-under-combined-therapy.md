@@ -9,7 +9,7 @@ The real state coordinates are ordered as $(g_1,g_2,g_3,g_4,g_5,q,y)$, with the 
 $$\Omega=\{(g_1,g_2,g_3,g_4,g_5,q,y)\in\mathbb R^7: a_1+g_1>0,\ a_2+g_2>0,\ a_4+g_4>0,\ a_5+g_5>0,\ 1+\tau g_4>0\}.$$
 
 Let $F(z)=1$ when $z>0$ and $F(z)=0$ otherwise, and let
-$d_i(g_4,y)=d_{i0}+d_{i1}g_4+d_{i2}y$ for $i\in\{1,2,5\}$.
+$d_i(e,y)=d_{i0}+d_{i1}e+d_{i2}y$ for $i\in\{1,2,5\}$ and real $e$, $y$.
 
 $$g_1' = p_1g_1(1-g_1) - \beta_1g_1(g_2+g_3) - d_1(g_4,y)\frac{g_1q}{a_1+g_1},$$
 
@@ -20,8 +20,6 @@ $$g_3' = p_3g_3\Big(1 - \frac{g_2+g_3}{1+\tau g_4}\Big) - \beta_3g_1g_3 + uF(q)g
 $$g_4' = \mu(g_2+g_3) + p_4g_4(1-g_4) - d_4\frac{g_4y}{a_4+g_4},\qquad g_5' = \alpha\,g_1'F(-g_1')\,g_5 - d_5(g_4,y)\frac{g_5q}{a_5+g_5},$$
 
 $$q' = \phi - \Big(\psi + c_1\frac{g_1}{a_1+g_1} + c_2\frac{g_2}{a_2+g_2} + c_5\frac{g_5}{a_5+g_5}\Big)q,\qquad y' = \delta - \Big(\gamma + c_4\frac{g_4}{a_4+g_4}\Big)y .$$
-
-Chemotherapy kills sensitive cells and converts them to resistant cells at rate $u$. Resistant cells are not killed by chemotherapy. Anti-angiogenic therapy removes both glioma types at rate $\rho$ and inhibits the endothelial support of the glioma carrying capacity $1+\tau g_4$. Neurons die when glial cells decline.
 
 Write $f$ for the vector field given by these seven equations. A global solution is a map $x:\mathbb R\to\mathbb R^7$ such that, for every $t\ge0$, $x(t)\in\Omega$ and $x'(t)=f(x(t))$, where the derivative at zero is the right derivative and derivatives at positive times are the usual derivatives.
 
@@ -37,17 +35,9 @@ Then $f(E_0)=0$ and $E_0$ is locally asymptotically stable in the following sens
 
 Under the same hypotheses, the fourth inequality is equivalent to $\delta>p_4\gamma a_4/d_4$.
 
-## Expansion
+## Remarks
 
-At $E_0$ the Jacobian is triangular when the variables are ordered $g_1, g_2, g_3, g_4, g_5, q, y$. The only linear couplings are $g_2\to g_3$ (conversion $u$), $g_2, g_3\to g_4$ (angiogenic signal $\mu$) and cells $\to q$ (drug uptake); all other interactions are quadratic. The eigenvalues of the cell variables are therefore their per-capita growth rates at zero density:
-
-- $p_1 - d_1(0,y_0)q_0/a_1$ for $g_1$;
-- $p_2 - u - \rho - d_2(0,y_0)q_0/a_2$ for $g_2$;
-- $p_3 - \rho$ for $g_3$;
-- $p_4 - d_4y_0/a_4$ for $g_4$;
-- $-d_5(0,y_0)q_0/a_5 < 0$ for $g_5$.
-
-The agent equations contribute $-\psi$ and $-\gamma$. The Heaviside factors equal $1$ near $E_0$ because $q_0, y_0 > 0$. Requiring every eigenvalue to be negative gives the four conditions, which are equivalent to lower bounds on the infusion rates $\phi$ and $\delta$. A second, glial-dominated equilibrium $E_1 = (g_1^b, 0, 0, g_4^b, 0, q^b, y^b)$, in which glioma is cleared but healthy tissue survives, has more involved local stability conditions (Teorema 3.2).
+The source's claims beyond the statement above. Hanum, Susyanto and Ertiningsih (2023, arXiv:2308.11212v1, Section 3, Teorema 3.2) also give conditions under which the second glioma-free equilibrium $E_1 = (g_1^b, 0, 0, g_4^b, 0, q^b, y^b)$ is locally asymptotically stable.
 
 ## Sources
 
