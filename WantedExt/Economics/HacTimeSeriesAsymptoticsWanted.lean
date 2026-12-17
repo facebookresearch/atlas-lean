@@ -23,104 +23,129 @@ The Newey–West theorem, the Dickey–Fuller and Phillips unit-root limit theor
 Engle–Bollerslev–Nelson–Bougerol–Picard stationarity and moment theorem for GARCH processes.
 -/
 
-@[expose] public section
+set_option autoImplicit false
 
 namespace WantedExt.Economics.HacTimeSeriesAsymptoticsWanted
 
 open MeasureTheory ProbabilityTheory Filter Matrix
 
-/-- The sample autocovariance `Ω̂_j = (1/n) ∑_{t=j}^{n-1} g_t g_{t-j}ᵀ` of observations
-`g_0, …, g_{n-1}`. Source: W. K. Newey and K. D. West, Econometrica 55(3) (1987),
-https://doi.org/10.2307/1913610 -/
-noncomputable def sampleAutocov {k : ℕ} (n j : ℕ) (g : ℕ → Fin k → ℝ) :
-    Matrix (Fin k) (Fin k) ℝ :=
-  Matrix.of fun a b => (1 / (n : ℝ)) * ∑ t ∈ Finset.range (n - j), g (t + j) a * g t b
+noncomputable section
 
-/-- The Bartlett-kernel (Newey–West) estimator
-`Ŝ_m = Ω̂_0 + ∑_{j=1}^m (1 - j/(m+1)) (Ω̂_j + Ω̂_jᵀ)`.
-Source: https://doi.org/10.2307/1913610 -/
-noncomputable def neweyWest {k : ℕ} (n m : ℕ) (g : ℕ → Fin k → ℝ) :
+-- The sample autocovariance `(1/n) ∑_{t=0}^{n-j-1} g (t + j) g tᵀ` of observations
+-- `g 0, …, g (n - 1)` at lag `j`.
+private def sampleAutocov {k : ℕ} (n j : ℕ) (g : ℕ → Fin k → ℝ) :
+    Matrix (Fin k) (Fin k) ℝ :=
+  (1 / (n : ℝ)) • ∑ t ∈ Finset.range (n - j), Matrix.vecMulVec (g (t + j)) (g t)
+
+-- The Bartlett-kernel (Newey–West) estimator with lag truncation `m`,
+-- `Ω̂_0 + ∑_{j=1}^m (1 - j/(m+1)) (Ω̂_j + Ω̂_jᵀ)`.
+private def neweyWest {k : ℕ} (n m : ℕ) (g : ℕ → Fin k → ℝ) :
     Matrix (Fin k) (Fin k) ℝ :=
   sampleAutocov n 0 g + ∑ j ∈ Finset.range m, (1 - ((j : ℝ) + 1) / ((m : ℝ) + 1)) •
     (sampleAutocov n (j + 1) g + (sampleAutocov n (j + 1) g)ᵀ)
 
-/-- The past σ-algebra `σ(X_s : s ≤ t)`. Source: https://doi.org/10.2307/1913610 -/
+-- The past σ-algebra `σ(X s : s ≤ t)`.
 @[instance_reducible]
-def pastSigma {Ω E : Type*} [mE : MeasurableSpace E] (X : ℕ → Ω → E) (t : ℕ) :
+private def pastSigma {Ω E : Type*} [mE : MeasurableSpace E] (X : ℕ → Ω → E) (t : ℕ) :
     MeasurableSpace Ω :=
   ⨆ s, ⨆ (_ : s ≤ t), MeasurableSpace.comap (X s) mE
 
-/-- The future σ-algebra `σ(X_s : s ≥ t)`. Source: https://doi.org/10.2307/1913610 -/
+-- The future σ-algebra `σ(X s : s ≥ t)`.
 @[instance_reducible]
-def futureSigma {Ω E : Type*} [mE : MeasurableSpace E] (X : ℕ → Ω → E) (t : ℕ) :
+private def futureSigma {Ω E : Type*} [mE : MeasurableSpace E] (X : ℕ → Ω → E) (t : ℕ) :
     MeasurableSpace Ω :=
   ⨆ s, ⨆ (_ : t ≤ s), MeasurableSpace.comap (X s) mE
 
-/-- `α` bounds the strong-mixing coefficients:
-`|P(A ∩ B) - P(A)P(B)| ≤ α_m` for `A ∈ σ(X_s : s ≤ t)`, `B ∈ σ(X_s : s ≥ t + m)`.
-Source: https://doi.org/10.2307/1913610 -/
-def IsAlphaMixingBound {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] (P : Measure Ω)
-    (X : ℕ → Ω → E) (α : ℕ → ℝ) : Prop :=
+-- `α` bounds the strong-mixing coefficients of `X`:
+-- `|P(A ∩ B) - P(A)P(B)| ≤ α m` for `A ∈ σ(X s : s ≤ t)` and `B ∈ σ(X s : s ≥ t + m)`.
+private def IsAlphaMixingBound {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
+    (P : Measure Ω) (X : ℕ → Ω → E) (α : ℕ → ℝ) : Prop :=
   ∀ (t m : ℕ) (A B : Set Ω), @MeasurableSet Ω (pastSigma X t) A →
     @MeasurableSet Ω (futureSigma X (t + m)) B →
     |(P (A ∩ B)).toReal - (P A).toReal * (P B).toReal| ≤ α m
 
-/-- `φ` bounds the uniform-mixing coefficients:
-`|P(A ∩ B) - P(A)P(B)| ≤ φ_m P(A)` for `A ∈ σ(X_s : s ≤ t)`, `B ∈ σ(X_s : s ≥ t + m)`.
-Source: https://doi.org/10.2307/1913610 -/
-def IsPhiMixingBound {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] (P : Measure Ω)
-    (X : ℕ → Ω → E) (φ : ℕ → ℝ) : Prop :=
+-- `φ` bounds the uniform-mixing coefficients of `X`:
+-- `|P(A ∩ B) - P(A)P(B)| ≤ φ m * P(A)` for `A ∈ σ(X s : s ≤ t)` and `B ∈ σ(X s : s ≥ t + m)`.
+private def IsPhiMixingBound {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
+    (P : Measure Ω) (X : ℕ → Ω → E) (φ : ℕ → ℝ) : Prop :=
   ∀ (t m : ℕ) (A B : Set Ω), @MeasurableSet Ω (pastSigma X t) A →
     @MeasurableSet Ω (futureSigma X (t + m)) B →
     |(P (A ∩ B)).toReal - (P A).toReal * (P B).toReal| ≤ φ m * (P A).toReal
 
-/-- Mixing coefficients of size `-a`: `α_m ≤ C m^(-λ)` for some `λ > a`.
-Source: https://doi.org/10.2307/1913610 -/
-def HasMixingSize (α : ℕ → ℝ) (a : ℝ) : Prop :=
-  ∃ lam : ℝ, a < lam ∧ ∃ C : ℝ, ∀ m : ℕ, 1 ≤ m → α m ≤ C * (m : ℝ) ^ (-lam)
+-- Mixing coefficients of size `-a`: `c m ≤ C * m ^ (-λ)` for all `m ≥ 1`, for some `λ > a`
+-- and some constant `C`.
+private def HasMixingSize (c : ℕ → ℝ) (a : ℝ) : Prop :=
+  ∃ lam : ℝ, a < lam ∧ ∃ C : ℝ, ∀ m : ℕ, 1 ≤ m → c m ≤ C * (m : ℝ) ^ (-lam)
 
-/-- `sup_t E‖h(z_t, θ₀)‖^q < ∞`. Source: https://doi.org/10.2307/1913610 -/
-def MomentBound {Ω Z : Type*} [MeasurableSpace Ω] (P : Measure Ω) {k p : ℕ} (z : ℕ → Ω → Z)
-    (h : Z → (Fin p → ℝ) → Fin k → ℝ) (θ0 : Fin p → ℝ) (q : ℝ) : Prop :=
+-- `sup_t E‖h (z t) θ0‖ ^ q < ∞`, with each moment finite.
+private def MomentBound {Ω Z : Type*} [MeasurableSpace Ω] (P : Measure Ω) {k p : ℕ}
+    (z : ℕ → Ω → Z) (h : Z → (Fin p → ℝ) → Fin k → ℝ) (θ0 : Fin p → ℝ) (q : ℝ) : Prop :=
   ∃ C : ℝ, ∀ t, Integrable (fun ω => ‖h (z t ω) θ0‖ ^ q) P ∧
     ∫ ω, ‖h (z t ω) θ0‖ ^ q ∂P ≤ C
 
-/-- Convergence in probability: `P(|X_n - c| ≥ ε) → 0` for every `ε > 0`.
-Source: https://doi.org/10.2307/1913610 -/
-def TendstoInProbability {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : ℕ → Ω → ℝ)
-    (c : ℝ) : Prop :=
+-- Convergence in probability: `P(|X n - c| ≥ ε) → 0` for every `ε > 0`.
+private def TendstoInProbability {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (X : ℕ → Ω → ℝ) (c : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → Tendsto (fun n => P {ω | ε ≤ |X n ω - c|}) atTop (nhds 0)
 
-/-- Convergence in distribution of measurable `X_n`: `E f(X_n) → ∫ f dμ` for every bounded
-continuous `f`. Source: P. C. B. Phillips, Econometrica 55(2) (1987),
-https://doi.org/10.2307/1913237 -/
-def ConvergesInDistribution {Ω E : Type*} [MeasurableSpace Ω] [TopologicalSpace E]
+-- Convergence in distribution of measurable `X n` to `μ`: `E f(X n) → ∫ f dμ` for every
+-- bounded continuous `f`.
+private def ConvergesInDistribution {Ω E : Type*} [MeasurableSpace Ω] [TopologicalSpace E]
     [MeasurableSpace E] (P : Measure Ω) (X : ℕ → Ω → E) (μ : Measure E) : Prop :=
   (∀ n, Measurable (X n)) ∧ ∀ f : BoundedContinuousFunction E ℝ,
     Tendsto (fun n => ∫ ω, f (X n ω) ∂P) atTop (nhds (∫ x, f x ∂μ))
 
-/-- `μ = N(0, V)` for positive semidefinite `V`: every linear form `x ↦ tᵀx` has law
-`N(0, tᵀ V t)`. Source: https://doi.org/10.2307/1913237 -/
-def IsCenteredGaussian {ι : Type*} [Fintype ι] (μ : Measure (ι → ℝ)) (V : Matrix ι ι ℝ) :
-    Prop :=
-  V.PosSemidef ∧ ∀ t : ι → ℝ, μ.map (fun x => ∑ j, t j * x j) =
-    gaussianReal 0 (∑ i, ∑ j, t i * V i j * t j).toNNReal
+-- `μ = N(0, V)` for positive semidefinite `V`: every linear form `x ↦ t ⬝ᵥ x` has law
+-- `N(0, t ⬝ᵥ V t)`.
+private def IsCenteredGaussian {ι : Type*} [Fintype ι] (μ : Measure (ι → ℝ))
+    (V : Matrix ι ι ℝ) : Prop :=
+  V.PosSemidef ∧ ∀ t : ι → ℝ, μ.map (fun x => t ⬝ᵥ x) = gaussianReal 0 (t ⬝ᵥ (V *ᵥ t)).toNNReal
 
-/-- `μ = χ²_r`: the law of `‖Z‖²` for `Z ~ N(0, I_r)`. Source: https://doi.org/10.2307/1913610 -/
-def IsChiSquared (μ : Measure ℝ) (r : ℕ) : Prop :=
-  ∃ ν : Measure (Fin r → ℝ), IsCenteredGaussian ν (1 : Matrix (Fin r) (Fin r) ℝ) ∧
-    μ = ν.map (fun z => ∑ i, z i ^ 2)
+/-- **Newey–West HAC covariance matrix estimator consistency theorem.** Let
+$(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space, $Z$ a measurable space,
+$z_0, z_1, \dots$ random elements of $Z$, $h : Z \times \mathbb{R}^p \to \mathbb{R}^k$ a moment
+function, $\theta_0 \in \mathbb{R}^p$, $\hat\theta_1, \hat\theta_2, \dots$ random vectors in
+$\mathbb{R}^p$, $\Gamma_0, \Gamma_1, \dots$ and $S$ real $k \times k$ matrices, and
+$m : \mathbb{N} \to \mathbb{N}$ a lag truncation. For vectors $g_0, g_1, \dots$ in
+$\mathbb{R}^k$, a sample size $n$ and a lag $j$, the sample autocovariance is
+$\hat\Omega_j = \frac{1}{n} \sum_{t=0}^{n-j-1} g_{t+j}\, g_t^\top$, and the Bartlett
+(Newey–West) estimator with lag truncation $M \ge 0$ is
+$\hat S_{n,M} = \hat\Omega_0 + \sum_{j=1}^{M} \bigl(1 - \frac{j}{M+1}\bigr)
+(\hat\Omega_j + \hat\Omega_j^\top)$. A sequence $(\alpha_m)$ bounds the strong-mixing
+coefficients of $(z_t)$ when
+$\lvert \mathbb{P}(A \cap B) - \mathbb{P}(A)\mathbb{P}(B) \rvert \le \alpha_m$ for all $t, m$,
+every $A \in \sigma(z_s : s \le t)$ and every $B \in \sigma(z_s : s \ge t + m)$; a sequence
+$(\phi_m)$ bounds its uniform-mixing coefficients when the same difference is at most
+$\phi_m\, \mathbb{P}(A)$. A sequence $(c_m)$ is of size $-a$ when there are $\lambda > a$ and a
+constant $C$ with $c_m \le C m^{-\lambda}$ for every $m \ge 1$. Write
+$h_t = h(z_t, \theta_0)$ and $\hat h_t = h(z_t, \hat\theta_n)$.
 
-/-- **Newey–West HAC theorem.** `Ŝ_m` is symmetric positive semidefinite for every sample and
-every `m`. If `h_t = h(z_t, θ₀)` is covariance stationary with mean zero, autocovariances `Γ_j`
-and long-run variance `S = Γ_0 + ∑_{j ≥ 1} (Γ_j + Γ_jᵀ)`; `z` is α-mixing of size
-`-2r/(r-1)`, `r > 1`, or φ-mixing of size `-2r/(2r-1)`, `r ≥ 1`, with
-`sup_t E‖h_t‖^{4r} < ∞`; `θ̂ - θ₀ = O_p(n^{-1/2})`; `h` is C¹ in `θ` on a neighborhood `N` of
-`θ₀` with `sup_t E sup_N ‖∂h/∂θ‖² < ∞`; and `m(n) → ∞`, `m(n) = o(n^{1/4})`; then
-`Ŝ_m →p S` for `ĥ_t = h(z_t, θ̂)`. Consequently sandwich variances `D Ŝ_m Dᵀ →p D S Dᵀ`
-(consistent standard errors), and for nonsingular `S` and `√n ḡ →d N(0, S)` the Wald statistic
-`n ḡᵀ Ŝ_m⁻¹ ḡ →d χ²_k`. Source: https://doi.org/10.2307/1913610 -/
-theorem_wanted newey_west_hac_consistency_psd {Ω Z : Type*} [MeasurableSpace Ω]
+Then (1) for every $n$, every $M \ge 0$ and all vectors $g_0, g_1, \dots$, the matrix
+$\hat S_{n,M}$ is symmetric positive semidefinite.
+
+(2) Suppose that every $z_t$ is measurable, $h$ is jointly measurable and every
+$\hat\theta_n$ is measurable; that $\mathbb{E}[h_t] = 0$ for every $t$; that
+$\mathbb{E}[h_{t,a}\, h_{t-j,b}] = \Gamma_j(a, b)$ for all $j \le t$ and all coordinates
+$a, b$; that $\sum_{j \ge 1} (\Gamma_j + \Gamma_j^\top)$ converges entrywise to
+$S - \Gamma_0$; that either for some $r > 1$ the strong-mixing coefficients of $(z_t)$ are
+bounded by a sequence of size $-2r/(r-1)$, or for some $r \ge 1$ its uniform-mixing
+coefficients are bounded by a sequence of size $-2r/(2r-1)$, and in either case every
+$\lVert h_t \rVert^{4r}$ is integrable with $\sup_t \mathbb{E}\lVert h_t \rVert^{4r} < \infty$;
+that $\hat\theta_n - \theta_0 = O_p(n^{-1/2})$, that is, for every $\varepsilon > 0$ there is
+$M$ with $\mathbb{P}(\sqrt{n}\, \lVert \hat\theta_n - \theta_0 \rVert > M) \le \varepsilon$ for
+all large $n$; that there are an open neighborhood $N$ of $\theta_0$ and a function
+$D : Z \to \mathbb{R}$ such that for every $x \in Z$ the map $\theta \mapsto h(x, \theta)$ is
+differentiable at every point of $N$ with derivative continuous on $N$ and of operator norm at
+most $D(x)$ there, and every $D(z_t)^2$ is integrable with
+$\sup_t \mathbb{E}[D(z_t)^2] < \infty$; and that $m(n) \to \infty$ and
+$m(n) / n^{1/4} \to 0$. Then every entry of $\hat S_{n, m(n)}$ computed from
+$\hat h_0, \dots, \hat h_{n-1}$ converges in probability to the corresponding entry of $S$.
+
+Source: Whitney K. Newey and Kenneth D. West, "A Simple, Positive Semi-Definite,
+Heteroskedasticity and Autocorrelation Consistent Covariance Matrix", Econometrica
+55(3):703–708, 1987, https://doi.org/10.2307/1913610, Theorem 1 (item 1) and Theorem 2
+(item 2) (not read; unverified). -/
+public theorem_wanted newey_west_hac_consistency_psd {Ω Z : Type*} [MeasurableSpace Ω]
     [MeasurableSpace Z] (P : Measure Ω) [IsProbabilityMeasure P] {k p : ℕ} (z : ℕ → Ω → Z)
     (h : Z → (Fin p → ℝ) → Fin k → ℝ) (θ0 : Fin p → ℝ) (θh : ℕ → Ω → Fin p → ℝ)
     (Γ : ℕ → Matrix (Fin k) (Fin k) ℝ) (S : Matrix (Fin k) (Fin k) ℝ) (m : ℕ → ℕ) :
@@ -144,104 +169,148 @@ theorem_wanted newey_west_hac_consistency_psd {Ω Z : Type*} [MeasurableSpace Ω
             ∫ ω, D (z t ω) ^ 2 ∂P ≤ C) →
       Tendsto m atTop atTop →
       Tendsto (fun n => (m n : ℝ) / (n : ℝ) ^ ((1 : ℝ) / 4)) atTop (nhds 0) →
-      (∀ a b, TendstoInProbability P
-        (fun n ω => neweyWest n (m n) (fun t => h (z t ω) (θh n ω)) a b) (S a b)) ∧
-      (∀ (q : ℕ) (D : Matrix (Fin q) (Fin k) ℝ) (a b : Fin q), TendstoInProbability P
-        (fun n ω => (D * neweyWest n (m n) (fun t => h (z t ω) (θh n ω)) * Dᵀ) a b)
-        ((D * S * Dᵀ) a b)) ∧
-      ∀ (gbar : ℕ → Ω → Fin k → ℝ) (Sinv : ℕ → Ω → Matrix (Fin k) (Fin k) ℝ),
-        S.det ≠ 0 → (∀ n a b, Measurable (fun ω => Sinv n ω a b)) →
-        (∀ n ω, (neweyWest n (m n) (fun t => h (z t ω) (θh n ω))).det ≠ 0 →
-          neweyWest n (m n) (fun t => h (z t ω) (θh n ω)) * Sinv n ω = 1) →
-        (∃ ν, IsCenteredGaussian ν S ∧
-          ConvergesInDistribution P (fun n ω => Real.sqrt n • gbar n ω) ν) →
-        ∃ μ, IsChiSquared μ k ∧ ConvergesInDistribution P
-          (fun n ω => (n : ℝ) * ∑ a, ∑ b, gbar n ω a * Sinv n ω a b * gbar n ω b) μ)
+      ∀ a b, TendstoInProbability P
+        (fun n ω => neweyWest n (m n) (fun t => h (z t ω) (θh n ω)) a b) (S a b))
 
-/-- `W` is a standard Brownian motion on `[0, 1]`: measurable coordinates, continuous paths on
-`[0, 1]`, and centered Gaussian finite-dimensional laws with `Cov(W(r), W(s)) = min r s`.
-Source: https://doi.org/10.2307/1913237 -/
-def IsStandardBrownianMotion {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+-- `W` is a standard Brownian motion on `[0, 1]`: measurable coordinates, continuous paths on
+-- `[0, 1]`, and centered Gaussian finite-dimensional laws with covariance `min r s`.
+private def IsStandardBrownianMotion {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (W : ℝ → Ω → ℝ) : Prop :=
   (∀ r, Measurable (W r)) ∧ (∀ ω, ContinuousOn (fun r => W r ω) (Set.Icc 0 1)) ∧
     ∀ (m : ℕ) (τ : Fin m → ℝ), (∀ i, τ i ∈ Set.Icc (0 : ℝ) 1) →
       IsCenteredGaussian (P.map (fun ω i => W (τ i) ω)) (Matrix.of fun i j => min (τ i) (τ j))
 
-/-- The unit-root level `y_t = ∑_{s=1}^t u_s`, so `y_t = y_{t-1} + u_t`, `y_0 = 0`.
-Source: D. A. Dickey and W. A. Fuller, JASA 74 (1979),
-https://doi.org/10.1080/01621459.1979.10482531 -/
-noncomputable def level (u : ℕ → ℝ) (t : ℕ) : ℝ :=
+-- The unit-root level `y t = ∑_{s=1}^t u s`, so `y t = y (t - 1) + u t` and `y 0 = 0`.
+private def level (u : ℕ → ℝ) (t : ℕ) : ℝ :=
   ∑ s ∈ Finset.range t, u (s + 1)
 
-/-- `∑_{t=1}^n y_{t-1}²`. Source: https://doi.org/10.2307/1913237 -/
-noncomputable def sumSqLag (u : ℕ → ℝ) (n : ℕ) : ℝ :=
+-- `∑_{t=1}^n y (t - 1) ^ 2`.
+private def sumSqLag (u : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∑ t ∈ Finset.range n, level u t ^ 2
 
-/-- `∑_{t=1}^n y_{t-1} u_t`. Source: https://doi.org/10.2307/1913237 -/
-noncomputable def crossLag (u : ℕ → ℝ) (n : ℕ) : ℝ :=
+-- `∑_{t=1}^n y (t - 1) * u t`.
+private def crossLag (u : ℕ → ℝ) (n : ℕ) : ℝ :=
   ∑ t ∈ Finset.range n, level u t * u (t + 1)
 
-/-- The least-squares estimator `ρ̂ = ∑ y_{t-1} y_t / ∑ y_{t-1}²`.
-Source: https://doi.org/10.1080/01621459.1979.10482531 -/
-noncomputable def rhoHat (u : ℕ → ℝ) (n : ℕ) : ℝ :=
+-- The least-squares estimator `ρ̂ = ∑ y (t - 1) y t / ∑ y (t - 1) ^ 2`.
+private def rhoHat (u : ℕ → ℝ) (n : ℕ) : ℝ :=
   (∑ t ∈ Finset.range n, level u t * level u (t + 1)) / sumSqLag u n
 
-/-- The residual variance `s² = (1/n) ∑_{t=1}^n (y_t - ρ̂ y_{t-1})²`.
-Source: https://doi.org/10.2307/1913237 -/
-noncomputable def residVar (u : ℕ → ℝ) (n : ℕ) : ℝ :=
-  (1 / (n : ℝ)) * ∑ t ∈ Finset.range n, (level u (t + 1) - rhoHat u n * level u t) ^ 2
+-- The least-squares residual `û (t + 1) = y (t + 1) - ρ̂ y t`.
+private def resid (u : ℕ → ℝ) (n t : ℕ) : ℝ :=
+  level u (t + 1) - rhoHat u n * level u t
 
-/-- The `t`-statistic `t_ρ̂ = (ρ̂ - 1) (∑ y_{t-1}²)^{1/2} / s` for `ρ = 1`.
-Source: https://doi.org/10.2307/1913237 -/
-noncomputable def tStat (u : ℕ → ℝ) (n : ℕ) : ℝ :=
+-- The residual variance `s² = (1/n) ∑_{t=1}^n û t ^ 2`.
+private def residVar (u : ℕ → ℝ) (n : ℕ) : ℝ :=
+  (1 / (n : ℝ)) * ∑ t ∈ Finset.range n, resid u n t ^ 2
+
+-- The Bartlett-weighted residual variance with `l` lags,
+-- `(1/n) ∑_{t=1}^n û t ^ 2 + (2/n) ∑_{τ=1}^l (1 - τ/(l+1)) ∑_{t=τ+1}^n û t û (t - τ)`.
+private def bartlettResidVar (u : ℕ → ℝ) (n l : ℕ) : ℝ :=
+  residVar u n + (2 / (n : ℝ)) * ∑ τ ∈ Finset.range l, (1 - ((τ : ℝ) + 1) / ((l : ℝ) + 1)) *
+    ∑ t ∈ Finset.range (n - (τ + 1)), resid u n (t + (τ + 1)) * resid u n t
+
+-- The `t`-statistic `(ρ̂ - 1) (∑ y (t - 1) ^ 2)^(1/2) / s` for `ρ = 1`.
+private def tStat (u : ℕ → ℝ) (n : ℕ) : ℝ :=
   (rhoHat u n - 1) * Real.sqrt (sumSqLag u n) / Real.sqrt (residVar u n)
 
-/-- The Phillips corrected statistic
-`Z_α = n(ρ̂ - 1) - (σ̂² - σ̂_u²)/(2 n⁻² ∑ y_{t-1}²)`. Source: https://doi.org/10.2307/1913237 -/
-noncomputable def phillipsZAlpha (u : ℕ → ℝ) (n : ℕ) (s2 su2 : ℝ) : ℝ :=
+-- The Phillips corrected statistic `n(ρ̂ - 1) - (s2 - su2) / (2 n⁻² ∑ y (t - 1) ^ 2)`.
+private def phillipsZAlpha (u : ℕ → ℝ) (n : ℕ) (s2 su2 : ℝ) : ℝ :=
   n * (rhoHat u n - 1) - (s2 - su2) / (2 * (sumSqLag u n / (n : ℝ) ^ 2))
 
-/-- The partial-sum process `X_n(r) = n^{-1/2} y_{⌊nr⌋}`.
-Source: https://doi.org/10.2307/1913237 -/
-noncomputable def partialSumProcess (u : ℕ → ℝ) (n : ℕ) (r : ℝ) : ℝ :=
+-- The partial-sum process `r ↦ n^(-1/2) y ⌊n r⌋`.
+private def partialSumProcess (u : ℕ → ℝ) (n : ℕ) (r : ℝ) : ℝ :=
   level u ⌊(n : ℝ) * r⌋₊ / Real.sqrt n
 
-/-- `∫_0^1 x(r)² dr`. Source: https://doi.org/10.2307/1913237 -/
-noncomputable def integralSqUnit (x : ℝ → ℝ) : ℝ :=
+-- `∫_0^1 x(r)² dr`.
+private def integralSqUnit (x : ℝ → ℝ) : ℝ :=
   integral (volume.restrict (Set.Icc (0 : ℝ) 1)) fun r => x r ^ 2
 
-/-- The statistics `(n⁻² ∑ y_{t-1}², n⁻¹ ∑ y_{t-1} u_t, n(ρ̂ - 1), t_ρ̂)`.
-Source: https://doi.org/10.2307/1913237 -/
-noncomputable def unitRootStats (u : ℕ → ℝ) (n : ℕ) : Fin 4 → ℝ :=
+-- The statistics `(n⁻² ∑ y (t - 1) ^ 2, n⁻¹ ∑ y (t - 1) u t, n(ρ̂ - 1), t_ρ̂)`.
+private def unitRootStats (u : ℕ → ℝ) (n : ℕ) : Fin 4 → ℝ :=
   ![sumSqLag u n / (n : ℝ) ^ 2, crossLag u n / n, n * (rhoHat u n - 1), tStat u n]
 
-/-- The Phillips limits `(σ² ∫W², (σ² W(1)² - σ_u²)/2, (W(1)² - σ_u²/σ²)/(2∫W²),
-(σ² W(1)² - σ_u²)/(2 σ σ_u (∫W²)^{1/2}))` for a path `x` of `W`.
-Source: https://doi.org/10.2307/1913237 -/
-noncomputable def unitRootLimits (σsq σusq : ℝ) (x : ℝ → ℝ) : Fin 4 → ℝ :=
+-- The Phillips limits of `unitRootStats` for a path `x` of the Brownian motion.
+private def unitRootLimits (σsq σusq : ℝ) (x : ℝ → ℝ) : Fin 4 → ℝ :=
   ![σsq * integralSqUnit x, (σsq * x 1 ^ 2 - σusq) / 2,
     (x 1 ^ 2 - σusq / σsq) / (2 * integralSqUnit x),
     (σsq * x 1 ^ 2 - σusq) /
       (2 * Real.sqrt σsq * Real.sqrt σusq * Real.sqrt (integralSqUnit x))]
 
-/-- The Dickey–Fuller limits `(∫W dW / ∫W², ∫W dW / (∫W²)^{1/2})` with
-`∫_0^1 W dW = (W(1)² - 1)/2`. Source: https://doi.org/10.1080/01621459.1979.10482531 -/
-noncomputable def dickeyFullerLimits (x : ℝ → ℝ) : Fin 2 → ℝ :=
+-- The Dickey–Fuller limits `((x 1 ^ 2 - 1) / 2 / ∫ x², (x 1 ^ 2 - 1) / 2 / (∫ x²)^(1/2))`.
+private def dickeyFullerLimits (x : ℝ → ℝ) : Fin 2 → ℝ :=
   ![(x 1 ^ 2 - 1) / 2 / integralSqUnit x, (x 1 ^ 2 - 1) / 2 / Real.sqrt (integralSqUnit x)]
 
-/-- **Dickey–Fuller / Phillips unit-root theorem.** Let `y_t = y_{t-1} + u_t`, `y_0 = 0`, with
-`E u_t = 0`, `sup_t E|u_t|^β < ∞` for some `β > 2`, `σ² = lim n⁻¹ E S_n² > 0`,
-`σ_u² = lim n⁻¹ ∑ E u_t² > 0` (as the `t`-limit requires), and strong mixing with
-`∑ α_m^{1-2/β} < ∞`. Then the functional CLT `X_n ⇒ σW` holds (finite-dimensional laws jointly
-with the statistics, plus asymptotic uniform equicontinuity, which characterizes weak
-convergence to a continuous limit, as `D[0,1]` is not in Mathlib); the sample moments,
-`n(ρ̂ - 1)` and `t_ρ̂` converge jointly to the Phillips limits; `s² →p σ_u²`; for i.i.d.
-innovations `σ_u² = σ²` and the limits are the Dickey–Fuller ones; and for any consistent
-`σ̂², σ̂_u²` the corrected `Z_α` converges, jointly with the statistics, to `∫W dW / ∫W²`.
-Sources: https://doi.org/10.1080/01621459.1979.10482531; https://doi.org/10.2307/1913237 -/
-theorem_wanted dickey_fuller_phillips_unit_root_limits {Ω Ω2 : Type*} [MeasurableSpace Ω]
-    [MeasurableSpace Ω2] (P : Measure Ω) [IsProbabilityMeasure P] (Q : Measure Ω2)
-    (W : ℝ → Ω2 → ℝ) (u : ℕ → Ω → ℝ) (β σsq σusq : ℝ) (α : ℕ → ℝ) :
+/-- **Dickey–Fuller and Phillips unit-root functional limit theorem.** Let
+$(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space carrying real innovations
+$u_0, u_1, u_2, \dots$, and let $(\Omega_2, \mathcal{F}_2, Q)$ be a measure space carrying a
+standard Brownian motion $W$ on $[0,1]$: every $W(r)$ is measurable, every path is continuous
+on $[0,1]$, and for all $r_1, \dots, r_m \in [0,1]$ the vector $(W(r_1), \dots, W(r_m))$ is
+centered Gaussian with covariance $\min(r_i, r_j)$, a centered Gaussian law with covariance
+$V$ being a law under which every linear form $t^\top x$ is $\mathcal{N}(0, t^\top V t)$.
+Let $\beta, \sigma^2, \sigma_u^2 \in \mathbb{R}$ and let $(\alpha_m)$ be a real sequence.
+Define the unit-root levels $y_0 = 0$ and $y_t = y_{t-1} + u_t$, the least-squares estimator
+$\hat\rho = \sum_{t=1}^{n} y_{t-1} y_t / \sum_{t=1}^{n} y_{t-1}^2$, the residuals
+$\hat u_t = y_t - \hat\rho\, y_{t-1}$, the residual variance
+$s^2 = \frac{1}{n} \sum_{t=1}^{n} \hat u_t^2$, the $t$-statistic
+$t_{\hat\rho} = (\hat\rho - 1) \bigl(\sum_{t=1}^{n} y_{t-1}^2\bigr)^{1/2} / s$, the
+partial-sum process $X_n(r) = n^{-1/2} y_{\lfloor n r \rfloor}$ for $r \in [0,1]$, the
+Bartlett-weighted variance with $l$ lags
+$s^2_{nl} = \frac{1}{n} \sum_{t=1}^{n} \hat u_t^2 + \frac{2}{n} \sum_{\tau=1}^{l}
+\bigl(1 - \frac{\tau}{l+1}\bigr) \sum_{t=\tau+1}^{n} \hat u_t \hat u_{t-\tau}$, and, for
+estimators $\hat\sigma^2, \hat\sigma_u^2$, the corrected statistic
+$Z_\alpha = n(\hat\rho - 1) - (\hat\sigma^2 - \hat\sigma_u^2) / \bigl(2 n^{-2}
+\sum_{t=1}^{n} y_{t-1}^2\bigr)$. Write $T_n = \bigl(n^{-2} \sum_{t=1}^{n} y_{t-1}^2,\
+n^{-1} \sum_{t=1}^{n} y_{t-1} u_t,\ n(\hat\rho - 1),\ t_{\hat\rho}\bigr)$ for the vector of
+statistics and $\Lambda = \bigl(\sigma^2 \int_0^1 W^2,\ \frac{1}{2}(\sigma^2 W(1)^2 -
+\sigma_u^2),\ \frac{W(1)^2 - \sigma_u^2/\sigma^2}{2 \int_0^1 W^2},\ \frac{\sigma^2 W(1)^2 -
+\sigma_u^2}{2 \sigma \sigma_u (\int_0^1 W^2)^{1/2}}\bigr)$ for its Phillips limit, where
+$\int_0^1 W^2 = \int_0^1 W(r)^2\, dr$, and
+$\Lambda_{DF} = \bigl(\frac{(W(1)^2 - 1)/2}{\int_0^1 W^2},\
+\frac{(W(1)^2 - 1)/2}{(\int_0^1 W^2)^{1/2}}\bigr)$ for the Dickey–Fuller limits.
+Convergence in distribution of measurable random vectors means convergence of the
+expectations of every bounded continuous function, and convergence in probability to a
+constant $c$ means $\mathbb{P}(\lvert X_n - c \rvert \ge \varepsilon) \to 0$ for every
+$\varepsilon > 0$.
+
+Assume that every $u_t$ is measurable and integrable with $\mathbb{E}[u_t] = 0$; that
+$\beta > 2$ and every $\lvert u_t \rvert^{\beta}$ is integrable with
+$\sup_t \mathbb{E}\lvert u_t \rvert^{\beta} < \infty$; that $\sigma^2 > 0$ and
+$n^{-1} \mathbb{E}[y_n^2] \to \sigma^2$; that $\sigma_u^2 > 0$ and
+$n^{-1} \sum_{t=1}^{n} \mathbb{E}[u_t^2] \to \sigma_u^2$; and that
+$\lvert \mathbb{P}(A \cap B) - \mathbb{P}(A)\mathbb{P}(B) \rvert \le \alpha_m$ for all $t, m$,
+every $A \in \sigma(u_s : s \le t)$ and every $B \in \sigma(u_s : s \ge t + m)$, with
+$\sum_{m} \alpha_m^{1 - 2/\beta} < \infty$. Then, as $n \to \infty$:
+(1) for all $r_1, \dots, r_m \in [0,1]$, the vector $(X_n(r_1), \dots, X_n(r_m), T_n)$
+converges in distribution to $(\sigma W(r_1), \dots, \sigma W(r_m), \Lambda)$; this gives the
+finite-dimensional part of the functional limit $X_n \Rightarrow \sigma W$ jointly with the
+limits of the sample moments, of $n(\hat\rho - 1)$ and of $t_{\hat\rho}$;
+(2) for all $\varepsilon, \eta > 0$ there is $\delta > 0$ such that for all large $n$, the
+probability that $\lvert X_n(r) - X_n(s) \rvert > \varepsilon$ for some
+$r, s \in [0,1]$ with $\lvert r - s \rvert < \delta$ is at most $\eta$, the asymptotic
+equicontinuity that completes the functional limit theorem;
+(3) $s^2 \to \sigma_u^2$ in probability;
+(4) if moreover $u_1, u_2, \dots$ are independent and identically distributed, then
+$\sigma_u^2 = \sigma^2$ and $(n(\hat\rho - 1), t_{\hat\rho})$ converges in distribution to
+$\Lambda_{DF}$;
+(5) for all measurable estimators $\hat\sigma^2 \to \sigma^2$ and
+$\hat\sigma_u^2 \to \sigma_u^2$ in probability, $(T_n, Z_\alpha)$ converges in distribution to
+$\bigl(\Lambda, \frac{(W(1)^2 - 1)/2}{\int_0^1 W^2}\bigr)$;
+(6) if moreover every $\lvert u_t \rvert^{2\beta}$ is integrable with
+$\sup_t \mathbb{E}\lvert u_t \rvert^{2\beta} < \infty$, then for every lag sequence
+$l(n) \to \infty$ with $l(n)/n^{1/4} \to 0$, $s^2_{n\,l(n)} \to \sigma^2$ in probability, so
+$\hat\sigma^2 = s^2_{n\,l(n)}$ and $\hat\sigma_u^2 = s^2$ are admissible in (5).
+
+Sources: David A. Dickey and Wayne A. Fuller, "Distribution of the Estimators for
+Autoregressive Time Series with a Unit Root", Journal of the American Statistical
+Association 74(366a):427–431, 1979, https://doi.org/10.1080/01621459.1979.10482531,
+Theorem 1 (item 4) (not read; unverified). P. C. B. Phillips, "Time Series Regression with a
+Unit Root", Econometrica 55(2):277–301, 1987, https://doi.org/10.2307/1913237,
+Assumption 2.1 and Section 3, Theorem 3.1 (items 1 to 3), Section 4 (items 3 and 6) and
+Section 5 (item 5) (not read; unverified). -/
+public theorem_wanted dickey_fuller_phillips_unit_root_limits {Ω Ω2 : Type*}
+    [MeasurableSpace Ω] [MeasurableSpace Ω2] (P : Measure Ω) [IsProbabilityMeasure P]
+    (Q : Measure Ω2) (W : ℝ → Ω2 → ℝ) (u : ℕ → Ω → ℝ) (β σsq σusq : ℝ) (α : ℕ → ℝ) :
     IsStandardBrownianMotion Q W →
     (∀ t, Measurable (u t)) → (∀ t, Integrable (u t) P ∧ ∫ ω, u t ω ∂P = 0) → 2 < β →
     (∃ C : ℝ, ∀ t, Integrable (fun ω => |u t ω| ^ β) P ∧ ∫ ω, |u t ω| ^ β ∂P ≤ C) →
@@ -266,98 +335,142 @@ theorem_wanted dickey_fuller_phillips_unit_root_limits {Ω Ω2 : Type*} [Measura
       σusq = σsq ∧ ConvergesInDistribution P
         (fun n ω => ![n * (rhoHat (fun s => u s ω) n - 1), tStat (fun s => u s ω) n])
         (Q.map fun ω => dickeyFullerLimits (fun r => W r ω))) ∧
-    ∀ s2 su2 : ℕ → Ω → ℝ, (∀ n, Measurable (s2 n)) → (∀ n, Measurable (su2 n)) →
+    (∀ s2 su2 : ℕ → Ω → ℝ, (∀ n, Measurable (s2 n)) → (∀ n, Measurable (su2 n)) →
       TendstoInProbability P s2 σsq → TendstoInProbability P su2 σusq →
       ConvergesInDistribution P
         (fun n ω => Sum.elim (unitRootStats (fun s => u s ω) n)
           ![phillipsZAlpha (fun s => u s ω) n (s2 n ω) (su2 n ω)])
         (Q.map fun ω => Sum.elim (unitRootLimits σsq σusq (fun r => W r ω))
-          ![dickeyFullerLimits (fun r => W r ω) 0])
+          ![dickeyFullerLimits (fun r => W r ω) 0])) ∧
+    ((∃ C : ℝ, ∀ t, Integrable (fun ω => |u t ω| ^ (2 * β)) P ∧
+        ∫ ω, |u t ω| ^ (2 * β) ∂P ≤ C) →
+      ∀ l : ℕ → ℕ, Tendsto l atTop atTop →
+        Tendsto (fun n => (l n : ℝ) / (n : ℝ) ^ ((1 : ℝ) / 4)) atTop (nhds 0) →
+        TendstoInProbability P (fun n ω => bartlettResidVar (fun s => u s ω) n (l n)) σsq)
 
-/-- The past σ-algebra `σ(z_s : s ≤ t)` of an integer-indexed sequence.
-Source: T. Bollerslev, J. Econometrics 31 (1986),
-https://doi.org/10.1016/0304-4076(86)90063-1 -/
+-- The past σ-algebra `σ(z s : s ≤ t)` of an integer-indexed sequence.
 @[instance_reducible]
-def pastSigmaZ {Ω : Type*} (z : ℤ → Ω → ℝ) (t : ℤ) : MeasurableSpace Ω :=
+private def pastSigmaZ {Ω : Type*} (z : ℤ → Ω → ℝ) (t : ℤ) : MeasurableSpace Ω :=
   ⨆ s, ⨆ (_ : s ≤ t), MeasurableSpace.comap (z s) inferInstance
 
-/-- `z` is i.i.d. with `E z = 0`, `E z² = 1`.
-Source: https://doi.org/10.1016/0304-4076(86)90063-1 -/
-def IsIidInnovation {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (z : ℤ → Ω → ℝ) :
+-- `z` is i.i.d. with `E z = 0` and `E z² = 1`.
+private def IsIidInnovation {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (z : ℤ → Ω → ℝ) :
     Prop :=
   (∀ t, Measurable (z t)) ∧ iIndepFun z P ∧ (∀ t, P.map (z t) = P.map (z 0)) ∧
     Integrable (z 0) P ∧ Integrable (fun ω => z 0 ω ^ 2) P ∧ ∫ ω, z 0 ω ∂P = 0 ∧
     ∫ ω, z 0 ω ^ 2 ∂P = 1
 
-/-- `(ε, σ²)` solves the GARCH(p,q) equations almost surely: `ε_t = σ_t z_t` and
-`σ_t² = ω + ∑_{i=1}^q α_i ε_{t-i}² + ∑_{j=1}^p β_j σ_{t-j}²`, `σ_t² ≥ 0`.
-Source: https://doi.org/10.1016/0304-4076(86)90063-1 -/
-def IsGarchSolution {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {p q : ℕ} (w : ℝ)
+-- `(ε, s2)` solves the GARCH(p,q) equations almost surely: `s2 t ≥ 0`,
+-- `ε t = sqrt (s2 t) * z t`, and
+-- `s2 t = w + ∑_{i=1}^q a i ε (t - i) ^ 2 + ∑_{j=1}^p b j s2 (t - j)`.
+private def IsGarchSolution {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) {p q : ℕ} (w : ℝ)
     (a : Fin q → ℝ) (b : Fin p → ℝ) (z ε s2 : ℤ → Ω → ℝ) : Prop :=
   ∀ᶠ ω in ae P, ∀ t : ℤ, 0 ≤ s2 t ω ∧ ε t ω = Real.sqrt (s2 t ω) * z t ω ∧
     s2 t ω = w + ∑ i : Fin q, a i * ε (t - ((i.val + 1 : ℕ) : ℤ)) ω ^ 2 +
       ∑ j : Fin p, b j * s2 (t - ((j.val + 1 : ℕ) : ℤ)) ω
 
-/-- The solution is nonanticipative: `ε_t` is `σ(z_s : s ≤ t)`-measurable and `σ_t²` is
-`σ(z_s : s ≤ t - 1)`-measurable. Source: https://doi.org/10.1016/0304-4076(86)90063-1 -/
-def IsNonanticipative {Ω : Type*} (z ε s2 : ℤ → Ω → ℝ) : Prop :=
+-- The solution is nonanticipative: `ε t` is `σ(z s : s ≤ t)`-measurable and `s2 t` is
+-- `σ(z s : s ≤ t - 1)`-measurable.
+private def IsNonanticipative {Ω : Type*} (z ε s2 : ℤ → Ω → ℝ) : Prop :=
   ∀ t, @Measurable Ω ℝ (pastSigmaZ z t) _ (ε t) ∧
     @Measurable Ω ℝ (pastSigmaZ z (t - 1)) _ (s2 t)
 
-/-- Covariance stationarity: finite second moments, constant mean, and `E ε_t ε_{t+h}`
-independent of `t`. Source: https://doi.org/10.1016/0304-4076(86)90063-1 -/
-def IsCovStationary {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (ε : ℤ → Ω → ℝ) :
+-- Covariance stationarity: finite second moments, constant mean, and `E ε t ε (t + h)`
+-- independent of `t`.
+private def IsCovStationary {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (ε : ℤ → Ω → ℝ) :
     Prop :=
   (∀ t, Integrable (ε t) P ∧ Integrable (fun ω => ε t ω ^ 2) P) ∧
     (∀ t s, ∫ ω, ε t ω ∂P = ∫ ω, ε s ω ∂P) ∧
     ∀ t s h : ℤ, ∫ ω, ε t ω * ε (t + h) ω ∂P = ∫ ω, ε s ω * ε (s + h) ω ∂P
 
-/-- Strict stationarity: the path law is invariant under the shift `t ↦ t + 1`.
-Source: D. B. Nelson, Econometric Theory 6 (1990),
-https://doi.org/10.1017/s0266466600005296 -/
-def IsStrictlyStationary {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (ε : ℤ → Ω → ℝ) :
-    Prop :=
+-- Strict stationarity: the path law is invariant under the shift `t ↦ t + 1`.
+private def IsStrictlyStationary {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (ε : ℤ → Ω → ℝ) : Prop :=
   ∀ S : Set (ℤ → ℝ), MeasurableSet S →
     P {ω | (fun t => ε (t + 1) ω) ∈ S} = P {ω | (fun t => ε t ω) ∈ S}
 
-/-- Ergodicity: every shift-invariant measurable set of paths has probability `0` or `1`.
-Source: P. Bougerol and N. Picard, J. Econometrics 52 (1992),
-https://doi.org/10.1016/0304-4076(92)90067-2 -/
-def IsErgodicProcess {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (ε : ℤ → Ω → ℝ) :
-    Prop :=
+-- Ergodicity: every shift-invariant measurable set of paths has probability `0` or `1`.
+private def IsErgodicProcess {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (ε : ℤ → Ω → ℝ) : Prop :=
   ∀ S : Set (ℤ → ℝ), MeasurableSet S → (∀ x : ℤ → ℝ, (fun t => x (t + 1)) ∈ S ↔ x ∈ S) →
     P {ω | (fun t => ε t ω) ∈ S} = 0 ∨ P {ω | (fun t => ε t ω) ∈ S} = 1
 
-/-- Martingale difference: `ε_t` is integrable and `∫_A ε_t = 0` for `A ∈ σ(z_s : s ≤ t - 1)`.
-Source: https://doi.org/10.1016/0304-4076(86)90063-1 -/
-def IsMartingaleDifference {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+-- Martingale difference: `ε t` is integrable and `∫_A ε t = 0` for `A ∈ σ(z s : s ≤ t - 1)`.
+private def IsMartingaleDifference {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (z ε : ℤ → Ω → ℝ) : Prop :=
   ∀ t, Integrable (ε t) P ∧
     ∀ A : Set Ω, @MeasurableSet Ω (pastSigmaZ z (t - 1)) A → integral (P.restrict A) (ε t) = 0
 
-/-- `μ(α, β, m) = ∑_{j=0}^m C(m,j) a_j α^j β^{m-j}` with `a_j = ∏_{i=1}^j (2i - 1)`.
-Source: https://doi.org/10.1016/0304-4076(86)90063-1 -/
-noncomputable def garchMomentIndex (a1 b1 : ℝ) (m : ℕ) : ℝ :=
+-- `μ(a1, b1, m) = ∑_{j=0}^m C(m,j) c_j a1^j b1^(m-j)` with `c_j = ∏_{i=1}^j (2i - 1)`.
+private def garchMomentIndex (a1 b1 : ℝ) (m : ℕ) : ℝ :=
   ∑ j ∈ Finset.range (m + 1), (m.choose j : ℝ) *
     (∏ i ∈ Finset.range j, (2 * (i : ℝ) + 1)) * a1 ^ j * b1 ^ (m - j)
 
-/-- The kurtosis `E X⁴ / (E X²)²`. Source: R. F. Engle, Econometrica 50(4) (1982),
-https://doi.org/10.2307/1912773 -/
-noncomputable def kurtosis {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : Ω → ℝ) : ℝ :=
+-- The kurtosis `E X⁴ / (E X²)²`.
+private def kurtosis {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : Ω → ℝ) : ℝ :=
   (∫ ω, X ω ^ 4 ∂P) / (∫ ω, X ω ^ 2 ∂P) ^ 2
 
-/-- **Engle–Bollerslev GARCH stationarity and moments.** For i.i.d. `z` with `E z = 0`,
-`E z² = 1`, `ω > 0`, `α_i, β_j ≥ 0`: a nonanticipative covariance-stationary GARCH(p,q)
-solution exists iff `A(1) + B(1) < 1`; then `(ε, σ²)` is a.s. unique, `ε` is strictly
-stationary and ergodic (Nelson; Bougerol–Picard), a martingale difference with `E ε_t = 0`,
-`Var ε_t = ω/(1 - A(1) - B(1))` and zero autocovariances. For Gaussian `z`, a strictly
-stationary nonanticipative GARCH(1,1) solution has `E ε^{2m} < ∞` iff `μ(α₁, β₁, m) < 1`, and
-ARCH(1) has `E ε^{2m} < ∞` iff `α₁^m ∏_{j=1}^m (2j - 1) < 1`; when `3α₁² < 1` its kurtosis is
-`3(1 - α₁²)/(1 - 3α₁²) ≥ 3`, with equality iff `α₁ = 0`.
-Sources: https://doi.org/10.2307/1912773; https://doi.org/10.1016/0304-4076(86)90063-1;
-https://doi.org/10.1017/s0266466600005296; https://doi.org/10.1016/0304-4076(92)90067-2 -/
-theorem_wanted engle_bollerslev_garch_stationarity_moments {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (z : ℤ → Ω → ℝ) :
+/-- **Engle ARCH and Bollerslev GARCH stationarity and moment existence theorem.** Let
+$(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space and let $(z_t)_{t \in \mathbb{Z}}$
+be measurable, independent and identically distributed real innovations, integrable with
+$z_0^2$ integrable, $\mathbb{E}[z_t] = 0$ and $\mathbb{E}[z_t^2] = 1$. For $p, q \ge 0$,
+$\omega \in \mathbb{R}$, $\alpha_1, \dots, \alpha_q$ and $\beta_1, \dots, \beta_p$, a pair of
+real processes $(\varepsilon_t, \sigma_t^2)_{t \in \mathbb{Z}}$ solves the
+$\mathrm{GARCH}(p,q)$ equations when almost surely, for every $t$, $\sigma_t^2 \ge 0$,
+$\varepsilon_t = \sigma_t z_t$ and
+$\sigma_t^2 = \omega + \sum_{i=1}^{q} \alpha_i \varepsilon_{t-i}^2 +
+\sum_{j=1}^{p} \beta_j \sigma_{t-j}^2$ (the case $p = 0$ is $\mathrm{ARCH}(q)$). The
+solution is nonanticipative when every $\varepsilon_t$ is $\sigma(z_s : s \le t)$-measurable
+and every $\sigma_t^2$ is $\sigma(z_s : s \le t - 1)$-measurable. A process is covariance
+stationary when every $\varepsilon_t$ and $\varepsilon_t^2$ is integrable, the mean is
+constant and $\mathbb{E}[\varepsilon_t \varepsilon_{t+h}]$ does not depend on $t$; it is
+strictly stationary when the law of its path is invariant under the time shift; it is ergodic
+when every shift-invariant measurable set of paths has probability $0$ or $1$; and it is a
+martingale difference sequence when every $\varepsilon_t$ is integrable with
+$\int_A \varepsilon_t \, d\mathbb{P} = 0$ for every $A \in \sigma(z_s : s \le t - 1)$. Write
+$A(1) = \sum_{i=1}^{q} \alpha_i$, $B(1) = \sum_{j=1}^{p} \beta_j$, $c_j = \prod_{i=1}^{j}
+(2i - 1)$, $\mu(\alpha_1, \beta_1, m) = \sum_{j=0}^{m} \binom{m}{j} c_j\, \alpha_1^{j}
+\beta_1^{m-j}$, and $\kappa(X) = \mathbb{E}[X^4] / (\mathbb{E}[X^2])^2$ for the kurtosis.
+
+Then:
+(1) for all $p, q$, $\omega > 0$, $\alpha_i \ge 0$ and $\beta_j \ge 0$, a nonanticipative,
+covariance-stationary solution of the $\mathrm{GARCH}(p,q)$ equations exists if and only if
+$A(1) + B(1) < 1$;
+(2) in that case, every nonanticipative, covariance-stationary solution
+$(\varepsilon_t, \sigma_t^2)$ is strictly stationary, ergodic and a martingale difference
+sequence, with $\mathbb{E}[\varepsilon_t] = 0$,
+$\mathbb{E}[\varepsilon_t^2] = \omega / (1 - A(1) - B(1))$ for every $t$ and
+$\mathbb{E}[\varepsilon_t \varepsilon_s] = 0$ for $t \ne s$, and every other
+nonanticipative, covariance-stationary solution agrees with it almost surely at every $t$;
+(3) if moreover every $z_t$ is standard normal, then for all $\omega > 0$,
+$\alpha_1 \ge 0$, $\beta_1 \ge 0$ and every strictly stationary nonanticipative
+$\mathrm{GARCH}(1,1)$ solution, for every $m \ge 1$ every $\varepsilon_t^{2m}$ is
+integrable if and only if $\mu(\alpha_1, \beta_1, m) < 1$;
+(4) $\mu(\alpha_1, \beta_1, 2) = \beta_1^2 + 2\alpha_1\beta_1 + 3\alpha_1^2$ for all real
+$\alpha_1, \beta_1$;
+(5) if every $z_t$ is standard normal, then for all $\omega > 0$, $\alpha_1 \ge 0$ and every
+strictly stationary nonanticipative $\mathrm{ARCH}(1)$ solution, for every $m \ge 1$ every
+$\varepsilon_t^{2m}$ is integrable if and only if $\alpha_1^m \prod_{j=1}^{m} (2j - 1) < 1$,
+and if $3\alpha_1^2 < 1$ then for every $t$,
+$\kappa(\varepsilon_t) = 3(1 - \alpha_1^2)/(1 - 3\alpha_1^2)$, $\kappa(\varepsilon_t) \ge 3$,
+and $\kappa(\varepsilon_t) = 3$ if and only if $\alpha_1 = 0$.
+
+Sources: Robert F. Engle, "Autoregressive Conditional Heteroscedasticity with Estimates of the
+Variance of United Kingdom Inflation", Econometrica 50(4):987–1007, 1982,
+https://doi.org/10.2307/1912773, Theorem 1 and the fourth-moment formula of Section 2
+(item 5) (not read; unverified). Tim Bollerslev, "Generalized autoregressive conditional
+heteroskedasticity", Journal of Econometrics 31(3):307–327, 1986,
+https://doi.org/10.1016/0304-4076(86)90063-1, Theorem 1 (items 1 and 2), Theorem 2 (item 3)
+and the fourth-moment condition after Theorem 2 (item 4) (not read; unverified).
+Daniel B. Nelson, "Stationarity and Persistence in the GARCH(1,1) Model", Econometric Theory
+6(3):318–334, 1990, https://doi.org/10.1017/s0266466600005296, Theorem 2 (strict
+stationarity and ergodicity for $\mathrm{GARCH}(1,1)$) (not read; unverified).
+Philippe Bougerol and Nico Picard, "Stationarity of GARCH processes and of some nonnegative
+time series", Journal of Econometrics 52(1–2):115–127, 1992,
+https://doi.org/10.1016/0304-4076(92)90067-2, Theorem 1.3 (strict stationarity and ergodicity
+for $\mathrm{GARCH}(p,q)$) (not read; unverified). -/
+public theorem_wanted engle_bollerslev_garch_stationarity_moments {Ω : Type*}
+    [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (z : ℤ → Ω → ℝ) :
     IsIidInnovation P z →
     (∀ (p q : ℕ) (w : ℝ) (a : Fin q → ℝ) (b : Fin p → ℝ), 0 < w → (∀ i, 0 ≤ a i) →
       (∀ j, 0 ≤ b j) →
@@ -373,10 +486,12 @@ theorem_wanted engle_bollerslev_garch_stationarity_moments {Ω : Type*} [Measura
           IsNonanticipative z e2 v2 → IsCovStationary P e2 →
           ∀ᶠ ω in ae P, ∀ t, e2 t ω = ε t ω ∧ v2 t ω = s2 t ω)) ∧
     ((∀ t, P.map (z t) = gaussianReal 0 1) →
-      (∀ w a1 b1 : ℝ, 0 < w → 0 ≤ a1 → 0 ≤ b1 → ∀ ε s2 : ℤ → Ω → ℝ,
+      ∀ w a1 b1 : ℝ, 0 < w → 0 ≤ a1 → 0 ≤ b1 → ∀ ε s2 : ℤ → Ω → ℝ,
         IsGarchSolution P w ![a1] ![b1] z ε s2 → IsNonanticipative z ε s2 →
         IsStrictlyStationary P ε → ∀ m : ℕ, 1 ≤ m →
           ((∀ t, Integrable (fun ω => ε t ω ^ (2 * m)) P) ↔ garchMomentIndex a1 b1 m < 1)) ∧
+    (∀ a1 b1 : ℝ, garchMomentIndex a1 b1 2 = b1 ^ 2 + 2 * a1 * b1 + 3 * a1 ^ 2) ∧
+    ((∀ t, P.map (z t) = gaussianReal 0 1) →
       ∀ w a1 : ℝ, 0 < w → 0 ≤ a1 → ∀ ε s2 : ℤ → Ω → ℝ,
         IsGarchSolution P w ![a1] (![] : Fin 0 → ℝ) z ε s2 → IsNonanticipative z ε s2 →
         IsStrictlyStationary P ε →
@@ -384,5 +499,7 @@ theorem_wanted engle_bollerslev_garch_stationarity_moments {Ω : Type*} [Measura
           a1 ^ m * ∏ j ∈ Finset.range m, (2 * (j : ℝ) + 1) < 1)) ∧
         (3 * a1 ^ 2 < 1 → ∀ t, kurtosis P (ε t) = 3 * (1 - a1 ^ 2) / (1 - 3 * a1 ^ 2) ∧
           3 ≤ kurtosis P (ε t) ∧ (kurtosis P (ε t) = 3 ↔ a1 = 0)))
+
+end
 
 end WantedExt.Economics.HacTimeSeriesAsymptoticsWanted
