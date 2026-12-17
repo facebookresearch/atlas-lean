@@ -11,21 +11,16 @@ It is undecidable whether a union of conjunctive queries over a target schema, t
 
 ## Proof depends on
 
-None.
+
+- [The disjunctive mapping instance associated with a datalog rewriting instance](datalog-to-disjunctive-mapping-instance.md)
 
 ## Expansion
 
-The proof reduces from UCQ-rewritability of a Boolean CQ $Q$ with a set $\mathcal{R}$ of conjunctive datalog rules over predicates $\mathcal{P}$, assumed without constants and with atomic heads. That problem is undecidable because a datalog program is uniformly bounded exactly when $(Q, \mathcal{R})$ is UCQ-rewritable for every atomic query $Q$ all of whose variables are answer variables, there are finitely many such atomic queries up to isomorphism, and an answer atom over all variables turns an atomic query into a Boolean CQ; uniform boundedness of datalog programs is undecidable by Gaifman, Mairson, Sagiv and Vardi.
+The [associated disjunctive mapping instance](datalog-to-disjunctive-mapping-instance.md) specifies the two signatures, the copy and disjunctive mapping rules, and all disjuncts of the target UCQ. The construction uses positive predicate arities; if nullary rule heads are admitted, the empty-frontier case must be reconciled with the requirement that mapping bodies be nonempty.
 
-The reduction takes $\mathcal{S} = \mathcal{P} \cup \{T\}$ with a fresh unary $T$, and lets $\mathcal{T}$ contain a hatted copy $\hat{p}$ of each predicate of $\mathcal{S}$ and a fresh predicate $p_{R_i}$, of arity the frontier size, for each rule $R_i = B_i[\vec{x}_i, \vec{y}_i] \rightarrow H_i[\vec{x}_i]$. The mapping copies every source predicate, $p(\vec{x}) \rightarrow \hat{p}(\vec{x})$, and adds for each rule
+The correctness obligation is to prove that the Boolean CQ has a UCQ-rewriting under the datalog rules exactly when the constructed target UCQ has a UCQ rewriting over the source. This includes the forward simulation of datalog piece-rewriting, the tagged form of source CQs obtained by piece-rewriting, the reverse passage through closure under rule unfolding, and the use of these facts to transfer finite complete rewritings in both directions.
 
-$$
-T(x_1) \wedge \dots \wedge T(x_k) \rightarrow p_{R_i}(\vec{x}_i) \vee \hat{H}_i(\vec{x}_i), \quad \vec{x}_i = (x_1, \dots, x_k).
-$$
-
-The UCQ contains the hatted copy of $Q$ with a $\hat{T}$ atom on each variable, and for each rule the CQ $\hat{B}_i[\vec{x}_i, \vec{y}_i] \wedge p_{R_i}(\vec{x}_i)$ with $\hat{T}$ atoms on all its variables. The source shows that $(Q, \mathcal{R})$ is UCQ-rewritable if and only if the constructed pair has a UCQ-$\mathcal{S}$-rewriting.
-
-A good expansion links the undecidability of uniform boundedness of datalog programs (Gaifman, Mairson, Sagiv and Vardi), where uniform boundedness is boundedness over input databases that may also contain facts of the intensional predicates, and the equivalence between uniform boundedness and UCQ-rewritability of all atomic queries.
+The starting undecidability argument requires Gaifman, Mairson, Sagiv and Vardi’s undecidability of uniform datalog boundedness, where input databases may contain intensional facts. It also requires the equivalence between uniform boundedness and UCQ-rewritability of every full atomic query, why finitely many constant-free atomic query shapes up to variable renaming suffice for a fixed signature, and why adjoining a fresh answer atom on all answer variables preserves rewritability when passing to a Boolean CQ. The restriction to constant-free rules with atomic heads also needs justification.
 
 ## Sources
 
