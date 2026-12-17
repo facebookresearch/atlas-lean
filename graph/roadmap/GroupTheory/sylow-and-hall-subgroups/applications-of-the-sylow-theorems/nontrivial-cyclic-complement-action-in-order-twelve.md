@@ -20,8 +20,8 @@ $$
 
 ## Expansion
 
-- Prove that $C_3\rtimes_\theta C_4$ is nonabelian (stated without proof in Milne, *Group Theory*, version 4.01, Example 3.11, p. 48).
-- Prove that $C_3\rtimes_\theta C_4$ has the presentation $\langle a,b\mid a^3=b^4=1,\;bab^{-1}=a^2\rangle$ (stated without proof in Milne, *Group Theory*, version 4.01, Example 3.11, p. 48).
+- Prove that $C_3\rtimes_\theta C_4$ is nonabelian (stated without proof in Milne, 2025, *Group Theory*, version 4.01, Example 3.11, p. 48).
+- Prove that $C_3\rtimes_\theta C_4$ has the presentation $\langle a,b\mid a^3=b^4=1,\;bab^{-1}=a^2\rangle$ (stated without proof in Milne, 2025, *Group Theory*, version 4.01, Example 3.11, p. 48).
 
 ## Sources
 

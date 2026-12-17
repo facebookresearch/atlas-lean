@@ -19,9 +19,9 @@ Let $C_2$ and $C_3$ be [cyclic groups](../../group-basics/cyclic-groups/cyclic-g
 
 ## Expansion
 
-- Prove that there are exactly three nontrivial homomorphisms $C_2\times C_2\to\operatorname{Aut}(C_3)$, each with kernel of order $2$ (stated without proof in Milne, *Group Theory*, version 4.01, Example 5.16, p. 83).
-- Prove that any two nontrivial homomorphisms $C_2\times C_2\to\operatorname{Aut}(C_3)$ differ by an automorphism of $C_2\times C_2$ (stated without proof in Milne, *Group Theory*, version 4.01, Example 5.16, p. 83).
-- Prove that for a nontrivial homomorphism $\theta\colon C_2\times C_2\to\operatorname{Aut}(C_3)$ the semidirect product $C_3\rtimes_\theta(C_2\times C_2)$ is isomorphic to $S_3\times\ker\theta$ (stated without proof in Milne, *Group Theory*, version 4.01, Example 5.16, p. 83).
+- Prove that there are exactly three nontrivial homomorphisms $C_2\times C_2\to\operatorname{Aut}(C_3)$, each with kernel of order $2$ (stated without proof in Milne, 2025, *Group Theory*, version 4.01, Example 5.16, p. 83).
+- Prove that any two nontrivial homomorphisms $C_2\times C_2\to\operatorname{Aut}(C_3)$ differ by an automorphism of $C_2\times C_2$ (stated without proof in Milne, 2025, *Group Theory*, version 4.01, Example 5.16, p. 83).
+- Prove that for a nontrivial homomorphism $\theta\colon C_2\times C_2\to\operatorname{Aut}(C_3)$ the semidirect product $C_3\rtimes_\theta(C_2\times C_2)$ is isomorphic to $S_3\times\ker\theta$ (stated without proof in Milne, 2025, *Group Theory*, version 4.01, Example 5.16, p. 83).
 
 ## Sources
 
