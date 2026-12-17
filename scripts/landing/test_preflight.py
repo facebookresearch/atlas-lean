@@ -2168,6 +2168,21 @@ class GitTests(unittest.TestCase):
         failed = {c["name"]: c for c in preflight.evaluate(landed, NOW)["checks"] if not c["ok"]}
         self.assertEqual(failed["merge task"]["items"], ["docs/Moved.lean (docs)"])
 
+    def test_a_queued_head_without_a_pull_ref_is_fetched_by_its_commit(self):
+        """GitHub can lack a queued pull request's refs/pull/N/head (#55784): its head is fetched by its commit."""
+        r = self.remote
+        ahead = r.pull(390, {"notes.txt": "ahead\n"})
+        git(r.path, "branch", "ahead-branch", ahead)
+        git(r.path, "update-ref", "-d", "refs/pull/390/head")
+        head = r.pull(391, {"MathlibExt/A.lean": "namespace Foo\ndef a := 391\nend Foo\n"})
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        main = self.git.rev_parse("refs/preflight/main")
+        facts = {"base": "main", "queue": {"entries": [{"number": 390, "position": 1, "head": ahead}]}}
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            preflight.compute(self.git, facts, 391, head, main, frozenset({"conflicts"}))
+        self.assertEqual(self.git.rev_parse(ahead), ahead)
+        self.assertIn("GitHub has no refs/pull/390/head", err.getvalue())
+
     def test_its_own_change_to_code_that_main_changed_too(self):
         r = self.remote
         r.write({"scripts/x.py": "lo = 0\nmid = 1\nhi = 12\n"})
