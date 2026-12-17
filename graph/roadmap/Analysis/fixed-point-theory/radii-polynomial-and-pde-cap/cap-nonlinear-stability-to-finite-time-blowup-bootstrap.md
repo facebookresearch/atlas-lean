@@ -21,11 +21,18 @@ None.
 
 ## Proof depends on
 
-None.
+
+- [Stationary residual of a rescaled Hou–Luo profile](hou-luo-stationary-profile-residual.md)
+- [Local weighted energy identity for the Hou–Luo temperature gradient](hou-luo-local-weighted-transport-identity.md)
+- [Scalar energy barrier for cubic growth and residual forcing](hou-luo-scalar-energy-barrier.md)
+- [Physical-time Hölder blow-up from a rescaled temperature increment](hou-luo-physical-holder-blowup-transfer.md)
 
 ## Expansion
 
-A complete expansion splits Theorem 2 into: (1) construction and interval-arithmetic residual verification of the semi-analytic plus spline approximate profile $(\bar{\theta}, \bar{\omega})$ (Section 4); (2) singular-weight $L^2$ linear stability estimates for the linearized rescaled operator via sharp Hilbert-transform commutator and nonlocal cancellation bounds (Section 3, including the verified constant $C_{\mathrm{opt}} < 0.9930 < 1$); (3) weighted $H^1$ ($D_x = x\partial_x$) nonlinear stability estimates closing the bootstrap barrier at $E_* = 2.5 \times 10^{-5}$ (Section 5.1–5.2); and (4) time-differentiation and difference-energy contraction proving exponential convergence, uniqueness of the self-similar profile, and finite-time physical blow-up (Sections 5.3–5.4).
+1. Construct the semi-analytic plus spline approximate profile and certify the stationary residual in the required weighted norms by interval arithmetic (Section 4 and the supplementary verification). The residual page specifies what is to be bounded.
+2. Establish the singular-weight $L^2$ estimate for the full linearized operator, including the sharp Hilbert-transform commutator estimates, nonlocal cancellations, and verification of $C_{\mathrm{opt}}<0.9930<1$ (Section 3). The local temperature-gradient identity only accounts for the integration-by-parts step in one component.
+3. Prove the weighted $H^1$ estimates with $D_x=x\partial_x$, control the nonlinear and residual terms, and verify that the resulting constants close the bootstrap at $E_*=2.5\times10^{-5}$, including initial data on the boundary (Sections 5.1–5.2). The scalar barrier gives trapping under its own coefficient and initial-size hypotheses.
+4. Prove exponential convergence via the time-differentiated equations, establish the difference-energy contraction yielding uniqueness in the normalized ball, and verify the limiting scaling ratio (Sections 5.3–5.4). Establish the nonzero limiting spatial increment and the critical $C^\gamma$ bounds, including the physical-time bound under the extra initial decay assumption (Section 6). The physical-time transfer page gives finiteness of the physical clock and the higher-Hölder blow-up rate once its convergence and nonvanishing hypotheses hold.
 
 ## Sources
 
