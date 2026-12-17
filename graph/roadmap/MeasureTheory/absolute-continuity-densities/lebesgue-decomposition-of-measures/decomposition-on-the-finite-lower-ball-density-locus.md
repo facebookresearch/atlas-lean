@@ -30,14 +30,17 @@ In the integral one may take the density to be zero on the $\mu$-null set where 
 
 ## Proof depends on
 
+
 - [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md): the lower derivative is Borel by Lemma 4.16, so both restrictions are to Borel sets. Theorem 4.19 makes $B^c$ null for $\mu$; the restriction to $B^c$ gives zero mass to $B$.
 - [Countable subadditivity of a measure](../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): write $B=\bigcup_{i\ge1}\{\underline D_\mu\nu\le i\}$. For a $\mu$-null Borel set $A$, Theorem 4.17(1) bounds its $\nu$-mass on each such sublevel by $i$ times its $\mu$-mass there, hence by zero. The countable union then has zero $\nu$-mass.
 - [Mutually singular vector measures](../../signed-vector-measures/absolute-continuity-and-decomposition-of-vector/mutually-singular-measures/mutually-singular.md): for $S_i=B\cap\{\overline D_\mu\nu_s\ge1/i\}$, Theorem 4.17(2) gives $\mu(S_i)/i\le\nu_s(S_i)=0$. Since $\mu(B^c)=0$, the upper derivative of $\nu_s$ vanishes $\mu$-almost everywhere, and so does the lower derivative.
 - [Integrating against a Radon–Nikodym derivative](../radon-nikodym-theorem/lintegral-rn-deriv-mul.md): on the set of positive denominator balls and finite common limits, additivity on each ball now gives $D_\mu\nu_a=D_\mu\nu$. Theorem 4.23 identifies $D_\mu\nu_a$ as the integration density for $\nu_a\ll\mu$; add the restriction to $B^c$ to recover $\nu(A)$.
+- [A bound on the lower ball derivative bounds the measure](lower-ball-derivative-comparison.md)
+- [The upper ball derivative is Borel measurable](upper-ball-derivative-borel.md)
 
 ## Expansion
 
-Supply the lower- and upper-density comparison bounds of Theorem 4.17, Borel measurability from Lemma 4.16, the almost-everywhere finite ratio limit of Theorem 4.19, and the representation $\nu_a(A)=\int_AD_\mu\nu_a\,d\mu$ of an absolutely continuous Radon measure by its ball derivative (Theorem 4.23, p. 103), all used for these specific restrictions.
+The lower comparison of Theorem 4.17(1) supplies the bound on each lower-derivative sublevel used to prove $\nu_a\ll\mu$. Supply lower-derivative Borel measurability from Lemma 4.16 to make $B$ and its sublevels Borel. Upper-derivative Borel measurability gives the Borel superlevels for $\nu_s$; supply the upper comparison of Theorem 4.17(2) to show that their intersections with $B$ have zero $\mu$-mass at each positive threshold. Supply the finite ratio limit of Theorem 4.19, which in particular gives $\mu(B^c)=0$, and the absolutely continuous case of Theorem 4.23, which gives $\nu_a(A)=\int_A D_\mu\nu_a\,d\mu$ for every Borel set $A$.
 
 ## Sources
 
