@@ -4,7 +4,7 @@ This node collects convergence results for [linear TD(λ) with one weight update
 
 ## Remarks
 
-The source's claims beyond the statement above. Dayan and Sejnowski conclude (Section 3, p. 299) that the variant which clips the predictions to a cube containing $e^*$ converges almost surely. This page states no result for that variant.
+The source's claims beyond the statement above. Dayan and Sejnowski conclude (Section 3, p. 299) that the variant which clips the predictions to a cube containing $e^*$ converges almost surely. No source settles this claim.
 
 ## Depends on
 
