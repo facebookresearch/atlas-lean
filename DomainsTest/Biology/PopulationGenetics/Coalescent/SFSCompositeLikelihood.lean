@@ -98,4 +98,40 @@ example : compositeLikelihood (1 / 2) (fun (_ : Fin 1) (_ : Joint) => 1)
   norm_num [compositeLikelihood_factorization, pooledFraction, treeLength, hc,
     Finset.prod_const, Finset.sum_const]
 
+open MeasureTheory ProbabilityTheory MathlibExt.Biology.PopulationGenetics.Coalescent in
+/-- On a one-point genealogy law with class lengths `t`, the counts of `siteCountLaw` are
+independent Poisson with means `μ * t i`. -/
+private theorem siteCountLaw_dirac {ι : Type*} [Fintype ι] (t : ι → NNReal) (μ : NNReal)
+    (n : ι → ℕ) :
+    (siteCountLaw (Measure.dirac ()) (fun _ => t) measurable_const μ).real {n} =
+      ∏ j, Real.exp (-((μ : ℝ) * t j)) * ((μ : ℝ) * t j) ^ n j / (n j).factorial := by
+  rw [siteCountLaw, Measure.dirac_bind (Kernel.measurable _), branchMutationKernel,
+    Kernel.comap_apply, piPoissonKernel_apply, measureReal_def, Measure.pi_singleton,
+    ENNReal.toReal_prod]
+  simp_rw [← measureReal_def, poissonMeasure_real_singleton, NNReal.coe_mul]
+
+-- On a one-point genealogy, a site carries no mutation with probability `exp (-(μ T))`, and
+-- exactly one mutation, on a branch of class `i`, with probability `μ t_i exp (-(μ T))`.
+example {ι : Type*} [Fintype ι] (t : ι → NNReal) (μ : NNReal) :
+    (siteCountLaw (MeasureTheory.Measure.dirac ()) (fun _ => t) measurable_const μ).real {0} =
+      Real.exp (-((μ : ℝ) * ∑ j, (t j : ℝ))) := by
+  rw [siteCountLaw_dirac, Finset.mul_sum, ← Finset.sum_neg_distrib, Real.exp_sum]
+  simp
+
+example {ι : Type*} [Fintype ι] [DecidableEq ι] (t : ι → NNReal) (μ : NNReal) (i : ι) :
+    (siteCountLaw (MeasureTheory.Measure.dirac ()) (fun _ => t) measurable_const μ).real
+        {Pi.single i 1} =
+      μ * t i * Real.exp (-((μ : ℝ) * ∑ j, (t j : ℝ))) := by
+  have h (j : ι) : Real.exp (-((μ : ℝ) * t j)) * ((μ : ℝ) * t j) ^ (Pi.single i 1 : ι → ℕ) j /
+      ((Pi.single i 1 : ι → ℕ) j).factorial =
+      (if j = i then (μ : ℝ) * t i else 1) * Real.exp (-((μ : ℝ) * t j)) := by
+    by_cases hj : j = i
+    · subst hj
+      rw [ite_eq_left rfl, Pi.single_eq_same, pow_one, Nat.factorial_one, Nat.cast_one, div_one]
+      ring
+    · simp [hj]
+  rw [siteCountLaw_dirac, Finset.prod_congr rfl (fun j _ => h j), Finset.prod_mul_distrib,
+    Finset.prod_ite_eq', ite_eq_left (Finset.mem_univ i), Finset.mul_sum, ← Finset.sum_neg_distrib,
+    Real.exp_sum]
+
 end DomainsTest.Biology.PopulationGenetics.Coalescent.SFSCompositeLikelihood
