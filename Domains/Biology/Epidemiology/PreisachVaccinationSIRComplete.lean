@@ -251,37 +251,6 @@ private lemma relay_shift {I : ℝ → ℝ} {α : ℝ × ℝ} {ν₀ T s : ℝ}
         · rw [ite_eq_left c2, ite_eq_left (hon_iff.mpr c2)]
         · rw [ite_eq_right c2, ite_eq_right (mt hon_iff.mp c2)]
 
-/-- Time-shift invariance of `IsSolution`. -/
-private lemma isSolution_shift {P : Params} {ν : ℝ × ℝ → ℝ} {I S : ℝ → ℝ}
-    (h : IsSolution P ν I S) {T : ℝ} (hT : 0 ≤ T) :
-    IsSolution P (fun α => relay I α (ν α) T) (fun s => I (T + s)) (fun s => S (T + s)) := by
-  have hIcont := continuousOn_I_of_isSolution h
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · refine ⟨aemeasurable_relay h.initialState.1 T, fun α hα => ?_⟩
-    simpa using relay_isCompatible hα.2.1 hT (h.initialState.2 α hα).1
-  · simpa using h.mem_domain_of_nonneg hT
-  · intro s hs
-    have hd := h.hasDerivWithinAt_I (T + s) (by linarith)
-    have hcomp : HasDerivWithinAt (fun τ => T + τ) 1 (Ici 0) s :=
-      ((hasDerivAt_id s).const_add T).hasDerivWithinAt
-    have hmaps : MapsTo (fun τ => T + τ) (Ici 0) (Ici 0) := fun τ hτ => by
-      change 0 ≤ T + τ; linarith [show 0 ≤ τ from hτ]
-    simpa only [Function.comp_def, mul_one] using hd.comp s hcomp hmaps
-  · intro s hs
-    have hpreis : preisach P.q P.vNat (fun α => relay I α (ν α) T) (fun τ => I (T + τ)) s =
-        preisach P.q P.vNat ν I (T + s) := by
-      unfold preisach
-      congr 1
-      refine setIntegral_congr_fun measurableSet_plane fun α hα => ?_
-      rw [relay_shift hα.2.1 hT hs (hIcont.mono fun t ht => hT.trans ht.1)]
-    rw [hpreis]
-    have hd := h.hasDerivWithinAt_S (T + s) (by linarith)
-    have hcomp : HasDerivWithinAt (fun τ => T + τ) 1 (Ici 0) s :=
-      ((hasDerivAt_id s).const_add T).hasDerivWithinAt
-    have hmaps : MapsTo (fun τ => T + τ) (Ici 0) (Ici 0) := fun τ hτ => by
-      change 0 ≤ T + τ; linarith [show 0 ≤ τ from hτ]
-    simpa only [Function.comp_def, mul_one] using hd.comp s hcomp hmaps
-
 /-- Wiping-out monotonicity on ascending branches: if $I$ rises from $m_1 = I(t_0)$ to
 $M_1 = I(t_1)$, then falls to $m_2 = I(t_2) \ge m_1$, and rises again to $x = I(t_3)$ on
 $[t_2, t_3]$, then at the same input value $x = I(s)$ on $[t_0, t_1]$ every relay state on the
@@ -1083,7 +1052,7 @@ private lemma phiS_strictMonoOn {Ss : ℝ} (hSs : 0 < Ss) : StrictMonoOn (phiS S
     rw [hd.deriv, sub_pos, div_lt_one hs0]
     exact hs
 
-private lemma phiS_strictAntiOn {Ss : ℝ} (_hSs : 0 < Ss) :
+private lemma phiS_strictAntiOn {Ss : ℝ} :
     StrictAntiOn (phiS Ss) (Ioc 0 Ss) := by
   refine strictAntiOn_of_deriv_neg (convex_Ioc 0 Ss) ?_ fun s hs => ?_
   · exact continuousOn_id.sub (continuousOn_const.mul (continuousOn_log.mono
@@ -1663,7 +1632,7 @@ private lemma desc_branch_comparison {P : Params} {ν : ℝ × ℝ → ℝ} {I S
       have h2 : 0 < S₂ x_bad :=
         (h.mem_domain_of_nonneg ((ht1_nn.trans (h12.le.trans h23.le)).trans
           (hinv2_mem ⟨le_rfl, hx_hi⟩).1)).2.1
-      exact sub_pos.mpr (phiS_strictAntiOn hSs_pos ⟨h2, hS_at_bad.le.trans h1⟩
+      exact sub_pos.mpr (phiS_strictAntiOn ⟨h2, hS_at_bad.le.trans h1⟩
         ⟨h2.trans hS_at_bad, h1⟩ hS_at_bad)
     have hg_lt := hg_mono ⟨le_rfl, hx₀_gt.le⟩ ⟨hx₀_gt.le, le_rfl⟩ hx₀_gt
     linarith
@@ -2954,7 +2923,7 @@ private lemma half_period_desc_sep {P : Params} {ν : ℝ × ℝ → ℝ} {I S :
 /-- Zone 2 bound on an ascending half-cycle (`I ∈ [xk - r, xk + r]`). -/
 private lemma half_period_asc_z2 {P : Params} {ν : ℝ × ℝ → ℝ} {I S : ℝ → ℝ}
     (h : IsSolution P ν I S) (c : CrossingSeq P ν I S) {m₀ d₀ xk r tL tR : ℝ}
-    (hm₀ : 0 < m₀) (hd₀ : 0 < d₀) (_hr_pos : 0 < r) (k : ℕ)
+    (hm₀ : 0 < m₀) (hd₀ : 0 < d₀) (k : ℕ)
     (hmin : m₀ ≤ I (c.τ (2 * k)))
     (hxk_lo : d₀ ≤ xk - I (c.τ (2 * k))) (hxk_hi : d₀ ≤ I (c.τ (2 * k + 1)) - xk)
     (heq_xk : P.μ * (1 - P.δ / P.β) - P.β * (P.δ / P.β) * xk =
@@ -3202,7 +3171,7 @@ private lemma half_period_asc_ub {P : Params} {ν : ℝ × ℝ → ℝ} {I S : �
     linarith
   -- Zone 2 (`[tL, tR]`): Lyapunov gives `S t - Ss ≥ cS`, so `I' ≥ β * m₀ * cS`.
   have hz2 : tR - tL ≤ 2 * r / (P.β * m₀ * cS) :=
-    half_period_asc_z2 h c hm₀ hd₀ hr_pos k hmin hxk_lo hxk_hi heq_xk hr_sq htL htR htLR hItL hItR
+    half_period_asc_z2 h c hm₀ hd₀ k hmin hxk_lo hxk_hi heq_xk hr_sq htL htR htLR hItL hItR
   -- Zone 3 (`[tR, t1]`): `S'(t) ≤ - Ss * β * r`.
   have hz3 : t1 - tR ≤ 1 / (Ss * P.β * r) := by
     set H : ℝ → ℝ := fun t => S t + Ss * P.β * r * t
@@ -3261,7 +3230,7 @@ private lemma half_period_asc_ub {P : Params} {ν : ℝ × ℝ → ℝ} {I S : �
 /-- Zone 2 bound on a descending half-cycle (`I ∈ [yk - r, yk + r]`). -/
 private lemma half_period_desc_z2 {P : Params} {ν : ℝ × ℝ → ℝ} {I S : ℝ → ℝ}
     (h : IsSolution P ν I S) (c : CrossingSeq P ν I S) {m₀ d₀ yk r tR tL : ℝ}
-    (hm₀ : 0 < m₀) (hd₀ : 0 < d₀) (_hr_pos : 0 < r) (k : ℕ)
+    (hm₀ : 0 < m₀) (hd₀ : 0 < d₀) (k : ℕ)
     (hmin : m₀ ≤ I (c.τ (2 * k + 2)))
     (hyk_lo : d₀ ≤ yk - I (c.τ (2 * k + 2))) (hyk_hi : d₀ ≤ I (c.τ (2 * k + 1)) - yk)
     (heq_yk : P.μ * (1 - P.δ / P.β) - P.β * (P.δ / P.β) * yk =
@@ -3519,7 +3488,7 @@ private lemma half_period_desc_ub {P : Params} {ν : ℝ × ℝ → ℝ} {I S : 
     linarith
   -- Zone 2 (`[tR, tL]`): Lyapunov gives `Ss - S t ≥ cS`, so `-I' ≥ β * m₀ * cS`.
   have hz2 : tL - tR ≤ 2 * r / (P.β * m₀ * cS) :=
-    half_period_desc_z2 h c hm₀ hd₀ hr_pos k hmin hyk_lo hyk_hi heq_yk hr_sq htR htL htRL hItR hItL
+    half_period_desc_z2 h c hm₀ hd₀ k hmin hyk_lo hyk_hi heq_yk hr_sq htR htL htRL hItR hItL
   -- Zone 3 (`[tL, t2]`): `S'(t) ≥ Ss * β * r`.
   have hz3 : t2 - tL ≤ 1 / (Ss * P.β * r) := by
     set H : ℝ → ℝ := fun t => S t - Ss * P.β * r * t
@@ -3871,7 +3840,7 @@ private lemma volume_snd_eq_zero (c : ℝ) :
 solution whose cycle extrema satisfy $m_k \to m_*$, $M_k \to M_*$ with $0 < m_* < M_*$. -/
 private lemma relay_limit_of_oscillating {P : Params} {ν : ℝ × ℝ → ℝ} {I S : ℝ → ℝ}
     (h : IsSolution P ν I S) (c : CrossingSeq P ν I S) {m_star M_star : ℝ}
-    (_hm_pos : 0 < m_star) (hmM : m_star < M_star)
+    (hmM : m_star < M_star)
     (hm_lim : Tendsto (fun k => I (c.τ (2 * k))) atTop (𝓝 m_star))
     (hM_lim : Tendsto (fun k => I (c.τ (2 * k + 1))) atTop (𝓝 M_star)) :
     ∃ (ν_star ν_hi : ℝ × ℝ → ℝ),
@@ -4271,7 +4240,7 @@ private lemma abs_branch_rhsS_le (P : Params) {i s v : ℝ}
 increasing sequence `ψ : ℕ → ℕ` of cycle indices. -/
 private lemma extract_cycle_limit {P : Params} {ν ν_star ν_hi : ℝ × ℝ → ℝ} {I S : ℝ → ℝ}
     (h : IsSolution P ν I S) (c : CrossingSeq P ν I S) {m_star M_star cT CT : ℝ}
-    (_hm_pos : 0 < m_star) (hmM : m_star < M_star) (hcT : 0 < cT) (hCT : 0 < CT)
+    (hmM : m_star < M_star) (hcT : 0 < cT) (hCT : 0 < CT)
     (hm_lim : Tendsto (fun k => I (c.τ (2 * k))) atTop (𝓝 m_star))
     (hM_lim : Tendsto (fun k => I (c.τ (2 * k + 1))) atTop (𝓝 M_star))
     (hT_bd : ∀ k, cT ≤ c.τ (2 * k + 1) - c.τ (2 * k) ∧ c.τ (2 * k + 1) - c.τ (2 * k) ≤ CT ∧
@@ -5460,7 +5429,7 @@ private lemma periodic_solution_of_cycle_limit {P : Params} {ν_star ν_hi : ℝ
     (hmatch_m : descBranch P ν_hi m_star = ascBranch P ν_star m_star)
     (hIc : ContinuousOn I₀ (Icc 0 (t₁ + t₂))) (hSc : ContinuousOn S₀ (Icc 0 (t₁ + t₂)))
     (hI0 : I₀ 0 = m_star) (hIt1 : I₀ t₁ = M_star) (hIp : I₀ (t₁ + t₂) = m_star)
-    (hS0 : S₀ 0 = P.δ / P.β) (_hSt1 : S₀ t₁ = P.δ / P.β) (hSp : S₀ (t₁ + t₂) = P.δ / P.β)
+    (hS0 : S₀ 0 = P.δ / P.β) (hSp : S₀ (t₁ + t₂) = P.δ / P.β)
     (hsmono : StrictMonoOn I₀ (Icc 0 t₁)) (hsanti : StrictAntiOn I₀ (Icc t₁ (t₁ + t₂)))
     (hdom : ∀ t ∈ Icc 0 (t₁ + t₂), (I₀ t, S₀ t) ∈ domain)
     (hode_asc : ∀ t ∈ Ioo 0 t₁,
@@ -6137,11 +6106,11 @@ theorem tendsto_endemic_or_periodicOrbit {P : Params} {ν : ℝ × ℝ → ℝ} 
       rw [h1, h2]; exact (hK₀ (K₀ + k) (by omega)).2.2)
   obtain ⟨ν_star, ν_hi, hνs, hνh, hν_hi_eq, hν_lo_eq, _, _, hasc_lim, hdesc_lim, hmatch_M,
     hmatch_m⟩ :=
-    relay_limit_of_oscillating h c' hm_pos hmM_lt hm_lim' hM_lim'
+    relay_limit_of_oscillating h c' hmM_lt hm_lim' hM_lim'
   -- Extract the canonical periodic limit `(I₀, S₀, t₁, t₂)` along `ψ = id`:
   obtain ⟨_, t₁, t₂, I₀, S₀, _, ht₁, ht₂, _, _, _, hIc, hSc, hI0, hIt1, hIp, hS0, hSt1, hSp,
     hmono, hanti, hbd, hode_asc, hode_desc⟩ :=
-    extract_cycle_limit h c' hm_pos hmM_lt hcT hCT hm_lim' hM_lim' hT_bd hνs hνh hasc_lim hdesc_lim
+    extract_cycle_limit h c' hmM_lt hcT hCT hm_lim' hM_lim' hT_bd hνs hνh hasc_lim hdesc_lim
       id strictMono_id
   have ht₁_pos : 0 < t₁ := hcT.trans_le ht₁.1
   have ht₂_pos : 0 < t₂ := hcT.trans_le ht₂.1
@@ -6150,7 +6119,7 @@ theorem tendsto_endemic_or_periodicOrbit {P : Params} {ν : ℝ × ℝ → ℝ} 
       hmono hanti hbd hode_asc hode_desc
   obtain ⟨I', S', heq0p, hsol', hsimple'⟩ :=
     periodic_solution_of_cycle_limit ht₁_pos ht₂_pos hνs hνh hν_hi_eq hν_lo_eq hmatch_M hmatch_m
-      hIc hSc hI0 hIt1 hIp hS0 hSt1 hSp hsmono hsanti hdom hode_asc hode_desc
+      hIc hSc hI0 hIt1 hIp hS0 hSp hsmono hsanti hdom hode_asc hode_desc
   refine Or.inr ⟨ν_star, I', S', hsol', hsimple', ?_⟩
   -- Full-sequence `infDist → 0` by contradiction + `extract_cycle_limit` + `branch_ode_unique`!
   set orb : Set (ℝ × ℝ) := (fun τ => (I' τ, S' τ)) '' Ici 0
@@ -6195,7 +6164,7 @@ theorem tendsto_endemic_or_periodicOrbit {P : Params} {ν : ℝ × ℝ → ℝ} 
     | succ n => exact ⟨hf_lo (ψ n + 1), hf_hi (ψ n + 1), hf_bad (ψ n + 1)⟩
   obtain ⟨φ, t₁', t₂', I₁, S₁, hφ, ht₁', ht₂', hT1', hT2', hunif', hIc', hSc', hI0', hIt1', hIp',
     hS0', hSt1', hSp', hmono', hanti', hbd', hode_asc', hode_desc'⟩ :=
-    extract_cycle_limit h c' hm_pos hmM_lt hcT hCT hm_lim' hM_lim' hT_bd hνs hνh hasc_lim hdesc_lim
+    extract_cycle_limit h c' hmM_lt hcT hCT hm_lim' hM_lim' hT_bd hνs hνh hasc_lim hdesc_lim
       ψ hψ_mono
   have ht₁'_pos : 0 < t₁' := hcT.trans_le ht₁'.1
   have ht₂'_pos : 0 < t₂' := hcT.trans_le ht₂'.1
@@ -6418,7 +6387,7 @@ private noncomputable def loopWidthThreshold (β γ μ vNat M : ℝ) : ℝ :=
   else 1
 
 private lemma loopWidthThreshold_pos (β γ μ vNat M : ℝ)
-    (hβ : 0 < β) (hγ : 0 < γ) (hμ : 0 < μ) (_hvNat : 0 ≤ vNat) (hM : 0 < M) :
+    (hβ : 0 < β) (hγ : 0 < γ) (hμ : 0 < μ) (hM : 0 < M) :
     0 < loopWidthThreshold β γ μ vNat M := by
   unfold loopWidthThreshold
   split_ifs with hnum
@@ -7814,7 +7783,8 @@ theorem tendsto_endemic_of_hasConvexLoops :
         ∀ (ν : ℝ × ℝ → ℝ) (I S : ℝ → ℝ), IsSolution P ν I S →
           ∃ x νe, IsEndemicEquilibrium P x νe ∧ Tendsto I atTop (𝓝 x) ∧
             Tendsto S atTop (𝓝 (P.δ / P.β)) := by
-  refine ⟨loopWidthThreshold, loopWidthThreshold_pos, fun P hR _ hL => ?_⟩
+  refine ⟨loopWidthThreshold, fun β γ μ vNat M hβ hγ hμ _ hM =>
+    loopWidthThreshold_pos β γ μ vNat M hβ hγ hμ hM, fun P hR _ hL => ?_⟩
   have hper_const : ∀ (ν : ℝ × ℝ → ℝ) (I S : ℝ → ℝ), IsSolution P ν I S → ∀ p > 0,
       (∀ t, 0 ≤ t → I (t + p) = I t ∧ S (t + p) = S t) →
       ∀ t, 0 ≤ t → I t = I 0 ∧ S t = S 0 := by
