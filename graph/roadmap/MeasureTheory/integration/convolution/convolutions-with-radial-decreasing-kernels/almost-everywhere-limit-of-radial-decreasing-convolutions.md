@@ -19,13 +19,13 @@ The multiplier is the kernel mass $\|K\|_1=\int_{\mathbb R^n}K(y)\,dy$; the kern
 
 ## Proof depends on
 
+
 - [Mass and concentration of dilated integrable kernels](mass-and-concentration-of-dilated-integrable-kernels.md): mass conservation and the tail estimate control the error for a continuous compactly supported function, and the tail also controls bounded data after localization.
 - [Maximal bound for radial decreasing convolutions](maximal-bound-for-radial-decreasing-convolutions.md): bounds the maximal convolution error by the centered maximal function of the approximation error.
 - [Smooth compactly supported functions are dense in $L^p$](../../../lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): gives continuous compactly supported approximations in the finite-exponent spaces.
-
-## Expansion
-
-Supply the centered weak and strong maximal estimates used in (3.15) and the localization of bounded data to concentric balls in the proof of Theorem 3.14 (pp. 67–69).
+- [Weak type one bound for centered maximal averages](../../../../Analysis/harmonic-analysis/real-variable-methods/level-set-bounds-for-centered-maximal-averages/weak-type-one-bound-for-centered-maximal-averages.md)
+- [Strong $L^p$ bound for centered maximal averages](../../../../Analysis/harmonic-analysis/real-variable-methods/level-set-bounds-for-centered-maximal-averages/strong-lp-bound-for-centered-maximal-averages.md)
+- [Concentric-ball localization for bounded convolution data](bounded-convolution-localization.md)
 
 ## Sources
 
