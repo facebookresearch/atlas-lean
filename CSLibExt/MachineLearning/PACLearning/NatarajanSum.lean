@@ -18,27 +18,24 @@ import Mathlib.Data.Nat.Choose.Sum
 
 /-! # Natarajan's lemma: the binomial-sum bound
 
-Over a finite label type `β` with `k` elements, a finite set of labelings of `n` points whose
-Natarajan dimension is at most `d` has at most `∑_{i ≤ d} C(n, i) C(k, 2) ^ i` elements, and so
-does the set of labelings that a concept class of Natarajan dimension at most `d` realizes on
-`n` sample points.
+Over a finite label type `β` with `k` elements, a concept class of Natarajan dimension at most
+`d` realizes at most `∑_{i ≤ d} C(n, i) C(k, 2) ^ i` distinct labelings of `n` sample points.
 
 ## Main statements
 
-- `card_le_sum_choose_of_nDimLE`: the bound for a finite set of labelings of `n` points.
 - `natarajan_lemma_sum`: the bound for the labelings a concept class realizes on `n` sample
   points, with its polynomial and binary refinements.
 
 ## Implementation notes
 
-The proof inducts on `n` by splitting off the first point. A labeling of the other points that
-extends with `s` labels at the first point is counted once among the tails and
-`C(s, 2) ≥ s - 1` times among the unordered pairs of labels. The tails that extend with both
-labels of a fixed pair have Natarajan dimension at most `d - 1`, since adding the first point
-to a set they N-shatter gives a set that the labelings N-shatter. Pascal's rule for the sum
-closes the induction. A concept class is reduced to its labelings of the sample points; a set
-of sample indices that these labelings N-shatter has distinct sample points, so its image is a
-set of the same size that the class N-shatters.
+The bound is first proved for a finite set of labelings of `n` points, by induction on `n` that
+splits off the first point. A labeling of the other points that extends with `s` labels at the
+first point is counted once among the tails and `C(s, 2) ≥ s - 1` times among the unordered pairs
+of labels. The tails that extend with both labels of a fixed pair have Natarajan dimension at most
+`d - 1`, since adding the first point to a set they N-shatter gives a set that the labelings
+N-shatter. Pascal's rule for the sum closes the induction. A concept class is reduced to its
+labelings of the sample points: a set of sample indices that these labelings N-shatter has
+distinct sample points, so its image is a set of the same size that the class N-shatters.
 -/
 
 public section
@@ -134,23 +131,10 @@ private theorem nShatters_insert_zero {n : ℕ} {R : ConceptClass (Fin (n + 1)) 
         have := ht0 j hj fun hjU => hiU (mem_filter.mp hjU).2
         split_ifs <;> simpa using this
 
-/-- **Binomial-sum bound for labelings of bounded Natarajan dimension.** Let $\beta$ be a
-finite label type with $k$ elements, and let $R$ be a finite set of labelings
-$\{0, \dots, n - 1\} \to \beta$ of $n$ points whose Natarajan dimension is at most $d$: no set
-$S$ of $d + 1$ points is N-shattered by $R$, where $R$ N-shatters $S$ if there are labelings
-$f_0$ and $f_1$ with $f_0(i) \ne f_1(i)$ for every $i \in S$ such that every subset
-$T \subseteq S$ is realized by some $r \in R$ with $r(i) = f_1(i)$ for $i \in T$ and
-$r(i) = f_0(i)$ for $i \in S \setminus T$. Then
-
-$$
-|R| \le \sum_{i=0}^{d} \binom{n}{i} \binom{k}{2}^{i}.
-$$
-
-The cases $n = 0$, $d = 0$, $k \le 1$ and $R = \emptyset$ are included.
-
-Source: derived here. -/
-theorem card_le_sum_choose_of_nDimLE [Fintype β] {n : ℕ} (R : Finset (Fin n → β)) (d : ℕ)
-    (hd : NDimLE (↑R : ConceptClass (Fin n) β) d) :
+/-- The binomial-sum bound for a finite set of labelings of `n` points by `k` labels whose
+Natarajan dimension is at most `d`: it has at most `∑_{i ≤ d} C(n, i) C(k, 2) ^ i` elements. -/
+private theorem card_le_sum_choose_of_nDimLE [Fintype β] {n : ℕ} (R : Finset (Fin n → β))
+    (d : ℕ) (hd : NDimLE (↑R : ConceptClass (Fin n) β) d) :
     R.card ≤ ∑ i ∈ range (d + 1), n.choose i * (Fintype.card β).choose 2 ^ i := by
   classical
   induction n generalizing d with

@@ -15,10 +15,9 @@ import Mathlib.Data.Fintype.Pi
 /-!
 # Tests for the binomial-sum form of Natarajan's lemma
 
-Checks `card_le_sum_choose_of_nDimLE` and `natarajan_lemma_sum` on small cases: the three
-labelings of one point by three labels, the four binary labelings of two points, which attain
-the bound, a sample whose three points coincide, the polynomial refinement for three labels,
-and `#print axioms` probes.
+Checks `natarajan_lemma_sum` on small cases: the three labelings of one point by three labels,
+the four binary labelings of two points, which attain the bound, a sample whose three points
+coincide, the polynomial refinement for three labels, and `#print axioms` probes.
 -/
 
 namespace CSLibExtTest.MachineLearning.PACLearning.NatarajanSum
@@ -42,10 +41,10 @@ theorem nDimLE_two_of_fin_two {β : Type*} (C : ConceptClass (Fin 2) β) : NDimL
   omega
 
 /-- The three labelings of one point by three labels: the bound is `1 + 1 · 3 = 4`. -/
-theorem card_labelings_fin_one_fin_three_le :
-    (Finset.univ : Finset (Fin 1 → Fin 3)).card ≤ 4 :=
-  (card_le_sum_choose_of_nDimLE _ 1 (nDimLE_one_of_fin_one _)).trans
-    (by simp [Finset.sum_range_succ])
+theorem ncard_labelings_fin_one_fin_three_le :
+    ((fun c : Fin 1 → Fin 3 => fun i : Fin 1 => c (id i)) '' Set.univ).ncard ≤ 4 :=
+  (natarajan_lemma_sum (Set.univ : ConceptClass (Fin 1) (Fin 3)) 1
+    (nDimLE_one_of_fin_one _) 1 id).1.trans (by simp [Finset.sum_range_succ])
 
 /-- The bound for binary labelings of two points at dimension two is `1 + 2 + 1 = 4`, the
 number of all such labelings, so the bound is attained. -/
@@ -77,5 +76,4 @@ theorem natarajan_lemma_sum_fin_three_refinement :
 
 end CSLibExtTest.MachineLearning.PACLearning.NatarajanSum
 
-#print axioms Cslib.MachineLearning.PACLearning.card_le_sum_choose_of_nDimLE
 #print axioms Cslib.MachineLearning.PACLearning.natarajan_lemma_sum
