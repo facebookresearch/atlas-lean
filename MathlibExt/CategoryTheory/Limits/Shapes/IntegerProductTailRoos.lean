@@ -117,7 +117,6 @@ theorem integerProductTailRoosInverseRow_transition (N : ℕ) :
     U N - U (N + 1) ≫ integerProductTailMap A (cut N) (cut (N + 1)) (by omega) = π N := by
   apply integerProductTail_hom_ext
   intro s
-  dsimp only [integerProductTailTower]
   by_cases hs : s < cut N
   · rw [integerProductTailCoordinate_below A (cut N) s hs]
     exact CategoryTheory.Limits.comp_zero.trans CategoryTheory.Limits.comp_zero.symm
@@ -127,15 +126,14 @@ theorem integerProductTailRoosInverseRow_transition (N : ℕ) :
     | zero =>
         rw [integerProductTailCoordinate_below A (cut (N + 1)) _ (by omega),
           comp_zero, sub_zero]
-        simpa only [integerProductTailTower, Nat.cast_zero, add_zero,
+        simpa only [Nat.zero_add, Int.natCast_zero, add_zero,
           Finset.sum_range_one, Nat.add_zero] using
           integerProductTailRoosInverseRow_coordinate A p N 0
     | succ m =>
         have hcell : cut (N + 1) + (m : ℤ) = cut N + ((m + 1 : ℕ) : ℤ) := by omega
         have hnext := integerProductTailRoosInverseRow_coordinate A p (N + 1) m
-        simp only [integerProductTailTower, Nat.cast_add, Nat.cast_one] at hnext
-        rw [hcell] at hnext
-        rw [integerProductTailRoosInverseRow_coordinate A p N (m + 1), hnext,
+        erw [hcell] at hnext
+        erw [integerProductTailRoosInverseRow_coordinate A p N (m + 1), hnext,
           integerTailCellSum_head]
         have hidx : ∀ l : ℕ, N + (l + 1) = (N + 1) + l := by intro l; omega
         simp only [hidx, Nat.add_zero]
@@ -174,14 +172,11 @@ theorem integerProductTailDifference_inverse : D ≫ I = 𝟙 P := by
         comp_zero]
     have hsum := integerTailCellSum_difference
       (fun l => z (N + l) (cut N + (m : ℤ))) m
-    dsimp only [integerProductTailTower] at hsum hz
-    simp only [Nat.cast_add, Nat.cast_one] at hsum
     rw [hz, sub_zero] at hsum
     have htel : (∑ j ∈ Finset.range (m + 1),
         (z (N + j) (cut N + (m : ℤ)) - z (N + j + 1) (cut N + (m : ℤ)))) =
           z N (cut N + (m : ℤ)) := by
-      simpa only [integerProductTailTower, Nat.cast_add, Nat.cast_one, Nat.cast_zero,
-        Nat.add_assoc, Nat.add_zero, add_zero, add_assoc] using hsum
+      simpa only [Nat.add_assoc, Nat.add_zero] using hsum
     exact hdiff.trans htel
 
 /-- The ORIGINAL arbitrary-family Roos difference is the actual finite-cell Iso. -/

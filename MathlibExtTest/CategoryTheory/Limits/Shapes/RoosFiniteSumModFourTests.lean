@@ -12,6 +12,7 @@ public import MathlibExt.CategoryTheory.Limits.Shapes.SequentialRoosFiniteBiprod
 public import MathlibExt.CategoryTheory.Limits.Shapes.SequentialSplitDifference
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.Data.ZMod.Basic
 meta import Mathlib.Tactic.NormNum
 
@@ -50,16 +51,21 @@ def coefficient : modFourTower ⟶ modFourTower :=
 
 /-- Its square is zero on the original four-torsion module, before any quotient. -/
 theorem coefficient_square_zero : coefficient ≫ coefficient = 0 := by
+  have htwo : (2 : ZMod 4) * (2 : ZMod 4) = 0 := by decide
+  have hs (y : ZMod 4) : (2 : ℕ) • ((2 : ℕ) • y) = 0 := by
+    rw [nsmul_eq_mul, nsmul_eq_mul, ← mul_assoc, htwo, zero_mul]
   ext n x
   change (2 : ℕ) • ((2 : ℕ) • (x : ZMod 4)) = 0
-  norm_num [nsmul_eq_mul, ← mul_assoc]
+  exact hs x
 
 /-- The original unit reaches two, which is nonzero modulo four. -/
 theorem coefficient_component_nonzero : coefficient.app (op 0) ≠ 0 := by
   intro h
   have hx := congrArg (fun t : modFour ⟶ modFour => t.hom (1 : ZMod 4)) h
   change (2 : ℕ) • (1 : ZMod 4) = 0 at hx
-  norm_num [nsmul_eq_mul] at hx
+  have hunit : (2 : ℕ) • (1 : ZMod 4) = (2 : ZMod 4) := by
+    rw [nsmul_eq_mul, mul_one]
+  exact (by decide : (2 : ZMod 4) ≠ 0) (hunit.symm.trans hx)
 
 /-- The actual whole-sequence coefficient is nonzero. -/
 theorem coefficient_nonzero : coefficient ≠ 0 := by
@@ -85,12 +91,16 @@ theorem coefficient_not_epi : ¬ Epi coefficient := by
 /-- Identity successor transitions give the existing original difference section. -/
 theorem modFour_limOne_zero : IsZero (sequentialLimOne modFourTower) :=
   isZero_sequentialLimOne_of_sections modFourTower (fun _ => 𝟙 modFour)
-    (fun _ => by simp only [Functor.const_obj_map, Category.id_comp])
+    (fun n => by
+      change (𝟙 modFour) ≫ (𝟙 modFour) = 𝟙 modFour
+      exact Category.id_comp _)
 
 /-- The same existing construction applies to the original integral constant sequence. -/
 theorem integral_limOne_zero : IsZero (sequentialLimOne integralTower) :=
   isZero_sequentialLimOne_of_sections integralTower (fun _ => 𝟙 integral)
-    (fun _ => by simp only [Functor.const_obj_map, Category.id_comp])
+    (fun n => by
+      change (𝟙 integral) ≫ (𝟙 integral) = 𝟙 integral
+      exact Category.id_comp _)
 
 /-- The original cokernel map is invertible although its coefficient is not epi. -/
 theorem coefficient_limOne_isIso : IsIso (sequentialLimOneMap coefficient) :=
@@ -144,6 +154,9 @@ theorem coefficient_limit_not_mono : ¬ Mono (limMap coefficient) := by
       limMap coefficient ≫ limMap coefficient := by
     rw [zero_comp, coefficient_limit_square_zero]
   exact coefficient_limit_nonzero ((cancel_mono (limMap coefficient)).1 hz).symm
+
+local instance : HasFiniteBiproducts (ℕᵒᵖ ⥤ C) :=
+  Abelian.hasFiniteBiproducts
 
 /-- The two original coefficient sequences form one finite family. -/
 def family : Bool → ℕᵒᵖ ⥤ C

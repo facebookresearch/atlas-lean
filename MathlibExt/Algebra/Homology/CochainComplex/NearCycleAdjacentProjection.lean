@@ -60,8 +60,16 @@ def cyclesMap (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
           (quotientMap F p p 1 r le_rfl (by omega) (n + 1) ≫
             (QuotientModel.complexXIso F p 1 (n + 1)).inv) := by
       dsimp only [π]
-      simp only [QuotientModel.projection_f, Nat.cast_one, Category.assoc]
-      rw [hπ]
+      simp only [QuotientModel.projection_f, Category.assoc]
+      have hπ' : cokernel.π
+          ((inclusion F p (p + ((1 : ℕ) : ℤ)) (by omega)).f (n + 1)) =
+          cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1)) ≫
+            quotientMap F p p 1 r le_rfl (by omega) (n + 1) := by
+        simpa only [Nat.cast_one] using hπ
+      simpa only [Category.assoc] using
+        congrArg (fun f => CochainComplex.DecreasingDiagram.ι F p r n ≫
+          (F.obj (op p)).d n (n + 1) ≫ f ≫
+            (QuotientModel.complexXIso F p 1 (n + 1)).inv) hπ'
     _ = 0 := by rw [ι_d_π, zero_comp]
 
 /-- The adjacent cycles map retains the original near-cycle and quotient projections. -/
@@ -115,6 +123,7 @@ theorem projection_complexMap (p : ℤ) (r : ℕ) (hr : 1 ≤ r) :
       QuotientModel.projection F p 1 := by
   simp only [complexMap, QuotientModel.projection, Nat.cast_one]
   rw [cokernel.map, cokernel.π_desc, Category.id_comp]
+  simp only [Nat.cast_one]
 
 /-- The same cochain projection square holds at every degree. -/
 @[reassoc]

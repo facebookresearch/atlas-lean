@@ -55,8 +55,8 @@ theorem moduleRoos_difference_epi_eventually : Epi (sequentialDifference A) := b
   exact (moduleRoos_limOne_isZero_eventually A N hA).eq_of_tgt _ _
 
 /-- One actual original product element solves ALL the original difference equations. -/
-theorem moduleRoos_exists_whole_solution (b : sequentialProduct A) :
-    ∃ a : sequentialProduct A, (sequentialDifference A).hom a = b ∧
+theorem moduleRoos_exists_whole_solution (b : (sequentialProduct A : ModuleCat.{v} R)) :
+    ∃ a : (sequentialProduct A : ModuleCat.{v} R), (sequentialDifference A).hom a = b ∧
       ∀ m : ℕ,
         (Pi.π (fun m : ℕ => A.obj (op m)) m).hom a -
             (A.map (homOfLE (Nat.le_succ m)).op).hom
