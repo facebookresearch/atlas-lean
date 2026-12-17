@@ -22,10 +22,9 @@ public import Mathlib.Tactic.Ring
 /-!
 # Sun's conjecture `s₂(n) = 4n + 1` on zero-sum problems of new types is false
 
-For `r ≥ 1` and `n ≥ 2`, Z.-W. Sun defined `s_r(n)` as the least `N` such that every sequence of
-`N` vectors of `ℤ^r`, each nonzero modulo `n`, contains `n` terms whose sum is zero modulo `n` but
-nonzero modulo `n²`. In *On zero-sum problems of new types* (arXiv:2606.18234, Conjecture 1.2),
-Sun conjectured `s₂(n) = 4n + 1` for every `n > 2`.
+For `r ≥ 1` and `n ≥ 2`, Z.-W. Sun defined `s_r(n)` as the smallest `N` for which any `N` vectors
+in `ℤ^r`, none divisible by `n`, include `n` vectors whose sum is divisible by `n` but not by `n²`.
+In *On zero-sum problems of new types* (arXiv:2606.18234, Conjecture 1.2), Sun conjectured `s₂(n) = 4n + 1` for every `n > 2`.
 
 This file formalizes the two-dimensional construction of Y. Li, S. Ling, Z. Sun and S. Zhu,
 *Proofs and disproofs of some conjectures on zero-sum problems of new types*
@@ -40,7 +39,8 @@ most `n`, and a short case check shows both are `0`, so the sum is zero modulo `
 
 - `HasNewZeroSum`: some `n` terms of a sequence sum to zero modulo `n` but not modulo `n²`.
 - `SunConjecture`: the statement that `s₂(n) = 4n + 1` for every `n > 2`.
-- `not_hasNewZeroSum_hexSeq`: the hexagon sequence of length `6 (n - 1)` has no such `n` terms.
+- `exists_free_sequence`: a sequence of `6 (n - 1)` vectors with no such `n` terms.
+- `not_isLeast_four_mul_add_one`: `4n + 1` is not the least length for `n ≥ 4`.
 - `sunConjecture_false`: `¬ SunConjecture`.
 -/
 
@@ -209,9 +209,10 @@ theorem exists_free_sequence {n : ℕ} (hn : 2 ≤ n) :
     ∃ v : Fin (6 * (n - 1)) → Fin 2 → ℤ, (∀ j, ∃ i, ¬ (n : ℤ) ∣ v j i) ∧ ¬ HasNewZeroSum n v :=
   ⟨hexSeq n (6 * (n - 1)), hexSeq_nonzero hn le_rfl, not_hasNewZeroSum_hexSeq hn le_rfl⟩
 
-/-- For $n \ge 4$, the prefix of length $4n + 1$ of the hexagon sequence has all terms nonzero
-modulo $n$ and has no $n$-term zero-sum of the new type. Thus $4n + 1$ cannot be the least
-length with the zero-sum property. -/
+/-- **$4n + 1$ is not the least length for $n \ge 4$.** For every integer $n \ge 4$, $4n + 1$ is
+not the least $N$ such that among any $N$ vectors in $\mathbb{Z}^2$, none congruent to $0$
+modulo $n$, some $n$ (at distinct indices) have a sum whose coordinates are all divisible by
+$n$ and not all divisible by $n^2$. -/
 theorem not_isLeast_four_mul_add_one {n : ℕ} (hn : 4 ≤ n) :
     ¬ IsLeast {N : ℕ | ∀ v : Fin N → Fin 2 → ℤ, (∀ j, ∃ i, ¬ (n : ℤ) ∣ v j i) →
       HasNewZeroSum n v} (4 * n + 1) := by
