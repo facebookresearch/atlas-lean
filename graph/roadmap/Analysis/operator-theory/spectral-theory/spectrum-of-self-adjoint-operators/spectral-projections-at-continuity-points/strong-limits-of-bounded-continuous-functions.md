@@ -15,12 +15,16 @@ No common limit of $f$ at the two ends of the real line is required in this stro
 
 ## Proof depends on
 
+
 - [Stone–Weierstrass theorem for star subalgebras](../../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): the resolvent function and its conjugate supply the separating functions in the approximation step.
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): bounded pointwise convergence applied to the scalar spectral integrals gives strong convergence of the cutoff operators at the limit operator.
+- [Uniform approximation by resolvent polynomials](uniform-resolvent-approximation.md)
+- [Strong limits for tests with a common limit at infinity](strong-limits-common-infinity-tests.md)
+- [Reduction of strong convergence to compactly supported cutoffs](strong-convergence-cutoff-reduction.md)
 
 ## Expansion
 
-Attach the resolvent-generated approximation and the compactly supported cutoff argument for bounded continuous tests in the proof of Theorem 6.31, pp. 179–180.
+The resolvent approximation establishes strong convergence for the fixed cutoff functions and for their products with tests that extend continuously to the closure of the spectral union. To apply the cutoff reduction to every bounded continuous test on the spectral union, establish strong convergence for the fixed products $f\chi_m$ that do not admit such an extension. This issue is absent when the spectral union is closed.
 
 ## Sources
 
