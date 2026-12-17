@@ -16,13 +16,18 @@ A tracial state is a positive linear functional $\tau$ with $\tau(1) = 1$ and $\
 
 ## Proof depends on
 
+
 - [Perfect commuting strategies and the synchronous game algebra](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/perfect-strategies-and-synchronous-game-algebra.md)
+- [A hypergraph presentation for synchronous game algebras](synchronous-game-hypergraph.md)
+- [Existence of a perfect commuting-operator strategy for a linear system game is undecidable](../../../../QuantumInformation/quantum-foundations/tsirelson-problem-and-connes-embedding/perfect-commuting-operator-play-is-undecidable.md)
 
 ## Expansion
 
-Every C\*-algebra of a synchronous nonlocal game is, constructively, a free hypergraph C\*-algebra (Theorem 2.19 of the source), so it suffices to treat game algebras. Such an algebra has a tracial state exactly when the game has a perfect commuting-operator strategy (Helton, Meyer, Paulsen and Satriano, Theorem 3.2(3), linked above), and the synchronous games built from binary constraint systems (Kim, Paulsen and Schafhauser, Corollary 4.4(1)) reduce Slofstra's undecidability theorem for perfect commuting-operator strategies of binary constraint system games to the question. That theorem is in turn proved by reduction from the halting problem (proof of Corollary 3.7 of the source).
+The hypergraph presentation gives the effective passage from a finite synchronous game to its free hypergraph $C^*$-algebra. The trace–strategy correspondence identifies tracial states on the game algebra with the existence of perfect commuting-operator strategies, and Slofstra's theorem supplies undecidability for linear system games.
 
-A good expansion adds and links pages for Slofstra's undecidability theorem for binary constraint system games, the hypergraph form of synchronous game algebras (Theorem 2.19 of the source), the synchronous games of binary constraint systems, and the semidefinite hierarchy of Klep and Povh.
+The reduction still needs the synchronous game construction of Kim, Paulsen and Schafhauser (Corollary 4.4(1)), including preservation of the existence of a perfect commuting-operator strategy. The halting-hardness argument needs the explicit reduction from the halting problem to the binary constraint system game problem, with the correspondence between halting and the yes/no answers specified; Fritz invokes this reduction in the proof of Corollary 3.7.
+
+The upper bound on the Turing degree needs the Klep–Povh semidefinite hierarchy and its detection guarantee: if the algebra has no tracial state, some finite level certifies this, whereas an algebra with a tracial state cannot give such a certificate.
 
 ## Sources
 
