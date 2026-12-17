@@ -11,17 +11,26 @@ Consequently, writing $c(P)$ for the constant term of the expansion of $\lambda(
 
 ## Depends on
 
+
 - [Divisors on a curve](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/divisors-on-a-curve/curve-divisor.md)
 - [Order of an element at a place](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/place/ord.md)
 - [Group homomorphisms](../../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
+- [Principal divisors on an elliptic curve](elliptic-curve-principal-divisor.md)
 
 ## Proof depends on
 
-None.
+
+- [Constant scaling preserves the logarithmic derivative](log-derivative-constant-scaling.md)
+- [Logarithmic derivative of a power product in characteristic p](log-derivative-pth-power-factor.md)
+- [Differentiating a normalized Laurent series with pole order p](differentiate-normalized-pole.md)
 
 ## Expansion
 
-Part 1 (Galbraith, Lemma 26.4.3): $d(cf)/(cf)=df/f$; for $Q=[a]P$ there is $g$ with $\operatorname{div}(g)=(Q)-a(P)+(a-1)(O)$, so $g^pf_P^a$ has divisor $p(Q)-p(O)$ and $d(g^pf_P^a)/(g^pf_P^a)=a\,df_P/f_P$ because $d(g^p)=pg^{p-1}dg=0$ in characteristic $p$. Part 2 (Lemma 26.4.5) differentiates the Laurent expansion, whose term $-pt^{-p-1}dt$ vanishes in characteristic $p$. On an anomalous curve ($\#E(\mathbb{F}_p)=p$) every rational point lies in $E(\mathbb{F}_p)[p]$, and this is the core of the Semaev–Satoh–Araki–Smart–Rück attack: turning it into an algorithm for the ECDLP needs $c(P)\ne0$ for $P\ne O$ and a bounded-precision computation of the expansion of $f_P$. Prerequisites still to add: principal divisors on $E$ and differentials with their expansions at a uniformizer.
+For Part 1, supply a definition of the space of rational differentials $\Omega_{\mathbb F_p}(E)$, its universal differential $d$, and division of a differential by a nonzero rational function. Supply the divisor-class argument that $p(P)-p(O)$ is principal over $\mathbb F_p$ for $P\in E(\mathbb F_p)[p]$, and that $(Q)-a(P)+(a-1)(O)$ is principal over $\mathbb F_p$ when $Q=[a]P$. Establish that functions with the same divisor differ by a nonzero constant, and use the divisor rules for products and integer powers to verify that $g^pf_P^a$ has divisor $p(Q)-p(O)$ for a function $g$ with the indicated correction divisor. The logarithmic-derivative lemmas give invariance under rescaling and the differential calculation for $g^pf_P^a$. Justify additivity on the whole torsion group by proving cyclicity and using the scalar identity, or by giving a divisor correction for the sum of two points. At $O$, the function is constant and its logarithmic derivative is zero.
+
+For Part 2, supply the local Laurent expansions of rational functions and rational differentials at a uniformizer, and prove that the local expression for $df$ is the termwise derivative of the Laurent expansion of $f$ times $dt$. The formal Laurent-series lemma accounts for the vanishing of the term with coefficient $-p$ and identifies the next coefficient. Combine this calculation with the reciprocal Laurent series to identify the constant term of $df_P/f_P$ in the $dt$ basis. Justify that coefficient extraction gives $c([a]P)=a\,c(P)$, including $c(O)=0$.
+
+For the discrete-logarithm application on anomalous curves, justify that $\#E(\mathbb F_p)=p$ implies every rational point is killed by $p$. Prove $c(P)\ne0$ for $P\ne O$ and justify a bounded-precision computation of the required coefficient of $f_P$.
 
 ## Sources
 
