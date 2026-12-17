@@ -473,7 +473,7 @@ public lemma bergman_eq_of_value_eq {S T : Finset ℤ}
 /-- **The golden-ratio carry.** If `i - 1` and `i` lie in `S` and `i + 1` does not, then
 replacing the positions `i - 1` and `i` by `i + 1`, the digit block `011` by `100`, does not
 change the base-φ value. -/
-public theorem carry {S : Finset ℤ} {i : ℤ} (hi : i ∈ S)
+public theorem basePhiValue_insert_erase_erase {S : Finset ℤ} {i : ℤ} (hi : i ∈ S)
     (hp : i - 1 ∈ S) (hn : i + 1 ∉ S) :
     basePhiValue (insert (i + 1) ((S.erase i).erase (i - 1))) = basePhiValue S := by
   have hp' : i - 1 ∈ S.erase i := Finset.mem_erase.mpr ⟨by omega, hp⟩
@@ -530,7 +530,8 @@ private theorem exists_bergman_above (R : ℤ) (S : Finset ℤ) (hS : ∀ i ∈ 
             show i - 1 ≠ i + 1 by omega]
         · simp only [show i + 1 - 1 = i by omega, show i + 1 - 2 = i - 1 by omega,
             U, Finset.erase_insert hfresh, Finset.insert_erase hp', Finset.insert_erase hi]
-      exact ⟨T, hT, hval.trans (carry hi hp hn), habove, hchain.tail hflip⟩
+      exact ⟨T, hT, hval.trans (basePhiValue_insert_erase_erase hi hp hn), habove,
+        hchain.tail hflip⟩
 
 private theorem min_mem_of_bergman {S T : Finset ℤ} {R : ℤ}
     (hT : IsBergmanExpansion T) (hR : R ∈ T)
@@ -558,7 +559,7 @@ public theorem knott_of_bergman {S T : Finset ℤ} {R : ℤ}
   obtain ⟨hp, hn⟩ := hbad
   let U := insert (R + 1 + 1) ((S.erase (R + 1)).erase R)
   have hUV : basePhiValue U = basePhiValue T := by
-    have h := carry (i := R + 1) hp (by simpa using hm)
+    have h := basePhiValue_insert_erase_erase (i := R + 1) hp (by simpa using hm)
       (by simpa [add_assoc] using hn)
     simpa only [U, add_sub_cancel_right] using h.trans hv
   have hU : ∀ i ∈ U, R ≤ i := by
@@ -606,7 +607,7 @@ public theorem positions_bounds (R : ℤ) (w : List Bool) :
         exact ⟨hl, by omega⟩
 
 /-- The position `R + w.length`, just above the word `w`, is not a position of `w`. -/
-public theorem top_notMem (R : ℤ) (w : List Bool) : R + w.length ∉ positions R w :=
+public theorem add_length_notMem_positions (R : ℤ) (w : List Bool) : R + w.length ∉ positions R w :=
   fun h => lt_irrefl _ (positions_bounds R w _ h).2
 
 /-- The digit of a letter: `digit true = 1` and `digit false = 0`. -/
@@ -617,7 +618,7 @@ base-φ value of its positions. -/
 public theorem value_cons (R : ℤ) (a : Bool) (w : List Bool) :
     basePhiValue (positions R (a :: w)) =
       basePhiValue (positions R w) + digit a * φ ^ (R + w.length : ℤ) := by
-  cases a <;> simp [positions, digit, value_insert (top_notMem R w), add_comm]
+  cases a <;> simp [positions, digit, value_insert (add_length_notMem_positions R w), add_comm]
 
 /-- Leading zeros do not change the positions of a word. -/
 public theorem positions_replicate_false (R : ℤ) (w : List Bool) (m : ℕ) :

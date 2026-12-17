@@ -103,7 +103,7 @@ private theorem exists_bergman_above (R : ℤ) (S : Finset ℤ) (hS : ∀ i ∈ 
         rcases Finset.mem_insert.mp hj with rfl | hj
         · have := hS i hi; omega
         · exact hS j (Finset.mem_of_mem_erase (Finset.mem_of_mem_erase hj))) rfl
-      exact ⟨T, hT, hval.trans (carry hi hp hn), habove⟩
+      exact ⟨T, hT, hval.trans (basePhiValue_insert_erase_erase hi hp hn), habove⟩
 
 private theorem min_mem_of_bergman {S T : Finset ℤ} {R : ℤ}
     (hT : IsBergmanExpansion T) (hR : R ∈ T)
@@ -1182,7 +1182,8 @@ public theorem knottExpansionCount_eq_of_recursion (N : ℕ) (hN : 2 ≤ N) (n :
           refine bergman_insert_above hB fun i hi => ?_
           have hi' := (positions_bounds (R + 1) u i hi).2
           omega
-        · rw [hnewpos, value_insert (by rw [← hvpos', ← htop]; exact top_notMem (R + 1) v)]
+        · rw [hnewpos, value_insert (by
+            rw [← hvpos', ← htop]; exact add_length_notMem_positions (R + 1) v)]
           linarith [zpow_pos Real.goldenRatio_pos (p (k + 1))]
         · change extraCount R (true :: v) 0 = _ + extraCount R (true :: v) (φ - 1) at hcarry
           have hc := congrArg (fun i : ℕ => (i : ℤ)) hcarry
