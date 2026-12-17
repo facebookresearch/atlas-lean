@@ -8,7 +8,9 @@ $$f'''(\eta) + f(\eta)\,f''(\eta) + \beta\big(1 - f'(\eta)^2\big) = 0 \quad (\et
 
 A solution is **convex** if $f''(\eta) \ge 0$ for every $\eta \ge 0$. The problem has exactly one convex solution.
 
-With $\beta = 2m/(m+1)$, this is the problem that the [Falkner–Skan similarity reduction](falkner-skan-similarity-reduction.md) obtains from Prandtl's boundary-layer equations for the outer speed $u_1x^m$, here with $m > 0$, an accelerating outer flow. Negative $\beta$ is the subject of [Falkner–Skan solutions for an adverse pressure gradient](falkner-skan-solutions-for-an-adverse-pressure-gradient.md).
+## Context
+
+For $0 < \beta < 2$, that is $\beta = 2m/(m+1)$ with $m = \beta/(2 - \beta) > 0$, this is the problem that the [Falkner–Skan similarity reduction](falkner-skan-similarity-reduction.md) obtains from Prandtl's boundary-layer equations for the accelerating outer flow $u_1x^m$; the parameters $\beta \ge 2$ come from no outer flow of that reduction, which has $m > -1$. Negative $\beta$ is the subject of [Falkner–Skan solutions for an adverse pressure gradient](falkner-skan-solutions-for-an-adverse-pressure-gradient.md).
 
 ## Depends on
 
