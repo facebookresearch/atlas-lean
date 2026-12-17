@@ -146,7 +146,14 @@ theorem extEquivCohomologyClass_symm_hom
   have hid : (𝟙 ((DerivedCategory.singleFunctor C 0).obj Y))⟦(n : ℤ)⟧' =
       𝟙 (((DerivedCategory.singleFunctor C 0).obj Y)⟦(n : ℤ)⟧) :=
     (shiftFunctor (DerivedCategory C) (n : ℤ)).map_id _
-  rw [hid, Category.comp_id]
+  rw [hid]
+  have hcomp :
+      (inv (DerivedCategory.Q.map I.ι'))⟦(n : ℤ)⟧' ≫
+        𝟙 (((DerivedCategory.singleFunctor C 0).obj Y)⟦(n : ℤ)⟧) =
+          (inv (DerivedCategory.Q.map I.ι'))⟦(n : ℤ)⟧' :=
+    Category.comp_id ((inv (DerivedCategory.Q.map I.ι'))⟦(n : ℤ)⟧')
+  exact congrArg
+    (fun a => ShiftedHom.map (Cocycle.equivHomShift.symm z) DerivedCategory.Q ≫ a) hcomp
 
 /-- Every actual injective class retains the original terminal-augmentation reader. -/
 theorem extEquivCohomologyClass_symm_after_augmentation

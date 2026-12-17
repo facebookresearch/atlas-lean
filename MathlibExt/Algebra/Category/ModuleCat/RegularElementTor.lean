@@ -94,17 +94,22 @@ theorem principalRightTorOneIso_hom_inclusion (a : R) (ha : IsLeftRegular a) :
         AddCommGrpCat.ofHom (coefficientAction R a N) := by
     change (rightTensorGroup.{u, v} R N).map (leftMultiplication.{u, v} R a) ≫ _ = _
     exact regularRightTensorUnitIso_leftMultiplication.{u, v} R N a
+  let e₁ : (rightTensorGroup.{u, v} R N).obj (sequence.{u, v} R a).X₁ ≅
+      AddCommGrpCat.of (↑N) := regularRightTensorUnitIso.{u, v} R N
+  let e₂ : (rightTensorGroup.{u, v} R N).obj (sequence.{u, v} R a).X₂ ≅
+      AddCommGrpCat.of (↑N) := regularRightTensorUnitIso.{u, v} R N
+  have hs' : (rightTensorGroup.{u, v} R N).map (sequence.{u, v} R a).f ≫ e₂.hom =
+      e₁.hom ≫ AddCommGrpCat.ofHom (coefficientAction R a N) := hs
   change
     (projectivePresentationFirstDerivedKernelIso (rightTensorGroup.{u, v} R N)
         (sequence.{u, v} R a) (sequence_shortExact.{u, v} R a ha)).hom ≫
       (kernel.mapIso ((rightTensorGroup.{u, v} R N).map (sequence.{u, v} R a).f)
         (AddCommGrpCat.ofHom (coefficientAction R a N))
-        (regularRightTensorUnitIso.{u, v} R N) (regularRightTensorUnitIso.{u, v} R N) hs).hom ≫
+        e₁ e₂ hs').hom ≫
       (AddCommGrpCat.kernelIsoKer (AddCommGrpCat.ofHom (coefficientAction R a N))).hom ≫
         AddCommGrpCat.ofHom ((coefficientAction R a N).ker.subtype) =
     projectivePresentationDelta (rightTensorGroup.{u, v} R N)
-      (sequence.{u, v} R a) (sequence_shortExact.{u, v} R a ha) ≫
-        (regularRightTensorUnitIso.{u, v} R N).hom
+      (sequence.{u, v} R a) (sequence_shortExact.{u, v} R a ha) ≫ e₁.hom
   rw [AddCommGrpCat.kernelIsoKer_hom_comp_subtype,
     kernel.mapIso_hom, kernel.map, kernel.lift_ι,
     projectivePresentationFirstDerivedKernelIso_hom_ι_assoc]
