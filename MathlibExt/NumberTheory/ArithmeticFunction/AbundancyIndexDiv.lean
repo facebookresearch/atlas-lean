@@ -53,4 +53,27 @@ theorem abundancyIndex_div_le
     Nat.abundancyIndex_prime_pow_succ hp, add_div, div_self (zero_lt_one.trans_le hle).ne']
   exact add_le_add_right (div_le_self (by positivity) hle) _
 
+/-- **Abundancy ratio from a positive factorization exponent.** Let $n,p,a$ be natural numbers
+with $a \ge 1$ and exponent $a$ at $p$ in the prime factorization of $n$. The exponent is taken
+to be zero at nonprimes and when $n = 0$. Then $h(n)/h(n/p) \le 1 + 1/p^a$, where for
+positive $m$ the abundancy index is $h(m) = \sigma(m)/m$ and $\sigma(m)$ sums the positive
+divisors of $m$. The argument $n/p$ of $h$ is the natural-number quotient, which is exact under
+these premises. The outer ratio and the right-hand side are formed and compared in $\mathbb{Q}$.
+
+The equivalent formulation using the factorization exponent is derived here.
+
+Source: [Joshua Zelinsky, *Must a Primitive Non-Deficient Number Always Have a Small Component?*
+(Lemma 8, p. 6)][zelinsky2026smallcomponent]. -/
+theorem abundancyIndex_div_le_of_factorization
+    (n p a : ℕ) (ha : 1 ≤ a) (hpa : n.factorization p = a) :
+    abundancyIndex n / abundancyIndex (n / p) ≤ 1 + 1 / (p : ℚ) ^ a := by
+  have hpa0 : n.factorization p ≠ 0 := by
+    rw [hpa]
+    omega
+  have hn0 : 0 < n := Nat.pos_of_ne_zero fun hn => hpa0 (by simp [hn])
+  have hp : p.Prime := by
+    by_contra hnp
+    exact hpa0 (Nat.factorization_eq_zero_of_not_prime n hnp)
+  exact abundancyIndex_div_le n p a hn0 hp ha hpa
+
 end MathlibExt.NumberTheory.PrimitiveNondeficientWanted
