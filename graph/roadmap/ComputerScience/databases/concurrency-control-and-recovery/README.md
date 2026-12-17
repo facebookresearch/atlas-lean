@@ -12,3 +12,7 @@ Recoverability classes of transaction histories, timestamp ordering and multiver
 - [Starvation under wait-die without its liveness assumptions](starvation-under-wait-die-without-its-liveness-assumptions.md)
 - [Write-ahead logging and undo/redo crash recovery](write-ahead-logging-and-undo-redo-crash-recovery.md)
 - [View serializability, polygraphs, and multiversion isolation](view-and-multiversion-serializability/README.md)
+- [Multiversion histories with commit and abort events](multiversion-history-with-terminal-events.md)
+- [Monoversion image of a multiversion history](monoversion-image.md)
+- [One-copy serializability of multiversion histories](one-copy-serializability.md)
+- [Serial single-version witnesses for one-copy serializability](one-copy-serializability-single-version.md)
