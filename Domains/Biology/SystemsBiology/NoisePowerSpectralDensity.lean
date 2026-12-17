@@ -342,7 +342,8 @@ private theorem hist_symm (hC : C.IsSymm) (k : ℕ) :
 
 
 
-/-- Coefficient `k` of a matrix of polynomials, entrywise. -/
+/-- Coefficient `k` of a matrix of polynomials, entrywise: `(matPolyEquiv M).coeff k`
+(`matPolyEquiv_coeff_apply`). -/
 private noncomputable def cf (M : Matrix (Fin n) (Fin n) ℂ[X]) (k : ℕ) : Matrix (Fin n) (Fin n) ℂ :=
   fun i j => (M i j).coeff k
 
@@ -488,9 +489,10 @@ private theorem jacobi_identity (J : Matrix (Fin n) (Fin n) ℂ) :
   linear_combination (Matrix.trace (a.adjugate * b.adjugateᵀ)) * hI
 
 
+/-- `AddMonoidHom.map_trace` for `Polynomial.lcoeff ℂ k`. -/
 private theorem trace_coeff (M : Matrix (Fin n) (Fin n) ℂ[X]) (k : ℕ) :
-    (Matrix.trace M).coeff k = Matrix.trace (cf M k) := by
-  simp [Matrix.trace, cf]
+    (Matrix.trace M).coeff k = Matrix.trace (cf M k) :=
+  AddMonoidHom.map_trace (Polynomial.lcoeff ℂ k) M
 
 private theorem cf_conj (J : Matrix (Fin n) (Fin n) ℂ) (M : Matrix (Fin n) (Fin n) ℂ[X]) (k : ℕ) :
     cf (J.map Polynomial.C * M * (J.map Polynomial.C)ᵀ) k = J * cf M k * Jᵀ := by
