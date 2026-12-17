@@ -189,7 +189,7 @@ private theorem convexOn_diag_of_isProper (X : Type*) [Fintype X]
     (mul_le_mul_of_nonneg_left hle2 hb)
 
 /-- A positive mixture of two distinct points differs from each. -/
-private theorem mixture_ne_of_ne (X : Type*)
+theorem mixture_ne_of_ne (X : Type*)
     (x y : X → ℝ) (hxy : x ≠ y)
     (a b : ℝ) (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1) :
     a • x + b • y ≠ x ∧ a • x + b • y ≠ y := by
