@@ -5,9 +5,9 @@ imposes on the chord itself that the flow be parallel to the mean camber line. T
 problem for the strength of the sheet.
 
 Let $c > 0$ be the chord, $U > 0$ the free-stream speed and $\alpha \in \mathbb{R}$ the angle of attack in radians.
-Let $Z : [0, c] \to \mathbb{R}$ be a continuously differentiable mean camber line with $Z(0) = Z(c) = 0$, so that
-both ends of the camber line lie on the chord, the segment $[0, c]$ of the $x$-axis from which $\alpha$ is
-measured; the leading edge is at $x = 0$ and the trailing edge at $x = c$. A function
+Let $Z : [0, c] \to \mathbb{R}$ be the mean camber line, continuously differentiable on $[0, c]$, with
+$Z(0) = Z(c) = 0$, so that both ends of the camber line lie on the chord, the segment $[0, c]$ of the $x$-axis from
+which $\alpha$ is measured; the leading edge is at $x = 0$ and the trailing edge at $x = c$. A function
 $\gamma : (0, c) \to \mathbb{R}$, the strength of the vortex sheet with clockwise circulation counted positive,
 **solves the thin-airfoil problem** for $(c, U, \alpha, Z)$ when the following three conditions hold.
 
@@ -25,6 +25,10 @@ $\gamma : (0, c) \to \mathbb{R}$, the strength of the vortex sheet with clockwis
 3. **Kutta condition.** $\gamma(x) \to 0$ as $x \to c^-$.
 
 The **circulation** of the sheet is $\Gamma = \int_0^c \gamma(\xi)\,d\xi$, counted positive clockwise.
+
+The continuous differentiability of $Z$ and condition 1 are regularity conventions of this page, not part of the
+cited formulation, which states no regularity class: they restrict the lecture notes' problem to a class in which
+the slope $Z'$, the principal value and the circulation are defined.
 
 ## Context
 
