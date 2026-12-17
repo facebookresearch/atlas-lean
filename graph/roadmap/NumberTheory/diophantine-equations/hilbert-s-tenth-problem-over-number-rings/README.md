@@ -22,3 +22,7 @@ Undecidability of deciding whether a polynomial equation has a solution in the r
 - [Canonical height from the logarithmic height of the x-coordinate](canonical-height-from-x-coordinate.md)
 - [Two rational heights add as a three-coordinate height](height-sum-via-product-coordinate.md)
 - [Addition and consecutive squares define multiplication on the natural numbers](multiplication-from-consecutive-squares.md)
+- [Denominator ideal of a nonzero element of a number field](number-field-denominator-ideal.md)
+- [Coprime denominator ideals for a quotient](quotient-coprime-denominator-ideals.md)
+- [A root of unity from an integral Pell equation has order dividing four](pell-unit-torsion-order-divides-four.md)
+- [Fourth-power descent for norm-one units in the quadratic construction](fourth-power-norm-one-unit-descent.md)
