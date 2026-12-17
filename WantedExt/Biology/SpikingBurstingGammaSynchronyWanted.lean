@@ -28,79 +28,45 @@ public import Mathlib.Topology.MetricSpace.HausdorffDistance
 /-!
 # Spiking, bursting and gamma synchrony
 
-Formal target statements for five theorems of mathematical neuroscience on spiking neurons:
+Target statements on spiking neuron models: the release of a theta neuron from an inhibitory
+pulse that decays exponentially, phase locking of two weakly coupled leaky integrate-and-fire
+oscillators with alpha-function synapses, travelling pulses and wave trains of the
+FitzHugh–Nagumo equations for small recovery rate, Smale horseshoes in square-wave bursters, and
+the firing map of the leaky integrate-and-fire neuron with sinusoidal input in its invertible and
+non-invertible regimes. Each statement says in its own docstring which of its clauses the cited
+sources state, and where.
 
-1. **Börgers–Kopell PING gamma rhythm (2003, 2005):** in the theta-neuron reduction of a
-   pyramidal–interneuronal network, an excitatory (E) cell released by an inhibitory (I) volley
-   whose GABA_A conductance `g e^{-t/τ}` decays with time constant `τ` fires its next spike at a
-   time `T_g` with `T_g - τ log (g / I) → L` as `g → ∞` (so the gamma period is set by `τ`);
-   E-cells released from any phase in `[-π, π - δ]` fire within a window that shrinks to zero
-   as `g → ∞` (synchronization by strong inhibition); and for every cycle length `P` there is a
-   sharp drive threshold below which an E-cell is suppressed.
-2. **Wang–Buzsáki ING / van Vreeswijk–Abbott–Ermentrout (1994, 1996):** for two weakly coupled
-   leaky integrate-and-fire (LIF) oscillators with alpha-function synapses of rate `α`, the phase
-   interaction function `H` has `H'(0) < 0` for every `α > 0` and every drive `I₀ > 1`, so the
-   in-phase state of the phase-reduced dynamics is asymptotically stable under inhibitory
-   coupling and unstable under excitatory coupling; with frequency detuning `Δω` a phase-locked
-   state exists if and only if `|Δω|` is at most the maximum of `|ε (H ψ - H (-ψ))|`, and beyond
-   that threshold the phase difference drifts without bound.
-3. **Carpenter–Hastings nerve-impulse traveling waves (1976, 1977):** for the FitzHugh–Nagumo
-   nerve-conduction equations with a slow recovery variable (rate `ε`), for all small `ε > 0`
-   there are a traveling action-potential pulse homoclinic to the resting state and periodic
-   traveling wave trains.
-4. **Rinzel–Terman square-wave bursting and chaos (1987, 1991, 1992):** for a slow–fast system
-   `x' = f(x, y)`, `y' = ε g(x, y, μ)` with planar fast variable whose fast subsystem has the
-   fold/homoclinic (square-wave) structure of Rinzel's classification, in the geometric class of
-   Terman (as codified by Carter 2020), and a parameter `μ` that moves the slow nullcline through
-   the homoclinic saddle, for every `δ > 0` and all small `ε > 0` some parameter within `δ` of
-   the transition value carries a compact subset of a cross-section on which the transverse first
-   return of the flow is conjugate to the full two-sided shift on two symbols (a Smale
-   horseshoe).
-5. **Keener–Hoppensteadt–Rinzel / Coombes–Bressloff LIF mode locking (1981, 1999):** for the
-   sinusoidally forced LIF neuron `v' = -v / τ + I₀ + A sin (ω t)` with threshold `1` and reset
-   `0`, when `I₀ - |A| > 1 / τ` the firing-phase map is the lift of an orientation-preserving
-   circle homeomorphism, its rotation number is continuous and nonincreasing in the drive, rational
-   values are exactly the mode-locked (periodic) firing patterns, and the integer `p : 1` Arnold
-   tongues are exactly `|I₀ τ - 1 / (1 - e^{-2π p / (τ ω)})| ≤ |A| / √(τ⁻² + ω²)`; when instead
-   `I₀ - |A| < 1 / τ` (with enough mean drive to fire), the firing map is discontinuous and never
-   fires while the input is below the leak at threshold.
+## References
 
-The PING and ING statements are the rigorous cores of the cited analyses: the PING network is
-idealized so that every E-volley triggers an instantaneous I-volley (strong E-to-I coupling with
-I-cells below their autonomous firing threshold), and the ING criterion is the weak-coupling
-phase-reduced one of van Vreeswijk, Abbott and Ermentrout. The quantitative heterogeneity
-thresholds (about `10 %` in the Wang–Buzsáki model), phase walk-through, overlapping Arnold tongues
-and chaotic firing in the non-invertible regime are numerical findings in these sources and are
-not stated. Carpenter's application to the Hodgkin–Huxley equations rests on hypotheses checked
-numerically, so the traveling-wave theorem is stated for the FitzHugh–Nagumo equations, which her
-theorem and Hastings's cover unconditionally.
-
-Sources:
 - C. Börgers and N. Kopell, *Synchronization in networks of excitatory and inhibitory neurons
   with sparse, random connectivity*, Neural Comput. 15 (2003), 509–538.
-- C. Börgers and N. Kopell, *Effects of noisy drive on rhythms in networks of excitatory and
-  inhibitory neurons*, Neural Comput. 17 (2005), 557–608.
-- X.-J. Wang and G. Buzsáki, *Gamma oscillation by synaptic inhibition in a hippocampal
-  interneuronal network model*, J. Neurosci. 16 (1996), 6402–6413.
 - C. van Vreeswijk, L. F. Abbott and G. B. Ermentrout, *When inhibition not excitation
   synchronizes neural firing*, J. Comput. Neurosci. 1 (1994), 313–321.
-- G. A. Carpenter, *A geometric approach to singular perturbation problems with applications to
-  nerve impulse equations*, J. Differential Equations 23 (1977), 335–367.
+- X.-J. Wang and G. Buzsáki, *Gamma oscillation by synaptic inhibition in a hippocampal
+  interneuronal network model*, J. Neurosci. 16 (1996), 6402–6413.
 - S. P. Hastings, *On the existence of homoclinic and periodic orbits for the FitzHugh–Nagumo
-  equations*, Quart. J. Math. Oxford 27 (1976), 123–134.
+  equations*, Quart. J. Math. Oxford (2) 27 (1976), 123–134 (not read; unverified).
+- G. A. Carpenter, *A geometric approach to singular perturbation problems with applications to
+  nerve impulse equations*, J. Differential Equations 23 (1977), 335–367 (not read; unverified).
+- G. Arioli and H. Koch, *Existence and stability of traveling pulse solutions of the
+  FitzHugh–Nagumo equation*, Nonlinear Anal. 113 (2015), 51–70.
 - J. Rinzel, *A formal classification of bursting mechanisms in excitable systems*, in
-  *Mathematical Topics in Population Biology, Morphogenesis and Neurosciences*, Lecture Notes in
-  Biomathematics 71, Springer, Berlin, 1987, 267–281.
+  Proceedings of the International Congress of Mathematicians (Berkeley, 1986), 1987,
+  1578–1593.
 - D. Terman, *Chaotic spikes arising from a model of bursting in excitable membranes*, SIAM J.
-  Appl. Math. 51 (1991), 1418–1450.
+  Appl. Math. 51 (1991), 1418–1450 (not read; unverified).
 - D. Terman, *The transition from bursting to continuous spiking in excitable membrane models*,
-  J. Nonlinear Sci. 2 (1992), 135–182.
+  J. Nonlinear Sci. 2 (1992), 135–182 (not read; unverified).
 - P. Carter, *Spike-adding canard explosion in a class of square-wave bursters*, J. Nonlinear Sci.
   30 (2020), 2613–2669.
 - J. P. Keener, F. C. Hoppensteadt and J. Rinzel, *Integrate-and-fire models of nerve membrane
-  response to oscillatory input*, SIAM J. Appl. Math. 41 (1981), 503–517.
+  response to oscillatory input*, SIAM J. Appl. Math. 41 (1981), 503–517 (not read; unverified).
 - S. Coombes and P. C. Bressloff, *Mode locking and Arnold tongues in integrate-and-fire neural
-  oscillators*, Phys. Rev. E 60 (1999), 2086–2096.
+  oscillators*, Phys. Rev. E 60 (1999), 2086–2096 (not read; unverified).
+- R. Brette, *Dynamics of one-dimensional spiking neuron models*, J. Math. Biol. 48 (2004),
+  38–56.
+- P. C. Bressloff, *Lectures in mathematical neuroscience*, IAS/Park City Mathematics Series
+  lecture notes.
 -/
 
 @[expose] public section
@@ -110,145 +76,200 @@ open scoped ContDiff
 
 namespace WantedExt.Biology.SpikingBurstingGammaSynchronyWanted
 
-/-! ## Börgers–Kopell PING gamma rhythm -/
+/-! ## Release of a theta neuron from decaying inhibition (Börgers–Kopell) -/
 
-/-- Theta-neuron vector field of an E-cell with tonic drive `I` at time `t` after an inhibitory
-volley of peak conductance `g` decaying with time constant `τ`:
-`θ' = 1 - cos θ + (1 + cos θ) (I - g e^{-t / τ})`. The cell spikes when `θ` crosses `π`. -/
-noncomputable def pingThetaField (I g τ t θ : ℝ) : ℝ :=
-  1 - Real.cos θ + (1 + Real.cos θ) * (I - g * Real.exp (-t / τ))
+/-- **Solution of the theta-neuron equation under decaying inhibition.**
+Let $I$, $g$, $\tau$ and $\theta_0$ be real numbers. A function $\theta : \mathbb{R} \to \mathbb{R}$
+is a solution from $\theta_0$ when $\theta(0) = \theta_0$ and, at every $t \ge 0$, $\theta$ is
+differentiable with
 
-/-- `θ` solves the PING E-cell equation `θ' = pingThetaField I g τ t θ` for `t ≥ 0` with
-`θ 0 = θ₀`. -/
+$$\theta'(t) = 1 - \cos\theta(t) + \bigl(1 + \cos\theta(t)\bigr)\bigl(I - g e^{-t/\tau}\bigr).$$
+
+Differentiability at $t = 0$ is two-sided, and nothing is required for $t < 0$.
+
+Source: C. Börgers and N. Kopell, Synchronization in networks of excitatory and inhibitory
+neurons with sparse, random connectivity, Neural Comput. 15 (2003), 509–538, Section 4.1,
+Eqs. (4.3)–(4.4), p. 519: the same initial value problem for a theta neuron with drive $I > 0$
+that receives at time $0$ an inhibitory pulse of strength $g > 0$ decaying with time constant
+$\tau$ (written $\tau_I$ there), with $-\pi < \theta_0 < \pi$ and the equation required for
+$t > 0$. -/
 def IsPingThetaSolution (I g τ θ₀ : ℝ) (θ : ℝ → ℝ) : Prop :=
-  θ 0 = θ₀ ∧ ∀ t : ℝ, 0 ≤ t → HasDerivAt θ (pingThetaField I g τ t (θ t)) t
+  θ 0 = θ₀ ∧ ∀ t : ℝ, 0 ≤ t →
+    HasDerivAt θ (1 - Real.cos (θ t) + (1 + Real.cos (θ t)) * (I - g * Real.exp (-t / τ))) t
 
-/-- First spike time after the inhibitory volley at `t = 0` of an E-cell started at phase `θ₀`:
-the infimum of the times `T > 0` at which a solution from `θ₀` reaches `π` for the first time
-(`0` if there is none). -/
-noncomputable def pingSpikeTime (I g τ θ₀ : ℝ) : ℝ :=
-  sInf {T : ℝ | 0 < T ∧ ∃ θ : ℝ → ℝ, IsPingThetaSolution I g τ θ₀ θ ∧ θ T = Real.pi ∧
-    ∀ t ∈ Ico 0 T, θ t < Real.pi}
+/-- **Release of a theta neuron from decaying inhibition (Börgers–Kopell), as a statement to
+prove.**
+Let $\tau > 0$ and $I > 0$. For real $I'$, $g$ and $\theta_0$, a solution with drive $I'$ from
+$\theta_0$ is a function $\theta : \mathbb{R} \to \mathbb{R}$ with $\theta(0) = \theta_0$ that is
+differentiable at every $t \ge 0$ (two-sided at $t = 0$) with
 
-/-- **Börgers–Kopell PING gamma rhythm theorem** (Börgers–Kopell 2003, 2005), in the idealized
-theta-neuron network where each E-volley triggers an instantaneous I-volley that resets the
-inhibitory conductance to `g e^{-t / τ}`. Let `τ > 0` and E-cell drive `I > 0`.
+$$\theta'(t) = 1 - \cos\theta(t) + \bigl(1 + \cos\theta(t)\bigr)\bigl(I' - g e^{-t/\tau}\bigr).$$
 
-1. (Well-posed spiking) For every `g ≥ 0` and `θ₀ ∈ [-π, π)` there is a solution `θ` of the E-cell
-   equation from `θ₀`, every solution from `θ₀` agrees with it on `[0, ∞)`, and
-   `T = pingSpikeTime I g τ θ₀` satisfies `0 < T`, `θ T = π` and `θ t < π` for `t ∈ [0, T)`. With
-   `θ₀ = -π` (all E-cells just fired), `T` is the period of the synchronous PING rhythm.
-2. (Gamma period set by `τ`) There is `L` with
-   `pingSpikeTime I g τ (-π) - τ log (g / I) → L` as `g → ∞`.
-3. (Synchronization by strong inhibition) For all `δ > 0` and `η > 0`, for all large `g`, any two
-   E-cells released at phases `θ₀, θ₁ ∈ [-π, π - δ]` fire within `η` of each other.
-4. (Suppression threshold) For `g > 0`, the spike time from `-π` is strictly decreasing in the
-   drive on `(0, ∞)`, and for every cycle length `P > 0` there is `I_c > 0` such that an E-cell
-   with drive `I' > 0` fires within the cycle (`pingSpikeTime I' g τ (-π) ≤ P`) if and only if
-   `I_c ≤ I'`; less driven cells are suppressed. -/
+The spike time $T(I', g, \theta_0)$ is the infimum of the set of $T' > 0$ for which some solution
+with drive $I'$ from $\theta_0$ satisfies $\theta(T') = \pi$ and $\theta(t) < \pi$ for all
+$t \in [0, T')$, with the convention that the infimum of the empty set is $0$. Then:
+
+1. for every $g \ge 0$ and $\theta_0 \in [-\pi, \pi)$ there is a solution $\theta$ with drive $I$
+   from $\theta_0$ such that every solution with drive $I$ from $\theta_0$ agrees with $\theta$
+   on $[0, \infty)$, and $T = T(I, g, \theta_0)$ satisfies $T > 0$, $\theta(T) = \pi$ and
+   $\theta(t) < \pi$ for all $t \in [0, T)$;
+2. there is a real $L$ with $T(I, g, -\pi) - \tau \log(g/I) \to L$ as $g \to \infty$;
+3. for all $\delta > 0$ and $\eta > 0$ there is $g_1$ such that for all $g \ge g_1$ and all
+   $\theta_0, \theta_1 \in [-\pi, \pi - \delta]$,
+   $|T(I, g, \theta_0) - T(I, g, \theta_1)| < \eta$;
+4. for every $g > 0$ the map $I' \mapsto T(I', g, -\pi)$ is strictly decreasing on
+   $(0, \infty)$, and for every $P > 0$ there is $I_c > 0$ such that every $I' > 0$ satisfies
+   $T(I', g, -\pi) \le P$ if and only if $I_c \le I'$.
+
+Source: C. Börgers and N. Kopell, Synchronization in networks of excitatory and inhibitory
+neurons with sparse, random connectivity, Neural Comput. 15 (2003), 509–538, Section 4.1,
+pp. 519–521. Eqs. (4.3)–(4.4) are the equation above. Eqs. (4.9)–(4.11) give the time at which
+the strongly attracting trajectory of the phase portrait (the stable river of Figure 5C) reaches
+$\pi$ as $\tau \log g - \tau \log(I - J^*)$, where $J^* \in (0, I)$, the value of
+$I - g e^{-t/\tau}$ at that time, does not depend on $g$. The text argues from the phase
+portrait, without proof, that for large $g$ solutions from phases not close to $\pi$ are drawn
+to that trajectory; this is the content of clauses 2 and 3. The source does not prove
+clauses 1–4; clauses 1 and 4 are part of this formalization. -/
 theorem_wanted borgers_kopell_ping_gamma_synchronization
     (τ I : ℝ) (hτ : 0 < τ) (hI : 0 < I) :
+    let T : ℝ → ℝ → ℝ → ℝ := fun I' g θ₀ =>
+      sInf {T' : ℝ | 0 < T' ∧ ∃ θ : ℝ → ℝ, IsPingThetaSolution I' g τ θ₀ θ ∧ θ T' = Real.pi ∧
+        ∀ t ∈ Ico 0 T', θ t < Real.pi}
     (∀ g : ℝ, 0 ≤ g → ∀ θ₀ ∈ Ico (-Real.pi) Real.pi,
       ∃ θ : ℝ → ℝ, IsPingThetaSolution I g τ θ₀ θ ∧
         (∀ θ' : ℝ → ℝ, IsPingThetaSolution I g τ θ₀ θ' → ∀ t : ℝ, 0 ≤ t → θ' t = θ t) ∧
-        0 < pingSpikeTime I g τ θ₀ ∧ θ (pingSpikeTime I g τ θ₀) = Real.pi ∧
-        ∀ t ∈ Ico 0 (pingSpikeTime I g τ θ₀), θ t < Real.pi) ∧
-    (∃ L : ℝ, Tendsto (fun g : ℝ => pingSpikeTime I g τ (-Real.pi) - τ * Real.log (g / I))
+        0 < T I g θ₀ ∧ θ (T I g θ₀) = Real.pi ∧
+        ∀ t ∈ Ico 0 (T I g θ₀), θ t < Real.pi) ∧
+    (∃ L : ℝ, Tendsto (fun g : ℝ => T I g (-Real.pi) - τ * Real.log (g / I))
       atTop (𝓝 L)) ∧
     (∀ δ : ℝ, 0 < δ → ∀ η : ℝ, 0 < η → ∀ᶠ g in atTop,
       ∀ θ₀ ∈ Icc (-Real.pi) (Real.pi - δ), ∀ θ₁ ∈ Icc (-Real.pi) (Real.pi - δ),
-        |pingSpikeTime I g τ θ₀ - pingSpikeTime I g τ θ₁| < η) ∧
+        |T I g θ₀ - T I g θ₁| < η) ∧
     ∀ g : ℝ, 0 < g →
-      StrictAntiOn (fun I' : ℝ => pingSpikeTime I' g τ (-Real.pi)) (Ioi 0) ∧
+      StrictAntiOn (fun I' : ℝ => T I' g (-Real.pi)) (Ioi 0) ∧
       ∀ P : ℝ, 0 < P → ∃ Ic : ℝ, 0 < Ic ∧
-        ∀ I' : ℝ, 0 < I' → (pingSpikeTime I' g τ (-Real.pi) ≤ P ↔ Ic ≤ I')
+        ∀ I' : ℝ, 0 < I' → (T I' g (-Real.pi) ≤ P ↔ Ic ≤ I')
 
 /-! ## Wang–Buzsáki ING and the van Vreeswijk–Abbott–Ermentrout criterion -/
 
-/-- Period `T = log (I₀ / (I₀ - 1))` of the LIF neuron `V' = I₀ - V` (membrane time constant `1`)
-with threshold `1`, reset `0` and drive `I₀ > 1`. -/
-noncomputable def lifPeriod (I₀ : ℝ) : ℝ :=
-  Real.log (I₀ / (I₀ - 1))
+/-- **Phase locking of two weakly coupled leaky integrate-and-fire oscillators with
+alpha-function synapses, as a statement to prove.**
+Let $I_0 > 1$ and $\alpha > 0$, and let $T = \log\bigl(I_0/(I_0 - 1)\bigr)$. For real $t$ write
+$u(t) = T\{t/T\} \in [0, T)$, where $\{x\} = x - \lfloor x \rfloor$ is the fractional part, let
+$q = e^{-\alpha T}$, and let
 
-/-- Infinitesimal phase response curve `Z(t) = e^t / I₀` of that LIF neuron at time `t` after a
-spike, extended `T`-periodically. A voltage kick `ΔV` at time `t` advances the next spike by
-`Z(t) ΔV` to first order. -/
-noncomputable def lifPhaseResponse (I₀ t : ℝ) : ℝ :=
-  Real.exp (lifPeriod I₀ * Int.fract (t / lifPeriod I₀)) / I₀
+$$Z(t) = \frac{e^{u(t)}}{I_0}, \qquad
+s(t) = \alpha^2 e^{-\alpha u(t)} \Bigl(\frac{u(t)}{1 - q} + \frac{T q}{(1 - q)^2}\Bigr), \qquad
+H(\psi) = \frac{1}{T} \int_0^T Z(t)\, s(t + \psi)\, dt.$$
 
-/-- `T`-periodic synaptic drive produced by a presynaptic neuron firing at the times `k T`
-through alpha-function synapses `α² s e^{-α s}`: at time `u = T fract (t / T)` after the last
-spike it equals `∑ₖ α² (u + k T) e^{-α (u + k T)} =
-α² e^{-α u} (u / (1 - q) + T q / (1 - q)²)` with `q = e^{-α T}`. -/
-noncomputable def alphaSynapticDrive (α T t : ℝ) : ℝ :=
-  α ^ 2 * Real.exp (-α * (T * Int.fract (t / T))) *
-    (T * Int.fract (t / T) / (1 - Real.exp (-α * T)) +
-      T * Real.exp (-α * T) / (1 - Real.exp (-α * T)) ^ 2)
+Then:
 
-/-- Phase interaction function `H(ψ) = (1 / T) ∫₀ᵀ Z(t) s(t + ψ) dt` of two identical LIF
-oscillators with drive `I₀` coupled through alpha-function synapses of rate `α`: with coupling
-strength `ε`, the phase-reduced dynamics is `θᵢ' = 1 + ε H(θⱼ - θᵢ)`, so the phase difference
-`ψ = θ₂ - θ₁` obeys `ψ' = ε (H(-ψ) - H(ψ))`. -/
-noncomputable def lifInteraction (I₀ α ψ : ℝ) : ℝ :=
-  (1 / lifPeriod I₀) * ∫ t in (0 : ℝ)..lifPeriod I₀,
-    lifPhaseResponse I₀ t * alphaSynapticDrive α (lifPeriod I₀) (t + ψ)
+1. $H$ is differentiable at $0$ and $H'(0) < 0$;
+2. for every $\varepsilon < 0$ there is $\delta > 0$ such that every function
+   $\psi : \mathbb{R} \to \mathbb{R}$ that is differentiable at every $t \ge 0$ with
+   $\psi'(t) = \varepsilon\bigl(H(-\psi(t)) - H(\psi(t))\bigr)$ and has $|\psi(0)| < \delta$
+   satisfies $\psi(t) \to 0$ as $t \to \infty$;
+3. for every $\varepsilon > 0$ there is $\rho > 0$ such that every function $\psi$ as in clause 2,
+   for this $\varepsilon$ and with $0 < |\psi(0)| < \rho$, has $|\psi(t)| \ge \rho$ for some
+   $t \ge 0$;
+4. for all real $\varepsilon$ and $\Delta\omega$, let $M$ be the supremum over real $\psi$ of
+   $|\varepsilon(H(\psi) - H(-\psi))|$, taken to be $0$ if these values are unbounded; then
+   $\Delta\omega + \varepsilon\bigl(H(-\psi) - H(\psi)\bigr) = 0$ for some real $\psi$ if and
+   only if $|\Delta\omega| \le M$, and if $M < |\Delta\omega|$, every function $\psi$ that is
+   differentiable at every $t \ge 0$ with
+   $\psi'(t) = \Delta\omega + \varepsilon\bigl(H(-\psi(t)) - H(\psi(t))\bigr)$ satisfies
+   $|\psi(t)| \to \infty$ as $t \to \infty$.
 
-/-- **Inhibitory synchronization theorem** (van Vreeswijk–Abbott–Ermentrout 1994; the mechanism of
-Wang–Buzsáki 1996 ING). Let `H = lifInteraction I₀ α` for drive `I₀ > 1` and synaptic rate
-`α > 0`.
+Source: C. van Vreeswijk, L. F. Abbott and G. B. Ermentrout, When inhibition not excitation
+synchronizes neural firing, J. Comput. Neurosci. 1 (1994), 313–321. Clause 1 is the sign
+computation of the section Integrate and Fire Models, Eqs. (2.10)–(2.15) and the remark after
+Eq. (2.15), pp. 315–316: for the model of Eq. (2.1) with constant drive $I_0$, threshold $1$ and
+reset $0$, and the periodic alpha-function input of Eq. (2.6), whose unit-strength case is $s$,
+the function $G(\varphi)$ of Eq. (2.10), a positive multiple of $H(\varphi T) - H(-\varphi T)$
+for excitatory coupling, has negative slope at $\varphi = 0$. The phase-difference equation of
+clauses 2–4 is Eqs. (3.14)–(3.15), p. 317. The source does not prove clauses 2–4; they are part
+of this formalization.
 
-1. `H` is differentiable at `0` with `H'(0) < 0`.
-2. (Inhibition synchronizes) For every inhibitory coupling `ε < 0` there is `δ > 0` such that every
-   solution of `ψ' = ε (H(-ψ) - H(ψ))` on `[0, ∞)` with `|ψ 0| < δ` tends to `0`.
-3. (Excitation desynchronizes) For every excitatory coupling `ε > 0` there is `ρ > 0` such that
-   every solution of the same equation with `0 < |ψ 0| < ρ` reaches `|ψ t| ≥ ρ` at some `t ≥ 0`.
-4. (Heterogeneity threshold) For coupling `ε` and frequency detuning `Δω`, let
-   `M = ⨆ ψ, |ε (H ψ - H (-ψ))|`. The equation `ψ' = Δω + ε (H(-ψ) - H(ψ))` has a phase-locked
-   equilibrium if and only if `|Δω| ≤ M`, and if `|Δω| > M` every solution satisfies
-   `|ψ t| → ∞`. -/
+Source: X.-J. Wang and G. Buzsáki, Gamma oscillation by synaptic inhibition in a hippocampal
+interneuronal network model, J. Neurosci. 16 (1996), 6402–6413, Results, sections *Spike
+afterhyperpolarization, inhibition, and synchronization* and *Heterogeneity and asynchrony*,
+Figures 3 and 5: synchronization of a network of interneurons by mutual inhibition, and its loss
+under heterogeneous drive, in simulations of a conductance-based model. The source does not prove
+any of the clauses. -/
 theorem_wanted wang_buzsaki_ing_inhibitory_synchronization
     (I₀ α : ℝ) (hI₀ : 1 < I₀) (hα : 0 < α) :
-    (∃ d : ℝ, d < 0 ∧ HasDerivAt (lifInteraction I₀ α) d 0) ∧
+    let T := Real.log (I₀ / (I₀ - 1))
+    let Z : ℝ → ℝ := fun t => Real.exp (T * Int.fract (t / T)) / I₀
+    let s : ℝ → ℝ := fun t => α ^ 2 * Real.exp (-α * (T * Int.fract (t / T))) *
+      (T * Int.fract (t / T) / (1 - Real.exp (-α * T)) +
+        T * Real.exp (-α * T) / (1 - Real.exp (-α * T)) ^ 2)
+    let H : ℝ → ℝ := fun ψ => (1 / T) * ∫ t in (0 : ℝ)..T, Z t * s (t + ψ)
+    (∃ d : ℝ, d < 0 ∧ HasDerivAt H d 0) ∧
     (∀ ε : ℝ, ε < 0 → ∃ δ : ℝ, 0 < δ ∧ ∀ ψ : ℝ → ℝ,
-      (∀ t : ℝ, 0 ≤ t → HasDerivAt ψ
-        (ε * (lifInteraction I₀ α (-ψ t) - lifInteraction I₀ α (ψ t))) t) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt ψ (ε * (H (-ψ t) - H (ψ t))) t) →
       |ψ 0| < δ → Tendsto ψ atTop (𝓝 0)) ∧
     (∀ ε : ℝ, 0 < ε → ∃ ρ : ℝ, 0 < ρ ∧ ∀ ψ : ℝ → ℝ,
-      (∀ t : ℝ, 0 ≤ t → HasDerivAt ψ
-        (ε * (lifInteraction I₀ α (-ψ t) - lifInteraction I₀ α (ψ t))) t) →
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt ψ (ε * (H (-ψ t) - H (ψ t))) t) →
       0 < |ψ 0| → |ψ 0| < ρ → ∃ t : ℝ, 0 ≤ t ∧ ρ ≤ |ψ t|) ∧
     ∀ ε Δω : ℝ,
-      let M := ⨆ ψ : ℝ, |ε * (lifInteraction I₀ α ψ - lifInteraction I₀ α (-ψ))|
-      ((∃ ψ : ℝ, Δω + ε * (lifInteraction I₀ α (-ψ) - lifInteraction I₀ α ψ) = 0) ↔
-        |Δω| ≤ M) ∧
+      let M := ⨆ ψ : ℝ, |ε * (H ψ - H (-ψ))|
+      ((∃ ψ : ℝ, Δω + ε * (H (-ψ) - H ψ) = 0) ↔ |Δω| ≤ M) ∧
       (M < |Δω| → ∀ ψ : ℝ → ℝ,
-        (∀ t : ℝ, 0 ≤ t → HasDerivAt ψ
-          (Δω + ε * (lifInteraction I₀ α (-ψ t) - lifInteraction I₀ α (ψ t))) t) →
+        (∀ t : ℝ, 0 ≤ t → HasDerivAt ψ (Δω + ε * (H (-ψ t) - H (ψ t))) t) →
         Tendsto (fun t => |ψ t|) atTop atTop)
 
-/-! ## Carpenter–Hastings traveling nerve impulses -/
+/-! ## Carpenter–Hastings travelling nerve impulses -/
 
-/-- FitzHugh–Nagumo cubic `f(u) = u (1 - u) (u - a)` with excitation threshold `a`. -/
-def fhnCubic (a u : ℝ) : ℝ :=
-  u * (1 - u) * (u - a)
+/-- **Travelling wave of the FitzHugh–Nagumo equations.**
+Let $a$, $\gamma$, $\varepsilon$ and $c$ be real numbers and let $f(u) = u(1 - u)(u - a)$. A
+travelling wave of speed $c$ of the FitzHugh–Nagumo equations $u_t = u_{xx} + f(u) - w$,
+$w_t = \varepsilon(u - \gamma w)$ is a pair $u(x, t) = U(x + ct)$, $w(x, t) = W(x + ct)$ given by
+functions $U, U', W : \mathbb{R} \to \mathbb{R}$ such that, at every $\xi \in \mathbb{R}$, $U$ is
+differentiable with derivative $U'(\xi)$, $U'$ is differentiable with derivative
+$cU'(\xi) - f(U(\xi)) + W(\xi)$, and $W$ is differentiable with derivative
+$\varepsilon\bigl(U(\xi) - \gamma W(\xi)\bigr)/c$, a quotient taken to be $0$ when $c = 0$.
 
-/-- `(U, U', W)` is a traveling wave of speed `c` of the FitzHugh–Nagumo nerve-conduction
-equations `u_t = u_xx + f(u) - w`, `w_t = ε (u - γ w)` in the coordinate `ξ = x + c t`
-(`u = U(x + c t)`, `w = W(x + c t)`): `U' = U'`, `(U')' = c U' - f(U) + W`,
-`W' = ε (U - γ W) / c`. -/
+Source: G. Arioli and H. Koch, Existence and stability of traveling pulse solutions of the
+FitzHugh–Nagumo equation, Nonlinear Anal. 113 (2015), 51–70, Section 1, Eqs. (1.1), (1.2) and
+(1.4): the same equations and cubic, with the travelling-wave profile equations written in the
+coordinate $x - ct$, which turns $c$ into $-c$. -/
 def IsFhnTravelingWave (a γ ε c : ℝ) (U U' W : ℝ → ℝ) : Prop :=
-  ∀ ξ : ℝ, HasDerivAt U (U' ξ) ξ ∧ HasDerivAt U' (c * U' ξ - fhnCubic a (U ξ) + W ξ) ξ ∧
+  ∀ ξ : ℝ, HasDerivAt U (U' ξ) ξ ∧
+    HasDerivAt U' (c * U' ξ - U ξ * (1 - U ξ) * (U ξ - a) + W ξ) ξ ∧
     HasDerivAt W (ε * (U ξ - γ * W ξ) / c) ξ
 
-/-- **Carpenter–Hastings traveling nerve-impulse theorem** (Hastings 1976; Carpenter 1977) for
-the FitzHugh–Nagumo equations with threshold `a ∈ (0, 1 / 2)` and recovery constant `γ > 0`
-with `γ (1 - a)² < 4`, so that the resting state `(0, 0)` is the only spatially uniform
-equilibrium. There is `ε₀ > 0` such that for every recovery rate `ε ∈ (0, ε₀)`:
+/-- **Travelling pulses and wave trains of the FitzHugh–Nagumo equations for small recovery rate,
+as a statement to prove.**
+Let $0 < a < 1/2$ and $\gamma > 0$ with $\gamma(1 - a)^2 < 4$, and let
+$f(u) = u(1 - u)(u - a)$. For $\varepsilon > 0$ and $c > 0$, a travelling wave of speed $c$ of
+the FitzHugh–Nagumo equations $u_t = u_{xx} + f(u) - w$, $w_t = \varepsilon(u - \gamma w)$ is a
+pair $u(x, t) = U(x + ct)$, $w(x, t) = W(x + ct)$ with $U$, $U'$, $W$ differentiable on
+$\mathbb{R}$ and $U'' = cU' - f(U) + W$, $W' = \varepsilon(U - \gamma W)/c$. Then there is
+$\varepsilon_0 > 0$ such that for every $\varepsilon \in (0, \varepsilon_0)$:
 
-1. (Solitary pulse) there are a speed `c > 0` and a traveling wave `(U, U', W)` of speed `c` with
-   `U, U', W → 0` as `ξ → ±∞` and `U ξ ≠ 0` for some `ξ`: an action potential homoclinic to rest;
-2. (Wave trains) there are a speed `c > 0`, a wavelength `L > 0` and an `L`-periodic traveling
-   wave `(U, U', W)` of speed `c` with `U` not constant. -/
+1. there are $c > 0$ and a travelling wave of speed $c$ with $U$, $U'$, $W$ tending to $0$ at
+   $\pm\infty$ and $U$ not identically zero;
+2. there are $c > 0$, $L > 0$ and a travelling wave of speed $c$ with $U$, $U'$, $W$ all
+   $L$-periodic and $U$ not constant.
+
+Source: S. P. Hastings, On the existence of homoclinic and periodic orbits for the
+FitzHugh–Nagumo equations, Quart. J. Math. Oxford (2) 27 (1976), 123–134 (not read; unverified).
+Credited for clause 1 because Arioli and Koch, Section 1, cite it for the existence of the fast
+pulse for small $\varepsilon$; its title also names periodic orbits (clause 2). Its theorems,
+their hypotheses on $a$ and $\gamma$ and their locators were not checked.
+
+Source: G. A. Carpenter, A geometric approach to singular perturbation problems with applications
+to nerve impulse equations, J. Differential Equations 23 (1977), 335–367 (not read; unverified).
+Credited for clause 1 because Arioli and Koch, Section 1, cite it for the existence of the fast
+pulse for small $\varepsilon$; its theorems and their locators were not checked.
+
+Source: G. Arioli and H. Koch, Existence and stability of traveling pulse solutions of the
+FitzHugh–Nagumo equation, Nonlinear Anal. 113 (2015), 51–70, Section 1, Eqs. (1.1), (1.2) and
+(1.4): the equations, with the profile equations in the coordinate $x - ct$, and the statement
+that for sufficiently small $\varepsilon > 0$ the existence of the fast pulse was proved by
+perturbative methods, citing Hastings (1976) and Carpenter (1977) among others. The source does
+not prove clauses 1 and 2, and the hypothesis $\gamma(1 - a)^2 < 4$ is part of this
+formalization. -/
 theorem_wanted carpenter_nerve_impulse_traveling_waves
     (a γ : ℝ) (ha : 0 < a) (ha' : a < 1 / 2) (hγ : 0 < γ) (hγa : γ * (1 - a) ^ 2 < 4) :
     ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε ∈ Ioo 0 ε₀,
@@ -262,47 +283,83 @@ theorem_wanted carpenter_nerve_impulse_traveling_waves
 
 /-! ## Rinzel–Terman square-wave bursting and chaos -/
 
-/-- Jacobian of the fast subsystem `x' = f(x, y)` (slow variable `y` frozen) at `x`, as a linear
-map of `ℝ × ℝ`. -/
-noncomputable def fastJacobian (f : ℝ × ℝ → ℝ → ℝ × ℝ) (x : ℝ × ℝ) (y : ℝ) :
-    ℝ × ℝ →ₗ[ℝ] ℝ × ℝ :=
-  (fderiv ℝ (fun z => f z y) x).toLinearMap
+/-- **Orbit of the fast subsystem.**
+Let $f : \mathbb{R}^2 \times \mathbb{R} \to \mathbb{R}^2$ and $y \in \mathbb{R}$. A function
+$\varphi : \mathbb{R} \to \mathbb{R}^2$ is an orbit of the fast subsystem $x' = f(x, y)$, with
+$y$ held fixed, when $\varphi$ is differentiable at every $s \in \mathbb{R}$ with
+$\varphi'(s) = f(\varphi(s), y)$.
 
-/-- `φ` is an orbit of the fast subsystem `x' = f(x, y)`. -/
+Source: P. Carter, Spike-adding canard explosion in a class of square-wave bursters,
+J. Nonlinear Sci. 30 (2020), 2613–2669, Section 2.1, Eq. (2.3), p. 2620: the layer problem of a
+slow–fast system with two fast variables and one slow variable, in which the slow variable is
+constant. -/
 def IsFastOrbit (f : ℝ × ℝ → ℝ → ℝ × ℝ) (y : ℝ) (φ : ℝ → ℝ × ℝ) : Prop :=
   ∀ s : ℝ, HasDerivAt φ (f (φ s) y) s
 
-/-- `γ` is a nonconstant `T`-periodic orbit of the fast subsystem `x' = f(x, y)`. -/
+/-- **Periodic orbit of the fast subsystem.**
+Let $f : \mathbb{R}^2 \times \mathbb{R} \to \mathbb{R}^2$ and $y, T \in \mathbb{R}$. A function
+$\gamma : \mathbb{R} \to \mathbb{R}^2$ is a periodic orbit of period $T$ of the fast subsystem
+$x' = f(x, y)$ when $T > 0$, $\gamma(s + T) = \gamma(s)$ for all $s$, $\gamma$ is differentiable
+at every $s$ with $\gamma'(s) = f(\gamma(s), y)$, and $\gamma$ is not constant; $T$ need not be
+the least period.
+
+Source: P. Carter, Spike-adding canard explosion in a class of square-wave bursters,
+J. Nonlinear Sci. 30 (2020), 2613–2669, Section 2.1, Hypothesis 4 and the paragraph after it,
+p. 2622: the family of periodic orbits of the layer problem (2.3) with periods $T_p(y)$. -/
 def IsFastPeriodicOrbit (f : ℝ × ℝ → ℝ → ℝ × ℝ) (y : ℝ) (γ : ℝ → ℝ × ℝ) (T : ℝ) : Prop :=
   0 < T ∧ Function.Periodic γ T ∧ IsFastOrbit f y γ ∧ ∃ s₁ s₂ : ℝ, γ s₁ ≠ γ s₂
 
-/-- `η` is an orbit of the fast subsystem `x' = f(x, y)` homoclinic to the equilibrium `p`. -/
+/-- **Homoclinic orbit of the fast subsystem.**
+Let $f : \mathbb{R}^2 \times \mathbb{R} \to \mathbb{R}^2$, $y \in \mathbb{R}$ and
+$p \in \mathbb{R}^2$. A function $\eta : \mathbb{R} \to \mathbb{R}^2$ is an orbit of the fast
+subsystem $x' = f(x, y)$ homoclinic to $p$ when $\eta$ is differentiable at every $s$ with
+$\eta'(s) = f(\eta(s), y)$, $\eta(s) \to p$ as $s \to \infty$ and as $s \to -\infty$, and
+$\eta(s) \ne p$ for some $s$.
+
+Source: P. Carter, Spike-adding canard explosion in a class of square-wave bursters,
+J. Nonlinear Sci. 30 (2020), 2613–2669, Section 2.1, Hypothesis 3, p. 2621: an orbit of the
+layer problem (2.3) bi-asymptotic to the saddle equilibrium of the middle branch. -/
 def IsFastHomoclinic (f : ℝ × ℝ → ℝ → ℝ × ℝ) (y : ℝ) (p : ℝ × ℝ) (η : ℝ → ℝ × ℝ) : Prop :=
   IsFastOrbit f y η ∧ Tendsto η atTop (𝓝 p) ∧ Tendsto η atBot (𝓝 p) ∧ ∃ s : ℝ, η s ≠ p
 
-/-- `ψ` solves the adjoint variational equation `ψ' = -ψ ∘ D_x f(η(t), y)` along the fast orbit
-`η` (covectors written as continuous linear functionals). -/
+/-- **Solution of the adjoint variational equation along a fast orbit.**
+Let $f : \mathbb{R}^2 \times \mathbb{R} \to \mathbb{R}^2$, $y \in \mathbb{R}$ and
+$\eta : \mathbb{R} \to \mathbb{R}^2$. For $x \in \mathbb{R}^2$ let $D_x f(x, y)$ be the derivative
+at $x$ of $z \mapsto f(z, y)$, a linear map of $\mathbb{R}^2$, taken to be $0$ where that map is
+not differentiable. A map $\psi$ from $\mathbb{R}$ to the normed space of continuous linear
+functionals on $\mathbb{R}^2$ solves the adjoint variational equation along $\eta$ when it is
+differentiable at every $t$ with $\psi'(t) = -\psi(t) \circ D_x f(\eta(t), y)$.
+
+Source: P. Carter, Spike-adding canard explosion in a class of square-wave bursters,
+J. Nonlinear Sci. 30 (2020), 2613–2669, Section 2.1, Eqs. (2.7)–(2.8), p. 2622: the
+linearization of the layer problem along the homoclinic orbit and its adjoint equation, written
+there for column vectors with the transposed Jacobian. -/
 def IsFastAdjointSolution (f : ℝ × ℝ → ℝ → ℝ × ℝ) (y : ℝ) (η : ℝ → ℝ × ℝ)
     (ψ : ℝ → ℝ × ℝ →L[ℝ] ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt ψ (-((ψ t).comp (fderiv ℝ (fun z => f z y) (η t)))) t
 
-/-- Melnikov integral `∫ ψ(t) (∂_y f(η(t), y)) dt` measuring the splitting of the homoclinic orbit
-`η` as the frozen slow variable moves away from `y`. -/
-noncomputable def fastMelnikovIntegral (f : ℝ × ℝ → ℝ → ℝ × ℝ) (y : ℝ) (η : ℝ → ℝ × ℝ)
-    (ψ : ℝ → ℝ × ℝ →L[ℝ] ℝ) : ℝ :=
-  ∫ t : ℝ, ψ t (deriv (fun y' => f (η t) y') y)
+/-- **Horseshoe of a slow–fast flow on a cross-section.**
+Let $f : \mathbb{R}^2 \times \mathbb{R} \to \mathbb{R}^2$,
+$g : \mathbb{R}^2 \times \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ and
+$\varepsilon, \mu, y_0 \in \mathbb{R}$, and consider the flow $x' = f(x, y)$,
+$y' = \varepsilon g(x, y, \mu)$ on $\mathbb{R}^2 \times \mathbb{R}$. A set
+$\Lambda \subseteq \mathbb{R}^2 \times \mathbb{R}$ is a horseshoe at level $y_0$ when:
 
-/-- Slow drift `(1 / T) ∫₀ᵀ g(γ(s), y, μ) ds` averaged over a fast periodic orbit `γ` of
-period `T`. -/
-noncomputable def averagedSlowDrift (g : ℝ × ℝ → ℝ → ℝ → ℝ) (γ : ℝ → ℝ × ℝ) (T y μ : ℝ) : ℝ :=
-  (1 / T) * ∫ s in (0 : ℝ)..T, g (γ s) y μ
+1. $\Lambda$ is compact and every $(x, y) \in \Lambda$ has $y = y_0$ and $g(x, y_0, \mu) > 0$;
+2. there are an open set $U \supseteq \Lambda$, a map $R : \Lambda \to \Lambda$ and a
+   homeomorphism $h$ from $\Lambda$ onto the space $\{0, 1\}^{\mathbb{Z}}$ of two-sided sequences
+   of two symbols, with the product topology, such that $h(R(z))_n = h(z)_{n+1}$ for all
+   $z \in \Lambda$ and $n \in \mathbb{Z}$;
+3. there is a continuous $r : \Lambda \to \mathbb{R}$ such that for every $z \in \Lambda$,
+   $r(z) > 0$ and some $w : \mathbb{R} \to \mathbb{R}^2 \times \mathbb{R}$ that is
+   differentiable at every time and solves the flow has $w(0) = z$ and $w(r(z)) = R(z)$, and
+   $g(x, y_0, \mu) \le 0$ whenever $w(t) = (x, y_0) \in U$ with $0 < t < r(z)$.
 
-/-- `Λ` is a horseshoe of the slow–fast flow `x' = f(x, y)`, `y' = ε g(x, y, μ)` on a local
-cross-section `U ∩ {y = y₀}` (`U` open): `Λ` is a compact subset of `U ∩ {y = y₀}` on which the
-flow crosses upward (`g > 0`), the first upward return `R : Λ → Λ` to `U ∩ {y = y₀}` (the
-solution from `z` reaches `R z` at the return time `ret z`, which depends continuously on `z`,
-and meets `U ∩ {y = y₀}` in between only where `g ≤ 0`) leaves `Λ` invariant, and `R` is
-topologically conjugate to the left shift on `ℤ → Bool`. -/
+Source: D. Terman, Chaotic spikes arising from a model of bursting in excitable membranes, SIAM J.
+Appl. Math. 51 (1991), 1418–1450 (not read; unverified). Its abstract, read on the publisher's
+page, names the Smale horseshoe that this definition renders; the precise form above (a compact
+set in the section $y = y_0$, a first return through points of the section where $g > 0$, and a
+conjugacy to the shift on two symbols) is defined here. -/
 def IsBurstingHorseshoe (f : ℝ × ℝ → ℝ → ℝ × ℝ) (g : ℝ × ℝ → ℝ → ℝ → ℝ) (ε μ y₀ : ℝ)
     (Λ : Set ((ℝ × ℝ) × ℝ)) : Prop :=
   IsCompact Λ ∧ (∀ z ∈ Λ, z.2 = y₀ ∧ 0 < g z.1 y₀ μ) ∧
@@ -313,38 +370,93 @@ def IsBurstingHorseshoe (f : ℝ × ℝ → ℝ → ℝ × ℝ) (g : ℝ × ℝ 
             (∀ t : ℝ, HasDerivAt w (f (w t).1 (w t).2, ε * g (w t).1 (w t).2 μ) t) ∧
             ∀ t ∈ Ioo 0 (ret z), w t ∈ U → (w t).2 = y₀ → g (w t).1 y₀ μ ≤ 0
 
-/-- **Rinzel–Terman square-wave bursting chaos theorem** (Rinzel 1987; Terman 1991, 1992), for
-Terman's class of square-wave bursters as codified by Carter (2020). Let `f : ℝ² × ℝ → ℝ²` and
-`g : ℝ² × ℝ × ℝ → ℝ` be smooth and consider `x' = f(x, y)`, `y' = ε g(x, y, μ)`, with
-`y_L < y_h < y_R < y_p`. Assume:
+/-- **Horseshoes in square-wave bursters near the crossing of the homoclinic saddle by the slow
+nullcline, as a statement to prove.**
+Let $f : \mathbb{R}^2 \times \mathbb{R} \to \mathbb{R}^2$ and
+$g : \mathbb{R}^2 \times \mathbb{R} \times \mathbb{R} \to \mathbb{R}$ be infinitely
+differentiable, and consider for real $\varepsilon$ and $\mu$ the flow $x' = f(x, y)$,
+$y' = \varepsilon g(x, y, \mu)$ on $\mathbb{R}^2 \times \mathbb{R}$. A fast orbit at level $y$ is
+a function $\varphi : \mathbb{R} \to \mathbb{R}^2$ differentiable at every $s$ with
+$\varphi'(s) = f(\varphi(s), y)$. Write $D_x f(x, y)$ for the derivative at $x$ of
+$z \mapsto f(z, y)$, $\partial_y f(x, y)$ for the derivative at $y$ of $y' \mapsto f(x, y')$, and
+$d(p, A)$ for the infimum of the distances from a point $p$ to the points of a set $A$. Let
+$y_L < y_h < y_R < y_p$ and $\mu^*$ be real numbers, and assume:
 
-- (Z-shaped critical curve) the fast equilibria are exactly the bottom branch `p_b y` for
-  `y ≤ y_R`, the middle branch `p_m y` for `y ∈ [y_L, y_R]` and the upper branch `p_u y` for
-  `y ≥ y_L`, these maps are continuous there, the three are pairwise distinct for
-  `y ∈ (y_L, y_R)`, and they coalesce in folds `p_b y_R = p_m y_R`, `p_u y_L = p_m y_L`;
-- (Stability) for `y < y_R` the Jacobian at `p_b y` has positive determinant and negative trace
-  (attracting), and for `y ∈ (y_L, y_R)` the Jacobian at `p_m y` has negative determinant (saddle);
-- (Saddle homoclinic orbit) at `y_h` there is an orbit `η` homoclinic to `p_m y_h`, the saddle
-  quantity is negative (negative trace at `p_m y_h`), and a bounded nonzero solution `ψ` of the
-  adjoint variational equation along `η` gives an integrable, nonzero Melnikov integral, so `η`
-  breaks transversally as `y` moves through `y_h`;
-- (Active phase) for `y ∈ (y_h, y_p)`, `Γ y` is a periodic orbit of period `T y`, jointly
-  continuous in `(y, s)`, with `∫₀^{T y} tr D_x f(Γ y s, y) ds < 0` (its nontrivial Floquet
-  multiplier is less than `1`), and `T y → ∞` as `y → y_h⁺`;
-- (Unstable manifold of the saddle) for `y ∈ (y_L, y_R)` the two branches `φ₋ y`, `φ₊ y` of the
-  unstable manifold of `p_m y` are fast orbits leaving `p_m y`, disjoint from each other and
-  from `p_m y`, with `φ₋ y → p_b y`; the branch `φ₊ y` tends to `p_b y` for `y ∈ (y_L, y_h)`,
-  equals `η` at `y_h`, and approaches `Γ y` (distance to its range tends to `0`) for
-  `y ∈ (y_h, y_R)`;
-- (Jump at the fold) at `y_R` a fast orbit `φ_R` leaves `p_b y_R` and approaches `Γ y_R`;
-- (Slow flow at `μ*`) `g (p_b y) y μ* > 0` for `y ∈ [y_L, y_R]` (silent phase), the averaged
-  drift of `g (·) y μ*` over `Γ y` is negative for `y ∈ (y_h, y_R]` (active phase), the slow
-  nullcline passes through the homoclinic saddle, `g (p_m y_h) y_h μ* = 0`, and
-  `μ ↦ g (p_m y_h) y_h μ` has a nonzero derivative at `μ*`.
+- the zeros of $f(\cdot, y)$ are exactly $p_b(y)$ for $y \le y_R$, $p_m(y)$ for
+  $y \in [y_L, y_R]$ and $p_u(y)$ for $y \ge y_L$, where $p_b, p_m, p_u : \mathbb{R} \to
+  \mathbb{R}^2$ are continuous on these intervals; the three points are pairwise distinct for
+  $y \in (y_L, y_R)$, $p_b(y_R) = p_m(y_R)$ and $p_u(y_L) = p_m(y_L)$;
+- for $y < y_R$ the linear map $D_x f(p_b(y), y)$ has positive determinant and negative trace,
+  and for $y \in (y_L, y_R)$ the linear map $D_x f(p_m(y), y)$ has negative determinant;
+- $\eta$ is a fast orbit at level $y_h$ that tends to $p_m(y_h)$ as $s \to \pm\infty$ and is not
+  identically $p_m(y_h)$, and $D_x f(p_m(y_h), y_h)$ has negative trace;
+- $\psi$ maps $\mathbb{R}$ to the continuous linear functionals on $\mathbb{R}^2$, is bounded in
+  norm and not identically zero, is differentiable at every $t$ with
+  $\psi'(t) = -\psi(t) \circ D_x f(\eta(t), y_h)$, and
+  $t \mapsto \psi(t)\bigl(\partial_y f(\eta(t), y_h)\bigr)$ is integrable on $\mathbb{R}$ with
+  nonzero integral;
+- for $y \in (y_h, y_p)$, $\Gamma(y, \cdot)$ is a nonconstant fast orbit at level $y$ with
+  $\Gamma(y, s + T(y)) = \Gamma(y, s)$ for all $s$, where $T(y) > 0$; the map
+  $(y, s) \mapsto \Gamma(y, s)$ is continuous on $(y_h, y_p) \times \mathbb{R}$;
+  $\int_0^{T(y)} \operatorname{tr} D_x f(\Gamma(y, s), y)\, ds < 0$; and $T(y) \to \infty$ as
+  $y \to y_h$ from above;
+- for $y \in (y_L, y_R)$, $\varphi_-(y, \cdot)$ and $\varphi_+(y, \cdot)$ are fast orbits at level
+  $y$ that tend to $p_m(y)$ as $s \to -\infty$, never take the value $p_m(y)$ and have disjoint
+  ranges, and $\varphi_-(y, s) \to p_b(y)$ as $s \to \infty$; moreover
+  $\varphi_+(y, s) \to p_b(y)$ as $s \to \infty$ for $y \in (y_L, y_h)$,
+  $\varphi_+(y_h, \cdot) = \eta$, and $d(\varphi_+(y, s), \Gamma(y, \mathbb{R})) \to 0$ as
+  $s \to \infty$ for $y \in (y_h, y_R)$;
+- $\varphi_R$ is a fast orbit at level $y_R$ that tends to $p_b(y_R)$ as $s \to -\infty$, never
+  takes the value $p_b(y_R)$, and has $d(\varphi_R(s), \Gamma(y_R, \mathbb{R})) \to 0$ as
+  $s \to \infty$;
+- $g(p_b(y), y, \mu^*) > 0$ for $y \in [y_L, y_R]$,
+  $\frac{1}{T(y)} \int_0^{T(y)} g(\Gamma(y, s), y, \mu^*)\, ds < 0$ for $y \in (y_h, y_R]$,
+  $g(p_m(y_h), y_h, \mu^*) = 0$, and $\mu \mapsto g(p_m(y_h), y_h, \mu)$ has a nonzero derivative
+  at $\mu^*$.
 
-Then for every `δ > 0` there is `ε₀ > 0` such that for every `ε ∈ (0, ε₀)` some parameter `μ`
-with `|μ - μ*| < δ` and some section level `y₀ ∈ (y_h, y_R)` carry a horseshoe of the slow–fast
-flow (`IsBurstingHorseshoe`). -/
+Then for every $\delta > 0$ there is $\varepsilon_0 > 0$ such that for every
+$\varepsilon \in (0, \varepsilon_0)$ there are $\mu$ with $|\mu - \mu^*| < \delta$, a level
+$y_0 \in (y_h, y_R)$ and a set $\Lambda \subseteq \mathbb{R}^2 \times \mathbb{R}$ such that:
+$\Lambda$ is compact and every $(x, y) \in \Lambda$ has $y = y_0$ and $g(x, y_0, \mu) > 0$; there
+are an open set $U \supseteq \Lambda$, a map $R : \Lambda \to \Lambda$ and a homeomorphism $h$
+from $\Lambda$ onto the space $\{0, 1\}^{\mathbb{Z}}$ of two-sided sequences of two symbols, with
+the product topology, such that $h(R(z))_n = h(z)_{n+1}$ for all $z \in \Lambda$ and
+$n \in \mathbb{Z}$; and there is a continuous $r : \Lambda \to \mathbb{R}$ such that for every
+$z \in \Lambda$, $r(z) > 0$ and some $w : \mathbb{R} \to \mathbb{R}^2 \times \mathbb{R}$ that is
+differentiable at every time and solves the flow has $w(0) = z$ and $w(r(z)) = R(z)$, and
+$g(x, y_0, \mu) \le 0$ whenever $w(t) = (x, y_0) \in U$ with $0 < t < r(z)$.
+
+Source: J. Rinzel, A formal classification of bursting mechanisms in excitable systems, in
+Proceedings of the International Congress of Mathematicians (Berkeley, 1986), 1987, 1578–1593,
+Section 2 and Figure 1B, pp. 1579–1581: a qualitative description of the geometry assumed here,
+namely a Z-shaped curve of fast equilibria, a branch of fast periodic orbits ending at a
+homoclinic orbit of the middle saddle, and the slow drift averaged over a fast period, Eq. (2.1);
+the author calls the classification not rigorous (p. 1591). The source does not prove the
+statement.
+
+Source: P. Carter, Spike-adding canard explosion in a class of square-wave bursters,
+J. Nonlinear Sci. 30 (2020), 2613–2669, Section 2.1, Hypotheses 1–5, pp. 2620–2623. The
+hypotheses on the fast equilibria and their stability, on the homoclinic orbit with its adjoint
+solution and Melnikov integral, and on the two branches of the unstable manifold of the middle
+saddle are this formalization's rendering of Hypotheses 1–5 there (without the requirement of
+Hypothesis 3 that the homoclinic orbit surround the upper equilibrium). The hypotheses on the
+periodic orbits are consequences that the source draws from Hypothesis 4 (p. 2622) and are
+assumed here. The jump orbit at the fold and the hypotheses on the slow flow at $\mu^*$ differ
+from Hypotheses 6–7 there (pp. 2623–2624) and are part of this formalization. The source does not
+prove the statement; its Theorem 2.2 (p. 2624) is about spike adding.
+
+Source: D. Terman, Chaotic spikes arising from a model of bursting in excitable membranes, SIAM J.
+Appl. Math. 51 (1991), 1418–1450 (not read; unverified). Its abstract, read on the publisher's
+page, states that as the number of spikes per burst changes with the parameters, a class of
+models of electrical activity in pancreatic beta cells may have chaotic dynamics through a Smale
+horseshoe. The theorem stating this, its hypotheses and its locator were not checked, so the
+hypotheses above are not claimed to be those of the source.
+
+Source: D. Terman, The transition from bursting to continuous spiking in excitable membrane
+models, J. Nonlinear Sci. 2 (1992), 135–182 (not read; unverified). Its summary, read on the
+publisher's page, states that during this transition the maximal invariant set of a
+two-dimensional map is topologically equivalent to a shift on more and more symbols; no theorem
+or locator was checked. -/
 theorem_wanted rinzel_terman_square_wave_bursting_chaos
     (f : ℝ × ℝ → ℝ → ℝ × ℝ) (g : ℝ × ℝ → ℝ → ℝ → ℝ)
     (hf : ContDiff ℝ ∞ fun p : (ℝ × ℝ) × ℝ => f p.1 p.2)
@@ -356,20 +468,24 @@ theorem_wanted rinzel_terman_square_wave_bursting_chaos
       (y ≤ yR ∧ x = pb y) ∨ (y ∈ Icc yL yR ∧ x = pm y) ∨ (yL ≤ y ∧ x = pu y))
     (hdist : ∀ y ∈ Ioo yL yR, pb y ≠ pm y ∧ pm y ≠ pu y ∧ pb y ≠ pu y)
     (hfoldR : pb yR = pm yR) (hfoldL : pu yL = pm yL)
-    (hpb : ∀ y : ℝ, y < yR → 0 < LinearMap.det (fastJacobian f (pb y) y) ∧
-      LinearMap.trace ℝ (ℝ × ℝ) (fastJacobian f (pb y) y) < 0)
-    (hpm : ∀ y ∈ Ioo yL yR, LinearMap.det (fastJacobian f (pm y) y) < 0)
+    (hpb : ∀ y : ℝ, y < yR →
+      0 < LinearMap.det ((fderiv ℝ (fun z => f z y) (pb y)).toLinearMap) ∧
+      LinearMap.trace ℝ (ℝ × ℝ) ((fderiv ℝ (fun z => f z y) (pb y)).toLinearMap) < 0)
+    (hpm : ∀ y ∈ Ioo yL yR,
+      LinearMap.det ((fderiv ℝ (fun z => f z y) (pm y)).toLinearMap) < 0)
     (η : ℝ → ℝ × ℝ) (hη : IsFastHomoclinic f yh (pm yh) η)
-    (hsaddle : LinearMap.trace ℝ (ℝ × ℝ) (fastJacobian f (pm yh) yh) < 0)
+    (hsaddle :
+      LinearMap.trace ℝ (ℝ × ℝ) ((fderiv ℝ (fun z => f z yh) (pm yh)).toLinearMap) < 0)
     (ψ : ℝ → ℝ × ℝ →L[ℝ] ℝ) (hψ : IsFastAdjointSolution f yh η ψ)
     (hψb : ∃ C : ℝ, ∀ t : ℝ, ‖ψ t‖ ≤ C) (hψ0 : ∃ t : ℝ, ψ t ≠ 0)
     (hmelint : MeasureTheory.Integrable fun t : ℝ => ψ t (deriv (fun y' => f (η t) y') yh))
-    (hmel : fastMelnikovIntegral f yh η ψ ≠ 0)
+    (hmel : (∫ t : ℝ, ψ t (deriv (fun y' => f (η t) y') yh)) ≠ 0)
     (Γ : ℝ → ℝ → ℝ × ℝ) (T : ℝ → ℝ)
     (hΓ : ∀ y ∈ Ioo yh yp, IsFastPeriodicOrbit f y (Γ y) (T y))
     (hΓc : ContinuousOn (fun q : ℝ × ℝ => Γ q.1 q.2) (Ioo yh yp ×ˢ univ))
     (hΓs : ∀ y ∈ Ioo yh yp,
-      ∫ s in (0 : ℝ)..T y, LinearMap.trace ℝ (ℝ × ℝ) (fastJacobian f (Γ y s) y) < 0)
+      ∫ s in (0 : ℝ)..T y,
+        LinearMap.trace ℝ (ℝ × ℝ) ((fderiv ℝ (fun z => f z y) (Γ y s)).toLinearMap) < 0)
     (hT : Tendsto T (𝓝[>] yh) atTop)
     (φm φp : ℝ → ℝ → ℝ × ℝ)
     (hW : ∀ y ∈ Ioo yL yR, IsFastOrbit f y (φm y) ∧ IsFastOrbit f y (φp y) ∧
@@ -384,7 +500,7 @@ theorem_wanted rinzel_terman_square_wave_bursting_chaos
       (∀ s : ℝ, φR s ≠ pb yR) ∧
       Tendsto (fun t => Metric.infDist (φR t) (range (Γ yR))) atTop (𝓝 0))
     (hsilent : ∀ y ∈ Icc yL yR, 0 < g (pb y) y μstar)
-    (hactive : ∀ y ∈ Ioc yh yR, averagedSlowDrift g (Γ y) (T y) y μstar < 0)
+    (hactive : ∀ y ∈ Ioc yh yR, (1 / T y) * (∫ s in (0 : ℝ)..T y, g (Γ y s) y μstar) < 0)
     (hnull : g (pm yh) yh μstar = 0)
     (htrans : ∃ D : ℝ, D ≠ 0 ∧ HasDerivAt (fun μ => g (pm yh) yh μ) D μstar) :
     ∀ δ : ℝ, 0 < δ → ∃ ε₀ : ℝ, 0 < ε₀ ∧ ∀ ε ∈ Ioo 0 ε₀,
@@ -393,83 +509,120 @@ theorem_wanted rinzel_terman_square_wave_bursting_chaos
 
 /-! ## Keener–Hoppensteadt–Rinzel and Coombes–Bressloff LIF mode locking -/
 
-/-- Membrane potential at time `t` of the LIF neuron `v' = -v / τ + I₀ + A sin (w t)` reset to
-`v = 0` at time `s`: `v(t) = ∫ₛᵗ e^{-(t - u) / τ} (I₀ + A sin (w u)) du`. -/
-noncomputable def lifVoltage (τ I₀ A w s t : ℝ) : ℝ :=
-  ∫ u in s..t, Real.exp (-(t - u) / τ) * (I₀ + A * Real.sin (w * u))
+/-- **Firing map and mode locking of the leaky integrate-and-fire neuron with sinusoidal input
+in the invertible regime, as a statement to prove.**
+Let $\tau > 0$ and $w > 0$. For real $I_0$, $A$, $s$ and $t$ let
 
-/-- Next firing time after a reset at time `s`: the infimum of the times `t > s` at which the
-membrane potential reaches the threshold `1` (`0` if there is none). -/
-noncomputable def lifFiringTime (τ I₀ A w s : ℝ) : ℝ :=
-  sInf {t : ℝ | s < t ∧ lifVoltage τ I₀ A w s t = 1}
+$$V_{I_0, A}(s, t) = \int_s^t e^{-(t - u)/\tau}\bigl(I_0 + A \sin(wu)\bigr)\, du,$$
 
-/-- Firing-phase map `F(φ) = (w / 2π) · lifFiringTime (2π φ / w)`, measuring firing times in
-forcing periods `2π / w`. -/
-noncomputable def lifPhaseMap (τ I₀ A w φ : ℝ) : ℝ :=
-  w / (2 * Real.pi) * lifFiringTime τ I₀ A w (2 * Real.pi / w * φ)
+the membrane potential at time $t$ of the neuron $v' = -v/\tau + I_0 + A\sin(wt)$ after a reset
+to $0$ at time $s$. Let $t_{I_0, A}(s)$ be the infimum of the set of $t > s$ with
+$V_{I_0, A}(s, t) = 1$, taken to be $0$ if the set is empty; let
+$F_{I_0, A}(\varphi) = \frac{w}{2\pi}\, t_{I_0, A}\bigl(\frac{2\pi}{w}\varphi\bigr)$ be the
+firing-phase map, with $n$-th iterate $F_{I_0, A}^n$; and let the rotation number
+$\rho(I_0, A)$ be the limit of $F_{I_0, A}^n(0)/n$ as $n \to \infty$, an unspecified real number
+when this limit does not exist. Then clauses 1–5 hold for all $I_0$ and $A$ with
+$I_0 > |A| + 1/\tau$, and clause 6 holds:
 
-/-- Rotation number of the firing-phase map: the limit of `Fⁿ(0) / n`, the mean number of
-forcing periods per interspike interval (`limUnder` junk value if the limit does not exist). -/
-noncomputable def lifRotationNumber (τ I₀ A w : ℝ) : ℝ :=
-  limUnder atTop fun n : ℕ => (lifPhaseMap τ I₀ A w)^[n] 0 / n
+1. for every $s$, $t = t_{I_0, A}(s)$ satisfies $t > s$, $V_{I_0, A}(s, t) = 1$ and
+   $V_{I_0, A}(s, u) < 1$ for all $u \in (s, t)$;
+2. $F_{I_0, A}$ is continuous and strictly increasing and satisfies
+   $F_{I_0, A}(\varphi + 1) = F_{I_0, A}(\varphi) + 1$ for all $\varphi$;
+3. $F_{I_0, A}^n(\varphi)/n \to \rho(I_0, A)$ as $n \to \infty$, for every real $\varphi$;
+4. for every integer $p$ and integer $q \ge 1$, $\rho(I_0, A) = p/q$ if and only if
+   $F_{I_0, A}^q(\varphi) = \varphi + p$ for some real $\varphi$;
+5. for every integer $p \ge 1$, $\rho(I_0, A) = p$ if and only if
 
-/-- **Mode-locking and Arnold-tongue theorem for the forced LIF neuron**
-(Keener–Hoppensteadt–Rinzel 1981; Coombes–Bressloff 1999). Let `τ > 0`, `w > 0` and consider the
-region `I₀ - |A| > 1 / τ`, where the input always exceeds the leak at threshold.
+    $$\Bigl|I_0\tau - \frac{1}{1 - e^{-2\pi p/(\tau w)}}\Bigr| \le
+    \frac{|A|}{\sqrt{\tau^{-2} + w^2}};$$
 
-1. (Firing) For every reset time `s`, `t = lifFiringTime τ I₀ A w s` satisfies `s < t`,
-   `lifVoltage τ I₀ A w s t = 1` and `lifVoltage τ I₀ A w s u < 1` for `u ∈ (s, t)`.
-2. (Circle homeomorphism) The firing-phase map is a continuous, strictly increasing
-   `CircleDeg1Lift`.
-3. (Rotation number) `Fⁿ(φ) / n → lifRotationNumber τ I₀ A w` for every `φ`.
-4. (Mode locking) For `p : ℤ` and `q ≥ 1`, the rotation number equals `p / q` if and only if
-   some phase satisfies `F^[q] φ = φ + p` (a `q`-spike firing pattern repeating every `p` forcing
-   periods).
-5. (Integer Arnold tongues) For `p ≥ 1`, the rotation number equals `p` if and only if
-   `|I₀ τ - 1 / (1 - e^{-2π p / (τ w)})| ≤ |A| / √(τ⁻² + w²)`.
-6. The rotation number is continuous in `(I₀, A)` on the region and nonincreasing in `I₀`. -/
+6. $\rho$ is continuous on the set of $(I_0, A)$ with $I_0 > |A| + 1/\tau$, and
+   $\rho(I_1, A) \le \rho(I_0, A)$ whenever $I_0 > |A| + 1/\tau$ and $I_1 \ge I_0$.
+
+Source: R. Brette, Dynamics of one-dimensional spiking neuron models, J. Math. Biol. 48 (2004),
+38–56, for a class of models that contains this one: the spike map of Section 2.2, p. 40, and
+Section 3.1, Proposition 5, p. 47, give clause 1; Section 2.2, Theorems 2 and 3, p. 41, with
+Section 3.2, p. 48, give clause 2, since $I_0 + A\sin(wt) > 1/\tau$ for all $t$ here; Section 3.2,
+items 1 and 2, p. 48, recall the facts about circle maps used in clauses 3, 4 and 6 (existence
+and independence of the rotation number, its continuity in the map, and convergence to periodic
+orbits at rational values). The source does not prove clauses 4–6 as stated for this model.
+
+Source: J. P. Keener, F. C. Hoppensteadt and J. Rinzel, Integrate-and-fire models of nerve
+membrane response to oscillatory input, SIAM J. Appl. Math. 41 (1981), 503–517 (not read;
+unverified). Brette (2004), Section 2.2, pp. 40–41, states that this paper studied the spike map
+of the periodically driven model and first stated Theorem 3 there for sinusoidal input.
+
+Source: P. C. Bressloff, Lectures in mathematical neuroscience, IAS/Park City Mathematics Series
+lecture notes, Lecture 1, Section 1.3, Eqs. (1.37)–(1.40): the firing-time map of this model, the
+invertibility condition $I_0 - 1/\tau > |A|$ for sinusoidal input and the rotation number, as
+results of Keener, Hoppensteadt and Rinzel (1981).
+
+Source: S. Coombes and P. C. Bressloff, Mode locking and Arnold tongues in integrate-and-fire
+neural oscillators, Phys. Rev. E 60 (1999), 2086–2096 (not read; unverified). Its abstract, read
+on PubMed, describes Arnold tongues of mode-locked solutions found by a linear stability analysis
+of the firing map and checked numerically for sinusoidal forcing. No locator in it was verified
+for the formula of clause 5, which is therefore part of this formalization. -/
 theorem_wanted coombes_bressloff_lif_mode_locking
     (τ w : ℝ) (hτ : 0 < τ) (hω : 0 < w) :
+    let V : ℝ → ℝ → ℝ → ℝ → ℝ := fun I₀ A s t =>
+      ∫ u in s..t, Real.exp (-(t - u) / τ) * (I₀ + A * Real.sin (w * u))
+    let fire : ℝ → ℝ → ℝ → ℝ := fun I₀ A s => sInf {t : ℝ | s < t ∧ V I₀ A s t = 1}
+    let Φ : ℝ → ℝ → ℝ → ℝ := fun I₀ A φ =>
+      w / (2 * Real.pi) * fire I₀ A (2 * Real.pi / w * φ)
+    let ρ : ℝ → ℝ → ℝ := fun I₀ A => limUnder atTop fun n : ℕ => (Φ I₀ A)^[n] 0 / n
     (∀ I₀ A : ℝ, |A| + 1 / τ < I₀ →
-      (∀ s : ℝ, s < lifFiringTime τ I₀ A w s ∧
-        lifVoltage τ I₀ A w s (lifFiringTime τ I₀ A w s) = 1 ∧
-        ∀ u ∈ Ioo s (lifFiringTime τ I₀ A w s), lifVoltage τ I₀ A w s u < 1) ∧
-      (∃ F : CircleDeg1Lift, ⇑F = lifPhaseMap τ I₀ A w ∧ Continuous F ∧ StrictMono F) ∧
-      (∀ φ : ℝ, Tendsto (fun n : ℕ => (lifPhaseMap τ I₀ A w)^[n] φ / n) atTop
-        (𝓝 (lifRotationNumber τ I₀ A w))) ∧
-      (∀ p : ℤ, ∀ q : ℕ, 0 < q → (lifRotationNumber τ I₀ A w = p / q ↔
-        ∃ φ : ℝ, (lifPhaseMap τ I₀ A w)^[q] φ = φ + p)) ∧
-      ∀ p : ℕ, 0 < p → (lifRotationNumber τ I₀ A w = p ↔
+      (∀ s : ℝ, s < fire I₀ A s ∧ V I₀ A s (fire I₀ A s) = 1 ∧
+        ∀ u ∈ Ioo s (fire I₀ A s), V I₀ A s u < 1) ∧
+      (∃ F : CircleDeg1Lift, ⇑F = Φ I₀ A ∧ Continuous F ∧ StrictMono F) ∧
+      (∀ φ : ℝ, Tendsto (fun n : ℕ => (Φ I₀ A)^[n] φ / n) atTop (𝓝 (ρ I₀ A))) ∧
+      (∀ p : ℤ, ∀ q : ℕ, 0 < q → (ρ I₀ A = p / q ↔ ∃ φ : ℝ, (Φ I₀ A)^[q] φ = φ + p)) ∧
+      ∀ p : ℕ, 0 < p → (ρ I₀ A = p ↔
         |I₀ * τ - 1 / (1 - Real.exp (-(2 * Real.pi * p) / (τ * w)))| ≤
           |A| / Real.sqrt ((1 / τ) ^ 2 + w ^ 2))) ∧
-    ContinuousOn (fun x : ℝ × ℝ => lifRotationNumber τ x.1 x.2 w) {x | |x.2| + 1 / τ < x.1} ∧
-    ∀ A I₀ I₁ : ℝ, |A| + 1 / τ < I₀ → I₀ ≤ I₁ →
-      lifRotationNumber τ I₁ A w ≤ lifRotationNumber τ I₀ A w
+    ContinuousOn (fun x : ℝ × ℝ => ρ x.1 x.2) {x | |x.2| + 1 / τ < x.1} ∧
+    ∀ A I₀ I₁ : ℝ, |A| + 1 / τ < I₀ → I₀ ≤ I₁ → ρ I₁ A ≤ ρ I₀ A
 
-/-- **Discontinuous firing map beyond the invertibility threshold**
-(Keener–Hoppensteadt–Rinzel 1981; Coombes–Bressloff 1999). Let `τ > 0`, `w > 0`, and let the
-drive satisfy `(1 / τ) (1 + |A| / √(τ⁻² + w²)) < I₀ < 1 / τ + |A|`: the input
-`I₀ + A sin (w t)` falls below the leak `1 / τ` at threshold during part of each period, but the
-mean drive makes every reset trajectory fire. Then:
+/-- **Discontinuous firing map of the leaky integrate-and-fire neuron with sinusoidal input, as a
+statement to prove.**
+Let $\tau > 0$, $w > 0$ and real $I_0$, $A$ with
 
-1. every reset trajectory reaches threshold, and `t = lifFiringTime τ I₀ A w s` is its first
-   passage: `s < t`, `lifVoltage τ I₀ A w s t = 1` and `lifVoltage τ I₀ A w s u < 1` for
-   `u ∈ (s, t)`;
-2. the firing map commutes with the forcing period:
-   `lifFiringTime (s + 2π / w) = lifFiringTime s + 2π / w`;
-3. firing only occurs while the input is at least the leak at threshold:
-   `1 / τ ≤ I₀ + A sin (w · lifFiringTime s)`;
-4. the firing map `s ↦ lifFiringTime τ I₀ A w s` is not continuous. -/
+$$\frac{1}{\tau}\Bigl(1 + \frac{|A|}{\sqrt{\tau^{-2} + w^2}}\Bigr) < I_0 < \frac{1}{\tau} + |A|.$$
+
+For real $s$ and $t$ let
+$V(s, t) = \int_s^t e^{-(t - u)/\tau}\bigl(I_0 + A\sin(wu)\bigr)\, du$, the membrane potential
+at time $t$ of the neuron $v' = -v/\tau + I_0 + A\sin(wt)$ after a reset to $0$ at time $s$, and
+let $t_f(s)$ be the infimum of the set of $t > s$ with $V(s, t) = 1$, taken to be $0$ if the set
+is empty. Then:
+
+1. for every $s$, $t = t_f(s)$ satisfies $t > s$, $V(s, t) = 1$ and $V(s, u) < 1$ for all
+   $u \in (s, t)$;
+2. $t_f(s + 2\pi/w) = t_f(s) + 2\pi/w$ for every $s$;
+3. $I_0 + A\sin\bigl(w\, t_f(s)\bigr) \ge 1/\tau$ for every $s$;
+4. the map $t_f$ is not continuous.
+
+Source: R. Brette, Dynamics of one-dimensional spiking neuron models, J. Math. Biol. 48 (2004),
+38–56, for a class of models that contains this one: Section 3.1, Proposition 5, p. 47, with the
+spike map of Section 2.2, p. 40 (clause 1); Section 3.2, p. 48 (clause 2); Section 2.2,
+Theorem 2, p. 41 (clause 3); Section 3.2, item 3, p. 49, which states that the spike map is
+discontinuous when the vector field at threshold is negative at some time, and Figure 2, p. 50,
+an example with sinusoidal input (clause 4).
+
+Source: J. P. Keener, F. C. Hoppensteadt and J. Rinzel, Integrate-and-fire models of nerve
+membrane response to oscillatory input, SIAM J. Appl. Math. 41 (1981), 503–517 (not read;
+unverified). Bressloff, Lectures in mathematical neuroscience (IAS/Park City Mathematics Series
+lecture notes), Lecture 1, Section 1.3, Eqs. (1.37)–(1.40), recalls from it that when the
+invertibility condition fails the firing-time map is defined by the smallest branch of the
+inverse and is a discontinuous, piecewise monotonic circle map. -/
 theorem_wanted coombes_bressloff_lif_discontinuous_firing_map
     (τ w I₀ A : ℝ) (hτ : 0 < τ) (hω : 0 < w)
     (hfire : 1 / τ * (1 + |A| / Real.sqrt ((1 / τ) ^ 2 + w ^ 2)) < I₀)
     (hsub : I₀ < 1 / τ + |A|) :
-    (∀ s : ℝ, s < lifFiringTime τ I₀ A w s ∧
-      lifVoltage τ I₀ A w s (lifFiringTime τ I₀ A w s) = 1 ∧
-      ∀ u ∈ Ioo s (lifFiringTime τ I₀ A w s), lifVoltage τ I₀ A w s u < 1) ∧
-    (∀ s : ℝ, lifFiringTime τ I₀ A w (s + 2 * Real.pi / w) =
-      lifFiringTime τ I₀ A w s + 2 * Real.pi / w) ∧
-    (∀ s : ℝ, 1 / τ ≤ I₀ + A * Real.sin (w * lifFiringTime τ I₀ A w s)) ∧
-    ¬ Continuous (lifFiringTime τ I₀ A w)
+    let V : ℝ → ℝ → ℝ := fun s t =>
+      ∫ u in s..t, Real.exp (-(t - u) / τ) * (I₀ + A * Real.sin (w * u))
+    let fire : ℝ → ℝ := fun s => sInf {t : ℝ | s < t ∧ V s t = 1}
+    (∀ s : ℝ, s < fire s ∧ V s (fire s) = 1 ∧ ∀ u ∈ Ioo s (fire s), V s u < 1) ∧
+    (∀ s : ℝ, fire (s + 2 * Real.pi / w) = fire s + 2 * Real.pi / w) ∧
+    (∀ s : ℝ, 1 / τ ≤ I₀ + A * Real.sin (w * fire s)) ∧
+    ¬ Continuous fire
 
 end WantedExt.Biology.SpikingBurstingGammaSynchronyWanted
