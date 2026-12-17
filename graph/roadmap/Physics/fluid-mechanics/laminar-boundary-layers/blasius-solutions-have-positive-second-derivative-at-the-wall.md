@@ -1,6 +1,6 @@
 # Every solution of the Blasius problem has $f''(0) > 0$
 
-On any interval $[0, T)$, a solution of the Blasius equation with $f(0) = f'(0) = 0$ and $f''(0) \le 0$ is either identically zero or concave and negative away from the origin; so a solution on the whole half-line whose derivative tends to a positive limit has $f''(0) > 0$.
+On any interval $[0, T)$, a solution of the Blasius equation with $f(0) = f'(0) = 0$ and $f''(0) \le 0$ is either identically zero or concave and negative away from the origin; so a solution on the whole half-line whose derivative has a positive limit at infinity has $f''(0) > 0$.
 
 Let $0 < T \le \infty$ and let $f : [0, T) \to \mathbb{R}$ be three times differentiable, with one-sided derivatives at $0$, such that
 
@@ -22,10 +22,10 @@ None.
 ## Proof depends on
 
 - [Picard–Lindelöf theorem with an explicit existence interval](../../../Analysis/ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md): uniqueness for the first-order system satisfied by $(f, f', f'')$, which gives item 1 because the zero function solves the problem.
-- [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): the derivative of $\eta \mapsto \frac12 \int_0^\eta f$, which is $\frac12 f(\eta)$.
+- [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): the derivative of $\eta \mapsto \frac12 \int_0^\eta f$, which is $\frac12 f(\eta)$; at the origin, where $f$ is defined only on the right, in its one-sided form (`intervalIntegral.integral_hasDerivWithinAt_right` in Mathlib).
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the derivative of $E(\eta) = \exp\big(\frac12 \int_0^\eta f\big)$, which is $\frac12 f(\eta) E(\eta)$, the real exponential being its own derivative (`Real.hasDerivAt_exp` in Mathlib); at the origin in its form for derivatives within $[0, T)$ (`HasDerivWithinAt.comp`).
 - [Derivative of a product of functions with values in a normed algebra](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): $f'' E$ has derivative $\big(f''' + \frac12 f f''\big) E = 0$ (at the origin within $[0, T)$, `HasDerivWithinAt.mul` in Mathlib).
-- [Zero derivative within a closed interval gives a constant function](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): $f'' E$ is constant on each $[0, \eta]$ with $\eta < T$, so $f''(\eta) = f''(0)/E(\eta)$ has the sign of $f''(0)$.
+- [Zero derivative within a closed interval gives a constant function](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/eq-of-has-deriv-within-at-zero.md): $f'' E$ is constant on each $[0, \eta]$ with $\eta < T$, so $f''(\eta) = f''(0)/E(\eta)$, which has the sign of $f''(0)$ because $E(\eta) > 0$ (`Real.exp_pos` in Mathlib).
 - [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): the signs of $f'$ and $f$ in item 2 and in the consequence.
 
 ## Sources
