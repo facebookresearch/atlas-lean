@@ -33,17 +33,9 @@ exactness.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+The [dual Selmer sequence](dual-of-the-selmer-sequence.md) supplies the exact character sequence and its topologies: the global finite-coefficient group, the Selmer group, and both local finite-coefficient sums are finite; the sum of the local abelian-variety cohomology groups is discrete torsion, with compact dual $\prod_{v\in S}H^0(K_v,A)$. The chase uses this exact sequence as follows. If $a$ annihilates the Selmer group, then $\gamma^1(a)$ is the image of a character of the local abelian-variety cohomology sum. Where the local pullbacks of characters are identified with the Kummer maps, subtracting the corresponding Kummer image from $a$ leaves a class in $\ker\gamma^1$, which is a global localization by Poitou–Tate exactness. Conversely, Kummer images annihilate the local kernels by adjunction, and global localizations annihilate the localized Selmer group by the same Poitou–Tate exactness.
 
-- at the real places, the compatibility of the duality of
-  [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties.md)
-  (its item 4) with the finite-level pairings of $A[m]$ and $A^\vee[m]$ through the Kummer sequences, the analogue of
-  its item 3, from the diagram of Milne's Remark I.3.7;
-- the dualization of the Selmer sequence and the diagram chase above, with the topologies of the groups:
-  $H^1(G_S, A^\vee_m)$, $S_S(K, A^\vee)_m$ and the local groups of $A_m$ and $A^\vee_m$ are finite, while
-  $\bigoplus_{v \in S} H^1(K_v, A^\vee)$ is discrete and its dual $\prod_{v \in S} H^0(K_v, A)$ compact; or the same argument with
-  the finite groups $H^0(K_v, A)/m$ and $H^1(K_v, A^\vee)[m]$, through which the Kummer maps and the maps
-  $H^1(K_v, A^\vee_m) \to H^1(K_v, A^\vee)$ factor.
+The remaining local step is to establish at a real place, for every even $m>2$, that the character pullback along $H^1(K_v,A^\vee_m)\to H^1(K_v,A^\vee)$ is the degree-zero Kummer map for $A$ under the two real dualities. The [level-two adjunction](real-kummer-adjunction-at-two.md) covers $m=2$. For odd $m$, the finite-coefficient real Tate groups and the quotient $H^0(K_v,A)/m$ are zero, so the compatibility is vacuous. At complex places the Tate groups are zero.
 
 ## Depends on
 
@@ -57,10 +49,13 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+
 - [Poitou–Tate exact sequence](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/poitou-tate-exact-sequence.md), for the exactness at $P^1(G_S, A_m)$ and the maps $\gamma^1$
 - [Local Tate duality](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/local-tate-duality.md), for the duality of $H^1(K_v, A_m)$ and $H^1(K_v, A^\vee_m)$ at the finite places
 - [Tate duality for the real numbers](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-duality-for-the-real-numbers.md), for the real places
 - [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties.md), for the dual of $H^1(K_v, A^\vee)$ and its compatibility with the Kummer maps (its items 2 to 4)
+- [The real Kummer adjunction at level two](real-kummer-adjunction-at-two.md)
+- [The dual of the Selmer kernel sequence](dual-of-the-selmer-sequence.md)
 
 ## Sources
 
