@@ -24,3 +24,4 @@ The articles describe regular surface charts, their tangent vectors and tangent 
 - [Tangent projection for a surface given by one regular equation](regular-system-tangent-projector.md)
 - [Affine tangent plane of a smooth graph](tangent-plane-of-a-graph.md)
 - [Scalar differentiation along a surface curve in chart coordinates](scalar-derivative-along-a-curve.md)
+- [Coordinate projection is the inverse chart on a smooth graph](smooth-graph-projection-chart.md)
