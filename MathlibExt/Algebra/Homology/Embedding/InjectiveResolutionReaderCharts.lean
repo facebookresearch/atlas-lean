@@ -33,7 +33,8 @@ namespace CategoryTheory
 
 variable {D : Type u} [Category.{v} D] [Abelian D]
 
-/-- The inverse homotopy extension comparison is the quotient of the inverse cochain comparison. -/
+/-- The inverse homotopy extension comparison is the quotient of the inverse cochain
+comparison. -/
 theorem Functor.mapHomotopyCategoryExtendIso_inv_app
     {C : Type*} [Category* C] [Abelian C] (F : C ⥤ D) [F.Additive]
     (K : CochainComplex C ℕ) :
@@ -61,13 +62,16 @@ theorem HomotopyCategory.extendHomologyFunctorIso_inv_factor
       (HomotopyCategory.homologyFunctorFactors D (.up ℕ) p).hom.app K ≫
         (K.extendHomologyIso ComplexShape.embeddingUpNat rfl).inv := by
   dsimp only [HomotopyCategory.extendHomologyFunctorIso, HomotopyCategory.quotient,
-    Quotient.natIsoLift, Quotient.natTransLift]
+    Quotient.natIsoLift]
+  rw [Quotient.natTransLift_app]
   simp only [Iso.trans_inv, Iso.symm_inv, Iso.symm_hom, NatTrans.comp_app,
     Functor.isoWhiskerLeft_inv, Functor.isoWhiskerRight_inv,
     Functor.whiskerLeft_app, Functor.whiskerRight_app]
   simp only [ComplexShape.Embedding.extendHomotopyFunctorFactors, Iso.refl_inv,
     NatTrans.id_app, Functor.map_id, Functor.associator_hom_app,
-    Functor.associator_inv_app, Category.id_comp, Category.comp_id,
+    Functor.associator_inv_app, Functor.associator,
+    HomotopyCategory.homologyFunctorFactors, Quotient.lift.isLift_hom,
+    Quotient.lift.isLift_inv, Category.id_comp, Category.comp_id,
     HomologicalComplex.extendHomologyFunctorIso_inv_app, Category.assoc,
     Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app]
 
@@ -77,7 +81,8 @@ theorem HomotopyCategory.extendHomologyFunctorIso_hom_factor
     (K : CochainComplex D ℕ) (p : ℕ) :
     (HomotopyCategory.homologyFunctorFactors D (.up ℤ) (p : ℤ)).inv.app
         (K.extend ComplexShape.embeddingUpNat) ≫
-        (HomotopyCategory.extendHomologyFunctorIso ComplexShape.embeddingUpNat p (p : ℤ) rfl).hom.app
+        (HomotopyCategory.extendHomologyFunctorIso ComplexShape.embeddingUpNat p
+          (p : ℤ) rfl).hom.app
           ((HomotopyCategory.quotient D (.up ℕ)).obj K) =
       (K.extendHomologyIso ComplexShape.embeddingUpNat rfl).hom ≫
         (HomotopyCategory.homologyFunctorFactors D (.up ℕ) p).inv.app K := by

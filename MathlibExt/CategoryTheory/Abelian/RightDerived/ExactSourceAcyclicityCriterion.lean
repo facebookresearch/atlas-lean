@@ -90,8 +90,12 @@ theorem exactSourceDeltaMap_isIso_of_injective_acyclicity
     have h₀ := CohomologicalDeltaFunctor.isoOfZeroIso_hom_app_zero A D
       P.rightDerivedDeltaFunctor T P.isUniversal_rightDerivedDeltaFunctor hT e₀
     rw [h₀]
-    simp only [e₀, Iso.trans_hom, Iso.symm_hom, Category.assoc,
-      Iso.inv_hom_id, Category.comp_id]
+    apply NatTrans.ext
+    funext X
+    change (P.rightDerivedZeroIsoSelf.hom.app X ≫ e.hom.app X ≫
+        (precompTargetZeroIso S F).inv.app X) ≫ (precompTargetZeroIso S F).hom.app X =
+      P.rightDerivedZeroIsoSelf.hom.app X ≫ e.hom.app X
+    simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
   rw [← hE]
   infer_instance
 

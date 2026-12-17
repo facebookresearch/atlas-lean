@@ -85,7 +85,8 @@ def gammaRightDerivedSingleIsoOfResolution
     (AddCommGrpCat.uliftFunctor.{u, w}).obj ((DerivedCategory.homologyFunctor AddCommGrpCat.{w} (n
       : ℤ)).obj
       (RG.obj ((DerivedCategory.singleFunctor (Sheaf J AddCommGrpCat.{w}) 0).obj Q))) ≅
-        (Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).obj Q :=
+        (Sheaf.functorH.{max u w} J n :
+          (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).obj Q :=
   (AddCommGrpCat.uliftFunctor.{u, w}).mapIso ((Sheaf.Γ J
     AddCommGrpCat.{w}).rightDerivedSingleIsoOfResolution d
     ((gammaVanishesAbove_iff_smallSheafCohomology J d).mpr hH) ρ ι hι RG ε I n) ≪≫
@@ -102,7 +103,8 @@ theorem gammaRightDerivedSingleIsoOfResolution_naturality
         (RG.map ((DerivedCategory.singleFunctor (Sheaf J AddCommGrpCat.{w}) 0).map f))) ≫
         (gammaRightDerivedSingleIsoOfResolution J d hH ρ ι hι RG ε I' n).hom =
       (gammaRightDerivedSingleIsoOfResolution J d hH ρ ι hι RG ε I n).hom ≫
-        (Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).map f := by
+        (Sheaf.functorH.{max u w} J n :
+          (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).map f := by
   let a := (Sheaf.Γ J AddCommGrpCat.{w}).rightDerivedSingleIsoOfResolution d
     ((gammaVanishesAbove_iff_smallSheafCohomology J d).mpr hH) ρ ι hι RG ε I n
   let a' := (Sheaf.Γ J AddCommGrpCat.{w}).rightDerivedSingleIsoOfResolution d
@@ -118,7 +120,7 @@ theorem gammaRightDerivedSingleIsoOfResolution_naturality
         n).hom.app Q') =
     ((AddCommGrpCat.uliftFunctor.{u, w}).map a.hom ≫ (gammaRightDerivedIsoSheafCohomology J
       n).hom.app Q) ≫
-      (Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).map f
+      (Sheaf.functorH.{max u w} J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).map f
   calc
     _ = ((AddCommGrpCat.uliftFunctor.{u, w}).map a.hom ≫ (AddCommGrpCat.uliftFunctor.{u, w}).map
       (((Sheaf.Γ J AddCommGrpCat.{w}).rightDerived n).map f)) ≫
@@ -126,7 +128,8 @@ theorem gammaRightDerivedSingleIsoOfResolution_naturality
       rw [← Category.assoc, hL]
     _ = (AddCommGrpCat.uliftFunctor.{u, w}).map a.hom ≫ (gammaRightDerivedIsoSheafCohomology J
       n).hom.app Q ≫
-        (Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).map f := by
+        (Sheaf.functorH.{max u w} J n :
+          (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).map f := by
       simpa only [Category.assoc] using congrArg (fun b => (AddCommGrpCat.uliftFunctor.{u, w}).map
         a.hom ≫ b)
         (gammaRightDerivedIsoSheafCohomology_naturality J f n)
@@ -139,7 +142,7 @@ def gammaRightDerivedSingleIso (n : ℕ) :
     (DerivedCategory.singleFunctor (Sheaf J AddCommGrpCat.{w}) 0 ⋙ RG ⋙
         DerivedCategory.homologyFunctor AddCommGrpCat.{w} (n : ℤ)) ⋙
           (AddCommGrpCat.uliftFunctor.{u, w}) ≅
-      (Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}) :=
+      (Sheaf.functorH.{max u w} J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}) :=
   NatIso.ofComponents
     (fun Q => gammaRightDerivedSingleIsoOfResolution J d hH ρ ι hι RG ε
       (injectiveResolution Q) n)
