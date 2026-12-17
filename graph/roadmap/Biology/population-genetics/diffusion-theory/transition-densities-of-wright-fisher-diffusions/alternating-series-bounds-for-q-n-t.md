@@ -18,6 +18,17 @@ sampling from $(q^\theta_m(t))_m$ possible with finitely many terms.
 
 - [Finite and entrance transition probabilities for the mutation line-count process](transition-probabilities-q-theta-n-t-of-the-non.md)
 
+## Proof depends on
+
+- [Ratio of successive line-of-descent coefficients](line-count-coefficient-ratio.md)
+- [Decay of the line-of-descent coefficient ratios](line-count-ratio-decay.md)
+- [Uniform cutoff for strict decrease of line-of-descent coefficients](line-count-uniform-decrease-cutoff.md)
+- [Parity brackets for a decreasing alternating series](alternating-sum-parity-brackets.md)
+
+## Expansion
+
+For exact inversion, establish the cumulative brackets of equation (9) by adding the individual parity bounds through each nonnegative integer M, allowing a separate starting truncation for each line count. Justify the stopping and output rules of Algorithm 2: the cumulative probabilities tend to one, a uniform draw almost surely equals none of the countably many cumulative probabilities, and the converging brackets therefore certify the first crossing after finitely many coefficient evaluations almost surely.
+
 ## Sources
 
 - P. A. Jenkins and D. Spanò, "Exact simulation of the Wright–Fisher diffusion", Annals of Applied Probability 27 (2017), 1478–1509, <https://doi.org/10.1214/16-AAP1236>; preprint <https://arxiv.org/abs/1506.06998>, Section 2.2, equation (5) and Proposition 1 with equations (7)–(8).
