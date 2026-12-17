@@ -156,6 +156,10 @@ example : IsFree (posClosure (({w [0], w [1], w [0, 1]} : Finset W) : Set W)) :=
 
 /-! ### The fields of the freeness problem -/
 
+example : freenessProblem.FreeK 2 ({w [0], w [1]} : Finset W) := by
+  rw [freenessProblem.freeK_mem]
+  exact ⟨by simpa using isCode_letters, by decide⟩
+
 -- The restriction to `k`-element subsets also admits `k = 0`, where the empty set qualifies.
 example : (freenessProblem (S := ℕ)).FreeK 0 ∅ := by
   rw [freenessProblem.freeK_mem]
