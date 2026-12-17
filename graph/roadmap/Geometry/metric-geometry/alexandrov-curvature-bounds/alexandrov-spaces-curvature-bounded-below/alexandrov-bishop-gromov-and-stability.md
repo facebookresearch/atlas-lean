@@ -15,16 +15,19 @@ Let $(X, d)$ be a $\mathrm{CBB}(\kappa)$ Alexandrov space of finite Hausdorff di
 
 ## Proof depends on
 
+
 - [Toponogov–Burago–Gromov–Perelman globalization theorem](toponogov-globalization-for-alexandrov-spaces.md)
 - [Space of directions and metric tangent cone of an Alexandrov space](space-of-directions-and-tangent-cone.md)
+- [Admissible scalar functions on Alexandrov spaces](admissible-distance-function.md)
+- [Differential pairing for admissible scalar functions](admissible-differential-pairing.md)
+- [Upper semicontinuity of the admissible differential pairing](admissible-angle-pairing-upper-limit.md)
+- [Regular points of admissible maps](regular-admissible-distance-map.md)
 
 ## Expansion
 
-A complete expansion should decompose this frontier cluster into:
-
-1. Strainer theory and the $(n, \delta)$-strainer map giving bi-Lipschitz charts on the open dense regular set, establishing $\dim_H(X) = \dim_{\mathrm{top}}(X) = n \in \mathbb{N}$.
-2. Contraction of radial geodesic projection toward $p$ proving Bishop–Gromov monotonicity for $\mathcal{H}^n$.
-3. Perelman's admissible distance-coordinate maps (regularity of distance functions, fibration/gluing theorems for regular maps of Alexandrov spaces) yielding the homeomorphism in Perelman's stability theorem.
+1. Develop $(n,\delta)$-strainers and their distance-coordinate maps, prove the bi-Lipschitz chart statement on the open dense regular set, and establish that Hausdorff and topological covering dimension coincide and are integer-valued.
+2. Establish the contraction estimate for radial geodesic projection toward the center and use it to prove Bishop–Gromov monotonicity and the upper bound of $1$ for the normalized Hausdorff volume ratio, with the stated radius range for positive curvature.
+3. Starting from admissible coordinate factorizations, the regularity definition, and the upper semicontinuity of the differential pairing, establish the distance-function regularity criteria, including regularity on sufficiently small punctured balls, and prove persistence of regularity under lifting. Prove the local fibration theorem for regular maps, construct the local stability homeomorphisms near points of each rank, and prove the product-compatible gluing step that assembles them into a global homeomorphism.
 
 ## Sources
 
