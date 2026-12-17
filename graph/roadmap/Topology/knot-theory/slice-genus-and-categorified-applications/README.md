@@ -21,3 +21,7 @@ Smooth four-ball slice genus $g_4(K)$, Rasmussen's slice-genus bound $|s(K)| \le
 - [Positive untwisted Whitehead double](positive-untwisted-whitehead-double.md)
 - [Alexander polynomial of a positive untwisted Whitehead double](untwisted-double-alexander-polynomial.md)
 - [A seven-strand band braid for the positive untwisted Whitehead double of the trefoil](whitehead-double-trefoil-band-braid.md)
+- [Zero-framed trace of a knot](zero-framed-knot-trace.md)
+- [Embedding a zero-framed trace using a slice disk](slice-disk-embeds-knot-trace.md)
+- [Extracting a slice disk from an embedded trace at the cone point](slice-disk-from-trace-embedding.md)
+- [Smooth sliceness is invariant under zero-framed trace diffeomorphism](trace-diffeomorphism-preserves-sliceness.md)
