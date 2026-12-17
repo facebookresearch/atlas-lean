@@ -19,12 +19,13 @@ This is the formulation of O'Donnell, Wright and Zhou, for functions with values
 
 ## Expansion
 
-A good expansion adds, beside the conjecture, statement pages for the special cases that
-O'Donnell, Wright and Zhou prove, each with its constant and locator: symmetric functions and,
-more generally, $d$-part-symmetric functions (§1.3, Theorems 1 and 2, proved in §3), and
-functions computed by read-once decision trees (§1.3, Theorem 3, proved in §4). These are
-theorems about restricted classes of functions; none of them resolves the general question,
-which stays a conjecture.
+The [symmetric case with constant $12.04$](fei-symmetric-functions.md) is Theorem 1 of O’Donnell, Wright, and Zhou (§1.3). Its proof splits the entropy as in §3, equation (1), and applies the [within-level bound](symmetric-within-level-entropy-bound.md) and the [level-entropy bound](spectral-level-entropy-bound.md). The within-level argument uses the noise-stability estimate for derivatives of symmetric functions (Theorem 6, based on Lemma 1, §3.1). The level-entropy argument uses the positive-integer entropy bound (Proposition 1, §3.2) and the [nonconstant Fourier mass bound](nonconstant-fourier-mass-influence.md), whose proof uses cube edge isoperimetry.
+
+The $d$-part-symmetric case, with constant $12.04+\log_2 d$ (Theorem 2, §1.3), calls for the Fourier entropy decomposition by blockwise degrees and the two bounds in §3.3: the one-block estimate by restriction (Theorem 7) and the entropy bound for the vector of blockwise degrees (Theorem 8, using Proposition 3 and Lemma 2).
+
+The read-once decision-tree case, with constant $4.88$ (Theorem 3, §1.3), calls for the influence and entropy recursions at a root query (§4, equations (10) and (13)) and the scalar inequality for the two subtree means used in the induction (Lemma 3, §4).
+
+These bounds concern restricted classes of functions. The unrestricted statement remains a conjecture.
 
 ## Depends on
 
