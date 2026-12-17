@@ -39,3 +39,6 @@ Functorial and continuous bounded cohomology of locally compact groups, Banach a
 - [Contracting homotopy for bounded cochains on a set](contracting-homotopy-for-bounded-cochains-on-a-set.md)
 - [Amenability of diagonal powers of an amenable set](amenability-of-diagonal-powers-of-an-amenable-set.md)
 - [Relative injectivity by stabilizer means](relative-injectivity-by-stabilizer-means.md)
+- [Topology and sufficient orientation of the spherical Tits building](topologized-spherical-tits-building.md)
+- [Closed range of the final measurable building coboundary](closed-range-of-building-coboundary.md)
+- [Finite exact-sequence criterion for bounded-cohomology vanishing](exact-sequence-vanishing-criterion.md)

@@ -7,7 +7,7 @@ For a locally compact second countable group $G$, a Banach $G$-module is a Banac
 1. A **Banach $G$-module** is a real Banach space $V$ equipped with a linear representation $\pi \colon G \to \mathrm{Isom}(V)$ by linear isometries.
 2. A Banach $G$-module $V$ is **continuous** if the action map $G \times V \to V$ is jointly continuous (equivalently, every orbit map $g \mapsto \pi(g)v$ is norm-continuous).
 3. A **coefficient $G$-module** is a Banach $G$-module $V$ equipped with an isometric identification $V = (V^\flat)'$ as the topological dual of a separable continuous Banach $G$-module $V^\flat$, where $G$ acts on $V$ by the contragredient isometric action $(\pi(g)\varphi)(w) = \varphi(\pi(g^{-1})w)$.
-4. A coefficient $G$-module $V$ is **semi-separable** if there exists a separable coefficient $G$-module $U$ and an injective dual $G$-morphism $V \to U$.
+4. A coefficient $G$-module $V$ is **semi-separable** if there exists a separable coefficient $G$-module $U$ and an injective dual $G$-morphism $V \to U$. Here $U$ is separable in norm. The morphism is a bounded $G$-equivariant linear map that is the adjoint of a bounded map $U^\flat\to V^\flat$ between the specified preduals. Its image need not be norm-closed.
 
 ## Depends on
 
