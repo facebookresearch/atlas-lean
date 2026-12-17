@@ -5,6 +5,10 @@ The first continued-fraction digit selects an interval on which the Gauss map re
 - [Inverse intervals and distortion for the Gauss map](inverse-intervals.md)
 - [A spectral gap for weighted Gauss branches](weighted-spectrum.md)
 - [Correlations and the absolutely continuous Gauss law](gauss-correlations.md)
+- [The inverse Gauss branch for a digit word](gauss-word-inverse.md)
+- [The absolute Jacobian of a Gauss inverse word](gauss-word-jacobian.md)
+- [The Gauss map preserves the Gauss probability](gauss-measure-invariance.md)
+- [Rényi bounds for Gauss cylinders at a fixed depth](gauss-cylinder-renyi-bounds.md)
 
 ## Related topics
 
