@@ -7,3 +7,6 @@ On a smooth saddle surface in Euclidean three-space the principal curvatures hav
 - [Detecting saddle surfaces by planar caps](planar-caps.md)
 - [Area and the missing rim of a pseudosphere](pseudospherical-end.md)
 - [Height and projection of entire strictly saddle graphs](height-and-projection.md)
+- [Path distance on the unit sphere](unit-sphere-path-distance.md)
+- [Short spherical loops fit in open hemispheres](short-spherical-loop-hemisphere.md)
+- [The surface gradient is the projected ambient gradient](tangential-gradient-projection.md)
