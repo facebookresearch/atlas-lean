@@ -1,3 +1,5 @@
-# Arbitrary intersections of increasing events are increasing
+# Indexed intersection of upper sets is an upper set
 
-Let $E$ be a set and $(A_i)_{i \in I}$ a family of increasing events in $\{0,1\}^E$, indexed by an arbitrary (possibly empty) index set $I$. Then $\bigcap_{i \in I} A_i$ is increasing; for $I$ empty this intersection is the whole space $\{0,1\}^E$.
+Let $\alpha$ be a type equipped with a relation $\le$, $\iota$ an index type, and
+$(f_i)_{i \in \iota}$ a family of upper subsets of $\alpha$. Then the indexed intersection
+$\bigcap_{i \in \iota} f_i$ is an upper set in $\alpha$.

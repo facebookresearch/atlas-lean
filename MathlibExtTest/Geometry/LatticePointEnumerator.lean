@@ -20,7 +20,7 @@ open scoped Pointwise
 
 /-- Boundary: the origin lies in the integer lattice. -/
 example (d : ℕ) : (0 : Fin d → ℝ) ∈ stdLattice d :=
-  zero_mem_stdLattice d
+  Submodule.zero_mem _
 
 /-- Boundary: the empty set enumerates to zero. -/
 example (d : ℕ) (t : ℝ) : latticeEnumerator d ∅ t = 0 :=
@@ -50,7 +50,7 @@ example :
 
 /-- Nonempty: concrete enumerator value for the singleton at the origin. -/
 example : latticeEnumerator 2 ({0} : Set (Fin 2 → ℝ)) 1 = 1 := by
-  have h0 : (0 : Fin 2 → ℝ) ∈ stdLattice 2 := zero_mem_stdLattice 2
+  have h0 : (0 : Fin 2 → ℝ) ∈ stdLattice 2 := Submodule.zero_mem _
   have hsmul : (1 : ℝ) • ({0} : Set (Fin 2 → ℝ)) = {0} := by simp
   unfold latticeEnumerator latticePointSet
   rw [hsmul, Set.inter_eq_self_of_subset_left (Set.singleton_subset_iff.mpr h0),
@@ -59,7 +59,7 @@ example : latticeEnumerator 2 ({0} : Set (Fin 2 → ℝ)) 1 = 1 := by
 /-- Source domain: concrete enumerator value at a positive dilation. -/
 example : latticeEnumeratorPos 2 ({0} : Set (Fin 2 → ℝ))
     (Set.finite_singleton (0 : Fin 2 → ℝ)).isBounded ⟨1, one_pos⟩ = 1 := by
-  have h0 : (0 : Fin 2 → ℝ) ∈ stdLattice 2 := zero_mem_stdLattice 2
+  have h0 : (0 : Fin 2 → ℝ) ∈ stdLattice 2 := Submodule.zero_mem _
   have hsmul : (⟨1, one_pos⟩ : {t : ℝ // 0 < t}).val • ({0} : Set (Fin 2 → ℝ)) =
       {0} := by simp
   unfold latticeEnumeratorPos latticeEnumerator latticePointSet
