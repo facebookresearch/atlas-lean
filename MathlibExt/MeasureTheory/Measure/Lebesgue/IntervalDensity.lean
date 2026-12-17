@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 Work with the real ratio of the Lebesgue measure inside $(x-t,x+t)$ to its length.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 
 @[expose] public section
@@ -32,7 +32,8 @@ namespace Real
 $E$ has density $d\in\mathbb R$ at $x$ means that $|E\cap(x-t,x+t)|/(2t)$ tends to $d$ as
 $t$ tends to zero through positive numbers, where the numerator is Lebesgue outer measure.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: introduced here.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 def HasIntervalDensity (E : Set ℝ) (x d : ℝ) : Prop :=
   Tendsto (fun t ↦ volume.real (E ∩ Ioo (x - t) (x + t)) / (2 * t)) (𝓝[>] 0) (𝓝 d)
 
@@ -45,7 +46,7 @@ private lemma volume_real_Icc_inter_Ioo (a b c d : ℝ) :
 /-- **Density of a closed interval, including its endpoints.** If $a<b$, the density of $[a,b]$
 at $x$ is one for $a<x<b$, one half at $a$ or $b$, and zero outside $[a,b]$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem hasIntervalDensity_Icc {a b : ℝ} (hab : a < b) (x : ℝ) :
     HasIntervalDensity (Icc a b) x
       (if x ∈ Ioo a b then 1 else if x = a ∨ x = b then 1 / 2 else 0) := by
@@ -83,11 +84,12 @@ theorem hasIntervalDensity_Icc {a b : ℝ} (hab : a < b) (x : ℝ) :
       simp [mem_Ioo, not_lt_of_ge h'.le, h.ne', h'.ne', min_eq_left (by linarith : b ≤ x+t),
         max_eq_right (by linarith : a ≤ x-t), max_eq_right (by linarith : b-(x-t) ≤ 0)]
 
-/-- **Density one on a measurable set and zero off it.** For a Lebesgue measurable subset
+/-- **Almost-everywhere density of a measurable set along centered open intervals.**
+For a Lebesgue measurable subset
 $E\subseteq\mathbb R$, almost every $x$ has the following density for $E$: one if $x\in E$,
 zero if $x\notin E$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem ae_hasIntervalDensity_indicator {E : Set ℝ} (hE : NullMeasurableSet E volume) :
     ∀ᵐ x, HasIntervalDensity E x (E.indicator (fun _ ↦ (1 : ℝ)) x) := by
   obtain ⟨B, _, hm, heq⟩ := hE.exists_measurable_subset_ae_eq
