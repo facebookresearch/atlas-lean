@@ -2,7 +2,7 @@
 
 Mathematical biology: population genetics, phylogenetics, statistical genetics, epidemiology,
 and population dynamics. The [domain library rules](../README.md) and
-[review guidelines](../../docs/contributing/reviewing.md) apply.
+[review guidelines](../../../docs/contributing/reviewing.md) apply.
 
 ## Placement
 
