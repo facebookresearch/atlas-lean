@@ -159,11 +159,8 @@ $2^{\omega(\Delta) - 2}$ if $\Delta \equiv 4 \pmod{16}$, and $2^{\omega(\Delta) 
 
 Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
 $\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, read in the preprint
-arXiv:2405.06456v2, proof of Proposition 7.6, p. 21: "the classical fact (see e.g.
-[10, Proposition 3.11] and the isomorphism in [10, (3.19)])" giving the $2$-rank
-$\rho_2(\mathrm{cl}(\Delta))$ in these three cases, [10] being D. A. Cox, *Primes of the form*
-$x^2 + ny^2$. The count is `BinaryQuadraticForm.ncard_ambiguous_reduced_forms` with
-$d = |\Delta|$. -/
+arXiv:2405.06456v2, proof of Proposition 7.6, p. 21. The count is
+`BinaryQuadraticForm.ncard_ambiguous_reduced_forms` with $d = |\Delta|$. -/
 theorem nat_card_twoTorsion {D : ℤ} [Fact (¬ IsSquare D)] [Fact (D % 4 = 0 ∨ D % 4 = 1)]
     (hD : D < 0) :
     (D % 32 = 0 → Nat.card (twoTorsion hD) = 2 ^ D.natAbs.primeFactors.card) ∧
@@ -202,9 +199,7 @@ theorem gives the divisibility.
 
 Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
 $\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, read in the preprint
-arXiv:2405.06456v2, proof of Proposition 2.6, p. 8: "By the theory of genera, see e.g.
-[10, Proposition 3.11 & Theorem 6.1], we have that $|\mathrm{cl}(D)[2]| = 2^{\omega(D)-1}$. In
-particular, $2^{\omega(D)-1} \mid h(D)$." -/
+arXiv:2405.06456v2, proof of Proposition 2.6, p. 8. -/
 theorem two_pow_dvd_gaussClassNumber {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D) :
     2 ^ (D.natAbs.primeFactors.card - 1) ∣ gaussClassNumber D := by
@@ -221,8 +216,7 @@ integer $k$ with $2^k \mid h(D)$.
 
 Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
 $\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, read in the preprint
-arXiv:2405.06456v2, proof of Proposition 2.6, p. 8: "So $\omega(D) - 1 \le v_2(h(D))$, where
-$v_2(h(D))$ denotes the largest integer $k$ such that $2^k \mid h(D)$." -/
+arXiv:2405.06456v2, proof of Proposition 2.6, p. 8. -/
 theorem card_primeFactors_sub_one_le_padicValNat_gaussClassNumber {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D) :
     D.natAbs.primeFactors.card - 1 ≤ padicValNat 2 (gaussClassNumber D) := by

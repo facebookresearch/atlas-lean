@@ -1100,11 +1100,10 @@ $h(D)\, \varphi(f) \le h(f^2 D)$. If $D \in \{-3, -4\}$, then $\varphi(f) \le 3\
 Here $h(d)$ is the Gauss class number `gaussClassNumber d`, the number of primitive positive
 definite Gauss-reduced binary quadratic forms of discriminant $d$.
 
-Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
-$\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, proof of
-Proposition 2·7, pp. 615–616, which derives both bounds from the class number formula for
-imaginary quadratic orders (Cox, *Primes of the form* $x^2 + ny^2$, Theorem 7.24, as cited
-there). -/
+Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
+ℂⁿ* (proof of Proposition 2·7, pp. 615–616)][fowler2026andreoort], which derives
+both bounds from the class number formula for imaginary quadratic orders
+(Cox, *Primes of the form* $x^2 + ny^2$, Theorem 7.24, as cited there). -/
 public theorem gaussClassNumber_mul_totient_le {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
     {f : ℕ} (hf : 1 ≤ f) :
