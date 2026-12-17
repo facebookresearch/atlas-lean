@@ -14,3 +14,4 @@
 - [Spectral theory of regular Sturm–Liouville problems](regular-sturm-liouville-spectral-theory/README.md)
 - [Minimal and maximal Sturm–Liouville domains](minimal-and-maximal-sturm-liouville-domains/README.md)
 - [Direct and adjoint Dirichlet Green kernels](direct-and-adjoint-dirichlet-green-kernels/README.md)
+- [Local determination by the Weyl coefficient](local-determination-by-the-weyl-coefficient/README.md)
