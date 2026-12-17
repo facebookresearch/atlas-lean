@@ -14,7 +14,14 @@ None.
 
 ## Expansion
 
-This node records an open decidability problem. A good expansion adds separate settled pages for: the formal definition of $d$-dimensional BVASS and derivation trees; decidability of coverability and boundedness for general BVASS and their exact complexities; the inter-reducibility between BVASS reachability and provability in multiplicative-exponential linear logic (de Groote, Guillaume, and Salvati); the non-elementary lower bounds (Lazić and Schmitz); decidability in dimension $1$; and decidability with computable semilinear reachability sets in dimension $2$ (Bizière, Hilaire, Leroux, and Sutre). This page stays a question until a settling source resolves it.
+- **Definitions and conventions.** [Set-input reachability](branching-vass-reachability-set.md) gives the transition rules and least-closed-set semantics in the convention of Bizière, Hilaire, Leroux, and Sutre. [Binary deduction trees](binary-bvass-deduction-trees.md) give the zero-displacement split and zero-vector leaf convention of Lazić and Schmitz. The exact tree semantics for binary rules with displacements and arbitrary axiom configurations in the question, and the normalization relating it to these conventions, remain separate prerequisites.
+- **Coverability and boundedness.** [Lossy reachability and leaf coverability](lossy-bvass-leaf-coverability.md) identifies the top-down leaf problem used in the lossy lower-bound proof; it does not address ordinary bottom-up coverability. Decidability of bottom-up coverability and boundedness in general dimension, together with their exact complexities, remains to be accounted for.
+- **MELL correspondence.** Both reductions between ordinary BVASS reachability and provability in multiplicative-exponential linear logic, due to de Groote, Guillaume, and Salvati, remain separate results.
+- **Non-elementary lower bounds.** The [Tower lower bound for lossy binary BVASS reachability](lossy-bvass-reachability-tower-hard.md) uses leaf coverability. The tower-checking construction and bounded-machine hardness premise in that proof are not represented by separate pages. The transfer to ordinary BVASS reachability and the lower bound for MELL provability remain separate steps.
+- **Dimension one.** The decision procedure for ordinary BVASS reachability in dimension $1$ remains a separate result.
+- **Dimension two.** The computable semilinear presentation of the reachability set and the resulting decision procedure remain to be accounted for. The proof uses the exploration definition, effective period-set operations, soundness and completeness, termination, and extraction of the semilinear presentation.
+
+None of these settled results answers the arbitrary-dimension question.
 
 ## What would settle it
 
