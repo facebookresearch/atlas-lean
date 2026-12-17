@@ -23,7 +23,7 @@ None.
 
 - Prove that for a nonzero isogeny $\alpha\colon E_1\to E_2$ and every $Q\in E_2(\bar k)$, the fibre $\alpha^{-1}(Q)$ has $\#\ker\alpha$ points (stated without proof in Galbraith, 2012, the remark before Lemma 9.6.4).
 - Prove that the $p$-power Frobenius morphism $\pi$ has trivial kernel (stated without proof in Sutherland, 2021, Lecture 5, proof of Theorem 5.8).
-- Prove that a separable rational map $\varphi\colon C_1\to C_2$ of curves of degree $d$ has exactly $d$ points in $\varphi^{-1}(Q)$ for every $Q$ in some nonempty open subset of $C_2$ (used without proof in Galbraith, 2012, Corollary 8.2.13, citing Lorenzini, *An Invitation to Arithmetic Geometry*, 1996, Proposition VII.5.7).
+- Prove that a separable rational map $\varphi\colon C_1\to C_2$ of curves of degree $d$ has exactly $d$ points in $\varphi^{-1}(Q)$ for every $Q$ in some nonempty open subset of $C_2$ (stated without proof in Galbraith, 2012, Corollary 8.2.13).
 
 All fibres of a nonzero isogeny are cosets of its kernel, since it is a surjective group homomorphism, so they have the same size. The Frobenius $\pi^n$ is a bijection on $\bar k$-points, so one may assume $\alpha$ separable. In general a separable morphism of curves of degree $d$ has $d$ points in its generic fibre (Galbraith's proof of Lemma 9.6.4, through his Corollary 8.2.13), which with the coset remark gives $\#\ker\alpha=\deg\alpha$.
 
