@@ -21,14 +21,16 @@ The conditions on arguments separate this fragment from the result of [Ganzinger
 
 ## Proof depends on
 
+
 - Levy and Veanes, Theorem 14 and Corollary 15: a machine-acceptance encoding followed by a fixed universal-machine instance. Section 4 supplies the prescribed variable and occurrence transformations. A bare undecidable machine predicate does not give this bounded equation family.
 - [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
+- [One-variable interpolation packing preserves solvability](interpolation-packing-preserves-solvability.md)
 
 ## Expansion
 
-Both cases of Corollary 16 come from the fixed system $S_u(X, F, G)$ of Corollary 15, obtained from a universal Turing machine as described on the page for [two second-order variables](restricted-second-order-unification-is.md), and from the transformations of Section 4 of the source.
+Both cases of Corollary 16 use the fixed two-equation system $S_u(X,F,G)$ of Corollary 15. The proof chain starts with the acceptance equivalence of Theorem 14 and then specializes to a fixed universal Turing machine. For case (b), substituting a ground input term for $X$ removes the first-order variable; see [the two-variable case](restricted-second-order-unification-is.md). For case (a), the derivation from the fixed family, including the role of the Section 4 results cited after Corollary 15, must account for the interpolation normalization and verify the uniform ground-argument depth and arity bounds and the five-occurrence limit. The [packing theorem](interpolation-packing-preserves-solvability.md) applies once the system is in interpolation form: it preserves maximal second-order arity and simplicity and adds at most one second-order occurrence. The normalization in Lemma 8, which Levy and Veanes state without proof, is a separate step of the full Theorem 9 reduction. The packing theorem does not by itself bound the argument depth of the normalized fixed family.
 
-Levy and Veanes also translate any system of second-order equations into an equisolvable system of interpolation equations with at most one second-order variable, of the same second-order arity, with at most one more occurrence of second-order variables, and simple if the given system is, at the cost of additional first-order variables (Theorem 9 of the source). With Farmer's theorem that second-order unification is undecidable even when all second-order variables are unary, which they cite and do not reprove (Theorem 10 of the source), this gives undecidability with a single unary second-order variable (Corollary 11). They add that this can be sharpened to signatures whose only function symbols are a constant and a binary function symbol. Cerna and Parsert, citing a survey by Levy, note that the number of second-order variables therefore plays only a minor role for decidability.
+Corollary 11 combines the full Theorem 9 reduction with Farmer’s undecidability theorem for systems whose second-order variables are all unary, cited but not reproved as Theorem 10. The further restriction to a signature consisting of one constant and one binary function symbol is stated using Farmer’s encoding techniques, without the encoding proof. Cerna and Parsert, citing Levy’s survey in Section 1, point to the one-variable reduction as evidence that the number of distinct second-order variables alone tells little about decidability.
 
 ## Sources
 
