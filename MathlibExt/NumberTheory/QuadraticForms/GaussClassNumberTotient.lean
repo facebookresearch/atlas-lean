@@ -724,11 +724,6 @@ theorem val_pos {F : ℤ × ℤ × ℤ} (ha : 0 < F.1) (hd : disc F < 0) {x y : 
     push Not at hneg
     nlinarith
 
-/-- Gauss reducedness is decidable, as in the definition of `reducedFormsOfDiscriminant`. -/
-local instance decidableIsGaussReducedLocal (a b c : ℤ) : Decidable (IsGaussReduced a b c) :=
-  inferInstanceAs (Decidable (0 < a ∧ discrim a b c < 0 ∧ |b| ≤ a ∧ a ≤ c ∧
-    ((|b| = a ∨ a = c) → 0 ≤ b)))
-
 theorem gaussClassNumber_eq (d : ℤ) :
     gaussClassNumber d = ((reducedFormsOfDiscriminant d).filter fun q => cont q = 1).card := rfl
 
