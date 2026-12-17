@@ -16,3 +16,7 @@ Strict separations between ERM, proper learning, and improper learning across bi
 - [List sample compression with bounded menus from a finite-DS list learner](menu-compression-from-list-learner.md)
 - [Sample compression given a finite label menu](menu-sample-compression-given-menu.md)
 - [Bounded-outdegree one-inclusion orientations for finite-Natarajan classes on bounded menus](natarajan-menu-one-inclusion-orientation.md)
+- [Finite-label cover from a realizable learner](finite-label-cover-from-realizable-learner.md)
+- [Independent validation by finite-cover empirical risk minimization](finite-cover-erm-validation.md)
+- [An infinite-label separation of realizable and agnostic learning](infinite-label-realizable-agnostic-gap.md)
+- [Discretization of a hypothesis class under a loss](pac-hypothesis-class-discretization.md)
