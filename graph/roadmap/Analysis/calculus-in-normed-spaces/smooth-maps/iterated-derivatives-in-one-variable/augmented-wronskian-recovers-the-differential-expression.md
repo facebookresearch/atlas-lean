@@ -24,7 +24,7 @@ The numerator takes $x$ as its last function. With the leading coefficient fixed
 
 ## Expansion
 
-- Prove that if two equations $x^{(n)}+\sum_{j=0}^{n-1}p_jx^{(j)}=0$ and $x^{(n)}+\sum_{j=0}^{n-1}\tilde p_jx^{(j)}=0$ with real coefficient functions on $I$ have the same $n$ linearly independent solutions $u_1,\ldots,u_n\in C^n(I;\mathbb R)$, then $\tilde p_j=p_j$ on $I$ for every $j$ (Teschl, §3.5, p. 88).
+- Prove that if two equations $x^{(n)}+\sum_{j=0}^{n-1}p_jx^{(j)}=0$ and $x^{(n)}+\sum_{j=0}^{n-1}\tilde p_jx^{(j)}=0$ with real coefficient functions on $I$ have the same $n$ linearly independent solutions $u_1,\ldots,u_n\in C^n(I;\mathbb R)$, then $\tilde p_j=p_j$ on $I$ for every $j$ (Teschl, 2012, §3.5, p. 88).
 
 ## Sources
 
