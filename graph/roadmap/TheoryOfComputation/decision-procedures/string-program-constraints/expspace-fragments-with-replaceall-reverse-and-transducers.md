@@ -25,7 +25,7 @@ Length assertions cannot be added to the first fragment: with a variable replace
 ## Proof depends on
 
 - [Straight-line transducer constraints are EXPSPACE-complete](straight-line-transducer-constraints-are-expspace-complete.md)
-- [Straight-line replaceAll with regular patterns is in EXPSPACE](straight-line-replaceall-with-regular-patterns-is-in-expspace.md)
+- [Satisfiability of straight-line replaceAll constraints with regular patterns is in EXPSPACE](regular-pattern-replaceall-satisfiability-is-in-expspace.md)
 - [Savitch's theorem](../../complexity-classes/savitch.md)
 
 ## Expansion
