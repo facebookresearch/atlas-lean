@@ -17,3 +17,4 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 - [The Casimir operator of a faithful representation](casimir-operator.md)
 - [A semisimple Lie algebra acts by zero on a line](one-dimensional-representations-are-trivial.md)
 - [Jordan decomposition in a semisimple Lie algebra](jordan-decomposition-in-a-semisimple-lie-algebra.md)
+- [Orthogonal complements of Lie ideals for invariant forms](ideal-orthogonal-complement.md)
