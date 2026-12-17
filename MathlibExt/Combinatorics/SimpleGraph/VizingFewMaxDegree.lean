@@ -25,22 +25,23 @@ are sparse.
 
 * `fournier`: if every vertex has degree at most `D` and the vertices of degree `D` induce an
   acyclic subgraph, then the graph has a proper edge coloring with `D` colors
-  (J.-C. Fournier, 1973).
+  (J.-C. Fournier, 1973 (not read; unverified)).
 * `vizing_of_card_filter_degree_eq_le_two`: if every vertex has degree at most `D` and at most two
   vertices have degree `D`, then the graph has a proper edge coloring with `D` colors
-  (V. G. Vizing, 1965). This is the second part of Theorem 4.5 in D. Y. Kang, T. Kelly,
-  D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*,
-  Ann. of Math. 198 (2023), 537–618.
+  (V. G. Vizing, 1965 (not read; unverified)). This is the second part of Theorem 4.5 in
+  D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+  Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618 (numbering as in
+  arXiv:2101.04698v2).
 
 ## Implementation notes
 
 Both results follow from the extension lemma
-`exists_isProperSym2Coloring_of_deleteIncidenceSet` of Ehrenfeucht, Faber and Kierstead, proved
-in `MathlibExt.Combinatorics.SimpleGraph.Vizing`: remove the edges at a vertex `x` of positive
-degree that has at most one neighbor of degree `D`, color the rest by induction on the number of
-edges, and extend the coloring. When some vertex has degree `D`, a vertex `x` of degree `D` with
-at most one neighbor of degree `D` exists because a finite nonempty acyclic graph
-has a vertex of degree at most one.
+`exists_isProperSym2Coloring_of_deleteIncidenceSet` of Ehrenfeucht, Faber and Kierstead
+(not read; unverified), proved in `MathlibExt.Combinatorics.SimpleGraph.Vizing`: remove the
+edges at a vertex `x` of positive degree that has at most one neighbor of degree `D`, color the
+rest by induction on the number of edges, and extend the coloring. When some vertex has degree
+`D`, a vertex `x` of degree `D` with at most one neighbor of degree `D` exists because a finite
+nonempty acyclic graph has a vertex of degree at most one.
 -/
 
 @[expose] public section
@@ -145,10 +146,11 @@ $G$ induced on the vertices of degree exactly $D$ is acyclic, then $G$ has a pro
 coloring with $D$ colors: there is an assignment of colors from $\{0, 1, \dots, D - 1\}$ to the
 edges of $G$ such that any two distinct edges sharing a vertex receive different colors.
 
-Fournier states the case $\Delta(G) = D$; the case $\Delta(G) < D$, where no vertex has degree
-$D$, is derived here.
+Fournier states the case $\Delta(G) = D$ (not read; unverified); the case $\Delta(G) < D$,
+where no vertex has degree $D$, is derived here.
 
-Source: [J.-C. Fournier, *Colorations des arêtes d'un graphe*][fournier1973colorations].
+Source: [J.-C. Fournier, *Colorations des arêtes d'un graphe*][fournier1973colorations]
+(not read; unverified).
 -/
 theorem fournier :
     ∀ {V : Type*} (G : _root_.SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (D : ℕ),
@@ -178,7 +180,8 @@ edge coloring with $D$ colors: there is an assignment of colors from $\{0, 1, \d
 the edges of $G$ such that any two distinct edges sharing a vertex receive different colors.
 
 Sources:
-- [V. G. Vizing, *The chromatic class of a multigraph*][vizing1965chromatic].
+- [V. G. Vizing, *The chromatic class of a multigraph*][vizing1965chromatic]
+  (not read; unverified).
 - [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
   conjecture* (Theorem 4.5, second part)][kang2023efl].
 -/
