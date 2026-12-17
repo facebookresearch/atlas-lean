@@ -25,14 +25,9 @@ $G$-modules, with $G$ acting diagonally on $M \otimes N$.
 
 ## Expansion
 
-The existence and uniqueness of the cup products on ordinary cohomology is stated in
-[Cup products on group cohomology are characterized by their axioms](cup-products-in-group-cohomology/cup-products-on-group-cohomology.md).
-A good expansion still has statement pages for their properties, associativity, graded commutativity and the
-compatibilities with restriction, corestriction and inflation (Milne, Proposition 1.39, whose proof is a sketch:
-the formulas are checked in degree $0$ and extended by dimension shifting; for corestriction Milne refers to
-Atiyah and Wall 1967, Proposition 9, and for inflation to Weiss 1969, 4-3-9), and definition and statement pages
-for the cup products on Tate cohomology and their properties, each citing the sources below with locators;
-Milne refers to Weiss for the extension to Tate cohomology and prints no proofs for it.
+The [ordinary cup-product characterization](cup-products-in-group-cohomology/cup-products-on-group-cohomology.md) covers existence and uniqueness. Separate pages state [ordinary associativity](ordinary-cup-product-associativity.md) and [ordinary graded commutativity](ordinary-cup-product-graded-commutativity.md). The ordinary compatibility identities for restriction, corestriction, and inflation remain separate steps. Milne, Proposition 1.39(c)–(e), sketches the reduction to degree zero and refers to Atiyah and Wall (1967), Proposition 9, for corestriction and to Weiss (1969), 4-3-9, for inflation.
+
+The Tate steps are the construction and uniqueness of the biadditive pairing in all integer degrees; its naturality, degree-zero normalization, and compatibility with the two connecting homomorphisms (including the second-variable sign and the exactness hypotheses after tensoring); and its associativity, graded commutativity, and compatibility with restriction and corestriction. Milne, Chapter II, §3, p. 80, refers to Weiss (1969), Chapter IV, for the extension. The inflation qualification also remains: ordinary inflation gives the compatibility in positive Tate degrees (Milne, p. 79, footnote 4), while the identity on invariants need not descend in degree zero, as the cyclic group of order four with its subgroup of order two and trivial integer coefficients demonstrates.
 
 ## Depends on
 
@@ -40,10 +35,13 @@ Milne refers to Weiss for the extension to Tate cohomology and prints no proofs 
 
 ## Proof depends on
 
+
 Its proof is that of the sources below, as the Expansion describes.
 
 - [The coinduced embedding splits over the integers](cup-products-in-group-cohomology/coinduced-embedding-splits-over-the-integers.md), for the dimension shifting
 - [Cup products on group cohomology are characterized by their axioms](cup-products-in-group-cohomology/cup-products-on-group-cohomology.md), for the cup products on ordinary cohomology
+- [Ordinary group-cohomology cup products are associative](ordinary-cup-product-associativity.md)
+- [Ordinary group-cohomology cup products are graded commutative](ordinary-cup-product-graded-commutativity.md)
 
 ## Sources
 

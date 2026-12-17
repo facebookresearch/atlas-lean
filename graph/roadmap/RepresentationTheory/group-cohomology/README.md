@@ -25,3 +25,5 @@ Homology, cohomology and Tate cohomology of groups with coefficients in modules,
 - [Uniform exponent for torsion cocycle classes](exists-forall-cocycle-pow-smul-eq-coboun.md)
 - [Cup products in Tate cohomology](cup-products-in-tate-cohomology.md)
 - [Cup products in group cohomology](cup-products-in-group-cohomology/README.md)
+- [Ordinary group-cohomology cup products are associative](ordinary-cup-product-associativity.md)
+- [Ordinary group-cohomology cup products are graded commutative](ordinary-cup-product-graded-commutativity.md)
