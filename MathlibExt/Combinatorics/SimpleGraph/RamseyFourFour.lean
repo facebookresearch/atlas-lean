@@ -23,6 +23,7 @@ import Mathlib.Combinatorics.SimpleGraph.Circulant
 import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 import MathlibExt.Combinatorics.SimpleGraph.RamseyErdosLowerBound
+import MathlibExt.Combinatorics.SimpleGraph.SmallRamseyBounds
 
 /-!
 # The Ramsey number R(4, 4)
@@ -36,64 +37,9 @@ namespace MathlibExt.Combinatorics.SimpleGraph.SmallRamseyNumbersWanted
 
 open _root_.SimpleGraph
 open MathlibExt.Combinatorics.RamseyErdosLowerBound (classicalRamsey_mono exists_classicalRamsey)
+open MathlibExt.Combinatorics.SimpleGraph.SmallRamseyBounds (card_lt_nine cliqueFree_of_sublists)
 
 namespace FourFour
-
-section UpperBound
-
-variable {V : Type*} [Fintype V] {G : SimpleGraph V} {k : ℕ}
-
-/-- All neighbors of a vertex in a triangle-free graph are independent. -/
-private lemma degree_lt_of_no_indepSet [DecidableRel G.Adj]
-    (hG : G.CliqueFree 3) (hI : Gᶜ.CliqueFree k) (v : V) : G.degree v < k := by
-  by_contra! h
-  obtain ⟨s, hs, hcard⟩ := Finset.exists_subset_card_eq (s := G.neighborFinset v) h
-  apply hI s
-  refine ⟨(G.isClique_compl).mpr ((G.isIndepSet_neighborSet_of_triangleFree hG v).mono ?_), hcard⟩
-  simpa only [← G.coe_neighborFinset v] using Finset.coe_subset.mpr hs
-
-omit [Fintype V] in
-/-- On the non-neighbors of `v`, an independent `k`-set would extend to one of size `k+1`. -/
-private lemma nonneighbors {v : V} (hG : G.CliqueFree 3) (hI : Gᶜ.CliqueFree (k + 1)) :
-    let H := G.induce (Gᶜ.neighborSet v)
-    H.CliqueFree 3 ∧ Hᶜ.CliqueFree k := by
-  classical
-  let S := Gᶜ.neighborSet v
-  have he : (G.induce S)ᶜ = Gᶜ.induce S := by
-    ext a b
-    simp [compl_adj, Subtype.ext_iff]
-  refine ⟨(G.cliqueFree_induce_iff S 3).2 hG.cliqueFreeOn, ?_⟩
-  change (G.induce S)ᶜ.CliqueFree k
-  rw [he, cliqueFree_induce_iff]
-  exact fun _ hs hc => hI _ (hc.insert fun b hb => hs hb)
-
-private lemma card_lt_six (hG : G.CliqueFree 3) (hI : Gᶜ.CliqueFree 3) :
-    Fintype.card V < 6 := by
-  classical
-  by_contra! h
-  have ⟨v⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card V)
-  have hd := degree_lt_of_no_indepSet hG hI v
-  have hc := degree_lt_of_no_indepSet hI (by simpa only [compl_compl] using hG) v
-  rw [degree_compl] at hc
-  omega
-
-private lemma card_lt_nine (hG : G.CliqueFree 3) (hI : Gᶜ.CliqueFree 4) :
-    Fintype.card V < 9 := by
-  classical
-  by_contra! h
-  have bounds (v : V) : G.degree v = 3 ∧ Fintype.card V = 9 := by
-    have hd := degree_lt_of_no_indepSet hG hI v
-    obtain ⟨ht, hi⟩ := nonneighbors (v := v) hG hI
-    have hc := card_lt_six ht hi
-    rw [card_neighborSet_eq_degree, degree_compl] at hc
-    omega
-  have ⟨v⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card V)
-  have hsum := G.sum_degrees_eq_twice_card_edges
-  simp only [fun w => (bounds w).1, Finset.sum_const, Finset.card_univ, (bounds v).2,
-    smul_eq_mul] at hsum
-  omega
-
-end UpperBound
 
 /-- The Ramsey property for `(4, 4)` holds at `18`: a vertex of a graph on
 eighteen vertices has at least nine neighbors or at least nine non-neighbors,
@@ -134,22 +80,6 @@ private lemma ramsey_at_eighteen : classicalRamsey 4 4 18 := by
   have hcardT' : Fintype.card ↥(Gᶜ.neighborSet (0 : Fin 18)) < 9 := hcardT
   rw [card_neighborSet_eq_degree, degree_compl, Fintype.card_fin] at hcardT'
   omega
-
-/-- The length-`k` sublists of the vertex list contain an ordering of every `k`-set. -/
-private lemma cliqueFree_of_sublists {n k : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (h : ((List.finRange n).sublistsLen k).all (fun l => !decide (l.Pairwise G.Adj)) = true) :
-    G.CliqueFree k := by
-  intro s hs
-  let l := (List.finRange n).filter (· ∈ s)
-  have hmem (v : Fin n) : v ∈ l ↔ v ∈ s := by simp [l]
-  have he : l.toFinset = s := by ext v; simp [hmem]
-  have hd : l.Nodup := (List.nodup_finRange n).filter _
-  have hl : l ∈ (List.finRange n).sublistsLen k := by
-    refine List.mem_sublistsLen.mpr ⟨List.filter_sublist, ?_⟩
-    rw [← List.toFinset_card_of_nodup hd, he, hs.card_eq]
-  have hc : l.Pairwise G.Adj := hd.imp_of_mem fun ha hb =>
-    hs.isClique ((hmem _).mp ha) ((hmem _).mp hb)
-  simpa [hc] using List.all_eq_true.mp h l hl
 
 /-- The Paley graph on seventeen vertices has no `K_4` and no independent
 `4`-set, so the Ramsey property for `(4, 4)` fails at `17`. The kernel checks

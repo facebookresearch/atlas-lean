@@ -17,6 +17,7 @@ module
 
 public import MathlibExt.Combinatorics.SimpleGraph.Ramsey
 import all MathlibExt.Combinatorics.SimpleGraph.RamseyThreeFive
+import MathlibExt.Combinatorics.SimpleGraph.SmallRamseyBounds
 import Mathlib.Combinatorics.Enumerative.DoubleCounting
 
 /-!
@@ -33,6 +34,8 @@ namespace MathlibExt.Combinatorics.SimpleGraph.SmallRamseyNumbersWanted
 
 open _root_.SimpleGraph Finset
 open MathlibExt.Combinatorics.RamseyErdosLowerBound (classicalRamsey_mono)
+open MathlibExt.Combinatorics.SimpleGraph.SmallRamseyBounds (degree_lt_of_no_indepSet
+  cliqueFree_induce_nonneighbors card_lt_nine cliqueFree_of_sublists)
 
 namespace ThreeSix
 
@@ -61,9 +64,9 @@ private lemma card_union_bound (h3 : G.CliqueFree 3) (h6 : Gᶜ.CliqueFree 6)
     8 ≤ (G.neighborFinset v ∪ G.neighborFinset w).card := by
   classical
   let H := G.induce (Gᶜ.neighborSet v)
-  obtain ⟨hH, hI⟩ := nonneighbors (k := 5) (v := v) h3 h6
+  obtain ⟨hH, hI⟩ := cliqueFree_induce_nonneighbors (k := 5) (v := v) h3 h6
   let w' : Gᶜ.neighborSet v := ⟨w, (compl_adj ..).mpr ⟨hne, hn⟩⟩
-  obtain ⟨hH', hI'⟩ := nonneighbors (k := 4) (v := w') hH hI
+  obtain ⟨hH', hI'⟩ := cliqueFree_induce_nonneighbors (k := 4) (v := w') hH hI
   have hc := card_lt_nine hH' hI'
   let N := G.neighborFinset v ∪ G.neighborFinset w
   let Q := (insert v (insert w N))ᶜ
@@ -90,13 +93,13 @@ private lemma reg5 (h3 : G.CliqueFree 3) (h6 : Gᶜ.CliqueFree 6) (v : V) :
     (G.neighborFinset v).card = 5 := by
   classical
   have bounds (x : V) : 4 ≤ (G.neighborFinset x).card ∧ (G.neighborFinset x).card ≤ 5 := by
-    obtain ⟨ht, hi⟩ := nonneighbors (k := 5) (v := x) h3 h6
+    obtain ⟨ht, hi⟩ := cliqueFree_induce_nonneighbors (k := 5) (v := x) h3 h6
     let H := G.induce (Gᶜ.neighborSet x)
     have h14 : Fintype.card (Gᶜ.neighborSet x) < 14 := by
       by_contra! h
       obtain ⟨y⟩ := Fintype.card_pos_iff.mp (by omega : 0 < Fintype.card (Gᶜ.neighborSet x))
       have hd := degree_lt_of_no_indepSet ht hi y
-      obtain ⟨ht', hi'⟩ := nonneighbors (k := 4) (v := y) ht hi
+      obtain ⟨ht', hi'⟩ := cliqueFree_induce_nonneighbors (k := 4) (v := y) ht hi
       have hh := card_lt_nine ht' hi'
       change Fintype.card (Hᶜ.neighborSet y) < 9 at hh
       rw [card_neighborSet_eq_degree, degree_compl] at hh
