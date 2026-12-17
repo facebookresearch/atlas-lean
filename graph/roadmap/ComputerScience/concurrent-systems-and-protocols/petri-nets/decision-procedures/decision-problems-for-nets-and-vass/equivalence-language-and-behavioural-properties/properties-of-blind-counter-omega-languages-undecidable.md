@@ -13,18 +13,25 @@ For four blind counters, inclusion and equivalence of the accepted ω-languages 
 
 ## Depends on
 
+
 - [Place/transition Petri nets](../../../place-transition-petri-nets.md)
 - [The arithmetical class $\Sigma_n$](../../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [The arithmetical class $\Pi_n$](../../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Blindness for real-time Büchi one-counter automata](blindness-of-buchi-one-counter-automata.md)
 
 ## Proof depends on
 
-None.
+
+- [Alternating shuffle of ω-languages](shuffle-of-omega-languages.md)
+- [A one-blind-counter automaton for a union of two shuffles](one-blind-counter-shuffle-construction.md)
+- [The blind-counter shuffle is universal or analytic-complete](universal-or-analytic-complete-shuffle.md)
 
 ## Expansion
 
-Clause 1 transfers the corresponding $\Pi^1_2$-completeness results for real-time Büchi one-counter automata with zero tests through a computable reduction that simulates a one-counter automaton by a $4$-blind-counter automaton up to a computable coding. For clause 2, the paper builds a real-time Büchi $1$-blind-counter automaton $\mathcal{A}_1$ whose ω-language $L_1$ is $\boldsymbol{\Sigma}^1_1$-complete, reducing the ill-founded linear orders on $\mathbb{N}$. For a given $1$-blind-counter automaton with ω-language $L$, the shuffle $S = \mathrm{Sh}(L_1, \Sigma^\omega) \cup \mathrm{Sh}(\Sigma^\omega, L)$ is again accepted by a $1$-blind-counter automaton; it equals $\Sigma^\omega$ when $L = \Sigma^\omega$ and is $\boldsymbol{\Sigma}^1_1$-complete, hence not Borel, otherwise. Each listed property separates these two cases, so universality of $1$-blind-counter Büchi automata, proved undecidable by Böhm, Göller, Halfon and Hofman, reduces to it. A good expansion links pages for that universality result, for the $\Pi^1_2$-completeness of arithmetical classes of one-counter ω-languages, and for the $\boldsymbol{\Sigma}^1_1$-complete $1$-blind-counter ω-language. A good expansion also links a page for the analytical hierarchy ($\Pi^1_2$, $\Delta^1_1$), which clause 1 uses in its statement.
+Clause 1 requires the $\Pi^1_2$-completeness results for the $\Sigma^0_n$, $\Pi^0_n$, and effective $\Delta^1_1$ index sets of real-time Büchi one-counter automata with zero tests (Theorem 5.3, with $n\ge1$ for the finite arithmetical levels). The hardness transfer in Theorem 5.4 uses a computable translation to real-time Büchi four-blind-counter automata: the translated language is the coded original language together with a fixed effectively open padding language. The simulation, the equivalences for $\Sigma^0_n$ and $\Pi^0_n$ at $n\ge2$ and for effective $\Delta^1_1$, and the $\Pi^1_2$ upper bounds are separate proof obligations. The statement also requires the analytical hierarchy notions $\Pi^1_2$ for index sets of natural numbers and effective $\Delta^1_1$ for languages of infinite words.
+
+For clause 2, the linked shuffle results give the effective construction of $S=\operatorname{Sh}(L_1,\Sigma^\omega)\cup\operatorname{Sh}(\Sigma^\omega,L)$ and show, conditional on the analytic-complete witness, that $S$ is universal when $L$ is universal and analytic-complete otherwise. The witness itself requires the construction of $\mathcal A_1$ and the reduction from ill-founded linear orders on $\mathbb N$ in Section 8. Universality for real-time Büchi one-blind-counter automata requires the undecidability result of Böhm, Göller, Halfon, and Hofman, cited in the proof of Theorem 8.9; the universality result for counters with zero tests is not a substitute. To finish the reduction, the universal and non-Borel outcomes must be separated for Borelness and each specified Borel class, effective $\Delta^1_1$ and each specified finite arithmetical class, regularity, deterministic Petri-net and deterministic Turing-machine recognition, complement recognition by Petri nets and by Turing machines, unambiguous Petri-net recognition, and maximal ambiguity for Petri nets and for Turing machines (Theorems 8.9, 8.10, 8.12, and 9.4).
 
 ## Sources
 
