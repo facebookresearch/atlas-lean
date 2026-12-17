@@ -121,7 +121,7 @@ theorem star_relation_right (n : ℕ) (hn : 6 ≤ n) :
 
 /-- Let $n \ge 6$ and let $d_y$ and $d_z$ be integers with $|d_y| \le 2n$. If
 $n d_y + (2n+1) d_z = 0$, then $d_y = d_z = 0$. -/
-theorem difference_zero (n dy dz : ℤ) (hn : 6 ≤ n)
+private theorem difference_zero (n dy dz : ℤ) (hn : 6 ≤ n)
     (hy0 : -(2 * n) ≤ dy) (hy1 : dy ≤ 2 * n)
     (he : n * dy + (2 * n + 1) * dz = 0) : dy = 0 ∧ dz = 0 := by
   have hd : n ∣ dz := by
@@ -141,7 +141,7 @@ theorem difference_zero (n dy dz : ℤ) (hn : 6 ≤ n)
 
 /-- Let $n \ge 6$ and let $d_y \le 2n$ and $d_z \le 3n$ be integers. If
 $n d_y + (2n+1) d_z = 6n(n-1)+1$, then $d_y = 2n - 10$ and $d_z = 2n + 1$. -/
-theorem difference_one (n dy dz : ℤ) (hn : 6 ≤ n)
+private theorem difference_one (n dy dz : ℤ) (hn : 6 ≤ n)
     (hy1 : dy ≤ 2 * n) (hz1 : dz ≤ 3 * n)
     (he : n * dy + (2 * n + 1) * dz = 6 * n * (n - 1) + 1) :
     dy = 2 * n - 10 ∧ dz = 2 * n + 1 := by
@@ -167,7 +167,7 @@ theorem difference_one (n dy dz : ℤ) (hn : 6 ≤ n)
 /-- Let $n \ge 6$ and let $d_y$ and $d_z$ be integers with $|d_y| \le 2n$ and $|d_z| \le 3n$.
 If $6n(n-1)+1$ divides $n d_y + (2n+1) d_z$, then $(d_y, d_z)$ is $(0, 0)$, $(2n-10, 2n+1)$ or
 $(-(2n-10), -(2n+1))$. -/
-theorem difference_classification (n dy dz : ℤ) (hn : 6 ≤ n)
+private theorem difference_classification (n dy dz : ℤ) (hn : 6 ≤ n)
     (hy0 : -(2 * n) ≤ dy) (hy1 : dy ≤ 2 * n)
     (hz0 : -(3 * n) ≤ dz) (hz1 : dz ≤ 3 * n)
     (hd : 6 * n * (n - 1) + 1 ∣ n * dy + (2 * n + 1) * dz) :
@@ -207,10 +207,10 @@ theorem difference_classification (n dy dz : ℤ) (hn : 6 ≤ n)
       nlinarith [ht])
     omega
 
-/-- **Index type of the canonical pairs.** For a natural number $n$, the disjoint union of four
-rectangles that `canonicalPair n` sends to the pairs $(y, z)$ with $y < 2n+1$, $z < 3n+1$, and
-$y < 2n - 10$ or $z < 2n + 1$ (`canonicalPair_bounds`, `exists_canonical`). For $n \ge 6$ it has
-$S_n$ elements (`canonical_card`). -/
+/-- **Index type of the canonical pairs.** For a natural number $n$, a disjoint union of four
+rectangles. For $n \ge 6$, `canonicalPair n` sends it onto the pairs $(y, z)$ with $y < 2n+1$,
+$z < 3n+1$, and $y < 2n - 10$ or $z < 2n + 1$ (`canonicalPair_bounds`, `exists_canonical`), and
+it has $S_n$ elements (`canonical_card`). -/
 abbrev Canonical (n : ℕ) :=
   (Fin (2 * n + 1) × Fin (n + 1)) ⊕
     (Fin (2 * n - 10) × Fin n) ⊕ (Fin 11 × Fin n) ⊕ (Fin (2 * n - 10) × Fin n)
@@ -258,12 +258,12 @@ theorem canonicalPair_injective (n : ℕ) :
 
 /-- The residue of $n y + (2n + 1) z$ modulo $S_n$ for the canonical pair $(y, z)$ of an element
 of `Canonical n`. -/
-def canonicalResidue (n : ℕ) (p : Canonical n) : ℕ :=
+private def canonicalResidue (n : ℕ) (p : Canonical n) : ℕ :=
   (n * (canonicalPair n p).1 + (2 * n + 1) * (canonicalPair n p).2) % star n
 
 /-- For $n \ge 6$, distinct canonical pairs $(y, z)$ give distinct residues of
 $n y + (2n + 1) z$ modulo $S_n$. -/
-theorem canonicalResidue_injective (n : ℕ) (hn : 6 ≤ n) :
+private theorem canonicalResidue_injective (n : ℕ) (hn : 6 ≤ n) :
     Function.Injective (canonicalResidue n) := by
   intro p q heq
   have hp := canonicalPair_bounds n hn p
@@ -352,8 +352,8 @@ theorem weightResidue_bijective (n : ℕ) (hn : 6 ≤ n) :
 
 /-- **Gap to the second pair.** For natural numbers $n$, $y$ and $z$, the number $n + 1$ if
 $n \le z$, the number $4n + 3$ if $z < n$ and $y < 11$, and $3n + 2$ otherwise: the number of
-copies of $S_n$ by which the weight of `secondPairOf n (y, z)` exceeds that of $(y, z)$
-(`secondPairOf_weight`). -/
+copies of $S_n$ by which, for $n \ge 6$, the weight of `secondPairOf n (y, z)` exceeds that of
+$(y, z)$ (`secondPairOf_weight`). -/
 def secondGap (n y z : ℕ) : ℕ :=
   if n ≤ z then n + 1 else if y < 11 then 4 * n + 3 else 3 * n + 2
 
