@@ -130,19 +130,6 @@ private theorem uncovered_sound {s f : Mask} (h : uncovered s f = true) :
     Bool.eq_false_iff.mpr (fun e => hdiff (Bool.or_eq_true_iff.mpr (.inl e))),
     Bool.eq_false_iff.mpr (fun e => hdiff (Bool.or_eq_true_iff.mpr (.inr e)))⟩
 
-private def bit (i : Slot) : Mask := (1 : Mask) <<< i.val
-
-private theorem bit_at (i j : Slot) : (bit i).getLsbD j = decide (j = i) := by
-  change ((1#16) <<< i.val).getLsbD j = decide (j = i)
-  rw [BitVec.getLsbD_shiftLeft, BitVec.getLsbD_one]
-  simp only [j.isLt, decide_true, Bool.true_and, Fin.ext_iff]
-  by_cases h : j.val = i.val
-  · simp [h]
-  · by_cases h' : j.val < i.val
-    · simp [h, h']
-    · have hsub : j.val - i.val ≠ 0 := by omega
-      simp [h, h', hsub]
-
 -- The twelve cells of the Thick Cross.
 private def crossSlots : List Slot :=
   (List.finRange 16).filter fun i => !cornerMask.getLsbD i
@@ -152,7 +139,7 @@ private def check (slots : List Slot) (budget : ℕ) (s : Mask) : Bool :=
   match slots with
   | [] => good s
   | i :: rest => check rest budget s &&
-    (if 1 ≤ budget then check rest (budget - 1) (s ||| bit i) else true)
+    (if 1 ≤ budget then check rest (budget - 1) (s ||| BitVec.twoPow 16 i.val) else true)
 
 -- The kernel reduces the Boolean search over all sets of at most two tokens in the Thick Cross.
 private theorem check_crossSlots : check crossSlots 2 cornerMask = true := by decide +kernel
@@ -177,11 +164,12 @@ private theorem check_sound {slots : List Slot} {T : Finset Slot} (hT : T ⊆ sl
       have hb' : (T.erase x).card ≤ b - 1 := by omega
       obtain ⟨u, hu, hbits⟩ := ih hsub hb' (by simpa only [ite_eq_left hxB] using h.2)
       refine ⟨u, hu, fun i => ?_⟩
-      rw [hbits i, BitVec.getLsbD_or, bit_at, Bool.or_assoc]
+      rw [hbits i, BitVec.getLsbD_or, BitVec.getLsbD_twoPow, Bool.or_assoc]
       by_cases hi : i = x
       · subst i
         simp [hx]
-      · simp [hi, Finset.mem_erase]
+      · have hval : x.val ≠ i.val := fun h => hi (Fin.ext h.symm)
+        simp [hi, hval, Finset.mem_erase]
     · have hsub : T ⊆ rest.toFinset := by
         intro i hi
         have hne : i ≠ x := fun e => hx (e ▸ hi)
