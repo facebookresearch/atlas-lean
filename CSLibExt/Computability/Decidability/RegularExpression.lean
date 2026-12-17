@@ -139,9 +139,6 @@ theorem regexAt_of_star {i : ℕ} (h : e.node k = .star i) :
 
 end NodeCases
 
-theorem node_of_le {e : EncodedRegex α} {k : ℕ} (hk : e.nodes.length ≤ k) : e.node k = .zero :=
-  List.getD_eq_default _ _ hk
-
 theorem node_append {l m : List (RegexNode α)} {k : ℕ} (hk : k < l.length) :
     (⟨l ++ m⟩ : EncodedRegex α).node k = (⟨l⟩ : EncodedRegex α).node k :=
   List.getD_append _ _ _ _ hk
@@ -523,7 +520,7 @@ theorem infiniteB_iff {e : EncodedRegex α} : e.infiniteB = true ↔ e.toRegex.m
   rcases Nat.lt_or_ge (e.nodes.length - 1) e.nodes.length with hk | hk
   · simp only [hk, ↓reduceIte]
   · have hk' : ¬ e.nodes.length - 1 < e.nodes.length := by omega
-    simp only [hk', ↓reduceIte, regexAt_of_zero (node_of_le hk)]
+    simp only [hk', ↓reduceIte, regexAt_of_zero (List.getD_eq_default _ _ hk)]
 
 /-! ## The grammar of an encoded regular expression -/
 
@@ -602,7 +599,7 @@ theorem mem_rules_iff {e : EncodedRegex α} {k : ℕ} {x : ℕ × List (ℕ ⊕ 
   · intro hx
     refine ⟨⟨k, ?_, hx⟩, fst_of_mem_nodeRules hx⟩
     by_contra hk
-    rw [node_of_le (not_lt.1 hk)] at hx
+    rw [EncodedRegex.node, List.getD_eq_default _ _ (not_lt.1 hk)] at hx
     simp [nodeRules] at hx
 
 /-- **Language of a sentential form.** For an encoded regular expression $e$, the language of a

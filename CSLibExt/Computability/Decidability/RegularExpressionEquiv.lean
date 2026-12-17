@@ -236,7 +236,7 @@ theorem numThompsonStates_eq (e : EncodedRegex α) :
   rcases Nat.lt_or_ge (e.nodes.length - 1) e.nodes.length with hk | hk
   · simp only [hk, ↓reduceIte]
   · have hk' : ¬ e.nodes.length - 1 < e.nodes.length := by omega
-    simp only [hk', ↓reduceIte, regexAt_of_zero (node_of_le hk)]
+    simp only [hk', ↓reduceIte, regexAt_of_zero (List.getD_eq_default _ _ hk)]
 
 /-- **Search bound for equivalence.** For encoded regular expressions $e_1$ and $e_2$, the search
 bound is $2^{m + n}$, where $m$ and $n$ are the numbers of Thompson states of $e_1$ and $e_2$, each

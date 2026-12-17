@@ -55,8 +55,8 @@ genome by comparing its `k`-mers with those of high-accuracy reads of the same i
 * `qualityValue_eq_coe_iff`: `QV = q` exactly when `E = 10 ^ (-q / 10)`; so QV `30` is accuracy
   `99.9%` and QV `40` is accuracy `99.99%` (`qualityValue_eq_thirty_iff`,
   `qualityValue_eq_forty_iff`).
-* `reliableThreshold_spec`, `kmerHistogram_le_of_lt_reliableThreshold`: `x*` is a multiplicity at
-  which the histogram rises, and the first one.
+* `kmerHistogram_le_of_lt_reliableThreshold`: `x*` is the first multiplicity at which the
+  histogram rises.
 * `reliableKmers_nonempty`, `completeness_mem_Icc`, `completeness_eq_one_iff`: some read `k`-mer
   is reliable, so the completeness is a fraction in `[0, 1]`, equal to `1` exactly when every
   reliable read `k`-mer occurs in the assembly.
@@ -330,15 +330,6 @@ theorem qualityValue_eq_forty_iff (k : ℕ) (asm reads : Multiset (List α)) :
 theorem kmerHistogram_zero (k : ℕ) (reads : Multiset (List α)) : kmerHistogram k reads 0 = 0 := by
   simp [kmerHistogram, Multiset.count_eq_zero]
 
-/-- `x*` is a multiplicity `x ≥ 2` at which the histogram has positive slope:
-`h (x* - 1) < h x*`. -/
-theorem reliableThreshold_spec (k : ℕ) (reads : Multiset (List α))
-    (h : HasReliableThreshold k reads) :
-    2 ≤ reliableThreshold k reads h ∧
-      kmerHistogram k reads (reliableThreshold k reads h - 1) <
-        kmerHistogram k reads (reliableThreshold k reads h) :=
-  Nat.find_spec h
-
 /-- `x*` is the first such multiplicity: the histogram does not rise at any `2 ≤ x < x*`. -/
 theorem kmerHistogram_le_of_lt_reliableThreshold (k : ℕ) (reads : Multiset (List α))
     (h : HasReliableThreshold k reads) {x : ℕ} (hx : 2 ≤ x)
@@ -351,7 +342,7 @@ theorem kmerHistogram_le_of_lt_reliableThreshold (k : ℕ) (reads : Multiset (Li
 theorem reliableKmers_nonempty (k : ℕ) (reads : Multiset (List α))
     (h : HasReliableThreshold k reads) :
     (reliableKmers k reads (reliableThreshold k reads h)).Nonempty := by
-  obtain ⟨-, hrise⟩ := reliableThreshold_spec k reads h
+  obtain ⟨-, hrise⟩ := Nat.find_spec h
   obtain ⟨w, hw⟩ := Finset.card_pos.mp (lt_of_le_of_lt (Nat.zero_le _) hrise)
   rw [Finset.mem_filter] at hw
   exact ⟨w, Finset.mem_filter.mpr ⟨hw.1, hw.2.ge⟩⟩

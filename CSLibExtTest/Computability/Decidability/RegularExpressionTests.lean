@@ -66,7 +66,7 @@ example (r : RegularExpression Bool) : (flatten r).toRegex = r := toRegex_flatte
 
 /-- The empty encoding denotes `0`. -/
 example : (⟨[]⟩ : EncodedRegex Bool).toRegex = 0 :=
-  regexAt_of_zero (node_of_le (Nat.zero_le _))
+  regexAt_of_zero (List.getD_eq_default _ _ (Nat.zero_le _))
 
 example : endsTrue.isEmptyB = false := by decide +kernel
 /-- `0 true`: empty. -/
