@@ -44,7 +44,7 @@ so the source's isolated complexes (which do not affect the dynamics) are not re
 network, its reaction vectors, stoichiometric subspace, complexes, reaction relation, weak
 reversibility and mass-action field are the shared definitions of
 `MathlibExt.Dynamics.PolynomialNetworks.RealExponent`, also used by Boros's existence theorem in
-`WantedExt.Biology.Biophysics.WeaklyReversiblePositiveSteadyStateWanted`.
+`Domains.Biology.Biophysics.WeaklyReversiblePositiveSteadyState`.
 
 Sources: M. Gopalkrishnan, E. Miller, A. Shiu, "A geometric approach to the global attractor
 conjecture", SIAM J. Appl. Dyn. Syst. 13 (2014) 758–797, Section 3, Definitions 4.1–4.2,
