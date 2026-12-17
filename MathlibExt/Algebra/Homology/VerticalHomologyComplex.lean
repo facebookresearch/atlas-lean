@@ -6,6 +6,10 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Authors: @toskua, Avocado
+-/
+
 
 module
 
@@ -13,12 +17,15 @@ public import Mathlib.Algebra.Homology.HomologicalBicomplex
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-!
-# Vertical homology complexes
+# Complexes formed by vertical bicomplex homology
 
-This file packages the vertical homology objects of a bicomplex, in one fixed
-vertical degree, as a horizontal homological complex. The shape-generic API is
-provided by declarations ending in `OfShapes`. The original first-quadrant
-API is retained as a thin specialization to `ℕ`-indexed chain bicomplexes.
+For a category with zero morphisms and chosen homology, take a
+bicomplex of shapes `c₁,c₂` on independent index types. Fixing vertical
+degree `q`, its column homology objects form a horizontal `c₁`-shaped
+complex. The differential is the homology map of the horizontal column
+map, and bicomplex maps induce componentwise homology maps.
+First-quadrant chain bicomplexes specialize
+this construction to a nonnegative horizontal chain complex.
 -/
 
 @[expose] public section
@@ -43,20 +50,27 @@ variable {I₁ : Type u₁} {I₂ : Type u₂}
 
 variable (B : HomologicalComplex₂ C c₁ c₂)
 
-/-- The horizontal homological complex of vertical homology objects in fixed
-vertical degree `q`. -/
+/-- Let `C` be a category with zero morphisms and chosen homology,
+and `B` a bicomplex of independent shapes `c₁,c₂` on index types
+`I₁,I₂`. For fixed vertical `q : I₂`, the column homology objects
+`H_q(B_p)` form a horizontal homological complex of shape `c₁`. -/
 noncomputable def verticalHomologyComplexOfShapes
     (q : I₂) : HomologicalComplex C c₁ :=
   ((HomologicalComplex.homologyFunctor C c₂ q).mapHomologicalComplex c₁).obj B
 
-/-- Objects of the vertical-homology complex are row homology objects. -/
+/-- Let `C` be a category with zero morphisms and chosen homology,
+and `B` a bicomplex of independent shapes `c₁,c₂` on index types
+`I₁,I₂`. The degree-`p` object of the fixed-`q` vertical-homology
+complex is `H_q(B_p)`. -/
 @[simp]
 theorem verticalHomologyComplexOfShapes_X (p : I₁) (q : I₂) :
     (B.verticalHomologyComplexOfShapes q).X p = (B.X p).homology q :=
   rfl
 
-/-- Differentials of the vertical-homology complex are the induced homology
-maps of the horizontal bicomplex maps. -/
+/-- Let `C` be a category with zero morphisms and chosen homology,
+and `B` a bicomplex of independent shapes `c₁,c₂` on index types
+`I₁,I₂`. The horizontal differential from `p` to `p′` in fixed
+vertical degree `q` is `H_q(B.d(p,p′))`. -/
 @[simp]
 theorem verticalHomologyComplexOfShapes_d (p p' : I₁) (q : I₂) :
     (B.verticalHomologyComplexOfShapes q).d p p' =
@@ -65,13 +79,18 @@ theorem verticalHomologyComplexOfShapes_d (p p' : I₁) (q : I₂) :
 
 variable {K L M : HomologicalComplex₂ C c₁ c₂}
 
-/-- The map between vertical-homology complexes induced by a bicomplex map. -/
+/-- Let `C` have zero morphisms and chosen homology, and
+`f : K → L` be a map of bicomplexes of independent shapes `c₁,c₂`.
+For `q : I₂`, vertical column homology gives a map between their horizontal
+vertical-homology complexes. -/
 noncomputable def verticalHomologyComplexMapOfShapes (f : K ⟶ L) (q : I₂) :
     K.verticalHomologyComplexOfShapes q ⟶
       L.verticalHomologyComplexOfShapes q :=
   ((HomologicalComplex.homologyFunctor C c₂ q).mapHomologicalComplex c₁).map f
 
-/-- Components of the induced map between vertical-homology complexes. -/
+/-- Let `C` have zero morphisms and chosen homology and
+`f : K → L` be a bicomplex map of shapes `c₁,c₂`. The degree-`p`
+component in fixed vertical degree `q` is `H_q(f_p)`. -/
 @[simp]
 theorem verticalHomologyComplexMapOfShapes_f
     (f : K ⟶ L) (p : I₁) (q : I₂) :
@@ -97,13 +116,15 @@ theorem verticalHomologyComplexMapOfShapes_comp
 
 end OfShapes
 
-/-!
-## ## Original first-quadrant API
+/-- First-quadrant specialization of the general vertical-homology construction.
 
-These declarations preserve the two-universe public signatures of the
-original `ℕ × ℕ` API. They forward definitionally to the shape-generic
-implementation above
--/
+The same category-with-homology hypothesis suffices; all computation and map laws are the
+canonical `verticalHomologyComplexOfShapes` family. -/
+noncomputable abbrev verticalHomologyComplex
+    {C : Type u} [Category.{v} C] [HasZeroMorphisms C] [CategoryWithHomology C]
+    (B : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
+    (q : ℕ) : ChainComplex C ℕ :=
+  B.verticalHomologyComplexOfShapes q
 
 section FirstQuadrant
 
@@ -111,11 +132,6 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 variable (B : HomologicalComplex₂ C (ComplexShape.down ℕ)
   (ComplexShape.down ℕ))
-
-/-- The horizontal chain complex of vertical homology objects in fixed
-vertical degree `q`. -/
-noncomputable def verticalHomologyComplex (q : ℕ) : ChainComplex C ℕ :=
-  B.verticalHomologyComplexOfShapes q
 
 /-- Objects of the vertical-homology complex are row homology objects. -/
 @[simp]

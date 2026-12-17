@@ -14,6 +14,7 @@ public import Mathlib.GroupTheory.Exponent
 public import Mathlib.GroupTheory.Rank
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.Combinatorics.Additive.DistinctLinkGraph
+public import MathlibExt.Combinatorics.Additive.LargeSumFreeSets
 public import MathlibExt.Combinatorics.Additive.MaximalDistinctSumFreeSets
 public import MathlibExt.Combinatorics.SimpleGraph.MaximalIndependentSets
 public import MathlibExt.GroupTheory.FiniteAbelian.SubgroupCount
@@ -24,8 +25,8 @@ public import MathlibExt.GroupTheory.FiniteAbelian.SubgroupCount
 Statements from Nathanaël Hassler and Andrew Treglown, *Notes on Sum-Free Sets in Abelian
 Groups*, INTEGERS 26 (2026), Article A97 (arXiv:2506.17401; definitions taken from the arXiv
 TeX source): counts of maximal (distinct) sum-free sets, the container and structure lemmas
-the paper quotes, subgroup-counting lemmas, and the quoted bounds on the number of maximal
-independent sets in graphs.
+the paper quotes, and subgroup-counting lemmas. The quoted bounds on the number of maximal
+independent sets in graphs are in `MathlibExt.Combinatorics.SimpleGraph.MaximalIndependentSets`.
 
 A *Schur triple* is `x + y = z`; it is *distinct* when `x, y, z` are pairwise distinct. The
 paper's decompositions `G = ℤ_{2^{α₁}} ⊕ … ⊕ K` are written as explicit products.
@@ -117,53 +118,6 @@ public theorem_wanted exists_distinct_sumFree_containers (δ : ℝ) (hδ : 0 < �
         (𝓕.ncard : ℝ) ≤ (2 : ℝ) ^ (δ * Fintype.card G) ∧
         ∀ F ∈ 𝓕, ∃ A B : Set G, F = A ∪ B ∧ IsSumFreeSet A ∧
           (B.ncard : ℝ) ≤ δ * Fintype.card G
-
-/-- **Green–Ruzsa structure lemma.** Let $G$ be a finite abelian group of type $\mathrm{I}(p)$ and
-let $k$ be a natural number with $p = 3k + 2$. If $A \subseteq G$ is sum-free and
-$|A| > \left(\frac{1}{3} + \frac{1}{3(p + 1)}\right)|G|$, then there is a group homomorphism
-$\psi : G \to \mathbb{Z}_p$ with $\psi(a) \in \{k + 1, \dots, 2k + 1\}$ for every $a \in A$,
-where $\mathbb{Z}_p$ is identified with $\{0, 1, \dots, p - 1\}$.
-
-Source: Nathanaël Hassler and Andrew Treglown, *Notes on Sum-Free Sets in Abelian Groups*,
-INTEGERS 26 (2026), Article A97, Lemma 2 (`integers-2026-A97-lem-2`). -/
-public theorem_wanted exists_addMonoidHom_zmod_of_large_sumFree {G : Type*} [AddCommGroup G]
-    [Fintype G] {p k : ℕ} (hG : IsTypeOneGroup G p) (hpk : p = 3 * k + 2) {A : Set G}
-    (hA : IsSumFreeSet A)
-    (hcard : ((1 : ℝ) / 3 + 1 / (3 * (p + 1))) * Fintype.card G < A.ncard) :
-    ∃ ψ : G →+ ZMod p, ∀ a ∈ A, (ψ a).val ∈ Finset.Icc (k + 1) (2 * k + 1)
-
-/-- **Ranks of the index-two subgroups of a finite abelian 2-group.** Let $r_1, r_2$ be natural
-numbers with $r = r_1 + r_2 \ge 1$, let $\alpha_1, \dots, \alpha_{r_1} \ge 2$, and let
-$G = \mathbb{Z}_{2^{\alpha_1}} \oplus \dots \oplus \mathbb{Z}_{2^{\alpha_{r_1}}} \oplus
-\mathbb{Z}_2^{r_2}$. Then exactly $2^{r_1} - 1$ subgroups of $G$ of index $2$ have rank $r$,
-and exactly $2^r - 2^{r_1}$ subgroups of $G$ of index $2$ have rank $r - 1$, where the rank
-of a group is the minimal number of its generators.
-
-Source: Nathanaël Hassler and Andrew Treglown, *Notes on Sum-Free Sets in Abelian Groups*,
-INTEGERS 26 (2026), Article A97, Lemma 4 (`integers-2026-A97-lem-4`). -/
-public theorem_wanted ncard_index_two_addSubgroup_rank (r₁ r₂ : ℕ) (hr : 1 ≤ r₁ + r₂)
-    (α : Fin r₁ → ℕ) (hα : ∀ i, 2 ≤ α i) :
-    {H : AddSubgroup (((i : Fin r₁) → ZMod (2 ^ α i)) × (Fin r₂ → ZMod 2)) |
-        H.index = 2 ∧ AddGroup.rank H = r₁ + r₂}.ncard = 2 ^ r₁ - 1 ∧
-      {H : AddSubgroup (((i : Fin r₁) → ZMod (2 ^ α i)) × (Fin r₂ → ZMod 2)) |
-        H.index = 2 ∧ AddGroup.rank H = r₁ + r₂ - 1}.ncard = 2 ^ (r₁ + r₂) - 2 ^ r₁
-
-/-- **Almost triangle-free bound.** Let $\Gamma$ be a finite graph, let $T$ be a set of vertices
-of $\Gamma$, let $n \ge 1$ and $D \ge 1$ be integers, and let $k$ be a real number. Suppose
-that the graph $\Gamma'$ obtained from $\Gamma$ by deleting $T$ is triangle-free, has $n$
-vertices and has at least $n/2 + k$ edges, and that $\Gamma$ has maximum degree
-$\Delta(\Gamma) \le D$. Then the number $\mathrm{mis}(\Gamma)$ of maximal independent sets of
-$\Gamma$ satisfies $\mathrm{mis}(\Gamma) \le 2^{n/2 - k/(100D^2) + 2|T|}$.
-
-Source: Nathanaël Hassler and Andrew Treglown, *Notes on Sum-Free Sets in Abelian Groups*,
-INTEGERS 26 (2026), Article A97, Lemma 6 (`integers-2026-A97-lem-6`). -/
-public theorem_wanted maxIndepSetCount_le_of_almost_triangleFree {V : Type*} [Fintype V]
-    (Γ : SimpleGraph V) [DecidableRel Γ.Adj] (T : Finset V) {n D : ℕ} (hn : 1 ≤ n)
-    (hD : 1 ≤ D) (k : ℝ)
-    (htri : ∀ a b c : V, a ∉ T → b ∉ T → c ∉ T → ¬(Γ.Adj a b ∧ Γ.Adj b c ∧ Γ.Adj a c))
-    (hΔ : Γ.maxDegree ≤ D) (hv : Fintype.card V - T.card = n)
-    (he : (n : ℝ) / 2 + k ≤ {e ∈ Γ.edgeSet | ∀ v ∈ e, v ∉ T}.ncard) :
-    (maxIndepSetCount Γ : ℝ) ≤ (2 : ℝ) ^ ((n : ℝ) / 2 - k / (100 * (D : ℝ) ^ 2) + 2 * T.card)
 
 /-- **Random sum-free sets.** For a finite abelian group $G$ let $\mu(G)$ be the size of a
 largest sum-free subset of $G$. Let $(G_n)_{n \ge 0}$ be finite abelian groups with

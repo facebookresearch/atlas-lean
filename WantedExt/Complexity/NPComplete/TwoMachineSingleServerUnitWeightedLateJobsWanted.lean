@@ -23,17 +23,13 @@ single-machine problem).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedLateJobsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedLateJobs
-
-open TwoMachineSingleServerUnitWeightedTardiness
-  (TwoMachineSingleServerUnitInstance IsSingleServerSchedule)
 
 /-!
 # TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, weighted number of late jobs
@@ -71,37 +67,25 @@ Encoding: the instance is decoded from a bitstring with the repository's canonic
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and bitstrings decoding to malformed
 instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in `MetaMathlibExt.ComplexityTheory.NP`, plus a
-polynomial-time many-one reduction from every language in `NP` (`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some schedule on two machines with a single server and unit processing times has total weight of
-late jobs at most `K`: the sum of `w_j` over the jobs with `C_j = t j + s_j + 1 > d_j` is at most
-`K`. -/
-def TwoMachineSingleServerUnitWeightedLateJobsFeasible
-    (i : TwoMachineSingleServerUnitInstance) : Prop :=
-  ∃ μ : Fin i.1.length → Fin 2, ∃ t : Fin i.1.length → ℕ,
-    IsSingleServerSchedule 2 (fun j => (i.1.get j).1) (fun _ => 1) μ t ∧
-      (∑ j ∈ Finset.univ.filter (fun j => (i.1.get j).2.2 < t j + (i.1.get j).1 + 1),
-        (i.1.get j).2.1) ≤ i.2
-
-open Classical in
-/-- `P2;S1|p_i=1|Σw_iU_i` as a decision problem over bitstrings. -/
-noncomputable def twoMachineSingleServerUnitWeightedLateJobsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoMachineSingleServerUnitInstance) x with
-  | some i => decide (TwoMachineSingleServerUnitWeightedLateJobsFeasible i)
-  | none => false
-
 /-- **TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, weighted number of late
-jobs (`P2;S1|p_i=1|Σw_iU_i`) is NP-complete.** Source: Hall, Potts and Sriskandarajah (2000), as
-recorded in the Brucker-Knust classification. -/
-public theorem_wanted twoMachineSingleServerUnitWeightedLateJobs_npComplete :
-    twoMachineSingleServerUnitWeightedLateJobsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoMachineSingleServerUnitWeightedLateJobsDec
+jobs (`P2;S1|p_i=1|Σw_iU_i`) belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted twoMachineSingleServerUnitWeightedLateJobs_mem_NP :
+    twoMachineSingleServerUnitWeightedLateJobsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO PARALLEL MACHINES WITH A SINGLE SERVER, unit processing times, weighted
+number of late jobs (`P2;S1|p_i=1|Σw_iU_i`).** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Hall, Potts and Sriskandarajah (2000), as recorded in the
+Brucker-Knust classification. -/
+public theorem_wanted satDec_polyManyOneRed_twoMachineSingleServerUnitWeightedLateJobs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoMachineSingleServerUnitWeightedLateJobsDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoMachineSingleServerUnitWeightedLateJobs

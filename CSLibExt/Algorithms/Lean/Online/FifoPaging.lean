@@ -159,12 +159,7 @@ theorem policyMisses_le (step : List α → α → List α) {k : ℕ} (hk : 1 �
   · rw [hσ]; simp [policyMisses]
   · have h := policyMisses_le_tail step hk hphase _ (es.map CacheEvent.request) (le_refl _) c c0
       cf es hes hnd hck rfl hσ
-    have : misses es.tail ≤ misses es := by
-      cases es with
-      | nil => exact le_refl _
-      | cons e es =>
-          simp only [List.tail_cons, misses, List.countP_cons]
-          omega
+    have : misses es.tail ≤ misses es := (List.tail_sublist es).countP_le
     have := Nat.mul_le_mul_left k this
     omega
 
@@ -194,12 +189,8 @@ theorem fifoStep_legal {k : ℕ} {c : List α} (hnd : c.Nodup) (hck : c.length �
   unfold fifoStep
   split_ifs with hp hlt
   · exact ⟨hnd, hck⟩
-  · refine ⟨List.nodup_append.2 ⟨hnd, List.nodup_singleton p, ?_⟩, by simp; omega⟩
-    simp only [List.mem_singleton]
-    rintro a ha b rfl rfl
-    exact hp ha
-  · have hnd' : (c ++ [p]).Nodup := List.nodup_append.2 ⟨hnd, List.nodup_singleton p, by
-      simp only [List.mem_singleton]; rintro a ha b rfl rfl; exact hp ha⟩
+  · exact ⟨List.concat_eq_append ▸ hnd.concat hp, by simp; omega⟩
+  · have hnd' : (c ++ [p]).Nodup := List.concat_eq_append ▸ hnd.concat hp
     exact ⟨hnd'.sublist (List.tail_sublist _), by simp; omega⟩
 
 omit [DecidableEq α] in
@@ -247,8 +238,7 @@ theorem fifoMisses_phase (k : ℕ) : ∀ (seen c L σ : List α), L <:+ c → L.
           simp only [hpc, ↓reduceIte, Nat.zero_add, hstep]
           exact fifoMisses_phase k seen' c L rest hsuf hL (fun x hx => hsub x (hLs x hx)) hnd' hk'
         · have hpL : p ∉ L := fun h => hpc (hsuf.subset h)
-          have hL' : (L ++ [p]).Nodup := List.nodup_append.2 ⟨hL, List.nodup_singleton p, by
-            simp only [List.mem_singleton]; rintro a ha b rfl rfl; exact hpL ha⟩
+          have hL' : (L ++ [p]).Nodup := List.concat_eq_append ▸ hL.concat hpL
           have hLs' : ∀ x ∈ L ++ [p], x ∈ seen' := by
             intro x hx
             rcases List.mem_append.1 hx with hx | hx
@@ -321,6 +311,16 @@ theorem fifoPager_misses {k : ℕ} :
       simp only [OnlinePager.misses, policyMisses]
       rw [fifoPager_misses _ σ]
       rfl
+
+/-- **Belady's anomaly for FIFO.** From an empty cache, FIFO incurs nine faults with three
+frames but ten faults with four frames on the request sequence
+`1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5`. Thus adding a frame can increase the number of faults.
+This is the example of Belady, Nelson, and Shedler (1969), as presented in Arpaci-Dusseau
+and Arpaci-Dusseau, *Operating Systems: Three Easy Pieces*, “Beyond Physical Memory: Policies.” -/
+theorem fifo_belady_anomaly :
+    let requests : List ℕ := [1, 2, 3, 4, 1, 2, 5, 1, 2, 3, 4, 5]
+    policyMisses (fifoStep 3) [] requests = 9 ∧ policyMisses (fifoStep 4) [] requests = 10 := by
+  decide
 
 /-- **FIFO is `k`-competitive** (Sleator and Tarjan). Let $k \ge 1$, and let $\tau$ be a legal
 trace of the caching system with capacity $k$ that starts from a cache $c_0$ of at most $k$

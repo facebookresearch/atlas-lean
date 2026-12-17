@@ -16,7 +16,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -41,9 +41,9 @@ open UpperHalfPlane
 namespace ModularCurve
 
 /-- Pointwise realization of a Laurent series as a quotient of two modular
-forms of the same weight for `Γ₀ N`: if some pair of same-weight forms has
-`q`-expansions whose quotient is the given Laurent series, the value at `τ`
-is that quotient, and `0` when no such pair exists. -/
+forms of the same weight for `Γ₀ N`: if some pair of same-weight forms `g, h`
+has `x * h̃ = g̃` for their `q`-expansions and also `h τ ≠ 0`, the value at `τ`
+is `g τ / h τ` for such a pair, and `0` when no pair satisfies both. -/
 noncomputable def realize (N : ℕ) (x : LaurentSeries ℂ) (τ : ℍ) : ℂ := by
   classical
   exact
@@ -74,7 +74,7 @@ public theorem realize_eq_div (N : ℕ) {k : ℤ}
           ((qExpansion 1 (p.2.1 : ℍ → ℂ) : PowerSeries ℂ) : LaurentSeries ℂ) :=
     ⟨⟨k, g, h⟩, hτ, hx⟩
   have hval : ModularCurve.realize N x τ = (H.choose.2.1 : ℍ → ℂ) τ / (H.choose.2.2 : ℍ → ℂ) τ := by
-    simp only [ModularCurve.realize, dif_pos H]
+    simp only [ModularCurve.realize, dite_eq_left H]
   rw [hval]
   obtain ⟨hτ', hx'⟩ := H.choose_spec
   set p := H.choose with hp

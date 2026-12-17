@@ -130,14 +130,16 @@ open Elasticity.PrismaticMembers
 
 /-! ## A. The bar under a tip force: zero distributed load -/
 
-/-- At zero distributed load the constructed fixed-traction displacement is `F * x / EA`. -/
+/-- At zero distributed load the constructed fixed-traction displacement is `F * x / EA`, for all
+real inputs; at `EA = 0` both sides are `0` by `x / 0 = 0`. -/
 lemma fixedTractionDisplacement_zero_load (EA L F x : ℝ) :
     fixedTractionDisplacement EA L F (fun _ => 0) x = F * x / EA := by
   rw [fixedTractionDisplacement_const, fixedFreeDisplacement]
   ring
 
-/-- `u x = F * x / EA` solves the fixed-traction problem with zero distributed load: `u 0 = 0`,
-`u'' = 0` and `EA * u' L = F`. -/
+/-- For `L > 0` and `EA ≠ 0`, `u x = F * x / EA` solves the fixed-traction problem with zero
+distributed load: `u` is `C²` on `[0, L]`, `u'' = 0`, `u 0 = 0` and `EA * u' L = F`, with
+derivatives within `[0, L]`. -/
 lemma isFixedTractionSolution_zero_load {EA L F : ℝ} (hL : 0 < L) (hEA : EA ≠ 0) :
     IsFixedTractionSolution EA L F (fun _ => 0) (fun x => F * x / EA) := by
   have h := isFixedTractionSolution_fixedTractionDisplacement (P := F) (f := fun _ => (0 : ℝ))
@@ -145,8 +147,8 @@ lemma isFixedTractionSolution_zero_load {EA L F : ℝ} (hL : 0 < L) (hEA : EA �
   rwa [show fixedTractionDisplacement EA L F (fun _ => 0) = fun x => F * x / EA from
     funext (fixedTractionDisplacement_zero_load EA L F)] at h
 
-/-- Every solution of the fixed-traction problem with zero distributed load is `F * x / EA` on
-`[0, L]`. -/
+/-- For `EA ≠ 0`, every solution of the fixed-traction problem with zero distributed load is
+`F * x / EA` on `[0, L]`. No condition is put on `L`: for `L < 0` the interval is empty. -/
 lemma eqOn_zero_load_of_isFixedTractionSolution {EA L F : ℝ} {u : ℝ → ℝ} (hEA : EA ≠ 0)
     (hu : IsFixedTractionSolution EA L F (fun _ => 0) u) :
     Set.EqOn u (fun x => F * x / EA) (Set.Icc 0 L) := by
@@ -156,22 +158,22 @@ lemma eqOn_zero_load_of_isFixedTractionSolution {EA L F : ℝ} {u : ℝ → ℝ}
 /-! ## B. Spring stiffness, tip displacement, load work and the adjoint -/
 
 /-- Effective axial stiffness `k = EA / L` (force per length) of a bar of axial rigidity `EA`
-and length `L`. -/
+and length `L`. With `x / 0 = 0` it is `0` at `L = 0`. -/
 noncomputable def axialStiffness (EA L : ℝ) : ℝ :=
   EA / L
 
 /-- Tip displacement `u_tip = F / k` (a length) of a spring of stiffness `k` under the end
-force `F`. -/
+force `F`. With `x / 0 = 0` it is `0` at `k = 0`. -/
 noncomputable def tipDisplacement (F k : ℝ) : ℝ :=
   F / k
 
 /-- Compliance `J = F * u_tip` (an energy): the work of the end force on the tip
-displacement. -/
+displacement. With `x / 0 = 0` it is `0` at `k = 0`. -/
 noncomputable def compliance (F k : ℝ) : ℝ :=
   F * tipDisplacement F k
 
-/-- Scalar adjoint `p = F / k` (a length): the solution of the adjoint equation
-`k * p = ∂J/∂u_tip = F`. -/
+/-- Scalar adjoint `p = F / k` (a length): for `k ≠ 0`, the solution of the adjoint equation
+`k * p = ∂J/∂u_tip = F`. With `x / 0 = 0` it is `0` at `k = 0`. -/
 noncomputable def adjointDisplacement (F k : ℝ) : ℝ :=
   F / k
 
@@ -180,8 +182,8 @@ lemma axialStiffness_pos {EA L : ℝ} (hEA : 0 < EA) (hL : 0 < L) : 0 < axialSti
   unfold axialStiffness
   exact div_pos hEA hL
 
-/-- The tip displacement of every zero-load solution is `F / k` with `k = EA / L`, and its load
-work is the compliance `J = F * u_tip`. -/
+/-- For `L > 0` and `EA ≠ 0`, the tip displacement of every zero-load solution is `F / k` with
+`k = EA / L`, and its load work is the compliance `J = F * u_tip`. -/
 lemma tip_eq_of_isFixedTractionSolution {EA L F : ℝ} {u : ℝ → ℝ} (hL : 0 < L) (hEA : EA ≠ 0)
     (hu : IsFixedTractionSolution EA L F (fun _ => 0) u) :
     u L = tipDisplacement F (axialStiffness EA L) ∧
@@ -199,7 +201,7 @@ lemma tip_eq_of_isFixedTractionSolution {EA L F : ℝ} {u : ℝ → ℝ} (hL : 0
     unfold compliance
     rw [← htip]
 
-/-- The scalar adjoint solves the adjoint equation `k * p = F`. -/
+/-- For `k ≠ 0`, the scalar adjoint solves the adjoint equation `k * p = F`. -/
 lemma stiffness_mul_adjointDisplacement {k : ℝ} (hk : k ≠ 0) (F : ℝ) :
     k * adjointDisplacement F k = F := by
   unfold adjointDisplacement
@@ -222,7 +224,8 @@ lemma hasDerivAt_compliance {k : ℝ} (hk : 0 < k) (F : ℝ) :
   rw [hderiv] at hmul
   exact hmul
 
-/-- The adjoint expression is `-p * u_tip = -F² / k²`. -/
+/-- The adjoint expression is `-p * u_tip = -F² / k²`, for all `F` and `k`; both sides are `0`
+at `k = 0` by `x / 0 = 0`. -/
 lemma neg_adjointDisplacement_mul_tipDisplacement (F k : ℝ) :
     -(adjointDisplacement F k * tipDisplacement F k) = -F ^ 2 / k ^ 2 := by
   unfold adjointDisplacement tipDisplacement
@@ -231,7 +234,9 @@ lemma neg_adjointDisplacement_mul_tipDisplacement (F k : ℝ) :
   · field_simp
 
 /-- Restricted to the feasible interval `[kmin, kmax]` with `0 < kmin`, the compliance has the
-derivative `-F² / k²` within the interval at every feasible `k`, endpoints included. -/
+derivative `-F² / k²` within the interval at every feasible `k`, endpoints included. For
+`kmin = kmax` the interval is one point, within which every number is a derivative, so the
+statement carries no information there. -/
 lemma hasDerivWithinAt_compliance_Icc {kmin kmax k : ℝ} (hkmin : 0 < kmin)
     (hk : k ∈ Set.Icc kmin kmax) (F : ℝ) :
     HasDerivWithinAt (compliance F) (-F ^ 2 / k ^ 2) (Set.Icc kmin kmax) k := by
@@ -275,34 +280,21 @@ lemma feasibleDirections_left {kmin kmax : ℝ} (h : kmin < kmax) :
       have hnn : 0 ≤ t * d := mul_nonneg (le_of_lt ht0) (le_of_lt hdpos)
       refine ⟨by linarith, by linarith⟩
 
+/-- Reflecting the interval and the design through `0` reflects the feasible directions:
+`-d` is feasible at `-k` in `[-kmax, -kmin]` exactly when `d` is feasible at `k` in
+`[kmin, kmax]`. -/
+private lemma neg_mem_feasibleDirections_neg {kmin kmax k d : ℝ} :
+    -d ∈ feasibleDirections (-kmax) (-kmin) (-k) ↔ d ∈ feasibleDirections kmin kmax k := by
+  simp only [feasibleDirections, Set.mem_ofPred_eq, Set.mem_Icc]
+  refine exists_congr fun ε => and_congr_right fun _ => forall₂_congr fun t _ => ?_
+  constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
 /-- At the upper endpoint of a nondegenerate interval the feasible directions are `d ≤ 0`. -/
 lemma feasibleDirections_right {kmin kmax : ℝ} (h : kmin < kmax) :
     feasibleDirections kmin kmax kmax = Set.Iic 0 := by
   ext d
-  simp only [feasibleDirections, Set.mem_ofPred_eq, Set.mem_Iic]
-  constructor
-  · rintro ⟨ε, hε, ht⟩
-    by_contra hd
-    have hlt : 0 < d := lt_of_not_ge hd
-    have hmem := ht (ε / 2) ⟨by linarith, by linarith⟩
-    simp only [Set.mem_Icc] at hmem
-    have hmul : 0 < (ε / 2) * d := mul_pos (by linarith) hlt
-    linarith
-  · intro hd
-    by_cases hd0 : d = 0
-    · subst hd0
-      exact ⟨1, by norm_num, fun t _ => ⟨by simpa using le_of_lt h, by simp⟩⟩
-    · have hdneg : d < 0 := lt_of_le_of_ne hd hd0
-      have hneg : 0 < -d := neg_pos.mpr hdneg
-      have hsub : 0 < kmax - kmin := sub_pos.mpr h
-      refine ⟨(kmax - kmin) / (-d), div_pos hsub hneg, fun t ht => ?_⟩
-      obtain ⟨ht0, htε⟩ := ht
-      have htd : t * (-d) ≤ kmax - kmin := by
-        have hle := mul_le_mul_of_nonneg_right htε (le_of_lt hneg)
-        rwa [div_mul_cancel₀ _ (ne_of_gt hneg)] at hle
-      have hnp : t * d ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (le_of_lt ht0) (le_of_lt hdneg)
-      have hneg' : t * (-d) = -(t * d) := by ring
-      refine ⟨by linarith, by linarith⟩
+  rw [← neg_mem_feasibleDirections_neg, feasibleDirections_left (neg_lt_neg h)]
+  simp
 
 /-- At an interior design every direction is feasible. -/
 lemma feasibleDirections_interior {kmin kmax k : ℝ} (hk : k ∈ Set.Ioo kmin kmax) :
@@ -348,7 +340,8 @@ lemma feasibleDirections_self (k : ℝ) : feasibleDirections k k k = {0} := by
 
 /-! ## E. Endpoints: one-sided conditions, not stationarity -/
 
-/-- For `F ≠ 0` the compliance has no stationary point on `k > 0`. -/
+/-- For `F ≠ 0` the compliance has no stationary point on `k > 0`. At `F = 0` the compliance is
+identically `0`. -/
 lemma deriv_compliance_ne_zero {F k : ℝ} (hF : F ≠ 0) (hk : 0 < k) :
     deriv (compliance F) k ≠ 0 := by
   have h := (hasDerivAt_compliance hk F).deriv
@@ -356,10 +349,10 @@ lemma deriv_compliance_ne_zero {F k : ℝ} (hF : F ≠ 0) (hk : 0 < k) :
   rw [h]
   exact div_ne_zero (neg_ne_zero.mpr (pow_ne_zero 2 hF)) (pow_ne_zero 2 (ne_of_gt hk))
 
-/-- At the upper endpoint of a nondegenerate feasible interval the derivative within the
-interval is `-F² / kmax² < 0`, so the endpoint is not stationary; along every feasible
-direction `d` the first-order change `-F² / kmax² * d` is nonnegative and vanishes only for
-`d = 0`. -/
+/-- For `F ≠ 0` and `0 < kmin < kmax`, at the upper endpoint `kmax` the derivative of the
+compliance within `[kmin, kmax]` is `-F² / kmax² < 0`, so the endpoint is not stationary; along
+every feasible direction `d` (these are the `d ≤ 0`) the first-order change `-F² / kmax² * d` is
+nonnegative and vanishes only for `d = 0`. -/
 lemma compliance_upper_endpoint {F kmin kmax : ℝ} (hF : F ≠ 0) (hkmin : 0 < kmin)
     (hlt : kmin < kmax) :
     HasDerivWithinAt (compliance F) (-F ^ 2 / kmax ^ 2) (Set.Icc kmin kmax) kmax ∧
@@ -424,20 +417,13 @@ lemma abs_compliance_sub_force_le {Fmax kmin F Fhat k : ℝ} (hkmin : 0 < kmin)
     (hF : |F| ≤ Fmax) (hFhat : |Fhat| ≤ Fmax) (hk : kmin ≤ k) :
     |compliance F k - compliance Fhat k| ≤ (2 * Fmax / kmin) * |F - Fhat| := by
   have hkpos : 0 < k := lt_of_lt_of_le hkmin hk
-  have hkne : k ≠ 0 := ne_of_gt hkpos
   have hFmax : 0 ≤ Fmax := le_trans (abs_nonneg F) hF
   have hsum : |F + Fhat| ≤ 2 * Fmax := by
     calc |F + Fhat| ≤ |F| + |Fhat| := abs_add_le _ _
       _ ≤ Fmax + Fmax := add_le_add hF hFhat
       _ = 2 * Fmax := by ring
   have hid : F ^ 2 / k - Fhat ^ 2 / k = (F - Fhat) * (F + Fhat) / k := by ring
-  have h1 : |F + Fhat| / k ≤ (2 * Fmax) / k := by
-    rw [div_le_iff₀ hkpos, div_mul_cancel₀ _ hkne]
-    exact hsum
-  have h2 : (2 * Fmax) / k ≤ (2 * Fmax) / kmin := by
-    rw [div_le_iff₀ hkpos, div_mul_eq_mul_div, le_div_iff₀ hkmin]
-    exact mul_le_mul_of_nonneg_left hk (mul_nonneg (show (0:ℝ) ≤ 2 by norm_num) hFmax)
-  have hstep : |F + Fhat| / k ≤ 2 * Fmax / kmin := le_trans h1 h2
+  have hstep : |F + Fhat| / k ≤ 2 * Fmax / kmin := div_le_div₀ (by linarith) hsum hkmin hk
   rw [compliance_eq_sq_div, compliance_eq_sq_div, hid, abs_div, abs_mul,
     abs_of_pos hkpos]
   calc |F - Fhat| * |F + Fhat| / k
@@ -465,13 +451,8 @@ lemma abs_compliance_sub_stiffness_le {Fmax kmin Fhat k khat : ℝ} (hkmin : 0 <
       _ ≤ k * khat := mul_le_mul hk hkhat hkmin.le (le_trans hkmin.le hk)
   have hid : Fhat ^ 2 / k - Fhat ^ 2 / khat = Fhat ^ 2 * (khat - k) / (k * khat) := by
     field_simp
-  have h1 : Fhat ^ 2 / (k * khat) ≤ Fmax ^ 2 / (k * khat) := by
-    rw [div_le_iff₀ hkkpos, div_mul_cancel₀ _ (ne_of_gt hkkpos)]
-    exact hsq
-  have h2 : Fmax ^ 2 / (k * khat) ≤ Fmax ^ 2 / kmin ^ 2 := by
-    rw [div_le_iff₀ hkkpos, div_mul_eq_mul_div, le_div_iff₀ hkmin2]
-    exact mul_le_mul_of_nonneg_left hkk (sq_nonneg Fmax)
-  have hbound : Fhat ^ 2 / (k * khat) ≤ Fmax ^ 2 / kmin ^ 2 := le_trans h1 h2
+  have hbound : Fhat ^ 2 / (k * khat) ≤ Fmax ^ 2 / kmin ^ 2 :=
+    div_le_div₀ (sq_nonneg Fmax) hsq hkmin2 hkk
   rw [compliance_eq_sq_div, compliance_eq_sq_div, hid, abs_div, abs_mul,
     abs_of_pos hkkpos, abs_sq Fhat, abs_sub_comm khat k]
   calc Fhat ^ 2 * |k - khat| / (k * khat)
@@ -501,11 +482,14 @@ lemma abs_compliance_sub_compliance_le {Fmax kmin F Fhat k khat : ℝ} (hkmin : 
     _ ≤ (2 * Fmax / kmin) * |F - Fhat| + (Fmax ^ 2 / kmin ^ 2) * |k - khat| :=
         add_le_add hforce hstiff
 
-/-- **Composition with supplied terms.** The compliance `J(Fhat, khat)` at the estimated inputs,
-the compliance `Jmodel` of the analysis model, its discretization `Jdisc`, the algebraic solver
-output `Jsolve` and the computed value `Jcomp` are successive values of the same compliance;
-with the supplied bounds `eModel`, `eDisc`, `eSolve`, `eArith` on their successive differences,
-`|J(F, k) - Jcomp|` is at most the parameter bound plus the four supplied terms. -/
+/-- **Composition with supplied terms.** For `|F|, |Fhat| ≤ Fmax` and `k, khat ≥ kmin > 0`, and
+reals `Jmodel`, `Jdisc`, `Jsolve`, `Jcomp` with the supplied bounds
+`|J(Fhat, khat) - Jmodel| ≤ eModel`, `|Jmodel - Jdisc| ≤ eDisc`, `|Jdisc - Jsolve| ≤ eSolve` and
+`|Jsolve - Jcomp| ≤ eArith`, the error `|J(F, k) - Jcomp|` is at most the parameter bound
+`(2 Fmax / kmin) |F - Fhat| + (Fmax² / kmin²) |k - khat|` plus `eModel + eDisc + eSolve + eArith`.
+In the intended reading `(Fhat, khat)` are the estimated inputs and `Jmodel`, `Jdisc`, `Jsolve`,
+`Jcomp` the compliance of the analysis model, its discretization, the algebraic solver output and
+the computed value; the inequality holds for any reals satisfying the four bounds. -/
 lemma abs_compliance_sub_computed_le {Fmax kmin F Fhat k khat Jmodel Jdisc Jsolve Jcomp eModel
     eDisc eSolve eArith : ℝ} (hkmin : 0 < kmin) (hF : |F| ≤ Fmax) (hFhat : |Fhat| ≤ Fmax)
     (hk : kmin ≤ k) (hkhat : kmin ≤ khat) (hmodel : |compliance Fhat khat - Jmodel| ≤ eModel)
@@ -586,19 +570,8 @@ lemma not_exists_residual_state_error_bound (F : ℝ) :
       ring
     rw [e1, abs_neg, abs_one, e2, abs_of_pos hk] at h
     exact h
-  have hC1 : (1:ℝ) ≤ C := by
-    have h := key 1 one_pos
-    rwa [mul_one] at h
-  have hCpos : 0 < C := lt_of_lt_of_le one_pos hC1
-  have hCne : C ≠ 0 := ne_of_gt hCpos
-  have h2C : (0:ℝ) < 2 * C := by linarith
-  have h2Cne : (2:ℝ) * C ≠ 0 := mul_ne_zero two_ne_zero hCne
-  have hsmall := key (1 / (2 * C)) (div_pos one_pos h2C)
-  have hval : C * (1 / (2 * C)) = 1 / 2 := by
-    rw [mul_one_div, div_eq_iff h2Cne]
-    ring
-  rw [hval] at hsmall
-  norm_num at hsmall
+  obtain ⟨k, hk, hsmall⟩ := exists_pos_mul_lt one_pos C
+  exact not_le_of_gt hsmall (key k hk)
 
 /-- **A bare residual is not a compliance error.** For an end force `F ≠ 0`, over all stiffnesses
 `k > 0`, with no lower bound, no constant `C` makes `C |k u - F|` a bound on the compliance error:
@@ -619,26 +592,15 @@ lemma not_exists_residual_compliance_error_bound {F : ℝ} (hF : F ≠ 0) :
       ring
     rw [e1, abs_neg, e2, abs_of_pos hk] at h
     exact h
-  have hFpos : 0 < |F| := abs_pos.mpr hF
-  have hC1 : |F| ≤ C := by
-    have h := key 1 one_pos
-    rwa [mul_one] at h
-  have hCpos : 0 < C := lt_of_lt_of_le hFpos hC1
-  have hCne : C ≠ 0 := ne_of_gt hCpos
-  have h2C : (0:ℝ) < 2 * C := by linarith
-  have h2Cne : (2:ℝ) * C ≠ 0 := mul_ne_zero two_ne_zero hCne
-  have hsmall := key (|F| / (2 * C)) (div_pos hFpos h2C)
-  have hval2 : C * (|F| / (2 * C)) = |F| / 2 := by
-    rw [← mul_div_assoc, div_eq_div_iff h2Cne two_ne_zero]
-    ring
-  rw [hval2] at hsmall
-  linarith
+  obtain ⟨k, hk, hsmall⟩ := exists_pos_mul_lt (abs_pos.mpr hF) C
+  exact not_le_of_gt hsmall (key k hk)
 
-/-- **A bare residual is not an error.** Over all stiffnesses `k > 0`, with no lower bound, no
-constant `C` makes `C |k u - F|` a bound on the state error, and for `F ≠ 0` none makes it a
-bound on the compliance error: the trial `u = F / k + 1` has residual `k`, state error `1` and
-compliance error `|F|`. This combines `not_exists_residual_state_error_bound`, which holds for
-every `F`, and `not_exists_residual_compliance_error_bound`. -/
+/-- **A bare residual is not an error.** For an end force `F ≠ 0`, over all stiffnesses `k > 0`,
+with no lower bound, no constant `C` makes `C |k u - F|` a bound on the state error, and none
+makes it a bound on the compliance error: the trial `u = F / k + 1` has residual `k`, state error
+`1` and compliance error `|F|`. The state-error half holds for every `F`
+(`not_exists_residual_state_error_bound`); the compliance-error half needs `F ≠ 0`
+(`not_exists_residual_compliance_error_bound`). -/
 lemma not_exists_residual_error_bound {F : ℝ} (hF : F ≠ 0) :
     (¬ ∃ C : ℝ, ∀ k u : ℝ, 0 < k → |tipDisplacement F k - u| ≤ C * |k * u - F|) ∧
       ¬ ∃ C : ℝ, ∀ k u : ℝ, 0 < k → |compliance F k - F * u| ≤ C * |k * u - F| := by

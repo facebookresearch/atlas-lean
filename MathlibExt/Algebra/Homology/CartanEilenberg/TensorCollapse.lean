@@ -18,11 +18,15 @@ import Mathlib.Algebra.Homology.BifunctorHomotopy
 import Mathlib.RingTheory.Flat.CategoryTheory
 
 /-!
-# Collapse of the Cartan--Eilenberg tensor comparison
+# The Cartan–Eilenberg vertical-homology tensor comparison
 
-The canonical comparison from the finite actual-row Tor-resolution complex
-to vertical homology is an isomorphism.  The public isomorphism is oriented in
-the opposite direction, so its inverse is the canonical comparison.
+Let R be commutative, K,L nonnegative R-module complexes and P a Cartan–Eilenberg resolution of
+L. For each inner total degree q, the canonical homogeneous tensor pairing from the finite
+Tor-resolution complex to vertical homology of the tensor convolution is an isomorphism.
+
+The displayed isomorphism is oriented from vertical homology to the Tor-resolution complex, so
+its inverse is this canonical pairing. No degreewise flatness hypothesis on K is required for
+this comparison.
 -/
 
 @[expose] public section
@@ -47,7 +51,9 @@ local instance : HasFiniteBiproducts (ModuleCat.{u} R) :=
 local instance : HasFiniteBiproducts (ChainComplex (ModuleCat.{u} R) ℕ) :=
   CategoryTheory.Abelian.hasFiniteBiproducts
 
-/-- The homology objects of one Cartan--Eilenberg row, with zero differential. -/
+/-- Let R be commutative, L a nonnegative R-module complex, P a Cartan–Eilenberg resolution and a ∈
+ℕ. The row homology complex has term H_j(P.bicomplex.Xₐ) in each original degree j and zero
+differential. -/
 private noncomputable abbrev rowHomologyComplex
     (P : CartanEilenbergResolution L) (a : ℕ) :
     ChainComplex (ModuleCat.{u} R) ℕ where
@@ -684,17 +690,17 @@ private noncomputable def tensorRowHomotopyEquiv
       homotopyHomInvId := ?_
       homotopyInvHomId := ?_ }
   · exact (Homotopy.ofEq (by
-      rw [tensorHom_comp_tensorHom]
+      rw [← mapBifunctorMap_comp]
       simp only [Category.comp_id])).trans
         ((mapBifunctorMapHomotopy₂ (𝟙 K) e.homotopyHomInvId
           (curriedTensor (ModuleCat.{u} R)) (ComplexShape.down ℕ)).trans
-            (Homotopy.ofEq (tensorHom_id_id K (P.bicomplex.X a))))
+            (Homotopy.ofEq (mapBifunctorMap_id _ _ K (P.bicomplex.X a))))
   · exact (Homotopy.ofEq (by
-      rw [tensorHom_comp_tensorHom]
+      rw [← mapBifunctorMap_comp]
       simp only [Category.comp_id])).trans
         ((mapBifunctorMapHomotopy₂ (𝟙 K) e.homotopyInvHomId
           (curriedTensor (ModuleCat.{u} R)) (ComplexShape.down ℕ)).trans
-            (Homotopy.ofEq (tensorHom_id_id K (rowHomologyComplex P a))))
+            (Homotopy.ofEq (mapBifunctorMap_id _ _ K (rowHomologyComplex P a))))
 
 private noncomputable def tensorRowHomologyIso
     (K : ChainComplex (ModuleCat.{u} R) ℕ)
@@ -713,8 +719,6 @@ private noncomputable def actualRowPairingComponent
     (tensorObj K (P.bicomplex.X a)).homology q
   exact ChainGradedPairing.pairHomology
       (𝟙 (tensorObj K (P.bicomplex.X a)))
-      (ChainGradedPairing.homologyDescentData
-        (𝟙 (tensorObj K (P.bicomplex.X a))))
       ij.val.1 ij.val.2 ≫
     (homologyIsoOfEq (tensorObj K (P.bicomplex.X a))
       (Finset.mem_antidiagonal.mp ij.property)).hom
@@ -782,8 +786,6 @@ private noncomputable def zeroRowPairingComponent
       ((rowHomotopyEquiv P a).toHomologyIso ij.val.2).hom) ≫
       ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K (rowHomologyComplex P a)))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K (rowHomologyComplex P a))))
         ij.val.1 ij.val.2 ≫
       (homologyIsoOfEq (tensorObj K (rowHomologyComplex P a))
         (Finset.mem_antidiagonal.mp ij.property)).hom
@@ -817,20 +819,18 @@ private theorem actualRowPairingComponent_comp_tensorRowHomologyIso_hom
     exact (ChainGradedPairing.pair_naturality PC PQ
       (𝟙 K) g tg (by simp [PC, PQ, tg]) i j).symm
   have hnat := ChainGradedPairing.pairHomology_naturality
-    PC (ChainGradedPairing.homologyDescentData PC)
-    PQ (ChainGradedPairing.homologyDescentData PQ)
+    PC
+    PQ
     (𝟙 K) g tg hpair ij.val.1 ij.val.2
   unfold actualRowPairingComponent zeroRowPairingComponent
   change
     (ChainGradedPairing.pairHomology PC
-          (ChainGradedPairing.homologyDescentData PC)
           ij.val.1 ij.val.2 ≫
         (homologyIsoOfEq (tensorObj K C)
           (Finset.mem_antidiagonal.mp ij.property)).hom) ≫
       homologyMap tg q =
     (𝟙 (K.homology ij.val.1) ⊗ₘ homologyMap g ij.val.2) ≫
       ChainGradedPairing.pairHomology PQ
-        (ChainGradedPairing.homologyDescentData PQ)
         ij.val.1 ij.val.2 ≫
       (homologyIsoOfEq (tensorObj K Q)
         (Finset.mem_antidiagonal.mp ij.property)).hom
@@ -1671,8 +1671,7 @@ private theorem zeroRowPairCycles_shifted_coordinate
         (P.bicomplex.X a).cyclesMap (rowProjection P a) j) ≫
       ChainGradedPairing.pairCycles
         (𝟙 (tensorObj K (rowHomologyComplex P a)))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K (rowHomologyComplex P a)))) i j ≫
+         i j ≫
       (cyclesIsoOfEq (tensorObj K (rowHomologyComplex P a)) h).hom ≫
       tensorZeroRowFiniteCyclesMap K P a q =
     (𝟙 (K.cycles i) ⊗ₘ (P.bicomplex.X a).homologyπ j) ≫
@@ -1707,8 +1706,7 @@ private theorem zeroRowPairHomology_shifted_coordinate
     (𝟙 (K.homology i) ⊗ₘ homologyMap (rowProjection P a) j) ≫
       ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K (rowHomologyComplex P a)))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K (rowHomologyComplex P a)))) i j ≫
+         i j ≫
       (homologyIsoOfEq (tensorObj K (rowHomologyComplex P a)) h).hom ≫
       (tensorZeroRowHomologyFiniteIso K P a q).hom =
     (shiftedTensorRowHomologyIsoOfEq K P a i j q h).inv ≫
@@ -2019,8 +2017,6 @@ private theorem biproduct_ι_comp_kunnethEvaluationIso_inv_comp_zeroRowPairing
         ((rowHomotopyEquiv P a).toHomologyIso ij.val.2).hom) ≫
         ChainGradedPairing.pairHomology
           (𝟙 (tensorObj K (rowHomologyComplex P a)))
-          (ChainGradedPairing.homologyDescentData
-            (𝟙 (tensorObj K (rowHomologyComplex P a))))
           ij.val.1 ij.val.2 ≫
         (homologyIsoOfEq (tensorObj K (rowHomologyComplex P a))
           (Finset.mem_antidiagonal.mp ij.property)).hom := by
@@ -2073,8 +2069,6 @@ private theorem zeroRowPairingComponent_comp_tensorZeroRowHomologyFiniteIso_hom
         homologyMap (rowProjection P a) ij.val.2) ≫
       ChainGradedPairing.pairHomology
         (𝟙 (tensorObj K (rowHomologyComplex P a)))
-        (ChainGradedPairing.homologyDescentData
-          (𝟙 (tensorObj K (rowHomologyComplex P a))))
         ij.val.1 ij.val.2 ≫
       (homologyIsoOfEq (tensorObj K (rowHomologyComplex P a))
         (Finset.mem_antidiagonal.mp ij.property)).hom ≫
@@ -2303,7 +2297,11 @@ private theorem isIso_kunnethCEVerticalHomologyPairing_component
   rw [heq]
   exact eActual.isIso_inv
 
-/-- The canonical finite actual-row comparison is an isomorphism. -/
+/-- Let R be a commutative ring, K,L nonnegative chain complexes of R-modules, and P a
+Cartan–Eilenberg resolution of L. The bicomplex has resolution index a and inner tensor degree
+q. For each inner degree q, the canonical map from the finite antidiagonal Tor-resolution
+complex to vertical homology of the tensor-convolution bicomplex is an isomorphism of
+resolution-degree chain complexes. No flatness of K is assumed. -/
 public theorem isIso_kunnethCEVerticalHomologyPairing
     (K : ChainComplex (ModuleCat.{u} R) ℕ)
     (P : CartanEilenbergResolution L) (q : ℕ) :
@@ -2312,8 +2310,11 @@ public theorem isIso_kunnethCEVerticalHomologyPairing
     isIso_kunnethCEVerticalHomologyPairing_component K P a q
   exact HomologicalComplex.Hom.isIso_of_components _
 
-/-- Vertical homology of the Cartan--Eilenberg tensor convolution is the
-finite actual-row Tor-resolution complex. -/
+/-- Let R be a commutative ring, K,L nonnegative chain complexes of R-modules, and P a
+Cartan–Eilenberg resolution of L. The bicomplex has resolution index a and inner tensor degree
+q. For each q ∈ ℕ, vertical homology of the tensor-convolution bicomplex is isomorphic to the
+finite degree-q Tor-resolution complex. The inverse of this isomorphism is exactly the canonical
+homogeneous tensor pairing. -/
 public noncomputable def kunnethCEVerticalHomologyComplexIso
     (K : ChainComplex (ModuleCat.{u} R) ℕ)
     (P : CartanEilenbergResolution L) (q : ℕ) :

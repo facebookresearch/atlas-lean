@@ -22,12 +22,9 @@ subclass, as recorded by ISGCI for class `gc_1226`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import WantedExt.Complexity.NPComplete.DominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThreeDefs
 
 @[expose] public section
 
@@ -44,7 +41,7 @@ QUESTION: is there a dominating set of size `K` or less for `G`, i.e., a subset 
 `|V'| ≤ K` such that for all `u ∈ V - V'` there is a `v ∈ V'` for which `{u, v} ∈ E`?
 
 The instance, its graph, the simple-edge-list well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.DominatingSetWanted` ([GT2]). The restriction adds
+`CSLibExt.Complexity.NPComplete.DominatingSetDefs` ([GT2]). The restriction adds
 `0 < K ≤ |V|` ([GT2]'s instance class) and the class: planarity as the repository's
 `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing, which by Fáry's theorem exists
 exactly for planar graphs) and the degree bound as Mathlib's `SimpleGraph.degree`.
@@ -59,36 +56,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open Classical in
-/-- Well-formedness of an instance: a well-formed DOMINATING SET instance with `0 < K ≤ |V|`
-whose graph is planar with every vertex degree at most `3`. -/
-def WellFormed (i : DominatingSetInstance) : Prop :=
-  DominatingSet.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧ (Graph i).IsPlanar ∧
-    ∀ v, (Graph i).degree v ≤ 3
+/-- **DOMINATING SET on planar graphs of maximum degree 3 belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted dominatingSetPlanarMaxDegreeThree_mem_NP :
+    dominatingSetPlanarMaxDegreeThreeDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- DOMINATING SET on planar graphs of maximum degree 3 as a decision problem over
-bitstrings. -/
-noncomputable def dominatingSetPlanarMaxDegreeThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ DominatingSetFeasible i)
-  | none => false
+/-- **SAT reduces to DOMINATING SET on planar graphs of maximum degree 3.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **DOMINATING SET on planar graphs of maximum degree 3 is NP-complete.** Source: Garey and
-Johnson (1979), [GT2], comment; Zverovich and Zverovich (1995). -/
-public theorem_wanted dominatingSetPlanarMaxDegreeThree_npComplete :
-    dominatingSetPlanarMaxDegreeThreeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L dominatingSetPlanarMaxDegreeThreeDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT2], comment; Zverovich and
+Zverovich (1995). -/
+public theorem_wanted satDec_polyManyOneRed_dominatingSetPlanarMaxDegreeThree :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec dominatingSetPlanarMaxDegreeThreeDec
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSetPlanarMaxDegreeThree

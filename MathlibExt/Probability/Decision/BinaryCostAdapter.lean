@@ -50,15 +50,24 @@ noncomputable abbrev binaryPrior (pi0 pi1 : ℝ) : Measure Bool :=
 
 /-- The finite-cost threshold rule: decide `true` where
 `pi1 * (C01 - C11) * p1 x > pi0 * (C10 - C00) * p0 x`, the tie decision `tie` where the
-two sides are equal, and `false` otherwise. -/
+two sides are equal, and `false` otherwise. The definition takes arbitrary reals. For nonnegative
+prior weights `pi0, pi1` and densities `p0, p1`, it compares the posterior expected costs of the
+two decisions at the points `x` where `pi0 * p0 x + pi1 * p1 x > 0`, that is almost everywhere
+under the marginal law (`posterior_lintegral_binaryShiftedLoss` states the posterior losses for a
+probability prior). Where `pi0 * p0 x + pi1 * p1 x = 0` both sides are `0` and the rule returns
+`tie`, though the model does not determine the posterior at `x`. -/
 noncomputable def binaryCostRule {𝓧 : Type*} (pi0 pi1 C00 C01 C10 C11 : ℝ)
     (p0 p1 : 𝓧 → ℝ) (tie : Bool) (x : 𝓧) : Bool :=
   if pi0 * (C10 - C00) * p0 x < pi1 * (C01 - C11) * p1 x then true
   else if pi1 * (C01 - C11) * p1 x = pi0 * (C10 - C00) * p0 x then tie
   else false
 
-/-- Real-valued Bayes average cost of a decision kernel `κ` under the original costs:
-`pi0 * E_{κ∘P0}[C(·, 0)] + pi1 * E_{κ∘P1}[C(·, 1)]`. -/
+/-- The weighted cost `pi0 * E_{κ∘P0}[C(·, 0)] + pi1 * E_{κ∘P1}[C(·, 1)]` of a decision kernel
+`κ` under the original costs, with Bochner integrals against `(κ ∘ₖ P) false` and
+`(κ ∘ₖ P) true`; the definition takes any inputs. For nonnegative prior weights `pi0, pi1` and
+Markov kernels `P` and `κ` it is the cost of `κ` averaged over the truth against the finite
+prior with weights `pi0, pi1`, and an expected cost under a probability prior only when
+`pi0 + pi1 = 1`. -/
 noncomputable def binaryCostAvgRisk {𝓧 : Type*} [MeasurableSpace 𝓧]
     (C00 C01 C10 C11 : ℝ) (P : Kernel Bool 𝓧) (κ : Kernel 𝓧 Bool) (pi0 pi1 : ℝ) : ℝ :=
   pi0 * ∫ y, binaryCost C00 C01 C10 C11 y false ∂((κ ∘ₖ P) false) +
@@ -127,21 +136,18 @@ theorem measurable_binaryCostRule {𝓧 : Type*} [MeasurableSpace 𝓧]
 private theorem withDensity_withDensity' {𝓧 : Type*} [MeasurableSpace 𝓧] (μ : Measure 𝓧)
     {g h : 𝓧 → ℝ≥0∞} (hg : Measurable g) (hh : Measurable h) :
     (μ.withDensity g).withDensity h = μ.withDensity (fun x => g x * h x) := by
-  ext s hs
-  rw [withDensity_apply _ hs, withDensity_apply _ hs,
-    setLIntegral_withDensity_eq_setLIntegral_mul _ hg hh hs]
-  simp only [Pi.mul_apply]
+  exact (MeasureTheory.withDensity_mul μ hg hh).symm
 
 private theorem binaryPrior_apply_false (pi0 pi1 : ℝ) :
     binaryPrior pi0 pi1 {false} = ENNReal.ofReal pi0 := by
-  simp only [binaryPrior, ENNReal.smul_def, ENNReal.ofNNReal_toNNReal, Measure.add_apply,
-    Measure.smul_apply, smul_eq_mul]
+  simp only [binaryPrior, ENNReal.smul_def, ENNReal.ofNNReal_toNNReal, add_apply,
+    smul_apply, smul_eq_mul]
   simp
 
 private theorem binaryPrior_apply_true (pi0 pi1 : ℝ) :
     binaryPrior pi0 pi1 {true} = ENNReal.ofReal pi1 := by
-  simp only [binaryPrior, ENNReal.smul_def, ENNReal.ofNNReal_toNNReal, Measure.add_apply,
-    Measure.smul_apply, smul_eq_mul]
+  simp only [binaryPrior, ENNReal.smul_def, ENNReal.ofNNReal_toNNReal, add_apply,
+    smul_apply, smul_eq_mul]
   simp
 
 private theorem marginal_eq_withDensity {𝓧 : Type*} [MeasurableSpace 𝓧]
@@ -165,6 +171,27 @@ private theorem marginal_eq_withDensity {𝓧 : Type*} [MeasurableSpace 𝓧]
   congr 1
   ring
 
+/-- If `ν = μ.withDensity m` is σ-finite and `P = μ.withDensity f`, where `m` and `f` are
+measurable, `m` is finite everywhere and `f x = 0` wherever `m x = 0`, then
+`m * ∂P/∂ν = f` holds `ν`-almost everywhere. -/
+private theorem mul_rnDeriv_ae_eq_of_withDensity {𝓧 : Type*} [MeasurableSpace 𝓧]
+    (μ ν P : Measure 𝓧) [SigmaFinite ν] (m f : 𝓧 → ℝ≥0∞) (hm : Measurable m)
+    (hf : Measurable f) (hm_top : ∀ x, m x ≠ ∞) (hz : ∀ x, m x = 0 → f x = 0)
+    (hν : ν = μ.withDensity m) (hP : P = μ.withDensity f) :
+    ∀ᵐ x ∂ν, m x * P.rnDeriv ν x = f x := by
+  have hpt : ∀ x, m x * (f x / m x) = f x := fun x =>
+    ENNReal.mul_div_cancel' (hz x) (fun h => absurd h (hm_top x))
+  have hh : Measurable fun x => f x / m x := hf.div hm
+  have hwd : ν.withDensity (fun x => f x / m x) = P := by
+    rw [hν, withDensity_withDensity' _ hm hh, hP]
+    congr with x
+    exact hpt x
+  have hae : P.rnDeriv ν =ᵐ[ν] (fun x => f x / m x) := by
+    simpa only [hwd] using (Measure.rnDeriv_withDensity ν hh)
+  filter_upwards [hae] with x hx
+  rw [hx]
+  exact hpt x
+
 private theorem core_ae_false {𝓧 : Type*} [MeasurableSpace 𝓧]
     (μ : Measure 𝓧) (P0 P1 : Measure 𝓧) [IsProbabilityMeasure P0] [IsProbabilityMeasure P1]
     (p0 p1 : 𝓧 → ℝ) (hp0m : Measurable p0) (hp1m : Measurable p1)
@@ -176,45 +203,13 @@ private theorem core_ae_false {𝓧 : Type*} [MeasurableSpace 𝓧]
       ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
         P0.rnDeriv (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1) x =
         ENNReal.ofReal (p0 x) := by
-  have hmarg := marginal_eq_withDensity μ P0 P1 p0 p1 hp0m hp1m hp0 hp1 hP0 hP1 pi0 pi1
-    hpi0.le hpi1.le
-  have hpt : ∀ x : 𝓧, ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
-      (ENNReal.ofReal (p0 x) / ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x)) =
-      ENNReal.ofReal (p0 x) := by
-    intro x
-    by_cases hx : ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) = 0
-    · rw [hx, zero_mul]
-      have hle : pi0 * p0 x + pi1 * p1 x ≤ 0 := ENNReal.ofReal_eq_zero.mp hx
-      have h0 : pi0 * p0 x + pi1 * p1 x = 0 := le_antisymm hle
-        (add_nonneg (mul_nonneg hpi0.le (hp0 x)) (mul_nonneg hpi1.le (hp1 x)))
-      have h00 : pi0 * p0 x = 0 :=
-        ((add_eq_zero_iff_of_nonneg (mul_nonneg hpi0.le (hp0 x))
-          (mul_nonneg hpi1.le (hp1 x))).mp h0).1
-      have hpx : p0 x = 0 := by
-        rcases mul_eq_zero.mp h00 with h | h
-        · exact absurd h (ne_of_gt hpi0)
-        · exact h
-      rw [hpx, ENNReal.ofReal_zero]
-    · exact ENNReal.mul_div_cancel hx ENNReal.ofReal_ne_top
-  have hm : Measurable fun x => ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) :=
-    ((hp0m.const_mul _).add (hp1m.const_mul _)).ennreal_ofReal
-  have hh : Measurable fun x : 𝓧 =>
-      ENNReal.ofReal (p0 x) / ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) :=
-    hp0m.ennreal_ofReal.div hm
-  have hwd : (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1).withDensity
-      (fun x => ENNReal.ofReal (p0 x) / ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x)) = P0 := by
-    rw [hmarg, withDensity_withDensity' _ hm hh, hP0]
-    congr with x
-    exact hpt x
-  have hadd : P0 = 0 + (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1).withDensity
-      (fun x => ENNReal.ofReal (p0 x) / ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x)) := by
-    rw [zero_add, hwd]
-  have hae := Measure.eq_rnDeriv (μ := P0) (ν := Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1)
-    (s := 0) (f := fun x => ENNReal.ofReal (p0 x) / ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x))
-    hh Measure.MutuallySingular.zero_left hadd
-  filter_upwards [hae] with x hx
-  rw [← hx]
-  exact hpt x
+  refine mul_rnDeriv_ae_eq_of_withDensity μ _ P0
+    (fun x => ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x)) (fun x => ENNReal.ofReal (p0 x))
+    (by fun_prop) (by fun_prop) (fun _ => ENNReal.ofReal_ne_top) (fun x hx => ?_)
+    (marginal_eq_withDensity μ P0 P1 p0 p1 hp0m hp1m hp0 hp1 hP0 hP1 pi0 pi1 hpi0.le hpi1.le) hP0
+  -- `p0 x = 0` where the marginal density vanishes
+  rw [ENNReal.ofReal_eq_zero] at hx ⊢
+  nlinarith [mul_nonneg hpi1.le (hp1 x)]
 
 private theorem core_ae_true {𝓧 : Type*} [MeasurableSpace 𝓧]
     (μ : Measure 𝓧) (P0 P1 : Measure 𝓧) [IsProbabilityMeasure P0] [IsProbabilityMeasure P1]
@@ -227,45 +222,13 @@ private theorem core_ae_true {𝓧 : Type*} [MeasurableSpace 𝓧]
       ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
         P1.rnDeriv (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1) x =
         ENNReal.ofReal (p1 x) := by
-  have hmarg := marginal_eq_withDensity μ P0 P1 p0 p1 hp0m hp1m hp0 hp1 hP0 hP1 pi0 pi1
-    hpi0.le hpi1.le
-  have hpt : ∀ x : 𝓧, ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
-      (ENNReal.ofReal (p1 x) / ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x)) =
-      ENNReal.ofReal (p1 x) := by
-    intro x
-    by_cases hx : ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) = 0
-    · rw [hx, zero_mul]
-      have hle : pi0 * p0 x + pi1 * p1 x ≤ 0 := ENNReal.ofReal_eq_zero.mp hx
-      have h0 : pi0 * p0 x + pi1 * p1 x = 0 := le_antisymm hle
-        (add_nonneg (mul_nonneg hpi0.le (hp0 x)) (mul_nonneg hpi1.le (hp1 x)))
-      have h00 : pi1 * p1 x = 0 :=
-        ((add_eq_zero_iff_of_nonneg (mul_nonneg hpi0.le (hp0 x))
-          (mul_nonneg hpi1.le (hp1 x))).mp h0).2
-      have hpx : p1 x = 0 := by
-        rcases mul_eq_zero.mp h00 with h | h
-        · exact absurd h (ne_of_gt hpi1)
-        · exact h
-      rw [hpx, ENNReal.ofReal_zero]
-    · exact ENNReal.mul_div_cancel hx ENNReal.ofReal_ne_top
-  have hm : Measurable fun x => ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) :=
-    ((hp0m.const_mul _).add (hp1m.const_mul _)).ennreal_ofReal
-  have hh : Measurable fun x : 𝓧 =>
-      ENNReal.ofReal (p1 x) / ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) :=
-    hp1m.ennreal_ofReal.div hm
-  have hwd : (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1).withDensity
-      (fun x => ENNReal.ofReal (p1 x) / ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x)) = P1 := by
-    rw [hmarg, withDensity_withDensity' _ hm hh, hP1]
-    congr with x
-    exact hpt x
-  have hadd : P1 = 0 + (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1).withDensity
-      (fun x => ENNReal.ofReal (p1 x) / ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x)) := by
-    rw [zero_add, hwd]
-  have hae := Measure.eq_rnDeriv (μ := P1) (ν := Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1)
-    (s := 0) (f := fun x => ENNReal.ofReal (p1 x) / ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x))
-    hh Measure.MutuallySingular.zero_left hadd
-  filter_upwards [hae] with x hx
-  rw [← hx]
-  exact hpt x
+  refine mul_rnDeriv_ae_eq_of_withDensity μ _ P1
+    (fun x => ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x)) (fun x => ENNReal.ofReal (p1 x))
+    (by fun_prop) (by fun_prop) (fun _ => ENNReal.ofReal_ne_top) (fun x hx => ?_)
+    (marginal_eq_withDensity μ P0 P1 p0 p1 hp0m hp1m hp0 hp1 hP0 hP1 pi0 pi1 hpi0.le hpi1.le) hP1
+  -- `p1 x = 0` where the marginal density vanishes
+  rw [ENNReal.ofReal_eq_zero] at hx ⊢
+  nlinarith [mul_nonneg hpi0.le (hp0 x)]
 
 private theorem marginal_ne_zero_ae {𝓧 : Type*} [MeasurableSpace 𝓧]
     (μ : Measure 𝓧) (P0 P1 : Measure 𝓧)
@@ -319,7 +282,7 @@ private theorem isProbabilityMeasure_binaryPrior (pi0 pi1 : ℝ) (hpi0 : 0 < pi0
     (hpi1 : 0 < pi1) (hpi : pi0 + pi1 = 1) : IsProbabilityMeasure (binaryPrior pi0 pi1) := by
   refine ⟨?_⟩
   have hsum : binaryPrior pi0 pi1 Set.univ = ENNReal.ofReal pi0 + ENNReal.ofReal pi1 := by
-    simp [binaryPrior_eq_ofReal_smul, Measure.add_apply, Measure.smul_apply]
+    simp [binaryPrior_eq_ofReal_smul, add_apply, smul_apply]
   rw [hsum, ← ENNReal.ofReal_add hpi0.le hpi1.le, hpi, ENNReal.ofReal_one]
 
 private theorem avgRisk_binaryShiftedLoss_ne_top {𝓧 : Type*} [MeasurableSpace 𝓧]
@@ -346,6 +309,19 @@ private theorem avgRisk_binaryShiftedLoss_ne_top {𝓧 : Type*} [MeasurableSpace
   simp
 
 /-! ### Posterior losses and Bayes optimality -/
+
+/-- For reals `m, c, π, q` with `0 ≤ c` and `0 ≤ π`, and `r : ℝ≥0∞` with
+`ofReal m * r = ofReal q`, `ofReal m * (ofReal c * (ofReal π * r)) = ofReal (π * c * q)`. -/
+private theorem ofReal_mul_posterior_term (c π : ℝ) {m q : ℝ} {r : ℝ≥0∞} (hc : 0 ≤ c)
+    (hπ : 0 ≤ π) (h : ENNReal.ofReal m * r = ENNReal.ofReal q) :
+    ENNReal.ofReal m * (ENNReal.ofReal c * (ENNReal.ofReal π * r)) =
+      ENNReal.ofReal (π * c * q) := by
+  calc ENNReal.ofReal m * (ENNReal.ofReal c * (ENNReal.ofReal π * r))
+      = ENNReal.ofReal c * ENNReal.ofReal π * (ENNReal.ofReal m * r) := by ring
+    _ = ENNReal.ofReal (π * c * q) := by
+      rw [h, ← ENNReal.ofReal_mul hc, ← ENNReal.ofReal_mul (mul_nonneg hc hπ)]
+      congr 1
+      ring
 
 /-- **Posterior losses.** Almost everywhere under the marginal law of the data, the
 posterior expected shifted loss of each decision, multiplied by the marginal density
@@ -386,22 +362,7 @@ theorem posterior_lintegral_binaryShiftedLoss {𝓧 : Type*} [MeasurableSpace �
     simp only [lintegral_fintype, Fintype.sum_bool, e00, e10]
     rw [hx1, binaryPrior_apply_true]
     simp only [zero_mul, add_zero]
-    have hcalc : ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
-        (ENNReal.ofReal (C01 - C11) *
-          (ENNReal.ofReal pi1 * P1.rnDeriv (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1) x)) =
-        ENNReal.ofReal (C01 - C11) * ENNReal.ofReal pi1 * ENNReal.ofReal (p1 x) := by
-      have hring : ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
-          (ENNReal.ofReal (C01 - C11) *
-            (ENNReal.ofReal pi1 * P1.rnDeriv (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1) x)) =
-          ENNReal.ofReal (C01 - C11) * ENNReal.ofReal pi1 *
-            (ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
-              P1.rnDeriv (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1) x) := by
-        ring
-      rw [hring, hcx1]
-    rw [hcalc, ← ENNReal.ofReal_mul (sub_nonneg.mpr hC1.le),
-      ← ENNReal.ofReal_mul (mul_nonneg (sub_nonneg.mpr hC1.le) hpi1.le)]
-    congr 1
-    ring
+    exact ofReal_mul_posterior_term (C01 - C11) pi1 (sub_nonneg.mpr hC1.le) hpi1.le hcx1
   · show ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
         ∫⁻ θ, binaryShiftedLoss C00 C01 C10 C11 θ true
           ∂((Kernel.boolKernel P0 P1)†(binaryPrior pi0 pi1)) x =
@@ -409,22 +370,7 @@ theorem posterior_lintegral_binaryShiftedLoss {𝓧 : Type*} [MeasurableSpace �
     simp only [lintegral_fintype, Fintype.sum_bool, e11, e01]
     rw [hx0, binaryPrior_apply_false]
     simp only [zero_mul, zero_add]
-    have hcalc : ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
-        (ENNReal.ofReal (C10 - C00) *
-          (ENNReal.ofReal pi0 * P0.rnDeriv (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1) x)) =
-        ENNReal.ofReal (C10 - C00) * ENNReal.ofReal pi0 * ENNReal.ofReal (p0 x) := by
-      have hring : ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
-          (ENNReal.ofReal (C10 - C00) *
-            (ENNReal.ofReal pi0 * P0.rnDeriv (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1) x)) =
-          ENNReal.ofReal (C10 - C00) * ENNReal.ofReal pi0 *
-            (ENNReal.ofReal (pi0 * p0 x + pi1 * p1 x) *
-              P0.rnDeriv (Kernel.boolKernel P0 P1 ∘ₘ binaryPrior pi0 pi1) x) := by
-        ring
-      rw [hring, hcx0]
-    rw [hcalc, ← ENNReal.ofReal_mul (sub_nonneg.mpr hC0.le),
-      ← ENNReal.ofReal_mul (mul_nonneg (sub_nonneg.mpr hC0.le) hpi0.le)]
-    congr 1
-    ring
+    exact ofReal_mul_posterior_term (C10 - C00) pi0 (sub_nonneg.mpr hC0.le) hpi0.le hcx0
 
 /-- The threshold rule is a measurable posterior-loss minimizer
 (`ProbabilityTheory.IsArgminEstimator`) for the shifted loss. -/
@@ -545,9 +491,15 @@ theorem isBayesEstimator_binaryCostRule {𝓧 : Type*} [MeasurableSpace 𝓧]
     measurable_of_finite _
   exact ⟨harg.measurable, harg.isBayesEstimator hl⟩
 
-/-- **Truth-only shift.** For every Markov decision kernel, the real Bayes average of the
-original costs equals the Mathlib average risk of the shifted loss plus the constant
-`pi0 * C00 + pi1 * C11`; hence the shift does not change the minimizer. -/
+/-- **Truth-only shift.** For probability laws `P0` and `P1`, costs with `C00 < C10` and
+`C11 < C01`, positive weights `pi0` and `pi1`, and every Markov decision kernel, the weighted
+cost `binaryCostAvgRisk` of the original costs equals the real part (`ENNReal.toReal`, which
+sends `∞` to `0`) of Mathlib's `avgRisk` of the shifted loss under `binaryPrior pi0 pi1`, plus
+the constant `pi0 * C00 + pi1 * C11`. The cost inequalities matter: `binaryShiftedLoss` clips
+the differences `C10 - C00` and `C01 - C11` at `0` (`ENNReal.ofReal`), so without them the
+identity can fail. The weights need not sum to `1`; when they do, the weighted cost is the
+Bayes expectation under the prior `(pi0, pi1)`. That the shift does not change the minimizer is
+a consequence this theorem does not state. -/
 theorem binaryCostAvgRisk_eq_toReal_avgRisk_add {𝓧 : Type*} [MeasurableSpace 𝓧]
     (P0 P1 : Measure 𝓧) [IsProbabilityMeasure P0] [IsProbabilityMeasure P1]
     (pi0 pi1 : ℝ) (hpi0 : 0 < pi0) (hpi1 : 0 < pi1)

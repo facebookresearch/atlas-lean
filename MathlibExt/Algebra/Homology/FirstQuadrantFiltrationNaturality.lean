@@ -13,13 +13,72 @@ module
 public import MathlibExt.Algebra.Homology.FirstQuadrantFiltrationDiagram
 
 /-!
-# Naturality of the first-quadrant horizontal filtration
+# Filtered objects from canonical partial totals
 
-A bicomplex map preserves every horizontal filtration stage of the signed
-total complex.  This file constructs the stagewise chain maps, proves their
-compatibility with the full total and with changes of filtration stage, and
-packages the construction as a functor to filtered chain complexes.
+A bicomplex map acts on every partial-total stage by the existing partialTotalHom map.
+Its natural square with the full total gives a morphism of filtered objects. The
+construction preserves the original independent category universes and finite-coproduct
+hypotheses, and uses no parallel stage-map implementation.
+
+The original bounded-coproduct filtration is retained separately in
+`HomologicalComplex₂.LegacyCoproduct`, with its original stage objects, maps
+and endpoints. No equality between the distinct chosen stage presentations
+is postulated; canonical Main definitions remain the primary model.
 -/
+
+@[expose] public section
+noncomputable section
+
+open CategoryTheory CategoryTheory.Limits
+
+universe u v
+
+namespace HomologicalComplex₂
+
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+  [HasZeroObject C] [HasFiniteCoproducts C]
+variable {K L M : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)}
+
+/-- The total complex with its canonical partial-total filtration. -/
+noncomputable def horizontalTotalFilteredObject
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)) :
+    CategoryTheory.FilteredObject (ChainComplex C ℕ) ℕ where
+  X := K.total (ComplexShape.down ℕ)
+  filtration := horizontalTotalFiltration K
+
+/-- A bicomplex map induces its full-total map and the canonical partial-total stage maps. -/
+noncomputable def horizontalTotalFilteredObjectMap (f : K ⟶ L) :
+    horizontalTotalFilteredObject K ⟶ horizontalTotalFilteredObject L :=
+  CategoryTheory.FilteredObject.homMk (total.map f (ComplexShape.down ℕ))
+    (fun p => K.partialTotalHom f p)
+    (fun p => K.partialTotalHom_ι_naturality f p)
+
+omit [HasZeroObject C] in
+@[simp]
+theorem horizontalTotalFilteredObjectMap_hom (f : K ⟶ L) :
+    (horizontalTotalFilteredObjectMap f).hom = total.map f (ComplexShape.down ℕ) := rfl
+
+omit [HasZeroObject C] in
+@[simp]
+theorem horizontalTotalFilteredObjectMap_natTrans_app (f : K ⟶ L) (p : ℕ) :
+    (horizontalTotalFilteredObjectMap f).natTrans.app p = K.partialTotalHom f p := rfl
+
+/-- Canonical partial-total filtrations are functorial in the bicomplex. -/
+noncomputable def horizontalTotalFilteredObjectFunctor :
+    HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ) ⥤
+      CategoryTheory.FilteredObject (ChainComplex C ℕ) ℕ where
+  obj := horizontalTotalFilteredObject
+  map := horizontalTotalFilteredObjectMap
+  map_id K := by
+    apply CategoryTheory.FilteredObject.hom_ext
+    exact total.map_id K (ComplexShape.down ℕ)
+  map_comp f g := by
+    apply CategoryTheory.FilteredObject.hom_ext
+    exact total.map_comp f g (ComplexShape.down ℕ)
+
+end HomologicalComplex₂
+
+end
 
 @[expose] public section
 
@@ -30,9 +89,8 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
-universe v u
 
-namespace HomologicalComplex₂
+namespace HomologicalComplex₂.LegacyCoproduct
 
 variable {C : Type u} [Category.{v} C] [Preadditive C]
   [HasZeroObject C] [HasFiniteCoproducts C]
@@ -187,6 +245,83 @@ noncomputable def horizontalTotalFilteredObjectFunctor :
   map_comp f g := by
     apply CategoryTheory.FilteredObject.hom_ext
     exact total.map_comp f g (ComplexShape.down ℕ)
+
+end HomologicalComplex₂.LegacyCoproduct
+
+end
+
+namespace HomologicalComplex₂
+
+/-- The original callable retains its bounded-coproduct model. -/
+noncomputable abbrev horizontalFilteredTotalComplexMapOfBicomplex := @LegacyCoproduct.horizontalFilteredTotalComplexMapOfBicomplex
+
+/-- The original callable retains its bounded-coproduct model. -/
+abbrev horizontalFilteredTotalComplexMapOfBicomplex_naturality := @LegacyCoproduct.horizontalFilteredTotalComplexMapOfBicomplex_naturality
+
+/-- The original callable retains its bounded-coproduct model. -/
+@[reassoc (attr := simp)]
+abbrev horizontalFilteredTotalComplexMapOfBicomplex_toTotal := @LegacyCoproduct.horizontalFilteredTotalComplexMapOfBicomplex_toTotal
+
+/-- The original callable retains its bounded-coproduct model. -/
+noncomputable abbrev horizontalFilteredTotalMapOfBicomplex := @LegacyCoproduct.horizontalFilteredTotalMapOfBicomplex
+
+/-- The original callable retains its bounded-coproduct model. -/
+@[reassoc (attr := simp)]
+abbrev horizontalFilteredTotalMapOfBicomplex_toTotal := @LegacyCoproduct.horizontalFilteredTotalMapOfBicomplex_toTotal
+
+/-- The original callable retains its bounded-coproduct model. -/
+@[reassoc (attr := simp)]
+abbrev horizontalFilteredTotalι_mapOfBicomplex := @LegacyCoproduct.horizontalFilteredTotalι_mapOfBicomplex
+
+end HomologicalComplex₂
+
+
+noncomputable section
+
+namespace HomologicalComplex₂
+
+variable {C : Type u} [Category.{v} C] [Preadditive C]
+    [HasZeroObject C] [HasFiniteCoproducts C]
+
+/-- The original bounded-coproduct filtration and the canonical partial-total
+filtration are isomorphic with the identity on the actual full total. -/
+def horizontalTotalFilteredObjectLegacyIso
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)) :
+    LegacyCoproduct.horizontalTotalFilteredObject K ≅ horizontalTotalFilteredObject K :=
+  CategoryTheory.FilteredObject.isoMk (Iso.refl _)
+    (fun p => horizontalFilteredTotalComplexPartialTotalIso K p) (by
+      intro p
+      change (horizontalFilteredTotalComplexPartialTotalIso K p).hom ≫ K.partialTotalι p =
+        horizontalFilteredTotalComplexToTotal K p ≫ 𝟙 _
+      rw [Category.comp_id]
+      exact horizontalFilteredTotalComplexPartialTotalIso_hom_toTotal K p)
+
+/-- The comparison retains the same original total as its underlying map. -/
+@[simp]
+theorem horizontalTotalFilteredObjectLegacyIso_hom
+    (K : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)) :
+    (horizontalTotalFilteredObjectLegacyIso K).hom.hom =
+      𝟙 (K.total (ComplexShape.down ℕ)) := rfl
+
+/-- Every actual bicomplex coefficient map respects the original-to-canonical
+filtration comparison, without an isomorphism assumption on that coefficient. -/
+theorem horizontalTotalFilteredObjectLegacyIso_naturality
+    {K L : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ)} (f : K ⟶ L) :
+    LegacyCoproduct.horizontalTotalFilteredObjectMap f ≫
+        (horizontalTotalFilteredObjectLegacyIso L).hom =
+      (horizontalTotalFilteredObjectLegacyIso K).hom ≫ horizontalTotalFilteredObjectMap f := by
+  apply CategoryTheory.FilteredObject.hom_ext
+  change total.map f (ComplexShape.down ℕ) ≫ 𝟙 _ =
+    𝟙 _ ≫ total.map f (ComplexShape.down ℕ)
+  simp only [Category.comp_id, Category.id_comp]
+
+/-- The two actual first-quadrant filtered-total functors are naturally
+isomorphic through the identity on total maps and the earned stage comparisons. -/
+def horizontalTotalFilteredObjectLegacyNatIso :
+    LegacyCoproduct.horizontalTotalFilteredObjectFunctor ≅ horizontalTotalFilteredObjectFunctor :=
+  NatIso.ofComponents horizontalTotalFilteredObjectLegacyIso (by
+    intro K L f
+    exact horizontalTotalFilteredObjectLegacyIso_naturality f)
 
 end HomologicalComplex₂
 

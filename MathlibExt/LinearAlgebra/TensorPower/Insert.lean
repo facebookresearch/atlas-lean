@@ -6,7 +6,9 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-
+/-
+Author: @toskua
+-/
 module
 
 public import Mathlib.LinearAlgebra.TensorPower.Basic
@@ -14,11 +16,13 @@ public import Mathlib.LinearAlgebra.PiTensorProduct.Basic
 public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
-# Inserting a fixed tensor factor
+# Insertion of one fixed tensor factor
 
-The multilinear universal property defines insertion of a fixed module
-element into a tensor power. The source and target are the usual tensor
-powers, and only semiring and module structure are required.
+This is the native multilinear universal-property construction, with no new
+tensor carrier. The construction was used privately in the source-owned
+matrix Morita operators; this neutral owner permits the actual conjugation
+and general unit-frame consumers to reuse it. Only semiring/module structure
+is needed.
 -/
 
 @[expose] public section

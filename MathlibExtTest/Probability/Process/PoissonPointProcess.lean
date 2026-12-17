@@ -66,9 +66,22 @@ example : ∫⁻ η, η univ * η univ ∂(poissonPointProcess μ) = μ univ * (
   have hm := lintegral_lintegral_mecke μ hh
   have hmean : ∫⁻ η, η univ ∂(poissonPointProcess μ) = μ univ := by
     simpa using lintegral_lintegral μ (f := fun _ => 1) measurable_const
-  simp only [lintegral_const, Measure.add_apply, Measure.dirac_apply_of_mem (mem_univ _)] at hm
+  simp only [lintegral_const, add_apply, Measure.dirac_apply_of_mem (mem_univ _)] at hm
   rw [hm, lintegral_add_right _ measurable_const, hmean, lintegral_const,
     measure_univ (μ := poissonPointProcess μ), mul_one, mul_comm]
+
+/-- Campbell for a signed bounded function: with `f true = 1`, `f false = -1` and intensity
+`δ_true + 2 δ_false`, the pairing is integrable and `E ∫ f dη = 1 - 2 = -1`. -/
+example : Integrable (fun η : Measure Bool => ∫ b, (if b then (1 : ℝ) else -1) ∂η)
+      (poissonPointProcess boolIntensity) ∧
+    ∫ η, ∫ b, (if b then (1 : ℝ) else -1) ∂η ∂(poissonPointProcess boolIntensity) = -1 := by
+  have hf : Measurable fun b : Bool => if b then (1 : ℝ) else -1 := measurable_of_countable _
+  have hC : ∀ b : Bool, |(if b then (1 : ℝ) else -1)| ≤ 1 := fun b => by cases b <;> simp
+  refine ⟨integrable_integral boolIntensity hf hC, ?_⟩
+  rw [integral_integral boolIntensity hf hC, boolIntensity, two_smul,
+    integral_add_measure .of_finite (.of_finite (μ := Measure.dirac false + Measure.dirac false)),
+    integral_add_measure .of_finite .of_finite, integral_dirac, integral_dirac]
+  norm_num
 
 /-! ### Mapping -/
 
@@ -76,5 +89,19 @@ example : ∫⁻ η, η univ * η univ ∂(poissonPointProcess μ) = μ univ * (
 example : (poissonPointProcess μ).map (fun η => η.map (fun _ => ())) =
     poissonPointProcess (μ.map fun _ => ()) :=
   map_map μ measurable_const
+
+/-! ### Restriction -/
+
+/-- Restricting to the two singleton sets of `Bool` gives independent processes. -/
+example : (poissonPointProcess boolIntensity).map (fun η b => η.restrict {b}) =
+    Measure.pi fun b => poissonPointProcess (boolIntensity.restrict {b}) :=
+  map_restrict_pi boolIntensity (fun b => {b}) (fun _ => measurableSet_singleton _)
+    (fun _ _ h => Set.disjoint_singleton.2 h)
+
+/-- For two empty restrictions the joint law is concentrated at the zero configuration. -/
+example : (Measure.pi fun _ : Bool => poissonPointProcess (0 : Measure Bool)) =
+    Measure.dirac (fun _ : Bool => (0 : Measure Bool)) := by
+  simpa using (map_restrict_pi boolIntensity (fun _ : Bool => (∅ : Set Bool))
+    (fun _ => MeasurableSet.empty) (fun _ _ _ => by simp)).symm
 
 end MathlibExtTest.Probability.Process.PoissonPointProcess

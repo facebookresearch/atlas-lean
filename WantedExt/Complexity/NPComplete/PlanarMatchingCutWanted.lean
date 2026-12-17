@@ -16,11 +16,9 @@ classes", Journal of Graph Theory 62 (2009), 109-126, doi:10.1002/jgt.20390.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import WantedExt.Complexity.NPComplete.MatchingCutWanted
+public import CSLibExt.Complexity.NPComplete.PlanarMatchingCutDefs
 
 @[expose] public section
 
@@ -35,7 +33,7 @@ INSTANCE: a planar graph `G = (V, E)`.
 QUESTION: does `G` have a matching cut, that is, an edge cut that is also a matching?
 
 The instance, its well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.MatchingCutWanted` (a simple graph on `Fin n` given by an edge
+`CSLibExt.Complexity.NPComplete.MatchingCutDefs` (a simple graph on `Fin n` given by an edge
 list; the question asks for a decomposition, a red/blue colouring using both colours in which
 every vertex has at most one neighbour of the other colour, which is exactly a matching cut).
 The restriction adds that the graph is planar, as MathlibExt's shared predicate
@@ -47,32 +45,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: a well-formed MATCHING CUT instance whose graph is
-planar. -/
-def WellFormed (i : MatchingCutInstance) : Prop :=
-  MatchingCut.WellFormed i ∧ (Graph i).IsPlanar
+/-- **MATCHING CUT on planar graphs belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted planarMatchingCut_mem_NP :
+    planarMatchingCutDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- MATCHING CUT on planar graphs as a decision problem over bitstrings. -/
-noncomputable def planarMatchingCutDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MatchingCutInstance) x with
-  | some i => decide (WellFormed i ∧ MatchingCutFeasible i)
-  | none => false
+/-- **SAT reduces to MATCHING CUT on planar graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- **MATCHING CUT on planar graphs is NP-complete.** Source: Bonsma (2009). -/
-public theorem_wanted planarMatchingCut_npComplete :
-    planarMatchingCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L planarMatchingCutDec
+For the underlying NP-hardness result: Bonsma (2009). -/
+public theorem_wanted satDec_polyManyOneRed_planarMatchingCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec planarMatchingCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.PlanarMatchingCut

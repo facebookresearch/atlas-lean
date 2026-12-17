@@ -27,10 +27,9 @@ result of J. K. Lenstra.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopThreeMachinesWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopMakespanDefs
 
 @[expose] public section
 
@@ -68,7 +67,7 @@ NP membership: a schedule is given by start times, each at most `K` in a yes-ins
 a certificate of polynomial size in the binary input, checked in polynomial time.
 
 Encoding. The instance, its schedules and the question are those of `OMPT3||C_max`
-(`MultiprocessorTaskOpenShopThreeMachinesWanted`) without its restriction `m = 3`: the instance
+(`MultiprocessorTaskOpenShopThreeMachinesDefs`) without its restriction `m = 3`: the instance
 is the number of processors `m`, the stage processor sets (lists of processor indices), one list
 of `r` processing times per job (jobs listed one by one), and the bound `K`; the feasibility
 predicate `MultiprocessorTaskOpenShopThreeMachinesFeasible` does not depend on `m` (an
@@ -88,34 +87,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: at least one processor (`m ≥ 1`), well-formed stage
-processor sets (`StagesWellFormed`), and one processing time per stage for every job. -/
-def WellFormed (i : MultipurposeFlowShopThreeJobsInstance) : Prop :=
-  0 < i.1 ∧ StagesWellFormed i.1 i.2.1 ∧ ∀ job ∈ i.2.2.1, job.length = i.2.1.length
+/-- **`OMPT||C_max` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopMakespan_mem_NP :
+    multiprocessorTaskOpenShopMakespanDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `OMPT||C_max` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskOpenShopMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopThreeJobsInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorTaskOpenShopThreeMachinesFeasible i)
-  | none => false
+/-- **SAT reduces to `OMPT||C_max`.** The reduction is polynomial-time and preserves the decision
+on every bit string.
 
-/-- **`OMPT||C_max` is NP-complete.** Source: Brucker (2007), Chapter 11; Garey and Johnson
-(1979), [SS14] (Lenstra, 1977), and Williamson et al. (1997), via the classical open shop;
-Brucker and Knust, *Complexity results for scheduling problems*. -/
-public theorem_wanted multiprocessorTaskOpenShopMakespan_npComplete :
-    multiprocessorTaskOpenShopMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopMakespanDec
+For the underlying NP-hardness result: Brucker (2007), Chapter 11; Garey and Johnson (1979),
+[SS14] (Lenstra, 1977), and Williamson et al. (1997), via the classical open shop; Brucker and
+Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopMakespan

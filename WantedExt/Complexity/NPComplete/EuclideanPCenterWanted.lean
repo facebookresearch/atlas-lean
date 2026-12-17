@@ -18,11 +18,9 @@ MINIMUM GEOMETRIC DISK COVER.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Basic.Real.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.GeometricTravelingSalesmanWanted
+public import CSLibExt.Complexity.NPComplete.EuclideanPCenterDefs
 
 @[expose] public section
 
@@ -61,47 +59,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the points (pairs of encoded integers), the number `p` of disks, and the
-radius `r` as a pair `(num, den)` standing for `num / den`. -/
-abbrev EuclideanPCenterInstance := List ((ℕ × ℕ) × (ℕ × ℕ)) × ℕ × (ℕ × ℕ)
+/-- **EUCLIDEAN p-CENTER belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted euclideanPCenter_mem_NP :
+    euclideanPCenterDec ∈ Cslib.Complexity.NP
 
-/-- The radius `r = num / den` of the instance. -/
-noncomputable def radius (i : EuclideanPCenterInstance) : ℝ :=
-  (i.2.2.1 : ℝ) / i.2.2.2
+/-- **SAT reduces to EUCLIDEAN p-CENTER.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- Well-formedness of an instance: the points are distinct, `p` is positive, and the radius
-`num / den` has a positive denominator and is positive. -/
-def WellFormed (i : EuclideanPCenterInstance) : Prop :=
-  (i.1.map point).Nodup ∧ 0 < i.2.1 ∧ 0 < i.2.2.2 ∧ 0 < i.2.2.1
-
-/-- Some `p` centers in the plane put every point within Euclidean distance `r` of one of
-them. -/
-def EuclideanPCenterFeasible (i : EuclideanPCenterInstance) : Prop :=
-  ∃ c : Fin i.2.1 → ℝ × ℝ, ∀ q ∈ i.1, ∃ j,
-    ((point q).1 - (c j).1) ^ 2 + ((point q).2 - (c j).2) ^ 2 ≤ radius i ^ 2
-
-open Classical in
-/-- EUCLIDEAN p-CENTER as a decision problem over bitstrings. -/
-noncomputable def euclideanPCenterDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := EuclideanPCenterInstance) x with
-  | some i => decide (WellFormed i ∧ EuclideanPCenterFeasible i)
-  | none => false
-
-/-- **EUCLIDEAN p-CENTER is NP-complete.** Source: Megiddo and Supowit (1984); Crescenzi and
-Kann, MINIMUM GEOMETRIC DISK COVER. -/
-public theorem_wanted euclideanPCenter_npComplete :
-    euclideanPCenterDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L euclideanPCenterDec
+For the underlying NP-hardness result: Megiddo and Supowit (1984); Crescenzi and Kann, MINIMUM
+GEOMETRIC DISK COVER. -/
+public theorem_wanted satDec_polyManyOneRed_euclideanPCenter :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec euclideanPCenterDec
 
 end MetaMathlibExt.Complexity.NPComplete.EuclideanPCenter

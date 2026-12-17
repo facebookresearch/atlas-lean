@@ -47,6 +47,16 @@ Lagrange basis polynomial for these nodes. -/
 noncomputable def evalInterpolant (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∑ k : Fin n, f (x k) * Lagrange.evalBasis x k t
 
+/-- **Evaluation of the Lagrange interpolation polynomial.** At any real `t`, evaluating
+Mathlib's interpolating polynomial with data `f (x k)` agrees with `evalInterpolant x f t`.
+The identity of the two formulas does not require the nodes to be distinct. -/
+theorem eval_interpolate_univ_eq_evalInterpolant (f : ℝ → ℝ) (t : ℝ) :
+    (Lagrange.interpolate Finset.univ x (fun k => f (x k))).eval t =
+      Lagrange.evalInterpolant x f t := by
+  classical
+  simp only [Lagrange.interpolate_apply, evalInterpolant, evalBasis,
+    Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C]
+
 /-- **For pairwise distinct nodes, Lagrange basis polynomials equal one at their own node.** If the
 real nodes $x_0, \dots, x_{n-1}$ are pairwise distinct, then $\ell_k(x_k) = 1$ for every $k < n$,
 where $\ell_k$ is the $k$-th evaluated Lagrange basis polynomial for these nodes. -/
@@ -74,29 +84,21 @@ $f : \mathbb{R} \to \mathbb{R}$ and every $j < n$, the Lagrange interpolant of $
 satisfies $\mathcal{L}^n f(x_j) = f(x_j)$. -/
 theorem evalInterpolant_at_node (hx : Function.Injective x) (f : ℝ → ℝ) (j : Fin n) :
     Lagrange.evalInterpolant x f (x j) = f (x j) := by
-  classical
-  unfold Lagrange.evalInterpolant
-  rw [Finset.sum_eq_single j]
-  · rw [Lagrange.evalBasis_self x hx]
-    simp
-  · intro i _ hij
-    rw [Lagrange.evalBasis_of_ne x hij]
-    simp
-  · simp
+  rw [← Lagrange.eval_interpolate_univ_eq_evalInterpolant x f (x j)]
+  exact Lagrange.eval_interpolate_at_node (fun k => f (x k)) hx.injOn (Finset.mem_univ j)
 
 /-- **For pairwise distinct nodes, the Lebesgue function equals one at the nodes.** If the real
 nodes $x_0, \dots, x_{n-1}$ are pairwise distinct, then their Lebesgue function satisfies
 $L_n(x_j) = 1$ for every $j < n$. -/
 theorem lebesgueFunction_at_node (hx : Function.Injective x) (j : Fin n) :
     Lagrange.lebesgueFunction x (x j) = 1 := by
-  classical
-  unfold Lagrange.lebesgueFunction
-  rw [Finset.sum_eq_single j]
-  · rw [Lagrange.evalBasis_self x hx]
-    simp
-  · intro i _ hij
-    rw [Lagrange.evalBasis_of_ne x hij]
-    simp
-  · simp
+  calc Lagrange.lebesgueFunction x (x j)
+      = Lagrange.evalInterpolant x (fun _ => 1) (x j) := by
+        unfold Lagrange.lebesgueFunction Lagrange.evalInterpolant
+        refine Finset.sum_congr rfl fun k _ => ?_
+        by_cases hkj : k = j
+        · simp [hkj, Lagrange.evalBasis_self x hx]
+        · simp [Lagrange.evalBasis_of_ne x hkj]
+    _ = 1 := Lagrange.evalInterpolant_at_node x hx (fun _ => 1) j
 
 end Lagrange

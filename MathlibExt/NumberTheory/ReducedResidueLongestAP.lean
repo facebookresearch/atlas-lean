@@ -21,7 +21,8 @@ import Mathlib.Tactic.IntervalCases
 For a squarefree modulus, the largest prime factor bounds the length of a progression
 with fixed positive difference in any reduced residue window. For twice an odd prime `p`,
 the absolute least reduced residues form a progression of length `p - 1`. For a prime `p` congruent
-to three modulo four, the least value of the longest progression length is `(p + 1) / 2`.
+to three modulo four, the longest progression in the absolute least reduced residues has length
+`(p + 1) / 2`, which is also the minimum over all reduced residue windows.
 -/
 
 namespace MetaMathlibExt
@@ -77,6 +78,15 @@ Certain Reduced Residue System*, INTEGERS 26 (2026), Article A6, Section 1. -/
 public noncomputable def absLeastAPLength (n : ℕ) : ℕ :=
   longestAPLength (-⌈(n : ℚ) / 2⌉) n
 
+/-- If $b + i d \in R_m(n)$ for every $0 \le i \le s$, then the first term satisfies $m < b$ and
+the last term satisfies $b + s d \le m + n$. -/
+private theorem progression_bounds {m b : ℤ} {n d s : ℕ}
+    (h : ∀ i < s + 1, b + i * d ∈ reducedResidueWindow m n) : m < b ∧ b + s * d ≤ m + n := by
+  have hfirst := h 0 (by omega)
+  have hlast := h s (by omega)
+  simp [reducedResidueWindow] at hfirst hlast
+  omega
+
 /-- **Length bound for progressions in a reduced residue window.** Let $m$ be an integer and $n$
 a natural number, and let $R_m(n)$ be the set of integers $a$ with $m + 1 \le a \le m + n$ and
 $\gcd(a, n) = 1$. If $b$ is an integer, $d$ a positive integer and $s$ a natural number such
@@ -86,16 +96,10 @@ Source: Phothila, Thoket and Kanasri, *Length of the Longest Arithmetic Progress
 Certain Reduced Residue System*, INTEGERS 26 (2026), Article A6 (`R_m(n) ⊆ [m + 1, m + n]`). -/
 public theorem apLength_le {m b : ℤ} {n d s : ℕ} (hd : 0 < d)
     (h : ∀ i < s, b + i * d ∈ reducedResidueWindow m n) : s ≤ n := by
-  rcases Nat.eq_zero_or_pos s with rfl | hs
+  rcases s with _ | s
   · exact Nat.zero_le _
-  have h0 := h 0 hs
-  have h1 := h (s - 1) (by omega)
-  simp only [reducedResidueWindow, Finset.mem_filter, Finset.mem_Icc] at h0 h1
-  have hd' : (1 : ℤ) ≤ d := by exact_mod_cast hd
-  have hs' : ((s - 1 : ℕ) : ℤ) ≤ ((s - 1 : ℕ) : ℤ) * d :=
-    le_mul_of_one_le_right (by positivity) hd'
-  have : ((s - 1 : ℕ) : ℤ) ≤ n - 1 := by
-    have := h0.1.1; have := h1.1.2; push_cast at *; linarith
+  obtain ⟨hfirst, hlast⟩ := progression_bounds h
+  have hs' : (s : ℤ) ≤ s * d := le_mul_of_one_le_right (by positivity) (by exact_mod_cast hd)
   omega
 
 /-- **The longest progression length is at most the modulus.** For every integer $m$ and natural
@@ -161,6 +165,13 @@ private theorem exists_dvd_progression_term (b : ℤ) {p d : ℕ} (hp : p.Prime)
   push_cast
   rw [ZMod.natCast_zmod_val, div_mul_cancel₀ _ hd, add_neg_cancel]
 
+/-- If $q$ is a prime dividing $n$ and $a \in R_m(n)$, then $q \nmid a$, since $\gcd(a, n) = 1$. -/
+private theorem not_dvd_of_mem_reducedResidueWindow {m a : ℤ} {n q : ℕ} (hq : q.Prime)
+    (hqn : q ∣ n) (ha : a ∈ reducedResidueWindow m n) : ¬ (q : ℤ) ∣ a := by
+  have hcop : a.natAbs.Coprime n := (Finset.mem_filter.mp ha).2
+  rw [Int.natCast_dvd]
+  exact hq.coprime_iff_not_dvd.mp (hcop.symm.coprime_dvd_left hqn)
+
 /-- **Squarefree bound for progressions with a fixed difference.** Let $m$ be an integer, $n > 1$
 a squarefree natural number with largest prime factor $\operatorname{gpf}(n)$, and $d > 0$ a
 natural number. Then $f_m(d, n) \le \operatorname{gpf}(n) - 1$, where $f_m(d, n)$ is the length of
@@ -184,9 +195,7 @@ public theorem longestAPLengthWithDiff_le_gpf_sub_one_of_squarefree (m : ℤ) {n
     have hmax : p ≤ n.primeFactors.sup id := Finset.le_sup (f := id) hp
     have hs : s ≤ 1 := by
       by_contra! hs
-      have h₀ := (Finset.mem_Icc.mp (Finset.mem_filter.mp (h 0 (by omega))).1).1
-      have h₁ := (Finset.mem_Icc.mp (Finset.mem_filter.mp (h 1 hs)).1).2
-      simp at h₀ h₁
+      obtain ⟨hfirst, hlast⟩ := progression_bounds (s := 1) fun i hi => h i (by omega)
       omega
     omega
   · obtain ⟨p, hpn, hpd⟩ := Finset.not_subset.mp hsub
@@ -196,11 +205,7 @@ public theorem longestAPLengthWithDiff_le_gpf_sub_one_of_squarefree (m : ℤ) {n
       (fun h => hpd (hp.mem_primeFactors h hd.ne'))
     have hsi : s ≤ i := by
       by_contra! hi
-      have hgcd := (Finset.mem_filter.mp (h i hi)).2
-      have hcommon := Int.dvd_coe_gcd hdiv
-        (Int.natCast_dvd_natCast.mpr (Nat.dvd_of_mem_primeFactors hpn))
-      rw [hgcd] at hcommon
-      exact hp.not_dvd_one (Int.natCast_dvd_natCast.mp hcommon)
+      exact not_dvd_of_mem_reducedResidueWindow hp (Nat.dvd_of_mem_primeFactors hpn) (h i hi) hdiv
     omega
 
 /-- **Longest progressions of absolute least residues: twice an odd prime.** For an odd prime
@@ -282,24 +287,36 @@ private theorem centered_upper_bound {p k : ℕ} (hp : p.Prime) (hpk : p = 4 * k
   apply csSup_le'
   rintro s ⟨b, d, hd, h⟩
   by_contra! hs
-  have hfirst := (Finset.mem_Icc.mp (Finset.mem_filter.mp (h 0 (by omega))).1).1
-  have hlast := (Finset.mem_Icc.mp (Finset.mem_filter.mp (h (2 * k + 2) hs)).1).2
-  push_cast at hfirst hlast
+  obtain ⟨hfirst, hlast⟩ := progression_bounds (s := 2 * k + 2) fun i hi => h i (by omega)
+  push_cast at hlast
   -- A step of two or more would already put this term outside the window.
-  have hd1 : d = 1 := by
-    by_contra hne
-    have hmul := mul_le_mul_of_nonneg_left (show (2 : ℤ) ≤ d by omega)
-      (show (0 : ℤ) ≤ 2 * k + 2 by positivity)
-    omega
+  have hd1 : d = 1 := by nlinarith
   subst d
   -- With step one the progression must pass through zero.
   have hb : b ≤ 0 := by omega
   have hi : (-b).toNat < s := by omega
-  have hzero := (Finset.mem_filter.mp (h (-b).toNat hi)).2
-  apply hp.ne_one
-  simpa [Int.toNat_of_nonneg (neg_nonneg.mpr hb)] using hzero
+  exact not_dvd_of_mem_reducedResidueWindow hp dvd_rfl (h (-b).toNat hi)
+    (by simp [Int.toNat_of_nonneg (neg_nonneg.mpr hb)])
 
 end isLeast_longestAPLength_prime_of_mod_four_eq_three
+
+open isLeast_longestAPLength_prime_of_mod_four_eq_three in
+/-- **Longest progressions of absolute least residues: primes congruent to 3 mod 4.** For a
+prime $p \equiv 3 \pmod 4$, the length $g(p)$ of the longest arithmetic progression in the
+absolute least reduced residue system modulo $p$ is $(p + 1)/2$.
+
+Source: Chaninat Phothila, Natthakan Thoket and Narakorn Rompurk Kanasri, *Length of the Longest
+Arithmetic Progressions in a Certain Reduced Residue System*, INTEGERS 26 (2026), Article A6,
+Theorem 1 (`integers-2026-A6-thm-1`). -/
+public theorem absLeastAPLength_prime_of_mod_four_eq_three {p : ℕ} (hp : p.Prime)
+    (h4 : p % 4 = 3) : absLeastAPLength p = (p + 1) / 2 := by
+  let k := p / 4
+  have hpk : p = 4 * k + 3 := by dsimp [k]; omega
+  have hc : ⌈(p : ℚ) / 2⌉ = 2 * (k : ℤ) + 2 := by
+    rw [show (2 : ℚ) = ((2 : ℕ) : ℚ) by norm_num, Rat.ceil_natCast_div_natCast]
+    omega
+  rw [absLeastAPLength, hc, show (p + 1) / 2 = 2 * k + 2 by omega]
+  exact le_antisymm (centered_upper_bound hp hpk) (lower_bound _ hp hpk)
 
 open isLeast_longestAPLength_prime_of_mod_four_eq_three in
 /-- **Minimum longest progression length modulo a prime $p \equiv 3 \pmod 4$.** Let $p$ be a prime

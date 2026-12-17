@@ -98,13 +98,15 @@ structure IsSelector (sel : Finset D → Option D) : Prop where
 
 /-! ## The DAC pass -/
 
-/-- One DAC step at `x`: revise the arc from the parent of `x` to `x`. -/
+/-- One DAC step at `x`: revise the arc from the parent of `x` to `x`; no change when `x` has no
+parent. -/
 def dacStep (parent : X → Option X) (dom : X → Finset D) (x : X) : X → Finset D :=
   match parent x with
   | none => dom
   | some p => Function.update dom p (revise P dom p x)
 
-/-- The constraint checks of the DAC step at `x`: `|dom p| · |dom x|` for the parent `p`. -/
+/-- The constraint checks of the DAC step at `x`: `|dom p| · |dom x|` for the parent `p`, and
+`0` when `x` has no parent. -/
 def dacCost (parent : X → Option X) (dom : X → Finset D) (x : X) : ℕ :=
   match parent x with
   | none => 0
@@ -125,13 +127,27 @@ def dac (parent : X → Option X) (order : List X) (dom : X → Finset D) :
 variable {P} {parent : X → Option X} {order : List X}
 
 omit [DecidableEq D] in
-theorem dacStep_subset (dom : X → Finset D) (x v : X) : dacStep P parent dom x v ⊆ dom v := by
+/-- If `parent x = some p`, then the DAC step at `x` gives `p` the domain `revise P dom p x`:
+`dacStep P parent dom x p = revise P dom p x`. -/
+private theorem dacStep_parent {dom : X → Finset D} {x p : X} (h : parent x = some p) :
+    dacStep P parent dom x p = revise P dom p x := by
+  simp [dacStep, h]
+
+omit [DecidableEq D] in
+/-- If `parent x ≠ some v` (in particular if `x` is a root), then the DAC step at `x` leaves
+the domain of `v` unchanged: `dacStep P parent dom x v = dom v`. -/
+private theorem dacStep_of_ne {dom : X → Finset D} {x v : X} (h : parent x ≠ some v) :
+    dacStep P parent dom x v = dom v := by
   rcases hpx : parent x with _ | p
-  · simp only [dacStep, hpx, subset_refl]
-  · simp only [dacStep, hpx]
-    by_cases hv : v = p
-    · rw [hv, Function.update_self]; exact revise_subset P dom p x
-    · rw [Function.update_of_ne hv]
+  · simp [dacStep, hpx]
+  · have hv : v ≠ p := fun hvp => h (by rw [hpx, hvp])
+    simp [dacStep, hpx, hv]
+
+omit [DecidableEq D] in
+theorem dacStep_subset (dom : X → Finset D) (x v : X) : dacStep P parent dom x v ⊆ dom v := by
+  by_cases hv : parent x = some v
+  · rw [dacStep_parent hv]; exact revise_subset P dom v x
+  · rw [dacStep_of_ne hv]
 
 omit [DecidableEq D] in
 /-- **Domains only shrink.** -/
@@ -152,12 +168,9 @@ theorem isSolution_dacStep (hedge : ∀ x p, parent x = some p → (p, x) ∈ P.
     {dom : X → Finset D} {σ : X → D} (hσ : IsSolution P dom σ) (x : X) :
     IsSolution P (dacStep P parent dom x) σ := by
   refine ⟨fun v => ?_, hσ.2⟩
-  rcases hpx : parent x with _ | p
-  · simp only [dacStep, hpx]; exact hσ.1 v
-  · simp only [dacStep, hpx]
-    by_cases hv : v = p
-    · rw [hv, Function.update_self]; exact mem_revise_of_isSolution P hσ (hedge x p hpx)
-    · rw [Function.update_of_ne hv]; exact hσ.1 v
+  by_cases hv : parent x = some v
+  · rw [dacStep_parent hv]; exact mem_revise_of_isSolution P hσ (hedge x v hv)
+  · rw [dacStep_of_ne hv]; exact hσ.1 v
 
 omit [DecidableEq D] in
 theorem isSolution_dacPass (hedge : ∀ x p, parent x = some p → (p, x) ∈ P.arcs)
@@ -177,9 +190,9 @@ theorem isSolution_dac (hedge : ∀ x p, parent x = some p → (p, x) ∈ P.arcs
   isSolution_dacPass hedge _ hσ
 
 omit [DecidableEq D] in
-/-- The DAC pass invariant on the list `ys` of variables still to process: no listed variable
-has an unlisted (processed) parent, and the arc from each processed variable's parent is
-consistent. -/
+/-- The DAC pass makes every parent-to-child arc consistent, given no self-parent and, for the
+list `ys` still to process: no earlier listed variable is the parent of a later one, every parent
+of a listed variable is listed, and arcs into unlisted children are already consistent. -/
 theorem dirArcConsistent_dacPass (hirr : ∀ x, parent x ≠ some x) :
     ∀ (ys : List X) (dom : X → Finset D),
       ys.Pairwise (fun a b => parent b ≠ some a) →
@@ -195,39 +208,20 @@ theorem dirArcConsistent_dacPass (hirr : ∀ x, parent x ≠ some x) :
         by_cases hyx : y = x
         · rw [hyx]; exact hpw'.1 x' hx'
         · exact hrem x' (List.mem_cons_of_mem _ hx') y (by simp [hyx, hy])
-      · intro y hy q hq
-        rcases hpx : parent x with _ | p
-        · have hyx : y ≠ x := fun h => by rw [h, hpx] at hq; simp at hq
-          simp only [dacStep, hpx]
-          exact hinv y (by simp [hyx, hy]) q hq
-        · simp only [dacStep, hpx]
-          by_cases hyx : y = x
-          · rw [hyx, hpx] at hq
-            rw [hyx, ← Option.some.inj hq]
-            have hxp : x ≠ p := fun h => hirr x (by rw [hpx, h])
-            intro a ha
-            change a ∈ Function.update dom p (revise P dom p x) p at ha
-            change ∃ b ∈ Function.update dom p (revise P dom p x) x, P.allowed p x a b = true
-            rw [Function.update_self] at ha
-            rw [Function.update_of_ne hxp]
-            obtain ⟨-, b, hb, hab⟩ := Finset.mem_filter.1 ha
-            exact ⟨b, hb, hab⟩
-          · have hy' : y ∉ x :: xs := by simp [hyx, hy]
-            have hyp : y ≠ p := fun h => hrem x List.mem_cons_self y hy' (by rw [hpx, h])
-            have hc := hinv y hy' q hq
-            intro a ha
-            change a ∈ Function.update dom p (revise P dom p x) q at ha
-            change ∃ b ∈ Function.update dom p (revise P dom p x) y, P.allowed q y a b = true
-            rw [Function.update_of_ne hyp]
-            have ha' : a ∈ dom q := by
-              by_cases hqp : q = p
-              · rw [hqp, Function.update_self] at ha
-                rw [hqp]; exact revise_subset P dom p x ha
-              · rwa [Function.update_of_ne hqp] at ha
-            exact hc a ha'
+      · intro y hy q hq a ha
+        by_cases hyx : y = x
+        · rw [hyx] at hq ⊢
+          rw [dacStep_parent hq] at ha
+          rw [dacStep_of_ne (hirr x)]
+          obtain ⟨-, b, hb, hab⟩ := Finset.mem_filter.1 ha
+          exact ⟨b, hb, hab⟩
+        · have hy' : y ∉ x :: xs := by simp [hyx, hy]
+          rw [dacStep_of_ne (hrem x List.mem_cons_self y hy')]
+          exact hinv y hy' q hq a (dacStep_subset dom x q ha)
 
 omit [DecidableEq D] in
-/-- **The DAC pass establishes directional arc consistency.** -/
+/-- **The DAC pass establishes directional arc consistency** under a rooted order
+(`RootedOrder parent order`). -/
 theorem dirArcConsistent_dac (hord : RootedOrder parent order) (dom : X → Finset D) :
     DirArcConsistent P parent (dac P parent order dom).ret :=
   dirArcConsistent_dacPass hord.irrefl order.reverse dom (List.pairwise_reverse.2 hord.before)
@@ -259,8 +253,9 @@ theorem dac_time_le (d : ℕ) (dom : X → Finset D) (hd : ∀ v, (dom v).card �
   rwa [List.length_reverse] at this
 
 omit [DecidableEq D] in
-/-- **Cost bound, counted by variables**: under a rooted order, which lists every variable
-exactly once, the DAC pass performs at most `Fintype.card X · d²` constraint checks. -/
+/-- **Cost bound, counted by variables**: for domains of size at most `d`, under a rooted order,
+which lists every variable exactly once, the DAC pass performs at most `Fintype.card X · d²`
+constraint checks. -/
 theorem dac_time_le_card [Fintype X] (hord : RootedOrder parent order) (d : ℕ)
     (dom : X → Finset D) (hd : ∀ v, (dom v).card ≤ d) :
     (dac P parent order dom).time ≤ Fintype.card X * (d * d) := by
@@ -274,7 +269,8 @@ theorem dac_time_le_card [Fintype X] (hord : RootedOrder parent order) (d : ℕ)
   rw [← hlen]
   exact dac_time_le d dom hd
 
-/-- AC-3's domains are directionally arc consistent when every parent edge is an arc. -/
+/-- For a symmetric CSP (`Symmetric P`) with no arc from a variable to itself, AC-3's domains
+are directionally arc consistent when every parent edge is an arc. -/
 theorem dirArcConsistent_ac3All [Fintype X] (hedge : ∀ x p, parent x = some p → (p, x) ∈ P.arcs)
     (hsym : Symmetric P) (hdist : ∀ e ∈ P.arcs, e.1 ≠ e.2) (dom : X → Finset D) :
     DirArcConsistent P parent (ac3All P dom).ret :=
@@ -283,7 +279,8 @@ theorem dirArcConsistent_ac3All [Fintype X] (hedge : ∀ x p, parent x = some p 
 /-! ## Greedy assignment -/
 
 variable (P parent) in
-/-- The values of `x` compatible with the value of its parent under `σ`. -/
+/-- The values of `x` compatible with the value of its parent under `σ`; the whole current
+domain of `x` when `x` has no parent. -/
 def candidates (dom : X → Finset D) (σ : X → D) (x : X) : Finset D :=
   match parent x with
   | none => dom x
@@ -307,7 +304,8 @@ def greedy [Inhabited D] (sel : Finset D → Option D) (dom : X → Finset D) : 
 
 variable (P parent) in
 /-- The greedy invariant for the list `xs` of variables still to assign: every assigned variable
-has a value in its domain, an assigned parent, and a value compatible with its parent's. -/
+has a value in its domain, and if it has a parent, that parent is assigned with a compatible
+value. An assigned root needs only domain membership. -/
 def GreedyInv (dom : X → Finset D) (xs : List X) (σ : X → D) : Prop :=
   ∀ y, y ∉ xs → σ y ∈ dom y ∧ ∀ p, parent y = some p → p ∉ xs ∧ P.allowed p y (σ p) (σ y) = true
 
@@ -390,7 +388,8 @@ theorem isSolution_of_greedyInv (hsym : Symmetric P) (htree : IsTreeArcs P paren
   · rw [hsym]; exact ((h e.1 List.not_mem_nil).2 e.2 hp).2
 
 omit [DecidableEq D] in
-/-- **Greedy is sound**: on a forest, whatever greedy returns is a solution. -/
+/-- **Greedy is sound**: for a selection function `sel`, a rooted order and a symmetric CSP
+(`Symmetric P`) on a forest, whatever greedy returns is a solution. -/
 theorem isSolution_of_greedy_eq_some [Inhabited D] {sel : Finset D → Option D}
     (hsel : IsSelector sel) (hord : RootedOrder parent order) (hsym : Symmetric P)
     (htree : IsTreeArcs P parent) {dom : X → Finset D} {σ : X → D}
@@ -399,15 +398,17 @@ theorem isSolution_of_greedy_eq_some [Inhabited D] {sel : Finset D → Option D}
     (greedyInv_greedyFrom hsel hord.irrefl order _ σ hord.before (greedyInv_init hord dom _) h)
 
 omit [DecidableEq D] in
-/-- **Backtrack-free**: on directionally arc consistent nonempty domains greedy never fails. -/
+/-- **Backtrack-free**: for a selection function `sel` and a rooted order, on directionally arc
+consistent nonempty domains greedy never fails. -/
 theorem greedy_ne_none [Inhabited D] {sel : Finset D → Option D} (hsel : IsSelector sel)
     (hord : RootedOrder parent order) {dom : X → Finset D} (hdac : DirArcConsistent P parent dom)
     (hne : ∀ x, (dom x).Nonempty) : greedy P parent order sel dom ≠ none :=
   greedyFrom_ne_none hsel hord.irrefl hdac hne order _ hord.before (greedyInv_init hord dom _)
 
 omit [DecidableEq D] in
-/-- On a forest with directionally arc consistent domains, greedy succeeds iff every domain is
-nonempty (and then returns a solution, `isSolution_of_greedy_eq_some`). -/
+/-- For a selection function `sel`, a rooted order and a symmetric CSP (`Symmetric P`) on a forest
+with directionally arc consistent domains, greedy succeeds iff every domain is nonempty (and then
+returns a solution, `isSolution_of_greedy_eq_some`). -/
 theorem greedy_ne_none_iff [Inhabited D] {sel : Finset D → Option D} (hsel : IsSelector sel)
     (hord : RootedOrder parent order) (hsym : Symmetric P) (htree : IsTreeArcs P parent)
     {dom : X → Finset D} (hdac : DirArcConsistent P parent dom) :
@@ -424,7 +425,9 @@ def treeSolve [Inhabited D] (sel : Finset D → Option D) (dom : X → Finset D)
   greedy P parent order sel (dac P parent order dom).ret
 
 omit [DecidableEq D] in
-/-- Whatever `treeSolve` returns is a solution. -/
+/-- For a selection function `sel`, a rooted order and a symmetric CSP (`Symmetric P`) whose
+constraint graph is contained in the forest of `parent` (`IsTreeArcs`), whatever `treeSolve`
+returns is a solution. -/
 theorem isSolution_of_treeSolve_eq_some [Inhabited D] {sel : Finset D → Option D}
     (hsel : IsSelector sel) (hord : RootedOrder parent order) (hsym : Symmetric P)
     (htree : IsTreeArcs P parent) {dom : X → Finset D} {σ : X → D}
@@ -433,9 +436,10 @@ theorem isSolution_of_treeSolve_eq_some [Inhabited D] {sel : Finset D → Option
   exact ⟨fun v => dac_subset dom v (hσ.1 v), hσ.2⟩
 
 omit [DecidableEq D] in
-/-- **The tree-CSP algorithm is complete without backtracking**: when the constraint graph is
-the forest of `parent` (every arc a parent edge and every parent edge an arc), `treeSolve`
-succeeds iff the CSP has a solution. -/
+/-- **The tree-CSP algorithm is complete without backtracking**: for a selection function `sel`,
+a rooted order and a symmetric CSP (`Symmetric P`) whose constraint graph is the forest of `parent`
+(every arc a parent edge and every parent edge an arc), `treeSolve` succeeds iff the CSP has a
+solution. -/
 theorem treeSolve_ne_none_iff [Inhabited D] {sel : Finset D → Option D} (hsel : IsSelector sel)
     (hord : RootedOrder parent order) (hsym : Symmetric P) (htree : IsTreeArcs P parent)
     (hedge : ∀ x p, parent x = some p → (p, x) ∈ P.arcs) (dom : X → Finset D) :

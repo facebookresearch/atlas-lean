@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.PowerSeries.Inverse
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
 import Mathlib.RingTheory.PowerSeries.Derivative
+import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
 
 /-!
 # Generalized Eulerian polynomials at minus one
@@ -162,27 +163,36 @@ private lemma subst_ok : HasSubst (base - 1) := by
   apply HasSubst.of_constantCoeff_zero'
   simp [const_base]
 
-private lemma const_gen (q : ℚ) : constantCoeff (gen q) = 1 := by
+private lemma const_binomial_subst (q : ℚ) {u : Series} (hu : constantCoeff u = 1) :
+    constantCoeff ((binomialSeries ℚ q).subst (u - 1)) = 1 := by
   change MvPowerSeries.constantCoeff _ = _
-  rw [gen, constantCoeff_subst_of_constantCoeff_zero]
+  rw [constantCoeff_subst_of_constantCoeff_zero]
   · simp
-  · change constantCoeff (base - 1) = 0
-    simp [const_base]
+  · change constantCoeff (u - 1) = 0
+    simp [hu]
 
-private lemma deriv_gen (q : ℚ) : derivative (gen q) = C q * slope * gen q := by
+private lemma const_gen (q : ℚ) : constantCoeff (gen q) = 1 :=
+  const_binomial_subst q const_base
+
+private lemma deriv_binomial_subst (q : ℚ) {u s : Series} (hu : HasSubst (u - 1))
+    (hd : derivative u = u * s) :
+    derivative ((binomialSeries ℚ q).subst (u - 1)) =
+      C q * s * (binomialSeries ℚ q).subst (u - 1) := by
   have h : binomialSeries ℚ q = binomialSeries ℚ (q - 1) * (1 + X) := by
     convert binomialSeries_add (A := ℚ) (q - 1) 1 using 1
     · rw [sub_add_cancel]
     · rw [← Nat.cast_one (R := ℚ), binomialSeries_nat, pow_one]
-  have hs : ((1 + X : Series).subst (base - 1) : Series) = base := by
-    rw [← coe_substAlgHom subst_ok, map_add, map_one, substAlgHom_X]
+  have hs : ((1 + X : Series).subst (u - 1) : Series) = u := by
+    rw [← coe_substAlgHom hu, map_add, map_one, substAlgHom_X]
     ring
-  unfold gen
-  rw [derivative_subst subst_ok, deriv_binomial, subst_mul subst_ok, subst_C,
-    map_sub, derivative_one, sub_zero, deriv_base]
-  conv_rhs => rw [h, subst_mul subst_ok, hs]
+  rw [derivative_subst hu, deriv_binomial, subst_mul hu, subst_C,
+    map_sub, derivative_one, sub_zero, hd]
+  conv_rhs => rw [h, subst_mul hu, hs]
   change C q * _ * _ = _
   ring
+
+private lemma deriv_gen (q : ℚ) : derivative (gen q) = C q * slope * gen q :=
+  deriv_binomial_subst q subst_ok deriv_base
 
 private lemma coefficient (q t : ℚ) (n : ℕ) :
     generalizedEulerianP q t (-1) 1 n = constantCoeff (derivative^[n] (gen q)) := by
@@ -257,17 +267,16 @@ private lemma deriv_prod {ι : Type} [DecidableEq ι] (s : Finset ι) (f : ι �
 -- Splitting an edge replaces it by a fall followed by a rise. Summing over the
 -- color of the new vertex gives the derivative of the original edge weight.
 private lemma insert_sum {α : Type} [Fintype α] (K : Kernel α)
-    (hfix : ∑ b, K.flat b b = slope)
     (hd : ∀ {m : ℕ} (i j : Fin m) a b,
       derivative (K.edge i j a b) = ∑ v, K.down a v * K.up v b)
     (q : ℚ) {n : ℕ} (w : Equiv.Perm (Fin n)) (c : Fin n → α) :
     ∑ p : Fin (n + 1), ∑ b : α,
         K.weight q (Equiv.Perm.decomposeFin.symm (p, w)) (Fin.cons b c) =
-      C q * slope * K.weight q w c + derivative (K.weight q w c) := by
+      C q * (∑ b, K.flat b b) * K.weight q w c + derivative (K.weight q w c) := by
   rw [Fin.sum_univ_succ]
   congr 1
   · simp_rw [fixed_insert]
-    rw [← Finset.sum_mul, ← Finset.mul_sum, hfix]
+    rw [← Finset.sum_mul, ← Finset.mul_sum]
   · rw [← Equiv.sum_comp w (fun j => ∑ b : α,
       K.weight q (Equiv.Perm.decomposeFin.symm (j.succ, w)) (Fin.cons b c))]
     simp_rw [split_insert]
@@ -278,12 +287,11 @@ private lemma insert_sum {α : Type} [Fintype α] (K : Kernel α)
       Finset.mul_sum]
     exact Finset.sum_congr rfl fun _ _ => by ring
 
-private lemma expand {α : Type} [Fintype α] (K : Kernel α)
-    (hfix : ∑ b, K.flat b b = slope)
+private lemma expand_derivatives {α : Type} [Fintype α] (K : Kernel α) (q : ℚ) (g : Series)
+    (hg : derivative g = C q * (∑ b, K.flat b b) * g)
     (hd : ∀ {m : ℕ} (i j : Fin m) a b,
-      derivative (K.edge i j a b) = ∑ v, K.down a v * K.up v b)
-    (q : ℚ) (n : ℕ) :
-    derivative^[n] (gen q) = gen q * ∑ w : Equiv.Perm (Fin n), ∑ c, K.weight q w c := by
+      derivative (K.edge i j a b) = ∑ v, K.down a v * K.up v b) (n : ℕ) :
+    derivative^[n] g = g * ∑ w : Equiv.Perm (Fin n), ∑ c, K.weight q w c := by
   classical
   induction n with
   | zero =>
@@ -291,7 +299,7 @@ private lemma expand {α : Type} [Fintype α] (K : Kernel α)
       simp [cycleQuotientCount_eq]
     simp [Kernel.weight, Finset.univ_unique, hc, Subsingleton.elim (default : Equiv.Perm (Fin 0)) 1]
   | succ n ih =>
-    rw [Function.iterate_succ_apply', ih, Derivation.leibniz, deriv_gen]
+    rw [Function.iterate_succ_apply', ih, Derivation.leibniz, hg]
     simp only [smul_eq_mul, map_sum]
     have splitColors (v : Equiv.Perm (Fin (n + 1))) :
         ∑ c, K.weight q v c = ∑ c : Fin n → α, ∑ b : α, K.weight q v (Fin.cons b c) := by
@@ -305,11 +313,19 @@ private lemma expand {α : Type} [Fintype α] (K : Kernel α)
     have hs (w : Equiv.Perm (Fin n)) :
         ∑ p : Fin (n + 1), ∑ c : Fin n → α, ∑ b : α,
             K.weight q (Equiv.Perm.decomposeFin.symm (p, w)) (Fin.cons b c) =
-          ∑ c, (C q * slope * K.weight q w c + derivative (K.weight q w c)) := by
+          ∑ c, (C q * (∑ b, K.flat b b) * K.weight q w c + derivative (K.weight q w c)) := by
       rw [Finset.sum_comm]
-      simp_rw [insert_sum K hfix hd]
+      simp_rw [insert_sum K hd]
     simp_rw [hs, Finset.sum_add_distrib, ← Finset.mul_sum]
     ring
+
+private lemma expand {α : Type} [Fintype α] (K : Kernel α)
+    (hfix : ∑ b, K.flat b b = slope)
+    (hd : ∀ {m : ℕ} (i j : Fin m) a b,
+      derivative (K.edge i j a b) = ∑ v, K.down a v * K.up v b)
+    (q : ℚ) (n : ℕ) :
+    derivative^[n] (gen q) = gen q * ∑ w : Equiv.Perm (Fin n), ∑ c, K.weight q w c :=
+  expand_derivatives K q (gen q) (by rw [hfix, deriv_gen]) hd n
 
 private noncomputable def signedKernel : Kernel Unit where
   up _ _ := slope - 1
@@ -522,6 +538,569 @@ theorem generalizedEulerianP_neg_one (q t : ℚ) (n : ℕ) :
       rintro ⟨_, he, hd⟩
       exact h ⟨by rw [he], hd⟩
     simp only [ite_eq_right h, ite_eq_right h', mul_zero]
+
+namespace generalizedEulerianP_eq_sum_perm
+
+open generalizedEulerianP_neg_one
+
+private noncomputable def expAt (a : ℚ) : Series := rescale a (exp ℚ)
+
+private lemma const_expAt (a : ℚ) : constantCoeff (expAt a) = 1 := by
+  rw [← coeff_zero_eq_constantCoeff_apply, expAt, coeff_rescale]
+  simp
+
+private lemma deriv_expAt (a : ℚ) : derivative (expAt a) = C a * expAt a := by
+  ext n
+  have h := congrArg (coeff n) (derivative_exp ℚ)
+  rw [coeff_derivative] at h
+  simp only [expAt, coeff_derivative, coeff_rescale, coeff_C_mul, pow_succ]
+  linear_combination a ^ n * a * h
+
+private noncomputable def den (x y : ℚ) : Series := C x * expAt y - C y * expAt x
+
+private noncomputable def base (x y : ℚ) : Series := C (x - y) * (den x y)⁻¹
+
+private noncomputable def slope (x y : ℚ) : Series := -derivative (den x y) * (den x y)⁻¹
+
+private lemma const_den (x y : ℚ) : constantCoeff (den x y) = x - y := by
+  simp [den, const_expAt]
+
+private lemma const_base {x y : ℚ} (hxy : x ≠ y) : constantCoeff (base x y) = 1 := by
+  simp [base, constantCoeff_inv, const_den, sub_ne_zero.mpr hxy]
+
+private lemma deriv_den (x y : ℚ) : derivative (den x y) = C (x * y) * (expAt y - expAt x) := by
+  simp only [den, map_sub, Derivation.leibniz, derivative_C, smul_eq_mul,
+    deriv_expAt, map_mul]
+  ring
+
+private lemma const_slope (x y : ℚ) : constantCoeff (slope x y) = 0 := by
+  simp [slope, deriv_den, const_expAt]
+
+-- Differentiating −den′/den uses the second-order equation for the two exponentials.
+private lemma deriv_slope {x y : ℚ} (hxy : x ≠ y) :
+    derivative (slope x y) = (slope x y + C y) * (slope x y + C x) := by
+  have hd : derivative (derivative (den x y)) =
+      C (x + y) * derivative (den x y) - C (x * y) * den x y := by
+    rw [deriv_den, den]
+    simp only [map_sub, Derivation.leibniz, derivative_C, smul_eq_mul, deriv_expAt,
+      map_add, map_mul]
+    ring
+  have hu := PowerSeries.mul_inv_cancel (den x y) (by rw [const_den]; exact sub_ne_zero.mpr hxy)
+  simp only [slope, Derivation.leibniz, map_neg, derivative_inv', hd, smul_eq_mul, map_add, map_mul]
+  linear_combination C x * C y * hu
+
+private lemma deriv_base (x y : ℚ) : derivative (base x y) = base x y * slope x y := by
+  simp only [base, slope, Derivation.leibniz, derivative_C, derivative_inv', smul_eq_mul]
+  ring
+
+private lemma const_series (q t : ℚ) {x y : ℚ} (hxy : x ≠ y) :
+    constantCoeff (generalizedEulerianSeries q t x y) = 1 := by
+  change constantCoeff ((binomialSeries ℚ q).subst (base x y - 1) * expAt ((x + y) * q * t)) = 1
+  rw [map_mul, const_expAt, mul_one]
+  exact const_binomial_subst q (const_base hxy)
+
+private lemma deriv_series (q t : ℚ) {x y : ℚ} (hxy : x ≠ y) :
+    derivative (generalizedEulerianSeries q t x y) =
+      C q * (slope x y + C ((x + y) * t)) * generalizedEulerianSeries q t x y := by
+  have hs : HasSubst (base x y - 1) := HasSubst.of_constantCoeff_zero' (by simp [const_base hxy])
+  have hb := deriv_binomial_subst q hs (deriv_base x y)
+  change derivative ((binomialSeries ℚ q).subst (base x y - 1) * expAt ((x + y) * q * t)) =
+    _ * _ * ((binomialSeries ℚ q).subst (base x y - 1) * expAt ((x + y) * q * t))
+  simp only [Derivation.leibniz, smul_eq_mul, hb, deriv_expAt, map_mul]
+  ring
+
+-- Splitting an edge inserts a fall and a rise. At z = 0 the slope vanishes, leaving
+-- the weights x, (x + y)t and y for a rise, a fixed point and a fall, respectively.
+private noncomputable def kernel (t x y : ℚ) : Kernel Unit where
+  up _ _ := slope x y + C x
+  flat _ _ := slope x y + C ((x + y) * t)
+  down _ _ := slope x y + C y
+
+private lemma card_falls {n : ℕ} (w : Equiv.Perm (Fin n)) :
+    (Finset.univ.filter fun i ↦ w i < i).card = excedanceCount n w⁻¹ := by
+  rw [excedanceCount, ← Fintype.card_subtype, ← Fintype.card_subtype]
+  exact Fintype.card_congr (w.subtypeEquiv fun i ↦ by simp)
+
+private lemma const_weight (q t x y : ℚ) {n : ℕ} (w : Equiv.Perm (Fin n)) :
+    constantCoeff ((kernel t x y).weight q w fun _ ↦ ()) =
+      q ^ cycleQuotientCount w * t ^ Fintype.card (Function.fixedPoints w) *
+        x ^ excedanceCount n w * y ^ excedanceCount n w⁻¹ *
+        (x + y) ^ Fintype.card (Function.fixedPoints w) := by
+  rw [Kernel.weight, map_mul, constantCoeff_C, map_prod]
+  have h (i : Fin n) : constantCoeff ((kernel t x y).factor w (fun _ ↦ ()) i) =
+      (if i < w i then x else 1) * (if w i < i then y else 1) *
+        (if w i = i then (x + y) * t else 1) := by
+    rcases lt_trichotomy i (w i) with hi | hi | hi
+    · simp [Kernel.factor, Kernel.edge, kernel, hi, hi.ne', hi.not_gt, const_slope]
+    · simp [Kernel.factor, Kernel.edge, kernel, ← hi, const_slope]
+    · simp [Kernel.factor, Kernel.edge, kernel, hi, hi.ne, hi.ne', hi.not_gt, const_slope]
+  have hfix : (Finset.univ.filter fun i ↦ w i = i).card = Fintype.card (Function.fixedPoints w) :=
+    (Fintype.card_subtype fun i ↦ w i = i).symm
+  simp_rw [h, Finset.prod_mul_distrib, Finset.prod_ite, Finset.prod_const_one, mul_one,
+    Finset.prod_const]
+  rw [card_falls, hfix, mul_pow]
+  change q ^ _ * (x ^ excedanceCount n w * y ^ _ * _) = _
+  ring
+
+private lemma coefficient (q t : ℚ) {x y : ℚ} (hxy : x ≠ y) (n : ℕ) :
+    generalizedEulerianP q t x y n =
+      ∑ w : Equiv.Perm (Fin n), constantCoeff ((kernel t x y).weight q w fun _ ↦ ()) := by
+  rw [generalizedEulerianP, ← constantCoeff_iterate_derivative,
+    expand_derivatives (kernel t x y) q (generalizedEulerianSeries q t x y)]
+  · simp [const_series q t hxy, map_sum]
+  · simpa [kernel] using deriv_series q t hxy
+  · intro m i j a b
+    simp only [Kernel.edge]
+    split_ifs <;> simp [kernel, deriv_slope hxy]
+
+end generalizedEulerianP_eq_sum_perm
+
+/-- **Permutation expansion of the generalized Eulerian polynomials.** Let $P_n(q, t; x, y)$ be
+the generalized Eulerian polynomial and let $S_n$ be the set of permutations of
+$\{0, 1, \dots, n-1\}$. For $w \in S_n$ write $\mathrm{cyc}(w)$ for the number of cycles of $w$
+(fixed points counted as cycles), $\mathrm{fix}(w)$ for the number of fixed points of $w$, and
+$\mathrm{exc}(w)$ for the number of excedances of $w$, the points $i$ with $w(i) > i$. Then for
+all rational numbers $q, t, x, y$ with $x \ne y$ and every $n \ge 0$,
+$$
+P_n(q, t; x, y) = \sum_{w \in S_n} q^{\mathrm{cyc}(w)} t^{\mathrm{fix}(w)} x^{\mathrm{exc}(w)}
+y^{\mathrm{exc}(w^{-1})} (x + y)^{\mathrm{fix}(w)}.
+$$
+
+Source: Pasquale Petrullo and Domenico Senato, *Generalized Eulerian Polynomials with a
+Nonnegative Gamma Vector*, Journal of Integer Sequences 27 (2024), Article 24.1.5, Theorem 2
+(`jis-2024-24.1.5-thm-2`). -/
+public theorem generalizedEulerianP_eq_sum_perm (q t x y : ℚ) (hxy : x ≠ y) (n : ℕ) :
+    generalizedEulerianP q t x y n =
+      ∑ w : Equiv.Perm (Fin n),
+        q ^ cycleQuotientCount w * t ^ Fintype.card (Function.fixedPoints w) *
+          x ^ excedanceCount n w * y ^ excedanceCount n w⁻¹ *
+          (x + y) ^ Fintype.card (Function.fixedPoints w) := by
+  rw [generalizedEulerianP_eq_sum_perm.coefficient q t hxy n]
+  exact Finset.sum_congr rfl fun w _ ↦ generalizedEulerianP_eq_sum_perm.const_weight q t x y w
+
+namespace generalizedEulerianP_gamma_nonneg
+
+open generalizedEulerianP_eq_sum_perm
+
+-- A summand records powers of q, t, x + y, xy and the logarithmic slope, in that order.
+-- Its multiplicity is independent of all four parameters.
+private structure Term where
+  count : ℕ
+  qDeg : ℕ
+  tDeg : ℕ
+  linearDeg : ℕ
+  quadDeg : ℕ
+  slopeDeg : ℕ
+
+private noncomputable def Term.eval (m : Term) (q t x y : ℚ) : Series :=
+  C ((m.count : ℚ) * q ^ m.qDeg * t ^ m.tDeg * (x + y) ^ m.linearDeg * (x * y) ^ m.quadDeg) *
+    slope x y ^ m.slopeDeg
+
+-- The first two branches differentiate the generating series. The remaining three
+-- differentiate the slope power using s' = s² + (x + y)s + xy.
+private def Term.step (m : Term) (a : Fin 5) : Term :=
+  if a = 0 then { m with qDeg := m.qDeg + 1, slopeDeg := m.slopeDeg + 1 }
+  else if a = 1 then { m with qDeg := m.qDeg + 1, tDeg := m.tDeg + 1, linearDeg := m.linearDeg + 1 }
+  else if a = 2 then { m with count := m.count * m.slopeDeg, slopeDeg := m.slopeDeg + 1 }
+  else if a = 3 then { m with count := m.count * m.slopeDeg, linearDeg := m.linearDeg + 1 }
+  else
+    { m with
+      count := m.count * m.slopeDeg
+      quadDeg := m.quadDeg + 1
+      slopeDeg := m.slopeDeg - 1 }
+
+private lemma deriv_slope_pow {x y : ℚ} (hxy : x ≠ y) (l : ℕ) :
+    derivative (slope x y ^ l) = (l : Series) *
+      (slope x y ^ (l + 1) + C (x + y) * slope x y ^ l + C (x * y) * slope x y ^ (l - 1)) := by
+  cases l with
+  | zero => simp
+  | succ l =>
+    rw [derivative_pow, deriv_slope hxy]
+    simp only [Nat.succ_sub_one, map_add, map_mul, pow_succ]
+    ring
+
+private lemma Term.derivative_eval (m : Term) (q t : ℚ) {x y : ℚ} (hxy : x ≠ y) :
+    derivative (m.eval q t x y * generalizedEulerianSeries q t x y) =
+      ∑ a : Fin 5, (m.step a).eval q t x y * generalizedEulerianSeries q t x y := by
+  rw [Derivation.leibniz, Term.eval, Derivation.leibniz, derivative_C, deriv_slope_pow hxy,
+    deriv_series q t hxy]
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+  norm_num [Term.step, Term.eval, smul_eq_mul, pow_succ, map_mul]
+  ring
+
+-- Both parameter degrees grow by at most one per step. A nonzero term gains one unit
+-- of weight: in the last branch one slope factor is replaced by the weight-two factor xy.
+private def Term.Valid (n : ℕ) (m : Term) : Prop :=
+  m.count ≠ 0 → m.qDeg ≤ n ∧ m.tDeg ≤ n ∧ m.linearDeg + 2 * m.quadDeg + m.slopeDeg = n
+
+private lemma Term.valid_step {n : ℕ} {m : Term} (hm : m.Valid n) (a : Fin 5) :
+    (m.step a).Valid (n + 1) := by
+  fin_cases a <;> norm_num [Term.Valid, Term.step, mul_ne_zero_iff] at *
+  all_goals
+    intro h
+    obtain ⟨hi, hj, hd⟩ := hm h
+    omega
+
+-- A history chooses one summand of the product rule at each differentiation.
+private def term : (n : ℕ) → (Fin n → Fin 5) → Term
+  | 0, _ => ⟨1, 0, 0, 0, 0, 0⟩
+  | n + 1, a => (term n fun i ↦ a i.succ).step (a 0)
+
+private lemma term_valid (n : ℕ) (a : Fin n → Fin 5) : (term n a).Valid n := by
+  induction n with
+  | zero => simp [term, Term.Valid]
+  | succ n ih => exact Term.valid_step (ih fun i ↦ a i.succ) (a 0)
+
+private lemma iterate_eq (q t : ℚ) {x y : ℚ} (hxy : x ≠ y) (n : ℕ) :
+    derivative^[n] (generalizedEulerianSeries q t x y) =
+      ∑ a : Fin n → Fin 5, (term n a).eval q t x y * generalizedEulerianSeries q t x y := by
+  classical
+  induction n with
+  | zero => simp [Finset.univ_unique, term, Term.eval]
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', ih, map_sum]
+    simp_rw [Term.derivative_eval _ q t hxy]
+    conv_rhs =>
+      rw [← (Fin.consEquiv (fun _ : Fin (n + 1) ↦ Fin 5)).sum_comp
+        (fun a ↦ (term (n + 1) a).eval q t x y * generalizedEulerianSeries q t x y),
+        Fintype.sum_prod_type_right]
+    simp [term]
+
+private def survivors (n : ℕ) : Finset (Fin n → Fin 5) :=
+  Finset.univ.filter fun a ↦ (term n a).count ≠ 0 ∧ (term n a).slopeDeg = 0
+
+private def Term.key (m : Term) : ℕ × ℕ × ℕ := (m.quadDeg, m.qDeg, m.tDeg)
+
+private lemma coefficient_eq (q t : ℚ) {x y : ℚ} (hxy : x ≠ y) (n : ℕ) :
+    generalizedEulerianP q t x y n =
+      ∑ a ∈ survivors n,
+        ((term n a).count : ℚ) * q ^ (term n a).qDeg * t ^ (term n a).tDeg *
+          (x * y) ^ (term n a).quadDeg * (x + y) ^ (n - 2 * (term n a).quadDeg) := by
+  rw [generalizedEulerianP, ← constantCoeff_iterate_derivative, iterate_eq q t hxy]
+  simp only [map_sum, map_mul, const_series q t hxy, mul_one, survivors, Finset.sum_filter,
+    Term.eval, constantCoeff_C, map_pow, generalizedEulerianP_eq_sum_perm.const_slope]
+  refine Finset.sum_congr rfl fun a _ ↦ ?_
+  by_cases hc : (term n a).count = 0
+  · simp [hc]
+  by_cases hs : (term n a).slopeDeg = 0
+  · have hd := ((term_valid n a) hc).2.2
+    have hb : (term n a).linearDeg = n - 2 * (term n a).quadDeg := by omega
+    simp [hc, hs, hb]
+    ring
+  · simp [hs, zero_pow]
+
+private def gammaCoeff (n k i j : ℕ) : ℕ :=
+  ∑ a ∈ (survivors n).filter (fun a ↦ (term n a).key = (k, i, j)), (term n a).count
+
+private lemma grouped (q t : ℚ) {x y : ℚ} (hxy : x ≠ y) (n : ℕ) :
+    generalizedEulerianP q t x y n =
+      ∑ k ∈ Finset.range (n / 2 + 1),
+        (∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
+          (gammaCoeff n k i j : ℚ) * q ^ i * t ^ j) * x ^ k * y ^ k * (x + y) ^ (n - 2 * k) := by
+  let indices : Finset (ℕ × ℕ × ℕ) :=
+    Finset.range (n / 2 + 1) ×ˢ (Finset.range (n + 1) ×ˢ Finset.range (n + 1))
+  let weight : ℕ × ℕ × ℕ → ℚ := fun (k, i, j) ↦
+    q ^ i * t ^ j * (x * y) ^ k * (x + y) ^ (n - 2 * k)
+  have hm : ∀ a ∈ survivors n, (term n a).key ∈ indices := by
+    intro a ha
+    obtain ⟨hc, hs⟩ := (Finset.mem_filter.mp ha).2
+    obtain ⟨hi, hj, hd⟩ := (term_valid n a) hc
+    simp only [indices, Term.key, Finset.mem_product, Finset.mem_range]
+    omega
+  calc
+    _ = ∑ a ∈ survivors n, ((term n a).count : ℚ) * weight (term n a).key := by
+      rw [coefficient_eq q t hxy]
+      exact Finset.sum_congr rfl fun a _ ↦ by simp only [Term.key, weight]; ring
+    _ = ∑ b ∈ indices, ∑ a ∈ (survivors n).filter (fun a ↦ (term n a).key = b),
+          ((term n a).count : ℚ) * weight (term n a).key :=
+      (Finset.sum_fiberwise_of_maps_to hm _).symm
+    _ = ∑ b ∈ indices,
+          ((∑ a ∈ (survivors n).filter (fun a ↦ (term n a).key = b), (term n a).count : ℕ) : ℚ) *
+            weight b := by
+      refine Finset.sum_congr rfl fun b _ ↦ ?_
+      rw [Nat.cast_sum, Finset.sum_mul]
+      exact Finset.sum_congr rfl fun a ha ↦ by rw [(Finset.mem_filter.mp ha).2]
+    _ = _ := by
+      simp only [indices, Finset.sum_product, weight, mul_pow, Finset.sum_mul, gammaCoeff]
+      refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun i _ ↦
+        Finset.sum_congr rfl fun j _ ↦ ?_
+      ring
+
+end generalizedEulerianP_gamma_nonneg
+
+/-- **The gamma coefficients of the generalized Eulerian polynomials have nonnegative integer
+coefficients.** Fix $n \ge 0$ and let $P_n(q, t; x, y)$ be the generalized Eulerian polynomial.
+There are natural numbers $c_{k,i,j}$, for $k, i, j \ge 0$, such that, writing
+$\gamma_{n,k}(q, t) = \sum_{i=0}^{n} \sum_{j=0}^{n} c_{k,i,j} q^i t^j$, for all rational numbers
+$q, t, x, y$ with $x \ne y$,
+$$
+P_n(q, t; x, y) = \sum_{k=0}^{\lfloor n/2 \rfloor} \gamma_{n,k}(q, t) x^k y^k (x + y)^{n - 2k}.
+$$
+That is, the gamma coefficients $\gamma_{n,k}$ are polynomials in $q$ and $t$ with nonnegative
+integer coefficients.
+
+Source: Pasquale Petrullo and Domenico Senato, *Generalized Eulerian Polynomials with a
+Nonnegative Gamma Vector*, Journal of Integer Sequences 27 (2024), Article 24.1.5, Theorem 4
+(`jis-2024-24.1.5-thm-4`). -/
+public theorem generalizedEulerianP_gamma_nonneg (n : ℕ) :
+    ∃ c : ℕ → ℕ → ℕ → ℕ, ∀ q t x y : ℚ, x ≠ y →
+      generalizedEulerianP q t x y n =
+        ∑ k ∈ Finset.range (n / 2 + 1),
+          (∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
+            (c k i j : ℚ) * q ^ i * t ^ j) * x ^ k * y ^ k * (x + y) ^ (n - 2 * k) := by
+  exact ⟨generalizedEulerianP_gamma_nonneg.gammaCoeff n,
+    fun q t x y hxy ↦ generalizedEulerianP_gamma_nonneg.grouped q t hxy n⟩
+
+namespace generalizedEulerianP_gamma_eq
+
+open generalizedEulerianP_eq_sum_perm
+
+-- A point is colored true when it is fixed or entered by a rise, and false when it is entered
+-- by a fall. At z = 0 a rise must leave a point entered by a fall, with weight xy, so double
+-- excedances get weight zero; a fall has weight 1 from a peak and x + y otherwise.
+-- Since the slope s satisfies s' = (s + x)(s + y), each entry differentiates to a fall into
+-- the new point followed by a rise out of it; this needs the double excedance and double
+-- descent weights only to add up to x + y.
+private noncomputable def kernel (t x y : ℚ) : Kernel Bool where
+  up a b := if b then (if a then slope x y else C (x + y) * slope x y + C (x * y)) else 0
+  flat a b := if b then (if a then slope x y + C ((x + y) * t) else C (x + y) * slope x y)
+    else 0
+  down a b := if b then (if a then slope x y else C (x + y) * slope x y)
+    else if a then 1 else C (x + y)
+
+private lemma coefficient (q t : ℚ) {x y : ℚ} (hxy : x ≠ y) (n : ℕ) :
+    generalizedEulerianP q t x y n =
+      ∑ w : Equiv.Perm (Fin n), ∑ c, constantCoeff ((kernel t x y).weight q w c) := by
+  rw [generalizedEulerianP, ← constantCoeff_iterate_derivative,
+    expand_derivatives (kernel t x y) q (generalizedEulerianSeries q t x y)]
+  · simp [const_series q t hxy, map_sum]
+  · simpa [kernel] using deriv_series q t hxy
+  · intro m i j a b
+    simp only [Kernel.edge]
+    split_ifs <;> cases a <;> cases b <;>
+      simp [kernel, generalizedEulerianP_eq_sum_perm.deriv_slope hxy] <;> ring
+
+private abbrev Valid {n : ℕ} (w : Equiv.Perm (Fin n)) (c : Fin n → Bool) (i : Fin n) : Prop :=
+  c (w i) = decide (i ≤ w i) ∧ (i < w i → c i = false)
+
+private lemma local_weight (t x y : ℚ) {n : ℕ} (w : Equiv.Perm (Fin n)) (c : Fin n → Bool)
+    (i : Fin n) :
+    constantCoeff ((kernel t x y).factor w c i) =
+      if Valid w c i then
+        (if i < w i then x * y else if i = w i then (x + y) * t else if c i then 1 else x + y)
+      else 0 := by
+  have hs := generalizedEulerianP_eq_sum_perm.const_slope x y
+  simp only [Valid]
+  rcases lt_trichotomy i (w i) with hi | hi | hi
+  · rcases Bool.eq_false_or_eq_true (c i) with h₁ | h₁ <;>
+      rcases Bool.eq_false_or_eq_true (c (w i)) with h₂ | h₂ <;>
+      simp [Kernel.factor, Kernel.edge, kernel, hi, hi.le, h₁, h₂, hs]
+  · rcases Bool.eq_false_or_eq_true (c i) with h₁ | h₁ <;>
+      simp [Kernel.factor, Kernel.edge, kernel, ← hi, h₁, hs]
+  · rcases Bool.eq_false_or_eq_true (c i) with h₁ | h₁ <;>
+      rcases Bool.eq_false_or_eq_true (c (w i)) with h₂ | h₂ <;>
+      simp [Kernel.factor, Kernel.edge, kernel, hi.not_gt, hi.not_ge, hi.ne', h₁, h₂, hs]
+
+private lemma dexc_eq_zero_iff {n : ℕ} (w : Equiv.Perm (Fin n)) :
+    doubleExcedanceCount w = 0 ↔ ∀ i, w⁻¹ i < i → ¬i < w i := by
+  simp only [doubleExcedanceCount, Finset.card_eq_zero, Finset.filter_eq_empty_iff,
+    Finset.mem_univ, true_implies, not_and]
+
+-- The coloring is forced by the incoming edges, and it is admissible exactly when no point
+-- is a double excedance.
+private lemma valid_iff {n : ℕ} (w : Equiv.Perm (Fin n)) (c : Fin n → Bool) :
+    (∀ i, Valid w c i) ↔ doubleExcedanceCount w = 0 ∧ c = fun j ↦ decide (w⁻¹ j ≤ j) := by
+  rw [dexc_eq_zero_iff]
+  constructor
+  · intro h
+    have hc : c = fun j ↦ decide (w⁻¹ j ≤ j) := funext fun j ↦ by
+      simpa using (h (w⁻¹ j)).1
+    refine ⟨fun i hi hw ↦ ?_, hc⟩
+    have h' := (h i).2 hw
+    rw [hc] at h'
+    simp only [decide_eq_false_iff_not, not_le] at h'
+    exact absurd hi (not_lt.mpr h'.le)
+  · rintro ⟨hd, rfl⟩ i
+    refine ⟨by simp, fun hw ↦ ?_⟩
+    have hne : w⁻¹ i ≠ i := fun h ↦ hw.ne (Equiv.Perm.inv_eq_iff_eq.mp h)
+    simp only [decide_eq_false_iff_not, not_le]
+    exact lt_of_le_of_ne (not_lt.mp fun h ↦ hd i h hw) hne.symm
+
+private lemma colored_weight (q t x y : ℚ) {n : ℕ} (w : Equiv.Perm (Fin n)) :
+    ∑ c, constantCoeff ((kernel t x y).weight q w c) =
+      if doubleExcedanceCount w = 0 then
+        q ^ cycleQuotientCount w * ∏ i, (if i < w i then x * y else if i = w i then (x + y) * t
+          else if w⁻¹ i ≤ i then 1 else x + y)
+      else 0 := by
+  classical
+  have weight (c : Fin n → Bool) :
+      constantCoeff ((kernel t x y).weight q w c) =
+        if ∀ i, Valid w c i then q ^ cycleQuotientCount w * ∏ i, (if i < w i then x * y
+          else if i = w i then (x + y) * t else if c i then 1 else x + y) else 0 := by
+    rw [Kernel.weight, map_mul, constantCoeff_C, map_prod]
+    split_ifs with h
+    · exact congrArg _ (Finset.prod_congr rfl fun i _ ↦ by
+        rw [local_weight]
+        exact ite_eq_left (h i))
+    · obtain ⟨i, hi⟩ := not_forall.mp h
+      rw [Finset.prod_eq_zero (Finset.mem_univ i) (by
+        rw [local_weight]
+        exact ite_eq_right hi), mul_zero]
+  simp_rw [weight, valid_iff]
+  by_cases hd : doubleExcedanceCount w = 0 <;> simp [hd]
+
+private lemma fixed_card {n : ℕ} (w : Equiv.Perm (Fin n)) :
+    Fintype.card (Function.fixedPoints w) = ∑ i, if w i = i then 1 else 0 := by
+  have h : Fintype.card (Function.fixedPoints w) = (Finset.univ.filter fun i ↦ w i = i).card :=
+    Fintype.card_subtype fun i ↦ w i = i
+  rw [h, Finset.card_filter]
+
+-- Without double excedances, the successor of an excedance is a peak, so the peaks are as
+-- many as the excedances, and the remaining points are double descents and fixed points.
+private lemma count {n : ℕ} (w : Equiv.Perm (Fin n)) (hd : doubleExcedanceCount w = 0) :
+    (∑ i, if w i < i ∧ i < w⁻¹ i then 1 else 0) + Fintype.card (Function.fixedPoints w) +
+      2 * excedanceCount n w = n := by
+  rw [dexc_eq_zero_iff] at hd
+  have hpeak : (∑ i, if w i < i ∧ w⁻¹ i < i then 1 else 0) = excedanceCount n w := by
+    rw [excedanceCount_eq_sum, ← Equiv.sum_comp w]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [show w⁻¹ (w i) = i from w.symm_apply_apply i]
+    by_cases hi : i < w i
+    · have h₁ : ¬w i < w (w i) := hd (w i) (by simpa using hi)
+      have h₂ : w (w i) ≠ w i := fun h ↦ hi.ne (w.injective h).symm
+      simp [hi, lt_of_le_of_ne (not_lt.mp h₁) h₂]
+    · simp [hi]
+  have hall (i : Fin n) : ((if i < w i then 1 else 0) + (if w i = i then 1 else 0) +
+      (if w i < i ∧ w⁻¹ i < i then 1 else 0) + (if w i < i ∧ i < w⁻¹ i then 1 else 0) : ℕ) =
+        1 := by
+    rcases lt_trichotomy i (w i) with hi | hi | hi
+    · simp [hi, hi.ne', hi.not_gt]
+    · simp [← hi]
+    · have hne : w⁻¹ i ≠ i := fun h ↦ hi.ne (Equiv.Perm.inv_eq_iff_eq.mp h).symm
+      rw [Equiv.Perm.inv_def] at hne ⊢
+      rcases lt_or_gt_of_ne hne with h | h <;> simp [hi, hi.ne, hi.not_gt, h, h.not_gt]
+  have htot := Finset.sum_congr rfl fun i (_ : i ∈ Finset.univ) ↦ hall i
+  simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    smul_eq_mul, mul_one] at htot
+  rw [hpeak, ← excedanceCount_eq_sum, ← fixed_card] at htot
+  omega
+
+private lemma product (t x y : ℚ) {n : ℕ} (w : Equiv.Perm (Fin n)) :
+    ∏ i, (if i < w i then x * y else if i = w i then (x + y) * t
+        else if w⁻¹ i ≤ i then 1 else x + y) =
+      (x * y) ^ excedanceCount n w * ((x + y) * t) ^ Fintype.card (Function.fixedPoints w) *
+        (x + y) ^ (∑ i, if w i < i ∧ i < w⁻¹ i then 1 else 0) := by
+  have h (i : Fin n) : (if i < w i then x * y else if i = w i then (x + y) * t
+        else if w⁻¹ i ≤ i then 1 else x + y) =
+      (x * y) ^ (if i < w i then 1 else 0) * ((x + y) * t) ^ (if w i = i then 1 else 0) *
+        (x + y) ^ (if w i < i ∧ i < w⁻¹ i then 1 else 0) := by
+    rcases lt_trichotomy i (w i) with hi | hi | hi
+    · simp [hi, hi.ne', hi.not_gt]
+    · simp [← hi]
+    · have hne : w⁻¹ i ≠ i := fun h ↦ hi.ne (Equiv.Perm.inv_eq_iff_eq.mp h).symm
+      rw [Equiv.Perm.inv_def] at hne ⊢
+      rcases lt_or_gt_of_ne hne with h | h <;>
+        simp [hi, hi.ne, hi.ne', hi.not_gt, h, h.le, h.not_gt, h.not_ge]
+  simp_rw [h, Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, ← excedanceCount_eq_sum,
+    ← fixed_card]
+
+private lemma gamma_sum (q t : ℚ) {x y : ℚ} (hxy : x ≠ y) (n : ℕ) :
+    generalizedEulerianP q t x y n =
+      ∑ w ∈ Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦ doubleExcedanceCount w = 0),
+        q ^ cycleQuotientCount w * t ^ Fintype.card (Function.fixedPoints w) *
+          x ^ excedanceCount n w * y ^ excedanceCount n w *
+          (x + y) ^ (n - 2 * excedanceCount n w) := by
+  rw [coefficient q t hxy, Finset.sum_filter]
+  refine Finset.sum_congr rfl fun w _ ↦ ?_
+  rw [colored_weight]
+  split_ifs with hd
+  · rw [product]
+    have hc := count w hd
+    have he : n - 2 * excedanceCount n w = Fintype.card (Function.fixedPoints w) +
+        ∑ i, if w i < i ∧ i < w⁻¹ i then 1 else 0 := by omega
+    rw [he, pow_add, mul_pow, mul_pow]
+    ring
+  · rfl
+
+end generalizedEulerianP_gamma_eq
+
+/-- **The gamma coefficients of the generalized Eulerian polynomials count permutations.** Fix
+$n \ge 0$ and let $P_n(q, t; x, y)$ be the generalized Eulerian polynomial. For a permutation $w$
+of $\{0, 1, \dots, n-1\}$ write $\mathrm{cyc}(w)$ for its number of cycles (fixed points counted
+as cycles), $\mathrm{fix}(w)$ for its number of fixed points, $\mathrm{exc}(w)$ for its number of
+excedances (points $i$ with $w(i) > i$) and $\mathrm{dexc}(w)$ for its number of double
+excedances. For $k \ge 0$ and rational $q, t$ let $\gamma_{n,k}(q, t)$ be the sum of
+$q^{\mathrm{cyc}(w)} t^{\mathrm{fix}(w)}$ over the permutations $w$ of $\{0, 1, \dots, n-1\}$
+with $\mathrm{exc}(w) = k$ and $\mathrm{dexc}(w) = 0$. Then for all rational $q, t, x, y$ with
+$x \ne y$,
+$$
+P_n(q, t; x, y) = \sum_{k=0}^{\lfloor n/2 \rfloor} \gamma_{n,k}(q, t) x^k y^k (x + y)^{n - 2k},
+$$
+and for every $k \ge 0$ and all rational $q, t$,
+$\gamma_{n,k}(q, t) = \sum_{i=0}^{n} \sum_{j=0}^{n} \gamma_{n,k,i,j} q^i t^j$, where
+$\gamma_{n,k,i,j}$ is the number of permutations $w$ of $\{0, 1, \dots, n-1\}$ with
+$\mathrm{exc}(w) = k$, $\mathrm{dexc}(w) = 0$, $\mathrm{cyc}(w) = i$ and $\mathrm{fix}(w) = j$.
+
+Source: Pasquale Petrullo and Domenico Senato, *Generalized Eulerian Polynomials with a
+Nonnegative Gamma Vector*, Journal of Integer Sequences 27 (2024), Article 24.1.5, Theorem 7
+(`jis-2024-24.1.5-thm-7`). -/
+public theorem generalizedEulerianP_gamma_eq (n : ℕ) :
+    (∀ q t x y : ℚ, x ≠ y →
+      generalizedEulerianP q t x y n =
+        ∑ k ∈ Finset.range (n / 2 + 1),
+          (∑ w ∈ Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦
+              excedanceCount n w = k ∧ doubleExcedanceCount w = 0),
+            q ^ cycleQuotientCount w * t ^ Fintype.card (Function.fixedPoints w)) *
+          x ^ k * y ^ k * (x + y) ^ (n - 2 * k)) ∧
+    ∀ (k : ℕ) (q t : ℚ),
+      ∑ w ∈ Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦
+          excedanceCount n w = k ∧ doubleExcedanceCount w = 0),
+        q ^ cycleQuotientCount w * t ^ Fintype.card (Function.fixedPoints w) =
+      ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
+        ((Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦ excedanceCount n w = k ∧
+            doubleExcedanceCount w = 0 ∧
+              cycleQuotientCount w = i ∧ Fintype.card (Function.fixedPoints w) = j)).card : ℚ) *
+          q ^ i * t ^ j := by
+  refine ⟨fun q t x y hxy ↦ ?_, fun k q t ↦ ?_⟩
+  · rw [generalizedEulerianP_gamma_eq.gamma_sum q t hxy n]
+    have hmap : ∀ w ∈ Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦
+        doubleExcedanceCount w = 0), excedanceCount n w ∈ Finset.range (n / 2 + 1) := by
+      intro w hw
+      have h := generalizedEulerianP_gamma_eq.count w (Finset.mem_filter.mp hw).2
+      rw [Finset.mem_range]
+      omega
+    rw [← Finset.sum_fiberwise_of_maps_to hmap]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    simp only [Finset.sum_mul, Finset.filter_filter]
+    refine Finset.sum_congr (by ext w; simp [and_comm]) fun w hw ↦ ?_
+    rw [(Finset.mem_filter.mp hw).2.1]
+  · have hmap : ∀ w ∈ Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦
+        excedanceCount n w = k ∧ doubleExcedanceCount w = 0),
+        (cycleQuotientCount w, Fintype.card (Function.fixedPoints w)) ∈
+          Finset.range (n + 1) ×ˢ Finset.range (n + 1) := by
+      intro w _
+      have h₁ := cycleQuotientCount_le_card w
+      have h₂ : Fintype.card (Function.fixedPoints w) ≤ n := by
+        have h : Fintype.card (Function.fixedPoints w) =
+            (Finset.univ.filter fun i ↦ w i = i).card := Fintype.card_subtype fun i ↦ w i = i
+        rw [h]
+        simpa using Finset.card_le_univ (Finset.univ.filter fun i : Fin n ↦ w i = i)
+      simp only [Finset.mem_product, Finset.mem_range, Fintype.card_fin] at *
+      omega
+    rw [← Finset.sum_fiberwise_of_maps_to hmap, Finset.sum_product]
+    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+    have hfib : (Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦
+          excedanceCount n w = k ∧ doubleExcedanceCount w = 0)).filter
+          (fun w ↦ (cycleQuotientCount w, Fintype.card (Function.fixedPoints w)) = (i, j)) =
+        Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦ excedanceCount n w = k ∧
+          doubleExcedanceCount w = 0 ∧
+            cycleQuotientCount w = i ∧ Fintype.card (Function.fixedPoints w) = j) := by
+      ext w
+      simp [Prod.ext_iff, and_assoc]
+    rw [hfib, Finset.sum_congr rfl fun w hw ↦ by
+      obtain ⟨-, -, hi, hj⟩ := (Finset.mem_filter.mp hw).2
+      rw [hi, hj], Finset.sum_const, nsmul_eq_mul]
+    ring
 
 end
 

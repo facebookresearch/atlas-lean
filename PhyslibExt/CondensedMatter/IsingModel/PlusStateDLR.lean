@@ -75,7 +75,7 @@ lemma specApply_eq_sum (n : ℕ) (B : Finset (Sym2 (Site d))) (β h : ℝ)
     rw [integral_smul_measure, integral_dirac, smul_eq_mul,
       ENNReal.toReal_ofReal (fvProb_nonneg ω n B β h τ)]
   · intro τ _
-    exact (integrable_dirac (by simp [enorm_eq_nnnorm])).smul_measure (by simp)
+    exact (integrable_dirac (by simp [eNorm_eq_nnNorm])).smul_measure (by simp)
 
 lemma continuous_glue (n : ℕ) (τ : {x // x ∈ box d n} → Bool) :
     Continuous (fun ω : ConfigSpace (Site d) => glue ω τ) := by
@@ -272,9 +272,9 @@ lemma fvMeasure_apply_eq_sum (ω : ConfigSpace (Site d)) (n : ℕ)
           ENNReal.ofReal (fvProb ω n B β h τ) * (Set.indicator t (1 : ConfigSpace (Site d) → ℝ≥0∞)
               (glue ω τ)) := by
   unfold fvMeasure
-  rw [Measure.finsetSum_apply]
+  rw [sum_apply]
   refine Finset.sum_congr rfl (fun τ _ => ?_)
-  rw [Measure.smul_apply, smul_eq_mul, Measure.dirac_apply' _ ht]
+  rw [smul_apply, smul_eq_mul, Measure.dirac_apply' _ ht]
 
 lemma fvMeasure_inter_outsideSigma (n : ℕ) (B : Finset (Sym2 (Site d))) (β h : ℝ)
     {s : Set (ConfigSpace (Site d))} (hs : MeasurableSet[outsideSigma (box d n)] s)
@@ -310,10 +310,6 @@ lemma psdlr_compProd_rect (β h : ℝ) (hcons : FVConsistency d β h) (n : ℕ)
   set hm := outsideSigma_le (box d n) with hmdef
   set B := bondFinsetTouch d n with hB
   have : IsProbabilityMeasure μ := by rw [hμ]; infer_instance
-  have : SigmaFinite (μ.trim hm) := by
-    have : IsFiniteMeasure (μ.trim hm) := ⟨by
-      rw [trim_measurableSet_eq hm MeasurableSet.univ]; exact measure_lt_top μ _⟩
-    infer_instance
   rw [Measure.compProd_apply_prod hs ht]
   have hker : ∀ ω, (isingSpec n B β h) ω t = (fvMeasure ω n B β h) t :=
     fun ω => by rw [isingSpec_apply]
@@ -324,12 +320,9 @@ lemma psdlr_compProd_rect (β h : ℝ) (hcons : FVConsistency d β h) (n : ℕ)
   have heq : (fun ω => Set.indicator s (fun ω => (fvMeasure ω n B β h) t) ω)
       = (fun ω => (fvMeasure ω n B β h) (s ∩ t)) := by
     funext ω
-    by_cases hωs : ω ∈ s
-    · rw [Set.indicator_of_mem hωs, fvMeasure_inter_outsideSigma n B β h hs ht ω,
-        Set.indicator_of_mem hωs, Pi.one_apply, one_mul]
-    · rw [Set.indicator_of_notMem hωs, fvMeasure_inter_outsideSigma n B β h hs ht ω,
-        Set.indicator_of_notMem hωs]
-      simp
+    rw [fvMeasure_inter_outsideSigma n B β h hs ht ω,
+      ← Set.indicator_mul_left s 1 (fun ω => (fvMeasure ω n B β h) t)]
+    simp
   rw [heq]
   have hbindapp : (isingSpecFull n B β h ∘ₘ μ) (s ∩ t)
       = ∫⁻ ω, (fvMeasure ω n B β h) (s ∩ t) ∂μ := by
@@ -347,24 +340,16 @@ lemma psdlr_compProd_trim_eq (β h : ℝ) (hcons : FVConsistency d β h) (n : �
   set μ := (plusState d β h : Measure (ConfigSpace (Site d))) with hμ
   set hm := outsideSigma_le (box d n) with hmdef
   have : IsProbabilityMeasure μ := by rw [hμ]; infer_instance
-  have : SigmaFinite (μ.trim hm) := by
-    have : IsFiniteMeasure (μ.trim hm) := ⟨by
-      rw [trim_measurableSet_eq hm MeasurableSet.univ]; exact measure_lt_top μ _⟩
-    infer_instance
   set K := isingSpec n (bondFinsetTouch d n) β h with hK
   have : IsMarkovKernel K := isMarkov_isingSpec n (bondFinsetTouch d n) β h
-  have hcs : IsCountablySpanning {s : Set (ConfigSpace (Site d)) | MeasurableSet[outsideSigma (box d
-      n)] s} :=
-    ⟨fun _ => Set.univ, fun _ => Set.mem_ofPred.mpr MeasurableSet.univ, by rw [Set.iUnion_const]⟩
-  have hcs0 : IsCountablySpanning {t : Set (ConfigSpace (Site d)) | MeasurableSet t} :=
-    ⟨fun _ => Set.univ, fun _ => Set.mem_ofPred.mpr MeasurableSet.univ, by rw [Set.iUnion_const]⟩
   have hgenC : ((outsideSigma (box d n)).prod inferInstance)
       = generateFrom (Set.image2 (fun a b : Set (ConfigSpace (Site d)) => a ×ˢ b)
           {s | MeasurableSet[outsideSigma (box d n)] s} {t | MeasurableSet t}) :=
     (@generateFrom_eq_prod (ConfigSpace (Site d)) (ConfigSpace (Site d))
       (outsideSigma (box d n)) inferInstance _ _
       (@generateFrom_measurableSet _ (outsideSigma (box d n))) (@generateFrom_measurableSet _ _)
-      hcs hcs0).symm
+      (@isCountablySpanning_measurableSet _ (outsideSigma (box d n)))
+      isCountablySpanning_measurableSet).symm
   have hpiC : IsPiSystem (Set.image2 (fun a b : Set (ConfigSpace (Site d)) => a ×ˢ b)
       {s | MeasurableSet[outsideSigma (box d n)] s} {t | MeasurableSet t}) :=
     @isPiSystem_prod (ConfigSpace (Site d)) (ConfigSpace (Site d)) (outsideSigma (box d n)) _

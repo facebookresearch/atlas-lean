@@ -39,28 +39,23 @@ partial sums of an independent sequence `Xₙ` of real random variables
 converge almost surely, then for every `A > 0` the truncations
 `Yₙ = Xₙ · 1_{|Xₙ| ≤ A}` satisfy
 
-* (series 2, corrected) the partial sums of the means `∑ₖ E[Yₖ]` converge
+* (series 2) the partial sums of the means `∑ₖ E[Yₖ]` converge
   (to some limit), and
 * (series 3) the variances are summable: `Summable (fun n => Var[Yₙ])`.
 
-## Source and statement correction
+## The mean series
 
-This ports the necessity direction from
-`v1/Atlas/TheoryOfProbability/code/KolmogorovThreeSeries.lean`. There the
-necessity rests on `summable_mean_and_variance_of_ae_tendsto_ax`, which is
-left **unproved** in v1 — and its means half is **false as stated**.
-Lean's `Summable` is unconditional convergence, and
-`Summable.abs : Summable f → Summable (fun x => |f x|)` forces absolute
-convergence. The deterministic sequence `X k = (-1)^k / (k + 1)` on any
-probability space is a counterexample: its partial sums converge
-(alternating harmonic series), its truncations at `A = 1` are the sequence
-itself, its variances are all `0` (hence summable), but the means
-`(-1)^k / (k + 1)` are not `Summable` — absolute summability would give
-summability of the harmonic series. The theorem
-`summable_mean_necessity_false` below formalizes exactly this
-counterexample. What is true — and proved here — is that the partial sums
-of the means *converge* (series convergence, not `Summable`), which is the
-form the three-series theorem actually needs.
+The mean half is stated as convergence of the partial sums of the means,
+not as `Summable` of the means. Lean's `Summable` is unconditional
+convergence, and `Summable.abs : Summable f → Summable (fun x => |f x|)`
+forces absolute convergence. The theorem `summable_mean_necessity_false`
+below concerns the deterministic sequence `X k = (-1)^k / (k + 1)` on a
+one-point probability space: its partial sums converge (alternating
+harmonic series), its truncations at `A = 1` are the sequence itself and
+its variances are all `0` (hence summable), but its means
+`(-1)^k / (k + 1)` are not `Summable`, since absolute summability would
+give summability of the harmonic series. The partial-sum form is the one
+the three-series theorem uses.
 
 ## Scope
 
@@ -1085,11 +1080,10 @@ theorem tendsto_sum_integral_of_bounded_ae_tendsto {Y : ℕ → Ω → ℝ}
 /-- **Kolmogorov three-series necessity, series (2)–(3).** If the partial
 sums of an independent sequence `Xₙ` converge almost surely, then for
 every `A > 0` the truncations `Yₙ = Xₙ · 1_{|Xₙ| ≤ A}` have convergent
-mean partial sums and summable variances. This is the corrected form of
-v1's `summable_mean_and_variance_of_ae_tendsto_ax`: v1 claimed the means
-themselves are `Summable`, which is false (see
-`summable_mean_necessity_false`); only convergence of the mean partial
-sums holds. Series (1) uses the public theorem from
+mean partial sums and summable variances. The mean series is stated
+through its partial sums rather than as `Summable` of the means
+(`summable_mean_necessity_false` gives a sequence whose truncated means are
+not `Summable`). Series (1) uses the public theorem from
 `ThreeSeriesTailProb`. -/
 theorem three_series_necessity_mean_variance {X : ℕ → Ω → ℝ}
     (hXmeas : ∀ n, Measurable (X n)) (hXindep : iIndepFun X μ)
@@ -1111,18 +1105,19 @@ theorem three_series_necessity_mean_variance {X : ℕ → Ω → ℝ}
   have hVar := summable_variance_of_bounded_ae_tendsto hYmeas hYindep hA hYbdd hYtend
   exact ⟨tendsto_sum_integral_of_bounded_ae_tendsto hYmeas hYindep hYbdd hVar hYtend, hVar⟩
 
-/-- **The `Summable`-means necessity claim in v1 is false.** The
-deterministic sequence `X k ω = (-1)^k / (k + 1)` on the one-point
-probability space `(Unit, dirac ())` has converging partial sums, is
-constant (hence measurable and independent), agrees with its truncations
-at `A = 1`, and has all variances `0` — yet its means
-`∫ truncatedRV X 1 k = (-1)^k / (k + 1)` are not `Summable`, since
-`Summable.abs` would force summability of the harmonic series. This is
-why the ported necessity theorem above states convergence of the mean
-partial sums rather than `Summable` of the means. The statement records
-convergence of both the original and the truncated partial sums: the
-truncated form is the hypothesis of v1's (false) unproved lemma, and the original
-form is what the corrected assembly theorem needs. -/
+/-- **Convergent series whose truncated means are not absolutely summable.**
+There are a sequence `X : ℕ → Unit → ℝ` and a real `A > 0` such that each
+`X n` is measurable, the `X n` are independent under `Measure.dirac ()`, the
+partial sums of `X` and those of its truncations `truncatedRV X A` converge
+almost surely, and the means `∫ truncatedRV X A n` are not `Summable`.
+The proof uses the deterministic sequence `X k ω = (-1)^k / (k + 1)` on the
+one-point probability space `(Unit, dirac ())` with `A = 1`: it is constant
+(hence measurable and independent), agrees with its truncations and has all
+variances `0`, while its means `(-1)^k / (k + 1)` are not `Summable`, since
+`Summable.abs` would force summability of the harmonic series. This is why
+`three_series_necessity_mean_variance` above states convergence of the mean
+partial sums rather than `Summable` of the means; its hypothesis is the
+convergence of the original partial sums. -/
 theorem summable_mean_necessity_false :
     ∃ (X : ℕ → Unit → ℝ) (A : ℝ), 0 < A ∧
       (∀ n, Measurable (X n)) ∧ iIndepFun X (Measure.dirac ()) ∧
@@ -1177,7 +1172,7 @@ theorem summable_mean_necessity_false :
       apply Finset.prod_eq_zero hj
       rw [hpre j, ite_eq_right hjn, measure_empty]
   · -- The original partial sums converge (alternating harmonic series),
-    -- which is what the corrected assembly theorem needs as input.
+    -- which is the hypothesis of `three_series_necessity_mean_variance`.
     obtain ⟨l, hl⟩ := Antitone.tendsto_alternating_series_of_tendsto_zero
       (f := fun k : ℕ => 1 / (k + 1 : ℝ)) (by
         intro a b hab

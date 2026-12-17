@@ -12,14 +12,17 @@ public import MathlibExt.Probability.Configuration.BernoulliErgodicity
 public import MathlibExt.Probability.Percolation.Theta
 public import MathlibExt.Combinatorics.SimpleGraph.Lattice.UniqueInfiniteComponent
 
+import MathlibExt.MeasureTheory.Measure.PiWithDensity
+
 /-!
 # Finite modifications of Bernoulli bond percolation
 
 Forcing a finite edge pattern preserves null events at interior densities. Opening a box merges
 two infinite clusters meeting it. Lattice translations act ergodically in positive dimension.
 
-The finite-modification argument follows `BurtonKeaneMergeGeom` and `BurtonKeaneClose` in the
-archived ATLAS statistical mechanics development.
+The finite-modification argument follows `Code/Percolation/BurtonKeaneMergeGeom.lean` and
+`Code/Percolation/BurtonKeaneClose.lean` in the ATLAS statistical mechanics development
+`Atlas/StatisticalMechanics`, archived at revision `b3e6456f202e219dc2713f0ef14afb0f7a4c9c2d`.
 -/
 
 namespace MathlibExt.Probability.Percolation.BurtonKeaneWanted
@@ -242,54 +245,6 @@ theorem infinitePi_map_piEquivPiSubtypeProd
     change (j2 : ι) = (j1 : ι) at hj2
     exact j2.2 (hj2 ▸ j1.2)
 
-theorem pi_absolutelyContinuous_fin :
-    ∀ (n : ℕ) {Y : Fin n → Type*} [∀ k, MeasurableSpace (Y k)]
-      (ν μ : (k : Fin n) → Measure (Y k))
-      [∀ k, IsProbabilityMeasure (μ k)] [∀ k, IsProbabilityMeasure (ν k)],
-      (∀ k, ν k ≪ μ k) → Measure.pi ν ≪ Measure.pi μ := by
-  intro n
-  induction n with
-  | zero =>
-    intro Y _ ν μ _ _ _
-    have heq : Measure.pi ν = Measure.pi μ := by
-      ext s _
-      rcases Set.eq_empty_or_nonempty s with rfl | ⟨x, hx⟩
-      · simp
-      · have hsu : s = Set.univ := by
-          ext y; simp only [Set.mem_univ, iff_true]; rwa [Subsingleton.elim y x]
-        rw [hsu, measure_univ, measure_univ]
-    rw [heq]
-  | succ n ih =>
-    intro Y _ ν μ _ _ h
-    set e := MeasurableEquiv.piFinSuccAbove Y 0 with he
-    have hμ : Measure.pi μ
-        = ((μ 0).prod (Measure.pi fun j => μ (Fin.succAbove 0 j))).map e.symm := by
-      rw [← (measurePreserving_piFinSuccAbove μ 0).map_eq, ← he,
-        Measure.map_map e.symm.measurable e.measurable, MeasurableEquiv.symm_comp_self,
-        Measure.map_id]
-    have hν : Measure.pi ν
-        = ((ν 0).prod (Measure.pi fun j => ν (Fin.succAbove 0 j))).map e.symm := by
-      rw [← (measurePreserving_piFinSuccAbove ν 0).map_eq, ← he,
-        Measure.map_map e.symm.measurable e.measurable, MeasurableEquiv.symm_comp_self,
-        Measure.map_id]
-    rw [hμ, hν]
-    exact (Measure.AbsolutelyContinuous.prod (h 0)
-      (ih (fun j => ν (Fin.succAbove 0 j)) (fun j => μ (Fin.succAbove 0 j))
-        (fun j => h _))).map e.symm.measurable
-
-theorem pi_absolutelyContinuous_fintype {κ : Type*} [Fintype κ] {Y : κ → Type*}
-    [∀ k, MeasurableSpace (Y k)] (ν μ : (k : κ) → Measure (Y k))
-    [∀ k, IsProbabilityMeasure (μ k)] [∀ k, IsProbabilityMeasure (ν k)]
-    (h : ∀ k, ν k ≪ μ k) : Measure.pi ν ≪ Measure.pi μ := by
-  classical
-  set ee := Fintype.equivFin κ with hee
-  have hmpμ := measurePreserving_piCongrLeft (fun k => μ k) ee.symm
-  have hmpν := measurePreserving_piCongrLeft (fun k => ν k) ee.symm
-  have hfin := pi_absolutelyContinuous_fin (Fintype.card κ)
-    (fun n => ν (ee.symm n)) (fun n => μ (ee.symm n)) (fun n => h _)
-  rw [← hmpμ.map_eq, ← hmpν.map_eq]
-  exact hfin.map (MeasurableEquiv.piCongrLeft Y ee.symm).measurable
-
 theorem infinitePi_ac_of_finite_diff
     (ν μ : (i : ι) → Measure (X i)) [∀ i, IsProbabilityMeasure (μ i)]
     [∀ i, IsProbabilityMeasure (ν i)]
@@ -345,6 +300,23 @@ theorem factor_ac (p : ℝ≥0) (hp : p ≤ 1) (hp0 : 0 < p) (e : Sym2 (Site d))
     have he : (fun b : Bool => b) = id := rfl
     rw [he, Measure.map_id]
 
+/-- Let `μ i` be probability measures on measurable spaces `X i` and `f i` measurable maps that
+are the identity for `i ∉ F`, where `F` is finite, and satisfy `(μ i).map (f i) ≪ μ i` for
+`i ∈ F`. Then pushing `Measure.infinitePi μ` forward under the coordinatewise map
+`ω ↦ (i ↦ f i (ω i))` gives a measure absolutely continuous with respect to
+`Measure.infinitePi μ`. -/
+private theorem infinitePi_map_pi_ac_of_finite_diff
+    (μ : (i : ι) → Measure (X i)) [∀ i, IsProbabilityMeasure (μ i)]
+    {f : (i : ι) → X i → X i} (hf : ∀ i, Measurable (f i)) (F : Finset ι)
+    (hid : ∀ i ∉ F, f i = id) (hac : ∀ i ∈ F, (μ i).map (f i) ≪ μ i) :
+    (Measure.infinitePi μ).map (fun ω i => f i (ω i)) ≪ Measure.infinitePi μ := by
+  have hdiff : ∀ i ∉ F, (μ i).map (f i) = μ i := fun i hi => by rw [hid i hi, Measure.map_id]
+  rw [Measure.infinitePi_map_pi μ hf]
+  refine infinitePi_ac_of_finite_diff _ _ F hdiff fun i => ?_
+  by_cases hi : i ∈ F
+  · exact hac i hi
+  · rw [hdiff i hi]
+
 /-- At positive density, opening any finite set of edges preserves null events. -/
 public theorem bernoulli_finiteEnergyMerge (p : ℝ≥0) (hp : p ≤ 1) (hp0 : 0 < p) :
     HasFiniteEnergyMerge (d := d) (bernoulliProductMeasure (E := Sym2 (Site d)) p hp) := by
@@ -353,26 +325,10 @@ public theorem bernoulli_finiteEnergyMerge (p : ℝ≥0) (hp : p ≤ 1) (hp0 : 0
       = (fun (ω : ConfigSpace (Sym2 (Site d))) e =>
           (fun b => if e ∈ F then true else b) (ω e)) := by
     funext ω e; unfold forceOpenFinset; by_cases h : e ∈ F <;> simp [h]
-  have hpush : (bernoulliProductMeasure (E := Sym2 (Site d)) p hp).map
-        (fun ω => forceOpenFinset F ω)
-      = Measure.infinitePi
-          (fun e => (bernoulliMeasure p hp).map (fun b => if e ∈ F then true else b)) := by
-    rw [hmap]
-    unfold bernoulliProductMeasure
-    refine Measure.infinitePi_map_pi (μ := fun _ : Sym2 (Site d) => bernoulliMeasure p hp)
-      (f := fun e (b : Bool) => if e ∈ F then true else b) (fun e => ?_)
-    by_cases h : e ∈ F <;> simp only [h, ite_true, ite_false]
-    · exact measurable_const
-    · exact measurable_id
-  rw [hpush]
-  have hμ : bernoulliProductMeasure (E := Sym2 (Site d)) p hp
-      = Measure.infinitePi (fun _ : Sym2 (Site d) => bernoulliMeasure p hp) := rfl
-  rw [hμ]
-  refine infinitePi_ac_of_finite_diff _ _ F (fun e he => ?_)
-    (fun e => factor_ac p hp hp0 e F)
-  simp only [he, ite_false]
-  have he2 : (fun b : Bool => b) = id := rfl
-  rw [he2, Measure.map_id]
+  rw [hmap]
+  exact infinitePi_map_pi_ac_of_finite_diff (fun _ => bernoulliMeasure p hp)
+    (fun _ => Measurable.of_discrete) F (fun e he => by funext b; simp [he])
+    (fun e _ => factor_ac p hp hp0 e F)
 
 theorem smul_sym2_injective (a : Sym2 (Site d)) :
     Function.Injective (fun g : Multiplicative (Site d) => g • a) := by
@@ -454,22 +410,17 @@ public theorem map_setPattern_absolutelyContinuous {d : ℕ} {p : ℝ≥0} (hp0 
   classical
   let f (e : Sym2 (Site d)) (b : Bool) := if h : e ∈ F then η ⟨e, h⟩ else b
   let μ := bernoulliMeasure p hp1.le
-  have hm (e) : Measurable (f e) := Measurable.of_discrete
   change (Measure.infinitePi (fun _ => μ)).map (fun ω e => f e (ω e)) ≪ _
-  rw [Measure.infinitePi_map_pi _ hm]
-  apply infinitePi_ac_of_finite_diff _ _ F
-  · intro i hi
-    have h : f i = id := by ext b; simp [f, hi]
-    rw [h, Measure.map_id]
-  · intro i s hs
-    have hmass (b : Bool) : μ {b} ≠ 0 := by
-      cases b
-      · simpa only [μ, bernoulliMeasure_apply_false, ENNReal.coe_ne_zero] using
-          (tsub_pos_of_lt hp1).ne'
-      · simpa [μ] using hp0.ne'
-    have hempty : s = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun b hb =>
-      hmass b (measure_mono_null (Set.singleton_subset_iff.mpr hb) hs)
-    simp [hempty]
+  refine infinitePi_map_pi_ac_of_finite_diff _ (fun _ => Measurable.of_discrete) F
+    (fun i hi => by ext b; simp [f, hi]) fun i _ s hs => ?_
+  have hmass (b : Bool) : μ {b} ≠ 0 := by
+    cases b
+    · simpa only [μ, bernoulliMeasure_apply_false, ENNReal.coe_ne_zero] using
+        (tsub_pos_of_lt hp1).ne'
+    · simpa [μ] using hp0.ne'
+  have hempty : s = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun b hb =>
+    hmass b (measure_mono_null (Set.singleton_subset_iff.mpr hb) hs)
+  simp [hempty]
 
 end
 

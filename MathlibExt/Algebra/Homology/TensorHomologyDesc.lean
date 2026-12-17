@@ -15,9 +15,12 @@ public import MathlibExt.CategoryTheory.Monoidal.TensorCokernel
 /-!
 # Tensor descent from cycles to homology
 
-This file specializes tensor descent through chosen cokernel presentations to the presentation of
-homology as cycles modulo boundaries. It is independent of the shapes and degree arithmetic of the
-two complexes.
+In a preadditive category, H_j(K) is the cokernel of the incoming boundary map K_i → Z_j(K), for
+the predecessor i of j. In a preadditive monoidal category with bilinear tensor product, a map
+Z_j₁(K₁) ⊗ Z_j₂(K₂) → Z that kills boundaries in either factor descends to H_j₁(K₁) ⊗ H_j₂(K₂) →
+Z under the specified cokernel-preservation and coproduct hypotheses. The descended map is
+unique and natural in both complexes and the target, with no relation required between their
+index types or complex shapes.
 -/
 
 @[expose] public section
@@ -75,21 +78,28 @@ variable (K₁ : HomologicalComplex C c₁) (i₁ j₁ : ι₁)
     (tensorRight (K₂.cycles j₂))]
 
 include i₁ h₁ i₂ h₂ in
-/-- Morphisms out of a tensor product of homology objects are determined by
-their composites with the tensor of the homology projections. -/
+/-- Let C be a preadditive monoidal category with bilinear tensor product. Let K₁ and K₂ have
+arbitrary, independently indexed complex shapes c₁,c₂, with homology at j₁,j₂ and predecessor
+indices i₁ = c₁.prev(j₁), i₂ = c₂.prev(j₂). Write Z₁,Z₂ and H₁,H₂ for their cycles and homology,
+and β₁ : K₁,i₁ → Z₁, β₂ : K₂,i₂ → Z₂ for the incoming boundary maps. Assume right tensoring by
+Z₂ preserves the cokernel coequalizer of β₁ and left tensoring by H₁ preserves that of β₂. For
+maps f,g : H₁ ⊗ H₂ → Z, equality (π₁ ⊗ π₂) ≫ f = (π₁ ⊗ π₂) ≫ g implies f = g. Only these two
+cokernel-preservation hypotheses are needed for this uniqueness statement. -/
 lemma tensor_homologyπ_hom_ext {Z : C}
     {f g : K₁.homology j₁ ⊗ K₂.homology j₂ ⟶ Z}
     (w : (K₁.homologyπ j₁ ⊗ₘ K₂.homologyπ j₂) ≫ f =
       (K₁.homologyπ j₁ ⊗ₘ K₂.homologyπ j₂) ≫ g) : f = g := by
   let _ : PreservesColimit (parallelPair (K₂.toCycles i₂ j₂) 0)
-      (tensorLeft (homologyCofork K₁ i₁ j₁ h₁).pt) := by
+      (tensorLeft
+        (CokernelCofork.ofπ (K₁.homologyπ j₁)
+          (K₁.toCycles_comp_homologyπ i₁ j₁)).pt) := by
     change PreservesColimit _ (tensorLeft (K₁.homology j₁))
     infer_instance
   exact CokernelCofork.tensor_hom_ext
-    (homologyCofork K₁ i₁ j₁ h₁)
-    (homologyCoforkIsColimit K₁ i₁ j₁ h₁)
-    (homologyCofork K₂ i₂ j₂ h₂)
-    (homologyCoforkIsColimit K₂ i₂ j₂ h₂) w
+    (CokernelCofork.ofπ (K₁.homologyπ j₁) (K₁.toCycles_comp_homologyπ i₁ j₁))
+    (K₁.homologyIsCokernel i₁ j₁ h₁)
+    (CokernelCofork.ofπ (K₂.homologyπ j₂) (K₂.toCycles_comp_homologyπ i₂ j₂))
+    (K₂.homologyIsCokernel i₂ j₂ h₂) w
 
 variable [HasBinaryCoproduct (K₁.X i₁ ⊗ K₂.cycles j₂)
     (K₁.cycles j₁ ⊗ K₂.X i₂)]
@@ -97,26 +107,39 @@ variable [HasBinaryCoproduct (K₁.X i₁ ⊗ K₂.cycles j₂)
     (tensorRight (K₂.X i₂))]
 
 include h₁ h₂ in
-/-- Descend a morphism on two cycle objects through the tensor product of the
-corresponding homology objects. -/
+/-- Let C be a preadditive monoidal category with bilinear tensor product. Let K₁ and K₂ have
+arbitrary, independently indexed complex shapes c₁,c₂, with homology at j₁,j₂ and predecessor
+indices i₁ = c₁.prev(j₁), i₂ = c₂.prev(j₂). Write Z₁,Z₂ and H₁,H₂ for their cycles and homology,
+and β₁ : K₁,i₁ → Z₁, β₂ : K₂,i₂ → Z₂ for the incoming boundary maps. Assume right tensoring by
+Z₂ preserves the cokernel coequalizer of β₁ and left tensoring by H₁ preserves that of β₂.
+Assume also that the coproduct of K₁,i₁ ⊗ Z₂ and Z₁ ⊗ K₂,i₂ exists and right tensoring by K₂,i₂
+preserves the cokernel coequalizer of β₁. If k : Z₁ ⊗ Z₂ → Z kills the map from the coproduct
+whose components are β₁ ⊗ id_Z₂ and id_Z₁ ⊗ β₂, then tensorHomologyDesc k is the unique map H₁ ⊗
+H₂ → Z satisfying (π₁ ⊗ π₂) ≫ tensorHomologyDesc k = k. -/
 noncomputable def tensorHomologyDesc {Z : C}
     (k : K₁.cycles j₁ ⊗ K₂.cycles j₂ ⟶ Z)
     (hk : coprod.desc (K₁.toCycles i₁ j₁ ▷ K₂.cycles j₂)
       (K₁.cycles j₁ ◁ K₂.toCycles i₂ j₂) ≫ k = 0) :
     K₁.homology j₁ ⊗ K₂.homology j₂ ⟶ Z := by
   let _ : PreservesColimit (parallelPair (K₂.toCycles i₂ j₂) 0)
-      (tensorLeft (homologyCofork K₁ i₁ j₁ h₁).pt) := by
+      (tensorLeft
+        (CokernelCofork.ofπ (K₁.homologyπ j₁)
+          (K₁.toCycles_comp_homologyπ i₁ j₁)).pt) := by
     change PreservesColimit _ (tensorLeft (K₁.homology j₁))
     infer_instance
-  exact CokernelCofork.tensorDesc
-    (homologyCofork K₁ i₁ j₁ h₁)
-    (homologyCoforkIsColimit K₁ i₁ j₁ h₁)
-    (homologyCofork K₂ i₂ j₂ h₂)
-    (homologyCoforkIsColimit K₂ i₂ j₂ h₂) k hk
+  exact (CokernelCofork.isColimitTensor
+    (K₁.homologyIsCokernel i₁ j₁ h₁) (K₂.homologyIsCokernel i₂ j₂ h₂)).desc
+      (CokernelCofork.ofπ k hk)
 
 include h₁ h₂ in
-/-- The tensor of the homology projections followed by
-`tensorHomologyDesc` is the original map on cycles. -/
+/-- Let C be a preadditive monoidal category with bilinear tensor product. Let K₁ and K₂ have
+arbitrary, independently indexed complex shapes c₁,c₂, with homology at j₁,j₂ and predecessor
+indices i₁ = c₁.prev(j₁), i₂ = c₂.prev(j₂). Write Z₁,Z₂ and H₁,H₂ for their cycles and homology,
+and β₁ : K₁,i₁ → Z₁, β₂ : K₂,i₂ → Z₂ for the incoming boundary maps. Assume right tensoring by
+Z₂ preserves the cokernel coequalizer of β₁ and left tensoring by H₁ preserves that of β₂.
+Assume also that the coproduct of K₁,i₁ ⊗ Z₂ and Z₁ ⊗ K₂,i₂ exists and right tensoring by K₂,i₂
+preserves the cokernel coequalizer of β₁. For k : Z₁ ⊗ Z₂ → Z vanishing on both tensor boundary
+components, the descended map satisfies (π₁ ⊗ π₂) ≫ tensorHomologyDesc k = k. -/
 @[reassoc (attr := simp)]
 lemma tensor_homologyπ_comp_tensorHomologyDesc {Z : C}
     (k : K₁.cycles j₁ ⊗ K₂.cycles j₂ ⟶ Z)
@@ -125,18 +148,27 @@ lemma tensor_homologyπ_comp_tensorHomologyDesc {Z : C}
     (K₁.homologyπ j₁ ⊗ₘ K₂.homologyπ j₂) ≫
         tensorHomologyDesc K₁ i₁ j₁ h₁ K₂ i₂ j₂ h₂ k hk = k := by
   let _ : PreservesColimit (parallelPair (K₂.toCycles i₂ j₂) 0)
-      (tensorLeft (homologyCofork K₁ i₁ j₁ h₁).pt) := by
+      (tensorLeft
+        (CokernelCofork.ofπ (K₁.homologyπ j₁)
+          (K₁.toCycles_comp_homologyπ i₁ j₁)).pt) := by
     change PreservesColimit _ (tensorLeft (K₁.homology j₁))
     infer_instance
-  exact CokernelCofork.tensor_π_desc
-    (homologyCofork K₁ i₁ j₁ h₁)
-    (homologyCoforkIsColimit K₁ i₁ j₁ h₁)
-    (homologyCofork K₂ i₂ j₂ h₂)
-    (homologyCoforkIsColimit K₂ i₂ j₂ h₂) k hk
+  exact (CokernelCofork.isColimitTensor
+    (K₁.homologyIsCokernel i₁ j₁ h₁) (K₂.homologyIsCokernel i₂ j₂ h₂)).fac
+      (CokernelCofork.ofπ k hk) WalkingParallelPair.one
 
 include h₁ h₂ in
-/-- Naturality of tensor homology descent under maps of both complexes and a
-map of targets. -/
+/-- Let C be a preadditive monoidal category with bilinear tensor product. Let K₁ and K₂ have
+arbitrary, independently indexed complex shapes c₁,c₂, with homology at j₁,j₂ and predecessor
+indices i₁ = c₁.prev(j₁), i₂ = c₂.prev(j₂). Write Z₁,Z₂ and H₁,H₂ for their cycles and homology,
+and β₁ : K₁,i₁ → Z₁, β₂ : K₂,i₂ → Z₂ for the incoming boundary maps. Assume right tensoring by
+Z₂ preserves the cokernel coequalizer of β₁ and left tensoring by H₁ preserves that of β₂.
+Assume also that the coproduct of K₁,i₁ ⊗ Z₂ and Z₁ ⊗ K₂,i₂ exists and right tensoring by K₂,i₂
+preserves the cokernel coequalizer of β₁. Let f₁ : K₁ → L₁ and f₂ : K₂ → L₂ preserve the
+respective shapes, with homology for L₁,L₂ in j₁,j₂ and the same coproduct and three
+cokernel-preservation hypotheses for their incoming boundary maps. Let k and k′ be maps on the
+respective cycle tensors that kill both boundary components, and z : Z → Z′. If (Z_j₁(f₁) ⊗
+Z_j₂(f₂)) ≫ k′ = k ≫ z, then (H_j₁(f₁) ⊗ H_j₂(f₂)) ≫ desc(k′) = desc(k) ≫ z. -/
 lemma tensorHomologyDesc_naturality
     {L₁ : HomologicalComplex C c₁} {L₂ : HomologicalComplex C c₂}
     [L₁.HasHomology j₁] [L₂.HasHomology j₂]
@@ -163,22 +195,26 @@ lemma tensorHomologyDesc_naturality
         tensorHomologyDesc L₁ i₁ j₁ h₁ L₂ i₂ j₂ h₂ k' hk' =
       tensorHomologyDesc K₁ i₁ j₁ h₁ K₂ i₂ j₂ h₂ k hk ≫ z := by
   let _ : PreservesColimit (parallelPair (K₂.toCycles i₂ j₂) 0)
-      (tensorLeft (homologyCofork K₁ i₁ j₁ h₁).pt) := by
+      (tensorLeft
+        (CokernelCofork.ofπ (K₁.homologyπ j₁)
+          (K₁.toCycles_comp_homologyπ i₁ j₁)).pt) := by
     change PreservesColimit _ (tensorLeft (K₁.homology j₁))
     infer_instance
   let _ : PreservesColimit (parallelPair (L₂.toCycles i₂ j₂) 0)
-      (tensorLeft (homologyCofork L₁ i₁ j₁ h₁).pt) := by
+      (tensorLeft
+        (CokernelCofork.ofπ (L₁.homologyπ j₁)
+          (L₁.toCycles_comp_homologyπ i₁ j₁)).pt) := by
     change PreservesColimit _ (tensorLeft (L₁.homology j₁))
     infer_instance
   exact CokernelCofork.tensorDesc_naturality
-    (homologyCofork K₁ i₁ j₁ h₁)
-    (homologyCoforkIsColimit K₁ i₁ j₁ h₁)
-    (homologyCofork K₂ i₂ j₂ h₂)
-    (homologyCoforkIsColimit K₂ i₂ j₂ h₂)
-    (homologyCofork L₁ i₁ j₁ h₁)
-    (homologyCoforkIsColimit L₁ i₁ j₁ h₁)
-    (homologyCofork L₂ i₂ j₂ h₂)
-    (homologyCoforkIsColimit L₂ i₂ j₂ h₂)
+    (CokernelCofork.ofπ (K₁.homologyπ j₁) (K₁.toCycles_comp_homologyπ i₁ j₁))
+    (K₁.homologyIsCokernel i₁ j₁ h₁)
+    (CokernelCofork.ofπ (K₂.homologyπ j₂) (K₂.toCycles_comp_homologyπ i₂ j₂))
+    (K₂.homologyIsCokernel i₂ j₂ h₂)
+    (CokernelCofork.ofπ (L₁.homologyπ j₁) (L₁.toCycles_comp_homologyπ i₁ j₁))
+    (L₁.homologyIsCokernel i₁ j₁ h₁)
+    (CokernelCofork.ofπ (L₂.homologyπ j₂) (L₂.toCycles_comp_homologyπ i₂ j₂))
+    (L₂.homologyIsCokernel i₂ j₂ h₂)
     (K₁.cyclesMap f₁ j₁) (K₂.cyclesMap f₂ j₂)
     (K₁.homologyMap f₁ j₁) (K₂.homologyMap f₂ j₂)
     (K₁.homologyπ_naturality f₁ j₁)

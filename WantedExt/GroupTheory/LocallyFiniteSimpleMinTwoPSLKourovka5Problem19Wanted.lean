@@ -21,9 +21,9 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.PGroup
+public import MathlibExt.GroupTheory.InvolutionCentralizerPSLTwoKourovka18Problem59
 public import WantedExt.GroupTheory.CentralizerDimensionSocleQuotientKourovka19Problem101Wanted
-public import WantedExt.GroupTheory.GroupClassesShared
-public import WantedExt.GroupTheory.InvolutionCentralizerPSLTwoKourovka18Problem59Wanted
+public import MathlibExt.GroupTheory.GroupClassesShared
 
 @[expose] public section
 
@@ -32,7 +32,7 @@ namespace MathlibExt.GroupTheory.LocallyFiniteSimpleMinTwoPSLKourovka5Problem19W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.19 (O. H.
-Kegel). UnsolvedMath record UM-00700303 (`KOU-5.19`), dataset ulamai/UnsolvedMath v1.8.0.
+Kegel). UnsolvedMath record UM-00700303 (`KOU-5.19`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only part (a) is formalized; part (b) asks for a characterization ("as linear groups of small rank")
 with no precise target. The minimum condition for `2`-subgroups is stated as the descending chain

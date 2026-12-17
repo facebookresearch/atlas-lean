@@ -11,6 +11,8 @@ module
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Field.Rat
 public import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Data.Nat.Choose.Vandermonde
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -418,6 +420,129 @@ theorem hyperLucasLeonardoP_eq_hyperLeonardoP (p n k : ℕ) (hp : 1 ≤ p)
   push_cast
   rw [split_sum, ← extend, show m + 1 + k - 1 = m + k by omega]
   linear_combination (p : ℚ) ^ 2 * pascal
+
+namespace IncompleteLucasBinomial
+
+open Finset
+
+-- Vandermonde, with the two range endpoints handled by zero extension.
+private theorem choose_convolution (r A D : ℕ) :
+    (∑ v ∈ range (r + 1), if v ≤ D then (r.choose v : ℚ) * A.choose (D - v) else 0) =
+      (r + A).choose D := by
+  let f (v : ℕ) : ℚ := if v ≤ D then (r.choose v : ℚ) * A.choose (D - v) else 0
+  have extend (n : ℕ) (hr : min r D ≤ n) : ∑ v ∈ range (min r D + 1), f v =
+      ∑ v ∈ range (n + 1), f v := by
+    apply sum_subset (range_mono (by omega))
+    intro v _ hv
+    have := not_lt.mp (mt mem_range.mpr hv)
+    by_cases h : v ≤ D
+    · simp [f, h, Nat.choose_eq_zero_of_lt (show r < v by omega)]
+    · simp [f, h]
+  change ∑ v ∈ range (r + 1), f v = _
+  rw [← extend r (min_le_left ..), extend D (min_le_right ..), Nat.add_choose_eq,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Nat.cast_sum]
+  exact sum_congr rfl fun v hv => by simp [f, Nat.le_of_lt_succ (mem_range.mp hv)]
+
+private def diagonal (A : ℕ → ℕ) (k : ℕ) : ℚ :=
+  ∑ u ∈ range (k + 1), ((A u).choose (k - u) : ℚ)
+
+private theorem diagonal_transform (A : ℕ → ℕ) (k r : ℕ) :
+    ∑ i ∈ range (r + 1), (r.choose i : ℚ) * diagonal A (k + i) =
+      diagonal (fun u => r + A u) (k + r) := by
+  rw [← sum_flip (fun i => (r.choose i : ℚ) * diagonal A (k + i))]
+  let F (v u : ℕ) : ℚ := if v ≤ k + r - u then
+    (r.choose v : ℚ) * (A u).choose (k + r - u - v) else 0
+  have hrow (v : ℕ) (hv : v ∈ range (r + 1)) :
+      (r.choose (r - v) : ℚ) * diagonal A (k + (r - v)) = ∑ u ∈ range (k + r + 1), F v u := by
+    have hv' : v ≤ r := Nat.le_of_lt_succ (mem_range.mp hv)
+    rw [Nat.choose_symm hv', diagonal, mul_sum]
+    let s := range (k + (r - v) + 1)
+    calc
+      _ = ∑ u ∈ s, F v u := by
+        refine sum_congr rfl fun u hu => ?_
+        have hu' := mem_range.mp hu
+        simp only [F, ite_eq_left (show v ≤ k + r - u by omega)]
+        rw [show k + (r - v) - u = k + r - u - v by omega]
+      _ = _ := by
+        apply sum_subset (range_mono (by omega))
+        intro u hu hnot
+        have hu' := mem_range.mp hu
+        have hs := not_lt.mp (mt mem_range.mpr hnot)
+        simp only [F, ite_eq_right (show ¬ v ≤ k + r - u by omega)]
+  rw [sum_congr rfl hrow, sum_comm]
+  exact sum_congr rfl fun u _ => choose_convolution r (A u) (k + r - u)
+
+-- Reverse the truncation index so that the upper binomial entry depends only on u.
+private theorem normalize (p s k : ℕ) (hs : 0 < s) (hk : k ≤ s) :
+    incompleteLucasLeonardoP p (s + p * k) k =
+      ((p : ℚ) + 1) * (((p : ℚ) + 1) * diagonal (fun u => s + p * u) k -
+        p * diagonal (fun u => s - 1 + p * u) k) - p := by
+  rw [incompleteLucasLeonardoP]
+  congr 2
+  rw [diagonal, diagonal, mul_sum, mul_sum, ← sum_sub_distrib]
+  rw [← sum_flip (fun j => ((s + p * k : ℕ) : ℚ) /
+    ((s + p * k - p * j : ℕ) : ℚ) * ((s + p * k - p * j).choose j : ℚ))]
+  refine sum_congr rfl fun u hu => ?_
+  have hu' : u ≤ k := Nat.le_of_lt_succ (mem_range.mp hu)
+  have hpk : p * (k - u) + p * u = p * k := by rw [← Nat.mul_add, Nat.sub_add_cancel hu']
+  have hden : s + p * k - p * (k - u) = (s - 1 + p * u) + 1 := by omega
+  have hs' : s + p * u = (s - 1 + p * u) + 1 := by omega
+  have hnum : ((s + p * k : ℕ) : ℚ) = ((s - 1 + p * u : ℕ) : ℚ) + 1 + p * (k - u : ℕ) := by
+    exact_mod_cast (show s + p * k = s - 1 + p * u + 1 + p * (k - u) by omega)
+  rw [hnum, hden, hs', Nat.cast_add_one]
+  exact weighted_choose p (s - 1 + p * u) (k - u) (by omega)
+
+end IncompleteLucasBinomial
+
+open IncompleteLucasBinomial in
+/-- **Binomial sum identity for incomplete Lucas-Leonardo p-numbers.** For natural numbers
+$p \ge 1$, $n$, $r$ and $k$ with $n \ge p + r$ and $k \le \lfloor (n - p - r)/(p + 1) \rfloor$,
+the incomplete Lucas-Leonardo $p$-numbers $R_{p,m}(j)$ satisfy, as rational numbers,
+$$
+\sum_{i=0}^{r} \binom{r}{i} R_{p,n+pi}(k + i) + (2^r - 1) p = R_{p,n+(p+1)r}(k + r).
+$$
+
+The paper prints the range as $0 \le n \le \lfloor (n - p - r)/(p + 1) \rfloor$; the first $n$
+is read as $k$, as in Proposition 7.
+
+Source: Amine Belkhir and Elif Tan, *Combinatorial Insights into Leonardo `p`-Numbers and
+Lucas-Leonardo `p`-Numbers*, INTEGERS 25 (2025), Article A57, Proposition 18. -/
+public theorem sum_choose_mul_incompleteLucasLeonardoP (p n r k : ℕ) (hp : 1 ≤ p)
+    (hnr : p + r ≤ n) (hk : k ≤ (n - p - r) / (p + 1)) :
+    ∑ i ∈ Finset.range (r + 1),
+        (r.choose i : ℚ) * incompleteLucasLeonardoP p (n + p * i) (k + i) +
+        ((2 : ℚ) ^ r - 1) * p =
+      incompleteLucasLeonardoP p (n + (p + 1) * r) (k + r) := by
+  let s := n - p * k
+  have hbound := (Nat.le_div_iff_mul_le (by omega : 0 < p + 1)).mp hk
+  rw [Nat.mul_add, Nat.mul_one, Nat.mul_comm k p] at hbound
+  have hs : 0 < s := by dsimp [s]; omega
+  have hks : k + r ≤ s := by dsimp [s]; omega
+  let A (u : ℕ) := s + p * u
+  let B (u : ℕ) := s - 1 + p * u
+  have hleft (i : ℕ) (hi : i ∈ Finset.range (r + 1)) :
+      incompleteLucasLeonardoP p (n + p * i) (k + i) =
+        ((p : ℚ) + 1) * (((p : ℚ) + 1) * diagonal A (k + i) - p * diagonal B (k + i)) - p := by
+    have hn : n + p * i = s + p * (k + i) := by dsimp [s]; rw [Nat.mul_add]; omega
+    rw [hn]
+    exact normalize p s (k + i) hs (by have := Finset.mem_range.mp hi; omega)
+  have hright : n + (p + 1) * r = (r + s) + p * (k + r) := by
+    dsimp [s]; rw [Nat.add_mul, Nat.one_mul, Nat.mul_add]; omega
+  have hB : ∀ u, r + s - 1 + p * u = r + B u := fun u => by dsimp [B]; omega
+  rw [hright, normalize p (r + s) (k + r) (by omega) (by omega)]
+  simp_rw [Nat.add_assoc r s, hB]
+  change _ = ((p : ℚ) + 1) * (((p : ℚ) + 1) * diagonal (fun u => r + A u) (k + r) -
+    p * diagonal (fun u => r + B u) (k + r)) - p
+  rw [← diagonal_transform, ← diagonal_transform]
+  have hsum : ∑ i ∈ Finset.range (r + 1), (r.choose i : ℚ) = 2 ^ r := by
+    exact_mod_cast Nat.sum_range_choose r
+  rw [← hsum]
+  have hterms := Finset.sum_congr (s₂ := Finset.range (r + 1)) rfl
+    (fun i hi => congrArg ((r.choose i : ℚ) * ·) (hleft i hi))
+  rw [hterms]
+  simp only [mul_sub, sub_mul, Finset.mul_sum, Finset.sum_mul, Finset.sum_sub_distrib]
+  simp only [mul_comm, mul_left_comm]
+  ring
 
 end
 

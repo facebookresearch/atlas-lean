@@ -9,30 +9,21 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.CategoryTheory.ExactCategory.FiniteResolving
+public import MathlibExt.Algebra.Homology.FiniteResolution
 public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
 
 /-!
-# Comparison maps for finite resolutions
+# Augmented comparisons of finite resolutions
 
-This file packages morphisms between finite resolutions together with their
-augmentation square.  When the image of every resolving object is projective,
-Mathlib's projective-resolution comparison maps produce such morphisms.  For
-two resolutions of the same object, fullness and faithfulness lift the
-ambient comparison homotopy equivalence back to the source category.
+Let P be preadditive, A abelian and i : P → A additive. A morphism between finite resolutions
+over f : X₁ → X₂ is a chain map of resolving complexes whose image under i commutes with the
+augmentations. These morphisms have identity and composition operations.
 
-The projectivity, fullness, and faithfulness assumptions are explicit.  No
-generic comparison for a nonprojective resolving image, Euler independence,
-additivity, or inverse on `K₀` is asserted.
-
-## Main declarations
-
-* `CategoryTheory.Abelian.FiniteResolution.Hom`
-* `CategoryTheory.Abelian.FiniteResolution.Hom.id`
-* `CategoryTheory.Abelian.FiniteResolution.Hom.comp`
-* `CategoryTheory.Abelian.FiniteResolution.toProjectiveResolution`
-* `CategoryTheory.Abelian.FiniteResolution.comparisonHom`
-* `CategoryTheory.Abelian.FiniteResolution.comparisonHomotopyEquiv`
+If i is fully faithful and the mapped terms of the chosen resolutions are
+projective, native projective-resolution comparisons in A return augmented
+comparisons in P. Two such finite resolutions of one object have
+homotopy-equivalent resolving complexes. No projectivity of unrelated source
+objects is required.
 -/
 
 @[expose] public section
@@ -51,17 +42,19 @@ variable {P : Type uP} [Category.{vP} P] [Preadditive P]
 variable {A : Type uA} [Category.{vA} A] [Abelian A]
 variable {i : P ⥤ A} [i.Additive]
 
-/-- A morphism of finite resolutions over `f : X₁ ⟶ X₂`.
-
-The augmentation equation is oriented as mapped source chain map followed by
-the target augmentation, equal to the source augmentation followed by the
-degree-zero single-complex map of `f`. -/
+/-- Let P be preadditive, A abelian and i : P → A additive. Let R₁,R₂ be finite resolutions of X₁,X₂
+in A, by nonnegative complexes in P, and f : X₁ → X₂. A comparison over f is a chain map φ :
+R₁.complex → R₂.complex whose image under i commutes with the augmentations: ε₂ ∘ i(φ)=f[0] ∘
+ε₁. -/
 structure Hom {X₁ X₂ : A}
     (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂)
     (f : X₁ ⟶ X₂) where
-  /-- The source chain map. -/
+  /-- Let P be preadditive, A abelian and i : P → A additive. For finite resolutions R₁, R₂
+  over f : X₁ → X₂, the comparison's chain map is R₁.complex → R₂.complex in the resolving
+  category P. -/
   map : R₁.complex ⟶ R₂.complex
-  /-- Compatibility with the two augmentations. -/
+  /-- Let P be preadditive, A abelian and i : P → A additive. An augmented comparison φ
+  over f : X₁ → X₂ satisfies ε₂ ∘ i(φ) = f[0] ∘ ε₁ on the mapped resolution complexes. -/
   augmentation_comm :
     (i.mapHomologicalComplex (ComplexShape.down ℕ)).map map ≫
         R₂.augmentation =
@@ -74,12 +67,16 @@ variable {R₁ : FiniteResolution i X₁} {R₂ : FiniteResolution i X₂}
 variable {R₃ : FiniteResolution i X₃}
 variable {f : X₁ ⟶ X₂} {g : X₂ ⟶ X₃}
 
-/-- The identity morphism of a finite resolution. -/
+/-- Let P be preadditive, A abelian and i : P → A additive. For a finite resolution R of X, the
+identity comparison over id_X has chain map id_{R.complex} and the identity augmentation square. -/
 def id (R : FiniteResolution i X₁) : Hom R R (𝟙 X₁) where
   map := 𝟙 R.complex
   augmentation_comm := by simp
 
-/-- Composition of morphisms of finite resolutions. -/
+/-- Let P be preadditive, A abelian and i : P → A additive. Let R₁,R₂ be finite resolutions of X₁,X₂
+in A, by nonnegative complexes in P, and f : X₁ → X₂. For a third resolution R₃ of X₃ and g : X₂
+→ X₃, comparisons φ : R₁ → R₂ over f and ψ : R₂ → R₃ over g compose to a comparison over g ∘ f,
+with chain map ψ ∘ φ. -/
 def comp (φ : Hom R₁ R₂ f) (ψ : Hom R₂ R₃ g) :
     Hom R₁ R₃ (f ≫ g) where
   map := φ.map ≫ ψ.map
@@ -91,28 +88,30 @@ def comp (φ : Hom R₁ R₂ f) (ψ : Hom R₂ R₃ g) :
 
 end Hom
 
-/-- Regard a finite resolution whose mapped terms are projective as a
-projective resolution in the target abelian category. -/
+/-- Let P be preadditive, A abelian and i : P → A additive. Let R be a finite resolution of X and
+assume each mapped term i(R.complex.X n) is projective. Then i(R.complex),
+with its original augmentation, is a projective resolution of X in A. -/
 noncomputable def toProjectiveResolution {X : A}
     (R : FiniteResolution i X)
-    (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
+    (hproj : ∀ n : ℕ, Projective (i.obj (R.complex.X n))) :
     ProjectiveResolution X where
   complex := R.mappedComplex
-  projective n := hproj (R.complex.X n)
+  projective := hproj
   π := R.augmentation
   quasiIso := R.quasiIso
 
-/--
-A morphism of target objects induces a comparison morphism between finite resolutions when their
-mapped terms are projective and `i` is fully faithful.
--/
+/-- Let P be preadditive, A abelian and i : P → A additive. Let R₁,R₂ be finite resolutions of X₁,X₂
+in A, by nonnegative complexes in P, and f : X₁ → X₂. Assume i is fully faithful
+and each mapped term of R₁ and R₂ is projective. A native projective-resolution
+lift returns an augmented comparison R₁ → R₂ over f in P. -/
 noncomputable def comparisonHom [i.Full] [i.Faithful]
     {X₁ X₂ : A} (R₁ : FiniteResolution i X₁)
     (R₂ : FiniteResolution i X₂) (f : X₁ ⟶ X₂)
-    (hproj : ∀ P₀ : P, Projective (i.obj P₀)) : Hom R₁ R₂ f := by
+    (hproj₁ : ∀ n : ℕ, Projective (i.obj (R₁.complex.X n)))
+    (hproj₂ : ∀ n : ℕ, Projective (i.obj (R₂.complex.X n))) : Hom R₁ R₂ f := by
   let F := i.mapHomologicalComplex (ComplexShape.down ℕ)
-  let Q₁ := R₁.toProjectiveResolution hproj
-  let Q₂ := R₂.toProjectiveResolution hproj
+  let Q₁ := R₁.toProjectiveResolution hproj₁
+  let Q₂ := R₂.toProjectiveResolution hproj₂
   let φ : R₁.complex ⟶ R₂.complex :=
     F.preimage (ProjectiveResolution.lift f Q₁ Q₂)
   have hφ : F.map φ = ProjectiveResolution.lift f Q₁ Q₂ :=
@@ -122,15 +121,17 @@ noncomputable def comparisonHom [i.Full] [i.Faithful]
   rw [hφ]
   exact ProjectiveResolution.lift_commutes f Q₁ Q₂
 
-/-- Two finite resolutions of the same object are homotopy equivalent in the
-source when their mapped terms are projective and `i` is fully faithful. -/
+/-- Let P be preadditive, A abelian and i : P → A additive fully faithful.
+For chosen finite resolutions R₁,R₂ of the same object X, if every mapped term is projective,
+their nonnegative resolving complexes are homotopy-equivalent in P. -/
 noncomputable def comparisonHomotopyEquiv [i.Full] [i.Faithful]
     {X : A} (R₁ R₂ : FiniteResolution i X)
-    (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
+    (hproj₁ : ∀ n : ℕ, Projective (i.obj (R₁.complex.X n)))
+    (hproj₂ : ∀ n : ℕ, Projective (i.obj (R₂.complex.X n))) :
     HomotopyEquiv R₁.complex R₂.complex := by
   let F := i.mapHomologicalComplex (ComplexShape.down ℕ)
-  let Q₁ := R₁.toProjectiveResolution hproj
-  let Q₂ := R₂.toProjectiveResolution hproj
+  let Q₁ := R₁.toProjectiveResolution hproj₁
+  let Q₂ := R₂.toProjectiveResolution hproj₂
   let eA : HomotopyEquiv (F.obj R₁.complex) (F.obj R₂.complex) :=
     ProjectiveResolution.homotopyEquiv Q₁ Q₂
   let hom : R₁.complex ⟶ R₂.complex := F.preimage eA.hom
