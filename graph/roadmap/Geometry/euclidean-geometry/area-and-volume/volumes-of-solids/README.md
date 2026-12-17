@@ -4,3 +4,6 @@ The articles give the prismatoidal formula and Pappus’s centroid theorem for s
 
 - [Prismatoidal formula](prismatoid-volume-formula.md)
 - [Pappus's centroid theorem for volumes](pappus-guldinus-volume-theorem.md)
+- [Fan subdivision of a polygonal pyramid](polygonal-pyramid-fan-subdivision.md)
+- [Volume of a polygonal pyramid](polygonal-pyramid-volume.md)
+- [Volume of a lateral tetrahedron from its midsection](lateral-tetrahedron-midsection-volume.md)
