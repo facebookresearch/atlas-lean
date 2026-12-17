@@ -15,12 +15,14 @@ For $a=\|A\|>0$ take unit $x_n$ with $\|Ax_n\|\to a$; compactness applied to the
 
 ## Proof depends on
 
+
 - [A map between seminormed spaces is linear and continuous if and only if it is linear and bounded](../../../bounded-operators/bounded-iff-continuous.md): once boundedness is known, (5.40) gives continuity of $A$.
 - [The operator norm is submultiplicative](../../../bounded-operators/operator-norm-submultiplicative.md): for a unit vector $x$, $\|A^2x\|\le\|A\|^2$, the bound used in the squared-residual estimate on p. 150.
+- [Squared residual for the square of a symmetric operator](symmetric-square-residual-identity.md)
 
 ## Expansion
 
-Attach compactness implying boundedness (stated on p. 150; its proof is posed as an exercise in Problem 5.9, p. 152) and the squared-norm identity used in the proof of Theorem 5.5.
+Attach a proof that an everywhere-defined compact linear operator on a possibly incomplete inner-product space is bounded, with compactness understood as subsequential norm convergence in the given space. Teschl states this implication in §5.2, p. 150, and poses its proof in Problem 5.9, p. 152.
 
 ## Related topics
 
