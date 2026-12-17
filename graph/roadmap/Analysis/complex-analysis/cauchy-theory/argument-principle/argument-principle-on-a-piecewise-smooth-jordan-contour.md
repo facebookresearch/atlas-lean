@@ -11,9 +11,10 @@ and this number is the winding number about $0$ of the closed curve $f \circ \Ga
 The proof combines Cauchy's theorem on the Jordan domain $D$ with the residue of $f'/f$ at a zero or pole of order $m$, which is $m$ or $-m$. Beyond the [argument principle on a closed disc](argument-principle-closed-ball-general.md), the general Jordan-domain version needs the Jordan curve theorem for piecewise-smooth curves and Cauchy's theorem for their interiors, or, for the Nyquist contour in particular, a decomposition of the half-disc with indentations into finitely many convex pieces.
 
 - Prove that $\frac{1}{2\pi i}\oint_\Gamma\frac{f'(z)}{f(z)}\,dz=Z-P$ ([Argument principle for a simple closed curve](argument-principle.md)).
-- Prove that if $a$ is a zero of order $m$ of $f$, respectively a pole of order $m$, then $f'/f$ has a simple pole at $a$ with residue $m$, respectively $-m$ (Åström and Murray, 2021, §10.2, proof of Theorem 10.3, p. 10-13).
-- Prove that for a closed piecewise continuously differentiable curve $\Gamma$ avoiding the zeros and poles of $f$ and a continuous logarithm $L$ of $f\circ\Gamma$ along it, $\oint_\Gamma f'(z)/f(z)\,dz$ equals the change of $L$ along $\Gamma$ (Åström and Murray, 2021, §10.2, proof of Theorem 10.3, p. 10-13).
-- Prove that the real part of that change, the change of $\log\lvert f\rvert$ along $\Gamma$, is $0$ (Åström and Murray, 2021, §10.2, proof of Theorem 10.3, p. 10-13).
+- Prove that if $a$ is a zero of order $m$ of $f$, then $f'/f$ has a simple pole at $a$ with residue $m$ (Åström and Murray, 2018, v3.0i, §10.2, proof of Theorem 10.3, p. 10-13).
+- Prove that if $a$ is a pole of order $m$ of $f$, then $f'/f$ has a simple pole at $a$ with residue $-m$ (stated without proof in Åström and Murray, 2018, v3.0i, §10.2, proof of Theorem 10.3, p. 10-13).
+- Prove that for a closed piecewise continuously differentiable curve $\Gamma$ avoiding the zeros and poles of $f$ and a continuous logarithm $L$ of $f\circ\Gamma$ along it, $\oint_\Gamma f'(z)/f(z)\,dz$ equals the change of $L$ along $\Gamma$ (Åström and Murray, 2018, v3.0i, §10.2, proof of Theorem 10.3, p. 10-13).
+- Prove that the real part of that change, the change of $\log\lvert f\rvert$ along $\Gamma$, is $0$ (Åström and Murray, 2018, v3.0i, §10.2, proof of Theorem 10.3, p. 10-13).
 
 ## Depends on
 
