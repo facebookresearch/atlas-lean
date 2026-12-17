@@ -10,21 +10,25 @@ This node is still to be broken down. Let $K_0$, $\bar K$, $R$, $\pi$, $K_0^{\ma
 
 ## Proof depends on
 
+
 - [The invariants of R under the Galois group of an extension of K_0](invariants-of-r-under-a-subgroup.md), for $R^H$ and $(\operatorname{Frac} R)^H$ (item 1 under Expansion)
 - [Totally ramified layers of the cyclotomic tower after a finite extension](totally-ramified-cyclotomic-layers.md), for the reduction in the proof of the degree formula (item 3 under Expansion)
 - the steps listed under Expansion
+- [The perfect norm field of an algebraic extension](perfect-norm-field.md)
+- [Density of the separable closure of the cyclotomic norm field](cyclotomic-separable-closure-density.md)
+- [Galois stability of the separable closure of the cyclotomic norm field](cyclotomic-separable-closure-stability.md)
 
 ## Expansion
 
-A good expansion states and links the steps of Brinon–Conrad's proof through norm fields, for the base field $W(k)[1/p]$ (their $F_0$, here $K_0$), each with its locator:
+Item 1 is covered by [The perfect norm field of an algebraic extension](perfect-norm-field.md) and [The invariants of R under the Galois group of an extension of K_0](invariants-of-r-under-a-subgroup.md) (Brinon–Conrad, Definition 13.2.3 and Proposition 13.2.4, p. 207). Item 7 is covered by the [density](cyclotomic-separable-closure-density.md) and [Galois stability](cyclotomic-separable-closure-stability.md) results (Fontaine–Ouyang, Theorem 5.13, pp. 122–123).
 
-1. the perfect norm field $\operatorname{Frac}(R_L)$ of an extension $L$ of $K_0$ inside $\bar K$ (§13.2, Definition 13.2.3, p. 207), whose invariants under $H = \operatorname{Gal}(\bar K/L)$ are [The invariants of R under the Galois group of an extension of K_0](invariants-of-r-under-a-subgroup.md) (Proposition 13.2.4, p. 207);
-2. the imperfect norm field $E_M$ of a finite extension $M$ of $K_0^{\mathrm{cyc}}$, with $E_{K_0^{\mathrm{cyc}}} = E_0$, and the density of the subring of $p$-power roots of elements of its valuation ring in $R_M$ (§13.3, Proposition 13.3.11, p. 215), with Corollary 13.3.12 (p. 216): an element of $\operatorname{Gal}(M'/M)$ acting trivially on $R_{M'}$ is trivial;
-3. the degree $[E_{M'} : E_M] = [M' : M]$ for a finite tower $M'/M/K_0^{\mathrm{cyc}}$ (§13.4, Proposition 13.4.1, p. 216), whose proof first arranges, by the page linked above, that the layers $L_n/L$ of the tower are totally ramified;
-4. the identification of $\operatorname{Gal}(M'/M)$ with $\operatorname{Aut}(E_{M'}/E_M)$ for a finite Galois tower (Proposition 13.4.2, p. 217);
-5. the essential surjectivity: every finite separable extension of $E_M$ inside $\operatorname{Frac} R$ is $E_{M'}$ for a finite extension $M'/M$ inside $\bar K$ (Proposition 13.4.4, pp. 218–219);
-6. the equivalence of Galois categories $M \mapsto E_M$ between finite extensions of $K_0^{\mathrm{cyc}}$ inside $\bar K$ and finite separable extensions of $E_0$ inside $\operatorname{Frac} R$ (Theorem 13.4.3, p. 218), and its consequences that the union of the $E_M$ is the separable closure $E_0^s$ of $E_0$ in $\operatorname{Frac} R$ and that $H_{K_0}$, acting on it, maps isomorphically onto $\operatorname{Gal}(E_0^s/E_0)$ (§13.5, p. 224, the paragraph before Lemma 13.5.7 and the proof of Lemma 13.5.7);
-7. the density of $E_0^s$ in $\operatorname{Frac} R$ and its stability under $G_{K_0}$, from a source that presents them as established; Brinon–Conrad pose the density as Exercise 13.7.6 (2), p. 231.
+The remaining steps of Brinon–Conrad's norm-field proof for the base $K_0=W(k)[1/p]$ are:
+
+2. Construct the imperfect norm field $E_M$ for every finite extension $M$ of $K_0^{\mathrm{cyc}}$ inside $\bar K$ and identify $E_{K_0^{\mathrm{cyc}}}$ with $E_0$. Show that the subring obtained by adjoining all $p$-power roots of elements of the valuation ring of $E_M$ is dense in $R_M$ (§13.3, Proposition 13.3.11, p. 215). For a finite Galois extension $M'/M$ in this setting, show that an element of $\operatorname{Gal}(M'/M)$ acting trivially on $R_{M'}$ is the identity (Corollary 13.3.12, p. 216).
+3. Prove $[E_{M'}:E_M]=[M':M]$ for a finite tower $M'/M/K_0^{\mathrm{cyc}}$ inside $\bar K$ (Proposition 13.4.1, p. 216). The proof first reduces to totally ramified layers $L_n/L$, as recorded in [Totally ramified layers of the cyclotomic tower after a finite extension](totally-ramified-cyclotomic-layers.md).
+4. For such a finite tower with $M'/M$ Galois, identify $\operatorname{Gal}(M'/M)$ with $\operatorname{Aut}(E_{M'}/E_M)$ via its induced action (Proposition 13.4.2, p. 217).
+5. Show that every finite separable extension of $E_M$ in $\operatorname{Frac}R$ equals $E_{M'}$ for a finite extension $M'/M$ inside $\bar K$ (Proposition 13.4.4, pp. 218–219).
+6. Establish the equivalence of Galois categories $M\mapsto E_M$ between finite extensions of $K_0^{\mathrm{cyc}}$ inside $\bar K$ and finite separable extensions of $E_0$ inside $\operatorname{Frac}R$ (Theorem 13.4.3, p. 218). Deduce that the union of the $E_M$ is $E_0^s$ and that restriction identifies $H_{K_0}$ with $\operatorname{Gal}(E_0^s/E_0)$ (§13.5, p. 224, the paragraph preceding Lemma 13.5.7 and the proof of that lemma).
 
 ## Sources
 
