@@ -23,7 +23,8 @@ moduli into the determinant of a symmetric ones-diagonal matrix with a final dia
 of one. For two distinct primes and any two residues, `freeCount_two_primes` identifies this
 signed determinant with the number of integers between one and the product of the primes
 that avoid both chosen classes. The Chinese remainder theorem gives one representative per
-pair of remainders in that interval.
+pair of remainders in that interval. The last section states that correspondence for any
+coprime pair of positive moduli, as the recurrences for the available and free counts use it.
 
 ## References
 
@@ -166,12 +167,14 @@ theorem freeCount_two_primes (p q : ℕ) (hp : p.Prime)
   rw [hcount, hdet, Nat.cast_mul, Nat.cast_sub hp.one_lt.le, Nat.cast_sub hq.one_lt.le,
     Nat.cast_one]
 
--- Shared CRT counting lemmas for the distinct-prime and first-prime recurrences.
+/-! ### Chinese remainder counting -/
 
--- Use the right endpoint as the representative of the zero class.
+/-- For `0 < m`, the representative of `n` modulo `m` in the interval `[1, m]`: the remainder
+`n % m`, with `m` in place of `0`. -/
 def intervalRep (m n : ℕ) : ℕ :=
   if n % m = 0 then m else n % m
 
+/-- For `0 < m`, the representative `intervalRep m n` lies in `[1, m]`. -/
 private theorem intervalRep_mem (m n : ℕ) (hm : 0 < m) :
     intervalRep m n ∈ Finset.Icc 1 m := by
   rw [intervalRep, Finset.mem_Icc]
@@ -179,12 +182,14 @@ private theorem intervalRep_mem (m n : ℕ) (hm : 0 < m) :
   · exact ⟨hm, le_rfl⟩
   · exact ⟨Nat.pos_of_ne_zero h, (Nat.mod_lt n hm).le⟩
 
+/-- The representative `intervalRep m n` is congruent to `n` modulo `m`. -/
 theorem intervalRep_modEq (m n : ℕ) : intervalRep m n ≡ n [MOD m] := by
   rw [intervalRep]
   split_ifs with h
   · exact (Nat.modEq_zero_iff_dvd.mpr dvd_rfl).trans (h ▸ Nat.mod_modEq n m)
   · exact Nat.mod_modEq n m
 
+/-- Two elements of `[1, m]` that are congruent modulo `m` are equal. -/
 private theorem eq_of_modEq_of_mem_Icc {m a b : ℕ} (ha : a ∈ Finset.Icc 1 m)
     (hb : b ∈ Finset.Icc 1 m) (h : a ≡ b [MOD m]) : a = b := by
   obtain ⟨ha₁, ha₂⟩ := Finset.mem_Icc.mp ha
@@ -193,7 +198,10 @@ private theorem eq_of_modEq_of_mem_Icc {m a b : ℕ} (ha : a ∈ Finset.Icc 1 m)
   rw [abs_lt]
   constructor <;> omega
 
--- CRT identifies a lift with its old interval representative and its new remainder.
+/-- **Chinese remainder count.** For coprime positive `m` and `q`, the map sending
+`n ∈ [1, m * q]` to its representative modulo `m` in `[1, m]` and its remainder modulo `q` is a
+bijection onto `[1, m] × [0, q)`. So the integers of `[1, m * q]` whose pair satisfies a
+predicate are as many as the pairs that satisfy it. -/
 theorem card_filter_crt {m q : ℕ} (hm : 0 < m) (hq : 0 < q) (hcop : m.Coprime q)
     (ok : ℕ → ℕ → Prop) [DecidableRel ok] :
     ((Finset.Icc 1 (m * q)).filter (fun n => ok (intervalRep m n) (n % q))).card =
@@ -225,6 +233,8 @@ theorem card_filter_crt {m q : ℕ} (hm : 0 < m) (hq : 0 < q) (hcop : m.Coprime 
       Prod.ext hna hnb⟩
     simpa only [hna, hnb] using (Finset.mem_filter.mp hab).2
 
+/-- The number of classes an integer hits depends only on its residue modulo the product of
+the moduli. -/
 theorem residueHitCount_modEq {k : ℕ} (p r : Fin k → ℕ) {a b : ℕ}
     (hab : a ≡ b [MOD ∏ i, p i]) : residueHitCount p r a = residueHitCount p r b := by
   unfold residueHitCount
@@ -233,7 +243,11 @@ theorem residueHitCount_modEq {k : ℕ} (p r : Fin k → ℕ) {a b : ℕ}
     have hi : a % p i = b % p i := hab.of_dvd (Finset.dvd_prod_of_mem p (Finset.mem_univ i))
     rw [hi])
 
--- Non-hits can extend any available representative; the single hit needs a free one.
+/-- **Extending available integers by one modulus.** Let `hits a` count the classes that `a`
+hits, and let the new modulus `q` add one more hit exactly at the remainder `b`. The pairs
+`(a, c) ∈ [1, m] × [0, q)` with at most one hit in total are the pairs with `c ≠ b` whose `a` has
+at most one hit, and the pairs with `c = b` whose `a` has none. So for `b < q` their number is
+`q - 1` times the number of `a ∈ [1, m]` with at most one hit, plus the number with none. -/
 private theorem card_available_pairs (m q b : ℕ) (hb : b < q) (hits : ℕ → ℕ) :
     ((Finset.Icc 1 m ×ˢ Finset.range q).filter
       (fun ab => hits ab.1 + (if ab.2 = b then 1 else 0) ≤ 1)).card =
@@ -259,6 +273,11 @@ private theorem card_available_pairs (m q b : ℕ) (hb : b < q) (hits : ℕ → 
     Finset.card_singleton, mul_one, mul_comm available.card]
   simp [available, free, other, Finset.card_erase_of_mem (Finset.mem_range.mpr hb)]
 
+/-- **Recurrence for the number of available integers.** Let the product of the first `k` moduli and
+the last modulus `q = p k` be positive and coprime. Among the integers from `1` to the product of
+the moduli, the available ones hit at most one of the chosen classes, and the free ones hit none.
+The number of available integers for all `k + 1` moduli is `q - 1` times the number for the first
+`k`, plus the number of free integers for the first `k`. -/
 theorem availableCount_succ {k : ℕ} (p : Fin (k + 1) → ℕ) (r : Fin (k + 1) → ℕ)
     (hP : 0 < ∏ i, p (Fin.castSucc i)) (hq : 0 < p (Fin.last k))
     (hcop : (∏ i, p (Fin.castSucc i)).Coprime (p (Fin.last k))) :
