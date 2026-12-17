@@ -8,7 +8,7 @@ Let $T$ be measurable on $(X,\mathcal B)$ and preserve a σ-finite measure $\mu$
 - Take $G=\mathbb T=\mathbb R/\mathbb Z$ additively, and write $e(t)=\exp(2\pi i t)$. If $h\in L^2(\mu\otimes m)$ is invariant, its fibre coefficient $h_j(x)=\int h(x,z)e(-jz)\,dm(z)$ satisfies $h_j(Tx)e(jc(x))=h_j(x)$ a.e. On an ergodic base, $h_0$ is constant and $|h_j|$ is constant a.e. for each $j$.
 - On an ergodic base the circle extension fails to be ergodic exactly when $jc=b\circ T-b$ in $\mathbb T$ a.e. for some nonzero integer $j$ and measurable $b:X\to\mathbb T$. The obstruction gives the nonconstant invariant $e(jz-b(x))$; conversely a nonconstant invariant has a nonzero coefficient at some $j\ne0$, whose normalized conjugate gives $e(b)$.
 - Suppose $X$ and $G$ are compact metrizable, $X$ is nonempty, $m$ is normalized Haar, $T,c$ are continuous, and $T$ has unique invariant probability $\mu$. If $F$ is ergodic for $\mu\otimes m$, this is the **only** invariant probability for $F$. Any competing law projects to $\mu$. Averaging its right translates in the fibre over Haar gives $\mu\otimes m$; the translates are invariant, so extremality of the ergodic product law forces almost every translate, and hence the original law, to equal it.
-- Let $A$ be a lower triangular $d\times d$ integer matrix with ones on its diagonal and $a_{j,j-1}\ne0$ for every $2\le j\le d$. For irrational $\alpha$, $x\mapsto Ax+(\alpha,0,\ldots,0)$ on $\mathbb T^d$ has Haar probability as its only invariant law. The case $d=1$ is irrational rotation; $d=2$, $a_{21}=1$ gives $(x,z)\mapsto(x+\alpha,z+x)$. Induct on $d$: any invariant law projects to Haar on the first $d-1$ coordinates. For a character of frequency $k$ with $k_d\ne0$, the frequency of its $n$th pullback is $(A^{\mathsf T})^n k$. Its last entry is $k_d$ and its preceding entry is $k_{d-1}+n a_{d,d-1}k_d$. Quotients of distinct pullbacks are therefore phases times nonconstant base characters. The pullbacks are orthonormal in the invariant law, yet have the same integral; Bessel's inequality against the constant one forces that integral to vanish. All other characters are tested on the base, determining the law.
+- Let $A$ be a lower triangular $d\times d$ integer matrix with ones on its diagonal and $a_{j,j-1}\ne0$ for every $2\le j\le d$. For irrational $\alpha$, $x\mapsto Ax+(\alpha,0,\ldots,0)$ on $\mathbb T^d$ has Haar probability as its only invariant law. The case $d=1$ is irrational rotation. The [successive unit-shear case](successive-unit-shear-unique-law.md) includes $d=2$, $a_{21}=1$, giving $(x,z)\mapsto(x+\alpha,z+x)$. In the general induction on $d$, any invariant law projects to Haar on the first $d-1$ coordinates. For a character of frequency $k$ with $k_d\ne0$, the frequency of its $n$th pullback is $(A^{\mathsf T})^n k$. Its last entry is $k_d$ and its preceding entry is $k_{d-1}+n a_{d,d-1}k_d$. Quotients of distinct pullbacks are therefore phases times nonconstant base characters. The pullbacks are orthonormal in the invariant law, yet have the same integral; Bessel's inequality against the constant one forces that integral to vanish. The base marginal gives the integrals of the remaining characters. These integrals agree with Haar's, so [Fourier determination of torus measures](torus-measures-by-fourier.md) identifies the law.
 
 ## Depends on
 
@@ -17,9 +17,11 @@ Let $T$ be measurable on $(X,\mathcal B)$ and preserve a σ-finite measure $\mu$
 
 ## Proof depends on
 
+
 - [Invariant functions and ergodicity](../../not-yet-classified/ergodic-structure/pre-ergodic-iff-forall-invariant-ae-cons.md)
 - [Fourier uniqueness for square-integrable circle observables](../../../Analysis/harmonic-analysis/fourier-series/uniqueness-of-fourier-coefficients/eq-zero-of-fourier-coeff-eq-zero-lp.md)
 - [Density of separating character algebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
+- [Fourier coefficients determine finite torus measures](torus-measures-by-fourier.md)
 
 ## Sources
 
