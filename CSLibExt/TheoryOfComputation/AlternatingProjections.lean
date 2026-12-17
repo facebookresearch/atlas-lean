@@ -160,11 +160,6 @@ private theorem projected_inner (n : ℕ) (P : Matrix (Fin n) (Fin n) ℂ)
     star (P *ᵥ v) ⬝ᵥ (P *ᵥ w) = star v ⬝ᵥ (P *ᵥ w) := by
   rw [hermitian_move n P hP, Matrix.mulVec_mulVec, hPP]
 
-private theorem complement_idempotent (n : ℕ) (P : Matrix (Fin n) (Fin n) ℂ)
-    (hPP : P * P = P) : (1 - P) * (1 - P) = 1 - P := by
-  simp only [sub_mul, mul_sub, mul_one, one_mul, hPP]
-  abel
-
 private theorem step_inner (n : ℕ) (P D : Matrix (Fin n) (Fin n) ℂ)
     (hP : P.IsHermitian) (hD : D.IsHermitian) (hPP : P * P = P)
     (p : ℂ) (v w : Fin n → ℂ) (b c : Bool)
@@ -175,7 +170,7 @@ private theorem step_inner (n : ℕ) (P D : Matrix (Fin n) (Fin n) ℂ)
       ((if c then P else 1 - P) *ᵥ w) =
       (if b = c then p else 1 - p) * (star v ⬝ᵥ w) := by
   have hcomp := projected_inner n (1 - P) (Matrix.isHermitian_one.sub hP)
-    (complement_idempotent n P hPP) v w
+    (IsIdempotentElem.one_sub hPP) v w
   have hproj := projected_inner n P hP hPP v w
   cases b <;> cases c <;> simp only [↓reduceIte, Bool.false_eq_true,
     Bool.true_eq_false] at hv hw ⊢
