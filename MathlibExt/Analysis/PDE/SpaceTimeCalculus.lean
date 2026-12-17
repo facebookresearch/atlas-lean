@@ -33,7 +33,7 @@ namespace MathlibExt.Analysis.PDE.SpaceTimeCalculus
 
 /-- If `u` is jointly `C^n` on `ℝ × ℝ` with `n ≠ 0`, then every time slice `u t` has the
 derivative `deriv (u t) x` at every point `x`. -/
-theorem slice_x {u : ℝ → ℝ → ℝ} {n : ℕ∞ω}
+theorem hasDerivAt_slice_x {u : ℝ → ℝ → ℝ} {n : ℕ∞ω}
     (hu : ContDiff ℝ n (Function.uncurry u)) (hn : n ≠ 0) (t x : ℝ) :
     HasDerivAt (u t) (deriv (u t) x) x := by
   exact ((hu.differentiable hn).comp
@@ -41,7 +41,7 @@ theorem slice_x {u : ℝ → ℝ → ℝ} {n : ℕ∞ω}
 
 /-- If `u` is jointly `C^n` on `ℝ × ℝ` with `n ≠ 0`, then every space slice `s ↦ u s x` has the
 derivative `deriv (fun s => u s x) t` at every time `t`. -/
-theorem slice_t {u : ℝ → ℝ → ℝ} {n : ℕ∞ω}
+theorem hasDerivAt_slice_t {u : ℝ → ℝ → ℝ} {n : ℕ∞ω}
     (hu : ContDiff ℝ n (Function.uncurry u)) (hn : n ≠ 0) (t x : ℝ) :
     HasDerivAt (fun s => u s x) (deriv (fun s => u s x) t) t := by
   exact ((hu.differentiable hn).comp
@@ -78,7 +78,7 @@ theorem contDiff_dt {u : ℝ → ℝ → ℝ} {m n : ℕ∞ω}
 /-- **Differentiation under the integral sign in time.** If `u` is jointly `C²` on `ℝ × ℝ`, then
 `s ↦ ∫ y in a..b, u s y` has the derivative `∫ y in a..b, deriv (fun s => u s y) t` at every
 time `t`. -/
-theorem integral_hasDerivAt_time {u : ℝ → ℝ → ℝ}
+theorem hasDerivAt_integral_time {u : ℝ → ℝ → ℝ}
     (hu : ContDiff ℝ 2 (Function.uncurry u)) (a b t : ℝ) :
     HasDerivAt (fun s => ∫ y in a..b, u s y)
       (∫ y in a..b, deriv (fun s => u s y) t) t := by
@@ -98,7 +98,7 @@ theorem integral_hasDerivAt_time {u : ℝ → ℝ → ℝ}
     exact hM (s, y) ⟨Metric.ball_subset_closedBall hs, uIoc_subset_uIcc hy⟩
   · exact continuous_const.intervalIntegrable a b
   · filter_upwards with y _ s _
-    exact slice_t hu (by norm_num) s y
+    exact hasDerivAt_slice_t hu (by norm_num) s y
 
 /-- For a positive `C¹` function `f`, the oriented interval integral of the logarithmic derivative
 `deriv f / f` from `a` to `b` is `log (f b) - log (f a)`. -/

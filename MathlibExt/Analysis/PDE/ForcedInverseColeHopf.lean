@@ -55,8 +55,8 @@ open scoped ContDiff Topology Interval
 
 namespace ColeHopf
 
-open MathlibExt.Analysis.PDE.SpaceTimeCalculus (slice_x slice_t contDiff_dx contDiff_dt
-  integral_hasDerivAt_time integral_logarithmic_derivative)
+open MathlibExt.Analysis.PDE.SpaceTimeCalculus (hasDerivAt_slice_x contDiff_dx contDiff_dt
+  hasDerivAt_integral_time integral_logarithmic_derivative)
 
 /-- Logarithmic normalization rate for the potential heat equation. -/
 noncomputable def forcedNormalizationRate (ν : ℝ) (u F : ℝ → ℝ → ℝ) (x₀ t : ℝ) : ℝ :=
@@ -138,9 +138,9 @@ theorem integral_timeDeriv_of_forced_burgers (ν : ℝ) (u F : ℝ → ℝ → �
   have hdt := (contDiff_dt hu (by norm_num) (m := 1) (by norm_num)).continuous
   apply intervalIntegral.integral_eq_sub_of_hasDerivAt
   · intro y _
-    have h0 := slice_x hu (by norm_num) t y
-    have h1 := slice_x hx (by norm_num) t y
-    have h2 := slice_x hF (by norm_num) t y
+    have h0 := hasDerivAt_slice_x hu (by norm_num) t y
+    have h1 := hasDerivAt_slice_x hx (by norm_num) t y
+    have h2 := hasDerivAt_slice_x hF (by norm_num) t y
     convert ((h1.const_mul ν).sub ((h0.pow 2).div_const 2)).sub
       (h2.const_mul (2 * ν)) using 1
     have he := hb y
@@ -159,7 +159,7 @@ theorem forcedInverseProfile_hasDerivAt_t (ν : ℝ) (hν : ν ≠ 0)
       (forcedNormalizationRate ν u F x t * forcedInverseProfile ν u F t₀ x₀ t x) t := by
   have hc := forcedNormalizationRate_continuous ν u F hu hF.continuous x₀
   have hA := (hc.integral_hasStrictDerivAt t₀ t).hasDerivAt
-  have hP := (integral_hasDerivAt_time hu x₀ x t).div_const (2 * ν)
+  have hP := (hasDerivAt_integral_time hu x₀ x t).div_const (2 * ν)
   have hd := (hA.sub hP).exp
   rw [integral_timeDeriv_of_forced_burgers ν u F hu hF t x₀ x hb] at hd
   have hcoeff : forcedNormalizationRate ν u F x₀ t -
@@ -179,7 +179,7 @@ theorem forcedInverseProfile_iteratedDeriv_two (ν : ℝ) (u F : ℝ → ℝ →
       (u t x ^ 2 / (4 * ν ^ 2) - deriv (u t) x / (2 * ν)) *
         forcedInverseProfile ν u F t₀ x₀ t x := by
   have hc : Continuous (u t) := hu.continuous.comp (continuous_const.prodMk continuous_id)
-  have h0 := slice_x hu (by norm_num) t x
+  have h0 := hasDerivAt_slice_x hu (by norm_num) t x
   have h1 := forcedInverseProfile_hasDerivAt_x ν u F t₀ x₀ t x hc
   have he : deriv (forcedInverseProfile ν u F t₀ x₀ t) =
       (fun y => -u t y / (2 * ν) * forcedInverseProfile ν u F t₀ x₀ t y) :=
