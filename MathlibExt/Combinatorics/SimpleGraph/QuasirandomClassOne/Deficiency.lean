@@ -14,16 +14,15 @@ public import Mathlib.Data.Fintype.Card
 /-!
 # Realising a deficiency sequence by even vertex sets
 
-Let $f : V \to \mathbb{N}$ have even sum $s$ with $2 f(v) \le s$ for every $v$. Hakimi's theorem
-(S. L. Hakimi, *On the degrees of the vertices of a directed graph*, J. Franklin Inst. 279
-(1965), 290–308 (not read; unverified)) says that $f$ is the degree sequence of a loopless
+Let $f : V \to \mathbb{N}$ have even sum $s$ with $2 f(v) \le s$ for every $v$. Hakimi's theorem, as
+Glock, Kühn and Osthus state it (Theorem 7.1), says that $f$ is the degree sequence of a loopless
 multigraph: there are $s/2$ pairs $(a_i, b_i)$ of distinct vertices such that every $v$ lies in
 exactly $f(v)$ of them. A greedy colouring then splits the pairs into few classes of vertex-disjoint
 pairs, each of bounded size. The unions of the classes are vertex sets of even size, and every
 vertex $v$ lies in exactly $f(v)$ of them. This is the deficiency step of the proof of Theorem 1.6
 of S. Glock, D. Kühn and D. Osthus, *Optimal path and cycle decompositions of dense quasirandom
-graphs*, J. Combin. Theory Ser. B 118 (2016), where $f$ is the deficiency
-$\Delta(G) - d_G(v)$ of a graph $G$.
+graphs*, J. Combin. Theory Ser. B 118 (2016), where $f$ is the deficiency $\Delta(G) - d_G(v)$ of a
+graph $G$.
 
 ## Main definitions
 
