@@ -17,7 +17,6 @@ and the **essential skeleton** $\operatorname{Sk}(X)$ is the union of $\operator
 - [Sncd-model and its Berkovich skeleton](../weight-functions-and-essential-skeletons/sncd-model-and-its-berkovich-skeleton.md)
 - [Weight of a pluricanonical form at a divisorial point](../weight-functions-and-essential-skeletons/weight-of-a-pluricanonical-form-at-a-divisorial-point.md)
 - [Weight function of a pluricanonical form on the Berkovich analytification](../weight-functions-and-essential-skeletons/weight-function-of-a-pluricanonical-form.md)
-- [Dlt-model of a degeneration and its skeleton](../weight-functions-and-essential-skeletons/dlt-model-of-a-degeneration-and-its-skeleton.md)
 
 ## Proof depends on
 
@@ -27,22 +26,15 @@ and the **essential skeleton** $\operatorname{Sk}(X)$ is the union of $\operator
 - [Piecewise affinity of the weight function on a proper sncd skeleton](../weight-functions-and-essential-skeletons/piecewise-affinity-of-the-weight-function-on-a-proper-sncd-skeleton.md)
 - [The weight function increases under retraction to an sncd skeleton](../weight-functions-and-essential-skeletons/weight-function-increases-under-retraction-to-an-sncd-skeleton.md)
 - [Minimal locus of the weight function on a proper sncd-model](../weight-functions-and-essential-skeletons/minimal-locus-of-the-weight-function-on-a-proper-sncd-model.md)
-- [The essential skeleton equals the skeleton of a good minimal dlt-model](../weight-functions-and-essential-skeletons/essential-skeleton-equals-the-skeleton-of-a-good-minimal-dlt-model.md)
 
 ## Expansion
 
 Expand into: (1) definition of the log canonical bundle $\omega_{\mathcal{X}/R}^{\log}$ on an snc model $\mathcal{X}$ and the log discrepancy / weight $\operatorname{wt}_\omega(x_E)$ of a divisorial valuation; (2) proof of piecewise linearity and monotonicity of $\operatorname{wt}_\omega$ under Berkovich retraction $\operatorname{wt}_\omega(x) \ge \operatorname{wt}_\omega(\tau_{\mathcal{X}}(x))$ (Mustață–Nicaise, Theorem 4.5.5); (3) proof that $\operatorname{Sk}(X, \omega)$ is a closed subcomplex of $\operatorname{Sk}(\mathcal{X})$ independent of the snc model (Theorem 4.7.5); and (4) the Nicaise–Xu comparison identifying $\operatorname{Sk}(X)$ with the dual complex of a good dlt minimal model and proving homotopy equivalence in the maximal degeneration / Calabi–Yau case.
 
-- Define, for an sncd-model $\mathcal Y$ of $X$, the log canonical bundle $\omega^{\log}_{\mathcal Y/R}=\omega_{\mathcal Y^+/S^+}$, the relative canonical sheaf of $\mathcal Y$ with the divisorial log structure of $\mathcal Y_k$ over $\operatorname{Spec}R$ with the log structure of its closed point (Nicaise and Xu, 2016, arXiv:1307.4041v2, (3.2.2), p. 8).
-- Prove that $\omega^{\log}_{\mathcal Y/R}=\omega_{\mathcal Y/R}\bigl((\mathcal Y_k)_{\mathrm{red}}-\mathcal Y_k\bigr)$ as subsheaves of $j_*\omega_{\mathcal Y_K/K}$, where $j\colon\mathcal Y_K\to\mathcal Y$ is the inclusion (stated without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, (3.2.2), p. 8).
 - Prove that for every sncd-model $\mathcal Y$ of $X$, every distinct components $E_1,\dots,E_r$ of $\mathcal Y_k$ through a generic point $\xi$ of their intersection, and every nonzero $f\in\mathcal O_{\mathcal Y,\xi}$, the map $\alpha\mapsto v_\alpha(f)$ on $\{\alpha\in\mathbb R_{\ge0}^r:\sum_i\alpha_iN_i=1\}$ is continuous (stated without proof in Mustață and Nicaise, 2015, proof of Proposition 3.1.4, p. 377).
 - Prove that for every sncd-model $\mathcal Y$ of $X$ the map $\operatorname{Sk}_{\mathcal Y}\colon|\Delta(\mathcal Y_k)|\to\operatorname{Sk}(\mathcal Y)$ is a homeomorphism (Mustață and Nicaise, 2015, Proposition 3.1.4 and its proof, pp. 376–377).
-- Prove that for a dlt-model $\mathcal X$, the log canonical centers of $(\mathcal X,(\mathcal X_s)_{\mathrm{red}})$ are exactly the closures in $\mathcal X_s$ of the connected components of intersections of irreducible components of $\mathcal X^{\mathrm{snc}}_s$ (stated without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, (2.3.4), p. 5).
-- Prove that, for such $\mathcal X$, the dual complex of the pair $(\mathcal X,(\mathcal X_s)_{\mathrm{red}})$ equals the dual intersection complex of the strict normal crossings divisor $\mathcal X^{\mathrm{snc}}_s$ (stated without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, (2.3.4), p. 5).
-- Prove that if $X\cong X'\times_{C^\circ}\operatorname{Spec}K$ for a smooth proper $C^\circ$-scheme $X'$ as in [Dlt-model of a degeneration and its skeleton](../weight-functions-and-essential-skeletons/dlt-model-of-a-degeneration-and-its-skeleton.md) and $X'$ has a good minimal dlt-model over $C$, then $K_{X'}$ is semi-ample over $C^\circ$ (stated without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, proof of Theorem 2.3.6(1), p. 6).
 
 ## Sources
 
 - Mircea Mustață and Johannes Nicaise, *Weight functions on non-Archimedean analytic spaces and the Kontsevich–Soibelman skeleton*, Algebraic Geometry 2 (2015), no. 3, 365–404 ([doi:10.14231/AG-2015-016](https://doi.org/10.14231/AG-2015-016)), Sections 3–4, Definition 4.3.1, Theorem 4.5.5, and Theorem 4.7.5, pp. 383–396.
 - Johannes Nicaise and Chenyang Xu, *The essential skeleton of a degeneration of algebraic varieties*, American Journal of Mathematics 138 (2016), no. 6, 1645–1667 ([doi:10.1353/ajm.2016.0049](https://doi.org/10.1353/ajm.2016.0049)), Theorem 3.3.3 and Section 4, pp. 1656–1665.
-- Johannes Nicaise and Chenyang Xu, *The essential skeleton of a degeneration of algebraic varieties*, [arXiv:1307.4041v2](https://arxiv.org/abs/1307.4041v2) (2016), read; published as American Journal of Mathematics 138 (2016), no. 6, 1645–1667, (2.2.1)–(2.3.4), pp. 4–5, Theorem 2.3.6(1) and its proof, p. 6, (3.1.2), p. 7, (3.2.2), p. 8, Proposition 3.3.2, pp. 10–11, and Theorem 3.3.3, p. 11; Theorem 3.3.3 is proved only for $X$ defined over a smooth algebraic curve, with models over the curve, and the dlt comparison in the statement above goes beyond it.
