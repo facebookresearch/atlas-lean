@@ -9,5 +9,5 @@ Motion-planning games played by robots in systems of local finite-state gadgets;
 - [Every interacting-tunnel reversible deterministic gadget simulates the locking 2-toggle](reversible-deterministic-gadgets-simulate-the-locking-2-toggle.md)
 - [Team private constraint logic reduces to team motion planning with the locking 2-toggle](team-private-constraint-logic-reduces-to-locking-2-toggle-games.md)
 - [Team private constraint logic reduces to team motion planning with any interacting-tunnel reversible deterministic gadget](team-private-constraint-logic-reduces-to-reversible-gadget-games.md)
-- [Two-player motion planning with reversible deterministic gadgets is EXPTIME-complete](two-player-motion-planning-with-reversible-gadgets-is-exptime-complete.md)
+- [Two-player motion planning is in EXPTIME, and two-player constraint logic reduces to it with reversible deterministic gadgets](two-player-motion-planning-membership-and-reductions-from-constraint-logic.md)
 - [Zero-player motion planning with robot spawners is RE-complete](zero-player-motion-planning-with-spawners.md)

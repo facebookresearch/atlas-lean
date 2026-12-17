@@ -32,7 +32,7 @@ same gadgets is EXPTIME-complete instead.
 - [The halting problem is recognizable by multi-stack machines](../../computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
 - [The halting problem is undecidable by multi-stack machines](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 - [Decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [Two-player motion planning with reversible deterministic gadgets is EXPTIME-complete](two-player-motion-planning-with-reversible-gadgets-is-exptime-complete.md)
+- [Two-player motion planning is in EXPTIME, and two-player constraint logic reduces to it with reversible deterministic gadgets](two-player-motion-planning-membership-and-reductions-from-constraint-logic.md)
 - [Multi-stack recognizable predicates are exactly the r.e. predicates](../../computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md)
 
 ## Expansion
@@ -46,8 +46,7 @@ same gadgets is EXPTIME-complete instead.
   by a multi-stack machine, since the halting problem is
   [recognizable](../../computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md) but
   [not decidable](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md) by such machines, and
-  [decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-  (used without proof in Demaine, Hendrickson and Lynch, 2020, §4, Theorem 15, p. 62:22).
+  [decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md).
 
 ## Remarks
 

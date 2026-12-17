@@ -27,8 +27,8 @@ planning with $G$.
 
 - Replace each locking 2-toggle of [the reduction for the locking
   2-toggle](team-private-constraint-logic-reduces-to-locking-2-toggle-games.md) that only one player can reach by [its
-  simulation by copies of $G$](reversible-deterministic-gadgets-simulate-the-locking-2-toggle.md), whose passages take at least
-  six traversals and can be made in six (stated without proof in Demaine, Hendrickson and Lynch, 2020, §4, proof of
+  simulation by copies of $G$](reversible-deterministic-gadgets-simulate-the-locking-2-toggle.md), each of whose lines takes
+  exactly six traversals of copies of $G$ to traverse (stated without proof in Demaine, Hendrickson and Lynch, 2020, §4, proof of
   Theorem 16, pp. 62:23–62:24).
 - Simulate the shared locking 2-toggles $L_1$ and $L_2$ as the central locking 2-toggle of the two-player reduction is
   simulated, the player entitled to enter first leading any rival for it by six or more turns (stated without proof
@@ -36,7 +36,7 @@ planning with $G$.
 - Replace each of $P, Q, R, S, X, Y$ and $Z$ by one copy of $G$ in the state $1$ of the first step of [the simulation
   page](reversible-deterministic-gadgets-simulate-the-locking-2-toggle.md), together with five more gadgets that only add
   delay, its second tunnel leading to a win gadget (Demaine, Hendrickson and Lynch, 2020, §4, proof of Theorem 16, p. 62:24).
-- Prove that each such copy is only ever in state $1$ or $2$, except when Black is about to win (stated without proof in Demaine, Hendrickson and Lynch, 2020, §4, proof of Theorem 16, p. 62:24).
+- Prove that each of the copies at $S, Q, R, Y$ and $Z$ is in state $1$ or $2$ as long as the game is going, and that the copy at $P$ or $X$ leaves these states only when Black is about to win (stated without proof in Demaine, Hendrickson and Lynch, 2020, §4, proof of Theorem 16, p. 62:24).
 - Implement $V$ and the visibility locking 2-toggles of the edge gadgets by the three-path construction of Figure 26, in
   which $B$ always has two paths and a White player sees the orientation but cannot affect it (stated without proof in
   Demaine, Hendrickson and Lynch, 2020, §4, proof of Theorem 16, p. 62:24, and Figure 26, p. 62:26).
