@@ -16,22 +16,25 @@ import MathlibExt.NumberTheory.ThueSiegelRoth
 /-!
 # Irrationality exponents from good rational approximations
 
-A real number `x` with rational approximations `r` such that `r.den = q (k n) ≥ k n` and
-`0 < |x - r| ≤ 2^β / (ω n · r.den^(2 + β))` for every `n ≥ 1` is Liouville with every exponent
-below `2 + β + L`, where `L` is the extended-real limit superior of `ln ω n / ln q (k n)`, and it
-is transcendental by the Thue–Siegel–Roth theorem. The two-step and three-step continued fraction
-patterns of Ayadi, Ben Bechir and Saadaoui have such approximations, with `k = 2` and `k = 3`.
+Let `β ≥ 1` and `k ≥ 2` be natural numbers and let `ω` and `q` be sequences of natural numbers
+with `ω n > 0` for every `n`. A real number `x` with rational approximations `r` such that
+`r.den = q (k * n) ≥ k * n` and `0 < |x - r| ≤ 2^β / (ω n · r.den^(2 + β))` for every `n ≥ 1` is
+Liouville with every exponent below `2 + β + L`, where `L` is the extended-real limit superior of
+`ln ω n / ln q (k * n)`, and it is transcendental by the Thue–Siegel–Roth theorem. The two-step
+and three-step continued fraction patterns of Ayadi, Ben Bechir and Saadaoui have such
+approximations, with `k = 2` and `k = 3`.
 -/
 
 namespace MetaMathlibExt
 
 open Filter
 
-/-- **Irrationality exponent from good rational approximations.** Let `β ≥ 1` and `k ≥ 2`, let
-`ω n > 0`, and let `x` be real such that for every `n ≥ 1` some rational `r` has `r.den = q (k n)`,
-`k n ≤ r.den` and `0 < |x - r| ≤ 2^β / (ω n · r.den^(2 + β))`. Let `L` be the extended-real limit
-superior of `ln ω n / ln q (k n)`. Then `x` is Liouville with exponent `p` for every real
-`p < 2 + β + L`, `2 + β ≤ 2 + β + L`, and `x` is transcendental.
+/-- **Irrationality exponent from good rational approximations.** Let `β ≥ 1` and `k ≥ 2` be
+natural numbers, let `ω` and `q` be sequences of natural numbers with `ω n > 0` for every `n`, and
+let `x` be real such that for every `n ≥ 1` some rational `r` has `r.den = q (k * n)`,
+`k * n ≤ r.den` and `0 < |x - r| ≤ 2^β / (ω n · r.den^(2 + β))`. Let `L` be the extended-real
+limit superior of `ln ω n / ln q (k * n)` as `n → ∞`. Then `x` is Liouville with exponent `p` for
+every real `p < 2 + β + L`, `2 + β ≤ 2 + β + L`, and `x` is transcendental.
 
 Source: derived here from the argument of Ayadi, Ben Bechir and Saadaoui, *Continued Fractions
 with Predictable Patterns and Transcendental Numbers*, Journal of Integer Sequences 28 (2025),
