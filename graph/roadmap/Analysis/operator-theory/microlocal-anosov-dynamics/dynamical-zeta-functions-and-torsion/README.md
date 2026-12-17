@@ -10,3 +10,7 @@ The Guillemin flat-trace formula, the Ruelle dynamical zeta function and its mer
 - [Ray–Singer analytic torsion](ray-singer-analytic-torsion.md)
 - [Fried's theorem on Ruelle zeta values and analytic torsion](fried-theorem-hyperbolic-manifolds-and-surfaces.md)
 - [Chaubet–Dang dynamical torsion for contact Anosov flows](chaubet-dang-dynamical-torsion.md)
+- [Zero-resonant twisted de Rham complex](zero-resonant-de-rham-complex.md)
+- [Super flat trace of a degree-preserving operator on forms](super-flat-trace.md)
+- [First variation of primitive periods of Anosov flows](anosov-primitive-period-variation.md)
+- [First variation of twisted Ruelle zeta in the convergence half-plane](ruelle-zeta-half-plane-variation.md)
