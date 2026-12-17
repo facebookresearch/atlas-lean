@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -50,15 +50,11 @@ noncomputable section
 
 namespace Polynomial
 
-/-- Two finite-dimensional `ℚ[X]`-modules killed by `X ^ n - 1` are
-isomorphic as `ℚ[X]`-modules if, for every divisor `d` of `n`, the
-`ℚ`-dimensions of their `cyclotomic d ℚ`-torsion submodules agree.
-
-The modules are rational representations of a cyclic group of order `n`:
-`X ^ n - 1` splits over `ℚ` as the product of the pairwise coprime
-cyclotomic factors `Φ_d` for `d ∣ n`, so each module is the internal
-direct sum of its `Φ_d`-torsion parts, and each part is a vector space
-over the field `AdjoinRoot Φ_d`. -/
+/-- **Modules over the rational polynomial ring killed by Xⁿ − 1.** Let `n > 0`, and let `M` and `N`
+be finite-dimensional `ℚ`-vector spaces carrying compatible `ℚ[X]`-module structures, both
+annihilated by `X ^ n - 1`. If, for every divisor `d` of `n`, the `ℚ`-dimensions of the
+`Φ_d`-torsion submodules of `M` and `N` agree, where `Φ_d` is the `d`-th cyclotomic polynomial, then
+`M` and `N` are isomorphic as `ℚ[X]`-modules. -/
 public theorem nonempty_linearEquiv_of_finrank_torsionBy_cyclotomic_eq
     {M : Type u} [AddCommGroup M] [Module ℚ[X] M] [Module ℚ M]
     [IsScalarTower ℚ ℚ[X] M] [FiniteDimensional ℚ M]

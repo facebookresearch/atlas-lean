@@ -16,7 +16,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -153,7 +153,7 @@ an injective `R`-algebra map with image `S` such that the comultiplication of `e
 injective `R`-algebra map with `ebar (q h) = π (e h)` for all `h`. Then the image under `e` of
 the Hopf kernel of `q` is the intersection of `S` with the Hopf kernel of `π`. -/
 theorem map_hopfKer_eq_inf_hopfKer
-    {R : Type*} [CommRing R] [IsDomain R] [IsPrincipalIdealRing R]
+    {R : Type*} [CommRing R] [IsPrincipalIdealRing R]
     {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
     {A : Type*} [CommRing A] [HopfAlgebra K A] [Algebra R A] [IsScalarTower R K A]
     {Ā : Type*} [CommRing Ā] [HopfAlgebra K Ā] [Algebra R Ā] [IsScalarTower R K Ā]

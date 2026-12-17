@@ -51,8 +51,7 @@ returned junk for `R ≤ 0` or a bad circle, and left every consumer to choose a
 the side conditions; independence of the radius was proved only separately, for two given radii
 bounding an annulus. It was also a root-namespace name without a docstring and used
 `(2 * ↑Real.pi * I)⁻¹ * ∮` instead of `(2 * π * I)⁻¹ • ∮`. Here the residue depends on `f` and `a`
-only, and the source formula holds on every admissible circle. The archived formalization and its
-original license/provenance remain in `v1/` (the original license text is `v1/LICENSE`).
+only, and the source formula holds on every admissible circle.
 -/
 
 set_option autoImplicit false

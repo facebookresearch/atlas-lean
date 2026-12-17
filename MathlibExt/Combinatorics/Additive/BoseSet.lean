@@ -81,20 +81,22 @@ private theorem centered_mem [Finite K] [NeZero M] (hK : Module.finrank F K = h)
   rw [hcast, natCast_mem hord, pow_add, mul_comm, ← mul_sub_one, hpow, smul_mul_assoc,
     Submodule.smul_mem_iff _ (pow_ne_zero _ (Algebra.norm_ne_zero_iff.mpr hθ₀))]
 
+/-- Two sets of residues `A₁ A₂ ⊆ ZMod n` are affinely equivalent if there are a unit `d` and a
+shift `s` such that `d * a + s ∈ A₂ ↔ a ∈ A₁` for every residue `a`. -/
+private theorem zModAffinelyEquivalent_of_mem_iff {n : ℕ} {A₁ A₂ : Set (ZMod n)}
+    (d : (ZMod n)ˣ) (s : ZMod n) (h : ∀ a, d * a + s ∈ A₂ ↔ a ∈ A₁) :
+    ZModAffinelyEquivalent A₁ A₂ := by
+  let f := d.mulLeft.trans (Equiv.addRight s)
+  have hpre : Set.preimage f A₂ = A₁ := Set.ext fun a => h a
+  exact ⟨d, s, d.isUnit, (Set.preimage_eq_iff_eq_image f.bijective).mp hpre⟩
+
 private theorem affine_of_congr [Finite K] [NeZero M] (hK : Module.finrank F K = h)
     (hord : orderOf θ = M) (hθ₀ : θ ≠ 0) (hbe : b ≡ e [MOD Q]) :
     ZModAffinelyEquivalent (boseSet F h θ b) (boseSet F h θ e) := by
   have hmem (t : ZMod M) : t + b ∈ boseSet F h θ b ↔ t + e ∈ boseSet F h θ e := by
     rw [centered_mem hK hord hθ₀, centered_mem hK hord hθ₀, hbe]
-  refine ⟨1, e - b, isUnit_one, ?_⟩
-  simp only [one_mul]
-  ext a
-  constructor
-  · intro ha
-    exact ⟨a - e + b, (hmem _).mpr (by simpa using ha), by abel_nf⟩
-  · rintro ⟨x, hx, rfl⟩
-    simpa only [sub_eq_add_neg, add_assoc, add_comm, add_left_comm] using
-      (hmem (x - b)).mp (by simpa using hx)
+  exact zModAffinelyEquivalent_of_mem_iff 1 (e - b) fun a => by
+    simpa [sub_add_eq_add_sub, add_sub_assoc] using (hmem (a - b)).symm
 
 private theorem affine_of_frobenius [Finite K] [NeZero M] (hh : 0 < h)
     (hord : orderOf θ = M) {i : ℕ} (hi : b ≡ ringChar F ^ i * e [MOD M]) :
@@ -116,14 +118,8 @@ private theorem affine_of_frobenius [Finite K] [NeZero M] (hh : 0 < h)
     obtain ⟨m, rfl⟩ := ZMod.natCast_zmod_surjective a
     rw [hd, ← Nat.cast_mul, natCast_mem hord, natCast_mem hord, mul_comm, pow_mul, hbpow,
       ← sub_pow_expChar_pow, frobenius_mem_iff]
-  refine ⟨↑d⁻¹, 0, d⁻¹.isUnit, ?_⟩
-  simp only [add_zero]
-  ext a
-  constructor
-  · intro ha
-    exact ⟨d * a, (hmem a).mpr ha, by simp⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact (hmem _).mp (by simpa)
+  exact zModAffinelyEquivalent_of_mem_iff d⁻¹ 0 fun a => by
+    simpa using (hmem (↑d⁻¹ * a)).symm
 
 end zModAffinelyEquivalent_boseSet
 

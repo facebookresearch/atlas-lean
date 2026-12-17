@@ -124,24 +124,20 @@ noncomputable def diffSet (b c : ConfigSpace (Sym2 V)) : Finset (Sym2 V) :=
   G.edgeFinset.filter (fun e => b e = false ∧ c e = true)
 
 omit [DecidableEq V] in
+/-- If `b ≤ c` and no edge of `G` is closed in `b` and open in `c`, then `b` and `c` agree on
+every edge of `G`. -/
+private lemma eq_of_diffSet_empty {b c : ConfigSpace (Sym2 V)} (hle : b ≤ c)
+    (hempty : diffSet G b c = ∅) {e : Sym2 V} (he : e ∈ G.edgeFinset) : b e = c e := by
+  rw [diffSet, Finset.filter_eq_empty_iff] at hempty
+  exact eq_of_le_of_not_lt (hle e) (fun hlt => hempty he (Bool.lt_iff.mp hlt))
+
+omit [DecidableEq V] in
 lemma openSub_eq_of_diffSet_empty {b c : ConfigSpace (Sym2 V)} (hle : b ≤ c)
     (hempty : diffSet G b c = ∅) : openSub G b = openSub G c := by
   ext x y
   rw [openSub_adj, openSub_adj]
-  constructor
-  · rintro ⟨hadj, hopen⟩
-    refine ⟨hadj, ?_⟩
-    have := hle s(x, y); rw [hopen] at this; exact le_antisymm (by simp) this
-  · rintro ⟨hadj, hopen⟩
-    refine ⟨hadj, ?_⟩
-    by_contra hbf
-    rw [Bool.not_eq_true] at hbf
-    have hmem : s(x, y) ∈ diffSet G b c := by
-      unfold diffSet
-      rw [Finset.mem_filter, SimpleGraph.mem_edgeFinset]
-      exact ⟨hadj, hbf, hopen⟩
-    rw [hempty] at hmem
-    exact absurd hmem (Finset.notMem_empty _)
+  exact and_congr_right fun hadj => by
+    rw [eq_of_diffSet_empty G hle hempty (SimpleGraph.mem_edgeFinset.mpr hadj)]
 
 lemma setOpen_le_of_mem_diffSet {b c : ConfigSpace (Sym2 V)} (hle : b ≤ c) {e : Sym2 V}
     (hmem : e ∈ diffSet G b c) : setOpen e b ≤ c := by
@@ -186,19 +182,7 @@ lemma numClusters_add_openCount_mono : ∀ (n : ℕ) (b c : ConfigSpace (Sym2 V)
       have ho : chOpenCount G b = chOpenCount G c := by
         unfold chOpenCount
         congr 1
-        ext e
-        simp only [Finset.mem_filter]
-        constructor
-        · rintro ⟨hG, hval⟩
-          refine ⟨hG, ?_⟩
-          have := hle e; rw [hval] at this; exact le_antisymm (by simp) this
-        · rintro ⟨hG, hval⟩
-          refine ⟨hG, ?_⟩
-          by_contra hbf
-          rw [Bool.not_eq_true] at hbf
-          have : e ∈ diffSet G b c := by
-            unfold diffSet; rw [Finset.mem_filter]; exact ⟨hG, hbf, hval⟩
-          rw [hempty] at this; exact absurd this (Finset.notMem_empty _)
+        exact Finset.filter_congr fun e he => by rw [eq_of_diffSet_empty G hle hempty he]
       omega
     · have hne : (diffSet G b c).Nonempty := by
         rw [← Finset.card_pos, hcard]; exact hn
