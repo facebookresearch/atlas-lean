@@ -16,3 +16,7 @@ This folder covers the reduced half-line Coulomb operator, its regular power ser
 - [Virial theorem exclusion of nonnegative Coulomb eigenvalues](virial-exclusion-of-nonnegative-coulomb-eigenvalues.md)
 - [Endpoint uniqueness and simplicity of Sturm–Liouville eigenvalues](sturm-liouville-endpoint-uniqueness-and-simplicity.md)
 - [Generalized Laguerre square integral with shifted weight](generalized-laguerre-square-integral-with-shifted-weight.md)
+- [Coefficient comparison in the radial Kummer equation](kummer-series-coefficient-comparison.md)
+- [Finite product for the normalized Kummer recurrence](kummer-recurrence-finite-product.md)
+- [Square integrability of the regular Coulomb branch at zero](regular-coulomb-local-square-integrability.md)
+- [Origin boundary condition for the regular Coulomb branch at zero orbital index](regular-coulomb-origin-boundary.md)
