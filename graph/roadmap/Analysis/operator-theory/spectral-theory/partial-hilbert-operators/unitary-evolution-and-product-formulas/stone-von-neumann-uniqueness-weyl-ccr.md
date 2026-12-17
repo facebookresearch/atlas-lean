@@ -56,5 +56,6 @@ a nonzero orthogonal projection in every nonzero representation with $P\,W(a,b)\
 
 ## Sources
 
+- Amritanshu Prasad, "An easy proof of the Stone–von Neumann–Mackey theorem", *Expositiones Mathematicae* 29 (2011), 110–118 ([arXiv:0912.0574v1](https://arxiv.org/abs/0912.0574v1)), §4.1, Theorem (Stone–von Neumann–Mackey) (taken for $L=\mathbb{R}^n$; uses the $2\pi$-scaled commutation relation $[T_x,M_\chi]=e^{-2\pi i\chi(x)}$, equivalent to the Weyl relation above under $b\mapsto b/(2\pi)$).
 - Brian C. Hall, *Quantum Theory for Mathematicians*, Graduate Texts in Mathematics 267, Springer, 2013, Chapter 14 (not read; unverified).
 - Roger Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §22.4 and §26.3 (not read; unverified).

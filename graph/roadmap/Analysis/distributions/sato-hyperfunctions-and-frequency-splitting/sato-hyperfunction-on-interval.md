@@ -1,6 +1,6 @@
 # Sato hyperfunctions on an open subset of the real line
 
-Let $I\subseteq\mathbb{R}$ be open. A complex neighborhood of $I$ is an open set $U\subseteq\mathbb{C}$ with $U\cap\mathbb{R}=I$, so that $I$ is a closed subset of $U$. For an open set $W\subseteq\mathbb{C}$, write $\mathcal{O}(W)$ for the complex vector space of holomorphic functions on $W$.
+Hörmander (§9.1 (not read; unverified)) defines one-variable hyperfunctions as follows. Let $I\subseteq\mathbb{R}$ be open; a complex neighborhood of $I$ is an open set $U\subseteq\mathbb{C}$ with $U\cap\mathbb{R}=I$, so that $I$ is a closed subset of $U$. For an open set $W\subseteq\mathbb{C}$, write $\mathcal{O}(W)$ for the complex vector space of holomorphic functions on $W$.
 
 Fix a complex neighborhood $U$ of $I$ and put $U_\pm=\{z\in U:\pm\operatorname{Im}z>0\}$, so that $U\setminus I$ is the disjoint union of $U_+$ and $U_-$. Since $I$ has empty interior in $\mathbb{C}$, the set $U\setminus I$ is dense in $U$, so restriction $\mathcal{O}(U)\to\mathcal{O}(U\setminus I)$ is injective; identify $\mathcal{O}(U)$ with its image. The space of hyperfunctions on $I$ is the quotient complex vector space
 

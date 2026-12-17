@@ -1,6 +1,6 @@
 # Distributions embed in hyperfunctions
 
-For each open $I\subseteq\mathbb{R}$ there is an injective $\mathbb{C}$-linear map $\iota_I:\mathcal{D}'(I)\to\mathcal{B}(I)$ from complex-valued distributions to hyperfunctions on $I$. The maps $\iota_I$ commute with differentiation and with restriction to smaller open sets, and on compactly supported distributions they are given by the Cauchy transform.
+Hörmander (§9.1 (not read; unverified)) states that for each open $I\subseteq\mathbb{R}$ there is an injective $\mathbb{C}$-linear map $\iota_I:\mathcal{D}'(I)\to\mathcal{B}(I)$ from complex-valued distributions to hyperfunctions on $I$. The maps $\iota_I$ commute with differentiation and with restriction to smaller open sets, and on compactly supported distributions they are given by the Cauchy transform.
 
 For $T\in\mathcal{E}'(\mathbb{R})$, a distribution on $\mathbb{R}$ with compact support $\operatorname{supp}T$, and for $z\in\mathbb{C}\setminus\operatorname{supp}T$, choose $\chi\in C_c^\infty(\mathbb{R})$ with $\chi=1$ on a neighborhood of $\operatorname{supp}T$ and $z\notin\operatorname{supp}\chi$, and set
 

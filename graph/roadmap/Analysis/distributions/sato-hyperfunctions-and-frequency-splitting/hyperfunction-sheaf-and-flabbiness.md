@@ -1,6 +1,6 @@
 # Hyperfunctions form a flabby sheaf on the real line
 
-For open sets $J\subseteq I\subseteq\mathbb{R}$, restriction maps $\rho_{I,J}:\mathcal{B}(I)\to\mathcal{B}(J)$ make $I\mapsto\mathcal{B}(I)$ a sheaf of complex vector spaces on $\mathbb{R}$, and this sheaf is flabby: for every open $I\subseteq\mathbb{R}$ the restriction $\rho_{\mathbb{R},I}:\mathcal{B}(\mathbb{R})\to\mathcal{B}(I)$ is surjective.
+Hörmander (§9.1 (not read; unverified)) states that for open sets $J\subseteq I\subseteq\mathbb{R}$, restriction maps $\rho_{I,J}:\mathcal{B}(I)\to\mathcal{B}(J)$ make $I\mapsto\mathcal{B}(I)$ a flabby sheaf of complex vector spaces on $\mathbb{R}$: for every open $I\subseteq\mathbb{R}$ the restriction $\rho_{\mathbb{R},I}:\mathcal{B}(\mathbb{R})\to\mathcal{B}(I)$ is surjective.
 
 The restriction maps are defined as follows. Let $U$ be a complex neighborhood of $I$, an open set $U\subseteq\mathbb{C}$ with $U\cap\mathbb{R}=I$. Since $I\setminus J$ is closed in $I$ and $I$ is closed in $U$, the set $V=U\setminus(I\setminus J)$ is a complex neighborhood of $J$, and $V\setminus J=U\setminus I$. Because $\mathcal{O}(U)\subseteq\mathcal{O}(V)$ under restriction, the identity of $\mathcal{O}(U\setminus I)$ induces
 

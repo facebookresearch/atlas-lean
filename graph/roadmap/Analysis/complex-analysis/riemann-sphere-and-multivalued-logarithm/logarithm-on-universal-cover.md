@@ -1,6 +1,6 @@
 # The complex logarithm on the universal cover of the punctured plane
 
-The exponential map $\exp:\mathbb{C}\to\mathbb{C}^\times=\mathbb{C}\setminus\{0\}$ is a holomorphic universal covering map whose deck transformations are the translations $w\mapsto w+2\pi ik$, $k\in\mathbb{Z}$. On the covering space the identity map is a single-valued inverse of $\exp$, and the multivaluedness of $\log z$ is the monodromy of this covering.
+Penrose (§5.3 and §8.1 (not read; unverified)) states that $\exp:\mathbb{C}\to\mathbb{C}^\times=\mathbb{C}\setminus\{0\}$ is a holomorphic universal covering map whose deck transformations are $w\mapsto w+2\pi ik$, $k\in\mathbb{Z}$. On the covering space the identity map is a single-valued inverse of $\exp$, and the multivaluedness of $\log z$ is the monodromy of this covering.
 
 Precisely:
 
@@ -28,6 +28,10 @@ In particular, no logarithm branch exists on any connected open $U\subseteq\math
 - [Fundamental Group Mul Equiv Deck](../../../Topology/algebraic-topology/deck-transformation-groups/fundamental-group-mul-equiv-deck.md)
 - [Analytic continuation along homotopic curves](../analytic-function-spaces/analytic-continuation-and-monodromy/continuation-along-homotopic-curves.md)
 - [Branch of the complex logarithm](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/branch-of-the-complex-logarithm.md)
+
+## Related topics
+
+- Pinned Mathlib provides `Circle.isCoveringMap_exp` (the exponential covering map from $\mathbb{R}$ onto the unit circle) and the fundamental group of the circle.
 
 ## Sources
 

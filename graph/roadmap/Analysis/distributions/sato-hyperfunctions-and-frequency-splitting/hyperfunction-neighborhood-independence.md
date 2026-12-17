@@ -1,6 +1,6 @@
 # Neighborhood independence of hyperfunctions
 
-Let $I\subseteq\mathbb{R}$ be open and let $U_1\subseteq U_2$ be complex neighborhoods of $I$, that is, open subsets of $\mathbb{C}$ with $U_1\cap\mathbb{R}=U_2\cap\mathbb{R}=I$. Restriction of functions from $U_2\setminus I$ to $U_1\setminus I$ induces a $\mathbb{C}$-linear isomorphism of the two quotient spaces that define hyperfunctions on $I$.
+Hörmander (§9.1 (not read; unverified)) states that for any open $I\subseteq\mathbb{R}$ and any complex neighborhoods $U_1\subseteq U_2$ of $I$ (open subsets of $\mathbb{C}$ with $U_k\cap\mathbb{R}=I$), restriction induces a $\mathbb{C}$-linear isomorphism of the two quotient spaces that define hyperfunctions on $I$.
 
 Explicitly, restriction maps $\mathcal{O}(U_2\setminus I)$ into $\mathcal{O}(U_1\setminus I)$ and $\mathcal{O}(U_2)$ into $\mathcal{O}(U_1)$, so the map
 

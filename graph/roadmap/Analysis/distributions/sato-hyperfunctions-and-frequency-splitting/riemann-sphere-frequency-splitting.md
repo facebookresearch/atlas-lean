@@ -1,6 +1,6 @@
 # Frequency splitting on the Riemann sphere
 
-On the unit circle $\mathbb{T}=\{\zeta\in\mathbb{C}:|\zeta|=1\}$, the equator of the Riemann sphere, $L^2(\mathbb{T})$ is the orthogonal direct sum of its non-negative-frequency and negative-frequency parts. These are exactly the $L^2$ boundary values of Hardy-class holomorphic functions on the inner disc and on the outer hemisphere vanishing at $\infty$.
+Rudin (Chapter 17 (not read; unverified)) and Penrose (§9.3 (not read; unverified)) state that on the unit circle $\mathbb{T}=\{\zeta\in\mathbb{C}:|\zeta|=1\}$, $L^2(\mathbb{T})$ splits orthogonally into its non-negative-frequency and negative-frequency parts. These are exactly the $L^2$ boundary values of Hardy-class holomorphic functions on the inner disc and on the outer hemisphere vanishing at $\infty$.
 
 Give $\mathbb{T}$ the normalized arc-length measure $dm=d\theta/2\pi$ (for $\zeta=e^{i\theta}$). For $f\in L^2(\mathbb{T})$ and $n\in\mathbb{Z}$ let
 

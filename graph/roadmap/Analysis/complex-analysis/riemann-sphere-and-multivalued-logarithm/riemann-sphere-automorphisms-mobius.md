@@ -1,6 +1,6 @@
 # Automorphisms of the Riemann sphere are Möbius transformations
 
-The biholomorphic automorphisms of the Riemann sphere $\widehat{\mathbb{C}}=\mathbb{C}\cup\{\infty\}$ are exactly the Möbius transformations $z\mapsto(az+b)/(cz+d)$ with $a,b,c,d\in\mathbb{C}$ and $ad-bc\ne0$. They form a group isomorphic to $\mathrm{PSL}(2,\mathbb{C})=\mathrm{SL}(2,\mathbb{C})/\{\pm I\}$.
+Penrose (§8.3 (not read; unverified)) states that the biholomorphic automorphisms of the Riemann sphere $\widehat{\mathbb{C}}=\mathbb{C}\cup\{\infty\}$ are exactly the Möbius transformations $z\mapsto(az+b)/(cz+d)$ with $a,b,c,d\in\mathbb{C}$ and $ad-bc\ne0$. They form a group isomorphic to $\mathrm{PSL}(2,\mathbb{C})=\mathrm{SL}(2,\mathbb{C})/\{\pm I\}$.
 
 Here $\widehat{\mathbb{C}}$ carries the complex structure given by the two charts $z\mapsto z$ on $\mathbb{C}$ and $z\mapsto1/z$ on $\widehat{\mathbb{C}}\setminus\{0\}$, with $1/\infty=0$. A biholomorphic automorphism is a bijection $T:\widehat{\mathbb{C}}\to\widehat{\mathbb{C}}$ such that $T$ and $T^{-1}$ are holomorphic in these charts. For an invertible complex matrix
 

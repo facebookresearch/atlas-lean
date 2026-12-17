@@ -1,6 +1,6 @@
 # Paley–Wiener theorem for positive-frequency functions on the line
 
-A function $f\in L^2(\mathbb{R})$ has Fourier transform vanishing almost everywhere on $(-\infty,0)$ if and only if $f$ is the $L^2$ boundary value, from above, of a holomorphic function $F$ in the Hardy space $H^2(\mathbb{C}_+)$ of the upper half-plane $\mathbb{C}_+=\{z\in\mathbb{C}:\operatorname{Im}z>0\}$; then $F$ is unique.
+Rudin (Chapter 19, Theorem 19.2 (not read; unverified)) states that $f\in L^2(\mathbb{R})$ has Fourier transform vanishing a.e. on $(-\infty,0)$ iff $f$ is the $L^2$ boundary value, from above, of a function $F\in H^2(\mathbb{C}_+)$ of the upper half-plane $\mathbb{C}_+=\{z\in\mathbb{C}:\operatorname{Im}z>0\}$; then $F$ is unique.
 
 Use the unitary Fourier transform on $L^2(\mathbb{R})$: $\hat f=(2\pi)^{-1/2}\mathcal{F}f$, where $\mathcal{F}$ is the $L^2$ extension of $\int_{\mathbb{R}}f(t)e^{-i\omega t}\,dt$, so that $\|\hat f\|_2=\|f\|_2$ and, for $f\in L^1(\mathbb{R})\cap L^2(\mathbb{R})$,
 

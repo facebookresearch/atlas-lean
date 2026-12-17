@@ -1,6 +1,6 @@
 # Failure of Stone–von Neumann uniqueness for infinitely many degrees of freedom
 
-For countably infinitely many degrees of freedom, the Weyl canonical commutation relations have uncountably many pairwise unitarily inequivalent irreducible regular representations on separable Hilbert spaces, in contrast with the uniqueness theorem for finitely many degrees of freedom.
+Bratteli and Robinson (§5.2 (not read; unverified)) and Penrose (§26.3 (not read; unverified)) state that for countably infinitely many degrees of freedom, the Weyl CCR have uncountably many pairwise unitarily inequivalent irreducible regular representations on separable Hilbert spaces.
 
 Let $\mathbb{R}^{(\mathbb{N})}$ be the real vector space of real sequences $a=(a_k)_{k\ge1}$ with only finitely many nonzero terms, and put $a\cdot b=\sum_ka_kb_k$, a finite sum. A regular representation of the Weyl relations over $\mathbb{R}^{(\mathbb{N})}$ on a complex Hilbert space $H$ is a pair of maps $U,V$ from $\mathbb{R}^{(\mathbb{N})}$ to the unitary operators on $H$ such that $U(0)=V(0)=I$, $U(a+a')=U(a)U(a')$, $V(b+b')=V(b)V(b')$,
 
