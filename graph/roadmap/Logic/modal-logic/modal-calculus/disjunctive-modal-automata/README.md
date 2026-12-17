@@ -7,3 +7,5 @@
 - [Janin–Walukiewicz theorem: the μ-calculus is the bisimulation-invariant fragment of MSO](janin-walukiewicz-theorem-bisimulation-invariant-mso.md)
 - [Walukiewicz: completeness of Kozen's axiomatization of the μ-calculus](completeness-of-kozens-axiomatization-of-the-mu-calculus.md)
 - [Uniform interpolation for the modal μ-calculus](uniform-interpolation-for-the-mu-calculus.md)
+- [Monadic second-order logic over transition systems](mso-over-transition-systems.md)
+- [The ω-expansion of a rooted transition model](omega-expansion-of-a-rooted-model.md)
