@@ -18,7 +18,7 @@ PCTL does not have the small model property: some satisfiable formulas have no f
 
 ## Proof depends on
 
-- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-two-counter-computations-are-sigma-1-1-hard.md)
 
 ## Expansion
 
