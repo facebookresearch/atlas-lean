@@ -13,17 +13,23 @@ This node is still to be broken down. It covers weak convergence and the Milstei
 
 ## Expansion
 
-A good expansion separates the weak-order theorem for Euler–Maruyama, its two-point-increment variant, the Milstein definition and Itô–Taylor derivation, and the strong-order theorem for Milstein. Each convergence page supplies complete coefficient, initial-value and test-function assumptions, and distinguishes $L^1$ from mean-square error. Larsson's §2.2 gives a proof route for weak order through the Kolmogorov backward equation and Itô's formula; §2.4 derives the Milstein correction. For more general convergence hypotheses, Giles identifies Kloeden and Platen's Theorem 10.3.5, and the publisher's §14.1 identifies Theorem 14.5.1; those complete theorems must be checked before an expansion adopts their hypotheses.
+The scalar Milstein definition is separate from both its Itô–Taylor derivation and its convergence analysis. The derivation in Larsson §2.4 and a Milstein strong-order-one theorem with complete coefficient and initial-value hypotheses remain separate proof obligations. The strong convergence theorem must distinguish an $L^1$ error bound from an $L^2$ error bound: the multilevel variance lemma assumes the latter and does not prove it. The existing multilevel complexity theorem gives the cost bound when the requisite bias, variance, and sampling-cost rates hold.
+
+State and prove weak order one for Gaussian-increment Euler–Maruyama and for the variant with independent equiprobable increments $\pm\sqrt{\Delta}$. Each weak theorem must specify its full coefficient regularity and growth conditions, initial-value hypotheses, and test-function class. For the Gaussian case, Larsson §2.2 gives the proof route through the Kolmogorov backward equation and Itô's formula, with exact deterministic initial data and smoothness and decay conditions that must be stated precisely. The two-point case requires its own justification for approximation of expectations, not a pathwise error bound. Before adopting the more general hypotheses of Kloeden and Platen, check the full statements of Theorem 10.3.5 for Milstein strong convergence and Theorem 14.5.1 for weak Euler convergence.
 
 ## Depends on
+
 
 - [Strong and weak order of convergence](strong-and-weak-order-of-convergence.md)
 - [Strong convergence of the Euler–Maruyama scheme](euler-maruyama-strong-convergence.md)
 - [Complexity of multilevel Monte Carlo](multilevel-monte-carlo-complexity.md), for the multilevel variance exponent and cost bound.
+- [Scalar Milstein scheme](scalar-milstein-scheme.md)
 
 ## Proof depends on
 
+
 - [Strong convergence of the Euler–Maruyama scheme](euler-maruyama-strong-convergence.md)
+- [Fine–coarse variance for Milstein with a Lipschitz terminal payoff](milstein-lipschitz-payoff-variance.md)
 
 ## Sources
 

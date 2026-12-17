@@ -6,6 +6,8 @@ Time-stepping schemes for an Itô stochastic differential equation $dX_t = a(t, 
 - [Strong convergence of the Euler–Maruyama scheme](euler-maruyama-strong-convergence.md)
 - [Complexity of multilevel Monte Carlo](multilevel-monte-carlo-complexity.md)
 - [Higher-order and weak convergence of SDE time-stepping schemes](higher-order-and-weak-convergence-of-sde-schemes.md)
+- [Scalar Milstein scheme](scalar-milstein-scheme.md)
+- [Fine–coarse variance for Milstein with a Lipschitz terminal payoff](milstein-lipschitz-payoff-variance.md)
 
 ## Related topics
 
