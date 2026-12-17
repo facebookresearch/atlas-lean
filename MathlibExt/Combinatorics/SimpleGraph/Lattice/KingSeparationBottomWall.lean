@@ -213,23 +213,9 @@ theorem ewt_escape_structure_rowbox {a : Site 2} (Vc : (hypercubicLattice 2).Wal
         ((-M < q 0 ∧ q 0 ≤ M) ∧ (-M < q 1 ∧ q 1 ≤ M)) ∧
         (-M < q 1 - 1 ∧ q 1 - 1 ≤ M) ∧
         (-M < q 0 - 1 ∧ q 0 - 1 ≤ M) := by
-  obtain ⟨T, hseedT, hTsub, hsat, z, hzI, hznT⟩ := hsep
-  obtain ⟨M₀, hM₀⟩ := rlc_interior_bounded Vc
-  set M : ℤ := M₀ + 1 with hM
-  obtain ⟨q, hqI, hqnT, hmin⟩ := kns_exists_lexMin_escape Vc hzI hznT M
-  have hqL : q ∈ jec_leftRegion Vc := (jil_mem_offSupportInterior Vc _ |>.mp hqI).2
-  obtain ⟨⟨hq0a, hq0b⟩, ⟨hq1a, hq1b⟩⟩ := hM₀ _ hqL
-  have hqbox : (-M < q 0 ∧ q 0 ≤ M) ∧ (-M < q 1 ∧ q 1 ≤ M) := by
-    rw [hM]; exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩
-  have hWbox : (-M < q 0 - 1 ∧ q 0 - 1 ≤ M) ∧ (-M < q 1 ∧ q 1 ≤ M) := by
-    rw [hM]; exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩
-  have hSbox : (-M < q 0 ∧ q 0 ≤ M) ∧ (-M < q 1 - 1 ∧ q 1 - 1 ≤ M) := by
-    rw [hM]; exact ⟨⟨by omega, by omega⟩, ⟨by omega, by omega⟩⟩
-  have hq1box : -M < q 1 - 1 ∧ q 1 - 1 ≤ M := by rw [hM]; exact ⟨by omega, by omega⟩
-  have hq0box : -M < q 0 - 1 ∧ q 0 - 1 ≤ M := by rw [hM]; exact ⟨by omega, by omega⟩
-  obtain ⟨hW, hSsup⟩ :=
-    kns_escape_axials_onSupport Vc hsat hTsub hqI hqnT M hmin hqbox hWbox hSbox
-  exact ⟨T, hseedT, hTsub, hsat, M, q, hqI, hqnT, hmin, hW, hSsup, hqbox, hq1box, hq0box⟩
+  obtain ⟨T, hseedT, hTsub, hsat, M, q, hqI, hqnT, hmin, hW, hS, hqbox, hq0box, hq1box⟩ :=
+    etp_escape_structure_box Vc hsep
+  exact ⟨T, hseedT, hTsub, hsat, M, q, hqI, hqnT, hmin, hW, hS, hqbox, hq1box, hq0box⟩
 
 /-- `etp_EscapeWallThick` implies `ewt_BottomWallThick`. -/
 theorem ewt_bottomWallThick_of_escapeWallThick {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)

@@ -40,6 +40,16 @@ open StatMech.Onsager.NoDoubleWind2
 
 variable {n : ℕ} [NeZero n]
 
+/-- Compare a lattice step from `p` in direction `a` by the key `(y, x)` in lexicographic order.
+  If the step does not increase the key, it goes west or south (`a = 2 ∨ a = 3`). If it does not
+  decrease the key, it goes east or north (`a = 0 ∨ a = 1`). -/
+private lemma stepOf_directions_of_lex_le {p : ℤ × ℤ} {a : Fin 4} :
+    (toLex (((p + stepOf a).2, (p + stepOf a).1) : ℤ ×ₗ ℤ) ≤ toLex ((p.2, p.1) : ℤ ×ₗ ℤ) →
+      a = 2 ∨ a = 3) ∧
+    (toLex ((p.2, p.1) : ℤ ×ₗ ℤ) ≤ toLex (((p + stepOf a).2, (p + stepOf a).1) : ℤ ×ₗ ℤ) →
+      a = 0 ∨ a = 1) := by
+  fin_cases a <;> simp [Prod.Lex.toLex_le_toLex, stepOf]
+
 /-- A closed walk without right turns has a north-then-west corner at the rightmost of its highest
   vertices. -/
 theorem ymax_NW_corner (d : Fin n → Fin 4)
@@ -50,63 +60,16 @@ theorem ymax_NW_corner (d : Fin n → Fin 4)
       (∀ j : Fin n, (pos d j).2 = (pos d M).2 → (pos d j).1 ≤ (pos d M).1) := by
   obtain ⟨M, -, hmax⟩ := Finset.exists_max_image Finset.univ
     (fun k => toLex (((pos d k).2, (pos d k).1) : ℤ ×ₗ ℤ)) ⟨(0 : Fin n), Finset.mem_univ _⟩
-  have hsucc := pos_succ d hclosed M
-  have hpred := pos_pred d hclosed M
-  have hout : d M = 2 ∨ d M = 3 := by
-    have hcases := stepOf_coords (d M)
-    by_contra hcon
-    rw [not_or] at hcon
-    rcases hcases with ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩
-    · have hy : (pos d (M + 1)).2 = (pos d M).2 := by rw [hsucc, hs]; simp
-      have hx : (pos d (M + 1)).1 = (pos d M).1 + 1 := by rw [hsucc, hs]; simp
-      have : toLex (((pos d M).2, (pos d M).1) : ℤ ×ₗ ℤ)
-          < toLex (((pos d (M + 1)).2, (pos d (M + 1)).1) : ℤ ×ₗ ℤ) := by
-        rw [hy, hx]; exact Prod.Lex.toLex_lt_toLex.2 (Or.inr ⟨rfl, by omega⟩)
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 this)
-    · have hy : (pos d (M + 1)).2 = (pos d M).2 + 1 := by rw [hsucc, hs]; simp
-      have : toLex (((pos d M).2, (pos d M).1) : ℤ ×ₗ ℤ)
-          < toLex (((pos d (M + 1)).2, (pos d (M + 1)).1) : ℤ ×ₗ ℤ) := by
-        rw [hy]; exact Prod.Lex.toLex_lt_toLex.2 (Or.inl (by omega))
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 this)
-    · exact hcon.1 he
-    · exact hcon.2 he
-  have hin : d (M - 1) = 0 ∨ d (M - 1) = 1 := by
-    have hcases := stepOf_coords (d (M - 1))
-    by_contra hcon
-    rw [not_or] at hcon
-    rcases hcases with ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩
-    · exact hcon.1 he
-    · exact hcon.2 he
-    · have hpos : pos d (M - 1) = pos d M + (1, 0) := by rw [hpred, hs]; ext <;> simp
-      have hy : (pos d (M - 1)).2 = (pos d M).2 := by rw [hpos]; simp
-      have hx : (pos d (M - 1)).1 = (pos d M).1 + 1 := by rw [hpos]; simp
-      have : toLex (((pos d M).2, (pos d M).1) : ℤ ×ₗ ℤ)
-          < toLex (((pos d (M - 1)).2, (pos d (M - 1)).1) : ℤ ×ₗ ℤ) := by
-        rw [hy, hx]; exact Prod.Lex.toLex_lt_toLex.2 (Or.inr ⟨rfl, by omega⟩)
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 this)
-    · have hpos : pos d (M - 1) = pos d M + (0, 1) := by rw [hpred, hs]; ext <;> simp
-      have hy : (pos d (M - 1)).2 = (pos d M).2 + 1 := by rw [hpos]; simp
-      have : toLex (((pos d M).2, (pos d M).1) : ℤ ×ₗ ℤ)
-          < toLex (((pos d (M - 1)).2, (pos d (M - 1)).1) : ℤ ×ₗ ℤ) := by
-        rw [hy]; exact Prod.Lex.toLex_lt_toLex.2 (Or.inl (by omega))
-      exact absurd (hmax _ (Finset.mem_univ _)) (not_le.2 this)
+  have hout : d M = 2 ∨ d M = 3 := (stepOf_directions_of_lex_le (p := pos d M)).1 (by
+    rw [← pos_succ d hclosed M]; exact hmax _ (Finset.mem_univ _))
+  have hin : d (M - 1) = 0 ∨ d (M - 1) = 1 :=
+    (stepOf_directions_of_lex_le (p := pos d (M - 1))).2 (by
+      rw [← pos_pred d hclosed M]; exact hmax _ (Finset.mem_univ _))
   have hrf := hreflexfree (M - 1)
   rw [sub_add_cancel] at hrf
-  refine ⟨M, ?_, ?_, ?_, ?_⟩
-  · rcases hin with h0 | h1
-    · exfalso
-      rcases hout with h2 | h3
-      · rw [h0, h2] at hrf; rcases hrf with h | h <;> revert h <;> decide
-      · rw [h0, h3] at hrf; rcases hrf with h | h <;> revert h <;> decide
-    · exact h1
-  · rcases hin with h0 | h1
-    · exfalso
-      rcases hout with h2 | h3
-      · rw [h0, h2] at hrf; rcases hrf with h | h <;> revert h <;> decide
-      · rw [h0, h3] at hrf; rcases hrf with h | h <;> revert h <;> decide
-    · rcases hout with h2 | h3
-      · exact h2
-      · exfalso; rw [h1, h3] at hrf; rcases hrf with h | h <;> revert h <;> decide
+  obtain ⟨h1, h2⟩ : d (M - 1) = 1 ∧ d M = 2 := by
+    revert hrf hin hout; generalize d (M - 1) = a; generalize d M = b; decide +revert
+  refine ⟨M, h1, h2, ?_, ?_⟩
   · intro j
     have hle := Prod.Lex.toLex_le_toLex.1 (hmax j (Finset.mem_univ _))
     omega
@@ -122,63 +85,16 @@ theorem ymin_SE_corner (d : Fin n → Fin 4)
       (∀ j : Fin n, (pos d m).2 ≤ (pos d j).2) := by
   obtain ⟨m, -, hmin⟩ := Finset.exists_min_image Finset.univ
     (fun k => toLex (((pos d k).2, (pos d k).1) : ℤ ×ₗ ℤ)) ⟨(0 : Fin n), Finset.mem_univ _⟩
-  have hsucc := pos_succ d hclosed m
-  have hpred := pos_pred d hclosed m
-  have hout : d m = 0 ∨ d m = 1 := by
-    have hcases := stepOf_coords (d m)
-    by_contra hcon
-    rw [not_or] at hcon
-    rcases hcases with ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩
-    · exact hcon.1 he
-    · exact hcon.2 he
-    · have hy : (pos d (m + 1)).2 = (pos d m).2 := by rw [hsucc, hs]; simp
-      have hx : (pos d (m + 1)).1 = (pos d m).1 - 1 := by rw [hsucc, hs]; simp [sub_eq_add_neg]
-      have : toLex (((pos d (m + 1)).2, (pos d (m + 1)).1) : ℤ ×ₗ ℤ)
-          < toLex (((pos d m).2, (pos d m).1) : ℤ ×ₗ ℤ) := by
-        rw [hy, hx]; exact Prod.Lex.toLex_lt_toLex.2 (Or.inr ⟨rfl, by omega⟩)
-      exact absurd (hmin _ (Finset.mem_univ _)) (not_le.2 this)
-    · have hy : (pos d (m + 1)).2 = (pos d m).2 - 1 := by rw [hsucc, hs]; simp [sub_eq_add_neg]
-      have : toLex (((pos d (m + 1)).2, (pos d (m + 1)).1) : ℤ ×ₗ ℤ)
-          < toLex (((pos d m).2, (pos d m).1) : ℤ ×ₗ ℤ) := by
-        rw [hy]; exact Prod.Lex.toLex_lt_toLex.2 (Or.inl (by omega))
-      exact absurd (hmin _ (Finset.mem_univ _)) (not_le.2 this)
-  have hin : d (m - 1) = 2 ∨ d (m - 1) = 3 := by
-    have hcases := stepOf_coords (d (m - 1))
-    by_contra hcon
-    rw [not_or] at hcon
-    rcases hcases with ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩ | ⟨he, hs⟩
-    · have hpos : pos d (m - 1) = pos d m + (-1, 0) := by rw [hpred, hs]; ext <;> simp
-      have hy : (pos d (m - 1)).2 = (pos d m).2 := by rw [hpos]; simp
-      have hx : (pos d (m - 1)).1 = (pos d m).1 - 1 := by rw [hpos]; simp [sub_eq_add_neg]
-      have : toLex (((pos d (m - 1)).2, (pos d (m - 1)).1) : ℤ ×ₗ ℤ)
-          < toLex (((pos d m).2, (pos d m).1) : ℤ ×ₗ ℤ) := by
-        rw [hy, hx]; exact Prod.Lex.toLex_lt_toLex.2 (Or.inr ⟨rfl, by omega⟩)
-      exact absurd (hmin _ (Finset.mem_univ _)) (not_le.2 this)
-    · have hpos : pos d (m - 1) = pos d m + (0, -1) := by rw [hpred, hs]; ext <;> simp
-      have hy : (pos d (m - 1)).2 = (pos d m).2 - 1 := by rw [hpos]; simp [sub_eq_add_neg]
-      have : toLex (((pos d (m - 1)).2, (pos d (m - 1)).1) : ℤ ×ₗ ℤ)
-          < toLex (((pos d m).2, (pos d m).1) : ℤ ×ₗ ℤ) := by
-        rw [hy]; exact Prod.Lex.toLex_lt_toLex.2 (Or.inl (by omega))
-      exact absurd (hmin _ (Finset.mem_univ _)) (not_le.2 this)
-    · exact hcon.1 he
-    · exact hcon.2 he
+  have hout : d m = 0 ∨ d m = 1 := (stepOf_directions_of_lex_le (p := pos d m)).2 (by
+    rw [← pos_succ d hclosed m]; exact hmin _ (Finset.mem_univ _))
+  have hin : d (m - 1) = 2 ∨ d (m - 1) = 3 :=
+    (stepOf_directions_of_lex_le (p := pos d (m - 1))).1 (by
+      rw [← pos_pred d hclosed m]; exact hmin _ (Finset.mem_univ _))
   have hrf := hreflexfree (m - 1)
   rw [sub_add_cancel] at hrf
-  refine ⟨m, ?_, ?_, ?_⟩
-  · rcases hin with h2 | h3
-    · exfalso
-      rcases hout with h0 | h1
-      · rw [h2, h0] at hrf; rcases hrf with h | h <;> revert h <;> decide
-      · rw [h2, h1] at hrf; rcases hrf with h | h <;> revert h <;> decide
-    · exact h3
-  · rcases hin with h2 | h3
-    · exfalso
-      rcases hout with h0 | h1
-      · rw [h2, h0] at hrf; rcases hrf with h | h <;> revert h <;> decide
-      · rw [h2, h1] at hrf; rcases hrf with h | h <;> revert h <;> decide
-    · rcases hout with h0 | h1
-      · exact h0
-      · exfalso; rw [h3, h1] at hrf; rcases hrf with h | h <;> revert h <;> decide
+  obtain ⟨h3, h0⟩ : d (m - 1) = 3 ∧ d m = 0 := by
+    revert hrf hin hout; generalize d (m - 1) = a; generalize d m = b; decide +revert
+  refine ⟨m, h3, h0, ?_⟩
   · intro j
     have hle := Prod.Lex.toLex_le_toLex.1 (hmin j (Finset.mem_univ _))
     omega

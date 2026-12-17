@@ -105,6 +105,19 @@ theorem kif_kingRowLinked_of_kingDownLink {a : Site 2} (Vc : (hypercubicLattice 
   intro z hz
   exact key (rlc_lexMeasure M z) z hz rfl
 
+/-- Let `Vc` be a closed walk in the square lattice. If `z` and `z'` are in the off-support
+interior of `Vc`, every site of `jec_leftRegion Vc` lies in the box `(-M, M] × (-M, M]`, and `z'`
+is lexicographically below `z` (lower row, or same row and further left), then
+`rlc_lexMeasure M z' < rlc_lexMeasure M z`. -/
+private theorem kif_lexMeasure_lt_of_interior {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
+    (M : ℤ) (hMb : ∀ z ∈ jec_leftRegion Vc, (-M < z 0 ∧ z 0 ≤ M) ∧ (-M < z 1 ∧ z 1 ≤ M))
+    {z z' : Site 2} (hz : z ∈ jil_offSupportInterior Vc) (hz' : z' ∈ jil_offSupportInterior Vc)
+    (hlex : z' 1 < z 1 ∨ (z' 1 = z 1 ∧ z' 0 < z 0)) :
+    rlc_lexMeasure M z' < rlc_lexMeasure M z := by
+  obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ (jil_mem_offSupportInterior Vc _ |>.mp hz).2
+  obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ (jil_mem_offSupportInterior Vc _ |>.mp hz').2
+  exact rlc_lexMeasure_lt hb0a hb0b hb1a hb1b hd0a hd0b hd1a hd1b hlex
+
 theorem kif_descend_via_leftStep {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
     (M : ℤ) (hMb : ∀ z ∈ jec_leftRegion Vc, (-M < z 0 ∧ z 0 ≤ M) ∧ (-M < z 1 ∧ z 1 ≤ M))
     {x y : ℤ}
@@ -117,13 +130,7 @@ theorem kif_descend_via_leftStep {a : Site 2} (Vc : (hypercubicLattice 2).Walk a
   have hz' : (![x - 1, y] : Site 2) ∈ jil_offSupportInterior Vc :=
     rlc_left_mem_interior Vc hz hleft
   refine ⟨![x - 1, y], hz', ?_, ?_⟩
-  · have hzL := (jil_mem_offSupportInterior Vc _ |>.mp hz).2
-    have hz'L := (jil_mem_offSupportInterior Vc _ |>.mp hz').2
-    obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ hzL
-    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ hz'L
-    refine rlc_lexMeasure_lt hb0a hb0b hb1a hb1b (by simpa using hd0a) (by simpa using hd0b)
-      (by simpa using hd1a) (by simpa using hd1b) ?_
-    right; simp
+  · exact kif_lexMeasure_lt_of_interior Vc M hMb hz hz' (Or.inr ⟨by simp, by simp⟩)
   · refine ⟨SimpleGraph.Walk.cons (kif_kingAdj_left x y) SimpleGraph.Walk.nil, ?_⟩
     intro w hw
     rw [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil] at hw
@@ -144,13 +151,7 @@ theorem kif_descend_via_downStep {a : Site 2} (Vc : (hypercubicLattice 2).Walk a
   have hz' : (![x, y - 1] : Site 2) ∈ jil_offSupportInterior Vc :=
     rlc_down_mem_interior Vc hz hdown
   refine ⟨![x, y - 1], hz', ?_, ?_⟩
-  · have hzL := (jil_mem_offSupportInterior Vc _ |>.mp hz).2
-    have hz'L := (jil_mem_offSupportInterior Vc _ |>.mp hz').2
-    obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ hzL
-    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ hz'L
-    refine rlc_lexMeasure_lt hb0a hb0b hb1a hb1b (by simpa using hd0a) (by simpa using hd0b)
-      (by simpa using hd1a) (by simpa using hd1b) ?_
-    left; simp
+  · exact kif_lexMeasure_lt_of_interior Vc M hMb hz hz' (Or.inl (by simp))
   · refine ⟨SimpleGraph.Walk.cons (kif_kingAdj_down x y) SimpleGraph.Walk.nil, ?_⟩
     intro w hw
     rw [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil] at hw
@@ -158,6 +159,21 @@ theorem kif_descend_via_downStep {a : Site 2} (Vc : (hypercubicLattice 2).Walk a
     rcases hw with h | h
     · subst h; exact hz
     · subst h; exact hz'
+
+/-- Let `Vc` be a closed walk in the square lattice. If `(x, y)` is in the off-support interior of
+`Vc` and both `(x + 1, y)` and `(x + 1, y - 1)` are off `Vc`, then both lie in the off-support
+interior of `Vc`. -/
+private theorem kif_elbowDiag_mem_interior {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
+    {x y : ℤ} (hz : (![x, y] : Site 2) ∈ jil_offSupportInterior Vc)
+    (helbow : (![x + 1, y] : Site 2) ∉ Vc.support)
+    (hdiag : (![x + 1, y - 1] : Site 2) ∉ Vc.support) :
+    (![x + 1, y] : Site 2) ∈ jil_offSupportInterior Vc ∧
+      (![x + 1, y - 1] : Site 2) ∈ jil_offSupportInterior Vc := by
+  have helbowI : (![x + 1, y] : Site 2) ∈ jil_offSupportInterior Vc := by
+    have hadj : (hypercubicLattice 2).Adj (![x, y] : Site 2) ![x + 1, y] := by
+      rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
+    exact mci_offSupport_neighbor_interior Vc hz hadj helbow
+  exact ⟨helbowI, rlc_down_mem_interior Vc helbowI hdiag⟩
 
 theorem kif_descend_via_diagDR {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
     (M : ℤ) (hMb : ∀ z ∈ jec_leftRegion Vc, (-M < z 0 ∧ z 0 ≤ M) ∧ (-M < z 1 ∧ z 1 ≤ M))
@@ -169,22 +185,9 @@ theorem kif_descend_via_diagDR {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a
       rlc_lexMeasure M z' < rlc_lexMeasure M (![x, y] : Site 2) ∧
       ∃ p : mci_kingGraph.Walk (![x, y] : Site 2) z',
         ∀ w ∈ p.support, w ∈ jil_offSupportInterior Vc := by
-  have helbowI : (![x + 1, y] : Site 2) ∈ jil_offSupportInterior Vc := by
-    have hadj : (hypercubicLattice 2).Adj (![x, y] : Site 2) ![x + 1, y] := by
-      rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
-    exact mci_offSupport_neighbor_interior Vc hz hadj helbow
-  have hdiagI : (![x + 1, y - 1] : Site 2) ∈ jil_offSupportInterior Vc := by
-    have hadj : (hypercubicLattice 2).Adj (![x + 1, y] : Site 2) ![x + 1, y - 1] := by
-      rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
-    exact mci_offSupport_neighbor_interior Vc helbowI hadj hdiag
+  obtain ⟨helbowI, hdiagI⟩ := kif_elbowDiag_mem_interior Vc hz helbow hdiag
   refine ⟨![x + 1, y - 1], hdiagI, ?_, ?_⟩
-  · have hzL := (jil_mem_offSupportInterior Vc _ |>.mp hz).2
-    have hz'L := (jil_mem_offSupportInterior Vc _ |>.mp hdiagI).2
-    obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ hzL
-    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ hz'L
-    refine rlc_lexMeasure_lt hb0a hb0b hb1a hb1b (by simpa using hd0a) (by simpa using hd0b)
-      (by simpa using hd1a) (by simpa using hd1b) ?_
-    left; simp
+  · exact kif_lexMeasure_lt_of_interior Vc M hMb hz hdiagI (Or.inl (by simp))
   · have hadj2 : mci_kingGraph.Adj (![x + 1, y] : Site 2) ![x + 1, y - 1] :=
       kif_kingAdj_down (x + 1) y
     refine ⟨SimpleGraph.Walk.cons (kif_kingAdj_right x y)
@@ -237,13 +240,7 @@ theorem kif_descend_via_segmentDown {a : Site 2} (Vc : (hypercubicLattice 2).Wal
   have hz' : (![cx, y - 1] : Site 2) ∈ jil_offSupportInterior Vc :=
     rlc_down_mem_interior Vc hc hcdown
   refine ⟨![cx, y - 1], hz', ?_, ?_⟩
-  · have hzL := (jil_mem_offSupportInterior Vc _ |>.mp hz).2
-    have hz'L := (jil_mem_offSupportInterior Vc _ |>.mp hz').2
-    obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ hzL
-    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ hz'L
-    refine rlc_lexMeasure_lt hb0a hb0b hb1a hb1b (by simpa using hd0a) (by simpa using hd0b)
-      (by simpa using hd1a) (by simpa using hd1b) ?_
-    left; simp
+  · exact kif_lexMeasure_lt_of_interior Vc M hMb hz hz' (Or.inl (by simp))
   · refine ⟨pw.append (SimpleGraph.Walk.cons (kif_kingAdj_down cx y) SimpleGraph.Walk.nil), ?_⟩
     intro w hw
     rw [SimpleGraph.Walk.support_append, List.mem_append] at hw
@@ -273,22 +270,9 @@ theorem kif_descend_via_segmentDiagDR {a : Site 2} (Vc : (hypercubicLattice 2).W
   obtain ⟨pw, hpw⟩ := kif_run_kingWalk_interior Vc hz hxcx hrun
   have hc : (![cx, y] : Site 2) ∈ jil_offSupportInterior Vc :=
     hpw _ pw.end_mem_support
-  have helbowI : (![cx + 1, y] : Site 2) ∈ jil_offSupportInterior Vc := by
-    have hadj : (hypercubicLattice 2).Adj (![cx, y] : Site 2) ![cx + 1, y] := by
-      rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
-    exact mci_offSupport_neighbor_interior Vc hc hadj helbow
-  have hdiagI : (![cx + 1, y - 1] : Site 2) ∈ jil_offSupportInterior Vc := by
-    have hadj : (hypercubicLattice 2).Adj (![cx + 1, y] : Site 2) ![cx + 1, y - 1] := by
-      rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
-    exact mci_offSupport_neighbor_interior Vc helbowI hadj hdiag
+  obtain ⟨helbowI, hdiagI⟩ := kif_elbowDiag_mem_interior Vc hc helbow hdiag
   refine ⟨![cx + 1, y - 1], hdiagI, ?_, ?_⟩
-  · have hzL := (jil_mem_offSupportInterior Vc _ |>.mp hz).2
-    have hz'L := (jil_mem_offSupportInterior Vc _ |>.mp hdiagI).2
-    obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ hzL
-    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ hz'L
-    refine rlc_lexMeasure_lt hb0a hb0b hb1a hb1b (by simpa using hd0a) (by simpa using hd0b)
-      (by simpa using hd1a) (by simpa using hd1b) ?_
-    left; simp
+  · exact kif_lexMeasure_lt_of_interior Vc M hMb hz hdiagI (Or.inl (by simp))
   · have hadj2 : mci_kingGraph.Adj (![cx + 1, y] : Site 2) ![cx + 1, y - 1] :=
       kif_kingAdj_down (cx + 1) y
     refine ⟨pw.append (SimpleGraph.Walk.cons (kif_kingAdj_right cx y)
@@ -393,11 +377,9 @@ theorem kif_not_forall_kingSegmentDown {a : Site 2} (Vc : (hypercubicLattice 2).
   obtain ⟨M, hMb⟩ := rlc_interior_bounded Vc
   obtain ⟨s, hs, hmin⟩ := rlc_exists_lexMin_seed Vc hz₀ M
   obtain ⟨x, y, rfl⟩ : ∃ x y : ℤ, s = ![x, y] := ⟨s 0, s 1, by ext i; fin_cases i <;> simp⟩
-  obtain ⟨⟨hb0a, hb0b⟩, ⟨hb1a, hb1b⟩⟩ := hMb _ (jil_mem_offSupportInterior Vc _ |>.mp hs).2
   have hbelow : ∀ w ∈ jil_offSupportInterior Vc, ¬ (w 1 < y ∨ (w 1 = y ∧ w 0 < x)) := by
     intro w hw hlex
-    obtain ⟨⟨hd0a, hd0b⟩, ⟨hd1a, hd1b⟩⟩ := hMb _ (jil_mem_offSupportInterior Vc _ |>.mp hw).2
-    have hlt := rlc_lexMeasure_lt hb0a hb0b hb1a hb1b hd0a hd0b hd1a hd1b (by simpa using hlex)
+    have hlt := kif_lexMeasure_lt_of_interior Vc M hMb hs hw (by simpa using hlex)
     have := hmin w hw
     omega
   have hleft : (![x - 1, y] : Site 2) ∈ Vc.support := by
@@ -413,12 +395,7 @@ theorem kif_not_forall_kingSegmentDown {a : Site 2} (Vc : (hypercubicLattice 2).
   · exact sdc_no_segmentDown_of_bottomInterior Vc hs hbot ⟨cx, hxcx, hrun, hdown⟩
   · obtain ⟨pw, hpw⟩ := kif_run_kingWalk_interior Vc hs hxcx hrun
     have hc := hpw _ pw.end_mem_support
-    have hadj1 : (hypercubicLattice 2).Adj (![cx, y] : Site 2) ![cx + 1, y] := by
-      rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
-    have he := mci_offSupport_neighbor_interior Vc hc hadj1 helbow
-    have hadj2 : (hypercubicLattice 2).Adj (![cx + 1, y] : Site 2) ![cx + 1, y - 1] := by
-      rw [hypercubicLattice_adj, Fin.sum_univ_two]; simp
-    exact hbot _ (mci_offSupport_neighbor_interior Vc he hadj2 hdiag)
+    exact hbot _ (kif_elbowDiag_mem_interior Vc hc helbow hdiag).2
 
 theorem kif_fjord_on_70 : (![7, 0] : Site 2) ∈ sdc_fjord.support := by
   unfold sdc_fjord
@@ -462,15 +439,9 @@ theorem kif_fjord_kingSegmentDown_false :
     rlc_exists_lexMin_seed sdc_fjord sdc_fjord_mem_interior_11 M
   refine ⟨seed, hseed, ?_⟩
   intro hres
-  have hbox11 := hMb _ sdc_fjord_interior_11
-  have hbox51 := hMb _ sdc_fjord_interior_51
-  have hlt : rlc_lexMeasure M (![1, 1] : Site 2) < rlc_lexMeasure M (![5, 1] : Site 2) := by
-    obtain ⟨⟨h0a, h0b⟩, ⟨h1a, h1b⟩⟩ := hbox11
-    obtain ⟨⟨g0a, g0b⟩, ⟨g1a, g1b⟩⟩ := hbox51
-    refine rlc_lexMeasure_lt (z := (![5, 1] : Site 2)) (z' := (![1, 1] : Site 2))
-      (by simpa using g0a) (by simpa using g0b) (by simpa using g1a) (by simpa using g1b)
-      (by simpa using h0a) (by simpa using h0b) (by simpa using h1a) (by simpa using h1b)
-      (Or.inr ⟨by norm_num, by norm_num⟩)
+  have hlt : rlc_lexMeasure M (![1, 1] : Site 2) < rlc_lexMeasure M (![5, 1] : Site 2) :=
+    kif_lexMeasure_lt_of_interior sdc_fjord M hMb sdc_fjord_mem_interior_51
+      sdc_fjord_mem_interior_11 (Or.inr ⟨by norm_num, by norm_num⟩)
   have hseedne : seed ≠ (![5, 1] : Site 2) := by
     intro heq
     have := hmin _ sdc_fjord_mem_interior_11
