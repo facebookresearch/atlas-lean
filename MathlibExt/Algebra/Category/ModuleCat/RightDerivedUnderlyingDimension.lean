@@ -38,7 +38,8 @@ forgetting the module structure before right derivation. -/
 theorem rightDerived_isZero_obj_iff_forget₂ (n : ℕ) (X : C) :
     IsZero ((F.rightDerived n).obj X) ↔
       IsZero (((F ⋙ forget₂ (ModuleCat.{uM} R) AddCommGrpCat.{uM}).rightDerived n).obj X) :=
-  (rightDerived_isZero_obj_postcomposition_iff F (forget₂ _ _) n X).symm
+  (rightDerived_isZero_obj_postcomposition_iff F
+    (forget₂ (ModuleCat.{uM} R) AddCommGrpCat.{uM}) n X).symm
 
 /-- A uniform cohomological upper bound for a module-valued additive functor is
 equivalent to the same bound after forgetting scalars. -/
@@ -46,7 +47,8 @@ theorem rightDerived_vanishesAbove_iff_forget₂ (d : ℕ) :
     FunctorFamily.VanishesAbove F.rightDerived d ↔
       FunctorFamily.VanishesAbove
         (F ⋙ forget₂ (ModuleCat.{uM} R) AddCommGrpCat.{uM}).rightDerived d :=
-  (rightDerived_vanishesAbove_postcomposition_iff F (forget₂ _ _) d).symm
+  (rightDerived_vanishesAbove_postcomposition_iff F
+    (forget₂ (ModuleCat.{uM} R) AddCommGrpCat.{uM}) d).symm
 
 /-- Forgetting scalars before right derivation preserves the upper bound and a
 nonzero witness in its top degree, hence preserves cohomological dimension. -/
@@ -54,6 +56,7 @@ theorem rightDerived_hasDimension_iff_forget₂ (d : ℕ) :
     FunctorFamily.HasDimension F.rightDerived d ↔
       FunctorFamily.HasDimension
         (F ⋙ forget₂ (ModuleCat.{uM} R) AddCommGrpCat.{uM}).rightDerived d :=
-  (rightDerived_hasDimension_postcomposition_iff F (forget₂ _ _) d).symm
+  (rightDerived_hasDimension_postcomposition_iff F
+    (forget₂ (ModuleCat.{uM} R) AddCommGrpCat.{uM}) d).symm
 
 end CategoryTheory.Functor
