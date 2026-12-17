@@ -28,6 +28,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.ContinuedFractions.CommonPrefix
+import MathlibExt.NumberTheory.ContinuedFractions.CompleteQuotients
 
 @[expose] public section
 
@@ -72,6 +73,8 @@ re-exports it.
 
 namespace MetaMathlibExt
 
+open MetaMathlibExt.CompleteQuotients (irr_fract)
+
 section
 /-- **Eventually periodic continued fractions.** Let $x$ be a real number with regular continued
 fraction $[a_0; a_1, a_2, \dots]$. The continued fraction of $x$ is eventually periodic if it does
@@ -103,17 +106,6 @@ private noncomputable def cfXi (x : ℝ) : ℕ → ℝ
 private theorem cfXi_zero (x : ℝ) : cfXi x 0 = x := rfl
 
 private theorem cfXi_succ (x : ℝ) (n : ℕ) : cfXi x (n + 1) = (Int.fract (cfXi x n))⁻¹ := rfl
-
-/-- The fractional part of an irrational is irrational. -/
-private theorem irr_fract (y : ℝ) (hy : Irrational y) : Irrational (Int.fract y) := by
-  unfold Irrational
-  intro hmem
-  obtain ⟨q, hq⟩ := hmem
-  apply hy
-  exact ⟨(⌊y⌋ : ℚ) + q, by
-    push_cast
-    rw [hq]
-    exact Int.floor_add_fract y⟩
 
 /-- Every complete quotient of an irrational is irrational. -/
 private theorem irr_cfXi (x : ℝ) (hx : Irrational x) : ∀ n : ℕ, Irrational (cfXi x n)
