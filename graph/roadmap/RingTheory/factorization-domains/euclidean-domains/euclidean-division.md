@@ -1,16 +1,9 @@
 # A natural-number Euclidean function on an integral domain
 
-Let $R$ be a commutative integral domain. A Euclidean function in the classical, multiplicatively monotone convention assigns an integer $d(a)\geq0$ to each $a\ne0$. It has two properties:
+Let $R$ be a commutative integral domain. A function assigning an integer $d(a)\geq0$ to each $a\ne0$ is a classical Euclidean function in the multiplicatively monotone convention when it has the two properties:
 
 - For nonzero $a,b$, one has $d(ab)\geq d(a)$.
 - For $x\in R$ and $b\ne0$, some $q\in R$ makes $r=x-bq$ either zero or a nonzero element with $d(r)<d(b)$.
-
-A domain admitting such a function is called Euclidean in this sense.
-
-## Depends on
-
-- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 
 ## Remarks
 
