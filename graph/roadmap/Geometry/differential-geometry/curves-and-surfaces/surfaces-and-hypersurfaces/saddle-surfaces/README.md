@@ -11,3 +11,4 @@ On a smooth saddle surface in Euclidean three-space the principal curvatures hav
 - [Asymptotic curve on a surface](asymptotic-curve.md)
 - [Principal curvatures have opposite signs at negative Gaussian curvature](negative-curvature-principal-signs.md)
 - [A surface meets both sides of its tangent plane at negative Gaussian curvature](two-sided-tangent-plane-contact.md)
+- [The surface gradient is the projected ambient gradient](tangential-gradient-projection.md)
