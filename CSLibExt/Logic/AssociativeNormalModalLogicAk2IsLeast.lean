@@ -30,10 +30,9 @@ proof is derived here.
 
 Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
 logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
-https://doi.org/10.1017/jsl.2026.10256; Definition 2.1, the remark after Definition 2.6 that
-`AK₂ = Log(A)`, and the first item of Proposition 2.3 with the paragraph before it (p. 4),
-numbered as in
-https://arxiv.org/abs/2506.16366v2.
+https://doi.org/10.1017/jsl.2026.10256 (not read; unverified); Definition 2.1, the remark after
+Definition 2.6 that `AK₂ = Log(A)`, and the first item of Proposition 2.3 with the paragraph
+before it, numbered and paged as in https://arxiv.org/abs/2506.16366v2 (p. 4).
 -/
 
 @[expose] public section
