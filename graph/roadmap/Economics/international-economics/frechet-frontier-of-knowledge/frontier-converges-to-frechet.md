@@ -29,14 +29,6 @@ $$F_t(\lambda_t^{1/\theta} q) = F_0(\lambda_t^{1/\theta} q) \, e^{-(1 - \lambda_
 
 As $\lambda_t \to \infty$, the first factor tends to $1$ because $F_0$ is a distribution function, and the second tends to $e^{-q^{-\theta}}$.
 
-## Depends on
-
-No page: the statement is self-contained.
-
-## Proof depends on
-
-No page: the proof integrates the linear differential equation for $\ln F_t(q)$ in $t$ and passes to the limit, as shown above.
-
 ## Sources
 
 - F. J. Buera and E. Oberfield, "The global diffusion of ideas", *Econometrica* 88(1):83–114, 2020, <https://doi.org/10.3982/ECTA14044>: Section 2, the evolution equation (2), Assumption 1 and Proposition 1 with equation (3) (proof in the paper's appendix). (Read in the published version.)

@@ -109,7 +109,7 @@ private theorem coarsen_independence {Ω B T : Type*} [mΩ : MeasurableSpace Ω]
       exact congrArg (fun z => z * (μ⟦V ⁻¹' t | m⟧) ω) hω)))
 
 private theorem score_preserves_probabilities {Ω C S : Type*}
-    [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω] [MeasurableSpace C] [MeasurableSpace S]
+    [mΩ : MeasurableSpace Ω] [MeasurableSpace C] [MeasurableSpace S]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → C) (E : Ω → ℝ × ℝ)
     (ρ : C → S) (law : S → Measure (ℝ × ℝ)) (hX : Measurable X)
     (hE : Measurable E) (hρ : Measurable ρ)

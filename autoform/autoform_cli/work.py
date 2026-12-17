@@ -2,21 +2,27 @@
 
 ``work list`` uses the readiness rule behind the derived ``can_state`` and
 ``can_prove`` states, the runtime projection and the site's Next up card, so
-they agree on what is ready. ``work context`` reports the runtime's source
-targets, so it leaves out those the runtime contract omits.
+they agree on what is ready. Its source targets are only paths in the
+repository (:func:`is_repository_target`): it never carries a web address a
+page's ``## Sources`` names, since the job list built from it is published. ``work context`` reports the runtime's
+source targets, so it leaves out those the runtime contract omits. ``work nodes``
+lists the pages still to break down: those whose derived state is
+``not_ready``, as the site's search index marks them.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from .runtime import RuntimeGraph, RuntimeNode, load_runtime_graph
 from .status import is_definition
 
 
 WORK_SCHEMA = "autoform-work/v2"
+WORK_NODES_SCHEMA = "autoform-work-nodes/v1"
 ASSUMPTIONS_SCHEMA = "autoform-assumptions/v1"
 
 
@@ -54,7 +60,7 @@ class WorkItem:
     assumes: tuple[str, ...] = ()
     open_statements: bool = False
     #: The article records ``statement: retracted``: a revision retracted its
-    #: statement, so the work starts from ``autoform work impact``.
+    #: statement.
     revision: bool = False
 
     @property
@@ -149,6 +155,23 @@ def _item(node: RuntimeNode, *, open_statements: bool) -> WorkItem:
     )
 
 
+def is_repository_target(target: str) -> bool:
+    """Whether the work list keeps *target*, a source target: only a path in the repository, which ``urlsplit`` reads
+    with no scheme and no host, and which reads as no web address either: it starts with neither ``//`` nor ``www.``
+    and holds no ``://``. Anything else is dropped, ``mailto:`` and ``ftp://`` included."""
+    try:
+        split = urlsplit(target)
+    except ValueError:
+        return False
+    return not (split.scheme or split.netloc or target.startswith("//") or target.casefold().startswith("www.")
+                or "://" in target)
+
+
+def _repository_targets_only(item: WorkItem) -> WorkItem:
+    """*item* as the work list gives it: its source targets only the paths in the repository, in their order."""
+    return replace(item, source_targets=tuple(filter(is_repository_target, item.source_targets)))
+
+
 def list_ready_work(project_or_blueprint: str | Path) -> WorkFrontier:
     runtime = load_runtime_graph(project_or_blueprint)
     unfinished = [
@@ -170,11 +193,66 @@ def list_ready_work(project_or_blueprint: str | Path) -> WorkFrontier:
             + ", ".join(unversioned)
         )
     items = tuple(
-        item
+        _repository_targets_only(item)
         for node in runtime.nodes
         if (item := _item(node, open_statements=runtime.open_statements)).ready
     )
     return WorkFrontier(runtime.source_revision, items, open_statements=runtime.open_statements)
+
+
+@dataclass(frozen=True, slots=True)
+class NodeToExpand:
+    """A page still to break down: its node, durable identity, title and article file."""
+
+    node_id: str
+    article_id: str | None
+    title: str
+    article_path: str
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "article_id": self.article_id,
+            "article_path": self.article_path,
+            "node_id": self.node_id,
+            "title": self.title,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class NodesToExpand:
+    source_revision: str
+    items: tuple[NodeToExpand, ...]
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "schema": WORK_NODES_SCHEMA,
+            "source_revision": self.source_revision,
+            "items": [item.as_dict() for item in self.items],
+        }
+
+    def to_json(self) -> str:
+        return json.dumps(self.as_dict(), sort_keys=True, separators=(",", ":"))
+
+
+def list_nodes_to_expand(project_or_blueprint: str | Path) -> NodesToExpand:
+    """The pages still to break down, in node-id order: every page that is no
+    container and whose derived state is ``not_ready`` (its annotation marks it
+    not ready, and nothing states or proves it), the rows the site's search
+    index gives kind ``node`` and status ``not_ready``. Reads the roadmap and
+    its annotations only, so it needs no Lean build and no rendered site."""
+    runtime = load_runtime_graph(project_or_blueprint)
+    containers = {node.parent for node in runtime.nodes if node.parent is not None}
+    items = tuple(
+        sorted(
+            (
+                NodeToExpand(node.id, node.article_id, node.title, node.article_path)
+                for node in runtime.nodes
+                if node.id not in containers and node.status.state == "not_ready"
+            ),
+            key=lambda item: item.node_id,
+        )
+    )
+    return NodesToExpand(runtime.source_revision, items)
 
 
 def work_context(project_or_blueprint: str | Path, selector: str) -> tuple[str, WorkItem]:

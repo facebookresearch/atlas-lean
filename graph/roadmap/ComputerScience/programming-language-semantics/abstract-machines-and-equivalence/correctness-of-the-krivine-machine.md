@@ -11,8 +11,6 @@ Krivine's machine evaluates lambda terms by weak head reduction, that is, call-b
 
 **Theorem.** If $(t, e, \pi)$ and $(t', e', \pi')$ are consecutive states of the machine, then $t[e]\bar\pi$ reduces to $t'[e']\bar\pi'$ by weak head reduction, in zero steps for the application and variable rules and in one step for the abstraction rule.
 
-Consequently the machine computes weak head reduction correctly. If a closed term $t$ weak-head reduces to $a\,t_1 \cdots t_k$ with $a$ a constant, then running the compiled form of $t$ from the empty environment and the empty stack ends in $a$ applied to the compiled $t_1, \dots, t_k$.
-
 ## Sources
 
 - J.-L. Krivine, "A call-by-name lambda-calculus machine", *Higher-Order and Symbolic Computation* 20(3):199–207, 2007, <https://www.irif.fr/~krivine/articles/lazymach.pdf>, Section 2: weak head reduction, closures, environments and stacks, the execution rules, the value of a closure, and Theorem 3 with the correctness remark that follows it.

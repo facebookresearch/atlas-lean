@@ -655,7 +655,7 @@ private theorem center_origin_iff {p : ℕ} (t : Fin p → ℝ)
   · exact center_of_nonpos t
 
 private theorem positive_weighted_second_moment (p : ℕ) (hp : 0 < p)
-    (Q : Measure (Spider p)) [IsProbabilityMeasure Q]
+    (Q : Measure (Spider p))
     (h_second : Integrable (fun x => radius x ^ 2) Q) (w ν : Fin p → ℝ)
     (hw : ∀ a, 0 ≤ w a) (hsum : ∑ a, w a = 1) (hν : ∀ a, 0 < ν a)
     (hmass : ∀ a, Q (leg a) = ENNReal.ofReal (w a)) (a : Fin p) :

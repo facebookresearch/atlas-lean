@@ -45,7 +45,9 @@ binary coefficient is the parity of the number of true answers on inputs whose n
 positions form a subset of $S$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.2, Propositions 6.21 and 6.23, pp. 149–150. -/
+May 2021 arXiv edition, §6.2, Propositions 6.21 and 6.23, pp. 149–150. The propositions state
+binary interpolation and the degree comparison. The true-positive sign encoding used here is
+proved to give this version of the comparison. -/
 theorem binary_degree_le_real_degree {n d : ℕ} (f : BoolCube n → Bool)
     (degree : MultilinearDegreeLE n (fun x => cubeVal (f x)) d) :
     ∀ S : Finset (Fin n), d < S.card →

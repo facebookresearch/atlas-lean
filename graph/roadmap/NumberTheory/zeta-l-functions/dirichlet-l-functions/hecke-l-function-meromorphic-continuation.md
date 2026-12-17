@@ -53,7 +53,9 @@ language of ideals (Hecke 1920, §6).
   RWTH Aachen (2016), <http://www.math.rwth-aachen.de/~Markus.Kirschmer/papers/herm.pdf>, Section 4.1:
   Theorem 4.1.3 (continuation of $\zeta_K$ to $\mathbb{C} \setminus \{1\}$, after Hecke) and
   Theorem 4.1.4 (simple pole at $1$).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) uses this result, as `GroundTheory.Global.HeckeCharacter.exists_LFunction_continuation`
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses this result, as `GroundTheory.Global.HeckeCharacter.exists_LFunction_continuation`
   (the first case) and `GroundTheory.Global.HeckeCharacter.exists_LFunction_continuation_of_forall`
   (the second).

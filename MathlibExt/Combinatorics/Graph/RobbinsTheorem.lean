@@ -157,7 +157,7 @@ private def RobbinsPred {V : Type*} [Finite V] (G : SimpleGraph V) (r : V) : ℕ
 
 /-- Ear-extension step: a good partial orientation whose strong component of `r`
 is not everything can be strictly grown. -/
-private theorem extendStrong {V : Type*} [Finite V] (G : SimpleGraph V)
+private theorem extendStrong {V : Type*} (G : SimpleGraph V)
     (hconn : ∀ u v, G.Reachable u v)
     (hbridge : ∀ u v, G.Adj u v → ∀ a b, Relation.ReflTransGen
       (fun x y => G.Adj x y ∧ ¬ ((x = u ∧ y = v) ∨ (x = v ∧ y = u))) a b)

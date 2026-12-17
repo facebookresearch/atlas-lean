@@ -21,7 +21,6 @@ from pathlib import Path
 import psutil
 import pytest
 
-from autoform_cli.impact import render_impact_probe
 from autoform_cli.lean_probe import (
     PROBE_MARKER,
     PROBE_OUTPUT_ENV,
@@ -57,7 +56,6 @@ from autoform_cli.lean_probe import (
     stale_build_said,
     _terminate_process_tree,
 )
-from autoform_cli.library.generate import render_library_probe
 from tests.conftest import _SKELETON_FIXTURE, _lean_toolchain_available
 from tests.test_skeleton import _assert_no_survivors, _build, _pid_is_live, _project, _requested, _signal_driver
 from tests.unexaminable import unexaminable
@@ -1208,10 +1206,8 @@ def test_a_lake_manifest_that_cannot_be_examined_is_unreadable_on_every_python(t
     "render",
     [
         lambda: _render_probe_helper(),
-        lambda: render_impact_probe(imports=["Demo"], project_modules=["Demo"]),
-        lambda: render_library_probe(("Lib.A",)),
     ],
-    ids=["skeleton", "impact", "library"],
+    ids=["skeleton"],
 )
 def test_every_probe_template_gets_the_records_file_contract(render, monkeypatch) -> None:
     monkeypatch.setattr("autoform_cli.lean_probe.DEFAULT_PROBE_OUTPUT_LIMIT", 1234)

@@ -105,14 +105,9 @@ theorem entries_nonempty (n : ℕ) : (S.entries n).Nonempty := by
 /-- The largest attainable coordinate over all bracketings of `n + 1` seed copies. -/
 noncomputable def largestEntry (n : ℕ) : ℝ := (S.entries n).max' (S.entries_nonempty n)
 
-theorem largestEntry_mem (n : ℕ) : S.largestEntry n ∈ S.entries n :=
-  Finset.max'_mem _ _
-
-theorem le_largestEntry {n : ℕ} {a : ℝ} (ha : a ∈ S.entries n) : a ≤ S.largestEntry n :=
-  Finset.le_max' _ _ ha
-
 theorem largestEntry_nonneg (hS : S.IsNonnegative) (n : ℕ) : 0 ≤ S.largestEntry n := by
-  obtain ⟨t, _, i, hi⟩ := S.mem_entries_iff.mp (S.largestEntry_mem n)
+  obtain ⟨t, _, i, hi⟩ :=
+    S.mem_entries_iff.mp (show S.largestEntry n ∈ S.entries n from Finset.max'_mem _ _)
   rw [← hi]
   exact S.eval_nonneg hS t i
 
@@ -152,7 +147,8 @@ theorem exists_rootEntry_bound (hS : S.IsNonnegative) : ∃ b : ℝ, ∀ n, S.ro
   have hm : ‖S.mul‖ ≤ K := (le_max_left _ _).trans (le_max_right _ _)
   have hs : ‖S.seed‖ ≤ K := (le_max_right _ _).trans (le_max_right _ _)
   refine ⟨K ^ 2, fun n => ?_⟩
-  obtain ⟨t, ht, i, hi⟩ := S.mem_entries_iff.mp (S.largestEntry_mem n)
+  obtain ⟨t, ht, i, hi⟩ :=
+    S.mem_entries_iff.mp (show S.largestEntry n ∈ S.entries n from Finset.max'_mem _ _)
   rw [BinaryTree.numLeaves_eq_numNodes_succ] at ht
   have hN : t.numNodes = n := Nat.succ.inj ht
   have hle : S.largestEntry n ≤ (K ^ 2) ^ (n + 1) := calc
