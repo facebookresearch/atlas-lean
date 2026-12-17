@@ -15,12 +15,13 @@ No condition on either endpoint trace is imposed in this adjoint domain. In part
 
 ## Proof depends on
 
+
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integrate by parts on a compact interval containing the support of the trial function, applying the real theorem to real and imaginary parts. There is no endpoint contribution. Thus each $h\in D_{\max}$ has the adjoint pairing with $\tau h$, and the compact restriction is symmetric.
 - [The adjoint of a partial linear map](../../../operator-theory/spectral-theory/partial-hilbert-operators/adjoint-of-a-partial-linear-map.md): for the reverse implication start with a pairing $\langle h,T_cf\rangle=\langle k,f\rangle$, without presuming uniqueness of $k$. Subtract a local-AC particular solution of $\tau\tilde h=k$. The resulting functional on compactly supported forcing annihilates the common kernel of its two moments against real homogeneous solutions. It therefore factors through the two-dimensional moment map (Lemma 9.3), so $h-\tilde h$ is a homogeneous solution. In particular $k=\tau h$ is unique. Taking $h=0$ gives $D(T_c)^\perp=\{0\}$, hence density, before identifying the Hilbert adjoint.
-
-## Expansion
-
-Attach the rough-coefficient inhomogeneous solution and variation-of-parameters formula (Theorem 9.1 and Lemma 9.2, pp. 218–220), used to solve for a particular representative and realize compactly supported forcing with two vanishing moments in the proof of Lemma 9.4.
+- [Inhomogeneous Sturm–Liouville initial-value problem](sturm-liouville-inhomogeneous-ivp.md)
+- [Constancy of the modified Sturm–Liouville Wronskian](constant-sturm-liouville-wronskian.md)
+- [Variation of parameters for the Sturm–Liouville equation](sturm-liouville-variation-of-parameters.md)
+- [Compactly supported solutions for forcing with two vanishing moments](compact-forcing-with-zero-moments.md)
 
 ## Sources
 
