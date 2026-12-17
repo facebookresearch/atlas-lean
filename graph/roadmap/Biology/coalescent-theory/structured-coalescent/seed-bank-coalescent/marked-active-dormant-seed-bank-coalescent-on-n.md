@@ -16,18 +16,19 @@ expected time $((1 + K)/K)^2 > 1$ to their common ancestor.
 
 ## Proof depends on
 
+
 - [Finite-dimensional distributions of the path process](../../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-input-measure-real-ctmc-path-fdd.md)
 - [Kolmogorov extension theorem](../../../../Probability/foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
+- [Seed-bank generators commute with restriction](seed-bank-generator-restriction.md)
+- [Consistency of finite seed-bank path laws](seed-bank-finite-path-consistency.md)
 
 ## Expansion
 
-A sound expansion checks the intertwining of the marked rate matrices with the restriction map:
-transitions of blocks that meet $\{1, \dots, k\}$ act on the restriction in the same way and at the same
-rates, while mergers and flag changes involving the singleton $\{k + 1\}$ alone are invisible in it. Path consistency then
-follows as for [the Λ-coalescent](../../coalescents/path-laws-of-the-coalescent-on-a-finite-sample-a.md), and the Kolmogorov extension theorem over pairs of a sample
-size and a rational time gives the process on $\mathbb N$. Since marks switch in both directions, the
-paths are not monotone; right limits exist because each restriction has bounded rates and therefore
-finitely many jumps on bounded intervals almost surely.
+For $k\ge 2$, the generator identity records the rate check: mark changes of blocks meeting $\{1,\ldots,k\}$ and mergers of two such blocks retain their rates. A mark change of the extra singleton, or a merger of that singleton with a retained active block, leaves the restriction unchanged. The finite path-law lemma gives the marked analogue of finite-sample consistency for the Λ-coalescent. Check the boundary case $k=1$ against the two-state chain with rates $c$ from active to dormant and $cK$ from dormant to active.
+
+Apply Kolmogorov extension to the compatible joint laws indexed by positive sample sizes and nonnegative rational times. Show that the consistent restrictions determine a marked partition of $\mathbb N$ at each rational time. For each finite sample, use the bounded total jump rate to show that almost surely there are only finitely many jumps on each bounded interval. Recover right-continuous paths with left limits in the discrete topology, verify that the versions agree under restriction at all times, and use rational-time evaluations to establish uniqueness in law for these versions.
+
+Use the two positive switching rates to show that a single lineage can switch from active to dormant and back with positive probability in any interval of positive length, so its mark need not be monotone. For two initially active lineages, compute the mean time to merger by first-step analysis and compare it with the rate-one Kingman mean after forgetting the marks.
 
 ## Sources
 
