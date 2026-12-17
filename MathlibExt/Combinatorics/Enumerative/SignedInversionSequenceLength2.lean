@@ -180,16 +180,61 @@ theorem signedWilfClassCount_zero : signedWilfClassCount 0 = 1 := by
     simp
   rw [signedWilfClassCount, this, Set.image_singleton, Set.ncard_singleton]
 
+/-! ### Toggling the bars of repeated magnitudes -/
+
+namespace SignedInvSeqBarToggle
+
+variable {n : ℕ}
+
+/-- For a signed sequence `e : Fin n → ℕ × Bool`, read as a magnitude and a bar at each position,
+`Seen e i` says that some position before `i` is barred and has the same magnitude as `i`. -/
+def Seen (e : Fin n → ℕ × Bool) (i : Fin n) : Prop :=
+  ∃ j < i, (e j).2 = true ∧ (e j).1 = (e i).1
+
+/-- **Bar toggle.** Flip the bar at every position `i` with `Seen e i`, that is at every
+occurrence of a magnitude after its first barred occurrence, and keep the other entries. -/
+noncomputable def toggle (e : Fin n → ℕ × Bool) (i : Fin n) : ℕ × Bool := by
+  classical
+  exact ((e i).1, if Seen e i then !(e i).2 else (e i).2)
+
+/-- The bar toggle does not change which positions are `Seen`. -/
+theorem seen_toggle (e : Fin n → ℕ × Bool) (i : Fin n) :
+    Seen (toggle e) i ↔ Seen e i := by
+  constructor
+  · rintro ⟨j, hji, hj, heq⟩
+    by_cases h : Seen e j
+    · obtain ⟨k, hkj, hk, hval⟩ := h
+      exact ⟨k, hkj.trans hji, hk, hval.trans heq⟩
+    · exact ⟨j, hji, by simpa [toggle, h] using hj, heq⟩
+  · intro h
+    -- The first barred occurrence of this magnitude keeps its bar.
+    obtain ⟨j, ⟨hji, hj, heq⟩, hmin⟩ := wellFounded_lt.has_min
+      {j : Fin n | j < i ∧ (e j).2 = true ∧ (e j).1 = (e i).1} h
+    have hfirst : ¬ Seen e j := by
+      rintro ⟨k, hkj, hk, hval⟩
+      exact hmin k ⟨hkj.trans hji, hk, hval.trans heq⟩ hkj
+    exact ⟨j, hji, by simpa [toggle, hfirst] using hj, heq⟩
+
+/-- The bar toggle is an involution. -/
+theorem toggle_involutive : Function.Involutive (toggle (n := n)) := by
+  classical
+  intro e
+  funext i
+  refine Prod.ext (by rfl) ?_
+  change (if Seen (toggle e) i then !(toggle e i).2 else (toggle e i).2) = _
+  rw [seen_toggle]
+  by_cases h : Seen e i <;> simp [toggle, h]
+
+end SignedInvSeqBarToggle
+
 namespace signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0
 
 variable {n : ℕ}
 
+open SignedInvSeqBarToggle
+
 private abbrev patterns (b : Bool) : Finset SignedPattern2 :=
   {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, b⟩, ⟨.lt, true, false⟩, ⟨.gt, false, true⟩}
-
-/-- An earlier barred entry has the same magnitude as the entry at `i`. -/
-private def Seen (e : Fin n → ℕ × Bool) (i : Fin n) : Prop :=
-  ∃ j < i, (e j).2 = true ∧ (e j).1 = (e i).1
 
 -- The four common patterns say precisely that every barred entry is a maximum.
 -- The fifth prescribes the bar on each later occurrence of its magnitude.
@@ -227,37 +272,6 @@ private theorem avoids_iff (e : Fin n → ℕ × Bool) (b : Bool) :
     exact ⟨fun hi => hmax i hi j, fun hj => hmax j hj i,
       fun hi heq => hseen j ⟨i, hij, hi, heq⟩⟩
 
-/-- Toggle the bar at every occurrence of a magnitude after its first barred occurrence. -/
-private noncomputable def toggle (e : Fin n → ℕ × Bool) (i : Fin n) : ℕ × Bool := by
-  classical
-  exact ((e i).1, if Seen e i then !(e i).2 else (e i).2)
-
-private theorem seen_toggle (e : Fin n → ℕ × Bool) (i : Fin n) :
-    Seen (toggle e) i ↔ Seen e i := by
-  constructor
-  · rintro ⟨j, hji, hj, heq⟩
-    by_cases h : Seen e j
-    · obtain ⟨k, hkj, hk, hval⟩ := h
-      exact ⟨k, hkj.trans hji, hk, hval.trans heq⟩
-    · exact ⟨j, hji, by simpa [toggle, h] using hj, heq⟩
-  · intro h
-    -- The first barred occurrence of this magnitude keeps its bar.
-    obtain ⟨j, ⟨hji, hj, heq⟩, hmin⟩ := wellFounded_lt.has_min
-      {j : Fin n | j < i ∧ (e j).2 = true ∧ (e j).1 = (e i).1} h
-    have hfirst : ¬ Seen e j := by
-      rintro ⟨k, hkj, hk, hval⟩
-      exact hmin k ⟨hkj.trans hji, hk, hval.trans heq⟩ hkj
-    exact ⟨j, hji, by simpa [toggle, hfirst] using hj, heq⟩
-
-private theorem toggle_involutive : Function.Involutive (toggle (n := n)) := by
-  classical
-  intro e
-  funext i
-  refine Prod.ext (by rfl) ?_
-  change (if Seen (toggle e) i then !(toggle e i).2 else (toggle e i).2) = _
-  rw [seen_toggle]
-  by_cases h : Seen e i <;> simp [toggle, h]
-
 private theorem toggle_avoids (e : Fin n → ℕ × Bool) (b : Bool)
     (h : ∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) :
     ∀ p ∈ patterns (!b), ¬ SignedInvSeqContains (toggle e) p := by
@@ -275,7 +289,7 @@ private theorem toggle_avoids (e : Fin n → ℕ × Bool) (b : Bool)
 
 end signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0
 
-open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 in
+open SignedInvSeqBarToggle signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 in
 /-- **Mansour–Safadi Theorem 13: a Wilf-equivalence of five-pattern sets.** Length-2 signed
 patterns are written as in the paper, a bar marking a barred letter, and $B \sim C$ means that
 for every $n \ge 0$ the number $|\bar I_n(B)|$ of signed inversion sequences of length $n$
@@ -300,7 +314,7 @@ theorem signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 :
 
 namespace signedInvSeq_wilf_b1b0_b10_b0b1_b00_b01_0b0
 
-open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 (Seen toggle)
+open SignedInvSeqBarToggle
 
 private abbrev patterns (b : Bool) : Finset SignedPattern2 :=
   {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.lt, true, true⟩, ⟨.eq, true, b⟩,
@@ -362,7 +376,7 @@ private theorem toggle_avoids (e : Fin n → ℕ × Bool) (b : Bool)
 
 end signedInvSeq_wilf_b1b0_b10_b0b1_b00_b01_0b0
 
-open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 (toggle toggle_involutive) in
+open SignedInvSeqBarToggle in
 open signedInvSeq_wilf_b1b0_b10_b0b1_b00_b01_0b0 in
 /-- **Mansour–Safadi Theorem 16: a Wilf-equivalence of six-pattern sets.** Length-2 signed
 patterns are written as in the paper, a bar marking a barred letter, and $B \sim C$ means that
