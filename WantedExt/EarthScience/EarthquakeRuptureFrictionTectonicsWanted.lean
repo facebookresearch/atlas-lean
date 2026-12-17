@@ -81,16 +81,34 @@ private def LinUnstable {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∃ s, IsEigenvalue J s ∧ 0 < s.re
 
 /-- **Rice–Ruina critical stiffness for rate-and-state friction.**
-With $\mathcal{M} = m V_0^2/(\sigma D_c)$, linearizing at steady sliding $V = V_0$,
-$\theta = D_c/V_0$ (for either the aging or the slip law):
-1. if $a \ge b$, steady sliding is linearly stable for every $k > 0$;
-2. if $b > a$, it is stable for $k > k_c$ and unstable for $k < k_c$, with
-   $k_c = \frac{\sigma(b - a)}{D_c}\left(1 + \frac{\mathcal{M}}{a}\right)$ (and
-   $k_c = \sigma(b - a)/D_c$ when $m = 0$);
-3. at $k = k_c$ there are eigenvalues $\pm i\omega_c$ with
-   $\omega_c = (V_0/D_c)\sqrt{(k_c D_c/\sigma)/(\mathcal{M} + a)}$ (equal to
-   $(V_0/D_c)\sqrt{(b - a)/a}$ when $m = 0$), and for $m > 0$ the third
-   eigenvalue is negative.
+Let $\sigma, a, b, V_0, D_c > 0$ and $\mu_0 \in \mathbb{R}$. The rate-and-state friction
+coefficient is $\mu_f(V, \theta) = \mu_0 + a \ln(V/V_0) + b \ln(V_0 \theta/D_c)$, and the state rate
+$g(V, \theta)$ is given either by the aging law $g = 1 - V\theta/D_c$ or by the slip law
+$g = -(V\theta/D_c) \ln(V\theta/D_c)$; the statement holds for each of the two laws. For a mass
+$m > 0$ and a spring stiffness $k > 0$, the inertial spring-block system is $\dot X = F(X)$ on
+$\mathbb{R}^3$, in the variables $X = (X_0, X_1, X_2) = (\delta - V_0 t, V, \theta)$, with
+$F(X) = \bigl(X_1 - V_0, \ (-k X_0 - \sigma \mu_f(X_1, X_2))/m, \ g(X_1, X_2)\bigr)$. The
+quasi-static system ($m = 0$), obtained by differentiating the force balance
+$k(V_0 t - \delta) = \sigma \mu_f$, is $\dot Y = G(Y)$ on $\mathbb{R}^2$, in the variables
+$Y = (Y_0, Y_1) = (V, \theta)$, with
+$G(Y) = \bigl((Y_0/a)((k/\sigma)(V_0 - Y_0) - b \, g(Y_0, Y_1)/Y_1), \ g(Y_0, Y_1)\bigr)$.
+Then $(-\sigma\mu_0/k, V_0, D_c/V_0)$ is an equilibrium of the inertial system for all $m, k > 0$,
+and steady sliding $(V_0, D_c/V_0)$ is an equilibrium of the quasi-static system for all $k > 0$.
+Let $J_m(k)$ be the Jacobian matrix of $F$ at $(-\sigma\mu_0/k, V_0, D_c/V_0)$ and $J_0(k)$ the
+Jacobian matrix of $G$ at $(V_0, D_c/V_0)$. A complex number $s$ is an eigenvalue of a real square
+matrix $J$ when $\det(J - sI) = 0$; $J$ is linearly stable when every eigenvalue has negative real
+part, and linearly unstable when some eigenvalue has positive real part. With
+$\mathcal{M} = m V_0^2/(\sigma D_c)$:
+1. if $a \ge b$, then $J_m(k)$ is stable for all $m, k > 0$, and $J_0(k)$ is stable for all
+   $k > 0$;
+2. if $b > a$, then for each $m > 0$, with
+   $k_c = \frac{\sigma(b - a)}{D_c}\left(1 + \frac{\mathcal{M}}{a}\right)$, $J_m(k)$ is stable for
+   $k > k_c$ and unstable for $0 < k < k_c$; and, with $k_c = \sigma(b - a)/D_c$ when $m = 0$,
+   $J_0(k)$ is stable for $k > k_c$ and unstable for $0 < k < k_c$;
+3. if $b > a$, then for each $m > 0$ the matrix $J_m(k_c)$ has the eigenvalues $\pm i\omega_c$
+   with $\omega_c = (V_0/D_c)\sqrt{(k_c D_c/\sigma)/(\mathcal{M} + a)}$, and every other
+   eigenvalue of $J_m(k_c)$ is real and negative; for $m = 0$ the matrix $J_0(k_c)$ has the
+   eigenvalues $\pm i\omega_c$ with $\omega_c = (V_0/D_c)\sqrt{(b - a)/a}$.
 
 Sources:
 - J. H. Dieterich, Modeling of rock friction 1. Experimental results and constitutive equations,
@@ -166,14 +184,22 @@ private def IsKostrovCrack (μ β v Δτ : ℝ) (w : ℝ → ℝ → ℝ → ℝ
 
 /-- **Kostrov self-similar shear crack and seismic strain summation.**
 For shear modulus $\mu > 0$ and S-wave speed $\beta > 0$:
-1. For $0 < v < \beta$ the self-similar antiplane crack problem has a unique
-   solution; its slip is $D = C(v/\beta)(\Delta\tau/\mu)\sqrt{v^2 t^2 - x^2}$
-   with a function $C$, positive on $(0,1)$, and $C \to 2$ (static crack) as
-   $v \to 0$; the slip rate is
-   $C(v/\beta)(\Delta\tau/\mu) \, v \, (1 - x^2/(vt)^2)^{-1/2}$, a
-   function of $x/(vt)$, and the stress ahead of the tip has an
-   inverse-square-root singularity (the circular three-dimensional analogue is
-   not formalized here);
+1. For a rupture speed $0 < v < \beta$ and a stress drop $\Delta\tau > 0$, a solution of the
+   self-similar antiplane crack problem is a function $w(x, y, t)$ on $\mathbb{R}^3$ such that,
+   with the crack $\{y = 0, \ t > 0, \ |x| \le vt\}$ and the S-wave cone
+   $\{x^2 + y^2 = \beta^2 t^2\}$: $w = 0$ for $t \le 0$; $w$ is odd in $y$;
+   $w(cx, cy, ct) = c \, w(x, y, t)$ for every $c > 0$; $|w| \le B(|x| + |y| + |t|)$ for some
+   constant $B$; $w$ is continuous off the crack, of class $C^2$ off the crack and the cone, and
+   solves $w_{tt} = \beta^2 (w_{xx} + w_{yy})$ there; $w(x, 0, t) = 0$ for $t > 0$ and $|x| > vt$;
+   and $\mu \, \partial_y w(x, y, t) \to -\Delta\tau$ as $y \to 0^+$ for $t > 0$ and $|x| < vt$.
+   There is a function $C$, positive on $(0,1)$, with $C(r) \to 2$ (static crack) as $r \to 0^+$,
+   such that for all such $v$ and $\Delta\tau$ the problem has a unique solution $w$, and for
+   $t > 0$ and $|x| < vt$: its slip $D = \lim_{y \to 0^+} (w(x, y, t) - w(x, -y, t))$ is
+   $C(v/\beta)(\Delta\tau/\mu)\sqrt{v^2 t^2 - x^2}$; the slip rate, the $t$-derivative of this
+   formula, is $C(v/\beta)(\Delta\tau/\mu) \, v \, (1 - x^2/(vt)^2)^{-1/2}$, a function of
+   $x/(vt)$; and the stress ahead of the tip has an inverse-square-root singularity:
+   $\sqrt{x' - vt} \, |\mu \, \partial_y w(x', 0, t)| \to K$ as $x' \to vt^+$, for some $K > 0$
+   (the circular three-dimensional analogue is not formalized here);
 2. for faults with finite surface measures $d\Sigma_n$, integrable tangential
    slip $J$ and unit normals $\nu$ ($J \cdot \nu = 0$ and $|\nu| = 1$ almost
    everywhere), with $\nu$ almost everywhere strongly measurable for $d\Sigma_n$,
@@ -187,9 +213,9 @@ Sources:
 - B. V. Kostrov, Selfsimilar problems of propagation of shear cracks, *Journal of Applied
   Mathematics and Mechanics* 28 (1964), pp. 1077–1087,
   [DOI:10.1016/0021-8928(64)90010-3](https://doi.org/10.1016/0021-8928(64)90010-3), credited for the
-  self-similar circular shear crack solution in item 1, as presented in K. Aki and P. G. Richards,
-  *Quantitative Seismology*, 2nd ed., University Science Books (2002), §11.1, pp. 539–565
-  (not read; unverified).
+  self-similar shear-crack problem whose antiplane case item 1 states (the circular case is not
+  formalized), as presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed.,
+  University Science Books (2002), §11.1, pp. 539–565 (not read; unverified).
 - B. V. Kostrov, Seismic moment and energy of earthquakes, and seismic flow of rock, *Izvestiya,
   Academy of Sciences, USSR, Physics of the Solid Earth* 1 (1974), pp. 13–21, credited for the
   volume-averaged seismic strain summation formula in item 2, as presented in C. H. Scholz, *The
@@ -273,23 +299,37 @@ private def IsCriticalWedge (ρg φ lam lamb μb α β : ℝ) (S : ℝ × ℝ �
     |tx * nz - tz * nx| = μb * (σn - lamb * ρg * d q))
 
 /-- **Davis–Suppe–Dahlen critical Coulomb wedge.**
-For $\rho g > 0$, $0 < \phi < \pi/2$ and $0 \le \lambda < 1$, let
-$\psi(x) = \tfrac{1}{2} \arcsin(\sin x / \sin\phi) - x/2$,
-$\alpha' = \arctan(\tan\alpha/(1 - \lambda))$,
-$\phi_b' = \arctan(\mu_b(1 - \lambda_b)/(1 - \lambda))$, $\psi_0 = \psi(\alpha')$
-and $\psi_b = \psi(\phi_b')$. A critical stress field is a $C^1$ stress field in
-gravitational equilibrium in the wedge, traction-free on its surface, at
-Coulomb failure throughout for pore pressure $\lambda \rho g$ times depth, and on
-the verge of basal sliding with friction $\mu_b$ and pore-pressure ratio
-$\lambda_b$. Assuming $0 < \mu_b$, $0 \le \lambda_b < 1$,
-$\mu_b(1 - \lambda_b) < (1 - \lambda)\tan\phi$, $|\tan\alpha| \le (1 - \lambda)\tan\phi$
-and $\alpha, \beta \in (-\pi/2, \pi/2)$, and, for item 1, $0 < \alpha + \beta$:
-1. the wedge admits a critical stress field iff $\alpha + \beta = \psi_b - \psi_0$,
-   and every critical field is depth times a constant tensor;
-2. (small angles)
+Let $\rho g > 0$, $0 < \phi < \pi/2$ and $0 \le \lambda < 1$. For angles $\alpha, \beta$, the wedge
+is $W = \{(x, z) : x > 0, \ -x\tan\alpha < z < x\tan\beta\}$, with $x$ pointing landward and $z$
+pointing down; its surface is $z = -x\tan\alpha$, its base is $z = x\tan\beta$, and $d = z +
+x\tan\alpha$ is the depth below the surface. For a basal friction coefficient $\mu_b$ and a basal
+pore-pressure ratio $\lambda_b$, a critical stress field is a map $S = (\sigma_{xx}, \sigma_{zz},
+\sigma_{xz})$ of $(x, z)$ (compression positive) such that: $S$ is $C^1$ on an open set containing
+the closure of $W$ minus the apex $(0, 0)$; in $W$ it is in gravitational equilibrium, $\partial_x
+\sigma_{xx} + \partial_z \sigma_{xz} = 0$ and $\partial_x \sigma_{xz} + \partial_z \sigma_{zz} =
+\rho g$; it is traction-free on the surface, $\sigma_{xx}\sin\alpha + \sigma_{xz}\cos\alpha = 0$ and
+$\sigma_{xz}\sin\alpha + \sigma_{zz}\cos\alpha = 0$ at $(x, -x\tan\alpha)$ for $x > 0$; throughout
+$W$ it is at compressive Coulomb failure for the effective stresses $\sigma'_{xx} = \sigma_{xx} -
+\lambda\rho g d$ and $\sigma'_{zz} = \sigma_{zz} - \lambda\rho g d$, that is,
+$\sqrt{\tfrac{1}{4}(\sigma'_{xx} - \sigma'_{zz})^2 + \sigma_{xz}^2} = \tfrac{1}{2}(\sigma'_{xx} +
+\sigma'_{zz})\sin\phi$ and $\sigma'_{xx} \ge \sigma'_{zz}$; and it is on the verge of basal sliding:
+at $(x, x\tan\beta)$ for $x > 0$, with unit normal $n = (-\sin\beta, \cos\beta)$, traction $t =
+(\sigma_{xx} n_x + \sigma_{xz} n_z, \ \sigma_{xz} n_x + \sigma_{zz} n_z)$, normal stress $\sigma_n =
+t \cdot n$ and shear stress $\tau_b = t_x n_z - t_z n_x$, it satisfies $|\tau_b| = \mu_b(\sigma_n -
+\lambda_b \rho g d)$. Let $\psi(x) = \tfrac{1}{2} \arcsin(\sin x / \sin\phi) - x/2$, $\alpha' =
+\arctan(\tan\alpha/(1 - \lambda))$, $\phi_b' = \arctan(\mu_b(1 - \lambda_b)/(1 - \lambda))$, $\psi_0
+= \psi(\alpha')$, $\psi_b = \psi(\phi_b')$ and $K = 2\sin\phi/(1 - \sin\phi)$.
+1. If $0 < \mu_b$, $0 \le \lambda_b < 1$, $\mu_b(1 - \lambda_b) < (1 - \lambda)\tan\phi$,
+   $|\tan\alpha| \le (1 - \lambda)\tan\phi$, $\alpha, \beta \in (-\pi/2, \pi/2)$ and
+   $0 < \alpha + \beta$, then the wedge admits a critical stress field iff
+   $\alpha + \beta = \psi_b - \psi_0$, and every critical field equals $d$ times a constant
+   vector $T \in \mathbb{R}^3$ on $W$;
+2. (small angles) for $0 \le \lambda_b < 1$, along critical tapers
+   $\alpha + \beta = \psi_b - \psi_0$ with $\mu_b > 0$,
    $\alpha + \beta = \frac{\beta + \mu_b(1 - \lambda_b)}{1 + (1 - \lambda)K} + o(|\beta| + \mu_b)$
-   with $K = 2\sin\phi/(1 - \sin\phi)$, and $1 + K = (1 + \sin\phi)/(1 - \sin\phi)$;
-3. raising $\lambda_b$ strictly lowers the critical taper $\psi_b - \psi_0$.
+   as $\alpha, \beta, \mu_b \to 0$; and $1 + K = (1 + \sin\phi)/(1 - \sin\phi)$;
+3. for $\mu_b > 0$, raising $\lambda_b$ strictly lowers the critical taper $\psi_b - \psi_0$ on
+   $\{\lambda_b : 0 \le \lambda_b < 1, \ \mu_b(1 - \lambda_b) < (1 - \lambda)\tan\phi\}$.
 
 Sources:
 - D. Davis, J. Suppe and F. A. Dahlen, Mechanics of fold-and-thrust belts and accretionary wedges,
@@ -297,14 +337,11 @@ Sources:
   [DOI:10.1029/jb088ib02p01153](https://doi.org/10.1029/jb088ib02p01153), section "Theoretical
   Estimation of Critical Taper", eqs. (17)–(18), p. 1159 (subaerial case $\rho_w=0$ for item 2), and
   Abstract, p. 1153 (for item 3).
-- F. A. Dahlen, Noncohesive critical Coulomb wedges: an exact solution, *Journal of Geophysical
-  Research* 89(B12) (1984), pp. 10125–10133,
-  [DOI:10.1029/jb089ib12p10125](https://doi.org/10.1029/jb089ib12p10125), credited for item 1, as
-  presented in F. A. Dahlen, Critical taper model of fold-and-thrust belts and accretionary wedges,
-  *Annual Review of Earth and Planetary Sciences* 18 (1990), pp. 55–99,
+- F. A. Dahlen, Critical taper model of fold-and-thrust belts and accretionary wedges, *Annual
+  Review of Earth and Planetary Sciences* 18 (1990), pp. 55–99,
   [DOI:10.1146/annurev.ea.18.050190.000415](https://doi.org/10.1146/annurev.ea.18.050190.000415),
-  eqs. (68)–(78), pp. 76–78 (Dahlen 1984 not read; Dahlen 1990 eqs. (68)–(78), pp. 76–78 read
-  first-hand on 2026-12-16). -/
+  eqs. (68)–(78), pp. 76–78 (presenting the exact noncohesive solution of F. A. Dahlen, *J.
+  Geophys. Res.* 89(B12), 1984, pp. 10125–10133, for item 1). -/
 public theorem_wanted davis_suppe_dahlen_critical_taper_wedge
     (ρg φ lam : ℝ) (hρg : 0 < ρg) (hφ : 0 < φ) (hφ2 : φ < Real.pi / 2)
     (hlam : 0 ≤ lam) (hlam1 : lam < 1) :

@@ -61,15 +61,32 @@ private def loveDispersion (μ₁ μ₂ β₁ β₂ H ω c : ℝ) : Prop :=
     μ₂ * Real.sqrt (1 / c ^ 2 - 1 / β₂ ^ 2) / (μ₁ * Real.sqrt (1 / β₁ ^ 2 - 1 / c ^ 2))
 
 /-- **Love surface-wave existence and dispersion.**
-With $\beta_j = \sqrt{\mu_j/\rho_j}$: (1) Love waves exist iff $\beta_1 < \beta_2$,
-and always $\beta_1 < c < \beta_2$; (2) for $c \in (\beta_1, \beta_2)$ a Love wave
-with $(\omega, c)$ exists iff the dispersion relation holds, and its profile is a
-multiple of $\cos(\omega \eta_1 z)$ in the layer and
-$\cos(\omega \eta_1 H) e^{-\omega \eta_2 (z - H)}$ below it; (3) for $\beta_1 < \beta_2$
-there are exactly $\lceil \omega H \eta_{\max}/\pi \rceil$ roots, one on each branch
-$n\pi < \omega H \eta_1 < n\pi + \pi/2$, present exactly for
-$\omega > \omega_n = n\pi/(H \eta_{\max})$, tending to $\beta_2$ as
-$\omega \downarrow \omega_n$ and to $\beta_1$ as $\omega \to \infty$.
+Consider a layer $0 \le z \le H$ (density $\rho_1$, shear modulus $\mu_1$) over a half-space
+$z \ge H$ (density $\rho_2$, shear modulus $\mu_2$), with $\rho_1, \mu_1, \rho_2, \mu_2, H > 0$, and
+let $\beta_j = \sqrt{\mu_j/\rho_j}$. A Love wave with wavenumber $k$ and frequency $\omega$ is a
+displacement $u_y = U(z) e^{i(kx - \omega t)}$ with $k, \omega > 0$ whose depth profile consists of
+$C^2$ functions $U_1$ (used on $[0, H]$) and $U_2$ (used on $[H, \infty)$) such that
+$\mu_1 U_1'' = (\mu_1 k^2 - \rho_1 \omega^2) U_1$ on $[0, H]$,
+$\mu_2 U_2'' = (\mu_2 k^2 - \rho_2 \omega^2) U_2$ on $[H, \infty)$, $U_1'(0) = 0$ (free surface),
+$U_1(H) = U_2(H)$ and $\mu_1 U_1'(H) = \mu_2 U_2'(H)$ (welded interface), $U_2(z) \to 0$ as
+$z \to \infty$, and $U_1$ is not identically zero on $[0, H]$. Its phase speed is $c = \omega/k$.
+For $c \in (\beta_1, \beta_2)$ let $\eta_1 = \sqrt{\beta_1^{-2} - c^{-2}}$ and
+$\eta_2 = \sqrt{c^{-2} - \beta_2^{-2}}$; the dispersion relation for $(\omega, c)$ is
+$\tan(\omega H \eta_1) = \mu_2 \eta_2/(\mu_1 \eta_1)$. Let
+$\eta_{\max} = \sqrt{\beta_1^{-2} - \beta_2^{-2}}$ and $\omega_n = n\pi/(H \eta_{\max})$. Then:
+(1) Love waves exist iff $\beta_1 < \beta_2$, and every Love wave has $\beta_1 < c < \beta_2$;
+(2) for $k, \omega > 0$ with $c = \omega/k \in (\beta_1, \beta_2)$, a Love wave with $(k, \omega)$
+exists iff the dispersion relation holds, and every such wave has, for some $A \ne 0$,
+$U_1(z) = A \cos(\omega \eta_1 z)$ on $[0, H]$ and
+$U_2(z) = A \cos(\omega \eta_1 H) e^{-\omega \eta_2 (z - H)}$ on $[H, \infty)$; (3) if
+$\beta_1 < \beta_2$, then for each $\omega > 0$ the dispersion relation has exactly
+$\lceil \omega H \eta_{\max}/\pi \rceil$ roots $c \in (\beta_1, \beta_2)$, and there are branches
+$c_n(\omega)$, $n = 0, 1, 2, \dots$, such that: for $\omega > \omega_n$, $c_n(\omega)$ is a root in
+$(\beta_1, \beta_2)$ with $n\pi < \omega H \eta_1 < n\pi + \pi/2$ and is the only root in
+$(\beta_1, \beta_2)$ in that window; for $0 < \omega \le \omega_n$ no root in $(\beta_1, \beta_2)$
+has $\omega H \eta_1 > n\pi$; $c_n(\omega) < c_{n+1}(\omega)$ for $\omega > \omega_{n+1}$;
+$c_n(\omega) \to \beta_2$ as $\omega \downarrow \omega_n$; and $c_n(\omega) \to \beta_1$ as
+$\omega \to \infty$.
 
 Sources:
 - A. E. H. Love, *Some Problems of Geodynamics*, Cambridge University Press (1911), Chapter XI, for
@@ -234,18 +251,47 @@ private def isotropicTensor (lam μ : ℝ) (i j k l : Fin 3) : ℝ :=
       (if i = l then 1 else 0) * (if j = k then 1 else 0))
 
 /-- **Burridge–Knopoff elastodynamic representation theorem in the Laplace domain.**
-For a bounded domain $V$ with boundary data $(dS, n)$, elastic tensor $c$ and
-density $\rho > 0$, and a Green's tensor $K$ at $s > 0$:
-1. (Betti) any field $w$, $C^2$ up to $\partial V$, with $L_s w = f$ gives
-   $w_n(x) = \int_V f_i K_{in}(\cdot, x)
-   + \int_{\partial V} [K_{in} T_i(w) - w_i c_{ijkl} n_j \partial_l K_{kn}] \, dS$;
-   also $K_{in}(y, x) = K_{ni}(x, y)$ (reciprocity);
-2. (dislocations) a field solving $L_s w = 0$ off a fault patch $\Sigma$, with
-   the boundary condition, one-sided limits $w^\pm$ and continuous traction,
-   satisfies
-   $w_n(x) = \int_\Sigma [w_i] c_{ijpq} \nu_j \partial_{\xi_q} K_{np}(x, \xi) \, d\Sigma(\xi)$;
-3. for isotropic $c$ the moment density $m_{pq} = [u_i] \nu_j c_{ijpq}$ equals
-   $\lambda [u] \cdot \nu \, \delta_{pq} + \mu ([u_p] \nu_q + [u_q] \nu_p)$.
+Let $V \subseteq \mathbb{R}^3$ be open and bounded, with boundary data $(dS, n)$: a measure $dS$
+carried by $\partial V$ and a field $n$ with $|n| = 1$ almost everywhere for $dS$, such that $\int_V
+\partial_i F_i \, dx = \int F_i n_i \, dS$ for every vector field $F$ with compactly supported $C^1$
+components. Let the density $\rho$ be $C^2$ on an open neighbourhood of $\bar V$ and positive on
+$\bar V$, and let $c_{ijkl}(x)$ be an elastic tensor: $c_{ijkl} = c_{jikl} = c_{klij}$ and
+$\sum_{i,j,k,l} c_{ijkl}(x) e_{ij} e_{kl} > 0$ for every nonzero symmetric matrix $e$, at every
+point $x$, with each $c_{ijkl}$ of class $C^2$ on an open neighbourhood of $\bar V$. Repeated
+indices are summed. For $s > 0$ the Laplace-domain operator is $(L_s w)_i = \rho s^2 w_i -
+\partial_j(c_{ijkl} \partial_l w_k)$, and the traction of $w$ across a plane with unit normal $n$ is
+$T_i(w, n) = c_{ijkl} n_j \partial_l w_k$. A boundary condition is fixed: either rigid ($w = 0$ on
+$\partial V$) or traction-free ($T(w, n) = 0$ on $\partial V$). A Green's tensor at $s$ is a
+function $K_{im}(y, x)$, the $i$-th displacement at $y$ due to a unit force along $e_m$ at $x$, such
+that for each $x \in V$ and each $m$: every $K_{im}(\cdot, x)$ is integrable on $V$ and $C^2$ on an
+open neighbourhood of $\bar V \setminus \{x\}$; the field $K_{\cdot m}(\cdot, x)$ satisfies the
+boundary condition; and $\int_V K_{im}(y, x) (L_s \varphi)_i(y) \, dy = \varphi_m(x)$ for every
+vector field $\varphi$ with compactly supported $C^2$ components whose supports lie in $V$ (so $L_s
+K = \delta_x e_m$ weakly). For such a Green's tensor $K$:
+1. (Betti) every field $w$ with components $C^2$ on an open neighbourhood of $\bar V$ and $L_s w =
+   f$ in $V$, for an $f$ continuous on $\bar V$, satisfies, for $x \in V$, $w_m(x) = \int_V f_i(y)
+   K_{im}(y, x) \, dy + \int [K_{im}(y, x) T_i(w, n)(y) - w_i(y) c_{ijkl}(y) n_j(y) \partial_{y_l}
+   K_{km}(y, x)] \, dS(y)$; also $K_{im}(y, x) = K_{mi}(x, y)$ for distinct $x, y \in V$
+   (reciprocity);
+2. (dislocations) a fault patch is a $C^1$ map $\varphi : \mathbb{R}^2 \to \mathbb{R}^3$ with a
+   bounded open set $D \subseteq \mathbb{R}^2$ such that $\varphi$ is injective on $\bar D$,
+   $\varphi(\bar D) \subseteq V$ and the area vector $N = \partial_1 \varphi \times \partial_2
+   \varphi$ does not vanish on $\bar D$; its surface is $\Sigma = \varphi(\bar D)$ and its unit
+   normal is $\nu = N/|N|$, pointing from the $-$ side to the $+$ side. Let $w$ have components
+   $C^2$ on an open neighbourhood of $\bar V \setminus \Sigma$, with $w_i^2$ integrable on $V$ and
+   $(\partial_j w_i)^2$ integrable on $V \setminus \Sigma$, solve $L_s w = 0$ on $V \setminus
+   \Sigma$ and satisfy the boundary condition; let it have one-sided limits $w^\pm_i(\sigma) =
+   \lim_{h \to 0^\pm} w_i(\varphi(\sigma) + h\nu(\sigma))$ for $\sigma \in D$, and let its traction
+   $T_i(w, \nu(\sigma))$ at $\varphi(\sigma) + h\nu(\sigma)$ have the same limit as $h \to 0^+$ and
+   as $h \to 0^-$. Then, with $[w] = w^+ - w^-$, for $x \in V \setminus \Sigma$, $w_m(x) = \int_D
+   [w_i](\sigma) \, c_{ijpq}(\varphi(\sigma)) \, \nu_j(\sigma) \, \partial_{\xi_q} K_{mp}(x,
+   \xi)\big|_{\xi = \varphi(\sigma)} \, |N(\sigma)| \, d\sigma$, that is, $w_m(x) = \int_\Sigma
+   [w_i] c_{ijpq} \nu_j \partial_{\xi_q} K_{mp}(x, \xi) \, d\Sigma(\xi)$;
+3. for the isotropic tensor
+   $c_{ijpq} = \lambda\delta_{ij}\delta_{pq} + \mu(\delta_{ip}\delta_{jq} + \delta_{iq}\delta_{jp})$
+   (any $\lambda, \mu$) and any vectors $J$ and $\nu$, in particular for the moment density
+   $m_{pq} = [u_i] \nu_j c_{ijpq}$ with $J = [u]$:
+   $J_i \nu_j c_{ijpq} = \lambda (J \cdot \nu) \delta_{pq} + \mu (J_p \nu_q + J_q \nu_p)$.
 
 Sources:
 - R. Burridge and L. Knopoff, Body force equivalents for seismic dislocations, *Bulletin of the
@@ -300,22 +346,48 @@ public theorem_wanted burridge_knopoff_elastodynamic_representation
         lam * (∑ k, J k * ν k) * (if p = q then 1 else 0) + μ * (J p * ν q + J q * ν p))
 
 /-- **Backus–Mulcahy indigenous source and double-couple moment tensor.**
-1. A symmetric, compactly supported $C^1$ stress glut $\Gamma$ gives the
-   equivalent force $f_i = -\partial_j \Gamma_{ij}$ with zero net force and zero
-   net torque; if $\rho \ddot u_i = \partial_j \sigma_{ij}$ and $\Gamma = \tau - \sigma$
-   with $\tau_{ij} = c_{ijkl} \partial_l u_k$, then $u$ solves the linear elastic
-   equation with body force $f$;
-2. (Laplace domain) a field with $L_s w = -\partial_j \Gamma_{ij}$ satisfying the
-   boundary condition satisfies
-   $w_n(x) = \int \Gamma_{pq} \partial_{\xi_q} K_{np}(x, \xi) \, d\xi$; if
-   $\operatorname{supp} \Gamma \subseteq B(\xi_0, \ell)$ and $x \notin B$, then
-   $|w_n(x) - M_{pq} \partial_q K_{np}(x, \xi_0)| \le \ell H \int \sum |\Gamma_{pq}|$,
-   where $M = \int \Gamma$ and $H$ bounds the gradients of
-   $\partial_q K_{np}(x, \cdot)$ on $B$;
-3. for slip $[u] = D s$ on a planar patch of area $A$ with normal $\nu \perp s$,
-   $M = M_0 (s \nu^\top + \nu s^\top)$, $M_0 = \mu \int D = \mu \bar D A$, trace-free
-   with eigenvalues $M_0, 0, -M_0$ on $(s + \nu)/\sqrt{2}$, $s \times \nu$,
-   $(\nu - s)/\sqrt{2}$, and symmetric under $s \leftrightarrow \nu$.
+Let $V \subseteq \mathbb{R}^3$ be open and bounded, with boundary data $(dS, n)$: a measure $dS$
+carried by $\partial V$ and a field $n$ with $|n| = 1$ almost everywhere for $dS$, such that $\int_V
+\partial_i F_i \, dx = \int F_i n_i \, dS$ for every vector field $F$ with compactly supported $C^1$
+components. Let the density $\rho$ be $C^2$ on an open neighbourhood of $\bar V$ and positive on
+$\bar V$, and let $c_{ijkl}(x)$ be an elastic tensor: $c_{ijkl} = c_{jikl} = c_{klij}$ and
+$\sum_{i,j,k,l} c_{ijkl}(x) e_{ij} e_{kl} > 0$ for every nonzero symmetric matrix $e$, at every
+point $x$, with each $c_{ijkl}$ of class $C^2$ on an open neighbourhood of $\bar V$. Repeated
+indices are summed. For $s > 0$ the Laplace-domain operator is $(L_s w)_i = \rho s^2 w_i -
+\partial_j(c_{ijkl} \partial_l w_k)$, and the traction of $w$ across a plane with unit normal $n$ is
+$T_i(w, n) = c_{ijkl} n_j \partial_l w_k$. A boundary condition is fixed: either rigid ($w = 0$ on
+$\partial V$) or traction-free ($T(w, n) = 0$ on $\partial V$). A Green's tensor at $s$ is a
+function $K_{im}(y, x)$, the $i$-th displacement at $y$ due to a unit force along $e_m$ at $x$, such
+that for each $x \in V$ and each $m$: every $K_{im}(\cdot, x)$ is integrable on $V$ and $C^2$ on an
+open neighbourhood of $\bar V \setminus \{x\}$; the field $K_{\cdot m}(\cdot, x)$ satisfies the
+boundary condition; and $\int_V K_{im}(y, x) (L_s \varphi)_i(y) \, dy = \varphi_m(x)$ for every
+vector field $\varphi$ with compactly supported $C^2$ components whose supports lie in $V$ (so $L_s
+K = \delta_x e_m$ weakly). For such a Green's tensor $K$:
+1. a symmetric stress glut $\Gamma$ with compactly supported $C^1$ components gives the equivalent
+   force $f_i = -\partial_j \Gamma_{ij}$ with zero net force, $\int f \, dx = 0$, and zero net
+   torque, $\int x \times f \, dx = 0$; and for any density $\rho_0$, displacement $u(y, t)$ ($C^2$
+   in $y$) and stress $\sigma(y, t)$ ($C^1$ in $y$) with $\rho_0 \ddot u_i = \partial_j \sigma_{ij}$
+   in $V$ at all times, the glut $\Gamma = \tau - \sigma$ with $\tau_{ij} = c_{ijkl} \partial_l u_k$
+   gives $\rho_0 \ddot u_i - \partial_j(c_{ijkl} \partial_l u_k) = -\partial_j \Gamma_{ij}$ in $V$,
+   so $u$ solves the linear elastic equation with body force $f$;
+2. (Laplace domain) let $\Gamma$ be symmetric with $C^1$ components, $\ell > 0$, the closed ball
+   $B = \{\xi : |\xi - \xi_0| \le \ell\}$ contained in $V$, and $\Gamma = 0$ outside $B$; if $w$ has
+   components $C^2$ on an open neighbourhood of $\bar V$, satisfies the boundary condition and
+   solves $L_s w = -\partial_j \Gamma_{ij}$ in $V$, then for $x \in V$ with $|x - \xi_0| > \ell$,
+   $w_m(x) = \int \Gamma_{pq}(\xi) \, \partial_{\xi_q} K_{mp}(x, \xi) \, d\xi$, and
+   $|w_m(x) - M_{pq} \partial_{\xi_q} K_{mp}(x, \xi_0)| \le \ell H \int \sum_{p,q} |\Gamma_{pq}|$,
+   where $M = \int \Gamma$ and $H$ is any bound on $|\nabla_\xi \partial_{\xi_q} K_{mp}(x, \xi)|$
+   over $\xi \in B$ and all $p, q$;
+3. for slip $[u] = D e$ on a planar patch, with $\mu > 0$, orthogonal unit vectors $e$ (slip
+   direction) and $\nu$ (normal), a measurable parameter set $P \subseteq \mathbb{R}^2$ of finite
+   positive area $A$ and an integrable slip $D \ge 0$ on $P$: let $M_0 = \mu \int_P D$ and
+   $M = M_0 (e \nu^\top + \nu e^\top)$. Then the isotropic moment density of a slip $D_0 e$ is
+   $D_0 e_i \nu_j c_{ijpq} = \mu D_0 (e_p \nu_q + e_q \nu_p)$ for
+   $c_{ijpq} = \lambda\delta_{ij}\delta_{pq} + \mu(\delta_{ip}\delta_{jq} + \delta_{iq}\delta_{jp})$
+   and any $\lambda, D_0$; $\mu \int_P D \, (e_p \nu_q + e_q \nu_p) = M_{pq}$;
+   $M_0 = \mu \bar D A$ with $\bar D = A^{-1} \int_P D$; $M$ is trace-free with eigenvalues
+   $M_0, 0, -M_0$ on $(e + \nu)/\sqrt{2}$, $e \times \nu$, $(\nu - e)/\sqrt{2}$; and $M$ is
+   symmetric under $e \leftrightarrow \nu$.
 
 Sources:
 - G. Backus and M. Mulcahy, Moment tensors and other phenomenological descriptions of seismic
@@ -459,15 +531,37 @@ private def WeldedContact (M : Bimaterial) (ω p : ℝ) (r : Fin 4 → ℂ) : Pr
 private def propagates (v p : ℝ) : ℝ := if p < 1 / v then 1 else 0
 
 /-- **Knott–Zoeppritz reflection, transmission and energy-flux partition.**
-1. plane waves $A_k e^{i(k_k x - \omega_k t)}$ with distinct $(k_k, \omega_k)$
-   summing to zero for all $x, t$ all vanish (so interface conditions force one
-   horizontal slowness and frequency: generalized Snell's law);
-2. welded contact is a $4 \times 4$ linear system $Z(p) r = b(p)$ independent of
-   $\omega$, uniquely solvable when $\det Z(p) \ne 0$;
-3. for $0 \le p < 1/\alpha_1$ the weighted squared coefficients of the
-   propagating waves sum to $1$;
-4. at $p = 0$, with impedances $Z_j = \rho_j \alpha_j$: $R_{PS} = T_{PS} = 0$,
-   $R_{PP} = (Z_2 - Z_1)/(Z_2 + Z_1)$, $T_{PP} = 2Z_1/(Z_1 + Z_2)$ and
+A welded bimaterial consists of two isotropic half-spaces, medium 1 in $z < 0$ and medium 2 in $z >
+0$, with P speeds $\alpha_j$, S speeds $\beta_j$ and densities $\rho_j$, where $0 < \beta_j <
+\alpha_j$ and $\rho_j > 0$; in medium $j$, $\mu = \rho_j \beta_j^2$ and $\lambda =
+\rho_j(\alpha_j^2 - 2\beta_j^2)$. For a horizontal slowness $p$ and a speed $v$, the vertical
+slowness is $\sqrt{v^{-2} - p^2}$ when $p^2 \le v^{-2}$ and $i\sqrt{p^2 - v^{-2}}$ otherwise; write
+$\xi_j$ and $\eta_j$ for it with $v = \alpha_j$ and $v = \beta_j$. For a frequency $\omega$ and a
+coefficient vector $r = (R_{PP}, R_{PS}, T_{PP}, T_{PS}) \in \mathbb{C}^4$, with $E(q) =
+\exp(i\omega(px + qz - t))$, the displacement $(u_x, u_z)$ is $\alpha_1 (p, \xi_1) E(\xi_1) +
+\alpha_1 (p, -\xi_1) R_{PP} E(-\xi_1) + \beta_1 (-\eta_1, -p) R_{PS} E(-\eta_1)$ in medium 1
+(incident P, reflected P and reflected SV waves) and $\alpha_2 (p, \xi_2) T_{PP} E(\xi_2) + \beta_2
+(\eta_2, -p) T_{PS} E(\eta_2)$ in medium 2 (transmitted P and SV waves). Welded contact holds for
+$(\omega, p, r)$ when $u_x$, $u_z$ and the tractions $\sigma_{xz} = \mu(\partial_z u_x + \partial_x
+u_z)$ and $\sigma_{zz} = \lambda(\partial_x u_x + \partial_z u_z) + 2\mu \partial_z u_z$ of the two
+media agree at $z = 0$ for all $x$ and $t$. The propagation indicator $\chi_v(p)$ is $1$ if $p <
+1/v$ and $0$ otherwise.
+1. Plane waves $A_k e^{i(k_k x - \omega_k t)}$ with distinct real pairs $(k_k, \omega_k)$ and
+   complex $A_k$, finitely many, summing to zero for all $x, t$ all vanish (so interface
+   conditions force one horizontal slowness and frequency: generalized Snell's law);
+2. there are a $4 \times 4$ complex matrix $Z(p)$ and a vector $b(p)$ such that for
+   $0 \le p < 1/\alpha_1$ and every $\omega > 0$, welded contact is the linear system
+   $Z(p) r = b(p)$, independent of $\omega$, and it has exactly one solution $r$ when
+   $\det Z(p) \ne 0$;
+3. for $\omega > 0$, $0 \le p < 1/\alpha_1$ and welded $r$, with the real numbers
+   $\xi_j = \sqrt{\alpha_j^{-2} - p^2}$ and $\eta_j = \sqrt{\beta_j^{-2} - p^2}$ (used only when the
+   indicator is $1$) and $E_1 = \rho_1 \alpha_1^2 \xi_1$, the weighted squared coefficients of the
+   propagating waves sum to $1$:
+   $|R_{PP}|^2 + \frac{\rho_1 \beta_1^2 \eta_1}{E_1} |R_{PS}|^2 \chi_{\beta_1}(p) +
+   \frac{\rho_2 \alpha_2^2 \xi_2}{E_1} |T_{PP}|^2 \chi_{\alpha_2}(p) +
+   \frac{\rho_2 \beta_2^2 \eta_2}{E_1} |T_{PS}|^2 \chi_{\beta_2}(p) = 1$;
+4. at $p = 0$, for $\omega > 0$ and welded $r$, with impedances $Z_j = \rho_j \alpha_j$:
+   $R_{PS} = T_{PS} = 0$, $R_{PP} = (Z_2 - Z_1)/(Z_2 + Z_1)$, $T_{PP} = 2Z_1/(Z_1 + Z_2)$ and
    $R_{PP}^2 + (Z_2/Z_1) T_{PP}^2 = 1$.
 
 Sources:
@@ -483,8 +577,8 @@ Sources:
   presented in K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science
   Books (2002), §5.2.1, p. 128, and §5.2.4, pp. 139–145 (not read; unverified).
 - K. Aki and P. G. Richards, *Quantitative Seismology*, 2nd ed., University Science Books (2002),
-  §5.2.1, p. 128, and §5.2.4, pp. 139–145, for items 1, 2, 4 and 5, §5.2.5, pp. 145–147, for item 3,
-  and §5.2.3, pp. 136–139, for the SH case in item 5 (not read; unverified). -/
+  §5.2.1, p. 128, and §5.2.4, pp. 139–145, for items 1, 2 and 4, and §5.2.5, pp. 145–147, for
+  item 3 (not read; unverified). -/
 public theorem_wanted knott_zoeppritz_reflection_transmission (M : Bimaterial) :
     (∀ (N : ℕ) (A : Fin N → ℂ) (kω : Fin N → ℝ × ℝ), Function.Injective kω →
       (∀ x t : ℝ, ∑ j, A j * Complex.exp (Complex.I * ((kω j).1 * x - (kω j).2 * t)) = 0) →
@@ -536,20 +630,32 @@ private def rayleighReal (α β p : ℝ) : ℝ :=
     4 * p ^ 2 * Real.sqrt (p ^ 2 - 1 / α ^ 2) * Real.sqrt (p ^ 2 - 1 / β ^ 2)
 
 /-- **Lamb's problem and the Cagniard–de Hoop method.**
-1. For $F$ holomorphic on the cut plane with $F(\bar p) = \overline{F(p)}$ and
-   polynomial growth, $x \ge 0$ and $z > 0$, the Cagniard path solves
-   $p x + \gamma_v(p) z = t$ in the closed first quadrant for $t \ge r/v$, and
-   $U(t) = \frac{1}{\pi} H(t - r/v) \operatorname{Im}[F(p(t)) p'(t)]$ has Laplace
-   transform $\frac{1}{2\pi i} \int_{-i\infty}^{i\infty} F(p) e^{-s(px + \gamma_v z)} \, dp$
-   for every $s > 0$;
-2. a free-surface P–SV evanescent wave
-   $u(x, z) = A (p, \gamma_\alpha) e^{-s(px + \gamma_\alpha z)}
-   + B (\gamma_\beta, -p) e^{-s(px + \gamma_\beta z)}$ has zero normal and shear
-   traction at $z = 0$ for some $(A, B) \ne (0, 0)$ iff $R(p) = 0$ (the full
-   line-load sum and surface pulse asymptotics are not formalized here);
-3. $R$ has no zeros in the cut plane off the real axis, and there is a unique
-   $c_R \in (0, \beta)$ such that the real zeros beyond $1/\beta$ are
-   $p = \pm 1/c_R$.
+Let $0 < \beta < \alpha$ be the S and P speeds. For a speed $v > 0$, let
+$\gamma_v(p) = (v^{-2} - p^2)^{1/2}$ with the principal branch of the square root, cut on the real
+rays $|p| \ge 1/v$ and with positive real part on the imaginary axis, and let the cut plane be
+$\mathbb{C} \setminus \{p \in \mathbb{R} : |p| \ge 1/v\}$. For $x \ge 0$, $z > 0$ and
+$r = \sqrt{x^2 + z^2}$, the Cagniard path is
+$p(t) = (x t + i z \sqrt{t^2 - r^2/v^2})/r^2$ for $t \ge r/v$. The Rayleigh function is
+$R(p) = (\beta^{-2} - 2p^2)^2 + 4p^2 \gamma_\alpha(p) \gamma_\beta(p)$, and on the real axis beyond
+$1/\beta$ it is $R(q) = (\beta^{-2} - 2q^2)^2 - 4q^2 \sqrt{q^2 - \alpha^{-2}} \sqrt{q^2 -
+\beta^{-2}}$.
+1. For $v \in \{\alpha, \beta\}$, $F$ holomorphic on the cut plane for $v$ with $F(\bar p) =
+   \overline{F(p)}$ and polynomial growth ($|F(p)| \le C|p|^N$ for $|p| \ge R_0$), $x \ge 0$ and
+   $z > 0$: for $t \ge r/v$ the Cagniard path lies in the closed first quadrant and solves $p x +
+   \gamma_v(p) z = t$; and for every $s > 0$ the Laplace transform of $U(t) = \frac{1}{\pi} H(t -
+   r/v) \operatorname{Im}[F(p(t)) p'(t)]$ at $s$ equals $\operatorname{Re} \frac{1}{2\pi}
+   \int_{-\infty}^{\infty} F(iy) e^{-s(iyx + \gamma_v(iy) z)} \, dy$, the real part of
+   $\frac{1}{2\pi i} \int_{-i\infty}^{i\infty} F(p) e^{-s(px + \gamma_v z)} \, dp$;
+2. for $p$ in the cut plane for $\alpha$ and $s > 0$, a free-surface P–SV evanescent wave
+   $u = (u_x, u_z) = A (p, \gamma_\alpha) e^{-s(px + \gamma_\alpha z)} +
+   B (\gamma_\beta, -p) e^{-s(px + \gamma_\beta z)}$ with $(A, B) \ne (0, 0)$ has zero normal and
+   shear traction at the surface point $x = z = 0$, that is,
+   $(\alpha^2 - 2\beta^2)\partial_x u_x + \alpha^2 \partial_z u_z = 0$ and
+   $\partial_z u_x + \partial_x u_z = 0$ there, iff $R(p) = 0$ (the full line-load sum and surface
+   pulse asymptotics are not formalized here);
+3. $R$ has no zeros in the cut plane for $\alpha$ off the real axis, and there is a unique
+   $c_R \in (0, \beta)$ such that the real zeros $q$ of $R$ with $|q| > 1/\beta$ are exactly
+   $q = \pm 1/c_R$.
 
 Sources:
 - H. Lamb, On the propagation of tremors over the surface of an elastic solid, *Philosophical
@@ -643,15 +749,30 @@ private def overlap (a : ℝ) (w : ℝ → ℝ) (P : (Fin 3 → ℝ) → ℝ) (u
     (w (eucNorm x) * P x : ℝ) * ∑ i, starRingEnd ℂ (u x i) * v x i
 
 /-- **Rotational and elliptical splitting of normal modes.**
-For a degree-$l$ multiplet with solid harmonics $Y_m$, $m = -l, \dots, l$:
-1. the first-order Coriolis splitting matrix is diagonal with entries $m \beta$
-   times the kinetic norm, where
-   $\beta_{\mathrm{sph}} = \int \rho (2UV + V^2) r^2 / \int \rho (U^2 + l(l+1) V^2) r^2$
-   and $\beta_{\mathrm{tor}} = 1/(l(l+1))$, so $\omega_m = \omega_0 + m \beta \Omega$
-   (equally spaced);
-2. an axisymmetric degree-2 (ellipticity) perturbation $q(r) P_2(\cos\theta)$
-   has a diagonal splitting matrix with entries $(A + C m^2)$ times the norm,
-   even in $m$, so without rotation $\pm m$ stay degenerate.
+Let $a > 0$, let $\rho$ be continuous and positive on $[0, a]$, and let $l \ge 1$. A solid spherical
+harmonic of degree $l$ and order $m$ is a nonzero harmonic $C^2$ function $Y : \mathbb{R}^3 \to
+\mathbb{C}$, homogeneous of degree $l$ ($Y(tx) = t^l Y(x)$ for $t > 0$), with $Y(R_\phi x) = e^{i m
+\phi} Y(x)$ for every rotation $R_\phi$ by angle $\phi$ about the polar axis $x_3$. Let $Y_m$, $m
+= -l, \dots, l$, be such harmonics of degree $l$ and order $m$. With $r = |x|$, $\hat r = x/r$, the
+surface harmonic $\hat Y(x) = Y(x)/|x|^l$ and $\nabla_1 \hat Y = r \nabla \hat Y$, the spheroidal
+field of $Y$ with radial functions $U, V$ is $U(r) \hat Y \hat r + V(r) \nabla_1 \hat Y$, and the
+toroidal field with radial function $W$ is $-W(r) \, \hat r \times \nabla_1 \hat Y$. For fields $u,
+u'$ on the ball $|x| < a$, the Coriolis element is $\int_{|x| < a} \rho(|x|) \, \bar u \cdot (i \hat
+z \times u') \, dV$ and the overlap with weight $w(r) P(x)$ is $\int_{|x| < a} w(|x|) P(x) \, \bar u
+\cdot u' \, dV$. Then:
+1. for $U, V$ of class $C^1$ on $[0, a]$, not both the zero function, with
+   $\beta = \int_0^a \rho (2UV + V^2) r^2 \, dr / \int_0^a \rho (U^2 + l(l+1) V^2) r^2 \, dr$, the
+   Coriolis elements of the spheroidal fields of $Y_m$ and $Y_{m'}$ ($|m|, |m'| \le l$) vanish for
+   $m \ne m'$ and equal $m \beta$ times the kinetic norm (the overlap with weight $\rho$) for
+   $m = m'$; the same holds for the toroidal fields of a nonzero $W$ of class $C^1$ on $[0, a]$
+   with $\beta = 1/(l(l+1))$; to first order in the rotation rate $\Omega$ this gives
+   $\omega_m = \omega_0 + m \beta \Omega$ (equally spaced);
+2. for an axisymmetric degree-2 (ellipticity) perturbation $q(r) P_2(\cos\theta)$, with $q$
+   continuous on $[0, a]$ and $P_2(\cos\theta) = (3x_3^2/|x|^2 - 1)/2$, and any $U, V$ of class
+   $C^1$ on $[0, a]$, there are $A, C \in \mathbb{C}$ such that the overlaps with weight
+   $q(r) P_2(\cos\theta)$ of the spheroidal fields of $Y_m$ and $Y_{m'}$ vanish for $m \ne m'$ and
+   equal $(A + C m^2)$ times the unweighted norm $\int_{|x| < a} |u|^2 \, dV$ for $m = m'$, even in
+   $m$, so without rotation $\pm m$ stay degenerate.
 
 Sources:
 - G. Backus and F. Gilbert, The rotational splitting of the free oscillations of the Earth,

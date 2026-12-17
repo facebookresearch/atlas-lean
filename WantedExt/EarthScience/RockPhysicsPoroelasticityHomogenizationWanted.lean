@@ -134,19 +134,44 @@ private def IsWeakElastoSolution (Ω : Set (Fin 3 → ℝ)) (T : ℝ) (ρ : (Fin
           f t x i * φ t x i)) = 0)
 
 /-- **Backus long-wavelength elastic homogenization.**
-For $1$-periodic bounded measurable $\lambda$, $\mu$, $\rho$ with
-$\mu \ge \mu_{\ast} > 0$, $\lambda + 2\mu/3 \ge \kappa_{\ast} > 0$ and
-$\rho \ge \rho_{\ast} > 0$:
-1. the Backus constants form a transversely isotropic positive definite
-   stiffness (its Voigt matrix is positive definite);
-2. on a bounded open $\Omega$ over $(0, T)$, with the same body force $f \in L^2$,
-   weak solutions $u^\varepsilon$ of the clamped, zero-data layered problem with
-   coefficients $\lambda(x_3/\varepsilon)$, $\mu(x_3/\varepsilon)$,
-   $\rho(x_3/\varepsilon)$ converge to the homogenized solution $u^0$: strongly in
-   $L^2(\Omega \times (0, T))$ and with weakly converging gradients;
-3. normal-incidence long waves have $\bar\rho v^2 \in \{C_{33}, C_{44}\}$ (the
-   acoustic tensor for direction $x_3$ is $\operatorname{diag}(C_{44}, C_{44}, C_{33})$),
-   and $C_{66} \ge C_{44}$ with equality iff $\mu$ is almost everywhere constant.
+Let $\lambda, \mu, \rho$ be $1$-periodic bounded measurable functions on $\mathbb{R}$ with $\mu \ge
+\mu_{\ast}$, $\lambda + 2\mu/3 \ge \kappa_{\ast}$ and $\rho \ge \rho_{\ast}$ for constants
+$\mu_{\ast}, \kappa_{\ast}, \rho_{\ast} > 0$, and write $\langle g \rangle = \int_0^1 g(\zeta) \,
+d\zeta$. The Backus constants are $C_{33} = \langle 1/(\lambda + 2\mu) \rangle^{-1}$, $C_{13} =
+\langle \lambda/(\lambda + 2\mu) \rangle C_{33}$, $C_{44} = \langle 1/\mu \rangle^{-1}$, $C_{66} =
+\langle \mu \rangle$, $C_{11} = \langle 4\mu(\lambda + \mu)/(\lambda + 2\mu) \rangle + \langle
+\lambda/(\lambda + 2\mu) \rangle^2 C_{33}$ and $C_{12} = C_{11} - 2C_{66}$. Their transversely
+isotropic Voigt matrix (symmetry axis $x_3$) is the symmetric $6 \times 6$ matrix $V$ with
+upper-left $3 \times 3$ block having rows $(C_{11}, C_{12}, C_{13})$, $(C_{12}, C_{11}, C_{13})$ and
+$(C_{13}, C_{13}, C_{33})$, lower-right block $\operatorname{diag}(C_{44}, C_{44}, C_{66})$ and zero
+off-diagonal blocks. The effective stiffness is $C^{\mathrm{eff}}_{ijkl} = V_{IJ}$, where $I$ and
+$J$ are the Voigt indices of $(i, j)$ and $(k, l)$, numbering $11, 22, 33, 23, 13, 12$ (and their
+transposes) as $1, \dots, 6$. The isotropic stiffness with Lamé constants $\lambda, \mu$ is
+$\lambda\delta_{ij}\delta_{kl} + \mu(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})$. Given a
+bounded open $\Omega \subseteq \mathbb{R}^3$, $T > 0$, a density $\rho(x)$, a stiffness
+$C_{ijkl}(x)$ and a body force $f(t, x)$, a weak solution of the clamped, zero-data problem $\rho
+u_{tt} - \partial_j(C_{ijkl} \partial_l u_k) = f_i$ on $\Omega \times (0, T)$ is a triple $(u, Du,
+u_t)$ of fields on $\mathbb{R} \times \mathbb{R}^3$ (vector, matrix and vector valued) that vanish
+for $x \notin \Omega$, have components in $L^2((0, T) \times \mathbb{R}^3)$, and satisfy, for every
+vector field $\varphi(t, x)$ with compactly supported $C^1$ components: $\int_0^T \int u_k \,
+\partial_l \varphi_k = -\int_0^T \int Du_{kl} \, \varphi_k$ for all $k, l$; if $\varphi = 0$ for $t
+\ge T$, then $\int_0^T \int u_k \, \partial_t \varphi_k = -\int_0^T \int (u_t)_k \, \varphi_k$ for
+all $k$ (this encodes $u(0) = 0$); and if moreover $\varphi = 0$ for $x \notin \Omega$, then
+$\int_0^T \int \sum_i \bigl(-\rho (u_t)_i \, \partial_t \varphi_i + \sum_{j,k,l} C_{ijkl} Du_{kl} \,
+\partial_j \varphi_i - f_i \varphi_i\bigr) = 0$ (this encodes $u_t(0) = 0$). Then:
+1. the Voigt matrix $V$ of the Backus constants is positive definite;
+2. for every bounded open $\Omega$, $T > 0$ and body force $f$ with components in $L^2((0, T) \times
+   \mathbb{R}^3)$, if for each $\varepsilon > 0$ the triple $(u^\varepsilon, Du^\varepsilon,
+   u^\varepsilon_t)$ is a weak solution with density $\rho(x_3/\varepsilon)$ and the isotropic
+   stiffness with Lamé constants $\lambda(x_3/\varepsilon)$, $\mu(x_3/\varepsilon)$, and $(u^0,
+   Du^0, u^0_t)$ is a weak solution with constant density $\langle\rho\rangle$ and constant
+   stiffness $C^{\mathrm{eff}}$, both with the same $f$, then $\int_0^T \int |u^\varepsilon - u^0|^2
+   \to 0$ as $\varepsilon \to 0^+$, and $\int_0^T \int Du^\varepsilon_{il} \, g \to \int_0^T \int
+   Du^0_{il} \, g$ for all $i, l$ and every continuous compactly supported $g(t, x)$;
+3. normal-incidence long waves have $\langle\rho\rangle v^2 \in \{C_{33}, C_{44}\}$: the acoustic
+   tensor $(C^{\mathrm{eff}}_{i3m3})_{i,m}$ for direction $x_3$ is
+   $\operatorname{diag}(C_{44}, C_{44}, C_{33})$; and $C_{66} \ge C_{44}$, with equality iff $\mu$
+   is almost everywhere constant on $[0, 1]$.
 
 Sources:
 - G. E. Backus, Long-wave elastic anisotropy produced by horizontal layering, *Journal of
@@ -211,29 +236,24 @@ private def gassmannKsat (Kdry K0 Kfl φ : ℝ) : ℝ :=
 
 /-- **Gassmann's poroelastic fluid-substitution theorem.**
 For $0 < K_{\mathrm{dry}} < K_0$, $0 < K_{\mathrm{fl}} \le K_0$, $\phi \in (0, 1)$,
-$\mu_{\mathrm{dry}} > 0$ and densities $\rho_0, \rho_{\mathrm{fl}} > 0$, let
-$\alpha = 1 - K_{\mathrm{dry}}/K_0$, $1/M = \phi/K_{\mathrm{fl}} + (\alpha - \phi)/K_0$ and
-$\rho_{\mathrm{sat}} = (1 - \phi)\rho_0 + \phi\rho_{\mathrm{fl}}$:
-in the linear poroelastic (Biot–Willis) constitutive law
-$\sigma = K_{\mathrm{dry}} \varepsilon - \alpha p$, $\zeta = \alpha \varepsilon + p/M$,
-undrained loading ($\zeta = 0$) gives the bulk modulus
-$K_{\mathrm{sat}} = K_{\mathrm{dry}} + \alpha^2 M
-= K_{\mathrm{dry}} + (1 - K_{\mathrm{dry}}/K_0)^2/\Delta$ with
-$\Delta = \phi/K_{\mathrm{fl}} + (1 - \phi)/K_0 - K_{\mathrm{dry}}/K_0^2$; the
-equivalent form
-$K_{\mathrm{sat}}/(K_0 - K_{\mathrm{sat}})
-= K_{\mathrm{dry}}/(K_0 - K_{\mathrm{dry}}) + K_{\mathrm{fl}}/(\phi(K_0 - K_{\mathrm{fl}}))$
-holds when $K_{\mathrm{fl}} \ne K_0$; $K_{\mathrm{dry}} \le K_{\mathrm{sat}} \le K_0$ and
-$M > 0$; and the low-frequency speeds
-$V_P = \sqrt{(K_{\mathrm{sat}} + 4\mu_{\mathrm{dry}}/3)/\rho_{\mathrm{sat}}}$ and
-$V_S = \sqrt{\mu_{\mathrm{dry}}/\rho_{\mathrm{sat}}}$ are positive, with
-$\rho_{\mathrm{sat}} V_P^2 = K_{\mathrm{sat}} + 4\mu_{\mathrm{dry}}/3$.
+$\mu_{\mathrm{dry}} > 0$ and densities $\rho_0, \rho_{\mathrm{fl}} > 0$, let $\alpha = 1 -
+K_{\mathrm{dry}}/K_0$, $1/M = \phi/K_{\mathrm{fl}} + (\alpha - \phi)/K_0$ and $\rho_{\mathrm{sat}} =
+(1 - \phi)\rho_0 + \phi\rho_{\mathrm{fl}}$: in the linear poroelastic (Biot–Willis) constitutive law
+$\sigma = K_{\mathrm{dry}} \varepsilon - \alpha p$, $\zeta = \alpha \varepsilon + p/M$, undrained
+loading ($\zeta = 0$) gives the bulk modulus $K_{\mathrm{sat}} = K_{\mathrm{dry}} + \alpha^2 M =
+K_{\mathrm{dry}} + (1 - K_{\mathrm{dry}}/K_0)^2/\Delta$ with $\Delta = \phi/K_{\mathrm{fl}} + (1 -
+\phi)/K_0 - K_{\mathrm{dry}}/K_0^2$; the equivalent form $K_{\mathrm{sat}}/(K_0 - K_{\mathrm{sat}})
+= K_{\mathrm{dry}}/(K_0 - K_{\mathrm{dry}}) + K_{\mathrm{fl}}/(\phi(K_0 - K_{\mathrm{fl}}))$ holds
+when $K_{\mathrm{fl}} \ne K_0$; $K_{\mathrm{dry}} \le K_{\mathrm{sat}} \le K_0$ and $M > 0$; and the
+low-frequency speeds $V_P = \sqrt{(K_{\mathrm{sat}} + 4\mu_{\mathrm{dry}}/3)/\rho_{\mathrm{sat}}}$
+and $V_S = \sqrt{\mu_{\mathrm{dry}}/\rho_{\mathrm{sat}}}$ are positive, with $\rho_{\mathrm{sat}}
+V_P^2 = K_{\mathrm{sat}} + 4\mu_{\mathrm{dry}}/3$.
 
 Sources:
 - F. Gassmann, Über die Elastizität poröser Medien, *Vierteljahrsschrift der Naturforschenden
-  Gesellschaft in Zürich* 96 (1951), pp. 1–23, credited for the formulas for $K_{\mathrm{sat}}$ and
-  $\mu_{\mathrm{sat}}$, as presented in G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics
-  Handbook*, 2nd ed., Cambridge University Press (2009),
+  Gesellschaft in Zürich* 96 (1951), pp. 1–23, credited for the formula for $K_{\mathrm{sat}}$, as
+  presented in G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge
+  University Press (2009),
   [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753), §6.3, pp. 273–282
   (not read; unverified).
 - G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University
@@ -264,16 +284,31 @@ private def biotDet (H C M ρ ρf m b ω : ℝ) (k2 : ℂ) : ℂ :=
     ((C : ℂ) * k2 - (ρf * ω ^ 2 : ℝ)) ^ 2
 
 /-- **Biot poroelastic waves and the slow P-wave.**
-Let $A$ be the symmetric matrix with rows $(H, C)$ and $(C, M)$, and $B$ the one
-with rows $(\rho, \rho_f)$ and $(\rho_f, m)$, both positive definite:
-1. ($\eta = 0$) a shear plane wave exists iff $v^2 = \mu/(\rho - \rho_f^2/m)$; a
-   compressional one iff $v^2$ solves
-   $(\rho m - \rho_f^2) v^4 - (Hm + M\rho - 2C\rho_f) v^2 + (HM - C^2) = 0$; the two
-   roots are real and positive, $v_{\mathrm{fast}}^2 \ge v_{\mathrm{slow}}^2 > 0$, and
-   they are distinct unless $A = cB$ for a scalar $c$;
-2. ($\eta > 0$) the dispersion relation has exactly two roots $k^2(\omega)$; as
-   $\omega \to 0^+$ the fast one has $\omega^2/k^2 \to H/\rho$ and the slow one has
-   $k^2/(i\omega) \to 1/D$ with $D = (\kappa/\eta)(HM - C^2)/H > 0$ (diffusion).
+Let $\phi \in (0, 1)$ be the porosity, $\rho_s, \rho_f > 0$ the solid and fluid densities,
+$T \ge 1$ the tortuosity, $\eta \ge 0$ the fluid viscosity, $\kappa > 0$ the permeability,
+$\mu > 0$ the shear modulus, and $K_{\mathrm{dry}}, \alpha, M \in \mathbb{R}$. Let
+$\rho = (1 - \phi)\rho_s + \phi\rho_f$, $m = T\rho_f/\phi$,
+$H = K_{\mathrm{dry}} + \alpha^2 M + 4\mu/3$ and $C = \alpha M$. Let $A$ be the symmetric matrix
+with rows $(H, C)$ and $(C, M)$, and $B$ the one with rows $(\rho, \rho_f)$ and $(\rho_f, m)$, and
+assume that both are positive definite. A plane wave has real wavenumber $k \ne 0$, real frequency
+$\omega \ne 0$ and amplitude vector $U = (U_0, U_1) \ne 0$ (solid displacement, and fluid
+displacement relative to the solid).
+1. ($\eta = 0$) A shear plane wave, that is, a solution of
+   $\mu k^2 U_0 = \omega^2(\rho U_0 + \rho_f U_1)$ and $0 = \omega^2(\rho_f U_0 + m U_1)$, exists
+   iff $(\omega/k)^2 = \mu/(\rho - \rho_f^2/m)$; a compressional one, that is, a solution of
+   $k^2 A U = \omega^2 B U$, exists iff $v = \omega/k$ solves
+   $(\rho m - \rho_f^2) v^4 - (Hm + M\rho - 2C\rho_f) v^2 + (HM - C^2) = 0$; there are
+   $v_{\mathrm{fast}} \ge v_{\mathrm{slow}} > 0$ such that the roots $x$ of
+   $(\rho m - \rho_f^2) x^2 - (Hm + M\rho - 2C\rho_f) x + (HM - C^2) = 0$ are exactly
+   $v_{\mathrm{fast}}^2$ and $v_{\mathrm{slow}}^2$, and $v_{\mathrm{fast}} = v_{\mathrm{slow}}$ iff
+   $A = cB$ for a scalar $c$;
+2. ($\eta > 0$) let $b = \eta/\kappa$; for a compressional plane wave $e^{i(kx - \omega t)}$ the
+   dispersion relation is
+   $(Hk^2 - \rho\omega^2)(Mk^2 - m\omega^2 - i\omega b) - (Ck^2 - \rho_f\omega^2)^2 = 0$, viewed as
+   an equation for $k^2 \in \mathbb{C}$. There are $k^2_{\mathrm{fast}}(\omega)$ and
+   $k^2_{\mathrm{slow}}(\omega)$ such that for every $\omega > 0$ the roots are exactly these two;
+   as $\omega \to 0^+$, $\omega^2/k^2_{\mathrm{fast}} \to H/\rho$ and
+   $k^2_{\mathrm{slow}}/(i\omega) \to 1/D$ with $D = (\kappa/\eta)(HM - C^2)/H > 0$ (diffusion).
 
 Sources:
 - M. A. Biot, Theory of propagation of elastic waves in a fluid-saturated porous solid.
@@ -362,20 +397,40 @@ private def GradDecays (u : (Fin 3 → ℝ) → Fin 3 → ℝ) : Prop :=
   ∀ ε > 0, ∃ R, ∀ x, R < eucNorm x → ∀ k l, |pd (fun y => u y k) l x| < ε
 
 /-- **Eshelby's ellipsoidal inclusion theorem.**
-For an isotropic solid ($\mu > 0$, $3\lambda + 2\mu > 0$, $\nu = \lambda/(2(\lambda + \mu))$):
-1. there is a constant Eshelby tensor $S$, depending only on $\nu$ and the
-   ratios $a_1 : a_2 : a_3$, such that every solution with uniform eigenstrain
-   $\varepsilon^{\ast} \chi_\Omega$ and decaying gradient has uniform interior
-   strain $S : \varepsilon^{\ast}$ and uniform interior stress
-   $C : (S - I) : \varepsilon^{\ast}$;
-2. for a sphere
-   $S_{ijkl} = \frac{5\nu - 1}{15(1 - \nu)} \delta_{ij} \delta_{kl}
-   + \frac{4 - 5\nu}{15(1 - \nu)} (\delta_{ik} \delta_{jl} + \delta_{il} \delta_{jk})$;
-3. for an isotropic inhomogeneity $C^\ast$ under remote strain
-   $\varepsilon^\infty$, if the map
-   $\varepsilon \mapsto \varepsilon + S : C^{-1} : (C^\ast - C) : \varepsilon$ is injective
-   on symmetric matrices, the interior strain is uniform and is the solution of
-   $\varepsilon + S : C^{-1} : (C^\ast - C) : \varepsilon = \varepsilon^\infty$.
+For Lamé constants $\lambda, \mu$ let $C_{ijkl} = \lambda\delta_{ij}\delta_{kl} +
+\mu(\delta_{ik}\delta_{jl} + \delta_{il}\delta_{jk})$ be the isotropic stiffness, write $(A :
+e)_{ij} = \sum_{k,l} A_{ijkl} e_{kl}$, and let $C^{-1} : \sigma = \sigma/(2\mu) - \lambda
+\operatorname{tr}(\sigma) I/(2\mu(3\lambda + 2\mu))$ be the isotropic compliance. For semi-axes $a =
+(a_1, a_2, a_3)$ with $a_i > 0$, let $\Omega = \{x \in \mathbb{R}^3 : \sum_i x_i^2/a_i^2 < 1\}$ be
+the open ellipsoid. Given constant stiffness tensors $C^{\mathrm{in}}, C^{\mathrm{out}}$ and an
+eigenstrain field $e(x)$, a weak inclusion solution is a Lipschitz map $u : \mathbb{R}^3 \to
+\mathbb{R}^3$ (so $\partial u$ exists almost everywhere) with $\int_{\mathbb{R}^3} \sum_{i,j,k,l}
+C_{ijkl}(x)(\partial_l u_k - e_{kl}(x)) \, \partial_j \varphi_i \, dx = 0$ for every vector field
+$\varphi$ with compactly supported $C^1$ components, where $C(x) = C^{\mathrm{in}}$ for $x \in
+\Omega$ and $C(x) = C^{\mathrm{out}}$ otherwise. The gradient of $u$ decays when $\sup_{|x| > R}
+\max_{k,l} |\partial_l u_k(x)| \to 0$ as $R \to \infty$, and the strain of $u$ is
+$\varepsilon_{ij}(u) = (\partial_j u_i + \partial_i u_j)/2$. There is a function $S(\nu, a)$ with
+values in 4-index tensors, unchanged when $a$ is replaced by $t a$ for any $t > 0$, such that for
+every isotropic solid ($\mu > 0$, $3\lambda + 2\mu > 0$, $\nu = \lambda/(2(\lambda + \mu))$) and all
+semi-axes $a_i > 0$, with $S = S(\nu, a)$:
+1. every weak inclusion solution $u$ with $C^{\mathrm{in}} = C^{\mathrm{out}} = C$, eigenstrain
+   $e = \varepsilon^{\ast} \chi_\Omega$ for a symmetric matrix $\varepsilon^{\ast}$, and decaying
+   gradient has, at every $x \in \Omega$ where $u$ is differentiable, strain
+   $\varepsilon(u)(x) = S : \varepsilon^{\ast}$ and stress
+   $C : (\varepsilon(u)(x) - \varepsilon^{\ast}) = C : (S - I) : \varepsilon^{\ast}$, with $I$ the
+   identity tensor;
+2. for a sphere ($a_1 = a_2 = a_3$)
+   $S_{ijkl} = \frac{5\nu - 1}{15(1 - \nu)} \delta_{ij} \delta_{kl} +
+   \frac{4 - 5\nu}{15(1 - \nu)} (\delta_{ik} \delta_{jl} + \delta_{il} \delta_{jk})$;
+3. for an isotropic inhomogeneity $C^\ast$ with Lamé constants $\lambda^\ast, \mu^\ast$ satisfying
+   $\mu^\ast > 0$ and $3\lambda^\ast + 2\mu^\ast > 0$, and a symmetric remote strain
+   $\varepsilon^\infty$: if the map $\varepsilon \mapsto \varepsilon + S : C^{-1} : (C^\ast - C) :
+   \varepsilon$ is injective on symmetric matrices, $x \mapsto u(x) + \varepsilon^\infty x$ is a
+   weak inclusion solution with $C^{\mathrm{in}} = C^\ast$, $C^{\mathrm{out}} = C$ and $e = 0$, and
+   $u$ has decaying gradient, then there is a matrix $\varepsilon$ with $\varepsilon + S : C^{-1} :
+   (C^\ast - C) : \varepsilon = \varepsilon^\infty$ such that the interior strain
+   $\varepsilon^\infty + \varepsilon(u)(x)$ equals $\varepsilon$ at every $x \in \Omega$ where $u$
+   is differentiable.
 
 Sources:
 - J. D. Eshelby, The determination of the elastic field of an ellipsoidal inclusion, and related
