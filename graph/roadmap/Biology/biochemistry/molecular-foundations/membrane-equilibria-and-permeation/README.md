@@ -17,3 +17,6 @@ Equilibrium and transport across semipermeable membranes: osmotic pressure, the 
 - [Goldman current at nonzero voltage](goldman-current-at-nonzero-voltage.md)
 - [Donnan product rule and salt transfer between equal volumes](donnan-product-rule-and-salt-transfer.md)
 - [Donnan membrane potential between equal volumes](donnan-equal-volume-membrane-potential.md)
+- [Factored total current for potassium, sodium, and chloride](ghk-factored-total-current.md)
+- [Unique reversal potential for potassium, sodium, and chloride](ghk-unique-reversal-potential.md)
+- [Bi-ionic reversal potential for two monovalent cations](ghk-bi-ionic-cation-potential.md)
