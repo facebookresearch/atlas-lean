@@ -250,7 +250,7 @@ private lemma potential_le {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ) (y : Fin
 
 private lemma integrable_exp_potential {n m : ℕ} (X : Matrix (Fin n) (Fin m) ℝ)
     (y : Fin n → ℝ) {σe2 : ℝ} (hσ : 0 < σe2) (q : Fin m → Measure ℝ) (j : Fin m)
-    {ν : Measure ℝ} [IsFiniteMeasure ν] {g : ℝ → ℝ} (hg : Integrable g ν) :
+    {ν : Measure ℝ} {g : ℝ → ℝ} (hg : Integrable g ν) :
     Integrable (fun b => Real.exp (potential X y σe2 q j b) * g b) ν := by
   obtain ⟨C, hC⟩ := potential_le X y hσ q j
   refine Integrable.mono' (hg.norm.const_mul (Real.exp C))

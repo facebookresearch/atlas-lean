@@ -24,13 +24,13 @@ $$
 
 ## Depends on
 
-- [Hestenes electromagnetic bivector and Lorentz invariants](electromagnetic-bivector-and-lorentz-invariants.md)
+- [Hestenes electromagnetic bivector](electromagnetic-bivector-and-lorentz-invariants.md)
 - [Vector derivative and multivector differential identities](../geometric-algebra-and-calculus/vector-derivative-and-multivector-differential-identities.md)
 - [Maxwell's equations in a homogeneous linear medium](../../../../Physics/waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
 
 ## Proof depends on
 
-- [Hestenes electromagnetic bivector and Lorentz invariants](electromagnetic-bivector-and-lorentz-invariants.md)
+- [Observer split, tensor components and Lorentz invariants of the Faraday bivector](faraday-bivector-split-and-invariants.md)
 - [Vector derivative and multivector differential identities](../geometric-algebra-and-calculus/vector-derivative-and-multivector-differential-identities.md)
 - [Maxwell's equations in a homogeneous linear medium](../../../../Physics/waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md)
 

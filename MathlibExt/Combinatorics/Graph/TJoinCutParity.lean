@@ -151,7 +151,7 @@ theorem tJoin_cut_parity_and_existence [Finite E] (T : Finset V) :
       ∀ C : M.underlying.ConnectedComponent, Even (T ∩ C.supp.toFinset).card) := by
   let _ := Fintype.ofFinite E
   have parity {J : Multiset E} (hJ : IsTJoin M T J) :=
-    (tJoin_mem_dominant M T (hJ ▸ even_card_oddDegreeVertices (multisetGraph M J)) J hJ).1
+    (tJoin_mem_dominant M T J hJ).1
   refine ⟨fun J hJ S hS ↦ ⟨parity hJ S hS, (parity hJ S hS).pos⟩,
     ⟨?_, join_of_even_components M T⟩⟩
   rintro ⟨J, hJ⟩ C

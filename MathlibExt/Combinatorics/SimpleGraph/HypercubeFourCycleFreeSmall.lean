@@ -447,17 +447,26 @@ private theorem card_facet_directions {G : SimpleGraph (Vertex 6)} [DecidableRel
   · rw [erase_eq_of_notMem h]
     exact ⟨by omega, h₂⟩
 
+/-- Weighted degree count for a four-cycle-free `G ≤ Q_n` with decidable adjacency: if
+`c * d + g d = d.choose 3 + k` for every `d ≤ n`, then `c` times the number of edges plus the sum
+of `g` of the number of edge directions over the even vertices equals the number of three-faces
+claimed by the even vertices plus `k` times the number of even vertices. -/
+private theorem mul_ncard_add_sum_eq {G : SimpleGraph (Vertex n)} [DecidableRel G.Adj]
+    (hle : G ≤ hypercubeGraph n) (hfree : (cycleGraph 4).Free G) (c k : ℕ) (g : ℕ → ℕ)
+    (hg : ∀ d ≤ n, c * d + g d = d.choose 3 + k) :
+    c * G.edgeSet.ncard + ∑ x ∈ evenVertices n, g (directions G x).card =
+      (covered G (evenVertices n) univ).card + (evenVertices n).card * k := by
+  have h := sum_congr (s₁ := evenVertices n) rfl fun x _ => hg _ (directions_card_le G x)
+  simpa only [sum_add_distrib, ← mul_sum, sum_const, smul_eq_mul, sum_directions_eq_ncard hle,
+    ← card_covered_univ hfree] using h
+
 private theorem upperFive {G : SimpleGraph (Vertex 5)}
     (hle : G ≤ hypercubeGraph 5) (hfree : (cycleGraph 4).Free G) : G.edgeSet.ncard ≤ 56 := by
   classical
-  have hsum : (∑ x ∈ evenVertices 5, (directions G x).card.choose 3) ≤ 40 := by
-    rw [← card_covered_univ hfree]
-    exact (card_le_card (covered_subset _ _)).trans_eq (by decide +kernel)
-  have ht : ∀ d : Fin 6, 3 * d.val ≤ d.val.choose 3 + 8 := by decide +kernel
-  have h := sum_le_sum (s := evenVertices 5) (fun x _ =>
-    ht ⟨(directions G x).card, Nat.lt_succ_of_le (directions_card_le G x)⟩)
-  simp only [sum_add_distrib, ← mul_sum, sum_const, smul_eq_mul,
-    sum_directions_eq_ncard hle] at h
+  have hused : (covered G (evenVertices 5) univ).card ≤ 40 :=
+    (card_le_card (covered_subset _ _)).trans_eq (by decide +kernel)
+  have h := mul_ncard_add_sum_eq hle hfree 3 8 (fun d => d.choose 3 + 8 - 3 * d)
+    (by decide +kernel)
   have hc : (evenVertices 5).card = 16 := by decide +kernel
   omega
 
@@ -498,31 +507,22 @@ private theorem upperSix {G : SimpleGraph (Vertex 6)}
   have hcard : (faces 6 3).card = 160 := by decide +kernel
   have heven : (evenVertices 6).card = 32 := by decide +kernel
   have hused : used.card ≤ 160 := (card_le_card hsub).trans_eq hcard
-  have ht : ∀ d : Fin 7, 6 * d.val + slack d.val = d.val.choose 3 + 20 := by decide +kernel
-  have hbalance : 6 * G.edgeSet.ncard + gap = used.card + 640 := by
-    have h := sum_congr (s₁ := evenVertices 6) rfl (fun x _ =>
-      ht ⟨(directions G x).card, Nat.lt_succ_of_le (directions_card_le G x)⟩)
-    simpa only [sum_add_distrib, ← mul_sum, sum_const, smul_eq_mul,
-      sum_directions_eq_ncard hle, ← card_covered_univ hfree, heven] using h
+  have hbalance : 6 * G.edgeSet.ncard + gap = used.card + (evenVertices 6).card * 20 :=
+    mul_ncard_add_sum_eq hle hfree 6 20 slack (by decide +kernel)
   by_contra hbig
   have hgap : gap ≤ 2 := by omega
-  have hmiss : missed.card ≤ 2 := by
-    change (faces 6 3 \ used).card ≤ 2
+  have hmissed : missed.card = 160 - used.card := by
+    change (faces 6 3 \ used).card = 160 - used.card
     rw [card_sdiff_of_subset hsub, hcard]
-    omega
+  have hmiss : missed.card ≤ 2 := by omega
   have hdegree (x : Vertex 6) (hx : x ∈ evenVertices 6) :
-      4 ≤ (directions G x).card ∧ (directions G x).card ≤ 5 := by
+      4 ≤ (directions G x).card ∧ (directions G x).card ≤ 5 ∧ slack (directions G x).card = 0 := by
     have hsmall : slack (directions G x).card ≤ gap :=
       single_le_sum (f := fun y : Vertex 6 => slack (directions G y).card)
         (s := evenVertices 6) (fun _ _ => Nat.zero_le _) hx
-    have hd : ∀ d : Fin 7, slack d.val ≤ 2 → 4 ≤ d.val ∧ d.val ≤ 5 := by decide +kernel
-    exact hd ⟨_, Nat.lt_succ_of_le (directions_card_le G x)⟩ (hsmall.trans hgap)
-  have hgapZero : gap = 0 := by
-    apply sum_eq_zero
-    intro x hx
-    have hd := hdegree x hx
-    have hor : (directions G x).card = 4 ∨ (directions G x).card = 5 := by omega
-    rcases hor with h | h <;> rw [h] <;> decide
+    have hd : ∀ d ≤ 6, slack d ≤ 2 → 4 ≤ d ∧ d ≤ 5 ∧ slack d = 0 := by decide +kernel
+    exact hd _ (directions_card_le G x) (hsmall.trans hgap)
+  have hgapZero : gap = 0 := sum_eq_zero fun x hx => (hdegree x hx).2.2
   -- The local count is 16 modulo three, so the deficit from 40 is a multiple of three.
   have hFacetFull (j : Fin 6) (b : Bool) : missed.filter (inFacet j b) = ∅ := by
     let localUsed := covered G (facetVertices j b) (univ.erase j)
@@ -530,13 +530,13 @@ private theorem upperSix {G : SimpleGraph (Vertex 6)}
       rw [show localUsed = _ from covered_facet (G := G) j b]
       exact filter_subset_filter _ hsub
     let d (x : Vertex 6) := (directions G x ∩ univ.erase j).card
-    have hmod : ∀ a : Fin 6, 3 ≤ a.val → a.val.choose 3 = 3 * (a.val.choose 3 / 3) + 1 := by
+    have hmod : ∀ a ≤ 5, 3 ≤ a → a.choose 3 = 3 * (a.choose 3 / 3) + 1 := by
       decide +kernel
     have hpoint (x : Vertex 6) (hx : x ∈ facetVertices j b) :
         (d x).choose 3 = 3 * ((d x).choose 3 / 3) + 1 := by
       have h := hdegree x (mem_filter.mp hx).1
-      have hh : 3 ≤ d x ∧ d x ≤ 5 := card_facet_directions j h.1 h.2
-      exact hmod ⟨d x, Nat.lt_succ_of_le hh.2⟩ hh.1
+      have hh : 3 ≤ d x ∧ d x ≤ 5 := card_facet_directions j h.1 h.2.1
+      exact hmod _ hh.2 hh.1
     have hv : facetVertices j b ⊆ evenVertices 6 := by
       intro x hx
       exact (mem_filter.mp hx).1
@@ -560,8 +560,6 @@ private theorem upperSix {G : SimpleGraph (Vertex 6)}
     omega
   have hnone : missed = ∅ := missed_eq_empty_of_facets (by decide : 3 < 6) used hFacetFull
   have hz : missed.card = 0 := by rw [hnone, card_empty]
-  change (faces 6 3 \ used).card = 0 at hz
-  rw [card_sdiff_of_subset hsub, hcard] at hz
   omega
 
 -- Orient each missing edge from its even endpoint; the other direction determines a square.
@@ -642,6 +640,14 @@ private theorem upperTwoToFour {G : SimpleGraph (Vertex n)}
   classical
   rw [← card_missingIncidences hle]
   exact squares_le_missingIncidences hfree
+
+/-- A four-cycle-free `G ≤ Q_n` has at most `m` edges if `Q_n` has `F` coordinate squares and `E`
+even vertices, and every `e` with `F ≤ (E * n - e) * (n - 1)` satisfies `e ≤ m`. -/
+private theorem ncard_le_of_card_faces {G : SimpleGraph (Vertex n)}
+    (hle : G ≤ hypercubeGraph n) (hfree : (cycleGraph 4).Free G) (F E : ℕ) {m : ℕ}
+    (hF : (faces n 2).card = F) (hE : (evenVertices n).card = E)
+    (hm : ∀ e, F ≤ (E * n - e) * (n - 1) → e ≤ m) : G.edgeSet.ncard ≤ m :=
+  hm _ (hF ▸ hE ▸ upperTwoToFour hle hfree)
 
 -- Bit i of the index encodes coordinate i. Character u of the spin string is the spin at u.
 -- Data: q6_odd_square_132.json in Minamo Minamoto's c4free-hypercube repository at
@@ -749,36 +755,24 @@ private theorem valueTwo : hypercubeTuranNumber 2 (cycleGraph 4) = 3 := by
   apply witness_attains ![4, 5] 15 3 (by decide +kernel)
   · apply witness_free
     decide +kernel
-  · intro G hle hf
-    have h := upperTwoToFour hle hf
-    rw [show (faces 2 2).card = 1 by decide +kernel,
-      show (evenVertices 2).card = 2 by decide +kernel] at h
-    change 1 ≤ (4 - G.edgeSet.ncard) * 1 at h
-    omega
+  · exact fun _ hle hf => ncard_le_of_card_faces (n := 2) hle hf 1 2 (by decide +kernel)
+      (by decide +kernel) fun _ he => by omega
 
 private theorem valueThree : hypercubeTuranNumber 3 (cycleGraph 4) = 9 := by
   classical
   apply witness_attains ![3, 4, 5] 7 9 (by decide +kernel)
   · apply witness_free
     decide +kernel
-  · intro G hle hf
-    have h := upperTwoToFour hle hf
-    rw [show (faces 3 2).card = 6 by decide +kernel,
-      show (evenVertices 3).card = 4 by decide +kernel] at h
-    change 6 ≤ (12 - G.edgeSet.ncard) * 2 at h
-    omega
+  · exact fun _ hle hf => ncard_le_of_card_faces (n := 3) hle hf 6 4 (by decide +kernel)
+      (by decide +kernel) fun _ he => by omega
 
 private theorem valueFour : hypercubeTuranNumber 4 (cycleGraph 4) = 24 := by
   classical
   apply witness_attains ![1, 2, 4, 5] 8 24 (by decide +kernel)
   · apply witness_free
     decide +kernel
-  · intro G hle hf
-    have h := upperTwoToFour hle hf
-    rw [show (faces 4 2).card = 24 by decide +kernel,
-      show (evenVertices 4).card = 8 by decide +kernel] at h
-    change 24 ≤ (32 - G.edgeSet.ncard) * 3 at h
-    omega
+  · exact fun _ hle hf => ncard_le_of_card_faces (n := 4) hle hf 24 8 (by decide +kernel)
+      (by decide +kernel) fun _ he => by omega
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 800000 in

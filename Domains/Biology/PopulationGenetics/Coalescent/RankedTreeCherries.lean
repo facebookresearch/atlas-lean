@@ -173,7 +173,7 @@ theorem randomJoining_coincidence (m : ℕ) :
     ext p
     simp only [s, Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq]
     exact (RankedHistory.fMatrix_eq_fMatrix_iff p.1 p.2).trans
-      (RankedHistory.rankedTreeShape_eq_iff p.1 p.2).symm
+      ⟨fun h => Quotient.sound h, fun h => Quotient.exact h⟩
   rw [← hs, ← MeasureTheory.sum_measure_singleton]
   have hpair (p : RankedHistory (m + 1) × RankedHistory (m + 1)) :
       ((randomJoining (m + 1)).prod (randomJoining (m + 1))) {p} =

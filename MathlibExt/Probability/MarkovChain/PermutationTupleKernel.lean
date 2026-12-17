@@ -187,20 +187,17 @@ theorem totalVariationDist_toMeasure_eq_tvDist {S : Type*} [Fintype S] [Measurab
     |(p.toMeasure s.1).toReal - (q.toMeasure s.1).toReal|
   have hzero : ∑ x, d x = 0 := by
     simp only [d, Finset.sum_sub_distrib, sum_mass, sub_self]
-  have hpos : (∑ x, max (d x) 0) = D := by
-    have hx (x : S) : max (d x) 0 = (|d x| + d x) / 2 := by
-      rcases le_total 0 (d x) with h | h
-      · rw [max_eq_left h, abs_of_nonneg h]; linarith
-      · rw [max_eq_right h, abs_of_nonpos h]; linarith
-    simp_rw [hx]
-    rw [← Finset.sum_div, Finset.sum_add_distrib, hzero, add_zero]
-  have hneg : (∑ x, max (-d x) 0) = D := by
-    have hx (x : S) : max (-d x) 0 = (|d x| - d x) / 2 := by
-      rcases le_total 0 (d x) with h | h
-      · rw [max_eq_right (neg_nonpos.mpr h), abs_of_nonneg h, sub_self, zero_div]
-      · rw [max_eq_left (neg_nonneg.mpr h), abs_of_nonpos h]; linarith
-    simp_rw [hx]
-    rw [← Finset.sum_div, Finset.sum_sub_distrib, hzero, sub_zero]
+  -- The positive and negative parts of `d` add up to `|d|` and cancel in total, so each has
+  -- total mass `D`.
+  have habs : ∑ x, max (d x) 0 + ∑ x, max (-d x) 0 = ∑ x, |d x| := by
+    rw [← Finset.sum_add_distrib]
+    simp_rw [max_zero_add_max_neg_zero_eq_abs_self]
+  have hdiff : ∑ x, max (d x) 0 - ∑ x, max (-d x) 0 = 0 := by
+    rw [← Finset.sum_sub_distrib]
+    simp_rw [max_zero_sub_max_neg_zero_eq_self]
+    exact hzero
+  have hpos : (∑ x, max (d x) 0) = D := by simp only [D]; linarith
+  have hneg : (∑ x, max (-d x) 0) = D := by simp only [D]; linarith
   have hvalue (s : {s : Set S // MeasurableSet s}) :
       value s = |∑ x, if x ∈ s.1 then d x else 0| := by
     unfold value

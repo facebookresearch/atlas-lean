@@ -217,6 +217,15 @@ private theorem exp_prod_eq {t : ℝ} {r : ℝ} :
   push_cast [Complex.ofReal_cos]
   ring
 
+/-- For `0 < r < 1` and `‖z‖ ≤ 1`, `z - r⁻¹ ≠ 0`, since `r⁻¹` lies outside the closed unit
+disc. -/
+private theorem sub_ofReal_inv_ne_zero {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) {z : ℂ}
+    (hz : ‖z‖ ≤ 1) : z - (r : ℂ)⁻¹ ≠ 0 := by
+  intro h
+  rw [sub_eq_zero.mp h, norm_inv, Complex.norm_of_nonneg hr0.le] at hz
+  have hrinv : (1 : ℝ) < r⁻¹ := (one_lt_inv₀ hr0).mpr hr1
+  linarith
+
 private theorem fatou_kernel_identity {r t : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     (Complex.exp ((t : ℂ) * Complex.I)) *
       ((Complex.exp ((t : ℂ) * Complex.I) - (r : ℂ)) ^ (-2 : ℤ)
@@ -232,13 +241,8 @@ private theorem fatou_kernel_identity {r t : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     have h1 : ‖Complex.exp ((t : ℂ) * Complex.I)‖ = ‖(r : ℂ)‖ := by rw [heq]
     rw [hnorm, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr0] at h1
     linarith
-  have hurinv : Complex.exp ((t : ℂ) * Complex.I) - (r : ℂ)⁻¹ ≠ 0 := by
-    intro h
-    have heq : Complex.exp ((t : ℂ) * Complex.I) = (r : ℂ)⁻¹ := sub_eq_zero.mp h
-    have h1 : ‖Complex.exp ((t : ℂ) * Complex.I)‖ = ‖(r : ℂ)⁻¹‖ := by rw [heq]
-    rw [hnorm, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr0] at h1
-    have hrinv : (1 : ℝ) < r⁻¹ := (one_lt_inv₀ hr0).mpr hr1
-    linarith
+  have hurinv : Complex.exp ((t : ℂ) * Complex.I) - (r : ℂ)⁻¹ ≠ 0 :=
+    sub_ofReal_inv_ne_zero hr0 hr1 hnorm.le
   rw [zpow_neg, zpow_ofNat, zpow_neg, zpow_ofNat]
   have hrat := rat_ident hr0' hur hurinv hu
   rw [hrat, exp_sub_inv, exp_prod_eq, ← Complex.ofReal_sin]
@@ -290,35 +294,19 @@ private theorem circleIntegral_reflected_pole_eq_zero
     (hGdiff : ∀ z ∈ Metric.ball (0 : ℂ) 1, DifferentiableAt ℂ G z)
     {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     (∮ z in C((0 : ℂ), 1), (z - (r : ℂ)⁻¹) ^ (-2 : ℤ) • G z) = 0 := by
-  have hrinv_gt : (1 : ℝ) < r⁻¹ := (one_lt_inv₀ hr0).mpr hr1
-  have hcnorm : ‖(r : ℂ)⁻¹‖ = r⁻¹ := by
-    rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr0]
-  have hne : ∀ z : ℂ, ‖z‖ ≤ 1 → z - (r : ℂ)⁻¹ ≠ 0 := by
-    intro z hz hcon
-    have heq : z = (r : ℂ)⁻¹ := sub_eq_zero.mp hcon
-    rw [heq, hcnorm] at hz
-    linarith
   have hsmul : (fun z : ℂ => (z - (r : ℂ)⁻¹) ^ (-2 : ℤ) • G z)
       = (fun z : ℂ => (z - (r : ℂ)⁻¹) ^ (-2 : ℤ) * G z) := by
     funext z; exact smul_eq_mul _ _
   refine circleIntegral_eq_zero_of_differentiable_on_off_countable
     (by norm_num : (0 : ℝ) ≤ 1) (s := ∅) countable_empty ?_ ?_
-  · rw [hsmul]
-    apply ContinuousOn.mul _ hGcont.continuousOn
-    apply ContinuousOn.zpow₀ (ContinuousOn.sub continuousOn_id continuousOn_const) (-2)
-    intro a ha
-    left
-    apply hne
-    have hdist : dist a 0 ≤ 1 := Metric.mem_closedBall.mp ha
-    rwa [dist_zero_right] at hdist
+  · exact ((continuousOn_id.sub continuousOn_const).zpow₀ (-2) fun z hz =>
+      Or.inl (sub_ofReal_inv_ne_zero hr0 hr1 (mem_closedBall_zero_iff.mp hz))).smul
+        hGcont.continuousOn
   · intro z hz
     have hzmem : z ∈ Metric.ball (0 : ℂ) 1 := by
       simpa using hz.1
-    have hzne : z - (r : ℂ)⁻¹ ≠ 0 := by
-      apply hne
-      have hdist : dist z 0 < 1 := Metric.mem_ball.mp hzmem
-      rw [dist_zero_right] at hdist
-      linarith
+    have hzne : z - (r : ℂ)⁻¹ ≠ 0 :=
+      sub_ofReal_inv_ne_zero hr0 hr1 (mem_ball_zero_iff.mp hzmem).le
     have hpow : DifferentiableAt ℂ (fun w : ℂ => (w - (r : ℂ)⁻¹) ^ (-2 : ℤ)) z :=
       (differentiableAt_id.sub_const _).zpow (Or.inl hzne)
     rw [hsmul]
@@ -346,47 +334,18 @@ private theorem deriv_eq_poisson_core
     exact hr1
   have hN4 := circleIntegral_sub_sq_eq_deriv_unit_disc hGcont hG hc
   have hN5 := circleIntegral_reflected_pole_eq_zero hGcont hGdiff hr0 hr1
-  have hsmul1 : (fun z : ℂ => (z - (r : ℂ)) ^ (-2 : ℤ) • G z)
-      = (fun z : ℂ => (z - (r : ℂ)) ^ (-2 : ℤ) * G z) := by
-    funext z; exact smul_eq_mul _ _
-  have hsmul2 : (fun z : ℂ => (z - (r : ℂ)⁻¹) ^ (-2 : ℤ) • G z)
-      = (fun z : ℂ => (z - (r : ℂ)⁻¹) ^ (-2 : ℤ) * G z) := by
-    funext z; exact smul_eq_mul _ _
-  have hsph1 : ∀ z : ℂ, z ∈ sphere (0 : ℂ) 1 → z - (r : ℂ) ≠ 0 := by
-    intro z hz hcon
-    have h11 : dist z 0 = 1 := Metric.mem_sphere.mp hz
-    rw [dist_zero_right] at h11
-    have heq : z = (r : ℂ) := sub_eq_zero.mp hcon
-    rw [heq, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr0] at h11
-    linarith
-  have hsph2 : ∀ z : ℂ, z ∈ sphere (0 : ℂ) 1 → z - (r : ℂ)⁻¹ ≠ 0 := by
-    intro z hz hcon
-    have h11 : dist z 0 = 1 := Metric.mem_sphere.mp hz
-    rw [dist_zero_right] at h11
-    have heq : z = (r : ℂ)⁻¹ := sub_eq_zero.mp hcon
-    have hcn : ‖(r : ℂ)⁻¹‖ = r⁻¹ := by
-      rw [norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr0]
-    rw [heq, hcn] at h11
-    have hrinv : (1 : ℝ) < r⁻¹ := (one_lt_inv₀ hr0).mpr hr1
-    linarith
-  have hF1c : ContinuousOn (fun z : ℂ => (z - (r : ℂ)) ^ (-2 : ℤ) • G z) (sphere 0 1) := by
-    rw [hsmul1]
-    apply ContinuousOn.mul _ hGcont.continuousOn
-    apply ContinuousOn.zpow₀ (ContinuousOn.sub continuousOn_id continuousOn_const) (-2)
-    intro a ha; exact Or.inl (hsph1 a ha)
-  have hF2c : ContinuousOn (fun z : ℂ => (z - (r : ℂ)⁻¹) ^ (-2 : ℤ) • G z) (sphere 0 1) := by
-    rw [hsmul2]
-    apply ContinuousOn.mul _ hGcont.continuousOn
-    apply ContinuousOn.zpow₀ (ContinuousOn.sub continuousOn_id continuousOn_const) (-2)
-    intro a ha; exact Or.inl (hsph2 a ha)
-  have hF1i : CircleIntegrable (fun z : ℂ => (z - (r : ℂ)) ^ (-2 : ℤ) • G z) 0 1 :=
-    hF1c.circleIntegrable (by norm_num : (0 : ℝ) ≤ 1)
-  have haF2c' : ContinuousOn (((r : ℂ) ^ 2)⁻¹ • (fun z : ℂ =>
-      (z - (r : ℂ)⁻¹) ^ (-2 : ℤ) • G z)) (sphere 0 1) :=
-    hF2c.const_smul _
+  have hGi : CircleIntegrable G 0 1 :=
+    hGcont.continuousOn.circleIntegrable (by norm_num : (0 : ℝ) ≤ 1)
+  have hF1i : CircleIntegrable (fun z : ℂ => (z - (r : ℂ)) ^ (-2 : ℤ) • G z) 0 1 := by
+    refine hGi.sub_zpow_smul (-2) ?_
+    rw [abs_one]
+    exact fun h => sphere_disjoint_ball.ne_of_mem h hc rfl
   have haF2i : CircleIntegrable
       (fun z : ℂ => ((r : ℂ) ^ 2)⁻¹ • ((z - (r : ℂ)⁻¹) ^ (-2 : ℤ) • G z)) 0 1 := by
-    exact haF2c'.circleIntegrable (by norm_num : (0 : ℝ) ≤ 1)
+    refine (hGi.sub_zpow_smul (-2) ?_).const_smul (a := ((r : ℂ) ^ 2)⁻¹)
+    rw [abs_one]
+    intro h
+    exact sub_ofReal_inv_ne_zero hr0 hr1 (mem_sphere_zero_iff_norm.mp h).le (sub_self _)
   have hcomb : (∮ z in C((0 : ℂ), 1),
         ((z - (r : ℂ)) ^ (-2 : ℤ) • G z
           - ((r : ℂ) ^ 2)⁻¹ • ((z - (r : ℂ)⁻¹) ^ (-2 : ℤ) • G z)))

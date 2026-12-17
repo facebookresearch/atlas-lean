@@ -306,13 +306,12 @@ private theorem mValue_sq_eq {a b p u v k : ℤ} (hp : p ≠ 0) (hv : v ≠ 0)
   ring
 
 private theorem isInSecondOrderFamily_of_shift {p r s : ℤ} (hs : s ≠ 0)
-    (hrs : Int.gcd r s = 1) (n₀ : ℤ) (hv : secondOrderBiSeq p r s (n₀ + 1) ≠ 0) :
+    (n₀ : ℤ) (hv : secondOrderBiSeq p r s (n₀ + 1) ≠ 0) :
     IsInSecondOrderFamily p
       ((secondOrderBiSeq p r s n₀ : ℚ) / secondOrderBiSeq p r s (n₀ + 1)) ((r : ℚ) / s) := by
   set u := secondOrderBiSeq p r s n₀
   set v := secondOrderBiSeq p r s (n₀ + 1)
   set x' : ℚ := (u : ℚ) / v
-  have hcop : Int.gcd u v = 1 := secondOrderBiSeq_gcd p r s hrs n₀
   have hscale : ∃ c : ℤ, c ≠ 0 ∧ u = c * x'.num ∧ v = c * x'.den := by
     have hnum_den : (u : ℚ) * x'.den = (x'.num : ℚ) * v := by
       have hvq : (v : ℚ) ≠ 0 := by exact_mod_cast hv
@@ -624,7 +623,7 @@ public theorem secondOrderGenValue_algorithm (a b p : ℤ) (hp : p ≠ 0) (hab :
             rw [eq_div_iff h2k]
             linarith
         · rw [hx_eq]
-          exact isInSecondOrderFamily_of_shift hs hrs n₀ hv
+          exact isInSecondOrderFamily_of_shift hs n₀ hv
 
 private theorem secondOrderBiSeq_zero_one_ne_zero {p : ℤ} (hp : p ≠ 0) {n : ℤ} (hn : n ≠ 0) :
     secondOrderBiSeq p 0 1 n ≠ 0 := by

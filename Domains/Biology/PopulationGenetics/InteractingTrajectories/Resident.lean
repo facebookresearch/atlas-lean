@@ -412,7 +412,9 @@ theorem envSlope_eq_of_le (ht : IsOrderedInput n t a) {k m : ℕ} (hkm : k ≤ m
       rcases (show k + 1 ≤ m + 1 by omega).lt_or_eq with h | h
       · exact h1.trans (ht.2.1 _ _ (by omega) h hm').le
       · rw [← h]; exact h1
-    rw [envSlope_succ_of_lt _ (eval_succ_lt_env (ht.2.2 _ (by omega) hm') hs'), ih (by omega)]
+    rw [show envSlope (line t a) (m + 1) s = envSlope (line t a) m s from
+      Finset.sup'_congr _ (tops_succ_of_lt _ (eval_succ_lt_env (ht.2.2 _ (by omega) hm') hs'))
+        fun _ _ => rfl, ih (by omega)]
 
 -- The right slope of the envelope at time `0` is `0`.
 theorem envSlope_zero_time (ht : IsOrderedInput n t a) : envSlope (line t a) n 0 = 0 := by

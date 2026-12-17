@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.Data.Int.GCD
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.Set.Card
 import Mathlib.Tactic.Ring.RingNF
@@ -20,33 +21,6 @@ namespace MetaMathlibExt
 
 /-! # Sylvester coin theorem for distinct odd primes
 -/
-
-private lemma res_ex (p q n : ℕ) (hcop : Nat.Coprime p q) (hq : 2 ≤ q) :
-    ∃ i, i < q ∧ (p * i) % q = n % q := by
-  have hq0 : 0 < q := by omega
-  have hinj : ∀ a b : ℕ, a < q → b < q → (p * a) % q = (p * b) % q → a = b := by
-    intro a b ha hb h
-    have hmod : p * a ≡ p * b [MOD q] := h
-    have hcan : a ≡ b [MOD q] :=
-      Nat.ModEq.cancel_left_of_coprime hcop.symm hmod
-    exact Nat.ModEq.eq_of_lt_of_lt hcan ha hb
-  have hinjOn : Set.InjOn (fun i => (p * i) % q) ↑(Finset.range q) := by
-    intro a ha b hb hab
-    rw [Finset.mem_coe, Finset.mem_range] at ha hb
-    exact hinj a b ha hb (by simpa using hab)
-  have hcard : ((Finset.range q).image (fun i => (p * i) % q)).card = q := by
-    rw [Finset.card_image_of_injOn hinjOn, Finset.card_range]
-  have heq : (Finset.range q).image (fun i => (p * i) % q) = Finset.range q := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro y hy
-      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hy
-      exact Finset.mem_range.mpr (Nat.mod_lt _ hq0)
-    · rw [hcard, Finset.card_range]
-  have hmem : n % q ∈ (Finset.range q).image (fun i => (p * i) % q) := by
-    rw [heq]
-    exact Finset.mem_range.mpr (Nat.mod_lt _ hq0)
-  obtain ⟨i, hi, hif⟩ := Finset.mem_image.mp hmem
-  exact ⟨i, Finset.mem_range.mp hi, hif⟩
 
 private lemma repr_iff (p q n : ℕ) (hq : 2 ≤ q) :
     (∃ x y : ℕ, n = p * x + q * y) ↔
@@ -74,7 +48,7 @@ private lemma repr_iff (p q n : ℕ) (hq : 2 ≤ q) :
 
 private lemma repr_large (p q n : ℕ) (hcop : Nat.Coprime p q) (hq : 2 ≤ q)
     (hN : p * q - p - q + 1 ≤ n) : ∃ x y : ℕ, n = p * x + q * y := by
-  obtain ⟨i, hiq, hmod⟩ := res_ex p q n hcop hq
+  obtain ⟨i, hiq, hmod⟩ := Nat.exists_mul_mod_eq_of_coprime n hcop (by omega)
   have hcong : p * i ≡ n [MOD q] := hmod
   have hle : p * i ≤ n := by
     by_contra hcon
@@ -118,7 +92,7 @@ private lemma not_both (p q n m : ℕ) (hcop : Nat.Coprime p q) (hp : 2 ≤ p) (
 private lemma one_of (p q n m : ℕ) (hcop : Nat.Coprime p q) (hq : 2 ≤ q)
     (hsum : n + m + p + q = p * q) :
     (∃ x y : ℕ, n = p * x + q * y) ∨ ∃ x y : ℕ, m = p * x + q * y := by
-  obtain ⟨i, hiq, hmod⟩ := res_ex p q n hcop hq
+  obtain ⟨i, hiq, hmod⟩ := Nat.exists_mul_mod_eq_of_coprime n hcop (by omega)
   have hcong : p * i ≡ n [MOD q] := hmod
   by_cases hle : p * i ≤ n
   · obtain ⟨y, hy⟩ := (Nat.modEq_iff_exists_eq_add hle).mp hcong

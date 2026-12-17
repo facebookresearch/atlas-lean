@@ -67,41 +67,55 @@ private theorem amp_geom_ne_one (d : ℕ) (hd : d ≠ 0) :
     (PowerSeries.WithPiTopology.continuous_coeff ℤ d)] at hc
   simp [PowerSeries.coeff_X_pow, hd] at hc
 
+/-- Reindexing a product of geometric series over multiples: for a nonzero natural number `s`
+and a decidable predicate `P` on natural numbers, placing
+`∑' j, X ^ ((i + 1) * j)` at each index `i` with `s ∣ i + 1` and `P ((i + 1) / s)` (and `1`
+elsewhere) has product `a` if and only if placing `∑' j, X ^ (((k + 1) * s) * j)` at each index
+`k` with `P (k + 1)` (and `1` elsewhere) does. -/
+private theorem amp_hasProd_multiples_iff (s : ℕ) (hs : s ≠ 0) (P : ℕ → Prop) [DecidablePred P]
+    (a : ℤ⟦X⟧) :
+    HasProd (fun i : ℕ ↦ if s ∣ i + 1 ∧ P ((i + 1) / s) then
+      ∑' j : ℕ, (X : ℤ⟦X⟧) ^ ((i + 1) * j) else 1) a ↔
+    HasProd (fun k : ℕ ↦ if P (k + 1) then
+      ∑' j : ℕ, (X : ℤ⟦X⟧) ^ (((k + 1) * s) * j) else 1) a := by
+  have hspos : 0 < s := Nat.pos_of_ne_zero hs
+  apply hasProd_iff_hasProd_of_ne_one_bij (fun k ↦ (k.val + 1) * s - 1)
+  · intro k l h
+    apply Subtype.ext
+    change (k.val + 1) * s - 1 = (l.val + 1) * s - 1 at h
+    rw [tsub_left_inj (by nlinarith [hspos]) (by nlinarith [hspos])] at h
+    have hab := Nat.eq_of_mul_eq_mul_right hspos h
+    omega
+  · intro x hx
+    have hp : s ∣ x + 1 ∧ P ((x + 1) / s) := by
+      by_contra h
+      exact hx (by simp [h])
+    set k := (x + 1) / s
+    have hk : x + 1 = k * s := (Nat.div_mul_cancel hp.1).symm
+    have hk0 : k ≠ 0 := by
+      rintro h0
+      simp [h0] at hk
+    have hk1 : k - 1 + 1 = k := Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hk0)
+    refine ⟨⟨k - 1, ?_⟩, ?_⟩
+    · simp only [Function.mem_mulSupport, hk1, hp.2, ite_true]
+      exact amp_geom_ne_one (k * s) (mul_ne_zero hk0 hs)
+    · change (k - 1 + 1) * s - 1 = x
+      rw [hk1]
+      omega
+  · intro x
+    have hP : P (x.val + 1) := by
+      by_contra h
+      exact x.property (by simp [h])
+    have hidx : (x.val + 1) * s - 1 + 1 = (x.val + 1) * s := by
+      have : 0 < (x.val + 1) * s := Nat.mul_pos (by omega) hspos
+      omega
+    simp [hidx, hs, hP]
+
 private theorem amp_hasProd_even_counts : HasProd
     (fun i : ℕ ↦ ∑' j : ℕ, (X : ℤ⟦X⟧) ^ (((i + 1) * 2) * j))
     (PowerSeries.mk fun n ↦ ((Nat.Partition.restricted n Even).card : ℤ)) := by
-  let f : ℕ → ℤ⟦X⟧ := fun i ↦
-    if Even (i + 1) then ∑' j : ℕ, X ^ ((i + 1) * j) else 1
-  let g : ℕ → ℤ⟦X⟧ := fun i ↦
-    ∑' j : ℕ, X ^ (((i + 1) * 2) * j)
-  apply (hasProd_iff_hasProd_of_ne_one_bij (f := f) (g := g)
-    (fun i ↦ 2 * (i.val + 1) - 1) (by
-      intro a b h
-      apply Subtype.ext
-      change 2 * (a.val + 1) - 1 = 2 * (b.val + 1) - 1 at h
-      omega) (by
-      intro x hx
-      have hev : Even (x + 1) := by
-        contrapose! hx
-        simp [f, hx]
-      obtain ⟨k, hk⟩ := hev.two_dvd
-      have hk0 : k ≠ 0 := by omega
-      have hgne : g (k - 1) ≠ 1 := by
-        simpa [g, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hk0)] using
-          amp_geom_ne_one (k * 2) (by omega)
-      refine ⟨⟨k - 1, hgne⟩, ?_⟩
-      change 2 * ((k - 1) + 1) - 1 = x
-      omega) (by
-      intro x
-      have hx : 2 * (x.val + 1) - 1 + 1 = 2 * (x.val + 1) := by omega
-      simp only [f, g]
-      rw [ite_eq_left (by rw [hx]; exact even_two_mul _)]
-      simp_rw [hx]
-      apply tsum_congr
-      intro j
-      congr 1
-      ring)).mp
-  simpa [f] using Nat.Partition.hasProd_powerSeriesMk_card_restricted ℤ Even
+  simpa using (amp_hasProd_multiples_iff 2 two_ne_zero (fun _ ↦ True) _).mp
+    (by simpa [even_iff_two_dvd] using Nat.Partition.hasProd_powerSeriesMk_card_restricted ℤ Even)
 
 private theorem amp_lhs_factor (s i : ℕ) (hs : Odd s) (hi : i ≠ 0) :
     (1 + ∑' j : ℕ, (if Even (j + 1) ∨ s ≤ j + 1 then (1 : ℤ) else 0) •
@@ -215,59 +229,11 @@ private theorem amp_hasProd_odd_multiples (s : ℕ) (hs : Odd s) : HasProd
       ∑' j : ℕ, (X : ℤ⟦X⟧) ^ ((i + 1) * j) else 1)
     (PowerSeries.expand s (by obtain ⟨a, ha⟩ := hs; omega)
       (PowerSeries.mk fun n ↦ ((Nat.Partition.restricted n (¬Even ·)).card : ℤ))) := by
-  classical
   have hs0 : s ≠ 0 := by
     obtain ⟨a, ha⟩ := hs
     omega
-  have hspos : 0 < s := Nat.pos_of_ne_zero hs0
-  let f : ℕ → ℤ⟦X⟧ := fun i ↦ if s ∣ i + 1 ∧ Odd ((i + 1) / s) then
-    ∑' j : ℕ, X ^ ((i + 1) * j) else 1
-  let g : ℕ → ℤ⟦X⟧ := fun i ↦ if ¬Even (i + 1) then
-    ∑' j : ℕ, X ^ (((i + 1) * s) * j) else 1
-  apply (hasProd_iff_hasProd_of_ne_one_bij (f := f) (g := g)
-    (fun i ↦ (i.val + 1) * s - 1) (by
-      intro a b h
-      apply Subtype.ext
-      change (a.val + 1) * s - 1 = (b.val + 1) * s - 1 at h
-      rw [tsub_left_inj (by nlinarith [hspos]) (by nlinarith [hspos])] at h
-      have hab := Nat.eq_of_mul_eq_mul_right hspos h
-      omega) (by
-      intro x hx
-      have hp : s ∣ x + 1 ∧ Odd ((x + 1) / s) := by
-        by_contra h
-        exact hx (by simp [f, h])
-      let k := (x + 1) / s
-      have hkodd : Odd k := hp.2
-      have hk : x + 1 = k * s := (Nat.div_mul_cancel hp.1).symm
-      have hk0 : k ≠ 0 := by
-        obtain ⟨a, ha⟩ := hkodd
-        omega
-      have hgne : g (k - 1) ≠ 1 := by
-        simp only [g, Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hk0)]
-        rw [ite_eq_left (Nat.not_even_iff_odd.mpr hkodd)]
-        exact amp_geom_ne_one (k * s) (mul_ne_zero hk0 hs0)
-      refine ⟨⟨k - 1, hgne⟩, ?_⟩
-      change ((k - 1) + 1) * s - 1 = x
-      rw [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hk0)]
-      omega) (by
-      intro x
-      have hodd : ¬Even (x.val + 1) := by
-        intro he
-        apply x.property
-        simp [g, he]
-      have hprod : 0 < (x.val + 1) * s := Nat.mul_pos (by omega) hspos
-      have hidx : (x.val + 1) * s - 1 + 1 = (x.val + 1) * s := by omega
-      simp only [f, g]
-      rw [ite_eq_left (by
-        rw [hidx]
-        constructor
-        · exact dvd_mul_left s (x.val + 1)
-        · simpa [hs0] using Nat.not_even_iff_odd.mp hodd)]
-      rw [ite_eq_left hodd]
-      apply tsum_congr
-      intro j
-      rw [hidx])).mpr
-  simpa [g] using amp_hasProd_scaled_odds s hs0
+  refine (amp_hasProd_multiples_iff s hs0 Odd _).mpr ?_
+  simpa only [Nat.not_even_iff_odd] using amp_hasProd_scaled_odds s hs0
 
 private theorem amp_oddMultiple_iff_mod (s m : ℕ) (hs : Odd s) :
     (s ∣ m ∧ Odd (m / s)) ↔ m % (2 * s) = s := by

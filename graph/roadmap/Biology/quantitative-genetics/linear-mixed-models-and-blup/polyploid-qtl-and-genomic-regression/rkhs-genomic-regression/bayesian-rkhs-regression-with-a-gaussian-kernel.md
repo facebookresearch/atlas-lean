@@ -20,7 +20,7 @@ with bandwidth $h > 0$ controlling how fast genetic covariance decays with avera
 
 ## Remarks
 
-**The source's version.** Example 5: "if *h* is too large, the off-diagonal values of the kernel matrix will approach zero, leading to a random effect that is confounded with the error term" and "one possibility is to set *h* to values $h=1/M\times\{1/5,1,5\}$, where *M* is the median squared Euclidean distance between lines (computed using off-diagonals only)". The source states these without the assumption above.
+**The source's version.** Example 5: when *h* is too large, the kernel matrix's off-diagonal entries tend to zero, so that the random effect becomes indistinguishable from the error term; *h* may be set, for instance, to $h=1/M\times\{1/5,1,5\}$, with *M* the median, over pairs of lines, of their squared Euclidean distance (using only the off-diagonal entries). The source states these without the assumption above.
 
 ## Expansion
 

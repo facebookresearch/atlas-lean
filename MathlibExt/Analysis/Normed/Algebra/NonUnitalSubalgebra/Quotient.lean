@@ -63,6 +63,7 @@ theorem mkCL_apply (x : A) : mkCL S x = Submodule.Quotient.mk x := rfl
 /-- **Norm bound for a nonunital quotient class.** Let `𝕜` be a normed field, `A` a nonunital normed
 ring with a compatible normed `𝕜`-vector-space structure, and `S ⊆ A` a nonunital `𝕜`-subalgebra.
 For every `a ∈ A`, the quotient seminorm satisfies `‖[a]‖ ≤ ‖a‖`. -/
+@[deprecated "Use `Submodule.Quotient.norm_mk_le`." (since := "2026-12-15")]
 theorem norm_mk_le (x : A) :
     ‖(Submodule.Quotient.mk x : S.Quotient)‖ ≤ ‖x‖ :=
   Submodule.Quotient.norm_mk_le (quotientSubmodule S) x
@@ -82,12 +83,12 @@ theorem norm_mul_le [S.IsTwoSided] (x y : S.Quotient) :
       Submodule.Quotient.norm_mk_lt (S := quotientSubmodule S) y hε₂
   simp only [dist, abs_sub_lt_iff] at h
   specialize h ‖a‖ ‖b‖
-    ⟨by linarith, by linarith [norm_mk_le S a]⟩
-    ⟨by linarith, by linarith [norm_mk_le S b]⟩
+    ⟨by linarith, by linarith [Submodule.Quotient.norm_mk_le (quotientSubmodule S) a]⟩
+    ⟨by linarith, by linarith [Submodule.Quotient.norm_mk_le (quotientSubmodule S) b]⟩
   calc
     ‖(Submodule.Quotient.mk a : S.Quotient) * Submodule.Quotient.mk b‖ =
         ‖(Submodule.Quotient.mk (a * b) : S.Quotient)‖ := by rw [mk_mul]
-    _ ≤ ‖a * b‖ := norm_mk_le S _
+    _ ≤ ‖a * b‖ := Submodule.Quotient.norm_mk_le (quotientSubmodule S) _
     _ ≤ ‖a‖ * ‖b‖ := _root_.norm_mul_le _ _
     _ ≤ ‖(Submodule.Quotient.mk a : S.Quotient)‖ *
         ‖(Submodule.Quotient.mk b : S.Quotient)‖ + ε :=

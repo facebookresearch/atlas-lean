@@ -259,7 +259,7 @@ private theorem sum_inv_pos [Nonempty ι] {β : ι → ℝ} (hβ : ∀ i, 0 < β
     0 < ∑ j, (β j)⁻¹ :=
   Finset.sum_pos (fun j _ => inv_pos.mpr (hβ j)) Finset.univ_nonempty
 
-theorem saddleMigration_mem [Nonempty ι] {β : ι → ℝ} (hβ : ∀ i, 0 < β i) :
+theorem saddleMigration_mem {β : ι → ℝ} (hβ : ∀ i, 0 < β i) :
     saddleMigration β ∈ migrationRateMatrices := by
   refine ⟨fun i j hij => ?_, fun i => ?_, ?_⟩
   · simp only [saddleMigration, hij, ↓reduceIte]

@@ -186,21 +186,12 @@ public theorem transmissionIdentities
         + δ 2 * genotypeFrequency Z 1 2) := by
     by_cases hH : genotypeFrequency Z 1 0 + genotypeFrequency Z 1 1
         + genotypeFrequency Z 1 2 = 0
-    · have h10 : genotypeFrequency Z 1 0 = 0 := by
-        have h1 := hZij_nonneg 1 0
-        have h2 := hZij_nonneg 1 1
-        have h3 := hZij_nonneg 1 2
-        linarith
-      have h11 : genotypeFrequency Z 1 1 = 0 := by
-        have h1 := hZij_nonneg 1 0
-        have h2 := hZij_nonneg 1 1
-        have h3 := hZij_nonneg 1 2
-        linarith
-      have h12 : genotypeFrequency Z 1 2 = 0 := by
-        have h1 := hZij_nonneg 1 0
-        have h2 := hZij_nonneg 1 1
-        have h3 := hZij_nonneg 1 2
-        linarith
+    · have h1 := hZij_nonneg 1 0
+      have h2 := hZij_nonneg 1 1
+      have h3 := hZij_nonneg 1 2
+      have h10 : genotypeFrequency Z 1 0 = 0 := by linarith
+      have h11 : genotypeFrequency Z 1 1 = 0 := by linarith
+      have h12 : genotypeFrequency Z 1 2 = 0 := by linarith
       rw [h10, h11, h12]
       simp
     · exact div_mul_cancel₀ _ hH
@@ -275,19 +266,10 @@ public theorem transmissionIdentities
         ≠ alleleFreqSnd (parentalGametes Z) true →
         c < 1 / 2 ∧ linkageDiseq (parentalGametes Z) ≠ 0 ∧ 0 < δ 1 := by
       intro hne
-      rw [hpRD] at hne
-      have hprod : 4 * δ 1 * (1 / 2 - c) * linkageDiseq (parentalGametes Z) ≠ 0 := by
-        intro h0
-        exact hne (by rw [h0, add_zero])
-      have hA : 4 * δ 1 * (1 / 2 - c) ≠ 0 := fun h => hprod (by rw [h, zero_mul])
-      have hB : linkageDiseq (parentalGametes Z) ≠ 0 :=
-        fun h => hprod (by rw [h, mul_zero])
-      have hδ1 : δ 1 ≠ 0 := fun h => hA (by rw [h]; ring)
-      have hc' : (1 : ℝ) / 2 - c ≠ 0 := fun h => hA (by rw [h]; ring)
-      refine ⟨?_, hB, ?_⟩
-      · have h2 : c ≠ 1 / 2 := fun h => hc' (by rw [h]; ring)
-        exact lt_of_le_of_ne hc_le_half h2
-      · exact lt_of_le_of_ne (hδ_nonneg 1) (Ne.symm hδ1)
+      obtain ⟨hc, hZne, hδ1⟩ := hforces hne
+      -- `Zcis - Ztr = 2 D`, so `Zcis ≠ Ztr` gives `D ≠ 0`.
+      refine ⟨hc, fun hD0 => hZne ?_, hδ1⟩
+      rw [← sub_eq_zero, hD, hD0, mul_zero]
     exact ⟨hcis, htr, hD, hpRD, hforcesD⟩
   exact ⟨hsplit, hpa', hpR δ, hforces, hinvar, hdom, hru⟩
 

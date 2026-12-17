@@ -56,7 +56,8 @@ open scoped Pointwise
 /-! ### Nominal deterministic collapse (`OrbitFiniteDA`) for `NRA ∩ co-NRA` over `(𝔽₂^(ℕ), +, 0)` -/
 
 /-- **Orbit-finite deterministic automata for $\mathrm{NRA} \cap \mathrm{coNRA}$ over
-$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** If a data language $L$ over `vecF2Structure` and its
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.**
+If a data language $L$ over `vecF2Structure` and its
 complement are both NRA-recognizable (`IsNRARecognizable`), then $L$ is accepted by an orbit-finite
 deterministic nominal automaton (`OrbitFiniteDA VecF2Aut VecF2 S Q`). -/
 theorem exists_orbitFiniteDA_of_nra_and_coNra_vecF2.{u} {S : Type u}
@@ -1390,8 +1391,9 @@ theorem linearTermDRA_of_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
 /-! ### Orbit-finite Nerode characterization and
 `LinearTermDRA = LinearTermNRA ∩ co-LinearTermNRA` -/
 
-/-- **Myhill–Nerode characterization of `LinearTermDRA` over
-$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** For a finite label set $S$ and an equivariant data language
+/-- **Myhill–Nerode characterization of `LinearTermDRA` over $(\mathbb{F}_2^{(\mathbb{N})}, +,
+0)$.**
+For a finite label set $S$ and an equivariant data language
 $L$ over `vecF2Structure`, $L$ is recognized by a deterministic `LinearTermRA` if and only if its
 Myhill–Nerode quotient is orbit-finite under $\mathrm{Aut}(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$. -/
 theorem linearTermDRA_iff_orbitFinite_nerodeClass_vecF2 {S : Type*} [Finite S]
@@ -1433,7 +1435,8 @@ theorem IsLinearTermDRARecognizable.compl {S : Type*} [Finite S] {L : Language (
     ((orbitFinite_iff_exists_hasAtMostOrbits fun _ => Set.smul_set_univ).mpr ⟨M, hMc⟩)
 
 /-- **$\mathrm{LinearTermDRA} = \mathrm{LinearTermNRA} \cap \mathrm{coLinearTermNRA}$ over
-$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** For a finite label set $S$, a data language $L$ over
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.**
+For a finite label set $S$, a data language $L$ over
 `vecF2Structure` is recognized by a deterministic `LinearTermRA` if and only if $L$ and its
 complement are both recognized by `LinearTermRA`s with a positive number of registers and finitely
 many control states. -/
@@ -1446,7 +1449,8 @@ theorem linearTermDRA_iff_linearTermNra_and_coNra_vecF2 {S : Type*} [Finite S]
   exact linearTermDRA_of_orbitFinite_nerodeClass_vecF2 hEqv hOF
 
 /-- **$\mathrm{NRA} \cap \mathrm{coNRA} \subseteq \mathrm{LinearTermDRA}$ over
-$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.** For a finite label set $S$, if a data language $L$ over
+$(\mathbb{F}_2^{(\mathbb{N})}, +, 0)$.**
+For a finite label set $S$, if a data language $L$ over
 `vecF2Structure` and its complement are both NRA-recognizable (`IsNRARecognizable`), then $L$ and
 its complement are both recognized by deterministic `LinearTermRA`s. The deterministic automaton may
 store $r_j + x$ in a register, whereas a `RegisterAutomaton` stores only input letters. -/
