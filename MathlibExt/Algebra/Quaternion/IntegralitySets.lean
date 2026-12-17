@@ -37,11 +37,10 @@ $n \in \{0, 1, 2, \dots, N - 1\}$.
 
 The source takes $a, b \in \mathbb{Q}^\times$; the definition makes sense for all $a, b$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, §2, p. 3 of the author's version with the corrections
-of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "Let
-$N = 2 \cdot 3 \cdot 5 \cdot 7 \cdot 11 = 2310$. Let $T_{a,b}$ be the set of rational numbers of
-the form $s + s' + n$ where $s, s' \in S_{a,b}$ and $n \in \{0, 1, 2, \ldots, N - 1\}$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (§2, p. 3)][poonen2009characterizing], which fixes $N = 2310$, the product of the primes up
+to $11$, and defines $T_{a,b}$ as the set of all sums $s + s' + n$ with $s, s' \in S_{a,b}$ and
+$n$ an integer between $0$ and $N - 1$. -/
 def integralitySet (a b : ℚ) : Set ℚ :=
   {t | ∃ s ∈ QuaternionAlgebra.reducedTraceSet ℚ a b,
     ∃ s' ∈ QuaternionAlgebra.reducedTraceSet ℚ a b, ∃ n ∈ Finset.range 2310, t = s + s' + n}
@@ -54,11 +53,9 @@ The proof: for $a \le 0$ write $-a = m/n$ with $m, n \in \mathbb{N}$, $n \ge 1$;
 four-square theorem (`Nat.sum_four_squares`) writes $mn = k_1^2 + k_2^2 + k_3^2 + k_4^2$, and then
 $-a = \sum_i (k_i/n)^2$.
 
-Source: B. Poonen, "Characterizing integers among rational numbers with a universal-existential
-formula", Amer. J. Math. 131 (2009), 675–682, proof of Theorem 3.1, p. 4 of the author's version
-with the corrections of April 15, 2019 (<https://math.mit.edu/~poonen/papers/ae.pdf>): "The set of
-$a$ for which there exist $a_1, \ldots, a_4$ such that $a + a_1^2 + a_2^2 + a_3^2 + a_4^2 = 0$ are
-those satisfying $a \le 0$." -/
+Source: [B. Poonen, *Characterizing integers among rational numbers with a universal-existential
+formula* (proof of Theorem 3.1, p. 4)][poonen2009characterizing], which notes that
+$a + a_1^2 + a_2^2 + a_3^2 + a_4^2 = 0$ has a solution exactly for the nonpositive $a$. -/
 theorem exists_add_sq_add_sq_add_sq_add_sq_eq_zero_iff (a : ℚ) :
     (∃ a₁ a₂ a₃ a₄ : ℚ, a + a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2 + a₄ ^ 2 = 0) ↔ a ≤ 0 := by
   constructor
