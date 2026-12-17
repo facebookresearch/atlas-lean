@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Games
 public import Mathlib.Analysis.Asymptotics.SuperpolynomialDecay
 
@@ -17,6 +16,21 @@ public import Mathlib.Analysis.Asymptotics.SuperpolynomialDecay
 
 A security predicate combining CPA confidentiality and ciphertext integrity, with a one-time
 refinement.
+
+## Main definitions
+
+* `Cslib.Crypto.Framework.authenticatedEncryption`: the security predicate, with its defining
+  condition, for a family of symmetric ciphers and given classes of efficient adversaries.
+
+## Implementation notes
+
+The definition keeps the namespace `Cslib.Crypto.Framework` and the universe variables of the
+wanted module, so its full name matches the wanted statement's page. Its value is the defining
+condition itself.
+
+## References
+
+* [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*][boneh2023graduate]
 -/
 
 @[expose] public section
@@ -42,7 +56,7 @@ messages, as in the prerequisite CPA game.
 Sources: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, 2023;
 M. Bellare and C. Namprempre, *Authenticated Encryption: Relations among Notions and Analysis of
 the Generic Composition Paradigm*, ASIACRYPT 2000, LNCS 1976. -/
-def_wanted authenticatedEncryption
+def authenticatedEncryption
     (M : ℕ → Type u) (K : ℕ → Type v) (C : ℕ → Type w) [∀ n, DecidableEq (C n)]
     (S : (n : ℕ) → SymmEncScheme (M n) (K n) (C n))
     (EfficientCPA : (R : ℕ → Type r) →
@@ -59,6 +73,18 @@ def_wanted authenticatedEncryption
           EfficientCtxt R A →
           (oneTime = true → ∀ n : ℕ, (A n).QueryBounded 1) →
           Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
-            (fun n : ℕ => ctxtAdvantage (S n) (A n))))}
+            (fun n : ℕ => ctxtAdvantage (S n) (A n))))} :=
+  ⟨fun oneTime =>
+    (∀ (R : ℕ → Type r) (A : (n : ℕ) → CPAAdversary (M n) (C n) (R n)),
+        EfficientCPA R A →
+        (oneTime = true → ∀ n : ℕ, (A n).QueryBounded 0) →
+        Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
+          (fun n : ℕ => cpaAdvantage (S n) (A n))) ∧
+      (∀ (R : ℕ → Type r) (A : (n : ℕ) → CtxtForger (M n) (C n) (R n)),
+        EfficientCtxt R A →
+        (oneTime = true → ∀ n : ℕ, (A n).QueryBounded 1) →
+        Asymptotics.SuperpolynomialDecay Filter.atTop (fun n : ℕ => (n : ℝ))
+          (fun n : ℕ => ctxtAdvantage (S n) (A n))),
+    fun _ => Iff.rfl⟩
 
 end Cslib.Crypto.Framework
