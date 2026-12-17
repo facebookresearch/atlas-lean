@@ -14,7 +14,7 @@ no position of $W$ moves to $\bot$, and $W \subseteq S$.
 ## Depends on
 
 - [Maximal controlled invariant set and safety controllers on finite systems](maximal-controlled-invariant-set-and-safety-controllers-on-f.md)
-- [Trap for a player](../../../TheoryOfComputation/omega-automata-and-games/parity-games/is-trap.md)
+- [Trap for a player](../../../TheoryOfComputation/automata-and-formal-languages/infinite-games-and-reactive-synthesis/parity-games/is-trap.md)
 
 ## Sources
 

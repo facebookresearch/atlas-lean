@@ -1,0 +1,13 @@
+# Weighted and counter ω-automata (part 1 of 2)
+
+- [The average-value problem for VASS with general linear costs is undecidable](the-average-value-problem-for-vass-with-general.md)
+- [Start unique](start-unique.md)
+- [Reports unique](reports-unique.md)
+- [Exists report](exists-report.md)
+- [Starts infinite](starts-infinite.md)
+- [Reports output](reports-output.md)
+- [Value of no run](value-of-no-run.md)
+- [Summable term](summable-term.md)
+- [Finite Value nil](finite-value-nil.md)
+- [Run nonempty](run-nonempty.md)
+- [Run unique](run-unique.md)
