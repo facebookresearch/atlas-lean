@@ -37,7 +37,7 @@ The radii are extended nonnegative reals, and the factor in coordinate `j` is Ma
 ## References
 
 * [J. Lebl, *Tasty Bits of Several Complex Variables* (Definition 1.1.1, p. 13; Exercise 1.2.3,
-  p. 22; §4.4, p. 141; Lemma 4.4.7, p. 143)][lebl2026tastybits]
+  p. 22; §4.4, p. 141; Lemma 4.4.7, p. 143)][lebl2026scv]
 -/
 
 @[expose] public section
@@ -60,7 +60,7 @@ finite, $\Delta_r(w)$ is the polydisc of centre $w$ and polyradius $r$.
 
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables* (§1.1, Definition 1.1.1, p. 13;
 Exercise 1.2.3, p. 22; §4.4, the paragraph before Theorem 4.4.5, p. 141; Lemma 4.4.7,
-p. 143)][lebl2026tastybits]. -/
+p. 143)][lebl2026scv]. -/
 def IsPossiblyUnboundedPolydisc {n : ℕ} (Δ : Set (Fin n → ℂ)) : Prop :=
   ∃ (w : Fin n → ℂ) (r : Fin n → ℝ≥0∞), (∀ j, 0 < r j) ∧ Δ = univ.pi fun j => eball (w j) (r j)
 
