@@ -28,11 +28,13 @@ $f$. The following conditions are equivalent:
 ## Expansion
 
 - Define a morphism of schemes to be *dominant* if its image is dense in the target (Vakil, 2025, §7.5, p. 217).
-- Prove that a nonconstant morphism $f\colon X\to Y$ of curves over $k$ is dominant (used without proof in The Stacks Project, proof of Lemma 53.2.3, Tag 0CCK).
-- Prove that the extension $k(X)/k(Y)$ induced by a nonconstant morphism of curves over $k$ is finite (used without proof in The Stacks Project, proof of Lemma 53.12.1, Tag 0C1C).
-- Prove that a nonconstant morphism of curves over $k$ with normal target is [flat](../../../schemes-and-morphisms/flat-morphism-of-schemes.md) (The Stacks Project, Lemma 53.2.3, Tag 0CCK).
-- Prove that a flat morphism locally of finite presentation is étale at a point if and only if it is unramified at that point (Stacks, Tag 02GV).
-- Prove that if $k(X)/k(Y)$ is finite separable then $f$ is smooth on a nonempty open subscheme of $X$ (The Stacks Project, Algebra, Lemma 10.140.9, Tag 07ND).
+- Prove that a nonconstant morphism $f\colon X\to Y$ of curves over $k$ is dominant (stated without proof in The Stacks project authors, 2026, Tag 0CCK, proof of Lemma 53.2.3).
+- Prove that the extension $k(X)/k(Y)$ induced by a nonconstant morphism of curves over $k$ is finite (used without proof in The Stacks project authors, 2026, Tag 0C1C, proof of Lemma 53.12.1).
+- Prove that a nonconstant morphism of curves over $k$ with normal target is [flat](../../../schemes-and-morphisms/flat-morphism-of-schemes.md) (The Stacks project authors, 2026, Tag 0CCK).
+- Prove that a flat morphism locally of finite presentation is étale at a point if and only if it is unramified at that point (The Stacks project authors, 2026, Tag 02GV).
+- Prove that if $k(X)/k(Y)$ is finite separable then $f$ is smooth on a nonempty open subscheme of $X$ (stated without proof in The Stacks project authors, 2026, Tag 0C1C, proof of Lemma 53.12.1).
+- Prove that a smooth curve over $k$ is normal (used without proof in The Stacks project authors, 2026, Tag 0C1C, proof of Lemma 53.12.1).
+- Prove that if $f$ is smooth at the generic point of $X$, then $f$ is étale on a nonempty open subscheme of $X$ (used without proof in The Stacks project authors, 2026, Tag 0C1C, proof of Lemma 53.12.1).
 
 ## Sources
 
