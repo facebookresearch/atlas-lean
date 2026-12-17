@@ -10,5 +10,5 @@ The element being multiplied by is the image of $a$; injectivity of the localiza
 
 ## Sources
 
-- J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), v3.08 (19 July 2020), Chapter 2, “Review of norms and traces,” p. 31, for the matrix of multiplication and its determinant in a finite free ring extension. The localization statement is the pinned theorem below.
+- J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), v3.08 (19 July 2020), Chapter 2, p. 31, for the multiplication matrix (transposed relative to the column convention here) and its determinant in a finite free ring extension. The localization statement is the pinned theorem below.
 - Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Algebra.map_leftMulMatrix_localization](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Localization/NormTrace.lean#L49 "Algebra.map_leftMulMatrix_localization").

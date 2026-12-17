@@ -12,5 +12,5 @@ This is an equality of elements for the stated bases, not just an equality of th
 
 ## Sources
 
-- J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), v3.08 (19 July 2020), Chapter 2, “Discriminants,” p. 33, display before Lemma 2.23, for the matrix of pairwise product traces and its determinant in a finite free ring extension. The localization identity is the pinned theorem below.
+- J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), v3.08 (19 July 2020), Chapter 2, p. 33, display before Lemma 2.23, for the matrix of pairwise product traces and its determinant in a finite free ring extension. The localization identity is the pinned theorem below.
 - Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [Algebra.discr_localizationLocalization](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Localization/NormTrace.lean#L113 "Algebra.discr_localizationLocalization").
