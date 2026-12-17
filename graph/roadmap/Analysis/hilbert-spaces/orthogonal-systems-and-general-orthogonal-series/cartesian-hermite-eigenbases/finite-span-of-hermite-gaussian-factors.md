@@ -7,9 +7,10 @@ On $\mathbb R$ the finite complex linear combinations of $H_m(s)e^{-s^2/2}$, $m=
 - [Hermite polynomials in the oscillator convention](physicists-hermite-polynomials.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 
-## Expansion
+## Proof depends on
 
-Attach the degree-$m$ property in (8.44) and the ensuing triangular change of polynomial basis used in the span conclusion, §8.3, p. 213.
+- [Degree of the oscillator Hermite polynomials](degree-of-physicists-hermite-polynomials.md)
+- [Triangular change of basis for Hermite polynomials](triangular-hermite-polynomial-basis.md)
 
 ## Sources
 
