@@ -14,12 +14,21 @@ The groups constructed are neither bicombable nor automatic; for those classes t
 
 ## Proof depends on
 
+
 - [Triviality of finitely presented groups is undecidable](../markov-properties-of-finite-presentations/triviality-of-finite-presentations-undecidable.md)
 - [Serre's Property FA](../../../free-groups/automorphisms-of-free-groups/finite-index-subgroups-of-automorphism-groups-of/has-property-fa.md)
+- [Fibre-product subgroup associated to a finite presentation](presentation-fibre-product.md)
+- [Property Ψ for a finitely presented group](property-psi.md)
+- [Double of a group along a subgroup](group-double-along-subgroup.md)
+- [Change of free basis for a surjection with half the basis in its kernel](stabilized-nielsen-normalization.md)
 
 ## Expansion
 
-The proof combines the author's construction of combable groups as doubles $\Delta(N \times F; \hat F)$ over graphs of subgroups of products with an encoding of the fact that there is no algorithm deciding which $m$-element subsets generate a direct product of free groups, or certain hyperbolic groups; these generation problems are unsolvable by Mihailova-type fibre product constructions from recursive families of finite presentations of fixed size, each presenting the trivial group or an infinite group, whose triviality no algorithm decides (Proposition 1.1 of the source, due to Miller; Proposition 1.2 carries it over to hyperbolic groups). A group with property FA and a finitely presented group with property $\Psi$ enter the precise statement (Theorem 4.1 of the source). A good expansion links a page for this form of the triviality problem, with presentations of fixed size each presenting the trivial group or an infinite group, which is stronger than the linked statement.
+The undecidability input is Miller’s fixed-size triviality theorem, cited in the proof of Proposition 1.1: there is a computable sequence of presentations on one fixed finite generating alphabet, with the same number of relators, each presenting either the trivial group or an infinite group, for which triviality is undecidable. The general triviality theorem does not give this form. The rest of Proposition 1.1’s generation reduction requires proving that a trivial quotient gives the entire product $F\times F$, while an infinite quotient gives a fibre-product subgroup that is not finitely presentable. Proposition 1.2 transfers property $\Psi$ to the fundamental group of a compact negatively curved 2-complex by a modified Rips construction.
+
+Theorem 4.1 uses a group $A$ with property FA and a finitely presented group $B$ with property $\Psi$ that contains no copy of $A$. In the double of $(A*B)\times F$ along the graph of each homomorphism $\phi_n:F\to B$, Proposition 2.3 recovers $\ker\phi_n$ intrinsically via centralizers of maximal copies of $A$. The retraction onto $F$ then relates finite normal generation of that kernel in the double to finite presentability of the image. These steps distinguish doubles from the generating and nongenerating cases. When both images are all of $B$, Lemma 2.4 supplies the basis change; the induced automorphism must carry one graph subgroup onto the other and extend to an isomorphism of the doubles. The presentations of the doubles must be produced effectively, and a generating case serves as the fixed comparison group.
+
+The geometric step is Theorem 3.3: a graph double $\Delta(N\times F;\widehat F)$ is combable when $N$ is semihyperbolic and $F$ is combable. This applies to the choices in the proof of Theorem B. Bridson’s examples are neither bicombable nor automatic and do not settle the isomorphism problem in those classes.
 
 ## Sources
 
