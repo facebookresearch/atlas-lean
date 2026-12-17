@@ -81,25 +81,43 @@ stated in this module.
 * H. L. Smith, *Monotone Dynamical Systems: An Introduction to the Theory of Competitive and
   Cooperative Systems*, Mathematical Surveys and Monographs 41, American Mathematical Society,
   Providence, 1995, Chapter 3 (not read; unverified).
+* M. W. Hirsch and H. L. Smith, *Monotone dynamical systems*, in Handbook of Differential
+  Equations: Ordinary Differential Equations, vol. 2, Elsevier, Amsterdam, 2005, 239–357 (read in
+  the authors' preprint of 22 November 2004, whose page numbers are cited).
+* M. W. Hirsch, *On existence and uniqueness of the carrying simplex for competitive dynamical
+  systems*, arXiv:0801.2171v1, 2008.
+* J. Jiang and L. Niu, *On the validity of Zeeman's classification for three dimensional
+  competitive differential equations with linearly determined nullclines*, J. Differential
+  Equations 263 (2017), 7753–7781 (read in the authors' accepted manuscript).
+* J. Hofbauer and K. Sigmund, *Evolutionary Games and Population Dynamics*, Cambridge University
+  Press, Cambridge, 1998 (not read; unverified).
 * R. H. MacArthur, *Species packing and competitive equilibrium for many species*, Theor. Popul.
-  Biol. 1 (1970), 1–11 (not read; unverified).
-* P. Chesson, *MacArthur's consumer-resource model*, Theor. Popul. Biol. 37 (1990), 26–38
-  (not read; unverified).
+  Biol. 1 (1970), 1–11 (p. 1 read; the rest not read).
+* R. Marsland III, W. Cui and P. Mehta, *The minimum environmental perturbation principle: a new
+  perspective on niche theory*, The American Naturalist 196 (2020), 291–305.
 * R. H. MacArthur and E. O. Wilson, *An equilibrium theory of insular zoogeography*, Evolution 17
   (1963), 373–387 (not read; unverified).
 * R. H. MacArthur and E. O. Wilson, *The Theory of Island Biogeography*, Monographs in Population
   Biology 1, Princeton University Press, Princeton, 1967 (not read; unverified).
+* F. Massol, M. Dubart, V. Calcagno, K. Cazelles, C. Jacquet, S. Kéfi and D. Gravel, *Island
+  biogeography of food webs*, Advances in Ecological Research 56 (2017), 183–262.
 * S. P. Hubbell, *The Unified Neutral Theory of Biodiversity and Biogeography*, Monographs in
   Population Biology 32, Princeton University Press, Princeton, 2001 (not read; unverified).
 * R. S. Etienne, *A new sampling formula for neutral biodiversity*, Ecology Letters 8 (2005),
   253–260 (not read; unverified).
+* R. S. Etienne and H. Olff, *Confronting different models of community structure to
+  species-abundance data: a Bayesian model comparison*, Ecology Letters 8 (2005), 493–504.
+* R. S. Etienne, D. Alonso and A. J. McKane, *The zero-sum assumption in neutral biodiversity
+  theory*, J. Theor. Biol. 248 (2007), 522–536.
 * W. J. Ewens, *The sampling theory of selectively neutral alleles*, Theor. Popul. Biol. 3
   (1972), 87–112 (not read; unverified).
 * R. P. Rohr, S. Saavedra and J. Bascompte, *On the structural stability of mutualistic systems*,
   Science 345 (2014), 1253497 (not read; unverified).
 * S. Saavedra, R. P. Rohr, J. Bascompte, O. Godoy, N. J. B. Kraft and J. M. Levine, *A structural
-  approach for understanding multispecies coexistence*, Ecological Monographs 87 (2017),
-  470–486 (not read; unverified).
+  approach for understanding multispecies coexistence*, Ecological Monographs 87 (2017), 470–486
+  (read with its Appendix S3).
+* C. Song, R. P. Rohr and S. Saavedra, *A guideline to study the feasibility domain of
+  multi-trophic and changing ecological communities*, J. Theor. Biol. 450 (2018), 30–36.
 * B. S. Goh, *Global stability in many-species systems*, The American Naturalist 111 (1977),
   135–143 (not read; unverified).
 * R. Durrett and S. A. Levin, *The importance of being discrete (and spatial)*, Theor. Popul.
@@ -116,9 +134,22 @@ stated in this module.
   276, Springer, New York, 1985, Chapter VI (not read; unverified).
 * C. Bezuidenhout and G. Grimmett, *The critical contact process dies out*, Ann. Probab. 18
   (1990), 1462–1482 (not read; unverified).
+* T. M. Liggett, *T. E. Harris' contributions to interacting particle systems and percolation*,
+  Ann. Probab. 39 (2011), 407–416.
+* R. Durrett, *Crabgrass, measles, and gypsy moths: an introduction to modern probability*, Bull.
+  Amer. Math. Soc. 18 (1988), 117–143.
+* J. E. Steif and M. Warfheimer, *The critical contact process in a randomly evolving environment
+  dies out*, ALEA Lat. Am. J. Probab. Math. Stat. 4 (2008), 337–357.
+* R. Durrett, *Stochastic spatial models*, SIAM Rev. 41 (1999), 677–718.
+* D. G. Aronson and H. F. Weinberger, *Nonlinear diffusion in population genetics, combustion,
+  and nerve pulse propagation*, in Partial Differential Equations and Related Topics, Lecture
+  Notes in Mathematics, Springer, 1975, 5–49 (not read; unverified).
 * P. C. Fife and J. B. McLeod, *The approach of solutions of nonlinear diffusion equations to
   travelling front solutions*, Arch. Ration. Mech. Anal. 65 (1977), 335–361
   (not read; unverified).
+* T. Giletti, *Propagating fronts and terraces in multistable reaction-diffusion equations*,
+  Journées Équations aux Dérivées Partielles (2023), exposé VI.
+* J. Xin, *Front propagation in heterogeneous media*, SIAM Rev. 42 (2000), 161–230.
 -/
 
 @[expose] public section
@@ -139,7 +170,14 @@ $A = (a_{ij})$ be a real $n \times n$ matrix. The Lotka–Volterra system
 $\dot x_i = x_i (r_i - \sum_j a_{ij} x_j)$ has a positive equilibrium when there is a vector
 $x \in \mathbb R^n$ with $x_i > 0$ for every $i$ and $A x = r$.
 
-Source: derived here. -/
+Source: J. Hofbauer and K. Sigmund, *Evolutionary Games and Population Dynamics*, Cambridge
+University Press, Cambridge, 1998, §5.1, p. 42, and §5.2, Interior rest points, pp. 43–45
+(not read; unverified), credited for the interior rest point of the Lotka–Volterra equation. For
+the sign convention used here the notion is stated in S. Saavedra, R. P. Rohr, J. Bascompte,
+O. Godoy, N. J. B. Kraft and J. M. Levine, *A structural approach for understanding multispecies
+coexistence*, Ecological Monographs 87 (2017), 470–486, Appendix S3: an equilibrium of
+$\dot N_i = N_i f_i(N)$ is feasible when $N_i > 0$ for every $i$ (first paragraph), applied there
+to $f_i(N) = r_i - \sum_j \alpha_{ij} N_j$. -/
 def HasPositiveEquilibrium {n : ℕ} (r : Fin n → ℝ) (A : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∃ x : Fin n → ℝ, (∀ i, 0 < x i) ∧ A *ᵥ x = r
 
@@ -166,11 +204,15 @@ $(x_1(t) M_1(x(t)), \dots, x_n(t) M_n(x(t)))$:
    not $0$ satisfies $\sum_i x_i(t) \to 1$ as $t \to \infty$.
 
 Source: S. Smale, *On the differential equations of species in competition*, J. Math. Biol. 3
-(1976), 5–7 (not read; unverified), credited for the embedding of a vector field on the simplex
-in a competitive Kolmogorov system that has the simplex as an attractor. Which of clauses 1 to 5
-that work states in this form has not been checked. The description of the vector field through
-$g$ and the formulation of clause 5 through the total population $\sum_i x_i(t)$ are derived
-here. -/
+(1976), 5–7 (not read; unverified), credited for the construction, as presented in M. W. Hirsch
+and H. L. Smith, *Monotone dynamical systems*, in Handbook of Differential Equations: Ordinary
+Differential Equations, vol. 2, Elsevier, Amsterdam, 2005, 239–357, §3.5, Smale's construction,
+equations (3.6) to (3.8), pp. 60–61 of the authors' preprint of 22 November 2004. That section
+builds $M_i(x) = 1 - S(x) + \eta \, p(S(x)) g_i(x)$, with $S(x) = \sum_j x_j$, a smooth cutoff $p$
+that is $1$ near $1$ and vanishes outside $[1/2, 3/2]$, and a small constant $\eta > 0$, and shows
+clauses 1, 4 and 5, with $M = \eta g$ on the simplex. Dividing $M$ by $\eta$, which gives clause 3
+and keeps the other clauses, and clause 2 for this $M$ (with $R = 3/2$) are derived here, as is the
+description of the vector field through $g$. -/
 theorem_wanted smale_competitive_embedding {n : ℕ} (g : (Fin n → ℝ) → Fin n → ℝ)
     (hg : ContDiff ℝ ∞ g) (htan : ∀ x ∈ simplex n, ∑ i, x i * g x i = 0) :
     ∃ M : (Fin n → ℝ) → Fin n → ℝ,
@@ -207,9 +249,19 @@ $\Sigma = \{\rho(u) u : u \in \Delta^{n-1}\}$ satisfies:
 
 Source: M. W. Hirsch, *Systems of differential equations which are competitive or cooperative:
 III. Competing species*, Nonlinearity 1 (1988), 51–71 (not read; unverified), credited for the
-carrying simplex of a totally competitive system and for clauses 1 to 3. Whether that work
-states them in this form for Lotka–Volterra systems has not been checked. The description of the
-carrying simplex as the radial graph of a function on the standard simplex is derived here. -/
+carrying simplex, as presented in M. W. Hirsch and H. L. Smith, *Monotone dynamical systems*, in
+Handbook of Differential Equations: Ordinary Differential Equations, vol. 2, Elsevier, Amsterdam,
+2005, 239–357, §3.6, Theorem 3.18, pp. 61–62 of the authors' preprint of 22 November 2004: for
+$\dot x_i = x_i M_i(x)$ with $\partial M_i / \partial x_j < 0$, $M_i(0) > 0$ and $M_i(x) < 0$ for
+large $x$, there is a compact invariant set that attracts every nonzero point of the closed
+orthant, is unordered (clause 1) and is mapped homeomorphically onto the standard simplex by
+radial projection; and in M. W. Hirsch, *On existence and uniqueness of the carrying simplex for
+competitive dynamical systems*, arXiv:0801.2171v1, 2008, section Carrying simplices, p. 2, whose
+property (CS2), that every trajectory other than the origin is asymptotic to one in the carrying
+simplex, is the asymptotic phase of clause 3, with the Lotka–Volterra case in Example 10,
+pp. 9–10. The application of
+Theorem 3.18 to $M_i(x) = r_i - \sum_j a_{ij} x_j$ and the description of the carrying simplex
+as the radial graph of a function on the standard simplex are derived here. -/
 theorem_wanted hirsch_carrying_simplex {n : ℕ} (r : Fin n → ℝ) (A : Matrix (Fin n) (Fin n) ℝ)
     (hr : ∀ i, 0 < r i) (hA : ∀ i j, 0 < A i j) :
     let F : (Fin n → ℝ) → Fin n → ℝ := fun x i => x i * (r i - (A *ᵥ x) i)
@@ -236,8 +288,14 @@ and $\beta_{ji}$ have the same sign, the sign of a real number being $-1$, $0$ o
 
 Source: the notion of stability is credited to M. L. Zeeman, *Hopf bifurcations in competitive
 three-dimensional Lotka–Volterra systems*, Dynamics and Stability of Systems 8 (1993), 189–217
-(not read; unverified); its encoding by the nonvanishing of the numbers $\beta_{ij}$ and
-$\gamma_{ijk}$ is derived here. -/
+(not read; unverified), as presented, under the name nullcline stability, in J. Jiang and
+L. Niu, *On the validity of Zeeman's classification for three dimensional competitive
+differential equations with linearly determined nullclines*, J. Differential Equations 263
+(2017), 7753–7781, §2.2, Proposition 2.3 and Remark 2.2, whose systems include the
+Lotka–Volterra system as the case $f_i(r, y) = r - y$ (§1). Proposition 2.3 characterizes
+stability by the nonvanishing of the transversal signs at the axial equilibria and at the planar
+equilibria that exist. The encoding of these signs by the numbers $\beta_{ij}$, which are the
+numbers $\gamma_{ji}$ of Remark 2.2, and $\gamma_{ijk}$ is derived here. -/
 def IsZeemanStable (r : Fin 3 → ℝ) (A : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   let axial : Fin 3 → Fin 3 → ℝ := fun i j => r i * A j j - A i j * r j
   let planar : Fin 3 → Fin 3 → Fin 3 → ℝ := fun i j l =>
@@ -267,8 +325,12 @@ system with growth rates $r_{\sigma(i)}$ and matrix entries $a_{\sigma(i) \sigma
 
 Source: the classification by boundary data is credited to M. L. Zeeman, *Hopf bifurcations in
 competitive three-dimensional Lotka–Volterra systems*, Dynamics and Stability of Systems 8
-(1993), 189–217 (not read; unverified); its encoding by the sign arrays above is derived
-here. -/
+(1993), 189–217 (not read; unverified), as presented, under the name nullcline equivalence, in
+J. Jiang and L. Niu, *On the validity of Zeeman's classification for three dimensional
+competitive differential equations with linearly determined nullclines*, J. Differential
+Equations 263 (2017), 7753–7781, §2.2: two systems are nullcline equivalent when they have the
+same transversal signs at the axial equilibria and at the planar equilibria that exist, modulo a
+permutation of the indices. Its encoding by the sign arrays above is derived here. -/
 def ZeemanEquivalent (p q : (Fin 3 → ℝ) × Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   let bd : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ →
       (Fin 3 → Fin 3 → SignType) × (Fin 3 → Fin 3 → Fin 3 → SignType) := fun r A =>
@@ -321,9 +383,15 @@ Then there are $33$ such systems, numbered $0$ to $32$, such that:
 Source: M. L. Zeeman, *Hopf bifurcations in competitive three-dimensional Lotka–Volterra
 systems*, Dynamics and Stability of Systems 8 (1993), 189–217 (not read; unverified), credited
 for the $33$ stable classes, the $18$ classes without a positive equilibrium and the convergence
-in clause 5. Whether that work states these clauses in this form has not been checked. The
-encoding of the classes by boundary sign data and the numbering of the representatives, with
-the classes without a positive equilibrium first, are derived here. -/
+in clause 5, as presented in J. Jiang and L. Niu, *On the validity of Zeeman's classification for
+three dimensional competitive differential equations with linearly determined nullclines*,
+J. Differential Equations 263 (2017), 7753–7781: Theorem 2.2 and Table A.1 give the $33$ stable
+classes, numbered $1$ to $33$, every stable system lying in one of them up to a permutation of
+the indices (§2.2), and the first paragraph of §3 states that classes $1$ to $18$ have no
+positive equilibrium, every nontrivial orbit then tending to an equilibrium on the boundary of the
+carrying simplex, while classes $19$ to $33$ have one. The encoding of the classes by boundary
+sign data and the numbering of the representatives from $0$, with the classes without a positive
+equilibrium first, are derived here. -/
 theorem_wanted zeeman_stable_classes :
     let F : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ :=
       fun r A x i => x i * (r i - (A *ᵥ x) i)
@@ -348,9 +416,10 @@ theorem_wanted zeeman_stable_classes :
 with $x_i \le y_i$ for every $i$, the closed segment $\{(1 - s) x + s y : 0 \le s \le 1\}$ lies
 in $D$.
 
-Source: the notion is credited to H. L. Smith, *Monotone Dynamical Systems: An Introduction to
-the Theory of Competitive and Cooperative Systems*, Mathematical Surveys and Monographs 41,
-American Mathematical Society, Providence, 1995, Chapter 3 (not read; unverified). -/
+Source: the notion is credited to M. W. Hirsch and H. L. Smith, *Monotone dynamical systems*, in
+Handbook of Differential Equations: Ordinary Differential Equations, vol. 2, Elsevier, Amsterdam,
+2005, 239–357, §3.1, p. 50 of the authors' preprint of 22 November 2004, where a domain is
+p-convex when it contains the segment joining any two of its points $x \le y$. -/
 def IsPConvex {n : ℕ} (D : Set (Fin n → ℝ)) : Prop :=
   ∀ x ∈ D, ∀ y ∈ D, x ≤ y → segment ℝ x y ⊆ D
 
@@ -360,10 +429,12 @@ $\partial f_i / \partial x_j (x) \le 0$. Here $\partial f_i / \partial x_j (x)$ 
 coordinate of the derivative of $f$ at $x$ applied to the $j$-th standard basis vector, and the
 derivative of $f$ at a point where $f$ is not differentiable is taken to be $0$.
 
-Source: the notion of a competitive system is credited to H. L. Smith, *Monotone Dynamical
-Systems: An Introduction to the Theory of Competitive and Cooperative Systems*, Mathematical
-Surveys and Monographs 41, American Mathematical Society, Providence, 1995, Chapter 3
-(not read; unverified); the convention at points of non-differentiability is derived here. -/
+Source: the notion of a competitive system is credited to M. W. Hirsch and H. L. Smith,
+*Monotone dynamical systems*, in Handbook of Differential Equations: Ordinary Differential
+Equations, vol. 2, Elsevier, Amsterdam, 2005, 239–357, §3.3, p. 55 of the authors' preprint of
+22 November 2004, where, for the standard cone, a vector field is competitive when
+$\partial f_i / \partial x_j \le 0$ for $i \ne j$; the convention at points of
+non-differentiability is derived here. -/
 def IsCompetitiveOn {n : ℕ} (f : (Fin n → ℝ) → Fin n → ℝ) (D : Set (Fin n → ℝ)) : Prop :=
   ∀ x ∈ D, ∀ i j, i ≠ j → fderiv ℝ f x (Pi.single j 1) i ≤ 0
 
@@ -384,13 +455,20 @@ Then:
    $\omega$.
 
 Source: M. W. Hirsch, *Systems of differential equations which are competitive or cooperative I:
-limit sets*, SIAM J. Math. Anal. 13 (1982), 167–179 (not read; unverified); M. W. Hirsch,
-*Systems of differential equations that are competitive or cooperative IV: structural stability
-in three-dimensional systems*, SIAM J. Math. Anal. 21 (1990), 1225–1234 (not read; unverified);
-and H. L. Smith, *Monotone Dynamical Systems: An Introduction to the Theory of Competitive and
-Cooperative Systems*, Mathematical Surveys and Monographs 41, American Mathematical Society,
-Providence, 1995, Chapter 3 (not read; unverified). These works are credited for clauses 1 and
-2; which of them states each clause in this form has not been checked. -/
+limit sets*, SIAM J. Math. Anal. 13 (1982), 167–179 (not read; unverified), credited for clause
+1, and M. W. Hirsch, *Systems of differential equations that are competitive or cooperative IV:
+structural stability in three-dimensional systems*, SIAM J. Math. Anal. 21 (1990), 1225–1234
+(not read; unverified), credited for clause 2, both as presented in M. W. Hirsch and H. L. Smith,
+*Monotone dynamical systems*, in Handbook of Differential Equations: Ordinary Differential
+Equations, vol. 2, Elsevier, Amsterdam, 2005, 239–357, in the authors' preprint of 22 November
+2004: §3.4, Theorem 3.15, p. 57, a limit set of a competitive system contains no two points $p$,
+$q$ with $p_i < q_i$ for every $i$; §3.8, Theorem 3.23, pp. 63–64, a compact limit set of a
+competitive vector field in a p-convex domain of $\mathbb R^3$ that contains no equilibrium is a
+periodic orbit. That section takes Theorem 3.23 from H. L. Smith, *Monotone Dynamical Systems: An
+Introduction to the Theory of Competitive and Cooperative Systems*, Mathematical Surveys and
+Monographs 41, American Mathematical Society, Providence, 1995, Chapter 3, section Three
+Dimensional Systems, pp. 40–48 (not read; unverified). The formulation of clause 2 through a
+periodic solution whose range is the omega limit set is derived here. -/
 theorem_wanted competitive_poincare_bendixson_three_dim (f : (Fin 3 → ℝ) → Fin 3 → ℝ)
     (D : Set (Fin 3 → ℝ)) (hD : IsOpen D) (hpc : IsPConvex D) (hf : ContDiffOn ℝ 1 f D)
     (hcomp : IsCompetitiveOn f D) (x : ℝ → Fin 3 → ℝ) (hx : ∀ t, 0 ≤ t → HasDerivAt x (f (x t)) t)
@@ -423,11 +501,18 @@ and consider the Lotka–Volterra system $\dot x_i = e_i x_i g_i(x)$. Then:
    $t \to \infty$.
 
 Source: R. H. MacArthur, *Species packing and competitive equilibrium for many species*, Theor.
-Popul. Biol. 1 (1970), 1–11 (not read; unverified), and P. Chesson, *MacArthur's
-consumer-resource model*, Theor. Popul. Biol. 37 (1990), 26–38 (not read; unverified), credited
-for the quadratic form $Q$ and the principle that the dynamics minimize it. Which clauses these
-works state in this form has not been checked. The statement for arbitrary real parameters and
-the Karush–Kuhn–Tucker form of clause 2 are derived here. -/
+Popul. Biol. 1 (1970), 1–11, §I, p. 1 (p. 1 read; the rest not read), credited for the principle
+that equilibria of such competition equations minimize a quadratic expression, as presented in
+R. Marsland III, W. Cui and P. Mehta, *The minimum environmental perturbation principle: a new
+perspective on niche theory*, The American Naturalist 196 (2020), 291–305, section MacArthur's
+Minimization Principle, equations (1) to (5): the consumer–resource model, MacArthur's
+elimination of fast resources, the quadratic form $Q$ summed over all resources as MacArthur
+did, the gradient form $\dot N_i = -e_i N_i \, \partial Q / \partial N_i$ of the consumer
+dynamics, and the conditions $\partial Q / \partial N_i = 0$ for surviving and
+$\partial Q / \partial N_i \ge 0$ for absent species at a stable equilibrium. Clause 1 follows
+from that gradient form by the chain rule, with $Q$ normalized as above. The statement for
+arbitrary real parameters, the existence and uniqueness of the minimizer for positive definite
+$\alpha$, and the convergence from the open orthant in clause 2 are derived here. -/
 theorem_wanted macArthur_minimization_principle {n m : ℕ} (w K : Fin m → ℝ)
     (a : Fin n → Fin m → ℝ) (μ e : Fin n → ℝ) (he : ∀ i, 0 < e i) :
     let α : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j => ∑ k, w k * a i k * a j k
@@ -459,12 +544,16 @@ $E(0) = 0$. Then there is $S^* \in (0, P)$ such that:
    every $t \ge 0$ and $x(t) \to S^*$ as $t \to \infty$.
 
 Source: R. H. MacArthur and E. O. Wilson, *An equilibrium theory of insular zoogeography*,
-Evolution 17 (1963), 373–387 (not read; unverified), and R. H. MacArthur and E. O. Wilson,
-*The Theory of Island Biogeography*, Monographs in Population Biology 1, Princeton University
-Press, Princeton, 1967 (not read; unverified), credited for the equilibrium number of species at
-which immigration and extinction balance. Whether these works state clauses 1 to 3 in this form
-has not been checked; the formulation through the differential equation
-$\dot S = I(S) - E(S)$ is derived here. -/
+Evolution 17 (1963), 373–387 (not read; unverified), credited for the equilibrium number of
+species at which immigration and extinction balance, as presented in F. Massol, M. Dubart,
+V. Calcagno, K. Cazelles, C. Jacquet, S. Kéfi and D. Gravel, *Island biogeography of food webs*,
+Advances in Ecological Research 56 (2017), 183–262, §1.1, p. 185, through a master equation with
+colonization rates $\lambda_S$ and extinction rates $\mu_S$ and, for linear rates, the equilibrium
+of equation (3); and R. H. MacArthur and E. O. Wilson, *The Theory of Island Biogeography*,
+Monographs in Population Biology 1, Princeton University Press, Princeton, 1967, Chapter 3,
+Further explanations of the area-diversity pattern, pp. 19–67 (not read; unverified). Clauses 1
+to 3 for general curves $I$ and $E$ and the formulation through the differential equation
+$\dot S = I(S) - E(S)$ are derived here. -/
 theorem_wanted macArthur_wilson_equilibrium (P : ℝ) (hP : 0 < P) (I E : ℝ → ℝ)
     (hIc : ContinuousOn I (Set.Icc 0 P)) (hEc : ContinuousOn E (Set.Icc 0 P))
     (hI : StrictAntiOn I (Set.Icc 0 P)) (hE : StrictMonoOn E (Set.Icc 0 P)) (hIP : I P = 0)
@@ -492,10 +581,18 @@ with entries $\sum_k p_k Q_{k l}$. Then:
    $$\sum_k k\, p_k(t) = \frac{P \gamma}{\gamma + \mu} + \Bigl(\sum_k k\, p_k(0) -
    \frac{P \gamma}{\gamma + \mu}\Bigr) e^{-(\gamma + \mu) t}.$$
 
-Source: the stochastic island model is credited to R. H. MacArthur and E. O. Wilson, *The Theory
-of Island Biogeography*, Monographs in Population Biology 1, Princeton University Press,
-Princeton, 1967 (not read; unverified). Whether that work states clauses 1 to 3 has not been
-checked. -/
+Source: the stochastic island model is credited to R. H. MacArthur and E. O. Wilson, *An
+equilibrium theory of insular zoogeography*, Evolution 17 (1963), 373–387
+(not read; unverified), as presented in F. Massol, M. Dubart, V. Calcagno, K. Cazelles,
+C. Jacquet, S. Kéfi and D. Gravel, *Island biogeography of food webs*, Advances in Ecological
+Research 56 (2017), 183–262, §1.1, pp. 185–188: for the master equation (1) with rates
+$\lambda_S = c (T - S)$ and
+$\mu_S = e S$, the mean number of species solves equation (2) and has the equilibrium (3), the
+stationary law is the binomial law (11) with parameter $c / (c + e)$, and that law lies in the
+kernel of the rate matrix of equation (12), whose nonzero eigenvalues are listed there. With
+$T = P$, $c = \gamma$ and $e = \mu$ these give clause 2, the existence part of clause 1 and the
+differential equation behind clause 3; the uniqueness in clause 1 and the explicit solution in
+clause 3 are derived here. -/
 theorem_wanted island_binomial_stationary_distribution (P : ℕ) (γ μ : ℝ) (hγ : 0 < γ)
     (hμ : 0 < μ) :
     let Q : Matrix (Fin (P + 1)) (Fin (P + 1)) ℝ := Matrix.of fun k l =>
@@ -539,11 +636,18 @@ when $\sum_k n_k = J$, and $\nu^*(n) = 0$ otherwise, where $\Gamma$ is the Gamma
    $\nu(n) = \nu^*(n)$ for every $n \in T$.
 
 Source: S. P. Hubbell, *The Unified Neutral Theory of Biodiversity and Biogeography*, Monographs
-in Population Biology 32, Princeton University Press, Princeton, 2001 (not read; unverified),
-credited for the zero-sum local community with immigration, and R. S. Etienne, *A new sampling
-formula for neutral biodiversity*, Ecology Letters 8 (2005), 253–260 (not read; unverified),
-credited for its Dirichlet–multinomial stationary law. Whether these works state clauses 1 to 4
-in this form has not been checked. -/
+in Population Biology 32, Princeton University Press, Princeton, 2001, Chapter 4, Local community
+dynamics under ecological drift, pp. 76–112 (not read; unverified), credited for the zero-sum
+local community with immigration from a metacommunity. The model and its stationary law are
+presented in R. S. Etienne, D. Alonso and A. J. McKane, *The zero-sum assumption in neutral
+biodiversity theory*, J. Theor. Biol. 248 (2007), 522–536, Appendix B.2, pp. 534–535: equation
+(B.16) gives the one-step probabilities with which a species of abundance $N$ gains or loses an
+individual in a zero-sum local community of size $J_L$ with immigration probability $m$,
+equation (B.15) gives $m = I / (I + J_L - 1)$, that is $I = m (J_L - 1) / (1 - m)$, and equation
+(B.22) gives the stationary law, the compound multinomial Dirichlet law with parameters $I p_k$
+(so named after equation (26), p. 528). That appendix derives (B.22) species by species; the
+chain on abundance vectors, clauses 1 and 2, the stationarity in clause 3 for that chain and the
+uniqueness in clause 4 are derived here. -/
 theorem_wanted hubbell_local_community_stationary {K J : ℕ} (hJ : 2 ≤ J) (p : Fin K → ℝ)
     (hp : ∀ k, 0 < p k) (hp1 : ∑ k, p k = 1) (m : ℝ) (hm0 : 0 < m) (hm1 : m < 1) :
     let I := m * ((J : ℝ) - 1) / (1 - m)
@@ -594,14 +698,21 @@ Here a quotient with denominator $0$ is read as $0$. Then:
    $J$ and to $0$ otherwise.
 
 Source: R. S. Etienne, *A new sampling formula for neutral biodiversity*, Ecology Letters 8
-(2005), 253–260 (not read; unverified), credited for the sampling formula and its two limits;
-S. P. Hubbell, *The Unified Neutral Theory of Biodiversity and Biogeography*, Monographs in
-Population Biology 32, Princeton University Press, Princeton, 2001 (not read; unverified),
-credited for the neutral model; and W. J. Ewens, *The sampling theory of selectively neutral
-alleles*, Theor. Popul. Biol. 3 (1972), 87–112 (not read; unverified), credited for the Ewens
-sampling formula. Whether these works state clauses 1 to 3 in this form has not been checked.
-The description of the sample law as a sum over refinements of set partitions is derived
-here. -/
+(2005), 253–260 (not read; unverified), credited for the sampling formula and its limit as
+$I \to \infty$, as presented in R. S. Etienne and H. Olff, *Confronting different models of
+community structure to species-abundance data: a Bayesian model comparison*, Ecology Letters 8
+(2005), 493–504, equations (8) and (9), p. 496: the formula $E_I(D)$ above with a coefficient
+$K(D, A)$ in place of $C(D, A)$ and with $I = m (J - 1) / (1 - m)$, and its reduction to the
+Ewens sampling formula as $m \to 1$, that is as $I \to \infty$; that work refers to Etienne (2005)
+for a formula for $K(D, A)$. S. P. Hubbell, *The Unified Neutral Theory of Biodiversity and
+Biogeography*, Monographs in Population Biology 32, Princeton University Press, Princeton, 2001,
+Chapters 4 and 5, pp. 76–151 (not read; unverified), is credited for the neutral model, and
+W. J. Ewens, *The sampling theory of selectively neutral alleles*, Theor. Popul. Biol. 3 (1972),
+87–112 (not read; unverified), for the Ewens sampling formula, as presented in R. S. Etienne,
+D. Alonso and A. J. McKane, *The zero-sum assumption in neutral biodiversity theory*, J. Theor.
+Biol. 248 (2007), 522–536, equation (20), p. 528. The description of the sample law as a sum over
+refinements of set partitions, the explicit form of $C(D, A)$ and the limit as $I \to 0$ in
+clause 3 are derived here. -/
 theorem_wanted etienne_sampling_formula (θ : ℝ) (hθ : 0 < θ) (J : ℕ) (hJ : 1 ≤ J) :
     let twoLevel : ℝ → Finpartition (Finset.univ : Finset (Fin J)) → ℝ := fun I σ =>
       ∑ τ : Finpartition (Finset.univ : Finset (Fin J)),
@@ -658,13 +769,23 @@ surface measure of the whole unit sphere. Then:
    for every $i$ satisfies $x(t) \to A^{-1} r$ as $t \to \infty$.
 
 Source: R. P. Rohr, S. Saavedra and J. Bascompte, *On the structural stability of mutualistic
-systems*, Science 345 (2014), 1253497 (not read; unverified), and S. Saavedra, R. P. Rohr,
-J. Bascompte, O. Godoy, N. J. B. Kraft and J. M. Levine, *A structural approach for
-understanding multispecies coexistence*, Ecological Monographs 87 (2017), 470–486
-(not read; unverified), credited for the feasibility domain and its normalized solid angle in
-clauses 1 to 3; B. S. Goh, *Global stability in many-species systems*, The American Naturalist
-111 (1977), 135–143 (not read; unverified), credited for clause 4. Whether these works state the
-clauses in this form has not been checked. -/
+systems*, Science 345 (2014), 1253497 (not read; unverified), credited for the feasibility domain
+and its normalized solid angle as a measure of structural stability, as presented in
+S. Saavedra, R. P. Rohr, J. Bascompte, O. Godoy, N. J. B. Kraft and J. M. Levine, *A structural
+approach for understanding multispecies coexistence*, Ecological Monographs 87 (2017), 470–486,
+for $\dot N_i = N_i (r_i - \sum_j \alpha_{ij} N_j)$: the feasibility domain as the set of growth
+rates with a feasible equilibrium, given by $\alpha^{-1} r > 0$ (equation (5), p. 475, for two
+species; equation (10), p. 477, for $n$), and as the cone of positive combinations of the columns
+of $\alpha$ (equation (12), p. 477), which give clauses 1 and 2; and in C. Song, R. P. Rohr and
+S. Saavedra, *A guideline to study the feasibility domain of multi-trophic and changing
+ecological communities*, J. Theor. Biol. 450 (2018), 30–36, for the opposite sign convention
+$\dot N_i = N_i (r_i + \sum_j a_{ij} N_j)$: the normalized solid angle as a ratio of volumes in
+the unit ball (equation (5), p. 31) and as a Gaussian integral over the positive orthant
+(equation (6), p. 32), which gives clause 3 after a rescaling derived here. B. S. Goh, *Global
+stability in many-species systems*, The American Naturalist 111 (1977), 135–143
+(not read; unverified), is credited for clause 4, as presented in Saavedra et al. (2017),
+Appendix S3: if $D \alpha + \alpha^{\mathsf T} D$ is positive definite for a positive diagonal
+matrix $D$, every feasible equilibrium is globally stable. -/
 theorem_wanted rohr_saavedra_bascompte_structural_stability {S : ℕ} (hS : 0 < S)
     (A : Matrix (Fin S) (Fin S) ℝ) (hA : A.det ≠ 0) :
     let F : (Fin S → ℝ) → (Fin S → ℝ) → Fin S → ℝ := fun r x i => x i * (r i - (A *ᵥ x) i)
@@ -706,8 +827,12 @@ most $k$ jumps. The process survives when there is $\varepsilon > 0$ with
 $u_k(\{0\}) \le 1 - \varepsilon$ for every $k$.
 
 Source: the contact process is credited to T. E. Harris, *Contact interactions on a lattice*,
-Ann. Probab. 2 (1974), 969–988 (not read; unverified); the encoding of survival through the
-extinction probabilities of the jump chain is derived here. -/
+Ann. Probab. 2 (1974), 969–988 (not read; unverified), as described in T. M. Liggett, *T. E.
+Harris' contributions to interacting particle systems and percolation*, Ann. Probab. 39 (2011),
+407–416, §3: an infected site recovers at rate $1$, a healthy site becomes infected at rate
+$\lambda$ times its number of infected neighbours, and the process survives when, started from
+finitely many infected sites, it has infected sites at all times with positive probability. The
+encoding of survival through the extinction probabilities of the jump chain is derived here. -/
 def ContactSurvives (d : ℕ) (β : ℝ) : Prop :=
   let nbrs : (Fin d → ℤ) → Finset (Fin d → ℤ) := fun x =>
     Finset.univ.image fun q : Fin d × Bool => x + Pi.single q.1 (if q.2 then (1 : ℤ) else -1)
@@ -747,16 +872,30 @@ Then there is $\beta_c \in \mathbb R$ such that:
    $1 - 1 / (2 d \beta) > 0$.
 
 Source: T. E. Harris, *Contact interactions on a lattice*, Ann. Probab. 2 (1974), 969–988
-(not read; unverified); R. Holley and T. M. Liggett, *The survival of contact processes*, Ann.
-Probab. 6 (1978), 198–206 (not read; unverified); T. M. Liggett, *Interacting Particle Systems*,
-Grundlehren der mathematischen Wissenschaften 276, Springer, New York, 1985, Chapter VI
-(not read; unverified); and C. Bezuidenhout and G. Grimmett, *The critical contact process dies
-out*, Ann. Probab. 18 (1990), 1462–1482 (not read; unverified), credited for clauses 1 and 2;
+(not read; unverified), credited for $\beta_c < \infty$ and the lower bound
+$1 / (2d - 1) \le \beta_c$, as stated in T. M. Liggett, *T. E. Harris' contributions to
+interacting particle systems and percolation*, Ann. Probab. 39 (2011), 407–416, §3; R. Holley
+and T. M. Liggett, *The survival of contact processes*, Ann. Probab. 6 (1978), 198–206
+(not read; unverified), credited for the upper bound $\beta_c \le 2/d$, as stated in R. Durrett,
+*Crabgrass, measles, and gypsy moths: an introduction to modern probability*, Bull. Amer. Math.
+Soc. 18 (1988), 117–143, §4, p. 132, which refers for its proof to T. M. Liggett, *Interacting
+Particle Systems*, Grundlehren der mathematischen Wissenschaften 276, Springer, New York, 1985,
+Chapter VI, §1, The critical value, pp. 265–275 (not read; unverified); and C. Bezuidenhout and
+G. Grimmett, *The critical contact process dies out*, Ann. Probab. 18 (1990), 1462–1482
+(not read; unverified), credited for the extinction at $\beta_c$ in clause 2, as stated in
+J. E. Steif and M. Warfheimer, *The critical contact process in a randomly evolving environment
+dies out*, ALEA Lat. Am. J. Probab. Math. Stat. 4 (2008), 337–357, §1, Theorem 1.1, p. 338,
+where the critical value is defined through the monotonicity of survival in the infection rate.
 R. Durrett and S. A. Levin, *The importance of being discrete (and spatial)*, Theor. Popul.
-Biol. 46 (1994), 363–394 (not read; unverified), credited for the comparison with the mean-field
-equation in clauses 3 and 4. Which of these works states each clause in this form has not been
-checked. The encoding of survival through the extinction probabilities of the jump chain is
-derived here. -/
+Biol. 46 (1994), 363–394 (not read; unverified), are credited for comparing particle systems
+with their mean-field equations, as presented in R. Durrett, *Stochastic spatial models*, SIAM
+Rev. 41 (1999), 677–718, Example 4, equation (8), p. 682: the mean-field equation
+$du/dt = -u + \beta u (1 - u)$ of the contact process in which individuals give birth at rate
+$\beta$, a birth from $x$ going to $y$ with probability $p(y - x)$, a logistic equation with
+carrying capacity $(\beta - 1) / \beta$; for $p$ uniform on the $2d$ nearest neighbours,
+$2 d \beta$ in place of that $\beta$ gives the equation of clause 3. The convergence in
+clause 3, clause 4, which follows from clauses 1 to 3, and the encoding of survival through the
+extinction probabilities of the jump chain are derived here. -/
 theorem_wanted contact_process_phase_transition (d : ℕ) (hd : 1 ≤ d) :
     ∃ βc : ℝ, 1 / (2 * (d : ℝ) - 1) ≤ βc ∧ βc ≤ 2 / d ∧
       (∀ β : ℝ, 0 < β → (ContactSurvives d β ↔ βc < β)) ∧
@@ -781,10 +920,22 @@ that:
 2. every front $(\tilde U, \tilde V)$ with speed $\tilde c$ has $\tilde c = c$, and there is
    $s \in \mathbb R$ with $\tilde U(\xi) = U(\xi + s)$ for every $\xi$.
 
-Source: P. C. Fife and J. B. McLeod, *The approach of solutions of nonlinear diffusion equations
-to travelling front solutions*, Arch. Ration. Mech. Anal. 65 (1977), 335–361
-(not read; unverified), credited for the existence and uniqueness of the front and the sign of
-its speed. Whether that work states clauses 1 and 2 in this form has not been checked. -/
+Source: D. G. Aronson and H. F. Weinberger, *Nonlinear diffusion in population genetics,
+combustion, and nerve pulse propagation*, in Partial Differential Equations and Related Topics,
+Lecture Notes in Mathematics, Springer, 1975, 5–49 (not read; unverified), and P. C. Fife and
+J. B. McLeod, *The approach of solutions of nonlinear diffusion equations to travelling front
+solutions*, Arch. Ration. Mech. Anal. 65 (1977), 335–361 (not read; unverified), are credited
+for the bistable travelling front, as presented, for fronts going from $1$ at $-\infty$ to $0$
+at $+\infty$, in T. Giletti, *Propagating fronts and terraces in multistable reaction-diffusion
+equations*, Journées Équations aux Dérivées Partielles (2023), exposé VI: Theorem 1.3, p. VI–2,
+gives a front, unique up to translation and with a single speed, for the cubic
+$u (1 - u)(u - \theta)$, the existence of fronts being credited there to Aronson and
+Weinberger, and Theorem 2.1, p. VI–4, proved there in the footsteps of both works, gives the same
+for a reaction term whose zeros in $[0, 1]$ are finitely many and simple. The identity
+$c \int U'^2 = \int_0^1 f$ behind clause 1 is presented, for a cubic $f$ and a front increasing
+from $0$ to $1$, so with the opposite sign, in J. Xin, *Front propagation in heterogeneous
+media*, SIAM Rev. 42 (2000), 161–230, §2.1, p. 166. Clauses 1 and 2 under the hypotheses above,
+which allow a degenerate zero at $a$, are derived here. -/
 theorem_wanted bistable_front_speed_sign (f : ℝ → ℝ) (a : ℝ) (ha0 : 0 < a) (ha1 : a < 1)
     (hf : ContDiff ℝ 1 f) (hf0 : f 0 = 0) (hf1 : f 1 = 0)
     (hneg : ∀ u ∈ Set.Ioo 0 a, f u < 0) (hpos : ∀ u ∈ Set.Ioo a 1, 0 < f u)
