@@ -13,13 +13,18 @@ Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithm
 
 ## Proof depends on
 
-None.
+
+- [Countable submodels for asynchronous HyperLTL](countable-ahltl-submodels.md)
+- [Arithmetic consistency of asynchronous temporal truth tables](ahltl-temporal-truth-table.md)
+- [HyperLTL embeds into existential asynchronous HyperLTL](hyperltl-into-existential-ahltl.md)
 
 ## Expansion
 
-*Upper bound.* Every satisfiable sentence has a countable model (Theorem 1), so satisfiability amounts to the existence of a countable set of traces, coded by a set of natural numbers, together with Skolem functions for the trace quantifiers and a trajectory, all checked by a first-order arithmetic formula; this is a $\Sigma^1_1$ condition.
+*Upper bounds.* The countable-submodel theorem and the arithmetic consistency check for an individual truth table supply two ingredients. The uniform sentence-level encoding must still combine a set-of-naturals code for an enumeration of the nonempty trace model, codes for the trace Skolem functions, and codes for trajectories and tables. In the existential fragment the trajectory witness may depend on the complete trace assignment. The arithmetic check must verify the codes and require the matrix to be true at position zero with zeroed pointers for every assignment consistent with the Skolem functions. For the universal fragment, the remaining encoding uses universal quantification over both the trajectory and the table, testing truth when the table satisfies its consistency conditions; the existence and uniqueness of the correct table justify this test.
 
-*Lower bound.* HyperLTL satisfiability is $\Sigma^1_1$-hard (Fortin, Kuijer, Totzke and Zimmermann), and Bozzelli, Peron and Sánchez gave a satisfiability-preserving embedding of HyperLTL into E-AHLTL: a fresh proposition $\dagger$ is required to alternate on every trace, which by Remark 2 lets the formula restrict attention to trajectories that advance all traces at every step. For A-AHLTL the source adapts this embedding to a universal trajectory quantifier. A good expansion adds a page for the analytical hierarchy, its levels $\Sigma^1_n$ and $\Pi^1_n$ and completeness under many-one reductions, which this statement uses.
+*Lower bounds.* The existential embedding and the existing synchronous HyperLTL hardness theorem give the existential lower bound. For the universal lower bound, the guarded implication in the proof of Theorem 3 still needs a condition ensuring that a trajectory can satisfy its guard. If the fresh proposition is constant on all traces, the guard is false on every trajectory, so the displayed implication alone does not reflect synchronous satisfiability.
+
+*Analytical hierarchy.* Section 2.2 defines $\Sigma^1_1$ and $\Sigma^1_2$. A general reference page must still account for the levels $\Sigma^1_n$ and $\Pi^1_n$ and for hardness and completeness under computable many-one reductions.
 
 ## Sources
 

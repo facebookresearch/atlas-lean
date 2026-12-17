@@ -13,3 +13,7 @@ Extensions of HyperLTL that compare traces asynchronously, by trajectories, stut
 - [Complement Pred](complement-pred.md)
 - [Finite Model](finite-model.md)
 - [The fixpoint calculus H_μ for asynchronous hyperproperties](the-fixpoint-calculus-h-mu.md)
+- [Countable submodels for asynchronous HyperLTL](countable-ahltl-submodels.md)
+- [Arithmetic consistency of asynchronous temporal truth tables](ahltl-temporal-truth-table.md)
+- [An alternating clock detects lockstep advancement](alternating-clock-detects-advancement.md)
+- [HyperLTL embeds into existential asynchronous HyperLTL](hyperltl-into-existential-ahltl.md)
