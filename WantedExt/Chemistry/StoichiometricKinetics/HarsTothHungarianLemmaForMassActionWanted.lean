@@ -29,9 +29,11 @@ with $0^0 = 1$, and $P$ is mass-action realizable when $P(x) = f(x)$ for every
 $x \in [0, \infty)^n$ for some reaction network. The statements also hold, trivially, for
 $n = 0$.
 
-Source: V. Hárs and J. Tóth, *On the inverse problem of reaction kinetics*, in: Qualitative
-Theory of Differential Equations (Szeged, 1979), Colloquia Mathematica Societatis János Bolyai
-30, North-Holland, Amsterdam, 1981, 363–379 (not read; unverified).
+Source: G. Craciun, M. D. Johnston, G. Szederkényi, E. Tonello, J. Tóth and P. Y. Yu, *Realizations
+of kinetic differential equations*, arXiv:1907.07266v2 (2019), §3, Definition 6 and Lemma 1 (the
+Hungarian lemma), which credit the lemma to V. Hárs and J. Tóth, *On the inverse problem of reaction
+kinetics*, in: Qualitative Theory of Differential Equations (Szeged, 1979), Colloquia Mathematica
+Societatis János Bolyai 30, North-Holland, Amsterdam, 1981, 363–379 (not read; unverified).
 -/
 
 @[expose] public section
@@ -51,8 +53,12 @@ $$P_i(x) = \sum_{(y \to y') \in R} \kappa_{y \to y'}\, x^{y}\, (y'_i - y_i), \qq
 if and only if, for every $i$ and every exponent $\alpha \in \mathbb N^n$ whose coefficient in
 $P_i$ is negative, $\alpha_i \ge 1$.
 
-Source: V. Hárs and J. Tóth, *On the inverse problem of reaction kinetics*, Colloquia
-Mathematica Societatis János Bolyai 30, North-Holland, 1981, 363–379 (not read; unverified). -/
+Source: G. Craciun, M. D. Johnston, G. Szederkényi, E. Tonello, J. Tóth and P. Y. Yu, *Realizations
+of kinetic differential equations*, arXiv:1907.07266v2 (2019), §3, Definition 6 and Lemma 1 (the
+Hungarian lemma), which credit the lemma to V. Hárs and J. Tóth, *On the inverse problem of reaction
+kinetics*, in: Qualitative Theory of Differential Equations (Szeged, 1979), Colloquia Mathematica
+Societatis János Bolyai 30, North-Holland, Amsterdam, 1981, 363–379 (not read; unverified). The
+source writes the equations for positive concentrations. -/
 public theorem_wanted harsToth_massActionRealizable_iff {n : ℕ}
     (P : Fin n → MvPolynomial (Fin n) ℝ) :
     (∃ (R : Finset ((Fin n → ℕ) × (Fin n → ℕ))) (κ : (Fin n → ℕ) × (Fin n → ℕ) → ℝ),
@@ -69,8 +75,9 @@ has $\alpha_i \ge 1$; and for every $i$, the polynomial
 $P_i(x_1, \dots, x_{i-1}, 0, x_{i+1}, \dots, x_n)$, obtained from $P_i$ by substituting $0$ for
 $x_i$, has only nonnegative coefficients.
 
-Source: V. Hárs and J. Tóth, *On the inverse problem of reaction kinetics*, Colloquia
-Mathematica Societatis János Bolyai 30, North-Holland, 1981, 363–379 (not read; unverified). -/
+Source: G. Craciun, M. D. Johnston, G. Szederkényi, E. Tonello, J. Tóth and P. Y. Yu, *Realizations
+of kinetic differential equations*, arXiv:1907.07266v2 (2019), §3, Definition 6, which states the
+first form of the condition. The source does not state the substitution form. -/
 public theorem_wanted harsToth_noNegativeCrossEffect_iff_substitution {n : ℕ}
     (P : Fin n → MvPolynomial (Fin n) ℝ) :
     (∀ (i : Fin n) (α : Fin n →₀ ℕ), (P i).coeff α < 0 → 1 ≤ α i) ↔
@@ -85,8 +92,12 @@ $\kappa_{y \to y'} > 0$ whose mass-action vector field
 $\sum_{(y \to y') \in R} \kappa_{y \to y'}\, x^{y}\, (y' - y)$ vanishes at every
 $x \in [0, \infty)^n$; the empty network is one.
 
-Source: V. Hárs and J. Tóth, *On the inverse problem of reaction kinetics*, Colloquia
-Mathematica Societatis János Bolyai 30, North-Holland, 1981, 363–379 (not read; unverified). -/
+Source: G. Craciun, M. D. Johnston, G. Szederkényi, E. Tonello, J. Tóth and P. Y. Yu, *Realizations
+of kinetic differential equations*, arXiv:1907.07266v2 (2019), §3, Lemma 1 (the Hungarian lemma),
+which credits the lemma to V. Hárs and J. Tóth, *On the inverse problem of reaction kinetics*, in:
+Qualitative Theory of Differential Equations (Szeged, 1979), Colloquia Mathematica Societatis János
+Bolyai 30, North-Holland, Amsterdam, 1981, 363–379 (not read; unverified). The source does not state
+this case. -/
 public theorem_wanted harsToth_massActionRealizable_zero (n : ℕ) :
     ∃ (R : Finset ((Fin n → ℕ) × (Fin n → ℕ))) (κ : (Fin n → ℕ) × (Fin n → ℕ) → ℝ),
       (∀ r ∈ R, r.1 ≠ r.2 ∧ 0 < κ r) ∧

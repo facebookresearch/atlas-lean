@@ -32,9 +32,14 @@ whenever the Jacobian at $p$ has one negative real eigenvalue and two eigenvalue
 real part, the system has a nonconstant periodic solution contained in $B$. Neither uniqueness
 nor stability of the periodic solution is claimed.
 
-Source: S. P. Hastings and J. D. Murray, *The existence of oscillatory solutions in the
-Field–Noyes model for the Belousov–Zhabotinskii reaction*, SIAM Journal on Applied Mathematics
-28 (1975), no. 3, 678–688 (not read; unverified).
+Source: B. W. Wilkes, *Mathematical models of chemical reactions illustrating Hopf bifurcations and
+oscillatory behaviour: A. The Belousov–Zhabotinski reaction. B. An enzyme-catalysed reaction known
+as the S-A system*, MSc thesis, University of New England, 1996, §2.1, system (5), §2.2, (6)–(9),
+§2.5, §3.1 and §3.3, an expanded account of S. P. Hastings and J. D. Murray, *The existence of
+oscillatory solutions in the Field–Noyes model for the Belousov–Zhabotinskii reaction*, SIAM Journal
+on Applied Mathematics 28 (1975), no. 3, 678–688 (not read; unverified); and R. Katz, G. Giordano
+and M. Margaliot, *Convergence to periodic orbits in 3-dimensional strongly 2-cooperative systems*,
+arXiv:2407.00461v2 (2025), §4.2, (21), the box and (22).
 -/
 
 @[expose] public section
@@ -52,11 +57,16 @@ $B = [1, q^{-1}] \times [fq/(1 + q), f/(2q)] \times [1, q^{-1}]$. Then:
   $z = x$, $y = fx/(1 + x)$ and $qx^2 + (f + q - 1)x - (1 + f) = 0$;
 - there is exactly one equilibrium with all three coordinates positive, and it lies in $B$.
 
-The box and these facts were not checked against the source.
-
-Source: S. P. Hastings and J. D. Murray, *The existence of oscillatory solutions in the
-Field–Noyes model for the Belousov–Zhabotinskii reaction*, SIAM Journal on Applied Mathematics
-28 (1975), 678–688 (not read; unverified). -/
+Source: B. W. Wilkes, *Mathematical models of chemical reactions illustrating Hopf bifurcations and
+oscillatory behaviour: A. The Belousov–Zhabotinski reaction. B. An enzyme-catalysed reaction known
+as the S-A system*, MSc thesis, University of New England, 1996, §2.2, (6)–(9), for the equilibria,
+and §3.1, which checks the box face by face for $0 < q < 1$, an expanded account of S. P. Hastings
+and J. D. Murray, *The existence of oscillatory solutions in the Field–Noyes model for the
+Belousov–Zhabotinskii reaction*, SIAM Journal on Applied Mathematics 28 (1975), no. 3, 678–688 (not
+read; unverified); and R. Katz, G. Giordano and M. Margaliot, *Convergence to periodic orbits in
+3-dimensional strongly 2-cooperative systems*, arXiv:2407.00461v2 (2025), §4.2, (21), the box and
+(22), which state for small $q$ that the box is invariant and contains the positive equilibrium. The
+sources do not state these facts together as a separate theorem. -/
 public theorem_wanted oregonator_box_invariant_and_unique_equilibrium (s w f q : ℝ) :
     let F : (Fin 3 → ℝ) → Fin 3 → ℝ := fun u ↦
       ![s * (u 1 - u 0 * u 1 + u 0 - q * u 0 ^ 2), (f * u 2 - u 1 - u 0 * u 1) / s,
@@ -85,9 +95,14 @@ differentiable $u : \mathbb R \to \mathbb R^3$ with $\dot u(t) = F(u(t))$ for ev
 that is periodic with some period $T > 0$, is not constant, and has $u(t) \in B$ for every real
 $t$.
 
-Source: S. P. Hastings and J. D. Murray, *The existence of oscillatory solutions in the
-Field–Noyes model for the Belousov–Zhabotinskii reaction*, SIAM Journal on Applied Mathematics
-28 (1975), 678–688 (not read; unverified). -/
+Source: B. W. Wilkes, *Mathematical models of chemical reactions illustrating Hopf bifurcations and
+oscillatory behaviour: A. The Belousov–Zhabotinski reaction. B. An enzyme-catalysed reaction known
+as the S-A system*, MSc thesis, University of New England, 1996, §2.5 and §3.3, an expanded account
+of S. P. Hastings and J. D. Murray, *The existence of oscillatory solutions in the Field–Noyes model
+for the Belousov–Zhabotinskii reaction*, SIAM Journal on Applied Mathematics 28 (1975), no. 3,
+678–688 (not read; unverified). The source proves a periodic solution in $B$ when the Jacobian at
+the equilibrium has one negative eigenvalue and two eigenvalues with positive real part, which it
+treats as a complex-conjugate pair, assuming $q \ll 1$; it gives no explicit threshold $q_0$. -/
 public theorem_wanted oregonator_periodic_orbit_exists :
     ∀ s w f : ℝ, 0 < s → 0 < w → 0 < f →
       ∃ q₀ : ℝ, 0 < q₀ ∧ q₀ < 1 ∧ ∀ q : ℝ, 0 < q → q < q₀ →
