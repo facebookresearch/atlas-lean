@@ -8,17 +8,24 @@ The corresponding statement for finitely generated subgroups is much easier; the
 
 ## Depends on
 
+
 - [Group](../../../group-basics/group.md)
 - [Artin group](../artin-groups/artin-group.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Right-angled Artin group](right-angled-artin-group.md)
 
 ## Proof depends on
 
-None.
+
+- [Restricting a short exact sequence to a finite-index subgroup](finite-index-restriction-of-exact-sequence.md)
+- [The square of a right-angled Artin group times a finite-rank free group](raag-square-times-free-group.md)
+- [Transferring subgroup isomorphism undecidability through the product embedding](subgroup-isomorphism-embedding-transfer.md)
 
 ## Expansion
 
-Bridson and Miller proved (Theorem 4.1 of the source): if $1 \to N \to \Gamma \to L \to 1$ is exact with $\Gamma$ torsion-free hyperbolic, $N$ infinite and finitely generated, and $L$ non-abelian free, then the isomorphism problem for finitely presented subgroups of $\Gamma \times \Gamma \times F$, with $F$ non-abelian free, is unsolvable; in more detail, there is a recursive sequence of finite subsets $\Delta_i$ of $\Gamma \times \Gamma \times F$, with finite presentations $\langle \Delta_i \mid \Theta_i \rangle$ of the subgroups they generate, such that no algorithm decides whether $\langle \Delta_i \mid \Theta_i \rangle \cong \langle \Delta_0 \mid \Theta_0 \rangle$. The Haglund–Wise version of the Rips construction, applied to a finitely generated non-abelian free group $Q$, gives $1 \to N \to \Gamma \to Q \to 1$ with $N$ finitely generated and $\Gamma$ hyperbolic and virtually special. A finite-index subgroup $\Gamma_0$ embeds in a right-angled Artin group $A$, and with $N_0 = N \cap \Gamma_0$ and $Q_0$ the image of $\Gamma_0$ (again non-abelian free) the criterion applies to $\Gamma_0 \times \Gamma_0 \times F$, a subgroup of the right-angled Artin group $A \times A \times F$.
+Apply the Haglund–Wise version of the Rips construction (Theorem 3.2) to a finitely generated non-abelian free group $Q$ to obtain an epimorphism $p\colon\Gamma\to Q$ with finitely generated kernel $N$ and with $\Gamma$ hyperbolic and virtually special. The construction and the implication of virtual specialness that gives a finite-index subgroup $\Gamma_0$ embedding in a right-angled Artin group $A$ remain prerequisites. The [finite-index restriction](finite-index-restriction-of-exact-sequence.md) supplies the restricted short exact sequence and shows that $N_0=N\cap\Gamma_0$ has finite index in $N$ and $Q_0=p(\Gamma_0)$ has finite index in $Q$. It remains to justify that $\Gamma_0$ is torsion-free hyperbolic, that $N_0$ is infinite and finitely generated, and that $Q_0$ is finitely generated non-abelian free. In particular, the statement of Theorem 3.2 does not by itself assert that $N$ is infinite.
+
+The Bridson–Miller criterion (Theorem 4.1) remains a prerequisite. For an exact sequence with torsion-free hyperbolic middle group $\Gamma_0$, infinite finitely generated kernel, and non-abelian free quotient, it gives, for non-abelian free $F$, a recursive sequence of finite subsets $\Delta_i\subseteq\Gamma_0\times\Gamma_0\times F$ with finite presentations $\langle\Delta_i\mid\Theta_i\rangle$ of their generated subgroups, indexed by nonnegative integers $i$. No algorithm decides whether the group at index $i$ is isomorphic to the group at index $0$. Choose $F$ of finite rank at least two. The [product result](raag-square-times-free-group.md) identifies $A\times A\times F$ as a right-angled Artin group, and the [embedding transfer](subgroup-isomorphism-embedding-transfer.md) carries undecidability to that group by transporting the ambient generating words and retaining the subgroup presentations.
 
 ## Sources
 
