@@ -32,3 +32,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [The two-counter simulation net](bounded-counter-simulation-net.md)
 - [The conjunctive nu-calculus on prefix-closed languages](conjunctive-nu-calculus.md)
 - [The reachability-graph constraint formula for counter simulation](counter-simulation-graph-formula.md)
+- [Lossy counter machines with simultaneous operations](simultaneous-op-lossy-counter-machine.md)
+- [The reversed run language of a lossy counter machine](lossy-counter-reversed-run-language.md)
+- [Counter consolidation preserves zero-start reachability finiteness](lossy-counter-consolidation-finiteness.md)
+- [Finite zero-start reachability makes the reversed run language regular](finite-lossy-reach-run-regularity.md)
