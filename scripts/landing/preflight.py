@@ -3345,10 +3345,21 @@ def compute(git: Git, facts: dict, number: int, head: str, main: str, only: froz
     def wanted(*names: str) -> bool:
         return only is None or any(name in only for name in names)
     entries = [e for e in facts["queue"]["entries"] if e["number"] != number and e["head"]]
-    git.fetch([f"+refs/pull/{number}/head:refs/preflight/pr/{number}"]
-              + [f"+refs/pull/{e['number']}/head:refs/preflight/pr/{e['number']}" for e in entries])
+    refspecs = ([f"+refs/pull/{number}/head:refs/preflight/pr/{number}"]
+                + [f"+refs/pull/{e['number']}/head:refs/preflight/pr/{e['number']}" for e in entries])
+    while refspecs:  # GitHub can lack a pull request's refs/pull/N/head: fetch that head by its commit below
+        try:
+            git.fetch(refspecs)
+            break
+        except Failure as error:
+            gone = re.search(r"couldn't find remote ref (refs/pull/\d+/head)", str(error))
+            kept = [spec for spec in refspecs if not gone or not spec.startswith(f"+{gone.group(1)}:")]
+            if len(kept) == len(refspecs):
+                raise
+            print(f"preflight: GitHub has no {gone.group(1)}; fetching that head by its commit", file=sys.stderr)
+            refspecs = kept
     missing = [sha for sha in [head] + [e["head"] for e in entries] if not git.rev_parse(sha)]
-    if missing:  # a head moved after the API read: fetch the exact commits
+    if missing:  # a head moved after the API read, or has no pull ref: fetch the exact commits
         git.fetch(missing)
     facts["main"] = main
     facts["copy_differs"] = copy_differs(git, main)
