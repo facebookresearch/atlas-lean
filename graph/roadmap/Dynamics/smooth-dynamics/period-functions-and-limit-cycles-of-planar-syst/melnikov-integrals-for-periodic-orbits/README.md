@@ -11,3 +11,4 @@ Which periodic orbits of a planar system survive a small autonomous perturbation
 - [First variation of the normal return displacement](first-variation-of-normal-return-displacement.md)
 - [Mixed return-displacement derivative at a Melnikov zero](mixed-return-displacement-derivative-at-a-zero.md)
 - [Persistence of a periodic orbit at a transverse Melnikov zero](persistence-at-a-transverse-melnikov-zero.md)
+- [Extension of a displacement quotient at parameter zero](reduced-normal-return-displacement.md)
