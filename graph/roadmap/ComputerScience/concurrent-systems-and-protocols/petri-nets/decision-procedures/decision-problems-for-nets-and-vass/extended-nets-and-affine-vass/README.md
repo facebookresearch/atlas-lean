@@ -41,5 +41,7 @@ Source: Parosh Aziz Abdulla, Pritha Mahata and Richard Mayr, "Dense-Timed Petri 
 - [Reachability for Petri nets with two reset, transfer or doubling arcs is undecidable](reachability-with-two-reset-or-transfer-arcs.md)
 - [The token-count invariant in the reset-net simulation of two counters](reset-simulation-counter-invariant.md)
 - [Two-counter reachability with zero counters reduces to reset-net coverability with one inhibitor arc](zero-counter-to-reset-coverability.md)
+- [A matrix class beyond pseudo-copies and pseudo-transfers has an entry of absolute value at least two](large-entry-beyond-pseudo-copy-transfer.md)
+- [A large matrix entry yields powers with a doubling first entry](matrix-powers-double-first-entry.md)
 - [A four-case reduction for homogeneous 3-graphs](three-graph-four-case-reduction.md)
 - [Arbitrarily long induced paths yield an infinite path in a fixed color union](infinite-induced-path-in-color-union.md)
