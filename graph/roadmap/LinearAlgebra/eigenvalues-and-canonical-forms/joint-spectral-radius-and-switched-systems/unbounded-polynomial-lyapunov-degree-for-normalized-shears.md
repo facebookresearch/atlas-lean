@@ -22,11 +22,18 @@ is absolutely asymptotically stable and has no common polynomial Lyapunov functi
 
 ## Proof depends on
 
+
 - [Two planar shears generate infinitely many directions](infinitely-many-directions-for-two-planar-shears.md)
+- [Finiteness property of the joint spectral radius](joint-spectral-radius-finiteness-property.md)
+- [Piecewise algebraic Lyapunov function](piecewise-algebraic-lyapunov-function.md)
+- [A switching trajectory that stays at Lyapunov level one](unit-level-switching-trajectory.md)
+- [A compact invariant set forces a product to attain the unit joint spectral radius](compact-invariant-set-optimal-product.md)
 
 ## Expansion
 
-The proof also uses the finiteness criterion of §3, Theorem 6, and the failure of the finiteness property for the critical pair identified in footnote 8 of Corollary 1.
+The existence conclusion of §3, Theorem 6, still requires the bridge from a unit-level trajectory to a compact invariant set disjoint from the origin. This means extracting a tail with arbitrarily long prefixes that recur later, proving that the nested sets cut out by the associated polynomial along that tail stabilize, and using the recurrence and stabilization to find a nonempty product that maps one such set into itself. The proof cites Lagarias–Wang, Lemmas 3.2 and 3.3, for the first two steps. The theorem's separate bound on the length of an attaining product in terms of the dimension, family size, and degree of the associated polynomial is not needed for Corollary 1.
+
+The other required ingredient is that the critical normalized pair $(U/r,\alpha^*L/r)$ fails the finiteness property. Corollary 1, footnote 8, reports this failure and refers to Hare, Morris, Sidorov, and Theys for the exact parameter, but does not prove the failure.
 
 ## Sources
 
