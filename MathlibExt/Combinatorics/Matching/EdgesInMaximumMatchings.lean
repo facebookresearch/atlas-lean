@@ -540,4 +540,38 @@ public theorem mem_some_but_not_all_maximum_matchings_iff {V : Type*} [Finite V]
     · exact ⟨⟨M, hM, heM⟩, ⟨N, hN, fun heN => hflip.mp heN heM⟩⟩
     · exact ⟨⟨N, hN, hflip.mpr heM⟩, ⟨M, hM, heM⟩⟩
 
+/-- Let $M$ be a maximum matching of a finite simple graph $G$. An edge $e$ of $G$ belongs to
+some maximum matching if and only if it belongs to $M$, or lies on a positive even-length simple
+path starting at an $M$-free vertex, or on an even-length simple cycle, with edges alternating in
+and out of $M$ in either case. This follows from the characterization of edges in some but not
+every maximum matching.
+
+Source: [J.-C. Régin, *A filtering algorithm for constraints of difference in CSPs*
+(Definition 6 and Property 1, p. 364)][regin1994filtering]. The general statement is derived
+here from Property 1. Régin gives the corresponding exclusion criterion for the bipartite
+case immediately after Property 1.
+-/
+public theorem mem_some_maximum_matching_iff {V : Type*} [Finite V]
+    (G : SimpleGraph V) (M : G.Subgraph) (hM : IsMaximumMatching G M)
+    (e : Sym2 V) (he : e ∈ G.edgeSet) :
+    (∃ N : G.Subgraph, IsMaximumMatching G N ∧ e ∈ N.edgeSet) ↔
+      e ∈ M.edgeSet ∨
+        (∃ (u v : V) (p : G.Walk u v),
+          p.IsPath ∧ 0 < p.length ∧ Even p.length ∧ u ∉ M.verts ∧ e ∈ p.edges ∧
+            p.edges.IsChain (fun a b => (a ∈ M.edgeSet) ≠ (b ∈ M.edgeSet))) ∨
+        (∃ (u : V) (c : G.Walk u u),
+          c.IsCycle ∧ Even c.length ∧ e ∈ c.edges ∧
+            (c.edges ++ c.edges.take 1).IsChain
+              (fun a b => (a ∈ M.edgeSet) ≠ (b ∈ M.edgeSet))) := by
+  classical
+  have h := mem_some_but_not_all_maximum_matchings_iff G M hM e he
+  constructor
+  · intro hex
+    by_cases heM : e ∈ M.edgeSet
+    · exact Or.inl heM
+    · exact Or.inr (h.mp ⟨hex, ⟨M, hM, heM⟩⟩)
+  · rintro (heM | hw)
+    · exact ⟨M, hM, heM⟩
+    · exact (h.mpr hw).1
+
 end MathlibExt.Combinatorics.Matching
