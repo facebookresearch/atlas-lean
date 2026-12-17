@@ -78,32 +78,22 @@ def affine (A : Type) [CommRing A] [Algebra ℂ A] :
   Over.mk (Spec.map (CommRingCat.ofHom (algebraMap ℂ A)))
 /-- The morphism of spectra induced by `A → B`. -/
 def affineMap : affine B ⟶ affine A :=
-  Over.homMk (Spec.map (CommRingCat.ofHom (algebraMap A B))) (by
-    simp [affine, ← Spec.map_comp, IsScalarTower.algebraMap_eq ℂ A B])
+  Over.homMk (Spec.map (CommRingCat.ofHom (algebraMap A B)))
+    ((Spec.homEquivAlgHom (R := ℂ)).symm (IsScalarTower.toAlgHom ℂ A B)).property
 
 /-- The closed immersion `Spec (A/I) ⟶ Spec A`. -/
 def quotientMorphism (A : Type) [CommRing A] [Algebra ℂ A] (I : Ideal A) :
     affine (A ⧸ I) ⟶ affine A :=
-  Over.homMk (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) (by
-    change Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap ℂ A)) =
-        Spec.map (CommRingCat.ofHom (algebraMap ℂ (A ⧸ I)))
-    rw [← Spec.map_comp]
-    congr 1)
+  Over.homMk (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I)))
+    ((Spec.homEquivAlgHom (R := ℂ)).symm (Ideal.Quotient.mkₐ ℂ I)).property
 
 /-- The base change `Spec (B/J) ⟶ Spec (A/I)` of `Spec B ⟶ Spec A`. -/
 def quotientBaseMap (I : Ideal A) :
     affine (B ⧸ extendedIdeal A B I) ⟶ affine (A ⧸ I) :=
   let q := Ideal.quotientMapₐ (extendedIdeal A B I)
     (IsScalarTower.toAlgHom ℂ A B) Ideal.le_comap_map
-  Over.homMk (Spec.map (CommRingCat.ofHom q.toRingHom)) (by
-    change Spec.map (CommRingCat.ofHom q.toRingHom) ≫
-      Spec.map (CommRingCat.ofHom (algebraMap ℂ (A ⧸ I))) =
-        Spec.map (CommRingCat.ofHom (algebraMap ℂ (B ⧸ extendedIdeal A B I)))
-    rw [← Spec.map_comp]
-    congr 1
-    ext x
-    exact q.commutes x)
+  Over.homMk (Spec.map (CommRingCat.ofHom q.toRingHom))
+    ((Spec.homEquivAlgHom (R := ℂ)).symm q).property
 
 /-- `Spec (A/I) ⟶ Spec A` is a closed immersion. -/
 instance quotientMorphismClosed (A : Type) [CommRing A] [Algebra ℂ A]

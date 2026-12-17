@@ -75,18 +75,9 @@ government-debt specialization. -/
 theorem affine_tendsto_fixedPoint {a b : ℝ} {x : ℕ → ℝ}
     (hx : ∀ n, x (n + 1) = a * x n + b) (ha : |a| < 1) :
     Tendsto x atTop (𝓝 (b / (1 - a))) := by
-  have ha1 : (1 : ℝ) - a ≠ 0 := by
-    have h := (abs_lt.mp ha).2
-    have hpos : (0 : ℝ) < 1 - a := by linarith
-    exact ne_of_gt hpos
-  have hfix : a * (b / (1 - a)) + b = b / (1 - a) := by
-    field_simp
-    ring
-  have hcf : ∀ n, x n = b / (1 - a) + a ^ n * (x 0 - b / (1 - a)) := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih => rw [hx n, ih, pow_succ]; linear_combination hfix
+  have ha1 : a ≠ 1 := (abs_lt.mp ha).2.ne
+  have hcf : ∀ n, x n = b / (1 - a) + a ^ n * (x 0 - b / (1 - a)) :=
+    IsAffineRecurrence.eq_fixedPoint_add hx ha1
   have hpow : Tendsto (fun n : ℕ => a ^ n) atTop (𝓝 0) :=
     tendsto_pow_atTop_nhds_zero_of_abs_lt_one ha
   have hmul : Tendsto (fun n : ℕ => a ^ n * (x 0 - b / (1 - a))) atTop (𝓝 0) := by
