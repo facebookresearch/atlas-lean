@@ -11,6 +11,9 @@ Multivariate expressivity bounds and depth-width tradeoffs for feedforward netwo
 - [Eldan–Shamir radial depth separation between two and three layers](radial-function-depth-separation.md)
 - [Depth-width separation for the Euclidean ball and smooth functions](smooth-function-depth-separation.md)
 - [Compositional approximation without the curse of dimensionality](hierarchical-compositional-approximation.md)
+- [Affine transfer of an ellipsoid approximation to a ball](ellipsoid-to-ball-approximation-transfer.md)
+- [Signed radial shell sums as differences of ball indicators](signed-radial-shell-ball-decomposition.md)
+- [Width and squared error for networks approximating signed radial shells](signed-shell-network-approximation.md)
 
 ## Related topics
 
