@@ -25,19 +25,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Extinction, barriers, and terminal control in a surface-loss volume model
 
-This module proves all eight theorems from `GompertzSurfaceDynamicsWanted`:
-1. `smallVolume_firstZero` — finite-time extinction of small volumes in `growth r K loss`.
-2. `eventually_below_capacity` — uniform gap below carrying capacity `K`.
-3. `adjustedGrowth_forwardInvariant` — upper barrier invariance for `growth r K loss v - δ * v`.
-4. `earlyGrowth_absorbedProfile` — explicit absorbed cube-root profile & uniqueness.
-5. `earlyGrowth_negativeRate_extinction` — finite extinction for `r < 0, κ > 0`.
-6. `earlyGrowth_positiveRate_threshold` — threshold dichotomy at `v* = (κ/r)^3` for `r > 0, κ > 0`.
-7. `controlledVolume_terminal` — existence & uniqueness of the controlled state `φ`.
-8. `minimizingControl_threshold` — threshold (bang-bang) structure of minimizing controls.
+`IsForwardVolume` asks for a nonnegative path solving the field on a forward half-line, not
+for extinction, monotonicity, or convergence. In the early phase, time is elapsed from the
+jump; its initial value may be set to `resection η ε pre` without identifying the two stages.
+The controlled phase is a different equation. Its measurable controls need not be continuous,
+so its state equation is imposed almost everywhere on an absolutely continuous path.
 
 Source: Sumit Roy, *A Mathematical Model to Predict Growth and Treatment for UPS Cancer*,
 <https://doi.org/10.1007/s11538-026-01694-4>, author's version
 <https://arxiv.org/html/2512.21620v3>, Theorem 2.1, Proposition 2, Theorems 4.1 and 4.4.
+The equilibrium and jump properties are in `Domains.Biology.CancerGenomics.GompertzSurfaceLoss`.
 -/
 
 open Set Filter MeasureTheory
@@ -353,20 +350,18 @@ private lemma rootProfile_neg_of_eq_zero {r κ v₀ s₀ s : ℝ} (hr : r ≠ 0)
 
 end Helpers
 
-/-- Theorem 2.1(i). Let `r > 0`, `K > 0` and `loss > 0`. Then there is `d > 0`, depending
-only on `r`, `K` and `loss`, with the following property. Let `a` be a real time and let `x`
-be a nonnegative forward solution of `x′ = r x log(K/x) − loss x^(2/3)` from `a`: for every
-`t ≥ a`, `x(t) ≥ 0` and `x′(t) = r x(t) log(K/x(t)) − loss x(t)^(2/3)` (with value `0` at
-`x(t) = 0`), with the derivative taken within `[a,∞)`, a right derivative at `t = a`. If
-`0 < x(a) < d`, then there is `b` with `a < b ≤ a + 6 x(a)^(1/3)/loss` such that `x(t) > 0`
-for `a ≤ t < b` and `x(t) = 0` for every `t ≥ b`. Negative drift at an arbitrary volume is
-not assumed. -/
-public theorem smallVolume_firstZero {r K loss : ℝ} (hr : 0 < r) (hK : 0 < K)
+/-- **Finite-time extinction of small volumes for any real growth rate.** Let $r \in \mathbb{R}$,
+$K > 0$, and $\mathrm{loss} > 0$. Then there exists $d > 0$ such that every nonnegative forward
+solution $x$ of $x' = r x \log(K / x) - \mathrm{loss}\, x^{2/3}$ from time $a$ with
+$0 < x(a) < d$ satisfies $x(t) > 0$ on $[a, b)$ and $x(t) = 0$ on $[b, \infty)$ for some
+$b \in (a, a + 6\, x(a)^{1/3} / \mathrm{loss}]$.
+
+Source: derived here. -/
+public theorem smallVolume_firstZero_of_pos {r K loss : ℝ} (hK : 0 < K)
     (hloss : 0 < loss) : ∃ d > 0, ∀ (a : ℝ) (x : ℝ → ℝ),
     IsForwardVolume (growth r K loss) a x → x a ∈ Ioo 0 d →
     ∃ b ∈ Ioc a (a + 6 * (x a) ^ (1 / 3 : ℝ) / loss),
       (∀ t ∈ Ico a b, 0 < x t) ∧ ∀ t ∈ Ici b, x t = 0 := by
-  let _ := hr
   obtain ⟨d, hd, hdrift⟩ := small_volume_drift r hK hloss
   have hf_nonpos : ∀ v ∈ Ioo 0 d, growth r K loss v ≤ 0 := fun v hv ↦ by
     have h1 := (hdrift v hv).2
@@ -445,6 +440,36 @@ public theorem smallVolume_firstZero {r K loss : ℝ} (hr : 0 < r) (hK : 0 < K)
     not_lt.mpr (csInf_le hSbdd ⟨⟨ht.1, ht.2.le.trans hb_mem.1.2⟩, h0⟩) ht.2
   exact lt_of_le_of_ne (hx t ht.1).1 (Ne.symm hne)
 
+/-- Theorem 2.1(i). Let `r > 0`, `K > 0` and `loss > 0`. Then there is `d > 0`, depending
+only on `r`, `K` and `loss`, with the following property. Let `a` be a real time and let `x`
+be a nonnegative forward solution of `x′ = r x log(K/x) − loss x^(2/3)` from `a`: for every
+`t ≥ a`, `x(t) ≥ 0` and `x′(t) = r x(t) log(K/x(t)) − loss x(t)^(2/3)` (with value `0` at
+`x(t) = 0`), with the derivative taken within `[a,∞)`, a right derivative at `t = a`. If
+`0 < x(a) < d`, then there is `b` with `a < b ≤ a + 6 x(a)^(1/3)/loss` such that `x(t) > 0`
+for `a ≤ t < b` and `x(t) = 0` for every `t ≥ b`. Negative drift at an arbitrary volume is
+not assumed. -/
+public theorem smallVolume_firstZero {r K loss : ℝ} (hr : 0 < r) (hK : 0 < K)
+    (hloss : 0 < loss) : ∃ d > 0, ∀ (a : ℝ) (x : ℝ → ℝ),
+    IsForwardVolume (growth r K loss) a x → x a ∈ Ioo 0 d →
+    ∃ b ∈ Ioc a (a + 6 * (x a) ^ (1 / 3 : ℝ) / loss),
+      (∀ t ∈ Ico a b, 0 < x t) ∧ ∀ t ∈ Ici b, x t = 0 :=
+  smallVolume_firstZero_of_pos hK hloss
+
+/-- **Upper barrier invariance for adjusted Gompertz surface-loss growth.** Let $r, \mathrm{loss},
+\delta, a \in \mathbb{R}$ and $K, b > 0$ satisfy $r \log(K / b) - \mathrm{loss}\, b^{-1/3} \le
+\delta$. Every nonnegative forward solution of $x' = r x \log(K / x) - \mathrm{loss}\, x^{2/3}
+- \delta x$ from time $a$ starting in $[0, b]$ stays in $[0, b]$ for all $t \ge a$.
+
+Source: derived here. -/
+public theorem adjustedGrowth_forwardInvariant_of_barrier {r K loss δ b a : ℝ}
+    (hK : 0 < K) (hb : 0 < b)
+    (hbar : r * Real.log (K / b) - loss * b ^ (-1 / 3 : ℝ) ≤ δ) (x : ℝ → ℝ)
+    (hx : IsForwardVolume (fun v ↦ growth r K loss v - δ * v) a x) (hstart : x a ∈ Icc 0 b) :
+    MapsTo x (Ici a) (Icc 0 b) :=
+  upper_barrier_of_hasDerivAt hb ((adjusted_growth_nonpos_iff hb r K loss δ).mpr hbar)
+    (fun _ hv ↦ adjustedGrowth_hasDerivAt hK hv)
+    (adjustedGrowth_deriv_continuousOn r K loss δ hK) hx hstart
+
 /-- Proposition 2, upper barrier: let `r,K,loss,b > 0` and `δ ≥ 0` with
 `δ ≥ r log(K/b) − loss b^(−1/3)`. A nonnegative forward solution of
 `x′ = growth(r,K,loss,x) − δ x` starting in `[0,b]` stays in `[0,b]` at every later time.
@@ -453,20 +478,16 @@ public theorem adjustedGrowth_forwardInvariant {r K loss δ b a : ℝ}
     (hr : 0 < r) (hK : 0 < K) (hloss : 0 < loss) (hδ : 0 ≤ δ) (hb : 0 < b)
     (hbar : r * Real.log (K / b) - loss * b ^ (-1 / 3 : ℝ) ≤ δ) (x : ℝ → ℝ)
     (hx : IsForwardVolume (fun v ↦ growth r K loss v - δ * v) a x) (hstart : x a ∈ Icc 0 b) :
-    MapsTo x (Ici a) (Icc 0 b) := by
-  have _ := hr; have _ := hloss; have _ := hδ
-  exact upper_barrier_of_hasDerivAt hb ((adjusted_growth_nonpos_iff hb r K loss δ).mpr hbar)
-    (fun _ hv ↦ adjustedGrowth_hasDerivAt hK hv)
-    (adjustedGrowth_deriv_continuousOn r K loss δ hK) hx hstart
+    MapsTo x (Ici a) (Icc 0 b) :=
+  adjustedGrowth_forwardInvariant_of_barrier hK hb hbar x hx hstart
 
-/-- Theorem 2.1(ii). Let `r > 0`, `K > 0` and `loss > 0`. Then there is a gap `d` with
-`0 < d < K`, depending only on `r`, `K` and `loss`, with the following property. Let `a` be a
-real time and let `x` be a nonnegative forward solution of `x′ = r x log(K/x) − loss x^(2/3)`
-from `a`: for every `t ≥ a`, `x(t) ≥ 0` and `x′(t) = r x(t) log(K/x(t)) − loss x(t)^(2/3)`
-(with value `0` at `x(t) = 0`), with the derivative taken within `[a,∞)`. If `0 < x(a) < K`,
-then there is a time `b ≥ a`, depending on the solution, such that `x(t) ≤ K − d` for every
-`t ≥ b`. -/
-public theorem eventually_below_capacity {r K loss : ℝ} (hr : 0 < r) (hK : 0 < K)
+/-- **Uniform gap below carrying capacity for any real growth rate.** Let $r \in \mathbb{R}$,
+$K > 0$, and $\mathrm{loss} > 0$. Then there exists $d \in (0, K)$ such that every nonnegative
+forward solution $x$ of $x' = r x \log(K / x) - \mathrm{loss}\, x^{2/3}$ from time $a$ with
+$0 < x(a) < K$ satisfies $x(t) \le K - d$ for all sufficiently large $t \ge b \ge a$.
+
+Source: derived here. -/
+public theorem eventually_below_capacity_of_pos {r K loss : ℝ} (hK : 0 < K)
     (hloss : 0 < loss) : ∃ d ∈ Ioo 0 K, ∀ (a : ℝ) (x : ℝ → ℝ),
     IsForwardVolume (growth r K loss) a x → x a ∈ Ioo 0 K →
     ∃ b ≥ a, ∀ t ≥ b, x t ≤ K - d := by
@@ -502,7 +523,7 @@ public theorem eventually_below_capacity {r K loss : ℝ} (hr : 0 < r) (hK : 0 <
   have hx_adj : IsForwardVolume (fun v ↦ growth r K loss v - 0 * v) a x := by
     simpa using hx
   have hle_K : ∀ t ≥ a, x t ≤ K := fun t ht ↦
-    (adjustedGrowth_forwardInvariant hr hK hloss le_rfl hK hbar_K x hx_adj
+    (adjustedGrowth_forwardInvariant_of_barrier hK hK hbar_K x hx_adj
       ⟨hxa.1.le, hxa.2.le⟩ ht).2
   -- Show there exists `b ≥ a` with `x b ≤ K - d`.
   have hex : ∃ b ≥ a, x b ≤ K - d := by
@@ -536,8 +557,21 @@ public theorem eventually_below_capacity {r K loss : ℝ} (hr : 0 < r) (hK : 0 <
   have hxb_fwd : IsForwardVolume (fun v ↦ growth r K loss v - 0 * v) b x := fun s hs ↦
     ⟨(hx s (hba.trans hs)).1, by
       simpa using (hx s (hba.trans hs)).2.mono (Ici_subset_Ici.mpr hba)⟩
-  exact (adjustedGrowth_forwardInvariant hr hK hloss le_rfl hKd_pos hbar_Kd x hxb_fwd
+  exact (adjustedGrowth_forwardInvariant_of_barrier hK hKd_pos hbar_Kd x hxb_fwd
     ⟨(hx b hba).1, hxb⟩ htb).2
+
+/-- Theorem 2.1(ii). Let `r > 0`, `K > 0` and `loss > 0`. Then there is a gap `d` with
+`0 < d < K`, depending only on `r`, `K` and `loss`, with the following property. Let `a` be a
+real time and let `x` be a nonnegative forward solution of `x′ = r x log(K/x) − loss x^(2/3)`
+from `a`: for every `t ≥ a`, `x(t) ≥ 0` and `x′(t) = r x(t) log(K/x(t)) − loss x(t)^(2/3)`
+(with value `0` at `x(t) = 0`), with the derivative taken within `[a,∞)`. If `0 < x(a) < K`,
+then there is a time `b ≥ a`, depending on the solution, such that `x(t) ≤ K − d` for every
+`t ≥ b`. -/
+public theorem eventually_below_capacity {r K loss : ℝ} (hr : 0 < r) (hK : 0 < K)
+    (hloss : 0 < loss) : ∃ d ∈ Ioo 0 K, ∀ (a : ℝ) (x : ℝ → ℝ),
+    IsForwardVolume (growth r K loss) a x → x a ∈ Ioo 0 K →
+    ∃ b ≥ a, ∀ t ≥ b, x t ≤ K - d :=
+  eventually_below_capacity_of_pos hK hloss
 
 /-- Theorem 4.1, equation (4.2). Let `r ≠ 0`, `κ ≥ 0`, `v₀ > 0` and let `a` be a real time.
 Write `rootProfile(r, κ, v₀, s) = (v₀^(1/3) − κ/r) exp(rs/3) + κ/r` and define the shifted
@@ -1032,22 +1066,18 @@ public theorem controlledVolume_terminal {T cap budget : ℝ} (hT : 0 < T)
       rw [mul_assoc, ← Real.exp_add]; simp
     _ = v₀ * Real.exp (-g t) := by rw [hht]
 
-/-- Theorem 4.4, threshold form of a minimizing control. Let `T > 0`, `cap > 0`,
-`budget > 0` and `v₀ > 0`. Let the sensitivity be `ψ(t) = α + β sin(2πt/τ)` with `α ≥ 0`,
-`β ≥ 0` and `τ > 0`, and assume `ψ(t) ≥ 0` for every `t ∈ [0,T]`. Call a control `w`
-admissible if `w` is integrable on `[0,T]`, `0 ≤ w(t) ≤ cap` for almost every `t ∈ [0,T]`,
-and `∫_[0,T] w(t) dt ≤ budget`. Call `y` a state for `w` if `y(0) = v₀`, `y` is absolutely
-continuous on `[0,T]`, and `y′(t) = −ψ(t)w(t)y(t)` for almost every `t ∈ [0,T]`. Let `u` be
-admissible with a state `x`, and suppose that `x(T) ≤ y(T)` for every admissible `w` and
-every state `y` for `w`. Then there is a threshold `c ≥ 0` such that `u = cap` almost
-everywhere on `{t ∈ [0,T] : ψ(t) > c}` and `u = 0` almost everywhere on
-`{t ∈ [0,T] : ψ(t) < c}`. If `c > 0`, then `∫_[0,T] u(t) dt = budget`. On the tie set
-`{t ∈ [0,T] : ψ(t) = c}` only the admissibility constraints apply. The minimizing pair is
-a hypothesis, not an existence claim; `controlledVolume_terminal` states that every
-admissible control has a state. -/
-public theorem minimizingControl_threshold {T cap budget v₀ α β τ : ℝ}
-    (hT : 0 < T) (hcap : 0 < cap) (hbudget : 0 < budget) (hv : 0 < v₀)
-    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hτ : 0 < τ)
+/-- **Threshold form of a minimizing control without positivity of cap, budget, or period.**
+Let $T > 0$, $v_0 > 0$, $\alpha, \beta \ge 0$, and $\mathrm{cap}, \mathrm{budget}, \tau \in
+\mathbb{R}$ with $\psi(t) = \alpha + \beta \sin(2\pi t / \tau) \ge 0$ on $[0, T]$. If an
+admissible control $u$ with state $x$ satisfies $x(T) \le y(T)$ for every admissible control $w$
+and state $y$, then there exists $c \ge 0$ such that $u = \mathrm{cap}$ a.e. on
+$\{t \in [0, T] : \psi(t) > c\}$, $u = 0$ a.e. on $\{t \in [0, T] : \psi(t) < c\}$, and
+$\int_{[0, T]} u = \mathrm{budget}$ whenever $c > 0$.
+
+Source: derived here. -/
+public theorem minimizingControl_threshold_general {T cap budget v₀ α β τ : ℝ}
+    (hT : 0 < T) (hv : 0 < v₀)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β)
     (hψ : ∀ t ∈ Icc 0 T, 0 ≤ sensitivity α β τ t)
     (u x : ℝ → ℝ) (hu : AdmissibleControl T cap budget u)
     (hx : IsControlledState T v₀ (sensitivity α β τ) u x)
@@ -1056,7 +1086,6 @@ public theorem minimizingControl_threshold {T cap budget v₀ α β τ : ℝ}
     ∃ c ≥ 0, (0 < c → (∫ t in Icc 0 T, u t) = budget) ∧
       ∀ᵐ t ∂volume.restrict (Icc 0 T),
         (c < sensitivity α β τ t → u t = cap) ∧ (sensitivity α β τ t < c → u t = 0) := by
-  have _ := hcap; have _ := hbudget; have _ := hτ
   let ψ := sensitivity α β τ
   have hψ_cont : Continuous ψ := by
     unfold ψ sensitivity; fun_prop
@@ -1418,5 +1447,31 @@ public theorem minimizingControl_threshold {T cap budget v₀ α β τ : ℝ}
   refine ⟨c, hc_nonneg, hpart2, ?_⟩
   filter_upwards [hpart1, hpart3] with t h1 h3
   exact ⟨h1, h3⟩
+
+/-- Theorem 4.4, threshold form of a minimizing control. Let `T > 0`, `cap > 0`,
+`budget > 0` and `v₀ > 0`. Let the sensitivity be `ψ(t) = α + β sin(2πt/τ)` with `α ≥ 0`,
+`β ≥ 0` and `τ > 0`, and assume `ψ(t) ≥ 0` for every `t ∈ [0,T]`. Call a control `w`
+admissible if `w` is integrable on `[0,T]`, `0 ≤ w(t) ≤ cap` for almost every `t ∈ [0,T]`,
+and `∫_[0,T] w(t) dt ≤ budget`. Call `y` a state for `w` if `y(0) = v₀`, `y` is absolutely
+continuous on `[0,T]`, and `y′(t) = −ψ(t)w(t)y(t)` for almost every `t ∈ [0,T]`. Let `u` be
+admissible with a state `x`, and suppose that `x(T) ≤ y(T)` for every admissible `w` and
+every state `y` for `w`. Then there is a threshold `c ≥ 0` such that `u = cap` almost
+everywhere on `{t ∈ [0,T] : ψ(t) > c}` and `u = 0` almost everywhere on
+`{t ∈ [0,T] : ψ(t) < c}`. If `c > 0`, then `∫_[0,T] u(t) dt = budget`. On the tie set
+`{t ∈ [0,T] : ψ(t) = c}` only the admissibility constraints apply. The minimizing pair is
+a hypothesis, not an existence claim; `controlledVolume_terminal` states that every
+admissible control has a state. -/
+public theorem minimizingControl_threshold {T cap budget v₀ α β τ : ℝ}
+    (hT : 0 < T) (hcap : 0 < cap) (hbudget : 0 < budget) (hv : 0 < v₀)
+    (hα : 0 ≤ α) (hβ : 0 ≤ β) (hτ : 0 < τ)
+    (hψ : ∀ t ∈ Icc 0 T, 0 ≤ sensitivity α β τ t)
+    (u x : ℝ → ℝ) (hu : AdmissibleControl T cap budget u)
+    (hx : IsControlledState T v₀ (sensitivity α β τ) u x)
+    (hmin : ∀ w y, AdmissibleControl T cap budget w →
+      IsControlledState T v₀ (sensitivity α β τ) w y → x T ≤ y T) :
+    ∃ c ≥ 0, (0 < c → (∫ t in Icc 0 T, u t) = budget) ∧
+      ∀ᵐ t ∂volume.restrict (Icc 0 T),
+        (c < sensitivity α β τ t → u t = cap) ∧ (sensitivity α β τ t < c → u t = 0) :=
+  minimizingControl_threshold_general hT hv hα hβ hψ u x hu hx hmin
 
 end WantedExt.Biology.CancerGenomics.GompertzSurfaceDynamicsWanted
