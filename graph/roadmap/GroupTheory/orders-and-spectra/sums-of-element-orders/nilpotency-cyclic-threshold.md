@@ -18,8 +18,6 @@ then $G$ is nilpotent (its upper central series reaches $G$). The strict inequal
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 - [Quaternion group](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md)
 - [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
-- [Semidirect product of groups](../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
-- [Centralizer of a subset of a group](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
 - [Symmetric group: the group of permutations of a set](../../automorphisms/automorphism-groups/symmetric-group.md)
 
 ## Proof depends on
@@ -36,8 +34,12 @@ then $G$ is nilpotent (its upper central series reaches $G$). The strict inequal
 - [The order-to-order-sum bound for a nontrivial odd cyclic prime-power group](odd-cyclic-prime-power-ratio.md)
 - [A normal cyclic Sylow subgroup above the nilpotency threshold](large-ratio-normal-cyclic-sylow.md)
 - [Nilpotent groups above the thirteen-twenty-firsts ratio](nilpotent-large-ratio-classification.md)
+- [Semidirect product of groups](../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
+- [Centralizer of a subset of a group](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
 
 ## Expansion
+
+The proof uses the solvability criterion and Hall subgroup existence to obtain a p-complement. The sharp endpoint is a separate classification in the source, not a prerequisite here.
 
 - Prove that if $G$ is a [semidirect product](../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md) $P\rtimes H$, where $P$ is a cyclic $p$-group, $|H|>1$ and $\gcd(p,|H|)=1$, then $\psi(G)=|P|\psi(H)+(\psi(P)-|P|)\psi(C_H(P))$, where $C_H(P)$ is the [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) of $P$ in $H$ (used without proof in Tărnăuceanu, 2019, arXiv:1903.09744v1, Lemma 1.4(5), citing Herzog, Longobardi and Maj, *An exact upper bound for sums of element orders in non-cyclic finite groups*, 2018, Lemma 2.2(5)).
 - Prove that a finite group with a cyclic normal Sylow $2$-subgroup has a normal $2$-complement, that is, a normal subgroup $K$ with $G=PK$ and $P\cap K=1$ for a Sylow $2$-subgroup $P$ of $G$ (used without proof in Tărnăuceanu, 2019, arXiv:1903.09744v1, proof of Theorem 1.1).

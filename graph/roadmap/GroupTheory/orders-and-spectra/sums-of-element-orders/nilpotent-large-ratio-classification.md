@@ -22,8 +22,6 @@ Here $C_m$ is the cyclic group of order $m$.
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 - [Quaternion group](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md)
 - [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
-- [Sylow p-subgroup: a maximal p-subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md)
-- [Dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md)
 
 ## Proof depends on
 
@@ -34,6 +32,8 @@ Here $C_m$ is the cyclic group of order $m$.
 - [Prime-power formula for the cyclic order sum](cyclic-prime-power-formula.md)
 - [Generalized quaternion group](../../finite-p-groups/is-generalized-quaternion.md)
 - [Subgroup](../../group-basics/subgroup.md)
+- [Dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md)
+- [Sylow p-subgroup: a maximal p-subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md)
 
 ## Expansion
 
