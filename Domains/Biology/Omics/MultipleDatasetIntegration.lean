@@ -68,9 +68,7 @@ Component `c` of dataset `k` is identified with component `c` of dataset `l`. Th
 * `Model.jointLaw_allocation_data`: for every allocation `c` and every measurable set `B` of
   measurements, the joint law gives `{allocations = c, measurements ∈ B}` the mass
   `∫_B m(c, x) dν(x)`, so `m` is the joint density of allocations and measurements.
-* `posteriorProb_le_one` and `posteriorProb_univ`: posterior probabilities are at most `1`, and
-  the whole allocation space has posterior probability `1` when the total mass is positive and
-  finite.
+* `posteriorProb_le_one`: posterior probabilities are at most `1`.
 * `fusionProb_singleton` and `fusionProb_anti`: when the total mass is positive and finite every
   gene is fused across a single dataset with probability `1`, and for `S ⊆ T` the posterior
   fusion probability across `T` is at most the one across `S`.
@@ -495,16 +493,6 @@ theorem posteriorProb_le_one {n : ℕ} (m : (Fin n → Fin K → Fin N) → ℝ�
   rw [one_mul]
   exact sum_le_sum_of_subset (subset_univ A)
 
-/-- **The allocation space has posterior probability one.** For unnormalized posterior masses
-$m$ of the allocations of $n$ genes whose total $\sum_c m(c)$ is positive and finite, the set of
-all allocations has posterior probability $1$.
-
-Source: P. Kirk, J. E. Griffin, R. S. Savage, Z. Ghahramani and D. L. Wild, Bayesian correlated
-clustering to integrate multiple datasets, Bioinformatics 28 (2012) 3290–3297, Section 2.4. -/
-theorem posteriorProb_univ {n : ℕ} {m : (Fin n → Fin K → Fin N) → ℝ≥0∞} (h0 : ∑ c, m c ≠ 0)
-    (htop : ∑ c, m c ≠ ∞) : posteriorProb m univ = 1 :=
-  ENNReal.div_self h0 htop
-
 /-- **Every gene is fused across one dataset.** For unnormalized posterior masses $m$ of the
 allocations of $n$ genes whose total $\sum_c m(c)$ is positive and finite, every gene has
 posterior fusion probability $1$ across a single dataset.
@@ -515,7 +503,7 @@ theorem fusionProb_singleton {n : ℕ} {m : (Fin n → Fin K → Fin N) → ℝ�
     (htop : ∑ c, m c ≠ ∞) (k : Fin K) (i : Fin n) : fusionProb m {k} i = 1 := by
   have : fusionEvent (N := N) n {k} i = univ := by
     ext c; simp [fusionEvent]
-  rw [fusionProb, this, posteriorProb_univ h0 htop]
+  rw [fusionProb, this, posteriorProb, ENNReal.div_self h0 htop]
 
 /-- **Fusion across more datasets is less probable.** For all unnormalized posterior masses $m$
 of the allocations of $n$ genes, sets $S \subseteq T$ of datasets and every gene $i$, the

@@ -273,14 +273,6 @@ def completeScore {T : ℕ} (p : Prior) (x : Fin T → Site) (g : Fin T → Fin 
     (∏ k, θ.mix.weights k ^ (p.delta k - 1)) *
     ∏ k, (θ.mu k : ℝ) ^ (p.alpha k - 1) * (1 - (θ.mu k : ℝ)) ^ (p.beta k - 1)
 
-/-- Stopping comparison in §2.3. For positive scores, nonincrease of the score is equivalent
-to nonincrease of its logarithm. This criterion does not assert that it is eventually met. -/
-theorem completeScore_stops_iff {T : ℕ} (p : Prior) (x : Fin T → Site) (g g' : Fin T → Fin 3)
-    (θ θ' : Parameters) (h : 0 < completeScore p x g θ) (h' : 0 < completeScore p x g' θ') :
-    Real.log (completeScore p x g' θ') ≤ Real.log (completeScore p x g θ) ↔
-      completeScore p x g' θ' ≤ completeScore p x g θ :=
-  Real.log_le_log_iff h' h
-
 /-- The prior log density up to additive normalizing constants, on the interior. -/
 def priorLogKernel (p : Prior) (θ : Parameters) : ℝ :=
   ∑ k, ((p.delta k - 1) * Real.log (θ.mix.weights k) +

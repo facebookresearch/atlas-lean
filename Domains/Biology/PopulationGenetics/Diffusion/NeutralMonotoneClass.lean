@@ -663,8 +663,10 @@ theorem condExp_modifiedState_path_stoppedValue_add (x : I) {τ : SamplePath →
       projIcc (0 : ℝ) 1 zero_le_one (stoppedValue (modifiedProcess x) ρ ω) =
         stoppedValue (modifiedState x) ρ ω :=
     fun ρ ω => projIcc_of_mem _ (modifiedProcess_mem_Icc x _ ω)
+  have hadapt : StronglyAdapted (naturalFiltration x) (modifiedProcess x) :=
+    Filtration.stronglyAdapted_natural _
   simpa only [hproj] using condExp_indicator_path_stoppedValue_add
-    (continuous_modifiedProcess x) (stronglyAdapted_naturalFiltration x)
+    (continuous_modifiedProcess x) hadapt
     (fun _ _ hst g => condExp_modifiedProcess_eq_wfSemigroup x hst g) hτ hF hFC
 
 end

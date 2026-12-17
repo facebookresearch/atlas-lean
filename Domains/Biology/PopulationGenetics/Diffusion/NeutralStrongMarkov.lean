@@ -402,8 +402,10 @@ theorem condExp_modifiedProcess_stoppedValue_add (x : I)
       projIcc (0 : ℝ) 1 zero_le_one (stoppedValue (modifiedProcess x) ρ ω) =
         stoppedValue (modifiedState x) ρ ω :=
     fun ρ ω => projIcc_of_mem _ (modifiedProcess_mem_Icc x _ ω)
+  have hadapt : StronglyAdapted (naturalFiltration x) (modifiedProcess x) :=
+    Filtration.stronglyAdapted_natural _
   simpa only [hproj] using condExp_stoppedValue_add_ae_eq (continuous_modifiedProcess x)
-    (stronglyAdapted_naturalFiltration x) hmarkov hτ t g
+    hadapt hmarkov hτ t g
 
 /-- **Strong Markov property of the neutral Wright–Fisher realization, unconditional.**
 `condExp_modifiedProcess_stoppedValue_add` with its Markov hypothesis discharged by
