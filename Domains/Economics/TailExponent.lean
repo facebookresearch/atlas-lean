@@ -88,6 +88,21 @@ private theorem momentFn_continuous {n : ℕ} (a w : Fin n → ℝ)
   have hsum := continuous_finsetSum Finset.univ (fun i _ => hterm i)
   exact hsum
 
+/-- For `0 < c` and `1 < b`, the map `s ↦ c * b ^ s` is strictly convex on `ℝ`: it is a
+positive multiple of the exponential of the injective linear map `s ↦ log b * s`. -/
+private theorem strictConvexOn_mul_rpow {c b : ℝ} (hc : 0 < c) (hb : 1 < b) :
+    StrictConvexOn ℝ Set.univ fun s : ℝ => c * b ^ s := by
+  refine ⟨convex_univ, fun x _ y _ hxy u v hu hv huv => ?_⟩
+  have hne : Real.log b * x ≠ Real.log b * y := fun hcon =>
+    hxy (mul_left_cancel₀ (Real.log_pos hb).ne' hcon)
+  have hstrict := strictConvexOn_exp.2 (x := Real.log b * x) (y := Real.log b * y)
+    (Set.mem_univ _) (Set.mem_univ _) hne hu hv huv
+  have harg : Real.log b * (u * x + v * y)
+      = u * (Real.log b * x) + v * (Real.log b * y) := by ring
+  simp only [smul_eq_mul, Real.rpow_def_of_pos (zero_lt_one.trans hb)] at hstrict ⊢
+  rw [harg]
+  linarith [mul_lt_mul_of_pos_left hstrict hc]
+
 /-- `φ` is strictly convex: each summand is convex, a summand with positive weight and value
 above `1` is strictly convex, and that strict summand makes the sum strict. -/
 private theorem momentFn_strictConvexOn {n : ℕ} (a w : Fin n → ℝ)
@@ -95,35 +110,13 @@ private theorem momentFn_strictConvexOn {n : ℕ} (a w : Fin n → ℝ)
     (hgt : ∃ i, 0 < w i ∧ 1 < a i) :
     StrictConvexOn ℝ Set.univ (momentFn n a w) := by
   obtain ⟨i₀, hw₀, ha₀⟩ := hgt
-  have hexp : ∀ (i : Fin n) (s : ℝ),
-      Real.rpow (a i) s = Real.exp (Real.log (a i) * s) := by
-    intro i s
-    rw [Real.rpow_eq_pow, Real.rpow_def_of_pos (hpos i)]
   refine ⟨convex_univ, fun x _ y _ hxy u v hu hv huv => ?_⟩
-  simp only [smul_eq_mul, momentFn, Finset.mul_sum, ← Finset.sum_add_distrib]
+  simp only [smul_eq_mul, momentFn, Finset.mul_sum, ← Finset.sum_add_distrib, Real.rpow_eq_pow]
   refine Finset.sum_lt_sum (fun i _ => ?_) ⟨i₀, Finset.mem_univ i₀, ?_⟩
-  · have harg : Real.log (a i) * (u * x + v * y)
-        = u * (Real.log (a i) * x) + v * (Real.log (a i) * y) := by ring
-    have hconv := convexOn_exp.2 (x := Real.log (a i) * x) (y := Real.log (a i) * y)
-      (Set.mem_univ _) (Set.mem_univ _) hu.le hv.le huv
-    simp only [smul_eq_mul] at hconv
-    have hmul := mul_le_mul_of_nonneg_left hconv (hw_nonneg i)
-    rw [mul_add] at hmul
-    simp only [hexp, harg, mul_left_comm u (w i), mul_left_comm v (w i)]
-    exact hmul
-  · have hlog : Real.log (a i₀) ≠ 0 := ne_of_gt (Real.log_pos ha₀)
-    have hne : Real.log (a i₀) * x ≠ Real.log (a i₀) * y := by
-      intro hcon
-      exact hxy (mul_left_cancel₀ hlog hcon)
-    have harg : Real.log (a i₀) * (u * x + v * y)
-        = u * (Real.log (a i₀) * x) + v * (Real.log (a i₀) * y) := by ring
-    have hstrict := strictConvexOn_exp.2 (x := Real.log (a i₀) * x)
-      (y := Real.log (a i₀) * y) (Set.mem_univ _) (Set.mem_univ _) hne hu hv huv
-    simp only [smul_eq_mul] at hstrict
-    have hmul := mul_lt_mul_of_pos_left hstrict hw₀
-    rw [mul_add] at hmul
-    simp only [hexp, harg, mul_left_comm u (w i₀), mul_left_comm v (w i₀)]
-    exact hmul
+  · simpa only [smul_eq_mul] using ((convexOn_rpow_left (hpos i)).smul (hw_nonneg i)).2
+      (Set.mem_univ x) (Set.mem_univ y) hu.le hv.le huv
+  · simpa only [smul_eq_mul] using (strictConvexOn_mul_rpow hw₀ ha₀).2
+      (Set.mem_univ x) (Set.mem_univ y) hxy hu hv huv
 
 /-- `φ` exceeds `1` somewhere above `1`: the summand above `1` is unbounded in the
 exponent. -/
@@ -157,6 +150,21 @@ private theorem exists_gt_one {n : ℕ} (a w : Fin n → ℝ)
     rw [Real.rpow_eq_pow, Real.rpow_natCast] at hle
     exact lt_of_lt_of_le h1 hle
 
+/-- If `φ` is strictly convex on `ℝ`, `φ(0) = 1`, `0 < b`, and `φ(b) ≤ 1`, then `φ(s) < 1`
+for `0 < s < b`. -/
+private theorem momentFn_lt_one_of_lt_of_le_one {n : ℕ} (a w : Fin n → ℝ)
+    (hφ : StrictConvexOn ℝ Set.univ (momentFn n a w))
+    (h0 : momentFn n a w 0 = 1)
+    {b s : ℝ} (hb0 : 0 < b) (hb : momentFn n a w b ≤ 1)
+    (hs0 : 0 < s) (hsb : s < b) : momentFn n a w s < 1 := by
+  have hmem : s ∈ openSegment ℝ (0 : ℝ) b := by
+    rw [openSegment_eq_Ioo hb0]
+    exact ⟨hs0, hsb⟩
+  have hlt := hφ.lt_on_openSegment (Set.mem_univ 0) (Set.mem_univ b)
+    (ne_of_lt hb0) hmem
+  rw [h0, max_eq_left hb] at hlt
+  exact hlt
+
 /-- If `φ(0) = 1` and `φ(1) < 1`, then `φ` is below `1` on `(0, 1]`, by strict convexity
 between `0` and `1`. -/
 private theorem momentFn_lt_one_of_mem_Ioc {n : ℕ} (a w : Fin n → ℝ)
@@ -166,13 +174,7 @@ private theorem momentFn_lt_one_of_mem_Ioc {n : ℕ} (a w : Fin n → ℝ)
   obtain ⟨hs0, hs1⟩ := hs
   rcases eq_or_lt_of_le hs1 with rfl | hs1'
   · exact h1
-  · have hmem : s ∈ openSegment ℝ (0 : ℝ) 1 := by
-      rw [openSegment_eq_Ioo zero_lt_one]
-      exact ⟨hs0, hs1'⟩
-    have hlt := hφ.lt_on_openSegment (Set.mem_univ 0) (Set.mem_univ 1)
-      zero_ne_one hmem
-    rw [h0, max_eq_left h1.le] at hlt
-    exact hlt
+  · exact momentFn_lt_one_of_lt_of_le_one a w hφ h0 zero_lt_one h1.le hs0 hs1'
 
 /-- Between `0` and a positive root `μ`, that is for `0 < s < μ`, `φ` is below `1`, by
 strict convexity with `φ(0) = 1`. -/
@@ -180,14 +182,8 @@ private theorem momentFn_lt_one_of_lt_of_root {n : ℕ} (a w : Fin n → ℝ)
     (hφ : StrictConvexOn ℝ Set.univ (momentFn n a w))
     (h0 : momentFn n a w 0 = 1)
     {μ s : ℝ} (hμ0 : 0 < μ) (hμ : momentFn n a w μ = 1)
-    (hs0 : 0 < s) (hsμ : s < μ) : momentFn n a w s < 1 := by
-  have hmem : s ∈ openSegment ℝ (0 : ℝ) μ := by
-    rw [openSegment_eq_Ioo hμ0]
-    exact ⟨hs0, hsμ⟩
-  have hlt := hφ.lt_on_openSegment (Set.mem_univ 0) (Set.mem_univ μ)
-    (ne_of_lt hμ0) hmem
-  rw [h0, hμ, max_self] at hlt
-  exact hlt
+    (hs0 : 0 < s) (hsμ : s < μ) : momentFn n a w s < 1 :=
+  momentFn_lt_one_of_lt_of_le_one a w hφ h0 hμ0 hμ.le hs0 hsμ
 
 /-- If `φ(0) = 1`, then above a positive root `φ` is above `1`, by strict convexity on the
 segment from `0`. -/
@@ -197,15 +193,8 @@ private theorem one_lt_momentFn_of_lt_of_root {n : ℕ} (a w : Fin n → ℝ)
     {μ s : ℝ} (hμ0 : 0 < μ) (hμ : momentFn n a w μ = 1)
     (hsμ : μ < s) : 1 < momentFn n a w s := by
   have hs0 : 0 < s := lt_trans hμ0 hsμ
-  have hmem : μ ∈ openSegment ℝ (0 : ℝ) s := by
-    rw [openSegment_eq_Ioo hs0]
-    exact ⟨hμ0, hsμ⟩
-  have hlt := hφ.lt_on_openSegment (Set.mem_univ 0) (Set.mem_univ s)
-    (ne_of_lt hs0) hmem
-  rw [h0, hμ, lt_max_iff] at hlt
-  rcases hlt with h | h
-  · exact absurd h (lt_irrefl _)
-  · exact h
+  exact lt_of_not_ge fun hs =>
+    (momentFn_lt_one_of_lt_of_le_one a w hφ h0 hs0 hs hμ0 hsμ).ne hμ
 
 /-- **The tail exponent equation has a unique positive root, above one.**
 Let `α` take the finitely many positive values `a i` with weights `w i` summing to one,

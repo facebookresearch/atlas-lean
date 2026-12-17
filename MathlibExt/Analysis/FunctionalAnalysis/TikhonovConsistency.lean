@@ -119,6 +119,12 @@ theorem norm_le_of_normal_equations (A : H →L[ℝ] K) (z : K) (x : H) {lam : �
   calc ‖x‖ ≤ (‖z‖ / 2) / Real.sqrt lam := h_div
     _ = ‖z‖ / (2 * Real.sqrt lam) := by rw [div_div]
 
+/-- For all real `t` and `c`, `t * c / (2 * sqrt t) = sqrt t * c / 2`. No sign condition
+is needed: for `t ≤ 0` both sides vanish, since then `sqrt t = 0`. -/
+private lemma mul_div_two_mul_sqrt (t c : ℝ) :
+    t * c / (2 * Real.sqrt t) = Real.sqrt t * c / 2 := by
+  rw [mul_comm 2 (Real.sqrt t), ← div_div, mul_div_right_comm, Real.div_sqrt]
+
 /-- Small-noise consistency under the source condition `xdag = A† w`,
 `b = A xdag`: if `‖bdelta - b‖ ≤ delta` and `xlam` solves the normal
 equations for `bdelta` at `lam > 0`, then
@@ -129,7 +135,6 @@ theorem consistency_bound (A : H →L[ℝ] K) (xdag : H) (w : K) (b bdelta : K)
     (hb : b = A xdag) (hnoise : ‖bdelta - b‖ ≤ delta)
     (hxlam : tikhonovOperator A lam xlam = ContinuousLinearMap.adjoint A bdelta) :
     ‖xlam - xdag‖ ≤ delta / (2 * Real.sqrt lam) + Real.sqrt lam * ‖w‖ / 2 := by
-  have hlam_nn : 0 ≤ lam := le_of_lt hlam
   have hsqrt_pos : 0 < Real.sqrt lam := Real.sqrt_pos.mpr hlam
   have he : tikhonovOperator A lam (xlam - xdag)
       = ContinuousLinearMap.adjoint A ((bdelta - b) - lam • w) := by
@@ -165,12 +170,8 @@ theorem consistency_bound (A : H →L[ℝ] K) (xdag : H) (w : K) (b bdelta : K)
       ≤ (delta + lam * ‖w‖) / (2 * Real.sqrt lam) := by
     rw [div_le_div_iff_of_pos_right h_pos]
     exact h_z_le
-  have h_lam_div : lam * ‖w‖ / (2 * Real.sqrt lam) = Real.sqrt lam * ‖w‖ / 2 := by
-    have hsqrt_ne : Real.sqrt lam ≠ 0 := ne_of_gt hsqrt_pos
-    have hlam_eq : lam = Real.sqrt lam * Real.sqrt lam := (Real.mul_self_sqrt hlam_nn).symm
-    calc lam * ‖w‖ / (2 * Real.sqrt lam)
-        = (Real.sqrt lam * Real.sqrt lam) * ‖w‖ / (2 * Real.sqrt lam) := by rw [← hlam_eq]
-      _ = Real.sqrt lam * ‖w‖ / 2 := by field_simp
+  have h_lam_div : lam * ‖w‖ / (2 * Real.sqrt lam) = Real.sqrt lam * ‖w‖ / 2 :=
+    mul_div_two_mul_sqrt lam ‖w‖
   calc ‖xlam - xdag‖ ≤ ‖(bdelta - b) - lam • w‖ / (2 * Real.sqrt lam) := h_norm
     _ ≤ (delta + lam * ‖w‖) / (2 * Real.sqrt lam) := h_div_le
     _ = delta / (2 * Real.sqrt lam) + lam * ‖w‖ / (2 * Real.sqrt lam) := by rw [add_div]
@@ -195,14 +196,7 @@ theorem convergence (A : H →L[ℝ] K) (xdag : H) (w : K) (b : K)
     have h_cons := consistency_bound A xdag w b (bdelta delta) (xlam delta)
       hdelta hsource hb hnoise hx
     have h_delta_eq : delta / (2 * Real.sqrt delta) = Real.sqrt delta / 2 := by
-      have hdelta_nn : 0 ≤ delta := le_of_lt hdelta
-      have hsqrt_pos : 0 < Real.sqrt delta := Real.sqrt_pos.mpr hdelta
-      have hsqrt_ne : Real.sqrt delta ≠ 0 := ne_of_gt hsqrt_pos
-      have hdelta_eq : delta = Real.sqrt delta * Real.sqrt delta :=
-        (Real.mul_self_sqrt hdelta_nn).symm
-      calc delta / (2 * Real.sqrt delta)
-          = (Real.sqrt delta * Real.sqrt delta) / (2 * Real.sqrt delta) := by rw [← hdelta_eq]
-        _ = Real.sqrt delta / 2 := by field_simp
+      simpa using mul_div_two_mul_sqrt delta 1
     rw [h_delta_eq] at h_cons
     exact h_cons
   have h_event : ∀ᶠ delta in 𝓝[>] (0 : ℝ),

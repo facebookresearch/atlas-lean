@@ -65,10 +65,6 @@ the R-submodule of U_R(L) spanned by all products
 def degreeFiltration (p : ℕ) : Submodule R (UniversalEnvelopingAlgebra R L) :=
   Submodule.span R {a | ∃ xs : List L, xs.length ≤ p ∧ word R L xs = a}
 
-theorem word_mem_degreeFiltration (xs : List L) (p : ℕ) (hp : xs.length ≤ p) :
-    word R L xs ∈ degreeFiltration R L p :=
-  Submodule.subset_span ⟨xs, hp, rfl⟩
-
 theorem degreeFiltration_mono : Monotone (degreeFiltration R L) := by
   intro p q hpq
   apply Submodule.span_mono
@@ -76,14 +72,12 @@ theorem degreeFiltration_mono : Monotone (degreeFiltration R L) := by
   exact ⟨xs, hxs.trans hpq, rfl⟩
 
 theorem one_mem_degreeFiltration (p : ℕ) :
-    (1 : UniversalEnvelopingAlgebra R L) ∈ degreeFiltration R L p := by
-  simpa only [word_nil] using
-    word_mem_degreeFiltration R L [] p (Nat.zero_le p)
+    (1 : UniversalEnvelopingAlgebra R L) ∈ degreeFiltration R L p :=
+  Submodule.subset_span ⟨[], Nat.zero_le p, word_nil R L⟩
 
 theorem ι_mem_degreeFiltration (x : L) :
-    ι R x ∈ degreeFiltration R L 1 := by
-  simpa only [word_cons, word_nil, mul_one] using
-    word_mem_degreeFiltration R L [x] 1 (le_refl 1)
+    ι R x ∈ degreeFiltration R L 1 :=
+  Submodule.subset_span ⟨[x], le_refl 1, by simp [word_cons, word_nil]⟩
 
 /-- For a commutative ring R and an R-Lie algebra L, the
 word-length filtration satisfies F_0 = R·1 inside U_R(L).
@@ -124,8 +118,8 @@ theorem mul_mem_degreeFiltration {p q : ℕ}
       | mem b hb =>
           obtain ⟨ys, hys, rfl⟩ := hb
           rw [← word_append]
-          exact word_mem_degreeFiltration R L (xs ++ ys) (p + q)
-            (by simpa only [List.length_append] using Nat.add_le_add hxs hys)
+          exact Submodule.subset_span
+            ⟨xs ++ ys, by simpa only [List.length_append] using Nat.add_le_add hxs hys, rfl⟩
       | zero =>
           rw [mul_zero]
           exact (degreeFiltration R L (p + q)).zero_mem

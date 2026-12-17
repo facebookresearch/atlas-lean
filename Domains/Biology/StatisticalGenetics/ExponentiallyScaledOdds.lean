@@ -151,7 +151,7 @@ Results Equations (3)–(4), https://doi.org/10.1038/gim.2017.210;
 S. Richards et al., "Standards and guidelines for the interpretation of sequence variants",
 Genetics in Medicine (2015), https://doi.org/10.1038/gim.2015.30. -/
 public theorem exponentially_scaled_odds
-    {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] [DecidableEq ι]
+    {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (P : Set Ω) (E : ι → Set Ω)
     (kind : ι → EvidenceKind) (P₀ X O_Su O_M O_St O_VSt : ℝ)
     (N_Su N_M N_St N_VSt N_BSu N_BSt : ℕ)

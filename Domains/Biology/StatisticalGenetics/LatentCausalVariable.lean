@@ -151,7 +151,7 @@ private theorem integral_odd_right
   integral_eq_zero_of_identDistrib_odd D.symm_right hf fun ω => hodd (D.g1 ω, D.g2 ω)
 
 private theorem integral_factor
-    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (D : Model P) {f : ℝ → ℝ} {g : ℝ × ℝ → ℝ}
     (hf : Measurable f) (hg : Measurable g) :
     ∫ ω, f (D.pi ω) * g (D.g1 ω, D.g2 ω) ∂P =
@@ -170,7 +170,7 @@ private theorem integrable_two
     (hg.mono_exponent (by norm_num : (2 : ENNReal) ≤ 4))
 
 private theorem integrable_four
-    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {f g h k : Ω → ℝ} (hf : MemLp f 4 P) (hg : MemLp g 4 P)
     (hh : MemLp h 4 P) (hk : MemLp k 4 P) :
     Integrable (fun ω => (f ω * g ω) * (h ω * k ω)) P := by

@@ -46,8 +46,8 @@ $\rho(\Omega_a\hat D) = 1$; these are the external stability properties of $\hat
 column stochastic, $\rho(\Omega_a\hat D)$ can differ from $1$ only if $\hat D \ne I$, that is, only if the
 marginal fitnesses of the selected haplotypes at equilibrium vary (pp. 563–564).
 
-The symmetry of transmission is Altenberg and Feldman's: "For simplicity we restrict our analysis here to
-autosomal systems so that there is symmetry in $T$: $T(i \leftarrow j, k) = T(i \leftarrow k, j)$" (p. 560). They
+The symmetry of transmission is Altenberg and Feldman's: to keep things simple, they limit their analysis to
+autosomal systems, so that $T$ is symmetric, $T(i \leftarrow j, k) = T(i \leftarrow k, j)$ (p. 560). They
 take the diagonal matrix of relative marginal fitnesses to be positive (p. 561, (9)). With no interference
 between crossovers in the region between $M$ and $G_1$ and the transmission of the selected haplotype,
 $T = \tilde T$ (p. 562). They write the selection potential as $\hat V = L/(1 - L)$, with the genetic load

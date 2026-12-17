@@ -2028,7 +2028,7 @@ def render_coverage(rows: list[tuple[str, str, str]], library_navigation: str = 
 
 
 def render_roadmap_root(taxonomy: dict, subjects: list[str], previous: str | None) -> str:
-    lines = ["# The Graph of all Maths"]
+    lines = ["# The Graph of Mathematics"]
     for region, members in regions(taxonomy, subjects).items():
         lines += ["", f"## {region}", ""]
         lines += [f"- [{taxonomy['subjects'][subject]['title']}]({subject}/README.md)" for subject in members]

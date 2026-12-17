@@ -84,17 +84,4 @@ public theorem reduceRationalTorsion_injective (h : ¬ (p : ℤ) ∣ W.Δ) {m : 
     Function.Injective (reduceRationalTorsion W p h hm) :=
   IsGoodModel.reduceTorsion_injective (model_reduces W p h) (order_unit p hm)
 
-/-- **Bounding rational torsion by a point count.** If $p$ is prime, $W$ is an integral Weierstrass
-equation whose discriminant $\Delta(W)$ is not divisible by $p$, and $m$ is coprime to $p$, the
-number of rational points killed by $m$ is at most the number of points killed by $m$ on the reduced
-curve over $\mathbb F_p$.
-
-Source: J. S. Milne, *Elliptic Curves* (2006), Ch. II, Corollary 5.7 and Remark 5.8, p. 66; the
-bound for $m$-torsion of an integral Weierstrass equation is derived here from that reduction
-argument. -/
-public theorem natCard_rationalTorsion_le_reducedTorsion (h : ¬ (p : ℤ) ∣ W.Δ) {m : ℕ}
-    (hm : p.Coprime m) : Nat.card (Submodule.torsionBy ℤ (W⁄ℚ).Point m) ≤
-      Nat.card (Submodule.torsionBy ℤ (W⁄(ZMod p)).Point m) :=
-  Nat.card_le_card_of_injective _ (reduceRationalTorsion_injective W p h hm)
-
 end WeierstrassCurve

@@ -801,7 +801,7 @@ private lemma profileShapeScore_neg {a : ℝ} [Nonempty ι] (ha : 0 < a) {k : ι
     field_simp; ring
   nlinarith [mul_le_mul_of_nonneg_left hl hn.le]
 
-private lemma exists_profileShapeScore_pos [Nonempty ι] {k : ι → ℕ} (hM : 0 < countMean k) :
+private lemma exists_profileShapeScore_pos {k : ι → ℕ} (hM : 0 < countMean k) :
     ∃ a, 0 < a ∧ 0 < profileShapeScore a k := by
   obtain ⟨i₀, hi₀⟩ : ∃ i, 0 < k i := by
     by_contra h

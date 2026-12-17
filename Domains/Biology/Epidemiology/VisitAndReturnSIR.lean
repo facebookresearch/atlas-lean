@@ -114,34 +114,33 @@ private theorem infectionBlock_rank {ι : Type*} [Fintype ι] [Nonempty ι]
   rw [Matrix.rank_eq_finrank_span_cols, hc]
   exact finrank_span_singleton hv
 
+/-- Entries of `transitionMatrix`, grouped by residence label: the entry in row `(i, j)` and
+column `(a, b)` is `0` unless `j = b`. When `j = b` it is the loss rate on the diagonal `i = a`;
+off the diagonal it is `-l i j` if `a = j`, else `-r` if `i = j`, else `0`. Assume the index
+type `ι` is finite and has decidable equality. -/
+private theorem transitionMatrix_apply_residence {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (l : Matrix ι ι ℝ) (r μ δ γ : ℝ) (i j a b : ι) :
+    transitionMatrix l r μ δ γ (i, j) (a, b) = if j = b then
+      (if i = a then γ + μ + δ + (if i = j then ∑ k ∈ Finset.univ.erase i, l k i else r)
+      else if a = j then -l i j else if i = j then -r else 0)
+    else 0 := by
+  by_cases hjb : j = b
+  · subst b
+    by_cases hia : i = a <;> simp [transitionMatrix, hia]
+  · simp [transitionMatrix, hjb]
+
 private theorem transition_col_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
     (l : Matrix ι ι ℝ) (r μ δ γ : ℝ) (a b : ι) :
     ∑ q, transitionMatrix l r μ δ γ q (a, b) = γ + μ + δ := by
-  rw [Fintype.sum_prod_type]
-  have hs : ∀ i, ∑ j, transitionMatrix l r μ δ γ (i, j) (a, b) =
-      transitionMatrix l r μ δ γ (i, b) (a, b) := by
-    intro i
-    apply Fintype.sum_eq_single b
-    intro j hj
-    simp [transitionMatrix, Prod.mk.injEq, hj]
-  simp_rw [hs]
+  simp only [Fintype.sum_prod_type, transitionMatrix_apply_residence, Finset.sum_ite_eq',
+    Finset.mem_univ, ite_true]
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ a),
+    Finset.sum_ite_of_false fun i hi => (Finset.mem_erase.mp hi).1]
   by_cases hab : a = b
   · subst a
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ b)]
-    have he : ∀ i ∈ Finset.univ.erase b,
-        transitionMatrix l r μ δ γ (i, b) (b, b) = -l i b := by
-      intro i hi
-      simp [transitionMatrix, Prod.mk.injEq, (Finset.mem_erase.mp hi).1]
-    rw [Finset.sum_congr rfl he]
-    simp [transitionMatrix, Finset.sum_neg_distrib]
+    simp [Finset.sum_neg_distrib]
     ring
-  · rw [← Finset.add_sum_erase _ _ (Finset.mem_univ a)]
-    have he : ∀ i ∈ Finset.univ.erase a,
-        transitionMatrix l r μ δ γ (i, b) (a, b) = if i = b then -r else 0 := by
-      intro i hi
-      simp [transitionMatrix, Prod.mk.injEq, (Finset.mem_erase.mp hi).1, hab]
-    rw [Finset.sum_congr rfl he]
-    simp [transitionMatrix, hab, Ne.symm hab]
+  · simp [hab, Ne.symm hab]
 
 private theorem transition_z {ι : Type*} [Fintype ι] [DecidableEq ι]
     (l : Matrix ι ι ℝ) (r μ δ γ : ℝ) (hl : ∀ i j, 0 ≤ l i j) (hr : 0 ≤ r) :
@@ -235,37 +234,16 @@ private theorem transition_mulVec {ι : Type*} [Fintype ι] [DecidableEq ι]
     (l : Matrix ι ι ℝ) (r μ δ γ : ℝ) (I : ι × ι → ℝ) (i j : ι) :
     (transitionMatrix l r μ δ γ *ᵥ I) (i, j) =
       (γ + μ + δ) * I (i, j) - travel l r I (i, j) := by
-  simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type]
-  have hs : ∀ a, ∑ b, transitionMatrix l r μ δ γ (i, j) (a, b) * I (a, b) =
-      transitionMatrix l r μ δ γ (i, j) (a, j) * I (a, j) := by
-    intro a
-    apply Fintype.sum_eq_single j
-    intro b hb
-    simp [transitionMatrix, Prod.mk.injEq, Ne.symm hb]
-  simp_rw [hs]
+  simp only [Matrix.mulVec, dotProduct, Fintype.sum_prod_type, transitionMatrix_apply_residence,
+    ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i),
+    Finset.sum_ite_of_false fun a ha => Ne.symm (Finset.mem_erase.mp ha).1]
   by_cases hij : i = j
   · subst j
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-    have he : ∀ a ∈ Finset.univ.erase i,
-        transitionMatrix l r μ δ γ (i, i) (a, i) * I (a, i) = -r * I (a, i) := by
-      intro a ha
-      simp [transitionMatrix, Prod.mk.injEq, Ne.symm (Finset.mem_erase.mp ha).1,
-        (Finset.mem_erase.mp ha).1]
-    rw [Finset.sum_congr rfl he, ← Finset.mul_sum]
-    simp [transitionMatrix, travel]
+    rw [Finset.sum_ite_of_false fun a ha => (Finset.mem_erase.mp ha).1]
+    simp [travel, ← Finset.mul_sum]
     ring
-  · rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-    have he : ∀ a ∈ Finset.univ.erase i,
-        transitionMatrix l r μ δ γ (i, j) (a, j) * I (a, j) =
-          if a = j then -l i j * I (j, j) else 0 := by
-      intro a ha
-      by_cases haj : a = j
-      · subst a
-        simp [transitionMatrix, Prod.mk.injEq, hij]
-      · simp [transitionMatrix, Prod.mk.injEq, Ne.symm (Finset.mem_erase.mp ha).1,
-          hij, haj]
-    rw [Finset.sum_congr rfl he]
-    simp [transitionMatrix, travel, hij, Ne.symm hij]
+  · simp [travel, hij, Ne.symm hij]
     ring
 
 private theorem newInfections_derivative {ι : Type*} [Fintype ι] [DecidableEq ι]

@@ -11,9 +11,10 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.MemoryDrivenSVQI
 public import Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsCharFunEqDetLinearization
+public import Domains.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign
 
 /-!
-# Well-posedness, endemic stability and crossing direction for the memory-driven SVQI model
+# Well-posedness, endemic stability for the memory-driven SVQI model
 
 The SVQI model with memory-driven isolation and vaccination, its solutions, equilibria, the
 uniform kernel, the characteristic function and the function `K` are those of
@@ -21,11 +22,12 @@ uniform kernel, the characteristic function and the function `K` are those of
 of solutions, the invariance of `Γ`, the equilibrium count, the stability results at the
 disease-free state and the characterization of purely imaginary roots. The theorem
 `exists_charFun_eq_det_linearization` is proved in
-`Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsCharFunEqDetLinearization`. The statements
-below record the existence and uniqueness part of Theorem 1, the stability of the endemic
-equilibrium for small behavioral sensitivities (Proposition 5) and for fast return from isolation
-with small `q₂` (Theorem 6), and the crossing direction of purely imaginary roots
-(Proposition 8) of Bouziane, Bercisse, Chekroun and Girel.
+`Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsCharFunEqDetLinearization`. The crossing
+direction of purely imaginary roots (Proposition 8) is proved in
+`Domains.Biology.Epidemiology.MemoryDrivenSVQIReDerivRootSign`. The statements below record
+the existence and uniqueness part of Theorem 1, the stability of the endemic equilibrium for
+small behavioral sensitivities (Proposition 5) and for fast return from isolation with small
+`q₂` (Theorem 6).
 
 ## Conventions
 
@@ -83,19 +85,5 @@ theorem_wanted exists_isLocallyAsymptoticallyStable_endemic_of_large_δ {P : Par
     ∃ δ₀ > 0, ∃ η > 0, ∀ δ q₂ : ℝ, δ₀ < δ → 0 < q₂ → q₂ < η →
       ∃ x, {y | IsEndemicEquilibrium { P with δ := δ, q₂ := q₂ } y} = {x} ∧
         IsLocallyAsymptoticallyStable (IsSolution { P with δ := δ, q₂ := q₂ } f τ) x
-
-/-- **Crossing direction of purely imaginary roots.** For `L > 0`, `w > 0` and
-`(B₂ (i w)² + B₁ (i w) + B₀) (1 - e^(-i w L)) ≠ 0`, let `ζ` be differentiable at `T₀` with
-derivative `ζ'`, with `ζ(T₀) = i w` and `ζ(T)` a root of `charFun c L T` for every `T` near `T₀`.
-If `K'(w²) > 0` then `Re ζ' > 0`, and if `K'(w²) < 0` then `Re ζ' < 0`.
-
-Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 6, Proposition 8. -/
-theorem_wanted re_deriv_root_sign (c : CharCoeffs) {L w T₀ : ℝ} (hL : 0 < L) (hw : 0 < w)
-    (hB : (c.B₂ * (w * Complex.I) ^ 2 + c.B₁ * (w * Complex.I) + c.B₀) *
-      (1 - Complex.exp (-(w * Complex.I) * L)) ≠ 0)
-    {ζ : ℝ → ℂ} {ζ' : ℂ} (hζ : HasDerivAt ζ ζ' T₀)
-    (hroot : ∀ᶠ T in 𝓝 T₀, charFun c L T (ζ T) = 0) (hζ₀ : ζ T₀ = w * Complex.I) :
-    (0 < deriv (crossingFun c L) (w ^ 2) → 0 < ζ'.re) ∧
-      (deriv (crossingFun c L) (w ^ 2) < 0 → ζ'.re < 0)
 
 end WantedExt.Biology.Epidemiology.MemoryDrivenSVQIWanted

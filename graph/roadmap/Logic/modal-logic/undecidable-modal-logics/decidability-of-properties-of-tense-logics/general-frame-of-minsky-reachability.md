@@ -16,21 +16,9 @@ The set $A$ is closed under intersection, complement in $W$, $R[\cdot]$ and $R^{
 
 ## Remarks
 
-The source states (p. 194):
+The source's Definition 3.1 (p. 194) introduces the general frame $\mathbb{F} = (W, R, A)$. Its set of points is $W = \{\langle t, k, l\rangle : \langle s, n, m\rangle \rightsquigarrow \langle t, k, l\rangle\} \cup \{a_n, b_n, c_n : n < \omega\} \cup \{a', b', b''\}$. Its relation $R$ is the transitive closure of the union of four relations: $\{(c_i, c_j) : j < i < \omega\}$; $\{(a_i, a_j) : j < i < \omega\} \cup \{(a', a_0)\}$; $\{(b_i, b_j) : j < i < \omega\} \cup \{(b', b_0), (b', b'')\}$; and $\{(\langle t, k, l\rangle, c_t), (\langle t, k, l\rangle, a_k), (\langle t, k, l\rangle, b_l), (\langle t, k, l\rangle, \langle t, k, l\rangle) : \langle s, n, m\rangle \rightsquigarrow \langle t, k, l\rangle\}$. Its admissible sets are $A = \{U \subseteq W : U \text{ is finite or cofinite on } \{c_i : i \in \omega\}\}$. The source remarks that $A$ is plainly closed under $\cap$, $W \setminus (\cdot)$, $R[\cdot]$ and $R^{-1}[\cdot]$, which makes $\mathbb{F}$ a general frame.
 
-> Definition 3.1. Let $\mathbb{F} = (W, R, A)$ be the general frame defined as follows:
->
-> - $W = \{\langle t, k, l\rangle : \langle s, n, m\rangle \rightsquigarrow \langle t, k, l\rangle\} \cup \{a_n, b_n, c_n : n < \omega\} \cup \{a', b', b''\}$;
-> - $R$ is the transitive closure of the union of the following binary relations:
->     - $\{(c_i, c_j) : j < i < \omega\}$;
->     - $\{(a_i, a_j) : j < i < \omega\} \cup \{(a', a_0)\}$;
->     - $\{(b_i, b_j) : j < i < \omega\} \cup \{(b', b_0), (b', b'')\}$;
->     - $\{(\langle t, k, l\rangle, c_t), (\langle t, k, l\rangle, a_k), (\langle t, k, l\rangle, b_l), (\langle t, k, l\rangle, \langle t, k, l\rangle) : \langle s, n, m\rangle \rightsquigarrow \langle t, k, l\rangle\}$.
-> - $A = \{U \subseteq W : U \text{ is finite or cofinite on } \{c_i : i \in \omega\}\}$.
->
-> It is clear that $A$ is closed under $\cap$, $W \setminus (\cdot)$, $R[\cdot]$ and $R^{-1}[\cdot]$, so $\mathbb{F}$ is well-defined as a general frame.
-
-The source states: "Let $\mathsf{M}$ be a Minsky machine and $\langle s, n, m\rangle$ be a configuration of $\mathsf{M}$ such that the set $\{\langle t, k, l\rangle : \mathsf{M} : \langle s, n, m\rangle \rightsquigarrow \langle t, k, l\rangle\}$ is undecidable, given by Theorem 2.4." (p. 193). The source states: "In this paper, Minsky machines are assumed to be deterministic, that is, for each state $t$ there is at most one instruction that acts on the state $t$." (p. 193).
+On p. 193 the source fixes, by its Theorem 2.4, a Minsky machine $\mathsf{M}$ and a configuration $\langle s, n, m\rangle$ of it for which $\{\langle t, k, l\rangle : \mathsf{M} : \langle s, n, m\rangle \rightsquigarrow \langle t, k, l\rangle\}$ is undecidable. On the same page it takes all its Minsky machines to be deterministic: no state $t$ has more than one instruction acting on it.
 
 ## Depends on
 
