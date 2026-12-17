@@ -34,12 +34,10 @@ almost everywhere, with dispersion parameter `σ = v₀ / √2`, and `M(r)` tend
 The assumption `_hR` restricts to nonempty radial ranges; the equivalences also hold on an
 empty range.
 
-Source: J. Bovy, *Dynamics and Astrophysics of Galaxies* (Princeton University Press, 2026),
-[§2.4.5](https://galaxiesbook.org/chapters/I-01.-Gravitation_4-Examples-of-spherical-potentials.html)
-for power-law mass and speed, and
-[§5.6.2](https://galaxiesbook.org/chapters/I-04.-Equilibria-of-Collisionless-Stellar-Systems_6-Spherical-distribution-functions.html)
-for the dispersion convention. The interval equivalences with an almost-everywhere density,
-the reconstruction and the mass limit are derived here. -/
+Source: [J. Bovy, *Dynamics and Astrophysics of Galaxies* (Princeton University Press, 2026,
+§2.4.5 and §5.6.2)][bovy2026galaxies] for the power-law mass and speed and the isothermal
+dispersion convention, respectively. The interval equivalences with an almost-everywhere
+density, the reconstruction and the mass limit are derived here. -/
 public theorem flatRotationCurve {G v₀ : ℝ} (hG : 0 < G) (hv : 0 < v₀)
     (R : WithTop ℝ) (_hR : 0 < R) (ρ : ℝ → ℝ)
     (hρmeas : Measurable (fun s : Ici (0 : ℝ) => ρ s))
