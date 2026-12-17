@@ -14,11 +14,16 @@ For every integer $n \ge 2$ and every finite generating set of the Brin–Thomps
 
 ## Proof depends on
 
-None.
+
+- [Complete reversible Turing machine](complete-reversible-turing-machine.md)
+- [The successor map of a complete reversible machine is bijective](complete-reversible-transition-bijection.md)
+- [The complete reversible machine encoding gives an element of 2V](machine-conjugacy-in-two-v.md)
 
 ## Expansion
 
-Since $2V$ embeds in $nV$ for $n \ge 2$, it suffices to treat $2V$. A Turing machine is complete and reversible when its transition relation defines a bijection $F$ of the configuration space $Q \times \Sigma^{\mathbb{Z}}$; it is uniformly periodic when some power $F^m$ is the identity. Kari and Ollinger proved that uniform periodicity of complete reversible Turing machines is undecidable. The source shows that every complete reversible Turing machine is topologically conjugate to an effectively constructible element of $2V$ acting on $C^2$, with $F$ of finite order exactly when the element is; a solution of the torsion problem in $2V$ would therefore decide uniform periodicity.
+The dimension reduction uses the embedding of $2V$ into $nV$ for every $n\ge 2$: replacing the generators of $2V$ by fixed words for their images transfers a hypothetical torsion algorithm in $nV$ to $2V$. For a complete reversible Turing machine $M$, the successor map $F$ is a bijection of its configuration space. Uniform periodicity means that $F^p$ is the identity on the entire space for some positive integer $p$. The undecidability of this property from the finite transition table is the Kari–Ollinger theorem, cited as Theorem 2.4 by Belk and Bleak.
+
+With at least two tape symbols, the configuration encoding conjugates $F$ to an element $f_M$ of $2V$. With one tape symbol the configuration space is finite, so its bijective successor map is already uniformly periodic. To use the conjugacy in a decision procedure, one needs Proposition 4.3: construct a pair of finite prefix-rectangle partitions representing $f_M$ from the transition table, then compute a generator word using Proposition 3.4. Proposition 4.4 supplies the finite-order test equivalence: for every positive integer $p$, the power $f_M^p$ is the identity exactly when $F^p$ is the identity. Thus an algorithm for torsion in $2V$ would decide uniform periodicity.
 
 ## Sources
 
