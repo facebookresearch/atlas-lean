@@ -9,3 +9,7 @@
 - [Uniform interpolation for the modal μ-calculus](uniform-interpolation-for-the-mu-calculus.md)
 - [Kozen’s proof system for the modal μ-calculus](kozen-modal-mu-proof-system.md)
 - [Consistency-preserving strengthening of a least-fixpoint unfolding](least-fixpoint-consistency-strengthening.md)
+- [Well-named formulas and their binding function](well-named-mu-calculus-binding.md)
+- [Guardedness in the modal μ-calculus](guarded-mu-calculus-formula.md)
+- [Tableaux for guarded modal μ-calculus formulas](mu-calculus-tableau.md)
+- [Markings of modal μ-calculus tableaux](mu-calculus-tableau-marking.md)
