@@ -19,6 +19,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Separation.CompletelyRegular
+import MathlibExt.Probability.Distributions.GaussianCdf
 
 @[expose] public section
 
@@ -103,55 +104,8 @@ private lemma stdNormalCDF_mono : Monotone stdNormalCDF := by
   unfold stdNormalCDF
   exact measureReal_mono (Set.Iic_subset_Iic.mpr h) (measure_ne_top _ _)
 
-private lemma map_neg_gaussianReal_std :
-    Measure.map (fun x : ℝ => -x) (gaussianReal 0 (1 : ℝ≥0)) = gaussianReal 0 1 := by
-  rw [gaussianReal_map_neg]
-  simp
-
-private lemma neg_preimage_Iic_neg (w : ℝ) :
-    (fun x : ℝ => -x) ⁻¹' (Set.Iic (-w)) = Set.Ici w := by
-  ext x
-  simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_Ici, neg_le_neg_iff]
-
-private lemma gaussianReal_Iio_eq_Iic (w : ℝ) :
-    (gaussianReal 0 (1 : ℝ≥0)).real (Set.Iio w)
-      = (gaussianReal 0 1).real (Set.Iic w) := by
-  have h1 : Set.Iic w = Set.Iio w ∪ {w} := by
-    ext x
-    simp only [Set.mem_Iic, Set.mem_Iio, Set.mem_union, Set.mem_singleton_iff,
-      le_iff_lt_or_eq]
-  have hnull : (gaussianReal 0 (1 : ℝ≥0)).real {w} = 0 := by
-    have h0 : (gaussianReal 0 (1 : ℝ≥0)) {w} = 0 :=
-      @NullSingletonClass.measure_singleton _ _ _
-        (nullSingletonClass_gaussianReal (μ := (0 : ℝ)) (v := (1 : ℝ≥0)) one_ne_zero) w
-    unfold Measure.real
-    rw [h0]
-    exact ENNReal.toReal_zero
-  have hdisj : Disjoint (Set.Iio w) ({w} : Set ℝ) := by
-    rw [Set.disjoint_left]
-    intro x hx1 hx2
-    rw [Set.mem_Iio] at hx1
-    rw [Set.mem_singleton_iff] at hx2
-    rw [hx2] at hx1
-    exact absurd hx1 (lt_irrefl _)
-  have h2 : (gaussianReal 0 (1 : ℝ≥0)).real (Set.Iio w ∪ {w})
-      = (gaussianReal 0 1).real (Set.Iio w) := by
-    rw [measureReal_union hdisj (measurableSet_singleton w)
-      (measure_ne_top _ _) (measure_ne_top _ _), hnull, add_zero]
-  rw [← h1] at h2
-  exact h2.symm
-
 private lemma stdNormalCDF_neg (w : ℝ) : stdNormalCDF (-w) = 1 - stdNormalCDF w := by
-  unfold stdNormalCDF
-  have h1 : (gaussianReal 0 (1 : ℝ≥0)).real (Set.Iic (-w))
-      = (gaussianReal 0 1).real (Set.Ici w) := by
-    conv_lhs => rw [← map_neg_gaussianReal_std]
-    rw [map_measureReal_apply measurable_neg measurableSet_Iic, neg_preimage_Iic_neg]
-  have h2 : (gaussianReal 0 (1 : ℝ≥0)).real (Set.Ici w)
-      = 1 - (gaussianReal 0 1).real (Set.Iio w) := by
-    rw [← Set.compl_Iio]
-    exact probReal_compl_eq_one_sub measurableSet_Iio
-  rw [h1, h2, gaussianReal_Iio_eq_Iic]
+  simpa only [stdNormalCDF, cdf_eq_real] using cdf_gaussianReal_neg w
 
 private lemma one_sub_stdNormalCDF_eq_integral_Ioi (w : ℝ) :
     1 - stdNormalCDF w = ∫ t in Set.Ioi w, gaussianPDFReal 0 1 t := by
