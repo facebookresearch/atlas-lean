@@ -22,3 +22,5 @@
 - [Wright–Fisher diffusion bridges](diffusion-bridges.md)
 - [Boundary-preserving discretization of the Wright–Fisher SDE](sde-discretization-near-boundaries.md)
 - [Time-dependent Wright–Fisher diffusions](time-dependent-wright-fisher-diffusions/README.md)
+- [Jacobi eigenfunction moments for the Wright–Fisher martingale problem](jacobi-transition-eigenfunction-moments.md)
+- [Polynomial density ratio for a fixed mutation line count](fixed-line-count-beta-density-ratio.md)

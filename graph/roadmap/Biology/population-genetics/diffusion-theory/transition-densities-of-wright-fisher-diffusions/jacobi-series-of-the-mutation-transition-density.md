@@ -19,10 +19,20 @@ This is the eigenfunction expansion (1.3) of Griffiths and Spanò (2010), shown 
 
 ## Expansion
 
-1. Uniform convergence: the orthonormal Jacobi polynomials are bounded on $[0, 1]$ by a polynomial in $n$. With $a = \theta_2 - 1$, $b = \theta_1 - 1$ and $q = \max(a, b)$, the classical bound is $\max_{[-1,1]}|P_n^{(a,b)}| = \binom{n + q}{n}$ when $q \ge -\frac12$, and $O(n^{-1/2})$ when $q < -\frac12$ (Szegő, Theorem 7.32.1); the normalizing constant grows polynomially. The factor $e^{-\lambda_nt_0}$ decays like $e^{-n^2t_0/2}$.
-2. Coefficients of the true law: since $R_n$ is a polynomial eigenfunction, the martingale problem gives $\frac{d}{dt}\mathbb E_x[R_n(X_t)] = \mathbb E_x[LR_n(X_t)] = -\lambda_n\mathbb E_x[R_n(X_t)]$, so $\mathbb E_x[R_n(X_t)] = e^{-\lambda_nt}R_n(x)$. The density of $K_t(x, \cdot)$ with respect to $\pi$ is bounded for $t > 0$, hence in $L^2(\pi)$: the density of each component $\mathrm{Beta}(\theta_1 + l, \theta_2 + n - l)$ with respect to $\pi$ is at most a polynomial in $n$ times $2^n$, against mixture weights $q_n^\theta(t)$ of order $e^{-n^2t/2}$. It has these coefficients; completeness identifies it with $f_t(x, \cdot)/\pi$ in $L^2(\pi)$, and continuity of both sides gives equality everywhere.
-3. Positivity and normalization follow from the mixture; the small-time limit from the concentration of the Beta mixture at $x$ as the entrance-from-infinity line count grows; Chapman–Kolmogorov from orthonormality, integrating the two uniformly convergent series term by term.
-4. The large-time bound is the first term of the series, the polynomial growth bound controlling the remainder.
+1. Establish the polynomial bound in $n$ for $\sup_{x\in[0,1]}|R_n(x)|$. For the classical polynomials take $a=\theta_2-1$, $b=\theta_1-1$ and $q=\max(a,b)$. The two cases of Szegő's Theorem 7.32.1 are $\max_{[-1,1]}|P_n^{(a,b)}|=\binom{n+q}{n}$ when $q\ge-1/2$ and $O(n^{-1/2})$ when $q<-1/2$. Combine this with a polynomial bound on the orthonormal scaling factor. Use the quadratic decay in $e^{-\lambda_n t_0}$ to prove absolute and uniform convergence on $[t_0,\infty)\times[0,1]^2$ for every $t_0>0$.
+
+2. Use the Jacobi eigenfunction moment identity to obtain $\int_{[0,1]}R_n(y)K_t(x,dy)=e^{-\lambda_nt}R_n(x)$ for the Beta-mixture marginal of every zero-selection martingale-problem solution. To bound the mixture density relative to $\pi$, show that each component ratio is bounded on $[0,1]$ by a polynomial in $n$ times $2^n$, uniformly over component indices $0\le l\le n$. Combine the fixed-count ratio with a quadratic-exponential upper bound in $n$ for the entrance weights $q_n^\theta(t)$ at fixed $t>0$. Establish that the full ratio is bounded and continuous. Use the moments and completeness to identify it with the series in $L^2(\pi)$, then use continuity to obtain pointwise equality.
+
+3. Transfer nonnegativity and normalization from the probability mixture to the series density. For the weak limit as $t\downarrow0$, show that the entrance line count leaves every finite set and that the fixed-count binomial–Beta mixture concentrates at $x$ as the count grows, including at $x=0$ and $x=1$. Prove Chapman–Kolmogorov by justifying termwise integration of the two uniformly convergent series and applying orthonormality.
+
+4. Isolate the first nonconstant mode, with $\lambda_1=\theta/2$, and use the polynomial bound to control the tail uniformly. Deduce the uniform $O(e^{-\lambda_1t})$ estimate for the density ratio, compact-uniform convergence of the density on $(0,1)$, and total variation convergence. Justify why uniform convergence of the density on the full open interval fails when $\pi$ is unbounded, including the case $\theta_1<1$.
+
+## Proof depends on
+
+- [Jacobi eigenfunction moments for the Wright–Fisher martingale problem](jacobi-transition-eigenfunction-moments.md)
+- [Polynomial density ratio for a fixed mutation line count](fixed-line-count-beta-density-ratio.md)
+- [Orthonormal normalization of shifted Jacobi polynomials](jacobi-and-gegenbauer-polynomials-on-0-1.md)
+- [Finite and entrance transition probabilities for the mutation line-count process](transition-probabilities-q-theta-n-t-of-the-non.md)
 
 ## Sources
 
