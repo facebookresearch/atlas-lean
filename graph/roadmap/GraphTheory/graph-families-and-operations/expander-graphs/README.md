@@ -40,6 +40,10 @@ Expanders are sparse graphs that behave like random graphs. Two measures appear 
 - [Is Ramanujan](is-ramanujan.md)
 - [Is Bipartite Ramanujan](is-bipartite-ramanujan.md)
 - [Spectral expanders have logarithmic diameter](logarithmic-diameter.md)
+- [Dispersers From Expanders](dispersers-from-expanders/README.md)
+- [Expander Right Degree](expander-right-degree/README.md)
+- [Random Bipartite Expansion](random-bipartite-expansion/README.md)
+- [Cut-rank bounds for spectral expanders of positive degree](spectral-expansion-cut-rank.md)
 
 ## Related topics
 

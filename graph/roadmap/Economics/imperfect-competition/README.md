@@ -19,3 +19,5 @@ Markets in which firms have market power: monopoly pricing and the Lerner rule, 
 - [Dynamic competition](dynamic-competition/README.md)
 - [Vertical contracting](vertical-contracting/README.md)
 - [Bibliography: imperfect competition and industrial organization, 2001–2026](bibliography-2001-2026-io.md)
+- [Complementary licenses and patent pools](complementary-licenses-and-patent-pools/README.md)
+- [Hotelling price competition](hotelling-price-competition/README.md)

@@ -22,6 +22,7 @@ Classical algebraic geometry of affine and projective varieties: hypersurfaces a
 - [An explicit failure of complex affine-space cancellation](complex-affine-space-cancellation.md)
 - [Undecidable problems for algebraic varieties](undecidable-problems-for-varieties/README.md)
 
+- [Toric and tropical geometry](toric-and-tropical-geometry/README.md)
 - [Real algebraic geometry](real-algebraic-geometry/README.md)
 - [Chart coordinates generate the ring of a Grassmannian chart](adjoin-eq-top-of-is-open-immersion-of-op.md)
 - [Tangent spaces of determinantal varieties](tangent-spaces-of-determinantal-varieties/README.md)

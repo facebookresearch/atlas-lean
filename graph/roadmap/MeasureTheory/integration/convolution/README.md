@@ -7,3 +7,4 @@
 - [Almost everywhere measurability of the convolution of nonnegative functions](aemeasurable-lconvolution.md)
 - [Almost everywhere strong measurability of the convolution integrand at a point](aestrongly-measurable-convolution-integrand-swap-snd.md)
 - [Almost everywhere strong measurability of the convolution integrand on the product](aestrongly-measurable-convolution-integrand.md)
+- [Inverse Power Convolution](inverse-power-convolution/README.md)

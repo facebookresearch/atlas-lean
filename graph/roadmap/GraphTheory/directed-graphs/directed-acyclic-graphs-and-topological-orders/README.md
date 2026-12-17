@@ -54,3 +54,4 @@
 - [Minimum source-to-sink path cover and Dilworth's theorem](min-stpath-cover-size-eq-max-antichain-s.md)
 - [Matching formula for vertex-disjoint path covers](min-path-cover-size-add-matching-num.md)
 - [Width of a finite DAG by matching](max-antichain-size-trans-closure-add-mat.md)
+- [Minimal Layering](minimal-layering/README.md)

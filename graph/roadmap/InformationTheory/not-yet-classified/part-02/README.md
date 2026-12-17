@@ -58,7 +58,6 @@
 - [Plotkin Construction](plotkin-construction/README.md)
 - [Polar Encoder Cost](polar-encoder-cost/README.md)
 - [Polarization Potential](polarization-potential/README.md)
-- [Polynomial QDegree](polynomial-qdegree/README.md)
 - [Positional Mac Williams](positional-mac-williams/README.md)
 - [Predictive Bayes KLRisk](predictive-bayes-klrisk/README.md)
 - [Primal Dual GVDistance](primal-dual-gvdistance/README.md)

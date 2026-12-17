@@ -30,3 +30,5 @@
 - [Extension complexity of convex polygons](extension-complexity-of-convex-polygons/README.md)
 - [Finitely generated cones are closed](is-closed-hull-finset.md)
 - [Boundary step for a violated halfspace](dot-product-eq-of-is-max-on-inter-halfsp.md)
+- [Independent Cone Support](independent-cone-support/README.md)
+- [Mixed Form Duality](mixed-form-duality/README.md)

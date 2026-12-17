@@ -2,7 +2,6 @@
 
 ## Relative FFCurves
 
-- [Local Field Integers](local-field-integers.md)
 - [Annular Source](annular-source.md)
 - [Affine Curve Family](affine-curve-family.md)
 - [Affine Relative Base](affine-relative-base.md)

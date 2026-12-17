@@ -16,3 +16,4 @@
 - [Hansen–Jagannathan bound on the Sharpe ratio](hansen-jagannathan-bound.md)
 
 - [Glosten–Milgrom model](glosten-milgrom-model/README.md)
+- [Collateral for forward contracts](collateral-for-forward-contracts/README.md)

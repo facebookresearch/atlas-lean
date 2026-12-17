@@ -1,6 +1,5 @@
 # Manifold Chern Comparisons
 
-- [Native smooth singular source](native-smooth-singular-source.md)
 - [Native even de Rham quotient source](native-even-de-rham-quotient-source.md)
 - [Native smooth singular integration](native-smooth-singular-integration.md)
 - [Native smooth singular integration quasi Iso](native-smooth-singular-integration-quasi.md)

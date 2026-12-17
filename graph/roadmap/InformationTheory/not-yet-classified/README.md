@@ -66,7 +66,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Plotkin Construction](part-02/plotkin-construction/README.md)
 - [Polar Encoder Cost](part-02/polar-encoder-cost/README.md)
 - [Polarization Potential](part-02/polarization-potential/README.md)
-- [Polynomial QDegree](part-02/polynomial-qdegree/README.md)
 - [Positional Mac Williams](part-02/positional-mac-williams/README.md)
 - [Predictive Bayes KLRisk](part-02/predictive-bayes-klrisk/README.md)
 - [Primal Dual GVDistance](part-02/primal-dual-gvdistance/README.md)

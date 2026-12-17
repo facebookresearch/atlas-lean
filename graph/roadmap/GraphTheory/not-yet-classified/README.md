@@ -20,5 +20,3 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Hill Conjecture For Complete Graph Crossing Numbers](hill-conjecture-for-complete-graph-crossing-numb/README.md)
 - [Sabidussi Eulerian Decomposition](sabidussi-eulerian-decomposition/README.md)
 - [Watts Strogatz Rewiring](watts-strogatz-rewiring/README.md)
-- [Trace of the normalized perfect-matching covariance](labelled-perfect-matching-covariance-tra.md)
-- [Cut-rank bounds for spectral expanders of positive degree](spectral-expansion-cut-rank.md)

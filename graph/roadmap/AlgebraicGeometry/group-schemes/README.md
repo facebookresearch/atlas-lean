@@ -6,3 +6,4 @@ Group schemes over general bases and their actions: finite locally free group sc
 - [Constant group schemes](constant-group-schemes/README.md)
 - [Degrees of endomorphisms of group schemes](degrees-of-endomorphisms-of-group-schemes/README.md)
 - [Torsion points of a p-divisible group via its finite levels](finite-to-torsion-bijective.md)
+- [Cartier Dual Tower Map](cartier-dual-tower-map.md)

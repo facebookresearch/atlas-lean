@@ -194,7 +194,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Midpoint Median Majority](part-17/two-copy-majority-median-failure.md)
 - [Maximal couplings realize statistical distance](part-17/maximal-discrete-coupling.md)
 - [Sharp quarter bound for a fair binomial split](part-17/integral-min-sub-of-has-law-fair-binomia.md)
-- [Curtate lifetime as a tail sum, for any measure](part-17/lintegral-curtate-eq-tsum.md)
 - [Harmonic and superharmonic tests for a Markov chain](part-17/harmonic-and-superharmonic-tests.md)
 - [Convergence of types for real random variables](part-17/convergence-of-types.md)
 - [Block exceedance probability from the conditional excess distribution](part-17/measure-real-maximum-gt-eq-of-threshold.md)

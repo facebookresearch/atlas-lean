@@ -13,3 +13,4 @@ Survival probabilities from a life table and the expected present values of life
 - [Survives](survives.md)
 - [Life Annuity Value](life-annuity-value.md)
 - [Life Annuity Value eq sum](life-annuity-value-eq-sum.md)
+- [Curtate lifetime as a tail sum, for any measure](lintegral-curtate-eq-tsum.md)

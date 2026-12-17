@@ -11,3 +11,5 @@
 - [Rate of a convergent normalized size sequence](spherical-code-rate-eq-of-tendsto.md)
 - [Kissing configurations](kissing-configurations/README.md)
 - [Interlacing bounds and their localisation](variational-rate-bounds/README.md)
+- [Spherical Code Bounds](spherical-code-bounds/README.md)
+- [A spherical model of Hamming distance](exists-unit-representation.md)

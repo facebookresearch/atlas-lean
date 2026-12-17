@@ -20,3 +20,4 @@ How information and incentives shape economic outcomes when parties are asymmetr
 - [Incomplete contracts and renegotiation](incomplete-contracts/README.md)
 - [Delegation](delegation/README.md)
 - [Bibliography 2001–2026: information economics and contracts](bibliography-2001-2026-information-contracts.md)
+- [Job-market signaling](job-market-signaling/README.md)

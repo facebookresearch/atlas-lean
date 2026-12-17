@@ -23,3 +23,4 @@ Walks, paths and cycles in graphs, Eulerian and Hamiltonian cycles, and vertex a
 - [Concatenation of paths meeting at one endpoint is a path](is-path-append-of-is-path.md)
 - [Linear Erdős–Gallai cycle and single-edge decomposition, as a statement](erdos-gallai-cycle-edge-decomposition.md)
 - [Cactus Representations and Sparse Connectivity Certificates](cactus-representation-and-sparse-certificates/README.md)
+- [Gallai–Milgram theorem](gallai-milgram-theorem/README.md)
