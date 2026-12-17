@@ -98,12 +98,6 @@ theorem four_mul_permInversionCount_le {K n k : ℕ} {σ : Equiv.Perm (Fin n)}
   rwa [listInv_vals, listInv_eq_zero_of_pairwise List.pairwise_lt_range, mul_zero, zero_add]
     at this
 
-/-! ### Descents -/
-
-theorem clog_le_of_widthObtainable {K : ℕ∞} {n k : ℕ} {σ : Equiv.Perm (Fin n)}
-    (h : WidthObtainable K n k (List.ofFn σ)) : Nat.clog 2 (permDescents σ + 1) ≤ k :=
-  Nat.clog_le_of_le_pow ((obtainable_iff σ).1 h.obtainable)
-
 /-! ### A scenario that moves blocks to the front -/
 
 section Scenario
@@ -296,8 +290,11 @@ theorem factorial_mul_clog_le_two_mul_sum_widthDistance {K n : ℕ} (hK : 2 ≤ 
     intro σ
     have hd : permDescents σ + permDescents (ρ * σ) = n - 1 :=
       permDescents_add_permDescents_revPerm_mul σ
-    have h1 := clog_le_of_widthObtainable (widthObtainable_widthDistance hK σ)
-    have h2 := clog_le_of_widthObtainable (widthObtainable_widthDistance hK (ρ * σ))
+    have h1 : Nat.clog 2 (permDescents σ + 1) ≤ widthDistance K σ :=
+      Nat.clog_le_of_le_pow ((obtainable_iff σ).1 (widthObtainable_widthDistance hK σ).obtainable)
+    have h2 : Nat.clog 2 (permDescents (ρ * σ) + 1) ≤ widthDistance K (ρ * σ) :=
+      Nat.clog_le_of_le_pow
+        ((obtainable_iff (ρ * σ)).1 (widthObtainable_widthDistance hK (ρ * σ)).obtainable)
     rcases le_total (permDescents (ρ * σ)) (permDescents σ) with h | h
     · have := Nat.clog_mono_right 2 (show n / 2 + 1 ≤ permDescents σ + 1 by omega)
       omega
