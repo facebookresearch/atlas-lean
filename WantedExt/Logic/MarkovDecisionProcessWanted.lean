@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.Probabilistic.DiscreteTimeMarkovChain
+public import CSLibExt.Logics.Probabilistic.MarkovDecisionProcess
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
@@ -22,15 +23,6 @@ open MeasureTheory Set
 open scoped ENNReal NNReal
 
 namespace Cslib.Probabilistic.MarkovDecisionProcessWanted
-
-/-- A Markov decision process has finite state and action sets, an initial state, and a set of
-labels at each state. Each state/action pair either is disabled or specifies a probability
-distribution on successor states; every state has an enabled action. -/
-structure MDP (S A AP : Type*) [Fintype S] [Fintype A] where
-  initial : S
-  transition : S → A → Option (PMF S)
-  label : S → Set AP
-  no_deadlocks : ∀ s, ∃ a p, transition s a = some p
 
 def Enabled {S A AP : Type*} [Fintype S] [Fintype A]
     (M : MDP S A AP) (s : S) (a : A) : Prop :=
