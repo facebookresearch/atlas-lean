@@ -1,6 +1,10 @@
 # Inverse conductivity problem
 
 Calderón's inverse conductivity problem (electrical impedance tomography): weak Dirichlet-to-Neumann maps, Alessandrini's identity, Calderón's linearized uniqueness, Liouville reduction, boundary determination, Faddeev resolvent and Sylvester–Uhlmann CGO global uniqueness ($d \ge 3$), Nachman and Astala–Päivärinta ($d = 2$), logarithmic stability, exponential instability, and conditional Lipschitz stability.
+- [The real-linear Beltrami form of the planar conductivity equation](conductivity-beltrami-reduction.md)
+- [Normalized boundary Hilbert transform for a planar conductivity](beltrami-boundary-hilbert-transform.md)
+- [The conductivity boundary map determines the Beltrami Hilbert transform](dtn-recovers-beltrami-hilbert-transform.md)
+- [Boundary trace criterion for the real-linear Beltrami equation](beltrami-boundary-trace-criterion.md)
 
 ## Forward problem, Dirichlet-to-Neumann map, and identities
 
