@@ -8,3 +8,4 @@
 - [Rank-one convexity and quasiconvexity](rank-one-convexity-and-quasiconvexity/README.md)
 - [Surface energy on the free boundary](surface-energy-on-the-free-boundary/README.md)
 - [Fixed-length catenary extremals](fixed-length-catenary-extremals/README.md)
+- [Multipliers for constraints on paths](multipliers-for-constraints-on-paths/README.md)
