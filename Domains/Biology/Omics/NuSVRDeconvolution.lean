@@ -56,6 +56,10 @@ def deconvolve (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin G → ℝ) (C : ℝ) (h
   selectFractions (LeastSquares.rss X y) [1 / 4, 1 / 2, 3 / 4] fun ν ↦
     if hν : 0 < ν then (exists_optimal_fit X y hG hC hν).choose.1 else 0
 
+/-- Every member `ν` of the grid `[1/4, 1/2, 3/4]` is positive. -/
+private lemma grid_pos : ∀ ν ∈ ([1 / 4, 1 / 2, 3 / 4] : List ℝ), 0 < ν := by
+  norm_num [List.forall_mem_cons, List.forall_mem_nil]
+
 /-- Suppose `G > 0`, `C > 0`, and for each `ν ∈ {1/4, 1/2, 3/4}` the supplied fit `x ν` has
 nonnegative width and minimizes the reduced objective over nonnegative widths for the jointly
 standardized signature and separately standardized profile. Selecting from those slopes by the
@@ -73,9 +77,7 @@ theorem deconvolve_eq_selectFractions (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin 
   let w (ν : ℝ) : Fin K → ℝ :=
     if h : 0 < ν then (exists_optimal_fit X y hG hC h).choose.1 else 0
   have hw (ν : ℝ) (hν : ν ∈ ([1 / 4, 1 / 2, 3 / 4] : List ℝ)) : w ν = (x ν).1 := by
-    have h : 0 < ν := by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hν
-      rcases hν with rfl | rfl | rfl <;> norm_num
+    have h : 0 < ν := grid_pos ν hν
     dsimp only [w]
     rw [dite_eq_left h]
     obtain ⟨he, hm⟩ := (exists_optimal_fit X y hG hC h).choose_spec
@@ -102,9 +104,7 @@ theorem deconvolve_eq_none_of_constant (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin
     rw [deconvolve_eq_selectFractions _ _ _ _ _ (fun _ ↦ 0)]
     · rw [selectFractions_eq_none_iff]; simp
     · intro ν hν
-      have hn : 0 ≤ ν := by
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hν
-        rcases hν with rfl | rfl | rfl <;> norm_num
+      have hn : 0 ≤ ν := (grid_pos ν hν).le
       rw [hy]
       refine ⟨le_rfl, isMinOn_iff.mpr fun z hz ↦ ?_⟩
       have he : 0 ≤ z.2.2 := hz
@@ -120,9 +120,7 @@ theorem deconvolve_eq_none_of_constant (B : Matrix (Fin G) (Fin K) ℝ) (m : Fin
     unfold deconvolve
     rw [hz, selectFractions_eq_none_iff]
     intro ν hν k
-    have hn : 0 < ν := by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hν
-      rcases hν with rfl | rfl | rfl <;> norm_num
+    have hn : 0 < ν := grid_pos ν hν
     rw [dite_eq_left hn]
     obtain ⟨he, hm⟩ := (exists_optimal_fit (0 : Matrix (Fin G) (Fin K) ℝ) (sampleZScore m)
       hG hC hn).choose_spec

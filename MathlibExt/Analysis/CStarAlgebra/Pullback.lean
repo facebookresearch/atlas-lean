@@ -150,14 +150,6 @@ theorem sndHom_apply (f : A →⋆ₙₐ[ℂ] C) (g : B →⋆ₙₐ[ℂ] C)
     (p : Pullback f g) : sndHom f g p = snd f g p :=
   rfl
 
-theorem continuous_fstHom (f : A →⋆ₙₐ[ℂ] C) (g : B →⋆ₙₐ[ℂ] C) :
-    Continuous (fstHom f g) :=
-  map_continuous (fstHom f g)
-
-theorem continuous_sndHom (f : A →⋆ₙₐ[ℂ] C) (g : B →⋆ₙₐ[ℂ] C) :
-    Continuous (sndHom f g) :=
-  map_continuous (sndHom f g)
-
 /-- **Compatibility of the pullback projections.** Let `A,B,C` be nonunital complex C*-algebras and `f :
 A → C`, `g : B → C` nonunital complex star homomorphisms. Their pullback is `{(a,b) ∈ A × B : f(a) =
 g(b)}`, with the inherited maximum norm. For every pullback element `p`, applying `f` to its first

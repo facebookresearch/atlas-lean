@@ -31,84 +31,14 @@ theorem angle_bisector_theorem_general {V P : Type*}
     (h_bet : Sbtw ℝ B D C)
     (h_bis : EuclideanGeometry.angle B A D = EuclideanGeometry.angle D A C) :
     dist B D / dist D C = dist A B / dist A C := by
-  have hAB : A ≠ B := by
-    intro h
-    have h01 : (0 : Fin 3) = 1 := h_tri.injective (by simpa using h)
-    exact (by decide : (0 : Fin 3) ≠ 1) h01
-  have hAC : A ≠ C := by
-    intro h
-    have h02 : (0 : Fin 3) = 2 := h_tri.injective (by simpa using h)
-    exact (by decide : (0 : Fin 3) ≠ 2) h02
-  have himg2 : (fun i : Fin 3 => if i = 0 then A else if i = 1 then B else C) ''
-      (Set.univ \ {(2 : Fin 3)}) = {A, B} := by
-    ext x
-    simp only [Set.mem_image, Set.mem_sdiff, Set.mem_univ, Set.mem_singleton_iff, true_and]
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      fin_cases i <;> simp_all
-    · rintro (rfl | rfl)
-      · exact ⟨0, by decide, by simp⟩
-      · exact ⟨1, by decide, by simp⟩
-  have himg1 : (fun i : Fin 3 => if i = 0 then A else if i = 1 then B else C) ''
-      (Set.univ \ {(1 : Fin 3)}) = {A, C} := by
-    ext x
-    simp only [Set.mem_image, Set.mem_sdiff, Set.mem_univ, Set.mem_singleton_iff, true_and]
-    constructor
-    · rintro ⟨i, hi, rfl⟩
-      fin_cases i <;> simp_all
-    · rintro (rfl | rfl)
-      · exact ⟨0, by decide, by simp⟩
-      · exact ⟨2, by decide, by simp⟩
-  have hC_notmem : C ∉ affineSpan ℝ ({A, B} : Set P) := by
-    have h := h_tri.notMem_affineSpan_sdiff (2 : Fin 3) Set.univ
-    rw [himg2] at h
-    simpa using h
-  have hB_notmem : B ∉ affineSpan ℝ ({A, C} : Set P) := by
-    have h := h_tri.notMem_affineSpan_sdiff (1 : Fin 3) Set.univ
-    rw [himg1] at h
-    simpa using h
+  have hABC : ¬ Collinear ℝ ({A, B, C} : Set P) := by
+    simpa using (affineIndependent_iff_not_collinear_of_ne (i₁ := 0) (i₂ := 1) (i₃ := 2)
+      (by decide) (by decide) (by decide)).mp h_tri
+  have hAB : A ≠ B := ne₁₂_of_not_collinear hABC
+  have hAC : A ≠ C := ne₁₃_of_not_collinear hABC
+  have hBC : B ≠ C := ne₂₃_of_not_collinear hABC
   have hBD : B ≠ D := fun h => h_bet.ne_left h.symm
   have hDC : D ≠ C := h_bet.ne_right
-  have hCD : C ≠ D := fun h => h_bet.ne_right h.symm
-  have hBC : B ≠ C := by
-    intro h
-    have hinj := h_tri.injective
-    have h12 : (1 : Fin 3) = 2 := hinj (by simpa using h)
-    exact (by decide : (1 : Fin 3) ≠ 2) h12
-  have hcolBDC : Collinear ℝ ({B, D, C} : Set P) := h_bet.wbtw.collinear
-  have hABC : ¬ Collinear ℝ ({A, B, C} : Set P) := by
-    intro hcol
-    have hCmem : C ∈ affineSpan ℝ ({A, B} : Set P) :=
-      hcol.mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) hAB
-    exact hC_notmem hCmem
-  have hABD : ¬ Collinear ℝ ({A, B, D} : Set P) := by
-    intro hcol
-    have hDmem : D ∈ affineSpan ℝ ({A, B} : Set P) :=
-      hcol.mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) hAB
-    have hCmemBD : C ∈ affineSpan ℝ ({B, D} : Set P) :=
-      hcolBDC.mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) hBD
-    have hsub : ({B, D} : Set P) ⊆ affineSpan ℝ ({A, B} : Set P) := by
-      intro x hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact mem_affineSpan ℝ (by simp)
-      · exact hDmem
-    have hCmem : C ∈ affineSpan ℝ ({A, B} : Set P) := affineSpan_le.mpr hsub hCmemBD
-    exact hC_notmem hCmem
-  have hACD : ¬ Collinear ℝ ({A, C, D} : Set P) := by
-    intro hcol
-    have hDmem : D ∈ affineSpan ℝ ({A, C} : Set P) :=
-      hcol.mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) hAC
-    have hBmemCD : B ∈ affineSpan ℝ ({C, D} : Set P) :=
-      hcolBDC.mem_affineSpan_of_mem_of_ne (by simp) (by simp) (by simp) hCD
-    have hsub : ({C, D} : Set P) ⊆ affineSpan ℝ ({A, C} : Set P) := by
-      intro x hx
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact mem_affineSpan ℝ (by simp)
-      · exact hDmem
-    have hBmem : B ∈ affineSpan ℝ ({A, C} : Set P) := affineSpan_le.mpr hsub hBmemCD
-    exact hB_notmem hBmem
   have setCAB : ({C, A, B} : Set P) = {A, B, C} := by
     ext x; simp only [Set.mem_insert_iff, Set.mem_singleton_iff]; tauto
   have setACB : ({A, C, B} : Set P) = {A, B, C} := by
@@ -241,36 +171,15 @@ theorem angle_bisector_converse_general {V P : Type*}
     (h_bet : Wbtw ℝ B D C)
     (h_ratio : dist B D / dist D C = dist A B / dist A C) :
     EuclideanGeometry.angle B A D = EuclideanGeometry.angle D A C := by
-  have hAB : A ≠ B := by
-    intro h
-    have h01 : (0 : Fin 3) = 1 := h_tri.injective (by simpa using h)
-    exact (by decide : (0 : Fin 3) ≠ 1) h01
-  have hAC : A ≠ C := by
-    intro h
-    have h02 : (0 : Fin 3) = 2 := h_tri.injective (by simpa using h)
-    exact (by decide : (0 : Fin 3) ≠ 2) h02
+  have hABC : ¬ Collinear ℝ ({A, B, C} : Set P) := by
+    simpa using (affineIndependent_iff_not_collinear_of_ne (i₁ := 0) (i₂ := 1) (i₃ := 2)
+      (by decide) (by decide) (by decide)).mp h_tri
+  have hAB : A ≠ B := ne₁₂_of_not_collinear hABC
+  have hAC : A ≠ C := ne₁₃_of_not_collinear hABC
   have hAD : A ≠ D := by
-    have himg0 : (fun i : Fin 3 => if i = 0 then A else if i = 1 then B else C) ''
-        (Set.univ \ {(0 : Fin 3)}) = {B, C} := by
-      ext x
-      simp only [Set.mem_image, Set.mem_sdiff, Set.mem_univ, Set.mem_singleton_iff, true_and]
-      constructor
-      · rintro ⟨i, hi, rfl⟩
-        fin_cases i <;> simp_all
-      · rintro (rfl | rfl)
-        · exact ⟨1, by decide, by simp⟩
-        · exact ⟨2, by decide, by simp⟩
-    have hA_notmem : A ∉ affineSpan ℝ ({B, C} : Set P) := by
-      have h := h_tri.notMem_affineSpan_sdiff (0 : Fin 3) Set.univ
-      rw [himg0] at h
-      simpa using h
     rintro rfl
-    exact hA_notmem h_bet.mem_affineSpan
-  have hBC : B ≠ C := by
-    have h12 : (1 : Fin 3) ≠ 2 := by decide
-    have h := h_tri.injective.ne h12
-    simp only [ne_eq] at h
-    exact h
+    exact hABC (collinear_insert_of_mem_affineSpan_pair h_bet.mem_affineSpan)
+  have hBC : B ≠ C := ne₂₃_of_not_collinear hABC
   have hbB : B -ᵥ A ≠ 0 := fun h => hAB ((vsub_eq_zero_iff_eq.mp h).symm)
   have hcC : C -ᵥ A ≠ 0 := fun h => hAC ((vsub_eq_zero_iff_eq.mp h).symm)
   have hdD : D -ᵥ A ≠ 0 := fun h => hAD ((vsub_eq_zero_iff_eq.mp h).symm)

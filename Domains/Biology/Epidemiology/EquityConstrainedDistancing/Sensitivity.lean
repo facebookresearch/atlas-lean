@@ -533,7 +533,8 @@ private theorem hasDerivAt_kappa {ρ : Measure ℝ} [IsFiniteMeasure ρ] (h : ρ
 
 private theorem continuous_kappaDeriv {ρ : Measure ℝ} [IsFiniteMeasure ρ]
     (h : ρ (Icc M.um M.uM)ᶜ = 0) : Continuous (M.kappaDeriv ρ) :=
-  ((continuous_expMoment h 3).comp (by fun_prop)).const_mul _ |>.neg
+  ((continuous_iff_continuousAt.2 fun t =>
+    (hasDerivAt_expMoment h 3 t).continuousAt).comp (by fun_prop)).const_mul _ |>.neg
 
 -- The coefficient change `δκ k = ε⁻¹ (κ_{μ + ε (ν - μ j / n j)} - κ_μ)` along the deviation.
 private noncomputable def kappaDir (μ : Fin 2 → Measure ℝ) (j : Fin 2) (ν : Measure ℝ) (k : Fin 2)

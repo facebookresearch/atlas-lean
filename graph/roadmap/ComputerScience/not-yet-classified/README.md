@@ -40,6 +40,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Probabilistic Program Runtime](probabilistic-program-runtime/README.md)
 - [Robust Feasibility](robust-feasibility/README.md)
 - [Scaled Iterate](scaled-iterate/README.md)
+- [Shapley Value Of Facts](shapley-value-of-facts/README.md)
 - [Simulation Lemma Q](simulation-lemma-q/README.md)
 - [Term List Collection](term-list-collection/README.md)
 - [Test Collection](test-collection/README.md)
@@ -61,5 +62,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Central Binom Wallis Bounds](two-mul-sixteen-pow-lt-central-binom-sq.md)
 - [Bitwise](xor-two-pow-sub-one.md)
 - [Density Liminf](lower-density-eq-liminf-icc.md)
-- [List scheduling with rounded processing times](list-schedule-ticks-le.md)
 - [Exponential-weights regret under per-round gain variation](gain-regret-of-round-spread.md)

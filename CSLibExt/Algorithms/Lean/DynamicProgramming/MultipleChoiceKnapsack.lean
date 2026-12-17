@@ -12,6 +12,7 @@ public import Mathlib.Algebra.Order.Monoid.Unbundled.WithTop
 public import Mathlib.Algebra.Order.Monoid.WithTop
 public import Mathlib.Data.List.Forall2
 public import Mathlib.Order.WithBot
+import Mathlib.Data.List.MinMax
 
 /-!
 # Multiple-choice knapsack: the dynamic-programming recurrence
@@ -121,14 +122,9 @@ private theorem foldr_max_mem {γ : Type*} (f : γ → WithBot β) :
     ∀ (l : List γ), (l.map f).foldr max ⊥ = ⊥ ∨ ∃ x ∈ l, f x = (l.map f).foldr max ⊥
   | [] => Or.inl rfl
   | y :: l => by
-      simp only [List.map_cons, List.foldr_cons]
-      rcases le_total (f y) ((l.map f).foldr max ⊥) with h | h
-      · rw [max_eq_right h]
-        rcases foldr_max_mem f l with h' | ⟨x, hx, hfx⟩
-        · exact Or.inl h'
-        · exact Or.inr ⟨x, List.mem_cons_of_mem y hx, hfx⟩
-      · rw [max_eq_left h]
-        exact Or.inr ⟨y, List.mem_cons_self, rfl⟩
+      have hne : (y :: l).map f ≠ [] := by simp
+      have hmax := (List.foldr_max_of_ne_nil hne).symm
+      exact Or.inr (List.mem_map.mp (List.maximum_eq_coe_iff.mp hmax).1)
 
 omit [LinearOrder β] in
 private theorem coe_sum_cons (a : β) (l : List β) :
@@ -154,6 +150,16 @@ theorem le_bestPacking [IsOrderedAddMonoid β] :
   | [], _ :: _, _, hsel, _ => absurd hsel (by simp [IsSelection])
   | _ :: _, [], _, hsel, _ => absurd hsel (by simp [IsSelection])
 
+omit [AddCommMonoid β] in
+/-- If the maximum of `f` over `l` (folded from `⊥`) is a finite value `v`, then `v` is attained
+as `f x` for some `x ∈ l`. -/
+private theorem exists_mem_of_foldr_max_eq_coe {γ : Type*} (f : γ → WithBot β) (l : List γ)
+    {v : β} (h : (l.map f).foldr max ⊥ = v) : ∃ x ∈ l, f x = v := by
+  rcases foldr_max_mem f l with hbot | ⟨x, hmem, hx⟩
+  · rw [hbot] at h
+    exact absurd h WithBot.bot_ne_coe
+  · exact ⟨x, hmem, hx.trans h⟩
+
 /-- The packing recurrence is attained: a finite value is the value of a feasible selection. -/
 theorem exists_eq_of_bestPacking_eq_coe :
     ∀ {groups : List (List (Item β))} {c : ℕ} {v : β}, bestPacking groups c = v →
@@ -164,39 +170,35 @@ theorem exists_eq_of_bestPacking_eq_coe :
       exact ⟨[], List.Forall₂.nil, by simp [totalWeight], by simp [totalValue, hv]⟩
   | group :: groups, c, v, h => by
       simp only [bestPacking] at h
-      rcases foldr_max_mem (β := β) _ group with hbot | ⟨item, hmem, hitem⟩
-      · rw [hbot] at h
-        exact absurd h WithBot.bot_ne_coe
-      · rw [h] at hitem
-        by_cases hle : item.weight ≤ c
-        · simp only [hle, ↓reduceIte] at hitem
-          cases hrest : bestPacking groups (c - item.weight) with
-          | bot => rw [hrest, WithBot.add_bot] at hitem; exact absurd hitem WithBot.bot_ne_coe
-          | coe r =>
-              rw [hrest, ← WithBot.coe_add, WithBot.coe_inj] at hitem
-              obtain ⟨choice, hsel, hw, hv⟩ := exists_eq_of_bestPacking_eq_coe hrest
-              refine ⟨item :: choice, List.Forall₂.cons hmem hsel, ?_, ?_⟩
-              · simp only [totalWeight, List.map_cons, List.sum_cons] at hw ⊢; omega
-              · simp only [totalValue, List.map_cons, List.sum_cons] at hv ⊢
-                rw [hv, hitem]
-        · simp only [hle, ↓reduceIte] at hitem
-          exact absurd hitem WithBot.bot_ne_coe
+      obtain ⟨item, hmem, hitem⟩ := exists_mem_of_foldr_max_eq_coe _ group h
+      split_ifs at hitem
+      · obtain ⟨a, r, ha, hrest, hitem⟩ := WithBot.add_eq_coe.mp hitem
+        obtain rfl := WithBot.coe_injective ha
+        obtain ⟨choice, hsel, hw, hv⟩ := exists_eq_of_bestPacking_eq_coe hrest.symm
+        refine ⟨item :: choice, List.Forall₂.cons hmem hsel, ?_, ?_⟩
+        · simp only [totalWeight, List.map_cons, List.sum_cons] at hw ⊢; omega
+        · simp only [totalValue, List.map_cons, List.sum_cons] at hv ⊢
+          rw [hv, hitem]
+      · exact absurd hitem WithBot.bot_ne_coe
+
+omit [AddCommMonoid β] in
+/-- Let `x : WithBot β` bound `val s` from above for every `s` satisfying `Q`, and suppose some
+`s` satisfies `Q` whenever `x` is finite. Then `x = ⊥` exactly when no `s` satisfies `Q`. -/
+private theorem eq_bot_iff_not_exists {S : Type*} {x : WithBot β} {val : S → β} {Q : S → Prop}
+    (hle : ∀ s, Q s → (val s : WithBot β) ≤ x) (hex : ∀ v : β, x = v → ∃ s, Q s) :
+    x = ⊥ ↔ ¬ ∃ s, Q s := by
+  constructor
+  · rintro rfl ⟨s, hs⟩
+    exact WithBot.coe_ne_bot (le_bot_iff.mp (hle s hs))
+  · exact fun h => WithBot.eq_bot_iff_forall_ne.mpr fun v hv => h (hex v hv.symm)
 
 /-- The packing recurrence is `⊥` exactly when no selection fits the capacity. -/
 theorem bestPacking_eq_bot_iff [IsOrderedAddMonoid β] {groups : List (List (Item β))} {c : ℕ} :
     bestPacking groups c = ⊥ ↔
       ¬ ∃ choice, IsSelection groups choice ∧ totalWeight choice ≤ c := by
-  constructor
-  · rintro h ⟨choice, hsel, hw⟩
-    have := le_bestPacking hsel hw
-    rw [h] at this
-    exact WithBot.coe_ne_bot (le_bot_iff.mp this)
-  · intro h
-    cases hb : bestPacking groups c with
-    | bot => rfl
-    | coe v =>
-        obtain ⟨choice, hsel, hw, -⟩ := exists_eq_of_bestPacking_eq_coe hb
-        exact absurd ⟨choice, hsel, hw⟩ h
+  refine eq_bot_iff_not_exists (fun choice h => le_bestPacking h.1 h.2) fun v hv => ?_
+  obtain ⟨choice, hsel, hw, -⟩ := exists_eq_of_bestPacking_eq_coe hv
+  exact ⟨choice, hsel, hw⟩
 
 /-- The covering recurrence is an upper bound: every selection of total weight at least `L` has
 value at most `bestCovering`. -/
@@ -235,35 +237,22 @@ theorem exists_eq_of_bestCovering_eq_coe :
         exact absurd h WithBot.bot_ne_coe
   | group :: groups, L, v, h => by
       simp only [bestCovering] at h
-      rcases foldr_max_mem (β := β) _ group with hbot | ⟨item, hmem, hitem⟩
-      · rw [hbot] at h
-        exact absurd h WithBot.bot_ne_coe
-      · rw [h] at hitem
-        cases hrest : bestCovering groups (L - item.weight) with
-        | bot => rw [hrest, WithBot.add_bot] at hitem; exact absurd hitem WithBot.bot_ne_coe
-        | coe r =>
-            rw [hrest, ← WithBot.coe_add, WithBot.coe_inj] at hitem
-            obtain ⟨choice, hsel, hw, hv⟩ := exists_eq_of_bestCovering_eq_coe hrest
-            refine ⟨item :: choice, List.Forall₂.cons hmem hsel, ?_, ?_⟩
-            · simp only [totalWeight, List.map_cons, List.sum_cons] at hw ⊢; omega
-            · simp only [totalValue, List.map_cons, List.sum_cons] at hv ⊢
-              rw [hv, hitem]
+      obtain ⟨item, hmem, hitem⟩ := exists_mem_of_foldr_max_eq_coe _ group h
+      obtain ⟨a, r, ha, hrest, hitem⟩ := WithBot.add_eq_coe.mp hitem
+      obtain rfl := WithBot.coe_injective ha
+      obtain ⟨choice, hsel, hw, hv⟩ := exists_eq_of_bestCovering_eq_coe hrest.symm
+      refine ⟨item :: choice, List.Forall₂.cons hmem hsel, ?_, ?_⟩
+      · simp only [totalWeight, List.map_cons, List.sum_cons] at hw ⊢; omega
+      · simp only [totalValue, List.map_cons, List.sum_cons] at hv ⊢
+        rw [hv, hitem]
 
 /-- The covering recurrence is `⊥` exactly when no selection reaches the target. -/
 theorem bestCovering_eq_bot_iff [IsOrderedAddMonoid β] {groups : List (List (Item β))} {L : ℕ} :
     bestCovering groups L = ⊥ ↔
       ¬ ∃ choice, IsSelection groups choice ∧ L ≤ totalWeight choice := by
-  constructor
-  · rintro h ⟨choice, hsel, hw⟩
-    have := le_bestCovering hsel hw
-    rw [h] at this
-    exact WithBot.coe_ne_bot (le_bot_iff.mp this)
-  · intro h
-    cases hb : bestCovering groups L with
-    | bot => rfl
-    | coe v =>
-        obtain ⟨choice, hsel, hw, -⟩ := exists_eq_of_bestCovering_eq_coe hb
-        exact absurd ⟨choice, hsel, hw⟩ h
+  refine eq_bot_iff_not_exists (fun choice h => le_bestCovering h.1 h.2) fun v hv => ?_
+  obtain ⟨choice, hsel, hw, -⟩ := exists_eq_of_bestCovering_eq_coe hv
+  exact ⟨choice, hsel, hw⟩
 
 /-- The bottom-up packing table: for each suffix of the groups, the row of best values at
 capacities `0, …, capacity`, each row computed from the next one by one scan of its group per

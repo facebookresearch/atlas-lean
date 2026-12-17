@@ -108,13 +108,8 @@ noncomputable def ofOrdinaryAdjointPair
   let _ : SMul ℂᵐᵒᵖ (ScalarRight K) := instOppositeSMul K
   let _ : CStarModule ℂᵐᵒᵖ (ScalarRight H) := cStarModule H
   let _ : CStarModule ℂᵐᵒᵖ (ScalarRight K) := cStarModule K
-  let T' : ScalarRight H →L[ℂ] ScalarRight K :=
-    (equivL K).symm.toContinuousLinearMap.comp
-      (T.comp (equivL H).toContinuousLinearMap)
-  let S' : ScalarRight K →L[ℂ] ScalarRight H :=
-    (equivL H).symm.toContinuousLinearMap.comp
-      (S.comp (equivL K).toContinuousLinearMap)
-  exact CStarModule.AdjointableOperator.ofAdjointPair T' S' (by
+  exact CStarModule.AdjointableOperator.ofAdjointPair
+    (continuousLinearMap H K T) (continuousLinearMap K H S) (by
     intro x y
     rw [ScalarRight.rightInner_apply, ScalarRight.rightInner_apply]
     change ⟪T (equivL H x), equivL K y⟫_ℂ =
@@ -139,35 +134,8 @@ theorem ofOrdinaryAdjointPair_toContinuousLinearMap
     let _ : CStarModule ℂᵐᵒᵖ (ScalarRight H) := cStarModule H
     let _ : CStarModule ℂᵐᵒᵖ (ScalarRight K) := cStarModule K
     (ofOrdinaryAdjointPair H K T S h).toContinuousLinearMap =
-      continuousLinearMap H K T := by
-  let _ : NormedAddCommGroup (ScalarRight H) := instNormedAddCommGroup H
-  let _ : NormedAddCommGroup (ScalarRight K) := instNormedAddCommGroup K
-  let _ : Module ℂ (ScalarRight H) := instComplexModule H
-  let _ : NormedSpace ℂ (ScalarRight H) := instNormedSpace H
-  let _ : Module ℂ (ScalarRight K) := instComplexModule K
-  let _ : NormedSpace ℂ (ScalarRight K) := instNormedSpace K
-  let _ : SMul ℂᵐᵒᵖ (ScalarRight H) := instOppositeSMul H
-  let _ : SMul ℂᵐᵒᵖ (ScalarRight K) := instOppositeSMul K
-  let _ : CStarModule ℂᵐᵒᵖ (ScalarRight H) := cStarModule H
-  let _ : CStarModule ℂᵐᵒᵖ (ScalarRight K) := cStarModule K
-  let T' : ScalarRight H →L[ℂ] ScalarRight K :=
-    (equivL K).symm.toContinuousLinearMap.comp
-      (T.comp (equivL H).toContinuousLinearMap)
-  let S' : ScalarRight K →L[ℂ] ScalarRight H :=
-    (equivL H).symm.toContinuousLinearMap.comp
-      (S.comp (equivL K).toContinuousLinearMap)
-  have h' : ∀ x y,
-      CStarModule.rightInner (B := ℂ) (T' x) y =
-        CStarModule.rightInner (B := ℂ) x (S' y) := by
-    intro x y
-    rw [ScalarRight.rightInner_apply, ScalarRight.rightInner_apply]
-    change ⟪T (equivL H x), equivL K y⟫_ℂ =
-      ⟪equivL H x, S (equivL K y)⟫_ℂ
-    exact h _ _
-  change (CStarModule.AdjointableOperator.ofAdjointPair T' S' h').toContinuousLinearMap =
-    T'
-  exact CStarModule.AdjointableOperator.ofAdjointPair_toContinuousLinearMap
-    T' S' h'
+      continuousLinearMap H K T :=
+  rfl
 
 @[simp]
 theorem ofOrdinaryAdjointPair_adjoint
@@ -187,34 +155,8 @@ theorem ofOrdinaryAdjointPair_adjoint
     let _ : CStarModule ℂᵐᵒᵖ (ScalarRight H) := cStarModule H
     let _ : CStarModule ℂᵐᵒᵖ (ScalarRight K) := cStarModule K
     (ofOrdinaryAdjointPair H K T S h).adjoint =
-      continuousLinearMap K H S := by
-  let _ : NormedAddCommGroup (ScalarRight H) := instNormedAddCommGroup H
-  let _ : NormedAddCommGroup (ScalarRight K) := instNormedAddCommGroup K
-  let _ : Module ℂ (ScalarRight H) := instComplexModule H
-  let _ : NormedSpace ℂ (ScalarRight H) := instNormedSpace H
-  let _ : Module ℂ (ScalarRight K) := instComplexModule K
-  let _ : NormedSpace ℂ (ScalarRight K) := instNormedSpace K
-  let _ : SMul ℂᵐᵒᵖ (ScalarRight H) := instOppositeSMul H
-  let _ : SMul ℂᵐᵒᵖ (ScalarRight K) := instOppositeSMul K
-  let _ : CStarModule ℂᵐᵒᵖ (ScalarRight H) := cStarModule H
-  let _ : CStarModule ℂᵐᵒᵖ (ScalarRight K) := cStarModule K
-  let T' : ScalarRight H →L[ℂ] ScalarRight K :=
-    (equivL K).symm.toContinuousLinearMap.comp
-      (T.comp (equivL H).toContinuousLinearMap)
-  let S' : ScalarRight K →L[ℂ] ScalarRight H :=
-    (equivL H).symm.toContinuousLinearMap.comp
-      (S.comp (equivL K).toContinuousLinearMap)
-  have h' : ∀ x y,
-      CStarModule.rightInner (B := ℂ) (T' x) y =
-        CStarModule.rightInner (B := ℂ) x (S' y) := by
-    intro x y
-    rw [ScalarRight.rightInner_apply, ScalarRight.rightInner_apply]
-    change ⟪T (equivL H x), equivL K y⟫_ℂ =
-      ⟪equivL H x, S (equivL K y)⟫_ℂ
-    exact h _ _
-  change (CStarModule.AdjointableOperator.ofAdjointPair T' S' h').adjoint =
-    S'
-  exact CStarModule.AdjointableOperator.ofAdjointPair_adjoint T' S' h'
+      continuousLinearMap K H S :=
+  rfl
 
 @[simp]
 theorem ofOrdinaryAdjointPair_apply
