@@ -81,9 +81,10 @@ private theorem pad {items : List ℕ} {C bins} (h : IsPacking items C bins) (k 
 
 -- That definition requires exactly K bins while the solver minimizes occupied bins; padding with
 -- empty bins bridges the conventions in both directions, including an empty input or zero budget.
+-- In particular it fails for every K once an item exceeds C, since solve then returns none.
 /-- **Exact threshold for the original `BinPackingFeasible` decision.**
 `BinPackingFeasible (items, C, K)` holds exactly when `solve items C = some (k, bs)` for some
-`k ≤ K` and some `bs`; in particular it fails for every `K` once an item exceeds `C`.
+`k ≤ K` and some `bs`.
 
 Source: repository's `binPackingFeasible_iff_exists`, and padding proved here. -/
 theorem budget_iff (items : List ℕ) (C K : ℕ) :

@@ -57,8 +57,9 @@ def rank (w : ι → ℕ) (C : ℕ) (bs : Bins ι) := key C bs.length (active w 
 
 -- The update does not check that the item fits by itself or that the ID is fresh; those are
 -- hypotheses of `packs_put`.
-/-- **Extend by one identified occurrence.** `put w C i [] = [[i]]`; otherwise, with first bin `b`,
-`put` adds `i` to `b` if `load w b + w i ≤ C`, and adds `[i]` as a new first bin if not.
+/-- **Extend by one identified occurrence.** `put w C i [] = [[i]]`; otherwise, with first bin `b`
+and remaining bins `bs`, `put` gives `(i :: b) :: bs` if `load w b + w i ≤ C`, and `[i] :: b :: bs`
+if not.
 
 Source: witness-producing extension for the offline subset recurrence here. -/
 def put (w : ι → ℕ) (C : ℕ) (i : ι) : Bins ι → Bins ι

@@ -73,8 +73,8 @@ theorem update_best {w : Fin n → ℕ} {C S prior} (ne : S.Nonempty)
     have b := ih i h; have add := put_mono b.1 sub (fit i h) (b.2 t sub)
     exact (List.apply_minOn_le_of_mem (f := rank w C) (member h)).trans (add.trans le)
 
-/-- **Materialized subset keys of one cardinality.** `keys U k` lists every `k`-element subset of
-`U` once, as the sets of entries of the length-`k` sublists of the increasing list of `U`.
+/-- **Materialized subset keys of one cardinality.** `keys U k` is the list of the sets of entries
+of the length-`k` sublists of the increasing list of `U`.
 
 Source: Mathlib `List.sublistsLen` on sorted finite sets. -/
 @[expose] def keys (U : Finset (Fin n)) (k : ℕ) := (U.sort.sublistsLen k).map List.toFinset
