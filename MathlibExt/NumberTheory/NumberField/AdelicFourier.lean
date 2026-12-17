@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -85,11 +85,6 @@ public theorem fourierIntegral_add (ψ : AddChar A ℂ) (μ : Measure A) {f g : 
       fourierIntegral ψ μ f w + fourierIntegral ψ μ g w := by
   simp only [fourierIntegral, Pi.add_apply, mul_add]
   exact integral_add hf hg
-
-public theorem norm_fourierIntegral_le_integral_norm (ψ : AddChar A ℂ)
-    (μ : Measure A) (f : A → ℂ)
-    (w : A) : ‖fourierIntegral ψ μ f w‖ ≤ ∫ v, ‖ψ (-(v * w)) * f v‖ ∂μ :=
-  norm_integral_le_integral_norm _
 
 public theorem fourierIntegral_comp_add_right [MeasurableAdd A] (ψ : AddChar A ℂ)
     (μ : Measure A)

@@ -14,7 +14,7 @@ at commit 6e837e75355538c7f80bab5b956861e86c4eacc2:
 the theorem files `Theorems/Thm_<Y>.lean` and solution files `P2M/Sol/S_<Y>.lean`
 for `<Y>` in the list below, where `CF_` abbreviates `CerednikDrinfeld_FormalOmega_`:
 `CF_DeligneDatum_exists_drinfeldDatum_isQuadrupleOf_of_inEdgeChart`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -436,7 +436,7 @@ variable {M' M : FullLattice 𝒪 K} (d : DeligneDatum (K := K) π B)
 private theorem not_mem_smul_top_of_bijective {P Q : Type} [AddCommGroup P] [Module B P]
     [AddCommGroup Q]
     [Module B Q]
-    [Module.Invertible B P] [Module.Invertible B Q] (f : P →ₗ[B] Q) (x : PrimeSpectrum B)
+    [Module.Invertible B P] (f : P →ₗ[B] Q) (x : PrimeSpectrum B)
     (hf : Function.Bijective (LocalizedModule.map x.asIdeal.primeCompl f)) (t : P)
     (ht : t ∉ x.asIdeal • (⊤ : Submodule B P)) : f t ∉ x.asIdeal • (⊤ : Submodule B Q) := by
   intro hft

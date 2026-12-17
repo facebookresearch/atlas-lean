@@ -520,6 +520,23 @@ private theorem _ll_minimal {H : List OpRec} {L : ℕ → List OpRec}
         exact hmin' x hxS' hprec
   exact key S.length S le_rfl hmem hne
 
+/-- If `a` occurs before `b` in `l`, then `a` occurs before `b` in `c :: l`. -/
+private theorem _ll_before_cons_of_before {a b c : OpRec} {l : List OpRec}
+    (hab : _ll_before a b l) : _ll_before a b (c :: l) := by
+  obtain ⟨i, j, hi, hj, hlt, hai, hbj⟩ := hab
+  refine ⟨i + 1, j + 1, Nat.succ_lt_succ hi, Nat.succ_lt_succ hj,
+    Nat.succ_lt_succ hlt, ?_, ?_⟩
+  · rw [List.getElem_cons_succ]; exact hai
+  · rw [List.getElem_cons_succ]; exact hbj
+
+/-- The head `c` of `c :: l` occurs before every member `b` of `l`. -/
+private theorem _ll_before_cons_head {b c : OpRec} {l : List OpRec}
+    (hb : b ∈ l) : _ll_before c b (c :: l) := by
+  obtain ⟨j, hj, hjb⟩ := List.mem_iff_getElem.mp hb
+  refine ⟨0, j + 1, Nat.zero_lt_succ _, Nat.succ_lt_succ hj,
+    Nat.zero_lt_succ j, List.getElem_cons_zero c l _, ?_⟩
+  rw [List.getElem_cons_succ]; exact hjb
+
 /-- A finite acyclic precedence has a linear extension. -/
 private theorem _ll_extend {H : List OpRec} {L : ℕ → List OpRec}
     (hRT : ∀ o, RespectsRT (L o)) (hLn : ∀ o, (L o).Nodup)
@@ -637,17 +654,7 @@ private theorem _ll_extend {H : List OpRec} {L : ℕ → List OpRec}
             have hbS' : b ∈ S' := by
               rw [hS'def, List.mem_filter]
               exact ⟨hb, decide_eq_true hbem⟩
-            have hbL : b ∈ lin' := hperm'.mem_iff.mpr hbS'
-            obtain ⟨j, hj, hjb⟩ := List.mem_iff_getElem.mp hbL
-            have h0 : 0 < (m :: lin').length := by simp
-            have hj1 : j + 1 < (m :: lin').length := by
-              simp [List.length_cons]
-              omega
-            refine ⟨0, j + 1, h0, hj1, Nat.zero_lt_succ j, ?_, ?_⟩
-            · exact List.getElem_cons_zero m lin' h0
-            · have hcs := List.getElem_cons_succ m lin' j hj1
-              rw [hcs]
-              exact hjb
+            exact _ll_before_cons_head (hperm'.mem_iff.mpr hbS')
           · have hbS' : b ∈ S' := by
               by_cases hbm : b = m
               · subst b
@@ -657,20 +664,7 @@ private theorem _ll_extend {H : List OpRec} {L : ℕ → List OpRec}
             have haS' : a ∈ S' := by
               rw [hS'def, List.mem_filter]
               exact ⟨ha, decide_eq_true ham⟩
-            obtain ⟨i, j, hi, hj, hlt, hai, haj⟩ := hbef' a b haS' hbS' hprec
-            have hi1 : i + 1 < (m :: lin').length := by
-              simp [List.length_cons]
-              omega
-            have hj1 : j + 1 < (m :: lin').length := by
-              simp [List.length_cons]
-              omega
-            refine ⟨i + 1, j + 1, hi1, hj1, by omega, ?_, ?_⟩
-            · have hcs := List.getElem_cons_succ m lin' i hi1
-              rw [hcs]
-              exact hai
-            · have hcs := List.getElem_cons_succ m lin' j hj1
-              rw [hcs]
-              exact haj
+            exact _ll_before_cons_of_before (hbef' a b haS' hbS' hprec)
   exact key S.length S le_rfl hSn hmem
 
 private theorem _ll_sublist_of_not_mem {x : OpRec} {F D : List OpRec}
@@ -805,23 +799,15 @@ private theorem _ll_filter_sublist {H : List OpRec} {L : ℕ → List OpRec}
     show [].Sublist (L o)
     exact List.nil_sublist _
   | cons c rest ih =>
+    have hFsub : (rest.filter fun r => r.obj = o).Sublist (L o) := by
+      apply ih
+      · intro x hx
+        exact hsubL x (List.mem_cons_of_mem c hx)
+      · intro a b ha hb hab
+        exact hrefl a b (List.mem_cons_of_mem c ha)
+          (List.mem_cons_of_mem c hb) (_ll_before_cons_of_before hab)
     by_cases hcO : c.obj = o
-    · have hFsub : (rest.filter fun r => r.obj = o).Sublist (L o) := by
-        apply ih
-        · intro x hx
-          exact hsubL x (List.mem_cons_of_mem c hx)
-        · intro a b ha hb hab
-          obtain ⟨i, j, hi, hj, hlt, hai, haj⟩ := hab
-          have hL : (c :: rest).length = rest.length + 1 := by simp
-          have hi1 : i + 1 < (c :: rest).length := by omega
-          have hj1 : j + 1 < (c :: rest).length := by omega
-          have habL : _ll_before a b (c :: rest) := by
-            refine ⟨i + 1, j + 1, hi1, hj1, by omega, ?_, ?_⟩
-            · rw [List.getElem_cons_succ]; exact hai
-            · rw [List.getElem_cons_succ]; exact haj
-          exact hrefl a b (List.mem_cons_of_mem c ha)
-            (List.mem_cons_of_mem c hb) habL
-      have hcH : c ∈ H := hmemL c (hsubL c List.mem_cons_self)
+    · have hcH : c ∈ H := hmemL c (hsubL c List.mem_cons_self)
       have hcL : c ∈ L o := by
         have hcP : c ∈ proj H o := by
           unfold proj
@@ -836,16 +822,8 @@ private theorem _ll_filter_sublist {H : List OpRec} {L : ℕ → List OpRec}
           of_decide_eq_true (List.mem_filter.mp hf).2
         have hfLmem : f ∈ lin := hsubL f (List.mem_cons_of_mem c hfR)
         have hcLmem : c ∈ lin := hsubL c List.mem_cons_self
-        obtain ⟨j, hj, hjf⟩ := List.mem_iff_getElem.mp hfR
-        have hL : (c :: rest).length = rest.length + 1 := by simp
-        have hj1 : j + 1 < (c :: rest).length := by omega
-        have h0 : 0 < (c :: rest).length := by simp
-        have hbefCR : _ll_before c f (c :: rest) := by
-          refine ⟨0, j + 1, h0, hj1, Nat.zero_lt_succ j, ?_, ?_⟩
-          · exact List.getElem_cons_zero c rest h0
-          · rw [List.getElem_cons_succ]; exact hjf
         have hbefL := hrefl c f List.mem_cons_self
-          (List.mem_cons_of_mem c hfR) hbefCR
+          (List.mem_cons_of_mem c hfR) (_ll_before_cons_head hfR)
         exact _ll_lin_agrees hLn hlinN hmemL hord hLperm hcLmem hfLmem
           hcO hfO hbefL
       have hFeq : ((c :: rest).filter fun r => r.obj = o) =
@@ -857,20 +835,7 @@ private theorem _ll_filter_sublist {H : List OpRec} {L : ℕ → List OpRec}
           (rest.filter fun r => r.obj = o) := by
         simp [hcO]
       rw [hFeq]
-      apply ih
-      · intro x hx
-        exact hsubL x (List.mem_cons_of_mem c hx)
-      · intro a b ha hb hab
-        obtain ⟨i, j, hi, hj, hlt, hai, haj⟩ := hab
-        have hL : (c :: rest).length = rest.length + 1 := by simp
-        have hi1 : i + 1 < (c :: rest).length := by omega
-        have hj1 : j + 1 < (c :: rest).length := by omega
-        have habL : _ll_before a b (c :: rest) := by
-          refine ⟨i + 1, j + 1, hi1, hj1, by omega, ?_, ?_⟩
-          · rw [List.getElem_cons_succ]; exact hai
-          · rw [List.getElem_cons_succ]; exact haj
-        exact hrefl a b (List.mem_cons_of_mem c ha)
-          (List.mem_cons_of_mem c hb) habL
+      exact hFsub
 
 private theorem _ll_filter_eq {H : List OpRec} {L : ℕ → List OpRec}
     (hLn : ∀ o, (L o).Nodup)

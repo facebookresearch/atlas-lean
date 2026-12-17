@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/RepetendTable/OrderTwoCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7fc7615ace84c81c153f40dc2550be8526d565e02536dc55cd160b8efea069fc", "rationale": "Prove card_orderOf_eq_two_eq_two_pow_sub_one and move it from WantedExt/NumberTheory/RepetendTableWanted.lean, preserving its name, statement and docstring."}
-  ]
-}

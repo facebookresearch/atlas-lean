@@ -1,0 +1,11 @@
+# Simson–Wallace theorem
+
+Let $A$, $B$, $C$ be affinely independent points of a two-dimensional real Euclidean affine space, so that $ABC$ is a nondegenerate triangle. Let $\Gamma$ be the circumcircle. For a point $P$ of the plane let $X$, $Y$, $Z$ be the orthogonal projections of $P$ to the lines $BC$, $CA$ and $AB$. Then $X$, $Y$ and $Z$ are collinear if and only if $P$ lies on $\Gamma$.
+
+The three projections are never all equal, so when they are collinear their affine span is a line, the Simson line (or Wallace line) of $P$. For $P = A$ it is the altitude from $A$; for the point of $\Gamma$ diametrically opposite $A$ it is the line $BC$.
+
+## Sources
+
+- Roger A. Johnson, *Modern Geometry: An Elementary Treatise on the Geometry of the Triangle and the Circle*, Houghton Mifflin, Boston, 1929, §§192–193, pp. 137–138, https://archive.org/details/bwb_P9-AFM-481.
+- Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, Theorem 6.4.1, p. 52, https://kskedlaya.org/geometryunbound/gu-060118.pdf.
+- Wikipedia, *Simson line*, revision 1371079326, https://en.wikipedia.org/w/index.php?title=Simson_line&oldid=1371079326.

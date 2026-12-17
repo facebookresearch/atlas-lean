@@ -20,8 +20,10 @@ Adapted from `eth/proof/networks/Groundwork/Net/Defs.lean` and
 `eth/proof/networks/Groundwork/Net/Net.lean` at
 https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5.
 
-Attribution notice: eth, a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT".
-Copyright 2026 Anthropic, PBC. Licensed under Apache 2.0 (see LICENSE).
+Attribution notice:
+eth: a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT"
+Copyright 2026 Anthropic, PBC
+Licensed under Apache 2.0 (see LICENSE).
 -/
 
 @[expose] public section
@@ -100,12 +102,13 @@ theorem toInstance_toFactored_univ_eq_pad [Fintype J] [LinearOrder J] [Fintype A
   exact R.toInstance_toFactored_eq_pad univ sourceDefault D dec (by simp)
 
 /-- Padding through a bijective renaming of an explicit source alphabet preserves instance value. -/
-theorem value_pad [Fintype J] [LinearOrder J] [DecidableEq A] [DecidableEq A']
+theorem value_pad [Fintype J] [LinearOrder J] [DecidableEq A']
     (R : Instance J A) (sourceLabels : Finset A) (sourceDefault : A)
     (targetLabels : Finset A') (targetDefault : A') (D : Finset A') (dec : A' → A)
     (hD : D ⊆ targetLabels) (hdec : Set.BijOn dec D sourceLabels) :
     (R.pad sourceDefault D dec).value targetLabels targetDefault =
       R.value sourceLabels sourceDefault := by
+  classical
   rw [← R.toInstance_toFactored_eq_pad sourceLabels sourceDefault D dec hdec.mapsTo]
   rw [Factored.value_toInstance (R.toFactored sourceLabels sourceDefault) targetLabels
     targetDefault (fun _ _ => D) (fun _ _ => dec)

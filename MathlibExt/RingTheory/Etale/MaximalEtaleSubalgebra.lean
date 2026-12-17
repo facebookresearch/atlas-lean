@@ -17,7 +17,7 @@ expChar_pow_sub_isNilpotent.lean`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -201,6 +201,7 @@ attribute [local instance] Ideal.Quotient.field
 
 private noncomputable abbrev red : A →ₐ[k] Ared A := Ideal.Quotient.mkₐ k (nilradical A)
 
+omit [Module.Finite k A] in
 private theorem red_surjective : Function.Surjective (red k A) := Ideal.Quotient.mkₐ_surjective k _
 
 include k in

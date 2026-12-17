@@ -27,7 +27,7 @@ homology. Negative cyclic uses the completed product [[u]] model in
 GradedMixedCochainModels; ordinary cyclic and its Hodge filtration use
 the separate direct-sum u^-1 model.
 
-References: Kaledin, arXiv:math/0611623v4, §1.3 and 1.16--1.17;
+References: Kaledin, arXiv:math/0611623v4, §1.3;
 Loday, Cyclic homology, §1.1. The Connes convention agrees with the
 transpose of TauCeti's completed CyclicCohomology.ConnesOperator at
 62bbc0596dc3539d488232e4e924a338548ea0a9. No ungraded cochain theorem
