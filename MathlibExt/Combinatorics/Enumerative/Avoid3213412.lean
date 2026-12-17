@@ -47,7 +47,8 @@ namespace MathlibExt.Combinatorics.Enumerative.OddFibonacciWanted
 open Equiv.Perm
 
 -- Occurrences of `3412`: four increasing positions whose last two values are increasing and
--- below the first two, which are increasing too.
+-- below the first two, which are increasing too. This repeats the private `has3412_iff` of
+-- `MathlibExt.Combinatorics.Enumerative.OddFibonacciIndecomposableNcnnEquivAvoid3213412`.
 private theorem hasPattern_pat3412_iff {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     HasPattern σ pat3412 ↔
       ∃ a b c d, a < b ∧ b < c ∧ c < d ∧ σ c < σ d ∧ σ d < σ a ∧ σ a < σ b := by
