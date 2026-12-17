@@ -14,18 +14,22 @@ Authors: Kim Morrison
 -/
 module
 
--- BACKPORT: Extracted from PR #42860 head `4d9c97ac1bb4deb8ce8e6005aca99087372c2d77`,
+-- BACKPORT: Selected definitions from Mathlib PR #42860 head
+-- `4d9c97ac1bb4deb8ce8e6005aca99087372c2d77`,
 -- path `Mathlib/Algebra/Category/Grp/ZModuleEquivalence.lean`,
 -- blob `928458bb9acc91aebac4211cfefb0dc1efa8b298`, authors Junyan Xu.
--- See `BACKPORTS.md` for copied surface, adaptations, and upgrade-removal steps.
+-- It copies only `ModuleCat.intEquivalence`, with its functors and proof, and imports the
+-- pinned module for the rest; the documentation is new. See
+-- [BACKPORTS.md](../../../BACKPORTS.md) for the removal condition.
 
 public import Mathlib.Algebra.Category.Grp.ZModuleEquivalence
 
 /-!
-# Integer modules and abelian groups
+# Equivalence of integer modules and abelian groups
 
-The forgetful functor from `ℤ`-modules to abelian groups is an equivalence. Its inverse assigns
-the canonical integer module structure to an abelian group.
+For a fixed universe, forgetting the integer action gives an equivalence
+from `ModuleCat ℤ` to `Ab`. The inverse equips every abelian group with
+its unique integer module action; the underlying additive maps are unchanged.
 -/
 
 public section
@@ -36,7 +40,10 @@ universe u
 
 namespace ModuleCat
 
-/-- The forgetful functor from `ℤ` modules to `Ab` admits an inverse. -/
+/-- The forgetful functor from integer modules in universe `u` to
+abelian groups in that universe is an equivalence
+`ModuleCat.{u} ℤ ≌ Ab.{u}`. Its inverse supplies the unique integer
+module structure on each abelian group. -/
 @[implicit_reducible, expose, simps functor inverse]
 def intEquivalence : ModuleCat.{u} ℤ ≌ Ab.{u} where
   functor := forget₂ ..

@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.FactorialProductDivisibilityErdosProblem401Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #401, https://www.erdosproblems.com/401 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006855 (`EP-401`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006855 (`EP-401`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The quantifier order is the one erdosproblems.com takes as intended (`f` first, then `r`, then
 infinitely many `n`); `p_r` is the `r`-th prime, `r ≥ 1`, and `a₁, a₂` are positive. Compared with

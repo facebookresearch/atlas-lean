@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -79,7 +79,6 @@ private theorem exists_factor_algHom [Finite J] [IsDomain Ω] (φ : (Π j, A j) 
     ∃ (j : J) (φ₀ : A j →ₐ[K] Ω), φ = φ₀.comp (Pi.evalAlgHom K A j) := by
   cases nonempty_fintype J
   classical
-
   have hidem : ∀ j, φ (Pi.single j 1) = 0 ∨ φ (Pi.single j 1) = 1 := by
     intro j
     have h2 : φ (Pi.single j 1) * φ (Pi.single j 1) = φ (Pi.single j 1) := by
@@ -89,7 +88,6 @@ private theorem exists_factor_algHom [Finite J] [IsDomain Ω] (φ : (Π j, A j) 
     rcases mul_eq_zero.mp h3 with h | h
     · exact Or.inl h
     · exact Or.inr (sub_eq_zero.mp h)
-
   have hsum : (∑ j, φ (Pi.single j 1)) = 1 := by
     rw [← map_sum]
     have h1 : (∑ j, (Pi.single j 1 : Π j, A j)) = 1 := by
@@ -141,12 +139,8 @@ private def piPoint (i : ι) : (ι → K) →ₐ[K] Ω :=
 private theorem piPoint_injective [Nontrivial Ω] :
     Function.Injective (piPoint K Ω (ι := ι)) := by
   intro i i' h
-  by_contra hne
-  classical
-  have happ := DFunLike.congr_fun h (Pi.single i 1)
-  rw [piPoint_apply, piPoint_apply, Pi.single_eq_same,
-    Pi.single_eq_of_ne (Ne.symm hne), map_one, map_zero] at happ
-  exact one_ne_zero happ
+  exact factor_index_unique (A := fun _ : ι => K)
+    (φ₀ := Algebra.ofId K Ω) (φ₁ := Algebra.ofId K Ω) h
 
 private theorem algHom_pi_eq_piPoint [Finite ι] [IsDomain Ω] (φ : (ι → K) →ₐ[K] Ω) :
     ∃ i, φ = piPoint K Ω i := by

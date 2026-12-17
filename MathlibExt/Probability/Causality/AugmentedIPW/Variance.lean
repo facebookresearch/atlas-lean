@@ -156,8 +156,12 @@ theorem measurable_aipwScore [MeasurableSpace 𝒳] {T : Set Ω₁} (hT : Measur
   · exact (hY.sub (hm₁.comp hX)).div (he.comp hX)
   · exact (hY.sub (hm₀.comp hX)).div (measurable_const.sub (he.comp hX))
 
-/-- The variance of the AIPW score is the second moment of the centered score
-`φ = ψ - τ`, where `τ = E[ψ]`: `Var(ψ) = Var(φ) = E[φ²]`. -/
+/-- The variance of the AIPW score `ψ` is the integral of the square of `ψ - τ`, where `τ` is
+the integral of `ψ` against `μ₁`: `Var(ψ) = ∫ (ψ - τ)² ∂μ₁`. This holds for any measure `μ₁`
+for which `ψ` is a.e. measurable (`hψ`); no probability normalisation is required, so the
+centered score `ψ - τ` need not have integral `0` and its own variance can differ from both
+sides. Here `Var` is the real part of the extended variance and the right side a Bochner
+integral, so both sides are `0` when the extended variance is infinite. -/
 theorem variance_aipwScore_eq_integral_sq {μ₁ : Measure Ω₁} {T : Set Ω₁} {X : Ω₁ → 𝒳}
     {Y : Ω₁ → ℝ} {e m₀ m₁ : 𝒳 → ℝ} (hψ : AEMeasurable (aipwScore T X Y e m₀ m₁) μ₁) {τ : ℝ}
     (hτ : ∫ ω, aipwScore T X Y e m₀ m₁ ω ∂μ₁ = τ) :
@@ -244,19 +248,11 @@ private lemma abs_empiricalVar_sub_le {n : ℕ} (hn : 0 < n) (a b : ℕ → ℝ)
     simp only [ha, sum_add_distrib, mul_add]
   have hC : ((n : ℝ)⁻¹ * ∑ i ∈ range n, b i * d i) ^ 2 ≤
       ((n : ℝ)⁻¹ * ∑ i ∈ range n, b i ^ 2) * ((n : ℝ)⁻¹ * ∑ i ∈ range n, d i ^ 2) := by
-    have := sum_mul_sq_le_sq_mul_sq (range n) b d
-    calc _ = (n : ℝ)⁻¹ ^ 2 * (∑ i ∈ range n, b i * d i) ^ 2 := by ring
-      _ ≤ (n : ℝ)⁻¹ ^ 2 * ((∑ i ∈ range n, b i ^ 2) * ∑ i ∈ range n, d i ^ 2) :=
-        mul_le_mul_of_nonneg_left this (sq_nonneg _)
-      _ = _ := by ring
+    simpa [Finset.expect_eq_sum_div_card, div_eq_inv_mul] using
+      Finset.expect_mul_sq_le_sq_mul_sq (range n) b d
   have hD : ((n : ℝ)⁻¹ * ∑ i ∈ range n, d i) ^ 2 ≤ (n : ℝ)⁻¹ * ∑ i ∈ range n, d i ^ 2 := by
-    have := sum_mul_sq_le_sq_mul_sq (range n) d fun _ => 1
-    simp only [mul_one, one_pow, sum_const, card_range, nsmul_eq_mul] at this
-    rw [mul_comm] at this
-    calc _ = (n : ℝ)⁻¹ ^ 2 * (∑ i ∈ range n, d i) ^ 2 := by ring
-      _ ≤ (n : ℝ)⁻¹ ^ 2 * (n * ∑ i ∈ range n, d i ^ 2) :=
-        mul_le_mul_of_nonneg_left this (sq_nonneg _)
-      _ = _ := by field_simp
+    simpa [Finset.expect_eq_sum_div_card, div_eq_inv_mul, hn'] using
+      Finset.expect_mul_sq_le_sq_mul_sq (range n) (fun _ => (1 : ℝ)) d
   have hB₂ : 0 ≤ (n : ℝ)⁻¹ * ∑ i ∈ range n, b i ^ 2 :=
     mul_nonneg hni (sum_nonneg fun _ _ => sq_nonneg _)
   have hD₂ : 0 ≤ (n : ℝ)⁻¹ * ∑ i ∈ range n, d i ^ 2 :=
@@ -287,6 +283,14 @@ private lemma identDistrib_of_hasLaw (hlaw : ∀ i, HasLaw (O i) μ₁ P) (i : �
     IdentDistrib (O i) (O 0) P P :=
   ⟨(hlaw i).aemeasurable, (hlaw 0).aemeasurable, (hlaw i).map_eq.trans (hlaw 0).map_eq.symm⟩
 
+omit [IsProbabilityMeasure P] in
+/-- A measurable map `g` applied to each unit of an i.i.d. sample with unit law `μ₁` gives
+independent real variables `g ∘ O i`, each with the same distribution as `g ∘ O 0`. -/
+private lemma iid_comp {g : Ω₁ → ℝ} (hg : Measurable g) (hind : iIndepFun O P)
+    (hlaw : ∀ i, HasLaw (O i) μ₁ P) :
+    iIndepFun (fun i => g ∘ O i) P ∧ ∀ i, IdentDistrib (g ∘ O i) (g ∘ O 0) P P :=
+  ⟨hind.comp (fun _ => g) (fun _ => hg), fun i => (identDistrib_of_hasLaw hlaw i).comp hg⟩
+
 /-- **Oracle central limit theorem for the AIPW estimator.** With fixed nuisances `e, m₀, m₁`
 whose score `ψ = aipwScore T X Y e m₀ m₁` is square integrable under the unit law `μ₁`, and an
 i.i.d. sample with law `μ₁`, `√n (τ̂ₙ - τ) →ᵈ N(0, Var ψ)`, where `τ = E[ψ]`. -/
@@ -299,9 +303,7 @@ theorem tendstoInDistribution_aipwEstimator_oracle {e m₀ m₁ : 𝒳 → ℝ}
       (aipwEstimator O T X Y (fun _ _ _ => e) (fun _ _ _ => m₀) (fun _ _ _ => m₁) n ω - τ))
       atTop Z (fun _ => P) P' := by
   set ψ := aipwScore T X Y e m₀ m₁
-  have hindW : iIndepFun (fun i => ψ ∘ O i) P := hind.comp (fun _ => ψ) (fun _ => hψ)
-  have hident : ∀ i, IdentDistrib (ψ ∘ O i) (ψ ∘ O 0) P P :=
-    fun i => (identDistrib_of_hasLaw hlaw i).comp hψ
+  obtain ⟨hindW, hident⟩ := iid_comp hψ hind hlaw
   have hvar : Var[ψ ∘ O 0; P] = Var[ψ; μ₁] := by
     rw [← variance_map hψ.aemeasurable (hlaw 0).aemeasurable, (hlaw 0).map_eq]
   have hmean : P[ψ ∘ O 0] = τ := by
@@ -364,20 +366,16 @@ theorem tendstoInMeasure_aipwVarianceEstimator {e m₀ m₁ : 𝒳 → ℝ}
       fun _ => Var[aipwScore T X Y e m₀ m₁; μ₁] := by
   set ψ := aipwScore T X Y e m₀ m₁ with hψdef
   have : IsProbabilityMeasure μ₁ := (hlaw 0).isProbabilityMeasure_iff.1 inferInstance
-  have hg : Measurable fun x => ψ x ^ 2 := hψ.pow_const 2
-  have hident : ∀ i, IdentDistrib (ψ ∘ O i) (ψ ∘ O 0) P P :=
-    fun i => (identDistrib_of_hasLaw hlaw i).comp hψ
-  have hident2 : ∀ i, IdentDistrib ((fun x => ψ x ^ 2) ∘ O i) ((fun x => ψ x ^ 2) ∘ O 0) P P :=
-    fun i => (identDistrib_of_hasLaw hlaw i).comp hg
-  have hint : Integrable (ψ ∘ O 0) P := (hlaw 0).integrable_comp (hψ2.integrable one_le_two)
-  have hint2 : Integrable ((fun x => ψ x ^ 2) ∘ O 0) P :=
-    (hlaw 0).integrable_comp hψ2.integrable_sq
-  have h1 := strong_law_ae_real (fun i => ψ ∘ O i) hint
-    (fun i j hij => (hind.comp (fun _ => ψ) (fun _ => hψ)).indepFun hij) hident
-  have h2 := strong_law_ae_real (fun i => (fun x => ψ x ^ 2) ∘ O i) hint2
-    (fun i j hij => (hind.comp (fun _ => fun x => ψ x ^ 2) (fun _ => hg)).indepFun hij) hident2
-  rw [(hlaw 0).integral_comp hψ.aestronglyMeasurable] at h1
-  rw [(hlaw 0).integral_comp hg.aestronglyMeasurable] at h2
+  have hslln : ∀ g : Ω₁ → ℝ, Measurable g → Integrable g μ₁ → ∀ᵐ ω ∂P,
+      Tendsto (fun n : ℕ => (n : ℝ)⁻¹ * ∑ i ∈ range n, g (O i ω)) atTop (𝓝 (∫ x, g x ∂μ₁)) := by
+    intro g hg hgi
+    obtain ⟨hindg, hidentg⟩ := iid_comp hg hind hlaw
+    have h := strong_law_ae_real (fun i => g ∘ O i) ((hlaw 0).integrable_comp hgi)
+      (fun i j hij => hindg.indepFun hij) hidentg
+    rw [(hlaw 0).integral_comp hg.aestronglyMeasurable] at h
+    simpa only [Function.comp_apply, div_eq_inv_mul] using h
+  have h1 := hslln ψ hψ (hψ2.integrable one_le_two)
+  have h2 := hslln (fun x => ψ x ^ 2) (hψ.pow_const 2) hψ2.integrable_sq
   set m := ∫ x, ψ x ∂μ₁
   set E₂ := ∫ x, ψ x ^ 2 ∂μ₁
   have hv : Var[ψ; μ₁] = E₂ - m ^ 2 := by
@@ -390,7 +388,6 @@ theorem tendstoInMeasure_aipwVarianceEstimator {e m₀ m₁ : 𝒳 → ℝ}
     · exact (((Finset.aemeasurable_fun_sum _ fun i _ => (hb i).pow_const 2).const_mul _).prodMk
         ((Finset.aemeasurable_fun_sum _ fun i _ => hb i).const_mul _)).aestronglyMeasurable
     · filter_upwards [h1, h2] with ω hω1 hω2
-      simp only [Function.comp_apply, div_eq_inv_mul] at hω1 hω2
       exact hω2.prodMk_nhds hω1
   set G : (ℝ × ℝ) × ℝ → ℝ := fun p => |p.1.1 - p.1.2 ^ 2 - Var[ψ; μ₁]| +
     (2 * (√p.1.1 * √p.2) + 2 * p.2 + 2 * (|p.1.2| * √p.2)) with hGdef
@@ -428,8 +425,8 @@ theorem tendstoInMeasure_aipwVarianceEstimator_oracle {e m₀ m₁ : 𝒳 → �
 /-- **Asymptotic coverage of the AIPW Wald interval.** Under the hypotheses of
 `tendstoInDistribution_aipwEstimator` and `tendstoInMeasure_aipwVarianceEstimator`, and
 `Var φ ≠ 0`, the probability that the Wald interval `τ̂ₙ ± z √(σ̂ₙ²) / √n` contains `τ = E[ψ]`
-tends to `P(-z ≤ N(0, 1) ≤ z)`. For `z` the `1 - α/2` standard-normal quantile this is
-`1 - α`. -/
+tends to `P(-z ≤ N(0, 1) ≤ z)`. For `0 < α < 1` and `z` the `1 - α/2` standard-normal
+quantile this is `1 - α`. -/
 theorem tendsto_coverage_aipwWaldInterval {e m₀ m₁ : 𝒳 → ℝ}
     {eₙ m₀ₙ m₁ₙ : ℕ → ℕ → Ω → 𝒳 → ℝ}
     (hψ : Measurable (aipwScore T X Y e m₀ m₁)) (hψ2 : MemLp (aipwScore T X Y e m₀ m₁) 2 μ₁)
@@ -472,10 +469,12 @@ section ATE
 
 variable {Ω₁ 𝒳 : Type*} {mΩ₁ : MeasurableSpace Ω₁} [m𝒳 : MeasurableSpace 𝒳] {μ : Measure Ω₁}
 
-/-- **The AIPW score at the true nuisances has mean the average treatment effect.** Under
+/-- **The AIPW score with the true propensity and `Y₁ - Y₀` have the same integral.** Under
 consistency, mean exchangeability, integrability and `ε ≤ e(X) ≤ 1 - ε`, if the propensity is
 correct, `e(X) = P(T | X)` a.e., then `E[ψ] = E[Y₁ - Y₀]` for any measurable integrable outcome
-regressions. This discharges the centering hypothesis `hτ` of the limit theorems above with
+regressions. This is an identity of integrals against the finite measure `μ`; it says that the
+AIPW score has mean the average treatment effect only when `μ` is a probability measure. This
+discharges the centering hypothesis `hτ` of the limit theorems above with
 `τ = E[Y₁ - Y₀]`; it is `DoubleRobustness.integral_aipwScoreOfSigma_of_propensity` with
 `σ(X)`-measurable nuisances. -/
 theorem integral_aipwScore_eq_ate [IsFiniteMeasure μ] {T : Set Ω₁} (hT : MeasurableSet T)

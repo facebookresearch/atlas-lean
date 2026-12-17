@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.AvoidedSubsetSumErdosProblem771Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #771, https://www.erdosproblems.com/771 (status
-PROVED). UnsolvedMath record UM-30007025 (`EP-771`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007025 (`EP-771`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 As on erdosproblems.com/771, `S` may depend on `m` (Erdős and Graham take `S` the multiples of the
 least prime not dividing `m`). The property is downward closed in the size, so `f(n) = (1/2 + o(1))
@@ -52,11 +52,11 @@ Resolved true: Erdős and Graham proved `f(n) ≥ (1/2 + o(1)) n / log n` and Al
 Bloom, Erdős Problems, Problem #771, https://www.erdosproblems.com/771 (status PROVED); resolution:
 N. Alon and G. Freiman, On sums of subsets of a set of integers, Combinatorica 8 (1988), 297-306
 (upper bound); P. Erdős and R. L. Graham (lower bound, as given on erdosproblems.com/771),
-Alon-Freiman abstract: for n ≥ n(ε) and m in a range up to n²/(20 log² n), the largest subset of {1,
-…, n} with no subset summing to m has ⌊n/s⌋ + s - 2 elements, s the least integer not dividing m, a
-special case establishing the conjecture of Erdős and Graham; erdosproblems.com/771: Erdős and
-Graham proved f(n) ≥ (1/2 + o(1)) n/log n (S the multiples of the least prime not dividing m), and
-Alon and Freiman take m = lcm(1, …, s) with s maximal such that m ≤ n²/(20 (log n)²),
+Alon-Freiman, Theorem 1.2: for ε > 0, n > n(ε) and 3 n^{5/3+ε} < m < n²/(20 log² n), the largest
+subset of {1, …, n} with no subset summing to m has ⌊n/s⌋ + s - 2 elements, s the least integer not
+dividing m, a special case establishing the conjecture of Erdős and Graham; erdosproblems.com/771:
+Erdős and Graham proved f(n) ≥ (1/2 + o(1)) n/log n (S the multiples of the least prime not dividing
+m), and Alon and Freiman take m = lcm(1, …, s) with s maximal such that m ≤ n²/(20 (log n)²),
 https://web.math.princeton.edu/~nalon/PDFS/Publications/On%20sums%20of%20subsets%20of%20a%20set%20of%20integers.pdf.
 -/
 public theorem_wanted subsetSumAvoidingAsymptotic_holds : subsetSumAvoidingAsymptotic

@@ -21,11 +21,12 @@ doi:10.1016/0196-6774(85)90012-4, Table 1 (split graphs: NP-complete, citing C. 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
 public import WantedExt.Complexity.NPComplete.DominatingSetSplitGraphsWanted
-public import WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted
+public import CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs
 
 @[expose] public section
 
@@ -47,7 +48,7 @@ NP-complete on split graphs. Johnson's Table 1 records the split-graph entry as 
 citing Colbourn and Stewart (1985), which was not available.
 
 The instance, its well-formedness and the question are those of
-`WantedExt.Complexity.NPComplete.HamiltonianCycleUndirectedWanted` ([GT37]: a simple graph on
+`CSLibExt.Complexity.NPComplete.HamiltonianCycleUndirectedDefs` ([GT37]: a simple graph on
 `Fin n` given by an edge list; a Hamiltonian circuit needs at least three vertices), as in
 `ChordalBipartiteHamiltonianCircuitWanted`. The restriction adds the split-graph predicate
 `DominatingSetSplitGraphs.IsSplitGraph` of `DominatingSetSplitGraphsWanted` (a vertex set that is
@@ -58,11 +59,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+NP-completeness is split into the two statements that `WantedExt/README.md` ("Splitting an
+NP-completeness proof") describes: membership of `hamiltonianCircuitSplitGraphsDec` in
+`Cslib.Complexity.NP`, and a polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`)
+to `hamiltonianCircuitSplitGraphsDec` from SAT (`Cslib.CookLevin.satDec`), which is already proved
+NP-complete. `Cslib.Complexity.NPHard.of_polyManyOneRed` with the proved hardness of SAT turns the
+reduction into NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into
+NP-completeness.
 -/
 
 /-- Well-formedness of an instance: a well-formed HAMILTONIAN CIRCUIT instance whose graph is a
@@ -79,12 +82,18 @@ noncomputable def hamiltonianCircuitSplitGraphsDec :
   | some i => decide (WellFormed i ∧ HamiltonianCycleUndirectedFeasible i)
   | none => false
 
-/-- **HAMILTONIAN CIRCUIT on split graphs is NP-complete.** Source: Garey and Johnson (1979),
-[GT37]; Müller (1996); Johnson (1985), Table 1. -/
-public theorem_wanted hamiltonianCircuitSplitGraphs_npComplete :
-    hamiltonianCircuitSplitGraphsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L hamiltonianCircuitSplitGraphsDec
+/-- **HAMILTONIAN CIRCUIT on split graphs belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted hamiltonianCircuitSplitGraphs_mem_NP :
+    hamiltonianCircuitSplitGraphsDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to HAMILTONIAN CIRCUIT on split graphs.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT37]; Müller (1996); Johnson
+(1985), Table 1. -/
+public theorem_wanted satDec_polyManyOneRed_hamiltonianCircuitSplitGraphs :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec hamiltonianCircuitSplitGraphsDec
 
 end MetaMathlibExt.Complexity.NPComplete.HamiltonianCircuitSplitGraphs

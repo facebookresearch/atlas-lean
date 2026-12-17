@@ -12,6 +12,9 @@ public import MathlibExt.AlgebraicGeometry.HiggsSmoothRealizationModels
 public import MathlibExt.AlgebraicGeometry.HiggsKernelComparisonModels
 public import MathlibExt.AlgebraicGeometry.HiggsReconstructionIsomorphisms
 public import MathlibExt.AlgebraicGeometry.ManifoldRationalChernModels
+public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionMultiplication
+public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionGluing
+public import MathlibExt.AlgebraicGeometry.KahlerHiggsCorrespondenceNativeSmoothBundleSectionCalculus
 
 /-!
 # Wanted normalized compact Kähler Higgs correspondence
@@ -67,18 +70,6 @@ def_wanted native_holomorphic_tensor_associator : TensorAssociatorSource (n := n
 
 /-- The actual tangent-covector wedge induces the normalized native Omega1 tensor Omega1 map. -/
 def_wanted native_holomorphic_cotangent_wedge : CotangentWedgeSource (n := n) (M := M)
-
-/-- Actual native smooth coefficient multiplication preserves the same bundle sections. -/
-theorem_wanted native_smooth_bundle_section_calculus {r : ℕ} (B : SmoothComplexBundle n M r)
-    (A : OneFormValue B) : SectionCalculus B A
-
-/-- Actual native smooth coefficient multiplication preserves the same bundle sections. -/
-theorem_wanted native_smooth_bundle_section_multiplication {r : ℕ} (B : SmoothComplexBundle n M r) :
-  SmoothSectionMultiplication B
-
-/-- Native smooth bundle section kernels have their ordinary local sheaf condition. -/
-theorem_wanted native_smooth_bundle_section_gluing {r : ℕ} (B : SmoothComplexBundle n M r)
-    [SectionCalculus B 0] [SmoothSectionMultiplication B] : SmoothBundleSheafCondition B
 
 /-- The actual sheaf Higgs object admits finite holomorphic frames and the same native smooth scalar realization. -/
 def_wanted native_holomorphic_higgs_realization [CompactSpace M] [T2Space M] [SecondCountableTopology M]

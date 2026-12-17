@@ -33,8 +33,8 @@ namespace MathlibExt.LinearAlgebra.Matrix.MatchedSNRQuotient
 
 open _root_.Matrix
 
-/-- The matched-filter output SNR quotient `(wᵀs)^2 / (wᵀRw)` of weight `w` for signal
-`s` in noise with covariance `R`. -/
+/-- The matched-filter quotient `(wᵀs)^2 / (wᵀRw)` of weight `w` and signal `s`, with
+`x / 0 = 0`. When `R` is the noise covariance and `wᵀRw > 0` it is the output SNR. -/
 noncomputable def matchedSNR {ι : Type} [Fintype ι] (R : Matrix ι ι ℝ) (s w : ι → ℝ) : ℝ :=
   (w ⬝ᵥ s) ^ 2 / (w ⬝ᵥ R *ᵥ w)
 
@@ -51,21 +51,28 @@ theorem inv_quadForm_pos_of_ne_zero {ι : Type} [Fintype ι] [DecidableEq ι]
     0 < s ⬝ᵥ R⁻¹ *ᵥ s := by
   simpa using (Matrix.PosDef.inv hR).dotProduct_mulVec_pos hs
 
+/-- For positive definite `R`, applying `R` undoes `R⁻¹`: `R (R⁻¹ s) = s`. -/
+private theorem mulVec_inv_mulVec_of_posDef {ι : Type} [Fintype ι] [DecidableEq ι]
+    (R : Matrix ι ι ℝ) (hR : R.PosDef) (s : ι → ℝ) :
+    R *ᵥ (R⁻¹ *ᵥ s) = s := by
+  rw [mulVec_mulVec, mul_nonsing_inv R ((isUnit_iff_isUnit_det R).mp hR.isUnit), one_mulVec]
+
+/-- For positive definite `R`, the cross term of the matched weight `R⁻¹ s` with `w` is
+`(R⁻¹ s)ᵀ R w = wᵀs`. -/
+private theorem inv_mulVec_dotProduct_mulVec_of_posDef {ι : Type} [Fintype ι] [DecidableEq ι]
+    (R : Matrix ι ι ℝ) (hR : R.PosDef) (s w : ι → ℝ) :
+    (R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ w = w ⬝ᵥ s := by
+  simpa [mulVec_inv_mulVec_of_posDef R hR s] using
+    hR.1.star_dotProduct_mulVec_comm (R⁻¹ *ᵥ s) w
+
 /-- Specialized positive-definite Cauchy-Schwarz:
 `(wᵀs)^2 ≤ (sᵀR⁻¹s) (wᵀRw)` for positive definite `R`. -/
 theorem sq_dotProduct_le_inv_quadForm_mul_quadForm {ι : Type} [Fintype ι] [DecidableEq ι]
     (R : Matrix ι ι ℝ) (hR : R.PosDef) (s w : ι → ℝ) :
     (w ⬝ᵥ s) ^ 2 ≤ (s ⬝ᵥ R⁻¹ *ᵥ s) * (w ⬝ᵥ R *ᵥ w) := by
-  have hU : IsUnit R.det := (isUnit_iff_isUnit_det R).mp hR.isUnit
-  have hRR : R * R⁻¹ = 1 := mul_nonsing_inv R hU
-  have hcancel : R *ᵥ (R⁻¹ *ᵥ s) = s := by
-    rw [mulVec_mulVec, hRR, one_mulVec]
-  have hsymm : ∀ x y : ι → ℝ, x ⬝ᵥ R *ᵥ y = y ⬝ᵥ R *ᵥ x := fun x y => by
-    simpa using hR.1.star_dotProduct_mulVec_comm x y
-  have hRs : (R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ w = w ⬝ᵥ s := by
-    rw [hsymm, hcancel]
+  have hRs : (R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ w = w ⬝ᵥ s := inv_mulVec_dotProduct_mulVec_of_posDef R hR s w
   have hRRs : (R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ (R⁻¹ *ᵥ s) = s ⬝ᵥ R⁻¹ *ᵥ s := by
-    rw [hcancel, dotProduct_comm]
+    rw [mulVec_inv_mulVec_of_posDef R hR s, dotProduct_comm]
   have h2 : ((R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ w) * ((R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ w)
       ≤ ((R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ (R⁻¹ *ᵥ s)) * (w ⬝ᵥ R *ᵥ w) := by
     simpa using hR.star_dotProduct_mulVec_mul_le (R⁻¹ *ᵥ s) w
@@ -88,15 +95,11 @@ theorem matchedSNR_le_dotProduct_inv_mulVec {ι : Type} [Fintype ι] [DecidableE
 theorem matchedSNR_inv_mulVec_smul {ι : Type} [Fintype ι] [DecidableEq ι]
     (R : Matrix ι ι ℝ) (hR : R.PosDef) (s : ι → ℝ) (hs : s ≠ 0) (c : ℝ) (hc : c ≠ 0) :
     matchedSNR R s (c • R⁻¹ *ᵥ s) = s ⬝ᵥ R⁻¹ *ᵥ s := by
-  have hU : IsUnit R.det := (isUnit_iff_isUnit_det R).mp hR.isUnit
-  have hRR : R * R⁻¹ = 1 := mul_nonsing_inv R hU
-  have hcancel : R *ᵥ (R⁻¹ *ᵥ s) = s := by
-    rw [mulVec_mulVec, hRR, one_mulVec]
   have he : 0 < s ⬝ᵥ R⁻¹ *ᵥ s := inv_quadForm_pos_of_ne_zero _ hR _ hs
   have he' : s ⬝ᵥ R⁻¹ *ᵥ s ≠ 0 := ne_of_gt he
   have hm1 : (R⁻¹ *ᵥ s) ⬝ᵥ s = s ⬝ᵥ R⁻¹ *ᵥ s := dotProduct_comm _ _
   have hm2 : (R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ (R⁻¹ *ᵥ s) = s ⬝ᵥ R⁻¹ *ᵥ s := by
-    rw [hcancel, dotProduct_comm]
+    rw [mulVec_inv_mulVec_of_posDef R hR s, dotProduct_comm]
   have hden : (c • R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ (c • R⁻¹ *ᵥ s)
       = c * (c * (s ⬝ᵥ R⁻¹ *ᵥ s)) := by
     simp only [mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, hm2]
@@ -117,22 +120,15 @@ theorem matchedSNR_inv_mulVec_smul {ι : Type} [Fintype ι] [DecidableEq ι]
 theorem matchedSNR_eq_dotProduct_inv_mulVec_iff {ι : Type} [Fintype ι] [DecidableEq ι]
     (R : Matrix ι ι ℝ) (hR : R.PosDef) (s w : ι → ℝ) (hs : s ≠ 0) (hw : w ≠ 0) :
     matchedSNR R s w = s ⬝ᵥ R⁻¹ *ᵥ s ↔ ∃ c : ℝ, c ≠ 0 ∧ w = c • R⁻¹ *ᵥ s := by
-  have hU : IsUnit R.det := (isUnit_iff_isUnit_det R).mp hR.isUnit
-  have hRR : R * R⁻¹ = 1 := mul_nonsing_inv R hU
-  have hcancel : R *ᵥ (R⁻¹ *ᵥ s) = s := by
-    rw [mulVec_mulVec, hRR, one_mulVec]
-  have hsymm : ∀ x y : ι → ℝ, x ⬝ᵥ R *ᵥ y = y ⬝ᵥ R *ᵥ x := fun x y => by
-    simpa using hR.1.star_dotProduct_mulVec_comm x y
   have he : 0 < s ⬝ᵥ R⁻¹ *ᵥ s := inv_quadForm_pos_of_ne_zero _ hR _ hs
   have hd : 0 < w ⬝ᵥ R *ᵥ w := quadForm_pos_of_ne_zero _ hR _ hw
   have he' : s ⬝ᵥ R⁻¹ *ᵥ s ≠ 0 := ne_of_gt he
   have hd' : w ⬝ᵥ R *ᵥ w ≠ 0 := ne_of_gt hd
-  have hRs : (R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ w = w ⬝ᵥ s := by
-    rw [hsymm, hcancel]
+  have hRs : (R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ w = w ⬝ᵥ s := inv_mulVec_dotProduct_mulVec_of_posDef R hR s w
   have hRs' : w ⬝ᵥ R *ᵥ (R⁻¹ *ᵥ s) = w ⬝ᵥ s := by
-    rw [hcancel]
+    rw [mulVec_inv_mulVec_of_posDef R hR s]
   have hRRs : (R⁻¹ *ᵥ s) ⬝ᵥ R *ᵥ (R⁻¹ *ᵥ s) = s ⬝ᵥ R⁻¹ *ᵥ s := by
-    rw [hcancel, dotProduct_comm]
+    rw [mulVec_inv_mulVec_of_posDef R hR s, dotProduct_comm]
   constructor
   · intro h
     have h2 : (w ⬝ᵥ s) ^ 2 = (s ⬝ᵥ R⁻¹ *ᵥ s) * (w ⬝ᵥ R *ᵥ w) :=
@@ -174,15 +170,15 @@ theorem matchedSNR_eq_dotProduct_inv_mulVec_iff {ι : Type} [Fintype ι] [Decida
   · rintro ⟨c, hc, rfl⟩
     exact matchedSNR_inv_mulVec_smul _ hR _ hs _ hc
 
-/-- **Zero signal.** For `s = 0`, every nonzero weight has zero SNR. -/
+/-- **Zero signal.** For `s = 0`, every nonzero weight has zero SNR, using `x / 0 = 0`
+when `wᵀRw = 0` (for instance `R = 0`). -/
 theorem matchedSNR_zero_signal {ι : Type} [Fintype ι] (R : Matrix ι ι ℝ)
     (w : ι → ℝ) (hw : w ≠ 0) :
     matchedSNR R 0 w = 0 := by
   show (w ⬝ᵥ (0 : ι → ℝ)) ^ 2 / (w ⬝ᵥ R *ᵥ w) = 0
   rw [dotProduct_zero, show (0:ℝ) ^ 2 = 0 from zero_pow two_ne_zero, zero_div]
 
-/-- Boundary `w = 0`: the quotient is the totalized `0 / 0 = 0`, so the equality
-characterization needs `w ≠ 0` (here `0 = 0 • R⁻¹ s` with `c = 0`). -/
+/-- Boundary `w = 0`: the quotient is the totalized `0 / 0 = 0`. -/
 theorem matchedSNR_zero_weight {ι : Type} [Fintype ι] (R : Matrix ι ι ℝ) (s : ι → ℝ) :
     matchedSNR R s 0 = 0 := by
   show ((0 : ι → ℝ) ⬝ᵥ s) ^ 2 / ((0 : ι → ℝ) ⬝ᵥ R *ᵥ (0 : ι → ℝ)) = 0

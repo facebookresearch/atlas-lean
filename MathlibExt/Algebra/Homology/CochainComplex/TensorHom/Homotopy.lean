@@ -13,10 +13,11 @@ public import MathlibExt.Algebra.Homology.CochainComplex.TensorHom.Basic
 public import Mathlib.Algebra.Homology.BifunctorHomotopy
 
 /-!
-# homotopies of the original sum tensor maps
+# Tensor products preserve cochain homotopies
 
-Both homotopies are the bifunctor homotopies on the existing total tensor. Their source, target,
-maps and signs remain the original values.
+Over a commutative ring, homotopies of both integer cochain factors combine
+to give a homotopy between their full tensor maps, with the standard signed
+tensor differential.
 -/
 
 @[expose] public section
@@ -46,12 +47,21 @@ def mapAtHomotopySnd {P P' : CochainComplex (ModuleCat.{v} R) ℤ} (f : P ⟶ P'
     Homotopy (mapAt R f g) (mapAt R f g') :=
   HomologicalComplex.mapBifunctorMapHomotopy₂ f h (ModuleCat.tensorBifunctorAt R) (.up ℤ)
 
-/-- Two homotopies compose on the same original simultaneous tensor map. -/
+/--
+Let R be a commutative ring. Let P,P' be integer cochain complexes of R-modules in one carrier
+universe and Q,Q' such complexes in another. The tensor differential uses d_P⊗1 + (−1)ᵖ 1⊗d_Q
+on degree (p,q). Given homotopies f∼f' and g∼g' in the two factors, the simultaneous maps f⊗g
+and f'⊗g' are homotopic. The construction first varies f with g fixed, then varies g with f'
+fixed.
+-/
 def mapAtHomotopy {P P' : CochainComplex (ModuleCat.{v} R) ℤ}
     {f f' : P ⟶ P'} (hf : Homotopy f f')
     {Q Q' : CochainComplex (ModuleCat.{w} R) ℤ}
     {g g' : Q ⟶ Q'} (hg : Homotopy g g') :
     Homotopy (mapAt R f g) (mapAt R f' g') :=
-  (mapAtHomotopyFst R hf g).trans (mapAtHomotopySnd R f' hg)
+  (HomologicalComplex.mapBifunctorMapHomotopy₁ hf g
+    (ModuleCat.tensorBifunctorAt R) (.up ℤ)).trans
+      (HomologicalComplex.mapBifunctorMapHomotopy₂ f' hg
+        (ModuleCat.tensorBifunctorAt R) (.up ℤ))
 
 end CochainComplex.ModuleTensor

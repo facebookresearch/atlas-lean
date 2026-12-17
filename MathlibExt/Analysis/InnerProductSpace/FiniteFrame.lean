@@ -188,11 +188,9 @@ theorem le_norm_frameOperator_apply {f : ι → E} {A B : ℝ} (hf : IsFrame (�
   · simp
   have hxpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
   have h1 : A * ‖x‖ ^ 2 ≤ ‖frameOperator (𝕜 := 𝕜) f x‖ * ‖x‖ := by
-    calc A * ‖x‖ ^ 2 ≤ ∑ i, ‖⟪f i, x⟫_𝕜‖ ^ 2 := hf.lower x
-      _ = RCLike.re ⟪frameOperator (𝕜 := 𝕜) f x, x⟫_𝕜 :=
-        (re_inner_frameOperator_apply_self f x).symm
-      _ ≤ ‖⟪frameOperator (𝕜 := 𝕜) f x, x⟫_𝕜‖ := RCLike.re_le_norm _
-      _ ≤ ‖frameOperator (𝕜 := 𝕜) f x‖ * ‖x‖ := norm_inner_le_norm _ _
+    refine (hf.lower x).trans ?_
+    simpa only [re_inner_frameOperator_apply_self] using
+      (re_inner_le_norm (𝕜 := 𝕜) (frameOperator (𝕜 := 𝕜) f x) x)
   have h2 : A * ‖x‖ * ‖x‖ ≤ ‖frameOperator (𝕜 := 𝕜) f x‖ * ‖x‖ := by
     rw [mul_assoc, ← pow_two]
     exact h1
@@ -254,6 +252,34 @@ theorem isUnit_frameOperator {f : ι → E} {A B : ℝ} (hf : IsFrame (𝕜 := �
   exact ContinuousLinearMap.isUnit_iff_bijective.mpr ⟨hinj, hsurj⟩
 
 omit [CompleteSpace E] in
+/-- **The frame operator is bounded by the frame coefficients.** Let $E$ be an inner product
+space over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$ and let $(f_i)_{i \in \iota}$ be a finite
+frame in $E$ with frame bounds $A$ and $B$ and frame operator $S$. Then
+$\|S u\|^2 \le B \sum_{i} |\langle f_i, u \rangle|^2$ for every $u \in E$. -/
+private theorem sq_norm_frameOperator_apply_le {f : ι → E} {A B : ℝ}
+    (hf : IsFrame (𝕜 := 𝕜) f A B) (u : E) : ‖frameOperator (𝕜 := 𝕜) f u‖ ^ 2 ≤ B * ∑ i, ‖⟪f i, u⟫_𝕜‖ ^ 2 := by
+  have hQnn : 0 ≤ ∑ i, ‖⟪f i, u⟫_𝕜‖ ^ 2 := Finset.sum_nonneg fun i _ => sq_nonneg _
+  by_cases hSu : frameOperator (𝕜 := 𝕜) f u = 0
+  · rw [hSu, norm_zero, zero_pow two_ne_zero]
+    exact mul_nonneg hf.pos_right.le hQnn
+  -- Cauchy-Schwarz for the pair `(u, S u)`, with `‖⟪S u, S u⟫_𝕜‖ = ‖S u‖²`.
+  have hCS := sq_norm_inner_frameOperator_apply_le (𝕜 := 𝕜) f u (frameOperator (𝕜 := 𝕜) f u)
+  have hnorm : ‖⟪frameOperator (𝕜 := 𝕜) f u, frameOperator (𝕜 := 𝕜) f u⟫_𝕜‖
+      = ‖frameOperator (𝕜 := 𝕜) f u‖ ^ 2 := by
+    rw [inner_self_eq_norm_sq_to_K]
+    simp
+  rw [hnorm] at hCS
+  have hle : ‖frameOperator (𝕜 := 𝕜) f u‖ ^ 2 * ‖frameOperator (𝕜 := 𝕜) f u‖ ^ 2
+      ≤ (B * ∑ i, ‖⟪f i, u⟫_𝕜‖ ^ 2) * ‖frameOperator (𝕜 := 𝕜) f u‖ ^ 2 :=
+    calc ‖frameOperator (𝕜 := 𝕜) f u‖ ^ 2 * ‖frameOperator (𝕜 := 𝕜) f u‖ ^ 2
+        = (‖frameOperator (𝕜 := 𝕜) f u‖ ^ 2) ^ 2 := by ring
+      _ ≤ (∑ i, ‖⟪f i, u⟫_𝕜‖ ^ 2) * (B * ‖frameOperator (𝕜 := 𝕜) f u‖ ^ 2) :=
+        hCS.trans (mul_le_mul_of_nonneg_left (hf.upper _) hQnn)
+      _ = (B * ∑ i, ‖⟪f i, u⟫_𝕜‖ ^ 2) * ‖frameOperator (𝕜 := 𝕜) f u‖ ^ 2 := by ring
+  -- Cancel one factor `‖S u‖²`.
+  exact le_of_mul_le_mul_right hle (sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hSu))
+
+omit [CompleteSpace E] in
 /-- **The frame operator has norm at most the upper frame bound.** Let $E$ be an inner product
 space over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$ and let $(f_i)_{i \in \iota}$ be a finite
 frame in $E$ with frame bounds $A$ and $B$ and frame operator $S$. Then the operator norm of $S$
@@ -261,33 +287,11 @@ satisfies $\|S\| \le B$. -/
 theorem norm_frameOperator_le {f : ι → E} {A B : ℝ} (hf : IsFrame (𝕜 := 𝕜) f A B) :
     ‖frameOperator (𝕜 := 𝕜) f‖ ≤ B := by
   refine opNorm_le_bound (frameOperator (𝕜 := 𝕜) f) hf.pos_right.le fun x => ?_
-  by_cases hx : frameOperator (𝕜 := 𝕜) f x = 0
-  · rw [hx, norm_zero]
-    exact mul_nonneg hf.pos_right.le (norm_nonneg _)
-  -- Cauchy-Schwarz in coefficient form: `‖Sx‖⁴ ≤ (∑ ‖⟪f i, x⟫_𝕜‖²) (∑ ‖⟪f i, Sx⟫_𝕜‖²)`.
-  have hkey : (‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2) ^ 2
-      ≤ (∑ i, ‖⟪f i, x⟫_𝕜‖ ^ 2) * (∑ i, ‖⟪f i, frameOperator (𝕜 := 𝕜) f x⟫_𝕜‖ ^ 2) := by
-    have h1 := sq_norm_inner_frameOperator_apply_le (𝕜 := 𝕜) f x (frameOperator (𝕜 := 𝕜) f x)
-    have h2 : ‖⟪frameOperator (𝕜 := 𝕜) f x, frameOperator (𝕜 := 𝕜) f x⟫_𝕜‖
-        = ‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2 := by
-      rw [inner_self_eq_norm_sq_to_K]
-      simp
-    rwa [h2] at h1
-  have hub1 : ∑ i, ‖⟪f i, x⟫_𝕜‖ ^ 2 ≤ B * ‖x‖ ^ 2 := hf.upper x
-  have hub2 : ∑ i, ‖⟪f i, frameOperator (𝕜 := 𝕜) f x⟫_𝕜‖ ^ 2
-      ≤ B * ‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2 := hf.upper _
-  have hle : (‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2) ^ 2
-      ≤ (B * ‖x‖ ^ 2) * (B * ‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2) :=
-    hkey.trans (mul_le_mul hub1 hub2 (Finset.sum_nonneg fun i _ => sq_nonneg _) (mul_nonneg hf.pos_right.le (sq_nonneg _)))
-  have hsqpos : (0 : ℝ) < ‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2 :=
-    sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hx)
-  -- Cancel one factor `‖Sx‖²` and take square roots.
-  have hle2 : ‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2 ≤ (B * ‖x‖) ^ 2 := by
-    apply le_of_mul_le_mul_right _ hsqpos
-    calc ‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2 * ‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2
-        = (‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2) ^ 2 := by ring
-      _ ≤ (B * ‖x‖ ^ 2) * (B * ‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2) := hle
-      _ = (B * ‖x‖) ^ 2 * ‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2 := by ring
+  have hle2 : ‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2 ≤ (B * ‖x‖) ^ 2 :=
+    calc ‖frameOperator (𝕜 := 𝕜) f x‖ ^ 2 ≤ B * ∑ i, ‖⟪f i, x⟫_𝕜‖ ^ 2 :=
+          sq_norm_frameOperator_apply_le hf x
+      _ ≤ B * (B * ‖x‖ ^ 2) := mul_le_mul_of_nonneg_left (hf.upper x) hf.pos_right.le
+      _ = (B * ‖x‖) ^ 2 := by ring
   exact le_of_sq_le_sq hle2 (mul_nonneg hf.pos_right.le (norm_nonneg _))
 
 /-- **Inverse frame operator.** Let $(f_i)_{i \in \iota}$, with $\iota$ finite, be a frame with
@@ -419,73 +423,21 @@ theorem isFrame_dualFrame {f : ι → E} {A B : ℝ} (hf : IsFrame (𝕜 := 𝕜
       rfl
     rw [← hxy, h2, ← inner_conj_symm, RCLike.conj_re,
       re_inner_frameOperator_apply_self (𝕜 := 𝕜) f y]
-  have hQnn : 0 ≤ ∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2 :=
-    Finset.sum_nonneg fun i _ => sq_nonneg _
   have hlower : ‖x‖ ^ 2 ≤ B * (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) := by
-    by_cases hSy : frameOperator (𝕜 := 𝕜) f y = 0
-    · have hx0 : x = 0 := by rw [← hxy, hSy]
-      rw [hx0]
-      have h0 : ‖(0 : E)‖ ^ 2 = 0 := by simp
-      rw [h0]
-      exact mul_nonneg hf.pos_right.le hQnn
-    · have hCS := sq_norm_inner_frameOperator_apply_le (𝕜 := 𝕜) f y
-        (frameOperator (𝕜 := 𝕜) f y)
-      have hnorm : ‖⟪frameOperator (𝕜 := 𝕜) f y, frameOperator (𝕜 := 𝕜) f y⟫_𝕜‖
-          = ‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2 := by
-        rw [inner_self_eq_norm_sq_to_K]
-        simp
-      rw [hnorm] at hCS
-      have hub : ∑ i, ‖⟪f i, frameOperator (𝕜 := 𝕜) f y⟫_𝕜‖ ^ 2
-          ≤ B * ‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2 := hf.upper _
-      have hle : (‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2) ^ 2
-          ≤ (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) * (B * ‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2) :=
-        hCS.trans (mul_le_mul_of_nonneg_left hub
-          (Finset.sum_nonneg fun i _ => sq_nonneg _))
-      have hpos : 0 < ‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2 :=
-        sq_pos_of_ne_zero (norm_ne_zero_iff.mpr hSy)
-      have hle2 : ‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2
-          ≤ B * (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) := by
-        apply le_of_mul_le_mul_right _ hpos
-        calc ‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2 * ‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2
-            = (‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2) ^ 2 := by ring
-          _ ≤ (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) * (B * ‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2) := hle
-          _ = (B * (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2))
-              * ‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2 := by ring
-      rw [← hxy]
-      exact hle2
+    rw [← hxy]
+    exact sq_norm_frameOperator_apply_le hf y
   have hupper : (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) ≤ (1 / A) * ‖x‖ ^ 2 := by
-    by_cases hQ0 : (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) = 0
-    · rw [hQ0]
-      exact mul_nonneg (one_div_nonneg.mpr hf.pos_left.le) (sq_nonneg _)
-    · have hCS : (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) ≤ ‖frameOperator (𝕜 := 𝕜) f y‖ * ‖y‖ := by
-        have h1 : (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2)
-            = RCLike.re ⟪frameOperator (𝕜 := 𝕜) f y, y⟫_𝕜 :=
-          (re_inner_frameOperator_apply_self (𝕜 := 𝕜) f y).symm
-        rw [h1]
-        exact (RCLike.re_le_norm _).trans (norm_inner_le_norm _ _)
-      have hlow : A * ‖y‖ ^ 2 ≤ ∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2 := hf.lower y
-      have h3 : ‖y‖ ^ 2 ≤ (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) / A := by
-        rw [le_div_iff₀ hf.pos_left, mul_comm]
-        exact hlow
-      have hQ2 : (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) ^ 2
-          ≤ ‖x‖ ^ 2 * ((∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) / A) := by
-        calc (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) ^ 2
-            ≤ (‖frameOperator (𝕜 := 𝕜) f y‖ * ‖y‖) ^ 2 :=
-              pow_le_pow_left₀ hQnn hCS 2
-          _ = ‖frameOperator (𝕜 := 𝕜) f y‖ ^ 2 * ‖y‖ ^ 2 := by ring
-          _ ≤ ‖x‖ ^ 2 * ((∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) / A) := by
-              rw [hxy]
-              exact mul_le_mul_of_nonneg_left h3 (sq_nonneg _)
-      have hQpos : 0 < ∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2 := lt_of_le_of_ne hQnn (Ne.symm hQ0)
-      have hle : (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) * (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2)
-          ≤ (‖x‖ ^ 2 / A) * (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) := by
-        rw [← pow_two]
-        calc (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) ^ 2 ≤ ‖x‖ ^ 2 * ((∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) / A) := hQ2
-          _ = (‖x‖ ^ 2 / A) * (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) := by ring
-      have hle2 : (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) ≤ ‖x‖ ^ 2 / A :=
-        le_of_mul_le_mul_right hle hQpos
-      rw [div_eq_mul_one_div, mul_comm (‖x‖ ^ 2) (1 / A)] at hle2
-      exact hle2
+    have hCS : ∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2 ≤ ‖frameOperator (𝕜 := 𝕜) f y‖ * ‖y‖ := by
+      simpa only [re_inner_frameOperator_apply_self] using
+        (re_inner_le_norm (𝕜 := 𝕜) (frameOperator (𝕜 := 𝕜) f y) y)
+    have hbelow := le_norm_frameOperator_apply hf y
+    rw [hxy] at hCS hbelow
+    rw [one_div_mul_eq_div, le_div_iff₀ hf.pos_left]
+    calc (∑ i, ‖⟪f i, y⟫_𝕜‖ ^ 2) * A ≤ ‖x‖ * ‖y‖ * A :=
+          mul_le_mul_of_nonneg_right hCS hf.pos_left.le
+      _ = ‖x‖ * (A * ‖y‖) := by ring
+      _ ≤ ‖x‖ * ‖x‖ := mul_le_mul_of_nonneg_left hbelow (norm_nonneg _)
+      _ = ‖x‖ ^ 2 := (sq _).symm
   constructor
   · rw [hsum, hQ, div_mul_eq_mul_div, div_le_iff₀ hf.pos_right]
     calc 1 * ‖x‖ ^ 2 = ‖x‖ ^ 2 := one_mul _

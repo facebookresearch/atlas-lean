@@ -87,33 +87,28 @@ private lemma finite_left (N : ℕ) (t : ℝ) :
   have h2 := Nat.sum_divisorsAntidiagonal (M := ℝ) (f := fun a b => (-1:ℝ)^(a+1)) (n := N)
   simpa using h2
 
+/-- Regrouping a summable double series over `ℕ+ × ℕ+` by the product `N = a * b`: if `f` is
+summable and `f (a, b) = F (a, b)` for every factorisation `(a, b)` of every `N : ℕ+`, then
+`∑' c, f c = ∑' N : ℕ+, ∑ x ∈ (N : ℕ).divisorsAntidiagonal, F x`. -/
+private lemma tsum_eq_tsum_divisorsAntidiagonal {f : ℕ+ × ℕ+ → ℝ} (hf : Summable f)
+    (F : ℕ × ℕ → ℝ)
+    (hF : ∀ (N : ℕ+) (x : ↥((N : ℕ).divisorsAntidiagonal)),
+      f (sigmaAntidiagonalEquivProd ⟨N, x⟩) = F x.1) :
+    ∑' c : ℕ+ × ℕ+, f c = ∑' N : ℕ+, ∑ x ∈ (N : ℕ).divisorsAntidiagonal, F x := by
+  have hsig : Summable (fun c : (N : ℕ+) × ↥((N:ℕ).divisorsAntidiagonal) ↦
+      f (sigmaAntidiagonalEquivProd c)) :=
+    sigmaAntidiagonalEquivProd.summable_iff.mpr hf
+  rw [← sigmaAntidiagonalEquivProd.tsum_eq, Summable.tsum_sigma hsig]
+  refine tsum_congr fun N => ?_
+  rw [tsum_fintype, ← Finset.sum_attach ((N:ℕ).divisorsAntidiagonal) F]
+  exact Finset.sum_congr rfl fun x _ => hF N x
+
 private lemma left_tsum_eq {t : ℝ} (ht : ‖t‖ < 1) :
     ∑' c : ℕ+ × ℕ+, dblL t c
       = ∑' N : ℕ+, (∑ d ∈ (N:ℕ).divisors, (-1:ℝ)^(d+1)) * t^((N:ℕ)) := by
-  have hsum : Summable (dblL t) := dblL_summable ht
-  have hsig : Summable (fun c : (N : ℕ+) × ↥((N:ℕ).divisorsAntidiagonal) ↦
-      dblL t (sigmaAntidiagonalEquivProd c)) :=
-    sigmaAntidiagonalEquivProd.summable_iff.mpr hsum
-  rw [← sigmaAntidiagonalEquivProd.tsum_eq]
-  rw [Summable.tsum_sigma hsig]
-  refine tsum_congr fun N => ?_
-  have hgx : ∀ x : ↥((N:ℕ).divisorsAntidiagonal),
-      dblL t (sigmaAntidiagonalEquivProd ⟨N, x⟩)
-        = ((-1:ℝ)^(x.1.1+1) * t^(x.1.1*x.1.2)) := by
-    intro x
-    simp only [sigmaAntidiagonalEquivProd, divisorsAntidiagonalFactors, dblL, signW,
-      Equiv.coe_fn_mk, PNat.mk_coe]
-  rw [tsum_fintype]
-  have hstep : ∑ x : ↥((N:ℕ).divisorsAntidiagonal),
-        dblL t (sigmaAntidiagonalEquivProd ⟨N, x⟩)
-      = ∑ x ∈ (N:ℕ).divisorsAntidiagonal, ((-1:ℝ)^(x.1+1) * t^(x.1*x.2)) := by
-    rw [← Finset.sum_attach ((N:ℕ).divisorsAntidiagonal)
-      (fun p : ℕ × ℕ => (-1:ℝ)^(p.1+1) * t^(p.1*p.2))]
-    apply Finset.sum_congr rfl
-    intro x hx
-    rw [hgx]
-  rw [hstep]
-  exact finite_left (N:ℕ) t
+  rw [tsum_eq_tsum_divisorsAntidiagonal (dblL_summable ht)
+    (fun p : ℕ × ℕ => (-1:ℝ)^(p.1+1) * t^(p.1*p.2)) (fun _ _ => rfl)]
+  exact tsum_congr fun N => finite_left (N:ℕ) t
 
 private lemma left_single_eq {t : ℝ} (ht : ‖t‖ < 1) :
     ∑' k : ℕ+, signW k * (t ^ (k:ℕ) / (1 - t ^ (k:ℕ)))
@@ -308,7 +303,7 @@ private lemma finite_right (N : ℕ) (t : ℝ) :
   have hmem := Nat.mem_divisorsAntidiagonal.mp hx
   rw [hmem.1]
 
-private lemma hgx (t : ℝ) (N : ℕ+) (x : ↥((N:ℕ).divisorsAntidiagonal)) :
+private lemma hgx (t : ℝ) (N : ℕ+) (x : ↥((N : ℕ).divisorsAntidiagonal)) :
     dblR t (sigmaAntidiagonalEquivProd ⟨N, x⟩) = wR x.1 * t^(x.1.1*x.1.2) := by
   simp only [sigmaAntidiagonalEquivProd, divisorsAntidiagonalFactors, dblR, wR, signW,
     Equiv.coe_fn_mk, PNat.mk_coe]
@@ -322,26 +317,9 @@ private lemma hgx (t : ℝ) (N : ℕ+) (x : ↥((N:ℕ).divisorsAntidiagonal)) :
 private lemma right_tsum_eq {t : ℝ} (ht : ‖t‖ < 1) :
     ∑' c : ℕ+ × ℕ+, dblR t c
       = ∑' N : ℕ+, Rcoeff (N:ℕ) * t^((N:ℕ)) := by
-  have hsum : Summable (dblR t) := dblR_summable ht
-  have hsig : Summable ((dblR t) ∘ sigmaAntidiagonalEquivProd) :=
-    (sigmaAntidiagonalEquivProd.summable_iff (f := dblR t)).mpr hsum
-  have heq := sigmaAntidiagonalEquivProd.tsum_eq (f := dblR t)
-  rw [← heq]
-  have hsig2 : Summable (fun c : (N : ℕ+) × ↥((N:ℕ).divisorsAntidiagonal) ↦
-      dblR t (sigmaAntidiagonalEquivProd c)) := hsig
-  rw [Summable.tsum_sigma hsig2]
-  refine tsum_congr fun N => ?_
-  rw [tsum_fintype]
-  have hstep : ∑ x : ↥((N:ℕ).divisorsAntidiagonal),
-        dblR t (sigmaAntidiagonalEquivProd ⟨N, x⟩)
-      = ∑ x ∈ (N:ℕ).divisorsAntidiagonal, (wR x * t^(x.1*x.2)) := by
-    rw [← Finset.sum_attach ((N:ℕ).divisorsAntidiagonal)
-      (fun p : ℕ × ℕ => wR p * t^(p.1*p.2))]
-    apply Finset.sum_congr rfl
-    intro x hx
-    rw [hgx]
-  rw [hstep]
-  exact finite_right (N:ℕ) t
+  rw [tsum_eq_tsum_divisorsAntidiagonal (dblR_summable ht)
+    (fun p : ℕ × ℕ => wR p * t^(p.1*p.2)) (hgx t)]
+  exact tsum_congr fun N => finite_right (N:ℕ) t
 
 private lemma sign_odd (d : ℕ) (hd : Odd d) : (-1:ℝ)^(d+1) = 1 := by
   have h : Even (d+1) := hd.add_odd (by decide)
@@ -499,27 +477,15 @@ theorem ramanujan_part1_ch6_entry13_ramanujanfactorial (x : ℝ) (hx : 1 < |x|) 
   have ht_norm : ‖t‖ < 1 := by
     rw [ht_def, norm_inv]
     exact inv_lt_one_of_one_lt₀ hx_norm
-  have hleft_ne : ∀ j : ℕ, x ^ (j + 1) - 1 ≠ 0 := by
-    intro j
-    have hq : (1:ℝ) < |x| ^ (j + 1) := one_lt_pow₀ q_gt (by omega)
-    have hnorm : |x ^ (j + 1)| = |x| ^ (j + 1) := abs_pow x (j+1)
-    intro h
-    have h1 : x ^ (j + 1) = 1 := by linarith
-    rw [h1] at hnorm
-    simp at hnorm
-    linarith
+  have hx_pow_ne_one : ∀ n : ℕ, n ≠ 0 → x ^ n ≠ 1 := by
+    intro n hn h
+    have habs : |x ^ n| = 1 := by rw [h, abs_one]
+    exact (ne_of_gt q_gt) ((abs_pow_eq_one x hn).mp habs)
+  have hleft_ne : ∀ j : ℕ, x ^ (j + 1) - 1 ≠ 0 := fun j =>
+    sub_ne_zero.mpr (hx_pow_ne_one (j + 1) (by omega))
   have hright_ne : ∀ j : ℕ,
-      x ^ ((j + 1) ^ 2) * (x ^ (2 * (j + 1)) - 1) ≠ 0 := by
-    intro j
-    apply mul_ne_zero
-    · exact pow_ne_zero _ hx0
-    · have hq : (1:ℝ) < |x| ^ (2*(j+1)) := one_lt_pow₀ q_gt (by omega)
-      intro h
-      have h1 : x ^ (2*(j+1)) = 1 := by linarith
-      have hnorm : |x ^ (2*(j+1))| = |x| ^ (2*(j+1)) := abs_pow x _
-      rw [h1] at hnorm
-      simp at hnorm
-      linarith
+      x ^ ((j + 1) ^ 2) * (x ^ (2 * (j + 1)) - 1) ≠ 0 := fun j =>
+    mul_ne_zero (pow_ne_zero _ hx0) (sub_ne_zero.mpr (hx_pow_ne_one (2 * (j + 1)) (by omega)))
   have hleft_summ : Summable leftTerm := by
     show Summable (fun j : ℕ => (-1 : ℝ) ^ (j + 2) / (x ^ (j + 1) - 1))
     have q_sub_pos : (0:ℝ) < |x| - 1 := by linarith
@@ -619,12 +585,6 @@ theorem ramanujan_part1_ch6_entry13_ramanujanfactorial (x : ℝ) (hx : 1 < |x|) 
       _ ≤ ((|x|^2 + 1) / (|x|^2 - 1)) * ((1:ℝ)/|x|)^j := by
           apply mul_le_mul_of_nonneg_left hpow_le (le_of_lt (div_pos (by positivity) q2sub_pos))
   -- t-powers nonzero and one-sub facts
-  have ht_pow_ne_one : ∀ n : ℕ, n ≠ 0 → t ^ n ≠ 1 := by
-    intro n hn h
-    have h1 : ‖t ^ n‖ = 1 := by rw [h, norm_one]
-    rw [norm_pow] at h1
-    have hlt : ‖t‖ ^ n < 1 := pow_lt_one₀ (norm_nonneg _) ht_norm hn
-    linarith
   have hx_pow_ne : ∀ n : ℕ, x ^ n ≠ 0 := fun n => pow_ne_zero n hx0
   have ht_pow_ne : ∀ n : ℕ, t ^ n ≠ 0 := fun n => pow_ne_zero n ht0
   have hleft_eq : ∀ j : ℕ, leftTerm j
@@ -635,13 +595,8 @@ theorem ramanujan_part1_ch6_entry13_ramanujanfactorial (x : ℝ) (hx : 1 < |x|) 
     have htp : t^(j+1) = (x^(j+1))⁻¹ := by rw [ht_def, inv_pow]
     rw [htp]
     have hxj : x^(j+1) ≠ 0 := hx_pow_ne _
-    have h1 : (1:ℝ) - (x^(j+1))⁻¹ ≠ 0 := by
-      intro h
-      have h2 : (x^(j+1))⁻¹ = 1 := by linarith
-      have h3 : x^(j+1) = 1 := by
-        field_simp at h2
-        linarith [h2]
-      exact hleft_ne j (by linarith)
+    have h1 : (1:ℝ) - (x^(j+1))⁻¹ ≠ 0 :=
+      sub_ne_zero.mpr (inv_ne_one.mpr (hx_pow_ne_one (j + 1) (by omega))).symm
     field_simp
   have hright_eq : ∀ j : ℕ, rightTerm j
       = (-1:ℝ)^(j+2) * (t^((j+1)^2) * (1 + t^(2*(j+1))) / (1 - t^(2*(j+1)))) := by
@@ -653,18 +608,8 @@ theorem ramanujan_part1_ch6_entry13_ramanujanfactorial (x : ℝ) (hx : 1 < |x|) 
     rw [htp1, htp2]
     have hx1 : x^((j+1)^2) ≠ 0 := hx_pow_ne _
     have hx2 : x^(2*(j+1)) ≠ 0 := hx_pow_ne _
-    have h1 : (1:ℝ) - (x^(2*(j+1)))⁻¹ ≠ 0 := by
-      intro h
-      have h2 : (x^(2*(j+1)))⁻¹ = 1 := by linarith
-      have hxeq : x^(2*(j+1)) = 1 := by
-        field_simp at h2
-        linarith [h2]
-      have hden := hright_ne j
-      have hne : x^(2*(j+1)) - 1 ≠ 0 := by
-        intro hz
-        apply hden
-        simp [hz]
-      exact hne (by linarith)
+    have h1 : (1:ℝ) - (x^(2*(j+1)))⁻¹ ≠ 0 :=
+      sub_ne_zero.mpr (inv_ne_one.mpr (hx_pow_ne_one (2 * (j + 1)) (by omega))).symm
     field_simp
   have hLre : (∑' j : ℕ, leftTerm j)
       = ∑' k : ℕ+, signW k * (t ^ (k:ℕ) / (1 - t ^ (k:ℕ))) := by

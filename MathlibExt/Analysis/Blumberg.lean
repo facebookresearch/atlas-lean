@@ -394,22 +394,30 @@ private theorem blum_dyI_not_subset_of_lt {m m' : ℕ} {a a' : ℤ} (hlt : m < m
     (pow_lt_pow_iff_right₀ (by norm_num : (1 : ℝ) < 2)).mp hpow
   omega
 
+-- Arbitrarily fine dyadic levels.
+private theorem blum_exists_fine_level (M' : ℕ) {r₀ : ℝ} (hr₀ : 0 < r₀) :
+    ∃ m : ℕ, M' ≤ m ∧ 1 / (2 : ℝ) ^ m < r₀ := by
+  have htend : Filter.Tendsto (fun n : ℕ => ((1 : ℝ) / 2) ^ n) Filter.atTop
+      (nhds 0) :=
+    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+  have hev : ∀ᶠ n : ℕ in Filter.atTop, ((1 : ℝ) / 2) ^ n < r₀ :=
+    htend.eventually (Iio_mem_nhds hr₀)
+  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hev
+  refine ⟨max N M', le_max_right _ _, ?_⟩
+  have hle : ((1 : ℝ) / 2) ^ (max N M') ≤ ((1 : ℝ) / 2) ^ N :=
+    pow_le_pow_of_le_one (by norm_num) (by norm_num) (le_max_left _ _)
+  have h12 : ((1 : ℝ) / 2) ^ (max N M') = 1 / (2 : ℝ) ^ (max N M') := by
+    rw [div_pow, one_pow]
+  rw [← h12]
+  exact lt_of_le_of_lt hle (hN _ (le_refl _))
+
 -- N5f: every open neighborhood contains arbitrarily fine nonempty dyadic intervals.
 private theorem blum_dyI_small_mem_open {U : Set ℝ} (hUo : IsOpen U) {y : ℝ}
     (hy : y ∈ U) (M : ℕ) : ∃ m : ℕ, M ≤ m ∧ ∃ a : ℤ,
       blumDyI m a ⊆ U ∧ (blumDyI m a).Nonempty := by
   obtain ⟨r, hrpos, hrsub⟩ := Metric.isOpen_iff.mp hUo y hy
-  have htend : Filter.Tendsto (fun n : ℕ => ((1 : ℝ) / 2) ^ n) Filter.atTop
-      (nhds 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-  have hev : ∀ᶠ n : ℕ in Filter.atTop, ((1 : ℝ) / 2) ^ n < r / 2 :=
-    htend.eventually (Iio_mem_nhds (by linarith : (0 : ℝ) < r / 2))
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hev
-  set m := max N M with hm
-  have hmM : M ≤ m := le_max_right _ _
-  have hpow : ((1 : ℝ) / 2) ^ m < r / 2 := hN m (le_max_left _ _)
-  have h12 : ((1 : ℝ) / 2) ^ m = 1 / (2 : ℝ) ^ m := by rw [div_pow, one_pow]
-  rw [h12] at hpow
+  obtain ⟨m, hmM, hpow⟩ :=
+    blum_exists_fine_level M (show (0 : ℝ) < r / 2 by linarith)
   have hballpos : (0 : ℝ) < 1 / 2 ^ m := by positivity
   have hdense := Set.Countable.dense_compl ℝ blum_dyadic_countable
   have hballne : (Metric.ball y (1 / 2 ^ m)).Nonempty :=
@@ -460,23 +468,6 @@ private theorem blum_nonempty_diff_meagre {s B : Set ℝ} (hmeag : IsMeagre B)
     · exact Or.inl ⟨hx, hxB⟩
   rw [hempty] at hsub
   exact IsMeagre.mono hsub (IsMeagre.union IsMeagre.empty hmeag)
-
--- Arbitrarily fine dyadic levels.
-private theorem blum_exists_fine_level (M' : ℕ) {r₀ : ℝ} (hr₀ : 0 < r₀) :
-    ∃ m : ℕ, M' ≤ m ∧ 1 / (2 : ℝ) ^ m < r₀ := by
-  have htend : Filter.Tendsto (fun n : ℕ => ((1 : ℝ) / 2) ^ n) Filter.atTop
-      (nhds 0) :=
-    tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-  have hev : ∀ᶠ n : ℕ in Filter.atTop, ((1 : ℝ) / 2) ^ n < r₀ :=
-    htend.eventually (Iio_mem_nhds hr₀)
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hev
-  refine ⟨max N M', le_max_right _ _, ?_⟩
-  have hle : ((1 : ℝ) / 2) ^ (max N M') ≤ ((1 : ℝ) / 2) ^ N :=
-    pow_le_pow_of_le_one (by norm_num) (by norm_num) (le_max_left _ _)
-  have h12 : ((1 : ℝ) / 2) ^ (max N M') = 1 / (2 : ℝ) ^ (max N M') := by
-    rw [div_pow, one_pow]
-  rw [← h12]
-  exact lt_of_le_of_lt hle (hN _ (le_refl _))
 
 -- N7: add a new point inside a nonempty open set.
 private theorem blum_add_point (f : ℝ → ℝ) {P : Finset ℝ}
@@ -589,6 +580,24 @@ private theorem blum_add_point (f : ℝ → ℝ) {P : Finset ℝ}
         exact Metric.mem_ball.mp ((hband ℓ hmem) hfy)
       · exact V2 ℓ hℓ d hdP hdy
 
+/-- Given a finite set `S`, values `v i > 0` for `i ∈ S`, and a cap `c > 0`, there is
+`e > 0` with `e ≤ c` and `e ≤ v i` for every `i ∈ S`. -/
+private theorem blum_exists_pos_le {ι : Type*} (S : Finset ι) (v : ι → ℝ)
+    (hv : ∀ i ∈ S, 0 < v i) {c : ℝ} (hc : 0 < c) :
+    ∃ e : ℝ, 0 < e ∧ e ≤ c ∧ ∀ i ∈ S, e ≤ v i := by
+  classical
+  set T := insert c (S.image v) with hT
+  have hTne : T.Nonempty := Finset.insert_nonempty _ _
+  refine ⟨T.min' hTne, ?_, Finset.min'_le _ _ (Finset.mem_insert_self c _), ?_⟩
+  · rw [Finset.lt_min'_iff]
+    intro t ht
+    rcases Finset.mem_insert.mp ht with rfl | ht
+    · exact hc
+    · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp ht
+      exact hv i hi
+  · intro i hi
+    exact Finset.min'_le _ _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem v hi))
+
 -- N8: add a fine label around an existing point.
 private theorem blum_add_label (f : ℝ → ℝ) {P : Finset ℝ}
     {L : Finset (ℕ × ℤ × ℝ × ℝ)} (hInv : blumInv f (P, L))
@@ -603,64 +612,29 @@ private theorem blum_add_label (f : ℝ → ℝ) {P : Finset ℝ}
   set S := L.filter (fun ℓ => d ∈ blumDyI ℓ.1 ℓ.2.1) with hS
   obtain ⟨ε, hεpos, hεK, hεsub⟩ : ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 / ((k : ℝ) + 1) ∧
       ∀ ℓ ∈ S, Metric.ball (f d) ε ⊆ Metric.ball ℓ.2.2.1 ℓ.2.2.2 := by
-    by_cases hSe : S = ∅
-    · refine ⟨1 / ((k : ℝ) + 1), hKinv, le_rfl, ?_⟩
+    have hgap : ∀ ℓ ∈ S, 0 < ℓ.2.2.2 - dist (f d) ℓ.2.2.1 := by
       intro ℓ hℓ
-      rw [hSe] at hℓ
-      exact absurd hℓ (Finset.notMem_empty ℓ)
-    · have hSne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hSe
-      set T := S.image (fun ℓ => ℓ.2.2.2 - dist (f d) ℓ.2.2.1) with hT
-      have hTne : T.Nonempty := hSne.image _
-      have hmem2 : ∀ ℓ ∈ S, dist (f d) ℓ.2.2.1 < ℓ.2.2.2 := by
-        intro ℓ hℓ
-        have hL : ℓ ∈ L := (Finset.mem_filter.mp hℓ).1
-        have hdy : d ∈ blumDyI ℓ.1 ℓ.2.1 := (Finset.mem_filter.mp hℓ).2
-        exact V2 ℓ hL d hdP hdy
-      have hTpos : ∀ t ∈ T, 0 < t := by
-        intro t ht
-        obtain ⟨ℓ, hℓS, hfa⟩ := Finset.mem_image.mp ht
-        have hfa' : ℓ.2.2.2 - dist (f d) ℓ.2.2.1 = t := hfa
-        rw [← hfa']
-        linarith [hmem2 ℓ hℓS]
-      have hminpos : 0 < T.min' hTne := hTpos _ (Finset.min'_mem _ hTne)
-      refine ⟨min (1 / ((k : ℝ) + 1)) (T.min' hTne),
-        lt_min hKinv hminpos, min_le_left _ _, ?_⟩
-      intro ℓ hℓ
-      have hle : min (1 / ((k : ℝ) + 1)) (T.min' hTne) ≤
-          ℓ.2.2.2 - dist (f d) ℓ.2.2.1 :=
-        le_trans (min_le_right _ _)
-          (Finset.min'_le _ _ (Finset.mem_image.mpr ⟨ℓ, hℓ, rfl⟩))
-      intro y hy
-      rw [Metric.mem_ball] at hy ⊢
-      have htri : dist y ℓ.2.2.1 ≤ dist y (f d) + dist (f d) ℓ.2.2.1 :=
-        dist_triangle _ _ _
-      linarith
+      have hL : ℓ ∈ L := (Finset.mem_filter.mp hℓ).1
+      have hdy : d ∈ blumDyI ℓ.1 ℓ.2.1 := (Finset.mem_filter.mp hℓ).2
+      linarith [V2 ℓ hL d hdP hdy]
+    obtain ⟨e, hepos, heK, hle⟩ :=
+      blum_exists_pos_le S (fun ℓ => ℓ.2.2.2 - dist (f d) ℓ.2.2.1) hgap hKinv
+    refine ⟨e, hepos, heK, ?_⟩
+    intro ℓ hℓ y hy
+    have hleℓ : e ≤ ℓ.2.2.2 - dist (f d) ℓ.2.2.1 := hle ℓ hℓ
+    rw [Metric.mem_ball] at hy ⊢
+    have htri : dist y ℓ.2.2.1 ≤ dist y (f d) + dist (f d) ℓ.2.2.1 :=
+      dist_triangle _ _ _
+    linarith
   obtain ⟨ρ, hρ, hGoodρ⟩ := hdGood ε hεpos
   obtain ⟨g, hgpos, hgρ, hgisol⟩ : ∃ g : ℝ, 0 < g ∧ g ≤ ρ ∧
       ∀ d' ∈ P, d' ≠ d → g ≤ dist d d' := by
-    set E := P.erase d with hE
-    by_cases hEe : E = ∅
-    · refine ⟨ρ, hρ, le_rfl, ?_⟩
-      intro d' hd' hne
-      have hmem : d' ∈ E := Finset.mem_erase.mpr ⟨hne, hd'⟩
-      rw [hEe] at hmem
-      exact absurd hmem (Finset.notMem_empty d')
-    · have hEne : E.Nonempty := Finset.nonempty_iff_ne_empty.mpr hEe
-      set Dists := E.image (fun d' => dist d d') with hD
-      have hDne : Dists.Nonempty := hEne.image _
-      have hDpos : ∀ t ∈ Dists, 0 < t := by
-        intro t ht
-        obtain ⟨d', hd'E, hfa⟩ := Finset.mem_image.mp ht
-        have hne : d' ≠ d := (Finset.mem_erase.mp hd'E).1
-        have hfa' : dist d d' = t := hfa
-        rw [← hfa']
-        exact dist_pos.mpr (Ne.symm hne)
-      have hminpos : 0 < Dists.min' hDne := hDpos _ (Finset.min'_mem _ hDne)
-      refine ⟨min ρ (Dists.min' hDne), lt_min hρ hminpos, min_le_left _ _, ?_⟩
-      intro d' hd' hne
-      have hmem : d' ∈ E := Finset.mem_erase.mpr ⟨hne, hd'⟩
-      exact le_trans (min_le_right _ _)
-        (Finset.min'_le _ _ (Finset.mem_image.mpr ⟨d', hmem, rfl⟩))
+    have hdistpos : ∀ d' ∈ P.erase d, 0 < dist d d' := by
+      intro d' hd'
+      exact dist_pos.mpr (Ne.symm (Finset.mem_erase.mp hd').1)
+    obtain ⟨g, hgpos, hgρ, hle⟩ :=
+      blum_exists_pos_le (P.erase d) (fun d' => dist d d') hdistpos hρ
+    exact ⟨g, hgpos, hgρ, fun d' hd' hne => hle d' (Finset.mem_erase.mpr ⟨hne, hd'⟩)⟩
   obtain ⟨m, hmM, hmlt⟩ :=
     blum_exists_fine_level (L.sup (fun ℓ => ℓ.1) + 1) hgpos
   have hlevel : ∀ ℓ ∈ L, ℓ.1 < m := by
@@ -800,49 +774,23 @@ private theorem blum_seq (f : ℝ → ℝ) :
       s 0 = ⟨(∅, ∅), blum_inv_empty f⟩ ∧ ∀ n, s (n + 1) = nxt (s n) n :=
     ⟨fun n => Nat.rec (motive := fun _ => _) ⟨(∅, ∅), blum_inv_empty f⟩
       (fun n st => nxt st n) n, rfl, fun n => rfl⟩
-  have hmonoP : ∀ n n' : ℕ, n ≤ n' → (s n).val.1 ⊆ (s n').val.1 := by
-    intro n n'
-    induction n' with
-    | zero =>
-      intro h
-      have hn0 : n = 0 := Nat.le_zero.mp h
-      rw [hn0]
-    | succ k IH =>
-      intro h
-      by_cases hkn : n ≤ k
-      · intro x hx
-        have h1 : x ∈ (s k).val.1 := IH hkn hx
-        have h2 := (hnxt (s k) k).1
-        rw [← hsS k] at h2
-        exact h2 h1
-      · have hnk : n = k + 1 := by omega
-        rw [hnk]
-  have hmonoL : ∀ n n' : ℕ, n ≤ n' → (s n).val.2 ⊆ (s n').val.2 := by
-    intro n n'
-    induction n' with
-    | zero =>
-      intro h
-      have hn0 : n = 0 := Nat.le_zero.mp h
-      rw [hn0]
-    | succ k IH =>
-      intro h
-      by_cases hkn : n ≤ k
-      · intro x hx
-        have h1 : x ∈ (s k).val.2 := IH hkn hx
-        have h2 := (hnxt (s k) k).2.1
-        rw [← hsS k] at h2
-        exact h2 h1
-      · have hnk : n = k + 1 := by omega
-        rw [hnk]
+  have hmonoP : Monotone (fun n => (s n).val.1) := by
+    refine monotone_nat_of_le_succ fun n => ?_
+    have h := (hnxt (s n) n).1
+    rwa [← hsS n] at h
+  have hmonoL : Monotone (fun n => (s n).val.2) := by
+    refine monotone_nat_of_le_succ fun n => ?_
+    have h := (hnxt (s n) n).2.1
+    rwa [← hsS n] at h
   refine ⟨σ, hσ, fun n => (s n).val, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · change (s 0).val = (∅, ∅)
     rw [hs0]
   · intro n
     exact (s n).property
   · intro n n' hnn'
-    exact hmonoP n n' hnn'
+    exact hmonoP hnn'
   · intro n n' hnn'
-    exact hmonoL n n' hnn'
+    exact hmonoL hnn'
   · intro n hne
     change (↑(s (n+1)).val.1 ∩ Set.Ioo ((σ n).1 : ℝ) ((σ n).2 : ℝ)).Nonempty
     rw [hsS n]

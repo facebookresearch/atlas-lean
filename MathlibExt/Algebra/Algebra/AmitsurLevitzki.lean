@@ -111,6 +111,20 @@ private theorem al_grassmann_pow_expansion {R : Type*} [CommRing R] (n : ℕ)
     simp only [Function.comp_apply]
   rw [h]
 
+/-- For an `n × n` matrix `P` over a commutative ring `R` and a non-injective
+`f : Fin m → Fin (2 * n)`, scaling each entry of `P` by the wedge product of the standard basis
+vectors of `Fin (2 * n) → R` indexed by `f` gives the zero matrix. -/
+private theorem al_map_smul_ιMulti_comp_eq_zero {R : Type*} [CommRing R] {n m : ℕ}
+    (P : Matrix (Fin n) (Fin n) R) (f : Fin m → Fin (2 * n)) (hf : ¬ Function.Injective f) :
+    P.map (fun r => r • (ExteriorAlgebra.ιMulti R m)
+      ((fun j : Fin (2 * n) => (Pi.single j (1 : R) : Fin (2 * n) → R)) ∘ f)) = 0 := by
+  have hnot : ¬ Function.Injective
+      ((fun j : Fin (2 * n) => (Pi.single j (1 : R) : Fin (2 * n) → R)) ∘ f) :=
+    fun hinj => hf hinj.of_comp
+  rw [ExteriorAlgebra.ιMulti_eq_zero_of_not_inj (R := R) hnot]
+  ext a b
+  simp
+
 private theorem al_grassmann_pow_eq_zero {R : Type*} [CommRing R] (n : ℕ)
     (M : Fin (2 * n) → Matrix (Fin n) (Fin n) R) (m : ℕ) (hm : 2 * n < m) :
     (∑ i, (M i).map (fun r => r •
@@ -119,27 +133,11 @@ private theorem al_grassmann_pow_eq_zero {R : Type*} [CommRing R] (n : ℕ)
   rw [al_grassmann_pow_expansion]
   apply Finset.sum_eq_zero
   intro f _
-  have hnot : ¬ Function.Injective f := by
-    intro hinj
-    have hle := Fintype.card_le_of_injective f hinj
-    simp [Fintype.card_fin] at hle
-    omega
-  rw [Function.Injective] at hnot
-  push Not at hnot
-  obtain ⟨a, b, hab, hne⟩ := hnot
-  have hnot2 : ¬ Function.Injective
-      ((fun i : Fin (2 * n) => (Pi.single i (1 : R) : Fin (2 * n) → R)) ∘ f) := by
-    intro hinj2
-    apply hne
-    apply hinj2
-    simp only [Function.comp_apply]
-    rw [hab]
-  have hzero : (ExteriorAlgebra.ιMulti R m)
-      ((fun i : Fin (2 * n) => (Pi.single i (1 : R) : Fin (2 * n) → R)) ∘ f) = 0 :=
-    AlternatingMap.map_eq_zero_of_not_injective _ _ hnot2
-  rw [hzero]
-  ext a1 b1
-  simp [Matrix.map_apply]
+  apply al_map_smul_ιMulti_comp_eq_zero
+  intro hinj
+  have hle := Fintype.card_le_of_injective f hinj
+  simp [Fintype.card_fin] at hle
+  omega
 
 private theorem al_sign_smul_comm {R : Type*} [CommRing R] {V : Type*} [AddCommGroup V] [Module R V]
     (r : R) (ω : ExteriorAlgebra R V) (u : ℤˣ) :
@@ -188,25 +186,11 @@ private theorem al_grassmann_pow_top {R : Type*} [CommRing R] (n : ℕ)
         Finset.univ → T f = 0 := by
     intro f _ hf
     simp only [hT]
-    have hnot : ¬ Function.Injective f := by
-      intro hinj
-      apply hf
-      have hbij : Function.Bijective f := (Finite.injective_iff_bijective).mp hinj
-      exact Finset.mem_map.mpr ⟨Equiv.ofBijective f hbij, Finset.mem_univ _, rfl⟩
-    rw [Function.Injective] at hnot
-    push Not at hnot
-    obtain ⟨a, b, hab, hne⟩ := hnot
-    have hnot2 : ¬ Function.Injective (vv ∘ f) := by
-      intro hinj2
-      apply hne
-      apply hinj2
-      simp only [Function.comp_apply]
-      rw [hab]
-    have hzero : (ExteriorAlgebra.ιMulti R (2 * n)) (vv ∘ f) = 0 :=
-      AlternatingMap.map_eq_zero_of_not_injective _ _ hnot2
-    rw [hzero]
-    ext a1 b1
-    simp [Matrix.map_apply]
+    apply al_map_smul_ιMulti_comp_eq_zero
+    intro hinj
+    apply hf
+    have hbij : Function.Bijective f := (Finite.injective_iff_bijective).mp hinj
+    exact Finset.mem_map.mpr ⟨Equiv.ofBijective f hbij, Finset.mem_univ _, rfl⟩
   have hsub : Finset.map
       (⟨fun σ : Equiv.Perm (Fin (2 * n)) => (⇑σ : Fin (2 * n) → Fin (2 * n)),
         DFunLike.coe_injective⟩ : Equiv.Perm (Fin (2 * n)) ↪ (Fin (2 * n) → Fin (2 * n)))

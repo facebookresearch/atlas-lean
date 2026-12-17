@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.PGroup
-public import WantedExt.GroupTheory.GroupClassesShared
+public import MathlibExt.GroupTheory.GroupClassesShared
 
 @[expose] public section
 
@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.CoHopfianLocallyFiniteFiniteNormalKourovka9Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 9.3 (V. V.
-Belyaev). UnsolvedMath record UM-00700538 (`KOU-9.3`), dataset ulamai/UnsolvedMath v1.8.0.
+Belyaev). UnsolvedMath record UM-00700538 (`KOU-9.3`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Locally finite is `IsLocallyFinite` of `GroupClassesShared`: every finite subset generates a finite
 subgroup, i.e. every finitely generated subgroup is finite. The Sylow `p`-subgroups of a locally
