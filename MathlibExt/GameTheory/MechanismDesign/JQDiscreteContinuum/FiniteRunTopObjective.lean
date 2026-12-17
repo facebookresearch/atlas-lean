@@ -30,49 +30,6 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 
 open AnonymousPricingConstant RevenueCurveLaw
 
-/-- Increasing enumeration on the valid indices; the value off the domain is immaterial. -/
-private def indexT (s : Finset ℕ) (i : ℕ) : ℕ :=
-  if hi : i < s.card then s.orderEmbOfFin rfl ⟨i, hi⟩ else 0
-
-private theorem indexT_mem {s : Finset ℕ} {i : ℕ} (hi : i < s.card) : indexT s i ∈ s := by
-  rw [indexT, dite_eq_left hi]
-  exact Finset.orderEmbOfFin_mem _ _ _
-
-private theorem sum_indexT (s : Finset ℕ) (f : ℕ → ℝ) :
-    (∑ i ∈ Finset.range s.card, f (indexT s i)) = ∑ i ∈ s, f i := by
-  calc
-    _ = ∑ i : Fin s.card, f (indexT s i) := Finset.sum_range _
-    _ = ∑ i : Fin s.card, f (s.orderEmbOfFin rfl i) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [indexT, dite_eq_left i.isLt]
-    _ = ∑ i ∈ Finset.univ.map (s.orderEmbOfFin rfl).toEmbedding, f i :=
-      (Finset.sum_map Finset.univ (s.orderEmbOfFin rfl).toEmbedding f).symm
-    _ = _ := by rw [Finset.map_orderEmbOfFin_univ]
-
-private theorem prod_indexT (s : Finset ℕ) (f : ℕ → ℝ) :
-    (∏ i ∈ Finset.range s.card, f (indexT s i)) = ∏ i ∈ s, f i := by
-  calc
-    _ = ∏ i : Fin s.card, f (indexT s i) := Finset.prod_range _
-    _ = ∏ i : Fin s.card, f (s.orderEmbOfFin rfl i) := by
-      apply Finset.prod_congr rfl
-      intro i _
-      rw [indexT, dite_eq_left i.isLt]
-    _ = ∏ i ∈ Finset.univ.map (s.orderEmbOfFin rfl).toEmbedding, f i :=
-      (Finset.prod_map Finset.univ (s.orderEmbOfFin rfl).toEmbedding f).symm
-    _ = _ := by rw [Finset.map_orderEmbOfFin_univ]
-
-private theorem objective_indexT (s : Finset ℕ) (r : ℕ → ℝ → ℝ) (γ : ℝ) :
-    hybridP1Objective (Finset.range s.card) (fun i => r (indexT s i)) γ =
-      hybridP1Objective s r γ := by
-  unfold hybridP1Objective
-  congr 1
-  apply setIntegral_congr_fun measurableSet_Ioi
-  intro x _
-  change 1 - (∏ i ∈ Finset.range s.card, virtualCDF (r (indexT s i)) x) *
-      Real.exp (-Q (max x γ)) = 1 - (∏ i ∈ s, virtualCDF (r i) x) * Real.exp (-Q (max x γ))
-  rw [prod_indexT s (fun i => virtualCDF (r i) x)]
-
 /-- Given `ObjectiveStepMargin vs gs κ δ Ds`, `0 < Ds`, `hG : GoodT vv δ S`, `hne :
 S.s.Nonempty`, `vs ≤ vv i` for all `i ∈ S.s`, `S.γ ≤ gs`, and `κ ≤ ∏ i ∈ S.s, (1 - sellQuantile
 (S.rr i) (vv i))`: putting `U = nextStateT vv Ds S hG hne hDs`, we have `hybridP1Objective S.s
@@ -92,11 +49,11 @@ theorem nextStateT_objective {S : SubStateT} {vv : ℕ → ℝ} {δ Ds vs gs κ 
   let ub := nextTopT vv Ds S hG hne hDs
   let D := stepDeltaT vv Ds S hne
   let U := nextStateT vv Ds S hG hne hDs
-  let rr j := S.rr (indexT s j)
-  let v j := vv (indexT s j)
-  let lam j := S.lam (indexT s j)
-  let tops j := S.UU (indexT s j)
-  let dd j := d (indexT s j)
+  let rr j := S.rr (increasingEnum s j)
+  let v j := vv (increasingEnum s j)
+  let lam j := S.lam (increasingEnum s j)
+  let tops j := S.UU (increasingEnum s j)
+  let dd j := d (increasingEnum s j)
   let rb := innerCurveEq rr v dd ub
   let q j := sellQuantile (rr j) (v j)
   let γ j := Rinv (R S.γ + ∑ i ∈ Finset.range j, dd i)
@@ -117,14 +74,14 @@ theorem nextStateT_objective {S : SubStateT} {vv : ℕ → ℝ} {δ Ds vs gs κ 
       rw [Rinv_R hγ0] at h
       exact h.le
   have hsub : U.s ⊆ s := Finset.filter_subset _ _
-  have hiS (j : ℕ) (hj : j < n) : indexT s j ∈ s := indexT_mem hj
+  have hiS (j : ℕ) (hj : j < n) : increasingEnum s j ∈ s := increasingEnum_mem hj
   have hst (j : ℕ) (hj : j < n) : TopState (rr j) (lam j) (v j) (tops j) :=
     (hG.1 _ (hiS j hj)).1
   have hd (j : ℕ) (hj : j < n) : 0 ≤ dd j := (hshares _ (hiS j hj)).1
   have hv (j : ℕ) (hj : j < n) : v j ≤ ub := (hvmax _ (hiS j hj)).trans hvk
   have hsum' : ∑ i ∈ Finset.range n, dd i = D := by
-    change (∑ i ∈ Finset.range s.card, d (indexT s i)) = D
-    rw [sum_indexT]
+    change (∑ i ∈ Finset.range s.card, d (increasingEnum s i)) = D
+    rw [sum_range_increasingEnum]
     exact hsum
   have hpref {k : ℕ} (hk : k ≤ n) : 0 ≤ ∑ j ∈ Finset.range k, dd j :=
     Finset.sum_nonneg fun j hj => hd j ((Finset.mem_range.mp hj).trans_le hk)
@@ -140,8 +97,9 @@ theorem nextStateT_objective {S : SubStateT} {vv : ℕ → ℝ} {δ Ds vs gs κ 
     rw [R_Rinv (hbudget (Nat.succ_le_of_lt hk)), R_Rinv (hbudget hk.le), Finset.sum_range_succ]
     ring
   have hκ' : κ ≤ ∏ i ∈ Finset.range n, (1 - q i) := by
-    change κ ≤ ∏ i ∈ Finset.range s.card, (1 - sellQuantile (S.rr (indexT s i)) (vv (indexT s i)))
-    rw [prod_indexT s (fun i => 1 - sellQuantile (S.rr i) (vv i))]
+    change κ ≤ ∏ i ∈ Finset.range s.card,
+      (1 - sellQuantile (S.rr (increasingEnum s i)) (vv (increasingEnum s i)))
+    rw [prod_range_increasingEnum s (fun i => 1 - sellQuantile (S.rr i) (vv i))]
     exact hκ
   have hvsgs : vs ≤ gs := by
     obtain ⟨i, hi⟩ := hne
@@ -153,8 +111,8 @@ theorem nextStateT_objective {S : SubStateT} {vv : ℕ → ℝ} {δ Ds vs gs κ 
   have hslack : ∀ p ∈ Ioc 1 S.u,
       R (γ 0) + ∑ i ∈ Finset.range n, buyerPot (rr i) p ≤ R p - δ := by
     intro p hp
-    change R (γ 0) + ∑ i ∈ Finset.range s.card, buyerPot (S.rr (indexT s i)) p ≤ R p - δ
-    rw [hγstart, sum_indexT s (fun i => buyerPot (S.rr i) p)]
+    change R (γ 0) + ∑ i ∈ Finset.range s.card, buyerPot (S.rr (increasingEnum s i)) p ≤ R p - δ
+    rw [hγstart, sum_range_increasingEnum s (fun i => buyerPot (S.rr i) p)]
     exact hG.2.2.2 p hp
   have htotal : ∑ i ∈ Finset.range n, dd i ≤ Ds := by rw [hsum']; exact hDle
   have hpass : hybridP1Objective (Finset.range n) rr (γ 0) ≤
@@ -181,9 +139,10 @@ theorem nextStateT_objective {S : SubStateT} {vv : ℕ → ℝ} {δ Ds vs gs κ 
       exact sub_pos.mpr hlt
   change hybridP1Objective s S.rr S.γ ≤ hybridP1Objective U.s U.rr U.γ ∧ _
   refine ⟨?_, hUγ, hsub, ?_⟩
-  · change hybridP1Objective (Finset.range s.card) (fun i => S.rr (indexT s i)) (γ 0) ≤
-      hybridP1Objective (Finset.range s.card) (fun i => U.rr (indexT s i)) (γ n) at hpass
-    rw [objective_indexT, objective_indexT, hγstart, hγend] at hpass
+  · change hybridP1Objective (Finset.range s.card) (fun i => S.rr (increasingEnum s i)) (γ 0) ≤
+      hybridP1Objective (Finset.range s.card) (fun i => U.rr (increasingEnum s i)) (γ n) at hpass
+    rw [hybridP1Objective_range_increasingEnum, hybridP1Objective_range_increasingEnum, hγstart,
+      hγend] at hpass
     rw [hybridP1Objective_filter_zero U.γ hsub hz]
     exact hpass
   · apply (kappa_le_product_after_update hm.kappa_pos hκ hsub ?_).2
