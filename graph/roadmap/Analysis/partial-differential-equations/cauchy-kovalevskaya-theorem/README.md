@@ -5,3 +5,7 @@
 - [Noncharacteristic hypersurface for a linear system](noncharacteristic-hypersurface-for-a-linear-system.md)
 - [Forward and backward Cauchy traces for transport along cubic characteristics](cauchy-traces-of-a-cubic-characteristic-foliation.md)
 - [Cauchy–Kovalevskaya theorem](cauchy-kovalevskaya.md)
+
+## Principal parts
+
+- [Inertia of the principal part of a second-order plane equation](inertia-of-the-principal-part-of-a-plane-equation.md)
