@@ -22,3 +22,5 @@
 - [Consistent answers to single-atom queries](consistent-answers-to-single-atom-queries.md)
 - [Existence of least-squares fixes under aggregation constraints is undecidable](existence-of-least-squares-fixes-is-undecidable.md)
 - [Least-squares fixes of databases with numerical attributes](least-squares-fixes-of-numerical-databases.md)
+- [Unification of tuples with marked nulls](marked-null-tuple-unification.md)
+- [Restricting certain answers with nulls to constants](restrict-certain-answers-to-constants.md)
