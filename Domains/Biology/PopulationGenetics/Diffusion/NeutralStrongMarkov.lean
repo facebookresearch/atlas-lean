@@ -101,7 +101,7 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ]
     (t : ℝ≥0) (g : C(I, ℝ)) (n : ℕ) :
     ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (X (dyadicUp n (τ ω).untopA + t) ω)) ∂μ =
       ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, wfSemigroup t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ := by
-  have hX := measurable_uncurry hcont hadapt
+  have hX := measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt
   have hρ : Measurable fun ω => dyadicUp n (τ ω).untopA :=
     (measurable_dyadicUp n).comp hτ.measurable'.untopA
   have hS : ∀ k, MeasurableSet (A ∩ dyadicSet τ n k) := fun k =>
@@ -114,8 +114,8 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ]
     rw [Function.onFun, Set.disjoint_left]
     rintro ω ⟨-, -, hi⟩ ⟨-, -, hj⟩
     exact hij (hi.symm.trans hj)
-  rw [hU, integral_iUnion hS hD (integrable_comp_time hX (hρ.add_const t) g).integrableOn,
-    integral_iUnion hS hD (integrable_comp_time hX hρ (wfSemigroup t g)).integrableOn]
+  rw [hU, integral_iUnion hS hD (integrable_comp_projIcc_time hX (hρ.add_const t) g).integrableOn,
+    integral_iUnion hS hD (integrable_comp_projIcc_time hX hρ (wfSemigroup t g)).integrableOn]
   refine tsum_congr fun k => ?_
   have hm := hmarkov (grid n k) (grid n k + t) le_self_add g
   have hgap : ((grid n k + t : ℝ≥0) : ℝ) - grid n k = t := by
@@ -128,7 +128,7 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ]
     _ = ∫ ω in A ∩ dyadicSet τ n k,
           (μ[fun ω => g (toI (X (grid n k + t) ω)) | ℱ (grid n k)]) ω ∂μ :=
         (setIntegral_condExp (ℱ.le _)
-          (integrable_comp ((hadapt _).mono (ℱ.le _)).measurable g)
+          (integrable_comp_projIcc ((hadapt _).mono (ℱ.le _)).measurable g)
           (measurableSet_inter_dyadicSet hτ hA n k)).symm
     _ = ∫ ω in A ∩ dyadicSet τ n k, wfSemigroup t g (toI (X (grid n k) ω)) ∂μ :=
         setIntegral_congr_ae (hS k) (hm.mono fun ω hω _ => by rw [hω, hgap])
@@ -160,7 +160,7 @@ theorem setIntegral_stoppedValue_add_eq [IsFiniteMeasure μ]
         g (projIcc (0 : ℝ) 1 zero_le_one (stoppedValue X (fun ω => τ ω + t) ω)) ∂μ =
       ∫ ω in A ∩ {ω | τ ω ≠ ⊤},
         wfSemigroup t g (projIcc (0 : ℝ) 1 zero_le_one (stoppedValue X τ ω)) ∂μ := by
-  have hX := measurable_uncurry hcont hadapt
+  have hX := measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt
   have hτm : Measurable fun ω => (τ ω).untopA := hτ.measurable'.untopA
   have hB : MeasurableSet (A ∩ {ω | τ ω ≠ ⊤}) :=
     (hτ.measurableSpace_le _ hA).inter hτ.measurableSet_eq_top.compl
@@ -173,7 +173,7 @@ theorem setIntegral_stoppedValue_add_eq [IsFiniteMeasure μ]
       g (toI (X (dyadicUp n (τ ω).untopA + t) ω)) ∂μ) atTop
       (𝓝 (∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (X ((τ ω).untopA + t) ω)) ∂μ)) :=
     tendsto_integral_of_dominated_convergence (fun _ => ‖g‖)
-      (fun n => (measurable_comp_time hX
+      (fun n => (measurable_comp_projIcc_time hX
         (((measurable_dyadicUp n).comp hτm).add_const t) g).aestronglyMeasurable)
       (integrable_const _) (fun _ => Eventually.of_forall fun _ => g.norm_coe_le_norm _)
       (Eventually.of_forall fun ω => ((g.continuous.comp continuous_projIcc).tendsto _).comp
@@ -182,7 +182,7 @@ theorem setIntegral_stoppedValue_add_eq [IsFiniteMeasure μ]
       wfSemigroup t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ) atTop
       (𝓝 (∫ ω in A ∩ {ω | τ ω ≠ ⊤}, wfSemigroup t g (toI (X (τ ω).untopA ω)) ∂μ)) :=
     tendsto_integral_of_dominated_convergence (fun _ => ‖wfSemigroup t g‖)
-      (fun n => (measurable_comp_time hX ((measurable_dyadicUp n).comp hτm)
+      (fun n => (measurable_comp_projIcc_time hX ((measurable_dyadicUp n).comp hτm)
         (wfSemigroup t g)).aestronglyMeasurable)
       (integrable_const _)
       (fun _ => Eventually.of_forall fun _ => (wfSemigroup t g).norm_coe_le_norm _)
@@ -212,7 +212,7 @@ theorem condExp_stoppedValue_add_ae_eq [IsFiniteMeasure μ]
         hτ.measurableSpace] =ᵐ[μ]
       {ω | τ ω ≠ ⊤}.indicator
         (fun ω => wfSemigroup t g (projIcc (0 : ℝ) 1 zero_le_one (stoppedValue X τ ω))) := by
-  have hX := measurable_uncurry hcont hadapt
+  have hX := measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt
   have hτm : Measurable fun ω => (τ ω).untopA := hτ.measurable'.untopA
   have hfin : MeasurableSet[hτ.measurableSpace] {ω | τ ω ≠ ⊤} :=
     hτ.measurable (measurableSet_singleton ⊤).compl
@@ -229,10 +229,10 @@ theorem condExp_stoppedValue_add_ae_eq [IsFiniteMeasure μ]
   have hFint : Integrable ({ω | τ ω ≠ ⊤}.indicator
       (fun ω => g (toI (stoppedValue X (fun ω => τ ω + t) ω)))) μ := by
     rw [hFeq]
-    exact (integrable_comp_time hX (hτm.add_const t) g).indicator hfin'
+    exact (integrable_comp_projIcc_time hX (hτm.add_const t) g).indicator hfin'
   have hGint : Integrable ({ω | τ ω ≠ ⊤}.indicator
       fun ω => wfSemigroup t g (toI (stoppedValue X τ ω))) μ :=
-    (integrable_comp_time hX hτm (wfSemigroup t g)).indicator hfin'
+    (integrable_comp_projIcc_time hX hτm (wfSemigroup t g)).indicator hfin'
   refine (ae_eq_condExp_of_forall_setIntegral_eq hτ.measurableSpace_le hFint
     (fun s _ _ => hGint.integrableOn) (fun s hs _ => ?_) hG.aestronglyMeasurable).symm
   rw [setIntegral_indicator hfin', setIntegral_indicator hfin']

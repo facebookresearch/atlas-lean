@@ -103,20 +103,20 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} 
 
 /-- A process with continuous paths that is strongly adapted to a filtration is jointly
 measurable in time and outcome. -/
-theorem measurable_uncurry (hcont : ∀ ω, Continuous fun t => X t ω)
+theorem measurable_uncurry_of_continuous_of_stronglyAdapted (hcont : ∀ ω, Continuous fun t => X t ω)
     (hadapt : StronglyAdapted ℱ X) : Measurable (Function.uncurry X) :=
   measurable_uncurry_of_continuous_of_measurable hcont fun t =>
     ((hadapt t).mono (ℱ.le t)).measurable
 
 /-- For a jointly measurable process `X`, a measurable random time `ρ` and a continuous function
 `g` on `[0, 1]`, the reading `ω ↦ g (projIcc 0 1 (X (ρ ω) ω))` is measurable. -/
-theorem measurable_comp_time (hX : Measurable (Function.uncurry X)) {ρ : Ω → ℝ≥0}
+theorem measurable_comp_projIcc_time (hX : Measurable (Function.uncurry X)) {ρ : Ω → ℝ≥0}
     (hρ : Measurable ρ) (g : C(I, ℝ)) : Measurable fun ω => g (toI (X (ρ ω) ω)) :=
   (g.continuous.comp continuous_projIcc).measurable.comp (hX.comp (hρ.prodMk measurable_id))
 
 /-- For a finite measure, a measurable `F` and a continuous function `g` on `[0, 1]`, the function
 `ω ↦ g (projIcc 0 1 (F ω))` is integrable. -/
-theorem integrable_comp [IsFiniteMeasure μ] {F : Ω → ℝ} (hF : Measurable F)
+theorem integrable_comp_projIcc [IsFiniteMeasure μ] {F : Ω → ℝ} (hF : Measurable F)
     (g : C(I, ℝ)) : Integrable (fun ω => g (toI (F ω))) μ :=
   Integrable.of_bound
     ((g.continuous.comp continuous_projIcc).measurable.comp hF).aestronglyMeasurable
@@ -125,10 +125,10 @@ theorem integrable_comp [IsFiniteMeasure μ] {F : Ω → ℝ} (hF : Measurable F
 /-- For a finite measure, a jointly measurable process `X`, a measurable random time `ρ` and a
 continuous function `g` on `[0, 1]`, the reading `ω ↦ g (projIcc 0 1 (X (ρ ω) ω))` is
 integrable. -/
-theorem integrable_comp_time [IsFiniteMeasure μ] (hX : Measurable (Function.uncurry X))
+theorem integrable_comp_projIcc_time [IsFiniteMeasure μ] (hX : Measurable (Function.uncurry X))
     {ρ : Ω → ℝ≥0} (hρ : Measurable ρ) (g : C(I, ℝ)) :
     Integrable (fun ω => g (toI (X (ρ ω) ω))) μ :=
-  integrable_comp (hX.comp (hρ.prodMk measurable_id)) g
+  integrable_comp_projIcc (hX.comp (hρ.prodMk measurable_id)) g
 
 /-- Where the random time `τ` is finite, the value of `X` stopped at `τ + t` is the value of `X`
 at the time `(τ ω).untopA + t`. -/

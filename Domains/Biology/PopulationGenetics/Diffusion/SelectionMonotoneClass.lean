@@ -460,7 +460,7 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ] {P : ℝ≥0 → C(I, �
     (t : ℝ≥0) (g : C(I, ℝ)) (n : ℕ) :
     ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (X (dyadicUp n (τ ω).untopA + t) ω)) ∂μ =
       ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, P t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ := by
-  have hX := measurable_uncurry hcont hadapt
+  have hX := measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt
   have hρ : Measurable fun ω => dyadicUp n (τ ω).untopA :=
     (measurable_dyadicUp n).comp hτ.measurable'.untopA
   have hS : ∀ k, MeasurableSet (A ∩ dyadicSet τ n k) := fun k =>
@@ -473,8 +473,8 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ] {P : ℝ≥0 → C(I, �
     rw [Function.onFun, Set.disjoint_left]
     rintro ω ⟨-, -, hi⟩ ⟨-, -, hj⟩
     exact hij (hi.symm.trans hj)
-  rw [hU, integral_iUnion hS hD (integrable_comp_time hX (hρ.add_const t) g).integrableOn,
-    integral_iUnion hS hD (integrable_comp_time hX hρ (P t g)).integrableOn]
+  rw [hU, integral_iUnion hS hD (integrable_comp_projIcc_time hX (hρ.add_const t) g).integrableOn,
+    integral_iUnion hS hD (integrable_comp_projIcc_time hX hρ (P t g)).integrableOn]
   refine tsum_congr fun k => ?_
   have hm := hmarkov (grid n k) (grid n k + t) le_self_add g
   have hgap : grid n k + t - grid n k = t := add_tsub_cancel_left _ _
@@ -485,7 +485,7 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ] {P : ℝ≥0 → C(I, �
     _ = ∫ ω in A ∩ dyadicSet τ n k,
           (μ[fun ω => g (toI (X (grid n k + t) ω)) | ℱ (grid n k)]) ω ∂μ :=
         (setIntegral_condExp (ℱ.le _)
-          (integrable_comp ((hadapt _).mono (ℱ.le _)).measurable g)
+          (integrable_comp_projIcc ((hadapt _).mono (ℱ.le _)).measurable g)
           (measurableSet_inter_dyadicSet hτ hA n k)).symm
     _ = ∫ ω in A ∩ dyadicSet τ n k, P t g (toI (X (grid n k) ω)) ∂μ :=
         setIntegral_congr_ae (hS k) (hm.mono fun ω hω _ => by rw [hω, hgap])
@@ -504,7 +504,8 @@ private theorem tendsto_setIntegral_dyadicUp [IsFiniteMeasure μ]
     Tendsto (fun n => ∫ ω in B, h (toI (X (dyadicUp n (τ ω).untopA + c) ω)) ∂μ) atTop
       (𝓝 (∫ ω in B, h (toI (X ((τ ω).untopA + c) ω)) ∂μ)) :=
   tendsto_integral_of_dominated_convergence (fun _ => ‖h‖)
-    (fun n => (measurable_comp_time (measurable_uncurry hcont hadapt)
+    (fun n => (measurable_comp_projIcc_time
+      (measurable_uncurry_of_continuous_of_stronglyAdapted hcont hadapt)
       (((measurable_dyadicUp n).comp hτ.measurable'.untopA).add_const c) h).aestronglyMeasurable)
     (integrable_const _) (fun _ => Eventually.of_forall fun _ => h.norm_coe_le_norm _)
     (Eventually.of_forall fun ω => ((h.continuous.comp continuous_projIcc).tendsto _).comp
@@ -631,7 +632,7 @@ theorem isKernelMarkovFamily_shift (hadapt : StronglyAdapted ℱ X)
   setIntegral_eq u v huv A hA g := by
     have hA' : MeasurableSet[ℱ (s + u)] A := hA
     have hint : Integrable (fun ω => g (toI (X (s + v) ω))) μ :=
-      integrable_comp ((hadapt _).mono (ℱ.le _)).measurable g
+      integrable_comp_projIcc ((hadapt _).mono (ℱ.le _)).measurable g
     have hm := hmarkov (s + u) (s + v) (add_le_add le_rfl huv) g
     rw [add_tsub_add_eq_tsub_left] at hm
     change ∫ ω in A, g (toI (X (s + v) ω)) ∂μ =
