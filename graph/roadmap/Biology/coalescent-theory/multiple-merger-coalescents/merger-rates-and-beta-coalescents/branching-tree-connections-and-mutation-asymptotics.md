@@ -8,16 +8,25 @@ in probability, and the total number of mutations and the total branch length $L
 
 ## Depends on
 
+
 - [The Beta-coalescent measure on the unit interval](beta-lambda.md)
 - [The Λ-coalescent on the natural numbers](../speed-of-coming-down-from-infinity/lambda-coalescent-on-n-as-a-time-indexed-cadlag.md)
+- [Total branch length of a finite Beta-coalescent genealogy](total-beta-coalescent-branch-length.md)
 
 ## Expansion
 
-1. The Beta-coalescent and its embedding in the continuous stable random tree through the lookdown construction.
-2. The small-time approximation by the Galton–Watson process with offspring law (10).
-3. The total number of mutations (equation (9)) and the total branch length (Theorem 1.9 of Berestycki, Berestycki and Schweinsberg 2008), of order $n^{2-\alpha}$.
-4. The site- and allele-frequency spectra for fixed $k$ (Theorem 9).
-5. The recursions of Birkner, Blath and Eldon for the moments of the spectrum of a $\Lambda$-coalescent, as a separate statement.
+1. Construct the lookdown process from the continuous stable tree and identify the partitions given by nested excursions with its ancestral partitions. Finite-level local finiteness and the time-changed stable branching genealogy provide inputs, not the tree embedding itself.
+2. Relate the stable reduced tree to the Galton–Watson process with offspring law (10), including the time change that yields the small-time coalescent approximation. The process definition alone does not establish this approximation.
+3. Establish the $n^{2-\alpha}$ limits for total branch length (Theorem 1.9 of Berestycki, Berestycki and Schweinsberg, 2008) and for the total number of mutations (equation (9) of their 2007 paper). The branch length page defines the quantity but does not give its limit.
+4. Establish both fixed-$k$ limits of Theorem 9: transfer the marked Galton–Watson family count asymptotics to the coalescent site-frequency spectrum and justify the corresponding limit for the infinite-alleles spectrum.
+5. State separately the Birkner, Blath and Eldon recursions for the expectation, variance, and covariance of the finite-sample site-frequency spectrum under a general $\Lambda$-coalescent.
+
+## Proof depends on
+
+- [Local finiteness of lookdown events on finitely many levels](local-finiteness-of-lookdown-events.md)
+- [The Galton–Watson process with the stable reduced-tree offspring law](stable-tree-galton-watson-process.md)
+- [Mutation family counts in the Galton–Watson tree](marked-galton-watson-family-count.md)
+- [The genealogy of α-stable branching is a time-changed Beta-coalescent](../../partition-valued-kingman-coalescent/alpha-stable-csbp-genealogy-is-a-time-changed-be.md)
 
 ## Sources
 
