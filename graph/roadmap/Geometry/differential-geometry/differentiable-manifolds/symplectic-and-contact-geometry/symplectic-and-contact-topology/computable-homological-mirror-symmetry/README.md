@@ -21,3 +21,7 @@ Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-cate
 - [Lekili–Polishchuk wrapped HMS for punctured surfaces and nodal stacky curves](lekili-polishchuk-hms-for-punctured-surfaces-and-nodal-curves.md)
 - [Bocklandt's noncommutative mirror symmetry for punctured surfaces via dimers](bocklandt-noncommutative-hms-for-punctured-surfaces-via-dimers.md)
 - [Sheridan's homological mirror symmetry for Calabi–Yau hypersurfaces](sheridan-hms-for-calabi-yau-hypersurfaces-via-pair-of-pants.md)
+- [Splitting off torsion from a coherent sheaf on a smooth complex projective curve](coherent-sheaf-torsion-splitting.md)
+- [Differential formula for sections with unipotent automorphy](unipotent-theta-section-isomorphism.md)
+- [Kronecker’s double-series identity for the elliptic theta function](kronecker-indefinite-theta-identity.md)
+- [A triple Massey product between skyscraper sheaves on an elliptic curve](elliptic-skyscraper-triple-massey-product.md)
