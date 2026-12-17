@@ -8,7 +8,7 @@ of wings of finite span, with elliptic loading and induced drag, is a separate t
 - [Blasius contour-integral force and pitching-moment theorem](blasius-contour-force-and-moment-theorem.md)
 - [General Kutta–Joukowski circulation lift theorem](kutta-joukowski-lift-theorem.md)
 - [Thin-airfoil boundary-value problem](thin-airfoil-boundary-problem.md)
-- [Glauert's principal-value integral](glauert-principal-value-integral.md)
+- [Principal-value integrals of Chebyshev polynomials (Glauert's integrals)](glauert-principal-value-integral.md)
 - [Fourier-series solution of the thin-airfoil equation](fourier-solution-of-the-thin-airfoil-equation.md)
 - [Lift coefficient and zero-lift angle of a thin cambered airfoil](thin-airfoil-lift-coefficient.md)
 
