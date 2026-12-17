@@ -7,3 +7,7 @@ Extendability of maps between finite simplicial complexes, the minimal genus of 
 - [Vanishing of ℓ∞-cohomology is undecidable for finitely presented groups and finite simplicial complexes](vanishing-of-l-infinity-cohomology-undecidable.md)
 - [Extendability of maps into (k−1)-connected targets is undecidable when the source has dimension 2k](extension-problem-for-2k-dimensional-sources-undecidable.md)
 - [Simple connectivity of finite 2-complexes is undecidable](simple-connectivity-of-2-complexes-undecidable.md)
+- [Gordon’s presentation associated to a word](gordon-word-presentation.md)
+- [The generator a in Gordon’s presentation is a commutator](gordon-a-commutator.md)
+- [The generator b in Gordon’s presentation is a commutator](gordon-b-commutator.md)
+- [The surface attachment in the minimal-genus reduction](minimal-genus-reduction-complex.md)
