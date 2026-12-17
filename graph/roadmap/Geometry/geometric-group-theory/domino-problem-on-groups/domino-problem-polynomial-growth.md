@@ -23,6 +23,9 @@ Clause 2 applies, for instance, to $\mathbb{Z} \times H$ for every finitely gene
 - [A ray avoiding powers from a central cyclic subgroup](central-cyclic-subgroup-avoiding-ray.md)
 - [Undecidability of the domino problem passes from a finitely generated subgroup to the group](domino-problem-undecidable-of-subgroup.md)
 - [A central element of infinite order and a transverse ray imply undecidability of the domino problem](domino-problem-undecidable-central-element.md)
+- [Subgroup](../../../GroupTheory/group-basics/subgroup.md)
+- [Finitely generated group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
+- [Free group](../../../GroupTheory/free-groups/free-group.md)
 
 ## Expansion
 
