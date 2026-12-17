@@ -63,6 +63,7 @@
 - [Reachability for string rewriting is undecidable](exists-not-tm2-decidable-sr.md)
 - [MPCP is undecidable](exists-not-tm2-decidable-mpcp.md)
 - [The Post correspondence problem is undecidable](exists-not-tm2-decidable-pcp.md)
+- [The mixed modification of the Post correspondence problem is undecidable](mixed-modification-pcp-undecidable.md)
 - [Boolean test for control symbols](is-ctl-b.md)
 - [Number of control symbols](ctl-count.md)
 - [A word with one control symbol splits at it](exists-split-of-ctl-count-eq-one.md)
