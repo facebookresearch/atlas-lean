@@ -19,3 +19,5 @@ How much does the direction of travel turn along a plane curve? Signed curvature
 - [Absolute curvature bounds the two chord endpoint angles on a short arc](chord-endpoint-angle-bound.md)
 - [Signed bending through the chord direction](signed-bending-via-chord.md)
 - [Signed vertex turn with incoming and outgoing chord errors](signed-vertex-turn-with-chord-errors.md)
+- [Angle form on the punctured plane](punctured-plane-angle-form.md)
+- [Angle lift along a nonvanishing planar path](angle-lift-along-nonvanishing-path.md)
