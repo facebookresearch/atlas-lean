@@ -16,8 +16,8 @@ A three-player game in which each player pays one unit for every other player wh
 differs from its own: its costs at one profile, its symmetry, its strategic-game payoffs and a
 pure Nash equilibrium of that strategic game. A two-player game in which only one player pays is
 not symmetric. In two-player games, the correspondence with pairs of payoff matrices is checked
-in both directions, and the bimatrix criterion shows that every mixed profile of a game with zero
-costs is a mixed Nash equilibrium.
+in both directions, symmetry is equality of the two payoff matrices, and the bimatrix criterion
+shows that every mixed profile of a game with zero costs is a mixed Nash equilibrium.
 -/
 
 namespace MathlibExtTest.GameTheory.PolymatrixGame
@@ -88,6 +88,22 @@ example (A B : Bool → Bool → ℝ) (s : ∀ _ : Fin 2, Bool) :
 example : bimatrixEquiv oneSided = (fun a b => if a = b then -1 else 0, fun _ _ => 0) := by
   refine Prod.ext (funext₂ fun a b => ?_) (funext₂ fun a b => ?_) <;>
     by_cases h : a = b <;> simp [bimatrixEquiv, oneSided, h]
+
+/-- A two-player polymatrix game is symmetric exactly when its two payoff matrices agree, that is
+when its bimatrix game is a coordination game. -/
+example {S : Fin 2 → Type*} (G : PolymatrixGame (Fin 2) S) :
+    G.IsSymmetric ↔ (bimatrixEquiv G).1 = (bimatrixEquiv G).2 := by
+  constructor
+  · intro h
+    funext a b
+    simp only [bimatrixEquiv, Equiv.coe_fn_mk, neg_inj]
+    exact h 0 1 (by decide) a b
+  · intro h i j hij a b
+    fin_cases i <;> fin_cases j
+    · exact absurd rfl hij
+    · simpa [bimatrixEquiv] using congrFun₂ h a b
+    · simpa [bimatrixEquiv] using (congrFun₂ h b a).symm
+    · exact absurd rfl hij
 
 /-- A two-player game in which nobody ever pays. -/
 private def zeroGame : PolymatrixGame (Fin 2) fun _ => Bool where
