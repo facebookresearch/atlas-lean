@@ -33,9 +33,10 @@ This module proves the remaining stride-sum series representations of Sofo and C
 
 For the digamma identities, reindexing the finite triangle by `m = n - q * j` converts both the
 alternating and signed stride sums into row sums whose inner alternating harmonic tails converge
-to digamma differences by Ramanujan's Entry 8
-(`ramanujan_part1_ch8_entry8_digammaseries_complex_digamma`), with uniform row bounds enabling
-dominated convergence for every shift `c > -1`. Averaging the alternating and signed series cancels
+to digamma differences by Ramanujan's Entry 8, through `tendsto_sum_alternating_reciprocal` from
+`MathlibExt.NumberTheory.ZetaStrideSeriesTendstoStrideAlternatingSumRiemannZeta`, with uniform
+row bounds (`norm_sum_alternating_reciprocal_le` from the same module) enabling dominated
+convergence for every shift `c > -1`. Averaging the alternating and signed series cancels
 even-indexed terms in `m + 1`, yielding the odd-index digamma and Dirichlet lambda identities. The
 higher-power Dirichlet eta series follows by finite telescoping with boundary decay controlled by
 the harmonic bound on signed stride sums.
