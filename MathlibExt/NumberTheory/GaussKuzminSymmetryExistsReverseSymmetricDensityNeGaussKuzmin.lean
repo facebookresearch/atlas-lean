@@ -103,7 +103,7 @@ private theorem exists_Ioo_subset_cfCylinder_replicate (k : ℕ) :
         have hlen : (1 :: List.replicate k 1).length = (List.replicate k 1).length + 1 := rfl
         omega
       have h1 := partDens_succ x hx0 hx1 i
-      have h2 := partDens_eq_of_fract x⁻¹ i
+      have h2 := partDens_of_eq_partDens_of_fract x⁻¹ i
       rw [h1, h2]
       have h3 := hycyl.2 i hi
       simpa [List.getElem_cons_succ] using h3
@@ -123,17 +123,17 @@ private theorem entries_of_pos_ne_nil (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) (
       have ht : 0 < t := ha t (by simp)
       have ht1 : (1 : ℤ) ≤ t := by exact_mod_cast ht
       have e00 : convergentMatrix [t] 0 0 = 0 := by
-        rw [cm_cons_00, convergentMatrix_nil]
+        rw [convergentMatrix_cons_zero_zero, convergentMatrix_nil]
         exact Matrix.one_apply_ne (by decide)
       have e01 : convergentMatrix [t] 0 1 = 1 := by
-        rw [cm_cons_01, convergentMatrix_nil]
+        rw [convergentMatrix_cons_zero_one, convergentMatrix_nil]
         exact Matrix.one_apply_eq 1
       have e10 : convergentMatrix [t] 1 0 = 1 := by
-        rw [cm_cons_10, convergentMatrix_nil, Matrix.one_apply_eq,
+        rw [convergentMatrix_cons_one_zero, convergentMatrix_nil, Matrix.one_apply_eq,
           Matrix.one_apply_ne (by decide : (1 : Fin 2) ≠ 0)]
         ring
       have e11 : convergentMatrix [t] 1 1 = t := by
-        rw [cm_cons_11, convergentMatrix_nil, Matrix.one_apply_eq,
+        rw [convergentMatrix_cons_one_one, convergentMatrix_nil, Matrix.one_apply_eq,
           Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1)]
         ring
       refine ⟨by rw [e00], by rw [e00, e01]; exact zero_le_one, by rw [e01]; exact zero_le_one,
@@ -146,8 +146,8 @@ private theorem entries_of_pos_ne_nil (a : List ℕ) (ha : ∀ x ∈ a, 0 < x) (
       have ha' : ∀ x ∈ t' :: b', 0 < x := fun x hx => ha x (by simp [hx])
       obtain ⟨h00, h0001, h01, h0111, h01ge, h10, h1011, h10ge, h11⟩ :=
         ih ha' (by simp)
-      rw [cm_cons_00 t (t' :: b'), cm_cons_01 t (t' :: b'), cm_cons_10 t (t' :: b'),
-        cm_cons_11 t (t' :: b')]
+      rw [convergentMatrix_cons_zero_zero t (t' :: b'), convergentMatrix_cons_zero_one t (t' :: b'),
+        convergentMatrix_cons_one_zero t (t' :: b'), convergentMatrix_cons_one_one t (t' :: b')]
       have hge11 : convergentMatrix (t' :: b') 1 1 ≤
           (t : ℤ) * convergentMatrix (t' :: b') 1 1 :=
         le_mul_of_one_le_left (by omega) ht1

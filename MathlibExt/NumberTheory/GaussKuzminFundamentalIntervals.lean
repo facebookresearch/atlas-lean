@@ -35,7 +35,7 @@ namespace ContinuedFractionDigits
 
 /-- The continued fraction sequence of `w` is unchanged by taking the fractional part:
 `(GenContFract.of w).s = (GenContFract.of (Int.fract w)).s`. -/
-theorem s_eq_of_fract (w : ℝ) :
+theorem s_of_eq_s_of_fract (w : ℝ) :
     (GenContFract.of w).s = (GenContFract.of (Int.fract w)).s := by
   by_cases h : Int.fract w = 0
   · obtain ⟨a, rfl⟩ : ∃ a : ℤ, w = a := ⟨⌊w⌋, by
@@ -61,11 +61,11 @@ theorem s_eq_of_fract (w : ℝ) :
 
 /-- The partial denominators of the continued fraction of `w` are unchanged by taking the
 fractional part of `w`. -/
-theorem partDens_eq_of_fract (w : ℝ) (i : ℕ) :
+theorem partDens_of_eq_partDens_of_fract (w : ℝ) (i : ℕ) :
     (GenContFract.of w).partDens.get? i = (GenContFract.of (Int.fract w)).partDens.get? i := by
   change (Stream'.Seq.map GenContFract.Pair.b (GenContFract.of w).s).get? i =
     (Stream'.Seq.map GenContFract.Pair.b (GenContFract.of (Int.fract w)).s).get? i
-  rw [Stream'.Seq.map_get?, Stream'.Seq.map_get?, s_eq_of_fract]
+  rw [Stream'.Seq.map_get?, Stream'.Seq.map_get?, s_of_eq_s_of_fract]
 
 /-- For `0 < x < 1`, the partial denominator of index `i + 1` of the continued fraction of `x` is
 the partial denominator of index `i` of the continued fraction of `x⁻¹`. -/
@@ -93,24 +93,24 @@ theorem partDens_zero (x : ℝ) (hx0 : 0 < x) (hx1 : x < 1) :
   rfl
 
 /-- Entry `(0, 0)` of the convergent matrix of `t :: a` is entry `(1, 0)` of that of `a`. -/
-theorem cm_cons_00 (t : ℕ) (a : List ℕ) :
+theorem convergentMatrix_cons_zero_zero (t : ℕ) (a : List ℕ) :
     convergentMatrix (t :: a) 0 0 = convergentMatrix a 1 0 := by
   rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- Entry `(0, 1)` of the convergent matrix of `t :: a` is entry `(1, 1)` of that of `a`. -/
-theorem cm_cons_01 (t : ℕ) (a : List ℕ) :
+theorem convergentMatrix_cons_zero_one (t : ℕ) (a : List ℕ) :
     convergentMatrix (t :: a) 0 1 = convergentMatrix a 1 1 := by
   rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- Entry `(1, 0)` of the convergent matrix of `t :: a` is entry `(0, 0)` of that of `a` plus `t`
 times its entry `(1, 0)`. -/
-theorem cm_cons_10 (t : ℕ) (a : List ℕ) :
+theorem convergentMatrix_cons_one_zero (t : ℕ) (a : List ℕ) :
     convergentMatrix (t :: a) 1 0 = convergentMatrix a 0 0 + t * convergentMatrix a 1 0 := by
   rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- Entry `(1, 1)` of the convergent matrix of `t :: a` is entry `(0, 1)` of that of `a` plus `t`
 times its entry `(1, 1)`. -/
-theorem cm_cons_11 (t : ℕ) (a : List ℕ) :
+theorem convergentMatrix_cons_one_one (t : ℕ) (a : List ℕ) :
     convergentMatrix (t :: a) 1 1 = convergentMatrix a 0 1 + t * convergentMatrix a 1 1 := by
   rw [convergentMatrix_cons]; simp [Matrix.mul_apply, Fin.sum_univ_two]
 
@@ -147,7 +147,8 @@ private theorem entries_pos' (a : List ℕ) (ha : ∀ x ∈ a, 1 ≤ x) :
     have hpos11 : (0 : ℤ) ≤ t * convergentMatrix a 1 1 := by positivity
     have hge11 : convergentMatrix a 1 1 ≤ (t : ℤ) * convergentMatrix a 1 1 :=
       le_mul_of_one_le_left (by omega) ht1
-    rw [cm_cons_00, cm_cons_01, cm_cons_10, cm_cons_11]
+    rw [convergentMatrix_cons_zero_zero, convergentMatrix_cons_zero_one,
+      convergentMatrix_cons_one_zero, convergentMatrix_cons_one_one]
     refine ⟨h10, le_of_lt (lt_of_lt_of_le zero_lt_one h11), ?_, ?_, ?_, ?_, ?_⟩
     · positivity
     · linarith [hge11, h11]
@@ -184,7 +185,7 @@ private theorem endA_cons (t : ℕ) (a : List ℕ) (ha : ∀ x ∈ a, 1 ≤ x) :
     endA (t :: a) = 1 / ((t : ℝ) + endA a) := by
   obtain ⟨-, -, -, -, hqpos, -⟩ := endpoint_bounds a ha
   have hq : (convergentMatrix a 1 1 : ℝ) ≠ 0 := ne_of_gt hqpos
-  rw [endA, cm_cons_01, cm_cons_11, endA]
+  rw [endA, convergentMatrix_cons_zero_one, convergentMatrix_cons_one_one, endA]
   field_simp
   congr 1
   push_cast
@@ -194,7 +195,8 @@ private theorem endB_cons (t : ℕ) (a : List ℕ) (ha : ∀ x ∈ a, 1 ≤ x) :
     endB (t :: a) = 1 / ((t : ℝ) + endB a) := by
   obtain ⟨-, -, -, -, -, hqpos⟩ := endpoint_bounds a ha
   have hq : ((convergentMatrix a 1 1 : ℝ) + (convergentMatrix a 1 0 : ℝ)) ≠ 0 := ne_of_gt hqpos
-  rw [endB, cm_cons_01, cm_cons_00, cm_cons_11, cm_cons_10, endB]
+  rw [endB, convergentMatrix_cons_zero_one, convergentMatrix_cons_zero_zero,
+    convergentMatrix_cons_one_one, convergentMatrix_cons_one_zero, endB]
   field_simp
   congr 1
   push_cast
@@ -216,7 +218,7 @@ private theorem cyl_mem_cons {t : ℕ} {a : List ℕ} {x : ℝ} (hx0 : 0 < x) (h
       simp only [List.length_cons] at this
       omega
     have h1 := partDens_succ x hx0 hx1 i
-    have h2 := partDens_eq_of_fract x⁻¹ i
+    have h2 := partDens_of_eq_partDens_of_fract x⁻¹ i
     rw [h1, h2]
     have h3 := hydig i hi'
     simpa [List.getElem_cons_succ] using h3
@@ -246,7 +248,7 @@ private theorem cyl_of_mem_cons {t : ℕ} {a : List ℕ} {x : ℝ} (hx : x ∈ c
   refine ⟨hxpos, hx1, hfloor, ?_⟩
   refine ⟨⟨Int.fract_nonneg _, Int.fract_lt_one _⟩, fun i hi => ?_⟩
   have h1 := partDens_succ x hxpos hx1 i
-  have h2 := partDens_eq_of_fract x⁻¹ i
+  have h2 := partDens_of_eq_partDens_of_fract x⁻¹ i
   rw [← h2, ← h1]
   have h3 := hdig (i + 1) (by simp [hi])
   simpa [List.getElem_cons_succ] using h3
