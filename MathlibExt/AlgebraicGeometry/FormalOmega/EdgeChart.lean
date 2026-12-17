@@ -23,7 +23,7 @@ for `<Y>` in the list below, where `CF_` abbreviates `CerednikDrinfeld_FormalOme
 `CF_DeligneDatum_inEdgeChart_act_scalarGL_iff`
 `CF_DeligneDatum_exists_finite_cover_inEdgeChart_hasDetIndex_of_isNilpotent`
 `CF_DeligneDatum_vertexNondegAt_act_scalarGL_iff`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits Mathlib as a whole:
 https://github.com/leanprover-community/mathlib4
@@ -691,7 +691,7 @@ private theorem nilDiagFst_mulVec (a : Kˣ) (v : Fin 2 → K) :
   rw [Matrix.mulVec_diagonal]
   fin_cases i <;> simp
 
-private theorem nil_latticeMap_diagFst_le [IsFractionRing 𝒪 K] {π : 𝒪} (c : Kˣ)
+private theorem nil_latticeMap_diagFst_le {π : 𝒪} (c : Kˣ)
     (hc : (c : K) = algebraMap 𝒪 K π) :
     latticeMap (nilDiagFst c) (stdLattice 𝒪 K) ≤ stdLattice 𝒪 K := by
   apply latticeMap_le_stdLattice_of_isInteger

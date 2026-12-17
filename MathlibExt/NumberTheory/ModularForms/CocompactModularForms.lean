@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -67,6 +67,7 @@ private theorem mgauge_smul (f : ModularForm Γ k) {γ : GL (Fin 2) ℝ} (hγ : 
     rw [← zpow_natCast (‖denom γ τ‖ ^ k) 2, ← zpow_mul, ← zpow_natCast, ← zpow_mul, mul_comm]]
   field_simp
 
+omit [Γ.HasDetOne] in
 private theorem continuous_mgauge (f : ModularForm Γ k) : Continuous (mgauge f) := by
   unfold mgauge
   refine ((continuous_norm.comp f.holo'.continuous).pow 2).mul ?_
@@ -106,8 +107,7 @@ private theorem differentiableOn_comp_ofComplex (f : ModularForm Γ k) :
   exact h.differentiableWithinAt
 
 private theorem solution_aux
-    (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.HasDetOne]
-    [hdisc : DiscreteTopology ↥Γ]
+    (Γ : Subgroup (GL (Fin 2) ℝ)) [Γ.HasDetOne] [hdisc : DiscreteTopology ↥Γ]
     (hcpt : ∃ K : Set ℍ, IsCompact K ∧ ∀ τ : ℍ, ∃ γ ∈ Γ, γ • τ ∈ K) :
     (∀ f : ModularForm Γ 0, ∃ c : ℂ, (f : ℍ → ℂ) = fun _ => c) ∧
     (∀ k : ℤ, k < 0 → ∀ f : ModularForm Γ k, (f : ℍ → ℂ) = 0) := by

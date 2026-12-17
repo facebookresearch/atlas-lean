@@ -53,6 +53,16 @@ theorem bI_decide (p : Prop) [Decidable p] : bI (decide p) = if p then 1 else 0 
   unfold bI
   by_cases h : p <;> simp [h]
 
+/-- For integers `x` and `y` and a function `f` from lattice points to an additive commutative
+  monoid, the sum of `f` over the corners of `(x, y)` equals the sum of its four corner values. -/
+private theorem sum_cornersOf {M : Type*} [AddCommMonoid M] (f : ℤ × ℤ → M) (x y : ℤ) :
+    ∑ v ∈ cornersOf (x, y), f v = f (x, y) + f (x + 1, y) + f (x, y + 1) + f (x + 1, y + 1) := by
+  rw [show cornersOf (x, y) = {(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)} from rfl,
+      Finset.sum_insert (by simp only [mem_insert, mem_singleton, Prod.mk.injEq]; omega),
+      Finset.sum_insert (by simp only [mem_insert, mem_singleton, Prod.mk.injEq]; omega),
+      Finset.sum_insert (by simp only [mem_singleton, Prod.mk.injEq]; omega),
+      Finset.sum_singleton, add_assoc, add_assoc]
+
 /-- The change of the corner defect when the cell `(x, y)` is added, in terms of its eight
   neighbours. -/
 theorem cornerDiff_jump_sum (S : Finset (ℤ × ℤ)) (x y : ℤ) (hc : (x, y) ∉ S) :
@@ -61,18 +71,11 @@ theorem cornerDiff_jump_sum (S : Finset (ℤ × ℤ)) (x y : ℤ) (hc : (x, y) �
       = lhsLocal (decide ((x + 1, y) ∈ S)) (decide ((x - 1, y) ∈ S)) (decide ((x, y + 1) ∈ S))
           (decide ((x, y - 1) ∈ S)) (decide ((x + 1, y + 1) ∈ S)) (decide ((x - 1, y + 1) ∈ S))
           (decide ((x + 1, y - 1) ∈ S)) (decide ((x - 1, y - 1) ∈ S)) := by
-  have hexp : cornersOf (x, y) = {(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)} := rfl
-  rw [hexp]
-  rw [Finset.sum_insert (by simp only [mem_insert, mem_singleton, Prod.mk.injEq]; omega),
-      Finset.sum_insert (by simp only [mem_insert, mem_singleton, Prod.mk.injEq]; omega),
-      Finset.sum_insert (by simp only [mem_singleton, Prod.mk.injEq]; omega),
-      Finset.sum_singleton]
-  rw [cornerWeight_jump, cornerWeight_jump, cornerWeight_jump, cornerWeight_jump,
+  rw [sum_cornersOf, cornerWeight_jump, cornerWeight_jump, cornerWeight_jump, cornerWeight_jump,
       cornerCount_BL S x y hc, cornerCount_BR S x y hc, cornerCount_TL S x y hc,
       cornerCount_TR S x y hc]
   unfold lhsLocal bI
   simp only [decide_eq_true_eq]
-  ring
 
 /-- A lattice point is not a vertex of `S` iff no cell of `S` is incident to it. -/
 theorem notMem_cellVerts_iff_cornerCount_zero (S : Finset (ℤ × ℤ)) (v : ℤ × ℤ) :
@@ -99,18 +102,12 @@ theorem sdiff_cellVerts_card_eq_deltaV (S : Finset (ℤ × ℤ)) (x y : ℤ) (hc
         ite_eq_left (by exact_mod_cast h)]
     · rw [ite_eq_right (fun hn => h ((notMem_cellVerts_iff_cornerCount_zero S v).mp hn)),
           ite_eq_right (by exact_mod_cast h)]
-  rw [card_sdiff_eq_sum,
-      show cornersOf (x, y) = {(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)} from rfl,
-      Finset.sum_insert (by simp only [mem_insert, mem_singleton, Prod.mk.injEq]; omega),
-      Finset.sum_insert (by simp only [mem_insert, mem_singleton, Prod.mk.injEq]; omega),
-      Finset.sum_insert (by simp only [mem_singleton, Prod.mk.injEq]; omega),
-      Finset.sum_singleton]
+  rw [card_sdiff_eq_sum, sum_cornersOf]
   simp only [hkey]
   rw [cornerCount_BL S x y hc, cornerCount_BR S x y hc, cornerCount_TL S x y hc,
       cornerCount_TR S x y hc]
   unfold deltaV bI
   simp only [decide_eq_true_eq]
-  ring
 
 /-- The horizontal edge with doubled midpoint `(2x + 1, 2y)` belongs to `S` iff one of the two cells
   it bounds does. -/
@@ -137,22 +134,10 @@ theorem mem_cellEdges_bottom (S : Finset (ℤ × ℤ)) (x y : ℤ) :
   cells it bounds does. -/
 theorem mem_cellEdges_top (S : Finset (ℤ × ℤ)) (x y : ℤ) :
     ((2 * x + 1, 2 * y + 2) : ℤ × ℤ) ∈ cellEdges S ↔ (x, y) ∈ S ∨ (x, y + 1) ∈ S := by
-  simp only [cellEdges, Finset.mem_biUnion]
-  constructor
-  · rintro ⟨⟨cx, cy⟩, hcS, hmem⟩
-    simp only [edgesOf, mem_insert, mem_singleton, Prod.mk.injEq] at hmem
-    rcases hmem with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · right; rw [show cx = x by omega, show cy = y + 1 by omega] at hcS; exact hcS
-    · left; rw [show cx = x by omega, show cy = y by omega] at hcS; exact hcS
-    · omega
-    · omega
-  · rintro (h | h)
-    · exact ⟨(x, y), h, by
-        dsimp only [edgesOf]
-        simp only [mem_insert, mem_singleton, Prod.mk.injEq, true_and, true_or, or_true]⟩
-    · exact ⟨(x, y + 1), h, by
-        dsimp only [edgesOf]
-        simp only [mem_insert, mem_singleton, Prod.mk.injEq, true_and]; try omega⟩
+  -- the top edge of `(x, y)` is the bottom edge of `(x, y + 1)`
+  have h := mem_cellEdges_bottom S x (y + 1)
+  rw [show 2 * (y + 1) = 2 * y + 2 by ring, add_sub_cancel_right] at h
+  rw [h, or_comm]
 
 /-- The vertical edge with doubled midpoint `(2x, 2y + 1)` belongs to `S` iff one of the two cells
   it bounds does. -/
@@ -179,22 +164,10 @@ theorem mem_cellEdges_left (S : Finset (ℤ × ℤ)) (x y : ℤ) :
   cells it bounds does. -/
 theorem mem_cellEdges_right (S : Finset (ℤ × ℤ)) (x y : ℤ) :
     ((2 * x + 2, 2 * y + 1) : ℤ × ℤ) ∈ cellEdges S ↔ (x, y) ∈ S ∨ (x + 1, y) ∈ S := by
-  simp only [cellEdges, Finset.mem_biUnion]
-  constructor
-  · rintro ⟨⟨cx, cy⟩, hcS, hmem⟩
-    simp only [edgesOf, mem_insert, mem_singleton, Prod.mk.injEq] at hmem
-    rcases hmem with ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · omega
-    · omega
-    · right; rw [show cx = x + 1 by omega, show cy = y by omega] at hcS; exact hcS
-    · left; rw [show cx = x by omega, show cy = y by omega] at hcS; exact hcS
-  · rintro (h | h)
-    · exact ⟨(x, y), h, by
-        dsimp only [edgesOf]
-        simp only [mem_insert, mem_singleton, Prod.mk.injEq, and_true, or_true]⟩
-    · exact ⟨(x + 1, y), h, by
-        dsimp only [edgesOf]
-        simp only [mem_insert, mem_singleton, Prod.mk.injEq, and_true]; try omega⟩
+  -- the right edge of `(x, y)` is the left edge of `(x + 1, y)`
+  have h := mem_cellEdges_left S (x + 1) y
+  rw [show 2 * (x + 1) = 2 * x + 2 by ring, add_sub_cancel_right] at h
+  rw [h, or_comm]
 
 /-- The number of new edges when the cell `(x, y)` is added. -/
 theorem sdiff_cellEdges_card_eq_deltaE (S : Finset (ℤ × ℤ)) (x y : ℤ) (hc : (x, y) ∉ S) :

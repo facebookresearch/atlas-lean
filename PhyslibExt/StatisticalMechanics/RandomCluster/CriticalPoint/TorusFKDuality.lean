@@ -176,7 +176,7 @@ noncomputable def torusDualWeight (L : ℕ) [Fact (2 < L)] (p q : ℝ)
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedDecidableInType false in
-lemma torus_openSub_edge_ncard {V : Type*} [Fintype V] [DecidableEq V]
+lemma torus_openSub_edge_ncard {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (ω : ConfigSpace (Sym2 V)) :
     (FK.openSub G ω).edgeSet.ncard = FK.openCount G ω := by
@@ -422,10 +422,6 @@ lemma torus_normalized_event_comparison (L : ℕ) [Fact (2 < L)]
     exact mul_pos
       (mul_pos (mul_pos (pow_pos (div_pos hp hden) _) (pow_pos hq _)) hq)
       (torusDualWeight_pos L (FK.openSub (onsTorusGraph L) ω) hps0 hps1 hq)
-  · intro ω
-    exact mul_pos
-      (torusPrimalWeight_pos L (FK.openSub (onsTorusGraph L) ω) hp hp1 hq)
-      (pow_pos hq _)
   · intro ω
     have hs := torus_weight_q_sandwich L hclass
       (FK.openSub (onsTorusGraph L) ω) (FK.openSub_le (onsTorusGraph L) ω)
