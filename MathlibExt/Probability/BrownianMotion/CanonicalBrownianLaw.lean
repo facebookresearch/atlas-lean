@@ -62,7 +62,8 @@ theorem brownianContinuousModification_sleDriving_processLaw (kappa : Real) :
     fun b t => Real.sqrt kappa * b t
   have hpath : Measurable path :=
     Measurable.of_eval brownianContinuousModification_measurable
-  have hscale : Measurable scale := measurable_sleDrivingPath kappa
+  have hscale : Measurable scale :=
+    Measurable.of_eval fun t => measurable_const.mul (measurable_pi_apply t)
   calc
     brownianProductLaw.map
         (fun omega => sleDriving kappa brownianContinuousModification omega) =

@@ -227,11 +227,6 @@ theorem standardBrownian_processLaw_eq
       standardBrownian_restrict_law_eq hB2 hB1 I
   exact hproj1.unique hproj2
 
-/-- Scaling a path by `√κ` is measurable on `ℝ → ℝ`. -/
-theorem measurable_sleDrivingPath (kappa : Real) :
-    Measurable (fun b : Real → Real => fun t => Real.sqrt kappa * b t) := by
-  exact Measurable.of_eval fun t => measurable_const.mul (measurable_pi_apply t)
-
 /-- The law of the SLE driving function `√κ B` on `ℝ → ℝ` does not depend on the standard Brownian
 motion `B`. -/
 theorem standardBrownian_sleDriving_processLaw_eq
@@ -246,17 +241,19 @@ theorem standardBrownian_sleDriving_processLaw_eq
     Measurable.of_eval hB1.measurable
   have hpaths2 : Measurable (fun omega t => B2 t omega) :=
     Measurable.of_eval hB2.measurable
+  have hscale : Measurable (fun b : Real → Real => fun t => Real.sqrt kappa * b t) :=
+    Measurable.of_eval fun t => measurable_const.mul (measurable_pi_apply t)
   calc
     P1.map (fun omega => sleDriving kappa B1 omega) =
         (P1.map (fun omega t => B1 t omega)).map
           (fun b : Real → Real => fun t => Real.sqrt kappa * b t) := by
-            rw [Measure.map_map (measurable_sleDrivingPath kappa) hpaths1]
+            rw [Measure.map_map hscale hpaths1]
             rfl
     _ = (P2.map (fun omega t => B2 t omega)).map
           (fun b : Real → Real => fun t => Real.sqrt kappa * b t) := by
             rw [standardBrownian_processLaw_eq hB1 hB2]
     _ = P2.map (fun omega => sleDriving kappa B2 omega) := by
-            rw [Measure.map_map (measurable_sleDrivingPath kappa) hpaths2]
+            rw [Measure.map_map hscale hpaths2]
             rfl
 
 end StatMech.SLE

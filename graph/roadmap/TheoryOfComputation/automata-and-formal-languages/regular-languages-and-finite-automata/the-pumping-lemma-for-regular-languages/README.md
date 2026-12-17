@@ -8,7 +8,7 @@
 - [Pumped words lie in a language containing x y* z](mem-of-pumping-language-le.md)
 - [Least pumping length of a regular language](pumping-length.md)
 - [The least pumping length is a pumping length](pumping-length-spec.md)
-- [Nothing below the least pumping length is a pumping length](not-is-pumping-length-of-lt.md)
+- [Minimality of the least witness of a decidable predicate on natural numbers](not-is-pumping-length-of-lt.md)
 - [The least pumping length is zero exactly for the empty language](pumping-length-eq-zero-iff.md)
 - [The pumping lemma for regular languages](pumping.md)
 - [The pumping criterion for non-regularity](not-is-regular-of-pumping.md)

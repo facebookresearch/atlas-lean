@@ -198,7 +198,7 @@ theorem Reachable.operator_label_mem {Var : Type u} {Lab : Type v} [DecidableEq 
     {env : Env Var Lab} {k : Kont Var Lab} (h : Reachable P (.ret c (.ar l arg env k)))
     (happ : Tm.app fn arg l ∈ P.subterms) : c.term.label ∈ σ fn.tok := by
   obtain ⟨_, fn', happ', hS, _, _⟩ := good_of_reachable hσ h
-  cases hP.label_inj happ' happ rfl
+  cases List.inj_on_of_nodup_map hP happ' happ rfl
   exact Set.singleton_subset_iff.1 hS
 
 /-- **Closure analysis is sound at every call.** Let `P` be a well-labelled program and let `σ`
@@ -213,7 +213,7 @@ theorem Reachable.call_label_mem {Var : Type u} {Lab : Type v} [DecidableEq Var]
     (happ : Tm.app fn arg l ∈ P.subterms) :
     c.term.label ∈ σ fn.tok ∧ v.term.label ∈ σ arg.tok := by
   obtain ⟨_, fn', arg', happ', hc, _, hS, _⟩ := good_of_reachable hσ h
-  cases hP.label_inj happ' happ rfl
+  cases List.inj_on_of_nodup_map hP happ' happ rfl
   exact ⟨hc, Set.singleton_subset_iff.1 hS⟩
 
 /-- **Closure analysis predicts the value of a program.** Let `σ` solve the closure-analysis
