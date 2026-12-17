@@ -22,8 +22,7 @@ None.
 
 ## Expansion
 
-- Define a Fréchet lattice: a vector lattice $L$ with a complete metrizable locally convex topology that has a base of neighbourhoods of $0$ made of solid sets, a set $U$ being solid when $x\in U$ and $|y|\le|x|$ imply $y\in U$ (used without definition in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.2, Theorem A.2).
-- Prove that a convex, monotone decreasing function on a Fréchet lattice has the continuity, subdifferentiability and positive-functional maximum representation above on the interior of its domain (stated without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.2, Theorem A.2).
+- Define a Fréchet lattice: a vector lattice $L$ with a complete metrizable locally convex topology that has a base of neighbourhoods of $0$ made of solid sets, a set $U$ being solid when $x\in U$ and $|y|\le|x|$ imply $y\in U$ (used without proof in Biagini, Fouque, Frittelli and Meyer-Brandis, 2020, Appendix A.2, Theorem A.2).
 
 ## Sources
 
