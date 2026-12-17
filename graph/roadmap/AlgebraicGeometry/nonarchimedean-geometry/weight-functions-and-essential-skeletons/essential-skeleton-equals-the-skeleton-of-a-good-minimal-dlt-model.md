@@ -16,7 +16,7 @@ $$\operatorname{Sk}(X_K)=\operatorname{Sk}(\mathcal X).$$
 ## Expansion
 
 - Prove that if $K_X$ is semi-ample over $C^\circ$ and $\mathcal X$ is a dlt-model of $X$, then for every $m\ge1$ and every nonzero $m$-pluricanonical form $\omega$ on $X_K$, the set where $\operatorname{wt}_\omega$ takes its minimum lies in $\operatorname{Sk}(\mathcal X)$ (Nicaise and Xu, 2016, arXiv:1307.4041v2, Proposition 3.3.2 and its proof, pp. 10–11).
-- Prove that if $m(K_{\mathcal X}+(\mathcal X_s)_{\mathrm{red}})$ is Cartier and $\omega$ is a section of $\mathcal O_{\mathcal X}(m(K_{\mathcal X}+(\mathcal X_s)_{\mathrm{red}}))$ over a neighborhood of $\mathcal X_s$ with $\operatorname{div}_{\mathcal X^{\mathrm{snc}}}(\omega)+m(\mathcal X_s)_{\mathrm{red}}$ effective and not containing $y\in\mathcal X^{\mathrm{snc}}_s$, then $\operatorname{wt}_\omega$ vanishes on $\operatorname{Sk}(\mathcal X)\cap\operatorname{red}_{\mathcal X}^{-1}(y)$ and is nonnegative on $X_K^{\mathrm{an}}$ (stated without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, proof of Theorem 3.3.3, p. 11).
+- Prove that if $\mathcal X$ is a dlt-model of $X$, $m(K_{\mathcal X}+(\mathcal X_s)_{\mathrm{red}})$ is Cartier and $\omega$ is a section of $\mathcal O_{\mathcal X}(m(K_{\mathcal X}+(\mathcal X_s)_{\mathrm{red}}))$ over a neighborhood of $\mathcal X_s$ with $\operatorname{div}_{\mathcal X^{\mathrm{snc}}}(\omega)+m(\mathcal X_s)_{\mathrm{red}}$ effective and not containing $y\in\mathcal X^{\mathrm{snc}}_s$, then $\operatorname{wt}_\omega$ vanishes on $\operatorname{Sk}(\mathcal X)\cap\operatorname{red}_{\mathcal X}^{-1}(y)$ and is nonnegative on $X_K^{\mathrm{an}}$ (stated without proof in Nicaise and Xu, 2016, arXiv:1307.4041v2, proof of Theorem 3.3.3, p. 11).
 
 ## Sources
 

@@ -2,13 +2,13 @@
 
 Let $R$ be a complete discrete valuation ring with residue field $k$ and fraction field $K$. Let $X$ be a connected smooth $K$-scheme, let $m\ge1$, and let $\omega$ be a nonzero rational $m$-pluricanonical form on $X$, with divisor $\operatorname{div}_{\mathcal X}(\omega)$ on a regular $R$-model $\mathcal X$ as for the [weight at a divisorial point](weight-of-a-pluricanonical-form-at-a-divisorial-point.md).
 
-For an [sncd-model](sncd-model-and-its-berkovich-skeleton.md) $\mathcal X$ of $X$, the **weight function of $\omega$ on the skeleton** $\operatorname{Sk}(\mathcal X)$ is
+When $X$ is proper and $\mathcal X$ is a proper [sncd-model](sncd-model-and-its-berkovich-skeleton.md) of $X$, the **weight function of $\omega$ on the skeleton** $\operatorname{Sk}(\mathcal X)$ is
 
 $$\operatorname{wt}_{\mathcal X,\omega}(y)=v_y\bigl(\operatorname{div}_{\mathcal X}(\omega)+m(\mathcal X_k)_{\mathrm{red}}\bigr),\qquad y\in\operatorname{Sk}(\mathcal X).$$
 
 When $k$ has characteristic $0$ and $\omega$ is regular, the **weight function** of $\omega$ is $\operatorname{wt}_\omega\colon X^{\mathrm{an}}\to\mathbb R\cup\{+\infty\}$,
 
-$$\operatorname{wt}_\omega(x)=\sup_{\mathcal X}\operatorname{wt}_{\mathcal X,\omega}\bigl(\rho_{\mathcal X}(x)\bigr),$$
+$$\operatorname{wt}_\omega(x)=\sup_{\mathcal X}v_{\rho_{\mathcal X}(x)}\bigl(\operatorname{div}_{\mathcal X}(\omega)+m(\mathcal X_k)_{\mathrm{red}}\bigr),$$
 
 the supremum over all sncd-models $\mathcal X$ of $X$ with $x\in\widehat{\mathcal X}_\eta$, where $\rho_{\mathcal X}$ is the retraction onto $\operatorname{Sk}(\mathcal X)$.
 
