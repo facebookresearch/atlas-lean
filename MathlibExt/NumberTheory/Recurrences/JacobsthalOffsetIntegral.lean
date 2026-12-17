@@ -10,10 +10,6 @@ module
 
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import MathlibExt.NumberTheory.Recurrences.KJacobsthal
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import MathlibExt.NumberTheory.Recurrences.KJacobsthalIntegralCompanionKJacobsthalMulEqIntegral
 import MathlibExt.NumberTheory.Recurrences.LucasBinetFormula
 import Mathlib.Tactic.FieldSimp
@@ -40,8 +36,6 @@ At `n = 0`, the multiples formula has a vanishing prefactor.
 -/
 
 namespace MetaMathlibExt
-
-open MeasureTheory
 
 local notation "J[" k ", " n "]" => (lucasU (kJacobsthalParams k) n : ℝ)
 local notation "jL[" k ", " n "]" => (lucasV (kJacobsthalParams k) n : ℝ)
