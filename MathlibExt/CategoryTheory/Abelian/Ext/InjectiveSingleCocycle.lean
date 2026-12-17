@@ -64,19 +64,21 @@ theorem singleCocycleArrow_closed
   rw [singleCocycleArrow_fromSingleMk,
     ← cancel_mono (I.cochainComplexXIso ((n + 1 : ℕ) : ℤ) (n + 1) rfl).inv]
   simpa only [I.cochainComplex_d _ _ n (n + 1) rfl rfl,
-    Category.assoc, Category.zero_comp] using hf
+    Category.assoc, CategoryTheory.Limits.zero_comp] using hf
 
 @[simp]
 theorem singleCocycleArrow_zero :
     singleCocycleArrow I n (0 : Cocycle ((singleFunctor C 0).obj X) I.cochainComplex (n : ℤ)) =
       0 := by
-  simp only [singleCocycleArrow, Cochain.zero_v, Category.comp_zero, Category.zero_comp]
+  simp only [singleCocycleArrow, Cocycle.coe_zero, Cochain.zero_v,
+    CategoryTheory.Limits.comp_zero, CategoryTheory.Limits.zero_comp]
 
 /-- The actual injective arrow reader preserves original cocycle addition. -/
 theorem singleCocycleArrow_add
     (z z' : Cocycle ((singleFunctor C 0).obj X) I.cochainComplex (n : ℤ)) :
     singleCocycleArrow I n (z + z') = singleCocycleArrow I n z + singleCocycleArrow I n z' := by
-  simp only [singleCocycleArrow, Cochain.add_v, Preadditive.comp_add, Preadditive.add_comp]
+  simp only [singleCocycleArrow, Cocycle.coe_add, Cochain.add_v,
+    Preadditive.comp_add, Preadditive.add_comp]
 
 /-- The original injective arrow reader as an actual additive map. -/
 def singleCocycleArrowAddHom :
@@ -103,8 +105,8 @@ theorem extEquivCohomologyClass_extMk_singleCocycle
       CohomologyClass.mk z := by
   obtain ⟨f, hf, rfl⟩ := Cocycle.fromSingleMk_surjective z (n : ℤ) (by simp)
     ((n + 1 : ℕ) : ℤ) (by lia)
-  rw [singleCocycleArrow_fromSingleMk, extEquivCohomologyClass_extMk]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  rw [extEquivCohomologyClass_extMk]
+  simp only [singleCocycleArrow_fromSingleMk, Category.assoc, Iso.hom_inv_id_assoc]
 
 /-- The existing inverse injective cohomology equivalence is exactly ExtMk of the actual arrow. -/
 theorem extMk_singleCocycle_eq
@@ -138,7 +140,8 @@ theorem extEquivCohomologyClass_symm_hom
   obtain ⟨z, rfl⟩ := x.mk_surjective
   simp only [extEquivCohomologyClass_symm_mk_hom,
     DerivedCategory.singleFunctorIsoCompQ, Iso.refl_hom, Iso.refl_inv, NatTrans.id_app,
-    Category.comp_id, ShiftedHom.mk₀_id_comp, ShiftedHom.comp_mk₀,
+    ShiftedHom.mk₀_id_comp, ShiftedHom.comp_mk₀, Functor.map_comp, Functor.map_id,
+    Category.comp_id,
     CohomologyClass.toShiftedHom_mk]
 
 /-- Every actual injective class retains the original terminal-augmentation reader. -/

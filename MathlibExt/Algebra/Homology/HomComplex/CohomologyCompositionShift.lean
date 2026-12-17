@@ -61,7 +61,8 @@ def leftShiftMap (s a' : ℤ) (ha : a + s = a') :
       rw [mk_eq_zero_iff]
       refine ⟨r + s, by lia, s.negOnePow • β.leftShift s (r + s) rfl, ?_⟩
       rw [δ_units_smul, Cochain.δ_leftShift β s (r + s) a' rfl a ha]
-      simp only [hβ, smul_smul, Int.units_mul_self, one_smul])
+      simp only [hβ, smul_smul, Int.units_mul_self, one_smul,
+        Cocycle.leftShift, Cocycle.mk])
 
 /-- The native shifted cocycle is the actual representative of the shifted quotient class. -/
 @[simp]
@@ -76,7 +77,7 @@ theorem leftShiftMap_comp (x : CohomologyClass F G a) (y : CohomologyClass G K b
   obtain ⟨x, rfl⟩ := x.mk_surjective
   obtain ⟨y, rfl⟩ := y.mk_surjective
   simp only [comp_mk, leftShiftMap_mk]
-  rw [Cocycle.leftShift_comp]
+  rw [Cocycle.leftShift_comp x y h s a' c' ha hc]
   simpa only [Units.smul_def] using
     mk_smul (↑((s * b).negOnePow) : ℤ) ((x.leftShift s a' ha).comp y (by lia))
 

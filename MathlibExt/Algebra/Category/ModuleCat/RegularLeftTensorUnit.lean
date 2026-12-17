@@ -122,8 +122,9 @@ theorem regularLeftTensorUnitInv_hom :
   apply AddMonoidHom.ext
   intro m
   change (regularLeftTensorUnitHom R M).hom ((regularLeftTensorUnitInv R M).hom m) = m
-  rw [regularLeftTensorUnitInv_apply, regularLeftTensorUnitHom_mk]
-  simp only [MulOpposite.unop_op, MulOpposite.op_one, one_smul]
+  rw [regularLeftTensorUnitInv_apply]
+  change op (1 : R) • m = m
+  simp only [MulOpposite.op_one, one_smul]
 
 /-- The original balancing equation proves the other inverse identity. -/
 theorem regularLeftTensorUnitHom_inv :
@@ -143,8 +144,10 @@ theorem regularLeftTensorUnitHom_inv :
     apply MulOpposite.unop_injective
     apply MulOpposite.unop_injective
     exact mul_one x.down.unop.unop
-  simpa only [hx] using TensorProduct.Balanced.balance ℤ R M (leftRegular.{u, v} R)
+  have hb := TensorProduct.Balanced.balance ℤ R M (leftRegular.{u, v} R)
     x.down.unop.unop m (ULift.up (op (op (1 : R))))
+  exact hb.trans (congrArg
+    (fun y : leftRegular.{u, v} R => TensorProduct.Balanced.mk ℤ R M (leftRegular.{u, v} R) m y) hx)
 
 /-- The actual regular-left balanced tensor unit, with both inverse identities earned. -/
 def regularLeftTensorUnitIso :
