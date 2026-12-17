@@ -12,7 +12,9 @@ import MathlibExt.LinearAlgebra.Matrix.MetzlerPerronSimplex
 
 /-! Tests for the normalized linear flow of an irreducible Metzler matrix, on the all-ones
 `2 × 2` matrix, whose Perron root is `2` with left Perron vector `(1, 1)`: the left eigenvectors
-in the simplex, the spectral bound, and the limits of the continuous- and discrete-time flows. -/
+in the simplex, the spectral bound, the limits of the continuous- and discrete-time flows, and the
+positive left Perron vector for the largest modulus `2` of a complex eigenvalue. The hypothesis
+of that last theorem holds for every irreducible matrix on a nonempty finite index type. -/
 
 open Filter Topology
 open scoped Matrix
@@ -90,5 +92,51 @@ example {x : ℕ → Fin 2 → ℝ}
     Tendsto x atTop (𝓝 ![1 / 2, 1 / 2]) := by
   have h := tendsto_of_eq_inv_sum_smul_vecMul ones_pos ones_vec_pos ones_left hx hx0 hx1
   rwa [half_eq] at h
+
+/-- The all-ones matrix is irreducible. -/
+theorem ones_isIrreducible : (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).IsIrreducible := by
+  rw [Matrix.isIrreducible_iff_exists_pow_pos fun i j => (ones_pos i j).le]
+  exact fun i j => ⟨1, one_pos, by simpa using ones_pos i j⟩
+
+open MathlibExt.LinearAlgebra.Matrix.PerronFrobeniusWanted in
+/-- For an irreducible matrix on a nonempty finite index type, the moduli of its complex
+eigenvalues have a largest element, so the hypothesis of
+`Matrix.IsIrreducible.exists_pos_vecMul_eq_smul` can always be met. -/
+example {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι] {W : Matrix ι ι ℝ}
+    (hA : W.IsIrreducible) :
+    ∃ r, IsGreatest {x : ℝ | ∃ μ : ℂ,
+      (μ • (1 : Matrix ι ι ℂ) - toComplexMatrix W).det = 0 ∧ ‖μ‖ = x} r := by
+  obtain ⟨s, v, hs, hv, hWv, -⟩ := hA.transpose.perron_frobenius
+  have hvW : v ᵥ* W = s • v := by rw [← Matrix.mulVec_transpose]; exact hWv
+  obtain ⟨hsmem, hbound⟩ := norm_le_of_mem_spectrum_of_vecMul_eq_smul hA hv hvW
+  have key : ∀ μ : ℂ, μ ∈ spectrum ℂ (W.map (algebraMap ℝ ℂ)) ↔
+      (μ • (1 : Matrix ι ι ℂ) - toComplexMatrix W).det = 0 := by
+    intro μ
+    rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not,
+      Algebra.algebraMap_eq_smul_one]
+    rfl
+  refine ⟨s, ⟨s, (key s).mp hsmem, by rw [Complex.norm_real, Real.norm_of_nonneg hs.le]⟩, ?_⟩
+  rintro x ⟨μ, hμ, rfl⟩
+  exact hbound μ ((key μ).mpr hμ)
+
+open MathlibExt.LinearAlgebra.Matrix.PerronFrobeniusWanted in
+/-- The largest modulus of a complex eigenvalue of the all-ones matrix is `2`, so it has a left
+eigenvector with positive entries for the eigenvalue `2`. -/
+example : 0 < (2 : ℝ) ∧ ∃ w : Fin 2 → ℝ, (∀ i, 0 < w i) ∧
+    w ᵥ* (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ) = (2 : ℝ) • w := by
+  apply ones_isIrreducible.exists_pos_vecMul_eq_smul
+  obtain ⟨hmem, hbound⟩ :=
+    norm_le_of_mem_spectrum_of_vecMul_eq_smul ones_isIrreducible ones_vec_pos ones_left
+  have key : ∀ μ : ℂ,
+      μ ∈ spectrum ℂ ((!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ).map (algebraMap ℝ ℂ)) ↔
+        (μ • (1 : Matrix (Fin 2) (Fin 2) ℂ) -
+          toComplexMatrix (!![1, 1; 1, 1] : Matrix (Fin 2) (Fin 2) ℝ)).det = 0 := by
+    intro μ
+    rw [spectrum.mem_iff, Matrix.isUnit_iff_isUnit_det, isUnit_iff_ne_zero, not_not,
+      Algebra.algebraMap_eq_smul_one]
+    rfl
+  refine ⟨⟨((2 : ℝ) : ℂ), (key _).mp hmem, by norm_num⟩, ?_⟩
+  rintro x ⟨μ, hμ, rfl⟩
+  exact hbound μ ((key μ).mpr hμ)
 
 end MathlibExtTest.LinearAlgebra.Matrix.MetzlerPerronSimplex
