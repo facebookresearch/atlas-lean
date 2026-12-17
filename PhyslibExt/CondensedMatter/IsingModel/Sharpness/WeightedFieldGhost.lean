@@ -57,8 +57,6 @@ namespace WeightedFieldGhost
 
 open StatMech.Ising
 open StatMech.Sharpness.FieldGhostDict
-open StatMech.Sharpness.HcovAssembly (even_card_singleton_symmDiff_singleton
-  odd_card_singleton_symmDiff_pair)
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
