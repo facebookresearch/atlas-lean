@@ -26,10 +26,12 @@ $\theta$ such that, for all $1 \le b \le n$, the total variation norm of the dif
 the law of the small counts $(C_1^{(n)}, \dots, C_b^{(n)})$ and the law of independent Poisson
 variables $Z_1, \dots, Z_b$ with $Z_j$ of mean $\theta / j$ is at most $c\,b/n$.
 
-The bound is credited to Arratia, Barbour and Tavaré (1992), whose proof is reported to use the
-Feller coupling that gives this file its name; the statement below does not involve the
-coupling. None of the works listed under References was read for this file, so these
-attributions are unverified.
+Two works read for this file, Arratia and Tavaré (1994) and Tavaré (2021), credit a bound of
+this order to Arratia, Barbour and Tavaré (1992), which was not read. Arratia and Tavaré (1994)
+say that its proof goes through a coupling that builds on work of Feller, and Tavaré (2021)
+credits the 1992 paper with introducing the Feller coupling, which gives this file its name; the
+statement below does not involve the coupling. The References give the locators read and mark
+the works that were not read.
 
 ## Main statements
 
@@ -46,11 +48,17 @@ statement. The Ewens probabilities are those of
 * R. Arratia, A. D. Barbour and S. Tavaré, *Poisson process approximations for the Ewens
   sampling formula*, Ann. Appl. Probab. 2 (1992), 519–535,
   https://doi.org/10.1214/aoap/1177005647 (not read; unverified).
+* R. Arratia and S. Tavaré, *Independent process approximations for random combinatorial
+  structures*, Adv. Math. 104 (1994), 90–154: Subsection 5.1, p. 115, and the definition of
+  total variation distance on p. 99, read in the reprint posted at
+  http://www.columbia.edu/cu/simontavare/STpapers-pdf/AT94.pdf.
 * R. Arratia, A. D. Barbour and S. Tavaré, *Logarithmic Combinatorial Structures: A
   Probabilistic Approach*, European Mathematical Society, Zürich, 2003, Chapter 5
   (not read; unverified).
 * S. Tavaré, *The magical Ewens sampling formula*, Bull. Lond. Math. Soc. 53 (2021),
-  1563–1582, Section 4, https://doi.org/10.1112/blms.12537 (not read; unverified).
+  1563–1582, https://doi.org/10.1112/blms.12537: Section 4.2, p. 1568, and Section 4.4.1,
+  equation (13), p. 1569, read in the published version posted at
+  http://www.columbia.edu/cu/simontavare/STpapers-pdf/t20b.pdf.
 -/
 
 @[expose] public section
@@ -88,19 +96,34 @@ the total variation distance $\|\mu - \nu\|$ is the supremum of
 $\sum_{i=1}^{m} |\mu(A_i) - \nu(A_i)|$ over all partitions of $\mathbb{N}^b$ into finitely many
 measurable sets $A_1, \dots, A_m$.
 
-The statement is that there is a real constant $c$, depending only on $\theta$, such that for
-all integers $n$ and $b$ with $1 \le b \le n$,
+Arratia and Tavaré (1994) and Tavaré (2021) credit Arratia, Barbour and Tavaré (1992) with a
+bound of order $b/n$ on the total variation distance between these two laws. In the form to
+prove here, their claim is that there is a real constant $c$, depending only on $\theta$, such
+that for all integers $n$ and $b$ with $1 \le b \le n$,
 $$\|P_{\theta,n,b} - Q_{\theta,b}\| \le \frac{c\,b}{n}.$$
 
-Source: this bound is credited to R. Arratia, A. D. Barbour and S. Tavaré, *Poisson process
-approximations for the Ewens sampling formula*, Ann. Appl. Probab. 2 (1992), 519–535,
-https://doi.org/10.1214/aoap/1177005647 (not read; unverified). A restatement of it, as a
-bound of order $b/n$ for $b = b_n \le n$, is credited to S. Tavaré, *The magical Ewens
-sampling formula*, Bull. Lond. Math. Soc. 53 (2021), 1563–1582, equation (13),
-https://doi.org/10.1112/blms.12537 (not read; unverified). Neither the normalization of the
-total variation distance nor the form of the constant in those works was checked; the
-statement fixes its own normalization and asserts only that some constant depending on
-$\theta$ exists. -/
+Source: two works that credit the bound were read. R. Arratia and S. Tavaré, *Independent
+process approximations for random combinatorial structures*, Adv. Math. 104 (1994), 90–154,
+read in the reprint posted on the second author's web page: in Subsection 5.1, p. 115, for the
+Ewens sampling formula with parameter other than 1 and Poisson means $\theta/j$, they credit
+Arratia, Barbour and Tavaré (1992) with a bound of order $b/n$ on the total variation distance
+between the law of the first $b$ allele counts and the Poisson law, with one constant for all
+$1 \le b \le n$, proved through a coupling that builds on work of Feller. S. Tavaré, *The
+magical Ewens sampling formula*, Bull. Lond. Math. Soc. 53 (2021), 1563–1582,
+https://doi.org/10.1112/blms.12537, read in the published version posted on the author's web
+page: Section 4.4.1, equation (13), p. 1569, credits the same paper with showing that, for the
+Ewens sampling formula with parameter $\theta$ and $b = b_n$ depending on $n$, this distance is
+of order $b/n$ as $n \to \infty$. The bound is credited to R. Arratia, A. D. Barbour and
+S. Tavaré, *Poisson process approximations for the Ewens sampling formula*, Ann. Appl. Probab. 2
+(1992), 519–535, https://doi.org/10.1214/aoap/1177005647 (not read; unverified), only as these
+two works credit it; no theorem of that paper is cited here. Arratia and Tavaré (1994, p. 99)
+take the total variation distance to be the largest amount by which the probability one law
+gives an event exceeds the probability the other gives it; for probability measures this is
+half the distance above. The two works read write the bound with an order symbol and give no
+constant, and Arratia and Tavaré (1994) state the form with one constant for all $b$ in their
+discussion of parameters other than 1. This formalization adds a single constant $c$ for each
+$\theta > 0$, valid for all $1 \le b \le n$, and the normalization above, whose factor 2 is
+absorbed by $c$. -/
 theorem_wanted tvDist_ewensSmallCountLaw_le (θ : ℝ≥0) (hθ : 0 < θ) :
     ∃ c : ℝ, ∀ n b : ℕ, 1 ≤ b → b ≤ n →
       let smallCounts : n.Partition → Fin b → ℕ := fun π j => π.parts.count ((j : ℕ) + 1)
