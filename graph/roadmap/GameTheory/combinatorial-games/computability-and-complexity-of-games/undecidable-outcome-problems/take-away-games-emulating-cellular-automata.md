@@ -4,22 +4,22 @@ Larsson's impartial take-away games are played on a heap of matches and a heap o
 
 Fix integers $\gamma, \Gamma \ge 0$ and a doubly infinite binary string $A = (a_x)_{x \in \mathbb{Z}}$.
 
-**The automaton $\mathrm{CA}(A, \gamma, \Gamma)$.** Put $a_x^0 = a_x$. For $y > 0$, let $a_x^y = 0$ if $a_{x-1}^{y-1} = a_x^{y-1} = 0$ or if $a_{x-\Gamma-1}^{y-1} = \cdots = a_{x+\gamma}^{y-1} = 1$, and $a_x^y = 1$ otherwise. (The source's display prints the second index of the first condition as $i$; the rule 60 case below fixes it as $x$.) For $\gamma = \Gamma = 0$ this is $a_x^y = a_{x-1}^{y-1} \oplus a_x^{y-1}$, Wolfram's rule 60. For $\gamma = 1$, $\Gamma = 0$ a cell becomes $0$ exactly when it and its left neighbor are $0$ or it and both neighbors are $1$; reading the tape from right to left, this is the [elementary cellular automaton](../../../TheoryOfComputation/equivalence-of-models/cellular-automata/elementary-cellular-automata-and-wolfram-numbers.md) rule 110.
+**The automaton $\mathrm{CA}(A, \gamma, \Gamma)$.** Put $a_x^0 = a_x$. For $y > 0$, let $a_x^y = 0$ if $a_{x-1}^{y-1} = a_x^{y-1} = 0$ or if $a_{x-\Gamma-1}^{y-1} = \cdots = a_{x+\gamma}^{y-1} = 1$, and $a_x^y = 1$ otherwise. (The source's display prints the second index of the first condition as $i$; the rule 60 case below fixes it as $x$.) For $\gamma = \Gamma = 0$ this is $a_x^y = a_{x-1}^{y-1} \oplus a_x^{y-1}$, Wolfram's rule 60. For $\gamma = 1$, $\Gamma = 0$ a cell becomes $0$ exactly when it and its left neighbor are $0$ or it and both neighbors are $1$; reading the tape from right to left, this is the [elementary cellular automaton](../../../../TheoryOfComputation/equivalence-of-models/cellular-automata/elementary-cellular-automata-and-wolfram-numbers.md) rule 110.
 
 **The games $\mathrm{G}(A, \gamma, \Gamma)$.** A position is a triple $(X, Y, m_p)$: a *tape-heap* of $X$ ordered tokens, a *time-heap* of $Y$ matches, and the number $m_p$ of matches the other player removed in the previous move. For a shift $\xi \in \mathbb{Z}$, the $i$-th token from the bottom is black if $a_{\xi+i} = 1$ and white otherwise ($1 \le i \le X$). A move has two parts:
 
 1. remove $t$ tokens from the top of the tape-heap, where $\gamma(m-1) \le t \le \gamma m + m_p + \Gamma$; if fewer than $\gamma(m-1)$ tokens remain, all of them may be removed;
 2. remove $m$ matches with $1 \le m \le Y$; after the removal in part 1, the whole time-heap ($m = Y$) may be removed only if none of the top $Y$ remaining tokens is black.
 
-The new position is $(X - t, Y - m, m)$. Play is normal: a player who cannot move loses. A position with no matches has no move, but a position with matches left can have none too: for $\gamma = \Gamma = 0$, the position with two black tokens, one match and $m_p = 1$ admits removing at most one token, after which a black token is on top, so the last match may not be taken. These are [impartial games](../sprague-grundy-theorem/impartial-game.md): the moves depend only on the position, and every move removes at least one match. $\mathrm{G}(A, 1, 0)$ is the *rule 110 game*.
+The new position is $(X - t, Y - m, m)$. Play is normal: a player who cannot move loses. A position with no matches has no move, but a position with matches left can have none too: for $\gamma = \Gamma = 0$, the position with two black tokens, one match and $m_p = 1$ admits removing at most one token, after which a black token is on top, so the last match may not be taken. These are [impartial games](../../impartial-games/sprague-grundy-theorem/impartial-game.md): the moves depend only on the position, and every move removes at least one match. $\mathrm{G}(A, 1, 0)$ is the *rule 110 game*.
 
-**Super-critical positions.** The tape-heap of $(X, Y, m_p)$ is *super-critical* if $X \ge (\Gamma + \gamma + 1) Y + m_p$. A position is a [P-position](../sprague-grundy-theorem/is-p.md) if the player to move loses, and an N-position otherwise.
+**Super-critical positions.** The tape-heap of $(X, Y, m_p)$ is *super-critical* if $X \ge (\Gamma + \gamma + 1) Y + m_p$. A position is a [P-position](../../impartial-games/sprague-grundy-theorem/is-p.md) if the player to move loses, and an N-position otherwise.
 
 ## Depends on
 
-- [Impartial game](../sprague-grundy-theorem/impartial-game.md)
-- [P-positions](../sprague-grundy-theorem/is-p.md)
-- [Elementary cellular automata and Wolfram numbers](../../../TheoryOfComputation/equivalence-of-models/cellular-automata/elementary-cellular-automata-and-wolfram-numbers.md)
+- [Impartial game](../../impartial-games/sprague-grundy-theorem/impartial-game.md)
+- [P-positions](../../impartial-games/sprague-grundy-theorem/is-p.md)
+- [Elementary cellular automata and Wolfram numbers](../../../../TheoryOfComputation/equivalence-of-models/cellular-automata/elementary-cellular-automata-and-wolfram-numbers.md)
 
 ## Proof depends on
 

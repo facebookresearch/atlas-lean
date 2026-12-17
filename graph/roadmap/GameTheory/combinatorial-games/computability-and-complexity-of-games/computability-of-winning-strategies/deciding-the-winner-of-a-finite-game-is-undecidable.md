@@ -14,11 +14,11 @@ Statement prerequisites:
 
 - [Finite games with a computable winning function](finite-games-with-a-computable-winning-function.md)
 - [First Wins](first-wins.md)
-- [Player I wins a game](../../../SetTheory/determinacy/gale-stewart-games/iwins.md)
+- [Player I wins a game](../../../../SetTheory/determinacy/gale-stewart-games/iwins.md)
 
 Proof prerequisites:
 
-- [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 

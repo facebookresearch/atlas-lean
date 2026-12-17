@@ -11,3 +11,5 @@
 - [Sprague–Grundy theorem](sprague-grundy.md)
 - [Uniqueness of the Sprague–Grundy value](equiv-nim-heap-iff-eq-of-equiv-nim-heap.md)
 - [Positions of a given Sprague–Grundy value](equiv-nim-heap-iff-mem-of-forall-mem-iff.md)
+- [Equivalent Options](equivalent-options/README.md)
+- [Impartial Ordinal Sum](impartial-ordinal-sum/README.md)
