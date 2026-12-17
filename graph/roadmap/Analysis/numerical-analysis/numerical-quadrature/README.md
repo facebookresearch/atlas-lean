@@ -11,6 +11,7 @@ The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) +
 - [Error of the midpoint rule](midpoint-rule-error.md)
 - [Error of the composite midpoint rule](composite-midpoint-rule-error.md)
 - [Composite trapezoidal rule](trapezoidal-integral.md)
+- [Optimal quadrature on a circle with a squared-derivative budget](optimal-circle-quadrature-with-a-derivative-budget.md)
 - [Geometric convergence of the trapezoidal rule for periodic analytic functions](geometric-convergence-of-the-trapezoidal-rule-for-periodic-analytic-functions.md)
 - [Error of Simpson's rule](simpson-rule-error.md)
 - [Error of the composite Simpson rule](composite-simpson-rule-error.md)
