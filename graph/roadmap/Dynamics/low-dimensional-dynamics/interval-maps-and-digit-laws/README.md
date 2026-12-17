@@ -50,3 +50,6 @@ For multiplication by an integer $m\ge2$, the entropy comparison is over **all**
 - [Inverting Lüroth itineraries and measuring their entropy](luroth-inverse-coding-and-entropy.md)
 - [Greedy dilation and the density from the endpoint orbit](endpoint-orbit-and-real-base-dilation.md)
 - [Snap-back repellors and two-branch interval maps](snap-back-repellors-and-two-branch-interval-maps/README.md)
+- [Approximation in measure by a generating algebra](generating-algebra-approximation.md)
+- [Conditional entropy vanishes along refining generators](conditional-entropy-exhaustion.md)
+- [A finite time join preserves the partition entropy rate](time-join-preserves-entropy-rate.md)
