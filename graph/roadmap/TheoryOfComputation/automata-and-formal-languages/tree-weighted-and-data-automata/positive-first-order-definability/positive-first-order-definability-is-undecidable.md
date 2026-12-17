@@ -19,6 +19,7 @@ Since first-order definability of regular languages is decidable, the problem is
 
 ## Expansion
 
+- Define a deterministic Turing machine to be mortal when there is $n$ such that from every finite configuration it halts within $n$ steps (Kuperberg, 2023, Section 6.2).
 - Prove that it is undecidable whether a deterministic Turing machine is mortal, that is, halts within some uniform number of steps from every finite configuration (used without proof in Kuperberg, 2023, Theorem 6.2, citing Hooper, *The undecidability of the Turing machine immortality problem*, 1966).
 - Prove that making three copies of the state set, with each transition moving to the next copy, preserves mortality (stated without proof in Kuperberg, 2023, Section 6.2).
 - Define the $n$-round ordered Ehrenfeucht–Fraïssé game on words $u,v$ over an ordered alphabet as the game in which, for $n$ rounds, Spoiler places a new token on a position of one word and Duplicator answers on the other, Spoiler winning as soon as some token pair has $u[\alpha(i)]\not\le_Av[\beta(i)]$ or the order of the tokens differs between $u$ and $v$, and Duplicator winning otherwise (Kuperberg, 2023, Section 3.3).
@@ -30,7 +31,7 @@ Since first-order definability of regular languages is decidable, the problem is
 - Define the language $L_M$ as the monotone closure of $L_{\mathrm{base}}$ over the ordered alphabet $A$ (Kuperberg, 2023, Section 6.6).
 - Prove that a finite automaton for $L_M$ can be computed from $M$ (Kuperberg, 2023, Section 6.6 and Lemma 2.4).
 - Prove that for a deterministic Turing machine $M$ whose states are partitioned into $Q_1, Q_2, Q_3$ with every transition from $Q_i$ leading to $Q_{i+1}$ (indices mod $3$), no word of $A^*$ lies above three distinct configuration words of $M$ for $\le_A$ (Kuperberg, 2023, Lemma 6.7).
-- Prove that if a deterministic Turing machine $M$ whose states are partitioned into $Q_1, Q_2, Q_3$ with every transition from $Q_i$ leading to $Q_{i+1}$ (indices mod $3$) is not mortal, then $L_M$ is not $\mathrm{FO}^+$-definable (Kuperberg, 2023, Section 6.7).
+- Prove that if a deterministic Turing machine $M$ whose states are partitioned into $Q_1, Q_2, Q_3$ with every transition from $Q_i$ leading to $Q_{i+1}$ (indices mod $3$) is not mortal, then $L_M$ is not $\mathrm{FO}^+$-definable (stated without proof in Kuperberg, 2023, Section 6.7).
 - Prove that if a deterministic Turing machine $M$ whose states are partitioned into $Q_1, Q_2, Q_3$ with every transition from $Q_i$ leading to $Q_{i+1}$ (indices mod $3$) is mortal, then $L_M$ is $\mathrm{FO}^+$-definable (Kuperberg, 2023, Section 6.8).
 - Prove that from $M$ one can compute a regular language over a powerset alphabet ordered by inclusion that is $\mathrm{FO}^+$-definable if and only if $L_M$ is (stated without proof in Kuperberg, 2023, Remark 6.25).
 
