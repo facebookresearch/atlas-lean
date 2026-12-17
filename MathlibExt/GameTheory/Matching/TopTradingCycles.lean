@@ -37,7 +37,7 @@ the resulting assignment is a bijection from agents to houses.
 
 ## Main statements
 
-* `ttcRemaining_natCard`, `ttcRounds_le`: the algorithm stops within `Nat.card A` rounds.
+* `ttcRemaining_natCard`: the algorithm stops within `Nat.card A` rounds.
 * `ttcTrade_bijective`, `ttcAssign_bijective`, `ttcAllocation_apply`: its outcome is a
   permutation.
 * `bijOn_topOwner_topCycleAgents`, `ttcAssign_best`: trades take place along cycles, and every
@@ -331,10 +331,6 @@ theorem ttcRemaining_nonempty_of_lt_ttcRounds {k : ℕ} (hk : k < M.ttcRounds) :
   have he : M.ttcRemaining k = ∅ := Set.not_nonempty_iff_eq_empty.mp hcon
   have hle : M.ttcRounds ≤ k := Nat.sInf_le he
   omega
-
-/-- **The algorithm takes at most `Nat.card A` rounds.** -/
-theorem ttcRounds_le : M.ttcRounds ≤ Nat.card A := by
-  exact Nat.sInf_le M.ttcRemaining_natCard
 
 /-- Remaining agents shrink (weakly) every round. -/
 private theorem ttcRemaining_subset_succ {A H : Type*} [Finite A] [Nonempty A]

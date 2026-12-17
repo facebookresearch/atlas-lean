@@ -227,16 +227,11 @@ def SharedParameter.value {I : ModuleCat.{0} A} (T : SharedParameter F I)
 
 variable (F)
 
-/-- Both infinitesimal parameters belong to the same actual square-zero source ring. -/
-theorem epsilon_mul_epsilon0 (I : ModuleCat.{0} A) (epsilon epsilon0 : I) :
-    (TrivSqZeroExt.inr epsilon : TrivSqZeroExt A I) * TrivSqZeroExt.inr epsilon0 = 0 :=
-  TrivSqZeroExt.inr_mul_inr A epsilon epsilon0
-
 /-- The relation remains zero after the actual local source-ring map. -/
 theorem mapped_epsilon_mul_epsilon0 (I : ModuleCat.{0} A) {B : Type} [CommRing B]
     (u : TrivSqZeroExt A I →+* B) (epsilon epsilon0 : I) :
     u (TrivSqZeroExt.inr epsilon) * u (TrivSqZeroExt.inr epsilon0) = 0 := by
-  rw [← map_mul, epsilon_mul_epsilon0, map_zero]
+  rw [← map_mul, TrivSqZeroExt.inr_mul_inr, map_zero]
 
 abbrev Cover (v : Fin F.components) := LiGeometricCechModels.Cover
   (p := (F.curve v).π) (q := F.structural) (f := F.map v)

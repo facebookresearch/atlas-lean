@@ -41,7 +41,7 @@ example :
     (sequentialCofreeUnit C).app J ≫ sequentialInjectiveCofreeRetraction C J = 𝟙 J := by
   fail_if_success
     have _ : EnoughInjectives C := inferInstance
-  exact sequentialInjectiveCofreeUnit_retraction C J
+  exact Injective.comp_factorThru (𝟙 J) ((sequentialCofreeUnit C).app J)
 
 variable [HasZeroMorphisms C]
 

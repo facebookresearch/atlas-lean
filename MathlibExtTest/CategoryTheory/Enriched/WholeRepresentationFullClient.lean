@@ -170,8 +170,6 @@ end CategoryTheory.WholeRepresentationFullClient
 #print axioms CategoryTheory.WholeRepresentation.ofEnrichedFunctor
 #print axioms CategoryTheory.WholeRepresentation.toEnrichedFunctor_obj
 #print axioms CategoryTheory.WholeRepresentation.toEnrichedFunctor_map
-#print axioms CategoryTheory.WholeRepresentation.of_to_action
-#print axioms CategoryTheory.WholeRepresentation.to_of_map
 #print axioms CategoryTheory.WholeRepresentation
 #print axioms CategoryTheory.WholeRepresentation.Hom
 #print axioms CategoryTheory.WholeRepresentation.instCategory

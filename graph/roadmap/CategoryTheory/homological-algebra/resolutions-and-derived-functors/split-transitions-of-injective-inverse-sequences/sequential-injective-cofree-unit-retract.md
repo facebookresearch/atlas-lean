@@ -1,3 +1,5 @@
-# Sequential Injective Cofree Unit retraction
+# Factorization through an injective object along a monomorphism
 
-The injective factorization retracts the unit as a morphism of diagrams.
+Let $\mathcal{C}$ be a category, $J \in \mathcal{C}$ an injective object, $f \colon X \to Y$
+a monomorphism, and $g \colon X \to J$ a morphism. Composing $f$ with the chosen extension
+$Y \to J$ provided by injectivity of $J$ recovers $g$.

@@ -111,14 +111,6 @@ theorem rationalFunctionsSectionsEquiv_map {U V : X.Opens} (i : U ⟶ V)
     unfold rationalFunctionsSectionsEquiv rationalFunctions rationalFunctionsRing
     rfl
 
-/-- On a nonempty open subset, the morphism `Spec K(X) ⟶ X` acts on sections by the germ map to
-the function field. -/
-theorem fromSpecFunctionField_app (U : X.Opens) [Nonempty U] :
-    (fromSpecFunctionField X).app U =
-      X.germToFunctionField U ≫ (Scheme.ΓSpecIso X.functionField).inv ≫
-        (Spec X.functionField).presheaf.map (homOfLE le_top).op :=
-  Scheme.fromSpecStalk_app (genericPoint_mem U)
-
 /-- The morphism `Spec K(X) ⟶ X` pulls every nonempty open subset back to the whole of
 `Spec K(X)`, its source having a single point, which maps to the generic point. -/
 @[simp]
@@ -145,7 +137,11 @@ def rationalFunctionsRingEquiv (U : X.Opens) [Nonempty U] :
 private theorem app_comp_functionFieldSectionsIso (U : X.Opens) [Nonempty U] :
     (fromSpecFunctionField X).app U ≫ (functionFieldSectionsIso U).hom =
       X.germToFunctionField U := by
-  rw [fromSpecFunctionField_app, functionFieldSectionsIso]
+  have happ : (fromSpecFunctionField X).app U =
+      X.germToFunctionField U ≫ (Scheme.ΓSpecIso X.functionField).inv ≫
+        (Spec X.functionField).presheaf.map (homOfLE le_top).op :=
+    Scheme.fromSpecStalk_app (genericPoint_mem U)
+  rw [happ, functionFieldSectionsIso]
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_inv, Category.assoc]
   rw [← Functor.map_comp_assoc,
     Subsingleton.elim ((homOfLE le_top).op ≫

@@ -23,7 +23,9 @@ example {A H : Type*} [Finite A] [Nonempty A] (M : HousingMarket A H) : Prop :=
 /-- The definitions instantiate on main's three-agent market, and it runs for at most
 three rounds. -/
 example : threeAgentMarket.ttcRounds ≤ 3 := by
-  simpa using threeAgentMarket.ttcRounds_le
+  have h : threeAgentMarket.ttcRounds ≤ Nat.card (Fin 3) :=
+    Nat.sInf_le threeAgentMarket.ttcRemaining_natCard
+  simpa using h
 
 /-- No agent of the three-agent market remains after three rounds. -/
 example : threeAgentMarket.ttcRemaining 3 = ∅ := by
@@ -195,7 +197,6 @@ theorem threeAgent_ttcAssign : threeAgentMarket.ttcAssign = ![1, 0, 2] := by
 #print axioms ttcRemaining_natCard
 #print axioms ttcRemaining_ttcRounds
 #print axioms ttcRemaining_nonempty_of_lt_ttcRounds
-#print axioms ttcRounds_le
 #print axioms mem_topCycleAgents_ttcRound
 #print axioms ttcRound_lt_ttcRounds
 #print axioms ttcRound_ttcTrade
