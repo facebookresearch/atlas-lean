@@ -42,7 +42,7 @@ maximal ideal of $R$. Then:
 - Prove that if a finite $R$-module $M$ does not have finite length and $M' \subset M$ is a
   [submodule](../../../../Algebra/modules/submodule.md) of finite colength, then $\chi_{I,M} - \chi_{I,M'}$ is a polynomial of degree less
   than the degree of either (The Stacks Project, Lemma 10.59.9, tag 00KB).
-- Prove that $\max\{d(M'),d(M'')\}=d(M)$ when one of $M$, $M'$, $M''$ is zero (not covered in
+- Prove that $\max\{d(M'),d(M'')\}=d(M)$ when one of $M$, $M'$, $M''$ is zero (stated without proof in
   The Stacks Project, Lemma 10.59.10, tag 00KC).
 - Prove that if $f$ is a numerical polynomial of degree $e > 0$ and $c$ is an integer, then
   $n \mapsto f(n) - f(n - c)$ is a numerical polynomial of degree less than $e$ (used without proof in
