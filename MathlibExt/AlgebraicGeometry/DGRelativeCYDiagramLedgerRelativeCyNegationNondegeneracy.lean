@@ -43,7 +43,10 @@ universe u
 
 namespace MathlibExt.CategoryTheory.DGModuleUniversalConeModels
 
-private theorem negatedModuleMap_component {k : Type u} [Field k] {C : DGCat k}
+/-- **Component of a negated DG-module map.** Over a field, the negation of a map of right DG
+modules evaluates at each object of the opposite DG category to the original component followed by
+the negation isomorphism of the target cochain complex. -/
+public theorem negatedModuleMap_component {k : Type u} [Field k] {C : DGCat k}
     {M N : RightModule k C} (a : M ⟶ N) (x : Cᵒᵖ) :
     moduleComponent (negatedModuleMap a) x = moduleComponent a x ≫ (negationIso _).hom := by
   rw [negationIso, Preadditive.comp_neg, Category.comp_id]
