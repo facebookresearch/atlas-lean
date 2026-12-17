@@ -131,6 +131,7 @@ private theorem nsmul_eq_zero_of_dvd_mul_val {m : ℕ} {z : ZMod N} [NeZero N]
 
 variable [NeZero N]
 
+omit [NeZero N] in
 theorem eq_of_mul_unimodularRow_eq {a c : ZMod N} (h : IsUnimodularRow a c)
     {r s : ZMod N} (h1 : r * a = s * a) (h2 : r * c = s * c) : r = s := by
   obtain ⟨x, y, hxy⟩ := h
@@ -140,6 +141,7 @@ theorem eq_of_mul_unimodularRow_eq {a c : ZMod N} (h : IsUnimodularRow a c)
     _ = s * (x * a + y * c) := by ring
     _ = s := by rw [hxy, mul_one]
 
+omit [NeZero N] in
 theorem IsUnimodularRow.addOrderOf_eq {a c : ZMod N} (h : IsUnimodularRow a c) :
     addOrderOf ((a, c) : ZMod N × ZMod N) = N := by
   have hdvdN : addOrderOf ((a, c) : ZMod N × ZMod N) ∣ N := by
@@ -250,6 +252,7 @@ theorem zmultiples_unit_mul (u : (ZMod N)ˣ) (x : ZMod N × ZMod N) :
     exact Prod.ext h1 h2
   rwa [hx] at hmem
 
+omit [NeZero N] in
 theorem IsUnimodularRow.unit_mul {a c : ZMod N} (h : IsUnimodularRow a c)
     (u : (ZMod N)ˣ) :
     IsUnimodularRow ((u : ZMod N) * a) ((u : ZMod N) * c) := by
@@ -487,11 +490,10 @@ private theorem crtSnd_apply (M N : ℕ) (h : M.Coprime N) (z : ZMod (M * N)) :
     crtSnd M N h z = (ZMod.chineseRemainder h z).2 :=
   rfl
 
-private theorem card_projectiveLine_mul (M N : ℕ) [NeZero M] [NeZero N]
+private theorem card_projectiveLine_mul (M N : ℕ)
     (h : M.Coprime N) :
     Nat.card (ProjectiveLine (ZMod (M * N))) =
       Nat.card (ProjectiveLine (ZMod M)) * Nat.card (ProjectiveLine (ZMod N)) := by
-  haveI : NeZero (M * N) := ⟨mul_ne_zero (NeZero.ne M) (NeZero.ne N)⟩
   set e := ZMod.chineseRemainder h with he
   let F : ProjectiveLine (ZMod (M * N))
       → ProjectiveLine (ZMod M) × ProjectiveLine (ZMod N) :=
@@ -581,8 +583,6 @@ theorem card_projectiveLine_zmod (N : ℕ) (hN : N ≠ 0) :
       exact ⟨⟨fun a b => (hrep a).trans (hrep b).symm⟩,
         ⟨⟦⟨((1 : ZMod 1), (0 : ZMod 1)), isUnimodularRow_one_left 0⟩⟧⟩⟩
   | coprime a b ha hb hab iha ihb =>
-      haveI : NeZero a := ⟨by omega⟩
-      haveI : NeZero b := ⟨by omega⟩
       rw [card_projectiveLine_mul a b hab, iha (by omega), ihb (by omega)]
       exact (ArithmeticFunction.isMultiplicative_dedekindPsi.map_mul_of_coprime hab).symm
 

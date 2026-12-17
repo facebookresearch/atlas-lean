@@ -18,7 +18,7 @@ $$\Big(\frac{k_5 (k_2 + k_3 T)\, u_0}{k_4 + k_2 T + k_3 T^2} + k_6 + k_7 T + k_8
 
 Under physiological parameters there are two positive roots $T_* < T^*$: the states $(0, 0)$ (no coagulation) and $(T^*, u^*)$ (thrombin production) are stable and $(T_*, u_*)$ is unstable (bistability).
 
-**Theorem (coagulation wave).** If the equilibrium equation has two positive solutions $T_* < T^*$, the travelling-wave problem
+**Theorem (coagulation wave).** If the equilibrium equation has exactly two positive solutions $T_* < T^*$, and $(0,0)$ and $(T^*,u^*)$ are linearly stable and $(T_*,u_*)$ unstable for the kinetics, the travelling-wave problem
 
 $$D\theta'' + c\theta' + F_1(\theta, \omega) = 0, \quad D\omega'' + c\omega' + F_2(\theta, \omega) = 0, \quad (\theta, \omega)(-\infty) = (T^*, u^*),\ (\theta, \omega)(+\infty) = (0, 0)$$
 
@@ -27,6 +27,8 @@ has a component-wise monotonically decreasing solution for a unique speed $c$. I
 $$c = \inf_{w \in M}\ \sup_{x \in \mathbb{R},\ i = 1,2} \frac{D w_i'' + F_i(w_1, w_2)}{-w_i'} = \sup_{w \in M}\ \inf_{x \in \mathbb{R},\ i = 1,2} \frac{D w_i'' + F_i(w_1, w_2)}{-w_i'},$$
 
 where $M$ is the set of smooth monotonically decreasing $w = (w_1, w_2)$ with the same limits.
+
+The source assumes only the two positive solutions; these alone allow $(k_5k_2u_0/k_4+k_6)T_0>k_9$, where $(0,0)$ is a saddle of the kinetics and one of the two solutions is a double root, so the bistable theory does not apply.
 
 ## Expansion
 

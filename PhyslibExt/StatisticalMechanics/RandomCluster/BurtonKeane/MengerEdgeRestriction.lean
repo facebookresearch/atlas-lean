@@ -285,7 +285,7 @@ lemma bc17_restr_edgeSet_ncard_lt [Fintype V] (G : SimpleGraph V) (W : Set V) {x
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedFintypeInType false in
 omit [DecidableEq V] in
-lemma bc17_minmax_one [Fintype V] (G : SimpleGraph V) (A B : Set V)
+lemma bc17_minmax_one (G : SimpleGraph V) (A B : Set V)
     (hmin : ∀ C, bc16_IsSeparator G A B C → 1 ≤ C.ncard) :
     ∃ _F : bc16_DisjointPathFamily G A B (Fin 1),
       ∀ C, bc16_IsSeparator G A B C → Fintype.card (Fin 1) ≤ C.ncard := by

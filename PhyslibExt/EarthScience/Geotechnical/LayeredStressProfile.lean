@@ -133,7 +133,7 @@ private lemma traversed_of_ge {t : ℕ → ℝ} (ht : ∀ i, 0 ≤ t i) (i : ℕ
   have hsucc := layerTop_succ' t i
   linarith
 
-private lemma traversed_of_mem {t : ℕ → ℝ} (_ht : ∀ i, 0 ≤ t i) (i : ℕ) (z : ℝ)
+private lemma traversed_of_mem {t : ℕ → ℝ} (i : ℕ) (z : ℝ)
     (h1 : layerTop t i ≤ z) (h2 : z ≤ layerTop t (i + 1)) :
     traversedThickness t i z = z - layerTop t i := by
   unfold traversedThickness
@@ -179,7 +179,7 @@ theorem layeredTotalStress_on_layer {n k : ℕ} (hk : k < n) (q : ℝ)
       (∑ i ∈ Finset.Ico (k + 1) n, γ i * traversedThickness t i z) = 0 :=
     Finset.sum_eq_zero hlate
   have hmid : γ k * traversedThickness t k z = γ k * (z - layerTop t k) := by
-    rw [traversed_of_mem ht k z h1 h2]
+    rw [traversed_of_mem k z h1 h2]
   have hcomb : (∑ i ∈ Finset.range n, γ i * traversedThickness t i z)
       = (∑ i ∈ Finset.range k, γ i * t i) + γ k * (z - layerTop t k) := by
     calc (∑ i ∈ Finset.range n, γ i * traversedThickness t i z)
