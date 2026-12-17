@@ -61,21 +61,12 @@ MB-model gives an MB-model again.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- cubist structures on $\mathbb{G}_m$-torsors and their symmetry and cocycle conditions, for which
-  Pazuki, §3.1, cites Moret-Bailly, *Pinceaux de variétés abéliennes*, Astérisque 129 (1985),
-  I.2.4.5, (i) and (iii), with the two consequences and the characterization stated above; in §3.2
-  Pazuki also refers to Breen, *Fonctions thêta et théorème du cube*, Lecture Notes in Math. 980, for
-  the properties of MB-models;
-- the coherence of $\pi_* \mathcal{M}$ for a line bundle $\mathcal{M}$ on $\mathcal{A}$, and the
-  ampleness of $\mathcal{L}$ when $\overline{\mathcal{L}}$ is cubist and $\mathcal{L}_K$ is ample,
-  for which Pazuki, §3.1, cites Moret-Bailly, *Pinceaux*, Lemma VI, I.4.2, and Raynaud, *Hauteurs et
-  isogénies*, Astérisque 127 (1985), Theorem VIII.2, with Moret-Bailly, *Pinceaux*, Proposition
-  VI.2.1;
-- Remark 3.5, that $\overline{\mathcal{L}}^{\otimes r^2}$ again gives an MB-model.
+- State the full definition of a cubist structure on a $\mathbb G_m$-torsor, including the symmetry and cocycle identities in Moret-Bailly, Pinceaux de variétés abéliennes, I.2.4.5 (i) and (iii). Establish the converse for an abelian scheme: an isometrically trivial restriction at the identity and translation-invariant first Chern forms imply cubistness. Pazuki §3.2 also points to Breen, Fonctions thêta et théorème du cube, for the properties of MB-models.
+- Establish coherence of $\pi_*\mathcal M$ for every line bundle $\mathcal M$ on the semi-stable group scheme with abelian generic fibre, using the Moret-Bailly lemma cited in Pazuki §3.1. Separately establish ampleness of $\mathcal L$ on $\mathcal A$ when $\overline{\mathcal L}$ is cubist and $\mathcal L_K$ is ample, using Raynaud, Hauteurs et isogénies, Theorem VIII.2, and Moret-Bailly, Pinceaux de variétés abéliennes, Proposition VI.2.1.
+- Justify the tensor-power assertion of Remark 3.5 with its precise hypotheses: determine when replacing $L$, $\overline{\mathcal L}$, and $\varphi$ by their $r^2$-th tensor powers gives an MB-model on the same group scheme with the same sections. In particular, account for the finite flat closed subscheme with geometric generic fibre identified with $K(L^{\otimes 2r^2})$; the original model supplies one for $K(L^{\otimes 2})$.
 
 ## Depends on
+
 
 - [Arithmetic varieties and hermitian vector bundles](../../../arakelov-geometry/arithmetic-variety.md),
   for hermitian line and vector bundles
@@ -86,6 +77,12 @@ This node is still to be broken down. A good expansion states and links:
   symmetric line bundles
 - [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for the group
   $K(L^{\otimes 2})$
+- [Moret-Bailly's operator $\mathcal{D}_n$](../../../../MeasureTheory/haar-measure/integration-against-invariant-measures/diff.md)
+
+## Proof depends on
+
+- [Isometric triviality at the zero section](cubist-zero-section.md)
+- [Translation invariance of the cubist first Chern form](cubist-chern-translation-invariance.md)
 
 ## Sources
 
