@@ -24,3 +24,4 @@
 - [Structures on the domain `ℕ`](structure.md)
 - [Satisfaction of a query body in a structure](struct-satisfies.md)
 - [Answers of a query in a structure](struct-answers.md)
+- [The disjunctive mapping instance associated with a datalog rewriting instance](datalog-to-disjunctive-mapping-instance.md)
