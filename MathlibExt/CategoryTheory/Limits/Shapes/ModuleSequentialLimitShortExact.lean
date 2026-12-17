@@ -35,8 +35,13 @@ variable {R : Type u} [Ring R]
     (S : ShortComplex (ℕᵒᵖ ⥤ ModuleCat.{v} R)) (hS : S.ShortExact) (N : ℕ)
     (hA : ∀ n : ℕ, N ≤ n → Epi (S.X₁.map (homOfLE (Nat.le_succ n)).op))
 
-local instance : HasExactLimitsOfShape (Discrete ℕ) (ModuleCat.{v} R) :=
-  HasExactLimitsOfShape.domain_of_functor (Discrete ℕ)
+local instance : HasExactLimitsOfShape (Discrete ℕ) (ModuleCat.{v} R) := by
+  letI : PreservesFiniteColimits (forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v}) := by
+    constructor
+    intro J _ _
+    exact ModuleCat.forget₂PreservesColimitsOfShape (J := J) (R := R)
+  exact HasExactLimitsOfShape.domain_of_functor
+    (C := ModuleCat.{v} R) (D := AddCommGrpCat.{v}) (Discrete ℕ)
     (forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v})
 
 include hS N hA
