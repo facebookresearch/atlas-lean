@@ -267,7 +267,7 @@ private def meanSet (G : Type u) [Group G] : Set (BFun G) :=
   {m | (∀ f g, m (f + g) = m f + m g) ∧ (∀ c f, m (c • f) = c * m f) ∧
     (∀ f, (∀ x, 0 ≤ f x) → 0 ≤ m f) ∧ m 1 = 1}
 
-private theorem abs_mean_of_mem {G : Type u} [Group G] {m : (WithDiscreteTopology G →ᵇ ℝ) → ℝ}
+private theorem abs_mean_of_mem {G : Type u} {m : (WithDiscreteTopology G →ᵇ ℝ) → ℝ}
     (hadd : ∀ f g, m (f + g) = m f + m g) (hsmul : ∀ c f, m (c • f) = c * m f)
     (hpos : ∀ f, (∀ x, 0 ≤ f x) → 0 ≤ m f) (hnorm : m 1 = 1)
     (f : WithDiscreteTopology G →ᵇ ℝ) : |m f| ≤ ‖f‖ := by

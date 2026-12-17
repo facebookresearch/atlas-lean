@@ -54,7 +54,7 @@ private lemma scale {d n : ℕ} (h : solved d) (hd : d ∣ n) (hn : 0 < n) : sol
   rw [← div_div, he]
   ring
 
-private lemma covered {n m r : ℕ} (_hm : 0 < m) (h : n % m = r) : n = m * (n / m) + r := by
+private lemma covered {n m r : ℕ} (h : n % m = r) : n = m * (n / m) + r := by
   rw [← h, Nat.div_add_mod]
 
 private lemma class_3_2 (t : ℕ) : solved (3 * t + 2) := by
@@ -129,13 +129,13 @@ public theorem erdosStraus_of_mod_840 (n : ℕ) (hn : 2 ≤ n)
   · apply scale (d := 7) _ (Nat.dvd_of_mod_eq_zero h) (by omega)
     exact of_identity (x := 2) (y := 28) (z := 28) (by decide) (by decide) (by decide)
       (by decide) (by decide)
-  · exact (covered (by decide) h) ▸ class_3_2 (n / 3)
-  · exact (covered (by decide) h) ▸ class_4_3 (n / 4)
-  · exact (covered (by decide) h) ▸ class_7_3 (n / 7)
-  · exact (covered (by decide) h) ▸ class_7_5 (n / 7)
-  · exact (covered (by decide) h) ▸ class_7_6 (n / 7)
-  · exact (covered (by decide) h) ▸ class_8_5 (n / 8)
-  · exact (covered (by decide) h) ▸ class_20_13 (n / 20)
-  · exact (covered (by decide) h) ▸ class_20_17 (n / 20)
+  · exact (covered h) ▸ class_3_2 (n / 3)
+  · exact (covered h) ▸ class_4_3 (n / 4)
+  · exact (covered h) ▸ class_7_3 (n / 7)
+  · exact (covered h) ▸ class_7_5 (n / 7)
+  · exact (covered h) ▸ class_7_6 (n / 7)
+  · exact (covered h) ▸ class_8_5 (n / 8)
+  · exact (covered h) ▸ class_20_13 (n / 20)
+  · exact (covered h) ▸ class_20_17 (n / 20)
 
 end MathlibExt.NumberTheory

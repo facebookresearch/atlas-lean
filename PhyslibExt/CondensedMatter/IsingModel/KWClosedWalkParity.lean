@@ -85,7 +85,7 @@ section ForwardHandshake
 
 variable {V : Type*} [DecidableEq V] {Gp : SimpleGraph V}
 
-lemma evenOnCycles_of_isCoboundary [Fintype V] [DecidableRel Gp.Adj]
+lemma evenOnCycles_of_isCoboundary
     {δ : Finset (Sym2 V)} (c : V → Bool)
     (hδ : ∀ {u v : V}, Gp.Adj u v → (s(u, v) ∈ δ ↔ c u ≠ c v)) :
     EvenOnCycles Gp δ := by
@@ -151,8 +151,7 @@ def DualWalkHasSideColouring (Gp Gd : SimpleGraph V) [DecidableRel Gp.Adj]
     ∀ {u v : V}, Gp.Adj u v →
       (s(u, v) ∈ (W.edges.toFinset).image ψ.symm ↔ c u ≠ c v)
 
-omit [DecidableRel Gd.Adj] in
-
+omit [Fintype V] [DecidableRel Gd.Adj] in
 lemma closedDualWalkParity_of_sideColouring
     (ψ : Sym2 V ≃ Sym2 V) (hside : DualWalkHasSideColouring Gp Gd ψ) :
     ClosedDualWalkParity Gp Gd ψ := by

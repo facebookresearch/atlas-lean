@@ -114,7 +114,7 @@ private lemma complex_root_close_real {x ρ : ℝ} {z : ℂ}
   constructor <;> linarith [(abs_lt.mp h').1, (abs_lt.mp h').2]
 
 private lemma polynomial_sublevel_measure (p : Polynomial ℂ) (hp : p.natDegree ≤ 4)
-    (a ρ : ℝ) (_ha : 0 < a) (hρ : 0 < ρ) (hρ1 : ρ ≤ 1)
+    (a ρ : ℝ) (hρ : 0 < ρ) (hρ1 : ρ ≤ 1)
     (hy : ∃ y ∈ Icc (0 : ℝ) 1, a ≤ ‖p.eval (y : ℂ)‖) :
     volume {x : ℝ | x ∈ Icc 0 1 ∧ ‖p.eval (x : ℂ)‖ < a * ρ ^ 4 / 81} ≤
       ENNReal.ofReal (8 * ρ) := by
@@ -383,7 +383,7 @@ private lemma compress_coordinatePlane {n : ℕ} (N : Matrix (Fin n) (Fin n) ℂ
   simp [Matrix.mul_apply, complex_coordinatePlane, Matrix.transpose_apply, Matrix.submatrix_apply]
 
 private lemma matrix_mul_entry_bound {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
-    {a b : ℝ} (ha : 0 ≤ a) (_hb : 0 ≤ b)
+    {a b : ℝ} (ha : 0 ≤ a)
     (hA : ∀ i j, ‖A i j‖ ≤ a) (hB : ∀ i j, ‖B i j‖ ≤ b) (i j : Fin n) :
     ‖(A * B) i j‖ ≤ (n : ℝ) * a * b := by
   rw [Matrix.mul_apply]
@@ -454,7 +454,7 @@ private lemma inverse_symmetricShift_entry_bound {n : ℕ} (C M : Matrix (Fin n)
     (i j : Fin n) :
     ‖(M * symmetricShift C) i j‖ ≤ ((n : ℝ) + 2) * k * (L + 1) := by
   have hW := skewHalf_entry_bound C hL hC
-  have hprod := matrix_mul_entry_bound M (skewHalf C) (by linarith) hL hM hW i j
+  have hprod := matrix_mul_entry_bound M (skewHalf C) (by linarith) hM hW i j
   rw [inverse_times_symmetricShift C M hMC]
   simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
   have hI : ‖(1 : Matrix (Fin n) (Fin n) ℂ) i j‖ ≤ 1 := by
@@ -491,7 +491,7 @@ private lemma pivot_contraction {n : ℕ} (E M : Matrix (Fin n) (Fin n) ℂ)
   ring
 
 private lemma pivot_contraction_bound {n : ℕ} (E M : Matrix (Fin n) (Fin n) ℂ)
-    (hE : Eᵀ = E) {k b a : ℝ} (hk : 0 ≤ k) (_hb : 0 ≤ b) (ha : 0 ≤ a)
+    (hE : Eᵀ = E) {k b a : ℝ} (hk : 0 ≤ k) (ha : 0 ≤ a)
     (hM : ∀ i j, ‖M i j‖ ≤ k) (hME : ∀ i j, ‖(M * E) i j‖ ≤ a)
     (p : Fin n) (hp : ∀ i j, ‖pivotMinor E p i j‖ ≤ b) (i j : Fin n) :
     ‖E p p‖ * ‖(M * E * Mᵀ) i j‖ ≤ a ^ 2 + (n : ℝ) ^ 2 * k ^ 2 * b := by
@@ -598,7 +598,7 @@ private lemma rational_arc_coefficient_measure (a b c : ℂ) (ρ : ℝ)
   apply le_trans (measure_mono (show _ ⊆ {t : ℝ | t ∈ Icc 0 1 ∧
       ‖(arcPolynomial a b c).eval (t : ℂ)‖ < (L / 20) * ρ ^ 4 / 81} from ?_))
     (polynomial_sublevel_measure (arcPolynomial a b c) (arcPolynomial_degree a b c)
-      (L / 20) ρ (by positivity) hρ hρ1 (arcPolynomial_witness a b c))
+      (L / 20) ρ hρ hρ1 (arcPolynomial_witness a b c))
   rintro t ⟨ht, hbad⟩
   refine ⟨ht, ?_⟩
   have hcos : ‖(rationalCos t : ℂ)‖ ≤ 1 := by simpa using rationalCos_bound t
@@ -1056,7 +1056,7 @@ private lemma small_scalar_regularization {n : ℕ} (D : Matrix (Fin n) (Fin n) 
   exact ⟨x, hx.1, hx.2, hh⟩
 
 private lemma square_gap_under_shift {n : ℕ} (d : Fin n → ℂ) {K δ ε : ℝ}
-    (hK : 1 ≤ K) (_hδ : 0 < δ) (hd : ∀ i, ‖d i‖ ≤ K)
+    (hK : 1 ≤ K) (hd : ∀ i, ‖d i‖ ≤ K)
     (hgap : ∃ i j, δ ≤ ‖d i ^ 2 - d j ^ 2‖)
     (hε : 0 ≤ ε) (hεsmall : ε ≤ δ / (8 * K)) :
     ∃ i j, δ / 2 ≤ ‖(d i + (ε : ℂ)) ^ 2 - (d j + (ε : ℂ)) ^ 2‖ := by
@@ -1181,7 +1181,7 @@ private lemma controlled_defect_entries {n : ℕ} (hn : 1 ≤ n)
   have hh := inverse_symmetricShift_entry_bound C M hMC (by linarith) hk hM hsk
   intro i j
   have h := pivot_contraction_bound (symmetricShift C) M (symmetricShift_symm C)
-    (by linarith : 0 ≤ k) (by positivity : 0 ≤ 3 * (L + 1) ^ 2)
+    (by linarith : 0 ≤ k)
     (by positivity : 0 ≤ ((n : ℝ) + 2) * k * (L + 1)) hM hh p (hpm p) i j
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hnum : (((n : ℝ) + 2) * k * (L + 1)) ^ 2 + (n : ℝ) ^ 2 * k ^ 2 * (3 * (L + 1) ^ 2) ≤
@@ -1506,7 +1506,7 @@ private lemma parameterized_full_bound {n : ℕ} (hn : 2 ≤ n) (d : Fin n → �
     rw [Complex.norm_real, Real.norm_of_nonneg hx.le] at hh
     exact hh.trans (by linarith [hd i])
   have hgap' : ∃ i j, δ / 2 ≤ ‖d' i ^ 2 - d' j ^ 2‖ :=
-    square_gap_under_shift d hK hδ hd hgap hx.le hxd
+    square_gap_under_shift d hK hd hgap hx.le hxd
   have hreg' : ∀ᵐ U : Orth n ∂μ, perturbationDet (Matrix.diagonal d') U ≠ 0 := by
     simpa only [d', diagonal_shift, perturbationDet] using hreg
   have hsubset : {U : Orth n | leastSingular (Matrix.diagonal d + complexMatrix U.val) ≤ t} ⊆
