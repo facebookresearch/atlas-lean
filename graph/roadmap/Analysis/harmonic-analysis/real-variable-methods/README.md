@@ -13,6 +13,7 @@ These are the methods of C. Fefferman and E. M. Stein (*Some maximal inequalitie
 - [Fractional integration and Riesz potentials](fractional-integration-and-riesz-potentials/README.md)
 - [Level-set bounds for centered maximal averages](level-set-bounds-for-centered-maximal-averages/README.md)
 - [Pointwise recovery from the gradient](pointwise-recovery-from-the-gradient.md)
+- [Maximal averages and integrability failures](maximal-averages-and-integrability-failures/README.md)
 
 ## Related topics
 
