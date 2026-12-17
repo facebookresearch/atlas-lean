@@ -23,14 +23,14 @@ example {U R : ℝ} (hU : 0 < U) (hR : 0 < R) (α : ℝ) :
     ⟨le_rfl, Real.pi_pos.le⟩).1
   exact h.trans (by simp)
 
-/-- The speed at the top of the sphere, `θ = π / 2`, is `3 * U / 2`. -/
+/-- The speed on the equator of the sphere, `θ = π / 2`, is `3 * U / 2`. -/
 example {U R : ℝ} (hU : 0 < U) (hR : 0 < R) (α : ℝ) :
     ‖Space.grad (potential U R) (sphericalPoint R (Real.pi / 2) α)‖ = 3 * U / 2 := by
   have h := ((dAlembert_sphere_general (ρ := 1) (P_inf := 0) hR hU).2.2.2.2.2.2.1 (Real.pi / 2)
     α ⟨by positivity, by linarith [Real.pi_pos]⟩).1
   exact h.trans (by simp)
 
-/-- The pressure at the top of the sphere is `P_inf - 5 * ρ * U ^ 2 / 8`. -/
+/-- The pressure on the equator of the sphere, `θ = π / 2`, is `P_inf - 5 * ρ * U ^ 2 / 8`. -/
 example (ρ U P_inf : ℝ) {R : ℝ} (hR : 0 < R) (α : ℝ) :
     pressure ρ U P_inf R (sphericalPoint R (Real.pi / 2) α) = P_inf - 5 * ρ * U ^ 2 / 8 := by
   rw [pressure_sphericalPoint ρ U P_inf hR]
@@ -54,7 +54,7 @@ example {U R : ℝ} (hU : 0 < U) (hR : 0 < R) (α : ℝ) :
   norm_num
 
 /-- At every point other than the origin, the velocity has zero divergence and zero curl, and
-it solves the steady Euler equations with the Bernoulli pressure. -/
+with the Bernoulli pressure it satisfies the steady Euler momentum equation. -/
 example (ρ U P_inf R : ℝ) (x : Space 3) (hx : x ≠ 0) :
     Space.div (Space.grad (potential U R)) x = 0 ∧
       Space.curl (Space.grad (potential U R)) x = 0 ∧
