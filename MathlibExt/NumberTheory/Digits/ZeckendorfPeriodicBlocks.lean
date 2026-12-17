@@ -157,6 +157,95 @@ private theorem exists_finset_integerBlocks {L : List ℕ} {μ : ℕ →₀ ℕ}
   · intro j
     rw [hsum, ← List.sum_toFinset Prod.fst hnodup, Finsupp.finsetSum_apply]
 
+/-- Let $L$ have at least two entries and a nonzero first digit. If a member $\mu$ of its
+periodic integer collection is zero above index $b \ge 0$, the sequence with entries
+$\mu_{b-i}$ for $0 \le i < b$ and zero elsewhere is a sum of disjoint proper $L^*$-blocks,
+possibly the zero function.
+
+Source: derived here. -/
+public theorem exists_lStarBlockSum_reverse_prefix {L : List ℕ} (hL : 2 ≤ L.length)
+    (he : L.getD 0 0 ≠ 0) {μ : ℕ →₀ ℕ} (hμ : μ ∈ periodicZeckendorfCollection L)
+    {b : ℕ} (hsupp : ∀ j, b < j → μ j = 0) :
+    ∃ I, IsLStarBlockSum L I (fun i => if i < b then μ (b - i) else 0) := by
+  classical
+  obtain ⟨S, hS, hdisj, hsum⟩ := exists_finset_integerBlocks hμ
+  have digit (t : IntegerBlock) (ht : t ∈ S) {j : ℕ} (hj : j ∈ Set.Ico t.2.1 t.2.2) :
+      μ j = t.1 j := by
+    rw [hsum]
+    exact Finset.sum_eq_single_of_mem t ht fun u hu hut =>
+      (hS u hu).digit_zero fun hju => Set.disjoint_left.mp (hdisj hu ht hut) hju hj
+  have bound (t : IntegerBlock) (ht : t ∈ S) (hlo : t.2.1 ≤ b) : t.2.2 ≤ b + 1 := by
+    by_contra! hu
+    have hlt : t.2.1 < t.2.2 - 1 := by omega
+    have hz := hsupp (t.2.2 - 1) (by omega)
+    rw [digit t ht ⟨hlt.le, by omega⟩, (hS t ht).digit_eq hlt, periodicTheta_apply,
+      ite_eq_left (by omega), Nat.sub_self, Nat.zero_mod] at hz
+    exact he hz
+  -- A block meeting integer index zero need not end in a strict drop. Extend the
+  -- reflected interval through the zero padding to the next positive maximal digit.
+  have later (s : ℕ) : ∃ k, b ≤ k ∧ maxLStarBlock L s k ≠ 0 := by
+    refine ⟨s + L.length * b, (Nat.le_mul_of_pos_left b (by omega : 0 < L.length)).trans
+      (Nat.le_add_left _ _), ?_⟩
+    simpa [maxLStarBlock_of_le (Nat.le_add_right s (L.length * b)), Nat.mul_mod_right] using he
+  let rev (t : IntegerBlock) : ℕ × ℕ :=
+    (b + 1 - t.2.2, if t.2.1 = 0 then Nat.find (later (b + 1 - t.2.2)) else b - t.2.1)
+  let I := rev '' {t ∈ (S : Set IntegerBlock) | t.2.1 ≤ b}
+  have last (t : IntegerBlock) : b - t.2.1 ≤ (rev t).2 := by
+    simp only [rev]; split_ifs with h
+    · simpa [h] using (Nat.find_spec (later (b + 1 - t.2.2))).1
+    · exact le_rfl
+  have separate (t u : IntegerBlock) (htu : t.2.2 ≤ u.2.1) (ht : t ∈ S) (hu : u.2.1 ≤ b) :
+      (rev u).2 < (rev t).1 := by
+    have := (hS t ht).2.1
+    simp only [rev, ite_eq_right (by omega : u.2.1 ≠ 0)]
+    omega
+  refine ⟨I, isLStarBlockSum_iff.mpr ⟨?_, ?_, ?_⟩⟩
+  · rintro _ ⟨t, ⟨ht, htb⟩, rfl⟩ _ ⟨u, ⟨hu, hub⟩, rfl⟩ hne
+    have hd := hdisj ht hu (ne_of_apply_ne rev hne)
+    have hor : t.2.2 ≤ u.2.1 ∨ u.2.2 ≤ t.2.1 := by
+      by_contra! h
+      have := (hS t ht).2.1
+      have := (hS u hu).2.1
+      exact Set.disjoint_left.mp hd (show max t.2.1 u.2.1 ∈ Set.Ico t.2.1 t.2.2 from
+        ⟨by omega, by omega⟩) ⟨by omega, by omega⟩
+    exact Set.disjoint_left.mpr fun x hx hy => hor.elim
+      (fun h => (separate t u h ht hub).not_ge (hx.1.trans hy.2))
+      (fun h => (separate u t h hu htb).not_ge (hy.1.trans hx.2))
+  · rintro _ ⟨t, ⟨ht, hlo⟩, rfl⟩
+    have hu := bound t ht hlo
+    have hlt := (hS t ht).2.1
+    refine ⟨le_trans (by change b + 1 - t.2.2 ≤ b - t.2.1; omega) (last t), ?_, ?_⟩
+    · intro i hi
+      change (if i < b then μ (b - i) else 0) = maxLStarBlock L (b + 1 - t.2.2) i
+      have hl : b + 1 - t.2.2 ≤ i := hi.1
+      have hr := hi.2
+      simp only [rev] at hr
+      by_cases hib : i < b
+      · have hj : t.2.1 < b - i := by split_ifs at hr <;> omega
+        rw [ite_eq_left hib, digit t ht ⟨hj.le, by omega⟩, (hS t ht).digit_eq hj,
+          periodicTheta_reflect L hu (by omega), Nat.sub_sub_self hib.le]
+      · rw [ite_eq_right hib]
+        split_ifs at hr
+        · exact (not_not.mp fun h => Nat.find_min (later _) hr ⟨by omega, h⟩).symm
+        · omega
+    · by_cases hzero : t.2.1 = 0
+      · have hs := Nat.find_spec (later (b + 1 - t.2.2))
+        simp only [rev, ite_eq_left hzero, ite_eq_right (not_lt.mpr hs.1)]
+        exact Nat.pos_of_ne_zero hs.2
+      · simp only [rev, ite_eq_right hzero]
+        rw [ite_eq_left (by omega : b - t.2.1 < b), Nat.sub_sub_self hlo,
+          digit t ht ⟨le_rfl, hlt⟩, ← periodicTheta_reflect L hu hlt]
+        exact (hS t ht).first_digit_lt (by omega)
+  · intro i hi
+    have hib : i < b := by by_contra hn; exact hi (ite_eq_right hn)
+    have hne : μ (b - i) ≠ 0 := by simpa [Function.mem_support, hib] using hi
+    obtain ⟨t, ht, hj⟩ : ∃ t ∈ S, b - i ∈ Set.Ico t.2.1 t.2.2 := by
+      by_contra! h
+      exact hne ((hsum _).trans (Finset.sum_eq_zero fun t ht => (hS t ht).digit_zero (h t ht)))
+    have ⟨hl, hu⟩ := hj
+    exact Set.mem_iUnion.mpr ⟨rev t, Set.mem_iUnion.mpr ⟨⟨t, ⟨ht, by omega⟩, rfl⟩,
+      ⟨by change b + 1 - t.2.2 ≤ i; omega, le_trans (by omega) (last t)⟩⟩⟩
+
 -- The list-length, leading digit of L, nonzero-block, and strictness conditions are kept
 -- as in Lemma 9. The finite argument only needs inclusion and the nonzero leading digit of L'.
 set_option linter.unusedVariables false in

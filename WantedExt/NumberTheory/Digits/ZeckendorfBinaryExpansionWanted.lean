@@ -32,6 +32,7 @@ public import MathlibExt.NumberTheory.Digits.ZeckendorfPeriodicBlocks
 public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockCount
 public import MathlibExt.NumberTheory.Digits.ZeckendorfProperBlockLex
 public import MathlibExt.NumberTheory.Digits.ZeckendorfSubcollection
+public import MathlibExt.NumberTheory.Digits.ZeckendorfRatio
 public import MathlibExt.NumberTheory.Digits.ZeckendorfClosureUnitReduction
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionZeckendorfCollectionSubsetIff
 public import MathlibExt.NumberTheory.Digits.ZeckendorfBinaryExpansionLimsupZeckendorfBinaryCountDivRpow
@@ -56,7 +57,7 @@ general coefficient functions, taken here as `ℕ →₀ ℕ` with the same shif
 
 Sections 3.3-4 (the function `δ*` on `(0, 1)`, its continuity, differentiability and extrema) are
 checked against the journal text (INTEGERS 25 (2025), Article A25, pp. 18-42); see the section
-note before `IsPeriodicZeckendorfPair`.
+note below for the indexing conventions.
 -/
 
 namespace MetaMathlibExt
@@ -282,129 +283,6 @@ pp. 7, 18-38). Zero-based conventions as above: the paper's `β̄^{b+1}` is `max
 `ω = Q 0` and `ω̃ = Q' 0` (Theorem 6 gives `Q m = ω ^ (m + 1)`), and `γ = log_φ̃ φ`
 is `Real.logb (Q' 0) (Q 0)`. -/
 
-/-- **Periodic Zeckendorf pairs.** Two lists $L$ and $\tilde L$ of natural numbers form a periodic
-Zeckendorf pair when both have length at least $2$ and a nonzero first entry, and the periodic
-Zeckendorf collection $E$ determined by $L$ is a proper subset of the periodic Zeckendorf
-collection $\tilde E$ determined by $\tilde L$.
-
-This is the standing assumption of Sections 3 and 4 of the source.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Section 3.1. -/
-public structure IsPeriodicZeckendorfPair (L L' : List ℕ) : Prop where
-  two_le_length : 2 ≤ L.length
-  head_ne_zero : L.getD 0 0 ≠ 0
-  two_le_length' : 2 ≤ L'.length
-  head_ne_zero' : L'.getD 0 0 ≠ 0
-  ssubset : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L'
-
-/-- **Periodic Zeckendorf pairs are nested.** If the lists $L$ and $\tilde L$ form a periodic
-Zeckendorf pair, then the periodic Zeckendorf collection determined by $L$ is contained in the
-periodic Zeckendorf collection determined by $\tilde L$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Section 3.1. -/
-public theorem IsPeriodicZeckendorfPair.subset {L L' : List ℕ} (h : IsPeriodicZeckendorfPair L L') :
-    periodicZeckendorfCollection L ⊆ periodicZeckendorfCollection L' :=
-  h.ssubset.subset
-
-/-- **Evaluation of a coefficient function at a real sequence.** For a real sequence $Q$ and a
-coefficient function $\varepsilon \colon \mathbb{N} \to \mathbb{N}$, not necessarily finitely
-supported, the evaluation $\sum \varepsilon Q$ is the sum of the series
-$\sum_{k \ge 0} \varepsilon_k Q_k$, taken to be $0$ when the series is not absolutely summable.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Section 2.1. -/
-public noncomputable def zeckendorfRealEval (Q : ℕ → ℝ) (ε : ℕ → ℕ) : ℝ :=
-  ∑' k, (ε k : ℝ) * Q k
-
-/-- **Evaluating the zero coefficient function.** For every real sequence $Q$, the evaluation of
-the zero coefficient function at $Q$ is $0$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Section 2.1. -/
-public theorem zeckendorfRealEval_zero (Q : ℕ → ℝ) : zeckendorfRealEval Q 0 = 0 := by
-  simp [zeckendorfRealEval]
-
-/-- **Fundamental sequence of an $L^\ast$-collection.** Let $L$ be a list of natural numbers with
-$L^*$-collection $E^*$. A real sequence $(Q_n)_{n \ge 0}$ is a fundamental sequence of $E^*$ if
-it is strictly decreasing, $0 < Q_n < 1$ for every $n$, and the map
-$\varepsilon \mapsto \sum_k \varepsilon_k Q_k$ is a bijection from $E^*$ onto the open interval
-$(0, 1)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 6 and Definition 18. -/
-public structure IsLStarFundamentalSequence (L : List ℕ) (Q : ℕ → ℝ) : Prop where
-  strictAnti : StrictAnti Q
-  mem_Ioo : ∀ n, Q n ∈ Set.Ioo (0 : ℝ) 1
-  bijOn : Set.BijOn (zeckendorfRealEval Q) (lStarCollection L) (Set.Ioo 0 1)
-
-/-- **Fundamental sequences of $E^*$ are positive.** Let $L$ be a list of natural numbers and let
-$Q$ be a fundamental sequence of the collection $E^*$ determined by $L$. Then $Q_n > 0$ for every
-$n$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 6. -/
-public theorem IsLStarFundamentalSequence.pos {L : List ℕ} {Q : ℕ → ℝ}
-    (h : IsLStarFundamentalSequence L Q) (n : ℕ) : 0 < Q n :=
-  (h.mem_Ioo n).1
-
-/-- **Reversal of the first $n$ entries.** For $n \in \mathbb N$ and a coefficient function
-$\varepsilon : \mathbb N \to \mathbb N$, $\mathrm{rev}_n(\varepsilon)$ is the finitely supported
-coefficient function whose entry at index $j$ is $\varepsilon(n - 1 - j)$ for $j < n$ and $0$
-for $j \ge n$ (indices start at $0$). In the paper's one-based indexing this is
-$\mathrm{rev}_n(\varepsilon) = (\varepsilon_n, \dots, \varepsilon_1)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 5. -/
-public noncomputable def zeckendorfRev (n : ℕ) (ε : ℕ → ℕ) : ℕ →₀ ℕ :=
-  ∑ j ∈ Finset.range n, Finsupp.single j (ε (n - 1 - j))
-
-/-- **Reversal of the first three entries.** For every coefficient function
-$\varepsilon : \mathbb N \to \mathbb N$, $\mathrm{rev}_3(\varepsilon)$ is the finitely supported
-coefficient function with entries $\varepsilon(2)$, $\varepsilon(1)$, $\varepsilon(0)$ at
-indices $0$, $1$, $2$ and $0$ at every other index. In the paper's one-based indexing,
-$\mathrm{rev}_3(\varepsilon) = (\varepsilon_3, \varepsilon_2, \varepsilon_1)$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 5. -/
-public theorem zeckendorfRev_three (ε : ℕ → ℕ) :
-    zeckendorfRev 3 ε =
-      Finsupp.single 0 (ε 2) + Finsupp.single 1 (ε 1) + Finsupp.single 2 (ε 0) := by
-  simp [zeckendorfRev, Finset.sum_range_succ]
-
-/-- **The coefficient function $\bar\mu$.** Let $E$ be a set of finitely supported coefficient
-functions $\mathbb{N} \to \mathbb{N}$ and $\mu$ a finitely supported coefficient function. If
-$\mu$ has an immediate predecessor $\check\mu$ in $E$ (the largest element of $E$ that is
-$<_a \mu$ in the ascending lexicographic order) and $\check\mu$ has an immediate successor in
-$E$ (the smallest element of $E$ that is $>_a \check\mu$), then $\bar\mu$ is that immediate
-successor; otherwise $\bar\mu = 0$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 20. -/
-public noncomputable def zeckendorfBar (E : Set (ℕ →₀ ℕ)) (μ : ℕ →₀ ℕ) : ℕ →₀ ℕ := by
-  classical
-  exact if h : ∃ μb μc, IsImmediatePredecessor E μ μc ∧ IsImmediateSuccessor E μc μb then
-    h.choose else 0
-
-/-- **The bar of a coefficient function is a successor of its predecessor.** Let $E$ be a set of
-finitely supported coefficient functions $\mathbb{N} \to \mathbb{N}$ and $\mu$ a finitely supported
-coefficient function. Call $\nu$ an immediate predecessor of $\mu$ in $E$ if it is a largest
-element of $E$ that is $<_a \mu$ in the ascending lexicographic order, and call $\xi$ an immediate
-successor of $\nu$ in $E$ if it is a smallest element of $E$ that is $>_a \nu$. Let $\bar\mu$ be an
-immediate successor in $E$ of an immediate predecessor of $\mu$ in $E$ if such a pair exists, and
-$\bar\mu = 0$ otherwise. If some immediate predecessor of $\mu$ in $E$ has an immediate successor
-in $E$, then $\bar\mu$ is the immediate successor in $E$ of some immediate predecessor of $\mu$ in
-$E$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 20. -/
-public theorem zeckendorfBar_spec {E : Set (ℕ →₀ ℕ)} {μ : ℕ →₀ ℕ}
-    (h : ∃ μb μc, IsImmediatePredecessor E μ μc ∧ IsImmediateSuccessor E μc μb) :
-    ∃ μc, IsImmediatePredecessor E μ μc ∧ IsImmediateSuccessor E μc (zeckendorfBar E μ) := by
-  rw [zeckendorfBar, dite_eq_left h]
-  exact h.choose_spec
-
 /-- **$\bar\beta^1$ lies in $\bar E^*$.** For every list $L$ of natural numbers, the maximal
 $L^*$-block starting at index $0$ (the paper's $\bar\beta^1$) belongs to the collection $\bar E^*$
 determined by $L$. This is the case of the definition of $\bar E^*$ with no proper blocks, in
@@ -416,38 +294,6 @@ public theorem maxLStarBlock_zero_mem_lStarClosure (L : List ℕ) :
     maxLStarBlock L 0 ∈ lStarClosure L :=
   mem_lStarClosure_iff.mpr (Or.inr ⟨0, ∅,
     isLStarBlockSum_iff.mpr ⟨by simp, by simp, by simp⟩, by simp, fun _ _ => rfl⟩)
-
-/-- **The map $\overline{\mathrm{rev}}$.** Fix a list $L$, and let $E$ be its periodic Zeckendorf
-collection, $\bar\beta^1$ the maximal $L^*$-block starting at index $0$, $<_d$ the descending
-lexicographic order, $\mathrm{rev}_n$ the reversal of the first $n$ entries, and $\bar\mu$ the
-bar of a finitely supported $\mu$ relative to $E$. For a coefficient function
-$\varepsilon : \mathbb N \to \mathbb N$, if $\varepsilon <_d \bar\beta^1$ fails then
-$\overline{\mathrm{rev}}(\varepsilon) = \bar\beta^1$. If $\varepsilon <_d \bar\beta^1$, then
-for each index $i$ the entry of $\overline{\mathrm{rev}}(\varepsilon)$ at $i$ is the eventual
-value, as $n \to \infty$, of the entry of $\mathrm{rev}_n(\overline{\mathrm{rev}_n(\varepsilon)})$
-at $i$ when that entry is eventually constant, and $0$ when it is not.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 23. -/
-public noncomputable def zeckendorfRevBar (L : List ℕ) (ε : ℕ → ℕ) : ℕ → ℕ := by
-  classical
-  exact if DescLexLT ε (maxLStarBlock L 0) then
-    fun i => if h : ∃ v, ∀ᶠ n in Filter.atTop,
-        zeckendorfRev n (zeckendorfBar (periodicZeckendorfCollection L) (zeckendorfRev n ε)) i = v
-      then h.choose else 0
-  else maxLStarBlock L 0
-
-/-- **$\overline{\mathrm{rev}}$ of a function not below $\bar\beta^1$.** Let $L$ be a list of
-natural numbers, let $\bar\beta^1$ be the maximal $L^*$-block starting at index $0$, let $<_d$ be
-the descending lexicographic order, and let $\overline{\mathrm{rev}}$ be the map determined by
-$L$. For every coefficient function $\varepsilon : \mathbb N \to \mathbb N$ such that
-$\varepsilon <_d \bar\beta^1$ fails, $\overline{\mathrm{rev}}(\varepsilon) = \bar\beta^1$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 23. -/
-public theorem zeckendorfRevBar_of_not_descLexLT (L : List ℕ) {ε : ℕ → ℕ}
-    (h : ¬ DescLexLT ε (maxLStarBlock L 0)) : zeckendorfRevBar L ε = maxLStarBlock L 0 := by
-  rw [zeckendorfRevBar, ite_eq_right h]
 
 /-- **The function $\delta_1^\ast$.** Let $L$ and $\tilde L$ be lists of natural numbers and $Q$
 and $\tilde Q$ real sequences with first terms $\omega = Q_0$ and $\tilde\omega = \tilde Q_0$
@@ -508,34 +354,6 @@ public theorem zeckendorfDeltaStar_of_mem_Ico {L L' : List ℕ} {Q Q' : ℕ → 
     have h3 := pow_le_of_le_one h0.le h1.le hne
     linarith
   rw [zeckendorfDeltaStar, dite_eq_left h, hm, pow_zero, div_one]
-
-/-- **The generic exponent.** Let $Q$ and $\tilde Q$ be real sequences with first terms $\omega$
-and $\tilde\omega$, and put $\gamma = \log_{\tilde\omega} \omega$. The generic exponent $p$ of $Q$
-and $\tilde Q$ is the smallest positive integer $p$ with $\gamma \tilde\omega^{p-1} < \omega^p$,
-and $p = 0$ if no positive integer satisfies this inequality.
-
-In the paper, $p$ is the exponent of the generic upper bound of the function $\delta^*$
-(Definition 25).
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 25. -/
-public noncomputable def zeckendorfGenericExponent (Q Q' : ℕ → ℝ) : ℕ :=
-  sInf {p : ℕ | 0 < p ∧ Real.logb (Q' 0) (Q 0) * Q' 0 ^ (p - 1) < Q 0 ^ p}
-
-/-- **The generic exponent satisfies its defining inequality.** Let $Q$ and $\tilde Q$ be real
-sequences with first terms $\omega$ and $\tilde\omega$, put $\gamma = \log_{\tilde\omega} \omega$,
-and let $p$ be the generic exponent of $Q$ and $\tilde Q$. If some positive integer $q$ satisfies
-$\gamma \tilde\omega^{q-1} < \omega^q$, then $p$ is positive and
-$\gamma \tilde\omega^{p-1} < \omega^p$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Definition 25. -/
-public theorem zeckendorfGenericExponent_spec {Q Q' : ℕ → ℝ}
-    (h : ∃ p : ℕ, 0 < p ∧ Real.logb (Q' 0) (Q 0) * Q' 0 ^ (p - 1) < Q 0 ^ p) :
-    0 < zeckendorfGenericExponent Q Q' ∧
-      Real.logb (Q' 0) (Q 0) * Q' 0 ^ (zeckendorfGenericExponent Q Q' - 1) <
-        Q 0 ^ zeckendorfGenericExponent Q Q' :=
-  Nat.sInf_mem (s := .ofPred _) h
 
 /-- **The set $U$ of evaluations of $\tilde E^* \setminus \bar E^*$.** For lists $L$ and
 $\tilde L$ and a real sequence $\tilde Q$, let $\tilde E^*$ be the $\tilde L^*$-collection and
@@ -945,35 +763,6 @@ public theorem_wanted zeckendorfDeltaStar_lt_genericBound {L L' : List ℕ}
           zeckendorfRealEval Q (zeckendorfRevBar L ε) / zeckendorfRealEval Q' ε ∧
         zeckendorfRealEval Q (zeckendorfRevBar L ε) / zeckendorfRealEval Q' ε <
           (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' / Real.logb (Q' 0) (Q 0)
-
-/-- **Monotonicity of the ratio under steep increments.** Let $L$ and $\tilde L$ form a periodic
-Zeckendorf pair, let $Q$ be a fundamental sequence of the collection $E^*$ determined by $L$, and
-let $\tilde Q$ be a fundamental sequence of the collection $\tilde E^*$ determined by $\tilde L$.
-Put $\omega = Q_0$, $\tilde\omega = \tilde Q_0$ and $\gamma = \log_{\tilde\omega} \omega$, and let
-$p$ be the generic exponent of $Q, \tilde Q$. Let $\varepsilon \in \tilde E^*$ with
-$x = \sum_k \varepsilon_k \tilde Q_k \ge \tilde\omega$, and put
-$y = \sum_k \overline{\mathrm{rev}}(\varepsilon)_k Q_k$, with $\overline{\mathrm{rev}}$ taken
-with respect to $L$. If $\Delta x > 0$, $\Delta y > 0$ and
-$(\omega / \tilde\omega)^p \le \Delta y / \Delta x$, then
-$y / x^\gamma < (y + \Delta y) / (x + \Delta x)^\gamma$.
-
-The hypothesis $x \ge \tilde\omega$ follows the reading of Lemma 17. As printed (for all
-$\varepsilon \in \tilde E^*$) the lemma fails for $L = (1, 0)$, $\tilde L = (1, 1)$, $\varepsilon$
-the coefficient function with a single $1$ at index $3$ ($x = 1/16$, $y = \omega^4$,
-$y / x^\gamma = 1$), $\Delta x = 10^{-8}$ and $\Delta y = (\omega / \tilde\omega)^2 \Delta x$: the
-right side is $0.99999999364\ldots$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Lemma 18 (`integers-2025-A25-lem-18`). -/
-public theorem_wanted div_rpow_lt_add_div_add_rpow_of_genericBound {L L' : List ℕ}
-    (hp : IsPeriodicZeckendorfPair L L') {Q Q' : ℕ → ℝ} (hQ : IsLStarFundamentalSequence L Q)
-    (hQ' : IsLStarFundamentalSequence L' Q') {ε : ℕ → ℕ} (hε : ε ∈ lStarCollection L')
-    (hx : Q' 0 ≤ zeckendorfRealEval Q' ε) {Δx Δy : ℝ} (hΔx : 0 < Δx) (hΔy : 0 < Δy)
-    (hΔ : (Q 0 / Q' 0) ^ zeckendorfGenericExponent Q Q' ≤ Δy / Δx) :
-    zeckendorfRealEval Q (zeckendorfRevBar L ε) /
-        zeckendorfRealEval Q' ε ^ Real.logb (Q' 0) (Q 0) <
-      (zeckendorfRealEval Q (zeckendorfRevBar L ε) + Δy) /
-        (zeckendorfRealEval Q' ε + Δx) ^ Real.logb (Q' 0) (Q 0)
 
 /-- **Monotonicity of the ratio under fundamental increments (Corollary 3).** Let $L$ and
 $\tilde L$ form a periodic Zeckendorf pair, let $Q$ be a fundamental sequence of the collection
