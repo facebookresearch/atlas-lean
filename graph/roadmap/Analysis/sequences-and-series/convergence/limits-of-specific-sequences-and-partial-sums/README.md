@@ -12,4 +12,5 @@
 - [Geometrically weighted reciprocals of `N - j`, asymptotically](is-big-o-sum-ico-pow-div-sub-sub.md)
 - [Partial sums of the logarithmic series, asymptotically](is-big-o-sum-ico-pow-div-add-log.md)
 - [Tail of a geometric series](has-sum-geometric-tail-of-norm-lt-one.md)
+- [Comparison test for summable families](comparison-test-for-summable-families.md)
 - [A nonnegative sequence that drops by a multiple of its square tends to zero](tendsto-zero-of-le-sub-mul-sq.md)

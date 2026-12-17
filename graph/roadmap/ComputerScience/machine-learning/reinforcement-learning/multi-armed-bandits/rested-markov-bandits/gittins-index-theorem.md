@@ -30,7 +30,9 @@ The source states this without proof.
 - [Prevailing-charge bound for one arm of a rested Markov bandit](prevailing-charge-bound.md)
 - [Greedy interleaving of nonincreasing sequences](greedy-interleaving-of-nonincreasing-sequences.md)
 - [Independent-chain representation of a rested Markov bandit](independent-chain-representation.md)
-- [Dominated convergence theorem](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Geometric series](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
+- [Comparison test for summable families](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/comparison-test-for-summable-families.md)
+- [Limits preserve non-strict inequalities](../../../../../Topology/ordered-topological-spaces/limits-preserve-non-strict-inequalities.md)
 
 ## Sources
 

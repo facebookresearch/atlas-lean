@@ -25,6 +25,9 @@ None.
 ## Proof depends on
 
 - [Rearrangement inequality](../../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/rearrangement-inequality.md)
+- [Geometric series](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
+- [Comparison test for summable families](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/comparison-test-for-summable-families.md)
+- [Limits preserve non-strict inequalities](../../../../../Topology/ordered-topological-spaces/limits-preserve-non-strict-inequalities.md)
 
 ## Sources
 
