@@ -17,7 +17,7 @@ By contrast, density is decidable for unary two-way nondeterministic finite auto
 
 ## Proof depends on
 
-None.
+- [Undecidable emptiness gives undecidable density](undecidable-emptiness-gives-undecidable-density.md)
 
 ## Expansion
 
