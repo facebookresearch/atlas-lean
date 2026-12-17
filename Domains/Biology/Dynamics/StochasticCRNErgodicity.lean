@@ -133,14 +133,14 @@ theorem fire_eq_iff {r : ρ} {w x : S → ℕ} (hw : N.src r ≤ w) :
     fire N r w = x ↔ N.prod r ≤ x ∧ w = unfire N r x := by
   constructor
   · rintro rfl
-    refine ⟨fun s => by simp [fire], funext fun s => ?_⟩
+    refine ⟨fun s => by simp [fire, ReactionNetwork.fire], funext fun s => ?_⟩
     have : N.src r s ≤ w s := hw s
-    simp only [fire, unfire]
+    simp only [fire, unfire, ReactionNetwork.fire, ReactionNetwork.unfire]
     omega
   · rintro ⟨hx, rfl⟩
     funext s
     have : N.prod r s ≤ x s := hx s
-    simp only [fire, unfire]
+    simp only [fire, unfire, ReactionNetwork.fire, ReactionNetwork.unfire]
     omega
 
 /-- `p` solves the **stationary chemical master equation** (the stationary Kolmogorov forward
@@ -492,7 +492,7 @@ private theorem cycleLength_pos {R : ℕ → Ω → ℝ} (hR : ∀ ω, StrictMon
   sub_pos.2 (hR ω (Nat.lt_succ_self k))
 
 omit [MeasurableSpace σ] in
-private theorem integrable_cycleReward [IsProbabilityMeasure P] {R : ℕ → Ω → ℝ}
+private theorem integrable_cycleReward {R : ℕ → Ω → ℝ}
     (hB : ∀ x, |f x| ≤ B)
     (hR : ∀ ω, StrictMono (R · ω)) (hLint : Integrable (cycleLength R 0) P)
     (hWm : AEMeasurable (cycleReward X R f 0) P) : Integrable (cycleReward X R f 0) P := by

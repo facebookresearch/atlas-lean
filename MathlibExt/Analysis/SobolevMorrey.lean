@@ -344,6 +344,15 @@ private lemma fderiv_convolution_coord {n : ℕ} {u K : E n → ℝ}
   simp only [hpartial, mul_neg, integral_neg, neg_inj] at h
   simpa [φ, smul_eq_mul] using h
 
+/-- For `t > 0`, a smooth compactly supported kernel `K`, and a locally integrable `u` with weak
+first partials `v`, the derivative of the mollification `avg K u t` at `x` in the direction of the
+`i`-th basis vector is the mollification `avg K (v i) t x` of the `i`-th weak partial. -/
+private lemma fderiv_avg_basisVec {n : ℕ} {u K : E n → ℝ} {v : Fin n → E n → ℝ}
+    (hu : LocallyIntegrable u volume) (hw : WeakFirst u v)
+    (hK : ContDiff ℝ ∞ K) (hKc : HasCompactSupport K) {t : ℝ} (ht : 0 < t) (x : E n) (i : Fin n) :
+    fderiv ℝ (avg K u t) x (basisVec i) = avg K (v i) t x :=
+  fderiv_convolution_coord hu hw (dilate_smooth_at hK t) (dilate_compact hKc ht) x i
+
 private def moment {n : ℕ} (K : E n → ℝ) (i : Fin n) (z : E n) : ℝ :=
   z i * K z
 
@@ -466,21 +475,20 @@ private lemma hasDerivAt_avg_scale {n : ℕ} {u K : E n → ℝ} {v : Fin n → 
     exact (hasDerivAt_dilate_scale hK ht z).deriv
   simp_rw [heval, convolution_lsmul, smul_eq_mul, mul_neg, integral_neg, Finset.mul_sum]
   congr 1
+  have hKi (i : Fin n) := dilate_smooth_at (smooth_moment hK i) t
+  have hcKi (i : Fin n) := dilate_compact (compact_moment hKc i) ht
   rw [integral_finsetSum]
   · apply Finset.sum_congr rfl
     intro i _
-    have hKi := dilate_smooth_at (smooth_moment hK i) t
-    have hcKi := dilate_compact (compact_moment hKc i) ht
-    rw [avg, ← fderiv_convolution_coord hu hw hKi hcKi,
-      (hcKi.hasFDerivAt_convolution_right (lsmul ℝ ℝ) hu (hKi.of_le (by simp)) x).fderiv,
-      convolution_precompR_apply _ hu (hcKi.fderiv ℝ) (hKi.continuous_fderiv (by simp)),
+    rw [← fderiv_avg_basisVec hu hw (smooth_moment hK i) (compact_moment hKc i) ht x i]
+    unfold avg
+    rw [((hcKi i).hasFDerivAt_convolution_right (lsmul ℝ ℝ) hu ((hKi i).of_le (by simp)) x).fderiv,
+      convolution_precompR_apply _ hu ((hcKi i).fderiv ℝ) ((hKi i).continuous_fderiv (by simp)),
       convolution_lsmul]
     rfl
   · intro i _
-    have hKi := dilate_smooth_at (smooth_moment hK i) t
-    have hcKi := dilate_compact (compact_moment hKc i) ht
-    exact (hcKi.fderiv_apply ℝ (basisVec i)).convolutionExists_right
-      (lsmul ℝ ℝ) hu (smooth_partial hKi i).continuous x
+    exact ((hcKi i).fderiv_apply ℝ (basisVec i)).convolutionExists_right
+      (lsmul ℝ ℝ) hu (smooth_partial (hKi i) i).continuous x
 
 private lemma norm_avg_le {n : ℕ} {u K : E n → ℝ} {p q : ℝ}
     (hpq : p.HolderConjugate q) (hu : MemLp u (ENNReal.ofReal p) volume)
@@ -546,32 +554,23 @@ private lemma scale_comparison {f : ℝ → ℝ} {β C : ℝ} (hβ : 0 < β)
   wlog hst : s ≤ t generalizing s t
   · rw [abs_sub_comm (f s), abs_sub_comm (s ^ β)]
     exact this ht hs (le_of_not_ge hst)
+  have hpos {x : ℝ} (hx : s ≤ x) : 0 < x := hs.trans_le hx
   have hm (x : ℝ) (hx : 0 < x) :
       HasDerivAt (fun t => (C / β) * t ^ β) (C * x ^ (β - 1)) x := by
     convert (Real.hasDerivAt_rpow_const (p := β) (Or.inl hx.ne')).const_mul (C / β) using 1
     field_simp
-  have hmonoPlus : MonotoneOn (fun t => (C / β) * t ^ β + f t) (Ioi 0) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (f' := fun t => C * t ^ (β - 1) + deriv f t)
-      (convex_Ioi _)
-    · exact fun x hx => ((hm x hx).add (hf x hx).hasDerivAt).continuousAt.continuousWithinAt
-    · rw [isOpen_Ioi.interior_eq]
-      exact fun x hx => ((hm x hx).add (hf x hx).hasDerivAt).hasDerivWithinAt
-    · rw [isOpen_Ioi.interior_eq]
-      exact fun x hx => by linarith only [(abs_le.mp (hderiv x hx)).1]
-  have hmonoSub : MonotoneOn (fun t => (C / β) * t ^ β - f t) (Ioi 0) := by
-    apply monotoneOn_of_hasDerivWithinAt_nonneg (f' := fun t => C * t ^ (β - 1) - deriv f t)
-      (convex_Ioi _)
-    · exact fun x hx => ((hm x hx).sub (hf x hx).hasDerivAt).continuousAt.continuousWithinAt
-    · rw [isOpen_Ioi.interior_eq]
-      exact fun x hx => ((hm x hx).sub (hf x hx).hasDerivAt).hasDerivWithinAt
-    · rw [isOpen_Ioi.interior_eq]
-      exact fun x hx => by linarith only [(abs_le.mp (hderiv x hx)).2]
-  have hp := hmonoPlus (show s ∈ Ioi 0 from hs) (show t ∈ Ioi 0 from ht) hst
-  have hm' := hmonoSub (show s ∈ Ioi 0 from hs) (show t ∈ Ioi 0 from ht) hst
-  rw [abs_of_nonpos (sub_nonpos.mpr (Real.rpow_le_rpow hs.le hst hβ.le))]
-  apply abs_le.mpr
-  dsimp only at hp hm'
-  constructor <;> linarith only [hp, hm']
+  have h := image_norm_le_of_norm_deriv_right_le_deriv_boundary' (f := fun x => f x - f s)
+    (f' := deriv f) (B := fun x => (C / β) * x ^ β - (C / β) * s ^ β)
+    (B' := fun x => C * x ^ (β - 1))
+    (fun x hx => ((hf x (hpos hx.1)).hasDerivAt.sub_const _).continuousAt.continuousWithinAt)
+    (fun x hx => ((hf x (hpos hx.1)).hasDerivAt.sub_const _).hasDerivWithinAt)
+    (by simp)
+    (fun x hx => ((hm x (hpos hx.1)).sub_const _).continuousAt.continuousWithinAt)
+    (fun x hx => ((hm x (hpos hx.1)).sub_const _).hasDerivWithinAt)
+    (fun x hx => hderiv x (hpos hx.1)) (right_mem_Icc.mpr hst)
+  rw [abs_sub_comm, abs_sub_comm (s ^ β),
+    abs_of_nonneg (sub_nonneg.mpr (Real.rpow_le_rpow hs.le hst hβ.le)), mul_sub]
+  exact h
 
 private lemma tendstoUniformly_of_scale_comparison {X : Type*} {F : ℝ → X → ℝ}
     {β B : ℝ} (hβ : 0 < β) (hB : 0 ≤ B)
@@ -704,12 +703,10 @@ private lemma morreyApprox_nonempty {n : ℕ} {p : ℝ} (hnp : (n : ℝ) < p)
       rw [Finset.sum_mul]
       apply Finset.sum_le_sum
       intro i _
-      change ‖fderiv ℝ (u ⋆[lsmul ℝ ℝ] dilate K t) z (basisVec i)‖ *
-        ‖(EuclideanSpace.proj i : E n →L[ℝ] ℝ)‖ ≤ _
-      rw [fderiv_convolution_coord (hu.locallyIntegrable hp₁) hw hKt hKtc]
+      rw [fderiv_avg_basisVec (hu.locallyIntegrable hp₁) hw hK hKc ht]
       have h := mul_le_mul_of_nonneg_right (norm_avg_le hpq (hv i) hK.continuous hKc ht z)
         (norm_nonneg (EuclideanSpace.proj i : E n →L[ℝ] ℝ))
-      simpa only [avg, mul_right_comm] using h
+      simpa only [mul_right_comm] using h
     have hspatial : dist (avg K u t x) (avg K u t y) ≤ D * t ^ β := by
       have h := convex_univ.norm_image_sub_le_of_norm_fderiv_le
         (fun z _ => hcont.differentiable (by simp) z) (fun z _ => hgrad z)
@@ -783,8 +780,7 @@ private lemma fderiv_morreyApprox {n : ℕ} {u : E n → ℝ} {v : Fin n → E n
       rw [show F t = avg K u t by simp [F, ht], fderiv_eq_coord_sum (fderiv ℝ (avg K u t) y)]
       apply Finset.sum_congr rfl
       intro i _
-      rw [show fderiv ℝ (avg K u t) y (basisVec i) = avg K (v i) t y from
-        fderiv_convolution_coord hu hw (dilate_smooth_at hK t) (dilate_compact hKc ht) y i]
+      rw [fderiv_avg_basisVec hu hw hK hKc ht]
     apply (tendstoUniformly_congr hev).mp
     apply uniform_finset_sum Finset.univ
     intro i _

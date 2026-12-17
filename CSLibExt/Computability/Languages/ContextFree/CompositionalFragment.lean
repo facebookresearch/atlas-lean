@@ -27,61 +27,91 @@ namespace Cslib.Language.CompositionalFragment
 open Cslib.Languages.LambdaCalculus.Stlc
 open scoped CslibStlc
 
-/-- Tokens: `Fin 3` (contract: everybody = 0, admires = 1, someone = 2). -/
+/-- **Tokens of the compositional fragment.**
+The fragment has three tokens, numbered $0, 1, 2$: everybody ($0$), admires ($1$) and someone ($2$).
+-/
 abbrev Token := Fin 3
 
-/-- Categories: `Fin 6` (contract: S = 0, Subj = 1, Obj = 2, TV = 3,
-VP = 4, SP = 5). -/
+/-- **Categories of the compositional fragment.**
+The fragment has six categories, numbered $0$ to $5$: S ($0$, the start category), Subj ($1$), Obj
+($2$), TV ($3$), VP ($4$) and SP ($5$). -/
 abbrev Cat := Fin 6
 
-/-- Token `everybody` (index 0). -/
+/-- **The token "everybody".**
+In the seven-rule compositional grammar fragment, the token "everybody" is the token with index 0.
+-/
 def everybodyTok : Token := 0
 
-/-- Token `admires` (index 1). -/
+/-- **The token "admires".**
+In the seven-rule compositional grammar fragment, the token "admires" is the token with index 1. -/
 def admiresTok : Token := 1
 
-/-- Token `someone` (index 2). -/
+/-- **The token "someone".**
+In the seven-rule compositional grammar fragment, the token "someone" is the token with index 2. -/
 def someoneTok : Token := 2
 
-/-- Category `S` (index 0, start category). -/
+/-- **The sentence category.**
+In the seven-rule compositional grammar fragment, the sentence category S, the start category, is
+the category with index 0. -/
 def catS : Cat := 0
 
-/-- Category `Subj` (index 1). -/
+/-- **The category of subjects.**
+In the seven-rule compositional grammar fragment, the subject category Subj is the category with
+index 1. -/
 def catSubj : Cat := 1
 
-/-- Category `Obj` (index 2). -/
+/-- **The category of objects.**
+In the seven-rule compositional grammar fragment, the object category Obj is the category with index
+2. -/
 def catObj : Cat := 2
 
-/-- Category `TV` (index 3). -/
+/-- **The category TV.**
+The category TV of the fragment is category number $3$ of six. -/
 def catTV : Cat := 3
 
-/-- Category `VP` (index 4). -/
+/-- **The category VP.**
+The category VP of the fragment is category number $4$ of six. -/
 def catVP : Cat := 4
 
-/-- Category `SP` (index 5). -/
+/-- **The category SP.**
+The category SP of the fragment is category number $5$ of six. -/
 def catSP : Cat := 5
 
-/-- Semantic type `e` (entities): `Ty.base false`. -/
+/-- **The type of entities.**
+In the seven-rule fragment, the semantic type $e$ of entities is one of the two base types of the
+simple type system over two base types (the other being the type $t$ of truth values). -/
 def eTy : Ty Bool := Ty.base false
 
-/-- Semantic type `t` (truth values): `Ty.base true`. -/
+/-- **The type of truth values.**
+In the seven-rule fragment, the semantic type $t$ of truth values is the second of the two base
+types of the simple type system over two base types (the other being the type $e$ of entities). -/
 def tTy : Ty Bool := Ty.base true
 
-/-- Semantic type `P = e => t` (predicates). -/
+/-- **The type of predicates.**
+In the seven-rule fragment, the semantic type $P$ of predicates is the function type $e \Rightarrow
+t$ from entities to truth values. -/
 def PTy : Ty Bool := eTy ⇒ tTy
 
-/-- Semantic type `Q = (e => t) => t` (generalized quantifiers). -/
+/-- **The type of generalized quantifiers.**
+In the seven-rule fragment, the semantic type $Q$ of generalized quantifiers is $(e \Rightarrow t)
+\Rightarrow t$, from predicates to truth values. -/
 def QTy : Ty Bool := PTy ⇒ tTy
 
-/-- Semantic type `R = e => e => t` (transitive-verb relations). -/
+/-- **The type of transitive-verb relations.**
+In the seven-rule fragment, the semantic type $R$ of transitive-verb relations is $e \Rightarrow e
+\Rightarrow t$. -/
 def RTy : Ty Bool := eTy ⇒ eTy ⇒ tTy
 
-/-- Lexical context `[Q, Q, R]`, head-first de Bruijn order: slot 0 is
-`everybody : Q`, slot 1 is `someone : Q`, slot 2 is `admires : R`. -/
+/-- **The lexical context.**
+The lexical context of the seven-rule fragment lists three typed variables in order: position 0 is
+"everybody" of the quantifier type $Q$, position 1 is "someone" of type $Q$, and position 2 is
+"admires" of the relation type $R$, with positions counted from the head of the list. -/
 def LexCtx : List (Ty Bool) := [QTy, QTy, RTy]
 
-/-- Category-to-type table (contract: S ↦ t, Subj ↦ Q, Obj ↦ Q,
-TV ↦ R, VP ↦ P, SP ↦ P). -/
+/-- **Semantic types of the categories.**
+Each category of the fragment gets a simple type over the base types $e$ (entities) and $t$ (truth
+values): S has type $t$; Subj and Obj have type $(e \to t) \to t$; TV has type $e \to e \to t$; VP
+and SP have type $e \to t$. -/
 def catTy (c : Cat) : Ty Bool :=
   match c.val with
   | 0 => tTy
@@ -98,11 +128,12 @@ theorem catTy_TV : catTy catTV = RTy := rfl
 theorem catTy_VP : catTy catVP = PTy := rfl
 theorem catTy_SP : catTy catSP = PTy := rfl
 
-/-- The seven structural rules by occurrence ID (`Fin 7`); IDs 0–3 are
-binary, 4–6 are terminal (contract productions table). Injectivity of
-this map is `ruleOf_injective` below: adding two structurally identical
-productions with different actions would break that premise and is a
-scope change, not a silent extension. -/
+/-- **The seven rules of the compositional fragment.**
+The fragment's rules, numbered $0$ to $6$, are $S \to \mathrm{Subj}\ \mathrm{VP}$,
+$\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$, $S \to \mathrm{SP}\ \mathrm{Obj}$,
+$\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$ everybody, $\mathrm{Obj} \to$
+someone and $\mathrm{TV} \to$ admires. Rules $0$ to $3$ are binary and rules $4$ to $6$ are
+terminal. -/
 def ruleOf (i : Fin 7) : ContextFreeRule Token Cat :=
   match i.val with
   | 0 => ⟨catS, [Symbol.nonterminal catSubj, Symbol.nonterminal catVP]⟩
@@ -113,8 +144,13 @@ def ruleOf (i : Fin 7) : ContextFreeRule Token Cat :=
   | 5 => ⟨catObj, [Symbol.terminal someoneTok]⟩
   | _ => ⟨catTV, [Symbol.terminal admiresTok]⟩
 
-/-- The frozen grammar: nonterminals `Cat`, initial `S`, exactly the
-seven rules of `ruleOf`. -/
+/-- **Grammar of the compositional fragment.**
+The fragment has tokens everybody, admires and someone and the rules
+$S \to \mathrm{Subj}\ \mathrm{VP}$, $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$,
+$S \to \mathrm{SP}\ \mathrm{Obj}$, $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$
+everybody, $\mathrm{Obj} \to$ someone and $\mathrm{TV} \to$ admires, numbered $0$ to $6$. The
+grammar has the six categories S, Subj, Obj, TV, VP and SP as nonterminals, start symbol S, and
+exactly these seven rules. -/
 def g : ContextFreeGrammar Token where
   NT := Cat
   initial := catS
@@ -146,15 +182,29 @@ theorem ruleOf_five : ruleOf 5 =
 theorem ruleOf_six : ruleOf 6 =
     ⟨catTV, [Symbol.terminal admiresTok]⟩ := rfl
 
-/-- The occurrence-to-rule map is injective in the frozen table. -/
+/-- **The seven rules of the fragment are distinct.**
+The fragment has tokens everybody, admires and someone and the rules
+$S \to \mathrm{Subj}\ \mathrm{VP}$, $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$,
+$S \to \mathrm{SP}\ \mathrm{Obj}$, $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$
+everybody, $\mathrm{Obj} \to$ someone and $\mathrm{TV} \to$ admires, numbered $0$ to $6$. The
+numbering of the rules is injective: distinct numbers give distinct rules. -/
 theorem ruleOf_injective : Function.Injective ruleOf := by decide
 
-/-- The grammar has exactly the seven frozen rules. -/
+/-- **The fragment grammar has exactly the seven rules.**
+The fragment has tokens everybody, admires and someone and the rules
+$S \to \mathrm{Subj}\ \mathrm{VP}$, $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$,
+$S \to \mathrm{SP}\ \mathrm{Obj}$, $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$
+everybody, $\mathrm{Obj} \to$ someone and $\mathrm{TV} \to$ admires, numbered $0$ to $6$. The rule
+set of the fragment's grammar is exactly the set of the seven rules numbered $0$ to $6$. -/
 theorem g_rules : g.rules =
     {ruleOf 0, ruleOf 1, ruleOf 2, ruleOf 3, ruleOf 4, ruleOf 5,
       ruleOf 6} := rfl
 
-/-- Seven distinct rules. -/
+/-- **The compositional fragment grammar has seven rules.**
+The context-free grammar of the compositional fragment, with start symbol $S$ and rules $S \to
+\text{Subj}\ \text{VP}$, $\text{VP} \to \text{TV}\ \text{Obj}$, $S \to \text{SP}\ \text{Obj}$,
+$\text{SP} \to \text{Subj}\ \text{TV}$, $\text{Subj} \to \textit{everybody}$, $\text{Obj} \to
+\textit{someone}$, $\text{TV} \to \textit{admires}$, has exactly seven distinct rules. -/
 theorem g_rules_card : g.rules.card = 7 := by decide
 
 theorem mem_rules_iff (r : ContextFreeRule Token Cat) :
@@ -201,54 +251,78 @@ theorem valid_node_cases (A B C : Cat)
 
 /-! ### The seven typed semantic actions -/
 
-/-- Occurrence 0 (`s_subject_wide`): `(qs, vp) ↦ qs (vp)`. -/
+/-- **Semantic action of the rule S → Subj VP.**
+Over the base types $e$ (entities) and $t$ (truth values), write $P = e \to t$,
+$Q = (e \to t) \to t$ and $R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types
+$t$, $Q$, $Q$, $R$, $P$ and $P$. For terms $q : Q$ and $v : P$ in any context, the action of
+$S \to \mathrm{Subj}\ \mathrm{VP}$ is the application $q\, v : t$. -/
 def actS1 {Γ : List (Ty Bool)} (qs : Tm Γ QTy) (vp : Tm Γ PTy) :
     Tm Γ tTy :=
   Tm.app qs vp
 
-/-- Occurrence 1 (`vp_apply_object`): `(r, qo) ↦ λ x. qo (λ y. r x y)`.
-Outer binder `x`, inner binder `y`; `qo` weakened once, `r` twice; in
-the inner body `x = Var.succ Var.zero`, `y = Var.zero`. -/
+/-- **Semantic action of the rule VP → TV Obj.**
+Over the base types $e$ (entities) and $t$ (truth values), write $P = e \to t$,
+$Q = (e \to t) \to t$ and $R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types
+$t$, $Q$, $Q$, $R$, $P$ and $P$. For terms $\rho : R$ and $q : Q$ in any context, the action of
+$\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$ is $\lambda x.\, q\, (\lambda y.\, \rho\, x\, y) : P$,
+with $\rho$ and $q$ weakened under the new binders. -/
 def actVP {Γ : List (Ty Bool)} (r : Tm Γ RTy) (qo : Tm Γ QTy) :
     Tm Γ PTy :=
   Tm.lam (Tm.app (Tm.weaken qo)
     (Tm.lam (Tm.app (Tm.app (Tm.weaken (Tm.weaken r))
       (Tm.var (Var.succ Var.zero))) (Tm.var Var.zero))))
 
-/-- Occurrence 2 (`s_object_wide`): `(sp, qo) ↦ qo (sp)`; the right
-child's generalized quantifier takes scope over the left child's
-predicate. -/
+/-- **Semantic action of the rule S → SP Obj.**
+Over the base types $e$ (entities) and $t$ (truth values), write $P = e \to t$,
+$Q = (e \to t) \to t$ and $R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types
+$t$, $Q$, $Q$, $R$, $P$ and $P$. For terms $s : P$ and $q : Q$ in any context, the action of
+$S \to \mathrm{SP}\ \mathrm{Obj}$ is the application $q\, s : t$: the object's quantifier takes
+scope over the predicate. -/
 def actSObj {Γ : List (Ty Bool)} (sp : Tm Γ PTy) (qo : Tm Γ QTy) :
     Tm Γ tTy :=
   Tm.app qo sp
 
-/-- Occurrence 3 (`sp_apply_subject`): `(qs, r) ↦ λ y. qs (λ x. r x y)`.
-Outer binder `y`, inner binder `x`; `qs` weakened once, `r` twice; in
-the inner body `x = Var.zero`, `y = Var.succ Var.zero`. -/
+/-- **Semantic action of the rule SP → Subj TV.**
+Over the base types $e$ (entities) and $t$ (truth values), write $P = e \to t$,
+$Q = (e \to t) \to t$ and $R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types
+$t$, $Q$, $Q$, $R$, $P$ and $P$. For terms $q : Q$ and $\rho : R$ in any context, the action of
+$\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$ is $\lambda y.\, q\, (\lambda x.\, \rho\, x\, y) : P$,
+with $q$ and $\rho$ weakened under the new binders. -/
 def actSP {Γ : List (Ty Bool)} (qs : Tm Γ QTy) (r : Tm Γ RTy) :
     Tm Γ PTy :=
   Tm.lam (Tm.app (Tm.weaken qs)
     (Tm.lam (Tm.app (Tm.app (Tm.weaken (Tm.weaken r))
       (Tm.var Var.zero)) (Tm.var (Var.succ Var.zero)))))
 
-/-- Occurrence 4 (`lex_everybody`): lexical slot 0. -/
+/-- **Lexical term of everybody.**
+Over the base types $e$ (entities) and $t$ (truth values), write $P = e \to t$,
+$Q = (e \to t) \to t$ and $R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types
+$t$, $Q$, $Q$, $R$, $P$ and $P$. The lexical term of everybody is the variable in slot $0$ of the
+context $[Q, Q, R]$; it has type $Q$. -/
 def everybodyTm : Tm LexCtx QTy := Tm.var Var.zero
 
-/-- Occurrence 5 (`lex_someone`): lexical slot 1. Same semantic type
-`Q` as `everybodyTm`, different variable position and interpretation;
-the two entries must not be identified by type. -/
+/-- **Lexical term of someone.**
+Over the base types $e$ (entities) and $t$ (truth values), write $P = e \to t$, $Q = (e \to t) \to
+t$ and $R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types $t$, $Q$, $Q$,
+$R$, $P$ and $P$. The lexical term of someone is the variable in slot $1$ of the context $[Q, Q,
+R]$; it has type $Q$. -/
 def someoneTm : Tm LexCtx QTy := Tm.var (Var.succ Var.zero)
 
-/-- Occurrence 6 (`lex_admires`): lexical slot 2. -/
+/-- **Lexical term of admires.**
+Over the base types $e$ (entities) and $t$ (truth values), write $P = e \to t$,
+$Q = (e \to t) \to t$ and $R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types
+$t$, $Q$, $Q$, $R$, $P$ and $P$. The lexical term of admires is the variable in slot $2$ of the
+context $[Q, Q, R]$; it has type $R$. -/
 def admiresTm : Tm LexCtx RTy := Tm.var (Var.succ (Var.succ Var.zero))
 
 /-! ### The valid-domain compiler -/
 
-/-- Compile a valid derivation tree to the intrinsic term at its root
-category's semantic type, by structural recursion on the tree, using
-exactly the seven actions above. Invalid trees have no validity
-witness, so no default term is returned for an invalid rule. Proof
-arguments do not affect the output (`compile_proof_irrel`). -/
+/-- **Compiling a derivation tree to its meaning.**
+Every valid derivation tree of the seven-rule fragment is compiled, by structural recursion on the
+tree, to a simply typed term in the lexical context whose type is the semantic type of the tree's
+root category, using exactly the seven semantic actions of the fragment: the three lexical leaves
+("everybody" as a subject, "someone" as an object, "admires" as a transitive verb) and the four
+combination rules. An invalid tree has no validity proof, so no term is assigned to it. -/
 def compile : (tr : PDerivTree Cat Token) → IsValidTree Token g tr →
     Tm LexCtx (catTy tr.rootOf)
   | .leaf A a, h => by
@@ -305,18 +379,35 @@ def compile : (tr : PDerivTree Cat Token) → IsValidTree Token g tr →
                 · exact h4 ⟨rfl, rfl, rfl⟩
               exact False.elim hfalse
 
-/-- Compile a tree known to have root `B`, at `B`'s semantic type;
-the root equality transports the dependent result type of `compile`. -/
+/-- **Compiling a tree with a known root.**
+For a category $B$ and a valid derivation tree of the seven-rule fragment whose root is $B$, the
+compiled meaning at $B$ is the term of $B$'s semantic type, in the lexical context, obtained by
+compiling the tree; the equality of the root with $B$ identifies the type of the compiled term with
+$B$'s semantic type. -/
 def compileAt (B : Cat) (tr : PDerivTree Cat Token) (hroot : tr.rootOf = B)
     (h : IsValidTree Token g tr) : Tm LexCtx (catTy B) :=
   hroot ▸ compile tr h
 
-/-- The compiler's output does not depend on the validity proof. -/
+/-- **Compiled term is independent of the validity proof.**
+For a derivation tree that is valid for the grammar, the compiled lambda term is the same for any
+two proofs of its validity. -/
 theorem compile_proof_irrel (tr : PDerivTree Cat Token)
     (h₁ h₂ : IsValidTree Token g tr) : compile tr h₁ = compile tr h₂ := by
   rfl
 
-/-- Action equation, occurrence 0 (`s_subject_wide`). -/
+/-- **Compiling a node of the rule S → Subj VP.**
+The fragment has tokens everybody, admires and someone and the rules
+$S \to \mathrm{Subj}\ \mathrm{VP}$, $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$,
+$S \to \mathrm{SP}\ \mathrm{Obj}$, $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$
+everybody, $\mathrm{Obj} \to$ someone and $\mathrm{TV} \to$ admires, numbered $0$ to $6$. Over the
+base types $e$ (entities) and $t$ (truth values), write $P = e \to t$, $Q = (e \to t) \to t$ and
+$R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types $t$, $Q$, $Q$, $R$, $P$
+and $P$. Lexical terms live in the context $[Q, Q, R]$, whose variables in slots $0$, $1$ and $2$
+stand for everybody, someone and admires. The compiler sends each valid derivation tree to a simply
+typed term of its root category's type in that context. Let $l$ and $r$ be valid derivation trees
+rooted at Subj and VP whose combination by the rule $S \to \mathrm{Subj}\ \mathrm{VP}$ is valid, and
+let $q$ and $v$ be the compiled terms of $l$ and $r$. Then compiling the combined tree gives
+$q\, v$, the rule's semantic action applied to the compiled children. -/
 theorem compile_node_s_subject_wide (l r : PDerivTree Cat Token)
     (hVl : IsValidTree Token g l) (hVr : IsValidTree Token g r)
     (hl : l.rootOf = catSubj) (hr : r.rootOf = catVP)
@@ -329,7 +420,20 @@ theorem compile_node_s_subject_wide (l r : PDerivTree Cat Token)
   rw [hcanon]
   rfl
 
-/-- Action equation, occurrence 1 (`vp_apply_object`). -/
+/-- **Compiling a node of the rule VP → TV Obj.**
+The fragment has tokens everybody, admires and someone and the rules
+$S \to \mathrm{Subj}\ \mathrm{VP}$, $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$,
+$S \to \mathrm{SP}\ \mathrm{Obj}$, $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$
+everybody, $\mathrm{Obj} \to$ someone and $\mathrm{TV} \to$ admires, numbered $0$ to $6$. Over the
+base types $e$ (entities) and $t$ (truth values), write $P = e \to t$, $Q = (e \to t) \to t$ and
+$R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types $t$, $Q$, $Q$, $R$, $P$
+and $P$. Lexical terms live in the context $[Q, Q, R]$, whose variables in slots $0$, $1$ and $2$
+stand for everybody, someone and admires. The compiler sends each valid derivation tree to a simply
+typed term of its root category's type in that context. Let $l$ and $r$ be valid derivation trees
+rooted at TV and Obj whose combination by the rule $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$ is
+valid, and let $\rho$ and $q$ be the compiled terms of $l$ and $r$. Then compiling the combined tree
+gives $\lambda x.\, q\, (\lambda y.\, \rho\, x\, y)$, the rule's semantic action applied to the
+compiled children. -/
 theorem compile_node_vp_apply_object (l r : PDerivTree Cat Token)
     (hVl : IsValidTree Token g l) (hVr : IsValidTree Token g r)
     (hl : l.rootOf = catTV) (hr : r.rootOf = catObj)
@@ -342,7 +446,19 @@ theorem compile_node_vp_apply_object (l r : PDerivTree Cat Token)
   rw [hcanon]
   rfl
 
-/-- Action equation, occurrence 2 (`s_object_wide`). -/
+/-- **Compiling a node of the rule S → SP Obj.**
+The fragment has tokens everybody, admires and someone and the rules
+$S \to \mathrm{Subj}\ \mathrm{VP}$, $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$,
+$S \to \mathrm{SP}\ \mathrm{Obj}$, $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$
+everybody, $\mathrm{Obj} \to$ someone and $\mathrm{TV} \to$ admires, numbered $0$ to $6$. Over the
+base types $e$ (entities) and $t$ (truth values), write $P = e \to t$, $Q = (e \to t) \to t$ and
+$R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types $t$, $Q$, $Q$, $R$, $P$
+and $P$. Lexical terms live in the context $[Q, Q, R]$, whose variables in slots $0$, $1$ and $2$
+stand for everybody, someone and admires. The compiler sends each valid derivation tree to a simply
+typed term of its root category's type in that context. Let $l$ and $r$ be valid derivation trees
+rooted at SP and Obj whose combination by the rule $S \to \mathrm{SP}\ \mathrm{Obj}$ is valid, and
+let $s$ and $q$ be the compiled terms of $l$ and $r$. Then compiling the combined tree gives
+$q\, s$, the rule's semantic action applied to the compiled children. -/
 theorem compile_node_s_object_wide (l r : PDerivTree Cat Token)
     (hVl : IsValidTree Token g l) (hVr : IsValidTree Token g r)
     (hl : l.rootOf = catSP) (hr : r.rootOf = catObj)
@@ -355,7 +471,20 @@ theorem compile_node_s_object_wide (l r : PDerivTree Cat Token)
   rw [hcanon]
   rfl
 
-/-- Action equation, occurrence 3 (`sp_apply_subject`). -/
+/-- **Compiling a node of the rule SP → Subj TV.**
+The fragment has tokens everybody, admires and someone and the rules
+$S \to \mathrm{Subj}\ \mathrm{VP}$, $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$,
+$S \to \mathrm{SP}\ \mathrm{Obj}$, $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$
+everybody, $\mathrm{Obj} \to$ someone and $\mathrm{TV} \to$ admires, numbered $0$ to $6$. Over the
+base types $e$ (entities) and $t$ (truth values), write $P = e \to t$, $Q = (e \to t) \to t$ and
+$R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types $t$, $Q$, $Q$, $R$, $P$
+and $P$. Lexical terms live in the context $[Q, Q, R]$, whose variables in slots $0$, $1$ and $2$
+stand for everybody, someone and admires. The compiler sends each valid derivation tree to a simply
+typed term of its root category's type in that context. Let $l$ and $r$ be valid derivation trees
+rooted at Subj and TV whose combination by the rule $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$ is
+valid, and let $q$ and $\rho$ be the compiled terms of $l$ and $r$. Then compiling the combined tree
+gives $\lambda y.\, q\, (\lambda x.\, \rho\, x\, y)$, the rule's semantic action applied to the
+compiled children. -/
 theorem compile_node_sp_apply_subject (l r : PDerivTree Cat Token)
     (hVl : IsValidTree Token g l) (hVr : IsValidTree Token g r)
     (hl : l.rootOf = catSubj) (hr : r.rootOf = catTV)
@@ -368,7 +497,17 @@ theorem compile_node_sp_apply_subject (l r : PDerivTree Cat Token)
   rw [hcanon]
   rfl
 
-/-- Action equation, occurrence 4 (`lex_everybody`). -/
+/-- **Compiling the leaf Subj → everybody.**
+The fragment has tokens everybody, admires and someone and the rules
+$S \to \mathrm{Subj}\ \mathrm{VP}$, $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$,
+$S \to \mathrm{SP}\ \mathrm{Obj}$, $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$
+everybody, $\mathrm{Obj} \to$ someone and $\mathrm{TV} \to$ admires, numbered $0$ to $6$. Over the
+base types $e$ (entities) and $t$ (truth values), write $P = e \to t$, $Q = (e \to t) \to t$ and
+$R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types $t$, $Q$, $Q$, $R$, $P$
+and $P$. Lexical terms live in the context $[Q, Q, R]$, whose variables in slots $0$, $1$ and $2$
+stand for everybody, someone and admires. The compiler sends each valid derivation tree to a simply
+typed term of its root category's type in that context. Compiling the valid leaf
+${\mathrm{Subj}} \to$ everybody gives the lexical term of everybody, the variable in slot $0$. -/
 theorem compile_leaf_everybody
     (h : IsValidTree Token g (PDerivTree.leaf catSubj everybodyTok)) :
     compile (PDerivTree.leaf catSubj everybodyTok) h = everybodyTm := by
@@ -380,7 +519,17 @@ theorem compile_leaf_everybody
   rw [hcanon]
   rfl
 
-/-- Action equation, occurrence 5 (`lex_someone`). -/
+/-- **Compiling the leaf Obj → someone.**
+The fragment has tokens everybody, admires and someone and the rules
+$S \to \mathrm{Subj}\ \mathrm{VP}$, $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$,
+$S \to \mathrm{SP}\ \mathrm{Obj}$, $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$
+everybody, $\mathrm{Obj} \to$ someone and $\mathrm{TV} \to$ admires, numbered $0$ to $6$. Over the
+base types $e$ (entities) and $t$ (truth values), write $P = e \to t$, $Q = (e \to t) \to t$ and
+$R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types $t$, $Q$, $Q$, $R$, $P$
+and $P$. Lexical terms live in the context $[Q, Q, R]$, whose variables in slots $0$, $1$ and $2$
+stand for everybody, someone and admires. The compiler sends each valid derivation tree to a simply
+typed term of its root category's type in that context. Compiling the valid leaf
+${\mathrm{Obj}} \to$ someone gives the lexical term of someone, the variable in slot $1$. -/
 theorem compile_leaf_someone
     (h : IsValidTree Token g (PDerivTree.leaf catObj someoneTok)) :
     compile (PDerivTree.leaf catObj someoneTok) h = someoneTm := by
@@ -392,7 +541,17 @@ theorem compile_leaf_someone
   rw [hcanon]
   rfl
 
-/-- Action equation, occurrence 6 (`lex_admires`). -/
+/-- **Compiling the leaf TV → admires.**
+The fragment has tokens everybody, admires and someone and the rules
+$S \to \mathrm{Subj}\ \mathrm{VP}$, $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$,
+$S \to \mathrm{SP}\ \mathrm{Obj}$, $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$
+everybody, $\mathrm{Obj} \to$ someone and $\mathrm{TV} \to$ admires, numbered $0$ to $6$. Over the
+base types $e$ (entities) and $t$ (truth values), write $P = e \to t$, $Q = (e \to t) \to t$ and
+$R = e \to e \to t$; the categories S, Subj, Obj, TV, VP and SP have types $t$, $Q$, $Q$, $R$, $P$
+and $P$. Lexical terms live in the context $[Q, Q, R]$, whose variables in slots $0$, $1$ and $2$
+stand for everybody, someone and admires. The compiler sends each valid derivation tree to a simply
+typed term of its root category's type in that context. Compiling the valid leaf ${\mathrm{TV}} \to$
+admires gives the lexical term of admires, the variable in slot $2$. -/
 theorem compile_leaf_admires
     (h : IsValidTree Token g (PDerivTree.leaf catTV admiresTok)) :
     compile (PDerivTree.leaf catTV admiresTok) h = admiresTm := by
@@ -406,18 +565,21 @@ theorem compile_leaf_admires
 
 /-! ### The two designated parses and the exact classification -/
 
-/-- Surface parse (occurrences preorder 0, 4, 1, 6, 5):
-`S → Subj VP`, giving `everybody (λ x. someone (λ y. admires x y))`. -/
+/-- **The surface-scope parse.**
+The surface parse of "everybody admires someone" in the seven-rule fragment is the derivation tree
+that combines the transitive verb "admires" with the object "someone" into a verb phrase VP, and
+then combines the subject "everybody" with that verb phrase into a sentence S. -/
 def surfaceTree : PDerivTree Cat Token :=
   PDerivTree.node catS catSubj catVP
     (PDerivTree.leaf catSubj everybodyTok)
     (PDerivTree.node catVP catTV catObj
       (PDerivTree.leaf catTV admiresTok)
       (PDerivTree.leaf catObj someoneTok))
-/-- Inverse parse (occurrences preorder 2, 3, 4, 6, 5):
-`S → SP Obj`, giving `someone (λ y. everybody (λ x. admires x y))`.
-This bracketing is an explicitly artificial scope alternative, not a
-claim about English syntax. -/
+/-- **The inverse-scope parse.**
+The inverse parse of "everybody admires someone" in the seven-rule fragment is the derivation tree
+that combines the subject "everybody" with the transitive verb "admires" into a sentence missing its
+object (SP), and then combines that with the object "someone" into a sentence S. This bracketing is
+a deliberately artificial scope alternative, not a claim about English syntax. -/
 def inverseTree : PDerivTree Cat Token :=
   PDerivTree.node catS catSP catObj
     (PDerivTree.node catSP catSubj catTV
@@ -425,7 +587,8 @@ def inverseTree : PDerivTree Cat Token :=
       (PDerivTree.leaf catTV admiresTok))
     (PDerivTree.leaf catObj someoneTok)
 
-/-- The frozen sentence: everybody admires someone. -/
+/-- **The sentence of the compositional fragment.**
+The fragment's sentence is the token list everybody admires someone. -/
 def word : List Token := [everybodyTok, admiresTok, someoneTok]
 
 theorem surfaceTree_valid : IsValidTree Token g surfaceTree := by
@@ -444,7 +607,9 @@ theorem inverseTree_yield : inverseTree.yieldOf = word := rfl
 theorem surfaceTree_depth : surfaceTree.depthOf = 3 := rfl
 theorem inverseTree_depth : inverseTree.depthOf = 3 := rfl
 
-/-- The two parses of the same token string are distinct trees. -/
+/-- **The two parses are distinct.**
+The surface parse and the inverse parse of the token string "everybody admires someone" in the
+seven-rule fragment are different derivation trees. -/
 theorem surface_ne_inverse : surfaceTree ≠ inverseTree := by decide
 
 theorem valid_root_subj (tr : PDerivTree Cat Token) :
@@ -627,10 +792,10 @@ theorem valid_root_s (tr : PDerivTree Cat Token) :
     · simp only [PDerivTree.rootOf] at hroot
       exact absurd hroot (by decide)
 
-/-- **Exact classification** (leaf headline): a tree is a valid
-`S`-rooted tree of this acyclic seven-rule fragment iff it is the
-surface tree or the inverse tree. This classifies structural
-`PDerivTree`s only, not arbitrary rewrite traces or English parses. -/
+/-- **Exact classification of the sentence trees.**
+A derivation tree of the seven-rule fragment is valid and has root S if and only if it is the
+surface parse or the inverse parse of "everybody admires someone". This classifies derivation trees
+only, not arbitrary sequences of rewriting steps or parses of English. -/
 theorem valid_sentence_trees (tr : PDerivTree Cat Token) :
     (IsValidTree Token g tr ∧ tr.rootOf = catS) ↔
       tr = surfaceTree ∨ tr = inverseTree := by
@@ -641,8 +806,9 @@ theorem valid_sentence_trees (tr : PDerivTree Cat Token) :
     · exact ⟨surfaceTree_valid, surfaceTree_root⟩
     · exact ⟨inverseTree_valid, inverseTree_root⟩
 
-/-- Both designated trees occur in the bounded valid-tree set at
-depth 3 (via the `mem_treesUpTo_iff` interface). -/
+/-- **The surface parse is among the valid trees of depth at most 3.**
+The surface parse belongs to the set of valid derivation trees of the seven-rule fragment of depth
+at most 3 with root S and yield "everybody admires someone". -/
 theorem surfaceTree_mem_treesUpTo :
     surfaceTree ∈ treesUpTo Token g 3 catS word := by
   refine (mem_treesUpTo_iff Token g 3 catS word surfaceTree).mpr ?_
@@ -655,9 +821,13 @@ theorem inverseTree_mem_treesUpTo :
   exact ⟨inverseTree_valid, Nat.le_of_eq inverseTree_depth, inverseTree_yield,
     inverseTree_root⟩
 
-/-- The frozen sentence belongs to the grammar's language (via the
-existing grammar-language interface; no CYK implementation and no
-general tree/derivation completeness theorem is claimed). -/
+/-- **The sentence everybody admires someone is generated by the fragment grammar.**
+The fragment has tokens everybody, admires and someone and the rules
+$S \to \mathrm{Subj}\ \mathrm{VP}$, $\mathrm{VP} \to \mathrm{TV}\ \mathrm{Obj}$,
+$S \to \mathrm{SP}\ \mathrm{Obj}$, $\mathrm{SP} \to \mathrm{Subj}\ \mathrm{TV}$, $\mathrm{Subj} \to$
+everybody, $\mathrm{Obj} \to$ someone and $\mathrm{TV} \to$ admires, numbered $0$ to $6$. The
+sentence everybody admires someone belongs to the language of the fragment's grammar, with start
+symbol S. -/
 theorem word_mem_language : word ∈ g.language := by
   rw [ContextFreeGrammar.mem_language_iff]
   have p0 : g.Produces [Symbol.nonterminal catS]

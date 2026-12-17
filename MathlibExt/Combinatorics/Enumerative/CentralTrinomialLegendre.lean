@@ -136,6 +136,23 @@ private lemma bonnet_key_d (n j : ℕ) (hgt : n + 1 < j + 1) :
   rw [w1, w2, w3, w4]
   simp only [mul_zero, zero_mul, add_zero, sub_self]
 
+/-- Over `ℤ`, if `b = a + 1` and `b = k + d`, then `C(a, k) * b = C(b, k) * d`. -/
+private lemma choose_mul_succ_int (a b k d : ℕ) (hb : b = a + 1) (hd : b = k + d) :
+    ((a.choose k : ℕ) : ℤ) * (b : ℤ) = ((b.choose k : ℕ) : ℤ) * (d : ℤ) := by
+  subst hb
+  have h := Nat.choose_mul_succ_eq a k
+  rw [show a + 1 - k = d by omega] at h
+  exact_mod_cast h
+
+/-- Over `ℤ`, if `b = a + 1` and `m = l + 1`, then `C(a, l) * b = C(b, m) * m`. -/
+private lemma succ_mul_choose_int (a b l m : ℕ) (hb : b = a + 1) (hm : m = l + 1) :
+    ((a.choose l : ℕ) : ℤ) * (b : ℤ) = ((b.choose m : ℕ) : ℤ) * (m : ℤ) := by
+  subst hb hm
+  have h : ((a + 1 : ℕ) : ℤ) * ((a.choose l : ℕ) : ℤ)
+      = (((a + 1).choose (l + 1) : ℕ) : ℤ) * ((l + 1 : ℕ) : ℤ) := by
+    exact_mod_cast Nat.add_one_mul_choose_eq a l
+  linear_combination h
+
 /-- Binomial identity for the recurrence, boundary case `j + 1 = n + 1`. -/
 private lemma bonnet_case_c (n j : ℕ) (h : j + 1 = n + 1) :
     ((n + 1 : ℕ) : ℤ) * (((n + 1).choose (j + 1) : ℕ) : ℤ)
@@ -160,22 +177,11 @@ private lemma bonnet_case_c (n j : ℕ) (h : j + 1 = n + 1) :
   rw [z1, z2, o1, o2, eidx1, eidx2]
   simp only [mul_zero, zero_mul, mul_one, one_mul, zero_add, sub_zero]
   have s1 : ((((2 * n + 1).choose (n + 1) : ℕ)) : ℤ) * ((2 * n + 2 : ℕ) : ℤ)
-      = ((((2 * n + 2).choose (n + 1) : ℕ)) : ℤ) * ((n + 1 : ℕ) : ℤ) := by
-    have h := Nat.choose_mul_succ_eq (2 * n + 1) (n + 1)
-    have e1 : 2 * n + 1 + 1 = 2 * n + 2 := by omega
-    rw [e1] at h
-    have e2 : 2 * n + 2 - (n + 1) = n + 1 := by omega
-    rw [e2] at h
-    exact_mod_cast h
+      = ((((2 * n + 2).choose (n + 1) : ℕ)) : ℤ) * ((n + 1 : ℕ) : ℤ) :=
+    choose_mul_succ_int (2 * n + 1) (2 * n + 2) (n + 1) (n + 1) (by omega) (by omega)
   have s2 : ((((2 * n).choose n : ℕ)) : ℤ) * ((2 * n + 1 : ℕ) : ℤ)
-      = ((((2 * n + 1).choose (n + 1) : ℕ)) : ℤ) * ((n + 1 : ℕ) : ℤ) := by
-    have h := Nat.choose_mul_succ_eq (2 * n) n
-    have e1 : 2 * n + 1 - n = n + 1 := by omega
-    rw [e1] at h
-    have s : (2 * n + 1).choose n = (2 * n + 1).choose (n + 1) :=
-      Nat.choose_symm_of_eq_add (by omega : 2 * n + 1 = n + (n + 1))
-    rw [s] at h
-    exact_mod_cast h
+      = ((((2 * n + 1).choose (n + 1) : ℕ)) : ℤ) * ((n + 1 : ℕ) : ℤ) :=
+    succ_mul_choose_int (2 * n) (2 * n + 1) n (n + 1) rfl rfl
   have hkey : ((n + 1 : ℕ) : ℤ) * ((((2 * n + 2).choose (n + 1) : ℕ)) : ℤ)
       = 2 * ((2 * n + 1 : ℕ) : ℤ) * ((((2 * n).choose n : ℕ)) : ℤ) := by
     have hpos : 0 < n + 1 := by omega
@@ -202,31 +208,14 @@ private lemma bonnet_key (n j v : ℕ) (hnav : n = j + 1 + v) :
   have e_nm1 : j + 1 + v - 1 = j + v := by omega
   rw [e_nm1]
   have h1Z : ((((j + 1 + v).choose (j + 1) : ℕ)) : ℤ) * ((j + 1 + v + 1 : ℕ) : ℤ)
-      = ((((j + 1 + v + 1).choose (j + 1) : ℕ)) : ℤ) * ((v + 1 : ℕ) : ℤ) := by
-    have h := Nat.choose_mul_succ_eq (j + 1 + v) (j + 1)
-    have e : j + 1 + v + 1 - (j + 1) = v + 1 := by omega
-    rw [e] at h
-    exact_mod_cast h
+      = ((((j + 1 + v + 1).choose (j + 1) : ℕ)) : ℤ) * ((v + 1 : ℕ) : ℤ) :=
+    choose_mul_succ_int (j + 1 + v) (j + 1 + v + 1) (j + 1) (v + 1) rfl (by omega)
   have h2Z : ((((j + 1 + v) + (j + 1)).choose (j + 1 + v) : ℕ) : ℤ)
         * (((j + 1 + v + 1) + (j + 1) : ℕ) : ℤ)
       = ((((j + 1 + v + 1) + (j + 1)).choose (j + 1 + v + 1) : ℕ) : ℤ)
-        * ((j + 1 + v + 1 : ℕ) : ℤ) := by
-    have h := Nat.choose_mul_succ_eq ((j + 1 + v) + (j + 1)) (j + 1)
-    have eA2 : ((j + 1 + v) + (j + 1)) + 1 = (j + 1 + v + 1) + (j + 1) := by omega
-    rw [eA2] at h
-    have eA2' : (j + 1 + v + 1) + (j + 1) - (j + 1) = j + 1 + v + 1 := by omega
-    rw [eA2'] at h
-    have sA2 : ((j + 1 + v + 1) + (j + 1)).choose (j + 1)
-        = ((j + 1 + v + 1) + (j + 1)).choose (j + 1 + v + 1) :=
-      Nat.choose_symm_of_eq_add
-        (by omega : (j + 1 + v + 1) + (j + 1) = (j + 1) + (j + 1 + v + 1))
-    rw [sA2] at h
-    have sB2 : ((j + 1 + v) + (j + 1)).choose (j + 1)
-        = ((j + 1 + v) + (j + 1)).choose (j + 1 + v) :=
-      Nat.choose_symm_of_eq_add
-        (by omega : (j + 1 + v) + (j + 1) = (j + 1) + (j + 1 + v))
-    rw [sB2] at h
-    exact_mod_cast h
+        * ((j + 1 + v + 1 : ℕ) : ℤ) :=
+    succ_mul_choose_int ((j + 1 + v) + (j + 1)) ((j + 1 + v + 1) + (j + 1))
+      (j + 1 + v) (j + 1 + v + 1) (by omega) rfl
   have h3Z : ((((j + 1 + v).choose (j + 1) : ℕ)) : ℤ) * ((j + 1 : ℕ) : ℤ)
       = ((((j + 1 + v).choose j : ℕ)) : ℤ) * ((v + 1 : ℕ) : ℤ) := by
     have h := Nat.choose_succ_right_eq (j + 1 + v) j
@@ -236,42 +225,18 @@ private lemma bonnet_key (n j v : ℕ) (hnav : n = j + 1 + v) :
   have h4Z : ((((j + 1 + v) + j).choose (j + 1 + v) : ℕ) : ℤ)
         * (((j + 1 + v) + (j + 1) : ℕ) : ℤ)
       = ((((j + 1 + v) + (j + 1)).choose (j + 1 + v) : ℕ) : ℤ)
-        * ((j + 1 : ℕ) : ℤ) := by
-    have h := Nat.choose_mul_succ_eq ((j + 1 + v) + (j + 1) - 1) (j + 1 + v)
-    have eN : (j + 1 + v) + (j + 1) - 1 + 1 = (j + 1 + v) + (j + 1) := by omega
-    rw [eN] at h
-    have eK : (j + 1 + v) + (j + 1) - (j + 1 + v) = j + 1 := by omega
-    rw [eK] at h
-    have eC : (j + 1 + v) + (j + 1) - 1 = (j + 1 + v) + j := by omega
-    rw [eC] at h
-    exact_mod_cast h
+        * ((j + 1 : ℕ) : ℤ) :=
+    choose_mul_succ_int ((j + 1 + v) + j) ((j + 1 + v) + (j + 1)) (j + 1 + v) (j + 1)
+      (by omega) rfl
   have h5Z : ((((j + v).choose (j + 1) : ℕ)) : ℤ) * ((j + 1 + v : ℕ) : ℤ)
-      = ((((j + 1 + v).choose (j + 1) : ℕ)) : ℤ) * ((v : ℕ) : ℤ) := by
-    have h := Nat.choose_mul_succ_eq (j + v) (j + 1)
-    have e5a : j + v + 1 = j + 1 + v := by omega
-    rw [e5a] at h
-    have e5b : j + 1 + v - (j + 1) = v := by omega
-    rw [e5b] at h
-    exact_mod_cast h
+      = ((((j + 1 + v).choose (j + 1) : ℕ)) : ℤ) * ((v : ℕ) : ℤ) :=
+    choose_mul_succ_int (j + v) (j + 1 + v) (j + 1) v (by omega) (by omega)
   have h6Z : ((((j + v) + (j + 1)).choose (j + v) : ℕ) : ℤ)
         * (((j + 1 + v) + (j + 1) : ℕ) : ℤ)
       = ((((j + 1 + v) + (j + 1)).choose (j + 1 + v) : ℕ) : ℤ)
-        * ((j + 1 + v : ℕ) : ℤ) := by
-    have h := Nat.choose_mul_succ_eq ((j + v) + (j + 1)) (j + 1)
-    have eN6 : ((j + v) + (j + 1)) + 1 = (j + 1 + v) + (j + 1) := by omega
-    rw [eN6] at h
-    have eK6 : (j + 1 + v) + (j + 1) - (j + 1) = j + 1 + v := by omega
-    rw [eK6] at h
-    have sD2 : ((j + v) + (j + 1)).choose (j + 1)
-        = ((j + v) + (j + 1)).choose (j + v) :=
-      Nat.choose_symm_of_eq_add (by omega : (j + v) + (j + 1) = (j + 1) + (j + v))
-    rw [sD2] at h
-    have sB2 : ((j + 1 + v) + (j + 1)).choose (j + 1)
-        = ((j + 1 + v) + (j + 1)).choose (j + 1 + v) :=
-      Nat.choose_symm_of_eq_add
-        (by omega : (j + 1 + v) + (j + 1) = (j + 1) + (j + 1 + v))
-    rw [sB2] at h
-    exact_mod_cast h
+        * ((j + 1 + v : ℕ) : ℤ) :=
+    succ_mul_choose_int ((j + v) + (j + 1)) ((j + 1 + v) + (j + 1)) (j + v) (j + 1 + v)
+      (by omega) (by omega)
   have eA : ((v + 1 : ℕ) : ℤ) * ((j + 1 + v + 1 : ℕ) : ℤ)
         * (((((j + 1 + v + 1).choose (j + 1) : ℕ)) : ℤ)
           * ((((j + 1 + v + 1) + (j + 1)).choose (j + 1 + v + 1) : ℕ) : ℤ))

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/ColoredArndtFixedLength.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "45840892c9f373393bfd8e5ac9008a36ab16c421751e0bbd02a70f7a4317872b", "rationale": "Move and prove `coloredArndt_parts_mul` from `WantedExt/Combinatorics/Enumerative/ArndtCompositionsWanted.lean`, preserving its name, statement, and docstring. Reuse the existing pair and singleton identities to formalize Theorem 19 of Journal of Integer Sequences 28 (2025), Article 25.3.6. Also: Use the public fixed-length recurrence from `ColoredArndt.lean` with an ordinary import instead of depending on its private helpers; keep the statement and docstring unchanged."}
-  ]
-}

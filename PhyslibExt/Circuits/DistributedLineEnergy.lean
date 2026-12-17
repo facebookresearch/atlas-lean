@@ -228,7 +228,7 @@ private theorem continuousOn_fderivApply (U : Set (ℝ × ℝ)) (f : ℝ → ℝ
 
 /-- Space slices of a `C¹` field are continuous on segments in `U`. -/
 private theorem continuousOn_spaceSlice_of_mem (U : Set (ℝ × ℝ)) (f : ℝ → ℝ → ℝ)
-    (ℓ s : ℝ) (_hU : IsOpen U) (hf : ContDiffOn ℝ 1 (Function.uncurry f) U)
+    (ℓ s : ℝ) (hf : ContDiffOn ℝ 1 (Function.uncurry f) U)
     (hmem : ∀ x ∈ Set.Icc 0 ℓ, (x, s) ∈ U) :
     ContinuousOn (fun x => f x s) (Set.Icc 0 ℓ) := by
   have hC : ContinuousOn (Function.uncurry f) U := hf.continuousOn
@@ -239,7 +239,7 @@ private theorem continuousOn_spaceSlice_of_mem (U : Set (ℝ × ℝ)) (f : ℝ �
 
 /-- Time slices of a `C¹` field are continuous on segments in `U`. -/
 private theorem continuousOn_timeSlice_of_mem (U : Set (ℝ × ℝ)) (f : ℝ → ℝ → ℝ)
-    (t₀ t₁ c : ℝ) (_hU : IsOpen U) (hf : ContDiffOn ℝ 1 (Function.uncurry f) U)
+    (t₀ t₁ c : ℝ) (hf : ContDiffOn ℝ 1 (Function.uncurry f) U)
     (hmem : ∀ s ∈ Set.Icc t₀ t₁, (c, s) ∈ U) :
     ContinuousOn (fun s => f c s) (Set.Icc t₀ t₁) := by
   have hC : ContinuousOn (Function.uncurry f) U := hf.continuousOn
@@ -262,12 +262,12 @@ private theorem continuousOn_fderivSpaceSlice (U : Set (ℝ × ℝ)) (f : ℝ �
 
 /-- Space slices of the dissipation density are continuous on segments in `U`. -/
 private theorem continuousOn_dissSpaceSlice (R G ℓ s : ℝ) (U : Set (ℝ × ℝ))
-    (v i : ℝ → ℝ → ℝ) (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
+    (v i : ℝ → ℝ → ℝ) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
     (hi : ContDiffOn ℝ 1 (Function.uncurry i) U)
     (hmem : ∀ x ∈ Set.Icc 0 ℓ, (x, s) ∈ U) :
     ContinuousOn (fun x => dissipationDensity R G v i x s) (Set.Icc 0 ℓ) := by
-  have hvS := continuousOn_spaceSlice_of_mem U v ℓ s hU hv hmem
-  have hiS := continuousOn_spaceSlice_of_mem U i ℓ s hU hi hmem
+  have hvS := continuousOn_spaceSlice_of_mem U v ℓ s hv hmem
+  have hiS := continuousOn_spaceSlice_of_mem U i ℓ s hi hmem
   have hi2 := hiS.pow 2
   have hv2 := hvS.pow 2
   have h1 := hi2.const_mul R
@@ -276,12 +276,12 @@ private theorem continuousOn_dissSpaceSlice (R G ℓ s : ℝ) (U : Set (ℝ × �
 
 /-- Space slices of the energy density are continuous on segments in `U`. -/
 private theorem continuousOn_energySpaceSlice (L C ℓ s : ℝ) (U : Set (ℝ × ℝ))
-    (v i : ℝ → ℝ → ℝ) (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
+    (v i : ℝ → ℝ → ℝ) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
     (hi : ContDiffOn ℝ 1 (Function.uncurry i) U)
     (hmem : ∀ x ∈ Set.Icc 0 ℓ, (x, s) ∈ U) :
     ContinuousOn (fun x => energyDensity L C v i x s) (Set.Icc 0 ℓ) := by
-  have hvS := continuousOn_spaceSlice_of_mem U v ℓ s hU hv hmem
-  have hiS := continuousOn_spaceSlice_of_mem U i ℓ s hU hi hmem
+  have hvS := continuousOn_spaceSlice_of_mem U v ℓ s hv hmem
+  have hiS := continuousOn_spaceSlice_of_mem U i ℓ s hi hmem
   have hv2 := hvS.pow 2
   have hi2 := hiS.pow 2
   have hCv := hv2.const_mul C
@@ -326,123 +326,59 @@ private theorem hasDerivAt_dissSlice (R G : ℝ) (U : Set (ℝ × ℝ)) (v i : �
   simp only [← pow_two] at h
   exact h
 
+/-- Differentiation under the integral sign over `[0, ℓ]` with `0 < ℓ`. Let `U` be open and
+contain the segment `[0, ℓ] × {s₀}`, let `(x, s) ↦ F x s` be `C¹` on `U`, and let `F' x` be
+the derivative of `s ↦ F x s` at `s₀` for every `x ∈ [0, ℓ]`. Then `s ↦ ∫₀^ℓ F x s` has
+derivative `∫₀^ℓ F' x` at `s₀`. -/
+private theorem hasDerivAt_intervalIntegral_of_contDiffOn (U : Set (ℝ × ℝ)) (ℓ s₀ : ℝ)
+    {F : ℝ → ℝ → ℝ} {F' : ℝ → ℝ} (hU : IsOpen U) (hℓ : 0 < ℓ)
+    (hseg : Set.Icc 0 ℓ ×ˢ {s₀} ⊆ U) (hF : ContDiffOn ℝ 1 (Function.uncurry F) U)
+    (hderiv : ∀ x ∈ Set.Icc 0 ℓ, HasDerivAt (fun s => F x s) (F' x) s₀) :
+    HasDerivAt (fun s => ∫ x in (0 : ℝ)..ℓ, F x s) (∫ x in (0 : ℝ)..ℓ, F' x) s₀ := by
+  obtain ⟨ε, hε, hslab⟩ := exists_ball_slab U ℓ s₀ hU hseg
+  have hFswap : ContDiffOn ℝ 1 (Function.uncurry fun s x => F x s)
+      (Metric.ball s₀ ε ×ˢ Set.uIcc 0 ℓ) := by
+    rw [Set.uIcc_of_le hℓ.le]
+    exact hF.comp (contDiff_snd.prodMk contDiff_fst).contDiffOn
+      fun p hp => hslab (Set.mk_mem_prod hp.2 hp.1)
+  have hFD := intervalIntegral.hasFDerivAt_integral_of_contDiffOn
+    (μ := MeasureTheory.volume) (Metric.ball_mem_nhds s₀ hε) hFswap
+  have hmem : ∀ x ∈ Set.Icc (0 : ℝ) ℓ, (x, s₀) ∈ U := fun x hx =>
+    hseg (Set.mk_mem_prod hx (Set.mem_singleton s₀))
+  have hslice : ∀ x ∈ Set.Icc (0 : ℝ) ℓ, fderiv ℝ (fun s => F x s) s₀ =
+      (fderiv ℝ (Function.uncurry F) (x, s₀)).comp (ContinuousLinearMap.inr ℝ ℝ ℝ) := by
+    intro x hx
+    have hdiff : DifferentiableAt ℝ (Function.uncurry F) (x, s₀) :=
+      (hF.contDiffAt (hU.mem_nhds (hmem x hx))).differentiableAt one_ne_zero
+    exact (hdiff.hasFDerivAt.comp s₀ (hasFDerivAt_prodMk_right x s₀)).fderiv
+  have hcont : ContinuousOn (fun x => fderiv ℝ (fun s => F x s) s₀) (Set.uIcc 0 ℓ) := by
+    rw [Set.uIcc_of_le hℓ.le]
+    have hcurve : ContinuousOn (fun x : ℝ => (x, s₀)) (Set.Icc 0 ℓ) :=
+      (continuous_id'.prodMk continuous_const).continuousOn
+    refine ContinuousOn.congr ?_ hslice
+    exact ((hF.continuousOn_fderiv_of_isOpen hU le_rfl).comp hcurve hmem).clm_comp
+      continuousOn_const
+  refine (hFD.hasDerivAt.congr_deriv
+    (ContinuousLinearMap.intervalIntegral_apply hcont.intervalIntegrable 1)).congr_deriv ?_
+  refine intervalIntegral.integral_congr fun x hx => ?_
+  rw [Set.uIcc_of_le hℓ.le] at hx
+  rw [fderiv_apply_one_eq_deriv, (hderiv x hx).deriv]
+
 /-- The dissipation integral over `[0, ℓ]` is continuous in time on `[t₀, t₁]`. -/
 private theorem continuousOn_dissIntegral (R G ℓ t₀ t₁ : ℝ) (U : Set (ℝ × ℝ))
     (v i : ℝ → ℝ → ℝ) (hU : IsOpen U) (hv : ContDiffOn ℝ 1 (Function.uncurry v) U)
-    (hi : ContDiffOn ℝ 1 (Function.uncurry i) U) (hℓ : 0 < ℓ) (_ht : t₀ ≤ t₁)
+    (hi : ContDiffOn ℝ 1 (Function.uncurry i) U) (hℓ : 0 < ℓ)
     (hrect : Set.Icc 0 ℓ ×ˢ Set.Icc t₀ t₁ ⊆ U) :
     ContinuousOn (fun s => ∫ x in (0 : ℝ)..ℓ, dissipationDensity R G v i x s)
       (Set.Icc t₀ t₁) := by
   apply continuousOn_of_forall_continuousAt
   intro s₀ hs₀
-  have hseg : Set.Icc 0 ℓ ×ˢ {s₀} ⊆ U := segment_subset_of_rect ℓ t₀ t₁ s₀ U hs₀ hrect
-  obtain ⟨ε, hε, hslab⟩ := exists_ball_slab U ℓ s₀ hU hseg
-  have hδ : (0 : ℝ) < ε / 2 := by linarith
-  have hsub2 : Metric.ball s₀ (ε / 2) ⊆ Metric.ball s₀ ε :=
-    Metric.ball_subset_ball (by linarith)
-  have hmem_of : ∀ s ∈ Metric.ball s₀ (ε / 2), ∀ x ∈ Set.Icc (0 : ℝ) ℓ, (x, s) ∈ U := by
-    intro s hs x hx
-    exact hslab (Set.mk_mem_prod hx (hsub2 hs))
-  have hFcont : ContinuousOn (fun p : ℝ × ℝ =>
-      2 * R * ((Function.uncurry i) p) * (fderiv ℝ (Function.uncurry i) p (0, 1)) +
-        2 * G * ((Function.uncurry v) p) * (fderiv ℝ (Function.uncurry v) p (0, 1))) U := by
-    have hiC : ContinuousOn (Function.uncurry i) U := hi.continuousOn
-    have hvC : ContinuousOn (Function.uncurry v) U := hv.continuousOn
-    have hitC : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ (Function.uncurry i) p (0, 1)) U :=
-      continuousOn_fderivApply U i (0, 1) hU hi
-    have hvtC : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ (Function.uncurry v) p (0, 1)) U :=
-      continuousOn_fderivApply U v (0, 1) hU hv
-    have e1 : ContinuousOn (fun p : ℝ × ℝ => 2 * R * (Function.uncurry i) p *
-        (fderiv ℝ (Function.uncurry i) p (0, 1))) U :=
-      (hiC.const_mul (2 * R)).mul hitC
-    have e2 : ContinuousOn (fun p : ℝ × ℝ => 2 * G * (Function.uncurry v) p *
-        (fderiv ℝ (Function.uncurry v) p (0, 1))) U :=
-      (hvC.const_mul (2 * G)).mul hvtC
-    exact e1.add e2
-  have hKcomp : IsCompact (Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall s₀ (ε / 2)) :=
-    isCompact_Icc.prod (isCompact_closedBall _ _)
-  have hKU : Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall s₀ (ε / 2) ⊆ U := by
-    rintro ⟨x, s⟩ ⟨hx, hs⟩
-    apply hslab
-    refine Set.mk_mem_prod hx ?_
-    rw [Metric.mem_ball]
-    calc dist s s₀ ≤ ε / 2 := Metric.mem_closedBall.mp hs
-      _ < ε := by linarith
-  have hFcontK : ContinuousOn (fun p : ℝ × ℝ =>
-      2 * R * ((Function.uncurry i) p) * (fderiv ℝ (Function.uncurry i) p (0, 1)) +
-        2 * G * ((Function.uncurry v) p) * (fderiv ℝ (Function.uncurry v) p (0, 1)))
-      (Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall s₀ (ε / 2)) :=
-    hFcont.mono hKU
-  obtain ⟨M, hM⟩ := exists_norm_bound_of_continuousOn_compact hKcomp hFcontK
-  have hF : ∀ s ∈ Metric.ball s₀ (ε / 2),
-      MeasureTheory.AEStronglyMeasurable (fun x => dissipationDensity R G v i x s)
-        (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) := by
-    intro s hs
-    have hsub : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact Set.Ioc_subset_Icc_self
-    have hmeas : MeasurableSet (Set.uIoc (0 : ℝ) ℓ) := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact measurableSet_Ioc
-    exact ((continuousOn_dissSpaceSlice R G ℓ s U v i hU hv hi
-      (hmem_of s hs)).mono hsub).aestronglyMeasurable hmeas
-  have hF' : MeasureTheory.AEStronglyMeasurable
-      (fun x => 2 * R * (i x s₀) * (fderiv ℝ (Function.uncurry i) (x, s₀) (0, 1)) +
-        2 * G * (v x s₀) * (fderiv ℝ (Function.uncurry v) (x, s₀) (0, 1)))
-      (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) := by
-    have hsub : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact Set.Ioc_subset_Icc_self
-    have hmeas : MeasurableSet (Set.uIoc (0 : ℝ) ℓ) := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact measurableSet_Ioc
-    have hmaps : Set.MapsTo (fun x : ℝ => (x, s₀)) (Set.Icc 0 ℓ) U := fun x hx =>
-      hseg (Set.mk_mem_prod hx (by simp : s₀ ∈ ({s₀} : Set ℝ)))
-    have hcurve : ContinuousOn (fun x : ℝ => (x, s₀)) (Set.Icc 0 ℓ) :=
-      (continuous_id'.prodMk continuous_const).continuousOn
-    have hc : ContinuousOn (fun x => 2 * R * (i x s₀) *
-        (fderiv ℝ (Function.uncurry i) (x, s₀) (0, 1)) +
-        2 * G * (v x s₀) * (fderiv ℝ (Function.uncurry v) (x, s₀) (0, 1)))
-        (Set.Icc 0 ℓ) :=
-      hFcont.comp hcurve hmaps
-    exact (hc.mono hsub).aestronglyMeasurable hmeas
-  have hs_mem : Metric.ball s₀ (ε / 2) ∈ nhds s₀ := Metric.ball_mem_nhds s₀ hδ
-  have hF_meas : ∀ᶠ s in nhds s₀,
-      MeasureTheory.AEStronglyMeasurable (fun x => dissipationDensity R G v i x s)
-        (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) :=
-    Filter.eventually_of_mem hs_mem hF
-  have hF_int : IntervalIntegrable (fun x => dissipationDensity R G v i x s₀)
-      MeasureTheory.volume 0 ℓ := by
-    have hmem_s₀ : ∀ x ∈ Set.Icc (0 : ℝ) ℓ, (x, s₀) ∈ U := fun x hx =>
-      hseg (Set.mk_mem_prod hx (by simp : s₀ ∈ ({s₀} : Set ℝ)))
-    have h := continuousOn_dissSpaceSlice R G ℓ s₀ U v i hU hv hi hmem_s₀
-    rw [← Set.uIcc_of_le hℓ.le] at h
-    exact h.intervalIntegrable
-  have hsubI : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-    rw [Set.uIoc_of_le hℓ.le]
-    exact Set.Ioc_subset_Icc_self
-  have hle : ∀ᵐ x ∂MeasureTheory.volume, x ∈ Set.uIoc 0 ℓ →
-      ∀ s ∈ Metric.ball s₀ (ε / 2),
-      ‖2 * R * (i x s) * (fderiv ℝ (Function.uncurry i) (x, s) (0, 1)) +
-        2 * G * (v x s) * (fderiv ℝ (Function.uncurry v) (x, s) (0, 1))‖ ≤ M := by
-    filter_upwards [Filter.Eventually.of_forall (fun x hx => hsubI hx)] with x hxIcc
-    intro hx s hs
-    exact hM (x, s) (Set.mk_mem_prod (hxIcc hx) (Metric.ball_subset_closedBall hs))
-  have hbound : IntervalIntegrable (fun _ : ℝ => M) MeasureTheory.volume 0 ℓ :=
-    continuous_const.intervalIntegrable 0 ℓ
-  have hdiff : ∀ᵐ x ∂MeasureTheory.volume, x ∈ Set.uIoc 0 ℓ →
-      ∀ s ∈ Metric.ball s₀ (ε / 2),
-      HasDerivAt (fun s' => dissipationDensity R G v i x s')
-        (2 * R * (i x s) * (fderiv ℝ (Function.uncurry i) (x, s) (0, 1)) +
-          2 * G * (v x s) * (fderiv ℝ (Function.uncurry v) (x, s) (0, 1))) s := by
-    filter_upwards [Filter.Eventually.of_forall (fun x hx => hsubI hx)] with x hxIcc
-    intro hx s hs
-    exact hasDerivAt_dissSlice R G U v i hU hv hi x s (hmem_of s hs x (hxIcc hx))
-  have hpar : HasDerivAt (fun s => ∫ x in (0 : ℝ)..ℓ, dissipationDensity R G v i x s)
-      (∫ x in (0 : ℝ)..ℓ, 2 * R * (i x s₀) * (fderiv ℝ (Function.uncurry i) (x, s₀) (0, 1)) +
-        2 * G * (v x s₀) * (fderiv ℝ (Function.uncurry v) (x, s₀) (0, 1))) s₀ :=
-    (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-      hs_mem hF_meas hF_int hF' hle hbound hdiff).2
+  have hseg := segment_subset_of_rect ℓ t₀ t₁ s₀ U hs₀ hrect
+  have hdissC : ContDiffOn ℝ 1 (Function.uncurry (dissipationDensity R G v i)) U :=
+    (contDiffOn_const.mul (hi.pow 2)).add (contDiffOn_const.mul (hv.pow 2))
+  have hpar := hasDerivAt_intervalIntegral_of_contDiffOn U ℓ s₀ hU hℓ hseg hdissC
+    fun x hx => hasDerivAt_dissSlice R G U v i hU hv hi x s₀
+      (hseg (Set.mk_mem_prod hx (Set.mem_singleton s₀)))
   exact hpar.continuousAt
 
 /-- **Local energy identity**: for `C¹` fields solving the telegrapher equations on an open set
@@ -544,131 +480,17 @@ lemma hasDerivAt_lineEnergy (R L G C ℓ t : ℝ) (U : Set (ℝ × ℝ)) (v i : 
     HasDerivAt (fun s => lineEnergy L C ℓ v i s)
       (powerFlux v i 0 t - powerFlux v i ℓ t -
         ∫ x in (0 : ℝ)..ℓ, dissipationDensity R G v i x t) t := by
-  obtain ⟨ε, hε, hslab⟩ := exists_ball_slab U ℓ t hU hseg
-  have hδ : (0 : ℝ) < ε / 2 := by linarith
-  have hsub2 : Metric.ball t (ε / 2) ⊆ Metric.ball t ε :=
-    Metric.ball_subset_ball (by linarith)
-  have hmem_of : ∀ s ∈ Metric.ball t (ε / 2), ∀ x ∈ Set.Icc (0 : ℝ) ℓ, (x, s) ∈ U := by
-    intro s hs x hx
-    exact hslab (Set.mk_mem_prod hx (hsub2 hs))
   have hmem_t : ∀ x ∈ Set.Icc (0 : ℝ) ℓ, (x, t) ∈ U := fun x hx =>
     hseg (Set.mk_mem_prod hx (by simp : t ∈ ({t} : Set ℝ)))
-  have hFcont : ContinuousOn (fun p : ℝ × ℝ =>
-      -((fderiv ℝ (Function.uncurry v) p (1, 0)) * (Function.uncurry i) p +
-        (Function.uncurry v) p * (fderiv ℝ (Function.uncurry i) p (1, 0))) -
-      dissipationDensity R G v i p.1 p.2) U := by
-    have hiC : ContinuousOn (Function.uncurry i) U := hi.continuousOn
-    have hvC : ContinuousOn (Function.uncurry v) U := hv.continuousOn
-    have hvxC : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ (Function.uncurry v) p (1, 0)) U :=
-      continuousOn_fderivApply U v (1, 0) hU hv
-    have hixC : ContinuousOn (fun p : ℝ × ℝ => fderiv ℝ (Function.uncurry i) p (1, 0)) U :=
-      continuousOn_fderivApply U i (1, 0) hU hi
-    have h1 : ContinuousOn (fun p : ℝ × ℝ =>
-        (fderiv ℝ (Function.uncurry v) p (1, 0)) * (Function.uncurry i) p) U :=
-      hvxC.mul hiC
-    have h2 : ContinuousOn (fun p : ℝ × ℝ =>
-        (Function.uncurry v) p * (fderiv ℝ (Function.uncurry i) p (1, 0))) U :=
-      hvC.mul hixC
-    have hG : ContinuousOn (fun p : ℝ × ℝ =>
-        (fderiv ℝ (Function.uncurry v) p (1, 0)) * (Function.uncurry i) p +
-        (Function.uncurry v) p * (fderiv ℝ (Function.uncurry i) p (1, 0))) U :=
-      h1.add h2
-    have hdiss : ContinuousOn (fun p : ℝ × ℝ => dissipationDensity R G v i p.1 p.2) U := by
-      have hi2 : ContinuousOn (fun p : ℝ × ℝ => ((Function.uncurry i) p) ^ 2) U :=
-        hiC.pow 2
-      have hv2 : ContinuousOn (fun p : ℝ × ℝ => ((Function.uncurry v) p) ^ 2) U :=
-        hvC.pow 2
-      have hRi : ContinuousOn (fun p : ℝ × ℝ => R * ((Function.uncurry i) p) ^ 2) U :=
-        hi2.const_mul R
-      have hGv : ContinuousOn (fun p : ℝ × ℝ => G * ((Function.uncurry v) p) ^ 2) U :=
-        hv2.const_mul G
-      exact hRi.add hGv
-    exact hG.neg.sub hdiss
-  have hKcomp : IsCompact (Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall t (ε / 2)) :=
-    isCompact_Icc.prod (isCompact_closedBall _ _)
-  have hKU : Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall t (ε / 2) ⊆ U := by
-    rintro ⟨x, s⟩ ⟨hx, hs⟩
-    apply hslab
-    refine Set.mk_mem_prod hx ?_
-    rw [Metric.mem_ball]
-    calc dist s t ≤ ε / 2 := Metric.mem_closedBall.mp hs
-      _ < ε := by linarith
-  have hFcontK : ContinuousOn (fun p : ℝ × ℝ =>
-      -((fderiv ℝ (Function.uncurry v) p (1, 0)) * (Function.uncurry i) p +
-        (Function.uncurry v) p * (fderiv ℝ (Function.uncurry i) p (1, 0))) -
-      dissipationDensity R G v i p.1 p.2)
-      (Set.Icc (0 : ℝ) ℓ ×ˢ Metric.closedBall t (ε / 2)) :=
-    hFcont.mono hKU
-  obtain ⟨M, hM⟩ := exists_norm_bound_of_continuousOn_compact hKcomp hFcontK
-  have hF : ∀ s ∈ Metric.ball t (ε / 2),
-      MeasureTheory.AEStronglyMeasurable (fun x => energyDensity L C v i x s)
-        (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) := by
-    intro s hs
-    have hsub : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact Set.Ioc_subset_Icc_self
-    have hmeas : MeasurableSet (Set.uIoc (0 : ℝ) ℓ) := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact measurableSet_Ioc
-    exact ((continuousOn_energySpaceSlice L C ℓ s U v i hU hv hi
-      (hmem_of s hs)).mono hsub).aestronglyMeasurable hmeas
-  have hF' : MeasureTheory.AEStronglyMeasurable
-      (fun x => -((fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
-        v x t * (fderiv ℝ (Function.uncurry i) (x, t) (1, 0))) -
-        dissipationDensity R G v i x t)
-      (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) := by
-    have hsub : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact Set.Ioc_subset_Icc_self
-    have hmeas : MeasurableSet (Set.uIoc (0 : ℝ) ℓ) := by
-      rw [Set.uIoc_of_le hℓ.le]
-      exact measurableSet_Ioc
-    have hmaps : Set.MapsTo (fun x : ℝ => (x, t)) (Set.Icc 0 ℓ) U := fun x hx => hmem_t x hx
-    have hcurve : ContinuousOn (fun x : ℝ => (x, t)) (Set.Icc 0 ℓ) :=
-      (continuous_id'.prodMk continuous_const).continuousOn
-    have hc : ContinuousOn (fun x => -((fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
-        v x t * (fderiv ℝ (Function.uncurry i) (x, t) (1, 0))) -
-        dissipationDensity R G v i x t) (Set.Icc 0 ℓ) :=
-      hFcont.comp hcurve hmaps
-    exact (hc.mono hsub).aestronglyMeasurable hmeas
-  have hs_mem : Metric.ball t (ε / 2) ∈ nhds t := Metric.ball_mem_nhds t hδ
-  have hF_meas : ∀ᶠ s in nhds t,
-      MeasureTheory.AEStronglyMeasurable (fun x => energyDensity L C v i x s)
-        (MeasureTheory.volume.restrict (Set.uIoc 0 ℓ)) :=
-    Filter.eventually_of_mem hs_mem hF
-  have hF_int : IntervalIntegrable (fun x => energyDensity L C v i x t)
-      MeasureTheory.volume 0 ℓ := by
-    have h := continuousOn_energySpaceSlice L C ℓ t U v i hU hv hi hmem_t
-    rw [← Set.uIcc_of_le hℓ.le] at h
-    exact h.intervalIntegrable
-  have hsubI : Set.uIoc (0 : ℝ) ℓ ⊆ Set.Icc 0 ℓ := by
-    rw [Set.uIoc_of_le hℓ.le]
-    exact Set.Ioc_subset_Icc_self
-  have hle : ∀ᵐ x ∂MeasureTheory.volume, x ∈ Set.uIoc 0 ℓ →
-      ∀ s ∈ Metric.ball t (ε / 2),
-      ‖-((fderiv ℝ (Function.uncurry v) (x, s) (1, 0)) * i x s +
-        v x s * (fderiv ℝ (Function.uncurry i) (x, s) (1, 0))) -
-        dissipationDensity R G v i x s‖ ≤ M := by
-    filter_upwards [Filter.Eventually.of_forall (fun x hx => hsubI hx)] with x hxIcc
-    intro hx s hs
-    exact hM (x, s) (Set.mk_mem_prod (hxIcc hx) (Metric.ball_subset_closedBall hs))
-  have hbound : IntervalIntegrable (fun _ : ℝ => M) MeasureTheory.volume 0 ℓ :=
-    continuous_const.intervalIntegrable 0 ℓ
-  have hdiff : ∀ᵐ x ∂MeasureTheory.volume, x ∈ Set.uIoc 0 ℓ →
-      ∀ s ∈ Metric.ball t (ε / 2),
-      HasDerivAt (fun s' => energyDensity L C v i x s')
-        (-((fderiv ℝ (Function.uncurry v) (x, s) (1, 0)) * i x s +
-          v x s * (fderiv ℝ (Function.uncurry i) (x, s) (1, 0))) -
-          dissipationDensity R G v i x s) s := by
-    filter_upwards [Filter.Eventually.of_forall (fun x hx => hsubI hx)] with x hxIcc
-    intro hx s hs
-    exact hasDerivAt_energySlice R L G C U v i hU hv hi htel x s (hmem_of s hs x (hxIcc hx))
+  have henergyC : ContDiffOn ℝ 1 (Function.uncurry (energyDensity L C v i)) U :=
+    ((contDiffOn_const.mul (hv.pow 2)).div_const 2).add
+      ((contDiffOn_const.mul (hi.pow 2)).div_const 2)
   have hpar : HasDerivAt (fun s => ∫ x in (0 : ℝ)..ℓ, energyDensity L C v i x s)
       (∫ x in (0 : ℝ)..ℓ, -((fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
         v x t * (fderiv ℝ (Function.uncurry i) (x, t) (1, 0))) -
         dissipationDensity R G v i x t) t :=
-    (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-      hs_mem hF_meas hF_int hF' hle hbound hdiff).2
+    hasDerivAt_intervalIntegral_of_contDiffOn U ℓ t hU hℓ hseg henergyC
+      fun x hx => hasDerivAt_energySlice R L G C U v i hU hv hi htel x t (hmem_t x hx)
   have hGderiv : ∀ x ∈ Set.uIcc (0 : ℝ) ℓ, HasDerivAt (fun y => powerFlux v i y t)
       ((fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
         v x t * (fderiv ℝ (Function.uncurry i) (x, t) (1, 0))) x := by
@@ -692,8 +514,8 @@ lemma hasDerivAt_lineEnergy (R L G C ℓ t : ℝ) (U : Set (ℝ × ℝ)) (v i : 
     rw [Set.uIcc_of_le hℓ.le]
     have hvxS := continuousOn_fderivSpaceSlice U v ℓ t (1, 0) hU hv hmem_t
     have hixS := continuousOn_fderivSpaceSlice U i ℓ t (1, 0) hU hi hmem_t
-    have hvS := continuousOn_spaceSlice_of_mem U v ℓ t hU hv hmem_t
-    have hiS := continuousOn_spaceSlice_of_mem U i ℓ t hU hi hmem_t
+    have hvS := continuousOn_spaceSlice_of_mem U v ℓ t hv hmem_t
+    have hiS := continuousOn_spaceSlice_of_mem U i ℓ t hi hmem_t
     exact (hvxS.mul hiS).add (hvS.mul hixS)
   have hGint : IntervalIntegrable (fun x => (fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
       v x t * (fderiv ℝ (Function.uncurry i) (x, t) (1, 0))) MeasureTheory.volume 0 ℓ :=
@@ -704,7 +526,7 @@ lemma hasDerivAt_lineEnergy (R L G C ℓ t : ℝ) (U : Set (ℝ × ℝ)) (v i : 
     intervalIntegral.integral_eq_sub_of_hasDerivAt hGderiv hGint
   have hdiss_int : IntervalIntegrable (fun x => dissipationDensity R G v i x t)
       MeasureTheory.volume 0 ℓ := by
-    have h := continuousOn_dissSpaceSlice R G ℓ t U v i hU hv hi hmem_t
+    have h := continuousOn_dissSpaceSlice R G ℓ t U v i hv hi hmem_t
     rw [← Set.uIcc_of_le hℓ.le] at h
     exact h.intervalIntegrable
   have hval : (∫ x in (0 : ℝ)..ℓ, -((fderiv ℝ (Function.uncurry v) (x, t) (1, 0)) * i x t +
@@ -752,14 +574,14 @@ lemma lineEnergy_sub_eq_integral_endpointFlux_sub_dissipation (R L G C ℓ t₀ 
       hrect (Set.mk_mem_prod (Set.mem_Icc.mpr ⟨le_refl 0, hℓ.le⟩) hs)
     have hℓmem : ∀ s ∈ Set.Icc t₀ t₁, (ℓ, s) ∈ U := fun s hs =>
       hrect (Set.mk_mem_prod (Set.mem_Icc.mpr ⟨hℓ.le, le_refl ℓ⟩) hs)
-    have hv0 := continuousOn_timeSlice_of_mem U v t₀ t₁ 0 hU hv h0mem
-    have hi0 := continuousOn_timeSlice_of_mem U i t₀ t₁ 0 hU hi h0mem
-    have hvℓ := continuousOn_timeSlice_of_mem U v t₀ t₁ ℓ hU hv hℓmem
-    have hiℓ := continuousOn_timeSlice_of_mem U i t₀ t₁ ℓ hU hi hℓmem
+    have hv0 := continuousOn_timeSlice_of_mem U v t₀ t₁ 0 hv h0mem
+    have hi0 := continuousOn_timeSlice_of_mem U i t₀ t₁ 0 hi h0mem
+    have hvℓ := continuousOn_timeSlice_of_mem U v t₀ t₁ ℓ hv hℓmem
+    have hiℓ := continuousOn_timeSlice_of_mem U i t₀ t₁ ℓ hi hℓmem
     exact (hv0.mul hi0).sub (hvℓ.mul hiℓ)
   have hBcont : ContinuousOn (fun s => ∫ x in (0 : ℝ)..ℓ, dissipationDensity R G v i x s)
       (Set.Icc t₀ t₁) :=
-    continuousOn_dissIntegral R G ℓ t₀ t₁ U v i hU hv hi hℓ ht hrect
+    continuousOn_dissIntegral R G ℓ t₀ t₁ U v i hU hv hi hℓ hrect
   have hDcont : ContinuousOn (fun s => powerFlux v i 0 s - powerFlux v i ℓ s -
       ∫ x in (0 : ℝ)..ℓ, dissipationDensity R G v i x s) (Set.Icc t₀ t₁) :=
     hAcont.sub hBcont

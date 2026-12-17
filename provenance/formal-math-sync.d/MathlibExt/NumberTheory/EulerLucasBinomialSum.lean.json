@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/EulerLucasBinomialSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ab38c53aa6e77ad2b4edb28380d0b579b79dbd90aa3a95d783b59bb5764ca9e0", "rationale": "Move the proved Euler–Lucas binomial sum and its Euler secant number definition from WantedExt/NumberTheory/FiniteSumsFibLucasWanted.lean, preserving their names, docstrings, definition body and theorem statement. The moved docstrings keep ATLAS-side text whose Formal-Math backport is pending. Also: Prove Theorem 5 and Corollaries 6 and 7 with the existing names, statements, and docstrings. The moved docstrings keep ATLAS-side text from WantedExt/NumberTheory/FiniteSumsFibLucasWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove Corollary 9 at the original name, statement and docstring. Also: Prove Corollary 8 by specializing the Euler–Lucas expansion, and document its published source."}
-  ]
-}

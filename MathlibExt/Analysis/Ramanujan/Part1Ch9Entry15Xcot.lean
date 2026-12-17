@@ -45,13 +45,7 @@ private lemma xcot_pow_integrable (k : ℕ) (a b : ℝ) (ha0 : 0 < a) (ha : a < 
     intro u hu
     simp only [Set.mem_Ioo] at hu
     exact ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hu.1 hu.2)
-  apply hcont.mono
-  intro u hu
-  rw [Set.mem_uIcc] at hu
-  simp only [Set.mem_Ioo]
-  rcases hu with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · constructor <;> linarith
-  · constructor <;> linarith
+  exact hcont.mono (Set.ordConnected_Ioo.uIcc_subset ⟨ha0, ha⟩ ⟨hb0, hb⟩)
 
 -- Helper: binomial expansion of `(π - t) ^ n` with the exact coefficient shape
 -- used in the entry.
@@ -63,6 +57,16 @@ private lemma xcot_binom (n : ℕ) (t : ℝ) : (Real.pi - t) ^ n =
   rw [h]
   apply Finset.sum_congr rfl
   intro j _
+  ring
+
+/-- Multiplying the binomial expansion of `(π - s) ^ n` by any real `c`:
+`(π - s) ^ n * c = ∑_{k=0}^{n} (-1)^k * C(n, k) * π^(n - k) * (s ^ k * c)`. -/
+private lemma xcot_binom_mul (n : ℕ) (s c : ℝ) : (Real.pi - s) ^ n * c =
+    ∑ k ∈ range (n + 1), ((-1 : ℝ) ^ k * (n.choose k : ℝ) * Real.pi ^ (n - k)) *
+      (s ^ k * c) := by
+  rw [xcot_binom n s, Finset.sum_mul]
+  apply Finset.sum_congr rfl
+  intro k _
   ring
 
 -- Helper: a binomial-weighted sum of power integrals is the integral of the
@@ -108,10 +112,7 @@ private lemma xcot_A_int (n : ℕ) (a b : ℝ) (ha0 : 0 < a) (ha : a < Real.pi)
           (u ^ k * (Real.cos u / Real.sin u))) := by
     funext u
     rw [Finset.sum_apply]
-    rw [xcot_binom n u, Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro k _
-    ring
+    exact xcot_binom_mul n u (Real.cos u / Real.sin u)
   rw [hfun]
   exact IntervalIntegrable.sum (range (n + 1)) (fun k _ => by
     apply IntervalIntegrable.const_mul
@@ -129,10 +130,7 @@ private lemma xcot_B_int (n : ℕ) (a b : ℝ) (ha0 : 0 < a) (ha : a < Real.pi)
           ((2 * u) ^ k * (Real.cos u / Real.sin u))) := by
     funext u
     rw [Finset.sum_apply]
-    rw [xcot_binom n (2 * u), Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro k _
-    ring
+    exact xcot_binom_mul n (2 * u) (Real.cos u / Real.sin u)
   rw [hfun]
   exact IntervalIntegrable.sum (range (n + 1)) (fun k _ => by
     apply IntervalIntegrable.const_mul
@@ -144,6 +142,11 @@ private lemma xcot_B_int (n : ℕ) (a b : ℝ) (ha0 : 0 < a) (ha : a < Real.pi)
     rw [heq]
     apply IntervalIntegrable.const_mul
     exact xcot_pow_integrable k a b ha0 ha hb0 hb)
+
+/-- For `0 < w < π`, the half-angle sine `sin (w / 2)` does not vanish. -/
+private lemma xcot_sin_half_ne {w : ℝ} (hw : w ∈ Set.Ioo 0 Real.pi) :
+    Real.sin (w / 2) ≠ 0 :=
+  ne_of_gt (Real.sin_pos_of_pos_of_lt_pi (by linarith [hw.1]) (by linarith [hw.1, hw.2]))
 
 -- Helper: integrability of `(π - w) ^ n * cot (w / 2)` on `[2 * x, π / 2]`.
 private lemma xcot_G_int (n : ℕ) (x : ℝ) (hx0 : 0 < x) (hx2 : x < Real.pi / 2) :
@@ -160,14 +163,8 @@ private lemma xcot_G_int (n : ℕ) (x : ℝ) (hx0 : 0 < x) (hx2 : x < Real.pi / 
     · exact (Real.continuous_cos.comp (continuous_id.div_const 2)).continuousOn
     · exact (Real.continuous_sin.comp (continuous_id.div_const 2)).continuousOn
     · intro w hw
-      rw [Set.mem_uIcc] at hw
-      have hw0 : (0 : ℝ) < w := by
-        rcases hw with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> linarith
-      have hwpi : w < Real.pi := by
-        rcases hw with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> linarith
-      have hh0 : (0 : ℝ) < w / 2 := by linarith
-      have hhpi : w / 2 < Real.pi := by linarith
-      exact ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hh0 hhpi)
+      exact xcot_sin_half_ne (Set.ordConnected_Ioo.uIcc_subset
+        ⟨by linarith, by linarith⟩ ⟨by positivity, by linarith⟩ hw)
   exact hcon1.mul hcon2
 
 -- Helper: `cot ((π - w) / 2) = tan (w / 2)`, unconditionally.
@@ -321,18 +318,12 @@ theorem ramanujan_part1_ch9_entry15_xcot (n : ℕ) :
         ∑ k ∈ range (n + 1), ((-1 : ℝ) ^ k * (n.choose k : ℝ) * Real.pi ^ (n - k)) *
           (u ^ k * (Real.cos u / Real.sin u)) := by
       intro u
-      rw [xcot_binom n u, Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro k _
-      ring
+      exact xcot_binom_mul n u (Real.cos u / Real.sin u)
     have hbinB : ∀ u : ℝ, (Real.pi - 2 * u) ^ n * (Real.cos u / Real.sin u) =
         ∑ k ∈ range (n + 1), ((-1 : ℝ) ^ k * (n.choose k : ℝ) * Real.pi ^ (n - k)) *
           ((2 * u) ^ k * (Real.cos u / Real.sin u)) := by
       intro u
-      rw [xcot_binom n (2 * u), Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro k _
-      ring
+      exact xcot_binom_mul n (2 * u) (Real.cos u / Real.sin u)
     have hmem : ∀ k ∈ range (n + 1), k ≤ n := by
       intro k hk
       exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hk)
@@ -427,19 +418,13 @@ theorem ramanujan_part1_ch9_entry15_xcot (n : ℕ) :
         ((1 : ℝ) / 2) *
           ((Real.pi - w) ^ n * (Real.cos (w / 2) / Real.sin (w / 2))) -
           (Real.pi - w) ^ n * (Real.cos w / Real.sin w)
-      rw [Set.mem_uIcc] at hw
-      have hw0 : (0 : ℝ) < w := by
-        rcases hw with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> linarith
-      have hwpi : w < Real.pi := by
-        rcases hw with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> linarith
-      have hh0 : (0 : ℝ) < w / 2 := by linarith
-      have hhpi : w / 2 < Real.pi := by linarith
-      have hs1 : Real.sin (w / 2) ≠ 0 :=
-        ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hh0 hhpi)
+      have hw' : w ∈ Set.Ioo 0 Real.pi :=
+        Set.ordConnected_Ioo.uIcc_subset ⟨hx0', hx2'⟩ ⟨hh, hh2⟩ hw
+      have hs1 : Real.sin (w / 2) ≠ 0 := xcot_sin_half_ne hw'
       have hc1 : Real.cos (w / 2) ≠ 0 := ne_of_gt (Real.cos_pos_of_mem_Ioo
-        ⟨by linarith, by linarith⟩)
+        ⟨by linarith [hw'.1], by linarith [hw'.2]⟩)
       have hs : Real.sin w ≠ 0 :=
-        ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hw0 hwpi)
+        ne_of_gt (Real.sin_pos_of_pos_of_lt_pi hw'.1 hw'.2)
       rw [xcot_cot_half w, xcot_tan_half w hs1 hc1 hs]
       ring
     have hLHS : (2 : ℝ) ^ n * (∫ u in Real.pi / 4..(Real.pi / 2 - x),

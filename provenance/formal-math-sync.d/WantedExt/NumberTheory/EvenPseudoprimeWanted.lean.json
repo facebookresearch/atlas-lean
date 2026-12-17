@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/EvenPseudoprimeWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7d4c9b188553181f09965cb121bd3f672a7462b69166d7caa93acc0c4f9534e7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: evenPseudoprime_wieferich_of_sq_dvd is proved in MathlibExt/NumberTheory/EvenPseudoprimeWieferich.lean with the same declaration name, statement and docstring; its theorem_wanted entry was removed here, and this file now publicly imports that module and names it in its header comment. Also: Move the proved residue classification modulo sixteen and re-export it here without changing the remaining declarations. Also: Re-export the proved odd-prime-factor theorem through the existing EvenPseudoprimeWieferich import. Also: Retire the wanted reciprocal-sum bound modulo sixteen and re-export its proof.", "upstream_commit": "4677f7ad5c79870955bef3c3b9a7e3f263cbd9a5", "upstream_sha256": "935fd9f0f88b11a9525caf45fd4245c9b278bd1331658eab856bebb2e8ae0c46"}
-  ]
-}
