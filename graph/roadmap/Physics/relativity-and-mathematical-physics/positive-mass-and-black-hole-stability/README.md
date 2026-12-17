@@ -12,3 +12,6 @@ Asymptotically flat initial data and ADM energy-momentum, Bartnik's coordinate i
 - [Boundedness and decay for linear waves on subextremal Kerr exteriors](linear-wave-decay-on-schwarzschild-and-kerr.md)
 - [Linear stability of the Schwarzschild exterior to gravitational perturbations](linear-stability-of-schwarzschild-metric.md)
 - [Nonlinear stability of slowly rotating Kerr black holes](nonlinear-stability-of-slowly-rotating-kerr.md)
+- [Hawking mass of a spacelike sphere](hawking-mass-of-a-sphere.md)
+- [Approximate degree-one basis on a sphere](approximate-degree-one-sphere-modes.md)
+- [Scalar degree-one moments on a sphere](degree-one-sphere-moments.md)
