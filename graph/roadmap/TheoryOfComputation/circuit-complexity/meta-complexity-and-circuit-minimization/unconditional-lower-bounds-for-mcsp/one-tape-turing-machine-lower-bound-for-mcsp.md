@@ -23,6 +23,10 @@ A pseudorandom generator whose outputs are truth tables of circuit size at most 
 - Prove that, for functions $s,t$ with $s(n)=o(2^n/n)$ and $N=2^n$, if a family of local pseudorandom generators $G_n:\{0,1\}^{s(n)}\to\{0,1\}^N$ each $(1/6)$-fools time-$t(N)$ randomized one-tape Turing machines, then $\mathrm{MCSP}[s(n)]\notin\mathrm{BPTIME}_1[t(N)]$ (Cheraghchi et al., 2020, Lemma 14).
 - Prove that, for constants $1/2<\mu'<\mu<1$, $t(N)=N^{2(\mu'-o(1))}$, $s(n)=2^{\mu n}$ and $\ell(n)=2^{o(n)}$, the seed length $\tilde O(\sqrt{t(N)}\cdot(\log q+\ell(n)))$ of the generator above with $\varepsilon=1/6$ is at most $s(n)$ (stated without proof in Cheraghchi et al., 2020, proof of Theorem 15).
 
+Known unstated proof prerequisites needed before this node is ready for formalization:
+
+- Forbes–Kelley pseudorandom generator for read-once branching programs (Cheraghchi et al. Theorem 21)
+
 ## Depends on
 
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
