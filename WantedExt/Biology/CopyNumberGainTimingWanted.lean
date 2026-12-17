@@ -46,4 +46,25 @@ public theorem_wanted copyNumberGainTiming_bounds {α ι : Type*} [Fintype α] [
           IsGreatest {x : ℝ | ∃ (h' : α) (u : Fin (K h' + 1) → ℝ),
             u ∈ (H h').feasible q ∧ x = u (endpoint h')} (t (endpoint h)))
 
+/-- **History matrices of gain sequences and the mutation model.** Let `g` be a gain sequence
+with `r` retained parental copies and `K` single-copy gains that reaches the copy-number state
+`N_t : N_b` (`g.Reaches N_t N_b`). Then its entries `g.copies (N_t - N_b)` form a history matrix
+`H`, the column sums `s_k` of `H` are the copy numbers `r + k` of the stages, and, under a
+constant mutation rate per copy, the allele-state law `g.mutationStateProb (N_t - N_b) t` of a
+randomly acquired clonal point mutation is `q = A t / (sᵀ t)` (`H.stateFreq t`) for every timing
+`t` on the time simplex `timeSimplex K`.
+
+Source: Z. Wang et al., "Evolving copy number gains promote tumor expansion and bolster
+mutational diversification", Nature Communications 15 (2024) 2025, Methods, "Estimating the
+upper bounds of SCNA timing", p. 12: for `5:1`, the stages with `2, 3, 4, 5` copies
+(`c = 2 t₀ + 3 t₁ + 4 t₂ + 5 t₃`) and the probability of a mutation in stage `k` proportional to
+the stage's time fraction times its number of copies (Eqs. (4)–(5)); in general Eq. (7), with
+`s` the column sums of `A`, https://doi.org/10.1038/s41467-024-46414-5. The source does not
+prove these identities for a general gain sequence. -/
+public theorem_wanted gainSequence_mutationStateProb {Nt Nb r K : ℕ} (g : GainSequence r K)
+    (hg : g.Reaches Nt Nb) :
+    ∃ H : HistoryMatrix (Fin (Nt - Nb)) K, H.copies = g.copies (Nt - Nb) ∧
+      (∀ k, H.stageCopies k = ((r + k : ℕ) : ℝ)) ∧
+      ∀ t ∈ timeSimplex K, g.mutationStateProb (Nt - Nb) t = H.stateFreq t
+
 end WantedExt.Biology.CopyNumberGainTimingWanted
