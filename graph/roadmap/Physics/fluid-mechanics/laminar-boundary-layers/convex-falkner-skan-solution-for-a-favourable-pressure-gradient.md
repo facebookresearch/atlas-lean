@@ -1,0 +1,29 @@
+# Existence and uniqueness of the convex Falkner–Skan solution for a favourable pressure gradient
+
+For a positive pressure-gradient parameter $\beta$, the Falkner–Skan boundary-value problem has exactly one solution that is convex on $[0, \infty)$.
+
+Let $\beta > 0$. The **Falkner–Skan boundary-value problem** asks for $f \in C^3([0, \infty); \mathbb R)$ with
+
+$$f'''(\eta) + f(\eta)\,f''(\eta) + \beta\big(1 - f'(\eta)^2\big) = 0 \quad (\eta \ge 0), \qquad f(0) = f'(0) = 0, \qquad \lim_{\eta \to \infty} f'(\eta) = 1.$$
+
+A solution is **convex** if $f''(\eta) \ge 0$ for every $\eta \ge 0$. The problem has exactly one convex solution.
+
+With $\beta = 2m/(m+1)$, this is the problem that the [Falkner–Skan similarity reduction](falkner-skan-similarity-reduction.md) obtains from Prandtl's boundary-layer equations for the outer speed $u_1x^m$, here with $m > 0$, an accelerating outer flow. Negative $\beta$ is the subject of [Falkner–Skan solutions for an adverse pressure gradient](falkner-skan-solutions-for-an-adverse-pressure-gradient.md).
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Remarks
+
+The source's claims beyond the statement above. Brighi and Hoernel describe the Falkner–Skan equation as governing the boundary layer of the flow around a wedge whose angle is $\pi\beta$ (Section 1, p. 10). Their shooting proof gives a solution with $f''(0) > 0$, $f'' > 0$ and $0 < f' < 1$ on $(0, \infty)$ (pp. 17–18), and for the convex solution they show that $f(\eta) - \eta$ tends to a constant $\mu < 0$, with $\eta + \mu \le f(\eta) \le \eta$ for every $\eta \ge 0$ (Proposition 2, p. 19). They also prove that no convex solution exists when $\beta \le -\frac12$ (Theorem 4 and Remark 10, p. 19). In their conclusion they point out that for positive $\beta$ there may be further solutions whose concavity changes, and that for negative $\beta$ the problem can have several convex solutions, citing earlier work (Section 5, p. 20).
+
+## Sources
+
+- B. Brighi and J.-D. Hoernel, "On a general similarity boundary layer equation", *Acta Mathematica Universitatis Comenianae* 77 (2008), no. 1, 9–22: Section 1, p. 10; Theorem 3, p. 17, for the equation $f''' + ff'' + g(f') = 0$ with $f(0) = 0$, $f'(0) = 0$, $f'(\infty) = 1$ and $g(x) = \beta(1 - x)(1 + x)$, which is positive on $[0, 1)$ and vanishes at $1$, and its proof, pp. 17–19; Proposition 2, Theorem 4 and Remark 10, p. 19; Section 5, p. 20; [journal PDF](https://www.iam.fmph.uniba.sk/amuc/_vol-77/_no_1/_brighi/brighi.pdf).
+- W. A. Coppel, "On a differential equation of boundary-layer theory", *Philosophical Transactions of the Royal Society of London A* 253, 101–136 (1960) (not read; unverified), [doi.org](https://doi.org/10.1098/rsta.1960.0019).
+- P. Hartman, *Ordinary Differential Equations* (Wiley, 1964), Chapter XIV, Section 6 (not read; unverified).
