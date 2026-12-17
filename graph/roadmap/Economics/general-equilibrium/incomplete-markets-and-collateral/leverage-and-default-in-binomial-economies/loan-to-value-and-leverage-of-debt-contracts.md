@@ -5,7 +5,7 @@ In a [two-period collateral economy with debt contracts](two-period-collateral-e
 - For a contract $j \in J$ with $\pi_j > 0$, the *gross interest rate* of $j$ is $1 + r_j = j / \pi_j$.
 - The *loan to value* of $j$ is $\mathrm{LTV}_j = \pi_j / p$, its *margin* is $m_j = 1 - \mathrm{LTV}_j$, and, when $m_j > 0$, its *leverage* is $1 / m_j$.
 
-Let $\varphi^h \in \mathbb{R}^J$ be the contract trades of investors $h \in H$, with $\varphi^h_j > 0$ the number of contracts $j$ that $h$ sells, and $y^h \ge 0$ their asset holdings. Write $\sigma^h = \sum_{j \in J} \max\{0, \varphi^h_j\}$ for the number of contracts $h$ sells and $\sigma = \sum_{h \in H} \sigma^h$.
+Let $\varphi^h \in \mathbb{R}^J$ be the contract trades of investors $h \in H$, with $\varphi^h_j > 0$ the number of contracts $j$ that $h$ sells, and $y^h$ their asset holdings, with $y^h_{0*}$ investor $h$'s initial endowment of the asset. Write $\sigma^h = \sum_{j \in J} \max\{0, \varphi^h_j\}$ for the number of contracts $h$ sells and $\sigma = \sum_{h \in H} \sigma^h$. The menu $J$ may be infinite: $\sigma$ and each loan to value below are defined only when the sums over $J$ that they involve converge (for $\mathrm{LTV}_Y$ and $\mathrm{LTV}_h$ also the sums in $\sigma^h$), and only when their denominators are positive.
 
 - When $\sigma > 0$, the *average loan to value* of the asset is
 
@@ -24,16 +24,6 @@ Let $\varphi^h \in \mathbb{R}^J$ be the contract trades of investors $h \in H$, 
     and, when $y^h > 0$, the *diluted investor loan to value* is
 
     $$\mathrm{DLTV}_h = \frac{\sum_{j \in J} \max\{0, \varphi^h_j\}\, \pi_j}{y^h\, p}.$$
-
-The source displays $\mathrm{LTV}_Y \ge \mathrm{DLTV}_Y$ in equation (4) and $\mathrm{LTV}_h \ge \mathrm{DLTV}_h$ in equation (5).
-
-The source divides $\mathrm{DLTV}_Y$ by the total endowment of the asset and $\mathrm{DLTV}_h$ by investor $h$'s own holding $y^h$. This page keeps both denominators as printed.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Two-period collateral economy with debt contracts](two-period-collateral-economy-with-debt-contracts.md)
 
 ## Sources
 
