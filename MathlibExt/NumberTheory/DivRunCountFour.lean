@@ -21,6 +21,10 @@ unscaled form counting triples $(a, b, c)$ and in the scaled form counting
 triples $(\alpha, \beta, \gamma)$ with $a = x\alpha$, $b = y\beta$ and
 $c = (x + y)\gamma$.
 
+The file also counts the multiples of a nonzero integer $x$ in $[-B, B]$
+(`card_filter_dvd_Icc_neg`), a count that the length-two and length-three run
+counts use as well.
+
 Source: Smirnov, *Finite Divisibility Runs Between Generalized Fibonacci and
 Tribonacci Sequences*, INTEGERS 26 (2026), Article A122, Proposition 7
 (`integers-2026-A122-prop-7`).
@@ -35,16 +39,7 @@ private theorem mem_Icc_iff_natAbs_le (a : ℤ) (B : ℕ) :
   simp only [Finset.mem_Icc]
   omega
 
-/-- The integer interval `[-M, M]` has `2 M + 1` elements. -/
-theorem card_Icc_neg_self (M : ℕ) :
-    (Finset.Icc (-(M : ℤ)) M).card = 2 * M + 1 := by
-  rw [Int.card_Icc]
-  have h : (M : ℤ) + 1 - -(M : ℤ) = ((2 * M + 1 : ℕ) : ℤ) := by
-    push_cast
-    ring
-  rw [h, Int.toNat_natCast]
-
-/-- The multiples of a nonzero integer `x` in `[-B, B]` number
+/-- For a natural number `B` and a nonzero integer `x`, the multiples of `x` in `[-B, B]` number
 `2 ⌊B / |x|⌋ + 1`. -/
 theorem card_filter_dvd_Icc_neg (B : ℕ) (x : ℤ) (hx : x ≠ 0) :
     ((Finset.Icc (-(B : ℤ)) B).filter (fun a => x ∣ a)).card = 2 * (B / x.natAbs) + 1 := by
@@ -69,7 +64,8 @@ theorem card_filter_dvd_Icc_neg (B : ℕ) (x : ℤ) (hx : x ≠ 0) :
       exact Int.mul_ediv_cancel' ha.2
     · intro k _
       exact Int.mul_ediv_cancel_left k hx
-  rw [hbij, card_Icc_neg_self]
+  rw [hbij, Int.card_Icc]
+  omega
 
 namespace divRunCount_four
 

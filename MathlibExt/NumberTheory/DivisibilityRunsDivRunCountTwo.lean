@@ -98,8 +98,9 @@ private theorem triple_closed (B : ℕ) (x y : ℤ) :
     have hpos : 1 ≤ ((Finset.Icc (-(B : ℤ)) B ×ˢ Finset.Icc (-(B : ℤ)) B ×ˢ
         Finset.Icc (-(B : ℤ)) B).filter fun t => x ∣ t.1 ∧ y ∣ t.2.1).card :=
       Finset.card_pos.mpr ⟨(0, 0, 0), hmem⟩
+    have hI : (Finset.Icc (-(B : ℤ)) B).card = 2 * B + 1 := by rw [Int.card_Icc]; omega
     rw [Nat.cast_sub hpos, card_filter_dvd, card_filter_dvd_Icc_neg B x hx,
-      card_filter_dvd_Icc_neg B y hy, card_Icc_neg_self]
+      card_filter_dvd_Icc_neg B y hy, hI]
     push_cast
     ring
   · rw [ite_eq_right hc]
@@ -154,8 +155,9 @@ private theorem sum_ne_one (B : ℕ) :
     ext x
     simp only [Finset.mem_filter, Finset.mem_erase]
     exact and_comm
+  have hI : (Finset.Icc (-(B : ℤ)) B).card = 2 * B + 1 := by rw [Int.card_Icc]; omega
   rw [← Finset.sum_filter, hfilter, Finset.sum_const, Finset.card_erase_of_mem h0,
-    card_Icc_neg_self, Nat.add_sub_cancel]
+    hI, Nat.add_sub_cancel]
   simp
 
 private theorem double_sum (B : ℕ) :
