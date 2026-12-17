@@ -13,16 +13,20 @@ Then $a'=(\bar a\bmod2^m)-u2^m$ with $u=\mathbf 1\{(\bar a\bmod2^m)+r'\ge2^m\}$,
 
 ## Depends on
 
+
 - [Fixed-point numbers encoded in a modular ring](fixed-point-ring-encoding.md)
 - [Shamir threshold secret sharing](../../signatures-and-protocols/secure-multiparty-computation/secret-sharing-schemes/shamir-secret-sharing.md)
+- [Ideal sum-of-uniforms output law of PRandInt](prandint-ideal-sum-law.md)
 
 ## Proof depends on
 
+
 - [Linearity, multiplicativity and privacy of Shamir sharing](../../signatures-and-protocols/secure-multiparty-computation/secret-sharing-schemes/shamir-sharing-properties.md)
+- [Statistical distance bound for the ideal split truncation mask](split-mask-additive-hiding.md)
 
 ## Expansion
 
-Correctness and the rounding law are the computation in step 4 and the uniformity of $r'$. Not ready: the expansion must add the generation of shared uniform bits ($\mathrm{PRandBitL}$) and of the shared sum-of-uniforms integer by pseudo-random replicated sharing ($\mathrm{PRandInt}$). The source's statistical privacy claim relies on those building blocks and on a masking lemma for this joint mask distribution, conditioned on a coalition's view, which the expansion must also add; independence of the bits and summands is essential (marginally uniform but correlated masks can fail to hide).
+Step 4 gives correctness, and uniformity of the low mask for each fixed input gives the rounding law. The linked sum-of-uniforms law describes the ideal integer output of $\mathrm{PRandInt}$, not the construction of its shares. The split-mask bound treats the public opening before conditioning on any coalition's view. The remaining construction steps are to specify and justify small-field uniform bit generation and share conversion for $\mathrm{PRandBitL}$, and the noninteractive integer variant of pseudorandom replicated secret sharing used by $\mathrm{PRandInt}$. Justify the joint ideal mask law in which the low bits, high summands, and input are mutually independent; marginal uniformity alone does not suffice. For each passive coalition of at most $t$ parties, identify the law of the remaining hidden mask randomness given that coalition's view before the opening, and prove the statistical masking bound under that conditional law.
 
 ## Sources
 
