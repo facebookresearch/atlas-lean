@@ -72,94 +72,71 @@ private theorem chain_bound (a : Fin 5 → ℤ) (ha : StrictMono a)
   simp only [List.length_map, hlen] at hcard
   exact_mod_cast hcard
 
-private theorem certificate_1 (a : Fin 5 → ℤ) (ha : StrictMono a)
-    (hs0 : 0 < 2 * a 0 + a 1 - a 4)
-    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
-    [![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1],
-     ![-1, -1, 0, 1, 1], ![1, -1, 1, 1, 0], ![1, -1, 1, 0, 1],
-     ![1, -1, 0, 1, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 1, 1, 1, 0], ![1, 1, 1, 0, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]] rfl
+/-- `chain_certificate ha rows` attempts the goal
+`((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26` by `chain_bound`, where
+`ha : StrictMono a` with `a : Fin 5 → ℤ`. It closes the goal only when `rows` is a literal list
+of thirteen coefficient vectors, each with entries in `{-1, 0, 1}` and absolute values summing
+to four (checked by `decide +kernel`), and `omega` can prove that `0` followed by the
+row-weighted sums `∑ i, c i * a i` is strictly increasing, using the adjacent inequalities
+`a 0 < a 1 < a 2 < a 3 < a 4` and the case hypotheses in the local context. -/
+local macro "chain_certificate " ha:ident rows:term : tactic => `(tactic| (
+  have h01 := $ha (show (0 : Fin 5) < 1 by decide)
+  have h12 := $ha (show (1 : Fin 5) < 2 by decide)
+  have h23 := $ha (show (2 : Fin 5) < 3 by decide)
+  have h34 := $ha (show (3 : Fin 5) < 4 by decide)
+  apply chain_bound _ $ha $rows rfl
   · decide +kernel
   · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
       List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
       Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
       neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+    repeat' constructor <;> omega))
+
+private theorem certificate_1 (a : Fin 5 → ℤ) (ha : StrictMono a)
+    (hs0 : 0 < 2 * a 0 + a 1 - a 4)
+    : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
+  chain_certificate ha
+    [![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1],
+     ![-1, -1, 0, 1, 1], ![1, -1, 1, 1, 0], ![1, -1, 1, 0, 1],
+     ![1, -1, 0, 1, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
+     ![1, 1, 1, 1, 0], ![1, 1, 1, 0, 1], ![1, 1, 0, 1, 1],
+     ![1, 0, 1, 1, 1]]
 
 private theorem certificate_2 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
     (hs0 : ¬ (0 < 2 * a 0 + a 1 - a 4))
     (hs1 : 0 < -a 1 + 2 * a 2 + a 3 - 2 * a 4)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1], ![-1, 0, 1, 1, -1],
      ![1, 1, 0, 1, -1], ![1, 1, -1, 1, 0], ![1, 1, -1, 0, 1],
      ![1, 0, 1, 1, -1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
      ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 1, 1, 0],
-     ![-1, 1, 1, 0, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![-1, 1, 1, 0, 1]]
 
 private theorem certificate_3 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg2 : a 3 - a 2 < 2 * a 0)
     (hs2 : 0 < -2 * a 1 - 2 * a 2 + 2 * a 3)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, 1, 1, -1, 0], ![1, -1, -1, 1, 0], ![-1, 1, -1, 1, 0],
      ![-1, 1, -1, 0, 1], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
      ![0, 1, 1, -1, 1], ![0, -1, -1, 1, 1], ![-1, 0, -1, 1, 1],
      ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1], ![-1, 1, 1, 0, 1],
-     ![1, -1, 0, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, -1, 0, 1, 1]]
 
 private theorem certificate_4 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg2 : a 3 - a 2 < 2 * a 0)
     (hs0 : ¬ (0 < 2 * a 0 + a 1 - a 4))
     (hs3 : 0 < a 0 - 2 * a 2 + 2 * a 3 - a 4)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![0, -1, 1, -1, 1], ![1, -1, -1, 1, 0], ![1, -1, -1, 0, 1],
      ![-1, 1, -1, 0, 1], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
      ![0, -1, -1, 1, 1], ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1],
      ![1, -1, 1, 0, 1], ![1, 0, -1, 1, 1], ![1, -1, 0, 1, 1],
-     ![0, -1, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![0, -1, 1, 1, 1]]
 
 private theorem certificate_5 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg2 : a 3 - a 2 < 2 * a 0)
@@ -167,69 +144,36 @@ private theorem certificate_5 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hs3 : ¬ (0 < a 0 - 2 * a 2 + 2 * a 3 - a 4))
     (hs4 : 0 < a 1 - 2 * a 2 + 2 * a 3 - a 4)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![-1, 1, -1, 1, 0],
      ![-1, 1, -1, 0, 1], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
      ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
      ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 0, 1, 1],
-     ![-1, 0, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![-1, 0, 1, 1, 1]]
 
 private theorem certificate_6 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg2 : a 3 - a 2 < 2 * a 0)
     (hs4 : ¬ (0 < a 1 - 2 * a 2 + 2 * a 3 - a 4))
     (hs5 : 0 < a 0 - 2 * a 2 + a 3)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, -1, -1, 1, 0], ![0, -1, 1, -1, 1], ![-1, 0, 1, -1, 1],
      ![-1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1], ![0, -1, -1, 1, 1],
      ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
      ![-1, 1, 1, 0, 1], ![0, 1, -1, 1, 1], ![-1, 1, 0, 1, 1],
-     ![-1, 0, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![-1, 0, 1, 1, 1]]
 
 private theorem certificate_7 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg3 : a 4 - a 3 < 2 * a 0)
     (hs5 : ¬ (0 < a 0 - 2 * a 2 + a 3))
     (hs6 : 0 < a 0 - a 1 - 2 * a 2 - 2 * a 3 + 2 * a 4)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, 1, 0, 1, -1], ![1, 0, 1, 1, -1], ![0, 1, 1, 1, -1],
      ![1, 0, -1, -1, 1], ![0, 1, -1, -1, 1], ![-1, 1, 0, -1, 1],
      ![-1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![1, -1, 1, 1, 0],
      ![-1, 1, 1, 1, 0], ![1, 0, 1, -1, 1], ![0, 1, 1, -1, 1],
-     ![0, 1, -1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![0, 1, -1, 1, 1]]
 
 private theorem certificate_8 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg3 : a 4 - a 3 < 2 * a 0)
@@ -238,23 +182,12 @@ private theorem certificate_8 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hs6 : ¬ (0 < a 0 - a 1 - 2 * a 2 - 2 * a 3 + 2 * a 4))
     (hs7 : 0 < 2 * a 0 + a 1 - 2 * a 2 - 2 * a 3 + a 4)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, 1, 1, 0, -1], ![1, 1, 0, 1, -1], ![-1, -1, 1, 1, 0],
      ![1, 0, -1, -1, 1], ![1, -1, 0, -1, 1], ![0, -1, 1, -1, 1],
      ![-1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
      ![-1, 1, 1, 1, 0], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
-     ![0, 1, 1, -1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![0, 1, 1, -1, 1]]
 
 private theorem certificate_9 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
@@ -264,23 +197,12 @@ private theorem certificate_9 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hs7 : ¬ (0 < 2 * a 0 + a 1 - 2 * a 2 - 2 * a 3 + a 4))
     (hs8 : 0 < -2 * a 0 - 2 * a 2 + 2 * a 3)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, 1, 1, -1, 0], ![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1],
      ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1], ![-1, 0, -1, 1, 1],
      ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1], ![1, -1, 0, 1, 1],
      ![0, -1, 1, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 0, 1, 1, 1]]
 
 private theorem certificate_10 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg2 : a 3 - a 2 < 2 * a 0)
@@ -288,46 +210,24 @@ private theorem certificate_10 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hs8 : ¬ (0 < -2 * a 0 - 2 * a 2 + 2 * a 3))
     (hs9 : 0 < a 1 - 2 * a 2 + a 3)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![-1, 1, -1, 0, 1],
      ![-1, -1, 1, 0, 1], ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1],
      ![1, -1, 1, 0, 1], ![1, 0, -1, 1, 1], ![-1, 1, 1, 0, 1],
      ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 1, 0, 1],
-     ![1, 1, 0, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 1, 0, 1, 1]]
 
 private theorem certificate_11 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
     (hs9 : ¬ (0 < a 1 - 2 * a 2 + a 3))
     (hs10 : 0 < a 0 - a 2 - a 3 + a 4)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, 0, -1, -1, 1], ![1, -1, 0, -1, 1], ![1, -1, -1, 0, 1],
      ![0, -1, 1, -1, 1], ![0, -1, -1, 1, 1], ![-1, -1, 1, 0, 1],
      ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1],
      ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 1, 0, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 1, 0, 1, 1]]
 
 private theorem certificate_12 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
@@ -335,23 +235,12 @@ private theorem certificate_12 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hs10 : ¬ (0 < a 0 - a 2 - a 3 + a 4))
     (hs11 : 0 < a 0 - a 1 - a 3 + a 4)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, -1, 0, -1, 1], ![1, -1, -1, 0, 1], ![0, -1, 1, -1, 1],
      ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
      ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1],
      ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 0, 1, 1, 1]]
 
 private theorem certificate_13 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
@@ -361,46 +250,24 @@ private theorem certificate_13 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hs10 : ¬ (0 < a 0 - a 2 - a 3 + a 4))
     (hs11 : ¬ (0 < a 0 - a 1 - a 3 + a 4))
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, 0, 1, 1, -1], ![1, 1, 0, 1, -1], ![-1, -1, 1, 1, 0],
      ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
      ![-1, 1, 1, 1, 0], ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1],
      ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![0, 1, 1, 1, 1]]
 
 private theorem certificate_14 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
     (hg2 : a 3 - a 2 < 2 * a 0)
     (he3 : a 4 - a 3 = 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, 1, 0, 1, -1], ![-1, 1, -1, 1, 0], ![-1, 1, 0, -1, 1],
      ![-1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
      ![1, -1, 1, 0, 1], ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1],
      ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![0, 1, 1, 1, 1]]
 
 private theorem certificate_15 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
@@ -408,23 +275,12 @@ private theorem certificate_15 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg3 : a 4 - a 3 > 2 * a 0)
     (hs0 : 0 < a 0 - a 1 - a 2 + a 3)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, -1, -1, 1, 0], ![-1, -1, -1, 0, 1], ![1, -1, 0, -1, 1],
      ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![1, 1, 0, -1, 1],
      ![1, 0, 1, -1, 1], ![0, 1, 1, -1, 1], ![1, -1, 1, 0, 1],
      ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 1, 0, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 1, 0, 1, 1]]
 
 private theorem certificate_16 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
@@ -432,156 +288,79 @@ private theorem certificate_16 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg3 : a 4 - a 3 > 2 * a 0)
     (hs0 : ¬ (0 < a 0 - a 1 - a 2 + a 3))
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, -1, 0, -1, 1], ![1, -1, -1, 0, 1], ![0, -1, 1, -1, 1],
      ![-1, 0, 1, -1, 1], ![1, 1, 0, -1, 1], ![1, 0, 1, -1, 1],
      ![0, 1, 1, -1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1],
      ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 0, 1, 1, 1]]
 
 private theorem certificate_17 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
     (he2 : a 3 - a 2 = 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, 1, 1, -1, 0], ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
      ![-1, 1, -1, 0, 1], ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1],
      ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1],
      ![0, 1, -1, 1, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 1, 0, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 1, 0, 1, 1]]
 
 private theorem certificate_18 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
     (hg2 : a 3 - a 2 > 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1], ![1, 1, 0, -1, 1],
      ![-1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1], ![-1, 0, -1, 1, 1],
      ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1], ![0, 1, -1, 1, 1],
      ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 0, 1, 1, 1]]
 
 private theorem certificate_19 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
     (he0 : a 1 - a 0 = 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![0, -1, 1, -1, 1], ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
      ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1],
      ![1, -1, 0, 1, 1], ![0, 1, -1, 1, 1], ![0, -1, 1, 1, 1],
      ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 0, 1, 1, 1]]
 
 private theorem certificate_20 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 < 2 * a 0)
     (hg0 : a 1 - a 0 > 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![0, -1, 1, -1, 1], ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
      ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![1, 0, -1, 1, 1],
      ![1, -1, 0, 1, 1], ![0, 1, -1, 1, 1], ![0, -1, 1, 1, 1],
      ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 1, 0, 1, 1],
-     ![1, 0, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 0, 1, 1, 1]]
 
 private theorem certificate_21 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (he1 : a 2 - a 1 = 2 * a 0)
     (hg0 : a 1 - a 0 < 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, 1, 0, -1, 1], ![0, -1, 1, -1, 1], ![-1, 0, 1, -1, 1],
      ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
      ![0, 1, -1, 1, 1], ![1, -1, 0, 1, 1], ![-1, 1, 0, 1, 1],
      ![0, -1, 1, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![0, 1, 1, 1, 1]]
 
 private theorem certificate_22 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (he1 : a 2 - a 1 = 2 * a 0)
     (he0 : a 1 - a 0 = 2 * a 0)
     (hg2 : a 3 - a 2 < 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, 1, 1, -1, 0], ![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1],
      ![-1, 0, 1, -1, 1], ![1, 1, -1, 0, 1], ![-1, 0, -1, 1, 1],
      ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1],
      ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1],
-     ![1, 1, 1, 0, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 1, 1, 0, 1]]
 
 private theorem certificate_23 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (he1 : a 2 - a 1 = 2 * a 0)
@@ -589,23 +368,12 @@ private theorem certificate_23 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (he2 : a 3 - a 2 = 2 * a 0)
     (hg3 : a 4 - a 3 < 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, 1, 0, 1, -1], ![1, 1, 1, -1, 0], ![-1, 0, 1, 1, -1],
      ![-1, 1, -1, 1, 0], ![-1, 0, 1, -1, 1], ![1, 1, -1, 1, 0],
      ![0, -1, -1, 1, 1], ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1],
      ![1, -1, 1, 1, 0], ![-1, -1, 0, 1, 1], ![0, 1, -1, 1, 1],
-     ![-1, 1, 1, 1, 0]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![-1, 1, 1, 1, 0]]
 
 private theorem certificate_24 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (he1 : a 2 - a 1 = 2 * a 0)
@@ -613,23 +381,12 @@ private theorem certificate_24 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (he2 : a 3 - a 2 = 2 * a 0)
     (hg3 : a 4 - a 3 > 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, -1, -1, 0, 1], ![1, -1, -1, 0, 1], ![-1, 1, 0, -1, 1],
      ![-1, 0, 1, -1, 1], ![0, -1, -1, 1, 1], ![-1, -1, 1, 0, 1],
      ![-1, -1, 0, 1, 1], ![0, 1, -1, 1, 1], ![-1, 1, 1, 0, 1],
      ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![0, 1, 1, 1, 1]]
 
 private theorem certificate_25 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (he1 : a 2 - a 1 = 2 * a 0)
@@ -637,23 +394,12 @@ private theorem certificate_25 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg2 : a 3 - a 2 > 2 * a 0)
     (hg3 : a 4 - a 3 < 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, 1, 0, 1, -1], ![-1, 0, 1, 1, -1], ![-1, 0, 1, -1, 1],
      ![-1, 1, -1, 0, 1], ![1, 1, -1, 1, 0], ![1, 1, -1, 0, 1],
      ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1], ![1, -1, 1, 1, 0],
      ![1, -1, 1, 0, 1], ![-1, 1, 1, 1, 0], ![-1, 1, 1, 0, 1],
-     ![1, 1, 1, 1, 0]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 1, 1, 1, 0]]
 
 private theorem certificate_26 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (he1 : a 2 - a 1 = 2 * a 0)
@@ -661,23 +407,12 @@ private theorem certificate_26 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg2 : a 3 - a 2 > 2 * a 0)
     (he3 : a 4 - a 3 = 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, -1, -1, 0, 1], ![1, -1, -1, 0, 1], ![-1, 1, -1, 1, 0],
      ![-1, 1, -1, 0, 1], ![-1, -1, 1, 1, 0], ![-1, -1, 1, 0, 1],
      ![1, -1, 1, 0, 1], ![-1, 1, 1, 1, 0], ![-1, 1, 1, 0, 1],
      ![1, 1, 1, 0, 1], ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 0, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 0, 1, 1, 1]]
 
 private theorem certificate_27 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (he1 : a 2 - a 1 = 2 * a 0)
@@ -685,113 +420,58 @@ private theorem certificate_27 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg2 : a 3 - a 2 > 2 * a 0)
     (hg3 : a 4 - a 3 > 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![0, 1, -1, -1, 1], ![-1, -1, -1, 0, 1], ![1, -1, -1, 0, 1],
      ![-1, 1, -1, 0, 1], ![1, 1, -1, 0, 1], ![-1, -1, 1, 0, 1],
      ![-1, 0, -1, 1, 1], ![-1, -1, 0, 1, 1], ![0, 1, -1, 1, 1],
      ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![0, 1, 1, 1, 1]]
 
 private theorem certificate_28 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (he1 : a 2 - a 1 = 2 * a 0)
     (hg0 : a 1 - a 0 > 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![0, -1, 1, -1, 1], ![-1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
      ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1],
      ![1, -1, 0, 1, 1], ![0, 1, -1, 1, 1], ![0, -1, 1, 1, 1],
      ![-1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![0, 1, 1, 1, 1]]
 
 private theorem certificate_29 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hg1 : a 2 - a 1 > 2 * a 0)
     (hg2 : a 3 - a 2 < 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1], ![1, 1, 0, -1, 1],
      ![-1, 0, 1, -1, 1], ![-1, 0, -1, 1, 1], ![-1, -1, 1, 0, 1],
      ![-1, -1, 0, 1, 1], ![1, -1, 1, 0, 1], ![-1, 1, 1, 0, 1],
      ![-1, 1, 0, 1, 1], ![1, 1, 1, 0, 1], ![1, 1, 0, 1, 1],
-     ![-1, 0, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![-1, 0, 1, 1, 1]]
 
 private theorem certificate_30 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hpos : 0 < a 0)
     (hg1 : a 2 - a 1 > 2 * a 0)
     (he2 : a 3 - a 2 = 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![1, 1, 1, -1, 0], ![-1, 1, -1, 1, 0], ![-1, 1, -1, 0, 1],
      ![-1, 0, 1, -1, 1], ![1, 0, 1, -1, 1], ![-1, 0, -1, 1, 1],
      ![-1, -1, 1, 0, 1], ![-1, -1, 0, 1, 1], ![-1, 1, 1, 0, 1],
      ![-1, 1, 0, 1, 1], ![1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1],
-     ![1, 0, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![1, 0, 1, 1, 1]]
 
 private theorem certificate_31 (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hpos : 0 < a 0)
     (hg1 : a 2 - a 1 > 2 * a 0)
     (hg2 : a 3 - a 2 > 2 * a 0)
     : ((restrictedSignedSumset 4 (orderedFinset a)).card : ℤ) ≥ 26 := by
-  have h01 : a 0 < a 1 := ha (by decide)
-  have h12 : a 1 < a 2 := ha (by decide)
-  have h23 : a 2 < a 3 := ha (by decide)
-  have h34 : a 3 < a 4 := ha (by decide)
-  apply chain_bound a ha
+  chain_certificate ha
     [![-1, 1, 0, -1, 1], ![1, 1, 0, -1, 1], ![-1, 0, 1, -1, 1],
      ![1, 0, 1, -1, 1], ![-1, -1, 1, 0, 1], ![1, -1, 1, 0, 1],
      ![-1, -1, 0, 1, 1], ![1, -1, 0, 1, 1], ![-1, 1, 0, 1, 1],
      ![1, 1, 0, 1, 1], ![-1, 0, 1, 1, 1], ![1, 0, 1, 1, 1],
-     ![0, 1, 1, 1, 1]] rfl
-  · decide +kernel
-  · simp only [List.map_cons, List.map_nil, List.isChain_cons_cons,
-      List.IsChain.singleton, and_true, Fin.sum_univ_five, Matrix.cons_val_zero,
-      Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
-      Matrix.cons_val_four, Matrix.head_cons, Matrix.tail_cons, zero_mul,
-      neg_one_mul, one_mul]
-    repeat' constructor <;> omega
+     ![0, 1, 1, 1, 1]]
 
 private theorem nonextremal_bound (a : Fin 5 → ℤ) (ha : StrictMono a)
     (hpos : 0 < a 0) (hn : ¬ ∀ i : Fin 4, a i.succ - a i.castSucc = 2 * a 0) :

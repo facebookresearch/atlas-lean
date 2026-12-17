@@ -64,15 +64,9 @@ theorem tribes_pivotality (s w : ℕ) :
     let h (k : Fin (s+1)) (u : BoolCube (w+1)) : ℝ :=
       if k = i then (if near u then 1 else 0) else miss u
     have local_eq (u : BoolCube (w+1)) : flipCoord u j = ones ↔ near u ∧ u j = false := by
-      constructor
-      · intro eq; refine ⟨fun l ne => ?_,?_⟩
-        · simpa [flipCoord_apply_of_ne _ ne,ones] using congrFun eq l
-        · simpa [ones] using congrFun eq j
-      · rintro ⟨all,val⟩; funext l; by_cases e : l=j <;> simp [ones,e,val,all l]
-    have orig (u : BoolCube (w+1)) : u = ones ↔ near u ∧ u j = true := by
-      constructor
-      · rintro rfl; exact ⟨fun _ _ => rfl,rfl⟩
-      · rintro ⟨all,val⟩; funext l; by_cases e : l=j <;> simp [ones,e,val,all l]
+      unfold flipCoord; rw [Function.update_eq_iff, and_comm]; simp [near, ones]
+    have all_true_iff (u : BoolCube (w+1)) : u = ones ↔ near u ∧ u j = true := by
+      rw [funext_iff, and_comm, (and_forall_ne j (p := fun l => u l = true)).symm]
     have eq x : (if f (Function.update x i (flipCoord (x i) j)) ≠ f x then (1:ℝ) else 0) =
         ∏ k, h k (x k) := by
       by_cases other : ∃ k, k ≠ i ∧ x k = ones
@@ -82,18 +76,19 @@ theorem tribes_pivotality (s w : ℕ) :
           apply decide_eq_true (p := ∃ k, _); exact ⟨k,by simp [ne,val]⟩
         simp [o,t]
       · push Not at other
-        have aa : (∃ k, x k = ones) ↔ x i = ones := ⟨fun ⟨k,hk⟩ => by
-          by_contra ne; exact other k (fun e => ne (e ▸ hk)) hk,fun v => ⟨i,v⟩⟩
+        -- Since no block other than `i` is all-true (`other`), replacing block `i` by `v`
+        -- leaves an all-true block iff `v` is all-true.
+        have exists_all_true_update_iff (v : BoolCube (w+1)) :
+            (∃ k, Function.update x i v k = ones) ↔ v = ones := by
+          rw [Function.exists_update_iff x (fun _ u => u = ones)]
+          exact or_iff_left fun ⟨k,ne,hk⟩ => other k ne hk
+        have aa : (∃ k, x k = ones) ↔ x i = ones := by
+          simpa only [Function.update_eq_self] using exists_all_true_update_iff (x i)
         have bb : (∃ k, Function.update x i (flipCoord (x i) j) k = ones) ↔
-            flipCoord (x i) j = ones := by
-          constructor
-          · rintro ⟨k,eq⟩; by_cases e : k=i
-            · simpa [e] using eq
-            · exact (other k e (by simpa [e] using eq)).elim
-          · intro e; exact ⟨i,by simp [e]⟩
+            flipCoord (x i) j = ones := exists_all_true_update_iff (flipCoord (x i) j)
         rw [prod_eq_single i]
         · have red : f x = decide (near (x i) ∧ x i j = true) := by
-            unfold f; exact decide_eq_decide.mpr (aa.trans (orig _))
+            unfold f; exact decide_eq_decide.mpr (aa.trans (all_true_iff _))
           have red' : f (Function.update x i (flipCoord (x i) j)) =
               decide (near (x i) ∧ x i j = false) := by
             unfold f; exact decide_eq_decide.mpr (bb.trans (local_eq _))

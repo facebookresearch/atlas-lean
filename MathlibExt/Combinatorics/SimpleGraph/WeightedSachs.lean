@@ -430,15 +430,24 @@ private lemma propagate {p q : Perm V} (same : links p = links q) {i : V} (hi : 
     exact mem_image_of_mem _ (by simpa only [support_inv] using inQ)
   have prev := both _ he
   rw [back, ← prev]; simp
+private lemma carries {p q c : Perm V} (same : links p = links q) (hc : c ∈ p.cycleFactorsFinset)
+    {i} (hi : i ∈ c.support) (go : p i = q i) : c ∈ q.cycleFactorsFinset := by
+  obtain ⟨cyc, val⟩ := mem_cycleFactorsFinset_iff.mp hc
+  refine mem_cycleFactorsFinset_iff.mpr ⟨cyc, ?_⟩; intro j hj
+  obtain ⟨k, rfl⟩ := cyc.exists_pow_eq (Perm.mem_support.mp hi) (Perm.mem_support.mp hj)
+  clear hj; induction k with
+  | zero => simpa using (val i hi).trans go
+  | succ k ih =>
+    let a := (c ^ k) i; have ha : a ∈ c.support := pow_apply_mem_support.mpr hi
+    have step : c a = p a := val _ ha
+    rw [pow_succ', Perm.mul_apply]; change c (c a) = q (c a)
+    exact (val _ (apply_mem_support.mpr ha)).trans
+      (step ▸ propagate same (mem_cycleFactorsFinset_support_le hc ha) (step.symm.trans ih))
 private lemma agrees {p q : Perm V} (cyc : p.IsCycle) (same : links p = links q) {i}
     (hi : i ∈ p.support) (go : p i = q i) : p = q := by
   apply Equiv.ext; intro j; by_cases hj : j ∈ p.support
-  · obtain ⟨n, rfl⟩ := cyc.exists_pow_eq (Perm.mem_support.mp hi) (Perm.mem_support.mp hj)
-    clear hj; induction n with
-    | zero => simpa using go
-    | succ n ih =>
-      rw [pow_succ', Perm.mul_apply]
-      apply propagate same (pow_apply_mem_support.mpr hi); exact ih
+  · have self : p ∈ p.cycleFactorsFinset := mem_cycleFactorsFinset_iff.mpr ⟨cyc, fun _ _ => rfl⟩
+    exact (mem_cycleFactorsFinset_iff.mp (carries same self hi go)).2 j hj
   · have hq : j ∉ q.support := by simpa only [moved_iff, same] using hj
     rw [notMem_support.mp hj, notMem_support.mp hq]
 
@@ -467,19 +476,6 @@ private lemma union_edges (p : Perm V) : (figure p).biUnion edges = links p := b
     refine mem_biUnion.mpr ⟨component c, mem_image_of_mem _ hc, ?_⟩
     rw [edges_component]; have ci : i ∈ c.support := by simpa [c, Perm.mem_support] using hi
     exact mem_image.mpr ⟨i, ci, by simp [c]⟩
-private lemma carries {p q c : Perm V} (same : links p = links q) (hc : c ∈ p.cycleFactorsFinset)
-    {i} (hi : i ∈ c.support) (go : p i = q i) : c ∈ q.cycleFactorsFinset := by
-  obtain ⟨cyc, val⟩ := mem_cycleFactorsFinset_iff.mp hc
-  refine mem_cycleFactorsFinset_iff.mpr ⟨cyc, ?_⟩; intro j hj
-  obtain ⟨k, rfl⟩ := cyc.exists_pow_eq (Perm.mem_support.mp hi) (Perm.mem_support.mp hj)
-  clear hj; induction k with
-  | zero => simpa using (val i hi).trans go
-  | succ k ih =>
-    let a := (c ^ k) i; have ha : a ∈ c.support := pow_apply_mem_support.mpr hi
-    have step : c a = p a := val _ ha
-    rw [pow_succ', Perm.mul_apply]; change c (c a) = q (c a)
-    exact (val _ (apply_mem_support.mpr ha)).trans
-      (step ▸ propagate same (mem_cycleFactorsFinset_support_le hc ha) (step.symm.trans ih))
 private lemma reverse_factor {p c : Perm V} (hf : c ∈ p⁻¹.cycleFactorsFinset) :
     c⁻¹ ∈ p.cycleFactorsFinset := by
   obtain ⟨cyc, val⟩ := mem_cycleFactorsFinset_iff.mp hf
