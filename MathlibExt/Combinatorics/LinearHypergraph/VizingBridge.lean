@@ -36,7 +36,7 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Simple graph of a family of vertex sets.** For a finite family $G$ of subsets of $V$,
+/- **Simple graph of a family of vertex sets.** For a finite family $G$ of subsets of $V$,
 this is the simple graph on $V$ in which $u$ and $v$ are adjacent exactly when $u \ne v$ and
 $\{u, v\} \in G$. -/
 def toSimpleGraph (G : Finset (Finset V)) : SimpleGraph V where
@@ -47,7 +47,7 @@ def toSimpleGraph (G : Finset (Finset V)) : SimpleGraph V where
 instance (G : Finset (Finset V)) : DecidableRel (toSimpleGraph G).Adj :=
   fun u v => inferInstanceAs (Decidable (u ≠ v ∧ ({u, v} : Finset V) ∈ G))
 
-/-- **Adjacency in the simple graph of a family of vertex sets.** In the simple graph of $G$,
+/- **Adjacency in the simple graph of a family of vertex sets.** In the simple graph of $G$,
 $u$ and $v$ are adjacent if and only if $u \ne v$ and $\{u, v\} \in G$. -/
 @[simp]
 theorem toSimpleGraph_adj {G : Finset (Finset V)} {u v : V} :
@@ -99,7 +99,7 @@ private theorem maxDegree_toSimpleGraph_le [Fintype V] {G : Finset (Finset V)}
   exact hD v
 
 /-- **Edge colourings of the simple graph of an edge set.** Let every edge of $G$ have exactly
-two vertices and let $k > 0$. If the simple graph of $G$ has a proper edge colouring with colours
+two vertices and let $k > 0$. If the simple graph of $G$ admits a proper edge colouring with colours
 in $\{0, \dots, k - 1\}$, then $G$ is $k$-edge-colourable. -/
 private theorem edgeColorable_of_edgeLabeling {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2)
     {k : ℕ} (hk : 0 < k) (C : (toSimpleGraph G).EdgeLabeling (Fin k))
@@ -181,10 +181,10 @@ private theorem edgeColorable_of_card_filter_degree_eq_le_two {V : Type*} [Finty
 
 /-- **Vizing's theorem** (Kang–Kelly–Kühn–Methuku–Osthus, Theorem 4.5). Let $G$ be a graph on a
 finite vertex set $V$, given as a set of two-element subsets of $V$, and let $D \in \mathbb N$ with
-$d_G(v) \le D$ for every vertex $v$. Then $G$ has a proper edge colouring with colours in $[D + 1] =
-\{0, \dots, D\}$ (distinct edges sharing a vertex get distinct colours). If moreover $D > 0$ and at
-most two vertices $v$ have $d_G(v) = D$, then $G$ has a proper edge colouring with colours in $[D] =
-\{0, \dots, D - 1\}$.
+$d_G(v) \le D$ for every vertex $v$. Then $G$ admits a proper edge colouring with colours in $[D +
+1] = \{0, \dots, D\}$ (distinct edges sharing a vertex get distinct colours). If moreover $D > 0$
+and at most two vertices $v$ have $d_G(v) = D$, then $G$ admits a proper edge colouring with colours
+in $[D] = \{0, \dots, D - 1\}$.
 
 The paper states the second part without $D > 0$. A colouring here assigns a colour to every
 subset of $V$, so none takes values in $[0] = \emptyset$; the paper applies the second part only
@@ -206,14 +206,17 @@ theorem thm_4_5_of_pos :
 
 /-- **Vizing's theorem** (Kang–Kelly–Kühn–Methuku–Osthus, Theorem 4.5). Let $G$ be a graph on a
 finite vertex set $V$, given as a set of two-element subsets of $V$, and let $D \in \mathbb N$ with
-$d_G(v) \le D$ for every vertex $v$. Then $G$ has a proper edge colouring with colours in $[D + 1] =
-\{0, \dots, D\}$ (distinct edges sharing a vertex get distinct colours). If moreover $D > 0$ and at
-most two vertices $v$ have $d_G(v) = D$, then $G$ has a proper edge colouring with colours in $[D] =
-\{0, \dots, D - 1\}$.
+$d_G(v) \le D$ for every vertex $v$. Then $G$ admits a proper edge colouring with colours in $[D +
+1] = \{0, \dots, D\}$ (distinct edges sharing a vertex get distinct colours). If moreover $D > 0$
+and at most two vertices $v$ have $d_G(v) = D$, then $G$ admits a proper edge colouring with colours
+in $[D] = \{0, \dots, D - 1\}$.
 
 The paper states the second part without $D > 0$. A colouring here assigns a colour to every
 subset of $V$, so none takes values in $[0] = \emptyset$; the paper applies the second part only
-with $D > 0$. -/
+with $D > 0$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 4.5)][kang2023efl]. -/
 theorem thm_4_5 : Thm45Statement := thm_4_5_of_pos
 
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz

@@ -20,7 +20,7 @@ Lemma 7.12 of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof
 Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618 (arXiv:2101.04698), numbered
 as in arXiv v2: let $H$ be a linear hypergraph on $n$ vertices whose edges have at least two
 vertices and let $e \in H$ be huge. Then either some matching $M' \ni e$ whose other edges have
-two vertices covers every vertex of degree $n - 1$ and all but at most five vertices of degree
+two vertices covers every vertex of degree $n - 1$ and all except at most five vertices of degree
 $n - 2$, or $\chi'(H) \le n$.
 
 ## Proof
@@ -199,19 +199,23 @@ private theorem exists_matching_of_insert {V : Type*} [DecidableEq V] {H M : Fin
 /-- **A huge edge, for an edge with at least four vertices** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma
 7.12). Let $V$ be a finite vertex set with $n = |V|$ and let $H$ be a linear hypergraph on $V$ (a
 set of subsets of $V$, any two distinct ones sharing at most one vertex) whose edges all have at
-least two vertices. Let $e \in H$ with $|e| \ge 4$. Then at least one of the following holds:
+least two vertices. Let $e \in H$ with $|e| \ge 4$. Then one or more of the following hold:
 
 * (7.12:a) there is a set $M \subseteq H$ of pairwise disjoint edges with $e \in M$, every other
   edge of $M$ having exactly two vertices, such that $V(M) = \bigcup_{f \in M} f$ contains every
-  vertex of degree $n - 1$ in $H$ and all but at most five vertices of degree $n - 2$ in $H$;
-* (7.12:b) $\chi'(H) \le n$: there is a proper edge colouring of $H$ with colours in
+  vertex of degree $n - 1$ in $H$ and all except at most five vertices of degree $n - 2$ in $H$;
+* (7.12:b) $\chi'(H) \le n$: $H$ admits a proper edge colouring with colours in
   $[n] = \{0, \dots, n - 1\}$, giving distinct colours to distinct intersecting edges.
 
 Theorem 4.5 of the paper, Vizing's theorem in the form used there, is assumed as a hypothesis: for
-every graph $G$ on a finite vertex set and every natural number $D$ with $\Delta(G) \le D$, $G$ has
-a proper edge colouring with $D + 1$ colours, and if moreover $D > 0$ and at most two vertices have
-degree exactly $D$, then $G$ has one with $D$ colours. The paper assumes instead that $e$ is huge
-and that $\{e\}$ is a difficult matching, for $n$ large; this version needs only $|e| \ge 4$. -/
+every graph $G$ on a finite vertex set and every natural number $D$ with $\Delta(G) \le D$, $G$
+admits a proper edge colouring with $D + 1$ colours, and if moreover $D > 0$ and at most two
+vertices have degree exactly $D$, then $G$ has one with $D$ colours. The paper assumes instead that
+$e$ is huge and that $\{e\}$ is a difficult matching, for $n$ large; this version needs only $|e|
+\ge 4$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 7.12)][kang2023efl]. -/
 theorem exists_matching_or_edgeColorable (h45 : Thm45Statement) {V : Type} [Fintype V]
     [DecidableEq V] {H : Finset (Finset V)} (hH : IsLinear H) (h2 : ∀ f ∈ H, 2 ≤ #f)
     {e : Finset V} (he : e ∈ H) (he4 : 4 ≤ #e) :
@@ -483,19 +487,19 @@ small $\beta > 0$ and all sufficiently large $n$ (depending on $\beta$), the fol
 is the paper's hierarchy $0 < 1/n_0 \ll \beta \ll 1$. Let $V$ be a finite vertex set with $n = |V|$
 and let $H$ be a linear hypergraph on $V$ (a set of subsets of $V$, any two distinct ones sharing at
 most one vertex) whose edges all have at least two vertices, that is, with no singleton edge (and no
-empty edge). Let $e \in H$ be huge: $|e| \ge \beta n / 4$. Then at least one of the following holds:
+empty edge). Let $e \in H$ be huge: $|e| \ge \beta n / 4$. Then one or more of the following hold:
 
 * (7.12:a) there is a set $M \subseteq H$ of pairwise disjoint edges with $e \in M$, every other
   edge of $M$ having exactly two vertices, such that $V(M) = \bigcup_{f \in M} f$ contains every
-  vertex of degree $n - 1$ in $H$ and all but at most five vertices of degree $n - 2$ in $H$;
-* (7.12:b) $\chi'(H) \le n$: there is a proper edge colouring of $H$ with colours in
+  vertex of degree $n - 1$ in $H$ and all except at most five vertices of degree $n - 2$ in $H$;
+* (7.12:b) $\chi'(H) \le n$: $H$ admits a proper edge colouring with colours in
   $[n] = \{0, \dots, n - 1\}$, giving distinct colours to distinct intersecting edges.
 
 Theorem 4.5 of the paper, Vizing's theorem in the form used there, is assumed as a hypothesis: for
-every graph $G$ on a finite vertex set and every natural number $D$ with $\Delta(G) \le D$, $G$ has
-a proper edge colouring with $D + 1$ colours, and if moreover $D > 0$ and at most two vertices have
-degree exactly $D$, then $G$ has one with $D$ colours. The paper also assumes that $\{e\}$ is a
-difficult matching; this hypothesis is dropped (a strengthening).
+every graph $G$ on a finite vertex set and every natural number $D$ with $\Delta(G) \le D$, $G$
+admits a proper edge colouring with $D + 1$ colours, and if moreover $D > 0$ and at most two
+vertices have degree exactly $D$, then $G$ has one with $D$ colours. The paper also assumes that
+$\{e\}$ is a difficult matching; this hypothesis is dropped (a strengthening).
 
 Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
 conjecture* (Lemma 7.12)][kang2023efl]. -/

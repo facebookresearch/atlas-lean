@@ -109,7 +109,10 @@ $\Delta \ge \Delta_0$, every finite simple graph $G$ with maximum degree at most
 for every vertex $v$, the neighbourhood $N(v)$ spans at most $(1 - \zeta) \binom{\Delta}{2}$ edges
 has a proper vertex colouring with $\lfloor (1 - \zeta^3 / 10^9) \Delta \rfloor$ colours. The
 paper's Theorem 6.4 (M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method*,
-Theorem 10.5) gives $(1 - \zeta/e^6) \Delta$ colours; this version has a weaker constant. -/
+Theorem 10.5) gives $(1 - \zeta/e^6) \Delta$ colours; this version has a weaker constant.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 6.4)][kang2023efl]. -/
 theorem thm_6_4 : Thm64ConstStatement (1 / 10 ^ 9) 3 := by
   intro ζ hζ hζ1
   filter_upwards [chromaticNumber_le_of_locallySparse.{0} ζ hζ hζ1] with Δ hΔ

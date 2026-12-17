@@ -80,7 +80,7 @@ theorem exists_colourSets {α : Type*} [Fintype α] (B L : Finset α) (D D' : �
 -- edges of size at least two, and let every colour $c \in C_d$ have a colour class $\{e_c\}$
 -- consisting of one huge edge. Then $H$ is $n$-edge-colourable, or every colour $c \in C_d$ has a
 -- matching $M_c \subseteq H$ with $\varphi^{-1}(c) \subseteq M_c$, all other edges of $M_c$ in
--- $G = H^{(2)}$, covering $V^{(n-1)}(H)$ and all but at most five vertices of
+-- $G = H^{(2)}$, covering $V^{(n-1)}(H)$ and all except at most five vertices of
 -- $V^{(n-2)}(H)$ (D1).
 theorem exists_difficultMatchings {β : ℝ} (h712 : Lemma712At β (Fintype.card V))
     (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card) {α : Type*} [DecidableEq α]

@@ -122,7 +122,10 @@ set and let $G$ be a bipartite graph with parts $A$ and $B$ (every edge is $\{a,
 A$, $b \in B$). Let $\delta_A, \delta_B \in \mathbb N$ with $d_G(a) \ge \delta_A$ for every $a \in
 A$ and $d_G(b) \ge \delta_B$ for every $b \in B$. If $|A| \le |B|$ and $\delta_A + \delta_B \ge
 |A|$, then $G$ has a matching (a set of pairwise disjoint edges) covering $A$. The paper takes
-$\delta_A$ and $\delta_B$ to be the minimum degrees of the vertices in $A$ and in $B$. -/
+$\delta_A$ and $\delta_B$ to be the least degrees in $A$ and in $B$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 9.1)][kang2023efl]. -/
 theorem obs_9_1 : Obs91Statement := by
   intro W _ _ A B G hAB hG dA dB hA hB hcard hd
   obtain ⟨f, hf, hfB⟩ := Matching.exists_injective_of_le_add_minDegree
@@ -139,7 +142,10 @@ finite set and let $G$ be a bipartite graph with parts $A$ and $B$ (every edge i
 $e_G(S, T)$ is the number of pairs $(x, y) \in S \times T$ with $\{x, y\} \in G$. If $|A \cup B| \le
 \rho |A| / \xi$ and every $v \in A$ has $d_G(v) \ge 2 \rho |A|$, then $G$ has a matching (a set of
 pairwise disjoint edges) covering $A$. (The paper's hierarchy is $0 < \xi \ll \rho \le 1$.) The
-proof shows that every $\xi \in (0, \rho)$ works. -/
+proof shows that every $\xi \in (0, \rho)$ works.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 7.8)][kang2023efl]. -/
 theorem obs_7_8 : Obs78Statement := by
   intro ρ hρ
   filter_upwards [eventually_mem_nhdsWithin,
@@ -177,7 +183,10 @@ set of two-element subsets of $X$) that is upper $(\rho, \xi)$-regular on $X$: $
 is the number of pairs $(x, y) \in S \times T$ with $\{x, y\} \in G$. If every $v \in X$ has $d_G(v)
 \ge 3 \rho m / 4$, then $G$ has a perfect matching: a set of pairwise disjoint edges covering $X$.
 (The paper's hierarchy is $0 < 1/m \ll \xi \ll \rho \le 1$.) The proof shows that every $\xi \in (0,
-\rho/12)$ and every even $m \ge 64/\rho^2$ work. -/
+\rho/12)$ and every even $m \ge 64/\rho^2$ work.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 7.9)][kang2023efl]. -/
 theorem obs_7_9 : Obs79Statement := by
   intro ρ hρ
   have hρ0 : 0 < ρ := hρ.1
@@ -285,7 +294,10 @@ for every vertex $w$; (ii) some $U \subseteq V$ with $|U| \le \delta n$ meets ev
 $\delta n$ vertices $w$. Then $G$ has a proper edge colouring $\varphi$ (distinct edges sharing a
 vertex get distinct colours) with $\varphi(e) \in C$ for every edge $e$ and $\varphi(uv) \notin C_u
 \cup C_v$ for every edge $uv$. The colours are taken from a nonempty set because a colouring here
-assigns a colour to every subset of $V$. -/
+assigns a colour to every subset of $V$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 9.2)][kang2023efl]. -/
 theorem lemma_9_2_of_nonempty (δ : ℝ) (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (V : Type) [Fintype V]
     [DecidableEq V] (G : Finset (Finset V)) (hG : ∀ e ∈ G, e.card = 2) (κ : Type)
     [DecidableEq κ] [Nonempty κ] (C : Finset κ) (hC : 7 * δ * Fintype.card V ≤ (C.card : ℝ))
@@ -312,7 +324,10 @@ for every vertex $w$; (ii) some $U \subseteq V$ with $|U| \le \delta n$ meets ev
 $\delta n$ vertices $w$. Then $G$ has a proper edge colouring $\varphi$ (distinct edges sharing a
 vertex get distinct colours) with $\varphi(e) \in C$ for every edge $e$ and $\varphi(uv) \notin C_u
 \cup C_v$ for every edge $uv$. The colours are taken from a nonempty set because a colouring here
-assigns a colour to every subset of $V$. -/
+assigns a colour to every subset of $V$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 9.2)][kang2023efl]. -/
 theorem lemma_9_2 : Lemma92Statement :=
   fun δ hδ V _ _ G hG κ _ _ C hC Cw hCw h1 hU h3 h4 =>
     lemma_9_2_of_nonempty δ hδ V G hG κ C hC Cw hCw h1 hU h3 h4

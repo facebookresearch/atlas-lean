@@ -80,7 +80,10 @@ $(\rho, \gamma, G')$-typical with respect to $\mathcal V$ and upper $(\rho, \xi,
 
 The paper states the lemma for a hierarchy of constants, a linear hypergraph and
 $|\mathcal V| \le n^{\log n}$; this version fixes explicit constants and needs neither linearity nor
-the bound on $|\mathcal V|$. -/
+the bound on $|\mathcal V|$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 10.4)][kang2023efl]. -/
 theorem exists_regularisingReservoir_of_bounds {H 𝒱 Rabs : Finset (Finset V)} {ρ ε ξ : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1 / 45) (hε0 : 0 < ε) (hερ : ε ≤ ρ ^ 2 / 240)
     (hξρ : ξ ≤ ρ) (hεn : 1 ≤ ε * Fintype.card V) (hξn : 2 ≤ ξ * Fintype.card V)

@@ -36,7 +36,10 @@ set and let $G$ be a bipartite graph with parts $A$ and $B$ (every edge is $\{a,
 A$, $b \in B$). Let $\delta_A, \delta_B \in \mathbb N$ with $d_G(a) \ge \delta_A$ for every $a \in
 A$ and $d_G(b) \ge \delta_B$ for every $b \in B$. If $|A| \le |B|$ and $\delta_A + \delta_B \ge
 |A|$, then $G$ has a matching (a set of pairwise disjoint edges) covering $A$. The paper takes
-$\delta_A$ and $\delta_B$ to be the minimum degrees of the vertices in $A$ and in $B$. -/
+$\delta_A$ and $\delta_B$ to be the least degrees in $A$ and in $B$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 9.1)][kang2023efl]. -/
 def Obs91Statement : Prop :=
   ∀ (W : Type) [Fintype W] [DecidableEq W] (A B : Finset W) (G : Finset (Finset W)),
     Disjoint A B → (∀ e ∈ G, ∃ a ∈ A, ∃ b ∈ B, e = {a, b}) →
@@ -53,7 +56,10 @@ for every vertex $w$; (ii) some $U \subseteq V$ with $|U| \le \delta n$ meets ev
 $\delta n$ vertices $w$. Then $G$ has a proper edge colouring $\varphi$ (distinct edges sharing a
 vertex get distinct colours) with $\varphi(e) \in C$ for every edge $e$ and $\varphi(uv) \notin C_u
 \cup C_v$ for every edge $uv$. The colours are taken from a nonempty set because a colouring here
-assigns a colour to every subset of $V$. -/
+assigns a colour to every subset of $V$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 9.2)][kang2023efl]. -/
 def Lemma92Statement : Prop :=
   ∀ δ ∈ Set.Ioo (0 : ℝ) 1, ∀ (V : Type) [Fintype V] [DecidableEq V] (G : Finset (Finset V)),
     (∀ e ∈ G, e.card = 2) →
@@ -82,7 +88,10 @@ $G \subseteq H$ has all its edges inside $X$ and is lower $(\rho, \xi)$-regular 
 $n \le (1 + \alpha \xi) |X|$, then $H$ is lower $(\rho (1 - \alpha)^2, \xi / (1 - \alpha))$-regular
 on $V$.
 
-In the paper $G$ is a graph throughout; (9.4.1) here allows any sets of vertex sets. -/
+In the paper $G$ is a graph throughout; (9.4.1) here allows any sets of vertex sets.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 9.4)][kang2023efl]. -/
 def Obs94Statement : Prop :=
   ∀ α ∈ Set.Ioo (0 : ℝ) 1, ∀ ξ ∈ Set.Ioo (0 : ℝ) 1, ∀ ρ ∈ Set.Ioo (0 : ℝ) 1,
   ∀ (V : Type) [Fintype V] [DecidableEq V],
@@ -103,7 +112,7 @@ lower $(p, \varepsilon)$-regular: $e_G(S, T) \ge (p - \varepsilon) |S| |T|$ for 
 S \times T$ with $\{x, y\} \in G$. Let $\Delta = \Delta(G)$ be its maximum degree, assume $\Delta -
 d_G(v) \le \nu n$ for every vertex $v$ (that is, $\Delta(G) - \delta(G) \le \nu n$), and let
 $\mathrm{def}(v) = \Delta - d_G(v)$. If $n$ is even and some vertex $w$ of minimum degree satisfies
-$\mathrm{def}(w) \le \sum_{v \ne w} \mathrm{def}(v)$, then $G$ has a proper edge colouring with
+$\mathrm{def}(w) \le \sum_{v \ne w} \mathrm{def}(v)$, then $G$ admits a proper edge colouring with
 colours in $[\Delta] = \{0, \dots, \Delta - 1\}$, so $\chi'(G) = \Delta(G)$.
 
 Source: [S. Glock, D. Kühn and D. Osthus, *Optimal path and cycle decompositions of dense
@@ -126,8 +135,11 @@ graph (a set of two-element subsets) on a finite vertex set $V$ with $|V| = n$ t
 with $|S|, |T| \ge \varepsilon n$, where $e_G(S, T)$ is the number of pairs $(x, y) \in S \times T$
 with $\{x, y\} \in G$. Let $\Delta = \Delta(G)$ be its maximum degree and assume $\Delta - d_G(v)
 \le \eta n$ for every vertex $v$. If at least $\Delta$ vertices have degree less than $\Delta$, then
-$G$ has a proper edge colouring with colours in $[\Delta] = \{0, \dots, \Delta - 1\}$, so
-$\chi'(G) = \Delta(G)$. -/
+$G$ admits a proper edge colouring with colours in $[\Delta] = \{0, \dots, \Delta - 1\}$, so
+$\chi'(G) = \Delta(G)$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Corollary 9.6)][kang2023efl]. -/
 def Cor96Statement : Prop :=
   ∀ p ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ ηε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →

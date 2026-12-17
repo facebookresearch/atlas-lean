@@ -54,7 +54,10 @@ for a real number $\varepsilon$ let $U = \{v \in V : d_G(v) \ge (1 - \varepsilon
 edge $e \in H$ has $|e| \ge 3$ and contains a vertex of $U$, then $|e| \le \varepsilon n$.
 
 The paper states this for the edges $e \in H \setminus E(G)$ that meet $U$, in a hypergraph
-without singleton edges; here the edge is required to have at least three vertices. -/
+without singleton edges; here the edge is required to have at least three vertices.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Claim 1, (1.1), in Section 11)][kang2023efl]. -/
 theorem IsLinear.card_le_of_mem_nearFullVerts (hH : IsLinear H) {e : Finset V} (he : e ∈ H)
     (h3 : 3 ≤ e.card) {w : V} (hw : w ∈ e) {ε : ℝ} (hU : w ∈ nearFullVerts id H ε) :
     (e.card : ℝ) ≤ ε * Fintype.card V := by
@@ -156,7 +159,10 @@ $$\mathrm{vol}(X) = \sum_{e \in X} \binom{|e|}{2} \Big/ \binom{n}{2}$$
 
 is at least $1 - \delta$, then $|U| \le 2 \delta n$.
 
-The paper applies this with $X$ the FPP-extremal edges when $\varphi$ is of Type B. -/
+The paper applies this with $X$ the FPP-extremal edges when $\varphi$ is of Type B.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Claim 1, (1.3), in Section 11)][kang2023efl]. -/
 theorem IsLinear.card_nearFullVerts_le_of_vol (hH : IsLinear H) {X : Finset (Finset V)}
     (hXH : X ⊆ H) (hX3 : ∀ e ∈ X, 3 ≤ e.card) {δ ε : ℝ} (hδ : 0 ≤ δ) (hε : ε ≤ 1 / 2)
     (hvol : 1 - δ ≤ vol X) (hn : 2 ≤ Fintype.card V) :
@@ -246,7 +252,10 @@ at most $\delta n$ elements is difficult. Here (Definition 7.10) $M$ is difficul
 $|V \setminus U| \ge 2$ and $3 |V \setminus U| \le 4 |(V \setminus U) \cap V(M)|$.
 
 Neither $H$ nor $M$ needs to be linear or a matching. In the paper this shows that a Type B
-colouring has no difficult colour class. -/
+colouring has no difficult colour class.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Claim 1, (1.3), in Section 11)][kang2023efl]. -/
 theorem not_isDifficult_of_card_covered_le {ε δ : ℝ} {M : Finset (Finset V)}
     (hU : ((nearFullVerts id H ε).card : ℝ) ≤ 2 * δ * Fintype.card V) (hδ : 8 * δ < 1)
     (hM : ((covered id M).card : ℝ) ≤ δ * Fintype.card V) : ¬ IsDifficult id H ε M := by
@@ -281,7 +290,10 @@ $U = \{v \in V : d_G(v) \ge (1 - \varepsilon) n\}$. Call a set $M$ of subsets of
 $\{e_1\}$ and $\{e_2\}$ are difficult.
 
 The paper concludes from this that a Type A colouring has at most one difficult colour class
-containing a huge edge. -/
+containing a huge edge.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Claim 1, (1.4), in Section 11)][kang2023efl]. -/
 theorem IsLinear.not_isDifficult_pair (hH : IsLinear H) {e₁ e₂ : Finset V} (h₁ : e₁ ∈ H)
     (h₂ : e₂ ∈ H) (hne : e₁ ≠ e₂) {ε : ℝ} (hd₁ : IsDifficult id H ε {e₁})
     (hd₂ : IsDifficult id H ε {e₂}) : False := by
@@ -392,7 +404,10 @@ $|U| \ge (1 - 10\varepsilon) n$ and $|\{v \in V : d_G(v) = n - 1\}| \ge (\rho - 
 If $|U| > (1 - 10\varepsilon) n$, then
 $|U \setminus V^{(n-1)}(H)| \ge (1 - \rho + 5\varepsilon) n$.
 
-In the paper $U \setminus V^{(n-1)}(H)$ is the defect set $S$ of Type $A_1$ in (11.3). -/
+In the paper $U \setminus V^{(n-1)}(H)$ is the defect set $S$ of Type $A_1$ in (11.3).
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* ((11.4) in Section 11)][kang2023efl]. -/
 theorem IsLinear.le_card_sdiff_degEq_of_not_isFull (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
     {ρ ε : ℝ} (hfull : ¬ IsFull H ρ ε)
     (hU : (1 - 10 * ε) * Fintype.card V < (nearFullVerts id H ε).card) :

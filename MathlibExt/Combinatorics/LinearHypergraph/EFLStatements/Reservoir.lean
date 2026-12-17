@@ -53,7 +53,10 @@ is a $(\rho, \gamma, \xi, \varepsilon)$-absorber for a family $\mathcal V$ of ve
 \rho |N_{G'}(v) \setminus X| \bigr| \le \gamma n$, where $N_R(v) = \{u : \{u, v\} \in R\}$; and for
 all disjoint $S, T \subseteq V$ with $|S|, |T| \ge \xi n$, $e_{G' \cap R}(S, T) \le \rho \,
 e_{G'}(S, T) + \xi |S| |T|$, where $e_F(S, T)$ is the number of pairs $(x, y) \in S \times T$ with
-$\{x, y\} \in F$. (The paper's hierarchy is $0 < 1/n_0 \ll \xi, \varepsilon, \rho < 1$.) -/
+$\{x, y\} \in F$. (The paper's hierarchy is $0 < 1/n_0 \ll \xi, \varepsilon, \rho < 1$.)
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 10.3)][kang2023efl]. -/
 def Prop103Statement : Prop :=
   ∀ ξ ∈ Set.Ioo (0 : ℝ) 1, ∀ ε ∈ Set.Ioo (0 : ℝ) 1, ∀ ρ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -89,7 +92,10 @@ $\bigl| |N_R(v) \cap X| - \rho |N_{G'}(v) \cap X| \bigr| \le \gamma n$ and
 $\bigl| |N_R(v) \setminus X| - \rho |N_{G'}(v) \setminus X| \bigr| \le \gamma n$, where
 $N_R(v) = \{u : \{u, v\} \in R\}$; and for all disjoint $S, T \subseteq V$ with
 $|S|, |T| \ge \xi n$, $e_{G' \cap R}(S, T) \le \rho \, e_{G'}(S, T) + \xi |S| |T|$, where
-$e_F(S, T)$ is the number of pairs $(x, y) \in S \times T$ with $\{x, y\} \in F$. -/
+$e_F(S, T)$ is the number of pairs $(x, y) \in S \times T$ with $\{x, y\} \in F$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 10.4)][kang2023efl]. -/
 def Lemma104Statement : Prop :=
   ∀ᶠ ρ in 𝓝[>] (0 : ℝ), ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ᶠ ξ in 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -121,7 +127,10 @@ pseudorandom reservoir (Definition 10.1); a Type $A_2$ reservoir is $R_{\mathrm{
 R_{\mathrm{reg}}$ with $R_{\mathrm{abs}}$ a $(\rho/2, \xi, \xi, \varepsilon)$-absorber for $\mathcal
 V$ that is lower $(\rho/2, \xi, G')$-regular and $R_{\mathrm{reg}}$ a $(\rho, \xi, \varepsilon,
 R_{\mathrm{abs}}, \mathcal V)$-regularising reservoir; a Type $B$ reservoir is a $(\rho, \xi, \xi,
-\varepsilon)$-absorber for $\mathcal V$. -/
+\varepsilon)$-absorber for $\mathcal V$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 10.6)][kang2023efl]. -/
 def Lemma106Statement : Prop :=
   ∀ᶠ p : ℝ × ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ),
   ∀ᶠ q : ℝ × ℕ in 𝓝[>] (0 : ℝ) ×ˢ atTop, ∀ᶠ n in atTop,

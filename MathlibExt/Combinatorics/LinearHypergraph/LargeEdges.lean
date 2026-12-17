@@ -21,8 +21,8 @@ Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618 proves
 bound for linear hypergraphs all of whose edges are FPP-extremal or larger:
 
 **Lemma 5.1.** Let `0 < 1/n₀ ≪ δ ≪ 1` and `n ≥ n₀`. If `H` is an `n`-vertex linear hypergraph
-in which every edge `e` satisfies `|e| ≥ (1 - δ) √n`, then `H` has a proper edge colouring with `n`
-colours in which each colour is assigned to at most two edges.
+in which every edge `e` satisfies `|e| ≥ (1 - δ) √n`, then `H` admits a proper edge colouring with
+`n` colours in which each colour is assigned to at most two edges.
 
 Since the hypothesis only weakens as `δ` grows, "for all sufficiently small `δ > 0`" is the same as
 "for some `δ > 0`"; we prove the statement with `δ = 1/1000` and `n₀ = 10¹⁴`.
@@ -150,11 +150,14 @@ private lemma IsLinear.sum_card_mul_self_sub_le' {H : Finset (Finset V)} (hH : I
 /-- **Colouring FPP-extremal and larger edges, explicit constants**
 (Kang–Kelly–Kühn–Methuku–Osthus, Lemma 5.1). Let $V$ be a finite vertex set with
 $n = |V| \ge 10^{14}$, and let $H$ be a linear hypergraph on $V$ in which every edge $e$ satisfies
-$|e| \ge (1 - 1/1000)\sqrt{n}$. Then $H$ has a proper edge colouring with colours in
+$|e| \ge (1 - 1/1000)\sqrt{n}$. Then $H$ admits a proper edge colouring with colours in
 $[n] = \{0, \dots, n-1\}$ in which every colour is used on at most two edges of $H$.
 
 The paper assumes $0 < 1/n_0 \ll \delta \ll 1$ and $|e| \ge (1 - \delta)\sqrt{n}$ for $n \ge n_0$;
-this version fixes $\delta = 1/1000$ and $n_0 = 10^{14}$. -/
+this version fixes $\delta = 1/1000$ and $n_0 = 10^{14}$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 5.1)][kang2023efl]. -/
 theorem exists_coloring_of_forall_sqrt_le_card_aux {n : ℕ} (hn : 10 ^ 14 ≤ n)
     (hcard : Fintype.card V = n) {H : Finset (Finset V)} (hH : IsLinear H)
     (hsize : ∀ e ∈ H, (1 - 1 / 1000 : ℝ) * Real.sqrt n ≤ #e) :
@@ -422,14 +425,17 @@ theorem exists_coloring_of_forall_sqrt_le_card_aux {n : ℕ} (hn : 10 ^ 14 ≤ n
   omega
 
 /-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 5.1.** There are a real number $\delta > 0$ and a
-natural number $n_0$ such that the following holds for every $n \ge n_0$. Let $V$ be a finite
+natural number $n_0$ for which the following holds for every $n \ge n_0$. Let $V$ be a finite
 vertex set with $|V| = n$, and let $H$ be a linear hypergraph on $V$ in which every edge $e$
-satisfies $|e| \ge (1 - \delta)\sqrt{n}$. Then $H$ has a proper edge colouring with colours in
+satisfies $|e| \ge (1 - \delta)\sqrt{n}$. Then $H$ admits a proper edge colouring with colours in
 $[n] = \{0, \dots, n-1\}$ in which every colour is used on at most two edges of $H$.
 
 The paper states this for every sufficiently small $\delta > 0$ ($0 < 1/n_0 \ll \delta \ll 1$);
 this version asserts one such $\delta$, and its proof takes $\delta = 1/1000$ and
-$n_0 = 10^{14}$. -/
+$n_0 = 10^{14}$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 5.1)][kang2023efl]. -/
 theorem exists_coloring_of_forall_sqrt_le_card :
     ∃ δ : ℝ, 0 < δ ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ (W : Type u) [Fintype W] [DecidableEq W],
       Fintype.card W = n → ∀ H : Finset (Finset W), IsLinear H →
@@ -442,9 +448,12 @@ theorem exists_coloring_of_forall_sqrt_le_card :
 /-- **Chromatic index of linear hypergraphs with large edges** (Kang–Kelly–Kühn–Methuku–Osthus,
 Lemma 5.1). There are a real number $\delta > 0$ and a natural number $n_0$ such that for every
 $n \ge n_0$, every linear hypergraph $H$ on a finite vertex set $V$ with $|V| = n$ in which every
-edge $e$ satisfies $|e| \ge (1 - \delta)\sqrt{n}$ is $n$-edge-colourable: it has a proper edge
+edge $e$ satisfies $|e| \ge (1 - \delta)\sqrt{n}$ is $n$-edge-colourable: it admits a proper edge
 colouring with colours in $[n] = \{0, \dots, n-1\}$, so $\chi'(H) \le n$. This is Lemma 5.1
-without the bound of two edges per colour. -/
+without the bound of two edges per colour.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 5.1)][kang2023efl]. -/
 theorem edgeColorable_of_forall_sqrt_le_card :
     ∃ δ : ℝ, 0 < δ ∧ ∃ n₀ : ℕ, ∀ n ≥ n₀, ∀ (W : Type u) [Fintype W] [DecidableEq W],
       Fintype.card W = n → ∀ H : Finset (Finset W), IsLinear H →

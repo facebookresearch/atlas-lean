@@ -50,11 +50,14 @@ open Filter Finset
 Section 11). Let the constants of the hierarchy (2.1) satisfy **Arithmetic conditions on the
 constants**, and let $n$ be a natural number at which **The results used, at $n$** holds for
 these constants. Then every linear hypergraph $H$ on a finite vertex set $V$ with $|V| = n$, all
-of whose edges have at least two vertices, has a proper edge colouring with colours in
+of whose edges have at least two vertices, admits a proper edge colouring with colours in
 $[n] = \{0, \dots, n - 1\}$: distinct edges that share a vertex get distinct colours.
 
 The proof applies Theorem 6.1 to the edges with more than $r_1$ vertices (Step 1) and then
-follows Type $A_1$, $A_2$ or $B$ of Definition 11.1. -/
+follows Type $A_1$, $A_2$ or $B$ of Definition 11.1.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Section 11, proof of Theorem 1.1)][kang2023efl]. -/
 theorem edgeColorable_of_inst (K : Consts) (hK : K.Good) {n : ℕ} (hI : K.Inst n)
     (V : Type) [Fintype V] [DecidableEq V] (hV : Fintype.card V = n) (H : Finset (Finset V))
     (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card) : EdgeColorable H n := by
@@ -68,15 +71,18 @@ theorem edgeColorable_of_inst (K : Consts) (hK : K.Good) {n : ℕ} (hI : K.Inst 
 
 /-- **Kang–Kelly–Kühn–Methuku–Osthus, Theorem 1.1**, for hypergraphs whose edges have at least
 two vertices, assuming Theorem 4.5. Suppose that Vizing's theorem holds in the form of
-Theorem 4.5: every graph $G$ in which every vertex lies in at most $D$ edges has a proper edge
+Theorem 4.5: every graph $G$ in which every vertex lies in at most $D$ edges admits a proper edge
 colouring with $D + 1$ colours, and one with $D$ colours if moreover $D > 0$ and at most two
 vertices lie in exactly $D$ edges. Then for every sufficiently large $n$, every linear
 hypergraph on a finite vertex set with $n$ elements, all of whose edges have at least two
-vertices, has a proper edge colouring with colours in $[n] = \{0, \dots, n - 1\}$.
+vertices, admits a proper edge colouring with colours in $[n] = \{0, \dots, n - 1\}$.
 
 The paper states Theorem 1.1 for all linear hypergraphs and assumes at the start of Section 11,
 without loss of generality, that there are no singleton edges; this statement covers that case.
-Theorem 6.1, Lemma 8.2, Lemma 8.3 and Theorem 9.5 enter as theorems of this library. -/
+Theorem 6.1, Lemma 8.2, Lemma 8.3 and Theorem 9.5 enter as theorems of this library.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 1.1 and Section 11)][kang2023efl]. -/
 theorem efl_no_singleton_of_statements (h45 : Thm45Statement) : EFLNoSingletonStatement := by
   have h46 : Thm46wStatement := thm_4_6w PseudorandomMatching.cor_4_3
   obtain ⟨K, hK, hI⟩ := exists_consts h45 (thm_6_1 thm_6_4 h46)
@@ -88,11 +94,14 @@ theorem efl_no_singleton_of_statements (h45 : Thm45Statement) : EFLNoSingletonSt
 /-- **Kang–Kelly–Kühn–Methuku–Osthus, Theorem 1.1**, on the vertex set
 $\{0, \dots, n - 1\}$, for hypergraphs whose edges have at least two vertices, assuming
 Theorem 4.5. Suppose that Vizing's theorem holds in the form of Theorem 4.5: every graph $G$ in
-which every vertex lies in at most $D$ edges has a proper edge colouring with $D + 1$ colours,
+which every vertex lies in at most $D$ edges admits a proper edge colouring with $D + 1$ colours,
 and one with $D$ colours if moreover $D > 0$ and at most two vertices lie in exactly $D$ edges.
 Then for every sufficiently large $n$, every linear hypergraph $H$ on
-$\{0, \dots, n - 1\}$ all of whose edges have at least two vertices has a proper edge colouring
-with colours in $\{0, \dots, n - 1\}$. -/
+$\{0, \dots, n - 1\}$ all of whose edges have at least two vertices admits a proper edge colouring
+with colours in $\{0, \dots, n - 1\}$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 1.1)][kang2023efl]. -/
 theorem efl_of_statements (h45 : Thm45Statement) : EFLFiniteStatement :=
   eflFinite_of_noSingleton (efl_no_singleton_of_statements h45)
 

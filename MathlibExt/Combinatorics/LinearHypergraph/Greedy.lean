@@ -71,8 +71,8 @@ private theorem IsProperEdgeColoring.exists_update {k : ℕ} {H₀ : Finset (Fin
     exact hc f hf g hg hfg hint
 
 /-- **Greedy extension of an edge colouring along a rank function.** Let $V$ be a type,
-$k \in \mathbb{N}$, and let $H_0$ and $D$ be disjoint finite hypergraphs on $V$. Let $c_0$ be a
-proper edge colouring of $H_0$ with colours in $[k] = \{0, \dots, k-1\}$, let $r$ be a map from the
+$k \in \mathbb{N}$, and let $H_0$ and $D$ be disjoint finite hypergraphs on $V$. Let $c_0$ colour
+the edges of $H_0$ properly with colours in $[k] = \{0, \dots, k-1\}$, let $r$ be a map from the
 finite subsets of $V$ to a linearly ordered set that is injective on $D$, and assign to every finite
 subset $e \subseteq V$ a set $F(e) \subseteq [k]$ of forbidden colours. Suppose that every $e \in D$
 satisfies
@@ -80,8 +80,10 @@ satisfies
 $$|F(e)| + \bigl|\{f \in H_0 \cup \{f' \in D : r(f') < r(e)\} :
 e \cap f \ne \emptyset\}\bigr| < k.$$
 
-Then there is a proper edge colouring $c$ of $H_0 \cup D$ with colours in $[k]$ that agrees with
-$c_0$ on $H_0$ and satisfies $c(e) \notin F(e)$ for every $e \in D$. -/
+Then some proper edge colouring $c$ of $H_0 \cup D$ with colours in $[k]$ agrees with $c_0$ on
+$H_0$ and satisfies $c(e) \notin F(e)$ for every $e \in D$.
+
+This result is derived here. -/
 theorem exists_extension_of_rank {k : ℕ} {α : Type*} [LinearOrder α] (H₀ D : Finset (Finset V))
     (c₀ : Finset V → Fin k) (hc₀ : IsProperEdgeColoring H₀ c₀) (hD : Disjoint H₀ D)
     (r : Finset V → α) (hr : Set.InjOn r D) (F : Finset V → Finset (Fin k))
@@ -127,8 +129,10 @@ $H_0$. Suppose that for every $i < m$
 $$|F(l_i)| + \bigl|\{f \in H_0 \cup \{l_0, \dots, l_{i-1}\} :
 l_i \cap f \ne \emptyset\}\bigr| < k.$$
 
-Then there is a proper edge colouring $c$ of $H_0 \cup \{l_0, \dots, l_{m-1}\}$ with colours in
-$[k]$ that agrees with $c_0$ on $H_0$ and satisfies $c(l_i) \notin F(l_i)$ for every $i < m$. -/
+Then some proper edge colouring $c$ of $H_0 \cup \{l_0, \dots, l_{m-1}\}$ with colours in $[k]$
+agrees with $c_0$ on $H_0$ and satisfies $c(l_i) \notin F(l_i)$ for every $i < m$.
+
+This result is derived here. -/
 theorem exists_extension_of_list {k : ℕ} (F : Finset V → Finset (Fin k)) :
     ∀ (l : List (Finset V)) (H₀ : Finset (Finset V)) (c₀ : Finset V → Fin k),
       IsProperEdgeColoring H₀ c₀ → l.Nodup → (∀ e ∈ l, e ∉ H₀) →
@@ -163,7 +167,9 @@ theorem exists_extension_of_list {k : ℕ} (F : Finset V → Finset (Fin k)) :
 /-- **Greedy edge colouring along a rank function.** Let $H$ be a finite hypergraph on a type $V$,
 let $k \ge 1$, and let $r$ be a map from the finite subsets of $V$ to a linearly ordered set that is
 injective on $H$. If every edge $e \in H$ meets fewer than $k$ edges $f \in H$ with $r(f) < r(e)$,
-then $H$ is $k$-edge-colourable. -/
+then $H$ is $k$-edge-colourable.
+
+This result is derived here. -/
 theorem edgeColorable_of_rank {k : ℕ} (hk : 0 < k) {α : Type*} [LinearOrder α]
     (H : Finset (Finset V)) (r : Finset V → α) (hr : Set.InjOn r H)
     (hroom : ∀ e ∈ H, #(H.filter fun f => r f < r e ∧ (e ∩ f).Nonempty) < k) :
@@ -175,7 +181,9 @@ theorem edgeColorable_of_rank {k : ℕ} (hk : 0 < k) {α : Type*} [LinearOrder �
 
 /-- **Greedy edge colouring along a list.** Let $H$ be a finite hypergraph on a type $V$, let
 $k \ge 1$, and let $l_0, \dots, l_{m-1}$ list the edges of $H$, each exactly once. If every $l_i$
-meets fewer than $k$ of the earlier edges $l_0, \dots, l_{i-1}$, then $H$ is $k$-edge-colourable. -/
+meets fewer than $k$ of the earlier edges $l_0, \dots, l_{i-1}$, then $H$ is $k$-edge-colourable.
+
+This result is derived here. -/
 theorem edgeColorable_of_list {k : ℕ} (hk : 0 < k) (H : Finset (Finset V))
     (l : List (Finset V)) (hnd : l.Nodup) (hl : l.toFinset = H)
     (hroom : ∀ (i : ℕ) (hi : i < l.length),

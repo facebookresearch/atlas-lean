@@ -37,7 +37,7 @@ open Finset
 
 variable {V : Type*} [DecidableEq V] {H : Finset (Finset V)}
 
-/-- **The empty edge does not affect edge colourability.** Let $H$ be a finite hypergraph on a type
+/- **The empty edge does not affect edge colourability.** Let $H$ be a finite hypergraph on a type
 $V$ and $k \in \mathbb{N}$. Then $H$ is $k$-edge-colourable if and only if
 $H \setminus \{\emptyset\}$ is $k$-edge-colourable. -/
 theorem edgeColorable_iff_erase_empty {k : ℕ} :
@@ -55,7 +55,9 @@ $0$-edge-colourable.)
 
 The empty edge meets no edge, distinct one-vertex edges are disjoint, and the vertex of a one-vertex
 edge lies in at most $n - 1$ edges with at least two vertices, so each edge with at most one vertex
-can take a colour unused at its vertex. -/
+can take a colour unused at its vertex.
+
+This result is derived here. -/
 theorem IsLinear.edgeColorable_of_filter_two_le [Fintype V] (hH : IsLinear H)
     (h₂ : EdgeColorable (H.filter fun e => 2 ≤ #e) (Fintype.card V)) :
     EdgeColorable H (Fintype.card V) := by
@@ -99,7 +101,9 @@ theorem IsLinear.edgeColorable_of_filter_two_le [Fintype V] (hH : IsLinear H)
 
 /-- **Reduction to edges with at least two vertices.** Let $V$ be a finite type with $n = |V|$
 elements. Suppose every linear hypergraph on $V$ all of whose edges have at least two vertices is
-$n$-edge-colourable. Then every linear hypergraph on $V$ is $n$-edge-colourable. -/
+$n$-edge-colourable. Then every linear hypergraph on $V$ is $n$-edge-colourable.
+
+This step is derived here. -/
 theorem edgeColorable_of_forall_two_le_card [Fintype V]
     (h : ∀ H : Finset (Finset V), IsLinear H → (∀ e ∈ H, 2 ≤ #e) →
       EdgeColorable H (Fintype.card V))

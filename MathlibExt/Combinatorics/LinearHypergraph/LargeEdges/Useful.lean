@@ -139,7 +139,10 @@ and $f$. So $\{e, f\}$ is a useful pair.
 The paper assumes $|g| \ge (1 - \delta)\sqrt{n}$ for every edge $g$, with
 $0 < 1/n_0 \ll \delta \ll 1$ and $n \ge n_0$, and allows up to $1/(3\delta)$ edges of size at most
 $k - 1$ through $w$; this version replaces the edge-size assumption by the bound
-$999 k \le 1000 |g| + 999$ and fixes the constants. -/
+$999 k \le 1000 |g| + 999$ and fixes the constants.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 5.5)][kang2023efl]. -/
 theorem IsLinear.card_commonNeighbors_add_two_le {H : Finset (Finset V)} (hH : IsLinear H)
     {n k : ℕ} (hcard : Fintype.card V = n) (hk : 1000 ≤ k) (hn₁ : k * k + 2 ≤ n + k)
     (hn₂ : n ≤ k * k + k + 1) (hmin : ∀ g ∈ H, 999 * k ≤ 1000 * #g + 999) {e f : Finset V}

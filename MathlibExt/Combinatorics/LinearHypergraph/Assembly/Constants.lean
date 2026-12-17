@@ -233,7 +233,10 @@ private theorem eventually_le_natCast {a : ℝ} : ∀ᶠ r : ℕ in atTop, a ≤
 hierarchy (2.1)). Real numbers $\varepsilon_2, \rho_2, \gamma_2, \delta, \sigma, \rho_1,
 \varepsilon_1, \gamma_1, \beta, \xi$ and natural numbers $r_1, r_0$: the constants of the
 hierarchy (2.1) other than $n_0$ and $\kappa$. No condition is imposed on them here; the
-conditions the proof uses are those of **Arithmetic conditions on the constants**. -/
+conditions the proof uses are those of **Arithmetic conditions on the constants**.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (the constant hierarchy (2.1))][kang2023efl]. -/
 structure Consts where
   -- $\varepsilon_2$.
   ε₂ : ℝ
@@ -316,7 +319,12 @@ $\varepsilon_2, \rho_2, \gamma_2, \delta, \sigma, \rho_1, \varepsilon_1, \gamma_
 * for Type B: $3\rho_2 \le \varepsilon_2$, $0 < \delta$, $28\delta \le \rho_2$, $8\delta < 1$,
   $\delta \le \varepsilon_2$, $\gamma_1 \le \delta$, $\beta \le \delta$, $1 \le \delta r_0$ and
   $\delta \le \gamma_2$;
-* and $4\bigl(\xi + \sqrt{14\sqrt{\gamma_1}}\bigr) \le \sqrt{\varepsilon_1}$. -/
+* and $4\bigl(\xi + \sqrt{14\sqrt{\gamma_1}}\bigr) \le \sqrt{\varepsilon_1}$.
+
+The explicit inequalities are derived here.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (the constant hierarchy (2.1))][kang2023efl]. -/
 def Good : Prop :=
   K.TypeGood K.typeA1 ∧ K.TypeGood K.typeA2 ∧ K.TypeGood K.typeB ∧ 3 ≤ K.r₁ ∧ 0 < K.ξ ∧
     0 < K.β ∧ 0 < K.σ ∧ K.σ < 1 / 2 ∧ 2 * K.ρ₁ ≤ K.σ ∧ 20 * K.ε₁ ≤ K.ρ₁ ∧
@@ -369,7 +377,10 @@ $(\rho_2, \rho_2, \varepsilon_2, \gamma_2)$:
 * (2.2) with $\alpha = \beta/4$: every linear hypergraph on $n$ vertices has at most $8/\beta$
   edges with at least $\beta n/4$ vertices;
 * $10^6 \le \mu n$, where $\mu = \beta \xi \delta \sqrt{\gamma_1} \sqrt{\gamma_2}
-  \varepsilon_1 \varepsilon_2 \rho_1 \rho_2$. -/
+  \varepsilon_1 \varepsilon_2 \rho_1 \rho_2$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Section 11)][kang2023efl]. -/
 def Inst (n : ℕ) : Prop :=
   Thm61At K.γ₂ K.δ K.σ K.γ₁ (K.r₁, K.β) K.r₀ n ∧ K.TypeInst K.typeA1 n ∧
     K.TypeInst K.typeA2 n ∧ K.TypeInst K.typeB n ∧
@@ -394,7 +405,12 @@ that **The results used, at $n$** holds for every sufficiently large natural num
 Theorem 4.5 enters through Lemma 7.12 and Theorem 9.5 through Corollary 9.6; the other results
 used enter as theorems of this library. The constants are chosen in the order
 $\varepsilon_2, \rho_2, \gamma_2, \delta, \sigma, \rho_1, \varepsilon_1, \gamma_1, \beta, r_1,
-\xi, r_0$, each from the intersection of the filters of the results it enters. -/
+\xi, r_0$, each from the intersection of the filters of the results it enters.
+
+The order of choice and the explicit constants are derived here.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (the constant hierarchy (2.1))][kang2023efl]. -/
 theorem exists_consts (h45 : Thm45Statement) (h61 : Thm61Statement) (h82 : Lemma82Statement)
     (h83 : Lemma83Statement) (h95 : Thm95Statement) :
     ∃ K : Consts, K.Good ∧ ∀ᶠ n in atTop, K.Inst n := by

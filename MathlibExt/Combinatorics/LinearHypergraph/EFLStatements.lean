@@ -54,7 +54,10 @@ $[n] = \{0, \dots, n-1\}$: $c(e) \ne c(f)$ for all distinct edges $e, f \in H$ w
 $e \cap f \ne \emptyset$.
 
 Theorem 1.1 of the paper bounds the chromatic index of every linear hypergraph on $n$ vertices;
-this form assumes that every edge has at least two vertices. -/
+this form assumes that every edge has at least two vertices.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 1.1)][kang2023efl]. -/
 def EFLNoSingletonStatement : Prop :=
   ∀ᶠ n in atTop, ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
     ∀ H : Finset (Finset V), IsLinear H → (∀ e ∈ H, 2 ≤ e.card) → EdgeColorable H n
@@ -67,7 +70,10 @@ colouring $c$ with colours in $[n]$: $c(e) \ne c(f)$ for all distinct edges $e, 
 $e \cap f \ne \emptyset$.
 
 This is the paper's Theorem 1.1 on the vertex set $[n]$, for hypergraphs whose edges have at
-least two vertices. -/
+least two vertices.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 1.1)][kang2023efl]. -/
 def EFLFiniteStatement : Prop :=
   ∀ᶠ n in atTop, ∀ H : Finset (Finset (Fin n)), IsLinear H → (∀ e ∈ H, 2 ≤ e.card) →
     EdgeColorable H n
@@ -79,7 +85,7 @@ theorem eflFinite_of_noSingleton (h : EFLNoSingletonStatement) : EFLFiniteStatem
 
 /-- **Chromatic index at most $n$ from the finite form** (Kang–Kelly–Kühn–Methuku–Osthus,
 Theorem 1.1). Suppose that there is $n_1$ such that for every $n \ge n_1$, every linear
-hypergraph on $[n] = \{0, \dots, n-1\}$ whose edges have at least two vertices has a proper
+hypergraph on $[n] = \{0, \dots, n-1\}$ whose edges have at least two vertices admits a proper
 edge colouring with colours in $[n]$. Then there is $n_0$ such that for every $n \ge n_0$ and
 every family $\mathcal H$ of subsets of $[n]$ in which any two distinct members share at most one
 element,
@@ -89,7 +95,10 @@ c(e_1) \ne c(e_2) \text{ whenever } e_1 \ne e_2 \text{ and } e_1 \cap e_2 \ne \e
 
 where $\inf \emptyset = 0$. Members of $\mathcal H$ may be empty or have one element. The
 left-hand side is the chromatic index $\chi'(\mathcal H)$, so this is the bound
-$\chi'(\mathcal H) \le n$ of Theorem 1.1. -/
+$\chi'(\mathcal H) \le n$ of Theorem 1.1.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 1.1)][kang2023efl]. -/
 theorem eventually_sInf_le_of_eflFinite (h : EFLFiniteStatement) :
     ∀ᶠ n in atTop, ∀ 𝓗 : Set (Set (Fin n)), 𝓗.Pairwise (fun e₁ e₂ => (e₁ ∩ e₂).Subsingleton) →
       sInf {k : ℕ | ∃ c : 𝓗 → Fin k, ∀ e₁ e₂ : 𝓗, e₁ ≠ e₂ →

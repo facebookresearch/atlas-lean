@@ -17,9 +17,9 @@ public import Mathlib.Data.Fin.Tuple.Basic
 
 The colouring step of Section 5 of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus,
 *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618: a hypergraph
-`H` with `#H = n + t` edges has a proper edge colouring with `n` colours, each used at most twice,
-as soon as `t` disjoint pairs of edges can be matched up. A matching of the complement of the line
-graph is recorded here as a set `M` of edges together with a partner map `b` on `M`.
+`H` with `#H = n + t` edges admits a proper edge colouring with `n` colours, each used at most
+twice, as soon as `t` disjoint pairs of edges can be matched up. A matching of the complement of the
+line graph is recorded here as a set `M` of edges together with a partner map `b` on `M`.
 
 ## Main results
 
@@ -39,7 +39,7 @@ open Finset Function
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Common neighbours of two edges.** Let $H$ be a finite hypergraph on a vertex type $V$ and
+/- **Common neighbours of two edges.** Let $H$ be a finite hypergraph on a vertex type $V$ and
 let $e, f \subseteq V$ be finite sets. Their common neighbourhood in $H$ is the set of edges
 $g \in H$ with $g \ne e$, $g \ne f$, $g \cap e \ne \emptyset$ and $g \cap f \ne \emptyset$. This is
 $N_H(e) \cap N_H(f)$, where $N_H(e)$ is the set of edges of $H$ other than $e$ that meet $e$ (for
@@ -48,8 +48,9 @@ def commonNeighbors (H : Finset (Finset V)) (e f : Finset V) : Finset (Finset V)
   H.filter fun g => g ≠ e ∧ g ≠ f ∧ (g ∩ e).Nonempty ∧ (g ∩ f).Nonempty
 
 /-- A colouring from a map `q` on edges: if `q` takes at most `n` values on `H`, at most two
-edges of `H` share each value, and distinct edges with the same value are disjoint, then `H` has a
-proper edge colouring with colours in `Fin n` in which each colour is used on at most two edges. -/
+edges of `H` share each value, and distinct edges with the same value are disjoint, then `H` admits
+a proper edge colouring with colours in `Fin n` in which each colour is used on at most two edges.
+-/
 private theorem exists_coloring_of_fiber {n : ℕ} (hn : 0 < n) (H : Finset (Finset V))
     (q : Finset V → Finset V) (himg : #(H.image q) ≤ n)
     (hdisj : ∀ e ∈ H, ∀ f ∈ H, e ≠ f → q e = q f → Disjoint e f)
@@ -84,8 +85,11 @@ $c$ with colours in $[n] = \{0, \dots, n-1\}$ in which every colour is used on a
 $|\{e \in H : c(e) = x\}| \le 2$ for every $x \in [n]$.
 
 The paper states this for an $n$-vertex linear hypergraph and a matching of size exactly
-$e(H) - n$; this version needs neither linearity nor $n = |V|$, and a matching of size at least
-$|H| - n$ suffices. -/
+$e(H) - n$; this version needs neither linearity nor $n = |V|$, and any matching with at
+least $|H| - n$ pairs suffices.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 5.2)][kang2023efl]. -/
 theorem exists_coloring_of_matching {n : ℕ} (hn : 0 < n) (H M : Finset (Finset V))
     (b : Finset V → Finset V) (hM : M ⊆ H) (hb : ∀ e ∈ M, b e ∈ H \ M) (hbinj : Set.InjOn b M)
     (hbd : ∀ e ∈ M, Disjoint e (b e)) (hcard : #H ≤ n + #M) :
@@ -135,13 +139,16 @@ $x_0, \dots, x_{t-1}, y_0, \dots, y_{t-1} \in R$ be $2t$ distinct edges such tha
 $$|N_H(x_i) \cap N_H(y_i)| + 2 \le n,$$
 
 where $N_H(x_i) \cap N_H(y_i)$ is the set of edges of $H$ other than $x_i$ and $y_i$ that meet
-both. Then $H$ has a proper edge colouring with colours in $[n] = \{0, \dots, n-1\}$ in which
+both. Then $H$ admits a proper edge colouring with colours in $[n] = \{0, \dots, n-1\}$ in which
 every colour is used on at most two edges.
 
 The paper states this for an $n$-vertex linear hypergraph, with $t = e(H) - n$ and $2t$ distinct
 pairwise intersecting edges forming useful pairs $\{x_i, y_i\}$; this version needs neither
 linearity nor $n = |V|$, and asks that the $2t$ edges lie in a set $R$ of pairwise intersecting
-edges (the paper's form is the case $R = \{x_0, \dots, x_{t-1}, y_0, \dots, y_{t-1}\}$). -/
+edges (the paper's form is the case $R = \{x_0, \dots, x_{t-1}, y_0, \dots, y_{t-1}\}$).
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 5.3)][kang2023efl]. -/
 theorem exists_coloring_of_pairs {n : ℕ} (hn : 0 < n) (H R : Finset (Finset V)) (hR : R ⊆ H)
     (hclique : ∀ e ∈ R, ∀ f ∈ R, e ≠ f → (e ∩ f).Nonempty) {t : ℕ} (ht : #H = n + t)
     (x y : Fin t → Finset V) (hx : ∀ i, x i ∈ R) (hy : ∀ i, y i ∈ R) (hxinj : Injective x)
@@ -230,9 +237,12 @@ $n \ge 1$ be an integer, and let $t = \max(|H| - n, 0)$. Suppose that every set 
 pairwise intersecting edges with $|H| < |R| + 2t$ contains $2t$ distinct edges
 $x_0, \dots, x_{t-1}, y_0, \dots, y_{t-1}$ with $|N_H(x_i) \cap N_H(y_i)| + 2 \le n$ for every
 $i < t$, where $N_H(x_i) \cap N_H(y_i)$ is the set of edges of $H$ other than $x_i$ and $y_i$ that
-meet both. Then $H$ has a proper edge colouring with colours in $[n] = \{0, \dots, n-1\}$ in which
-every colour is used on at most two edges. When $|H| \le n$, no set $R \subseteq H$ satisfies
-$|H| < |R| + 2t$, so the hypothesis holds trivially. -/
+meet both. Then $H$ admits a proper edge colouring with colours in $[n] = \{0, \dots, n-1\}$ in
+which every colour is used on at most two edges. When $|H| \le n$, no set $R \subseteq H$ satisfies
+$|H| < |R| + 2t$, so the hypothesis holds trivially.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (proofs of Proposition 5.4 and Lemma 5.1)][kang2023efl]. -/
 theorem exists_coloring_of_clique_pairs {n : ℕ} (hn : 0 < n) (H : Finset (Finset V))
     (hpairs : ∀ R ⊆ H, (∀ e ∈ R, ∀ f ∈ R, e ≠ f → (e ∩ f).Nonempty) →
       #H < #R + 2 * (#H - n) →

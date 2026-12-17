@@ -35,7 +35,10 @@ open Filter Finset Topology
 /-- **Kang–Kelly–Kühn–Methuku–Osthus, inequality (2.2).** For every real $\alpha \in (0, 1)$ there
 is $n_0$ such that for every $n \ge n_0$: if $H$ is a linear hypergraph on a finite vertex set $V$
 with $|V| = n$ (any two distinct edges share at most one vertex), then at most $2/\alpha$ edges $e
-\in H$ satisfy $|e| \ge \alpha n$. -/
+\in H$ satisfy $|e| \ge \alpha n$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (equation (2.2))][kang2023efl]. -/
 theorem eq_2_2 : Eq22Statement := eq22
 
 /-- **Embedding into an exactly regular uniform hypergraph** (Kang–Kelly–Kühn–Methuku–Osthus,
@@ -52,7 +55,10 @@ $\phi(V)$, and $|W| \le 4 r^2 D^2 (N + r N D)$. No largeness of $N$ or $D$ is as
 
 This is not the paper's statement: the degrees in $H_{\mathrm{unif}}$ are exactly $D$ rather
 than in $[D - C, D]$, there is no clause on the vertices with $d_H(v) \ge D - C$, and the bound
-on $|W|$ differs. The paper applies Lemma 4.4 only in the proof of Lemma 8.1. -/
+on $|W|$ differs. The paper applies Lemma 4.4 only in the proof of Lemma 8.1.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 4.4)][kang2023efl]. -/
 theorem lemma_4_4_exact : Lemma44ExactStatement := by
   intro r hr D hD V _ _ ι _ E s hlin hcard hΔ
   obtain ⟨W, hW, hWd, emb, Hu, tr, hlinU, hunif, hdeg, hinj, htr, hrest, hcardW⟩ :=
@@ -65,7 +71,7 @@ theorem lemma_4_4_exact : Lemma44ExactStatement := by
 
 /-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 4.4** (embedding into an almost regular
 uniform hypergraph). Let $r \ge 3$ be an integer. There are $N_0 \in \mathbb N$
-and reals $C_0, D_0$ such that the following holds for every integer $N \ge N_0$ and all reals
+and reals $C_0, D_0$ for which the following holds for every integer $N \ge N_0$ and all reals
 $C \ge C_0$ and $D \ge D_0$. Let $V$ be a finite set with $|V| = N$ and let $H = (E_i)_{i \in s}$
 be a linear multi-hypergraph on $V$: a family of subsets of $V$ indexed by a finite set $s$ with
 $|E_i \cap E_j| \le 1$ for all distinct $i, j \in s$. Assume $1 \le |E_i| \le r$ for every
@@ -82,11 +88,13 @@ for every $i \in s$, such that:
 - (4.4.3) $|W| \le r (r - 1)^2 D^3 N$.
 
 The paper allows arbitrary edges, with the hierarchy $0 < 1/N_0, 1/D_0, 1/C_0 \ll 1/r \le 1/3$,
-and phrases (4.4.1) as "$H \subseteq H_{\mathrm{unif}}|_{V(H)}$ and
-$H_{\mathrm{unif}}|_{V(H)} \setminus H$ only contains singleton edges"; here the edges of $H$
-are nonempty.
+and asks in (4.4.1) for $H \subseteq H_{\mathrm{unif}}|_{V(H)}$ with every edge of
+$H_{\mathrm{unif}}|_{V(H)} \setminus H$ a single vertex; here the edges of $H$ are nonempty.
 
-The proof shows that $C \ge 1$ and $D \ge 4r$ suffice, for every $N$. -/
+The proof shows that $C \ge 1$ and $D \ge 4r$ suffice, for every $N$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 4.4)][kang2023efl]. -/
 theorem lemma_4_4 : Lemma44Statement := by
   intro r hr
   have hev : ∀ᶠ p : ℕ × ℝ × ℝ in atTop ×ˢ atTop ×ˢ atTop, 1 ≤ p.2.1 ∧ (4 * r : ℝ) ≤ p.2.2 :=

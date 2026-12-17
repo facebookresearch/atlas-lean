@@ -41,7 +41,7 @@ $H = (E_i)_{i \in s}$ on a finite vertex set $V$ (a family of subsets of $V$ ind
 set $s$ with $|E_i \cap E_j| \le 1$ for distinct $i, j \in s$) with $|V| = n$, and let
 $H' = (E_i)_{i \in s'}$ with $s' \subseteq s$ have edges of at most $r$ vertices and satisfy
 $|d_{H'}(w) - D| \le \beta D$ for every vertex $w$, where $d_{H'}(w)$ is the number of
-$i \in s'$ with $w \in E_i$. Let $\mathcal F_V$ be a set of subsets of $V$ and $\mathcal F_E$ a
+$i \in s'$ with $w \in E_i$. Let $\mathcal F_V$ be a family of subsets of $V$ and $\mathcal F_E$ a
 set of subsets of $s'$, with $|\mathcal F_V|, |\mathcal F_E| \le n^{\log n}$ ($\log$ is the
 natural logarithm). Let $M_1, \dots, M_D$ be edge-disjoint matchings in $H \setminus H'$ (with
 indices in $s \setminus s'$) such that $|V(M_i)| \le \beta D$ for every $i$ and every edge of
@@ -56,7 +56,10 @@ $N_1, \dots, N_D$ in $H$ such that
 
 A matching is a set of indices whose
 edges are pairwise disjoint, $V(N)$ is the union of the edges of $N$, and matchings are
-edge-disjoint when their index sets are pairwise disjoint. -/
+edge-disjoint when their index sets are pairwise disjoint.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 8.1)][kang2023efl]. -/
 def Lemma81Statement : Prop :=
   ∀ᶠ κγ : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ rβ : ℕ × ℝ in atTop ×ˢ 𝓝[>] (0 : ℝ),
   ∀ᶠ n : ℕ in atTop, ∀ D : ℕ, (n : ℝ) ^ (1 / 2 : ℝ) ≤ D → D ≤ n →
@@ -116,7 +119,10 @@ all disjoint $S, T \subseteq V$ with $|S|, |T| \ge \xi n$, $e_{G' \cap R}(S, T) 
 e_{G'}(S, T) + \xi |S| |T|$, where $e_F(S, T)$ is the number of pairs $(x, y) \in S \times T$ with
 $\{x, y\} \in F$. Matchings $N'_1, \dots, N'_k$ have perfect coverage of $U$ if each covers $U$, and
 nearly-perfect coverage of $U$ with defects in $S$ if every vertex of $U$ is missed by at most one
-$N'_i$ and each $N'_i$ misses at most one vertex of $U$, which then lies in $S$. -/
+$N'_i$ and each $N'_i$ misses at most one vertex of $U$, which then lies in $S$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 8.2)][kang2023efl]. -/
 def Lemma82Statement : Prop :=
   ∀ᶠ ερ : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ γ in 𝓝[>] (0 : ℝ),
   ∀ᶠ p : ℕ × ℝ × ℝ in atTop ×ˢ 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ),
@@ -175,7 +181,10 @@ $\bigl| |N_R(v) \setminus X| - \rho |N_{G'}(v) \setminus X| \bigr| \le \gamma n$
 y) \in S \times T$ with $\{x, y\} \in F$. Matchings $N'_1, \dots, N'_k$ have perfect coverage of $U$
 if each covers $U$, and nearly-perfect coverage of $U$ with defects in $S$ if every vertex of $U$ is
 missed by at most one $N'_i$ and each $N'_i$ misses at most one vertex of $U$, which then lies in
-$S$. -/
+$S$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 8.3)][kang2023efl]. -/
 def Lemma83Statement : Prop :=
   ∀ᶠ ρε : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ γ in 𝓝[>] (0 : ℝ),
   ∀ᶠ rξ : ℕ × ℝ in atTop ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ n : ℕ in atTop,

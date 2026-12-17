@@ -137,7 +137,7 @@ private theorem le_eBetween_of_degree {G G' : Finset (Finset V)} (hG : ∀ e ∈
   exact_mod_cast this
 
 /-- **The final graph of Type $A_2$ is lower regular** (Kang–Kelly–Kühn–Methuku–Osthus, (F2)
-in Step 8 of the proof of Theorem 1.1, regularity part). Let $V$ be a finite set with
+in Step 8 of Section 11, regularity part). Let $V$ be a finite set with
 $n = |V|$, let $H$ be a hypergraph on $V$, let $G = H^{(2)}$ be the graph formed by the edges of
 $H$ with exactly two vertices, and let $\rho, \varepsilon, \xi, \alpha$ be real numbers with
 $0 < \rho \le 1$, $0 < \varepsilon$, $200\sqrt\varepsilon \le 1$, $0 < \xi < 1$,
@@ -157,7 +157,10 @@ $e_{R_f}(S, T) \ge (\rho/4 - 2\sqrt\varepsilon)|S||T|$.
 
 In the paper $R_f = R_{\mathrm{final}}$, $X$ is the set of reservoir edges used by the
 matchings, and the regularity parameter is $\varepsilon^{1/3}$ in place of
-$2\sqrt\varepsilon$; the degree part of (F2) is not part of this statement. -/
+$2\sqrt\varepsilon$; the degree part of (F2) is not part of this statement.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Section 11, Step 8, (F2))][kang2023efl]. -/
 theorem isLowerRegGraphOn_final {H Rabs Rf X : Finset (Finset V)} {ρ ε ξ α : ℝ}
     (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) (hε0 : 0 < ε) (hε1 : 200 * Real.sqrt ε ≤ 1)
     (hξ0 : 0 < ξ) (hξ1 : ξ < 1) (hα0 : 0 < α) (hα1 : α < 1)

@@ -160,10 +160,13 @@ edges have at least two vertices, and let $\varphi$ assign to every subset of $V
 \{0, \dots, n - 1\}$ such that $\varphi$ is a Type A colouring, with parameters $(r_1, r_0, \beta,
 \gamma_1, \sigma)$, of the hypergraph $H_{\mathrm{med}} \cup H_{\mathrm{large}} = \{e \in H : |e| >
 r_1\}$ ((6.1:a) of Theorem 6.1). If $H$ is not $(\rho_1, \varepsilon_1)$-full (Definition 2.2), then
-$H$ has a proper edge colouring with colours in $[n]$.
+$H$ admits a proper edge colouring with colours in $[n]$.
 
 In the proof the reservoir is a pseudorandom reservoir (Proposition 10.3),
-$S = U \setminus V^{(n-1)}(H)$, and $H_{\mathrm{final}}$ is coloured by Vizing's theorem. -/
+$S = U \setminus V^{(n-1)}(H)$, and $H_{\mathrm{final}}$ is coloured by Vizing's theorem.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Section 11, Step 10, Case 1)][kang2023efl]. -/
 theorem edgeColorable_typeA1 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.card V))
     (H : Finset (Finset V)) (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
     (φ : Finset V → Fin (Fintype.card V))
@@ -275,11 +278,14 @@ edges have at least two vertices, and let $\varphi$ assign to every subset of $V
 \{0, \dots, n - 1\}$ such that $\varphi$ is a Type A colouring, with parameters $(r_1, r_0, \beta,
 \gamma_1, \sigma)$, of the hypergraph $H_{\mathrm{med}} \cup H_{\mathrm{large}} = \{e \in H : |e| >
 r_1\}$ ((6.1:a) of Theorem 6.1). If $H$ is $(\rho_1, \varepsilon_1)$-full (Definition 2.2), then $H$
-has a proper edge colouring with colours in $[n]$.
+admits a proper edge colouring with colours in $[n]$.
 
 In the proof the reservoir is $R_{\mathrm{abs}} \cup R_{\mathrm{reg}}$ (Proposition 10.3 and
 Lemma 10.4), $S = U$, and $H_{\mathrm{final}}$ is coloured by Vizing's theorem or by
-Corollary 9.6. -/
+Corollary 9.6.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Section 11, Step 10, Case 2)][kang2023efl]. -/
 theorem edgeColorable_typeA2 (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.card V))
     (H : Finset (Finset V)) (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
     (φ : Finset V → Fin (Fintype.card V))
@@ -444,13 +450,16 @@ results used, at $n$** holds for these constants. Let $H$ be a linear hypergraph
 edges have at least two vertices, and let $\varphi$ assign to every subset of $V$ a colour in $[n] =
 \{0, \dots, n - 1\}$ such that $\varphi$ is a Type B colouring, with parameters $(r_1, r_0, \beta,
 \gamma_1, \delta, \gamma_2)$, of the hypergraph $H_{\mathrm{med}} \cup H_{\mathrm{large}} = \{e \in
-H : |e| > r_1\}$ ((6.1:b) of Theorem 6.1). Then $H$ has a proper edge colouring with colours in
+H : |e| > r_1\}$ ((6.1:b) of Theorem 6.1). Then $H$ admits a proper edge colouring with colours in
 $[n]$.
 
 In the proof $|U| \le 2\delta n$ by (1.3) of Claim 1, no colour class is difficult, the
 reservoir is $R_{\mathrm{abs}}$ (Proposition 10.3), $S = U$, and $H_{\mathrm{final}}$ is
 coloured by keeping $\varphi$ on the medium and large edges and colouring the reservoir edges by
-Lemma 9.2. -/
+Lemma 9.2.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Section 11, Step 10, Case 3)][kang2023efl]. -/
 theorem edgeColorable_typeB (K : Consts) (hK : K.Good) (hI : K.Inst (Fintype.card V))
     (H : Finset (Finset V)) (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card)
     (φ : Finset V → Fin (Fintype.card V))

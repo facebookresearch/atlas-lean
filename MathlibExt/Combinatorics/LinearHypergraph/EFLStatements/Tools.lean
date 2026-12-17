@@ -44,7 +44,10 @@ open Filter Finset Topology
 /-- **Kang–Kelly–Kühn–Methuku–Osthus, inequality (2.2).** For every real $\alpha \in (0, 1)$ there
 is $n_0$ such that for every $n \ge n_0$: if $H$ is a linear hypergraph on a finite vertex set $V$
 with $|V| = n$ (any two distinct edges share at most one vertex), then at most $2/\alpha$ edges $e
-\in H$ satisfy $|e| \ge \alpha n$. -/
+\in H$ satisfy $|e| \ge \alpha n$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (equation (2.2))][kang2023efl]. -/
 def Eq22Statement : Prop :=
   ∀ α ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ n in atTop, ∀ (V : Type) [Fintype V] [DecidableEq V],
     Fintype.card V = n → ∀ H : Finset (Finset V), IsLinear H →
@@ -53,7 +56,10 @@ def Eq22Statement : Prop :=
 /-- **Kang–Kelly–Kühn–Methuku–Osthus, inequality (2.2).** For every real $\alpha \in (0, 1)$ there
 is $n_0$ such that for every $n \ge n_0$: if $H$ is a linear hypergraph on a finite vertex set $V$
 with $|V| = n$ (any two distinct edges share at most one vertex), then at most $2/\alpha$ edges $e
-\in H$ satisfy $|e| \ge \alpha n$. The proof shows that $n \ge (2 + \alpha)/\alpha^2$ suffices. -/
+\in H$ satisfy $|e| \ge \alpha n$. The proof shows that $n \ge (2 + \alpha)/\alpha^2$ suffices.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (equation (2.2))][kang2023efl]. -/
 theorem eq22 : Eq22Statement := by
   intro α hα
   filter_upwards [eventually_ge_atTop ⌈(2 + α) / α ^ 2⌉₊] with n hn V _ _ hV H hH
@@ -70,11 +76,14 @@ $r \ge 2$ be an integer and $\kappa, \gamma \in (0, 1)$ real. There is $n_0$ suc
 $n \ge n_0$ the following holds. Let $H$ be an $r$-uniform linear hypergraph on a finite vertex
 set $V$ with $|V| = n$, and let $D \ge n^{1/100}$ be a real number such that every vertex $v$
 has degree $d_H(v) = (1 \pm \kappa) D$, that is, $|d_H(v) - D| \le \kappa D$. Let $\mathcal F$
-be a set of subsets of $V$ with $|\mathcal F| \le n^{2 \log n}$, where $\log$ is the natural
+be a family of subsets of $V$ with $|\mathcal F| \le n^{2 \log n}$, where $\log$ is the natural
 logarithm. Then $H$ has a matching $M$ (a set of pairwise disjoint edges) such that every
 $S \in \mathcal F$ with $|S| \ge D^{1/20}$ satisfies
 $\bigl| |S \setminus V(M)| - \gamma |S| \bigr| \le 4 \kappa |S|$, where $V(M)$ is the union of the
-edges of $M$. (The paper's hierarchy is $0 < 1/n_0 \ll 1/r, \kappa, \gamma < 1$.) -/
+edges of $M$. (The paper's hierarchy is $0 < 1/n_0 \ll 1/r, \kappa, \gamma < 1$.)
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Corollary 4.3)][kang2023efl]. -/
 def Cor43Statement : Prop :=
   ∀ r : ℕ, 2 ≤ r → ∀ κ ∈ Set.Ioo (0 : ℝ) 1, ∀ γ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -87,7 +96,7 @@ def Cor43Statement : Prop :=
 
 /-- **Kang–Kelly–Kühn–Methuku–Osthus, Lemma 4.4** (embedding into an almost regular
 uniform hypergraph). Let $r \ge 3$ be an integer. There are $N_0 \in \mathbb N$
-and reals $C_0, D_0$ such that the following holds for every integer $N \ge N_0$ and all reals
+and reals $C_0, D_0$ for which the following holds for every integer $N \ge N_0$ and all reals
 $C \ge C_0$ and $D \ge D_0$. Let $V$ be a finite set with $|V| = N$ and let $H = (E_i)_{i \in s}$
 be a linear multi-hypergraph on $V$: a family of subsets of $V$ indexed by a finite set $s$ with
 $|E_i \cap E_j| \le 1$ for all distinct $i, j \in s$. Assume $1 \le |E_i| \le r$ for every
@@ -104,9 +113,11 @@ for every $i \in s$, such that:
 - (4.4.3) $|W| \le r (r - 1)^2 D^3 N$.
 
 The paper allows arbitrary edges, with the hierarchy $0 < 1/N_0, 1/D_0, 1/C_0 \ll 1/r \le 1/3$,
-and phrases (4.4.1) as "$H \subseteq H_{\mathrm{unif}}|_{V(H)}$ and
-$H_{\mathrm{unif}}|_{V(H)} \setminus H$ only contains singleton edges"; here the edges of $H$
-are nonempty. -/
+and asks in (4.4.1) for $H \subseteq H_{\mathrm{unif}}|_{V(H)}$ with every edge of
+$H_{\mathrm{unif}}|_{V(H)} \setminus H$ a single vertex; here the edges of $H$ are nonempty.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 4.4)][kang2023efl]. -/
 def Lemma44Statement : Prop :=
   ∀ r : ℕ, 3 ≤ r → ∀ᶠ p : ℕ × ℝ × ℝ in atTop ×ˢ atTop ×ˢ atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = p.1 →
@@ -135,7 +146,10 @@ $\phi(V)$, and $|W| \le 4 r^2 D^2 (N + r N D)$. No largeness of $N$ or $D$ is as
 
 This is not the paper's statement: the degrees in $H_{\mathrm{unif}}$ are exactly $D$ rather
 than in $[D - C, D]$, there is no clause on the vertices with $d_H(v) \ge D - C$, and the bound
-on $|W|$ differs. The paper applies Lemma 4.4 only in the proof of Lemma 8.1. -/
+on $|W|$ differs. The paper applies Lemma 4.4 only in the proof of Lemma 8.1.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 4.4)][kang2023efl]. -/
 def Lemma44ExactStatement : Prop :=
   ∀ r : ℕ, 2 ≤ r → ∀ D : ℕ, 1 ≤ D →
   ∀ (V : Type) [Fintype V] [DecidableEq V] (ι : Type) [DecidableEq ι] (E : ι → Finset V)
@@ -150,14 +164,17 @@ def Lemma44ExactStatement : Prop :=
 
 /-- **Vizing's theorem** (Kang–Kelly–Kühn–Methuku–Osthus, Theorem 4.5). Let $G$ be a graph on
 a finite vertex set $V$, given as a set of two-element subsets of $V$, and let $D \in \mathbb N$
-with $d_G(v) \le D$ for every vertex $v$. Then $G$ has a proper edge colouring with colours in
+with $d_G(v) \le D$ for every vertex $v$. Then $G$ admits a proper edge colouring with colours in
 $[D + 1] = \{0, \dots, D\}$ (distinct edges sharing a vertex get distinct colours). If
-moreover $D > 0$ and at most two vertices $v$ have $d_G(v) = D$, then $G$ has a proper edge
+moreover $D > 0$ and at most two vertices $v$ have $d_G(v) = D$, then $G$ admits a proper edge
 colouring with colours in $[D] = \{0, \dots, D - 1\}$.
 
 The paper states the second part without $D > 0$. A colouring here assigns a colour to every
 subset of $V$, so none takes values in $[0] = \emptyset$; the paper applies the second part only
-with $D > 0$. -/
+with $D > 0$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 4.5)][kang2023efl]. -/
 def Thm45Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (G : Finset (Finset V)), (∀ e ∈ G, e.card = 2) →
   ∀ D : ℕ, (∀ v, degree G v ≤ D) →
@@ -175,7 +192,10 @@ such that $\varphi(e) \notin C(e)$ for every $e \in H$.
 
 Theorem 4.6 of the paper (after Kahn) assumes only that $D$ is sufficiently large in terms of
 $\alpha$ and $r$; the case $D \ge \sqrt n$ is the only one used in the proof
-(Proposition 6.10 and Lemma 8.3). -/
+(Proposition 6.10 and Lemma 8.3).
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 4.6)][kang2023efl]. -/
 def Thm46wStatement : Prop :=
   ∀ α ∈ Set.Ioo (0 : ℝ) 1, ∀ r : ℕ, 2 ≤ r → ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →

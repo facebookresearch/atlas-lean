@@ -65,7 +65,10 @@ private theorem IsLinear.pairwiseDisjoint_powersetCard_two (hH : IsLinear H) :
 
 /-- **Pair count of a linear hypergraph.** Let $V$ be a finite type with $n = |V|$ elements, and let
 $H$ be a linear hypergraph on $V$. Then $\sum_{e \in H} \binom{|e|}{2} \le \binom{n}{2}$: distinct
-edges contain disjoint sets of vertex pairs. -/
+edges contain disjoint sets of vertex pairs.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Section 3)][kang2023efl]. -/
 theorem IsLinear.sum_choose_two_le [Fintype V] (hH : IsLinear H) :
     ∑ e ∈ H, (#e).choose 2 ≤ (Fintype.card V).choose 2 := by
   calc ∑ e ∈ H, (#e).choose 2 = ∑ e ∈ H, #(e.powersetCard 2) := by
@@ -93,7 +96,7 @@ private theorem IsLinear.card_filter_mul_choose_two_le [Fintype V] (hH : IsLinea
 private theorem two_mul_choose_two (m : ℕ) : 2 * m.choose 2 = m * (m - 1) := by
   rw [Nat.choose_two_right, Nat.mul_div_cancel' (Nat.even_mul_pred_self m).two_dvd]
 
-/-- **Few large edges.** Let $V$ be a finite type with $n = |V|$ elements, let $H$ be a linear
+/- **Few large edges.** Let $V$ be a finite type with $n = |V|$ elements, let $H$ be a linear
 hypergraph on $V$ and let $k \in \mathbb{N}$. The number $m$ of edges of $H$ with at least $k$
 vertices satisfies $m \cdot k(k-1) \le n(n-1)$. -/
 theorem IsLinear.card_filter_mul_le [Fintype V] (hH : IsLinear H) (k : ℕ) :
@@ -133,7 +136,7 @@ private theorem IsLinear.sum_card_le_card_add_choose_two [Fintype V] (hH : IsLin
   have := Finset.card_le_univ (S.biUnion id)
   omega
 
-/-- **Many large edges need many vertices.** Let $V$ be a finite type with $n = |V|$ elements, let
+/- **Many large edges need many vertices.** Let $V$ be a finite type with $n = |V|$ elements, let
 $H$ be a linear hypergraph on $V$ and let $k, t \in \mathbb{N}$. If at least $t$ edges of $H$ have
 at least $k$ vertices each, then $tk \le n + \binom{t}{2}$. -/
 theorem IsLinear.mul_le_card_add_choose_two [Fintype V] (hH : IsLinear H) {k t : ℕ}
@@ -184,7 +187,7 @@ theorem IsLinear.card_filter_le_two_div [Fintype V] (hH : IsLinear H) {α : ℝ}
     mul_le_mul (by linarith) hs_le (by positivity) (by positivity)
   nlinarith [mul_lt_mul_of_pos_left hA (pow_pos hα 2)]
 
-/-- **Degree bound.** Let $V$ be a finite type with $n = |V|$ elements, let $H$ be a linear
+/- **Degree bound.** Let $V$ be a finite type with $n = |V|$ elements, let $H$ be a linear
 hypergraph on $V$, let $v \in V$, and let $k \in \mathbb{N}$ be such that every edge of $H$
 containing $v$ has at least $k$ vertices. Then $d_H(v) \cdot (k - 1) \le n - 1$. -/
 theorem IsLinear.degree_mul_le [Fintype V] (hH : IsLinear H) {v : V} {k : ℕ}
@@ -219,7 +222,7 @@ theorem IsLinear.degree_mul_le [Fintype V] (hH : IsLinear H) {v : V} {k : ℕ}
     _ = Fintype.card V - 1 := by
         rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ]
 
-/-- **Degree bound for edges with at least two vertices.** Let $V$ be a finite type with $n = |V|$
+/- **Degree bound for edges with at least two vertices.** Let $V$ be a finite type with $n = |V|$
 elements, and let $H$ be a linear hypergraph on $V$. Every vertex $v \in V$ lies in at most $n - 1$
 edges of $H$ with at least two vertices: $d_{H'}(v) \le n - 1$ for $H' = \{e \in H : |e| \ge 2\}$.
 -/
@@ -243,7 +246,7 @@ private theorem card_filter_ne_inter_nonempty_le {e : Finset V} (he : e ∈ H) :
     _ = ∑ v ∈ e, (degree H v - 1) := Finset.sum_congr rfl fun v hv => by
         rw [Finset.card_erase_of_mem (Finset.mem_filter.2 ⟨he, hv⟩), degree]
 
-/-- **Edges meeting an edge of a linear hypergraph.** Let $H$ be a linear hypergraph on a type $V$
+/- **Edges meeting an edge of a linear hypergraph.** Let $H$ be a linear hypergraph on a type $V$
 and $e \in H$. The number of edges $f \in H$ with $f \ne e$ and $f \cap e \ne \emptyset$ equals
 $\sum_{v \in e} (d_H(v) - 1)$. Every term is a natural number, since $v \in e \in H$ gives
 $d_H(v) \ge 1$. -/

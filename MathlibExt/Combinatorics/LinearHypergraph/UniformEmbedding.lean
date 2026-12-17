@@ -71,14 +71,14 @@ variable {V : Type u} {ι : Type v}
 
 variable [Fintype V] {W : Type*} [DecidableEq W]
 
-/-- **Trace of a vertex set on a subset.** Let $V$ be a finite type and $\iota : V \to W$ an
+/- **Trace of a vertex set on a subset.** Let $V$ be a finite type and $\iota : V \to W$ an
 injective map. The trace on $V$ of a finite set $e \subseteq W$ is
 $\iota^{-1}(e) = \{v \in V : \iota(v) \in e\}$; identifying $V$ with its image $\iota(V)$, it is
 $e \cap V$. -/
 def UErestrict (emb : V ↪ W) (e : Finset W) : Finset V :=
   univ.filter fun v => emb v ∈ e
 
-/-- **Restriction of a hypergraph to a subset, as a multiset.** Let $V$ be a finite type,
+/- **Restriction of a hypergraph to a subset, as a multiset.** Let $V$ be a finite type,
 $\iota : V \to W$ an injective map and $H_u$ a finite hypergraph on $W$. The restriction $H_u|_V$
 is the multiset of the nonempty traces $\iota^{-1}(e)$, $e \in H_u$, in which each set occurs once
 for every edge $e \in H_u$ with that trace. Identifying $V$ with $\iota(V)$, this is the paper's
@@ -95,7 +95,7 @@ private theorem UErestrict_eq_preimage (emb : V ↪ W) (e : Finset W) :
 end Vocabulary
 
 /-- **Embedding lemma, exact-degree form** (Kang–Kelly–Kühn–Methuku–Osthus, Lemma 4.4). The
-proposition that the following holds for all natural numbers $r \ge 2$ and $D \ge 1$. Let $V$ be a
+proposition that, for all natural numbers $r \ge 2$ and $D \ge 1$, the following holds. Let $V$ be a
 finite vertex type and let $(E_i)_{i \in s}$, indexed by a finite set $s$, be a linear
 multi-hypergraph on $V$ with $1 \le |E_i| \le r$ for every $i \in s$ and $d(v) \le D$ for every
 $v \in V$, where $d(v)$ is the number of $i \in s$ with $v \in E_i$. Then there are a finite type
@@ -107,7 +107,10 @@ every vertex has degree exactly $D$, and pairwise distinct edges $t_i \in H_u$ (
 
 The paper's Lemma 4.4 gives degrees between $D - C$ and $D$ and assumes $r \ge 3$ and $|V|$, $C$,
 $D$ large in terms of $r$; this form gives every vertex degree exactly $D$, needs only $r \ge 2$
-and $D \ge 1$, and assumes that the edges $E_i$ are nonempty. -/
+and $D \ge 1$, and assumes that the edges $E_i$ are nonempty.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 4.4)][kang2023efl]. -/
 def UELemma44Statement : Prop :=
   ∀ (r : ℕ), 2 ≤ r → ∀ (D : ℕ), 1 ≤ D →
   ∀ {V ι : Type} [Fintype V] [DecidableEq V] [DecidableEq ι] (E : ι → Finset V) (s : Finset ι),
@@ -471,7 +474,10 @@ linear hypergraph $H_u$ on $W$ and pairwise distinct edges $t_i \in H_u$ ($i \in
 * $|W| \le (|V| + r |s|) \cdot r \cdot 2\max(r, D)$.
 
 This is the construction behind the paper's Lemma 4.4, with its Steiner-system gadget replaced by
-an exactly regular transversal design. -/
+an exactly regular transversal design.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 4.4 and the sketch of its proof)][kang2023efl]. -/
 theorem exists_uniform_embedding_of_target [DecidableEq V] (r : ℕ) (hr : 2 ≤ r) (D : ℕ) (hD : 1 ≤ D)
     (E : ι → Finset V) (s : Finset ι) (hlin : IsLinearFam E s)
     (hcard : ∀ i ∈ s, 1 ≤ #(E i) ∧ #(E i) ≤ r) (τ : V → ℕ)
@@ -574,7 +580,10 @@ exactly $D$, and pairwise distinct edges $t_i \in H_u$ ($i \in s$) such that
 
 The paper's Lemma 4.4 gives degrees between $D - C$ and $D$ and assumes $r \ge 3$ and $|V|$, $C$,
 $D$ large in terms of $r$; this form gives every vertex degree exactly $D$, needs only $r \ge 2$
-and $D \ge 1$, and assumes that the edges $E_i$ are nonempty. -/
+and $D \ge 1$, and assumes that the edges $E_i$ are nonempty.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 4.4)][kang2023efl]. -/
 theorem lemma44Statement_holds : UELemma44Statement := by
   intro r hr D hD V ι _ _ _ E s hlin hcard hΔ
   obtain ⟨W, hW, hWd, emb, Hu, tr, hlinU, hunif, hdegV, hdeg, hinj, htr, hrest, hcardW⟩ :=
@@ -648,7 +657,10 @@ such that, with $H_u|_V$ the multiset of nonempty traces $\iota^{-1}(e)$, $e \in
 
 Here $D - C$ is truncated subtraction: it is $0$ when $C \ge D$. The paper assumes $r \ge 3$ and
 $N$, $C$, $D$ large in terms of $r$; this version allows any $N$ and $C$, needs only $r \ge 2$ and
-$D \ge 4r$, and assumes that the edges $E_i$ are nonempty. -/
+$D \ge 4r$, and assumes that the edges $E_i$ are nonempty.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 4.4)][kang2023efl]. -/
 theorem exists_almost_regular_uniform_embedding [DecidableEq V] (r : ℕ) (hr : 2 ≤ r) (C D : ℕ)
     (hD : 4 * r ≤ D)
     (E : ι → Finset V) (s : Finset ι) (hlin : IsLinearFam E s)

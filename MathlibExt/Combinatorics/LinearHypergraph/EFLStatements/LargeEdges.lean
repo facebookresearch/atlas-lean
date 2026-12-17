@@ -40,8 +40,11 @@ $\delta \in (0, \delta_0)$ there is $n_0$ with the following property for every 
 is a linear hypergraph on a finite vertex set $V$ with $|V| = n$ (any two distinct edges share at
 most one vertex) and every edge $e \in H$ has $|e| \ge (1 - \delta)\sqrt n$, then $H$ has a proper
 edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get
-distinct colours) in which every colour is assigned to at most two edges of $H$. (The paper's
-hierarchy is $0 < 1/n_0 \ll \delta \ll 1$.) -/
+distinct colours) in which every colour is used on at most two edges of $H$. (The paper's
+hierarchy is $0 < 1/n_0 \ll \delta \ll 1$.)
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 5.1)][kang2023efl]. -/
 def Lemma51Statement : Prop :=
   ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop, ∀ (V : Type) [Fintype V] [DecidableEq V],
     Fintype.card V = n → ∀ H : Finset (Finset V), IsLinear H →
@@ -54,8 +57,11 @@ Observation 5.2). Let $H$ be a linear hypergraph on a finite vertex set $V$ with
 Let $P$ be a set of ordered pairs $(e, f)$ of distinct disjoint edges of $H$ whose $2|P|$ entries
 are pairwise distinct, with $|P| = \max(|H| - n, 0)$. Then $H$ has a proper edge colouring $c$ with
 colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get distinct colours) in which
-every colour is assigned to at most two edges of $H$. In the paper's terms, $P$ is a matching of
-size $e(H) - n$ in the complement of the line graph of $H$; the paper does not assume $n \ge 1$. -/
+every colour is used on at most two edges of $H$. In the paper's terms, $P$ is a matching of
+size $e(H) - n$ in the complement of the line graph of $H$; the paper does not assume $n \ge 1$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 5.2)][kang2023efl]. -/
 def Obs52Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
     0 < Fintype.card V →
@@ -73,8 +79,11 @@ intersect, such that $\{a_i, b_i\}$ is useful for every $i$; here $N_H(e)$ denot
 $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair $\{e, f\}$ is useful if $e, f \in
 H$, $e \ne f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)| \le n - 2$. Then $H$ has a proper
 edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get
-distinct colours) in which every colour is assigned to at most two edges of $H$. The paper does not
-assume $n \ge 1$. -/
+distinct colours) in which every colour is used on at most two edges of $H$. The paper does not
+assume $n \ge 1$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 5.3)][kang2023efl]. -/
 def Prop53Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
     0 < Fintype.card V →
@@ -92,8 +101,11 @@ arithmetic). If every pair $\{e, f\}$ of distinct intersecting edges $e, f \in A
 $N_H(e)$ denotes the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair
 $\{e, f\}$ is useful if $e, f \in H$, $e \ne f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)|
 \le n - 2$, then $H$ has a proper edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$
-(distinct edges sharing a vertex get distinct colours) in which every colour is assigned to at most
-two edges of $H$. The paper does not assume $n \ge 1$. -/
+(distinct edges sharing a vertex get distinct colours) in which every colour is used on at most
+two edges of $H$. The paper does not assume $n \ge 1$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 5.4)][kang2023efl]. -/
 def Prop54Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
     0 < Fintype.card V →
@@ -108,11 +120,14 @@ $\delta \in (0, \delta_0)$ there is $n_0$ with the following property. Let $n \g
 \mathbb N$ with $\max(k - 1, 0)^2 + k + 1 \le n \le k^2 + k + 1$ (the maximum matters only for $k =
 0$, which is excluded once $n \ge 2$). Let $H$ be a linear hypergraph on a finite vertex set $V$
 with $|V| = n$ in which every edge has at least $(1 - \delta)\sqrt n$ vertices, let $e \ne f$ be
-intersecting edges of $H$ with $|e|, |f| \le k$, let $w \in e \cap f$, and let $m$ be the number of
-edges of $H$ that contain $w$ and have at most $k - 1$ vertices. If $|e| \le k - 1$, or $|f| \le k -
+intersecting edges of $H$ with $|e|, |f| \le k$, let $w \in e \cap f$, and let $m$ count the edges
+of $H$ that contain $w$ and have at most $k - 1$ vertices. If $|e| \le k - 1$, or $|f| \le k -
 1$, or $m \le 1/(3\delta)$, then $\{e, f\}$ is useful, that is, $|N_H(e) \cap N_H(f)| \le n - 2$,
 where $N_H(e)$ is the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$. (The
-paper's hierarchy is $0 < 1/n_0 \ll \delta \ll 1$.) -/
+paper's hierarchy is $0 < 1/n_0 \ll \delta \ll 1$.)
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 5.5)][kang2023efl]. -/
 def Prop55Statement : Prop :=
   ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ᶠ n in atTop, ∀ k : ℕ, (k - 1) ^ 2 + k + 1 ≤ n →
   n ≤ k ^ 2 + k + 1 → ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -137,8 +152,8 @@ colouring $c$ and a colour $i$, let $V_i$ be the set of vertices lying in some e
 colour $i$. Then (6.1:a) or (6.1:b) holds.
 
 - (6.1:a) $H$ has a proper edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ using at
-  most $(1 - \sigma) n$ colours on $H$ such that (i) a colour assigned to a huge edge is
-  assigned to no other edge of $H$, (ii) there is a set $C_{\mathrm{med}} \subseteq [n]$ with
+  most $(1 - \sigma) n$ colours on $H$ such that (i) no other edge of $H$ has the colour
+  of a huge edge, (ii) there is a set $C_{\mathrm{med}} \subseteq [n]$ with
   $|C_{\mathrm{med}}| \le \gamma_1 n$ containing the colour of every medium edge and with
   $|V_i| \le \gamma_1 n$ for every $i \in C_{\mathrm{med}}$, and (iii) $|V_i| \le \beta n$ for
   every colour $i \notin C_{\mathrm{med}}$ assigned to no huge edge.
@@ -148,7 +163,10 @@ colour $i$. Then (6.1:a) or (6.1:b) holds.
   every huge edge $e$, (ii) there is a set $C_{\mathrm{med}} \subseteq [n]$ with
   $|C_{\mathrm{med}}| \le \gamma_2 n$ containing the colour of every medium edge and with
   $|V_i| \le \gamma_1 n$ for every $i \in C_{\mathrm{med}}$, and (iii) $|V_i| \le \beta n$ for
-  every colour $i \notin C_{\mathrm{med}}$ assigned to no huge edge. -/
+  every colour $i \notin C_{\mathrm{med}}$ assigned to no huge edge.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 6.1)][kang2023efl]. -/
 def Thm61Statement : Prop :=
   ∀ᶠ γ₂ in 𝓝[>] (0 : ℝ), ∀ᶠ δ in 𝓝[>] (0 : ℝ), ∀ᶠ σ in 𝓝[>] (0 : ℝ),
   ∀ᶠ γ₁ in 𝓝[>] (0 : ℝ), ∀ᶠ q : ℕ × ℝ in atTop ×ˢ 𝓝[>] (0 : ℝ), ∀ᶠ r₀ in atTop,
@@ -162,8 +180,8 @@ $\mu := 1 + 3\tau^{1/4}K^4$. There is $R$ such that for every integer $r_1 \ge R
 following holds. Let $H$ be a linear hypergraph on a finite vertex set $V$ with $n = |V|$ in
 which every edge has at least $r_1$ vertices. Then there is a linear order $\preceq$ of the edges
 of $H$ (given by a rank function injective on $H$) such that, writing $d^{\preceq}(e)$ for the
-number of edges $f \in H$ with $f \ne e$, $f \cap e \ne \emptyset$ and $f \prec e$, at least one
-of the following holds.
+number of edges $f \in H$ with $f \ne e$, $f \cap e \ne \emptyset$ and $f \prec e$, one or more
+of the following hold.
 
 - (6.2:a) $d^{\preceq}(e) \le (1 - \tau) n$ for every $e \in H$.
 - (6.2:b) There is $e^* \in H$ such that the set
@@ -175,7 +193,10 @@ of the following holds.
 
 The paper's hierarchy is $0 < 1/r_1 \ll \tau, 1/K$. It asserts only the existence of some
 $W \subseteq H$ with last edge $e^*$ satisfying (W1), (W2), (O1) and (O2); the explicit $W$ above
-is the one its proof constructs, so this form implies the paper's. -/
+is the one its proof constructs, so this form implies the paper's.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 6.2)][kang2023efl]. -/
 def Lemma62Statement : Prop :=
   ∀ τ K : ℝ, 0 < τ → τ < 1 → 1 ≤ K → 0 < 1 - τ - 7 * τ ^ (1 / 4 : ℝ) / K →
   ∀ᶠ r₁ in atTop, ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)),
@@ -207,7 +228,10 @@ Then
 (i) $(1 + \alpha_1) m_1 + m_2/(1 + \alpha_2) \le n + (1 + \alpha_2) n / (r - 1 - \alpha_2)$, and
 
 (ii) if $m_1 + m_2 \ge (1 - \tau) n$ and $\alpha_1 > 0$, then
-$m_1 \le \bigl(\tau + (1 + \alpha_2)(1 + \alpha_2 r)/(r - 1 - \alpha_2)\bigr) \, n / \alpha_1$. -/
+$m_1 \le \bigl(\tau + (1 + \alpha_2)(1 + \alpha_2 r)/(r - 1 - \alpha_2)\bigr) \, n / \alpha_1$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.3)][kang2023efl]. -/
 def Prop63Statement : Prop :=
   ∀ α₁ α₂ τ : ℝ, 0 ≤ α₁ → 0 ≤ α₂ → 0 ≤ τ →
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
@@ -229,7 +253,10 @@ $N(v)$ spans at most $(1 - \zeta) \binom{\Delta}{2}$ edges has a proper vertex c
 $\lfloor (1 - c \zeta^k) \Delta \rfloor$ colours. Theorem 6.4 of the paper (M. Molloy and B.
 Reed, *Graph Colouring and the Probabilistic Method*, Theorem 10.5) is the case $c = e^{-6}$, $k =
 1$, with $\chi(G) \le (1 - \zeta/e^6) \Delta$; the proof of Theorem 6.1 only needs some explicit
-$c > 0$ and $k \ge 1$. -/
+$c > 0$ and $k \ge 1$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Theorem 6.4)][kang2023efl]. -/
 def Thm64ConstStatement (c : ℝ) (k : ℕ) : Prop :=
   ∀ ζ : ℝ, 0 < ζ → ζ ≤ 1 → ∀ᶠ Δ : ℕ in atTop,
   ∀ (W : Type) [Fintype W] [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj],
@@ -246,13 +273,16 @@ which every edge has at least $r + 1$ vertices.
 pairwise disjoint as sets of edges and each cover at least $\alpha n$ vertices, then
 $t \le n / (\alpha r)$.
 
-(ii) If $\alpha < 1$ and $H$ has a proper edge colouring with colours in
+(ii) If $\alpha < 1$ and $H$ admits a proper edge colouring with colours in
 $[k] = \{0, \dots, k-1\}$, then $H$ has an $\alpha$-bounded proper edge colouring $c$ with
 natural-number colours that uses at most $k + 2n/(\alpha^2 r)$ colours on $H$. Here a colouring
-is $\alpha$-bounded if every colour is assigned to at most one edge of $H$ or the edges of $H$ of
+is $\alpha$-bounded if every colour is used on at most one edge of $H$ or the edges of $H$ of
 that colour cover at most $\alpha n$ vertices.
 
-The paper states (ii) with $\chi'(H)$ in place of $k$ and does not assume $n \ge 1$. -/
+The paper states (ii) with $\chi'(H)$ in place of $k$ and does not assume $n \ge 1$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.8)][kang2023efl]. -/
 def Prop68Statement : Prop :=
   ∀ α : ℝ, 0 < α → ∀ r : ℕ, 1 ≤ r →
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
@@ -275,9 +305,12 @@ on $H$), and let $d^{\preceq}(e)$ be the number of edges $f \in H$ with $f \ne e
 $f \cap e \ne \emptyset$ and $f \prec e$. Let $C(e)$ be finite lists of colours from a nonempty
 set with $|C(e)| \ge d^{\preceq}(e) + \alpha_1 n$ for every $e \in H$. Then $H$ has a proper
 edge colouring $\varphi$ with $\varphi(e) \in C(e)$ for every $e \in H$ that is
-$\alpha_2$-bounded: every colour is assigned to at most one edge of $H$ or the edges of $H$ of
+$\alpha_2$-bounded: every colour is used on at most one edge of $H$ or the edges of $H$ of
 that colour cover at most $\alpha_2 n$ vertices. (The paper's hierarchy is
-$0 < 1/n_0 \ll 1/r \ll \alpha_1, \alpha_2 < 1$.) -/
+$0 < 1/n_0 \ll 1/r \ll \alpha_1, \alpha_2 < 1$.)
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.9)][kang2023efl]. -/
 def Prop69Statement : Prop :=
   ∀ α₁ ∈ Set.Ioo (0 : ℝ) 1, ∀ α₂ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ r in atTop, ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -293,8 +326,11 @@ $r_0 \ge r''$ there is $n_0$ such that for every $n \ge n_0$ the following holds
 hypergraph $H$ on a finite vertex set $V$ with $|V| = n$ in which every edge has between $r_1$
 and $r_0$ vertices (inclusive) has a $\gamma$-bounded proper edge colouring, with natural-number
 colours, that uses at most $\gamma n$ colours on $H$; $\gamma$-bounded means that every colour is
-assigned to at most one edge of $H$ or the edges of $H$ of that colour cover at most $\gamma n$
-vertices. (The paper's hierarchy is $0 < 1/n_0 \ll 1/r_0 \ll 1/r_1 \ll \gamma < 1$.) -/
+used on at most one edge of $H$ or the edges of $H$ of that colour cover at most $\gamma n$
+vertices. (The paper's hierarchy is $0 < 1/n_0 \ll 1/r_0 \ll 1/r_1 \ll \gamma < 1$.)
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 6.10)][kang2023efl]. -/
 def Prop610Statement : Prop :=
   ∀ γ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ r₁ in atTop, ∀ᶠ r₀ in atTop, ∀ᶠ n in atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →

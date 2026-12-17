@@ -50,9 +50,12 @@ $\delta \in (0, \delta_0)$ there is $n_0$ with the following property for every 
 is a linear hypergraph on a finite vertex set $V$ with $|V| = n$ (any two distinct edges share at
 most one vertex) and every edge $e \in H$ has $|e| \ge (1 - \delta)\sqrt n$, then $H$ has a proper
 edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get
-distinct colours) in which every colour is assigned to at most two edges of $H$. (The paper's
+distinct colours) in which every colour is used on at most two edges of $H$. (The paper's
 hierarchy is $0 < 1/n_0 \ll \delta \ll 1$.) The proof shows that $\delta_0 = 1/1000$ and
-$n_0 = 10^{14}$ suffice. -/
+$n_0 = 10^{14}$ suffice.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Lemma 5.1)][kang2023efl]. -/
 theorem lemma_5_1 : Lemma51Statement := by
   filter_upwards [(eventually_lt_nhds (show (0 : ℝ) < 1 / 1000 by norm_num)).filter_mono
     nhdsWithin_le_nhds] with δ hδ
@@ -69,9 +72,12 @@ Observation 5.2). Let $H$ be a hypergraph on a finite vertex set $V$ with $n = |
 be a set of ordered pairs $(e, f)$ of distinct disjoint edges of $H$ whose $2|P|$ entries are
 pairwise distinct, with $|P| = \max(|H| - n, 0)$. Then $H$ has a proper edge colouring $c$ with
 colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get distinct colours) in which
-every colour is assigned to at most two edges of $H$. In the paper's terms, $P$ is a matching of
+every colour is used on at most two edges of $H$. In the paper's terms, $P$ is a matching of
 size $e(H) - n$ in the complement of the line graph of $H$; the paper does not assume $n \ge 1$.
-Linearity of $H$ is not needed. -/
+Linearity of $H$ is not needed.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 5.2)][kang2023efl]. -/
 theorem obs_5_2_of_pos (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V))
     (hV : 0 < Fintype.card V) (P : Finset (Finset V × Finset V))
     (hP : ∀ p ∈ P, p.1 ∈ H ∧ p.2 ∈ H ∧ p.1 ≠ p.2 ∧ Disjoint p.1 p.2)
@@ -116,8 +122,11 @@ such that $\{a_i, b_i\}$ is useful for every $i$; here $N_H(e)$ denotes the set 
 with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair $\{e, f\}$ is useful if $e, f \in H$, $e \ne
 f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)| \le n - 2$. Then $H$ has a proper edge
 colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get
-distinct colours) in which every colour is assigned to at most two edges of $H$. The paper does not
-assume $n \ge 1$. Linearity of $H$ is not needed. -/
+distinct colours) in which every colour is used on at most two edges of $H$. The paper does not
+assume $n \ge 1$. Linearity of $H$ is not needed.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 5.3)][kang2023efl]. -/
 theorem prop_5_3_of_pos (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V))
     (hV : 0 < Fintype.card V) (a b : Fin (H.card - Fintype.card V) → Finset V)
     (hinj : Function.Injective (Sum.elim a b)) (hmem : ∀ x, Sum.elim a b x ∈ H)
@@ -154,8 +163,11 @@ every pair $\{e, f\}$ of distinct intersecting edges $e, f \in A$ is useful, whe
 the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair $\{e, f\}$ is
 useful if $e, f \in H$, $e \ne f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)| \le n - 2$,
 then $H$ has a proper edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges
-sharing a vertex get distinct colours) in which every colour is assigned to at most two edges of
-$H$. The paper does not assume $n \ge 1$. Linearity of $H$ is not needed. -/
+sharing a vertex get distinct colours) in which every colour is used on at most two edges of
+$H$. The paper does not assume $n \ge 1$. Linearity of $H$ is not needed.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 5.4)][kang2023efl]. -/
 theorem prop_5_4_of_pos (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V))
     (hV : 0 < Fintype.card V) (A B : Finset (Finset V)) (hAB : A ∪ B = H) (hdisj : Disjoint A B)
     (hsize : (A.card : ℝ) + B.card - Fintype.card V ≤ A.card / 4)
@@ -196,8 +208,11 @@ Observation 5.2). Let $H$ be a linear hypergraph on a finite vertex set $V$ with
 Let $P$ be a set of ordered pairs $(e, f)$ of distinct disjoint edges of $H$ whose $2|P|$ entries
 are pairwise distinct, with $|P| = \max(|H| - n, 0)$. Then $H$ has a proper edge colouring $c$ with
 colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get distinct colours) in which
-every colour is assigned to at most two edges of $H$. In the paper's terms, $P$ is a matching of
-size $e(H) - n$ in the complement of the line graph of $H$; the paper does not assume $n \ge 1$. -/
+every colour is used on at most two edges of $H$. In the paper's terms, $P$ is a matching of
+size $e(H) - n$ in the complement of the line graph of $H$; the paper does not assume $n \ge 1$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Observation 5.2)][kang2023efl]. -/
 theorem obs_5_2 : Obs52Statement :=
   fun V _ _ H _ hV P hP hPc ht => obs_5_2_of_pos V H hV P hP hPc ht
 
@@ -208,8 +223,11 @@ intersect, such that $\{a_i, b_i\}$ is useful for every $i$; here $N_H(e)$ denot
 $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair $\{e, f\}$ is useful if $e, f \in
 H$, $e \ne f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)| \le n - 2$. Then $H$ has a proper
 edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$ (distinct edges sharing a vertex get
-distinct colours) in which every colour is assigned to at most two edges of $H$. The paper does not
-assume $n \ge 1$. -/
+distinct colours) in which every colour is used on at most two edges of $H$. The paper does not
+assume $n \ge 1$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 5.3)][kang2023efl]. -/
 theorem prop_5_3 : Prop53Statement :=
   fun V _ _ H _ hV a b hinj hmem hint huse => prop_5_3_of_pos V H hV a b hinj hmem hint huse
 
@@ -220,8 +238,11 @@ arithmetic). If every pair $\{e, f\}$ of distinct intersecting edges $e, f \in A
 $N_H(e)$ denotes the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$, and a pair
 $\{e, f\}$ is useful if $e, f \in H$, $e \ne f$, $e \cap f \ne \emptyset$ and $|N_H(e) \cap N_H(f)|
 \le n - 2$, then $H$ has a proper edge colouring $c$ with colours in $[n] = \{0, \dots, n-1\}$
-(distinct edges sharing a vertex get distinct colours) in which every colour is assigned to at most
-two edges of $H$. The paper does not assume $n \ge 1$. -/
+(distinct edges sharing a vertex get distinct colours) in which every colour is used on at most
+two edges of $H$. The paper does not assume $n \ge 1$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 5.4)][kang2023efl]. -/
 theorem prop_5_4 : Prop54Statement :=
   fun V _ _ H _ hV A B hAB hdisj hsize huse => prop_5_4_of_pos V H hV A B hAB hdisj hsize huse
 
@@ -258,7 +279,10 @@ most $1/(3\delta)$ edges of $H$ with at most $k - 1$ vertices contain $w$, then 
 N_H(f)| \le n - 2$, where $N_H(e)$ is the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne
 \emptyset$. This is the paper's Proposition 5.5 with explicit conditions on $\delta$ and $k$ in
 place of its hierarchy; the bound $(1 - \delta)(k - 1)$ on edge sizes follows from the paper's $(1 -
-\delta)\sqrt n$ since $(k - 1)^2 \le n$. -/
+\delta)\sqrt n$ since $(k - 1)^2 \le n$.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 5.5)][kang2023efl]. -/
 theorem card_commonNeighbors_add_two_le_of_le_card {V : Type*} [Fintype V]
     [DecidableEq V] {H : Finset (Finset V)} (hH : IsLinear H) {δ : ℝ} (hδ0 : 0 < δ)
     (hδ : δ ≤ 1 / 4) {k : ℕ} (hk : 11 ≤ k) (hkδ : 1 ≤ δ * k)
@@ -397,12 +421,15 @@ $\delta \in (0, \delta_0)$ there is $n_0$ with the following property. Let $n \g
 \mathbb N$ with $\max(k - 1, 0)^2 + k + 1 \le n \le k^2 + k + 1$ (the maximum matters only for $k =
 0$, which is excluded once $n \ge 2$). Let $H$ be a linear hypergraph on a finite vertex set $V$
 with $|V| = n$ in which every edge has at least $(1 - \delta)\sqrt n$ vertices, let $e \ne f$ be
-intersecting edges of $H$ with $|e|, |f| \le k$, let $w \in e \cap f$, and let $m$ be the number of
-edges of $H$ that contain $w$ and have at most $k - 1$ vertices. If $|e| \le k - 1$, or $|f| \le k -
+intersecting edges of $H$ with $|e|, |f| \le k$, let $w \in e \cap f$, and let $m$ count the edges
+of $H$ that contain $w$ and have at most $k - 1$ vertices. If $|e| \le k - 1$, or $|f| \le k -
 1$, or $m \le 1/(3\delta)$, then $\{e, f\}$ is useful, that is, $|N_H(e) \cap N_H(f)| \le n - 2$,
 where $N_H(e)$ is the set of edges $g \in H$ with $g \ne e$ and $g \cap e \ne \emptyset$. (The
 paper's hierarchy is $0 < 1/n_0 \ll \delta \ll 1$.) The proof shows that $\delta_0 = 1/4$ and
-$n_0 = \max(11, \lceil 1/\delta \rceil)^2 + 1$ suffice. -/
+$n_0 = \max(11, \lceil 1/\delta \rceil)^2 + 1$ suffice.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* (Proposition 5.5)][kang2023efl]. -/
 theorem prop_5_5 : Prop55Statement := by
   have hδ : ∀ᶠ δ in 𝓝[>] (0 : ℝ), 0 < δ ∧ δ < 1 / 4 := by
     filter_upwards [eventually_mem_nhdsWithin, (eventually_lt_nhds

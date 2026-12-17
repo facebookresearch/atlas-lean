@@ -54,7 +54,10 @@ $$\mathcal V = \{U, V\} \cup \{U \cup V(\varphi^{-1}(i)) : i \in [n]\} \cup
 \{U \setminus V(\varphi^{-1}(i)) : i \in [n]\}.$$
 
 In the paper $L = H_{\mathrm{med}} \cup H_{\mathrm{large}}$ and $\varphi$ is the colouring of
-Step 1. -/
+Step 1.
+
+Source: [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture* ((11.2) in Section 11)][kang2023efl]. -/
 noncomputable def famV (H HL : Finset (Finset V)) (φ : Finset V → Fin (Fintype.card V))
     (ε : ℝ) : Finset (Finset V) :=
   {nearFullVerts id H ε, univ} ∪
