@@ -8,6 +8,8 @@ For two such operators with chosen cyclic vectors, a unitary intertwiner carryin
 
 ## Expansion
 
+Notation for the items below: $U_v$ is the unitary of [Spectral coordinates of a cyclic vector](spectral-coordinates-of-a-cyclic-vector.md) for a cyclic vector $v$ (for $T_j$ and $v_j$ it is $U_{v_j}$), $K=[-\|T\|,\|T\|]$, and $h=U_vw$ for $w\in H$, as on [Scalar spectral measure of a vector in cyclic coordinates](scalar-measure-in-cyclic-coordinates.md). The two density steps for $\mu_v$ are the second Expansion step of the spectral-coordinates page.
+
 - The closed span of the polynomial orbit of $w$ corresponds under $U_v$ to the functions in $L^2(\mu_v)$ vanishing almost everywhere on $\{h=0\}$. Multiplication by $h$ takes $L^2(\mu_w)$ isometrically onto this subspace: the inverse divides by $h$ on $\{h\ne0\}$ and is set to zero elsewhere. The same two density steps as for $\mu_v$ apply to the finite measure $\mu_w$ on $K$, so polynomial multiples of $h$ are dense in this subspace.
 - Thus $w$ is cyclic precisely when $h\ne0$ almost everywhere for $\mu_v$, or equivalently when $\mu_w$ and $\mu_v$ have the same null sets.
 - For bounded self-adjoint $T_j$ on complex Hilbert spaces $H_j$ with chosen cyclic vectors $v_j$ ($j=1,2$), there exists a unitary $W:H_1\to H_2$ satisfying $WT_1=T_2W$ and $Wv_1=v_2$ if and only if $\mu_{v_1}=\mu_{v_2}$. Necessity follows by intertwining the spectral projections. For sufficiency the two normalised coordinate maps have the same target, so take $W=U_{v_2}^{-1}U_{v_1}$. Its values on the dense orbit of $v_1$ give uniqueness.

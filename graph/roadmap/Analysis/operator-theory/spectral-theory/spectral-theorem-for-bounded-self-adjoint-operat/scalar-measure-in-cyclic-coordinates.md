@@ -12,6 +12,7 @@ Here $h$ need only be square-integrable; multiplication by $h$ need not be a bou
 
 - [Spectral coordinates of a cyclic vector](spectral-coordinates-of-a-cyclic-vector.md)
 - [Scalar spectral measure of a vector](exists-spectral-measure.md): the measure on the complex spectrum is viewed on $\mathbb R$ by taking the real coordinate; self-adjointness makes the spectrum real.
+- [Spectral theorem for unbounded self-adjoint operators, and trace-class operators](../unbounded-self-adjoint-and-trace-class-operators.md): only its Borel spectral projections are needed here, in the bounded case.
 
 ## Proof depends on
 
@@ -19,7 +20,7 @@ None.
 
 ## Expansion
 
-- Prove that $\|E(B)w\|^2=\|\mathbf 1_Bh\|^2_{L^2(\mu_v)}$, since $U_v$ is unitary and $U_vE(B)=M_{\mathbf 1_B}U_v$; the right side is $\int_B|h|^2\,d\mu_v$.
+- Prove that $U_v(E(B)w)=\mathbf 1_Bh$ in $L^2(\mathbb R,\mu_v)$, by $U_vE(B)=M_{\mathbf 1_B}U_v$ applied to $w$; as $U_v$ is unitary, $\|E(B)w\|^2=\|\mathbf 1_Bh\|^2_{L^2(\mu_v)}$.
 
 ## Sources
 

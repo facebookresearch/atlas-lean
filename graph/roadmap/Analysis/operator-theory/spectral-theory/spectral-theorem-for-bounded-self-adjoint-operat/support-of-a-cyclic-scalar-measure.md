@@ -5,6 +5,7 @@ Let $T$ be a bounded self-adjoint operator on a nonzero complex Hilbert space $H
 ## Depends on
 
 - [Scalar spectral measure of a vector](exists-spectral-measure.md): the measure on the complex spectrum is viewed on $\mathbb R$ by taking the real coordinate; self-adjointness makes the spectrum real.
+- [Spectral theorem for unbounded self-adjoint operators, and trace-class operators](../unbounded-self-adjoint-and-trace-class-operators.md): only its Borel spectral projections are needed here, in the bounded case.
 
 ## Proof depends on
 
@@ -18,4 +19,5 @@ Let $T$ be a bounded self-adjoint operator on a nonzero complex Hilbert space $H
 
 ## Sources
 
-- G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), online edition, version of February 12, 2009 (SHA-256 8dc8de0b58aa0a3fedfe594a345f9b5875322e5526ea581cb640a98d55b82818), read; published as Graduate Studies in Mathematics **99**, AMS, 2009; §3.1, Theorem 3.8, p. 97, which describes the spectrum through the spectral projections of small intervals, and §3.2, (3.62)–(3.63), p. 100, the support of a measure as the spectrum of multiplication by the variable.
+- G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), online edition, version of February 12, 2009 (SHA-256 8dc8de0b58aa0a3fedfe594a345f9b5875322e5526ea581cb640a98d55b82818), read; published as Graduate Studies in Mathematics **99**, AMS, 2009; §3.1, Theorem 3.8, p. 97, which describes the spectrum through the spectral projections of small intervals, and §3.2, (3.62)–(3.63), p. 100, the support of a measure as the spectrum of multiplication by the variable; Teschl does not state the claim above for a cyclic vector of $T$, which combines these with the cyclic coordinates of (3.33)–(3.34), p. 93.
+- F. Paulin, [*Compléments de théorie spectrale et d’analyse harmonique*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf), 2018–19, §1.7, Proposition 1.55(c), p. 68, which states the claim for a cyclic vector of a bounded self-adjoint operator and refers to [Lev] for its proof.
