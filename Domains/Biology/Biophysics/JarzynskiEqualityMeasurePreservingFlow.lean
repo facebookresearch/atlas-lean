@@ -84,15 +84,23 @@ private noncomputable def canonicalField (d : ℕ) :
   (ContinuousLinearMap.pi fun i => ContinuousLinearMap.apply ℝ ℝ (0, Pi.single i 1)).prod
     (ContinuousLinearMap.pi fun i => -ContinuousLinearMap.apply ℝ ℝ (Pi.single i 1, 0))
 
+/-- For real normed spaces `E`, `F` and `G`, if `f : E × F → G` is differentiable at `(a, z)`,
+then its derivative there sends `(0, v)` to the derivative at `z` of the slice `w ↦ f (a, w)`,
+applied to `v`. -/
+private lemma fderiv_apply_zero_of_slice {E F G : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (f : E × F → G) {a : E} {z : F} (hf : DifferentiableAt ℝ f (a, z)) (v : F) :
+    fderiv ℝ f (a, z) (0, v) = fderiv ℝ (fun w => f (a, w)) z v := by
+  simpa [Function.comp_def] using congrArg (fun L => L v)
+    (hf.hasFDerivAt.comp z (hasFDerivAt_prodMk_right a z)).fderiv.symm
+
 private lemma hamiltonianField_eq {d : ℕ} (H : ℝ → PhaseSpace d → ℝ) (ts t : ℝ)
     (hH : Differentiable ℝ (H (t / ts))) :
     hamiltonianField H ts t = fun z => canonicalField d (fderiv ℝ (H (t / ts)) z) := by
   funext z
   apply Prod.ext <;> funext i
-  · have hp := (hH z).hasFDerivAt.comp z.2
-      ((hasFDerivAt_const (𝕜 := ℝ) z.1 z.2).prodMk (hasFDerivAt_id (𝕜 := ℝ) z.2))
-    simpa [hamiltonianField, canonicalField, Function.comp_def] using
-      congrArg (fun L => L (Pi.single i 1)) hp.fderiv
+  · simpa [hamiltonianField, canonicalField] using
+      (fderiv_apply_zero_of_slice (H (t / ts)) (hH z) (Pi.single i 1)).symm
   · have hq := (hH z).hasFDerivAt.comp z.1
       ((hasFDerivAt_id (𝕜 := ℝ) z.1).prodMk (hasFDerivAt_const (𝕜 := ℝ) z.2 z.1))
     simpa [hamiltonianField, canonicalField, Function.comp_def] using
@@ -219,30 +227,21 @@ private lemma liftedFlow_fderiv_spatial {d : ℕ} (H : ℝ → PhaseSpace d → 
     (z v : PhaseSpace d) :
     fderiv ℝ (fun y => liftedFlow H ts φ hts hf (s, y)) (0, z) (0, v) =
       (0, fderiv ℝ (φ (clock ts s)) z v) := by
-  have hd := (liftedFlow_differentiable H ts φ hts hf hH s (0, z)).hasFDerivAt.comp z
-    ((hasFDerivAt_const (𝕜 := ℝ) (0 : ℝ) z).prodMk (hasFDerivAt_id (𝕜 := ℝ) z))
-  have he : (fun w => liftedFlow H ts φ hts hf (s, (0, w))) =
-      fun w => (s, φ (clock ts s) w) := funext (liftedFlow_slice H ts φ hts hf s)
-  rw [Function.comp_def, he] at hd
-  have hd' := (hasFDerivAt_const (𝕜 := ℝ) s z).prodMk
-    (flow_differentiable_clock H ts φ hts hf hH s z).hasFDerivAt
-  simpa using congrArg (fun L => L v) (hd.unique hd')
+  rw [fderiv_apply_zero_of_slice _ (liftedFlow_differentiable H ts φ hts hf hH s (0, z))]
+  simp [liftedFlow_slice, DifferentiableAt.fderiv_prodMk,
+    flow_differentiable_clock H ts φ hts hf hH s z]
 
 private lemma liftedField_fderiv_spatial {d : ℕ} (H : ℝ → PhaseSpace d → ℝ) (ts : ℝ)
     (hH : ContDiff ℝ 2 (fun x : ℝ × PhaseSpace d => H x.1 x.2)) (s : ℝ)
     (z v : PhaseSpace d) :
     fderiv ℝ (liftedField H ts) (s, z) (0, v) =
       (0, deriv (clock ts) s • fderiv ℝ (hamiltonianField H ts (clock ts s)) z v) := by
-  have hd := (liftedField_contDiff H ts hH).differentiable one_ne_zero (s, z)
-    |>.hasFDerivAt.comp z
-      ((hasFDerivAt_const (𝕜 := ℝ) s z).prodMk (hasFDerivAt_id (𝕜 := ℝ) z))
-  have hfield : HasFDerivAt (hamiltonianField H ts (clock ts s))
-      (fderiv ℝ (hamiltonianField H ts (clock ts s)) z) z :=
+  have hfield : DifferentiableAt ℝ (hamiltonianField H ts (clock ts s)) z :=
     ((hamiltonianField_contDiff H ts hH).comp
-      (contDiff_const.prodMk contDiff_id)).differentiable one_ne_zero z |>.hasFDerivAt
-  have hd' := (hasFDerivAt_const (𝕜 := ℝ) (1 : ℝ) z).prodMk
-    (hfield.const_smul (deriv (clock ts) s))
-  simpa [liftedField] using congrArg (fun L => L v) (hd.unique hd')
+      (contDiff_const.prodMk contDiff_id)).differentiable one_ne_zero z
+  rw [fderiv_apply_zero_of_slice _
+    ((liftedField_contDiff H ts hH).differentiable one_ne_zero (s, z))]
+  simp [liftedField, DifferentiableAt.fderiv_prodMk, fderiv_fun_const_smul hfield, hfield]
 
 private lemma flow_variational_clock {d : ℕ} (H : ℝ → PhaseSpace d → ℝ) (ts : ℝ)
     (φ : ℝ → PhaseSpace d → PhaseSpace d) (hts : 0 < ts) (hf : IsFlow H ts φ)
@@ -328,17 +327,13 @@ private lemma flow_injective {d : ℕ} (H : ℝ → PhaseSpace d → ℝ) (ts : 
     (hH : ContDiff ℝ 2 (fun x : ℝ × PhaseSpace d => H x.1 x.2)) (t : ℝ)
     (ht : t ∈ Set.Icc 0 ts) : Function.Injective (φ t) := by
   intro x y hxy
-  have hx : ContinuousOn (fun s => φ s x) (Set.Icc 0 ts) :=
-    HasDerivWithinAt.continuousOn (hf.1 x).2
-  have hy : ContinuousOn (fun s => φ s y) (Set.Icc 0 ts) :=
-    HasDerivWithinAt.continuousOn (hf.1 y).2
-  obtain ⟨Rx, hRx⟩ := isCompact_Icc.exists_bound_of_continuousOn hx
-  obtain ⟨Ry, hRy⟩ := isCompact_Icc.exists_bound_of_continuousOn hy
-  let R := max Rx Ry
-  have hxR (s : ℝ) (hs : s ∈ Set.Icc 0 ts) : φ s x ∈ Metric.closedBall 0 R := by
-    simpa [R, Metric.mem_closedBall, dist_zero_right] using (hRx s hs).trans (le_max_left Rx Ry)
-  have hyR (s : ℝ) (hs : s ∈ Set.Icc 0 ts) : φ s y ∈ Metric.closedBall 0 R := by
-    simpa [R, Metric.mem_closedBall, dist_zero_right] using (hRy s hs).trans (le_max_right Rx Ry)
+  have hcont (w : PhaseSpace d) : ContinuousOn (fun s => φ s w) (Set.Icc 0 ts) :=
+    HasDerivWithinAt.continuousOn (hf.1 w).2
+  obtain ⟨R, hR⟩ := isCompact_Icc.exists_bound_of_continuousOn ((hcont x).prodMk (hcont y))
+  have hxR (s : ℝ) (hs : s ∈ Set.Icc 0 ts) : φ s x ∈ Metric.closedBall 0 R :=
+    mem_closedBall_zero_iff.mpr ((norm_fst_le _).trans (hR s hs))
+  have hyR (s : ℝ) (hs : s ∈ Set.Icc 0 ts) : φ s y ∈ Metric.closedBall 0 R :=
+    mem_closedBall_zero_iff.mpr ((norm_snd_le _).trans (hR s hs))
   have hfield := hamiltonianField_contDiff H ts hH
   have hD : Continuous (fun p : ℝ × PhaseSpace d =>
       fderiv ℝ (hamiltonianField H ts p.1) p.2) :=
@@ -359,19 +354,19 @@ private lemma flow_injective {d : ℕ} (H : ℝ → PhaseSpace d → ℝ) (ts : 
       exact (hM (s, z) ⟨hs, hz⟩).trans (le_max_left M 0)
     · exact convex_closedBall 0 R
   have hsub : Set.Icc 0 t ⊆ Set.Icc 0 ts := Set.Icc_subset_Icc_right ht.2
+  have hderiv (w : PhaseSpace d) (s : ℝ) (hs : s ∈ Set.Ioc 0 t) :
+      HasDerivWithinAt (fun s => φ s w) (hamiltonianField H ts s (φ s w)) (Set.Iic s) s :=
+    ((hf.1 w).2 s (hsub (Set.Ioc_subset_Icc_self hs))).mono_of_mem_nhdsWithin
+      (Icc_mem_nhdsLE_of_mem ⟨hs.1, hs.2.trans ht.2⟩)
   have heq : Set.EqOn (fun s => φ s x) (fun s => φ s y) (Set.Icc 0 t) := by
     apply ODE_solution_unique_of_mem_Icc_left
       (v := hamiltonianField H ts) (s := fun _ => Metric.closedBall 0 R) (K := K)
     · exact fun s hs => hLip s (hsub (Set.Ioc_subset_Icc_self hs))
-    · exact hx.mono hsub
-    · intro s hs
-      exact ((hf.1 x).2 s (hsub (Set.Ioc_subset_Icc_self hs))).mono_of_mem_nhdsWithin
-        (Icc_mem_nhdsLE_of_mem ⟨hs.1, hs.2.trans ht.2⟩)
+    · exact (hcont x).mono hsub
+    · exact hderiv x
     · exact fun s hs => hxR s (hsub (Set.Ioc_subset_Icc_self hs))
-    · exact hy.mono hsub
-    · intro s hs
-      exact ((hf.1 y).2 s (hsub (Set.Ioc_subset_Icc_self hs))).mono_of_mem_nhdsWithin
-        (Icc_mem_nhdsLE_of_mem ⟨hs.1, hs.2.trans ht.2⟩)
+    · exact (hcont y).mono hsub
+    · exact hderiv y
     · exact fun s hs => hyR s (hsub (Set.Ioc_subset_Icc_self hs))
     · exact hxy
   simpa only [(hf.1 x).1, (hf.1 y).1] using heq ⟨le_rfl, ht.1⟩

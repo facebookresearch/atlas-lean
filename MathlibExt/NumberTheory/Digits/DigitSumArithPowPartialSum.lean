@@ -125,22 +125,22 @@ private theorem hasDerivAt_kernel (m : ℕ) (x : ℝ) {t : ℝ} (ht : 0 < t) :
   · simp only [kernelDeriv, id_eq, Pi.pow_apply]
     field_simp
 
+/-- If `0 ≤ u ≤ L` and `1 ≤ L`, then `m * u ^ (m - 1) + u ^ m ≤ (m + 1) * L ^ m`. -/
+private theorem natCast_mul_pow_pred_add_pow_le (m : ℕ) {u L : ℝ} (hu : 0 ≤ u) (huL : u ≤ L)
+    (hL : 1 ≤ L) : (m : ℝ) * u ^ (m - 1) + u ^ m ≤ ((m : ℝ) + 1) * L ^ m := by
+  rw [add_mul, one_mul]
+  gcongr
+  exact (pow_le_pow_left₀ hu huL _).trans (pow_le_pow_right₀ hL (Nat.sub_le m 1))
+
 private theorem kernelDeriv_bound (m : ℕ) {x t : ℝ} (ht : t ∈ Set.Icc 1 x) :
     |kernelDeriv m x t| ≤ ((m : ℝ) + 1) * (1 + log x) ^ m / t ^ 2 := by
   have ht0 : 0 < t := zero_lt_one.trans_le ht.1
   have hu : 0 ≤ log x - log t := sub_nonneg.mpr (log_le_log ht0 ht.2)
   have hL : 1 ≤ 1 + log x := le_add_of_nonneg_right (log_nonneg (ht.1.trans ht.2))
   have huL : log x - log t ≤ 1 + log x := by linarith [log_nonneg ht.1]
-  have hp (j : ℕ) (hj : j ≤ m) : (log x - log t) ^ j ≤ (1 + log x) ^ m :=
-    (pow_le_pow_left₀ hu huL j).trans (pow_le_pow_right₀ hL hj)
-  rw [kernelDeriv, abs_div, abs_of_nonneg (sq_nonneg t),
-    show -((m : ℝ) * (log x - log t) ^ (m - 1)) - (log x - log t) ^ m =
-      -((m : ℝ) * (log x - log t) ^ (m - 1) + (log x - log t) ^ m) by ring,
-    abs_neg, abs_of_nonneg (by positivity)]
-  apply div_le_div_of_nonneg_right _ (sq_nonneg t)
-  rw [add_mul, one_mul]
-  exact add_le_add (mul_le_mul_of_nonneg_left (hp _ (Nat.sub_le ..)) (Nat.cast_nonneg _))
-    (hp _ le_rfl)
+  rw [kernelDeriv, abs_div, abs_of_nonneg (sq_nonneg t), ← neg_add', abs_neg,
+    abs_of_nonneg (by positivity)]
+  exact div_le_div_of_nonneg_right (natCast_mul_pow_pred_add_pow_le m hu huL hL) (sq_nonneg t)
 
 -- Abel summation for the step function and integration by parts for its smooth model.
 private theorem weightedSum_bound (q : ℕ) (hq : 2 ≤ q) (m : ℕ) (w w' : ℝ → ℝ → ℝ)
@@ -532,15 +532,11 @@ private theorem logWeightDeriv_bound (j : ℕ) {x t : ℝ} (ht : t ∈ Set.Icc 1
   have hlog : 0 ≤ log t := log_nonneg ht.1
   have hL : 1 ≤ 1 + log x := le_add_of_nonneg_right (log_nonneg (ht.1.trans ht.2))
   have hle : log t ≤ 1 + log x := by linarith [log_le_log ht0 ht.2]
-  have hp (i : ℕ) (hi : i ≤ j) : log t ^ i ≤ (1 + log x) ^ j :=
-    (pow_le_pow_left₀ hlog hle i).trans (pow_le_pow_right₀ hL hi)
   rw [logWeightDeriv, abs_div, abs_of_nonneg (sq_nonneg t)]
-  apply div_le_div_of_nonneg_right _ (sq_nonneg t)
-  refine (abs_sub _ _).trans ?_
+  refine div_le_div_of_nonneg_right ((abs_sub _ _).trans ?_) (sq_nonneg t)
   rw [abs_of_nonneg (by positivity : 0 ≤ (j : ℝ) * log t ^ (j - 1)),
-    abs_of_nonneg (pow_nonneg hlog _), add_mul, one_mul]
-  exact add_le_add (mul_le_mul_of_nonneg_left (hp _ (Nat.sub_le ..)) (Nat.cast_nonneg _))
-    (hp _ le_rfl)
+    abs_of_nonneg (pow_nonneg hlog _)]
+  exact natCast_mul_pow_pred_add_pow_le j hlog hle hL
 
 private theorem integral_logWeight (q j : ℕ) {x : ℝ} (hx : 1 ≤ x) :
     (∫ t in (1 : ℝ)..x, logWeight j t * (slope q * log t)) =

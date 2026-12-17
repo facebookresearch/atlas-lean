@@ -199,7 +199,7 @@ probability gives infinite score. A corpus with zero scored positions has no per
 Sources: Michael Collins, *Language Modeling*, §§1.2.1–1.2.2 and 1.3.3;
 Daniel Jurafsky and James H. Martin, *Speech and Language Processing*, January 2026 draft,
 §3.3, equations (3.14)–(3.15). -/
-public theorem perTokenPerplexity_spec {V : Type*} [Fintype V] [Nonempty V]
+public theorem perTokenPerplexity_spec {V : Type*} [Fintype V]
     (q : List V → PMF V) (stop : V)
     (corpus : List V ⊕ List (List {token : V // token ≠ stop})) :
     let D := heldOutTokenSample stop corpus

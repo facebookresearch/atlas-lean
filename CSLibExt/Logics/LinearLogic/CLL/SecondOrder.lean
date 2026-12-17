@@ -267,16 +267,10 @@ theorem liftAt_substAt_of_le {Atom : Type u} {c d : ℕ} (h : c ≤ d) (b A : SO
     (b.substAt d A).liftAt c = (b.liftAt c).substAt (d + 1) (A.liftAt c) := by
   induction b generalizing c d A with
   | tvar i =>
-    have hl : ∀ (P : Prop) (inst : Decidable P) (x y : SOProposition Atom),
-        (@ite _ P inst x y).liftAt c = @ite _ P inst (x.liftAt c) (y.liftAt c) := by
-      intro P inst x y; cases inst <;> rfl
-    simp only [substAt, liftAt, hl]
+    simp only [substAt, liftAt, apply_ite (liftAt c)]
     split_ifs <;> first | rfl | (exfalso; omega) | (congr 1; omega)
   | tvarDual i =>
-    have hl : ∀ (P : Prop) (inst : Decidable P) (x y : SOProposition Atom),
-        (@ite _ P inst x y).liftAt c = @ite _ P inst (x.liftAt c) (y.liftAt c) := by
-      intro P inst x y; cases inst <;> rfl
-    simp only [substAt, liftAt, hl, liftAt_dual]
+    simp only [substAt, liftAt, apply_ite (liftAt c), liftAt_dual]
     split_ifs <;> first | rfl | (exfalso; omega) | (congr 1; omega)
   | ex b ih =>
     simp only [substAt, liftAt]
@@ -294,16 +288,10 @@ theorem substAt_liftAt_of_le {Atom : Type u} {c d : ℕ} (h : d ≤ c) (b A : SO
     (b.liftAt (c + 1)).substAt d (A.liftAt c) = (b.substAt d A).liftAt c := by
   induction b generalizing c d A with
   | tvar i =>
-    have hl : ∀ (P : Prop) (inst : Decidable P) (x y : SOProposition Atom),
-        (@ite _ P inst x y).liftAt c = @ite _ P inst (x.liftAt c) (y.liftAt c) := by
-      intro P inst x y; cases inst <;> rfl
-    simp only [substAt, liftAt, hl]
+    simp only [substAt, liftAt, apply_ite (liftAt c)]
     split_ifs <;> first | rfl | (exfalso; omega) | (congr 1; omega)
   | tvarDual i =>
-    have hl : ∀ (P : Prop) (inst : Decidable P) (x y : SOProposition Atom),
-        (@ite _ P inst x y).liftAt c = @ite _ P inst (x.liftAt c) (y.liftAt c) := by
-      intro P inst x y; cases inst <;> rfl
-    simp only [substAt, liftAt, hl, liftAt_dual]
+    simp only [substAt, liftAt, apply_ite (liftAt c), liftAt_dual]
     split_ifs <;> first | rfl | (exfalso; omega) | (congr 1; omega)
   | ex b ih =>
     simp only [substAt, liftAt]
@@ -322,16 +310,12 @@ theorem substAt_substAt_of_le {Atom : Type u} {c d : ℕ} (h : d ≤ c)
     (b.substAt d a).substAt c A = (b.substAt (c + 1) (A.liftAt d)).substAt d (a.substAt c A) := by
   induction b generalizing c d a A with
   | tvar i =>
-    have hs : ∀ (k : ℕ) (P : Prop) (inst : Decidable P) (x y X : SOProposition Atom),
-        (@ite _ P inst x y).substAt k X = @ite _ P inst (x.substAt k X) (y.substAt k X) := by
-      intro k P inst x y X; cases inst <;> rfl
-    simp only [substAt, hs, substAt_liftAt]
+    simp only [substAt, apply_ite (substAt c · A), apply_ite (substAt d · (a.substAt c A)),
+      substAt_liftAt]
     split_ifs <;> first | rfl | (exfalso; omega)
   | tvarDual i =>
-    have hs : ∀ (k : ℕ) (P : Prop) (inst : Decidable P) (x y X : SOProposition Atom),
-        (@ite _ P inst x y).substAt k X = @ite _ P inst (x.substAt k X) (y.substAt k X) := by
-      intro k P inst x y X; cases inst <;> rfl
-    simp only [substAt, hs, substAt_liftAt, ← substAt_dual]
+    simp only [substAt, apply_ite (substAt c · A), apply_ite (substAt d · (a.substAt c A)),
+      substAt_liftAt, ← substAt_dual]
     split_ifs <;> first | rfl | (exfalso; omega)
   | ex b ih =>
     simp only [substAt]

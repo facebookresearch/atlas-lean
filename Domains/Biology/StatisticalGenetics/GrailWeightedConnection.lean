@@ -240,13 +240,15 @@ private theorem log_uniform : HasLaw (fun u : ℝ => -Real.log u) (expMeasure 1)
   dsimp only [Function.comp_apply]
   ring
 
+/-- The Poissonized null `poissonUniformNull μ` is a probability measure. -/
+local instance (μ : ℝ≥0) : IsProbabilityMeasure (poissonUniformNull μ) := by
+  unfold poissonUniformNull
+  infer_instance
+
 private theorem conditional_marks (μ : ℝ≥0) (k : ℕ)
     (hc : 0 < poissonUniformNull μ {ω | ω.1 = k}) :
     HasLaw Prod.snd (Measure.infinitePi (fun _ : ℕ => (volume : Measure unitInterval)))
       (cond (poissonUniformNull μ) {ω | ω.1 = k}) := by
-  have : IsProbabilityMeasure (poissonUniformNull μ) := by
-    unfold poissonUniformNull
-    infer_instance
   have hs : {ω : NullOutcome | ω.1 = k} = ({k} : Set ℕ) ×ˢ Set.univ := by
     ext ω
     simp
@@ -274,9 +276,6 @@ private theorem conditional_null (μ : ℝ≥0) (pf : ℝ) (hpf : 0 < pf)
   let M := Measure.infinitePi (fun _ : ℕ => (volume : Measure unitInterval))
   let Pk := cond (poissonUniformNull μ) {ω | ω.1 = k}
   let p : Fin k → NullOutcome → ℝ := fun i ω => (ω.2 i.val : ℝ)
-  have : IsProbabilityMeasure (poissonUniformNull μ) := by
-    unfold poissonUniformNull
-    infer_instance
   have : IsProbabilityMeasure Pk := cond_isProbabilityMeasure hc.ne'
   have hsnd : HasLaw Prod.snd M Pk := conditional_marks μ k hc
   have hU (i : ℕ) : HasLaw (fun u : ℕ → unitInterval => (u i : ℝ))
@@ -332,15 +331,22 @@ private theorem integer_gamma_tail (k : ℕ) (hk : 0 < k) (c : ℝ) (hc : 0 < c)
   rw [Nat.cast_succ, measureReal_congr Ioi_ae_eq_Ici.symm]
   simpa only [one_mul] using gammaMeasure_real_Ioi_natCast_add_one n one_pos hc.le
 
+/-- Under the Poissonized null of mean `μ`, the hit count equals `k` with the Poisson probability
+`exp (-μ) * μ ^ k / k!`. -/
+private theorem poissonUniformNull_real_hits (μ : ℝ≥0) (k : ℕ) :
+    (poissonUniformNull μ).real {ω | ω.1 = k} =
+      Real.exp (-(μ : ℝ)) * (μ : ℝ) ^ k / k.factorial := by
+  have hfst : HasLaw Prod.fst (poissonMeasure μ) (poissonUniformNull μ) :=
+    measurePreserving_fst.hasLaw
+  rw [hfst.measureReal_eq (measurableSet_singleton k)]
+  exact poissonMeasure_real_singleton μ k
+
 private theorem mixture_tail (μ : ℝ≥0) (pf : ℝ) (hpf : 0 < pf) (c : ℝ) (hc : 0 < c) :
     genePValue μ pf c =
       ∑' k : ℕ, Real.exp (-(μ : ℝ)) * (μ : ℝ) ^ (k + 1) / (k + 1).factorial *
         Real.exp (-c) * ∑ j ∈ Finset.range (k + 1), c ^ j / j.factorial := by
   classical
   let P := poissonUniformNull μ
-  have : IsProbabilityMeasure P := by
-    unfold P poissonUniformNull
-    infer_instance
   let E : ℕ → Set NullOutcome := fun k => {ω | ω.1 = k + 1} ∩
     {ω | c ≤ ∑ i ∈ Finset.range (k + 1), nullWeight pf i ω}
   have hmeas (k : ℕ) : MeasurableSet (E k) := by
@@ -379,11 +385,6 @@ private theorem mixture_tail (μ : ℝ≥0) (pf : ℝ) (hpf : 0 < pf) (c : ℝ) 
         exact (not_le.mpr hc) h
       obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hn
       exact ⟨k, (he k) ▸ ⟨hk, h⟩⟩
-  have hfst : HasLaw Prod.fst (poissonMeasure μ) P := measurePreserving_fst.hasLaw
-  have hmass (k : ℕ) : P.real {ω | ω.1 = k} =
-      Real.exp (-(μ : ℝ)) * (μ : ℝ) ^ k / k.factorial := by
-    rw [hfst.measureReal_eq (measurableSet_singleton k)]
-    exact poissonMeasure_real_singleton μ k
   have hterm (k : ℕ) : P.real (E k) =
       Real.exp (-(μ : ℝ)) * (μ : ℝ) ^ (k + 1) / (k + 1).factorial *
         Real.exp (-c) * ∑ j ∈ Finset.range (k + 1), c ^ j / j.factorial := by
@@ -393,7 +394,7 @@ private theorem mixture_tail (μ : ℝ≥0) (pf : ℝ) (hpf : 0 < pf) (c : ℝ) 
         calc P (E k) ≤ P {ω | ω.1 = k + 1} := measure_mono (Set.inter_subset_left)
           _ = 0 := hn
       have hm0 : Real.exp (-(μ : ℝ)) * (μ : ℝ) ^ (k + 1) / (k + 1).factorial = 0 := by
-        rw [← hmass, measureReal_def, hn, ENNReal.toReal_zero]
+        rw [← poissonUniformNull_real_hits μ (k + 1), measureReal_def, hn, ENNReal.toReal_zero]
       simp only [measureReal_def, hz, ENNReal.toReal_zero, hm0, zero_mul]
     have hp : 0 < P {ω | ω.1 = k + 1} := bot_lt_iff_ne_bot.mpr hn
     have hC := (conditional_null μ pf hpf (k + 1) (Nat.succ_pos k) hp).2.2
@@ -411,7 +412,8 @@ private theorem mixture_tail (μ : ℝ≥0) (pf : ℝ) (hpf : 0 < pf) (c : ℝ) 
         rfl
       _ = Real.exp (-(μ : ℝ)) * (μ : ℝ) ^ (k + 1) / (k + 1).factorial *
           Real.exp (-c) * ∑ j ∈ Finset.range (k + 1), c ^ j / j.factorial := by
-        rw [integer_gamma_tail (k + 1) (Nat.succ_pos k) c hc, hmass]
+        rw [integer_gamma_tail (k + 1) (Nat.succ_pos k) c hc,
+          poissonUniformNull_real_hits μ (k + 1)]
         ring
   change P.real {ω | c ≤ nullWeightedCount pf ω} = _
   rw [← hUnion, measureReal_def, measure_iUnion hdis hmeas,
@@ -514,14 +516,9 @@ public theorem grail_weighted_connection_null (N m : ℕ)
     have ht := (hconn g s).1 h |>.2
     exact neg_nonneg.mpr (Real.log_nonpos (div_nonneg hp.le hpfr.le)
       ((div_le_one hpfr).2 ht.le))
-  have hfst : HasLaw Prod.fst (poissonMeasure μ) (poissonUniformNull μ) :=
-    measurePreserving_fst.hasLaw
-  have hmass (k : ℕ) : (poissonUniformNull μ).real {ω | ω.1 = k} =
-      Real.exp (-(μ : ℝ)) * (μ : ℝ) ^ k / k.factorial := by
-    rw [hfst.measureReal_eq (measurableSet_singleton k)]
-    exact poissonMeasure_real_singleton μ k
   have hmix := mixture_tail μ pf hpfr
-  refine ⟨?_, ?_, ?_, minimum_uniform, hfst, hmass,
+  refine ⟨?_, ?_, ?_, minimum_uniform, measurePreserving_fst.hasLaw,
+    poissonUniformNull_real_hits μ,
     conditional_null μ pf hpfr, integer_gamma_tail, hmix, ?_, ?_⟩
   · intro g _ s _
     obtain ⟨a, ha, he⟩ := Finset.exists_mem_eq_inf' (hs s)

@@ -10,7 +10,7 @@ The two logarithms refer to declines of strictly more than $\tau$ standard devia
 
 ## Remarks
 
-The source's claims beyond the statement above. “$r_z(\tau)<1$ if and only if the probability of a $\tau$ standard deviation decline in $z$ is greater than the corresponding probability under the normal distribution.” — Acemoglu, Ozdaglar and Tahbaz-Salehi, §II.A, p. 62, immediately after (4).
+The source's claims beyond the statement above. Acemoglu, Ozdaglar and Tahbaz-Salehi, §II.A, p. 62, immediately after (4): $r_z(\tau)<1$ exactly when a decline of $\tau$ standard deviations in $z$ is more likely than for a normal distribution.
 
 ## Sources
 

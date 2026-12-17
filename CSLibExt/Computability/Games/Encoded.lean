@@ -176,17 +176,8 @@ theorem priorityRank_lt_card {v : Fin n} :
     G.priorityRank (G.priority v) <
       ((Finset.univ : Finset (Fin n)).image G.priority).card := by
   apply Finset.card_lt_card
-  rw [Finset.ssubset_iff_subset_ne]
-  refine ⟨Finset.filter_subset _ _, ?_⟩
-  intro hEq
-  have hmem : G.priority v ∈ (Finset.univ : Finset (Fin n)).image G.priority :=
-    Finset.mem_image.mpr ⟨v, Finset.mem_univ v, rfl⟩
-  have hmemF : G.priority v ∈
-      ((Finset.univ : Finset (Fin n)).image G.priority).filter
-        (· < G.priority v) := by
-    rw [hEq]
-    exact hmem
-  exact lt_irrefl _ (Finset.mem_filter.mp hmemF).2
+  exact Finset.filter_ssubset.mpr
+    ⟨G.priority v, Finset.mem_image_of_mem G.priority (Finset.mem_univ v), lt_irrefl _⟩
 
 /-- **Strict monotonicity of priority ranks.** Let $G$ be an encoded parity game, and for a
 natural number $p$ let the rank of $p$ be the number of distinct priorities $q < p$ that occur
@@ -201,23 +192,10 @@ Source: M. Jurdziński, "Small progress measures for solving parity games",
 theorem priorityRank_lt_of_lt {v w : Fin n} (h : G.priority w < G.priority v) :
     G.priorityRank (G.priority w) < G.priorityRank (G.priority v) := by
   apply Finset.card_lt_card
-  rw [Finset.ssubset_iff_subset_ne]
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rw [Finset.mem_filter] at hx ⊢
-    exact ⟨hx.1, lt_of_lt_of_le hx.2 (Nat.le_of_lt h)⟩
-  · intro hEq
-    have hmem : G.priority w ∈
-        ((Finset.univ : Finset (Fin n)).image G.priority).filter
-          (· < G.priority v) := by
-      rw [Finset.mem_filter]
-      exact ⟨Finset.mem_image.mpr ⟨w, Finset.mem_univ w, rfl⟩, h⟩
-    have hmemW : G.priority w ∈
-        ((Finset.univ : Finset (Fin n)).image G.priority).filter
-          (· < G.priority w) := by
-      rw [hEq]
-      exact hmem
-    exact lt_irrefl _ (Finset.mem_filter.mp hmemW).2
+  refine (Finset.ssubset_iff_of_subset ?_).mpr ⟨G.priority w, ?_, ?_⟩
+  · exact Finset.monotone_filter_right _ fun _ _ hx => hx.trans h
+  · exact Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem G.priority (Finset.mem_univ w), h⟩
+  · exact fun hw => lt_irrefl _ (Finset.mem_filter.mp hw).2
 
 /-- **Monotonicity of priority ranks.** Let $G$ be an encoded parity game, and for a natural
 number $p$ let the rank of $p$ be the number of distinct priorities $q < p$ that occur in $G$. If
@@ -230,9 +208,7 @@ LNCS 1770, 290-301. -/
 theorem priorityRank_le_of_le {v w : Fin n} (h : G.priority w ≤ G.priority v) :
     G.priorityRank (G.priority w) ≤ G.priorityRank (G.priority v) := by
   apply Finset.card_le_card
-  intro x hx
-  rw [Finset.mem_filter] at hx ⊢
-  exact ⟨hx.1, lt_of_lt_of_le hx.2 h⟩
+  exact Finset.monotone_filter_right _ fun _ _ hx => hx.trans_le h
 
 /-- **Bound on compressed priorities.** For an encoded parity game $G$ on $n$ positions, every
 priority of the priority-compressed game of $G$ is strictly less than $2n$.

@@ -23,13 +23,9 @@ $$
 
 The source's claims beyond the statement above.
 
-> We consider non-neutral selection, i.e. β>0 (under neutral selection, there is no need to use incentives).
+Duong and Han (2021), §2(b)(ii): selection is taken to be non-neutral, β>0, since with neutral selection incentives serve no purpose.
 
-— Duong and Han (2021), §2(b)(ii).
-
-> $1+e^{-\beta|\theta-c|}e^{\beta cr/n}$
-
-— Duong and Han (2021), Theorem 3.1(II), eq. (3.3), the public goods game.
+Duong and Han (2021), Theorem 3.1(II), eq. (3.3), the public goods game: $1+e^{-\beta|\theta-c|}e^{\beta cr/n}$.
 
 ## Sources
 

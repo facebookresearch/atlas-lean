@@ -293,49 +293,15 @@ private lemma exists_left_gt_of_hasDerivWithinAt_neg_on_interval {T : ℝ → �
     (hT : HasDerivWithinAt T f' (Set.Icc 0 t) c) (hf' : f' < 0) (hc : 0 < c)
     (hct : c ≤ t) :
     ∃ s ∈ Set.Icc (0 : ℝ) t, s < c ∧ T c < T s := by
-  rw [hasDerivWithinAt_iff_tendsto] at hT
-  have habs : |f'| = -f' := abs_of_neg hf'
-  have hK : (0 : ℝ) < |f'| / 2 := by
-    rw [habs]
-    linarith
-  have hev := hT.eventually (eventually_lt_nhds hK)
-  rw [eventually_nhdsWithin_iff] at hev
-  rw [Metric.eventually_nhds_iff] at hev
-  obtain ⟨ε, hε, hball⟩ := hev
-  have hε2 : (0 : ℝ) < ε / 2 := by linarith
-  have hc2 : (0 : ℝ) < c / 2 := by linarith
-  have hu_pos : (0 : ℝ) < min (c / 2) (ε / 2) := lt_min hc2 hε2
-  have huc : min (c / 2) (ε / 2) ≤ c / 2 := min_le_left _ _
-  have hue : min (c / 2) (ε / 2) < ε :=
-    lt_of_le_of_lt (min_le_right _ _) (by linarith)
-  set u := min (c / 2) (ε / 2) with hu
-  have hs0 : (0 : ℝ) ≤ c - u := by linarith
-  have hst : c - u ≤ t := by linarith
-  have hsc : c - u < c := by linarith
-  refine ⟨c - u, Set.mem_Icc.mpr ⟨hs0, hst⟩, hsc, ?_⟩
-  have hdist : dist (c - u) c < ε := by
-    have hdu : dist (c - u) c = u := by
-      rw [dist_eq_norm, show (c - u) - c = -u by ring, norm_neg,
-        Real.norm_eq_abs, abs_of_pos hu_pos]
-    rw [hdu]
-    exact hue
-  have hF := hball hdist (Set.mem_Icc.mpr ⟨hs0, hst⟩)
-  have hsub : (c - u) - c = -u := by ring
-  have hnorm : ‖(c - u) - c‖ = u := by
-    rw [hsub, norm_neg, Real.norm_eq_abs, abs_of_pos hu_pos]
-  rw [hnorm, hsub, smul_eq_mul] at hF
-  have hu_ne : u ≠ 0 := ne_of_gt hu_pos
-  have hX : ‖T (c - u) - T c - -u * f'‖ < u * (|f'| / 2) := by
-    have h := mul_lt_mul_of_pos_left hF hu_pos
-    rwa [← mul_assoc, mul_inv_cancel₀ hu_ne, one_mul] at h
-  have hfus : -u * f' = u * |f'| := by rw [habs]; ring
-  have hrhs : u * (|f'| / 2) = u * |f'| / 2 := by ring
-  rw [hfus, hrhs] at hX
-  have hle : -‖T (c - u) - T c - u * |f'|‖ ≤ T (c - u) - T c - u * |f'| := by
-    rw [Real.norm_eq_abs]
-    exact neg_abs_le _
-  have hw : (0 : ℝ) < u * |f'| := mul_pos hu_pos (by rw [habs]; linarith)
-  linarith
+  have hT' : HasDerivWithinAt T f' (Set.Ioo 0 c) c :=
+    hT.mono fun s hs => ⟨hs.1.le, hs.2.le.trans hct⟩
+  have hslope : ∀ᶠ s in nhdsWithin c (Set.Ioo 0 c), slope T c s < 0 :=
+    hT'.limsup_slope_le' (fun h => (lt_irrefl c) h.2) hf'
+  have := right_nhdsWithin_Ioo_neBot hc
+  obtain ⟨s, hs, hneg⟩ := (eventually_mem_nhdsWithin.and hslope).exists
+  refine ⟨s, ⟨hs.1.le, hs.2.le.trans hct⟩, hs.2, ?_⟩
+  rw [slope_comm] at hneg
+  exact (slope_neg_iff_of_le hs.2.le).mp hneg
 
 /-- A positive within-derivative on `Set.Icc 0 t` at `c > 0`
 forces strictly smaller values immediately to the left of `c`. -/
@@ -343,50 +309,9 @@ private lemma exists_left_lt_of_hasDerivWithinAt_pos_on_interval {T : ℝ → �
     (hT : HasDerivWithinAt T f' (Set.Icc 0 t) c) (hf' : 0 < f') (hc : 0 < c)
     (hct : c ≤ t) :
     ∃ s ∈ Set.Icc (0 : ℝ) t, s < c ∧ T s < T c := by
-  rw [hasDerivWithinAt_iff_tendsto] at hT
-  have habs : |f'| = f' := abs_of_pos hf'
-  have hK : (0 : ℝ) < |f'| / 2 := by
-    rw [habs]
-    linarith
-  have hev := hT.eventually (eventually_lt_nhds hK)
-  rw [eventually_nhdsWithin_iff] at hev
-  rw [Metric.eventually_nhds_iff] at hev
-  obtain ⟨ε, hε, hball⟩ := hev
-  have hε2 : (0 : ℝ) < ε / 2 := by linarith
-  have hc2 : (0 : ℝ) < c / 2 := by linarith
-  have hu_pos : (0 : ℝ) < min (c / 2) (ε / 2) := lt_min hc2 hε2
-  have huc : min (c / 2) (ε / 2) ≤ c / 2 := min_le_left _ _
-  have hue : min (c / 2) (ε / 2) < ε :=
-    lt_of_le_of_lt (min_le_right _ _) (by linarith)
-  set u := min (c / 2) (ε / 2) with hu
-  have hs0 : (0 : ℝ) ≤ c - u := by linarith
-  have hst : c - u ≤ t := by linarith
-  have hsc : c - u < c := by linarith
-  refine ⟨c - u, Set.mem_Icc.mpr ⟨hs0, hst⟩, hsc, ?_⟩
-  have hdist : dist (c - u) c < ε := by
-    have hdu : dist (c - u) c = u := by
-      rw [dist_eq_norm, show (c - u) - c = -u by ring, norm_neg,
-        Real.norm_eq_abs, abs_of_pos hu_pos]
-    rw [hdu]
-    exact hue
-  have hF := hball hdist (Set.mem_Icc.mpr ⟨hs0, hst⟩)
-  have hsub : (c - u) - c = -u := by ring
-  have hnorm : ‖(c - u) - c‖ = u := by
-    rw [hsub, norm_neg, Real.norm_eq_abs, abs_of_pos hu_pos]
-  rw [hnorm, hsub, smul_eq_mul] at hF
-  have hu_ne : u ≠ 0 := ne_of_gt hu_pos
-  have hX : ‖T (c - u) - T c - -u * f'‖ < u * (|f'| / 2) := by
-    have h := mul_lt_mul_of_pos_left hF hu_pos
-    rwa [← mul_assoc, mul_inv_cancel₀ hu_ne, one_mul] at h
-  have hfus : -u * f' = -(u * |f'|) := by rw [habs]; ring
-  have hrhs : u * (|f'| / 2) = u * |f'| / 2 := by ring
-  rw [hfus, hrhs] at hX
-  have hle : T (c - u) - T c - -(u * |f'|) ≤
-      ‖T (c - u) - T c - -(u * |f'|)‖ := by
-    rw [Real.norm_eq_abs]
-    exact le_abs_self _
-  have hw : (0 : ℝ) < u * |f'| := mul_pos hu_pos (by rw [habs]; linarith)
-  linarith
+  obtain ⟨s, hs, hsc, hlt⟩ :=
+    exists_left_gt_of_hasDerivWithinAt_neg_on_interval hT.neg (neg_neg_of_pos hf') hc hct
+  exact ⟨s, hs, hsc, neg_lt_neg_iff.mp hlt⟩
 
 /-- Equilibrium existence: for `G, H, B, Ta > 0` there is an
 equilibrium temperature in the open interval `(Ta, Ta + G / H)`. No
@@ -944,6 +869,20 @@ lemma critRatio_deriv_hasDerivAt_at_root {Ta B T : ℝ} (hT : 0 < T)
   rw [hval] at hGdiv
   exact hGdiv
 
+/-- At a positive root `T` of `T^2 - B * T + B * Ta`, the second derivative of the
+critical ratio is `exp (B / T) * (2 * T - B) / T^2`. -/
+private lemma critRatio_second_deriv_at_root {Ta B T : ℝ} (hT : 0 < T)
+    (hP : T ^ 2 - B * T + B * Ta = 0) :
+    deriv (fun s : ℝ => deriv (critRatio Ta B) s) T
+      = Real.exp (B / T) * (2 * T - B) / T ^ 2 := by
+  have hEvt : (fun s : ℝ => deriv (critRatio Ta B) s)
+      =ᶠ[nhds T]
+      (fun s : ℝ => Real.exp (B / s) * (s ^ 2 - B * s + B * Ta) / s ^ 2) := by
+    have hPos : ∀ᶠ s in nhds T, 0 < s := isOpen_Ioi.eventually_mem hT
+    refine hPos.mono (fun s hs0 => ?_)
+    exact (critRatio_hasDerivAt (Ta := Ta) (B := B) hs0).deriv
+  exact ((critRatio_deriv_hasDerivAt_at_root hT hP).congr_of_eventuallyEq hEvt).deriv
+
 /-- The two ordinary folds are nondegenerate: the second
 derivative of the critical ratio is nonzero at both fold
 temperatures (it equals `exp (B / T±) * (±√(B^2 - 4 * B * Ta)) /
@@ -975,73 +914,21 @@ theorem critRatio_two_folds_nondegenerate {Ta B : ℝ} (hTa : 0 < Ta)
     rw [e]
     exact mul_pos hBpos hB4
   have hs : (0 : ℝ) < Real.sqrt (B ^ 2 - 4 * B * Ta) := Real.sqrt_pos.mpr hD
-  have hHm := critRatio_deriv_hasDerivAt_at_root hTmPos hQm
-  have hEvtM : (fun s : ℝ => deriv (critRatio Ta B) s)
-      =ᶠ[nhds ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2)]
-      (fun s : ℝ => Real.exp (B / s) * (s ^ 2 - B * s + B * Ta) / s ^ 2) := by
-    have hPos : ∀ᶠ s in nhds ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2), 0 < s :=
-      isOpen_Ioi.eventually_mem hTmPos
-    refine hPos.mono (fun s hs0 => ?_)
-    exact (critRatio_hasDerivAt (Ta := Ta) (B := B) hs0).deriv
-  have hHm' := hHm.congr_of_eventuallyEq hEvtM
-  have hDerivM : deriv (fun s : ℝ => deriv (critRatio Ta B) s)
-        ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2)
-      = Real.exp (B / ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2))
-        * (2 * ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) - B)
-        / (((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) ^ 2) := hHm'.deriv
   have eM : 2 * ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) - B
       = -Real.sqrt (B ^ 2 - 4 * B * Ta) := by ring
   have h2Tm : 2 * ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) - B ≠ 0 := by
     rw [eM]
     exact neg_ne_zero.mpr (ne_of_gt hs)
-  have hexpM : Real.exp (B / ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2)) ≠ 0 :=
-    (Real.exp_pos _).ne'
-  have hT2M : (((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) ^ 2 : ℝ) ≠ 0 := by
-    have hpos : (0 : ℝ) < ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) ^ 2 := by
-      positivity
-    exact ne_of_gt hpos
-  have hNeM : Real.exp (B / ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2))
-        * (2 * ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) - B)
-        / (((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) ^ 2) ≠ 0 :=
-    div_ne_zero (mul_ne_zero hexpM h2Tm) hT2M
-  have hConM : deriv (fun s : ℝ => deriv (critRatio Ta B) s)
-        ((B - Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) ≠ 0 := by
-    rw [hDerivM]
-    exact hNeM
-  have hHp := critRatio_deriv_hasDerivAt_at_root hTpPos hQp
-  have hEvtP : (fun s : ℝ => deriv (critRatio Ta B) s)
-      =ᶠ[nhds ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2)]
-      (fun s : ℝ => Real.exp (B / s) * (s ^ 2 - B * s + B * Ta) / s ^ 2) := by
-    have hPos : ∀ᶠ s in nhds ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2), 0 < s :=
-      isOpen_Ioi.eventually_mem hTpPos
-    refine hPos.mono (fun s hs0 => ?_)
-    exact (critRatio_hasDerivAt (Ta := Ta) (B := B) hs0).deriv
-  have hHp' := hHp.congr_of_eventuallyEq hEvtP
-  have hDerivP : deriv (fun s : ℝ => deriv (critRatio Ta B) s)
-        ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2)
-      = Real.exp (B / ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2))
-        * (2 * ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) - B)
-        / (((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) ^ 2) := hHp'.deriv
   have eP : 2 * ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) - B
       = Real.sqrt (B ^ 2 - 4 * B * Ta) := by ring
   have h2Tp : 2 * ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) - B ≠ 0 := by
     rw [eP]
     exact ne_of_gt hs
-  have hexpP : Real.exp (B / ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2)) ≠ 0 :=
-    (Real.exp_pos _).ne'
-  have hT2P : (((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) ^ 2 : ℝ) ≠ 0 := by
-    have hpos : (0 : ℝ) < ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) ^ 2 := by
-      positivity
-    exact ne_of_gt hpos
-  have hNeP : Real.exp (B / ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2))
-        * (2 * ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) - B)
-        / (((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) ^ 2) ≠ 0 :=
-    div_ne_zero (mul_ne_zero hexpP h2Tp) hT2P
-  have hConP : deriv (fun s : ℝ => deriv (critRatio Ta B) s)
-        ((B + Real.sqrt (B ^ 2 - 4 * B * Ta)) / 2) ≠ 0 := by
-    rw [hDerivP]
-    exact hNeP
-  exact ⟨hConM, hConP⟩
+  constructor
+  · rw [critRatio_second_deriv_at_root hTmPos hQm]
+    exact div_ne_zero (mul_ne_zero (Real.exp_pos _).ne' h2Tm) (by positivity)
+  · rw [critRatio_second_deriv_at_root hTpPos hQp]
+    exact div_ne_zero (mul_ne_zero (Real.exp_pos _).ne' h2Tp) (by positivity)
 
 /-- The degenerate fold is degenerate: at `B = 4 * Ta` the second
 derivative of the critical ratio vanishes at `T = 2 * Ta`. -/
@@ -1049,26 +936,10 @@ theorem critRatio_degenerate_fold_second {Ta : ℝ} (hTa : 0 < Ta) :
     deriv (fun s : ℝ => deriv (critRatio Ta (4 * Ta)) s) (2 * Ta) = 0 := by
   have hPos : 0 < 2 * Ta := by linarith [hTa]
   have hP : (2 * Ta) ^ 2 - (4 * Ta) * (2 * Ta) + (4 * Ta) * Ta = 0 := by ring
-  have hH := critRatio_deriv_hasDerivAt_at_root (Ta := Ta) (B := 4 * Ta) hPos hP
-  have hEvt : (fun s : ℝ => deriv (critRatio Ta (4 * Ta)) s)
-      =ᶠ[nhds (2 * Ta)]
-      (fun s : ℝ => Real.exp ((4 * Ta) / s) * (s ^ 2 - (4 * Ta) * s + (4 * Ta) * Ta)
-        / s ^ 2) := by
-    have hPosEvt : ∀ᶠ s in nhds (2 * Ta), 0 < s :=
-      isOpen_Ioi.eventually_mem hPos
-    refine hPosEvt.mono (fun s hs0 => ?_)
-    exact (critRatio_hasDerivAt (Ta := Ta) (B := 4 * Ta) hs0).deriv
-  have hH' := hH.congr_of_eventuallyEq hEvt
-  have hDeriv : deriv (fun s : ℝ => deriv (critRatio Ta (4 * Ta)) s) (2 * Ta)
-      = Real.exp ((4 * Ta) / (2 * Ta)) * (2 * (2 * Ta) - 4 * Ta) / (2 * Ta) ^ 2 :=
-    hH'.deriv
+  rw [critRatio_second_deriv_at_root hPos hP]
   have e : 2 * (2 * Ta) - 4 * Ta = 0 := by ring
-  have hval : Real.exp ((4 * Ta) / (2 * Ta)) * (2 * (2 * Ta) - 4 * Ta)
-      / (2 * Ta) ^ 2 = 0 := by
-    rw [e]
-    simp
-  rw [hDeriv]
-  exact hval
+  rw [e]
+  simp
 
 /-! ## D. Frank-Kamenetskii criticality and box exit -/
 
@@ -1205,36 +1076,29 @@ lemma one_add_log_pos_iff {δ : ℝ} (hδ : 0 < δ) :
   rw [← Real.lt_log_iff_exp_lt hδ]
   constructor <;> intro h <;> linarith
 
+/-- Linear growth from a derivative lower bound: if `θ` has within-derivative `f s` on
+`[0, T]` at every point of `[0, T]` and `c ≤ f s` there, then `c * (y - x) ≤ θ y - θ x` for
+all `x ≤ y` in `[0, T]`. -/
+private lemma mul_sub_le_sub_of_le_hasDerivWithinAt {θ f : ℝ → ℝ} {c T : ℝ}
+    (hθ : ∀ s ∈ Set.Icc 0 T, HasDerivWithinAt θ (f s) (Set.Icc 0 T) s)
+    (hf : ∀ s ∈ Set.Icc 0 T, c ≤ f s) :
+    ∀ x ∈ Set.Icc 0 T, ∀ y ∈ Set.Icc 0 T, x ≤ y → c * (y - x) ≤ θ y - θ x := by
+  have hθcont : ContinuousOn θ (Set.Icc 0 T) := fun s hs => (hθ s hs).continuousWithinAt
+  have hθint : ∀ s ∈ interior (Set.Icc 0 T), HasDerivAt θ (f s) s := fun s hs =>
+    (hθ s (interior_subset hs)).hasDerivAt (mem_interior_iff_mem_nhds.mp hs)
+  refine (convex_Icc 0 T).mul_sub_le_image_sub_of_le_deriv hθcont
+    (fun s hs => (hθint s hs).differentiableAt.differentiableWithinAt) (fun s hs => ?_)
+  rw [(hθint s hs).deriv]
+  exact hf s (interior_subset hs)
+
 /-- Lower growth bound: a solution of `θ' = δ * exp θ - θ` on `[0, t]`, `δ > 0`, gains at
 least `(1 + log δ) * t`. -/
 lemma fk_solution_lower_bound {δ t : ℝ} (hδ : 0 < δ) (ht : 0 ≤ t) {θ : ℝ → ℝ}
     (hθ : ∀ s ∈ Set.Icc 0 t, HasDerivWithinAt θ (fkField δ (θ s)) (Set.Icc 0 t) s) :
     θ 0 + (1 + Real.log δ) * t ≤ θ t := by
-  have hθcont : ContinuousOn θ (Set.Icc 0 t) := fun s hs => (hθ s hs).continuousWithinAt
-  have hcont : ContinuousOn (fun s => θ s - (1 + Real.log δ) * s) (Set.Icc 0 t) :=
-    hθcont.sub (ContinuousOn.mul continuousOn_const continuousOn_id)
-  have hderiv : ∀ x ∈ interior (Set.Icc 0 t),
-      HasDerivWithinAt (fun s => θ s - (1 + Real.log δ) * s)
-        (fkField δ (θ x) - (1 + Real.log δ) * 1) (interior (Set.Icc 0 t)) x := by
-    intro s hs
-    have hsmem : s ∈ Set.Icc 0 t := interior_subset hs
-    have h1 := (hθ s hsmem).mono interior_subset
-    have h2 : HasDerivWithinAt (fun s => (1 + Real.log δ) * s) ((1 + Real.log δ) * 1)
-        (interior (Set.Icc 0 t)) s :=
-      HasDerivWithinAt.const_mul (1 + Real.log δ) (hasDerivWithinAt_id s _)
-    exact h1.sub h2
-  have hnonneg : ∀ x ∈ interior (Set.Icc 0 t),
-      0 ≤ fkField δ (θ x) - (1 + Real.log δ) * 1 := by
-    intro s hs
-    have h := one_add_log_le_fkField hδ (θ s)
-    linarith
-  have hmono : MonotoneOn (fun s => θ s - (1 + Real.log δ) * s) (Set.Icc 0 t) :=
-    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 t) hcont hderiv hnonneg
-  have h0 : (0 : ℝ) ∈ Set.Icc 0 t := Set.left_mem_Icc.mpr ht
-  have htmem : t ∈ Set.Icc 0 t := Set.right_mem_Icc.mpr ht
-  have hle := hmono h0 htmem ht
-  change θ 0 - (1 + Real.log δ) * 0 ≤ θ t - (1 + Real.log δ) * t at hle
-  rw [mul_zero, sub_zero] at hle
+  have h := mul_sub_le_sub_of_le_hasDerivWithinAt hθ
+    (fun s _ => one_add_log_le_fkField hδ (θ s)) 0 (Set.left_mem_Icc.mpr ht) t
+    (Set.right_mem_Icc.mpr ht) ht
   linarith
 
 /-- Time-in-box bound: for `δ > exp (-1)`, a solution on `[0, t]` that stays at or below `b`
@@ -1435,34 +1299,14 @@ lemma fk_exists_box_exit {δ a b θ₀ : ℝ} (hδ : Real.exp (-1) < δ) (ha : a
   have hθ0' : θ 0 = θ₀ := hθ0
   have hθcont : ContinuousOn θ (Set.Icc 0 Tstar) :=
     fun s hs => (hθode s hs).continuousWithinAt
-  have hcont : ContinuousOn (fun s => θ s - c * s) (Set.Icc 0 Tstar) :=
-    hθcont.sub (ContinuousOn.mul continuousOn_const continuousOn_id)
-  have hderiv : ∀ x ∈ interior (Set.Icc 0 Tstar),
-      HasDerivWithinAt (fun s => θ s - c * s)
-        (fkField δ (max a (min (θ x) b)) - c * 1) (interior (Set.Icc 0 Tstar)) x := by
-    intro s hs
-    have hsmem : s ∈ Set.Icc 0 Tstar := interior_subset hs
-    have h1 : HasDerivWithinAt θ (fkField δ (max a (min (θ s) b)))
-        (interior (Set.Icc 0 Tstar)) s :=
-      (hθode s hsmem).mono interior_subset
-    have h2 : HasDerivWithinAt (fun s => c * s) (c * 1)
-        (interior (Set.Icc 0 Tstar)) s :=
-      HasDerivWithinAt.const_mul c (hasDerivWithinAt_id s _)
-    exact h1.sub h2
-  have hnonneg : ∀ x ∈ interior (Set.Icc 0 Tstar),
-      0 ≤ fkField δ (max a (min (θ x) b)) - c * 1 := by
-    intro s hs
-    have h := one_add_log_le_fkField hδpos (max a (min (θ s) b))
-    rw [hcdef]
-    linarith
-  have hmono : MonotoneOn (fun s => θ s - c * s) (Set.Icc 0 Tstar) :=
-    monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 Tstar) hcont hderiv hnonneg
+  have hincr : ∀ x ∈ Set.Icc 0 Tstar, ∀ y ∈ Set.Icc 0 Tstar, x ≤ y →
+      c * (y - x) ≤ θ y - θ x :=
+    mul_sub_le_sub_of_le_hasDerivWithinAt hθode
+      (fun s _ => one_add_log_le_fkField hδpos (max a (min (θ s) b)))
   have h0_mem : (0 : ℝ) ∈ Set.Icc 0 Tstar := Set.left_mem_Icc.mpr hTnn
   have hgrow : ∀ s ∈ Set.Icc 0 Tstar, θ 0 + c * s ≤ θ s := by
     intro s hs
-    have h := hmono h0_mem hs hs.1
-    change θ 0 - c * 0 ≤ θ s - c * s at h
-    rw [mul_zero, sub_zero] at h
+    have h := hincr 0 h0_mem s hs hs.1
     linarith
   have hTstar_mem : Tstar ∈ Set.Icc 0 Tstar := Set.right_mem_Icc.mpr hTnn
   have hcT : c * Tstar = b - θ₀ := by
@@ -1492,12 +1336,9 @@ lemma fk_exists_box_exit {δ a b θ₀ : ℝ} (hδ : Real.exp (-1) < δ) (ha : a
       rw [hθ0'] at h
       have hcs : 0 ≤ c * s := mul_nonneg (le_of_lt hc) hs.1
       linarith
-    · have h := hmono hsT hτmem hs.2
-      change θ s - c * s ≤ θ τ - c * τ at h
+    · have h := hincr s hsT τ hτmem hs.2
       rw [hτeq] at h
-      have hexpand : c * (τ - s) = c * τ - c * s := by ring
       have hcs : 0 ≤ c * (τ - s) := mul_nonneg (le_of_lt hc) (sub_nonneg.mpr hs.2)
-      rw [hexpand] at hcs
       linarith
   have hsub : Set.Icc 0 τ ⊆ Set.Icc 0 Tstar := fun s hs => ⟨hs.1, le_trans hs.2 hτmem.2⟩
   have hode : ∀ s ∈ Set.Icc 0 τ, HasDerivWithinAt θ (fkField δ (θ s)) (Set.Icc 0 τ) s := by
