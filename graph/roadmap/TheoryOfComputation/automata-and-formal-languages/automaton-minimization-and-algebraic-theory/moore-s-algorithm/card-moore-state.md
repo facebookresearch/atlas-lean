@@ -1,5 +1,3 @@
-# Moore's automaton has one state per Nerode class
+# Equivalent finite types have equal cardinality
 
-For a DFA $M$ over a finite alphabet
-with finitely many states, Moore's minimal automaton of $M$ has exactly as many states as there
-are Nerode classes of the language accepted by $M$.
+Let $\alpha$ and $\beta$ be finite types equipped with an equivalence (bijection) $f : \alpha \simeq \beta$. Then $\alpha$ and $\beta$ have the same cardinality: $|\alpha| = |\beta|$.
