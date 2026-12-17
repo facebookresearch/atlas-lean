@@ -9,3 +9,5 @@ These pages cover the spatial dilation of a wave function, the scaling of kineti
 - [Finite dilation commutator on an eigenfunction](finite-dilation-commutator-on-an-eigenfunction.md)
 - [Energy balance for a degree-minus-one potential](energy-balance-for-a-degree-minus-one-potential.md)
 - [Negative Coulomb trial states by spatial dilation](negative-coulomb-trial-states-by-spatial-dilation.md)
+- [Fourier multiplier representation of the free Laplacian](free-laplacian-fourier-multiplier.md)
+- [Symmetry of the free Laplacian on its Sobolev domain](free-laplacian-symmetry.md)
