@@ -36,7 +36,7 @@ a root of the diagonal restriction, and works over any commutative ring.
 ## References
 
 * [R. Pemantle, M. C. Wilson and S. Melczer, *Analytic Combinatorics in Several Variables*
-  (§13.7, p. 451)][pemantle2024analytic]
+  (§13.7, p. 451)][pemantle2024acsv]
 -/
 
 @[expose] public section
@@ -68,7 +68,7 @@ In particular this holds when $w$ is a root of the diagonal restriction
 $\delta_Q(t) = Q(t, \dots, t)$. The multiple may be zero.
 
 Source: [R. Pemantle, M. C. Wilson and S. Melczer, *Analytic Combinatorics in Several Variables*
-(§13.7, p. 451)][pemantle2024analytic]. -/
+(§13.7, p. 451)][pemantle2024acsv]. -/
 theorem diagonal_logGradient_eq_smul_one (hd : 0 < d) {Q : _root_.MvPolynomial (Fin d) R}
     (hQ : Q.IsSymmetric) (w : R) :
     (fun j => w * eval (fun _ => w) (pderiv j Q)) =
