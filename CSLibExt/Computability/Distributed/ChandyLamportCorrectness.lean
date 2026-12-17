@@ -33,9 +33,9 @@ before receiving the marker along it.
 
 A process sends its markers in the step in which it records its state, which the marker-sending
 rule allows. The algorithm is initiated by one or more processes that record their states
-spontaneously. Termination is assumed rather than derived: the source assumes a strongly
-connected network, under which every process records its state, and receives a marker along every
-incoming channel, once some process has recorded its state.
+spontaneously. Termination is assumed rather than derived: in the source (§3.3), a strongly
+connected network, along which every marker is received in finite time, ensures that every
+process records its state once some process has recorded its own.
 
 ## References
 
@@ -233,20 +233,15 @@ private theorem applyEvent_chanRecord (A : SnapshotState P Q M) (e : Event P Q M
 
 private theorem sentOn_eq_none_of_recvOn {e : Event P Q M} {i j : P} {m : M}
     (h : e.recvOn i j = some m) : e.sentOn i j = none := by
-  rcases e with ⟨p, s, s', a⟩
-  cases a <;> simp_all [Event.recvOn, Event.sentOn]
+  rcases e with ⟨p, s, s', _ | ⟨k, m'⟩ | ⟨k, m'⟩⟩ <;> simp_all [Event.recvOn, Event.sentOn]
 
 private theorem act_of_recvOn {e : Event P Q M} {i j : P} {m : M} (h : e.recvOn i j = some m) :
     e.act = .recv i m ∧ e.proc = j := by
-  rcases e with ⟨p, s, s', a⟩
-  cases a with
-  | recv k m' =>
-    simp only [Event.recvOn] at h
-    split_ifs at h with hk
+  rcases e with ⟨p, s, s', _ | ⟨k, m'⟩ | ⟨k, m'⟩⟩ <;> simp only [Event.recvOn, reduceCtorEq] at h
+  · split_ifs at h with hk
     obtain ⟨rfl, rfl⟩ := hk
     cases h
     exact ⟨rfl, rfl⟩
-  | _ => simp [Event.recvOn] at h
 
 -- Bookkeeping for a run of the algorithm whose events so far are `u`: `rec p` is the number of
 -- these events before `p` recorded its state, if it has; a channel carries a marker exactly when
@@ -283,10 +278,6 @@ private theorem received_prefix_sent {u : List (Event P Q M)} (h : Valid sys sys
 private theorem run_initial_chan {u : List (Event P Q M)} (h : Valid sys sys.initial u)
     (i j : P) : (run sys.initial u).chan i j = (sent i j u).drop (received i j u).length := by
   simpa [System.initial] using (run_chan h i j).2
-
-private theorem received_take_length_le (u : List (Event P Q M)) (a : ℕ) (i j : P) :
-    (received i j (u.take a)).length ≤ (received i j u).length :=
-  ((List.take_prefix _ _).filterMap _).length_le
 
 private theorem inv_initial : Inv sys ι φ sys.snapshotInitial [] (fun _ => none) where
   valid := trivial
@@ -401,9 +392,11 @@ private theorem inv_event {A : SnapshotState P Q M} {u : List (Event P Q M)} {re
     · rw [hrj] at hc
       dsimp only at hc ⊢
       obtain ⟨ha', -, -, hrecj⟩ := h.rec_some j a' hrj
+      have hlen : (received i j (u.take a')).length ≤ (received i j u).length :=
+        ((List.take_prefix a' u).filterMap _).length_le
       rw [ite_eq_left (show (A.recorded j).isSome = true ∧ A.markerReceived i j = false from
         ⟨by simp [hrecj], hmr⟩), hc, received_concat, htake a' ha',
-        List.drop_append_of_le_length (received_take_length_le u a' i j)]
+        List.drop_append_of_le_length hlen]
 
 variable [DecidableRel sys.net.Adj]
 
@@ -641,9 +634,9 @@ theorem snapshot_correct (sys : System P Q M) [DecidableRel sys.net.Adj]
         ((seq'.take φ).drop ι).Perm (((σ.filterMap SnapshotStep.event?).take φ).drop ι) ∧
         (∀ n, n ≤ ι ∨ φ ≤ n → Ss'[n]? = Ss[n]?) ∧
         (∃ k, ι ≤ k ∧ k ≤ φ ∧ Ss'[k]? = some A.recordedState) ∧
-        (∀ T, Ss[ι]? = some T → ∃ μs, sys.lts.MTr T μs A.recordedState) ∧
-        (∀ T, Ss[φ]? = some T → ∃ μs, sys.lts.MTr A.recordedState μs T) ∧
-        ∀ y : GlobalState P Q M → Prop, (∀ X e X', sys.lts.Tr X e X' → y X → y X') →
+        (∀ T, Ss[ι]? = some T → sys.lts.CanReach T A.recordedState) ∧
+        (∀ T, Ss[φ]? = some T → sys.lts.CanReach A.recordedState T) ∧
+        ∀ y : GlobalState P Q M → Prop, sys.lts.TrInv y →
           (y A.recordedState → ∀ T, Ss[φ]? = some T → y T) ∧
           (∀ T, Ss[ι]? = some T → y T → y A.recordedState) := by
   set seq := σ.filterMap SnapshotStep.event? with hseq
@@ -729,9 +722,9 @@ theorem snapshot_correct (sys : System P Q M) [DecidableRel sys.net.Adj]
     exact ⟨_, hT ▸ hreach₂⟩
   · intro hyS T hT
     rw [hget φ hφ, Option.some.injEq] at hT
-    exact hT ▸ preserves_of_mtr hy hreach₂ hyS
+    exact hT ▸ LTS.mtrInv_of_trInv hy _ _ _ hreach₂ hyS
   · intro T hT hyT
     rw [hget ι (hιφ.trans hφ), Option.some.injEq] at hT
-    exact preserves_of_mtr hy hreach₁ (hT ▸ hyT)
+    exact LTS.mtrInv_of_trInv hy _ _ _ hreach₁ (hT ▸ hyT)
 
 end Cslib.Distributed.ChandyLamport

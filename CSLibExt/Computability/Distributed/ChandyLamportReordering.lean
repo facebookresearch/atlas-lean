@@ -172,25 +172,11 @@ theorem received_concat (i j : P) (l : List (Event P Q M)) (e : Event P Q M) :
 
 theorem sentOn_eq_none_of_proc_ne {e : Event P Q M} {i j : P} (h : e.proc ≠ i) :
     e.sentOn i j = none := by
-  rcases e with ⟨p, s, s', a⟩
-  cases a with
-  | send k m =>
-    simp only [Event.sentOn]
-    rw [ite_eq_right_iff]
-    rintro ⟨rfl, -⟩
-    exact absurd rfl h
-  | _ => rfl
+  rcases e with ⟨p, s, s', _ | ⟨k, m⟩ | ⟨k, m⟩⟩ <;> simp_all [Event.sentOn, Ne.symm h]
 
 theorem recvOn_eq_none_of_proc_ne {e : Event P Q M} {i j : P} (h : e.proc ≠ j) :
     e.recvOn i j = none := by
-  rcases e with ⟨p, s, s', a⟩
-  cases a with
-  | recv k m =>
-    simp only [Event.recvOn]
-    rw [ite_eq_right_iff]
-    rintro ⟨-, rfl⟩
-    exact absurd rfl h
-  | _ => rfl
+  rcases e with ⟨p, s, s', _ | ⟨k, m⟩ | ⟨k, m⟩⟩ <;> simp_all [Event.recvOn, Ne.symm h]
 
 theorem sent_filter (i j : P) (l : List (Event P Q M)) :
     sent i j (l.filter (·.proc = i)) = sent i j l := by
@@ -281,11 +267,6 @@ theorem recvOn_of_act {e : Event P Q M} {i : P} {m : M} (h : e.act = .recv i m) 
   cases h
   simp [Event.recvOn, Event.sentOn]
 
-private theorem prefix_getElem? {l₁ l₂ : List M} (h : l₁ <+: l₂) {n : ℕ} (hn : n < l₁.length) :
-    l₁[n]? = l₂[n]? := by
-  rw [List.getElem?_eq_getElem hn, List.getElem?_eq_getElem (lt_of_lt_of_le hn h.length_le),
-    h.getElem hn]
-
 -- In a valid run, an event of a process starts from the state that the earlier events of that
 -- process lead to.
 private theorem pre_eq_of_filter_eq {S : GlobalState P Q M} {l F₁ F₂ : List (Event P Q M)}
@@ -353,8 +334,12 @@ private theorem valid_of_filter_eq {S : GlobalState P Q M} {l l' : List (Event P
           rw [htake, received_concat, sent_concat, hr, hs] at h₃
           simp only [Option.toList_some, Option.toList_none, List.append_nil,
             List.length_append, List.length_singleton] at h₃
-          rw [prefix_getElem? h₂ (by rw [List.length_append]; omega),
-            ← prefix_getElem? h₁ (by simp)]
+          have hr₂ : (received i e.proc (l'.take n)).length <
+              (S.chan i e.proc ++ sent i e.proc (l'.take n)).length := by
+            rw [List.length_append]
+            omega
+          rw [List.getElem?_eq_getElem hr₂, ← List.prefix_iff_getElem?.mp h₂ _ hr₂,
+            List.prefix_iff_getElem?.mp h₁ _ (by simp)]
           simp
       · rwa [List.take_of_length_le (by omega : l'.length ≤ n + 1),
           ← List.take_of_length_le hn]
@@ -648,15 +633,11 @@ theorem exists_reordering {seq : List (Event P Q M)} (hseq : Valid sys sys.initi
 
 theorem act_of_sentOn {e : Event P Q M} {i j : P} {m : M} (h : e.sentOn i j = some m) :
     e.act = .send j m ∧ e.proc = i := by
-  rcases e with ⟨p, s, s', a⟩
-  cases a with
-  | send k m' =>
-    simp only [Event.sentOn] at h
-    split_ifs at h with hk
+  rcases e with ⟨p, s, s', _ | ⟨k, m'⟩ | ⟨k, m'⟩⟩ <;> simp only [Event.sentOn, reduceCtorEq] at h
+  · split_ifs at h with hk
     obtain ⟨rfl, rfl⟩ := hk
     cases h
     exact ⟨rfl, rfl⟩
-  | _ => simp [Event.sentOn] at h
 
 -- No message is ever sent along a pair of processes that is not a channel of the network.
 theorem sent_eq_nil_of_not_adj {S : GlobalState P Q M} {l : List (Event P Q M)}
@@ -686,13 +667,6 @@ theorem mtr_take {S : GlobalState P Q M} {l : List (Event P Q M)} (h : Valid sys
   rw [hl] at hv ⊢
   rw [run_append]
   exact mtr_of_valid (valid_append.mp hv).2
-
-theorem preserves_of_mtr {y : GlobalState P Q M → Prop}
-    (hy : ∀ X e X', sys.lts.Tr X e X' → y X → y X') {X Y : GlobalState P Q M}
-    {μs : List (Event P Q M)} (h : sys.lts.MTr X μs Y) (hX : y X) : y Y := by
-  induction h with
-  | refl => exact hX
-  | stepL htr _ ih => exact ih (hy _ _ _ htr hX)
 
 end Runs
 
