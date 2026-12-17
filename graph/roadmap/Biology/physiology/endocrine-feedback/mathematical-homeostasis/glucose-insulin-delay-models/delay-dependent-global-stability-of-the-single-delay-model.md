@@ -41,24 +41,21 @@ For $0<\gamma\le1$ the source states that the equilibrium is globally asymptotic
 
 ## Proof depends on
 
+
 - [Discrete single-delay model of the intravenous glucose tolerance test](discrete-single-delay-model-of-the-ivgtt.md)
 - [Hill response function](../../../../systems-biology/enzyme-kinetics/goldbeter-koshland-ultrasensitivity/hill.md)
+- [Pointwise bounds for positive single-delay glucose–insulin solutions](single-delay-solution-bounds.md)
+- [Lyapunov–Krasovskii functional for the single-delay glucose–insulin model](single-delay-lyapunov-functional.md)
+- [Bound on the delayed glucose increment times the insulin deviation](single-delay-glucose-increment-bound.md)
+- [Derivative bound for the single-delay Lyapunov–Krasovskii functional](single-delay-lyapunov-derivative-bound.md)
 
 ## Expansion
 
-The proof rests on a Lyapunov–Krasovskii theorem for retarded functional differential equations, which turns the negative definiteness of $dV/dt$ below into convergence of the solution; the source states the conclusion without naming the theorem it uses, and that theorem is not proved here. The source's argument is outlined below.
+The [pointwise bounds](single-delay-solution-bounds.md) give the glucose and insulin estimates of Lemma 2 conditional on positivity. Two ingredients have no proof pages: positivity of trajectories from the prescribed positive data, which Li et al. cite from Palumbo, Panunzi and De Gaetano, Theorem 1, and scalar comparison in both directions, which Li et al. state without proof in Lemma 1. Comparison gives the upper insulin bound, the lower glucose bound, the lower insulin bound, and the upper glucose bound, in that order. For the lower insulin bound, the basal glucose history is also above $m_G$: $M_I\ge d/c>I_b$ and $b=G_b(e+aI_b)$ imply $m_G\le b/(e+aM_I)<G_b$.
 
-The bounds on $G$ and $I$ come from positivity of solutions and the comparison $h'\le p-qh\Rightarrow h(t)\le p/q+(h(0)-p/q)e^{-qt}$ (and its reverse), applied to each equation in turn (Lemmas 1–2 of the source). The functional is $V=W+U$ with
+The [functional definition](single-delay-lyapunov-functional.md) gives $V=W+U$ and records the maximal slope $L$ from (7). The [delayed-increment estimate](single-delay-glucose-increment-bound.md) integrates $G'$ over $[t-\tau,t]$ for $t\ge\tau$ and uses $G(s)\le M_G$ and $2|pq|\le p^2+q^2$ for real $p,q$. For the [derivative estimate](single-delay-lyapunov-derivative-bound.md), the mean-value point $\xi$ is between $G(t-\tau)$ and $G_b$, not between the delayed and current glucose values. Take $\xi=G_b$ when $G(t-\tau)=G_b$. Splitting $G(t-\tau)-G_b$ at $G(t)$ isolates the delayed increment. The bounds $0\le df'(\xi)\le L$ and $0\le uaG(t)\le Ku$ give $|df'(\xi)-uaG(t)|\le M_u$. Differentiating $U$ cancels the history integrals in the upper bound for $W'$. These intermediate calculations and the maximal-slope property have no separate proof pages.
 
-$$W=\tfrac12u\,(G-G_b)^2+\tfrac12(I-I_b)^2,$$
-
-$$U=\tfrac12RL\int_{t-\tau}^{t}\!\int_{z}^{t}(G(s)-G_b)^2\,ds\,dz+\tfrac12KL\int_{t-\tau}^{t}\!\int_{z}^{t}(I(s)-I_b)^2\,ds\,dz .$$
-
-The source writes $d\bigl(f(G(t-\tau))-f(G_b)\bigr)=d\,f'(\xi)\bigl(G(t-\tau)-G(t)+G(t)-G_b\bigr)$ by the mean value theorem, expresses $G(t)-G(t-\tau)$ as the integral of $G'$ over $[t-\tau,t]$, bounds the resulting products by $uv\le\frac12(u^2+v^2)$ using $R$ and $K$, and uses $|d f'(\xi)-uaG|\le M_u$. Along solutions it obtains
-
-$$\frac{dV}{dt}\le-R\Bigl(u-\frac{\tau}{2}L\Bigr)(G-G_b)^2+M_u|G-G_b||I-I_b|-\Bigl(c-\frac{\tau}{2}L(R+2K)\Bigr)(I-I_b)^2,$$
-
-a quadratic form that the two conditions make negative definite.
+The quadratic-form check also has no separate page: the delay condition makes both diagonal decay coefficients positive, and the discriminant condition makes their product greater than $M_u^2/4$. Thus the derivative bound is strictly negative whenever the current deviations are not both zero. The remaining step is to identify a Lyapunov–Krasovskii convergence theorem for retarded functional differential equations and verify that its hypotheses apply to this trajectory, using the derivative estimate on $t>\tau$. Li et al. neither identify that theorem nor prove the convergence implication.
 
 ## Sources
 
