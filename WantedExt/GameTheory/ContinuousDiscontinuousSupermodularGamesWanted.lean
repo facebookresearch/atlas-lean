@@ -87,11 +87,22 @@ private def IsMixedNash {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι → T
       mixedPayoff u (fun j => (Function.update σ i τ j : Measure (S j))) i ≤
         mixedPayoff u (fun j => (σ j : Measure (S j))) i
 
-/-- **Debreu–Glicksberg–Fan theorem.** Let $N$ be a finite set of players. Let $F$ and every
-$E_i$, $i \in N$, be Hausdorff locally convex real topological vector spaces, and let every
-$S_i$ be a nonempty compact Hausdorff space with its Borel $\sigma$-algebra. For a profile
-$s = (s_j)_{j \in N}$ and a strategy $x$ of player $i$ write $(x, s_{-i})$ for the profile that
-replaces the $i$-th coordinate of $s$ by $x$.
+/-- **Debreu–Glicksberg–Fan theorem.** Glicksberg (1952, the fixed-point Theorem, p. 170, and
+Section 2, pp. 172–173; not read; unverified) states that a correspondence with nonempty convex
+values and closed graph from a nonempty compact convex subset of a Hausdorff locally convex space
+into that subset has a fixed point, and that a game with compact Hausdorff strategy spaces and
+continuous payoffs has a mixed Nash equilibrium. Fan (1952, Theorem 1, p. 122, and Theorem 2,
+p. 125; not read; unverified) states the same fixed-point theorem and a result from which, applied
+to the graphs of the best-reply correspondences, a game with nonempty compact convex strategy sets
+in Hausdorff locally convex spaces and continuous payoffs quasiconcave in the own strategy has a
+pure Nash equilibrium. Debreu (1952, Section 2, Theorem, p. 888; not read; unverified) states an
+existence theorem that gives this pure equilibrium for strategy sets in Euclidean spaces.
+
+The statement to prove here: let $N$ be a finite set of players. Let $F$ and every $E_i$, $i \in N$,
+be Hausdorff locally convex real topological vector spaces, and let every $S_i$ be a nonempty
+compact Hausdorff space with its Borel $\sigma$-algebra. For a profile $s = (s_j)_{j \in N}$ and a
+strategy $x$ of player $i$ write $(x, s_{-i})$ for the profile that replaces the $i$-th coordinate
+of $s$ by $x$.
 
 1. (Fan–Glicksberg fixed point.) Let $K \subseteq F$ be nonempty, compact and convex, and let
    $\Phi$ assign to every $x \in F$ a set $\Phi(x) \subseteq F$ such that for every $x \in K$
@@ -116,15 +127,15 @@ replaces the $i$-th coordinate of $s$ by $x$.
    $U_i(\rho) = 0$ when no such $\mu$ exists; this value $0$ is a convention of this
    formalization, and it never applies to the equilibrium profile itself.
 
-Sources: I. L. Glicksberg, "A Further Generalization of the Kakutani Fixed Point Theorem, with
-Application to Nash Equilibrium Points", *Proceedings of the American Mathematical Society*
+Sources: I. L. Glicksberg, *A Further Generalization of the Kakutani Fixed Point Theorem, with
+Application to Nash Equilibrium Points*, *Proceedings of the American Mathematical Society*
 3(1):170–174, 1952, https://doi.org/10.1090/s0002-9939-1952-0046638-5, the fixed-point Theorem,
 p. 170 (clause 1), and Section 2, pp. 172–173 (clause 3) (not read; unverified). Ky Fan,
-"Fixed-point and minimax theorems in locally convex topological linear spaces", *Proceedings of
+*Fixed-point and minimax theorems in locally convex topological linear spaces*, *Proceedings of
 the National Academy of Sciences* 38(2):121–126, 1952, https://doi.org/10.1073/pnas.38.2.121,
 Theorem 1, p. 122 (clause 1), and Theorem 2, p. 125 (clause 2, via the graphs of the best-reply
-correspondences) (not read; unverified). Gerard Debreu, "A Social Equilibrium Existence
-Theorem", *Proceedings of the National Academy of Sciences* 38(10):886–893, 1952,
+correspondences) (not read; unverified). Gerard Debreu, *A Social Equilibrium Existence
+Theorem*, *Proceedings of the National Academy of Sciences* 38(10):886–893, 1952,
 https://doi.org/10.1073/pnas.38.10.886, Section 2, Theorem, p. 888 (clause 2 for Euclidean
 strategy sets) (not read; unverified). -/
 public theorem_wanted glicksberg_continuous_game_equilibrium_existence
@@ -160,9 +171,18 @@ private def IsGraphContinuous {ι : Type*} [DecidableEq ι] {E : ι → Type*}
 private def intervalBox {ι : Type*} (a b : ι → ℝ) : Set (ι → ℝ) :=
   Set.univ.pi fun j => Set.Icc (a j) (b j)
 
-/-- **Dasgupta–Maskin theorem.** Let $N$ be a finite set of players, and for a profile $s$ and
-a strategy $x$ of player $i$ write $(x, s_{-i})$ for the profile that replaces the $i$-th
-coordinate of $s$ by $x$.
+/-- **Dasgupta–Maskin theorem.** Dasgupta and Maskin (1986, Theorems 1 and 5; not read; unverified)
+state that a game with nonempty compact convex strategy sets in Euclidean spaces and upper
+semicontinuous, graph continuous payoffs quasiconcave in the own strategy has a pure Nash
+equilibrium, and that a game with compact interval strategy sets and bounded payoffs that are
+continuous away from finitely many curves on which one strategy is a continuous injective function
+of another, whose sum is upper semicontinuous and which are weakly lower semicontinuous in the own
+strategy, has a mixed Nash equilibrium. Reny (2020, Section 5, pp. 455–456; not read; unverified)
+states the mixed-strategy result in an exposition.
+
+The statement to prove here: let $N$ be a finite set of players, and for a profile $s$ and a
+strategy $x$ of player $i$ write $(x, s_{-i})$ for the profile that replaces the $i$-th coordinate
+of $s$ by $x$.
 
 1. (Pure strategies.) For every player $i$ let $K_i \subseteq \mathbb{R}^{m_i}$ be nonempty,
    compact and convex, put $K = \prod_j K_j$, and let every payoff
@@ -193,11 +213,11 @@ coordinate of $s$ by $x$.
    $\sigma_i$ with a regular Borel probability measure on $[a_i, b_i]$, expected payoffs being
    integrals against such a regular product measure.
 
-Sources: Partha Dasgupta and Eric Maskin, "The Existence of Equilibrium in Discontinuous
-Economic Games, I: Theory", *The Review of Economic Studies* 53(1):1–26, 1986,
+Sources: Partha Dasgupta and Eric Maskin, *The Existence of Equilibrium in Discontinuous
+Economic Games, I: Theory*, *The Review of Economic Studies* 53(1):1–26, 1986,
 https://doi.org/10.2307/2297588, Theorem 1 (clause 1) and Theorem 5 (clause 2, with weak lower
 semicontinuity required on the discontinuity set, which is the form used here) (not read;
-unverified). Philip J. Reny, "Nash Equilibrium in Discontinuous Games", *Annual Review of
+unverified). Philip J. Reny, *Nash Equilibrium in Discontinuous Games*, *Annual Review of
 Economics* 12:439–470, 2020, https://doi.org/10.1146/annurev-economics-082019-111720,
 Section 5, pp. 455–456 (exposition of clause 2) (not read; unverified). -/
 public theorem_wanted dasgupta_maskin_discontinuous_game_equilibrium_existence
@@ -253,12 +273,22 @@ private def IsReciprocallyUSC {ι : Type*} {E : ι → Type*} [∀ i, Topologica
     (K : ∀ i, Set (E i)) (u : ι → (∀ i, E i) → ℝ) : Prop :=
   ∀ s v, (s, v) ∈ payoffGraphClosure K u → (∀ i, u i s ≤ v i) → ∀ i, u i s = v i
 
-/-- **Reny's theorem.** Let $N$ be a finite set of players, let every $E_i$ be a Hausdorff real
-topological vector space, and let every $S_i$ be a nonempty compact Hausdorff space with its
-Borel $\sigma$-algebra. For a profile $s$ and a strategy $x$ of player $i$ write $(x, s_{-i})$
-for the profile that replaces the $i$-th coordinate of $s$ by $x$. Fix strategy sets
-$K_i \subseteq E_i$, put $K = \prod_j K_j$, and let $u_i \colon \prod_j E_j \to \mathbb{R}$ be
-payoffs, $u = (u_i)_{i \in N}$.
+/-- **Reny's theorem.** Reny (1999, Section 3, Theorem 3.1 and Proposition 3.2, and Section 5,
+Corollary 5.2; not read; unverified) states that a better-reply secure game with nonempty compact
+convex strategy sets in topological vector spaces and bounded payoffs quasiconcave in the own
+strategy has a pure Nash equilibrium, that payoff security and reciprocal upper semicontinuity
+together imply better-reply security, and that a game with compact Hausdorff strategy spaces and
+bounded measurable payoffs whose mixed extension is better-reply secure has a mixed Nash
+equilibrium. Reny (2020, Section 3.1.1, p. 445, Section 3, Theorem 3, p. 444, and Section 5,
+Theorem 7, p. 456; not read; unverified) states the definition of better-reply security and the pure
+and mixed existence results again.
+
+The statement to prove here: let $N$ be a finite set of players, let every $E_i$ be a Hausdorff real
+topological vector space, and let every $S_i$ be a nonempty compact Hausdorff space with its Borel
+$\sigma$-algebra. For a profile $s$ and a strategy $x$ of player $i$ write $(x, s_{-i})$ for the
+profile that replaces the $i$-th coordinate of $s$ by $x$. Fix strategy sets $K_i \subseteq E_i$,
+put $K = \prod_j K_j$, and let $u_i \colon \prod_j E_j \to \mathbb{R}$ be payoffs,
+$u = (u_i)_{i \in N}$.
 
 - A profile $s \in K$ is a pure Nash equilibrium if $u_i(x, s_{-i}) \le u_i(s)$ for every player
   $i$ and every $x \in K_i$.
@@ -290,11 +320,11 @@ payoffs, $u = (u_i)_{i \in N}$.
    $U_i(\tau, \sigma_{-i}) \le U_i(\sigma)$ for every player $i$ and every regular Borel
    probability measure $\tau$ on $S_i$.
 
-Sources: Philip J. Reny, "On the Existence of Pure and Mixed Strategy Nash Equilibria in
-Discontinuous Games", *Econometrica* 67(5):1029–1056, 1999,
+Sources: Philip J. Reny, *On the Existence of Pure and Mixed Strategy Nash Equilibria in
+Discontinuous Games*, *Econometrica* 67(5):1029–1056, 1999,
 https://doi.org/10.1111/1468-0262.00069, Section 3, Theorem 3.1 (clause 1) and
 Proposition 3.2 (clause 2), and Section 5, Corollary 5.2 (clause 3) (not read; unverified).
-Philip J. Reny, "Nash Equilibrium in Discontinuous Games", *Annual Review of Economics*
+Philip J. Reny, *Nash Equilibrium in Discontinuous Games*, *Annual Review of Economics*
 12:439–470, 2020, https://doi.org/10.1146/annurev-economics-082019-111720, Section 3.1.1,
 p. 445 (definition of better-reply security), Section 3, Theorem 3, p. 444 (clause 1), and
 Section 5, Theorem 7, p. 456 (clause 3) (not read; unverified). -/
@@ -413,10 +443,19 @@ private def IsMixedNashMeas {ι : Type*} [Fintype ι] [DecidableEq ι] {S : ι �
           (fun s => u i (Function.update s i x)) ≤
         integral (Measure.pi fun j => (σ j : Measure (S j))) (fun s => u i s)
 
-/-- **Milgrom–Roberts theorem.** Let $N$ be a finite set of players, let every strategy set
-$S_i$ be a complete lattice, give $S = \prod_j S_j$ the coordinatewise order, and let
-$u_i \colon S \to \mathbb{R}$ be payoffs. For a profile $s$ and $x \in S_i$ write $(x, s_{-i})$
-for the profile that replaces the $i$-th coordinate of $s$ by $x$.
+/-- **Milgrom–Roberts theorem.** Milgrom and Roberts (1990, Section 2, pp. 1264–1265, Theorem 5,
+p. 1265, and its corollaries, p. 1266, and Section 3, condition (A6) and Theorem 8, p. 1269, and its
+first corollary, p. 1270; not read; unverified) state that in a supermodular game the serially
+undominated strategies have a largest and a smallest profile, both pure Nash equilibria; that the
+profiles between these two contain the rationalizable profiles and the supports of the mixed and
+correlated equilibria; that the game has a unique pure Nash equilibrium exactly when the two
+coincide, that is, when it is dominance solvable; and that every sequence of profiles that follows
+adaptive dynamics has its order limits between these two equilibria.
+
+The statement to prove here: let $N$ be a finite set of players, let every strategy set $S_i$ be a
+complete lattice, give $S = \prod_j S_j$ the coordinatewise order, and let
+$u_i \colon S \to \mathbb{R}$ be payoffs. For a profile $s$ and $x \in S_i$ write $(x, s_{-i})$ for
+the profile that replaces the $i$-th coordinate of $s$ by $x$.
 
 A real function $f$ on a complete lattice is order upper semicontinuous if for every nonempty
 chain $C$ and every $\varepsilon > 0$ there is $c \in C$ with $f(x) \le f(\sup C) + \varepsilon$
@@ -482,8 +521,8 @@ If the game is supermodular, then there are profiles $\underline{s}$ and $\bar s
    $\liminf_t x(t) = \sup_T \inf_{t \ge T} x(t)$ and $\limsup_t x(t) = \inf_T \sup_{t \ge T} x(t)$
    in the complete lattice $S$.
 
-Sources: Paul Milgrom and John Roberts, "Rationalizability, Learning, and Equilibrium in Games
-with Strategic Complementarities", *Econometrica* 58(6):1255–1277, 1990,
+Sources: Paul Milgrom and John Roberts, *Rationalizability, Learning, and Equilibrium in Games
+with Strategic Complementarities*, *Econometrica* 58(6):1255–1277, 1990,
 https://doi.org/10.2307/2938316, Section 2, Theorem 5, p. 1265, and its corollaries, p. 1266
 (clauses 1 and 4); Section 2, pp. 1264–1265 (clauses 2 and 3: serially undominated strategies
 contain the rationalizable strategies and the supports of mixed and correlated equilibria);
@@ -541,14 +580,25 @@ private def IsDiagonallyStrictlyConcave {ι : Type*} [Fintype ι] [DecidableEq �
   ∀ x ∈ R, ∀ y ∈ R, x ≠ y → 0 < ∑ i, r i * ownFDeriv (φ i) i x (y i - x i) +
     ∑ i, r i * ownFDeriv (φ i) i y (x i - y i)
 
-/-- **Rosen's theorem.** Let $N$ be a finite set of players, let player $i$ choose
+/-- **Rosen's theorem.** Rosen (1965, Theorems 1, 2, 3, 4 and 6; not read; unverified) states that a
+concave game on a compact convex set of profiles has an equilibrium point; that, for constraints
+given by concave functions, there is a normalized equilibrium point for every positive weight
+vector; that diagonal strict concavity of the weighted sum of payoffs gives at most one normalized
+equilibrium point for those weights; that, when every constraint involves the strategy of a single
+player, every equilibrium point is normalized and diagonal strict concavity gives exactly one
+equilibrium point; and that negative definiteness of the symmetrized Jacobian of the pseudogradient
+implies diagonal strict concavity. Ozdaglar (2010, Section 3, Definition 4 and Theorem 4,
+pp. 6-10–6-11; not read; unverified) states this sufficient condition and the uniqueness result in
+lecture notes.
+
+The statement to prove here: let $N$ be a finite set of players, let player $i$ choose
 $x_i \in \mathbb{R}^{m_i}$, and write profiles as $x = (x_j)_j \in \prod_j \mathbb{R}^{m_j}$ and
-$(y, x_{-i})$ for the profile that replaces $x_i$ by $y$. Let $R$ be a nonempty compact convex
-set of profiles, let $U$ be an open convex set of profiles containing
-$\prod_j \operatorname{pr}_j(R)$, where $\operatorname{pr}_j(R) \subseteq \mathbb{R}^{m_j}$ is the
-projection of $R$ onto the coordinates of player $j$, and let every payoff $\varphi_i$ be
-continuous on $U$ and such that, for every $x \in U$, the map $y \mapsto \varphi_i(y, x_{-i})$
-is concave on $\lbrace y : (y, x_{-i}) \in U \rbrace$.
+$(y, x_{-i})$ for the profile that replaces $x_i$ by $y$. Let $R$ be a nonempty compact convex set
+of profiles, let $U$ be an open convex set of profiles containing $\prod_j \operatorname{pr}_j(R)$,
+where $\operatorname{pr}_j(R) \subseteq \mathbb{R}^{m_j}$ is the projection of $R$ onto the
+coordinates of player $j$, and let every payoff $\varphi_i$ be continuous on $U$ and such that, for
+every $x \in U$, the map $y \mapsto \varphi_i(y, x_{-i})$ is concave on
+$\lbrace y : (y, x_{-i}) \in U \rbrace$.
 
 An equilibrium point is a profile $x \in R$ with $\varphi_i(y, x_{-i}) \le \varphi_i(x)$ for
 every player $i$ and every $y$ with $(y, x_{-i}) \in R$. For a function $f$ of profiles,
@@ -584,8 +634,8 @@ and $r_i \nabla_i \varphi_i(x) + \sum_j w_j \nabla_i h_j(x) = 0$ for every playe
    $r_i > 0$, and diagonal strict concavity for some such $r$ implies that there is exactly one
    equilibrium point.
 
-Sources: J. B. Rosen, "Existence and Uniqueness of Equilibrium Points for Concave $N$-Person
-Games", *Econometrica* 33(3):520–534, 1965, https://doi.org/10.2307/1911749, Theorem 1
+Sources: J. B. Rosen, *Existence and Uniqueness of Equilibrium Points for Concave $N$-Person
+Games*, *Econometrica* 33(3):520–534, 1965, https://doi.org/10.2307/1911749, Theorem 1
 (clause 1), Theorem 2 (clause 3), Theorem 3 (clause 4), Theorem 4 (clause 5) and Theorem 6
 (clause 2) (not read; unverified). Asu Ozdaglar, *MIT 6.254 Game Theory with Engineering
 Applications, Lecture 6: Continuous and Discontinuous Games*, Spring 2010, Section 3,
