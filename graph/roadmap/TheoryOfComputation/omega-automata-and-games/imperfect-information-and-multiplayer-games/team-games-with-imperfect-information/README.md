@@ -7,3 +7,6 @@ In bounded-state team games, cooperating players who see only parts of an advers
 - [The team DFA game stays undecidable under rate-limited communication below one bit per round](the-team-dfa-game-stays-undecidable-under-rate-l.md)
 - [Attaining common knowledge of the state within a region of a game graph is undecidable](attaining-common-knowledge-of-the-state-is.md)
 - [Forced wins in team multiplayer video games are undecidable](forced-wins-in-team-multiplayer-video-games.md)
+- [Pair states encode vertically compatible rows](pair-states-encode-adjacent-rows.md)
+- [A stack of matching rows gives an indistinguishability chain](tiling-stacks-give-observation-chains.md)
+- [Unmerged endpoints in a doubled graph are not common knowledge](doubled-game-indistinguishable-histories.md)
