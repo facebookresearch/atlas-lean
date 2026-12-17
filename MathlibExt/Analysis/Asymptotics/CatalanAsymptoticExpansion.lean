@@ -53,7 +53,7 @@ private lemma catalanExp_hasseDeriv_bernoulli (n k : ℕ) :
       (n.choose k : ℚ) • Polynomial.bernoulli (n - k) := by
   ext i
   rw [Polynomial.hasseDeriv_coeff, Polynomial.coeff_bernoulli,
-    Polynomial.coeff_smul, Polynomial.coeff_bernoulli]
+    AddMonoidAlgebra.coeff_smul_apply, Polynomial.coeff_bernoulli]
   by_cases hik : i + k ≤ n
   · rw [ite_eq_left hik, ite_eq_left (by omega : i ≤ n - k)]
     have hc : (i + k).choose k * n.choose (i + k) =
@@ -656,6 +656,31 @@ private lemma catalanExp_catalan_pos (n : ℕ) : (0 : ℝ) < catalan n := by
     intro hzero
     simp only [hzero, mul_zero, lt_self_iff_false] at hpos
   exact_mod_cast Nat.pos_of_ne_zero hne
+
+/-- The standard first-order Catalan asymptotic in normalized limit form:
+`Cₙ · n · √(πn) / 4ⁿ → 1`, where `Cₙ` is the `n`-th Catalan number.
+
+Source: derived here from the Stirling expansion of the factorials in the Catalan formula. -/
+public theorem tendsto_catalan_mul_nat_sqrt_div_four_pow :
+    Filter.Tendsto
+      (fun n : ℕ =>
+        (catalan n : ℝ) * ((n : ℝ) * Real.sqrt (Real.pi * n)) / (4 : ℝ) ^ n)
+      Filter.atTop (nhds 1) := by
+  have h : Filter.Tendsto (fun n : ℕ => Real.exp (Real.log
+      ((catalan n : ℝ) * ((n : ℝ) * Real.sqrt (Real.pi * n)) / (4 : ℝ) ^ n)))
+      Filter.atTop (nhds 1) := by
+    have ht := Real.continuous_exp.continuousAt.tendsto.comp
+      catalanExp_first_log_tendsto_zero
+    rw [Real.exp_zero] at ht
+    refine ht.congr' ?_
+    exact Filter.Eventually.of_forall fun _ => rfl
+  refine h.congr' ?_
+  filter_upwards [Filter.eventually_ge_atTop 1] with n hn
+  rw [Real.exp_log]
+  have hnpos : (0 : ℝ) < n := by exact_mod_cast hn
+  have hcat := catalanExp_catalan_pos n
+  have hsqrt : 0 < Real.sqrt (Real.pi * n) := Real.sqrt_pos.2 (mul_pos Real.pi_pos hnpos)
+  positivity
 
 private lemma catalanExp_catalan_succ_ratio (n : ℕ) :
     (catalan (n + 1) : ℝ) / catalan n =
@@ -1267,7 +1292,7 @@ public theorem _root_.Real.tendsto_pow_mul_sub_bernoulli_sum_of_log_diff
     unfold catalanExpBernoulliSum
     convert tendsto_finsetSum (Finset.range M) (fun j hj =>
       tendsto_const_nhds.mul (hy.pow (j + 1))) using 1
-    all_goals simp
+    simp
   have he : Filter.Tendsto e Filter.atTop (nhds 0) := by
     simpa only [e, sub_zero] using hu.sub hsum0
   have hdiff : ∀ᶠ n : ℕ in Filter.atTop,
@@ -1291,7 +1316,7 @@ public theorem _root_.Real.tendsto_pow_mul_sub_bernoulli_sum_of_log_diff
       unfold catalanExpLogStep
       dsimp [x, y]
       congr 1
-      all_goals ring_nf
+      ring_nf
     dsimp [e]
     rw [hy_succ]
     unfold catalanExpLocalResidual

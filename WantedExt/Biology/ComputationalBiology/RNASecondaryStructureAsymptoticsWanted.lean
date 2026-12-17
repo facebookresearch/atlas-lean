@@ -55,14 +55,12 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.RNA.Zuker
 public import Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
 
 @[expose] public section
 
 namespace WantedExt.Biology.ComputationalBiology.RNASecondaryStructureAsymptoticsWanted
 
-open Filter Topology Asymptotics
+open Filter Topology
 open Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics (S total unpaired)
 
 /-- **Components.** The number of base pairs of `P` enclosed by no other pair of `P`, the exterior
@@ -81,30 +79,6 @@ open Classical in
 of `P` (the outermost pair of each maximal run of stacked pairs). -/
 noncomputable def stackCount (P : Finset (ℕ × ℕ)) : ℕ :=
   (P.filter fun p => ¬ (1 ≤ p.1 ∧ (p.1 - 1, p.2 + 1) ∈ P)).card
-
-/-- `α`: the smallest positive root of `∑_{k=0}^{m+1} x^k - 4x = 0` (Corollary 4.12). -/
-noncomputable def alpha (m : ℕ) : ℝ :=
-  sInf {x : ℝ | 0 < x ∧ ∑ k ∈ Finset.range (m + 2), x ^ k - 4 * x = 0}
-
-/-- `F_x(x, y) = (2 - ∑_{k=1}^{m+1} k x^{k-1}) y + 2 x y²` for
-`F(x, y) = 1 + (2x - ∑_{k=0}^{m+1} x^k) y + x² y²`. -/
-noncomputable def Fx (m : ℕ) (x y : ℝ) : ℝ :=
-  (2 - ∑ k ∈ Finset.range (m + 2), (k : ℝ) * x ^ (k - 1)) * y + 2 * x * y ^ 2
-
-/-- `F_yy(x, y) = 2 x²`. -/
-def Fyy (x : ℝ) : ℝ :=
-  2 * x ^ 2
-
-/-- **Asymptotic number of secondary structures** (Hofacker, Schuster and Stadler 1998,
-Corollaries 4.11 and 4.12 with equations (30)–(31), `l = 1`): for every minimum hairpin size
-`m`, with `α` the smallest positive root of `∑_{k=0}^{m+1} x^k - 4x = 0` and `β = 1 / α`,
-`S_n ~ √(α F_x(α, β) / (2π F_yy(α, β))) · n^{-3/2} · α^{-n}` as `n → ∞`.
-
-Source: Hofacker, Schuster and Stadler (1998), Corollaries 4.11 and 4.12. -/
-public theorem_wanted S_isEquivalent (m : ℕ) :
-    (fun n : ℕ => S m n) ~[atTop] fun n : ℕ =>
-      Real.sqrt (alpha m * Fx m (alpha m) (alpha m)⁻¹ / (2 * Real.pi * Fyy (alpha m))) *
-        (n : ℝ) ^ (-(3 / 2 : ℝ)) * (alpha m)⁻¹ ^ n
 
 /-- **Average number of components** (Hofacker, Schuster and Stadler 1998, Theorem 4.14): for every
 minimum hairpin size `m`, `I_n / S_n → 2/α - 3`.
