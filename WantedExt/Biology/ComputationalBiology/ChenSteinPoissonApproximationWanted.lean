@@ -51,6 +51,7 @@ Probability 15 (1983) 585–600 (appendix, proof of Lemma 1).
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.PoissonSteinFactors
 public import MathlibExt.Probability.ChenSteinConditionalMeans
 public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 public import Mathlib.Probability.Distributions.Poisson.Basic
@@ -67,46 +68,6 @@ namespace WantedExt.Biology.ComputationalBiology.ChenSteinPoissonApproximationWa
 open MeasureTheory ProbabilityTheory
 open ProbabilityTheory.ChenStein
 open scoped ENNReal NNReal
-
-section Analytic
-
-/-- **Poisson probability.** `P(Z = w)` for `Z` Poisson of mean `λ ≥ 0`: the mass of `{w}` under
-Mathlib's `ProbabilityTheory.poissonMeasure λ`, which is `e^{-λ} λ^w / w!`
-(`ProbabilityTheory.poissonMeasure_real_singleton`). -/
-noncomputable def poissonProb (lam : ℝ≥0) (w : ℕ) : ℝ :=
-  (poissonMeasure lam).real {w}
-
-/-- **Poisson expectation.** `E h(Z)` for `Z` Poisson of mean `λ ≥ 0`, as the Bochner integral of
-`h` against `ProbabilityTheory.poissonMeasure λ`: the ordinary, finite expectation when `h` is
-integrable, and `0` otherwise, even when the expectation of a nonnegative `h` is `+∞` (for `λ = 1`
-and `h(w) = e · w!` every term of the weighted sum is `1`). It is the series
-`∑_w e^{-λ} λ^w / w! · h(w)`, read as `0` when not summable
-(`ProbabilityTheory.integral_poissonMeasure`). -/
-noncomputable def poissonMean (lam : ℝ≥0) (h : ℕ → ℝ) : ℝ :=
-  ∫ w, h w ∂poissonMeasure lam
-
-/-- **Stein solution.** For the Poisson law of mean `λ ≥ 0`, `S g` is given by `(S g)(0) = 0` and
-`(S g)(w + 1) = -λ⁻¹ P(Z = w)⁻¹ E(g(Z); Z ≤ w)`. For `λ > 0` it is the inverse of
-`(T f)(w) = w f(w) - λ f(w + 1)` on functions with `E g(Z) = 0`. -/
-noncomputable def steinSol (lam : ℝ≥0) (g : ℕ → ℝ) : ℕ → ℝ
-  | 0 => 0
-  | w + 1 => -(lam : ℝ)⁻¹ * (poissonProb lam w)⁻¹ *
-      ∑ v ∈ Finset.range (w + 1), g v * poissonProb lam v
-
-/-- **Stein-solution bounds** (Arratia, Goldstein and Gordon 1989, Lemma 1, proved in the appendix
-of Barbour and Eagleson 1983): for `λ > 0` and `h : ℕ → ℝ` with `0 ≤ h(w) ≤ 1` for every `w`,
-the function `f = S(h - E h(Z))` satisfies `|f(w + 1) - f(w)| ≤ (1 - e^{-λ})/λ` and
-`|f(w)| ≤ min 1 (1.4 λ^{-1/2})` for every `w ≥ 0`.
-
-Source: Arratia, Goldstein and Gordon (1989), Lemma 1. -/
-public theorem_wanted steinSol_bounds (lam : ℝ≥0) (hlam : 0 < lam) (h : ℕ → ℝ)
-    (hh : ∀ w, h w ∈ Set.Icc (0 : ℝ) 1) (w : ℕ) :
-    |steinSol lam (fun v => h v - poissonMean lam h) (w + 1) -
-        steinSol lam (fun v => h v - poissonMean lam h) w| ≤
-          (1 - Real.exp (-(lam : ℝ))) / lam ∧
-      |steinSol lam (fun v => h v - poissonMean lam h) w| ≤ min 1 (1.4 / Real.sqrt lam)
-
-end Analytic
 
 section Norms
 
