@@ -16,7 +16,8 @@ Let $R$ be a commutative ring with identity and let $a=(a_0,a_1,\ldots)\in H(R)$
 
 ## Expansion
 
-The inverse in the binomial product uses the coefficient recursion with initial value $a_0^{-1}$ given after Proposition 1 (Barbero–Cerruti–Murru, p. 2).
+- Expand the Hurwitz product coefficient by coefficient. The identity $a\star b=(1,0,0,\ldots)$ is equivalent to $a_0b_0=1$ and $\sum_{h=0}^{n}\binom nh a_hb_{n-h}=0$ for every $n\ge1$.
+- For a unit $a_0$, set $b_0=a_0^{-1}$. Isolating the term $a_0b_n$ gives the recurrence $b_n=-a_0^{-1}\sum_{h=1}^{n}\binom nh a_hb_{n-h}$ for $n\ge1$ (compare the recurrence following Proposition 1 in Barbero, Cerruti and Murru, 2018, arXiv:1710.05665v1, §1, p. 2). It uses only earlier coefficients, and substitution cancels every positive-degree coefficient. This constructs an inverse.
 
 ## Sources
 
