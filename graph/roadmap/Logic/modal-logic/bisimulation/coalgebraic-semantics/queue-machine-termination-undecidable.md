@@ -12,9 +12,10 @@ None.
 
 ## Expansion
 
-- Prove that termination from the initial configuration is undecidable for classical queue machines, which in each step remove exactly one letter and append a word (used without proof in Klin and Nachyła, 2014, proof of Theorem 19, citing Kozen, *Automata and computability*, 1997).
-- Prove that every classical queue machine can be simulated by a queue machine as above that terminates from $(q_1, \$)$ exactly when the classical machine terminates from its initial configuration (stated without proof in Klin and Nachyła, 2014, proof of Theorem 19).
+- Prove that termination from the initial configuration is undecidable for classical queue machines, which in each step remove exactly one letter and append a word (used without proof in Klin and Nachyła, 2014, arXiv:1408.1458v1, proof of Theorem 19, citing Kozen, *Automata and computability*, 1997).
+- Prove that every classical queue machine can be simulated by a queue machine as above that terminates from $(q_1, \$)$ exactly when the classical machine terminates from its initial configuration (stated without proof in Klin and Nachyła, 2014, arXiv:1408.1458v1, proof of Theorem 19).
 
 ## Sources
 
 - B. Klin and B. Nachyła, "Distributive laws and decidable properties of SOS specifications", EXPRESS/SOS 2014, *EPTCS* 160, 79–93, [doi:10.4204/EPTCS.160.8](https://doi.org/10.4204/EPTCS.160.8); read in arXiv:1408.1458v1, <https://arxiv.org/abs/1408.1458v1>: Section 4, Definition 18 and Theorem 19 with its proof.
+- arXiv:1408.1458v1 (2014), read; published as B. Klin and B. Nachyła, *Distributive laws and decidable properties of SOS specifications*, EXPRESS/SOS 2014, EPTCS 160 (2014), 79–93. The step locators follow the arXiv version.

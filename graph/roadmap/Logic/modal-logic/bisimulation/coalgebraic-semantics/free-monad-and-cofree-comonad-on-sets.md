@@ -14,9 +14,10 @@ None.
 
 ## Expansion
 
-- Prove that $\Sigma^*$, defined on functions by initiality, is a functor, that $\eta$ and $\psi$ are natural, and that the unit $\eta$ and the multiplication $\mu$ defined by initiality make $\Sigma^*$ a monad, and that $\psi = \mu \circ \iota\Sigma^*$ (stated without proof in Klin and Nachyła, 2014, Section 2.1).
-- Prove that the counit $\varepsilon$ and the comultiplication $\delta$ defined by finality make $B^\infty$ a comonad, and that $\theta = \pi B^\infty \circ \delta$ (stated without proof in Klin and Nachyła, 2014, Section 2.2).
+- Prove that $\Sigma^*$, defined on functions by initiality, is a functor, that $\eta$ and $\psi$ are natural, and that the unit $\eta$ and the multiplication $\mu$ defined by initiality make $\Sigma^*$ a monad, and that $\psi = \mu \circ \iota\Sigma^*$ (stated without proof in Klin and Nachyła, 2014, arXiv:1408.1458v1, Section 2.1).
+- Prove that the counit $\varepsilon$ and the comultiplication $\delta$ defined by finality make $B^\infty$ a comonad, and that $\theta = \pi B^\infty \circ \delta$ (stated without proof in Klin and Nachyła, 2014, arXiv:1408.1458v1, Section 2.2).
 
 ## Sources
 
 - B. Klin and B. Nachyła, "Distributive laws and decidable properties of SOS specifications", EXPRESS/SOS 2014, *EPTCS* 160, 79–93, [doi:10.4204/EPTCS.160.8](https://doi.org/10.4204/EPTCS.160.8); read in arXiv:1408.1458v1, <https://arxiv.org/abs/1408.1458v1>: Section 2.1 and Section 2.2, with Examples 1, 2 and 3.
+- arXiv:1408.1458v1 (2014), read; published as B. Klin and B. Nachyła, *Distributive laws and decidable properties of SOS specifications*, EXPRESS/SOS 2014, EPTCS 160 (2014), 79–93. The step locators follow the arXiv version.

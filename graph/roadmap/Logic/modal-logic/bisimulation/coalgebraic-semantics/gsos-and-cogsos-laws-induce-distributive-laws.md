@@ -14,11 +14,12 @@ None.
 
 ## Expansion
 
-- Prove that two distributive laws $\lambda, \lambda'$ with $\lambda \circ \iota B^\infty = \lambda' \circ \iota B^\infty$ are equal (stated without proof in Klin and Nachyła, 2014, Lemma 16(a)).
-- Prove that two distributive laws $\lambda, \lambda'$ with $\pi\Sigma^* \circ \lambda = \pi\Sigma^* \circ \lambda'$ are equal (stated without proof in Klin and Nachyła, 2014, Lemma 16(b)).
-- Prove that every GSOS law and every coGSOS law yields a distributive law of $\Sigma^*$ over $B^\infty$ (used without proof in Klin and Nachyła, 2014, proof sketch of Theorem 17, citing Turi and Plotkin, *Towards a mathematical operational semantics*, 1997).
-- Prove that the distributive law constructed from a GSOS or coGSOS law extends the associated natural transformation $\Sigma B^\infty \Rightarrow B\Sigma^*$ (stated without proof in Klin and Nachyła, 2014, proof sketch of Theorem 17).
+- Prove that two distributive laws $\lambda, \lambda'$ with $\lambda \circ \iota B^\infty = \lambda' \circ \iota B^\infty$ are equal (stated without proof in Klin and Nachyła, 2014, arXiv:1408.1458v1, Lemma 16(a)).
+- Prove that two distributive laws $\lambda, \lambda'$ with $\pi\Sigma^* \circ \lambda = \pi\Sigma^* \circ \lambda'$ are equal (stated without proof in Klin and Nachyła, 2014, arXiv:1408.1458v1, Lemma 16(b)).
+- Prove that every GSOS law and every coGSOS law yields a distributive law of $\Sigma^*$ over $B^\infty$ (used without proof in Klin and Nachyła, 2014, arXiv:1408.1458v1, proof sketch of Theorem 17, citing Turi and Plotkin, *Towards a mathematical operational semantics*, 1997).
+- Prove that the distributive law constructed from a GSOS or coGSOS law extends the associated natural transformation $\Sigma B^\infty \Rightarrow B\Sigma^*$ (stated without proof in Klin and Nachyła, 2014, arXiv:1408.1458v1, proof sketch of Theorem 17).
 
 ## Sources
 
 - B. Klin and B. Nachyła, "Distributive laws and decidable properties of SOS specifications", EXPRESS/SOS 2014, *EPTCS* 160, 79–93, [doi:10.4204/EPTCS.160.8](https://doi.org/10.4204/EPTCS.160.8); read in arXiv:1408.1458v1, <https://arxiv.org/abs/1408.1458v1>: Section 3, Definition 13, Lemma 16 and Theorem 17 with its proof sketch.
+- arXiv:1408.1458v1 (2014), read; published as B. Klin and B. Nachyła, *Distributive laws and decidable properties of SOS specifications*, EXPRESS/SOS 2014, EPTCS 160 (2014), 79–93. The step locators follow the arXiv version.
