@@ -77,27 +77,29 @@ namespace FluidDynamics.SpherePotentialFlow
 ## A. The potential and its velocity
 -/
 
-/-- The function `U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2` on space, the velocity potential of a
-uniform stream of speed `U` along `e_z` past a sphere of radius `R` centred at the origin. At
-`x = 0` it is `0`. Tong writes it as `U * (r + R ^ 3 / (2 * r ^ 2)) * cos θ` in spherical
-coordinates `r > 0`, `θ` with polar axis `e_z`; the Cartesian form is derived here.
+/-- The function `U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2` on space, for all real `U` and `R`; at
+`x = 0` it is `0`. For `U > 0` and `R > 0` it is the velocity potential of a uniform stream of
+speed `U` along `e_z` past the sphere of radius `R` centred at the origin, which Tong writes as
+`U * (r + R ^ 3 / (2 * r ^ 2)) * cos θ` in spherical coordinates `r > 0`, `θ` with polar axis
+`e_z`; the Cartesian form is derived here.
 
 Source: [D. Tong, *Fluid Mechanics* (§2.3.2, Eq. (2.30), p. 36)][tong2026fluids]. -/
 noncomputable def potential (U R : ℝ) (x : Space 3) : ℝ :=
   U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2
 
 /-- The vector `U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) • e_z - (3 * U * R ^ 3 * x 2 / (2 * ‖x‖ ^ 5)) • x`,
-where `e_z = EuclideanSpace.single 2 1` and the point `x` is read as a vector through
-`Space.basis.repr`. At `x = 0`, where division by zero gives zero, it is `U • e_z`. Away from
-the origin, `grad_potential` shows that it is the gradient of `potential U R`; this closed form is
-derived here. -/
+for all real `U` and `R`, where `e_z = EuclideanSpace.single 2 1` and the point `x` is read as a
+vector through `Space.basis.repr`. At `x = 0`, where division by zero gives zero, it is
+`U • e_z`. Away from the origin, `grad_potential` shows that it is the gradient of
+`potential U R`; this closed form is derived here. -/
 noncomputable def velocity (U R : ℝ) (x : Space 3) : EuclideanSpace ℝ (Fin 3) :=
   (U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3))) • EuclideanSpace.single 2 1 -
     (3 * U * R ^ 3 * x 2 / (2 * ‖x‖ ^ 5)) • basis.repr x
 
-/-- The function `P_inf + ρ * U ^ 2 / 2 - ρ * ‖Space.grad (potential U R) x‖ ^ 2 / 2` on space:
-the Bernoulli pressure of the flow of velocity `Space.grad (potential U R)` and density `ρ`, with
-one Bernoulli constant `ρ * U ^ 2 / 2 + P_inf` throughout the flow, as Tong takes it.
+/-- The function `P_inf + ρ * U ^ 2 / 2 - ρ * ‖Space.grad (potential U R) x‖ ^ 2 / 2` on space,
+for all real `ρ`, `U`, `P_inf` and `R`. For a positive density `ρ` it is the Bernoulli pressure of
+the flow of velocity `Space.grad (potential U R)`, with one Bernoulli constant
+`ρ * U ^ 2 / 2 + P_inf` throughout the flow, as Tong takes it.
 
 Source: [D. Tong, *Fluid Mechanics* (§2.3.3, p. 38)][tong2026fluids]. -/
 noncomputable def pressure (ρ U P_inf R : ℝ) (x : Space 3) : ℝ :=
@@ -297,24 +299,24 @@ lemma euler (ρ U P_inf R : ℝ) {x : Space 3} (hx : x ≠ 0) :
 ## C. Spherical coordinates
 -/
 
-/-- The vector `(sin θ * cos α, sin θ * sin α, cos θ)`, for all real `θ` and `α`. For
-`θ ∈ [0, π]` and `α ∈ [0, 2π)` it is the radial unit vector of spherical coordinates with polar
-axis `e_z`, inclination `θ` and azimuth `α`.
+/-- The vector `(sin θ * cos α, sin θ * sin α, cos θ)`, for all real `θ` and `α`: the radial unit
+vector of spherical coordinates with polar axis `e_z`. For `θ ∈ [0, π]` its inclination from
+`e_z` is `θ`, and for `θ ∈ (0, π)` and `α ∈ [0, 2π)` its azimuth is `α`.
 
 Source: [D. Tong, *Fluid Mechanics* (§2.3.2, pp. 34–35)][tong2026fluids]. -/
 noncomputable def radialUnit (θ α : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![Real.sin θ * Real.cos α, Real.sin θ * Real.sin α, Real.cos θ]
 
 /-- The vector `(cos θ * cos α, cos θ * sin α, -sin θ)`, for all real `θ` and `α`; for
-`θ ∈ [0, π]` and `α ∈ [0, 2π)` it is the polar unit vector at inclination `θ` and azimuth `α`. -/
+`θ ∈ (0, π)` and `α ∈ [0, 2π)` it is the polar unit vector at inclination `θ` and azimuth `α`. -/
 private noncomputable def polarUnit (θ α : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![Real.cos θ * Real.cos α, Real.cos θ * Real.sin α, -Real.sin θ]
 
 /-- The point of space with coordinates `r • radialUnit θ α`, that is
 `(r * sin θ * cos α, r * sin θ * sin α, r * cos θ)`, for all real `r`, `θ` and `α`. For `r ≥ 0`
-it is a point at distance `r` from the origin, and for `θ ∈ [0, π]` and `α ∈ [0, 2π)` its
-inclination from `e_z` is `θ` and its azimuth is `α`. The radius is signed: for `r < 0` the point
-is the reflection through the origin of `sphericalPoint (-r) θ α`.
+it is a point at distance `r` from the origin. For `r > 0` and `θ ∈ [0, π]` its inclination from
+`e_z` is `θ`, and for `r > 0`, `θ ∈ (0, π)` and `α ∈ [0, 2π)` its azimuth is `α`. The radius is
+signed: for `r < 0` the point is the reflection through the origin of `sphericalPoint (-r) θ α`.
 
 Source: [D. Tong, *Fluid Mechanics* (§2.3.2, pp. 34–35)][tong2026fluids]. -/
 noncomputable def sphericalPoint (r θ α : ℝ) : Space 3 :=
