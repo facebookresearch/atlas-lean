@@ -19,13 +19,17 @@ Conventions: $R$ need not be reduced; $0 \ne 1$ is needed, since for the zero ri
 
 ## Proof depends on
 
+
 - [Polynomial rings over reduced indecomposable rings have undecidable theories](reduced-indecomposable-polynomial-rings-are-undecidable.md)
+- [Reduction modulo the nilradical commutes with forming polynomial rings](polynomial-ring-reduction.md)
+- [The nilradical of a polynomial ring is uniformly definable](uniform-polynomial-nilradical.md)
+- [A definable ideal yields a one-dimensional interpretation of its quotient](interpretation-of-definable-quotients.md)
 
 ## Expansion
 
-- Prove the theorem as the source does: interpret $S/N_S$ in $S$ through the uniformly definable nilradical and compose with the linked theorem's uniform translation; for clause 2, compose the source's two-dimensional interpretations of structures on the positive integers into interpretations of $(\mathbb Z,+,\times)$ (Proposition 1.4, Theorem 2.5, Proposition 2.10 and Theorem 2.11).
-
-A good expansion adds and links pages for the uniform first-order definition of the nilradical in polynomial rings and for the interpretations of arithmetic in polynomial rings over fields.
+- Complete the reduction by proving that quotienting by the nilradical preserves indecomposability (Lemma 3.4(c)). The proof also uses the fact that adding a nilpotent to a unit gives a unit (Lemma 3.4(a)), which enters the polynomial-ring unit and nilradical arguments as well.
+- For clause 1, compose the computable sentence translation from the quotient interpretation with the uniform reduced-case translation (Theorem 3.3), accounting for arbitrary nonempty sets of variables when using the linked one-variable theorem. Record the undecidability of $(\mathbb Z^+,+,\mid)$ from Proposition 1.4.
+- For clause 2, account for the two-dimensional interpretations of $(\mathbb Z^+,\le,\mid)$ in univariate polynomial rings over fields of positive characteristic (Theorem 2.5) and of $(\mathbb Z^+,+,\mid)$ over reduced indecomposable nonfield coefficient rings (Proposition 2.10, which invokes the companion paper). Account also for the extension to univariate polynomial rings over fields with an element of infinite multiplicative order (Theorem 2.11). Compose with the interpretations of $(\mathbb Z,+,\times)$ in the two positive-integer structures (Proposition 1.4). Explain why the subclasses cover all reduced cases, including regrouping variables when there is more than one, and transfer the subclass interpretations through the nilradical quotient as in Sections 3.1–3.3. This does not assert a single interpretation uniform over the entire class.
 
 ## Sources
 
