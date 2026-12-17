@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.Composition
 import Mathlib.Data.Nat.ModEq
+import MathlibExt.Combinatorics.Enumerative.CompositionSucc
 
 /-!
 # Positional colored compositions
@@ -47,53 +48,7 @@ public theorem positionalColoredCompositionCount_zero (m k : ℕ) :
   have h : (Finset.univ : Finset (Composition 0)) = {Composition.ones 0} := by decide
   simp [positionalColoredCompositionCount, h, Composition.ones]
 
-namespace PositionalColoredCompositions
-
-/-- Increase the first part in the left copy, or prepend a unit part in the right copy. -/
-private def extend {n : ℕ} (hn : 1 ≤ n) :
-    Composition n ⊕ Composition n → Composition (n + 1)
-  | .inl ⟨[], _, hs⟩ => by simp at hs; omega
-  | .inl ⟨p :: ps, hp, hs⟩ =>
-    ⟨(p + 1) :: ps, by
-      simpa using fun i (hi : i ∈ ps) => hp (List.mem_cons_of_mem _ hi), by
-      simp only [List.sum_cons] at hs ⊢
-      omega⟩
-  | .inr c =>
-    ⟨1 :: c.blocks, by simpa using fun i (hi : i ∈ c.blocks) => c.blocks_pos hi, by
-      simp [Nat.add_comm]⟩
-
-/-- Undo the extension according to the size of the first part. -/
-private def shorten {n : ℕ} : Composition (n + 1) → Composition n ⊕ Composition n
-  | ⟨[], _, hs⟩ => by simp at hs
-  | ⟨0 :: _, hp, _⟩ => by have := hp List.mem_cons_self; omega
-  | ⟨1 :: ps, hp, hs⟩ =>
-    .inr ⟨ps, fun hi => hp (List.mem_cons_of_mem _ hi), by simp only [List.sum_cons] at hs; omega⟩
-  | ⟨(p + 2) :: ps, hp, hs⟩ =>
-    .inl ⟨(p + 1) :: ps, by
-      simpa using fun i (hi : i ∈ ps) => hp (List.mem_cons_of_mem _ hi), by
-      simp only [List.sum_cons] at hs ⊢
-      omega⟩
-
-private def extendEquiv {n : ℕ} (hn : 1 ≤ n) :
-    Composition n ⊕ Composition n ≃ Composition (n + 1) where
-  toFun := extend hn
-  invFun := shorten
-  left_inv := by
-    rintro (⟨_ | ⟨_ | p, ps⟩, hp, hs⟩ | c)
-    · simp at hs; omega
-    · have := hp List.mem_cons_self; omega
-    · rfl
-    · rfl
-  right_inv := by
-    rintro ⟨_ | ⟨_ | _ | p, ps⟩, hp, hs⟩
-    · simp at hs
-    · have := hp List.mem_cons_self; omega
-    · rfl
-    · rfl
-
-end PositionalColoredCompositions
-
-open PositionalColoredCompositions
+open MetaMathlibExt.CompositionSucc (extend extendEquiv)
 
 -- The source assumes a positive modulus. Modular cancellation also works at modulus zero.
 set_option linter.unusedVariables false in
