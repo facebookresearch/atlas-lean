@@ -30,10 +30,12 @@ through the [completion](universal-sigma-algebra.md) of $p$ is lower semianalyti
 - Prove that for $f \ge 0$, the set $E_n = \{(z, b) \in Z \times \mathbb R : f_n(z) \le b \le n\} = \bigcap_{k=1}^{\infty} \bigcup_{r \in \mathbb Q} \{(z, b) \in Z \times \mathbb R : f_n(z) < r,\ r \le b + 1/k \le n + 1/k\}$ is analytic in $Z \times \mathbb R$ (Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, pp. 180–181).
 - Prove that for $f \ge 0$ and Lebesgue measure $\mu$ on $\mathbb R$, $(p \otimes \mu)(E_n) = n - \int_Z f_n\, dp$ for every $p \in \mathcal P(Z)$ (Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181).
 - Prove that for $f \ge 0$ and every $c \in \mathbb R$, $\{p \in \mathcal P(Z) : \int_Z f\, dp \le c\} = \bigcap_{n=1}^{\infty} \{p \in \mathcal P(Z) : (p \otimes \mu)(E_n) \ge n - c\}$ (Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181).
-- Prove that for normalized Lebesgue measure $\mu_n$ on $[0, n]$, the map $p \mapsto p \otimes \mu_n$ from $\mathcal P(Z)$ to $\mathcal P(Z \times [0, n])$ is continuous (Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181).
+- Prove that for each $n$, $\{p : (p \otimes \mu)(E_n) \ge n - c\} = \{p : (p \otimes \mu_n)(E_n) \ge 1 - c/n\}$, where $\mu_n$ is Lebesgue measure on $[0, n]$ normalized to total mass $1$ (not covered in Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181).
+- Prove that for normalized Lebesgue measure $\mu_n$ on $[0, n]$, the map $p \mapsto p \otimes \mu_n$ from $\mathcal P(Z)$ to $\mathcal P(Z \times [0, n])$ is continuous (Bertsekas and Shreve, 1978, Section 7.4, Lemma 7.12, p. 144).
 - Prove that for $f \le 0$ and $f_n = \max\{-n, f\}$, the set $E_n = \{(z, b) \in Z \times \mathbb R : f_n(z) \le b \le 0\}$ is analytic in $Z \times \mathbb R$ (Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181).
 - Prove that for $f \le 0$, $(p \otimes \mu)(E_n) = -\int_Z f_n\, dp$ for every $p \in \mathcal P(Z)$ (Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181).
 - Prove that for $f \le 0$ and every $c \in \mathbb R$, $\{p \in \mathcal P(Z) : \int_Z f\, dp < c\} = \bigcup_{n=1}^{\infty} \{p \in \mathcal P(Z) : (p \otimes \mu)(E_n) > -c\}$ (Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181).
+- Prove that for $f \le 0$ and each $n$, $\{p : (p \otimes \mu)(E_n) > -c\} = \{p : (p \otimes \mu_n)(E_n) > -c/n\}$, where $\mu_n$ is Lebesgue measure on $[-n, 0]$ normalized to total mass $1$ (not covered in Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181).
 
 ## Sources
 

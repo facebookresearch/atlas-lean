@@ -24,7 +24,6 @@ is lower semianalytic, where each integral is taken through the completion of $q
 
 - Prove that for a Borel-measurable stochastic kernel $q(dy \mid x)$ on $Y$ given $X$, the map $x \mapsto q(dy \mid x) \otimes \delta_x$ from $X$ to $\mathcal P(X \times Y)$ is Borel-measurable (Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181).
 - Prove that for a lower semianalytic function $f : X \times Y \to [-\infty, \infty]$, both $f^+$ and $-f^-$ are lower semianalytic (Bertsekas and Shreve, 1978, Section 7.7, proof of Proposition 7.48, p. 181).
-- Prove that $\int f(x, y)\, q(dy \mid x) = \int f^+(x, y)\, q(dy \mid x) + \int (-f^-(x, y))\, q(dy \mid x)$ under the convention $\infty - \infty = \infty$ (Bertsekas and Shreve, 1978, Section 7.7, p. 173).
 
 ## Sources
 

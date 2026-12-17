@@ -20,6 +20,8 @@ Let $X$ be a Polish space with its space $\mathcal P(X)$ of Borel [probability m
 - Prove that for every $n \ge 1$ and finite sequence $s$ of positive integers, the set $T_n(s) = \{p \in \mathcal P(X) : p(K(s)) \ge c - 1/n\}$ is Borel in $\mathcal P(X)$ (Bertsekas and Shreve, 1978, Section 7.6.3, proof of Proposition 7.43, p. 170).
 - Prove that $\{p \in \mathcal P(X) : p(A) > c\} = \bigcup_{n=1}^{\infty} \{p \in \mathcal P(X) : p(A) \ge c + 1/n\}$ for every $c \in \mathbb R$ (Bertsekas and Shreve, 1978, Section 7.6.3, Corollary 7.43.1, p. 170).
 
+- Prove that the nucleus of a Suslin scheme of Borel subsets of $\mathcal P(X)$ is analytic and that countable intersections of analytic subsets of $\mathcal P(X)$ are analytic (Bertsekas and Shreve, 1978, Section 7.6.1, Proposition 7.36 and Corollary 7.35.2, pp. 160–161).
+
 ## Sources
 
-- D. P. Bertsekas and S. E. Shreve, *Stochastic Optimal Control: The Discrete Time Case*, Academic Press, 1978 (republished by Athena Scientific, 1996), <https://web.mit.edu/dimitrib/www/soc.html>: Section 7.6.3, Proposition 7.43 and Corollary 7.43.1, Equation (98), pp. 169–170.
+- D. P. Bertsekas and S. E. Shreve, *Stochastic Optimal Control: The Discrete Time Case*, Academic Press, 1978 (republished by Athena Scientific, 1996), <https://web.mit.edu/dimitrib/www/soc.html>: Section 7.6.3, Proposition 7.43 and Corollary 7.43.1, Equation (98), pp. 169–171.
