@@ -16,16 +16,24 @@ When $d$ is not a square the Edwards law is complete, and the set of $k$-points 
 
 - [Twisted Edwards curve](twisted-edwards-curve.md)
 - [Twisted Edwards addition law](twisted-edwards-addition-law.md)
+- [Montgomery curve](montgomery-curve.md)
+- [The Weierstrass form of a Montgomery curve and its group law](edwards-addition-and-the-group-law-proof/montgomery-curve-weierstrass-form-and-group-law.md), for the group $E(k)$
 
 ## Proof depends on
 
+- [Points of an Edwards curve on the associated Montgomery curve](edwards-addition-and-the-group-law-proof/edwards-points-on-the-montgomery-curve.md)
+- [The neutral element and negatives under the point map](edwards-addition-and-the-group-law-proof/edwards-neutral-element-and-negatives.md)
+- [Translation by the point of order two under the point map](edwards-addition-and-the-group-law-proof/edwards-translation-by-the-point-of-order-two.md)
+- [Edwards sums with distinct $u$-coordinates and the chord formula](edwards-addition-and-the-group-law-proof/edwards-sum-and-the-chord-formula.md)
+- [Edwards doubling and the tangent formula](edwards-addition-and-the-group-law-proof/edwards-doubling-and-the-tangent-formula.md)
+- [The point map is a bijection for non-square $d$](edwards-addition-and-the-group-law-proof/edwards-point-map-is-a-bijection-for-nonsquare-d.md)
 - [The twisted Edwards addition law preserves the curve](edwards-addition-law-preserves-the-curve.md)
 - [The twisted Edwards addition law is complete when $a$ is a square and $d$ is not](twisted-edwards-addition-law-is-complete.md)
 
 ## Expansion
 
-$x_i\ne0$ implies $y_i\ne c$, so $u_i,v_i$ are defined. Bernstein and Lange verify the correspondence by case analysis on whether the inputs are $(0,\pm c)$ and by comparing with the chord-and-tangent formulas on $E$, using the closure theorem for the output. The elliptic curve $E$ is in Montgomery form; the linear substitution $(u,v)\mapsto(eu,ev)$ takes it to the Weierstrass equation $V^2=U^3+(4-2e)U^2+e^2U$ and preserves lines and the point at infinity, hence the chord-and-tangent law. The step still to supply is the verification that the explicit map carries the Edwards law to the chord-and-tangent law, case by case as in Bernstein and Lange's proof.
+The points $P_i$ lie in $E(k)$ by [the first step](edwards-addition-and-the-group-law-proof/edwards-points-on-the-montgomery-curve.md), applied to $(x_3,y_3)$ through [closure of the addition law](edwards-addition-law-preserves-the-curve.md). The identity $P_1+P_2=P_3$ follows Bernstein and Lange's case split: an input equal to $(0,c)$ or an output equal to $(0,c)$ ([neutral element and negatives](edwards-addition-and-the-group-law-proof/edwards-neutral-element-and-negatives.md)); an input or an output equal to $(0,-c)$ ([translation by the point of order two](edwards-addition-and-the-group-law-proof/edwards-translation-by-the-point-of-order-two.md)); then, with $x_1,x_2,x_3\ne0$, the case $P_2=-P_1$, which forces $(x_3,y_3)=(0,c)$, the case $u_1=u_2$ with $v_2\ne-v_1$ ([tangent formula](edwards-addition-and-the-group-law-proof/edwards-doubling-and-the-tangent-formula.md)) and the case $u_1\ne u_2$ ([chord formula](edwards-addition-and-the-group-law-proof/edwards-sum-and-the-chord-formula.md)). For non-square $d$ the denominators never vanish ([completeness](twisted-edwards-addition-law-is-complete.md), after the scaling $(x,y)\mapsto(x/c,y/c)$ recorded there), so the Edwards law is defined on all pairs of $k$-points, and the [bijection](edwards-addition-and-the-group-law-proof/edwards-point-map-is-a-bijection-for-nonsquare-d.md) $P$ transports the group structure of $E(k)$ onto it.
 
 ## Sources
 
-- D. J. Bernstein and T. Lange, "Faster addition and doubling on elliptic curves", *Advances in Cryptology (ASIACRYPT 2007)*, LNCS 4833, Springer, 2007, pp. 29–50, doi:10.1007/978-3-540-76900-2_3; numbering from the authors' version of 2007-09-06, <https://cr.yp.to/newelliptic/newelliptic-20070906.pdf>, Theorem 3.2 and the paragraph between Theorems 3.2 and 3.3 (p. 6).
+- D. J. Bernstein and T. Lange, "Faster addition and doubling on elliptic curves", *Advances in Cryptology (ASIACRYPT 2007)*, LNCS 4833, Springer, 2007, pp. 29–50, doi:10.1007/978-3-540-76900-2_3; numbering from the authors' version of 2007-09-06, <https://cr.yp.to/newelliptic/newelliptic-20070906.pdf>, Theorem 3.2 and the paragraph between Theorems 3.2 and 3.3 (p. 6), and the proof of Theorem 3.2 (pp. 7–8).
