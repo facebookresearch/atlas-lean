@@ -10,7 +10,7 @@ Net masses subtract the mass of the empty container from each weighing. The meas
 
 ## Remarks
 
-The source's claims beyond the statement above. McClements, Determination of Moisture and Total Solids, §3.3 “Sample preparation”: “Selection of a representative sample, and prevention of changes in the properties of the sample prior to analysis, are two major potential sources of error in any food analysis procedure. When determining the moisture content of a food it is important to prevent any loss or gain of water.”
+The source's claims beyond the statement above. McClements, Determination of Moisture and Total Solids, §3.3 “Sample preparation”: choosing a sample that represents the food, and keeping its properties from changing before the analysis, are two main points where any procedure of food analysis can go wrong; when a food's moisture content is measured, water must neither escape nor be taken up.
 
 ## Sources
 

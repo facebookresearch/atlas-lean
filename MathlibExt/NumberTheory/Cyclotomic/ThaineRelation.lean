@@ -1633,7 +1633,7 @@ private lemma eta_unit_coe (ad : (ZMod p)ˣ → 𝓞 Kplus) (ζℓ : 𝓞 L)
   push_cast
   exact Finset.prod_congr rfl fun d _ => by rw [IsUnit.unit_spec]
 
-private lemma norm_eta_unit [NumberField Kplus] [NumberField L]
+private lemma norm_eta_unit
     (ad : (ZMod p)ˣ → 𝓞 Kplus) (ζℓ : 𝓞 L)
     (hU : ∀ d, IsUnit (PdInt (ad d) ζℓ)) (b : (ZMod p)ˣ → ℕ)
     (hNd : ∀ d, Algebra.norm Kplus (algebraMap (𝓞 L) L (PdInt (ad d) ζℓ)) = 1) :

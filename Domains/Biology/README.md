@@ -23,7 +23,9 @@ demography), `Physiology` (respiratory mechanics, ventilation and gas exchange, 
 buffering, endocrine and circadian regulation, muscle crossbridge kinetics, tissue homeostasis,
 lymphocyte expansion and selection, and age-structured maturation with distributed delays),
 `PatternFormation` (linear stability of uniform self-propelled particle densities),
-`ComputationalBiology`, `Biochemistry`, `Neuroscience`, `Transcriptomics`, `Diagnostics`.
+`ComputationalBiology`, `Biochemistry`, `Neuroscience`, `Transcriptomics`, `Diagnostics`,
+`SystemsBiology` (models of cell signalling, currently the reduced linear model of ERK
+phosphorylation, its exact trajectory and the identifiability of its parameters).
 
 A module moved here keeps its existing namespace for all its declarations, including ones added later. For new modules use `Domains.Biology.<Area>.<Topic>` for models in `Domains`. Legacy namespaces follow the original path: `MathlibExt.Biology.<Area>.<Topic>` for models,
 `Cslib.Bioinformatics.<Area>.<Topic>` for algorithms, and Mathlib's own namespaces
