@@ -13,6 +13,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.GroupTheory.Perm.Centralizer
@@ -123,6 +124,30 @@ crossing diagram (chords $\{0, 2\}$ and $\{1, 3\}$), which has no short chord.
 Source: Donovan Young, *Counting Bubbles in Linear Chord Diagrams*, Journal of Integer
 Sequences 27 (2024), Article 24.4.2, Table 1 (row `n = 2`). -/
 theorem bubbleCount_two_four : bubbleCount 2 4 = 1 := by decide +kernel
+
+open Finset Equiv.Perm in
+/-- **Linear chord diagrams as permutations.** A permutation `π` of the `2 * n` vertices is a
+linear chord diagram exactly when its cycle type consists of `n` cycles of length `2`: its
+nontrivial cycles are its chords, and they cover all vertices. -/
+theorem isLinearChordDiagram_iff_cycleType {n : ℕ} (π : Equiv.Perm (Fin (2 * n))) :
+    IsLinearChordDiagram n π ↔ π.cycleType = Multiset.replicate n 2 := by
+  have hsum := π.sum_cycleType
+  constructor
+  · intro h
+    have hs : π.support = univ := eq_univ_of_forall fun i => mem_support.mpr (h i).1
+    have hpow : π ^ 2 = 1 := Equiv.ext fun i => (h i).2
+    have htype := cycleType_of_pow_prime_eq_one hpow
+    rw [htype, hs] at hsum
+    simp at hsum
+    rwa [show π.cycleType.card = n by omega] at htype
+  · intro h
+    have hpow : π ^ 2 = 1 := pow_prime_eq_one_iff.mpr fun c hc =>
+      Multiset.eq_of_mem_replicate (h ▸ hc)
+    have hs : π.support = univ := by
+      apply eq_univ_of_card
+      simp [← hsum, h, mul_comm]
+    intro i
+    exact ⟨mem_support.mp (hs ▸ mem_univ i), DFunLike.congr_fun hpow i⟩
 
 namespace mean_bubble_size
 
@@ -592,27 +617,6 @@ private theorem weighted_moment {n : ℕ} (hn : 2 ≤ n) :
   field_simp [show (2 * n - 1 : ℚ) ≠ 0 by linarith]
   ring
 
--- The nontrivial cycles of a diagram are its chords, and they cover all vertices.
-private theorem diagram_iff_cycleType {n : ℕ} (π : Equiv.Perm (Fin (2 * n))) :
-    IsLinearChordDiagram n π ↔ π.cycleType = Multiset.replicate n 2 := by
-  have hsum := π.sum_cycleType
-  constructor
-  · intro h
-    have hs : π.support = univ := eq_univ_of_forall fun i => mem_support.mpr (h i).1
-    have hpow : π ^ 2 = 1 := Equiv.ext fun i => (h i).2
-    have htype := cycleType_of_pow_prime_eq_one hpow
-    rw [htype, hs] at hsum
-    simp at hsum
-    rwa [show π.cycleType.card = n by omega] at htype
-  · intro h
-    have hpow : π ^ 2 = 1 := pow_prime_eq_one_iff.mpr fun c hc =>
-      Multiset.eq_of_mem_replicate (h ▸ hc)
-    have hs : π.support = univ := by
-      apply eq_univ_of_card
-      simp [← hsum, h, mul_comm]
-    intro i
-    exact ⟨mem_support.mp (hs ▸ mem_univ i), DFunLike.congr_fun hpow i⟩
-
 private theorem diagram_count {n : ℕ} (hn : n ≠ 0) :
     ((diagrams n).card : ℚ) = (2 * n).factorial / (2 ^ n * n.factorial) := by
   classical
@@ -621,12 +625,13 @@ private theorem diagram_count {n : ℕ} (hn : n ≠ 0) :
   have hcard : perms.card = (diagrams n).card := by
     apply card_nbij (fun π : Equiv.Perm (Fin (2 * n)) => (π : Fin (2 * n) → Fin (2 * n)))
     · intro π hπ
-      exact mem_filter.mpr ⟨mem_univ _, (diagram_iff_cycleType π).mpr (mem_filter.mp hπ).2⟩
+      exact mem_filter.mpr
+        ⟨mem_univ _, (isLinearChordDiagram_iff_cycleType π).mpr (mem_filter.mp hπ).2⟩
     · exact fun _ _ _ _ h => DFunLike.coe_injective h
     · intro σ hσ
       have hd := (mem_filter.mp hσ).2
       let π := Function.Involutive.toPerm σ (fun i => (hd i).2)
-      exact ⟨π, mem_filter.mpr ⟨mem_univ _, (diagram_iff_cycleType π).mp hd⟩, rfl⟩
+      exact ⟨π, mem_filter.mpr ⟨mem_univ _, (isLinearChordDiagram_iff_cycleType π).mp hd⟩, rfl⟩
   have h : perms.card * (2 ^ n * n.factorial) = (2 * n).factorial := by
     simpa [perms, Multiset.toFinset_replicate, Multiset.mem_replicate, hn, mul_comm n 2] using
       card_of_cycleType_mul_eq (Fin (2 * n)) (Multiset.replicate n 2)

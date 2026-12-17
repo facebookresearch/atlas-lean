@@ -80,26 +80,6 @@ private abbrev DiagramMap (n : ℕ) := Fin (2 * n) → Fin (2 * n)
 private def diagrams (n : ℕ) : Finset (DiagramMap n) :=
   univ.filter (IsLinearChordDiagram n)
 
-private theorem diagram_iff_cycleType {n : ℕ} (π : Equiv.Perm (Fin (2 * n))) :
-    IsLinearChordDiagram n π ↔ π.cycleType = Multiset.replicate n 2 := by
-  have hsum := π.sum_cycleType
-  constructor
-  · intro h
-    have hs : π.support = univ := eq_univ_of_forall fun i => Equiv.Perm.mem_support.mpr (h i).1
-    have hpow : π ^ 2 = 1 := Equiv.ext fun i => (h i).2
-    have htype := Equiv.Perm.cycleType_of_pow_prime_eq_one hpow
-    rw [htype, hs] at hsum
-    simp at hsum
-    rwa [show π.cycleType.card = n by omega] at htype
-  · intro h
-    have hpow : π ^ 2 = 1 := Equiv.Perm.pow_prime_eq_one_iff.mpr fun c hc =>
-      Multiset.eq_of_mem_replicate (h ▸ hc)
-    have hs : π.support = univ := by
-      apply eq_univ_of_card
-      simp [← hsum, h, mul_comm]
-    intro i
-    exact ⟨Equiv.Perm.mem_support.mp (hs ▸ mem_univ i), DFunLike.congr_fun hpow i⟩
-
 private theorem card_diagrams (n : ℕ) : ((diagrams n).card : ℚ) = D n := by
   classical
   by_cases hn : n = 0
@@ -118,12 +98,13 @@ private theorem card_diagrams (n : ℕ) : ((diagrams n).card : ℚ) = D n := by
     have hcard : perms.card = (diagrams n).card := by
       apply card_nbij (fun π : Equiv.Perm (Fin (2 * n)) => (π : Fin (2 * n) → Fin (2 * n)))
       · intro π hπ
-        exact mem_filter.mpr ⟨mem_univ _, (diagram_iff_cycleType π).mpr (mem_filter.mp hπ).2⟩
+        exact mem_filter.mpr
+          ⟨mem_univ _, (isLinearChordDiagram_iff_cycleType π).mpr (mem_filter.mp hπ).2⟩
       · exact fun _ _ _ _ h => DFunLike.coe_injective h
       · intro σ hσ
         have hd := (mem_filter.mp hσ).2
         let π := Function.Involutive.toPerm σ (fun i => (hd i).2)
-        exact ⟨π, mem_filter.mpr ⟨mem_univ _, (diagram_iff_cycleType π).mp hd⟩, rfl⟩
+        exact ⟨π, mem_filter.mpr ⟨mem_univ _, (isLinearChordDiagram_iff_cycleType π).mp hd⟩, rfl⟩
     have h : perms.card * (2 ^ n * n.factorial) = (2 * n).factorial := by
       simpa [perms, Multiset.toFinset_replicate, Multiset.mem_replicate, hn, mul_comm n 2] using
         Equiv.Perm.card_of_cycleType_mul_eq (Fin (2 * n)) (Multiset.replicate n 2)
