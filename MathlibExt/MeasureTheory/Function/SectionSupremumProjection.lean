@@ -15,9 +15,11 @@ import MathlibExt.MeasureTheory.Measure.VitaliNonmeasurable
 /-!
 # Section suprema and measurable projections
 
-For a function on a product, the strict superlevel sets of its section supremum are the
-projections of the corresponding strict superlevel sets of the function. In the opposite
-direction, an indicator suffices to recover the projection of an arbitrary measurable set.
+For a real-valued function on $X\times Y$ with $Y$ nonempty and bounded-above vertical sections, the
+strict superlevel sets of its section supremum are the projections of the corresponding
+strict superlevel sets of the function (by `lt_ciSup_iff`).
+In the opposite direction, an indicator suffices to recover the projection of an arbitrary
+measurable set.
 -/
 
 public section

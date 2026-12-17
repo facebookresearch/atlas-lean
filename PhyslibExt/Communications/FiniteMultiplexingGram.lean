@@ -102,7 +102,7 @@ private theorem inner_eq_sum_star_mul {ι : Type} [Fintype ι]
   exact mul_comm _ _
 
 /-- The Gram matrix of the columns is `Uᴴ U` for the waveform matrix `U`. -/
-lemma gram_eq_conjTranspose_mul_waveformMatrix {ι κ : Type} [Fintype ι] [Fintype κ]
+lemma gram_eq_conjTranspose_mul_waveformMatrix {ι κ : Type} [Fintype ι]
     (u : κ → EuclideanSpace ℂ ι) :
     Matrix.gram ℂ u = (waveformMatrix u)ᴴ * waveformMatrix u := by
   ext i j

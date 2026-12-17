@@ -1157,8 +1157,7 @@ theorem cong_one_law (i : Fin d) : Cong 1 (F.toPowerSeries i) (inlX i + inrX i) 
     · subst h; simp [Finsupp.single_eq_single_iff]
     · simp [Finsupp.single_eq_single_iff, h, Ne.symm h]
 
-theorem subst_Edef {τ : Type*} (φ : Fin d → MvPowerSeries (Fin d) K) (_hφ : ∀ i,
-    constantCoeff (φ i) = 0)
+theorem subst_Edef {τ : Type*} (φ : Fin d → MvPowerSeries (Fin d) K)
     {a b : Fin d → MvPowerSeries τ K} (ha : ∀ j, constantCoeff (a j) = 0) (hb : ∀ j,
         constantCoeff (b j) = 0)
     (i : Fin d) :
@@ -1215,7 +1214,7 @@ theorem subst_swap_E (i : Fin d) :
   have hsw : (fun u => (X (Sum.swap u) : MvPowerSeries (Fin d ⊕
       Fin d) K)) = Sum.elim inrX inlX := by
     funext u; rcases u with j | j <;> rfl
-  rw [hsw, subst_Edef F s.φ s.const constantCoeff_inrX constantCoeff_inlX, Edef]
+  rw [hsw, subst_Edef F s.φ constantCoeff_inrX constantCoeff_inlX, Edef]
   have hcomm : (fun j => subst (Sum.elim inrX inlX) (F.toPowerSeries j)) = F.toPowerSeries := by
     funext j; exact MvFormalGroup.IsComm.comm (F := F) j
   rw [hcomm]
@@ -1274,9 +1273,9 @@ theorem cocycle_E (i : Fin d) :
           F) bY bZ)) (Edef F s.φ i) := by
   have hFXY := constantCoeff_FF (F := F) cbX cbY
   have hFYZ := constantCoeff_FF (F := F) cbY cbZ
-  rw [subst_Edef F s.φ s.const cbX cbY, subst_Edef F s.φ s.const hFXY cbZ,
-      subst_Edef F s.φ s.const cbY cbZ,
-    subst_Edef F s.φ s.const cbX hFYZ]
+  rw [subst_Edef F s.φ cbX cbY, subst_Edef F s.φ hFXY cbZ,
+      subst_Edef F s.φ cbY cbZ,
+    subst_Edef F s.φ cbX hFYZ]
   have hassoc : (fun j => subst (Sum.elim (FF (F := F) bX bY) bZ) (F.toPowerSeries j)) =
       fun j => subst (Sum.elim bX (FF (F := F) bY bZ)) (F.toPowerSeries j) := by
     funext j

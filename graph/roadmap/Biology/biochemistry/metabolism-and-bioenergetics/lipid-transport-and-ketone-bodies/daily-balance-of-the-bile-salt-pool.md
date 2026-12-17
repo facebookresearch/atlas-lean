@@ -1,6 +1,6 @@
 # Daily balance of the bile salt pool
 
-Bile salts cycle between the liver and the intestine several times a day, and a small fraction is lost in the feces on each pass. The pool stays the same size from day to day exactly when the liver makes as much new bile salt as is lost, so the fraction lost per pass equals daily synthesis divided by daily secretion.
+The model assigns a positive daily recycling frequency to the bile salt pool and a fecal loss fraction strictly between zero and one to each pass. The end-of-day pool equals the start-of-day pool exactly when daily synthesis equals daily fecal loss. In that case, the fraction lost per pass equals daily synthesis divided by daily secretion.
 
 **Setting.** A bookkeeping model over one day. The quantities $P,N,f,S$ are real numbers, with $N$ interpreted as a real-valued daily recycling frequency. The body holds a bile salt pool of $P>0$ grams, which the liver secretes into the intestine $N>0$ times a day. Each pass secretes the start-of-day pool $P$, so the daily secretion is $D=NP$. Of each amount secreted, a fraction $f$ with $0<f<1$ is lost in the feces and the rest, $1-f$, is reabsorbed and returned to the liver (the enterohepatic circulation). The liver makes $S\ge0$ grams of new bile salt a day from cholesterol. Any other gain or loss is outside the model. The end-of-day pool is $P_{\mathrm{end}}=P+S-L$, where $L=fD$ is the daily fecal loss.
 

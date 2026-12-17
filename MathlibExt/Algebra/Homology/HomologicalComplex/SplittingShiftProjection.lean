@@ -46,18 +46,9 @@ a).hom=dNext(i+a)s.hom.
 -/
 lemma cochainShift_dNext (s : Splitting K) (a i : ℤ) :
     dNext i (s.cochainShift a).hom = dNext (i + a) s.hom := by
-  have hnext (p : ℤ) : (ComplexShape.up ℤ).next p = p + 1 :=
-    (ComplexShape.up ℤ).next_eq' (by rfl)
-  have ht : (ComplexShape.up ℤ).next i + a = (ComplexShape.up ℤ).next (i + a) := by
-    rw [hnext, hnext]
-    omega
-  change (a.negOnePow • K.d (i + a) ((ComplexShape.up ℤ).next i + a)) ≫
-      (a.negOnePow • s.hom ((ComplexShape.up ℤ).next i + a) (i + a)) =
-    K.d (i + a) ((ComplexShape.up ℤ).next (i + a)) ≫
-      s.hom ((ComplexShape.up ℤ).next (i + a)) (i + a)
-  rw [ht]
-  simp only [Linear.units_smul_comp, Linear.comp_units_smul, smul_smul,
-    Int.units_mul_self, one_smul]
+  rw [dNext_eq _ (show (ComplexShape.up ℤ).Rel i (i + 1) by simp),
+    dNext_eq _ (show (ComplexShape.up ℤ).Rel (i + a) (i + 1 + a) by simp; omega)]
+  simp [smul_smul]
 
 /--
 Let K be an integer cochain complex in a preadditive category C, s a splitting and a,i∈ℤ. The
@@ -67,18 +58,9 @@ a).hom=prevD(i+a)s.hom.
 -/
 lemma cochainShift_prevD (s : Splitting K) (a i : ℤ) :
     prevD i (s.cochainShift a).hom = prevD (i + a) s.hom := by
-  have hprev (p : ℤ) : (ComplexShape.up ℤ).prev p = p - 1 :=
-    (ComplexShape.up ℤ).prev_eq' (by change (p - 1) + 1 = p; omega)
-  have ht : (ComplexShape.up ℤ).prev i + a = (ComplexShape.up ℤ).prev (i + a) := by
-    rw [hprev, hprev]
-    omega
-  change (a.negOnePow • s.hom (i + a) ((ComplexShape.up ℤ).prev i + a)) ≫
-      (a.negOnePow • K.d ((ComplexShape.up ℤ).prev i + a) (i + a)) =
-    s.hom (i + a) ((ComplexShape.up ℤ).prev (i + a)) ≫
-      K.d ((ComplexShape.up ℤ).prev (i + a)) (i + a)
-  rw [ht]
-  simp only [Linear.units_smul_comp, Linear.comp_units_smul, smul_smul,
-    Int.units_mul_self, one_smul]
+  rw [prevD_eq _ (show (ComplexShape.up ℤ).Rel (i - 1) i by simp),
+    prevD_eq _ (show (ComplexShape.up ℤ).Rel (i - 1 + a) (i + a) by simp; omega)]
+  simp [smul_smul]
 
 /--
 Let K be an integer cochain complex in a preadditive category C, s a splitting and a,i∈ℤ. The
@@ -143,19 +125,9 @@ original projector at i−a.
 -/
 lemma chainShift_dNext (s : Splitting K) (a i : ℤ) :
     dNext i (s.chainShift a).hom = dNext (-(-i + a)) s.hom := by
-  have hnext (p : ℤ) : (ComplexShape.down ℤ).next p = p - 1 :=
-    (ComplexShape.down ℤ).next_eq' (by change (p - 1) + 1 = p; omega)
-  have ht : -(-((ComplexShape.down ℤ).next i) + a) =
-      (ComplexShape.down ℤ).next (-(-i + a)) := by
-    rw [hnext, hnext]
-    omega
-  change (a.negOnePow • K.d (-(-i + a)) (-(-((ComplexShape.down ℤ).next i) + a))) ≫
-      (a.negOnePow • s.hom (-(-((ComplexShape.down ℤ).next i) + a)) (-(-i + a))) =
-    K.d (-(-i + a)) ((ComplexShape.down ℤ).next (-(-i + a))) ≫
-      s.hom ((ComplexShape.down ℤ).next (-(-i + a))) (-(-i + a))
-  rw [ht]
-  simp only [Linear.units_smul_comp, Linear.comp_units_smul, smul_smul,
-    Int.units_mul_self, one_smul]
+  rw [dNext_eq _ (show (ComplexShape.down ℤ).Rel i (i - 1) by simp),
+    dNext_eq _ (show (ComplexShape.down ℤ).Rel (-(-i + a)) (-(-(i - 1) + a)) by simp; omega)]
+  simp [smul_smul]
 
 /--
 Let K be an integer chain complex in a preadditive category C, s a splitting and a,i∈ℤ. The
@@ -165,19 +137,9 @@ translated degree i−a and no residual sign.
 -/
 lemma chainShift_prevD (s : Splitting K) (a i : ℤ) :
     prevD i (s.chainShift a).hom = prevD (-(-i + a)) s.hom := by
-  have hprev (p : ℤ) : (ComplexShape.down ℤ).prev p = p + 1 :=
-    (ComplexShape.down ℤ).prev_eq' (by rfl)
-  have ht : -(-((ComplexShape.down ℤ).prev i) + a) =
-      (ComplexShape.down ℤ).prev (-(-i + a)) := by
-    rw [hprev, hprev]
-    omega
-  change (a.negOnePow • s.hom (-(-i + a)) (-(-((ComplexShape.down ℤ).prev i) + a))) ≫
-      (a.negOnePow • K.d (-(-((ComplexShape.down ℤ).prev i) + a)) (-(-i + a))) =
-    s.hom (-(-i + a)) ((ComplexShape.down ℤ).prev (-(-i + a))) ≫
-      K.d ((ComplexShape.down ℤ).prev (-(-i + a))) (-(-i + a))
-  rw [ht]
-  simp only [Linear.units_smul_comp, Linear.comp_units_smul, smul_smul,
-    Int.units_mul_self, one_smul]
+  rw [prevD_eq _ (show (ComplexShape.down ℤ).Rel (i + 1) i by simp),
+    prevD_eq _ (show (ComplexShape.down ℤ).Rel (-(-(i + 1) + a)) (-(-i + a)) by simp; omega)]
+  simp [smul_smul]
 
 /--
 Let K be an integer chain complex in a preadditive category C, s a splitting and a,i∈ℤ. The
