@@ -3,6 +3,15 @@
 Unification and admissibility of inference rules for modal and hybrid logics, and the logics for which both problems are undecidable.
 
 - [Normal modal logics with the universal modality](normal-modal-logics-with-the-universal-modality.md)
+- [Modal Language](modal-language.md)
+- [Substitute Basic](substitute-basic.md)
+- [Basic Language](basic-language.md)
+- [Substitution Closed](substitution-closed.md)
+- [Is Unifier](is-unifier.md)
+- [Unifiable](unifiable.md)
+- [Biconditional](biconditional.md)
+- [Equivalent](equivalent.md)
+- [Concept Unifiable](concept-unifiable.md)
 - [Unification problem for a modal logic](unification-problem-for-a-modal-logic.md)
 - [Admissibility problem for inference rules](admissibility-problem-for-inference-rules.md)
 - [Hybrid logics with two boxes and nominals](hybrid-logics-with-two-boxes-and-nominals.md)
