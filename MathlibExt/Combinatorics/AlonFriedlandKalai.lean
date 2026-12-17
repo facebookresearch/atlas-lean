@@ -21,9 +21,9 @@ public import Mathlib.Data.Sym.Sym2
 /-!
 # The Alon–Friedland–Kalai conjecture is false for `k = 6`
 
-Alon, Friedland and Kalai (1984, Conjecture 3.7) conjectured that for each positive
-integer `k`, every loopless multigraph with `n ≥ 3` vertices and more than
-`(k - 1) * n` edges has a nonempty subgraph in which every degree is divisible by `k`.
+In 1984 Alon, Friedland and Kalai (Conjecture 3.7) proposed that if `k ≥ 1` and a loopless
+multigraph has `n ≥ 3` vertices and more than `(k - 1) * n` edges, then some nonempty set of its
+edges meets every vertex in a number of edges divisible by `k`.
 Bo Ning (arXiv:2612.06621v1, Theorem 3(i)) shows that it fails for `k = 6`. His
 counterexample at `t = 6` has `265` vertices and `1326 = 5 * 265 + 1` edges. It uses a 76-term
 zero-sumfree sequence in `(ℤ/6)^15` obtained from the construction of Gao, Geroldinger, Wang
@@ -230,13 +230,16 @@ lemma nmask_sound (t : ℕ → ℕ) (x : ℕ → Bool) (k : ℕ) (hne : ∃ j < 
 
 /-! ### The sequence and its checked facts -/
 
-/-- Ning’s 76-term zero-sumfree sequence `S′` in `(ℤ/6)^15`. The list consists of three blocks
-of 19 terms on four coordinates each, four terms each on coordinates `12` and `13`, and eleven
-terms with coordinate `14` equal to one.
+/-- **Ning's 76-term sequence $S'$ in $(\mathbb{Z}/6\mathbb{Z})^{15}$.** The 76 terms of $S'$,
+each given by its 15 coordinates in $\{0, \dots, 5\}$, numbered from $0$: three blocks of 19
+terms, each supported on four coordinates, then four terms on coordinate 12, four on
+coordinate 13, and eleven terms whose coordinate 14 equals 1.
 
-Source: B. Ning, arXiv:2612.06621v1, §4. The sequence is the image under `u ↦ u + f₁ + f₂ + f₃`
-of the exponent-six specialization of the construction of W. Gao, A. Geroldinger, G. Wang and
-X. Zeng, arXiv:2611.24775v3, Lemma 3.1 and proof of Theorem 1.1. -/
+Source: B. Ning, *Counterexamples to the Alon–Friedland–Kalai conjecture*, arXiv:2612.06621v1
+(unrefereed preprint), §4, p. 5, where $S'$ comes from the exponent-six case of the construction of
+W. Gao, A. Geroldinger, G. Wang and X. Zeng, *A disproof of the van Emde Boas–Kruyswijk conjecture
+on the Davenport constant*, arXiv:2611.24775v3 (unrefereed preprint), Lemma 3.1 and the proof of
+Theorem 1.1. -/
 def Sp : List (List ℕ) :=
   [[1, 1, 1, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
   [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -538,8 +541,13 @@ lemma pc6 (p : ℕ) (hp : p ≤ 11) (h : p % 6 = 0) : p = 0 ∨ p = 6 := by omeg
 /- A sum of at most four unit terms that cancels a zero residue is itself zero. -/
 lemma zero_of (S V : ℕ) (hS : S ≤ 4) (hV : V = 0) (h : (S + V) % 6 = 0) : S = 0 := by omega
 
-/-- The sequence `Sp` is zero-sumfree: a selection whose coordinate sums are all divisible by
-`6` selects nothing. -/
+/-- **Ning's sequence $S'$ is zero-sumfree.** Let $s_0, \dots, s_{75}$ be the terms of Ning's
+sequence $S'$, with coordinates in $\{0, \dots, 5\}$. If $J \subseteq \{0, \dots, 75\}$ is such
+that for each of the 15 coordinates the sum over $j \in J$ of that coordinate of $s_j$ is
+divisible by $6$, then $J$ is empty.
+
+Source: B. Ning, *Counterexamples to the Alon–Friedland–Kalai conjecture*, arXiv:2612.06621v1
+(unrefereed preprint), §4, p. 5. -/
 theorem zsf (x : ℕ → Bool)
     (h : ∀ i < 15, (∑ j ∈ Finset.range 76, fx x i j) % 6 = 0) : ∀ j < 76, x j = false := by
   have hs : ∀ i < 15, (∑ b ∈ Finset.range 3, ∑ k ∈ Finset.range 19, fx x i (19 * b + k) +
@@ -1153,7 +1161,14 @@ lemma deg_T_eq (selb : Fin 6 → Fin 76 → Bool) (T : Finset Edge)
     rfl
   · simp [hs]
 
-/-- No nonempty edge set has all degrees divisible by 6. -/
+/-- **Ning's 265-vertex multigraph has no nonempty $6$-divisible edge set.** In the loopless
+multigraph on the vertices $0, \dots, 264$ with 1326 edges that realizes six copies of $S'$,
+one gadget per term in each copy, with all six copies sharing one vertex, so that every nonempty set of edges has a vertex at which
+the number of its edges is not divisible by $6$.
+
+Source: B. Ning, *Counterexamples to the Alon–Friedland–Kalai conjecture*, arXiv:2612.06621v1
+(unrefereed preprint), Theorem 3(i) at $t = 6$, pp. 2–3, with the construction in its proof,
+p. 6. -/
 theorem no_divisible (T : Finset Edge) (hT : T.Nonempty) :
     ∃ v : Fin 265, ¬ 6 ∣ (T.filter (fun e => v ∈ ends e)).card := by
   by_contra hcon
@@ -1260,37 +1275,44 @@ theorem no_divisible (T : Finset Edge) (hT : T.Nonempty) :
 
 /-! ### The conjecture and its refutation -/
 
-/-- A loopless multigraph with vertex type `V` and edge type `E`. Each edge has an unordered
-pair of distinct endpoints. Parallel edges are allowed. -/
+/-- **Loopless multigraph.** A loopless multigraph $G$ with vertex set $V$ and edge set $E$.
+Each edge has an unordered pair of distinct endpoints, and parallel edges are allowed. -/
 structure LGraph (V E : Type) where
   /-- The unordered pair of endpoints of each edge. -/
   ends : E → Sym2 V
   loopless : ∀ e, ¬ (ends e).IsDiag
 
-/-- `G` has a nonempty finite set of edges in which every vertex has degree divisible by `k`. -/
+/-- **Nontrivial $k$-divisible subgraph.** A loopless multigraph $G$ has a nontrivial
+$k$-divisible subgraph if some nonempty finite set $T$ of its edges meets every vertex in a
+number of edges divisible by $k$.
+
+Source: B. Ning, *Counterexamples to the Alon–Friedland–Kalai conjecture*, arXiv:2612.06621v1
+(unrefereed preprint), p. 2, the definitions of $k$-divisible and nontrivial. -/
 def LGraph.HasDivisibleSubgraph {V E : Type} [DecidableEq V] (k : ℕ) (G : LGraph V E) : Prop :=
   ∃ T : Finset E, T.Nonempty ∧ ∀ v : V, k ∣ (T.filter (fun e => v ∈ G.ends e)).card
 
-/-- For a natural number `k`, `AFKConjecture k` is the statement that every finite loopless
-multigraph with `n ≥ 3` vertices and more than `(k - 1) * n` edges has a nonempty set of edges
-in which every vertex has degree divisible by `k`. The subtraction is in the natural numbers.
+/-- **The Alon–Friedland–Kalai conjecture for $k$.** For a natural number $k$, every finite
+loopless multigraph with $n \ge 3$ vertices and more than $(k - 1)n$ edges has a nonempty set of
+edges in which every vertex has degree divisible by $k$. The subtraction is in the natural numbers.
 
 Source: N. Alon, S. Friedland and G. Kalai, *Regular subgraphs of almost regular graphs*,
-J. Combin. Theory Ser. B 37 (1984), 79–91, Conjecture 3.7, p. 85, for positive `k`, as stated
-in B. Ning, arXiv:2612.06621v1, Conjecture 1, p. 2. -/
+J. Combin. Theory Ser. B 37 (1984), 79–91, Conjecture 3.7, p. 85, for positive $k$, as stated in
+B. Ning, *Counterexamples to the Alon–Friedland–Kalai conjecture*, arXiv:2612.06621v1
+(unrefereed preprint), Conjecture 1, p. 2. -/
 def AFKConjecture (k : ℕ) : Prop :=
   ∀ (V E : Type) [Fintype V] [DecidableEq V] [Fintype E] (G : LGraph V E),
     3 ≤ Fintype.card V → (k - 1) * Fintype.card V < Fintype.card E →
       G.HasDivisibleSubgraph k
 
-/-- The Alon–Friedland–Kalai conjecture fails for `k = 6`. The witness is a loopless multigraph
-with `265` vertices and `1326 = 5 * 265 + 1` edges in which no nonempty set of edges gives
-every vertex a degree divisible by `6`.
+/-- The Alon–Friedland–Kalai conjecture fails for $k = 6$. The witness is a loopless multigraph
+with $265$ vertices and $1326 = 5 \cdot 265 + 1$ edges in which no nonempty set of edges gives
+every vertex a degree divisible by $6$.
 
 Source: B. Ning, *Counterexamples to the Alon–Friedland–Kalai conjecture*, arXiv:2612.06621v1
-(unrefereed preprint), Theorem 3(i) at `t = 6` (pp. 2–3, proof in §4), using a sequence obtained
-from the construction of W. Gao, A. Geroldinger, G. Wang and X. Zeng, arXiv:2611.24775v3
-(unrefereed preprint). -/
+(unrefereed preprint), Theorem 3(i) at $t = 6$, pp. 2–3, with the construction in its proof,
+p. 6. The sequence comes from W. Gao, A. Geroldinger, G. Wang and X. Zeng, *A disproof of the
+van Emde Boas–Kruyswijk conjecture on the Davenport constant*, arXiv:2611.24775v3 (unrefereed
+preprint), Lemma 3.1 and the proof of Theorem 1.1. -/
 theorem not_afk_six : ¬ AFKConjecture 6 := by
   intro h
   obtain ⟨T, hT, hdiv⟩ := h (Fin 265) Edge ⟨ends, ends_loopless⟩ (by simp)
