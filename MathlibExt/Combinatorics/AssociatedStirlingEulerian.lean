@@ -13,10 +13,10 @@ public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Finset.Card
 public import MathlibExt.Combinatorics.Enumerative.Stirling
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.GroupTheory.Perm.ViaEmbedding
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Finset.Sort
-import Mathlib.GroupTheory.Perm.ViaEmbedding
 
 /-!
 # Associated Stirling–Eulerian numbers
@@ -184,12 +184,15 @@ section
 open Equiv Equiv.Perm
 
 -- Working with the orbit rather than the support also accounts for fixed points.
-private noncomputable def orbitFinset {α : Type*} [Fintype α] (p : Perm α) (x : α) :
+/-- The orbit of `x` under a permutation `p` of a finite type, as a finset: the points `y` with
+`p.SameCycle x y`. Unlike the support of a cycle, it also covers fixed points. -/
+noncomputable def orbitFinset {α : Type*} [Fintype α] (p : Perm α) (x : α) :
     Finset α := by
   classical
   exact Finset.univ.filter (p.SameCycle x)
 
-private theorem mem_orbitFinset {α : Type*} [Fintype α] {p : Perm α} {x y : α} :
+/-- A point `y` lies in `orbitFinset p x` exactly when `p.SameCycle x y`. -/
+theorem mem_orbitFinset {α : Type*} [Fintype α] {p : Perm α} {x y : α} :
     y ∈ orbitFinset p x ↔ p.SameCycle x y := by
   classical
   simp [orbitFinset]
@@ -337,7 +340,9 @@ section
 
 open Equiv Equiv.Perm
 
-private theorem orbitFinset_map {α β : Type*} [Fintype α] [Fintype β]
+/-- If an embedding `e` intertwines permutations `p` and `q`, that is `e (p x) = q (e x)` for all
+`x`, then `e` maps the orbit of `x` under `p` onto the orbit of `e x` under `q`. -/
+theorem orbitFinset_map {α β : Type*} [Fintype α] [Fintype β]
     (e : α ↪ β) (p : Perm α) (q : Perm β) (he : ∀ x, e (p x) = q (e x)) (x : α) :
     (orbitFinset p x).map e = orbitFinset q (e x) := by
   have hpow (k : ℕ) (y : α) : e ((p ^ k) y) = (q ^ k) (e y) := by
@@ -401,7 +406,9 @@ private theorem castSucc_mem_markedBlock {n : ℕ} (t : Finset (Fin n)) (x : Fin
 private theorem last_mem_markedBlock {n : ℕ} (t : Finset (Fin n)) :
     Fin.last n ∈ markedBlock t := Finset.mem_insert_self _ _
 
-private noncomputable def blockLabel {n : ℕ} (p : Perm (Fin (n + 1))) : Finset (Fin n) := by
+/-- For a permutation `p` of `Fin (n + 1)`, the points `x : Fin n` such that `x.castSucc` lies in
+the cycle of `p` through the last point `Fin.last n`. -/
+noncomputable def blockLabel {n : ℕ} (p : Perm (Fin (n + 1))) : Finset (Fin n) := by
   classical
   exact Finset.univ.filter fun x => p.SameCycle (Fin.last n) x.castSucc
 
@@ -420,12 +427,17 @@ private theorem markedBlock_injective {n : ℕ} :
   rw [← castSucc_mem_markedBlock, h, castSucc_mem_markedBlock]
 
 -- Increasing relabeling preserves comparisons, and each block acts trivially on the other.
-private noncomputable def spliceBlocks {N a b : ℕ} (s : Finset (Fin N))
+/-- **Splicing two permutations.** For a finset `s` of `Fin N` with `a` elements whose complement
+has `b` elements, the permutation of `Fin N` that acts as `p` on `s` and as `q` on the
+complement, each transported along the increasing enumeration of its block. -/
+noncomputable def spliceBlocks {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Perm (Fin a)) (q : Perm (Fin b)) : Perm (Fin N) :=
   p.viaEmbedding (s.orderEmbOfFin ha).toEmbedding *
     q.viaEmbedding (sᶜ.orderEmbOfFin hb).toEmbedding
 
-private theorem spliceBlocks_left {N a b : ℕ} (s : Finset (Fin N))
+/-- `spliceBlocks s ha hb p q` sends the `x`-th element of `s`, in increasing order, to the
+`p x`-th element of `s`. -/
+theorem spliceBlocks_left {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Perm (Fin a)) (q : Perm (Fin b)) (x : Fin a) :
     spliceBlocks s ha hb p q (s.orderEmbOfFin ha x) = s.orderEmbOfFin ha (p x) := by
   have hx : s.orderEmbOfFin ha x ∉ Set.range (sᶜ.orderEmbOfFin hb).toEmbedding := by
@@ -434,7 +446,9 @@ private theorem spliceBlocks_left {N a b : ℕ} (s : Finset (Fin N))
   rw [spliceBlocks, mul_apply, viaEmbedding_apply_of_notMem _ _ _ hx]
   exact viaEmbedding_apply _ _ _
 
-private theorem spliceBlocks_right {N a b : ℕ} (s : Finset (Fin N))
+/-- `spliceBlocks s ha hb p q` sends the `x`-th element of the complement of `s`, in increasing
+order, to its `q x`-th element. -/
+theorem spliceBlocks_right {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Perm (Fin a)) (q : Perm (Fin b)) (x : Fin b) :
     spliceBlocks s ha hb p q (sᶜ.orderEmbOfFin hb x) = sᶜ.orderEmbOfFin hb (q x) := by
   have hx : sᶜ.orderEmbOfFin hb (q x) ∉ Set.range (s.orderEmbOfFin ha).toEmbedding := by
@@ -446,7 +460,9 @@ private theorem spliceBlocks_right {N a b : ℕ} (s : Finset (Fin N))
     sᶜ.orderEmbOfFin hb (q x) from he]
   exact viaEmbedding_apply_of_notMem _ _ _ hx
 
-private theorem spliceBlocks_excedances {N a b : ℕ} (s : Finset (Fin N))
+/-- The number of excedances of `spliceBlocks s ha hb p q` is the number of excedances of `p`
+plus the number of excedances of `q`: the increasing enumerations preserve comparisons. -/
+theorem spliceBlocks_excedances {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Perm (Fin a)) (q : Perm (Fin b)) :
     excedanceCount N (spliceBlocks s ha hb p q) = excedanceCount a p + excedanceCount b q := by
   classical
@@ -484,19 +500,25 @@ private theorem spliceBlocks_excedances {N a b : ℕ} (s : Finset (Fin N))
   rw [Finset.card_union_of_disjoint hd]
   simp [ep, eq]
 
-private theorem spliceBlocks_orbit_left {N a b : ℕ} (s : Finset (Fin N))
+/-- The orbit of the `x`-th element of `s` under `spliceBlocks s ha hb p q` is the image of the
+orbit of `x` under `p` along the increasing enumeration of `s`. -/
+theorem spliceBlocks_orbit_left {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Perm (Fin a)) (q : Perm (Fin b)) (x : Fin a) :
     (orbitFinset p x).map (s.orderEmbOfFin ha).toEmbedding =
       orbitFinset (spliceBlocks s ha hb p q) (s.orderEmbOfFin ha x) :=
   orbitFinset_map _ p _ (fun y => (spliceBlocks_left s ha hb p q y).symm) x
 
-private theorem spliceBlocks_orbit_right {N a b : ℕ} (s : Finset (Fin N))
+/-- The orbit of the `x`-th element of the complement of `s` under `spliceBlocks s ha hb p q` is
+the image of the orbit of `x` under `q` along the increasing enumeration of the complement. -/
+theorem spliceBlocks_orbit_right {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Perm (Fin a)) (q : Perm (Fin b)) (x : Fin b) :
     (orbitFinset q x).map (sᶜ.orderEmbOfFin hb).toEmbedding =
       orbitFinset (spliceBlocks s ha hb p q) (sᶜ.orderEmbOfFin hb x) :=
   orbitFinset_map _ q _ (fun y => (spliceBlocks_right s ha hb p q y).symm) x
 
-private theorem spliceBlocks_orbit_eq_iff {N a b : ℕ} (s : Finset (Fin N))
+/-- For `x ∈ s`, the orbit of `x` under `spliceBlocks s ha hb p q` is all of `s` exactly when `p`
+has a single cycle, that is `p.SameCycle y z` for all `y` and `z`. -/
+theorem spliceBlocks_orbit_eq_iff {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (p : Perm (Fin a)) (q : Perm (Fin b))
     {x : Fin N} (hx : x ∈ s) :
     orbitFinset (spliceBlocks s ha hb p q) x = s ↔ ∀ y z, p.SameCycle y z := by
@@ -545,18 +567,25 @@ private theorem circular_associated {a r : ℕ} (ha : r < a) (p : Perm (Fin a))
     Finset.eq_univ_of_forall fun y => mem_orbitFinset.mpr (hp x y)
   simpa [h] using ha
 
-private noncomputable def restrictBlock {N a : ℕ} (s : Finset (Fin N)) (ha : s.card = a)
+/-- For a permutation `σ` of `Fin N` that maps a finset `s` with `a` elements onto itself, its
+restriction to `s`, transported to a permutation of `Fin a` along the increasing enumeration
+of `s`. -/
+noncomputable def restrictBlock {N a : ℕ} (s : Finset (Fin N)) (ha : s.card = a)
     (σ : Perm (Fin N)) (hσ : ∀ x, σ x ∈ s ↔ x ∈ s) : Perm (Fin a) :=
   (s.orderIsoOfFin ha).symm.toEquiv.permCongr (σ.subtypePerm hσ)
 
-private theorem restrictBlock_apply {N a : ℕ} (s : Finset (Fin N)) (ha : s.card = a)
+/-- The `restrictBlock s ha σ hσ x`-th element of `s` is the image under `σ` of the `x`-th
+element of `s`. -/
+theorem restrictBlock_apply {N a : ℕ} (s : Finset (Fin N)) (ha : s.card = a)
     (σ : Perm (Fin N)) (hσ : ∀ x, σ x ∈ s ↔ x ∈ s) (x : Fin a) :
     s.orderEmbOfFin ha (restrictBlock s ha σ hσ x) = σ (s.orderEmbOfFin ha x) := by
   change (↑((s.orderIsoOfFin ha) ((s.orderIsoOfFin ha).symm
     ((σ.subtypePerm hσ) ((s.orderIsoOfFin ha) x)))) : Fin N) = _
   simp
 
-private theorem spliceBlocks_injective {N a b : ℕ} (s : Finset (Fin N))
+/-- For fixed `s`, distinct pairs of permutations `(p, q)` give distinct spliced permutations
+`spliceBlocks s ha hb p q`. -/
+theorem spliceBlocks_injective {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) :
     Function.Injective fun pq : Perm (Fin a) × Perm (Fin b) => spliceBlocks s ha hb pq.1 pq.2 := by
   rintro ⟨p, q⟩ ⟨p', q'⟩ h
@@ -571,7 +600,9 @@ private theorem spliceBlocks_injective {N a b : ℕ} (s : Finset (Fin N))
     apply (sᶜ.orderEmbOfFin hb).injective
     rw [← spliceBlocks_right s ha hb p q, ← spliceBlocks_right s ha hb p' q', h]
 
-private theorem spliceBlocks_restrictBlock {N a b : ℕ} (s : Finset (Fin N))
+/-- A permutation `σ` of `Fin N` that maps `s` onto itself is the splice of its restrictions to
+`s` and to the complement of `s`. -/
+theorem spliceBlocks_restrictBlock {N a b : ℕ} (s : Finset (Fin N))
     (ha : s.card = a) (hb : sᶜ.card = b) (σ : Perm (Fin N))
     (hσ : ∀ x, σ x ∈ s ↔ x ∈ s) :
     spliceBlocks s ha hb (restrictBlock s ha σ hσ)
