@@ -34,6 +34,8 @@ Mistake and regret bounds for sequential prediction: perceptron, weighted majori
 - [Lower bound for online convex optimization](lower-bound-for-online-convex-optimization/README.md)
 - [Fast Swap Regret and Correlated Equilibria](fast-swap-regret-and-correlated-equilibria/README.md)
 - [Smoothed and Multiclass Online Learning](smoothed-and-multiclass-online-learning/README.md)
+- [Shattering a finite set](finite-set-shattering.md)
+- [VC dimension of a binary classifier class](vc-dimension.md)
 
 ## Related topics
 
