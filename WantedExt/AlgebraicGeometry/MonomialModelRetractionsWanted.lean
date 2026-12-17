@@ -27,12 +27,6 @@ open _root_.AlgebraicGeometry
 open MathlibExt.AlgebraicGeometry.LogPairs
 open MathlibExt.AlgebraicGeometry.CenteredValuationSections
 
-/-- Geometric realization of the supported-monomial formula in the actual function field. -/
-def_wanted monomialRetraction
-    {k : Type} [Field k] {n : ℕ} (V : NormalVariety k n) (x : V.X.left)
-    (C : CompletionChart V x) (w : Fin C.dimension → ℝ) (hw : ∀ i, 0 < w i) :
-    MonomialRetraction C w
-
 /-- The chart supremum computes the log discrepancy of a divisorial valuation: let $k$ be an
 algebraically closed field of characteristic zero, $P$ a log pair over $k$ whose proper birational
 models all admit the comparison data (`HasModelCalculus P`), $v$ a real valuation of the function
