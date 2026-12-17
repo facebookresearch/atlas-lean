@@ -12,14 +12,17 @@ For any set $S$, $\operatorname{Int}(\mathbb Z^S)$ with generators the coordinat
 
 ## Proof depends on
 
+
 - [Vandermonde’s identity for commuting binomial arguments](vandermonde-for-commuting-elements.md), the addition law for the binomial operations in the reduction to binomial polynomials.
 - [Integer-valued rational polynomials in a set of variables](integer-valued-polynomials-on-integer-tuples.md)
 - [Binomial polynomials form an integral basis in one variable](binomial-polynomial-basis.md)
 - [Unital homomorphisms preserve binomial coefficients](homomorphisms-preserve-binomial-operations.md)
+- [Products of coordinate binomial polynomials form an integral basis](coordinate-binomial-product-basis.md)
+- [Two nested binomial coefficients reduce to a single binomial sum](iterated-binomial-coefficient-expansion.md)
 
 ## Expansion
 
-The construction uses products of the one-variable binomial polynomials in finitely many coordinates and reduction of nested binomial operations to that form (Xantcha, Theorem 3 and §3, pp. 9–10).
+The coordinate product basis gives the unique finite integral expansion of each integer-valued polynomial, and the iterated-binomial identity reduces two nested operations of positive index on a single argument. The remaining step in Xantcha's term construction is to reduce an arbitrary finite expression in the generators, formed with ring operations and binomial operations, to that product basis. This requires combining Vandermonde's identity for sums with the reductions for negation, binomial coefficients of products, and products of binomial factors in the same coordinate, including the zero-index cases (Xantcha, *Polynomiality*, Chapter 1, Definition 1 and the proof of Theorem 7).
 
 ## Sources
 
