@@ -8,6 +8,7 @@ Simons's identity and stability of minimal hypercones up to dimension $7$, the a
 - [Liokumovich–Marques–Neves Weyl law for the volume spectrum](liokumovich-marques-neves-weyl-law.md)
 - [Yau's conjecture, generic density, and Song's theorem on infinitely many minimal hypersurfaces](yau-conjecture-and-song-theorem.md)
 - [Alexandrov rigidity and Kapouleas constant-mean-curvature gluing constructions](cmc-gluing-constructions.md)
+- [Local holomorphicity of the Hopf coefficient](hopf-coefficient-holomorphicity.md)
 
 ## Sources
 
