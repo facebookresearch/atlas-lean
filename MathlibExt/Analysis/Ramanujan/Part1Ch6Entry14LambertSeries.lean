@@ -42,6 +42,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.NumberTheory.ZetaValues
 import Mathlib.Tactic
 import MathlibExt.Analysis.Calculus.EulerMaclaurinFormula
+import MathlibExt.Analysis.Ramanujan.PeriodicBernoulli
 import MathlibExt.Analysis.SpecialFunctions.ExpSubOneMittagLeffler
 import Mathlib.Analysis.PSeries
 
@@ -89,7 +90,8 @@ namespace Entry10Centralbinomialfull
 
 open scoped Nat Real BigOperators Interval Polynomial ContDiff
 open Asymptotics Filter Finset Complex Topology MeasureTheory
-open MetaMathlibExt (bernoulliKernel)
+open MetaMathlibExt (bernoulliKernel tsum_one_div_succ_pow_two_mul)
+open MathlibExt.Analysis.Ramanujan.PeriodicBernoulli (eulerMaclaurin_bernoulliKernel)
 
 noncomputable section
 
@@ -474,18 +476,6 @@ private lemma ch6Entry14_dterm_odd_zero (m k : ℕ) (hk : 1 ≤ k) :
           ch6Entry14_aterm m ^ (2 * k) : ℝ) : ℂ)).re := hr
     _ = _ := Complex.ofReal_re _
 
-private lemma ch6Entry14_tsum_one_div_succ_pow (k : ℕ) (hk : 1 ≤ k) :
-    (∑' m : ℕ, 1 / (((m + 1 : ℕ) : ℝ) ^ (2 * k))) =
-      (-1 : ℝ) ^ (k + 1) * 2 ^ (2 * k - 1) * Real.pi ^ (2 * k) *
-        (bernoulli (2 * k) : ℝ) / ((2 * k).factorial : ℝ) := by
-  have hz := hasSum_zeta_nat (Nat.ne_of_gt hk)
-  have hs := hz.summable
-  have hdecomp := hs.sum_add_tsum_nat_add 1
-  rw [hz.tsum_eq] at hdecomp
-  have hk2 : 2 * k ≠ 0 := by omega
-  simp [zero_pow hk2] at hdecomp
-  simpa only [Nat.cast_add, Nat.cast_one, one_div] using hdecomp
-
 private lemma ch6Entry14_tsum_dterm_odd_zero (k : ℕ) (hk : 1 ≤ k) :
     (∑' m : ℕ, ch6Entry14_dterm (2 * k - 1) 0 m) = (bernoulli (2 * k) : ℝ) / (2 * k) := by
   let C : ℝ := 2 * ((2 * k - 1).factorial : ℝ) * (-1 : ℝ) ^ (k - 1) /
@@ -504,7 +494,7 @@ private lemma ch6Entry14_tsum_dterm_odd_zero (k : ℕ) (hk : 1 ≤ k) :
     conv_lhs => rw [mul_pow]
     simp only [div_eq_mul_inv, mul_inv]
     ring
-  rw [tsum_congr hterm, tsum_mul_left, ch6Entry14_tsum_one_div_succ_pow k hk]
+  rw [tsum_congr hterm, tsum_mul_left, tsum_one_div_succ_pow_two_mul k hk]
   unfold C
   have hsign : (-1 : ℝ) ^ (k - 1) * (-1 : ℝ) ^ (k + 1) = 1 := by
     rw [← pow_add]
@@ -808,42 +798,12 @@ private lemma ch6Entry14_abs_bernoulliFun_odd_le (n : ℕ) (hn : 1 ≤ n) (y : �
   exact mul_le_mul_of_nonneg_left hsum (by positivity)
 
 
-private lemma ch6Entry14_periodicKernel_eq_of_spec
-    (P : ℕ → ℝ → ℝ) (p : ℕ)
-    (hper : ∀ (m : ℕ) (x : ℝ), P m (x + 1) = P m x)
-    (hunit : ∀ x ∈ Set.Ico (0 : ℝ) 1, P p x =
-      ∑ j ∈ Finset.range (p + 1), (Nat.choose p j : ℝ) *
-        (if j = 1 then (-1 / 2 : ℝ) else (bernoulli j : ℝ)) * x ^ (p - j))
-    (x : ℝ) : P p x = bernoulliKernel p x := by
-  have hp : Function.Periodic (P p) 1 := hper p
-  have hfract : P p (Int.fract x) = P p x := by
-    rw [Int.fract]
-    simpa only [mul_one] using hp.sub_int_mul_eq (Int.floor x)
-  rw [← hfract, hunit (Int.fract x) ⟨Int.fract_nonneg x, Int.fract_lt_one x⟩]
-  exact (MetaMathlibExt.bernoulliFun_eq_sum p (Int.fract x)).symm
-
 private lemma ch6Entry14_abs_periodicKernel_odd_le (n : ℕ) (hn : 1 ≤ n) (x : ℝ) :
     |bernoulliKernel (2 * n + 1) x| ≤
       (2 * ((2 * n + 1).factorial : ℝ) / (2 * Real.pi) ^ (2 * n + 1)) *
         (Real.pi ^ 2 / 6) := by
   apply ch6Entry14_abs_bernoulliFun_odd_le n hn
   exact ⟨Int.fract_nonneg x, (Int.fract_lt_one x).le⟩
-
-private lemma ch6Entry14_eulerMaclaurin_real
-    (a b : ℤ) (p : ℕ) (f : ℝ → ℝ) (hab : a < b) (hp : 1 ≤ p)
-    (hdf : ContDiffOn ℝ (p : WithTop ℕ∞) f (Set.Icc (a : ℝ) (b : ℝ))) :
-    ∑ j ∈ Finset.Icc a b, f (j : ℝ) =
-      (∫ t in (a : ℝ)..(b : ℝ), f t) + (f a + f b) / 2 +
-        (∑ k ∈ Finset.Icc 1 (p / 2),
-          (bernoulli (2 * k) : ℝ) / ((2 * k).factorial : ℝ) *
-            (iteratedDerivWithin (2 * k - 1) f (Set.Icc (a : ℝ) (b : ℝ)) b -
-              iteratedDerivWithin (2 * k - 1) f (Set.Icc (a : ℝ) (b : ℝ)) a)) +
-        ((-1 : ℝ) ^ (p + 1) / (p.factorial : ℝ) *
-          (∫ t in (a : ℝ)..(b : ℝ), bernoulliKernel p t *
-            iteratedDerivWithin p f (Set.Icc (a : ℝ) (b : ℝ)) t)) := by
-  obtain ⟨P, hper, hunit, hformula⟩ :=
-    MetaMathlibExt.eulerMaclaurinFormula a b p f hab hp hdf
-  simpa only [ch6Entry14_periodicKernel_eq_of_spec P p hper hunit] using hformula
 
 private lemma ch6Entry14_contDiff_scaledKernel (x : ℝ) :
     ContDiff ℝ ∞ (fun t : ℝ ↦ ch6Entry14_kernel (x * t)) := by
@@ -961,7 +921,7 @@ private lemma ch6Entry14_finite_eulerMaclaurin_identity
       (Set.Icc (0 : ℝ) J) := by
     exact (ch6Entry14_contDiff_scaledKernel x).contDiffOn.of_le
       (WithTop.coe_le_coe.mpr le_top)
-  have hem := ch6Entry14_eulerMaclaurin_real (0 : ℤ) (J : ℤ) (2 * n + 1) f
+  have hem := eulerMaclaurin_bernoulliKernel (0 : ℤ) (J : ℤ) (2 * n + 1) f
     (by exact_mod_cast (Nat.zero_lt_of_lt hJ)) (by omega) (by simpa [f] using hdf)
   rw [ch6Entry14_sum_int_Icc_zero_eq_sum_range] at hem
   simp only [Int.cast_zero, Int.cast_natCast] at hem
@@ -1128,7 +1088,7 @@ private lemma ch6Entry14_abs_bernoulli_even_eq_tsum (k : ℕ) (hk : 1 ≤ k) :
       (2 * ((2 * k).factorial : ℝ) / (2 * Real.pi) ^ (2 * k)) *
         ∑' m : ℕ, 1 / (((m + 1 : ℕ) : ℝ) ^ (2 * k)) := by
   let T : ℝ := ∑' m : ℕ, 1 / (((m + 1 : ℕ) : ℝ) ^ (2 * k))
-  have hT := ch6Entry14_tsum_one_div_succ_pow k hk
+  have hT := tsum_one_div_succ_pow_two_mul k hk
   have hTnonneg : 0 ≤ T := tsum_nonneg fun _ ↦ by positivity
   have hsign : (-1 : ℝ) ^ (k + 1) * (-1 : ℝ) ^ (k + 1) = 1 := by
     rw [← pow_add]
