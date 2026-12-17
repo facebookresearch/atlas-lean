@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.Data.Nat.Factorization.Basic
 public import MathlibExt.NumberTheory.ArithmeticFunction.PrimitiveNondeficient
+import MathlibExt.Algebra.Order.BigOperators.ProdDivSubOne
 import MathlibExt.NumberTheory.ArithmeticFunction.AbundancyIndexDiv
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
@@ -81,74 +82,6 @@ private theorem abundancyIndex_eq_sup_mul (n : ℕ) (hn0 : n ≠ 0) :
   intro p hp
   exact Nat.abundancyIndex_prime_pow_eq p _ (Nat.prime_of_mem_primeFactors hp)
 
-/-- Product of `p/(p-1)` over distinct naturals, bounded by telescoping. -/
-private theorem prod_div_sub_one_le (T : Finset ℕ) (c : ℕ) (hc : 1 ≤ c)
-    (hT : ∀ p ∈ T, c + 1 ≤ p) :
-    (∏ p ∈ T, ((p : ℚ) / ((p : ℚ) - 1))) ≤ ((c + T.card : ℕ) : ℚ) / (c : ℚ) := by
-  classical
-  suffices h : ∀ U : Finset ℕ, (∀ p ∈ U, c + 1 ≤ p) →
-      (∏ p ∈ U, ((p : ℚ) / ((p : ℚ) - 1))) ≤ ((c + U.card : ℕ) : ℚ) / (c : ℚ)
-    from h T hT
-  intro U
-  refine Finset.induction_on_max U ?_ ?_
-  · intro _
-    rw [Finset.prod_empty, Finset.card_empty]
-    simp only [add_zero]
-    have hcQ0 : (c : ℚ) ≠ 0 := by exact_mod_cast (by omega : c ≠ 0)
-    rw [div_self hcQ0]
-  · intro a s hall IH hU
-    have hsT : ∀ p ∈ s, c + 1 ≤ p := fun p hp => hU p (Finset.mem_insert_of_mem hp)
-    have hIH := IH hsT
-    have ha_le : c + 1 ≤ a := hU a (Finset.mem_insert_self a s)
-    have ha_notin : a ∉ s := by
-      intro hm; exact absurd (hall a hm) (lt_irrefl a)
-    have hcard : (insert a s).card = s.card + 1 := Finset.card_insert_of_notMem ha_notin
-    have hsub : s ⊆ Finset.Ico (c + 1) a := by
-      intro x hx
-      simp only [Finset.mem_Ico]
-      exact ⟨hsT x hx, hall x hx⟩
-    have hcle : s.card ≤ a - (c + 1) := by
-      calc s.card ≤ (Finset.Ico (c + 1) a).card := Finset.card_le_card hsub
-        _ = a - (c + 1) := Nat.card_Ico _ _
-    have hmj : c + s.card + 1 ≤ a := by omega
-    have hcardQm : c + (s.card + 1) = c + s.card + 1 := by omega
-    rw [Finset.prod_insert ha_notin, hcard, hcardQm]
-    have hcQ : (0 : ℚ) < (c : ℚ) := by exact_mod_cast (by omega : 0 < c)
-    have hjQ : (0 : ℚ) ≤ (s.card : ℚ) := Nat.cast_nonneg _
-    have haQ2 : (2 : ℚ) ≤ (a : ℚ) := by exact_mod_cast (by omega : 2 ≤ a)
-    have hcc2 : ((c + s.card : ℕ) : ℚ) = (c : ℚ) + (s.card : ℚ) := by push_cast; ring
-    have hBp : ((c + s.card + 1 : ℕ) : ℚ) = ((c + s.card : ℕ) : ℚ) + 1 := by push_cast; ring
-    have hmjQ : ((c + s.card + 1 : ℕ) : ℚ) ≤ (a : ℚ) := by exact_mod_cast hmj
-    have hmono : (a : ℚ) / ((a : ℚ) - 1)
-        ≤ ((c + s.card + 1 : ℕ) : ℚ) / ((c + s.card : ℕ) : ℚ) := by
-      have h1 : (0 : ℚ) < (a : ℚ) - 1 := by linarith
-      have h2 : (0 : ℚ) < ((c + s.card : ℕ) : ℚ) := by
-        rw [hcc2]; linarith [hcQ, hjQ]
-      rw [div_le_iff₀ h1, div_mul_eq_mul_div, le_div_iff₀ h2]
-      nlinarith [hmjQ, h1, h2, hBp]
-    have hpos1 : (0 : ℚ) ≤ ∏ p ∈ s, ((p : ℚ) / ((p : ℚ) - 1)) := by
-      apply Finset.prod_nonneg
-      intro p hp
-      apply div_nonneg (Nat.cast_nonneg _)
-      have hple : c + 1 ≤ p := hsT p hp
-      have h1p : (1 : ℚ) ≤ (p : ℚ) := by exact_mod_cast (by omega : 1 ≤ p)
-      linarith
-    have hposB : (0 : ℚ) ≤ ((c + s.card + 1 : ℕ) : ℚ) / ((c + s.card : ℕ) : ℚ) := by
-      apply div_nonneg (Nat.cast_nonneg _)
-      have hlt : (0 : ℚ) ≤ ((c + s.card : ℕ) : ℚ) := by rw [hcc2]; linarith [hcQ, hjQ]
-      linarith
-    have hnonneg : (0 : ℚ) ≤ ((c + s.card : ℕ) : ℚ) / (c : ℚ) :=
-      div_nonneg (Nat.cast_nonneg _) (le_of_lt hcQ)
-    calc ((a : ℚ) / ((a : ℚ) - 1)) * (∏ p ∈ s, ((p : ℚ) / ((p : ℚ) - 1)))
-        ≤ (((c + s.card + 1 : ℕ) : ℚ) / ((c + s.card : ℕ) : ℚ))
-            * (((c + s.card : ℕ) : ℚ) / (c : ℚ)) :=
-          mul_le_mul hmono hIH hpos1 hposB
-      _ = ((c + s.card + 1 : ℕ) : ℚ) / (c : ℚ) := by
-          have h2ne : ((c + s.card : ℕ) : ℚ) ≠ 0 := by
-            have hlt : (0 : ℚ) < ((c + s.card : ℕ) : ℚ) := by rw [hcc2]; linarith [hcQ, hjQ]
-            linarith
-          field_simp
-
 /-- Each abundancy correction factor lies strictly between zero and one. -/
 private theorem correction_mem_Ioo (p a : ℕ) (hp : p.Prime) :
     0 < 1 - 1 / (p : ℚ) ^ (a + 1) ∧ 1 - 1 / (p : ℚ) ^ (a + 1) < 1 := by
@@ -206,7 +139,8 @@ private theorem least_prime_le_card (n p₁ : ℕ) (hn : IsNondeficient n)
   have hpp : p₁.Prime := (Nat.mem_primeFactors.mp hp₁).1
   have hp12 : 2 ≤ p₁ := hpp.two_le
   have hH2 : 2 < abundancySup n := abundancySup_gt_two n p₁ hn hp₁
-  have hTele := prod_div_sub_one_le n.primeFactors (p₁ - 1) (by omega)
+  have hTele := Finset.prod_natCast_div_natCast_sub_one_le (K := ℚ) n.primeFactors (p₁ - 1)
+    (by omega)
     (fun p hp => by have hle := hmin p hp; omega)
   simp only [abundancySup] at hH2
   by_contra hcon
