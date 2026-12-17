@@ -1,8 +1,8 @@
 # Backus's non-uniqueness theorem for geomagnetic scalar intensity
 
-Knowing the magnitude of a planet's internal potential magnetic field everywhere on a sphere does not determine the field, even up to sign.
+Backus (1970), as presented in Backus, Parker and Constable (1996, Ch. 4, §4.4.1, p. 138), states that knowing the magnitude of a planet's internal potential magnetic field everywhere on a sphere does not determine the field, even up to sign.
 
-Let $a>0$ and $S=\{|\mathbf{x}|=a\}$. Let $\mathcal{H}$ be the space of fields $\mathbf{B}=-\nabla{U}$ that satisfy all of the following: $U$ is harmonic in $|\mathbf{x}|>a$, $U=O(|\mathbf{x}|^{-2})$ as $|\mathbf{x}|\to\infty$, and $\mathbf{B}$ is continuous on $|\mathbf{x}|\ge{a}$. Then:
+Let $a>0$ and $S=\{|\mathbf{x}|=a\}$. Let $\mathcal{H}$ be the space of fields $\mathbf{B}=-\nabla{U}$ that satisfy all of the following: $U$ is harmonic in $|\mathbf{x}|>a$, $U=O(|\mathbf{x}|^{-2})$ as $|\mathbf{x}|\to\infty$, and $\mathbf{B}$ is continuous on $|\mathbf{x}|\ge{a}$. Backus (1970), as presented in Backus, Parker and Constable (1996, Ch. 4, §4.4.1, p. 138), states the following:
 
 1. There exist $\mathbf{B},\mathbf{B}'\in\mathcal{H}$ with $\mathbf{B}'\ne\mathbf{B}$ and $\mathbf{B}'\ne-\mathbf{B}$, but $|\mathbf{B}|=|\mathbf{B}'|$ at every point of $S$.
 
@@ -25,5 +25,5 @@ Let $a>0$ and $S=\{|\mathbf{x}|=a\}$. Let $\mathcal{H}$ be the space of fields $
 
 ## Sources
 
-- Backus, G. E. (1970). Non-uniqueness of the external geomagnetic field determined by surface intensity measurements. *Journal of Geophysical Research* 75(31), pp. 6339-6341, [DOI:10.1029/ja075i031p06339](https://doi.org/10.1029/ja075i031p06339) (not read; unverified).
+- Backus, G. E. (1970). Non-uniqueness of the external geomagnetic field determined by surface intensity measurements. *Journal of Geophysical Research* 75(31), pp. 6339-6341, [DOI:10.1029/ja075i031p06339](https://doi.org/10.1029/ja075i031p06339), credited for the theorem as presented in Backus, Parker and Constable (1996), Ch. 4, §4.4.1, p. 138 (not read; unverified).
 - Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*, 1st edition. Cambridge University Press, Ch. 4, §4.4.1 "Nonuniqueness of Fields Based on Total Field Observations", p. 138 (not read; unverified).
