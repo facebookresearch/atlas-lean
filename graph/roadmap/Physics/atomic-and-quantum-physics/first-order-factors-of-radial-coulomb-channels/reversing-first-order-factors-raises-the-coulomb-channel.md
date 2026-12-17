@@ -14,12 +14,19 @@ Both shifts use $c_\ell$, even in the identity for $A_{\ell+1}$. These equalitie
 
 ## Proof depends on
 
+
 - [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): on smooth compactly supported tests the products have potentials $w_\ell^2+w_\ell'$ and $w_\ell^2-w_\ell'$, respectively. Only the inverse-square coefficient changes after subtracting $c_\ell^2$.
 - [Polar decomposition of a closed densely defined operator](../../../Analysis/operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md): apply the closed-operator result to $Q_\ell$ and to its adjoint to obtain self-adjoint nonnegative products. This step alone does not identify which radial boundary condition their domains select.
+- [Square integrability at the free radial endpoints](free-radial-endpoint-integrability.md)
+- [The regular Coulomb vector belongs to the first-order product domain](regular-coulomb-vector-in-product-domain.md)
 
 ## Expansion
 
-Attach the half-line extension criterion identifying the physical realizations in Theorem 10.11: uniqueness for positive angular index, and for index zero the boundary condition of Theorem 10.9 selected by the regular vector $u_{0,0}$ in the product domain (pp. 266, 270).
+Attach the half-line extension criteria used in Theorems 10.9 and 10.11 (pp. 266, 270). Let $S_j$ be the radial Coulomb expression restricted to smooth compactly supported functions on $(0,\infty)$, and let $T_{j,\max}$ act by that expression on the maximal domain, without an endpoint condition.
+
+- Attach the identification $S_j^*=T_{j,\max}$ and the Weyl limit-point/limit-circle extension criteria (Teschl §§9.1–9.2, including Theorem 9.6). Justify the passage from the free endpoint calculation to the Coulomb expression with potential $-\gamma/r$, using the unchanged three-dimensional Hamiltonian domain and the radial reduction in Theorems 10.2 and 10.9.
+- For every integer $j\ge 1$, establish that both endpoints are limit point and deduce that the maximal realization is the unique self-adjoint extension of $S_j$. This also applies to every raised channel $j=\ell+1$.
+- For $j=0$, establish that zero is limit circle and infinity is limit point, and attach the parametrization by a Wronskian condition at zero. Verify that $u_{0,0}$ belongs to $\operatorname{Dom}(T_{0,\max})$ but not to the domain of the graph closure of $S_0$. Show that, on the maximal domain, $\lim_{r\downarrow0}\bigl(u_{0,0}(r)u'(r)-u_{0,0}'(r)u(r)\bigr)=0$ is equivalent to $\lim_{r\downarrow0}(u(r)-ru'(r))=0$, the condition in (10.51). This identifies the unique extension whose domain contains the regular vector already known to lie in the product domain.
 
 ## Sources
 
