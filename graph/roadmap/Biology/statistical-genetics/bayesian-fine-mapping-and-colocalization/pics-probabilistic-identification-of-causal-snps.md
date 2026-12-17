@@ -22,7 +22,7 @@ The relation $\chi^2_{\text{neutral}} \approx r^2\chi^2_{\text{causal}}$ follows
 
 The source's claims beyond the statement above.
 
-- On the general version, which replaces the permutations by the normal model: "For each SNP in the locus, we used the estimated mean and standard deviation of the association signal at each neutral SNP in LD (r 2 > 0.5) to the lead SNP in the locus to calculate the probability of each SNP to be the causal variant relative to the lead SNP. We then normalized the probabilities so that the total of their probabilities summed to 1." (Methods, "Probabilistic Identification of Causal SNPs (PICS)")
+- On the general version, which replaces the permutations by the normal model: for each neutral SNP that is in LD (r 2 > 0.5) with the locus's lead SNP, the source summarized the association signal by its estimated mean and its standard deviation, used these to compute, for every SNP of the locus, its probability, compared with the lead SNP, of being the causal variant, and then normalized these probabilities to sum to 1 (Methods, "Probabilistic Identification of Causal SNPs (PICS)").
 
 ## Sources
 
