@@ -1,0 +1,23 @@
+# Neumann eigenvalues and eigenfunctions on [0, L]
+
+Let $L>0$ and consider the eigenvalue problem
+
+$$
+X''+\lambda X=0,\quad X'(0)=0,\quad X'(L)=0,
+$$
+
+where $\lambda$ is a real number and $X$ is a function of $x$ with second derivative satisfying the equation and the two boundary conditions. A number $\lambda$ is an eigenvalue when there is a solution $X$, not identically zero, and such an $X$ is a corresponding eigenfunction. The only eigenvalues are
+
+$$
+\lambda_n=\frac{n^2\pi^2}{L^2}\qquad\text{for integers }n\geq0,
+$$
+
+with eigenfunctions $X_n(x)=\cos(n\pi x/L)$.
+
+## Proof depends on
+
+- [Neumann eigenvalues and eigenfunctions on [0, π]](neumann-eigenvalues-pi.md)
+
+## Sources
+
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §4.6.3, pp. 238–239.

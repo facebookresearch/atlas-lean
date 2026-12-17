@@ -1,0 +1,29 @@
+# Neumann eigenvalues and eigenfunctions on [0, π]
+
+Consider the eigenvalue problem
+
+$$
+x''+\lambda x=0,\quad x'(0)=0,\quad x'(\pi)=0,
+$$
+
+where $\lambda$ is a real number and $x$ is a function of $t$ with second derivative satisfying the equation and the two boundary conditions. A number $\lambda$ is an eigenvalue when there is a solution $x$, not identically zero, and such an $x$ is a corresponding eigenfunction. The positive eigenvalues are
+
+$$
+\lambda_k=k^2\qquad\text{with an eigenfunction}\qquad x_k=\cos(kt)\qquad\text{for all integers }k\geq1,
+$$
+
+and there is another eigenvalue
+
+$$
+\lambda_0=0\qquad\text{with an eigenfunction}\qquad x_0=1.
+$$
+
+There are no negative eigenvalues.
+
+## Proof depends on
+
+- [Global existence and uniqueness for homogeneous linear ODEs](../../../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
+
+## Sources
+
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §4.1, Example 4.1.4.

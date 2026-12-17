@@ -22,10 +22,7 @@ solves the insulated-end heat problem with initial profile $x\mapsto\cos(q_nx)$.
 - [For L ≠ 0, every sealed-end mode has zero slope at x = L](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/deriv-cos-mode-length.md)
 - [Scalar exponential solution](../../../../ordinary-differential-equations/lyapunov-s-direct-method/invariant-regions/scalar-exp-solution.md)
 - [The zeroth sealed-end mode is the constant 1](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/cos-mode-zero-mode.md)
-
-## Expansion
-
-Attach the scalar Neumann eigenvalue and eigenfunction classification on $[0,L]$ invoked in Lebl’s separation argument (§4.6.3, pp. 238–239).
+- [Neumann eigenvalues and eigenfunctions on [0, L]](neumann-eigenvalues-interval.md)
 
 ## Sources
 
