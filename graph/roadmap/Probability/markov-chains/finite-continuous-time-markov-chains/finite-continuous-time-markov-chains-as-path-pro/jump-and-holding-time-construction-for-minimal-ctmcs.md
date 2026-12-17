@@ -8,7 +8,7 @@ and $\pi_{ij}=\delta_{ij}$ when $q_i=0$. Given the chain, take independent holdi
 
 $$X_t=Y_n\ \text{if }J_n\le t<J_{n+1},\qquad X_t=\partial\ \text{if }t\ge\zeta.$$
 
-This defines a measurable, right-continuous, time-homogeneous Markov process, absorbed at $\partial$, with law determined by $Q$ and $\lambda$. Its restriction to $I$ has transition probabilities $p_{ij}(t)=\mathbb P_i(X_t=j)$ and
+The path is jointly measurable in time and trajectory. Under the constructed input law it is almost surely right-continuous and a zero-rate state, once reached, is absorbing. This gives a time-homogeneous Markov process absorbed at $\partial$, with law determined by $Q$ and $\lambda$. Its restriction to $I$ has transition probabilities $p_{ij}(t)=\mathbb P_i(X_t=j)$ and
 
 $$\sum_{j\in I}p_{ij}(t)=\mathbb P_i(t<\zeta).$$
 
@@ -17,6 +17,8 @@ Thus the row at $i$ has mass one for all $t\ge0$ exactly when the chain started 
 ## Proof
 
 Choose a fixed enumeration of $I$, use a sequence of independent uniform variables and cumulative row probabilities to sample $Y_0$ and each $Y_{n+1}$, and use a separate independent sequence $U_{n+1}$ uniform on $(0,1)$ to set $S_{n+1}=-\log U_{n+1}/q_{Y_n}$ at positive rates and $\infty$ otherwise. This fixes the joint law of all coordinates. For each $j\in I$, the event $X_t=j$ is the countable union of the measurable conditions $Y_n=j$, $J_n\le t<J_{n+1}$, also jointly in $(t,\omega)$; the cemetery event is $t\ge\zeta$. Every finite holding time is positive almost surely. This gives a unique interval for $t<\zeta$, right continuity at each finite time, and a constant path once a rate-zero state or the cemetery is reached. No left limit at a finite explosion time is asserted.
+
+The formal construction uses the discrete-time Markov chain measure and, conditional on its entire sequence of states, the product of the holding-time laws. Finite state-and-clock cylinders determine this joint law. The supplied diagonal equality identifies the exit rates with $-q_{ii}$; sampling the next state and its waiting time uses only the off-diagonal rates and the given exit rates. The nonempty-state-space assumption is retained as stated; the construction does not choose a default state.
 
 For deterministic $t$, on $J_n\le t<J_{n+1}$, the past path is determined by the visited states and completed holding times up to $J_n$ and by survival of the current clock to age $t-J_n$. Conditional on these data, the residual holding time at a positive rate is again exponential at that rate by memorylessness. The next state has law $\pi_{Y_n,\cdot}$, independent of the residual holding time, and subsequent steps use fresh independent variables. Thus the conditional future on each such event has the construction law starting at $X_t$; on $\zeta\le t$ it is constant. This proves the Markov property. Summing the disjoint events $X_t=j$ gives the row-sum identity, and the non-explosion equivalence follows by taking $t$ through positive integers.
 
@@ -27,6 +29,6 @@ For deterministic $t$, on $J_n\le t<J_{n+1}$, the past path is determined by the
 
 ## Sources
 
-- P. S. Dey, [*Applied Stochastic Processes*, Lecture 20: Explosion time and Minimal Chain](https://psdey.web.illinois.edu/MATH466SP24/lec20.pdf) (2024), Example 20.2 (pure-birth explosion) and Theorem 20.10 (minimal chain).
+- P. S. Dey, [*Applied Stochastic Processes*, Lecture 20: Explosion time and Minimal Chain](https://psdey.web.illinois.edu/MATH466SP24/lec20.pdf) (2024), pp. 20-1–20-4: the clock construction, Example 20.2 (pure-birth explosion) and Theorem 20.10 (minimal chain).
 - C. Goldschmidt, [*SB3.1 Applied Probability*](https://courses.maths.ox.ac.uk/course/view.php?id=4409), Hilary Term 2021 notes, Theorem 3.7 (pure-birth criterion), Definition 4.2 (construction) and Proposition 4.8 (Markov property).
 - J. R. Norris, [*Markov Chains*](https://www.statslab.cam.ac.uk/~jrn10//Markov/) (1997), §§2.2–2.7 (jump chains, holding times and explosion).
