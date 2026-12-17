@@ -52,8 +52,9 @@ private theorem iteratedDeriv_cubic_space (x t : ℝ) :
 
 -- Uniqueness singles out `x ^ 3 + 6 x t` as the heat polynomial of `X ^ 3`: it is a polynomial in
 -- `(x, t)`, solves the heat equation everywhere and takes the initial values `x ^ 3`.
-example : (fun x t : ℝ => ∑' k : ℕ, t ^ k / (k ! : ℝ) * (derivative^[2 * k] (X ^ 3 : ℝ[X])).eval x) =
-    fun x t => x ^ 3 + 6 * x * t := by
+example :
+    (fun x t : ℝ => ∑' k : ℕ, t ^ k / (k ! : ℝ) * (derivative^[2 * k] (X ^ 3 : ℝ[X])).eval x) =
+      fun x t => x ^ 3 + 6 * x * t := by
   refine (((heatPolynomial_unique_eq_heatSolution (X ^ 3)).2.1 _).1
     ⟨⟨C (X ^ 3) + C (C 6 * X) * Y, fun x t => ?_⟩, fun x t => ?_, fun x => ?_⟩).symm
   · simp only [evalEval_add, evalEval_mul, evalEval_C, evalEval_X, eval_pow, eval_X, eval_mul,
