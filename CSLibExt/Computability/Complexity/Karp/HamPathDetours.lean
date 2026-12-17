@@ -222,21 +222,26 @@ private theorem pair_infix_iff :
     · simp [Nat.add_comm 1 i, List.getElem?_eq_getElem hi]
     · exact absurd ht (by simp)
 
-private theorem pair_infix_right_unique (hp : p.Nodup) (h₁ : [u, v] <:+: p)
+/-- In a list without duplicates, an element has at most one successor: if `[u, v]` and
+`[u, w]` are both infixes, then `v = w`. -/
+theorem pair_infix_right_unique (hp : p.Nodup) (h₁ : [u, v] <:+: p)
     (h₂ : [u, w] <:+: p) : v = w := by
   obtain ⟨i, hi, rfl, rfl⟩ := pair_infix_iff.1 h₁
   obtain ⟨i', hi', h, rfl⟩ := pair_infix_iff.1 h₂
   obtain rfl : i' = i := hp.getElem_inj_iff.1 h
   rfl
 
-private theorem pair_infix_left_unique (hp : p.Nodup) (h₁ : [u, v] <:+: p)
+/-- In a list without duplicates, an element has at most one predecessor: if `[u, v]` and
+`[w, v]` are both infixes, then `u = w`. -/
+theorem pair_infix_left_unique (hp : p.Nodup) (h₁ : [u, v] <:+: p)
     (h₂ : [w, v] <:+: p) : u = w := by
   obtain ⟨i, hi, rfl, rfl⟩ := pair_infix_iff.1 h₁
   obtain ⟨i', hi', rfl, h⟩ := pair_infix_iff.1 h₂
   obtain rfl : i' = i := by have := hp.getElem_inj_iff.1 h; omega
   rfl
 
-private theorem not_pair_infix_swap (hp : p.Nodup) (h₁ : [u, v] <:+: p) (h₂ : [v, u] <:+: p) :
+/-- In a list without duplicates, `[u, v]` and `[v, u]` are not both infixes. -/
+theorem not_pair_infix_swap (hp : p.Nodup) (h₁ : [u, v] <:+: p) (h₂ : [v, u] <:+: p) :
     False := by
   obtain ⟨i, hi, rfl, rfl⟩ := pair_infix_iff.1 h₁
   obtain ⟨i', hi', h, h'⟩ := pair_infix_iff.1 h₂
@@ -253,7 +258,7 @@ private theorem exists_pair_infix_left (hv : v ∈ p) (hh : p.head? ≠ some v) 
   | succ i => exact ⟨p[i], pair_infix_iff.2 ⟨i, hi, rfl, rfl⟩⟩
 
 /-- An element other than the last one has a successor. -/
-private theorem exists_pair_infix_right (hv : v ∈ p) (hl : p.getLast? ≠ some v) :
+theorem exists_pair_infix_right (hv : v ∈ p) (hl : p.getLast? ≠ some v) :
     ∃ w, [v, w] <:+: p := by
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hv
   by_cases h : i + 1 < p.length
