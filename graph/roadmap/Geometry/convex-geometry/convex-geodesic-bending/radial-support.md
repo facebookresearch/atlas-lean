@@ -18,8 +18,8 @@ Let $c:[0,\ell]\to\partial K$ be a unit-speed geodesic on the smooth boundary of
 
 ## Proof depends on
 
-- [Nearest-point projection is nonexpansive](../../../Analysis/hilbert-spaces/hilbert-projection-theorem/lipschitz-with-convex-projection.md)
-- [The supporting inequality for a projection](../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-variational.md)
+- [Nearest-point projection is nonexpansive](../../../Analysis/hilbert-spaces/orthogonality-and-projections/hilbert-projection-theorem/lipschitz-with-convex-projection.md)
+- [The supporting inequality for a projection](../../../Analysis/hilbert-spaces/orthogonality-and-projections/hilbert-projection-theorem/convex-projection-variational.md)
 
 ## Sources
 

@@ -20,13 +20,13 @@ The same instability holds for continuous frames in the setting of Alaifari and 
 
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
 - [Countable frame in a Hilbert space](../gabor-frames/hilbert-space-frame.md)
-- [Separable infinite-dimensional Hilbert space is isomorphic to $\ell^2$](../../hilbert-spaces/separable-hilbert-spaces/separable-hilbert-iso-l2.md)
+- [Separable infinite-dimensional Hilbert space is isomorphic to $\ell^2$](../../hilbert-spaces/orthonormal-bases/separable-hilbert-spaces/separable-hilbert-iso-l2.md)
 
 ## Proof depends on
 
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
 - [Countable frame in a Hilbert space](../gabor-frames/hilbert-space-frame.md)
-- [Orthogonal complement dimension](../../hilbert-spaces/orthogonal-complement-dimension.md)
+- [Orthogonal complement dimension](../../hilbert-spaces/orthogonality-and-projections/orthogonal-projections/orthogonal-complement-dimension.md)
 
 ## Sources
 

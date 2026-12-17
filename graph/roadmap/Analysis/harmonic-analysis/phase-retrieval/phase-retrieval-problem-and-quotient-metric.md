@@ -21,12 +21,12 @@ Since $\||\mathcal{A} f| - |\mathcal{A} g|\|_{L^2} \le \|\mathcal{A}\|\,d_{\sim}
 ## Depends on
 
 - [Countable frame in a Hilbert space](../gabor-frames/hilbert-space-frame.md)
-- [Finite frame](../../hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
+- [Finite frame](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/is-frame.md)
 
 ## Proof depends on
 
 - [Countable frame in a Hilbert space](../gabor-frames/hilbert-space-frame.md)
-- [Finite frame](../../hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
+- [Finite frame](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/is-frame.md)
 
 ## Sources
 

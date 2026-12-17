@@ -18,7 +18,7 @@ Thus $f_n$ converges weakly to zero, but it does not converge to zero in norm: $
 ## Proof depends on
 
 - [The sine Hilbert basis of $L^2((0, 1))$](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-hilbert-basis.md): its real basis vectors are represented by the normalized interval sines.
-- [Fourier coefficients along an orthonormal sequence tend to $0$](../../../../hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-inner-at-top-zero.md): Apply this to the normalized sines, testing real and imaginary parts separately for a complex test.
+- [Fourier coefficients along an orthonormal sequence tend to $0$](../../../../hilbert-spaces/weak-convergence/weak-convergence-of-orthonormal-sequences/tendsto-inner-at-top-zero.md): Apply this to the normalized sines, testing real and imaginary parts separately for a complex test.
 
 ## Sources
 

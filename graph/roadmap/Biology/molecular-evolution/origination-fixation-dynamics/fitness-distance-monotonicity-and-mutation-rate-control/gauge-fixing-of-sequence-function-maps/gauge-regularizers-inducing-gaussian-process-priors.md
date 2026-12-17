@@ -18,7 +18,7 @@ where $B$ is any matrix with nullspace exactly $\Theta$.
 
 ## Proof depends on
 
-- [Gaussian-process posterior mean is the kernel ridge fit](../../../../../Analysis/hilbert-spaces/gaussian-process-posterior-mean-is-the-kernel-ridge-fit.md)
+- [Gaussian-process posterior mean is the kernel ridge fit](../../../../../Analysis/hilbert-spaces/kernels-and-reproducing-kernel-hilbert-spaces/gaussian-process-posterior-mean-is-the-kernel-ridge-fit.md)
 
 ## Expansion
 

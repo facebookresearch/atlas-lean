@@ -15,14 +15,14 @@ In particular, a family $(e_i)_{i \in I}$ is a **Riesz sequence** (a Riesz basis
 
 - [Countable frame in a Hilbert space](hilbert-space-frame.md)
 - [Frame operator, canonical dual, and minimal-norm reconstruction](hilbert-frame-operator-and-canonical-dual.md)
-- [Riesz basis of a Hilbert space](../../hilbert-spaces/riesz-bases/is-riesz-basis.md)
-- [Biorthogonal dual of a Riesz basis](../../hilbert-spaces/riesz-bases/exists-dual.md)
+- [Riesz basis of a Hilbert space](../../hilbert-spaces/frames-and-riesz-bases/riesz-bases/is-riesz-basis.md)
+- [Biorthogonal dual of a Riesz basis](../../hilbert-spaces/frames-and-riesz-bases/riesz-bases/exists-dual.md)
 
 ## Proof depends on
 
 - [Frame operator, canonical dual, and minimal-norm reconstruction](hilbert-frame-operator-and-canonical-dual.md)
-- [Riesz basis of a Hilbert space](../../hilbert-spaces/riesz-bases/is-riesz-basis.md)
-- [Biorthogonal dual of a Riesz basis](../../hilbert-spaces/riesz-bases/exists-dual.md)
+- [Riesz basis of a Hilbert space](../../hilbert-spaces/frames-and-riesz-bases/riesz-bases/is-riesz-basis.md)
+- [Biorthogonal dual of a Riesz basis](../../hilbert-spaces/frames-and-riesz-bases/riesz-bases/exists-dual.md)
 - [Bounded inverse theorem](../../operator-theory/bounded-operators/bounded-inverse-theorem.md)
 
 ## Sources

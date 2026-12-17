@@ -15,12 +15,12 @@ Equality holds if and only if $D$ is an **equiangular tight frame** (meaning $D 
 ## Depends on
 
 - [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)
-- [Tight frames have scalar frame operator](../../../../Analysis/hilbert-spaces/frames-in-hilbert-spaces/frame-operator-eq-smul-one-of-is-tight-f.md)
+- [Tight frames have scalar frame operator](../../../../Analysis/hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/frame-operator-eq-smul-one-of-is-tight-f.md)
 
 ## Proof depends on
 
 - [Mutual coherence of a unit-norm dictionary or frame](mutual-coherence-of-a-unit-norm-frame.md)
-- [Tight frames have scalar frame operator](../../../../Analysis/hilbert-spaces/frames-in-hilbert-spaces/frame-operator-eq-smul-one-of-is-tight-f.md)
+- [Tight frames have scalar frame operator](../../../../Analysis/hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/frame-operator-eq-smul-one-of-is-tight-f.md)
 
 ## Sources
 

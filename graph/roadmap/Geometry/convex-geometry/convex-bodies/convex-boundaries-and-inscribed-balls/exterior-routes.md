@@ -15,9 +15,9 @@ Let $C$ be a closed convex solid in Euclidean three-space with connected smooth 
 ## Depends on
 
 - [The convex side of a positively curved surface](convex-side.md)
-- [The nearest point in a closed convex set](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection.md)
-- [Why this projection is short](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/lipschitz-with-convex-projection.md)
-- [The variational inequality that gives its supporting plane](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-variational.md)
+- [The nearest point in a closed convex set](../../../../Analysis/hilbert-spaces/orthogonality-and-projections/hilbert-projection-theorem/convex-projection.md)
+- [Why this projection is short](../../../../Analysis/hilbert-spaces/orthogonality-and-projections/hilbert-projection-theorem/lipschitz-with-convex-projection.md)
+- [The variational inequality that gives its supporting plane](../../../../Analysis/hilbert-spaces/orthogonality-and-projections/hilbert-projection-theorem/convex-projection-variational.md)
 - [Length of a differentiable traversal from its speed](../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
 - [The metric measure defining induced area](../../../differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 

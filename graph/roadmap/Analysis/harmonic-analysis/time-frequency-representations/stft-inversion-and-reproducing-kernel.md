@@ -28,7 +28,7 @@ Furthermore, the adjoint $V_\gamma^* \colon L^2(\mathbb{R}^{2d}) \to L^2(\mathbb
 - [Moyal orthogonality relation for the Short-Time Fourier Transform](moyal-orthogonality-relation.md)
 - [Time-frequency covariance of the Short-Time Fourier Transform](stft-covariance-property.md)
 - [Riesz representation theorem for Hilbert spaces](../../hilbert-spaces/riesz-representation-hilbert.md)
-- [Orthogonal projection onto a closed subspace](../../hilbert-spaces/of-complete-space.md)
+- [Orthogonal projection onto a closed subspace](../../hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md)
 
 ## Sources
 

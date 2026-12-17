@@ -9,7 +9,7 @@ Let $A$ be a linear operator on a subspace of a separable complex Hilbert space 
 
 - [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [Inner product on a finite ℓ² product of inner product spaces](../../hilbert-spaces/hilbert-direct-sum-finite.md): the norm of $\mathcal H\oplus\mathcal H$.
+- [Inner product on a finite ℓ² product of inner product spaces](../../hilbert-spaces/orthonormal-bases/hilbert-direct-sum-finite.md): the norm of $\mathcal H\oplus\mathcal H$.
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the graph of an operator.
 - [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 

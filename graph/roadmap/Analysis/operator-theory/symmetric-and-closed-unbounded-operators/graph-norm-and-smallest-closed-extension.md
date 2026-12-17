@@ -14,7 +14,7 @@ For operators $A$ and $B$, write $A\subseteq B$ when $D(A)\subseteq D(B)$ and $B
 - [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): graphs and closed operators.
-- [Inner product on a finite ℓ² product of inner product spaces](../../hilbert-spaces/hilbert-direct-sum-finite.md)
+- [Inner product on a finite ℓ² product of inner product spaces](../../hilbert-spaces/orthonormal-bases/hilbert-direct-sum-finite.md)
 - [Closable operator and its closure](closable-operator-and-closure.md)
 
 ## Sources

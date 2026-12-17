@@ -25,12 +25,12 @@ Firmly nonexpansive operators coincide exactly with $\frac{1}{2}$-averaged opera
 ## Depends on
 
 - [Nonexpansive self-map](../../../fixed-point-theory/browder-g-hde-kirk-fixed-point-theorem/is-nonexpansive-self-map.md)
-- [Firm nonexpansiveness of the convex projection](../../../hilbert-spaces/hilbert-projection-theorem/convex-projection-firmly-nonexpansive.md)
+- [Firm nonexpansiveness of the convex projection](../../../hilbert-spaces/orthogonality-and-projections/hilbert-projection-theorem/convex-projection-firmly-nonexpansive.md)
 
 ## Proof depends on
 
 - [Nonexpansive self-map](../../../fixed-point-theory/browder-g-hde-kirk-fixed-point-theorem/is-nonexpansive-self-map.md)
-- [Firm nonexpansiveness of the convex projection](../../../hilbert-spaces/hilbert-projection-theorem/convex-projection-firmly-nonexpansive.md)
+- [Firm nonexpansiveness of the convex projection](../../../hilbert-spaces/orthogonality-and-projections/hilbert-projection-theorem/convex-projection-firmly-nonexpansive.md)
 
 ## Sources
 

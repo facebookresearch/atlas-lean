@@ -13,13 +13,13 @@ A frame is **tight** if one can take $A = B$, and a **Parseval frame** if $A = B
 ## Depends on
 
 - [Bessel sequences and analysis–synthesis operators](bessel-sequence-and-analysis-synthesis-operators.md)
-- [Finite frame](../../hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
+- [Finite frame](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/is-frame.md)
 
 ## Proof depends on
 
 - [Bessel sequences and analysis–synthesis operators](bessel-sequence-and-analysis-synthesis-operators.md)
-- [Finite frame](../../hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
-- [Tight frames have scalar frame operator](../../hilbert-spaces/frames-in-hilbert-spaces/frame-operator-eq-smul-one-of-is-tight-f.md)
+- [Finite frame](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/is-frame.md)
+- [Tight frames have scalar frame operator](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/frame-operator-eq-smul-one-of-is-tight-f.md)
 
 ## Sources
 

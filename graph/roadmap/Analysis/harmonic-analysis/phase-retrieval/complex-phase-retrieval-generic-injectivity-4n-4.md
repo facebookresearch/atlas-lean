@@ -16,7 +16,7 @@ Let $n \ge 2$ and let $m \ge 4n - 4$. Consider the parameter space $(\mathbb{C}^
 
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
 - [Real complement property and the $2n - 1$ injectivity threshold](real-complement-property-characterization.md)
-- [Finite frame](../../hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
+- [Finite frame](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/is-frame.md)
 
 ## Sources
 

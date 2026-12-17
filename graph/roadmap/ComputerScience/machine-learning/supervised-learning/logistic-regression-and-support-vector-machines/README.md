@@ -56,4 +56,4 @@ With a kernel $k$, the linear predictor $x \mapsto x^{\mathsf T} w$ is replaced 
 - [Least squares, ridge and lasso regression](../least-squares-ridge-and-lasso-regression/README.md)
 - [Cross-entropy loss](../cross-entropy-loss/README.md)
 - [Lagrange duality](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/README.md)
-- [Representer theorem](../../../../Analysis/hilbert-spaces/representer-theorem/README.md): the general statement behind the support vector expansion, for any loss of the values $f(x_i)$ and any strictly increasing function of $\|f\|$.
+- [Representer theorem](../../../../Analysis/hilbert-spaces/kernels-and-reproducing-kernel-hilbert-spaces/representer-theorem/README.md): the general statement behind the support vector expansion, for any loss of the values $f(x_i)$ and any strictly increasing function of $\|f\|$.

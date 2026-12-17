@@ -1,6 +1,6 @@
 # Gabor frames and density theorems
 
-Countable Hilbert-space frames and canonical duals bridging [frames in Hilbert spaces](../../hilbert-spaces/frames-in-hilbert-spaces/README.md) and [Riesz bases](../../hilbert-spaces/riesz-bases/README.md) to Gabor systems on phase-space lattices, Walnut and Janssen representations, Wexler–Raz biorthogonality, Ron–Shen duality, the Zak transform and Balian–Low uncertainty theorems (contrasting with smooth [wavelet orthonormal bases](../wavelets/README.md)), and the Lyubarskii–Seip–Wallstén characterization of Gaussian Gabor frames via Bargmann–Fock sampling.
+Countable Hilbert-space frames and canonical duals bridging [frames in Hilbert spaces](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/README.md) and [Riesz bases](../../hilbert-spaces/frames-and-riesz-bases/riesz-bases/README.md) to Gabor systems on phase-space lattices, Walnut and Janssen representations, Wexler–Raz biorthogonality, Ron–Shen duality, the Zak transform and Balian–Low uncertainty theorems (contrasting with smooth [wavelet orthonormal bases](../wavelets/README.md)), and the Lyubarskii–Seip–Wallstén characterization of Gaussian Gabor frames via Bargmann–Fock sampling.
 
 - [Bessel sequences and analysis–synthesis operators](bessel-sequence-and-analysis-synthesis-operators.md)
 - [Countable frame in a Hilbert space](hilbert-space-frame.md)

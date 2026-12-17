@@ -10,8 +10,8 @@ A sound expansion specifies the following prerequisites and links their statemen
 
 ## Background
 
-- [Variational inequality for the convex projection](../../hilbert-spaces/hilbert-projection-theorem/convex-projection-variational.md): the indicator case: variational inequality for the projection onto a closed convex set.
-- [Nearest points coincide with the convex projection](../../hilbert-spaces/hilbert-projection-theorem/convex-projection-eq-of-is-nearest-point.md): the indicator case: nearest points coincide with the projection.
+- [Variational inequality for the convex projection](../../hilbert-spaces/orthogonality-and-projections/hilbert-projection-theorem/convex-projection-variational.md): the indicator case: variational inequality for the projection onto a closed convex set.
+- [Nearest points coincide with the convex projection](../../hilbert-spaces/orthogonality-and-projections/hilbert-projection-theorem/convex-projection-eq-of-is-nearest-point.md): the indicator case: nearest points coincide with the projection.
 
 ## Sources
 

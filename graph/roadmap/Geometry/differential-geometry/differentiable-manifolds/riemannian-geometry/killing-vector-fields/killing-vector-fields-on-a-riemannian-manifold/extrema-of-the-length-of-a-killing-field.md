@@ -48,7 +48,7 @@ Here $K$ is evaluated only on the plane of the two independent vectors. The last
 
 - [Metric compatibility](../../levi-civita-connection/is-metric-compatible.md) and [the metric Lie-derivative criterion](is-killing-vector-field-iff-mvfderiv-inn.md)
 - [Covariant differentiation along a curve at a parameter value](../../covariant-derivatives-along-curves-jacobi-fields/has-covariant-deriv-along.md) for the geodesic calculation
-- [Orthonormal bases in finite dimension](../../../../../../Analysis/hilbert-spaces/orthonormal-basis-existence-finite-dimensional.md) and [the Laplace–Beltrami trace and sign](../../spectral-geometry/laplace-beltrami-operator/laplacian.md)
+- [Orthonormal bases in finite dimension](../../../../../../Analysis/hilbert-spaces/orthonormal-bases/orthonormal-basis-existence-finite-dimensional.md) and [the Laplace–Beltrami trace and sign](../../spectral-geometry/laplace-beltrami-operator/laplacian.md)
 - [Riemannian volume](../../riemannian-volume/riemannian-volume.md) for the density; the integral identity uses Stokes' theorem as described below.
 - [Rank–nullity](../../../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md); the even rank is the determinant argument above.
 

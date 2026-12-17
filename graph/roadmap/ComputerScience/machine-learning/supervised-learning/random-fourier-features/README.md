@@ -11,6 +11,6 @@ Random features replace a shift-invariant kernel $k(x, y) = k(x - y)$ by an expl
 
 ## Related topics
 
-- [Positive-definite kernels](../../../../Analysis/hilbert-spaces/positive-definite-kernels/README.md): the kernels approximated, and their feature maps; random features are a finite-dimensional, randomized feature map.
+- [Positive-definite kernels](../../../../Analysis/hilbert-spaces/kernels-and-reproducing-kernel-hilbert-spaces/positive-definite-kernels/README.md): the kernels approximated, and their feature maps; random features are a finite-dimensional, randomized feature map.
 - [Kernel ridge regression and GBLUP](../kernel-ridge-regression-and-gblup/README.md): a kernel machine that random features approximate by a linear one in the random feature space.
 - [Bochner's theorem](../../../../Probability/characteristic-functions/bochner-s-theorem/README.md): the Fourier representation of shift-invariant positive-definite kernels by probability measures.

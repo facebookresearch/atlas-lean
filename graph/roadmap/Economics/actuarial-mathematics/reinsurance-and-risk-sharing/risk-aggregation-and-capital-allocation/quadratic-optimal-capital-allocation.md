@@ -18,7 +18,7 @@ Each unit receives its $\zeta_i$-weighted expected loss plus the share $v_i$ of 
 
 ## Proof depends on
 
-- [Nearest points coincide with the convex projection](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-eq-of-is-nearest-point.md): after centring, the minimizer is the point of a hyperplane nearest the origin (proof of Theorem 1).
+- [Nearest points coincide with the convex projection](../../../../Analysis/hilbert-spaces/orthogonality-and-projections/hilbert-projection-theorem/convex-projection-eq-of-is-nearest-point.md): after centring, the minimizer is the point of a hyperplane nearest the origin (proof of Theorem 1).
 
 ## Sources
 

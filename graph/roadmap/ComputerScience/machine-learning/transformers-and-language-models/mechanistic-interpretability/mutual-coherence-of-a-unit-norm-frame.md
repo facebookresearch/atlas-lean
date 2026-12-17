@@ -14,11 +14,11 @@ For a tolerance $\varepsilon \in [0, 1)$, the dictionary $D$ is called **$\varep
 
 ## Depends on
 
-- [Finite frame](../../../../Analysis/hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
+- [Finite frame](../../../../Analysis/hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/is-frame.md)
 
 ## Proof depends on
 
-- [Finite frame](../../../../Analysis/hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
+- [Finite frame](../../../../Analysis/hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/is-frame.md)
 
 ## Sources
 

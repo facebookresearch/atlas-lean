@@ -17,13 +17,13 @@ The proof of equivalence observes that $|\langle x, f_j \rangle| = |\langle y, f
 ## Depends on
 
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
-- [Finite frame](../../hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
+- [Finite frame](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/is-frame.md)
 
 ## Proof depends on
 
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
-- [Finite frame](../../hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
-- [Orthogonal complement dimension](../../hilbert-spaces/orthogonal-complement-dimension.md)
+- [Finite frame](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/is-frame.md)
+- [Orthogonal complement dimension](../../hilbert-spaces/orthogonality-and-projections/orthogonal-projections/orthogonal-complement-dimension.md)
 
 ## Sources
 

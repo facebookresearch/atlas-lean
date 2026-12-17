@@ -17,16 +17,16 @@ $$
 ## Depends on
 
 - [Countable frame in a Hilbert space](hilbert-space-frame.md)
-- [Frame operator](../../hilbert-spaces/frames-in-hilbert-spaces/frame-operator.md)
-- [Canonical dual frame](../../hilbert-spaces/frames-in-hilbert-spaces/dual-frame.md)
+- [Frame operator](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/frame-operator.md)
+- [Canonical dual frame](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/dual-frame.md)
 - [Positive bounded operator on a Hilbert space](../../operator-theory/bounded-operators/positive-operator-hilbert.md)
 
 ## Proof depends on
 
 - [Countable frame in a Hilbert space](hilbert-space-frame.md)
 - [Bessel sequences and analysis–synthesis operators](bessel-sequence-and-analysis-synthesis-operators.md)
-- [Frame reconstruction formula](../../hilbert-spaces/frames-in-hilbert-spaces/frame-reconstruction.md)
-- [The canonical dual frame is a frame](../../hilbert-spaces/frames-in-hilbert-spaces/is-frame-dual-frame.md)
+- [Frame reconstruction formula](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/frame-reconstruction.md)
+- [The canonical dual frame is a frame](../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/is-frame-dual-frame.md)
 - [Bounded inverse theorem](../../operator-theory/bounded-operators/bounded-inverse-theorem.md)
 - [Positive bounded operator on a Hilbert space](../../operator-theory/bounded-operators/positive-operator-hilbert.md)
 

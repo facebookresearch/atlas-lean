@@ -17,10 +17,10 @@ Here a summand is identified with functions on its carrier, extended by zero. In
 - [Absolutely continuous, singular continuous and pure point spectral subspaces](spectral-subspaces-of-the-three-measure-types.md)
 - [Lebesgue decomposition of a measure](../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/lebesgue-decomposition-of-a-measure.md)
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
-- [A complete subspace has an orthogonal projection](../../../hilbert-spaces/of-complete-space.md)
+- [A complete subspace has an orthogonal projection](../../../hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md)
 - [Measurable scalar indicator function](../../../../MeasureTheory/measurable-spaces/pointwise-bounded-measurable-functions-and-unifo/indicator-const.md)
 - [Multiplication operator on $L^2$](../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md)
-- [Inner product on a finite ℓ² product of inner product spaces](../../../hilbert-spaces/hilbert-direct-sum-finite.md)
+- [Inner product on a finite ℓ² product of inner product spaces](../../../hilbert-spaces/orthonormal-bases/hilbert-direct-sum-finite.md)
 
 ## Proof depends on
 

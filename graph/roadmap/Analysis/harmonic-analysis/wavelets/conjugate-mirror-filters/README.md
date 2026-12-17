@@ -19,4 +19,4 @@ The pages below give the finite, periodic version on $\mathbb{Z}/2N$: when the e
 
 - [Haar system](../haar-system/README.md): the Haar filters are the shortest conjugate mirror filters.
 - [Convolution theorem for the discrete Fourier transform](../../discrete-fourier-analysis/inv-dft-mul-dft.md): filtering on $\mathbb{Z}/2N$ is circular convolution, which the discrete Fourier transform diagonalizes; in the frequency domain the conditions on $h$ and $g$ become Mallat's conditions (66)–(68) on $H$ and $G$.
-- [Frames in Hilbert spaces](../../../hilbert-spaces/frames-in-hilbert-spaces/README.md): an orthonormal filter bank is a tight frame with bound $1$ whose atoms are also linearly independent; oversampled filter banks give redundant frames.
+- [Frames in Hilbert spaces](../../../hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/README.md): an orthonormal filter bank is a tight frame with bound $1$ whose atoms are also linearly independent; oversampled filter banks give redundant frames.

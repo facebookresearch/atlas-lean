@@ -19,8 +19,8 @@ is an orthogonal direct sum. For $j\in\{\mathrm{ac},\mathrm{sc},\mathrm{pp}\}$ t
 - [Projection-valued measures on a Hilbert space](../projection-valued-measures.md)
 - [Finite complex coefficient measure of a PVM](../../../not-yet-classified/scalar-measure/scalar-measure.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-- [A complete subspace has an orthogonal projection](../../../hilbert-spaces/of-complete-space.md)
-- [Inner product on a finite ℓ² product of inner product spaces](../../../hilbert-spaces/hilbert-direct-sum-finite.md)
+- [A complete subspace has an orthogonal projection](../../../hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md)
+- [Inner product on a finite ℓ² product of inner product spaces](../../../hilbert-spaces/orthonormal-bases/hilbert-direct-sum-finite.md)
 - [Lebesgue decomposition of a measure](../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/lebesgue-decomposition-of-a-measure.md)
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 

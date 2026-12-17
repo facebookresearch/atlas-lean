@@ -31,7 +31,7 @@ gives the last two assertions.
 
 - [Finite-dimensional vector space](../../bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Rank–nullity theorem](../../linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
-- [A complete subspace has an orthogonal projection](../../../Analysis/hilbert-spaces/of-complete-space.md)
+- [A complete subspace has an orthogonal projection](../../../Analysis/hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md)
 - [Finite-dimensional subspaces are complete](../../../Topology/topological-modules/complete-of-finite-dimensional.md)
 
 ## Proof depends on

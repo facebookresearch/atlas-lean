@@ -16,7 +16,7 @@ For a unit input $v\in K$ the integrand in the leading loss coefficient is $\|BV
 
 ## Depends on
 
-- [Closed subspaces as ranges of orthogonal projections](../../hilbert-spaces/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md): $K$ is closed, and $I-P$ projects onto $K^\perp$. Thus $A|_K=G+B$ is an orthogonal decomposition of its outputs. The compression $G$ is self-adjoint on $K$, with $\|G\|,\|B\|\le M$.
+- [Closed subspaces as ranges of orthogonal projections](../../hilbert-spaces/orthogonality-and-projections/hilbert-projection-theorem/closed-subspaces-and-ranges-of-orthogonal-projections.md): $K$ is closed, and $I-P$ projects onto $K^\perp$. Thus $A|_K=G+B$ is an orthogonal decomposition of its outputs. The compression $G$ is self-adjoint on $K$, with $\|G\|,\|B\|\le M$.
 
 ## Proof depends on
 

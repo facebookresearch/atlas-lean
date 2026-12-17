@@ -25,12 +25,12 @@ The first term of $\phi_{n,d}$ bounds the variance and the second the bias.
 
 ## Depends on
 
-- [Kernel ridge regression fit](../../../../../Analysis/hilbert-spaces/representer-theorem/kernel-ridge-fit.md)
+- [Kernel ridge regression fit](../../../../../Analysis/hilbert-spaces/kernels-and-reproducing-kernel-hilbert-spaces/representer-theorem/kernel-ridge-fit.md)
 - [Minimum-norm ridgeless linear regression estimator](minimum-norm-interpolating-linear-estimator.md)
 
 ## Proof depends on
 
-- [Kernel ridge regression fit](../../../../../Analysis/hilbert-spaces/representer-theorem/kernel-ridge-fit.md)
+- [Kernel ridge regression fit](../../../../../Analysis/hilbert-spaces/kernels-and-reproducing-kernel-hilbert-spaces/representer-theorem/kernel-ridge-fit.md)
 - [Minimum-norm ridgeless linear regression estimator](minimum-norm-interpolating-linear-estimator.md)
 
 ## Expansion

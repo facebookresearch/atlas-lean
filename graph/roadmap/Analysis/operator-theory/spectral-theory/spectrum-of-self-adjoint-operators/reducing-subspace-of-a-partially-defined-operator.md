@@ -11,7 +11,7 @@ $$
 - [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [The adjoint of a partial linear map](../partial-hilbert-operators/adjoint-of-a-partial-linear-map.md)
-- [A complete subspace has an orthogonal projection](../../../hilbert-spaces/of-complete-space.md)
+- [A complete subspace has an orthogonal projection](../../../hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md)
 
 ## Sources
 

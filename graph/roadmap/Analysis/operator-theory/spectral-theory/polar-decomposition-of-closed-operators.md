@@ -15,7 +15,7 @@ There is a unique bounded partial isometry $U:H\to K$ with initial space $(\ker 
 ## Proof depends on
 
 - [Closed nonnegative form representation](closed-nonnegative-form-representation.md)
-- [Finite Hilbert products](../../hilbert-spaces/hilbert-direct-sum-finite.md)
+- [Finite Hilbert products](../../hilbert-spaces/orthonormal-bases/hilbert-direct-sum-finite.md)
 
 ## Proof outline
 

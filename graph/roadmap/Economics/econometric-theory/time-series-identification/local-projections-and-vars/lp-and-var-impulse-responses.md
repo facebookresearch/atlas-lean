@@ -42,11 +42,11 @@ The source assumes, in addition, that $\{w_t\}$ is jointly Gaussian (its Assumpt
 ## Depends on
 
 - [$L^p$ is complete for $1 \le p \le \infty$](../../../../MeasureTheory/lp-spaces/completeness-of-lp-spaces/inst-complete-space.md)
-- [A complete subspace has an orthogonal projection](../../../../Analysis/hilbert-spaces/of-complete-space.md)
+- [A complete subspace has an orthogonal projection](../../../../Analysis/hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md)
 
 ## Proof depends on
 
-- [A complete subspace has an orthogonal projection](../../../../Analysis/hilbert-spaces/of-complete-space.md): the projections $E^*$ and the uniqueness of $\beta_h$.
+- [A complete subspace has an orthogonal projection](../../../../Analysis/hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md): the projections $E^*$ and the uniqueness of $\beta_h$.
 
 ## Sources
 

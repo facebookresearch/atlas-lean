@@ -21,11 +21,11 @@ endowed with the $L^2$ inner product $(u, v)_H = \int_U u \cdot v\,dx$ and the g
 - [Sobolev space $H^1_0(U)$](../../weak-solutions-of-elliptic-equations/mem-h10-on.md)
 - [Weak divergence on a set](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-divergence-on.md)
 - [Bounded Lipschitz domain](../../regularity-of-domain-boundaries/is-bounded-lipschitz-domain.md)
-- [A complete subspace has an orthogonal projection](../../../hilbert-spaces/of-complete-space.md)
+- [A complete subspace has an orthogonal projection](../../../hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md)
 
 ## Proof depends on
 
-- [A complete subspace has an orthogonal projection](../../../hilbert-spaces/of-complete-space.md)
+- [A complete subspace has an orthogonal projection](../../../hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md)
 - [Weak divergence on a set](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-divergence-on.md)
 - [Bounded Lipschitz domain](../../regularity-of-domain-boundaries/is-bounded-lipschitz-domain.md)
 

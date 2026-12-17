@@ -49,7 +49,7 @@ and comparing with 1 gives the theorem.
 
 ## Proof depends on
 
-- [A complete subspace has an orthogonal projection](../../../../Analysis/hilbert-spaces/of-complete-space.md): the projection identities in steps 1, 3 and 4.
+- [A complete subspace has an orthogonal projection](../../../../Analysis/hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md): the projection identities in steps 1, 3 and 4.
 - [Frisch–Waugh–Lovell theorem](../../../../Probability/linear-models-multivariate/frisch-waugh-lovell-theorem/frisch-waugh-lovell.md)
 
 ## Sources

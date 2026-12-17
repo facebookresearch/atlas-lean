@@ -16,8 +16,8 @@ When $\|\varphi(x)\| \le R$ the bound is $D R / \sqrt{n}$, independent of the di
 
 ## Background
 
-- [Aronszajn's theorem](../../../Analysis/hilbert-spaces/positive-definite-kernels/is-pos-def-kernel-iff-exists-feature-map.md): background, the feature map $\varphi$ of a positive-definite kernel, to which the bound applies.
-- [Kernel Gram matrix](../../../Analysis/hilbert-spaces/representer-theorem/kernel-gram.md): background, the kernel matrix whose trace is $\sum_i \|\varphi(x_i)\|^2$.
+- [Aronszajn's theorem](../../../Analysis/hilbert-spaces/kernels-and-reproducing-kernel-hilbert-spaces/positive-definite-kernels/is-pos-def-kernel-iff-exists-feature-map.md): background, the feature map $\varphi$ of a positive-definite kernel, to which the bound applies.
+- [Kernel Gram matrix](../../../Analysis/hilbert-spaces/kernels-and-reproducing-kernel-hilbert-spaces/representer-theorem/kernel-gram.md): background, the kernel matrix whose trace is $\sum_i \|\varphi(x_i)\|^2$.
 
 ## Sources
 

@@ -14,7 +14,7 @@ Let $A$ be a densely defined operator on a separable complex Hilbert space $\mat
 
 ## Proof depends on
 
-- [Inner product on a finite ℓ² product of inner product spaces](../../hilbert-spaces/hilbert-direct-sum-finite.md)
+- [Inner product on a finite ℓ² product of inner product spaces](../../hilbert-spaces/orthonormal-bases/hilbert-direct-sum-finite.md)
 
 ## Expansion
 

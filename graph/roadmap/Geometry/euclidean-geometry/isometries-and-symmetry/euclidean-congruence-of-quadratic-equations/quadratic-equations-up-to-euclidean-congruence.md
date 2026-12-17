@@ -13,7 +13,7 @@ Let $K=\ker A$, and let $u$ be the orthogonal projection of $b$ onto $K$. A cent
 Statement prerequisites:
 
 - [Quadratic form of a real square matrix](../../../../LinearAlgebra/bilinear-and-quadratic-forms/quadratic-forms-of-real-matrices-under-congruenc/quad-form.md)
-- [Orthogonal projection onto a complete subspace](../../../../Analysis/hilbert-spaces/of-complete-space.md)
+- [Orthogonal projection onto a complete subspace](../../../../Analysis/hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md)
 
 Proof prerequisites:
 

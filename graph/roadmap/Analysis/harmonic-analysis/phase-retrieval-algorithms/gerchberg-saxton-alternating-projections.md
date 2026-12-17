@@ -28,12 +28,12 @@ so the magnitude discrepancy $\||C x_k| - b\|_{\ell^2} = \|u_k - P_M u_k\|_{\ell
 
 - [Phase retrieval problem and quotient metric](../phase-retrieval/phase-retrieval-problem-and-quotient-metric.md)
 - [Frame operator, canonical dual, and minimal-norm reconstruction](../gabor-frames/hilbert-frame-operator-and-canonical-dual.md)
-- [Orthogonal projection onto a closed subspace](../../hilbert-spaces/of-complete-space.md)
+- [Orthogonal projection onto a closed subspace](../../hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md)
 
 ## Proof depends on
 
 - [Frame operator, canonical dual, and minimal-norm reconstruction](../gabor-frames/hilbert-frame-operator-and-canonical-dual.md)
-- [Orthogonal projection onto a closed subspace](../../hilbert-spaces/of-complete-space.md)
+- [Orthogonal projection onto a closed subspace](../../hilbert-spaces/orthogonality-and-projections/orthogonal-projections/of-complete-space.md)
 
 ## Sources
 

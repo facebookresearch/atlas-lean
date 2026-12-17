@@ -10,4 +10,4 @@ A [multiresolution approximation](is-multiresolution-approximation.md) of $L^2(\
 
 - [Haar system](../haar-system/README.md): the multiresolution approximation by step functions on dyadic intervals, with scaling function $\mathbf{1}_{[0,1)}$ and the Haar wavelet.
 - [Conjugate mirror filters](../conjugate-mirror-filters/README.md): the filters $H$ and $G$ of the construction, and the perfect reconstruction of one level of the fast wavelet transform.
-- [Riesz bases](../../../hilbert-spaces/riesz-bases/README.md): property (5) says that the integer translates of a function in $V_0$ can be taken to form a Riesz basis of $V_0$, which Mallat then orthonormalizes.
+- [Riesz bases](../../../hilbert-spaces/frames-and-riesz-bases/riesz-bases/README.md): property (5) says that the integer translates of a function in $V_0$ can be taken to form a Riesz basis of $V_0$, which Mallat then orthonormalizes.

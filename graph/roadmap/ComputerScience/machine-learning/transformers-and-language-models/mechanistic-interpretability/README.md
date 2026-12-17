@@ -24,7 +24,7 @@ Mathematical foundations of mechanistic interpretability: almost-orthogonal supe
 
 ## Related topics
 
-- [Frames in Hilbert spaces](../../../../Analysis/hilbert-spaces/frames-in-hilbert-spaces/README.md): frame operators, canonical dual frames, and tight frames
+- [Frames in Hilbert spaces](../../../../Analysis/hilbert-spaces/frames-and-riesz-bases/frames-in-hilbert-spaces/README.md): frame operators, canonical dual frames, and tight frames
 - [Sparse recovery under the restricted isometry property](../../../../Analysis/approximation-theory/sparse-recovery-under-the-restricted-isometry-pr/README.md): exact and noisy sparse recovery by l1 minimization under RIP
 - [Sparse recovery by orthogonal matching pursuit](../../../../Analysis/approximation-theory/sparse-recovery-by-orthogonal-matching-pursuit/README.md): exact recovery condition from mutual coherence
 - [Structural causal models and counterfactuals](../../probabilistic-graphical-models/structural-causal-models-and-counterfactuals/README.md): Markovian SCMs, do-interventions, and counterfactual laws
