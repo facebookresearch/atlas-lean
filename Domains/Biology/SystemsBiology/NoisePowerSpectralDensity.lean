@@ -1023,17 +1023,6 @@ private theorem card_roots_charpoly :
     Multiset.card (J.map Complex.ofReal).charpoly.roots = n := by
   rw [IsAlgClosed.card_roots_eq_natDegree, Matrix.charpoly_natDegree_eq_dim, Fintype.card_fin]
 
-private theorem charpoly_eval_prod (t : ℂ) :
-    (J.map Complex.ofReal).charpoly.eval t =
-      ((J.map Complex.ofReal).charpoly.roots.map fun μ => t - μ).prod := by
-  conv_lhs => rw [← Polynomial.prod_multiset_X_sub_C_of_monic_of_roots_card_eq
-    (Matrix.charpoly_monic _) IsAlgClosed.card_roots_eq_natDegree]
-  rw [Polynomial.eval_multiset_prod, Multiset.map_map]
-  congr 1
-  apply Multiset.map_congr rfl
-  intro μ _
-  simp
-
 private theorem det_smul_one_add (c : ℂ) :
     (c • (1 : Matrix (Fin n) (Fin n) ℂ) + J.map Complex.ofReal).det =
       ((J.map Complex.ofReal).charpoly.roots.map fun μ => μ + c).prod := by
@@ -1043,7 +1032,8 @@ private theorem det_smul_one_add (c : ℂ) :
     ext i j
     by_cases h : i = j <;> simp [h]
     ring
-  rw [h2, Matrix.det_neg, Fintype.card_fin, charpoly_eval_prod] at h1
+  rw [h2, Matrix.det_neg, Fintype.card_fin,
+    (IsAlgClosed.splits _).eval_eq_prod_roots_of_monic (Matrix.charpoly_monic _) (-c)] at h1
   have h3 := Multiset.prod_map_neg ((J.map Complex.ofReal).charpoly.roots.map fun μ => -c - μ)
   rw [Multiset.map_map, Multiset.card_map, card_roots_charpoly J] at h3
   have h4 : ((J.map Complex.ofReal).charpoly.roots.map fun μ => μ + c) =
