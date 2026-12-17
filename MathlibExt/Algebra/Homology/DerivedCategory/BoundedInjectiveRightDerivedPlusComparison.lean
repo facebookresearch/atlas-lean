@@ -223,8 +223,9 @@ theorem boundedInjectiveModelRightDerivedPlusCohomologyIso_unit
       ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) =
       e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj K.obj) ≫ (HP n).map ((QD).map
         (F.mapCochainComplexPlus.map u)) at hn
-    simpa only [Category.assoc] using
-      congrArg (fun a => a ≫ (HP n).map ((boundedInjectiveModelDerivedPlusIso F u).hom)) hn
+    exact ((Category.assoc _ _ _).symm.trans
+      (congrArg (fun a => a ≫ (HP n).map ((boundedInjectiveModelDerivedPlusIso F u).hom)) hn)).trans
+        (Category.assoc _ _ _)
   rw [he]
   calc
     _ = e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj K.obj) ≫ (HP n).map
@@ -267,8 +268,9 @@ theorem boundedInjectiveModelRightDerivedPlusCohomologyIso_naturality
       ((F.mapHomologicalComplex (.up ℤ)).obj J'.obj) =
       e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫ (HP n).map ((QD).map
         (F.mapCochainComplexPlus.map g)) at hn
-    simpa only [Category.assoc] using
-      congrArg (fun a => a ≫ (HP n).map ((boundedInjectiveModelDerivedPlusIso F u').hom)) hn
+    exact ((Category.assoc _ _ _).symm.trans
+      (congrArg (fun a => a ≫ (HP n).map ((boundedInjectiveModelDerivedPlusIso F u').hom)) hn)).trans
+        (Category.assoc _ _ _)
   rw [he]
   calc
     _ = e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫ (HP n).map
@@ -282,7 +284,9 @@ theorem boundedInjectiveModelRightDerivedPlusCohomologyIso_naturality
           f)) :=
       congrArg (fun a => e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫ (HP n).map a)
         (boundedInjectiveModelDerivedPlusIso_naturality F u u' f g h)
-    _ = _ := by simp only [Functor.map_comp, Category.assoc]
+    _ = _ := by
+      simp only [Functor.map_comp]
+      exact (Category.assoc _ _ _).symm
 
 /-- The cohomology comparison is natural in augmentation squares up to cochain homotopy. -/
 @[reassoc]
@@ -314,8 +318,9 @@ theorem boundedInjectiveModelRightDerivedPlusCohomologyIso_naturality_homotopy
       ((F.mapHomologicalComplex (.up ℤ)).obj J'.obj) =
       e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫ (HP n).map ((QD).map
         (F.mapCochainComplexPlus.map g)) at hn
-    simpa only [Category.assoc] using
-      congrArg (fun a => a ≫ (HP n).map ((boundedInjectiveModelDerivedPlusIso F u').hom)) hn
+    exact ((Category.assoc _ _ _).symm.trans
+      (congrArg (fun a => a ≫ (HP n).map ((boundedInjectiveModelDerivedPlusIso F u').hom)) hn)).trans
+        (Category.assoc _ _ _)
   rw [he]
   calc
     _ = e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫ (HP n).map
@@ -329,7 +334,9 @@ theorem boundedInjectiveModelRightDerivedPlusCohomologyIso_naturality_homotopy
           f)) :=
       congrArg (fun a => e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫ (HP n).map a)
         (boundedInjectiveModelDerivedPlusIso_naturality_homotopy F u u' f g h)
-    _ = _ := by simp only [Functor.map_comp, Category.assoc]
+    _ = _ := by
+      simp only [Functor.map_comp]
+      exact (Category.assoc _ _ _).symm
 
 /-- The comparison commutes with natural transformations between additive functors. -/
 @[reassoc]
@@ -372,8 +379,9 @@ theorem boundedInjectiveModelRightDerivedPlusCohomologyIso_coefficient
       ((G.mapHomologicalComplex (.up ℤ)).obj J.obj) =
       e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫ (HP n).map ((QD).map
         (α.mapCochainComplexPlus.app J)) at hn
-    simpa only [Category.assoc] using
-      congrArg (fun a => a ≫ (HP n).map ((boundedInjectiveModelDerivedPlusIso G u).hom)) hn
+    exact ((Category.assoc _ _ _).symm.trans
+      (congrArg (fun a => a ≫ (HP n).map ((boundedInjectiveModelDerivedPlusIso G u).hom)) hn)).trans
+        (Category.assoc _ _ _)
   rw [he]
   calc
     _ = e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫ (HP n).map
@@ -387,7 +395,9 @@ theorem boundedInjectiveModelRightDerivedPlusCohomologyIso_coefficient
           K)) :=
       congrArg (fun a => e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫ (HP n).map a)
         ((boundedInjectiveModelDerivedPlusIso_coefficient F α u).symm)
-    _ = _ := by simp only [Functor.map_comp, Category.assoc]
+    _ = _ := by
+      simp only [Functor.map_comp]
+      exact (Category.assoc _ _ _).symm
 
 /-- The cohomology unit commutes with natural transformations between additive functors. -/
 @[reassoc]
@@ -415,8 +425,9 @@ theorem rightDerivedPlusCohomologyUnit_coefficient
       ((G.mapHomologicalComplex (.up ℤ)).obj K.obj) =
       e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj K.obj) ≫ (HP n).map ((QD).map
         (α.mapCochainComplexPlus.app K)) at hn
-    simpa only [Category.assoc] using
-      congrArg (fun a => a ≫ (HP n).map (G.rightDerivedFunctorPlusUnit.app K)) hn
+    exact ((Category.assoc _ _ _).symm.trans
+      (congrArg (fun a => a ≫ (HP n).map (G.rightDerivedFunctorPlusUnit.app K)) hn)).trans
+        (Category.assoc _ _ _)
   rw [he]
   calc
     _ = e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj K.obj) ≫ (HP n).map
@@ -428,6 +439,8 @@ theorem rightDerivedPlusCohomologyUnit_coefficient
         (F.rightDerivedFunctorPlusUnit.app K ≫ α.rightDerivedFunctorPlus.app ((QC).obj K)) :=
       congrArg (fun a => e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj K.obj) ≫ (HP n).map a)
         ((α.rightDerivedFunctorPlus_fac_app K).symm)
-    _ = _ := by simp only [Functor.map_comp, Category.assoc]
+    _ = _ := by
+      simp only [Functor.map_comp]
+      exact (Category.assoc _ _ _).symm
 
 end CategoryTheory.Functor
