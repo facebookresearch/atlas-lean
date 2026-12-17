@@ -17,11 +17,20 @@ Let billiard tables, billiard flows, periodic trajectories, computable points an
 
 ## Proof depends on
 
+
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Cantor encoding of a binary tape and its head position](cantor-tape-head-encoding.md)
+- [Affine formula for moving an encoded tape head right](encoded-right-head-shift.md)
+- [Orthogonal launch and impact give a periodic billiard orbit](orthogonal-billiard-retracing.md)
+- [A reversible computation without a transition into its start state cannot repeat](reversible-run-no-repetition.md)
 
 ## Expansion
 
-For every reversible Turing machine $M$ the source constructs a bounded planar billiard table whose billiard flow simulates $M$ step by step (Theorem 2): there are embeddings of a Cantor-type encoding of computation states into the table, a computable initial state corresponds to a rational boundary point from which the particle is launched orthogonally to $\partial B$, each transition of $M$ corresponds to a passage of the trajectory through corridors of the table built by adapting the computational bordisms of topological Kleene field theory, and halting states correspond to orthogonal arrivals at the boundary. Every Turing machine has an equivalent reversible one (Theorem 1 of the source, due to Bennett), so taking $M$ to be a universal reversible machine gives a fixed table. If $M$ halts on the input encoded by the starting point, the trajectory hits the boundary orthogonally, retraces its path and is periodic. If $M$ does not halt, injectivity of the dynamics of a reversible machine on computation states rules out a periodic loop, so the trajectory is not periodic. Undecidability of halting for the universal machine then gives the statement. The construction also shows that planar billiards are Turing complete (Corollary 1).
+The [rational tape-and-head encoding](cantor-tape-head-encoding.md) and the [affine right-shift formula](encoded-right-head-shift.md) give the numerical coordinates for Theorem 2. Its geometric construction must place copies of the encoding on state sections and assemble a bounded planar table with finitely piecewise smooth boundary. The corridors, adapted from computational bordisms, use parabolic reflectors for head moves, control walls for reading and writing, and reversed splitting walls to merge incoming beams. The construction must realize each transition as a passage between successive checkpoints, with no extra checkpoint crossings during a nonhalting run. It must also give an effective rational starting point on the initial boundary section with a computable inward normal launch direction, and arrange that a run halts precisely when its trajectory reaches the halting boundary section, where the arrival is orthogonal.
+
+For a halting run, the [orthogonal retracing lemma](orthogonal-billiard-retracing.md) gives periodicity once the regular path between launch and halting impact has been established. For a nonhalting run, [injectivity and the absence of a transition into the start state](reversible-run-no-repetition.md) exclude repeated configurations. To exclude a closed billiard orbit, the checkpoint property must also show that returning to the initial billiard state would repeat the initial configuration.
+
+The fixed-table reduction uses Bennett's reversible simulation (Theorem 1, cited rather than proved by Miranda and Ramos) and the normalizations in Remark 1: a single halting state and no computation transition entering the start state. Apply Theorem 2 to one universal reversible machine and effectively translate each machine-and-input pair into that table's launch data. The equivalence between halting and periodicity then transfers halting undecidability to this fixed table. The simulation of a universal machine also gives the Turing-completeness conclusion of Corollary 1, in the variable-time sense of Definitions 3 and 4.
 
 ## Sources
 

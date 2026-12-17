@@ -16,3 +16,7 @@ Planar billiard tables whose trajectories simulate Turing machines, so that peri
 - [Rational Approximation](rational-approximation.md)
 - [Is Computable Point](is-computable-point.md)
 - [Is Computable Direction](is-computable-direction.md)
+- [Cantor encoding of a binary tape and its head position](cantor-tape-head-encoding.md)
+- [Affine formula for moving an encoded tape head right](encoded-right-head-shift.md)
+- [Orthogonal launch and impact give a periodic billiard orbit](orthogonal-billiard-retracing.md)
+- [A reversible computation without a transition into its start state cannot repeat](reversible-run-no-repetition.md)
