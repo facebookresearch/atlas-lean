@@ -291,4 +291,27 @@ theorem stirredTank_outperforms_plugFlow {Q V : ℝ} {c : ℝ → ℝ} (hQ : 0 <
   obtain ⟨_, _, _, _, _, _, hlt⟩ := stirredTank_outperforms_plugFlow_benchmark hQ hτ h0 hc
   simpa only [cstrConversion, benchmark_cstrOutletA] using hlt
 
+/-- **A stirred tank outperforms a plug-flow reactor for autocatalysis, in residence time.**
+For `A + B → 2B` with rate constant `1`, feeds `cAf = 99/100` and `cBf = 1/100`, and residence
+time `1`, let `cA` be the plug-flow concentration of `A` as a function of residence time, with
+`cA 0 = 99/100` and `cA'(τ) = -cA(τ) * (1 - cA(τ))` within `[0, 1]`; here `1 - cA` is the
+concentration of `B`, since `cA + cB = cAf + cBf = 1`. Then the outlet is
+`cA 1 = 99 / (99 + exp 1)`, the plug-flow conversion `1 - cA 1 / (99/100)` equals
+`(exp 1 - 1) / (exp 1 + 99)` and is below `17/1000`; the stirred-tank balance
+`99/100 - x = x * (1 - x)` has `x = 9/10` as its only root in `[0, 99/100]`, whose conversion is
+`1/11`, above `9/100`; and the plug-flow conversion is strictly below the stirred-tank one.
+
+Derived here from `stirredTank_outperforms_plugFlow_benchmark`, the same statement for a
+profile in reactor volume, taken with unit flow and unit volume. -/
+theorem stirredTank_outperforms_plugFlow_residenceTime {cA : ℝ → ℝ} (h0 : cA 0 = 99 / 100)
+    (hc : ∀ τ ∈ Icc (0 : ℝ) 1, HasDerivWithinAt cA (-cA τ * (1 - cA τ)) (Icc 0 1) τ) :
+    cA 1 = 99 / (99 + Real.exp 1) ∧
+    1 - cA 1 / (99 / 100) = (Real.exp 1 - 1) / (Real.exp 1 + 99) ∧
+    1 - cA 1 / (99 / 100) < 17 / 1000 ∧
+    (∀ x : ℝ, (x ∈ Icc 0 (99 / 100) ∧ 99 / 100 - x = x * (1 - x)) ↔ x = 9 / 10) ∧
+    1 - (9 / 10 : ℝ) / (99 / 100) = 1 / 11 ∧ (9 / 100 : ℝ) < 1 / 11 ∧
+    1 - cA 1 / (99 / 100) < 1 - (9 / 10) / (99 / 100) :=
+  stirredTank_outperforms_plugFlow_benchmark one_pos (div_one 1) h0
+    (fun τ hτ ↦ by simpa only [inv_one, one_smul] using hc τ hτ)
+
 end Domains.Chemistry.Kinetics.AutocatalyticReactorComparison

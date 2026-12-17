@@ -11,12 +11,6 @@ concentrations $c_{Af} = 99/100$ and $c_{Bf} = 1/100$, and residence time $\tau 
 So the stirred tank reaches the higher conversion at the same residence time, whereas for irreversible first-order
 kinetics the plug-flow reactor always does: the first-order ordering does not extend to autocatalytic kinetics.
 
-## Depends on
-
-## Proof depends on
-
-- [A constant-flow plug-flow reactor is a batch reactor in residence time](plug-flow-reactor-as-a-batch-reactor-in-residence-time.md), for the plug-flow outlet
-
 ## Sources
 
 - J. B. Rawlings and J. G. Ekerdt, *Chemical Reactor Analysis and Design Fundamentals*, 2nd edition, paperback, seventh printing (November 2026), Nob Hill Publishing; freely distributed by the authors at <https://sites.engineering.ucsb.edu/~jbraw/chemreacfun/> (page numbers below are the printed ones): Section 4.3, Equation 4.40 (steady constant-density stirred tank, p. 128); Section 4.7, the comparisons of plug-flow and stirred-tank reactors for $n$th-order kinetics (pp. 156–160). The autocatalytic instance and its numbers are computed above.
