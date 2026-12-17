@@ -45,23 +45,25 @@ private def Represents {X : Type*} (R : X → X → Prop) (u : X → ℝ) : Prop
 
 open TopologicalSpace in
 /-- **Debreu's continuous utility representation theorem.** Let $X$ be a topological space
-and let $\succsim$ be a binary relation on $X$, where $x \succsim y$ reads "$x$ is weakly
-preferred to $y$". Suppose that $\succsim$ is complete ($x \succsim y$ or $y \succsim x$ for
-all $x, y \in X$) and transitive ($x \succsim y$ and $y \succsim z$ imply $x \succsim z$), that
-$\succsim$ is continuous (for every $x \in X$ the upper contour set
-$\{y \in X : y \succsim x\}$ and the lower contour set $\{y \in X : x \succsim y\}$ are closed
-in $X$), and that $X$ is second countable, or $X$ is connected and separable. Then there is a
-continuous function $u\colon X \to \mathbb{R}$ that represents $\succsim$, that is,
+and let $\succsim$ be a binary relation on $X$, where $x \succsim y$ means that $x$ is weakly
+preferred to $y$. Suppose that $\succsim$ is complete ($x \succsim y$ or $y \succsim x$ for all
+$x, y \in X$) and transitive ($x \succsim y$ and $y \succsim z$ imply $x \succsim z$), that
+$\succsim$ is continuous (for every $x \in X$ the upper contour set $\{y \in X : y \succsim x\}$
+and the lower contour set $\{y \in X : x \succsim y\}$ are closed in $X$), and that $X$ is
+second countable, or $X$ is connected and separable. Then there is a continuous function
+$u\colon X \to \mathbb{R}$ that represents $\succsim$, that is,
 $x \succsim y \iff u(x) \ge u(y)$ for all $x, y \in X$.
 
-Sources: Gerard Debreu, *Representation of a preference ordering by a numerical function*, in
-R. M. Thrall, C. H. Coombs and R. L. Davis (eds.), Decision Processes, Wiley, 1954,
-pp. 159–165, reprinted in Mathematical Economics: Twenty Papers of Gerard Debreu, Cambridge
-University Press, pp. 105–110, https://doi.org/10.1017/ccol052123736x.007, the representation
-theorems for continuous complete preorders (the statement) (not read; unverified); Gerard
-Debreu, *Continuity properties of Paretian utility*, International Economic Review 5(3),
-1964, pp. 285–293, https://doi.org/10.2307/2525513, the open-gap lemma (the second-countable
-case) (not read; unverified). -/
+Sources: Gerard Debreu, *Continuity properties of Paretian utility*, International Economic
+Review 5(3), 1964, pp. 285–293, https://doi.org/10.2307/2525513, Section 3, Proposition 3,
+p. 291 (the second-countable case) and Proposition 4, p. 291 (the connected separable case,
+which Debreu attributes to Eilenberg), both derived from the Corollary, pp. 289–290, which rests
+on the open-gap lemma, the Theorem of Section 1, p. 285; Gerard Debreu, *Representation of a
+preference ordering by a numerical function*, in R. M. Thrall, C. H. Coombs and R. L. Davis
+(eds.), Decision Processes, Wiley, 1954, pp. 159–165, reprinted in Mathematical Economics:
+Twenty Papers of Gerard Debreu, Cambridge University Press, pp. 105–110,
+https://doi.org/10.1017/ccol052123736x.007, Theorem II (the second-countable case), as Debreu
+(1964, p. 291) reports (not read; unverified). -/
 public theorem_wanted debreu_continuous_utility_representation {X : Type*}
     [TopologicalSpace X] (R : X → X → Prop) :
     IsRationalPreference R → IsContinuousPreference R →

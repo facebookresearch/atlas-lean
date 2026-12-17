@@ -37,6 +37,11 @@ utility theorem.
   Contributions to Probability and Statistics, Stanford University Press, 1960, 97–132
 * J.-C. Falmagne, A representation theorem for finite random scale systems, Journal of
   Mathematical Psychology 18(1) (1978), 52–72, https://doi.org/10.1016/0022-2496(78)90048-2
+* D. L. McFadden, Revealed stochastic preference: a synthesis, working paper, University of
+  California, Berkeley, 2003, https://eml.berkeley.edu/wp/mcfadden0603.pdf
+* H. Chu, Preference, utility, and Koopmans's contributions to modern macroeconomics,
+  ANPEC meeting paper, 2019,
+  https://www.anpec.org.br/encontro/2019/submissao/files_I/i1-1ae5cce9b709096b1b86af8488648f2b.pdf
 -/
 
 set_option autoImplicit false
@@ -102,16 +107,23 @@ programs:
 - **K5 (extreme programs)** there are programs $\underline{x}, \overline{x}$ with
   $U(\underline{x}) \le U(x) \le U(\overline{x})$ for every program $x$.
 
-Then there are a function $u\colon \mathbb{R}^m \to \mathbb{R}$, continuous on $X$ and taking
-two different values on $X$, and a function $V\colon \mathbb{R}^2 \to \mathbb{R}$, continuous
-on $u(X) \times U(X^{\mathbb{N}})$, with $r \mapsto V(r, s)$ strictly increasing on $u(X)$ for
-every $s \in U(X^{\mathbb{N}})$ and $s \mapsto V(r, s)$ strictly increasing on
-$U(X^{\mathbb{N}})$ for every $r \in u(X)$, such that $U(x) = V(u(x_1), U(\sigma x))$ for
-every program $x$.
+Koopmans (1960, Postulates P1–P5 and p. 292; not read; unverified) states that a utility
+function for programs satisfying his five postulates can be written as
+$U(x) = V(u(x_1), U(\sigma x))$ with an aggregator $V$ increasing in both arguments. The
+statement to prove here: there are a function $u\colon \mathbb{R}^m \to \mathbb{R}$, continuous
+on $X$ and taking two different values on $X$, and a function
+$V\colon \mathbb{R}^2 \to \mathbb{R}$, continuous on $u(X) \times U(X^{\mathbb{N}})$, with
+$r \mapsto V(r, s)$ strictly increasing on $u(X)$ for every $s \in U(X^{\mathbb{N}})$ and
+$s \mapsto V(r, s)$ strictly increasing on $U(X^{\mathbb{N}})$ for every $r \in u(X)$, such that
+$U(x) = V(u(x_1), U(\sigma x))$ for every program $x$.
 
-Source: Tjalling C. Koopmans, *Stationary ordinal utility and impatience*, Econometrica
-28(2), 1960, https://doi.org/10.2307/1907722, pp. 287–309, the five postulates on a utility
-function for programs and the recursive form they imply (not read; unverified). -/
+Source: Tjalling C. Koopmans, *Stationary ordinal utility and impatience*, Econometrica 28(2),
+1960, pp. 287–309, https://doi.org/10.2307/1907722, Postulates P1–P5 (the five postulates, K1–K5
+here) and p. 292 (the aggregator $V$ of the recursive form) (not read; unverified). These places
+are the ones given in Hugo Chu, *Preference, utility, and Koopmans's contributions to modern
+macroeconomics*, ANPEC meeting paper, 2019,
+https://www.anpec.org.br/encontro/2019/submissao/files_I/i1-1ae5cce9b709096b1b86af8488648f2b.pdf,
+Section 3. -/
 public theorem_wanted koopmans_stationary_recursive_utility (m : ℕ) (X : Set (Fin m → ℝ))
     (U : (ℕ → Fin m → ℝ) → ℝ) :
     X.Nonempty → IsCompact X → Convex ℝ X → KoopmansPostulates X U →
@@ -243,7 +255,11 @@ convergence, let $\underline{c}, \overline{c}$ be real numbers, $C = [\underline
 \overline{c}]$, and let $\psi\colon D \to C \times \mathcal{M}(D)$ be a homeomorphism. Let
 $\beta, \rho, \alpha$ be real numbers. Write $(c_d, m_d) = \psi(d)$.
 
-Then:
+Kreps and Porteus (1978, Sections 3–5; not read; unverified) state that KP1–KP4 characterize
+recursive expected utility representations and relate a preference for early resolution of
+uncertainty to convexity of $u_k(z, \cdot)$, and Epstein and Zin (1989, Section 3 and the
+appendices; not read; unverified) state the existence of recursive utility functions of this
+form. The statement to prove here:
 
 1. if $T \ge 1$ and $Z_k$ is nonempty for every $k < T$, then $(\succsim_k)$ satisfies
    KP1–KP4 if and only if it has a recursive expected utility representation;
@@ -291,7 +307,9 @@ public theorem_wanted epstein_zin_kreps_porteus_recursive_preferences (Z : ℕ �
 increasing and concave, and let $\ell, g$ be real numbers with $0 < \ell < g \le 2\ell$.
 Suppose that the 50-50 gamble lose $\ell$, gain $g$ is rejected at every wealth level:
 $\tfrac12 u(w - \ell) + \tfrac12 u(w + g) < u(w)$ for every $w \in \mathbb{R}$. Let $k$ be a
-positive integer. Then:
+positive integer. Rabin (2000, Appendix, the Theorem and the proof of the Corollary; not read;
+unverified) states that rejecting the gamble lose $\ell$, gain $g$ at every wealth level forces
+the rejection of much larger 50-50 gambles. The statement to prove here:
 
 1. for every positive integer $m$ with
    $$2 \sum_{i=1}^{k} \Big( \frac{g}{\ell} \Big)^{i-1} > \sum_{i=0}^{m+1}
@@ -347,13 +365,14 @@ $$q(x, A) = \sum_{B \subseteq X,\ A \subseteq B} (-1)^{\lvert B \setminus A \rve
 p(x, B) \ge 0$$
 for every nonempty $A \subseteq X$ and every $x \in A$.
 
-Sources: H. D. Block and J. Marschak, *Random orderings and stochastic theories of responses*,
-in I. Olkin et al. (eds.), Contributions to Probability and Statistics, Stanford University
-Press, 1960, pp. 97–132, necessity of the conditions (not read; unverified); Jean-Claude
-Falmagne, *A representation theorem for finite random scale systems*, Journal of
-Mathematical Psychology 18(1), 1978, https://doi.org/10.1016/0022-2496(78)90048-2,
-pp. 52–72, sufficiency of the conditions for
-every finite $X$ (not read; unverified). -/
+Sources: Daniel L. McFadden, *Revealed stochastic preference: a synthesis*, working paper,
+University of California, Berkeley, 2003, https://eml.berkeley.edu/wp/mcfadden0603.pdf,
+Theorem 3.3, equivalence of conditions (a) and (f), with Remarks 3.4 (the statement, for finite
+$X$ when the menus form a net, as the family of all nonempty menus does); Jean-Claude Falmagne,
+*A representation theorem for finite random scale systems*, Journal of Mathematical Psychology
+18(1), 1978, pp. 52–72, https://doi.org/10.1016/0022-2496(78)90048-2, Theorem 4 with Lemmas 1, 2
+and 4 (the construction of the probability on rankings, for sufficiency), as McFadden's proof of
+Theorem 3.3 cites them (not read; unverified). -/
 public theorem_wanted block_marschak_falmagne_random_utility {X : Type*} [Fintype X]
     [DecidableEq X] [Nonempty X] (p : X → Finset X → ℝ) :
     IsRandomChoiceRule p →

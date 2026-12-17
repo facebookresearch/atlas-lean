@@ -24,6 +24,8 @@ representation theorems.
 
 * L. J. Savage, The Foundations of Statistics, Wiley, 1954; 2nd rev. ed., Dover, 1972
 * P. C. Fishburn, Utility Theory for Decision Making, Wiley, 1970
+* G. Frahm and L. Hartmann, Some notes on Savage's representation theorem, Theory and
+  Decision 98(1) (2025), 85–93, https://doi.org/10.1007/s11238-024-10003-1
 * F. J. Anscombe and R. J. Aumann, A definition of subjective probability, The Annals of
   Mathematical Statistics 34(1) (1963), 199–205, https://doi.org/10.1214/aoms/1177704255
 * D. Schmeidler, Subjective probability and expected utility without additivity,
@@ -94,7 +96,7 @@ private noncomputable def boundedIntegral {S : Type*} (μ : Set S → ℝ) (φ :
   sSup {r : ℝ | ∃ ψ : S → ℝ, (Set.range ψ).Finite ∧ (∀ s, ψ s ≤ φ s) ∧
     r = simpleIntegral μ ψ}
 
--- Savage's postulates P1–P7 (Savage 1954, Chapters 1–5).
+-- Savage's postulates P1–P7 (Savage 1954, Sections 5.3–5.4).
 private structure SavageAxioms {S X : Type*} (R : (S → X) → (S → X) → Prop) : Prop where
   -- P1: weak order.
   p1 : IsWeakOrderOn Set.univ R
@@ -165,16 +167,23 @@ supremum, over all $\psi\colon S \to \mathbb{R}$ with finitely many values and $
 $\psi$. A *Savage representation* of $\succsim$ is a pair $(u, \mu)$ of a bounded function
 $u\colon X \to \mathbb{R}$ taking at least two values and a convex-ranged finitely additive
 probability $\mu$ on $S$ such that $f \succsim g \iff \int u \circ f\,d\mu \ge
-\int u \circ g\,d\mu$ for all acts $f, g$. Then $\succsim$ satisfies P1–P7 if and only if it
-has a Savage representation; and if $(u, \mu)$ is a Savage representation, then every Savage
-representation $(u', \mu')$ has $\mu' = \mu$ and $u' = a u + b$ for some real $a > 0$ and
-$b$, and an event $A$ is null if and only if $\mu(A) = 0$.
+\int u \circ g\,d\mu$ for all acts $f, g$. Savage (1954, Sections 5.3 and 5.4; not read;
+unverified) states that P1–P6 give a subjective expected utility representation of $\succsim$ on
+acts with finitely many values and that P7 extends it to all acts, and Fishburn (1970,
+Section 14.1; not read; unverified) states that P1–P7 force the utility to be bounded. The
+statement to prove here: $\succsim$ satisfies P1–P7 if and only if it has a Savage
+representation; and if $(u, \mu)$ is a Savage representation, then every Savage representation
+$(u', \mu')$ has $\mu' = \mu$ and $u' = a u + b$ for some real $a > 0$ and $b$, and an event $A$
+is null if and only if $\mu(A) = 0$.
 
-Sources: Leonard J. Savage, *The Foundations of Statistics*, Wiley, 1954; 2nd rev. ed.,
-Dover, 1972, Chapters 1–5 (the postulates and the representation theorem) and 2nd ed.,
-footnote on p. 80 (boundedness of utility) (not read; unverified); Peter C. Fishburn,
-*Utility Theory for Decision Making*, Wiley, 1970, Chapter 14, Section 14.1 (boundedness of
-$u$ under Savage's postulates) (not read; unverified). -/
+Sources: Leonard J. Savage, *The Foundations of Statistics*, Wiley, 1954; 2nd rev. ed., Dover,
+1972, Section 5.3 (postulates P1–P6 and the representation for acts with finitely many values),
+Section 5.4 (postulate P7 and the extension to all acts) and 2nd ed., p. 80 (boundedness of
+utility) (not read; unverified); Peter C. Fishburn, *Utility Theory for Decision Making*, Wiley,
+1970, Chapter 14, Section 14.1 (boundedness of $u$ under Savage's postulates) (not read;
+unverified). These places in Savage and Fishburn are the ones given in Gabriel Frahm and Lorenz
+Hartmann, *Some notes on Savage's representation theorem*, Theory and Decision 98(1), 2025,
+pp. 85–93, https://doi.org/10.1007/s11238-024-10003-1, Section 2. -/
 public theorem_wanted savage_subjective_expected_utility {S X : Type*} [Nonempty S]
     [Nonempty X] (R : (S → X) → (S → X) → Prop) :
     (SavageAxioms R ↔ ∃ (u : X → ℝ) (μ : Set S → ℝ), IsSavageRep R u μ) ∧
@@ -297,11 +306,14 @@ $U(a p + (1-a) q) = a U(p) + (1-a) U(q)$ for all $p, q \in \Delta(X)$ and $a \in
 $U(p) \ne U(q)$ for some $p, q \in \Delta(X)$; $U \circ f$ is $s \mapsto U(f(s))$. A pair
 $(U, P)$ *represents* $\succsim$ if $U$ is a nonconstant affine utility, $P$ is a finitely
 additive probability on $\Sigma$, and $f \succsim g \iff \int U \circ f\,dP \ge
-\int U \circ g\,dP$ for all $f, g \in \mathcal{F}$. Then $\succsim$ satisfies weak order,
-independence, Archimedean continuity, monotonicity and nondegeneracy if and only if some
-$(U, P)$ represents $\succsim$; and if $(U, P)$ and $(U', P')$ both represent $\succsim$,
-then $P' = P$ and there are real $a > 0$ and $b$ with $U'(p) = a U(p) + b$ for every
-$p \in \Delta(X)$.
+\int U \circ g\,dP$ for all $f, g \in \mathcal{F}$. Schmeidler (1989, Section 2, the
+Anscombe–Aumann Theorem, p. 578; not read; unverified) and Anscombe and Aumann (1963, Section 4,
+the Theorem, p. 202, for finitely many states; not read; unverified) state that these five
+axioms characterize the preferences with a subjective expected utility representation. The
+statement to prove here: $\succsim$ satisfies weak order, independence, Archimedean continuity,
+monotonicity and nondegeneracy if and only if some $(U, P)$ represents $\succsim$; and if
+$(U, P)$ and $(U', P')$ both represent $\succsim$, then $P' = P$ and there are real $a > 0$ and
+$b$ with $U'(p) = a U(p) + b$ for every $p \in \Delta(X)$.
 
 Sources: David Schmeidler, *Subjective probability and expected utility without additivity*,
 Econometrica 57(3), 1989, pp. 571–587, https://doi.org/10.2307/1911053, Section 2,
@@ -434,7 +446,11 @@ a binary relation $\succsim'$ on functions $S \to \mathbb{R}^X$ that agrees with
 $\mathcal{F}$ and satisfies weak order, comonotonic independence, Archimedean continuity,
 monotonicity and nondegeneracy on $L(\succsim)$, all read with $\succsim'$ in place of
 $\succsim$. It *reveals uncertainty aversion* if for all $f, g, h \in L(\succsim)$ and
-$a \in [0,1]$, $f \succsim' h$ and $g \succsim' h$ imply $a f + (1-a) g \succsim' h$. Then:
+$a \in [0,1]$, $f \succsim' h$ and $g \succsim' h$ imply $a f + (1-a) g \succsim' h$. Schmeidler
+(1989, Section 3: the Theorem, pp. 578–580, the Corollary, p. 581, and the Proposition,
+pp. 582–583; not read; unverified) states that these axioms characterize Choquet expected
+utility with a unique capacity, that the representation extends to $L(\succsim)$, and that
+uncertainty aversion corresponds to convexity of the capacity. The statement to prove here:
 
 1. $\succsim$ satisfies weak order, comonotonic independence, Archimedean continuity,
    monotonicity and nondegeneracy on $\mathcal{F}$ if and only if some $(U, \nu)$ represents
@@ -529,12 +545,14 @@ $U(p) \ne U(q)$ for some $p, q \in \Delta(X)$; $U \circ f$ is $s \mapsto U(f(s))
 $(U, C)$ *represents* $\succsim$ if $U$ is a nonconstant affine utility, $C \subseteq
 \Delta(\Sigma)$ is nonempty, convex and closed in $\mathbb{R}^{\Sigma}$, and
 $f \succsim g \iff \inf_{P \in C} \int U \circ f\,dP \ge \inf_{P \in C} \int U \circ g\,dP$
-for all $f, g \in \mathcal{F}$. Then $\succsim$ satisfies weak order, certainty independence,
-Archimedean continuity, monotonicity, uncertainty aversion and nondegeneracy if and only if
-some $(U, C)$ represents $\succsim$; if $(U, C)$ and $(U', C')$ both represent $\succsim$,
-then $C' = C$ and there are real $a > 0$ and $b$ with $U'(p) = a U(p) + b$ for every
-$p \in \Delta(X)$; and if $(U, C)$ represents $\succsim$, then for every act $f$ the infimum
-$\inf_{P \in C} \int U \circ f\,dP$ is attained at some $P \in C$.
+for all $f, g \in \mathcal{F}$. Gilboa and Schmeidler (1989, Section 2: axioms A.1–A.6, p. 144,
+and Theorem 1, p. 145; not read; unverified) state that these axioms characterize maxmin
+expected utility over a closed convex set of priors. The statement to prove here: $\succsim$
+satisfies weak order, certainty independence, Archimedean continuity, monotonicity, uncertainty
+aversion and nondegeneracy if and only if some $(U, C)$ represents $\succsim$; if $(U, C)$ and
+$(U', C')$ both represent $\succsim$, then $C' = C$ and there are real $a > 0$ and $b$ with
+$U'(p) = a U(p) + b$ for every $p \in \Delta(X)$; and if $(U, C)$ represents $\succsim$, then
+for every act $f$ the infimum $\inf_{P \in C} \int U \circ f\,dP$ is attained at some $P \in C$.
 
 Source: Itzhak Gilboa and David Schmeidler, *Maxmin expected utility with non-unique prior*,
 Journal of Mathematical Economics 18(2), 1989, pp. 141–153,
@@ -629,11 +647,12 @@ $r \in \mathbb{R}$ (lower semicontinuous), and for all $f, g \in \mathcal{F}$
 $$f \succsim g \iff \inf_{P \in E} \Big( \int U \circ f\,dP + c(P) \Big) \ge
 \inf_{P \in E} \Big( \int U \circ g\,dP + c(P) \Big);$$
 here $E$ and $c$ encode the cost $\Delta(\Sigma) \to [0, \infty]$ equal to $c$ on $E$ and to
-$\infty$ off $E$. Then $\succsim$ satisfies weak order, weak certainty independence, mixture
-continuity, monotonicity, uncertainty aversion and nondegeneracy if and only if some
-$(U, E, c)$ represents $\succsim$; and if $(U, E, c)$ and $(U', E', c')$ both represent
-$\succsim$, then there are real $a > 0$ and $b$ with $U'(p) = a U(p) + b$ for every
-$p \in \Delta(X)$.
+$\infty$ off $E$. Maccheroni, Marinacci and Rustichini (2006, Theorem 3; not read; unverified)
+state that these axioms characterize variational preferences. The statement to prove here:
+$\succsim$ satisfies weak order, weak certainty independence, mixture continuity, monotonicity,
+uncertainty aversion and nondegeneracy if and only if some $(U, E, c)$ represents $\succsim$;
+and if $(U, E, c)$ and $(U', E', c')$ both represent $\succsim$, then there are real $a > 0$ and
+$b$ with $U'(p) = a U(p) + b$ for every $p \in \Delta(X)$.
 
 Source: Fabio Maccheroni, Massimo Marinacci and Aldo Rustichini, *Ambiguity aversion,
 robustness, and the variational representation of preferences*, Econometrica 74(6), 2006,
@@ -727,10 +746,13 @@ W^{-}(\{s : v(f(s)) < t\})\,dt$$
 (Lebesgue integrals). A triple $(v, W^{+}, W^{-})$ *represents* $\succsim$ if $v$ is
 continuous and strictly increasing with $v(0) = 0$, $W^{+}$ and $W^{-}$ are strictly
 monotone capacities, and $f \succsim g \iff \mathrm{CPT}(f) \ge \mathrm{CPT}(g)$ for all acts
-$f, g$. Then $\succsim$ satisfies weak order, strong monotonicity, continuity and
-sign-comonotonic tradeoff consistency if and only if some $(v, W^{+}, W^{-})$ represents
-$\succsim$; and if $(v, W^{+}, W^{-})$ and $(v', W'^{+}, W'^{-})$ both represent $\succsim$,
-then $W'^{+} = W^{+}$, $W'^{-} = W^{-}$ and $v' = a v$ for some real $a > 0$.
+$f, g$. Wakker and Tversky (1993, Theorem 6.3, p. 159, with Observation 8.1, p. 160; not read;
+unverified) state that, for $n \ge 3$, these axioms characterize cumulative prospect theory
+representations. The statement to prove here: $\succsim$ satisfies weak order, strong
+monotonicity, continuity and sign-comonotonic tradeoff consistency if and only if some
+$(v, W^{+}, W^{-})$ represents $\succsim$; and if $(v, W^{+}, W^{-})$ and $(v', W'^{+}, W'^{-})$
+both represent $\succsim$, then $W'^{+} = W^{+}$, $W'^{-} = W^{-}$ and $v' = a v$ for some real
+$a > 0$.
 
 Sources: Peter Wakker and Amos Tversky, *An axiomatization of cumulative prospect theory*,
 Journal of Risk and Uncertainty 7(2), 1993, pp. 147–175, https://doi.org/10.1007/bf01065812,
