@@ -47,7 +47,7 @@ representation of the group G_l there, of order prime to l, into GL₂(F_l) is t
 representation into GL₂ over the ring of the valuation λ); the source does not state this
 conjugation statement. -/
 theorem exists_conj_map_eq {𝒪 : Type*} [CommRing 𝒪] [IsLocalRing 𝒪] {H : Type*} [Group H]
-    [Finite H] (hH : IsUnit (Nat.card H : IsLocalRing.ResidueField 𝒪))
+    (hH : IsUnit (Nat.card H : IsLocalRing.ResidueField 𝒪))
     (σ : H →* GL n 𝒪) (r : H →* GL n (IsLocalRing.ResidueField 𝒪))
     (h : ∀ x : H, ((GeneralLinearGroup.map (IsLocalRing.residue 𝒪) (σ x) :
       GL n (IsLocalRing.ResidueField 𝒪)) : Matrix n n (IsLocalRing.ResidueField 𝒪)).charpoly =

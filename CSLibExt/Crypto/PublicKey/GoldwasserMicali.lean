@@ -11,6 +11,7 @@ module
 public import CSLibExt.Crypto.Framework.Games
 public import CSLibExt.Crypto.PublicKey.SemanticSecurity
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
+import Mathlib.Algebra.Ring.Parity
 
 /-!
 # Goldwasser–Micali probabilistic encryption
@@ -133,15 +134,10 @@ end Bit
 
 /-- **Square units.** In a commutative monoid, a unit is the square of a unit as soon as it is a
 square. -/
+@[deprecated "Use `Units.isSquare_coe_iff`." (since := "2026-12-15")]
 theorem isSquare_units_iff {R : Type*} [CommMonoid R] (c : Rˣ) :
-    IsSquare c ↔ IsSquare (c : R) := by
-  constructor
-  · rintro ⟨r, rfl⟩
-    exact ⟨r, by simp⟩
-  · rintro ⟨r, hr⟩
-    have hu : IsUnit r := isUnit_of_mul_isUnit_left (hr ▸ c.isUnit)
-    refine ⟨hu.unit, Units.ext ?_⟩
-    simp [hr]
+    IsSquare c ↔ IsSquare (c : R) :=
+  Units.isSquare_coe_iff.symm
 
 /-- **Squares in a product**: a pair is a square exactly when both coordinates are. -/
 theorem isSquare_prod_iff {R S : Type*} [Mul R] [Mul S] (a : R × S) :
@@ -174,7 +170,7 @@ theorem isSquare_iff_euler {p q : ℕ} [hp : Fact p.Prime] [hq : Fact q.Prime] (
   rw [he] at hunit
   have h₁ : ((c : ZMod (p * q)).cast : ZMod p) ≠ 0 := (Prod.isUnit_iff.mp hunit).1.ne_zero
   have h₂ : ((c : ZMod (p * q)).cast : ZMod q) ≠ 0 := (Prod.isUnit_iff.mp hunit).2.ne_zero
-  rw [isSquare_units_iff, hsq, he, isSquare_prod_iff, ZMod.euler_criterion p h₁,
+  rw [← Units.isSquare_coe_iff, hsq, he, isSquare_prod_iff, ZMod.euler_criterion p h₁,
     ZMod.euler_criterion q h₂]
 
 /-- **Goldwasser–Micali trapdoor decryption of one bit**: with the factors `p` and `q`, output

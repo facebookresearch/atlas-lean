@@ -8,13 +8,13 @@ $$\partial_t u_i = \frac{\sigma^2}{2}\Delta u_i + \phi_i(u), \qquad u_i(0,\cdot)
 
 where $\phi_i(u) = \sum_{j\ne i}\big\langle \mathbf 1(\xi(0) = j)h_{j,i}(0,\xi) - \mathbf 1(\xi(0) = i)h_{i,j}(0,\xi)\big\rangle_u$ is an expectation under the voter-model stationary law with densities $u$.
 
-The reaction term is itself a replicator vector field for a **modified game**. For the $2\times2$ game $\begin{pmatrix}\alpha & \beta\\ \gamma & \delta\end{pmatrix}$, with $u$ the frequency of strategy $1$, the replicator equation is $\dot u = u(1-u)(\beta - \delta + \Gamma u)$ with $\Gamma = \alpha - \beta - \gamma + \delta$, and the limit reaction term is the replicator field of
+The reaction term is itself a replicator vector field for a **modified game**. For the $2\times2$ game $\begin{pmatrix}\alpha & \beta\\ \gamma & \delta\end{pmatrix}$, with $u$ the frequency of strategy $1$, the replicator equation is $\dot u = u(1-u)(\beta - \delta + \Gamma u)$ with $\Gamma = \alpha - \beta - \gamma + \delta$, and the limit reaction term is $p_1$ times ($\bar p_1$ times, for Death–Birth) the replicator field of
 
 $$\begin{pmatrix}\alpha & \beta + \theta\\ \gamma - \theta & \delta\end{pmatrix}, \qquad \theta_{BD} = \frac{p_2}{p_1}(\alpha+\beta-\gamma-\delta), \qquad \theta_{DB} = \frac{\bar p_2}{\bar p_1}(\alpha+\beta-\gamma-\delta) - \frac{p(v_1|v_2)}{\kappa\,\bar p_1}(\beta-\gamma),$$
 
 where $p_1,p_2,\bar p_1,\bar p_2, p(v_1|v_2)$ are non-coalescence probabilities of random walks started from $0$ and from one or two random neighbor steps.
 
-**Theorem (two-strategy phase diagram).** Let $\phi$ be the limiting cubic, with interior root $\bar u$ when it exists, and classify: $S_1$ ($\phi'(0) > 0$, $\phi'(1) > 0$, $\bar u$ attracting), $S_2$ ($\phi'(0) < 0$, $\phi'(1) < 0$, $\bar u$ repelling), $S_3$ ($\phi < 0$ on $(0,1)$), $S_4$ ($\phi > 0$ on $(0,1)$). For $\varepsilon < \varepsilon_0(G)$: in $S_3$ strategy $2$ takes over, in $S_4$ strategy $1$ takes over, in $S_2$ strategy $1$ takes over if $\bar u < 1/2$ and strategy $2$ if $\bar u > 1/2$, and in $S_1$ the strategies coexist; moreover for every $\delta > 0$ and $\varepsilon < \varepsilon_0(G,\delta)$, any stationary law concentrated on configurations with infinitely many of each strategy satisfies $\sup_x|\nu(\xi(x) = 1) - \bar u| < \delta$.
+**Theorem (two-strategy phase diagram).** Let $\phi$ be the limiting cubic, with interior root $\bar u$ when it exists, and classify: $S_1$ ($\phi'(0) > 0$, $\phi'(1) > 0$, $\bar u$ attracting), $S_2$ ($\phi'(0) < 0$, $\phi'(1) < 0$, $\bar u$ repelling), $S_3$ ($\phi'(0)<0<\phi'(1)$, so $\phi<0$ on $(0,1)$), $S_4$ ($\phi'(0)>0>\phi'(1)$, so $\phi>0$ on $(0,1)$). For $\varepsilon < \varepsilon_0(G)$: in $S_3$ strategy $2$ takes over, in $S_4$ strategy $1$ takes over, in $S_2$ strategy $1$ takes over if $\bar u < 1/2$ and strategy $2$ if $\bar u > 1/2$, and in $S_1$ the strategies coexist; moreover for every $\delta > 0$ and $\varepsilon < \varepsilon_0(G,\delta)$, any stationary law concentrated on configurations with infinitely many of each strategy satisfies $\sup_x|\nu(\xi(x) = 1) - \bar u| < \delta$.
 
 ## Expansion
 

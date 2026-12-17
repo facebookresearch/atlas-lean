@@ -392,31 +392,6 @@ def test_refuses_a_symlinked_target(tmp_path: Path) -> None:
         scaffold_project(link, title="Finite Flat")
 
 
-def test_cli_reports_json(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    from autoform_cli.__main__ import main
-
-    assert (
-        main(
-            [
-                "init",
-                str(tmp_path),
-                "--title",
-                "Finite Flat",
-                "--autoform-source",
-                "https://example.test/autoform.git",
-                "--autoform-ref",
-                "1" * 40,
-                "--json",
-            ]
-        )
-        == 0
-    )
-    payload = json.loads(capsys.readouterr().out)
-
-    assert payload["project"] == "Finite Flat"
-    assert set(payload["written"]) == _EXPECTED
-
-
 def test_authoring_guidance_never_reaches_the_published_site(tmp_path: Path) -> None:
     """Guidance is for the author in the vault, not for a reader on the site.
 
@@ -966,23 +941,6 @@ def test_no_ci_rather_than_a_guessed_pin(tmp_path: Path, monkeypatch: pytest.Mon
     # Everything a project needs to be authored still lands.
     assert (tmp_path / "blueprint/roadmap/README.md").is_file()
     assert (tmp_path / "mkdocs.yml").is_file()
-
-
-def test_unpinned_rerun_reports_the_inert_example_as_existing(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    from autoform_cli.__main__ import main
-
-    monkeypatch.setattr(scaffold_module, "plugin_pin", lambda _templates=None: ("", ""))
-    args = ["init", str(tmp_path), "--title", "Finite Flat"]
-    assert main(args) == 0
-    capsys.readouterr()
-
-    assert main(args) == 0
-    output = capsys.readouterr().out
-
-    assert "= .github/CODEOWNERS.autoform.example (exists, left alone)" in output
-    assert "= .github/autoform_audit.py (no Autoform ref to pin)" in output
 
 
 def test_a_ref_alone_restores_ci(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -60,7 +60,8 @@ Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 public def greensH (S : Type*) [Semigroup S] (s t : S) : Prop :=
   greensR S s t ∧ greensL S s t
 
-/-- The H-class of `e` in a semigroup `S`: the set of elements H-related
+/-- **$\mathcal{H}$-class of an element.**
+The H-class of `e` in a semigroup `S`: the set of elements H-related
 to `e`.
 Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa
 (eds.), _Handbook of Formal Languages_, vol. 1, Springer, 1997, pp. 679–746,
@@ -142,7 +143,8 @@ private theorem hclass_mul (S : Type*) [Semigroup S] (e a b : S)
       (b' * a') * (a * b) = b' * ((a' * a) * b) := by simp only [mul_assoc]
       _ = e := by rw [ha'a, heb, hb'b]
 
-/-- In a finite semigroup, the H-class of an idempotent `e` is a group with
+/-- **The $\mathcal{H}$-class of an idempotent of a finite semigroup is a group.**
+In a finite semigroup, the H-class of an idempotent `e` is a group with
 identity `e`: its subtype carries a `Group` structure whose identity element
 is `e` and whose multiplication agrees with the semigroup multiplication.
 Source: J.-É. Pin, "Syntactic semigroups", in G. Rozenberg and A. Salomaa

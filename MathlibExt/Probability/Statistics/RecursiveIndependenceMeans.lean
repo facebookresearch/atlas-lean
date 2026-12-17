@@ -28,7 +28,7 @@ open MeasureTheory ProbabilityTheory
 /-- If both binary classes have positive mass and their conditional means of an integrable
 real observation differ, the observation and label are marginally dependent. -/
 theorem not_indepFun_of_classMean_ne {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → ℝ) (Y : Ω → Bool)
+    (μ : Measure Ω) (X : Ω → ℝ) (Y : Ω → Bool)
     (hx : Integrable X μ) (hy : Measurable Y) (hpos : ∀ b, 0 < μ.real (Y ⁻¹' {b}))
     (hmean : (∫ ω in Y ⁻¹' {true}, X ω ∂μ) / μ.real (Y ⁻¹' {true}) ≠
       (∫ ω in Y ⁻¹' {false}, X ω ∂μ) / μ.real (Y ⁻¹' {false})) : ¬ IndepFun X Y μ := by

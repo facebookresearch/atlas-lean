@@ -552,7 +552,7 @@ lemma separated_cover_all {M : Finset α} {a b u v : α} {R : Finset α}
 lemma isolated_full (C : Fin 3 → Cost α) {M R : Finset α} {a b u v : α}
     (hs : Separated M a b u v R)
     (hc : ∀ x ∈ M, x = a ∨ x = b ∨ x = u ∨ x = v ∨ x ∈ R)
-    (_h0 : TopTwo (C 0) M a b) (h1 : TopTwo (C 1) M a b)
+    (h1 : TopTwo (C 1) M a b)
     (h0a : C 0 (insert u R) ≤ C 0 {a}) (h0b : C 0 (insert u R) ≤ C 0 {b})
     (h1ab : C 1 {a} ≤ C 1 {b}) : Complete C M := by
   have hva : C 1 {v} ≤ C 1 {a} :=
@@ -772,7 +772,7 @@ lemma isolated_oriented (C : Fin 3 → Cost α) {M R : Finset α} {a b u v : α}
     · have hUb : C 0 (insert u R) ≤ C 0 {b} := le_of_not_ge hbig
       have hUa := hUb.trans hba
       by_cases hab : C 1 {a} ≤ C 1 {b}
-      · exact seed_of_complete (isolated_full C hs hc h0 h1 hUa hUb hab)
+      · exact seed_of_complete (isolated_full C hs hc h1 hUa hUb hab)
       · have hba1 : C 1 {b} ≤ C 1 {a} := le_of_not_ge hab
         have hc' : ∀ x ∈ M, x = b ∨ x = a ∨ x = u ∨ x = v ∨ x ∈ R := by
           intro x hx
@@ -781,7 +781,7 @@ lemma isolated_oriented (C : Fin 3 → Cost α) {M R : Finset α} {a b u v : α}
           · exact Or.inl h
           · exact Or.inr (Or.inr h)
         exact seed_of_complete (isolated_full C (separated_swap_ab hs) hc'
-          (topTwo_symm h0) (topTwo_symm h1) hUb hUa hba1)
+          (topTwo_symm h1) hUb hUa hba1)
 
 lemma seed_isolated (C : Fin 3 → Cost α) {M : Finset α} {a b u v : α}
     (h0 : TopTwo (C 0) M a b) (h1 : TopTwo (C 1) M a b)
