@@ -303,7 +303,7 @@ Gram matrix $\Gamma$) and error covariance $E \succ 0$:
    $f \in \operatorname{span}\{G_i\}$ almost everywhere;
 2. for $r_0 \in [a,b]$ and $u = (\int_a^b G_i)_i \ne 0$: for $u^\top c = 1$ the
    kernel $A = \sum_i c_i G_i$ is unimodular with spread
-   $12 \int (r - r_0)^2 A^2 = c^\top S c$, $S \succ 0$, and a boxcar of width $L$
+   $12 \int (r - r_0)^2 A^2 = c^\top S c$, $S \succ 0$, and a boxcar of height $1/L$ and width $L$
    centered at $r_0$ inside $[a,b]$ has spread $L$;
 3. for the same $r_0$ and $u$, $w > 0$ and $\theta \in [0, \pi/2]$, with
    $Q_\theta = \cos\theta \, S + w \sin\theta \, E$ and
@@ -454,7 +454,8 @@ conductor at a depth $L > z_K$.
    response at $\omega_j$) by some admissible profile iff by a $D^+$ profile with at most $2M$
    sheets iff $c_j = a + \int d\tau(\lambda)/(\lambda + i\omega_j)$ for all $j$ for some spectral
    data $(a, \tau) \ne (0, 0)$;
-5. given such data and errors $s_j > 0$, let the misfit of a vector $r$ be
+5. given data $c_j$ at frequencies $0 < \omega_1 < \dots < \omega_M$ (fitted or not) and errors
+   $s_j > 0$, let the misfit of a vector $r$ be
    $\chi^2(r) = \sum_j |r_j - c_j|^2/s_j^2$; if some admissible response vector (the responses
    $r_j$ at $\omega_j$ of one admissible profile) has misfit below $\sum_j |c_j|^2/s_j^2$, then
    $\chi^2$ attains its infimum over admissible response vectors at a unique one, which is the

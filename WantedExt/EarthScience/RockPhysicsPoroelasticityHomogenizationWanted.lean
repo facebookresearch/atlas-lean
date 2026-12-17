@@ -168,8 +168,7 @@ $\int_0^T \int \sum_i \bigl(-\rho (u_t)_i \, \partial_t \varphi_i + \sum_{j,k,l}
    stiffness $C^{\mathrm{eff}}$, both with the same $f$, then $\int_0^T \int |u^\varepsilon - u^0|^2
    \to 0$ as $\varepsilon \to 0^+$, and $\int_0^T \int Du^\varepsilon_{il} \, g \to \int_0^T \int
    Du^0_{il} \, g$ for all $i, l$ and every continuous compactly supported $g(t, x)$;
-3. normal-incidence long waves have $\langle\rho\rangle v^2 \in \{C_{33}, C_{44}\}$: the acoustic
-   tensor $(C^{\mathrm{eff}}_{i3m3})_{i,m}$ for direction $x_3$ is
+3. the acoustic tensor $(C^{\mathrm{eff}}_{i3m3})_{i,m}$ for direction $x_3$ is
    $\operatorname{diag}(C_{44}, C_{44}, C_{33})$; and $C_{66} \ge C_{44}$, with equality iff $\mu$
    is almost everywhere constant on $[0, 1]$.
 
@@ -177,7 +176,7 @@ Sources:
 - G. E. Backus, Long-wave elastic anisotropy produced by horizontal layering, *Journal of
   Geophysical Research* 67 (1962), pp. 4427–4440,
   [DOI:10.1029/jz067i011p04427](https://doi.org/10.1029/jz067i011p04427), credited for the effective
-  VTI constants (item 1) and long-wave speeds and $C_{66}\ge C_{44}$ (item 3), as presented in
+  VTI constants (item 1), acoustic tensor and $C_{66}\ge C_{44}$ (item 3), as presented in
   G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University
   Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753),
   §4.13, pp. 210–215 (not read; unverified).

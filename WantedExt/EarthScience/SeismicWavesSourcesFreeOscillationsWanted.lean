@@ -765,14 +765,13 @@ z \times u') \, dV$ and the overlap with weight $w(r) P(x)$ is $\int_{|x| < a} w
    Coriolis elements of the spheroidal fields of $Y_m$ and $Y_{m'}$ ($|m|, |m'| \le l$) vanish for
    $m \ne m'$ and equal $m \beta$ times the kinetic norm (the overlap with weight $\rho$) for
    $m = m'$; the same holds for the toroidal fields of a nonzero $W$ of class $C^1$ on $[0, a]$
-   with $\beta = 1/(l(l+1))$; to first order in the rotation rate $\Omega$ this gives
-   $\omega_m = \omega_0 + m \beta \Omega$ (equally spaced);
+   with $\beta = 1/(l(l+1))$;
 2. for an axisymmetric degree-2 (ellipticity) perturbation $q(r) P_2(\cos\theta)$, with $q$
    continuous on $[0, a]$ and $P_2(\cos\theta) = (3x_3^2/|x|^2 - 1)/2$, and any $U, V$ of class
    $C^1$ on $[0, a]$, there are $A, C \in \mathbb{C}$ such that the overlaps with weight
    $q(r) P_2(\cos\theta)$ of the spheroidal fields of $Y_m$ and $Y_{m'}$ vanish for $m \ne m'$ and
-   equal $(A + C m^2)$ times the unweighted norm $\int_{|x| < a} |u|^2 \, dV$ for $m = m'$, even in
-   $m$, so without rotation $\pm m$ stay degenerate.
+   equal $(A + C m^2)$ times the unweighted norm $\int_{|x| < a} |u|^2 \, dV$ for $m = m'$,
+   even in $m$.
 
 Sources:
 - G. Backus and F. Gilbert, The rotational splitting of the free oscillations of the Earth,
