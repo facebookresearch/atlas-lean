@@ -55,7 +55,7 @@ theorem singleCocycleArrow_toSingleMk (f : P.cochainComplex.X (-(n : ℤ)) ⟶ Y
       (Cochain.toSingleMk f (by simp)).v (-(n : ℤ)) 0 (by simp) ≫
         (HomologicalComplex.singleObjXSelf (.up ℤ) 0 Y).hom = _
   rw [Cochain.toSingleMk_v]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 /-- The original arrow of every actual native single cocycle is closed. -/
 theorem singleCocycleArrow_closed
@@ -66,20 +66,22 @@ theorem singleCocycleArrow_closed
   rw [singleCocycleArrow_toSingleMk,
     ← cancel_epi (P.cochainComplexXIso (-((n + 1 : ℕ) : ℤ)) (n + 1) rfl).hom]
   simpa only [P.cochainComplex_d _ _ (n + 1) n rfl rfl,
-    Category.assoc, Category.comp_zero] using hf
+    Category.assoc, Limits.comp_zero] using hf
 
 /-- Zero has the original zero projective arrow. -/
 @[simp]
 theorem singleCocycleArrow_zero :
     singleCocycleArrow P n (0 : Cocycle P.cochainComplex ((singleFunctor C 0).obj Y) (n : ℤ)) =
       0 := by
-  simp only [singleCocycleArrow, Cochain.zero_v, Category.comp_zero, Category.zero_comp]
+  simp only [singleCocycleArrow, Cocycle.coe_zero, Cochain.zero_v,
+    Limits.comp_zero, Limits.zero_comp]
 
 /-- The actual projective arrow reader is additive in the native cocycle. -/
 theorem singleCocycleArrow_add
     (z z' : Cocycle P.cochainComplex ((singleFunctor C 0).obj Y) (n : ℤ)) :
     singleCocycleArrow P n (z + z') = singleCocycleArrow P n z + singleCocycleArrow P n z' := by
-  simp only [singleCocycleArrow, Cochain.add_v, Preadditive.comp_add, Preadditive.add_comp]
+  simp only [singleCocycleArrow, Cocycle.coe_add, Cochain.add_v,
+    Preadditive.comp_add, Preadditive.add_comp]
 
 /-- The original arrow reader as an additive map, using the actual native components. -/
 def singleCocycleArrowAddHom :
@@ -128,8 +130,8 @@ theorem extEquivCohomologyClass_extMk_singleCocycle
       CohomologyClass.mk z := by
   obtain ⟨f, hf, rfl⟩ := Cocycle.toSingleMk_surjective z (-(n : ℤ)) (by simp)
     (-((n + 1 : ℕ) : ℤ)) (by lia)
-  rw [singleCocycleArrow_toSingleMk, extEquivCohomologyClass_extMk]
-  simp only [Category.assoc, Iso.hom_inv_id_assoc]
+  rw [extEquivCohomologyClass_extMk]
+  simp only [singleCocycleArrow_toSingleMk, Category.assoc, Iso.hom_inv_id_assoc]
 
 /-- The existing native inverse equivalence is exactly ExtMk of the actual original arrow. -/
 theorem extMk_singleCocycle_eq
@@ -171,8 +173,13 @@ theorem extEquivCohomologyClass_symm_hom
   obtain ⟨z, rfl⟩ := x.mk_surjective
   simp only [extEquivCohomologyClass_symm_mk_hom,
     DerivedCategory.singleFunctorIsoCompQ, Iso.refl_hom, Iso.refl_inv, NatTrans.id_app,
-    Category.id_comp, ShiftedHom.comp_mk₀_id, ShiftedHom.mk₀_comp,
-    CohomologyClass.toShiftedHom_mk]
+    Category.id_comp, ShiftedHom.mk₀_comp, CohomologyClass.toShiftedHom_mk]
+  let t := ShiftedHom.map (Cocycle.equivHomShift.symm z) DerivedCategory.Q
+  change inv (DerivedCategory.Q.map P.π') ≫
+      t.comp (ShiftedHom.mk₀ (0 : ℤ) rfl (𝟙 _)) (by simp) =
+    inv (DerivedCategory.Q.map P.π') ≫ t
+  exact congrArg (fun m => inv (DerivedCategory.Q.map P.π') ≫ m)
+    (ShiftedHom.comp_mk₀_id t (0 : ℤ) rfl)
 
 /-- Every specified single-cocycle Ext class has the actual native augmentation reader. -/
 theorem extEquivCohomologyClass_symm_after_augmentation

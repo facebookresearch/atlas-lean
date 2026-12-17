@@ -128,8 +128,11 @@ theorem resolutionHomologyMap_composition {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z
     have hleft : φ.f 0 ≫ (ψ.f 0 ≫ T.π.f 0) = φ.f 0 ≫ (Q.π.f 0 ≫ g) :=
       congrArg (fun k : Q.complex.X 0 ⟶ Z => φ.f 0 ≫ k) hψ
     have hright : φ.f 0 ≫ (Q.π.f 0 ≫ g) = P.π.f 0 ≫ (f ≫ g) := by
-      simpa only [Category.assoc] using
-        congrArg (fun k : P.complex.X 0 ⟶ Y => k ≫ g) hφ
+      calc
+        _ = (φ.f 0 ≫ Q.π.f 0) ≫ g := (Category.assoc _ _ _).symm
+        _ = (P.π.f 0 ≫ f) ≫ g :=
+          congrArg (fun k : P.complex.X 0 ⟶ Y => k ≫ g) hφ
+        _ = _ := Category.assoc _ _ _
     simpa only [Category.assoc] using hleft.trans hright
   · exact hθ
 
