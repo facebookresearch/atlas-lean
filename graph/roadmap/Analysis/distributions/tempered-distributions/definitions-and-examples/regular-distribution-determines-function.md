@@ -14,6 +14,10 @@ Let $f_1,f_2\colon\mathbb R^n\to\mathbb C$ each satisfy the hypotheses of [Regul
 
 Attach the almost-everywhere recovery of the function by convolution with a Schwartz approximate identity used in Hunter–Nachtergaele, Example 11.6, p. 292.
 
+- Prove that for $\varepsilon>0$ and $x\in\mathbb R^n$ the function $\varphi_{\varepsilon,x}(y)=\varphi_\varepsilon(x-y)$, with $\varphi_\varepsilon(x)=(2\pi\varepsilon)^{-n/2}\exp(-|x|^2/(2\varepsilon))$, belongs to $\mathcal S(\mathbb R^n)$ (stated without proof in Hunter and Nachtergaele, 2001, §11.2, Example 11.6, p. 292).
+- Prove that if $f$ satisfies the hypotheses of [Regular tempered distributions of polynomially weighted integrable functions](regular-tempered-distribution.md) and $T_f(\varphi)=\int_{\mathbb R^n}f\varphi\,dx$, then $T_f(\varphi_{\varepsilon,x})=(\varphi_\varepsilon*f)(x)$ (stated without proof in Hunter and Nachtergaele, 2001, §11.2, Example 11.6, p. 292).
+- Prove that for such $f$, $\varphi_\varepsilon*f\to f$ almost everywhere on $\mathbb R^n$ as $\varepsilon\to0^+$ (stated without proof in Hunter and Nachtergaele, 2001, §11.2, Example 11.6, p. 292).
+
 ## Sources
 
 - J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, author-hosted chapter: [Chapter 11, Example 11.6, second paragraph, p. 292](https://www.math.ucdavis.edu/~hunter/book/ch11.pdf#page=6).
