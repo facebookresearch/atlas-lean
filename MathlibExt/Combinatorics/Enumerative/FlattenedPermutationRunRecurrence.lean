@@ -87,21 +87,23 @@ private theorem strictMono_perm_eq_refl {n : ℕ} {σ : Equiv.Perm (Fin n)}
         (fun _ => Finset.mem_univ _) strictMono_id).symm
   exact Equiv.ext (congrFun h)
 
+/-- An injective map `f : Fin a → Fin m` with no descent, i.e. `¬ f i < f j` whenever
+`j.val + 1 = i.val`, is strictly monotone. -/
+private theorem strictMono_of_injective_no_descent {a m : ℕ} {f : Fin a → Fin m}
+    (hf : Function.Injective f) (h : ∀ i j : Fin a, j.val + 1 = i.val → ¬ f i < f j) :
+    StrictMono f := by
+  cases a with
+  | zero => exact fun i => Fin.elim0 i
+  | succ a =>
+    have hmono : Monotone f :=
+      Fin.monotone_iff_le_succ.2 fun i => le_of_not_gt (h i.succ i.castSucc rfl)
+    exact hmono.strictMono_of_injective hf
+
 private theorem strictMono_of_no_descent {n : ℕ} {σ : Equiv.Perm (Fin n)}
     (h : ∀ i : Fin n, wordRunStart (permWord σ) i → i.val = 0) : StrictMono σ := by
-  cases n with
-  | zero => exact fun i => Fin.elim0 i
-  | succ n =>
-    apply Fin.strictMono_iff_lt_succ.mpr
-    intro i
-    apply lt_of_le_of_ne
-    · apply le_of_not_gt
-      intro hd
-      exact Fin.succ_ne_zero i (Fin.ext (h _ ((runStart_iff_descent rfl).2 hd)))
-    · intro he
-      have hval := congrArg Fin.val (σ.injective he)
-      change i.val = i.val + 1 at hval
-      omega
+  refine strictMono_of_injective_no_descent σ.injective fun i j hij hd => ?_
+  have hi := h i ((runStart_iff_descent hij).2 hd)
+  omega
 
 private abbrev countedPerms (n k : ℕ) : Finset (Equiv.Perm (Fin n)) :=
   Finset.univ.filter fun σ => IsFlattenedWord (permWord σ) ∧ wordRunCount (permWord σ) = k
@@ -238,21 +240,12 @@ private theorem FirstCut.boundary {a b : ℕ} {w : Fin (a + b) → ℕ}
 private theorem FirstCut.prefix_strictMono {a b : ℕ} {σ : Equiv.Perm (Fin (a + b))}
     (hc : FirstCut (permWord σ) a) : StrictMono (σ ∘ Fin.castAdd b) := by
   obtain ⟨_, _, _, _, hbefore⟩ := hc
-  cases a with
-  | zero => exact fun i => Fin.elim0 i
-  | succ a =>
-    apply Fin.strictMono_iff_lt_succ.2
-    intro i
-    apply lt_of_le_of_ne
-    · apply le_of_not_gt
-      intro hd
-      have hr : wordRunStart (permWord σ) (Fin.castAdd b i.succ) :=
-        (runStart_iff_descent (j := Fin.castAdd b i.castSucc) rfl).2 hd
-      exact Nat.succ_ne_zero _ (hbefore _ i.succ.isLt hr)
-    · intro he
-      have hval := congrArg Fin.val (σ.injective he)
-      change i.val = i.val + 1 at hval
-      omega
+  refine strictMono_of_injective_no_descent (σ.injective.comp (Fin.castAdd_injective a b))
+    fun i j hij hd => ?_
+  have hr : wordRunStart (permWord σ) (Fin.castAdd b i) :=
+    (runStart_iff_descent (i := Fin.castAdd b i) (j := Fin.castAdd b j) hij).2 hd
+  have hi : i.val = 0 := hbefore _ i.isLt hr
+  omega
 
 private theorem firstCut_of_prefix_mono {a b : ℕ} {w : Fin (a + b) → ℕ}
     (ha : 0 < a) (hb : 0 < b) (hp : Monotone (w ∘ Fin.castAdd b))
