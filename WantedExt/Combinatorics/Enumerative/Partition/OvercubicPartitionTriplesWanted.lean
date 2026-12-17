@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicOddProgressions
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriples
 public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesTwoModFourArgs
@@ -66,21 +67,7 @@ public theorem_wanted f1_cube_three_dissection :
       𝔣 6 ^ 3 * 𝔣 9 ^ 9 + 4 * X ^ 3 * 𝔣 3 ^ 3 * 𝔣 18 ^ 9
         - 3 * X * 𝔣 3 * 𝔣 6 ^ 2 * 𝔣 9 ^ 6 * 𝔣 18 ^ 3
 
-/-- **Congruences for overcubic partition triples at odd arguments.** Let $\mathrm{bt}(n)$ be the
-number of overcubic partition triples of $n$. For all natural numbers $n$ and $\alpha$,
-$\mathrm{bt}(8n+7)$ is divisible by $32$, and each of $\mathrm{bt}(8n+5)$, $\mathrm{bt}(72n+33)$,
-$\mathrm{bt}(72n+57)$ and $\mathrm{bt}(8 \cdot 9^{\alpha+2} n + 33 \cdot 9^{\alpha+1})$ is divisible
-by $8$.
-
-Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
-Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Theorem 1,
-eqs. (2)-(6) (`integers-2024-A80-thm-1`). -/
-public theorem_wanted overcubicTripleCount_congruences_odd_args (n α : ℕ) :
-    overcubicTripleCount (8 * n + 7) ≡ 0 [ZMOD 32] ∧
-      overcubicTripleCount (8 * n + 5) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (72 * n + 33) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (72 * n + 57) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (8 * 9 ^ (α + 2) * n + 33 * 9 ^ (α + 1)) ≡ 0 [ZMOD 8]
+-- The odd-index progressions are proved in `OvercubicOddProgressions`; those below are even.
 
 /-- **Overcubic partition triples of $576n+24$ modulo 8.** Let $\mathrm{bt}(n)$ be the number of
 overcubic partition triples of $n$, and let $f_1 = \prod_{m \ge 1} (1 - q^m)$. For every natural
