@@ -20,7 +20,7 @@ namespace MathlibExtTest.MeasureTheory.Measure.UniquenessOnRd
 /-- The quadrant-uniqueness theorem restates with the exact public
 signature. -/
 example (d : ℕ) (μ ν : Measure (Fin d → ℝ))
-    [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    [IsFiniteMeasure μ]
     (h : ∀ a : Fin d → ℝ, μ (Iic a) = ν (Iic a)) :
     μ = ν :=
   Measure.ext_of_Iic_pi d μ ν h
@@ -84,7 +84,7 @@ example {d : ℕ} (μ : Measure (Fin d → ℝ))
 /-- Application of quadrant uniqueness: two finite measures on `ℝ²`
 agreeing on all quadrants agree on every upper quadrant `Ioi a`. -/
 example (μ ν : Measure (Fin 2 → ℝ))
-    [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    [IsFiniteMeasure μ]
     (h : ∀ a : Fin 2 → ℝ, μ (Iic a) = ν (Iic a)) (a : Fin 2 → ℝ) :
     μ (Ioi a) = ν (Ioi a) := by
   have hEq := Measure.ext_of_Iic_pi 2 μ ν h

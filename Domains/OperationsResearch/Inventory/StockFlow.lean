@@ -188,10 +188,9 @@ theorem pipeline_head (L : ℕ) (hL : 0 < L) (initPipe : Fin L → NNReal)
 
 /-- C3: for `L > 0`, successor-pipeline tail: new `j` with `j.val + 1 < L`
 equals old `j.val + 1`. -/
-theorem pipeline_succ_tail (L : ℕ) (hL : 0 < L) (initPipe : Fin L → NNReal)
+theorem pipeline_succ_tail (L : ℕ) (initPipe : Fin L → NNReal)
     (order : ℕ → NNReal) (t : ℕ) (j : Fin L) (h : j.val + 1 < L) :
     pipeline L initPipe order (t + 1) j = pipeline L initPipe order t ⟨j.val + 1, h⟩ := by
-  have _ := hL
   calc pipeline L initPipe order (t + 1) j
       = receipt L initPipe order ((t + 1) + j.val) := pipeline_apply L initPipe order (t + 1) j
     _ = receipt L initPipe order (t + (j.val + 1)) := by congr 1; omega
@@ -201,10 +200,9 @@ theorem pipeline_succ_tail (L : ℕ) (hL : 0 < L) (initPipe : Fin L → NNReal)
 /-- C3: for `L > 0`, successor-pipeline last coordinate: new `j` with
 `j.val + 1 = L` equals the order placed at `t`. With `pipeline_succ_tail`,
 the successor is the old tail followed by `order t`. -/
-theorem pipeline_succ_last (L : ℕ) (hL : 0 < L) (initPipe : Fin L → NNReal)
+theorem pipeline_succ_last (L : ℕ) (initPipe : Fin L → NNReal)
     (order : ℕ → NNReal) (t : ℕ) (j : Fin L) (hj : j.val + 1 = L) :
     pipeline L initPipe order (t + 1) j = order t := by
-  have _ := hL
   have heq : (t + 1) + j.val = t + L := by omega
   have hnot : ¬ (t + 1) + j.val < L := by omega
   calc pipeline L initPipe order (t + 1) j
@@ -445,15 +443,10 @@ private theorem run_snd_aux (I0 : ℝ) (L : ℕ) (initPipe : Fin L → NNReal)
     rw [hstep, IH]
     by_cases hj : j.val + 1 < L
     · rw [dite_eq_left hj]
-      have hL : 0 < L := by omega
-      exact (pipeline_succ_tail L hL initPipe order H j hj).symm
+      exact (pipeline_succ_tail L initPipe order H j hj).symm
     · rw [dite_eq_right hj]
-      by_cases hL : 0 < L
-      · have hj_eq : j.val + 1 = L := by have hjL := j.isLt; omega
-        exact (pipeline_succ_last L hL initPipe order H j hj_eq).symm
-      · have hL0 : L = 0 := by omega
-        subst hL0
-        exact Fin.elim0 j
+      have hj_eq : j.val + 1 = L := by have hjL := j.isLt; omega
+      exact (pipeline_succ_last L initPipe order H j hj_eq).symm
 
 /-- C6: iteration agrees with the net-stock trace (first component). -/
 theorem run_fst_eq_stockTrace (I0 : ℝ) (L : ℕ) (initPipe : Fin L → NNReal)
