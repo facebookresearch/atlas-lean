@@ -85,16 +85,20 @@ not visit `e` again, and never uses the reverse edge `rev e`. -/
 def ons_isFirstReturn (e : E) (rev : E → E) (v : Fin n → E) : Prop :=
   v 0 = e ∧ (∀ k : Fin n, k ≠ 0 → v k ≠ e) ∧ (∀ k : Fin n, v k ≠ rev e)
 
+omit [Fintype E] [DecidableEq E] in
 lemma ons_firstReturn_root {e : E} {rev : E → E} {v : Fin n → E}
     (h : ons_isFirstReturn e rev v) : v 0 = e := h.1
 
+omit [Fintype E] [DecidableEq E] in
 lemma ons_firstReturn_unique {e : E} {rev : E → E} {v : Fin n → E}
     (h : ons_isFirstReturn e rev v) {k : Fin n} (hk : k ≠ 0) : v k ≠ e := h.2.1 k hk
 
+omit [Fintype E] [DecidableEq E] in
 lemma ons_firstReturn_avoids {e : E} {rev : E → E} {v : Fin n → E}
     (h : ons_isFirstReturn e rev v) (k : Fin n) : v k ≠ rev e := h.2.2 k
 
-lemma ons_firstReturn_visits_once [DecidableEq (Fin n → E)] {e : E} {rev : E → E}
+omit [Fintype E] in
+lemma ons_firstReturn_visits_once {e : E} {rev : E → E}
     {v : Fin n → E} (h : ons_isFirstReturn e rev v) :
     (Finset.univ.filter (fun k : Fin n => v k = e)) = {0} := by
   ext k

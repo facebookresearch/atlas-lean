@@ -131,7 +131,6 @@ variable {d : ℕ}
 /-! ## B. Revealment bounds -/
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
-set_option linter.unusedDecidableInType false in
 open Classical in
 lemma psr_revealAdapt_le_connBox_of_pos {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     (hμ1 : ∑ ω, μ ω = 1) {nE : ℕ} (σ : Fin nE ≃ E)
@@ -145,8 +144,6 @@ lemma psr_revealAdapt_le_connBox_of_pos {μ : ConfigSpace E → ℝ} (hpos : ∀
     (e : E)
     (he : (Finset.univ.filter (TopIncident endU endV (vertexBoundary d k))).card - 1
         ≤ (σ.symm e : ℕ))
-    [DecidablePred (fun X => ConnOpenSet endU endV X (endU e) (vertexBoundary d k))]
-    [DecidablePred (fun X => ConnOpenSet endU endV X (endV e) (vertexBoundary d k))]
     [DecidablePred (fun X => ConnectedToSet d (liftCfg edge X) (endU e) (vertexBoundary d k))]
     [DecidablePred (fun X => ConnectedToSet d (liftCfg edge X) (endV e) (vertexBoundary d k))] :
     revealAdapt μ σ (indicatorConn endU endV (vertexBoundary d k) (vertexBoundary d n)) e
@@ -206,7 +203,6 @@ section LatticeResidue
 variable {d : ℕ}
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
-set_option linter.unusedDecidableInType false in
 lemma psr_perScale_of_familyFrontierConn {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     (hμ1 : ∑ ω, μ ω = 1) {κ : Type*} {nE : ℕ} (σf : κ → (Fin nE ≃ E))
     (f : ConfigSpace E → ℝ)
@@ -214,8 +210,6 @@ lemma psr_perScale_of_familyFrontierConn {μ : ConfigSpace E → ℝ} (hpos : �
     {endU endV : E → Site d} (hcoh : ∀ e, edge e = s(endU e, endV e))
     (hadj : ∀ e, (hypercubicLattice d).Adj (endU e) (endV e))
     (kscale : κ → ℕ)
-    [∀ k e X, Decidable (ConnOpenSet endU endV X (endU e) (vertexBoundary d (kscale k)))]
-    [∀ k e X, Decidable (ConnOpenSet endU endV X (endV e) (vertexBoundary d (kscale k)))]
     [∀ k e X, Decidable (ConnectedToSet d (liftCfg edge X) (endU e) (vertexBoundary d (kscale k)))]
     [∀ k e X, Decidable (ConnectedToSet d (liftCfg edge X) (endV e) (vertexBoundary d (kscale k)))]
     (hfront : psr_FamilyFrontierConn σf f endU endV (fun k => vertexBoundary d (kscale k))) :
@@ -226,8 +220,9 @@ lemma psr_perScale_of_familyFrontierConn {μ : ConfigSpace E → ℝ} (hpos : �
                       then (1 : ℝ) else 0)
           + Lindeberg.mean μ
             (fun X => if ConnectedToSet d (liftCfg edge X) (endV e) (vertexBoundary d (kscale k))
-                      then (1 : ℝ) else 0) :=
-  fun k e =>
+                      then (1 : ℝ) else 0) := by
+  classical
+  exact fun k e =>
     revealAdapt_le_connBox hpos hμ1 (σf k) f hinj hcoh hadj (kscale k) e (hfront k e)
 
 end LatticeResidue

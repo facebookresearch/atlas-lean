@@ -156,7 +156,7 @@ lemma bc49_classical_htrif_of_route
   exact bc49_classicalTrif_pos_of_precursor_pos μ hfe a₁ a₂ a₃ hpre
 
 lemma bc49_classical_htrif_of_routingCover
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ)
     (hrt : ∀ n : ℕ, hrHD_DisjointRouting d n) :
     0 < μ {ω | numInfiniteClusters d ω = ⊤} →

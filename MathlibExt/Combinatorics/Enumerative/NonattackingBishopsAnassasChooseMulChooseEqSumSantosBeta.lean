@@ -32,6 +32,12 @@ namespace MetaMathlibExt
 
 open Finset
 
+/-- Chu–Vandermonde over `range`: for complex $x$, $y$ and natural $n$,
+$\binom{x+y}{n} = \sum_{i=0}^{n} \binom{x}{i} \binom{y}{n-i}$. -/
+private lemma add_choose_eq_sum_range (x y : ℂ) (n : ℕ) :
+    Ring.choose (x + y) n = ∑ i ∈ range (n + 1), Ring.choose x i * Ring.choose y (n - i) := by
+  rw [Ring.add_choose_eq n (Commute.all x y), Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+
 private lemma weighted_vandermonde (u v : ℂ) (b j : ℕ) (hj : j ≤ b) :
     (∑ a ∈ range (b + 1), (a.choose j : ℂ) * Ring.choose u a * Ring.choose v (b - a)) =
       Ring.choose u j * Ring.choose (u + v - j) (b - j) := by
@@ -43,13 +49,10 @@ private lemma weighted_vandermonde (u v : ℂ) (b j : ℕ) (hj : j ≤ b) :
     simp
   rw [hz, zero_add, sum_Ico_eq_sum_range]
   rw [show b + 1 - j = b - j + 1 by omega]
-  have hv := Ring.add_choose_eq (b - j) (Commute.all (u - j) v)
-  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hv
-  rw [show u + v - j = (u - j) + v by ring, hv, mul_sum]
+  rw [show u + v - j = (u - j) + v by ring, add_choose_eq_sum_range (u - j) v (b - j), mul_sum]
   apply sum_congr rfl
   intro r hr
   have hr' := mem_range.mp hr
-  dsimp
   have h := Ring.choose_smul_choose u (n := j + r) (k := j) (by omega)
   rw [nsmul_eq_mul, Nat.add_sub_cancel_left] at h
   rw [h, show b - (j + r) = b - j - r by omega]
@@ -60,8 +63,7 @@ private lemma shifted_product (p b : ℕ) (t v : ℂ) :
         Ring.choose t p * Ring.choose (t + b - v) b := by
   have he (a : ℕ) : Ring.choose (t + a) (p + b) =
       ∑ j ∈ range (p + b + 1), (a.choose j : ℂ) * Ring.choose t (p + b - j) := by
-    rw [add_comm t (a : ℂ), Ring.add_choose_eq (p + b) (Commute.all _ _),
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+    rw [add_comm t (a : ℂ), add_choose_eq_sum_range (a : ℂ) t (p + b)]
     simp [Ring.choose_natCast]
   simp_rw [he, mul_sum]
   rw [sum_comm]
@@ -78,9 +80,8 @@ private lemma shifted_product (p b : ℕ) (t v : ℂ) :
     have := mem_range.mp hj
     have : ¬ j < b + 1 := fun h => hjb (mem_range.mpr h)
     omega)]
-  have hv := Ring.add_choose_eq b (Commute.all ((p + b : ℕ) - v) (t - p))
-  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk] at hv
-  rw [show t + b - v = ((p + b : ℕ) - v) + (t - p) by push_cast; ring, hv, mul_sum]
+  rw [show t + b - v = ((p + b : ℕ) - v) + (t - p) by push_cast; ring,
+    add_choose_eq_sum_range ((p + b : ℕ) - v) (t - p) b, mul_sum]
   apply sum_congr rfl
   intro j hj
   have hj' : j ≤ b := Nat.le_of_lt_succ (mem_range.mp hj)
@@ -100,7 +101,6 @@ private lemma shifted_product (p b : ℕ) (t v : ℂ) :
   rw [nsmul_eq_mul, show p + b - j - p = b - j by omega] at hc
   rw [← Nat.choose_symm (by omega : p ≤ p + b - j),
     show p + b - j - p = b - j by omega] at hc
-  dsimp
   linear_combination Ring.choose ((p + b : ℕ) - v) j * hc
 private lemma reindex_support (p q : ℕ) (f : ℕ → ℕ → ℂ) :
     (∑ b ∈ range (q + 1), ∑ i ∈ range (p + b + 1), f i b) =
@@ -132,8 +132,7 @@ private lemma basis_product (p b q : ℕ) (x z : ℂ) :
       ∑ i ∈ range (p + b + 1), Ring.choose (2 * x + z) i *
         Ring.choose ((a : ℂ) - q) (p + b - i) := by
     rw [show 2 * x + z - q + a = (2 * x + z) + ((a : ℂ) - q) by ring,
-      Ring.add_choose_eq (p + b) (Commute.all _ _),
-      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+      add_choose_eq_sum_range (2 * x + z) ((a : ℂ) - q) (p + b)]
   simp_rw [he, mul_sum]
   rw [sum_comm]
   apply sum_congr rfl
@@ -170,36 +169,16 @@ private lemma binomial_sum_two_shift (m : ℕ) (w : ℕ → ℂ) (s : ℂ) (hm :
   have h₂ := binomial_sum_shift m w s
   have h₃ := binomial_sum_shift (m - 1) (fun b => w (b + 1)) (s + 1)
   simp only [binomial_sum, show m - 1 + 1 = m by omega] at h₃
-  have he : (∑ b ∈ range (m - 1), w (b + 1 + 1) * Ring.choose (s + 1 + b + 1) b) =
+  have hc₁ (b : ℕ) : s + 1 + b + 1 = s + b + 2 := by ring
+  have hc₂ (b : ℕ) : s + 1 + 1 + b = s + b + 2 := by ring
+  have hc₃ (b : ℕ) : s + 1 + b = s + b + 1 := by ring
+  simp_rw [hc₁, hc₂, hc₃] at h₁ h₃
+  rw [show s + 1 + 1 = s + 2 by ring] at h₁
+  have he : (∑ b ∈ range (m - 1), w (b + 1 + 1) * Ring.choose (s + b + 2) b) =
       ∑ b ∈ range m, w (b + 2) * Ring.choose (s + b + 2) b := by
-    rw [show m = m - 1 + 1 by omega, sum_range_succ]
-    rw [show m - 1 + 2 = m + 1 by omega, hw, zero_mul, add_zero]
-    apply sum_congr rfl
-    intro b hb
-    congr 2
-    ring
+    rw [show m = m - 1 + 1 by omega, sum_range_succ, show m - 1 + 2 = m + 1 by omega, hw,
+      zero_mul, add_zero, Nat.add_sub_cancel]
   rw [he] at h₃
-  have he₁ : (∑ b ∈ range m, w (b + 1) * Ring.choose (s + 1 + b + 1) b) =
-      ∑ b ∈ range m, w (b + 1) * Ring.choose (s + b + 2) b := by
-    apply sum_congr rfl
-    intro b hb
-    congr 2
-    ring
-  rw [he₁, show s + 1 + 1 = s + 2 by ring] at h₁
-  rw [show s + 1 + 1 = s + 2 by ring] at h₃
-  have he₃ : (∑ b ∈ range m, w (b + 1) * Ring.choose (s + 2 + b) b) =
-      ∑ b ∈ range m, w (b + 1) * Ring.choose (s + b + 2) b := by
-    apply sum_congr rfl
-    intro b hb
-    congr 2
-    ring
-  have he₂ : (∑ b ∈ range m, w (b + 1) * Ring.choose (s + 1 + b) b) =
-      ∑ b ∈ range m, w (b + 1) * Ring.choose (s + b + 1) b := by
-    apply sum_congr rfl
-    intro b hb
-    congr 2
-    ring
-  rw [he₃, he₂] at h₃
   simp_rw [sub_mul, mul_assoc]
   rw [sum_sub_distrib, ← mul_sum]
   linear_combination h₁ + h₂ - h₃
@@ -271,15 +250,14 @@ private lemma doubled_choose_sum_zero (q : ℕ) : doubled_choose_sum (q + 1) 0 =
     intro b hb
     exact he b (Nat.le_of_lt_succ (mem_range.mp hb))
   rw [hs]
-  have h₁ : (∑ b ∈ range (q + 1 + 1), (-2 : ℂ) ^ b * ((q + 1).choose b : ℂ)) =
-      (-1 : ℂ) ^ (q + 1) := by
-    simpa [show (-2 : ℂ) + 1 = -1 by ring] using (add_pow (-2 : ℂ) 1 (q + 1)).symm
+  have hneg (n : ℕ) : (∑ b ∈ range (n + 1), (-2 : ℂ) ^ b * (n.choose b : ℂ)) = (-1 : ℂ) ^ n := by
+    simpa [show (-2 : ℂ) + 1 = -1 by ring] using (add_pow (-2 : ℂ) 1 n).symm
   have h₂ : (∑ b ∈ range (q + 1 + 1), (-2 : ℂ) ^ b * (q.choose b : ℂ)) =
       (-1 : ℂ) ^ q := by
     rw [sum_range_succ]
     simp only [Nat.choose_eq_zero_of_lt (by omega : q < q + 1), Nat.cast_zero, mul_zero,
       add_zero]
-    simpa [show (-2 : ℂ) + 1 = -1 by ring] using (add_pow (-2 : ℂ) 1 q).symm
+    exact hneg q
   have hsum : (∑ b ∈ range (q + 1 + 1), (-2 : ℂ) ^ b *
       (((2 * q + 1).choose q : ℂ) * (q + 1).choose b +
         ((2 * q + 1).choose (q + 1) : ℂ) * q.choose b)) =
@@ -291,7 +269,7 @@ private lemma doubled_choose_sum_zero (q : ℕ) : doubled_choose_sum (q + 1) 0 =
     apply sum_congr rfl
     intro b hb
     ring
-  rw [hsum, h₁, h₂,
+  rw [hsum, hneg (q + 1), h₂,
     ← Nat.choose_symm (by omega : q ≤ 2 * q + 1),
     show 2 * q + 1 - q = q + 1 by omega, pow_succ]
   ring
