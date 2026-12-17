@@ -1,6 +1,6 @@
 # Green NNP equals the interest-weighted present value of consumption
 
-Work in the economy of [one-sided unsustainability tests from net investment and green NNP](one-sided-unsustainability-tests.md), with real consumption prices $P$, optimal consumption $C^\ast$, green net national product $Y = P\cdot C^\ast + Q\cdot I^\ast$ and real interest rate $R$.
+Work in the economy of [one-sided unsustainability tests from net investment and green NNP](one-sided-unsustainability-tests.md): a path of the economy gives at each time $s \in \mathbb R$ a consumption vector $C^\ast(s) \in \mathbb R^m$ and a net investment vector $I^\ast(s) \in \mathbb R^n$ (with capital stocks), not necessarily optimal; $P(s) \in \mathbb R^m$ and $Q(s) \in \mathbb R^n$ are real consumption and investment prices, arbitrary functions of time; the green net national product is $Y(s) = P(s)\cdot C^\ast(s) + Q(s)\cdot I^\ast(s)$; and $R$ is a real interest rate.
 
 **Theorem.** Fix $t$. Suppose that on $[t, \infty)$ the interest rate is a constant $R > 0$, $Y$ is differentiable within $[t, \infty)$ (one-sided at $t$) with $\dot Y = R\,(Y - P\cdot C^\ast)$, and $s \mapsto P(s)\cdot C^\ast(s)$ is continuous. Then:
 
@@ -21,16 +21,6 @@ Work in the economy of [one-sided unsustainability tests from net investment and
     $$
     Y(t) = R\int_t^\infty P(s)\cdot C^\ast(s)\, e^{-R(s - t)}\, ds, \qquad \frac{Y(t)}{R} = \int_t^\infty Y(t)\, e^{-R(s - t)}\, ds = \int_t^\infty P(s)\cdot C^\ast(s)\, e^{-R(s - t)}\, ds.
     $$
-
-## Expansion
-
-Statement prerequisites:
-
-- [One-sided unsustainability tests from net investment and green NNP](one-sided-unsustainability-tests.md)
-
-Proof prerequisites:
-
-- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Sources
 
