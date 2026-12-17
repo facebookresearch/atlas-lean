@@ -24,8 +24,8 @@ The point $q$ may depend on $x$; the separation $c$ does not.
 
 ## Expansion
 
-- Prove that there exist [periodic points](../preperiodic-points-and-grand-orbits/is-preperiodic-pt-of-type.md) $q_1,q_2\in X$ with disjoint finite [forward orbits](../preperiodic-points-and-grand-orbits/forward-orbit.md) (used without proof in Teschl, Section 11.3, p. 297, proof of Lemma 11.3).
-- Prove that for any two disjoint nonempty finite subsets $A,B\subseteq X$, $\min\{d(a,b):a\in A,\ b\in B\}>0$ (used without proof in Teschl, Section 11.3, p. 297, proof of Lemma 11.3).
+- Prove that there exist [periodic points](../preperiodic-points-and-grand-orbits/is-preperiodic-pt-of-type.md) $q_1,q_2\in X$ with disjoint finite [forward orbits](../preperiodic-points-and-grand-orbits/forward-orbit.md) (used without proof in Teschl, 2012, Section 11.3, p. 297, proof of Lemma 11.3).
+- Prove that for any two disjoint nonempty finite subsets $A,B\subseteq X$, $\min\{d(a,b):a\in A,\ b\in B\}>0$ (used without proof in Teschl, 2012, Section 11.3, p. 297, proof of Lemma 11.3).
 
 ## Sources
 
