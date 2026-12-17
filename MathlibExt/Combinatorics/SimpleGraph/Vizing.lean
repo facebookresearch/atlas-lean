@@ -1135,7 +1135,7 @@ neighbor $u$ of $v$, and that at most one neighbor of $v$ has degree exactly $|K
 $G$ itself has a proper coloring.
 
 Source: [A. Ehrenfeucht, V. Faber and H. A. Kierstead, *A new method of proving theorems on
-chromatic index*][ehrenfeucht1984new]. -/
+chromatic index*][ehrenfeucht1984new] (not read; unverified). -/
 theorem exists_isProperSym2Coloring_of_deleteIncidenceSet {V : Type*} [Fintype V]
     {K : Type} [Fintype K] {G : _root_.SimpleGraph V} [DecidableRel G.Adj] (v : V)
     (hc : ∃ c : Sym2 V → K, IsProperSym2Coloring (G.deleteIncidenceSet v) c)
