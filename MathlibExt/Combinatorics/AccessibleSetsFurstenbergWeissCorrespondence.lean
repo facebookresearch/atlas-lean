@@ -31,9 +31,9 @@ namespace MetaMathlibExt
 
 private theorem open_returns_of_coloring (𝒜 : Set (Finset ℤ)) (r : ℕ)
     (h : ∀ c : ℤ → Fin r, ∃ i : Fin r, ∃ A ∈ 𝒜, ∀ a ∈ A, c a = i)
-    (X : Type) [MetricSpace X] [CompactSpace X] [Nonempty X]
+    (X : Type) [MetricSpace X] [Nonempty X]
     (T : X ≃ₜ X) (U : Fin r → Set X)
-    (_ho : ∀ i, IsOpen (U i)) (hcover : ∀ x, ∃ i, x ∈ U i) :
+    (hcover : ∀ x, ∃ i, x ∈ U i) :
     ∃ i : Fin r, ∃ A ∈ 𝒜,
       (⋂ a : A, iteratePreimage T (a : ℤ) (U i)).Nonempty := by
   classical
@@ -211,15 +211,15 @@ public theorem furstenberg_weiss_correspondence
           ∃ i : Fin r, ∃ A ∈ 𝒜,
             (⋂ a : A, iteratePreimage T (a : ℤ) (U i)).Nonempty))
     := by
-  refine ⟨⟨open_returns_of_coloring 𝒜 r, ?_⟩, ⟨?_, ?_⟩⟩
+  refine ⟨⟨fun h X _ _ _ T U _ hcover => open_returns_of_coloring 𝒜 r h X T U hcover, ?_⟩, ⟨?_, ?_⟩⟩
   · intro h
     apply coloring_of_minimal_clopen 𝒜 htrans r hr
     intro X _ _ _ T _ U ho hcover
     exact h X T U (fun i => (ho i).isOpen) hcover
   · intro h X _ _ _ T _ U ho hcover
     exact h X T U (fun i => (ho i).isOpen) hcover
-  · intro h
-    exact open_returns_of_coloring 𝒜 r (coloring_of_minimal_clopen 𝒜 htrans r hr h)
+  · intro h X _ _ _ T U _ hcover
+    exact open_returns_of_coloring 𝒜 r (coloring_of_minimal_clopen 𝒜 htrans r hr h) X T U hcover
 
 end
 
