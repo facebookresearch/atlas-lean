@@ -8,8 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Analysis.Convex.Contractible
-import Mathlib.Analysis.InnerProductSpace.Basic
+import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import MathlibExt.MeasureTheory.Integral.CurveIntegral.SimplyConnectedPoincare
 
 @[expose] public section

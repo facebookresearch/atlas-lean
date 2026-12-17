@@ -9,17 +9,25 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
-public import MathlibExt.MeasureTheory.Integral.CurveIntegral.StarConvexPoincare
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Topology.Instances.RealVectorSpace
 
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.Homotopy.Lifting
 import Mathlib.Topology.LocallyConstant.Basic
+import MathlibExt.MeasureTheory.Integral.CurveIntegral.StarConvexPoincare
 
 /-!
 # Poincaré lemma for 1-forms on simply connected open sets
 
 As in Mathlib, a `1`-form is a map `ω : E → E →L[𝕜] F`, a potential of `ω` on a set `s` is a map
-`f : E → F` with `HasFDerivAt f (ω a) a` at every `a ∈ s`, and `ω` is closed when its derivative
-is symmetric, `fderiv ℝ ω a x y = fderiv ℝ ω a y x`. Mathlib proves that a closed form is exact
+`f : E → F` with `HasFDerivAt f (ω a) a` at every `a ∈ s`, and `ω` is closed on an open set `s`
+when it is real-differentiable on `s` with symmetric derivative there,
+`fderiv ℝ ω a x y = fderiv ℝ ω a y x` for `a ∈ s`. Differentiability is part of the condition:
+`fderiv` is zero where `ω` is not differentiable, so symmetry alone says nothing there. Mathlib
+proves that a closed form is exact
 on an open convex set (`Convex.exists_forall_hasFDerivAt_of_fderiv_symmetric`), and its
 `Mathlib/MeasureTheory/Integral/CurveIntegral/Poincare.lean` names simply connected open sets as
 the next step. Here we take it.
@@ -28,7 +36,7 @@ If every point of an open simply connected set `U` has a neighbourhood on which 
 potential, then `ω` has a potential on all of `U`. The proof builds the covering space of local
 potentials: the set `U × F`, topologized by the graphs `{(y, g y) | y ∈ V}` of the potentials `g`
 of `ω` on open convex sets `V`. Two potentials on an open convex set that agree at one point agree
-everywhere (`IsOpen.exists_eqOn_add_of_hasFDerivAt`), so these graphs form a basis, and the
+everywhere (`IsOpen.eqOn_of_fderiv_eq`), so these graphs form a basis, and the
 projection to `U` is a covering map. Since `U` is simply connected and locally path connected,
 the identity of `U` lifts to a continuous section
 (`IsCoveringMap.existsUnique_continuousMap_lifts`), and the second coordinate of the section is a
@@ -40,8 +48,9 @@ potential: near each point it agrees with one of the local potentials.
   open simply connected set give a potential on the whole set.
 * `IsSimplyConnected.exists_forall_hasFDerivAt_of_fderiv_symmetric`: a real-differentiable closed
   `1`-form with values in a complete space on an open simply connected set is exact.
-* `IsSimplyConnected.exists_contDiffOn_forall_hasFDerivAt_of_fderiv_symmetric`: a `Cⁿ` closed real
-  `1`-form, `n ≥ 1`, on an open simply connected set has a `Cⁿ⁺¹` potential.
+* `IsSimplyConnected.exists_contDiffOn_forall_hasFDerivAt_of_fderiv_symmetric`: a real `1`-form
+  that is `Cⁿ`, `n ≥ 1` (so real-differentiable), with symmetric derivative on an open simply
+  connected set has a `Cⁿ⁺¹` potential there.
 -/
 
 public section
@@ -76,14 +85,11 @@ private def proj (U : Set E) (ω : E → E →L[𝕜] F) : PotentialGerm U ω �
 /-- Two potentials on an open convex set that agree at one point agree on the set. -/
 private lemma eqOn_of_hasFDerivAt {V : Set E} (hVo : IsOpen V) (hVc : Convex ℝ V) {g₁ g₂ : E → F}
     (h₁ : ∀ a ∈ V, HasFDerivAt g₁ (ω a) a) (h₂ : ∀ a ∈ V, HasFDerivAt g₂ (ω a) a) {x : E}
-    (hx : x ∈ V) (hx' : g₁ x = g₂ x) : EqOn g₁ g₂ V := by
-  obtain ⟨C, hC⟩ := hVo.exists_eqOn_add_of_hasFDerivAt hVc.isPreconnected h₁ h₂
-  have hC0 : C = 0 := by
-    have := hC hx
-    simp only [hx'] at this
-    simpa using this.symm
-  intro y hy
-  simpa [hC0] using hC hy
+    (hx : x ∈ V) (hx' : g₁ x = g₂ x) : EqOn g₁ g₂ V :=
+  hVo.eqOn_of_fderiv_eq hVc.isPreconnected
+    (fun a ha => (h₁ a ha).differentiableAt.differentiableWithinAt)
+    (fun a ha => (h₂ a ha).differentiableAt.differentiableWithinAt)
+    (fun a ha => by rw [(h₁ a ha).fderiv, (h₂ a ha).fderiv]) hx hx'
 
 private lemma isOpen_graph {V : Set E} {g : E → F} (hVo : IsOpen V) (hVc : Convex ℝ V)
     (hg : ∀ a ∈ V, HasFDerivAt g (ω a) a) : IsOpen (graph U ω V g) :=

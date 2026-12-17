@@ -16,8 +16,8 @@ import Mathlib.Analysis.Convex.Contractible
 
 The Euclidean curl of the rigid rotation `y ↦ (-y₁, y₀, 0)` is `(0, 0, 2)`, and it agrees with
 Physlib's curl. A uniform stream solves Euler's equations with zero pressure and body force; the
-source-form theorem then gives it a harmonic potential, and the general theorem also accepts a
-negative density.
+source-form theorem then gives it a harmonic potential. The general theorem also accepts the
+density `0`, where the pressure drops out (here a nonconstant one), and a negative density.
 -/
 
 public section
@@ -65,6 +65,21 @@ example (c : EuclideanSpace ℝ (Fin 3)) :
     (fun _ _ => 0) contDiffOn_const contDiffOn_const contDiffOn_const
     (fun _ _ _ _ => by simp) (fun _ _ _ _ => by simp [divergence])).2
     (fun _ _ _ _ => by simp [euclideanCurl]; rfl) isSimplyConnected_univ 0 (mem_univ 0)
+
+-- For `ρ = 0`, Lean reads `ρ⁻¹` as `0`, so the pressure drops out of Euler's equation: a uniform
+-- stream with the nonconstant pressure `p (x, t) = x₀` satisfies the hypotheses of the general
+-- theorem, which then gives its vorticity equation.
+example (c : EuclideanSpace ℝ (Fin 3)) (x : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
+    fderiv ℝ (fun _ => euclideanCurl (fun _ : EuclideanSpace ℝ (Fin 3) => c) x) t 1 +
+        fderiv ℝ (fun y => euclideanCurl (fun _ : EuclideanSpace ℝ (Fin 3) => c) y) x c =
+      fderiv ℝ (fun _ : EuclideanSpace ℝ (Fin 3) => c) x
+        (euclideanCurl (fun _ : EuclideanSpace ℝ (Fin 3) => c) x) :=
+  ((vorticity_equation_general univ univ isOpen_univ isOpen_univ 0 (fun _ _ => c)
+    (fun x _ => x 0) (fun _ _ => 0) contDiffOn_const
+    (((PiLp.proj 2 (fun _ : Fin 3 => ℝ) 0 : EuclideanSpace ℝ (Fin 3) →L[ℝ] ℝ).contDiff.comp
+      (contDiff_fst (E := EuclideanSpace ℝ (Fin 3)) (F := ℝ)) :)).contDiffOn
+    contDiffOn_const (fun _ _ _ _ => by simp) (fun _ _ _ _ => by simp [divergence])).1 x
+    (mem_univ x) t (mem_univ t)).2.1
 
 -- The general theorem holds for every real density, here `ρ = -1`.
 example (c : EuclideanSpace ℝ (Fin 3)) (x : EuclideanSpace ℝ (Fin 3)) (t : ℝ) :
