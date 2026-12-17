@@ -1,15 +1,17 @@
 # Lift coefficient and zero-lift angle of a thin cambered airfoil
 
-Let $c > 0$, $U > 0$, $\alpha \in \mathbb{R}$, the camber line $Z$, its coefficients $A_0, A_1, A_2, \dots$ and the
+Let $c > 0$, $U > 0$, $\alpha \in \mathbb{R}$, the camber line $Z$, its coefficients $A_0, A_1, \dots, A_N$ and the
 vortex-sheet strength $\gamma$ be as in the
 [Fourier-series solution of the thin-airfoil equation](fourier-solution-of-the-thin-airfoil-equation.md), and let
-$\rho > 0$ be the density of the fluid. The circulation of the sheet is
+$\rho > 0$ be the density of the fluid. Define the load on the sheet as $\Delta p(x) = \rho U \gamma(x)$, the
+pressure below the sheet minus the pressure above it in the linearized theory, and the lift per unit span as
+$L' = \int_0^c \Delta p(x)\,dx$. Then $L' = \rho U \Gamma$, where the circulation of the sheet is
 
 $$
 \Gamma = \int_0^c \gamma(x)\,dx = \pi c U \left(A_0 + \tfrac12 A_1\right),
 $$
 
-and the lift per unit span $L' = \rho U \Gamma$ has the lift coefficient
+and the lift coefficient is
 
 $$
 c_l = \frac{L'}{\tfrac12 \rho U^2 c} = \pi\,(2A_0 + A_1) = 2\pi\,(\alpha - \alpha_{L=0}), \qquad
@@ -32,17 +34,25 @@ most $\pi\lvert\alpha\rvert^3/3$, is on the page
 ## Proof depends on
 
 - [Change of variables in the Lebesgue integral on the line](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md):
-  with $x = \tfrac c2 (1 - \cos\theta)$ the circulation is $\tfrac c2 \int_0^\pi \gamma \sin\theta\,d\theta$. The
-  leading term gives $\int_0^\pi (1 + \cos\theta)\,d\theta = \pi$; the series converges uniformly and, by the
-  orthogonality of the sines on $[0, \pi]$, only $n = 1$ contributes, with $\int_0^\pi \sin^2\theta\,d\theta = \pi/2$.
-  The coefficient formulas of the Fourier-series solution give $\alpha - \alpha_{L=0} = A_0 + \tfrac12 A_1$.
+  with $x = \tfrac c2 (1 - \cos\theta)$, $dx = \tfrac c2 \sin\theta\,d\theta$, the circulation is
+  $cU\bigl(A_0 \int_0^\pi (1 + \cos\theta)\,d\theta + \sum_{n=1}^{N} A_n \int_0^\pi \sin n\theta \sin\theta\,d\theta\bigr)$.
+- [Orthonormality of the sine basis on the unit interval](../../../Analysis/ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-product-integral.md):
+  after rescaling $\theta = \pi t$, $\int_0^\pi \sin n\theta \sin\theta\,d\theta$ is $\pi/2$ for $n = 1$ and $0$ for
+  $n \ge 2$.
+- [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md):
+  $\int_0^\pi (1 + \cos\theta)\,d\theta = \pi$, and, for $n \ge 1$, $\int_0^\pi \cos n\theta\,d\theta = 0$ and
+  $\int_0^\pi \cos n\theta \cos\theta\,d\theta$ is $\pi/2$ for $n = 1$ and $0$ for $n \ge 2$ (from
+  $\cos n\theta \cos\theta = \tfrac12[\cos(n - 1)\theta + \cos(n + 1)\theta]$). With the cosine sum of the camber
+  slope these give $\alpha_{L=0} = B_0 - \tfrac12 A_1$, hence $\alpha - \alpha_{L=0} = A_0 + \tfrac12 A_1$.
 
 ## Informally uses
 
-- [General Kutta–Joukowski circulation lift theorem](kutta-joukowski-lift-theorem.md): $L' = \rho U \Gamma$, with
-  $\Gamma$ counted clockwise, is the Kutta–Joukowski lift of the circulation. The lecture notes obtain it by
-  integrating the pressure jump $\rho U \gamma$ across the sheet and note that it agrees with the Kutta–Joukowski
-  theorem, and Allen applies that theorem to the chordwise load. Here $L'$ is defined by the formula.
+- [The Bernoulli head is constant along a streamline](../bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md):
+  the lecture notes derive the load $\rho U \gamma$ from Bernoulli's equation and the jump of tangential velocity
+  across the sheet.
+- [General Kutta–Joukowski circulation lift theorem](kutta-joukowski-lift-theorem.md): the lecture notes note that
+  $L' = \rho U \Gamma$, with $\Gamma$ counted clockwise, agrees with the Kutta–Joukowski theorem, and Allen applies
+  that theorem to the chordwise load.
 
 ## Remarks
 
@@ -58,11 +68,13 @@ $c_l = 2\pi(\alpha + 2\varepsilon)$ and $\alpha_{L=0} = -2\varepsilon$ (Lecture 
 
 - MIT OpenCourseWare, *16.01 Unified Engineering I, II, III & IV*, Fall 2005–Spring 2006, Fluids (16.03–16.04),
   [Lecture 3 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/62b032d7387bde66aae5d69be14acd8f_f03_sp.pdf) (PDF of 24 July 2006):
-  the circulation, lift per unit span and lift coefficient $\pi(2A_0 + A_1)$, the zero-lift angle and the lift
-  slope $2\pi$ (pp. 2–3); the symmetric case $c_l = 2\pi\alpha$, with the lift obtained from the pressure jump, is
-  in the [Lecture 2 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/8526c02c3425c38a434d5c77172c9a6d_f02_sp.pdf) (PDF of 24 July 2006),
+  the circulation and the lift per unit span (pp. 2–3), the lift coefficient $\pi(2A_0 + A_1)$, the zero-lift angle
+  and the lift slope $2\pi$ (p. 3). The load $\rho U \gamma$, the lift as its integral over the chord, equal to
+  $\rho U \Gamma$, and the symmetric case $c_l = 2\pi\alpha$ are in the
+  [Lecture 2 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/8526c02c3425c38a434d5c77172c9a6d_f02_sp.pdf) (PDF of 24 July 2006),
   p. 4, and the parabolic camber line in the
   [Lecture 4 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/8d40a37bb73f450ae132d53dc4bc8cf7_f04_sp.pdf) (PDF of 24 July 2006), pp. 1–2.
 - H. J. Allen, [*General theory of airfoil sections having arbitrary shape or pressure distribution*](https://ntrs.nasa.gov/citations/19930091910),
-  NACA Report 833 (1945): the lift from the vorticity and the lift coefficient, eq. (10), p. 2, with the Kutta
-  condition, eq. (13), p. 2; the Kutta–Joukowski theorem applied to the chordwise load, eq. (14), p. 3.
+  NACA Report 833 (1945): the lift as the integral of $\rho V_0\,d\Gamma/dx$ over the chord and the lift
+  coefficient, eq. (10), p. 2, with the Kutta condition, eq. (13), p. 2; the Kutta–Joukowski theorem applied to the
+  chordwise load, eq. (14), p. 3.
