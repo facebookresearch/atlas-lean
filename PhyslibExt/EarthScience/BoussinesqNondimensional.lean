@@ -40,50 +40,42 @@ not an existence or stability theorem. No critical Rayleigh number is asserted.
 namespace EarthScience.Boussinesq
 
 /-- A real-valued scalar field $f : \mathbb{R}^4 \to \mathbb{R}$ on one time coordinate
-(index $0$) and three spatial coordinates (indices $1, 2, 3$).
-
-Source: derived here. -/
+(index $0$) and three spatial coordinates (indices $1, 2, 3$). -/
 abbrev ScalarField := (Fin 4 → ℝ) → ℝ
 
 /-- For a coordinate $i \in \{0, 1, 2, 3\}$, a scalar field $f : \mathbb{R}^4 \to \mathbb{R}$,
 and a point $z \in \mathbb{R}^4$, the partial derivative $\partial_i f(z)$ defined as the
 derivative of $a \mapsto f(z[i \mapsto a])$ at $z_i$, taking the value $0$ where that
-derivative does not exist.
-
-Source: derived here. -/
+derivative does not exist. -/
 noncomputable def partialAt (i : Fin 4) (f : ScalarField) (z : Fin 4 → ℝ) : ℝ :=
   deriv (fun a ↦ f (Function.update z i a)) (z i)
 
 /-- For reals $H, \kappa$ and a spacetime point $z = (z_0, z_1, z_2, z_3) \in \mathbb{R}^4$,
-the rescaled point $(\kappa z_0 / H^2, z_1 / H, z_2 / H, z_3 / H)$, measuring time in
-diffusion times $H^2 / \kappa$ and each spatial coordinate in layer depths $H$.
+the rescaled point $(\kappa z_0 / H^2, z_1 / H, z_2 / H, z_3 / H)$ (with division by $0$
+evaluating to $0$ when $H = 0$), measuring time in diffusion times $H^2 / \kappa$ and each
+spatial coordinate in layer depths $H$.
 
-Source: [D. Slinn, *Hydrodynamic Stability, Lecture 11*][slinn2020lecture11]. -/
+Source: [D. Slinn, *Hydrodynamic Stability, Lecture 11* (p. 2)][slinn2020lecture11]. -/
 noncomputable def scaledPoint (H κ : ℝ) (z : Fin 4 → ℝ) : Fin 4 → ℝ :=
   fun i ↦ Fin.cases (κ / H ^ 2) (fun _ ↦ 1 / H) i * z i
 
 /-- For reals $H, \kappa, c, A$, a scalar field $f : \mathbb{R}^4 \to \mathbb{R}$, and a
 spacetime point $z \in \mathbb{R}^4$, the restored dimensional field
 $z \mapsto c + A\,f(\tilde{z})$, where
-$\tilde{z} = (\kappa z_0 / H^2, z_1 / H, z_2 / H, z_3 / H)$.
-
-Source: derived here. -/
+$\tilde{z} = (\kappa z_0 / H^2, z_1 / H, z_2 / H, z_3 / H)$ (with division by $0$ evaluating
+to $0$ when $H = 0$). -/
 noncomputable def restore (H κ offset amplitude : ℝ) (f : ScalarField) : ScalarField :=
   fun z ↦ offset + amplitude * f (scaledPoint H κ z)
 
 /-- For a scalar field $f : \mathbb{R}^4 \to \mathbb{R}$ and a spacetime point
 $z \in \mathbb{R}^4$, the spatial Laplacian $\sum_{j=1}^{3} \partial_j (\partial_j f)(z)$,
-omitting the time coordinate $0$.
-
-Source: derived here. -/
+omitting the time coordinate $0$. -/
 noncomputable def laplacian (f : ScalarField) (z : Fin 4 → ℝ) : ℝ :=
   ∑ j : Fin 3, partialAt j.succ (partialAt j.succ f) z
 
 /-- For a three-component velocity field $u = (u_1, u_2, u_3)$, a scalar field
 $f : \mathbb{R}^4 \to \mathbb{R}$, and a spacetime point $z \in \mathbb{R}^4$, the material
-derivative $\partial_0 f(z) + \sum_{j=1}^{3} u_j(z)\,\partial_j f(z)$.
-
-Source: derived here. -/
+derivative $\partial_0 f(z) + \sum_{j=1}^{3} u_j(z)\,\partial_j f(z)$. -/
 noncomputable def material (u : Fin 3 → ScalarField) (f : ScalarField) (z : Fin 4 → ℝ) : ℝ :=
   partialAt 0 f z + ∑ j : Fin 3, u j z * partialAt j.succ f z
 
@@ -95,9 +87,7 @@ incompressibility $\sum_{j=1}^{3} \partial_j u_j(z) = 0$; for each spatial index
 $j \in \{1, 2, 3\}$, the momentum balance
 $c_{\mathrm{in}}\,(\partial_0 u_j + u \cdot \nabla u_j)(z) = -c_p\,\partial_j p(z) +
 \nu\,\nabla^2 u_j(z) + c_b\,(T(z) - T_{\mathrm{ref}})\,\delta_{j, 3}$; and the heat equation
-$(\partial_0 T + u \cdot \nabla T)(z) = \kappa\,\nabla^2 T(z)$.
-
-Source: derived here. -/
+$(\partial_0 T + u \cdot \nabla T)(z) = \kappa\,\nabla^2 T(z)$. -/
 def EquationsAt (inertia pressure viscosity buoyancy diffusivity reference : ℝ)
     (u : Fin 3 → ScalarField) (p T : ScalarField) (z : Fin 4 → ℝ) : Prop :=
   (∑ j : Fin 3, partialAt j.succ (u j) z) = 0 ∧
@@ -157,7 +147,7 @@ $\tilde{z} = (\kappa z_0 / H^2, z_1 / H, z_2 / H, z_3 / H)$, where $\mathrm{Pr} 
 and $\mathrm{Ra} = g \alpha \Delta T H^3 / (\nu \kappa)$.
 
 Source: the length, time, and velocity scales and the Prandtl and Rayleigh numbers follow
-[D. Slinn, *Hydrodynamic Stability, Lecture 11*][slinn2020lecture11]; the pressure and
+[D. Slinn, *Hydrodynamic Stability, Lecture 11* (p. 2)][slinn2020lecture11]; the pressure and
 temperature scales and the nonlinear equivalence are derived here. -/
 theorem diffusiveScaling {H κ ν ρ₀ ΔT g α : ℝ} (hH : 0 < H) (hκ : 0 < κ)
     (hν : 0 < ν) (hρ : 0 < ρ₀) (hT : 0 < ΔT) (T₀ : ℝ)
