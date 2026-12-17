@@ -8,12 +8,6 @@ since the loss rates change with the state, and the step conserves mass only wit
 bound can make a component negative: $\mathrm{gain} = 1$, $\mathrm{loss} = 2$, $n = 1$ and $\Delta t = 2$ give $n^+ = -1$. Implicit
 schemes are outside this result.
 
-## Depends on
-
-- [Mass conservation in a finite aggregation-breakage model](mass-conservation-in-a-finite-aggregation-breakage-model.md)
-
-## Proof depends on
-
 ## Sources
 
 - S. Kumar and D. Ramkrishna, On the solution of population balance equations by discretization—I. A fixed pivot technique, *Chemical Engineering Science* 51 (1996) 1311–1332, Sections 3.2–3.4.

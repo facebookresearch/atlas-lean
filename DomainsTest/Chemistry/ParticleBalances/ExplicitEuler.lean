@@ -99,6 +99,27 @@ example (k : Fin 2) : 0 ≤ euler (fun _ ↦ 1) breakage (1 / 2) k := by
   exact (aggregation_breakage_euler_nonneg (fun _ ↦ 1) kernel breakage daughters (1 / 2)
     (fun _ ↦ zero_le_one) hK hb hd (by norm_num)).2.2.1 hstep k
 
+-- Client of the page-level statement: the same step, with the gains and losses assumed
+-- nonnegative rather than derived from the model.
+example (k : Fin 2) : 0 ≤ euler (fun _ ↦ 1) breakage (1 / 2) k := by
+  have hK : ∀ i j, 0 ≤ kernel i j := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> norm_num [kernel]
+  have hb : ∀ i, 0 ≤ breakage i := by
+    intro i
+    fin_cases i <;> norm_num [breakage]
+  have hd : ∀ i, 0 < breakage i → ∀ j, 0 ≤ daughters j i := by
+    intro i hi j
+    fin_cases i <;> fin_cases j <;> norm_num [breakage, daughters] at *
+  have hsign := (aggregation_breakage_euler_nonneg (fun _ ↦ 1) kernel breakage daughters (1 / 2)
+    (fun _ ↦ zero_le_one) hK hb hd (by norm_num)).1
+  have hstep : ∀ i, (1 / 2 : ℝ) * aggregationBreakageLoss (fun _ ↦ 1) kernel breakage i ≤ 1 := by
+    intro i
+    rw [loss_at_unit_state]
+    fin_cases i <;> norm_num [kernel, breakage, Fin.sum_univ_two]
+  exact (aggregation_breakage_euler_step_nonneg (fun _ ↦ 1) kernel breakage daughters (1 / 2)
+    (fun _ ↦ zero_le_one) (fun i ↦ (hsign i).1) (fun i ↦ (hsign i).2) (by norm_num)).2.1 hstep k
+
 -- The split gain and loss express the same right-hand side as the continuous model's API.
 open Set in
 example {M : ℕ} {s : Set ℝ} (hs : Convex ℝ s) (n : Fin M → ℝ → ℝ)
