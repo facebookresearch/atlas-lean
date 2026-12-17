@@ -296,42 +296,6 @@ public theorem summable_stringWeight (b d k : ℕ) (hb : 1 < b) (hd : d < b) :
 
 namespace integral_eq_leadingReciprocal_hasSum
 
-private theorem foldl_stringValue (b : ℕ) :
-    ∀ (Z : List (Fin b)) (m : ℕ),
-      Z.foldl (fun n a => b * n + a.val) m =
-        m * b ^ Z.length + Z.foldl (fun n a => b * n + a.val) 0 := by
-  intro Z
-  induction Z with
-  | nil => intro m; simp
-  | cons a Z ih =>
-    intro m
-    simp only [List.length_cons, List.foldl_cons, pow_succ', mul_zero, zero_add]
-    rw [ih (b * m + a.val), ih a.val]
-    ring
-
-private theorem stringValue_append (b : ℕ) (A Z : List (Fin b)) :
-    stringValue b (A ++ Z) = stringValue b A * b ^ Z.length + stringValue b Z := by
-  unfold stringValue
-  rw [List.foldl_append, foldl_stringValue]
-
-end integral_eq_leadingReciprocal_hasSum
-
-open integral_eq_leadingReciprocal_hasSum in
-/-- **Value of a digit string with a first digit.** For a natural number $b$, a digit
-$a < b$ and a string $X$ of base-$b$ digits, the integer value of the string $a X$ is
-$a \cdot b^{|X|}$ plus the integer value of $X$.
-
-Source: Jean-François Burnol, *Measures for the Summation of Irwin Series*, INTEGERS 26 (2026),
-Article A11, Notation and Terminology. -/
-public theorem stringValue_cons (b : ℕ) (a : Fin b) (X : List (Fin b)) :
-    stringValue b (a :: X) = a.val * b ^ X.length + stringValue b X := by
-  unfold stringValue
-  simp only [List.foldl_cons]
-  rw [foldl_stringValue]
-  simp
-
-namespace integral_eq_leadingReciprocal_hasSum
-
 private theorem stringValue_ofDigits (b : ℕ) (X : List (Fin b)) :
     stringValue b X = Nat.ofDigits b (X.reverse.map Fin.val) := by
   induction X with
@@ -341,15 +305,6 @@ private theorem stringValue_ofDigits (b : ℕ) (X : List (Fin b)) :
       Nat.ofDigits_append]
     simp [List.length_map]
     ring
-
-private theorem stringValue_lt (b : ℕ) (hb : 1 < b) (X : List (Fin b)) :
-    stringValue b X < b ^ X.length := by
-  rw [stringValue_ofDigits]
-  have hlen : (X.reverse.map Fin.val).length = X.length := by simp
-  rw [← hlen]
-  exact Nat.ofDigits_lt_base_pow_length hb (fun x hx => by
-    obtain ⟨a, _, rfl⟩ := List.mem_map.mp hx
-    exact a.isLt)
 
 private theorem count_map_val (b d : ℕ) (hd : d < b) (X : List (Fin b)) :
     (X.reverse.map Fin.val).count d = X.count ⟨d, hd⟩ := by
@@ -470,7 +425,7 @@ private theorem prefixedValue_digitCount (b d n : ℕ) (hb : 1 < b) (hd : d < b)
 private theorem prefixedValue_div (b n : ℕ) (hb : 1 < b)
     (X : List (Fin b)) :
     prefixedValue b n X / b ^ X.length = n := by
-  have hv : stringValue b X < b ^ X.length := stringValue_lt b hb X
+  have hv : stringValue b X < b ^ X.length := stringValue_lt b X
   have hB : 0 < b ^ X.length := pow_pos (Nat.zero_lt_of_lt hb) _
   apply Nat.div_eq_of_lt_le
   · unfold prefixedValue
@@ -498,7 +453,7 @@ private theorem prefixedValue_length (b n : ℕ) (hb : 1 < b) (hn : 0 < n)
   have hLle : b ^ (L - 1) ≤ n :=
     (Nat.lt_digits_length_iff hb n).mp (by omega)
   have hlt : prefixedValue b n X < b ^ (L + X.length) := by
-    have hv : stringValue b X < b ^ X.length := stringValue_lt b hb X
+    have hv : stringValue b X < b ^ X.length := stringValue_lt b X
     have hle : n + 1 ≤ b ^ L := hnlt
     have hmul : (n + 1) * b ^ X.length ≤ b ^ L * b ^ X.length :=
       Nat.mul_le_mul_right _ hle
@@ -641,7 +596,7 @@ private noncomputable def stringEquiv (b d n k : ℕ) (hb : 1 < b) (hd : d < b) 
     have hlen : integerLength b (prefixedValue b n X.1) - integerLength b n = t := by
       rw [prefixedValue_length b n hb hn X.1, Nat.add_sub_cancel_left]
     have hmod : prefixedValue b n X.1 % b ^ t = stringValue b X.1 := by
-      have hv : stringValue b X.1 < b ^ t := stringValue_lt b hb X.1
+      have hv : stringValue b X.1 < b ^ t := stringValue_lt b X.1
       unfold prefixedValue
       rw [← ht, mul_comm n (b ^ t), Nat.mul_add_mod, Nat.mod_eq_of_lt hv]
     have hpad : paddedDigits b n (prefixedValue b n X.1) = X.1.reverse.map Fin.val := by
@@ -655,7 +610,7 @@ private noncomputable def stringEquiv (b d n k : ℕ) (hb : 1 < b) (hd : d < b) 
         rw [List.length_append, List.length_replicate, hlen, hmod]
         have hle : (Nat.digits b (stringValue b X.1)).length ≤ t := by
           apply (Nat.digits_length_le_iff hb _).mpr
-          exact stringValue_lt b hb X.1
+          exact stringValue_lt b X.1
         have hlenS : (X.1.reverse.map Fin.val).length = t := by simp [ht]
         omega
       · unfold paddedDigits
@@ -699,7 +654,7 @@ public theorem normalizedStringValue_mem_Ico (b : ℕ) (hb : 1 < b)
     exact div_nonneg (Nat.cast_nonneg _) hB.le
   · unfold normalizedStringValue
     rw [div_lt_one hB]
-    exact_mod_cast stringValue_lt b hb X
+    exact_mod_cast stringValue_lt b X
 
 namespace integral_eq_leadingReciprocal_hasSum
 
