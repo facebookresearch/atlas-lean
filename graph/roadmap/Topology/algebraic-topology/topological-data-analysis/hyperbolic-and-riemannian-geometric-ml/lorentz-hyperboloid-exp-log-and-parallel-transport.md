@@ -16,7 +16,7 @@ For $y \in \mathbb{H}^n$, set $\log_x(x) = 0$ and for $y \ne x$ (so $\alpha = -\
 
 $$\log_x(y) = \frac{\operatorname{arcosh}(\alpha)}{\sqrt{\alpha^2 - 1}}\, (y - \alpha x) \in T_x \mathbb{H}^n.$$
 
-3. *Parallel transport:* For $x, y \in \mathbb{H}^n$ (with $\alpha = -\langle x, y\rangle_{\mathcal{L}} \ge 1$) and $v \in T_x \mathbb{H}^n$, parallel transport along the unique minimizing geodesic from $x$ to $y$ is the linear isometry
+3. *Parallel transport:* For $x, y \in \mathbb{H}^n$ (with $\alpha = -\langle x, y\rangle_{\mathcal{L}} \ge 1$) and $v \in T_x \mathbb{H}^n$, parallel transport along the unique minimizing geodesic from $x$ to $y$ (algebraically rewriting Equation (15) in Appendix A.2 of Chami et al., arXiv:1910.12933v1, in terms of $\alpha$) is the linear isometry
 
 $$\mathrm{PT}_{x \to y}(v) = v + \frac{\langle y, v\rangle_{\mathcal{L}}}{1 + \alpha}\, (x + y) \in T_y \mathbb{H}^n.$$
 
@@ -34,5 +34,5 @@ $$\mathrm{PT}_{x \to y}(v) = v + \frac{\langle y, v\rangle_{\mathcal{L}}}{1 + \a
 ## Sources
 
 - M. Nickel and D. Kiela, [Learning continuous hierarchies in the Lorentz model of hyperbolic geometry](https://proceedings.mlr.press/v80/nickel18a.html), *Proceedings of the 35th International Conference on Machine Learning (ICML 2018)*, PMLR 80, 2018, 3779–3788, §2–§3 (tangent projection and exponential map, Eq. (9)).
-- I. Chami, Z. Ying, C. Ré, and J. Leskovec, [Hyperbolic graph convolutional neural networks](https://proceedings.neurips.cc/paper/2019/hash/0415740eaa4d9decbc8da001d3fd805f-Abstract.html), *Advances in Neural Information Processing Systems (NeurIPS 2019)* 32 (2019), 4869–4880, §3, Proposition 3.2 (closed-form hyperboloid logarithmic map and parallel transport).
+- I. Chami, Z. Ying, C. Ré, and J. Leskovec, [Hyperbolic graph convolutional neural networks](https://proceedings.neurips.cc/paper/2019/hash/0415740eaa4d9decbc8da001d3fd805f-Abstract.html), *Advances in Neural Information Processing Systems (NeurIPS 2019)* 32 (2019), 4869–4880, §3, Proposition 3.2 (exponential and logarithmic maps) and Appendix A.2, Equation (15) of [arXiv:1910.12933v1](https://arxiv.org/abs/1910.12933v1) (parallel transport).
 - J. G. Ratcliffe, [*Foundations of Hyperbolic Manifolds*](https://doi.org/10.1007/978-3-030-31597-9), 3rd ed., Graduate Texts in Mathematics 149, Springer, 2019, Chapter 3, §3.2.

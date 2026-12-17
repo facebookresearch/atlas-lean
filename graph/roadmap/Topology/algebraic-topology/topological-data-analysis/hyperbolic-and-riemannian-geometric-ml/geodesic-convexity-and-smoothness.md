@@ -20,6 +20,7 @@ which implies the quadratic upper bound $f(y) \le f(x) + \langle \operatorname{g
 
 - [Geodesic metric space](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/is-geodesic-space.md)
 - [Riemannian gradient](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-gradient-and-hessian/riemannian-gradient.md)
+- [Is Riemannian Exp](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/is-riemannian-exp.md)
 
 ## Proof depends on
 
@@ -28,5 +29,5 @@ which implies the quadratic upper bound $f(y) \le f(x) + \langle \operatorname{g
 ## Sources
 
 - C. Udrişte, [*Convex Functions and Optimization Methods on Riemannian Manifolds*](https://doi.org/10.1007/978-94-015-8390-9), Mathematics and Its Applications 297, Springer, 1994, Chapter 3, §3.1–§3.2.
-- N. Boumal, [*An Introduction to Optimization on Smooth Manifolds*](https://doi.org/10.1017/9781009166164), Cambridge University Press, 2023, Chapter 11, Definitions 11.2, 11.3, and 11.20 (pp. 291–304).
-- H. Zhang and S. Sra, [First-order methods for geodesically convex optimization](https://proceedings.mlr.press/v49/zhang16b.html), *Proceedings of the 29th Annual Conference on Learning Theory (COLT 2016)*, PMLR 49, 2016, 1617–1638, §2.
+- H. Zhang and S. Sra, [First-order methods for geodesically convex optimization](https://proceedings.mlr.press/v49/zhang16b.html), *Proceedings of the 29th Annual Conference on Learning Theory (COLT 2016)*, PMLR 49, 2016, 1617–1638, §2.3, Definitions 1, 2, and 4 (minimizing-geodesic convexity, strong convexity, and $L$-smoothness).
+- N. Boumal, [*An Introduction to Optimization on Smooth Manifolds*](https://doi.org/10.1017/9781009166164), Cambridge University Press, 2023, Chapter 10, Definition 10.44 (Lipschitz gradient) and Chapter 11, Definitions 11.2, 11.3, and 11.5 (where Definition 11.2 requires a connecting geodesic segment inside the set without requiring it to be minimizing).

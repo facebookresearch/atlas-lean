@@ -22,5 +22,5 @@ In particular, the difference quotient $h(\alpha) = \kappa_\alpha(u, v) / (1 - \
 
 ## Sources
 
-- D. P. Bourne, D. Cushing, S. Liu, F. Münch, and N. Peyerimhoff, [Ollivier–Ricci idleness functions of graphs](https://doi.org/10.1016/j.aam.2018.04.006), *Advances in Applied Mathematics* 99 (2018), 160–182, Theorems 4.3 and 5.2 (and Corollary 4.4).
+- D. P. Bourne, D. Cushing, S. Liu, F. Münch, and N. Peyerimhoff, [Ollivier–Ricci idleness functions of graphs](https://doi.org/10.1137/17M1134469), *SIAM Journal on Discrete Mathematics* 32(2) (2018), 1408–1424 ([arXiv:1704.04398v2](https://arxiv.org/abs/1704.04398v2)), Theorem 1.1, Theorem 4.4, and Remark 5.4 (arXiv:1704.04398v2 numbering).
 - Y. Lin, L. Lu, and S.-T. Yau, [Ricci curvature of graphs](https://doi.org/10.2748/tmj/1325886283), *Tohoku Mathematical Journal* 63 (2011), 605–627, Lemma 2.1.

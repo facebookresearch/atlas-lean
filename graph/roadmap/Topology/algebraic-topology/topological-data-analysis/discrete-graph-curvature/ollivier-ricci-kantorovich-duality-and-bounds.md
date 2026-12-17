@@ -1,6 +1,6 @@
 # Kantorovich duality and universal bounds for Ollivier–Ricci graph curvature
 
-On a locally finite simple graph, Ollivier–Ricci edge curvature admits a Kantorovich–Rubinstein dual over $1$-Lipschitz potentials, always lies in $[-2(1 - \alpha), 1]$, and is bounded below in terms of local triangles via the Jost–Liu inequality.
+On a locally finite simple graph, Ollivier–Ricci edge curvature admits an integer-valued Kantorovich–Rubinstein dual over $1$-Lipschitz potentials, satisfies $\kappa_\alpha(u, v) \le 1$, and obeys the Jost–Liu triangle lower bound in the non-lazy case.
 
 Let $G = (V, E)$ be a locally finite simple connected graph without isolated vertices, let $u \sim v$ be an edge ($d_G(u, v) = 1$), and let $\alpha \in [0, 1)$.
 
@@ -9,10 +9,6 @@ Let $G = (V, E)$ be a locally finite simple connected graph without isolated ver
 $$\kappa_\alpha(u, v) = 1 - \sup_{\substack{\psi \colon V \to \mathbb{R} \\ |\psi(x) - \psi(y)| \le d_G(x, y)}} \left(\sum_{z \in V} \psi(z)\, m_u^\alpha(z) - \sum_{z \in V} \psi(z)\, m_v^\alpha(z)\right),$$
 
 and the supremum is attained by an integer-valued $1$-Lipschitz potential $\psi$ determined by its values on the closed $1$-neighborhood of $\{u, v\}$ (Bourne–Cushing–Liu–Münch–Peyerimhoff 2018, Lemma 3.3).
-
-**Universal bounds.** Since $W_1 \ge 0$ and moving mass $\alpha$ from $u$ to $v$ (cost $\alpha$) and mass $1 - \alpha$ from $N(u)$ to $N(v)$ (maximum distance $3$) yields $W_1(m_u^\alpha, m_v^\alpha) \le \alpha + 3(1 - \alpha) = 3 - 2\alpha$, every edge satisfies
-
-$$-2(1 - \alpha) \le \kappa_\alpha(u, v) \le 1.$$
 
 **Jost–Liu triangle lower bound.** Let $d_u = \deg(u) \ge 1$, $d_v = \deg(v) \ge 1$, and let $\#(u, v) = |N(u) \cap N(v)|$ be the number of triangles containing $\{u, v\}$. For the non-lazy walk ($\alpha = 0$),
 
@@ -34,5 +30,5 @@ where $(t)_+ = \max(t, 0)$, with equality achieved on trees (where $\#(u, v) = 0
 ## Sources
 
 - Y. Ollivier, [Ricci curvature of Markov chains on metric spaces](https://doi.org/10.1016/j.jfa.2008.11.001), *Journal of Functional Analysis* 256 (2009), 810–864, §1.1 (Definition 3) and §2.
-- D. P. Bourne, D. Cushing, S. Liu, F. Münch, and N. Peyerimhoff, [Ollivier–Ricci idleness functions of graphs](https://doi.org/10.1016/j.aam.2018.04.006), *Advances in Applied Mathematics* 99 (2018), 160–182, Lemma 3.3.
+- D. P. Bourne, D. Cushing, S. Liu, F. Münch, and N. Peyerimhoff, [Ollivier–Ricci idleness functions of graphs](https://doi.org/10.1137/17M1134469), *SIAM Journal on Discrete Mathematics* 32(2) (2018), 1408–1424 ([arXiv:1704.04398v2](https://arxiv.org/abs/1704.04398v2)), Lemma 3.3 (arXiv:1704.04398v2 numbering).
 - J. Jost and S. Liu, [Ollivier's Ricci curvature, local clustering and curvature-dimension inequalities on graphs](https://doi.org/10.1007/s00454-013-9558-1), *Discrete & Computational Geometry* 51 (2014), 300–322, Theorem 3.

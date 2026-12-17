@@ -27,5 +27,5 @@ In particular, for $\eta = 1/L$ and any $\varepsilon > 0$, RGD achieves $\|\oper
 
 ## Sources
 
-- N. Boumal, [*An Introduction to Optimization on Smooth Manifolds*](https://doi.org/10.1017/9781009166164), Cambridge University Press, 2023, Chapter 4, §4.3, Theorem 4.19 and Corollary 4.20 (pp. 68–70).
+- N. Boumal, [*An Introduction to Optimization on Smooth Manifolds*](https://doi.org/10.1017/9781009166164), Cambridge University Press, 2023, Chapter 4, §4.3–§4.4, Proposition 4.7 and Corollary 4.9 (under assumptions A4.1–A4.3).
 - P.-A. Absil, R. Mahony, and R. Sepulchre, [*Optimization Algorithms on Matrix Manifolds*](https://doi.org/10.1515/9781400830244), Princeton University Press, 2008, Chapter 4, §4.3.

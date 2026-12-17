@@ -17,5 +17,5 @@ Geometric machine learning and optimization on hyperbolic spaces and smooth Riem
 ## Related topics
 
 - [Hyperbolic space](../../../../Geometry/metric-geometry/hyperbolic-geometry/hyperbolic-space/README.md): the Poincaré ball and hyperboloid models, their isometry, and hyperbolic trigonometry.
-- [Gromov-hyperbolic spaces](../../../../Geometry/metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/README.md): Gromov $\delta$-hyperbolicity and thin geodesic triangles characterizing tree-like metrics.
+- [Gromov hyperbolicity and thin triangles](../../../../Geometry/metric-geometry/coarse-geometry/gromov-hyperbolic-spaces/README.md): Gromov $\delta$-hyperbolicity and thin geodesic triangles characterizing tree-like metrics.
 - [Geodesics in metric spaces](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/README.md): geodesic metric spaces and minimizing geodesic segments.

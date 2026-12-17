@@ -1,19 +1,19 @@
 # Balanced Forman curvature of a graph edge
 
-Balanced Forman curvature refines combinatorial Forman curvature on a simple graph by accounting for triangles and $4$-cycles with degree-balanced normalization, staying strictly above $-2$ and providing a lower bound on non-lazy Ollivier–Ricci and Lin–Lu–Yau curvature.
+Balanced Forman curvature refines combinatorial Forman curvature on a simple graph by accounting for triangles and $4$-cycles with degree-balanced normalization, staying strictly above $-2$ and providing a lower bound on Lin–Lu–Yau curvature.
 
 Let $G = (V, E)$ be a simple graph and let $\{i, j\} \in E$ be an edge with degrees $d_i = \deg(i) \ge 1$ and $d_j = \deg(j) \ge 1$. Define:
 
 - $\#_\triangle(i, j) = |N(i) \cap N(j)|$, the number of triangles containing $\{i, j\}$;
 - $S_1(i) = N(i) \setminus (N(j) \cup \{j\})$ and $S_1(j) = N(j) \setminus (N(i) \cup \{i\})$;
-- $\#_\square^i(i, j) = |\{k \in S_1(i) : \exists w \in S_1(j),\; k \sim w\}|$, the number of neighbors of $i$ forming a $4$-cycle based at $\{i, j\}$ without a diagonal through $j$, and symmetrically $\#_\square^j(i, j)$;
-- $\gamma_{\max}(i, j)$, the maximum number of $4$-cycles based at $\{i, j\}$ traversing any single vertex $k \in S_1(i)$ or $w \in S_1(j)$ (maximal degeneracy of $4$-cycles).
+- $\#_\square^i(i, j) = |\{k \in S_1(i) : \exists w \in S_1(j),\; k \sim w\}|$, counting the neighbors $k$ of $i$ outside $N(j) \cup \{j\}$ adjacent to some $w \in S_1(j)$ so that $i - k - w - j - i$ is a $4$-cycle with neither diagonal $\{i, w\}$ nor $\{j, k\}$ present, and symmetrically $\#_\square^j(i, j)$;
+- $\gamma_{\max}(i, j)$, the largest number of such $4$-cycles passing through any single vertex $k \in S_1(i)$ or $w \in S_1(j)$ (Topping et al., 2022, Definition 4 and Remark 10).
 
 The *balanced Forman curvature* $\mathrm{Ric}(i, j)$ is defined to be $0$ if $\min(d_i, d_j) = 1$, and otherwise ($\min(d_i, d_j) \ge 2$):
 
 $$\mathrm{Ric}(i, j) = \frac{2}{d_i} + \frac{2}{d_j} - 2 + 2\frac{\#_\triangle(i, j)}{\max(d_i, d_j)} + \frac{\#_\triangle(i, j)}{\min(d_i, d_j)} + \frac{(\gamma_{\max}(i, j))^{-1}}{\max(d_i, d_j)}\bigl(\#_\square^i(i, j) + \#_\square^j(i, j)\bigr),$$
 
-where the final $4$-cycle term is taken to be $0$ whenever $\#_\square^i(i, j) + \#_\square^j(i, j) = 0$ (so $\gamma_{\max}(i, j) > 0$ whenever the fraction is evaluated). Unlike unweighted Forman curvature $4 - d_i - d_j$, balanced Forman curvature satisfies $-2 < \mathrm{Ric}(i, j) \le \kappa_0(i, j) \le \kappa_{\mathrm{LLY}}(i, j) \le 2$ for every edge (Topping et al., 2022, Theorem 2).
+where the final $4$-cycle term is taken to be $0$ whenever $\#_\square^i(i, j) + \#_\square^j(i, j) = 0$ (so $\gamma_{\max}(i, j) > 0$ whenever the fraction is evaluated). Unlike unweighted Forman curvature $4 - d_i - d_j$, balanced Forman curvature satisfies $-2 < \mathrm{Ric}(i, j) \le \kappa_{\mathrm{LLY}}(i, j)$ for every edge (Topping et al., 2022, Definition 1 and Theorem 2).
 
 ## Depends on
 
