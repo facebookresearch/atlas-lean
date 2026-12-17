@@ -28970,6 +28970,7 @@
   "WantedExt/ComputerScience/ShamirTrickWanted": {"to": "ComputerScience/cryptography/public-key", "title": "RSA cryptosystem"},
   "WantedExt/ComputerScience/ShiftedGaussianMassWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "WantedExt/ComputerScience/ShiftedSoftmaxWanted": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Rounding error analysis"},
+  "WantedExt/ComputerScience/ShorGoodOutcomeCountWanted": {"to": "ComputerScience/quantum-algorithms", "title": "Counting good outcomes of Shor period finding"},
   "WantedExt/ComputerScience/ShoupGenericDlogWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Hardness assumptions"},
   "WantedExt/ComputerScience/SigmaLanguageReductionEfficientWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Sigma Protocol Language Reductions"},
   "WantedExt/ComputerScience/SignPreservationWanted": {"to": "ComputerScience/machine-learning", "title": "Calibration Distance and Sequential Calibration"},
