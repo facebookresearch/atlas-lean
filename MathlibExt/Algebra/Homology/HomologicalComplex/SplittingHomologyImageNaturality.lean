@@ -75,7 +75,7 @@ theorem map_homologyProjector [Preadditive D] (s : Splitting K) (F : C ⥤ D)
   have hn : (fun i j => F.map (s.normalize.hom i j)) = (s.map F).normalize.hom := by
     funext i j
     exact congrArg (fun r : Splitting ((F.mapHomologicalComplex c).obj K) => r.hom i j)
-      (map_normalize s F)
+      (map_normalize s F).symm
   change (F.mapHomologicalComplex c).map (𝟙 K - Homotopy.nullHomotopicMap s.normalize.hom) =
     𝟙 _ - Homotopy.nullHomotopicMap (s.map F).normalize.hom
   rw [Functor.map_sub, Functor.map_id, Homotopy.map_nullHomotopicMap, hn]

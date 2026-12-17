@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Algebra.Homology.HomologicalComplex.SplittingCompatibleMaps
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
+public import MathlibExt.Algebra.Homology.HomologicalComplex.SplittingFunctorTransport
+public import MathlibExt.Algebra.Homology.HomologicalComplex.SplittingFunctorCoherence
 
 /-!
 # Native coefficient maps on normalized split complexes
@@ -54,35 +56,6 @@ theorem compatible_coefficient (s : Splitting K) (F G : C ⥤ D)
   intro i j
   change F.map (s.hom i j) ≫ τ.app (K.X j) = τ.app (K.X i) ≫ G.map (s.hom i j)
   exact τ.naturality _
-
-/-- **Reflexive normalization commutes with a zero-preserving coefficient.**
-For a splitting \(s\) of an arbitrary-shape complex \(K\) in \(C\), and
-zero-preserving \(F:C\to D\), the existing reverse maps satisfy
-\(F(s^{\mathrm{ref}})=(F(s))^{\mathrm{ref}}\).
-
-Source: derived here. -/
-theorem map_reflexive (s : Splitting K) (F : C ⥤ D) [F.PreservesZeroMorphisms] :
-    s.reflexive.map F = (s.map F).reflexive := by
-  apply Splitting.ext
-  intro i j
-  change F.map (s.hom i j ≫ K.d j i ≫ s.hom i j) =
-    F.map (s.hom i j) ≫ F.map (K.d j i) ≫ F.map (s.hom i j)
-  rw [F.map_comp, F.map_comp]
-
-/-- **Coefficient mapping commutes with actual isomorphism transport.** Let
-\(s\) split \(K\), let \(e:K\cong L\) be an actual complex isomorphism,
-and let \(F:C\to D\) preserve zero morphisms. Mapping \(s^e\) equals
-transporting \(F(s)\) by the native mapped isomorphism \(F(e)\).
-
-Source: derived here. -/
-theorem map_ofIso (s : Splitting K) (e : K ≅ L) (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] :
-    (s.ofIso e).map F = (s.map F).ofIso ((F.mapHomologicalComplex c).mapIso e) := by
-  apply Splitting.ext
-  intro i j
-  change F.map (e.inv.f i ≫ s.hom i j ≫ e.hom.f j) =
-    F.map (e.inv.f i) ≫ F.map (s.hom i j) ≫ F.map (e.hom.f j)
-  rw [F.map_comp, F.map_comp]
 
 /-- **The native functor-composition isomorphism preserves the mapped splitting.**
 Let \(C,D,E\) have zero morphisms, \(K\) have shape \(c\) and splitting
@@ -132,20 +105,6 @@ end ZeroMorphisms
 section Preadditive
 
 variable [Preadditive C] [Preadditive D] {K L : HomologicalComplex C c}
-
-/-- **Standard normalization commutes with additive coefficients.** For a
-splitting \(s\) of a shape-\(c\) complex \(K\) in preadditive \(C\),
-and additive \(F:C\to D\) into preadditive \(D\),
-\(F(s^{\mathrm{norm}})=(F(s))^{\mathrm{norm}}\). Additivity is used for
-the subtraction in the existing normalizing projector.
-
-Source: derived here. -/
-theorem map_normalize (s : Splitting K) (F : C ⥤ D) [F.Additive] :
-    s.normalize.map F = (s.map F).normalize := by
-  apply Splitting.ext
-  intro i j
-  simp only [map_hom, normalize_hom, reflexive_hom, Functor.map_comp,
-    Functor.map_sub, Functor.map_id]
 
 /-- **Arbitrary coefficient maps preserve the given normalized splittings.**
 Let \(C,D\) be preadditive, \(K\) have arbitrary shape, and \(s\) split
