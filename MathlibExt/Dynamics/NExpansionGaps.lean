@@ -131,7 +131,7 @@ public theorem nExpansionMap_self_of_int {N : ℕ} {α : ℝ} {k : ℤ} (hk : (N
 
 /-- The digit of `x` is at most `⌊N/x - α⌋`, so the N-expansion map never takes a value below
 `α`. -/
-private theorem le_nExpansionMap (N : ℕ) (α x : ℝ) : α ≤ nExpansionMap N α x := by
+public theorem le_nExpansionMap (N : ℕ) (α x : ℝ) : α ≤ nExpansionMap N α x := by
   have hd : nExpansionDigit N α x ≤ ⌊(N : ℝ) / x - α⌋ := by
     unfold nExpansionDigit
     split_ifs <;> omega
@@ -141,7 +141,7 @@ private theorem le_nExpansionMap (N : ℕ) (α x : ℝ) : α ≤ nExpansionMap N
   linarith
 
 /-- For `α > 0`, the orbit of a positive point under the N-expansion map stays positive. -/
-private theorem nExpansionMap_iterate_pos {N : ℕ} {α x : ℝ} (hα : 0 < α) (hx : 0 < x) (j : ℕ) :
+public theorem nExpansionMap_iterate_pos {N : ℕ} {α x : ℝ} (hα : 0 < α) (hx : 0 < x) (j : ℕ) :
     0 < (nExpansionMap N α)^[j] x := by
   cases j with
   | zero => exact hx
@@ -252,7 +252,7 @@ public theorem idealPeriodWord_flatten_length_small :
   decide
 
 /-- The recursion step of the ideal period words, unfolded for an index `n + 5`. -/
-private theorem idealPeriodWord_add_five (n : ℕ) :
+public theorem idealPeriodWord_add_five (n : ℕ) :
     idealPeriodWord (n + 5) =
       let w := idealPeriodWord (n + 4)
       if w.drop (w.length - 4) = [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]] then
@@ -263,14 +263,14 @@ private theorem idealPeriodWord_add_five (n : ℕ) :
   rfl
 
 /-- If the ideal period word $d_{n+4}$ is $[j, ab, ab]$, then $d_{n+5} = [j, ab, ab, j, abb]$. -/
-private theorem idealPeriodWord_add_five_of_abab {n : ℕ} {j : List (List ℕ)}
+public theorem idealPeriodWord_add_five_of_abab {n : ℕ} {j : List (List ℕ)}
     (h : idealPeriodWord (n + 4) = j ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]]) :
     idealPeriodWord (n + 5) = idealPeriodWord (n + 4) ++ j ++ [[2, 1, 1], [2, 2], [2, 2]] := by
   rw [idealPeriodWord_add_five]
   simp [h]
 
 /-- If the ideal period word $d_{n+4}$ is $[j, abb]$, then $d_{n+5} = [j, abb, j, ab, ab]$. -/
-private theorem idealPeriodWord_add_five_of_abb {n : ℕ} {j : List (List ℕ)}
+public theorem idealPeriodWord_add_five_of_abb {n : ℕ} {j : List (List ℕ)}
     (h : idealPeriodWord (n + 4) = j ++ [[2, 1, 1], [2, 2], [2, 2]]) :
     idealPeriodWord (n + 5) =
       idealPeriodWord (n + 4) ++ j ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]] := by
@@ -287,7 +287,7 @@ private theorem idealPeriodWord_add_five_of_abb {n : ℕ} {j : List (List ℕ)}
 
 /-- From $d_4$ on, the ideal period word $d_{k+4}$ ends with the blocks $abb$ when $k$ is even
 and with the blocks $ab, ab$ when $k$ is odd. -/
-private theorem idealPeriodWord_add_four_shape (k : ℕ) :
+public theorem idealPeriodWord_add_four_shape (k : ℕ) :
     (Even k → ∃ j, idealPeriodWord (k + 4) = j ++ [[2, 1, 1], [2, 2], [2, 2]]) ∧
       (Odd k → ∃ j, idealPeriodWord (k + 4) = j ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]]) := by
   induction k with

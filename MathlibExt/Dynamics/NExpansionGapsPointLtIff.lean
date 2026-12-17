@@ -45,50 +45,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 
-private theorem idealPeriodWord_point_lt_iff_add_five (n : ℕ) :
-    idealPeriodWord (n + 5) =
-      let w := idealPeriodWord (n + 4)
-      if w.drop (w.length - 4) = [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]] then
-        w ++ w.take (w.length - 4) ++ [[2, 1, 1], [2, 2], [2, 2]]
-      else if w.drop (w.length - 3) = [[2, 1, 1], [2, 2], [2, 2]] then
-        w ++ w.take (w.length - 3) ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]]
-      else w :=
-  rfl
-
-private theorem idealPeriodWord_point_lt_iff_add_five_of_abab {n : ℕ} {j : List (List ℕ)}
-    (h : idealPeriodWord (n + 4) = j ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]]) :
-    idealPeriodWord (n + 5) = idealPeriodWord (n + 4) ++ j ++ [[2, 1, 1], [2, 2], [2, 2]] := by
-  rw [idealPeriodWord_point_lt_iff_add_five]
-  simp [h]
-
-private theorem idealPeriodWord_point_lt_iff_add_five_of_abb {n : ℕ} {j : List (List ℕ)}
-    (h : idealPeriodWord (n + 4) = j ++ [[2, 1, 1], [2, 2], [2, 2]]) :
-    idealPeriodWord (n + 5) =
-      idealPeriodWord (n + 4) ++ j ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]] := by
-  have h4 : (idealPeriodWord (n + 4)).drop ((idealPeriodWord (n + 4)).length - 4) ≠
-      [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]] := by
-    rw [h]
-    rcases List.eq_nil_or_concat j with rfl | ⟨L, x, rfl⟩
-    · decide
-    · simp
-  rw [idealPeriodWord_point_lt_iff_add_five]
-  simp only [h4, ite_false]
-  simp [h]
-
-private theorem idealPeriodWord_point_lt_iff_add_four_shape (k : ℕ) :
-    (Even k → ∃ j, idealPeriodWord (k + 4) = j ++ [[2, 1, 1], [2, 2], [2, 2]]) ∧
-      (Odd k → ∃ j, idealPeriodWord (k + 4) = j ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]]) := by
-  induction k with
-  | zero =>
-    exact ⟨fun _ => ⟨[[2, 1, 1], [2, 2], [2, 2], [2, 1, 1], [2, 2], [2, 1, 1], [2, 2], [2, 1, 1],
-      [2, 2], [2, 2]], rfl⟩, fun h => absurd h (by decide)⟩
-  | succ k ih =>
-    refine ⟨fun hk => ?_, fun hk => ?_⟩
-    · obtain ⟨j, hj⟩ := ih.2 (Nat.not_even_iff_odd.mp (Nat.even_add_one.mp hk))
-      exact ⟨idealPeriodWord (k + 4) ++ j, idealPeriodWord_point_lt_iff_add_five_of_abab hj⟩
-    · obtain ⟨j, hj⟩ := ih.1 (Nat.not_odd_iff_even.mp (Nat.odd_add_one.mp hk))
-      exact ⟨idealPeriodWord (k + 4) ++ j, idealPeriodWord_point_lt_iff_add_five_of_abb hj⟩
-
 private theorem idealPeriodWord_point_lt_iff_word_rec_step (m : ℕ)
     (h2 : idealPeriodWord (m + 6) = idealPeriodWord (m + 5) ++ idealPeriodWord (m + 4) ++
       idealPeriodWord (m + 4))
@@ -98,16 +54,16 @@ private theorem idealPeriodWord_point_lt_iff_word_rec_step (m : ℕ)
       idealPeriodWord (m + 6) := by
   rcases Nat.even_or_odd (m + 1) with hev | hodd
   · have hev3 : Even (m + 3) := by obtain ⟨r, hr⟩ := hev; exact ⟨r + 1, by omega⟩
-    obtain ⟨j', hj'0⟩ := (idealPeriodWord_point_lt_iff_add_four_shape (m + 1)).1 hev
-    obtain ⟨j, hj0⟩ := (idealPeriodWord_point_lt_iff_add_four_shape (m + 3)).1 hev3
+    obtain ⟨j', hj'0⟩ := (idealPeriodWord_add_four_shape (m + 1)).1 hev
+    obtain ⟨j, hj0⟩ := (idealPeriodWord_add_four_shape (m + 3)).1 hev3
     have hj' : idealPeriodWord (m + 5) = j' ++ [[2, 1, 1], [2, 2], [2, 2]] := hj'0
     have hj : idealPeriodWord (m + 7) = j ++ [[2, 1, 1], [2, 2], [2, 2]] := hj0
     have hW6 : idealPeriodWord (m + 6) =
         idealPeriodWord (m + 5) ++ j' ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]] :=
-      idealPeriodWord_point_lt_iff_add_five_of_abb hj'0
+      idealPeriodWord_add_five_of_abb hj'0
     have hW8 : idealPeriodWord (m + 8) =
         idealPeriodWord (m + 7) ++ j ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]] :=
-      idealPeriodWord_point_lt_iff_add_five_of_abb hj0
+      idealPeriodWord_add_five_of_abb hj0
     have hJ : j' ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]] =
         idealPeriodWord (m + 4) ++ idealPeriodWord (m + 4) := by
       have e := hW6.symm.trans h2
@@ -128,16 +84,16 @@ private theorem idealPeriodWord_point_lt_iff_word_rec_step (m : ℕ)
         idealPeriodWord (m + 6) := (List.append_assoc _ _ _).symm.trans h2.symm
     rw [hfold]
   · have hodd3 : Odd (m + 3) := by obtain ⟨r, hr⟩ := hodd; exact ⟨r + 1, by omega⟩
-    obtain ⟨j', hj'0⟩ := (idealPeriodWord_point_lt_iff_add_four_shape (m + 1)).2 hodd
-    obtain ⟨j, hj0⟩ := (idealPeriodWord_point_lt_iff_add_four_shape (m + 3)).2 hodd3
+    obtain ⟨j', hj'0⟩ := (idealPeriodWord_add_four_shape (m + 1)).2 hodd
+    obtain ⟨j, hj0⟩ := (idealPeriodWord_add_four_shape (m + 3)).2 hodd3
     have hj' : idealPeriodWord (m + 5) = j' ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]] := hj'0
     have hj : idealPeriodWord (m + 7) = j ++ [[2, 1, 1], [2, 2], [2, 1, 1], [2, 2]] := hj0
     have hW6 : idealPeriodWord (m + 6) =
         idealPeriodWord (m + 5) ++ j' ++ [[2, 1, 1], [2, 2], [2, 2]] :=
-      idealPeriodWord_point_lt_iff_add_five_of_abab hj'0
+      idealPeriodWord_add_five_of_abab hj'0
     have hW8 : idealPeriodWord (m + 8) =
         idealPeriodWord (m + 7) ++ j ++ [[2, 1, 1], [2, 2], [2, 2]] :=
-      idealPeriodWord_point_lt_iff_add_five_of_abab hj0
+      idealPeriodWord_add_five_of_abab hj0
     have hJ : j' ++ [[2, 1, 1], [2, 2], [2, 2]] =
         idealPeriodWord (m + 4) ++ idealPeriodWord (m + 4) := by
       have e := hW6.symm.trans h2
@@ -747,31 +703,11 @@ private theorem idealPeriodWord_point_lt_iff_dig_compare : ∀ s : ℕ, 1 ≤ s 
           rw [ite_eq_right hsnot]
           exact ihval1
 
-/-- The N-expansion map never takes a value below `α`. -/
-private theorem idealPeriodWord_point_lt_iff_le_map (N : ℕ) (α x : ℝ) :
-    α ≤ nExpansionMap N α x := by
-  have hd : nExpansionDigit N α x ≤ ⌊(N : ℝ) / x - α⌋ := by
-    unfold nExpansionDigit
-    split_ifs <;> omega
-  have h : (nExpansionDigit N α x : ℝ) ≤ (N : ℝ) / x - α :=
-    (Int.cast_le.mpr hd).trans (Int.floor_le _)
-  rw [nExpansionMap]
-  linarith
-
-/-- For `α > 0`, the orbit of a positive point stays positive. -/
-private theorem idealPeriodWord_point_lt_iff_iterate_pos {N : ℕ} {α x : ℝ} (hα : 0 < α) (hx : 0 < x)
-    (j : ℕ) : 0 < (nExpansionMap N α)^[j] x := by
-  cases j with
-  | zero => exact hx
-  | succ j =>
-    rw [Function.iterate_succ_apply']
-    exact hα.trans_le (idealPeriodWord_point_lt_iff_le_map N α _)
-
 /-- The N-expansion map sends `I_α` to itself, when `α ≤ √N - 1`. -/
 private theorem idealPeriodWord_point_lt_iff_map_mem_Icc {N : ℕ} {α : ℝ} (_hα : 0 < α)
     (_hαN : α ≤ Real.sqrt N - 1) {x : ℝ} (_hx : x ∈ Set.Icc α (α + 1)) :
     nExpansionMap N α x ∈ Set.Icc α (α + 1) := by
-  refine ⟨idealPeriodWord_point_lt_iff_le_map N α x, ?_⟩
+  refine ⟨le_nExpansionMap N α x, ?_⟩
   by_cases hxα : x = α
   · rw [hxα]
     by_cases hint : ∃ k : ℤ, (N : ℝ) / α - α = k
@@ -837,8 +773,8 @@ private theorem idealPeriodWord_point_lt_iff_iterate_lt_iff {N : ℕ} (hN : 0 < 
     exact ⟨iff_of_false (not_lt_of_gt hxy) hodd0, iff_of_true hxy hev0⟩
   | succ m ih =>
     obtain ⟨ih₁, ih₂⟩ := ih fun j hj => hd j (by omega)
-    have hy := idealPeriodWord_point_lt_iff_iterate_pos (N := N) hα hx m
-    have hy' := idealPeriodWord_point_lt_iff_iterate_pos (N := N) hα (hx.trans hxy) m
+    have hy := nExpansionMap_iterate_pos (N := N) hα hx m
+    have hy' := nExpansionMap_iterate_pos (N := N) hα (hx.trans hxy) m
     have hN' : (0 : ℝ) < N := by exact_mod_cast hN
     rw [Function.iterate_succ_apply', Function.iterate_succ_apply', nExpansionMap,
       nExpansionMap, hd m (by omega), sub_lt_sub_iff_right, sub_lt_sub_iff_right,
