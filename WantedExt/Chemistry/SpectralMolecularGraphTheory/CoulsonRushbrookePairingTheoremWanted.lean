@@ -46,8 +46,8 @@ $\varepsilon_r = 1$ for $r \in S$ and $\varepsilon_r = -1$ otherwise. Then:
 In the Hückel model this pairs the level $\alpha + \lambda\beta$ with $\alpha - \lambda\beta$, the
 paired orbital having the same coefficients up to sign. The graph with no vertices is included.
 
-Sources: C. A. Coulson and G. S. Rushbrooke (Proc. Cambridge Philos. Soc. 36, 1940), as cited in
-[I. Gutman and B. Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22), Mathematical Institute SANU, Belgrade, 2011, 137–154 (§1, p. 139, Eq. (1))](https://turing.mi.sanu.ac.rs/projects/ZbR14-22.pdf#page=139),
+Sources: [I. Gutman and B. Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22), Mathematical Institute SANU, Belgrade, 2011, 137–154 (§1, p. 139, Eq. (1))](https://turing.mi.sanu.ac.rs/projects/ZbR14-22.pdf#page=139),
+crediting C. A. Coulson and G. S. Rushbrooke (Proc. Cambridge Philos. Soc. 36, 1940),
 for the pairing $\lambda_j = -\lambda_{n-j+1}$ of the eigenvalues of a bipartite graph;
 [E. H. Lieb, M. Loss and R. J. McCann, *Uniform density theorem for the Hubbard model*, arXiv:cond-mat/9304015v1, 1993 (p. 3)](https://arxiv.org/pdf/cond-mat/9304015v1#page=3),
 for the eigenvector $(f, -g)$ of eigenvalue $-\lambda$ paired with an eigenvector $(f, g)$ of
@@ -79,10 +79,10 @@ electron in each orbital of the chosen basis of the nonbonding space, and its an
 empty. Then $\sum_i n_i = n$, and the charge density $q_r = \sum_i n_i U_{ri}^2$ equals $1$ at
 every vertex $r$.
 
-Source: C. A. Coulson and G. S. Rushbrooke (Proc. Cambridge Philos. Soc. 36, 1940), as cited in
-[E. H. Lieb, M. Loss and R. J. McCann, *Uniform density theorem for the Hubbard model*, arXiv:cond-mat/9304015v1, 1993 (pp. 2 and 4–5, Eq. (1))](https://arxiv.org/pdf/cond-mat/9304015v1#page=2),
-where, for a bipartite hopping matrix with half-filled band and weight $\tfrac12$ on the zero
-modes, the density of each spin equals $\tfrac12$ at every site. -/
+Source: [E. H. Lieb, M. Loss and R. J. McCann, *Uniform density theorem for the Hubbard model*, arXiv:cond-mat/9304015v1, 1993 (pp. 2 and 4–5, Eq. (1))](https://arxiv.org/pdf/cond-mat/9304015v1#page=2),
+crediting C. A. Coulson and G. S. Rushbrooke (Proc. Cambridge Philos. Soc. 36, 1940), where,
+for a bipartite hopping matrix with half-filled band and weight $\tfrac12$ on the zero modes,
+the density of each spin equals $\tfrac12$ at every site. -/
 public theorem_wanted coulsonRushbrooke_uniformCharge {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Set V) (U : Matrix V V ℝ) (μ : V → ℝ) :
     G.IsBipartiteWith S Sᶜ → IsOrthonormalEigendecomposition (G.adjMatrix ℝ) U μ →

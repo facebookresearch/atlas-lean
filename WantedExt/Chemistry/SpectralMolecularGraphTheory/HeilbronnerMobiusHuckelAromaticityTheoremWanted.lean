@@ -53,12 +53,11 @@ $\sigma_0, \dots, \sigma_{N-1} \in \{1, -1\}$, with signed adjacency matrix $A_\
 diagonal matrix $D$ with diagonal entries in $\{1, -1\}$ such that $D A_\sigma D$ equals $A_M$ if
 $\prod_k \sigma_k = -1$ and $A_H$ otherwise.
 
-Source: E. Heilbronner (Tetrahedron Lett., 1964), as cited in
-[A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 533; p. 536, Eqs. (10)–(14) and the footnote to Eq. (10))](https://hrcak.srce.hr/file/261306#page=1),
-where the orbital energies of the Möbius and the Hückel ring are derived and a basis with a single
-resonance integral of sign $-1$ is noted to exist for every Möbius ring; the characteristic
-polynomials and the reduction of arbitrary bond signs by a diagonal matrix of signs are derived
-here. -/
+Source: [A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 533; p. 536, Eqs. (10)–(14) and the footnote to Eq. (10))](https://hrcak.srce.hr/file/261306#page=1),
+crediting E. Heilbronner (Tetrahedron Lett., 1964), where the orbital energies of the Möbius
+and the Hückel ring are derived and a basis with a single resonance integral of sign $-1$ is
+noted to exist for every Möbius ring; the cited source does not prove the characteristic
+polynomials or the reduction of arbitrary bond signs by a diagonal matrix of signs. -/
 public theorem_wanted huckel_mobius_spectrum (N : ℕ) (α β : ℝ) :
     3 ≤ N →
       (α • (1 : Matrix (Fin N) (Fin N) ℝ) + β • signedRingAdj N (huckelRingSign N)).charpoly =
@@ -88,11 +87,11 @@ those of all the other orbitals. Then:
 * if $N \equiv 0 \pmod 4$, the same holds with the Hückel and the Möbius ring exchanged;
 * if $N$ is odd, neither ring is closed-shell for $N$ electrons.
 
-Source: E. Heilbronner (Tetrahedron Lett., 1964), as cited in
-[P. B. Karadakov and D. L. Cooper, *Does the electronic structure of Möbius annulenes follow Heilbronner's ideas?*, ChemPhysChem 19(23) (2018) 3186–3190 (accepted manuscript, p. 1 and Fig. 2)](https://livrepository.liverpool.ac.uk/3027468/1/sc-moebius.pdf),
-for the orbital energies of the two rings and the reversal in Möbius rings of the rule that
-Hückel rings with $4m + 2$ atoms are aromatic and those with $4m$ atoms antiaromatic; the
-closed-shell counts are derived here from these energies. -/
+Source: [P. B. Karadakov and D. L. Cooper, *Does the electronic structure of Möbius annulenes follow Heilbronner's ideas?*, ChemPhysChem 19(23) (2018) 3186–3190 (accepted manuscript, p. 1 and Fig. 2)](https://livrepository.liverpool.ac.uk/3027468/1/sc-moebius.pdf),
+crediting E. Heilbronner (Tetrahedron Lett., 1964), for the orbital energies of the two rings
+and the reversal in Möbius rings of the rule that Hückel rings with $4m + 2$ atoms are aromatic
+and those with $4m$ atoms antiaromatic; the cited source does not prove the closed-shell counts
+in this form. -/
 public theorem_wanted heilbronner_mobius_huckel_rule (N : ℕ) (α β : ℝ) :
     3 ≤ N → β < 0 →
       (∀ q : ℕ, q ≤ 2 * N →

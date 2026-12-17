@@ -35,10 +35,10 @@ the graph with no vertices. Equality holds in the upper bound if and only if $m 
 of $G$ has degree $1$ (so that $G$ is a perfect matching and $n$ is even), and in the lower bound
 if and only if $n \le 2$, $m = 0$, or every vertex of $G$ has degree $1$.
 
-Source: B. J. McClelland (J. Chem. Phys. 54, 1971) and I. Gutman (*The energy of a graph: old
-and new results*, 2001), as cited in
-[A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§3.15, Exercise 8, p. 64)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=74),
-for the two bounds; the cases of equality are derived here. -/
+Source: [A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§3.15, Exercise 8, p. 64)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=74),
+crediting B. J. McClelland (J. Chem. Phys. 54, 1971) and I. Gutman (*The energy of a graph:
+old and new results*, 2001), for the two bounds; the cited source does not prove the cases of
+equality. -/
 public theorem_wanted mcclelland_bounds {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     Real.sqrt (2 * (G.edgeFinset.card : ℝ) +
