@@ -10,4 +10,4 @@ A connection on a vector bundle transports fibres along curves; the transports a
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2, §14.6 and §§15.7–15.8.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2, §14.6 and §§15.7–15.8 (not read; unverified).

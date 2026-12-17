@@ -16,14 +16,14 @@ For a piecewise $C^1$ curve $\gamma$ (continuous, with $C^1$ restrictions to the
 
 ## Depends on
 
-None.
+- [Covariant derivative on a vector bundle](../covariant-derivative/covariant-derivative-on-a-vector-bundle.md)
 
 ## Proof depends on
 
+- [Covariant derivative on a vector bundle](../covariant-derivative/covariant-derivative-on-a-vector-bundle.md)
 - [Global existence and uniqueness for homogeneous linear ODEs](../../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
 
 ## Sources
 
-- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapters II and III (not read; unverified).
-- J. M. Lee, *Introduction to Riemannian Manifolds*, 2nd ed., Graduate Texts in Mathematics 176, Springer, 2018, Chapter 4 (not read; unverified).
+- D. D. Joyce, "Lectures on Calabi–Yau and special Lagrangian geometry" ([arXiv:math/0108088v1](https://arxiv.org/abs/math/0108088v1)), §2.3, Definition 2.1, p. 5.
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2 and §§15.7–15.8 (not read; unverified).

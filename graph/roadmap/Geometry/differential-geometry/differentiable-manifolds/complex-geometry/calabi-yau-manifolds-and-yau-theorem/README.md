@@ -9,4 +9,4 @@ Kähler classes and Ricci forms of Kähler metrics, compact Calabi–Yau manifol
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §12.9 and §31.14.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §12.9 and §31.14 (not read; unverified).

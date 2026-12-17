@@ -1,6 +1,6 @@
 # Lie derivative of tensor fields and differential forms
 
-The Lie derivative $\mathcal{L}_X A$ of a smooth tensor field $A$ along a smooth vector field $X$ is the derivative at $t = 0$ of the pullback of $A$ by the local flow of $X$; it is a tensor field of the same type, satisfies the Leibniz rule, and on vector fields equals the Lie bracket $[X, Y]$.
+Penrose (§14.6 (not read; unverified)) defines the Lie derivative $\mathcal{L}_X A$ of a smooth tensor field $A$ along a vector field $X$ as the $t=0$ derivative of pullback by the local flow of $X$, stating it preserves tensor type, obeys the Leibniz rule, and equals $[X, Y]$ on vector fields.
 
 Let $M$ be a Hausdorff, second-countable smooth manifold without boundary, and let $X$ be a smooth vector field on $M$ with maximal flow $\theta : \mathcal{D} \to M$, $\theta_t(p) = \theta(t, p)$: the flow domain $\mathcal{D} \subseteq \mathbb{R} \times M$ is open and contains $\{0\} \times M$, the curve $t \mapsto \theta_t(p)$ is the maximal integral curve of $X$ through $p$, and for each $t$ the map $\theta_t$ is a diffeomorphism from the open set $M_t = \{p : (t, p) \in \mathcal{D}\}$ onto $M_{-t}$ with inverse $\theta_{-t}$. For $p \in M$, $(t, p) \in \mathcal{D}$ for all $t$ in an open interval around $0$.
 
@@ -37,12 +37,10 @@ $$(\mathcal{L}_X A)(Y_1, \dots, Y_l) = X\bigl(A(Y_1, \dots, Y_l)\bigr) - \sum_{i
 
 This node is to be broken down. The definition needs the following prerequisite theorem, which belongs on its own page beside the existing flow pages.
 
-1. **Fundamental theorem on flows (smooth version).** For a smooth vector field $X$ on $M$, the maximal flow $\theta : \mathcal{D} \to M$ is smooth jointly in $(t, p)$ on the open flow domain $\mathcal{D}$, and for each $t \in \mathbb{R}$ the map $\theta_t$ is a diffeomorphism from $M_t$ onto $M_{-t}$ with inverse $\theta_{-t}$ (Lee, *Introduction to Smooth Manifolds*, 2nd ed., Chapter 9). The existing pages give the openness of $\mathcal{D}$ and the continuity of the flow near $\{0\} \times M$, but not joint smoothness or the diffeomorphism property, which the definition of $\theta_t^* A$ and of its derivative in $t$ uses.
+1. **Fundamental theorem on flows (smooth version).** For a smooth vector field $X$ on $M$, the maximal flow $\theta : \mathcal{D} \to M$ is smooth jointly in $(t, p)$ on the open flow domain $\mathcal{D}$, and for each $t \in \mathbb{R}$ the map $\theta_t$ is a diffeomorphism from $M_t$ onto $M_{-t}$ with inverse $\theta_{-t}$. The existing pages give the openness of $\mathcal{D}$ and the continuity of the flow near $\{0\} \times M$, but not joint smoothness or the diffeomorphism property, which the definition of $\theta_t^* A$ and of its derivative in $t$ uses.
 2. **Tensor bundles.** The smooth bundles $T^{(k,l)} M$ of tensors and $\Lambda^l T^* M$ of alternating forms, and pullback of their sections by local diffeomorphisms, so that $\theta_t^* A$ is a smooth tensor field on $M_t$.
 3. **The listed properties.** Smoothness of $\mathcal{L}_X A$, the identities $\mathcal{L}_X f = X f$ and $\mathcal{L}_X Y = [X, Y]$, the Leibniz rules, the formula on vector fields and the derivative along the flow can then be stated as separate results.
 
 ## Sources
 
-- J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218, Springer, 2013, Chapters 9, 12 and 14 (not read; unverified).
-- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapter I (not read; unverified).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.6 (not read; unverified).

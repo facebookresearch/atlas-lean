@@ -16,7 +16,7 @@ For a Riemannian manifold $(M, g)$, the holonomy group of $(M, g)$ is that of it
 
 ## Remarks
 
-By a separate theorem, $\operatorname{Hol}^0_p(\nabla)$ is a connected Lie subgroup of $\operatorname{GL}(E_p)$, $\operatorname{Hol}_p(\nabla)$ is a Lie subgroup with identity component $\operatorname{Hol}^0_p(\nabla)$, and $\pi_1(M, p)$ maps onto the countable quotient $\operatorname{Hol}_p(\nabla) / \operatorname{Hol}^0_p(\nabla)$ (Kobayashi and Nomizu, Vol. I, Chapter II; not read; unverified). Its proof needs the theorem that an arcwise-connected subgroup of a Lie group is a Lie subgroup; it is a prerequisite of the [Ambrose–Singer holonomy theorem](ambrose-singer-holonomy-theorem.md), whose expansion lists it.
+The source's claims beyond the statement above. Joyce ([arXiv:math/0108088v1](https://arxiv.org/abs/math/0108088v1), §2.3, pp. 5–6) states that $\operatorname{Hol}_p(\nabla)$ is a Lie subgroup of $\operatorname{GL}(E_p)$ and is connected when $M$ is simply connected.
 
 ## Depends on
 
@@ -28,7 +28,5 @@ By a separate theorem, $\operatorname{Hol}^0_p(\nabla)$ is a connected Lie subgr
 
 ## Sources
 
-- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapters II and III (not read; unverified).
-- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 10 (not read; unverified).
-- D. D. Joyce, *Compact Manifolds with Special Holonomy*, Oxford Mathematical Monographs, Oxford University Press, 2000, Chapter 2 (not read; unverified).
+- D. D. Joyce, "Lectures on Calabi–Yau and special Lagrangian geometry" ([arXiv:math/0108088v1](https://arxiv.org/abs/math/0108088v1)), §2.3, Definition 2.2, pp. 5–6.
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2 and §§15.7–15.8 (not read; unverified).

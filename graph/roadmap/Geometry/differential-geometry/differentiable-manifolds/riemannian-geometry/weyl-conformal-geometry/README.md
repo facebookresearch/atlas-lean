@@ -7,4 +7,4 @@ The Weyl tensor is the part of the Riemann curvature that is unchanged by confor
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §19.7.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §19.7 (not read; unverified).

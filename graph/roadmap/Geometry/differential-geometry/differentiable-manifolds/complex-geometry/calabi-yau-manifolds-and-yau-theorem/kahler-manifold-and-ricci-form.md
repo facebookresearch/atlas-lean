@@ -38,6 +38,5 @@ so the class $[\rho]$ is the same for every Kähler metric on $(M, J)$. If $g'$ 
 
 ## Sources
 
-- D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer, 2005, Chapters 3 and 4 (not read; unverified).
-- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 2 (not read; unverified).
+- A. Moroianu, *Lectures on Kähler Geometry*, London Mathematical Society Student Texts 69, Cambridge University Press, 2007 ([arXiv:math/0402223v1](https://arxiv.org/abs/math/0402223v1)), §6 (Definition 6.1, Proposition 6.2, Lemma 6.3), §10 (Theorem 10.3), and §11 (Proposition 11.4 and Theorem 11.5).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §12.9 and §31.14 (not read; unverified).

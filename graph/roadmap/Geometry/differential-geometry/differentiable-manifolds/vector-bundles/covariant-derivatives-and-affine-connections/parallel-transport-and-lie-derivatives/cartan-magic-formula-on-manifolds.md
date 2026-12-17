@@ -1,6 +1,6 @@
 # Cartan's magic formula on smooth manifolds
 
-For every smooth vector field $X$ and smooth differential form $\omega$ on a smooth manifold, the Lie derivative is $\mathcal{L}_X \omega = d(\iota_X \omega) + \iota_X (d\omega)$; consequently the Lie derivative commutes with the exterior derivative, $\mathcal{L}_X \circ d = d \circ \mathcal{L}_X$.
+McDuff and Salamon (§§3.1–3.2 (not read; unverified)), Cannas da Silva (§§6.1–6.2 (not read; unverified)), and Penrose (§14.6 (not read; unverified)) state Cartan's magic formula $\mathcal{L}_X \omega = d(\iota_X \omega) + \iota_X(d\omega)$ for smooth forms, whence $\mathcal{L}_X \circ d = d \circ \mathcal{L}_X$.
 
 Let $M$ be a Hausdorff, second-countable smooth manifold without boundary of dimension $n \ge 0$, let $\Omega^k(M)$ be the space of smooth real differential $k$-forms ($\Omega^k(M) = 0$ for $k < 0$ and $k > n$), and let $d : \Omega^k(M) \to \Omega^{k+1}(M)$ be the exterior derivative. Forms are alternating multilinear maps on tangent spaces, with the determinant convention for the wedge product, so that for $\omega \in \Omega^k(M)$ and smooth vector fields $Y_0, \dots, Y_k$,
 
@@ -29,6 +29,6 @@ For $k = 0$ it reads $\mathcal{L}_X f = \iota_X (df) = X f$. Moreover:
 
 ## Sources
 
-- J. M. Lee, *Introduction to Smooth Manifolds*, 2nd ed., Graduate Texts in Mathematics 218, Springer, 2013, Chapter 14 (not read; unverified).
-- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapter I (not read; unverified).
+- D. McDuff and D. Salamon, *Introduction to Symplectic Topology*, 3rd ed., Oxford University Press, 2017, §§3.1–3.2 (not read; unverified).
+- A. Cannas da Silva, *Lectures on Symplectic Geometry*, Lecture Notes in Mathematics 1764, Springer, 2001, §§6.1–6.2 (not read; unverified).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.6 (not read; unverified).

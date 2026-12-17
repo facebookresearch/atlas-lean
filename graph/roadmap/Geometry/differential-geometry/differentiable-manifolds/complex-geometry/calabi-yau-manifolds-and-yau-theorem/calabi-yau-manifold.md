@@ -13,7 +13,7 @@ Such a form $\Omega$ is unique up to multiplication by a nonzero complex constan
 
 ## Remarks
 
-Conventions differ in the literature: some authors call $M$ Calabi–Yau when only $c_1(M) = 0$ in real cohomology, and others require in addition that $M$ be simply connected, or that the [holonomy group](../../vector-bundles/covariant-derivatives-and-affine-connections/parallel-transport-and-lie-derivatives/holonomy-group-and-restricted-holonomy.md) of a Ricci-flat Kähler metric be all of $\operatorname{SU}(n)$ (Joyce, Chapter 6; not read; unverified). The characterisation of Kähler metrics with holonomy in $\operatorname{SU}(n)$ is listed in the expansion of [Yau's theorem](yau-calabi-conjecture-theorem.md).
+The source's claims beyond the statement above. Joyce ([arXiv:math/0108088v1](https://arxiv.org/abs/math/0108088v1), §4.5, Definition 4.3 and remarks on p. 15) notes that definitions of Calabi–Yau manifolds vary in the literature, with some authors defining them via [holonomy group](../../vector-bundles/covariant-derivatives-and-affine-connections/parallel-transport-and-lie-derivatives/holonomy-group-and-restricted-holonomy.md) $\operatorname{SU}(n)$ and/or including a chosen holomorphic volume form $\Omega$, while others require $c_1(M) = 0$ in real cohomology or simple connectedness.
 
 ## Depends on
 
@@ -30,5 +30,6 @@ Conventions differ in the literature: some authors call $M$ Calabi–Yau when on
 
 ## Sources
 
-- D. D. Joyce, *Compact Manifolds with Special Holonomy*, Oxford Mathematical Monographs, Oxford University Press, 2000, Chapter 6 (not read; unverified).
+- D. D. Joyce, "Lectures on Calabi–Yau and special Lagrangian geometry" ([arXiv:math/0108088v1](https://arxiv.org/abs/math/0108088v1)), §4.5, Definition 4.3, Lemma 4.4, and Proposition 4.5, pp. 14–15.
+- A. Moroianu, *Lectures on Kähler Geometry*, London Mathematical Society Student Texts 69, Cambridge University Press, 2007 ([arXiv:math/0402223v1](https://arxiv.org/abs/math/0402223v1)), §15 (Theorem 15.7) and §17 (Theorem 17.4).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §31.14 (not read; unverified).

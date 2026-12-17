@@ -1,6 +1,6 @@
 # Ambrose–Singer holonomy theorem
 
-The Lie algebra of the restricted holonomy group of a connection on a vector bundle over a connected manifold is spanned by the curvature endomorphisms at all points, each conjugated back to the base point by parallel transport along a piecewise smooth path; in particular the connection is flat exactly when its restricted holonomy is trivial.
+Penrose (§14.2 and §15.8 (not read; unverified)) states the Ambrose–Singer theorem (also cited by Joyce, §2.3 and §3.1): the Lie algebra of the restricted holonomy group is spanned by parallel-transported curvature endomorphisms, so a connection is flat iff its restricted holonomy is trivial.
 
 Let $M$ be a connected, Hausdorff, second-countable smooth manifold without boundary, let $\mathbb{k} \in \{\mathbb{R}, \mathbb{C}\}$, let $E \to M$ be a smooth $\mathbb{k}$-vector bundle of rank $r \ge 1$ with a smooth connection $\nabla$, and let $p \in M$. The curvature of $\nabla$ is the smooth $\operatorname{End}(E)$-valued $2$-form $F$ with
 
@@ -39,6 +39,5 @@ This node is to be broken down. A complete expansion needs the following prerequ
 
 ## Sources
 
-- S. Kobayashi and K. Nomizu, *Foundations of Differential Geometry*, Vol. I, Interscience, 1963, Chapters II and III (not read; unverified).
-- D. D. Joyce, *Compact Manifolds with Special Holonomy*, Oxford Mathematical Monographs, Oxford University Press, 2000, Chapter 2 (not read; unverified).
+- D. D. Joyce, "Lectures on Calabi–Yau and special Lagrangian geometry" ([arXiv:math/0108088v1](https://arxiv.org/abs/math/0108088v1)), §2.3 (p. 6, curvature valued in $\mathfrak{hol}_x \otimes \Lambda^2 T_x^* M$) and §3.1 (p. 9, citing the Ambrose–Singer holonomy theorem).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §14.2 and §15.8 (not read; unverified).

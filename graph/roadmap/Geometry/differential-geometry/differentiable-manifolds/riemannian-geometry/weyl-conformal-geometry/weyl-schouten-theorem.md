@@ -1,6 +1,6 @@
 # Weyl–Schouten theorem on local conformal flatness
 
-A smooth Riemannian manifold of dimension $n \ge 4$ is locally conformally flat if and only if its Weyl tensor vanishes identically; in dimension $3$, where the Weyl tensor always vanishes, it is locally conformally flat if and only if its Cotton tensor vanishes identically.
+Penrose (§19.7 (not read; unverified)) states the Weyl–Schouten theorem (with necessity also in Fefferman and Graham, Chapter 6, p. 57): a Riemannian $n$-manifold is locally conformally flat iff its Weyl tensor vanishes ($n \ge 4$) or its Cotton tensor vanishes ($n = 3$).
 
 Let $n \ge 3$ and let $(M, g)$ be a smooth Riemannian manifold of dimension $n$, with Levi-Civita connection $\nabla$, Riemann tensor $\operatorname{Rm}$, Schouten tensor $P = \frac{1}{n - 2} \bigl( \operatorname{Ric} - \frac{S}{2(n - 1)} g \bigr)$ and Weyl tensor $W_g = \operatorname{Rm} - P \odot g$, with the conventions of the page on conformal invariance of the Weyl tensor. The **Cotton tensor** of $g$ is the covariant $3$-tensor
 
@@ -13,7 +13,7 @@ The metric $g$ is **locally conformally flat** if every point of $M$ has an open
 
 ## Remarks
 
-The same characterisation holds for smooth pseudo-Riemannian metrics of any signature $(p, q)$, with flat model $\sum_i \varepsilon_i (dx^i)^2$, $\varepsilon_i \in \{1, -1\}$ and exactly $q$ of them equal to $-1$; in general relativity it shows that a four-dimensional spacetime is locally conformally flat exactly when its Weyl tensor vanishes (Wald, *General Relativity*, Appendix D; not read; unverified).
+The source's claims beyond the statement above. Fefferman and Graham (*The Ambient Metric*, Chapter 7, Proposition 7.1, p. 64) treat locally conformally flat pseudo-Riemannian metrics of arbitrary signature $(p, q)$, and Penrose (§19.7 (not read; unverified)) states that a four-dimensional Lorentzian spacetime is locally conformally flat exactly when its Weyl tensor vanishes.
 
 ## Depends on
 
@@ -43,6 +43,5 @@ This node is to be broken down. A complete expansion needs the following prerequ
 
 ## Sources
 
-- A. L. Besse, *Einstein Manifolds*, Ergebnisse der Mathematik und ihrer Grenzgebiete (3) 10, Springer, 1987, Chapter 1 (not read; unverified).
-- R. M. Wald, *General Relativity*, University of Chicago Press, 1984, Appendix D (not read; unverified).
+- C. Fefferman and C. R. Graham, *The Ambient Metric*, Annals of Mathematics Studies 178, Princeton University Press, 2012 ([arXiv:0710.0919v2](https://arxiv.org/abs/0710.0919v2)), Chapter 6, p. 57 (Cotton transformation and vanishing for locally conformally flat metrics) and Chapter 7, Propositions 7.1–7.2, pp. 64–66.
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §19.7 (not read; unverified).

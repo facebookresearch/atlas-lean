@@ -8,4 +8,4 @@ The projective (Beltrami–Klein) model of hyperbolic space, in which geodesics 
 
 ## Sources
 
-- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §§2.4–2.5 and §18.4.
+- R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §§2.4–2.5 and §18.4 (not read; unverified).

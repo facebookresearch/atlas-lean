@@ -31,5 +31,5 @@ and let $\pi : \mathbb{P}^n \to \mathbb{H}^n$, $\pi(x) = \bigl( (1 + \|x\|^2) / 
 
 ## Sources
 
-- R. Benedetti and C. Petronio, *Lectures on Hyperbolic Geometry*, Universitext, Springer, 1992, Chapter A (not read; unverified).
+- J. W. Cannon, W. J. Floyd, R. Kenyon and W. R. Parry, "Hyperbolic Geometry", in *Flavors of Geometry*, MSRI Publications Vol. 31, Cambridge University Press, 1997, §7, pp. 70–76.
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §2.5 and §18.4 (not read; unverified).

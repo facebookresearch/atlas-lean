@@ -1,6 +1,6 @@
 # Bogomolov–Tian–Todorov unobstructedness theorem
 
-The Kuranishi space of a compact Kähler manifold with holomorphically trivial canonical bundle is smooth: its deformations of complex structure are unobstructed, and the semi-universal deformation space is a smooth germ of dimension $h^1(X, T_X) = h^{n-1, 1}(X)$.
+Penrose (§31.14 (not read; unverified)) discusses the unobstructedness of Calabi–Yau complex-structure deformations: the Kuranishi space of a compact Kähler manifold with $K_X \cong \mathcal{O}_X$ is a smooth germ of dimension $h^1(X, T_X) = h^{n-1, 1}(X)$.
 
 Let $X$ be a compact connected complex manifold of complex dimension $n \ge 1$ that admits a Kähler metric and has holomorphically trivial canonical bundle, $K_X = \Lambda^n T^{*1,0} X \cong \mathcal{O}_X$ (for example, a compact Calabi–Yau manifold). Let $T_X$ be the holomorphic tangent sheaf, with cohomology groups $H^q(X, T_X)$. By Kuranishi's theorem, $X$ has a **semi-universal (Kuranishi) deformation**: a proper flat holomorphic map of complex analytic spaces $\pi : \mathcal{X} \to (\operatorname{Def}(X), 0)$, over a germ of complex analytic space, with $\pi^{-1}(0) \cong X$, whose Kodaira–Spencer map $T_0 \operatorname{Def}(X) \to H^1(X, T_X)$ is an isomorphism, and which is semi-universal among deformations of $X$ over germs of complex spaces; the germ $\operatorname{Def}(X)$ is unique up to non-canonical isomorphism and is isomorphic to the zero set, in a neighbourhood of $0$ in $H^1(X, T_X)$, of a holomorphic obstruction map $\mathrm{ob} : (H^1(X, T_X), 0) \to (H^2(X, T_X), 0)$ vanishing to second order at $0$.
 
@@ -32,5 +32,4 @@ This node is to be broken down. A complete expansion needs the following prerequ
 
 ## Sources
 
-- D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer, 2005, Chapter 6 (not read; unverified).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §31.14 (not read; unverified).

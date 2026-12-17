@@ -14,13 +14,7 @@ for $x \ne y$, and $d_K(x, x) = 0$. The ratio is a cross-ratio of the four colli
 
 ## Remarks
 
-The metric $d_K$ is the distance function of the Riemannian metric
-
-$$ds^2 = \frac{\|dx\|^2}{1 - \|x\|^2} + \frac{\langle x, dx \rangle^2}{(1 - \|x\|^2)^2}$$
-
-on $\mathbb{B}^n$, which has constant sectional curvature $-1$ when $n \ge 2$.
-
-Unlike the Poincaré ball, the Beltrami–Klein model is not conformal: for $n \ge 2$, Euclidean angles at points other than the centre differ in general from hyperbolic angles.
+The source's claims beyond the statement above. Cannon, Floyd, Kenyon and Parry (§7, pp. 71–73) give the Riemannian metric $ds^2 = \|dx\|^2/(1 - \|x\|^2) + \langle x, dx \rangle^2/(1 - \|x\|^2)^2$ on the Klein model, isometric to the hyperboloid model of constant sectional curvature $-1$, and contrast the three conformal Poincaré models (§2, p. 62; §8, Theorem 8.1) with the non-conformal Beltrami–Klein model (see also Penrose, §2.5 (not read; unverified)).
 
 ## Depends on
 
@@ -33,5 +27,5 @@ None.
 
 ## Sources
 
-- R. Benedetti and C. Petronio, *Lectures on Hyperbolic Geometry*, Universitext, Springer, 1992, Chapter A (not read; unverified).
+- J. W. Cannon, W. J. Floyd, R. Kenyon and W. R. Parry, "Hyperbolic Geometry", in *Flavors of Geometry*, MSRI Publications Vol. 31, Cambridge University Press, 1997, §7, pp. 70–73.
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, §2.5 and §18.4 (not read; unverified).
