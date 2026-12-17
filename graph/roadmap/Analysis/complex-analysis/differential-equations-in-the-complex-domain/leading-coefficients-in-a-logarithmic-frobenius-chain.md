@@ -30,11 +30,9 @@ $$
 ## Proof depends on
 
 - [Frobenius recurrence and the residue eigenvector](frobenius-recurrence-and-the-residue-eigenvector.md)
-
-## Expansion
-
-Attach the matrix power of a Jordan block in (4.91) and the logarithmic coefficient identities leading to (4.109), pp. 132, 135–136.
+- [Power of a complex variable with a matrix exponent on a Jordan chain](linear-systems-in-the-complex-domain/matrix-power-on-a-jordan-chain.md)
+- [Coefficient equations along a logarithmic Frobenius chain](linear-systems-in-the-complex-domain/coefficient-equations-along-a-logarithmic-frobenius-chain.md)
 
 ## Sources
 
-- G. Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS GSM 140, author’s preliminary version, §4.3, (4.91), p. 132; §4.4, (4.96), (4.99)–(4.106) and the order comparison after (4.107), pp. 134–135; (4.109) and the two cases immediately below it, p. 136. The text normalizes $U(0)\ne0$; here a common power of $z$ may also be absorbed into the matrix exponent as in (4.94), p. 133.
+- G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in Mathematics 140, American Mathematical Society, 2012, read in the [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf) (page numbers from that version): §4.3, (4.91), p. 132; §4.4, (4.96), (4.99)–(4.106) and the order comparison after (4.107), pp. 134–135; (4.109) and the two cases immediately below it, p. 136. The text normalizes $U(0)\ne0$; here a common power of $z$ may also be absorbed into the matrix exponent as in (4.94), p. 133.
