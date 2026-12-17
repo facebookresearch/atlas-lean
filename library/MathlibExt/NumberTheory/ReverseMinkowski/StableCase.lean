@@ -29,7 +29,8 @@ import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 # The reverse Minkowski bound for stable lattices
 
 This file assembles the proof of the reverse Minkowski theorem of Regev and Stephens-Davidowitz
-from its ingredients, among them the `ℓℓ*` theorem (Theorem 4.7 of arXiv:1611.05979v6,
+from its ingredients, among them the `ℓℓ*` theorem (Theorem 4.7 of arXiv:1611.05979v6 (not
+read; unverified),
 `MathlibExt.ConvexGeometry.exists_ellNorm_mul_ellNorm_innerPolar_le`).
 
 * `gaussMass_voronoiCell_ge_of_isStable`: for a stable full-rank lattice `L` of an
@@ -52,7 +53,8 @@ because the two deficits are at most `(d/n)¹⁰/3` and `((n-d)/n)¹⁰/3`.
 ## References
 
 * O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
-  (2024); arXiv:1611.05979v6, Theorem 1.2, Proposition 4.14, Lemma 4.11 and Claim 4.13.
+  (2024); arXiv:1611.05979v6, Theorem 1.2, Proposition 4.14, Lemma 4.11 and Claim 4.13 (not read;
+  unverified).
 -/
 
 @[expose] public section
@@ -139,7 +141,7 @@ for the Lebesgue measure that the inner product of $E$ defines and $n = \dim E$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, proof of Proposition 4.14, which shows this bound for every stable
-lattice. -/
+lattice (not read; unverified). -/
 theorem gaussMass_voronoiCell_ge_of_isStable :
     ∀ (n : ℕ) (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E], finrank ℝ E = n →
@@ -224,7 +226,7 @@ $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has determina
 $\mathbb{Z}$-submodule that is not discrete is given determinant $0$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Theorem 1.2. -/
+199 (2024); arXiv:1611.05979v6, Theorem 1.2 (not read; unverified). -/
 theorem latticeMass_le_three_halves (n : ℕ) (E : Type)
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
     [BorelSpace E] (hE : finrank ℝ E = n) (L : Submodule ℤ E) [DiscreteTopology L]

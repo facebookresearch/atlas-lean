@@ -36,7 +36,8 @@ theorem of Regev and Stephens-Davidowitz uses.
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024; arXiv:1611.05979v6, Section 2.4 (Lemma 2.4 and Proposition 2.5) and Section 4.
+  2024; arXiv:1611.05979v6, Section 2.4 (Lemma 2.4 and Proposition 2.5) and Section 4 (not read;
+  unverified).
 -/
 
 @[expose] public section
@@ -522,7 +523,8 @@ $b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero 
 determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Proposition 2.5 (iii), stated there for direct sums. -/
+199 (2024); arXiv:1611.05979v6, Proposition 2.5 (iii), stated there for direct sums (not read;
+unverified). -/
 theorem IsStable.sup {W : Submodule ℝ E} {L₁ L₂ : Submodule ℤ E}
     (h₁ : L₁ ≤ W.restrictScalars ℤ) (h₂ : L₂ ≤ Wᗮ.restrictScalars ℤ) (hs₁ : IsStable L₁)
     (hs₂ : IsStable L₂) : IsStable (L₁ ⊔ L₂) := by

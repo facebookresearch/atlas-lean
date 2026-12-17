@@ -78,7 +78,7 @@ The sum is taken to be $0$ when the series is not summable.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 1, the definition of the Gaussian mass after Theorem 1.2,
-and Section 2.1 (numbering of arXiv v6); there $s > 0$. -/
+and Section 2.1 (numbering of arXiv v6) (not read; unverified); there $s > 0$. -/
 noncomputable def ρ (s : ℝ) (ℒ : Submodule ℤ ℝⁿ) : ℝ := ∑' y : ℒ, rexp (- π * ‖y‖ ^ 2 / s ^ 2)
 
 /-- **Basis matrix of a lattice.** Let $\mathcal{L} \subseteq \mathbb{R}^n$ be a discrete
@@ -88,7 +88,7 @@ $\mathbb{Z}$-basis of $\mathcal{L}$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.1, the basis of a lattice of rank $d$ (numbering of arXiv
-v6).
+v6) (not read; unverified).
 -/
 noncomputable def B (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] :
     Matrix (Fin n) (Fin (finrank ℤ ℒ)) ℝ := (of fun i ↦ (finBasis ℤ ℒ) i).transpose
@@ -99,7 +99,8 @@ columns form a fixed $\mathbb{Z}$-basis of $\mathcal{L}$), the determinant of $\
 $\det(\mathcal{L}) = \sqrt{\det(B^{T} B)}$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Section 2.1, the determinant of a lattice (numbering of arXiv v6).
+199 (2024); arXiv:1611.05979v6, Section 2.1, the determinant of a lattice (numbering of arXiv v6)
+(not read; unverified).
 -/
 noncomputable def determinant (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] : ℝ :=
   √ ((B ℒ).transpose * B ℒ).det
@@ -114,10 +115,10 @@ $\rho_{1/t}(\mathcal{L}) = \sum_{y \in \mathcal{L}} e^{-\pi t^2 \|y\|^2} \le 3/2
 $\|y\|$ is the Euclidean norm.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Theorem 1.2 (numbering of arXiv v6). The Lean statement is taken
-from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), file
-AnnalsChallenge/AnnalsOfMathematics/2024-199-1-ReverseMinkowski.lean, via leanprover/lean-eval at
-commit 38361be, problem annals_reverse_minkowski.
+199 (2024); arXiv:1611.05979v6, Theorem 1.2 (numbering of arXiv v6) (not read; unverified). The Lean
+statement is taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
+file AnnalsChallenge/AnnalsOfMathematics/2024-199-1-ReverseMinkowski.lean, via leanprover/lean-eval
+at commit 38361be, problem annals_reverse_minkowski.
 -/
 public theorem theorem_1_2 (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] (hℒ : IsZLattice ℝ ℒ)
     (h : ∀ ℒ' (_hℒℒ' : ℒ' ≤ ℒ) [DiscreteTopology ℒ'], determinant ℒ' ≥ 1) :

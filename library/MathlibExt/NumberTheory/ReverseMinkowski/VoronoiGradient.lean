@@ -54,7 +54,7 @@ Gaussian weight on `V(L)` to be a positive multiple of the inner product.
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024 (arXiv:1611.05979v6), Section 3 and Theorem 4.12.
+  2024 (arXiv:1611.05979v6), Section 3 and Theorem 4.12 (not read; unverified).
 -/
 
 @[expose] public section
@@ -435,7 +435,7 @@ $AL = \{Ay : y \in L\}$. The Voronoi cell of a $\mathbb{Z}$-submodule $\Lambda$ 
 $aS = \{ax : x \in S\}$ for a real $a$ and a set $S$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Claim 3.3. -/
+199 (2024); arXiv:1611.05979v6, Claim 3.3 (not read; unverified). -/
 theorem exists_voronoiCell_inclusions (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] :
     ∃ ν : ℝ, 1 < ν ∧ ∀ A : E →L[ℝ] E, ‖A - ContinuousLinearMap.id ℝ E‖ < 1 / ν →
@@ -1059,7 +1059,7 @@ product of $E$ defines and $n = \dim E$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Theorem 4.12, its first assertion, stated there for the parameter
-$1/t$ with $t = 10(\log n + 2)$. -/
+$1/t$ with $t = 10(\log n + 2)$ (not read; unverified). -/
 theorem isGaussIsotropic_of_isLocalMin (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {s : ℝ} (hs : 0 < s)
     (hmin : ∀ᶠ A : E →L[ℝ] E in 𝓝 (ContinuousLinearMap.id ℝ E),

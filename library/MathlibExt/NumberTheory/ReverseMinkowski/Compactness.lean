@@ -33,7 +33,7 @@ This file proves a quantitative form of Mahler's compactness theorem for stable 
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
   2024; arXiv:1611.05979v6, Proposition 2.5 (ii), which derives the compactness of the set of
-  stable lattices from Mahler's compactness theorem.
+  stable lattices from Mahler's compactness theorem (not read; unverified).
 -/
 
 @[expose] public section
@@ -397,7 +397,7 @@ determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given det
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Proposition 2.5 (ii), where compactness is stated for the set of
-stable lattices rather than for their bases. -/
+stable lattices rather than for their bases (not read; unverified). -/
 theorem isCompact_stableBases : IsCompact (stableBases E) := by
   classical
   set n := finrank ℝ E
