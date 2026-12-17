@@ -120,9 +120,7 @@ For $N=n+1\ge1$ and real $\beta,J,h$, define the thermal matrix $\mathcal T=e^{-
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (280)–(284), p. 66; (287), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def spinThermalOperator (n : ℕ) (β J h : ℝ) : Operator (n + 1) :=
   NormedSpace.exp (-(β : ℂ) • spinHamiltonian n J h)
 
@@ -192,9 +190,7 @@ $Z=\operatorname{tr}e^{-\beta H}$, valued in $\mathbb C$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (280)–(284), p. 66; (287), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def spinPartitionFunction (n : ℕ) (β J h : ℝ) : ℂ :=
   Matrix.trace (spinThermalOperator n β J h)
 
@@ -267,9 +263,7 @@ $e^{-\beta H}Q_q(\sigma)=e^{-\beta e_q(\sigma)}Q_q(\sigma)$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 ((280)–(284), (287), pp. 66–67)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem spinThermalOperator_physicalStateProjector (n : ℕ) (hn : 1 ≤ n) (β J h : ℝ)
     (odd : Bool) (config : ZMod (n + 1) → Bool) :
     spinThermalOperator n β J h * physicalStateProjector J h odd config =
@@ -360,9 +354,7 @@ physical projections and separate configurations at equal energies.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 ((280)–(284), (287), pp. 66–67)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem spinThermalOperator_resolution (n : ℕ) (hn : 1 ≤ n) (β J h : ℝ) :
     spinThermalOperator n β J h =
       (∑ config : ZMod (n + 1) → Bool,
@@ -449,9 +441,7 @@ in $\mathbb C$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 ((280)–(291), pp. 66–67)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem spinPartitionFunction_configurations (n : ℕ) (hn : 1 ≤ n) (β J h : ℝ) :
     spinPartitionFunction n β J h =
       (∑ config : ZMod (n + 1) → Bool,

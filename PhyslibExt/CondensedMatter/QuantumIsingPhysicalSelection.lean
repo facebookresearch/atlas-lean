@@ -122,9 +122,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; (62)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 def occupationCount (config : ZMod N → Bool) : ℕ :=
   ∑ k : ZMod N, if config k then 1 else 0
 
@@ -189,9 +187,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; (62)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 def physicalConfiguration (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) : Prop :=
   (negativeFixedCount (N := N) J h odd + occupationCount config) % 2 =
     if odd then 1 else 0
@@ -258,9 +254,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; (62)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable instance physicalConfiguration_decidable (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) : Decidable (physicalConfiguration J h odd config) :=
   inferInstanceAs (Decidable
@@ -328,9 +322,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; (62)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def physicalConfigurationCount (J h : ℝ) (odd : Bool) : ℕ := by
   classical
   exact (Finset.univ.filter fun config : ZMod N → Bool =>
@@ -422,9 +414,7 @@ $Q_q(\sigma)=0$ otherwise.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) ((27)–(33), pp. 10–11;
 (62)–(64), p. 15; (287), p. 67)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma physicalStateProjector_eq_ite (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     physicalStateProjector J h odd config =
@@ -499,9 +489,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; (62)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma physicalStateProjector_rank_eq (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin') =
@@ -579,9 +567,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; (62)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma physicalStateProjector_ne_zero_iff (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     physicalStateProjector J h odd config ≠ 0 ↔ physicalConfiguration J h odd config := by
@@ -655,9 +641,7 @@ $N=1$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners*, arXiv:2009.09208v2 (2024) ((27)–(33), pp. 10–11;
 (62)–(64), p. 15; (287), p. 67)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma physicalConfigurationCount_eq (J h : ℝ) (odd : Bool) :
     physicalConfigurationCount (N := N) J h odd = 2 ^ (N - 1) := by
   classical
@@ -733,9 +717,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §2, (27)–(33), pp. 10–11; (62)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma vacuumSign_free (odd : Bool) : vacuumSign (N := N) 0 1 odd = 1 := by
   rw [vacuumSign_eq_neg_one_pow, negativeFixedCount_free]
   simp
