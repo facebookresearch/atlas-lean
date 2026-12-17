@@ -26,4 +26,4 @@ The source's claims beyond the statement above. The equation is the Squire equat
 
 ## Sources
 
-- D. Tong, *Fluid Mechanics*, University of Cambridge lecture notes, PDF version dated 10 June 2026, Section 5.5, "Instabilities of Viscous Shear Flows", the Squire equation (5.64) and the proof that its homogeneous solutions decay exponentially, p. 216; [lecture notes (PDF)](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf).
+- D. Tong, *Fluid Mechanics*, University of Cambridge lecture notes, PDF version dated 10 June 2026, Section 5.5, "Instabilities of Viscous Shear Flows", the Squire equation (5.64) and the proof that its homogeneous solutions vanishing at both walls decay exponentially, p. 216; [lecture notes (PDF)](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf).
