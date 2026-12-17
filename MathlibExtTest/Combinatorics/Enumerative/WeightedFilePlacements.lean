@@ -79,3 +79,13 @@ example : ∑ F ∈ filePlacementBlock 2 [1, 3, 4, 4] {(0, 0), (1, 2), (2, 3), (
       · decide
       · decide
       · decide
+
+/- A singleton board with several columns meeting the lowest level has the advertised equality at
+all sizes. The proof of singleton status is the earlier Figure 3 computation, not a new
+unfolding of the board predicate. -/
+example (k : ℕ) : weightedFileNumber 2 [1, 2, 2, 3] k = levelRookNumber 2 [1, 2, 2, 3] k :=
+  weightedFileNumber_eq_levelRookNumber_of_singleton (m := 2) (hm := by decide)
+    (b := [1, 2, 2, 3]) (hb := isSingletonBoard_1223.1) (k := k)
+
+-- At level size three the same board is not covered by the theorem.
+example : ¬ IsSingletonBoard 3 [1, 2, 2, 3] := isSingletonBoard_1223.2

@@ -19,7 +19,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -131,9 +131,19 @@ private theorem nsmul_eq_zero_of_dvd_mul_val {m : ℕ} {z : ZMod N} [NeZero N]
 
 variable [NeZero N]
 
+omit [NeZero N] in
+theorem eq_of_mul_unimodularRow_eq {a c : ZMod N} (h : IsUnimodularRow a c)
+    {r s : ZMod N} (h1 : r * a = s * a) (h2 : r * c = s * c) : r = s := by
+  obtain ⟨x, y, hxy⟩ := h
+  calc r = r * (x * a + y * c) := by rw [hxy, mul_one]
+    _ = x * (r * a) + y * (r * c) := by ring
+    _ = x * (s * a) + y * (s * c) := by rw [h1, h2]
+    _ = s * (x * a + y * c) := by ring
+    _ = s := by rw [hxy, mul_one]
+
+omit [NeZero N] in
 theorem IsUnimodularRow.addOrderOf_eq {a c : ZMod N} (h : IsUnimodularRow a c) :
     addOrderOf ((a, c) : ZMod N × ZMod N) = N := by
-  obtain ⟨x, y, hxy⟩ := h
   have hdvdN : addOrderOf ((a, c) : ZMod N × ZMod N) ∣ N := by
     refine addOrderOf_dvd_iff_nsmul_eq_zero.mpr ?_
     rw [nsmul_pair]
@@ -148,13 +158,8 @@ theorem IsUnimodularRow.addOrderOf_eq {a c : ZMod N} (h : IsUnimodularRow a c) :
     have ha : addOrderOf ((a, c) : ZMod N × ZMod N) • a = 0 := congrArg Prod.fst hsmul
     have hc : addOrderOf ((a, c) : ZMod N × ZMod N) • c = 0 := congrArg Prod.snd hsmul
     rw [nsmul_eq_mul] at ha hc
-    have hzero : ((addOrderOf ((a, c) : ZMod N × ZMod N) : ℕ) : ZMod N) = 0 := by
-      calc ((addOrderOf ((a, c) : ZMod N × ZMod N) : ℕ) : ZMod N)
-          = (addOrderOf ((a, c) : ZMod N × ZMod N) : ZMod N) * (x * a + y * c) := by
-            rw [hxy, mul_one]
-        _ = x * ((addOrderOf ((a, c) : ZMod N × ZMod N) : ZMod N) * a)
-              + y * ((addOrderOf ((a, c) : ZMod N × ZMod N) : ZMod N) * c) := by ring
-        _ = 0 := by rw [ha, hc, mul_zero, mul_zero, add_zero]
+    have hzero : ((addOrderOf ((a, c) : ZMod N × ZMod N) : ℕ) : ZMod N) = 0 :=
+      eq_of_mul_unimodularRow_eq N h (by rw [ha, zero_mul]) (by rw [hc, zero_mul])
     exact (ZMod.natCast_eq_zero_iff _ _).mp hzero
   exact Nat.dvd_antisymm hdvdN hN
 
@@ -247,15 +252,7 @@ theorem zmultiples_unit_mul (u : (ZMod N)ˣ) (x : ZMod N × ZMod N) :
     exact Prod.ext h1 h2
   rwa [hx] at hmem
 
-theorem eq_of_mul_unimodularRow_eq {a c : ZMod N} (h : IsUnimodularRow a c)
-    {r s : ZMod N} (h1 : r * a = s * a) (h2 : r * c = s * c) : r = s := by
-  obtain ⟨x, y, hxy⟩ := h
-  calc r = r * (x * a + y * c) := by rw [hxy, mul_one]
-    _ = x * (r * a) + y * (r * c) := by ring
-    _ = x * (s * a) + y * (s * c) := by rw [h1, h2]
-    _ = s * (x * a + y * c) := by ring
-    _ = s := by rw [hxy, mul_one]
-
+omit [NeZero N] in
 theorem IsUnimodularRow.unit_mul {a c : ZMod N} (h : IsUnimodularRow a c)
     (u : (ZMod N)ˣ) :
     IsUnimodularRow ((u : ZMod N) * a) ((u : ZMod N) * c) := by
@@ -493,11 +490,10 @@ private theorem crtSnd_apply (M N : ℕ) (h : M.Coprime N) (z : ZMod (M * N)) :
     crtSnd M N h z = (ZMod.chineseRemainder h z).2 :=
   rfl
 
-private theorem card_projectiveLine_mul (M N : ℕ) [NeZero M] [NeZero N]
+private theorem card_projectiveLine_mul (M N : ℕ)
     (h : M.Coprime N) :
     Nat.card (ProjectiveLine (ZMod (M * N))) =
       Nat.card (ProjectiveLine (ZMod M)) * Nat.card (ProjectiveLine (ZMod N)) := by
-  haveI : NeZero (M * N) := ⟨mul_ne_zero (NeZero.ne M) (NeZero.ne N)⟩
   set e := ZMod.chineseRemainder h with he
   let F : ProjectiveLine (ZMod (M * N))
       → ProjectiveLine (ZMod M) × ProjectiveLine (ZMod N) :=
@@ -587,8 +583,6 @@ theorem card_projectiveLine_zmod (N : ℕ) (hN : N ≠ 0) :
       exact ⟨⟨fun a b => (hrep a).trans (hrep b).symm⟩,
         ⟨⟦⟨((1 : ZMod 1), (0 : ZMod 1)), isUnimodularRow_one_left 0⟩⟧⟩⟩
   | coprime a b ha hb hab iha ihb =>
-      haveI : NeZero a := ⟨by omega⟩
-      haveI : NeZero b := ⟨by omega⟩
       rw [card_projectiveLine_mul a b hab, iha (by omega), ihb (by omega)]
       exact (ArithmeticFunction.isMultiplicative_dedekindPsi.map_mul_of_coprime hab).symm
 

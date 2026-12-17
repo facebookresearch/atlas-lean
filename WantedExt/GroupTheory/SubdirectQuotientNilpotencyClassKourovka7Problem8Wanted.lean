@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.SubdirectQuotientNilpotencyClassKourovka7Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 7.8 (Yu. M.
-Gorchakov). UnsolvedMath record UM-00700414 (`KOU-7.8`), dataset ulamai/UnsolvedMath v1.8.0.
+Gorchakov). UnsolvedMath record UM-00700414 (`KOU-7.8`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A subdirect product of `G₁, …, Gₙ` is a subgroup of `∏ i, Gᵢ` projecting onto every factor. Such a
 quotient `G / H` is always nilpotent; "increases with `n`" is read as unbounded: for every `c` there
