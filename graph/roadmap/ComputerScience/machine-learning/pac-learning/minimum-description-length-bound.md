@@ -20,7 +20,6 @@ prerequisites and links it under the dependency sections below:
 - Prove that for every $h\in\mathcal{H}$, every $m\ge1$ and every $t\ge0$, $\mathbb{P}_{S\sim\mathcal{D}^m}\big(|L_S(h)-L_\mathcal{D}(h)|\ge t\big)\le2e^{-2mt^2}$ ([Two-sided Hoeffding inequality for averages of bounded variables](../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)).
 - Prove that every singleton class $\{h\}$ has the uniform convergence property with sample complexity $m^{\mathrm{UC}}_{\{h\}}(\epsilon,\delta)=\lceil\ln(2/\delta)/(2\epsilon^2)\rceil$, and that in the notation of the Theorem 7.4 step, with this sample complexity, its function satisfies $\epsilon(m,\delta)=\sqrt{\ln(2/\delta)/(2m)}$ for every $m$ and $\delta$ with $\ln(2/\delta)<2m$ (Shalev-Shwartz and Ben-David, 2014, §7.3, p. 89).
 - Prove that for $w(h)=2^{-|h|}$, $\sqrt{\ln(2/(w(h)\delta))/(2m)}=\sqrt{(|h|\ln2+\ln(2/\delta))/(2m)}\le\sqrt{(|h|+\ln(2/\delta))/(2m)}$ (Shalev-Shwartz and Ben-David, 2014, §7.3, proof of Theorem 7.7, p. 90).
-- Prove that every $h$ with $|h|\ln2+\ln(2/\delta)\ge2m$ satisfies $L_\mathcal{D}(h)\le1\le\sqrt{(|h|+\ln(2/\delta))/(2m)}$ (not covered in Shalev-Shwartz and Ben-David, 2014, §7.3, proof of Theorem 7.7, p. 90).
 
 ## Depends on
 
