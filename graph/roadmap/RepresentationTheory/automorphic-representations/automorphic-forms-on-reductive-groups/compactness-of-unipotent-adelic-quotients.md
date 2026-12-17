@@ -23,9 +23,7 @@ $P = MN$ a parabolic $k$-subgroup with unipotent radical $N$.
 
 ## Expansion
 
-A good expansion has pages for the filtration of a $k$-split unipotent group by vector groups, for the
-compactness of $N(k) \backslash N(\mathbb{A})$ and for its invariant probability measure, each citing a pinned
-source with locators besides the one below.
+The existing characteristic-zero central-series and sections result supplies the filtration by vector groups and the everywhere-defined sections. The compactness step is to assemble compact sets of representatives for the kernel and quotient into a compact set of representatives for the extension, starting from the additive adelic quotient. Compact fundamental sets supply the notion of representatives used here; inversion converts Borel’s cosets $gG(k)$ to the convention $G(k)g$. The invariant probability step is to show that the vector-group filtration forces rational characters to be trivial, apply adelic unimodularity and quotient integration to obtain a nonzero right-invariant Radon measure unique up to scale, and use compactness to normalize its total mass to one. The compactness and invariant probability statements each require a pinned proof with exact locators.
 
 ## Depends on
 
@@ -35,8 +33,11 @@ source with locators besides the one below.
 
 ## Proof depends on
 
+
 - [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/additive-duality-of-adeles.md), for the compactness of $k \backslash \mathbb{A}$, the case of a vector group
 - [Unipotent groups in characteristic zero: central series, exponential map and sections](../../../GroupTheory/linear-groups/unipotent-groups-in-characteristic-zero.md), for the filtration of a unipotent group over the number field $k$ by normal $k$-subgroups with vector-group quotients and, for each step, a section $N'' \to N$ that is a morphism of $k$-varieties defined everywhere, which gives the surjectivity of $N(k) \to N''(k)$ and of $N(\mathbb{A}) \to N''(\mathbb{A})$ and compact lifts of compact sets, for the induction
+- [Fundamental sets for rational points in an adele group](adelic-fundamental-set.md)
+- [Adelic unimodularity in the absence of rational characters](adelic-unimodularity-no-characters.md)
 
 ## Sources
 

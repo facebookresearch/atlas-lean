@@ -14,3 +14,7 @@ Automorphic forms and automorphic representations of a reductive group over a nu
 - [Eisenstein series and their meromorphic continuation](eisenstein-series.md)
 - [Automorphic representations as constituents of induced representations](automorphic-representations-as-constituents-of-induced-representations.md)
 - [Square-integrable K-finite and Z-finite functions are automorphic forms](square-integrable-automorphic-forms.md)
+- [Fundamental sets for rational points in an adele group](adelic-fundamental-set.md)
+- [The right-translation character of a left-invariant top form](translation-character-of-top-forms.md)
+- [Adelic Haar measure from a left-invariant top form](adelic-haar-measure-from-top-forms.md)
+- [Adelic unimodularity in the absence of rational characters](adelic-unimodularity-no-characters.md)
