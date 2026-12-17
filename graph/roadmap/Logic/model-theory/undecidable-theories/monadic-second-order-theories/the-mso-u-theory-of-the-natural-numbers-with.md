@@ -11,7 +11,7 @@ The theorem uses no extra set-theoretic assumption. The earlier result under $V=
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 
 ## Expansion
 

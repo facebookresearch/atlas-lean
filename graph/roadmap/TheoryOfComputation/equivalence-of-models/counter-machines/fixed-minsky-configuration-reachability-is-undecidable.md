@@ -13,7 +13,7 @@ None.
 
 ## Expansion
 
-Wolter and Zakharyaschev recall this fixed-program fact, citing Chagrov and Chagrov–Zakharyaschev. A good expansion records the prerequisites of a proof with the same fixed program, fixed starting configuration and variable target triple. The [universality of two-counter machines](two-counter-machines-are-universal.md) is related, but the variable-program halting problem is not the fixed-program reachability statement.
+Wolter and Zakharyaschev recall this fixed-program fact, citing Chagrov and Chagrov–Zakharyaschev. A good expansion records the prerequisites of a proof with the same fixed program, fixed starting configuration and variable target triple. The [undecidability of halting for deterministic two-counter machines](halting-for-deterministic-two-counter-machines-is-undecidable.md) is related, but the variable-program halting problem is not the fixed-program reachability statement.
 
 ## Sources
 

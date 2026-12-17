@@ -20,7 +20,7 @@ The proof reduces the halting problem for two-register (two-counter) machines: a
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../../equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
 
 ## Sources
 

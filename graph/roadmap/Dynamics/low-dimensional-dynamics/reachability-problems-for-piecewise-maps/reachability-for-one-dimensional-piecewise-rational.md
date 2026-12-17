@@ -14,7 +14,8 @@ The rational functions used have degree $2$, and two of the intervals of the con
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../../TheoryOfComputation/equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
+- [Every partial recursive function is computed by a two-counter program](../../../TheoryOfComputation/equivalence-of-models/counter-machines/partial-recursive-functions-are-computed-by-two-counter-programs.md)
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Expansion

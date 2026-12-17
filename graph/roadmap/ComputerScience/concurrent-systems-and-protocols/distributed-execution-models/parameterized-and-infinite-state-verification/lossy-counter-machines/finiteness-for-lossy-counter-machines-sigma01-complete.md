@@ -22,7 +22,8 @@ The same source shows that uniform finiteness (finiteness from every configurati
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/halting-for-deterministic-two-counter-machines-is-undecidable.md)
+- [Every partial recursive function is computed by a two-counter program](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/partial-recursive-functions-are-computed-by-two-counter-programs.md)
 - [Halting is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [König's lemma for finitely branching graphs](../../../petri-nets/decision-procedures/konig-s-lemma-for-finitely-branching-graphs.md)
 

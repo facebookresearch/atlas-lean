@@ -18,7 +18,7 @@ definable in a decidable logic, and the source lists the cases of two and three 
 
 ## Proof depends on
 
-- [Two-counter machines are universal](two-counter-machines-are-universal.md)
+- [Halting for deterministic two-counter machines is undecidable](halting-for-deterministic-two-counter-machines-is-undecidable.md)
 
 ## Expansion
 
