@@ -36,7 +36,7 @@ public import Mathlib.RingTheory.IntegralClosure.IsIntegralClosure.Basic
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.Polynomial.RationalRoot
 public import Mathlib.RingTheory.Nilpotent.Lemmas
-import MathlibExt.RingTheory.TensorProduct.ReducedFibreNormality
+import MathlibExt.RingTheory.IntegralClosure.IsIntegrallyClosedInAway
 
 @[expose] public section
 
@@ -113,4 +113,4 @@ public theorem IsDiscreteValuationRing.isIntegrallyClosedIn_adjoin_singleton_of_
       refine ⟨1, ?_⟩
       have hab : a = b := Subtype.val_injective h
       rw [hab]
-  exact isIntegrallyClosedIn_of_isReduced_quotient_span_singleton_aux ϖB hϖB F
+  exact isIntegrallyClosedIn_of_isReduced_quotient_span_singleton ϖB hϖB F
