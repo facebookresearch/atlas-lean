@@ -154,6 +154,60 @@ public theorem coeff_ramanujanThetaMonomial_one_one_three :
   simp only [ramanujanThetaMonomial, coeff_mk]
   decide
 
+/-- **Exponents of Ramanujan's theta function.** The exponent
+`a m (m + 1) / 2 + b m (m - 1) / 2` of `q` in the term of index `m` of
+`ramanujanThetaMonomial ε a b`. -/
+public def ramanujanThetaExponent (a b : ℕ) (m : ℤ) : ℤ :=
+  a * (m * (m + 1) / 2) + b * (m * (m - 1) / 2)
+
+private theorem twice_halves (m : ℤ) :
+    2 * (m * (m + 1) / 2) = m * (m + 1) ∧
+    2 * (m * (m - 1) / 2) = m * (m - 1) := by
+  have h := Int.two_dvd_mul_add_one m
+  have h' := Int.two_dvd_mul_add_one (m - 1)
+  rw [sub_add_cancel, mul_comm (m - 1)] at h'
+  exact ⟨Int.mul_ediv_cancel' h, Int.mul_ediv_cancel' h'⟩
+
+/-- Twice the exponent, without division:
+`2 * ramanujanThetaExponent a b m = a m (m + 1) + b m (m - 1)`. -/
+public theorem two_mul_ramanujanThetaExponent (a b : ℕ) (m : ℤ) :
+    2 * ramanujanThetaExponent a b m = a * (m * (m + 1)) + b * (m * (m - 1)) := by
+  obtain ⟨h, h'⟩ := twice_halves m
+  unfold ramanujanThetaExponent
+  linear_combination (a : ℤ) * h + (b : ℤ) * h'
+
+/-- For `a, b > 0`, the exponent of the term of index `m` is at least `m ^ 2`. -/
+public theorem sq_le_ramanujanThetaExponent {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (m : ℤ) :
+    m ^ 2 ≤ ramanujanThetaExponent a b m := by
+  have h₁ : 0 ≤ m * (m + 1) := by
+    rcases le_or_gt 0 m with h | h
+    · exact mul_nonneg h (by omega)
+    · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
+  have h₂ : 0 ≤ m * (m - 1) := by
+    rcases le_or_gt m 0 with h | h
+    · exact mul_nonneg_of_nonpos_of_nonpos h (by omega)
+    · exact mul_nonneg (by omega) (by omega)
+  have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
+  have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
+  nlinarith [two_mul_ramanujanThetaExponent a b m, mul_nonneg (sub_nonneg.mpr ha') h₁,
+    mul_nonneg (sub_nonneg.mpr hb') h₂]
+
+/-- For `a, b > 0`, the coefficient of `q ^ n` in `ramanujanThetaMonomial ε a b` is the sum of
+`ε ^ (|m| ^ 2)` over the integers `m` with `ramanujanThetaExponent a b m = n`. -/
+public theorem coeff_ramanujanThetaMonomial (ε : ℤ) {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
+    coeff n (ramanujanThetaMonomial ε a b) =
+      ∑ᶠ m : ℤ, if ramanujanThetaExponent a b m = n then ε ^ (m.natAbs ^ 2) else 0 := by
+  simp only [ramanujanThetaMonomial, coeff_mk]
+  symm
+  apply finsum_eq_finsetSum_of_support_subset
+  intro m hm
+  have he : ramanujanThetaExponent a b m = n := by
+    by_contra h
+    exact hm (ite_eq_right h)
+  simp only [Finset.mem_coe, Finset.mem_Icc]
+  have h := sq_le_ramanujanThetaExponent ha hb m
+  constructor <;> nlinarith [sq_nonneg (m + 1), sq_nonneg (m - 1), he, h]
+
 namespace ramanujanPsi_p_dissection
 
 open Function
@@ -173,61 +227,15 @@ private theorem hit_finite (n : ℕ) : HasFiniteSupport (hit n) := by
   simp only [Finset.mem_coe, Finset.mem_Icc]
   constructor <;> nlinarith [sq_nonneg t, sq_nonneg (t + 1)]
 
-private def degree (a b : ℕ) (j : ℤ) : ℤ :=
-  a * (j * (j + 1) / 2) + b * (j * (j - 1) / 2)
-
-private theorem twice_halves (j : ℤ) :
-    2 * (j * (j + 1) / 2) = j * (j + 1) ∧
-    2 * (j * (j - 1) / 2) = j * (j - 1) := by
-  have h := Int.two_dvd_mul_add_one j
-  have h' := Int.two_dvd_mul_add_one (j - 1)
-  rw [sub_add_cancel, mul_comm (j - 1)] at h'
-  exact ⟨Int.mul_ediv_cancel' h, Int.mul_ediv_cancel' h'⟩
-
-private theorem twice_degree (a b : ℕ) (j : ℤ) :
-    2 * degree a b j = a * (j * (j + 1)) + b * (j * (j - 1)) := by
-  obtain ⟨h, h'⟩ := twice_halves j
-  unfold degree
-  linear_combination (a : ℤ) * h + (b : ℤ) * h'
-
-private theorem sq_le_degree {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (j : ℤ) :
-    j ^ 2 ≤ degree a b j := by
-  have h₁ : 0 ≤ j * (j + 1) := by
-    rcases le_or_gt 0 j with h | h
-    · exact mul_nonneg h (by omega)
-    · exact mul_nonneg_of_nonpos_of_nonpos (by omega) (by omega)
-  have h₂ : 0 ≤ j * (j - 1) := by
-    rcases le_or_gt j 0 with h | h
-    · exact mul_nonneg_of_nonpos_of_nonpos h (by omega)
-    · exact mul_nonneg (by omega) (by omega)
-  have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
-  have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
-  nlinarith [twice_degree a b j, mul_nonneg (sub_nonneg.mpr ha') h₁,
-    mul_nonneg (sub_nonneg.mpr hb') h₂]
-
-private theorem coeff_theta {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (n : ℕ) :
-    coeff n (ramanujanThetaMonomial 1 a b) =
-      ∑ᶠ j : ℤ, if degree a b j = n then (1 : ℤ) else 0 := by
-  simp only [ramanujanThetaMonomial, coeff_mk, one_pow]
-  symm
-  apply finsum_eq_finsetSum_of_support_subset
-  intro j hj
-  have he : degree a b j = n := by
-    by_contra h
-    exact hj (ite_eq_right h)
-  simp only [Finset.mem_coe, Finset.mem_Icc]
-  have h := sq_le_degree ha hb j
-  constructor <;> nlinarith [sq_nonneg (j + 1), sq_nonneg (j - 1)]
-
 private theorem coeff_shift {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (s n : ℕ)
-    (k : ℤ → ℤ) (hk : ∀ j, 2 * (s + degree a b j) = k j * (k j + 1)) :
+    (k : ℤ → ℤ) (hk : ∀ j, 2 * (s + ramanujanThetaExponent a b j) = k j * (k j + 1)) :
     coeff n (X ^ s * ramanujanThetaMonomial 1 a b) = ∑ᶠ j, hit n (k j) := by
   rw [coeff_X_pow_mul']
   split_ifs with hs
-  · rw [coeff_theta ha hb]
+  · rw [coeff_ramanujanThetaMonomial 1 ha hb]
     apply finsum_congr
     intro j
-    simp only [hit, Int.natCast_sub hs, ← hk]
+    simp only [hit, Int.natCast_sub hs, ← hk, one_pow]
     congr 1
     exact propext (by omega)
   · symm
@@ -235,7 +243,7 @@ private theorem coeff_shift {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (s n : ℕ)
     intro j
     simp only [hit, ← hk]
     apply ite_eq_right
-    have h := sq_le_degree ha hb j
+    have h := sq_le_ramanujanThetaExponent ha hb j
     nlinarith [sq_nonneg j]
 
 -- The contribution of the residue class m modulo p.
@@ -317,7 +325,7 @@ private theorem coeff_regular {p h m : ℕ} (hp : p = 2 * h + 1) (hm : m < h) (n
   have hp' : 0 < p := by omega
   apply coeff_shift (by positivity) (by positivity)
   intro j
-  rw [mul_add, twice_degree]
+  rw [mul_add, two_mul_ramanujanThetaExponent]
   have hs : 2 * (((m ^ 2 + m) / 2 : ℕ) : ℤ) = (m : ℤ) ^ 2 + m := by
     exact_mod_cast twice_offset m
   rw [hs, hp, hk]
@@ -332,7 +340,7 @@ private theorem coeff_central {p h : ℕ} (hp : p = 2 * h + 1) (n : ℕ) :
   intro j
   have hc : 8 * (((p ^ 2 - 1) / 8 : ℕ) : ℤ) + 1 = (p : ℤ) ^ 2 := by
     exact_mod_cast eight_central (show Odd p from ⟨h, hp⟩)
-  rw [mul_add, twice_degree, hp]
+  rw [mul_add, two_mul_ramanujanThetaExponent, hp]
   rw [hp] at hc
   push_cast at hc ⊢
   nlinarith only [hc]
@@ -340,7 +348,7 @@ private theorem coeff_central {p h : ℕ} (hp : p = 2 * h + 1) (n : ℕ) :
 private theorem coeff_psi (n : ℕ) :
     coeff n (ramanujanThetaMonomial 1 1 3) = ∑ᶠ j : ℤ, hit n (-2 * j) := by
   simpa using coeff_shift (a := 1) (b := 3) (by decide) (by decide) 0 n (fun j ↦ -2 * j)
-    (fun j ↦ by rw [Nat.cast_zero, zero_add, twice_degree]; push_cast; ring)
+    (fun j ↦ by rw [Nat.cast_zero, zero_add, two_mul_ramanujanThetaExponent]; push_cast; ring)
 
 private theorem offset_ne {p : ℕ} (hp : p.Prime) (ho : Odd p)
     {m : ℕ} (hm : 2 * m + 1 < p) :
