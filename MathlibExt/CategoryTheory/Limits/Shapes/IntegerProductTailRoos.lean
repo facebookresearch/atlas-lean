@@ -147,9 +147,20 @@ theorem integerProductTailRoosInverseRow_transition (N : ℕ) :
         have hhead : z (N + 0) (cut N + ((m + 1 : ℕ) : ℤ)) =
             z N (cut N + ((m + 1 : ℕ) : ℤ)) :=
           congrArg (fun k : ℕ => z k (cut N + ((m + 1 : ℕ) : ℤ))) (Nat.add_zero N)
-        rw [hsum, hhead] at hrow
-        erw [hrow, hnext]
-        abel
+        have htail : (∑ l ∈ Finset.range (m + 1),
+            z (N + (l + 1)) (cut N + ((m + 1 : ℕ) : ℤ))) =
+            U (N + 1) ≫ μ (N + 1) (cut N + ((m + 1 : ℕ) : ℤ)) := by
+          calc
+            _ = ∑ l ∈ Finset.range (m + 1),
+                z ((N + 1) + l) (cut N + ((m + 1 : ℕ) : ℤ)) := by
+              simpa only [Nat.cast_add, Nat.cast_one, Nat.cast_zero] using hsum
+            _ = _ := hnext.symm
+        have hrow' : U N ≫ μ N (cut N + ((m + 1 : ℕ) : ℤ)) =
+            z N (cut N + ((m + 1 : ℕ) : ℤ)) +
+              U (N + 1) ≫ μ (N + 1) (cut N + ((m + 1 : ℕ) : ℤ)) :=
+          hrow.trans (congrArg₂
+            (fun f g : P ⟶ A (cut N + ((m + 1 : ℕ) : ℤ)) => f + g) hhead htail)
+        exact sub_eq_iff_eq_add.mpr hrow'
 
 /-- The finite inverse followed by the ORIGINAL difference is the identity. -/
 theorem integerProductTailRoosInverse_difference : I ≫ D = 𝟙 P := by

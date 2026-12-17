@@ -121,9 +121,8 @@ def complexMap (p : ℤ) (r : ℕ) (hr : 1 ≤ r) :
 theorem projection_complexMap (p : ℤ) (r : ℕ) (hr : 1 ≤ r) :
     QuotientModel.projection F p r ≫ complexMap F p r hr =
       QuotientModel.projection F p 1 := by
-  simp only [complexMap, QuotientModel.projection]
-  rw [← (Nat.cast_one : ((1 : ℕ) : ℤ) = 1)]
-  rw [cokernel.map, cokernel.π_desc, Category.id_comp]
+  simp only [complexMap, QuotientModel.projection, Nat.cast_one, cokernel.map,
+    cokernel.π_desc, Category.id_comp]
 
 /-- The same cochain projection square holds at every degree. -/
 @[reassoc]
