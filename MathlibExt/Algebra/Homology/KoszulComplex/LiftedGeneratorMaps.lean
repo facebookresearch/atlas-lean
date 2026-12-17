@@ -41,14 +41,16 @@ private theorem liftedSource_d (x : M →ₗ[R] R) (n : ℕ) :
       (ComplexShape.down ℕ)).obj (complex R M x)).d (n + 1) n =
       (ModuleCat.uliftFunctor.{max u v w h, max u v} R).map (ModuleCat.ofHom (differential R M x n)) := by
   change (ModuleCat.uliftFunctor.{max u v w h, max u v} R).map ((complex R M x).d (n + 1) n) = _
-  simpa only [complex_d_succ]
+  exact congrArg (ModuleCat.uliftFunctor.{max u v w h, max u v} R).map
+    (complex_d_succ R M x n)
 
 private theorem liftedTarget_d (y : N →ₗ[R] R) (n : ℕ) :
     (((ModuleCat.uliftFunctor.{max u v w h, max u w} R).mapHomologicalComplex
       (ComplexShape.down ℕ)).obj (complex R N y)).d (n + 1) n =
       (ModuleCat.uliftFunctor.{max u v w h, max u w} R).map (ModuleCat.ofHom (differential R N y n)) := by
   change (ModuleCat.uliftFunctor.{max u v w h, max u w} R).map ((complex R N y).d (n + 1) n) = _
-  simpa only [complex_d_succ]
+  exact congrArg (ModuleCat.uliftFunctor.{max u v w h, max u w} R).map
+    (complex_d_succ R N y n)
 
 /-- The actual compatible linear generator map between the two original lifted Koszul models. -/
 def liftedGeneratorMap (x : M →ₗ[R] R) (y : N →ₗ[R] R) (a : M →ₗ[R] N)
@@ -88,7 +90,11 @@ theorem liftedGeneratorMap_ιMulti (x : M →ₗ[R] R) (y : N →ₗ[R] R) (a : 
     (hxy : y.comp a = x) (n : ℕ) (z : Fin n → M) :
     ((liftedGeneratorMap.{u, v, w, h} R x y a hxy).f n).hom (ULift.up (exteriorPower.ιMulti R n z)) =
       ULift.up (exteriorPower.ιMulti R n (a ∘ z)) := by
-  rw [liftedGeneratorMap_apply.{u, v, w, h}, ULift.down_up, exteriorPower.map_apply_ιMulti]
+  change ULift.up.{max u v w h, max u w}
+      (exteriorPower.map n a (exteriorPower.ιMulti R n z)) =
+    ULift.up.{max u v w h, max u w} (exteriorPower.ιMulti R n (a ∘ z))
+  exact congrArg (ULift.up.{max u v w h, max u w})
+    (exteriorPower.map_apply_ιMulti a z)
 
 /-- The original degree-zero scalar reader is unchanged by compatible generator change. -/
 theorem liftedGeneratorMap_zeroEquiv (x : M →ₗ[R] R) (y : N →ₗ[R] R) (a : M →ₗ[R] N)
@@ -96,7 +102,8 @@ theorem liftedGeneratorMap_zeroEquiv (x : M →ₗ[R] R) (y : N →ₗ[R] R) (a 
       (ComplexShape.down ℕ)).obj (complex R M x)).X 0) :
     exteriorPower.zeroEquiv R N ((((liftedGeneratorMap.{u, v, w, h} R x y a hxy).f 0).hom z).down) =
       exteriorPower.zeroEquiv R M z.down := by
-  rw [liftedGeneratorMap_apply.{u, v, w, h}, ULift.down_up]
+  change exteriorPower.zeroEquiv R N (exteriorPower.map 0 a z.down) =
+    exteriorPower.zeroEquiv R M z.down
   exact LinearMap.congr_fun (exteriorPower.zeroEquiv_naturality a) z.down
 
 /-- Structural functional compatibility gives the actual inclusion of augmentation ideals. -/
@@ -111,8 +118,15 @@ theorem liftedGeneratorMap_augmentation_reader (x : M →ₗ[R] R) (y : N →ₗ
       (ComplexShape.down ℕ)).obj (complex R M x)).X 0) :
     ((augmentation R N y).f 0).hom ((((liftedGeneratorMap.{u, v, w, h} R x y a hxy).f 0).hom z).down) =
       ULift.up (Ideal.Quotient.mk (ideal R N y) (exteriorPower.zeroEquiv R M z.down)) := by
-  rw [augmentation_f_zero_apply, augmentationLinearLifted_apply, augmentationLinear_apply]
-  rw [liftedGeneratorMap_zeroEquiv.{u, v, w, h}]
+  change ULift.up.{max u w, u}
+      (Ideal.Quotient.mk (ideal R N y)
+        (exteriorPower.zeroEquiv R N
+          (exteriorPower.map 0 a z.down))) =
+    ULift.up.{max u w, u}
+      (Ideal.Quotient.mk (ideal R N y) (exteriorPower.zeroEquiv R M z.down))
+  exact congrArg (fun t : R =>
+    ULift.up.{max u w, u} (Ideal.Quotient.mk (ideal R N y) t))
+      (LinearMap.congr_fun (exteriorPower.zeroEquiv_naturality a) z.down)
 
 /-- Native quotient-factor naturality retains both original degree-zero augmentations. -/
 theorem liftedGeneratorMap_augmentation_factor (x : M →ₗ[R] R) (y : N →ₗ[R] R)
@@ -121,9 +135,15 @@ theorem liftedGeneratorMap_augmentation_factor (x : M →ₗ[R] R) (y : N →ₗ
     ((augmentation R N y).f 0).hom ((((liftedGeneratorMap.{u, v, w, h} R x y a hxy).f 0).hom z).down) =
       ULift.up (Ideal.Quotient.factor (ideal_le_of_compatible R x y a hxy)
         (((augmentation R M x).f 0).hom z.down).down) := by
-  rw [liftedGeneratorMap_augmentation_reader.{u, v, w, h}, augmentation_f_zero_apply,
-    augmentationLinearLifted_apply, ULift.down_up, augmentationLinear_apply,
-    Ideal.Quotient.factor_mk]
+  rw [liftedGeneratorMap_augmentation_reader.{u, v, w, h}]
+  change ULift.up.{max u w, u}
+      (Ideal.Quotient.mk (ideal R N y) (exteriorPower.zeroEquiv R M z.down)) =
+    ULift.up.{max u w, u}
+      (Ideal.Quotient.factor (ideal_le_of_compatible R x y a hxy)
+        (Ideal.Quotient.mk (ideal R M x) (exteriorPower.zeroEquiv R M z.down)))
+  exact congrArg (ULift.up.{max u w, u})
+    (Ideal.Quotient.factor_mk (ideal_le_of_compatible R x y a hxy)
+      (exteriorPower.zeroEquiv R M z.down)).symm
 
 /-- The compatible identity gives the identity of the actual lifted original complex. -/
 theorem liftedGeneratorMap_id (x : M →ₗ[R] R) :
@@ -133,7 +153,7 @@ theorem liftedGeneratorMap_id (x : M →ₗ[R] R) :
   apply ModuleCat.hom_ext
   apply LinearMap.ext; intro z
   change ULift.up (exteriorPower.map n (LinearMap.id : M →ₗ[R] M) z.down) = z
-  simp only [exteriorPower.map_id, LinearMap.id_apply, ULift.up_down]
+  simp only [exteriorPower.map_id, LinearMap.id_apply, ULift.up_down] <;> rfl
 
 universe z
 
@@ -152,6 +172,6 @@ theorem liftedGeneratorMap_comp (x : M →ₗ[R] R) (y : N →ₗ[R] R) (q : P �
   apply LinearMap.ext; intro t
   change ULift.up (exteriorPower.map n b (exteriorPower.map n a t.down)) =
     ULift.up (exteriorPower.map n (b.comp a) t.down)
-  simp only [exteriorPower.map_comp, LinearMap.comp_apply]
+  simp only [exteriorPower.map_comp, LinearMap.comp_apply] <;> rfl
 
 end KoszulComplex
