@@ -5,6 +5,10 @@ Quasi-Monte Carlo (QMC) rules estimate $\int_{[0,1]^d} f(x)\,dx$ by the equal-we
 - [Star discrepancy](star-discrepancy.md)
 - [Koksma–Hlawka inequality](koksma-hlawka-inequality.md)
 - [Star discrepancy of the Halton sequence](halton-sequence-star-discrepancy.md)
+- [One-dimensional quadrature error identity](one-dimensional-qmc-error-identity.md)
+- [Integral representation anchored at the upper corner](anchored-integral-representation.md)
+- [Hlawka–Zaremba identity](hlawka-zaremba-identity.md)
+- [Absolute box increment as a mixed-derivative integral](box-increment-mixed-derivative.md)
 
 ## Related topics
 
