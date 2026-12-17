@@ -30,3 +30,7 @@ Finite-state machines that communicate through unbounded FIFO channels, in peer-
 - [Unidirectional channel systems with regular tests](unidirectional-channel-system-semantics.md)
 - [Sender parity tests simulate a queue automaton](parity-tests-simulate-queue-automata.md)
 - [Opposite-color head tests acknowledge a read with a successor](head-test-read-acknowledgment.md)
+- [Systems of communicating tick automata](communicating-tick-automata.md)
+- [Tick reachability reduces to communicating counter reachability](ticks-to-communicating-counters.md)
+- [Tick automata on a fixed star simulate counter reachability](star-counters-to-ticks.md)
+- [Tick reachability reduces to dense-time reachability on the same topology](ticks-to-dense-time.md)
