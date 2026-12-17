@@ -9,3 +9,7 @@ A torus can separate two solid tori, or it can be a fibre that one meets again a
 - [Fundamental group of the integral Heisenberg three-manifold](heisenberg-fundamental-group.md)
 - [The torus return map of the Heisenberg three-manifold](heisenberg-torus-return.md)
 - [Structure equations for the Heisenberg coframe](heisenberg-invariant-coframe.md)
+- [Signed overlap map in Paulin’s torus charts](signed-torus-overlap-map.md)
+- [Second homology when the torus return has trace different from two](second-homology-away-from-trace-two.md)
+- [Integral homology of the worked trace-three torus bundle](homology-of-the-worked-trace-three-bundle.md)
+- [Integral homology of the three-torus](integral-homology-of-the-three-torus.md)
