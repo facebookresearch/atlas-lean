@@ -108,7 +108,7 @@ example : ∃ φ : E, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K�
 
 -- Client: the computed integral supplies the strict growth threshold in the public theorem.
 example : ∃ φ : E, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K₁ ^ m) φ‖) := by
-  refine exists_nonneg_unbounded_of_one_lt (K₁) ((isPositive_iff_monotone _).mpr ?_) ?_
+  refine exists_nonneg_unbounded_of_one_lt (K₁) ((monotone_iff_map_nonneg _).mp ?_) ?_
   · intro x y hxy
     simp only [smul_apply, one_apply_eq_self, ← Lp.coeFn_le] at hxy ⊢
     filter_upwards [hxy, Lp.coeFn_smul (3 : ℝ) x, Lp.coeFn_smul (3 : ℝ) y] with t ht hx hy

@@ -67,7 +67,7 @@
 ## Truncated endpoints at a horizon
 
 - [Event time truncated at a horizon](truncated-endpoint.md)
-- [An event time at or before the horizon is its own truncated endpoint](truncated-endpoint-eq-of-le.md)
+- [Minimum of two elements equals the left when it is smaller](truncated-endpoint-eq-of-le.md)
 - [An event time at or beyond the horizon truncates to the horizon](truncated-endpoint-eq-of-ge.md)
 - [Truncation changes event times beyond the horizon](truncation-changes-value.md)
 - [Integral indicator div eq](integral-indicator-div-eq.md)

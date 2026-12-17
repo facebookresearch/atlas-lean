@@ -142,12 +142,6 @@ open WantedExt.Biology.Epidemiology.NextGenerationOperatorWanted
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 
-/-- **Order characterization of positivity.** A bounded real operator on `L¹` is positive
-if and only if it is monotone. -/
-theorem isPositive_iff_monotone (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) :
-    IsPositive K ↔ Monotone K :=
-  (monotone_iff_map_nonneg K).symm
-
 /-- `K` is ideal-irreducible: for no measurable set `E` with `μ E > 0` and `μ Eᶜ > 0` does `K`
 map the functions vanishing off `E` to functions vanishing off `E`. -/
 def IsIdealIrreducible (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ) : Prop :=
@@ -163,7 +157,7 @@ theorem exists_nonneg_unbounded_of_one_lt (K : Lp ℝ 1 μ →L[ℝ] Lp ℝ 1 μ
     (hpos : IsPositive K) (hK : 1 < generationGrowth K) :
     ∃ φ : Lp ℝ 1 μ, 0 ≤ φ ∧ ¬ BddAbove (Set.range fun m : ℕ => ‖(K ^ m) φ‖) := by
   by_contra! hbounded
-  have hmono : Monotone K := (isPositive_iff_monotone K).mp hpos
+  have hmono : Monotone K := (monotone_iff_map_nonneg K).mpr hpos
   have hpow (m : ℕ) : Monotone (fun φ : Lp ℝ 1 μ => (K ^ m) φ) := by
     induction m with
     | zero =>

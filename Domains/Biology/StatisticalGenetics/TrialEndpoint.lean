@@ -26,12 +26,6 @@ horizon `h`: `min (T i) h`. -/
 def truncatedEndpoint {ι : Type*} (T : ι → ℝ) (h : ℝ) (i : ι) : ℝ :=
   MathlibExt.Probability.Statistics.CountingProcess.ContinuousTime.obsTime T (fun _ => h) i
 
-/-- **Truncated endpoint at or inside the horizon.** If
-`T i ≤ h`, the truncated endpoint is the event time itself. -/
-lemma truncatedEndpoint_eq_of_le {ι : Type*} (T : ι → ℝ) (h : ℝ)
-    (i : ι) (hi : T i ≤ h) : truncatedEndpoint T h i = T i :=
-  min_eq_left hi
-
 /-- **Truncated endpoint beyond the horizon.** If `h ≤ T i`, the
 truncated endpoint is the horizon. -/
 lemma truncatedEndpoint_eq_of_ge {ι : Type*} (T : ι → ℝ) (h : ℝ)

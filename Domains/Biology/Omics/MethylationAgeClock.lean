@@ -144,10 +144,6 @@ theorem deriv_uncalibrate_pos {a : ℝ} (ha : 0 < a) (y : ℝ) : 0 < deriv (unca
   rw [(hasDerivAt_uncalibrate a y).deriv]
   positivity
 
-/-- For `0 < a`, `uncalibrate a` is strictly increasing on all real scores. -/
-theorem strictMono_uncalibrate {a : ℝ} (ha : 0 < a) : StrictMono (uncalibrate a) :=
-  strictMono_of_deriv_pos (deriv_uncalibrate_pos ha)
-
 /-- For a positive adult age `0 < a`, `calibrate a` is strictly increasing on ages
 `t > −1`. -/
 theorem strictMonoOn_calibrate {a : ℝ} (ha : 0 < a) : StrictMonoOn (calibrate a) (Ioi (-1)) := by
@@ -229,7 +225,8 @@ theorem convexOn_uncalibrate {a : ℝ} (ha : 0 < a) : ConvexOn ℝ univ (uncalib
 `y < −log(a + 1)`, the score at birth. -/
 theorem uncalibrate_neg_iff {a y : ℝ} (ha : 0 < a) :
     uncalibrate a y < 0 ↔ y < -Real.log (a + 1) := by
-  have h := (strictMono_uncalibrate ha).lt_iff_lt (a := y) (b := calibrate a 0)
+  have h := (strictMono_of_deriv_pos (deriv_uncalibrate_pos ha)).lt_iff_lt
+    (a := y) (b := calibrate a 0)
   rwa [uncalibrate_calibrate ha (by norm_num), calibrate_zero ha.le] at h
 
 

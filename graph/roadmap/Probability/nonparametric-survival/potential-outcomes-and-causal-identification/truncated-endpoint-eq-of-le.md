@@ -1,5 +1,4 @@
-# An event time at or before the horizon is its own truncated endpoint
+# Minimum of two elements equals the left when it is smaller
 
-For event times `T i` and a horizon `h`, all real, if `T i ≤ h` then the
-[truncated endpoint](truncated-endpoint.md) of unit `i` is the event time itself:
-`min (T i) h = T i`.
+Let $a$ and $b$ be elements of a linearly ordered type with $a \le b$. Then
+$\min(a, b) = a$.
