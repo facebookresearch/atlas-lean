@@ -114,9 +114,9 @@ def IsSymmetric (G : PolymatrixGame ι S) : Prop :=
   ∀ (i j : ι) (h : i ≠ j) (a : S i) (b : S j),
     G.costMatrix i j h a b = G.costMatrix j i h.symm b a
 
-/-- **A polymatrix game as a strategic game.** A polymatrix game with finitely many players
-$\iota$, nonempty strategy sets $S_i$ and cost matrices $C_{ij}$ for distinct players $i \ne j$
-is the strategic game with the same players and strategy sets in which the payoff of player $i$
+/-- **A polymatrix game as a strategic game.** The strategic game of a polymatrix game with
+finitely many players $\iota$, nonempty strategy sets $S_i$ and cost matrices $C_{ij}$ for
+distinct players $i \ne j$ has the same players and strategy sets, and the payoff of player $i$
 at a strategy profile $s$ is minus its cost, $-\sum_{j \ne i} C_{ij}(s_i, s_j)$.
 
 Source: introduced here. -/
@@ -167,11 +167,11 @@ def bimatrixEquiv : PolymatrixGame (Fin 2) S ≃ (S 0 → S 1 → ℝ) × (S 0 �
   right_inv AB := Prod.ext (funext₂ fun _ _ => neg_neg _) (funext₂ fun _ _ => neg_neg _)
 
 /-- **Costs in a two-player polymatrix game.** In a polymatrix game with two players $0$ and $1$,
-strategy sets $S_0$ and $S_1$ and cost matrices $C_{01}$ and $C_{10}$, let $A(a, b) = -C_{01}(a, b)$
-and $B(a, b) = -C_{10}(b, a)$ for $a \in S_0$ and $b \in S_1$. At every strategy profile
-$s = (s_0, s_1)$, minus the cost of player $0$ is $A(s_0, s_1)$ and minus the cost of player $1$
-is $B(s_0, s_1)$: the two-player polymatrix game is the bimatrix game with payoff matrices $A$
-and $B$.
+strategy sets $S_0$ and $S_1$ and cost matrices $C_{01}$ and $C_{10}$, let
+$A(a, b) = -C_{01}(a, b)$ and $B(a, b) = -C_{10}(b, a)$ for $a \in S_0$ and $b \in S_1$. At
+every strategy profile $s = (s_0, s_1)$, minus the cost of player $0$ is $A(s_0, s_1)$ and minus
+the cost of player $1$ is $B(s_0, s_1)$, the payoffs of the two players at $s$ in the bimatrix
+game with payoff matrices $A$ and $B$.
 
 Source: derived here. -/
 theorem neg_cost_fin_two (G : PolymatrixGame (Fin 2) S) (s : ∀ j, S j) :
@@ -188,13 +188,13 @@ namespace MixedNashExistence
 /-- **Two-player mixed Nash equilibria are bimatrix Nash equilibria.** Consider a game with two
 players $0$ and $1$, finite strategy sets $S_0$ and $S_1$, and real payoffs $u_0(a, b)$ and
 $u_1(a, b)$ to the two players at each strategy profile $(a, b) \in S_0 \times S_1$. A profile
-$\sigma = (\sigma_0, \sigma_1)$ of independent mixed strategies is a mixed Nash equilibrium, that
-is no player raises its expected payoff by switching alone to another mixed strategy, if and only
-if $(\sigma_0, \sigma_1)$ is a Nash equilibrium of the bimatrix game with payoff matrices
-$A(a, b) = u_0(a, b)$ and $B(a, b) = u_1(a, b)$: $x^{\mathsf T} A \sigma_1 \le
-\sigma_0^{\mathsf T} A \sigma_1$ for every mixed strategy $x$ of player $0$ and
-$\sigma_0^{\mathsf T} B y \le \sigma_0^{\mathsf T} B \sigma_1$ for every mixed strategy $y$ of
-player $1$.
+$\sigma = (\sigma_0, \sigma_1)$ of independent mixed strategies is a mixed Nash equilibrium,
+that is no player raises its expected payoff by switching alone to another mixed strategy, if and
+only if $(\sigma_0, \sigma_1)$ is a Nash equilibrium of the bimatrix game with payoff matrices
+$A(a, b) = u_0(a, b)$ and $B(a, b) = u_1(a, b)$, that is
+$x^{\mathsf T} A \sigma_1 \le \sigma_0^{\mathsf T} A \sigma_1$ for every mixed strategy $x$
+of player $0$ and $\sigma_0^{\mathsf T} B y \le \sigma_0^{\mathsf T} B \sigma_1$ for every
+mixed strategy $y$ of player $1$.
 
 Source: derived here. -/
 theorem isMixedNash_fin_two_iff_isBimatrixNash {S : Fin 2 → Type*} [∀ j, Fintype (S j)]
@@ -217,10 +217,13 @@ variable {S : Fin 2 → Type*}
 players $0$ and $1$, finite strategy sets $S_0$ and $S_1$ and cost matrices $C_{01}$ and
 $C_{10}$, and its bimatrix game, with payoff matrices $A(a, b) = -C_{01}(a, b)$ and
 $B(a, b) = -C_{10}(b, a)$ for $a \in S_0$ and $b \in S_1$. A profile
-$\sigma = (\sigma_0, \sigma_1)$ of independent mixed strategies is a mixed Nash equilibrium of the
-game whose payoffs are the negated costs, that is no player lowers its expected cost by switching
-alone to another mixed strategy, if and only if $(\sigma_0, \sigma_1)$ is a Nash equilibrium of
-the bimatrix game $(A, B)$.
+$\sigma = (\sigma_0, \sigma_1)$ of independent mixed strategies is a mixed Nash equilibrium of
+the game whose payoffs are the negated costs, that is no player lowers its expected cost by
+switching alone to another mixed strategy, if and only if $(\sigma_0, \sigma_1)$ is a Nash
+equilibrium of the bimatrix game $(A, B)$, that is
+$x^{\mathsf T} A \sigma_1 \le \sigma_0^{\mathsf T} A \sigma_1$ for every mixed strategy $x$
+of player $0$ and $\sigma_0^{\mathsf T} B y \le \sigma_0^{\mathsf T} B \sigma_1$ for every
+mixed strategy $y$ of player $1$.
 
 Source: derived here. -/
 theorem isMixedNash_iff_isBimatrixNash [∀ j, Fintype (S j)] (G : PolymatrixGame (Fin 2) S)
