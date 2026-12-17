@@ -33,14 +33,14 @@ Graduate electrochemistry. The unbounded growth of $C_D$ with voltage is an arte
 
 ## Proof depends on
 
+
 - [Prescribed surface potential](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/exists-unique-potential.md)
 - [Gc Profile](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/gc-profile.md)
 - [The potential–`g`–charge bridge](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/potential-g-charge-bridge.md)
 - [Reduction to the dimensionless equation](../../../Biology/biophysics/membrane-electrostatics-and-mechanics/gouy-chapman/reduced-equation-iff-debye.md)
-
-## Expansion
-
-Proof idea (Lecture 25, Eqs. (7)–(8)): multiply $\tilde\psi''=\sinh\tilde\psi$ by $\tilde\psi'$ and integrate to infinity using $\tilde\psi,\tilde\psi'\to0$, so $(\tilde\psi')^2=4\sinh^2(\tilde\psi/2)$ and, for the decaying branch, $\tilde\psi'=-2\sinh(\tilde\psi/2)$; then $q=-\varepsilon\int\psi''dx=\varepsilon\psi'(0)$ gives $\tilde q$, and differentiation gives $C_D$. The proof uses the explicit Gouy–Chapman profile (a definition) and its derivative, the prescribed-surface-potential uniqueness with $g=\tanh(\tilde\psi_D/4)$, the potential–$g$–charge bridge giving $4g/(1-g^2)=2\sinh(\tilde\psi_D/2)$, and the scaling lemma applied with charge $ze$ in place of $e$. A good expansion proves those three results and records the flux identity $q=\varepsilon\psi'(0)$ (from $\psi'(x)\to0$) as its own step.
+- [Vanishing bulk field of the Gouy–Chapman profile](gouy-chapman-field-decay.md)
+- [Signed first integral of the decaying planar Poisson–Boltzmann equation](poisson-boltzmann-first-integral.md)
+- [Planar diffuse charge from the surface potential derivative](diffuse-charge-flux-identity.md)
 
 ## Sources
 
