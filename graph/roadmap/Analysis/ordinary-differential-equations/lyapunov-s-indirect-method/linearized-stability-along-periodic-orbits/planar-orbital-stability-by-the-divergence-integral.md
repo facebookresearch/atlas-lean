@@ -24,10 +24,10 @@ If $I<0$, the orbit traced by $\gamma$ is asymptotically stable. If $I>0$, it is
 
 ## Expansion
 
-- Prove that for a transversal section $\Sigma$ through $\gamma(0)$, with Poincaré map $P_\Sigma(y) = \Phi(\tau(y), y)$ where $\tau(y)$ is the first positive time at which the solution from $y$ meets $\Sigma$, the orbit of $\gamma$ is (asymptotically) stable if and only if $\gamma(0)$ is an (asymptotically) stable fixed point of $P_\Sigma$ (Teschl, 2012, §12.2, Lemma 12.2).
-- Prove that for a planar vector field the derivative of $P_\Sigma$ at $\gamma(0)$ is the number $\det D\Phi_T(\gamma(0))$ (Teschl, 2012, §12.2, Theorem 12.4 and Corollary 12.5, (12.10)).
-- Prove that if all eigenvalues of $dP_\Sigma(\gamma(0))$ lie inside the unit circle, then the orbit of $\gamma$ is asymptotically stable (Teschl, 2012, §12.2, Corollary 12.3).
-- Prove that if all eigenvalues of $dP_\Sigma(\gamma(0))$ lie outside the unit circle, then the orbit of $\gamma$ is not stable (used without proof in Teschl, 2012, §12.2, before Lemma 12.6).
+- Prove that for a transversal section $\Sigma$ through $\gamma(0)$, with Poincaré map $P_\Sigma(y) = \Phi(\tau(y), y)$ where $\tau(y)$ is the first positive time at which the solution from $y$ meets $\Sigma$, the orbit of $\gamma$ is (asymptotically) stable if and only if $\gamma(0)$ is an (asymptotically) stable fixed point of $P_\Sigma$ (Teschl, 2012, §12.2, Lemma 12.2, p. 317).
+- Prove that for a planar vector field the derivative of $P_\Sigma$ at $\gamma(0)$ is the number $\det D\Phi_T(\gamma(0))$ (Teschl, 2012, §12.2, Theorem 12.4 and Corollary 12.5, (12.10), pp. 317–318).
+- Prove that if all eigenvalues of $dP_\Sigma(\gamma(0))$ lie inside the unit circle, then the orbit of $\gamma$ is asymptotically stable (Teschl, 2012, §12.2, Corollary 12.3, p. 317).
+- Prove that if all eigenvalues of $dP_\Sigma(\gamma(0))$ lie outside the unit circle, then the orbit of $\gamma$ is not stable (used without proof in Teschl, 2012, §12.2, before Lemma 12.6, pp. 318–319).
 
 ## Sources
 
