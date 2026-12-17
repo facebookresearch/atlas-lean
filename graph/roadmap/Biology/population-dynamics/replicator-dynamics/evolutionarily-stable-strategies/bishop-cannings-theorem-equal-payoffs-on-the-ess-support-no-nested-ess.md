@@ -4,19 +4,24 @@ Let $A = (a_{ij})$ be the payoff matrix of a finite symmetric game, with mixed s
 
 ## Depends on
 
+
 - [Evolutionarily stable state of a matrix game](../../stability-of-evolutionarily-stable-states/is-ess.md)
+- [Expected payoffs in a bimatrix game](../../../../GameTheory/noncooperative-games/bimatrix-games-and-the-lemke-howson-algorithm/bilin-payoff.md)
 
 ## Proof depends on
 
+
 - [An evolutionarily stable state is a Nash equilibrium](../../stability-of-evolutionarily-stable-states/is-nash-2.md)
+- [Pure strategies in an ESS support earn the maximal payoff](ess-payoff-on-support.md)
+- [No nested ESS supports](../../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/bishop-cannings/not-is-ess-of-support-subset.md)
+- [Haigh's condition](../../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/bishop-cannings/haigh-condition.md)
 
 ## Expansion
 
-1. Finite symmetric games, mixed strategies, Nash equilibria and ESSs.
-2. The equal-payoff property from the first ESS condition (Haigh's Theorem 3), and its form for strategies on a continuum (Bishop and Cannings).
-3. The support property and the finiteness of the set of ESSs.
-4. The negative-definiteness condition on the face of the support, and its converse for regular Nash equilibria ($(Ap)_i < p\cdot Ap$ off the support), as a separate statement.
-5. Haigh's three-strategy example with no ESS.
+1. The continuum form of the Bishop–Cannings equal-payoff theorem, including the hypotheses on the strategy space, payoff function, and support of a mixed strategy.
+2. Finiteness of the set of ESSs in a finite game as a separate corollary: the no-nested-support theorem makes the support map injective, and its codomain is the finite set of nonempty subsets of the pure strategies.
+
+The converse of Haigh’s condition, for a Nash equilibrium with strict inequalities outside its support, is a separate result: [Regular ESS](../../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics-and-games/bishop-cannings/is-ess-of-regular.md). The Nash condition is needed: if $a_{12}=a_{21}=1$ are the only nonzero payoffs of a game with three strategies and $p=(2/3,1/3,0)$, then $(p-q)\cdot A(p-q)<0$ for every $q\ne p$ on the support of $p$ and strategy $3$ earns only $0$ against $p$, but strategy $2$ earns more than $p$. See also [Haigh’s three-strategy game has no ESS](haigh-three-strategy-no-ess.md).
 
 ## Sources
 
