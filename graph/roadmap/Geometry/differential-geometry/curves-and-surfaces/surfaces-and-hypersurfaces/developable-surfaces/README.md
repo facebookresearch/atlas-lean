@@ -7,3 +7,7 @@ A surface swept out by straight segments need not be flat: its tangent plane can
 - [Straight coordinates on a rank-one patch](principal-rulings.md)
 - [Bending the plane with one axis kept straight](straight-axis.md)
 - [Complete parallel lines on a proper flat surface](complete-generators.md)
+- [The induced metric on a surface in Euclidean three-space](euclidean-surface-induced-metric.md)
+- [Covariant differentiation along a curve on a Euclidean surface](euclidean-surface-levi-civita.md)
+- [Scalar Gauss equation for a surface in Euclidean three-space](scalar-surface-gauss-equation.md)
+- [The intrinsic curvature tensor in terms of Gaussian curvature](surface-curvature-tensor-formula.md)
