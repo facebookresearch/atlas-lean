@@ -25,6 +25,10 @@ Theory of reinforcement learning in finite discounted Markov decision processes,
 
 
 - [Preference and group-relative policy optimization](preference-and-group-relative-optimization/README.md)
+- [Lower semicomputable chronological conditional semimeasure](chronological-conditional-semimeasure.md)
+- [Weighted mixture of chronological environments](chronological-environment-mixture.md)
+- [Recursive discounted policy value](recursive-discounted-policy-value.md)
+- [A computable environment that rewards deviation from a policy](computable-policy-deviation-environment.md)
 - [The simulation lemma for action values](simulation-lemma-q/README.md)
 
 ## Related topics
