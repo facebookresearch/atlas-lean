@@ -20,14 +20,14 @@ again, and the topology on $H^1(\hat K, A)$ is discrete, by Milne's Proposition 
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+The [general Néron component-group comparison](unramified-neron-component-cohomology.md) gives Proposition I.3.8 for the completed field without a good-reduction hypothesis. [Places of good reduction](places-of-good-reduction.md) records the case in which the component group is trivial.
 
-- Greenberg's approximation theorem over an excellent henselian discrete valuation ring (Milne attributes it to Greenberg 1966, ADT p. 47);
-- the extension of a torsor over $K$ to a flat projective scheme over $R$;
-- the structure of algebraic group on $Z^1(L/K, A)$ (Milne cites Milne 1980, p. 115), the natural topology on $H^1(\hat K, A)$,
-  and its discreteness from Proposition I.3.8 in its general form,
-  $H^1(G/I, A(\hat K^{\mathrm{un}})) = H^1(G/I, \pi_0(\mathcal{A}_0))$ for the Néron model $\mathcal{A}$, beside the good reduction case of
-  [Places of good reduction](places-of-good-reduction.md).
+The remaining steps are:
+
+- State Greenberg's approximation theorem over an excellent henselian discrete valuation ring in the form needed for the point approximation and lifting arguments.
+- Establish that a torsor under $A$ over $K$ extends to a flat projective scheme over $R$.
+- Construct the algebraic group of cocycles $Z^1(L/K,A)$ for finite Galois extensions $L/K$ and use it with approximation to establish density.
+- Define the natural topology on $H^1(\hat K,A)$ and show how the general component-group comparison implies that this topology is discrete.
 
 ## Depends on
 
@@ -36,7 +36,9 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the Néron model in Proposition I.3.8
+- [Néron components compute first unramified cohomology](unramified-neron-component-cohomology.md)
 
 ## Sources
 
