@@ -14,6 +14,7 @@ public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankedProbability
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeBoundaryMassPosIff
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeIntervalMassEqSpectral
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeTotalRateStrictAnti
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankingsEquivLabeledHistories
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -76,17 +77,6 @@ exactly $U$ (Remark 6). An unrealized family has an empty sum. -/
 theorem_wanted unranked_eq_sum (S : DatedTree n) (hn : 2 ≤ n) (U : Finset (Finset (Fin n))) :
     geneTreeProb (S.toSpeciesTree (Nat.lt_of_lt_of_le Nat.zero_lt_two hn)) (· = U) =
       ∑ G ∈ rankings n U, rankedProbability S G
-
-/-- For `n ≥ 2` and `H = topology G`, the pair-merger histories whose clade set is `H`
-correspond bijectively to the linear extensions of its nonsingleton clades under inclusion.
-The extension assigns to each internal clade its zero-based merger index: a clade ranked `j`
-is a block after `j+1` mergers but not after `j`. This is the representation bridge needed
-by the binary specialization of the hierarchy count, not a second hook-length formula. -/
-theorem_wanted rankings_equiv_labeledHistories (G : RankedHistory n) (hn : 2 ≤ n) :
-    ∃ e : ↥(rankings n (topology G)) ≃
-        ↥(Coalescent.MultifurcatingHistories.labeledHistories (topology G)),
-      ∀ h B, let j := ((e h).val B).val
-             B.val ∈ blocksAfter h.val (j + 1) ∧ B.val ∉ blocksAfter h.val j
 
 /-- Remark 6: for completely balanced binary topologies on `2^k` leaves, the number of
 rankings eventually exceeds every fixed polynomial bound. Perfect balance is expressed by
