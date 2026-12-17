@@ -29,7 +29,7 @@ $$
 
 ## Expansion
 
-- Define $\mathcal A(X)=(\langle A_i,X\rangle)_{i=1}^m$, $\mathcal A^*(r)=\sum_{i=1}^mr_iA_i$, $X_t=U_\alpha(t)U_\alpha(t)^\top$ along the gradient flow from $U_\alpha(0)=\alpha I_d$, the residual $r_t=\mathcal A(X_t)-y$, $s_t=-\int_0^tr_\tau\,d\tau$, $\hat X_\alpha=\lim_{t\to\infty}X_t$ and $\beta=-\log\alpha$ (Gunasekar et al., 2017, arXiv:1705.09280v1, Sections 3 and 4).
+- Define $\mathcal A(X)=(\langle A_i,X\rangle)_{i=1}^m$, $\mathcal A^*(r)=\sum_{i=1}^mr_iA_i$, $X_t=U_\alpha(t)U_\alpha(t)^\top$ along the gradient flow from $U_\alpha(0)=\alpha I_d$, the residual $r_t=\mathcal A(X_t)-y$, $s_t=-\int_0^tr_\tau\,d\tau$, $\hat X_\alpha=\lim_{t\to\infty}X_t$ and $\beta=-\log\alpha$ (Gunasekar et al., 2017, arXiv:1705.09280v1, Sections 1, 3 and 4).
 - Prove that $\dot X_t=-\mathcal A^*(r_t)X_t-X_t\mathcal A^*(r_t)$ for all $t\ge0$ (Gunasekar et al., 2017, arXiv:1705.09280v1, Section 3, eq. (4)).
 - Prove that if $A_1,\dots,A_m$ commute, then $X_t=\exp(\mathcal A^*(s_t))X_0\exp(\mathcal A^*(s_t))$ for all $t\ge0$ (stated without proof in Gunasekar et al., 2017, arXiv:1705.09280v1, Section 4, eq. (7)).
 - Prove that a positive semidefinite $X$ with $\mathcal A(X)=y$ minimizes $\|X\|_*$ over positive semidefinite $X'$ with $\mathcal A(X')=y$ if some $\nu\in\mathbb R^m$ satisfies $\mathcal A^*(\nu)\preceq I$ and $(I-\mathcal A^*(\nu))X=0$ (stated without proof in Gunasekar et al., 2017, arXiv:1705.09280v1, Section 4, eq. (6)).
