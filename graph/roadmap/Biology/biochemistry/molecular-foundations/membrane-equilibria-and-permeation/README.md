@@ -11,3 +11,6 @@ Equilibrium and transport across semipermeable membranes: osmotic pressure, the 
 - [Goldman–Hodgkin–Katz voltage equation](goldman-hodgkin-katz-voltage-equation.md)
 - [Solubility–diffusion permeation of small nonelectrolytes across lipid bilayers](solubility-diffusion-permeation-of-nonelectrolytes.md)
 - [Is Slab Solution](is-slab-solution.md)
+- [One-dimensional Fick flux for a nonelectrolyte](one-dimensional-fick-flux.md)
+- [n-Hexadecane–water partition coefficient](hexadecane-water-partition-coefficient.md)
+- [Diffusional permeability normalized by aqueous diffusion and partitioning](normalized-diffusional-permeability.md)

@@ -18,7 +18,10 @@ Undergraduate to graduate membrane biophysics. The solubility–diffusion pictur
 
 ## Depends on
 
-None.
+
+- [One-dimensional Fick flux for a nonelectrolyte](one-dimensional-fick-flux.md)
+- [n-Hexadecane–water partition coefficient](hexadecane-water-partition-coefficient.md)
+- [Diffusional permeability normalized by aqueous diffusion and partitioning](normalized-diffusional-permeability.md)
 
 ## Proof depends on
 
@@ -26,12 +29,17 @@ None.
 
 ## Expansion
 
-The statements are empirical or conditional on the stated slab model; the GHK current page is linked in the text for the analogous ionic permeability definition, not as a prerequisite or a proof.
+(i) Starting from the local Fick flux law, specify the steady one-dimensional boundary-value problem in a homogeneous slab with the same equilibrium partition coefficient at both faces, then derive $P=\beta D_m/a$. The GHK current equation is an analogy, not a prerequisite or proof.
 
-Remaining decomposition before any statement here can become a theorem page: (i) a definition page for steady one-dimensional Fick diffusion in a homogeneous slab with interface partitioning, on which $P=\beta D_m/a$ is a lemma; (ii) the abstract's common ratio constrains only the combination $(\beta/K_{\mathrm{hc}})(D_m/D)/a$; separate solute-independent proportionality of $\beta$ to $K_{\mathrm{hc}}$ and of $D_m$ to $D$ would be sufficient for it but is not implied, and the water and urea deviations show the common ratio fails for some molecules; (iii) an uncertainty decomposition covering measurement error in $P_d$ (unstirred layers), the choice of reference solvent for partitioning, and membrane heterogeneity. Only the abstract of Finkelstein's paper was accessible as text, so the numbers above are restricted to what the abstract states.
+(ii) Separate the model interpretation from the measurement: if $P_d$ is identified with the slab permeability, the measured ratio constrains only the product $(\beta/K_{\mathrm{hc}})(D_m/D)/a$. At fixed thickness, separate solute-independent proportionalities of $\beta$ to $K_{\mathrm{hc}}$ and of $D_m$ to $D$ suffice for a common ratio, but the ratio does not imply either proportionality. Retain water and urea as observed departures from the common ratio, not as evidence establishing a specific alternative mechanism.
+
+(iii) Decompose uncertainty into measurement error in $P_d$, including the unstirred-layer correction; uncertainty from using a reference solvent rather than measuring partitioning into the membrane interior; and departures from the homogeneous-slab assumption due to membrane heterogeneity.
 
 ## Sources
+
 
 - A. Finkelstein, "Water and nonelectrolyte permeability of lipid bilayer membranes", *Journal of General Physiology* 68(2) (1976), starting page 127; abstract read at [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC2228420/) (full text available only as a scanned PDF, not read); all claims restricted to the abstract.
 - O. Alvarez and R. Latorre, "The enduring legacy of the 'constant-field equation' in membrane ion transport", *Journal of General Physiology* 149(10) (2017), 911–920; open-access copy read: [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC5688357/), Eq. 17 (Hodgkin–Katz permeability), Appendix A (diffusion-coefficient form) and the assumption that boundary concentrations are proportional to bath concentrations.
 - J. Conde, N. Oliva, M. Atilano, H. S. Song and N. Artzi, "Self-assembled RNA-triple-helix hydrogel scaffold for microRNA modulation in the tumour microenvironment", *Nature Materials* 15(3) (2016), 353–363, [doi.org](https://doi.org/10.1038/nmat4497); author manuscript read: [pmc.ncbi.nlm.nih.gov](https://pmc.ncbi.nlm.nih.gov/articles/PMC6594154/), Results (cholesterol-conjugated miR-205 sense strand).
+- A. Finkelstein, "Water and nonelectrolyte permeability of lipid bilayer membranes", Journal of General Physiology 68(2) (1976), 127–135, doi:10.1085/jgp.68.2.127, Materials and Methods, pp. 128–129; Discussion, pp. 130–133.
+
