@@ -27,3 +27,5 @@
 - [Smoothing distributions of measure-valued population diffusions](smoothing-distributions-of-measure-valued-population-diffusions/README.md)
 - [Lambda/Xi Fleming–Viot and Poisson–Dirichlet models](lambda-xi-fleming-viot-and-poisson-dirichlet-models/README.md)
 - [Fleming–Viot duality and lookdown construction](fleming-viot-duality-and-lookdown/README.md)
+- [Entrance-law weights of the non-mutant lineage death chain](death-chain-entrance-weights.md)
+- [Wright–Fisher generator identity for normalized monomials](wright-fisher-monomial-generator-identity.md)

@@ -16,13 +16,17 @@ $x$.
 
 ## Depends on
 
+
 - [Dirichlet process](../../../../Probability/bayesian-statistics/dirichlet-process/dirichlet-process.md)
+- [Entrance-law weights of the non-mutant lineage death chain](death-chain-entrance-weights.md)
 
 ## Expansion
 
-A sound expansion first states the law $d_m(t)$ of the death process of non-mutant lineages, then the
-two-type and $K$-type mixture representations of the Wright–Fisher transition function, and finally the
-measure-valued statement, proved by duality.
+Use the entrance probabilities $d_m(t)$ as mixing weights and the normalized-monomial generator identity as a starting point for finite-type duality. Establish the two-type beta-mixture and the $K$-type Dirichlet-mixture transition kernels of the Wright–Fisher diffusion from deterministic initial frequencies, without assuming the measure-valued transition formula. Then prove the point-start Fleming–Viot transition formula by duality, distinguishing the positive-time mixture from the identity kernel at time zero and justifying concentration at the initial measure as $t\downarrow0$.
+
+## Proof depends on
+
+- [Wright–Fisher generator identity for normalized monomials](wright-fisher-monomial-generator-identity.md)
 
 ## Sources
 
