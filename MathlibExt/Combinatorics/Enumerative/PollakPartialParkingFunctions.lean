@@ -456,7 +456,7 @@ private theorem linOcc_val_subset_step (s t : ℕ) (f : Fin s → Fin t) (n : �
     exact Finset.subset_insert x oa.val
 
 private theorem linOcc_val_subset (s t : ℕ) (f : Fin s → Fin t) (a b : ℕ)
-    (hab : a ≤ b) (hbs : b ≤ s) (_hsucc : LinSuccess s t f)
+    (hab : a ≤ b) (hbs : b ≤ s)
     (oa : { occ : Finset (Fin t) // occ.card ≤ a })
     (ob : { occ : Finset (Fin t) // occ.card ≤ b })
     (ha : linOccAux s t f a = some oa) (hb : linOccAux s t f b = some ob) :
@@ -538,7 +538,7 @@ private theorem linAssign_ne_of_lt (s t : ℕ) (f : Fin s → Fin t)
   have h0j := linOccAux_some_of_le s t f j.val (by omega) hsucc
   obtain ⟨occj, hoccj⟩ := linOccAux_eq_some_of_isSome s t f j.val h0j
   have hsub := linOcc_val_subset s t f (i.val + 1) j.val (by omega) (by omega)
-    hsucc occi' occj hocci' hoccj
+    occi' occj hocci' hoccj
   have hmem2 : linAssign s t f hsucc j ∈ occj.val := hsub hmem1
   rw [linTake_eq s t f j.val j.isLt occj hoccj] at hj
   have hnot := linFirstFree_mem t occj.val (f ⟨j.val, j.isLt⟩).val _ hj
@@ -656,7 +656,7 @@ private theorem linOcc_image (s t : ℕ) (f : Fin s → Fin t) (n : ℕ) (hn : n
     (car : ∀ j : ℕ, j < n → Fin t)
     (hcar : ∀ j (hj : j < n),
       linTake s t f j (Nat.lt_trans hj hn) = some (car j hj))
-    (_tpos : 0 < t) (F : Fin s → Fin t)
+    (F : Fin s → Fin t)
     (hF : ∀ i : Fin s, ∀ h : i.val < n, F i = car i.val h) :
     ∀ m : ℕ, ∀ _hmn : m ≤ n, ∀ om : { occ : Finset (Fin t) // occ.card ≤ m },
       linOccAux s t f m = some om →
@@ -717,7 +717,7 @@ private theorem linOcc_image (s t : ℕ) (f : Fin s → Fin t) (n : ℕ) (hn : n
 
 /-- Threshold implies greedy success, via the cluster argument. -/
 private theorem threshold_imp_linSuccess (s t : ℕ) (f : Fin s → Fin t)
-    (h : IsPartialParkingFunction s t f) (_hst : s ≤ t) :
+    (h : IsPartialParkingFunction s t f) :
     LinSuccess s t f := by
   by_contra hfail
   have hnone : linOccAux s t f s = none :=
@@ -810,7 +810,7 @@ private theorem threshold_imp_linSuccess (s t : ℕ) (f : Fin s → Fin t)
     rw [hcarAll i h]
     exact hcar i.val h
   have himg : occ.val = (Finset.univ.filter (fun i : Fin s => i.val < n)).image carAll :=
-    linOcc_image s t f n hn car hcar tpos carAll hcarAll n (le_refl n) occ hm
+    linOcc_image s t f n hn car hcar carAll hcarAll n (le_refl n) occ hm
   -- The cluster threshold and its spots.
   set k : Fin t := ⟨cstar, hlt⟩ with hkdef
   have hkval : k.val = cstar := rfl
@@ -1254,7 +1254,7 @@ private def PfEquiv (s t : ℕ) (hst : s ≤ t) :
     {g : Fin s → ZMod (t + 1) // extra t ∈ parkEmpty s t g hst} :=
   { toFun := fun ⟨f, hf⟩ => ⟨lift s t f,
       linSuccess_imp_circle_empty s t f hst
-        (threshold_imp_linSuccess s t f hf hst)⟩,
+        (threshold_imp_linSuccess s t f hf)⟩,
     invFun := fun ⟨g, hg⟩ =>
       let hav : ∀ i, g i ≠ extra t :=
         fun i => circle_empty_avoids s t g hst hg i
@@ -1269,7 +1269,7 @@ private def PfEquiv (s t : ℕ) (hst : s ≤ t) :
     left_inv := fun ⟨f, hf⟩ => Subtype.ext (restrict_lift s t f
       (fun i => circle_empty_avoids s t (lift s t f) hst
         (linSuccess_imp_circle_empty s t f hst
-          (threshold_imp_linSuccess s t f hf hst)) i)),
+          (threshold_imp_linSuccess s t f hf)) i)),
     right_inv := fun ⟨g, hg⟩ => Subtype.ext (lift_restrict s t g
       (fun i => circle_empty_avoids s t g hst hg i)) }
 
@@ -1314,10 +1314,11 @@ items have hash address `≥ k`.
 
 The forward direction counts the cells at or after `k` that the items hashing there must fill; the
 converse is the cluster argument. Both are the two halves of the bijection used for Pollak's count
-below (`pollak_partial_parking_functions_card`). -/
-theorem linSuccess_iff_isPartialParkingFunction (s t : ℕ) (f : Fin s → Fin t) (hst : s ≤ t) :
+below (`pollak_partial_parking_functions_card`). The proof does not use the hypothesis `s ≤ t`;
+it is kept to match the stated setting. -/
+theorem linSuccess_iff_isPartialParkingFunction (s t : ℕ) (f : Fin s → Fin t) (_hst : s ≤ t) :
     LinSuccess s t f ↔ IsPartialParkingFunction s t f :=
-  ⟨linSuccess_imp_threshold s t f, fun h => threshold_imp_linSuccess s t f h hst⟩
+  ⟨linSuccess_imp_threshold s t f, fun h => threshold_imp_linSuccess s t f h⟩
 
 /-- **Number of partial parking functions.** Let $s$ and $t$ be natural numbers with
 $0 < s \le t$. A partial parking function with $s$ cars and $t$ spots is a map

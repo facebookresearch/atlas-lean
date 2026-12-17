@@ -19,18 +19,17 @@ $$\lim_{N \to \infty} P\bigl(\tau_m > t/(Nr_{0,m})\bigr) = e^{-t}.$$
 ## Remarks
 
 This is Theorem 2 of Durrett, Schmidt and Schweinsberg, their (1.2) and (1.3), whose conditions (i)–(iv) are
-conditions 1–4 here. They write: "condition (iv) which says $1/r_{1,m} \ll N$ is needed for the branching process
-assumption to be valid, and condition (i) is needed for the waiting time to be exponential, because if (i) fails
-then the time between the type 1 mutation that will have a type $m$ descendant and the birth of the type $m$
-descendant cannot be neglected. If $u_j = \mu$ for all $j$, (ii) is trivial. In this case $r_{1,m} = \mu^{a(m)}$,
-where $a(m) = 1 - 2^{-(m-1)}$. Conditions (i) and (iv) become $N^{-1/a(m)} \ll \mu \ll N^{-1}$, and when condition
-(i) is satisfied, (iii) holds." They call conditions (ii) and (iii) "technicalities that allow us to prove the result
-without having to suppose that $u_j \equiv \mu$", and write: "Condition (iv) ensures that an individual of type $m$
-will appear before any type 1 mutation achieves fixation. In the case $m = 2$, Iwasa et al. [13] called this
-stochastic tunneling." (Section 1), their reference [13] being Iwasa, Michor and Nowak (2004). Their Theorem 3
+conditions 1–4 here. They explain (Section 1) that without condition (iv), $1/r_{1,m} \ll N$, the branching process
+approximation fails, and that without condition (i) the waiting time is not exponential, because the delay from the
+type 1 mutation whose lineage will produce a type $m$ individual until that individual is born is then not negligible;
+that (ii) is trivial when $u_j = \mu$ for every $j$, in which case $r_{1,m} = \mu^{a(m)}$ with
+$a(m) = 1 - 2^{-(m-1)}$, conditions (i) and (iv) read $N^{-1/a(m)} \ll \mu \ll N^{-1}$, and (iii) follows from (i);
+that (ii) and (iii) are technical conditions under which the proof needs no assumption $u_j \equiv \mu$; and that
+condition (iv) makes a type $m$ individual arise while no type 1 mutation has yet fixed, which for $m = 2$ Iwasa et
+al. [13] named stochastic tunneling, their reference [13] being Iwasa, Michor and Nowak (2004). Their Theorem 3
 treats the borderline case $(Nr_{1,m})^2 \to \gamma > 0$, in which $u_1\tau_m$ converges to an exponential law with
-a rate $\alpha > 1$. Schweinsberg writes: "Part 3 of Theorem 2 is the special case of Theorem 2 of [10] in which
-$u_j = \mu$ for all $j$." (p. 1447), his reference [10] being Durrett, Schmidt and Schweinsberg.
+a rate $\alpha > 1$. Schweinsberg notes that Part 3 of his Theorem 2 specializes Theorem 2 of [10] to $u_j = \mu$ for
+every $j$ (p. 1447), his reference [10] being Durrett, Schmidt and Schweinsberg.
 
 ## Proof sketch
 

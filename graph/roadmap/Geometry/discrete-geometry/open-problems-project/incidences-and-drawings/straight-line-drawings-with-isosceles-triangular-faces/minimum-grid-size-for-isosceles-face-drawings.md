@@ -6,7 +6,7 @@ How large can this minimum be over inputs with $n$ vertices that admit an intege
 
 ## Depends on
 
-- [Isosceles drawings when crossings are allowed](isosceles-face-realization-with-crossings.md), for distinct vertex positions and nondegenerate isosceles triangles on the designated facial triples.
+- [Isosceles drawings when crossings are allowed](existence-of-crossing-allowed-isosceles-face-drawings.md), for distinct vertex positions and nondegenerate isosceles triangles on the designated facial triples.
 - The square integer grid $\{0,\ldots,N\}^2$.
 
 ## Proof depends on

@@ -24,7 +24,7 @@ where $\|\cdot\|$ is the Frobenius norm, $\beta^0,\gamma^0$ exclude the unpenali
 
 ## Remarks
 
-The source's claims beyond the statement above. Risso et al. (2018), Methods, "ZINB-WaVE model": "V can also include a constant column of ones, $\mathbf{1}_J$, to account for cell-specific intercepts, such as size factors representing differences in library sizes." (italics not reproduced) Methods, "ZINB-WaVE estimation procedure": "The penalty tends to shrink the estimated parameters to 0, except for the cell and gene-specific intercepts which are not penalized and the dispersion parameters which are not shrunk towards 0 but instead towards a constant value across genes." and "the likelihood only depends on W and α through their product R = Wα" (italics not reproduced).
+The source's claims beyond the statement above. Risso et al. (2018), Methods, "ZINB-WaVE model": V may also contain a column of ones, $\mathbf{1}_J$, to model cell-specific intercepts, for instance size factors that reflect library-size differences. Methods, "ZINB-WaVE estimation procedure": the penalty tends to pull parameter estimates towards 0, except the intercepts specific to cells and to genes, which are left unpenalized, whereas each dispersion parameter is pulled towards a value shared by all genes rather than towards 0; and W and α enter the likelihood only via the product R = Wα.
 
 ## Sources
 

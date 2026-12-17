@@ -30,7 +30,8 @@ namespace Fin
 
 variable {n : ℕ}
 
-/-- Value of `Fin.succAbove` on `Fin.val`: `i.val` below the
+/-- **Succ Above.**
+Value of `Fin.succAbove` on `Fin.val`: `i.val` below the
 hole `p`, and `i.val + 1` at and above it. -/
 lemma val_succAbove (p : Fin (n + 1)) (i : Fin n) :
     (p.succAbove i).val =

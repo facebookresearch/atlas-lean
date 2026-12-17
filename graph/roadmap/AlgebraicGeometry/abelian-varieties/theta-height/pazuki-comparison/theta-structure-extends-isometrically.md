@@ -25,7 +25,7 @@ $\Gamma$ of representatives of $A_{r^2} / A_r$, as for the
    orthogonal direct sum of $r^{2g}$ copies of $\pi_* \overline{\mathcal{L}}$.
 
 Pazuki states the construction of the theta embedding over a field of characteristic zero over
-which the points of order dividing $r^2$ are rational; over such a field the $i_x$ may be chosen
+which the points of order dividing $r^2$ are rational (not read; unverified); over such a field the $i_x$ may be chosen
 to form a good choice, as for the
 [existence of good choices](../theta-embeddings/existence-of-good-choices.md).
 
