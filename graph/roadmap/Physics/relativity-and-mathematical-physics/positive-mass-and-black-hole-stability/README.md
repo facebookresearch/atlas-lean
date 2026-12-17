@@ -12,3 +12,7 @@ Asymptotically flat initial data and ADM energy-momentum, Bartnik's coordinate i
 - [Boundedness and decay for linear waves on subextremal Kerr exteriors](linear-wave-decay-on-schwarzschild-and-kerr.md)
 - [Linear stability of the Schwarzschild exterior to gravitational perturbations](linear-stability-of-schwarzschild-metric.md)
 - [Nonlinear stability of slowly rotating Kerr black holes](nonlinear-stability-of-slowly-rotating-kerr.md)
+- [Angular pure-gauge perturbations of Schwarzschild](schwarzschild-angular-pure-gauge.md)
+- [The spherically symmetric Schwarzschild mass mode](schwarzschild-linearized-mass-mode.md)
+- [The weighted tensor Regge–Wheeler equation](schwarzschild-tensor-regge-wheeler.md)
+- [The spin +2 physical-space Chandrasekhar operator](spin-plus-two-chandrasekhar-map.md)
