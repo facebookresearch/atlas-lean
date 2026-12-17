@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.CategoryTheory.Abelian.RightDerived.UpperAmplitudeGrothendieck
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
+public import Mathlib.CategoryTheory.Sites.GlobalSections
 
 /-!
 # Upper amplitude of total sections on the full small étale site
@@ -34,19 +35,55 @@ universe u wS wA
 
 namespace AlgebraicGeometry.Scheme.SmallEtaleUpperAmplitude
 
+/-- **The original full-site sheaf category in the scheme universe.**
+For $X:\mathrm{Scheme}_u$, the coefficient category is exactly
+$\mathrm{Sheaf}(X.\mathrm{smallEtaleTopology},\mathrm{AddCommGrpCat}_u)$.
+
+Source: derived here. -/
+abbrev coefficientCategory (X : Scheme.{u}) :=
+  Sheaf X.smallEtaleTopology AddCommGrpCat.{u}
+
+/-- **The original full-site global-sections functor.**
+For the same $X$, use the existing $\Gamma$ from its full small étale sheaf category
+in universe $u$ to $\mathrm{AddCommGrpCat}_u$.
+
+Source: derived here. -/
+abbrev sectionsFunctor (X : Scheme.{u}) : coefficientCategory X ⥤ AddCommGrpCat.{u} :=
+  Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{u}
+
 variable (X : Scheme.{u})
   [HasDerivedCategory.{wS} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u})]
   [HasDerivedCategory.{wA} AddCommGrpCat.{u}]
 
-local notation "Sh" => Sheaf X.smallEtaleTopology AddCommGrpCat.{u}
-local notation "Γ" => Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{u}
-local notation "RΓ" => (Γ.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived
-  DerivedCategory.Qh (HomotopyCategory.quasiIso Sh (.up ℤ))
-local notation "α" => (Γ.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit
-  DerivedCategory.Qh (HomotopyCategory.quasiIso Sh (.up ℤ))
+local notation "Sh" => coefficientCategory X
+local notation "Γ" => sectionsFunctor X
 
 local instance : Γ.Additive :=
-  (constantSheafΓAdj X.smallEtaleTopology AddCommGrpCat.{u}).right_adjoint_additive
+  (CategoryTheory.constantSheafΓAdj X.smallEtaleTopology
+    AddCommGrpCat.{u}).right_adjoint_additive
+
+/-- **The original homotopy total right-derived global-sections functor.**
+For the same $X$ and the given derived-category universes, this is precisely the
+existing total right-derived functor of $\Gamma$ through the homotopy quotient.
+
+Source: derived here. -/
+abbrev totalSectionsFunctor : DerivedCategory Sh ⥤ DerivedCategory AddCommGrpCat.{u} :=
+  (Γ.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived
+    DerivedCategory.Qh (HomotopyCategory.quasiIso Sh (.up ℤ))
+
+/-- **The original homotopy total-derived global-sections unit.**
+For the same $X$ and derived-category universes, retain the actual native unit from
+$\Gamma$ on homotopy complexes to the displayed total right-derived functor.
+
+Source: derived here. -/
+abbrev totalSectionsUnit :
+    (Γ.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh) ⟶
+      DerivedCategory.Qh ⋙ totalSectionsFunctor X :=
+  (Γ.mapHomotopyCategory (.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit
+    DerivedCategory.Qh (HomotopyCategory.quasiIso Sh (.up ℤ))
+
+local notation "RΓ" => totalSectionsFunctor X
+local notation "α" => totalSectionsUnit X
 
 /-- The native cochain unit and the original homotopy total-derived unit
 agree at each original complex after the canonical comparison. -/
@@ -54,7 +91,7 @@ theorem cochainUnit_comp_homotopyIso (K : CochainComplex Sh ℤ) :
     Γ.rightDerivedFunctorCochainUnit.app K ≫
         Γ.rightDerivedFunctorCochainHomotopyIso.hom.app (DerivedCategory.Q.obj K) =
       (Γ.cochainUnitOfHomotopy RΓ α).app K := by
-  simpa only [NatTrans.comp_app, whiskerLeft_app] using
+  simpa only [NatTrans.comp_app, whiskerLeft] using
     NatTrans.congr_app Γ.rightDerivedFunctorCochainHomotopyIso_unit K
 
 /-- The computing unit retains the four original cochain-localization factors. -/

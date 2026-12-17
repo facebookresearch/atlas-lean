@@ -51,7 +51,7 @@ theorem cochainSourceFactor_naturality (α : F ⟶ G) :
         ((HomotopyCategory.quotient C (.up ℤ)).obj K) =
       (HomotopyCategory.quotient D (.up ℤ)).map
         ((α.mapHomologicalComplex (.up ℤ)).app K) := by
-    simp only [NatTrans.mapHomotopyCategory, Quotient.natTransLift_app, whiskerRight_app]
+    rfl
   have hF : (F.mapHomotopyCategoryFactors (.up ℤ)).inv.app K = 𝟙 _ := by
     simp only [Functor.mapHomotopyCategoryFactors, Quotient.lift.isLift_inv]
   have hG : (G.mapHomotopyCategoryFactors (.up ℤ)).inv.app K = 𝟙 _ := by
@@ -64,7 +64,7 @@ theorem cochainSourceFactor_naturality (α : F ⟶ G) :
           (α.mapHomotopyCategory (.up ℤ)).app
             ((HomotopyCategory.quotient C (.up ℤ)).obj K) := by
     rw [hF, hG, hα]
-    simp only [Category.id_comp, Category.comp_id]
+    exact (Category.comp_id _).trans (Category.id_comp _).symm
   have hQ := (DerivedCategory.quotientCompQhIso D).inv.naturality
     ((α.mapHomologicalComplex (.up ℤ)).app K)
   simp only [Functor.mapHomotopyDerivedCategoryFactors, Iso.trans_hom, Iso.symm_hom,
@@ -143,8 +143,8 @@ theorem cochainUnitOfHomotopy_coefficient (α : F ⟶ G)
           ((HomotopyCategory.quotient C (.up ℤ)).obj K)) ≫ R₂.map e) := by
           simp only [Category.assoc]
     _ = (pF ≫ bF ≫ R₁.map e) ≫ ξ.app (DerivedCategory.Q.obj K) := by
-          rw [← he]
-          simp only [Category.assoc]
+          simpa only [Functor.comp_obj, Category.assoc] using
+            congrArg (fun f => pF ≫ bF ≫ f) he.symm
 
 /-- Cochain universal properties give the coefficient square for the same model comparisons. -/
 theorem rightDerivedModelComparison_naturality (α : F ⟶ G)

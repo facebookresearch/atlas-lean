@@ -71,7 +71,7 @@ variable [Abelian D] [Abelian E] [L.Additive] [R.Additive]
 /-- For exact additive adjoints with faithful left adjoint, the original
 adjunction unit induces a monic ordinary derived coefficient map in every degree. -/
 theorem rightDerived_unit_mono [L.Faithful] (F : C ⥤ E) [F.Additive] (n : ℕ) (X : C) :
-    Mono ((NatTrans.rightDerived (whiskerLeft F adj.unit) n).app X) := by
+    Mono ((NatTrans.rightDerived (Functor.whiskerLeft F adj.unit) n).app X) := by
   letI : L.IsLeftAdjoint := adj.isLeftAdjoint
   letI : R.IsRightAdjoint := adj.isRightAdjoint
   exact (Functor.rightDerived_postcomposition_mono_iff F (𝟭 E) (L ⋙ R) adj.unit n X).mpr
@@ -80,7 +80,7 @@ theorem rightDerived_unit_mono [L.Faithful] (F : C ⥤ E) [F.Additive] (n : ℕ)
 /-- For exact additive adjoints with faithful right adjoint, the original
 adjunction counit induces an epic ordinary derived coefficient map in every degree. -/
 theorem rightDerived_counit_epi [R.Faithful] (F : C ⥤ D) [F.Additive] (n : ℕ) (X : C) :
-    Epi ((NatTrans.rightDerived (whiskerLeft F adj.counit) n).app X) := by
+    Epi ((NatTrans.rightDerived (Functor.whiskerLeft F adj.counit) n).app X) := by
   letI : L.IsLeftAdjoint := adj.isLeftAdjoint
   letI : R.IsRightAdjoint := adj.isRightAdjoint
   exact (Functor.rightDerived_postcomposition_epi_iff F (R ⋙ L) (𝟭 D) adj.counit n X).mpr

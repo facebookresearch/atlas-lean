@@ -64,13 +64,13 @@ theorem rightDerivedPrecompIso_naturality_coefficients_app
       (NatTrans.mapHomologicalComplex α (.up ℕ)).app J.cocomplex := by
     ext i
     rfl
-  rw [U.rightDerivedPrecompIso_hom_app_eq F' n I,
+  rw [InjectiveResolution.rightDerived_app_eq (whiskerLeft U α) I n,
+    InjectiveResolution.rightDerived_app_eq α J n,
+    U.rightDerivedPrecompIso_hom_app_eq F' n I,
     U.rightDerivedPrecompIso_hom_app_eq F n I]
   simp only [rightDerivedPrecompIsoWithResolution, Iso.trans_hom, Iso.symm_hom,
-    precompHomologyIso_hom_id, Category.id_comp, Category.comp_id, Category.assoc]
-  rw [← Category.assoc,
-    I.isoRightDerivedObj_hom_naturality_functor (whiskerLeft U α) n,
-    Category.assoc, ← J.isoRightDerivedObj_inv_naturality_functor α n, hα]
+    precompHomologyIso_hom_id, Category.assoc, Iso.inv_hom_id_assoc,
+    Category.id_comp, Category.comp_id, hα]
 
 /-- The canonical source-equivalence comparison is natural in the additive
 coefficient functor as an equality of natural transformations. -/

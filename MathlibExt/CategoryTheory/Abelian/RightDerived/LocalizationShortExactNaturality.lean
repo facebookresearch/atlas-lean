@@ -94,6 +94,29 @@ def rightDerivedLocalizationCokernelMap (n : ℕ) (X : C) :
     ((NatTrans.rightDerived (whiskerRight α (L ⋙ R)) n).app X)
     (by exact localization_unit_coefficient_square adj F F' α n X)
 
+private theorem localizationKernelMap_ι (n : ℕ) (X : C) :
+    adj.rightDerivedLocalizationKernelMap F F' α n X ≫
+        kernel.ι (adj.rightDerivedLocalizationUnit F' n X) =
+      kernel.ι (adj.rightDerivedLocalizationUnit F n X) ≫
+        (NatTrans.rightDerived α n).app X := by
+  dsimp only [rightDerivedLocalizationKernelMap, kernel.map]
+  exact kernel.lift_ι (adj.rightDerivedLocalizationUnit F' n X)
+    (kernel.ι (adj.rightDerivedLocalizationUnit F n X) ≫ (NatTrans.rightDerived α n).app X)
+    (by rw [Category.assoc, ← localization_unit_coefficient_square adj F F' α n X,
+      ← Category.assoc, kernel.condition, zero_comp])
+
+private theorem localizationCokernelMap_π (n : ℕ) (X : C) :
+    cokernel.π (adj.rightDerivedLocalizationUnit F n X) ≫
+        adj.rightDerivedLocalizationCokernelMap F F' α n X =
+      (NatTrans.rightDerived (whiskerRight α (L ⋙ R)) n).app X ≫
+        cokernel.π (adj.rightDerivedLocalizationUnit F' n X) := by
+  dsimp only [rightDerivedLocalizationCokernelMap, cokernel.map]
+  exact cokernel.π_desc (adj.rightDerivedLocalizationUnit F n X)
+    ((NatTrans.rightDerived (whiskerRight α (L ⋙ R)) n).app X ≫
+      cokernel.π (adj.rightDerivedLocalizationUnit F' n X))
+    (by rw [← Category.assoc, localization_unit_coefficient_square adj F F' α n X,
+      Category.assoc, cokernel.condition, comp_zero])
+
 /-- The coefficient map on the abelian coimage of the derived localization unit. -/
 def rightDerivedLocalizationCoimageMap (n : ℕ) (X : C) :
     Abelian.coimage (adj.rightDerivedLocalizationUnit F n X) ⟶
@@ -119,10 +142,23 @@ def rightDerivedLocalizationKernelSequenceMap (n : ℕ) (X : C) :
     (adj.rightDerivedLocalizationKernelMap F F' α n X)
     ((NatTrans.rightDerived α n).app X)
     (adj.rightDerivedLocalizationCoimageMap F F' α n X)
-    (by simp [rightDerivedLocalizationKernelSequence, rightDerivedLocalizationKernelMap,
-      kernel.map])
-    (by simp [rightDerivedLocalizationKernelSequence, rightDerivedLocalizationCoimageMap,
-      cokernel.map]))
+    (by
+      change adj.rightDerivedLocalizationKernelMap F F' α n X ≫
+          kernel.ι (adj.rightDerivedLocalizationUnit F' n X) =
+        kernel.ι (adj.rightDerivedLocalizationUnit F n X) ≫
+          (NatTrans.rightDerived α n).app X
+      exact localizationKernelMap_ι adj F F' α n X)
+    (by
+      change (NatTrans.rightDerived α n).app X ≫
+          cokernel.π (kernel.ι (adj.rightDerivedLocalizationUnit F' n X)) =
+        cokernel.π (kernel.ι (adj.rightDerivedLocalizationUnit F n X)) ≫
+          adj.rightDerivedLocalizationCoimageMap F F' α n X
+      dsimp only [rightDerivedLocalizationCoimageMap, cokernel.map]
+      exact (cokernel.π_desc (kernel.ι (adj.rightDerivedLocalizationUnit F n X))
+        ((NatTrans.rightDerived α n).app X ≫
+          cokernel.π (kernel.ι (adj.rightDerivedLocalizationUnit F' n X)))
+        (by rw [← Category.assoc, ← localizationKernelMap_ι adj F F' α n X,
+          Category.assoc, cokernel.condition, comp_zero])).symm))
 
 /-- Every coefficient transformation induces a morphism of the canonical
 image/cokernel short exact sequences, with the original derived target map. -/
@@ -133,10 +169,23 @@ def rightDerivedLocalizationCokernelSequenceMap (n : ℕ) (X : C) :
     (adj.rightDerivedLocalizationImageMap F F' α n X)
     ((NatTrans.rightDerived (whiskerRight α (L ⋙ R)) n).app X)
     (adj.rightDerivedLocalizationCokernelMap F F' α n X)
-    (by simp [rightDerivedLocalizationCokernelSequence, rightDerivedLocalizationImageMap,
-      kernel.map])
-    (by simp [rightDerivedLocalizationCokernelSequence, rightDerivedLocalizationCokernelMap,
-      cokernel.map]))
+    (by
+      change adj.rightDerivedLocalizationImageMap F F' α n X ≫
+          kernel.ι (cokernel.π (adj.rightDerivedLocalizationUnit F' n X)) =
+        kernel.ι (cokernel.π (adj.rightDerivedLocalizationUnit F n X)) ≫
+          (NatTrans.rightDerived (whiskerRight α (L ⋙ R)) n).app X
+      dsimp only [rightDerivedLocalizationImageMap, kernel.map]
+      exact kernel.lift_ι (cokernel.π (adj.rightDerivedLocalizationUnit F' n X))
+        (kernel.ι (cokernel.π (adj.rightDerivedLocalizationUnit F n X)) ≫
+          (NatTrans.rightDerived (whiskerRight α (L ⋙ R)) n).app X)
+        (by rw [Category.assoc, ← localizationCokernelMap_π adj F F' α n X,
+          ← Category.assoc, kernel.condition, zero_comp]))
+    (by
+      change (NatTrans.rightDerived (whiskerRight α (L ⋙ R)) n).app X ≫
+          cokernel.π (adj.rightDerivedLocalizationUnit F' n X) =
+        cokernel.π (adj.rightDerivedLocalizationUnit F n X) ≫
+          adj.rightDerivedLocalizationCokernelMap F F' α n X
+      exact (localizationCokernelMap_π adj F F' α n X).symm))
 
 section Connecting
 
@@ -180,7 +229,8 @@ theorem rightDerivedLocalizationSequenceMaps_isIso (n : ℕ) (X : C) :
       IsIso (L.map (kernel.ι (cokernel.π (adj.rightDerivedLocalizationUnit F n X)))) := by
   letI : L.IsLeftAdjoint := adj.isLeftAdjoint
   have hm : ∀ S : ShortComplex E, S.ShortExact → (S.map L).ShortExact :=
-    ((Functor.exact_tfae L).out 4 1).mp ⟨inferInstance, inferInstance⟩
+    ((Functor.exact_tfae L).out 3 0).mp
+      (⟨inferInstance, inferInstance⟩ : PreservesFiniteLimits L ∧ PreservesFiniteColimits L)
   have hk := hm (adj.rightDerivedLocalizationKernelSequence F n X).obj
     (adj.rightDerivedLocalizationKernelSequence F n X).property
   have hc := hm (adj.rightDerivedLocalizationCokernelSequence F n X).obj

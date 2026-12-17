@@ -99,9 +99,11 @@ theorem torsion_not_flat : ¬ Module.Flat ℤ (ZMod 3) := by
 theorem torsion_scalar_three_zero : α.app torsion = 0 := by
   ext x
   change (3 : ℕ) • (x : ZMod 3) = (0 : ZMod 3)
-  rw [nsmul_eq_mul]
-  change (3 : ZMod 3) * x = 0
-  rw [show (3 : ZMod 3) = 0 by decide, zero_mul]
+  have hs : (3 : ℕ) • (x : ZMod 3) = 0 := by
+    calc
+      _ = ((3 : ℕ) : ZMod 3) * (x : ZMod 3) := _root_.nsmul_eq_mul _ _
+      _ = 0 := by rw [show ((3 : ℕ) : ZMod 3) = 0 by decide, zero_mul]
+  exact hs
 
 /-- The nonflat three-torsion input becomes a zero module after localization. -/
 theorem localized_torsion_isZero : IsZero (G.obj torsion) := by

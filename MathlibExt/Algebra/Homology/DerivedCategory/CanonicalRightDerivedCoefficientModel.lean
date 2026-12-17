@@ -59,17 +59,17 @@ def canonicalDerivedCoefficientCohomologyFactors (n : ℤ) :
 
 /-- The canonical universal unit on cohomology of the original complex. -/
 def canonicalDerivedCoefficientCohomologyUnit (K : CochainComplex C ℤ) (n : ℤ) :
-    (Fc.obj K).homology n ⟶
-      (DerivedCategory.homologyFunctor D n).obj (RF.obj (LC.obj (qC.obj K))) :=
+    ((Fc).obj K).homology n ⟶
+      (DerivedCategory.homologyFunctor D n).obj ((RF).obj ((LC).obj ((qC).obj K))) :=
   ((canonicalDerivedCoefficientCohomologyFactors F n).app K).inv ≫
-    (DerivedCategory.homologyFunctor D n).map (ηF.app (qC.obj K))
+    (DerivedCategory.homologyFunctor D n).map ((ηF).app ((qC).obj K))
 
 /-- The same supplied quasi-isomorphism to a K-injective model computes the
 full canonical unbounded derived functor in the derived coefficient category. -/
 def canonicalRightDerivedCoefficientModelCohomologyIso
     {K I : CochainComplex C ℤ} (u : K ⟶ I) [QuasiIso u] [I.IsKInjective] (n : ℤ) :
-    (Fc.obj I).homology n ≅
-      (DerivedCategory.homologyFunctor D n).obj (RF.obj (LC.obj (qC.obj K))) :=
+    ((Fc).obj I).homology n ≅
+      (DerivedCategory.homologyFunctor D n).obj ((RF).obj ((LC).obj ((qC).obj K))) :=
   ((canonicalDerivedCoefficientCohomologyFactors F n).app I).symm ≪≫
     (DerivedCategory.homologyFunctor D n).mapIso
       (rightDerivedKInjectiveModelIso (Fh ⋙ LD) LC RF ηF u)
@@ -79,15 +79,31 @@ canonical derived coefficient unit on cohomology. -/
 @[reassoc]
 theorem canonicalRightDerivedCoefficientModelCohomologyIso_unit
     {K I : CochainComplex C ℤ} (u : K ⟶ I) [QuasiIso u] [I.IsKInjective] (n : ℤ) :
-    HomologicalComplex.homologyMap (Fc.map u) n ≫
+    HomologicalComplex.homologyMap ((Fc).map u) n ≫
         (canonicalRightDerivedCoefficientModelCohomologyIso F u n).hom =
       canonicalDerivedCoefficientCohomologyUnit F K n := by
   let H := DerivedCategory.homologyFunctor D n
-  have hn := (canonicalDerivedCoefficientCohomologyFactors F n).inv.naturality u
+  let e := canonicalDerivedCoefficientCohomologyFactors F n
+  let μ := rightDerivedKInjectiveModelIso (Fh ⋙ LD) LC RF ηF u
+  have hn : HomologicalComplex.homologyMap ((Fc).map u) n ≫ e.inv.app I =
+      e.inv.app K ≫ H.map ((Fh ⋙ LD).map ((qC).map u)) := by
+    have h := e.inv.naturality u
+    change HomologicalComplex.homologyMap ((Fc).map u) n ≫ e.inv.app I =
+      e.inv.app K ≫ H.map ((Fh ⋙ LD).map ((qC).map u)) at h
+    exact h
   have hu := rightDerivedKInjectiveModelIso_unit (Fh ⋙ LD) LC RF ηF u
-  dsimp only [canonicalRightDerivedCoefficientModelCohomologyIso,
-    canonicalDerivedCoefficientCohomologyUnit, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  rw [← Category.assoc, hn, Category.assoc, ← H.map_comp, hu]
+  change HomologicalComplex.homologyMap ((Fc).map u) n ≫
+      (e.inv.app I ≫ H.map μ.hom) = e.inv.app K ≫ H.map ((ηF).app ((qC).obj K))
+  calc
+    _ = (HomologicalComplex.homologyMap ((Fc).map u) n ≫ e.inv.app I) ≫ H.map μ.hom :=
+      (Category.assoc _ _ _).symm
+    _ = (e.inv.app K ≫ H.map ((Fh ⋙ LD).map ((qC).map u))) ≫ H.map μ.hom :=
+      congrArg (fun k => k ≫ H.map μ.hom) hn
+    _ = e.inv.app K ≫ H.map ((Fh ⋙ LD).map ((qC).map u) ≫ μ.hom) :=
+      (Category.assoc _ _ _).trans
+        (congrArg (fun k => e.inv.app K ≫ k)
+          (H.map_comp ((Fh ⋙ LD).map ((qC).map u)) μ.hom).symm)
+    _ = _ := congrArg (fun k => e.inv.app K ≫ H.map k) hu
 
 /-- An commuting model-unit square gives cohomology naturality of
 the canonical derived-coefficient comparison in every integer degree. -/
@@ -96,15 +112,35 @@ theorem canonicalRightDerivedCoefficientModelCohomologyIso_naturality
     {K K' I J : CochainComplex C ℤ} (f : K ⟶ K') (t : I ⟶ J)
     (u : K ⟶ I) (v : K' ⟶ J) [QuasiIso u] [QuasiIso v]
     [I.IsKInjective] [J.IsKInjective] (h : u ≫ t = f ≫ v) (n : ℤ) :
-    HomologicalComplex.homologyMap (Fc.map t) n ≫
+    HomologicalComplex.homologyMap ((Fc).map t) n ≫
         (canonicalRightDerivedCoefficientModelCohomologyIso F v n).hom =
       (canonicalRightDerivedCoefficientModelCohomologyIso F u n).hom ≫
-        (DerivedCategory.homologyFunctor D n).map (RF.map (LC.map (qC.map f))) := by
+        (DerivedCategory.homologyFunctor D n).map ((RF).map ((LC).map ((qC).map f))) := by
   let H := DerivedCategory.homologyFunctor D n
-  have hn := (canonicalDerivedCoefficientCohomologyFactors F n).inv.naturality t
+  let e := canonicalDerivedCoefficientCohomologyFactors F n
+  let μ := rightDerivedKInjectiveModelIso (Fh ⋙ LD) LC RF ηF u
+  let ν := rightDerivedKInjectiveModelIso (Fh ⋙ LD) LC RF ηF v
+  have hn : HomologicalComplex.homologyMap ((Fc).map t) n ≫ e.inv.app J =
+      e.inv.app I ≫ H.map ((Fh ⋙ LD).map ((qC).map t)) := by
+    have h := e.inv.naturality t
+    change HomologicalComplex.homologyMap ((Fc).map t) n ≫ e.inv.app J =
+      e.inv.app I ≫ H.map ((Fh ⋙ LD).map ((qC).map t)) at h
+    exact h
   have hm := rightDerivedKInjectiveModelIso_naturality (Fh ⋙ LD) LC RF ηF f t u v h
-  dsimp only [canonicalRightDerivedCoefficientModelCohomologyIso,
-    Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom]
-  rw [← Category.assoc, hn, Category.assoc, ← H.map_comp, hm, H.map_comp]
+  change HomologicalComplex.homologyMap ((Fc).map t) n ≫
+      (e.inv.app J ≫ H.map ν.hom) =
+    (e.inv.app I ≫ H.map μ.hom) ≫ H.map ((RF).map ((LC).map ((qC).map f)))
+  calc
+    _ = (HomologicalComplex.homologyMap ((Fc).map t) n ≫ e.inv.app J) ≫ H.map ν.hom :=
+      (Category.assoc _ _ _).symm
+    _ = (e.inv.app I ≫ H.map ((Fh ⋙ LD).map ((qC).map t))) ≫ H.map ν.hom :=
+      congrArg (fun k => k ≫ H.map ν.hom) hn
+    _ = e.inv.app I ≫ H.map ((Fh ⋙ LD).map ((qC).map t) ≫ ν.hom) :=
+      (Category.assoc _ _ _).trans
+        (congrArg (fun k => e.inv.app I ≫ k)
+          (H.map_comp ((Fh ⋙ LD).map ((qC).map t)) ν.hom).symm)
+    _ = e.inv.app I ≫ H.map (μ.hom ≫ (RF).map ((LC).map ((qC).map f))) :=
+      congrArg (fun k => e.inv.app I ≫ H.map k) hm
+    _ = _ := by simp only [Functor.map_comp, Category.assoc]
 
 end CategoryTheory.Functor
