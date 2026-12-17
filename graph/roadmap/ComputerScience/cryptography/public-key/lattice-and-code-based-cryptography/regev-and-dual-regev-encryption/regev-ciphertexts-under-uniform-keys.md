@@ -14,11 +14,14 @@ The map $x \mapsto x^{\mathsf T}A$ is a universal hash family keyed by $A$; by t
 
 ## Depends on
 
-- [Regev's public-key encryption from learning with errors](../../hardness-assumptions/regev-s-public-key-encryption-from-learning.md)
-- [The CPA experiment](../../../symmetric-key/pseudorandom-functions/cpa-game.md)
+- [Regev’s subset-sum encryption scheme](../../hardness-assumptions/regev-bit-encryption/scheme.md)
+- [Decision learning-with-errors assumption](../../hardness-assumptions/learning-with-errors.md)
+- [Multi-challenge left-or-right CPA experiment](../../../symmetric-key/symmetric-encryption-security-notions/lr-cpa-exp.md): one hidden bit is shared across all $Q$ adaptive queries; here the adversary also receives the public matrix $A$.
+- [CPA security of public-key encryption families](../../../security-games/asymptotic-security/pub-cpasecure.md)
 
 ## Proof depends on
 
+- [Collision probability of binary subset-sum hashing](../../hardness-assumptions/regev-bit-encryption/subset-sum-collisions.md)
 - [Leftover hash lemma](../../../randomness-extraction/leftover-hash-lemma.md)
 - [Hybrid argument](../../../security-games/games-and-advantages/advantage-le-sum.md)
 
