@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.Digraph.Basic
+public import Mathlib.GroupTheory.Perm.List
 import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Set.Finite.List
 import Mathlib.Order.Extension.Linear
@@ -25,6 +26,8 @@ roots, leaves and parents, rooted trees, and directed paths.
 
 * `Digraph.isAcyclic_iff_wellFounded`: on a finite vertex type, acyclicity is
   well-foundedness of adjacency.
+* `Digraph.exists_cycle_of_not_isAcyclic`: a digraph that is not acyclic has a directed cycle,
+  a nonempty list of distinct vertices closed up by `List.formPerm`.
 * `Digraph.IsAcyclic.exists_isTopologicalOrder`: every finite DAG admits a topological
   order.
 * `Digraph.isAcyclic_iff_exists_isTopologicalOrder`: a digraph is acyclic iff it has a
@@ -141,6 +144,71 @@ theorem isAcyclic_iff_wellFounded [Finite V] : G.IsAcyclic ↔ WellFounded G.Adj
   · intro hwf v hv
     exact hwf.transGen.induction (C := fun y => ¬ Relation.TransGen G.Adj y y) v
       (fun y ih hy => ih y hy hy) hv
+
+-- A closed walk, given as a nonempty list `p` such that `p ++ [p.head]` is a walk, contains a
+-- directed cycle: by induction on its length, cutting it at a repeated vertex.
+private theorem exists_cycle_of_closed_walk [DecidableEq V] (n : ℕ) :
+    ∀ (p : List V) (hp : p ≠ []), p.length = n → (p ++ [p.head hp]).IsChain G.Adj →
+      ∃ c : List V, c ≠ [] ∧ c.Nodup ∧ ∀ v ∈ c, G.Adj v (c.formPerm v) := by
+  induction n using Nat.strong_induction_on with
+  | _ n ih =>
+  intro p hp hn hc
+  by_cases hnd : p.Nodup
+  · refine ⟨p, hp, hnd, fun v hv => ?_⟩
+    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hv
+    rw [List.formPerm_apply_getElem _ hnd i hi]
+    have he := hc.getElem i (by simp; omega)
+    rw [List.getElem_append_left hi] at he
+    rcases Nat.lt_or_ge (i + 1) p.length with h1 | h1
+    · rw [List.getElem_append_left h1] at he
+      simpa only [Nat.mod_eq_of_lt h1] using he
+    · have h2 : i + 1 = p.length := by omega
+      rw [List.getElem_append_right (by omega)] at he
+      simp only [h2, Nat.sub_self, List.getElem_singleton, List.head_eq_getElem] at he
+      simpa only [h2, Nat.mod_self] using he
+  · rw [List.Nodup, List.pairwise_iff_getElem] at hnd
+    push Not at hnd
+    obtain ⟨i, j, hi, hj, hij, heq⟩ := hnd
+    -- The closed walk `p[i] → ⋯ → p[j - 1] → p[j] = p[i]`.
+    set q := (p.drop i).take (j - i) with hq
+    have hqlen : q.length = j - i := by simp [hq]; omega
+    have hqne : q ≠ [] := by
+      intro h
+      rw [h] at hqlen
+      simp at hqlen
+      omega
+    have hqhead : q.head hqne = p[i] := by
+      rw [List.head_eq_getElem]
+      simp [hq]
+    have hqc : (q ++ [q.head hqne]).IsChain G.Adj := by
+      have h1 : q ++ [q.head hqne] = (p.drop i).take (j - i + 1) := by
+        rw [List.take_add_one, hqhead, heq]
+        congr
+        simp [List.getElem?_drop, show i + (j - i) = j by omega, hj]
+      rw [h1]
+      exact ((hc.left_of_append).drop i).take _
+    exact ih _ (by omega) q hqne rfl hqc
+
+/-- **A directed cycle from a closed walk.** A digraph that is not acyclic, that is, in which some
+vertex reaches itself by a directed walk of positive length, has a directed cycle: distinct
+vertices $v_1, \dots, v_k$, with $k \ge 1$, and an edge from each $v_l$ to $v_{l+1}$ for $l < k$
+and from $v_k$ to $v_1$, a loop when $k = 1$.
+
+Source: derived here. -/
+theorem exists_cycle_of_not_isAcyclic [DecidableEq V] (h : ¬ G.IsAcyclic) :
+    ∃ c : List V, c ≠ [] ∧ c.Nodup ∧ ∀ v ∈ c, G.Adj v (c.formPerm v) := by
+  simp only [IsAcyclic, not_forall, not_not] at h
+  obtain ⟨a, ha⟩ := h
+  obtain ⟨b, hab, hba⟩ := Relation.TransGen.head'_iff.1 ha
+  obtain ⟨l, hl, hlast⟩ := List.exists_isChain_cons_of_relationReflTransGen hba
+  refine G.exists_cycle_of_closed_walk _ (a :: (b :: l).dropLast) (List.cons_ne_nil _ _) rfl ?_
+  have h1 : a :: (b :: l).dropLast ++ [(a :: (b :: l).dropLast).head (List.cons_ne_nil _ _)] =
+      a :: b :: l := by
+    rw [List.head_cons, List.cons_append]
+    congr 1
+    conv_rhs => rw [← List.dropLast_append_getLast (List.cons_ne_nil b l), hlast]
+  rw [h1]
+  exact List.IsChain.cons_cons hab hl
 
 /-- A digraph with a topological order is acyclic. -/
 theorem IsTopologicalOrder.isAcyclic [Fintype V] {σ : V ≃ Fin (Fintype.card V)}

@@ -223,6 +223,12 @@ private lemma overlap_flip (B : Finset ℤ) (d : ℤ) :
     exact mem_filter.mpr ⟨hx', by simpa⟩
   · exact (add_left_injective d).injOn
 
+/-- If `y - c ∈ S` for every `y ∈ Y`, then exactly `Y.card` elements `t ∈ S` have `t + c ∈ Y`. -/
+private lemma card_filter_add_mem (S Y : Finset ℤ) (c : ℤ) (h : ∀ y ∈ Y, y - c ∈ S) :
+    (S.filter fun t => t + c ∈ Y).card = Y.card := by
+  refine Finset.card_bijective (· + c) ⟨add_left_injective c, add_right_surjective c⟩ fun t => ?_
+  exact mem_filter.trans ⟨And.right, fun ht => ⟨by simpa using h (t + c) ht, ht⟩⟩
+
 private lemma sum_overlap {X B : Finset ℤ} (hBX : B ⊆ X) :
     ∑ d ∈ X - X, (overlap B d).card = B.card ^ 2 := by
   unfold overlap
@@ -231,11 +237,8 @@ private lemma sum_overlap {X B : Finset ℤ} (hBX : B ⊆ X) :
     _ = ∑ _ ∈ B, B.card := by
       apply sum_congr rfl
       intro x hx
-      apply card_bij' (fun d _ => x + d) (fun y _ => y - x)
-      · exact fun _ hd => (mem_filter.mp hd).2
-      · exact fun y hy => mem_filter.mpr ⟨sub_mem_sub (hBX hy) (hBX hx), by simpa⟩
-      · simp
-      · simp
+      simp_rw [add_comm x]
+      exact card_filter_add_mem (X - X) B x fun y hy => sub_mem_sub (hBX hy) (hBX hx)
     _ = _ := by simp [sq]
 
 -- Inside a set of small difference set, a relatively large subset overlaps one of
@@ -351,12 +354,8 @@ private lemma dense_translate {m : ℕ} (X : Finset ℤ) (w : (Fin m → Fin 4) 
   have hT : T.Nonempty := by
     obtain ⟨x, hx⟩ := hX
     exact ⟨_, sub_mem_sub hx (hw (fun _ => 0))⟩
-  have hcount (u : Fin m → Fin 4) : (T.filter fun t => t + w u ∈ X).card = X.card := by
-    apply card_bij' (fun t _ => t + w u) (fun x _ => x - w u)
-    · exact fun _ ht => (mem_filter.mp ht).2
-    · exact fun x hx => mem_filter.mpr ⟨sub_mem_sub hx (hw u), by simpa⟩
-    · simp
-    · simp
+  have hcount (u : Fin m → Fin 4) : (T.filter fun t => t + w u ∈ X).card = X.card :=
+    card_filter_add_mem T X (w u) fun x hx => sub_mem_sub hx (hw u)
   have hsum : ∑ _ ∈ T, 4 ^ m ≤ ∑ t ∈ T, K * (univ.filter fun u => t + w u ∈ X).card := by
     rw [← mul_sum, swap_counts T univ (fun t u => t + w u ∈ X)]
     simp_rw [hcount]

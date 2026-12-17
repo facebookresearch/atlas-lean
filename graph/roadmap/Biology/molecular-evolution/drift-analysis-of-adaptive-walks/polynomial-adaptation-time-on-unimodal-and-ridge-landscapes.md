@@ -3,17 +3,17 @@
 **Model.** A population of size $N$ in the weak-mutation regime has genotype $x \in \{0,1\}^n$; each trial mutates a uniformly random site and the mutant fixes with probability $p_{\mathrm{fix}}(\Delta f) = (1 - e^{-2\beta\Delta f})/(1 - e^{-2N\beta\Delta f})$. A fitness function is unimodal if every non-peak genotype has a one-mutation neighbour of strictly higher fitness; let $\delta$ and $d$ be the smallest and the largest fitness difference between any two genotypes (increases or decreases alike). The ridge landscape $f_{\mathrm{ridge}}(x) = \sum_{i=1}^n\prod_{j\le i} x_j$ counts leading ones: only flipping the first zero improves fitness, all mutations behind it are neutral, and flipping one of the leading ones is deleterious.
 
 **Theorem.**
-1. (Unimodal class.) For $N \ge 3$ and $\beta \ge 1/2$, the drift in fitness satisfies
+1. (Unimodal class.) For $N \ge 3$ and $\beta \ge 1/2$, the drift in fitness at every genotype $x$ other than the peak (the source's Appendix F, proof of Theorem 12) satisfies
 
 $$\Delta(x) \ge \delta\,p_{\mathrm{fix}}(\delta)\Big[\frac1n - \Big(1 + \frac1\delta\Big)e^{-2(N-1)\beta\delta}\Big],$$
 
-so if $2(N-1)\beta\delta \ge \ln[(1 + 1/\delta)\,cn]$ for a constant $c > 1$, then $\Delta \ge \gamma\,\delta\,p_{\mathrm{fix}}(\delta)/n$ for a constant $\gamma > 0$ and the expected time to the peak is
+so if $2(N-1)\beta\delta \ge \ln[(1 + 1/\delta)\,cn]$ for a constant $c > 1$, then $\Delta(x) \ge \gamma\,\delta\,p_{\mathrm{fix}}(\delta)/n$ at every such $x$ for a constant $\gamma > 0$ and the expected time to the peak is
 
 $$O\Big(\frac{n}{p_{\mathrm{fix}}(\delta)}\cdot\frac{d}{\delta}\Big).$$
 
-2. (Ridge.) On $f_{\mathrm{ridge}}$ with $N \ge 3$ and $\beta \ge 1/2$,
+2. (Ridge.) On $f_{\mathrm{ridge}}$ with $N \ge 3$ and $\beta \ge 1/2$, the drift at every genotype $x$ other than the peak, that is with fewer than $n$ leading ones (the source's Appendix F, proof of Theorem 13), satisfies
 
-$$\Delta \ge \frac1n\,p_{\mathrm{fix}}(1)\big[1 - 3e^{-2(N-1)\beta}\big] \ge \big(1 - 3e^{-2}\big)\frac{p_{\mathrm{fix}}(1)}{n},$$
+$$\Delta(x) \ge \frac1n\,p_{\mathrm{fix}}(1)\big[1 - 3e^{-2(N-1)\beta}\big] \ge \big(1 - 3e^{-2}\big)\frac{p_{\mathrm{fix}}(1)}{n},$$
 
 since $2(N-1)\beta \ge 2$, with $1 - 3e^{-2} \approx 0.59 > 0$; the expected time to reach the peak is therefore $O\big(n^2/p_{\mathrm{fix}}(1)\big)$, for every selection strength above this constant, independent of $n$.
 

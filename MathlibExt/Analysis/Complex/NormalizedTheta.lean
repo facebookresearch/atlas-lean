@@ -112,11 +112,15 @@ theorem isUnit_det_im {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfS
     IsUnit (τ.map im).det :=
   isUnit_iff_ne_zero.mpr hτ.2.det_pos.ne'
 
+/-- For `τ ∈ 𝔖_g`, `Im z = y p`, with `y = Im τ` and `p = Siegel.coordP τ z`. -/
+private theorem im_comp_eq_mulVec_coordP {τ : Matrix (Fin g) (Fin g) ℂ}
+    (hτ : τ ∈ upperHalfSpace g) (z : Fin g → ℂ) : im ∘ z = (τ.map im) *ᵥ coordP τ z := by
+  rw [coordP, mulVec_mulVec, mul_nonsing_inv _ (isUnit_det_im hτ), one_mulVec]
+
 /-- **Existence of the real coordinates**: for `τ ∈ 𝔖_g` and `z ∈ ℂ^g`, `z = τ p + q` with
 `p = Siegel.coordP τ z` and `q = Siegel.coordQ τ z`. -/
 theorem mulVec_coordP_add_coordQ {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHalfSpace g)
     (z : Fin g → ℂ) : τ *ᵥ (ofReal ∘ coordP τ z) + ofReal ∘ coordQ τ z = z := by
-  have hy := mul_nonsing_inv _ (isUnit_det_im hτ)
   ext i
   apply Complex.ext
   · have := congrFun (re_comp_mulVec_ofReal τ (coordP τ z)) i
@@ -125,7 +129,7 @@ theorem mulVec_coordP_add_coordQ {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈
   · have := congrFun (im_comp_mulVec_ofReal τ (coordP τ z)) i
     simp only [Function.comp_apply] at this
     simp only [Pi.add_apply, add_im, Function.comp_apply, ofReal_im, add_zero]
-    rw [this, coordP, mulVec_mulVec, hy, one_mulVec]
+    rw [this, ← im_comp_eq_mulVec_coordP hτ z]
     rfl
 
 /-- **Uniqueness of the real coordinates**: for `τ ∈ 𝔖_g`, if `z = τ p + q` with
@@ -150,8 +154,8 @@ theorem eq_coordP_coordQ {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upperHa
   rw [coordQ, hre, ← hp]
   abel
 
-/-- **The decomposition `z = τ p + q`**: for `τ ∈ 𝔖_g`, every `z ∈ ℂ^g` is `τ p + q` for exactly
-one pair `(p, q)` of real vectors.
+/-- **The decomposition $z = \tau p + q$**: for $\tau \in \mathfrak S_g$, every $z \in \mathbb C^g$
+is $\tau p + q$ for exactly one pair $(p, q)$ of real vectors.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, §8, p. 395. -/
@@ -211,10 +215,8 @@ theorem normalizedThetaTerm_eq (τ : Matrix (Fin g) (Fin g) ℂ) (hτ : τ.IsSym
   set b : Fin g → ℂ := ofReal ∘ p
   have hab : (ofReal ∘ fun i ↦ (n i : ℝ) + p i) = a + b := by
     ext i; simp [a, b]
-  have hsym : b ⬝ᵥ τ *ᵥ a = a ⬝ᵥ τ *ᵥ b := by
-    rw [dotProduct_mulVec, ← mulVec_transpose, hτ.eq, dotProduct_comm]
   simp only [hab, mulVec_add, dotProduct_add, add_dotProduct]
-  rw [hsym]
+  rw [hτ.dotProduct_mulVec_comm (x := b) (y := a)]
   ring
 
 /-- **The normalized theta function through the Riemann theta function**: for `τ ∈ 𝔖_g`,
@@ -265,8 +267,8 @@ theorem continuous_normalizedTheta {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ �
     (differentiable_riemannTheta hτ).continuous
   exact hp.dotProduct (continuous_const.matrix_mulVec hp)
 
-/-- **The normalized theta function is continuous in `(p, q)`**: for `τ ∈ 𝔖_g`, the map
-`(p, q) ↦ F_τ(τ p + q)` on `ℝ^g × ℝ^g` is continuous. -/
+/-- **The normalized theta function is continuous in $(p, q)$**: for $\tau \in \mathfrak S_g$, the
+map $(p, q) \mapsto F_\tau(\tau p + q)$ on $\mathbb R^g \times \mathbb R^g$ is continuous. -/
 theorem continuous_normalizedTheta_mulVec_add {τ : Matrix (Fin g) (Fin g) ℂ}
     (hτ : τ ∈ upperHalfSpace g) :
     Continuous fun pq : (Fin g → ℝ) × (Fin g → ℝ) ↦
@@ -301,8 +303,8 @@ theorem normalizedThetaTerm_add_intCast (τ : Matrix (Fin g) (Fin g) ℂ) (p q :
   rw [h1, h2, Complex.exp_eq_exp_iff_exists_int]
   exact ⟨∑ i, (k i - m i) * n i, by ring⟩
 
-/-- **Translating the normalized theta function in `(p, q)`**: for `m, n ∈ ℤ^g`, the series of
-`F_τ` at `(p + m, q + n)` is `exp(-2iπ ᵗm q)` times the series at `(p, q)`. -/
+/-- **Translating the normalized theta function in $(p, q)$**: for $m, n \in \mathbb Z^g$, the
+series of $F_\tau$ at $(p + m, q + n)$ is $\exp(-2i\pi {}^t m q)$ times the series at $(p, q)$. -/
 theorem tsum_normalizedThetaTerm_add_intCast (τ : Matrix (Fin g) (Fin g) ℂ) (p q : Fin g → ℝ)
     (m n : Fin g → ℤ) :
     ∑' k, normalizedThetaTerm τ (p + fun i ↦ (m i : ℝ)) (q + fun i ↦ (n i : ℝ)) k =
@@ -351,7 +353,8 @@ theorem normalizedTheta_add_lattice {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ 
   rw [normalizedTheta, normalizedTheta, ← hp, ← hq, tsum_normalizedThetaTerm_add_intCast]
   exact (mul_assoc _ _ _).symm
 
-/-- **`|F_τ|` is invariant under the period lattice** `ℤ^g + τ ℤ^g`, for `τ ∈ 𝔖_g`. -/
+/-- **$|F_\tau|$ is invariant under the period lattice** $\mathbb Z^g + \tau \mathbb Z^g$, for
+$\tau \in \mathfrak S_g$. -/
 theorem norm_normalizedTheta_add_lattice {τ : Matrix (Fin g) (Fin g) ℂ}
     (hτ : τ ∈ upperHalfSpace g) (z : Fin g → ℂ) (m n : Fin g → ℤ) :
     ‖normalizedTheta τ (z + (τ *ᵥ (fun i ↦ (m i : ℂ)) + fun i ↦ (n i : ℂ)))‖ =
@@ -384,9 +387,10 @@ Comment. Math. Helv. 89 (2014), 343–403, §8, p. 396. -/
 noncomputable def appellHumbertChar (m n : Fin g → ℤ) : ℂ :=
   (-1) ^ (m ⬝ᵥ n)
 
-/-- **The theta function `ϑ_τ`** `ϑ_τ(z) = F_τ(z) exp(π/2 ᵗz y⁻¹ z - iπ ᵗp τ p)`, with
-`y = Im τ` and `p = Siegel.coordP τ z`; for `τ ∈ 𝔖_g`, `z = τ p + q` with `q = Siegel.coordQ τ z`.
-The formula is defined for every matrix `τ`.
+/-- **The theta function $\vartheta_\tau$**
+$\vartheta_\tau(z) = F_\tau(z) \exp(\pi/2 {}^t z y^{-1} z - i\pi {}^t p \tau p)$, with
+$y = \operatorname{Im} \tau$ and `p = Siegel.coordP τ z`; for $\tau \in \mathfrak S_g$,
+$z = \tau p + q$ with `q = Siegel.coordQ τ z`. The formula is defined for every matrix $\tau$.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, Lemme 8.2 (2), p. 396. -/
@@ -414,10 +418,8 @@ theorem appellHumbertForm_eq {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upp
     apply Complex.ext <;> simp
     ring
   have him : ofReal ∘ (im ∘ w) = ((τ.map im).map ofReal) *ᵥ (ofReal ∘ coordP τ w) := by
-    have h : im ∘ w = (τ.map im) *ᵥ coordP τ w := by
-      rw [coordP, mulVec_mulVec, mul_nonsing_inv _ (isUnit_det_im hτ), one_mulVec]
     ext i
-    rw [h]
+    rw [im_comp_eq_mulVec_coordP hτ w]
     exact RingHom.map_mulVec ofRealHom _ _ i
   have hmul : ((τ.map im).map ofReal)ᵀ * (τ.map im)⁻¹.map ofReal = 1 := by
     rw [((hτ.1.map im).map ofReal).eq]
@@ -431,8 +433,7 @@ theorem appellHumbertForm_eq {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ upp
 `H(z, w) = ᵗz̄ y⁻¹ w = ᵗw y⁻¹ z̄ = Siegel.riemannForm τ w z`, as `y⁻¹` is symmetric. -/
 theorem appellHumbertForm_eq_riemannForm {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ.IsSymm)
     (z w : Fin g → ℂ) : appellHumbertForm τ z w = riemannForm τ w z := by
-  rw [appellHumbertForm, riemannForm, dotProduct_mulVec, ← mulVec_transpose,
-    ((hτ.map im).inv.map ofReal).eq, dotProduct_comm]
+  rw [appellHumbertForm, riemannForm, ((hτ.map im).inv.map ofReal).dotProduct_mulVec_comm]
 
 /-- `H(z, z)` is real, for `τ ∈ 𝔖_g`: it is `Siegel.riemannForm τ z z`, which is its own conjugate
 (`Siegel.riemannForm_swap`). -/
@@ -456,8 +457,9 @@ theorem exponent_appellHumbertTheta_eq {τ : Matrix (Fin g) (Fin g) ℂ}
   rw [appellHumbertForm_eq hτ, dotProduct_eq_coord hτ (ofReal ∘ coordP τ z) z]
   ring
 
-/-- **The absolute value of `ϑ_τ`**: for `τ ∈ 𝔖_g` and `z ∈ ℂ^g`,
-`|ϑ_τ(z)| = |F_τ(z)| exp(π/2 H(z, z))` (`H(z, z)` is real, `Siegel.im_appellHumbertForm_self`).
+/-- **The absolute value of $\vartheta_\tau$**: for $\tau \in \mathfrak S_g$ and
+$z \in \mathbb C^g$, $|\vartheta_\tau(z)| = |F_\tau(z)| \exp(\pi/2 H(z, z))$ ($H(z, z)$ is real,
+`Siegel.im_appellHumbertForm_self`).
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, Lemme 8.2 (3) and its proof, pp. 396–397. -/
@@ -473,8 +475,8 @@ theorem norm_appellHumbertTheta {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ 
   congr 2
   simp [mul_re]
 
-/-- **`ϑ_τ` through the Riemann theta function**: for `τ ∈ 𝔖_g`,
-`ϑ_τ(z) = det(2y)^{1/4} exp(π/2 ᵗz y⁻¹ z) θ(τ, z)`.
+/-- **$\vartheta_\tau$ through the Riemann theta function**: for $\tau \in \mathfrak S_g$,
+$\vartheta_\tau(z) = \det(2y)^{1/4} \exp(\pi/2 {}^t z y^{-1} z) \theta(\tau, z)$.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, proof of Lemme 8.2, p. 397. -/
@@ -486,7 +488,7 @@ theorem appellHumbertTheta_eq {τ : Matrix (Fin g) (Fin g) ℂ} (hτ : τ ∈ up
     show ∀ a b c d : ℂ, a * b * c * d = a * (b * d) * c from fun _ _ _ _ ↦ by ring,
     ← Complex.exp_add, add_sub_cancel]
 
-/-- **`ϑ_τ` is holomorphic** on `ℂ^g`, for `τ ∈ 𝔖_g`.
+/-- **$\vartheta_\tau$ is holomorphic** on $\mathbb C^g$, for $\tau \in \mathfrak S_g$.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, proof of Lemme 8.2, p. 397. -/
@@ -509,10 +511,11 @@ theorem appellHumbertChar_eq_exp (m n : Fin g → ℤ) :
   push_cast [dotProduct]
   ring
 
-/-- **The functional equation of `ϑ_τ`**: for `τ ∈ 𝔖_g`, `z ∈ ℂ^g` and `ω = τ m + n` with
-`m, n ∈ ℤ^g`, `ϑ_τ(z + ω) = ϑ_τ(z) χ(ω) exp(π H(ω, z) + π/2 H(ω, ω))`. This proves the
-transformation law for the Appell–Humbert data `(H, χ)`; holomorphy is proved separately in
-`Siegel.differentiable_appellHumbertTheta`.
+/-- **The functional equation of $\vartheta_\tau$**: for $\tau \in \mathfrak S_g$,
+$z \in \mathbb C^g$ and $\omega = \tau m + n$ with $m, n \in \mathbb Z^g$, $\vartheta_\tau(z +
+\omega) = \vartheta_\tau(z) \chi(\omega) \exp(\pi H(\omega, z) + \pi/2 H(\omega, \omega))$. This
+proves the transformation law for the Appell–Humbert data $(H, \chi)$; holomorphy is proved
+separately in `Siegel.differentiable_appellHumbertTheta`.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, Lemme 8.2 (2) and its proof, pp. 396–397. -/
@@ -542,17 +545,13 @@ theorem appellHumbertTheta_add_lattice {τ : Matrix (Fin g) (Fin g) ℂ}
   set M : Fin g → ℂ := fun i ↦ (m i : ℂ) with hM
   set N : Fin g → ℂ := fun i ↦ (n i : ℂ) with hN
   set ω := τ *ᵥ M + N with hω
-  have hsymY : ∀ u v : Fin g → ℂ, u ⬝ᵥ Y *ᵥ v = v ⬝ᵥ Y *ᵥ u := fun u v ↦ by
-    rw [dotProduct_mulVec, ← mulVec_transpose, ((hτ.1.map im).inv.map ofReal).eq,
-      dotProduct_comm]
-  have hsymτ : ∀ u v : Fin g → ℂ, u ⬝ᵥ τ *ᵥ v = v ⬝ᵥ τ *ᵥ u := fun u v ↦ by
-    rw [dotProduct_mulVec, ← mulVec_transpose, hτ.1.eq, dotProduct_comm]
   have hMω : M ⬝ᵥ ω = M ⬝ᵥ τ *ᵥ M + M ⬝ᵥ N := by
     rw [hω, dotProduct_add]
   have hMz := dotProduct_eq_coord hτ M z
   rw [← hP] at hMz
   simp only [add_dotProduct, dotProduct_add, mulVec_add]
-  rw [hsymY z ω, hsymτ P M, hMz, hMω]
+  rw [((hτ.1.map im).inv.map ofReal).dotProduct_mulVec_comm (x := z) (y := ω),
+    hτ.1.dotProduct_mulVec_comm (x := P) (y := M), hMz, hMω]
   ring
 
 /-! ### The `L²` normalization -/
@@ -695,9 +694,10 @@ theorem norm_sq_normalizedThetaTerm (τ : Matrix (Fin g) (Fin g) ℂ) (p q : Fin
   rw [norm_normalizedThetaTerm, sq, ← Real.exp_add]
   ring_nf
 
-/-- **Integrating `|F_τ|²` in `q`**: for `τ ∈ 𝔖_g` and `p ∈ ℝ^g`,
-`∫_{[0, 1)^g} |F_τ(τ p + q)|² dq = det(2y)^{1/2} ∑_{n ∈ ℤ^g} exp(-2π ᵗ(p + n) y (p + n))`, with
-`y = Im τ`, by orthogonality of the characters `q ↦ exp(2iπ ᵗk q)` on `[0, 1)^g`.
+/-- **Integrating $|F_\tau|^2$ in $q$**: for $\tau \in \mathfrak S_g$ and $p \in \mathbb R^g$,
+$\int_{[0, 1)^g} |F_\tau(\tau p + q)|^2 \,dq = \det(2y)^{1/2} \sum_{n \in \mathbb Z^g} \exp(-2\pi
+{}^t (p + n) y (p + n))$, with $y = \operatorname{Im} \tau$, by orthogonality of the characters
+$q \mapsto \exp(2i\pi {}^t k q)$ on $[0, 1)^g$.
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
 Comment. Math. Helv. 89 (2014), 343–403, proof of Lemme 8.2 (1), p. 396. -/
@@ -795,11 +795,12 @@ theorem integral_pi_Ico_norm_sq_normalizedTheta {τ : Matrix (Fin g) (Fin g) ℂ
   push_cast
   rfl
 
-/-- **The `L²` normalization of `F_τ`**: for `τ ∈ 𝔖_g`,
-`∫_{[0, 1)^g × [0, 1)^g} |F_τ(τ p + q)|² dp dq = 1`, the cube `[0, 1)^g` standing for the torus
-`ℝ^g / ℤ^g`. The proof integrates in `q` (`Siegel.integral_pi_Ico_norm_sq_normalizedTheta`),
-unfolds the sum over `ℤ^g` into an integral over `ℝ^g`, and uses
-`∫_{ℝ^g} exp(-2π ᵗp y p) dp = det(2y)^{-1/2}`
+/-- **The $L^2$ normalization of $F_\tau$**: for $\tau \in \mathfrak S_g$,
+$\int_{[0,1)^g \times [0,1)^g} |F_\tau(\tau p + q)|^2 \, dp \, dq = 1$, the cube $[0,1)^g$ standing
+for the torus $\mathbb R^g / \mathbb Z^g$. The proof integrates in $q$
+(`Siegel.integral_pi_Ico_norm_sq_normalizedTheta`), unfolds the sum over $\mathbb Z^g$ into an
+integral over $\mathbb R^g$, and uses
+$\int_{\mathbb R^g} \exp(-2\pi \, {}^t p \, y \, p) \, dp = \det(2y)^{-1/2}$
 (`Matrix.PosDef.integral_exp_neg_two_pi_dotProduct_mulVec`).
 
 Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
@@ -848,11 +849,6 @@ theorem integral_norm_sq_normalizedTheta {τ : Matrix (Fin g) (Fin g) ℂ}
   exact mul_inv_cancel₀ (Real.rpow_pos_of_pos hdet _).ne'
 
 /-! ### The norm of the theta function and its `L²` normalization -/
-
-/-- For `τ ∈ 𝔖_g`, `Im z = y p`, with `y = Im τ` and `p = Siegel.coordP τ z`. -/
-private theorem im_comp_eq_mulVec_coordP {τ : Matrix (Fin g) (Fin g) ℂ}
-    (hτ : τ ∈ upperHalfSpace g) (z : Fin g → ℂ) : im ∘ z = (τ.map im) *ᵥ coordP τ z := by
-  rw [coordP, mulVec_mulVec, mul_nonsing_inv _ (isUnit_det_im hτ), one_mulVec]
 
 /-- **The norm of the theta function through the normalized theta function**: for `τ ∈ 𝔖_g` and
 `z ∈ ℂ^g`, `‖θ‖(τ, z) = 2^{-g/4} |F_τ(z)|`. With `y = Im τ` and `z = τ p + q`, `Im z = y p`, so
@@ -909,18 +905,20 @@ theorem thetaNorm_sq_eq_two_rpow_mul_norm_sq_normalizedTheta {τ : Matrix (Fin g
   push_cast
   ring
 
-/-- **The `L²` normalization of the norm of the theta function**: for `τ ∈ 𝔖_g`,
-`∫_{[0, 1)^g × [0, 1)^g} ‖θ‖(τ, τ p + q)² dp dq = 2^{-g/2}`, the cube `[0, 1)^g × [0, 1)^g`
-standing for the torus `ℂ^g / (ℤ^g + τ ℤ^g)` with its Haar measure of total mass `1`, through
-`(p, q) ↦ τ p + q`. This is the analytic content of the normalization in F. Pazuki's Lemma 5.4:
-the `L²` metric of §3 uses the normalized Haar measure on `A_σ(ℂ) ≅ ℂ^g / (ℤ^g + τ ℤ^g)`, and the
-function `z ↦ 2^{g/4} ‖θ‖(τ, z) = |F_τ(z)|` has `L²` norm `1`
+/-- **The $L^2$ normalization of the norm of the theta function**: for $\tau \in \mathfrak S_g$,
+$\int_{[0,1)^g \times [0,1)^g} \lVert\theta\rVert(\tau, \tau p + q)^2 \, dp \, dq = 2^{-g/2}$, the
+cube $[0,1)^g \times [0,1)^g$ standing for the torus
+$\mathbb C^g / (\mathbb Z^g + \tau \mathbb Z^g)$ with its Haar measure of total mass $1$, through
+$(p, q) \mapsto \tau p + q$. This is the analytic content of the normalization in F. Pazuki's
+Lemma 5.4: the $L^2$ metric of §3 uses the normalized Haar measure on
+$A_\sigma(\mathbb C) \cong \mathbb C^g / (\mathbb Z^g + \tau \mathbb Z^g)$, and the function
+$z \mapsto 2^{g/4} \lVert\theta\rVert(\tau, z) = |F_\tau(z)|$ has $L^2$ norm $1$
 (`Siegel.thetaNorm_sq_eq_two_rpow_mul_norm_sq_normalizedTheta` and
 `Siegel.integral_norm_sq_normalizedTheta`).
 
-Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012),
-19–49, read in arXiv:0907.1458v2, §2.1, p. 5 (the norm `‖θ‖`), §3, p. 11 (the `L²` metric for
-the normalized Haar measure) and Lemma 5.4, p. 18; É. Gaudron and G. Rémond, *Théorème des
+Source: F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
+read in arXiv:0907.1458v2, §2.1, p. 5 (the norm $\lVert\theta\rVert$), §3, p. 11 (the $L^2$ metric
+for the normalized Haar measure) and Lemma 5.4, p. 18; É. Gaudron and G. Rémond, *Théorème des
 périodes et degrés minimaux d'isogénies*, Comment. Math. Helv. 89 (2014), 343–403, Lemme 8.2 (1),
 p. 396. -/
 theorem integral_thetaNorm_sq_mulVec_add {τ : Matrix (Fin g) (Fin g) ℂ}

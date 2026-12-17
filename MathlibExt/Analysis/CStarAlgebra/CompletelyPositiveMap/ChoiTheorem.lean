@@ -97,47 +97,15 @@ private lemma nonneg_comp_Omega [Finite n] : 0 ≤ Matrix.comp n n n n ℂ Omega
 omit [Fintype m] [DecidableEq m] in
 private lemma flatInput_Omega_eq : flatEquivInput
     (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ)) =
-    Matrix.comp n n n n ℂ OmegaMatrix := by
-  have h1 : (CStarMatrix.ofMatrixStarAlgEquiv (n := n) (A := Matrix n n ℂ)).symm
-      (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ)) = OmegaMatrix := by
-    have h_eq : (CStarMatrix.ofMatrixStarAlgEquiv (n := n) (A := Matrix n n ℂ))
-        OmegaMatrix = CStarMatrix.ofMatrix OmegaMatrix := by
-      rw [← CStarMatrix.ofMatrix_eq_ofMatrixStarAlgEquiv]
-    calc
-      (CStarMatrix.ofMatrixStarAlgEquiv (n := n) (A := Matrix n n ℂ)).symm
-          (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ))
-          = (CStarMatrix.ofMatrixStarAlgEquiv (n := n) (A := Matrix n n ℂ)).symm
-              ((CStarMatrix.ofMatrixStarAlgEquiv (n := n) (A := Matrix n n ℂ)) OmegaMatrix) := by
-            rw [h_eq]
-      _ = OmegaMatrix := StarAlgEquiv.symm_apply_apply _ _
-  calc
-    flatEquivInput (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ))
-        = (compStarAlgEquivLocal n n)
-            ((CStarMatrix.ofMatrixStarAlgEquiv (n := n) (A := Matrix n n ℂ)).symm
-              (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ))) := by
-          simp only [flatEquivInput, StarAlgEquiv.trans_apply]
-    _ = compStarAlgEquivLocal n n OmegaMatrix := by rw [h1]
-    _ = Matrix.comp n n n n ℂ OmegaMatrix := rfl
+    Matrix.comp n n n n ℂ OmegaMatrix :=
+  rfl
 
 omit [Fintype m] [DecidableEq m] in
 private lemma OmegaCStar_nonneg :
     0 ≤ (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ)) := by
-  have h_forward : flatEquivInput
-      (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ)) =
-      Matrix.comp n n n n ℂ OmegaMatrix := flatInput_Omega_eq
-  have h_eq : flatEquivInput.symm (Matrix.comp n n n n ℂ OmegaMatrix) =
-      (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ)) := by
-    calc
-      flatEquivInput.symm (Matrix.comp n n n n ℂ OmegaMatrix)
-          = flatEquivInput.symm (flatEquivInput
-              (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ))) := by
-            rw [h_forward]
-      _ = (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ)) := by
-            rw [StarAlgEquiv.symm_apply_apply]
-  have h_symm_nonneg :
-      0 ≤ flatEquivInput.symm (Matrix.comp n n n n ℂ OmegaMatrix) :=
-    map_nonneg _ nonneg_comp_Omega
-  exact h_eq ▸ h_symm_nonneg
+  rw [← flatEquivInput.symm_apply_apply
+    (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ)), flatInput_Omega_eq]
+  exact map_nonneg _ nonneg_comp_Omega
 
 private lemma flatOutput_mapOmega_eq_choi
     (φ : Matrix n n ℂ →CP Matrix m m ℂ) :
@@ -145,25 +113,6 @@ private lemma flatOutput_mapOmega_eq_choi
         ((CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ)).map φ) =
       choiMatrix φ := by
   ext ⟨i, a⟩ ⟨j, b⟩
-  set M := (CStarMatrix.ofMatrix OmegaMatrix : CStarMatrix n n (Matrix n n ℂ)).map φ
-  have h_trans : flatEquivOutput M (i, a) (j, b) =
-      (compStarAlgEquivLocal n m
-        ((CStarMatrix.ofMatrixStarAlgEquiv (n := n) (A := Matrix m m ℂ)).symm M))
-        (i, a) (j, b) := by
-    simp only [flatEquivOutput, StarAlgEquiv.trans_apply]
-  rw [h_trans, compStarAlgEquivLocal_apply, Matrix.comp_apply]
-  have h_symm_entry :
-      ((CStarMatrix.ofMatrixStarAlgEquiv (n := n) (A := Matrix m m ℂ)).symm M) i j a b =
-      φ (OmegaMatrix i j) a b := by
-    have h_map : M i j = φ (OmegaMatrix i j) := rfl
-    have h_of :
-        (CStarMatrix.ofMatrixStarAlgEquiv (n := n) (A := Matrix m m ℂ)).symm M i j =
-        M i j := by rfl
-    calc
-      ((CStarMatrix.ofMatrixStarAlgEquiv (n := n) (A := Matrix m m ℂ)).symm M) i j a b
-          = (M i j) a b := by rw [h_of]
-      _ = φ (OmegaMatrix i j) a b := by rw [h_map]
-  rw [h_symm_entry]
   rfl
 
 /-- **Positivity of a complex matrix Choi matrix.** For finite index types `n`
@@ -197,48 +146,30 @@ noncomputable def ofChoiMatrix (J : Matrix (n × m) (n × m) ℂ)
   let v := Classical.choose h_spec
   kraus (fun r : Fin k => (fun a i => v r (i, a) : Matrix m n ℂ))
 
+/-- For finite index types `n` and `m` with decidable equality and a positive
+semidefinite complex matrix `J : Matrix (n × m) (n × m) ℂ`, there are `k : ℕ`
+and Kraus matrices `K : Fin k → Matrix m n ℂ` such that
+`ofChoiMatrix J hJ = kraus K` and `J = ∑ r, vecMulVec (vec (K r)) (star (vec (K r)))`.
+They are the Kraus matrices chosen in `ofChoiMatrix`. -/
+private lemma ofChoiMatrix_eq_kraus (J : Matrix (n × m) (n × m) ℂ) (hJ : J.PosSemidef) :
+    ∃ (k : ℕ) (K : Fin k → Matrix m n ℂ), ofChoiMatrix J hJ = kraus K ∧
+      J = ∑ r, Matrix.vecMulVec (Matrix.vec (K r)) (star (Matrix.vec (K r))) := by
+  let k := Classical.choose ((Matrix.posSemidef_iff_eq_sum_vecMulVec (M := J)).mp hJ)
+  have h_spec : ∃ v : Fin k → (n × m → ℂ),
+      J = ∑ r, Matrix.vecMulVec (v r) (star (v r)) :=
+    Classical.choose_spec ((Matrix.posSemidef_iff_eq_sum_vecMulVec (M := J)).mp hJ)
+  let v := Classical.choose h_spec
+  let K : Fin k → Matrix m n ℂ := fun r a i => v r (i, a)
+  exact ⟨k, K, rfl, Classical.choose_spec h_spec⟩
+
 /-- **Recovery of a positive complex Choi matrix.** For finite decidable index
 types `n` and `m`, a complex matrix `J` indexed by `n × m`, and a proof `hJ`
 that `J` is positive semidefinite, the Choi matrix of the reconstructed map
 `ofChoiMatrix J hJ : Matrix n n ℂ →CP Matrix m m ℂ` equals `J`. -/
 theorem choiMatrix_ofChoiMatrix (J : Matrix (n × m) (n × m) ℂ)
     (hJ : J.PosSemidef) : choiMatrix (ofChoiMatrix J hJ) = J := by
-  have h_mp := (Matrix.posSemidef_iff_eq_sum_vecMulVec (M := J)).mp hJ
-  have h_spec : ∃ v : Fin (Classical.choose h_mp) → (n × m → ℂ),
-      J = ∑ r, Matrix.vecMulVec (v r) (star (v r)) :=
-    Classical.choose_spec h_mp
-  have h_vspec := Classical.choose_spec h_spec
-  have h_unfold : ofChoiMatrix J hJ =
-      kraus (fun r : Fin (Classical.choose h_mp) =>
-        (fun a i => (Classical.choose h_spec) r (i, a) : Matrix m n ℂ)) := by
-    unfold ofChoiMatrix
-    rfl
-  calc
-    choiMatrix (ofChoiMatrix J hJ)
-        = choiMatrix
-            (kraus (fun r : Fin (Classical.choose h_mp) =>
-              (fun a i => (Classical.choose h_spec) r (i, a) : Matrix m n ℂ))) := by
-          rw [h_unfold]
-    _ = ∑ r : Fin (Classical.choose h_mp),
-        Matrix.vecMulVec
-          (Matrix.vec
-            (fun a i => (Classical.choose h_spec) r (i, a) : Matrix m n ℂ))
-          (star
-            (Matrix.vec
-              (fun a i => (Classical.choose h_spec) r (i, a) : Matrix m n ℂ))) := by
-          exact choiMatrix_kraus _
-    _ = ∑ r : Fin (Classical.choose h_mp),
-        Matrix.vecMulVec ((Classical.choose h_spec) r)
-          (star ((Classical.choose h_spec) r)) := by
-          apply Finset.sum_congr rfl
-          intro r _
-          have h_vec : Matrix.vec
-              (fun a i => (Classical.choose h_spec) r (i, a) : Matrix m n ℂ) =
-              (Classical.choose h_spec) r := by
-            ext ⟨i, a⟩
-            rfl
-          rw [h_vec]
-    _ = J := h_vspec.symm
+  obtain ⟨k, K, hφ, hJ_eq⟩ := ofChoiMatrix_eq_kraus J hJ
+  rw [hφ, CompletelyPositiveMap.choiMatrix_kraus, ← hJ_eq]
 
 /-- **Recovery of a completely positive complex matrix map.** For finite
 decidable index types `n` and `m` and a completely positive map
@@ -278,15 +209,8 @@ be finite index types with decidable equality. Every completely positive map
 Empty input/output index types and `k = 0` remain permitted. -/
 theorem exists_kraus (φ : Matrix n n ℂ →CP Matrix m m ℂ) :
     ∃ (k : ℕ) (K : Fin k → Matrix m n ℂ), φ = kraus K := by
-  refine ⟨Classical.choose
-      ((Matrix.posSemidef_iff_eq_sum_vecMulVec
-        (M := choiMatrix φ)).mp (choiMatrix_posSemidef φ)),
-    fun r => fun a i =>
-      (Classical.choose
-          (Classical.choose_spec
-            ((Matrix.posSemidef_iff_eq_sum_vecMulVec
-              (M := choiMatrix φ)).mp (choiMatrix_posSemidef φ)))) r (i, a), ?_⟩
-  exact (ofChoiMatrix_choiMatrix φ).symm
+  obtain ⟨k, K, hK, -⟩ := ofChoiMatrix_eq_kraus (choiMatrix φ) (choiMatrix_posSemidef φ)
+  exact ⟨k, K, (ofChoiMatrix_choiMatrix φ).symm.trans hK⟩
 
 /-- **Choi equivalence for finite complex matrix algebras.** For finite
 index types `n` and `m` with decidable equality, Choi matrices give an equivalence

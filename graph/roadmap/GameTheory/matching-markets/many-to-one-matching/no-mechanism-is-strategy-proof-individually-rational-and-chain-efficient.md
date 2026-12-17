@@ -10,7 +10,7 @@ Since a Pareto-efficient matching has no Pareto-improving chain, it follows that
 
 ## Proof depends on
 
-None among these pages. The source proves the theorem by a counterexample with one dimension and family sizes at most $2$; the counterexample is in its online appendix, which was not read.
+None among these pages. The source proves the theorem by a counterexample with one dimension and family sizes at most $2$, given in its online appendix.
 
 ## Sources
 

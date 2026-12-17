@@ -16,13 +16,17 @@ $$\frac{u}{2(1-\delta)}\left(\frac1f - \frac{1}{0.25}\right),$$
 
 a $1/f$ law whose amplitude $u/(1-\delta)$ identifies only the ratio of mutation rate to $1-\delta$.
 
+## Remarks
+
+The source's claims beyond the statement above. Bozic, Gerold and Nowak, Results, after Eq. (7): for $\delta$ near 1, there are roughly as many subclonal mutations at frequencies above 50% as clonal passengers picked up while the tumour progressed. On their fits to colorectal tumours (same section): for MSS cancers, taking the exome's passenger mutation rate at its normal value, $u = 0.015$, gives the birth-death ratio $\delta = 0.997$.
+
 ## Depends on
 
 - [Eventual fraction of a passenger mutation in a birth–death expansion](eventual-fraction-of-a-passenger-mutation-in-a-birth-death-expansion.md)
 
-## Expansion
+## Related topics
 
-At population size $z > 1$ the embedded jump chain moves up with probability $p = 1/(1+\delta)$, and a surviving mutation is produced before the next jump with probability $u(1-\delta)/(1+\delta)$; it is subclonal above $\alpha$ with probability $(1-\alpha(1-\delta))^z - \delta^z$. Writing $\bar m_k$ for the expected count starting from $k$ cells, the recursion $\bar m_k = u_k + p\bar m_{k+1} + (1-p)\bar m_{k-1}$ telescopes, with $\bar m_k \to 0$, to the displayed series, whose geometric sums give the closed forms. For $\delta$ near one the count of subclonal mutations above frequency $1/2$ is close to $\bar m_c$, and fitting the $1/f$ law to colorectal tumours with a normal exome mutation rate gives $\delta \approx 0.997$.
+- [Expected numbers of clonal and subclonal passenger mutations](../../expected-clonal-subclonal-passengers.md)
 
 ## Sources
 

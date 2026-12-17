@@ -99,11 +99,16 @@ private theorem part_core
   have hmemG : ∀ p : E × Fin k, p ∈ G ↔ p.1 ∈ S₀ := by
     intro p
     simp only [hG, Finset.mem_filter, Finset.mem_univ, true_and]
-  have hsec_mono : ∀ (i : Fin k) (X Y : Finset (E × Fin k)),
-      X ⊆ Y → sec i X ⊆ sec i Y := by
-    intro i X Y hXY
-    simp only [hsec]
-    exact Finset.image_subset_image (Finset.filter_subset_filter _ hXY)
+  -- `sec i` and `fib` both have the form `X ↦ (X.filter P).image Prod.fst`.
+  have hproj_union : ∀ (P : E × Fin k → Prop) [DecidablePred P] (X Y : Finset (E × Fin k)),
+      ((X ∪ Y).filter P).image Prod.fst =
+        (X.filter P).image Prod.fst ∪ (Y.filter P).image Prod.fst := by
+    intro P _ X Y
+    simp only [Finset.filter_union, Finset.image_union]
+  have hproj_mono : ∀ (P : E × Fin k → Prop) [DecidablePred P],
+      Monotone (fun X : Finset (E × Fin k) => (X.filter P).image Prod.fst) := by
+    intro P _
+    exact Monotone.of_map_sup (hproj_union P)
   have hsec_card : ∀ (i : Fin k) (X : Finset (E × Fin k)),
       (sec i X).card ≤ (X.filter (fun p => p.2 = i)).card := by
     intro i X
@@ -125,25 +130,18 @@ private theorem part_core
   have hmono₁ : ∀ X Y : Finset (E × Fin k), X ⊆ Y → r₁ X ≤ r₁ Y := by
     intro X Y hXY
     simp only [hr₁]
-    exact Finset.sum_le_sum (fun i _ => hmono _ _ (hsec_mono i X Y hXY))
-  have hsec_union : ∀ (i : Fin k) (X Y : Finset (E × Fin k)),
-      sec i (X ∪ Y) = sec i X ∪ sec i Y := by
-    intro i X Y
-    simp only [hsec, Finset.filter_union, Finset.image_union]
-  have hsec_inter : ∀ (i : Fin k) (X Y : Finset (E × Fin k)),
-      sec i (X ∩ Y) ⊆ sec i X ∩ sec i Y := by
-    intro i X Y
-    simp only [hsec, Finset.filter_inter_distrib]
-    exact Finset.image_inter_subset _ _ _
+    exact Finset.sum_le_sum (fun i _ => hmono _ _ (hproj_mono (fun p => p.2 = i) hXY))
   have hsub₁ : ∀ X Y : Finset (E × Fin k),
       r₁ (X ∩ Y) + r₁ (X ∪ Y) ≤ r₁ X + r₁ Y := by
     intro X Y
     have hpt : ∀ i : Fin k, r (sec i (X ∩ Y)) + r (sec i (X ∪ Y)) ≤
         r (sec i X) + r (sec i Y) := by
       intro i
-      have h1 := hmono _ _ (hsec_inter i X Y)
+      have h1 : r (sec i (X ∩ Y)) ≤ r (sec i X ∩ sec i Y) :=
+        hmono _ _ ((hproj_mono (fun p => p.2 = i)).map_inf_le X Y)
       have h2 := hsub (sec i X) (sec i Y)
-      rw [hsec_union i X Y]
+      have h3 : sec i (X ∪ Y) = sec i X ∪ sec i Y := hproj_union (fun p => p.2 = i) X Y
+      rw [h3]
       omega
     have e1 : r₁ (X ∩ Y) + r₁ (X ∪ Y) =
         ∑ i, (r (sec i (X ∩ Y)) + r (sec i (X ∪ Y))) := by
@@ -152,10 +150,6 @@ private theorem part_core
       simp only [hr₁, Finset.sum_add_distrib]
     rw [e1, e2]
     exact Finset.sum_le_sum (fun i _ => hpt i)
-  have hfib_mono : ∀ X Y : Finset (E × Fin k), X ⊆ Y → fib X ⊆ fib Y := by
-    intro X Y hXY
-    simp only [hfib]
-    exact Finset.image_subset_image (Finset.filter_subset_filter _ hXY)
   have hle₂ : ∀ X : Finset (E × Fin k), r₂ X ≤ X.card := by
     intro X
     simp only [hr₂, hfib]
@@ -164,23 +158,14 @@ private theorem part_core
   have hmono₂ : ∀ X Y : Finset (E × Fin k), X ⊆ Y → r₂ X ≤ r₂ Y := by
     intro X Y hXY
     simp only [hr₂]
-    exact Finset.card_le_card (hfib_mono X Y hXY)
-  have hfib_union : ∀ X Y : Finset (E × Fin k),
-      fib (X ∪ Y) = fib X ∪ fib Y := by
-    intro X Y
-    simp only [hfib, Finset.filter_union, Finset.image_union]
-  have hfib_inter : ∀ X Y : Finset (E × Fin k),
-      fib (X ∩ Y) ⊆ fib X ∩ fib Y := by
-    intro X Y
-    simp only [hfib, Finset.filter_inter_distrib]
-    exact Finset.image_inter_subset _ _ _
+    exact Finset.card_le_card (hproj_mono (fun p => p.1 ∈ S₀) hXY)
   have hsub₂ : ∀ X Y : Finset (E × Fin k),
       r₂ (X ∩ Y) + r₂ (X ∪ Y) ≤ r₂ X + r₂ Y := by
     intro X Y
     have h1 : (fib (X ∩ Y)).card ≤ (fib X ∩ fib Y).card :=
-      Finset.card_le_card (hfib_inter X Y)
-    have h2 : (fib (X ∪ Y)).card = (fib X ∪ fib Y).card := by
-      rw [hfib_union]
+      Finset.card_le_card ((hproj_mono (fun p => p.1 ∈ S₀)).map_inf_le X Y)
+    have h2 : (fib (X ∪ Y)).card = (fib X ∪ fib Y).card :=
+      congrArg Finset.card (hproj_union (fun p => p.1 ∈ S₀) X Y)
     have h3 := Finset.card_union_add_card_inter (fib X) (fib Y)
     simp only [hr₂]
     omega

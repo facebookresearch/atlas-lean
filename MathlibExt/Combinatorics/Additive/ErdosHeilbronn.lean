@@ -20,7 +20,7 @@ public import Mathlib.Data.Nat.Prime.Factorial
 
 For a prime `p` and a nonempty `A ⊆ ℤ_p`, the sums `a + a'` of two distinct elements of `A` take at
 least `min(p, 2|A| - 3)` values. Erdős and Heilbronn conjectured this; Dias da Silva and Hamidoune
-proved it (for `h`-fold sums of distinct elements in general, stated as the wanted
+proved it (for `h`-fold sums of distinct elements in general, stated as
 `MetaMathlibExt.dias_da_silva_hamidoune`; this file proves its case `h = 2`), and Alon, Nathanson
 and Ruzsa found the polynomial proof presented in N. Alon,
 "Combinatorial Nullstellensatz", Combin. Probab. Comput. 8 (1999), Section 4, which is the proof
@@ -153,6 +153,19 @@ private theorem choose_sub_ne_zero {p : ℕ} [Fact p.Prime] (k : ℕ) (hk : 2 * 
   rw [Nat.Prime.dvd_factorial hpP] at hfac
   omega
 
+/-- Over a nontrivial commutative ring, the linear form `x₀ + x₁` has total degree at most `1`. -/
+private theorem totalDegree_X_add_X_le {R : Type*} [CommRing R] [Nontrivial R] :
+    (X 0 + X 1 : MvPolynomial (Fin 2) R).totalDegree ≤ 1 :=
+  (totalDegree_add _ _).trans (by simp [totalDegree_X])
+
+/-- Over a nontrivial commutative ring, multiplying a polynomial `F` in `x₀, x₁` by `x₁ - x₀`
+raises its total degree by at most `1`. -/
+private theorem totalDegree_X_sub_X_mul_le {R : Type*} [CommRing R] [Nontrivial R]
+    (F : MvPolynomial (Fin 2) R) : ((X 1 - X 0) * F).totalDegree ≤ F.totalDegree + 1 := by
+  have h1 : (X 1 - X 0 : MvPolynomial (Fin 2) R).totalDegree ≤ 1 :=
+    (totalDegree_sub _ _).trans (by simp [totalDegree_X])
+  exact (totalDegree_mul _ _).trans (by omega)
+
 /-- **Erdős–Heilbronn conjecture (Dias da Silva–Hamidoune theorem).** If `p` is a prime and `A` a
 nonempty subset of `ℤ_p`, then the restricted sumset `2^∧ A = {a + a' : a, a' ∈ A, a ≠ a'}`
 (`MetaMathlibExt.restrictedSumset 2 A`) satisfies `|2^∧ A| ≥ min(p, 2|A| - 3)` (N. Alon,
@@ -235,10 +248,8 @@ theorem min_le_card_restrictedSumset {p : ℕ} (hp : p.Prime) {A : Finset (ZMod 
       refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i hi => ?_)
       rw [Finset.mem_range] at hi
       refine (totalDegree_smul_le _ _).trans ((totalDegree_pow _ _).trans ?_)
-      have : (X 0 + X 1 : MvPolynomial (Fin 2) (ZMod p)).totalDegree ≤ 1 :=
-        (totalDegree_add _ _).trans (by simp [totalDegree_X])
       calc i * (X 0 + X 1 : MvPolynomial (Fin 2) (ZMod p)).totalDegree ≤ i * 1 :=
-            Nat.mul_le_mul_left _ this
+            Nat.mul_le_mul_left _ totalDegree_X_add_X_le
         _ ≤ h.natDegree := by omega
     have hzero : ((X 1 - X 0) *
         Polynomial.aeval (X 0 + X 1 : MvPolynomial (Fin 2) (ZMod p)) h).coeff t = 0 := by
@@ -257,16 +268,9 @@ theorem min_le_card_restrictedSumset {p : ℕ} (hp : p.Prime) {A : Finset (ZMod 
         rw [Polynomial.degree_eq_natDegree hgmon.ne_zero, hgdeg] at hdeg
         exact (Polynomial.natDegree_lt_iff_degree_lt h0).2 hdeg
       apply coeff_eq_zero_of_totalDegree_lt
-      have h1 : (X 1 - X 0 : MvPolynomial (Fin 2) (ZMod p)).totalDegree ≤ 1 :=
-        (totalDegree_sub _ _).trans (by simp [totalDegree_X])
       have : t.degree = ∑ i ∈ t.support, t i := rfl
       rw [← this, htdeg]
-      calc ((X 1 - X 0) *
-            Polynomial.aeval (X 0 + X 1 : MvPolynomial (Fin 2) (ZMod p)) h).totalDegree
-          ≤ (X 1 - X 0 : MvPolynomial (Fin 2) (ZMod p)).totalDegree +
-            (Polynomial.aeval (X 0 + X 1 : MvPolynomial (Fin 2) (ZMod p)) h).totalDegree :=
-            totalDegree_mul _ _
-        _ < m + 1 := by omega
+      exact (totalDegree_X_sub_X_mul_le _).trans_lt (by omega)
     rw [hQ, haeval, mul_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hzero, add_zero]
     exact coeff_main (R := ZMod p) n hB2
   have hcoeff_ne : Q.coeff t ≠ 0 := by
@@ -276,21 +280,15 @@ theorem min_le_card_restrictedSumset {p : ℕ} (hp : p.Prime) {A : Finset (ZMod 
   have htot : Q.totalDegree = t.degree := by
     refine le_antisymm ?_ ?_
     · rw [htdeg, hQ]
-      refine (totalDegree_mul _ _).trans ?_
-      have h1 : (X 1 - X 0 : MvPolynomial (Fin 2) (ZMod p)).totalDegree ≤ 1 :=
-        (totalDegree_sub _ _).trans (by simp [totalDegree_X])
       have h2 : (∏ c ∈ C,
           (X 0 + X 1 - MvPolynomial.C c : MvPolynomial (Fin 2) (ZMod p))).totalDegree ≤ m := by
         refine (totalDegree_finsetProd _ _).trans ?_
         calc ∑ c ∈ C, (X 0 + X 1 - MvPolynomial.C c : MvPolynomial (Fin 2) (ZMod p)).totalDegree
             ≤ ∑ _c ∈ C, 1 := Finset.sum_le_sum fun c _ =>
-              (totalDegree_sub _ _).trans (max_le ((totalDegree_add _ _).trans
-                (by simp [totalDegree_X])) (by simp [totalDegree_C]))
+              (totalDegree_sub _ _).trans (max_le totalDegree_X_add_X_le (by simp [totalDegree_C]))
           _ = m := by simp [hCcard]
-      omega
-    · have : t.degree = ∑ i ∈ t.support, t i := rfl
-      rw [this]
-      exact le_totalDegree (mem_support_iff.2 hcoeff_ne)
+      exact (totalDegree_X_sub_X_mul_le _).trans (by omega)
+    · exact le_totalDegree (mem_support_iff.2 hcoeff_ne)
   obtain ⟨s, hs, hne⟩ := combinatorial_nullstellensatz_exists_eval_nonzero Q t hcoeff_ne htot S
     (fun i => by
       fin_cases i
@@ -298,12 +296,22 @@ theorem min_le_card_restrictedSumset {p : ℕ} (hp : p.Prime) {A : Finset (ZMod 
       · simp [hS, ht, Finset.card_erase_of_mem ha]; omega)
   exact hne (hvanish s hs)
 
-/-- **Dias da Silva–Hamidoune theorem for `h = 2`.** The case `h = 2` of the wanted
-`MetaMathlibExt.dias_da_silva_hamidoune`, in its form: for a prime `p` and `A ⊆ ℤ_p` with
-`2 ≤ |A|`, `|2^∧ A| ≥ min(p, 2|A| - 2² + 1)` (J. Bhanja, *Sumsets with a Minimum Number of
-Distinct Terms*, INTEGERS 25 (2025), Article A12, Theorem 2 with `h = 2`; N. Alon, "Combinatorial
-Nullstellensatz", Combin. Probab. Comput. 8 (1999), Theorem 4.3). It is
-`min_le_card_restrictedSumset`, since `2|A| - 4 + 1 = 2|A| - 3` when `|A| ≥ 2`. -/
+/-- **Dias da Silva–Hamidoune theorem for h = 2.** For a prime $p$ and $A \subseteq \mathbb{Z}_p$
+with $|A| \ge 2$,
+
+$$|2^{\wedge}A| \ge \min(p,\ 2|A| - 2^2 + 1).$$
+
+This is the case $h = 2$ of the [Dias da Silva–Hamidoune theorem][dsh], written in
+its form. It is the [Erdős–Heilbronn bound](min-le-card-restricted-sumset.md), since
+$2|A| - 4 + 1 = 2|A| - 3$ when $|A| \ge 2$.
+
+[dsh]: ../sumsets-inverse-theorems/sumsets-with-at-least-r-distinct-terms/dias-da-silva-hamidoune.md
+
+Sources:
+- J. Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025), Article A12,
+  Theorem 2 with $h = 2$.
+- Noga Alon, "Combinatorial Nullstellensatz", *Combin. Probab. Comput.* 8 (1999) 7–29,
+  Theorem 4.3. -/
 theorem dias_da_silva_hamidoune_two {p : ℕ} (hp : p.Prime) (A : Finset (ZMod p))
     (hA : A.Nonempty) (hk : 2 ≤ A.card) :
     min p (2 * A.card - 2 ^ 2 + 1) ≤ (MetaMathlibExt.restrictedSumset 2 A).card := by

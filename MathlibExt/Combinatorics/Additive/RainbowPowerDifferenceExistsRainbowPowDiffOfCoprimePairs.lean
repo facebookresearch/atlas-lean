@@ -21,7 +21,9 @@ color, and positive coprime pairs in both other colors. Under rainbow-freeness, 
 assumption bounds non-dominant runs. Coprimality rules out two infinite progressions of the
 opposite color. A generator without such a progression turns shifted maximal runs into
 runs of its own color; a least-gap argument and the other coprime pair then force adjacent
-maximal runs, contradicting their maximality.
+maximal runs, contradicting their maximality. The argument never uses $k \ge 2$, so
+`exists_rainbow_powDiff_of_coprime_pairs'` states the criterion for every exponent $k$; the
+documented `exists_rainbow_powDiff_of_coprime_pairs` keeps the source's $k \ge 2$.
 Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
 Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 1.
 -/
@@ -142,7 +144,7 @@ private theorem not_both_progressions (k : ℕ) (c : ℕ → Fin 3)
   omega
 
 
-private theorem false_of_no_progression (k : ℕ) (hk : 2 ≤ k) (c : ℕ → Fin 3)
+private theorem false_of_no_progression (k : ℕ) (c : ℕ → Fin 3)
     (hrf : ∀ x y z : ℕ, 0 < x → 0 < y → 0 < z → x = y + z ^ k →
       ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z))
     (R B G : Fin 3) (hRB : R ≠ B) (hRG : R ≠ G) (hBG : B ≠ G)
@@ -174,7 +176,7 @@ private theorem false_of_no_progression (k : ℕ) (hk : 2 ≤ k) (c : ℕ → Fi
   let RunG (i : ℕ) := ∀ t < m, c (i + t) = G
   let Block (i : ℕ) := RunB i ∨ RunG i
   let a := j ^ k
-  have ha : 0 < a := lt_of_lt_of_le hj (Nat.le_self_pow (by omega : k ≠ 0) j)
+  have ha : 0 < a := Nat.pow_pos hj
   have hcolors (i : ℕ) (hblock : Block i) : c i = B ∨ c i = G := by
     rcases hblock with hB | hG
     · exact Or.inl (by simpa using hB 0 hm)
@@ -260,44 +262,24 @@ private theorem false_of_no_progression (k : ℕ) (hk : 2 ≤ k) (c : ℕ → Fi
       refine ⟨i, hi, fun t => ?_⟩
       simpa only [Nat.add_zero] using hwalk t 0 hm
     · exact ⟨0, by simpa only [Nat.zero_mul, Nat.add_zero] using hG⟩
-  have hmove (i : ℕ) (hi : 0 < i) (hG : RunG i)
-      (z : ℕ) (hz : 0 < z) (hcz : c z = B) :
-      ∃ q : ℕ, RunG (i + z ^ k + q * a) :=
-    hrestore (i + z ^ k) (by omega) (hshiftG i hi hG z hz hcz)
-  obtain ⟨q₀, hq₀⟩ := hrestore x₀ hx₀ hblock₀
-  let x := x₀ + q₀ * a
-  have hx : 0 < x := by dsimp [x]; omega
-  have hxG : RunG x := hq₀
-  have hwalk (u v : ℕ) : ∃ q : ℕ, RunG (x + u * i₁ ^ k + v * i₂ ^ k + q * a) := by
-    induction v with
-    | zero =>
-      simp only [Nat.zero_mul, Nat.add_zero]
-      induction u with
-      | zero => exact ⟨0, by simpa only [Nat.zero_mul, Nat.add_zero] using hxG⟩
-      | succ u ih =>
-        obtain ⟨q, hq⟩ := ih
-        obtain ⟨r, hr⟩ := hmove (x + u * i₁ ^ k + q * a) (by omega) hq i₁ hi₁ hc₁
-        exact ⟨q + r, by simpa only [Nat.succ_mul, Nat.add_mul, Nat.add_assoc,
-          Nat.add_comm, Nat.add_left_comm] using hr⟩
-    | succ v ih =>
-      obtain ⟨q, hq⟩ := ih
-      obtain ⟨r, hr⟩ := hmove (x + u * i₁ ^ k + v * i₂ ^ k + q * a)
-        (by omega) hq i₂ hi₂ hc₂
-      exact ⟨q + r, by simpa only [Nat.succ_mul, Nat.add_mul, Nat.add_assoc,
-        Nat.add_comm, Nat.add_left_comm] using hr⟩
-  obtain ⟨N, hN⟩ := exists_forall_gcd_dvd_eq_add_mul (i₁ ^ k) (i₂ ^ k)
-    (Nat.pow_pos hi₁) (Nat.pow_pos hi₂)
-  have hNa : N + 1 ≤ (N + 1) * a := by
-    simpa using Nat.mul_le_mul_left (N + 1) (show 1 ≤ a by omega)
-  obtain ⟨u, v, huv⟩ := hN (1 + (N + 1) * a) (by omega)
-    (by simp [(hcop.pow k k).gcd_eq_one])
-  obtain ⟨q, hq⟩ := hwalk u v
-  have heq : x + u * i₁ ^ k + v * i₂ ^ k + q * a = x + (N + 1 + q) * a + 1 := by
-    rw [Nat.add_assoc x (u * i₁ ^ k) (v * i₂ ^ k), ← huv]
-    simp only [Nat.add_mul, Nat.one_mul]
-    omega
+  have hmove (z : ℕ) (hz : 0 < z) (hcz : c z = B) (i : ℕ) (hi : 0 < i)
+      (h : ∃ q : ℕ, RunG (i + q * a)) : ∃ q : ℕ, RunG (i + z ^ k + q * a) := by
+    obtain ⟨q, hq⟩ := h
+    obtain ⟨r, hr⟩ := hrestore (i + q * a + z ^ k) (by omega)
+      (hshiftG (i + q * a) (by omega) hq z hz hcz)
+    have heq : i + q * a + z ^ k + r * a = i + z ^ k + (q + r) * a := by
+      rw [Nat.add_mul]
+      omega
+    exact ⟨q + r, heq ▸ hr⟩
+  obtain ⟨s, hs, htail⟩ := tail_of_coprime_shifts (fun i => ∃ q : ℕ, RunG (i + q * a))
+    (i₁ ^ k) (i₂ ^ k) (Nat.pow_pos hi₁) (Nat.pow_pos hi₂) (hcop.pow k k)
+    ⟨x₀, hx₀, hrestore x₀ hx₀ hblock₀⟩ (hmove i₁ hi₁ hc₁) (hmove i₂ hi₂ hc₂)
+  obtain ⟨q₀, hq₀⟩ := htail 0
+  obtain ⟨q₁, hq₁⟩ := htail (q₀ * a + 1)
+  have heq : s + (q₀ * a + 1) + q₁ * a = s + q₀ * a + q₁ * a + 1 := by omega
   have hgap : ∃ n i : ℕ, 0 < i ∧ Block i ∧ Block (i + n * a + 1) :=
-    ⟨N + 1 + q, x, hx, Or.inr hxG, Or.inr (heq ▸ hq)⟩
+    ⟨q₁, s + q₀ * a, by omega, Or.inr (by simpa only [Nat.add_zero] using hq₀),
+      Or.inr (heq ▸ hq₁)⟩
   generalize hn : Nat.find hgap = n at *
   have hpair := Nat.find_spec hgap
   rw [hn] at hpair
@@ -351,22 +333,9 @@ private theorem false_of_no_progression (k : ℕ) (hk : 2 ≤ k) (c : ℕ → Fi
 
 @[expose] public section
 
-/-- **Coprime pairs in both non-dominant colors force a rainbow solution of $x - y = z^k$.**
-Let $k \ge 2$ and $n_0 \ge 2$ be integers, and let $c$ be a coloring of the positive integers
-by three distinct colors $R$, $B$, $G$. For a color $e$ write $N_e(n)$ for the number of
-$x \in \{1, \dots, n\}$ with $c(x) = e$. Assume that for every real $M$ there are arbitrarily
-large $n$ with $N_e(n) - n / n_0 > M$ for all three colors $e$, that is,
-$\limsup_{n \to \infty} \bigl(\min_e N_e(n) - n / n_0\bigr) = \infty$. Assume also that $R$ is
-dominant: for all positive integers $i$ and all $\ell \ge 0$, if $c$ takes exactly two colors on
-$\{i, i + 1, \dots, i + \ell - 1\}$, then one of them is $R$. If there are coprime positive
-integers $i_1, i_2$ with $c(i_1) = c(i_2) = B$ and coprime positive integers $j_1, j_2$ with
-$c(j_1) = c(j_2) = G$, then there are positive integers $x, y, z$ with $x = y + z^k$ such that
-$c(x)$, $c(y)$, $c(z)$ are pairwise distinct.
-
-Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
-Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 1
-(`integers-2024-A105-thm-1`). -/
-public theorem exists_rainbow_powDiff_of_coprime_pairs (k : ℕ) (hk : 2 ≤ k)
+-- The criterion for every exponent `k`: the argument of Theorem 1 of Ansaldi, Cowley, Green,
+-- Kim and Rapp (INTEGERS 24 (2024), A105) never uses `2 ≤ k`.
+public theorem exists_rainbow_powDiff_of_coprime_pairs' (k : ℕ)
     (c : ℕ → Fin 3) (n₀ : ℕ) (hn₀ : 2 ≤ n₀)
     (hdens : ∀ M : ℝ, ∀ N₀ : ℕ, ∃ n : ℕ, N₀ ≤ n ∧ ∀ e : Fin 3,
       M < (((Finset.Icc 1 n).filter fun x => c x = e).card : ℝ) - n / n₀)
@@ -389,10 +358,38 @@ public theorem exists_rainbow_powDiff_of_coprime_pairs (k : ℕ) (hk : 2 ≤ k)
   have hnotboth := not_both_progressions k c hrf R B G hRB hRG hBG hdom L hbound
     j₁ j₂ hj₁ hj₂ hjCop hcj₁
   by_cases hA₁ : ∃ i : ℕ, 0 < i ∧ ∀ t : ℕ, c (i + t * j₁ ^ k) = B
-  · exact false_of_no_progression k hk c hrf R B G hRB hRG hBG hdom L hbound
+  · exact false_of_no_progression k c hrf R B G hRB hRG hBG hdom L hbound
       i₁ i₂ hi₁ hi₂ hiCop hci₁ hci₂ j₂ hj₂ hcj₂ (fun hA₂ => hnotboth ⟨hA₁, hA₂⟩)
-  · exact false_of_no_progression k hk c hrf R B G hRB hRG hBG hdom L hbound
+  · exact false_of_no_progression k c hrf R B G hRB hRG hBG hdom L hbound
       i₁ i₂ hi₁ hi₂ hiCop hci₁ hci₂ j₁ hj₁ hcj₁ hA₁
+
+/-- **Coprime pairs in both non-dominant colors force a rainbow solution of $x - y = z^k$.**
+Let $k \ge 2$ and $n_0 \ge 2$ be integers, and let $c$ be a coloring of the positive integers
+by three distinct colors $R$, $B$, $G$. For a color $e$ write $N_e(n)$ for the number of
+$x \in \{1, \dots, n\}$ with $c(x) = e$. Assume that for every real $M$ there are arbitrarily
+large $n$ with $N_e(n) - n / n_0 > M$ for all three colors $e$, that is,
+$\limsup_{n \to \infty} \bigl(\min_e N_e(n) - n / n_0\bigr) = \infty$. Assume also that $R$ is
+dominant: for all positive integers $i$ and all $\ell \ge 0$, if $c$ takes exactly two colors on
+$\{i, i + 1, \dots, i + \ell - 1\}$, then one of them is $R$. If there are coprime positive
+integers $i_1, i_2$ with $c(i_1) = c(i_2) = B$ and coprime positive integers $j_1, j_2$ with
+$c(j_1) = c(j_2) = G$, then there are positive integers $x, y, z$ with $x = y + z^k$ such that
+$c(x)$, $c(y)$, $c(z)$ are pairwise distinct.
+
+Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
+Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 1
+(`integers-2024-A105-thm-1`). -/
+public theorem exists_rainbow_powDiff_of_coprime_pairs (k : ℕ) (_hk : 2 ≤ k)
+    (c : ℕ → Fin 3) (n₀ : ℕ) (hn₀ : 2 ≤ n₀)
+    (hdens : ∀ M : ℝ, ∀ N₀ : ℕ, ∃ n : ℕ, N₀ ≤ n ∧ ∀ e : Fin 3,
+      M < (((Finset.Icc 1 n).filter fun x => c x = e).card : ℝ) - n / n₀)
+    (R B G : Fin 3) (hRB : R ≠ B) (hRG : R ≠ G) (hBG : B ≠ G)
+    (hdom : ∀ i ℓ : ℕ, 0 < i → ((Finset.Ico i (i + ℓ)).image c).card = 2 →
+      R ∈ (Finset.Ico i (i + ℓ)).image c)
+    (hB : ∃ i₁ i₂ : ℕ, 0 < i₁ ∧ 0 < i₂ ∧ Nat.Coprime i₁ i₂ ∧ c i₁ = B ∧ c i₂ = B)
+    (hG : ∃ j₁ j₂ : ℕ, 0 < j₁ ∧ 0 < j₂ ∧ Nat.Coprime j₁ j₂ ∧ c j₁ = G ∧ c j₂ = G) :
+    ∃ x y z : ℕ, 0 < x ∧ 0 < y ∧ 0 < z ∧ x = y + z ^ k ∧
+      c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z :=
+  exists_rainbow_powDiff_of_coprime_pairs' k c n₀ hn₀ hdens R B G hRB hRG hBG hdom hB hG
 
 end
 

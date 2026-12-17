@@ -20,15 +20,15 @@ import Mathlib.Tactic.Ring
 # Maximum character probability on rooted phylogenetic trees
 
 This module defines rooted phylogenetic trees and the single-character fully symmetric r-state
-model: character length, the parameter box, and extension and character probabilities. It proves
-Theorem 1 for rooted trees: for `r ≥ 2` states, the maximum character probability over
-`0 ≤ p e ≤ (r - 1) / r` is attained and equals `r ^ (-(l(χ, T) + 1))`. The root may have
-degree two or be a labelled leaf. The existing declaration names are kept for compatibility
-with the pinned interface.
+model: character length, the parameter box, and extension and character probabilities. It proves,
+following Tuffley and Steel (1997), the single-character maximum for rooted trees: for `r ≥ 2`
+states, the maximum character probability over `0 ≤ p e ≤ (r - 1) / r` is attained and equals
+`r ^ (-(l(χ, T) + 1))`. The root may have degree two or be a labelled leaf. The existing declaration
+names are kept for compatibility with the pinned interface.
 
 Sources: C. Tuffley and M. Steel, "Links between maximum likelihood and maximum parsimony under a
 simple model of site substitution", Bulletin of Mathematical Biology 59 (1997) 581–607,
-doi:10.1007/BF02459467, Definitions 1–2, equations (1)–(3), (13), Theorem 1.
+doi:10.1007/BF02459467.
 -/
 
 @[expose] public section
@@ -93,14 +93,14 @@ def InBox (p : Sym2 V → ℝ) : Prop :=
   ∀ e ∈ G.edgeSet, 0 ≤ p e ∧ p e ≤ ((Fintype.card S : ℝ) - 1) / Fintype.card S
 
 open Classical in
-/-- The probability of the extension `σ` in the fully symmetric model (equation (2)):
+/-- The probability of the extension `σ` in the fully symmetric model:
 `(1 / r) ∏_{e unchanged} (1 - p e) ∏_{e changed} p e / (r - 1)`. -/
 noncomputable def extProb (p : Sym2 V → ℝ) (σ : V → S) : ℝ :=
   (Fintype.card S : ℝ)⁻¹ * ∏ e ∈ G.edgeFinset,
     if Changed σ e then p e / ((Fintype.card S : ℝ) - 1) else 1 - p e
 
 open Classical in
-/-- The probability of the character `χ` (equation (3)): the sum over its extensions. -/
+/-- The probability of the character `χ`: the sum over its extensions. -/
 noncomputable def charProb (p : Sym2 V → ℝ) (χ : X → S) : ℝ :=
   ∑ σ ∈ Finset.univ.filter (IsExtension ℓ χ), extProb G p σ
 
@@ -152,27 +152,45 @@ private theorem extProb_nonneg {S V : Type} [Fintype S] [Fintype V]
     exact sub_nonneg.mpr (he'.2.trans hle)
 
 open Classical in
+/-- The value of `extProb` at a corner of the parameter box: for finite `S` and `V`, if
+`A ⊆ E(G)`, `p` equals `(r - 1) / r` on the edges in `A` and `0` on the other edges of `G`,
+and `σ` changes no edge of `G` outside `A`, then `extProb G p σ = (r ^ (|A| + 1))⁻¹`, where
+`r = |S| ≥ 2`. -/
+private theorem extProb_corner_of_unchanged {S V : Type} [Fintype S] [Fintype V]
+    (hS : 2 ≤ Fintype.card S) (G : SimpleGraph V) (A : Finset (Sym2 V))
+    (hA : A ⊆ G.edgeFinset) {p : Sym2 V → ℝ} (σ : V → S)
+    (hp : ∀ e ∈ G.edgeFinset,
+      p e = if e ∈ A then ((Fintype.card S : ℝ) - 1) / Fintype.card S else 0)
+    (hσ : ∀ e ∈ G.edgeFinset, e ∉ A → ¬Changed σ e) :
+    extProb G p σ = (((Fintype.card S : ℝ) ^ (A.card + 1))⁻¹) := by
+  classical
+  have hdiv := div_div_cancel_left₀ (b := (Fintype.card S : ℝ)) (card_sub_one_pos hS).ne'
+  have hsub : 1 - ((Fintype.card S : ℝ) - 1) / Fintype.card S =
+      (Fintype.card S : ℝ)⁻¹ := by
+    rw [one_sub_div (card_pos hS).ne', sub_sub_cancel, one_div]
+  have hfactor : ∀ e ∈ G.edgeFinset,
+      (if Changed σ e then p e / ((Fintype.card S : ℝ) - 1) else 1 - p e) =
+      if e ∈ A then (Fintype.card S : ℝ)⁻¹ else 1 := by
+    intro e he
+    rw [hp e he]
+    by_cases heA : e ∈ A
+    · split_ifs <;> simp_all
+    · simp [heA, hσ e he heA]
+  unfold extProb
+  rw [Finset.prod_congr rfl hfactor, ← Finset.prod_filter, Finset.filter_mem_eq_of_subset hA,
+    Finset.prod_const]
+  simp [pow_succ, mul_comm]
+
+open Classical in
 private theorem extProb_minimizer_corner {S V : Type} [Fintype S] [Fintype V]
     (hS : 2 ≤ Fintype.card S) (G : SimpleGraph V) (σ : V → S) :
     extProb G
       (fun e => if Changed σ e then ((Fintype.card S : ℝ) - 1) / Fintype.card S else 0) σ =
       (((Fintype.card S : ℝ) ^ (changeNumber G σ + 1))⁻¹) := by
   classical
-  have hdiv : (((Fintype.card S : ℝ) - 1) / Fintype.card S) /
-      ((Fintype.card S : ℝ) - 1) = (Fintype.card S : ℝ)⁻¹ := by
-    field_simp [(card_sub_one_pos hS).ne']
-  unfold extProb
-  have hfactor : ∀ e : Sym2 V,
-      (if Changed σ e then
-        (if Changed σ e then ((Fintype.card S : ℝ) - 1) / Fintype.card S else 0) /
-          ((Fintype.card S : ℝ) - 1)
-      else 1 - (if Changed σ e then
-        ((Fintype.card S : ℝ) - 1) / Fintype.card S else 0)) =
-      if Changed σ e then (Fintype.card S : ℝ)⁻¹ else 1 := by
-    intro e
-    split_ifs <;> simp_all
-  simp only [hfactor, Finset.prod_ite, Finset.prod_const]
-  simp [changeNumber, pow_succ, mul_comm]
+  exact extProb_corner_of_unchanged hS G (G.edgeFinset.filter (Changed σ))
+    (Finset.filter_subset _ _) σ (fun e he => by simp [he])
+    (fun e he heA hchanged => heA (Finset.mem_filter.mpr ⟨he, hchanged⟩))
 
 private theorem exists_probability_ge {X S V : Type} [Fintype S] [Fintype V]
     (hS : 2 ≤ Fintype.card S) (G : SimpleGraph V) (ℓ : X → V)
@@ -395,40 +413,14 @@ private theorem corner_extProb {S V : Type} [Fintype S] [Fintype V]
       if G.deleteEdges A ≤ flatGraph G σ then
         (((Fintype.card S : ℝ) ^ (A.card + 1))⁻¹) else 0 := by
   classical
-  have hr := (card_pos hS).ne'
-  have hr' := (card_sub_one_pos hS).ne'
-  have hdiv : (((Fintype.card S : ℝ) - 1) / Fintype.card S) /
-      ((Fintype.card S : ℝ) - 1) = (Fintype.card S : ℝ)⁻¹ := by
-    field_simp
-  have hsub : 1 - ((Fintype.card S : ℝ) - 1) / Fintype.card S =
-      (Fintype.card S : ℝ)⁻¹ := by
-    field_simp
-    ring
   split_ifs with hH
-  · have hfactor : ∀ e ∈ G.edgeFinset,
-        (if Changed σ e then
-          (if e ∈ A then ((Fintype.card S : ℝ) - 1) / Fintype.card S else 0) /
-            ((Fintype.card S : ℝ) - 1)
-        else 1 - (if e ∈ A then ((Fintype.card S : ℝ) - 1) / Fintype.card S else 0)) =
-        if e ∈ A then (Fintype.card S : ℝ)⁻¹ else 1 := by
-      intro e he
-      by_cases heA : e ∈ A
-      · split_ifs <;> simp_all
-      · have hunchanged : ¬Changed σ e := by
-          induction e using Sym2.inductionOn with
-          | _ u v =>
-            exact not_not.mpr ((flatGraph_adj G σ u v).mp
-              (hH (SimpleGraph.deleteEdges_adj.mpr
-                ⟨SimpleGraph.mem_edgeFinset.mp he, heA⟩))).2
-        simp [heA, hunchanged]
-    unfold extProb
-    rw [Finset.prod_congr rfl hfactor]
-    have hfilter : G.edgeFinset.filter (fun e => e ∈ A) = A := by
-      ext e
-      exact ⟨fun he => (Finset.mem_filter.mp he).2,
-        fun he => Finset.mem_filter.mpr ⟨hA he, he⟩⟩
-    simp only [Finset.prod_ite, Finset.prod_const, hfilter]
-    simp [pow_succ, mul_comm]
+  · refine extProb_corner_of_unchanged hS G A hA σ (fun e _ => rfl) ?_
+    intro e he heA
+    induction e using Sym2.inductionOn with
+    | _ u v =>
+      exact not_not.mpr ((flatGraph_adj G σ u v).mp
+        (hH (SimpleGraph.deleteEdges_adj.mpr
+          ⟨SimpleGraph.mem_edgeFinset.mp he, heA⟩))).2
   · have hfail : ∃ u v, (G.deleteEdges A).Adj u v ∧ σ u ≠ σ v := by
       by_contra hn
       apply hH
@@ -627,11 +619,12 @@ private theorem box_upper {X S V : Type} [Fintype S] [Fintype V] [Nonempty X]
   exact corner_upper hS G hG ℓ χ A (Finset.filter_subset _ _)
 variable {X S : Type} [Fintype S]
 
-/-- **Theorem 1, rooted** (Tuffley and Steel 1997, equation (13)): for `r ≥ 2` states and a rooted
-phylogenetic tree, whose root may have degree two or be a labelled leaf, the maximum of
-`P[χ | T, p]` over the box `0 ≤ p e ≤ (r - 1) / r` is attained and equals `r ^ (-(l(χ, T) + 1))`.
+/-- **Maximum character probability on rooted phylogenetic trees**, following Tuffley and Steel
+(1997): for `r ≥ 2` states and a rooted phylogenetic tree, whose root may have degree two or be a
+labelled leaf, the maximum of `P[χ | T, p]` over the box `0 ≤ p e ≤ (r - 1) / r` is attained and
+equals `r ^ (-(l(χ, T) + 1))`.
 
-Source: Tuffley and Steel (1997), Theorem 1. -/
+Source: Tuffley and Steel (1997). -/
 public theorem isGreatest_charProb_rooted (hS : 2 ≤ Fintype.card S)
     (T : RootedPhyloTree X) (χ : X → S) :
     IsGreatest {P | ∃ p, InBox (S := S) T.G p ∧ P = charProb T.G T.label p χ}

@@ -18,7 +18,7 @@ maximal unramified extension, $\operatorname{cd}_\ell(G_L) \le 1$.
 
 ## Proof depends on
 
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for $H^1(K, \bar k^\times) = 0$ and the behaviour of the invariant map under restriction, $\operatorname{inv}_K \circ \operatorname{Res} = [K : k] \operatorname{inv}_k$, for the finite extensions $K/k$ (its item 2); for an infinite algebraic extension $L/k$ of degree divisible by $\ell^\infty$ these give $H^1(L, \bar k^\times) = 0$ and $H^2(L, \bar k^\times)(\ell) = \varinjlim_K H^2(K, \bar k^\times)(\ell) = 0$ by passage to the direct limit over the finite subextensions $K$ of $L/k$, along restriction maps that multiply the invariant by the degrees
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for $H^1(K, \bar k^\times) = 0$ and the behaviour of the invariant map under restriction, $\operatorname{inv}_K \circ \operatorname{Res} = [K : k] \operatorname{inv}_k$, for the finite extensions $K/k$ (its item 2); for an infinite algebraic extension $L/k$ of degree divisible by $\ell^\infty$ these give $H^1(L, \bar k^\times) = 0$ and $H^2(L, \bar k^\times)(\ell) = \varinjlim_K H^2(K, \bar k^\times)(\ell) = 0$ by passage to the direct limit over the finite subextensions $K$ of $L/k$, along restriction maps that multiply the invariant by the degrees
 - [Cohomological dimension of a field and the multiplicative group](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/cohomological-dimension-of-fields.md), for the criterion for $\operatorname{cd}_\ell \le 1$ of a field in terms of $H^1$ and $H^2$ of the multiplicative group
 - [The Hochschild–Serre spectral sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/hochschild-serre-spectral-sequence.md), for the Hochschild–Serre spectral sequence
 - [The five term exact sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/five-term-exact-sequence.md), for inflation–restriction
@@ -36,7 +36,9 @@ maximal unramified extension, $\operatorname{cd}_\ell(G_L) \le 1$.
   for every local field, with $\operatorname{cd}_p = 1$ when $p$ is the characteristic.
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
   Chapter I, Theorem 2.1 and the finiteness statements in its proof.
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the finiteness and the vanishing in degrees $\ge 3$ for finite $\mathbb{Z}/\ell^r\mathbb{Z}$-modules as
   `Formalism.GaloisCohomology.LocalFinitenessK` and `ReciprocityTheory.Gal.LocalFiniteness`.

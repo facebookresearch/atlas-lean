@@ -49,6 +49,7 @@ namespace MetaMathlibExt.ElMarraki
 
 open scoped ArithmeticFunction.Moebius ArithmeticFunction.vonMangoldt
 open MeasureTheory
+open MetaMathlibExt.BalazardBordelles (mertensSum)
 
 private lemma measurable_natFloor : Measurable (fun u : ℝ => ⌊u⌋₊) :=
   Nat.measurable_floor
@@ -75,7 +76,7 @@ public theorem el_marraki_lemma4 {x y A B : ℝ} {g h : ℝ → ℝ}
     (hA : 0 < A) (hB : 0 < B)
     (hg_pos : ∀ u, x / y ≤ u → 0 < g u) (hg_mono : MonotoneOn g (Set.Ici (x / y)))
     (hh_pos : ∀ v, y ≤ v → 0 < h v) (hh_mono : MonotoneOn h (Set.Ici y))
-    (hM : ∀ u, x / y ≤ u → |M u| ≤ A * u / g u)
+    (hM : ∀ u, x / y ≤ u → |mertensSum u| ≤ A * u / g u)
     (hrho : ∀ v, y ≤ v → |rho v| ≤ B * v / h v) :
     |N x| < 2 * x * (A * Real.log y / g (x / y) +
       3 * B * Real.log (x / y) / (Real.pi ^ 2 * h y) -
@@ -94,9 +95,9 @@ public theorem el_marraki_lemma4 {x y A B : ℝ} {g h : ℝ → ℝ}
   have hlem3 := el_marraki_lemma3 hx1 hy_pos
   -- Bound `|N x|` via `|N x| ≤ |-N x - 1| + 1`
   have hN_tri : |N x| ≤
-      |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)| +
+      |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)| +
       |∑ j ∈ Finset.Icc 1 ⌊x / y⌋₊, (μ j : ℝ) * rho (x / j)| +
-      |rho y * M (x / y)| + 1 := by
+      |rho y * mertensSum (x / y)| + 1 := by
     have h1 : N x = -(-N x - 1) - 1 := by ring
     have h2 : |N x| ≤ |-N x - 1| + 1 := by
       calc |N x| = |-(-N x - 1) - 1| := by conv_lhs => rw [h1]
@@ -104,18 +105,18 @@ public theorem el_marraki_lemma4 {x y A B : ℝ} {g h : ℝ → ℝ}
         _ = |-N x - 1| + 1 := by rw [abs_neg, abs_one]
     rw [hlem3] at h2
     have h3 := abs_sub
-      ((∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)) +
+      ((∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)) +
         ∑ j ∈ Finset.Icc 1 ⌊x / y⌋₊, (μ j : ℝ) * rho (x / j))
-      (rho y * M (x / y))
+      (rho y * mertensSum (x / y))
     have h4 := abs_add_le
-      (∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k))
+      (∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k))
       (∑ j ∈ Finset.Icc 1 ⌊x / y⌋₊, (μ j : ℝ) * rho (x / j))
     linarith
   -- Sum 1: `∑_{k ≤ y} (Λ k - 1) M(x/k)`
-  have hS1 : |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)| ≤
+  have hS1 : |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)| ≤
       (A * x / g (x / y)) * ∑ k ∈ Finset.Icc 1 ⌊y⌋₊, |Λ k - 1| / (k : ℝ) := by
-    calc |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)|
-        ≤ ∑ k ∈ Finset.Icc 1 ⌊y⌋₊, |(Λ k - 1) * M (x / k)| := Finset.abs_sum_le_sum_abs _ _
+    calc |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)|
+        ≤ ∑ k ∈ Finset.Icc 1 ⌊y⌋₊, |(Λ k - 1) * mertensSum (x / k)| := Finset.abs_sum_le_sum_abs _ _
       _ ≤ ∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (A * x / g (x / y)) * (|Λ k - 1| / (k : ℝ)) := by
           refine Finset.sum_le_sum fun k hk => ?_
           have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
@@ -124,11 +125,11 @@ public theorem el_marraki_lemma4 {x y A B : ℝ} {g h : ℝ → ℝ}
           have hxk_ge : x / y ≤ x / (k : ℝ) := div_le_div_of_nonneg_left hx_pos.le hk0 hky
           have hg_le : g (x / y) ≤ g (x / (k : ℝ)) :=
             hg_mono (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hxk_ge) hxk_ge
-          have hMk : |M (x / k)| ≤ A * (x / k) / g (x / y) :=
+          have hMk : |mertensSum (x / k)| ≤ A * (x / k) / g (x / y) :=
             (hM (x / k) hxk_ge).trans
               (div_le_div_of_nonneg_left (by positivity) hgxy_pos hg_le)
           rw [abs_mul]
-          calc |Λ k - 1| * |M (x / k)|
+          calc |Λ k - 1| * |mertensSum (x / k)|
               ≤ |Λ k - 1| * (A * (x / k) / g (x / y)) :=
                 mul_le_mul_of_nonneg_left hMk (abs_nonneg _)
             _ = (A * x / g (x / y)) * (|Λ k - 1| / (k : ℝ)) := by ring
@@ -162,18 +163,18 @@ public theorem el_marraki_lemma4 {x y A B : ℝ} {g h : ℝ → ℝ}
       _ = (B * x / h y) * ∑ j ∈ Finset.Icc 1 ⌊x / y⌋₊, |(μ j : ℝ)| / (j : ℝ) := by
           rw [← Finset.mul_sum]
   -- Cross term `|ρ(y) M(x/y)|`
-  have hS3 : |rho y * M (x / y)| ≤ A * B * x / (h y * g (x / y)) := by
+  have hS3 : |rho y * mertensSum (x / y)| ≤ A * B * x / (h y * g (x / y)) := by
     rw [abs_mul]
     have h1 := hrho y le_rfl
     have h2 := hM (x / y) le_rfl
-    calc |rho y| * |M (x / y)|
+    calc |rho y| * |mertensSum (x / y)|
         ≤ (B * y / h y) * (A * (x / y) / g (x / y)) :=
           mul_le_mul h1 h2 (abs_nonneg _) (by positivity)
       _ = A * B * x / (h y * g (x / y)) := by field_simp
   -- Plug in eq. (3.1) and Lemma 1 (2.1)
   have h31 := sum_abs_vonMangoldt_sub_one_div_lt hy20
   have h21 := sum_abs_moebius_div_lt hxy1600
-  have hS1_lt : |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * M (x / k)| <
+  have hS1_lt : |∑ k ∈ Finset.Icc 1 ⌊y⌋₊, (Λ k - 1) * mertensSum (x / k)| <
       (A * x / g (x / y)) * (2 * Real.log y - 2 * Real.log (Real.log y)) := by
     have hmul := mul_lt_mul_of_pos_left h31 (by positivity : 0 < A * x / g (x / y))
     exact lt_of_le_of_lt hS1 hmul
@@ -199,7 +200,7 @@ private theorem el_marraki_lemma4_v2 {x y A B : ℝ} {g h : ℝ → ℝ}
     (hA : 0 < A) (hB : 0 < B)
     (hg_pos : ∀ u, x / y ≤ u → 0 < g u) (hg_mono : MonotoneOn g (Set.Ici (x / y)))
     (hh_pos : ∀ v, y ≤ v → 0 < h v) (hh_mono : MonotoneOn h (Set.Ici y))
-    (hM : ∀ u, x / y ≤ u → |M u| ≤ A * u / g u)
+    (hM : ∀ u, x / y ≤ u → |mertensSum u| ≤ A * u / g u)
     (hrho : ∀ v, y ≤ v → |rho v| ≤ B * v / h v)
     (h1 : 1 / (2 * x) < 0.017 * B / h y)
     (h2 : 2.5 * A ≤ g (x / y)) :
@@ -252,7 +253,7 @@ private theorem el_marraki_lemma4_drop_k0 {x y A B : ℝ} {g h : ℝ → ℝ}
     (hA : 0 < A) (hB : 0 < B)
     (hg_pos : ∀ u, x / y ≤ u → 0 < g u) (hg_mono : MonotoneOn g (Set.Ici (x / y)))
     (hh_pos : ∀ v, y ≤ v → 0 < h v) (hh_mono : MonotoneOn h (Set.Ici y))
-    (hM : ∀ u, x / y ≤ u → |M u| ≤ A * u / g u)
+    (hM : ∀ u, x / y ≤ u → |mertensSum u| ≤ A * u / g u)
     (hrho : ∀ v, y ≤ v → |rho v| ≤ B * v / h v)
     (h1 : 1 / (2 * x) < 0.017 * B / h y)
     (h2 : 2.5 * A ≤ g (x / y))
@@ -366,7 +367,7 @@ effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 5 and Lemm
 public theorem el_marraki_prop5 {α β A B D u0 v0 T x : ℝ}
     (hα : 0 ≤ α) (hβ : 0 < β) (hαβ : α < β)
     (hA : 0 < A) (hB : 0 < B) (hD1 : 1 < D)
-    (hM : ∀ u, u0 ≤ u → |M u| ≤ A * u / (Real.log u) ^ α)
+    (hM : ∀ u, u0 ≤ u → |mertensSum u| ≤ A * u / (Real.log u) ^ α)
     (hrho : ∀ v, v0 ≤ v → |rho v| ≤ B * v / (Real.log v) ^ β)
     (hTe : Real.exp 1 < T)
     (hTmin : 0.8 * B ≤ A * D ^ β * Real.log D * T ^ ((β - α) / (β + 1)))
@@ -595,6 +596,56 @@ public lemma antitoneOn_log_rpow_div_rpow {p c T : ℝ} (hp : 0 < p) (hc : 0 < c
     have hneg : p - c * Real.log u ≤ 0 := by nlinarith
     exact mul_nonpos_of_nonneg_of_nonpos hfac_pos.le hneg
 
+/-- **Eq. (3.5) with the Stieltjes integral bounded.** For $1 < C \le x$ and a function $F$
+integrable on $(C, x]$ with $|N(u)| / (u (\log u)^2) \le F(u)$ for $u \in (C, x]$,
+$|M(x)| \le |M(C)| + |N(C)| / \log C + |N(x)| / \log x + \int_{(C, x]} F$. -/
+private lemma abs_mertensSum_le_of_eq35 {C x : ℝ} {F : ℝ → ℝ} (hC : 1 < C) (hCx : C ≤ x)
+    (hF : IntegrableOn F (Set.Ioc C x))
+    (hNF : ∀ u ∈ Set.Ioc C x, |N u| / (u * (Real.log u) ^ 2) ≤ F u) :
+    |mertensSum x| ≤ |mertensSum C| + |N C| / Real.log C + |N x| / Real.log x +
+      ∫ u in Set.Ioc C x, F u := by
+  have hlogC_pos : 0 < Real.log C := Real.log_pos hC
+  have hlogx_pos : 0 < Real.log x := Real.log_pos (lt_of_lt_of_le hC hCx)
+  have hnorm : ∀ u ∈ Set.Ioc C x, ‖N u / (u * (Real.log u) ^ 2)‖ ≤ F u := by
+    intro u hu
+    have hu1 : 1 < u := lt_trans hC hu.1
+    have hden_pos : 0 < u * (Real.log u) ^ 2 :=
+      mul_pos (by linarith) (sq_pos_of_pos (Real.log_pos hu1))
+    rw [Real.norm_eq_abs, abs_div, abs_of_pos hden_pos]
+    exact hNF u hu
+  have hint_abs_le : |∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2)| ≤
+      ∫ u in Set.Ioc C x, F u := by
+    rw [← Real.norm_eq_abs]
+    exact norm_integral_le_of_norm_le hF
+      (by filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu using hnorm u hu)
+  rw [el_marraki_eq35 hC hCx]
+  have h1 := abs_add_le (mertensSum C - N C / Real.log C + N x / Real.log x)
+    (∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2))
+  have h2 := abs_add_le (mertensSum C - N C / Real.log C) (N x / Real.log x)
+  have h3 := abs_sub (mertensSum C) (N C / Real.log C)
+  rw [abs_div, abs_of_pos hlogC_pos] at h3
+  rw [abs_div, abs_of_pos hlogx_pos] at h2
+  linarith
+
+/-- **Splitting a set integral at an intermediate point.** For $0 \le C \le x_9 \le x$ and $f$
+integrable on $(C, x]$ with $f \le c_1$ on $(C, x_9]$ and $f \le c_2$ on $(x_9, x]$, where
+$c_1, c_2 \ge 0$, $\int_{(C, x]} f \le x_9 c_1 + x c_2$. -/
+private lemma setIntegral_Ioc_split_le {f : ℝ → ℝ} {C x9 x c1 c2 : ℝ} (hC0 : 0 ≤ C)
+    (hC9 : C ≤ x9) (h9x : x9 ≤ x) (hf : IntegrableOn f (Set.Ioc C x)) (hc1 : 0 ≤ c1)
+    (hc2 : 0 ≤ c2) (h1 : ∀ u ∈ Set.Ioc C x9, f u ≤ c1) (h2 : ∀ u ∈ Set.Ioc x9 x, f u ≤ c2) :
+    ∫ u in Set.Ioc C x, f u ≤ x9 * c1 + x * c2 := by
+  have hint1 := hf.mono_set (Set.Ioc_subset_Ioc_right h9x)
+  have hint2 := hf.mono_set (Set.Ioc_subset_Ioc_left hC9)
+  rw [← Set.Ioc_union_Ioc_eq_Ioc hC9 h9x,
+    setIntegral_union (Set.Ioc_disjoint_Ioc_of_le le_rfl) measurableSet_Ioc hint1 hint2]
+  have hle1 : ∫ u in Set.Ioc C x9, f u ≤ ∫ _u in Set.Ioc C x9, c1 :=
+    setIntegral_mono_on hint1 (integrableOn_const (by simp)) measurableSet_Ioc h1
+  have hle2 : ∫ u in Set.Ioc x9 x, f u ≤ ∫ _u in Set.Ioc x9 x, c2 :=
+    setIntegral_mono_on hint2 (integrableOn_const (by simp)) measurableSet_Ioc h2
+  rw [setIntegral_const, smul_eq_mul, Real.volume_real_Ioc_of_le hC9] at hle1
+  rw [setIntegral_const, smul_eq_mul, Real.volume_real_Ioc_of_le h9x] at hle2
+  nlinarith [mul_nonneg hC0 hc1, mul_nonneg (hC0.trans hC9) hc2]
+
 /-- **Stieltjes upgrade from $|N(u)|$ to $|M(x)|$ (power-of-logarithm form).** Let $M$ and $N$
 be as in `ElMarraki.Identities`. For real $a > -1$, $C > 1$, $K_C \ge 0$,
 $\varepsilon_0, \varepsilon > 0$, $T$ with $\log C \le 0.9 T$ and $10(a + 1) \le T$, and
@@ -607,11 +658,11 @@ effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 7, eq. (4.
 public theorem el_marraki_prop7 {a C K_C eps0 eps T x : ℝ}
     (ha : -1 < a) (hC : 1 < C) (hKC : 0 ≤ K_C) (heps0 : 0 < eps0) (_heps : 0 < eps)
     (hCT : Real.log C ≤ 0.9 * T) (haT : 10 * (a + 1) ≤ T)
-    (hMC : |M C| ≤ K_C * C)
+    (hMC : |mertensSum C| ≤ K_C * C)
     (hN_C : ∀ u, C ≤ u → |N u| ≤ eps0 * u / (Real.log u) ^ a)
     (hN_T : ∀ u, Real.exp T ≤ u → |N u| ≤ eps * u / (Real.log u) ^ a)
     (hxT : Real.exp T ≤ x) :
-    |M x| ≤
+    |mertensSum x| ≤
       (eps + (K_C + eps0 / (Real.log C) ^ (a + 1)) * (C * T ^ (a + 1) / Real.exp T) +
         eps0 * T ^ (a + 1) / ((Real.log C) ^ (a + 2) * Real.exp (T / 10)) +
         eps0 / (T * (0.9 : ℝ) ^ (a + 2))) * x / (Real.log x) ^ (a + 1) := by
@@ -639,11 +690,6 @@ public theorem el_marraki_prop7 {a C K_C eps0 eps T x : ℝ}
   have hx9_le_x : x9 ≤ x := by
     simpa [x9] using Real.rpow_le_rpow_of_exponent_le hx_gt1.le (by norm_num : (9 / 10 : ℝ) ≤ 1)
   have hCx : C ≤ x := le_trans hC_le_x9 hx9_le_x
-  -- Apply eq. (3.5)
-  have heq35 := el_marraki_eq35 hC hCx
-  have hN_meas : Measurable N :=
-    (measurable_of_countable (fun k : ℕ => ∑ n ∈ Finset.Icc 1 k, (μ n : ℝ) * Real.log n)).comp
-      measurable_natFloor
   have hcont_ub : ContinuousOn (fun u : ℝ => eps0 / (Real.log u) ^ (a + 2)) (Set.Icc C x) := by
     intro u hu
     have hu1 : 1 < u := lt_of_lt_of_le hC hu.1
@@ -655,95 +701,36 @@ public theorem el_marraki_prop7 {a C K_C eps0 eps T x : ℝ}
     exact (continuousAt_const.div hden (Real.rpow_pos_of_pos hlogu _).ne').continuousWithinAt
   have hint_ub : IntegrableOn (fun u : ℝ => eps0 / (Real.log u) ^ (a + 2)) (Set.Ioc C x) :=
     hcont_ub.integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self
-  have hint_N : IntegrableOn (fun u : ℝ => N u / (u * (Real.log u) ^ 2)) (Set.Ioc C x) := by
-    refine hint_ub.mono'
-      (hN_meas.div (measurable_id.mul (Real.measurable_log.pow_const 2))).aestronglyMeasurable ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
-    have huC : C ≤ u := hu.1.le
-    have hu1 : 1 < u := lt_of_lt_of_le hC huC
+  have hNF : ∀ u ∈ Set.Ioc C x,
+      |N u| / (u * (Real.log u) ^ 2) ≤ eps0 / (Real.log u) ^ (a + 2) := by
+    intro u hu
+    have hu1 : 1 < u := lt_trans hC hu.1
     have hu0 : 0 < u := by linarith
     have hlogu : 0 < Real.log u := Real.log_pos hu1
-    have hden_pos : 0 < u * (Real.log u) ^ 2 := mul_pos hu0 (sq_pos_of_pos hlogu)
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos hden_pos]
-    have hNu := hN_C u huC
     have hpow : (Real.log u) ^ a * (Real.log u) ^ 2 = (Real.log u) ^ (a + 2) := by
       rw [show (Real.log u) ^ 2 = (Real.log u) ^ (2 : ℝ) by norm_cast, ← Real.rpow_add hlogu]
     calc |N u| / (u * (Real.log u) ^ 2)
         ≤ (eps0 * u / (Real.log u) ^ a) / (u * (Real.log u) ^ 2) :=
-          div_le_div_of_nonneg_right hNu hden_pos.le
+          div_le_div_of_nonneg_right (hN_C u hu.1.le) (by positivity)
       _ = eps0 / ((Real.log u) ^ a * (Real.log u) ^ 2) := by field_simp
       _ = eps0 / (Real.log u) ^ (a + 2) := by rw [hpow]
-  have hint_abs_le : |∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2)| ≤
-      ∫ u in Set.Ioc C x, eps0 / (Real.log u) ^ (a + 2) := by
-    calc |∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2)|
-        = ‖∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2)‖ := (Real.norm_eq_abs _).symm
-      _ ≤ ∫ u in Set.Ioc C x, ‖N u / (u * (Real.log u) ^ 2)‖ := norm_integral_le_integral_norm _
-      _ ≤ ∫ u in Set.Ioc C x, eps0 / (Real.log u) ^ (a + 2) := by
-          refine setIntegral_mono_on hint_N.norm hint_ub measurableSet_Ioc fun u hu => ?_
-          have huC : C ≤ u := hu.1.le
-          have hu1 : 1 < u := lt_of_lt_of_le hC huC
-          have hu0 : 0 < u := by linarith
-          have hlogu : 0 < Real.log u := Real.log_pos hu1
-          have hden_pos : 0 < u * (Real.log u) ^ 2 := mul_pos hu0 (sq_pos_of_pos hlogu)
-          rw [Real.norm_eq_abs, abs_div, abs_of_pos hden_pos]
-          have hpow : (Real.log u) ^ a * (Real.log u) ^ 2 = (Real.log u) ^ (a + 2) := by
-            rw [show (Real.log u) ^ 2 = (Real.log u) ^ (2 : ℝ) by norm_cast, ← Real.rpow_add hlogu]
-          calc |N u| / (u * (Real.log u) ^ 2)
-              ≤ (eps0 * u / (Real.log u) ^ a) / (u * (Real.log u) ^ 2) :=
-                div_le_div_of_nonneg_right (hN_C u huC) hden_pos.le
-            _ = eps0 / ((Real.log u) ^ a * (Real.log u) ^ 2) := by field_simp
-            _ = eps0 / (Real.log u) ^ (a + 2) := by rw [hpow]
   -- Split `∫_C^x eps0 / (log u)^{a+2} du` at `x9 = x^{9/10}`
   have hint_split : ∫ u in Set.Ioc C x, eps0 / (Real.log u) ^ (a + 2) ≤
       eps0 * x9 / (Real.log C) ^ (a + 2) + eps0 * x / (0.9 * Real.log x) ^ (a + 2) := by
-    have hunion : Set.Ioc C x = Set.Ioc C x9 ∪ Set.Ioc x9 x :=
-      (Set.Ioc_union_Ioc_eq_Ioc hC_le_x9 hx9_le_x).symm
-    have hdisj : Disjoint (Set.Ioc C x9) (Set.Ioc x9 x) :=
-      Set.Ioc_disjoint_Ioc_of_le le_rfl
-    have hint1 : IntegrableOn (fun u : ℝ => eps0 / (Real.log u) ^ (a + 2)) (Set.Ioc C x9) :=
-      hint_ub.mono_set (Set.Ioc_subset_Ioc_right hx9_le_x)
-    have hint2 : IntegrableOn (fun u : ℝ => eps0 / (Real.log u) ^ (a + 2)) (Set.Ioc x9 x) :=
-      hint_ub.mono_set (Set.Ioc_subset_Ioc_left hC_le_x9)
-    rw [hunion, setIntegral_union hdisj measurableSet_Ioc hint1 hint2]
-    have hpart1 : ∫ u in Set.Ioc C x9, eps0 / (Real.log u) ^ (a + 2) ≤
-        eps0 * x9 / (Real.log C) ^ (a + 2) := by
-      have hc_int : IntegrableOn (fun _ : ℝ => eps0 / (Real.log C) ^ (a + 2)) (Set.Ioc C x9) :=
-        integrableOn_const (by simp)
-      have hle : ∫ u in Set.Ioc C x9, eps0 / (Real.log u) ^ (a + 2) ≤
-          ∫ _u in Set.Ioc C x9, eps0 / (Real.log C) ^ (a + 2) := by
-        refine setIntegral_mono_on hint1 hc_int measurableSet_Ioc fun u hu => ?_
-        refine div_le_div_of_nonneg_left heps0.le (Real.rpow_pos_of_pos hlogC_pos _) ?_
-        exact Real.rpow_le_rpow hlogC_pos.le (Real.log_le_log (by linarith) hu.1.le) ha2.le
-      rw [setIntegral_const, smul_eq_mul, Real.volume_real_Ioc_of_le hC_le_x9] at hle
-      have hpos : 0 ≤ eps0 / (Real.log C) ^ (a + 2) := by positivity
-      have hsub : x9 - C ≤ x9 := by linarith
-      calc ∫ u in Set.Ioc C x9, eps0 / (Real.log u) ^ (a + 2)
-          ≤ (x9 - C) * (eps0 / (Real.log C) ^ (a + 2)) := hle
-        _ ≤ x9 * (eps0 / (Real.log C) ^ (a + 2)) := mul_le_mul_of_nonneg_right hsub hpos
-        _ = eps0 * x9 / (Real.log C) ^ (a + 2) := by ring
-    have hpart2 : ∫ u in Set.Ioc x9 x, eps0 / (Real.log u) ^ (a + 2) ≤
-        eps0 * x / (0.9 * Real.log x) ^ (a + 2) := by
-      have hlogx9 : Real.log x9 = 0.9 * Real.log x := by
-        simp only [x9]; rw [Real.log_rpow hx_pos]; norm_num
-      have hlogx9_pos : 0 < 0.9 * Real.log x := by linarith
-      have hc_int : IntegrableOn (fun _ : ℝ => eps0 / (0.9 * Real.log x) ^ (a +
-        2)) (Set.Ioc x9 x) :=
-        integrableOn_const (by simp)
-      have hle : ∫ u in Set.Ioc x9 x, eps0 / (Real.log u) ^ (a + 2) ≤
-          ∫ _u in Set.Ioc x9 x, eps0 / (0.9 * Real.log x) ^ (a + 2) := by
-        refine setIntegral_mono_on hint2 hc_int measurableSet_Ioc fun u hu => ?_
-        refine div_le_div_of_nonneg_left heps0.le (Real.rpow_pos_of_pos hlogx9_pos _) ?_
-        rw [← hlogx9]
-        exact Real.rpow_le_rpow (by linarith)
-          (Real.log_le_log (Real.rpow_pos_of_pos hx_pos _) hu.1.le) ha2.le
-      rw [setIntegral_const, smul_eq_mul, Real.volume_real_Ioc_of_le hx9_le_x] at hle
-      have hpos : 0 ≤ eps0 / (0.9 * Real.log x) ^ (a + 2) := by positivity
-      have hsub : x - x9 ≤ x := by linarith [Real.rpow_pos_of_pos hx_pos (9 / 10 : ℝ)]
-      calc ∫ u in Set.Ioc x9 x, eps0 / (Real.log u) ^ (a + 2)
-          ≤ (x - x9) * (eps0 / (0.9 * Real.log x) ^ (a + 2)) := hle
-        _ ≤ x * (eps0 / (0.9 * Real.log x) ^ (a + 2)) := mul_le_mul_of_nonneg_right hsub hpos
-        _ = eps0 * x / (0.9 * Real.log x) ^ (a + 2) := by ring
-    linarith
+    have hlogx9 : Real.log x9 = 0.9 * Real.log x := by
+      simp only [x9]; rw [Real.log_rpow hx_pos]; norm_num
+    have hlogx9_pos : 0 < 0.9 * Real.log x := by linarith
+    refine le_of_le_of_eq (setIntegral_Ioc_split_le
+      (c1 := eps0 / (Real.log C) ^ (a + 2))
+      (c2 := eps0 / (0.9 * Real.log x) ^ (a + 2))
+      (by linarith) hC_le_x9 hx9_le_x hint_ub (by positivity) (by positivity)
+      (fun u hu => ?_) (fun u hu => ?_)) (by ring)
+    · refine div_le_div_of_nonneg_left heps0.le (Real.rpow_pos_of_pos hlogC_pos _) ?_
+      exact Real.rpow_le_rpow hlogC_pos.le (Real.log_le_log (by linarith) hu.1.le) ha2.le
+    · refine div_le_div_of_nonneg_left heps0.le (Real.rpow_pos_of_pos hlogx9_pos _) ?_
+      rw [← hlogx9]
+      exact Real.rpow_le_rpow (by linarith)
+        (Real.log_le_log (Real.rpow_pos_of_pos hx_pos _) hu.1.le) ha2.le
   -- Assemble `|M x|` bound before factoring out `x / (log x)^{a+1}`
   have hNC_div : |N C| / Real.log C ≤ (eps0 / (Real.log C) ^ (a + 1)) * C := by
     have h1 := hN_C C le_rfl
@@ -763,20 +750,11 @@ public theorem el_marraki_prop7 {a C K_C eps0 eps T x : ℝ}
           div_le_div_of_nonneg_right h1 hlogx_pos.le
       _ = eps * x / ((Real.log x) ^ a * Real.log x) := by ring
       _ = eps * x / (Real.log x) ^ (a + 1) := by rw [hpow]
-  have hM_bound : |M x| ≤ (K_C + eps0 / (Real.log C) ^ (a + 1)) * C +
+  have hM_bound : |mertensSum x| ≤ (K_C + eps0 / (Real.log C) ^ (a + 1)) * C +
       eps * x / (Real.log x) ^ (a + 1) +
       eps0 * x9 / (Real.log C) ^ (a + 2) +
       eps0 * x / (0.9 * Real.log x) ^ (a + 2) := by
-    have htri : |M x| ≤ |M C| + |N C| / Real.log C + |N x| / Real.log x +
-        |∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2)| := by
-      rw [heq35]
-      have h1 := abs_add_le (M C - N C / Real.log C + N x / Real.log x)
-        (∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2))
-      have h2 := abs_add_le (M C - N C / Real.log C) (N x / Real.log x)
-      have h3 := abs_sub (M C) (N C / Real.log C)
-      rw [abs_div, abs_of_pos hlogC_pos] at h3
-      rw [abs_div, abs_of_pos hlogx_pos] at h2
-      linarith
+    have htri := abs_mertensSum_le_of_eq35 hC hCx hint_ub hNF
     linarith
   -- Apply antitone bounds at `x ≥ exp T`
   have hanti1 : (Real.log x) ^ (a + 1) / x ≤ T ^ (a + 1) / Real.exp T := by
@@ -845,7 +823,7 @@ public theorem el_marraki_prop7 {a C K_C eps0 eps T x : ℝ}
     have hrhs : eps0 * x / ((0.9 : ℝ) ^ (a + 2) * (Real.log x) ^ (a + 1)) * (1 / T) =
         (eps0 / (T * (0.9 : ℝ) ^ (a + 2))) * x / (Real.log x) ^ (a + 1) := by ring
     linarith
-  calc |M x|
+  calc |mertensSum x|
       ≤ (K_C + eps0 / (Real.log C) ^ (a + 1)) * C +
           eps * x / (Real.log x) ^ (a + 1) +
           eps0 * x9 / (Real.log C) ^ (a + 2) +
@@ -1126,7 +1104,8 @@ Source: M. El Marraki, *Fonction sommatoire de la fonction de Möbius, 3. Majora
 effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 8 and Lemma 9, eq. (5.2). -/
 public theorem el_marraki_prop8 {α : ℕ} {A B R u0 v0 T x : ℝ}
     (hA : 0 < A) (hB : 0 < B) (hR : 1 < R)
-    (hM : ∀ u, u0 ≤ u → |M u| ≤ A * u * (Real.log (Real.log u)) ^ (2 * α) / (Real.log u) ^ α)
+    (hM : ∀ u, u0 ≤ u →
+      |mertensSum u| ≤ A * u * (Real.log (Real.log u)) ^ (2 * α) / (Real.log u) ^ α)
     (hrho : ∀ v, v0 ≤ v →
       |rho v| ≤ B * v * (Real.log v / R) ^ (1 / 4 : ℝ) / Real.exp (Real.sqrt (Real.log v / R)))
     (hT1 : 4 * R ^ 2 * ((α : ℝ) + 1) ^ 4 ≤ T)
@@ -1436,7 +1415,7 @@ public theorem el_marraki_prop8 {α : ℕ} {A B R u0 v0 T x : ℝ}
       simp only [h]; rw [hsqrt_eq, hpow14, Real.sqrt_eq_rpow]
     rw [hhy_eq, div_div_eq_mul_div]
     exact h1
-  have hM' : ∀ u, x / y ≤ u → |M u| ≤ A * u / g u := by
+  have hM' : ∀ u, x / y ≤ u → |mertensSum u| ≤ A * u / g u := by
     intro u hu
     have hMu := hM u (hu0.trans hu)
     simpa only [g, div_div_eq_mul_div, mul_assoc] using hMu
@@ -1573,13 +1552,13 @@ effectives fortes*, J. Théor. Nombres Bordeaux 7 (1995), Proposition 10, eq. (5
 public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
     (hC : Real.exp (Real.exp 2) ≤ C) (hKC : 0 ≤ K_C) (heps0 : 0 < eps0) (_heps : 0 < eps)
     (hCT : Real.log C ≤ 0.9 * T) (haT : 10 * ((α : ℝ) + 1) ≤ T)
-    (hMC : |M C| ≤ K_C * C)
+    (hMC : |mertensSum C| ≤ K_C * C)
     (hN_C : ∀ u, C ≤ u → |N u| ≤
       eps0 * u * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ α)
     (hN_T : ∀ u, Real.exp T ≤ u →
       |N u| ≤ eps * u * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ α)
     (hxT : Real.exp T ≤ x) :
-    |M x| ≤
+    |mertensSum x| ≤
       (eps + (K_C + eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 1)) *
           (C * T ^ (α + 1) / (Real.exp T * (Real.log T) ^ (2 * α + 2))) +
         eps0 * T ^ (α + 1) * (Real.log (Real.log C)) ^ (2 * α + 2) /
@@ -1633,10 +1612,6 @@ public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
       Real.log_le_log (by linarith [Set.mem_Ici.mp hu₁]) hle
     have hstep := hbase (Set.mem_Ici.mpr hl1) (Set.mem_Ici.mpr hl2) hll
     simpa only [Real.rpow_natCast] using hstep
-  have heq35 := el_marraki_eq35 hC1 hCx
-  have hN_meas : Measurable N :=
-    (measurable_of_countable (fun k : ℕ => ∑ n ∈ Finset.Icc 1 k, (μ n : ℝ) * Real.log n)).comp
-      measurable_natFloor
   have hcont_ub : ContinuousOn
       (fun u : ℝ => eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α + 2))
       (Set.Icc C x) := by
@@ -1653,121 +1628,53 @@ public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
   have hint_ub : IntegrableOn
       (fun u : ℝ => eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α + 2))
       (Set.Ioc C x) := hcont_ub.integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self
-  have hint_N : IntegrableOn (fun u : ℝ => N u / (u * (Real.log u) ^ 2)) (Set.Ioc C x) := by
-    refine hint_ub.mono'
-      (hN_meas.div (measurable_id.mul (Real.measurable_log.pow_const 2))).aestronglyMeasurable ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioc] with u hu
-    have huC : C ≤ u := hu.1.le
-    have hu1 : 1 < u := lt_of_lt_of_le hC1 huC
+  have hNF : ∀ u ∈ Set.Ioc C x, |N u| / (u * (Real.log u) ^ 2) ≤
+      eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α + 2) := by
+    intro u hu
+    have hu1 : 1 < u := lt_trans hC1 hu.1
     have hu0 : 0 < u := by linarith
     have hlogu : 0 < Real.log u := Real.log_pos hu1
-    have hden_pos : 0 < u * (Real.log u) ^ 2 := mul_pos hu0 (sq_pos_of_pos hlogu)
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos hden_pos]
     calc |N u| / (u * (Real.log u) ^ 2)
         ≤ (eps0 * u * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ α) /
-            (u * (Real.log u) ^ 2) := div_le_div_of_nonneg_right (hN_C u huC) hden_pos.le
+            (u * (Real.log u) ^ 2) := div_le_div_of_nonneg_right (hN_C u hu.1.le) (by positivity)
       _ = eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α + 2) := by
           rw [pow_add]; field_simp [hu0.ne', hlogu.ne']; ring
-  have hint_abs_le : |∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2)| ≤
-      ∫ u in Set.Ioc C x, eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α + 2) :=
-        by
-    calc |∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2)|
-        = ‖∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2)‖ := (Real.norm_eq_abs _).symm
-      _ ≤ ∫ u in Set.Ioc C x, ‖N u / (u * (Real.log u) ^ 2)‖ := norm_integral_le_integral_norm _
-      _ ≤ ∫ u in Set.Ioc C x, eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α +
-        2) := by
-          refine setIntegral_mono_on hint_N.norm hint_ub measurableSet_Ioc fun u hu => ?_
-          have huC : C ≤ u := hu.1.le
-          have hu1 : 1 < u := lt_of_lt_of_le hC1 huC
-          have hu0 : 0 < u := by linarith
-          have hlogu : 0 < Real.log u := Real.log_pos hu1
-          have hden_pos : 0 < u * (Real.log u) ^ 2 := mul_pos hu0 (sq_pos_of_pos hlogu)
-          rw [Real.norm_eq_abs, abs_div, abs_of_pos hden_pos]
-          calc |N u| / (u * (Real.log u) ^ 2)
-              ≤ (eps0 * u * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ α) /
-                  (u * (Real.log u) ^ 2) := div_le_div_of_nonneg_right (hN_C u huC) hden_pos.le
-            _ = eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α + 2) := by
-                rw [pow_add]; field_simp [hu0.ne', hlogu.ne']; ring
   -- Split the integral at `x9`
   have hint_split :
       ∫ u in Set.Ioc C x, eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α + 2) ≤
       eps0 * x9 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 2) +
       eps0 * x * (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2) := by
-    have hunion : Set.Ioc C x = Set.Ioc C x9 ∪ Set.Ioc x9 x :=
-      (Set.Ioc_union_Ioc_eq_Ioc hC_le_x9 hx9_le_x).symm
-    have hdisj : Disjoint (Set.Ioc C x9) (Set.Ioc x9 x) := Set.Ioc_disjoint_Ioc_of_le le_rfl
-    have hint1 := hint_ub.mono_set (Set.Ioc_subset_Ioc_right hx9_le_x)
-    have hint2 := hint_ub.mono_set (Set.Ioc_subset_Ioc_left hC_le_x9)
-    rw [hunion, setIntegral_union hdisj measurableSet_Ioc hint1 hint2]
-    have hpart1 : ∫ u in Set.Ioc C x9,
-        eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α + 2) ≤
-        eps0 * x9 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 2) := by
-      have hc_int : IntegrableOn
-          (fun _ : ℝ => eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 2))
-          (Set.Ioc C x9) := integrableOn_const (by simp)
-      have hle : ∫ u in Set.Ioc C x9,
-          eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α + 2) ≤
-          ∫ _u in Set.Ioc C x9,
-            eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 2) := by
-        refine setIntegral_mono_on hint1 hc_int measurableSet_Ioc fun u hu => ?_
-        have hstep := hanti_int (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hu.1.le) hu.1.le
-        have := mul_le_mul_of_nonneg_left hstep heps0.le
-        simpa [mul_div_assoc] using this
-      rw [setIntegral_const, smul_eq_mul, Real.volume_real_Ioc_of_le hC_le_x9] at hle
-      have hpos : 0 ≤ eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 2) := by
-        positivity
-      have hsub : x9 - C ≤ x9 := by linarith
-      calc _ ≤ (x9 - C) * (eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α +
-        2)) := hle
-        _ ≤ x9 * (eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 2)) :=
-          mul_le_mul_of_nonneg_right hsub hpos
-        _ = eps0 * x9 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 2) := by ring
-    have hpart2 : ∫ u in Set.Ioc x9 x,
-        eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α + 2) ≤
-        eps0 * x * (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2) := by
-      have hlogx9 : Real.log x9 = 0.9 * Real.log x := by
-        simp only [x9]; rw [Real.log_rpow hx_pos]; norm_num
-      have hllx9_le : Real.log (Real.log x9) ≤ Real.log (Real.log x) :=
-        Real.log_le_log (by rw [hlogx9]; linarith) (by rw [hlogx9]; linarith)
-      have hllx9_pos : 0 < Real.log (Real.log x9) := by
-        have h1 : Real.exp 2 ≤ Real.log x9 :=
-          le_trans hlogC_ge_e2 (Real.log_le_log (by linarith) hC_le_x9)
-        have h2 := Real.log_le_log (Real.exp_pos 2) h1; rw [Real.log_exp] at h2; linarith
-      have hc_int : IntegrableOn
-          (fun _ : ℝ => eps0 * (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2))
-          (Set.Ioc x9 x) := integrableOn_const (by simp)
-      have hle : ∫ u in Set.Ioc x9 x,
-          eps0 * (Real.log (Real.log u)) ^ (2 * α + 2) / (Real.log u) ^ (α + 2) ≤
-          ∫ _u in Set.Ioc x9 x,
-            eps0 * (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2) := by
-        refine setIntegral_mono_on hint2 hc_int measurableSet_Ioc fun u hu => ?_
-        have hstep :=
-          hanti_int (Set.mem_Ici.mpr hC_le_x9) (Set.mem_Ici.mpr (hC_le_x9.trans hu.1.le)) hu.1.le
-        have hnum : (Real.log (Real.log x9)) ^ (2 * α + 2) ≤
-          (Real.log (Real.log x)) ^ (2 * α + 2) :=
-          pow_le_pow_left₀ hllx9_pos.le hllx9_le _
-        have hstep2 : (Real.log (Real.log x9)) ^ (2 * α + 2) / (Real.log x9) ^ (α + 2) ≤
-            (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2) := by
-          calc (Real.log (Real.log x9)) ^ (2 * α + 2) / (Real.log x9) ^ (α + 2)
-              ≤ (Real.log (Real.log x)) ^ (2 * α + 2) / (Real.log x9) ^ (α + 2) :=
-                div_le_div_of_nonneg_right hnum (pow_nonneg (by rw [hlogx9]; linarith) _)
-            _ = (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2) := by
-                rw [hlogx9]
-        have hcomb := le_trans hstep hstep2
-        have := mul_le_mul_of_nonneg_left hcomb heps0.le
-        simpa [mul_div_assoc] using this
-      rw [setIntegral_const, smul_eq_mul, Real.volume_real_Ioc_of_le hx9_le_x] at hle
-      have hpos : 0 ≤
-        eps0 * (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2) := by
-        positivity
-      have hsub : x - x9 ≤ x := by linarith [Real.rpow_pos_of_pos hx_pos (9 / 10 : ℝ)]
-      calc _ ≤ (x - x9) * (eps0 * (Real.log (Real.log x)) ^ (2 * α +
-        2) / (0.9 * Real.log x) ^ (α + 2)) := hle
-        _ ≤ x * (eps0 * (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2)) :=
-          mul_le_mul_of_nonneg_right hsub hpos
-        _ = eps0 * x * (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2) := by
-          ring
-    linarith
+    have hlogx9 : Real.log x9 = 0.9 * Real.log x := by
+      simp only [x9]; rw [Real.log_rpow hx_pos]; norm_num
+    have hllx9_le : Real.log (Real.log x9) ≤ Real.log (Real.log x) :=
+      Real.log_le_log (by rw [hlogx9]; linarith) (by rw [hlogx9]; linarith)
+    have hllx9_pos : 0 < Real.log (Real.log x9) := by
+      have h1 : Real.exp 2 ≤ Real.log x9 :=
+        le_trans hlogC_ge_e2 (Real.log_le_log (by linarith) hC_le_x9)
+      have h2 := Real.log_le_log (Real.exp_pos 2) h1; rw [Real.log_exp] at h2; linarith
+    refine le_of_le_of_eq (setIntegral_Ioc_split_le
+      (c1 := eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 2))
+      (c2 := eps0 * (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2))
+      (by linarith) hC_le_x9 hx9_le_x hint_ub (by positivity) (by positivity)
+      (fun u hu => ?_) (fun u hu => ?_)) (by ring)
+    · have hstep := hanti_int (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr hu.1.le) hu.1.le
+      have := mul_le_mul_of_nonneg_left hstep heps0.le
+      simpa [mul_div_assoc] using this
+    · have hstep :=
+        hanti_int (Set.mem_Ici.mpr hC_le_x9) (Set.mem_Ici.mpr (hC_le_x9.trans hu.1.le)) hu.1.le
+      have hnum : (Real.log (Real.log x9)) ^ (2 * α + 2) ≤
+        (Real.log (Real.log x)) ^ (2 * α + 2) :=
+        pow_le_pow_left₀ hllx9_pos.le hllx9_le _
+      have hstep2 : (Real.log (Real.log x9)) ^ (2 * α + 2) / (Real.log x9) ^ (α + 2) ≤
+          (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2) := by
+        calc (Real.log (Real.log x9)) ^ (2 * α + 2) / (Real.log x9) ^ (α + 2)
+            ≤ (Real.log (Real.log x)) ^ (2 * α + 2) / (Real.log x9) ^ (α + 2) :=
+              div_le_div_of_nonneg_right hnum (pow_nonneg (by rw [hlogx9]; linarith) _)
+          _ = (Real.log (Real.log x)) ^ (2 * α + 2) / (0.9 * Real.log x) ^ (α + 2) := by
+              rw [hlogx9]
+      have hcomb := le_trans hstep hstep2
+      have := mul_le_mul_of_nonneg_left hcomb heps0.le
+      simpa [mul_div_assoc] using this
   -- Assemble `|M x|` and apply antitone bounds at `x ≥ exp T`
   have hanti1 : (Real.log x) ^ (α + 1) / x ≤ T ^ (α + 1) / Real.exp T := by
     have h := antitoneOn_log_rpow_div_rpow (by positivity : (0 : ℝ) < (α + 1 : ℕ)) one_pos
@@ -1800,16 +1707,7 @@ public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
           div_le_div_of_nonneg_right h1 hlogx_pos.le
       _ = eps * x * (Real.log (Real.log x)) ^ (2 * α + 2) / (Real.log x) ^ (α + 1) := by
           rw [pow_succ]; ring
-  have htri : |M x| ≤ |M C| + |N C| / Real.log C + |N x| / Real.log x +
-      |∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2)| := by
-    rw [heq35]
-    have h1 := abs_add_le (M C - N C / Real.log C + N x / Real.log x)
-      (∫ u in Set.Ioc C x, N u / (u * (Real.log u) ^ 2))
-    have h2 := abs_add_le (M C - N C / Real.log C) (N x / Real.log x)
-    have h3 := abs_sub (M C) (N C / Real.log C)
-    rw [abs_div, abs_of_pos hlogC_pos] at h3
-    rw [abs_div, abs_of_pos hlogx_pos] at h2
-    linarith
+  have htri := abs_mertensSum_le_of_eq35 hC1 hCx hint_ub hNF
   set W : ℝ := x * (Real.log (Real.log x)) ^ (2 * α + 2) / (Real.log x) ^ (α + 1)
   have hW_pos : 0 < W := by positivity
   have hB1 : (K_C + eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 1)) * C ≤
@@ -1875,7 +1773,7 @@ public theorem el_marraki_prop10 {α : ℕ} {C K_C eps0 eps T x : ℝ}
     have hrhs : (eps0 / (0.9 : ℝ) ^ (α + 2)) * W * (1 / T) =
         (eps0 / ((0.9 : ℝ) ^ (α + 2) * T)) * W := by ring
     linarith
-  have hfinal : |M x| ≤
+  have hfinal : |mertensSum x| ≤
       (eps + (K_C + eps0 * (Real.log (Real.log C)) ^ (2 * α + 2) / (Real.log C) ^ (α + 1)) *
           (C * T ^ (α + 1) / (Real.exp T * (Real.log T) ^ (2 * α + 2))) +
         eps0 * T ^ (α + 1) * (Real.log (Real.log C)) ^ (2 * α + 2) /

@@ -25,7 +25,7 @@ namespace MathlibExt.Combinatorics.MonochromaticSquareSumErdosProblem439Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #439, https://www.erdosproblems.com/439 (status
-PROVED). UnsolvedMath record UM-30006870 (`EP-439`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006870 (`EP-439`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Colourings are maps `ℕ → Fin r` and `x, y` are positive integers, as in the page's restatement (the
 graph on `ℕ` joining `m` and `n` when `m + n` is a square has chromatic number `ℵ₀`); this implies

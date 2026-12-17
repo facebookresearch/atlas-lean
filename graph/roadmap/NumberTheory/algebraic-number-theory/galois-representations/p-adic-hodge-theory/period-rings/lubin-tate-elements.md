@@ -23,6 +23,10 @@ Such systems exist, and any such system satisfies: $t_h$ is invertible in $B_{\m
 - [Frobenius eigenspaces of B_cris^+ and the ring B_e](frobenius-eigenspaces-of-b-cris-plus.md), for $V_1 = \mathbb{Q}_p t$ (Theorem 7.28 (2)); and $\theta(P_{h,d}^+) = C$ follows as $\theta(xy^{d-1}) = c$ for $x, y \in P_{h,1}^+$ with $\theta(x) = c$, $\theta(y) = 1$
 - the surjectivity of $V_{hr} \to V_h$ for all $h, r$, from which Fontaine–Ouyang deduce the existence of a compatible system; the simultaneous choice over all $h$ is left implicit in the source
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by L. Fargues and J.-M. Fontaine, *Courbes et fibrés vectoriels en théorie de Hodge p-adique*, Astérisque 406 (2018) (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §7.3.2, Definition 7.32 and Lemma 7.33 with its proof, p. 172; Proposition 7.35 (2) and the end of its proof, pp. 173–175; the paragraph before Definition 7.36, Definition 7.36, Proposition 7.37, p. 175.
