@@ -56,11 +56,6 @@ def collapse (K : CochainComplex C ℤ) : cylinder K ⟶ K :=
   CochainComplex.mappingCone.desc (signedDiagonal K) 0 (biprod.desc (𝟙 K) (𝟙 K)) (by
     simp [signedDiagonal])
 
-/-- The actual collapse fixes the boundary sum. -/
-theorem boundary_collapse (K : CochainComplex C ℤ) :
-    boundary K ≫ collapse K = biprod.desc (𝟙 K) (𝟙 K) :=
-  CochainComplex.mappingCone.inr_desc _ _ _ _
-
 /-- A genuine relative projection with lifting against all cochain monomorphisms. -/
 def IsTrivialMonoFibration {P K : CochainComplex C ℤ} (r : P ⟶ K) : Prop :=
   ∀ (A B : CochainComplex C ℤ) (i : A ⟶ B), Mono i → HasLiftingProperty i r
@@ -81,7 +76,9 @@ theorem liftingSquare {K P : CochainComplex C ℤ} (r : P ⟶ K) (a b : K ⟶ P)
     (ha : a ≫ r = 𝟙 K) (hb : b ≫ r = 𝟙 K) :
     CommSq (biprod.desc a b) (boundary K) r (collapse K) :=
   ⟨by
-    rw [boundary_collapse]
+    have hbc : boundary K ≫ collapse K = biprod.desc (𝟙 K) (𝟙 K) :=
+      CochainComplex.mappingCone.inr_desc _ _ _ _
+    rw [hbc]
     apply biprod.hom_ext'
     · simpa only [biprod.inl_desc_assoc, biprod.inl_desc] using ha
     · simpa only [biprod.inr_desc_assoc, biprod.inr_desc] using hb⟩

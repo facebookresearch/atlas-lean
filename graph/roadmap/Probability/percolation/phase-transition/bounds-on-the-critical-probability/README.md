@@ -31,7 +31,7 @@
 - [Injectivity of the plane embedding](pcv-site-embed-injective.md)
 - [Plane embedding preserves and reflects adjacency](pcv-site-embed-adj-iff.md)
 - [Plane embedding on edges](pcv-edge-embed.md)
-- [Injectivity of the plane embedding on edges](pcv-edge-embed-injective.md)
+- [Induced map on unordered pairs of an injective function is injective](pcv-edge-embed-injective.md)
 - [Restriction of a configuration to the embedded plane](pcv-plane-restrict.md)
 - [Bernoulli percolation restricted to the plane is planar Bernoulli](bernoulli-product-map-plane-restrict.md)
 - [Plane embedding fixes the origin](pcv-site-embed-origin.md)

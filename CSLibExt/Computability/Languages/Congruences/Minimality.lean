@@ -160,24 +160,13 @@ theorem NerodeClass.toDFAState_injective (M : DFA Symbol State) (hM : M.accepts 
   apply (nerodeClass_eq_iff (L := L)).mpr
   simpa only [hM] using nerodeRel_of_eval_eq M hpq
 
-/-- **The number of Nerode classes is a lower bound on the number of states of a recognizing DFA.**
-Let $L$ be a language with finitely many Nerode classes, and let $M$ be a DFA with a finite set of
-states $Q$ that accepts exactly $L$. Then the number of Nerode classes of $L$ is at most $|Q|$.
-
-Upstream counterpart: `Language.dfa_num_state_min`, bridged by
-`Cslib.Language.natCard_nerodeQuotient_le_natCard_state`. -/
-theorem card_nerodeClass_le_card_state [Fintype (NerodeClass L)] [Fintype State]
-    (M : DFA Symbol State) (hM : M.accepts = L) :
-    Fintype.card (NerodeClass L) ≤ Fintype.card State :=
-  Fintype.card_le_of_injective _ (NerodeClass.toDFAState_injective M hM)
-
 /-- **Myhill–Nerode lower bound via left quotients.** Let $L$ be a language and let $M$ be a DFA
 with a finite set of states $Q$ that accepts exactly $L$. For a word $x$, the left quotient of
 $L$ by $x$ is the language $\{z \mid xz \in L\}$. Then the number of distinct left quotients of
 $L$ is at most $|Q|$.
 
 This is the statement formerly requested as `myhillNerode_minimal_state_count`; it follows
-from `nerodeClassEquivReachableResiduals` and `card_nerodeClass_le_card_state`.
+from `nerodeClassEquivReachableResiduals` and `Fintype.card_le_of_injective`.
 This version supports arbitrary alphabet and state universes.
 Upstream counterpart: `Language.dfa_num_state_min`, bridged by
 `Cslib.Language.natCard_nerodeQuotient_le_natCard_state`. -/
@@ -193,7 +182,7 @@ theorem natCard_range_leftQuotient_le_natCard_state [Finite State] (M : DFA Symb
       (Equiv.cast (congrArg (fun s : Set (Language Symbol) ↦ ↥s)
         (reachableResiduals_eq M hM)))
   rw [← Nat.card_congr e, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  exact card_nerodeClass_le_card_state M hM
+  exact Fintype.card_le_of_injective _ (NerodeClass.toDFAState_injective M hM)
 
 /-- **Equality case of the Nerode state bound.** Let $L$ be a language with finitely many
 Nerode classes, and let $M$ be a DFA with a finite set of states $Q$ that accepts exactly $L$.

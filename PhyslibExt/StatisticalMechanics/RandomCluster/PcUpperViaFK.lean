@@ -402,10 +402,6 @@ lemma pcv_siteEmbed_adj_iff (k : ℕ) (x y : Site 2) :
 def pcv_edgeEmbed (k : ℕ) : Sym2 (Site 2) → Sym2 (Site (2 + k)) :=
   Sym2.map (pcv_siteEmbed k)
 
-/-- The plane embedding on edges is injective. -/
-lemma pcv_edgeEmbed_injective (k : ℕ) : Function.Injective (pcv_edgeEmbed k) :=
-  Sym2.map.injective (pcv_siteEmbed_injective k)
-
 /-- Restrict a configuration on `ℤ^{2+k}` to the embedded plane. -/
 def pcv_planeRestrict (k : ℕ)
     (omega : ConfigSpace (Sym2 (Site (2 + k)))) : ConfigSpace (Sym2 (Site 2)) :=
@@ -418,7 +414,7 @@ lemma bernoulliProduct_map_planeRestrict (k : ℕ) (p : ℝ≥0) (hp : p ≤ 1) 
         (bernoulliProductMeasure (E := Sym2 (Site (2 + k))) p hp) =
       bernoulliProductMeasure (E := Sym2 (Site 2)) p hp := by
   exact bernoulliProduct_map_injective_restrict p hp (pcv_edgeEmbed k)
-    (pcv_edgeEmbed_injective k)
+    (Sym2.map.injective (pcv_siteEmbed_injective k))
 
 /-- The plane embedding sends the origin to the origin. -/
 @[simp] lemma pcv_siteEmbed_origin (k : ℕ) :
