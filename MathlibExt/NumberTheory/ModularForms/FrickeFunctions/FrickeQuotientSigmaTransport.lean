@@ -163,6 +163,7 @@ private def ev (t : (Fin 2 → ZMod N) → (Fin 2 →
 
 private def ds (s : ℕ) (v : Fin 2 → ZMod N) : Fin 2 → ZMod N := ![v 0, (s : ZMod N) * v 1]
 
+omit [NeZero N] in
 private theorem ds_ne_zero {s : ℕ} (hs : s.Coprime N) {v : Fin 2 →
     ZMod N} (hv : v ≠ 0) : ds s v ≠ 0 := by
   intro h
@@ -173,29 +174,35 @@ private theorem ds_ne_zero {s : ℕ} (hs : s.Coprime N) {v : Fin 2 →
   have h1' : v 1 = 0 := by simpa using hu.mul_left_cancel (h1.trans (mul_zero _).symm)
   funext i; fin_cases i <;> simp [h0, h1']
 
+omit [NeZero N] in
 private theorem ev_id_eq (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) :
     ev fricke jf K id ψ R = MvPolynomial.aeval (fun o : Idx N => o.elim jf fun v => fricke v.1)
       (MvPolynomial.map ψ R) := rfl
 
+omit [NeZero N] in
 private theorem ev_ds_eq (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) :
     ev fricke jf K (ds s) ψ R = MvPolynomial.aeval (fun o : Idx N =>
       o.elim jf fun v => fricke ![v.1 0, (s : ZMod N) * v.1 1]) (MvPolynomial.map ψ R) := rfl
 
+omit [NeZero N] in
 private theorem ev_mul (t : (Fin 2 → ZMod N) → (Fin 2 →
     ZMod N)) (ψ : K →+* ℂ) (R S : MvPolynomial (Idx N) K) :
     ev fricke jf K t ψ (R * S) = ev fricke jf K t ψ R * ev fricke jf K t ψ S := by
   simp [ev]
 
+omit [NeZero N] in
 private theorem ev_pow (t : (Fin 2 → ZMod N) → (Fin 2 →
     ZMod N)) (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) (n : ℕ) :
     ev fricke jf K t ψ (R ^ n) = ev fricke jf K t ψ R ^ n := by
   simp [ev]
 
+omit [NeZero N] in
 private theorem ev_add (t : (Fin 2 → ZMod N) → (Fin 2 →
     ZMod N)) (ψ : K →+* ℂ) (R S : MvPolynomial (Idx N) K) :
     ev fricke jf K t ψ (R + S) = ev fricke jf K t ψ R + ev fricke jf K t ψ S := by
   simp [ev]
 
+omit [NeZero N] in
 private theorem ev_sum {ι : Type*} (t : (Fin 2 → ZMod N) → (Fin 2 →
     ZMod N)) (ψ : K →+* ℂ) (S : Finset ι)
     (R : ι → MvPolynomial (Idx N) K) :
@@ -257,6 +264,7 @@ private theorem mdifferentiable_ev (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N
       rw [map_mul, MvPolynomial.aeval_X]
       exact hp.mul (mdifferentiable_gen L hL W hW fricke hfricke jf hjf t ht o)
 
+omit [NeZero N] in
 private theorem gen_mem_genSet (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v,
     v ≠ 0 → t v ≠ 0) (o : Idx N) :
     gen fricke jf t o ∈ genSet (N := N) fricke jf := by
@@ -264,6 +272,7 @@ private theorem gen_mem_genSet (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (
   | none => exact Set.mem_insert _ _
   | some v => exact Set.mem_insert_of_mem _ ⟨t v.1, ht v.1 v.2, rfl⟩
 
+omit [NeZero N] in
 private theorem ev_mem_adjoin (t : (Fin 2 → ZMod N) → (Fin 2 → ZMod N)) (ht : ∀ v, v ≠ 0 → t v ≠ 0)
     (ψ : K →+* ℂ) (R : MvPolynomial (Idx N) K) :
     ev fricke jf K t ψ R ∈ Algebra.adjoin ℂ (genSet (N := N) fricke jf) := by
@@ -316,9 +325,11 @@ private theorem exists_phiK : ∃ φK : K →+* K, (algebraMap K ℂ).comp φK =
 private def dsIdx (hs : s.Coprime N) : Idx N → Idx N :=
     fun o => o.map fun v => ⟨ds s v.1, ds_ne_zero hs v.2⟩
 
+omit [NeZero N] in
 private theorem gen_comp_dsIdx : gen fricke jf id ∘ dsIdx s hs = gen fricke jf (ds s) := by
   funext o; cases o <;> rfl
 
+omit [NeZero N] in
 private theorem ev_ds_eq_ev_id {φK : K →+* K} (hφK : (algebraMap K ℂ).comp φK
     = φ) (R : MvPolynomial (Idx N) K) :
     ev fricke jf K (ds s) φ R =
@@ -436,6 +447,7 @@ private structure RatAt (m : ℕ) (g : ℍ → ℂ) : Prop where
 
 variable {N K}
 
+omit [NeZero N] in
 private theorem RatAt.mdiff_mul {m : ℕ} {g : ℍ →
     ℂ} (h : RatAt N K m g) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (g * Δ ^ m) :=
   h.mdiff.mul (mdifferentiable_disc.pow m)
@@ -468,6 +480,7 @@ private theorem RatAt.of_le {m m' : ℕ} (hm : m ≤ m') {g : ℍ →
   | zero => simpa using h
   | succ d ih => exact (ih (Nat.le_add_right m d)).succ
 
+omit [NeZero N] in
 private theorem RatAt.exists_map {m : ℕ} {g : ℍ → ℂ} (h : RatAt N K m g) :
     ∃ p : PowerSeries K, p.map (algebraMap K ℂ) = qExpansion N (g * Δ ^ m) := by
   refine ⟨PowerSeries.mk fun n => ⟨_, h.mem n⟩, ?_⟩
@@ -610,6 +623,7 @@ local notation "𝔢'" => ev fricke jf K (ds s) φ
 private def toIdxPoly (p : ℂ[X]) (hp : ∀ n, p.coeff n ∈ K) : MvPolynomial (Idx N) K :=
   ∑ n ∈ p.support, MvPolynomial.C (⟨p.coeff n, hp n⟩ : K) * MvPolynomial.X none ^ n
 
+omit [NeZero N] in
 private theorem ev_toIdxPoly (p : ℂ[X]) (hp : ∀ n, p.coeff n ∈ K) :
     𝔢 (toIdxPoly p hp) = fun τ => p.eval (jf τ) := by
   funext τ

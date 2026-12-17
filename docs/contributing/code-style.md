@@ -87,3 +87,6 @@ header.
 Add or change Markdown only when the task needs it. Never commit memories,
 notes, plans, reports, logs or other agent working files. Documentation an
 agent wrote that nobody needs is removed.
+
+A diagram uses the names of the page it illustrates and holds no timing or
+limit, which would go stale.
