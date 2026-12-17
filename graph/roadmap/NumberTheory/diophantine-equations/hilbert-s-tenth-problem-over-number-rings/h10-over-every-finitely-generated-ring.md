@@ -38,8 +38,6 @@ By Poonen's criterion, it suffices to find, for the number field $K$, an ellipti
 - Prove that the $2$-Selmer rank $s(E_{m,n},K,2)$ can be computed explicitly in terms of the prime divisors of the discriminant of the cubic $(x-a_1f(m/n))(x-a_2f(m/n))(x-a_3f(m/n))$ (used without proof in Koymans and Pagano, 2026, arXiv:2602.04468v1, §6, p. 8).
 - Prove that every prime ideal of $R$ at which that discriminant has nonzero valuation and which does not contain $(a_1-a_2)(a_1-a_3)(a_2-a_3)$ contains $n(m-a_1n)(m-a_2n)(m-a_3n)$ (stated without proof in Koymans and Pagano, 2026, arXiv:2602.04468v1, §6, p. 8).
 - Prove that the four linear forms $n$, $m-a_1n$, $m-a_2n$ and $m-a_3n$ take prime values simultaneously for suitable $m,n$ in a maximal order (used without proof in Koymans and Pagano, 2026, arXiv:2602.04468v1, §6, p. 8, citing W. Kai, *Linear patterns of prime elements in number fields*, 2023, arXiv:2306.16983).
-- Prove that for every maximal order $R$ with field of fractions $K$ there are $a_1,a_2,a_3\in R$ and $m,n\in R$ for which $E_{m,n}$ is an elliptic curve with $s(E_{m,n},K,2)\le1$ (used without proof in Koymans and Pagano, 2026, arXiv:2602.04468v1, §6, p. 8, citing P. Koymans and C. Pagano, *Hilbert's tenth problem via additive combinatorics*, 2024, arXiv:2412.01768, published in J. Amer. Math. Soc. 40 (2027)).
-- Prove that such a curve $E_{m,n}$ has $\operatorname{rk}E_{m,n}(K)=1$ (Koymans and Pagano, 2026, arXiv:2602.04468v1, §6, p. 8).
 - Prove that for every maximal order $R$ with field of fractions $K$ there is an elliptic curve $E$ over $\mathbb Q$ with $\operatorname{rk}E(\mathbb Q)=\operatorname{rk}E(K)=1$ (not covered in Koymans and Pagano, 2026, arXiv:2602.04468v1, §6, p. 7).
 
 ## Sources
