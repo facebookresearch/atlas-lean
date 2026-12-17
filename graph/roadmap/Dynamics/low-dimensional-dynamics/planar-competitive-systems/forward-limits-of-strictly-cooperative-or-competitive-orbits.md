@@ -23,7 +23,7 @@ Let $M\subseteq\mathbb R^2$ be open and let $F=(f,g)$ be a $C^1$ vector field on
 
 ## Expansion
 
-- Prove that, for $a\in\mathbb R$, $b\in\mathbb R\cup\{+\infty\}$ with $a<b$, and $h:(a,b)\to\mathbb R$ that is nondecreasing or nonincreasing on $(c,b)$ for some $c\in(a,b)$, the limit $\lim_{t\uparrow b}h(t)$ exists in $\mathbb R\cup\{-\infty,+\infty\}$ (used without proof in Teschl, Section 7.1, p. 214, end of the proof of Theorem 7.4).
+- Prove that, for $a\in\mathbb R$, $b\in\mathbb R\cup\{+\infty\}$ with $a<b$, and $h:(a,b)\to\mathbb R$ that is nondecreasing or nonincreasing on $(c,b)$ for some $c\in(a,b)$, the limit $\lim_{t\uparrow b}h(t)$ exists in $\mathbb R\cup\{-\infty,+\infty\}$ (used without proof in Teschl, 2012, Section 7.1, p. 214, end of the proof of Theorem 7.4).
 
 ## Sources
 
