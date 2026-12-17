@@ -16,8 +16,9 @@ $$W(t) = W(s)\exp\left(\int_s^t \operatorname{tr} A(r)\,dr\right).$$
 
 ## Expansion
 
-- Prove that if $a : I \to \mathbb{R}$ is continuous and $w : I \to \mathbb{R}$ is differentiable with $w'(t) = a(t)\,w(t)$ for every $t \in I$, then $w(t) = w(s)\exp\left(\int_s^t a(r)\,dr\right)$ for all $s, t \in I$ (used without proof in Teschl, 2012, §3.4, p. 83).
+- Prove that if $a : I \to \mathbb{R}$ is continuous and $w : I \to \mathbb{R}$ is differentiable with $w'(t) = a(t)\,w(t)$ for every $t \in I$, then $w(t) = w(s)\exp\left(\int_s^t a(r)\,dr\right)$ for all $s, t \in I$ (stated without proof in Teschl, 2012, §3.4, p. 83).
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=93), AMS Graduate Studies in Mathematics 140, §3.4, pp. 82–83, (3.90) and Lemma 3.11 with its proof.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=94), AMS Graduate Studies in Mathematics 140, §3.4, p. 83, (3.90) and Lemma 3.11 with its proof.
+- Author's preliminary version of Teschl (2012), `ode.pdf`, SHA-256 362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e, read; the step locators follow its printed pages.
