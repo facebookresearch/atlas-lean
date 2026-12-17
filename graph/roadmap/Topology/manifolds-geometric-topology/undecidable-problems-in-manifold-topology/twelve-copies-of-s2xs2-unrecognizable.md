@@ -18,11 +18,17 @@ Conventions: the input is a finite simplicial complex whose realization is a clo
 
 ## Proof depends on
 
-None.
+
+- [Coprime orders in the abelianization give an Adjan–Rabin set](adjan-rabin-coprime-orders.md)
+- [Omitting one auxiliary handle saves one sphere-product summand](gordon-one-fewer-auxiliary-handle.md)
 
 ## Expansion
 
-The proof has an algebraic and a topological step, each saving one copy. A $k$-relator Adjan–Rabin set is a recursively enumerable set of finite $k$-relator presentations on which triviality of the presented group is undecidable. Algebraically, Gordon modifies his earlier construction (Lemma 2.1) and applies it to Borisov's $12$-relator presentation of a group with unsolvable word problem to obtain a $13$-relator Adjan–Rabin set (Theorem 2.2). Topologically, Markov's construction attaches to the $5$-ball one-handles for the generators, two-handles along the relators with the $0$-framing, and one further two-handle along a trivial circle for each generator, and Markov's lemma (Lemma 3.1) says that the boundary $M_P$ is homeomorphic to $\#_k(S^2 \times S^2)$ exactly when the presented group is trivial. Gordon attaches only $n - 1$ of these $n$ further two-handles, $n$ being the number of generators; if the group is trivial, sliding the relator handles over each other reduces the resulting manifold to the $5$-ball with $k - 1$ two-handles, so its boundary is $\#_{k-1}(S^2 \times S^2)$ exactly when the group is trivial (Lemma 3.2). Theorem 1.1 follows from Theorem 2.2 and Lemma 3.2. A good expansion links the $13$-relator Adjan–Rabin set, Markov's lemma and its modification.
+Lemma 2.1 gives an $(m+1)$-relator Adjan–Rabin set under its word-problem and coprime-order hypotheses. A $k$-relator Adjan–Rabin set is a recursively enumerable family of finite presentations with exactly $k$ relators each on which triviality of the presented group is undecidable. The specialization in Theorem 2.2 requires verifying that Borisov’s modified 12-relator presentation, with $u=4$ and $v=5$, still has an undecidable word problem and that the abelianized images of $d$ and $e$ have orders dividing $3$ and $4$, respectively. These facts give the coprime orders and hence a 13-relator Adjan–Rabin set. The construction in the proof of Lemma 2.1 produces presentations with two generators.
+
+The shared handlebody definition describes the generator one-handles, the zero-framed relator two-handles, and the disk-bounding auxiliary attachments. The boundary pages state the equivalences in Lemmas 3.1 and 3.2. The geometric argument identifies each boundary’s fundamental group with $G_P$. When $G_P$ is trivial, the auxiliary circles can be isotoped to circles dual to the corresponding one-handle co-cores and the paired handles cancel. With all auxiliary handles attached this leaves a five-ball with $k$ zero-framed relator handles. With one auxiliary attachment omitted, one one-handle remains and the relator circles have winding numbers with greatest common divisor $1$ in $S^1\times D^4$. Slides of relator handles implement integer subtractions, giving winding numbers $(1,0,\ldots,0)$ after reordering. The handle with winding number $1$ cancels the last one-handle, leaving a five-ball with $k-1$ zero-framed two-handles, whose boundary is the corresponding connected sum of sphere products.
+
+The algorithmic reduction requires an effective PL construction that turns a presentation into a finite triangulation of the modified boundary. Gordon refers to Boone, Haken, and Poenaru for those details. With that construction, Theorem 2.2 and Lemma 3.2 at $k=13$ reduce triviality on the 13-relator family to recognition of $\#_{12}(S^2\times S^2)$, as asserted in Theorem 1.1.
 
 ## Sources
 
