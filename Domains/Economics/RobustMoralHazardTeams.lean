@@ -8,14 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Set.Defs
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Geometry.Convex.ConvexSpace.Topology
 public import MathlibExt.GameTheory.MixedNashExistence
+import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
+import MathlibExt.GameTheory.PayoffGeometry
+import Mathlib.Topology.Algebra.Monoid
+import Mathlib.Topology.Order.Compact
 
 @[expose] public section
 
@@ -27,6 +31,23 @@ contracts, and the surplus and profit guarantees (Section 2 setup, context for t
 primary definition below), with the primary definition of contracts aligning the agents'
 interests (Definition 3.1).
 
+`robustMoralHazardInTeams` states the model at once: the two guarantees of a contract, budget
+balance and interest alignment, and, for every technology, that the mixed Nash equilibria form a
+nonempty compact set on which the surplus and the profit, continuous in the profile, attain
+their suprema.
+
+## Implementation notes
+
+* The declarations keep the full names, statements, binder names and docstrings they had in
+  `WantedExt/Economics/RobustMoralHazardTeamsWanted.lean`, which this module replaces;
+  `AlignsAgentsInterests` is now defined.
+* `StdSimplex` carries Mathlib's topology, in which a simplex over a finite set is compact. The
+  set of equilibria is closed, being cut out by the weak inequalities of `IsMixedNash` between
+  expected payoffs, which are continuous in the profile
+  (`StrategicGame.continuous_expectedPayoff`), hence compact, and it is nonempty by
+  `exists_isMixedNash`. The surplus and the profit, continuous too, attain their suprema on it
+  by `IsCompact.exists_sSup_image_eq_and_ge`.
+
 ## References
 
 * T. Dai and J. Toikka, *Robust incentives for teams*, Econometrica 90(4) (2022),
@@ -34,6 +55,8 @@ interests (Definition 3.1).
 -/
 
 namespace WantedExt.Economics.RobustMoralHazardTeamsWanted
+
+universe u
 
 /-- Team output values over finitely many outputs: each output `y` has value `value y`,
 with a worst output `worst` whose value is the minimum `0`, and positive maximum value. -/
@@ -88,6 +111,9 @@ structure KnownTechnology (I Y : Type*) [Fintype Y] (acts0 : I → Type*)
   /-- The distinguished actions cost nothing. -/
   zero_cost : ∀ i, toTeamTechnology.cost i (zero_acts i) = 0
 
+-- The field keeps the name it had in the wanted module.
+attribute [nolint defsWithUnderscore] KnownTechnology.zero_acts
+
 /-- Agent `i`'s payoff at action profile `a`: expected payment minus own effort cost. -/
 def agentPayoff {I Y : Type*} [Nonempty I] [Fintype Y] {acts : I → Type*}
     [∀ i, Fintype (acts i)] [∀ i, Nonempty (acts i)] (w : TeamContract I Y)
@@ -121,6 +147,9 @@ def nashEquilibria {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I] [Finty
 def profileProb {I : Type*} [Fintype I] [Nonempty I] {acts : I → Type*}
     (σ : ∀ i, Convexity.StdSimplex ℝ (acts i)) (a : ∀ i, acts i) : ℝ :=
   ∏ i, (σ i).weights (a i)
+
+-- These definitions keep the instance arguments they had in the wanted module.
+attribute [nolint unusedArguments] BudgetBalanced expectedPay principalPayoff profileProb
 
 /-- The output distribution induced by mixed profile `σ`, mixing over action profiles:
 `mixtureWeights tech σ y = ∑ a, (∏ i, (σ i).weights (a i)) * (tech.dist a).weights y`,
@@ -206,10 +235,142 @@ distribution `F` to an output distribution `G`, every agent weakly prefers `F`
 to `G` (T. Dai and J. Toikka, *Robust incentives for teams*, Econometrica 90(4) (2022),
 Definition 3.1, https://doi.org/10.3982/ecta16280). The outputs `out` ground `Y` as the
 model's finite output set. -/
-def_wanted AlignsAgentsInterests (I Y : Type*) [Fintype I] [Nonempty I] [Fintype Y]
+def AlignsAgentsInterests (I Y : Type*) [Fintype I] [Nonempty I] [Fintype Y]
     (out : TeamOutputs Y) :
     { P : TeamContract I Y → Prop //
       ∀ w, P w ↔ ∀ (i j : I) (F G : Convexity.StdSimplex ℝ Y),
-        expectedPay w i F > expectedPay w i G → expectedPay w j F ≥ expectedPay w j G }
+        expectedPay w i F > expectedPay w i G → expectedPay w j F ≥ expectedPay w j G } :=
+  have _ := ‹Fintype I›
+  have _ := out
+  ⟨fun w => ∀ (i j : I) (F G : Convexity.StdSimplex ℝ Y),
+      expectedPay w i F > expectedPay w i G → expectedPay w j F ≥ expectedPay w j G,
+    fun _ => Iff.rfl⟩
+
+section Existence
+
+open Convexity MathlibExt.GameTheory.MixedNashExistence
+
+variable {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype Y] {acts : I → Type*}
+  [∀ i, Fintype (acts i)]
+
+omit [DecidableEq I] [∀ i, Fintype (acts i)] in
+-- The probability of a pure profile is continuous in the mixed profile.
+theorem continuous_profileProb (a : ∀ i, acts i) :
+    Continuous fun σ : ∀ i, StdSimplex ℝ (acts i) => profileProb σ a := by
+  unfold profileProb
+  exact continuous_finsetProd _ fun i _ =>
+    (StdSimplex.continuous_weights_apply ℝ (a i)).comp (continuous_apply i)
+
+variable [∀ i, Nonempty (acts i)]
+
+-- The equilibria of a contract under a technology form a closed set of mixed profiles.
+theorem isClosed_nashEquilibria (w : TeamContract I Y) (tech : TeamTechnology I Y acts) :
+    IsClosed (nashEquilibria w tech) := by
+  have h : nashEquilibria w tech = ⋂ i, ⋂ τ : StdSimplex ℝ (acts i),
+      {σ | expectedPayoff (inducedPayoffs w tech) (Function.update σ i τ) i ≤
+        expectedPayoff (inducedPayoffs w tech) σ i} := by
+    ext σ
+    simp [nashEquilibria, IsMixedNash]
+  rw [h]
+  exact isClosed_iInter fun i => isClosed_iInter fun τ =>
+    isClosed_le ((MathlibExt.GameTheory.StrategicGame.continuous_expectedPayoff _ i).comp
+      (continuous_id.update i continuous_const))
+      (MathlibExt.GameTheory.StrategicGame.continuous_expectedPayoff _ i)
+
+-- Nash's theorem for the induced game: the equilibria form a nonempty set.
+theorem nashEquilibria_nonempty (w : TeamContract I Y) (tech : TeamTechnology I Y acts) :
+    (nashEquilibria w tech).Nonempty :=
+  exists_isMixedNash (inducedPayoffs w tech)
+
+-- The output distribution induced by a mixed profile is continuous in the profile.
+theorem continuous_mixtureWeights (tech : TeamTechnology I Y acts) (y : Y) :
+    Continuous fun σ : ∀ i, StdSimplex ℝ (acts i) => mixtureWeights tech σ y := by
+  unfold mixtureWeights
+  exact continuous_finsetSum _ fun a _ => (continuous_profileProb a).mul continuous_const
+
+-- The surplus is continuous in the mixed profile.
+theorem continuous_surplusObjective (out : TeamOutputs Y)
+    (tech : TeamTechnology I Y acts) : Continuous (surplusObjective out tech) := by
+  unfold surplusObjective
+  exact continuous_finsetSum _ fun y _ => (continuous_mixtureWeights tech y).mul
+    (continuous_const.sub (continuous_finsetSum _ fun a _ =>
+      (continuous_profileProb a).mul continuous_const))
+
+-- The principal's profit is continuous in the mixed profile.
+theorem continuous_profitObjective (out : TeamOutputs Y) (w : TeamContract I Y)
+    (tech : TeamTechnology I Y acts) : Continuous (profitObjective out w tech) := by
+  unfold profitObjective
+  exact continuous_finsetSum _ fun y _ => (continuous_mixtureWeights tech y).mul continuous_const
+
+end Existence
+
+open Convexity in
+/-- **Robust moral hazard in teams.** A principal motivates the agents $i$ of a finite nonempty
+set $I$, whose joint output $y$ lies in a finite set $Y$, with value $v(y)$, a worst output $y_0$
+with $v(y_0) = \min v(Y) = 0$, and $\max v(Y) > 0$. A *technology* $(A, c, F)$ consists of
+finite nonempty action sets $A_i$, costs $c_i(a_i) \ge 0$ depending only on agent $i$'s own
+action, and output distributions $F(a)$ on $Y$. A *contract* is $w : Y \to \mathbb{R}_+^I$, and
+it is *budget balanced* if $\sum_i w_i(y) = v(y)$ for all $y$. For a contract $w$ and a
+technology $A$ as below, the mixed Nash equilibria $E(w, A)$ of the game in which agent $i$'s
+payoff is $\mathbb{E}_{F(a)}[w_i(y)] - c_i(a_i)$ form a nonempty compact set, and the expected
+surplus $\mathbb{E}_{F(\sigma)}\bigl[v(y) - \sum_a \sigma(a) \sum_i c_i(a_i)\bigr]$ and the
+expected profit $\mathbb{E}_{F(\sigma)}\bigl[v(y) - \sum_i w_i(y)\bigr]$ are continuous in the
+mixed profile $\sigma$, so they attain their maxima $S(w, A)$ and $V(w, A)$ over $E(w, A)$. The
+principal knows a technology $A^0$ with a zero-cost action for each agent. The *surplus
+guarantee* and the *profit guarantee* of $w$ are the infima $S(w)$ and $V(w)$ of $S(w, A)$ and
+$V(w, A)$ over the finite technologies $A \supseteq A^0$ that agree with $A^0$ on $A^0$. The
+contract *aligns the agents' interests* if for all agents $i, j$ and all distributions $F, G$
+on $Y$, $\mathbb{E}_F[w_i(y)] > \mathbb{E}_G[w_i(y)]$ implies
+$\mathbb{E}_F[w_j(y)] \ge \mathbb{E}_G[w_j(y)]$.
+
+The definition's value consists of the guarantees $S(w)$ and $V(w)$ and of the two conditions on
+$w$, budget balance and interest alignment, each also stated in the explicit form above. The infima
+defining $S(w)$ and $V(w)$ range over the technologies whose action sets lie in the same type
+universe as those of $A^0$. For every technology $A$ whose action sets lie in that universe, the
+value also records that $E(w, A)$ is nonempty and compact, and that the expected surplus and the
+expected profit are continuous in $\sigma$ and attain their suprema over $E(w, A)$ at some
+equilibrium, so that these suprema are the maxima $S(w, A)$ and $V(w, A)$.
+
+Source's version: Dai and Toikka set up the model, with risk-neutral parties, a finite output
+set, its value and worst output, technologies, limited-liability contracts, budget balance and a
+known technology with a zero-cost action for each agent. They consider every finite technology
+containing the known action profiles and agreeing with it there, define $S(w, A)$ and
+$V(w, A)$ as maxima over the mixed equilibria, which exist as the technology is finite, and
+define $S(w)$ and $V(w)$ as the infima over those technologies (Section 2); Definition 3.1
+defines interest alignment. That the set of equilibria is compact and that the maxima are
+attained is derived here.
+
+Source: T. Dai and J. Toikka, "Robust incentives for teams", Econometrica 90(4) (2022),
+1583–1613, the published version on Toikka's page (the version read): Section 2 (pp. 1585–1587)
+and Definition 3.1 (p. 1587). -/
+noncomputable def robustMoralHazardInTeams {I Y : Type*} [Fintype I] [DecidableEq I]
+    [Nonempty I] [Fintype Y] {acts0 : I → Type u} [∀ i, Fintype (acts0 i)]
+    [∀ i, Nonempty (acts0 i)] (out : TeamOutputs Y) (known : KnownTechnology I Y acts0)
+    (w : TeamContract I Y) :
+    {P : (ℝ × ℝ) × (Prop × Prop) //
+      P.1.1 = surplusGuarantee.{_, _, u, u} out w known ∧
+      P.1.2 = profitGuarantee.{_, _, u, u} out w known ∧
+      (P.2.1 ↔ BudgetBalanced out w) ∧ (P.2.1 ↔ ∀ y, ∑ i, w.pay y i = out.value y) ∧
+      (P.2.2 ↔ (AlignsAgentsInterests I Y out).1 w) ∧
+      (P.2.2 ↔ ∀ (i j : I) (F G : StdSimplex ℝ Y),
+        expectedPay w i F > expectedPay w i G → expectedPay w j F ≥ expectedPay w j G) ∧
+      ∀ (acts : I → Type u) [∀ i, Fintype (acts i)] [∀ i, Nonempty (acts i)]
+        (tech : TeamTechnology I Y acts),
+        (nashEquilibria w tech).Nonempty ∧ IsCompact (nashEquilibria w tech) ∧
+        Continuous (surplusObjective out tech) ∧ Continuous (profitObjective out w tech) ∧
+        (∃ σ ∈ nashEquilibria w tech, surplusValue out w tech = surplusObjective out tech σ ∧
+          ∀ τ ∈ nashEquilibria w tech, surplusObjective out tech τ ≤ surplusObjective out tech σ) ∧
+        (∃ σ ∈ nashEquilibria w tech, profitValue out w tech = profitObjective out w tech σ ∧
+          ∀ τ ∈ nashEquilibria w tech,
+            profitObjective out w tech τ ≤ profitObjective out w tech σ)} :=
+  ⟨((surplusGuarantee.{_, _, u, u} out w known, profitGuarantee.{_, _, u, u} out w known),
+      (BudgetBalanced out w, (AlignsAgentsInterests I Y out).1 w)),
+    rfl, rfl, Iff.rfl, Iff.rfl, Iff.rfl, (AlignsAgentsInterests I Y out).2 w,
+    fun _ _ _ tech => ⟨nashEquilibria_nonempty w tech, (isClosed_nashEquilibria w tech).isCompact,
+      continuous_surplusObjective out tech, continuous_profitObjective out w tech,
+      (isClosed_nashEquilibria w tech).isCompact.exists_sSup_image_eq_and_ge
+        (nashEquilibria_nonempty w tech) (continuous_surplusObjective out tech).continuousOn,
+      (isClosed_nashEquilibria w tech).isCompact.exists_sSup_image_eq_and_ge
+        (nashEquilibria_nonempty w tech) (continuous_profitObjective out w tech).continuousOn⟩⟩
 
 end WantedExt.Economics.RobustMoralHazardTeamsWanted
