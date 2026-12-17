@@ -20,3 +20,4 @@ The circle fitted to a smooth plane curve at a point measures its bending there,
 - [Local osculating support forces a vertex](local-osculating-support-vertex.md)
 - [Two inner osculating contacts on a Jordan boundary](two-inner-osculating-contacts.md)
 - [Four global osculating contacts on a Jordan boundary](four-global-osculating-contacts.md)
+- [The focal point of a circle is its centre](circle-focal-point.md)
