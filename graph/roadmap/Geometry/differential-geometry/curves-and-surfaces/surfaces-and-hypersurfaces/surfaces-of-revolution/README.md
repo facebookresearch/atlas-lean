@@ -11,3 +11,4 @@ Two different questions about a rotated profile have answers in its radius funct
 - [Clairaut’s relation and axial angular momentum](clairaut-angle-with-a-parallel.md)
 - [Geodesic parallels, helices and returning paths](distinguished-paths.md)
 - [Gaussian curvature of the tractrix patch](tractrix-patch-curvature.md)
+- [Angular diffeomorphism for the ring torus](ring-torus-parametrization.md)
