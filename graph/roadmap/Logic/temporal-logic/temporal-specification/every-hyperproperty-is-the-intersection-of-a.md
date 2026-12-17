@@ -12,6 +12,10 @@ None.
 
 ## Expansion
 
+This page becomes ready once these prerequisites are stated:
+
+- Safety-liveness decomposition (proof prerequisite)
+
 - Define $\mathrm{Prop}$ as the set of all sets of infinite traces (Clarkson and Schneider, 2010, §2.1).
 - Define an observation as a finite set of finite traces (Clarkson and Schneider, 2010, §3).
 - Define, for sets of traces $T, T'$, the prefix relation $T \le T'$ to hold when every trace in $T$ is a prefix of some trace in $T'$ (Clarkson and Schneider, 2010, §3).
