@@ -13,18 +13,29 @@ Conventions: with coefficients in $\mathbb{Z}$ instead of $\mathbb{Z}[z]$ the pr
 
 ## Depends on
 
+
 - [Hilbert's tenth problem over a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/hilbert-s-tenth-problem-over-a-ring.md)
 - [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Entire functions](../../../Analysis/complex-analysis/entire-functions/growth-of-entire-functions-along-continua/entire.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Exponential polynomials](../../../Analysis/complex-analysis/entire-functions/briot-bouquet-equations/is-exponential-polynomial.md)
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [A real-part bound for the exponent on the Pell curve](pell-exponential-growth-bound.md)
+- [Rational relations among Pell-curve exponents come from the base polynomials](pell-exponent-rational-relations.md)
+- [Functions congruent to integer polynomials form a subring](integer-polynomial-representative-ring.md)
+- [Evaluation at one agrees with congruence on integer-polynomial representatives](representative-evaluation-congruence.md)
 
 ## Expansion
 
-The key step is that the Pell equation $X^2 - (z^2 - 1) Y^2 = 1$ has the same solutions over $\mathcal{R}$ as over $\mathbb{Z}[z]$; its proof combines value distribution theory of exponential polynomials with functional transcendence. With the solutions of the Pell equation under control, Denef's method for polynomial rings applies: the elements $f \in \mathcal{R}'$ congruent modulo $z - 1$ to the second coordinate $g$ of a Pell solution $h^2 - (z^2 - 1) g^2 = 1$ form a positive existentially definable set, two such elements are identified when their difference is divisible by $z - 1$ in $\mathcal{R}'$ (in $\mathcal{R}$, $f(1) = 0$ does not imply $(z - 1) \mid f$, a difficulty the source points out), and the values at $z = 1$ run through $\mathbb{Z}$ with addition and multiplication positive existentially definable. This gives the interpretation of $\mathbb{Z}$ in every subring $\mathcal{R}'$ containing $z$, and a definition when the constants are definable. Since the positive existential theory of $(\mathbb{Z}; 0, 1, +, \times, =)$ is undecidable, so is that of each $\mathcal{R}'$. A good expansion links pages for the theorem on Pell solutions over $\mathcal{R}$ (Theorem 1.3 of the source) with its value-distribution and functional-transcendence inputs, for the steps of Denef's argument for [polynomial rings](../undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md) that the proof reuses, and for the transfer of undecidability along a positive existential interpretation.
+Theorem 1.3 identifies the solutions of $X^2-(z^2-1)Y^2=1$ over $\mathcal R$ with those over $\mathbb Z[z]$. Its proof first needs the normal form for entire solutions on the Pell curve (Theorem 2.4). The [real-part bound for the exponent on the Pell curve](pell-exponential-growth-bound.md) gives (3.1), not the full modulus estimate of Lemma 3.2: passing from the real-part bound to that estimate uses the algebroid Borel–Carathéodory inequality (Lemma 3.1). The next step uses Cauchy's estimates (Lemma 3.3) to deduce that the exponent in the normalized solution is a polynomial (Theorem 3.4). The [reduction of rational relations to the base polynomials](pell-exponent-rational-relations.md) is the quadratic step in Proposition 4.2. The full vanishing result for a polynomial exponent giving exponential-polynomial coordinates still requires Ax–Lindemann–Weierstrass (Theorem 4.1) and the reduction of the list of exponents in Proposition 4.2. The final deduction of Theorem 1.3 then expands the resulting signed integer powers of $z+w$ using $w^2=z^2-1$.
+
+The [representative subring](integer-polynomial-representative-ring.md) contains the integer polynomials, and its evaluation at $1$ takes values in $\mathbb Z$. The [evaluation-congruence criterion](representative-evaluation-congruence.md) identifies two representatives exactly when their difference lies in $(z-1)\mathcal R'$. The restriction to representatives matters: on all of $\mathcal R$, vanishing at $1$ need not imply divisibility by $z-1$. The membership part of Lemma 5.2 still needs Theorem 1.3 and the polynomial Pell facts recalled from Denef: the integer powers of $z+w$ have coordinates in $\mathbb Z[z]$, the second coordinate of the $n$th power evaluates to $n$ at $1$, and the powers account for the polynomial solutions up to sign. These facts justify the positive existential membership test by congruence to the second coordinate of a Pell solution, using division by $z-1$ for integer polynomials that agree at $1$.
+
+The interpretation proof uses surjectivity of evaluation and expresses equality, the constants $0$ and $1$, and the graphs of addition and multiplication through the representative domain and its evaluation relation. For a definition of the integers themselves, Theorem 1.2 intersects the domain with the definable constants. When $\mathcal R'$ contains $\mathbb C$, the proof that the constants are definable uses Picard's theorem and the genus-two curve $y^2=x^5+1$. Finally, the effective translation of positive existential sentences along the interpretation is needed to transfer the undecidability supplied by the Davis–Putnam–Robinson–Matiyasevich theorem to solvability over $\mathcal R'$ with coefficients in $\mathbb Z[z]$.
 
 ## Sources
 
