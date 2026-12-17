@@ -15,3 +15,7 @@ Combines [Hochschild calculus and Calabi–Yau structures](../hochschild-calculu
 - [Abouzaid's $A_\infty$-equivalence $CW^*_b(T^*_q Q) \simeq C_{-*}(\Omega_q Q)$](abouzaid-a-infinity-equivalence-for-cotangent-fibers.md)
 - [Cotangent-fiber split-generation of the wrapped Fukaya category $\mathcal W(T^*Q)$](abouzaid-cotangent-fiber-generation-of-wrapped-fukaya-category.md)
 - [Homotopy equivalence of exact nearby Lagrangians in cotangent bundles](nearby-lagrangian-homotopy-equivalence-application.md)
+- [Lagrangian action of a quadratic mechanical Hamiltonian](quadratic-cotangent-lagrangian-action.md)
+- [Sharp action bound for a cotangent lift](quadratic-cotangent-action-bound.md)
+- [Hybrid moduli space for the cotangent Morse–Floer comparison](cotangent-morse-floer-hybrid-space.md)
+- [Action rigidity for periodic hybrid trajectories](periodic-hybrid-action-rigidity.md)
