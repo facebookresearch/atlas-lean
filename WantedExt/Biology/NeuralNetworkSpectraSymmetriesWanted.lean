@@ -50,43 +50,53 @@ Nine statements to prove, covering four groups of results of mathematical neuros
    frequency gradient, and the stability of the locked state for sine coupling.
 4. **The H/K theorem.** The pairs $K \subseteq H$ of spatial and spatio-temporal symmetry groups
    of periodic solutions of systems equivariant under a finite group acting linearly on
-   $\mathbb{R}^n$, the tool behind the gait classification of Golubitsky, Stewart, Buono and
-   Collins.
+   $\mathbb{R}^n$, which Buono and Golubitsky apply to the gaits of central pattern generator
+   networks.
 
 ## References
 
-- K. Rajan and L. F. Abbott, *Eigenvalue spectra of random matrices for neural networks*, Phys.
-  Rev. Lett. 97 (2006), 188104 (not read; unverified).
-- T. Tao, *Outliers in the spectrum of iid matrices with bounded rank perturbations*, Probab.
-  Theory Related Fields 155 (2013), 231–263, arXiv:1012.4818, Definitions 1.1–1.2,
-  Theorem 1.13 and Corollary 1.14 (not read; unverified).
+Locators are those of the version read. A work marked (not read; unverified) is credited only as a
+read work states or cites it.
+
+- A. Brauer, *Limits for the characteristic roots of a matrix IV: applications to stochastic
+  matrices*, Duke Math. J. 19 (1952), 75–91 (not read; unverified).
+- B. Cantó, R. Cantó and S. Kostova, *Stabilization of positive linear discrete-time systems by
+  using a Brauer's theorem*, Sci. World J. 2014 (2014), Article ID 856356, Section 2, Theorem 1.
+- K. Rajan and L. F. Abbott, *Eigenvalue spectra of random matrices for neural networks*, Phys. Rev.
+  Lett. 97 (2006), 188104, pp. 188104-1 to 188104-4, read in the published version.
+- T. Tao, *Outliers in the spectrum of iid matrices with bounded rank perturbations*, Probab. Theory
+  Related Fields 155 (2013), 231–263, read as arXiv:1012.4818v6, Definitions 1.1–1.2 and Section 1.1
+  (Theorem 1.13, the identity after it and Corollary 1.14).
 - N. Cook, W. Hachem, J. Najim and D. Renfrew, *Non-Hermitian random matrices with a variance
-  profile (I): deterministic equivalents and limiting ESDs*, Electron. J. Probab. 23 (2018),
-  arXiv:1612.04428, Assumptions A0–A2, Theorem 3.1 and Remark 3.1 (not read; unverified).
+  profile (I): deterministic equivalents and limiting ESDs*, Electron. J. Probab. 23 (2018), read as
+  arXiv:1612.04428v2, Section 1 (p. 4), Assumptions A0–A2 (pp. 7–8), Proposition 2.5 (p. 11),
+  Theorem 3.1 (p. 18) and Remark 3.1 with Eq. (3.1) (p. 19).
 - P. C. Bressloff, J. D. Cowan, M. Golubitsky, P. J. Thomas and M. C. Wiener, *Geometric visual
   hallucinations, Euclidean symmetry and the functional architecture of striate cortex*, Philos.
-  Trans. R. Soc. Lond. B 356 (2001), 299–330 (not read; unverified).
-- G. B. Ermentrout and J. D. Cowan, *A mathematical theory of visual hallucination patterns*,
-  Biol. Cybernet. 34 (1979), 137–150 (not read; unverified).
-- G. Cicogna, *Symmetry breakdown from bifurcation*, Lett. Nuovo Cimento 31 (1981), 600–602
-  (not read; unverified).
-- M. Golubitsky, I. Stewart and D. G. Schaeffer, *Singularities and Groups in Bifurcation
-  Theory*, Vol. II, Springer, 1988, Chapter XIII (not read; unverified).
+  Trans. R. Soc. Lond. B 356 (2001), 299–330, read in the authors' version posted on the third
+  author's reprint page, whose section, equation, table and appendix numbers are cited:
+  Sections 2.1–2.3, 4.1–4.2 and Appendix A.2.
+- G. B. Ermentrout and J. D. Cowan, *A mathematical theory of visual hallucination patterns*, Biol.
+  Cybernet. 34 (1979), 137–150, Section 3, Eqs. (3.1)–(3.2).
+- G. Cicogna, *Symmetry breakdown from bifurcation*, Lett. Nuovo Cimento 31 (1981), 600–602 (not
+  read; unverified).
+- M. Golubitsky, I. Stewart and D. G. Schaeffer, *Singularities and Groups in Bifurcation Theory*,
+  Vol. II, Springer, 1988 (not read; unverified).
 - A. H. Cohen, P. J. Holmes and R. H. Rand, *The nature of the coupling between segmental
-  oscillators of the lamprey spinal generator for locomotion: a mathematical model*, J. Math.
-  Biol. 13 (1982), 345–369 (not read; unverified).
-- G. B. Ermentrout and N. Kopell, *Frequency plateaus in a chain of weakly coupled oscillators,
-  I*, SIAM J. Math. Anal. 15 (1984), 215–237 (not read; unverified).
-- N. Kopell and G. B. Ermentrout, *Symmetry and phaselocking in chains of weakly coupled
-  oscillators*, Comm. Pure Appl. Math. 39 (1986), 623–660 (not read; unverified).
-- M. Golubitsky, I. Stewart, P.-L. Buono and J. J. Collins, *A modular network for legged
-  locomotion*, Phys. D 115 (1998), 56–72 (not read; unverified).
-- M. Golubitsky, I. Stewart, P.-L. Buono and J. J. Collins, *Symmetry in locomotor central
-  pattern generators and animal gaits*, Nature 401 (1999), 693–695 (not read; unverified).
-- P.-L. Buono and M. Golubitsky, *Models of central pattern generators for quadruped
-  locomotion. I. Primary gaits*, J. Math. Biol. 42 (2001), 291–326 (not read; unverified).
-- M. Golubitsky and I. Stewart, *The Symmetry Perspective*, Progress in Mathematics 200,
-  Birkhäuser, 2002, the H/K Theorem (not read; unverified).
+  oscillators of the lamprey spinal generator for locomotion: a mathematical model*, J. Math. Biol.
+  13 (1982), 345–369 (not read; unverified).
+- G. B. Ermentrout and N. Kopell, *Frequency plateaus in a chain of weakly coupled oscillators, I*,
+  SIAM J. Math. Anal. 15 (1984), 215–237, Sections 1 and 3 and the Appendix (pp. 215–224 and 234),
+  read in the published version.
+- P.-L. Buono and M. Golubitsky, *Models of central pattern generators for quadruped locomotion.
+  I. Primary gaits*, J. Math. Biol. 42 (2001), 291–326, Section 2.1 and Appendix A (pp. 297–298 and
+  321–322), read in the published version.
+- N. Filipski and M. Golubitsky, *The abelian Hopf H mod K theorem*, SIAM J. Appl. Dyn. Syst. 9
+  (2010), 283–291, Section 2 (pp. 284–285), read in the published version.
+- M. Golubitsky and I. Stewart, *Symmetry methods in mathematical biology*, São Paulo J. Math. Sci.
+  9 (2015), 1–36, Sections 3.5–3.6 (pp. 12 and 15), read in the published version.
+- M. Golubitsky and I. Stewart, *The Symmetry Perspective*, Progress in Mathematics 200, Birkhäuser,
+  2002 (not read; unverified).
 -/
 
 @[expose] public section
@@ -112,11 +122,37 @@ coefficients, and put $s = \sum_{j=0}^{N-1} m_j$. Then:
    satisfies $\sum_{j=0}^{N-1} d_j = k \mu_E - (N - k) \mu_I$.
 
 Source: K. Rajan and L. F. Abbott, *Eigenvalue spectra of random matrices for neural networks*,
-Phys. Rev. Lett. 97 (2006), 188104 (not read; unverified); T. Tao, *Outliers in the spectrum of
-iid matrices with bounded rank perturbations*, Probab. Theory Related Fields 155 (2013),
-231–263, the identity before Corollary 1.14 (not read; unverified). Clause 1 and its balanced
-case, clause 2, are attributed to these works; clause 3, the sum of Dale's-law column means, is
-added here.
+Phys. Rev. Lett. 97 (2006), 188104, read in the published version. On p. 188104-2 they require each
+row of their matrix $J$ to sum to zero (their Eq. (2)) and add the matrix $M$ whose rows all equal
+$N^{-1/2}$ times a vector with $fN$ entries $\mu_E$ and $(1 - f) N$ entries $\mu_I$ (their $\mu_I$
+is the negative of the one here). They compute the eigenvalue of the all-ones vector under $M$,
+which is $N^{-1/2}$ times the sum of clause 3 with $k = fN$, and show that when this value is zero
+the matrices $J$ and $J + M$ have the same eigenvalues. On p. 188104-4 they state that, for their
+matrices, when the value is not zero the eigenvalues of $J + M$ are those of $J$ except that the
+eigenvalue at zero moves to that value.
+
+Source: A. Brauer, *Limits for the characteristic roots of a matrix IV: applications to stochastic
+matrices*, Duke Math. J. 19 (1952), 75–91 (not read; unverified), in the form stated by B. Cantó,
+R. Cantó and S. Kostova, *Stabilization of positive linear discrete-time systems by using a Brauer's
+theorem*, Sci. World J. 2014 (2014), Article ID 856356, Section 2, Theorem 1: if $v$ is an
+eigenvector of an $n \times n$ matrix $A$ for an eigenvalue $\lambda$ and $q$ is any vector of
+length $n$, then the eigenvalues of $A + v q^{T}$ are those of $A$ with $\lambda$ replaced by
+$\lambda + q^{T} v$. With $A = Y$, $v = (1, \dots, 1)$, $\lambda = 0$ and $q = m$ this is clause 1,
+read through the roots of both sides counted with multiplicity.
+
+Source: T. Tao, *Outliers in the spectrum of iid matrices with bounded rank perturbations*, Probab.
+Theory Related Fields 155 (2013), 231–263, read as arXiv:1012.4818v6, Section 1.1. With $P_n$ the
+orthogonal projection onto the vectors whose entries sum to zero and
+$\varphi_n = n^{-1/2}(1, \dots, 1)$, the identity displayed between Theorem 1.13 and Corollary 1.14,
+whose derivation uses only a determinant identity and the orthogonality of $\psi_n$ to $\varphi_n$,
+gives $n^{-1/2} X_n P_n$ and $n^{-1/2} X_n P_n + \varphi_n \psi_n^*$ the same characteristic
+polynomial. Clause 2 is this identity for matrices of this form: $Y P_N = Y$, so
+$Y = N^{-1/2} X_N P_N$ with $X_N = \sqrt N \, Y$, and $M = \varphi_N \psi_N^{T}$ with
+$\psi_N = \sqrt N \, m$, which is orthogonal to $\varphi_N$ exactly when $s = 0$.
+
+Clause 1 is credited to Rajan and Abbott and to Brauer's theorem in the form of Cantó, Cantó and
+Kostova; clause 2 to the identity of Tao and to Rajan and Abbott; clause 3, the sum of the
+Dale's-law column means, to Rajan and Abbott.
 -/
 theorem_wanted charpoly_add_columnMean_of_rowSum_eq_zero {N : ℕ}
     (Y : Matrix (Fin N) (Fin N) ℝ) (hY : Y.mulVec (fun _ => (1 : ℝ)) = 0) (m : Fin N → ℝ) :
@@ -151,13 +187,25 @@ $\mathbb{C} = \mathbb{R}^2$. Then:
    of $A_n(\omega)$ satisfies $|\lambda| \le 1 + \varepsilon$ and some eigenvalue $\lambda$ of
    $A_n(\omega)$ satisfies $|\lambda| \ge 1 - \varepsilon$.
 
-Source: T. Tao, *Outliers in the spectrum of iid matrices with bounded rank perturbations*,
-Probab. Theory Related Fields 155 (2013), 231–263, Theorem 1.13 and Corollary 1.14 (not read;
-unverified); K. Rajan and L. F. Abbott, *Eigenvalue spectra of random matrices for neural
-networks*, Phys. Rev. Lett. 97 (2006), 188104 (not read; unverified). Clauses 1 and 2 are
-attributed to the cited results of Tao, and the model with centered rows and balanced column
-means to Rajan and Abbott; convergence for one test function at a time in clause 1 is the form
-chosen here.
+Source: T. Tao, *Outliers in the spectrum of iid matrices with bounded rank perturbations*, Probab.
+Theory Related Fields 155 (2013), 231–263, read as arXiv:1012.4818v6. Definition 1.1 takes iid
+matrices from one infinite array of independent, identically distributed entries of mean zero and
+variance one, and Definition 1.2 defines almost sure convergence of empirical spectral distributions
+through smooth compactly supported test functions. In Section 1.1, Corollary 1.14 gives, for
+$n^{-1/2} X_n P_n + \varphi_n \psi_n^*$ with $P_n$ the orthogonal projection onto the vectors with
+zero sum and $\psi_n$ orthogonal to $\varphi_n = n^{-1/2}(1, \dots, 1)$, almost sure convergence to
+the uniform probability measure on the unit disk and spectral radius $1 + o(1)$ almost surely. The
+matrix $A_n(\omega)$ has this form with $\psi_n = \sqrt n \, (m_{n,0}, \dots, m_{n,n-1})$,
+orthogonal to $\varphi_n$ because the $m_{n,j}$ sum to zero. Clause 1 uses continuous rather than
+smooth test functions; it follows from the smooth case by uniform approximation, since each $E_A$ is
+an average over $n$ values. The corollary needs no fourth moment, so clause 2 is weaker than it.
+
+Source: K. Rajan and L. F. Abbott, *Eigenvalue spectra of random matrices for neural networks*,
+Phys. Rev. Lett. 97 (2006), 188104, read in the published version: a random matrix whose rows are
+made to sum to zero by subtracting the same amount from every entry of a row, plus balanced column
+means taking two values, is their model (pp. 188104-1 and 188104-2), and their Fig. 1(b) shows
+numerically that its eigenvalues stay inside the unit circle. Tao notes after Corollary 1.14 that
+they had obtained these results for Gaussian entries.
 -/
 theorem_wanted esd_rowCenteredPlusMean_tendsto_circular
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -215,15 +263,33 @@ the characteristic polynomial $\det(x I - A)$, counted with multiplicity. Then:
    $\bigl| E_{Y_n(\omega)}(F) - \int F \, d\nu_{k_n / n} \bigr| > \delta$ tends to $0$ as
    $n \to \infty$.
 
-Source: N. Cook, W. Hachem, J. Najim and D. Renfrew, *Non-Hermitian random matrices with a
-variance profile (I): deterministic equivalents and limiting ESDs*, Electron. J. Probab. 23
-(2018), Theorem 3.1, Remark 3.1 and Equation (3.1) (not read; unverified); K. Rajan and
-L. F. Abbott, *Eigenvalue spectra of random matrices for neural networks*, Phys. Rev. Lett. 97
-(2006), 188104 (not read; unverified). The two-population model and its density are attributed
-to Rajan and Abbott; clause 3 is attributed to Theorem 3.1 of Cook, Hachem, Najim and Renfrew,
-and the density and mass formula of clause 1 to their Remark 3.1 and Equation (3.1). Clause 2
-and the form of clause 3, convergence in probability for one test function at a time, are
-stated here.
+Source: N. Cook, W. Hachem, J. Najim and D. Renfrew, *Non-Hermitian random matrices with a variance
+profile (I): deterministic equivalents and limiting ESDs*, Electron. J. Probab. 23 (2018), read as
+arXiv:1612.04428v2. Section 1 (p. 4) writes $Y_n \sim \mu_n$ in probability when
+$\int f \, d\mu^Y_n - \int f \, d\mu_n$ tends to zero in probability for each bounded continuous
+$f$, compactly supported test functions sufficing; clause 3 is this convergence for
+$\mu_n = \nu_{k_n/n}$. Assumption A0 (p. 7) asks for a bounded moment of order $4 + \eta$, and A2
+(p. 8) holds here by Proposition 2.5 (Section 2.4, p. 11), since every entry of the profile is at
+least $\min(\sigma_E, \sigma_I) > 0$. Theorem 3.1 (p. 18) treats separable profiles
+$\sigma_{ij}^2 = d_i \tilde d_j$: item (1) gives $u_n$ as the unique positive solution of its
+equation, item (2) makes $1 - u_n(s)$ the mass of the disk of radius $s$ under a rotation-invariant
+probability measure $\mu_n$, item (3) gives the density of $\mu_n$ and its support, the closed disk
+of radius $\sqrt{\rho(V_n)}$, item (4) the value of the density at $0$, and item (5) gives
+$Y_n \sim \mu_n$ in probability under A0 and A2. Remark 3.1 with Eq. (3.1) (p. 19) works out the
+two-level case: the equation of clause 1, its positive root and the density $\varphi_\alpha$. The
+profile here is separable with $d_i = 1$ and $\tilde d_j = \tau_{n,j}^2$, and these formulas involve
+only the products $d_i \tilde d_i$, so they give $u_\alpha$, $\varphi_\alpha$ and $\nu_\alpha$ with
+$\alpha = k_n / n$; the bounds $0 < u_\alpha(s) < 1$ follow from items (2) and (3). The source does
+not state clause 2; it follows from item (4), which gives
+$\varphi_\alpha(0) = (\alpha / a + (1 - \alpha) / b) / \pi$, by the Cauchy–Schwarz inequality.
+
+Source: K. Rajan and L. F. Abbott, *Eigenvalue spectra of random matrices for neural networks*,
+Phys. Rev. Lett. 97 (2006), 188104, read in the published version: they take $fN$ columns of one
+variance and the other $(1 - f) N$ columns of another (p. 188104-3), compute the eigenvalue density
+by a saddle-point approximation (Eqs. (6)–(14), pp. 188104-3 and 188104-4), and state that the
+eigenvalues lie in a disk whose squared radius is the mean column variance multiplied by $N$
+(p. 188104-4), which is the disk of radius $\sqrt{\rho_\alpha}$ here. The two-population model is
+credited to them, and the formulas of clauses 1 and 3 to Cook, Hachem, Najim and Renfrew.
 -/
 theorem_wanted esd_daleColumnProfile_deterministicEquivalent (σE σI : ℝ) (hσE : 0 < σE)
     (hσI : 0 < σI) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
@@ -278,12 +344,20 @@ $$\partial_t a(t, r, \varphi) = -\alpha \, a(t, r, \varphi) + \frac{\mu}{\pi}
   \sigma\bigl(a(t, r', \varphi')\bigr) \, d\varphi' \, dr',$$
 the outer integral taken against Lebesgue measure on $\mathbb{R}^2$.
 
-Source: derived here. The equation is meant as the neural field model of G. B. Ermentrout and
-J. D. Cowan, *A mathematical theory of visual hallucination patterns*, Biol. Cybernet. 34
-(1979), 137–150 (not read; unverified), with orientation as in P. C. Bressloff, J. D. Cowan,
-M. Golubitsky, P. J. Thomas and M. C. Wiener, *Geometric visual hallucinations, Euclidean
-symmetry and the functional architecture of striate cortex*, Philos. Trans. R. Soc. Lond. B 356
-(2001), 299–330 (not read; unverified).
+Source: P. C. Bressloff, J. D. Cowan, M. Golubitsky, P. J. Thomas and M. C. Wiener, *Geometric
+visual hallucinations, Euclidean symmetry and the functional architecture of striate cortex*,
+Philos. Trans. R. Soc. Lond. B 356 (2001), 299–330, read in the authors' version posted on the third
+author's reprint page, whose section, equation, table and appendix numbers are cited. Section 2.1,
+Eq. (2.1), is this evolution equation for the activity $a(r, \varphi, t)$ of the cells at cortical
+position $r$ with orientation preference $\varphi \in [0, \pi)$, with decay and coupling
+coefficients $\alpha$ and $\mu$, connection weights $w(r, \varphi \mid r', \varphi')$, an external
+input $h(r, \varphi, t)$ and the sigmoid $\sigma$ of Eq. (2.2). The definition takes $h = 0$, lets
+$\sigma$ be any real function and lets $\varphi$ range over $\mathbb{R}$; these are the form chosen
+here. In Section 2.3, Eq. (2.16), the authors note that without the orientation label the equation
+becomes a one-population form of the model of G. B. Ermentrout and J. D. Cowan, *A mathematical
+theory of visual hallucination patterns*, Biol. Cybernet. 34 (1979), 137–150, whose field equations
+for excitatory and inhibitory activity are Eq. (3.2) of its Section 3, the continuum limit of its
+Eq. (3.1).
 -/
 def IsV1FieldSolution (α μ : ℝ) (σ : ℝ → ℝ) (w : ℝ × ℝ → ℝ → ℝ × ℝ → ℝ → ℝ)
     (a : ℝ → ℝ × ℝ → ℝ → ℝ) : Prop :=
@@ -313,9 +387,17 @@ equation.
 
 Source: P. C. Bressloff, J. D. Cowan, M. Golubitsky, P. J. Thomas and M. C. Wiener, *Geometric
 visual hallucinations, Euclidean symmetry and the functional architecture of striate cortex*,
-Philos. Trans. R. Soc. Lond. B 356 (2001), 299–330 (not read; unverified). The shift-twist
-action and the equivariance of the field are attributed to this work; the periodicity
-hypotheses on $w$ and $a$ are formalization choices made here.
+Philos. Trans. R. Soc. Lond. B 356 (2001), 299–330, read in the authors' version posted on the third
+author's reprint page, whose section, equation, table and appendix numbers are cited. In
+Section 2.2, Eq. (2.9) lets a translation act on the position alone, a rotation by $\theta$ rotate
+the position and add $\theta$ to the orientation, and the reflection $(x, y) \mapsto (x, -y)$
+reflect the position and negate the orientation; Eq. (2.10) gives the induced action on functions.
+The text that follows shows the weights of Eqs. (2.7)–(2.8) invariant, and the paragraph on the
+implications of Euclidean symmetry applies a group element to Eq. (2.1) and finds that the equation
+commutes with the action. The maps $g_{s,\theta,e}$ are compositions of these generators. Invariance
+of $w$ under every $g$ is assumed here instead of being derived from Eqs. (2.7)–(2.8), and the
+periodicity hypotheses on $w$ and $a$ replace the source's orientation range $[0, \pi)$; both are
+formalization choices.
 -/
 theorem_wanted v1FieldSolution_comp_shiftTwist (α μ : ℝ) (σ : ℝ → ℝ)
     (w : ℝ × ℝ → ℝ → ℝ × ℝ → ℝ → ℝ)
@@ -357,15 +439,34 @@ $v = t z$ for some real $t$. Then:
 
 Source: P. C. Bressloff, J. D. Cowan, M. Golubitsky, P. J. Thomas and M. C. Wiener, *Geometric
 visual hallucinations, Euclidean symmetry and the functional architecture of striate cortex*,
-Philos. Trans. R. Soc. Lond. B 356 (2001), 299–330 (not read; unverified); G. Cicogna,
-*Symmetry breakdown from bifurcation*, Lett. Nuovo Cimento 31 (1981), 600–602 (not read;
-unverified); M. Golubitsky, I. Stewart and D. G. Schaeffer, *Singularities and Groups in
-Bifurcation Theory*, Vol. II, Springer, 1988, Chapter XIII (not read; unverified). The maps $g$,
-as the action of $T^2 \rtimes D_4$ on the amplitudes of square-lattice planforms, and the rolls
-and squares of clause 1 are attributed to Bressloff, Cowan, Golubitsky, Thomas and Wiener;
-clause 2 is attributed to the equivariant branching lemma of Cicogna and of Golubitsky, Stewart
-and Schaeffer. The definition of axial through fixed vectors and the hypotheses of clause 2 are
-formalization choices made here.
+Philos. Trans. R. Soc. Lond. B 356 (2001), 299–330, read in the authors' version posted on the third
+author's reprint page, whose section, equation, table and appendix numbers are cited. Section 4.1
+restricts to patterns doubly periodic on the square lattice, whose symmetry group is
+$D_4 \ltimes T^2$, and Table 2 writes the critical modes as
+$c_1 u(\varphi) e^{i k_1 \cdot r} + c_2 u(\varphi - \pi/2) e^{i k_2 \cdot r}$ plus the complex
+conjugate, with $u$ even or odd. In Appendix A.2, Table 5 gives the torus action and Table 6
+(center) the action of the generators on $(c_1, c_2) \in \mathbb{C}^2$, with the sign $+1$ for even
+$u$ and $-1$ for odd $u$; the maps $g$ here are these actions, with the torus element written
+through the angles $\theta_1$ and $\theta_2$. Tables 7 and 8 list the axial subgroups up to
+conjugacy, found after using the torus to make $c_1$ and $c_2$ real and nonnegative: on the square
+lattice their fixed vectors are $(1, 0)$ for rolls and $(1, 1)$ for even squares or $(1, -1)$ for
+odd squares, which the half-period translation in the second coordinate carries to $(1, 1)$. Clause
+1 is this classification. Section 4.2 invokes the equivariant branching lemma, credited there to
+M. Golubitsky, I. Stewart and D. G. Schaeffer, *Singularities and Groups in Bifurcation Theory*,
+Vol. II, Springer, 1988 (not read; unverified), for a generic branch of solutions for each axial
+subgroup.
+
+Source: M. Golubitsky and I. Stewart, *Symmetry methods in mathematical biology*, São Paulo J. Math.
+Sci. 9 (2015), 1–36, read in the published version, Section 3.6, p. 15: the equivariant branching
+lemma, credited there to G. Cicogna, *Symmetry breakdown from bifurcation*, Lett. Nuovo Cimento 31
+(1981), 600–602 (not read; unverified), gives, under nondegeneracy conditions that typically hold at
+a steady-state bifurcation, a branch of equilibria in the fixed-point space of each axial subgroup.
+
+A vector is axial here when its isotropy subgroup is axial in the sense of both read works, a
+subgroup whose fixed vectors form a real line (Bressloff et al., Section 4.2; Golubitsky and
+Stewart, Section 3.6). Neither read work states the lemma with the hypotheses of clause 2, which are
+the form chosen here; under them the two branches follow from the implicit function theorem applied
+on the lines of real multiples of $(1, 0)$ and of $(1, 1)$.
 -/
 theorem_wanted squareLattice_axial_planforms_and_branches (odd : Bool) :
     let act : ℝ → ℝ → ℕ → Bool → ℂ × ℂ → ℂ × ℂ := fun θ₁ θ₂ k e z =>
@@ -403,11 +504,20 @@ $\theta(t) = (\Omega t + c_0, \dots, \Omega t + c_{N-1})$ is a $1{:}1$ phase-loc
 with common frequency $\Omega$ and phase offsets $c$ when
 $\theta_k'(t) = F_k(\theta(t))$ for every real $t$ and every $k$.
 
-Source: derived here. The chain is meant as the model of A. H. Cohen, P. J. Holmes and
-R. H. Rand, *The nature of the coupling between segmental oscillators of the lamprey spinal
-generator for locomotion: a mathematical model*, J. Math. Biol. 13 (1982), 345–369 (not read;
-unverified) and of G. B. Ermentrout and N. Kopell, *Frequency plateaus in a chain of weakly
-coupled oscillators, I*, SIAM J. Math. Anal. 15 (1984), 215–237 (not read; unverified).
+Source: G. B. Ermentrout and N. Kopell, *Frequency plateaus in a chain of weakly coupled
+oscillators, I*, SIAM J. Math. Anal. 15 (1984), 215–237, read in the published version. Section 1,
+Eqs. (1.3)–(1.4) (p. 215), give, to lowest order in the coupling, the phase equations of a chain of
+$n + 1$ oscillators coupled to their nearest neighbors through a $2\pi$-periodic function $H$,
+written for the first phase and the phase differences, with the differences of natural frequencies
+entering through their $\Delta_k$; they are the equations $\theta_k' = F_k(\theta)$ above. On p. 216
+they call a state phase-locked when all oscillators run at one common frequency and every phase
+difference is constant in time. The definition lets $H$ be any real function; that is the form
+chosen here.
+
+Source: A. H. Cohen, P. J. Holmes and R. H. Rand, *The nature of the coupling between segmental
+oscillators of the lamprey spinal generator for locomotion: a mathematical model*, J. Math. Biol. 13
+(1982), 345–369 (not read; unverified), as cited by Ermentrout and Kopell (p. 217, their
+reference [8]) among the treatments by phase differences closest to theirs.
 -/
 def IsPhaseLockedChain {N : ℕ} (H : ℝ → ℝ) (ω : Fin N → ℝ) (Ω : ℝ) (c : Fin N → ℝ) : Prop :=
   let F : (Fin N → ℝ) → Fin N → ℝ := fun θ k =>
@@ -433,12 +543,24 @@ $\theta_k'(t) = F_k(\theta(t))$ for every real $t$ and every $k$. Then:
    $k \in \{0, \dots, N - 1\}$;
 2. every phase-locked solution $(\Omega, c)$ has $\Omega = \bar\omega$.
 
+Source: G. B. Ermentrout and N. Kopell, *Frequency plateaus in a chain of weakly coupled
+oscillators, I*, SIAM J. Math. Anal. 15 (1984), 215–237, read in the published version. For odd $H$,
+Eq. (1.5) (p. 216) writes the phase differences $\psi$ as $\psi' = \beta A + K H(\psi)$, with $K$
+tridiagonal, $-2$ on the diagonal and $1$ next to it. In the proof of Lemma 3.1 (Section 3, p. 222)
+the locked states are the solutions of $H(\psi) = K^{-1}(-\beta A)$, their Eq. (3.1), which has a
+solution when every component of $K^{-1}(-\beta A)$ lies between the least value $m$ and the largest
+value $M$ of $H$. For the chain here these components are, up to sign, the partial sums
+$\sum_{j=0}^{k} (\omega_j - \bar\omega)$ for $k \le N - 2$, and $m = -M$ since $H$ is odd; the
+converse holds because $H$ takes no value outside $[m, M]$. This gives clause 1. On p. 218 they
+state that for odd $H$, uniform isotropic coupling and a linear frequency gradient the locked
+frequency is the mean of the natural frequencies; the source does not prove clause 2 for other
+frequencies, which follows by adding the $N$ equations. The source takes $H$ $2\pi$-periodic, and in
+Section 3 also shaped like the sine; the hypotheses on $H$ here are the form chosen here.
+
 Source: A. H. Cohen, P. J. Holmes and R. H. Rand, *The nature of the coupling between segmental
-oscillators of the lamprey spinal generator for locomotion: a mathematical model*, J. Math.
-Biol. 13 (1982), 345–369 (not read; unverified); G. B. Ermentrout and N. Kopell, *Frequency
-plateaus in a chain of weakly coupled oscillators, I*, SIAM J. Math. Anal. 15 (1984), 215–237
-(not read; unverified). Both clauses are attributed to these works; the hypotheses on $H$ are
-the form chosen here.
+oscillators of the lamprey spinal generator for locomotion: a mathematical model*, J. Math. Biol. 13
+(1982), 345–369 (not read; unverified), as cited by Ermentrout and Kopell (p. 217, their
+reference [8]) among the treatments by phase differences closest to theirs.
 -/
 theorem_wanted phaseLockedChain_iff_partialSums_le {N : ℕ} (hN : 1 ≤ N) (H : ℝ → ℝ)
     (hHc : Continuous H) (hHodd : ∀ x, H (-x) = -H x) (M : ℝ) (hM : ∀ x, H x ≤ M)
@@ -461,11 +583,20 @@ $\theta_k'(t) = F_k(\theta(t))$ for every real $t$ and every $k$. Then a phase-l
 exists if and only if $|\delta| \, \lfloor N^2 / 4 \rfloor \le 2 M$.
 
 Source: G. B. Ermentrout and N. Kopell, *Frequency plateaus in a chain of weakly coupled
-oscillators, I*, SIAM J. Math. Anal. 15 (1984), 215–237 (not read; unverified); A. H. Cohen,
-P. J. Holmes and R. H. Rand, *The nature of the coupling between segmental oscillators of the
-lamprey spinal generator for locomotion: a mathematical model*, J. Math. Biol. 13 (1982),
-345–369 (not read; unverified). The critical gradient is attributed to these works; the exact
-form $\lfloor N^2 / 4 \rfloor$ for every $N$ is stated here.
+oscillators, I*, SIAM J. Math. Anal. 15 (1984), 215–237, read in the published version. A linear
+frequency gradient makes the vector $A$ of Eq. (1.5) constant (Section 3, p. 223), and for
+$A = -(1, \dots, 1)$ the components of $K^{-1} A$ are $k(n + 1 - k)/2$ up to sign, for
+$1 \le k \le n$ (proof of Lemma 3.2, p. 224), the chain having $n + 1 = N$ oscillators. By the
+criterion in the proof of Lemma 3.1 (p. 222), locked states exist exactly when $|\delta|$ times the
+largest of these components is at most $M$; for odd $n$ they locate the largest at the middle index
+(Lemma 3.2(ii), p. 224). The source does not state the closed form $\lfloor N^2 / 4 \rfloor$ for
+every $N$: it is the largest value of $k(N - k)$ over $1 \le k \le N - 1$, attained at
+$k = \lfloor N / 2 \rfloor$, and the condition is empty for $N = 1$ since $M \ge H(0) = 0$.
+
+Source: A. H. Cohen, P. J. Holmes and R. H. Rand, *The nature of the coupling between segmental
+oscillators of the lamprey spinal generator for locomotion: a mathematical model*, J. Math. Biol. 13
+(1982), 345–369 (not read; unverified), as cited by Ermentrout and Kopell (p. 217, their
+reference [8]) among the treatments by phase differences closest to theirs.
 -/
 theorem_wanted phaseLockedChain_linearGradient_iff {N : ℕ} (_hN : 1 ≤ N) (H : ℝ → ℝ)
     (hHc : Continuous H) (hHodd : ∀ x, H (-x) = -H x) (M : ℝ) (hM : ∀ x, H x ≤ M)
@@ -487,12 +618,17 @@ $\theta_k'(t) = F_k(\theta(t))$ for every real $t$ and every $k$, and such that 
 $J$ of $F$ at $c$ satisfies $\sum_{k=0}^{N-1} v_k (J v)_k < 0$ for every $v \in \mathbb{R}^N$
 with $v_i \ne v_j$ for some $i$ and $j$.
 
-Source: A. H. Cohen, P. J. Holmes and R. H. Rand, *The nature of the coupling between segmental
-oscillators of the lamprey spinal generator for locomotion: a mathematical model*, J. Math.
-Biol. 13 (1982), 345–369 (not read; unverified); N. Kopell and G. B. Ermentrout, *Symmetry and
-phaselocking in chains of weakly coupled oscillators*, Comm. Pure Appl. Math. 39 (1986),
-623–660 (not read; unverified). The stability of the locked state is attributed to these works;
-its form as a strict inequality for the quadratic form of $J$ is the form chosen here.
+Source: G. B. Ermentrout and N. Kopell, *Frequency plateaus in a chain of weakly coupled
+oscillators, I*, SIAM J. Math. Anal. 15 (1984), 215–237, read in the published version. In the proof
+of Lemma 3.1 (p. 222) the linearization of Eq. (1.5) at a locked state is $K$ times the diagonal
+matrix of the values $H'(\psi_k)$, and Proposition A.1 (Appendix, p. 234) shows that every
+eigenvalue of such a product has negative real part when all diagonal entries are positive; so a
+locked state at which $H'$ is positive at every phase difference is a sink. For $H(x) = a \sin x$,
+with the partial sums of the hypothesis below $a$ in absolute value, the locked state with all phase
+differences in $(-\pi/2, \pi/2)$ has $H'(\psi_k) = a \cos \psi_k > 0$. The source states stability
+through these eigenvalues; the strict inequality for the quadratic form of $J$ on nonconstant $v$ is
+the form chosen here, and it holds because $J$ is minus the path Laplacian with the positive weights
+$a \cos(c_{k+1} - c_k)$.
 -/
 theorem_wanted phaseLockedChain_sine_stable {N : ℕ} (_hN : 1 ≤ N) (a : ℝ) (ha : 0 < a)
     (ω : Fin N → ℝ) (hS : ∀ k : Fin N, |∑ j ∈ Finset.Iic k, (ω j - (∑ i, ω i) / N)| < a) :
@@ -531,15 +667,28 @@ for some $\gamma \notin K$. The following are equivalent:
      $\rho(h)(C) = C$.
 
 Source: P.-L. Buono and M. Golubitsky, *Models of central pattern generators for quadruped
-locomotion. I. Primary gaits*, J. Math. Biol. 42 (2001), 291–326 (not read; unverified);
-M. Golubitsky and I. Stewart, *The Symmetry Perspective*, Progress in Mathematics 200,
-Birkhäuser, 2002, the H/K Theorem (not read; unverified); M. Golubitsky, I. Stewart, P.-L. Buono
-and J. J. Collins, *Symmetry in locomotor central pattern generators and animal gaits*, Nature
-401 (1999), 693–695 (not read; unverified). The equivalence is attributed to Buono and
-Golubitsky and to Golubitsky and Stewart, and its use for gaits to Golubitsky, Stewart, Buono
-and Collins; the dynamical side in the form above (a continuously differentiable equivariant
-field and symmetry groups read off a whole nonconstant periodic orbit) is a formalization choice
-made here.
+locomotion. I. Primary gaits*, J. Math. Biol. 42 (2001), 291–326, read in the published version.
+Section 2.1 (pp. 297–298) defines the spatial symmetries $K$ and the spatio-temporal symmetries $H$
+of a periodic solution as here and shows that $H/K$ is cyclic, their condition (2.2). Appendix A,
+for a finite group of orthogonal matrices, derives as necessary conditions that $K$ is an isotropy
+subgroup, (A.2), that $\dim \mathrm{Fix}(K) \ge 2$, (A.3), that $H$ maps some connected component of
+$\mathrm{Fix}(K) \setminus L_K$ to itself, (A.5) (all on p. 321), and that $H = K$ or $H$ is the
+normalizer of $K$ when $\dim \mathrm{Fix}(K) = 2$, (A.6) (p. 322). Theorem A.1 (p. 322) states that
+a pair meets these five conditions exactly when some equivariant system has a robust periodic
+solution with these symmetries, which can moreover be taken to be a stable limit cycle.
+
+Source: N. Filipski and M. Golubitsky, *The abelian Hopf H mod K theorem*, SIAM J. Appl. Dyn. Syst.
+9 (2010), 283–291, read in the published version: Theorem 2.1 (Section 2, p. 284), with $L_K$ given
+by Definition 2.2 (p. 285), states the equivalence as here, for a finite group acting on
+$\mathbb{R}^n$ and a periodic solution of some equivariant system of differential equations, citing
+M. Golubitsky and I. Stewart, *The Symmetry Perspective*, Progress in Mathematics 200, Birkhäuser,
+2002, p. 65 (not read; unverified). M. Golubitsky and I. Stewart, *Symmetry methods in mathematical
+biology*, São Paulo J. Math. Sci. 9 (2015), 1–36, Section 3.5 (p. 12), state it as well and credit
+it to Buono and Golubitsky.
+
+The read works do not fix the smoothness of the system: continuous differentiability of $f$, the
+requirement that the solution be nonconstant and a linear action not assumed orthogonal are the form
+chosen here.
 -/
 theorem_wanted spatiotemporalSymmetries_iff {Γ : Type*} [Group Γ] [Finite Γ] {n : ℕ}
     (ρ : Representation ℝ Γ (EuclideanSpace ℝ (Fin n))) (K H : Subgroup Γ) :
