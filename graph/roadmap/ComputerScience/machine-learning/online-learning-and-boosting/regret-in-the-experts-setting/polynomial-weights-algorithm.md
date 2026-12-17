@@ -5,6 +5,7 @@ Let $X$ be a finite set of $n$ experts and $\eta > 0$ a learning rate. The multi
 ## Depends on
 
 - [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
+- [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
 
 ## Sources
 

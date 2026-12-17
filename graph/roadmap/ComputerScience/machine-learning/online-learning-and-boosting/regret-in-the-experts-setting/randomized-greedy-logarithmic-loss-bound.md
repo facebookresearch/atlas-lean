@@ -17,6 +17,10 @@ Derived (not stated in the cited source): the same argument with $H_k = \sum_{j 
 ## Depends on
 
 - [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
+- [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
+- [External Regret decisions](external-regret-decisions.md)
+- [Best fixed-expert loss](best-fixed-expert-loss.md)
+- [Leaders before a round](leaders-before-a-round.md)
 
 ## Sources
 

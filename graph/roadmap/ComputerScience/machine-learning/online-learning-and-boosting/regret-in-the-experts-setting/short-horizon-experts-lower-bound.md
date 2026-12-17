@@ -15,6 +15,10 @@ Since $2^T \le N$, choose a surjective labelling of the actions by strings $b \i
 ## Depends on
 
 - [Causal online algorithm in the experts setting](causal-online-experts-algorithm.md)
+- [Decision of an online algorithm in a round](decision-of-an-online-algorithm-in-a-round.md)
+- [External Regret decisions](external-regret-decisions.md)
+- [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
+- [Best fixed-expert loss](best-fixed-expert-loss.md)
 
 ## Sources
 
