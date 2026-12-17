@@ -14,3 +14,6 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Isomorphism problems for simply connected Liouville domains and contact manifolds are algorithmically unsolvable](liouville-and-contact-isomorphism-undecidable.md)
 - [Triangulations of an unrecognizable manifold are not connected within a computable number of moves](no-computably-ergodic-moves-for-triangulations.md)
 - [The number of triangulations of an algorithmically unrecognizable 4-manifold is not computable](number-of-triangulations-is-not-computable.md)
+- [Computational ergodicity of triangulation moves](computational-ergodicity-of-moves.md)
+- [Computationally ergodic moves give a bounded triangulation list](bounded-triangulation-listing.md)
+- [Bounded triangulation lists reduce PL recognition to simplicial isomorphism](recognition-from-triangulation-lists.md)
