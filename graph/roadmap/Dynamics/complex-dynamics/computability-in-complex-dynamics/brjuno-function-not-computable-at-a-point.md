@@ -20,11 +20,17 @@ None.
 
 ## Proof depends on
 
-None.
+
+- [A long continued-fraction prefix keeps all extensions close](continued-fraction-prefix-stability.md)
+- [A late digit replacement gives a controlled Brjuno increase](brjuno-controlled-digit-increase.md)
 
 ## Expansion
 
-The proof diagonalizes against all oracle Turing machines. It starts from the golden mean $[1, 1, 1, \ldots]$ and, at stage $i$, takes the next machine in an enumeration that appears to compute the function near the current point. Replacing a far-out continued fraction digit by a large integer $N$ moves the point by an arbitrarily small amount but makes the corresponding term of the series, and hence the function value, as large as desired as $N \to \infty$; choosing the digit so that the machine's committed output is wrong, while keeping all later modifications small, defines a limit point $x_\infty$ with $\mathcal{B}(x_\infty) < +\infty$ at which every machine fails. Separately, the source shows that $\mathcal{B}$ maps computable numbers onto left-computable values: for every left-computable $y \ge \mathcal{B}((\sqrt{5}-1)/2)$ there is a computable $x \in (0,1)$ with $\mathcal{B}(x) = y$ (Corollary 3.4), a result distilled from work of Braverman and Yampolsky on Julia sets, so $\mathcal{B}$ takes non-computable values at computable points.
+The common-prefix estimate bounds displacement uniformly in the replacement digit. At a fixed position, the affected summand and hence the full Brjuno value can be made arbitrarily large. At arbitrarily late positions, the uniform upper bound on successive digit increments limits the overshoot at the first digit that crosses a prescribed threshold. Together these estimates give the controlled increase in Lemma 4.1.
+
+For the diagonal construction in Section 5.3, start from the golden mean $g=(\sqrt{5}-1)/2=[1,1,\ldots]$. At each stage, take the first machine in the enumeration that still succeeds with the current oracle, if there is one. Preserve the finitely many oracle answers that fix its output at the chosen precision, and use a controlled increase to make that output wrong. Keep subsequent changes small enough to preserve earlier failures, including those of machines skipped by the selection. The limit argument must show that the nested prefixes determine an irrational $x_\infty$, that the bounds on value increments and partial-sum changes give $\mathcal B(x_\infty)=\lim_i\mathcal B(x_i)<+\infty$, and that the stabilized answers define a valid oracle for $x_\infty$ on which every machine fails. The applicability of the general theorem to $\mathcal B$ is the Gauss-map case of Theorem 5.1.
+
+Separately, Corollary 3.4 realizes every left-computable real $y\ge\mathcal B(g)$ as $\mathcal B(x)$ for a computable irrational $x\in(0,1)$, via Theorem 3.2 and Corollary 3.3. Here left-computable means the limit of a computable nondecreasing sequence of rationals. Finite Brjuno values at computable irrational inputs are left-computable by approximation from the positive partial sums. The realization direction gives noncomputable Brjuno values at computable inputs by taking $y$ left-computable but not computable.
 
 ## Sources
 
