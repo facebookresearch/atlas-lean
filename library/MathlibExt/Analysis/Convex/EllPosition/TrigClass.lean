@@ -563,7 +563,10 @@ $y \mapsto \lVert y\rVert \, \lVert F(y)\rVert$ is integrable, expanding in the 
 $P_F(x) = \int_E \langle y, x\rangle \, F(y) \, d\gamma(y)$, so that $P_F$ does not depend on the
 basis.
 
-Source: defined here. -/
+Source: G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University
+Press, 1989, Chapter 2, the Gaussian projection of $L^2(\gamma; X)$ onto the span of the
+linear Gaussian functions, used there to define $K$-convexity; $P_F$ is that projection applied to
+$F$ with $X = E$ (not read; unverified). -/
 noncomputable def gaussProj (F : E → E) : E →L[ℝ] E :=
   ∑ i, ∑ k, gaussCoef F i k •
     (innerSL ℝ (stdOrthonormalBasis ℝ E i)).smulRight (stdOrthonormalBasis ℝ E k)

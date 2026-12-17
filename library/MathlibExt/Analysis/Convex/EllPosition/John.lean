@@ -386,6 +386,10 @@ $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Suppose $N(x) \ge c \lVert x
 $x$, for some $c > 0$. Suppose $H$ norms $N$: for every $x \in E$ and every real $t < N(x)$ there is
 $z \in E$ with $H(z) \le 1$ and $t < \langle x, z\rangle$. Then there is an invertible continuous
 linear map $S : E \to E$ with $N(x) \le \lVert S x\rVert \le \sqrt{n} \, N(x)$ for every $x \in E$.
+
+Source: a form of John's theorem; F. John, *Extremum problems with inequalities as subsidiary
+conditions*, Studies and Essays Presented to R. Courant on his 60th Birthday, Interscience, 1948
+(not read; unverified).
 -/
 theorem exists_euclidean_sqrt (hn : 2 ≤ finrank ℝ E) (hlow : ∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x)
     (hnorm : ∀ x, ∀ t < D.N x, ∃ z, D.H z ≤ 1 ∧ t < ⟪x, z⟫) :
