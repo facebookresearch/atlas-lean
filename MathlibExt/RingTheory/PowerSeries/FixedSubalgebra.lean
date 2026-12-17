@@ -174,9 +174,8 @@ private theorem one_le_order_toNat (u : W⟦X⟧) (hu0 : constantCoeff u = 0) (h
   (IsLocalRing.residue W) ≠ 0) :
     1 ≤ (u.map (IsLocalRing.residue W)).order.toNat := by
   have h1 : (1 : ℕ∞) ≤ (u.map (IsLocalRing.residue W)).order := by
-    refine nat_le_order _ _ fun i hi => ?_
-    interval_cases i
-    rw [coeff_map, coeff_zero_eq_constantCoeff_apply, hu0, map_zero]
+    rw [one_le_order_iff_constCoeff_eq_zero, ← coeff_zero_eq_constantCoeff_apply, coeff_map,
+      coeff_zero_eq_constantCoeff_apply, hu0, map_zero]
   have hfin : (u.map (IsLocalRing.residue W)).order ≠ ⊤ := by rwa [ne_eq, order_eq_top]
   obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp hfin
   rw [← hn, ENat.toNat_coe]
@@ -257,18 +256,10 @@ private theorem exists_sum_subst_mul_X_pow (u : W⟦X⟧) (hu0 : constantCoeff u
   have hordn : (u.map (IsLocalRing.residue W)).order.toNat = m := by rw [hord]; rfl
   have hus : HasSubst u := HasSubst.of_constantCoeff_zero' hu0
 
-  have hu_ord : 1 ≤ u.order := by
-    apply nat_le_order
-    intro i hi
-    interval_cases i
-    simpa using hu0
-  have hpow : ∀ (d n : ℕ), n < d → coeff n (u ^ d) = 0 := by
-    intro d n hnd
-    apply coeff_of_lt_order
-    calc (n : ℕ∞) < d := by exact_mod_cast hnd
-      _ = d • (1 : ℕ∞) := by simp
-      _ ≤ d • u.order := by exact nsmul_le_nsmul_right hu_ord d
-      _ ≤ (u ^ d).order := le_order_pow u d
+  have hpow_order (d : ℕ) : (d : ℕ∞) ≤ (u ^ d).order :=
+    PowerSeries.le_order_pow_of_constantCoeff_eq_zero d hu0
+  have hpow : ∀ (d n : ℕ), n < d → coeff n (u ^ d) = 0 := fun d n hnd =>
+    coeff_of_lt_order n ((ENat.natCast_lt_natCast.mpr hnd).trans_le (hpow_order d))
 
   let q : ℕ → W⟦X⟧ := fun k => (fun g => g /ʷ u)^[k] f
   let r : ℕ → Polynomial W := fun k => q k %ʷ u
@@ -354,11 +345,10 @@ private theorem exists_sum_subst_mul_X_pow (u : W⟦X⟧) (hu0 : constantCoeff u
     split_ifs with hi
     · exact hcoeff_trunc n (n - i) i (Nat.sub_le n i)
     · rfl
-  rw [h1, hSK (n + 1) (Nat.succ_pos n), map_sub, coeff_mul_of_lt_order, sub_zero]
-  calc (n : ℕ∞) < (n + 1 : ℕ) := by exact_mod_cast Nat.lt_succ_self n
-    _ = (n + 1) • (1 : ℕ∞) := by simp
-    _ ≤ (n + 1) • u.order := nsmul_le_nsmul_right hu_ord (n + 1)
-    _ ≤ (u ^ (n + 1)).order := le_order_pow u (n + 1)
+  rw [h1, hSK (n + 1) (Nat.succ_pos n), map_sub,
+    coeff_mul_of_lt_order
+      ((ENat.natCast_lt_natCast.mpr (Nat.lt_succ_self n)).trans_le (hpow_order (n + 1))),
+    sub_zero]
 
 private theorem exists_sum_subst_mul_X_pow_range
     (u : W⟦X⟧) (hu0 : constantCoeff u = 0) (hu : u.map (IsLocalRing.residue W) ≠ 0) (f : W⟦X⟧) :
