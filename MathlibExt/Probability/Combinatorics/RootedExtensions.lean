@@ -177,8 +177,7 @@ theorem integral_extensionCount (B : Finset (Profile k)) :
 /-- Joint law of the exact labeled core and an outside event: fixing the core leaves the
 *whole* vector of blocks under its product law. This also holds when the core has mass zero. -/
 theorem measureReal_prod_fst_eq_and_snd_mem (ρ : Fin m → Measure (Profile k))
-    [∀ i, IsProbabilityMeasure (ρ i)]
-    (ν : Measure (Core k)) [IsProbabilityMeasure ν] (c : Core k)
+    (ν : Measure (Core k)) (c : Core k)
     (E : Set (Fin m → Profile k)) :
     (ν.prod (Measure.pi ρ)).real {z | z.1 = c ∧ z.2 ∈ E} =
       ν.real {c} * (Measure.pi ρ).real E := by
@@ -189,7 +188,7 @@ theorem measureReal_prod_fst_eq_and_snd_mem (ρ : Fin m → Measure (Profile k))
 an additional core factor. Joint probabilities instead have the factor in
 `measureReal_prod_fst_eq_and_snd_mem`. -/
 theorem measureReal_prod_fst_eq_and_le_extensionCount_div_eq_poissonBinomialTail
-    (ν : Measure (Core k)) [IsProbabilityMeasure ν] (c : Core k)
+    (ν : Measure (Core k)) (c : Core k)
     (hc : 0 < ν.real {c}) (B : Finset (Profile k)) (s : ℕ) :
     (ν.prod (Measure.pi ρ)).real {z | z.1 = c ∧ s ≤ extensionCount B z.2} / ν.real {c} =
       poissonBinomialTail (fun i => (ρ i).real (B : Set _)) s := by
