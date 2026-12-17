@@ -7,14 +7,29 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.PenalizedPrevalenceClustering
 public import Mathlib.Order.Setoid.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
-/-! # Penalized pairwise-difference clustering of cellular prevalence -/
+/-!
+# Penalized pairwise-difference clustering of cellular prevalence
+
+The CliP estimates of the cellular prevalences of a tumour's variants: for each tuning parameter
+in a finite set, the fits (`IsClipFit`) of the penalized profile likelihood that a supplied
+selection rule keeps, each with the final partition obtained by moving every cluster that holds
+fewer than 1% of the variants into a nearest cluster holding at least 1% (`IsSmallClusterMerge`).
+The read model, the objective and the fit are those of
+`Domains.Biology.CancerGenomics.PenalizedPrevalenceClustering`.
+
+## Reference
+
+S. C. Dentro, I. Leshchiner, K. Haase et al., “Characterizing genetic intra-tumor
+heterogeneity across 2,658 human cancer genomes”, *Cell* 184(8) (2021), 2239–2254.e39,
+<https://doi.org/10.1016/j.cell.2021.03.009>. STAR Methods, “CliP (Clonal structure
+identification through Penalizing on pairwise difference)”.
+-/
 
 @[expose] public section
 
@@ -55,6 +70,9 @@ def IsSmallClusterMerge {N : ℕ} (ω : Fin N → ℝ) (merge : Fin N → Fin N)
       |Real.sigmoid (ω i) - Real.sigmoid (ω (merge i))| ≤
         |Real.sigmoid (ω i) - Real.sigmoid (ω j)|)
 
+-- The hypotheses are the source's standing assumptions, kept in the type as stated; the
+-- construction itself does not need them.
+set_option linter.unusedVariables false in
 /-- CliP estimates as the set of admissible tuning-parameter, fitted-logit, and final-partition
 triples. For each candidate `lam ∈ Λ`, fitting minimizes half the sum of
 `nᵢ(θᵢ-rᵢ/nᵢ)^2/(θᵢ(1-θᵢ))` plus `∑ᵢ<ⱼ pen lam |ωᵢ-ωⱼ|`. The existing multiplicity is
@@ -79,7 +97,7 @@ Source: S. C. Dentro, I. Leshchiner, K. Haase et al., "Characterizing genetic in
 heterogeneity across 2,658 human cancer genomes", Cell 184 (2021), STAR Methods, "CliP
 (Clonal structure identification through Penalizing on pairwise difference)",
 https://doi.org/10.1016/j.cell.2021.03.009. -/
-public def_wanted clipEstimates (N : ℕ) (ρ : ℝ) (v : Fin N → Variant) (Λ : Finset ℝ)
+def clipEstimates (N : ℕ) (ρ : ℝ) (v : Fin N → Variant) (Λ : Finset ℝ)
     (pen : ℝ → ℝ → ℝ) (select : ℝ → (Fin N → ℝ) → Prop)
     (hN : 0 < N) (hρ : ρ ∈ Set.Ioc 0 1) (hΛ : Λ.Nonempty)
     (hLam : ∀ lam ∈ Λ, 0 ≤ lam)
@@ -90,6 +108,10 @@ public def_wanted clipEstimates (N : ℕ) (ρ : ℝ) (v : Fin N → Variant) (Λ
         (lam, ω, partition) ∈ result ↔
           lam ∈ Λ ∧ IsClipFit ρ v (pen lam) ω ∧ select lam ω ∧
           ∃ merge : Fin N → Fin N,
-            IsSmallClusterMerge ω merge ∧ partition = Setoid.ker (ω ∘ merge)}
+            IsSmallClusterMerge ω merge ∧ partition = Setoid.ker (ω ∘ merge)} :=
+  ⟨{x | x.1 ∈ Λ ∧ IsClipFit ρ v (pen x.1) x.2.1 ∧ select x.1 x.2.1 ∧
+      ∃ merge : Fin N → Fin N,
+        IsSmallClusterMerge x.2.1 merge ∧ x.2.2 = Setoid.ker (x.2.1 ∘ merge)},
+    fun _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.PenalizedPairwiseDifferenceClusteringWanted
