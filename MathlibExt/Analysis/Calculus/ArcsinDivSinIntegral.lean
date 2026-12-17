@@ -250,17 +250,6 @@ private lemma ads_logTanShift_hasDerivAt {x : ℝ}
     Real.sin_add_pi_div_two] at hderiv
   exact hderiv
 
-private lemma ads_sinc_pos_of_mem_Icc {x : ℝ}
-    (hx : x ∈ Set.Icc 0 (Real.pi / 4)) : 0 < Real.sinc x := by
-  by_cases hzero : x = 0
-  · subst x
-    simp
-  · rw [Real.sinc_of_ne_zero hzero]
-    rw [Set.mem_Icc] at hx
-    have hxpos : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm hzero)
-    exact div_pos
-      (Real.sin_pos_of_pos_of_lt_pi hxpos (by linarith [hx.2, Real.pi_pos])) hxpos
-
 private lemma ads_sin_eq_mul_sinc (x : ℝ) :
     Real.sin x = x * Real.sinc x := by
   by_cases hzero : x = 0
@@ -277,8 +266,9 @@ private lemma ads_intervalIntegrable_x_div_sin :
     apply Real.continuous_sinc.continuousOn.inv₀
     intro x hx
     apply ne_of_gt
-    apply ads_sinc_pos_of_mem_Icc
-    simpa [Set.uIcc_of_le hpi] using hx
+    apply Real.sinc_pos
+    rw [Set.uIcc_of_le hpi, Set.mem_Icc] at hx
+    exact abs_lt.mpr ⟨by linarith [hx.1, Real.pi_pos], by linarith [hx.2, Real.pi_pos]⟩
   have hint : IntervalIntegrable (fun x : ℝ => (Real.sinc x)⁻¹)
       volume 0 (Real.pi / 4) := hcont.intervalIntegrable
   have heq : Set.EqOn (fun x : ℝ => x / Real.sin x)
@@ -346,9 +336,9 @@ private lemma ads_halfProduct_continuousOn :
     intro x hx
     simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
     apply ne_of_gt
-    apply ads_sinc_pos_of_mem_Icc
-    rw [Set.mem_Icc] at hx ⊢
-    constructor <;> linarith [hx.1, hx.2]
+    apply Real.sinc_pos
+    rw [Set.mem_Icc] at hx
+    exact abs_lt.mpr ⟨by linarith [hx.1, Real.pi_pos], by linarith [hx.2, Real.pi_pos]⟩
   have hlogCos : ContinuousOn (fun x : ℝ => Real.log (Real.cos (x / 2)))
       (Set.Icc 0 (Real.pi / 4)) := by
     apply Real.continuousOn_log.comp (Real.continuous_cos.comp harg).continuousOn
@@ -370,9 +360,8 @@ private lemma ads_halfProduct_continuousOn :
   · rw [Set.mem_Icc] at hx
     have hxpos : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm hzero)
     have hhalf : x / 2 ≠ 0 := by positivity
-    have hsinc : Real.sinc (x / 2) ≠ 0 := ne_of_gt (ads_sinc_pos_of_mem_Icc <| by
-      rw [Set.mem_Icc]
-      constructor <;> linarith [hx.1, hx.2])
+    have hsinc : Real.sinc (x / 2) ≠ 0 := ne_of_gt (Real.sinc_pos <|
+      abs_lt.mpr ⟨by linarith [hx.1, Real.pi_pos], by linarith [hx.2, Real.pi_pos]⟩)
     have hsin : Real.sin (x / 2) ≠ 0 := ne_of_gt
       (Real.sin_pos_of_pos_of_lt_pi (by positivity)
         (by linarith [hx.2, Real.pi_pos]))

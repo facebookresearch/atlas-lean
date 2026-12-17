@@ -54,7 +54,7 @@ private theorem tvDist_unfold {Outcome : Type*} [Fintype Outcome] (P R : PMF Out
 /-- Real masses of a finite PMF sum to one; a local specialization of
 `MathlibExt.Probability.FiniteProbability.sum_toReal_eq_one` kept private to avoid a
 parallel public API. -/
-private theorem pmf_toReal_sum_univ {Outcome : Type*} [Fintype Outcome] [Nonempty Outcome]
+private theorem pmf_toReal_sum_univ {Outcome : Type*} [Fintype Outcome]
     (P : PMF Outcome) : ∑ w, (P w).toReal = 1 := by
   have h1 : (∑ w, P w) = 1 := by
     have htsum := P.tsum_coe
@@ -367,7 +367,7 @@ private theorem abs_sub_eq_add_sub_two_min (a b : ℝ) :
     ring
 
 private theorem tvDist_eq_one_minus_overlap {Outcome : Type*} [Fintype Outcome]
-    [Nonempty Outcome] (P R : PMF Outcome) :
+    (P R : PMF Outcome) :
     tvDist P R = 1 - ∑ w, min ((P w).toReal) ((R w).toReal) := by
   rw [tvDist_unfold]
   have hpt : ∀ w : Outcome,
@@ -455,7 +455,7 @@ open Classical in
 `MathlibExt.Probability.MulticommodityFlow.sum_sub_le_tvDist` (mass functions swapped);
 kept private to this module. -/
 private theorem event_diff_le_tvDist {Outcome : Type*} [Fintype Outcome]
-    [Nonempty Outcome] (P R : PMF Outcome) (s : Finset Outcome) :
+    (P R : PMF Outcome) (s : Finset Outcome) :
     (∑ w ∈ s, (P w).toReal) - (∑ w ∈ s, (R w).toReal) ≤ tvDist P R := by
   classical
   have hsub : s ⊆ Finset.univ := Finset.subset_univ s
@@ -873,7 +873,7 @@ private theorem add_add_abs_eq_two_max (A B : ℝ) :
     ring
 
 private theorem exists_interp_sum_one {Outcome : Type*} [Fintype Outcome]
-    [Nonempty Outcome] (lo hi r : Outcome → ℝ)
+    (lo hi r : Outcome → ℝ)
     (hlo : ∀ w, lo w ≤ r w) (hhi : ∀ w, r w ≤ hi w)
     (hlo_sum : ∑ w, lo w ≤ 1) (hhi_sum : 1 ≤ ∑ w, hi w) :
     ∃ r' : Outcome → ℝ, (∀ w, lo w ≤ r' w) ∧ (∀ w, r' w ≤ hi w) ∧
@@ -1234,14 +1234,14 @@ theorem approxMaxDivLE_both_iff_exists_repair {Outcome : Type*}
     exact approx_both_of_exists_repair_both P Q eps delta P' Q' htvP htvQ
       hmaxPQ hmaxQP
 
-private theorem convex_le_of_le (θ x y : ℝ) (_h0 : 0 ≤ θ) (h1 : θ ≤ 1)
+private theorem convex_le_of_le (θ x y : ℝ) (h1 : θ ≤ 1)
     (h : y ≤ x) : θ * x + (1 - θ) * y ≤ x := by
   have hnn : 0 ≤ 1 - θ := sub_nonneg.mpr h1
   calc θ * x + (1 - θ) * y ≤ θ * x + (1 - θ) * x :=
           add_le_add le_rfl (mul_le_mul_of_nonneg_left h hnn)
     _ = x := by ring
 
-private theorem le_convex_of_le (θ x y : ℝ) (h0 : 0 ≤ θ) (_h1 : θ ≤ 1)
+private theorem le_convex_of_le (θ x y : ℝ) (h0 : 0 ≤ θ)
     (h : y ≤ x) : y ≤ θ * x + (1 - θ) * y := by
   calc y = θ * y + (1 - θ) * y := by ring
     _ ≤ θ * x + (1 - θ) * y :=
@@ -1255,7 +1255,7 @@ private theorem shrink_sum_eq (u v a θ : ℝ)
   ring
 
 private theorem min_div_le_min_of_one_le (p q a : ℝ) (ha1 : 1 ≤ a)
-    (hapos : 0 < a) (_hp : 0 ≤ p) (hq : 0 ≤ q) :
+    (hapos : 0 < a) (hq : 0 ≤ q) :
     min q (a * p) / a ≤ min p (a * q) := by
   apply le_min
   · rw [div_le_iff₀ hapos]
@@ -1271,7 +1271,7 @@ private theorem min_div_le_min_of_one_le (p q a : ℝ) (ha1 : 1 ≤ a)
           linarith
 
 private theorem min_le_mul_min_of_one_le (p q a : ℝ) (ha1 : 1 ≤ a)
-    (hapos : 0 < a) (hp : 0 ≤ p) (_hq : 0 ≤ q) :
+    (hapos : 0 < a) (hp : 0 ≤ p) :
     min p (a * q) ≤ a * min q (a * p) := by
   classical
   by_cases h : q ≤ a * p
@@ -1414,25 +1414,25 @@ maxDivLE P₀ Q₀ eps ∧ maxDivLE Q₀ P₀ eps ∧
     intro w
     show min ((Q w).toReal) (Real.exp eps * (P w).toReal) / Real.exp eps ≤
       min ((P w).toReal) (Real.exp eps * (Q w).toReal)
-    exact min_div_le_min_of_one_le _ _ _ ha1 hapos (hp_nonneg w) (hq_nonneg w)
+    exact min_div_le_min_of_one_le _ _ _ ha1 hapos (hq_nonneg w)
   have hl_le_ar : ∀ w : Outcome,
       capEnvelope P Q eps w ≤ Real.exp eps * capEnvelope Q P eps w := by
     intro w
     show min ((P w).toReal) (Real.exp eps * (Q w).toReal) ≤
       Real.exp eps * min ((Q w).toReal) (Real.exp eps * (P w).toReal)
-    exact min_le_mul_min_of_one_le _ _ _ ha1 hapos (hp_nonneg w) (hq_nonneg w)
+    exact min_le_mul_min_of_one_le _ _ _ ha1 hapos (hp_nonneg w)
   have hla_le_r : ∀ w : Outcome,
       capEnvelope P Q eps w / Real.exp eps ≤ capEnvelope Q P eps w := by
     intro w
     show min ((P w).toReal) (Real.exp eps * (Q w).toReal) / Real.exp eps ≤
       min ((Q w).toReal) (Real.exp eps * (P w).toReal)
-    exact min_div_le_min_of_one_le _ _ _ ha1 hapos (hq_nonneg w) (hp_nonneg w)
+    exact min_div_le_min_of_one_le _ _ _ ha1 hapos (hp_nonneg w)
   have hr_le_al : ∀ w : Outcome,
       capEnvelope Q P eps w ≤ Real.exp eps * capEnvelope P Q eps w := by
     intro w
     show min ((Q w).toReal) (Real.exp eps * (P w).toReal) ≤
       Real.exp eps * min ((P w).toReal) (Real.exp eps * (Q w).toReal)
-    exact min_le_mul_min_of_one_le _ _ _ ha1 hapos (hq_nonneg w) (hp_nonneg w)
+    exact min_le_mul_min_of_one_le _ _ _ ha1 hapos (hq_nonneg w)
   have hsumL := sum_capEnvelope P Q eps
   have hsumR := sum_capEnvelope Q P eps
   have hexPQ := excessMass_le_delta P Q eps delta hPQ

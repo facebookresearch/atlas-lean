@@ -31,7 +31,7 @@ measure-theoretic finite-class PAC bound is
 /-- A hypothesis `h` is consistent with the target `c` on a sample `s : Fin m → X` when it
 agrees with `c` at every sampled point. The number of such samples is `a ^ m`, where `a` is the
 number of points at which `h` and `c` agree. -/
-theorem card_consistent {X : Type*} [Fintype X] [DecidableEq X]
+theorem card_consistent {X : Type*} [Fintype X]
     (c h : X → Bool) (m : ℕ) :
     (Finset.univ.filter (fun s : Fin m → X => ∀ i, h (s i) = c (s i))).card
       = (Finset.univ.filter (fun x => h x = c x)).card ^ m := by
@@ -52,7 +52,7 @@ theorem card_consistent {X : Type*} [Fintype X] [DecidableEq X]
 /-- If `h` disagrees with `c` somewhere, its agreement set has
 at most `|X| - 1` points, so it is consistent on at most
 `(|X| - 1) ^ m` samples. -/
-theorem card_consistent_le {X : Type*} [Fintype X] [DecidableEq X]
+theorem card_consistent_le {X : Type*} [Fintype X]
     (c h : X → Bool) (m : ℕ) (hdis : ∃ x, h x ≠ c x) :
     (Finset.univ.filter (fun s : Fin m → X => ∀ i, h (s i) = c (s i))).card
       ≤ (Fintype.card X - 1) ^ m := by

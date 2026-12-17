@@ -270,7 +270,7 @@ private lemma stock_le_iff_cash_le {S A : Type*} {L : LiquidityPool S A}
   constructor <;> intro h <;> nlinarith
 private lemma stock_mono_price {S A : Type*} {L : LiquidityPool S A}
     (hL : L.Laws) (hF : L.Frictionless) (hE : L.Efficient) (hI : L.PathIndependent)
-    (s t : S) (p q : ℝ) (hp : 0 < p) (_hq : 0 < q)
+    (s t : S) (p q : ℝ) (hp : 0 < p)
     (hs : L.NoArb 0 p s) (ht : L.NoArb 0 q t) (hpq : p ≤ q) :
     L.stock hL hF hE s ≤ L.stock hL hF hE t := by
   by_cases he : p = q
@@ -456,14 +456,14 @@ private lemma exists_optimal {S A : Type*} {L : LiquidityPool S A}
       have hden : 0 < 1 - φ := sub_pos.mpr hf
       let r : {r : ℝ // 0 < r} := ⟨p / (1 - φ), div_pos hp hden⟩
       have hrq : (r : ℝ) ≤ q := (div_le_iff₀ hden).mpr (by nlinarith)
-      have hx := stock_mono_price hL hF hE hI (eqState hF r) s r q r.property hq
+      have hx := stock_mono_price hL hF hE hI (eqState hF r) s r q r.property
         (eqState_noArb hF r) hs hrq
       exact ⟨_, (optimal_sell hL hF hE hI s (eqState hF r) φ p r hφ hf r.property
         (by dsimp [r]; field_simp) (eqState_noArb hF r) hx).1⟩
   · have hden : 0 < 1 + φ := by linarith
     let r : {r : ℝ // 0 < r} := ⟨p / (1 + φ), div_pos hp hden⟩
     have hqr : q ≤ (r : ℝ) := (le_div_iff₀ hden).mpr (by nlinarith)
-    have hx := stock_mono_price hL hF hE hI s (eqState hF r) q r hq r.property
+    have hx := stock_mono_price hL hF hE hI s (eqState hF r) q r hq
       hs (eqState_noArb hF r) hqr
     exact ⟨_, (optimal_buy hL hF hE hI s (eqState hF r) φ p r hφ r.property
       (by dsimp [r]; field_simp) (eqState_noArb hF r) hx).1⟩
@@ -494,7 +494,7 @@ private lemma greedy_cases {S A : Type*} {L : LiquidityPool S A}
       have hden : 0 < 1 - φ := sub_pos.mpr hf
       let r : {r : ℝ // 0 < r} := ⟨p / (1 - φ), div_pos hp hden⟩
       have hrq : (r : ℝ) ≤ q := (div_le_iff₀ hden).mpr (by nlinarith)
-      have hx := stock_mono_price hL hF hE hI (eqState hF r) s r q r.property hq
+      have hx := stock_mono_price hL hF hE hI (eqState hF r) s r q r.property
         (eqState_noArb hF r) hs hrq
       have he : p = (1 - φ) * (r : ℝ) := by dsimp [r]; field_simp
       have hd := (optimal_sell hL hF hE hI s (eqState hF r) φ p r hφ hf r.property
@@ -503,7 +503,7 @@ private lemma greedy_cases {S A : Type*} {L : LiquidityPool S A}
   · have hden : 0 < 1 + φ := by linarith
     let r : {r : ℝ // 0 < r} := ⟨p / (1 + φ), div_pos hp hden⟩
     have hqr : q ≤ (r : ℝ) := (le_div_iff₀ hden).mpr (by nlinarith)
-    have hx := stock_mono_price hL hF hE hI s (eqState hF r) q r hq r.property
+    have hx := stock_mono_price hL hF hE hI s (eqState hF r) q r hq
       hs (eqState_noArb hF r) hqr
     have he : p = (1 + φ) * (r : ℝ) := by dsimp [r]; field_simp
     have hd := (optimal_buy hL hF hE hI s (eqState hF r) φ p r hφ r.property
@@ -525,7 +525,7 @@ private lemma noArb_above_buy {S A : Type*} {L : LiquidityPool S A}
   nlinarith
 private lemma noArb_below_sell {S A : Type*} {L : LiquidityPool S A}
     (hL : L.Laws) (hF : L.Frictionless) (hE : L.Efficient) (hI : L.PathIndependent)
-    (b t : S) (φ p q : ℝ) (_hφ : 0 < φ) (hf : φ < 1) (hq : 0 < q)
+    (b t : S) (φ p q : ℝ) (hf : φ < 1) (hq : 0 < q)
     (hpq : p = (1 - φ) * q) (hb : L.NoArb 0 q b) (ht : L.NoArb φ p t) :
     L.stock hL hF hE t ≤ L.stock hL hF hE b := by
   by_contra hn
@@ -553,7 +553,7 @@ private lemma greedy_between {S A : Type*} {L : LiquidityPool S A}
       abs_of_nonpos (sub_nonpos.mpr (h2.trans h1))]
     ring
   · obtain ⟨q, hq, hb, hf, he, hx⟩ := h
-    have ha := noArb_below_sell hL hF hE hI _ t φ p q hφ hf hq he hb ht
+    have ha := noArb_below_sell hL hF hE hI _ t φ p q hf hq he hb ht
     have h1 := (stock_le_iff_cash_le hL hF hE hI _ _).mp hx
     have h2 := (stock_le_iff_cash_le hL hF hE hI _ _).mp ha
     rw [abs_of_nonneg (sub_nonneg.mpr h1), abs_of_nonneg (sub_nonneg.mpr h2),

@@ -363,7 +363,7 @@ lemma snr_ratio_zero_signal_ne (kB T0 B G1 G2 F1 F2 Nout : ℝ) (hG1 : 0 < G1)
 cancels the first stage's added noise, the chain's noise factor is not
 `F1 + (F2 - 1)/G1` whenever `F1 > 1`; covariance terms cannot be dropped. -/
 lemma noiseFactor_twoStageOutput_anticorrelated_ne {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] (kB T0 B G1 G2 F1 F2 : ℝ) (hkB : 0 < kB)
+    {μ : Measure Ω} (kB T0 B G1 G2 F1 F2 : ℝ) (hkB : 0 < kB)
     (hT0 : 0 < T0) (hB : 0 < B) (hG1 : 0 < G1) (hG2 : 0 < G2) (hF1 : 1 < F1)
     (hF2 : 1 ≤ F2) (X₀ W₁ : Ω → ℝ) (hX₀ : MemLp X₀ 2 μ) (hW₁ : MemLp W₁ 2 μ)
     (h₀₁ : cov[X₀, W₁; μ] = 0) (hN₀ : Var[X₀; μ] = thermalNoisePower kB T0 B)
