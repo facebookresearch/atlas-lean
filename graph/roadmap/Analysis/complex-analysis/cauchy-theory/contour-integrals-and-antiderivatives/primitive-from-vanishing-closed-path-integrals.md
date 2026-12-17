@@ -30,12 +30,10 @@ is independent of this choice, and $F$ is a primitive of $f$ on $G$.
 - Prove that for a piecewise smooth path $\gamma$, functions $f,g$ continuous on $\gamma$ and $c\in\mathbb C$, $\int_\gamma(f+cg)=\int_\gamma f+c\int_\gamma g$ (Beck et al., 2025, §4.1, Proposition 4.1.8(a) and its proof, p. 63).
 - Prove that $\int_{-\gamma}f=-\int_\gamma f$ (Beck et al., 2025, §4.1, Proposition 4.1.8(b) and its proof, p. 63).
 - Prove that $\int_{\gamma_1\gamma_2}f=\int_{\gamma_1}f+\int_{\gamma_2}f$ (Beck et al., 2025, §4.1, Proposition 4.1.8(c) and its proof, pp. 63–64).
-- Prove that for piecewise smooth paths $\sigma_1,\sigma_2$ in $G$ from $z_0$ to $z$, the path $\sigma_1(-\sigma_2)$ is a closed piecewise smooth path in $G$ whose integral of $f$ is $\int_{\sigma_1}f-\int_{\sigma_2}f$ (Beck et al., 2025, §4.2, proof of Theorem 4.2.9, p. 66).
+- Prove that for piecewise smooth paths $\sigma_1,\sigma_2$ in $G$ from $z_0$ to $z$, the closed path $\sigma_1(-\sigma_2)$ has integral of $f$ equal to $\int_{\sigma_1}f-\int_{\sigma_2}f$ (Beck et al., 2025, §4.2, proof of Theorem 4.2.9, p. 66).
 - Prove that $F(z+h)-F(z)=\int_\gamma f$ for every piecewise smooth path $\gamma$ in $G$ from $z$ to $z+h$ (Beck et al., 2025, §4.2, proof of Theorem 4.2.9, p. 66).
-- Prove that $\int_\gamma 1\,dw=h$ for every piecewise smooth path $\gamma$ from $z$ to $z+h$ (Beck et al., 2025, §4.2, Theorem 4.2.5, used in the proof of Theorem 4.2.9, p. 66).
-- Prove that if $|h|$ is small enough then the segment $\lambda$ from $z$ to $z+h$ lies in $G$ (stated without proof in Beck et al., 2025, §4.2, proof of Theorem 4.2.9, p. 66).
+- Prove that there is $\delta>0$ such that the segment $\lambda=[z,z+h]$ is contained in $G$ whenever $|h|<\delta$ (stated without proof in Beck et al., 2025, §4.2, proof of Theorem 4.2.9, p. 66).
 - Prove that for such $h\ne0$, $\frac{F(z+h)-F(z)}{h}-f(z)=\frac1h\int_\lambda\bigl(f(w)-f(z)\bigr)\,dw$ (Beck et al., 2025, §4.2, proof of Theorem 4.2.9, equation (4.2), p. 66).
-- Prove that $\bigl|\frac1h\int_\lambda(f(w)-f(z))\,dw\bigr|\le\max_{w\in\lambda}|f(w)-f(z)|$ (Beck et al., 2025, §4.1, Proposition 4.1.8(d), applied in the proof of Theorem 4.2.9, p. 67).
 - Prove that $\max_{w\in\lambda}|f(w)-f(z)|\to0$ as $h\to0$ (Beck et al., 2025, §4.2, proof of Theorem 4.2.9, pp. 66–67).
 
 Attach the segment-chain existence theorem for plane regions and the linearity, reversal and concatenation rules for piecewise smooth paths, including the admissibility of the reversed and joined paths.
