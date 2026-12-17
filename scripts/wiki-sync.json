@@ -214949,6 +214949,7 @@
 "WantedExt.Probability.DiscreteGaussianFreeField.energy": "113fa388d6716548",
 "WantedExt.Probability.DiscreteGaussianFreeField.laplacian": "384d8a8e878d1d78",
 "WantedExt.Probability.DiscreteGaussianFreeField.zeroExtension": "63231ca517259387",
+"WantedExt.Probability.DyadicSquaredIncrementsSecondMoment.Martingale.dyadic_squared_increments_second_moment_le": "d8c1d2fd10e20722",
 "WantedExt.Probability.EstimableLinearFunction.estimableLinearFunction": "e19b606b274e5a00",
 "WantedExt.Probability.EwensPitmanWanted.blockCounts_fluctuations_iteratedLog": "d969b29828372df7",
 "WantedExt.Probability.ExactTwoSidedSignTestWanted.hasLaw_positiveCount_and_twoSidedPValue": "6b833a59d95136e2",
