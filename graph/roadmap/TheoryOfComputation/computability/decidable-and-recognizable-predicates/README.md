@@ -19,6 +19,7 @@
 - [Decidability by multi-stack machines is closed under complement](not.md)
 - [Decidable predicates are co-recognizable by multi-stack machines](tm2-co-recognizable-2.md)
 - [Post's theorem for multi-stack machines](tm2-decidable-iff-tm2-recognizable-and-t.md)
+- [A predicate is computable iff it and its negation are recursively enumerable](computable-iff-c-e-and-co-c-e.md)
 - [Decidable predicates are closed under conjunction](and-3.md)
 - [Decidable predicates are closed under disjunction](or-3.md)
 - [Recognizable predicates are closed under conjunction](and-4.md)
