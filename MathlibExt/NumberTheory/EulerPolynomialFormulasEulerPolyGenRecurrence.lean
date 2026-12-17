@@ -86,9 +86,7 @@ noncomputable def eulerPolyGen (α : ℂ) (n : ℕ) : ℂ[X] :=
   ∑ k ∈ Finset.range (n + 1),
     C ((Nat.choose n k : ℂ) * eulerNumGen α k) * X ^ (n - k)
 
-/-- Whenever $n \le f$, the fuel-bounded value $a_\alpha(f, n)$ (`eulerNumGenAux α f n`) equals the
-Euler number of order $\alpha$, `eulerNumGen α n`. -/
-theorem eulerNumGenAux_stable (α : ℂ) (n f : ℕ) (h : n ≤ f) :
+private theorem eulerNumGenAux_stable (α : ℂ) (n f : ℕ) (h : n ≤ f) :
     eulerNumGenAux α f n = eulerNumGen α n := by
   induction n using Nat.strong_induction_on generalizing f with
   | ind n ih =>
