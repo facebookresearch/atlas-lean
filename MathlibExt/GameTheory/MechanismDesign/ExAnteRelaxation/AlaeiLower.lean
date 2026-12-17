@@ -48,9 +48,9 @@ In both cases `log (1 + 1/p) + V p / p = log (p/(p - 1))`. Above the top value n
 `GridParams.capacity` states only that the total capacity is at most `1`. Its proof bounds the
 grid capacities by `(1 + ζ)² Q(u*)`, using `V a - V b ≤ b (Q a - Q b)` for each increment, and
 then uses the standing condition `δ + (1 + ζ)² Q(u*) ≤ 1`. The objective is at least
-`1 - δ + θ (V u* - V U)` (`GridParams.revenue`). For every `ε > 0`, `exists_feasible_ge` chooses
-finite parameters giving objective at least `ρ - ε`. This replaces the paper's `γ`-correction of
-Lemma 4.1 by the factor `θ`.
+`1 - δ + θ (V u* - V U)` (`GridParams.revenue`). For every `ε > 0`, `exists_gridParams_ge`
+chooses finite parameters giving objective at least `ρ - ε`, and `exists_feasible_ge` turns them
+into a feasible instance. This replaces the paper's `γ`-correction of Lemma 4.1 by the factor `θ`.
 
 The instances are finite real vectors feasible for the algebraic program (P3); the direction
 proved is a lower bound on its value. They are not auctions, and the triangular bidders they
@@ -580,22 +580,14 @@ end GridFacts
 
 /-! ### Choosing the parameters -/
 
-/-- **The finite limiting family (Lemma 4.1).** For every real `ε > 0` there are `n` and
-`v q : Fin n → ℝ` with `v i ≥ 0`, `q i ≥ 0`, `∑ q i ≤ 1`, `triPriceRev v q p ≤ 1` at every
-positive price `p`, and `alaeiRho - ε ≤ ∑ v i * q i`. Each instance is finite; no bidder of
-infinite value is used. Attainment of `alaeiRho` is not asserted. The source imposes (P3.1) for
-`p ≥ 1`; the cap here holds at every positive price, since a price `p < 1` earns at most `p`.
-
-Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
-anonymous pricing, arXiv:1507.02615v1, Lemma 4.1, pp. 12–14. The source corrects its
-construction by factors `γᵢ,ₖ` ((14), p. 13); here the capacities carry the factor `(1 - 2ζ)²`
-instead (`gridCap`). -/
-theorem exists_feasible_ge {ε : ℝ} (hε : 0 < ε) :
-    ∃ (n : ℕ) (v q : Fin n → ℝ), (∀ i, 0 ≤ v i) ∧ (∀ i, 0 ≤ q i) ∧ ∑ i, q i ≤ 1 ∧
-      (∀ p, 0 < p → triPriceRev v q p ≤ 1) ∧ alaeiRho - ε ≤ ∑ i, v i * q i := by
+/-- For every `ε > 0`, there are parameters `U, us, δ, ζ` and a finite grid size `m`
+satisfying `GridParams` for which `ρ - ε ≤ 1 - δ + (1 - 2 ζ)² (R(us) - R(U))`. This is a
+lower estimate for the explicitly constructed objective. -/
+theorem exists_gridParams_ge {ε : ℝ} (hε : 0 < ε) :
+    ∃ (U us δ ζ : ℝ) (m : ℕ), GridParams U us δ ζ m ∧
+      alaeiRho - ε ≤ 1 - δ + (1 - 2 * ζ) ^ 2 * (R us - R U) := by
   set ps := alaeiThreshold
   have hps := one_lt_alaeiThreshold
-  -- a level price `u* > p*` with `V u* ≥ V p* - ε/4`
   have hcont : ContinuousAt R ps := (hasDerivAt_R' hps).continuousAt
   obtain ⟨η, hη, hηV⟩ := Metric.continuousAt_iff.1 hcont (ε / 4) (by positivity)
   set us := ps + η / 2
@@ -610,13 +602,11 @@ theorem exists_feasible_ge {ε : ℝ} (hε : 0 < ε) :
     have := strictAntiOn_alaeiQ hps hus (show ps < us by simp only [us]; linarith)
     rw [alaeiQ_alaeiThreshold] at this
     simp only [κ]; linarith
-  -- a top price `U` with `V U ≤ ε/4`
   obtain ⟨N, hN⟩ := Filter.eventually_atTop.1
     (tendsto_R_atTop.eventually (Iio_mem_nhds (show (0 : ℝ) < ε / 4 by positivity)))
   set U := max (us + 1) N
   have hU : us < U := lt_of_lt_of_le (by linarith) (le_max_left _ _)
   have hVU : R U ≤ ε / 4 := (hN U (le_max_right _ _)).le
-  -- the remaining parameters
   set B := us / (us ^ 2 - 1)
   have hB : R us ≤ B := alaeiV_le hus
   have hB0 : 0 < B := div_pos (by linarith) (sq_sub_one_pos hus)
@@ -646,16 +636,12 @@ theorem exists_feasible_ge {ε : ℝ} (hε : 0 < ε) :
     refine ⟨hus, hU, hm0, hζ0, hζ4, ?_, ?_, hδ0, min_le_right _ _, ?_⟩
     · nlinarith
     · nlinarith
-    · -- `δ + (1 + ζ)² (1 - κ) ≤ 1`
-      have hQ : alaeiQ us = 1 - κ := by simp only [κ]; ring
+    · have hQ : alaeiQ us = 1 - κ := by simp only [κ]; ring
       rw [hQ]
       have hκ1 : κ ≤ 1 := by simp only [κ]; linarith [alaeiQ_pos hus]
       have : (1 + ζ) ^ 2 ≤ 1 + κ / 3 := by nlinarith
       nlinarith
-  refine ⟨m + 1, gridValue U us δ m, gridCap U us δ ζ m, H.value_nonneg,
-    fun i => (H.cap_mem i).1, H.capacity, H.feasible, ?_⟩
-  refine le_trans ?_ H.revenue
-  -- `1 - δ + θ (V u* - V U) ≥ ρ - ε`
+  refine ⟨U, us, δ, ζ, m, H, ?_⟩
   have hX0 : 0 ≤ R us - R U :=
     sub_nonneg.2 (strictAntiOn_R.antitoneOn hus (lt_trans hus hU) hU.le)
   have hθ : 1 - 4 * ζ ≤ (1 - 2 * ζ) ^ 2 := by nlinarith
@@ -665,6 +651,23 @@ theorem exists_feasible_ge {ε : ℝ} (hε : 0 < ε) :
   have hXB : R us - R U ≤ B := by linarith [(R_pos (lt_trans hus hU)).le]
   unfold alaeiRho
   nlinarith [mul_le_mul_of_nonneg_right hθ hX0, mul_le_mul_of_nonneg_left hXB hζ0.le]
+
+/-- **The finite limiting family (Lemma 4.1).** For every real `ε > 0` there are `n` and
+`v q : Fin n → ℝ` with `v i ≥ 0`, `q i ≥ 0`, `∑ q i ≤ 1`, `triPriceRev v q p ≤ 1` at every
+positive price `p`, and `alaeiRho - ε ≤ ∑ v i * q i`. Each instance is finite; no bidder of
+infinite value is used. Attainment of `alaeiRho` is not asserted. The source imposes (P3.1) for
+`p ≥ 1`; the cap here holds at every positive price, since a price `p < 1` earns at most `p`.
+
+Source: S. Alaei, J. Hartline, R. Niazadeh, E. Pountourakis, Y. Yuan, Optimal auctions vs.
+anonymous pricing, arXiv:1507.02615v1, Lemma 4.1, pp. 12–14. The source corrects its
+construction by factors `γᵢ,ₖ` ((14), p. 13); here the capacities carry the factor `(1 - 2ζ)²`
+instead (`gridCap`). -/
+theorem exists_feasible_ge {ε : ℝ} (hε : 0 < ε) :
+    ∃ (n : ℕ) (v q : Fin n → ℝ), (∀ i, 0 ≤ v i) ∧ (∀ i, 0 ≤ q i) ∧ ∑ i, q i ≤ 1 ∧
+      (∀ p, 0 < p → triPriceRev v q p ≤ 1) ∧ alaeiRho - ε ≤ ∑ i, v i * q i := by
+  obtain ⟨U, us, δ, ζ, m, H, hρ⟩ := exists_gridParams_ge hε
+  exact ⟨m + 1, gridValue U us δ m, gridCap U us δ ζ m, H.value_nonneg,
+    fun i => (H.cap_mem i).1, H.capacity, H.feasible, hρ.trans H.revenue⟩
 
 /-- **Theorem 1.1, lower bound, for program (P3).** Every real `c` with `IsTriangularAPBound c`
 satisfies `alaeiRho ≤ c`.
