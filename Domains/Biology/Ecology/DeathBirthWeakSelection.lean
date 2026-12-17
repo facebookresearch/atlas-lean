@@ -565,6 +565,14 @@ private theorem sum_sum_mul_pairDiff {p : Fin N → ℝ} (hp : ∑ u, p u = 1) (
   simp only [h, sum_add_distrib, sum_sub_distrib, ← mul_sum, ← sum_mul, hsq, hp]
   ring
 
+/-- Regrouping a double sum against the pair weights `c_ij = ∑_v π_v p_vi p_vj`:
+`∑_i ∑_j c_ij f_ij = ∑_v π_v ∑_i ∑_j p_vi p_vj f_ij` for every `f`. -/
+private theorem sum_sum_pairWeight_mul (f : Fin N → Fin N → ℝ) :
+    ∑ i, ∑ j, pairWeight W i j * f i j =
+      ∑ v, statDist W v * ∑ i, ∑ j, transProb W v i * transProb W v j * f i j := by
+  simp only [pairWeight, sum_mul, mul_sum, mul_assoc]
+  exact Finset.sum_comm_cycle
+
 -- The drift: `∑_T P'(S, T) φ(T) = (2N)⁻¹ ∑_i ∑_j c_ij (x_i - x_j)²`.
 private theorem sum_transitionDeriv_mul_phi (hsymm : W.IsSymm)
     (hpos : ∀ i, 0 < vertexWeight W i) (S : Finset (Fin N)) :
@@ -589,17 +597,7 @@ private theorem sum_transitionDeriv_mul_phi (hsymm : W.IsSymm)
     ring
   simp only [hv]
   -- the pair form
-  have hpair : ∑ i, ∑ j, pairWeight W i j * pairDiff S i j =
-      ∑ v, statDist W v * ∑ i, ∑ j, transProb W v i * transProb W v j * pairDiff S i j := by
-    simp only [pairWeight, sum_mul, mul_sum]
-    calc ∑ i, ∑ j, ∑ v, statDist W v * transProb W v i * transProb W v j * pairDiff S i j
-        = ∑ i, ∑ v, ∑ j, statDist W v * transProb W v i * transProb W v j * pairDiff S i j :=
-          sum_congr rfl fun i _ => sum_comm
-      _ = ∑ v, ∑ i, ∑ j, statDist W v * transProb W v i * transProb W v j * pairDiff S i j :=
-          sum_comm
-      _ = _ := sum_congr rfl fun v _ => sum_congr rfl fun i _ => sum_congr rfl fun j _ => by
-          ring
-  rw [hpair]
+  rw [sum_sum_pairWeight_mul (pairDiff S)]
   simp only [sum_sum_mul_pairDiff (sum_transProb (hpos _))]
   rw [mul_sum, mul_sum]
   refine sum_congr rfl fun v _ => ?_
@@ -994,17 +992,8 @@ theorem isBigO_fixationProb_sub_sub (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (
       refine sum_congr rfl fun i _ => ?_
       rw [sum_comm]
       exact sum_congr rfl fun j _ => sum_congr rfl fun v _ => by ring
-    have h2 : ∑ i, ∑ j, pairWeight W i j * τ i j =
-        ∑ v, statDist W v * ∑ i, ∑ j, transProb W v i * transProb W v j * τ i j := by
-      simp only [pairWeight, sum_mul, mul_sum]
-      calc ∑ i, ∑ j, ∑ v, statDist W v * transProb W v i * transProb W v j * τ i j
-          = ∑ i, ∑ v, ∑ j, statDist W v * transProb W v i * transProb W v j * τ i j :=
-            sum_congr rfl fun i _ => sum_comm
-        _ = ∑ v, ∑ i, ∑ j, statDist W v * transProb W v i * transProb W v j * τ i j :=
-            sum_comm
-        _ = _ := sum_congr rfl fun v _ => sum_congr rfl fun i _ => sum_congr rfl fun j _ => by
-            ring
-    rw [h1, hητ, h2, sum_statDist_mul_sum_sum_transProb_mul hN hW hsymm hloop hconn hτ]
+    rw [h1, hητ, sum_sum_pairWeight_mul τ,
+      sum_statDist_mul_sum_sum_transProb_mul hN hW hsymm hloop hconn hτ]
     field_simp
   refine havg.congr_left fun t => ?_
   rw [fixationProb_one hN hW hsymm hconn, hcoef]

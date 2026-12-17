@@ -136,7 +136,7 @@ private lemma chartAt_mem_maximalAtlas {Z : Type*} [TopologicalSpace Z] [Charted
 
 /-- A change of charts of the maximal atlas is analytic with nonzero derivative. -/
 private lemma analyticAt_transition {Z : Type*} [TopologicalSpace Z] [ChartedSpace ℂ Z]
-    [IsManifold 𝓘(ℂ) 1 Z] {q : Z} {e₁ e₂ : OpenPartialHomeomorph Z ℂ}
+    {q : Z} {e₁ e₂ : OpenPartialHomeomorph Z ℂ}
     (he₁ : e₁ ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 Z) (he₂ : e₂ ∈ IsManifold.maximalAtlas 𝓘(ℂ) 1 Z)
     (hq₁ : q ∈ e₁.source) (hq₂ : q ∈ e₂.source) :
     AnalyticAt ℂ (e₂ ∘ e₁.symm) (e₁ q) ∧ deriv (e₂ ∘ e₁.symm) (e₁ q) ≠ 0 := by
@@ -163,6 +163,7 @@ private lemma analyticAt_transition {Z : Type*} [TopologicalSpace Z] [ChartedSpa
 
 variable [IsManifold 𝓘(ℂ) 1 X] [IsManifold 𝓘(ℂ) 1 Y]
 
+omit [IsManifold 𝓘(ℂ) 1 X] [IsManifold 𝓘(ℂ) 1 Y] in
 /-- The order of vanishing of `f` read in charts of the maximal atlases does not depend on the
 charts. -/
 private lemma analyticOrderAt_chart_eq {e₁ e₂ : OpenPartialHomeomorph X ℂ}

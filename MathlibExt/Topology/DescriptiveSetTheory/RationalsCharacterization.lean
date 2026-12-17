@@ -115,7 +115,7 @@ private theorem exists_radius_avoid {Z : Type*} [PseudoMetricSpace Z] [Countable
 /-- Every neighborhood of a point in a countable T2 pseudometric space contains an
 arbitrarily small clopen ball around the point. -/
 private theorem exists_clopen_ball {Z : Type*} [PseudoMetricSpace Z]
-    [T2Space Z] [Countable Z] (x : Z) {U : Set Z} (hxU : x ∈ U) (hU : IsOpen U)
+    [Countable Z] (x : Z) {U : Set Z} (hxU : x ∈ U) (hU : IsOpen U)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ r : ℝ, 0 < r ∧ r < ε ∧ Metric.ball x r ⊆ U ∧ IsClopen (Metric.ball x r) := by
   obtain ⟨r₀, hr₀, hball₀⟩ := Metric.mem_nhds_iff.mp (hU.mem_nhds hxU)

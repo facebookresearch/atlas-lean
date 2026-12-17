@@ -267,7 +267,6 @@ private lemma ntMove_sign {n : ℕ} {σ τ : Equiv.Perm (Fin n)} (h : ntMove n �
 
 /-- The result of a move has a 3412 pattern at the witness positions. -/
 private lemma ntMove_pat3412 {n : ℕ} {σ τ : Equiv.Perm (Fin n)} {i1 i2 i3 i4 : Fin n}
-    (_h12 : i1.val < i2.val) (_h23 : i2.val < i3.val) (_h34 : i3.val < i4.val)
     (s12 : σ i1 < σ i2) (s23 : σ i2 < σ i3) (s34 : σ i3 < σ i4)
     (t1 : τ i1 = σ i3) (t2 : τ i2 = σ i4) (t3 : τ i3 = σ i1) (t4 : τ i4 = σ i2) :
     τ i3 < τ i4 ∧ τ i4 < τ i1 ∧ τ i1 < τ i2 := by
@@ -475,7 +474,6 @@ private noncomputable def ntBwdR {α : Type*} (r : α → α → Prop) (S S' : S
 /-- The class count adds over disjoint sets with the second one closed. -/
 private lemma ntNcl_union {α : Type*} [Finite α] {r : α → α → Prop} {S S' : Set α}
     (hSS' : Disjoint S S')
-    (_hS : ∀ x ∈ S, ∀ y, (r x y ∨ r y x) → y ∈ S)
     (hS' : ∀ x ∈ S', ∀ y, (r x y ∨ r y x) → y ∈ S') :
     ntncl r (S ∪ S') = ntncl r S + ntncl r S' := by
   have hFin : Fintype α := Fintype.ofFinite α
@@ -581,13 +579,13 @@ private lemma ntNcl_inter {α : Type*} [Finite α] {r : α → α → Prop} {S S
         · exact Or.inl ⟨hxS, hxS'⟩
       · exact Or.inr hxS'
   have h1 : ntncl r S = ntncl r (S \ S') + ntncl r (S ∩ S') := by
-    have h := ntNcl_union dAB hA hB
+    have h := ntNcl_union dAB hB
     rwa [Set.sdiff_union_inter] at h
   have h2 : ntncl r S' = ntncl r (S' \ S) + ntncl r (S ∩ S') := by
-    have h := ntNcl_union dCB hC hB
+    have h := ntNcl_union dCB hB
     rwa [e2] at h
   have h3 : ntncl r (S ∪ S') = ntncl r (S \ S') + ntncl r S' := by
-    have h := ntNcl_union dAS' hA hS'
+    have h := ntNcl_union dAS' hS'
     rwa [e3] at h
   omega
 
@@ -599,7 +597,7 @@ private def ntRepFun {α : Type*} (r : α → α → Prop) (S : Set α) {m : ℕ
   ⟨ntCls r (x k), x k, hxS k, rfl, hcard k⟩
 
 /-- Counting via a complete list of representatives. -/
-private lemma ntNcl_eq_of_reps {α : Type*} [Finite α] {r : α → α → Prop}
+private lemma ntNcl_eq_of_reps {α : Type*} {r : α → α → Prop}
     {S : Set α} {m : ℕ} {x : Fin m → α}
     (hxS : ∀ k, x k ∈ S)
     (hcard : ∀ k, 1 < Nat.card ↥(ntCls r (x k)))
@@ -1541,7 +1539,7 @@ private lemma ntCount_recursion (m : ℕ) :
     · by_cases hl : σ (Fin.last (m + 1)) = 0
       · exact Or.inr (Or.inr hl)
       · exact Or.inl ⟨h0, hl⟩
-  have step1 := ntNcl_union hdisj (ntE_closed (m := m)) hAB
+  have step1 := ntNcl_union hdisj hAB
   rw [hunion] at step1
   have step2 := ntNcl_inter (ntA_closed (m := m)) (ntB_closed (m := m))
   have hI : ntncl (ntMove (m + 2)) (ntA (m + 1) ∩ ntB (m + 1)) =
@@ -1641,7 +1639,7 @@ private lemma ntBeta_force {n j : ℕ} (hj : j + 1 ≤ n) {x y : Fin n}
 
 /-- A decreasing value pair in `beta` forces high or low blocks. -/
 private lemma ntBeta_force_gt {n j : ℕ} (hj : j + 1 ≤ n) {x y : Fin n}
-    (_hxy : x.val < y.val) (h : (ntBeta n j hj) y < (ntBeta n j hj) x) :
+    (h : (ntBeta n j hj) y < (ntBeta n j hj) x) :
     j ≤ x.val ∨ y.val < j := by
   by_cases hx : x.val < j
   · by_cases hyj : y.val < j
@@ -1672,7 +1670,7 @@ private lemma ntBeta_no231 {n j : ℕ} (hj : j + 1 ≤ n) :
   rintro ⟨a, b, c, hab, hbc, hca, habv⟩
   have hac : a.val < c.val := lt_trans hab hbc
   obtain ⟨ha, hbhi⟩ := ntBeta_force hj hab habv
-  rcases ntBeta_force_gt hj hac hca with ha' | hc
+  rcases ntBeta_force_gt hj hca with ha' | hc
   · omega
   · omega
 
@@ -1684,7 +1682,7 @@ private lemma ntBeta_no312 {n j : ℕ} (hj : j + 1 ≤ n) :
   rintro ⟨a, b, c, hab, hbc, hbcv, hcav⟩
   have hac : a.val < c.val := lt_trans hab hbc
   obtain ⟨hb, hchi⟩ := ntBeta_force hj hbc hbcv
-  rcases ntBeta_force_gt hj hac hcav with ha | hc
+  rcases ntBeta_force_gt hj hcav with ha | hc
   · omega
   · omega
 
@@ -2100,7 +2098,7 @@ private lemma ntSwap_cancel_end {α : Type*} {b c s1 s2 : Equiv.Perm α}
   exact e
 
 /-- Each `K` is closed under moves in both directions. -/
-private lemma ntK_closed {n j : ℕ} (_hn : 5 ≤ n) (_hj1 : 1 ≤ j) (hjn : j + 1 ≤ n)
+private lemma ntK_closed {n j : ℕ} (hjn : j + 1 ≤ n)
     {κ τ : Equiv.Perm (Fin n)}
     (hκ : κ ∈ ntK n j hjn) (h : ntMove n κ τ ∨ ntMove n τ κ) :
     τ ∈ ntK n j hjn := by
@@ -2124,7 +2122,7 @@ private lemma ntK_closed {n j : ℕ} (_hn : 5 ≤ n) (_hj1 : 1 ≤ j) (hjn : j +
       Or.inl ⟨s12, s23, s34⟩
     have hocc := ntBeta_occur hjn hPQ hκT h12 h23 h34 hpatκ
     obtain ⟨c31, c42, c13⟩ :=
-      ntMove_pat3412 h12 h23 h34 s12 s23 s34 t1 t2 t3 t4
+      ntMove_pat3412 s12 s23 s34 t1 t2 t3 t4
     rcases hocc with ⟨hP, hQ⟩ | ⟨hP, hQ⟩ | ⟨hP, hQ⟩ | ⟨hP, hQ⟩
     · subst P; subst Q
       have hτ : τ = ntBeta n j hjn * Equiv.swap i2 i4 := by
@@ -2202,7 +2200,7 @@ private lemma ntK_closed {n j : ℕ} (_hn : 5 ≤ n) (_hj1 : 1 ≤ j) (hjn : j +
     have heq : κ = τ * Equiv.swap i1 i3 * Equiv.swap i2 i4 :=
       ntMove_eq h12 h23 h34 s12 s23 s34 t1 t2 t3 t4 hrest
     obtain ⟨c31, c42, c13⟩ :=
-      ntMove_pat3412 h12 h23 h34 s12 s23 s34 t1 t2 t3 t4
+      ntMove_pat3412 s12 s23 s34 t1 t2 t3 t4
     have hpatκ : (κ i1 < κ i2 ∧ κ i2 < κ i3 ∧ κ i3 < κ i4) ∨
         (κ i3 < κ i4 ∧ κ i4 < κ i1 ∧ κ i1 < κ i2) :=
       Or.inr ⟨c31, c42, c13⟩
@@ -3432,7 +3430,7 @@ private lemma ntK_sub_E {m j : ℕ} (hj1 : 1 ≤ j) (hjn : j + 1 ≤ m + 2) :
           omega
 
 /-- An increasing 5-subsequence rules out every `K`. -/
-private lemma ntInc5_notK {k j : ℕ} (_hk : 5 ≤ k + 2) (_hj1 : 1 ≤ j)
+private lemma ntInc5_notK {k j : ℕ}
     (hjn : j + 1 ≤ k + 2) {σ : Equiv.Perm (Fin (k + 2))}
     (h : ntInc5 (k + 2) σ) : σ ∉ ntK (k + 2) j hjn := by
   intro hσ
@@ -4165,7 +4163,7 @@ private lemma ntK_zero_empty {n : ℕ} (hj : 0 + 1 ≤ n) :
       omega
 
 /-- Generic elements from `inc5`: packaging `E`, pattern and non-`K` facts. -/
-private lemma ntMemG_of_inc5 {m : ℕ} (hm : 5 ≤ m) {σ : Equiv.Perm (Fin (m + 2))}
+private lemma ntMemG_of_inc5 {m : ℕ} {σ : Equiv.Perm (Fin (m + 2))}
     (hE : σ ∈ ntE (m + 1)) (hinc : ntInc5 (m + 2) σ) : σ ∈ ntG (m + 1) := by
   refine ⟨hE, ntInc5_pat hinc, ?_⟩
   intro j hj hmem
@@ -4174,7 +4172,7 @@ private lemma ntMemG_of_inc5 {m : ℕ} (hm : 5 ≤ m) {σ : Equiv.Perm (Fin (m +
     rw [ntK_zero_empty hj] at hmem
     exact absurd hmem (Set.notMem_empty _)
   · obtain ⟨j', rfl⟩ := Nat.exists_eq_succ_of_ne_zero hj0
-    exact ntInc5_notK (by omega) (by omega) hj hinc hmem
+    exact ntInc5_notK hj hinc hmem
 
 /-- Insertions at non-inert positions (with `μ` fixing `0`) stay in `E`. -/
 private lemma ntIns_memE {m : ℕ} (y' v' : Fin (m + 2))
@@ -4298,7 +4296,7 @@ private lemma ntEven_memG {m : ℕ} (hm : 5 ≤ m) : ntEven (m + 2) ∈ ntG (m +
     · simp only [hid, Fin.lt_def]; omega
     · simp only [hid, Fin.lt_def]; omega
     · simp only [hid, Fin.lt_def]; omega
-  exact ntMemG_of_inc5 hm hE hinc
+  exact ntMemG_of_inc5 hE hinc
 
 /-- The odd reference permutation is generic. -/
 private lemma ntOdd_memG {m : ℕ} (hm : 5 ≤ m) : ntOdd m ∈ ntG (m + 1) := by
@@ -4347,7 +4345,7 @@ private lemma ntOdd_memG {m : ℕ} (hm : 5 ≤ m) : ntOdd m ∈ ntG (m + 1) := b
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
-  exact ntMemG_of_inc5 hm hE hinc
+  exact ntMemG_of_inc5 hE hinc
 
 /-- Same-sign generic elements are related under the induction hypothesis. -/
 private lemma ntG_sameSign {m : ℕ}
@@ -4429,7 +4427,7 @@ private lemma ntG_id_ins {m : ℕ} (hm : 5 ≤ m) (y' v' : Fin (m + 2))
     (hne : (y' ≠ 0 ∨ v' ≠ Fin.last (m + 1)) ∧
       (y' ≠ Fin.last (m + 1) ∨ v' ≠ 0)) :
     ntIns y' v' 1 ∈ ntG (m + 1) :=
-  ntMemG_of_inc5 hm (ntIns_memE y' v' 1 rfl hne) (ntInc5_id_ins hm y' v')
+  ntMemG_of_inc5 (ntIns_memE y' v' 1 rfl hne) (ntInc5_id_ins hm y' v')
 
 /-- Insertions into the `2-3` swap at non-inert positions are generic. -/
 private lemma ntG_swap23_ins {m : ℕ} (hm : 5 ≤ m) (y' v' : Fin (m + 2))
@@ -4441,7 +4439,7 @@ private lemma ntG_swap23_ins {m : ℕ} (hm : 5 ≤ m) (y' v' : Fin (m + 2))
   have hμ0 : μ 0 = 0 := by
     rw [hμ]
     exact ntSwap_fix_vals _ _ _ (by simp) (by simp)
-  exact ntMemG_of_inc5 hm (ntIns_memE _ _ _ hμ0 hne)
+  exact ntMemG_of_inc5 (ntIns_memE _ _ _ hμ0 hne)
     (ntInc5_swap23_ins hm y' v' μ hμ)
 
 /-- The even reference lifts through `0`-insertion. -/
@@ -4733,7 +4731,7 @@ private lemma ntIns_closeLast_odd {m : ℕ} (hm : 5 ≤ m)
       · rw [hfix _ (by simp), Equiv.swap_apply_right]
         change 3 < m - 1
         omega
-    exact ntMemG_of_inc5 hm hE hinc
+    exact ntMemG_of_inc5 hE hinc
   have hs'sign : Equiv.Perm.sign s' = -1 := by
     rw [hs'swap]
     apply Equiv.Perm.sign_swap
@@ -4855,7 +4853,7 @@ private lemma ntIns_branch2 {m : ℕ} (hm : 5 ≤ m)
       have hinc : ntInc5 (m + 2) (ntIns (Fin.last (m + 1)) (Fin.last (m + 1))
           (Equiv.swap (⟨2, by omega⟩ : Fin (m + 1)) ⟨3, by omega⟩)) :=
         ntInc5_swap23_ins hm _ _ _ rfl
-      exact ntMemG_of_inc5 hm hE hinc
+      exact ntMemG_of_inc5 hE hinc
     have hsign' : Equiv.Perm.sign (ntIns (Fin.last (m + 1)) (Fin.last (m + 1))
         (Equiv.swap (⟨2, by omega⟩ : Fin (m + 1)) ⟨3, by omega⟩)) = -1 := by
       have e : ntIns (Fin.last (m + 1)) (Fin.last (m + 1))
@@ -5044,7 +5042,7 @@ private lemma ntSwap01_memG {m : ℕ} (hm : 5 ≤ m) :
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
     · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
-  exact ntMemG_of_inc5 hm hE hinc
+  exact ntMemG_of_inc5 hE hinc
 
 /-- Even inner permutation for the `(1, n-1)` witness. -/
 private lemma ntMuP1e {m : ℕ} (hm : 5 ≤ m) :
@@ -5157,7 +5155,7 @@ private lemma ntMuP1e {m : ℕ} (hm : 5 ≤ m) :
         omega
       · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
       · rw [hfix _ (by simp), hfix _ (by simp), Fin.lt_def]; simp
-    exact ntMemG_of_inc5 hm hE hinc
+    exact ntMemG_of_inc5 hE hinc
   · rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap d01, Equiv.Perm.sign_swap d02]
     decide
   · exact hfix
@@ -5188,7 +5186,7 @@ private lemma ntMuP1o {m : ℕ} (hm : 5 ≤ m)
     · exact hxm
     · exact hxm1
   constructor
-  · apply ntMemG_of_inc5 hm
+  · apply ntMemG_of_inc5
     · constructor
       · rw [Equiv.Perm.mul_apply,
           Sfix _ (by change 0 ≠ m; omega) (by change 0 ≠ m + 1; omega)]
@@ -5749,20 +5747,20 @@ private lemma ntPair1o_step {m : ℕ} (hm : 5 ≤ m)
   rw [ntHeqP1o hm hyvv f0 f1 f2 hfix] at hmove
   exact Relation.EqvGen.symm _ _ (Relation.EqvGen.rel _ _ hmove)
 
-private lemma ntG_symm_of_inc5 {m : ℕ} (hm : 5 ≤ m)
+private lemma ntG_symm_of_inc5 {m : ℕ}
     {σ : Equiv.Perm (Fin (m + 2))} (hG : σ ∈ ntG (m + 1))
     (hinc : ntInc5 (m + 2) σ) : σ.symm ∈ ntG (m + 1) :=
-  ntMemG_of_inc5 hm (ntE_symm hG.1) (ntInc5_symm hinc)
+  ntMemG_of_inc5 (ntE_symm hG.1) (ntInc5_symm hinc)
 
-private lemma ntG_rc_of_inc5 {m : ℕ} (hm : 5 ≤ m)
+private lemma ntG_rc_of_inc5 {m : ℕ}
     {σ : Equiv.Perm (Fin (m + 2))} (hG : σ ∈ ntG (m + 1))
     (hinc : ntInc5 (m + 2) σ) : ntRC σ ∈ ntG (m + 1) :=
-  ntMemG_of_inc5 hm (ntE_rc hG.1) (ntInc5_rc hinc)
+  ntMemG_of_inc5 (ntE_rc hG.1) (ntInc5_rc hinc)
 
-private lemma ntG_rc_symm_of_inc5 {m : ℕ} (hm : 5 ≤ m)
+private lemma ntG_rc_symm_of_inc5 {m : ℕ}
     {σ : Equiv.Perm (Fin (m + 2))} (hG : σ ∈ ntG (m + 1))
     (hinc : ntInc5 (m + 2) σ) : ntRC σ.symm ∈ ntG (m + 1) :=
-  ntG_rc_of_inc5 hm (ntG_symm_of_inc5 hm hG hinc) (ntInc5_symm hinc)
+  ntG_rc_of_inc5 (ntG_symm_of_inc5 hG hinc) (ntInc5_symm hinc)
 
 private lemma ntIns_parity_transfer {m : ℕ}
     (hIH : ∀ ρ ∈ ntG (m + 1),
@@ -5854,8 +5852,8 @@ private lemma ntInsertion_pair3 {m : ℕ} (hm : 5 ≤ m)
   have hso : Equiv.Perm.sign μo = -1 := (ntMuP1o hm f0 f1 f2 hse hfix).2
   have hince := ntMuP1e_inc hm f1 f2 hfix
   have hinco := ntMuP1o_inc hm f1 f2 hfix
-  have hμes : μe.symm ∈ ntG (m + 1) := ntG_symm_of_inc5 hm hμe hince
-  have hμos : μo.symm ∈ ntG (m + 1) := ntG_symm_of_inc5 hm hμo hinco
+  have hμes : μe.symm ∈ ntG (m + 1) := ntG_symm_of_inc5 hμe hince
+  have hμos : μo.symm ∈ ntG (m + 1) := ntG_symm_of_inc5 hμo hinco
   have hses : Equiv.Perm.sign μe.symm = 1 := by
     rw [Equiv.Perm.sign_symm, hse]
   have hsos : Equiv.Perm.sign μo.symm = -1 := by
@@ -5920,8 +5918,8 @@ private lemma ntInsertion_pair2 {m : ℕ} (hm : 5 ≤ m)
   have hso : Equiv.Perm.sign μo = -1 := (ntMuP1o hm f0 f1 f2 hse hfix).2
   have hince := ntMuP1e_inc hm f1 f2 hfix
   have hinco := ntMuP1o_inc hm f1 f2 hfix
-  have hμer : ntRC μe ∈ ntG (m + 1) := ntG_rc_of_inc5 hm hμe hince
-  have hμor : ntRC μo ∈ ntG (m + 1) := ntG_rc_of_inc5 hm hμo hinco
+  have hμer : ntRC μe ∈ ntG (m + 1) := ntG_rc_of_inc5 hμe hince
+  have hμor : ntRC μo ∈ ntG (m + 1) := ntG_rc_of_inc5 hμo hinco
   have hser : Equiv.Perm.sign (ntRC μe) = 1 := by rw [ntRC_sign, hse]
   have hsor : Equiv.Perm.sign (ntRC μo) = -1 := by rw [ntRC_sign, hso]
   have hr1 : (⟨1, by omega⟩ : Fin (m + 3)).rev =
@@ -5999,8 +5997,8 @@ private lemma ntInsertion_pair4 {m : ℕ} (hm : 5 ≤ m)
   have hso : Equiv.Perm.sign μo = -1 := (ntMuP1o hm f0 f1 f2 hse hfix).2
   have hince := ntMuP1e_inc hm f1 f2 hfix
   have hinco := ntMuP1o_inc hm f1 f2 hfix
-  have hμers : ntRC μe.symm ∈ ntG (m + 1) := ntG_rc_symm_of_inc5 hm hμe hince
-  have hμors : ntRC μo.symm ∈ ntG (m + 1) := ntG_rc_symm_of_inc5 hm hμo hinco
+  have hμers : ntRC μe.symm ∈ ntG (m + 1) := ntG_rc_symm_of_inc5 hμe hince
+  have hμors : ntRC μo.symm ∈ ntG (m + 1) := ntG_rc_symm_of_inc5 hμo hinco
   have hsers : Equiv.Perm.sign (ntRC μe.symm) = 1 := by
     rw [ntRC_sign, Equiv.Perm.sign_symm, hse]
   have hsors : Equiv.Perm.sign (ntRC μo.symm) = -1 := by
@@ -7208,7 +7206,7 @@ private def ntBoundary {n : ℕ} (P : Finset (Fin n)) : Finset (Fin n) :=
   let Q := P.map (finRotate n).symm.toEmbedding
   (P \ Q) ∪ (Q \ P)
 
-private lemma nt_mem_boundary_iff {n : ℕ} [NeZero n]
+private lemma nt_mem_boundary_iff {n : ℕ}
     (P : Finset (Fin n)) (i : Fin n) :
     i ∈ ntBoundary P ↔ (i ∈ P ↔ finRotate n i ∉ P) := by
   simp only [ntBoundary, Finset.mem_union, Finset.mem_sdiff, Finset.mem_map,

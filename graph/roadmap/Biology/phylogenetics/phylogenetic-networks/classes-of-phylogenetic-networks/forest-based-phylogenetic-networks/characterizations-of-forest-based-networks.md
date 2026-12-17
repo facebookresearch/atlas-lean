@@ -10,7 +10,7 @@ A **network** on a finite set $X$ is a connected, acyclic, semi-binary directed 
 - Every forest-based phylogenetic network is tree-based.
 - Every tree-child network, and in particular every phylogenetic tree, is forest-based: removing all arcs into hybrid vertices leaves a valid subdivision forest.
 
-**Theorem 3 (arboreal networks).** An arboreal network with at least two leaves is forest-based if and only if for every hybrid vertex $h$ there are distinct vertices $h = v_1, \dots, v_k$ ($k \ge 1$) such that consecutive vertices share a hybrid child and $v_k$ has a non-hybrid child. In that case $N$ is proper forest-based.
+**Theorem 3 (arboreal networks).** The source states that an arboreal network with at least two leaves is forest-based if and only if for every hybrid vertex $h$ there are distinct vertices $h = v_1, \dots, v_k$ ($k \ge 1$) such that consecutive vertices share a hybrid child and $v_k$ has a non-hybrid child; the 'if' direction fails when tree vertices of in- and out-degree $1$ are allowed (roots $r, s$; arcs $r\to x$, $r\to u$, $s\to y$, $s\to v$, $u\to h$, $v\to h$, $h\to z$). A forest-based arboreal network is proper forest-based.
 
 **Theorem 6 (cluster invariance).** If $N_1, N_2$ are distinct arboreal networks on $X$ with the same cluster system, then $N_1$ is forest-based if and only if $N_2$ is.
 

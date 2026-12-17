@@ -689,7 +689,7 @@ private theorem VHair_Ft_image_annulus
 
 /-- Step 3d-i: the closed annulus is closed. -/
 private theorem VHair_annulus_closed
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
+    {E : Type*} [NormedAddCommGroup E] :
     IsClosed {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} := by
   have h1 : IsClosed {x : E | 1 ≤ ‖x‖} :=
     isClosed_Ici.preimage continuous_norm
@@ -759,7 +759,7 @@ private theorem VHair_Ft_image_meas
 
 /-- Step 4 helper: the annulus sits inside `closedBall 0 2`. -/
 private theorem VHair_annulus_subset_ball
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
+    {E : Type*} [NormedAddCommGroup E] :
     {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} ⊆ Metric.closedBall (0 : E) 2 := by
   intro y hy
   simp only [Set.mem_ofPred_eq] at hy

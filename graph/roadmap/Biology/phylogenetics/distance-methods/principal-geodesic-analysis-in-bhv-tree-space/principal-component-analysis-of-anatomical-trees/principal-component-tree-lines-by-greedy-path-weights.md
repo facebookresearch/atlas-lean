@@ -28,13 +28,9 @@ Two projection identities drive the proof (the source's Section 3, Claims 3.1–
 
 **The source's claims beyond the statement above.**
 
-> Note that most of the lines slope downwards, suggesting that older people tend to have a smaller *PC1* projection than younger people. Statistical significance of this downward slope is tested by calculating the standard linear regression *p*-value for the null hypothesis of 0 slope. For the left tree, using the descendant correspondence, the *p*-value is 0.0025. This result is strongly significant, indicating that this component is connected with age. This is consistent with the results of Bullitt et al (2008), who noted a decreasing trend with age in the total number of nodes. Our result is the first location specific version of this.
+B. Aydın, G. Pataki, H. Wang, E. Bullitt and J. S. Marron, arXiv:0810.0944v2, Section 2.3, "Real Data Results", p. 14: most lines slope down, which suggests that the *PC1* projection tends to be smaller for older people than for younger ones. The downward slope's significance is tested with the usual linear regression *p*-value against a null of zero slope; for the left tree, under the descendant correspondence, *p* = 0.0025, a highly significant result that ties this component to age. It agrees with Bullitt et al (2008), who found that nodes become fewer in total with age, and is the first version of that finding specific to location.
 
-— B. Aydın, G. Pataki, H. Wang, E. Bullitt and J. S. Marron, arXiv:0810.0944v2, Section 2.3, "Real Data Results", p. 14.
-
-> The data analyzed here are from a study of Magnetic Resonance Angiography brain images of a set of 73 human subjects of both sexes, ranging in age from 18 to 72, which can be found at Handle (2008).
-
-— ibid., Section 2, "Data and Analysis".
+ibid., Section 2, "Data and Analysis": the data, available at Handle (2008), come from a study that imaged 73 human subjects' brains, men and women aged 18 to 72, by Magnetic Resonance Angiography.
 
 ## Sources
 

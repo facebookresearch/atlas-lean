@@ -19,7 +19,7 @@ Here $b = \mu\,b(\cdot;h) + (1-\mu)\,b(\cdot;l)$ and $\Delta b$ are the function
 
 ## Remarks
 
-In arXiv:2207.11578v1, Pathak and Kulkarni state part 3 without that condition: the worst equilibrium value of the safety objective "$= \mathbb{E}_{\iota,\iota_S}[b(e^\ast_{\iota_S};\iota)]$", and "Whenever distributed equilibria exist, they attain this value of the objective" (Theorem 1, part 3); their Theorem 2, part 3, on the pessimistic safety objective, rests on it. Their proof of part 3 cites their Lemma 2, by which every equilibrium has aggregate benefit at least $n\,b(e^\ast)$, with equality at a distributed equilibrium "whenever a distributed equilibrium exists" (Appendix A.1 and A.2). Without a distributed equilibrium the value can fail; see the Expansion.
+In arXiv:2207.11578v1, Pathak and Kulkarni state part 3 without that condition: the worst equilibrium value of the safety objective equals $\mathbb{E}_{\iota,\iota_S}[b(e^\ast_{\iota_S};\iota)]$, and distributed equilibria, when there are any, reach that value of the objective (Theorem 1, part 3); their Theorem 2, part 3, on the pessimistic safety objective, rests on it. Their proof of part 3 cites their Lemma 2, by which every equilibrium has aggregate benefit at least $n\,b(e^\ast)$, with equality at a distributed equilibrium as soon as one exists (Appendix A.1 and A.2). Without a distributed equilibrium the value can fail; see the Expansion.
 
 ## Expansion
 

@@ -147,57 +147,52 @@ private theorem fgap_eq_of_floor_eq {n : ℕ} {x x' : ℝ} (hn : 1 ≤ n)
     rw [h k hk]
   rw [h_n, h_sum]
 
+/-- For `1 ≤ d` and `0 ≤ x < 1`, the floor `⌊d * x⌋` satisfies `0 ≤ ⌊d * x⌋ < d`. -/
+private theorem floor_mul_nat_bounds {d : ℕ} {x : ℝ} (hd1 : 1 ≤ d) (hx0 : 0 ≤ x) (hx1 : x < 1) :
+    (0 : ℤ) ≤ ⌊(d : ℝ) * x⌋ ∧ (⌊(d : ℝ) * x⌋ : ℝ) < d := by
+  have hdx0 : (0 : ℝ) ≤ (d : ℝ) * x := by positivity
+  have hdx1 : (d : ℝ) * x < d := by
+    calc (d : ℝ) * x < (d : ℝ) * 1 := by gcongr
+      _ = d := by ring
+  constructor
+  · rw [Int.le_floor]
+    simpa using hdx0
+  · calc (⌊(d : ℝ) * x⌋ : ℝ) ≤ (d : ℝ) * x := Int.floor_le _
+      _ < d := hdx1
+
 private theorem xprime_mem_Ico {d : ℕ} {x : ℝ} (hd1 : 1 ≤ d) (hx0 : 0 ≤ x) (hx1 : x < 1) :
     0 ≤ (⌊(d : ℝ) * x⌋ : ℝ) / d ∧ (⌊(d : ℝ) * x⌋ : ℝ) / d < 1 := by
   have hdpos : (0 : ℝ) < d := by
     have : (0 : ℕ) < d := by omega
     exact_mod_cast this
-  have hdx0 : (0 : ℝ) ≤ (d : ℝ) * x := by positivity
-  have hdx1 : (d : ℝ) * x < d := by
-    calc (d : ℝ) * x < (d : ℝ) * 1 := by gcongr
-      _ = d := by ring
-  have hfl0 : (0 : ℝ) ≤ (⌊(d : ℝ) * x⌋ : ℝ) := by
-    have : (0 : ℤ) ≤ ⌊(d : ℝ) * x⌋ := by
-      rw [Int.le_floor]
-      simpa using hdx0
-    exact_mod_cast this
-  have hfl1 : (⌊(d : ℝ) * x⌋ : ℝ) < d := by
-    calc (⌊(d : ℝ) * x⌋ : ℝ) ≤ (d : ℝ) * x := Int.floor_le _
-      _ < d := hdx1
+  obtain ⟨hfl0, hfl1⟩ := floor_mul_nat_bounds hd1 hx0 hx1
   constructor
-  · positivity
+  · exact div_nonneg (by exact_mod_cast hfl0) hdpos.le
   · rw [div_lt_one hdpos]
     exact hfl1
+
+/-- For an additive commutative monoid `M`, a function `F : ℕ → M`, and naturals `a`, `m`, and
+`n` with `a ≤ m + 1` and `m ≤ n`, the sum of `F` over `Icc a n` equals its sum over `Icc a m` plus
+its sum over `Icc (m + 1) n`. -/
+private theorem sum_Icc_split {M : Type*} [AddCommMonoid M] (F : ℕ → M) {a m n : ℕ}
+    (ha : a ≤ m + 1) (hmn : m ≤ n) :
+    ∑ k ∈ Finset.Icc a n, F k = ∑ k ∈ Finset.Icc a m, F k + ∑ k ∈ Finset.Icc (m + 1) n, F k := by
+  rw [← Finset.Ico_add_one_right_eq_Icc, ← Finset.Ico_add_one_right_eq_Icc,
+    ← Finset.Ico_add_one_right_eq_Icc]
+  exact (Finset.sum_Ico_consecutive F ha (by omega)).symm
 
 private theorem fgap_le_of_int_mul {n m : ℕ} {x : ℝ} (hm1 : 1 ≤ m) (hmn : m ≤ n)
     (hint : (m : ℝ) * x = (⌊(m : ℝ) * x⌋ : ℝ))
     (ih : fgap m x ≤ ∑ k ∈ Finset.Icc (2 : ℕ) m, (1 : ℝ) / k) :
     fgap n x ≤ ∑ k ∈ Finset.Icc (2 : ℕ) n, (1 : ℝ) / k := by
-  have h1le : (1 : ℕ) ≤ m + 1 := by omega
-  have hm1le : m + 1 ≤ n + 1 := by omega
-  have h2le : (2 : ℕ) ≤ m + 1 := by omega
   have hsplit1 : ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k
       = ∑ k ∈ Finset.Icc (1 : ℕ) m, (⌊(k : ℝ) * x⌋ : ℝ) / k
-        + ∑ k ∈ Finset.Icc (m + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k := by
-    have h1 : Finset.Icc (1 : ℕ) n = Finset.Ico (1 : ℕ) (n + 1) := by
-      rw [Finset.Ico_add_one_right_eq_Icc]
-    have h2 : Finset.Icc (1 : ℕ) m = Finset.Ico (1 : ℕ) (m + 1) := by
-      rw [Finset.Ico_add_one_right_eq_Icc]
-    have h3 : Finset.Icc (m + 1) n = Finset.Ico (m + 1) (n + 1) := by
-      rw [Finset.Ico_add_one_right_eq_Icc]
-    rw [h1, h2, h3]
-    exact (Finset.sum_Ico_consecutive _ h1le hm1le).symm
+        + ∑ k ∈ Finset.Icc (m + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k :=
+    sum_Icc_split (fun k : ℕ => (⌊(k : ℝ) * x⌋ : ℝ) / k) (by omega) hmn
   have hsplit2 : ∑ k ∈ Finset.Icc (2 : ℕ) n, (1 : ℝ) / k
       = ∑ k ∈ Finset.Icc (2 : ℕ) m, (1 : ℝ) / k
-        + ∑ k ∈ Finset.Icc (m + 1) n, (1 : ℝ) / k := by
-    have h1 : Finset.Icc (2 : ℕ) n = Finset.Ico (2 : ℕ) (n + 1) := by
-      rw [Finset.Ico_add_one_right_eq_Icc]
-    have h2 : Finset.Icc (2 : ℕ) m = Finset.Ico (2 : ℕ) (m + 1) := by
-      rw [Finset.Ico_add_one_right_eq_Icc]
-    have h3 : Finset.Icc (m + 1) n = Finset.Ico (m + 1) (n + 1) := by
-      rw [Finset.Ico_add_one_right_eq_Icc]
-    rw [h1, h2, h3]
-    exact (Finset.sum_Ico_consecutive _ h2le hm1le).symm
+        + ∑ k ∈ Finset.Icc (m + 1) n, (1 : ℝ) / k :=
+    sum_Icc_split (fun k : ℕ => (1 : ℝ) / k) (by omega) hmn
   have hfloor_eq : ⌊(n : ℝ) * x⌋ = ⌊(m : ℝ) * x⌋ + ⌊(((n - m : ℕ)) : ℝ) * x⌋ := by
     have hn_eq : (n : ℝ) = (m : ℝ) + (((n - m : ℕ)) : ℝ) := by
       rw [← Nat.cast_add, Nat.add_sub_cancel' hmn]
@@ -596,17 +591,8 @@ private theorem sum_floor_div_le_floor (n : ℕ) (x : ℝ) :
         have hd0 : d ≠ 0 := by omega
         have hsplit : ∑ k ∈ Finset.Icc (1 : ℕ) n, (⌊(k : ℝ) * x⌋ : ℝ) / k
             = ∑ k ∈ Finset.Icc (1 : ℕ) (n - d), (⌊(k : ℝ) * x⌋ : ℝ) / k
-              + ∑ k ∈ Finset.Icc (n - d + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k := by
-          have h1 : Finset.Icc (1 : ℕ) n = Finset.Ico (1 : ℕ) (n + 1) := by
-            rw [Finset.Ico_add_one_right_eq_Icc]
-          have h2 : Finset.Icc (1 : ℕ) (n - d) = Finset.Ico (1 : ℕ) (n - d + 1) := by
-            rw [Finset.Ico_add_one_right_eq_Icc]
-          have h3 : Finset.Icc (n - d + 1) n = Finset.Ico (n - d + 1) (n + 1) := by
-            rw [Finset.Ico_add_one_right_eq_Icc]
-          rw [h1, h2, h3]
-          have hle1 : 1 ≤ n - d + 1 := by omega
-          have hle2 : n - d + 1 ≤ n + 1 := by omega
-          exact (Finset.sum_Ico_consecutive _ hle1 hle2).symm
+              + ∑ k ∈ Finset.Icc (n - d + 1) n, (⌊(k : ℝ) * x⌋ : ℝ) / k :=
+          sum_Icc_split (fun k : ℕ => (⌊(k : ℝ) * x⌋ : ℝ) / k) (by omega) (by omega)
         rw [hsplit]
         have hfirst : ∑ k ∈ Finset.Icc (1 : ℕ) (n - d), (⌊(k : ℝ) * x⌋ : ℝ) / k
             ≤ (⌊(((n - d : ℕ)) : ℝ) * x⌋ : ℝ) := by
@@ -717,16 +703,7 @@ private theorem fgap_le_harmonic_of_mem_Ico (n : ℕ) :
         by_cases hdn_eq : d = n
         · -- d = n case: rewrite goal to d
           rw [← hdn_eq]
-          have hdx0 : (0 : ℝ) ≤ (d : ℝ) * x := by positivity
-          have hdx1 : (d : ℝ) * x < d := by
-            calc (d : ℝ) * x < (d : ℝ) * 1 := by gcongr
-              _ = d := by ring
-          have hp0 : (0 : ℤ) ≤ ⌊(d : ℝ) * x⌋ := by
-            rw [Int.le_floor]
-            simpa using hdx0
-          have hpd : (⌊(d : ℝ) * x⌋ : ℝ) < d := by
-            calc (⌊(d : ℝ) * x⌋ : ℝ) ≤ (d : ℝ) * x := Int.floor_le _
-              _ < d := hdx1
+          obtain ⟨hp0, hpd⟩ := floor_mul_nat_bounds hd1 hx0 hx1
           set p : ℕ := (⌊(d : ℝ) * x⌋).toNat with hp_def
           have hp_eq : (⌊(d : ℝ) * x⌋ : ℝ) = (p : ℝ) := by
             rw [hp_def]

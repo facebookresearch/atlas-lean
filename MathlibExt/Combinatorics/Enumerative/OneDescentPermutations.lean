@@ -92,6 +92,15 @@ theorem ofFn_splitPerm {N : ℕ} (keep : Fin N → Bool) :
     List.ofFn (splitPerm N keep) = splitList N keep :=
   ofFn_permOfList _ _
 
+/-- The value of `splitPerm N keep` at `i : Fin N` is the entry of `splitList N keep` at
+position `i`. -/
+private theorem splitPerm_apply_eq_getElem {N : ℕ} (keep : Fin N → Bool) (i : Fin N) :
+    splitPerm N keep i =
+      (splitList N keep)[i.val]'(by rw [← ofFn_splitPerm, List.length_ofFn]; exact i.isLt) := by
+  have := List.getElem_ofFn (f := splitPerm N keep) (i := i.val) (by simp)
+  simp only [ofFn_splitPerm] at this
+  exact this.symm
+
 -- A split that puts `0` in the second part and the largest element in the first part has one
 -- descent, and neither starts with `0` nor ends with the largest element.
 theorem splitPerm_oneDescent_ends_moved {K : ℕ} {keep : Fin (K + 1) → Bool}
@@ -107,23 +116,21 @@ theorem splitPerm_oneDescent_ends_moved {K : ℕ} {keep : Fin (K + 1) → Bool}
   have hG : (0 : Fin (K + 1)) ∈ G := List.mem_filter.2 ⟨List.mem_finRange _, by simp [h0]⟩
   have hFpos : 0 < F.length := List.length_pos_of_mem hF
   have hGpos : 0 < G.length := List.length_pos_of_mem hG
+  have hF0 : splitPerm (K + 1) keep 0 = F[0] :=
+    (splitPerm_apply_eq_getElem keep 0).trans (List.getElem_append_left (bs := G) hFpos)
   have hfirst : splitPerm (K + 1) keep 0 ≠ 0 := by
     intro h
-    have h1 : (List.ofFn (splitPerm (K + 1) keep))[0]'(by simp) = 0 := by simpa using h
-    simp only [hofFn] at h1
-    rw [List.getElem_append_left hFpos] at h1
-    have hm := (List.mem_filter.1 (h1 ▸ List.getElem_mem hFpos)).2
-    rw [h0] at hm
-    exact absurd hm (by decide)
+    have hm : keep F[0] = true := (List.mem_filter.1 (List.getElem_mem hFpos)).2
+    rw [← hF0, h, h0] at hm
+    exact Bool.false_ne_true hm
   have hlast : splitPerm (K + 1) keep (Fin.last K) ≠ Fin.last K := by
     intro h
-    have h1 : (List.ofFn (splitPerm (K + 1) keep))[K]'(by simp) = Fin.last K := by
-      rw [List.getElem_ofFn]
-      exact h
-    simp only [hofFn] at h1
-    rw [List.getElem_append_right (by omega)] at h1
-    have hm := (List.mem_filter.1 (h1 ▸ List.getElem_mem (l := G) (by omega))).2
-    rw [hl] at hm
+    have hK : splitPerm (K + 1) keep (Fin.last K) = G[K - F.length]'(by omega) :=
+      (splitPerm_apply_eq_getElem keep (Fin.last K)).trans
+        (List.getElem_append_right (as := F) (bs := G) (by simp; omega))
+    have hm : (!keep G[K - F.length]) = true :=
+      (List.mem_filter.1 (List.getElem_mem (l := G) (by omega))).2
+    rw [← hK, h, hl] at hm
     exact absurd hm (by decide)
   refine ⟨?_, hfirst, hlast⟩
   rw [permDescents_eq_listDescents, hofFn, listDescents_append, listDescents_filter_finRange,
@@ -135,11 +142,8 @@ theorem splitPerm_oneDescent_ends_moved {K : ℕ} {keep : Fin (K + 1) → Bool}
       rw [listDescents_append, listDescents_filter_finRange, listDescents_filter_finRange, h0']
     have heq := eq_finRange_of_isChain (splitList_perm keep) ((listDescents_eq_zero_iff _).1 hz)
     apply hfirst
-    have h1 : (List.ofFn (splitPerm (K + 1) keep))[0]'(by simp) =
-        (List.finRange (K + 1))[0]'(by simp) := by
-      simp only [hofFn]
-      exact List.getElem_of_eq heq _
-    simpa using h1
+    rw [hF0, List.getElem_append_left' hFpos G]
+    exact (List.getElem_of_eq heq _).trans (by simp)
   omega
 
 -- A permutation with at most one descent lists the elements of a subset in increasing order, then
@@ -158,17 +162,12 @@ theorem exists_keep_of_permDescents_le_one {n : ℕ} {σ : Equiv.Perm (Fin n)}
       List.mem_append.1 (huv ▸ hp.mem_iff.2 (List.mem_finRange x))
     have hdis : ∀ x ∈ u, x ∉ v := fun x hxu hxv => (List.nodup_append.1 hnd').2.2 x hxu x hxv rfl
     refine ⟨fun x => decide (x ∈ u), ?_⟩
-    have e1 : (List.finRange n).filter (fun x => decide (x ∈ u)) = u := by
-      refine List.Perm.eq_of_pairwise (le := (· < ·)) (fun _ _ _ _ h₁ h₂ => absurd h₁ (asymm h₂))
-        ((List.pairwise_lt_finRange n).filter _) (List.isChain_iff_pairwise.1 hu) ?_
-      refine (List.perm_ext_iff_of_nodup ((List.nodup_finRange n).filter _)
-        (List.nodup_append.1 hnd').1).2 fun x => ?_
-      simp
+    have e1 : (List.finRange n).filter (fun x => decide (x ∈ u)) = u :=
+      ((List.pairwise_lt_finRange n).filter _).eq_of_mem_iff (List.isChain_iff_pairwise.1 hu)
+        fun x => by simp
     have e2 : (List.finRange n).filter (fun x => !decide (x ∈ u)) = v := by
-      refine List.Perm.eq_of_pairwise (le := (· < ·)) (fun _ _ _ _ h₁ h₂ => absurd h₁ (asymm h₂))
-        ((List.pairwise_lt_finRange n).filter _) (List.isChain_iff_pairwise.1 hv) ?_
-      refine (List.perm_ext_iff_of_nodup ((List.nodup_finRange n).filter _)
-        (List.nodup_append.1 hnd').2.1).2 fun x => ?_
+      refine ((List.pairwise_lt_finRange n).filter _).eq_of_mem_iff
+        (List.isChain_iff_pairwise.1 hv) fun x => ?_
       simp only [List.mem_filter, List.mem_finRange, true_and, Bool.not_eq_true',
         decide_eq_false_iff_not]
       exact ⟨fun hx => (hmem x).resolve_left hx, fun hx hxu => hdis x hxu hx⟩
@@ -205,21 +204,15 @@ theorem splitPerm_symm_lt_symm_zero_iff {K : ℕ} {keep : Fin (K + 1) → Bool} 
   have hofFn : List.ofFn δ = F ++ G := ofFn_splitPerm keep
   have hlen : F.length + G.length = K + 1 := by
     rw [← List.length_append, ← hofFn, List.length_ofFn]
-  have happ : ∀ (i : ℕ) (hi : i < K + 1),
-      δ ⟨i, hi⟩ = (F ++ G)[i]'(by rw [List.length_append]; omega) := by
-    intro i hi
-    have := List.getElem_ofFn (f := δ) (i := i) (by simpa using hi)
-    simp only [hofFn] at this
-    exact this.symm
   have hG0 : G = 0 :: (List.map Fin.succ (List.finRange K)).filter (fun x => !keep x) := by
     simp only [G, List.finRange_succ, List.filter_cons, h0, Bool.not_false, ite_true]
   have hpos0 : (δ.symm 0 : ℕ) = F.length := by
     have hlt : F.length < K + 1 := by
       have : 0 < G.length := by rw [hG0]; simp
       omega
-    have h1 : δ ⟨F.length, hlt⟩ = 0 := by
-      rw [happ, List.getElem_append_right (le_refl _)]
-      simp [hG0]
+    have h1 : δ ⟨F.length, hlt⟩ = 0 :=
+      (splitPerm_apply_eq_getElem keep _).trans
+        ((List.getElem_append_right (as := F) (bs := G) (le_refl _)).trans (by simp [hG0]))
     rw [← h1, Equiv.symm_apply_apply]
   rw [Fin.lt_def, hpos0]
   constructor
@@ -227,17 +220,16 @@ theorem splitPerm_symm_lt_symm_zero_iff {K : ℕ} {keep : Fin (K + 1) → Bool} 
     by_contra hk
     have hxG : x ∈ G := List.mem_filter.2 ⟨List.mem_finRange _, by simpa using hk⟩
     obtain ⟨j, hj, hGj⟩ := List.mem_iff_getElem.1 hxG
-    have h1 : δ ⟨F.length + j, by omega⟩ = x := by
-      rw [happ, List.getElem_append_right (by omega)]
-      simpa using hGj
+    have h1 : δ ⟨F.length + j, by omega⟩ = x :=
+      (splitPerm_apply_eq_getElem keep _).trans
+        ((List.getElem_append_right (as := F) (bs := G) (by simp)).trans (by simpa using hGj))
     rw [← h1, Equiv.symm_apply_apply] at hx
     simp at hx
   · intro hk
     have hxF : x ∈ F := List.mem_filter.2 ⟨List.mem_finRange _, hk⟩
     obtain ⟨j, hj, hFj⟩ := List.mem_iff_getElem.1 hxF
-    have h1 : δ ⟨j, by omega⟩ = x := by
-      rw [happ, List.getElem_append_left hj]
-      exact hFj
+    have h1 : δ ⟨j, by omega⟩ = x :=
+      (splitPerm_apply_eq_getElem keep _).trans ((List.getElem_append_left (bs := G) hj).trans hFj)
     rw [← h1, Equiv.symm_apply_apply]
     exact hj
 

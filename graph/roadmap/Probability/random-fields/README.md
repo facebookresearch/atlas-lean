@@ -1,7 +1,8 @@
-# Random fields on lattices
+# Random fields
 
-Spin and bond configuration spaces, Bernoulli product measures and cylinder events, Gibbs-type conditional distributions given the outside of a region, translation invariance and ergodicity, weak and monotone limits of measures on configuration space, and marginals and conditional independence for weights on finite configuration spaces.
+Random fields in discrete and continuous settings: spin and bond configuration spaces, Bernoulli product measures and cylinder events, Gibbs-type conditional distributions, translation invariance and ergodicity, weak and monotone limits, Gaussian free fields and multiplicative chaos, and Kac–Rice expectations for smooth Euclidean fields.
 
+- [Adler–Taylor Euclidean Kac–Rice expectation formula](adler-taylor-euclidean-kac-rice-expectation-formula.md)
 - [Boundary conditions for bond configurations](boundary-conditions-for-bond-configurations/README.md)
 - [Conditional independence on finite configuration spaces](conditional-independence-on-finite-configuration/README.md)
 - [Spin and bond configuration spaces](spin-and-bond-configuration-spaces/README.md)

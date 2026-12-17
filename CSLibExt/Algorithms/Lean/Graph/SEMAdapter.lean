@@ -45,9 +45,10 @@ private theorem length_eq_card_of_nodup_of_forall_mem {V : Type*} [DecidableEq V
 /-- The Fintype carrier has exactly the enumerated vertices: `vertices_nodup`
 and `vertices_complete` identify `Finset.univ` with `g.vertices.toFinset`,
 so `Fintype.card V = g.vertices.length` (`Finset.card` of a nodup list). -/
-theorem card_eq_vertices_length {V : Type*} [DecidableEq V] [Fintype V]
+theorem card_eq_vertices_length {V : Type*} [Fintype V]
     (g : DirectedAdjacency V) :
     Fintype.card V = g.vertices.length := by
+  classical
   exact (length_eq_card_of_nodup_of_forall_mem g.vertices g.vertices_nodup
     g.vertices_complete).symm
 

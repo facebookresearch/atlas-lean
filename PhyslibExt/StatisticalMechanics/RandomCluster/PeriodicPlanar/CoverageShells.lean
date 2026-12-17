@@ -96,6 +96,7 @@ lemma PeriodicGraph.mem_canonicalConnectionShellPairs_dist
 
 /-! ## B. Counting bounds -/
 
+omit [Countable V] in
 lemma PeriodicGraph.orbitShellCandidatePairs_card_le
     (P : PeriodicGraph V) (n : Nat) :
     (P.orbitShellCandidatePairs n).card ≤ (P.orbitBox n).card ^ 2 := by
@@ -109,6 +110,7 @@ lemma PeriodicGraph.orbitShellCandidatePairs_card_le
     _ = (P.orbitBox n).card ^ 2 := by
       rw [Fintype.card_coe]
 
+omit [Countable V] in
 /-- The canonical shell of radius `n` has at most `81 |D|² (n + 1)⁴` pairs, `D` the fundamental
 domain. -/
 lemma PeriodicGraph.canonicalConnectionShellPairs_card_le
