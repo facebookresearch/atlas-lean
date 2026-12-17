@@ -165,6 +165,24 @@ section Scaling
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
   [SecondCountableTopology E]
 
+/-- **Image of a coupling under a product map.** If `π` couples `μ` with `ν` and `f`, `g` are
+measurable, then the image of `π` under `(x, y) ↦ (f x, g y)` couples `μ.map f` with
+`ν.map g`. -/
+private theorem isCoupling_map_prodMap {Y Z Y' Z' : Type*} [MeasurableSpace Y] [MeasurableSpace Z]
+    [MeasurableSpace Y'] [MeasurableSpace Z'] {μ : ProbabilityMeasure Y}
+    {ν : ProbabilityMeasure Z} {π : ProbabilityMeasure (Y × Z)} (h : IsCoupling μ ν π)
+    {f : Y → Y'} {g : Z → Z'} (hf : Measurable f) (hg : Measurable g) :
+    IsCoupling (μ.map f) (ν.map g) (π.map (fun z => (f z.1, g z.2))) := by
+  have hfg : Measurable (fun z : Y × Z => (f z.1, g z.2)) := hf.prodMap hg
+  obtain ⟨h1, h2⟩ := h
+  constructor
+  · rw [ProbabilityMeasure.toMeasure_map, ProbabilityMeasure.toMeasure_map, h1,
+      Measure.map_map hf measurable_fst, Measure.map_map measurable_fst hfg]
+    rfl
+  · rw [ProbabilityMeasure.toMeasure_map, ProbabilityMeasure.toMeasure_map, h2,
+      Measure.map_map hg measurable_snd, Measure.map_map measurable_snd hfg]
+    rfl
+
 private theorem wasserstein_map_smul_le {p : ℝ} (hp : 0 < p) (a : ℝ)
     (μ ν : ProbabilityMeasure E) :
     wasserstein p (μ.map (a • ·)) (ν.map (a • ·)) ≤ ‖a‖ₑ * wasserstein p μ ν := by
@@ -186,15 +204,8 @@ private theorem wasserstein_map_smul_le {p : ℝ} (hp : 0 < p) (a : ℝ)
   refine le_iInf fun π => ?_
   rw [ENNReal.mul_iInf_of_ne hne enorm_ne_top]
   refine le_iInf fun h => ?_
-  have hc : IsCoupling (μ.map (a • ·)) (ν.map (a • ·)) (π.map (fun z => (a • z.1, a • z.2))) := by
-    obtain ⟨h1, h2⟩ := h
-    constructor
-    · rw [ProbabilityMeasure.toMeasure_map, ProbabilityMeasure.toMeasure_map, h1,
-        Measure.map_map hs measurable_fst, Measure.map_map measurable_fst hpair]
-      rfl
-    · rw [ProbabilityMeasure.toMeasure_map, ProbabilityMeasure.toMeasure_map, h2,
-        Measure.map_map hs measurable_snd, Measure.map_map measurable_snd hpair]
-      rfl
+  have hc : IsCoupling (μ.map (a • ·)) (ν.map (a • ·)) (π.map (fun z => (a • z.1, a • z.2))) :=
+    isCoupling_map_prodMap h hs hs
   refine (wasserstein_le_of_isCoupling hp.le hc).trans (le_of_eq ?_)
   rw [ProbabilityMeasure.toMeasure_map, lintegral_map hed hpair]
   dsimp only
@@ -376,6 +387,34 @@ theorem wasserstein_two_conv_sq_le (μ₁ ν₁ μ₂ ν₂ : ProbabilityMeasure
   norm_num
   exact transportCost_two_conv_le μ₁ ν₁ μ₂ ν₂ hμ₁ hν₁ hμ₂ hν₂ hmean
 
+omit [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] in
+/-- **Pythagoras for a centred variable.** If `D` takes values in a real Hilbert space `E` and is
+square-integrable with mean zero under the probability measure `π`, then
+`∫⁻ ‖D + c‖² dπ = ∫⁻ ‖D‖² dπ + ‖c‖²` for every constant `c : E`. -/
+private theorem lintegral_ofReal_norm_add_sq {α : Type*} [MeasurableSpace α] {π : Measure α}
+    [IsProbabilityMeasure π] {D : α → E} (hD : MemLp D 2 π) (hm : ∫ x, D x ∂π = 0) (c : E) :
+    ∫⁻ x, ENNReal.ofReal (‖D x + c‖ ^ 2) ∂π =
+      ∫⁻ x, ENNReal.ofReal (‖D x‖ ^ 2) ∂π + ENNReal.ofReal (‖c‖ ^ 2) := by
+  have hS : MemLp (fun x => D x + c) 2 π := hD.add (memLp_const c)
+  have iD := (memLp_two_iff_integrable_sq_norm hD.aestronglyMeasurable).1 hD
+  have iS := (memLp_two_iff_integrable_sq_norm hS.aestronglyMeasurable).1 hS
+  have iI := hD.integrable one_le_two
+  have iG : Integrable (fun x => ⟪D x, c⟫_ℝ) π := by
+    simp_rw [real_inner_comm c]
+    exact iI.const_inner c
+  have hG : ∫ x, ⟪D x, c⟫_ℝ ∂π = 0 := by
+    simp_rw [real_inner_comm c]
+    rw [integral_inner iI, hm, inner_zero_right]
+  have iE : Integrable (fun x => ‖D x‖ ^ 2 + 2 * ⟪D x, c⟫_ℝ) π := iD.add (iG.const_mul 2)
+  rw [← ofReal_integral_eq_lintegral_ofReal iS (ae_of_all _ fun _ => by positivity),
+    ← ofReal_integral_eq_lintegral_ofReal iD (ae_of_all _ fun _ => by positivity),
+    ← ENNReal.ofReal_add (integral_nonneg fun _ => by positivity) (by positivity)]
+  congr 1
+  simp_rw [norm_add_sq_real]
+  rw [integral_add iE (integrable_const _), integral_add iD (iG.const_mul 2), integral_const_mul,
+    hG]
+  simp
+
 /-- **Centring decreases the Mallows metric by the squared distance of the means**
 (Bickel and Freedman, *Ann. Statist.* 9 (1981), Lemma 8.8, the inequality
 `d₂(U - EU, V - EV)² ≤ d₂(U, V)² - ‖EU - EV‖²` proved first there). For laws `μ, ν` with finite
@@ -394,45 +433,24 @@ theorem transportCost_two_center_add_le (μ ν : ProbabilityMeasure E)
     (measurable_fst.edist measurable_snd).pow_const _
   have hsh : Measurable (fun z : E × E => (z.1 - a, z.2 - b)) := by fun_prop
   refine le_iInf₂ fun π h => ?_
-  have hc : IsCoupling (μ.map (· - a)) (ν.map (· - b)) (π.map (fun z => (z.1 - a, z.2 - b))) := by
-    obtain ⟨h1, h2⟩ := h
-    constructor
-    · rw [ProbabilityMeasure.toMeasure_map, ProbabilityMeasure.toMeasure_map, h1,
-        Measure.map_map (by fun_prop) measurable_fst, Measure.map_map measurable_fst hsh]
-      rfl
-    · rw [ProbabilityMeasure.toMeasure_map, ProbabilityMeasure.toMeasure_map, h2,
-        Measure.map_map (by fun_prop) measurable_snd, Measure.map_map measurable_snd hsh]
-      rfl
+  have hc : IsCoupling (μ.map (· - a)) (ν.map (· - b)) (π.map (fun z => (z.1 - a, z.2 - b))) :=
+    isCoupling_map_prodMap h (measurable_sub_const a) (measurable_sub_const b)
   refine (add_le_add (transportCost_le_of_isCoupling hc) le_rfl).trans (le_of_eq ?_)
   have hd := memLp_sub_of_isCoupling h hμ hν
-  have hmean := integral_sub_of_isCoupling h hμ hν
-  have iD := (memLp_two_iff_integrable_sq_norm hd.aestronglyMeasurable).1 hd
-  have iI := hd.integrable one_le_two
-  rw [ProbabilityMeasure.toMeasure_map, lintegral_map hed hsh, lintegral_edist_rpow_two hd]
+  have hmean : ∫ z, ((z.1 - z.2) - (a - b)) ∂(π : Measure (E × E)) = 0 := by
+    rw [integral_sub (hd.integrable one_le_two) (integrable_const _),
+      integral_sub_of_isCoupling h hμ hν]
+    simp [a, b]
+  rw [ProbabilityMeasure.toMeasure_map, lintegral_map hed hsh]
   have hsq : ∀ z : E × E, edist (z.1 - a) (z.2 - b) ^ (2 : ℝ) =
       ENNReal.ofReal (‖(z.1 - z.2) - (a - b)‖ ^ 2) := fun z => by
     rw [edist_rpow_two]; congr 2; abel_nf
-  simp only [hsq]
-  have hexp : ∀ z : E × E, ‖(z.1 - z.2) - (a - b)‖ ^ 2 =
-      ‖z.1 - z.2‖ ^ 2 - 2 * ⟪z.1 - z.2, a - b⟫_ℝ + ‖a - b‖ ^ 2 := fun z => norm_sub_sq_real _ _
-  have iG : Integrable (fun z : E × E => ⟪z.1 - z.2, a - b⟫_ℝ) (π : Measure (E × E)) := by
-    simp_rw [real_inner_comm (a - b)]
-    exact iI.const_inner (a - b)
-  have hG : ∫ z, ⟪z.1 - z.2, a - b⟫_ℝ ∂(π : Measure (E × E)) = ‖a - b‖ ^ 2 := by
-    simp_rw [real_inner_comm (a - b)]
-    rw [integral_inner iI, hmean, real_inner_self_eq_norm_sq]
-  have iE : Integrable (fun z : E × E => ‖z.1 - z.2‖ ^ 2 - 2 * ⟪z.1 - z.2, a - b⟫_ℝ)
-      (π : Measure (E × E)) := iD.sub (iG.const_mul 2)
-  have iF : Integrable (fun z : E × E => ‖(z.1 - z.2) - (a - b)‖ ^ 2) (π : Measure (E × E)) := by
-    simp_rw [hexp]; exact iE.add (integrable_const _)
-  rw [← ofReal_integral_eq_lintegral_ofReal iF (ae_of_all _ fun _ => by positivity),
-    ← ENNReal.ofReal_add (integral_nonneg fun _ => by positivity) (by positivity)]
-  congr 1
-  simp_rw [hexp]
-  rw [integral_add iE (integrable_const _), integral_sub iD (iG.const_mul 2), integral_const_mul,
-    hG]
-  simp
-  ring
+  have hsq₀ : ∀ z : E × E, edist z.1 z.2 ^ (2 : ℝ) =
+      ENNReal.ofReal (‖((z.1 - z.2) - (a - b)) + (a - b)‖ ^ 2) := fun z => by
+    rw [edist_rpow_two, sub_add_cancel]
+  simp_rw [hsq, hsq₀]
+  exact (lintegral_ofReal_norm_add_sq (D := fun z : E × E => (z.1 - z.2) - (a - b))
+    (hd.sub (memLp_const (a - b))) hmean (a - b)).symm
 
 omit [InnerProductSpace ℝ E] [CompleteSpace E] in
 /-- **Second moments of a convolution.** If `μ` and `ν` have finite second moments, so does
@@ -494,50 +512,19 @@ theorem transportCost_two_eq_center_add (μ ν : ProbabilityMeasure E)
   rw [ENNReal.iInf_add]
   refine le_iInf fun h => ?_
   have hc : IsCoupling μ ν (π.map (fun z => (z.1 + a, z.2 + b))) := by
-    obtain ⟨h1, h2⟩ := h
-    have e1 := congrArg (fun ρ : ProbabilityMeasure E => (ρ : Measure E)) (hback μ a)
-    have e2 := congrArg (fun ρ : ProbabilityMeasure E => (ρ : Measure E)) (hback ν b)
-    simp only [ProbabilityMeasure.toMeasure_map] at e1 e2
-    constructor
-    · rw [ProbabilityMeasure.toMeasure_map, Measure.map_map measurable_fst hsh, ← e1]
-      change ((μc : Measure E)).map (· + a) = _
-      rw [h1, Measure.map_map (by fun_prop) measurable_fst]
-      rfl
-    · rw [ProbabilityMeasure.toMeasure_map, Measure.map_map measurable_snd hsh, ← e2]
-      change ((νc : Measure E)).map (· + b) = _
-      rw [h2, Measure.map_map (by fun_prop) measurable_snd]
-      rfl
+    rw [← hback μ a, ← hback ν b]
+    exact isCoupling_map_prodMap h (measurable_add_const a) (measurable_add_const b)
   refine (transportCost_le_of_isCoupling hc).trans (le_of_eq ?_)
   have hd := memLp_sub_of_isCoupling h hμc hνc
   have hmean : ∫ z, (z.1 - z.2) ∂(π : Measure (E × E)) = 0 := by
     rw [integral_sub_of_isCoupling h hμc hνc, integral_map_sub hμ, integral_map_sub hν]
     simp [a, b]
-  have iD := (memLp_two_iff_integrable_sq_norm hd.aestronglyMeasurable).1 hd
-  have iI := hd.integrable one_le_two
-  rw [ProbabilityMeasure.toMeasure_map, lintegral_map hed hsh, lintegral_edist_rpow_two hd]
+  rw [ProbabilityMeasure.toMeasure_map, lintegral_map hed hsh]
   have hsq : ∀ z : E × E, edist (z.1 + a) (z.2 + b) ^ (2 : ℝ) =
       ENNReal.ofReal (‖(z.1 - z.2) + (a - b)‖ ^ 2) := fun z => by
     rw [edist_rpow_two]; congr 2; abel_nf
-  simp only [hsq]
-  have hexp : ∀ z : E × E, ‖(z.1 - z.2) + (a - b)‖ ^ 2 =
-      ‖z.1 - z.2‖ ^ 2 + 2 * ⟪z.1 - z.2, a - b⟫_ℝ + ‖a - b‖ ^ 2 := fun z => norm_add_sq_real _ _
-  have iG : Integrable (fun z : E × E => ⟪z.1 - z.2, a - b⟫_ℝ) (π : Measure (E × E)) := by
-    simp_rw [real_inner_comm (a - b)]
-    exact iI.const_inner (a - b)
-  have hG : ∫ z, ⟪z.1 - z.2, a - b⟫_ℝ ∂(π : Measure (E × E)) = 0 := by
-    simp_rw [real_inner_comm (a - b)]
-    rw [integral_inner iI, hmean, inner_zero_right]
-  have iE : Integrable (fun z : E × E => ‖z.1 - z.2‖ ^ 2 + 2 * ⟪z.1 - z.2, a - b⟫_ℝ)
-      (π : Measure (E × E)) := iD.add (iG.const_mul 2)
-  have iF : Integrable (fun z : E × E => ‖(z.1 - z.2) + (a - b)‖ ^ 2) (π : Measure (E × E)) := by
-    simp_rw [hexp]; exact iE.add (integrable_const _)
-  rw [← ofReal_integral_eq_lintegral_ofReal iF (ae_of_all _ fun _ => by positivity),
-    ← ENNReal.ofReal_add (integral_nonneg fun _ => by positivity) (by positivity)]
-  congr 1
-  simp_rw [hexp]
-  rw [integral_add iE (integrable_const _), integral_add iD (iG.const_mul 2), integral_const_mul,
-    hG]
-  simp
+  simp_rw [hsq, edist_rpow_two]
+  exact lintegral_ofReal_norm_add_sq hd hmean (a - b)
 
 omit [InnerProductSpace ℝ E] [CompleteSpace E] in
 /-- **Second moments of convolution powers.** If `μ` has a finite second moment, so does every
