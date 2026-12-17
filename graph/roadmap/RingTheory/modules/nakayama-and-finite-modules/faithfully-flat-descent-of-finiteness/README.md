@@ -1,25 +1,22 @@
 # Faithfully flat descent of finiteness
 
-A change of scalars $R\to T$ is faithfully flat when tensoring with $T$ is exact and detects zero modules. If a scalar extension admits a finite description, can the original module or algebra already be described finitely? The first pair of results concerns linear or ideal generators. The second concerns algebra generators and their polynomial relations. All four test finiteness after tensoring; they do not require $T$ itself to be finitely presented over $R$.
+Let $R\to T$ be a map of commutative rings with identity such that $T$ is faithfully flat as an $R$-module. For an $R$-module $M$, finite generation of $T\otimes_R M$ over $T$ implies finite generation of $M$ over $R$. The generators after extension need not be pure tensors.
 
-## Modules and ideals
+## Idea
+
+A finite set of tensors involves only finitely many elements of the original module. After extending scalars those elements span, so the quotient by their span becomes zero. Faithful flatness detects the zero quotient, showing that they already spanned before the extension.
+
+## Statements
 
 - [Detecting finite generation of a module after extending scalars](module-generators.md)
-- [Detecting finite generation of an ideal from its extension](generators-of-an-extended-ideal.md)
+- [Detecting finite generation of an ideal from its extension](generators-of-an-extended-ideal.md) — applies descent to finite generation of an ideal after extension.
+- [Detecting finite type of an algebra after extending scalars](algebra-generators.md) — asks instead for finitely many algebra generators.
+- [Detecting finite presentation of an algebra after extending scalars](algebra-generators-and-relations.md) — descends finite presentation, including finitely many relations as well as generators.
 
-## Algebras
-
-- [Detecting finite type of an algebra after extending scalars](algebra-generators.md)
-- [Detecting finite presentation of an algebra after extending scalars](algebra-generators-and-relations.md)
-
-## Related results
+## Background
 
 - [Finitely generated module](../../finitely-generated-module.md)
 - [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
-- [An ideal is the contraction of its faithfully flat extension](https://github.com/facebookresearch/atlas-lean/blob/daf86fa32d38215cbf0b4c9e13e3a06bffb654d2/graph/roadmap/RingTheory/modules/flat-modules-and-exact-tensor-products/faithfully-flat-detection-and-descent/contracting-an-extended-ideal.md)
-
-The following two results instead concern a tower $R\to A\to B$ with $B$ already of finite type or finite presentation over $R$. Their assumptions include finite presentation of $B$ over $A$.
-
 - [Finite type descends along faithfully flat, finitely presented algebras](../../../not-yet-classified/of-faithfully-flat-of-finite-presentatio-2.md)
 - [Finite presentation descends along faithfully flat, finitely presented algebras](../../../not-yet-classified/of-faithfully-flat-of-finite-presentatio.md)
 
