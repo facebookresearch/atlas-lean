@@ -24,9 +24,9 @@ Attach polarization of the real-analytic defining function and the passage from 
 
 - Prove that every point $p\in M$ has a polydisc $U$ centered at $p$ on which a real-valued real-analytic defining function $r$ of $M$ is the restriction to $\{(z,\bar z):z\in U\}$ of a holomorphic function $r(z,\zeta)$ on $U\times U^*$, where $U^*=\{\bar z:z\in U\}$, and that this holomorphic extension is unique (Lebl, 2026, Section 3.1, Lemma 3.1.4, the discussion after it and Proposition 3.1.5, pp. 106–107).
 - Define, for such $U$ and $r$ and a point $q\in U$, the *Segre variety* $\Sigma_q(U,r)=\{z\in U:r(z,\bar q)=0\}$ (Lebl, 2026, Section 6.8, p. 198).
-- Prove that if $X\subseteq M\cap U$ is the image of a connected open set $V\subseteq\mathbb C^k$ under a holomorphic map, then $r(z,\bar\zeta)=0$ for all $z,\zeta\in X$ (Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
-- Prove that for every set $A\subseteq U$ the intersection $\bigcap_{a\in A}\Sigma_a(U,r)$ is a complex analytic subvariety of $U$ (used without proof in Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
-- Prove that if $r(z,\bar\zeta)=0$ for all $z,\zeta\in X$, then $Y'=\bigcap_{a\in X}\Sigma_a(U,r)$ and $Y=\bigcap_{a\in Y'}\Sigma_a(U,r)$ satisfy $X\subseteq Y\subseteq Y'$ and $Y\subseteq M$ (Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
+- Prove that if $X\subseteq M\cap U$ is the image of a connected open set $V\subseteq\mathbb C^k$ under a holomorphic map, then $r(z,\bar\zeta)=0$ for all $z,\zeta\in X$ (stated without proof in Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
+- Prove that for every set $A\subseteq U$ the intersection $\bigcap_{a\in A}\Sigma_a(U,r)$ is a complex analytic subvariety of $U$ (stated without proof in Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201, and Section 6.5, Definition 6.5.1, p. 182).
+- Prove that if $X\subseteq U$ and $r(z,\bar\zeta)=0$ for all $z,\zeta\in X$, then $Y'=\bigcap_{a\in X}\Sigma_a(U,r)$ and $Y=\bigcap_{a\in Y'}\Sigma_a(U,r)$ satisfy $X\subseteq Y\subseteq Y'$ and $Y\subseteq M$ (Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
 - Prove that it suffices to prove the theorem for germs $(X,q)$ at points $q$ where $X$ is a positive-dimensional complex submanifold, with a representative $X\subseteq M\cap U$ that is the image of a connected open subset of some $\mathbb C^k$ under a holomorphic map (stated without proof in Lebl, 2026, Section 6.8, proof of Theorem 6.8.5, p. 201).
 
 ## Sources
