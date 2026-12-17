@@ -16,17 +16,9 @@ $$
 \theta_M(\varphi) = \theta_M(0) - \theta_0\,\frac{\Omega^2 a^2}{2 g H}\,\varphi^4.
 $$
 
+## Remarks
+
 Because $\theta_M(\varphi)$ is flatter than a quadratic profile near the equator, an angular-momentum-conserving Hadley cell weakens the tropical meridional temperature gradient relative to radiative equilibrium.
-
-## Depends on
-
-- [Zonal wind of a parcel conserving angular momentum from the equator](../../geophysical-fluid-dynamics/angular-momentum-in-the-general-circulation/angular-momentum-zonal-wind.md)
-- [Thermal wind from hydrostatic and geostrophic balance](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
-
-## Proof depends on
-
-- [Zonal wind of a parcel conserving angular momentum from the equator](../../geophysical-fluid-dynamics/angular-momentum-in-the-general-circulation/angular-momentum-zonal-wind.md)
-- [Thermal wind from hydrostatic and geostrophic balance](../../geophysical-fluid-dynamics/thermal-wind-balance/thermal-wind-of-hydrostatic.md)
 
 ## Sources
 
