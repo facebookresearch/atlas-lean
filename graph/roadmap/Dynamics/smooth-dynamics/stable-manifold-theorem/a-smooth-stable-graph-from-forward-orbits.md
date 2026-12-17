@@ -30,8 +30,11 @@ For example $F(s,u)=(0,2u+\eta(1-\cos s))$ on $\mathbb R^2$ with $0<\eta<1/4$ sa
 ## Proof depends on
 
 - [Existence of a fixed point when the iterated Lipschitz bounds tend to zero](../../../Analysis/fixed-point-theory/exists-fixed-point-of-iterate-lipschitz.md), with bounds $q^n$; the strict contraction inequality gives uniqueness.
+- [The fixed point of a contracting map](../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point.md)
 
 ## Expansion
+
+Distinguish selecting the forward orbit in a weighted space, obtaining the decay and graph estimate from its time shift, and differentiating the sequence substitution. For $\kappa=1$ the orbit test means boundedness; it does not ask for a bounded backward prehistory. Under the strict bounds one may choose a slightly smaller weight still greater than $\|S\|+\delta$: the contraction along the old graph identifies both graphs. This also recovers smoothness at weight one when $f$ is $C^k$, without differentiating substitution on the whole unweighted bounded-sequence space.
 
 - Define, for a real Banach space $B$ and $0<\kappa\le1$, the weighted sequence space of sequences $(x_n)$ in $B$ with $\sup_n\kappa^{-n}\|x_n\|<\infty$, normed by this supremum (Paulin, 2022–23, proof of Théorème 5.25).
 - Prove that each weighted sequence space is a Banach space (used without proof in Paulin, 2022–23, proof of Théorème 5.25).
