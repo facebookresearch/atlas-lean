@@ -9,172 +9,124 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
-/-! # The Brydges–Federbush Debye–Hückel exponential screening theorem -/
+/-! # Debye screening in a dilute hard-core Coulomb plasma (Brydges–Federbush) -/
 
 @[expose] public section
 
 namespace WantedExt.Chemistry.ThermodynamicsCoagulation
 
 open MeasureTheory Set Filter Topology
-open scoped ContDiff
 
-/-- The charge `e_α` of species `α`: `+e` for `α = true` (cations) and `-e` for `α = false`
-(anions). -/
-def speciesCharge (e : ℝ) (α : Bool) : ℝ :=
-  if α then e else -e
+/-- **The Coulomb kernel of a grounded cube.** For $L > 0$ let
+$\Lambda_L = (-L, L)^3 \subseteq \mathbb{R}^3$. A function
+$V : \mathbb{R}^3 \times \mathbb{R}^3 \to \mathbb{R}$ is the Coulomb kernel of $\Lambda_L$ with
+grounded walls when, for every $y \in \Lambda_L$:
 
-/-- The rescaled smearing profile `η(x) = a^{-3} η₁(x / a)` in `ℝ³`: it has the same integral as
-`η₁`, and if `η₁` is supported in the ball of radius `1/2` then `η` is supported in the ball of
-radius `a / 2`. -/
-noncomputable def rescaledProfile (η₁ : EuclideanSpace ℝ (Fin 3) → ℝ) (a : ℝ)
-    (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
-  a⁻¹ ^ 3 * η₁ (a⁻¹ • x)
+* $V(x, y) = 0$ for every $x$ on the boundary of $\Lambda_L$ (the closed cube minus the open one);
+* $x \mapsto V(x, y)$ is continuous on the closed cube minus the point $y$; and
+* $h(x) = V(x, y) - |x - y|^{-1}$ is $C^2$ and harmonic on $\Lambda_L$:
+  $\sum_{i=1}^3 \partial_i \partial_i h = 0$ there, where $\partial_i$ is the Fréchet derivative
+  applied to the $i$-th standard basis vector.
 
-/-- The smeared charge profile `χ = η * η`, `χ(x) = ∫ η(y) η(x - y) dy`. -/
-noncomputable def smearedProfile (η : EuclideanSpace ℝ (Fin 3) → ℝ)
-    (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
-  ∫ y, η y * η (x - y)
+So $V(\cdot, y)$ is the potential of a unit charge at $y$ (normalized as $|x - y|^{-1}$) inside a
+conducting cube held at potential $0$; the $x$ with $x = y$ is excluded from the continuity
+condition only, and the value of $h$ at $y$ is that of the real functions ($|0|^{-1} = 0$).
 
-/-- The regularized Coulomb kernel `v = (-Δ)⁻¹ * χ`, `v(x) = ∫ χ(y) / (4π |x - y|) dy`, with
-`χ = η * η`. -/
-noncomputable def regularizedCoulomb (η : EuclideanSpace ℝ (Fin 3) → ℝ)
-    (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
-  ∫ y, smearedProfile η y / (4 * Real.pi * ‖x - y‖)
+Source: D. C. Brydges and P. A. Martin, *Coulomb systems at low density: a review*, Journal of
+Statistical Physics 96 (1999), no. 5–6, 1163–1330, https://doi.org/10.1023/a:1004600603161,
+arXiv:cond-mat/9904122v1, Sec. II.B, p. II–3 (the walls of the container are grounded, so that
+electrostatic potentials vanish on the boundary). The cited source does not state the encoding
+through a harmonic correction; it is a choice of this definition. -/
+def IsGroundedCubeCoulombKernel (L : ℝ)
+    (V : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ) : Prop :=
+  let Λ : Set (EuclideanSpace ℝ (Fin 3)) := {x | ∀ i, -L < x i ∧ x i < L}
+  let Λc : Set (EuclideanSpace ℝ (Fin 3)) := {x | ∀ i, -L ≤ x i ∧ x i ≤ L}
+  ∀ y ∈ Λ,
+    (∀ x ∈ Λc \ Λ, V x y = 0) ∧ ContinuousOn (fun x => V x y) (Λc \ {y}) ∧
+    let h : EuclideanSpace ℝ (Fin 3) → ℝ := fun x => V x y - ‖x - y‖⁻¹
+    ContDiffOn ℝ 2 h Λ ∧
+    ∀ x ∈ Λ, ∑ i : Fin 3, fderiv ℝ (fun w => fderiv ℝ h w (EuclideanSpace.single i 1)) x
+      (EuclideanSpace.single i 1) = 0
 
-/-- The Coulomb energy `U = ∑_{i<j} e_{αᵢ} e_{αⱼ} v(xᵢ - xⱼ)` of particles at positions `x` with
-species `α`. -/
-noncomputable def coulombEnergy {n : ℕ} (e : ℝ) (v : EuclideanSpace ℝ (Fin 3) → ℝ)
-    (x : Fin n → EuclideanSpace ℝ (Fin 3)) (α : Fin n → Bool) : ℝ :=
-  ∑ i, ∑ j, if i < j then speciesCharge e (α i) * speciesCharge e (α j) * v (x i - x j) else 0
+/-- **Debye screening in a dilute two-species hard-core plasma.** Consider classical particles
+of two species $\alpha \in \{+, -\}$ with charges $e_\pm = \pm 1$, equal activities
+$z_+ = z_- = z > 0$ (so $\sum_\alpha z_\alpha e_\alpha = 0$), inverse temperature $\beta > 0$ (in
+these units $\beta$ is a length), and a hard core of length $\lambda > 0$: configurations with
+two particles at distance less than $\lambda$ have weight $0$. Let
+$\ell_D = (8 \pi \beta z)^{-1/2}$ be the Debye length, so that
+$4 \pi \sum_\alpha e_\alpha^2 z_\alpha \ell_D^3 = \ell_D / \beta$. For each $L > 0$ let $V_L$ be
+the Coulomb kernel of the cube $\Lambda_L = (-L, L)^3$ with grounded walls, let the energy of
+particles at $x_1, \dots, x_n$ with species $\alpha_1, \dots, \alpha_n$ be
+$U = \sum_{i<j} e_{\alpha_i} e_{\alpha_j} V_L(x_i, x_j)$, and let
 
-/-- The centred cube `Λ_L = [-L, L]³`. -/
-def debyeBox (L : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
-  {x | ∀ k, -L ≤ x k ∧ x k ≤ L}
+$$\rho_{L,n}(\alpha, x) = \Xi_L^{-1} \sum_{m \ge 0} \frac{z^{n+m}}{m!}
+  \sum_{\alpha' \in \{\pm\}^m} \int_{\Lambda_L^m} w\bigl((x, y), (\alpha, \alpha')\bigr)\, dy,
+  \qquad \Xi_L = \sum_{m \ge 0} \frac{z^m}{m!} \sum_{\alpha' \in \{\pm\}^m}
+  \int_{\Lambda_L^m} w(y, \alpha')\, dy,$$
 
-/-- The grand partition function of the two-component system in `Λ_L` with equal activities
-`z₊ = z₋ = z`: `Ξ_L = ∑_n (z^n / n!) ∑_{α ∈ {±}^n} ∫_{Λ_L^n} e^{-β U(x, α)} dx`. -/
-noncomputable def coulombPartition (β e z : ℝ) (v : EuclideanSpace ℝ (Fin 3) → ℝ) (L : ℝ) : ℝ :=
-  ∑' n : ℕ, z ^ n / n.factorial * ∑ α : Fin n → Bool,
-    ∫ x in Set.pi Set.univ (fun _ : Fin n => debyeBox L), Real.exp (-β * coulombEnergy e v x α)
+for $x \in \Lambda_L^n$ and $\rho_{L,n}(\alpha, x) = 0$ otherwise, where the weight $w$ of a
+configuration is $0$ if two of its particles are at distance less than $\lambda$ and $e^{-\beta U}$
+otherwise. An infinite sum of a series that does not converge (unconditionally) and an integral of
+a function that is not integrable are taken to be $0$.
 
-/-- The grand-canonical correlation function `ρ_{α₁⋯α_n}(x₁, …, x_n)` of the cube `Λ_L`: for
-`x ∈ Λ_L^n`,
-`Ξ_L⁻¹ ∑_m (z^{n+m} / m!) ∑_{α' ∈ {±}^m} ∫_{Λ_L^m} e^{-β U((x, y), (α, α'))} dy`, and `0`
-outside `Λ_L^n`. -/
-noncomputable def coulombCorrelation (β e z : ℝ) (v : EuclideanSpace ℝ (Fin 3) → ℝ) (L : ℝ)
-    (n : ℕ) (α : Fin n → Bool) (x : Fin n → EuclideanSpace ℝ (Fin 3)) : ℝ :=
-  (Set.pi Set.univ fun _ : Fin n => debyeBox L).indicator
-    (fun x => (∑' m : ℕ, z ^ (n + m) / m.factorial * ∑ α' : Fin m → Bool,
-        ∫ y in Set.pi Set.univ (fun _ : Fin m => debyeBox L),
-          Real.exp (-β * coulombEnergy e v (Fin.append x y) (Fin.append α α'))) /
-      coulombPartition β e z v L) x
+Then there are $\delta > 0$ and $c > 0$ such that whenever $z \lambda^3 < \delta$ and
+$z \ell_D^3 e^{-\beta / (2\lambda)} > \delta^{-1}$ (the Debye sphere assumptions), for every family
+of grounded Coulomb kernels $V_L$, $L > 0$:
 
-/-- The labelled configuration `{(xᵢ, αᵢ)}` (positions with species) as a multiset. -/
-def labelledConfiguration {n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin 3)) (α : Fin n → Bool) :
-    Multiset (EuclideanSpace ℝ (Fin 3) × Bool) :=
-  Finset.univ.val.map fun i => (x i, α i)
+1. every correlation function converges as $L \to \infty$:
+   $\rho_{L,n}(\alpha, x) \to \rho_n(\alpha, x)$ for all $n$, $\alpha$ and $x$; and
+2. the truncated two-point correlations decay exponentially on the scale of the Debye length:
+   there are $m > 0$ with $m \ell_D \ge c$ and $C$ such that for all species $\alpha, \alpha'$
+   and all $x, y \in \mathbb{R}^3$
 
-/-- The grand-canonical Gibbs expectation `⟨F⟩_L` in `Λ_L` of an observable `F` of labelled
-configurations. -/
-noncomputable def coulombExpectation (β e z : ℝ) (v : EuclideanSpace ℝ (Fin 3) → ℝ) (L : ℝ)
-    (F : Multiset (EuclideanSpace ℝ (Fin 3) × Bool) → ℝ) : ℝ :=
-  (∑' n : ℕ, z ^ n / n.factorial * ∑ α : Fin n → Bool,
-    ∫ x in Set.pi Set.univ (fun _ : Fin n => debyeBox L),
-      F (labelledConfiguration x α) * Real.exp (-β * coulombEnergy e v x α)) /
-    coulombPartition β e z v L
+    $$\bigl|\rho_2((\alpha, \alpha'), (x, y)) - \rho_1(\alpha, x)\, \rho_1(\alpha', y)\bigr|
+    \le C e^{-m |x - y|} .$$
 
-open scoped Classical in
-/-- The restriction `X ∩ A` of a labelled configuration to the particles with position in `A`. -/
-noncomputable def restrictLabelledConfiguration (A : Set (EuclideanSpace ℝ (Fin 3)))
-    (X : Multiset (EuclideanSpace ℝ (Fin 3) × Bool)) :
-    Multiset (EuclideanSpace ℝ (Fin 3) × Bool) :=
-  X.filter fun p => p.1 ∈ A
-
-/-- A bounded local observable: `F` depends only on the particles in a bounded region `A`, is
-bounded, and is measurable in the positions for each fixed number of particles and species. -/
-def IsBoundedLocalObservable (F : Multiset (EuclideanSpace ℝ (Fin 3) × Bool) → ℝ) : Prop :=
-  (∃ A : Set (EuclideanSpace ℝ (Fin 3)), Bornology.IsBounded A ∧
-    ∀ X, F X = F (restrictLabelledConfiguration A X)) ∧
-  (∃ M : ℝ, ∀ X, |F X| ≤ M) ∧
-  ∀ (n : ℕ) (α : Fin n → Bool), Measurable fun x : Fin n → EuclideanSpace ℝ (Fin 3) =>
-    F (labelledConfiguration x α)
-
-/-- The translate `τ_t G` of an observable, `(τ_t G)(X) = G(X - t)`, localized near `A + t`
-when `G` is localized in `A`. -/
-def translateObservable (t : EuclideanSpace ℝ (Fin 3))
-    (G : Multiset (EuclideanSpace ℝ (Fin 3) × Bool) → ℝ)
-    (X : Multiset (EuclideanSpace ℝ (Fin 3) × Bool)) : ℝ :=
-  G (X.map fun p => (p.1 - t, p.2))
-
-/-- The Debye length `ℓ_D = (β ∑_α e_α² ρ_α)^{-1/2} = (β e² ρ)^{-1/2}` of the two-component
-system with total particle density `ρ`. -/
-noncomputable def plasmaDebyeLength (β e ρ : ℝ) : ℝ :=
-  (Real.sqrt (β * e ^ 2 * ρ))⁻¹
-
-/-- **The Brydges–Federbush theorem (Debye screening).** Consider two species of classical point
-particles in `ℝ³` with charges `±e`, `e > 0`, equal activities `z > 0` and inverse temperature
-`β > 0`, interacting through the regularized Coulomb kernel `v = (-Δ)⁻¹ * χ` with `χ = η * η`,
-where `η(x) = a^{-3} η₁(x/a)` for a fixed smooth radial profile `η₁ ≥ 0` supported in the ball
-of radius `1/2` with `∫ η₁ = 1` (so `η` is smooth, radial, nonnegative, supported in the ball
-of radius `a / 2`, with `∫ η = 1`; then `v` is bounded, positive definite, and
-`v(x) = 1 / (4π |x|)` for `|x| ≥ a`). Let `ρ` be the total particle density (the limit of the
-one-point densities `ρ₊ + ρ₋`), `ℓ_D = (β e² ρ)^{-1/2}` the Debye length and `ε = β e² / ℓ_D` the
-plasma parameter, and hold the regularization length fixed in units of `ℓ_D`: `a = κ ℓ_D`.
-
-Then there are `ε₀ > 0` and `c > 0` (depending on `κ` and `η₁`) such that for every
-`ε ∈ (0, ε₀)`:
-
-1. the grand-canonical correlation functions `ρ_{α₁⋯α_n}(x₁, …, x_n)` of the cubes
-   `Λ_L ↑ ℝ³` converge to translation-invariant infinite-volume limits;
-2. the infinite-volume state `⟨·⟩` (the limit of the finite-volume Gibbs expectations of bounded
-   local observables) clusters exponentially: there is `m > 0` with `m ℓ_D ≥ c` such that for
-   bounded local observables `F, G` there is `C_{F,G}` with
-   `|⟨F τ_t G⟩ - ⟨F⟩⟨G⟩| ≤ C_{F,G} e^{-m |t|}` for every translation `t`;
-3. in particular the truncated charge–charge correlation
-   `S(x, y) = ∑_{α, α'} e_α e_{α'} (ρ_{αα'}(x, y) - ρ_α(x) ρ_{α'}(y))` decays like
-   `e^{-m |x - y|}`, in contrast with the `|x - y|⁻¹` decay of the bare interaction.
-
-The identification of the exact decay rate with `ℓ_D⁻¹` as `ε → 0` is a refinement and is not
-claimed here.
-
-Source: D. C. Brydges and P. Federbush, *Debye screening*, Communications in Mathematical Physics
-73 (1980), no. 3, 197–246, https://doi.org/10.1007/bf01197700. -/
-public theorem_wanted brydgesFederbush_debye_screening (κ : ℝ) (hκ : 0 < κ)
-    (η₁ : EuclideanSpace ℝ (Fin 3) → ℝ) (hη₁ : ContDiff ℝ ∞ η₁) (hη₁_nonneg : ∀ x, 0 ≤ η₁ x)
-    (hη₁_radial : ∀ x y, ‖x‖ = ‖y‖ → η₁ x = η₁ y)
-    (hη₁_supp : tsupport η₁ ⊆ Metric.closedBall 0 (1 / 2)) (hη₁_int : ∫ x, η₁ x = 1) :
-    ∃ ε₀ c : ℝ, 0 < ε₀ ∧ 0 < c ∧
-      ∀ β e z a ρ : ℝ, 0 < β → 0 < e → 0 < z → 0 < a →
-        (∀ x : EuclideanSpace ℝ (Fin 3), Tendsto (fun L : ℝ =>
-          coulombCorrelation β e z (regularizedCoulomb (rescaledProfile η₁ a)) L 1
-              (fun _ => true) (fun _ => x) +
-            coulombCorrelation β e z (regularizedCoulomb (rescaledProfile η₁ a)) L 1
-              (fun _ => false) (fun _ => x)) atTop (𝓝 ρ)) →
-        a = κ * plasmaDebyeLength β e ρ → β * e ^ 2 / plasmaDebyeLength β e ρ < ε₀ →
-        ∃ (ρlim : (n : ℕ) → (Fin n → Bool) → (Fin n → EuclideanSpace ℝ (Fin 3)) → ℝ)
-          (avg : (Multiset (EuclideanSpace ℝ (Fin 3) × Bool) → ℝ) → ℝ) (m : ℝ),
-          (∀ (n : ℕ) (α : Fin n → Bool) (x : Fin n → EuclideanSpace ℝ (Fin 3)),
-            Tendsto (fun L : ℝ =>
-              coulombCorrelation β e z (regularizedCoulomb (rescaledProfile η₁ a)) L n α x)
-              atTop (𝓝 (ρlim n α x))) ∧
-          (∀ (n : ℕ) (α : Fin n → Bool) (x : Fin n → EuclideanSpace ℝ (Fin 3))
-            (t : EuclideanSpace ℝ (Fin 3)), ρlim n α (fun i => x i + t) = ρlim n α x) ∧
-          (∀ F, IsBoundedLocalObservable F → Tendsto (fun L : ℝ =>
-            coulombExpectation β e z (regularizedCoulomb (rescaledProfile η₁ a)) L F)
-            atTop (𝓝 (avg F))) ∧
-          0 < m ∧ c ≤ m * plasmaDebyeLength β e ρ ∧
-          (∀ F G, IsBoundedLocalObservable F → IsBoundedLocalObservable G →
-            ∃ C : ℝ, ∀ t : EuclideanSpace ℝ (Fin 3),
-              |avg (fun X => F X * translateObservable t G X) - avg F * avg G| ≤
-                C * Real.exp (-m * ‖t‖)) ∧
-          ∃ C : ℝ, ∀ x y : EuclideanSpace ℝ (Fin 3),
-            |∑ α : Bool, ∑ α' : Bool, speciesCharge e α * speciesCharge e α' *
-              (ρlim 2 ![α, α'] ![x, y] - ρlim 1 ![α] ![x] * ρlim 1 ![α'] ![y])| ≤
-              C * Real.exp (-m * ‖x - y‖)
+Source: D. C. Brydges and P. A. Martin, *Coulomb systems at low density: a review*, Journal of
+Statistical Physics 96 (1999), no. 5–6, 1163–1330, https://doi.org/10.1023/a:1004600603161,
+arXiv:cond-mat/9904122v1, Sec. II.B, Theorem II.1 with (2.10)–(2.13), crediting D. C. Brydges and
+P. Federbush, *Debye screening*, Communications in Mathematical Physics 73 (1980), no. 3,
+197–246, https://doi.org/10.1007/bf01197700, p. 199 for the boundary conditions
+(not read; unverified), together with work of Brydges, Imbrie and Brydges–Kennedy. The cited
+sources do not state the Debye sphere assumptions through one constant $\delta$ (they write
+$z \lambda^3 \ll 1$ and $z \ell_D^3 e^{-\beta / (2\lambda)} \gg 1$), the lower bound
+$m \ell_D \ge c$ on the decay rate (they state decay on a length scale comparable to $\ell_D$),
+or the energy without self-energy terms; they are part of the statement to prove. -/
+public theorem_wanted brydgesFederbush_debye_screening :
+    ∃ δ c : ℝ, 0 < δ ∧ 0 < c ∧
+      ∀ β lam z : ℝ, 0 < β → 0 < lam → 0 < z →
+        let ℓD := (8 * Real.pi * β * z) ^ (-(1 / 2 : ℝ))
+        z * lam ^ 3 < δ → δ⁻¹ < z * ℓD ^ 3 * Real.exp (-β / (2 * lam)) →
+        ∀ V : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ,
+          (∀ L, 0 < L → IsGroundedCubeCoulombKernel L (V L)) →
+          let charge : Bool → ℝ := fun α => if α then 1 else -1
+          let w : ℝ → (n : ℕ) → (Fin n → EuclideanSpace ℝ (Fin 3)) → (Fin n → Bool) → ℝ :=
+            fun L _ x α =>
+              (∏ i, ∏ j, if i < j ∧ dist (x i) (x j) < lam then (0 : ℝ) else 1) *
+                Real.exp (-β * ∑ i, ∑ j,
+                  if i < j then charge (α i) * charge (α j) * V L (x i) (x j) else 0)
+          let box : ℝ → Set (EuclideanSpace ℝ (Fin 3)) := fun L => {x | ∀ i, -L < x i ∧ x i < L}
+          let Ξ : ℝ → ℝ := fun L => ∑' m : ℕ, z ^ m / m.factorial * ∑ α' : Fin m → Bool,
+            ∫ y in Set.pi Set.univ (fun _ : Fin m => box L), w L m y α'
+          let corr : ℝ → (n : ℕ) → (Fin n → Bool) → (Fin n → EuclideanSpace ℝ (Fin 3)) → ℝ :=
+            fun L n α => (Set.pi Set.univ fun _ : Fin n => box L).indicator fun x =>
+              (∑' m : ℕ, z ^ (n + m) / m.factorial * ∑ α' : Fin m → Bool,
+                ∫ y in Set.pi Set.univ (fun _ : Fin m => box L),
+                  w L (n + m) (Fin.append x y) (Fin.append α α')) / Ξ L
+          ∃ ρ : (n : ℕ) → (Fin n → Bool) → (Fin n → EuclideanSpace ℝ (Fin 3)) → ℝ,
+            (∀ (n : ℕ) (α : Fin n → Bool) (x : Fin n → EuclideanSpace ℝ (Fin 3)),
+              Tendsto (fun L : ℝ => corr L n α x) atTop (𝓝 (ρ n α x))) ∧
+            ∃ m C : ℝ, 0 < m ∧ c ≤ m * ℓD ∧
+              ∀ (α α' : Bool) (x y : EuclideanSpace ℝ (Fin 3)),
+                |ρ 2 ![α, α'] ![x, y] - ρ 1 ![α] ![x] * ρ 1 ![α'] ![y]| ≤
+                  C * Real.exp (-m * ‖x - y‖)
 
 end WantedExt.Chemistry.ThermodynamicsCoagulation

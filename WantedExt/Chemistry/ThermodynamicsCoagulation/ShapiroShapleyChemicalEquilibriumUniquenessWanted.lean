@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Topology.Compactness.Compact
 
 /-! # The Shapiro–Shapley convex-optimization uniqueness theorem for chemical equilibrium -/
 
@@ -20,69 +21,54 @@ namespace WantedExt.Chemistry.ThermodynamicsCoagulation
 
 open Matrix
 
-/-- The feasible compositions `P = {n ∈ ℝ^m_{≥0} | A n = b}` of a single ideal mixture with
-formula matrix `A` (`A k i` atoms of element `k` in species `i`) and elemental amounts `b`. -/
-def elementBalanceSet {ℓ m : ℕ} (A : Matrix (Fin ℓ) (Fin m) ℝ) (b : Fin ℓ → ℝ) :
-    Set (Fin m → ℝ) :=
-  {n | (∀ i, 0 ≤ n i) ∧ A *ᵥ n = b}
+/-- **The Shapiro–Shapley theorem for a single ideal mixture.** Let $\ell, m \ge 1$, let
+$A = (A_{ki})$ be a real $\ell \times m$ formula matrix with nonnegative entries and no zero column
+($A_{ki}$ atoms of element $k$ in species $i$), let $b \in \mathbb{R}^\ell$ with $b \ne 0$, and let
+$g \in \mathbb{R}^m$ (standard chemical potentials divided by $RT$). Put
 
-/-- The dimensionless Gibbs energy of an ideal mixture,
-`G(n) = ∑ᵢ nᵢ (gᵢ + ln(nᵢ / N(n)))` with `N(n) = ∑ᵢ nᵢ`, where `gᵢ` are the standard chemical
-potentials divided by `RT`. The convention `0 ln 0 = 0` holds because a term with `nᵢ = 0`
-vanishes. -/
-noncomputable def idealGibbsEnergy {m : ℕ} (g : Fin m → ℝ) (n : Fin m → ℝ) : ℝ :=
-  ∑ i, n i * (g i + Real.log (n i / ∑ j, n j))
+$$P = \{n \in \mathbb{R}^m : n_i \ge 0 \text{ for all } i,\ A n = b\},\qquad
+G(n) = \sum_{i=1}^m n_i \Bigl(g_i + \ln \frac{n_i}{N(n)}\Bigr),\qquad N(n) = \sum_{j=1}^m n_j,$$
 
-/-- The species that can occur at all, `I₊ = {i | nᵢ > 0 for some n ∈ P}`. -/
-def reachableSpecies {ℓ m : ℕ} (A : Matrix (Fin ℓ) (Fin m) ℝ) (b : Fin ℓ → ℝ) : Set (Fin m) :=
-  {i | ∃ n ∈ elementBalanceSet A b, 0 < n i}
+and $I_+ = \{i : n_i > 0 \text{ for some } n \in P\}$. In $G$ the logarithm of $0$ is taken to be
+$0$, so a species with $n_i = 0$ contributes $0$ (the convention $0 \ln 0 = 0$). Say that
+$n \in P$ obeys the law of mass action when
 
-/-- `n` satisfies the law of mass action for every reaction supported on the reachable species:
-for every reaction vector `ν ∈ ker A` with `νᵢ = 0` for `i ∉ I₊`,
-`∏ᵢ (nᵢ / N(n))^{νᵢ} = exp(-∑ᵢ νᵢ gᵢ)` (factors with `νᵢ = 0` equal `1`, so the product is over
-`I₊`). -/
-def SatisfiesMassAction {ℓ m : ℕ} (A : Matrix (Fin ℓ) (Fin m) ℝ) (b : Fin ℓ → ℝ)
-    (g : Fin m → ℝ) (n : Fin m → ℝ) : Prop :=
-  ∀ ν : Fin m → ℝ, A *ᵥ ν = 0 → (∀ i, i ∉ reachableSpecies A b → ν i = 0) →
-    ∏ i, (n i / ∑ j, n j) ^ ν i = Real.exp (-∑ i, ν i * g i)
+$$\prod_{i=1}^m \Bigl(\frac{n_i}{N(n)}\Bigr)^{\nu_i} = \exp\Bigl(-\sum_{i=1}^m \nu_i g_i\Bigr)$$
 
-/-- **The Shapiro–Shapley theorem.** Let `m, ℓ ≥ 1`, let `A` be an `ℓ × m` formula matrix with
-nonnegative entries and no zero column, let `b ∈ ℝ^ℓ` with `b ≠ 0` and nonempty feasible set
-`P = {n ≥ 0 | A n = b}`, and let `g ∈ ℝ^m` be dimensionless standard potentials. With
-`G(n) = ∑ᵢ nᵢ (gᵢ + ln(nᵢ / N(n)))` and `I₊ = {i | nᵢ > 0 for some n ∈ P}`:
+for every reaction vector $\nu \in \mathbb{R}^m$ with $A \nu = 0$ and $\nu_i = 0$ for
+$i \notin I_+$; the powers are real powers, and a factor with exponent $\nu_i = 0$ equals $1$.
 
-1. `P` is compact and does not contain `0`, and `G` is continuous and strictly convex on `P`;
-2. `G` has exactly one minimizer `n*` on `P`, and `n*ᵢ > 0` if and only if `i ∈ I₊`;
-3. there are element potentials `λ ∈ ℝ^ℓ` with `gᵢ + ln(n*ᵢ / N(n*)) = ∑ₖ λₖ Aₖᵢ` for every
-   `i ∈ I₊`; equivalently, `n*` satisfies the law of mass action
-   `∏_{i ∈ I₊} (n*ᵢ / N(n*))^{νᵢ} = exp(-∑_{i ∈ I₊} νᵢ gᵢ)` for every reaction vector
-   `ν ∈ ker A` supported on `I₊`;
-4. conversely, `n*` is the only `n ∈ P` with `nᵢ > 0` for all `i ∈ I₊` satisfying these
-   mass-action laws.
+If $P$ is nonempty, then:
 
-The hypothesis `b ≠ 0` gives strict convexity: `G` is positively homogeneous of degree one, hence
-affine along rays, and `A n = b = A (t n)` with `t ≠ 1` would force `b = 0`. With several ideal
-phases uniqueness of the phase amounts can fail.
+1. $P$ is compact, $0 \notin P$, and $G$ is continuous and strictly convex on $P$;
+2. $G$ has exactly one minimizer $n^*$ on $P$, and $n^*_i > 0$ if and only if $i \in I_+$;
+3. there are element potentials $\lambda \in \mathbb{R}^\ell$ with
+   $g_i + \ln(n^*_i / N(n^*)) = \sum_k \lambda_k A_{ki}$ for every $i \in I_+$, and $n^*$ obeys the
+   law of mass action;
+4. $n^*$ is the only $n \in P$ with $n_i > 0$ for every $i \in I_+$ that obeys the law of mass
+   action.
 
 Source: N. Z. Shapiro and L. S. Shapley, *Mass action laws and the Gibbs free energy function*,
 Journal of the Society for Industrial and Applied Mathematics 13 (1965), no. 2, 353–375,
-https://doi.org/10.1137/0113020. -/
+https://doi.org/10.1137/0113020 (not read; unverified). -/
 public theorem_wanted shapiroShapley_chemical_equilibrium {ℓ m : ℕ} (hℓ : 1 ≤ ℓ) (hm : 1 ≤ m)
-    (A : Matrix (Fin ℓ) (Fin m) ℝ) (hA : ∀ k i, 0 ≤ A k i) (hcol : ∀ i, (fun k => A k i) ≠ 0)
-    (b : Fin ℓ → ℝ) (hb : b ≠ 0) (hP : (elementBalanceSet A b).Nonempty) (g : Fin m → ℝ) :
-    IsCompact (elementBalanceSet A b) ∧ (0 : Fin m → ℝ) ∉ elementBalanceSet A b ∧
-    ContinuousOn (idealGibbsEnergy g) (elementBalanceSet A b) ∧
-    StrictConvexOn ℝ (elementBalanceSet A b) (idealGibbsEnergy g) ∧
-    ∃ nstar ∈ elementBalanceSet A b,
-      (∀ n ∈ elementBalanceSet A b, idealGibbsEnergy g nstar ≤ idealGibbsEnergy g n) ∧
-      (∀ n ∈ elementBalanceSet A b,
-        (∀ n' ∈ elementBalanceSet A b, idealGibbsEnergy g n ≤ idealGibbsEnergy g n') →
-          n = nstar) ∧
-      (∀ i, 0 < nstar i ↔ i ∈ reachableSpecies A b) ∧
-      (∃ lam : Fin ℓ → ℝ, ∀ i ∈ reachableSpecies A b,
-        g i + Real.log (nstar i / ∑ j, nstar j) = ∑ k, lam k * A k i) ∧
-      SatisfiesMassAction A b g nstar ∧
-      ∀ n ∈ elementBalanceSet A b, (∀ i ∈ reachableSpecies A b, 0 < n i) →
-        SatisfiesMassAction A b g n → n = nstar
+    (A : Matrix (Fin ℓ) (Fin m) ℝ) (hA : ∀ k i, 0 ≤ A k i) (hcol : ∀ i, ∃ k, A k i ≠ 0)
+    (b : Fin ℓ → ℝ) (hb : b ≠ 0) (g : Fin m → ℝ) :
+    let P : Set (Fin m → ℝ) := {n | (∀ i, 0 ≤ n i) ∧ A *ᵥ n = b}
+    let G : (Fin m → ℝ) → ℝ := fun n => ∑ i, n i * (g i + Real.log (n i / ∑ j, n j))
+    let Iplus : Set (Fin m) := {i | ∃ n ∈ P, 0 < n i}
+    let MassAction : (Fin m → ℝ) → Prop := fun n =>
+      ∀ ν : Fin m → ℝ, A *ᵥ ν = 0 → (∀ i, i ∉ Iplus → ν i = 0) →
+        ∏ i, (n i / ∑ j, n j) ^ ν i = Real.exp (-∑ i, ν i * g i)
+    P.Nonempty →
+      IsCompact P ∧ (0 : Fin m → ℝ) ∉ P ∧ ContinuousOn G P ∧ StrictConvexOn ℝ P G ∧
+      ∃ nstar ∈ P,
+        (∀ n ∈ P, G nstar ≤ G n) ∧
+        (∀ n ∈ P, (∀ n' ∈ P, G n ≤ G n') → n = nstar) ∧
+        (∀ i, 0 < nstar i ↔ i ∈ Iplus) ∧
+        (∃ lam : Fin ℓ → ℝ, ∀ i ∈ Iplus,
+          g i + Real.log (nstar i / ∑ j, nstar j) = ∑ k, lam k * A k i) ∧
+        MassAction nstar ∧
+        ∀ n ∈ P, (∀ i ∈ Iplus, 0 < n i) → MassAction n → n = nstar
 
 end WantedExt.Chemistry.ThermodynamicsCoagulation

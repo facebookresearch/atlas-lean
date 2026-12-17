@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.Calculus.Hessian
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.PosDef
@@ -21,73 +23,83 @@ namespace WantedExt.Chemistry.ThermodynamicsCoagulation
 
 open Matrix Filter Topology
 
-/-- The Hessian matrix `H(x)ᵢⱼ = ∂ᵢ ∂ⱼ Φ(x)` of `Φ : ℝ^ι → ℝ` at `x`, read off from the second
-Fréchet derivative on the standard basis vectors. -/
-noncomputable def hessianMatrix {ι : Type*} [Fintype ι] [DecidableEq ι] (Φ : (ι → ℝ) → ℝ)
-    (x : ι → ℝ) : Matrix ι ι ℝ :=
-  Matrix.of fun i j => fderiv ℝ (fderiv ℝ Φ) x (Pi.single i 1) (Pi.single j 1)
+/-- **The Le Chatelier–Braun theorem (constrained and relaxed responses).** Let $k, m \ge 1$, let
+$U \subseteq \mathbb{R}^{k+m}$ be open, and let $\Phi : \mathbb{R}^{k+m} \to \mathbb{R}$ be $C^2$ on
+$U$ with positive definite Hessian matrix $\nabla^2 \Phi(x)$ at every $x \in U$; the Hessian
+matrix has $(i, j)$ entry
+$\frac{d}{ds}\big|_{s=0} \frac{d}{dt}\big|_{t=0} \Phi(x + s e_i + t e_j)$ for the standard basis
+$e_1, \dots, e_{k+m}$. Write $x = (x_1, x_2)$ with $x_1 \in \mathbb{R}^k$ the first $k$
+coordinates and $x_2 \in \mathbb{R}^m$ the last $m$, $y = \nabla \Phi(x) = (y_1, y_2)$ for the
+conjugate intensities, and
 
-/-- The vector of conjugate intensities `y = ∇Φ(z)`, with components `yᵢ = ∂ᵢ Φ(z)`. -/
-noncomputable def conjugateIntensities {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (Φ : (ι → ℝ) → ℝ) (z : ι → ℝ) : ι → ℝ :=
-  fun i => fderiv ℝ Φ z (Pi.single i 1)
+$$\nabla^2 \Phi(x) = H = \begin{pmatrix} A & B \\ B^{\mathsf T} & C \end{pmatrix}$$
 
-/-- **The Le Chatelier–Braun theorem (constrained and relaxed responses).** Let `U ⊆ ℝⁿ` be open
-with coordinates split as `x = (x₁, x₂)`, `x₁ ∈ ℝᵏ`, `x₂ ∈ ℝ^{n-k}`, `1 ≤ k < n` (the index type is
-`Fin k ⊕ Fin m` with `m = n - k ≥ 1`), and let `Φ ∈ C²(U)` have positive definite Hessian
-`H(x) = ∇²Φ(x)` at every `x ∈ U` (strict convexity in the chosen variables; for a potential
-homogeneous of degree one in all extensive variables one first fixes one extensive variable).
-Write `y = ∇Φ(x) = (y₁, y₂)` and `H = [[A, B], [Bᵀ, C]]` with `A` the `k × k` block. Then at every
-`x ∈ U`:
+with $A$ the upper-left $k \times k$ block, $B$ the upper-right $k \times m$ block and $C$ the
+lower-right $m \times m$ block. Let $S = A - B C^{-1} B^{\mathsf T}$. Then at every $x \in U$:
 
-1. *constrained response:* the map `x₁ ↦ ∂_{x₁} Φ(x₁, x₂)` at fixed `x₂` has a local inverse near
-   `x₁` whose derivative at `∂_{x₁} Φ(x)` is `A⁻¹`, i.e. `(∂x₁/∂y₁)_{x₂} = A⁻¹`;
-2. *relaxed response:* the gradient map `z ↦ ∇Φ(z)` has a local inverse near `x` whose derivative
-   at `∇Φ(x)` is `H⁻¹`, and the upper-left `k × k` block of `H⁻¹` is
-   `(∂x₁/∂y₁)_{y₂} = (A - B C⁻¹ Bᵀ)⁻¹`;
-3. in the Loewner order, `0 ≺ A⁻¹ ⪯ (A - B C⁻¹ Bᵀ)⁻¹` and `0 ≺ A - B C⁻¹ Bᵀ ⪯ A`, where `M ⪯ N`
-   means `N - M` is positive semidefinite and `0 ≺ M` means `M` is positive definite;
-4. equality holds in either inequality if and only if `B = 0`.
+1. *constrained response:* the map $u \mapsto \partial_{x_1} \Phi(u, x_2)$ on $\mathbb{R}^k$, at
+   the fixed value $x_2$, has a left inverse near $x_1$ that is differentiable at
+   $\partial_{x_1} \Phi(x)$ with derivative the matrix $A^{-1}$; that is,
+   $(\partial x_1 / \partial y_1)_{x_2} = A^{-1}$;
+2. *relaxed response:* the gradient map $z \mapsto \nabla \Phi(z)$ has a left inverse near $x$
+   that is differentiable at $\nabla \Phi(x)$ with derivative the matrix $H^{-1}$, and the
+   upper-left $k \times k$ block of $H^{-1}$ is $S^{-1}$, so that
+   $(\partial x_1 / \partial y_1)_{y_2} = S^{-1}$;
+3. $A^{-1}$ and $S$ are positive definite, and $S^{-1} - A^{-1}$ and $A - S$ are positive
+   semidefinite;
+4. $A^{-1} = S^{-1}$ if and only if $B = 0$, and $S = A$ if and only if $B = 0$.
+
+Here a left inverse near a point $p$ of a map $F$ is a map $g$ with $g(F(u)) = u$ for all $u$
+near $p$.
 
 Source: P. A. Samuelson, *An extension of the LeChatelier principle*, Econometrica 28 (1960),
-no. 2, 368, https://doi.org/10.2307/1907727. -/
+no. 2, 368–379, https://doi.org/10.2307/1907727 (not read; unverified). -/
 public theorem_wanted leChatelierBraun_schur_complement {k m : ℕ} (hk : 1 ≤ k) (hm : 1 ≤ m)
-    (U : Set (Fin k ⊕ Fin m → ℝ)) (hU : IsOpen U) (Φ : (Fin k ⊕ Fin m → ℝ) → ℝ)
-    (hΦ : ContDiffOn ℝ 2 Φ U) (hpos : ∀ x ∈ U, (hessianMatrix Φ x).PosDef)
-    (x : Fin k ⊕ Fin m → ℝ) (hx : x ∈ U) :
-    let H := hessianMatrix Φ x
+    (U : Set (Fin (k + m) → ℝ)) (hU : IsOpen U) (Φ : (Fin (k + m) → ℝ) → ℝ)
+    (hΦ : ContDiffOn ℝ 2 Φ U) (hpos : ∀ x ∈ U, (MetaMathlibExt.hessianMatrix Φ x).PosDef)
+    (x : Fin (k + m) → ℝ) (hx : x ∈ U) :
+    let H₀ := MetaMathlibExt.hessianMatrix Φ x
+    let H : Matrix (Fin k ⊕ Fin m) (Fin k ⊕ Fin m) ℝ :=
+      H₀.reindex finSumFinEquiv.symm finSumFinEquiv.symm
     let A := H.toBlocks₁₁
     let B := H.toBlocks₁₂
     let C := H.toBlocks₂₂
-    let Sc := A - B * C⁻¹ * Bᵀ
-    let x₁ : Fin k → ℝ := fun i => x (Sum.inl i)
-    let x₂ : Fin m → ℝ := fun j => x (Sum.inr j)
-    let F₁ : (Fin k → ℝ) → Fin k → ℝ :=
-      fun u i => conjugateIntensities Φ (Sum.elim u x₂) (Sum.inl i)
+    let S := A - B * C⁻¹ * Bᵀ
+    let grad : (Fin (k + m) → ℝ) → Fin (k + m) → ℝ := fun z i => fderiv ℝ Φ z (Pi.single i 1)
+    let x₁ : Fin k → ℝ := fun i => x (Fin.castAdd m i)
+    let x₂ : Fin m → ℝ := fun j => x (Fin.natAdd k j)
+    let F₁ : (Fin k → ℝ) → Fin k → ℝ := fun u i => grad (Fin.append u x₂) (Fin.castAdd m i)
     (∃ g : (Fin k → ℝ) → Fin k → ℝ, (∀ᶠ u in 𝓝 x₁, g (F₁ u) = u) ∧
       ∃ L : (Fin k → ℝ) →L[ℝ] Fin k → ℝ, HasFDerivAt g L (F₁ x₁) ∧ ∀ v, L v = A⁻¹ *ᵥ v) ∧
-    (∃ G : (Fin k ⊕ Fin m → ℝ) → Fin k ⊕ Fin m → ℝ,
-      (∀ᶠ z in 𝓝 x, G (conjugateIntensities Φ z) = z) ∧
-      ∃ L : (Fin k ⊕ Fin m → ℝ) →L[ℝ] Fin k ⊕ Fin m → ℝ,
-        HasFDerivAt G L (conjugateIntensities Φ x) ∧ ∀ v, L v = H⁻¹ *ᵥ v) ∧
-    (H⁻¹).toBlocks₁₁ = Sc⁻¹ ∧
-    (A⁻¹).PosDef ∧ (Sc⁻¹ - A⁻¹).PosSemidef ∧ Sc.PosDef ∧ (A - Sc).PosSemidef ∧
-    (A⁻¹ = Sc⁻¹ ↔ B = 0) ∧ (Sc = A ↔ B = 0)
+    (∃ G : (Fin (k + m) → ℝ) → Fin (k + m) → ℝ, (∀ᶠ z in 𝓝 x, G (grad z) = z) ∧
+      ∃ L : (Fin (k + m) → ℝ) →L[ℝ] Fin (k + m) → ℝ,
+        HasFDerivAt G L (grad x) ∧ ∀ v, L v = H₀⁻¹ *ᵥ v) ∧
+    (H⁻¹).toBlocks₁₁ = S⁻¹ ∧
+    (A⁻¹).PosDef ∧ (S⁻¹ - A⁻¹).PosSemidef ∧ S.PosDef ∧ (A - S).PosSemidef ∧
+    (A⁻¹ = S⁻¹ ↔ B = 0) ∧ (S = A ↔ B = 0)
 
-/-- **The Le Chatelier–Braun theorem, scalar gap (`k = 1`).** In the setting of
-`leChatelierBraun_schur_complement` with a single distinguished variable (`k = 1`, index type
-`Fin 1 ⊕ Fin m`), write `α = A = H₁₁ > 0` and `s = B C⁻¹ Bᵀ ≥ 0`. Then `0 ≤ s < α`, and the gap
-between the relaxed response `(H⁻¹)₁₁ = (∂x₁/∂y₁)_{y₂}` and the constrained response
-`α⁻¹ = (∂x₁/∂y₁)_{x₂}` is exactly
-`(∂x₁/∂y₁)_{y₂} - (∂x₁/∂y₁)_{x₂} = s / (α (α - s)) ≥ 0`.
+/-- **The Le Chatelier–Braun theorem, scalar gap.** Let $m \ge 1$, let
+$U \subseteq \mathbb{R}^{1+m}$ be open, and let $\Phi : \mathbb{R}^{1+m} \to \mathbb{R}$ be $C^2$ on
+$U$ with positive definite Hessian matrix at every point of $U$ (the Hessian matrix has $(i, j)$
+entry $\frac{d}{ds}\big|_{s=0} \frac{d}{dt}\big|_{t=0} \Phi(x + s e_i + t e_j)$). At $x \in U$
+write the Hessian matrix as
+$H = \begin{pmatrix} \alpha & B \\ B^{\mathsf T} & C \end{pmatrix}$ with $\alpha = H_{11}$, $B$ a
+row of length $m$ and $C$ the lower-right $m \times m$ block, and let $s = B C^{-1} B^{\mathsf T}$.
+Then $\alpha > 0$, $0 \le s < \alpha$, and
+
+$$(H^{-1})_{11} - \alpha^{-1} = \frac{s}{\alpha(\alpha - s)} \ge 0 ,$$
+
+the gap between the relaxed response $(\partial x_1 / \partial y_1)_{y_2} = (H^{-1})_{11}$ and the
+constrained response $(\partial x_1 / \partial y_1)_{x_2} = \alpha^{-1}$.
 
 Source: P. A. Samuelson, *An extension of the LeChatelier principle*, Econometrica 28 (1960),
-no. 2, 368, https://doi.org/10.2307/1907727. -/
+no. 2, 368–379, https://doi.org/10.2307/1907727 (not read; unverified). -/
 public theorem_wanted leChatelierBraun_scalar_gap {m : ℕ} (hm : 1 ≤ m)
-    (U : Set (Fin 1 ⊕ Fin m → ℝ)) (hU : IsOpen U) (Φ : (Fin 1 ⊕ Fin m → ℝ) → ℝ)
-    (hΦ : ContDiffOn ℝ 2 Φ U) (hpos : ∀ x ∈ U, (hessianMatrix Φ x).PosDef)
-    (x : Fin 1 ⊕ Fin m → ℝ) (hx : x ∈ U) :
-    let H := hessianMatrix Φ x
+    (U : Set (Fin (1 + m) → ℝ)) (hU : IsOpen U) (Φ : (Fin (1 + m) → ℝ) → ℝ)
+    (hΦ : ContDiffOn ℝ 2 Φ U) (hpos : ∀ x ∈ U, (MetaMathlibExt.hessianMatrix Φ x).PosDef)
+    (x : Fin (1 + m) → ℝ) (hx : x ∈ U) :
+    let H : Matrix (Fin 1 ⊕ Fin m) (Fin 1 ⊕ Fin m) ℝ :=
+      (MetaMathlibExt.hessianMatrix Φ x).reindex finSumFinEquiv.symm finSumFinEquiv.symm
     let α := H (Sum.inl 0) (Sum.inl 0)
     let B := H.toBlocks₁₂
     let C := H.toBlocks₂₂
@@ -95,42 +107,40 @@ public theorem_wanted leChatelierBraun_scalar_gap {m : ℕ} (hm : 1 ≤ m)
     0 < α ∧ 0 ≤ s ∧ s < α ∧ H⁻¹ (Sum.inl 0) (Sum.inl 0) - α⁻¹ = s / (α * (α - s)) ∧
       0 ≤ s / (α * (α - s))
 
-/-- The indices `{1} ∪ ({2, …, n} \ J)` of the variables left free when `x_j` is held fixed for
-`j ∈ J`, for the index type `Fin 1 ⊕ Fin m` (the distinguished variable is `Sum.inl 0`). -/
-def freeIndices {m : ℕ} (J : Finset (Fin m)) : Finset (Fin 1 ⊕ Fin m) :=
-  {Sum.inl 0} ∪ (Finset.univ \ J).map Function.Embedding.inr
+/-- **The Le Chatelier–Samuelson principle (nested constraints).** Let $m \ge 1$, let
+$U \subseteq \mathbb{R}^{1+m}$ be open, and let $\Phi : \mathbb{R}^{1+m} \to \mathbb{R}$ be $C^2$ on
+$U$ with positive definite Hessian matrix $H$ at every point of $U$ (with $(i, j)$ entry
+$\frac{d}{ds}\big|_{s=0} \frac{d}{dt}\big|_{t=0} \Phi(x + s e_i + t e_j)$). Index the coordinates by
+$1$ (the distinguished variable) and $2, \dots, m + 1$. For a set $J \subseteq \{2, \dots, m + 1\}$
+let $F_J = \{1\} \cup (\{2, \dots, m + 1\} \setminus J)$ be the variables left free when $x_j$ is
+held fixed for $j \in J$, and let the response
 
-/-- The response `(∂x₁/∂y₁)_J` of the distinguished extensive variable `x₁` to its conjugate
-intensity `y₁` when `x_j` is held fixed for `j ∈ J` and `y_j` is held fixed for the remaining
-`j ∉ J`. Holding `x_J` fixed restricts the potential to the free variables `{1} ∪ Jᶜ`, whose
-Hessian is the principal submatrix of `H` on those indices; holding the remaining intensities fixed
-gives the relaxed response of that restriction, the `(1, 1)` entry of the inverse of the
-principal submatrix. -/
-noncomputable def nestedResponse {m : ℕ} (H : Matrix (Fin 1 ⊕ Fin m) (Fin 1 ⊕ Fin m) ℝ)
-    (J : Finset (Fin m)) : ℝ :=
-  (H.submatrix (fun i : freeIndices J => (i : Fin 1 ⊕ Fin m))
-      (fun i : freeIndices J => (i : Fin 1 ⊕ Fin m)))⁻¹
-    ⟨Sum.inl 0, Finset.mem_union_left _ (Finset.mem_singleton_self _)⟩
-    ⟨Sum.inl 0, Finset.mem_union_left _ (Finset.mem_singleton_self _)⟩
+$$\Bigl(\frac{\partial x_1}{\partial y_1}\Bigr)_J = \bigl((H_J)^{-1}\bigr)_{11}$$
 
-/-- **The Le Chatelier–Samuelson principle (nested constraints).** In the setting of
-`leChatelierBraun_scalar_gap` (`k = 1`, positive definite Hessian `H` at `x`), for index sets
-`J ⊆ J' ⊆ {2, …, n}` the responses with `x_j` fixed for `j ∈ J` (resp. `J'`) and `y_j` fixed
-otherwise satisfy `(∂x₁/∂y₁)_J ≥ (∂x₁/∂y₁)_{J'} > 0`: every additional constraint lowers the
-response. The extreme cases are the responses of `leChatelierBraun_schur_complement`:
-`J = ∅` gives the relaxed response `(H⁻¹)₁₁` and `J = {2, …, n}` gives the constrained response
-`H₁₁⁻¹`.
+be the $(1, 1)$ entry of the inverse of the matrix $H_J$ that agrees with $H$ on the entries with
+both indices in $F_J$ and with the identity matrix elsewhere. Then at every $x \in U$,
+$(\partial x_1 / \partial y_1)_{\varnothing}$ is the $(1, 1)$ entry of $H^{-1}$,
+$(\partial x_1 / \partial y_1)_{\{2, \dots, m + 1\}} = H_{11}^{-1}$, and for $J \subseteq J'$,
+
+$$\Bigl(\frac{\partial x_1}{\partial y_1}\Bigr)_{J'} \le
+\Bigl(\frac{\partial x_1}{\partial y_1}\Bigr)_J
+\quad\text{and}\quad \Bigl(\frac{\partial x_1}{\partial y_1}\Bigr)_{J'} > 0 .$$
 
 Source: P. A. Samuelson, *An extension of the LeChatelier principle*, Econometrica 28 (1960),
-no. 2, 368, https://doi.org/10.2307/1907727. -/
+no. 2, 368–379, https://doi.org/10.2307/1907727 (not read; unverified). -/
 public theorem_wanted leChatelierSamuelson_nested_constraints {m : ℕ} (hm : 1 ≤ m)
-    (U : Set (Fin 1 ⊕ Fin m → ℝ)) (hU : IsOpen U) (Φ : (Fin 1 ⊕ Fin m → ℝ) → ℝ)
-    (hΦ : ContDiffOn ℝ 2 Φ U) (hpos : ∀ x ∈ U, (hessianMatrix Φ x).PosDef)
-    (x : Fin 1 ⊕ Fin m → ℝ) (hx : x ∈ U) :
-    let H := hessianMatrix Φ x
-    nestedResponse H ∅ = H⁻¹ (Sum.inl 0) (Sum.inl 0) ∧
-    nestedResponse H Finset.univ = (H (Sum.inl 0) (Sum.inl 0))⁻¹ ∧
-    ∀ J J' : Finset (Fin m), J ⊆ J' →
-      nestedResponse H J' ≤ nestedResponse H J ∧ 0 < nestedResponse H J'
+    (U : Set (Fin (1 + m) → ℝ)) (hU : IsOpen U) (Φ : (Fin (1 + m) → ℝ) → ℝ)
+    (hΦ : ContDiffOn ℝ 2 Φ U) (hpos : ∀ x ∈ U, (MetaMathlibExt.hessianMatrix Φ x).PosDef)
+    (x : Fin (1 + m) → ℝ) (hx : x ∈ U) :
+    let H : Matrix (Fin 1 ⊕ Fin m) (Fin 1 ⊕ Fin m) ℝ :=
+      (MetaMathlibExt.hessianMatrix Φ x).reindex finSumFinEquiv.symm finSumFinEquiv.symm
+    let free : Finset (Fin m) → Fin 1 ⊕ Fin m → Bool := fun J =>
+      Sum.elim (fun _ => true) (fun j => !decide (j ∈ J))
+    let HJ : Finset (Fin m) → Matrix (Fin 1 ⊕ Fin m) (Fin 1 ⊕ Fin m) ℝ := fun J =>
+      Matrix.of fun i j => if (free J i && free J j) = true then H i j else if i = j then 1 else 0
+    let resp : Finset (Fin m) → ℝ := fun J => (HJ J)⁻¹ (Sum.inl 0) (Sum.inl 0)
+    resp ∅ = H⁻¹ (Sum.inl 0) (Sum.inl 0) ∧
+    resp Finset.univ = (H (Sum.inl 0) (Sum.inl 0))⁻¹ ∧
+    ∀ J J' : Finset (Fin m), J ⊆ J' → resp J' ≤ resp J ∧ 0 < resp J'
 
 end WantedExt.Chemistry.ThermodynamicsCoagulation

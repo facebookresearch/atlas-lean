@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import WantedExt.StatisticalMechanics.RuellePairPotentialWanted
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 public import Mathlib.Data.EReal.Operations
@@ -18,205 +19,135 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.Topology.Order.Real
 
-/-! # Ruelle's superstability and Kirkwood–Salsburg uniqueness theorem for continuum fluids -/
+/-! # Ruelle's superstability bounds and the Kirkwood–Salsburg equations for continuum gases -/
 
 @[expose] public section
 
 namespace WantedExt.Chemistry.ThermodynamicsCoagulation
 
 open MeasureTheory Set Filter Topology
+open WantedExt.StatisticalMechanics (ruellePairEnergy ruelleCubeOccupancy ruelleDensityPenalty)
 
-/-- The pair energy `U(X) = ∑_{i<j} Φ(xᵢ - xⱼ)` of the finite configuration `X = (x₁, …, x_n)`
-in `ℝ^d` for a pair potential `Φ` with values in `ℝ ∪ {+∞}` (encoded in `EReal`, never `⊥`). -/
-noncomputable def pairEnergy {d n : ℕ} (Φ : EuclideanSpace ℝ (Fin d) → EReal)
-    (x : Fin n → EuclideanSpace ℝ (Fin d)) : EReal :=
-  ∑ i, ∑ j, if i < j then Φ (x i - x j) else 0
+/-- **Lower regular pair potentials.** A pair potential
+$\Phi : \mathbb{R}^d \to \mathbb{R} \cup \{\pm\infty\}$ is lower regular when there is a function
+$\Psi : \mathbb{R} \to \mathbb{R}$, decreasing and nonnegative on $[0, \infty)$, with
+$\sum_{r \in \mathbb{Z}^d} \Psi(|r|) < \infty$, such that
 
-/-- The interaction energy `W(X; Y) = ∑_{x ∈ X, y ∈ Y} Φ(x - y)` between two finite
-configurations. -/
-noncomputable def crossEnergy {d n m : ℕ} (Φ : EuclideanSpace ℝ (Fin d) → EReal)
-    (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin m → EuclideanSpace ℝ (Fin d)) : EReal :=
-  ∑ i, ∑ j, Φ (x i - y j)
+$$W(X; Y) = \sum_{i=1}^n \sum_{j=1}^m \Phi(x_i - y_j) \ \ge\
+  -\sum_{r, s \in \mathbb{Z}^d} \Psi(|r - s|)\, n_r(X)\, n_s(Y)$$
 
-/-- The unit cube `Δ_r = r + [0, 1)^d` of the partition of `ℝ^d` indexed by `r ∈ ℤ^d`. -/
-def unitCell {d : ℕ} (r : Fin d → ℤ) : Set (EuclideanSpace ℝ (Fin d)) :=
-  {x | ∀ k, (r k : ℝ) ≤ x k ∧ x k < r k + 1}
+for all finite configurations $X = (x_1, \dots, x_n)$ and $Y = (y_1, \dots, y_m)$ with
+$x_i \ne y_j$ for all $i, j$, where $n_r(X)$ is the number of indices $i$ with $x_i$ in the unit
+cube $r + [0, 1)^d$ and $|r|$ is the Euclidean norm of $r$.
 
-/-- The number `n_r(X)` of points of the finite configuration `X` in the unit cube `Δ_r`. -/
-noncomputable def cellOccupation {d n : ℕ} (x : Fin n → EuclideanSpace ℝ (Fin d))
-    (r : Fin d → ℤ) : ℕ :=
-  Nat.card {i : Fin n // x i ∈ unitCell r}
-
-/-- The Euclidean norm `|r|` of a lattice vector `r ∈ ℤ^d`. -/
-noncomputable def latticeNorm {d : ℕ} (r : Fin d → ℤ) : ℝ :=
-  Real.sqrt (∑ k, ((r k : ℝ)) ^ 2)
-
-/-- *Stability*: `U(X) ≥ -B n` for every configuration `X` of `n` points. -/
-def IsStablePotential {d : ℕ} (Φ : EuclideanSpace ℝ (Fin d) → EReal) (B : ℝ) : Prop :=
-  ∀ (n : ℕ) (x : Fin n → EuclideanSpace ℝ (Fin d)), (((-(B * n)) : ℝ) : EReal) ≤ pairEnergy Φ x
-
-/-- *Superstability* with constants `A > 0`, `B ≥ 0`:
-`U(X) ≥ ∑_r (A n_r(X)² - B n_r(X))` for every finite configuration `X`. -/
-def IsSuperstablePotential {d : ℕ} (Φ : EuclideanSpace ℝ (Fin d) → EReal) (A B : ℝ) : Prop :=
-  0 < A ∧ 0 ≤ B ∧ ∀ (n : ℕ) (x : Fin n → EuclideanSpace ℝ (Fin d)),
-    ((∑ᶠ r : Fin d → ℤ, (A * (cellOccupation x r : ℝ) ^ 2 - B * cellOccupation x r) : ℝ) :
-      EReal) ≤ pairEnergy Φ x
-
-/-- *Lower regularity*: there is a decreasing `Ψ : [0, ∞) → [0, ∞)` with
-`∑_{r ∈ ℤ^d} Ψ(|r|) < ∞` and `W(X; Y) ≥ -∑_{r, s} Ψ(|r - s|) n_r(X) n_s(Y)` for all finite
-disjoint configurations `X, Y`. -/
-def IsLowerRegularPotential {d : ℕ} (Φ : EuclideanSpace ℝ (Fin d) → EReal) : Prop :=
+Source: D. Ruelle, *Superstable interactions in classical statistical mechanics*, Communications
+in Mathematical Physics 18 (1970), no. 2, 127–159, https://doi.org/10.1007/bf01646091
+(not read; unverified). -/
+def IsLowerRegularPairPotential {d : ℕ} (Φ : EuclideanSpace ℝ (Fin d) → EReal) : Prop :=
   ∃ Ψ : ℝ → ℝ, AntitoneOn Ψ (Ici 0) ∧ (∀ t, 0 ≤ t → 0 ≤ Ψ t) ∧
-    Summable (fun r : Fin d → ℤ => Ψ (latticeNorm r)) ∧
+    Summable (fun r : Fin d → ℤ => Ψ (Real.sqrt (∑ k, ((r k : ℝ)) ^ 2))) ∧
     ∀ (n m : ℕ) (x : Fin n → EuclideanSpace ℝ (Fin d)) (y : Fin m → EuclideanSpace ℝ (Fin d)),
       (∀ i j, x i ≠ y j) →
         ((-(∑ᶠ (r : Fin d → ℤ) (s : Fin d → ℤ),
-            Ψ (latticeNorm (r - s)) * cellOccupation x r * cellOccupation y s) : ℝ) : EReal) ≤
-          crossEnergy Φ x y
+            Ψ (Real.sqrt (∑ k, (((r k - s k : ℤ) : ℝ)) ^ 2)) *
+              ruelleCubeOccupancy x r * ruelleCubeOccupancy y s) : ℝ) : EReal) ≤
+          ∑ i, ∑ j, Φ (x i - y j)
 
-/-- The Boltzmann factor `e^{-β w} ∈ [0, ∞)` of an energy `w ∈ ℝ ∪ {+∞}` (it is `0` for
-`w = +∞`). -/
-noncomputable def boltzmannFactor (β : ℝ) (w : EReal) : ℝ :=
-  (EReal.exp (-((β : EReal) * w))).toReal
+/-- **The Kirkwood–Salsburg equations.** For $\beta \in \mathbb{R}$, a pair potential
+$\Phi : \mathbb{R}^d \to \mathbb{R} \cup \{\pm\infty\}$ and a complex activity $z$, a family
+$\rho = (\rho_n)_{n \ge 0}$ of functions $\rho_n : (\mathbb{R}^d)^n \to \mathbb{C}$ solves the
+Kirkwood–Salsburg equations when $\rho_0 = 1$, each $\rho_n$ is symmetric under permutations of
+its arguments, and for every $k \ge 0$ and almost every $(x_1, \dots, x_{k+1})$
 
-/-- The Mayer function `e^{-βΦ(x)} - 1`. -/
-noncomputable def mayerFunction {d : ℕ} (β : ℝ) (Φ : EuclideanSpace ℝ (Fin d) → EReal)
-    (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
-  boltzmannFactor β (Φ x) - 1
+$$\rho_{k+1}(x_1, \dots, x_{k+1}) = z\, e^{-\beta W(x_1; x_2, \dots, x_{k+1})}
+  \sum_{m \ge 0} \frac{1}{m!} \int_{(\mathbb{R}^d)^m} \prod_{j=1}^m
+  \bigl(e^{-\beta \Phi(x_1 - y_j)} - 1\bigr)\,
+  \rho_{k+m}(x_2, \dots, x_{k+1}, y_1, \dots, y_m)\, dy,$$
 
-/-- *Regularity*: `C(β) = ∫ |e^{-βΦ(x)} - 1| dx < ∞`. -/
-def IsRegularPotential {d : ℕ} (β : ℝ) (Φ : EuclideanSpace ℝ (Fin d) → EReal) : Prop :=
-  Integrable (mayerFunction β Φ)
+where $W(x_1; x_2, \dots, x_{k+1}) = \sum_{j=2}^{k+1} \Phi(x_1 - x_j)$. Here $e^{-\beta w}$ for
+$w \in \mathbb{R} \cup \{\pm\infty\}$ is the exponential of $-\beta w$ in
+$[0, +\infty]$ converted to a real number: it is $0$ when $-\beta w = -\infty$ (for instance
+$w = +\infty$ and $\beta > 0$), and the value $+\infty$ is converted to $0$; an infinite sum
+of a series that does not converge (unconditionally) and an integral
+of a function that is not integrable are taken to be $0$.
 
-/-- `ρ = (ρ_n)_{n ≥ 0}` (with `ρ₀ = 1`) is a family of symmetric functions solving the
-Kirkwood–Salsburg equations at activity `z`: for almost every `(x₁, …, x_n)`, `n ≥ 1`,
-`ρ_n(x₁, …, x_n) = z e^{-β W(x₁; x₂, …, x_n)}
-  ∑_{m ≥ 0} (1/m!) ∫ ∏_{j=1}^m (e^{-βΦ(x₁ - y_j)} - 1) ρ_{n-1+m}(x₂, …, x_n, y₁, …, y_m) dy`.
-For symmetric `ρ` this equation with the first point `x₁` is equivalent to the same equation at
-any chosen point (measurably chosen, e.g. one with `W(xᵢ; X \ xᵢ) ≥ -2B`). -/
+Source: D. Ruelle, *Statistical Mechanics: Rigorous Results*, World Scientific, 1999,
+https://doi.org/10.1142/4090, Ch. 4, Sec. 4.2 (not read; unverified); as cited in S. Jansen,
+*Cluster expansions for Gibbs point processes*, arXiv:1807.10725v2, Sec. 3, Lemma 3.1, crediting
+that chapter. -/
 def SolvesKirkwoodSalsburg {d : ℕ} (β : ℝ) (Φ : EuclideanSpace ℝ (Fin d) → EReal) (z : ℂ)
     (ρ : (n : ℕ) → (Fin n → EuclideanSpace ℝ (Fin d)) → ℂ) : Prop :=
+  let boltz : EReal → ℝ := fun w => (EReal.exp (-((β : EReal) * w))).toReal
   ρ 0 = (fun _ => 1) ∧
   (∀ (n : ℕ) (σ : Equiv.Perm (Fin n)) (x : Fin n → EuclideanSpace ℝ (Fin d)),
     ρ n (x ∘ σ) = ρ n x) ∧
   ∀ k : ℕ, ∀ᵐ x ∂(volume : Measure (Fin (k + 1) → EuclideanSpace ℝ (Fin d))),
-    ρ (k + 1) x = z * (boltzmannFactor β (crossEnergy Φ (fun _ : Fin 1 => x 0) (Fin.tail x)) : ℂ) *
+    ρ (k + 1) x = z * (boltz (∑ j, Φ (x 0 - Fin.tail x j)) : ℂ) *
       ∑' m : ℕ, ((m.factorial : ℂ)⁻¹ * ∫ y : Fin m → EuclideanSpace ℝ (Fin d),
-        (∏ j, (mayerFunction β Φ (x 0 - y j) : ℂ)) * ρ (k + m) (Fin.append (Fin.tail x) y))
+        (∏ j, ((boltz (Φ (x 0 - y j)) - 1 : ℝ) : ℂ)) * ρ (k + m) (Fin.append (Fin.tail x) y))
 
-/-- `ρ` lies in the Banach space `E_ξ`: its norm `sup_n ξ^{-n} ess sup |ρ_n|` is finite. -/
+/-- **The weighted space of correlation sequences.** For $\xi \in \mathbb{R}$, a family
+$\rho = (\rho_n)_{n \ge 0}$ of functions $\rho_n : (\mathbb{R}^d)^n \to \mathbb{C}$ lies in $E_\xi$
+when there is $M$ with $|\rho_n(x)| \le M \xi^n$ for every $n$ and almost every $x$; that is,
+$\sup_n \xi^{-n} \operatorname{ess\,sup} |\rho_n| < \infty$ for $\xi > 0$.
+
+Source: D. Ruelle, *Statistical Mechanics: Rigorous Results*, World Scientific, 1999,
+https://doi.org/10.1142/4090, Ch. 4, Sec. 4.2 (not read; unverified). -/
 def InCorrelationSpace {d : ℕ} (ξ : ℝ)
     (ρ : (n : ℕ) → (Fin n → EuclideanSpace ℝ (Fin d)) → ℂ) : Prop :=
   ∃ M : ℝ, ∀ n : ℕ, ∀ᵐ x ∂(volume : Measure (Fin n → EuclideanSpace ℝ (Fin d))),
     ‖ρ n x‖ ≤ M * ξ ^ n
 
-/-- The centred cube `Λ_L = [-L, L]^d`. -/
-def centeredBox (d : ℕ) (L : ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
-  {x | ∀ k, -L ≤ x k ∧ x k ≤ L}
+/-- **The Kirkwood–Salsburg equations at small activity.** Let $d \in \mathbb{N}$, $\beta > 0$,
+and let $\Phi : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ be an even measurable pair potential
+(it never takes the value $-\infty$) that is stable with constant $B \ge 0$, that is,
+$U(X) = \sum_{i<j} \Phi(x_i - x_j) \ge -B N$ for every configuration $X$ of $N$ points, and
+regular, that is, $x \mapsto e^{-\beta \Phi(x)} - 1$ is integrable on $\mathbb{R}^d$. Let
+$C(\beta) = \int |e^{-\beta \Phi(x)} - 1|\, dx > 0$, $\xi = C(\beta)^{-1}$ and
+$z_0 = (e^{2\beta B + 1} C(\beta))^{-1}$. For a real activity $z$ and $L > 0$ let $\rho_{L,n}$ be
+the grand-canonical $n$-point correlation function of the cube $\Lambda_L = [-L, L]^d$: for
+$x \in \Lambda_L^n$,
 
-/-- The grand-canonical `n`-point correlation function of the cube `Λ_L` at activity `z > 0`:
-for `x ∈ Λ^n`,
-`ρ_{Λ,n}(x) = Ξ_Λ⁻¹ ∑_{m ≥ 0} (z^{n+m}/m!) ∫_{Λ^m} e^{-β U(x, y)} dy` with
-`Ξ_Λ = ∑_{m ≥ 0} (z^m/m!) ∫_{Λ^m} e^{-β U(y)} dy`, and `0` outside `Λ^n`. -/
-noncomputable def finiteVolumeCorrelation {d : ℕ} (β : ℝ) (Φ : EuclideanSpace ℝ (Fin d) → EReal)
-    (z L : ℝ) (n : ℕ) (x : Fin n → EuclideanSpace ℝ (Fin d)) : ℝ :=
-  (Set.pi Set.univ fun _ : Fin n => centeredBox d L).indicator
-    (fun x => (∑' m : ℕ, z ^ (n + m) / m.factorial *
-        ∫ y in Set.pi Set.univ (fun _ : Fin m => centeredBox d L),
-          boltzmannFactor β (pairEnergy Φ (Fin.append x y))) /
-      ∑' m : ℕ, z ^ m / m.factorial *
-        ∫ y in Set.pi Set.univ (fun _ : Fin m => centeredBox d L),
-          boltzmannFactor β (pairEnergy Φ y)) x
+$$\rho_{L,n}(x) = \Xi_L^{-1} \sum_{m \ge 0} \frac{z^{n+m}}{m!} \int_{\Lambda_L^m}
+  e^{-\beta U(x, y)}\, dy,\qquad
+  \Xi_L = \sum_{m \ge 0} \frac{z^m}{m!} \int_{\Lambda_L^m} e^{-\beta U(y)}\, dy,$$
 
-/-- A (possibly infinite) configuration of points in `ℝ^d`. Counts of points in bounded sets use
-`Set.ncard`, which is the number of points for the finite intersections of a locally finite
-configuration (it is `0` for an infinite set, a case excluded by local finiteness). -/
-structure Configuration (d : ℕ) where
-  /-- The set of occupied positions. -/
-  points : Set (EuclideanSpace ℝ (Fin d))
+and $\rho_{L,n}(x) = 0$ outside $\Lambda_L^n$. Then there is a family $\rho^{(z)}$,
+$z \in \mathbb{C}$, such that:
 
-/-- The standard σ-algebra on configurations, generated by the counting maps
-`X ↦ #(X ∩ B)` for bounded Borel sets `B`. -/
-noncomputable instance (d : ℕ) : MeasurableSpace (Configuration d) :=
-  MeasurableSpace.generateFrom {S | ∃ (B : Set (EuclideanSpace ℝ (Fin d))) (k : ℕ),
-    MeasurableSet B ∧ Bornology.IsBounded B ∧ S = {X : Configuration d | (X.points ∩ B).ncard = k}}
+1. for $|z| < z_0$, $\rho^{(z)}$ solves the Kirkwood–Salsburg equations at activity $z$ and lies
+   in $E_\xi$;
+2. for $|z| < z_0$, every solution of the Kirkwood–Salsburg equations at activity $z$ in $E_\xi$
+   agrees with $\rho^{(z)}$ almost everywhere, for each $n$;
+3. for every $n$ and $x$, the map $z \mapsto \rho_n^{(z)}(x)$ is analytic on the disc $|z| < z_0$;
+4. for real $0 < z < z_0$, $\rho_{L,n}(x) \to \rho_n^{(z)}(x)$ as $L \to \infty$, for every $n$ and
+   $x$.
 
-/-- A configuration is locally finite if it has finitely many points in every compact set. -/
-def IsLocallyFiniteConfiguration {d : ℕ} (X : Configuration d) : Prop :=
-  ∀ K : Set (EuclideanSpace ℝ (Fin d)), IsCompact K → (X.points ∩ K).Finite
+The weights $e^{-\beta w}$, infinite sums and integrals follow the conventions of the
+Kirkwood–Salsburg equations above.
 
-/-- The number `n_r(X)` of points of a locally finite configuration in the unit cube `Δ_r`. -/
-noncomputable def configurationCellOccupation {d : ℕ} (X : Configuration d) (r : Fin d → ℤ) : ℕ :=
-  (X.points ∩ unitCell r).ncard
-
-/-- The interaction `W(x; Y) = ∑_{i, y ∈ Y} Φ(xᵢ - y)` of finitely many points `x` with a
-locally finite configuration `Y`, defined as the limit (in `[-∞, +∞]`) of the sums over the points
-of `Y` in the cubes `Λ_L`, `L → ∞`. -/
-noncomputable def interactionWithConfiguration {d n : ℕ} (Φ : EuclideanSpace ℝ (Fin d) → EReal)
-    (x : Fin n → EuclideanSpace ℝ (Fin d)) (Y : Configuration d) : EReal :=
-  limUnder atTop fun L : ℕ =>
-    ∑ᶠ (y : EuclideanSpace ℝ (Fin d)) (_ : y ∈ Y.points ∩ centeredBox d L), ∑ i, Φ (x i - y)
-
-/-- The unnormalized Gibbs specification of the bounded region `Λ` with boundary condition `Y`,
-applied to an observable `F`:
-`∑_{m ≥ 0} (z^m/m!) ∫_{Λ^m} F(x ∪ (Y \ Λ)) e^{-β U(x) - β W(x; Y \ Λ)} dx`.
-Applied to the constant `1` it is the grand partition function `Ξ_Λ(Y)`. -/
-noncomputable def gibbsSpecification {d : ℕ} (β z : ℝ) (Φ : EuclideanSpace ℝ (Fin d) → EReal)
-    (Λ : Set (EuclideanSpace ℝ (Fin d))) (Y : Configuration d) (F : Configuration d → ℝ) : ℝ :=
-  ∑' m : ℕ, z ^ m / m.factorial * ∫ x in Set.pi Set.univ (fun _ : Fin m => Λ),
-    F ⟨Set.range x ∪ (Y.points \ Λ)⟩ *
-      boltzmannFactor β (pairEnergy Φ x + interactionWithConfiguration Φ x ⟨Y.points \ Λ⟩)
-
-/-- `μ` is a *tempered Gibbs measure* (infinite-volume DLR state) for `Φ` at inverse temperature
-`β` and activity `z`: a probability measure on locally finite configurations satisfying the DLR
-equations `∫ F dμ = ∫ Ξ_Λ(Y)⁻¹ (Gibbs specification of Λ, Y applied to F) dμ(Y)` for every bounded
-Borel region `Λ` and bounded measurable observable `F`, and supported on tempered configurations,
-those with `∑_{|r| ≤ L} n_r² = O(L^d)` (the sum is over the lattice box `{-L, …, L}^d`, which
-changes only the constant). -/
-def IsTemperedGibbsMeasure {d : ℕ} (β z : ℝ) (Φ : EuclideanSpace ℝ (Fin d) → EReal)
-    (μ : Measure (Configuration d)) : Prop :=
-  IsProbabilityMeasure μ ∧ (∀ᵐ X ∂μ, IsLocallyFiniteConfiguration X) ∧
-  (∀ Λ : Set (EuclideanSpace ℝ (Fin d)), MeasurableSet Λ → Bornology.IsBounded Λ →
-    ∀ F : Configuration d → ℝ, Measurable F → (∃ M : ℝ, ∀ X, |F X| ≤ M) →
-      ∫ X, F X ∂μ = ∫ Y, gibbsSpecification β z Φ Λ Y F / gibbsSpecification β z Φ Λ Y 1 ∂μ) ∧
-  ∀ᵐ X ∂μ, ∃ C : ℝ, ∀ L : ℕ, 1 ≤ L →
-    ∑ r ∈ Fintype.piFinset (fun _ : Fin d => Finset.Icc (-(L : ℤ)) L),
-      ((configurationCellOccupation X r : ℝ)) ^ 2 ≤ C * (L : ℝ) ^ d
-
-/-- `ρn` is the `n`-point correlation function of the point process `μ`: for every measurable
-`f ≥ 0`, `∫ ∑_{(x₁, …, x_n) distinct points of X} f(x₁, …, x_n) dμ(X) = ∫ f ρn dx`. -/
-def IsCorrelationFunctionOf {d : ℕ} (μ : Measure (Configuration d)) (n : ℕ)
-    (ρn : (Fin n → EuclideanSpace ℝ (Fin d)) → ENNReal) : Prop :=
-  Measurable ρn ∧ ∀ f : (Fin n → EuclideanSpace ℝ (Fin d)) → ENNReal, Measurable f →
-    ∫⁻ X, ∑' e : Fin n ↪ X.points, f (fun i => (e i : EuclideanSpace ℝ (Fin d))) ∂μ =
-      ∫⁻ x, f x * ρn x
-
-/-- **Ruelle's theorem (a): the Kirkwood–Salsburg equations at small activity.** Let `Φ` be an
-even measurable pair potential on `ℝ^d` with values in `ℝ ∪ {+∞}`, stable with constant `B ≥ 0`
-and regular, with `C(β) = ∫ |e^{-βΦ} - 1| dx`, `ξ = C(β)⁻¹` and
-`z₀ = (e^{2βB + 1} C(β))⁻¹`, where `C(β) > 0` (that is, `Φ` is not almost everywhere `0`).
-Then there is a family `ρ^{(z)}` of solutions such that, for complex `|z| < z₀`:
-
-1. `ρ^{(z)}` solves the Kirkwood–Salsburg equations at activity `z` and lies in `E_ξ`;
-2. it is the unique solution in `E_ξ` (up to almost-everywhere equality of each `ρ_n`);
-3. each `ρ_n^{(z)}(x)` is analytic in `z` on the disc `|z| < z₀`;
-4. for real `0 < z < z₀`, the grand-canonical correlation functions of the cubes `Λ_L`, `L → ∞`,
-   converge pointwise to `ρ^{(z)}`.
-
-The proof shows the linear part of the Kirkwood–Salsburg map (at a chosen point) has norm
-`≤ ξ⁻¹ e^{2βB} e^{ξ C(β)} < 1` on `E_ξ`, which gives existence, uniqueness and analyticity.
-
-Sources: D. Ruelle, *Superstable interactions in classical statistical mechanics*,
-Communications in Mathematical Physics 18 (1970), no. 2, 127–159,
-https://doi.org/10.1007/bf01646091; D. Ruelle, *Statistical Mechanics*, World Scientific, 1999,
-https://doi.org/10.1142/4090 (Kirkwood–Salsburg equations and the activity expansion). -/
+Source: D. Ruelle, *Statistical Mechanics: Rigorous Results*, World Scientific, 1999,
+https://doi.org/10.1142/4090, Ch. 4, Sec. 4.2 (not read; unverified); as cited, for nonnegative
+potentials and the fixed-point argument, in S. Jansen, *Cluster expansions for Gibbs point
+processes*, arXiv:1807.10725v2, Sec. 3, Lemmas 3.1 and 3.2, crediting that chapter. -/
 public theorem_wanted ruelle_kirkwoodSalsburg_small_activity {d : ℕ} (β : ℝ) (hβ : 0 < β)
     (Φ : EuclideanSpace ℝ (Fin d) → EReal) (hΦm : Measurable Φ) (hΦe : ∀ x, Φ (-x) = Φ x)
-    (hΦb : ∀ x, Φ x ≠ ⊥) (B : ℝ) (hB : 0 ≤ B) (hstab : IsStablePotential Φ B)
-    (hreg : IsRegularPotential β Φ) (hCβ : 0 < ∫ x, |mayerFunction β Φ x|) :
-    let Cβ := ∫ x, |mayerFunction β Φ x|
+    (hΦb : ∀ x, Φ x ≠ ⊥) (B : ℝ) (hB : 0 ≤ B)
+    (hstab : ∀ (N : ℕ) (x : Fin N → EuclideanSpace ℝ (Fin d)),
+      ((-(B * N) : ℝ) : EReal) ≤ ruellePairEnergy Φ x) :
+    let boltz : EReal → ℝ := fun w => (EReal.exp (-((β : EReal) * w))).toReal
+    let box : ℝ → Set (EuclideanSpace ℝ (Fin d)) := fun L => {x | ∀ k, -L ≤ x k ∧ x k ≤ L}
+    let corr : ℝ → ℝ → (n : ℕ) → (Fin n → EuclideanSpace ℝ (Fin d)) → ℝ := fun z L n =>
+      (Set.pi Set.univ fun _ : Fin n => box L).indicator fun x =>
+        (∑' m : ℕ, z ^ (n + m) / m.factorial *
+          ∫ y in Set.pi Set.univ (fun _ : Fin m => box L),
+            boltz (ruellePairEnergy Φ (Fin.append x y))) /
+        ∑' m : ℕ, z ^ m / m.factorial *
+          ∫ y in Set.pi Set.univ (fun _ : Fin m => box L), boltz (ruellePairEnergy Φ y)
+    let Cβ := ∫ x, |boltz (Φ x) - 1|
     let ξ := Cβ⁻¹
     let z₀ := (Real.exp (2 * β * B + 1) * Cβ)⁻¹
+    Integrable (fun x => boltz (Φ x) - 1) → 0 < Cβ →
     ∃ ρ : ℂ → (n : ℕ) → (Fin n → EuclideanSpace ℝ (Fin d)) → ℂ,
       (∀ z : ℂ, ‖z‖ < z₀ → SolvesKirkwoodSalsburg β Φ z (ρ z) ∧ InCorrelationSpace ξ (ρ z)) ∧
       (∀ z : ℂ, ‖z‖ < z₀ → ∀ ρ' : (n : ℕ) → (Fin n → EuclideanSpace ℝ (Fin d)) → ℂ,
@@ -225,58 +156,50 @@ public theorem_wanted ruelle_kirkwoodSalsburg_small_activity {d : ℕ} (β : ℝ
       (∀ (n : ℕ) (x : Fin n → EuclideanSpace ℝ (Fin d)),
         AnalyticOnNhd ℂ (fun z => ρ z n x) (Metric.ball 0 z₀)) ∧
       ∀ z : ℝ, 0 < z → z < z₀ → ∀ (n : ℕ) (x : Fin n → EuclideanSpace ℝ (Fin d)),
-        Tendsto (fun L : ℝ => (finiteVolumeCorrelation β Φ z L n x : ℂ)) atTop
-          (𝓝 (ρ (z : ℂ) n x))
+        Tendsto (fun L : ℝ => (corr z L n x : ℂ)) atTop (𝓝 (ρ (z : ℂ) n x))
 
-/-- **Ruelle's theorem (b): superstability estimates.** Let `Φ` be an even measurable pair
-potential on `ℝ^d` with values in `ℝ ∪ {+∞}` that is superstable (constants `A > 0`, `B ≥ 0`),
-lower regular and regular, and let `z > 0`. Then there are `ξ₁ > 0`, `γ > 0` and `δ ∈ ℝ` such
-that every tempered Gibbs measure `μ` at activity `z` has correlation functions with
-`ρ_n ≤ ξ₁^n` for every `n`, and Gaussian occupation tails
-`μ {n_r ≥ k} ≤ e^{-γ k² + δ k}` for all `r ∈ ℤ^d` and `k ≥ 0`.
+/-- **Ruelle's superstability bound on correlation functions.** Let $d \in \mathbb{N}$,
+$\beta > 0$ and $z > 0$, and let $\Phi : \mathbb{R}^d \to \mathbb{R} \cup \{+\infty\}$ be an even
+measurable pair potential (it never takes the value $-\infty$) that is lower regular and
+superstable: there are $A > 0$ and $B \ge 0$ with
 
-Sources: D. Ruelle, *Superstable interactions in classical statistical mechanics*,
-Communications in Mathematical Physics 18 (1970), no. 2, 127–159,
-https://doi.org/10.1007/bf01646091; D. Ruelle, *Statistical Mechanics*, World Scientific, 1999,
-https://doi.org/10.1142/4090. -/
-public theorem_wanted ruelle_superstability_estimates {d : ℕ} (β : ℝ) (hβ : 0 < β)
+$$U(X) = \sum_{i<j} \Phi(x_i - x_j) \ \ge\
+  \sum_{r \in \mathbb{Z}^d} \bigl(A\, n_r(X)^2 - B\, n_r(X)\bigr)$$
+
+for every finite configuration $X$, where $n_r(X)$ is the number of points of $X$ in the unit cube
+$r + [0, 1)^d$. Then there is $\xi > 0$ such that the grand-canonical correlation functions of all
+cubes $\Lambda_L = [-L, L]^d$, $L > 0$, at activity $z$ satisfy
+
+$$\rho_{L,n}(x_1, \dots, x_n) \le \xi^n \qquad\text{for all } n \text{ and } x_1, \dots, x_n,$$
+
+where, for $x \in \Lambda_L^n$,
+$\rho_{L,n}(x) = \Xi_L^{-1} \sum_{m \ge 0} \frac{z^{n+m}}{m!}
+\int_{\Lambda_L^m} e^{-\beta U(x, y)}\, dy$ with
+$\Xi_L = \sum_{m \ge 0} \frac{z^m}{m!} \int_{\Lambda_L^m} e^{-\beta U(y)}\, dy$, and
+$\rho_{L,n}(x) = 0$ outside $\Lambda_L^n$. Here $e^{-\beta w}$ for
+$w \in \mathbb{R} \cup \{+\infty\}$ is $0$ for $w = +\infty$; an infinite sum of a series that does
+not converge (unconditionally) and an integral of a function that is not integrable are taken to
+be $0$.
+
+Source: D. Ruelle, *Superstable interactions in classical statistical mechanics*, Communications
+in Mathematical Physics 18 (1970), no. 2, 127–159, https://doi.org/10.1007/bf01646091
+(not read; unverified). -/
+public theorem_wanted ruelle_superstability_bound {d : ℕ} (β : ℝ) (hβ : 0 < β)
     (Φ : EuclideanSpace ℝ (Fin d) → EReal) (hΦm : Measurable Φ) (hΦe : ∀ x, Φ (-x) = Φ x)
-    (hΦb : ∀ x, Φ x ≠ ⊥) (A B : ℝ) (hsup : IsSuperstablePotential Φ A B)
-    (hlr : IsLowerRegularPotential Φ) (hreg : IsRegularPotential β Φ) (z : ℝ) (hz : 0 < z) :
-    ∃ ξ₁ γ δ : ℝ, 0 < ξ₁ ∧ 0 < γ ∧
-      ∀ μ : Measure (Configuration d), IsTemperedGibbsMeasure β z Φ μ →
-        (∀ n : ℕ, ∃ ρn : (Fin n → EuclideanSpace ℝ (Fin d)) → ENNReal,
-          IsCorrelationFunctionOf μ n ρn ∧ ∀ x, ρn x ≤ ENNReal.ofReal (ξ₁ ^ n)) ∧
-        ∀ (r : Fin d → ℤ) (k : ℕ), μ {X | k ≤ configurationCellOccupation X r} ≤
-          ENNReal.ofReal (Real.exp (-γ * (k : ℝ) ^ 2 + δ * k))
-
-/-- **Ruelle's theorem (c): uniqueness of the tempered Gibbs state at small activity.** Under the
-hypotheses of `ruelle_superstability_estimates` (superstable with constants `A, B`, lower regular,
-regular), with `C(β) > 0`, `ξ = C(β)⁻¹` and `z₀ = (e^{2βB + 1} C(β))⁻¹` as in
-`ruelle_kirkwoodSalsburg_small_activity`, there is `z₁ ∈ (0, z₀]` such that for every
-`0 < z < z₁` there is exactly one tempered Gibbs measure at activity `z`, and its correlation
-functions are the solution `ρ^{(z)}` of the Kirkwood–Salsburg equations in `E_ξ`: each of its
-`n`-point correlation functions agrees almost everywhere with `ρ_n` for every solution `ρ` of the
-Kirkwood–Salsburg equations at activity `z` lying in `E_ξ`.
-
-Sources: D. Ruelle, *Superstable interactions in classical statistical mechanics*,
-Communications in Mathematical Physics 18 (1970), no. 2, 127–159,
-https://doi.org/10.1007/bf01646091; D. Ruelle, *Statistical Mechanics*, World Scientific, 1999,
-https://doi.org/10.1142/4090. -/
-public theorem_wanted ruelle_unique_tempered_gibbs_small_activity {d : ℕ} (β : ℝ) (hβ : 0 < β)
-    (Φ : EuclideanSpace ℝ (Fin d) → EReal) (hΦm : Measurable Φ) (hΦe : ∀ x, Φ (-x) = Φ x)
-    (hΦb : ∀ x, Φ x ≠ ⊥) (A B : ℝ) (hsup : IsSuperstablePotential Φ A B)
-    (hlr : IsLowerRegularPotential Φ) (hreg : IsRegularPotential β Φ)
-    (hCβ : 0 < ∫ x, |mayerFunction β Φ x|) :
-    let Cβ := ∫ x, |mayerFunction β Φ x|
-    let ξ := Cβ⁻¹
-    let z₀ := (Real.exp (2 * β * B + 1) * Cβ)⁻¹
-    ∃ z₁ : ℝ, 0 < z₁ ∧ z₁ ≤ z₀ ∧ ∀ z : ℝ, 0 < z → z < z₁ →
-      (∃! μ : Measure (Configuration d), IsTemperedGibbsMeasure β z Φ μ) ∧
-      ∀ μ : Measure (Configuration d), IsTemperedGibbsMeasure β z Φ μ → ∀ n : ℕ,
-        ∃ ρn : (Fin n → EuclideanSpace ℝ (Fin d)) → ENNReal, IsCorrelationFunctionOf μ n ρn ∧
-          ∀ ρ : (n : ℕ) → (Fin n → EuclideanSpace ℝ (Fin d)) → ℂ,
-            SolvesKirkwoodSalsburg β Φ (z : ℂ) ρ → InCorrelationSpace ξ ρ →
-              (fun x => ENNReal.ofReal (ρ n x).re) =ᵐ[volume] ρn
+    (hΦb : ∀ x, Φ x ≠ ⊥) (A B : ℝ) (hA : 0 < A) (hB : 0 ≤ B)
+    (hsup : ∀ (N : ℕ) (x : Fin N → EuclideanSpace ℝ (Fin d)),
+      (ruelleDensityPenalty A B x : EReal) ≤ ruellePairEnergy Φ x)
+    (hlr : IsLowerRegularPairPotential Φ) (z : ℝ) (hz : 0 < z) :
+    let boltz : EReal → ℝ := fun w => (EReal.exp (-((β : EReal) * w))).toReal
+    let box : ℝ → Set (EuclideanSpace ℝ (Fin d)) := fun L => {x | ∀ k, -L ≤ x k ∧ x k ≤ L}
+    let corr : ℝ → (n : ℕ) → (Fin n → EuclideanSpace ℝ (Fin d)) → ℝ := fun L n =>
+      (Set.pi Set.univ fun _ : Fin n => box L).indicator fun x =>
+        (∑' m : ℕ, z ^ (n + m) / m.factorial *
+          ∫ y in Set.pi Set.univ (fun _ : Fin m => box L),
+            boltz (ruellePairEnergy Φ (Fin.append x y))) /
+        ∑' m : ℕ, z ^ m / m.factorial *
+          ∫ y in Set.pi Set.univ (fun _ : Fin m => box L), boltz (ruellePairEnergy Φ y)
+    ∃ ξ : ℝ, 0 < ξ ∧ ∀ L : ℝ, 0 < L → ∀ (n : ℕ) (x : Fin n → EuclideanSpace ℝ (Fin d)),
+      corr L n x ≤ ξ ^ n
 
 end WantedExt.Chemistry.ThermodynamicsCoagulation

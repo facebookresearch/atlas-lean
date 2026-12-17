@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
@@ -20,101 +19,109 @@ public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 namespace WantedExt.Chemistry.ThermodynamicsCoagulation
 
-open MeasureTheory Set Filter Topology Asymptotics
+open MeasureTheory Set Filter Topology
 
-/-- A state of the Becker–Döring system: a sequence `c = (c_r)_{r ≥ 1}` of cluster concentrations
-in the positive cone `X⁺` of the Banach space `X` with norm `‖c‖ = ∑_{r ≥ 1} r |c_r|`. The index
-`0` is unused and fixed to `c₀ = 0`. -/
-def IsBeckerDoringState (c : ℕ → ℝ) : Prop :=
-  c 0 = 0 ∧ (∀ r, 0 ≤ c r) ∧ Summable (fun r : ℕ => (r : ℝ) * |c r|)
+/-- **Global solutions of the Becker–Döring equations.** For aggregation and fragmentation rates
+$a, b : \mathbb{N} \to \mathbb{R}$, a family $c(t) = (c_r(t))_{r \in \mathbb{N}}$,
+$t \in \mathbb{R}$, is a solution on $[0, \infty)$ of
 
-/-- The norm `‖c‖ = ∑_{r ≥ 1} r |c_r|` of the weighted sequence space `X`. -/
-noncomputable def beckerDoringNorm (c : ℕ → ℝ) : ℝ :=
-  ∑' r : ℕ, (r : ℝ) * |c r|
+$$\dot c_1 = -J_1 - \sum_{r \ge 1} J_r,\qquad \dot c_r = J_{r-1} - J_r\ (r \ge 2),\qquad
+J_r = a_r c_1 c_r - b_{r+1} c_{r+1},$$
 
-/-- The density `ρ(c) = ∑_{r ≥ 1} r c_r` (total number of monomers per unit volume). -/
-noncomputable def beckerDoringDensity (c : ℕ → ℝ) : ℝ :=
-  ∑' r : ℕ, (r : ℝ) * c r
+when: for $t \ge 0$, $c_0(t) = 0$ (the index $0$ is unused), every $c_r(t) \ge 0$, and the norm
+$\|c(t)\| = \sum_r r\, |c_r(t)|$ is a convergent series; $\|c(t)\|$ is bounded on
+$[0, \infty)$; each $t \mapsto c_r(t)$ is continuous on $[0, \infty)$; the functions
+$t \mapsto \sum_r a_r c_r(t)$ and $t \mapsto \sum_{r \ge 2} b_r c_r(t)$ are integrable on every
+$[0, T]$; and the equations hold in integrated form for all $t \ge 0$. An infinite sum of a series
+that does not converge (unconditionally) is taken to be $0$.
 
-/-- The net flux `J_r = a_r c₁ c_r - b_{r+1} c_{r+1}` from clusters of size `r` to size `r + 1`. -/
-def beckerDoringFlux (a b : ℕ → ℝ) (c : ℕ → ℝ) (r : ℕ) : ℝ :=
-  a r * c 1 * c r - b (r + 1) * c (r + 1)
-
-/-- `c : [0, ∞) → X⁺` is a global solution of the Becker–Döring equations
-`ċ₁ = -J₁ - ∑_{r ≥ 1} J_r`, `ċ_r = J_{r-1} - J_r` (`r ≥ 2`): each `c(t)` is a state, `‖c(t)‖`
-is bounded on compact time intervals, each `c_r` is continuous, `∑_r a_r c_r ∈ L¹_loc`, and the
-equations hold in integrated form. -/
+Source: E. Hingant and R. Yvinec, *Deterministic and stochastic Becker–Döring equations: past and
+recent mathematical developments*, a chapter in a Springer volume, 2017,
+https://doi.org/10.1007/978-3-319-62627-7_9, read in the version arXiv:1609.00697v1, Sec. 2.1,
+Definition 1, crediting
+J. M. Ball, J. Carr and O. Penrose, *The Becker–Döring cluster equations: basic properties and
+asymptotic behaviour of solutions*, Communications in Mathematical Physics 104 (1986), no. 4,
+657–692, https://doi.org/10.1007/bf01211070 (not read; unverified). Integrability on every
+interval $[0, T]$ and the integrated form are a choice of this definition for the source's
+solutions on $[0, \infty)$. -/
 def IsBeckerDoringSolution (a b : ℕ → ℝ) (c : ℝ → ℕ → ℝ) : Prop :=
-  (∀ t, 0 ≤ t → IsBeckerDoringState (c t)) ∧
-  (∀ T, 0 ≤ T → ∃ M : ℝ, ∀ t ∈ Icc 0 T, beckerDoringNorm (c t) ≤ M) ∧
+  let J : (ℕ → ℝ) → ℕ → ℝ := fun c r => a r * c 1 * c r - b (r + 1) * c (r + 1)
+  (∀ t, 0 ≤ t → c t 0 = 0 ∧ (∀ r, 0 ≤ c t r) ∧ Summable (fun r : ℕ => (r : ℝ) * |c t r|)) ∧
+  (∃ M : ℝ, ∀ t, 0 ≤ t → ∑' r : ℕ, (r : ℝ) * |c t r| ≤ M) ∧
   (∀ r, ContinuousOn (fun t => c t r) (Ici 0)) ∧
   (∀ T, 0 ≤ T → IntegrableOn (fun t => ∑' r, a r * c t r) (Icc 0 T)) ∧
-  (∀ t, 0 ≤ t → c t 1 = c 0 1 - ∫ s in (0 : ℝ)..t,
-    (beckerDoringFlux a b (c s) 1 + ∑' r, beckerDoringFlux a b (c s) (r + 1))) ∧
-  ∀ r, 2 ≤ r → ∀ t, 0 ≤ t → c t r = c 0 r + ∫ s in (0 : ℝ)..t,
-    (beckerDoringFlux a b (c s) (r - 1) - beckerDoringFlux a b (c s) r)
+  (∀ T, 0 ≤ T → IntegrableOn (fun t => ∑' r, b (r + 2) * c t (r + 2)) (Icc 0 T)) ∧
+  (∀ t, 0 ≤ t → c t 1 = c 0 1 - ∫ s in (0 : ℝ)..t, (J (c s) 1 + ∑' r, J (c s) (r + 1))) ∧
+  ∀ r, 2 ≤ r → ∀ t, 0 ≤ t → c t r = c 0 r + ∫ s in (0 : ℝ)..t, (J (c s) (r - 1) - J (c s) r)
 
-/-- The equilibrium weights `Q₁ = 1`, `Q_r = ∏_{j=1}^{r-1} a_j / b_{j+1}`; the equilibria are
-`c_r = Q_r z^r`. -/
-noncomputable def beckerDoringQ (a b : ℕ → ℝ) (r : ℕ) : ℝ :=
-  ∏ j ∈ Finset.Ico 1 r, a j / b (j + 1)
+/-- **Becker–Döring equations: existence, uniqueness and density conservation.** Let the rates
+satisfy $a_r > 0$ for $r \ge 1$, $b_r > 0$ for $r \ge 2$, and $a_r \le K r$ for all $r \ge 1$ and
+some $K > 0$. Let $c(0) = (c_r(0))$ satisfy $c_0(0) = 0$, $c_r(0) \ge 0$ and
+$\sum_r r^2 c_r(0) < \infty$. Then there is exactly one solution $c$ of the Becker–Döring equations
+on $[0, \infty)$ with initial value $c(0)$, and its density is conserved:
+$\sum_r r\, c_r(t) = \sum_r r\, c_r(0)$ for all $t \ge 0$.
 
-/-- **The Ball–Carr–Penrose theorem: existence, density conservation, uniqueness.**
-Let the rates satisfy `a_r > 0`, `b_{r+1} > 0` and (H1) `a_r ≤ K r`, `b_r ≤ K r` for some
-`K > 0`. Then for every initial state `c(0) ∈ X⁺` there is a global solution of the Becker–Döring
-equations with `ρ(c(t)) = ρ(c(0))` for all `t ≥ 0`; if moreover `∑_r r² c_r(0) < ∞`, any two
-global solutions with this initial state coincide.
-
-Source: J. M. Ball, J. Carr and O. Penrose, *The Becker–Döring cluster equations: basic
-properties and asymptotic behaviour of solutions*, Communications in Mathematical Physics 104
-(1986), no. 4, 657–692, https://doi.org/10.1007/bf01211070. -/
+Source: E. Hingant and R. Yvinec, *Deterministic and stochastic Becker–Döring equations: past and
+recent mathematical developments*, a chapter in a Springer volume, 2017,
+https://doi.org/10.1007/978-3-319-62627-7_9, read in the version arXiv:1609.00697v1, Sec. 2.1,
+Theorem 1 (a), crediting
+J. M. Ball, J. Carr and O. Penrose, *The Becker–Döring cluster equations: basic properties and
+asymptotic behaviour of solutions*, Communications in Mathematical Physics 104 (1986), no. 4,
+657–692, https://doi.org/10.1007/bf01211070, Corollary 2.6 and Theorem 3.6
+(not read; unverified). -/
 public theorem_wanted ballCarrPenrose_existence_uniqueness (a b : ℕ → ℝ)
     (ha : ∀ r, 1 ≤ r → 0 < a r) (hb : ∀ r, 2 ≤ r → 0 < b r) (K : ℝ) (hK : 0 < K)
-    (hKa : ∀ r, 1 ≤ r → a r ≤ K * r) (hKb : ∀ r, 2 ≤ r → b r ≤ K * r)
-    (c₀ : ℕ → ℝ) (hc₀ : IsBeckerDoringState c₀) :
-    (∃ c : ℝ → ℕ → ℝ, IsBeckerDoringSolution a b c ∧ c 0 = c₀ ∧
-      ∀ t, 0 ≤ t → beckerDoringDensity (c t) = beckerDoringDensity c₀) ∧
-    (Summable (fun r : ℕ => (r : ℝ) ^ 2 * c₀ r) →
-      ∀ c c' : ℝ → ℕ → ℝ, IsBeckerDoringSolution a b c → IsBeckerDoringSolution a b c' →
-        c 0 = c₀ → c' 0 = c₀ → ∀ t, 0 ≤ t → c t = c' t)
+    (hKa : ∀ r, 1 ≤ r → a r ≤ K * r)
+    (c₀ : ℕ → ℝ) (hc₀0 : c₀ 0 = 0) (hc₀ : ∀ r, 0 ≤ c₀ r)
+    (hc₀2 : Summable (fun r : ℕ => (r : ℝ) ^ 2 * c₀ r)) :
+    ∃ c : ℝ → ℕ → ℝ, IsBeckerDoringSolution a b c ∧ c 0 = c₀ ∧
+      (∀ t, 0 ≤ t → ∑' r : ℕ, (r : ℝ) * c t r = ∑' r : ℕ, (r : ℝ) * c₀ r) ∧
+      ∀ c' : ℝ → ℕ → ℝ, IsBeckerDoringSolution a b c' → c' 0 = c₀ →
+        ∀ t, 0 ≤ t → c' t = c t
 
-/-- **The Ball–Carr–Penrose theorem: asymptotics and condensation.** Assume `a_r > 0`,
-`b_{r+1} > 0` and (H1) `a_r ≤ K r`, `b_r ≤ K r`; (H2) `a_r = O(r / ln r)` and
-`b_r = O(r / ln r)`; (H3) `z_s = lim_{r → ∞} Q_r^{-1/r}` exists in `(0, ∞)`. Put
-`ρ_s = ∑_r r Q_r z_s^r ∈ (0, ∞]`. Let `c` be a density-conserving global solution whose initial
-state has density `ρ = ρ(c(0)) > 0`.
+/-- **Becker–Döring equations: convergence to equilibrium and condensation.** Let the rates
+satisfy $a_r > 0$ for $r \ge 1$, $b_r > 0$ for $r \ge 2$, and $a_r \le K r$, $b_r \le K r$ for all
+$r \ge 1$ and some $K > 0$. Let $Q_r = \prod_{j=1}^{r-1} a_j / b_{j+1}$ (so $Q_1 = 1$), and assume
+$Q_r^{1/r} \to 1/z_s$ as $r \to \infty$ for some $z_s > 0$, and that there is
+$z \in [0, z_s]$ with $a_r z \le b_r$ for all sufficiently large $r$. Put
+$\rho_s = \sum_r r Q_r z_s^r \in (0, \infty]$. Let $c(0)$ satisfy $c_0(0) = 0$, $c_r(0) \ge 0$,
+$\sum_r r^2 c_r(0) < \infty$ and finite free energy, encoded as absolute convergence of
+$\sum_r c_r(0) (\ln(c_r(0) / Q_r) - 1)$ (the logarithm of $0$ is taken to be $0$, so a term
+with $c_r(0) = 0$ is $0$). Let $c$ be a solution of the Becker–Döring equations on $[0, \infty)$
+with initial value $c(0)$ and density $\rho = \sum_r r\, c_r(0)$. Then:
 
-1. If `ρ ≤ ρ_s`, there is a unique `z ∈ (0, z_s]` with `ρ(z) = ∑_r r Q_r z^r = ρ`, and
-   `‖c(t) - c^{(z)}‖ → 0` as `t → ∞`, where `c^{(z)}_r = Q_r z^r` (strong convergence).
-2. If `ρ_s < ρ`, then `c_r(t) → Q_r z_s^r` for every `r ≥ 1` (weak convergence to the critical
-   equilibrium). Since `ρ(c^{(z_s)}) = ρ_s < ρ = ρ(c(t))`, this convergence is not in norm: the
-   excess `ρ - ρ_s` is carried by clusters of size tending to infinity.
+1. if $\rho \le \rho_s$, there is $z \in [0, z_s]$ with $\sum_r r Q_r z^r = \rho$, and
+   $\sum_r r\, |c_r(t) - Q_r z^r| \to 0$ as $t \to \infty$;
+2. if $\rho > \rho_s$, then $c_r(t) \to Q_r z_s^r$ as $t \to \infty$ for every $r \ge 1$.
 
-The value `ρ = ρ_s` belongs to the strongly convergent case; when `ρ_s = ∞` every density is
-subcritical.
+The powers $Q_r^{1/r}$ are real powers and $r$-th powers $z^r$ are natural powers.
 
-Source: J. M. Ball, J. Carr and O. Penrose, *The Becker–Döring cluster equations: basic
+Source: E. Hingant and R. Yvinec, *Deterministic and stochastic Becker–Döring equations: past and
+recent mathematical developments*, a chapter in a Springer volume, 2017,
+https://doi.org/10.1007/978-3-319-62627-7_9, read in the version arXiv:1609.00697v1,
+Sec. 2.2.1, Theorem 3, crediting
+M. Slemrod, *Trend to equilibrium in the Becker–Döring cluster equations*, Nonlinearity 2 (1989),
+no. 3, 429–443, https://doi.org/10.1088/0951-7715/2/3/004, Theorem 5.11 (not read; unverified),
+which refines J. M. Ball, J. Carr and O. Penrose, *The Becker–Döring cluster equations: basic
 properties and asymptotic behaviour of solutions*, Communications in Mathematical Physics 104
-(1986), no. 4, 657–692, https://doi.org/10.1007/bf01211070. -/
-public theorem_wanted ballCarrPenrose_asymptotics (a b : ℕ → ℝ)
+(1986), no. 4, 657–692, https://doi.org/10.1007/bf01211070 (not read; unverified). The cited
+sources do not state the second-moment hypothesis or the encoding of finite free energy by
+absolute convergence; they are part of the statement to prove. -/
+public theorem_wanted beckerDoring_condensation_dichotomy (a b : ℕ → ℝ)
     (ha : ∀ r, 1 ≤ r → 0 < a r) (hb : ∀ r, 2 ≤ r → 0 < b r) (K : ℝ) (hK : 0 < K)
-    (hKa : ∀ r, 1 ≤ r → a r ≤ K * r) (hKb : ∀ r, 2 ≤ r → b r ≤ K * r)
-    (hH2a : (fun r : ℕ => a r) =O[atTop] (fun r : ℕ => (r : ℝ) / Real.log r))
-    (hH2b : (fun r : ℕ => b r) =O[atTop] (fun r : ℕ => (r : ℝ) / Real.log r))
-    (zs : ℝ) (hzs : 0 < zs)
-    (hH3 : Tendsto (fun r : ℕ => beckerDoringQ a b r ^ (-(1 : ℝ) / r)) atTop (𝓝 zs))
-    (c : ℝ → ℕ → ℝ) (hc : IsBeckerDoringSolution a b c)
-    (hcons : ∀ t, 0 ≤ t → beckerDoringDensity (c t) = beckerDoringDensity (c 0))
-    (hρ : 0 < beckerDoringDensity (c 0)) :
-    let ρ := beckerDoringDensity (c 0)
-    let ρs : ENNReal := ∑' r : ℕ, ENNReal.ofReal ((r : ℝ) * beckerDoringQ a b r * zs ^ r)
-    (ENNReal.ofReal ρ ≤ ρs →
-      ∃ z : ℝ, 0 < z ∧ z ≤ zs ∧ HasSum (fun r : ℕ => (r : ℝ) * beckerDoringQ a b r * z ^ r) ρ ∧
-        (∀ z' : ℝ, 0 < z' → z' ≤ zs →
-          HasSum (fun r : ℕ => (r : ℝ) * beckerDoringQ a b r * z' ^ r) ρ → z' = z) ∧
-        Tendsto (fun t => beckerDoringNorm (fun r => c t r - beckerDoringQ a b r * z ^ r))
-          atTop (𝓝 0)) ∧
-    (ρs < ENNReal.ofReal ρ →
-      ∀ r, 1 ≤ r → Tendsto (fun t => c t r) atTop (𝓝 (beckerDoringQ a b r * zs ^ r)))
+    (hKa : ∀ r, 1 ≤ r → a r ≤ K * r) (hKb : ∀ r, 1 ≤ r → b r ≤ K * r) (zs : ℝ) (hzs : 0 < zs) :
+    let Q : ℕ → ℝ := fun r => ∏ j ∈ Finset.Ico 1 r, a j / b (j + 1)
+    Tendsto (fun r : ℕ => Q r ^ ((1 : ℝ) / r)) atTop (𝓝 zs⁻¹) →
+    (∃ z ∈ Icc 0 zs, ∀ᶠ r in atTop, a r * z ≤ b r) →
+    ∀ c : ℝ → ℕ → ℝ, IsBeckerDoringSolution a b c →
+      Summable (fun r : ℕ => (r : ℝ) ^ 2 * c 0 r) →
+      Summable (fun r : ℕ => c 0 r * (Real.log (c 0 r / Q r) - 1)) →
+      let ρ := ∑' r : ℕ, (r : ℝ) * c 0 r
+      let ρs : ENNReal := ∑' r : ℕ, ENNReal.ofReal ((r : ℝ) * Q r * zs ^ r)
+      (ENNReal.ofReal ρ ≤ ρs →
+        ∃ z ∈ Icc 0 zs, HasSum (fun r : ℕ => (r : ℝ) * Q r * z ^ r) ρ ∧
+          Tendsto (fun t => ∑' r : ℕ, (r : ℝ) * |c t r - Q r * z ^ r|) atTop (𝓝 0)) ∧
+      (ρs < ENNReal.ofReal ρ →
+        ∀ r, 1 ≤ r → Tendsto (fun t => c t r) atTop (𝓝 (Q r * zs ^ r)))
 
 end WantedExt.Chemistry.ThermodynamicsCoagulation
