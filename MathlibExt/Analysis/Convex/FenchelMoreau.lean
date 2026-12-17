@@ -500,10 +500,6 @@ private lemma outside_forall_coe_le (f : E → EReal)
     · rw [hy, EReal.sub_top]
       exact bot_le
     · exact scale_term_le f hf_not_bot L₀ M₀ v γ hγ t ht0 hL₀dom y hy
-  have hterm : ((((Lt x₀ : ℝ))) : EReal) - fenchelConj f Lt
-      ≤ fenchelBiconj f x₀ := by
-    unfold fenchelBiconj
-    exact le_iSup (fun L => ((((L x₀ : ℝ))) : EReal) - fenchelConj f L) Lt
   have hsub : ((((Lt x₀ : ℝ))) : EReal)
         - (((((t * v : ℝ))) : EReal) + ((γ : ℝ) : EReal))
       ≤ ((((Lt x₀ : ℝ))) : EReal) - fenchelConj f Lt :=
@@ -522,7 +518,8 @@ private lemma outside_forall_coe_le (f : E → EReal)
     _ = ((((Lt x₀ : ℝ))) : EReal)
           - (((((t * v : ℝ))) : EReal) + ((γ : ℝ) : EReal)) := hval.symm
     _ ≤ ((((Lt x₀ : ℝ))) : EReal) - fenchelConj f Lt := hsub
-    _ ≤ fenchelBiconj f x₀ := hterm
+    _ ≤ fenchelBiconj f x₀ :=
+      le_iSup (fun L : E →L[ℝ] ℝ => (L x₀ : EReal) - fenchelConj f L) Lt
 
 omit [T2Space E] in
 /-- Finite values are below the biconjugate, by real density. -/
@@ -537,39 +534,9 @@ private lemma finite_le (f : E → EReal)
     intro a ha
     obtain ⟨L', hL'⟩ := finite_case f hf_convex hf_lsc hf_not_top hf_not_bot
       x₀ μ₀ hμ₀ a ha
-    calc (a : EReal)
-        ≤ ((((L' x₀ : ℝ))) : EReal) - fenchelConj f L' := hL'
-      _ ≤ fenchelBiconj f x₀ := by
-          unfold fenchelBiconj
-          exact le_iSup (fun L => ((((L x₀ : ℝ))) : EReal) - fenchelConj f L) L'
-  rw [hμ₀]
-  by_contra hcon
-  have hlt : fenchelBiconj f x₀ < (μ₀ : EReal) := lt_of_not_ge hcon
-  by_cases hbot : fenchelBiconj f x₀ = ⊥
-  · have h2 := h (μ₀ - 1) (by
-      rw [hμ₀]
-      exact EReal.coe_lt_coe_iff.mpr (by linarith))
-    rw [hbot] at h2
-    exact EReal.coe_ne_bot _ (le_bot_iff.mp h2)
-  · have hne_top : fenchelBiconj f x₀ ≠ ⊤ := fun heq => by
-      rw [heq] at hlt
-      exact absurd hlt not_top_lt
-    obtain ⟨σ, hσ⟩ : ∃ σ : ℝ, ((σ : ℝ) : EReal) = fenchelBiconj f x₀ :=
-      ⟨_, EReal.coe_toReal hne_top hbot⟩
-    have hσμ : σ < μ₀ := by
-      have h := hlt
-      rw [← hσ] at h
-      exact EReal.coe_lt_coe_iff.mp h
-    set a : ℝ := (σ + μ₀) / 2 with hadef
-    have hσa : σ < a := by rw [hadef]; linarith [hσμ]
-    have haμ : a < μ₀ := by rw [hadef]; linarith [hσμ]
-    have h2 := h a (by
-      rw [hμ₀]
-      exact EReal.coe_lt_coe_iff.mpr haμ)
-    rw [← hσ] at h2
-    have h3 : ((σ : ℝ) : EReal) < (a : EReal) :=
-      EReal.coe_lt_coe_iff.mpr hσa
-    exact lt_irrefl _ (lt_of_le_of_lt h2 h3)
+    apply le_iSup_of_le L'
+    exact hL'
+  exact EReal.ge_of_forall_gt_iff_ge.mp h
 
 omit [T2Space E] [IsTopologicalAddGroup E] [ContinuousSMul ℝ E]
   [LocallyConvexSpace ℝ E] in
@@ -578,19 +545,7 @@ private lemma le_of_forall_coe_le (f : E → EReal) (x₀ : E)
     (h : ∀ a : ℝ, ((a : ℝ) : EReal) ≤ fenchelBiconj f x₀)
     (hfx : f x₀ = ⊤) : f x₀ ≤ fenchelBiconj f x₀ := by
   rw [hfx]
-  by_contra hcon
-  have hlt : fenchelBiconj f x₀ < ⊤ := lt_of_not_ge hcon
-  have hne : fenchelBiconj f x₀ ≠ ⊤ := ne_of_lt hlt
-  rcases eq_or_ne (fenchelBiconj f x₀) ⊥ with hb | hb
-  · have h1 := h 0
-    rw [hb] at h1
-    exact EReal.coe_ne_bot 0 (le_antisymm h1 bot_le)
-  · obtain ⟨σ, hσ⟩ : ∃ σ : ℝ, ((σ : ℝ) : EReal) = fenchelBiconj f x₀ :=
-      ⟨_, EReal.coe_toReal hne hb⟩
-    have h2 := h (σ + 1)
-    rw [← hσ] at h2
-    have hle := EReal.coe_le_coe_iff.mp h2
-    linarith
+  exact EReal.ge_of_forall_gt_iff_ge.mp fun a _ => h a
 
 omit [T2Space E] in
 /-- Hard direction at a point: `f x₀ ≤ f** x₀` by the three cases. -/
@@ -606,12 +561,8 @@ private lemma le_fenchelBiconj (f : E → EReal)
         intro a
         obtain ⟨L', hL'⟩ := closure_case f hf_convex hf_lsc hf_not_top
           hf_not_bot x₀ hfx hx₀ a
-        calc ((a : ℝ) : EReal)
-            ≤ ((((L' x₀ : ℝ))) : EReal) - fenchelConj f L' := hL'
-          _ ≤ fenchelBiconj f x₀ := by
-              unfold fenchelBiconj
-              exact le_iSup
-                (fun L => ((((L x₀ : ℝ))) : EReal) - fenchelConj f L) L'
+        apply le_iSup_of_le L'
+        exact hL'
       exact le_of_forall_coe_le f x₀ h hfx
     · exact le_of_forall_coe_le f x₀
         (outside_forall_coe_le f hf_convex hf_lsc hf_not_top hf_not_bot x₀ hx₀)

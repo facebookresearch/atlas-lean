@@ -99,14 +99,8 @@ theorem crossing_minimum_cut_corners [Fintype V] (w : V → V → ℝ) (hsym : �
   have eB := cut B
   have eC := cut C
   have eD := cut D
-  rw [qA, between_union_right _ _ _ (Finset.disjoint_union_left.mpr ⟨dBD, dCD⟩),
-    between_union_right _ _ _ dBC] at eA
-  rw [qB, between_union_right _ _ _ (Finset.disjoint_union_left.mpr ⟨dAD, dCD⟩),
-    between_union_right _ _ _ dAC] at eB
-  rw [qC, between_union_right _ _ _ (Finset.disjoint_union_left.mpr ⟨dAD, dBD⟩),
-    between_union_right _ _ _ dAB] at eC
-  rw [qD, between_union_right _ _ _ (Finset.disjoint_union_left.mpr ⟨dAC, dBC⟩),
-    between_union_right _ _ _ dAB] at eD
+  simp only [qA, qB, qC, qD, between_union_right, disjoint_union_left,
+    dAB, dAC, dAD, dBC, dBD, dCD, and_self] at eA eB eC eD
   simp only [between_comm hsym B A, between_comm hsym C A, between_comm hsym C B,
     between_comm hsym D A, between_comm hsym D B, between_comm hsym D C] at splitT eB eC eD ⊢
   have zeroAD : between w A D = 0 := by linarith only [splitS, splitT, eB, eC, lowerB, lowerC, ad]

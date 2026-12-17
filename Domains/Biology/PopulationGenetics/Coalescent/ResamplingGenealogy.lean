@@ -220,9 +220,6 @@ theorem genealogy_zero {n : ℕ} (A : ℕ → Fin N → Fin N) : genealogy n A 0
 theorem offspring_le (f : Fin N → Fin N) (i : Fin N) : CanningsModel.offspring f i ≤ N := by
   simpa [CanningsModel.offspring] using card_filter_le (univ : Finset (Fin N)) fun c => f c = i
 
-theorem pairMergerProb_nonneg (f : Fin N → Fin N) : 0 ≤ pairMergerProb f :=
-  div_nonneg (CanningsModel.pairCount_nonneg f) (Nat.cast_nonneg _)
-
 theorem pairMergerProb_le_one (f : Fin N → Fin N) : pairMergerProb f ≤ 1 := by
   have hsum : ∑ i, (CanningsModel.offspring f i).descFactorial 2 ≤ N.descFactorial 2 := by
     calc ∑ i, (CanningsModel.offspring f i).descFactorial 2
@@ -286,18 +283,16 @@ theorem multipleMergerBound_le_pairMergerProb (f : Fin N → Fin N) :
 theorem one_le_timeChange (A : ℕ → Fin N → Fin N) (t : ℝ) : 1 ≤ timeChange A t :=
   le_hittingAfter (n := 1) A
 
-theorem timeChange_le_iff (A : ℕ → Fin N → Fin N) (t : ℝ) (s : ℕ) :
-    timeChange A t ≤ s ↔ ∃ j ∈ Set.Icc 1 s, t ≤ ∑ r ∈ range j, pairMergerProb (A r) :=
-  hittingAfter_le_iff
-
 theorem timeChange_eq_top_iff (A : ℕ → Fin N → Fin N) (t : ℝ) :
     timeChange A t = ⊤ ↔ ∀ j, 1 ≤ j → ∑ r ∈ range j, pairMergerProb (A r) < t :=
   hittingAfter_eq_top_iff.trans (forall₂_congr fun _ _ => Set.notMem_Ici)
 
 theorem timeChange_of_nonpos (A : ℕ → Fin N → Fin N) {t : ℝ} (ht : t ≤ 0) :
     timeChange A t = 1 :=
-  le_antisymm (hittingAfter_le_of_mem le_rfl
-      (by simpa using ht.trans (pairMergerProb_nonneg (A 0))))
+  le_antisymm (hittingAfter_le_of_mem le_rfl (by
+      have hnn : 0 ≤ pairMergerProb (A 0) :=
+        div_nonneg (CanningsModel.pairCount_nonneg (A 0)) (Nat.cast_nonneg _)
+      simpa using ht.trans hnn))
     (one_le_timeChange A t)
 
 theorem timeChange_mono (A : ℕ → Fin N → Fin N) : Monotone (timeChange A) :=

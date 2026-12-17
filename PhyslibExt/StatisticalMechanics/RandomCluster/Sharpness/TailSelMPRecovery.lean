@@ -153,15 +153,12 @@ lemma tsc_detAtC_transport {n : ℕ} (σ : Fin n → E) (f : ConfigSpace E → �
   have hwX : ∀ e ∈ prefixSet σ j, w e = X e := fun e he => by rw [hw e he, ← hagj e he]
   rw [hdet w hwX, ← hfXX']
 
-lemma tsc_stopValC_determinesC {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ)
-    (X : ConfigSpace E) : detAtC (σ : Fin n → E) f X (stopValC σ f X) :=
-  Nat.find_spec (⟨n, detAtC_card σ f X⟩ : ∃ t, detAtC (σ : Fin n → E) f X t)
-
 lemma tsc_stopValC_stable {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ)
     (X X' : ConfigSpace E) (k : ℕ)
     (hagree : ∀ e ∈ prefixSet (σ : Fin n → E) k, X e = X' e)
     (hk : stopValC σ f X = k) : stopValC σ f X' = k := by
-  have hdetXk : detAtC (σ : Fin n → E) f X k := hk ▸ tsc_stopValC_determinesC σ f X
+  have hdetXk : detAtC (σ : Fin n → E) f X k :=
+    hk ▸ Nat.find_spec (⟨n, detAtC_card σ f X⟩ : ∃ t, detAtC (σ : Fin n → E) f X t)
   have hagree' : ∀ e ∈ prefixSet (σ : Fin n → E) k, X' e = X e := fun e he => (hagree e he).symm
   have hdetX'k : detAtC (σ : Fin n → E) f X' k :=
     tsc_detAtC_transport (σ : Fin n → E) f X X' k hagree k (le_refl k) hdetXk
@@ -170,7 +167,8 @@ lemma tsc_stopValC_stable {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → �
   rw [not_le] at hlt
   set j := stopValC σ f X' with hj
   have hjlt : j < k := hlt
-  have hdetX'j : detAtC (σ : Fin n → E) f X' j := tsc_stopValC_determinesC σ f X'
+  have hdetX'j : detAtC (σ : Fin n → E) f X' j :=
+    Nat.find_spec (⟨n, detAtC_card σ f X'⟩ : ∃ t, detAtC (σ : Fin n → E) f X' t)
   have hdetXj : detAtC (σ : Fin n → E) f X j :=
     tsc_detAtC_transport (σ : Fin n → E) f X' X k hagree' j (le_of_lt hjlt) hdetX'j
   have : k ≤ j := hk ▸ Nat.find_le hdetXj
