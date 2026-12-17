@@ -143,7 +143,7 @@ private theorem eval_one_eq_eval_two (n : ℕ) :
       (restrictedSmoothCapacityDist (n + 1) 2).eval 0 :=
   congrArg (fun p : ℤ[X] => p.eval 0) (dist_one n)
 
--- `raise_mem_iff`, `dry_two`, `hcap_raise` and `reduce_two` adapt the proof of
+-- `raise_mem_iff`, `hcap_raise` and `reduce_two` adapt the proof of
 -- `restrictedSmoothCapacityDist_eval_zero` in
 -- `MathlibExt.Combinatorics.Enumerative.RestrictedSmoothCapacityZero` to last letter `2`.
 private theorem raise_mem_iff {m : ℕ} {w : Fin (m + 1) → ℕ} (hp : ∀ j, 1 ≤ w j) :
@@ -178,41 +178,6 @@ private theorem raise_mem_iff {m : ℕ} {w : Fin (m + 1) → ℕ} (hp : ∀ j, 1
       omega
 
 /-- A return to 1 would hold water between the forced second letter 2 and the final letter 2. -/
-private theorem dry_two {m : ℕ} {w : Fin (m + 2) → ℕ}
-    (hw : w ∈ restrictedSmoothWords (m + 2)) (he : w (Fin.last (m + 1)) = 2)
-    (hd : wordCapacity w = 0) (j : Fin (m + 1)) : 2 ≤ w j.succ := by
-  obtain ⟨hpos, hfirst, hstep⟩ := (mem_restrictedSmoothWords_iff _).mp hw
-  have hzero := hfirst 0 rfl
-  let one : Fin (m + 2) := (0 : Fin (m + 1)).succ
-  have htwo : w one = 2 := by
-    have := hstep 0 one rfl
-    have := hpos one
-    omega
-  by_contra! h
-  have hwj : w j.succ = 1 := by have := hpos j.succ; omega
-  have hj : one < j.succ := by
-    apply Fin.succ_lt_succ_iff.mpr
-    apply lt_of_le_of_ne (Fin.zero_le j)
-    intro e
-    have hh : w one = w j.succ := congrArg (fun k : Fin (m + 1) => w k.succ) e
-    omega
-  have hj' : j.succ < Fin.last (m + 1) := by
-    apply lt_of_le_of_ne (Fin.le_last j.succ)
-    intro e
-    have := congrArg w e
-    omega
-  have leftBound : w one ≤ (univ.filter (· < j.succ)).sup w :=
-    le_sup (mem_filter.mpr ⟨mem_univ _, hj⟩)
-  have rightBound : w (Fin.last (m + 1)) ≤ (univ.filter (j.succ < ·)).sup w :=
-    le_sup (mem_filter.mpr ⟨mem_univ _, hj'⟩)
-  rw [wordCapacity] at hd
-  have hterm := sum_eq_zero_iff.mp hd _ (mem_univ j.succ)
-  change min ((univ.filter (· < j.succ)).sup w) ((univ.filter (j.succ < ·)).sup w) - w j.succ = 0
-    at hterm
-  have hmin : 2 ≤ min ((univ.filter (· < j.succ)).sup w) ((univ.filter (j.succ < ·)).sup w) :=
-    le_min (by omega) (by omega)
-  omega
-
 private theorem reduce_two (m : ℕ) :
     (restrictedSmoothCapacityDist (m + 2) 2).eval 0 =
       (smoothCapacityDist (m + 1) 1).eval 0 := by
@@ -289,7 +254,7 @@ private theorem reduce_two (m : ℕ) :
     obtain ⟨hu', hd⟩ := mem_filter.mp hu
     obtain ⟨hmem, j, hj, hend⟩ := mem_filter.mp hu'
     have hlast : j = Fin.last (m + 1) := Fin.ext (by simp; omega)
-    have ht := dry_two hmem (by rw [← hlast, hend]) hd
+    have ht := RestrictedSmoothCapacityZero.dry_tail_ge_two hmem (by rw [← hlast, hend]) hd
     refine ⟨fun k => by have := ht k; omega, ?_⟩
     have h0 := ((mem_restrictedSmoothWords_iff _).mp hmem).2.1 0 rfl
     refine funext (Fin.cases (by simpa [Fin.cons_zero] using h0.symm) (fun k => ?_))
