@@ -1,0 +1,13 @@
+# Conservative extensions and uniform interpolants in Q¹S5 and Q¹K
+
+Conservative extensions, strong conservative extensions and uniform interpolants in the one-variable first-order modal logics $\mathsf{Q^1S5}$ and $\mathsf{Q^1K}$ with constant domains: the decision problems for them, model conservative extensions, and formulas without uniform interpolants.
+
+- [Conservative extensions and uniform interpolants in Q¹S5 and Q¹K are undecidable](conservative-extensions-and-uniform-interpolants-are-undecidable.md)
+- [Model conservative extensions in Q¹S5 and Q¹K](model-conservative-extension.md)
+- [A model conservative extension is a strong conservative extension](model-conservative-extensions-are-strong.md)
+- [A Q¹S5 formula with no uniform interpolant in the signature of a, p₁ and p₂](q1s5-formula-without-uniform-interpolant.md)
+- [A Q¹K formula with no uniform interpolant in the signature of a, p₁ and p₂](q1k-formula-without-uniform-interpolant.md)
+
+## Sources
+
+Agi Kurucz, Frank Wolter and Michael Zakharyaschev, "Deciding the existence of interpolants and definitions in first-order modal logic", *Logical Methods in Computer Science* 21(4):6, 2025, doi:10.46298/lmcs-21(4:6)2025; read as [arXiv:2303.04598v4](https://arxiv.org/abs/2303.04598v4), the version the journal published, which carries its header and page numbers 6:1–6:51: Sections 2, 3, 5 and 7.
