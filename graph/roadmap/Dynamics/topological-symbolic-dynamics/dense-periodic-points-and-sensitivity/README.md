@@ -8,3 +8,5 @@ The pages here define sensitive dependence, open-set transitivity and Devaney ch
 - [A periodic orbit uniformly far from each point](a-periodic-orbit-uniformly-far-from-each-point.md)
 - [Transitivity and dense periodic points imply sensitive dependence](sensitivity-from-transitivity-and-dense-periodic-points.md)
 - [Conjugate dilations with different sensitivity](sensitivity-of-conjugate-dilations.md)
+- [Iterate formula for a positive dilation](positive-dilation-iterate-formula.md)
+- [Iterates of an expanding dilation tend to infinity](expanding-dilation-iterates-diverge.md)
