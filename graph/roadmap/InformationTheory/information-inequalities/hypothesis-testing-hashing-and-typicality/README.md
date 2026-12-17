@@ -7,3 +7,4 @@ Bounds that control error and collision probabilities: the classical Helstrom id
 - [The AEP estimate (Chebyshev form)](the-aep-estimate-chebyshev-form/README.md)
 - [Bhattacharyya pairwise error bound](pairwise-error-le.md)
 - [Classical Helstrom identity](helstrom-max-sum.md)
+- [Attained error exponents for a Gaussian sample-mean threshold test](gaussian-threshold-error-exponents.md)

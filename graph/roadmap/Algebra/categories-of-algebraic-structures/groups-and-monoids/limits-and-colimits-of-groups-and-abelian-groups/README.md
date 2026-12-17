@@ -1,4 +1,4 @@
-# Finite Stage Subgroups
+# Limits and colimits of groups and abelian groups
 
 ## Filtered Colimits
 

@@ -6,3 +6,4 @@
 - [Guessing a secret after finite leakage](guessing-after-finite-leakage.md)
 - [Error of the maximum a posteriori estimator from conditional entropy](map-estimator-error-from-conditional-entropy.md)
 - [Alicki-Fannes-Winter continuity of conditional entropy (classical case)](continuity-of-conditional-entropy.md)
+- [Fixed Marginal Guessing](fixed-marginal-guessing/README.md)

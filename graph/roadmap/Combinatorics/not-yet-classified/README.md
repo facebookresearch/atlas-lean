@@ -307,7 +307,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Hankel Sparse Recovery](hankel-sparse-recovery/README.md)
 - [Hermitian Curve Irreducible](hermitian-curve-irreducible/README.md)
 - [Inertia Bounds](inertia-bounds/README.md)
-- [Irreducible Alphabet Count](irreducible-alphabet-count/README.md)
 - [Iterated Hamming Products](iterated-hamming-products/README.md)
 - [Johnson List Margin](johnson-list-margin/README.md)
 - [Level Set Mixing Converse](level-set-mixing-converse/README.md)
