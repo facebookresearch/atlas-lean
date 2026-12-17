@@ -18,8 +18,12 @@ A *potential premouse* is a structure $\mathcal J^{\vec E}_\alpha = (J^{\vec E}_
 
 ## Depends on
 
+
 - [Extenders and their ultrapowers](extender-over-a-transitive-model.md)
 - [Mostowski collapse of an extensional set](../../axiomatic-set-theory/transitive-models-and-absoluteness/mostowski-collapse.md)
+- [Language for premouse codes](premouse-code-language.md)
+- [The top-extender coding predicate](top-extender-coding-predicate.md)
+- [The Sigma-zero code of an active type III potential premouse](type-iii-premouse-code.md)
 
 ## Proof depends on
 
@@ -27,9 +31,10 @@ None.
 
 ## Expansion
 
-- Missing definitions (the source defers them to Mitchell–Steel, *Fine Structure and Iteration Trees*, Lecture Notes in Logic 3, Springer, 1994, §2): the rΣ_n hierarchy, and ρ_n, p_n, C_n, n-universality, n-solidity and n-soundness for 1 < n < ω, needed to make ‘ω-solid’, ‘ω-sound’ and ρ_ω fully precise. The cases n = 0 and n = 1 are stated on this page.
-- Missing definitions: the Σ₀ code C₀(M) of an active type III potential premouse, and the amenable coding of the top extender (source Definitions 2.10–2.11 and Lemma 2.9), stated only in outline here.
-- Missing definitions shared with the extender page: rudimentary functions, used for the J-hierarchy and acceptability.
+- Give the precise $r\Sigma_n$ hierarchy and the recursive definitions of $\rho_n$, $p_n$, $C_n$, $n$-universality, $n$-solidity, and $n$-soundness for $1<n<\omega$, including the prerequisite of $(n-1)$-solidity. These are needed for $\omega$-solidity, $\omega$-soundness, and the eventual projectum and core. Steel defers the higher-level definitions to Mitchell–Steel, Fine Structure and Iteration Trees, §2.
+- Define the passive and active type I/II clauses of the $\Sigma_0$ code $C_0(\mathcal M)$ (Steel, Definition 2.11(1)–(2), p. 15), the criteria for types I and II (Definition 2.7, p. 12), and the parameters $\mu^{\mathcal M}$, $\nu^{\mathcal M}$, and $\gamma^{\mathcal M}$ (p. 15, before Definition 2.10). For type II, include the type-Z fallback in choosing the longest non-type-Z proper initial segment carrying strictly less information than the top extender, and specify how $\gamma^{\mathcal M}$ records its location either on the original sequence or in the ultrapower from Definition 2.4(3)(b).
+- Record the two assertions of Steel's Lemma 2.9 used to justify the amenable top-extender coding: membership of bounded extender fragments in the active level, and cofinality of the least stages containing the fragments cut off at the support.
+- Define the rudimentary functions used in the relative Jensen hierarchy and hence in acceptability, a prerequisite shared with the extender definition.
 
 ## Sources
 
