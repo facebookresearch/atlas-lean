@@ -24,6 +24,13 @@ section
 
 namespace MetaMathlibExt
 
+/-- If `q` is a prime with `q = 2 * p + 1` and `a ≠ 0` in `ZMod q`, then `a ^ p = 1` or
+`a ^ p = -1`; this is `FiniteField.pow_dichotomy` specialised to `ZMod q`. -/
+private theorem pow_half_eq_one_or_neg_one (q p : ℕ) [Fact (Nat.Prime q)]
+    (hqq : q = 2 * p + 1) {a : ZMod q} (ha : a ≠ 0) : a ^ p = 1 ∨ a ^ p = -1 := by
+  have h := FiniteField.pow_dichotomy (by rw [ZMod.ringChar_zmod_n]; omega) ha
+  rwa [ZMod.card, show q / 2 = p by omega] at h
+
 private theorem powResidue (q p : ℕ) (hq : Nat.Prime q) (hqq : q = 2 * p + 1)
     (hp0 : 0 < p) (a : ℕ) :
     (a : ZMod q) ^ p = 0 ∨ (a : ZMod q) ^ p = 1 ∨ (a : ZMod q) ^ p = -1 := by
@@ -32,17 +39,7 @@ private theorem powResidue (q p : ℕ) (hq : Nat.Prime q) (hqq : q = 2 * p + 1)
   · left
     rw [ha]
     exact zero_pow (by omega : p ≠ 0)
-  · have hflt : (a : ZMod q) ^ (q - 1) = 1 :=
-      ZMod.pow_card_sub_one_eq_one ha
-    have hq1 : q - 1 = 2 * p := by omega
-    rw [hq1] at hflt
-    have hsq : ((a : ZMod q) ^ p) ^ 2 = 1 := by
-      rw [← pow_mul]
-      have he : p * 2 = 2 * p := by ring
-      rw [he]
-      exact hflt
-    rw [sq_eq_one_iff] at hsq
-    exact Or.inr hsq
+  · exact Or.inr (pow_half_eq_one_or_neg_one q p hqq ha)
 
 private theorem sgCore (q : ℕ) (A B C : ZMod q)
     (hA : A = 0 ∨ A ^ 2 = 1) (hB : B = 0 ∨ B ^ 2 = 1)
@@ -183,20 +180,10 @@ private theorem coprime_add_cofactor (x y M z p : ℕ) (hp : Odd p)
   have heven : Even (p - 1) := by
     obtain ⟨t, ht⟩ := hp
     exact ⟨t, by omega⟩
-  have hterm : ∀ i ∈ Finset.range p,
-      (x : ZMod k) ^ i * (-(y : ZMod k)) ^ (p - 1 - i)
-        = (y : ZMod k) ^ (p - 1) := by
-    intro i hi
-    have hip : i + (p - 1 - i) = p - 1 := by
-      have hmem := Finset.mem_range.mp hi
-      omega
-    rw [hX, ← pow_add, hip]
-    exact heven.neg_pow _
   have hsum : ∑ i ∈ Finset.range p,
       (x : ZMod k) ^ i * (-(y : ZMod k)) ^ (p - 1 - i)
       = (p : ZMod k) * (y : ZMod k) ^ (p - 1) := by
-    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range,
-      nsmul_eq_mul]
+    rw [hX, geom_sum₂_self, heven.neg_pow]
   have hzero : (p : ZMod k) * (y : ZMod k) ^ (p - 1) = 0 := by
     rw [← hsum, ← hMcast]
     exact hM0
@@ -243,19 +230,10 @@ private theorem coprime_sub_cofactor (z y L x p : ℕ) (hyz_le : y ≤ z)
     have h2 := congrArg (fun z : ℤ => (z : ZMod k)) hLform
     push_cast at h2
     exact h2
-  have hterm : ∀ i ∈ Finset.range p,
-      (z : ZMod k) ^ i * (y : ZMod k) ^ (p - 1 - i)
-        = (y : ZMod k) ^ (p - 1) := by
-    intro i hi
-    have hip : i + (p - 1 - i) = p - 1 := by
-      have hmem := Finset.mem_range.mp hi
-      omega
-    rw [hZY, ← pow_add, hip]
   have hsum : ∑ i ∈ Finset.range p,
       (z : ZMod k) ^ i * (y : ZMod k) ^ (p - 1 - i)
       = (p : ZMod k) * (y : ZMod k) ^ (p - 1) := by
-    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range,
-      nsmul_eq_mul]
+    rw [hZY, geom_sum₂_self]
   have hzero : (p : ZMod k) * (y : ZMod k) ^ (p - 1) = 0 := by
     rw [← hsum, ← hLcast]
     exact hL0
@@ -333,6 +311,29 @@ private theorem subCofactorForm (z y x L p : ℕ) (hyz : y ≤ z)
   rw [hcastprod, hZY, hXeq]
   exact ((mul_comm _ _).trans hform).symm
 
+/-- For `p ≥ 2` with `2 * p + 1` prime, `p` is not a `p`-th power of a natural number modulo
+`2 * p + 1`: there is no `w : ℕ` with `w ^ p = p` in `ZMod (2 * p + 1)`. -/
+private theorem pow_ne_exponent_mod_two_mul_add_one (p : ℕ) (hp2 : 2 ≤ p)
+    (hq : Nat.Prime (2 * p + 1)) (w : ℕ)
+    (hw : (w : ZMod (2 * p + 1)) ^ p = (p : ZMod (2 * p + 1))) : False := by
+  rcases powResidue (2 * p + 1) p hq rfl (by omega) w with h0 | h1 | hm1
+  · rw [hw] at h0
+    have hdvd : (2 * p + 1) ∣ p := (ZMod.natCast_eq_zero_iff _ _).mp h0
+    have hle : 2 * p + 1 ≤ p := Nat.le_of_dvd (by omega) hdvd
+    omega
+  · rw [hw] at h1
+    have hcastp : ((p - 1 : ℕ) : ZMod (2 * p + 1)) = 0 := by
+      rw [Nat.cast_sub (by omega : 1 ≤ p), h1, Nat.cast_one, sub_self]
+    have hdvd : (2 * p + 1) ∣ p - 1 := (ZMod.natCast_eq_zero_iff _ _).mp hcastp
+    have hle : 2 * p + 1 ≤ p - 1 := Nat.le_of_dvd (by omega) hdvd
+    omega
+  · rw [hw] at hm1
+    have hcastp : ((p + 1 : ℕ) : ZMod (2 * p + 1)) = 0 := by
+      rw [Nat.cast_add, Nat.cast_one, hm1, neg_add_cancel]
+    have hdvd : (2 * p + 1) ∣ p + 1 := (ZMod.natCast_eq_zero_iff _ _).mp hcastp
+    have hle : 2 * p + 1 ≤ p + 1 := Nat.le_of_dvd (by positivity) hdvd
+    omega
+
 private theorem case_q_dvd_x (p x y z : ℕ)
     (hp_odd : Odd p) (hpprime : Nat.Prime p) (hqprime : Nat.Prime (2 * p + 1))
     (hx0 : 0 < x) (hy0 : 0 < y) (_hz0 : 0 < z)
@@ -350,9 +351,7 @@ private theorem case_q_dvd_x (p x y z : ℕ)
       norm_num at hodd
     omega
   have hpne : p ≠ 0 := by omega
-  have hp0 : 0 < p := by omega
   have hq7 : 7 ≤ 2 * p + 1 := by omega
-  have hq1 : (2 * p + 1) - 1 = 2 * p := by omega
   have heven : Even (p - 1) := by
     obtain ⟨t, ht⟩ := hp_odd
     exact ⟨t, by omega⟩
@@ -458,12 +457,8 @@ private theorem case_q_dvd_x (p x y z : ℕ)
   have hY2 : (y : ZMod (2 * p + 1)) ^ 2 = 1 := by
     have hsne : (s : ZMod (2 * p + 1)) ≠ 0 :=
       fun h0 => hqs_n ((ZMod.natCast_eq_zero_iff _ _).mp h0)
-    have hflt : (s : ZMod (2 * p + 1)) ^ ((2 * p + 1) - 1) = 1 :=
-      ZMod.pow_card_sub_one_eq_one hsne
-    rw [hq1] at hflt
-    have hsq : ((s : ZMod (2 * p + 1)) ^ p) ^ 2 = 1 := by
-      rw [← pow_mul, show p * 2 = 2 * p by ring]
-      exact hflt
+    have hsq : ((s : ZMod (2 * p + 1)) ^ p) ^ 2 = 1 :=
+      sq_eq_one_iff.mpr (pow_half_eq_one_or_neg_one (2 * p + 1) p rfl hsne)
     rwa [hsx] at hsq
   have hYpm : (y : ZMod (2 * p + 1)) = 1 ∨ (y : ZMod (2 * p + 1)) = -1 :=
     sq_eq_one_iff.mp hY2
@@ -474,12 +469,8 @@ private theorem case_q_dvd_x (p x y z : ℕ)
   have hZ2 : (z : ZMod (2 * p + 1)) ^ 2 = 1 := by
     have hune : (u : ZMod (2 * p + 1)) ≠ 0 :=
       fun h0 => hqu_n ((ZMod.natCast_eq_zero_iff _ _).mp h0)
-    have hflt : (u : ZMod (2 * p + 1)) ^ ((2 * p + 1) - 1) = 1 :=
-      ZMod.pow_card_sub_one_eq_one hune
-    rw [hq1] at hflt
-    have hsq : ((u : ZMod (2 * p + 1)) ^ p) ^ 2 = 1 := by
-      rw [← pow_mul, show p * 2 = 2 * p by ring]
-      exact hflt
+    have hsq : ((u : ZMod (2 * p + 1)) ^ p) ^ 2 = 1 :=
+      sq_eq_one_iff.mpr (pow_half_eq_one_or_neg_one (2 * p + 1) p rfl hune)
     rwa [huz] at hsq
   have hZpm : (z : ZMod (2 * p + 1)) = 1 ∨ (z : ZMod (2 * p + 1)) = -1 :=
     sq_eq_one_iff.mp hZ2
@@ -503,12 +494,8 @@ private theorem case_q_dvd_x (p x y z : ℕ)
       exact sub_eq_zero.mp htt.symm
     · have htne : (t : ZMod (2 * p + 1)) ≠ 0 :=
         fun h0 => hqt ((ZMod.natCast_eq_zero_iff _ _).mp h0)
-      have hflt : (t : ZMod (2 * p + 1)) ^ ((2 * p + 1) - 1) = 1 :=
-        ZMod.pow_card_sub_one_eq_one htne
-      rw [hq1] at hflt
-      have htsq : ((t : ZMod (2 * p + 1)) ^ p) ^ 2 = 1 := by
-        rw [← pow_mul, show p * 2 = 2 * p by ring]
-        exact hflt
+      have htsq : ((t : ZMod (2 * p + 1)) ^ p) ^ 2 = 1 :=
+        sq_eq_one_iff.mpr (pow_half_eq_one_or_neg_one (2 * p + 1) p rfl htne)
       rw [htt] at htsq
       have hexpand : ((z : ZMod (2 * p + 1)) - (y : ZMod (2 * p + 1))) ^ 2
           = 2 - 2 * (z : ZMod (2 * p + 1)) * (y : ZMod (2 * p + 1)) := by
@@ -539,17 +526,7 @@ private theorem case_q_dvd_x (p x y z : ℕ)
     exact h2
   have hKval : ((x ^ p / (z - y) : ℕ) : ZMod (2 * p + 1))
       = ((p : ℕ) : ZMod (2 * p + 1)) := by
-    rw [hKq]
-    have hterm : ∀ i ∈ Finset.range p,
-        (z : ZMod (2 * p + 1)) ^ i * (y : ZMod (2 * p + 1)) ^ (p - 1 - i)
-          = (y : ZMod (2 * p + 1)) ^ (p - 1) := by
-      intro i hi
-      have hip : i + (p - 1 - i) = p - 1 := by
-        have hmem := Finset.mem_range.mp hi
-        omega
-      rw [hZYeq, ← pow_add, hip]
-    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range,
-      nsmul_eq_mul]
+    rw [hKq, hZYeq, geom_sum₂_self]
     have hYp1 : (y : ZMod (2 * p + 1)) ^ (p - 1) = 1 := by
       rcases hYpm with h1 | h1
       · rw [h1, one_pow]
@@ -561,47 +538,7 @@ private theorem case_q_dvd_x (p x y z : ℕ)
     have h2 := congrArg (fun n : ℕ => (n : ZMod (2 * p + 1))) hl
     rw [Nat.cast_pow] at h2
     exact h2.symm
-  have hql : ¬ (2 * p + 1) ∣ l := by
-    intro hql
-    have hm10 : ((l : ℕ) : ZMod (2 * p + 1)) ^ p = 0 := by
-      have hl0 := (ZMod.natCast_eq_zero_iff _ _).mpr hql
-      rw [hl0]
-      exact zero_pow hpne
-    have hK0 : ((x ^ p / (z - y) : ℕ) : ZMod (2 * p + 1)) = 0 := by
-      rw [← hlp]
-      exact hm10
-    rw [hKval] at hK0
-    have hpdvd : (2 * p + 1) ∣ p := (ZMod.natCast_eq_zero_iff _ _).mp hK0
-    have hle : 2 * p + 1 ≤ p := Nat.le_of_dvd hp0 hpdvd
-    omega
-  have hfin : ((p : ℕ) : ZMod (2 * p + 1)) = 1
-      ∨ ((p : ℕ) : ZMod (2 * p + 1)) = -1 := by
-    have hlres := powResidue (2 * p + 1) p hqprime rfl hp0 l
-    rcases hlres with h0 | h1 | hm1
-    · exfalso
-      have hl0 : ((l : ℕ) : ZMod (2 * p + 1)) = 0 :=
-        (pow_eq_zero_iff hpne).mp h0
-      exact hql ((ZMod.natCast_eq_zero_iff _ _).mp hl0)
-    · left
-      rw [← hKval, ← hlp]
-      exact h1
-    · right
-      rw [← hKval, ← hlp]
-      exact hm1
-  rcases hfin with h1 | hm1
-  · have hcastp : ((p - 1 : ℕ) : ZMod (2 * p + 1)) = 0 := by
-      rw [Nat.cast_sub (by omega : 1 ≤ p), h1, Nat.cast_one, sub_self]
-    have hdvd : (2 * p + 1) ∣ p - 1 := (ZMod.natCast_eq_zero_iff _ _).mp hcastp
-    have hle : 2 * p + 1 ≤ p - 1 := Nat.le_of_dvd (by omega) hdvd
-    omega
-  · have hcastp : ((p + 1 : ℕ) : ZMod (2 * p + 1)) = 0 := by
-      have e : ((p + 1 : ℕ) : ZMod (2 * p + 1))
-          = ((p : ℕ) : ZMod (2 * p + 1)) + 1 := by
-        rw [Nat.cast_add, Nat.cast_one]
-      rw [e, hm1, neg_add_cancel]
-    have hdvd : (2 * p + 1) ∣ p + 1 := (ZMod.natCast_eq_zero_iff _ _).mp hcastp
-    have hle : 2 * p + 1 ≤ p + 1 := Nat.le_of_dvd (by positivity) hdvd
-    omega
+  exact pow_ne_exponent_mod_two_mul_add_one p hpprime.two_le hqprime l (hlp.trans hKval)
 
 private theorem case_q_dvd_z (p x y z : ℕ)
     (hp_odd : Odd p) (hpprime : Nat.Prime p) (hqprime : Nat.Prime (2 * p + 1))
@@ -620,9 +557,7 @@ private theorem case_q_dvd_z (p x y z : ℕ)
       norm_num at hodd
     omega
   have hpne : p ≠ 0 := by omega
-  have hp0 : 0 < p := by omega
   have hq7 : 7 ≤ 2 * p + 1 := by omega
-  have hq1 : (2 * p + 1) - 1 = 2 * p := by omega
   have heven : Even (p - 1) := by
     obtain ⟨t, ht⟩ := hp_odd
     exact ⟨t, by omega⟩
@@ -726,12 +661,8 @@ private theorem case_q_dvd_z (p x y z : ℕ)
   have hX2 : (x : ZMod (2 * p + 1)) ^ 2 = 1 := by
     have hune : (u : ZMod (2 * p + 1)) ≠ 0 :=
       fun h0 => hqu_n ((ZMod.natCast_eq_zero_iff _ _).mp h0)
-    have hflt : (u : ZMod (2 * p + 1)) ^ ((2 * p + 1) - 1) = 1 :=
-      ZMod.pow_card_sub_one_eq_one hune
-    rw [hq1] at hflt
-    have hsq : ((u : ZMod (2 * p + 1)) ^ p) ^ 2 = 1 := by
-      rw [← pow_mul, show p * 2 = 2 * p by ring]
-      exact hflt
+    have hsq : ((u : ZMod (2 * p + 1)) ^ p) ^ 2 = 1 :=
+      sq_eq_one_iff.mpr (pow_half_eq_one_or_neg_one (2 * p + 1) p rfl hune)
     have e : ((u : ZMod (2 * p + 1)) ^ p) ^ 2
         = (x : ZMod (2 * p + 1)) ^ 2 := by
       rw [huX]
@@ -752,12 +683,8 @@ private theorem case_q_dvd_z (p x y z : ℕ)
   have hY2 : (y : ZMod (2 * p + 1)) ^ 2 = 1 := by
     have htne : (t : ZMod (2 * p + 1)) ≠ 0 :=
       fun h0 => hqt_n ((ZMod.natCast_eq_zero_iff _ _).mp h0)
-    have hflt : (t : ZMod (2 * p + 1)) ^ ((2 * p + 1) - 1) = 1 :=
-      ZMod.pow_card_sub_one_eq_one htne
-    rw [hq1] at hflt
-    have hsq : ((t : ZMod (2 * p + 1)) ^ p) ^ 2 = 1 := by
-      rw [← pow_mul, show p * 2 = 2 * p by ring]
-      exact hflt
+    have hsq : ((t : ZMod (2 * p + 1)) ^ p) ^ 2 = 1 :=
+      sq_eq_one_iff.mpr (pow_half_eq_one_or_neg_one (2 * p + 1) p rfl htne)
     have e : ((t : ZMod (2 * p + 1)) ^ p) ^ 2
         = (y : ZMod (2 * p + 1)) ^ 2 := by
       rw [htY]
@@ -784,19 +711,7 @@ private theorem case_q_dvd_z (p x y z : ℕ)
     exact h2
   have hMval : ((z ^ p / (x + y) : ℕ) : ZMod (2 * p + 1))
       = ((p : ℕ) : ZMod (2 * p + 1)) := by
-    rw [hM1q]
-    have hterm : ∀ i ∈ Finset.range p,
-        (x : ZMod (2 * p + 1)) ^ i * (-(y : ZMod (2 * p + 1))) ^ (p - 1 - i)
-          = (x : ZMod (2 * p + 1)) ^ (p - 1) := by
-      intro i hi
-      have hip : i + (p - 1 - i) = p - 1 := by
-        have hmem := Finset.mem_range.mp hi
-        omega
-      have hneg : (-(y : ZMod (2 * p + 1))) = (x : ZMod (2 * p + 1)) := by
-        rw [hYX, neg_neg]
-      rw [hneg, ← pow_add, hip]
-    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range,
-      nsmul_eq_mul]
+    rw [hM1q, hYX, neg_neg, geom_sum₂_self]
     have hXp1 : (x : ZMod (2 * p + 1)) ^ (p - 1) = 1 := by
       rcases hXpm with h1 | h1
       · rw [h1, one_pow]
@@ -807,50 +722,7 @@ private theorem case_q_dvd_z (p x y z : ℕ)
       = ((m1 : ℕ) : ZMod (2 * p + 1)) ^ p := by
     have h2 := congrArg (fun n : ℕ => (n : ZMod (2 * p + 1))) hm1
     rwa [Nat.cast_pow] at h2
-  have hpne0 : ((p : ℕ) : ZMod (2 * p + 1)) ≠ 0 := by
-    intro h0
-    have hdvd := (ZMod.natCast_eq_zero_iff _ _).mp h0
-    have hle := Nat.le_of_dvd hp0 hdvd
-    omega
-  have hqm1 : ¬ (2 * p + 1) ∣ m1 := by
-    intro hqm
-    have hm10 : ((m1 : ℕ) : ZMod (2 * p + 1)) ^ p = 0 := by
-      have hm10' := (ZMod.natCast_eq_zero_iff _ _).mpr hqm
-      rw [hm10']
-      exact zero_pow hpne
-    have hM0 : ((z ^ p / (x + y) : ℕ) : ZMod (2 * p + 1)) = 0 := by
-      rw [hcastm]
-      exact hm10
-    rw [hMval] at hM0
-    exact hpne0 hM0
-  have hfin : ((p : ℕ) : ZMod (2 * p + 1)) = 1
-      ∨ ((p : ℕ) : ZMod (2 * p + 1)) = -1 := by
-    have hmres := powResidue (2 * p + 1) p hqprime rfl hp0 m1
-    rcases hmres with h0 | h1 | hm1'
-    · exfalso
-      have hm10 : ((m1 : ℕ) : ZMod (2 * p + 1)) = 0 :=
-        (pow_eq_zero_iff hpne).mp h0
-      exact hqm1 ((ZMod.natCast_eq_zero_iff _ _).mp hm10)
-    · left
-      rw [← hMval, hcastm]
-      exact h1
-    · right
-      rw [← hMval, hcastm]
-      exact hm1'
-  rcases hfin with h1 | hm1'
-  · have hcastp : ((p - 1 : ℕ) : ZMod (2 * p + 1)) = 0 := by
-      rw [Nat.cast_sub (by omega : 1 ≤ p), h1, Nat.cast_one, sub_self]
-    have hdvd : (2 * p + 1) ∣ p - 1 := (ZMod.natCast_eq_zero_iff _ _).mp hcastp
-    have hle : 2 * p + 1 ≤ p - 1 := Nat.le_of_dvd (by omega) hdvd
-    omega
-  · have hcastp : ((p + 1 : ℕ) : ZMod (2 * p + 1)) = 0 := by
-      have e : ((p + 1 : ℕ) : ZMod (2 * p + 1))
-          = ((p : ℕ) : ZMod (2 * p + 1)) + 1 := by
-        rw [Nat.cast_add, Nat.cast_one]
-      rw [e, hm1', neg_add_cancel]
-    have hdvd : (2 * p + 1) ∣ p + 1 := (ZMod.natCast_eq_zero_iff _ _).mp hcastp
-    have hle : 2 * p + 1 ≤ p + 1 := Nat.le_of_dvd (by positivity) hdvd
-    omega
+  exact pow_ne_exponent_mod_two_mul_add_one p hpprime.two_le hqprime m1 (hcastm.symm.trans hMval)
 
 /-- **Sophie Germain's theorem.** Let $p$ be an odd prime such that $2p + 1$ is also prime. If
 $x$, $y$, $z$ are pairwise coprime positive integers with $x^p + y^p = z^p$, then $p$ divides
