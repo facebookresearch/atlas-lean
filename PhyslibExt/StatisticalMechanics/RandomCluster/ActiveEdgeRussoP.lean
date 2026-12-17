@@ -58,7 +58,6 @@ open Finset
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
-set_option linter.unusedDecidableInType false
 
 namespace StatMech.FK
 
@@ -71,9 +70,11 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 noncomputable def activePScore (p : ℝ) (ω : ConfigSpace G.edgeSet) : ℝ :=
   ∑ e : G.edgeSet, (OSSS.Lindeberg.coord e ω - p)
 
+omit [DecidableEq V] in
 lemma centeredScore_extendActive (p : ℝ) (ω : ConfigSpace G.edgeSet) :
     (∑ e ∈ G.edgeFinset, (coordR e (extendActive G ω) - p)) =
       activePScore G p ω := by
+  classical
   unfold activePScore
   rw [Finset.sum_subtype G.edgeFinset]
   · apply Finset.sum_congr rfl

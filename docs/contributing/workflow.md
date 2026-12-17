@@ -39,6 +39,10 @@ pull request enters there: the usual path, not every case.
 | Get it approved | [How PRs merge](../infra/merging.md#how-prs-merge) |
 | Land it | [Merge tasks](../infra/merging.md#merge-tasks), [atlas-merge-task](../../.agents/skills/atlas-merge-task/SKILL.md) |
 
+A task that [`claims-public.json.gz`](picking-work.md#claim-the-work-you-start)
+lists is taken even without a pull request. Every change still goes through an
+ordinary GitHub pull request.
+
 ## Who owns the next step
 
 The [stage table](../infra/work-in-progress.md#stages), side stages included,

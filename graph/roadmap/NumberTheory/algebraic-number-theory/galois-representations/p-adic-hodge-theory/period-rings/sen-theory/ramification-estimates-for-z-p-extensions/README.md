@@ -15,6 +15,7 @@ The different in a tower through the upper numbering, Sen's filtration theorem, 
 - [Sen's filtration theorem](sen-s-filtration-theorem.md)
 - [Tate's trace theorem for a totally ramified Z_p-extension](tate-s-trace-theorem-for-a-totally-ramified-z-p-extension.md)
 - [Differents of a finite Galois extension along a tower that is a Z_p-extension above a finite layer](differents-along-a-z-p-tower.md)
+- [Proof of the bound for differents along a Z_p-tower](differents-along-a-z-p-tower-proof/README.md), the steps of the previous page
 - [Almost étale condition for a totally ramified Z_p-extension](almost-etale-condition-for-a-totally-ramified-z-p-extension.md)
 - [Different of the layers of a totally ramified Z_p-extension](different-of-the-layers-of-a-totally-ramified-z-p-extension.md)
 - [Tate's trace estimate for a totally ramified Z_p-extension](tate-s-trace-estimate-for-a-totally-ramified-z-p-extension.md)
