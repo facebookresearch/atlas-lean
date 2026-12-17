@@ -19,7 +19,7 @@ Let $U$ be open in $\mathbb C$, let $\gamma$ be a curve in $U$, and fix a functi
 
 - Prove that the intersection of two open discs in $\mathbb C$, if nonempty, is connected (used without proof in Ash and Novinger, 2004, §4.9, proof of Theorem 4.9.7, p. 42).
 - Prove that if $(f,D)$ and $(h,G)$ are direct analytic continuations of each other, $(h,G)$ and $(g,E)$ are direct analytic continuations of each other, and $G\cap D\cap E$ is nonempty, then $(f,D)$ and $(g,E)$ are direct analytic continuations of each other (stated without proof in Ash and Novinger, 2004, §4.9, proof of Theorem 4.9.7, p. 42).
-- Prove that if $(f_1,D_1),\dots,(f_n,D_n)$ along the partition $(t_i)$ and $(g_1,E_1),\dots,(g_m,E_m)$ along the partition $(s_j)$ are continuations of the same element along $\gamma$ with $(g_1,E_1)=(f_1,D_1)$, then $(f_i,D_i)$ and $(g_j,E_j)$ are direct analytic continuations of each other whenever $[t_{i-1},t_i]\cap[s_{j-1},s_j]$ is nonempty (Ash and Novinger, 2004, §4.9, proof of Theorem 4.9.7, pp. 41–42).
+- Prove that for the partitions $(t_i)$ and $(s_j)$ of two continuations of the same element along $\gamma$, if $i\ge2$, $t_{i-1}\ge s_{j-1}$ and $[t_{i-1},t_i]\cap[s_{j-1},s_j]$ is nonempty, then $\gamma(t_{i-1})\in D_{i-1}\cap D_i\cap E_j$ and $[t_{i-2},t_{i-1}]\cap[s_{j-1},s_j]$ is nonempty (Ash and Novinger, 2004, §4.9, proof of Theorem 4.9.7, p. 42).
 
 ## Sources
 
