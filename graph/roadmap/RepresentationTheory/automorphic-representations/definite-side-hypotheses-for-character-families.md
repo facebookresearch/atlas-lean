@@ -17,7 +17,7 @@ Its proof derives the existence of this system from the
 [theta integral identities and local matching for unitary dual pairs](theta-integral-identities-for-unitary-dual-pairs.md),
 the [covolume bound for the families of characters](../../AlgebraicGeometry/arakelov-geometry/covolume-bound-for-character-families.md),
 the [partial local Langlands correspondence for GLₙ](../reductive-groups-over-local-fields/partial-local-langlands-correspondence-for-gl-n.md),
-the [Galois representations attached to polarized cuspidal representations](../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-attached-to-polarized-cuspidal-representations.md)
+the [Galois representations attached to polarized cuspidal representations](../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-and-automorphic-forms/galois-representations-attached-to-polarized-cuspidal-representations.md)
 and published results in representation theory, automorphic forms and number theory, listed below.
 The data and the conditions are specific to this proof and are defined through many auxiliary
 notions; they are held in this node because each needs those notions stated and checked first.
@@ -52,7 +52,7 @@ Its statement uses the notions listed under Expansion.
 - [Theta integral identities and local matching for unitary dual pairs](theta-integral-identities-for-unitary-dual-pairs.md)
 - [Covolume bound for the families of characters](../../AlgebraicGeometry/arakelov-geometry/covolume-bound-for-character-families.md)
 - [Partial local Langlands correspondence for GLₙ over completions of number fields](../reductive-groups-over-local-fields/partial-local-langlands-correspondence-for-gl-n.md)
-- [Galois representations attached to polarized regular algebraic cuspidal representations over CM fields](../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-attached-to-polarized-cuspidal-representations.md), for their existence and their local–global compatibility at the places above and away from $\ell$
+- [Galois representations attached to polarized regular algebraic cuspidal representations over CM fields](../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-and-automorphic-forms/galois-representations-attached-to-polarized-cuspidal-representations.md), for their existence and their local–global compatibility at the places above and away from $\ell$
 - [Green's parametrization of the cuspidal characters of $\mathrm{GL}_n(\mathbb{F}_q)$](../../GroupTheory/characters-of-finite-groups/green-cuspidal-characters-of-gl-n.md), for the case of a prime field
 - [Stone–von Neumann theorem for Heisenberg groups over local fields](theta-correspondence/stone-von-neumann-theorem.md), used indirectly, in constructing the intertwining operator between the Schwartz–Bruhat models of transverse polarizations at the non-archimedean places
 - [Metaplectic group and the local Weil representation](theta-correspondence/metaplectic-group-and-local-weil-representation.md), for the real metaplectic representation, the genuine oscillator action at the real places
@@ -85,15 +85,15 @@ Its statement uses the notions listed under Expansion.
 - [Finite length of parabolically induced representations](../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/finite-length-of-induced-representations.md), for the finiteness theorem of Bernstein and Zelevinsky
 - [The Bernstein–Zelevinsky geometric lemma](../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/bernstein-zelevinsky-geometric-lemma.md)
 - [Zelevinsky's classification of the irreducible representations of GLₙ](../reductive-groups-over-local-fields/representations-of-p-adic-gl-n/zelevinsky-classification.md), with the polynomial structure of the Grothendieck ring
-- [Crystalline representations](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-hodge-theory/crystalline-representations.md), for Fontaine's crystalline period ring
-- [Fundamental exact sequence of p-adic Hodge theory](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-hodge-theory/fundamental-exact-sequence.md), for the properties of $B_{\mathrm{cris}}$ used with it
-- [Bloch–Kato dimension formula](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-dimension-formula.md)
-- [Bloch–Kato orthogonality](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-orthogonality.md)
-- [Integral Bloch–Kato conditions and their duality](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-hodge-theory/integral-bloch-kato-conditions.md)
-- [Cohomological dimension and finiteness for p-adic fields](../../NumberTheory/algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/cohomological-dimension-of-p-adic-fields.md), for local finiteness
-- [Local Tate duality](../../NumberTheory/algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/local-tate-duality.md)
-- [Local Euler characteristic formula](../../NumberTheory/algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/local-euler-characteristic-formula.md)
-- [Prismatic F-crystals and lattices in crystalline representations](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-hodge-theory/prismatic-f-crystals-and-crystalline-lattices.md), for the theorem of Bhatt and Scholze on crystalline lattices, not for the crystalline comparison for prismatic cohomology
+- [Crystalline representations](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-representations-of-local-fields/p-adic-hodge-theory/crystalline-representations.md), for Fontaine's crystalline period ring
+- [Fundamental exact sequence of p-adic Hodge theory](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-representations-of-local-fields/p-adic-hodge-theory/fundamental-exact-sequence.md), for the properties of $B_{\mathrm{cris}}$ used with it
+- [Bloch–Kato dimension formula](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-representations-of-local-fields/p-adic-hodge-theory/bloch-kato-dimension-formula.md)
+- [Bloch–Kato orthogonality](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-representations-of-local-fields/p-adic-hodge-theory/bloch-kato-orthogonality.md)
+- [Integral Bloch–Kato conditions and their duality](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-representations-of-local-fields/p-adic-hodge-theory/integral-bloch-kato-conditions.md)
+- [Cohomological dimension and finiteness for p-adic fields](../../NumberTheory/algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-local-fields/cohomological-dimension-of-p-adic-fields.md), for local finiteness
+- [Local Tate duality](../../NumberTheory/algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-local-fields/local-tate-duality.md)
+- [Local Euler characteristic formula](../../NumberTheory/algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-local-fields/local-euler-characteristic-formula.md)
+- [Prismatic F-crystals and lattices in crystalline representations](../../NumberTheory/algebraic-number-theory/galois-representations/p-adic-representations-of-local-fields/p-adic-hodge-theory/prismatic-f-crystals-and-crystalline-lattices.md), for the theorem of Bhatt and Scholze on crystalline lattices, not for the crystalline comparison for prismatic cohomology
 - [The global Artin map on the Galois group of the maximal abelian extension](../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/artin-map-on-the-maximal-abelian-extension.md), for the global Artin map with its properties at infinite level, in the reciprocal normalization
 - [Existence theorem of global class field theory](../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/existence-theorem/existence-of-class-fields.md), for the ray class fields
 - [Chebotarev density theorem](../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/chebotarev-density-theorem.md), for the existence of primes of degree one, outside a given finite set, with a given Frobenius element

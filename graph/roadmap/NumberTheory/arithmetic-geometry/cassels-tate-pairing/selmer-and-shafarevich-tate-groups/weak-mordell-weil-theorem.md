@@ -17,7 +17,7 @@ whose cohomology sequence gives an injection $A(K)/nA(K) \hookrightarrow H^1(G_S
 
 - [The reduction lemma for isogenies over the ring of S-integers](reduction-lemma-for-isogenies.md), for the Kummer sequence over $K_S$
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the finitely many places of bad reduction
-- [Finiteness and cohomological dimension of Galois groups with restricted ramification](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/finiteness-and-cohomological-dimension-of-g-s.md), for the finiteness of $H^1(G_S, A_n)$ for finite $S$ (its item 2)
+- [Finiteness and cohomological dimension of Galois groups with restricted ramification](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/finiteness-and-cohomological-dimension-of-g-s.md), for the finiteness of $H^1(G_S, A_n)$ for finite $S$ (its item 2)
 
 ## Sources
 

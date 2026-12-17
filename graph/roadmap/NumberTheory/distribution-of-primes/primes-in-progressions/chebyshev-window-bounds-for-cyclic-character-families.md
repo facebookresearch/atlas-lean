@@ -5,7 +5,7 @@ This node is still to be broken down. It covers the bound that the
 feeds into the
 [criterion on windows](../../zeta-l-functions/dirichlet-l-functions/zeros-of-dirichlet-l-functions/zero-free-half-planes-from-chebyshev-bounds-on-windows.md), and its derivation
 from [Green's description of the cuspidal characters of $\mathrm{GL}_n(\mathbb{F}_p)$](../../../GroupTheory/characters-of-finite-groups/green-cuspidal-characters-of-gl-n.md),
-the [window bound for Tate–Shafarevich groups](../../algebraic-number-theory/galois-representations/tate-shafarevich-window-bound-over-cyclotomic-subfields.md)
+the [window bound for Tate–Shafarevich groups](../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/tate-shafarevich-window-bound-over-cyclotomic-subfields.md)
 and the [definite-side hypotheses](../../../RepresentationTheory/automorphic-representations/definite-side-hypotheses-for-character-families.md).
 
 The bound reads as follows. Let $\psi$ be a primitive Dirichlet character of order $o$, and let
@@ -84,7 +84,7 @@ locators under Sources:
 
 - [Green's parametrization of the cuspidal characters of $\mathrm{GL}_n(\mathbb{F}_q)$](../../../GroupTheory/characters-of-finite-groups/green-cuspidal-characters-of-gl-n.md), for the case of a prime field, in the first intermediate statement
 - [Definite-side hypotheses for families of characters](../../../RepresentationTheory/automorphic-representations/definite-side-hypotheses-for-character-families.md), in the first intermediate statement
-- [Window bound for Tate–Shafarevich groups of Tate twists over subfields of cyclotomic fields](../../algebraic-number-theory/galois-representations/tate-shafarevich-window-bound-over-cyclotomic-subfields.md), in the second intermediate statement
+- [Window bound for Tate–Shafarevich groups of Tate twists over subfields of cyclotomic fields](../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/tate-shafarevich-window-bound-over-cyclotomic-subfields.md), in the second intermediate statement
 - [Behrend's lemma: some sphere contains many lattice points of a cube](../../../Combinatorics/additive-combinatorics/progressions-dense-sets/bounds-for-roth-numbers/behrend-large-sphere.md), in the host supply of the second intermediate statement only, for the construction of large sets of integers without the linear relations above
 
 ## Sources

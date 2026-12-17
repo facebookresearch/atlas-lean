@@ -1,0 +1,8 @@
+# Galois cohomology of local and global fields
+
+Galois cohomology of p-adic fields and of number fields, chiefly with finite, Tate-twisted and ℓ-adic coefficients: for p-adic fields, cohomological dimension and finiteness, the dualizing module, local Tate duality with its unramified classes and the local Euler characteristic formula, with Tate's duality for ℝ and local duality for abelian varieties; for number fields, Galois groups with restricted ramification and their cohomological dimension, Tate–Shafarevich groups, Poitou–Tate duality and the nine-term exact sequence, the vanishing of the third cohomology of the multiplicative group, the global Euler characteristic formula and Wiles's formula for Selmer groups, the semilocal units of a Galois extension as a module coinduced from a decomposition group, the input of Shapiro's lemma for them, and a window bound for Tate–Shafarevich groups of Tate twists over subfields of cyclotomic fields with its conditional derivation from automorphic Galois representations. Bloch–Kato subgroups are under p-adic representations of local fields, and the cohomology of abstract groups under group cohomology.
+
+- [Galois cohomology of local fields](galois-cohomology-of-local-fields/README.md)
+- [Galois cohomology of number fields](galois-cohomology-of-number-fields/README.md)
+- [Window bound for Tate–Shafarevich groups of Tate twists over subfields of cyclotomic fields](tate-shafarevich-window-bound-over-cyclotomic-subfields.md)
+- [Derivation of the Tate–Shafarevich window bound from automorphic Galois representations](derivation-of-the-tate-shafarevich-window-bound.md)

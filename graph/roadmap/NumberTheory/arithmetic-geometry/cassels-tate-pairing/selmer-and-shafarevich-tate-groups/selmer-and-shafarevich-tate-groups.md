@@ -13,7 +13,7 @@ let $M(m)$ be its $m$-primary part, the elements killed by a power of $m$, and $
 
 For each place $v$ fix a $K$-embedding $\bar K \to \bar K_v$, which identifies $G_v = \operatorname{Gal}(\bar K_v/K_v)$ with
 a decomposition group in $G_K$, as in
-[Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md).
+[Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md).
 For an algebraic group $X$ over $K$ write $H^r(G_S, X) = H^r(G_S, X(K_S))$ and $H^r(K, X) = H^r(G_K, X(\bar K))$, and for
 an algebraic group $X$ over $K_v$ write $H^r(K_v, X) = H^r(G_v, X(\bar K_v))$, with the Tate cohomology group
 $\hat H^r(G_v, X(\bar K_v))$ in its place when $v$ is archimedean; $H^r(\cdot, A(m))$ is $\varinjlim_n H^r(\cdot, A_{m^n})$. The
@@ -45,7 +45,7 @@ places ([local triviality almost everywhere](local-triviality-almost-everywhere.
 - [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $K$ and $K_v$
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for good and bad reduction at a place
 - [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for multiplication by $m$ and its kernel $A[m]$
-- [Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for $K_S$, $G_S$ and the decomposition groups
+- [Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for $K_S$, $G_S$ and the decomposition groups
 - [The reduction lemma for isogenies over the ring of S-integers](reduction-lemma-for-isogenies.md), for $A_m \subseteq A(K_S)$ and $A_{m^n} \subseteq A(K_S)$, through which $G_S$ acts on $A_m$ and on $A_{m^n}$
 - [Cohomology of a profinite group with discrete coefficients](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/cohomology-with-discrete-coefficients.md), for the cohomology groups and restriction
 - [Tate cohomology groups of a finite group](../../../../RepresentationTheory/group-cohomology/tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md), for the groups at the archimedean places

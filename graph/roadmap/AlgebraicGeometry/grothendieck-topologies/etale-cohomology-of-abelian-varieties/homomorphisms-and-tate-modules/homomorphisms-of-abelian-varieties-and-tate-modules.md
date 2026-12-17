@@ -43,7 +43,7 @@ with torsion-free cokernel, is
   the commutative group $\operatorname{Hom}(A, B)$
 - [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for the groups
   $A_{\ell^n}(k^{\mathrm{sep}})$ of $\ell^n$-torsion points
-- [Map Linear Map](../../../../Algebra/not-yet-classified/tate-module/map-linear-map.md), for the
+- [Map Linear Map](../../../../NumberTheory/algebraic-number-theory/galois-representations/l-adic-representations/tate-modules/tate-module-2/map-linear-map.md), for the
   $\mathbb{Z}_\ell$-linear map $T_\ell \alpha$ of Tate modules
 
 ## Proof depends on

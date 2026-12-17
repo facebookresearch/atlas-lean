@@ -6,7 +6,7 @@ on base change and on archimedean $L$-factors use.
 
 - **Representations of Weil groups of $p$-adic fields.** Let $F$ be a finite extension of $\mathbb{Q}_p$ with residue field
   of order $q$, and let $W_F$ be its Weil group, with its inertia subgroup $I_F$, its geometric Frobenius elements and
-  the reciprocity isomorphism $\mathrm{Art}_F \colon F^\times \cong W_F^{\mathrm{ab}}$ of the [Weil group of a p-adic field](../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md).
+  the reciprocity isomorphism $\mathrm{Art}_F \colon F^\times \cong W_F^{\mathrm{ab}}$ of the [Weil group of a p-adic field](../../NumberTheory/algebraic-number-theory/galois-representations/l-adic-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md).
   For a finite extension $E/F$, the open subgroup $W_E$ of finite index of $W_F$ lets representations of $W_E$ induce
   to $W_F$. Representations of $W_F$ are continuous and finite dimensional. An unramified representation is one
   trivial on inertia; an unramified semisimple representation of dimension $n$ is determined by the conjugacy class of the image
@@ -67,7 +67,7 @@ read as the central exponent, and the order above is the one for determinant exp
 
 ## Depends on
 
-- [Weil group of a p-adic field](../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md), for the Weil group $W_F$ of a finite extension $F$ of $\mathbb{Q}_p$ with its
+- [Weil group of a p-adic field](../../NumberTheory/algebraic-number-theory/galois-representations/l-adic-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md), for the Weil group $W_F$ of a finite extension $F$ of $\mathbb{Q}_p$ with its
   topology, its inertia subgroup, its geometric Frobenius elements, the open subgroups $W_E$ of finite index and the
   reciprocity isomorphism $\mathrm{Art}_F \colon F^\times \cong W_F^{\mathrm{ab}}$ sending uniformizers to geometric Frobenius
   elements, which the representations and unramified parameters of this node use

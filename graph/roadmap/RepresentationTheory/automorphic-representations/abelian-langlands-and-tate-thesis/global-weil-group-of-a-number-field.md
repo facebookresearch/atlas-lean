@@ -22,7 +22,7 @@ Local-global compatibility (Tate 1979, §1.6): as a consequence of (W1)–(W4) a
 - [Topological idele class group](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/topological-idele-class-group.md), for the topological idele class group $C_K$
 - [Global reciprocity law](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/global-reciprocity-law.md), for the global Artin reciprocity map
 - [Fundamental class of global class field theory](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/reciprocity-law/fundamental-class.md), for the fundamental class $u_{L/K} \in H^2(\mathrm{Gal}(L/K), C_L)$
-- [Weil group of a p-adic field](../../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md), for the local Weil groups $W_{K_v}$ at non-archimedean places
+- [Weil group of a p-adic field](../../../NumberTheory/algebraic-number-theory/galois-representations/l-adic-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md), for the local Weil groups $W_{K_v}$ at non-archimedean places
 
 ## Proof depends on
 

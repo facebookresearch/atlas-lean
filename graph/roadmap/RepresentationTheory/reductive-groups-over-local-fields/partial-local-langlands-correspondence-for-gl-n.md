@@ -2,7 +2,7 @@
 
 This node is still to be broken down. It covers the existence of a partial local Langlands
 correspondence at each finite place of a number field, with the laws that the
-[Galois representations attached to polarized cuspidal representations](../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-attached-to-polarized-cuspidal-representations.md)
+[Galois representations attached to polarized cuspidal representations](../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-and-automorphic-forms/galois-representations-attached-to-polarized-cuspidal-representations.md)
 and the
 [definite-side hypotheses](../automorphic-representations/definite-side-hypotheses-for-character-families.md)
 refer to. Let $E$ be a number field, $v$ a finite place of $E$ with completion $E_v$, and fix a place of
@@ -55,8 +55,8 @@ Langlands classification.
 - [Zelevinsky's classification of the irreducible representations of GLₙ](representations-of-p-adic-gl-n/zelevinsky-classification.md), for segments
 - [Langlands classification for GLₙ](representations-of-p-adic-gl-n/langlands-classification-for-gl-n.md)
 - [Depth and unrefined minimal K-types](representations-of-p-adic-reductive-groups/depth-and-unrefined-minimal-k-types.md), for depth
-- [Weil group of a p-adic field](../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md), for Weil groups
-- [Weil–Deligne representations](../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/weil-deligne-representations.md)
+- [Weil group of a p-adic field](../../NumberTheory/algebraic-number-theory/galois-representations/l-adic-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md), for Weil groups
+- [Weil–Deligne representations](../../NumberTheory/algebraic-number-theory/galois-representations/l-adic-representations/weil-deligne-representations/weil-deligne-representations.md)
 - [Green's parametrization of the cuspidal characters of $\mathrm{GL}_n(\mathbb{F}_q)$](../../GroupTheory/characters-of-finite-groups/green-cuspidal-characters-of-gl-n.md), for the case of a prime field, in the type law
 
 ## Proof depends on

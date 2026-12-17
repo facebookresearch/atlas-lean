@@ -22,13 +22,13 @@ Break into: (1) construction of Dwork-type / Calabi–Yau families of varieties 
 - [Taylor–Wiles–Kisin patching and R = T modularity lifting theorem](taylor-wiles-kisin-patching-and-r-equals-t.md), for $R = \mathbb{T}$ automorphy lifting once residual automorphy holds over $F'$
 - [Base change and automorphic induction for GLₙ](../automorphic-representations-of-gl-n/base-change-and-automorphic-induction-for-gl-n.md), for cyclic base change of $\mathrm{GL}_n$ used to descend analytic properties via Brauer induction
 - [Algebraic automorphic representations and Clozel's purity lemma](../automorphic-representations-of-gl-n/algebraic-automorphic-representations-and-clozel-purity.md), for regular algebraic automorphic representations and Clozel purity
-- [Galois representations attached to polarized regular algebraic cuspidal representations over CM fields](../../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-attached-to-polarized-cuspidal-representations.md), for the Galois representations attached to regular algebraic polarized cuspidal representations
+- [Galois representations attached to polarized regular algebraic cuspidal representations over CM fields](../../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-and-automorphic-forms/galois-representations-attached-to-polarized-cuspidal-representations.md), for the Galois representations attached to regular algebraic polarized cuspidal representations
 
 ## Proof depends on
 
 - [Taylor–Wiles–Kisin patching and R = T modularity lifting theorem](taylor-wiles-kisin-patching-and-r-equals-t.md), for lifting residual automorphy across the Moret-Bailly point
 - [Base change and automorphic induction for GLₙ](../automorphic-representations-of-gl-n/base-change-and-automorphic-induction-for-gl-n.md), for solvable base change and automorphic induction of the starting fiber
-- [Galois representations attached to polarized regular algebraic cuspidal representations over CM fields](../../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-attached-to-polarized-cuspidal-representations.md), for matching the automorphic and geometric Galois representations
+- [Galois representations attached to polarized regular algebraic cuspidal representations over CM fields](../../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-and-automorphic-forms/galois-representations-attached-to-polarized-cuspidal-representations.md), for matching the automorphic and geometric Galois representations
 
 ## Sources
 

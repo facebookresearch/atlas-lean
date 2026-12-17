@@ -42,7 +42,7 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Galois representations attached to normalized eigenforms](../../NumberTheory/not-yet-classified/exists-galois-rep-charpoly-frob.md), for the $\ell$-adic representations attached to $f$ (Darmon, after Remark 2.14, p. 20): for $f$ of weight $2$ with trivial character, the characteristic polynomial of Frobenius at $p \nmid \ell N$ is $x^2 - a_p(f) x + p$
+- [Galois representations attached to normalized eigenforms](../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-and-automorphic-forms/galois-representations-attached-to-modular-forms/exists-galois-rep-charpoly-frob.md), for the $\ell$-adic representations attached to $f$ (Darmon, after Remark 2.14, p. 20): for $f$ of weight $2$ with trivial character, the characteristic polynomial of Frobenius at $p \nmid \ell N$ is $x^2 - a_p(f) x + p$
 - [Taylor–Wiles patching datum](../../NumberTheory/modular-forms-q-series/modular-forms/taylor-wiles-patching/patching-datum.md), for the patching data through which the modularity lifting theorems are proved
 
 The rest of its proof is that of the sources below, as the Expansion describes.

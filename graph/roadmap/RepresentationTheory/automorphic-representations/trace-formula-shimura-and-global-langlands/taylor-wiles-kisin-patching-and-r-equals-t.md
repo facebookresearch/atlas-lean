@@ -23,7 +23,7 @@ Break into: (1) Mazur's universal deformation ring $R_{\mathcal{S}}$ and tangent
 - [Taylor–Wiles patching datum](../../../NumberTheory/modular-forms-q-series/modular-forms/taylor-wiles-patching/patching-datum.md), for the abstract Taylor–Wiles patching datum $(R, M, S, J_n)$
 - [Level of a Taylor–Wiles patching datum](../../../NumberTheory/modular-forms-q-series/modular-forms/taylor-wiles-patching/patching-level.md), for the level-$n$ objects of a Taylor–Wiles patching datum
 - [Eichler–Shimura congruence relation and isomorphism for modular curves](eichler-shimura-congruence-relation.md), for the Galois representations attached to modular forms supplying the surjection $R_{\mathcal{S}} \twoheadrightarrow \mathbb{T}_{\mathcal{S}}$
-- [Galois representations attached to polarized regular algebraic cuspidal representations over CM fields](../../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-attached-to-polarized-cuspidal-representations.md), for higher-rank polarized automorphic Galois representations in the Barnet-Lamb–Gee–Geraghty–Taylor generalization
+- [Galois representations attached to polarized regular algebraic cuspidal representations over CM fields](../../../NumberTheory/algebraic-number-theory/galois-representations/galois-representations-and-automorphic-forms/galois-representations-attached-to-polarized-cuspidal-representations.md), for higher-rank polarized automorphic Galois representations in the Barnet-Lamb–Gee–Geraghty–Taylor generalization
 
 ## Proof depends on
 

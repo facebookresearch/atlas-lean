@@ -2,7 +2,7 @@
 
 Let $K$ be a finite extension of $\mathbb{Q}_p$, $\bar K$ an algebraic closure, $G_K = \operatorname{Gal}(\bar K/K)$, and
 $I_K \supseteq P_K$ its inertia and wild inertia groups, as on
-[Inertia and tame inertia of a p-adic field](../../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md).
+[Inertia and tame inertia of a p-adic field](../../../NumberTheory/algebraic-number-theory/galois-representations/l-adic-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md).
 Let $(G_K^v)_{v \ge -1}$ be the upper numbering filtration of the Galois extension $\bar K/K$, as on
 [Upper numbering of an infinite Galois extension of a local field](upper-numbering-of-an-infinite-galois-extension.md).
 Then:
@@ -19,7 +19,7 @@ the union of the closed subgroups $G_K^v$, $v > 0$, need not be closed, and the 
 ## Depends on
 
 - [Upper numbering of an infinite Galois extension of a local field](upper-numbering-of-an-infinite-galois-extension.md), for the groups $G_K^v$
-- [Inertia and tame inertia of a p-adic field](../../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md), for $I_K$ and $P_K$
+- [Inertia and tame inertia of a p-adic field](../../../NumberTheory/algebraic-number-theory/galois-representations/l-adic-representations/weil-deligne-representations/inertia-and-tame-inertia-of-a-p-adic-field.md), for $I_K$ and $P_K$
 
 ## Proof depends on
 

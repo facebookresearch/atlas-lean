@@ -36,7 +36,7 @@ exactness.
 This node is still to be broken down. A good expansion states and links:
 
 - at the real places, the compatibility of the duality of
-  [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties.md)
+  [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties.md)
   (its item 4) with the finite-level pairings of $A[m]$ and $A^\vee[m]$ through the Kummer sequences, the analogue of
   its item 3, from the diagram of Milne's Remark I.3.7;
 - the dualization of the Selmer sequence and the diagram chase above, with the topologies of the groups:
@@ -57,10 +57,10 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
-- [Poitou–Tate exact sequence](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/poitou-tate-exact-sequence.md), for the exactness at $P^1(G_S, A_m)$ and the maps $\gamma^1$
-- [Local Tate duality](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/local-tate-duality.md), for the duality of $H^1(K_v, A_m)$ and $H^1(K_v, A^\vee_m)$ at the finite places
-- [Tate duality for the real numbers](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-duality-for-the-real-numbers.md), for the real places
-- [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties.md), for the dual of $H^1(K_v, A^\vee)$ and its compatibility with the Kummer maps (its items 2 to 4)
+- [Poitou–Tate exact sequence](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/poitou-tate-exact-sequence.md), for the exactness at $P^1(G_S, A_m)$ and the maps $\gamma^1$
+- [Local Tate duality](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-local-fields/local-tate-duality.md), for the duality of $H^1(K_v, A_m)$ and $H^1(K_v, A^\vee_m)$ at the finite places
+- [Tate duality for the real numbers](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-local-fields/tate-duality-for-the-real-numbers.md), for the real places
+- [Tate local duality for abelian varieties](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-local-fields/tate-local-duality-for-abelian-varieties.md), for the dual of $H^1(K_v, A^\vee)$ and its compatibility with the Kummer maps (its items 2 to 4)
 
 ## Sources
 

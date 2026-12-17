@@ -12,7 +12,7 @@ field and of its completion.
 
 These groups are defined with the coefficients $A(\bar K_v)$ at the places. They are therefore not literally the
 groups $\text{Ш}^1(G_S, M)$ of
-[Tate–Shafarevich groups of Galois modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/tate-shafarevich-groups.md),
+[Tate–Shafarevich groups of Galois modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/tate-shafarevich-groups.md),
 which keep the same module $M$ at the places, but their analogues with the coefficients extended locally.
 
 - [The Shafarevich–Tate and Selmer groups of an abelian variety](selmer-and-shafarevich-tate-groups.md)

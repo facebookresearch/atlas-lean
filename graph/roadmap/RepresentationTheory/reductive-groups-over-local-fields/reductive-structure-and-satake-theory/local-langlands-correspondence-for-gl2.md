@@ -18,7 +18,7 @@ Moreover, for every infinite-dimensional $\pi$ with $\mathrm{rec}_2(\pi) = (r, N
 - [Classification of irreducible smooth representations of GL₂ over a non-archimedean local field](gl2-local-classification-and-steinberg.md), for the four disjoint families of irreducible smooth representations of $\mathrm{GL}_2(F)$
 - [Casselman's newvector theorem and local conductor for GL₂](gl2-qp-casselman-newvector-and-conductor.md), for the local conductor exponent $c(\pi)$
 - [Local Langlands correspondence for GLₙ](../representations-of-p-adic-gl-n/local-langlands-correspondence-for-gl-n.md), for the general $\mathrm{GL}_n$ local Langlands characterization specializing to $n = 2$
-- [Weil–Deligne representations](../../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/weil-deligne-representations.md), for two-dimensional Frobenius-semisimple Weil–Deligne representations $(r, N)$
+- [Weil–Deligne representations](../../../NumberTheory/algebraic-number-theory/galois-representations/l-adic-representations/weil-deligne-representations/weil-deligne-representations.md), for two-dimensional Frobenius-semisimple Weil–Deligne representations $(r, N)$
 - [Local class field theory: the local Artin map](../../../NumberTheory/p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for the local reciprocity map $\mathrm{Art}_F$
 
 ## Proof depends on

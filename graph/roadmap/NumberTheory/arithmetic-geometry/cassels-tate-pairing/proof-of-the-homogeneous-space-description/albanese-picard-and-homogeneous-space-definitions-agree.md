@@ -25,7 +25,7 @@ the evaluation of $f'_v$ at the point $Q_v$, whose class is $c_v$.
 ## Depends on
 
 - [The Albanese–Picard definition of the Cassels–Tate pairing](albanese-picard-definition-of-the-cassels-tate-pairing.md)
-- [Vanishing of the third cohomology of the multiplicative group of a number field](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/vanishing-of-h3-of-the-multiplicative-group.md), for the lift $f'$
+- [Vanishing of the third cohomology of the multiplicative group of a number field](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/vanishing-of-h3-of-the-multiplicative-group.md), for the lift $f'$
 - [The Brauer group of a local field embeds in the second cohomology of the functions on a torsor with a point](brauer-group-into-functions-on-a-torsor-with-a-point.md), for the uniqueness of $c_v$
 
 ## Proof depends on

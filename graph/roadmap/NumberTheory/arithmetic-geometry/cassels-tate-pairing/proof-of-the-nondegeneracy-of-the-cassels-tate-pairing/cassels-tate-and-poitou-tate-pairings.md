@@ -6,7 +6,7 @@ with $\operatorname{Hom}(A_m, \mu_m)$ by the Cartier duality pairing, and let $\
 $\delta \colon \text{Ш}_S(K, A) \to \text{Ш}^2(G_S, A_m)$ be as in
 [Elements of the Shafarevich–Tate group divisible by m over G_S](elements-divisible-by-m-over-g-s.md). Let
 $(\,,)_{PT} \colon \text{Ш}^2(G_S, A_m) \times \text{Ш}^1(G_S, A^\vee_m) \to \mathbb{Q}/\mathbb{Z}$ be the perfect pairing of
-[Poitou–Tate duality](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/poitou-tate-duality.md).
+[Poitou–Tate duality](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/poitou-tate-duality.md).
 A class $b' \in \text{Ш}^1(G_S, A^\vee_m)$ maps to an element $a'$ of $\text{Ш}(K, A^\vee)[m]$, its image in
 $H^1(G_S, A^\vee(K_S))$, which is locally trivial at $S$ and, by good reduction, outside $S$.
 
@@ -33,7 +33,7 @@ This node is still to be broken down. A good expansion states and links:
 ## Depends on
 
 - [The Cassels–Tate pairing of an abelian variety](../construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md)
-- [Poitou–Tate duality](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/poitou-tate-duality.md)
+- [Poitou–Tate duality](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/poitou-tate-duality.md)
 - [Elements of the Shafarevich–Tate group divisible by m over G_S](elements-divisible-by-m-over-g-s.md), for $\delta$
 - [Local classes orthogonal to the Selmer group](local-classes-orthogonal-to-the-selmer-group.md), for $S$ and the notation $G_S$, $A_m$, $A^\vee_m$
 - [Places of good reduction](../selmer-and-shafarevich-tate-groups/places-of-good-reduction.md), for the local triviality of $a'$ outside $S$, applied to $A^\vee$

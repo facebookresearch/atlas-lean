@@ -3,7 +3,7 @@
 Let $K$ be a number field with algebraic closure $\bar K$, and $S$ a set of places of $K$ containing the archimedean places;
 let $K_S \subseteq \bar K$ be the maximal extension of $K$ unramified outside $S$, $G_S = \operatorname{Gal}(K_S/K)$, and
 $R_{K,S} = \bigcap_{v \notin S} \mathcal{O}_v$ the ring of $S$-integers, as in
-[Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md).
+[Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md).
 For an algebraic group $X$ over $K$ write $H^r(G_S, X) = H^r(G_S, X(K_S))$. Let $A$ and $B$ be
 [abelian varieties](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md) over $K$ with good reduction
 outside $S$, and let $f \colon A \to B$ be an
@@ -33,7 +33,7 @@ subscheme of $\mathcal{A}$ over $\operatorname{Spec} R_{K,S}$, and any such sche
 ## Depends on
 
 - [Abelian scheme](../../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md), for abelian varieties over $K$
-- [Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for $S$, $K_S$, $G_S$ and $R_{K,S}$
+- [Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for $S$, $K_S$, $G_S$ and $R_{K,S}$
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for good reduction outside $S$
 - [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for isogenies, their degrees and their kernels
 - [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the cohomology sequence
@@ -42,7 +42,7 @@ subscheme of $\mathcal{A}$ over $\operatorname{Spec} R_{K,S}$, and any such sche
 
 - [Néron model of an abelian variety](../../../../AlgebraicGeometry/abelian-varieties/neron-model.md), for the abelian schemes over $R_{K,S}$ extending $A$ and $B$ and the extension of $f$ and of $P$
 - [Isogenies of abelian schemes](../../../../AlgebraicGeometry/abelian-varieties/isogenies-of-abelian-schemes.md), for the finite flat extension of $f$ (its item 1); its item 2 gives the étaleness of multiplication by an integer invertible on the base, and Milne's proof of Lemma I.6.1 gives the étaleness of a general $f$ whose degree is prime to the residue characteristics
-- [Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for $K_S$, over whose ring of integers the finite étale schemes over $R_{K,S}$ split
+- [Galois groups with restricted ramification and their modules](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/galois-groups-with-restricted-ramification.md), for $K_S$, over whose ring of integers the finite étale schemes over $R_{K,S}$ split
 
 ## Sources
 

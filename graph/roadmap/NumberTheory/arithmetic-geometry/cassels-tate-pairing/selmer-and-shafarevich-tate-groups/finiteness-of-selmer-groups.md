@@ -28,7 +28,7 @@ $m = \ell$.
 
 ## Proof depends on
 
-- [Finiteness and cohomological dimension of Galois groups with restricted ramification](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/finiteness-and-cohomological-dimension-of-g-s.md), for the finiteness of $H^1(G_S, A_m)$ for finite $S$ (its item 2)
+- [Finiteness and cohomological dimension of Galois groups with restricted ramification](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-local-and-global-fields/galois-cohomology-of-number-fields/finiteness-and-cohomological-dimension-of-g-s.md), for the finiteness of $H^1(G_S, A_m)$ for finite $S$ (its item 2)
 - [The reduction lemma for isogenies over the ring of S-integers](reduction-lemma-for-isogenies.md), for $A_m \subseteq A(K_S)$
 - [The Selmer exact sequence](selmer-exact-sequence.md)
 - [The m-primary Shafarevich–Tate and Selmer groups do not depend on S](shafarevich-tate-group-does-not-depend-on-s.md)

@@ -53,7 +53,7 @@ $\varphi(\sigma x)(t) = \varphi(x)(\sigma^{-1} t)$ for $t \in T_\ell A$, which i
   for the isomorphism $\varphi$
 - [Galois Scheme Operator](../../../not-yet-classified/geometric-adic-galois-operators/galois-scheme-operator.md),
   for the automorphism $\mathrm{id}_A \times \operatorname{Spec} \sigma$ of $A_K$
-- [Map](../../../../Algebra/not-yet-classified/tate-module/map.md), for the map of Tate modules induced
+- [Map](../../../../NumberTheory/algebraic-number-theory/galois-representations/l-adic-representations/tate-modules/tate-module-2/map.md), for the map of Tate modules induced
   by the action of $\sigma$ on $A(K)$
 
 ## Proof depends on

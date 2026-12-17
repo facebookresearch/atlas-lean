@@ -22,7 +22,7 @@ The page restricts to non-archimedean $F$ of characteristic $0$.
 
 - [Chevalley–Demazure classification of split connected reductive groups by root data](root-datum-of-a-split-reductive-group.md), for root data, dual root data, and Chevalley–Demazure classification
 - [Linear algebraic groups over local fields and their groups of rational points](../linear-algebraic-groups-over-local-fields.md), for connected reductive groups over local fields
-- [Weil group of a p-adic field](../../../NumberTheory/algebraic-number-theory/galois-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md), for the Weil group $W_F$ and its map to $\Gamma_F$
+- [Weil group of a p-adic field](../../../NumberTheory/algebraic-number-theory/galois-representations/l-adic-representations/weil-deligne-representations/weil-group-of-a-p-adic-field.md), for the Weil group $W_F$ and its map to $\Gamma_F$
 
 ## Proof depends on
 
