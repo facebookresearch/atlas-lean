@@ -20,6 +20,10 @@ Both sets are open, they are disjoint, and their union is $U$.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): continuity at points where the function is nonzero.
 - [Continuity at a point of Fréchet differentiability](../../../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/continuity.md)
 
+## Expansion
+
+- Prove that a function $f:U\to\mathbb C$ that is complex differentiable at a point $a$ of $U$ is continuous at $a$ ([Continuity at a point of Fréchet differentiability](../../../calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/continuity.md)).
+
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, proof of Theorem 8.2.2, pp. 126–127; §8.4, Exercise 8.4.11, pp. 133–134; §2.2, Proposition 2.2.5(e), p. 27.
