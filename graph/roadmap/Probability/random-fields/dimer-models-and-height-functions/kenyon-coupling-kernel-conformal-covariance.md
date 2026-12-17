@@ -18,6 +18,15 @@ $$F_+^U(z,w)=f'(z)F_+^V(f(z),f(w)),\qquad F_-^U(z,w)=\overline{f'(z)}F_-^V(f(z),
 
 State the continuum Cauchy–Riemann identities in the source variable and the uniqueness rules for the boundary value kernels with the stated residue and marked-point normalization.
 
+- Prove that for a fixed black target $w$ not adjacent to $v$, the coupling function satisfies $-C(v + \varepsilon, w) + C(v - \varepsilon, w) - i C(v + i\varepsilon, w) + i C(v - i\varepsilon, w) = 0$ (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 17).
+- Prove that in the scaling limit $-\partial_{x_1} F_0(z_1, z_2) - i \partial_{y_1} F_1(z_1, z_2) = 0$ (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 17).
+- Prove that $-\partial_{x_1} F_1(z_1, z_2) - i \partial_{y_1} F_0(z_1, z_2) = 0$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 17).
+- Prove that for each marked domain the kernels $F_0$ and $F_1$ are the unique functions with their pole, boundary and normalization properties (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Theorem 13, p. 16).
+- Prove that, as a function of $z_2$, $F_0^V(f(z_1), f(z_2))$ has all the properties of $F_0^U(z_1, \cdot)$ except that its residue at $z_2 = z_1$ is $1/(\pi f'(z_1))$, and likewise for $F_1^V$ (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 18).
+- Prove that, with $\alpha + i\beta = f'(z_1)$, $\alpha F_0^V(f(z_1), f(z_2)) + i\beta F_1^V(f(z_1), f(z_2)) = F_0^U(z_1, z_2)$ (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 18).
+- Prove that $i\beta F_0^V(f(z_1), f(z_2)) + \alpha F_1^V(f(z_1), f(z_2)) = F_1^U(z_1, z_2)$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 18).
+
 ## Sources
 
 - R. Kenyon, [*Conformal invariance of domino tiling*](https://doi.org/10.1214/aop/1019160260), Ann. Probab. 28 (2000), 759–795, [author version, arXiv:math-ph/9910002v1](https://arxiv.org/pdf/math-ph/9910002v1), §5.3, Proposition 15 and Eqs. (7)–(8), pp. 17–18. Equation (8) uses the complex conjugate of the derivative.
+- arXiv:math-ph/9910002v1 (1999), read; published as R. Kenyon, *Annals of Probability* 28(2):759–795, 2000. The step locators follow this version.
