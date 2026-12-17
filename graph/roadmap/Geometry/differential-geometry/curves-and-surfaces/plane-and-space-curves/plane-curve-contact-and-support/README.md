@@ -9,3 +9,7 @@ The circle fitted to a smooth plane curve at a point measures its bending there,
 - [Tangent directions on a convex boundary](convex-boundary.md)
 - [Inscribed discs and curvature bounds in a Jordan region](inscribed-discs.md)
 - [Vertices and circles that support the whole boundary](vertices-and-support.md)
+- [Incircle at a smooth boundary point](incircle-at-a-boundary-point.md)
+- [A strict curvature gap forces a second incircle contact](incircle-second-contact.md)
+- [The midpoint incircle cannot reach past the selected contact arc](midpoint-incircle-separation.md)
+- [A nonosculating midpoint incircle yields a half-length contact arc](midpoint-incircle-halving.md)
