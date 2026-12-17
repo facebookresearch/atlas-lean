@@ -15,7 +15,10 @@ import CSLibExt.Crypto.PublicKey.HQCCorrectness
 
 With all coins zero the decoder input is the codeword itself and decryption returns the message;
 with only the encryption error nonzero the decoder input is the codeword plus the truncated
-error; and when the decoding radius is at least the code length, decryption never fails.
+error; and when the decoding radius is at least the code length, decryption never fails. The
+decoder-input identity of an arbitrary cyclic model is also tested at nonzero coins: with
+`r₁ = x` and `r₂ = y` the terms `x r₂` and `r₁ y` cancel, and with `r₂ = 0` the input is the
+codeword plus the truncation of `e - r₁ y`.
 -/
 
 namespace Cslib.Crypto.HQCCorrectnessTests
@@ -56,5 +59,24 @@ example (S : Specification R P C hln) (m : Word k) (hC : n₁ * n₂ ≤ C.radiu
   rw [show (fun _ : Word n => some m) = Function.const (Word n) (some m) from rfl, PMF.map_const,
     PMF.toOuterMeasure_pure_apply]
   simp
+
+-- With `r₁ = x` and `r₂ = y`, the terms `x r₂` and `r₁ y` cancel: the decoder input is the encoded
+-- word plus the truncated error, for any cyclic model and any words, nonzero ones included.
+example (R : CyclicModel n) {l : ℕ} (hln : l ≤ n) (encoded : Word l) (h x y e : Word n) :
+    (encryptionCoins R hln encoded (h, x + R.mul h y) x y e).2 -
+        truncate hln (R.mul (encryptionCoins R hln encoded (h, x + R.mul h y) x y e).1 y) =
+      encoded + truncate hln e := by
+  rw [encryptionCoins_sub_truncate_mul]
+  simp
+
+-- With `r₂ = 0`, the decoder input is the encoded word plus the truncation of `e - r₁ y`.
+example (R : CyclicModel n) {l : ℕ} (hln : l ≤ n) (encoded : Word l) (h x y r₁ e : Word n) :
+    (encryptionCoins R hln encoded (h, x + R.mul h y) r₁ 0 e).2 -
+        truncate hln (R.mul (encryptionCoins R hln encoded (h, x + R.mul h y) r₁ 0 e).1 y) =
+      encoded + truncate hln (e - R.mul r₁ y) := by
+  rw [encryptionCoins_sub_truncate_mul]
+  congr 2
+  simp only [CyclicModel.mul, map_zero, mul_zero]
+  abel
 
 end Cslib.Crypto.HQCCorrectnessTests
