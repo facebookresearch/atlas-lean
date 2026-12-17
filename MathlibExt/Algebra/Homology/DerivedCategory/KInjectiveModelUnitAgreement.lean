@@ -112,7 +112,9 @@ theorem rightDerivedKInjectiveModelIso_localized_unit
   rw [Category.assoc, ← RF.map_comp]
   change η.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I) ≫
     RF.map (e.inv ≫ e.hom) = _
-  rw [e.inv_hom_id, RF.map_id, Category.comp_id]
+  rw [e.inv_hom_id, RF.map_id]
+  simpa only using! Category.comp_id
+    (η.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I))
 
 /-- The supplied model augmentation retains the original universal unit. -/
 @[reassoc]

@@ -75,6 +75,10 @@ def boundedInjectiveModelDerivedPlusIso {K J : CochainComplex.Plus C} (u : K ⟶
     [QuasiIso u.hom] [∀ n : ℤ, Injective (J.obj.X n)] :
     (QD).obj (F.mapCochainComplexPlus.obj J) ≅ F.rightDerivedFunctorPlus.obj ((QC).obj K) :=
   by
+    letI : IsIso (F.rightDerivedFunctorPlusUnit.app J) := by
+      exact nativeUnit_isIso_at_injectiveModel F J
+    letI : IsIso ((QC).map u) := by
+      exact localizedModelUnit_isIso u
     exact asIso (F.rightDerivedFunctorPlusUnit.app J) ≪≫
       (F.rightDerivedFunctorPlus.mapIso (asIso ((QC).map u))).symm
 
@@ -182,8 +186,12 @@ theorem boundedInjectiveModelRightDerivedPlusCohomologyIso_unit
     homologyMap ((F.mapHomologicalComplex (.up ℤ)).map u.hom) n ≫
         (boundedInjectiveModelRightDerivedPlusCohomologyIso F u n).hom =
       rightDerivedPlusCohomologyUnit F K n := by
-  simp only [boundedInjectiveModelRightDerivedPlusCohomologyIso, Iso.trans_hom, Iso.symm_hom,
-    Functor.mapIso_hom, rightDerivedPlusCohomologyUnit]
+  let e := DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n
+  change homologyMap ((F.mapHomologicalComplex (.up ℤ)).map u.hom) n ≫
+      (e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫
+        (HP n).map (boundedInjectiveModelDerivedPlusIso F u).hom) =
+    e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj K.obj) ≫
+      (HP n).map (F.rightDerivedFunctorPlusUnit.app K)
   rw [← Category.assoc, (DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n).inv.naturality,
     Category.assoc, ← Functor.map_comp]
   change (DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n).inv.app
@@ -203,8 +211,13 @@ theorem boundedInjectiveModelRightDerivedPlusCohomologyIso_naturality
         (boundedInjectiveModelRightDerivedPlusCohomologyIso F u' n).hom =
       (boundedInjectiveModelRightDerivedPlusCohomologyIso F u n).hom ≫
         (HP n).map (F.rightDerivedFunctorPlus.map ((QC).map f)) := by
-  simp only [boundedInjectiveModelRightDerivedPlusCohomologyIso, Iso.trans_hom,
-    Iso.symm_hom, Functor.mapIso_hom]
+  let e := DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n
+  change homologyMap ((F.mapHomologicalComplex (.up ℤ)).map g.hom) n ≫
+      (e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J'.obj) ≫
+        (HP n).map (boundedInjectiveModelDerivedPlusIso F u').hom) =
+    (e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫
+      (HP n).map (boundedInjectiveModelDerivedPlusIso F u).hom) ≫
+        (HP n).map (F.rightDerivedFunctorPlus.map ((QC).map f))
   rw [← Category.assoc, (DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n).inv.naturality,
     Category.assoc, ← Functor.map_comp]
   change (DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n).inv.app
@@ -226,8 +239,13 @@ theorem boundedInjectiveModelRightDerivedPlusCohomologyIso_naturality_homotopy
         (boundedInjectiveModelRightDerivedPlusCohomologyIso F u' n).hom =
       (boundedInjectiveModelRightDerivedPlusCohomologyIso F u n).hom ≫
         (HP n).map (F.rightDerivedFunctorPlus.map ((QC).map f)) := by
-  simp only [boundedInjectiveModelRightDerivedPlusCohomologyIso, Iso.trans_hom,
-    Iso.symm_hom, Functor.mapIso_hom]
+  let e := DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n
+  change homologyMap ((F.mapHomologicalComplex (.up ℤ)).map g.hom) n ≫
+      (e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J'.obj) ≫
+        (HP n).map (boundedInjectiveModelDerivedPlusIso F u').hom) =
+    (e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫
+      (HP n).map (boundedInjectiveModelDerivedPlusIso F u).hom) ≫
+        (HP n).map (F.rightDerivedFunctorPlus.map ((QC).map f))
   rw [← Category.assoc, (DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n).inv.naturality,
     Category.assoc, ← Functor.map_comp]
   change (DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n).inv.app
@@ -260,8 +278,13 @@ theorem boundedInjectiveModelRightDerivedPlusCohomologyIso_coefficient
         (boundedInjectiveModelRightDerivedPlusCohomologyIso G u n).hom =
       (boundedInjectiveModelRightDerivedPlusCohomologyIso F u n).hom ≫
         (HP n).map (α.rightDerivedFunctorPlus.app ((QC).obj K)) := by
-  simp only [boundedInjectiveModelRightDerivedPlusCohomologyIso, Iso.trans_hom,
-    Iso.symm_hom, Functor.mapIso_hom]
+  let e := DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n
+  change homologyMap ((α.mapHomologicalComplex (.up ℤ)).app J.obj) n ≫
+      (e.inv.app ((G.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫
+        (HP n).map (boundedInjectiveModelDerivedPlusIso G u).hom) =
+    (e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj J.obj) ≫
+      (HP n).map (boundedInjectiveModelDerivedPlusIso F u).hom) ≫
+        (HP n).map (α.rightDerivedFunctorPlus.app ((QC).obj K))
   rw [← Category.assoc, (DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n).inv.naturality,
     Category.assoc, ← Functor.map_comp]
   change (DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n).inv.app
@@ -279,7 +302,13 @@ theorem rightDerivedPlusCohomologyUnit_coefficient
         rightDerivedPlusCohomologyUnit G K n =
       rightDerivedPlusCohomologyUnit F K n ≫
         (HP n).map (α.rightDerivedFunctorPlus.app ((QC).obj K)) := by
-  simp only [rightDerivedPlusCohomologyUnit]
+  let e := DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n
+  change homologyMap ((α.mapHomologicalComplex (.up ℤ)).app K.obj) n ≫
+      (e.inv.app ((G.mapHomologicalComplex (.up ℤ)).obj K.obj) ≫
+        (HP n).map (G.rightDerivedFunctorPlusUnit.app K)) =
+    (e.inv.app ((F.mapHomologicalComplex (.up ℤ)).obj K.obj) ≫
+      (HP n).map (F.rightDerivedFunctorPlusUnit.app K)) ≫
+        (HP n).map (α.rightDerivedFunctorPlus.app ((QC).obj K))
   rw [← Category.assoc, (DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n).inv.naturality,
     Category.assoc, ← Functor.map_comp]
   change (DerivedCategory.homologyFunctorFactors.{wD, vD, uD} D n).inv.app
