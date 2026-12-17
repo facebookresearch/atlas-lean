@@ -4,3 +4,4 @@ Unconditional summation of families in topological monoids, groups, rings and mo
 
 - [Finite products of absolutely summable families](has-sum-prod-pi-of-summable-norm.md)
 - [Sum of a finite product over a function space](has-sum-prod-pi.md)
+- [Partial sums of a summable sequence converge to its sum](partial-sums-of-a-summable-sequence-converge-to-its-sum.md)

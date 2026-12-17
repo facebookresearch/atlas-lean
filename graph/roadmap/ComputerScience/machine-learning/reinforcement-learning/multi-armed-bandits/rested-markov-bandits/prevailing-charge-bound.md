@@ -40,6 +40,17 @@ the discount $\alpha$, the inequality is an equality.
 - [Law of the first transitions of a Markov arm](../../../../heuristic-search-and-planning/markov-decision-processes/law.md)
 - [Mass of a finite history](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/law-to-real-apply.md)
 - [Mass of a history extended by one round](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/law-to-real-apply-succ.md)
+- [Marginal consistency of the history laws](../../../../heuristic-search-and-planning/markov-decision-processes/map-fst-law-succ.md)
+- [Integrating over the last round of a history](../../../../heuristic-search-and-planning/markov-decision-processes/sum-law-succ-mul.md)
+- [Bound on stopped discounted sums](../../../../heuristic-search-and-planning/markov-decision-processes/abs-stopped-sum-le.md)
+- [Termwise comparison of finite sums](../../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
+- [Geometric series](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
+- [Comparison test for summable families](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/comparison-test-for-summable-families.md)
+- [Partial sums of a summable sequence converge to its sum](../../../../../Topology/infinite-sums/partial-sums-of-a-summable-sequence-converge-to-its-sum.md)
+- [Limit of a finite sum](../../../../../Topology/topological-groups/limit-of-a-finite-sum.md)
+- [Limit of a constant multiple](../../../../../Topology/topological-groups/limit-of-a-constant-multiple.md)
+- [Powers of a nonnegative number below one tend to zero](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/powers-of-a-nonnegative-number-below-one-tend-to-zero.md)
+- [Limits preserve non-strict inequalities](../../../../../Topology/ordered-topological-spaces/limits-preserve-non-strict-inequalities.md)
 
 ## Sources
 

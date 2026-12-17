@@ -30,9 +30,16 @@ The source states this without proof.
 - [Prevailing-charge bound for one arm of a rested Markov bandit](prevailing-charge-bound.md)
 - [Greedy interleaving of nonincreasing sequences](greedy-interleaving-of-nonincreasing-sequences.md)
 - [Independent-chain representation of a rested Markov bandit](independent-chain-representation.md)
+- [Marginal consistency of the history laws](../../../../heuristic-search-and-planning/markov-decision-processes/map-fst-law-succ.md)
+- [Termwise comparison of finite sums](../../../../../Algebra/big-operators/inequalities-for-finite-sums-and-products-in-ord/sum-le-sum.md)
 - [Geometric series](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/geometric-series-convergence.md)
 - [Comparison test for summable families](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/comparison-test-for-summable-families.md)
+- [Partial sums of a summable sequence converge to its sum](../../../../../Topology/infinite-sums/partial-sums-of-a-summable-sequence-converge-to-its-sum.md)
+- [Limit of a finite sum](../../../../../Topology/topological-groups/limit-of-a-finite-sum.md)
+- [Limit of a constant multiple](../../../../../Topology/topological-groups/limit-of-a-constant-multiple.md)
+- [Powers of a nonnegative number below one tend to zero](../../../../../Analysis/sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/powers-of-a-nonnegative-number-below-one-tend-to-zero.md)
 - [Limits preserve non-strict inequalities](../../../../../Topology/ordered-topological-spaces/limits-preserve-non-strict-inequalities.md)
+- [Uniqueness of a Hausdorff limit](../../../../../Analysis/sequences-and-series/limits-of-real-sequences/unique-limit.md)
 
 ## Sources
 
