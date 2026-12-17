@@ -31,6 +31,6 @@ Examples: $\mathrm{U}(1) \to \{1\}$ gives $\mathcal{M} = S^1$ and strings with $
 
 ## Sources
 
-- A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, §4.2 and §4.A (not read; unverified).
+- A. Hatcher, *Algebraic Topology*, Cambridge University Press, 2002 (author's online edition), §4.2, Theorem 4.41 and Proposition 4.48, and §4.A, Proposition 4A.2.
 - N. Manton and P. Sutcliffe, *Topological Solitons*, Cambridge University Press, 2004, Chapter 3 (not read; unverified).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 28 (not read; unverified).

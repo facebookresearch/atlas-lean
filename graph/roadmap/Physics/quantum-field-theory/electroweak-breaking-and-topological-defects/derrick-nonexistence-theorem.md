@@ -1,6 +1,6 @@
 # Derrick's scaling theorem on static scalar solitons
 
-For a static scalar field on $\mathbb{R}^d$ with energy $T + U$, where $T$ is the gradient energy and $U = \int V(\phi)$ with $V \ge 0$, stationarity under the dilations $\phi(x) \mapsto \phi(\lambda x)$ forces $(d-2) T + d U = 0$. So for $d \ge 3$ every such finite-energy configuration is constant, and for $d = 2$ it lies in the zero set of $V$.
+Manton and Sutcliffe (Chapter 4 (not read; unverified)) state Derrick's theorem: for a static scalar field on $\mathbb{R}^d$ with $E = T + U$ ($V \ge 0$), dilation stationarity forces $(d-2)T + dU = 0$, so finite-energy solutions are constant for $d \ge 3$ and lie in $V^{-1}(0)$ for $d = 2$.
 
 **Setting.** Let $d, N \ge 1$ and let $V : \mathbb{R}^N \to [0, \infty)$ be continuous with $V(0) = 0$. For $\phi \in C^1(\mathbb{R}^d; \mathbb{R}^N)$ set
 

@@ -1,6 +1,6 @@
 # Chiral decomposition of the Dirac Lagrangian and the origin of fermion masses
 
-Splitting a Dirac field into chiral halves $\psi_L, \psi_R$ separates the kinetic term into two Weyl terms, while the mass term $m(\bar\psi_L \psi_R + \bar\psi_R \psi_L)$ couples the halves. When $\psi_L$ and $\psi_R$ carry inequivalent gauge representations, as in $\mathrm{SU}(2)_L \times \mathrm{U}(1)_Y$, a bare mass breaks gauge invariance and a Yukawa coupling to a Higgs doublet restores it.
+Peskin and Schroeder (§§3.2 and 20.2 (not read; unverified)) state that splitting a Dirac field into $\psi_L, \psi_R$ decouples the kinetic term while $m(\bar\psi_L \psi_R + \bar\psi_R \psi_L)$ couples them; under chiral $\mathrm{SU}(2)_L \times \mathrm{U}(1)_Y$, a bare mass breaks gauge invariance whereas a Higgs Yukawa coupling restores it.
 
 **Setting.** Minkowski space $\mathbb{R}^{1,3}$ carries the metric $\eta = \operatorname{diag}(+1, -1, -1, -1)$. Let $\gamma^0, \dots, \gamma^3$ be $4 \times 4$ complex matrices with $\gamma^\mu \gamma^\nu + \gamma^\nu \gamma^\mu = 2 \eta^{\mu\nu} I$, $\gamma^0$ Hermitian and $\gamma^j$ anti-Hermitian, and set
 

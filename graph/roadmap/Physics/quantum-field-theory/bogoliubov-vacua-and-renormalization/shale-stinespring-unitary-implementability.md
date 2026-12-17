@@ -1,6 +1,6 @@
 # Shale–Stinespring criterion for unitary implementability of Bogoliubov transformations
 
-A Bogoliubov transformation $b(f) = a(Uf) + a^*(Vf)$ is implemented by a unitary operator on Fock space, $\mathcal{U}\, a(f)\, \mathcal{U}^* = b(f)$, if and only if its antilinear part $V$ is Hilbert–Schmidt. This holds for bosons (Shale 1962) and for fermions (Shale–Stinespring 1965); the implementer is then unique up to a phase.
+A Bogoliubov transformation $b(f) = a(Uf) + a^*(Vf)$ is implemented by a unitary operator on Fock space, $\mathcal{U}\, a(f)\, \mathcal{U}^* = b(f)$, if and only if its antilinear part $V$ is Hilbert–Schmidt. This equivalence holds for both bosons and fermions (Lill, §1 and §3.2); Penrose (Chapter 26 (not read; unverified)) discusses the resulting Fock-space implementability and uniqueness up to a phase.
 
 **Setting.** Let $\mathcal{H}$ be a complex separable Hilbert space and $T = U + V$ a bosonic or fermionic [Bogoliubov transformation](bogoliubov-transformations-on-fock-space.md) on $\mathcal{H}$, with $U$ bounded linear, $V$ bounded antilinear, and transformed operators $b(f) = a(Uf) + a^*(Vf)$ on the Fock space $\mathcal{F}_+(\mathcal{H})$ (bosons) or $\mathcal{F}_-(\mathcal{H})$ (fermions). The antilinear operator $V$ is **Hilbert–Schmidt** if
 
@@ -18,11 +18,11 @@ $$
 
 where the bar denotes closure (in the fermionic case all operators are bounded and no closure is needed).
 
-**Theorem (Shale 1962; Shale–Stinespring 1965).** In both the bosonic and the fermionic case:
+**Theorem.** In both the bosonic and the fermionic case:
 
-1. $T$ is implemented by some unitary $\mathcal{U}$ on the Fock space if and only if $V$ is Hilbert–Schmidt, that is $\operatorname{Tr}(V^*V) < \infty$.
-2. If $\mathcal{U}_1$ and $\mathcal{U}_2$ both implement $T$, then $\mathcal{U}_2 = c\, \mathcal{U}_1$ for some $c \in \mathbb{C}$ with $|c| = 1$.
-3. When $V$ is Hilbert–Schmidt, the vector $\mathcal{U}\Omega$ is the unique (up to a phase) unit vector annihilated by every $\overline{b(f)}$.
+1. (Lill, §1, p. 3, and §3.2.) $T$ is implemented by some unitary $\mathcal{U}$ on the Fock space if and only if $V$ is Hilbert–Schmidt, that is $\operatorname{Tr}(V^*V) < \infty$.
+2. (Standard uniqueness from irreducibility of the Fock representation; see Penrose, Chapter 26 (not read; unverified).) If $\mathcal{U}_1$ and $\mathcal{U}_2$ both implement $T$, then $\mathcal{U}_2 = c\, \mathcal{U}_1$ for some $c \in \mathbb{C}$ with $|c| = 1$.
+3. (From the same uniqueness; Penrose, Chapter 26 (not read; unverified).) When $V$ is Hilbert–Schmidt, the vector $\mathcal{U}\Omega$ is the unique (up to a phase) unit vector annihilated by every $\overline{b(f)}$.
 
 When $V$ is not Hilbert–Schmidt, the representation $f \mapsto b(f)$ is not unitarily equivalent to the Fock representation $f \mapsto a(f)$, so the two vacua define inequivalent representations of the canonical commutation or anticommutation relations.
 
@@ -50,5 +50,5 @@ A good breakdown of this node includes pages for Fock spaces with their creation
 
 ## Sources
 
-- S. Lill, "Implementing Bogoliubov transformations beyond the Shale–Stinespring condition", *Journal of Statistical Physics* 192 (2025), 44 ([arXiv:2204.13407v2](https://arxiv.org/abs/2204.13407v2)), §§3.1–3.2.
+- S. Lill, "Implementing Bogoliubov transformations beyond the Shale–Stinespring condition", *Journal of Statistical Physics* 192 (2025), 44 ([arXiv:2204.13407v2](https://arxiv.org/abs/2204.13407v2)), §1 (p. 3) and §§3.1–3.2.
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (not read; unverified).

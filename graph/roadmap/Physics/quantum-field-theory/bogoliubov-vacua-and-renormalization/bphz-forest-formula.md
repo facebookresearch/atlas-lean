@@ -1,8 +1,8 @@
 # Zimmermann's forest formula for BPHZ renormalization
 
-Zimmermann's forest formula renormalizes a Feynman integrand by subtracting, for every forest of superficially divergent 1PI subgraphs, the product of minus the Taylor operators of those subgraphs. The resulting integrand is absolutely integrable, so BPHZ renormalized amplitudes are finite to all orders.
+Itzykson and Zuber (Chapter 8 (not read; unverified)) state Zimmermann's forest formula: subtracting over all forests of superficially divergent 1PI subgraphs yields an absolutely integrable renormalized Feynman integrand, making BPHZ amplitudes finite to all orders.
 
-**Setting.** Work in Euclidean momentum space $\mathbb{R}^D$ ($D = 4$ for $\phi^4$, $D = 6$ for $\phi^3$) for a scalar theory with mass $m > 0$, and let $\Gamma$ be a connected 1PI Feynman graph with $I$ internal edges, loop number $L$ and external momenta $p = (p_1, \dots, p_{E})$. Fix loop momenta $k = (k_1, \dots, k_L) \in \mathbb{R}^{DL}$ and the internal momenta $\ell_e(k, p)$, linear in $(k, p)$, as in Zimmermann (1969). The unrenormalized integrand is
+**Setting.** Work in Euclidean momentum space $\mathbb{R}^D$ ($D = 4$ for $\phi^4$, $D = 6$ for $\phi^3$) for a scalar theory with mass $m > 0$, and let $\Gamma$ be a connected 1PI Feynman graph with $I$ internal edges, loop number $L$ and external momenta $p = (p_1, \dots, p_{E})$. Fix loop momenta $k = (k_1, \dots, k_L) \in \mathbb{R}^{DL}$ and the internal momenta $\ell_e(k, p)$, linear in $(k, p)$, as in the BPHZ momentum routing (Itzykson and Zuber, Chapter 8 (not read; unverified)). The unrenormalized integrand is
 
 $$
 I_\Gamma(k, p) = \prod_{e=1}^{I} \frac{1}{\ell_e(k, p)^2 + m^2} .
@@ -10,7 +10,7 @@ $$
 
 For a 1PI subgraph $\gamma \subseteq \Gamma$ with $L(\gamma) \ge 1$, let $\omega(\gamma) = D\, L(\gamma) - 2 I(\gamma)$ be its superficial degree of divergence; $\gamma$ is a **renormalization part** if $\omega(\gamma) \ge 0$. The Taylor operator $T_\gamma$ replaces the factor $I_\gamma$ of the integrand by its Taylor polynomial of degree $\omega(\gamma)$ in the external momenta of $\gamma$ (in Zimmermann's parametrization), and $T_\gamma = 0$ if $\omega(\gamma) < 0$. A **forest** of $\Gamma$ is a set $F$ of renormalization parts of $\Gamma$ (possibly empty, possibly containing $\Gamma$) any two of which are either nested ($\gamma \subseteq \gamma'$ or $\gamma' \subseteq \gamma$) or vertex-disjoint; $\mathcal{F}(\Gamma)$ denotes the finite set of forests.
 
-**Theorem (Zimmermann 1969; Bogoliubov–Parasiuk 1957, Hepp 1966).** The renormalized integrand
+**Theorem (Itzykson and Zuber, Chapter 8 (not read; unverified)).** The renormalized integrand
 
 $$
 R_\Gamma(k, p) = \sum_{F \in \mathcal{F}(\Gamma)} \prod_{\gamma \in F} \left( -T_\gamma \right) I_\Gamma(k, p),
@@ -40,5 +40,6 @@ A good breakdown of this node includes pages for Feynman graph integrands with m
 
 ## Sources
 
-- A. Connes and D. Kreimer, "Renormalization in quantum field theory and the Riemann–Hilbert problem I: the Hopf algebra structure of graphs and the main theorem", *Communications in Mathematical Physics* 210 (2000), 249–273 ([arXiv:hep-th/9912092v1](https://arxiv.org/abs/hep-th/9912092v1)), §2, Theorem 1 and Theorem 4.
+- C. Itzykson and J.-B. Zuber, *Quantum Field Theory*, McGraw-Hill, 1980, Chapter 8 (not read; unverified).
+- A. Connes and D. Kreimer, "Renormalization in quantum field theory and the Riemann–Hilbert problem I: the Hopf algebra structure of graphs and the main theorem", *Communications in Mathematical Physics* 210 (2000), 249–273 ([arXiv:hep-th/9912092v1](https://arxiv.org/abs/hep-th/9912092v1)), Theorem 4 (supports only the dimensional-regularization Birkhoff-decomposition item under `## Expansion`, not the BPHZ forest formula or its convergence).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (not read; unverified).

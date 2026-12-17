@@ -1,6 +1,6 @@
 # Goldstone's theorem on spontaneous symmetry breaking
 
-When a continuous symmetry group $G$ is broken to the stabilizer $H$ of a vacuum, there are massless modes. Classically, the Hessian of an invariant potential at a minimum has at least $\dim G - \dim H$ zero eigenvalues. In local relativistic quantum field theory, a conserved current whose charge does not annihilate the vacuum forces massless states into the energy-momentum spectrum.
+Weinberg (Vol. II, §19.2 (not read; unverified)) states Goldstone's theorem: breaking a continuous symmetry $G$ to the stabilizer $H$ gives at least $\dim G - \dim H$ zero Hessian eigenvalues classically, and in local relativistic QFT a conserved current not annihilating the vacuum forces massless states in the spectrum.
 
 **Classical (Hessian) form.** Let $G$ be a Lie group with Lie algebra $\mathfrak{g}$, let $\rho : G \to \mathrm{GL}(\mathcal{V})$ be a smooth representation on a finite-dimensional real vector space $\mathcal{V}$, and let $V : \mathcal{V} \to \mathbb{R}$ be a $C^2$ function with $V(\rho(g)\phi) = V(\phi)$ for all $g \in G$ and $\phi \in \mathcal{V}$. Let $\phi_0 \in \mathcal{V}$ be a critical point of $V$ (for instance a minimum), let $H = \{g \in G : \rho(g)\phi_0 = \phi_0\}$ be its stabilizer, a closed subgroup with Lie algebra $\mathfrak{h} = \{X \in \mathfrak{g} : d\rho(X)\phi_0 = 0\}$, and let $\operatorname{Hess} V(\phi_0)$ be the symmetric bilinear form of second derivatives of $V$ at $\phi_0$. Then:
 

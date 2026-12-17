@@ -1,6 +1,6 @@
 # Relativistic angular momentum tensor and the Poincaré Lie algebra
 
-The relativistic angular momentum of an isolated system is the antisymmetric tensor $M^{\mu\nu}$ built from its energy-momentum tensor. It is conserved, shifts by $-a^\mu P^\nu + a^\nu P^\mu$ when the origin moves to $a$, and its quantum counterparts, with the momenta $P^\mu$, span the Poincaré Lie algebra.
+Landau and Lifshitz (§§14, 32 (not read; unverified)) and Weinberg (Vol. I, §2.4 (not read; unverified)) define the relativistic angular momentum tensor $M^{\mu\nu}$ and state that it is conserved, shifts by $-a^\mu P^\nu + a^\nu P^\mu$ under translation by $a$, and spans the Poincaré algebra with $P^\mu$.
 
 **Conventions.** Minkowski space $\mathbb{R}^{1,3}$ has coordinates $x = (x^0, x^1, x^2, x^3)$, with $x^0 = t$ and $c = 1$, and metric $\eta = \operatorname{diag}(+1, -1, -1, -1)$. Indices are raised and lowered with $\eta$, so $x_\mu = \eta_{\mu\nu} x^\nu$, $\partial^\mu = \eta^{\mu\nu} \partial_\nu$ and $a \cdot b = a^\mu b_\mu$. Repeated indices are summed over $0, 1, 2, 3$; Latin indices $j, k$ run over $1, 2, 3$. The same conventions hold on every page of this folder.
 

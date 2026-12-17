@@ -1,6 +1,6 @@
 # Higgs mechanism and the electroweak gauge-boson mass matrix
 
-A Higgs doublet of hypercharge $\tfrac12$ with vacuum value $(0, v/\sqrt2)$ breaks $\mathrm{SU}(2)_L \times \mathrm{U}(1)_Y$ to electromagnetic $\mathrm{U}(1)$ and gives the gauge bosons masses $m_W = \tfrac12 g v$, $m_Z = \tfrac12 \sqrt{g^2 + g'^2}\, v$ and $m_\gamma = 0$, with Weinberg angle $\tan\theta_W = g'/g$, charge $e = g \sin\theta_W$ and tree-level $\rho = 1$.
+Peskin and Schroeder (§§20.1–20.2 (not read; unverified)) and Weinberg (Vol. II, §21.3 (not read; unverified)) state that a hypercharge-$\tfrac12$ Higgs doublet with VEV $(0, v/\sqrt2)$ breaks $\mathrm{SU}(2)_L \times \mathrm{U}(1)_Y$ to $\mathrm{U}(1)_{\mathrm{em}}$, yielding $m_W = \tfrac12 gv$, $m_Z = \tfrac12\sqrt{g^2+g'^2}\,v$, $m_\gamma = 0$, $e = g\sin\theta_W$, and $\rho = 1$.
 
 **Setting.** Let $g, g' > 0$, $v > 0$ and $\lambda > 0$, and let $\tau^a = \tfrac12 \sigma^a$ ($a = 1, 2, 3$) with the Pauli matrices $\sigma^a$. The Higgs field $\Phi : \mathbb{R}^{1,3} \to \mathbb{C}^2$ is an $\mathrm{SU}(2)_L$ doublet of hypercharge $Y = \tfrac12$, coupled to real gauge fields $W^a_\mu$ and $B_\mu$ (metric $\eta = \operatorname{diag}(+1, -1, -1, -1)$) by
 

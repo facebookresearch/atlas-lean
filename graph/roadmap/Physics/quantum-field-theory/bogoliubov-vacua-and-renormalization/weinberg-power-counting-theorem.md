@@ -1,6 +1,6 @@
 # Weinberg's power-counting theorem for Feynman integrals
 
-Weinberg's theorem: a Euclidean Feynman integral with positive masses converges absolutely if the integrand's power-counting degree is negative along every subspace of loop momenta. For a scalar graph this holds exactly when every 1PI subgraph $\gamma$ has superficial degree $D\, L(\gamma) - 2 I(\gamma) < 0$.
+Itzykson and Zuber (Chapter 8 (not read; unverified)) state Weinberg's power-counting theorem: a massive Euclidean Feynman integral converges absolutely if its degree is negative along every loop-momentum subspace, which for a scalar graph holds iff every 1PI subgraph $\gamma$ has $D\,L(\gamma) - 2I(\gamma) < 0$.
 
 **Setting.** Let $D \ge 1$, $L \ge 1$ and $n \ge 1$. For each $e \in \{1, \dots, n\}$ let $c_e = (c_{e1}, \dots, c_{eL}) \in \mathbb{R}^L$, $q_e \in \mathbb{R}^D$ and $m_e > 0$, and write
 

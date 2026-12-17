@@ -1,30 +1,27 @@
 # Connes–Kreimer Hopf algebra of Feynman graphs
 
-The Connes–Kreimer Hopf algebra is the commutative polynomial algebra on one-particle-irreducible Feynman graphs, graded by loop number. Its coproduct sums over divergent subgraphs $\gamma \subset \Gamma$ the terms $\gamma \otimes \Gamma/\gamma$, where $\Gamma/\gamma$ contracts each component of $\gamma$ to a vertex, and its antipode is given recursively.
+The Connes–Kreimer Hopf algebra is the commutative polynomial algebra on all one-particle-irreducible Feynman graphs of a quantum field theory, equipped with external structures and graded by loop number. Its coproduct sums over divergent subgraphs $\gamma \subset \Gamma$ and external-structure indices, and its antipode is defined recursively.
 
-**Graphs (scalar $\phi^3$ theory in dimension $6$).** A **Feynman graph** $\Gamma$ consists of a finite nonempty set of vertices, a finite set of internal edges (each joining two vertices, loops and multiple edges allowed) and a finite set of external legs (each attached to one vertex), such that every vertex has valence $2$ or $3$, counting internal edge ends and external legs. Write $V(\Gamma)$, $I(\Gamma)$, $E(\Gamma)$ for the numbers of vertices, internal edges and external legs, and $L(\Gamma) = I(\Gamma) - V(\Gamma) + \#\{\text{connected components}\}$ for the loop number. A connected graph is **one-particle irreducible (1PI)** if it stays connected after deleting any one internal edge. Its **superficial degree of divergence** is $\omega(\Gamma) = 6 - 2E(\Gamma)$; this equals $6L(\Gamma) - 2I(\Gamma)$ when all vertices are trivalent, and a bivalent vertex is a mass or kinetic counterterm insertion of weight $2$. Let $\mathcal{G}$ be the set of isomorphism classes of connected 1PI graphs with $L(\Gamma) \ge 1$ and $E(\Gamma) \in \{2, 3\}$, the **superficially divergent** ones.
+**Graphs and external structures (Connes–Kreimer 2000, §2).** Fix a renormalizable quantum field theory (in the paper's main example, scalar $\phi^3$ theory in $D = 6$ dimensions). A **Feynman graph** $\Gamma$ consists of vertices, internal edges and external legs; a connected graph is **one-particle irreducible (1PI)** if it remains connected after deleting any one internal edge. Each 1PI graph $\Gamma$ is equipped with an **external structure** (in §2, specified for two-legged self-energy graphs by an index $i \in \{0, 1\}$, where $i = 0$ denotes nullified external momenta and $i = 1$ denotes the momentum-derivative structure of equation (2), and uniquely fixed for graphs with three or more external legs). The loop number is $L(\Gamma) = I(\Gamma) - V(\Gamma) + \#\{\text{connected components}\}$, where $V(\Gamma)$ and $I(\Gamma)$ are the numbers of vertices and internal edges.
 
-For $\Gamma \in \mathcal{G}$, an **admissible subgraph** is a subgraph $\gamma$, given by a set of internal edges of $\Gamma$ together with their end vertices, whose connected components $\gamma_1, \dots, \gamma_r$ ($r \ge 1$) are pairwise vertex-disjoint and each lie in $\mathcal{G}$ when given as external legs the remaining edge ends and legs of $\Gamma$ at their vertices; it is **proper** if $\gamma \ne \Gamma$. The **quotient** $\Gamma/\gamma$ is obtained by contracting each $\gamma_i$ to a single vertex of valence $E(\gamma_i)$; it lies in $\mathcal{G}$, with $E(\Gamma/\gamma) = E(\Gamma)$ and $L(\Gamma/\gamma) = L(\Gamma) - \sum_i L(\gamma_i)$.
+For a 1PI graph $\Gamma$, an **admissible subgraph** $\gamma \subsetneq \Gamma$ is a proper nonempty disjoint union $\gamma = \gamma_1 \cup \cdots \cup \gamma_r$ of 1PI subgraphs of $\Gamma$ (each superficially divergent in the theory; for $\phi^3_6$, having two or three external legs). Given a multi-index $i = (i_1, \dots, i_r)$ specifying the external structure on each component $\gamma_k$, the **contracted graph** $\Gamma/\gamma_{(i)}$ is obtained by collapsing each component $\gamma_k$ to a vertex carrying the corresponding external structure, while preserving the external structure of $\Gamma$.
 
-**Definition (Connes–Kreimer 2000).** Let $\mathcal{H}_{\mathrm{FG}} = \mathbb{Q}[\mathcal{G}]$ be the free commutative $\mathbb{Q}$-algebra on $\mathcal{G}$, with unit $1$ (the empty graph), graded by $\deg \Gamma = L(\Gamma)$ extended additively to monomials; a monomial $\gamma_1 \cdots \gamma_r$ is identified with the disjoint union of its factors. Define algebra homomorphisms $\varepsilon : \mathcal{H}_{\mathrm{FG}} \to \mathbb{Q}$ by $\varepsilon(\Gamma) = 0$ for $\Gamma \in \mathcal{G}$, and $\Delta : \mathcal{H}_{\mathrm{FG}} \to \mathcal{H}_{\mathrm{FG}} \otimes \mathcal{H}_{\mathrm{FG}}$ on generators by
+**Definition and Theorem (Connes–Kreimer 2000, §2, equations (3), (6), (30)–(37), Theorem 1).** Let $\mathcal{H}$ be the commutative algebra over $\mathbb{C}$ with linear basis given by all finite disjoint unions of 1PI Feynman graphs (equation (3)), with product given by disjoint union and unit $1$ the empty graph $\emptyset$, graded by loop number $L$ (equations (30)–(34); the number of internal edges or vertices also defines a grading). Define algebra homomorphisms $\varepsilon : \mathcal{H} \to \mathbb{C}$ by $\varepsilon(\emptyset) = 1$ and $\varepsilon(\Gamma) = 0$ for nonempty $\Gamma$, and $\Delta : \mathcal{H} \to \mathcal{H} \otimes \mathcal{H}$ on 1PI generators by equation (6):
 
 $$
-\Delta(\Gamma) = \Gamma \otimes 1 + 1 \otimes \Gamma + \sum_{\gamma} \gamma \otimes \Gamma/\gamma ,
+\Delta(\Gamma) = \Gamma \otimes 1 + 1 \otimes \Gamma + \sum_{\gamma,\, i} \gamma_{(i)} \otimes \Gamma/\gamma_{(i)} ,
 $$
 
-the sum running over all proper admissible subgraphs $\gamma$ of $\Gamma$, with $\gamma = \gamma_1 \cdots \gamma_r$ read as a monomial. Then:
+where the sum runs over all proper admissible subgraphs $\gamma = \gamma_1 \cup \cdots \cup \gamma_r \subsetneq \Gamma$ and all admissible external-structure multi-indices $i$, with $\gamma_{(i)}$ read as the product of its components in $\mathcal{H}$. Then:
 
-1. $(\mathcal{H}_{\mathrm{FG}}, \Delta, \varepsilon)$ is a commutative bialgebra: $\Delta$ is coassociative, $(\Delta \otimes \mathrm{id})\Delta = (\mathrm{id} \otimes \Delta)\Delta$, and $\varepsilon$ is a counit.
-2. It is graded and connected: $\Delta$ preserves the loop grading and the degree-$0$ part is $\mathbb{Q} \cdot 1$.
-3. Hence it is a Hopf algebra, with antipode the algebra homomorphism $S$ determined on generators by the recursion
+1. $(\mathcal{H}, \Delta, \varepsilon)$ is a graded, connected, commutative bialgebra: $\Delta$ is coassociative, $\varepsilon$ is a counit, $\Delta$ preserves the loop grading, and the degree-$0$ part is $\mathbb{C} \cdot 1$.
+2. Hence $(\mathcal{H}, \Delta)$ is a Hopf algebra (Theorem 1), whose antipode $S$ is the algebra homomorphism determined recursively on 1PI generators by equations (35)–(37):
 
     $$
-    S(\Gamma) = -\Gamma - \sum_{\gamma} S(\gamma)\, \Gamma/\gamma ,
+    S(\Gamma) = -\Gamma - \sum_{\gamma,\, i} S(\gamma_{(i)})\, \Gamma/\gamma_{(i)} ,
     $$
 
-    over the same proper admissible subgraphs, where $S(\gamma_1 \cdots \gamma_r) = S(\gamma_1) \cdots S(\gamma_r)$ involves only graphs of loop number less than $L(\Gamma)$.
-
-The same construction applies to other renormalizable theories, with the vertex and edge types and the degree $\omega$ of that theory.
+    where each term in the sum has strictly smaller loop number than $\Gamma$.
 
 ## Depends on
 
@@ -36,6 +33,6 @@ None.
 
 ## Sources
 
-- A. Connes and D. Kreimer, "Renormalization in quantum field theory and the Riemann–Hilbert problem I: the Hopf algebra structure of graphs and the main theorem", *Communications in Mathematical Physics* 210 (2000), 249–273 ([arXiv:hep-th/9912092v1](https://arxiv.org/abs/hep-th/9912092v1)), §2, equation (3), Theorem 1 and Theorem 2.
+- A. Connes and D. Kreimer, "Renormalization in quantum field theory and the Riemann–Hilbert problem I: the Hopf algebra structure of graphs and the main theorem", *Communications in Mathematical Physics* 210 (2000), 249–273 ([arXiv:hep-th/9912092v1](https://arxiv.org/abs/hep-th/9912092v1)), §2, equations (2)–(3), (6), (30)–(37), and Theorem 1.
 - A. Connes and M. Marcolli, *Noncommutative Geometry, Quantum Fields and Motives*, American Mathematical Society Colloquium Publications 55, 2008, Chapter 1 (not read; unverified).
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (not read; unverified).

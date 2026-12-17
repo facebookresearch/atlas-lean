@@ -1,6 +1,6 @@
 # Pauli–Lubanski pseudovector and the Poincaré Casimir invariants
 
-The Pauli–Lubanski operator $W^\mu = -\tfrac12 \varepsilon^{\mu\nu\rho\sigma} M_{\nu\rho} P_\sigma$ is orthogonal to $P^\mu$, commutes with the translations and transforms as a four-vector. $P_\mu P^\mu$ and $W_\mu W^\mu$ commute with every generator; they equal $m^2$ and $-m^2 s(s+1)$ for mass $m > 0$ and spin $s$, and $W^\mu = h P^\mu$ for helicity $h$.
+Maggiore (Chapter 2 (not read; unverified)) and Weinberg (Vol. I, §2.5 (not read; unverified)) define the Pauli–Lubanski operator $W^\mu = -\tfrac12 \varepsilon^{\mu\nu\rho\sigma} M_{\nu\rho} P_\sigma$ and state that $P^2$ and $W^2$ are Casimir invariants equalling $m^2$ and $-m^2 s(s+1)$ for massive spin-$s$ states, with $W^\mu = h P^\mu$ for helicity $h$.
 
 **Conventions.** As in [the Poincaré Lie algebra page](relativistic-angular-momentum-tensor.md): metric $\eta = \operatorname{diag}(+1, -1, -1, -1)$, $U(a, 1) = e^{i P \cdot a}$, and generators $P^\mu$, $M^{\mu\nu} = -M^{\nu\mu}$ obeying
 

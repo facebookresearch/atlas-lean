@@ -1,6 +1,6 @@
 # Haag's theorem on the interaction picture
 
-If a relativistic scalar field is unitarily equivalent at time zero to a free field of mass $m > 0$, by a unitary intertwining the Euclidean symmetries, then its Wightman functions up to four points coincide with the free ones (Haag 1955; Hall–Wightman 1957). So no unitary interaction picture can relate a free field to a genuinely interacting one.
+Streater and Wightman (Chapter 4 (not read; unverified)) state Haag's theorem: a relativistic scalar field unitarily equivalent at time zero to a free mass-$m>0$ field via a Euclidean-intertwining unitary has the same Wightman functions up to four points, ruling out a unitary interaction picture.
 
 **Setting.** Let $m > 0$. For $j = 1, 2$ let $(\mathcal{H}_j, U_j, \Omega_j, \mathcal{D}_j, \phi_j)$ be a [Wightman quantum field theory](../axiomatic-and-constructive-qft/wightman-axioms-for-quantum-fields.md) of one Hermitian scalar field on $\mathbb{R}^{1,3}$, where:
 
