@@ -30,9 +30,9 @@ def EarlierOccurrence {α : Type*} (text phrase : List α) (start : ℕ) : Prop 
 def IsFactorization {α : Type*} (text : List α) (phrases : List (List α)) : Prop :=
   phrases.flatten = text ∧
     ∀ i : Fin phrases.length,
-      phrases[i] ≠ [] ∧
-        (phrases[i].length = 1 ∨
-          EarlierOccurrence text phrases[i] (phrases.take i.val).flatten.length)
+      phrases.get i ≠ [] ∧
+        ((phrases.get i).length = 1 ∨
+          EarlierOccurrence text (phrases.get i) (phrases.take i.val).flatten.length)
 
 /-- At each phrase start, if a nonempty prefix has an earlier occurrence, take a longest such
 prefix; otherwise take the next symbol. -/
@@ -40,7 +40,7 @@ def IsGreedyFactorization {α : Type*} (text : List α) (phrases : List (List α
   IsFactorization text phrases ∧
     ∀ i : Fin phrases.length,
       let start := (phrases.take i.val).flatten.length
-      let phrase := phrases[i]
+      let phrase := phrases.get i
       (EarlierOccurrence text phrase start ∧
         ∀ candidate : List α, StringMatching.MatchAt candidate text start →
           EarlierOccurrence text candidate start → candidate.length ≤ phrase.length) ∨
