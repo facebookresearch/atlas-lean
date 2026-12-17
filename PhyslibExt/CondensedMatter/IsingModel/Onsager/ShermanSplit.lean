@@ -211,11 +211,13 @@ def ons_isFirstReturnSegment (e : E) (s : List E) : Prop :=
   ∃ interior : List E,
     s = e :: interior ++ [e] ∧ ∀ x ∈ interior, x ≠ e
 
+omit [DecidableEq E] in
 lemma ons_firstReturnSegment_head {e : E} {s : List E}
     (hs : ons_isFirstReturnSegment e s) : s.head? = some e := by
   obtain ⟨interior, rfl, _⟩ := hs
   simp
 
+omit [DecidableEq E] in
 lemma ons_firstReturnSegment_last {e : E} {s : List E}
     (hs : ons_isFirstReturnSegment e s) : s.getLast? = some e := by
   obtain ⟨interior, rfl, _⟩ := hs
@@ -344,6 +346,7 @@ lemma ons_count_ofFn_eq_visitCount (e : E) {n : ℕ} (v : Fin n → E) :
   rw [← Finset.card_subtype]
   simp
 
+omit [DecidableEq E] in
 lemma ons_glue_append_terminal (e : E) (ss : List (List E)) :
     ons_glue e (ss ++ [[e]]) = ons_glue e ss := by
   induction ss with

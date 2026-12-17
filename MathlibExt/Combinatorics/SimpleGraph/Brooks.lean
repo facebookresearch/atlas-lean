@@ -384,7 +384,6 @@ private theorem exists_adj_of_closed_piece {V : Type*} [Fintype V] [DecidableEq 
 private theorem subset_of_cut_avoiding {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V)
     {x y u : V} {D : Finset V} (hxy : x ≠ y)
-    (_hxD : x ∉ D) (_hyD : y ∉ D)
     (hclosed : ∀ d ∈ D, ∀ z : V, G.Adj d z → z ∈ D ∨ z = x ∨ z = y)
     (huD : u ∈ D)
     (hLx : LinkedOn G (Finset.univ.erase x))
@@ -799,7 +798,7 @@ private theorem exists_nonseparating_neighbor {V : Type*} [Fintype V] [Decidable
           rw [Finset.sdiff_sdiff_eq_self hSsub]
           exact fun s hs t htS hadj => hno' t htS s hs hadj.symm
         have hsubD : W \ S ⊆ D := by
-          have h := subset_of_cut_avoiding G hxy hxD hyD hclosed huD (h2conn x)
+          have h := subset_of_cut_avoiding G hxy hclosed huD (h2conn x)
             (W \ S) (by rwa [hW] at hWTsub ⊢) hyWT
             (by rwa [hW] at hnoB ⊢)
           exact h
@@ -813,7 +812,7 @@ private theorem exists_nonseparating_neighbor {V : Type*} [Fintype V] [Decidable
         obtain ⟨u', hu', hxu', hL'⟩ := ih u (W \ S) hle' hxu_ne hWTne hxWT huWT hclosedB
         exact ⟨u', hsubD hu', hxu', hL'⟩
       · have hsubD : S ⊆ D :=
-          subset_of_cut_avoiding G hxy hxD hyD hclosed huD (h2conn x)
+          subset_of_cut_avoiding G hxy hclosed huD (h2conn x)
             S hSsub hyS hno'
         have hssub : S ⊂ D :=
           Finset.ssubset_iff_subset_ne.mpr ⟨hsubD, fun h => huS (h.symm ▸ huD)⟩
