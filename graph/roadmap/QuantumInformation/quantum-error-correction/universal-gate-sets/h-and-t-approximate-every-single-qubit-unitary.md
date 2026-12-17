@@ -19,6 +19,9 @@ by $2\pi\lambda$ with $\lambda$ irrational approximate every rotation about the 
 before this page is ready. The Euler decomposition is linked below; for two orthogonal axes $n_1$, $n_2$ conjugate its
 $z$–$y$ form by a rotation taking the $z$ and $y$ axes to $n_1$ and $n_2$.
 
+- Prove that for irrational $\lambda$ and every real $\varphi$ and $\varepsilon > 0$ there is $n \in \mathbb N$ with $|e^{in\lambda\pi} - e^{i\varphi}| < \varepsilon$ (stated without proof in Boykin, Mor, Pulver, Roychowdhury and Vatan, 1999, arXiv:quant-ph/9906054v1, Section 3, before equations (10)–(11), p. 3).
+- Prove that for irrational $\lambda$ and a unit vector $\hat n$, the powers of $e^{i\lambda\pi\,\hat n\cdot\vec\sigma}$ (the rotation by $2\pi\lambda$ about $\hat n$) approximate $e^{i\alpha\,\hat n\cdot\vec\sigma}$ for every real $\alpha$ (stated without proof in Boykin, Mor, Pulver, Roychowdhury and Vatan, 1999, arXiv:quant-ph/9906054v1, Section 3, equations (10)–(11), p. 3).
+
 ## Depends on
 
 - [Unitary evolution and elementary gates](../../quantum-foundations/unitary-evolution-and-elementary-gates.md)
@@ -30,3 +33,4 @@ $z$–$y$ form by a rotation taking the $z$ and $y$ axes to $n_1$ and $n_2$.
 ## Sources
 
 - P. O. Boykin, T. Mor, M. Pulver, V. Roychowdhury and F. Vatan, *A new universal and fault-tolerant quantum basis*, Inform. Process. Lett. 75 (2000), 101–107, arXiv:quant-ph/9906054v1 (section, equation and appendix numbers of that version), Section 3, equations (5)–(14), and Appendix B, Theorem B.1.
+- arXiv:quant-ph/9906054v1 (1999), read; published as P. O. Boykin, T. Mor, M. Pulver, V. Roychowdhury and F. Vatan, Inform. Process. Lett. 75 (2000), 101–107.
