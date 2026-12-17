@@ -20,3 +20,7 @@ Combines [Hochschild calculus and Calabi–Yau structures](../hochschild-calculu
 - [The first-order Calabi–Yau map agrees with the quilt functor](ganatra-first-order-calabi-yau-quilt-comparison.md)
 - [The equivariant Floer unit determines the smooth Calabi–Yau class](ganatra-equivariant-unit-calabi-yau-class.md)
 - [Annulus comparison for the cotangent-fiber open–closed map](annulus-comparison-for-cotangent-fiber-open-closed-map.md)
+- [Lagrangian action of a quadratic mechanical Hamiltonian](quadratic-cotangent-lagrangian-action.md)
+- [Sharp action bound for a cotangent lift](quadratic-cotangent-action-bound.md)
+- [Hybrid moduli space for the cotangent Morse–Floer comparison](cotangent-morse-floer-hybrid-space.md)
+- [Action rigidity for periodic hybrid trajectories](periodic-hybrid-action-rigidity.md)
