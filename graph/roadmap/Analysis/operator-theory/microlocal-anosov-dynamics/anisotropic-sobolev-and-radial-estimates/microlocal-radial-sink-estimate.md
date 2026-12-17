@@ -14,21 +14,24 @@ for a constant $C > 0$ independent of $u$ and uniform for $\lambda$ in compact s
 
 ## Expansion
 
-A complete expansion of the radial sink estimate relies on foundational pseudodifferential calculus not yet in the base graph:
-
-- **Pseudodifferential calculus on closed manifolds:** $\Psi^m(M; \mathcal{E})$, composition, formal adjoints, microlocal operator wavefront set $\mathrm{WF}'$, elliptic sets, and sharp Gårding inequality.
-- **Positive commutator construction near $L_-$:** construct an escape cutoff supported near $L_-$ whose $H_p$-derivative has sign controlled outside a punctured shell $\mathrm{Ell}(B_1)$, using fiber growth along $E_u^*$ together with $s < s_0'(\mathbf{P}, \operatorname{Im}\lambda)$ to obtain positivity at $L_-$.
-- **Regularization and passage to the limit:** apply a smoothing regularizer (valid without a priori regularity above $s$ at $L_-$ because $s < s_0'$) and pass to the limit.
+- **Pseudodifferential calculus on closed manifolds:** Here $\mathrm{WF}'(A)$ is the cosphere image of the full-symbol microsupport of $A$. The remaining prerequisites are the global construction of $\Psi^m(M;\mathcal E)$, including compatibility under changes of chart and frame, composition, formal adjoints, elliptic sets, and the sharp Gårding inequality.
+- **Positive commutator near $L_-$:** Forward fiber growth gives a homogeneous weight, and the regularized cutoff has a symbol sign defect supported away from the sink. The classical proof still requires quantizing the cutoff, placing the defect inside the punctured shell $\mathrm{Ell}(B_1)$ with the required backward trajectories staying in $\mathrm{Ell}(B)$, and controlling the lower-order terms of $\mathbf P-\lambda$ to obtain the threshold $s<s_0'(\mathbf P,\operatorname{Im}\lambda)$ and uniformity on compact spectral subsets.
+- **Regularization and passage to the limit:** The symbol inequality is uniform in the regularizing parameter. The operator argument must still justify the regularized commutator pairing and estimates for distributional data without assuming higher regularity at $L_-$, then pass to the limit and obtain the stated $H^s$ estimate with the $H^{-N}$ remainder.
 
 ## Depends on
 
+
 - [Symplectic lift of an Anosov flow and cotangent hyperbolicity](symplectic-lift-and-cotangent-hyperbolicity.md)
 - [Hörmander's wavefront set](../../../distributions/wavefront-sets/hormander-wavefront-set.md)
+- [Microsupport of a bundle pseudodifferential operator](pseudodifferential-operator-microsupport.md)
 
 ## Proof depends on
 
+
 - [Symplectic lift of an Anosov flow and cotangent hyperbolicity](symplectic-lift-and-cotangent-hyperbolicity.md)
 - [Hörmander's wavefront set](../../../distributions/wavefront-sets/hormander-wavefront-set.md)
+- [A growing homogeneous fiber weight near a radial sink](radial-sink-growing-fiber-weight.md)
+- [Uniform sign bound for a regularized radial sink commutant symbol](radial-sink-regularized-symbol-sign.md)
 
 ## Sources
 
