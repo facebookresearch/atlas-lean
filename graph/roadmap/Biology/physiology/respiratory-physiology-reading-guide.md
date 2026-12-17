@@ -7,7 +7,7 @@ Whitfield and colleagues study this spatial question on a resistive tree using a
 ## Depends on
 
 - [Alveolar carbon dioxide is inversely proportional to alveolar ventilation](respiration/alveolar-ventilation-equation.md)
-- [Pump power and the Poiseuille pipe law](../../Physics/fluid-mechanics/pipe-flow-networks/pump-power-and-the-poiseuille-pipe-law.md)
+- [Pump power and the Poiseuille pipe law](../../Physics/fluid-mechanics/pipe-flow/pipe-flow-networks/pump-power-and-the-poiseuille-pipe-law.md)
 
 ## Sources
 

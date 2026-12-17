@@ -20,17 +20,17 @@ $$
 \frac{DQ}{Dt} = 0.
 $$
 
-This theorem generalizes [shallow-water potential vorticity conservation](../shallow-water-potential-vorticity/shallow-water-potential-vorticity-conser.md) and the nonrotating [ideal vorticity equation](../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md) to three-dimensional stratified rotating flows.
+This theorem generalizes [shallow-water potential vorticity conservation](../shallow-water-potential-vorticity/shallow-water-potential-vorticity-conser.md) and the nonrotating [ideal vorticity equation](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md) to three-dimensional stratified rotating flows.
 
 ## Depends on
 
-- [The vorticity equation of an ideal incompressible fluid](../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
+- [The vorticity equation of an ideal incompressible fluid](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 - [Algebraic decomposition of the acceleration in a rotating frame](../../../Physics/classical-mechanics/rigid-bodies-and-mechanisms/rotating-frames-and-the-coriolis-force/rotating-acceleration-decomposition.md)
 - [Shallow-water potential vorticity is conserved along a trajectory](../shallow-water-potential-vorticity/shallow-water-potential-vorticity-conser.md)
 
 ## Proof depends on
 
-- [The vorticity equation of an ideal incompressible fluid](../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
+- [The vorticity equation of an ideal incompressible fluid](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 - [Algebraic decomposition of the acceleration in a rotating frame](../../../Physics/classical-mechanics/rigid-bodies-and-mechanisms/rotating-frames-and-the-coriolis-force/rotating-acceleration-decomposition.md)
 
 ## Sources

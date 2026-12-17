@@ -24,7 +24,7 @@ where $B_2'$ has units of reciprocal mass concentration and $B_3'$ of its square
 
 ## Context
 
-Undergraduate physical chemistry for the life sciences. Osmometry is a classical method for macromolecular molar mass, and osmotic pressure differences drive water flux across membranes, as in the [reverse-osmosis flux law](../../../../Physics/fluid-mechanics/filtration-and-sedimentation/membrane-flux-with-a-reflection-coefficient.md). Osmotic swelling of hydrogels is a related application outside this page.
+Undergraduate physical chemistry for the life sciences. Osmometry is a classical method for macromolecular molar mass, and osmotic pressure differences drive water flux across membranes, as in the [reverse-osmosis flux law](../../../../Physics/fluid-mechanics/viscous-flow/filtration-and-sedimentation/membrane-flux-with-a-reflection-coefficient.md). Osmotic swelling of hydrogels is a related application outside this page.
 
 ## Depends on
 

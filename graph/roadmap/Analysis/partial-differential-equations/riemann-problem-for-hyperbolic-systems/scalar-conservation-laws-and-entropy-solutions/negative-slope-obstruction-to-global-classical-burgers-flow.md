@@ -4,7 +4,7 @@ Let $g\in C^1(\mathbb R)$ be not nondecreasing. There is no $u\in C^1([0,\infty)
 
 ## Depends on
 
-- [Burgers flux](../../../../Physics/fluid-mechanics/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the flux of the classical equation.
+- [Burgers flux](../../../../Physics/fluid-mechanics/compressible-flow/scalar-shocks-jump-relations-for-one-dimensional/burgers-flux.md): the flux of the classical equation.
 - [Space-time point](spacetime-point.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)

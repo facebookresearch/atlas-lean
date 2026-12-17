@@ -18,8 +18,8 @@ with Biot–Savart law $-(\partial_{rr} + \frac{1}{r}\partial_r + \partial_{zz})
 
 ## Depends on
 
-- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
-- [Biot–Savart law recovering velocity from vorticity](../../../../Physics/fluid-mechanics/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
+- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
+- [Biot–Savart law recovering velocity from vorticity](../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
 
 ## Proof depends on
 

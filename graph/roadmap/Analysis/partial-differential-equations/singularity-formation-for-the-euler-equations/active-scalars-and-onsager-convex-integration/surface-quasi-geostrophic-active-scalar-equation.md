@@ -15,8 +15,8 @@ where $(-\Delta)^{-1 + \alpha}$ is the Fourier multiplier with symbol $|\xi|^{-2
 
 ## Depends on
 
-- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
-- [Biot–Savart law recovering velocity from vorticity](../../../../Physics/fluid-mechanics/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
+- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
+- [Biot–Savart law recovering velocity from vorticity](../../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
 
 ## Proof depends on
 

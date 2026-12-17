@@ -80,7 +80,7 @@ Computer-science developments, including algorithms applied to other domains.
 
 Physics developments. **Implemented examples:**
 
-- [Uniqueness of pipe-network flows and heads with one anchored head](../roadmap/Physics/fluid-mechanics/pipe-flow-networks/pipe-flow-equations-unique-of-anchor.md),
+- [Uniqueness of pipe-network flows and heads with one anchored head](../roadmap/Physics/fluid-mechanics/pipe-flow/pipe-flow-networks/pipe-flow-equations-unique-of-anchor.md),
   in `PhyslibExt/FluidDynamics/Hydraulics/PipeNetworkHeads.lean`.
 
 **Planned physics for PhyslibExt:**

@@ -16,4 +16,4 @@ Ertel potential vorticity conservation, continuous and two-layer quasi-geostroph
 - [Quasigeostrophic energy and enstrophy](../quasigeostrophic-energy-and-enstrophy/README.md): barotropic/equivalent-barotropic QG energy and potential enstrophy conservation.
 - [Thermal wind balance](../thermal-wind-balance/README.md): vertical geostrophic shear linked to horizontal buoyancy gradients.
 - [Buoyancy frequency of a stratified ocean](../buoyancy-frequency-of-a-stratified-ocean/README.md): Brunt–Vaisala frequency of stratified fluids.
-- [Rotational fluid motion](../../../Physics/fluid-mechanics/rotational-fluid-motion/README.md): Euler vorticity equation, Kelvin circulation, and Rayleigh inflection-point criterion.
+- [Rotational fluid motion](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/README.md): Euler vorticity equation, Kelvin circulation, and Rayleigh inflection-point criterion.

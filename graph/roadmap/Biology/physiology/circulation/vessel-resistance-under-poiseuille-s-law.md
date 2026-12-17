@@ -3,7 +3,7 @@
 Model a blood vessel as a uniform horizontal circular tube of length $L > 0$ and radius $r > 0$ carrying a fluid of
 viscosity $\mu > 0$ in laminar Poiseuille flow. Its inlet-minus-outlet pressure drop $\Delta p$ at the signed volumetric
 flow $Q$ obeys
-[Poiseuille's law](../../../Physics/fluid-mechanics/pipe-flow-networks/pump-power-and-the-poiseuille-pipe-law.md),
+[Poiseuille's law](../../../Physics/fluid-mechanics/pipe-flow/pipe-flow-networks/pump-power-and-the-poiseuille-pipe-law.md),
 $\Delta p = 8 \mu L Q / (\pi r^4)$.
 The **resistance** of the tube is the ratio
 
@@ -23,7 +23,7 @@ This scaling law concerns the idealized tube model, not the measured resistance 
 
 Statement prerequisites:
 
-- [Pump power and the Poiseuille pipe law](../../../Physics/fluid-mechanics/pipe-flow-networks/pump-power-and-the-poiseuille-pipe-law.md), for Poiseuille's law as a constitutive law
+- [Pump power and the Poiseuille pipe law](../../../Physics/fluid-mechanics/pipe-flow/pipe-flow-networks/pump-power-and-the-poiseuille-pipe-law.md), for Poiseuille's law as a constitutive law
 
 ## Sources
 

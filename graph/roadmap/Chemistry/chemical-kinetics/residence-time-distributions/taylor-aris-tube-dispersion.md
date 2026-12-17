@@ -20,12 +20,12 @@ The averaged flux formula gives $D_{\rm eff}-D=\langle(u-U)\chi\rangle=D\langle(
 
 Statement prerequisites:
 
-- [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-velocity.md)
-- [Mean pipe velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-mean-velocity-eq.md)
+- [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/viscous-flow/laminar-flow-ports/pipe-poiseuille-velocity.md)
+- [Mean pipe velocity](../../../Physics/fluid-mechanics/viscous-flow/laminar-flow-ports/pipe-mean-velocity-eq.md)
 
 Proof prerequisites:
 
-- [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-poiseuille-velocity.md) and [mean pipe velocity](../../../Physics/fluid-mechanics/laminar-flow-ports/pipe-mean-velocity-eq.md), for the zero-mean shear in the radial equation.
+- [Pipe Poiseuille velocity](../../../Physics/fluid-mechanics/viscous-flow/laminar-flow-ports/pipe-poiseuille-velocity.md) and [mean pipe velocity](../../../Physics/fluid-mechanics/viscous-flow/laminar-flow-ports/pipe-mean-velocity-eq.md), for the zero-mean shear in the radial equation.
 
 ## Sources
 

@@ -28,7 +28,7 @@ where the capillary term vanishes for pure gravity water waves ($\sigma = 0$).
 
 ## Depends on
 
-- [The vorticity equation of an ideal incompressible fluid](../../fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
+- [The vorticity equation of an ideal incompressible fluid](../../fluid-mechanics/inviscid-flow/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
 ## Proof depends on
 

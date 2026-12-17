@@ -28,17 +28,17 @@ $$
 \int_0^H \int_0^{L_y} \frac{\bar{q}_y\,|\hat{\psi}|^2}{|U - c|^2}\,dy\,dz + \int_0^{L_y} \left.\frac{f_0^2\,U_z\,|\hat{\psi}|^2}{N^2\,|U - c|^2}\right|_{z=H} dy - \int_0^{L_y} \left.\frac{f_0^2\,U_z\,|\hat{\psi}|^2}{N^2\,|U - c|^2}\right|_{z=0} dy = 0.
 $$
 
-Consequently, an exponentially growing mode ($\operatorname{Im}(c) > 0$) requires that the three quantities $\bar{q}_y$ on $(0, L_y) \times (0, H)$, $+U_z$ on $z = H$, and $-U_z$ on $z = 0$ cannot all have the same sign (or all vanish identically). When $U_z \equiv 0$ and $\beta = 0$, this reduces to [Rayleigh's inflection-point criterion](../../../Physics/fluid-mechanics/rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md).
+Consequently, an exponentially growing mode ($\operatorname{Im}(c) > 0$) requires that the three quantities $\bar{q}_y$ on $(0, L_y) \times (0, H)$, $+U_z$ on $z = H$, and $-U_z$ on $z = 0$ cannot all have the same sign (or all vanish identically). When $U_z \equiv 0$ and $\beta = 0$, this reduces to [Rayleigh's inflection-point criterion](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md).
 
 ## Depends on
 
 - [Continuous three-dimensional quasi-geostrophic potential vorticity equation](quasi-geostrophic-potential-vorticity-equation.md)
-- [Rayleigh's inflection-point criterion](../../../Physics/fluid-mechanics/rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md)
+- [Rayleigh's inflection-point criterion](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md)
 
 ## Proof depends on
 
 - [Continuous three-dimensional quasi-geostrophic potential vorticity equation](quasi-geostrophic-potential-vorticity-equation.md)
-- [Rayleigh's inflection-point criterion](../../../Physics/fluid-mechanics/rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md)
+- [Rayleigh's inflection-point criterion](../../../Physics/fluid-mechanics/inviscid-flow/rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md)
 
 ## Sources
 

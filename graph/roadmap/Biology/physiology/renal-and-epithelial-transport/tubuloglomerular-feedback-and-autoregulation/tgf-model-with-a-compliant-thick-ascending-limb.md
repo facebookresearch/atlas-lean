@@ -45,7 +45,7 @@ domains, and the equations hold pointwise; the source names no function class.
 
 Statement prerequisites:
 
-- [Pump power and the Poiseuille pipe law](../../../../Physics/fluid-mechanics/pipe-flow-networks/pump-power-and-the-poiseuille-pipe-law.md), for Poiseuille flow as the constitutive law
+- [Pump power and the Poiseuille pipe law](../../../../Physics/fluid-mechanics/pipe-flow/pipe-flow-networks/pump-power-and-the-poiseuille-pipe-law.md), for Poiseuille flow as the constitutive law
 - [Michaelis–Menten rate law](../../../systems-biology/enzyme-kinetics/michaelis-menten-kinetics-and-the-quasi-steady-s/mm-rate.md), for the saturable transport rate
 
 ## Context

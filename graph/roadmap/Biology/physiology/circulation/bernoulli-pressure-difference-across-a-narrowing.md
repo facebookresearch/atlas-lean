@@ -4,7 +4,7 @@ Consider steady flow of an incompressible fluid of density $\rho > 0$, with no v
 Choose two points on one streamline at the same height, with pressures $p_1,p_2$ and speeds $v_1,v_2$. Let the
 corresponding flow cross-sections have areas $A_1,A_2>0$ and uniform axial speeds equal to $v_1,v_2$. Assume
 continuity $A_1v_1=A_2v_2$ and that the
-[Bernoulli head is constant](../../../Physics/fluid-mechanics/bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md)
+[Bernoulli head is constant](../../../Physics/fluid-mechanics/inviscid-flow/bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md)
 between the two sections, so that $p_1 + \tfrac12 \rho v_1^2 = p_2 + \tfrac12 \rho v_2^2$. Then
 
 $$p_1 - p_2 = \frac{\rho v_1^2}{2} \left( \frac{A_1^2}{A_2^2} - 1 \right).$$
@@ -19,7 +19,7 @@ dissipated; it describes only the local exchange between pressure and speed acro
 
 ## Depends on
 
-- [The Bernoulli head is constant along a streamline](../../../Physics/fluid-mechanics/bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md), for Bernoulli's equation along the flow
+- [The Bernoulli head is constant along a streamline](../../../Physics/fluid-mechanics/inviscid-flow/bernoulli-s-theorem-along-a-streamline/bernoulli-along-streamline.md), for Bernoulli's equation along the flow
 
 ## Proof depends on
 
