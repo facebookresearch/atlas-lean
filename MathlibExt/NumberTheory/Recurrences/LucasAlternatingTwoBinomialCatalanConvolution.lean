@@ -53,6 +53,15 @@ namespace MetaMathlibExt
 
 open Finset
 
+/-- Over `ℚ`, the `m`-th Catalan number is `(2m)! / (m! (m+1)!)`. -/
+private lemma catalan_cast_eq_factorial_div (m : ℕ) :
+    (catalan m : ℚ) = (2 * m).factorial / (m.factorial * (m + 1).factorial) := by
+  rw [catalan_eq_centralBinom_div, Nat.cast_div_charZero (Nat.succ_dvd_centralBinom m),
+    Nat.centralBinom, Nat.cast_choose ℚ (show m ≤ 2 * m by omega), show 2 * m - m = m by omega,
+    Nat.factorial_succ]
+  push_cast
+  field_simp
+
 private theorem sum_signed_two_binomial_catalan (n : ℕ) :
     ∑ k ∈ range (2 * n + 1), (-1 : ℚ) ^ k *
         ((2 * n).choose k * (4 * n).choose (2 * k) * catalan k * catalan (2 * n - k) : ℚ) =
@@ -78,18 +87,10 @@ private theorem sum_signed_two_binomial_catalan (n : ℕ) :
         show (n : ℤ) - (-(n : ℤ) + (k : ℤ)) = ↑(2 * n - k : ℕ) by omega,
         show (n : ℤ) + 1 + (-(n : ℤ) + (k : ℤ)) = ↑(k + 1 : ℕ) by omega,
         show (n : ℤ) + 1 - (-(n : ℤ) + (k : ℤ)) = ↑(2 * n - k + 1 : ℕ) by omega,
-        invFact_natCast, catalan_eq_centralBinom_div]
-      rw [Nat.cast_div_charZero (Nat.succ_dvd_centralBinom k),
-        Nat.cast_div_charZero (Nat.succ_dvd_centralBinom (2 * n - k))]
-      simp only [Nat.centralBinom]
-      rw [Nat.cast_choose ℚ hkn, Nat.cast_choose ℚ (show 2 * k ≤ 4 * n by omega),
-        Nat.cast_choose ℚ (show k ≤ 2 * k by omega),
-        Nat.cast_choose ℚ (show 2 * n - k ≤ 2 * (2 * n - k) by omega),
-        show 4 * n - 2 * k = 2 * (2 * n - k) by omega,
-        show 2 * k - k = k by omega,
-        show 2 * (2 * n - k) - (2 * n - k) = 2 * n - k by omega,
-        Nat.factorial_succ k, Nat.factorial_succ (2 * n - k), ← hsign]
-      push_cast
+        invFact_natCast]
+      rw [catalan_cast_eq_factorial_div k, catalan_cast_eq_factorial_div (2 * n - k),
+        Nat.cast_choose ℚ hkn, Nat.cast_choose ℚ (show 2 * k ≤ 4 * n by omega),
+        show 4 * n - 2 * k = 2 * (2 * n - k) by omega, ← hsign]
       field_simp
     _ = _ := by
       rw [← mul_sum, hd,
@@ -97,18 +98,10 @@ private theorem sum_signed_two_binomial_catalan (n : ℕ) :
         show (n : ℤ) + ((n : ℤ) + 1) = ↑(2 * n + 1 : ℕ) by omega,
         show (n : ℤ) + n = ↑(2 * n : ℕ) by omega,
         show (n : ℤ) + 1 = ↑(n + 1 : ℕ) by omega]
-      simp only [c, extFact_natCast, invFact_natCast, catalan_eq_centralBinom_div]
-      rw [Nat.cast_div_charZero (Nat.succ_dvd_centralBinom n),
-        Nat.cast_div_charZero (Nat.succ_dvd_centralBinom (2 * n))]
-      simp only [Nat.centralBinom]
-      rw [Nat.cast_choose ℚ (show n ≤ 3 * n + 1 by omega),
-        Nat.cast_choose ℚ (show n ≤ 2 * n by omega),
-        Nat.cast_choose ℚ (show 2 * n ≤ 2 * (2 * n) by omega),
-        show 3 * n + 1 - n = 2 * n + 1 by omega,
-        show 2 * n - n = n by omega, show 2 * (2 * n) - 2 * n = 2 * n by omega,
-        show 2 * (2 * n) = 4 * n by omega,
-        Nat.factorial_succ n, Nat.factorial_succ (2 * n)]
-      push_cast
+      simp only [c, extFact_natCast, invFact_natCast]
+      rw [catalan_cast_eq_factorial_div n, catalan_cast_eq_factorial_div (2 * n),
+        Nat.cast_choose ℚ (show n ≤ 3 * n + 1 by omega),
+        show 3 * n + 1 - n = 2 * n + 1 by omega, show 2 * (2 * n) = 4 * n by omega]
       field_simp
 
 set_option backward.proofsInPublic true in

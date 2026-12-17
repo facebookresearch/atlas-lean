@@ -149,41 +149,35 @@ private theorem errorVariance_strictMono (h : ℝ) (hh : 0 < h) :
     Real.sqrt_lt_sqrt (by positivity) (by linarith)
   unfold errorVariance
   exact (one_div_lt_one_div (by positivity) (by positivity)).2 hr
+/-- The mean factor is strictly antitone in the product `h * s`: for `h₁, s₁, h₂, s₂ > 0` with
+`h₁ * s₁ < h₂ * s₂`, `meanFactor h₂ s₂ < meanFactor h₁ s₁`. -/
+private theorem meanFactor_lt_of_mul_lt (h₁ s₁ h₂ s₂ : ℝ) (hh₁ : 0 < h₁) (hs₁ : 0 < s₁)
+    (hh₂ : 0 < h₂) (hs₂ : 0 < s₂) (hlt : h₁ * s₁ < h₂ * s₂) :
+    meanFactor h₂ s₂ < meanFactor h₁ s₁ := by
+  have hm₁ := meanFactor_bounds h₁ s₁ hh₁ hs₁
+  have hm₂ := meanFactor_bounds h₂ s₂ hh₂ hs₂
+  have he₁ := meanFactor_equation h₁ s₁ hh₁ hs₁
+  have he₂ := meanFactor_equation h₂ s₂ hh₂ hs₂
+  have hid : (h₂ * s₂ - h₁ * s₁) * meanFactor h₁ s₁ * meanFactor h₂ s₂ =
+      (meanFactor h₁ s₁ - meanFactor h₂ s₂) * (1 - meanFactor h₁ s₁ * meanFactor h₂ s₂) := by
+    nlinarith [congrArg (fun x => x * meanFactor h₂ s₂) he₁,
+      congrArg (fun x => x * meanFactor h₁ s₁) he₂]
+  have hp : 0 < (h₂ * s₂ - h₁ * s₁) * meanFactor h₁ s₁ * meanFactor h₂ s₂ :=
+    mul_pos (mul_pos (sub_pos.mpr hlt) hm₁.1) hm₂.1
+  have hprod : meanFactor h₁ s₁ * meanFactor h₂ s₂ < 1 := by
+    nlinarith [mul_pos hm₁.1 (sub_pos.mpr hm₂.2)]
+  nlinarith
 private theorem meanFactor_strictAnti (h : ℝ) (hh : 0 < h) :
     StrictAntiOn (meanFactor h) (Set.Ioi 0) := by
   intro a ha b hb hab
-  have ha' : 0 < a := ha
-  have hb' : 0 < b := hb
-  have hma := meanFactor_bounds h a hh ha'
-  have hmb := meanFactor_bounds h b hh hb'
-  have hea := meanFactor_equation h a hh ha'
-  have heb := meanFactor_equation h b hh hb'
-  have hid : h * (b - a) * meanFactor h a * meanFactor h b =
-      (meanFactor h a - meanFactor h b) * (1 - meanFactor h a * meanFactor h b) := by
-    nlinarith [congrArg (fun x => x * meanFactor h b) hea,
-      congrArg (fun x => x * meanFactor h a) heb]
-  have hba : 0 < b - a := sub_pos.mpr hab
-  have hp : 0 < h * (b - a) * meanFactor h a * meanFactor h b :=
-    mul_pos (mul_pos (mul_pos hh hba) hma.1) hmb.1
-  have hprod : meanFactor h a * meanFactor h b < 1 := by
-    nlinarith [mul_pos hma.1 (sub_pos.mpr hmb.2)]
-  nlinarith
+  exact meanFactor_lt_of_mul_lt h a h b hh ha hh hb (mul_lt_mul_of_pos_left hab hh)
 private theorem meanFactor_antitone_information (h₁ h₂ s : ℝ)
     (hh₁ : 0 < h₁) (hh₂ : 0 < h₂) (hs : 0 < s) (hle : h₁ ≤ h₂) :
     meanFactor h₂ s ≤ meanFactor h₁ s := by
-  have hm₁ := meanFactor_bounds h₁ s hh₁ hs
-  have hm₂ := meanFactor_bounds h₂ s hh₂ hs
-  have he₁ := meanFactor_equation h₁ s hh₁ hs
-  have he₂ := meanFactor_equation h₂ s hh₂ hs
-  have hid : (h₂ - h₁) * s * meanFactor h₁ s * meanFactor h₂ s =
-      (meanFactor h₁ s - meanFactor h₂ s) * (1 - meanFactor h₁ s * meanFactor h₂ s) := by
-    nlinarith [congrArg (fun x => x * meanFactor h₂ s) he₁,
-      congrArg (fun x => x * meanFactor h₁ s) he₂]
-  have hp : 0 ≤ (h₂ - h₁) * s * meanFactor h₁ s * meanFactor h₂ s :=
-    mul_nonneg (mul_nonneg (mul_nonneg (sub_nonneg.mpr hle) hs.le) hm₁.1.le) hm₂.1.le
-  have hprod : meanFactor h₁ s * meanFactor h₂ s < 1 := by
-    nlinarith [mul_pos hm₁.1 (sub_pos.mpr hm₂.2)]
-  nlinarith
+  rcases hle.eq_or_lt with rfl | hlt
+  · exact le_rfl
+  · exact (meanFactor_lt_of_mul_lt h₁ s h₂ s hh₁ hs hh₂ hs
+      (mul_lt_mul_of_pos_right hlt hs)).le
 
 private theorem errorVariance_threshold (h V : ℝ) (hh : 0 < h) (hV : 0 < V)
     (hgap : h ^ 2 < (V⁻¹) ^ 2) :
@@ -284,12 +278,7 @@ private theorem predicted_covariance (n : ℕ) (U : Matrix (Fin n) (Fin n) ℝ)
     (hU : Uᵀ * U = 1) (h : Fin n → ℝ) (s : ℝ) :
     posteriorCovariance U h s + s • 1 =
       U * diagonal (fun i => kappa (h i) s + s) * Uᵀ := by
-  have huu : U ∈ Matrix.unitaryGroup (Fin n) ℝ :=
-    Matrix.mem_unitaryGroup_iff'.2 (by simpa only [Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial] using hU)
-  have hu : U * Uᵀ = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial]
-      using Matrix.mem_unitaryGroup_iff.1 huu
+  have hu : U * Uᵀ = 1 := mul_eq_one_comm.1 hU
   rw [posteriorCovariance, ← Matrix.diagonal_add, Matrix.mul_add, Matrix.add_mul]
   congr 1
   simp [← Matrix.smul_one_eq_diagonal, hu]
@@ -359,12 +348,7 @@ private theorem stationary_residual (n : ℕ) (U : Matrix (Fin n) (Fin n) ℝ)
     1 - (U * diagonal (fun i => kappa (h i) s * Real.sqrt (h i))) *
         averagedObservation U h =
       U * diagonal (fun i => meanFactor (h i) s) * Uᵀ := by
-  have huu : U ∈ Matrix.unitaryGroup (Fin n) ℝ :=
-    Matrix.mem_unitaryGroup_iff'.2 (by simpa only [Matrix.star_eq_conjTranspose,
-      Matrix.conjTranspose_eq_transpose_of_trivial] using hU)
-  have hu : U * Uᵀ = 1 := by
-    simpa only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial]
-      using Matrix.mem_unitaryGroup_iff.1 huu
+  have hu : U * Uᵀ = 1 := mul_eq_one_comm.1 hU
   have hd : diagonal (fun i => kappa (h i) s * Real.sqrt (h i) * Real.sqrt (h i)) +
       diagonal (fun i => meanFactor (h i) s) = (1 : Matrix (Fin n) (Fin n) ℝ) := by
     ext i j

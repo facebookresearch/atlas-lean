@@ -81,54 +81,47 @@ theorem zmod2_add_one_add_one (z : ZMod 2) : z = (z + 1) + 1 := by
 
 /-! ### Right turns -/
 
+/-- Let `d` be a simple closed walk with at least three steps, and `(vx, vy)` a lattice vertex.
+Suppose the two cells at one diagonal of `(vx, vy)` (north-west and south-east, or north-east and
+south-west) both have ray parity `p`, and one of the four cells at `(vx, vy)` has parity `p + 1`.
+Then the corner weight of the interior region at `(vx, vy)` is `-1` if `p = 1` and `1` if
+`p = 0`. -/
+private theorem cornerWeight_of_diagonal_pair (d : Fin n → Fin 4)
+    (hclosed : ∑ i, stepOf (d i) = 0) (hsimple : Function.Injective (pos d))
+    (hn : 3 ≤ n) (vx vy : ℤ) (p : ZMod 2)
+    (hdiag : (rayParity d (vx - 1) vy = p ∧ rayParity d vx (vy - 1) = p) ∨
+      (rayParity d vx vy = p ∧ rayParity d (vx - 1) (vy - 1) = p))
+    (hodd : rayParity d vx vy = p + 1 ∨ rayParity d (vx - 1) vy = p + 1 ∨
+      rayParity d vx (vy - 1) = p + 1 ∨ rayParity d (vx - 1) (vy - 1) = p + 1) :
+    cornerWeight (cornerCount (interiorCells d hclosed) (vx, vy)) =
+      if p = 1 then (-1 : ℤ) else 1 := by
+  have hnp := pinch_free d hclosed hsimple hn (vx, vy)
+  have hcc := cornerCount_interior_eq d hclosed vx vy
+  simp only [pinchAt, mem_interiorCells] at hnp
+  generalize rayParity d vx vy = ne at *
+  generalize rayParity d (vx - 1) vy = nw at *
+  generalize rayParity d vx (vy - 1) = se at *
+  generalize rayParity d (vx - 1) (vy - 1) = sw at *
+  generalize cornerCount (interiorCells d hclosed) (vx, vy) = k at *
+  -- pinch-freeness forces the fourth cell to agree with the diagonal: three cells have parity `p`
+  have hk : (k : ℤ) = if p = 1 then 3 else 1 := by
+    rw [hcc]
+    clear hcc
+    revert hnp
+    rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) p with rfl | rfl <;>
+      revert ne nw se sw <;> decide
+  split_ifs at hk ⊢ <;> norm_cast at hk <;> subst hk <;> decide
+
 theorem cornerWeight_rightPattern (d : Fin n → Fin 4)
     (hclosed : ∑ i, stepOf (d i) = 0) (hsimple : Function.Injective (pos d))
     (hn : 3 ≤ n) (vx vy : ℤ)
     (hNW : rayParity d (vx - 1) vy = rayParity d (vx - 1) (vy - 1) + 1)
     (hSE : rayParity d vx (vy - 1) = rayParity d (vx - 1) (vy - 1) + 1) :
     cornerWeight (cornerCount (interiorCells d hclosed) (vx, vy)) =
-      if rayParity d (vx - 1) vy = 1 then (-1 : ℤ) else 1 := by
-  have hnp := pinch_free d hclosed hsimple hn (vx, vy)
-  have hcc := cornerCount_interior_eq d hclosed vx vy
-  have hmem : ∀ x y : ℤ,
-      ((x, y) ∈ interiorCells d hclosed) ↔ rayParity d x y = 1 :=
-    fun x y => mem_interiorCells d hclosed (x, y)
-  rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1)
-      (rayParity d (vx - 1) (vy - 1)) with hsw | hsw
-  · have hnw : rayParity d (vx - 1) vy = 1 := by rw [hNW, hsw]; decide
-    have hse : rayParity d vx (vy - 1) = 1 := by rw [hSE, hsw]; decide
-    have hne : rayParity d vx vy = 1 := by
-      rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) (rayParity d vx vy) with hne | hne
-      · exfalso
-        apply hnp
-        right
-        simp only [hmem]
-        exact ⟨hnw, hse, by simpa [hne], by simpa [hsw]⟩
-      · exact hne
-    have hcc3 : cornerCount (interiorCells d hclosed) (vx, vy) = 3 := by
-      have hz : (cornerCount (interiorCells d hclosed) (vx, vy) : ℤ) = 3 := by
-        rw [hcc, hne, hnw, hse, hsw]
-        norm_num
-      exact_mod_cast hz
-    rw [hcc3, hnw]
-    decide
-  · have hnw : rayParity d (vx - 1) vy = 0 := by rw [hNW, hsw]; decide
-    have hse : rayParity d vx (vy - 1) = 0 := by rw [hSE, hsw]; decide
-    have hne : rayParity d vx vy = 0 := by
-      rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) (rayParity d vx vy) with hne | hne
-      · exact hne
-      · exfalso
-        apply hnp
-        left
-        simp only [hmem]
-        exact ⟨hne, hsw, by simpa [hnw], by simpa [hse]⟩
-    have hcc1 : cornerCount (interiorCells d hclosed) (vx, vy) = 1 := by
-      have hz : (cornerCount (interiorCells d hclosed) (vx, vy) : ℤ) = 1 := by
-        rw [hcc, hne, hnw, hse, hsw]
-        norm_num
-      exact_mod_cast hz
-    rw [hcc1, hnw]
-    decide
+      if rayParity d (vx - 1) vy = 1 then (-1 : ℤ) else 1 :=
+  cornerWeight_of_diagonal_pair d hclosed hsimple hn vx vy (rayParity d (vx - 1) vy)
+    (Or.inl ⟨rfl, hSE.trans hNW.symm⟩)
+    (Or.inr (Or.inr (Or.inr (by rw [hNW]; exact zmod2_add_one_add_one _))))
 
 theorem cornerWeight_rightPattern_NWSE_NE (d : Fin n → Fin 4)
     (hclosed : ∑ i, stepOf (d i) = 0) (hsimple : Function.Injective (pos d))
@@ -136,39 +129,10 @@ theorem cornerWeight_rightPattern_NWSE_NE (d : Fin n → Fin 4)
     (hNW : rayParity d (vx - 1) vy = rayParity d vx vy + 1)
     (hSE : rayParity d vx (vy - 1) = rayParity d vx vy + 1) :
     cornerWeight (cornerCount (interiorCells d hclosed) (vx, vy)) =
-      if rayParity d (vx - 1) vy = 1 then (-1 : ℤ) else 1 := by
-  have hnp := pinch_free d hclosed hsimple hn (vx, vy)
-  have hcc := cornerCount_interior_eq d hclosed vx vy
-  have hmem : ∀ x y : ℤ,
-      ((x, y) ∈ interiorCells d hclosed) ↔ rayParity d x y = 1 :=
-    fun x y => mem_interiorCells d hclosed (x, y)
-  rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) (rayParity d vx vy) with hne | hne
-  · have hnw : rayParity d (vx - 1) vy = 1 := by rw [hNW, hne]; decide
-    have hse : rayParity d vx (vy - 1) = 1 := by rw [hSE, hne]; decide
-    have hsw : rayParity d (vx - 1) (vy - 1) = 1 := by
-      rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1)
-          (rayParity d (vx - 1) (vy - 1)) with hsw | hsw
-      · exfalso; apply hnp; right; simp only [hmem]
-        exact ⟨hnw, hse, by simpa [hne], by simpa [hsw]⟩
-      · exact hsw
-    have hcc3 : cornerCount (interiorCells d hclosed) (vx, vy) = 3 := by
-      have hz : (cornerCount (interiorCells d hclosed) (vx, vy) : ℤ) = 3 := by
-        rw [hcc, hne, hnw, hse, hsw]; norm_num
-      exact_mod_cast hz
-    rw [hcc3, hnw]; decide
-  · have hnw : rayParity d (vx - 1) vy = 0 := by rw [hNW, hne]; decide
-    have hse : rayParity d vx (vy - 1) = 0 := by rw [hSE, hne]; decide
-    have hsw : rayParity d (vx - 1) (vy - 1) = 0 := by
-      rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1)
-          (rayParity d (vx - 1) (vy - 1)) with hsw | hsw
-      · exact hsw
-      · exfalso; apply hnp; left; simp only [hmem]
-        exact ⟨hne, hsw, by simpa [hnw], by simpa [hse]⟩
-    have hcc1 : cornerCount (interiorCells d hclosed) (vx, vy) = 1 := by
-      have hz : (cornerCount (interiorCells d hclosed) (vx, vy) : ℤ) = 1 := by
-        rw [hcc, hne, hnw, hse, hsw]; norm_num
-      exact_mod_cast hz
-    rw [hcc1, hnw]; decide
+      if rayParity d (vx - 1) vy = 1 then (-1 : ℤ) else 1 :=
+  cornerWeight_of_diagonal_pair d hclosed hsimple hn vx vy (rayParity d (vx - 1) vy)
+    (Or.inl ⟨rfl, hSE.trans hNW.symm⟩)
+    (Or.inl (by rw [hNW]; exact zmod2_add_one_add_one _))
 
 theorem cornerWeight_rightPattern_NESW_NW (d : Fin n → Fin 4)
     (hclosed : ∑ i, stepOf (d i) = 0) (hsimple : Function.Injective (pos d))
@@ -176,38 +140,10 @@ theorem cornerWeight_rightPattern_NESW_NW (d : Fin n → Fin 4)
     (hNE : rayParity d vx vy = rayParity d (vx - 1) vy + 1)
     (hSW : rayParity d (vx - 1) (vy - 1) = rayParity d (vx - 1) vy + 1) :
     cornerWeight (cornerCount (interiorCells d hclosed) (vx, vy)) =
-      if rayParity d vx vy = 1 then (-1 : ℤ) else 1 := by
-  have hnp := pinch_free d hclosed hsimple hn (vx, vy)
-  have hcc := cornerCount_interior_eq d hclosed vx vy
-  have hmem : ∀ x y : ℤ,
-      ((x, y) ∈ interiorCells d hclosed) ↔ rayParity d x y = 1 :=
-    fun x y => mem_interiorCells d hclosed (x, y)
-  rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1)
-      (rayParity d (vx - 1) vy) with hnw | hnw
-  · have hne : rayParity d vx vy = 1 := by rw [hNE, hnw]; decide
-    have hsw : rayParity d (vx - 1) (vy - 1) = 1 := by rw [hSW, hnw]; decide
-    have hse : rayParity d vx (vy - 1) = 1 := by
-      rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) (rayParity d vx (vy - 1)) with hse | hse
-      · exfalso; apply hnp; left; simp only [hmem]
-        exact ⟨hne, hsw, by simpa [hnw], by simpa [hse]⟩
-      · exact hse
-    have hcc3 : cornerCount (interiorCells d hclosed) (vx, vy) = 3 := by
-      have hz : (cornerCount (interiorCells d hclosed) (vx, vy) : ℤ) = 3 := by
-        rw [hcc, hne, hnw, hse, hsw]; norm_num
-      exact_mod_cast hz
-    rw [hcc3, hne]; decide
-  · have hne : rayParity d vx vy = 0 := by rw [hNE, hnw]; decide
-    have hsw : rayParity d (vx - 1) (vy - 1) = 0 := by rw [hSW, hnw]; decide
-    have hse : rayParity d vx (vy - 1) = 0 := by
-      rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) (rayParity d vx (vy - 1)) with hse | hse
-      · exact hse
-      · exfalso; apply hnp; right; simp only [hmem]
-        exact ⟨hnw, hse, by simpa [hne], by simpa [hsw]⟩
-    have hcc1 : cornerCount (interiorCells d hclosed) (vx, vy) = 1 := by
-      have hz : (cornerCount (interiorCells d hclosed) (vx, vy) : ℤ) = 1 := by
-        rw [hcc, hne, hnw, hse, hsw]; norm_num
-      exact_mod_cast hz
-    rw [hcc1, hne]; decide
+      if rayParity d vx vy = 1 then (-1 : ℤ) else 1 :=
+  cornerWeight_of_diagonal_pair d hclosed hsimple hn vx vy (rayParity d vx vy)
+    (Or.inr ⟨rfl, hSW.trans hNE.symm⟩)
+    (Or.inr (Or.inl (by rw [hNE]; exact zmod2_add_one_add_one _)))
 
 theorem cornerWeight_rightPattern_NESW_SE (d : Fin n → Fin 4)
     (hclosed : ∑ i, stepOf (d i) = 0) (hsimple : Function.Injective (pos d))
@@ -215,38 +151,32 @@ theorem cornerWeight_rightPattern_NESW_SE (d : Fin n → Fin 4)
     (hNE : rayParity d vx vy = rayParity d vx (vy - 1) + 1)
     (hSW : rayParity d (vx - 1) (vy - 1) = rayParity d vx (vy - 1) + 1) :
     cornerWeight (cornerCount (interiorCells d hclosed) (vx, vy)) =
-      if rayParity d vx vy = 1 then (-1 : ℤ) else 1 := by
-  have hnp := pinch_free d hclosed hsimple hn (vx, vy)
-  have hcc := cornerCount_interior_eq d hclosed vx vy
-  have hmem : ∀ x y : ℤ,
-      ((x, y) ∈ interiorCells d hclosed) ↔ rayParity d x y = 1 :=
-    fun x y => mem_interiorCells d hclosed (x, y)
-  rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1)
-      (rayParity d vx (vy - 1)) with hse | hse
-  · have hne : rayParity d vx vy = 1 := by rw [hNE, hse]; decide
-    have hsw : rayParity d (vx - 1) (vy - 1) = 1 := by rw [hSW, hse]; decide
-    have hnw : rayParity d (vx - 1) vy = 1 := by
-      rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) (rayParity d (vx - 1) vy) with hnw | hnw
-      · exfalso; apply hnp; left; simp only [hmem]
-        exact ⟨hne, hsw, by simpa [hnw], by simpa [hse]⟩
-      · exact hnw
-    have hcc3 : cornerCount (interiorCells d hclosed) (vx, vy) = 3 := by
-      have hz : (cornerCount (interiorCells d hclosed) (vx, vy) : ℤ) = 3 := by
-        rw [hcc, hne, hnw, hse, hsw]; norm_num
-      exact_mod_cast hz
-    rw [hcc3, hne]; decide
-  · have hne : rayParity d vx vy = 0 := by rw [hNE, hse]; decide
-    have hsw : rayParity d (vx - 1) (vy - 1) = 0 := by rw [hSW, hse]; decide
-    have hnw : rayParity d (vx - 1) vy = 0 := by
-      rcases (by decide : ∀ z : ZMod 2, z = 0 ∨ z = 1) (rayParity d (vx - 1) vy) with hnw | hnw
-      · exact hnw
-      · exfalso; apply hnp; right; simp only [hmem]
-        exact ⟨hnw, hse, by simpa [hne], by simpa [hsw]⟩
-    have hcc1 : cornerCount (interiorCells d hclosed) (vx, vy) = 1 := by
-      have hz : (cornerCount (interiorCells d hclosed) (vx, vy) : ℤ) = 1 := by
-        rw [hcc, hne, hnw, hse, hsw]; norm_num
-      exact_mod_cast hz
-    rw [hcc1, hne]; decide
+      if rayParity d vx vy = 1 then (-1 : ℤ) else 1 :=
+  cornerWeight_of_diagonal_pair d hclosed hsimple hn vx vy (rayParity d vx vy)
+    (Or.inr ⟨rfl, hSW.trans hNE.symm⟩)
+    (Or.inr (Or.inr (Or.inl (by rw [hNE]; exact zmod2_add_one_add_one _))))
+
+/-- An edge of a simple closed walk `d` with at least three steps separates two cells of different
+ray parity. If step `k` lies in `midSet d a b` (the horizontal edge from `(a, b)` to `(a + 1, b)`),
+the cells `(a, b - 1)` and `(a, b)` have different parities. If step `k` lies in
+`straddleSet d (a - 1) b` (the vertical edge from `(a, b)` to `(a, b + 1)`), the cells
+`(a - 1, b)` and `(a, b)` have different parities. -/
+private theorem rayParity_flip_across_walk_edge (d : Fin n → Fin 4)
+    (hclosed : ∑ i, stepOf (d i) = 0) (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n)
+    (a b : ℤ) (k : Fin n) :
+    (k ∈ midSet d a b → rayParity d a (b - 1) = rayParity d a b + 1) ∧
+      (k ∈ straddleSet d (a - 1) b → rayParity d (a - 1) b = rayParity d a b + 1) := by
+  constructor
+  · intro hk
+    have h := rayParity_vflip d a (b - 1)
+      (by
+        rw [sub_add_cancel]
+        exact midSet_card_odd_of_mem d hclosed hsimple hn a b k hk)
+    rwa [sub_add_cancel] at h
+  · intro hk
+    have h := rayParity_hflip d hclosed (a - 1) b
+      (straddleSet_card_odd_of_mem d hclosed hsimple hn (a - 1) b k hk)
+    rwa [sub_add_cancel] at h
 
 theorem rightTurn_ES (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     (hsimple : Function.Injective (pos d)) (hn : 3 ≤ n) (i : Fin n)
@@ -280,26 +210,14 @@ theorem rightTurn_ES (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
       simp [vy]
     · rw [hposi2]
       simp [vy]
-  have hSWNW : rayParity d (vx - 1) (vy - 1) = rayParity d (vx - 1) vy + 1 := by
-    have h := rayParity_vflip d (vx - 1) (vy - 1)
-      (by
-        rw [show vy - 1 + 1 = vy by ring]
-        exact midSet_card_odd_of_mem d hclosed hsimple hn (vx - 1) vy i hmid)
-    rwa [show vy - 1 + 1 = vy by ring] at h
-  have hSWSE : rayParity d (vx - 1) (vy - 1) = rayParity d vx (vy - 1) + 1 := by
-    have h := rayParity_hflip d hclosed (vx - 1) (vy - 1)
-      (straddleSet_card_odd_of_mem d hclosed hsimple hn (vx - 1) (vy - 1) (i + 1) hstr)
-    rwa [show vx - 1 + 1 = vx by ring] at h
+  have hSWNW : rayParity d (vx - 1) (vy - 1) = rayParity d (vx - 1) vy + 1 :=
+    (rayParity_flip_across_walk_edge d hclosed hsimple hn (vx - 1) vy i).1 hmid
+  have hSWSE : rayParity d (vx - 1) (vy - 1) = rayParity d vx (vy - 1) + 1 :=
+    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx (vy - 1) (i + 1)).2 hstr
   have hNW : rayParity d (vx - 1) vy = rayParity d (vx - 1) (vy - 1) + 1 := by
-    calc
-      rayParity d (vx - 1) vy = (rayParity d (vx - 1) vy + 1) + 1 :=
-        zmod2_add_one_add_one _
-      _ = rayParity d (vx - 1) (vy - 1) + 1 := by rw [hSWNW]
+    rw [hSWNW]; exact zmod2_add_one_add_one _
   have hSE : rayParity d vx (vy - 1) = rayParity d (vx - 1) (vy - 1) + 1 := by
-    calc
-      rayParity d vx (vy - 1) = (rayParity d vx (vy - 1) + 1) + 1 :=
-        zmod2_add_one_add_one _
-      _ = rayParity d (vx - 1) (vy - 1) + 1 := by rw [hSWSE]
+    rw [hSWSE]; exact zmod2_add_one_add_one _
   have hlki : leftParity d i = rayParity d (vx - 1) vy := by
     unfold leftParity
     rw [hei, hposi]
@@ -345,20 +263,12 @@ theorem rightTurn_SW (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     refine ⟨Or.inr he, ?_, ?_⟩
     · rw [hposi2]; simp [vx]
     · simp [vy]
-  have hNWNE : rayParity d (vx - 1) vy = rayParity d vx vy + 1 := by
-    have h := rayParity_hflip d hclosed (vx - 1) vy
-      (straddleSet_card_odd_of_mem d hclosed hsimple hn (vx - 1) vy i hstr)
-    rwa [show vx - 1 + 1 = vx by ring] at h
-  have hSW : rayParity d (vx - 1) (vy - 1) = rayParity d (vx - 1) vy + 1 := by
-    have h := rayParity_vflip d (vx - 1) (vy - 1)
-      (by
-        rw [show vy - 1 + 1 = vy by ring]
-        exact midSet_card_odd_of_mem d hclosed hsimple hn (vx - 1) vy (i + 1) hmid)
-    rwa [show vy - 1 + 1 = vy by ring] at h
+  have hNWNE : rayParity d (vx - 1) vy = rayParity d vx vy + 1 :=
+    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx vy i).2 hstr
+  have hSW : rayParity d (vx - 1) (vy - 1) = rayParity d (vx - 1) vy + 1 :=
+    (rayParity_flip_across_walk_edge d hclosed hsimple hn (vx - 1) vy (i + 1)).1 hmid
   have hNE : rayParity d vx vy = rayParity d (vx - 1) vy + 1 := by
-    calc
-      rayParity d vx vy = (rayParity d vx vy + 1) + 1 := zmod2_add_one_add_one _
-      _ = rayParity d (vx - 1) vy + 1 := by rw [hNWNE]
+    rw [hNWNE]; exact zmod2_add_one_add_one _
   have hlki : leftParity d i = rayParity d vx vy := by
     unfold leftParity; rw [hei, hposi]; simp [leftCell]
   have hlki1 : leftParity d (i + 1) = rayParity d (vx - 1) (vy - 1) := by
@@ -399,16 +309,10 @@ theorem rightTurn_WN (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     · simp [vx]
     · rw [hposi2]; simp [vy]
     · rw [hposi2]; simp [vy]
-  have hSE : rayParity d vx (vy - 1) = rayParity d vx vy + 1 := by
-    have h := rayParity_vflip d vx (vy - 1)
-      (by
-        rw [show vy - 1 + 1 = vy by ring]
-        exact midSet_card_odd_of_mem d hclosed hsimple hn vx vy i hmid)
-    rwa [show vy - 1 + 1 = vy by ring] at h
-  have hNW : rayParity d (vx - 1) vy = rayParity d vx vy + 1 := by
-    have h := rayParity_hflip d hclosed (vx - 1) vy
-      (straddleSet_card_odd_of_mem d hclosed hsimple hn (vx - 1) vy (i + 1) hstr)
-    rwa [show vx - 1 + 1 = vx by ring] at h
+  have hSE : rayParity d vx (vy - 1) = rayParity d vx vy + 1 :=
+    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx vy i).1 hmid
+  have hNW : rayParity d (vx - 1) vy = rayParity d vx vy + 1 :=
+    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx vy (i + 1)).2 hstr
   have hlki : leftParity d i = rayParity d vx (vy - 1) := by
     unfold leftParity; rw [hei, hposi]; simp [leftCell]
   have hlki1 : leftParity d (i + 1) = rayParity d (vx - 1) vy := by
@@ -449,20 +353,12 @@ theorem rightTurn_NE (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0)
     refine ⟨Or.inl he, ?_, ?_⟩
     · rw [hposi2]; simp [vx]
     · simp [vy]
-  have hSW : rayParity d (vx - 1) (vy - 1) = rayParity d vx (vy - 1) + 1 := by
-    have h := rayParity_hflip d hclosed (vx - 1) (vy - 1)
-      (straddleSet_card_odd_of_mem d hclosed hsimple hn (vx - 1) (vy - 1) i hstr)
-    rwa [show vx - 1 + 1 = vx by ring] at h
-  have hSENE : rayParity d vx (vy - 1) = rayParity d vx vy + 1 := by
-    have h := rayParity_vflip d vx (vy - 1)
-      (by
-        rw [show vy - 1 + 1 = vy by ring]
-        exact midSet_card_odd_of_mem d hclosed hsimple hn vx vy (i + 1) hmid)
-    rwa [show vy - 1 + 1 = vy by ring] at h
+  have hSW : rayParity d (vx - 1) (vy - 1) = rayParity d vx (vy - 1) + 1 :=
+    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx (vy - 1) i).2 hstr
+  have hSENE : rayParity d vx (vy - 1) = rayParity d vx vy + 1 :=
+    (rayParity_flip_across_walk_edge d hclosed hsimple hn vx vy (i + 1)).1 hmid
   have hNE : rayParity d vx vy = rayParity d vx (vy - 1) + 1 := by
-    calc
-      rayParity d vx vy = (rayParity d vx vy + 1) + 1 := zmod2_add_one_add_one _
-      _ = rayParity d vx (vy - 1) + 1 := by rw [hSENE]
+    rw [hSENE]; exact zmod2_add_one_add_one _
   have hlki : leftParity d i = rayParity d (vx - 1) (vy - 1) := by
     unfold leftParity; rw [hei, hposi]; rfl
   have hlki1 : leftParity d (i + 1) = rayParity d vx vy := by

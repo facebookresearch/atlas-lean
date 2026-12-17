@@ -425,13 +425,10 @@ private theorem glk_seq_initial
     (hcomp : ∀ n, q (q n - 1) = Y * n + 2 * C + 1)
     (m : ℕ) (hm : m < C + 1) :
     q m = C + 1 + m := by
-  have hmC : m ≤ C := by omega
-  have hlo := hq.add_le_nat m 0
-  simp only [Nat.add_zero, hq0] at hlo
   have hqC : q C = 2 * C + 1 := by
     simpa [hq0] using hcomp 0
-  have hhi := hq.add_le_nat (C - m) m
-  rw [Nat.sub_add_cancel hmC, hqC] at hhi
+  have hqm := glk_strict_interval q hq 0 C m (C + 1) C (Nat.zero_le m) (by omega)
+    (by omega) hq0 (by omega)
   omega
 
 private theorem glk_unique_seq
@@ -467,10 +464,10 @@ private theorem glk_unique_seq
           change ¬m + 1 < q (n - 1 + 1) at hmin
           rw [Nat.sub_add_cancel (by omega : 1 ≤ n)] at hmin
           omega
+      have hgrow := hq.add_le_nat n 0
+      simp only [Nat.add_zero, hq0] at hgrow
       by_cases heq : q n = m + 1
-      · have hgrow := hq.add_le_nat n 0
-        simp only [Nat.add_zero, hq0] at hgrow
-        have hnm : n < m := by omega
+      · have hnm : n < m := by omega
         have ihn := ih n hnm
         have hgm : q m = Y * n + 2 * C + 1 := by
           have hc := hqcomp n
@@ -483,8 +480,6 @@ private theorem glk_unique_seq
           simpa using hc
         omega
       · have hinterior : q n < m + 1 := by omega
-        have hgrow := hq.add_le_nat n 0
-        simp only [Nat.add_zero, hq0] at hgrow
         have hnm : n < m := by omega
         have hn1m : n + 1 < m := by omega
         have ihn := ih n hnm
