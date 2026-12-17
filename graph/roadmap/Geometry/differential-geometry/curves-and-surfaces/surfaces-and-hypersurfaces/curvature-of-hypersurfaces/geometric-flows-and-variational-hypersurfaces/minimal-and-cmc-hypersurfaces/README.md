@@ -12,6 +12,10 @@ Simons's identity and stability of minimal hypercones up to dimension $7$, the a
 - [Relative p-width of a compact manifold with boundary](compact-relative-p-width.md)
 - [Monotonicity of compact relative widths under inclusion](compact-relative-width-monotonicity.md)
 - [The p-width of a complete noncompact manifold](exhaustion-p-width.md)
+- [Mod-2 almost minimization in concentric annuli](almost-minimizing-varifolds-in-annuli.md)
+- [Instability of a stationary varifold in k directions](varifold-k-instability.md)
+- [Varifold instability detects the Morse index of a smooth minimal hypersurface](unstable-variations-and-morse-index.md)
+- [Weighted area for prescribed mean curvature](prescribed-mean-curvature-functional.md)
 
 ## Sources
 
