@@ -13,6 +13,7 @@ Resultants of monic polynomials and multiplicative functions given by them, idea
 
 ## Further results
 
+- [The discriminant of a cubic from its coefficients](cubic-coefficient-discriminant.md)
 - [Monic polynomials determined by resultant magnitudes](monic-polynomials-determined-by-resultant-magnit/README.md)
 - [Distinct linear factors](eq-span-prod-x-sub-c.md)
 - [Complementary ideals from a root of a cyclotomic polynomial](is-compl-span-singleton-sub-algebra-map.md)
