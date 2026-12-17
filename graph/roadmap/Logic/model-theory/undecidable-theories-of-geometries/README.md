@@ -34,3 +34,7 @@ Ziegler's theorem on finite subtheories of the theory of the real field and its 
 - [A definable bijection between coordinate axes](definable-coordinate-axis-bijection.md)
 - [Coordinate arithmetic from a framed incidence plane](coordinate-arithmetic-from-incidence.md)
 - [Truth under the Cartesian plane sentence translation](cartesian-plane-sentence-translation.md)
+- [Axis coordinate structure of an ordered metric Wu plane](wu-axis-coordinate-structure.md)
+- [Betweenness induces a field order on Wu coordinates](wu-coordinate-field-order.md)
+- [Wu coordinates identify the point sets of lines](wu-coordinates-preserve-collinearity.md)
+- [Wu coordinates preserve strict betweenness](wu-coordinates-preserve-betweenness.md)
