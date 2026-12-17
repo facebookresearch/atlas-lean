@@ -28,3 +28,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [Stop-dead traces for responsiveness](responsive-stop-dead-traces.md)
 - [Accordance with no final markings detects absence of a weakly terminating controller](weak-termination-empty-finals-reduction.md)
 - [Marking equivalence and Hack's comparison nets](marking-equivalence-and-comparison-nets/README.md)
+- [Two-counter halting reduces to bounded execution](two-counter-halting-to-bounded-execution.md)
+- [The two-counter simulation net](bounded-counter-simulation-net.md)
+- [The conjunctive nu-calculus on prefix-closed languages](conjunctive-nu-calculus.md)
+- [The reachability-graph constraint formula for counter simulation](counter-simulation-graph-formula.md)
