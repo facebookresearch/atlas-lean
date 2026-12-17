@@ -63526,6 +63526,7 @@
 "Cslib.Temporal.isHyperliveness_iff": "4c6612ad46317176",
 "Cslib.Temporal.isHypersafety_iff": "fc0bd06be16e9b44",
 "Cslib.Temporal.isKSafety_iff": "5bda7f8298aa387a",
+"Cslib.TerminalTransitionSystem": "3161e35e49bf3eec",
 "Cslib.Testing.ControlFlowCoverage.BranchCoverage": "a386550860eda8c3",
 "Cslib.Testing.ControlFlowCoverage.ConditionCoverage": "6f525e2648121361",
 "Cslib.Testing.ControlFlowCoverage.Evaluations": "b58c0bed90db7ed5",
