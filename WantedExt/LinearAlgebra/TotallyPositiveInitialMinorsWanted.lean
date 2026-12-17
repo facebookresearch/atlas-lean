@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.LinearAlgebra.Matrix.HyperFibonacciToeplitz
+public import MathlibExt.LinearAlgebra.Matrix.HyperFibonacciToeplitzPositiveMinorsLe
 public import MathlibExt.LinearAlgebra.Matrix.PositiveMinors
 public import MathlibExt.LinearAlgebra.Matrix.TotallyPositiveInitialMinors
 public import MathlibExt.NumberTheory.Recurrences.GeneralizedHyperFibonacci
@@ -64,27 +65,6 @@ public theorem_wanted generalizedHyperFibonacci_toeplitz_hasPositiveMinors (p a 
     (a ^ 2 + p * a * b - b ^ 2 < 0 → ∃ N : ℕ, ∀ n ≥ N,
       Matrix.HasPositiveMinors (Matrix.of fun i j : Fin (r + 2) =>
         (generalizedHyperFibonacci p a b r (2 * n + 1 + i - j) : ℝ)))
-
-/-- **Eventually positive bounded-order minors of hyper-Fibonacci Toeplitz matrices.** Let
-$p, a, b$ be integers with $p \ge 1$, $a \ge 0$ and $b > 0$, let $W^{(r)}_{p,n}$ denote the
-generalized hyper-Fibonacci numbers, and let $r \ge 1$ be a natural number. For a natural number
-$n$ let $T_n$ be the real $(r+2) \times (r+2)$ Toeplitz matrix with entry $W^{(r)}_{p,n+i-j}$ in
-row $i$ and column $j$ ($0 \le i, j \le r+1$). Then there is a natural number $N$ such that for
-every $n \ge N$, every natural number $k \le r + 1$ and all strictly increasing maps
-$\rho, \gamma : \{0, \dots, k-1\} \to \{0, \dots, r+1\}$, the $k \times k$ submatrix
-$((T_n)_{\rho(u), \gamma(v)})_{0 \le u, v < k}$ has positive determinant; that is, every minor
-of $T_n$ of order at most $r + 1$ is positive.
-
-Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of
-Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer
-Sequences 29 (2026), Article 26.2.5, Corollary 13 (`jis-2026-26.2.5-cor-13`).
-(not read; unverified) -/
-public theorem_wanted generalizedHyperFibonacci_toeplitz_positiveMinors_le (p a b : ℤ)
-    (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (r : ℕ) (hr : 1 ≤ r) :
-    ∃ N : ℕ, ∀ n ≥ N, ∀ k ≤ r + 1, ∀ (rows cols : Fin k → Fin (r + 2)),
-      StrictMono rows → StrictMono cols →
-        0 < ((Matrix.of fun i j : Fin (r + 2) =>
-          (generalizedHyperFibonacci p a b r (n + i - j) : ℝ)).submatrix rows cols).det
 
 /-- **Total positivity of hyper $p$-Fibonacci Toeplitz matrices.** Let $p \ge 1$ be an integer
 and $r \ge 1$ a natural number, and let $F_{p,n}^{(r)}$ be the hyper $p$-Fibonacci numbers, the
