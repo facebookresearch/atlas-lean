@@ -21,3 +21,5 @@ Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-cate
 - [Lekili–Polishchuk wrapped HMS for punctured surfaces and nodal stacky curves](lekili-polishchuk-hms-for-punctured-surfaces-and-nodal-curves.md)
 - [Bocklandt's noncommutative mirror symmetry for punctured surfaces via dimers](bocklandt-noncommutative-hms-for-punctured-surfaces-via-dimers.md)
 - [Sheridan's homological mirror symmetry for Calabi–Yau hypersurfaces](sheridan-hms-for-calabi-yau-hypersurfaces-via-pair-of-pants.md)
+- [The graded trivial-extension algebra Q4](q4-trivial-extension.md)
+- [Boundary periods on a moment-map torus in the quartic pencil](quartic-torus-boundary-period.md)
