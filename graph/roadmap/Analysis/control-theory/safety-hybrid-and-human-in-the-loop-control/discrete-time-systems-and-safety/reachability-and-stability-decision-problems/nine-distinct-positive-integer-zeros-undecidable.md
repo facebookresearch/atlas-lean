@@ -19,6 +19,10 @@ The degree is unrestricted. Unlike the [variable-arity problem](distinct-positiv
 - [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md)
 - [Positive integer zeros and partitions of the variables](positive-zeros-and-variable-partitions.md)
 
+## Expansion
+
+A partition of the nine variables may have fewer than nine blocks, and the polynomial it gives then has fewer than nine unknowns. The reduction pads such a polynomial with unused variables. Fresh positive integers for the new coordinates keep all nine values pairwise distinct.
+
 ## Sources
 
 - T. Karimov, E. Kelmendi, J. Ouaknine and J. Worrell, [*Multiple reachability in linear dynamical systems*][karimov2025multiple], LICS 2025, IEEE, pp. 651–663, arXiv:2403.06515v2, Problem III.1 and Proposition III.3 (not read; unverified).

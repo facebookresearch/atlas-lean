@@ -22,3 +22,6 @@ Algorithmic decidability of reachability and of global asymptotic stability for 
 - [Block diagonal matrices combine powering constraints with shared exponents](block-diagonal-powering-conjunction.md)
 - [Fixed-order vector reachability for invertible matrices](invertible-matrix-vector-reachability.md)
 - [Stacking columns reduces matrix powering to fixed-order vector reachability](matrix-powering-to-vector-reachability.md)
+- [Integer samples of a polynomial satisfy a binomial recurrence](polynomial-sampling-recurrence.md)
+- [A companion matrix advances the sample vector of a polynomial](polynomial-sample-companion-matrix.md)
+- [Distinct positive Diophantine coordinates correspond to hyperplane hitting times](diophantine-roots-as-hyperplane-hits.md)
