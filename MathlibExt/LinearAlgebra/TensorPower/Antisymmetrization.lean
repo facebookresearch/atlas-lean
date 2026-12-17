@@ -49,14 +49,6 @@ v₁ ∧ ⋯ ∧ vₙ. -/
 def exteriorProjection (n : ℕ) : TensorPower k n V →ₗ[k] (⋀[k]^n V) :=
   PiTensorProduct.lift (exteriorPower.ιMulti k n).toMultilinearMap
 
-/-- Projection of a pure tensor to its exterior word.
-
-For a commutative ring k, a k-module V and a : Fin n → V, Qₙ(tprod(a)) = ιₙ(a) in ⋀ⁿV. -/
-@[simp]
-theorem exteriorProjection_tprod (n : ℕ) (a : Fin n → V) :
-    exteriorProjection k V n (PiTensorProduct.tprod k a) = exteriorPower.ιMulti k n a :=
-  PiTensorProduct.lift.tprod _
-
 end TensorPower
 
 namespace exteriorPower
@@ -179,8 +171,8 @@ theorem exteriorProjection_naturality (f : V →ₗ[k] W) (n : ℕ) :
   apply MultilinearMap.ext
   intro a
   simp only [LinearMap.compMultilinearMap_apply, LinearMap.comp_apply, PiTensorProduct.map_tprod,
-    exteriorProjection_tprod, exteriorPower.map_apply_ιMulti]
-  rfl
+    exteriorProjection, PiTensorProduct.lift.tprod]
+  exact (exteriorPower.map_apply_ιMulti f a).symm
 
 end TensorPower
 

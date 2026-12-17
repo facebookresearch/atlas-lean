@@ -69,14 +69,6 @@ def chapter5PolynomialShift {R : Type*} [Semiring R]
     (h : R) (p : R[X]) : R[X] :=
   p.comp (Polynomial.X + Polynomial.C h)
 
-/-- **The polynomial shift is the Taylor shift.** For a semiring $R$, an element $h \in R$ and a
-polynomial $p \in R[x]$, the shift $p(x + h)$ (the composition of $p$ with $x + h$) equals the
-Taylor expansion of $p$ at $h$, the polynomial whose coefficient of $x^k$ is the $k$-th Hasse
-derivative of $p$ evaluated at $h$. -/
-theorem chapter5PolynomialShift_eq_taylor {R : Type*} [Semiring R] (h : R) (p : R[X]) :
-    chapter5PolynomialShift h p = Polynomial.taylor h p :=
-  (Polynomial.taylor_apply h p).symm
-
 def chapter5Entry2F (phi : ℝ[X]) (n : ℕ) : ℝ[X] :=
   phi +
     ∑ k ∈ Icc 1 n,
@@ -849,7 +841,7 @@ private theorem chapter5PolynomialShift_psAct (M : ℕ) (h : ℝ) (f : PowerSeri
     (hM : phi.natDegree < M) :
     chapter5PolynomialShift h (psAct M f phi) =
       psAct M (PowerSeries.rescale h psE * f) phi := by
-  rw [chapter5PolynomialShift_eq_taylor,
+  rw [chapter5PolynomialShift, ← Polynomial.taylor_apply,
     taylor_eq_psAct M h _ (lt_of_le_of_lt (psAct_natDegree_le M f phi) hM), psAct_mul M _ _ phi hM]
 
 private theorem minus_identity (phi : ℝ[X]) :
