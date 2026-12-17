@@ -18,6 +18,18 @@ $$\rho_R = \frac{\sqrt{p_A}}{\sqrt{p_A} + \sqrt{p_B}},$$
 
 which satisfies $\rho_R > 1/2$ if and only if $p_A > p_B$.
 
+For either optimization, the key identity, for positive $u,v$ and $0<\rho<1$, is
+
+$$
+\frac{u^2}{\rho}+\frac{v^2}{1-\rho}-(u+v)^2
+=\frac{((u+v)\rho-u)^2}{\rho(1-\rho)}.
+$$
+
+The right side vanishes only at $\rho=u/(u+v)$. For the failure objective, expansion gives
+$F(\rho)=q_Aq_B(p_A/\rho+p_B/(1-\rho))+(q_A-q_B)(p_Aq_A-p_Bq_B)$.
+Thus its minimizing weights are the square roots of the success probabilities, not the
+square roots of the arm variances.
+
 ## Sources
 
 - W. F. Rosenberger, N. Stallard, A. Ivanova, C. N. Harper, and M. L. Ricks, "Optimal adaptive designs for binary response trials", *Biometrics* 57(3) (2001), 909–913, Section 2 (derivation of $\rho_R = \sqrt{p_A}/(\sqrt{p_A} + \sqrt{p_B})$ and contrast with Neyman allocation), <https://doi.org/10.1111/j.0006-341X.2001.00909.x>.
