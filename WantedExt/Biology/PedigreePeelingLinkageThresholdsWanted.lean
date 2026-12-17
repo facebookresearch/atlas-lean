@@ -19,19 +19,22 @@ public import Mathlib.Probability.Independence.Basic
 /-!
 # Pedigree peeling and genome-wide linkage thresholds
 
-Formal target statements for two theorems of statistical genetics:
+Formal target statements for two results of statistical genetics, each given as the claim of
+its sources followed by the statement to prove:
 
 1. **Elston–Stewart exact pedigree likelihood peeling (1971), with the Cannings–Thompson–Skolnick
-   generalization (1978):** the likelihood
+   generalization (1978):** these works compute the likelihood
    $L = \sum_{g} \prod_{i \in F} P(g_i) \prod_{i \notin F} P(g_i \mid g_{f(i)}, g_{m(i)})
    \prod_i P(y_i \mid g_i)$ of a pedigree of $n$ individuals with $G$ genotypes each, a sum of
-   $G^n$ terms, is computed exactly with $O(n G^3)$ additions and multiplications when the pedigree
-   has no loops, and with $O(n G^{k+1})$ when the individuals are peeled in an order whose cutsets
-   have at most $k$ members.
-2. **Lander–Kruglyak genome-wide linkage threshold (1995):** for a linkage score that is a
-   stationary Ornstein–Uhlenbeck process with correlation $e^{-2\rho\Delta}$ on each of $C$
-   independent chromosomes of total genetic length $G$, the probability that the score reaches
-   $T$ somewhere in the genome is asymptotic to $(C + 2\rho G T^2)\,\bar\Phi(T)$ as $T \to \infty$.
+   $G^n$ terms, by peeling; the statement to prove bounds the cost by $O(n G^3)$ additions and
+   multiplications when the pedigree has no loops, and by $O(n G^{k+1})$ when the individuals are
+   peeled in an order whose cutsets have at most $k$ members.
+2. **Lander–Kruglyak genome-wide linkage threshold (1995):** Lander and Kruglyak approximate the
+   probability that a linkage score reaches $T$ somewhere in the genome by
+   $(C + 2\rho G T^2)\,\bar\Phi(T)$; the statement to prove reads this as an asymptotic
+   equivalence as $T \to \infty$ for a score that is a stationary Ornstein–Uhlenbeck process with
+   correlation $e^{-2\rho\Delta}$ on each of $C$ independent chromosomes of total genetic
+   length $G$.
 
 The pedigree likelihood, the straight-line programs that measure arithmetic cost, the marriage
 and moral graphs and the peeling cutsets are defined in
@@ -48,11 +51,14 @@ multipoint score process that it models is not formalized here.
   Human Heredity 21 (1971), 523–542 (not read; unverified).
 * C. Cannings, E. A. Thompson and M. H. Skolnick, *Probability functions on complex pedigrees*,
   Advances in Applied Probability 10 (1978), 26–61 (not read; unverified).
+* S. L. Lauritzen and N. A. Sheehan, *Graphical models for genetic analyses*, Statistical
+  Science 18 (2003), 489–514.
+* M. Fishelson and D. Geiger, *Exact genetic linkage computations for general pedigrees*,
+  Bioinformatics 18 (2002), Suppl. 1, S189–S198.
 * E. S. Lander and L. Kruglyak, *Genetic dissection of complex traits: guidelines for
-  interpreting and reporting linkage results*, Nature Genetics 11 (1995), 241–247 (not read;
-  unverified).
+  interpreting and reporting linkage results*, Nature Genetics 11 (1995), 241–247.
 * E. S. Lander and D. Botstein, *Mapping Mendelian factors underlying quantitative traits using
-  RFLP linkage maps*, Genetics 121 (1989), 185–199 (not read; unverified).
+  RFLP linkage maps*, Genetics 121 (1989), 185–199.
 -/
 
 @[expose] public section
@@ -66,8 +72,14 @@ namespace WantedExt.Biology.PedigreePeelingLinkageThresholdsWanted
 
 /-! ## Elston–Stewart exact pedigree likelihood peeling -/
 
-/-- **Elston–Stewart exact pedigree likelihood peeling, as a statement to prove.** There is a
-natural number $C$ with the following property. Take any number $n \ge 0$ of individuals
+/-- **Elston–Stewart exact pedigree likelihood peeling, as a statement to prove.** As stated in
+S. L. Lauritzen and N. A. Sheehan (2003), Section 3, p. 496, R. C. Elston and J. Stewart (1971)
+(not read; unverified) and C. Cannings, E. A. Thompson and M. H. Skolnick (1978) (not read;
+unverified) compute pedigree likelihoods by peeling; as stated in M. Fishelson and D. Geiger
+(2002), Introduction, p. S189, the Elston–Stewart algorithm computes the likelihood exactly, at
+a cost that grows linearly with the count of individuals when the pedigree is simple enough.
+The statement to prove here puts this in this formalization's cost model, with explicit bounds.
+There is a natural number $C$ with the following property. Take any number $n \ge 0$ of individuals
 $0, \dots, n-1$, any pedigree on them (each individual is a founder or has a father and a mother
 that both precede it in the numbering, and the father may coincide with the mother), and any
 finite nonempty set $\Gamma$ of genotypes, with $G = \lvert\Gamma\rvert$ elements. The likelihood
@@ -97,13 +109,19 @@ with $r(y) < r(v)$. Then:
    every individual under $r$ has at most $k$ members, some straight-line program with at most
    $C(n+1)G^{k+1}$ instructions computes the likelihood.
 
-Source: R. C. Elston and J. Stewart, *A general model for the genetic analysis of pedigree
-data*, Human Heredity 21 (1971), 523–542 (not read; unverified), for the peeling of pedigrees
-without loops in item 1; C. Cannings, E. A. Thompson and M. H. Skolnick, *Probability functions
-on complex pedigrees*, Advances in Applied Probability 10 (1978), 26–61 (not read; unverified),
-for peeling a general pedigree along the cutsets of an order in item 2. The straight-line
-program cost model and the explicit form of both bounds are this formalization's statement of
-the operation counts; no locator in either source was checked for them. -/
+Source: S. L. Lauritzen and N. A. Sheehan, *Graphical models for genetic analyses*, Statistical
+Science 18 (2003), 489–514: Section 3, p. 496, for peeling, which they credit to R. C. Elston and
+J. Stewart (1971) (not read; unverified) and to C. Cannings, E. A. Thompson and M. H. Skolnick
+(1978) (not read; unverified); Section 2.3, p. 493, for pedigrees without loops as those whose
+marriage node graph has no cycle, in item 1; and Section 3.1.1, p. 498, for peeling sequences
+as elimination orderings whose fill-in edges make the cutsets of Cannings, Thompson and Skolnick
+complete, at a cost governed by the summed sizes of the state spaces of the cliques of the
+triangulated graph this produces, in item 2. M. Fishelson and D. Geiger, *Exact genetic linkage
+computations for general pedigrees*, Bioinformatics 18 (2002), Suppl. 1, S189–S198,
+Introduction, p. S189, for the exact Elston–Stewart computation at a cost that grows linearly
+with the count of individuals, in item 1. The straight-line program cost model and the explicit
+form of both bounds are this formalization's statement of the operation counts; the locators
+above do not state them in this form. -/
 theorem_wanted elston_stewart_peeling :
     ∃ C : ℕ, ∀ (n : ℕ) (P : Pedigree n) (γ : Type) [Fintype γ] [Nonempty γ],
       ((marriageGraph P).IsAcyclic →
@@ -117,8 +135,18 @@ theorem_wanted elston_stewart_peeling :
 
 /-! ## Lander–Kruglyak genome-wide linkage significance threshold -/
 
-/-- **Lander–Kruglyak genome-wide linkage threshold, as a statement to prove.** Let $C \ge 1$
-chromosomes $c$ have genetic lengths $L_c > 0$ (in Morgans), with total length
+/-- **Lander–Kruglyak genome-wide linkage threshold, as a statement to prove.** E. S. Lander and
+L. Kruglyak (1995), Box 1, equation (1), p. 242, give for a normally distributed linkage
+statistic, scanned over a genome of $C$ chromosomes of total length $G$ Morgans, the mean
+$(C + 2\rho G T^2)\,\alpha(T)$ of the Poisson number of regions in which it exceeds a high
+level $T$, where $\alpha(T)$ is the significance level of $T$ at a single point and $\rho$
+measures how fast the statistic fluctuates; they take the genome-wide level of significance of
+$T$ to be about this mean when the mean is small. E. S. Lander and D. Botstein (1989),
+Proposition 2, p. 192, give the corresponding approximation for a LOD score when no trait locus
+is present, which their Appendix, part A3, p. 198, derives from an Ornstein–Uhlenbeck model of
+the score. The statement to prove here reads that approximation, with $\alpha(T)$ the standard
+normal tail, as a limit for a score with the following properties. Let $C \ge 1$ chromosomes $c$
+have genetic lengths $L_c > 0$ (in Morgans), with total length
 $G = \sum_c L_c$, and let $\rho$ be a real number. Suppose that, under a probability measure
 $\mathbb P$, the linkage score $Z_c(t)$ at map position $t \ge 0$ of chromosome $c$ is, for each
 $c$, a stationary Ornstein–Uhlenbeck process with rate $2\rho$ and noise amplitude $2\sqrt\rho$:
@@ -133,13 +161,17 @@ some chromosome $c$ and some position $0 \le t \le L_c$ to $(C + 2\rho G T^2)\,\
 tends to $1$.
 
 Source: E. S. Lander and L. Kruglyak, *Genetic dissection of complex traits: guidelines for
-interpreting and reporting linkage results*, Nature Genetics 11 (1995), 241–247 (not read;
-unverified), for the approximation $(C + 2\rho G T^2)\,\bar\Phi(T)$ of the genome-wide
-probability; E. S. Lander and D. Botstein, *Mapping Mendelian factors underlying quantitative
-traits using RFLP linkage maps*, Genetics 121 (1989), 185–199 (not read; unverified), for the
-Ornstein–Uhlenbeck model of the score. The form of the statement as a limit of the ratio as
-$T \to \infty$, under exactly the hypotheses above, is this formalization's reading of the cited
-approximation; no locator in either source was checked for it. -/
+interpreting and reporting linkage results*, Nature Genetics 11 (1995), 241–247, Box 1,
+equation (1) and the footnote defining $\rho$, p. 242, for the approximation
+$(C + 2\rho G T^2)\,\bar\Phi(T)$ of the genome-wide probability, with $\rho$ minus half the
+derivative at $0$ of the autocorrelation of the statistic, which for the correlation
+$e^{-2\rho\lvert t-s\rvert}$ above is the $\rho$ of this statement; E. S. Lander and
+D. Botstein, *Mapping Mendelian factors underlying quantitative traits using RFLP linkage maps*,
+Genetics 121 (1989), 185–199, Proposition 2, p. 192, and Appendix, part A3, p. 198, for the
+Ornstein–Uhlenbeck model of the score. Lander and Kruglyak note that the approximation becomes
+asymptotically exact for large samples and high thresholds (p. 242); its form as a limit of the
+ratio as $T \to \infty$, under exactly the hypotheses above, is this formalization's reading of
+it. -/
 theorem_wanted lander_kruglyak_genome_wide_threshold
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     {C : ℕ} (hC : 0 < C) (L : Fin C → ℝ) (hL : ∀ c, 0 < L c) (ρ : ℝ)
