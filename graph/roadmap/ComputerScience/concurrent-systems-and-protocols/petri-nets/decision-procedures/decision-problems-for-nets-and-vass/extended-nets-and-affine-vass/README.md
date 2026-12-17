@@ -24,3 +24,5 @@ Undecidable coverability, reachability and boundedness problems for Petri nets w
 - [Reachability for Petri nets with two inhibitor arcs is undecidable](reachability-with-two-inhibitor-arcs.md)
 - [Reachability for Petri nets with two reset, transfer or doubling arcs is undecidable](reachability-with-two-reset-or-transfer-arcs.md)
 - [Universal zenoness and semantic boundedness of dense-timed Petri nets are undecidable](universal-zenoness-and-semantic-boundedness-of-dense-timed-petri-nets.md)
+- [A matrix class beyond pseudo-copies and pseudo-transfers has an entry of absolute value at least two](large-entry-beyond-pseudo-copy-transfer.md)
+- [A large matrix entry yields powers with a doubling first entry](matrix-powers-double-first-entry.md)

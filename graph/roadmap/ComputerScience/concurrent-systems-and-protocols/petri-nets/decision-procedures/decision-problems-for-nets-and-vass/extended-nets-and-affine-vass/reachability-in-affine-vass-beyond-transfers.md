@@ -18,14 +18,21 @@ For the remaining classes, the same paper proves integer reachability NP-complet
 
 ## Proof depends on
 
+
 - [The Post correspondence problem is undecidable over the binary alphabet](../../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
 - [Two-counter machines are universal](../../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Reachability for Petri nets with two reset, transfer or doubling arcs is undecidable](reachability-with-two-reset-or-transfer-arcs.md)
 - [Halting is undecidable](../../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [A matrix class beyond pseudo-copies and pseudo-transfers has an entry of absolute value at least two](large-entry-beyond-pseudo-copy-transfer.md)
+- [A large matrix entry yields powers with a doubling first entry](matrix-powers-double-first-entry.md)
 
 ## Expansion
 
-A class that contains a matrix that is not pseudo-copy and a matrix that is not pseudo-transfer contains a matrix with an entry of absolute value at least $2$, and from it the source builds a matrix $C \in \mathcal{C}$ whose iterates grow at least by a factor $2$ at each step; this mimics the doubling steps of a reduction from the Post correspondence problem in which two counters hold the binary values of the two concatenations, giving clause 2. For clause 1, a matrix with a negative entry simulates zero tests of a two-counter Minsky machine, since applied to $\lambda \vec{e}_j$ it gives $\vec{0}$ when $\lambda = 0$ and a vector with a negative entry otherwise; a nonnegative class that is neither transfer nor copy reuses the doubling reduction; and a transfer or copy matrix that is not a permutation has a zero row or column, from which resets are built, so reachability in VASS with resets (Araki and Kasami) reduces to the problem. A good expansion links pages for the lemma giving an entry of absolute value at least $2$, and the construction of the fast-growing matrix.
+For integer reachability, the remaining steps are the weighted binary-word encoding and its injectivity (Propositions 3.9 and 3.10), and the reduction from binary Post correspondence (Theorem 3.11). The reduction uses two counter blocks, with one distinguished coordinate in each block recording the code of its concatenation. After a nonempty sequence of tiles, the construction tests equality of those two coordinates.
+
+For reachability over $\mathbb{N}$, the negative-entry case requires the two-counter Minsky machine simulation of Proposition 4.3: if column $j$ contains a negative entry, applying the matrix to $\lambda e_j$, where $e_j$ is the $j$th unit vector and $\lambda\ge 0$ is an integer, gives a nonnegative vector exactly when $\lambda=0$. For a nonnegative class that is neither transfer-only nor copy-only, Proposition 4.4 must show that the Post correspondence construction still works when all intermediate counters must be nonnegative. For a transfer or copy matrix that is not a permutation, the remaining argument uses a zero row or column to implement resets and reduce reachability for VASS with resets to reachability in the class (Theorem 4.5 and Appendix A.4, using Araki and Kasami’s undecidability result).
+
+For a class containing only permutation matrices, the remaining equivalence uses the simulation of permutation transitions by tracking the current counter renaming in the finite control of an ordinary VASS (Proposition 4.2); the reverse reduction uses only identity matrices.
 
 ## Sources
 
