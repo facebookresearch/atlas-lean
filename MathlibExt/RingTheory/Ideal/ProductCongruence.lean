@@ -143,7 +143,7 @@ private noncomputable def drinP (q : ℕ) [NeZero q] : MvPolynomial (Fin 2) ℤ 
     (MvPolynomial.X 1 + MvPolynomial.C (((c.val : ℕ) : ℤ)) * MvPolynomial.X 0) -
     (MvPolynomial.X 0 * MvPolynomial.X 1 ^ q - MvPolynomial.X 0 ^ q * MvPolynomial.X 1)
 
-private theorem drinP_isHomogeneous (q : ℕ) [Fact q.Prime] [NeZero q] :
+private theorem drinP_isHomogeneous (q : ℕ) [NeZero q] :
     (drinP q).IsHomogeneous (q + 1) := by
   have hX0 : (MvPolynomial.X 0 : MvPolynomial (Fin 2) ℤ).IsHomogeneous 1 :=
     MvPolynomial.isHomogeneous_X _ _

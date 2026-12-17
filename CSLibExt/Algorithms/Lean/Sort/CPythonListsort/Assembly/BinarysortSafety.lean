@@ -1557,7 +1557,7 @@ theorem binarysortKeyShiftTraced_high_to_low
   simp only [SortSlice.memmoveBackwardKeysTraced?, TraceResult.trace_bind,
     hfirst, AccessTrace.compose]
   rw [SortSlice.copyKeysFromTraced_accesses slice slice
-    (dst + Int.ofNat count) (src + Int.ofNat count) hdstLast hsrcLast]
+    (dst + Int.ofNat count) (src + Int.ofNat count) hsrcLast]
 
 /-- The synchronized-values shift has the identical high-to-low index order. -/
 theorem binarysortValuesShiftTraced_high_to_low
@@ -1586,7 +1586,7 @@ theorem binarysortValuesShiftTraced_high_to_low
   simp only [SortSlice.memmoveBackwardValuesTraced?, TraceResult.trace_bind,
     hfirst, AccessTrace.compose]
   rw [SortSlice.copyValuesFromTraced_accesses slice slice
-    (dst + Int.ofNat count) (src + Int.ofNat count) hdstLast hsrcLast]
+    (dst + Int.ofNat count) (src + Int.ofNat count) hsrcLast]
 
 /-- In values mode the full insertion trace is ordered as key shift, key pivot
 write, value pivot read, value shift, and value pivot write. -/

@@ -73,14 +73,13 @@ theorem amo_overlapComp_visits_row (ω : ConfigSpace (Sym2 (Site 2))) {m m' c d 
     (r : ℤ) (hcr : c ≤ r) (hrd : r ≤ d) :
     ∃ z : Site 2, z ∈ overlapComp ω m m' c d xB hxB ∧ z 1 = r ∧ m ≤ z 0 ∧ z 0 ≤ m' := by
   classical
-  have hcd : c ≤ d := by have := mem_rect.mp hxB; omega
   obtain ⟨W⟩ := hcV
   have hac : (W.map (amo_proj ω (rect m m' c d))).getVert 0 1 = c := by
     rw [SimpleGraph.Walk.getVert_zero]; exact hxBc
   obtain ⟨z, hzs, hzr⟩ :=
     pvr_visits_every_row (W.map (amo_proj ω (rect m m' c d)))
       (c := c) (d := d) (by change (xB : Site 2) 1 = c; exact hxBc)
-      (by change (yT : Site 2) 1 = d; exact hyTd) hcd r hcr hrd
+      (by change (yT : Site 2) 1 = d; exact hyTd) r hcr hrd
   rw [SimpleGraph.Walk.support_map, List.mem_map] at hzs
   obtain ⟨zz, hzzs, hzze⟩ := hzs
   have hzzconn : ConnectedWithin 2 ω (rect m m' c d) ⟨xB, hxB⟩ zz :=

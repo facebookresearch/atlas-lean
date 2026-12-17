@@ -42,7 +42,7 @@ with boundary condition $\xi A^{-2} \partial_\xi U + \eta B^{-2} \partial_\eta U
 
 **The source's claims beyond the statement above.**
 
-Krause, Ellis and Van Gorder, Section 2 ("Planar Ellipse"), Eq. 26: "We note that in the case where $A(t) \equiv B(t)$ (an isotropically growing circular disk), the system above reduces to … This is the same as given for isotropic growth of a disk in Eq. (34) of Plaza et al. (2004)."
+Krause, Ellis and Van Gorder, Section 2 ("Planar Ellipse"), Eq. 26: when $A(t) \equiv B(t)$, a circular disk growing isotropically, the system above simplifies to a form that coincides with Eq. (34) of Plaza et al. (2004) for a disk growing isotropically.
 
 ## Expansion
 
