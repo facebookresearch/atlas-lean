@@ -88,21 +88,28 @@ def mapDerivedCategoryPlusHomologyIso (n : ℤ) :
 /-- The actual single-object comparison in the bounded full subcategory. -/
 def mapDerivedCategoryPlusSingleFunctor (n : ℤ) :
     DerivedCategory.Plus.singleFunctor C n ⋙ F.mapDerivedCategoryPlus ≅
-      F ⋙ DerivedCategory.Plus.singleFunctor D n :=
-  NatIso.ofComponents
+      F ⋙ DerivedCategory.Plus.singleFunctor D n := by
+  let A : C ⥤ DerivedCategory.Plus D :=
+    DerivedCategory.Plus.singleFunctor C n ⋙ F.mapDerivedCategoryPlus
+  let B : C ⥤ DerivedCategory.Plus D := F ⋙ DerivedCategory.Plus.singleFunctor D n
+  let e : A ⋙ (DerivedCategory.Plus.ι (C := D)) ≅
+      B ⋙ (DerivedCategory.Plus.ι (C := D)) :=
+    Functor.associator (DerivedCategory.Plus.singleFunctor C n)
+        F.mapDerivedCategoryPlus (DerivedCategory.Plus.ι (C := D)) ≪≫
+      isoWhiskerLeft (DerivedCategory.Plus.singleFunctor C n) F.mapDerivedCategoryPlusCompιIso ≪≫
+      (Functor.associator (DerivedCategory.Plus.singleFunctor C n)
+        (DerivedCategory.Plus.ι (C := C)) F.mapDerivedCategory).symm ≪≫
+      isoWhiskerRight (DerivedCategory.Plus.singleFunctorιIso C n) F.mapDerivedCategory ≪≫
+      F.mapDerivedCategorySingleFunctor n ≪≫
+      (isoWhiskerLeft F (DerivedCategory.Plus.singleFunctorιIso D n)).symm ≪≫
+      (Functor.associator F (DerivedCategory.Plus.singleFunctor D n)
+        (DerivedCategory.Plus.ι (C := D))).symm
+  exact NatIso.ofComponents
     (fun X => (DerivedCategory.Plus.ι (C := D)).preimageIso
-      ((F.mapDerivedCategorySingleFunctor n).app X)) (by
+      (X := A.obj X) (Y := B.obj X) (e.app X)) (by
     intro X Y f
     apply (DerivedCategory.Plus.ι (C := D)).map_injective
-    change F.mapDerivedCategory.map ((DerivedCategory.singleFunctor C n).map f) ≫
-        (DerivedCategory.Plus.ι (C := D)).map
-          ((DerivedCategory.Plus.ι (C := D)).preimage
-            ((F.mapDerivedCategorySingleFunctor n).hom.app Y)) =
-      (DerivedCategory.Plus.ι (C := D)).map
-          ((DerivedCategory.Plus.ι (C := D)).preimage
-            ((F.mapDerivedCategorySingleFunctor n).hom.app X)) ≫
-        (DerivedCategory.singleFunctor D n).map (F.map f)
-    simp only [Functor.map_preimage]
-    exact (F.mapDerivedCategorySingleFunctor n).hom.naturality f)
+    simp only [Functor.map_comp, Functor.preimageIso_hom, Functor.map_preimage]
+    exact e.hom.naturality f)
 
 end CategoryTheory.Functor
