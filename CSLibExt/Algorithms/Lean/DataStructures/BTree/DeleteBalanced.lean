@@ -818,41 +818,11 @@ private theorem flatten_borrowLeft {t h : Nat} (ht : 2 ≤ t) {sib : BTree α}
               exact flatten_borrowLeft_node (splitLast_spec hslK)
                 (splitLast_spec hslC) hlenI
 
-private theorem pairwise_flatten_of_mem_bal [LT α] {child : BTree α} :
-    ∀ {keys : List α} {children : List (BTree α)},
-      child ∈ children →
-      (flatten (.node keys children)).Pairwise (· < ·) →
-      (flatten child).Pairwise (· < ·) := by
-  intro keys
-  induction keys with
-  | nil =>
-      intro children hmem hpair
-      induction children with
-      | nil => exact absurd hmem (by simp)
-      | cons head children ih =>
-          rw [List.mem_cons] at hmem
-          rw [flatten_node_nil_cons] at hpair
-          rw [List.pairwise_append] at hpair
-          rcases hmem with rfl | hmem
-          · exact hpair.1
-          · exact ih hmem hpair.2.1
-  | cons key keys ih =>
-      intro children hmem hpair
-      cases children with
-      | nil => exact absurd hmem (by simp)
-      | cons head children =>
-          rw [List.mem_cons] at hmem
-          rw [flatten_node_cons] at hpair
-          rw [List.pairwise_append] at hpair
-          rcases hmem with rfl | hmem
-          · exact hpair.1
-          · exact ih hmem (List.pairwise_cons.mp hpair.2.1).2
-
 private theorem ordered_child_of_node [LT α] {keys : List α}
     {children : List (BTree α)} {child : BTree α} (hmem : child ∈ children)
     (h : Ordered (.node keys children)) : Ordered child := by
   have hpair : (flatten (.node keys children)).Pairwise (· < ·) := h
-  exact pairwise_flatten_of_mem_bal hmem hpair
+  exact pairwise_flatten_of_mem hmem hpair
 
 private theorem ordered_node_cons_parts [LT α] {key : α} {keys : List α}
     {child : BTree α} {children : List (BTree α)}
