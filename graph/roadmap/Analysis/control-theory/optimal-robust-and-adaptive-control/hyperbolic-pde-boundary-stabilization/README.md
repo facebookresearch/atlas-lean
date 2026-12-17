@@ -25,3 +25,7 @@ Quasilinear 1D hyperbolic balance laws, Riemann invariants, Coron–Bastin–d'A
 - [Boundary stabilization of 1D nonlinear hyperbolic balance laws on networks](boundary-stabilization-of-hyperbolic-networks-frontier.md)
 - [Scalar conservation law with total-mass velocity and boundary flux feedback](nonlocal-velocity-flux-feedback.md)
 - [L¹ monotonicity under zero-reference nonlocal flux feedback](nonlocal-feedback-l1-monotonicity.md)
+- [Hayat’s interior inequality for positive characteristic weights](hayat-interior-weight-inequality.md)
+- [Hayat’s endpoint condition for weighted boundary feedback](hayat-endpoint-weight-condition.md)
+- [Uniform weighted decay for smooth hyperbolic trajectories](hayat-uniform-even-exponent-decay.md)
+- [Passage from uniform weighted norm decay to C¹ decay](hayat-weighted-norm-limit-c1.md)
