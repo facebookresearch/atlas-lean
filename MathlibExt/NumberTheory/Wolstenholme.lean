@@ -79,14 +79,17 @@ private theorem mul_inv_cancel_of_mem_Ico (p k : ℕ) (hp : p.Prime)
   have hgcd : Nat.gcd k (p ^ 2) = 1 := hcop
   rw [ZMod.mul_inv_eq_gcd, hval, hgcd, Nat.cast_one]
 
+/-- For `5 ≤ p`, an index `k` with `1 ≤ k ≤ (p - 1) / 2` lies in `Finset.Ico 1 p`. -/
+private theorem mem_Ico_of_mem_half (p k : ℕ) (h5 : 5 ≤ p)
+    (hk : k ∈ Finset.Ico 1 ((p - 1) / 2 + 1)) : k ∈ Finset.Ico 1 p :=
+  Finset.Ico_subset_Ico_right (by omega : (p - 1) / 2 + 1 ≤ p) hk
+
 private theorem pair_inv (p k : ℕ) (hp : p.Prime) (h5 : 5 ≤ p)
     (hk : k ∈ Finset.Ico 1 ((p - 1) / 2 + 1)) :
     (((p - k : ℕ) : ZMod (p ^ 2))⁻¹
       = -((k : ZMod (p ^ 2))⁻¹)
         - (p : ZMod (p ^ 2)) * ((k : ZMod (p ^ 2))⁻¹) ^ 2) := by
-  have hkIco : k ∈ Finset.Ico 1 p := by
-    rw [Finset.mem_Ico] at hk ⊢
-    omega
+  have hkIco : k ∈ Finset.Ico 1 p := mem_Ico_of_mem_half p k h5 hk
   have hkp : k < p := (Finset.mem_Ico.mp hkIco).2
   have hk1 : (k : ZMod (p ^ 2)) * (k : ZMod (p ^ 2))⁻¹ = 1 :=
     mul_inv_cancel_of_mem_Ico p k hp hkIco
@@ -157,10 +160,7 @@ private theorem castHom_sum_sq (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p)
   rw [map_sum]
   apply Finset.sum_congr rfl
   intro k hk
-  have hk1p : k ∈ Finset.Ico 1 p := by
-    have h := Finset.mem_Ico.mp hk
-    rw [Finset.mem_Ico]
-    omega
+  have hk1p : k ∈ Finset.Ico 1 p := mem_Ico_of_mem_half p k h5 hk
   rw [map_pow, map_inv_castHom p k hp hk1p φ (hcast k hk)]
 
 private theorem neg_cast_sub_mod (p k : ℕ) (hk : k ∈ Finset.Ico 1 p) :
@@ -182,10 +182,7 @@ private theorem sum_sq_halves (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) :
   rw [Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro k hk
-  have hkIco : k ∈ Finset.Ico 1 p := by
-    have h := Finset.mem_Ico.mp hk
-    rw [Finset.mem_Ico]
-    omega
+  have hkIco : k ∈ Finset.Ico 1 p := mem_Ico_of_mem_half p k h5 hk
   rw [inv_sq_pair_mod p k hp hkIco]
   ring
 
@@ -267,10 +264,10 @@ private theorem sum_sq_eq_zero (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) :
       omega
     · have hle := Nat.le_of_dvd (by norm_num) h3
       omega
-  have hcop : Nat.Coprime 6 p := ((Nat.Prime.coprime_iff_not_dvd hp).mpr hndvd6).symm
   have h6unit : IsUnit (6 : ZMod p) := by
-    have h := (ZMod.isUnit_iff_coprime 6 p).mpr hcop
-    simpa using h
+    have h := (ZMod.isUnit_natCast_iff_not_dvd_pow (a := 6) (d := 1) hp one_pos).mpr hndvd6
+    rw [pow_one] at h
+    exact_mod_cast h
   have hnat := six_mul_sum_Ico_sq (p - 1)
   rw [Nat.sub_add_cancel hp1] at hnat
   have hcast := congrArg (fun n => ((n : ℕ) : ZMod p)) hnat
@@ -288,11 +285,10 @@ private theorem sum_inv_sq_half_eq_zero (p : ℕ) (hp : p.Prime) (h5 : 5 ≤ p) 
     intro h
     have hle := Nat.le_of_dvd (by norm_num) h
     omega
-  have hcop2 : Nat.Coprime 2 p :=
-    ((Nat.Prime.coprime_iff_not_dvd hp).mpr hndvd2).symm
   have h2unit : IsUnit (2 : ZMod p) := by
-    have h := (ZMod.isUnit_iff_coprime 2 p).mpr hcop2
-    simpa using h
+    have h := (ZMod.isUnit_natCast_iff_not_dvd_pow (a := 2) (d := 1) hp one_pos).mpr hndvd2
+    rw [pow_one] at h
+    exact_mod_cast h
   have heq : (2 : ZMod p)
       * (∑ k ∈ Finset.Ico 1 ((p - 1) / 2 + 1), ((k : ZMod p)⁻¹) ^ 2)
       = 2 * 0 := by

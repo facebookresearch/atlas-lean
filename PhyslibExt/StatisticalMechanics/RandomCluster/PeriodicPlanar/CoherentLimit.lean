@@ -898,7 +898,7 @@ lemma PeriodicGraph.wiredBuffered_subseq_finiteCylinder_eq
   exact P.wiredBuffered_subseq_allCylinder_eq hp hp1 hq nu phi hphi hconv N _
 
 private lemma probabilityMeasure_eq_of_finiteCylinder_real_eq
-    {E : Type*} [Countable E]
+    {E : Type*}
     (mu nu : ProbabilityMeasure (ConfigSpace E))
     (h : ∀ (s : Finset E) (S : Set (∀ _i : s, Bool)),
       (mu : Measure (ConfigSpace E)).real (cylinder s S) =

@@ -212,6 +212,19 @@ lemma locallyLipschitz_cstrField_flooredRateConstant (a b h cin Tin Tc A B : ℝ
 
 /-! ## C. Boundary signs -/
 
+/-- For `0 < a + h`, the temperature floor `Tmin` satisfies `(a + h) Tmin ≤ a Tin + h Tc`. -/
+private lemma mul_temperatureFloor_le (a h Tin Tc T0 : ℝ) (hah : 0 < a + h) :
+    (a + h) * temperatureFloor a h Tin Tc T0 ≤ a * Tin + h * Tc := by
+  rw [← le_div_iff₀' hah]
+  exact min_le_right T0 ((a * Tin + h * Tc) / (a + h))
+
+/-- For `0 < a + h`, the temperature ceiling `Tmax` satisfies
+`a Tin + h Tc + b A cmax ≤ (a + h) Tmax`. -/
+private lemma le_mul_temperatureCeiling (a b h A Tin Tc T0 cmax : ℝ) (hah : 0 < a + h) :
+    a * Tin + h * Tc + b * A * cmax ≤ (a + h) * temperatureCeiling a b h A Tin Tc T0 cmax := by
+  rw [← div_le_iff₀' hah]
+  exact le_max_right T0 ((a * Tin + h * Tc + b * A * cmax) / (a + h))
+
 /-- Inward signs on the four faces of the box, for `0 < a`, nonnegative `b`, `h` and `cin`, any rate
 value `0 ≤ k ≤ A` and a state with `0 ≤ c ≤ cmax`: `c' ≥ 0` at `c = 0`, `c' ≤ 0` at `c = cmax`,
 `T' ≥ 0` at `T = Tmin` and `T' ≤ 0` at `T = Tmax`. -/
@@ -234,21 +247,11 @@ lemma box_face_signs {a b h A cin Tin Tc c0 T0 k c T : ℝ} (ha : 0 < a) (hh : 0
   · rw [h0]
     unfold concentrationRhs
     nlinarith
-  · have hfl : (a + h) * temperatureFloor a h Tin Tc T0 ≤ a * Tin + h * Tc := by
-      have := min_le_right T0 ((a * Tin + h * Tc) / (a + h))
-      rw [le_div_iff₀ hah] at this
-      unfold temperatureFloor
-      linarith
+  · have hfl := mul_temperatureFloor_le a h Tin Tc T0 hah
     rw [h0]
     unfold temperatureRhs
     nlinarith [mul_nonneg (mul_nonneg hb hk) hc0]
-  · have hce : a * Tin + h * Tc + b * A * concentrationCeiling c0 cin ≤
-        (a + h) * temperatureCeiling a b h A Tin Tc T0 (concentrationCeiling c0 cin) := by
-      have := le_max_right T0
-        ((a * Tin + h * Tc + b * A * concentrationCeiling c0 cin) / (a + h))
-      rw [div_le_iff₀ hah] at this
-      unfold temperatureCeiling
-      linarith
+  · have hce := le_mul_temperatureCeiling a b h A Tin Tc T0 (concentrationCeiling c0 cin) hah
     have hkc : k * c ≤ A * concentrationCeiling c0 cin :=
       mul_le_mul hkA hcm hc0 (le_trans hk hkA)
     rw [h0]
@@ -339,11 +342,7 @@ lemma box_invariant_of_rate_bounds {a b h A cin Tin Tc c0 T0 τ : ℝ} {κ : ℝ
       (fun s hs => (hT s hs).const_sub _) (by simp [hTI, temperatureFloor])
       (fun s hs hpos => ?_)
     have hTs : T s < temperatureFloor a h Tin Tc T0 := by linarith
-    have hfl : (a + h) * temperatureFloor a h Tin Tc T0 ≤ a * Tin + h * Tc := by
-      have := min_le_right T0 ((a * Tin + h * Tc) / (a + h))
-      rw [le_div_iff₀ hah] at this
-      unfold temperatureFloor
-      linarith
+    have hfl := mul_temperatureFloor_le a h Tin Tc T0 hah
     have hcs : 0 ≤ c s := by linarith [hcl s hs]
     have hk := hκ0 (T s)
     simp only [temperatureRhs]
@@ -357,13 +356,7 @@ lemma box_invariant_of_rate_bounds {a b h A cin Tin Tc c0 T0 τ : ℝ} {κ : ℝ
       (fun s hs hpos => ?_)
     have hTs : temperatureCeiling a b h A Tin Tc T0 (concentrationCeiling c0 cin) < T s := by
       linarith
-    have hce : a * Tin + h * Tc + b * A * concentrationCeiling c0 cin ≤
-        (a + h) * temperatureCeiling a b h A Tin Tc T0 (concentrationCeiling c0 cin) := by
-      have := le_max_right T0
-        ((a * Tin + h * Tc + b * A * concentrationCeiling c0 cin) / (a + h))
-      rw [div_le_iff₀ hah] at this
-      unfold temperatureCeiling
-      linarith
+    have hce := le_mul_temperatureCeiling a b h A Tin Tc T0 (concentrationCeiling c0 cin) hah
     have hTpos : 0 < T s := lt_of_lt_of_le hT0 ((le_max_left _ _).trans hTs.le)
     have hk0 := hκ0 (T s)
     have hkA := hκA (T s) hTpos

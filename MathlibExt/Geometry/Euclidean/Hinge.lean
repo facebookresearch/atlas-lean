@@ -39,7 +39,7 @@ private theorem hinge_sq_lt {V : Type*} [NormedAddCommGroup V] [InnerProductSpac
   linarith
 
 private theorem hinge_norm_lt_of_sq_lt {V : Type*} [NormedAddCommGroup V]
-    [InnerProductSpace ℝ V] {x y : V}
+    {x y : V}
     (h : ‖x‖ ^ 2 < ‖y‖ ^ 2) : ‖x‖ < ‖y‖ :=
   (sq_lt_sq₀ (norm_nonneg x) (norm_nonneg y)).mp h
 
