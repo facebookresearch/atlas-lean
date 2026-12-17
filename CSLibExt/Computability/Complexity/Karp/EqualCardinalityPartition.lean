@@ -284,7 +284,7 @@ private theorem decode_padded_frames (ps : List Bits) :
   simp [pad, List.map_append, List.map_map, Function.comp_def, decode_shift, decode_encodeNat]
 
 -- Every complete frame ends in `false`; a final `true` makes any prefix undecodable.
-private theorem decode_append_true (x : Bits) : bitDecode (α := List ℕ) (x ++ [true]) = none := by
+theorem decode_append_true (x : Bits) : bitDecode (α := List ℕ) (x ++ [true]) = none := by
   have hlast (ps : List Bits) : (frames ps).getLast? ≠ some true := by
     induction ps with
     | nil => decide
