@@ -14,11 +14,9 @@ then there exists a diffeomorphism $\psi : M \to M$ such that $\psi^* g = g_0$.
 
 ## Expansion
 
-A complete expansion of the Guillarmou–Lefeuvre (2019) proof should break down into:
-
-- **Ebin's slice theorem (solenoidal gauge):** show that for $g$ sufficiently $C^N$-close to $g_0$, there is a diffeomorphism $\psi$ near $\mathrm{id}_M$ such that $h := \psi^* g - g_0$ is divergence-free with respect to $g_0$ ($\delta_{g_0} h = 0$) and small in $C^{N - 1}$.
-- **Structural stability conjugacy and nonlinear remainder (Guillarmou–Lefeuvre 2019, §§3–4):** construct the Anosov structural-stability orbit conjugacy $\Phi_g : S_{g_0} M \to S_g M$ with controlled Hölder regularity in $g$, expand the closed-orbit length identity $\mathcal{L}_g = \mathcal{L}_{g_0}$ into $\pi_2^* h = X_{g_0} u + Q(h)$ with a quadratic Hölder/Sobolev remainder $Q(h)$, and control the constant mode $\langle \pi_2^* h, 1 \rangle_{L^2(S_{g_0} M)}$ (whose vanishing at first order follows from $\mathcal{L}_g = \mathcal{L}_{g_0}$ and the volume/Liouville relation).
-- **Bootstrap via Guillarmou's elliptic X-ray normal operator:** apply $\Pi_2^{g_0}$ to $\pi_2^* h - X_{g_0} u = Q(h)$ (using $\Pi_2^{g_0}(X_{g_0} u) = 0$) and combine the stability bound for $\Pi_2^{g_0}$ on solenoidal mean-zero $2$-tensors with the quadratic bound on $Q(h)$ and the constant-mode estimate to force $h = 0$ for $\varepsilon$ sufficiently small.
+- **Solenoidal gauge.** For an integer $N>3n/2+8$, choose $\alpha\in(0,1)$ with $N-1+\alpha>3n/2+8$. Smallness in $C^N$ implies smallness in $C^{N-1,\alpha}$. Establish the slice construction cited in Guillarmou–Lefeuvre, Lemma 4.1: find a diffeomorphism $\psi$ near the identity, homotopic to it, such that $h=\psi^*g-g_0$ is divergence-free with respect to $g_0$ and small in $C^{N-1,\alpha}$. This gives smallness in $H^{N_0}$ for $3n/2+8<N_0<N-1+\alpha$, as needed for absorption.
+- **Nonlinear estimate, positive Livšic, and constant mode.** The normalized length Taylor estimate controls orbit averages. Its structural-stability input is the $C^2$ map $X\mapsto\theta_X$ into $C^0(S_{g_0}M)$ from de la Llave–Marco–Moriyón, Appendix A, used in Proposition 2.1 to bound derivatives of the normalized periods uniformly. The estimate does not give an identity $\pi_2^*h=X_{g_0}u+Q(h)$ with a quadratic Hölder or Sobolev bound on $Q(h)$. The 2019 proof instead uses the X-ray sign and positive Livšic theory (Proposition 4.5) to obtain a nonnegative Hölder representative $F=\pi_2^*h+X_{g_0}u$. Account for that cohomological input and its Hölder bound. The Liouville mean estimate gives quadratic control when the spectra agree; the fiberwise trace identity and its relation to the first variation of volume are separate from that estimate.
+- **Normal-operator bootstrap.** The negative Sobolev estimate supplies the stability bound with an explicit mean term. To apply it to $F$, justify $\Pi X_{g_0}u=0$ at the available regularity and use invariance of Liouville measure to identify the $L^1$ norm of $F$ with the mean of $\pi_2^*h$. Here $\Pi$ acts on unit tangent bundle observables, whereas $\Pi_2^{g_0}=\pi_{2*}\Pi\pi_2^*$ acts on tensors. Combine the quadratic mean bound and Hölder control by interpolation, then use smallness in $H^{N_0}$ with $N_0>3n/2+8$ to absorb the resulting bound and force $h=0$ (Section 4.3, equations (4.5)–(4.11)).
 
 ## Depends on
 
@@ -29,10 +27,15 @@ A complete expansion of the Guillarmou–Lefeuvre (2019) proof should break down
 
 ## Proof depends on
 
+
 - [First variation of the marked length spectrum](first-variation-of-marked-length-spectrum.md)
 - [Guillarmou's microlocal X-ray normal operator on Anosov manifolds](guillarmou-x-ray-normal-operator-on-anosov-manifolds.md)
 - [Solenoidal injectivity on closed manifolds of nonpositive curvature](s-injectivity-nonpositive-curvature-closed-manifolds.md)
 - [Solenoidal injectivity of all orders on Anosov surfaces](s-injectivity-anosov-surfaces-all-orders.md)
+- [Uniform quadratic remainder for normalized marked lengths](normalized-marked-length-taylor-bound.md)
+- [Marked length domination gives nonnegative X-ray averages](marked-length-domination-x-ray-sign.md)
+- [Liouville mean bound from normalized marked lengths](marked-length-liouville-mean-bound.md)
+- [Negative Sobolev estimate for solenoidal two-tensors](solenoidal-x-ray-negative-sobolev-bound.md)
 
 ## Sources
 

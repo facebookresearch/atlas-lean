@@ -18,3 +18,7 @@ Simple Riemannian manifolds, solenoidal-potential decomposition of symmetric ten
 - [Guillemin–Kazhdan and Croke–Sharafutdinov deformational spectral rigidity](guillemin-kazhdan-spectral-rigidity-surfaces.md)
 - [Guillarmou–Lefeuvre local marked-length-spectrum rigidity for Anosov manifolds](guillarmou-lefeuvre-local-mls-rigidity.md)
 - [Otal–Croke global marked-length-spectrum rigidity for negatively curved surfaces](otal-croke-global-mls-rigidity-surfaces.md)
+- [Uniform quadratic remainder for normalized marked lengths](normalized-marked-length-taylor-bound.md)
+- [Marked length domination gives nonnegative X-ray averages](marked-length-domination-x-ray-sign.md)
+- [Liouville mean bound from normalized marked lengths](marked-length-liouville-mean-bound.md)
+- [Negative Sobolev estimate for solenoidal two-tensors](solenoidal-x-ray-negative-sobolev-bound.md)
