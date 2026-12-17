@@ -14,14 +14,6 @@ Any two such pairs differ by a gauge transformation $(\phi - \partial_t\chi,\ A 
 
 The global statement uses that $\mathbb R^3$ is star-shaped, and holds with the same proof on $\mathbb R \times \Omega$ for every star-shaped open $\Omega \subseteq \mathbb R^3$. Simple connectivity is not enough: it makes curl-free fields gradients, but a divergence-free field need not be a curl when the second de Rham cohomology of the region is nonzero. On the simply connected region $U = \mathbb R^3 \setminus \{0\}$, the static field $B(x) = g\,x/|x|^3$ with $g \ne 0$ has $\nabla\cdot B = 0$ on $U$, but no $C^1$ field $A$ on $U$ has $\nabla\times A = B$, because the flux of $B$ through the unit sphere is $4\pi g \ne 0$ while the flux of a curl through a closed surface in $U$ vanishes. On any open set, potentials exist locally, on every ball contained in it, since balls are star-shaped.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Choose $A$ with $\nabla\times A = B$ at each time, jointly of class $C^{n-1}$ in $(t, x)$, by the Poincaré lemma for divergence-free fields on $\mathbb R^3$ (the radial homotopy formula) applied with $t$ as a parameter. A primitive chosen separately at each fixed time is not enough: $\partial_t A$ must exist, so the construction has to be regular in $t$, as the homotopy formula is. Then $\nabla\times(E + \partial_t A) = 0$, and the Poincaré lemma for curl-free fields gives $E + \partial_t A = -\nabla\phi$. Two pairs of potentials differ by a curl-free $\Delta A = \nabla\chi$, and then $\Delta\phi = -\partial_t\chi$ up to a function of $t$. A complete version states both directions, the gauge freedom and the counterexample, and records the loss of one derivative or shows that none is lost; the counterexample needs the vanishing flux of a curl through the unit sphere, a consequence of the Kelvin–Stokes theorem on the two hemispheres.
