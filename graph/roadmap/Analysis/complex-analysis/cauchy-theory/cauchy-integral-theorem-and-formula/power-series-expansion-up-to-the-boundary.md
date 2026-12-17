@@ -16,7 +16,6 @@ Here the radius of convergence of $\sum_{k \ge 0} c_k (z - z_0)^k$ is the number
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [The distance to a set is 1-Lipschitz](../../../../Topology/metric-spaces/distance-to-a-set.md): the infimum formula, for a nonempty boundary only.
 
-
 ## Proof depends on
 
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](differentiable-on-has-f-power-series-on-ball.md): applied to the closed disc of each radius $r < d$, which lies in $G$.
