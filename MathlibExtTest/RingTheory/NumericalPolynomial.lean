@@ -11,20 +11,21 @@ module
 import MathlibExt.RingTheory.NumericalPolynomial
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Group.ForwardDiff
 
 /-!
 # Tests for numerical polynomials
 
 * `n ↦ n • b` is a numerical polynomial, and so is every function that is constant from some
   integer on.
-* `n ↦ 2 ^ n.toNat` with values in `ℤ` is not. The `(r + 1)`-st forward difference of
+* `n ↦ 2 ^ n.toNat` with values in `ℤ` is not. The `(r + 1)`-st forward difference `Δ_[1]` of
   `n ↦ ∑ i ≤ r, Ring.choose n i • b i` vanishes, while every forward difference of this function
   is the function itself on the nonnegative integers.
 -/
 
 namespace MathlibExtTest.RingTheory.NumericalPolynomial
 
-open MathlibExt.RingTheory.NumericalPolynomial
+open MathlibExt.RingTheory.NumericalPolynomial fwdDiff
 
 example {B : Type*} [AddCommGroup B] (b : B) : IsNumericalPolynomial fun n : ℤ => n • b :=
   ⟨1, ![0, b], 0, fun n _ => by simp [Fin.sum_univ_two]⟩
@@ -33,55 +34,52 @@ example {B : Type*} [AddCommGroup B] (f : ℤ → B) (c : B) (N : ℤ) (h : ∀ 
     IsNumericalPolynomial f :=
   ⟨0, fun _ => c, N, fun n hn => by simp [h n hn]⟩
 
-/-- The forward difference `n ↦ f (n + 1) - f n`. -/
-private def forwardDiff {B : Type*} [AddCommGroup B] (f : ℤ → B) (n : ℤ) : B := f (n + 1) - f n
-
 /-- The forward difference of `n ↦ ∑ i ≤ r, Ring.choose n i • b i` drops the first coefficient. -/
-private theorem forwardDiff_sum_choose {B : Type*} [AddCommGroup B] (r : ℕ) (b : Fin (r + 1) → B) :
-    forwardDiff (fun n : ℤ => ∑ i : Fin (r + 1), Ring.choose n i • b i) =
+private theorem fwdDiff_sum_choose {B : Type*} [AddCommGroup B] (r : ℕ) (b : Fin (r + 1) → B) :
+    Δ_[1] (fun n : ℤ => ∑ i : Fin (r + 1), Ring.choose n i • b i) =
       fun n => ∑ i : Fin r, Ring.choose n i • b i.succ := by
   funext n
-  simp only [forwardDiff]
+  simp only [fwdDiff]
   rw [Fin.sum_univ_succ, Fin.sum_univ_succ]
   simp only [Fin.val_zero, Ring.choose_zero_right, Fin.val_succ, Ring.choose_succ_succ, add_smul]
   rw [Finset.sum_add_distrib]
   abel
 
-private theorem iterate_forwardDiff_sum_choose {B : Type*} [AddCommGroup B] (r : ℕ)
+private theorem iterate_fwdDiff_sum_choose {B : Type*} [AddCommGroup B] (r : ℕ)
     (b : Fin (r + 1) → B) :
-    forwardDiff^[r + 1] (fun n : ℤ => ∑ i : Fin (r + 1), Ring.choose n i • b i) = 0 := by
+    Δ_[1]^[r + 1] (fun n : ℤ => ∑ i : Fin (r + 1), Ring.choose n i • b i) = 0 := by
   induction r with
   | zero =>
-    rw [Function.iterate_one, forwardDiff_sum_choose]
+    rw [Function.iterate_one, fwdDiff_sum_choose]
     funext n
     simp
-  | succ r ih => rw [Function.iterate_succ_apply, forwardDiff_sum_choose, ih]
+  | succ r ih => rw [Function.iterate_succ_apply, fwdDiff_sum_choose, ih]
 
 /-- Functions that agree from `N` on have forward differences that agree from `N` on. -/
-private theorem iterate_forwardDiff_eq {B : Type*} [AddCommGroup B] {f g : ℤ → B} {N : ℤ}
-    (h : ∀ n ≥ N, f n = g n) (k : ℕ) : ∀ n ≥ N, forwardDiff^[k] f n = forwardDiff^[k] g n := by
+private theorem iterate_fwdDiff_eq {B : Type*} [AddCommGroup B] {f g : ℤ → B} {N : ℤ}
+    (h : ∀ n ≥ N, f n = g n) (k : ℕ) : ∀ n ≥ N, Δ_[1]^[k] f n = Δ_[1]^[k] g n := by
   induction k generalizing f g with
   | zero => exact h
   | succ k ih =>
     simp only [Function.iterate_succ_apply]
-    exact ih fun n hn => by simp only [forwardDiff, h n hn, h (n + 1) (by omega)]
+    exact ih fun n hn => by simp only [fwdDiff, h n hn, h (n + 1) (by omega)]
 
 example : ¬ IsNumericalPolynomial fun n : ℤ => (2 : ℤ) ^ n.toNat := by
   rintro ⟨r, b, N, h⟩
   set f : ℤ → ℤ := fun n => 2 ^ n.toNat
-  have hdiff : ∀ k, ∀ n ≥ (0 : ℤ), forwardDiff^[k] f n = f n := by
+  have hdiff : ∀ k, ∀ n ≥ (0 : ℤ), Δ_[1]^[k] f n = f n := by
     intro k
     induction k with
     | zero => intro n _; rfl
     | succ k ih =>
       intro n hn
-      rw [Function.iterate_succ_apply, iterate_forwardDiff_eq (g := f) (N := 0) (fun m hm => ?_)
+      rw [Function.iterate_succ_apply, iterate_fwdDiff_eq (g := f) (N := 0) (fun m hm => ?_)
         k n hn, ih n hn]
-      simp only [forwardDiff, f]
+      simp only [fwdDiff, f]
       rw [Int.toNat_add hm zero_le_one, Int.toNat_one, pow_succ]
       ring
-  have h1 := iterate_forwardDiff_eq (k := r + 1) h (max N 0) (le_max_left _ _)
-  rw [iterate_forwardDiff_sum_choose, hdiff (r + 1) _ (le_max_right _ _)] at h1
+  have h1 := iterate_fwdDiff_eq (k := r + 1) h (max N 0) (le_max_left _ _)
+  rw [iterate_fwdDiff_sum_choose, hdiff (r + 1) _ (le_max_right _ _)] at h1
   exact absurd h1 (pow_ne_zero _ two_ne_zero)
 
 end MathlibExtTest.RingTheory.NumericalPolynomial
