@@ -2,7 +2,7 @@
 
 Every sequential object with a total specification admits a wait-free linearizable implementation for $n$ asynchronous processes using only atomic read/write registers and $n$-process consensus objects.
 
-Let $n \ge 1$ be the number of processes in the [asynchronous shared-memory model](../the-asynchronous-shared-memory-model.md), and let $T$ be any sequential object type whose specification `apply` is total. Suppose processes share atomic read/write registers and $n$-process wait-free consensus objects (or any object type with [consensus number](../consensus-number.md) at least $n$).
+Let $n \ge 1$ be the number of processes in the [asynchronous shared-memory model](../asynchronous-shared-memory-executions/the-asynchronous-shared-memory-model.md), and let $T$ be any sequential object type whose specification `apply` is total. Suppose processes share atomic read/write registers and $n$-process wait-free consensus objects (or any object type with [consensus number](../consensus-number.md) at least $n$).
 
 **Theorem (Herlihy's Wait-Free Universality Theorem, Section 4, Theorem 14).** There exists a linearizable, *wait-free* implementation of $T$ for $n$ processes: every non-faulty process invoking an operation on $T$ completes its own operation in a finite number of its own steps, regardless of the scheduling or crash failures of the other $n - 1$ processes.
 
