@@ -402,41 +402,18 @@ open Classical in
 private noncomputable def coordinateFunctional (W : V → AddSubgroup V) (v w : V) : ZMod 2 :=
   if v = 0 then 0 else if w ∈ W v then 0 else 1
 
+/-- For `v ≠ 0`, the coordinate functional at `v` is the graph functional of `W v`. -/
+private lemma coordinateFunctional_eq_graphFunctional {W : V → AddSubgroup V} {v : V}
+    (hv : v ≠ 0) (w : V) : coordinateFunctional W v w = graphFunctional (W v) w := by
+  simp [coordinateFunctional, graphFunctional, hv]
+
 private lemma coordinateFunctional_add (h2 : ∀ v : V, v + v = 0) {W : V → AddSubgroup V}
     (hW : ∀ v : V, v ≠ 0 → IsCompl (AddSubgroup.zmultiples v) (W v))
     {v : V} (hv : v ≠ 0) (w₁ w₂ : V) :
     coordinateFunctional W v (w₁ + w₂) =
       coordinateFunctional W v w₁ + coordinateFunctional W v w₂ := by
-  have hC := hW v hv
-  by_cases h₁ : w₁ ∈ W v
-  · by_cases h₂ : w₂ ∈ W v
-    · have hsum : w₁ + w₂ ∈ W v := (W v).add_mem h₁ h₂
-      simp [coordinateFunctional, hv, h₁, h₂, hsum]
-    · have hsum : w₁ + w₂ ∉ W v := by
-        intro hsum
-        apply h₂
-        have hid : (w₁ + w₂) + w₁ = w₂ := by
-          rw [add_assoc, add_comm w₂ w₁, ← add_assoc, h2 w₁, zero_add]
-        rw [← hid]
-        exact (W v).add_mem hsum h₁
-      simp [coordinateFunctional, hv, h₁, h₂, hsum]
-  · by_cases h₂ : w₂ ∈ W v
-    · have hsum : w₁ + w₂ ∉ W v := by
-        intro hsum
-        apply h₁
-        have hid : (w₁ + w₂) + w₂ = w₁ := by
-          rw [add_assoc, h2 w₂, add_zero]
-        rw [← hid]
-        exact (W v).add_mem hsum h₂
-      simp [coordinateFunctional, hv, h₁, h₂, hsum]
-    · have hsum : w₁ + w₂ ∈ W v := by
-        have h1' : v + w₁ ∈ W v := add_mem_of_not_mem_compl h2 hC h₁
-        have h2' : v + w₂ ∈ W v := add_mem_of_not_mem_compl h2 hC h₂
-        have hid : (v + w₁) + (v + w₂) = w₁ + w₂ := by
-          rw [add_add_add_comm, h2 v, zero_add]
-        rw [← hid]
-        exact (W v).add_mem h1' h2'
-      simp [coordinateFunctional, hv, h₁, h₂, hsum]
+  simp only [coordinateFunctional_eq_graphFunctional hv]
+  exact graphFunctional_add h2 (hW v hv)
 
 private lemma coordinateFunctional_self {W : V → AddSubgroup V}
     (hW : ∀ v : V, v ≠ 0 → IsCompl (AddSubgroup.zmultiples v) (W v))
@@ -624,23 +601,19 @@ private lemma eq_coordinateFunctional_of_eq [Infinite V] (h2 : ∀ v : V, v + v 
     {v w : V} (hv : v ≠ 0) (hw : w ≠ 0) (hvw : v ≠ w) :
     coordinateFunctional W v w = coordinateFunctional W w v := by
   by_contra hne
+  -- A pair with the same value as `(a, b)` is moved onto `(a, b)` by `G`, so it is symmetric.
+  have hsymm : ∀ {x y : V}, x ≠ 0 → y ≠ 0 → x ≠ y →
+      coordinateFunctional W x y = coordinateFunctional W a b →
+      coordinateFunctional W y x = coordinateFunctional W x y := by
+    intro x y hx hy hxy h
+    obtain ⟨k, hk, hkx, hky⟩ := exists_perm_of_eq_coordinateFunctional h2 G hadd htrans W hW
+      hx hy ha hb hxy hab h
+    have htr := coordinateFunctional_apply h2 G hadd W hW hy hk x
+    rw [hky, hkx] at htr
+    rw [h, href]; exact htr.symm
   by_cases h1 : coordinateFunctional W v w = coordinateFunctional W a b
-  · obtain ⟨k, hk, hkv, hkw⟩ := exists_perm_of_eq_coordinateFunctional h2 G hadd htrans W hW
-      hv hw ha hb hvw hab h1
-    have htr := coordinateFunctional_apply h2 G hadd W hW hw hk v
-    rw [hkw, hkv] at htr
-    have hEq : coordinateFunctional W v w = coordinateFunctional W w v := by
-      rw [h1, href]; exact htr
-    exact hne hEq
-  · have hwv_eq : coordinateFunctional W w v = coordinateFunctional W a b := by
-      by_contra hcon
-      exact hne (eq_of_ne_of_ne (Ne.symm h1) (Ne.symm hcon))
-    obtain ⟨k, hk, hkw, hkv⟩ := exists_perm_of_eq_coordinateFunctional h2 G hadd htrans W hW
-      hw hv ha hb (Ne.symm hvw) hab hwv_eq
-    have htr := coordinateFunctional_apply h2 G hadd W hW hv hk w
-    rw [hkv, hkw] at htr
-    have hEq2 : coordinateFunctional W a b = coordinateFunctional W v w := by rw [href]; exact htr
-    exact h1 hEq2.symm
+  · exact hne (hsymm hv hw hvw h1).symm
+  · exact hne (hsymm hw hv (Ne.symm hvw) (eq_of_ne_of_ne hne h1))
 
 private lemma ne_coordinateFunctional_of_ne [Infinite V] (h2 : ∀ v : V, v + v = 0)
     (G : Subgroup (Equiv.Perm V))
@@ -655,24 +628,9 @@ private lemma ne_coordinateFunctional_of_ne [Infinite V] (h2 : ∀ v : V, v + v 
     (href : coordinateFunctional W a b ≠ coordinateFunctional W b a)
     {v w : V} (hv : v ≠ 0) (hw : w ≠ 0) (hvw : v ≠ w) :
     coordinateFunctional W v w ≠ coordinateFunctional W w v := by
+  -- If `(v, w)` were symmetric, then so would be `(a, b)`.
   intro hEq
-  by_cases h1 : coordinateFunctional W v w = coordinateFunctional W a b
-  · obtain ⟨k, hk, hkv, hkw⟩ := exists_perm_of_eq_coordinateFunctional h2 G hadd htrans W hW
-      hv hw ha hb hvw hab h1
-    have htr := coordinateFunctional_apply h2 G hadd W hW hw hk v
-    rw [hkw, hkv] at htr
-    have htr2 := htr.symm
-    rw [← hEq, h1] at htr2
-    exact href htr2
-  · have hv_eq : coordinateFunctional W v w = coordinateFunctional W b a :=
-      eq_of_ne_of_ne (Ne.symm h1) href
-    obtain ⟨k, hk, hkv, hkw⟩ := exists_perm_of_eq_coordinateFunctional h2 G hadd htrans W hW
-      hv hw hb ha hvw (Ne.symm hab) hv_eq
-    have htr := coordinateFunctional_apply h2 G hadd W hW hw hk v
-    rw [hkw, hkv] at htr
-    have htr2 := htr.symm
-    rw [← hEq, hv_eq] at htr2
-    exact href htr2.symm
+  exact href (eq_coordinateFunctional_of_eq h2 G hadd htrans W hW hv hw hvw hEq ha hb hab)
 
 
 

@@ -263,6 +263,14 @@ theorem card_chain (hn : 1 ≤ n) : (chain a n).card = n := by
     obtain ⟨i, -, hi⟩ := Finset.mem_image.mp h
     exact agreeSet_ne_disagreeSet _ _ _ _ hi.symm
 
+/-- For an embedding `a : ℕ ↪ Atom` and indices `i j : ℕ`, the singleton `{a j}` lies in
+`disagreeSet (a i) (a (i + 1))` exactly when `j = i` or `j = i + 1`. -/
+private theorem singleton_mem_disagreeSet_iff {i j : ℕ} :
+    ({a j} : Finset Atom) ∈ disagreeSet (a i) (a (i + 1)) ↔ j = i ∨ j = i + 1 := by
+  rw [mem_disagreeSet, Finset.mem_singleton, Finset.mem_singleton, a.injective.eq_iff,
+    a.injective.eq_iff]
+  omega
+
 /-- **Failure of split-hood after deleting one chain member for `n ≥ 3`.** For `n ≥ 3` and any
 `G ∈ chain a n`, the union of `chain a n` without `G` is not the first component of any split of
 `family Atom`.
@@ -300,11 +308,8 @@ theorem not_isSplit_sUnion_diff_chain (hn : 3 ≤ n) {G : Set (Finset Atom)} (hG
       have hV' : {a j} ∈ V := hVsub _ hH𝒱 hsingle
       let m := if j = 0 then 0 else j - 1
       have hm : m < n - 1 := by simp only [m]; split_ifs <;> omega
-      have hmem' : {a j} ∈ disagreeSet (a m) (a (m + 1)) := by
-        rw [mem_disagreeSet, Finset.mem_singleton, Finset.mem_singleton, a.injective.eq_iff,
-          a.injective.eq_iff]
-        simp only [m]
-        split_ifs <;> omega
+      have hmem' : {a j} ∈ disagreeSet (a m) (a (m + 1)) :=
+        singleton_mem_disagreeSet_iff.mpr (by simp only [m]; split_ifs <;> omega)
       exact hnotU hV' (hmemU (disagreeSet_mem_chain hm)
         (fun h => agreeSet_ne_disagreeSet _ _ _ _ h.symm) hmem')
     · exact empty_notMem_disagreeSet _ _ hFH
@@ -327,18 +332,14 @@ theorem not_isSplit_sUnion_diff_chain (hn : 3 ≤ n) {G : Set (Finset Atom)} (hG
         · refine Or.inl ⟨hx0.symm, ?_⟩
           by_contra hi0
           refine hxD 0 (by omega) (Ne.symm hi0) ?_
-          rw [mem_disagreeSet, Finset.mem_singleton, Finset.mem_singleton, ← hx0,
-            a.injective.eq_iff,
-            a.injective.eq_iff]
-          omega
+          rw [← hx0]
+          exact singleton_mem_disagreeSet_iff.mpr (Or.inl rfl)
         · have hxn : a (n - 1) = x := by tauto
           refine Or.inr ⟨hxn.symm, ?_⟩
           by_contra hin
           refine hxD (n - 2) (by omega) (fun h => hin h.symm) ?_
-          rw [mem_disagreeSet, Finset.mem_singleton, Finset.mem_singleton, ← hxn,
-            a.injective.eq_iff,
-            a.injective.eq_iff]
-          omega
+          rw [← hxn]
+          exact singleton_mem_disagreeSet_iff.mpr (Or.inr (by omega))
       have hc := hsingle c (hVsub _ hH𝒱 (by
         rw [mem_disagreeSet, Finset.mem_singleton, Finset.mem_singleton]
         exact fun h => hcd (h.mp rfl).symm))
@@ -351,6 +352,14 @@ theorem not_isSplit_sUnion_diff_chain (hn : 3 ≤ n) {G : Set (Finset Atom)} (hG
       · omega
       · exact hcd hd'.symm
 
+/-- For an embedding `a : ℕ ↪ Atom`, the coercion of `chain a 2` to a set is
+`{agreeSet (a 0) (a 1), disagreeSet (a 0) (a 1)}`. -/
+private theorem coe_chain_two :
+    (↑(chain a 2) : Set (Set (Finset Atom))) =
+      {agreeSet (a 0) (a 1), disagreeSet (a 0) (a 1)} := by
+  ext H
+  simp [mem_chain]
+
 /-- **Deleting the disagreement set at length two leaves a split.** Removing
 `disagreeSet (a 0) (a 1)` from `chain a 2` leaves a union that forms a split of `family Atom` with
 `disagreeSet (a 0) (a 1)`.
@@ -361,18 +370,8 @@ theorem isSplit_sUnion_diff_chain_two :
     IsSplit (family Atom)
       (⋃₀ ((↑(chain a 2) : Set (Set (Finset Atom))) \ {disagreeSet (a 0) (a 1)}))
       (disagreeSet (a 0) (a 1)) := by
-  have hrem : (↑(chain a 2) : Set (Set (Finset Atom))) \ {disagreeSet (a 0) (a 1)} =
-      {agreeSet (a 0) (a 1)} := by
-    ext H
-    simp only [Set.mem_sdiff, Finset.mem_coe, mem_chain, Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨hH | ⟨i, hi, rfl⟩, hne⟩
-      · exact hH
-      · obtain rfl : i = 0 := by omega
-        exact absurd rfl hne
-    · rintro rfl
-      exact ⟨Or.inl rfl, agreeSet_ne_disagreeSet _ _ _ _⟩
-  rw [hrem, Set.sUnion_singleton]
+  rw [coe_chain_two, Set.pair_sdiff_right (agreeSet_ne_disagreeSet _ _ _ _),
+    Set.sUnion_singleton]
   exact isSplit_agreeSet_disagreeSet (a.injective.ne (by decide))
 
 /-- **Deleting the agreement set at length two leaves a split.** Removing `agreeSet (a 0) (a 1)`
@@ -384,18 +383,8 @@ theorem isSplit_sUnion_diff_chain_two' :
     IsSplit (family Atom)
       (⋃₀ ((↑(chain a 2) : Set (Set (Finset Atom))) \ {agreeSet (a 0) (a 1)}))
       (agreeSet (a 0) (a 1)) := by
-  have hrem : (↑(chain a 2) : Set (Set (Finset Atom))) \ {agreeSet (a 0) (a 1)} =
-      {disagreeSet (a 0) (a 1)} := by
-    ext H
-    simp only [Set.mem_sdiff, Finset.mem_coe, mem_chain, Set.mem_singleton_iff]
-    constructor
-    · rintro ⟨hH | ⟨i, hi, rfl⟩, hne⟩
-      · exact absurd hH hne
-      · obtain rfl : i = 0 := by omega
-        rfl
-    · rintro rfl
-      exact ⟨Or.inr ⟨0, by decide, rfl⟩, fun h => agreeSet_ne_disagreeSet _ _ _ _ h.symm⟩
-  rw [hrem, Set.sUnion_singleton]
+  rw [coe_chain_two, Set.pair_sdiff_left (agreeSet_ne_disagreeSet _ _ _ _),
+    Set.sUnion_singleton]
   exact (isSplit_agreeSet_disagreeSet (a.injective.ne (by decide))).symm
 
 end Chain

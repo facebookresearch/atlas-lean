@@ -368,12 +368,9 @@ public def deleteT [LinearOrder α] (x : α) (t : Tree α) : TimeM Nat (Tree α)
     (mkNodeT l x r).ret = mkNode l x r := by
   simp [mkNodeT]
 
-/-- **Counted rebalancing returns the AVL rebalanced tree.**
-For all binary trees $l$, $r$ with cached heights and every key $x$, with no balance, cache or order
-hypothesis, the tree returned by counted rebalancing of $l$, $x$, $r$ equals the AVL rebalancing
-$\operatorname{balance}(l, x, r)$. -/
-@[simp] public theorem ret_balanceT (l : Tree α) (x : α) (r : Tree α) :
-    (balanceT l x r).ret = balance l x r := by
+/-- The counted rebalancer returns `balance l x r` and costs at most five units. -/
+private theorem balanceT_spec (l : Tree α) (x : α) (r : Tree α) :
+    (balanceT l x r).ret = balance l x r ∧ (balanceT l x r).time ≤ 5 := by
   by_cases hl : height r + 1 < height l
   · cases l with
     | empty => simp at hl
@@ -394,6 +391,14 @@ $\operatorname{balance}(l, x, r)$. -/
             simp [balanceT, balance, mkNodeT, hl, hr, hs]
     · simp [balanceT, balance, mkNodeT, hl, hr]
 
+/-- **Counted rebalancing returns the AVL rebalanced tree.**
+For all binary trees $l$, $r$ with cached heights and every key $x$, with no balance, cache or order
+hypothesis, the tree returned by counted rebalancing of $l$, $x$, $r$ equals the AVL rebalancing
+$\operatorname{balance}(l, x, r)$. -/
+@[simp] public theorem ret_balanceT (l : Tree α) (x : α) (r : Tree α) :
+    (balanceT l x r).ret = balance l x r :=
+  (balanceT_spec l x r).1
+
 /-- **AVL rebalancing costs at most five units.**
 For all binary trees $l$, $r$ with cached heights and every key $x$, with no balance, cache or order
 hypothesis, the cost of counted rebalancing of $l$, $x$, $r$ is at most $5$.
@@ -404,26 +409,8 @@ grandchild during rebalancing, and each node rebuild; reading and comparing cach
 arithmetic on them, pattern matching, recursive calls themselves and returning existing subtrees
 cost nothing. The count is not CPU time or Turing-machine time. -/
 public theorem time_balanceT_le (l : Tree α) (x : α) (r : Tree α) :
-    (balanceT l x r).time ≤ 5 := by
-  by_cases hl : height r + 1 < height l
-  · cases l with
-    | empty => simp at hl
-    | node h ll lx lr =>
-      simp only [height_node] at hl
-      by_cases hs : height lr ≤ height ll
-      · simp [balanceT, mkNodeT, hl, hs]
-      · cases lr <;> simp only [height_node, height_empty] at hs <;>
-          simp [balanceT, mkNodeT, hl, hs]
-  · by_cases hr : height l + 1 < height r
-    · cases r with
-      | empty => simp at hr
-      | node h rl rx rr =>
-        simp only [height_node] at hl hr
-        by_cases hs : height rl ≤ height rr
-        · simp [balanceT, mkNodeT, hl, hr, hs]
-        · cases rl <;> simp only [height_node, height_empty] at hs <;>
-            simp [balanceT, mkNodeT, hl, hr, hs]
-    · simp [balanceT, mkNodeT, hl, hr]
+    (balanceT l x r).time ≤ 5 :=
+  (balanceT_spec l x r).2
 
 /-- **Counted AVL search returns the search result.**
 For a linearly ordered key type, every key $x$ and every binary tree $t$ with cached heights, the
