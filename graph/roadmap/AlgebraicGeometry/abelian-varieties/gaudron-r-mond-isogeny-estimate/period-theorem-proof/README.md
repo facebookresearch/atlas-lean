@@ -47,6 +47,10 @@ lemma](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-
 inequality](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-of-sub-mul-sqrt-le.md)
 and [Two numerical estimates for the period
 theorem](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mond-period-th/le-two-mul-max-log-factorial-and-log-pi.md).
+- [Elliptic avoidance minima in the principal polarization](elliptic-period-normalization.md)
+- [Finite-extension invariance of the period bound data](period-data-under-base-change.md)
+- [Algebraic jet of a section along a smooth closed section](algebraic-section-jet.md)
+- [Finite-place norm bound for the first nonzero jet](finite-place-jet-integrality.md)
 - [The Hermite constant in dimension 2](hermite-constant-dimension-two.md)
 - [The Hermite constant in dimension 4](hermite-constant-dimension-four.md)
 - [The Hermite constant in dimension 6](hermite-constant-dimension-six.md)
