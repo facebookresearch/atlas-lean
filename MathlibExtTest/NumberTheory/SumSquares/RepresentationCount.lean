@@ -43,7 +43,7 @@ example (k n : ℕ) : Set.Finite (solutions k n) :=
 
 example (k n : ℕ) :
     representationNumber k n = (solutions_finite k n).toFinset.card :=
-  representationNumber_eq_toFinset_card k n
+  Set.ncard_eq_toFinset_card _ _
 
 example : representationNumber 0 0 = 1 :=
   representationNumber_zero_zero

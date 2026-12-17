@@ -185,7 +185,8 @@ example : ((sweepLaw ([0] : List (Fin 1))).map (fun p ↦ (oneMark false).trans 
 example : ((sweepLaw ([] : List (Fin 1))).map
     (fun p ↦ (oneBitRelabel.symm.trans p).trans (oneBitRelabel.trans (Equiv.swap false true)))) =
     PMF.pure (Equiv.swap false true) := by
-  rw [sweepLaw_nil, PMF.pure_map]
+  have hnil : sweepLaw ([] : List (Fin 1)) = PMF.pure (Equiv.refl _) := PMF.map_const _ _
+  rw [hnil, PMF.pure_map]
   congr 1
 
 -- Client: use the marked-list frame theorem with different endpoint identifications.
