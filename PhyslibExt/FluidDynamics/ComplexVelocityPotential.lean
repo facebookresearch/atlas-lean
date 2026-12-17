@@ -72,12 +72,15 @@ which also assumes `D` connected, follows from it (`WantedExt.Physics.complex_ve
 
 ## iv. References
 
-The theorems' docstrings cite:
-
-- G. K. Batchelor, *An Introduction to Fluid Dynamics*, Cambridge University Press (1967),
-  Chapter 6, pp. 378–420 (not read; unverified), https://doi.org/10.1017/CBO9780511800955.
-- L. D. Landau and E. M. Lifshitz, *Fluid Mechanics*, 2nd edition, Pergamon Press (1987),
-  Section 10, pp. 26–30 (not read; unverified).
+- [D. Tong, *Fluid Mechanics* (§1.1.4, pp. 10–11; §2.3, p. 32; §2.4, p. 42)][tong2026fluids].
+- [H. Lamb, *Hydrodynamics* (Arts. 59, 60 and 62, pp. 62–68)][lamb1932hydrodynamics]. Lamb
+  takes the velocity to be `-∇φ` and counts the stream function with the opposite sign, so his
+  velocity potential, stream function and complex potential are the negatives of `φ`, `ψ` and
+  `w` here.
+- [G. K. Batchelor, *An Introduction to Fluid Dynamics*
+  (Chapter 6, pp. 378–420)][batchelor1967fluid] (not read; unverified).
+- [L. D. Landau and E. M. Lifshitz, *Fluid Mechanics* (§10, pp. 26–30)][landau1987fluid] (not read;
+  unverified).
 -/
 
 open Set Complex Metric Filter Topology MeasureTheory
@@ -362,26 +365,47 @@ private lemma integral_eq_circulation_add_flux {D : Set ℂ} {u v : ℂ → ℝ}
 ## D. The complex velocity potential
 -/
 
-/-- A steady `C¹` incompressible irrotational planar velocity has holomorphic complex velocity
-`W = u - i v`. It has a holomorphic primitive on simply connected domains and on every contained
-disk, unique up to an additive complex constant on each open connected subdomain. Every primitive
-has harmonic real and imaginary parts with the velocity and stream-function derivative identities.
-At nonstagnation points, their level-curve tangent directions are orthogonal, and a `C¹` curve
-with constant stream function is tangent to the velocity.
+/-- A steady `C¹` incompressible irrotational planar velocity on an open set `D` has holomorphic
+complex velocity `W = u - i v`. It has a holomorphic primitive on `D` when `D` is simply connected
+and on every disk contained in `D`, unique up to an additive complex constant on each open
+connected subdomain. Every primitive has harmonic real and imaginary parts with the velocity and
+stream-function derivative identities. At nonstagnation points, their level-curve tangent
+directions are orthogonal, and a `C¹` curve with constant stream function is tangent to the
+velocity.
 
-For a `C¹` loop parametrized on `[0, 1]`, continuation is represented by a function `F` agreeing
-locally along the loop with holomorphic primitives on disks. Such continuations exist, and every
-one has increment `Γ + i Q`, where `Γ` is circulation and `Q` is signed flux with the convention
-`u dy - v dx`. A nonzero period obstructs a single-valued global primitive. Zero net flux gives
-a real period; pointwise impermeability along the loop implies zero net flux. Curves are `C¹`
-on their indicated parameter intervals. Loop parameter derivatives are taken within `[0, 1]`,
-including one-sided endpoint derivatives. Spatial derivatives are ambient real derivatives in
-the directions `1` and `I`. Loop orientation is that of increasing parameter.
+For a `C¹` loop parametrized on `[0, 1]` and lying in `D`, continuation is represented by a
+function `F` agreeing locally along the loop with holomorphic primitives on disks contained in
+`D`. A continuation with `F 0 = 0` exists, and every continuation has increment `F 1 - F 0`
+equal to the contour integral of `W` along the loop, which is `Γ + i Q`, where `Γ` is circulation
+and `Q` is signed flux with the convention `u dy - v dx`. A nonzero period obstructs a primitive
+on all of `D`. Zero net flux gives a real period; pointwise impermeability along the loop implies
+zero net flux. Curves are `C¹` on their indicated parameter intervals. Loop parameter derivatives
+are taken within `[0, 1]`, including one-sided endpoint derivatives. Spatial derivatives are
+ambient real derivatives in the directions `1` and `I`. Loop orientation is that of increasing
+parameter.
 
-Sources: G. K. Batchelor, *An Introduction to Fluid Dynamics*, Cambridge University Press (1967),
-Chapter 6, pp. 378–420 (not read; unverified), https://doi.org/10.1017/CBO9780511800955; L. D.
-Landau and E. M. Lifshitz, *Fluid Mechanics*, 2nd edition, Pergamon Press (1987), Section 10,
-pp. 26–30 (not read; unverified). -/
+The existence of primitives on disks and on simply connected domains, their uniqueness up to a
+constant, the continuations along loops with their increment, and the flux clauses are derived
+here.
+
+Sources:
+- [D. Tong, *Fluid Mechanics* (§1.1.4, pp. 10–11)][tong2026fluids]: a planar incompressible flow
+  has a stream function `ψ` with `∂ψ/∂y = u` and `∂ψ/∂x = -v`, whose level curves are the
+  streamlines.
+- [D. Tong, *Fluid Mechanics* (§2.3, p. 32; §2.4, p. 42)][tong2026fluids]: an irrotational
+  incompressible flow on a simply connected domain has a harmonic velocity potential, and in the
+  plane a circulation round a closed curve rules out a single-valued potential.
+- [H. Lamb, *Hydrodynamics* (Arts. 59, 60 and 62, pp. 62–68)][lamb1932hydrodynamics]: in a
+  multiply connected region the stream function can be many-valued, its cyclic constants being
+  the fluxes across the closed curves of the internal boundary; the velocity potential `φ` and
+  the stream function `ψ` satisfy the Cauchy–Riemann relations, so `φ + i ψ`
+  is a function of `x + i y`, and the level curves of `φ` cross those of `ψ` at right angles.
+  Lamb takes the velocity to be `-∇φ` and counts the stream function with the opposite sign, so
+  his complex potential is the negative of a primitive here.
+- [G. K. Batchelor, *An Introduction to Fluid Dynamics*
+  (Chapter 6, pp. 378–420)][batchelor1967fluid] (not read; unverified).
+- [L. D. Landau and E. M. Lifshitz, *Fluid Mechanics* (§10, pp. 26–30)][landau1987fluid] (not
+  read; unverified). -/
 public theorem complex_velocity_potential
     (D : Set ℂ) (hD : IsOpen D)
     (u v : ℂ → ℝ) (hu : ContDiffOn ℝ 1 u D) (hv : ContDiffOn ℝ 1 v D)
