@@ -58,25 +58,23 @@ $G = \mathbf{G}(F)$ uses.
 
 ## Expansion
 
-A good expansion has definition pages for parabolic subgroups and their Levi decompositions, for
-standard parabolic and Levi subgroups with their Weyl groups, for the Bruhat–Tits building, for
-parahoric and Iwahori subgroups and for the Moy–Prasad filtrations of groups and lattices, and
-statement pages for the Bruhat decomposition, the existence of compact open subgroups with an
-Iwahori factorization (including Casselman's Iwahori subgroups and the Moy–Prasad subgroups
-$G_{x,r}$, $r > 0$), the chains of elementary maps, the conjugacy of Iwahori subgroups, the case of
-products and of $\mathrm{GL}_m$, and the properties of the filtrations
-listed above, each citing the sources below with locators.
+Use the existing rational Bruhat decomposition page for parabolic subgroups, Levi decompositions, the standard subgroups and their relative Weyl groups, and the double-coset parametrization. Use the existing ℓ-space page for ℓ-spaces and ℓ-sheaves. The elementary Weyl map page supplies the definition used in the chain theorem.
 
-It also writes out these steps of its own proof:
-
-- Bruhat–Tits theory, on which Moy and Prasad construct the filtrations: the affine building (Bruhat–Tits I, §§2 and 7), the smooth integral models (II, 4.6.2) and the fixers of bounded subsets of an apartment (II, 4.6.26–4.6.28); Moy–Prasad, §3.2, cite II, Proposition 4.6.28 (iii), for the transitivity on the apartments containing $x$, which makes $G_{x,r}$ independent of the apartment.
+- Give the modulus character convention, compactness of $G/P$, and the decomposition $G=P_0K$ for a good maximal compact subgroup. Account for the distinction between standard Levi subgroups and arbitrary Levi subgroups containing $A_0$, including the nonstandard block Levi in $\mathrm{GL}_3$.
+- Justify the ordering of the parabolic double cosets by successive open unions and explain its use in the ℓ-sheaf filtration of induced representations. Prove that a Weyl element between associate standard Levi subgroups factors along a chain of elementary maps, including the adjacent-block description for $\mathrm{GL}_n$.
+- Construct the reduced and enlarged Bruhat–Tits buildings, explaining the central real factor, apartments, affine roots, chambers, and special points. Account for the affine building in Bruhat–Tits I, §§2 and 7, and for the smooth integral models and bounded-subset fixers in Bruhat–Tits II, 4.6.2 and 4.6.26–4.6.28. In particular, establish the apartment transitivity used in Moy–Prasad §3.2, citing Bruhat–Tits II, Proposition 4.6.28(iii), and explain why it gives apartment independence of $G_{x,r}$.
+- Define parahoric and Iwahori subgroups. Prove the finite-index relation with point stabilizers, equality in the semisimple simply connected case, and the minimality and conjugacy of Iwahori parahorics. Justify the existence of compact open subgroups with Iwahori factorization. Treat Casselman's chamber subgroup separately: its factorization $B=N_1^-M_0N_0$, the maximal compact open factor $M_0=B\cap M$, the possibility that $B$ is larger than a minimal parahoric, and the decomposition into $PwB$. Identify $G_x/G_{x,0+}$ with the residue-field points of the reductive quotient of the special fiber.
+- Define the Moy–Prasad group filtration, including depth zero and the right limits, and the Lie algebra and dual lattices. Give the hypotheses for Iwahori factorization of $G_{x,r}$ at positive depth. Prove normality, the commutator inclusions, the positive-depth group-to-Lie graded isomorphisms, the Pontryagin dual identification, and discreteness of the jumps. Define coadjoint nilpotence by contraction along an $F$-rational one-parameter subgroup.
+- Establish compatibility of buildings, parahoric subgroups, and filtrations with products, and show that the group filtration depends only on the reduced-building point. For $\mathrm{GL}_m$, give the lattice description and conjugacy of vertices, including the reduced point and enlarged line for $\mathrm{GL}_1$. At every point above the standard lattice vertex, identify the parahoric with $\mathrm{GL}_m(\mathcal O_F)$ and its depth-zero right limit with the kernel of reduction. Prove that every $G_{y,0+}$ contains a conjugate of that kernel.
 
 ## Depends on
+
 
 - [Linear algebraic groups over local fields and their groups of rational points](../linear-algebraic-groups-over-local-fields.md), for connected reductive groups over $F$, their maximal split tori and the topology of $G = \mathbf{G}(F)$
 - [Parabolic subgroups and the rational Bruhat decomposition of reductive groups](../../../GroupTheory/linear-groups/parabolic-subgroups-and-rational-bruhat-decomposition.md), for parabolic $F$-subgroups, Levi decompositions, standard parabolic and Levi subgroups and Weyl groups
 - [Relative roots, root space decompositions and root subgroups of reductive groups](../../../GroupTheory/linear-groups/relative-root-systems-and-root-subgroups.md), for relative roots and the root space decomposition of the Lie algebra, for the affine roots and the lattices $\mathfrak{g}_{x,r}$
 - [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md), for $\ell$-spaces and $\ell$-sheaves (Bernstein–Zelevinsky 1976, Chapter I, §1; Bernstein–Zelevinsky 1977, §5), for the filtration of induced representations along the Bruhat decomposition
+- [Elementary Weyl maps between standard Levi subgroups](elementary-weyl-maps.md)
 
 ## Proof depends on
 
