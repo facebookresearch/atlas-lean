@@ -30,3 +30,7 @@ Ziegler's theorem on finite subtheories of the theory of the real field and its 
 - [Intersection point of a finite Cartesian frame](finite-frame-intersection-point.md)
 - [Diagonal successor in a finite Cartesian frame](finite-frame-diagonal-successor.md)
 - [A first-order sentence for tile matching](tile-matching-first-order-sentence.md)
+- [The Cartesian incidence–orthogonality plane over a field](cartesian-incidence-orthogonality-plane.md)
+- [A definable bijection between coordinate axes](definable-coordinate-axis-bijection.md)
+- [Coordinate arithmetic from a framed incidence plane](coordinate-arithmetic-from-incidence.md)
+- [Truth under the Cartesian plane sentence translation](cartesian-plane-sentence-translation.md)
