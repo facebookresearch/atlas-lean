@@ -1,11 +1,10 @@
-# Ramanujan graphs and bipartite Ramanujan graphs
+# Ramanujan graphs
 
-A connected $d$-regular graph with adjacency eigenvalues $d = \lambda_1 \ge \lambda_2 \ge \cdots \ge \lambda_N$ is *Ramanujan* if $|\lambda_i| \le 2\sqrt{d-1}$ for every $\lambda_i \ne \pm d$. A $d$-regular bipartite graph (whose spectrum is symmetric, with $\lambda_N = -d$) is *bipartite Ramanujan* if $|\lambda_i| \le 2\sqrt{d-1}$ for all $2 \le i \le N - 1$. By the Alon-Boppana bound, $2\sqrt{d-1}$ is the smallest possible asymptotic bound for $\lambda_2$ in any infinite family of $d$-regular graphs.
+A finite simple graph $G$ is *Ramanujan of degree $d$*, for a natural number $d$, if it is connected and $d$-regular and every eigenvalue $\lambda$ of its real adjacency matrix, counted with multiplicity, other than $d$ and $-d$ satisfies $|\lambda| \le 2\sqrt{d-1}$ (with $\sqrt{d - 1}$ read as $0$ when $d = 0$).
 
-## Depends on
+## Remarks
 
-- [Alon-Boppana bound](../../graph-families-and-operations/expander-graphs/alon-boppana.md)
-- [Spectral expander](../../graph-families-and-operations/expander-graphs/is-spectral-expander.md)
+A $d$-regular bipartite graph is *bipartite Ramanujan* when every eigenvalue except the largest and the smallest, in decreasing order with multiplicity, has absolute value at most $2\sqrt{d-1}$: [Is Bipartite Ramanujan](../../graph-families-and-operations/expander-graphs/is-bipartite-ramanujan.md). The [Alon-Boppana bound](../../graph-families-and-operations/expander-graphs/alon-boppana.md) states that the spectral parameter of large $d$-regular graphs is at least $2\sqrt{d-1}/d - o(1)$, so the threshold $2\sqrt{d-1}$ cannot be lowered for infinite families.
 
 ## Sources
 

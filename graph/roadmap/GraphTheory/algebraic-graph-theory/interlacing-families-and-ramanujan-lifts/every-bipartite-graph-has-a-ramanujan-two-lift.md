@@ -9,7 +9,7 @@ In an interlacing family some leaf polynomial has largest root at most the large
 ## Depends on
 
 - [The Bilu-Linial conjecture on Ramanujan two-lifts](bilu-linial-conjecture.md)
-- [Ramanujan graphs and bipartite Ramanujan graphs](ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
+- [Is Bipartite Ramanujan](../../graph-families-and-operations/expander-graphs/is-bipartite-ramanujan.md)
 - [Two-lifts and signings of a graph](two-lifts-and-signings-of-graphs.md)
 
 ## Proof depends on

@@ -9,7 +9,7 @@ An $r$-covering is given by a permutation $\sigma_e \in S_r$ on each oriented ed
 ## Depends on
 
 - [Marcus-Spielman-Srivastava: every graph has a one-sided Ramanujan two-lift](every-bipartite-graph-has-a-ramanujan-two-lift.md)
-- [Ramanujan graphs and bipartite Ramanujan graphs](ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
+- [Is Bipartite Ramanujan](../../graph-families-and-operations/expander-graphs/is-bipartite-ramanujan.md)
 
 ## Proof depends on
 

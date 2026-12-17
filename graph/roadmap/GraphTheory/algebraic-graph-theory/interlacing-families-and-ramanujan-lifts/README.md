@@ -1,6 +1,6 @@
 # Interlacing Families, Ramanujan Lifts and Bipartite Ramanujan Graphs
 
-- [Ramanujan graphs and bipartite Ramanujan graphs](ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
+- [Ramanujan graphs](ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
 - [Finite free additive convolution of polynomials](finite-free-additive-convolution.md)
 - [A matching has twice as many vertices as edges](ncard-verts-eq-two-mul-ncard-edge-set.md)
 - [The number of matchings with no edges is one](card-is-matching-ncard-edge-set-zero.md)
