@@ -115,7 +115,7 @@ theorem rp5_p5_p5a
 theorem rp5_p5b_p5_upper
     {μ : ℕ → Set (ConfigSpace (Sym2 (Site 2))) → ℝ}
     {compl : ℕ → Set (ConfigSpace (Sym2 (Site 2))) → ℝ}
-    {α : ℝ} {c : ℝ} (_hc : 0 < c)
+    {α : ℝ} {c : ℝ}
     (hnorm : ∀ n : ℕ,
       μ n (boxCrossingEvent α n) + compl n (boxCrossingEvent α n) = 1)
     (hdual : ∀ n : ℕ, c ≤ compl n (boxCrossingEvent α n)) :

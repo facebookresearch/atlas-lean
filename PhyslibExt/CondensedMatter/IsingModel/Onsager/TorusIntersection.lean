@@ -141,7 +141,7 @@ noncomputable def ons_edgeCycleIntersection
         ons_horizontalBit G (p.1 - 1, p.2))
 
 lemma ons_edgeBit_eq_zero_of_incCount_eq_zero
-    {V : Type*} [Fintype V] [DecidableEq V]
+    {V : Type*} [DecidableEq V]
     (F : Finset (Sym2 V)) (v : V) (e : Sym2 V)
     (hinc : incCount F v = 0) (hve : v ∈ e) :
     ons_edgeBit F e = 0 := by
@@ -155,7 +155,7 @@ lemma ons_edgeBit_eq_zero_of_incCount_eq_zero
   · simp [ons_edgeBit, heF]
 
 lemma ons_horizontalBit_zero_of_incCount_eq_zero
-    {L : ℕ} [NeZero L]
+    {L : ℕ}
     (F : Finset (Sym2 (ZMod L × ZMod L)))
     (p : ZMod L × ZMod L) (hinc : incCount F p = 0) :
     ons_horizontalBit F p = 0 := by
@@ -164,7 +164,7 @@ lemma ons_horizontalBit_zero_of_incCount_eq_zero
   simp [ons_portEdge]
 
 lemma ons_verticalBit_zero_of_incCount_eq_zero
-    {L : ℕ} [NeZero L]
+    {L : ℕ}
     (F : Finset (Sym2 (ZMod L × ZMod L)))
     (p : ZMod L × ZMod L) (hinc : incCount F p = 0) :
     ons_verticalBit F p = 0 := by
@@ -173,7 +173,7 @@ lemma ons_verticalBit_zero_of_incCount_eq_zero
   simp [ons_portEdge]
 
 lemma ons_verticalBit_pred_zero_of_incCount_eq_zero
-    {L : ℕ} [NeZero L]
+    {L : ℕ}
     (F : Finset (Sym2 (ZMod L × ZMod L)))
     (p : ZMod L × ZMod L) (hinc : incCount F p = 0) :
     ons_verticalBit F (p.1, p.2 - 1) = 0 := by
@@ -183,7 +183,7 @@ lemma ons_verticalBit_pred_zero_of_incCount_eq_zero
   simp [ons_portEdge, ons_dirStep]
 
 lemma ons_horizontalBit_pred_zero_of_incCount_eq_zero
-    {L : ℕ} [NeZero L]
+    {L : ℕ}
     (F : Finset (Sym2 (ZMod L × ZMod L)))
     (p : ZMod L × ZMod L) (hinc : incCount F p = 0) :
     ons_horizontalBit F (p.1 - 1, p.2) = 0 := by
@@ -1227,7 +1227,7 @@ lemma ons_decCycles_originalHomology_isotropic
 
 lemma ons_decCycleFamily_originalHomology_isotropic
     (L : ℕ) [Fact (2 < L)]
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {ι : Type*} [Fintype ι]
     (base : ι → ons_Dart L)
     (p : (i : ι) → (ons_decGraph L).Walk (base i) (base i))
     (hcycle : ∀ i, (p i).IsCycle)

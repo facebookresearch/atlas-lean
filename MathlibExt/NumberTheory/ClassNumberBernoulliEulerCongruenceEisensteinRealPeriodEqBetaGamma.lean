@@ -86,15 +86,21 @@ private theorem cast_real_beta :
     Complex.ofReal_cpow (sub_nonneg.mpr hu1) (-(2 / 3)), Complex.ofReal_sub, Complex.ofReal_one,
     hr]
 
+/-- For real `a > 0` and `b > 0`, the complex Beta integral `B(a, b)` is the real number
+`Γ(a) Γ(b) / Γ(a + b)`. -/
+private theorem betaIntegral_ofReal_eq_Gamma_mul_div (a b : ℝ) (ha : 0 < a) (hb : 0 < b) :
+    Complex.betaIntegral a b = ((Real.Gamma a * Real.Gamma b / Real.Gamma (a + b) : ℝ) : ℂ) := by
+  rw [Complex.betaIntegral_eq_Gamma_mul_div _ _ (by simpa using ha) (by simpa using hb),
+    ← Complex.ofReal_add, Complex.Gamma_ofReal, Complex.Gamma_ofReal, Complex.Gamma_ofReal]
+  norm_cast
+
 private theorem beta_gamma_third :
     Complex.betaIntegral (1 / 3) (1 / 3)
       = ((Real.Gamma (1 / 3) * Real.Gamma (1 / 3) / Real.Gamma (2 / 3) : ℝ) : ℂ) := by
-  have h13 : ((1 / 3 : ℝ) : ℂ) = (1 / 3 : ℂ) := by
-    rw [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
-  have hre : (0 : ℝ) < (1 / 3 : ℂ).re := by rw [← h13, Complex.ofReal_re]; norm_num
-  have hsum : (1 / 3 : ℂ) + (1 / 3 : ℂ) = ((2 / 3 : ℝ) : ℂ) := by push_cast; ring
-  rw [Complex.betaIntegral_eq_Gamma_mul_div _ _ hre hre, hsum, ← h13, Complex.Gamma_ofReal,
-    Complex.Gamma_ofReal, Complex.ofReal_div, Complex.ofReal_mul]
+  have h := betaIntegral_ofReal_eq_Gamma_mul_div (1 / 3) (1 / 3) (by norm_num) (by norm_num)
+  rw [show (1 / 3 : ℝ) + 1 / 3 = 2 / 3 by norm_num] at h
+  push_cast at h ⊢
+  exact h
 
 private theorem gamma_reflection_third :
     Real.Gamma (1 / 3) * Real.Gamma (2 / 3) = 2 * Real.pi / Real.sqrt 3 := by
@@ -108,16 +114,10 @@ private theorem gamma_reflection_third :
 private theorem beta_gamma_sixth_half :
     Complex.betaIntegral (1 / 6) (1 / 2)
       = ((Real.Gamma (1 / 6) * Real.sqrt Real.pi / Real.Gamma (2 / 3) : ℝ) : ℂ) := by
-  have h16 : ((1 / 6 : ℝ) : ℂ) = (1 / 6 : ℂ) := by
-    rw [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
-  have h12 : ((1 / 2 : ℝ) : ℂ) = (1 / 2 : ℂ) := by
-    rw [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
-  have hre6 : (0 : ℝ) < (1 / 6 : ℂ).re := by rw [← h16, Complex.ofReal_re]; norm_num
-  have hre2 : (0 : ℝ) < (1 / 2 : ℂ).re := by rw [← h12, Complex.ofReal_re]; norm_num
-  have hsum : (1 / 6 : ℂ) + (1 / 2 : ℂ) = ((2 / 3 : ℝ) : ℂ) := by push_cast; ring
-  rw [Complex.betaIntegral_eq_Gamma_mul_div _ _ hre6 hre2, hsum, ← h16, ← h12,
-    Complex.Gamma_ofReal, Complex.Gamma_ofReal, Complex.Gamma_ofReal, Real.Gamma_one_half_eq,
-    Complex.ofReal_div, Complex.ofReal_mul]
+  have h := betaIntegral_ofReal_eq_Gamma_mul_div (1 / 6) (1 / 2) (by norm_num) (by norm_num)
+  rw [show (1 / 6 : ℝ) + 1 / 2 = 2 / 3 by norm_num, Real.Gamma_one_half_eq] at h
+  push_cast at h ⊢
+  exact h
 
 private theorem gamma_dup_sixth :
     Real.Gamma (1 / 6) * Real.Gamma (2 / 3)
@@ -150,8 +150,6 @@ public theorem eisensteinRealPeriod_eq_beta_gamma :
     ((∫ t in (0 : ℝ)..1, (1 - t ^ 3) ^ (-(2 / 3) : ℝ) : ℝ) : ℂ)
       = (((2 : ℝ) ^ (1 / 3 : ℝ) / (3 * Real.sqrt 3) : ℝ) : ℂ) *
         Complex.betaIntegral (1 / 6) (1 / 2)
-  have h13 : ((1 / 3 : ℝ) : ℂ) = (1 / 3 : ℂ) := by
-    rw [Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
   have h1 : ((∫ t in (0 : ℝ)..1, (1 - t ^ 3) ^ (-(2 / 3) : ℝ) : ℝ) : ℂ)
       = Complex.betaIntegral (1 / 3) (1 / 3) / 3 := by
     calc ((∫ t in (0 : ℝ)..1, (1 - t ^ 3) ^ (-(2 / 3) : ℝ) : ℝ) : ℂ)
@@ -160,7 +158,7 @@ public theorem eisensteinRealPeriod_eq_beta_gamma :
           rw [subst_eisenstein_beta]
       _ = ((1 / 3 : ℝ) : ℂ) * Complex.betaIntegral (1 / 3) (1 / 3) := by
           rw [Complex.ofReal_mul, cast_real_beta]
-      _ = Complex.betaIntegral (1 / 3) (1 / 3) / 3 := by rw [h13]; ring
+      _ = Complex.betaIntegral (1 / 3) (1 / 3) / 3 := by push_cast; ring
   have hϖ : (∫ t in (0 : ℝ)..1, (1 - t ^ 3) ^ (-(2 / 3) : ℝ))
       = Real.Gamma (1 / 3) * Real.Gamma (1 / 3) / Real.Gamma (2 / 3) / 3 := by
     apply Complex.ofReal_inj.mp

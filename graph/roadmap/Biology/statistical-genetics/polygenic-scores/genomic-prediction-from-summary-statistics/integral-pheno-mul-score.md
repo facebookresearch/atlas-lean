@@ -8,6 +8,4 @@ phenotype `y = ∑_j a_j x_j + e` satisfies
 
 `∫ y (∑_k b_k x_k) dν = ∑_j ∑_k a_j S_jk b_k = aᵀ S b`.
 
-With `e = 0` this is the cross moment of the scores `xᵀ a` and `xᵀ b`. When `ν` is a probability
-measure and the genotypes have mean zero, these cross moments are covariances, so the phenotype and
-the genetic value `xᵀ a` have the same covariance `aᵀ S b` with every score `xᵀ b`.
+With `e = 0` this is the cross moment of the scores `xᵀ a` and `xᵀ b`.

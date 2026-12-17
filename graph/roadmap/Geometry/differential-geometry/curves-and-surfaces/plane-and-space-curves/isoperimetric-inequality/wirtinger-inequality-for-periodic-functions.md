@@ -14,7 +14,7 @@ $$
 \int_0^{2\pi}\bigl(f(\theta)-\bar f\bigr)^2\,d\theta\le\int_0^{2\pi}f'(\theta)^2\,d\theta,
 $$
 
-where $f'$ is the derivative of $f$, defined except at finitely many points. Equality holds if and only if there are real constants $\alpha$ and $\beta$ such that $f(\theta)=\bar f+\alpha\cos\theta+\beta\sin\theta$ for every $\theta\in\mathbb R$.
+where $f'$ is the derivative of $f$, defined except at finitely many points in each period. Equality holds if and only if there are real constants $\alpha$ and $\beta$ such that $f(\theta)=\bar f+\alpha\cos\theta+\beta\sin\theta$ for every $\theta\in\mathbb R$.
 
 The page assumes $f$ is continuous.
 
