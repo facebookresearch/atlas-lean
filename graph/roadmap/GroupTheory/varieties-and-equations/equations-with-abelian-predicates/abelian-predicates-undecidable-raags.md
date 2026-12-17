@@ -16,11 +16,15 @@ For a finite simple graph $\Gamma$ let $G\Gamma$ be the right-angled Artin group
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Centralizer test for exponent-sum equality on a weak module](raag-weak-module-exponent-sum-test.md)
+- [Multiplication test from a family of power cosets](exponent-sum-multiplication-test.md)
+- [Integer multiplication by exponent sums in a free group](free-group-exponent-sum-multiplication.md)
 
 ## Expansion
 
-The proof interprets the ring $(\mathbb{Z}, +, \times)$ in $(G, \mathrm{ab})$ by positive existential formulas (PE-interpretability), which reduces Hilbert's tenth problem, undecidable by the DPRM theorem, to $\mathcal{DP}(G, \mathrm{ab})$. For two non-commuting generators $s_1, s_2$ the exponent sum $|g|_{s_i}$ is read off from the abelianization, multiples are expressed through centralizers of generators, and a technical lemma (Lemma 5.3) gives multiplication of exponent sums through equations defining sets of the form $\{(s_1 s_2^{k})^t\}$. In the free group the argument follows Büchi and Senger's encoding of arithmetic into word equations with abelian constraints.
+The weak-module test compares vertex exponent sums by matching images in the abelianization with a product of vertex centralizers, subject to the test’s stated centralizer hypotheses. For a directly indecomposable nonabelian right-angled Artin group, the argument needs two weak modules with no edges between them (Lemma 6.9). It then needs the diagonal subgroup and its two abelian-primitive diagonal generators, the identification of their exponent sums with the common vertex coordinates, and positive existential definitions of the subgroup and the same- and mixed-coordinate comparisons (Lemma 6.13). Here positive existential formulas use conjunction, disjunction, and existential quantification over group equations and abelian predicates. The multiplication test assumes a uniform family of fibers; verifying that assumption requires the centralizer calculation in the diagonal subgroup (Theorem 6.14, equation (6)), which gives a conjugate of the powers of $h_1h_2^k$ multiplied by the common zero-exponent kernel, where $h_1,h_2$ are the diagonal generators and $k$ is the second exponent sum of the parameter. The integer interpretation also needs its domain, equality, and addition, followed by the effective translation of integer polynomial solvability to equations with abelian predicates (Proposition 2.15); DPRM supplies the undecidability of the integer problem. The induction in the nontrivial direct-product case needs the reduction from a smaller nonabelian factor (Lemma 2.11). For the free-group case, which supplies the rank-two base case, the conditional multiplication test records the Büchi–Senger encoding. Applying it requires verifying its stated cyclic-centralizer hypotheses. The interpretation of addition and equality on powers of a basis element and the translation from linear exponent-sum constraints to abelian predicates (Lemma 3.2(a)) are separate steps.
 
 ## Sources
 
