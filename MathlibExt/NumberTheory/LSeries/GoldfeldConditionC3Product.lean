@@ -37,9 +37,9 @@ same in both conventions. In Oesterlé's application `g = f ⊗ χ`, whose sign 
 `χ(-N) ε(f) = ε(f)` (§2.2), so that the product of the signs is `ε(f)² = 1`; the twist itself is
 not stated here.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323: §2.1 and §2.2 (p. 313), condition (C3) of §3
-(p. 314), and §4.1, Proposition 2 and its proof (p. 319).
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§2.1 and §2.2
+(p. 313), condition (C3) of §3 (p. 314), and §4.1, Proposition 2 and its proof
+(p. 319))][oesterle1985nombres].
 -/
 
 @[expose] public section
@@ -84,9 +84,8 @@ rapid decay in every vertical strip, satisfies `F(2 - s) = F(s)`, and `F(s) = (s
 `F₁` entire. These are the (C3) hypotheses `_hFd`, `hFdec`, `hsymm` and `hzero` of
 `MetaMathlibExt.OesterleFundamentalIdentity.oesterle_fundamental_identity`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, condition (C3) of §3 (p. 314) and §4.1, the proof
-of Proposition 2 (p. 319). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (condition (C3) of
+§3 (p. 314) and §4.1, the proof of Proposition 2 (p. 319))][oesterle1985nombres]. -/
 theorem goldfeld_conditionC3_of_mul (Λ₁ Λ₂ H : ℂ → ℂ) (ε₁ ε₂ : ℂ)
     (h₁ : Differentiable ℂ Λ₁) (h₂ : Differentiable ℂ Λ₂)
     (hd₁ : RapidDecayInStrips Λ₁ Set.univ) (hd₂ : RapidDecayInStrips Λ₂ Set.univ)
@@ -120,9 +119,9 @@ The signs are Fricke eigenvalues, for which `Λ(f, 2 - s) = -ε_f Λ(f, s)`
 `-ε_f`, and the product of the two signs is the same in both conventions. In Oesterlé's §4.1,
 `g = f ⊗ χ`, whose sign is `χ(-N) ε(f) = ε(f)` (§2.2); the twist is not stated here.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §2.1 and §2.2 (p. 313), condition (C3) of §3
-(p. 314) and §4.1, the proof of Proposition 2 (p. 319). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§2.1 and §2.2
+(p. 313), condition (C3) of §3 (p. 314) and §4.1, the proof of Proposition 2
+(p. 319))][oesterle1985nombres]. -/
 theorem goldfeld_conditionC3_completedLFunction_mul (N Q : ℕ) [NeZero N] [NeZero Q]
     (f : CuspForm (Gamma0 N) 2) (g : CuspForm (Gamma0 Q) 2) (εf εg : ℂ)
     (hf : fricke N 2 f = εf • f) (hg : fricke Q 2 g = εg • g)
