@@ -183,8 +183,8 @@ theorem arc_hpRo {φ : CNF} {i l u : ℕ} {b : Bool} (hl : l ≤ 3 * φ.length)
 
 /-! ### Lists
 
-Proof-internal facts about duplicate-free lists and the two-element infix relation
-`[u, v] <:+: l` (`v` comes right after `u` in `l`). -/
+Proof-internal facts about the two-element infix relation `[u, v] <:+: l` (`v` comes right
+after `u` in `l`). -/
 
 section Lists
 

@@ -195,8 +195,9 @@ theorem hamEdges_from_clause {φ : CNF} {v j : ℕ} (h : (j, v) ∈ hamEdges φ)
 
 /-! ### Neighbours along a duplicate-free list
 
-Proof-internal facts about the two-element infix relation `[u, v] <:+: p` (`v` comes right after
-`u` in `p`). -/
+Facts about the two-element infix relation `[u, v] <:+: p` (`v` comes right after `u` in `p`).
+The three facts about duplicate-free lists and `exists_pair_infix_right` are public, for
+`HamPathNormal`; the others are proof-internal. -/
 
 section Infix
 
@@ -222,8 +223,8 @@ private theorem pair_infix_iff :
     · simp [Nat.add_comm 1 i, List.getElem?_eq_getElem hi]
     · exact absurd ht (by simp)
 
-/-- In a list without duplicates, an element has at most one successor: if `[u, v]` and
-`[u, w]` are both infixes, then `v = w`. -/
+/-- **Unique successor in a duplicate-free list.** In a list without duplicates, an element has
+at most one successor: if `[u, v]` and `[u, w]` are both infixes, then `v = w`. -/
 theorem pair_infix_right_unique (hp : p.Nodup) (h₁ : [u, v] <:+: p)
     (h₂ : [u, w] <:+: p) : v = w := by
   obtain ⟨i, hi, rfl, rfl⟩ := pair_infix_iff.1 h₁
@@ -231,8 +232,8 @@ theorem pair_infix_right_unique (hp : p.Nodup) (h₁ : [u, v] <:+: p)
   obtain rfl : i' = i := hp.getElem_inj_iff.1 h
   rfl
 
-/-- In a list without duplicates, an element has at most one predecessor: if `[u, v]` and
-`[w, v]` are both infixes, then `u = w`. -/
+/-- **Unique predecessor in a duplicate-free list.** In a list without duplicates, an element
+has at most one predecessor: if `[u, v]` and `[w, v]` are both infixes, then `u = w`. -/
 theorem pair_infix_left_unique (hp : p.Nodup) (h₁ : [u, v] <:+: p)
     (h₂ : [w, v] <:+: p) : u = w := by
   obtain ⟨i, hi, rfl, rfl⟩ := pair_infix_iff.1 h₁
@@ -240,7 +241,8 @@ theorem pair_infix_left_unique (hp : p.Nodup) (h₁ : [u, v] <:+: p)
   obtain rfl : i' = i := by have := hp.getElem_inj_iff.1 h; omega
   rfl
 
-/-- In a list without duplicates, `[u, v]` and `[v, u]` are not both infixes. -/
+/-- **No neighbours in both orders in a duplicate-free list.** In a list without duplicates,
+`[u, v]` and `[v, u]` are not both infixes. -/
 theorem not_pair_infix_swap (hp : p.Nodup) (h₁ : [u, v] <:+: p) (h₂ : [v, u] <:+: p) :
     False := by
   obtain ⟨i, hi, rfl, rfl⟩ := pair_infix_iff.1 h₁
@@ -249,7 +251,8 @@ theorem not_pair_infix_swap (hp : p.Nodup) (h₁ : [u, v] <:+: p) (h₂ : [v, u]
   have := hp.getElem_inj_iff.1 h'
   omega
 
-/-- An element other than the head has a predecessor. -/
+/-- Let `p` be a list and `v` an element of `p` different from the first element of `p`. Then
+some `u` comes right before an occurrence of `v` in `p`: `[u, v]` is an infix of `p`. -/
 private theorem exists_pair_infix_left (hv : v ∈ p) (hh : p.head? ≠ some v) :
     ∃ u, [u, v] <:+: p := by
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hv
@@ -257,7 +260,9 @@ private theorem exists_pair_infix_left (hv : v ∈ p) (hh : p.head? ≠ some v) 
   | zero => simp [List.head?_eq_getElem?, List.getElem?_eq_getElem hi] at hh
   | succ i => exact ⟨p[i], pair_infix_iff.2 ⟨i, hi, rfl, rfl⟩⟩
 
-/-- An element other than the last one has a successor. -/
+/-- **Successor in a list.** Let $p$ be a list and $v$ an element of $p$ different from the last
+element of $p$. Then some $w$ comes right after an occurrence of $v$ in $p$: the two-element
+list $[v, w]$ is an infix (a contiguous sublist) of $p$. -/
 theorem exists_pair_infix_right (hv : v ∈ p) (hl : p.getLast? ≠ some v) :
     ∃ w, [v, w] <:+: p := by
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hv
