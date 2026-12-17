@@ -25,7 +25,7 @@ The page assumes one sector constant $\gamma$ for $g$ on $[0,\infty)$ and states
 
 ## Remarks
 
-The source's claims beyond the statement above. Methods, Lemma 1: "The system (7) is globally exponentially stable if the transfer function matrix $G(s) = C_c(sI - A_C)^{-1}B_c$ is strictly positive real". Methods, Remark 2: "While applying the small gain theorem, with the consideration of the sector parameter γ, we can get the sufficient and necessary condition: $\sup_\omega |G(j\omega)| < 1/\gamma$, $\omega \in \Re$. Since the necessary condition is not involved in the following control design, we ignore the proof here."
+The source's claims beyond the statement above. Methods, Lemma 1: the system (7) is globally exponentially stable whenever the transfer function matrix $G(s) = C_c(sI - A_C)^{-1}B_c$ is strictly positive real. Methods, Remark 2: applying the small gain theorem while taking the sector parameter γ into account yields the necessary and sufficient condition $\sup_\omega |G(j\omega)| < 1/\gamma$, $\omega \in \Re$; as the control design that follows does not use the necessary part, its proof is omitted.
 
 ## Sources
 

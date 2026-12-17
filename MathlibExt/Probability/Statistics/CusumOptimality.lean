@@ -449,7 +449,7 @@ private theorem cusSum_mono (P₀ P₁ : Measure X) {f g : ℝ≥0∞ → ℝ≥
   tsum_le_tsum fun _ => lintegral_mono fun _ => h _
 
 /-- `E_∞[T] = E_∞[∑_{k<T} 1]`. -/
-private theorem cusSum_one (P₀ P₁ : Measure X) [IsProbabilityMeasure P₀]
+private theorem cusSum_one (P₀ P₁ : Measure X)
     {T : (ℕ → X) → WithTop ℕ} (hT : IsStoppingTime (observationFiltration X) T) :
     cusSum P₀ P₁ (fun _ => 1) T =
       ∫⁻ ω, ((show ℕ∞ from T ω) : ℝ≥0∞) ∂Measure.infinitePi (fun _ : ℕ => P₀) := by
