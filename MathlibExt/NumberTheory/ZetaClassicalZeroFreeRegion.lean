@@ -23,6 +23,7 @@ import Mathlib.NumberTheory.LSeries.Dirichlet
 import Mathlib.NumberTheory.LSeries.Nonvanishing
 import Mathlib.Topology.MetricSpace.Thickening
 import MathlibExt.Analysis.Ramanujan.Part1Ch7Entry1Powersum
+import MathlibExt.NumberTheory.LSeries.PrimeLog
 
 /-!
 # The classical zero-free region of the Riemann zeta function
@@ -653,15 +654,6 @@ private lemma three_four_one {σ t : ℝ} (hσ : 1 < σ) :
     ← ((r0.mul_left 3).add (r1.mul_left 4)).tsum_add r2]
   exact tsum_nonneg fun n => re_term_vonMangoldt_comb_nonneg
 
-/-- The entire function `(s - 1) ζ(s)` does not vanish on `Re s ≥ 1`. -/
-private lemma riemannZeta₁_ne_zero_of_one_le_re {s : ℂ} (hs : 1 ≤ s.re) : riemannZeta₁ s ≠ 0 := by
-  rcases eq_or_ne s 1 with rfl | hs1
-  · simp
-  · intro h
-    have := riemannZeta_eq_inv_sub_mul hs1
-    rw [h, mul_zero] at this
-    exact riemannZeta_ne_zero_of_one_le_re hs this
-
 /-- **Bounded imaginary parts.** For every `T`, there is `ε > 0` such that `ζ` has no zero
 `s ≠ 1` with `|Im s| ≤ T` and `Re s > 1 - ε`; this follows by compactness from the non-vanishing of
 `(s - 1) ζ(s)` on `Re s ≥ 1`. -/
@@ -673,7 +665,7 @@ private lemma riemannZeta_ne_zero_of_abs_im_le (T : ℝ) : ∃ ε : ℝ, 0 < ε 
   have hU : IsOpen U := isOpen_ne_fun differentiable_riemannZeta₁.continuous continuous_const
   have hKU : K ⊆ U := by
     rintro _ ⟨y, _, rfl⟩
-    exact riemannZeta₁_ne_zero_of_one_le_re (by simp)
+    exact Nat.Primes.riemannZeta₁_ne_zero_of_one_le_re (by simp)
   obtain ⟨δ, hδ, hsub⟩ := hK.exists_cthickening_subset_open hU hKU
   refine ⟨δ, hδ, fun s hsT hsre hs1 => ?_⟩
   rcases le_or_gt 1 s.re with h | h

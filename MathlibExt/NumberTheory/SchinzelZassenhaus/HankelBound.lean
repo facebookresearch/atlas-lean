@@ -25,6 +25,7 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import MathlibExt.LinearAlgebra.Matrix.Hankel
 public import MathlibExt.NumberTheory.SchinzelZassenhaus.Defs
+import MathlibExt.Combinatorics.Enumerative.Catalan.Bounds
 
 @[expose] public section
 
@@ -769,13 +770,6 @@ namespace MathlibExt.NumberTheory.SchinzelZassenhaus.HankelBound
 section
 
 open Finset
-
-/-- Catalan numbers are at most `4 ^ n`. -/
-private theorem catalan_le_four_pow (n : ℕ) : catalan n ≤ 4 ^ n := by
-  rw [catalan_eq_centralBinom_div]
-  refine (Nat.div_le_self _ _).trans ?_
-  rw [Nat.centralBinom, show 4 ^ n = 2 ^ (2 * n) by rw [pow_mul]; norm_num]
-  exact Nat.choose_le_two_pow _ _
 
 /-- Catalan numbers are positive. -/
 private theorem one_le_catalan (n : ℕ) : 1 ≤ catalan n := by
