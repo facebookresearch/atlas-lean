@@ -8,3 +8,7 @@ Knapsack problems and exponential equations ask whether a product of powers of g
 - [Knapsack is undecidable for direct powers of the Heisenberg group](knapsack-undecidable-direct-powers-heisenberg.md)
 - [Knapsack is undecidable in some finitely generated abelian-by-cyclic group](knapsack-undecidable-abelian-by-cyclic.md)
 - [Systems of exponent equations are undecidable in solvable Baumslag–Solitar groups](exponent-equations-undecidable-bs-1-q.md)
+- [Positive intersection knapsack](positive-intersection-knapsack.md)
+- [Positive satisfiability in an extended Cayley graph](positive-cayley-graph-satisfiability.md)
+- [A central power identity in the discrete Heisenberg group](heisenberg-central-power-identity.md)
+- [Positive Cayley-graph satisfiability is undecidable in the Heisenberg group](heisenberg-positive-sat-undecidable.md)
