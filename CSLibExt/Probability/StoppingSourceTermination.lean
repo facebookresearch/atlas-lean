@@ -38,8 +38,8 @@ stops with positive probability gives a number `J` of letters after which at mos
 letters.
 
 `stopping_probability` keeps the namespace `Cslib.Automata.WordProbability` in which it was
-stated, so its full name matches its page. It also keeps the measurable singletons of the
-statement's context, which the proof does not use.
+stated, so its full name matches its page. Like its wanted form, it does not assume the
+measurable singletons that its section provides for later statements.
 
 ## References
 
@@ -238,12 +238,11 @@ end StoppingSource
 section FiniteWords
 variable [MeasurableSpace (List α)] [MeasurableSingletonClass (List α)]
 
--- `StoppingSource.isProbabilityMeasure_wordLaw` proves this without the measurable singletons
--- that the statement keeps from its wanted form.
-set_option linter.unusedSectionVars false in
+-- The wanted statement does not assume measurable singletons, so this section's assumption is
+-- omitted; the instance `StoppingSource.isProbabilityMeasure_wordLaw` proves the statement.
+omit [MeasurableSingletonClass (List α)] in
 /-- Positive reachability of a stop from every live state of a finite chain implies
 almost sure termination: the first-hit masses sum to one. -/
-@[nolint unusedArguments]
 theorem stopping_probability (M : StoppingSource α S) : IsProbabilityMeasure M.wordLaw :=
   M.isProbabilityMeasure_wordLaw
 
