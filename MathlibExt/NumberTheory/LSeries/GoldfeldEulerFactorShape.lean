@@ -69,8 +69,8 @@ Euler factors of `L(f ⊗ χ, s) / L(f ⊗ λ, s)` at `p ∤ N` and at `p ∣ N`
 above for `a = a_p(f)`, and that `a_p(f)` is real with `|a_p(f)| ≤ 2√p` at `p ∤ N` and
 `|a_p(f)| ≤ 1` at `p ∣ N`. Then those Euler factors have the shape of Oesterlé's condition (C2).
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, condition (C2) of §3 and §§2.1–2.2. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (condition (C2) of
+§3 and §§2.1–2.2)][oesterle1985nombres]. -/
 theorem goldfeld_eulerFactor_shape (p : ℕ) (hp : p.Prime) (χp : ℝ)
     (hχ : χp = 0 ∨ χp = 1 ∨ χp = -1) :
     (∀ a : ℝ, |a| ≤ 2 * Real.sqrt p → ∃ α β α' β' : ℂ,

@@ -155,9 +155,8 @@ discriminant with `d > 4`, Oesterlé's expansion (1.3.2) of `ζ_K(s)/ζ(2s)` (§
 is his passage from (1.3.2) to (1.3.1). For instance, for `q = m² + n²` (`d = 4`) the
 coefficient at `1` of this series is `2`, against `1` in `ζ_{ℚ(i)}(s)/ζ(2s)`.
 
-Source: recomputed from J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*,
-Séminaire Bourbaki exposé 631, Astérisque 121–122 (1985), 309–323, (1.3.1) and (1.3.2) (§1.3,
-p. 312). -/
+Source: recomputed from [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*
+((1.3.1) and (1.3.2), §1.3, p. 312)][oesterle1985nombres]. -/
 theorem zeta_mul_LSeries_coprimeRepresentationCount {q : ℤ × ℤ × ℤ} (ha : 0 < q.1)
     (hD : q.2.1 ^ 2 - 4 * q.1 * q.2.2 < 0) {s : ℂ} (hs : 1 < s.re) :
     LSeriesSummable (fun n => ((Nat.card {p : ℤ × ℤ //

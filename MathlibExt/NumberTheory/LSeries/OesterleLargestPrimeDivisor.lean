@@ -54,8 +54,8 @@ With `T` the number of prime divisors of `d`, genus theory gives `2^{T-1} ∣ h`
 since `d` or `d/4` is squarefree, `d/4 ≤ q^T ≤ q^{2m}` for the largest prime divisor `q`, and
 `U^{2m} = d/4`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, Lemme 1, part 3 (p. 318). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5, Lemme 1,
+part 3 (p. 318))][oesterle1985nombres]. -/
 theorem oesterleU_le_sup_primeFactors {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
     (hd : 4 < D.natAbs) :

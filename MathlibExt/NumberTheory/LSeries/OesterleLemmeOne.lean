@@ -44,8 +44,8 @@ symbol, `h = h(D)` the Gauss class number and `U = (√d/2)^{1/m}` Oesterlé's p
 2. every prime `p` with `χ(p) = 1` satisfies `p ≥ (d/4)^{1/h}`;
 3. the largest prime divisor of `d` is at least `U`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, Lemme 1 and its proof (p. 318). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5, Lemme 1 and
+its proof (p. 318))][oesterle1985nombres]. -/
 theorem oesterle_lemme_one {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
     (hd : 4 < D.natAbs) :
@@ -78,9 +78,8 @@ Gauss class number and `U = (√d/2)^{1/m}` Oesterlé's parameter (`oesterleU d 
 
 This is part 1 of `oesterle_lemme_one`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, Lemme 1, first assertion, and its proof
-(p. 318). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5, Lemme 1,
+first assertion, and its proof (p. 318))][oesterle1985nombres]. -/
 theorem oesterle_lemme_one_part_one {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
     (hd : 4 < D.natAbs) :
