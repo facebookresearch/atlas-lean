@@ -22,7 +22,7 @@ $$
 ## Expansion
 
 - Prove that the support of $u$ is bounded ([Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md)).
-- Prove that $u(0)=\int_{\partial B(0,R)}\bigl(\Phi\,\partial_\nu u-u\,\partial_\nu\Phi\bigr)\,dS-\int_{B(0,R)}\Phi(y)\,\Delta u(y)\,dy$ ([Green's representation formula with the free-space kernel](representation-by-the-free-space-kernel.md)).
+- Prove that $u(0)=\int_{\partial B(0,R)}\bigl(\Phi\,\partial_\nu u-u\,\partial_\nu\Phi\bigr)\,dS-\int_{B(0,R)}\Phi(y)\,\Delta u(y)\,dy$, as in [Green's representation formula with the free-space kernel](representation-by-the-free-space-kernel.md) (Driver, 2003, Chapter 43, Theorem 43.5 and its proof, pp. 899–901, applied in the proof of Corollary 43.7, p. 902).
 - Prove that if the support of $u$ lies in the open ball $B(0,R)$, then $u$ and its first partial derivatives vanish on $\partial B(0,R)$ (used without proof in Driver, 2003, Chapter 43, proof of Corollary 43.7, p. 902).
 
 ## Related topics
