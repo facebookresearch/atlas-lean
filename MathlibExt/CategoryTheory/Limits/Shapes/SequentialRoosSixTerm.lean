@@ -48,33 +48,40 @@ theorem sequentialRoosConnecting_kernel :
     (sequentialRoosKernelRightIso S).hom ≫ sequentialRoosConnecting S hS =
       (sequentialRoosSnakeInput S hS).δ ≫ (sequentialRoosCokernelLeftIso S).hom := by
   simp only [sequentialRoosConnecting, Category.assoc, Iso.hom_inv_id_assoc]
+  rfl
 
 @[reassoc]
 theorem sequentialLimitMap_g_connecting : limMap S.g ≫ sequentialRoosConnecting S hS = 0 := by
-  have hk : (sequentialRoosKernelMiddleIso S).hom ≫ limMap S.g =
-      (kernel (sequentialProductDifferenceMap S)).g ≫
-        (sequentialRoosKernelRightIso S).hom := by
-    simpa only [sequentialRoosKernelRowIso_hom_τ₂, sequentialRoosKernelRowIso_hom_τ₃] using
-      (sequentialRoosKernelRowIso S).hom.comm₂₃
+  let δ : (kernel (sequentialProductDifferenceMap S)).X₃ ⟶
+      (cokernel (sequentialProductDifferenceMap S)).X₁ := (sequentialRoosSnakeInput S hS).δ
+  have hk := (sequentialRoosKernelRowIso S).hom.comm₂₃
+  change (sequentialRoosKernelMiddleIso S).hom ≫ limMap S.g =
+    (kernel (sequentialProductDifferenceMap S)).g ≫ (sequentialRoosKernelRightIso S).hom at hk
+  have hδ : (sequentialRoosKernelRightIso S).hom ≫ sequentialRoosConnecting S hS =
+      δ ≫ (sequentialRoosCokernelLeftIso S).hom := sequentialRoosConnecting_kernel S hS
+  have hz : (kernel (sequentialProductDifferenceMap S)).g ≫ δ = 0 := by
+    change (sequentialRoosSnakeInput S hS).L₀.g ≫ (sequentialRoosSnakeInput S hS).δ = 0
+    exact (sequentialRoosSnakeInput S hS).L₀_g_δ
   apply (cancel_epi (sequentialRoosKernelMiddleIso S).hom).1
-  rw [← Category.assoc, hk, Category.assoc,
-    sequentialRoosConnecting_kernel, ← Category.assoc,
-    (sequentialRoosSnakeInput S hS).L₀_g_δ, zero_comp, comp_zero]
+  rw [← Category.assoc, hk, Category.assoc, hδ, ← Category.assoc, hz, zero_comp, comp_zero]
 
 @[reassoc]
 theorem sequentialRoosConnecting_limOneMap_f :
     sequentialRoosConnecting S hS ≫ sequentialLimOneMap S.f = 0 := by
-  simp only [sequentialRoosConnecting, Category.assoc]
-  have hc : (sequentialRoosCokernelLeftIso S).hom ≫ sequentialLimOneMap S.f =
-      (cokernel (sequentialProductDifferenceMap S)).f ≫
-        (sequentialRoosCokernelMiddleIso S).hom := by
-    simpa only [sequentialRoosCokernelRowIso_hom_τ₁, sequentialRoosCokernelRowIso_hom_τ₂] using
-      (sequentialRoosCokernelRowIso S).hom.comm₁₂
-  rw [hc]
-  have h := congrArg (fun f => (sequentialRoosKernelRightIso S).inv ≫ f ≫
-      (sequentialRoosCokernelMiddleIso S).hom)
-    (sequentialRoosSnakeInput S hS).δ_L₃_f
-  simpa only [Category.assoc, comp_zero, zero_comp] using h
+  let δ : (kernel (sequentialProductDifferenceMap S)).X₃ ⟶
+      (cokernel (sequentialProductDifferenceMap S)).X₁ := (sequentialRoosSnakeInput S hS).δ
+  have hc := (sequentialRoosCokernelRowIso S).hom.comm₁₂
+  change (sequentialRoosCokernelLeftIso S).hom ≫ sequentialLimOneMap S.f =
+    (cokernel (sequentialProductDifferenceMap S)).f ≫
+      (sequentialRoosCokernelMiddleIso S).hom at hc
+  have hz : δ ≫ (cokernel (sequentialProductDifferenceMap S)).f = 0 := by
+    change (sequentialRoosSnakeInput S hS).δ ≫ (sequentialRoosSnakeInput S hS).L₃.f = 0
+    exact (sequentialRoosSnakeInput S hS).δ_L₃_f
+  change ((sequentialRoosKernelRightIso S).inv ≫ δ ≫
+    (sequentialRoosCokernelLeftIso S).hom) ≫ sequentialLimOneMap S.f = 0
+  rw [Category.assoc, Category.assoc, hc]
+  rw [← Category.assoc δ (cokernel (sequentialProductDifferenceMap S)).f
+    (sequentialRoosCokernelMiddleIso S).hom, hz, zero_comp, comp_zero]
 
 /-- The actual left-middle short complex uses the original inverse-limit map and connecting map. -/
 def sequentialLimitConnectingShortComplex : ShortComplex C :=
@@ -91,8 +98,12 @@ def sequentialLimitConnectingIso : (sequentialRoosSnakeInput S hS).L₁' ≅
     sequentialLimitConnectingShortComplex S hS :=
   ShortComplex.isoMk (sequentialRoosKernelMiddleIso S) (sequentialRoosKernelRightIso S)
     (sequentialRoosCokernelLeftIso S) (by
-      simpa only [sequentialRoosKernelRowIso_hom_τ₂, sequentialRoosKernelRowIso_hom_τ₃] using
-        (sequentialRoosKernelRowIso S).hom.comm₂₃)
+      have h := (sequentialRoosKernelRowIso S).hom.comm₂₃
+      change (sequentialRoosKernelMiddleIso S).hom ≫ limMap S.g =
+        (kernel (sequentialProductDifferenceMap S)).g ≫ (sequentialRoosKernelRightIso S).hom at h
+      change (sequentialRoosKernelMiddleIso S).hom ≫ limMap S.g =
+        (kernel (sequentialProductDifferenceMap S)).g ≫ (sequentialRoosKernelRightIso S).hom
+      exact h)
     (sequentialRoosConnecting_kernel S hS)
 
 /-- The actual right-middle complex is the native Snake complex under the earned endpoints. -/
@@ -101,8 +112,13 @@ def sequentialConnectingLimOneIso : (sequentialRoosSnakeInput S hS).L₂' ≅
   ShortComplex.isoMk (sequentialRoosKernelRightIso S) (sequentialRoosCokernelLeftIso S)
     (sequentialRoosCokernelMiddleIso S) (sequentialRoosConnecting_kernel S hS)
     (by
-      simpa only [sequentialRoosCokernelRowIso_hom_τ₁, sequentialRoosCokernelRowIso_hom_τ₂] using
-        (sequentialRoosCokernelRowIso S).hom.comm₁₂)
+      have h := (sequentialRoosCokernelRowIso S).hom.comm₁₂
+      change (sequentialRoosCokernelLeftIso S).hom ≫ sequentialLimOneMap S.f =
+        (cokernel (sequentialProductDifferenceMap S)).f ≫
+          (sequentialRoosCokernelMiddleIso S).hom at h
+      change (sequentialRoosCokernelLeftIso S).hom ≫ sequentialLimOneMap S.f =
+        (cokernel (sequentialProductDifferenceMap S)).f ≫ (sequentialRoosCokernelMiddleIso S).hom
+      exact h)
 
 theorem sequentialLimitRow_exact : (sequentialLimitRow S).Exact :=
   ShortComplex.exact_of_iso (sequentialRoosKernelRowIso S)
@@ -159,11 +175,29 @@ theorem sequentialRoosConnecting_eq {U : C}
   have h₂' : x₂ ≫ (sequentialRoosSnakeInput S hS).L₁.g =
       (x₃ ≫ (sequentialRoosKernelRightIso S).inv) ≫
         (sequentialRoosSnakeInput S hS).v₀₁.τ₃ := by
+    change x₂ ≫ sequentialProductMap S.g =
+      (x₃ ≫ (sequentialRoosKernelRightIso S).inv) ≫
+        (kernel.ι (sequentialProductDifferenceMap S)).τ₃
     rw [Category.assoc, sequentialRoosKernelRightIso_inv_ι]
     exact h₂
   have hδ := (sequentialRoosSnakeInput S hS).δ_eq
     (x₃ ≫ (sequentialRoosKernelRightIso S).inv) x₂ x₁ h₂' h₁
+  let δ : (kernel (sequentialProductDifferenceMap S)).X₃ ⟶
+      (cokernel (sequentialProductDifferenceMap S)).X₁ := (sequentialRoosSnakeInput S hS).δ
   have h := congrArg (fun f => f ≫ (sequentialRoosCokernelLeftIso S).hom) hδ
-  simpa only [sequentialRoosConnecting, Category.assoc, sequentialRoosCokernelLeftIso_π] using h
+  change ((x₃ ≫ (sequentialRoosKernelRightIso S).inv) ≫ δ) ≫
+      (sequentialRoosCokernelLeftIso S).hom =
+    (x₁ ≫ (cokernel.π (sequentialProductDifferenceMap S)).τ₁) ≫
+      (sequentialRoosCokernelLeftIso S).hom at h
+  change x₃ ≫ ((sequentialRoosKernelRightIso S).inv ≫ δ ≫
+    (sequentialRoosCokernelLeftIso S).hom) = x₁ ≫ sequentialLimOneπ S.X₁
+  calc
+    _ = ((x₃ ≫ (sequentialRoosKernelRightIso S).inv) ≫ δ) ≫
+        (sequentialRoosCokernelLeftIso S).hom := by simp only [Category.assoc]
+    _ = (x₁ ≫ (cokernel.π (sequentialProductDifferenceMap S)).τ₁) ≫
+        (sequentialRoosCokernelLeftIso S).hom := h
+    _ = x₁ ≫ ((cokernel.π (sequentialProductDifferenceMap S)).τ₁ ≫
+        (sequentialRoosCokernelLeftIso S).hom) := Category.assoc _ _ _
+    _ = _ := by rw [sequentialRoosCokernelLeftIso_π]
 
 end CategoryTheory.Limits

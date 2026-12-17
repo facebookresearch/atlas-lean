@@ -93,6 +93,7 @@ theorem integerProductTailDifference_coordinate (N : ℕ) (s : ℤ) :
   erw [← Category.assoc, sequentialDifference_π, Preadditive.sub_comp, Category.assoc]
   change z N s - π (N + 1) ≫
     integerProductTailMap A (cut N) (cut (N + 1)) (by omega) ≫ μ N s = _
+  dsimp only [integerProductTailTower]
   rw [integerProductTailMap_coordinate]
 
 private lemma integerTailCellSum_head {V : Type*} [AddCommGroup V] (f : ℕ → V) (m : ℕ) :
@@ -116,20 +117,23 @@ theorem integerProductTailRoosInverseRow_transition (N : ℕ) :
     U N - U (N + 1) ≫ integerProductTailMap A (cut N) (cut (N + 1)) (by omega) = π N := by
   apply integerProductTail_hom_ext
   intro s
+  dsimp only [integerProductTailTower]
   by_cases hs : s < cut N
   · rw [integerProductTailCoordinate_below A (cut N) s hs]
-    simp only [comp_zero]
+    exact CategoryTheory.Limits.comp_zero.trans CategoryTheory.Limits.comp_zero.symm
   · obtain ⟨m, rfl⟩ := Int.le.dest (le_of_not_gt hs)
     rw [Preadditive.sub_comp, Category.assoc, integerProductTailMap_coordinate]
     cases m with
     | zero =>
         rw [integerProductTailCoordinate_below A (cut (N + 1)) _ (by omega),
           comp_zero, sub_zero]
-        simpa only [Nat.cast_zero, add_zero, Finset.sum_range_one, Nat.add_zero] using
+        simpa only [integerProductTailTower, Nat.cast_zero, add_zero,
+          Finset.sum_range_one, Nat.add_zero] using
           integerProductTailRoosInverseRow_coordinate A p N 0
     | succ m =>
         have hcell : cut (N + 1) + (m : ℤ) = cut N + ((m + 1 : ℕ) : ℤ) := by omega
         have hnext := integerProductTailRoosInverseRow_coordinate A p (N + 1) m
+        simp only [integerProductTailTower, Nat.cast_add, Nat.cast_one] at hnext
         rw [hcell] at hnext
         rw [integerProductTailRoosInverseRow_coordinate A p N (m + 1), hnext,
           integerTailCellSum_head]
@@ -170,10 +174,13 @@ theorem integerProductTailDifference_inverse : D ≫ I = 𝟙 P := by
         comp_zero]
     have hsum := integerTailCellSum_difference
       (fun l => z (N + l) (cut N + (m : ℤ))) m
+    dsimp only [integerProductTailTower] at hsum hz
+    rw [hz, sub_zero] at hsum
     have htel : (∑ j ∈ Finset.range (m + 1),
         (z (N + j) (cut N + (m : ℤ)) - z (N + j + 1) (cut N + (m : ℤ)))) =
           z N (cut N + (m : ℤ)) := by
-      simpa only [Nat.add_assoc, Nat.add_zero, hz, sub_zero] using hsum
+      simpa only [integerProductTailTower, Nat.cast_add, Nat.cast_one, Nat.cast_zero,
+        Nat.add_assoc, Nat.add_zero, add_zero, add_assoc] using hsum
     exact hdiff.trans htel
 
 /-- The ORIGINAL arbitrary-family Roos difference is the actual finite-cell Iso. -/

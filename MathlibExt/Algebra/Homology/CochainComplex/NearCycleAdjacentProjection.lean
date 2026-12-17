@@ -45,7 +45,8 @@ def cyclesMap (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
   have hπ : cokernel.π ((inclusion F p (p + 1) (by omega)).f (n + 1)) =
       cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1)) ≫
         quotientMap F p p 1 r le_rfl (by omega) (n + 1) := by
-    simpa only [inclusion_self, HomologicalComplex.id_f, Category.id_comp] using
+    simpa only [Nat.cast_one, inclusion_self, HomologicalComplex.id_f,
+      Category.id_comp] using
       (quotientMap_π F p p 1 r le_rfl (by omega) (n + 1)).symm
   calc
     (CochainComplex.DecreasingDiagram.ι F p r n ≫ π.f n) ≫ Q.d n (n + 1) =
@@ -57,7 +58,8 @@ def cyclesMap (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
         cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1))) ≫
           (quotientMap F p p 1 r le_rfl (by omega) (n + 1) ≫
             (QuotientModel.complexXIso F p 1 (n + 1)).inv) := by
-      simp only [QuotientModel.projection_f, hπ, Category.assoc]
+      dsimp only [π]
+      simp only [QuotientModel.projection_f, Nat.cast_one, hπ, Category.assoc]
     _ = 0 := by rw [ι_d_π, zero_comp]
 
 /-- The adjacent cycles map retains the original near-cycle and quotient projections. -/
@@ -70,7 +72,7 @@ theorem cyclesMap_i (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
 /-- At offset one the adjacent map is the original quotient-cycle projection. -/
 theorem cyclesMap_one (p n : ℤ) :
     cyclesMap F p 1 n le_rfl = QuotientModel.cyclesMap F p 1 n := by
-  apply (cancel_mono (QuotientModel.complex F p 1).iCycles n).1
+  apply (cancel_mono ((QuotientModel.complex F p 1).iCycles n)).1
   rw [cyclesMap_i, QuotientModel.cyclesMap_i]
 
 /-- Adjacent cycle projections commute with the actual raw offset transitions. -/
@@ -79,7 +81,7 @@ theorem cyclesMap_transition (p : ℤ) (r s : ℕ) (n : ℤ)
     (hr : 1 ≤ r) (hs : 1 ≤ s) (hrs : r ≤ s) :
     CochainComplex.DecreasingDiagram.map F p p r s le_rfl (by omega) n ≫
         cyclesMap F p r n hr = cyclesMap F p s n hs := by
-  apply (cancel_mono (QuotientModel.complex F p 1).iCycles n).1
+  apply (cancel_mono ((QuotientModel.complex F p 1).iCycles n)).1
   simp only [Category.assoc, cyclesMap_i, CochainComplex.DecreasingDiagram.map_ι_assoc,
     inclusion_self, HomologicalComplex.id_f, Category.comp_id]
 
@@ -110,7 +112,7 @@ theorem projection_complexMap (p : ℤ) (r : ℕ) (hr : 1 ≤ r) :
     QuotientModel.projection F p r ≫ complexMap F p r hr =
       QuotientModel.projection F p 1 := by
   simp only [complexMap, QuotientModel.projection, cokernel.map,
-    cokernel.π_desc, Category.id_comp]
+    cokernel.π_desc, Category.id_comp, Nat.cast_one]
 
 /-- The same cochain projection square holds at every degree. -/
 @[reassoc]
@@ -124,7 +126,7 @@ theorem projection_complexMap_f (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
 theorem quotientCyclesMap_complexMap (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
     QuotientModel.cyclesMap F p r n ≫ HomologicalComplex.cyclesMap (complexMap F p r hr) n =
       cyclesMap F p r n hr := by
-  apply (cancel_mono (QuotientModel.complex F p 1).iCycles n).1
+  apply (cancel_mono ((QuotientModel.complex F p 1).iCycles n)).1
   simp only [Category.assoc, HomologicalComplex.cyclesMap_i,
     QuotientModel.cyclesMap_i_assoc, projection_complexMap_f F p r n hr,
     cyclesMap_i F p r n hr]
@@ -159,7 +161,8 @@ theorem witnessedQuotientHomologyProjection_complexMap (p : ℤ) (r : ℕ) (n : 
     (hr : 1 ≤ r) [Mono (PullbackModel.laterInclusion F p r n)] :
     QuotientModel.witnessedHomologyProjection F p r n ≫ homologyMap (complexMap F p r hr) n =
       witnessedHomologyProjection F p r n hr := by
-  dsimp only [QuotientModel.witnessedHomologyProjection, witnessedHomologyProjection]
+  dsimp only [QuotientModel.witnessedHomologyProjection, witnessedHomologyProjection,
+    PullbackModel.kernelIso]
   rw [Category.assoc, quotientHomologyProjection_complexMap F p r n hr]
 
 /-- Original cochain boundaries are near-cycles at every offset. -/
@@ -181,7 +184,7 @@ theorem boundaryLift_cyclesMap (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
     boundaryLift F p r n ≫ cyclesMap F p r n hr =
       (QuotientModel.projection F p 1).f (n - 1) ≫
         (QuotientModel.complex F p 1).toCycles (n - 1) n := by
-  apply (cancel_mono (QuotientModel.complex F p 1).iCycles n).1
+  apply (cancel_mono ((QuotientModel.complex F p 1).iCycles n)).1
   simp only [Category.assoc, cyclesMap_i, boundaryLift_ι_assoc,
     HomologicalComplex.toCycles_i]
   exact ((QuotientModel.projection F p 1).comm (n - 1) n).symm
@@ -211,6 +214,7 @@ def firstBoundaryMap (p : ℤ) (r : ℕ) (n : ℤ) (hr : 1 ≤ r) :
   have hπ : Q.homologyπ n ≫ c = v :=
     hc.fac (CokernelCofork.ofπ v hv) WalkingParallelPair.one
   exact Abelian.monoLift (image.ι h) (kernel.ι (Q.homologyπ n)) (by
+    change kernel.ι (Q.homologyπ n) ≫ v = 0
     rw [← hπ, ← Category.assoc, kernel.condition, zero_comp])
 
 /-- The derived first-boundary map retains the native kernel inclusion. -/
