@@ -8,18 +8,25 @@ More generally (Theorem 1.4), the group of reversible finite-state machines on $
 
 ## Depends on
 
+
 - [Order problem and torsion problem of a finitely generated group](order-problem.md)
 - [Group](../../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)
+- [Group of reversible read-only lattice machines](reversible-read-only-machines.md)
 
 ## Proof depends on
 
-None.
+
+- [An idempotent crossing relation witnesses an infinite machine subgroup](one-dimensional-crossing-criterion.md)
+- [Two-arrow snake tiling](two-arrow-snake-tiling.md)
+- [The snake-following machine has finite order exactly when no snake exists](snake-following-machine-order.md)
 
 ## Expansion
 
-A finite-state machine moves a head over a fixed tape without changing it, so its periodicity is a question about the paths the head can follow on a configuration. In dimension one a pigeonhole argument decides periodicity, and indeed finiteness of finitely generated subgroups. In dimension two and higher, the source derives undecidability from Kari's undecidability of the snake tiling problem: from an instance of a modified snake tiling problem the source builds one specific reversible machine $T_f$ whose head follows a snake through the tiles, and this element has finite order exactly when no infinite snake exists; the construction is then carried out with a fixed alphabet and number of states and inside a finitely generated subgroup.
+A reversible read-only machine leaves the tape fixed, so the proof tracks the head and its state. In one dimension the crossing criterion records the witness obtained by finite Ramsey's theorem for rules that read one symbol and move at most one cell. The general finiteness decision still requires the effective higher-block recoding to these rules and the two searches: stabilization of the enumeration of distinct products for finiteness, and a traversable word with an idempotent crossing relation for infinitude. The torsion decision is the singleton case.
+
+In dimension two the variable-alphabet snake-following rule establishes the equivalence between finite order and absence of a snake. The undecidability argument still requires Kari's undecidability result in the two-arrow formulation, the coding on a fixed alphabet with a fixed number of states (including one state), and the finite family of machines that simulates the rule on valid encodings while ensuring bounded periods on malformed configurations in the no-snake case. The higher-dimensional conclusion uses the embedding obtained by confining head motion to two coordinate directions, and the full-group conclusion uses the identification of one-state machines with the topological full group.
 
 ## Sources
 
