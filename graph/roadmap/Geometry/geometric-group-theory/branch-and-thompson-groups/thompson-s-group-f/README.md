@@ -20,3 +20,7 @@ The pages treat the presentation, abelianization and subgroups of Thompson’s g
 - [Tree rewriting diagram groups embed in $DG(\langle x\mid xx\to x\rangle,x)$](tree-rewriting-diagram-embedding.md)
 - [Edge-label criterion for membership in a tree rewriting diagram subgroup](tree-diagram-membership-labeling.md)
 - [A finite tree rewriting presentation of a group with undecidable word problem](tree-rewriting-undecidable-word-problem.md)
+- [First-order interpretation with parameters](interpretation-with-parameters.md)
+- [The restricted wreath product of two infinite cyclic groups interprets arithmetic](integer-wreath-product-interprets-arithmetic.md)
+- [A finitely axiomatized essentially undecidable subtheory forces hereditary undecidability](finite-axioms-hereditary-undecidability.md)
+- [Interpretations with parameters transfer hereditary undecidability](hereditary-undecidability-transfer.md)
