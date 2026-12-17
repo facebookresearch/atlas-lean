@@ -27,7 +27,7 @@ example {G R : Type*} [Group G] [CommSemiring R] [MulSemiringAction G R] :
 example {G R : Type*} [Group G] [CommSemiring R] [MulSemiringAction G R]
     (g : G) (p : PrimeSpectrum R) :
     (g • p).asIdeal = g • p.asIdeal :=
-  PrimeSpectrum.smul_asIdeal g p
+  PrimeSpectrum.asIdeal_smul g p
 
 example {G R : Type*} [Group G] [CommSemiring R] [MulSemiringAction G R]
     (p : PrimeSpectrum R) : (1 : G) • p = p :=

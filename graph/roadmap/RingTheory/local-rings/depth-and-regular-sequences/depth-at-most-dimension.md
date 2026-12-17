@@ -12,11 +12,13 @@ For the nonzero finitely generated module $M$ above, a good expansion bounds the
 
 ## Depends on
 
+- [The annihilator of a semimodule](../graduate-commutative-algebra/supports-and-annihilators/annihilator.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Krull dimension of a commutative semiring](../krull-dimension/krull-dimension.md)
 
 ## Proof depends on
 
+- [The annihilator cuts out the support of a finite module](../graduate-commutative-algebra/supports-and-annihilators/finite-module.md)
 - [Regular sequence on a module](../regular-sequence.md)
 - [Support of a module](../../modules/module-support.md)
 - [Support of the quotient M/IM of a finitely generated module](../../modules/support-quotient-by-ideal-times-module.md)

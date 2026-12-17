@@ -15,7 +15,7 @@ There exist universal constants $c, C > 0$ such that for every sufficiently larg
 
 ## Remarks
 
-- Theorem 1 of Eldan and Shamir, as printed: "$g$ is bounded in $[-2, +2]$, supported on $\{x : \|x\| \le C\sqrt{d}\}$, and expressible by a 3-layer network of width $C c_\sigma d^{19/4}$". This page places the support on the radial target that the network approximates, as in their proof.
+- Theorem 1 of Eldan and Shamir, as printed, says that $g$ takes values in $[-2, +2]$, vanishes outside $\{x : \|x\| \le C\sqrt{d}\}$, and is computed by a network with 3 layers and width $C c_\sigma d^{19/4}$. This page places the support on the radial target that the network approximates, as in their proof.
 
 ## Depends on
 

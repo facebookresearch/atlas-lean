@@ -34,13 +34,12 @@ variable {C : Type uC} [Category.{vC} C] [Abelian C]
   (M : HomologicalComplex₂ Cᵒᵖ (.down ℤ) (.down ℤ)) [M.HasTotal (.down ℤ)]
   (hneg : ∀ p q : ℤ, q < 0 → IsZero ((M.X p).X q))
 
-local instance productTotalNatFamily_hasProduct (n : ℤ) : HasProduct (productTotalNatFamily M n) :=
-  productTotalNatHasProduct M hneg n
-
 /-- The actual original unop product total has its computed native tail diagram. -/
 def productTotalNativeTailFunctor :
-    OrderDual ℤ ⥤ HomologicalComplex C (ComplexShape.down ℤ).symm :=
-  HomologicalComplex.countableProductTailFunctor ((M.total (.down ℤ)).unop)
+    OrderDual ℤ ⥤ HomologicalComplex C (ComplexShape.down ℤ).symm := by
+  letI : ∀ n, HasProduct (productTotalNatFamily M n) :=
+    fun n => productTotalNatHasProduct M hneg n
+  exact HomologicalComplex.countableProductTailFunctor ((M.total (.down ℤ)).unop)
     (productTotalNatFamily M) (productTotalNatTermIso M hneg)
     (productTotalNatDiagonal M) (productTotalNatEarlier M)
     (productTotalNatDifferential_rows M hneg)
@@ -48,6 +47,8 @@ def productTotalNativeTailFunctor :
 /-- All original product-total tail maps are monomorphisms. -/
 instance productTotalNativeTailFunctor_map_mono {i j : OrderDual ℤ} (f : i ⟶ j) :
     Mono ((productTotalNativeTailFunctor M hneg).map f) := by
+  letI : ∀ n, HasProduct (productTotalNatFamily M n) :=
+    fun n => productTotalNatHasProduct M hneg n
   change Mono ((HomologicalComplex.countableProductTailFunctor ((M.total (.down ℤ)).unop)
     (productTotalNatFamily M) (productTotalNatTermIso M hneg)
     (productTotalNatDiagonal M) (productTotalNatEarlier M)

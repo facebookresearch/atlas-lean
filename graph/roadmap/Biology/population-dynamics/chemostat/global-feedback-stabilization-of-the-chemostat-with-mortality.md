@@ -22,7 +22,7 @@ Statement prerequisites:
 
 ## Remarks
 
-**The source's claims beyond the statement above.** "The equilibrium point $(X^*, S^*) \in (0, +\infty) \times (0, S_{\text{in}})$ of (5) is unstable when $\mu'(S^*) < 0$." (Karafyllis, Loko, Krstić and Chaillet, arXiv:2502.09310, Section 2, Fact 1)
+**The source's claims beyond the statement above.** For $\mu'(S^*) < 0$, the equilibrium $(X^*, S^*) \in (0, +\infty) \times (0, S_{\text{in}})$ of system (5) is unstable (Karafyllis, Loko, Krstić and Chaillet, arXiv:2502.09310, Section 2, Fact 1).
 
 ## Sources
 
