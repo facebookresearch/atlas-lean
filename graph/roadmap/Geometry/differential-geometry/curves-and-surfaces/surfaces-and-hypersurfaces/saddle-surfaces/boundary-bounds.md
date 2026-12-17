@@ -4,13 +4,18 @@ A compact smooth saddle surface lies in the convex hull of its boundary. If it i
 
 ## Expansion
 
-- If the boundary of a compact smooth saddle surface lies in a closed convex set in three-space, the whole surface lies there. In particular it lies in the convex hull of its boundary: that hull is closed because the boundary is compact.
-- Let a compact smooth saddle disc contain $p$ and have its boundary on the Euclidean sphere of radius one centred at $p$. Its single boundary loop cannot fit into an open hemisphere about $p$, since then its convex hull would miss $p$. The hemisphere lemma for closed spherical curves gives boundary length at least $2\pi$.
-- Under the same hypotheses the disc has area at least $\pi$. The flat unit disc attains both bounds.
-- The length bound is false without the disc hypothesis. Intersect a thin round cylinder with the closed unit ball centred at a point on its waist circle. For sufficiently small cylinder radius this cuts out an annulus with two boundary loops on the sphere, whose total length tends to zero with the cylinder radius.
-- A nonempty properly embedded, noncompact smooth saddle surface without boundary cannot lie in a solid circular cone with one nappe and half-angle strictly less than $\pi/2$. A transverse plane across the cone would cut off a compact piece on the vertex side with all its boundary in that plane.
+- Establish closed-convex-set containment: a compact smooth saddle surface whose boundary lies in a closed convex set lies in that set. Apply this to the convex hull of the boundary, which is closed by compactness of the boundary and finite-dimensional convex-hull compactness.
+- For a compact smooth saddle disc containing $p$ with boundary on the unit sphere about $p$, show that its single boundary loop cannot lie in any open hemisphere. Such a hemisphere would put the convex hull of the loop in an open half-space missing $p$. The [hemisphere lemma](short-spherical-loop-hemisphere.md) then gives boundary length at least $2\pi$.
+- For the area estimate, let $\rho(x)=\|x-p\|$. At each regular value $0<r<1$, show that the component of $\{\rho\le r\}$ containing $p$ is a disc. An inner boundary loop would enclose a region in the original disc where $\rho>r$ just beyond the loop. The maximum on that enclosed region would be attained in its interior, where contact from inside a sphere forces positive Gaussian curvature. Applying the scaled perimeter bound to the sublevel disc gives length at least $2\pi r$ on that level alone.
+- Use scalar surface coarea on the open subset $U=\{x\in\operatorname{int}S:0<\rho(x)<1\}$ of the disc $S$:
 
-For the area bound, cut at a regular value $0<r<1$ of distance from $p$. The sublevel component containing $p$ is a disc: an inner boundary loop would enclose a hole in the original disc, with distance greater than $r$ just inside the hole. At an interior maximum there the sheet would touch a containing sphere from within, forcing positive Gaussian curvature. The length bound scaled to radius $r$ now gives at least $2\pi r$ on this level alone. Integrating these lengths uses surface coarea, not just regularity of the cuts. For $\rho(x)=|x-p|$ and $U=\{0<\rho<1\}$ in the disc interior, the scalar coarea formula gives $\int_0^1 \mathcal H^1(U\cap\rho^{-1}(r))\,dr=\int_U |\nabla_S\rho|\,dA$. Here $\nabla_S\rho$ is the tangential projection of the ambient unit radial vector, so the right side is at most the area of the disc. The lower bound on almost every level therefore gives area at least $\int_0^1 2\pi r\,dr=\pi$. Dilation gives the bounds for radius $R$.
+$$
+\int_0^1\mathcal H^1(U\cap\rho^{-1}(r))\,dr=\int_U\|\nabla_S\rho\|\,dA.
+$$
+
+Here $\mathcal H^1$ is one-dimensional Hausdorff measure, normalized to give ordinary length on a line. The [gradient projection identity](tangential-gradient-projection.md) bounds $\|\nabla_S\rho\|$ by one because the ambient radial gradient has unit norm on $U$. Sard's theorem makes the regular-level estimate valid for almost every $r$. Integrating $2\pi r$ gives area at least $\pi$. Check that the flat unit disc attains both bounds, and use dilation to obtain $2\pi R$ and $\pi R^2$ at radius $R>0$.
+- Show that the length bound fails without the disc hypothesis: intersect a sufficiently thin round cylinder with the closed unit ball centered at a point of its waist circle. Verify that the intersection is an annulus bounded by two loops on the sphere and that their combined length tends to zero as the cylinder radius tends to zero.
+- Exclude a nonempty, properly embedded, noncompact smooth saddle surface without boundary in a solid circular cone with one nappe and half-angle strictly less than $\pi/2$. A transverse plane perpendicular to the cone axis cuts off a nonempty compact piece on the vertex side with all its boundary in the slicing plane. Convex containment would put the entire piece in that plane, contrary to the presence of points strictly on the vertex side.
 
 ## Depends on
 
@@ -21,10 +26,13 @@ For the area bound, cut at a regular value $0<r<1$ of distance from $p$. The sub
 
 ## Proof depends on
 
+
 - The spherical length estimate used here is PZ lemma 2.23: a closed curve on the unit sphere of length less than $2\pi$ fits in an open hemisphere. Dilation gives the threshold $2\pi r$ on a sphere of radius $r$.
 - Surface coarea for a smooth real function on an embedded surface equates its integrated level lengths with the integral of its tangential gradient norm (Simon, ch. 2, §6). It applies on the open set $U$ above, which excludes the centre and the boundary.
 - [Regular heights and exceptional plane slices](../smooth-embedded-surface-patches/slicing-by-planes.md)
 - [Regular values of the radial function away from its centre](../../../differentiable-manifolds/differential-topology/sard-s-theorem/sard-euclidean-open.md)
+- [Short spherical loops fit in open hemispheres](short-spherical-loop-hemisphere.md)
+- [The surface gradient is the projected ambient gradient](tangential-gradient-projection.md)
 
 ## Sources
 
