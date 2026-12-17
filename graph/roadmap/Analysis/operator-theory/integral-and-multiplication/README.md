@@ -2,6 +2,7 @@
 
 Volterra and kernel integral operators, Cesàro and Hilbert operators, multiplication operators on C(X) and L², diagonal operators, Schur tests, L^p bounds for integral operators.
 
+- [Spectral supports from the Borel transform](spectral-supports-from-the-borel-transform/README.md)
 - [Cesàro operator](ces-ro-operator/README.md)
 - [Diagonal operators](diagonal-operators/README.md)
 - [Integral operators with continuous kernels](integral-operators-with-continuous-kernels/README.md)
