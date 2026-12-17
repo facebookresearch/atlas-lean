@@ -15,14 +15,21 @@ Given any smooth knot $K \subset S^3$ that is topologically slice in $B^4$ yet n
 
 ## Proof depends on
 
+
 - [Rasmussen's slice-genus bound](rasmussen-slice-genus-bound.md)
 - [Combinatorial slice-Bennequin inequality via Rasmussen's s-invariant](slice-bennequin-inequality.md)
 - [Piccirillo's trace-equivalence bridge from Rasmussen's s-invariant to the Conway knot](piccirillo-conway-knot-rasmussen-bridge.md)
 - [A topologically slice knot that is not smoothly slice](../slice-knots/exists-topologically-slice-not-smoothly.md)
+- [Positive untwisted Whitehead double](positive-untwisted-whitehead-double.md)
+- [Alexander polynomial of a positive untwisted Whitehead double](untwisted-double-alexander-polynomial.md)
+- [A seven-strand band braid for the positive untwisted Whitehead double of the trefoil](whitehead-double-trefoil-band-braid.md)
+- [Rasmussen's invariant for a quasipositive braid closure](rasmussen-quasipositive-braid-equality.md)
 
 ## Expansion
 
-Decompose into: (1) Freedman's theorem (1982) that every smooth knot with Alexander polynomial $\Delta_K(t) = 1$ is topologically slice in $B^4$; (2) certifying a concrete $\Delta_K(t) = 1$ knot is not smoothly slice via Rasmussen's $s$-invariant (either $\operatorname{Wh}^+(T_{2,3})$ using Rudolph's strong quasipositivity together with $s(\widehat{\beta}) = w(\beta) - n + 1 = 2$ from Shumakovitch 2007 / Plamenevskaya 2006, or the Conway knot $11n34$ via Piccirillo 2020); and (3) the Freedman-Gompf smooth-atlas construction (Gompf-Stipsicz 1999, Section 9.4) producing a smooth $4$-manifold $R$ homeomorphic but not diffeomorphic to $\mathbb{R}^4$ from any topologically slice, non-smoothly-slice knot.
+1. Freedman's topological sliceness theorem: prove that every smooth knot $K\subset S^3$ with $\Delta_K(t)=1$ bounds a properly embedded topologically locally flat disk in $B^4$.
+2. For the concrete smooth obstruction, use the positive untwisted Whitehead double of the right-handed trefoil. Its Alexander polynomial is $1$, and its explicit braid has eight positive bands on seven strands. The quasipositive braid equality gives $s=8-7+1=2$, and Rasmussen's slice-genus bound excludes a smooth slice disk. The Conway-knot route via Piccirillo's trace-equivalence bridge is an alternative, not a prerequisite for this witness.
+3. Freedman–Gompf construction (Gompf–Stipsicz, Section 9.4): starting from an arbitrary topologically slice but not smoothly slice knot and a locally flat slice disk, construct a smooth four-manifold $R$ and establish both that $R$ is homeomorphic to $\mathbb{R}^4$ and that it is not diffeomorphic to standard $\mathbb{R}^4$.
 
 ## Sources
 

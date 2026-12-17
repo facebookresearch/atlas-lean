@@ -18,3 +18,7 @@ Smooth four-ball slice genus $g_4(K)$, Rasmussen's slice-genus bound $|s(K)| \le
 - [Worked capstone: exact slice genus and chirality of the right-handed trefoil](trefoil-slice-genus-capstone.md)
 - [Worked companion: Jones polynomial and Khovanov homology of the figure-eight knot 4_1](figure-eight-knot-jones-and-khovanov-computation.md)
 - [Hypothesis-removal check: vanishing of s(4_1) on the amphichiral figure-eight knot](amphichiral-figure-eight-s-invariant-vanishing.md)
+- [Positive untwisted Whitehead double](positive-untwisted-whitehead-double.md)
+- [Alexander polynomial of a positive untwisted Whitehead double](untwisted-double-alexander-polynomial.md)
+- [A seven-strand band braid for the positive untwisted Whitehead double of the trefoil](whitehead-double-trefoil-band-braid.md)
+- [Rasmussen's invariant for a quasipositive braid closure](rasmussen-quasipositive-braid-equality.md)
