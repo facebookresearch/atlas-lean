@@ -11,18 +11,25 @@ In particular, without positional encodings, masked unique-hard-attention transf
 
 ## Depends on
 
+
 - [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [Masked hard-attention transformer with an output layer](../../../not-yet-classified/transformer-recognizers/masked-hard-attention-transformer.md)
+- [Language recognized by a masked hard-attention transformer](../../../not-yet-classified/transformer-recognizers/language-3.md)
+- [Masked unique hard attention function](../../../not-yet-classified/transformer-recognizers/masked-unique-hard-pool.md)
+- [Masking of unique hard attention](../../../not-yet-classified/transformer-recognizers/pool-mask.md)
+- [Tie-breaking rule](../../../not-yet-classified/transformer-recognizers/tie-break.md)
 
 ## Proof depends on
 
+
 - [Unique-hard and bounded-Lipschitz transformer language recognizers](hard-attention-transformer-language-recognizer.md)
+- [Boolean RASP programs on finite words](boolean-rasp-program.md)
+- [Strict linear temporal logic on finite words](strict-finite-word-temporal-logic.md)
 
 ## Expansion
 
-A complete expansion formalizes the two inclusions of Yang, Chiang, and Angluin (2024):
-
-1. **Translation from masked unique-hard attention to linear temporal logic $\mathsf{LTL}$.** Without positional encodings each layer takes only finitely many activation values. Show by induction on layer depth $\ell$ that for each possible activation value $a$ at layer $\ell$ there is an $\mathsf{LTL}$ formula true exactly at the positions whose activation is $a$, for strictly masked heads with leftmost or rightmost selection and the zero output on an empty mask.
-2. **Simulation of $\mathsf{LTL}$ / $\mathsf{FO}[<]$ by masked unique-hard attention.** Apply Kamp's theorem ($\mathsf{FO}[<] = \mathsf{LTL}$ on finite words) and implement the past and future temporal operators (`Since` and `Until`) by constant-depth masked unique-hard-attention layers (and reduce two-sided masking to one-sided causal masking for Theorem 5).
+1. **From masked unique-hard attention to temporal logic.** Prove that at each depth the set of activation values over all nonempty words and their positions is finite when there are no positional encodings. Prove by induction on depth that each activation value has a temporal formula that holds exactly where that value occurs. In the Boolean RASP translation, account for the positionwise updates, both strict mask directions, both tie-breaking rules, and the zero vector when the visible set is empty; then translate the Boolean vectors into temporal formulas and recover acceptance at the last position.
+2. **From temporal logic to masked unique-hard attention.** Supply Kamp's finite-word equivalence between $\mathsf{FO}[<]$ and temporal logic with last-position readout. Translate strict $\mathsf{Since}$ and $\mathsf{Until}$ into Boolean RASP and show how to realize each operator by a constant number of masked unique-hard-attention layers, including the positionwise Boolean operations and the final readout. For Theorem 5, supply the since-only expressiveness result at the last position and verify that the restricted translations require only strict future masks and rightmost selection. This last reduction concerns language recognition at the last position, not agreement at every position.
 
 ## Sources
 
