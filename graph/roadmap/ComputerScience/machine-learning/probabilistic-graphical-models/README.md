@@ -30,3 +30,7 @@ Bayesian networks and their Markov properties, structure scores and Markov equiv
 - [Transportability via S-admissible sets](transportability-via-s-admissible-sets.md)
 - [Variable elimination computes BN marginals](variable-elimination-computes-bn-marginals.md)
 - [The width is at most the noncompliance rate](width-le-noncompliance.md)
+- [Finite recursive structural causal model](finite-recursive-structural-causal-model.md)
+- [Factual–counterfactual consistency](factual-counterfactual-consistency.md)
+- [Probability of necessity](probability-of-necessity.md)
+- [Probability of necessity and sufficiency](probability-of-necessity-and-sufficiency.md)
