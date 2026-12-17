@@ -16,3 +16,5 @@ A surface swept out by straight segments need not be flat: its tangent plane can
 - [Vertical fibers map onto whole vertical lines](vertical-fibers-are-whole-lines.md)
 - [Reciprocal curvature is affine along a rank-one ruling](affine-reciprocal-curvature.md)
 - [Geodesic completeness of closed embedded surfaces](closed-surface-geodesic-completeness.md)
+- [Scalar Gauss equation for a surface in Euclidean three-space](scalar-surface-gauss-equation.md)
+- [The intrinsic curvature tensor in terms of Gaussian curvature](surface-curvature-tensor-formula.md)
