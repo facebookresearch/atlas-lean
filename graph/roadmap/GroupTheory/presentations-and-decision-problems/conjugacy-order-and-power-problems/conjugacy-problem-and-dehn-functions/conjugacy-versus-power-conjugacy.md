@@ -15,17 +15,18 @@ For a group $G = \langle X \mid R \rangle$, the power conjugacy problem asks for
 
 ## Proof depends on
 
+
 - [A finitely presented group with quadratic Dehn function and undecidable conjugacy problem](quadratic-dehn-undecidable-conjugacy.md)
+- [McCool's group for an injection](mccool-group-presentation.md)
+- [Conjugate powers of McCool's paired generators detect the range](mccool-conjugate-powers-range.md)
+- [Power conjugacy is undecidable in McCool's group](mccool-power-conjugacy-undecidable.md)
+- [Frattini embedding](frattini-embedding.md)
 
 ## Expansion
 
-For clause 1, the group $G$ is built from an $S$-machine with non-recursive language of accepted inputs, which gives undecidable conjugacy problem and quadratic Dehn function (Lemmas 3.21 and 4.2 of the source). To decide whether $U^k$ and $V^l$ are conjugate for some non-zero exponents $k, l$, one may assume that $U$ and $V$ have infinite order (Lemma 7.1); the exponents can then be bounded recursively in terms of $U$ and $V$ (Lemmas 7.3, 7.6 and 7.7), and conjugacy of elements of infinite order is decidable in $G$ (Theorem 1.4). Clause 2 uses no $S$-machine. It starts from McCool's group
+For clause 1, the linked quadratic-Dehn example supplies the existence of a finitely presented group with undecidable conjugacy. The proof uses the same group $G$ throughout: it is built from an $S$-machine with a nonrecursive accepted language, with Lemmas 3.21 and 4.2 giving the Dehn bound and the reduction from language membership to conjugacy. The remaining steps in $G$ are to decide whether each input has finite order (Lemma 7.1), so that two finite-order inputs give a positive answer and a mixed pair gives a negative answer; to obtain recursive bounds on the exponents for infinite-order inputs after the normalization in Section 7 (Lemmas 7.3, 7.6 and 7.7); and to decide conjugacy for the resulting pairs of infinite-order powers (Lemma 6.4, the conjugacy assertion of Theorem 1.4).
 
-$$
-\Pi_2 = \langle y_n, z_n \ (n \ge 1) \mid y_n z_n = z_n y_n,\ y_{\phi(n)} = z_{\phi(n)}^{\,n} \ (n \ge 1) \rangle,
-$$
-
-with $\phi$ a recursive one-to-one function with non-recursive range, which also appears on the page [a finitely presented group with solvable word problem and unsolvable order and power problems](../order-and-power-problems/solvable-word-problem-unsolvable-order-power.md); $\Pi_2$ has decidable word and conjugacy problems, and some powers of $y_r$ and $z_r$ are conjugate exactly when $r$ is in the range of $\phi$, so its power conjugacy problem is undecidable. A theorem of Olshanskii and Sapir embeds $\Pi_2$ in a $2$-generated group $K$ with decidable conjugacy problem, with the Frattini property that two elements of $\Pi_2$ are conjugate in $K$ exactly when they are conjugate in $\Pi_2$; and $K$ Frattini embeds in a finitely presented group $H$ with decidable conjugacy problem, in which the power conjugacy problem is therefore undecidable. A good expansion adds and links pages for these two Frattini embedding theorems and for the conjugacy decision for elements of infinite order (Theorem 1.4).
+For clause 2, the linked pages give McCool's presentation, the range criterion for conjugate nonzero powers of $y_r$ and $z_r$, and the consequent undecidability of power conjugacy in $\Pi_2$. The word and conjugacy problems for $\Pi_2$ still need justification: Section 7 cites McCool for the word problem and uses the free product of abelian groups to deduce conjugacy decidability. The definition of a Frattini embedding is linked, but the two existence theorems remain: the embedding of $\Pi_2$ in a two-generated group $K$ with decidable conjugacy (reference [24], Theorem 3 and Lemma 8(6)), and the Frattini embedding of $K$ in a finitely presented group $H$ with decidable conjugacy (reference [23], Theorem 1.1). Because both embeddings reflect conjugacy and commute with taking integer powers, they carry the undecidability reduction from $\Pi_2$ to $H$.
 
 ## Sources
 

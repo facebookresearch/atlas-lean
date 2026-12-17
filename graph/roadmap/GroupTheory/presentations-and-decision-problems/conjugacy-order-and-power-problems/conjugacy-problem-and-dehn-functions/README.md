@@ -7,3 +7,7 @@ Finitely presented groups whose Dehn function is small, or which are combable or
 - [The conjugacy and power conjugacy problems are independent](conjugacy-versus-power-conjugacy.md)
 - [Some combable group has unsolvable conjugacy problem](combable-group-unsolvable-conjugacy.md)
 - [Some Cayley automatic group has undecidable conjugacy problem](cayley-automatic-undecidable-conjugacy.md)
+- [McCool's group for an injection](mccool-group-presentation.md)
+- [Conjugate powers of McCool's paired generators detect the range](mccool-conjugate-powers-range.md)
+- [Power conjugacy is undecidable in McCool's group](mccool-power-conjugacy-undecidable.md)
+- [Frattini embedding](frattini-embedding.md)
