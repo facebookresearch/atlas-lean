@@ -91,11 +91,6 @@ public theorem finSuccEquiv_polynomial {F : Type*} [CommRing F]
     finSuccEquiv_X_succ, hC]
   ring
 
-/-- The associated cubic polynomial is monic. -/
-public theorem weierstrassCubic_toPoly_monic {F : Type*} [CommRing F]
-    (V : Projective F) : (weierstrassCubic V).toPoly.Monic :=
-  Cubic.monic_of_a_eq_one rfl
-
 /-- Over a domain, the associated cubic polynomial has degree `3`. -/
 public theorem weierstrassCubic_toPoly_natDegree {F : Type*} [CommRing F]
     [IsDomain F] (V : Projective F) :
@@ -109,7 +104,7 @@ public theorem weierstrassCubic_isEisensteinAt {F : Type*} [CommRing F]
     (weierstrassCubic V).toPoly.IsEisensteinAt
       (Ideal.span {(X 1 : MvPolynomial (Fin 2) F)}) := by
   refine ⟨?_, ?_, ?_⟩
-  · rw [(weierstrassCubic_toPoly_monic V).leadingCoeff]
+  · rw [(Cubic.monic_of_a_eq_one (P := weierstrassCubic V) rfl).leadingCoeff]
     intro h
     rw [Ideal.mem_span_singleton] at h
     exact MvPolynomial.prime_X.not_isUnit (isUnit_of_dvd_one h)
@@ -153,7 +148,7 @@ public theorem irreducible_weierstrassCubic_toPoly {F : Type*} [CommRing F]
   (weierstrassCubic_isEisensteinAt V).irreducible
     ((Ideal.span_singleton_prime (MvPolynomial.X_ne_zero _)).mpr
       MvPolynomial.prime_X)
-    (weierstrassCubic_toPoly_monic V).isPrimitive
+    (Cubic.monic_of_a_eq_one (P := weierstrassCubic V) rfl).isPrimitive
     (by rw [weierstrassCubic_toPoly_natDegree V]; norm_num)
 
 /-- Over a domain, the projective Weierstrass polynomial is irreducible. -/
