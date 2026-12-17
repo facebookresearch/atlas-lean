@@ -30,7 +30,8 @@ $H$ with colour $l$. If $c$ is proper and colour $i$ is used more often than col
 $i$ and $j$ on a suitable component of the subgraph of edges coloured $i$ or $j$ moves exactly one
 edge from colour $i$ to colour $j$. Repeating this gives a proper colouring with any prescribed
 class sizes that sum to the number of edges and differ pairwise by at most one (C. McDiarmid,
-*The solution of a timetabling problem*, J. Inst. Math. Appl. 9 (1972), 23–34).
+*The solution of a timetabling problem*, J. Inst. Math. Appl. 9 (1972), 23–34
+(not read; unverified)).
 
 For a graph with no edge between a set $A$ and its complement and with equally many edges on both
 sides, colouring the two sides separately with the same class sizes gives a colouring in which
@@ -481,7 +482,8 @@ $s : K \to \mathbb N$ satisfy $\sum_{l \in K} s(l) = |E(H)|$ and $s(l) \le s(m) 
 $l, m \in K$. Then $H$ has a proper colouring $c'$ by $K$, in the same sense, with exactly $s(l)$
 edges $e$ of $H$ satisfying $c'(e) = l$, for every $l \in K$.
 
-Source: [C. McDiarmid, *The solution of a timetabling problem*][mcdiarmid1972timetabling].
+Source: [C. McDiarmid, *The solution of a timetabling problem*][mcdiarmid1972timetabling]
+(not read; unverified).
 -/
 theorem exists_isProperSym2Coloring_colorCount_eq [Fintype V] [DecidableRel H.Adj] [Fintype K]
     (hc : IsProperSym2Coloring H c)

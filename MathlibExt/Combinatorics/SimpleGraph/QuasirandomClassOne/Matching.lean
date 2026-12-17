@@ -125,7 +125,7 @@ and let $G$ be a simple graph on a finite vertex set $V$ with $|V|$ even. Suppos
 $d_G(v) \ge \delta$ for every vertex $v$, and that any two disjoint vertex sets $X, Y$ with
 $|X|, |Y| \ge t$ are joined by an edge: some $x \in X$ is adjacent to some $y \in Y$. Then $G$
 has a perfect matching. The proof applies Tutte's theorem (W. T. Tutte, *The factorization of
-linear graphs*, J. London Math. Soc. 22 (1947)). -/
+linear graphs*, J. London Math. Soc. 22 (1947) (not read; unverified)). -/
 theorem exists_isPerfectMatching_of_joined (t δ : ℝ) (hδ : 3 * t ≤ δ)
     (heven : Even (Fintype.card α)) (hdeg : ∀ v, δ ≤ Γ.degree v)
     (hjoin : ∀ X Y : Finset α, Disjoint X Y → t ≤ X.card → t ≤ Y.card →

@@ -26,13 +26,13 @@ vertices. For `g, f : V → ℕ`, a *$(g,f)$-factor* of `G` is a subgraph `F ⊆
 $g(v) \le d_F(v) \le f(v)$ for every vertex `v`, where $d_F(v)$ is `degree F v`.
 
 Lovász's $(g,f)$-factor theorem (L. Lovász, *Subgraphs with prescribed valencies*, J. Combin.
-Theory 8 (1970), 391–416) characterizes when a $(g,f)$-factor with $g < f$ exists. In the proof of
-the Erdős–Faber–Lovász theorem (D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus,
-*A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618, Claim 1 in the
-proof of Lemma 10.4) it is applied with $g = f - 1$ to a graph of minimum degree at least
-$(1 - 3\rho)n$ with $\rho n / 4 \le f \le 2 \rho n$. This file proves that dense case directly,
-by an augmenting argument on a largest subgraph with $d_F \le f$; it does not prove Lovász's
-theorem in general.
+Theory 8 (1970), 391–416 (not read; unverified)) characterizes when a $(g,f)$-factor with $g < f$
+exists. In the proof of the Erdős–Faber–Lovász theorem (D. Y. Kang, T. Kelly, D. Kühn, A. Methuku
+and D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618,
+Claim 1 in the proof of Lemma 10.4, numbering as in arXiv:2101.04698v2) it is applied with
+$g = f - 1$ to a graph of minimum degree at least $(1 - 3\rho)n$ with
+$\rho n / 4 \le f \le 2 \rho n$. This file proves that dense case directly, by an augmenting
+argument on a largest subgraph with $d_F \le f$; it does not prove Lovász's theorem in general.
 
 ## Main results
 
@@ -287,13 +287,14 @@ end Fintype
 
 /-- **Factors with a window of one in dense graphs** (the case of Lovász's $(g,f)$-factor
 theorem with $g = f - 1$ used in Claim 1 of the proof of Lemma 10.4 of Kang–Kelly–Kühn–Methuku–
-Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023)). Let $V$ be a
-finite set, let $n$ be a natural number, and let $G$ be a graph on $V$, given as a set of
-two-element subsets of $V$, all of whose edges lie in a set $W \subseteq V$ with $|W| \le n$.
-Write $d_H(v)$ for the number of members of $H$ containing $v$. Let $\rho$ be a real number with
-$0 < \rho \le 1/45$, suppose $d_G(w) \ge (1 - 3\rho) n$ for every $w \in W$, and let
-$f : V \to \mathbb{N}$ satisfy $\rho n / 4 \le f(w) \le 2 \rho n$ for every $w \in W$. Then $G$
-has a subgraph $F \subseteq G$ with $d_F(w) \le f(w) \le d_F(w) + 1$ for every $w \in W$.
+Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), numbering as in
+arXiv:2101.04698v2). Let $V$ be a finite set, let $n$ be a natural number, and let $G$ be a graph
+on $V$, given as a set of two-element subsets of $V$, all of whose edges lie in a set
+$W \subseteq V$ with $|W| \le n$. Write $d_H(v)$ for the number of members of $H$ containing $v$.
+Let $\rho$ be a real number with $0 < \rho \le 1/45$, suppose $d_G(w) \ge (1 - 3\rho) n$ for
+every $w \in W$, and let $f : V \to \mathbb{N}$ satisfy $\rho n / 4 \le f(w) \le 2 \rho n$ for
+every $w \in W$. Then $G$ has a subgraph $F \subseteq G$ with $d_F(w) \le f(w) \le d_F(w) + 1$ for
+every $w \in W$.
 
 This is derived here from the local weight condition for factors with a window of one, not from
 Lovász's theorem. -/

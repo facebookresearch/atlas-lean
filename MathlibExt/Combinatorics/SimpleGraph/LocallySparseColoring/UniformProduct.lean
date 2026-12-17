@@ -339,7 +339,8 @@ where the right side is $1$ when every $c_i = 0$ (division by $0$ gives $0$).
 
 Derived here as a corollary of the bounded-differences inequality on finite product spaces.
 
-Source: [C. McDiarmid, *On the method of bounded differences*][mcdiarmid1989bounded].
+Source: [C. McDiarmid, *On the method of bounded differences*][mcdiarmid1989bounded]
+(not read; unverified).
 -/
 theorem uprob_le_uexp_sub_le [Nonempty α] (f : (V → α) → ℝ) (c : V → ℝ) (hc : ∀ i, 0 ≤ c i)
     (hbd : ∀ i (x y : V → α), (∀ j, j ≠ i → x j = y j) → |f x - f y| ≤ c i) {t : ℝ}

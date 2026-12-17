@@ -445,9 +445,9 @@ theorem thm_6_1_of_cor65 {c : ℝ} {k : ℕ} (hc0 : 0 < c) (hc1 : c ≤ 1)
     (fun H'' hH'' hsz => hq3 V H'' hH'' hsz) (hn610 V rfl)
     fun r har hrδ H'' hH'' hsz => ha (Fintype.card V) r hna har V rfl hrδ H'' hH'' hsz
 
-/-- **Theorem 6.1 (colouring large and medium edges).** Assume Theorem 6.4 of Molloy and Reed
-in the following weaker form: for every $\zeta \in (0, 1]$ and every sufficiently large integer
-$\Delta$, every finite simple graph $G$ with maximum degree at most $\Delta$ in which the
+/-- **Theorem 6.1 (colouring large and medium edges).** Assume the paper's Theorem 6.4 (Molloy
+and Reed) in the following weaker form: for every $\zeta \in (0, 1]$ and every sufficiently large
+integer $\Delta$, every finite simple graph $G$ with maximum degree at most $\Delta$ in which the
 neighbourhood of every vertex spans at most $(1 - \zeta)\binom{\Delta}{2}$ edges has a proper
 vertex colouring with $\lfloor (1 - 10^{-9}\zeta^3)\Delta \rfloor$ colours. (The paper's
 Theorem 6.4 gives $(1 - \zeta/e^6)\Delta$ colours.)

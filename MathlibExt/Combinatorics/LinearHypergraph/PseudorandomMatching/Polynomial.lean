@@ -22,9 +22,9 @@ T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–L
 Ann. of Math. 198 (2023), 537–618) bounds every quantity it tracks by linear and quadratic
 polynomials in independent coins. This file restates the Kim–Vu inequality
 (`MathlibExt.Probability.KimVuConcentration`, J. H. Kim and V. H. Vu, *Combinatorica* 20
-(2000), Section 1.2) for polynomials of degree at most `2` whose variables are indexed by any
-finite type and whose terms carry their own indices, with the average effects replaced by upper
-bounds.
+(2000), Section 1.2 (not read; unverified)) for polynomials of degree at most `2` whose variables
+are indexed by any finite type and whose terms carry their own indices, with the average effects
+replaced by upper bounds.
 
 ## Main definitions
 
@@ -126,8 +126,9 @@ $$\mathbb P\bigl(|Y - \mathbb E Y| > 128 \sqrt{\max(B_0, B_1)\, B_1}\, \lambda^2
 with the convention $\log 0 = 0$ when $\alpha$ is empty.
 
 This form is derived here from the Kim–Vu inequality (J. H. Kim and V. H. Vu, *Combinatorica* 20
-(2000), Section 1.2, Main Theorem with $k = 2$), using $8^2 \sqrt{2!} \le 128$ and the upper bounds
-$B_0, B_1$ in place of the largest expected partial derivatives. -/
+(2000), Section 1.2, Main Theorem with $k = 2$ (not read; unverified)), using
+$8^2 \sqrt{2!} \le 128$ and the upper bounds $B_0, B_1$ in place of the largest expected partial
+derivatives. -/
 theorem kimVu_two :
     ∃ C : ℝ, 0 < C ∧ ∀ (α : Type) [Fintype α] [DecidableEq α] (p : α → I) (ι : Type)
       (J : Finset ι) (s : ι → Finset α) (w : ι → ℝ), (∀ j ∈ J, 0 < w j) →

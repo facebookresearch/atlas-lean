@@ -23,10 +23,10 @@ import Mathlib.Tactic.Positivity
 
 A graph of maximum degree at most `Δ` is `ζ`-sparse when the neighbourhood of every vertex spans
 at most `(1 - ζ) C(Δ, 2)` edges. M. Molloy and B. Reed (*Graph Colouring and the Probabilistic
-Method*, Springer, 2002, Theorem 10.5) proved that such graphs have chromatic number at most
-`(1 - ζ / e⁶) Δ` once `Δ` is large in terms of `ζ`. D. Y. Kang, T. Kelly, D. Kühn, A. Methuku
-and D. Osthus use it as Theorem 6.4 of *A proof of the Erdős–Faber–Lovász conjecture* (Ann. of
-Math. 198 (2023), 537–618), where any bound `(1 - c ζ^j) Δ` with explicit `c > 0` and `j ≥ 1`
+Method*, Springer, 2002, Theorem 10.5 (not read; unverified)) proved that such graphs have chromatic
+number at most `(1 - ζ / e⁶) Δ` once `Δ` is large in terms of `ζ`. D. Y. Kang, T. Kelly, D. Kühn, A.
+Methuku and D. Osthus use it as Theorem 6.4 of *A proof of the Erdős–Faber–Lovász conjecture* (Ann.
+of Math. 198 (2023), 537–618), where any bound `(1 - c ζ^j) Δ` with explicit `c > 0` and `j ≥ 1`
 serves after adjusting their constants.
 
 This file proves the bound `(1 - ζ³ / 10⁹) Δ` (`chromaticNumber_le_of_locallySparse`) by one
@@ -289,12 +289,13 @@ for every vertex $v$ the subgraph of $G$ induced on the neighbourhood of $v$ has
 $(1 - \zeta) \binom{\Delta}{2}$ edges. Then
 $$\chi(G) \le \left\lfloor \left(1 - \frac{\zeta^3}{10^9}\right) \Delta \right\rfloor.$$
 
-This is Theorem 10.5 of Molloy and Reed with the weaker constant $\zeta^3 / 10^9$ in place of
-$\zeta / e^6$; Kang, Kelly, Kühn, Methuku and Osthus use it as their Theorem 6.4.
+This is Theorem 10.5 of Molloy and Reed (not read; unverified) with the weaker constant
+$\zeta^3 / 10^9$ in place of $\zeta / e^6$; Kang, Kelly, Kühn, Methuku and Osthus use it as their
+Theorem 6.4.
 
 Sources:
 - [M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method* (Theorem
-  10.5)][molloy2002graph].
+  10.5)][molloy2002graph] (not read; unverified).
 - [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
   conjecture* (Theorem 6.4)][kang2023efl]. -/
 theorem chromaticNumber_le_of_locallySparse :

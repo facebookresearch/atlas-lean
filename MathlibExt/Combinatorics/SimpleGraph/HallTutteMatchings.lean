@@ -76,7 +76,8 @@ $|S| \le |\{b \in B : \exists a \in S,\ r(a, b)\}|$, then there is an injective 
 $f : A \to \beta$ with $f(a) \in B$ and $r(a, f(a))$ for every $a \in A$. This restates Mathlib's
 form of Hall's marriage theorem for a relation between two finite sets.
 
-Source: [P. Hall, *On representatives of subsets*][hall1935representatives]. -/
+Source: [P. Hall, *On representatives of subsets*][hall1935representatives]
+(not read; unverified). -/
 theorem exists_injective_of_card_le_card_biUnion [DecidableEq β] (A : Finset α) (B : Finset β)
     (hall : ∀ S ⊆ A, S.card ≤ (S.biUnion fun a => B.filter (r a)).card) :
     ∃ f : A → β, Function.Injective f ∧ ∀ a, f a ∈ B ∧ r a (f a) := by
@@ -240,7 +241,8 @@ $|V|$ even, and let $u \subseteq V$. If $G - u$ has more than $|u|$ odd componen
 with an odd number of vertices), then it has at least $|u| + 2$ odd components. The proof uses
 that the number of odd components of $G - u$ has the parity of $|V| - |u|$.
 
-Source: [W. T. Tutte, *The factorization of linear graphs*][tutte1947factorization]. -/
+Source: [W. T. Tutte, *The factorization of linear graphs*][tutte1947factorization]
+(not read; unverified). -/
 theorem ncard_add_two_le_of_isTutteViolator {V : Type*} [Finite V] {G : SimpleGraph V}
     {u : Set V} (hev : Even (Nat.card V)) (h : G.IsTutteViolator u) :
     u.ncard + 2 ≤ ((⊤ : G.Subgraph).deleteVerts u).coe.oddComponents.ncard := by
@@ -256,7 +258,8 @@ $|V|$ even. If $G$ has no perfect matching, then there is a vertex set $u \subse
 $G - u$ has at least $|u| + 2$ odd components (components with an odd number of vertices). This
 combines Mathlib's form of Tutte's theorem with the parity of the number of odd components.
 
-Source: [W. T. Tutte, *The factorization of linear graphs*][tutte1947factorization]. -/
+Source: [W. T. Tutte, *The factorization of linear graphs*][tutte1947factorization]
+(not read; unverified). -/
 theorem exists_ncard_add_two_le_of_not_exists_isPerfectMatching {V : Type*} [Finite V]
     {G : SimpleGraph V} (hev : Even (Nat.card V))
     (h : ¬ ∃ M : G.Subgraph, M.IsPerfectMatching) :

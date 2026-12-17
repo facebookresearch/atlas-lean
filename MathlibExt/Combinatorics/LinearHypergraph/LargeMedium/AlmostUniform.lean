@@ -292,9 +292,9 @@ private lemma cor65_colours_real {n r α u Δ : ℝ} (hn : 0 ≤ n) (hr1 : 0 < r
   nlinarith [mul_nonneg (mul_nonneg hu0 hu0) hn]
 
 /-- **Corollary 6.5 from Theorem 6.4 with constants $c$ and $k$.** Let $0 < c \le 1$ and
-$k \in \mathbb N$. Assume Theorem 6.4 of Molloy and Reed in the following form: for every
-$\zeta \in (0, 1]$ and every sufficiently large integer $\Delta$, every finite simple graph $G$
-with maximum degree at most $\Delta$ in which the neighbourhood of every vertex spans at most
+$k \in \mathbb N$. Assume the paper's Theorem 6.4 (Molloy and Reed) in the following form: for
+every $\zeta \in (0, 1]$ and every sufficiently large integer $\Delta$, every finite simple graph
+$G$ with maximum degree at most $\Delta$ in which the neighbourhood of every vertex spans at most
 $(1 - \zeta)\binom{\Delta}{2}$ edges has a proper vertex colouring with
 $\lfloor (1 - c\zeta^k)\Delta \rfloor$ colours. Then for every $\zeta \in (0, 1)$, every
 sufficiently small $\alpha > 0$, and all pairs $(n, r)$ of sufficiently large integers with

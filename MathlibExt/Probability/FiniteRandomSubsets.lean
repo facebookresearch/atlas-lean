@@ -31,8 +31,8 @@ probability less than one yields an outcome that avoids all of them.
 * `exists_forall_notMem_of_sum_lt_one`: the union bound, as the existence of a good outcome.
 
 References: W. Hoeffding, *Probability inequalities for sums of bounded random variables*,
-J. Amer. Statist. Assoc. 58 (1963), 13–30; N. Alon and J. H. Spencer, *The Probabilistic
-Method*, 4th ed., Wiley (2016), Chapter 1.
+J. Amer. Statist. Assoc. 58 (1963), 13–30 (not read; unverified); N. Alon and J. H. Spencer,
+*The Probabilistic Method*, 4th ed., Wiley (2016), Chapter 1 (not read; unverified).
 -/
 
 @[expose] public section
@@ -180,7 +180,7 @@ $m > 0$ and $t \ge 0$. Then
 $$\Pr\Bigl[\Bigl||\{b \in B : f(b) \in R\}| - \sum_{b \in B} p(f(b))\Bigr| \ge t\Bigr] \le
 2\exp(-2t^2/m)$$
 
-(W. Hoeffding, J. Amer. Statist. Assoc. 58 (1963), Theorem 1). -/
+(W. Hoeffding, J. Amer. Statist. Assoc. 58 (1963), Theorem 1 (not read; unverified)). -/
 theorem measureReal_abs_card_filter_sub_ge_le (p : α → I) (B : Finset β) (f : β → α)
     (hf : Set.InjOn f B) {m t : ℝ} (hm : (B.card : ℝ) ≤ m) (hm0 : 0 < m) (ht : 0 ≤ t) :
     (randomSubsetLaw p).real

@@ -21,7 +21,7 @@ to a proper colouring with the same `k` colours as soon as every uncoloured vert
 colours: when `v` is coloured, the forbidden colours are those on its neighbours, and every
 colour that `φ` already repeats on the neighbourhood of `v` saves one colour. This is the last
 step of the naive colouring procedure of M. Molloy and B. Reed, *Graph Colouring and the
-Probabilistic Method*, Springer, 2002, Chapter 10.
+Probabilistic Method*, Springer, 2002, Chapter 10 (not read; unverified).
 
 ## Main definitions
 
@@ -171,7 +171,7 @@ $$d(v) + |\varphi(C(v))| < k + |C(v)|,$$
 then $G$ has a proper colouring with $k$ colours.
 
 Source: [M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method* (Chapter 10, the
-final greedy step)][molloy2002graph]. -/
+final greedy step)][molloy2002graph] (not read; unverified). -/
 theorem colorable_of_partialColoring (φ : V → Option (Fin k)) (hφ : IsPartialColoring G φ)
     (hsave : ∀ v, φ v = none →
       G.degree v + (nbrColors G φ v).card < k + (coloredNbrs G φ v).card) :
@@ -245,7 +245,7 @@ on at least two neighbours of $v$. If every uncoloured vertex $v$ satisfies $d(v
 then $G$ has a proper colouring with $k$ colours.
 
 Source: [M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method* (Chapter
-10)][molloy2002graph]. -/
+10)][molloy2002graph] (not read; unverified). -/
 theorem colorable_of_repeatedColors (φ : V → Option (Fin k)) (hφ : IsPartialColoring G φ)
     (hsave : ∀ v, φ v = none → G.degree v < k + (repeatedColors G φ v).card) :
     G.Colorable k := by

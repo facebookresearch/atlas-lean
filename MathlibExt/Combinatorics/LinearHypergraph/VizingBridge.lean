@@ -144,7 +144,8 @@ vertices and $d_G(v) \le D$ for every vertex $v$, then $G$ is $(D + 1)$-edge-col
 This restates `MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.vizing` for edge sets.
 
 Sources:
-- [V. G. Vizing, *On an estimate of the chromatic class of a p-graph*][vizing1964estimate].
+- [V. G. Vizing, *On an estimate of the chromatic class of a p-graph*][vizing1964estimate]
+  (not read; unverified).
 - [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
   conjecture* (Theorem 4.5, first part)][kang2023efl]. -/
 private theorem edgeColorable_succ_of_degree_le {V : Type*} [Finite V] [DecidableEq V]
@@ -163,7 +164,7 @@ restates
 for edge sets.
 
 Sources:
-- [V. G. Vizing, *The chromatic class of a multigraph*][vizing1965chromatic].
+- [V. G. Vizing, *The chromatic class of a multigraph*][vizing1965chromatic] (not read; unverified).
 - [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
   conjecture* (Theorem 4.5, second part)][kang2023efl], with $D > 0$. -/
 private theorem edgeColorable_of_card_filter_degree_eq_le_two {V : Type*} [Fintype V]
@@ -190,8 +191,9 @@ subset of $V$, so none takes values in $[0] = \emptyset$; the paper applies the 
 with $D > 0$.
 
 Sources:
-- [V. G. Vizing, *On an estimate of the chromatic class of a p-graph*][vizing1964estimate].
-- [V. G. Vizing, *The chromatic class of a multigraph*][vizing1965chromatic].
+- [V. G. Vizing, *On an estimate of the chromatic class of a p-graph*][vizing1964estimate]
+  (not read; unverified).
+- [V. G. Vizing, *The chromatic class of a multigraph*][vizing1965chromatic] (not read; unverified).
 - [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
   conjecture* (Theorem 4.5)][kang2023efl]. -/
 theorem thm_4_5_of_pos :

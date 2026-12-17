@@ -20,7 +20,8 @@ import Mathlib.Tactic.Positivity
 This file proves Theorem 4.6′, the case $D \ge \sqrt n$ of Theorem 4.6 of D. Y. Kang, T. Kelly,
 D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of
 Math. 198 (2023), 537–618 (arXiv:2101.04698), which is Kahn's list edge colouring theorem
-(J. Kahn, *Asymptotically good list-colorings*, J. Combin. Theory Ser. A 73 (1996), 1–59). It
+(J. Kahn, *Asymptotically good list-colorings*, J. Combin. Theory Ser. A 73 (1996), 1–59
+(not read; unverified)). It
 is derived from the paper's Corollary 4.3 (sparsified pseudorandom matchings) and an
 exact-degree variant of its Lemma 4.4 (embedding into a regular uniform hypergraph).
 

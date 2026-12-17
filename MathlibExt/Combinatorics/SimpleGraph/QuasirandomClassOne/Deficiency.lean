@@ -16,12 +16,12 @@ public import Mathlib.Data.Fintype.Card
 
 Let $f : V \to \mathbb{N}$ have even sum $s$ with $2 f(v) \le s$ for every $v$. Hakimi's theorem
 (S. L. Hakimi, *On the degrees of the vertices of a directed graph*, J. Franklin Inst. 279
-(1965), 290–308) says that $f$ is the degree sequence of a loopless multigraph: there are $s/2$
-pairs $(a_i, b_i)$ of distinct vertices such that every $v$ lies in exactly $f(v)$ of them.
-A greedy colouring then splits the pairs into few classes of vertex-disjoint pairs, each of
-bounded size. The unions of the classes are vertex sets of even size, and every vertex $v$ lies
-in exactly $f(v)$ of them. This is the deficiency step of the proof of Theorem 1.6 of
-S. Glock, D. Kühn and D. Osthus, *Optimal path and cycle decompositions of dense quasirandom
+(1965), 290–308 (not read; unverified)) says that $f$ is the degree sequence of a loopless
+multigraph: there are $s/2$ pairs $(a_i, b_i)$ of distinct vertices such that every $v$ lies in
+exactly $f(v)$ of them. A greedy colouring then splits the pairs into few classes of vertex-disjoint
+pairs, each of bounded size. The unions of the classes are vertex sets of even size, and every
+vertex $v$ lies in exactly $f(v)$ of them. This is the deficiency step of the proof of Theorem 1.6
+of S. Glock, D. Kühn and D. Osthus, *Optimal path and cycle decompositions of dense quasirandom
 graphs*, J. Combin. Theory Ser. B 118 (2016), where $f$ is the deficiency
 $\Delta(G) - d_G(v)$ of a graph $G$.
 
@@ -62,7 +62,7 @@ there are $h \in \mathbb{N}$ with $2h = \sum_{u \in V} f(u)$ and pairs $(a_i, b_
 of elements of $V$ with $a_i \ne b_i$, such that every $v \in V$ lies in exactly $f(v)$ of the
 pairs: $f(v)$ is the number of $i < h$ with $a_i = v$ or $b_i = v$. In other words, $f$ is the
 degree sequence of a loopless multigraph on $V$ with $h$ edges (S. L. Hakimi, *On the degrees of
-the vertices of a directed graph*, J. Franklin Inst. 279 (1965)). -/
+the vertices of a directed graph*, J. Franklin Inst. 279 (1965) (not read; unverified)). -/
 theorem exists_pairs_of_even_sum [Fintype V] [Nonempty V] (f : V → ℕ)
     (heven : Even (∑ v, f v)) (hmax : ∀ v, 2 * f v ≤ ∑ v, f v) :
     ∃ (h : ℕ) (a b : ℕ → V), 2 * h = ∑ v, f v ∧ (∀ i < h, a i ≠ b i) ∧
