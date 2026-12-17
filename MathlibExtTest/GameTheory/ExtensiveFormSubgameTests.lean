@@ -264,13 +264,16 @@ private theorem terminal_isNash (v : Fin 2 → ℝ) (σ : ∀ i, PureStrategy Ac
     (ExtensiveFormGame.terminal v : Game).toStrategicGame.IsNash σ := by
   rw [StrategicGame.isNash_iff_update_le]
   intro i s
-  rw [toStrategicGame_payoff_of_payoffLaw (payoffLaw_terminal v _),
-    toStrategicGame_payoff_of_payoffLaw (payoffLaw_terminal v _)]
+  rw [toStrategicGame_payoff_of_payoffLaw
+      (show (terminal v : Game).payoffLaw _ = PMF.pure v from PMF.pure_map _ _),
+    toStrategicGame_payoff_of_payoffLaw
+      (show (terminal v : Game).payoffLaw _ = PMF.pure v from PMF.pure_map _ _)]
 
 private theorem incumbent_payoff (σ : ∀ i, PureStrategy Acts i) (i : Fin 2) :
     incumbentE.toStrategicGame.payoff i σ = (if σ 1 false then accPay else fightPay) i :=
   toStrategicGame_payoff_of_payoffLaw
-    ((payoffLaw_decision _ _ _ σ).trans (payoffLaw_terminal _ σ)) i
+    ((payoffLaw_decision _ _ _ σ).trans
+      (show (terminal _ : Game).payoffLaw σ = PMF.pure _ from PMF.pure_map _ _)) i
 
 private theorem entry_payoff (σ : ∀ i, PureStrategy Acts i) (i : Fin 2) :
     entryE.toStrategicGame.payoff i σ =
@@ -278,8 +281,8 @@ private theorem entry_payoff (σ : ∀ i, PureStrategy Acts i) (i : Fin 2) :
   refine toStrategicGame_payoff_of_payoffLaw ?_ i
   refine (payoffLaw_decision _ _ _ σ).trans ?_
   cases σ 0 false
-  · exact payoffLaw_terminal _ σ
-  · exact (payoffLaw_decision _ _ _ σ).trans (payoffLaw_terminal _ σ)
+  · exact PMF.pure_map _ _
+  · exact (payoffLaw_decision _ _ _ σ).trans (PMF.pure_map _ _)
 
 private def incumbentOcc : entryE.Occurrence := some ⟨true, none⟩
 

@@ -5,6 +5,7 @@
 - [Finite degree-one presentations of graded algebras](finite-degree-one-presentations-of-graded-algebr/README.md)
 - [Multigraded free modules and graded free resolutions](multigraded-free-modules-and-graded-free-resolut/README.md)
 - [Multigraded Betti numbers after residue-field base change](multigraded-betti-numbers-after-residue-field-ba/README.md)
+- [Betti splittings of monomial ideals](betti-splittings-of-monomial-ideals/README.md)
 - [Degree components of the base-changed multigraded resolution](degree-components-of-the-base-changed-multigrade/README.md)
 - [Invariance of multigraded Betti numbers across graded free resolutions](invariance-of-multigraded-betti-numbers-across-g/README.md)
 - [Multigraded Poincaré-series coefficient family](multigraded-poincar-series-coefficient-family/README.md)
