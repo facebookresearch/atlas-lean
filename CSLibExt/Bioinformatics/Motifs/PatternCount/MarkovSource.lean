@@ -351,11 +351,6 @@ theorem prod_map_range_eq_pow {β : Type*} [Monoid β] (f : ℕ → β) (a : β)
 
 /-! ### Variables with finitely many values -/
 
-omit [MeasurableSpace α] [MeasurableSingletonClass α] in
-theorem patternCount_le [DecidableEq α] (W : Finset (List α)) (x : List α) :
-    patternCount W x ≤ x.length :=
-  (Finset.card_filter_le _ _).trans (by simp)
-
 -- The generating polynomial `∑_{k ≤ B} P(Z = k) yᵏ` of a variable `Z`.
 noncomputable def distPoly (P : Measure Ω) (Z : Ω → ℕ) (B : ℕ) : ℝ[X] :=
   ∑ k ∈ Finset.range (B + 1), C (P.real {ω | Z ω = k}) * Polynomial.X ^ k
@@ -498,7 +493,7 @@ theorem prod_genPoly_eq_distPoly [Fintype α] [DecidableEq α] {P : Measure Ω}
   have hN : ∀ j, Measurable fun ω => patternCount W (textPrefix (X j) (ℓ j) ω) := fun j =>
     measurable_patternCount (hX j).measurable W (ℓ j)
   have hNB : ∀ j ω, patternCount W (textPrefix (X j) (ℓ j) ω) ≤ ℓ j := fun j ω =>
-    (patternCount_le W _).trans (by rw [length_textPrefix])
+    (Finset.card_filter_le _ _).trans (by simp [length_textPrefix])
   refine Polynomial.funext fun y => ?_
   rw [eval_prod, ← pgf_eq_eval_distPoly (Finset.measurable_sum _ fun j _ => hN j)
     (fun ω => (Finset.sum_le_sum fun j _ => hNB j ω).trans hB),
@@ -541,7 +536,8 @@ theorem coeff_truncate_prod_genPoly [Fintype α] [DecidableEq α] {P : Measure �
   have hN : ∀ j, Measurable fun ω => patternCount W (textPrefix (X j) (ℓ j) ω) := fun j =>
     measurable_patternCount (hX j).measurable W (ℓ j)
   have hB : ∀ ω, ∑ j, patternCount W (textPrefix (X j) (ℓ j) ω) ≤ ∑ j, ℓ j := fun ω =>
-    Finset.sum_le_sum fun j _ => (patternCount_le W _).trans (by rw [length_textPrefix])
+    Finset.sum_le_sum fun j _ =>
+      (Finset.card_filter_le _ _).trans (by simp [length_textPrefix])
   rw [prod_genPoly_eq_distPoly hrec hM hW hdℓ hX hind le_rfl]
   exact ⟨fun k hk => by rw [coeff_truncate_of_le hk, coeff_distPoly hB],
     coeff_truncate_distPoly_succ (Finset.measurable_sum _ fun j _ => hN j) hB n⟩
@@ -713,7 +709,9 @@ theorem automaton_embedding_generating_function [Fintype α] [DecidableEq α] {M
         ∏ j, pgf (fun ω => patternCount W (textPrefix (X j) (ℓ j) ω)) P y := fun y =>
       pgf_sum_of_iIndepFun (fun j => measurable_patternCount (hX j).measurable W (ℓ j))
         (iIndepFun_patternCount hind W)
-        (fun j ω => (patternCount_le W _).trans (by rw [length_textPrefix])) y
+        (fun j ω =>
+          ((Finset.card_filter_le _ _).trans (by simp [length_textPrefix]) :
+            patternCount W (textPrefix (X j) (ℓ j) ω) ≤ ℓ j)) y
     refine ⟨hprod, fun hW => ⟨fun y => ?_, fun n => ?_⟩,
       fun π₀ hπ => ⟨fun hW y => ?_, fun hmono n => ?_⟩⟩
     · rw [hprod y]

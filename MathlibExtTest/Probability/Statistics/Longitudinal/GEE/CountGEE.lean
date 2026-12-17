@@ -55,7 +55,7 @@ theorem countMean_zero (x : Unit → ℝ) (t : Unit) : countMean (0 : ℝ) x t =
 /-- The coefficient of the score on one occasion with `Q = 1` is `μ / v(μ) = 1 / (1 + α μ)`. -/
 theorem countGEECoeff_one {α : ℝ} (hα : 0 ≤ α) (β : ℝ) (x : Unit → ℝ) :
     countGEECoeff (1 : Matrix Unit Unit ℝ) α β x () () = 1 / (1 + α * countMean β x ()) := by
-  have hm := countMean_pos β x ()
+  have hm : 0 < countMean β x () := Real.exp_pos _
   have hv := nbVariance_pos hα hm
   have h1 : 0 < 1 + α * countMean β x () := by positivity
   simp only [countGEECoeff, nbInvSqrtVar, Matrix.one_apply_eq, one_mul]
