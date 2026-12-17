@@ -17,4 +17,5 @@ Restrict inclusion to the set of nonzero annihilating ideals and formulate stabi
 
 ## Sources
 
-- M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/pdf/0808.3187v2), arXiv:0808.3187v2 (23 February 2011), §1, p. 3, convention immediately before Theorem 1.1. Published in *Journal of Algebra and Its Applications* 10 (2011), 727–739.
+- M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/pdf/0808.3187v2), arXiv:0808.3187v2 (23 February 2011), §1, p. 3, convention immediately before Theorem 1.1.
+- Behboodi and Rakeei, *The Annihilating-Ideal Graph of Commutative Rings I*, *Journal of Algebra and Its Applications* 10 (2011), 727–739 (not read; unverified)

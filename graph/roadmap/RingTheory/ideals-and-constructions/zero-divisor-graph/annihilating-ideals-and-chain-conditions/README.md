@@ -24,8 +24,8 @@ An ideal can have a common annihilator even when it has many generators. Orderin
 - [The zero-divisor graph](../zero-divisor-graph.md)
 - [Vertices are the nonzero zero divisors](../exists-vertex-iff.md)
 - [Adjacency in the zero-divisor graph](../adj-iff.md)
-- [Connectivity of finite local zero-divisor graphs](https://github.com/facebookresearch/atlas-lean/blob/c87c882e452511ef8a0b8e9c36403454b731e848/graph/roadmap/RingTheory/ideals-and-constructions/zero-divisor-graph/connectivity-of-finite-local-zero-divisor-graphs/README.md), for cuts in the graph on elements of a finite local ring.
 
 ## Sources
 
-- M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/pdf/0808.3187v2), arXiv:0808.3187v2 (23 February 2011), p. 2 for the graph definition; §1, Theorems 1.1 and 1.4, Propositions 1.3, 1.7 and 1.8, and Lemma 1.10, pp. 3–7. Published in *Journal of Algebra and Its Applications* 10 (2011), 727–739.
+- M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/pdf/0808.3187v2), arXiv:0808.3187v2 (23 February 2011), p. 2 for the graph definition; §1, Theorems 1.1 and 1.4, Propositions 1.3, 1.7 and 1.8, and Lemma 1.10, pp. 3–7.
+- Behboodi and Rakeei, *The Annihilating-Ideal Graph of Commutative Rings I*, *Journal of Algebra and Its Applications* 10 (2011), 727–739 (not read; unverified)
