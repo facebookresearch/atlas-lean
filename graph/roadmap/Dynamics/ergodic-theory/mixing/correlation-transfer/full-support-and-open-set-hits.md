@@ -4,23 +4,28 @@ A full-support Borel probability $\mu$ on a topological space $X$ gives positive
 
 ## Expansion
 
-1. **One conull set of visiting points.** If $T$ is ergodic and $X$ has a countable base $\mathcal B$ of nonempty opens, there is a set of full measure on which, simultaneously for every $B\in\mathcal B$, the proportion of $0\le j<N$ with $T^jx\in B$ tends to $\mu(B)>0$. Apply the pointwise ergodic theorem to each indicator and take the countable intersection. No simultaneous frequency equality for every Borel set is needed.
-2. **Dense positive tails and transitivity.** Each such $x$ visits every basis open infinitely often. Hence every tail $\{T^jx:j\ge m\}$ is dense, in particular the positive orbit is dense for almost every starting point. For nonempty opens $U,V$, choose such a point in $U$, using $\mu(U)>0$; its arbitrarily late visits to $V$ give arbitrarily large times in $H(U,V)$ and in particular topological transitivity. This needs neither compactness nor uniqueness of the invariant law; it is not an assertion about every orbit.
-3. **Density-one hits under weak mixing.** For a fixed pair of nonempty opens put $b=\mu(U)\mu(V)>0$ and $d_n=\mu(U\cap (T^n)^{-1}V)-b$. If $T$ is weakly mixing (absolute deviations have Cesàro mean zero for every measurable pair), every missed time contributes $b$ to $|d_n|$. The fraction of missed times among $1,\ldots,N$ is therefore at most $\sum_{n=1}^N|d_n|/(Nb)$, tending to zero. Thus $H(U,V)$ has natural density one. This bound is for the given open pair; density one permits infinitely many exceptions.
-4. **Eventual hits under strong mixing.** If $T$ is mixing, the intersection mass tends to $b$, so it is greater than $b/2$ at every sufficiently large integer time. In particular $T^n(U)\cap V\ne\varnothing$ at all such times: $T$ is topologically mixing. The threshold depends on $U,V$. This last argument and the density-one argument test opens directly and need no countability hypothesis. Neither is just the assertion that there exists a hitting time.
+1. **Simultaneous visit frequencies.** Infinite visits alone do not determine the frequency. For a countable base $\mathcal B$ of nonempty opens, apply the pointwise ergodic theorem to the indicator of each $B\in\mathcal B$ and intersect the resulting sets of full measure. On that one set, for every $B\in\mathcal B$, the fraction of integers $0\le j<N$ with $T^j(x)\in B$ tends to $\mu(B)>0$. No simultaneous assertion over all Borel sets is required.
+2. **Unbounded hits from dense tails.** For nonempty opens $U,V$, the full-measure set of points with dense tails meets $U$ because $\mu(U)>0$. Choose a point in the intersection. Each of its tails meets $V$, so $H(U,V)$ contains arbitrarily large positive integers; in particular, $T$ is topologically transitive in the forward open-set sense. This uses neither compactness nor uniqueness of the invariant probability and does not assert that every orbit is dense.
+3. **Density-one hits under weak mixing.** Fix nonempty opens $U,V$ and set $b=\mu(U)\mu(V)>0$ and $d_n=\mu(U\cap(T^n)^{-1}V)-b$ for positive integers $n$. At every missed time $|d_n|=b$. Thus for each positive integer $N$ the missed fraction is at most $(Nb)^{-1}\sum_{n=1}^N|d_n|$. Under the absolute Cesàro weak-mixing condition this bound tends to zero, giving natural density one for this pair. This needs no countable base and does not rule out infinitely many missed times.
+4. **Eventual hits under strong mixing.** For each nonempty open pair $U,V$, strong mixing gives $\mu(U\cap(T^n)^{-1}V)\to\mu(U)\mu(V)=b>0$. The mass exceeds $b/2$ at all sufficiently large integer times, so $T^n(U)\cap V\ne\varnothing$ at every such time. This gives topological mixing, not just a single hit. The threshold can depend on the pair, and no countable base is required.
 
 ## Depends on
+
 
 - [Natural density](../../../../NumberTheory/additive-number-theory/natural-and-logarithmic-density/has-density.md) of hitting times is relative to all natural numbers. Counting from $1$ through $N$ rather than $0$ through $N-1$ changes the fraction by at most $1/N$.
 - [The Borel sigma-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md) makes open-set indicators measurable.
 - [Topological bases](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/basis-topology-open-iff-union-of-basis-elements.md) specify the family in the simultaneous visit theorem.
 - [Strong mixing](../is-mixing.md) gives the pointwise two-event limit.
 - [Weak mixing for automorphisms](../../genericity-of-weak-mixing/is-weakly-mixing.md) uses the absolute-mean convention; the event estimate here also works for a noninvertible map satisfying that condition.
+- [Full support of a Borel probability](full-support-borel-probability.md)
 
 ## Proof depends on
 
+
 - [Birkhoff's pointwise theorem for an ergodic probability](../../birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md) applied to an indicator.
 - [Density tested on nonempty basis elements](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/dense-iff-meets-nonempty-basis-elements.md) applies to each orbit tail.
+- [Almost-sure infinite visits to every basis open](infinite-visits-to-basis-opens.md)
+- [Almost-sure density of every forward orbit tail](dense-forward-orbit-tails.md)
 
 ## Sources
 

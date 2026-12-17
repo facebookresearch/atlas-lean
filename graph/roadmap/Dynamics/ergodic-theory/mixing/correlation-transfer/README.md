@@ -5,3 +5,6 @@ A measured factor reads observations of one system as observations of another. A
 - [Rates on separated observables](rates-on-separated-observables.md)
 - [Separated times and Bernoulli blocks](separated-times-and-bernoulli-blocks.md)
 - [Full support, dense orbits and open-set hitting times](full-support-and-open-set-hits.md)
+- [Full support of a Borel probability](full-support-borel-probability.md)
+- [Almost-sure infinite visits to every basis open](infinite-visits-to-basis-opens.md)
+- [Almost-sure density of every forward orbit tail](dense-forward-orbit-tails.md)
