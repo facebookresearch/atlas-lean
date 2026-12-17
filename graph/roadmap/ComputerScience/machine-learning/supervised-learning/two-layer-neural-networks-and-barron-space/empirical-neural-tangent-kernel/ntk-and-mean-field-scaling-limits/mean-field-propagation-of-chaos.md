@@ -29,6 +29,8 @@ where $\operatorname{err}_{m,d}(z) = \sqrt{1/m \vee \varepsilon}\, \bigl(\sqrt{d
 
 ## Expansion
 
+2. **Propagation of chaos for continuous gradient flow.** Bound $\max_j \|\theta_j(t) - \bar{\theta}_j(t)\|_2$ via Grönwall's inequality and concentration of empirical averages of $U(\theta, \bar{\theta}_j(t))$ around $\int U(\theta, \theta')\, d\mu_t(\theta')$.
+
 - Prove that the mean-field PDE $\partial_t\mu_t=2\xi(t)\nabla_\theta\cdot\big(\mu_t\nabla_\theta\Psi(\theta;\mu_t)\big)$, in the weak sense, has a unique solution $(\mu_t)_{t\ge0}$ from $\mu_0$, and that the nonlinear dynamics $\bar\theta_j(t)=\theta_j^{(0)}-2\int_0^t\xi(s)\nabla_\theta\Psi(\bar\theta_j(s);\mu_s)\,ds$, with $\mu_s$ the law of $\bar\theta_j(s)$ and $\Psi(\theta;\mu)=V(\theta)+\int U(\theta,\theta')\,\mu(d\theta')$, has a unique solution whose laws $(\mu_t)_{t\ge0}$ solve that PDE (used without proof in Mei, Montanari and Nguyen, 2018, arXiv:1804.06561v2, §7, Remark 7.1 and equations (7.4)–(7.5), p. 23, citing A.-S. Sznitman, “Topics in propagation of chaos”, 1991, Theorem 1.1).
 - Prove that $t\mapsto\bar\theta_j(t)$ is $K_1K_3$-Lipschitz and $t\mapsto\mu_t$ is $K_1K_3$-Lipschitz in the Wasserstein distance $W_2$ (Mei, Montanari and Nguyen, 2018, arXiv:1804.06561v2, §7, Lemma 7.1, p. 23).
 - Prove that the trajectories $\bar\theta_1,\dots,\bar\theta_m$ started from the independent initial neurons are independent and identically distributed, and that almost surely $\frac1m\sum_{j=1}^m\delta_{\bar\theta_j(t)}$ converges weakly to $\mu_t$ as $m\to\infty$ (stated without proof in Mei, Montanari and Nguyen, 2018, arXiv:1804.06561v2, §7, equation (7.7), p. 23).
