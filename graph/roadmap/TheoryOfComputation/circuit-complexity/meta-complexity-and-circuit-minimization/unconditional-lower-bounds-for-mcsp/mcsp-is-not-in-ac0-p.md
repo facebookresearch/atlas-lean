@@ -12,13 +12,13 @@ The *coin problem* with bias $\varepsilon$ asks to distinguish $N$ independent b
 
 ## Expansion
 
-Take $t=\lceil 2^{0.49n}\rceil$ and biases $p_i=0.01+0.49\,i/t$ for $0\le i\le t$, with product distributions $\mu_i$ and expected circuit sizes $s_i$. Lupanov's estimates give $s_t\ge0.9\cdot2^n/n$ and $s_0\le0.1\cdot2^n/n$, so some consecutive pair has $s_{i+1}-s_i\ge\Omega(2^{0.51n}/n)$, far above the concentration window $\sqrt{N}\,n^2$. With threshold $s^*=(s_i+s_{i+1})/2$, $\mathrm{MCSP}(\cdot,s^*)$ separates $\mu_i$ from $\mu_{i+1}$ with constant advantage. Randomly zeroing coordinates turns this into a coin-problem solver of the same size and depth with $\varepsilon=\Theta(N^{-0.49})$, and the coin-problem lower bound finishes the proof.
+The [Bernoulli hybrid](mcsp-bernoulli-hybrid.md) fixes $t=\lceil N^{0.49}\rceil$ and interpolates between $p_0=0.01$ and $p_t=1/2$. The endpoint estimates give $s_t-s_0\ge 0.8N/n$. The [adjacent-gap lemma](mcsp-hybrid-adjacent-mean-gap.md) then gives a gap of order at least $N^{0.51}/n$, which exceeds $2\sqrt{N}\,n^2$ for sufficiently large $n$. At the integer threshold $k=\lfloor(s_i+s_{i+1})/2\rfloor$, the [threshold separation lemma](mcsp-hybrid-threshold-separation.md) uses concentration to give constant distinguishing advantage. Fix the threshold input to $k$ to obtain a circuit computing $F$ and apply the [coin-bias translation lemma](coin-bias-translation-by-restriction.md) with $a=p_{i+1}$, $b=1/2$, and $\eta=1-p_i/p_{i+1}$. Since $a(1-\eta)=p_i$ and $a\le p_t=b$, the lemma applies with $\Delta_a(F)=\Pr_{X\sim\mu_i}[F(X)=1]-\Pr_{X\sim\mu_{i+1}}[F(X)=1]\ge 1-2^{1-n}$. The resulting circuit distinguishes bias $1/2-\varepsilon$ from $1/2$, where $\varepsilon=\eta/2=\Theta(N^{-0.49})$. Fixing inputs costs no additional gates or depth. The depth-sensitive coin-problem bound then gives the claimed size lower bound for $d\ge 2$.
 
+Remaining proof prerequisites:
 
-Known unstated proof prerequisites needed before this node is ready for formalization:
-
-- Coin-problem lower bound for AC0[p] (Golovnev et al. Theorem 2.6)
-- Explicit Shannon–Lupanov circuit-size bounds $s_t \ge 0.9\cdot 2^n/n$ and $s_0 \le 0.1\cdot 2^n/n$ (Golovnev et al. Theorems 2.1 and 2.2)
+- The uniform endpoint estimate $s_t\ge 0.9N/n$ for large $n$, from the typical circuit-size lower bound quoted as Theorem 2.1. The worst-case upper bound in the same theorem also ensures that $k\le N$ for large $n$.
+- The biased endpoint estimate $s_0\le 0.1N/n$ for large $n$. Apply the weight concentration argument under $\mu_0$, not $\mu_t$: the weight is typically between a positive constant fraction of $N$ and $0.011N$. The upper bound quoted as Theorem 2.2 applies on this range, and the worst-case bound from Theorem 2.1 controls the contribution from the exceptional weights.
+- The depth-$d$ $\mathrm{AC}^0[p]$ lower bound for distinguishing the fair coin from bias $1/2-\varepsilon$ with constant advantage, quoted as Theorem 2.6. Its proof is not given in this article.
 
 ## Depends on
 
@@ -27,8 +27,13 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
+
 - [Concentration of circuit complexity under product distributions](concentration-of-circuit-complexity.md)
 - [Shannon: most Boolean functions need exponential circuits](../../shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
+- [Bernoulli truth-table hybrid for MCSP](mcsp-bernoulli-hybrid.md)
+- [An adjacent mean gap in the MCSP hybrid](mcsp-hybrid-adjacent-mean-gap.md)
+- [An MCSP threshold separates adjacent hybrid distributions](mcsp-hybrid-threshold-separation.md)
+- [Translating coin biases by fixing inputs to zero](coin-bias-translation-by-restriction.md)
 
 ## Sources
 
