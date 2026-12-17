@@ -24,3 +24,5 @@ Undecidable coverability, reachability and boundedness problems for Petri nets w
 - [Reachability for Petri nets with two inhibitor arcs is undecidable](reachability-with-two-inhibitor-arcs.md)
 - [Reachability for Petri nets with two reset, transfer or doubling arcs is undecidable](reachability-with-two-reset-or-transfer-arcs.md)
 - [Universal zenoness and semantic boundedness of dense-timed Petri nets are undecidable](universal-zenoness-and-semantic-boundedness-of-dense-timed-petri-nets.md)
+- [A four-case reduction for homogeneous 3-graphs](three-graph-four-case-reduction.md)
+- [Arbitrarily long induced paths yield an infinite path in a fixed color union](infinite-induced-path-in-color-union.md)
