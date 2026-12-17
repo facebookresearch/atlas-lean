@@ -20,16 +20,16 @@ $$
 
 ## Proof depends on
 
+
 - [Ribbon graphs, line fields, and graded marked surfaces](ribbon-graphs-and-graded-marked-surfaces.md)
 - [The wrapped Fukaya $A_\infty$-category $\mathcal W(\widehat W)$](../exact-and-wrapped-fukaya-categories/wrapped-fukaya-category-of-a-liouville-manifold.md)
+- [Gluing disjoint vertex pairs in graded chains](graded-chain-vertex-gluing.md)
 
 ## Expansion
 
-An expansion of the ribbon-graph cosheaf equivalence breaks into:
-
-- **Local model of the $m$-stopped disk:** proving $D^\pi \mathcal W(D^2, m) \simeq \operatorname{Perf}(\mathbb K A_{m-1})$ via boundary arcs and verifying rotational symmetry (monodromy shift by $[2 - m]$);
-- **Cosheaf descent under edge contraction / Whitehead moves:** showing that contracting an internal edge of a ribbon graph preserves the homotopy colimit of $\mathcal E_\Gamma$ (Haiden–Katzarkov–Kontsevich §3.5);
-- **Comparison with the analytic wrapped Fukaya category:** matching the combinatorial arc $A_\infty$-category with the Floer-theoretic partially wrapped Fukaya category via Liouville sectorial descent (Ganatra–Pardon–Shende 2020) or direct immersed-polygon counts.
+- **Local stopped-disk model:** Use boundary arcs to identify the split-closed partially wrapped category of a disk with $m$ stops with $\operatorname{Perf}(\mathbb K A_{m-1})$, and verify that the graded cyclic rotation has monodromy shift $[2-m]$. The graded chains with zero length-two products used in the descent calculation do not by themselves give this identification or the shift.
+- **Edge contractions and Whitehead moves:** The graded-chain homotopy coequalizer handles the algebraic step in Haiden–Katzarkov–Kontsevich §3.6. Justify the reduction from the geometric incidence diagram to that algebraic diagram for a full formal arc system. Compare the diagrams before and after contracting the edge dual to the single internal arc of a disk, compatibly with the remaining incidences, and deduce invariance under admissible internal-edge contractions and Whitehead moves. For components with no boundary arc, account for localization at an inserted boundary arc as in §§3.5–3.6.
+- **Analytic comparison:** Match the combinatorial arc $A_\infty$-category with the Floer-theoretic partially wrapped Fukaya category, using Liouville sectorial descent or direct counts of immersed polygons.
 
 ## Sources
 

@@ -21,3 +21,6 @@ Builds on [Exact and wrapped Fukaya categories](../exact-and-wrapped-fukaya-cate
 - [Lekili–Polishchuk wrapped HMS for punctured surfaces and nodal stacky curves](lekili-polishchuk-hms-for-punctured-surfaces-and-nodal-curves.md)
 - [Bocklandt's noncommutative mirror symmetry for punctured surfaces via dimers](bocklandt-noncommutative-hms-for-punctured-surfaces-via-dimers.md)
 - [Sheridan's homological mirror symmetry for Calabi–Yau hypersurfaces](sheridan-hms-for-calabi-yau-hypersurfaces-via-pair-of-pants.md)
+- [The graded chain category with zero length-two products](radical-square-zero-graded-chain.md)
+- [An explicit dg resolution of the graded chain category](graded-chain-dg-resolution.md)
+- [Gluing disjoint vertex pairs in graded chains](graded-chain-vertex-gluing.md)
