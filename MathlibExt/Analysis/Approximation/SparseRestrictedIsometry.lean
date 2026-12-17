@@ -250,7 +250,7 @@ theorem exists_subset_card_eq_min_abs_le (h : ι → ℝ) (R : Finset ι) (s : �
   linarith
 
 /-- The `ℓ₂` norm of `h_W` is at most `M / √s` when `#W ≤ s` and `s |h j| ≤ s t ≤ M` on `W`. -/
-theorem sqrt_sum_restr_sq_le {h : ι → ℝ} {W : Finset ι} {s : ℕ} (hs : 1 ≤ s)
+private lemma sqrt_sum_restr_sq_le {h : ι → ℝ} {W : Finset ι} {s : ℕ} (hs : 1 ≤ s)
     (hW : #W ≤ s) {t M : ℝ} (ht : 0 ≤ t) (hbound : ∀ j ∈ W, |h j| ≤ t) (hM : s * t ≤ M) :
     √(∑ j, restr h W j ^ 2) ≤ M / √s := by
   have hs0 : (0 : ℝ) < s := by exact_mod_cast hs
@@ -267,10 +267,12 @@ theorem sqrt_sum_restr_sq_le {h : ι → ℝ} {W : Finset ι} {s : ℕ} (hs : 1 
       rw [le_div_iff₀ hsq, mul_comm, ← mul_assoc, Real.mul_self_sqrt hs0.le]
       exact hM
 
-/-- The blockwise estimate of Candès (2008), (10) with Lemma 2.1: for `u` supported on `U` with
-`#U ≤ s` and `W` disjoint from `U`, if `|h| ≤ t` on `W` and `s t ≤ M`, then
-`|⟪Φ u, Φ h_W⟫| ≤ δ ‖u‖₂ (M + ‖h_W‖₁) / √s`. Proved by peeling off the `s` largest entries of
-`h` on `W` (Candès's blocks `T₂, T₃, …`). -/
+/-- The blockwise estimate of Candès (2008), (10) with Lemma 2.1. Let `Φ` have the restricted
+isometry property of order `2s` with constant `δ ≥ 0` (`HasRIP Φ (s + s) δ`), where `1 ≤ s`. For
+`u` supported on `U` with `#U ≤ s`, a set `W` disjoint from `U`, and `0 ≤ t` with `|h| ≤ t` on `W`
+and `s t ≤ M`, we have `|⟪Φ u, Φ h_W⟫| ≤ δ ‖u‖₂ (M + ‖h_W‖₁) / √s`. The bound is stated for every
+`W` with `#W ≤ n`, by induction on `n`; the proof peels off the `s` largest entries of `h` on `W`
+(Candès's blocks `T₂, T₃, …`). -/
 theorem abs_dotProduct_restr_le {Φ : Matrix (Fin m) ι ℝ} {s : ℕ} {δ : ℝ} (hs : 1 ≤ s)
     (hΦ : HasRIP Φ (s + s) δ) (hδ : 0 ≤ δ) (h u : ι → ℝ) {U : Finset ι} (hU : #U ≤ s)
     (hu : ∀ j ∉ U, u j = 0) :
