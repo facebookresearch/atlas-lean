@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.Real.Sqrt
 public import MathlibExt.Dynamics.NExpansionGaps
+import all MathlibExt.Dynamics.NExpansionGaps
 import Mathlib.Data.List.Rotate
 import Mathlib.Tactic.IntervalCases
 
