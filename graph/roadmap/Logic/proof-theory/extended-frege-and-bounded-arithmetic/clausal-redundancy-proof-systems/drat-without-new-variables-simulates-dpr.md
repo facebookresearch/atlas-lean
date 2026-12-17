@@ -17,6 +17,12 @@ Heule and Biere showed that a PR inference can be replaced by a polynomial-size 
 ## Proof depends on
 
 - [Blocked, RAT, propagation-redundant and substitution-redundant clauses](propagation-and-substitution-redundancy.md)
+- [A PR inference as a DRAT derivation with one new variable](pr-inference-as-drat-derivation-with-one-new-variable.md)
+- [Eliminating a variable from a clause set by resolution](eliminating-a-variable-from-a-clause-set.md)
+- [DRAT recovers a clause set from its elimination of a variable](drat-recovers-a-clause-set-from-its-variable-elimination.md)
+- [PR₀ clauses and the PR₀ rule](pr0-clauses.md)
+- [PR inferences reduce to PR₀ inferences](pr-inferences-reduce-to-pr0-inferences.md)
+- [PR₀ survives eliminating a variable outside the witness](pr0-survives-eliminating-a-variable-outside-the-witness.md)
 
 ## Sources
 
