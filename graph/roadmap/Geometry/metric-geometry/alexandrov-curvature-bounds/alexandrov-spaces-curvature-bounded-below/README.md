@@ -26,6 +26,10 @@ Complete locally compact length spaces of Alexandrov curvature bounded below, To
 - [Curvature of the space of directions](curvature-of-the-space-of-directions.md)
 - [Dimensions of the space of directions and tangent cone](dimensions-of-directions-and-tangent-cone.md)
 - [Bishop–Gromov monotonicity and Perelman stability for Alexandrov spaces](alexandrov-bishop-gromov-and-stability.md)
+- [Admissible scalar functions on Alexandrov spaces](admissible-distance-function.md)
+- [Differential pairing for admissible scalar functions](admissible-differential-pairing.md)
+- [Upper semicontinuity of the admissible differential pairing](admissible-angle-pairing-upper-limit.md)
+- [Regular points of admissible maps](regular-admissible-distance-map.md)
 
 ## Dimension one
 
