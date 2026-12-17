@@ -19,11 +19,7 @@ Pointers to the OpenAI formalization: [Claimed statement: the boundedness and su
 ## Proof depends on
 
 - [Complex Specht modules and their character degrees](specht-polytabloid-character-degrees.md)
-- [Inverse-power sum of symmetric-group character degrees](symmetric-group-inverse-character-degrees.md)
-
-## Expansion
-
-The source's proof of Lemma 5.1 (p. 9) gives this: record the passage from the $s=1$ asymptotic to boundedness for all positive sizes, including the finitely many initial sizes. Derived here, not stated by the cited sources: record the supremum comparison.
+- [Bounded reciprocal character-degree sums of symmetric groups](bounded-reciprocal-character-degree-sums.md)
 
 ## Sources
 

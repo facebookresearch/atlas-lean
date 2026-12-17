@@ -30,7 +30,7 @@ The source is an unrefereed preprint.
 
 - [Squared operator-norm bound from complementary coset caps](../operator-norm-bound-from-complementary-coset-caps.md)
 - [Complex Specht modules and their character degrees](specht-polytabloid-character-degrees.md)
-- [Uniform bound on reciprocal Specht degree sums](uniform-reciprocal-specht-degree-bound.md)
+- [Uniform bound on reciprocal Specht degree sums](uniform-bound-on-reciprocal-specht-degree-sums.md)
 
 ## Expansion
 
