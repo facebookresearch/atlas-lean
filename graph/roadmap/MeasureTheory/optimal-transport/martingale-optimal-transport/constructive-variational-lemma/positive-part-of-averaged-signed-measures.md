@@ -19,13 +19,13 @@ None.
 
 ## Expansion
 
-- Define the finite nonnegative Borel measure $\nu^+(E) = \int_\Omega \sigma_\omega^+(E)\, d\rho(\omega)$ on $\mathbb R^2$ (used without definition in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
-- Define the finite nonnegative Borel measure $\nu^-(E) = \int_\Omega \sigma_\omega^-(E)\, d\rho(\omega)$ on $\mathbb R^2$ (used without definition in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
+- Define the finite nonnegative Borel measure $\nu^+(E) = \int_\Omega \sigma_\omega^+(E)\, d\rho(\omega)$ on $\mathbb R^2$ (used without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
+- Define the finite nonnegative Borel measure $\nu^-(E) = \int_\Omega \sigma_\omega^-(E)\, d\rho(\omega)$ on $\mathbb R^2$ (used without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
 - Prove that $\tilde\sigma = \nu^+ - \nu^-$ as finite signed Borel measures on $\mathbb R^2$ (used without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
 - Prove that whenever a finite signed Borel measure $\tilde\sigma$ equals $\nu^+ - \nu^-$ for finite nonnegative Borel measures $\nu^+$ and $\nu^-$, its Jordan positive part satisfies $\tilde\sigma^+ \le \nu^+$ (used without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
 - Prove that both marginals of $\tilde\sigma$ vanish whenever both marginals of every $\sigma_\omega$ vanish (Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
 - Prove that the second marginal of $|\tilde\sigma|$ has finite first moment under $\int_\Omega \int_{\mathbb R^2} |y|\, d|\sigma_\omega|(x, y)\, d\rho(\omega) < \infty$ (Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
-- Prove that a disintegration of $\tilde\sigma$ with respect to the first marginal of $|\tilde\sigma|$ has equal positive and negative conditional means almost everywhere whenever every $\sigma_\omega$ has this property (Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
+- Prove that a disintegration of $\tilde\sigma$ with respect to the first marginal of $|\tilde\sigma|$ has equal positive and negative conditional means almost everywhere whenever every $\sigma_\omega$ has this property (stated without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
 
 ## Sources
 
