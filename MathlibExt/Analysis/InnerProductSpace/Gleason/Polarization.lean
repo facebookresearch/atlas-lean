@@ -45,9 +45,9 @@ against a rank-one projector into the quadratic form.
 
 ## Source
 
-Jordan, von Neumann 1935, *Ann. of Math.* **36**, 719 (the parallelogram characterisation);
-Busch 2003, *Phys. Rev. Lett.* **91**, 120403, arXiv:quant-ph/9909073 (where the
-bounded-additive substitute for continuity is used).
+Jordan, von Neumann 1935, *Ann. of Math.* **36**, 719 (not read; unverified), for the parallelogram
+characterisation; Busch 2003, *Phys. Rev. Lett.* **91**, 120403, arXiv:quant-ph/9909073
+(not read; unverified), where the bounded-additive substitute for continuity is used.
 -/
 
 @[expose] public section

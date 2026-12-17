@@ -16,7 +16,7 @@ public import MathlibExt.Analysis.InnerProductSpace.Gleason.Extremal
 # Gleason's theorem, finite-dimensional: the core lemma — every nonnegative frame function on
 `S²` is a quadratic form
 
-Cooke–Keane–Moran §7, the general case, and with it **Gleason's core lemma**
+Cooke–Keane–Moran §7 (not read; unverified), the general case, and with it **Gleason's core lemma**
 `frameFunction_regular_sphere`.
 
 The argument. Let `f` be a frame function on `S² ⊂ ℝ³`, nonnegative (hence bounded by its
@@ -50,8 +50,8 @@ With `Gleason/Reduction.lean` this proves the finite-dimensional Gleason theorem
 
 ## Source
 
-Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117–128, §7 (the
-choice of `p, r, q`, the target form, the identities (*) and the Claim); the endgame is
+Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117–128, §7, the choice of
+`p, r, q`, the target form, the identities (*) and the Claim (not read; unverified); the endgame is
 different from the paper's.
 -/
 
@@ -524,7 +524,8 @@ $3 \times 3$ matrix $A$ with $f(x) = x^{\mathsf T} A x$ for every unit vector $x
 
 Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
 (1957), 885-893, Theorem 2.8; the proof follows Cooke, Keane, Moran, *An elementary proof of
-Gleason's theorem*, Math. Proc. Cambridge Philos. Soc. 98 (1985), 117-128, §7. -/
+Gleason's theorem*, Math. Proc. Cambridge Philos. Soc. 98 (1985), 117-128, §7
+(not read; unverified). -/
 theorem frameFunction_regular_sphere (f : EuclideanSpace ℝ (Fin 3) → ℝ) {W : ℝ}
     (hf : IsFrameFunction ℝ f W) (h0 : ∀ x, ‖x‖ = 1 → 0 ≤ f x) :
     ∃ A : Matrix (Fin 3) (Fin 3) ℝ, A.IsSymm ∧ ∀ x, ‖x‖ = 1 → f x = ⇑x ⬝ᵥ (A *ᵥ ⇑x) := by

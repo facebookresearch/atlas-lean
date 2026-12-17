@@ -215,7 +215,7 @@ $F(z) = \operatorname{Re} \langle T z, z \rangle$ for every $z \in M$.
 
 Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
 (1957), 885-893, §1 (p. 886, the restriction of a frame function to a closed subspace) and Theorem
-3.5. -/
+3.5; the positivity of $T$ is derived here. -/
 theorem exists_isPositive_subspace (M : Submodule ℂ H) [FiniteDimensional ℂ M]
     (hM : 3 ≤ finrank ℂ M) :
     ∃ T : M →L[ℂ] M, T.IsPositive ∧ ∀ z : M, f.quad z = (⟪T z, z⟫_ℂ).re := by

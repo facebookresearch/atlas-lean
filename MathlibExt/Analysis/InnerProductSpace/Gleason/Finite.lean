@@ -71,7 +71,8 @@ every $x \in H$), satisfies $\operatorname{Re} \operatorname{tr}(\rho) = 1$, and
 $\mu(P) = \operatorname{Re} \operatorname{tr}(\rho P)$ for every orthogonal projection $P$ on $H$.
 
 Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
-(1957), 885-893, Theorems 3.5 and 4.1, in the finite-dimensional complex case. -/
+(1957), 885-893, Theorems 3.5 and 4.1, in the finite-dimensional complex case; the uniqueness is
+derived here. -/
 theorem existsUnique_density_of_orthonormalBasis
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
       [CompleteSpace H] [FiniteDimensional ℂ H] {N : ℕ} (hN : 3 ≤ N)

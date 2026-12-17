@@ -18,7 +18,8 @@ public import Mathlib.Algebra.Order.Ring.Pow
 /-!
 # Gleason's theorem, finite-dimensional: latitudes, descents and Piron's geometric lemma
 
-Cooke–Keane–Moran §4 (the vocabulary) and the **geometric lemma** of §5, due to Piron.
+Cooke–Keane–Moran §4 (the vocabulary) and the **geometric lemma** of §5, due to Piron
+(not read; unverified).
 
 Fix a unit vector `p`, the *north pole*. For `s ∈ northern p` with `s ≠ p`:
 
@@ -51,8 +52,9 @@ so for large `n` it stops short of `ζ` on its ray; two more steps along that ra
 
 ## Source
 
-Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117–128, §4 and the
-Geometric Lemma of §5 (with Figs. 1–3); Piron, *Foundations of Quantum Physics* (1976).
+Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117–128, §4 and the Geometric
+Lemma of §5, with Figs. 1–3 (not read; unverified); Piron, *Foundations of Quantum Physics* (1976)
+(not read; unverified).
 -/
 
 @[expose] public section
@@ -498,7 +500,7 @@ $\langle c_{i+1}, p - \langle p, c_i \rangle c_i \rangle = 0$ for every $i < n$:
 the descent through the previous one.
 
 Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
-Philos. Soc. 98 (1985), 117-128, §5 (Geometric Lemma). -/
+Philos. Soc. 98 (1985), 117-128, §5, Geometric Lemma (not read; unverified). -/
 theorem exists_descent_chain {p s t : EuclideanSpace ℝ (Fin 3)} (hp : ‖p‖ = 1)
     (hs : s ∈ northern p) (hsp : s ≠ p) (ht : t ∈ northern p) (htp : t ≠ p)
     (hl : latitude p t < latitude p s) :

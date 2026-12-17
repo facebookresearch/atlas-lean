@@ -17,8 +17,8 @@ public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 /-!
 # Gleason's theorem, finite-dimensional: frame functions on the sphere `S² ⊂ ℝ³`
 
-Cooke–Keane–Moran §2: the elementary properties of frame functions on the unit sphere of `ℝ³`
-that every later step of the proof of the core lemma uses.
+Cooke–Keane–Moran §2 (not read; unverified): the elementary properties of frame functions on the
+unit sphere of `ℝ³` that every later step of the proof of the core lemma uses.
 
 A *frame* is an orthonormal triple `(p, q, r)`; a *frame function* has `f p + f q + f r = W` on
 every frame (`IsFrameFunction ℝ f W`, `Gleason/ProjectionPackage.lean`). This file:
@@ -45,8 +45,8 @@ every frame (`IsFrameFunction ℝ f W`, `Gleason/ProjectionPackage.lean`). This 
 
 ## Source
 
-Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117–128, §2 (P1–P4 and
-the examples); Gleason 1957, §1.
+Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117–128, §2, P1–P4 and
+the examples (not read; unverified); Gleason 1957, §1.
 -/
 
 @[expose] public section
@@ -220,7 +220,7 @@ such that $s, t, s', t'$ are orthogonal to $w$, $s$ is orthogonal to $t$ and $s'
 $t'$. Then $f(s) + f(t) = f(s') + f(t')$.
 
 Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
-Philos. Soc. 98 (1985), 117-128, §2 (property P3). -/
+Philos. Soc. 98 (1985), 117-128, §2, property P3 (not read; unverified). -/
 theorem four_point (hf : IsFrameFunction ℝ f W) {w s t s' t' : EuclideanSpace ℝ (Fin 3)}
     (hw : ‖w‖ = 1) (hs : ‖s‖ = 1) (ht : ‖t‖ = 1) (hs' : ‖s'‖ = 1) (ht' : ‖t'‖ = 1)
     (hsw : ⟪s, w⟫_ℝ = 0) (htw : ⟪t, w⟫_ℝ = 0) (hs'w : ⟪s', w⟫_ℝ = 0) (ht'w : ⟪t', w⟫_ℝ = 0)
@@ -239,7 +239,7 @@ unit vector with $f(s) > M - \xi$, then some unit vector $t$ orthogonal to $s$ h
 For instance, $M$ and $m$ can be the supremum and the infimum of $f$ on the unit sphere.
 
 Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
-Philos. Soc. 98 (1985), 117-128, §2 (property P4). -/
+Philos. Soc. 98 (1985), 117-128, §2, property P4 (not read; unverified). -/
 theorem exists_orthogonal_lt (hf : IsFrameFunction ℝ f W) {M m : ℝ}
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ M)
     (hm : ∀ δ : ℝ, 0 < δ → ∃ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 ∧ f u < m + δ)
@@ -385,7 +385,7 @@ $\operatorname{tr} A$: $f(b_1) + f(b_2) + f(b_3) = \operatorname{tr} A$ for ever
 $(b_1, b_2, b_3)$ of $\mathbb{R}^3$.
 
 Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
-Philos. Soc. 98 (1985), 117-128, §2, Proposition. -/
+Philos. Soc. 98 (1985), 117-128, §2, Proposition (not read; unverified). -/
 theorem isFrameFunction_quadForm (A : Matrix (Fin 3) (Fin 3) ℝ) :
     IsFrameFunction ℝ (fun s : EuclideanSpace ℝ (Fin 3) => ⇑s ⬝ᵥ (A *ᵥ ⇑s)) A.trace := by
   intro b

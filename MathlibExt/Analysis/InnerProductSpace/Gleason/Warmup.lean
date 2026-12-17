@@ -18,8 +18,8 @@ public import Mathlib.Algebra.Order.Archimedean.Basic
 /-!
 # Gleason's theorem, finite-dimensional: the two "warmup" theorems on `[0, 1]`
 
-Cooke–Keane–Moran §3: the one-dimensional "abelianised" versions of Gleason's theorem, which
-the proof of the core lemma (§5) applies along the latitudes of the sphere.
+Cooke–Keane–Moran §3 (not read; unverified): the one-dimensional "abelianised" versions of Gleason's
+theorem, which the proof of the core lemma (§5) applies along the latitudes of the sphere.
 
 * **Warmup Theorem I** (`affine_of_sum_eq_const`): a bounded `f : [0, 1] → ℝ` with
   `f a + f b + f c` constant whenever `a + b + c = 1` is affine, `f a = (w − 3 f 0) a + f 0`.
@@ -36,7 +36,8 @@ the proof of the core lemma (§5) applies along the latitudes of the sphere.
 
 ## Source
 
-Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117–128, §3.
+Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117–128, §3
+(not read; unverified).
 -/
 
 @[expose] public section
@@ -128,7 +129,7 @@ $a, b, c \in [0, 1]$ with $a + b + c = 1$. Then $f(a) = (w - 3 f(0)) \, a + f(0)
 $a \in [0, 1]$.
 
 Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
-Philos. Soc. 98 (1985), 117-128, §3. -/
+Philos. Soc. 98 (1985), 117-128, §3 (not read; unverified). -/
 theorem affine_of_sum_eq_const {f : ℝ → ℝ} {w K : ℝ}
     (hK : ∀ a, a ∈ Set.Icc (0 : ℝ) 1 → |f a| ≤ K)
     (h : ∀ a b c : ℝ, a ∈ Set.Icc (0 : ℝ) 1 → b ∈ Set.Icc (0 : ℝ) 1 → c ∈ Set.Icc (0 : ℝ) 1 →
@@ -169,7 +170,7 @@ all $a < b$ in $[0, 1] \setminus C$, and $f(a) + f(b) + f(c) = 1$ for all $a, b,
 $[0, 1] \setminus C$ with $a + b + c = 1$. Then $f(a) = a$ for every $a \in [0, 1] \setminus C$.
 
 Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
-Philos. Soc. 98 (1985), 117-128, §3. -/
+Philos. Soc. 98 (1985), 117-128, §3 (not read; unverified). -/
 theorem eq_self_of_monotone_sum_eq_one {C : Set ℝ} (hC : C.Countable) (hC1 : C ⊆ Set.Ioo 0 1)
     {f : ℝ → ℝ} (hf0 : f 0 = 0)
     (hmono : ∀ a b : ℝ, a ∈ Set.Icc (0 : ℝ) 1 → b ∈ Set.Icc (0 : ℝ) 1 → a ∉ C → b ∉ C →

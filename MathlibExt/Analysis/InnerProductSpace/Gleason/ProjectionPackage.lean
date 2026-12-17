@@ -53,8 +53,8 @@ the `vecMulVec` calculus apply verbatim.
 ## Source
 
 Gleason 1957, *J. Math. Mech.* **6**, 885 (§1 frame functions, §3 the complex reduction);
-Cooke–Keane–Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117 (the elementary proof
-of the core lemma).
+Cooke–Keane–Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117 (not read; unverified), for
+the elementary proof of the core lemma.
 -/
 
 @[expose] public section

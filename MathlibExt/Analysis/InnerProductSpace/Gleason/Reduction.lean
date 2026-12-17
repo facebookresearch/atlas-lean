@@ -20,10 +20,10 @@ Gleason's theorem for `ℂᴺ`, `N ≥ 3`, to one statement about the real spher
 statement is proved in `Gleason/General.lean`; `Gleason/Core.lean` joins the two into the
 theorem.
 
-* `CoreLemma` — **Gleason's core lemma, as a proposition:** every nonnegative frame function on
-  `S²` is the restriction of a symmetric quadratic form. Gleason proved it with spherical
-  harmonics (1957, §2); Cooke–Keane–Moran (1985) and Richman–Bridges (1999) proved it with
-  elementary geometry of great circles. It is not proved in this file: the elementary proof is
+* `CoreLemma` — **Gleason's core lemma, as a proposition:** every nonnegative frame function on `S²`
+  is the restriction of a symmetric quadratic form. Gleason proved it with spherical harmonics
+  (1957, §2); Cooke–Keane–Moran (1985) and Richman–Bridges (1999) proved it with elementary geometry
+  of great circles (not read; unverified). It is not proved in this file: the elementary proof is
   `Gleason/Sphere.lean` through `Gleason/General.lean` (`frameFunction_regular_sphere`), and
   `Gleason/Core.lean` supplies it here as `coreLemma`.
 * `ProjectionPackage.gleason_representation_of_core` — **Gleason's theorem from the core
@@ -40,8 +40,9 @@ unconditional theorem is `ProjectionPackage.gleason_representation` in `Gleason/
 
 ## Source
 
-Gleason 1957, *J. Math. Mech.* **6**, 885; Cooke, Keane, Moran 1985, *Math. Proc. Cambridge
-Philos. Soc.* **98**, 117; Richman, Bridges 1999, *J. Funct. Anal.* **162**, 287.
+Gleason 1957, *J. Math. Mech.* **6**, 885; Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos.
+Soc.* **98**, 117 (not read; unverified); Richman, Bridges 1999, *J. Funct. Anal.* **162**, 287
+(not read; unverified).
 -/
 
 @[expose] public section
@@ -82,7 +83,8 @@ $v^* \rho v \ge 0$ for every $v \in \mathbb{C}^N$), has $\operatorname{tr} \rho 
 $p(P) = \operatorname{Re} \operatorname{tr}(\rho P)$ for every orthogonal projection $P$.
 
 Source: A. M. Gleason, *Measures on the closed subspaces of a Hilbert space*, J. Math. Mech. 6
-(1957), 885-893, Theorems 3.5 and 4.1, in the finite-dimensional complex case, from Theorem 2.8. -/
+(1957), 885-893, Theorems 3.5 and 4.1, in the finite-dimensional complex case, from Theorem 2.8;
+the uniqueness is derived here. -/
 theorem ProjectionPackage.gleason_representation_of_core (hcore : CoreLemma) (hN : 3 ≤ N)
     (OP : ProjectionPackage N) :
     ∃! ρ : Matrix (Fin N) (Fin N) ℂ, ρ.PosSemidef ∧ ρ.trace = 1 ∧

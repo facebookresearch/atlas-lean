@@ -17,9 +17,10 @@ public import Mathlib.Topology.Order.Basic
 /-!
 # Gleason's theorem, finite-dimensional: the basic lemma and the simple frame functions
 
-Cooke–Keane–Moran §4 (the basic lemma) and the theorem of §5: Gleason's theorem for
-the *simple* frame functions, those attaining their supremum at a point `p` and constant on
-the equator of `p`. Bell's and Piron's elementary proofs of the extreme case end here.
+Cooke–Keane–Moran §4 (the basic lemma) and the theorem of §5 (not read; unverified): Gleason's
+theorem for the *simple* frame functions, those attaining their supremum at a point `p` and constant
+on the equator of `p`. Bell's and Piron's elementary proofs of the extreme case end here
+(not read; unverified).
 
 For a frame function `f` on `S² ⊂ ℝ³` and a unit pole `p`:
 
@@ -47,9 +48,9 @@ For a frame function `f` on `S² ⊂ ℝ³` and a unit pole `p`:
 
 ## Source
 
-Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117–128, §4 and the
-Theorem of §5; Piron, *Foundations of Quantum Physics* (1976); Bell 1966, *Rev. Mod. Phys.*
-**38**, 447 (the extreme case).
+Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.* **98**, 117–128, §4 and the Theorem
+of §5 (not read; unverified); Piron, *Foundations of Quantum Physics* (1976) (not read; unverified);
+Bell 1966, *Rev. Mod. Phys.* **38**, 447 (not read; unverified), for the extreme case.
 -/
 
 @[expose] public section
@@ -168,7 +169,7 @@ $s'$ a unit vector on the descent through $s$: $\langle p, s' \rangle \ge 0$ and
 $\langle s', p - \langle p, s \rangle s \rangle = 0$. Then $f(s') \le f(s)$.
 
 Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
-Philos. Soc. 98 (1985), 117-128, §4. -/
+Philos. Soc. 98 (1985), 117-128, §4 (not read; unverified). -/
 theorem descent_le (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ f p) (hE : ∀ e ∈ equator p, f e = m)
     {s s' : EuclideanSpace ℝ (Fin 3)} (hs : s ∈ northern p) (hsp : s ≠ p)
@@ -219,7 +220,7 @@ $\langle p, t \rangle \ge 0$ and $\langle p, s \rangle^2 < \langle p, t \rangle^
 $f(s) \le f(t)$.
 
 Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
-Philos. Soc. 98 (1985), 117-128, §5. -/
+Philos. Soc. 98 (1985), 117-128, §5 (not read; unverified). -/
 theorem le_of_latitude_lt (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ f p) (hE : ∀ e ∈ equator p, f e = m)
     {s t : EuclideanSpace ℝ (Fin 3)} (hs : s ∈ northern p) (ht : t ∈ northern p)
@@ -552,7 +553,7 @@ equator of $p$). Here $\langle \cdot, \cdot \rangle$ is the Euclidean inner prod
 $f(s) = m + (f(p) - m) \langle p, s \rangle^2$ for every unit vector $s$.
 
 Source: Cooke, Keane, Moran, *An elementary proof of Gleason's theorem*, Math. Proc. Cambridge
-Philos. Soc. 98 (1985), 117-128, §5, Theorem. -/
+Philos. Soc. 98 (1985), 117-128, §5, Theorem (not read; unverified). -/
 theorem eq_add_mul_latitude (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ f p) (hE : ∀ e ∈ equator p, f e = m) :
     ∀ s : EuclideanSpace ℝ (Fin 3), ‖s‖ = 1 → f s = m + (f p - m) * latitude p s := by
