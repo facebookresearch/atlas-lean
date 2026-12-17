@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/FiniteMultipleZetaLevelColoredFiniteMZVOneEqPowMulSumProd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aaa9fd132cccd7b5f6d18a2b42ad2b9d91c26a22344cac670f0d3c0f815f705f", "rationale": "Moved `coloredFiniteMZV` from WantedExt/NumberTheory/FiniteMultipleZetaLevelWanted.lean when `coloredFiniteMZV_one_eq_pow_mul_sum_prod` was proved, preserving their names, definitions and statements. Also: Move the color-map definition and its two equations verbatim from WantedExt/NumberTheory/FiniteMultipleZetaLevelWanted.lean, and prove `exists_finiteMZVColored_eq_sum_of_dvd` using the finite sum with a color-map test. Also: Qualify the color-map docstring’s eventual restriction to unit residues by requiring a positive level. Also: Prove the interval-sum identity by converting the filtered sum to its subtype sum and applying the existing per-block rescaling. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

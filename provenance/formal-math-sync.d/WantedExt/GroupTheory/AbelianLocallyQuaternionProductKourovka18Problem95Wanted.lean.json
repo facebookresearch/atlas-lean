@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AbelianLocallyQuaternionProductKourovka18Problem95Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9eb1f9d9aff4776f8a6f1a9675c899770ba8ea80866d20660fb68d21d6c11bb3", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "1aa77e28e0c71d012b862131609050593dcf469b46be26e2615320e7c4039a7a"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/A005717ZeroDensity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc6da59e0f256987f9d1a365a01e2e92c2e5a62c91af8246d2960714d361a7e2", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/GeneralizedMotzkinModPWanted.lean when the wanted statement was proved; same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/GeneralizedMotzkinModPWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Reuse the owner-side zeroth and first central trinomial values. Also: Reuse the owner-side difference and digit formulas and the existing prime-index computation in place of the duplicated coefficient argument. Also: Use the natural-density cutoff characterization and the shared block digit, nonvanishing, and prime-index square results, citing published Proposition 6."}
-  ]
-}

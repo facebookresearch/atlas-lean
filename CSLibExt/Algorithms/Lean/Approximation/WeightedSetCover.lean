@@ -102,6 +102,26 @@ def weightedGreedySetCover (w : Finset α → ℚ) (F : List (Finset α)) (U : F
 termination_by U.card
 decreasing_by exact card_sdiff_lt (bestRatioSet_spec _h).2.1
 
+/-- **Induction along the weighted greedy recursion.** Let $F$ be a list of finite sets, $w$ a
+rational cost function on finite sets, $c = |F| + \sum_{S \in F} |S|$ and $(C_U, t_U)$ the result
+and running time of the weighted greedy set cover of $U$ from $F$ with costs $w$. If
+$P(U, [], c)$ holds when no set of $F$ meets $U$, and $P(U', C_{U'}, t_{U'})$ with
+$U' = U \setminus S$ implies $P(U, S :: C_{U'}, c + t_{U'})$ when `bestRatioSet w F U` chooses
+$S$, then $P(U, C_U, t_U)$ holds for every finite set $U$. -/
+private theorem weightedGreedySetCover_induction (w : Finset α → ℚ) (F : List (Finset α))
+    (P : Finset α → List (Finset α) → ℕ → Prop)
+    (stop : ∀ U, bestRatioSet w F U = none → P U [] (F.length + (F.map Finset.card).sum))
+    (step : ∀ U S, bestRatioSet w F U = some S → let R := weightedGreedySetCover w F (U \ S)
+      P (U \ S) R.ret R.time → P U (S :: R.ret) (F.length + (F.map Finset.card).sum + R.time))
+    (U : Finset α) :
+    P U (weightedGreedySetCover w F U).ret (weightedGreedySetCover w F U).time := by
+  induction U using weightedGreedySetCover.induct w F with
+  | case1 U ih =>
+    rw [weightedGreedySetCover]
+    cases hb : bestRatioSet w F U with
+    | none => simpa using stop U hb
+    | some S => simpa using step U S hb (ih S hb)
+
 /-! ## The result is a cover from the family -/
 
 /-- **The weighted greedy set cover uses sets of the family.** For every list $F$ of finite sets,
@@ -109,16 +129,10 @@ finite set $U$ and rational cost function $w$ on finite sets, every set chosen b
 greedy set cover of $U$ from $F$ with costs $w$ belongs to $F$. -/
 theorem weightedGreedySetCover_mem (w : Finset α → ℚ) (F : List (Finset α)) (U : Finset α) :
     ∀ S ∈ (weightedGreedySetCover w F U).ret, S ∈ F := by
-  induction h : U.card using Nat.strong_induction_on generalizing U with
-  | _ n ih =>
-    rw [weightedGreedySetCover]
-    cases hb : bestRatioSet w F U with
-    | none => simp
-    | some S₁ =>
-        simp only [ret_bind, ret_pure, List.mem_cons]
-        rintro T (rfl | hT)
-        · exact (bestRatioSet_spec hb).1
-        · exact ih _ (h ▸ card_sdiff_lt (bestRatioSet_spec hb).2.1) _ rfl T hT
+  refine weightedGreedySetCover_induction w F (fun _ C _ => ∀ S ∈ C, S ∈ F)
+    (fun _ _ => by simp) ?_ U
+  intro U S₁ hb _ ih
+  exact List.forall_mem_cons.2 ⟨(bestRatioSet_spec hb).1, ih⟩
 
 /-- **Weighted greedy set cover covers the target when the input family covers it.** Let $F$ be a
 list of finite sets, $U$ a finite set and $w$ any rational cost function on finite sets. If every
@@ -127,22 +141,18 @@ weighted greedy set cover of $U$ from $F$ with costs $w$. -/
 theorem weightedGreedySetCover_covers (w : Finset α → ℚ) (F : List (Finset α)) (U : Finset α)
     (hU : ∀ x ∈ U, ∃ S ∈ F, x ∈ S) :
     ∀ x ∈ U, ∃ S ∈ (weightedGreedySetCover w F U).ret, x ∈ S := by
-  induction h : U.card using Nat.strong_induction_on generalizing U with
-  | _ n ih =>
-    intro x hx
-    rw [weightedGreedySetCover]
+  refine weightedGreedySetCover_induction w F (fun U C _ => (∀ x ∈ U, ∃ S ∈ F, x ∈ S) →
+    ∀ x ∈ U, ∃ S ∈ C, x ∈ S) ?_ ?_ U hU
+  · intro U hb hU x hx
     obtain ⟨T, hT, hxT⟩ := hU x hx
-    cases hb : bestRatioSet w F U with
-    | none =>
-        have := bestRatioSet_eq_none hb T hT
-        rw [Finset.card_eq_zero] at this
-        exact absurd (Finset.mem_inter.2 ⟨hxT, hx⟩) (this ▸ Finset.notMem_empty x)
-    | some S₁ =>
-        simp only [ret_bind, ret_pure, List.mem_cons, exists_eq_or_imp]
-        by_cases hxS : x ∈ S₁
-        · exact Or.inl hxS
-        · refine Or.inr (ih _ (h ▸ card_sdiff_lt (bestRatioSet_spec hb).2.1) (U \ S₁)
-            (fun y hy => hU y (Finset.mem_sdiff.1 hy).1) rfl x (Finset.mem_sdiff.2 ⟨hx, hxS⟩))
+    have hne := Finset.card_ne_zero_of_mem (Finset.mem_inter.2 ⟨hxT, hx⟩)
+    exact (hne (bestRatioSet_eq_none hb T hT)).elim
+  · intro U S₁ _ _ ih hU x hx
+    simp only [List.mem_cons, exists_eq_or_imp]
+    by_cases hxS : x ∈ S₁
+    · exact Or.inl hxS
+    · exact Or.inr (ih (fun y hy => hU y (Finset.mem_sdiff.1 hy).1) x
+        (Finset.mem_sdiff.2 ⟨hx, hxS⟩))
 
 /-! ## Cost of the search -/
 
@@ -154,22 +164,15 @@ $m$ plus the total size of the sets of $F$. -/
 theorem weightedGreedySetCover_time_le (w : Finset α → ℚ) (F : List (Finset α)) (U : Finset α) :
     (weightedGreedySetCover w F U).time ≤
       (U.card + 1) * (F.length + (F.map Finset.card).sum) := by
-  induction h : U.card using Nat.strong_induction_on generalizing U with
-  | _ n ih =>
-    rw [weightedGreedySetCover]
-    cases hb : bestRatioSet w F U with
-    | none =>
-        simp only [time_bind, time_tick, time_pure, Nat.add_zero]
-        exact Nat.le_mul_of_pos_left _ (Nat.succ_pos n)
-    | some S₁ =>
-        simp only [time_bind, time_tick, time_pure, Nat.add_zero]
-        have hlt := card_sdiff_lt (bestRatioSet_spec hb).2.1
-        have := ih _ (h ▸ hlt) _ rfl
-        have hmono : ((U \ S₁).card + 1) * (F.length + (F.map Finset.card).sum) ≤
-            n * (F.length + (F.map Finset.card).sum) :=
-          Nat.mul_le_mul_right _ (by omega)
-        rw [Nat.add_mul, Nat.one_mul]
-        omega
+  refine weightedGreedySetCover_induction w F
+    (fun U _ t => t ≤ (U.card + 1) * (F.length + (F.map Finset.card).sum))
+    (fun U _ => Nat.le_mul_of_pos_left _ (Nat.succ_pos U.card)) ?_ U
+  intro U S₁ hb _ ih
+  have hmono : ((U \ S₁).card + 1) * (F.length + (F.map Finset.card).sum) ≤
+      U.card * (F.length + (F.map Finset.card).sum) :=
+    Nat.mul_le_mul_right _ (card_sdiff_lt (bestRatioSet_spec hb).2.1)
+  rw [Nat.add_mul, Nat.one_mul]
+  omega
 
 /-! ## The harmonic bound -/
 
@@ -189,71 +192,64 @@ theorem weightedGreedySetCover_cost_le_sum_harmonic (w : Finset α → ℚ) (F :
     (hsub : ∀ S ∈ Cstar, S ∈ F) (hcov : ∀ x ∈ U, ∃ S ∈ Cstar, x ∈ S) :
     totalCost w (weightedGreedySetCover w F U).ret ≤
       (Cstar.map fun S => w S * harmonic (S ∩ U).card).sum := by
-  induction h : U.card using Nat.strong_induction_on generalizing U with
-  | _ n ih =>
-    rw [weightedGreedySetCover]
-    cases hb : bestRatioSet w F U with
-    | none =>
-        simp only [ret_bind, ret_pure, totalCost, List.map_nil, List.sum_nil]
-        exact List.sum_nonneg fun q hq => by
-          obtain ⟨S, hS, rfl⟩ := List.mem_map.1 hq
-          exact mul_nonneg (hw S (hsub S hS)) (Finset.sum_nonneg fun _ _ => by positivity)
-    | some S₁ =>
-        simp only [ret_bind, ret_pure, totalCost, List.map_cons, List.sum_cons]
-        obtain ⟨hS₁F, hS₁U, hmin⟩ := bestRatioSet_spec hb
-        set k := (S₁ ∩ U).card
-        have hIH := ih _ (h ▸ card_sdiff_lt hS₁U) (U \ S₁)
-          (fun x hx => hcov x (Finset.mem_sdiff.1 hx).1) rfl
-        simp only [totalCost] at hIH
-        have hkpos : (0 : ℚ) < k := by exact_mod_cast Nat.pos_of_ne_zero hS₁U
-        set r : ℚ := w S₁ / k with hr
-        have hr0 : 0 ≤ r := div_nonneg (hw S₁ hS₁F) hkpos.le
-        -- splitting `S ∩ U` along `S₁`
-        have hsplit : ∀ S : Finset α,
-            (S ∩ (U \ S₁)).card + (S ∩ (S₁ ∩ U)).card = (S ∩ U).card := by
-          intro S
-          have := Finset.card_sdiff_add_card_inter (S ∩ U) S₁
-          rw [Finset.inter_sdiff_assoc] at this
-          convert this using 3
-          ext y
-          simp only [Finset.mem_inter]
-          tauto
-        -- each term of the potential drops by at least `r · |S ∩ S₁ ∩ U|`
-        have hdrop : ∀ S ∈ Cstar, w S * harmonic (S ∩ (U \ S₁)).card +
-            r * (S ∩ (S₁ ∩ U)).card ≤ w S * harmonic (S ∩ U).card := by
-          intro S hS
-          have hwS := hw S (hsub S hS)
-          set a := (S ∩ U).card
-          set d := (S ∩ (S₁ ∩ U)).card
-          have hda : d ≤ a := by have := hsplit S; omega
-          have h2 : a - d = (S ∩ (U \ S₁)).card := by have := hsplit S; omega
-          rcases Nat.eq_zero_or_pos a with ha | ha
-          · have hd0 : d = 0 := by omega
-            have h3 : (S ∩ (U \ S₁)).card = a := by omega
-            rw [h3, hd0]
-            simp
-          · have h1 := div_le_harmonic_sub (a := a) (d := d) (k := a) hda le_rfl
-            rw [h2] at h1
-            have hapos : (0 : ℚ) < a := by exact_mod_cast ha
-            have hratio : r ≤ w S / a := hmin S (hsub S hS) (by omega)
-            -- `r · d ≤ (w S / a) · d = w S · (d / a) ≤ w S · (H a - H (a - d))`
-            have : r * d ≤ w S * (harmonic a - harmonic (S ∩ (U \ S₁)).card) := by
-              calc r * d ≤ w S / a * d := mul_le_mul_of_nonneg_right hratio (by positivity)
-                _ = w S * (d / a) := by ring
-                _ ≤ _ := mul_le_mul_of_nonneg_left h1 hwS
-            linarith
-        have hcount : (k : ℚ) ≤ (Cstar.map fun S => ((S ∩ (S₁ ∩ U)).card : ℚ)).sum := by
-          have := card_le_sum_card_inter Cstar (S₁ ∩ U)
-            (fun x hx => hcov x (Finset.mem_inter.1 hx).2)
-          have := (Nat.cast_le (α := ℚ)).2 this
-          simpa [Nat.cast_list_sum, List.map_map, Function.comp_def] using this
-        have hone : w S₁ ≤ (Cstar.map fun S => r * ((S ∩ (S₁ ∩ U)).card : ℚ)).sum := by
-          rw [List.sum_map_mul_left]
-          calc w S₁ = r * k := by rw [hr]; field_simp
-            _ ≤ _ := mul_le_mul_of_nonneg_left hcount hr0
-        have hsum := List.sum_le_sum hdrop
-        rw [List.sum_map_add] at hsum
+  refine weightedGreedySetCover_induction w F (fun U C _ => (∀ x ∈ U, ∃ S ∈ Cstar, x ∈ S) →
+    totalCost w C ≤ (Cstar.map fun S => w S * harmonic (S ∩ U).card).sum) ?_ ?_ U hcov
+  · intro U _ _
+    simp only [totalCost, List.map_nil, List.sum_nil]
+    exact List.sum_nonneg fun q hq => by
+      obtain ⟨S, hS, rfl⟩ := List.mem_map.1 hq
+      exact mul_nonneg (hw S (hsub S hS)) (Finset.sum_nonneg fun _ _ => by positivity)
+  · intro U S₁ hb _ ih hcov
+    simp only [totalCost, List.map_cons, List.sum_cons]
+    obtain ⟨hS₁F, hS₁U, hmin⟩ := bestRatioSet_spec hb
+    set k := (S₁ ∩ U).card
+    have hIH := ih (fun x hx => hcov x (Finset.mem_sdiff.1 hx).1)
+    simp only [totalCost] at hIH
+    have hkpos : (0 : ℚ) < k := by exact_mod_cast Nat.pos_of_ne_zero hS₁U
+    set r : ℚ := w S₁ / k with hr
+    have hr0 : 0 ≤ r := div_nonneg (hw S₁ hS₁F) hkpos.le
+    -- splitting `S ∩ U` along `S₁`
+    have hsplit : ∀ S : Finset α,
+        (S ∩ (U \ S₁)).card + (S ∩ (S₁ ∩ U)).card = (S ∩ U).card := by
+      intro S
+      simpa only [Finset.inter_sdiff_assoc, Finset.inter_assoc, Finset.inter_comm U S₁]
+        using Finset.card_sdiff_add_card_inter (S ∩ U) S₁
+    -- each term of the potential drops by at least `r · |S ∩ S₁ ∩ U|`
+    have hdrop : ∀ S ∈ Cstar, w S * harmonic (S ∩ (U \ S₁)).card +
+        r * (S ∩ (S₁ ∩ U)).card ≤ w S * harmonic (S ∩ U).card := by
+      intro S hS
+      have hwS := hw S (hsub S hS)
+      set a := (S ∩ U).card
+      set d := (S ∩ (S₁ ∩ U)).card
+      have hda : d ≤ a := by have := hsplit S; omega
+      have h2 : a - d = (S ∩ (U \ S₁)).card := by have := hsplit S; omega
+      rcases Nat.eq_zero_or_pos a with ha | ha
+      · have hd0 : d = 0 := by omega
+        have h3 : (S ∩ (U \ S₁)).card = a := by omega
+        rw [h3, hd0]
+        simp
+      · have h1 := div_le_harmonic_sub (a := a) (d := d) (k := a) hda le_rfl
+        rw [h2] at h1
+        have hapos : (0 : ℚ) < a := by exact_mod_cast ha
+        have hratio : r ≤ w S / a := hmin S (hsub S hS) (by omega)
+        -- `r · d ≤ (w S / a) · d = w S · (d / a) ≤ w S · (H a - H (a - d))`
+        have : r * d ≤ w S * (harmonic a - harmonic (S ∩ (U \ S₁)).card) := by
+          calc r * d ≤ w S / a * d := mul_le_mul_of_nonneg_right hratio (by positivity)
+            _ = w S * (d / a) := by ring
+            _ ≤ _ := mul_le_mul_of_nonneg_left h1 hwS
         linarith
+    have hcount : (k : ℚ) ≤ (Cstar.map fun S => ((S ∩ (S₁ ∩ U)).card : ℚ)).sum := by
+      have := card_le_sum_card_inter Cstar (S₁ ∩ U)
+        (fun x hx => hcov x (Finset.mem_inter.1 hx).2)
+      have := (Nat.cast_le (α := ℚ)).2 this
+      simpa [Nat.cast_list_sum, List.map_map, Function.comp_def] using this
+    have hone : w S₁ ≤ (Cstar.map fun S => r * ((S ∩ (S₁ ∩ U)).card : ℚ)).sum := by
+      rw [List.sum_map_mul_left]
+      calc w S₁ = r * k := by rw [hr]; field_simp
+        _ ≤ _ := mul_le_mul_of_nonneg_left hcount hr0
+    have hsum := List.sum_le_sum hdrop
+    rw [List.sum_map_add] at hsum
+    linarith
 
 /-- **Chvátal's bound.** Let $F$ be a list of finite sets, $U$ a finite set, $w$ a rational cost
 function on finite sets with $w(S) \ge 0$ for every $S$ in $F$, and $d$ a natural number such that

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/LucasPeriodAverageSignedGeometric.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a82d0dfc59bff6b5dd118c24e2d87b4d0b38c4af82046f71f69845ac5f7435cd", "rationale": "Proves `lucasUPeriod_of_p_eq_neg_q_sub_one`, preserving its statement and docstring from `WantedExt/NumberTheory/Recurrences/LucasPeriodAverageWanted.lean`. Also: Credit the sibling P = Q + 1 closed-form induction adapted in this proof."}
-  ]
-}

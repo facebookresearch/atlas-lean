@@ -1,0 +1,29 @@
+# Reward–transition kernel
+
+Let $\mathcal{X}$ be a set of states carrying a
+$\sigma$-algebra and $\mathcal{A}$ a set of actions, and give $\mathbb{R}$ its Borel sets and
+$\mathbb{R} \times \mathcal{X}$ the product $\sigma$-algebra. A reward–transition kernel assigns to
+each state–action pair $(x, a) \in \mathcal{X} \times \mathcal{A}$ a probability measure
+$\mathsf{p}(\cdot \mid x, a)$ on $\mathbb{R} \times \mathcal{X}$, the joint law of the immediate
+reward and the next state.
+
+Neither $\mathcal{X}$ nor $\mathcal{A}$ need be finite, and the $\sigma$-algebra of $\mathcal{X}$
+is arbitrary.
+
+## Remarks
+
+The source's claims beyond the statement above. Rowland, Bellemare, Dabney, Munos and Teh (Section 2.1, p. 2;
+Section 2.2, p. 2). Bellemare, Dabney and Munos model the interaction by a time-homogeneous Markov decision process
+$(\mathcal{X}, \mathcal{A}, R, P, \gamma)$, with, in the usual way, state space $\mathcal{X}$, action space
+$\mathcal{A}$, transition kernel $P(\cdot \mid x, a)$ and discount factor $\gamma \in [0, 1]$, the reward function $R$
+being explicitly modelled as random (Section 2, p. 2). A kernel whose reward is independent of the next state is
+treated on the page [Product reward–transition kernels](../law-eq-prod-iff.md).
+
+## Sources
+
+- M. Rowland, M. G. Bellemare, W. Dabney, R. Munos and Y. W. Teh, *An Analysis of Categorical Distributional
+  Reinforcement Learning*, Proceedings of the 21st International Conference on Artificial Intelligence and Statistics
+  (AISTATS 2018), arXiv:1802.08163v1, <https://arxiv.org/abs/1802.08163v1>: Section 2.1 and Section 2.2 (p. 2).
+- M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement Learning*, Proceedings of the
+  34th International Conference on Machine Learning (ICML 2017), arXiv:1707.06887v1,
+  <https://arxiv.org/abs/1707.06887v1>: Section 2 (p. 2).

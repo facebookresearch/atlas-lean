@@ -338,6 +338,40 @@ public theorem admissibleSequence_weightedLength_lt {A : Type*} (η : A → List
     List.length_append]
   omega
 
+/-- **A shorter top word gives a smaller weighted length.** Let $\eta$ be a substitution, let
+$x$ be a letter, and let $(m_i, a_i)_{0 \le i \le n}$ and $(m'_i, a'_i)_{0 \le i \le n}$ be
+$x$-admissible sequences with respect to $\eta$ with $|m_n| < |m'_n|$. Then
+$\sum_{j=0}^{n} |\eta^j(m_j)| < \sum_{j=0}^{n} |\eta^j(m'_j)|$. -/
+private theorem weightedLength_lt_of_top_length_lt {A : Type*} {η : A → List A}
+    (hη : IsSubstitution η) {x : A} {u v : ℕ → List A × A} {n : ℕ}
+    (hu : IsLetterAdmissibleSequence η x u n) (hv : IsLetterAdmissibleSequence η x v n)
+    (hlt : (u n).1.length < (v n).1.length) :
+    ∑ j ∈ Finset.range (n + 1), (morphIterate η j (u j).1).length <
+      ∑ j ∈ Finset.range (n + 1), (morphIterate η j (v j).1).length := by
+  -- The upper endpoint of the smaller digit's block is at most the larger digit's weight.
+  have hpre : (u n).1 ++ [(u n).2] <+: (v n).1 :=
+    List.prefix_of_prefix_length_le hu.2 (List.IsPrefix.trans ⟨[(v n).2], rfl⟩ hv.2) (by
+      simpa only [List.length_append, List.length_singleton] using Nat.succ_le_of_lt hlt)
+  have himage := morphIterate_prefix hpre η n
+  refine (admissibleSequence_weightedLength_lt η hη u n hu.1).trans_le
+    (himage.length_le.trans ?_)
+  rw [Finset.sum_range_succ (n := n)]
+  exact Nat.le_add_left _ _
+
+/-- **Equal top lengths give equal top pairs.** Let $\eta$ map each letter to a finite word,
+let $x$ be a letter, and let $(m_i, a_i)_{0 \le i \le n}$ and $(m'_i, a'_i)_{0 \le i \le n}$ be
+$x$-admissible sequences with respect to $\eta$ with $|m_n| = |m'_n|$. Then
+$(m_n, a_n) = (m'_n, a'_n)$. -/
+private theorem top_eq_of_top_length_eq {A : Type*} {η : A → List A} {x : A}
+    {u v : ℕ → List A × A} {n : ℕ}
+    (hu : IsLetterAdmissibleSequence η x u n) (hv : IsLetterAdmissibleSequence η x v n)
+    (heq : (u n).1.length = (v n).1.length) : u n = v n := by
+  have hlen : ((u n).1 ++ [(u n).2]).length = ((v n).1 ++ [(v n).2]).length := by
+    simp [heq]
+  have hwords := (List.prefix_of_prefix_length_le hu.2 hv.2 hlen.le).eq_of_length hlen
+  obtain ⟨hm, ha⟩ := List.append_inj hwords heq
+  exact Prod.ext hm (by simpa using ha)
+
 /-- **Admissible sequences are determined by their weighted length.** Let $\eta$ be a
 substitution on an alphabet $A$, let $b \in A$ and $k \in \mathbb{N}$, and let
 $(m_i, a_i)_{i = 0, \dots, k}$ and $(m'_i, a'_i)_{i = 0, \dots, k}$ be two $b$-admissible
@@ -356,35 +390,11 @@ public theorem letterAdmissibleSequence_eq_of_weightedLength_eq {A : Type*}
       (hv : IsLetterAdmissibleSequence η x s' n)
       (hw : ∑ j ∈ Finset.range (n + 1), (morphIterate η j (s j).1).length =
         ∑ j ∈ Finset.range (n + 1), (morphIterate η j (s' j).1).length) : s n = s' n := by
-    -- The common weight lies in the half-open interval for either top pair.
-    have notShorter {u v : ℕ → List A × A}
-        (hu : IsLetterAdmissibleSequence η x u n) (hv : IsLetterAdmissibleSequence η x v n)
-        (hw : ∑ j ∈ Finset.range (n + 1), (morphIterate η j (u j).1).length =
-          ∑ j ∈ Finset.range (n + 1), (morphIterate η j (v j).1).length) :
-        ¬ (u n).1.length < (v n).1.length := by
-      intro hlt
-      have hvPrefix : (v n).1 <+: η x :=
-        List.IsPrefix.trans ⟨[(v n).2], rfl⟩ hv.2
-      have hPrefix : (u n).1 ++ [(u n).2] <+: (v n).1 :=
-        List.prefix_of_prefix_length_le hu.2 hvPrefix (by
-          simpa only [List.length_append, List.length_singleton] using Nat.succ_le_of_lt hlt)
-      obtain ⟨rest, hrest⟩ := hPrefix
-      have himage : morphIterate η n ((u n).1 ++ [(u n).2]) <+:
-          morphIterate η n (v n).1 := by
-        refine ⟨morphIterate η n rest, ?_⟩
-        rw [← morphIterate_append, hrest]
-      have hbound := admissibleSequence_weightedLength_lt η hη u n hu.1
-      rw [hw, Finset.sum_range_succ] at hbound
-      have hlen := himage.length_le
-      omega
-    have hlen : (s n).1.length = (s' n).1.length :=
-      le_antisymm (Nat.le_of_not_gt (notShorter hv hu hw.symm))
-        (Nat.le_of_not_gt (notShorter hu hv hw))
-    have hlen' : ((s n).1 ++ [(s n).2]).length = ((s' n).1 ++ [(s' n).2]).length := by
-      simp [hlen]
-    have heq := (List.prefix_of_prefix_length_le hu.2 hv.2 hlen'.le).eq_of_length hlen'
-    obtain ⟨hm, ha⟩ := List.append_inj heq hlen
-    exact Prod.ext hm (by simpa using ha)
+    -- The common weight rules out a shorter top word on either side.
+    refine top_eq_of_top_length_eq hu hv
+      (le_antisymm (Nat.le_of_not_gt fun hlt => ?_) (Nat.le_of_not_gt fun hlt => ?_))
+    · exact (weightedLength_lt_of_top_length_lt hη hv hu hlt).ne' hw
+    · exact (weightedLength_lt_of_top_length_lt hη hu hv hlt).ne hw
   induction k generalizing b with
   | zero =>
     intro i hi
@@ -431,20 +441,8 @@ public theorem tail_injective_and_strictMono {A : Type*} (η : A → List A)
   let digits (q : ℕ) (u : ℕ → List A × A) := (List.range q).reverse.map fun j => (u j).1.length
   have weight_lt_of_top_lt {u v : ℕ → List A × A} {q : ℕ} {b : A}
       (hu : IsLetterAdmissibleSequence η b u q) (hv : IsLetterAdmissibleSequence η b v q)
-      (hlt : (u q).1.length < (v q).1.length) : weight (q + 1) u < weight (q + 1) v := by
-    -- The upper endpoint of the smaller digit's block is at most the larger digit's weight.
-    have hpre : (u q).1 ++ [(u q).2] <+: (v q).1 :=
-      List.prefix_of_prefix_length_le hu.2 (List.IsPrefix.trans ⟨[(v q).2], rfl⟩ hv.2) (by
-        simpa only [List.length_append, List.length_singleton] using Nat.succ_le_of_lt hlt)
-    obtain ⟨rest, hrest⟩ := hpre
-    have himage : morphIterate η q ((u q).1 ++ [(u q).2]) <+:
-        morphIterate η q (v q).1 := by
-      refine ⟨morphIterate η q rest, ?_⟩
-      rw [← morphIterate_append, hrest]
-    refine (admissibleSequence_weightedLength_lt η hη u q hu.1).trans_le
-      (himage.length_le.trans ?_)
-    simp only [weight, Finset.sum_range_succ (n := q)]
-    exact Nat.le_add_left _ _
+      (hlt : (u q).1.length < (v q).1.length) : weight (q + 1) u < weight (q + 1) v :=
+    weightedLength_lt_of_top_length_lt hη hu hv hlt
   have weight_lt_iff (u v : ℕ → List A × A) (q : ℕ) (b : A)
       (hu : 0 < q → IsLetterAdmissibleSequence η b u (q - 1))
       (hv : 0 < q → IsLetterAdmissibleSequence η b v (q - 1)) :
@@ -461,11 +459,7 @@ public theorem tail_injective_and_strictMono {A : Type*} (η : A → List A)
       rcases lt_trichotomy (u q).1.length (v q).1.length with hlt | heq | hgt
       · simp [hlt, weight_lt_of_top_lt hu hv hlt]
       · -- Equal digits pick the same prefix and next letter in the common image.
-        have hlen : ((u q).1 ++ [(u q).2]).length = ((v q).1 ++ [(v q).2]).length := by
-          simp [heq]
-        have hwords := (List.prefix_of_prefix_length_le hu.2 hv.2 hlen.le).eq_of_length hlen
-        obtain ⟨hm, ha⟩ := List.append_inj hwords heq
-        have htop : u q = v q := Prod.ext hm (by simpa using ha)
+        have htop : u q = v q := top_eq_of_top_length_eq hu hv heq
         have shorten {t : ℕ → List A × A} (ht : IsAdmissibleSequence η t q) (hq : 0 < q) :
             IsLetterAdmissibleSequence η (t q).2 t (q - 1) := by
           refine ⟨fun i hi => ht i (by omega), ?_⟩

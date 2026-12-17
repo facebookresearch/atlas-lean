@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/TwoComplexityComplexityLEqAddTwoOfForm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4260267d0667514ce105e8878cc1eb4f68db1825ab7fb4792c9ffd4ac81cb82f", "rationale": "This module received complexityL_eq_add_two_of_form and its docstring from WantedExt/NumberTheory/TwoComplexityWanted.lean. Its proof now uses the shared larger-exponent lemma in TwoComplexity.lean instead of the private copy. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

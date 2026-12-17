@@ -231,7 +231,7 @@ lemma baseSum_coord_mul_crossTripleProb_left_rootFlip_eq_cExp_mul_condMass
     unfold p condProbClosed bitWeight
     simp only [ite_true]
     linarith
-  have hchain := condMass_chain_step mu hpos F right q hqF
+  have hchain := condMass_chain_step mu hpos F right q
   rw [condProbBit_eq_closed_or_one_sub mu hpos F right q] at hchain
   rw [cExp_coord_eq_condProbBit_true, ← hopen]
   simp only [crossTripleWeight]

@@ -70,6 +70,7 @@ def removeVertex (x : V) (omega : ConfigSpace (Sym2 V)) :
     ConfigSpace (Sym2 V) :=
   fun e => if x ∈ e then false else omega e
 
+omit [Countable V] in
 lemma measurable_removeVertex (x : V) :
     Measurable (removeVertex x :
       ConfigSpace (Sym2 V) -> ConfigSpace (Sym2 V)) := by
@@ -79,6 +80,7 @@ lemma measurable_removeVertex (x : V) :
   · simp [removeVertex, hx]
   · simpa [removeVertex, hx] using measurable_pi_apply e
 
+omit [Countable V] in
 lemma PeriodicGraph.removeVertex_configTranslate
     (P : PeriodicGraph V) (z : Site 2)
     (omega : ConfigSpace (Sym2 V)) (x : V) :
@@ -131,6 +133,7 @@ def PeriodicGraph.IsTrifurcation (P : PeriodicGraph V)
     ¬ (P.openSubgraph (removeVertex x omega)).Reachable a1 a3 ∧
     ¬ (P.openSubgraph (removeVertex x omega)).Reachable a2 a3
 
+omit [Countable V] in
 lemma PeriodicGraph.measurableSet_openAdj
     (P : PeriodicGraph V) (x y : V) :
     MeasurableSet {omega : ConfigSpace (Sym2 V) |
@@ -188,6 +191,7 @@ lemma PeriodicGraph.measurableSet_isTrifurcation
     ((P.measurableSet_twoPointEvent a2 a3).preimage
       (measurable_removeVertex x)).compl
 
+omit [Countable V] in
 lemma PeriodicGraph.isTrifurcation_configTranslate
     (P : PeriodicGraph V) (z : Site 2)
     (omega : ConfigSpace (Sym2 V)) (x : V) :
@@ -291,12 +295,14 @@ box of radius `n` plus this radius. -/
 noncomputable def PeriodicGraph.neighborOrbitRadius (P : PeriodicGraph V) : Nat :=
   P.nextBufferedRadius 0
 
+omit [Countable V] in
 lemma PeriodicGraph.fundamentalDomain_mem_orbitBox_zero
     (P : PeriodicGraph V) {u : V} (hu : u ∈ P.fundamentalDomain) :
     u ∈ P.orbitBox 0 := by
   rw [P.mem_orbitBox_iff]
   exact ⟨0, by simp, u, hu, by rw [P.shift_zero]; rfl⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.neighbor_mem_orbitBox_add
     (P : PeriodicGraph V) {n : Nat} {x y : V}
     (hx : x ∈ P.orbitBox n) (hxy : P.graph.Adj x y) :
@@ -337,6 +343,7 @@ noncomputable def PeriodicGraph.orbitShellSource
   ((box_finite 2 (n + c)).toFinset \ (box_finite 2 n).toFinset) ×ˢ
     P.fundamentalDomain
 
+omit [Countable V] in
 lemma PeriodicGraph.orbitShell_subset_source_image
     (P : PeriodicGraph V) (n c : Nat) :
     P.orbitShell n c ⊆
@@ -355,6 +362,7 @@ lemma PeriodicGraph.orbitShell_subset_source_image
   rw [P.mem_orbitBox_iff]
   exact ⟨z, hzsmall, u, hu, rfl⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.orbitShell_card_le
     (P : PeriodicGraph V) (n c : Nat) :
     (P.orbitShell n c).card <=
@@ -375,6 +383,7 @@ lemma PeriodicGraph.orbitShell_card_le
         rw [Set.Finite.mem_toFinset] at hz ⊢
         exact box_mono 2 (Nat.le_add_right n c) hz
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.orbitBox_card_ge_quadratic
     {P : PeriodicGraph V} (E : PeriodicPlaneEmbedding P) (n : Nat) :
     (2 * n + 1) ^ 2 <= (P.orbitBox n).card := by
@@ -414,6 +423,7 @@ lemma PeriodicGraph.openSubgraph_removeVertex_le
     P.openSubgraph (removeVertex x omega) <= P.openSubgraph omega :=
   P.openSubgraph_mono (removeVertex_le x omega)
 
+omit [Countable V] in
 lemma PeriodicGraph.trifurcation_orbitShell_witnesses
     (P : PeriodicGraph V) (omega : ConfigSpace (Sym2 V))
     (n : Nat) {x : V} (hx : x ∈ P.orbitBox n)
@@ -517,6 +527,7 @@ noncomputable def PeriodicGraph.orbitTrifurcationHubs
     (n : Nat) : Finset V :=
   (P.orbitTrifurcationCoords u omega n).image (fun z => P.shift z u)
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.orbitTrifurcationHubs_card
     {P : PeriodicGraph V} (E : PeriodicPlaneEmbedding P)
     (u : V) (omega : ConfigSpace (Sym2 V)) (n : Nat) :
@@ -530,6 +541,7 @@ lemma PeriodicPlaneEmbedding.orbitTrifurcationHubs_card
   rw [E.vertex_shift, E.vertex_shift] at hv
   exact E.period_injective (add_left_cancel hv)
 
+omit [Countable V] in
 /-- The number of trifurcations among the translates of `u` in the box of radius `n` is at most the
 size of the boundary shell. -/
 lemma PeriodicPlaneEmbedding.orbitTrifurcation_count_le_shell
@@ -552,6 +564,7 @@ lemma PeriodicPlaneEmbedding.orbitTrifurcation_count_le_shell
     exact ⟨z, by simpa using hz.1, u, hu, rfl⟩
   exact P.trifurcation_orbitShell_witnesses omega n hxbox hz.2
 
+omit [Countable V] in
 lemma PeriodicGraph.orbitTrifurcationCoords_cast_eq_sum_indicator
     (P : PeriodicGraph V) (u : V) (omega : ConfigSpace (Sym2 V))
     (n : Nat) :
@@ -607,6 +620,7 @@ lemma PeriodicGraph.expected_orbitTrifurcationCoords
 
 /-! ## D. Trifurcations have probability zero -/
 
+omit [Countable V] in
 lemma PeriodicGraph.orbitShell_polynomial_ratio_tendsto_zero
     (P : PeriodicGraph V) (c : Nat) :
     Tendsto (fun n =>

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/NearIntegerDistancePointsUnboundedErdosProblem466.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1af0e4af09b719abad7f67ab1b740e59f1708bd787370761d4bb7c2adf517ac5", "rationale": "Moved `nearIntegerDistancePointsUnbounded` from WantedExt/NumberTheory/NearIntegerDistancePointsUnboundedErdosProblem466Wanted.lean when `nearIntegerDistancePointsUnbounded_holds` was proved, preserving their names, definitions and statements."}
-  ]
-}

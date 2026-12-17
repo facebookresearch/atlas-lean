@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/PathCoverGeneral.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "b6451755b909f4d7405719902dfd82abdcdb2b9ef7538bcd9384cf6b7e76096b", "rationale": "Atlas-adapter import prefix stripped (Atlas.MathlibExt.Combinatorics.Order.Dilworth resolves unprefixed in Atlas); duplicate IsDAG predicate removed in favor of Digraph.IsAcyclic; maximum-matching API factored into MaximumMatching; ported from formal-math with an attribution notice. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

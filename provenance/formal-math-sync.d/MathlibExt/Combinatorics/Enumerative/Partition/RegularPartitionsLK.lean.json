@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/RegularPartitionsLK.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6bc3efdcdebea652e8894bb4de547d9cd55000b8c805414b7c6b478faa6d0ad6", "rationale": "Move declarations from WantedExt/Combinatorics/Enumerative/Partition/RegularPartitionsLKWanted.lean when the parity congruence for (2, p)-regular partitions was proved, keeping the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/Partition/RegularPartitionsLKWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Add a sentence to the `regularPartitionCount_two_prime_mod_two` docstring saying that restricting r to natural numbers loses nothing, as a review of #8823 asked. Also: Prove Saikia and Sellers, Theorem 1, on the parity of (4, p)-regular partitions, preserving the wanted theorem name, statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

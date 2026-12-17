@@ -113,7 +113,7 @@ private theorem exists_factor_algHom [Finite J] [IsDomain Ω] (φ : (Π j, A j) 
       Finset.sum_eq_single j₀ hzero (fun h => absurd (Finset.mem_univ j₀) h)
   _ = (factorComponent φ j₀ h1).comp (Pi.evalAlgHom K A j₀) g := rfl
 
-private theorem factor_index_unique [Nontrivial Ω] [∀ j, Nontrivial (A j)] {j j' : J}
+private theorem factor_index_unique [Nontrivial Ω] {j j' : J}
     {φ₀ : A j →ₐ[K] Ω} {φ₁ : A j' →ₐ[K] Ω}
     (h : φ₀.comp (Pi.evalAlgHom K A j) = φ₁.comp (Pi.evalAlgHom K A j')) : j = j' := by
   classical
@@ -139,12 +139,8 @@ private def piPoint (i : ι) : (ι → K) →ₐ[K] Ω :=
 private theorem piPoint_injective [Nontrivial Ω] :
     Function.Injective (piPoint K Ω (ι := ι)) := by
   intro i i' h
-  by_contra hne
-  classical
-  have happ := DFunLike.congr_fun h (Pi.single i 1)
-  rw [piPoint_apply, piPoint_apply, Pi.single_eq_same,
-    Pi.single_eq_of_ne (Ne.symm hne), map_one, map_zero] at happ
-  exact one_ne_zero happ
+  exact factor_index_unique (A := fun _ : ι => K)
+    (φ₀ := Algebra.ofId K Ω) (φ₁ := Algebra.ofId K Ω) h
 
 private theorem algHom_pi_eq_piPoint [Finite ι] [IsDomain Ω] (φ : (ι → K) →ₐ[K] Ω) :
     ∃ i, φ = piPoint K Ω i := by

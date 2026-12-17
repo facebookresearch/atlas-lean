@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Perm/EulerianLabelings.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9d7a73082cb5dd70f75ea686cc69c746611bd056112ecee3b4d8872ed5ca562c", "rationale": "Replace the original header with the canonical Atlas Meta header and rewrite mathematical documentation for descent-labeling and stable-sort-fiber equivalences and their binomial counts. Adapt the proof to pinned Mathlib Tuple.IsStable with implicit indices and i <= j; use a local let for the empty-labeling instance and explicit function extensionality in the right-inverse calculation. Preserve all original public definitions, counting statements, hypotheses, and universe parameters. Cite verified Stanley EC1, second edition, Definition 1.4.10 and Lemmas 1.4.11 and 1.4.12(a), explaining alphabet reversal. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "0c7709f767660a0580e06cf0066f864f2dcdaa5b18e0c638994c14588ed2c17e"}
-  ]
-}

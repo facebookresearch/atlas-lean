@@ -326,3 +326,13 @@ public theorem exponential_polynomial_integrability_criteria {ι : Type*} [Finty
       exact summable_sum (s := Finset.univ) (fun i _ => hs i)
 
 end MathlibExt.Analysis.Control.ExponentialPolynomialIntegrability
+
+namespace WantedExt.Analysis.ExponentialPolynomialIntegrabilityWanted
+
+open MathlibExt.Analysis.Control
+
+@[deprecated (since := "2026-12-03")]
+public alias exponential_polynomial_integrability_criteria :=
+  ExponentialPolynomialIntegrability.exponential_polynomial_integrability_criteria
+
+end WantedExt.Analysis.ExponentialPolynomialIntegrabilityWanted

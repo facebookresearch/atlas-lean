@@ -37,10 +37,8 @@ are inlined as `HasLaw.hasGaussianLaw` and `HasGaussianLaw.memLp_two`, `variance
 `integral_eq_zero_of_hasLaw` are kept with one-line proofs from `HasLaw.variance_eq` and
 `HasLaw.integral_eq`, and the heartbeat overrides are dropped. The law of the limit is
 identified with ATLAS's `HasGaussianLaw.of_tendsto_eLpNorm_real` instead of the archived argument
-through convergence in distribution and Lévy's continuity theorem. The archived formalization and
-its original license/provenance remain in `v1/` (the original license text is `v1/LICENSE`). This
-records equivalence to the archived Lean statement, not verification against the printed
-textbook.
+through convergence in distribution and Lévy's continuity theorem. This records equivalence to
+the archived Lean statement, not verification against the printed textbook.
 -/
 
 set_option autoImplicit false
@@ -92,7 +90,7 @@ lemma eLpNorm_sq_eq_variance {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 /-- For independent `X k ~ 𝓝(0, v k)`, the block sum `∑_{n ≤ k < m} X k` has variance
 `∑_{n ≤ k < m} v k`. -/
 lemma variance_icoSum_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {v : ℕ → ℝ≥0}
+    {X : ℕ → Ω → ℝ} {v : ℕ → ℝ≥0}
     (hindep : iIndepFun X P)
     (hgauss : ∀ k, HasLaw (X k) (gaussianReal 0 (v k)) P) (n m : ℕ) :
     variance (fun ω => ∑ k ∈ Ico n m, X k ω) P = ∑ k ∈ Ico n m, (v k : ℝ) := by
@@ -117,7 +115,7 @@ lemma sum_Ico_le_tsum_tail (v : ℕ → ℝ≥0) (hsum : Summable v) (n m : ℕ)
 `v k : ℝ≥0` for every `k : ℕ`, then for every `s : Finset ℕ` the sum `∑ k ∈ s, X k` has
 mean `0`. -/
 private lemma integral_finsetSum_eq_zero_of_hasLaw {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → ℝ} {v : ℕ → ℝ≥0}
+    {P : Measure Ω} {X : ℕ → Ω → ℝ} {v : ℕ → ℝ≥0}
     (hgauss : ∀ k, HasLaw (X k) (gaussianReal 0 (v k)) P) (s : Finset ℕ) :
     ∫ ω, ∑ k ∈ s, X k ω ∂P = 0 := by
   rw [integral_finsetSum s (fun k _ => (hgauss k).hasGaussianLaw.integrable)]
@@ -193,7 +191,6 @@ theorem exists_L2_limit {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 /-- A partial sum of independent Gaussian random variables has a Gaussian law. -/
 theorem hasGaussianLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P]
     (X : ℕ → Ω → ℝ) (v : ℕ → ℝ≥0)
     (hindep : iIndepFun X P)
     (hgauss : ∀ k, HasLaw (X k) (gaussianReal 0 (v k)) P)
@@ -212,9 +209,12 @@ theorem hasGaussianLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     exact Finset.sum_attach (range n) (fun k => X k ω)
   rwa [heq] at hG
 
-/-- For independent `X k ~ 𝓝(0, v k)`, `∑_{k < n} X k ~ 𝓝(0, ∑_{k < n} v k)`. -/
-lemma hasLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P]
+/-- **Finite sums of independent centred Gaussian variables.** Let $P$ be a measure on a
+measurable space $\Omega$, and let $X_k$, $k\in\mathbb N$, be real random variables on
+$\Omega$, independent under $P$, with laws $\mathcal N(0,v_k)$ under $P$ for $v_k\ge 0$;
+these laws force $P(\Omega)=1$. For every natural number $n$, the sum of the first $n$
+variables has law $\mathcal N(0,\sum_{k<n}v_k)$. -/
+public lemma hasLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (X : ℕ → Ω → ℝ) (v : ℕ → ℝ≥0)
     (hindep : iIndepFun X P)
     (hgauss : ∀ k, HasLaw (X k) (gaussianReal 0 (v k)) P)

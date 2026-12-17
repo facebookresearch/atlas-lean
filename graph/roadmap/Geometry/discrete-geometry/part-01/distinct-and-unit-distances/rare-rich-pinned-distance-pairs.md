@@ -1,0 +1,32 @@
+# The uniform rarity question for large pinned distance fibers
+
+For a finite set $P\subset\mathbb R^2$ and distinct $x,y\in P$, let $k_P(x,y)=\#\{z\in P\setminus\{x\}:d(z,x)=d(y,x)\}$, the number of points of $P$ other than $x$ at the distance of $y$ from $x$, $y$ included. For $n\ge2$ and $s\gt0$, let
+
+$$F_n(s)=\sup_{P\subset\mathbb R^2,\ |P|=n}\frac{\#\{(x,y)\in P^2:x\ne y,\ k_P(x,y)\ge n^s\}}{n(n-1)}.$$
+
+The *uniform rarity question for large pinned distance fibers* asks whether $F_n(s)\to0$ as $n\to\infty$ for every fixed $s\gt0$.
+
+## Depends on
+
+- [Distinct distances from a pin](distinct-distances-from.md)
+- Pinned distance fibers counted away from the pin, and the finite-set normalized supremum.
+
+## Remarks
+
+**Erdős Problem 604.** The question is posed here in the terms of OpenAI's preprint below, not in Erdős's. Erdős Problem 604 asks whether $n$ distinct points $A\subset\mathbb{R}^2$ must always include a point $x\in A$ with $\#\{ d(x,y) : y \in A\} \gg n^{1-o(1)}$, or even with $\gg n/\sqrt{\log n}$, and names it the pinned distance problem, which strengthens [89]. It records that the best bound known is $\gg n^{c-o(1)}$, obtained by Katz and Tardos [KaTa04], with $c=\frac{48-14e}{55-16e}=0.864137\cdots$.
+
+**Known results.**
+
+- Pach and Tardos (Abstract): for each $\varepsilon\gt0$ and $n\gt n_0(\varepsilon)$, any $n$ points of the plane span at most $n^{\frac{11e-3}{5e-1}+\varepsilon}$ triples forming isosceles triangles ($e$ being the base of natural logarithms, the exponent is about $2.136$); this readily gives the strongest lower bound now known, $n^{\frac{4e}{5e-1}-\varepsilon}$, due to Solymosi–Cs. Tóth and Tardos, on how few distinct distances $n$ points of the plane can determine.
+- Katz and Tardos (Abstract): their note draws together methods from two previous papers, [T] and [K], to improve the lower bound in Erdős's old problem (see e.g. [E],[M],[SzT], and [CSzT]) asking how few distinct distances $n$ distinct points of the plane can determine. Erdős Problem 604 credits them with its best known bound, stated above.
+- Guth and Katz (Abstract): any $N$ points of $\mathbf{R}^2$ determine $c\,\frac{N}{\log N}$ or more distinct distances, which yields the optimal exponent for a question of Erdős. Their count is of the distinct distances between all pairs of points, not of those from one point.
+
+**Unrefereed claims.** OpenAI's preprint "The weak pinned planar distance theorem" (23 September 2026) defines $k_P$ and $F_n(s)$ as above, with $D_x(P)=\{\lVert y-x\rVert_2:y\in P\setminus\{x\}\}$ for a point $x\in P$ (Section 1). The source is an unrefereed preprint.
+
+## Sources
+
+- J. Pach and G. Tardos, "Isosceles triangles determined by a planar point set", *Graphs and Combinatorics* 18(4) (2002), 769–779, Abstract, <https://doi.org/10.1007/s003730200063>.
+- N. H. Katz and G. Tardos, "A new entropy inequality for the Erdős distance problem", in J. Pach (ed.), *Towards a Theory of Geometric Graphs*, Contemporary Mathematics 342, American Mathematical Society (2004), 119–126, Abstract, <https://doi.org/10.1090/conm/342/06136>.
+- L. Guth and N. H. Katz, "On the Erdős distinct distances problem in the plane", *Annals of Mathematics* 181(1) (2015), 155–190, Abstract, <https://doi.org/10.4007/annals.2015.181.1.2>.
+- T. F. Bloom, *Erdős Problems*, Problem 604, <https://www.erdosproblems.com/604>, as read on 28 November 2026: the problem, its name "The pinned distance problem" and its record of Katz and Tardos's bound.
+- OpenAI, "The weak pinned planar distance theorem", preprint, September 23, 2026, Abstract and Section 1 (the definitions, Theorem 1.1 and Corollary 1.2), <https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/The-weak-pinned-planar-distance-theorem-September-23-2026/paper.pdf>.

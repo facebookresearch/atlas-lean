@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Complexity/NPComplete/SubsetProductWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f19f70e861328285c1264fa93826d39a400e0324d0ff55972e00fbbbbf17db1b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Move the definitions `SubsetProductInstance`, `WellFormed`, `SubsetProductFeasible`, `subsetProductDec` to CSLibExt/Complexity/NPComplete/SubsetProductDefs.lean and import them here.", "upstream_commit": "89178bdc9f4b21d1e09149726192071fa2e14b12", "upstream_sha256": "e38d64312ae027b450c09a3eac9c2396a2e82bbbb3d8277984cfe85eff16d987"}
-  ]
-}

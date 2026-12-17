@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/TorsionFreeAbelianDirectSumCancellationKourovka17Problem21Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a29517db6c60f1a4bc6b1c283016b8829620d84a913dd2e70fa42e8f94cb6417", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e3b005b42c9d0b1e01aca312750e7f33382cd08aeecdd1d598dce2ec727c53a3"}
-  ]
-}

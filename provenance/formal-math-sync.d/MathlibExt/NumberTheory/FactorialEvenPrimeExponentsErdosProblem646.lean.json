@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/FactorialEvenPrimeExponentsErdosProblem646.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4e10fdafd6fb588b1fdfd415ce44d214e42d19e6bae6333848966e16a3a7807f", "rationale": "Moved `factorialEvenExponentsInfinite` from WantedExt/NumberTheory/FactorialEvenPrimeExponentsErdosProblem646Wanted.lean when `factorialEvenExponentsInfinite_holds` was proved, preserving their names, definitions and statements."}
-  ]
-}

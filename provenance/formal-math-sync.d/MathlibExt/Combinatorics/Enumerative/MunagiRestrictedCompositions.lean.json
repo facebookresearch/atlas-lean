@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/MunagiRestrictedCompositions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "326f8bd4213e89d7911eca466db673dc5da04bf143dda3a6874e5424b07fcaeb", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "56f3a8d4cd4fc6357feb32f9ba48c9fb10eb15ddbaf49d99a10e51999a2f5fee"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/BernoulliFibonacciMultinomial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "27e871aaf4289f1d6f3b4eb344e8f1799fcf3ea59edba8908a6840e422745a97", "rationale": "Moved the multinomial Bernoulli–Fibonacci sum from WantedExt/NumberTheory/FiniteSumsFibLucasWanted.lean when it was proved, preserving its name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/FiniteSumsFibLucasWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Prove the original Corollary 17 as a specialization of the shared Bernoulli–Fibonacci multinomial expansion in Theorem 15."}
-  ]
-}
