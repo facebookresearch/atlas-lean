@@ -138,12 +138,10 @@ lemma grad_potential (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
   field_simp
   ring
 
-/-- Near each point other than the origin, the gradient of the potential is `velocity`. -/
 lemma grad_potential_eventuallyEq (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     Space.grad (potential U R) =ᶠ[𝓝 x] velocity U R :=
   eventually_of_mem (isOpen_ne.mem_nhds hx) fun _ hy => grad_potential U R hy
 
-/-- The velocity is smooth away from the origin. -/
 lemma contDiffOn_velocity (U R : ℝ) : ContDiffOn ℝ ∞ (velocity U R) {x | x ≠ 0} := by
   have hn : ContDiffOn ℝ ∞ (fun y : Space 3 => ‖y‖) {x | x ≠ 0} :=
     contDiffOn_id.norm ℝ fun y hy => hy
@@ -169,7 +167,6 @@ lemma contDiffOn_pressure (ρ U P_inf R : ℝ) :
   exact contDiffOn_const.sub
     ((contDiffOn_const.mul ((contDiffOn_grad_potential U R).norm_sq ℝ)).div_const 2)
 
-/-- For `R > 0`, the closure of the exterior `‖x‖ > R` of the sphere avoids the origin. -/
 lemma closure_exterior_subset {R : ℝ} (hR : 0 < R) :
     closure {x : Space 3 | R < ‖x‖} ⊆ {x | x ≠ 0} := fun _ hx =>
   norm_pos_iff.mp (hR.trans_le (closure_lt_subset_le continuous_const continuous_norm hx))
@@ -187,7 +184,6 @@ noncomputable def velocityDeriv (U R : ℝ) (x : Space 3) :
         (coordCLM 2).smulRight (basis.repr x) + x 2 • basis.repr.toContinuousLinearMap) +
     (15 * U * R ^ 3 * x 2 / (2 * ‖x‖ ^ 7)) • (innerSL ℝ x).smulRight (basis.repr x)
 
-/-- The components of `velocityDeriv U R x h`. -/
 lemma velocityDeriv_apply (U R : ℝ) (x h : Space 3) (i : Fin 3) :
     velocityDeriv U R x h i =
       -(3 * U * R ^ 3 / (2 * ‖x‖ ^ 5)) *
@@ -212,8 +208,6 @@ lemma hasFDerivAt_velocity (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     rw [velocityDeriv_apply]
     fin_cases i <;> simp [coordCLM_apply, coord_apply] <;> field_simp <;> ring
 
-/-- Away from the origin, the derivative of `Space.grad (potential U R)` is
-`velocityDeriv U R`. -/
 lemma hasFDerivAt_grad_potential (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     HasFDerivAt (Space.grad (potential U R)) (velocityDeriv U R x) x :=
   (hasFDerivAt_velocity U R hx).congr_of_eventuallyEq (grad_potential_eventuallyEq U R hx)
@@ -281,50 +275,40 @@ noncomputable def polarUnit (θ α : ℝ) : EuclideanSpace ℝ (Fin 3) :=
 noncomputable def sphericalPoint (r θ α : ℝ) : Space 3 :=
   basis.repr.symm (r • radialUnit θ α)
 
-/-- The coordinates of `sphericalPoint r θ α` are those of `r` times the radial unit vector. -/
 lemma repr_sphericalPoint (r θ α : ℝ) :
     basis.repr (sphericalPoint r θ α) = r • radialUnit θ α :=
   basis.repr.apply_symm_apply _
 
-/-- The height of `sphericalPoint r θ α` is `r * cos θ`. -/
 lemma sphericalPoint_apply_two (r θ α : ℝ) : sphericalPoint r θ α 2 = r * Real.cos θ := by
   simp [sphericalPoint, radialUnit]
 
-/-- The radial unit vector has norm one. -/
 lemma norm_radialUnit (θ α : ℝ) : ‖radialUnit θ α‖ = 1 := by
   rw [EuclideanSpace.norm_eq, Real.sqrt_eq_one, Fin.sum_univ_three]
   simp [radialUnit, mul_pow, sq_abs]
   linear_combination Real.sin θ ^ 2 * Real.sin_sq_add_cos_sq α + Real.sin_sq_add_cos_sq θ
 
-/-- For `r ≥ 0`, the point `sphericalPoint r θ α` lies at distance `r` from the origin. -/
 lemma norm_sphericalPoint {r : ℝ} (hr : 0 ≤ r) (θ α : ℝ) : ‖sphericalPoint r θ α‖ = r := by
   rw [sphericalPoint, LinearIsometryEquiv.norm_map, norm_smul, norm_radialUnit, mul_one,
     Real.norm_of_nonneg hr]
 
-/-- For `r > 0`, the point `sphericalPoint r θ α` is not the origin. -/
 lemma sphericalPoint_ne_zero {r : ℝ} (hr : 0 < r) (θ α : ℝ) : sphericalPoint r θ α ≠ 0 :=
   norm_pos_iff.mp ((norm_sphericalPoint hr.le θ α).symm ▸ hr)
 
-/-- The component of the radial unit vector along `e_z` is `cos θ`. -/
 lemma inner_single_radialUnit (θ α : ℝ) :
     ⟪EuclideanSpace.single 2 1, radialUnit θ α⟫_ℝ = Real.cos θ := by
   simp [EuclideanSpace.inner_single_left, radialUnit]
 
-/-- The component of the polar unit vector along `e_z` is `-sin θ`. -/
 lemma inner_single_polarUnit (θ α : ℝ) :
     ⟪EuclideanSpace.single 2 1, polarUnit θ α⟫_ℝ = -Real.sin θ := by
   simp [EuclideanSpace.inner_single_left, polarUnit]
 
-/-- The radial unit vector has inner product one with itself. -/
 lemma inner_radialUnit_self (θ α : ℝ) : ⟪radialUnit θ α, radialUnit θ α⟫_ℝ = 1 := by
   rw [real_inner_self_eq_norm_sq, norm_radialUnit, one_pow]
 
-/-- The radial and polar unit vectors are orthogonal. -/
 lemma inner_radialUnit_polarUnit (θ α : ℝ) : ⟪radialUnit θ α, polarUnit θ α⟫_ℝ = 0 := by
   simp [radialUnit, polarUnit, PiLp.inner_apply, Fin.sum_univ_three]
   linear_combination Real.sin θ * Real.cos θ * Real.sin_sq_add_cos_sq α
 
-/-- At radius `r > 0`, the velocity is a combination of `e_z` and the radial unit vector. -/
 lemma velocity_sphericalPoint (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α : ℝ) :
     velocity U R (sphericalPoint r θ α) =
       (U * (1 + R ^ 3 / (2 * r ^ 3))) • EuclideanSpace.single 2 1 -
@@ -371,7 +355,6 @@ lemma inner_grad_potential_normal (U : ℝ) {R : ℝ} (hR : 0 < R) {x : Space 3}
   field_simp
   ring
 
-/-- On the sphere, the squared speed is `(3 * U * sin θ / 2) ^ 2`. -/
 lemma norm_sq_grad_potential_sphericalPoint (U : ℝ) {R : ℝ} (hR : 0 < R) (θ α : ℝ) :
     ‖Space.grad (potential U R) (sphericalPoint R θ α)‖ ^ 2 =
       (3 * U * Real.sin θ / 2) ^ 2 := by
@@ -471,7 +454,6 @@ private lemma integral_eq_zero_of_pi_sub {g : ℝ → ℝ} (hg : ∀ θ, g (Real
   simp only [hg, intervalIntegral.integral_neg, sub_self, sub_zero] at h
   linarith
 
-/-- The radial unit vector integrates over the azimuth to `2 * π * cos θ` times `e_z`. -/
 lemma integral_radialUnit (θ : ℝ) :
     ∫ α in (0 : ℝ)..(2 * Real.pi), radialUnit θ α =
       (2 * Real.pi * Real.cos θ) • EuclideanSpace.single 2 1 := by
