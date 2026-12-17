@@ -15,3 +15,4 @@
 - [Plain Mean](plain-mean.md)
 - [Integrability on a stratum](integrable-cond.md)
 - [The stratified estimator is unbiased](integral-estimator.md)
+- [Markov chain Monte Carlo algorithms](markov-chain-monte-carlo-algorithms/README.md)

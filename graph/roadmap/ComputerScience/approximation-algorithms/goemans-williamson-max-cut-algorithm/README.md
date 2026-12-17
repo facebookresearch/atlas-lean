@@ -67,6 +67,7 @@ MAX DICUT (§7).
 ## Simpler MAX-CUT guarantees
 
 - [MAX-CUT: the random cut and local search](max-cut-the-random-cut-and-local-search/README.md): in an unweighted graph a uniformly random cut cuts half of the edges in expectation and a locally optimal cut cuts at least half, the guarantees the semidefinite rounding improves on
+- [SDP rounding and discrepancy](sdp-rounding-and-discrepancy/README.md)
 
 ## Related topics
 

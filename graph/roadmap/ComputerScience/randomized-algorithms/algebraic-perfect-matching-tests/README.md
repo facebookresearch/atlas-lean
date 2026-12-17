@@ -21,3 +21,4 @@
 - [Isolating weights determine the minimum perfect matching through the determinant](mvv-isolating-determinant.md)
 - [Edmonds Det](edmonds-det.md)
 - [Edmonds Singular Fraction](edmonds-singular-fraction.md)
+- [Mucha–Sankowski maximum matching in matrix multiplication time](mucha-sankowski-matching-gaussian-elimination.md)

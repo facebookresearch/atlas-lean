@@ -23,3 +23,5 @@
 - [SLOW-APSP takes quartic time](slow-apsp-time-is-theta.md)
 - [FASTER-APSP computes edge-bounded shortest-path weights](faster-apsp-edge-bounded.md)
 - [FASTER-APSP computes shortest-path weights](faster-apsp-distance-spec.md)
+- [Seidel's O(n^ω log n) unweighted APSP](seidel-unweighted-apsp.md)
+- [Zwick's directed APSP via bridging sets](zwick-apsp-bridging-sets.md)
