@@ -811,7 +811,6 @@ def valuesCopyAccesses (destinationExtent sourceExtent : Nat)
 
 theorem copyKeysFromTraced_accesses {κ ν}
     (destination source : SortSlice κ ν) (dst src : Int)
-    (_hdst : IndexInBounds destination dst)
     (hsrc : IndexInBounds source src) :
     (copyKeysFromTraced? destination source dst src).trace.accesses =
       keyCopyAccesses destination.entries.size source.entries.size dst src := by
@@ -823,7 +822,6 @@ theorem copyKeysFromTraced_accesses {κ ν}
 
 theorem copyValuesFromTraced_accesses {κ ν}
     (destination source : SortSlice κ ν) (dst src : Int)
-    (_hdst : IndexInBounds destination dst)
     (hsrc : IndexInBounds source src) :
     (copyValuesFromTraced? destination source dst src).trace.accesses =
       valuesCopyAccesses destination.entries.size source.entries.size dst src := by
@@ -857,8 +855,8 @@ theorem copyFromTraced_accesses {κ ν}
   unfold copyFromTraced?
   rw [TraceResult.trace_bind, hkeyResult]
   cases valuesPresent <;>
-    simp [copyKeysFromTraced_accesses destination source dst src hdst hsrc,
-      copyValuesFromTraced_accesses destination source dst src hdst hsrc,
+    simp [copyKeysFromTraced_accesses destination source dst src hsrc,
+      copyValuesFromTraced_accesses destination source dst src hsrc,
       TraceResult.pure, AccessTrace.compose, AccessTrace.empty]
 
 /-- Advancing the two cursors adds no event: the general incrementing copy has
@@ -965,7 +963,7 @@ theorem copyKeysFromTraced_allAccessesInBounds {κ ν}
     (copyKeysFromTraced? destination source dst src).trace
       |>.allAccessesInBounds := by
   rw [AccessTrace.allAccessesInBounds,
-    copyKeysFromTraced_accesses destination source dst src hdst hsrc]
+    copyKeysFromTraced_accesses destination source dst src hsrc]
   intro event hevent
   simp only [keyCopyAccesses, List.mem_cons, List.not_mem_nil, or_false]
     at hevent
@@ -980,7 +978,7 @@ theorem copyValuesFromTraced_allAccessesInBounds {κ ν}
     (copyValuesFromTraced? destination source dst src).trace
       |>.allAccessesInBounds := by
   rw [AccessTrace.allAccessesInBounds,
-    copyValuesFromTraced_accesses destination source dst src hdst hsrc]
+    copyValuesFromTraced_accesses destination source dst src hsrc]
   intro event hevent
   simp only [valuesCopyAccesses, List.mem_cons, List.not_mem_nil, or_false]
     at hevent

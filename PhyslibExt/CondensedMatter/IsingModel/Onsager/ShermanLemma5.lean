@@ -215,7 +215,7 @@ noncomputable def ons_surgery {E} [DecidableEq E] {n : ℕ} [NeZero n] (e : E) (
     ons_revSeg rev (ons_l e rev v) (ons_m e rev v) v
   else v
 
-lemma ons_hitSet_nonempty {E} [DecidableEq E] {n : ℕ} [NeZero n] {e : E} {rev : E → E}
+lemma ons_hitSet_nonempty {E} [DecidableEq E] {n : ℕ} {e : E} {rev : E → E}
     {v : Fin n → E} (h : (∃ i, v i = e) ∧ (∃ j, v j = rev e)) :
     (ons_hitSet e rev v).Nonempty := by
   obtain ⟨⟨i, hi⟩, _⟩ := h
