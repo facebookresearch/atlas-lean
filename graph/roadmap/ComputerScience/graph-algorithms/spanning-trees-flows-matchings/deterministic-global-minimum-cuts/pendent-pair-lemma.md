@@ -4,7 +4,7 @@ If $(s, t) = (v_{n-1}, v_n)$ is the pendent pair of an MA ordering of a weighted
 
 ## Remarks
 
-The source's claims beyond the statement above. Stoer and Wagner state: "Let $s$ and $t$ be two vertices of a graph $G$. Let $G/\{s, t\}$ be the graph obtained by merging $s$ and $t$. Then a minimum cut of $G$ can be obtained by taking the smaller of a minimum $s$-$t$-cut of $G$ and a minimum cut of $G/\{s, t\}$." (Theorem 2.1), and "Each cut-of-the-phase is a minimum $s$-$t$-cut in the current graph, where $s$ and $t$ are the two vertices added last in the phase." (Lemma 3.1).
+The source's claims beyond the statement above. Stoer and Wagner's Theorem 2.1: for two vertices $s$ and $t$ of a graph $G$, with $G/\{s, t\}$ the graph in which $s$ and $t$ are merged, the smaller of a minimum $s$-$t$-cut of $G$ and a minimum cut of $G/\{s, t\}$ is a minimum cut of $G$. Their Lemma 3.1: every cut-of-the-phase is a minimum $s$-$t$-cut of the current graph, for $s$ and $t$ the last two vertices added in that phase.
 
 ## Proof sketch
 

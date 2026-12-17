@@ -207,6 +207,16 @@ theorem eq_of_forall_norm_sub_le {f : E → F} {δ : ℝ}
       exact hn
     exact absurd (hdiff n) (not_le.mpr hmul)
 
+/-- In a real normed space, if `‖u - (1/2) • v‖ ≤ δ` then `‖2 • u - v‖ ≤ 2 * δ`. -/
+private theorem norm_two_smul_sub_le {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G]
+    {u v : G} {δ : ℝ} (h : ‖u - (1 / 2 : ℝ) • v‖ ≤ δ) : ‖(2 : ℝ) • u - v‖ ≤ 2 * δ := by
+  have e : (2 : ℝ) • (u - (1 / 2 : ℝ) • v) = (2 : ℝ) • u - v := by
+    rw [smul_sub, smul_smul, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_smul]
+  calc ‖(2 : ℝ) • u - v‖ = 2 * ‖u - (1 / 2 : ℝ) • v‖ := by
+        rw [← e, norm_smul]
+        norm_num
+    _ ≤ 2 * δ := mul_le_mul_of_nonneg_left h (by norm_num)
+
 /-- **Hyers–Ulam stability of Jensen's functional equation.** If the midpoint
 (Jensen) defect `‖f ((1/2) • (x + y)) - (1/2) • (f x + f y)‖` is `≤ δ` for
 all `x, y`, then `f` is within `4 * δ` of an additive map plus the constant
@@ -217,48 +227,22 @@ theorem exists_addMonoidHom_of_jensen_defect {f : E → F} {δ : ℝ}
     ∃ A : E →+ F, ∀ x, ‖f x - A x - f 0‖ ≤ 4 * δ := by
   have hg : ∀ x y, ‖(f (x + y) - f 0) - (f x - f 0) - (f y - f 0)‖ ≤ 4 * δ := by
     intro x y
-    have hd1 : ‖(2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)) - (f (x + y) + f 0)‖ ≤
-        2 * δ := by
+    set m := f ((1 / 2 : ℝ) • (x + y))
+    have hd1 : ‖(2 : ℝ) • m - (f (x + y) + f 0)‖ ≤ 2 * δ := by
       have h := hf (x + y) 0
       rw [add_zero] at h
-      have e : (2 : ℝ) • (f ((1 / 2 : ℝ) • (x + y)) -
-          (1 / 2 : ℝ) • (f (x + y) + f 0)) =
-          (2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)) - (f (x + y) + f 0) := by
-        rw [smul_sub, smul_smul, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_smul]
-      calc ‖(2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)) - (f (x + y) + f 0)‖
-          = ‖(2 : ℝ) • (f ((1 / 2 : ℝ) • (x + y)) -
-              (1 / 2 : ℝ) • (f (x + y) + f 0))‖ := by rw [e]
-        _ = 2 * ‖f ((1 / 2 : ℝ) • (x + y)) -
-              (1 / 2 : ℝ) • (f (x + y) + f 0)‖ := by
-            rw [norm_smul]
-            norm_num
-        _ ≤ 2 * δ := mul_le_mul_of_nonneg_left h (by norm_num)
-    have hd2 : ‖(2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)) - f x - f y‖ ≤ 2 * δ := by
-      have h := hf x y
-      have e : (2 : ℝ) • (f ((1 / 2 : ℝ) • (x + y)) -
-          (1 / 2 : ℝ) • (f x + f y)) =
-          (2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)) - f x - f y := by
-        rw [smul_sub, smul_smul, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_smul,
-          sub_sub]
-      calc ‖(2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)) - f x - f y‖
-          = ‖(2 : ℝ) • (f ((1 / 2 : ℝ) • (x + y)) -
-              (1 / 2 : ℝ) • (f x + f y))‖ := by rw [e]
-        _ = 2 * ‖f ((1 / 2 : ℝ) • (x + y)) - (1 / 2 : ℝ) • (f x + f y)‖ := by
-            rw [norm_smul]
-            norm_num
-        _ ≤ 2 * δ := mul_le_mul_of_nonneg_left h (by norm_num)
+      exact norm_two_smul_sub_le h
+    have hd2 : ‖(2 : ℝ) • m - f x - f y‖ ≤ 2 * δ := by
+      rw [sub_sub]
+      exact norm_two_smul_sub_le (hf x y)
     have heq : (f (x + y) - f 0) - (f x - f 0) - (f y - f 0) =
-        (f (x + y) + f 0 - (2 : ℝ) • f ((1 / 2 : ℝ) • (x + y))) +
-          ((2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)) - f x - f y) := by abel
+        (f (x + y) + f 0 - (2 : ℝ) • m) + ((2 : ℝ) • m - f x - f y) := by abel
     rw [heq]
-    calc ‖(f (x + y) + f 0 - (2 : ℝ) • f ((1 / 2 : ℝ) • (x + y))) +
-            ((2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)) - f x - f y)‖
-        ≤ ‖f (x + y) + f 0 - (2 : ℝ) • f ((1 / 2 : ℝ) • (x + y))‖ +
-            ‖(2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)) - f x - f y‖ :=
+    calc ‖(f (x + y) + f 0 - (2 : ℝ) • m) + ((2 : ℝ) • m - f x - f y)‖
+        ≤ ‖f (x + y) + f 0 - (2 : ℝ) • m‖ + ‖(2 : ℝ) • m - f x - f y‖ :=
           norm_add_le _ _
-      _ = ‖(2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)) - (f (x + y) + f 0)‖ +
-            ‖(2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)) - f x - f y‖ := by
-          rw [norm_sub_rev (f (x + y) + f 0) ((2 : ℝ) • f ((1 / 2 : ℝ) • (x + y)))]
+      _ = ‖(2 : ℝ) • m - (f (x + y) + f 0)‖ + ‖(2 : ℝ) • m - f x - f y‖ := by
+          rw [norm_sub_rev (f (x + y) + f 0) ((2 : ℝ) • m)]
       _ ≤ 2 * δ + 2 * δ := add_le_add hd1 hd2
       _ = 4 * δ := by ring
   obtain ⟨A, hA⟩ := exists_addMonoidHom_of_additive_defect

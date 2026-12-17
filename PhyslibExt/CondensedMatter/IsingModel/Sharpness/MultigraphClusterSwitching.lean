@@ -80,7 +80,7 @@ def NoCrossingK (ends : ι → Sym2 V) (m : Finset ι) (S : Finset V) : Prop :=
 
 omit [DecidableEq ι] [Fintype ι] in
 lemma noCrossingK_of_event (ends : ι → Sym2 V) (m : Finset ι) (S : Finset V) (o : V)
-    (_ho : o ∉ S) (hev : notConnCompK ends m o = S) : NoCrossingK ends m S := by
+    (hev : notConnCompK ends m o = S) : NoCrossingK ends m S := by
   intro i hi
   obtain ⟨⟨a, b⟩, hab⟩ := (ends i).exists_rep
   by_cases ha : a ∈ S <;> by_cases hb : b ∈ S
