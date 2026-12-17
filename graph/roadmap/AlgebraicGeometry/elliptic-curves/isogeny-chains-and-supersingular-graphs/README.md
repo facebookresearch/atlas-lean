@@ -11,3 +11,6 @@ Cyclic isogenies of prime-power degree and their factorization into chains witho
 - [Number of chains of l-isogenies without backtracking](number-of-non-backtracking-isogeny-chains.md)
 - [Two different equal-length paths without backtracking between supersingular curves give a non-scalar endomorphism](distinct-equal-length-paths-give-a-non-scalar-endomorphism.md)
 - [No loops or double edges in the supersingular 2-isogeny graph when p is 1 mod 840](no-loops-or-double-edges-in-the-supersingular-2-isogeny-graph.md)
+- [Kernels classify cyclic prime-power isogenies](cyclic-isogenies-classified-by-kernel.md)
+- [The dual kernel detects backtracking](dual-kernel-detects-backtracking.md)
+- [Branching of the non-backtracking isogeny chain tree](non-backtracking-chain-tree-branching.md)
