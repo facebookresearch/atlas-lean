@@ -1,0 +1,18 @@
+# The essential skeleton equals the skeleton of a good minimal dlt-model
+
+In the setting of [dlt-models of a degeneration](dlt-model-of-a-degeneration-and-its-skeleton.md), let $k$ be a field of characteristic $0$, $C$ a connected smooth curve over $k$ with a $k$-point $s$ and $C^\circ=C\setminus\{s\}$, and $X$ a smooth proper $C^\circ$-scheme with geometrically connected fibers whose relative canonical divisor $K_X$ is semi-ample over $C^\circ$. Let $\operatorname{Sk}(X_K)$ be the union, over all nonzero regular pluricanonical forms $\omega$ on $X_K$, of the sets where the [weight function](weight-function-of-a-pluricanonical-form.md) $\operatorname{wt}_\omega$ takes its minimum. If $\mathcal X$ is a good minimal dlt-model of $X$ over $C$, then
+
+$$\operatorname{Sk}(X_K)=\operatorname{Sk}(\mathcal X).$$
+
+## Depends on
+
+- [Dlt-model of a degeneration and its skeleton](dlt-model-of-a-degeneration-and-its-skeleton.md)
+- [Weight function of a pluricanonical form on the Berkovich analytification](weight-function-of-a-pluricanonical-form.md)
+
+## Proof depends on
+
+- [The weight function increases under retraction to an sncd skeleton](weight-function-increases-under-retraction-to-an-sncd-skeleton.md)
+
+## Sources
+
+- Johannes Nicaise and Chenyang Xu, *The essential skeleton of a degeneration of algebraic varieties*, [arXiv:1307.4041v2](https://arxiv.org/abs/1307.4041v2) (2016), published as American Journal of Mathematics 138 (2016), no. 6, 1645–1667, Theorem 3.3.3 and its proof, p. 11.

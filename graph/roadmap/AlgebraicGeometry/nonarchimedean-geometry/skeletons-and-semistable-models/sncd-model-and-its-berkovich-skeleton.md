@@ -1,0 +1,25 @@
+# Sncd-model and its Berkovich skeleton
+
+Let $R$ be a complete discrete valuation ring with residue field $k$, fraction field $K$ and surjective normalized valuation $v_K\colon K^\times\to\mathbb Z$, and let $X$ be a connected regular $K$-scheme of finite type with function field $K(X)$.
+
+An **$R$-model** of $X$ is a normal flat separated $R$-scheme of finite type $\mathcal X$ together with an isomorphism $\mathcal X_K\cong X$. It is an **sncd-model** if $\mathcal X$ is regular and its special fiber $\mathcal X_k=\sum_{i\in I}N_iE_i$ is a divisor with strict normal crossings; neither $X$ nor $\mathcal X$ need be proper. We write $\widehat{\mathcal X}_\eta\subseteq X^{\mathrm{an}}$ for the generic fiber of the $\mathfrak m$-adic completion of $\mathcal X$ and $\operatorname{red}_{\mathcal X}\colon\widehat{\mathcal X}_\eta\to\mathcal X_k$ for the reduction map. For a point $x$ of $\widehat{\mathcal X}_\eta$ and a divisor $D$ on $\mathcal X$ supported on $\mathcal X_k$ with local equation $f$ at $\operatorname{red}_{\mathcal X}(x)$, we set $v_x(D)=v_x(f)$.
+
+**Divisorial points.** If $E$ is an irreducible component of the special fiber of an $R$-model $\mathcal X$ of a normal integral $K$-scheme of finite type $X$, the local ring of $\mathcal X$ at the generic point of $E$ is a discrete valuation ring with fraction field $K(X)$. Its valuation, normalized so that it restricts to $v_K$ on $K$, is the valuation of a point $x_E$ of $X^{\mathrm{an}}$, the **divisorial point** of $(\mathcal X,E)$. A point of $X^{\mathrm{an}}$ is divisorial if it arises in this way from some $R$-model.
+
+**Monomial points.** Let $\mathcal X$ be an sncd-model, let $E_1,\dots,E_r$ be distinct irreducible components of $\mathcal X_k$ with multiplicities $N_1,\dots,N_r$, let $\xi$ be a generic point of $E_1\cap\dots\cap E_r$, and let $z_1,\dots,z_r$ be a regular system of local parameters of $\mathcal O_{\mathcal X,\xi}$ with $E_i=\{z_i=0\}$ near $\xi$. Every $f\in\widehat{\mathcal O}_{\mathcal X,\xi}$ has an expansion $f=\sum_{\beta\in\mathbb Z_{\ge0}^r}c_\beta z^\beta$ in which each $c_\beta$ is zero or a unit. For $\alpha\in\mathbb R_{\ge0}^r$ with $\alpha_1N_1+\dots+\alpha_rN_r=1$, the **monomial point** of $(\mathcal X,(E_1,\dots,E_r),\xi)$ and $\alpha$ is the point of $X^{\mathrm{an}}$ whose valuation is the real valuation $v_\alpha$ of $K(X)$ with $v_\alpha(f)=\min\{\alpha\cdot\beta: c_\beta\ne0\}$ for every nonzero $f\in\mathcal O_{\mathcal X,\xi}$ and every such expansion. By Mustață and Nicaise, 2015, Proposition 2.4.4, pp. 372–373, the expansions exist and $v_\alpha$ exists, is unique, extends $v_K$ and does not depend on the choice of the $z_i$.
+
+**Berkovich skeleton.** The points of the geometric realization $|\Delta(\mathcal X_k)|$ of the dual complex of $(\mathcal X_k)_{\mathrm{red}}$ are the pairs $(\xi,w)$, where $\xi$ is a generic point of an intersection of $r\ge1$ distinct irreducible components of $\mathcal X_k$, $\Psi(\xi)$ is the set of components through $\xi$, and $w\in\mathbb R_{>0}^{\Psi(\xi)}$ has $\sum_iw_i=1$. The map $\operatorname{Sk}_{\mathcal X}\colon|\Delta(\mathcal X_k)|\to X^{\mathrm{an}}$ sends $(\xi,w)$ to the monomial point of $(\mathcal X,(E_i)_{i\in\Psi(\xi)},\xi)$ and $\alpha_i=w_i/N_i$. Its image $\operatorname{Sk}(\mathcal X)\subseteq\widehat{\mathcal X}_\eta$, with the subspace topology, is the **Berkovich skeleton** of $\mathcal X$. The **open face** of $\xi$ is the image of the pairs $(\xi,w)$, and its **closed face** is the image of the closed simplex of $\xi$ in $|\Delta(\mathcal X_k)|$.
+
+**Retraction.** For $x\in\widehat{\mathcal X}_\eta$, let $E_1,\dots,E_r$ be the components of $\mathcal X_k$ through $\operatorname{red}_{\mathcal X}(x)$ and $\xi$ the generic point of the connected component of $E_1\cap\dots\cap E_r$ containing $\operatorname{red}_{\mathcal X}(x)$. Then $\rho_{\mathcal X}(x)$ is the monomial point of $(\mathcal X,(E_1,\dots,E_r),\xi)$ and $\alpha_i=v_x(E_i)$. This defines $\rho_{\mathcal X}\colon\widehat{\mathcal X}_\eta\to\operatorname{Sk}(\mathcal X)$.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- Mircea Mustață and Johannes Nicaise, *Weight functions on non-Archimedean analytic spaces and the Kontsevich–Soibelman skeleton*, Algebraic Geometry 2 (2015), no. 3, 365–404 ([doi:10.14231/AG-2015-016](https://doi.org/10.14231/AG-2015-016)), §2.2.5, p. 370, §§2.4.1–2.4.7, pp. 371–375, Proposition 2.4.4, pp. 372–373, and §§3.1.2–3.1.5, pp. 376–377.
