@@ -17,7 +17,7 @@ Reduce computing the parity of $N$ input bits $x_1, \dots, x_N \in \{0, 1\}$—w
 
 ## Proof depends on
 
-- [Polynomial method for quantum query complexity](../../../ComputerScience/quantum-algorithms/quantum-query-lower-bounds/polynomial-method-for-quantum-query-complexity.md)
+- [Polynomial method for quantum query complexity](../../../ComputerScience/quantum-algorithms/quantum-query-lower-bounds/polynomial-method-bounds-on-quantum-query-complexity.md)
 
 ## Sources
 
