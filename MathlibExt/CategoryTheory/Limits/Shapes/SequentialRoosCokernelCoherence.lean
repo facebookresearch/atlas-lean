@@ -48,10 +48,14 @@ theorem cokernelComparison_eq_of_π (A : ℕᵒᵖ ⥤ C)
 theorem cokernelComparison_id (A : ℕᵒᵖ ⥤ C) :
     cokernelComparison (𝟭 C) A = 𝟙 (sequentialLimOne A) := by
   apply (cancel_epi (sequentialLimOneπ A)).1
+  rw [Category.comp_id]
   have h := cokernelComparison_π (𝟭 C) A
   change sequentialLimOneπ A ≫ cokernelComparison (𝟭 C) A =
     productComparison (𝟭 C) A ≫ sequentialLimOneπ A at h
-  simpa only [Functor.id_map, productComparison_id, Category.id_comp, Category.comp_id] using h
+  have h' : sequentialLimOneπ A ≫ cokernelComparison (𝟭 C) A =
+      𝟙 (sequentialProduct A) ≫ sequentialLimOneπ A := by
+    simpa only [Functor.id_map, productComparison_id] using h
+  exact h'.trans (Category.id_comp (sequentialLimOneπ A))
 
 section Composition
 
