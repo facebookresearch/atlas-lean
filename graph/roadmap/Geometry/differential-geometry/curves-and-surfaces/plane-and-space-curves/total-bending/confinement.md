@@ -4,10 +4,9 @@ A long curve in a small ball cannot keep travelling nearly straight. What matter
 
 ## Expansion
 
-- Let $c:[0,L]\to\mathbb R^n$ be smooth and unit speed in the closed ball of centre $o$ and radius $R>0$. With $T=c'$, differentiation gives $(\langle c-o,T\rangle)'=1+\langle c-o,T'\rangle\ge 1-R\kappa$. Thus $L-R\Phi\le\langle c(L)-o,T(L)\rangle-\langle c(0)-o,T(0)\rangle$.
-- For a regular smooth closed traversal in that ball, position and forward unit tangent agree at the seam, so $\Phi\ge L/R$. This dimension-independent inequality is sharp for $n\ge2$: a circle of radius $R$ centred at $o$ in a two-plane has equality. Merely returning to the starting point on an interval does not cancel the endpoint term.
-- Every nonconstant closed polygon in the ball satisfies the strict inequality $L<R\Phi$. For successive forward unit edges $u_i$ from vertices $p_i$, summing edge lengths cyclically gives $L=\sum_i\langle p_i-o,u_{i-1}-u_i\rangle$. At a turn $\theta_i$, the direction jump has norm $2\sin(\theta_i/2)\le\theta_i$, strictly less for $\theta_i>0$; a nonconstant closed chain has at least one such turn.
-- Let $K$ be a compact convex plane region with nonempty interior, whose boundary $b$ is traversed once. For any continuous closed plane traversal $c$ in $K$ of finite positive length, the planar DNA comparison reads $\Phi(c)/L(c)\ge 2\pi/L(b)$. Here $\Phi$ counts the seam for polygonal or piecewise regular data and is the polygonal supremum in general. Indeed the polygon case suffices: inscribed polygons stay in $K$, their lengths approach $L(c)$ along suitable samples, and their turns are bounded by $\Phi(c)$. The numerator on the boundary side needs no smoothness: refining any cyclic boundary sample to include three noncollinear boundary points gives a convex polygon in boundary order, possibly with straight angles, of turn $2\pi$. Refinement bounds the original sample by $2\pi$, and the triangle alone attains it. The inner curve need not be convex or disjoint from the boundary.
+- For an interval loop with $c(0)=c(L)$, the endpoint term is $\langle c(0)-o,T(L)-T(0)\rangle$. Coincident positions alone do not force this to vanish; a smooth closed traversal also matches the forward unit tangents.
+- The cyclic proof of polygonal strictness is distinct from the triangle proof of Theorem 4.9. For a nonconstant cyclic polygon, omit zero-length edges and write $u_i$ for the forward unit edge from $p_i$ and $\theta_i$ for the angle from $u_{i-1}$ to $u_i$. Reindexing the sum of the edge lengths gives $L=\sum_i\langle p_i-o,u_{i-1}-u_i\rangle$. The jump has norm $2\sin(\theta_i/2)\le\theta_i$, strictly so for $\theta_i>0$. At least one turn is positive: edges of positive length all pointing in the same direction cannot close.
+- Let $K$ be a compact convex plane region with nonempty interior, and let $b$ traverse its boundary once. The planar DNA comparison is $\Phi(c)/L(c)\ge 2\pi/L(b)$ for every continuous closed traversal $c$ in $K$ of finite positive length. The polygonal comparison in a general convex region is the essential step. To pass from polygons to $c$, use ordered cyclic samples whose inscribed lengths approach $L(c)$; convexity puts their edges in $K$, and their turns are bounded by $\Phi(c)$. The turn counts the seam for polygonal and piecewise regular traversals and is the supremum over inscribed polygons in general. For the boundary numerator, refine any cyclic sample by inserting three noncollinear boundary points. The refined polygon is convex in boundary order and has total turn $2\pi$, even with straight angles. Refinement cannot decrease total turn, and the inscribed triangle alone attains $2\pi$. No convexity or simplicity of $c$, or separation from $\partial K$, is assumed.
 
 ## Depends on
 
@@ -15,6 +14,13 @@ A long curve in a small ball cannot keep travelling nearly straight. What matter
 - [Ordered samples and their supremum](polygonal-samples.md)
 - [Smooth pieces, cyclic turns and polygonal angles](joints.md)
 - [Length of a differentiable traversal](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+
+## Proof depends on
+
+- [Derivative of the radial component of the tangent](radial-tangent-derivative.md)
+- [Endpoint estimate for an arc in a ball](confined-arc-endpoint-bound.md)
+- [Sharp total curvature bound for a smooth closed curve in a ball](smooth-closed-ball-bound.md)
+- [Strict total curvature bound for a closed polygon in a ball](closed-polygon-ball-bound.md)
 
 ## Sources
 
