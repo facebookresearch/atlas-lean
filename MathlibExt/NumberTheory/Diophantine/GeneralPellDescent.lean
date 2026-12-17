@@ -28,12 +28,12 @@ multiplication by `a + b √D` preserves therefore holds for all nonnegative sol
 
 namespace MetaMathlibExt
 
-/-- **Descent for a generalized Pell equation.** Let `a + b √D` be a unit, `a ^ 2 - D b ^ 2 = 1`
-with `a > 1` and `b ≥ 0`, and let `B` be a bound satisfying the three inequalities `h₁`, `h₂`, `h₃`
-for the equation `x ^ 2 - D y ^ 2 = c`. If a property `P` holds for the solutions with `0 ≤ y < B`
-and is preserved by multiplication by `a + b √D`, then it holds for every solution with
-`x, y ≥ 0`: multiplication by `a - b √D` maps a solution with `y ≥ B` to a solution with
-smaller nonnegative `y`. -/
+/-- **Descent for a generalized Pell equation.** Let `D > 0`, let `a + b √D` be a unit,
+`a ^ 2 - D b ^ 2 = 1` with `a > 1` and `b ≥ 0`, and let `B` be a bound with
+`0 ≤ D B ^ 2 + a ^ 2 c`, `0 ≤ B ^ 2 - b ^ 2 c` and `0 < 2 (a - 1) B ^ 2 + b ^ 2 c`. If a property
+`P` holds for the solutions of `x ^ 2 - D y ^ 2 = c` with `0 ≤ y < B` (and `x` the integer
+square root of `D y ^ 2 + c`) and is preserved by multiplication by `a + b √D`, then it holds
+for every solution with `x, y ≥ 0`. -/
 theorem generalPell_induction {D c a b : ℤ} {B : ℕ} {P : ℤ → ℤ → Prop}
     (hD : 0 < D) (ha : 1 < a) (hb : 0 ≤ b) (hu : a ^ 2 - D * b ^ 2 = 1)
     (h₁ : 0 ≤ D * B ^ 2 + a ^ 2 * c) (h₂ : 0 ≤ (B : ℤ) ^ 2 - b ^ 2 * c)
