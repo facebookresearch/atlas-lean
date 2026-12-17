@@ -90,6 +90,25 @@ private theorem card_add_le_card_sub_of_certificate (A : Finset ℤ) (S P : List
   simp only [List.length_cons, List.length_append, List.length_map] at hlb
   omega
 
+/-- Closes the five side goals left by `apply card_add_le_card_sub_of_certificate _ S P` for
+an explicit finite set and explicit lists `S` of sums and `P` of at most seven positive
+differences: each sum is in `S` and each element of `P` is positive by `omega` from the
+hypotheses in context, and each element of `P` is a difference of two elements of the set. -/
+local macro "certificate_side_goals" : tactic => `(tactic| (
+  · exact Finset.insert_nonempty _ _
+  · intro x hx y hy
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    omega
+  · intro p hp
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
+    rcases hp with h | h | h | h | h | h | h <;> (try subst p) <;>
+      exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
+  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
+      or_false, not_or, not_false_eq_true, and_true]
+    omega
+  · simp))
+
 private theorem exists_sorted_of_card_eq_three (A : Finset ℤ) (h : A.card = 3) :
     ∃ a b c : ℤ, a < b ∧ b < c ∧ A = {a, b, c} := by
   let f := A.orderEmbOfFin h
@@ -142,21 +161,7 @@ private theorem nssd_three_ac_ne_two_b (a b c : ℤ) (hab : a < b) (hbc : b < c)
     : (({a, b, c} : Finset ℤ) + {a, b, c}).card ≤ (({a, b, c} : Finset ℤ) - {a, b, c}).card := by
   apply card_add_le_card_sub_of_certificate _ [2 * a, a + b, a + c, 2 * b, b + c, 2 * c]
       [b - a, c - b, c - a]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_card_le_three (A : Finset ℤ) (h : A.card ≤ 3) :
     (A + A).card ≤ (A - A).card := by
@@ -190,22 +195,7 @@ private theorem nssd_four_ae_eq_two_b (a b c d : ℤ) (hab : a < b) (hbc : b < c
         (({a, b, c, d} : Finset ℤ) - {a, b, c, d}).card := by
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, 2 * b, b + c, b + d, 2 * c, c + d, 2 * d] [c - b, c - a, d - b, d - a]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_four_ac_eq_two_b (a b c d : ℤ) (_hab : a < b) (hbc : b < c) (hcd : c < d)
     (h1 : a + d ≠ b + c)
@@ -215,22 +205,7 @@ private theorem nssd_four_ac_eq_two_b (a b c d : ℤ) (_hab : a < b) (hbc : b < 
         (({a, b, c, d} : Finset ℤ) - {a, b, c, d}).card := by
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + d, 2 * b, b + c, b + d, 2 * c, c + d, 2 * d] [c - b, c - a, d - b, d - a]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_four_rest (a b c d : ℤ) (hab : a < b) (hbc : b < c) (hcd : c < d)
     (h1 : a + d ≠ b + c)
@@ -241,23 +216,7 @@ private theorem nssd_four_rest (a b c d : ℤ) (hab : a < b) (hbc : b < c) (hcd 
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + d, 2 * c, c + d, 2 * d]
           [b - a, c - b, c - a, d - b, d - a]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_card_four (a b c d : ℤ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
     (({a, b, c, d} : Finset ℤ) + {a, b, c, d}).card ≤
@@ -287,25 +246,7 @@ private theorem nssd_five_generic (a b c d e : ℤ) (hab : a < b) (hbc : b < c) 
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, a + d, a + e, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d
           + e, 2 * e] [b - a, c - a, d - a, e - a, e - b, e - c, e - d]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_two_b_bd_eq_two_c (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
     (_hcd : c < d) (hde : d < e)
@@ -316,24 +257,7 @@ private theorem nssd_five_ae_eq_two_b_bd_eq_two_c (a b c d e : ℤ) (hab : a < b
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, c - b, d - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_two_b_bd_ne_two_c (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -344,25 +268,7 @@ private theorem nssd_five_ae_eq_two_b_bd_ne_two_c (a b c d e : ℤ) (hab : a < b
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2
           * e] [b - a, c - a, d - a, e - a, c - b, d - b, d - c]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_two_d_ac_eq_two_b (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -373,24 +279,7 @@ private theorem nssd_five_ae_eq_two_d_ac_eq_two_b (a b c d e : ℤ) (_hab : a < 
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, e - b, e - c]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_two_d_ac_ne_two_b (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -401,25 +290,7 @@ private theorem nssd_five_ae_eq_two_d_ac_ne_two_b (a b c d e : ℤ) (hab : a < b
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2
           * e] [b - a, c - a, d - a, e - a, c - b, e - b, e - c]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_two_c_ad_eq_bc (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
     (hcd : c < d) (_hde : d < e)
@@ -431,24 +302,7 @@ private theorem nssd_five_ae_eq_two_c_ad_eq_bc (a b c d e : ℤ) (hab : a < b) (
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, 2 * b, b + c, b + d, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, c - b, e - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_two_c_ad_ne_bc (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -460,25 +314,7 @@ private theorem nssd_five_ae_eq_two_c_ad_ne_bc (a b c d e : ℤ) (hab : a < b) (
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2
           * e] [c - a, d - a, e - a, c - b, d - b, e - b, d - c]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bc_ac_eq_two_b (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -489,24 +325,7 @@ private theorem nssd_five_ae_eq_bc_ac_eq_two_b (a b c d e : ℤ) (_hab : a < b) 
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + d, 2 * b, b + c, b + d, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, d - b, d - c]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bc_ad_two_b_bd_two_c (a b c d e : ℤ) (_hab : a < b) (_hbc : b < c)
     (_hcd : c < d) (hde : d < e)
@@ -519,23 +338,7 @@ private theorem nssd_five_ae_eq_bc_ad_two_b_bd_two_c (a b c d e : ℤ) (_hab : a
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, 2 * b, b + c, 2 * c, c + d, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, c - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bc_ad_two_b_bd_ne (a b c d e : ℤ) (hab : a < b) (_hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -548,24 +351,7 @@ private theorem nssd_five_ae_eq_bc_ad_two_b_bd_ne (a b c d e : ℤ) (hab : a < b
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, 2 * b, b + c, b + d, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, c - b, d - c]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bc_ad_ne_bd_two_c (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -578,24 +364,7 @@ private theorem nssd_five_ae_eq_bc_ad_ne_bd_two_c (a b c d e : ℤ) (hab : a < b
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, c - b, d - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bc_rest (a b c d e : ℤ) (hab : a < b) (hbc : b < c) (hcd : c < d)
     (hde : d < e)
@@ -608,25 +377,7 @@ private theorem nssd_five_ae_eq_bc_rest (a b c d e : ℤ) (hab : a < b) (hbc : b
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2
           * e] [b - a, c - a, d - a, e - a, c - b, d - b, d - c]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_cd_ac_two_b_ad_bc (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
     (_hcd : c < d) (hde : d < e)
@@ -638,23 +389,7 @@ private theorem nssd_five_ae_eq_cd_ac_two_b_ad_bc (a b c d e : ℤ) (_hab : a < 
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, 2 * b, b + c, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, e - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_cd_ac_two_b_ad_ne (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -666,24 +401,7 @@ private theorem nssd_five_ae_eq_cd_ac_two_b_ad_ne (a b c d e : ℤ) (_hab : a < 
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, d - b, e - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_cd_ac_ne_ad_two_b (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -695,24 +413,7 @@ private theorem nssd_five_ae_eq_cd_ac_ne_ad_two_b (a b c d e : ℤ) (hab : a < b
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, c - b, e - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_cd_ac_ne_ad_ne_ad_bc (a b c d e : ℤ) (hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -725,24 +426,7 @@ private theorem nssd_five_ae_eq_cd_ac_ne_ad_ne_ad_bc (a b c d e : ℤ) (hab : a 
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, 2 * b, b + c, b + d, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, c - b, e - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_cd_rest (a b c d e : ℤ) (hab : a < b) (hbc : b < c) (hcd : c < d)
     (hde : d < e)
@@ -755,25 +439,7 @@ private theorem nssd_five_ae_eq_cd_rest (a b c d e : ℤ) (hab : a < b) (hbc : b
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2
           * e] [b - a, c - a, d - a, e - a, c - b, d - b, e - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bd_ac_two_b_ad_two_c (a b c d e : ℤ) (_hab : a < b) (_hbc : b < c)
     (_hcd : c < d) (hde : d < e)
@@ -786,23 +452,7 @@ private theorem nssd_five_ae_eq_bd_ac_two_b_ad_two_c (a b c d e : ℤ) (_hab : a
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, 2 * b, b + c, b + d, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, d - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bd_ac_two_b_ad_ne (a b c d e : ℤ) (_hab : a < b) (_hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -815,24 +465,7 @@ private theorem nssd_five_ae_eq_bd_ac_two_b_ad_ne (a b c d e : ℤ) (_hab : a < 
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + d, 2 * b, b + c, b + d, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, d - b, d - c]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bd_ad_two_b (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -845,24 +478,7 @@ private theorem nssd_five_ae_eq_bd_ad_two_b (a b c d e : ℤ) (_hab : a < b) (hb
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, 2 * b, b + c, b + d, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, c - b, d - c]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bd_ntb_ad_bc_be_two_c (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
     (_hcd : c < d) (_hde : d < e)
@@ -877,23 +493,7 @@ private theorem nssd_five_ae_eq_bd_ntb_ad_bc_be_two_c (a b c d e : ℤ) (_hab : 
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, 2 * b, b + c, b + d, 2 * c, c + d, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, c - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bd_ntb_ad_bc_be_ne (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
     (_hcd : c < d) (hde : d < e)
@@ -908,24 +508,7 @@ private theorem nssd_five_ae_eq_bd_ntb_ad_bc_be_ne (a b c d e : ℤ) (_hab : a <
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, 2 * b, b + c, b + d, b + e, 2 * c, c + d, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, c - b, e - c]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bd_ntb_ad_two_c (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -940,24 +523,7 @@ private theorem nssd_five_ae_eq_bd_ntb_ad_two_c (a b c d e : ℤ) (_hab : a < b)
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2 * e]
           [b - a, c - a, d - a, e - a, c - b, d - b]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_bd_ntb_rest (a b c d e : ℤ) (_hab : a < b) (hbc : b < c)
     (hcd : c < d) (hde : d < e)
@@ -972,25 +538,7 @@ private theorem nssd_five_ae_eq_bd_ntb_rest (a b c d e : ℤ) (_hab : a < b) (hb
   apply card_add_le_card_sub_of_certificate _
       [2 * a, a + b, a + c, a + d, 2 * b, b + c, b + d, b + e, 2 * c, c + d, c + e, 2 * d, d + e, 2
           * e] [b - a, c - a, d - a, e - a, c - b, d - b, d - c]
-  · exact Finset.insert_nonempty _ _
-  · intro x hx y hy
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx hy
-    simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · intro p hp
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
-    rcases hp with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-    · exact ⟨by omega, Finset.sub_mem_sub (by simp) (by simp)⟩
-  · simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, List.nodup_nil,
-      or_false, not_or, not_false_eq_true, and_true]
-    omega
-  · simp
+  certificate_side_goals
 
 private theorem nssd_five_ae_eq_two_b (a b c d e : ℤ) (hab : a < b) (hbc : b < c) (hcd : c < d)
     (hde : d < e)
