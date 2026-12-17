@@ -13,6 +13,10 @@ $$\operatorname{Sk}(X_K)=\operatorname{Sk}(\mathcal X).$$
 
 - [The weight function increases under retraction to an sncd skeleton](weight-function-increases-under-retraction-to-an-sncd-skeleton.md)
 
+## Expansion
+
+- Prove that if $K_X$ is semi-ample over $C^\circ$ and $\mathcal X$ is a dlt-model of $X$, then for every $m\ge1$ and every nonzero $m$-pluricanonical form $\omega$ on $X_K$, the set where $\operatorname{wt}_\omega$ takes its minimum lies in $\operatorname{Sk}(\mathcal X)$ (Nicaise and Xu, 2016, arXiv:1307.4041v2, Proposition 3.3.2 and its proof, pp. 10–11).
+
 ## Sources
 
-- Johannes Nicaise and Chenyang Xu, *The essential skeleton of a degeneration of algebraic varieties*, [arXiv:1307.4041v2](https://arxiv.org/abs/1307.4041v2) (2016), published as American Journal of Mathematics 138 (2016), no. 6, 1645–1667, Theorem 3.3.3 and its proof, p. 11.
+- Johannes Nicaise and Chenyang Xu, *The essential skeleton of a degeneration of algebraic varieties*, [arXiv:1307.4041v2](https://arxiv.org/abs/1307.4041v2) (2016), read; published as American Journal of Mathematics 138 (2016), no. 6, 1645–1667, Theorem 3.3.3 and its proof, p. 11.

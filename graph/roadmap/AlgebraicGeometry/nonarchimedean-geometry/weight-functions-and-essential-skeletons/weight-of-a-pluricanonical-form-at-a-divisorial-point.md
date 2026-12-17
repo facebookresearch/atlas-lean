@@ -11,10 +11,11 @@ It does not depend on the choice of $(\mathcal X,E)$, by [the model independence
 ## Depends on
 
 - [Sncd-model and its Berkovich skeleton](sncd-model-and-its-berkovich-skeleton.md)
+- [The divisorial weight does not depend on the model](divisorial-weight-does-not-depend-on-the-model.md)
 
 ## Proof depends on
 
-- [The divisorial weight does not depend on the model](divisorial-weight-does-not-depend-on-the-model.md)
+None.
 
 ## Sources
 
