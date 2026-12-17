@@ -11,7 +11,7 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.Sequence
 public import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.OrderedHybridObjective
 public import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.OrderedPassQuantiles
-public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Nat.Nth
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -34,44 +34,40 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 open AnonymousPricingConstant RevenueCurveLaw
 open OddsCurve (odds)
 
-/-- **Increasing enumeration of a finite set of natural numbers.** For `i < #s`,
-`increasingEnum s i` is the element of `s` with exactly `i` smaller elements in `s`; the value
-`0` for `i ≥ #s` is never used. -/
-def increasingEnum (s : Finset ℕ) (i : ℕ) : ℕ :=
-  if hi : i < s.card then s.orderEmbOfFin rfl ⟨i, hi⟩ else 0
+/-- **Increasing enumeration of a finite set of natural numbers.** `increasingEnum s` is
+Mathlib's `Nat.nth (· ∈ s)`: for `i < #s`, `increasingEnum s i` is the element of `s` with exactly
+`i` smaller elements in `s`, and it is `0` for `i ≥ #s`. -/
+noncomputable def increasingEnum (s : Finset ℕ) (i : ℕ) : ℕ :=
+  Nat.nth (· ∈ s) i
 
 /-- For `i < #s`, the `i`-th element `increasingEnum s i` of `s` lies in `s`. -/
 theorem increasingEnum_mem {s : Finset ℕ} {i : ℕ} (hi : i < s.card) :
     increasingEnum s i ∈ s := by
-  rw [increasingEnum, dite_eq_left hi]
-  exact Finset.orderEmbOfFin_mem _ _ _
-
-/-- Summing `f` over `s` in increasing order: `∑ i < #s, f (increasingEnum s i) = ∑ i ∈ s, f i`. -/
-theorem sum_range_increasingEnum (s : Finset ℕ) (f : ℕ → ℝ) :
-    (∑ i ∈ Finset.range s.card, f (increasingEnum s i)) = ∑ i ∈ s, f i := by
-  calc
-    _ = ∑ i : Fin s.card, f (increasingEnum s i) := Finset.sum_range _
-    _ = ∑ i : Fin s.card, f (s.orderEmbOfFin rfl i) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [increasingEnum, dite_eq_left i.isLt]
-    _ = ∑ i ∈ Finset.univ.map (s.orderEmbOfFin rfl).toEmbedding, f i :=
-      (Finset.sum_map Finset.univ (s.orderEmbOfFin rfl).toEmbedding f).symm
-    _ = _ := by rw [Finset.map_orderEmbOfFin_univ]
+  have hf : (Set.ofPred (· ∈ s)).Finite := s.finite_toSet
+  have hs : hf.toFinset = s := by
+    ext a
+    rw [Set.Finite.mem_toFinset]
+    exact Iff.rfl
+  exact Nat.nth_mem_of_lt_card hf (by rw [hs]; exact hi)
 
 /-- Multiplying `f` over `s` in increasing order:
 `∏ i < #s, f (increasingEnum s i) = ∏ i ∈ s, f i`. -/
-theorem prod_range_increasingEnum (s : Finset ℕ) (f : ℕ → ℝ) :
+@[to_additive /-- Summing `f` over `s` in increasing order:
+`∑ i < #s, f (increasingEnum s i) = ∑ i ∈ s, f i`. -/]
+theorem prod_range_increasingEnum {M : Type*} [CommMonoid M] (s : Finset ℕ) (f : ℕ → M) :
     (∏ i ∈ Finset.range s.card, f (increasingEnum s i)) = ∏ i ∈ s, f i := by
-  calc
-    _ = ∏ i : Fin s.card, f (increasingEnum s i) := Finset.prod_range _
-    _ = ∏ i : Fin s.card, f (s.orderEmbOfFin rfl i) := by
-      apply Finset.prod_congr rfl
-      intro i _
-      rw [increasingEnum, dite_eq_left i.isLt]
-    _ = ∏ i ∈ Finset.univ.map (s.orderEmbOfFin rfl).toEmbedding, f i :=
-      (Finset.prod_map Finset.univ (s.orderEmbOfFin rfl).toEmbedding f).symm
-    _ = _ := by rw [Finset.map_orderEmbOfFin_univ]
+  have hf : (Set.ofPred (· ∈ s)).Finite := s.finite_toSet
+  have hs : hf.toFinset = s := by
+    ext a
+    rw [Set.Finite.mem_toFinset]
+    exact Iff.rfl
+  refine Finset.prod_nbij (increasingEnum s)
+    (fun i hi => increasingEnum_mem (Finset.mem_range.mp hi)) ?_ ?_ (fun _ _ => rfl)
+  · intro i hi j hj hij
+    exact Nat.nth_injOn hf (by simpa [hs] using hi) (by simpa [hs] using hj) hij
+  · intro x hx
+    obtain ⟨n, hn, hnx⟩ := Nat.exists_lt_card_finite_nth_eq hf (Finset.mem_coe.mp hx)
+    exact ⟨n, by simpa [hs] using hn, hnx⟩
 
 /-- Reindexing along the increasing enumeration leaves the hybrid P1 objective unchanged: the
 objective of `i ↦ r (increasingEnum s i)` over `range #s` is that of `r` over `s`. -/

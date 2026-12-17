@@ -11,8 +11,6 @@ module
 public import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.FiniteRunObjective
 public import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.SequenceTop
 public import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.TopOrderedObjective
-public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
