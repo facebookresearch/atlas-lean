@@ -86,15 +86,6 @@ private theorem paperfoldingSeq_even_add (j m : ℕ) (hm : m % 2 = 1) :
   simp only [decide_eq_true_eq]
   omega
 
-private theorem factorList_succ (n i : ℕ) :
-    factorList paperfoldingSeq (n + 1) i =
-      paperfoldingSeq i :: factorList paperfoldingSeq n (i + 1) := by
-  simp only [factorList, List.ofFn_succ, factor_apply, Fin.val_zero, Nat.add_zero]
-  congr 2
-  funext s
-  change paperfoldingSeq (i + (s.val + 1)) = paperfoldingSeq (i + 1 + s.val)
-  rw [Nat.add_right_comm, Nat.add_assoc]
-
 private theorem redWord_cons_iterate (a b : Bool) (w : List Bool) (k : ℕ)
     (h : redWord (b :: w) = List.iterate Bool.not b k) :
     redWord (a :: b :: w) =
