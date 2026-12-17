@@ -25,3 +25,7 @@ The articles treat curvature through local defining functions, the shape operato
 - [Principal curvatures from the height Hessian](graph-principal-curvatures.md)
 - [Principal lines from the height Hessian](graph-principal-lines.md)
 - [Principal axes of the quadratic contact graph](principal-axes-of-contact.md)
+- [Normal curvature in a unit tangent direction](directional-normal-curvature.md)
+- [The normal component of a surface curve’s acceleration](normal-acceleration-projection.md)
+- [Euler’s formula for normal curvature](euler-normal-curvature.md)
+- [Meusnier’s relation between space and normal curvature](meusnier-curvature-relation.md)
