@@ -231,6 +231,25 @@ private theorem lookupMethod_origin {ct : ClassTable} {m : MName} {C : CName}
     rw [← hpm, ← hpe]
     exact List.mem_of_find?_eq_some hp
 
+/-- Successful lookup of a method signature and body identifies a class in the table, above
+or equal to the receiver's class, that declares that exact method. Its parameter declarations
+pair the signature's classes with the body's names in order.
+
+Sources: Igarashi, Pierce and Wadler (2001), Fig. 1 and Appendix A.1, Lemma A.1.4. -/
+theorem method_lookup_declaration {ct : ClassTable} {m : MName} {K : CName}
+    {Bs : List CName} {B : CName} {xs : List VName} {e : Expr}
+    (ht : mtype ct m K = some (Bs, B)) (hb : mbody ct m K = some (xs, e)) :
+    ∃ cd ∈ ct, Subtype ct K cd.name ∧ (m, ⟨B, Bs.zip xs, e⟩) ∈ cd.methods := by
+  obtain ⟨md, hm, ht'⟩ := Option.map_eq_some_iff.mp ht
+  obtain ⟨md', hm', hb'⟩ := Option.map_eq_some_iff.mp hb
+  cases hm.symm.trans hm'
+  simp only [Prod.mk.injEq] at ht' hb'
+  obtain ⟨D, cd, hD, hl, hd⟩ := lookupMethod_origin hm
+  have hn : cd.name = D :=
+    beq_iff_eq.mp (List.find?_some (p := fun d : ClassDecl => d.name == D) hl)
+  refine ⟨cd, List.mem_of_find?_eq_some hl, hn ▸ subtype_of_mem_supersAux _ _ _ hD, ?_⟩
+  rwa [← ht'.2, ← hb'.2, ← List.zip_of_prod ht'.1 hb'.1]
+
 /-- The body a method lookup finds types in its declaring class's method
 context at a subtype of the declared return type
 (TOPLAS Lemma A.1.4; AFP `A-1-4`). -/
@@ -239,22 +258,9 @@ theorem method_body_typing {ct : ClassTable} (hok : TableOk ct) {m : MName}
     (hmt : mtype ct m C0 = some (Ds, D)) (hmb : mbody ct m C0 = some (xs, e)) :
     ∃ D0, Subtype ct C0 D0 ∧ ∃ C, Subtype ct C D ∧
       Typing ct (contextOf D0 (Ds.zip xs)) e C := by
-  obtain ⟨md, hmd, heq1⟩ := Option.map_eq_some_iff.mp hmt
-  obtain ⟨md', hmd', heq2⟩ := Option.map_eq_some_iff.mp hmb
-  rw [hmd, Option.some.injEq] at hmd'
-  subst hmd'
-  simp only [Prod.mk.injEq] at heq1 heq2
-  obtain ⟨D0, cd, hD0, hlk, hmem⟩ := lookupMethod_origin hmd
-  have hcd : cd ∈ ct := List.mem_of_find?_eq_some hlk
-  have hname : cd.name = D0 :=
-    beq_iff_eq.mp (List.find?_some (p := fun d : ClassDecl => d.name == D0) hlk)
-  obtain ⟨A, hA, hAsub⟩ := ((hok cd hcd).2 (m, md) hmem).1
-  have hzip : Ds.zip xs = md.params := (List.zip_of_prod heq1.1 heq2.1).symm
-  refine ⟨D0, subtype_of_mem_supersAux _ _ _ hD0, A, ?_, ?_⟩
-  · rw [← heq1.2]
-    exact hAsub
-  · rw [hzip, ← hname, ← heq2.2]
-    exact hA
+  obtain ⟨cd, hc, hs, hm⟩ := method_lookup_declaration hmt hmb
+  obtain ⟨A, ht, hA⟩ := ((hok cd hc).2 _ hm).1
+  exact ⟨cd.name, hs, A, hA, ht⟩
 
 /-- A variable substitution hit returns the paired term
 (helper for the method-invocation substitution). -/
