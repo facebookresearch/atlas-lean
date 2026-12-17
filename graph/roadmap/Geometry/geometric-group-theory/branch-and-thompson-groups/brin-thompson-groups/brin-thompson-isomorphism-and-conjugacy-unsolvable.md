@@ -23,7 +23,11 @@ The source does not settle these problems for Thompson's group $V$ itself and no
 
 ## Expansion
 
-The source proves that every finitely generated right-angled Artin group, the group of a finite graph, embeds in $nV$ for some $n$ (indeed every virtually special group does). Bridson's undecidability results for right-angled Artin groups, an unsolvable isomorphism problem for finitely presented subgroups and a subgroup with unsolvable conjugacy and membership problems, then transfer to $nV$. The embedding theorem is the source's main result; a good expansion links a page for it.
+- Prove that for every finite simple graph $\Gamma$ with $k$ vertices and $\ell$ pairs of distinct vertices not joined by an edge, the right-angled Artin group $A_\Gamma$ embeds in $nV$ for $n=k+\ell$ (Belk, Bleak and Matucci, 2016, arXiv:1602.08635v1, Theorem 1.1, p. 2, and its proof in Section 4, pp. 4–6; published as Math. Proc. Cambridge Philos. Soc. 169 (2020)).
+- Prove that some right-angled Artin group $A_\Gamma$ of a finite graph has unsolvable isomorphism problem for its finitely presented subgroups and has a subgroup with unsolvable subgroup membership problem and unsolvable conjugacy problem (stated without proof in Belk, Bleak and Matucci, 2016, arXiv:1602.08635v1, Section 1, p. 3, citing M. Bridson, *On the subgroups of right-angled Artin groups and mapping class groups*; published as Math. Proc. Cambridge Philos. Soc. 169 (2020)).
+- Prove that if a finitely generated group $A$ embeds in a finitely generated group $G$, then an unsolvable isomorphism problem for finitely presented subgroups of $A$ gives one for finitely presented subgroups of $G$, and a subgroup $H\le A$ with unsolvable membership and conjugacy problems in $A$ has unsolvable membership and conjugacy problems as a subgroup of $G$ (not covered in Belk, Bleak and Matucci, 2016, arXiv:1602.08635v1, Section 1, p. 3; published as Math. Proc. Cambridge Philos. Soc. 169 (2020)).
+
+The embedding theorem is the source's main result; a good expansion links a page for it.
 
 ## Sources
 
