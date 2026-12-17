@@ -135,14 +135,14 @@ private theorem fract_cfXi_pos (x : ℝ) (hx : Irrational x) (n : ℕ) :
     0 < Int.fract (cfXi x n) :=
   lt_of_le_of_ne' (Int.fract_nonneg _) (fract_cfXi_ne x hx n)
 
-private theorem fract_cfXi_lt_one (x : ℝ) (_hx : Irrational x) (n : ℕ) :
+private theorem fract_cfXi_lt_one (x : ℝ) (n : ℕ) :
     Int.fract (cfXi x n) < 1 :=
   Int.fract_lt_one _
 
 /-- Complete quotients from index one on exceed one. -/
 private theorem one_lt_cfXi_succ (x : ℝ) (hx : Irrational x) (n : ℕ) :
     1 < cfXi x (n + 1) :=
-  (one_lt_inv₀ (fract_cfXi_pos x hx n)).mpr (fract_cfXi_lt_one x hx n)
+  (one_lt_inv₀ (fract_cfXi_pos x hx n)).mpr (fract_cfXi_lt_one x n)
 
 private theorem floor_cfXi_ge_one (x : ℝ) (hx : Irrational x) (n : ℕ) :
     1 ≤ ⌊cfXi x (n + 1)⌋ := by

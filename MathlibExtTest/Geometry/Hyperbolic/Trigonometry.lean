@@ -57,8 +57,9 @@ example {x y z : Hyperboloid n} (hxy : x ≠ y)
     angle y x z < π ∧ 0 < angle y x z := by
   have hs := (sin_angle_pos hxy h).1
   have hsum := angle_add_angle_add_angle_lt_pi hxy h
-  refine ⟨by linarith [angle_nonneg x y z, angle_nonneg x z y], ?_⟩
-  exact lt_of_le_of_ne (angle_nonneg y x z) fun h0 => by rw [← h0, sin_zero] at hs; simp at hs
+  refine ⟨by linarith [show 0 ≤ angle x y z from Real.arccos_nonneg _,
+    show 0 ≤ angle x z y from Real.arccos_nonneg _], ?_⟩
+  exact lt_of_le_of_ne (Real.arccos_nonneg _) fun h0 => by rw [← h0, sin_zero] at hs; simp at hs
 
 -- The comparison angle of curvature `-1` agrees with the actual angle; in particular it is
 -- symmetric in the two other points.
