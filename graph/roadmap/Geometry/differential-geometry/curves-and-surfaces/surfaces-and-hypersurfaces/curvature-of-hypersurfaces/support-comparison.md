@@ -4,14 +4,13 @@ Two sheets that touch from one side can be compared before their principal axes 
 
 ## Expansion
 
-- If two smooth embedded surface patches meet at an interior point and one stays locally in one closed side of the other, their tangent planes coincide there. In orthonormal coordinates over that plane with the same upward normal, local one-sided support is exactly an ordering of their heights near the point.
-- For heights $f\ge g$ with equality and zero slopes at the origin, $D^2(f-g)(0)$ is positive semidefinite. With $S=-dN$ and the upward normal this gives $\langle S_fv,v\rangle\ge\langle S_gv,v\rangle$ for every tangent $v$.
-- Taking minima and maxima compares both ordered eigenvalues in the same direction, hence also their sums. If the smaller principal curvature of $g$ is nonnegative then $K_f\ge K_g$; without a sign condition the determinant comparison does not follow.
-- The converse from ordered eigenvalues fails even with strict inequalities: the tangent quadratic graphs with Hessians $\operatorname{diag}(4,2)$ and $\operatorname{diag}(1,3)$ have strictly ordered minima and maxima but their height difference takes both signs arbitrarily close to the origin.
-- If both principal curvatures are positive relative to the upward normal at a point, the height graph is strictly convex on a sufficiently small convex coordinate disc; its tangent plane meets it there only at the contact point. Conversely, supporting tangent planes of a smooth convex body imply nonnegative Gaussian curvature on its boundary, without strict convexity.
-- A nonempty compact smooth embedded surface without boundary contained in a closed ball of radius $R>0$ has a point with $K\ge R^{-2}$. In particular every such compact surface has an elliptic point; strict inequality against the specified ball bound is not guaranteed.
-- The same lower bound on the maximum of $K$ holds for a nonempty compact smooth embedded surface without boundary in a solid circular cylinder of radius $R>0$. Compactness here is a hypothesis on the surface, not on its enclosing cylinder.
-- For a smooth boundaryless surface with $K>0$ throughout, each connected component of its intersection with a plane is an isolated point of contact or a transverse regular plane curve with nowhere-zero curvature. With a consistent orientation on a curve component its signed curvature has constant sign.
+- If two smooth embedded surface patches meet at an interior point and one lies locally on one closed side of the other, show that their tangent planes agree. In common orthonormal graph coordinates with the same upward normal, identify one-sided support with the corresponding ordering of the heights near the contact point.
+- Deduce the comparison of the sums of the ordered principal curvatures, and show why the determinant comparison does not follow without a sign hypothesis.
+- Show that the spectral converse fails even under strict inequalities: the tangent quadratic graphs with Hessians $\operatorname{diag}(4,2)$ and $\operatorname{diag}(1,3)$ have strictly ordered minima and maxima, yet their height difference takes both signs arbitrarily close to the origin.
+- Use supporting tangent planes to show that the smooth boundary of a convex body has nonnegative Gaussian curvature, without assuming strict convexity.
+- Show that a nonempty compact smooth embedded surface without boundary contained in a closed ball of radius $R>0$ has a point with $K\ge R^{-2}$. Deduce that every nonempty compact smooth embedded surface without boundary has an elliptic point, and account for equality in the specified ball bound.
+- Show that a nonempty compact smooth embedded surface without boundary contained in a solid circular cylinder of radius $R>0$ also has a point with $K\ge R^{-2}$. Compactness is required of the surface, not of the cylinder.
+- For a smooth surface without boundary and with $K>0$ everywhere, show that each connected component of its intersection with a plane is either an isolated tangency point or a transverse regular plane curve with nowhere-zero curvature. For a consistent orientation of such a curve component, show that its signed curvature has constant sign.
 
 ## Depends on
 
@@ -20,8 +19,13 @@ Two sheets that touch from one side can be compared before their principal axes 
 
 ## Proof depends on
 
+
 - [The Hessian at a local minimum](../../../../../Analysis/real-functions/multivariable-calculus/hessian-matrix/is-local-min-hessian-quadratic-nonneg.md)
 - [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Ordered heights give ordered shape forms](one-sided-shape-order.md)
+- [One-sided contact orders both principal curvatures](one-sided-principal-curvature-order.md)
+- [Gaussian curvature comparison at nonnegative support](one-sided-gaussian-curvature-order.md)
+- [Positive principal curvatures give a locally strictly convex graph](positive-curvatures-strictly-convex-graph.md)
 
 ## Sources
 
