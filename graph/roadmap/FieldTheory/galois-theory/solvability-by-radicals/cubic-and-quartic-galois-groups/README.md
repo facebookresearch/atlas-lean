@@ -10,3 +10,7 @@
 - [Coefficients and discriminant of the cubic resolvent](quartic-resolvent-coefficients-and-discriminant.md)
 - [The splitting field of the resolvent as a fixed field](the-resolvent-fixed-field.md)
 - [Determining a quartic Galois group from its cubic resolvent](quartic-group-from-resolvent-degree.md)
+- [A transitive Galois action on distinct roots implies irreducibility](transitive-roots-imply-irreducible.md)
+- [The normal Klein four subgroup of the symmetric group on four letters](normal-klein-four-in-s4.md)
+- [The stabilizer of a pairing of four letters](four-letter-pairing-stabilizer.md)
+- [Every order-eight subgroup of the symmetric group on four letters contains the normal Klein four subgroup](order-eight-subgroups-contain-klein-four.md)
