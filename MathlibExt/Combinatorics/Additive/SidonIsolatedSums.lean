@@ -29,7 +29,8 @@ The sumset of a sufficiently large finite Sidon set contains arbitrarily many is
 
 namespace MathlibExt.Combinatorics.ErdosSidonIsolatedSumsWanted
 
-/-! Source record `EP-152`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`EP-152`), CC BY 4.0. -/
 
 /-- **Finite Sidon sets of natural numbers.** A finite set $A$ of natural numbers is a Sidon set
 when every equality $a + b = c + d$ with $a, b, c, d \in A$ is trivial, that is, $a = c$ and
@@ -258,7 +259,7 @@ private lemma card_quadruples_le_card_gap_diff {A : Finset ℤ} (hA : (A : Set �
   let Q₀ := Q.filter (fun q ↦ q.1.1 = q.2.1)
   let Q₁ := Q.filter (fun q ↦ q.1.2 = q.2.2)
   let Q' := Q.filter (fun q ↦ q.1.1 ≠ q.2.1 ∧ q.1.2 ≠ q.2.2)
-  have h₀ : Q₀.card ≤ A.card := by
+  have card_first_eq_le_card_A : Q₀.card ≤ A.card := by
     apply card_le_card_of_injOn (fun q ↦ q.1.1)
     · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ hq
       exact (mem_quadruples.mp (mem_filter.mp hq).1).1.1
@@ -273,21 +274,15 @@ private lemma card_quadruples_le_card_gap_diff {A : Finset ℤ} (hA : (A : Set �
       obtain ⟨rfl, rfl⟩ := eq_of_sub_eq hA hd hb hd' hb' (by omega) (by omega)
       have hcc : c = c' := by omega
       exact Prod.ext (Prod.ext he rfl) (Prod.ext hcc rfl)
+  -- Swapping the summands in both pairs sends `Q₁` injectively into `Q₀`.
   have h₁ : Q₁.card ≤ A.card := by
-    apply card_le_card_of_injOn (fun q ↦ q.1.2)
-    · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ hq
-      exact (mem_quadruples.mp (mem_filter.mp hq).1).1.2
-    · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ hq ⟨⟨a', b'⟩, ⟨c', d'⟩⟩ hq' he
-      obtain ⟨hq, hbd⟩ := mem_filter.mp hq
-      obtain ⟨hq', hbd'⟩ := mem_filter.mp hq'
-      obtain ⟨⟨ha, _⟩, ⟨hc, _⟩, hsum⟩ := mem_quadruples.mp hq
-      obtain ⟨⟨ha', _⟩, ⟨hc', _⟩, hsum'⟩ := mem_quadruples.mp hq'
-      change b = d at hbd
-      change b' = d' at hbd'
-      change b = b' at he
-      obtain ⟨rfl, rfl⟩ := eq_of_sub_eq hA hc ha hc' ha' (by omega) (by omega)
-      have hdd : d = d' := by omega
-      exact Prod.ext (Prod.ext rfl he) (Prod.ext rfl hdd)
+    refine le_trans ?_ card_first_eq_le_card_A
+    apply card_le_card_of_injOn (Prod.map Prod.swap Prod.swap) _
+      (Prod.swap_injective.prodMap Prod.swap_injective).injOn
+    rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ hq
+    obtain ⟨hq, hbd⟩ := mem_filter.mp hq
+    obtain ⟨⟨ha, hb⟩, ⟨hc, hd⟩, hsum⟩ := mem_quadruples.mp hq
+    exact mem_filter.mpr ⟨mem_quadruples.mpr ⟨⟨hb, ha⟩, ⟨hd, hc⟩, by omega⟩, hbd⟩
   have hgood : Q'.card ≤ (gap (A - A) k).card := by
     apply card_le_card_of_injOn (fun q ↦ q.1.1 - q.2.1)
     · rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ hq
@@ -456,12 +451,12 @@ private lemma card_isolated_image_int (S : Finset ℕ) :
   rfl
 
 /--
-**Large Sidon sets have many isolated sums.** For every natural number $M \ge 1$ there is a
-natural number $K$ such that every finite Sidon set $A$ of natural numbers with at least $K$
-elements has at least $M$ isolated elements in its sumset $A + A = \{x + y : x, y \in A\}$. Here
-$A$ is a Sidon set when $a + b = c + d$ with $a, b, c, d \in A$ implies $\{a, b\} = \{c, d\}$,
-and an element $s$ of $A + A$ is isolated when $s + 1 \notin A + A$ and either $s = 0$ or
-$s - 1 \notin A + A$.
+**Erdős Problem 152 on isolated sums of Sidon sets, as a statement.** For every natural number
+$M \ge 1$ there is a natural number $K$ such that every finite Sidon set $A$ of natural numbers with
+at least $K$ elements has at least $M$ isolated elements in its sumset
+$A + A = \{x + y : x, y \in A\}$. Here $A$ is a Sidon set when $a + b = c + d$ with
+$a, b, c, d \in A$ implies $\{a, b\} = \{c, d\}$, and an element $s$ of $A + A$ is isolated when
+$s + 1 \notin A + A$ and either $s = 0$ or $s - 1 \notin A + A$.
 
 This answers Erdős Problem 152 affirmatively: Tsoukalas et al. show, with a Lean proof, that
 every Sidon set $A$ of $n$ natural numbers has at least $(n^2 - 100n - 16)/16$ isolated elements

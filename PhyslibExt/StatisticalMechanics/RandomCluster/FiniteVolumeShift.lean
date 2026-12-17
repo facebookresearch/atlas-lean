@@ -81,6 +81,7 @@ open in `reCfgIso σ ω` iff `σ e` is open in `ω`. For `V = W` it is `reCfg`
 noncomputable def reCfgIso (σ : V ≃ W) (ω : ConfigSpace (Sym2 W)) : ConfigSpace (Sym2 V) :=
   fun e => ω (Sym2.map σ e)
 
+omit [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W] in
 lemma fvs_reCfgIso_apply (σ : V ≃ W) (ω : ConfigSpace (Sym2 W)) (e : Sym2 V) :
     reCfgIso σ ω e = ω (Sym2.map σ e) := rfl
 
@@ -145,6 +146,7 @@ lemma fvs_mem_edgeFinset_map_symm (σ : V ≃ W)
   rw [Sym2.map_mk, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet, hσ]
   simpa using he
 
+omit [DecidableEq V] [DecidableEq W] in
 lemma fvs_edgeProduct_reCfgIso (σ : V ≃ W)
     (hσ : ∀ x y, G.Adj x y ↔ H.Adj (σ x) (σ y)) (p : ℝ) (ω : ConfigSpace (Sym2 W)) :
     edgeProduct G p (reCfgIso σ ω) = edgeProduct H p ω := by

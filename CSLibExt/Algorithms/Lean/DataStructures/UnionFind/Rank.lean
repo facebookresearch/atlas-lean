@@ -65,10 +65,6 @@ inductive Reachable : UnionFind → Prop
 def RankBounded (uf : UnionFind) : Prop :=
   ∀ r, r < uf.size → uf.parent r = r → 2 ^ uf.rank r ≤ classSize uf r
 
-theorem classSize_le_size (uf : UnionFind) (r : ℕ) : classSize uf r ≤ uf.size := by
-  unfold classSize
-  exact (Finset.card_filter_le _ _).trans (by simp)
-
 private theorem rootD_of_not_lt {uf : UnionFind} {i : ℕ} (h : ¬ i < uf.size) :
     uf.rootD i = i := by
   simp [UnionFind.rootD, h]
@@ -140,6 +136,32 @@ theorem rankBounded_find {uf : UnionFind} (h : RankBounded uf) (x : Fin uf.size)
   rw [rank_find, hcls]
   exact h r hr hroot'
 
+/-- Merging the classes of `a` and `b` into `w ∈ {a, b}`: the elements of `s` sent to `w`
+after the merge are those whose image under `f` was `a` or `b`. -/
+private theorem filter_merge_self (s : Finset ℕ) (f : ℕ → ℕ) {a b w : ℕ} (hw : w = a ∨ w = b) :
+    s.filter (fun i => (if f i = a ∨ f i = b then w else f i) = w) =
+      s.filter (fun i => f i = a ∨ f i = b) := by
+  apply Finset.filter_congr
+  intro i _
+  by_cases h1 : f i = a ∨ f i = b
+  · simp [h1]
+  · rw [ite_eq_right h1]
+    exact ⟨fun h2 => absurd (h2 ▸ hw) h1, fun h2 => absurd h2 h1⟩
+
+/-- Merging the classes of `a` and `b` into `w ∈ {a, b}` leaves the class of any `r ∉ {a, b}`
+unchanged: the elements of `s` sent to `r` after the merge are those with `f i = r`. -/
+private theorem filter_merge_other (s : Finset ℕ) (f : ℕ → ℕ) {a b w r : ℕ}
+    (hw : w = a ∨ w = b) (hra : r ≠ a) (hrb : r ≠ b) :
+    s.filter (fun i => (if f i = a ∨ f i = b then w else f i) = r) =
+      s.filter (fun i => f i = r) := by
+  apply Finset.filter_congr
+  intro i _
+  by_cases h1 : f i = a ∨ f i = b
+  · rw [ite_eq_left h1]
+    have hr : ¬ (r = a ∨ r = b) := fun h => h.elim hra hrb
+    exact ⟨fun h2 => absurd (h2 ▸ hw) hr, fun h2 => absurd (h2 ▸ h1) hr⟩
+  · rw [ite_eq_right h1]
+
 theorem rankBounded_union {uf : UnionFind} (h : RankBounded uf) (x y : Fin uf.size) :
     RankBounded (uf.union x y) := by
   intro r hr hroot
@@ -173,34 +195,10 @@ theorem rankBounded_union {uf : UnionFind} (h : RankBounded uf) (x y : Fin uf.si
     subst hr'
     by_cases heq : a = b
     · have hwa : w = a := by rcases hw with hw | hw <;> [exact hw; exact hw.trans heq.symm]
-      have hfil : (Finset.range uf.size).filter (fun i =>
-          (if uf.rootD i = a ∨ uf.rootD i = b then w else uf.rootD i) = w) =
-          (Finset.range uf.size).filter (fun i => uf.rootD i = a) := by
-        apply Finset.filter_congr
-        intro i _
-        by_cases h1 : uf.rootD i = a ∨ uf.rootD i = b
-        · rw [ite_eq_left h1, hwa]
-          simp only [true_iff]
-          rcases h1 with h1 | h1 <;> [exact h1; exact h1.trans heq.symm]
-        · rw [ite_eq_right h1, hwa]
-      rw [hfil, ite_eq_right (fun hc => hc.1 heq), hwa]
+      rw [filter_merge_self _ uf.rootD hw, ← heq, ite_eq_right (fun hc => hc.1 rfl), hwa]
+      simp only [or_self]
       exact hca
-    · have hfil : (Finset.range uf.size).filter (fun i =>
-          (if uf.rootD i = a ∨ uf.rootD i = b then w else uf.rootD i) = w) =
-          (Finset.range uf.size).filter (fun i => uf.rootD i = a ∨ uf.rootD i = b) := by
-        apply Finset.filter_congr
-        intro i _
-        by_cases h1 : uf.rootD i = a ∨ uf.rootD i = b
-        · rw [ite_eq_left h1]
-          simp only [true_iff]
-          exact h1
-        · rw [ite_eq_right h1]
-          constructor
-          · intro h2
-            exact absurd (h2 ▸ hw) h1
-          · intro h2
-            exact absurd h2 h1
-      rw [hfil, card_filter_or heq]
+    · rw [filter_merge_self _ uf.rootD hw, card_filter_or heq]
       change _ ≤ classSize uf a + classSize uf b
       by_cases hrk : uf.rank a = uf.rank b
       · have hwb : w = b := ite_eq_right (by omega)
@@ -215,24 +213,7 @@ theorem rankBounded_union {uf : UnionFind} (h : RankBounded uf) (x y : Fin uf.si
     have hpar : uf.parent r = r := UnionFind.rootD_eq_self.1 hr'
     have hra : r ≠ a := fun h' => hab (Or.inl (hr'.trans h'))
     have hrb : r ≠ b := fun h' => hab (Or.inr (hr'.trans h'))
-    have hfil : (Finset.range uf.size).filter (fun i =>
-        (if uf.rootD i = a ∨ uf.rootD i = b then w else uf.rootD i) = r) =
-        (Finset.range uf.size).filter (fun i => uf.rootD i = r) := by
-      apply Finset.filter_congr
-      intro i _
-      by_cases h1 : uf.rootD i = a ∨ uf.rootD i = b
-      · rw [ite_eq_left h1]
-        constructor
-        · intro h2
-          rcases hw with hw | hw
-          · exact absurd (h2.symm.trans hw) hra
-          · exact absurd (h2.symm.trans hw) hrb
-        · intro h2
-          rcases h1 with h1 | h1
-          · exact absurd (h2.symm.trans h1) hra
-          · exact absurd (h2.symm.trans h1) hrb
-      · rw [ite_eq_right h1]
-    rw [hfil, ite_eq_right (fun hc => hrb hc.2.2.symm)]
+    rw [filter_merge_other _ uf.rootD hw hra hrb, ite_eq_right (fun hc => hrb hc.2.2.symm)]
     exact h r hr hpar
 
 theorem rankBounded_of_reachable {uf : UnionFind} (h : Reachable uf) : RankBounded uf := by
@@ -261,7 +242,9 @@ theorem rank_le_log {uf : UnionFind} (h : Reachable uf) (i : ℕ) :
   · have hr : uf.rootD i < uf.size := UnionFind.rootD_lt.2 hi
     have hroot : uf.parent (uf.rootD i) = uf.rootD i :=
       UnionFind.rootD_eq_self.1 UnionFind.rootD_rootD
-    have hpow := (two_pow_rank_le_classSize h hr hroot).trans (classSize_le_size uf _)
+    have hpow : 2 ^ uf.rank (uf.rootD i) ≤ uf.size :=
+      (two_pow_rank_le_classSize h hr hroot).trans
+        ((Finset.card_filter_le _ _).trans (by simp [Finset.card_range]))
     exact UnionFind.le_rank_root.trans (Nat.le_log_of_pow_le Nat.one_lt_two hpow)
   · rw [rank_of_not_lt hi]
     exact Nat.zero_le _

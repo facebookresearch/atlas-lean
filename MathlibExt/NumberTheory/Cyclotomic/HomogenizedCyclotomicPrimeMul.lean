@@ -75,6 +75,16 @@ public theorem homogenizedCyclotomic_prime_mul {p n : ℕ} (hp : p.Prime) (hn : 
   · intro h
     rw [cyclotomic_expand_eq_cyclotomic_mul hp h, mul_scaleRoots_of_noZeroDivisors, eval_mul]
 
+/-- For every natural number $\gamma$ and all integers $a, b$, the homogenized cyclotomic value
+satisfies $\Phi_{2^{\gamma+1}}(a, b) = a^{2^\gamma} + b^{2^\gamma}$. -/
+private theorem homogenizedCyclotomic_two_pow_succ (γ : ℕ) (a b : ℤ) :
+    homogenizedCyclotomic (2 ^ (γ + 1)) a b = a ^ 2 ^ γ + b ^ 2 ^ γ := by
+  induction γ generalizing a b with
+  | zero => simp [homogenizedCyclotomic_two]
+  | succ γ ih =>
+    rw [pow_succ' 2 (γ + 1), (homogenizedCyclotomic_prime_mul Nat.prime_two (by positivity) a b).1
+      (dvd_pow_self 2 γ.succ_ne_zero), ih, ← pow_mul, ← pow_mul, ← pow_succ']
+
 /-- **$2$-adic valuation of homogenized cyclotomic values.** Let $a > b$ be odd positive
 integers. Write $v_2$ for the $2$-adic valuation and $\Phi_n(a, b)$ for the homogenized
 cyclotomic value. Then for every positive integer $n$: $v_2(\Phi_n(a, b)) = v_2(a - b)$ if
@@ -82,8 +92,9 @@ $n = 1$; $v_2(\Phi_n(a, b)) = v_2(a + b)$ if $n = 2$; $v_2(\Phi_n(a, b)) = 1$ if
 for some $\beta \ge 2$; and $v_2(\Phi_n(a, b)) = 0$ if $n$ is not a power of $2$.
 
 Source: Ömer Avcı, *Large Zsigmondy Primes*, INTEGERS 24 (2024), Article A62, Lemma 3 (v)
-(quoted from reference [6]). -/
-public theorem padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (hb : 0 < b) (hba : b < a)
+(quoted from reference [6]). The source assumes $a > b$; the proof does not use this
+hypothesis. -/
+public theorem padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (_hba : b < a)
     (ha : Odd a) (hb' : Odd b) (hn : 0 < n) :
     (n = 1 → padicValInt 2 (homogenizedCyclotomic n a b) = padicValInt 2 ((a : ℤ) - b)) ∧
       (n = 2 → padicValInt 2 (homogenizedCyclotomic n a b) = padicValInt 2 ((a : ℤ) + b)) ∧
@@ -97,18 +108,8 @@ public theorem padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (hb : 0 < b) 
     rw [homogenizedCyclotomic_two]
   · rintro ⟨β, hβ, rfl⟩
     obtain ⟨γ, rfl⟩ : ∃ γ : ℕ, β = γ + 2 := ⟨β - 2, by omega⟩
-    have hpoly : cyclotomic (2 ^ (γ + 2)) ℤ = expand ℤ (2 ^ (γ + 1)) (cyclotomic 2 ℤ) := by
-      rw [cyclotomic_prime_pow_eq_geom_sum Nat.prime_two (n := γ + 1), cyclotomic_two]
-      simp [Finset.sum_range_succ, add_comm]
-    have hval : homogenizedCyclotomic (2 ^ (γ + 2)) a b =
-        ((a : ℤ) ^ (2 ^ γ)) ^ 2 + ((b : ℤ) ^ (2 ^ γ)) ^ 2 := by
-      rw [homogenizedCyclotomic_eq_eval_scaleRoots, hpoly,
-        scaleRoots_expand (pow_pos (by decide : 0 < (2 : ℕ)) _), expand_eval,
-        ← homogenizedCyclotomic_eq_eval_scaleRoots, homogenizedCyclotomic_two]
-      simp only [pow_succ, pow_mul]
-    rw [hval]
-    let z : ℤ := ((a : ℤ) ^ (2 ^ γ)) ^ 2 + ((b : ℤ) ^ (2 ^ γ)) ^ 2
-    change padicValInt 2 z = 1
+    rw [homogenizedCyclotomic_two_pow_succ (γ + 1), pow_succ 2 γ, pow_mul, pow_mul]
+    set z : ℤ := ((a : ℤ) ^ (2 ^ γ)) ^ 2 + ((b : ℤ) ^ (2 ^ γ)) ^ 2
     have ha4 := Int.sq_emod_four_eq_one_of_odd
       (show Odd ((a : ℤ) ^ (2 ^ γ)) from ((Int.odd_natCast a).2 ha).pow)
     have hb4 := Int.sq_emod_four_eq_one_of_odd
@@ -117,17 +118,10 @@ public theorem padicValInt_two_homogenizedCyclotomic {a b n : ℕ} (hb : 0 < b) 
       dsimp only [z]
       rw [Int.add_emod, ha4, hb4]
       decide
-    have haz : 0 < (a : ℤ) := by exact_mod_cast hb.trans hba
-    have hbz : 0 < (b : ℤ) := by exact_mod_cast hb
-    have hz : z ≠ 0 := ne_of_gt (add_pos (pow_pos (pow_pos haz _) _) (pow_pos (pow_pos hbz _) _))
-    have hdvd : ((2 : ℕ) : ℤ) ^ 1 ∣ z := by
-      rw [Nat.cast_ofNat, pow_one, Int.dvd_iff_emod_eq_zero]
-      omega
-    have hndvd : ¬ ((2 : ℕ) : ℤ) ^ 2 ∣ z := by
-      rw [show (((2 : ℕ) : ℤ) ^ 2) = 4 by decide, Int.dvd_iff_emod_eq_zero, hz4]
-      decide
-    have hlo := ((padicValInt_dvd_iff 1 z).mp hdvd).resolve_left hz
-    have hhi : ¬ 2 ≤ padicValInt 2 z := fun h ↦ hndvd ((padicValInt_dvd_iff 2 z).mpr (Or.inr h))
+    have htwo := padicValInt_dvd_iff (p := 2) 1 z
+    have hfour := padicValInt_dvd_iff (p := 2) 2 z
+    simp only [Nat.cast_ofNat, pow_one, Int.dvd_iff_emod_eq_zero] at htwo hfour
+    rw [show (2 : ℤ) ^ 2 = 4 by decide] at hfour
     omega
   · intro hnpow
     obtain ⟨β, k, hk, rfl⟩ := Nat.exists_eq_two_pow_mul_odd hn.ne'

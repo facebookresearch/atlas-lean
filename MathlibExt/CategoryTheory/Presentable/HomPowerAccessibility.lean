@@ -223,32 +223,12 @@ theorem homCopowerPower_homEquiv_symm_apply (d e : D) {X Y : M}
   let (a b : D) : HasCoproductsOfShape (a ⟶ b) M := homCoproducts M κ s a b
   let (a b : D) : HasProductsOfShape (a ⟶ b) M := Completeness.homProducts M κ s a b
   let f₀ : X ⟶ ∏ᶜ fun _ : e ⟶ d ↦ Y := f
-  let α := ((freeEvaluationAdjunction M κ s e).homEquiv X
-    ((Completeness.cofree M κ s d).obj Y)).symm f₀
-  let a : (∐ fun _ : e ⟶ d ↦ X) ⟶ Y :=
-    ((homCopowerPowerAdjunction M κ s d e).homEquiv X Y).symm f₀
-  let b : (∐ fun _ : e ⟶ d ↦ X) ⟶ ∏ᶜ fun _ : d ⟶ d ↦ Y := α.app d
-  let p : (∏ᶜ fun _ : d ⟶ d ↦ Y) ⟶ Y := Pi.π _ (𝟙 d)
-  have ha : a = b ≫ p := by
-    change ((homCopowerPowerAdjunction M κ s d e).homEquiv X Y).symm f₀ = _
-    rw [homCopowerPower_homEquiv]
-    exact Completeness.cofree_homEquiv_symm M κ s d ((free M κ s e).obj X) Y α
-  change a = Sigma.desc (fun h : e ⟶ d ↦ f₀ ≫ Pi.π (fun _ : e ⟶ d ↦ Y) h)
-  apply Sigma.hom_ext a _
+  change _ = Sigma.desc (fun h : e ⟶ d ↦ f₀ ≫ Pi.π (fun _ : e ⟶ d ↦ Y) h)
+  apply (Equiv.symm_apply_eq _).2
+  refine Eq.trans ?_ (homCopowerPower_homEquiv_apply M κ s d e _).symm
+  apply Pi.hom_ext
   intro h
-  let m : (∏ᶜ fun _ : e ⟶ d ↦ Y) ⟶ ∏ᶜ fun _ : d ⟶ d ↦ Y :=
-    ((Completeness.cofree M κ s d).obj Y).map h
-  have hb : Sigma.ι (fun _ : e ⟶ d ↦ X) h ≫ b = f₀ ≫ m := by
-    have hα : b = Sigma.desc (fun h : e ⟶ d ↦
-        f₀ ≫ ((Completeness.cofree M κ s d).obj Y).map h) :=
-      free_homEquiv_symm_app M κ s e d X ((Completeness.cofree M κ s d).obj Y) f₀
-    rw [hα]
-    exact Sigma.ι_comp_desc _ _
-  have hp : m ≫ p = Pi.π (fun _ : e ⟶ d ↦ Y) h := by
-    have hi : m ≫ p = Pi.π (fun _ : e ⟶ d ↦ Y) (h ≫ 𝟙 d) :=
-      Completeness.cofree_map_π M κ s d h Y (𝟙 d)
-    simpa only [Category.comp_id] using hi
-  rw [Sigma.ι_comp_desc, ha, ← Category.assoc, hb, Category.assoc, hp]
+  rw [Pi.lift_comp_π, Sigma.ι_comp_desc]
 
 
 /-- Every projection of the actual composite unit is the original coproduct injection. -/
@@ -412,63 +392,49 @@ theorem componentIso_inv_π (X : M) (e : D) (h : e ⟶ d) :
     Pi.reindex_inv_π (homLabelEquiv i e) (fun _ : e ⟶ d' ↦ X) h
   simpa only [homLabelEquiv_apply] using hi
 
+/-- Let `M` be κ-locally presentable for regular κ, let `s : D ≌ S` be an equivalence to a
+small category `S`, and let `i : d ≅ d'` induce the reindexing `componentIso M κ s i Y e`.
+For maps `g₀` and `g₁` from the same object `A` into the products of copies of `Y` labelled by
+`e ⟶ d` and by `e ⟶ d'` respectively, if for every `h : e ⟶ d'` the projection of `g₀` at
+`h ≫ i.inv` equals the projection of `g₁` at `h`, then
+`g₀ ≫ (componentIso M κ s i Y e).hom = g₁`. -/
+private theorem comp_componentIso_hom_eq {A Y : M} {e : D} :
+    let _ : HasProductsOfShape (e ⟶ d) M := Completeness.homProducts M κ s e d
+    let _ : HasProductsOfShape (e ⟶ d') M := Completeness.homProducts M κ s e d'
+    ∀ (g₀ : A ⟶ ∏ᶜ fun _ : e ⟶ d ↦ Y) (g₁ : A ⟶ ∏ᶜ fun _ : e ⟶ d' ↦ Y),
+      (∀ h : e ⟶ d', g₀ ≫ Pi.π (fun _ : e ⟶ d ↦ Y) (h ≫ i.inv) =
+        g₁ ≫ Pi.π (fun _ : e ⟶ d' ↦ Y) h) →
+      g₀ ≫ (componentIso M κ s i Y e).hom = g₁ := by
+  let (a b : D) : HasProductsOfShape (a ⟶ b) M := Completeness.homProducts M κ s a b
+  intro _ _ g₀ g₁ hg
+  let i₁ : (∏ᶜ fun _ : e ⟶ d ↦ Y) ⟶ ∏ᶜ fun _ : e ⟶ d' ↦ Y := (componentIso M κ s i Y e).hom
+  change g₀ ≫ i₁ = g₁
+  apply Pi.hom_ext
+  intro h
+  have hi₁ : i₁ ≫ Pi.π (fun _ : e ⟶ d' ↦ Y) h = Pi.π (fun _ : e ⟶ d ↦ Y) (h ≫ i.inv) :=
+    componentIso_hom_π M κ s i Y e h
+  rw [Category.assoc, hi₁, hg]
+
 /-- The coefficient component comparisons are natural on every original index arrow. -/
 theorem componentIso_naturality (X : M) {e f : D} (a : e ⟶ f) :
     ((Completeness.cofree M κ s d).obj X).map a ≫ (componentIso M κ s i X f).hom =
       (componentIso M κ s i X e).hom ≫ ((Completeness.cofree M κ s d').obj X).map a := by
   let (a b : D) : HasProductsOfShape (a ⟶ b) M := Completeness.homProducts M κ s a b
-  let a₀ : (∏ᶜ fun _ : e ⟶ d ↦ X) ⟶ ∏ᶜ fun _ : f ⟶ d ↦ X :=
-    ((Completeness.cofree M κ s d).obj X).map a
-  let a₁ : (∏ᶜ fun _ : e ⟶ d' ↦ X) ⟶ ∏ᶜ fun _ : f ⟶ d' ↦ X :=
-    ((Completeness.cofree M κ s d').obj X).map a
-  let i₀ : (∏ᶜ fun _ : e ⟶ d ↦ X) ⟶ ∏ᶜ fun _ : e ⟶ d' ↦ X :=
-    (componentIso M κ s i X e).hom
-  let i₁ : (∏ᶜ fun _ : f ⟶ d ↦ X) ⟶ ∏ᶜ fun _ : f ⟶ d' ↦ X :=
-    (componentIso M κ s i X f).hom
-  change a₀ ≫ i₁ = i₀ ≫ a₁
-  apply Pi.hom_ext (a₀ ≫ i₁) (i₀ ≫ a₁)
+  apply comp_componentIso_hom_eq M κ s i
   intro h
-  have hi₁ : i₁ ≫ Pi.π (fun _ : f ⟶ d' ↦ X) h =
-      Pi.π (fun _ : f ⟶ d ↦ X) (h ≫ i.inv) := componentIso_hom_π M κ s i X f h
-  have ha₀ : a₀ ≫ Pi.π (fun _ : f ⟶ d ↦ X) (h ≫ i.inv) =
-      Pi.π (fun _ : e ⟶ d ↦ X) (a ≫ h ≫ i.inv) :=
-    Completeness.cofree_map_π M κ s d a X (h ≫ i.inv)
-  have ha₁ : a₁ ≫ Pi.π (fun _ : f ⟶ d' ↦ X) h =
-      Pi.π (fun _ : e ⟶ d' ↦ X) (a ≫ h) :=
-    Completeness.cofree_map_π M κ s d' a X h
-  have hi₀ : i₀ ≫ Pi.π (fun _ : e ⟶ d' ↦ X) (a ≫ h) =
-      Pi.π (fun _ : e ⟶ d ↦ X) ((a ≫ h) ≫ i.inv) :=
-    componentIso_hom_π M κ s i X e (a ≫ h)
-  rw [Category.assoc, hi₁, ha₀, Category.assoc, ha₁, hi₀]
-  rw [Category.assoc]
+  erw [Completeness.cofree_map_π, Category.assoc, Completeness.cofree_map_π,
+    componentIso_hom_π, Category.assoc]
 
 /-- Reindexing preserves the full map for every original coefficient arrow. -/
 theorem componentIso_coefficient_naturality {X Y : M} (a : X ⟶ Y) (e : D) :
     ((Completeness.cofree M κ s d).map a).app e ≫ (componentIso M κ s i Y e).hom =
       (componentIso M κ s i X e).hom ≫ ((Completeness.cofree M κ s d').map a).app e := by
   let (a b : D) : HasProductsOfShape (a ⟶ b) M := Completeness.homProducts M κ s a b
-  let a₀ : (∏ᶜ fun _ : e ⟶ d ↦ X) ⟶ ∏ᶜ fun _ : e ⟶ d ↦ Y :=
-    ((Completeness.cofree M κ s d).map a).app e
-  let a₁ : (∏ᶜ fun _ : e ⟶ d' ↦ X) ⟶ ∏ᶜ fun _ : e ⟶ d' ↦ Y :=
-    ((Completeness.cofree M κ s d').map a).app e
-  let i₀ : (∏ᶜ fun _ : e ⟶ d ↦ X) ⟶ ∏ᶜ fun _ : e ⟶ d' ↦ X :=
-    (componentIso M κ s i X e).hom
-  let i₁ : (∏ᶜ fun _ : e ⟶ d ↦ Y) ⟶ ∏ᶜ fun _ : e ⟶ d' ↦ Y :=
-    (componentIso M κ s i Y e).hom
-  change a₀ ≫ i₁ = i₀ ≫ a₁
-  apply Pi.hom_ext (a₀ ≫ i₁) (i₀ ≫ a₁)
+  apply comp_componentIso_hom_eq M κ s i
   intro h
-  have hi₁ : i₁ ≫ Pi.π (fun _ : e ⟶ d' ↦ Y) h =
-      Pi.π (fun _ : e ⟶ d ↦ Y) (h ≫ i.inv) := componentIso_hom_π M κ s i Y e h
-  have ha₀ : a₀ ≫ Pi.π (fun _ : e ⟶ d ↦ Y) (h ≫ i.inv) =
-      Pi.π (fun _ : e ⟶ d ↦ X) (h ≫ i.inv) ≫ a :=
-    Completeness.cofree_coefficient_map_π M κ s d e a (h ≫ i.inv)
-  have ha₁ : a₁ ≫ Pi.π (fun _ : e ⟶ d' ↦ Y) h =
-      Pi.π (fun _ : e ⟶ d' ↦ X) h ≫ a :=
-    Completeness.cofree_coefficient_map_π M κ s d' e a h
-  have hi₀ : i₀ ≫ Pi.π (fun _ : e ⟶ d' ↦ X) h =
-      Pi.π (fun _ : e ⟶ d ↦ X) (h ≫ i.inv) := componentIso_hom_π M κ s i X e h
-  rw [Category.assoc, hi₁, ha₀, Category.assoc, ha₁, ← Category.assoc, hi₀]
+  erw [Completeness.cofree_coefficient_map_π, Category.assoc,
+    Completeness.cofree_coefficient_map_π, ← Category.assoc, componentIso_hom_π]
+  rfl
 
 /-- The SAME actual cofree functors are naturally isomorphic under an original index Iso. -/
 def cofreeIso : Completeness.cofree M κ s d ≅ Completeness.cofree M κ s d' :=

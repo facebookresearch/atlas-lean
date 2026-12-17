@@ -1460,7 +1460,7 @@ private theorem adoCoatom_decomp
 private theorem adoSemidirectRepresentation_preserves_ideal
     {K I H : Type*} [Field K] [LieRing I] [LieAlgebra K I]
     [LieRing H] [LieAlgebra K H] (ψ : H →ₗ⁅K⁆ LieDerivation K I I)
-    (Q : Ideal (adoUEA K I)) [Q.IsTwoSided]
+    (Q : Ideal (adoUEA K I))
     (hQ : ∀ h u, u ∈ Q → adoExtendDerivation (ψ h) u ∈ Q) (x : I ⋊⁅ψ⁆ H) :
     (Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K ≤
       ((Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K).comap
@@ -1476,7 +1476,7 @@ private theorem adoSemidirectQuotient_faithful_left
     [AddCommGroup V] [Module K V]
     (ψ : H →ₗ⁅K⁆ LieDerivation K I I)
     (ρ : I →ₗ⁅K⁆ Module.End K V) (hρ : Function.Injective ρ)
-    (Q : Ideal (adoUEA K I)) [Q.IsTwoSided]
+    (Q : Ideal (adoUEA K I))
     (hQker :
       (Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K ≤
         LinearMap.ker (UniversalEnvelopingAlgebra.lift K ρ).toLinearMap)
@@ -1577,7 +1577,7 @@ private theorem adoSemidirectQuotient_left_isNilpotent
 private theorem adoSemidirectQuotient_right_isNilpotent
     {K I H : Type*} [Field K] [LieRing I] [LieAlgebra K I]
     [LieRing H] [LieAlgebra K H] (ψ : H →ₗ⁅K⁆ LieDerivation K I I)
-    (Q : Ideal (adoUEA K I)) [Q.IsTwoSided]
+    (Q : Ideal (adoUEA K I))
     (hQ : ∀ h u, u ∈ Q → adoExtendDerivation (ψ h) u ∈ Q)
     [Module.Finite K (adoUEA K I ⧸
       (Q : Submodule (adoUEA K I) (adoUEA K I)).restrictScalars K)]
@@ -1615,7 +1615,7 @@ private theorem adoSemidirectQuotient_right_isNilpotent
 
 private theorem adoNilpotent_exists_coatom
     {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
-    [Module.Finite K L] [LieRing.IsNilpotent L]
+    [LieRing.IsNilpotent L]
     (hab : ¬ IsLieAbelian L) :
     ∃ (A : LieIdeal K L), IsCoatom A.toSubmodule ∧
       (LieAlgebra.derivedSeries K L 1 : Submodule K L) ≤ A.toSubmodule ∧
@@ -1658,7 +1658,7 @@ private theorem adoCoatom_nontrivial
 
 private theorem adoAeval_monic_mem_modWords
     {K L : Type*} [Field K] [LieRing L] [LieAlgebra K L]
-    {d : ℕ} (Q : Ideal (adoUEA K L)) [Q.IsTwoSided]
+    {d : ℕ} (Q : Ideal (adoUEA K L))
     (b : Module.Basis (Fin d) K L) (i : Fin d) (p : Polynomial K) (hp : p.Monic)
     (hrel : Polynomial.aeval (UniversalEnvelopingAlgebra.ι K (b i)) p ∈ Q) :
     (UniversalEnvelopingAlgebra.ι K (b i)) ^ p.natDegree ∈

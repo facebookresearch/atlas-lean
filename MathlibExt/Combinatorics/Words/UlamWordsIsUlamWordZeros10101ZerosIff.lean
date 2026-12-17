@@ -125,53 +125,82 @@ private theorem ulam_iff_unique_cut {w : List Bool} (hw : 2 ≤ w.length) :
       obtain ⟨hj, hc⟩ := (hmem j).mp hj
       simp [hu j hj hc]
 
-private abbrev spaced (a b : ℕ) : List Bool := pad a [true, false, true] b
-
-private theorem spaced_left_cut (a b k : ℕ) (hk : k < a) :
-    cut (spaced a b) k ↔ k = 0 ∧ IsUlamWord (spaced (a - 1) b) := by
+/-- For a middle word `m` of length at least `2` and a cut point `k < a` inside the leading zeros,
+cutting `0^a m 0^b` after position `k` is a valid Ulam split iff `k = 0` and `0^(a-1) m 0^b` is an
+Ulam word. -/
+private theorem pad_left_cut (m : List Bool) (hm : 2 ≤ m.length) (a b k : ℕ) (hk : k < a) :
+    cut (pad a m b) k ↔ k = 0 ∧ IsUlamWord (pad (a - 1) m b) := by
   by_cases hzero : k = 0
   · subst k
     obtain ⟨a, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : a ≠ 0)
-    have hw : spaced (a + 1) b = [false] ++ spaced a b := rfl
-    have hne : [false] ≠ spaced a b := by
+    have hw : pad (a + 1) m b = [false] ++ pad a m b := rfl
+    have hne : [false] ≠ pad a m b := by
       apply ne_of_apply_ne List.length
-      simp [spaced]; omega
+      simp; omega
     rw [cut_append (k := 0) hw rfl, and_iff_right hne, and_iff_right isUlamWord_small.1]
     simp
-  · have ht : (spaced a b).take (k + 1) = List.replicate (k + 1) false := by
-      change (List.replicate a false ++ [true, false, true] ++
-        List.replicate b false).take (k + 1) = _
-      rw [List.append_assoc, List.take_append_of_le_length (by simp; omega)]
+  · have ht : (pad a m b).take (k + 1) = List.replicate (k + 1) false := by
+      rw [pad, List.append_assoc, List.take_append_of_le_length (by simp; omega)]
       simp [Nat.min_eq_left (by omega : k + 1 ≤ a)]
     simp only [hzero, false_and, iff_false]
     intro h
     have hlen := length_eq_one_of_replicate (ht ▸ ((cut_iff _ _).mp h).2.1)
     omega
 
-private theorem spaced_right_cut (a b k : ℕ) (hk : a + 2 ≤ k) (hk' : k < a + b + 2) :
-    cut (spaced a b) k ↔ k = a + b + 1 ∧ IsUlamWord (spaced a (b - 1)) := by
-  by_cases hend : k = a + b + 1
-  · subst k
-    obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : b ≠ 0)
-    have hw : spaced a (b + 1) = spaced a b ++ [false] := by
+/-- For a middle word `m` of length at least `2` and a cut point `k` with
+`a + m.length ≤ k + 1` and `k + 2 ≤ a + m.length + b`, so that the suffix after the cut lies
+inside the trailing zeros and is nonempty, cutting `0^a m 0^b` after position `k` is a valid Ulam
+split iff `k + 2 = a + m.length + b` and `0^a m 0^(b-1)` is an Ulam word. -/
+private theorem pad_right_cut (m : List Bool) (hm : 2 ≤ m.length) (a b k : ℕ)
+    (hk : a + m.length ≤ k + 1) (hk' : k + 2 ≤ a + m.length + b) :
+    cut (pad a m b) k ↔ k + 2 = a + m.length + b ∧ IsUlamWord (pad a m (b - 1)) := by
+  by_cases hend : k + 2 = a + m.length + b
+  · obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : b ≠ 0)
+    have hw : pad a m (b + 1) = pad a m b ++ [false] := by
       simp only [List.replicate_succ', List.append_assoc]
-    have hne : spaced a b ≠ [false] := by
+    have hne : pad a m b ≠ [false] := by
       apply ne_of_apply_ne List.length
-      simp [spaced]; omega
+      simp; omega
     rw [cut_append hw (by simp; omega), and_iff_right hne, and_iff_left isUlamWord_small.1]
-    simp
-  · have hd : (spaced a b).drop (k + 1) = List.replicate (a + b + 2 - k) false := by
-      change (List.replicate a false ++ [true, false, true] ++
-        List.replicate b false).drop (k + 1) = _
-      rw [List.drop_append, List.drop_eq_nil_of_le (by simp; omega), List.nil_append]
-      simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil,
-        List.drop_replicate]
+    simp [hend]
+  · have hd : (pad a m b).drop (k + 1) = List.replicate (a + m.length + b - (k + 1)) false := by
+      rw [pad, List.drop_append, List.drop_eq_nil_of_le (by simp; omega), List.nil_append]
+      simp only [List.length_append, List.length_replicate, List.drop_replicate]
       congr 1
       omega
     simp only [hend, false_and, iff_false]
     intro h
     have hlen := length_eq_one_of_replicate (hd ▸ ((cut_iff _ _).mp h).2.2)
     omega
+
+private abbrev spaced (a b : ℕ) : List Bool := pad a [true, false, true] b
+
+private theorem spaced_left_cut (a b k : ℕ) (hk : k < a) :
+    cut (spaced a b) k ↔ k = 0 ∧ IsUlamWord (spaced (a - 1) b) :=
+  pad_left_cut [true, false, true] (by simp) a b k hk
+
+private theorem spaced_right_cut (a b k : ℕ) (hk : a + 2 ≤ k) (hk' : k < a + b + 2) :
+    cut (spaced a b) k ↔ k = a + b + 1 ∧ IsUlamWord (spaced a (b - 1)) := by
+  rw [pad_right_cut [true, false, true] (by simp) a b k (by simp; omega) (by simp; omega)]
+  exact and_congr_left' (by simp; omega)
+
+private theorem single_left (a : ℕ) : IsUlamWord (pad a [true] 0) := by
+  exact (isUlamWord_zeros_one_zeros_iff a 0).2 (by simp)
+
+private theorem single_right (b : ℕ) : IsUlamWord (pad 0 [true] b) := by
+  exact (isUlamWord_zeros_one_zeros_iff 0 b).2 (by simp)
+
+private theorem single_one_right (a : ℕ) :
+    IsUlamWord (pad a [true] 1) ↔ a % 2 = 0 := by
+  have hchoose : (a + 1).choose a = (a + 1).choose 1 := by
+    simpa only [Nat.add_sub_cancel] using Nat.choose_symm (n := a + 1) (k := 1) (by omega)
+  rw [isUlamWord_zeros_one_zeros_iff, hchoose, Nat.choose_one_right, Nat.odd_iff]
+  omega
+
+private theorem single_one_left (b : ℕ) :
+    IsUlamWord (pad 1 [true] b) ↔ b % 2 = 0 := by
+  rw [isUlamWord_zeros_one_zeros_iff, Nat.choose_one_right, Nat.odd_iff]
+  omega
 
 private theorem spaced_inner_cuts (a b : ℕ) (hab : 2 ≤ a + b) :
     (cut (spaced a b) a ↔ b % 2 = 0) ∧
@@ -186,11 +215,8 @@ private theorem spaced_inner_cuts (a b : ℕ) (hab : 2 ≤ a + b) :
       have hl := congrArg List.length he
       simp [u, v] at hl
       omega
-    have hu : IsUlamWord u := by simpa [u] using (isUlamWord_zeros_one_zeros_iff a 0).2 (by simp)
-    have hv : IsUlamWord v ↔ b % 2 = 0 := by
-      change IsUlamWord (pad 1 [true] b) ↔ _
-      rw [isUlamWord_zeros_one_zeros_iff, Nat.choose_one_right, Nat.odd_iff]
-      omega
+    have hu : IsUlamWord u := by simpa [u] using single_left a
+    have hv : IsUlamWord v ↔ b % 2 = 0 := single_one_left b
     rw [cut_append hw (by simp [u]), and_iff_right hne, and_iff_right hu, hv]
   · let u := List.replicate a false ++ [true, false]
     let v := true :: List.replicate b false
@@ -201,14 +227,10 @@ private theorem spaced_inner_cuts (a b : ℕ) (hab : 2 ≤ a + b) :
       have hl := congrArg List.length he
       simp [u, v] at hl
       omega
-    have hv : IsUlamWord v := by
-      exact (isUlamWord_zeros_one_zeros_iff 0 b).2 (by simp)
+    have hv : IsUlamWord v := single_right b
     have hu : IsUlamWord u ↔ a % 2 = 0 := by
-      have hchoose : (a + 1).choose a = (a + 1).choose 1 := by
-        simpa only [Nat.add_sub_cancel] using Nat.choose_symm (n := a + 1) (k := 1) (by omega)
-      rw [show u = pad a [true] 1 by simp [u, List.append_assoc],
-        isUlamWord_zeros_one_zeros_iff, hchoose, Nat.choose_one_right, Nat.odd_iff]
-      omega
+      rw [show u = pad a [true] 1 by simp [u, List.append_assoc]]
+      exact single_one_right a
     rw [cut_append (k := a + 1) hw (by simp [u]), and_iff_right hne,
       and_iff_left hv, hu]
 
@@ -273,24 +295,6 @@ private theorem spaced_all_iff (a b : ℕ) :
       subst b
       decide
 
-private theorem single_left (a : ℕ) : IsUlamWord (pad a [true] 0) := by
-  exact (isUlamWord_zeros_one_zeros_iff a 0).2 (by simp)
-
-private theorem single_right (b : ℕ) : IsUlamWord (pad 0 [true] b) := by
-  exact (isUlamWord_zeros_one_zeros_iff 0 b).2 (by simp)
-
-private theorem single_one_right (a : ℕ) :
-    IsUlamWord (pad a [true] 1) ↔ a % 2 = 0 := by
-  have hchoose : (a + 1).choose a = (a + 1).choose 1 := by
-    simpa only [Nat.add_sub_cancel] using Nat.choose_symm (n := a + 1) (k := 1) (by omega)
-  rw [isUlamWord_zeros_one_zeros_iff, hchoose, Nat.choose_one_right, Nat.odd_iff]
-  omega
-
-private theorem single_one_left (b : ℕ) :
-    IsUlamWord (pad 1 [true] b) ↔ b % 2 = 0 := by
-  rw [isUlamWord_zeros_one_zeros_iff, Nat.choose_one_right, Nat.odd_iff]
-  omega
-
 private abbrev five (a b : ℕ) : List Bool := pad a [true, false, true, false, true] b
 
 private theorem five_inner_cuts (a b : ℕ) :
@@ -337,50 +341,14 @@ private theorem five_inner_cuts (a b : ℕ) :
     omega
 
 private theorem five_left_cut (a b k : ℕ) (hk : k < a) :
-    cut (five a b) k ↔ k = 0 ∧ IsUlamWord (five (a - 1) b) := by
-  by_cases hzero : k = 0
-  · subst k
-    obtain ⟨a, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : a ≠ 0)
-    have hw : five (a + 1) b = [false] ++ five a b := rfl
-    have hne : [false] ≠ five a b := by
-      apply ne_of_apply_ne List.length
-      simp [five]; omega
-    rw [cut_append (k := 0) hw rfl, and_iff_right hne, and_iff_right isUlamWord_small.1]
-    simp
-  · have ht : (five a b).take (k + 1) = List.replicate (k + 1) false := by
-      change (List.replicate a false ++ [true, false, true, false, true] ++
-        List.replicate b false).take (k + 1) = _
-      rw [List.append_assoc, List.take_append_of_le_length (by simp; omega)]
-      simp [Nat.min_eq_left (by omega : k + 1 ≤ a)]
-    simp only [hzero, false_and, iff_false]
-    intro h
-    have hlen := length_eq_one_of_replicate (ht ▸ ((cut_iff _ _).mp h).2.1)
-    omega
+    cut (five a b) k ↔ k = 0 ∧ IsUlamWord (five (a - 1) b) :=
+  pad_left_cut [true, false, true, false, true] (by simp) a b k hk
 
 private theorem five_right_cut (a b k : ℕ) (hk : a + 4 ≤ k) (hk' : k < a + b + 4) :
     cut (five a b) k ↔ k = a + b + 3 ∧ IsUlamWord (five a (b - 1)) := by
-  by_cases hend : k = a + b + 3
-  · subst k
-    obtain ⟨b, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : b ≠ 0)
-    have hw : five a (b + 1) = five a b ++ [false] := by
-      simp only [List.replicate_succ', List.append_assoc]
-    have hne : five a b ≠ [false] := by
-      apply ne_of_apply_ne List.length
-      simp [five]; omega
-    rw [cut_append hw (by simp; omega), and_iff_right hne, and_iff_left isUlamWord_small.1]
-    simp
-  · have hd : (five a b).drop (k + 1) = List.replicate (a + b + 4 - k) false := by
-      change (List.replicate a false ++ [true, false, true, false, true] ++
-        List.replicate b false).drop (k + 1) = _
-      rw [List.drop_append, List.drop_eq_nil_of_le (by simp; omega), List.nil_append]
-      simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil,
-        List.drop_replicate]
-      congr 1
-      omega
-    simp only [hend, false_and, iff_false]
-    intro h
-    have hlen := length_eq_one_of_replicate (hd ▸ ((cut_iff _ _).mp h).2.2)
-    omega
+  rw [pad_right_cut [true, false, true, false, true] (by simp) a b k (by simp; omega)
+    (by simp; omega)]
+  exact and_congr_left' (by simp; omega)
 
 private theorem five_cut_cases (a b k : ℕ) (hk : k < a + b + 4) (h : cut (five a b) k) :
     (k = 0 ∧ 0 < a ∧ IsUlamWord (five (a - 1) b)) ∨

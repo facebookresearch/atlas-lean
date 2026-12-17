@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -72,6 +72,7 @@ def adelicAddHaar [NumberField K] [LocallyCompactSpace (AdeleRing R K)] :
   haveI := borelSpace_adeleBorel R K
   exact Measure.addHaar
 
+omit [Module.Free ℤ R] [Module.Finite ℤ R] in
 theorem isAddHaarMeasure_adelicAddHaar [NumberField K]
     [LocallyCompactSpace (AdeleRing R K)] :
     @Measure.IsAddHaarMeasure (AdeleRing R K) _ _ (adeleBorel R K) (adelicAddHaar R K) := by
@@ -118,6 +119,7 @@ def adelicGLHaar
   haveI := borelSpace_glBorel n R K
   exact Measure.haar
 
+omit [Module.Free ℤ R] [Module.Finite ℤ R] [NumberField K] in
 theorem isHaarMeasure_adelicGLHaar
     [LocallyCompactSpace (Matrix.GeneralLinearGroup n (AdeleRing R K))] :
     @Measure.IsHaarMeasure (Matrix.GeneralLinearGroup n (AdeleRing R K)) _ _

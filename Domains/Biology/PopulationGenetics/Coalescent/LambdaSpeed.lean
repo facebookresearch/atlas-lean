@@ -238,9 +238,6 @@ theorem psi_zero (Λ : Measure I) [IsFiniteMeasure Λ] : psi Λ 0 = 0 := by
     unfold psiKernel; split_ifs <;> simp
   simp [psi, h]
 
-theorem psi_nonneg (Λ : Measure I) [IsFiniteMeasure Λ] (q : ℝ) : 0 ≤ psi Λ q := by
-  exact integral_nonneg (fun x => psiKernel_nonneg q x)
-
 theorem continuous_psi (Λ : Measure I) [IsFiniteMeasure Λ] : Continuous (psi Λ) := by
   rw [continuous_iff_continuousAt]
   intro q₀
@@ -347,8 +344,9 @@ theorem psiTail_pos (Λ : Measure I) [IsFiniteMeasure Λ] (hG : GreyCondition Λ
   have hi := integrableOn_inv_psi Λ hG ht
   refine ⟨hi, ?_⟩
   unfold psiTail
+  have hnn : ∀ q, 0 ≤ psi Λ q := fun q => integral_nonneg (fun x => psiKernel_nonneg q x)
   rw [setIntegral_pos_iff_support_of_nonneg_ae
-    (Filter.Eventually.of_forall (fun q => inv_nonneg.mpr (psi_nonneg Λ q))) hi]
+    (Filter.Eventually.of_forall (fun q => inv_nonneg.mpr (hnn q))) hi]
   have hsub : Ioi t ⊆ Function.support (fun q => (psi Λ q)⁻¹) ∩ Ioi t := fun q hq =>
     ⟨(inv_pos.mpr (psi_pos Λ hG.1 (ht.trans hq))).ne', hq⟩
   refine lt_of_lt_of_le ?_ (measure_mono hsub)

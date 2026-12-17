@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -101,10 +101,12 @@ noncomputable def restrCompIso {Z Z' : C} (z : Z ⟶ S) (z' : Z' ⟶ S) (g : Z' 
     (fun _ => restrMap_snd f z z' g hg) z' (r' := fun _ => pullback.fst f z') hg
     (fun _ => restrMap_fst f z z' g hg)
 
+omit [HasPullbacks C] in
 lemma op_toLoc_comp {X₁ X₂ X₃ : C} (a : X₂ ⟶ X₃) (b : X₁ ⟶ X₂) {ab : X₁ ⟶ X₃} (h : b ≫ a = ab) :
     a.op.toLoc ≫ b.op.toLoc = ab.op.toLoc := by
   subst h; rfl
 
+omit [HasPullbacks C] in
 lemma map_map_eq {b₀ b₁ b₂ : LocallyDiscrete Cᵒᵖ} (a₁ : b₀ ⟶ b₁) (a₂ : b₁ ⟶ b₂) (a₁₂ : b₀ ⟶ b₂)
     (h : a₁ ≫ a₂ = a₁₂) {M N : F.obj b₀} (x : M ⟶ N) :
     (F.map a₂).toFunctor.map ((F.map a₁).toFunctor.map x) =
@@ -114,6 +116,7 @@ lemma map_map_eq {b₀ b₁ b₂ : LocallyDiscrete Cᵒᵖ} (a₁ : b₀ ⟶ b�
   exact ((Cat.Hom.toNatIso (F.mapComp' a₁ a₂ a₁₂ h)).app M).inv_comp_eq.mpr
     (F.mapComp'_hom_naturality a₁ a₂ a₁₂ h x)
 
+omit [HasPullbacks C] in
 lemma map_eq {b₀ b₁ b₂ : LocallyDiscrete Cᵒᵖ} (a₁ : b₀ ⟶ b₁) (a₂ : b₁ ⟶ b₂) (a₁₂ : b₀ ⟶ b₂)
     (h : a₁ ≫ a₂ = a₁₂) {M N : F.obj b₀} (x : M ⟶ N) :
     (F.map a₁₂).toFunctor.map x =

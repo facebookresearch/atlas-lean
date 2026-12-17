@@ -107,21 +107,25 @@ occur in $c$, or $0$ if every page of $\{0, \dots, k\}$ occurs in $c$. -/
 def outside {k : ℕ} (c : List (Fin (k + 1))) : Fin (k + 1) :=
   ((List.finRange (k + 1)).find? fun x => x ∉ c).getD 0
 
+/-- **Pigeonhole for `find?`.** For lists over a type with decidable equality: if $l$ is a list
+without duplicates and $m$ is a list strictly shorter than $l$, then the search through $l$ for the
+first entry not occurring in $m$ succeeds. -/
+private theorem exists_find?_notMem {β : Type*} [DecidableEq β] {l m : List β} (hnd : l.Nodup)
+    (hlt : m.length < l.length) : ∃ v, l.find? (fun x => x ∉ m) = some v := by
+  apply Option.ne_none_iff_exists'.mp
+  intro h
+  have hsub : l ⊆ m := fun {x} hx => by
+    simpa using List.find?_eq_none.1 h x hx
+  exact (Nat.not_le_of_lt hlt) (hnd.length_le_of_subset hsub)
+
 /-- **For a cache of at most $k$ entries from $k + 1$ pages, the outside page is not cached.** Let
 $k$ be a natural number and let $c$ be a list of at most $k$ pages from $\{0, \dots, k\}$. Then the
 outside page of $c$ does not occur in $c$. -/
 theorem outside_not_mem {k : ℕ} {c : List (Fin (k + 1))} (hc : c.length ≤ k) : outside c ∉ c := by
-  unfold outside
-  cases h : (List.finRange (k + 1)).find? fun x => x ∉ c with
-  | some x => simpa using List.find?_some h
-  | none =>
-      exfalso
-      have hall : ∀ x ∈ List.finRange (k + 1), x ∈ c := fun x hx => by
-        have := List.find?_eq_none.1 h x hx
-        simpa using this
-      have := ((List.nodup_finRange (k + 1)).subperm hall).length_le
-      rw [List.length_finRange] at this
-      omega
+  obtain ⟨v, hv⟩ := exists_find?_notMem (l := List.finRange (k + 1)) (m := c)
+    (List.nodup_finRange (k + 1)) (by rw [List.length_finRange]; omega)
+  rw [outside, hv]
+  simpa using List.find?_some hv
 
 /-- **The paging adversary.** Let $A$ be a deterministic online pager with cache size $k$ on the
 $k + 1$ pages $0, \dots, k$. From a state $q$ of $A$, the adversary's sequence of $n$ requests is
@@ -183,15 +187,8 @@ the first page that does not occur among the first $k - 1$ entries of $f$ succee
 particular, some page of $c$ does not occur there. -/
 theorem find?_isSome {k : ℕ} (hk : 1 ≤ k) {c : List α} (hnd : c.Nodup) (hck : c.length = k)
     (future : List α) : ∃ v, c.find? (fun x => x ∉ future.take (k - 1)) = some v := by
-  cases h : c.find? (fun x => x ∉ future.take (k - 1)) with
-  | some v => exact ⟨v, rfl⟩
-  | none =>
-      exfalso
-      have hall : ∀ x ∈ c, x ∈ future.take (k - 1) := fun x hx => by
-        simpa using List.find?_eq_none.1 h x hx
-      have := (hnd.subperm hall).length_le
-      have := List.length_take_le (k - 1) future
-      omega
+  have := List.length_take_le (k - 1) future
+  exact exists_find?_notMem hnd (by omega)
 
 /-- **Each offline step is a legal transition.** Let $k \ge 1$, let $c$ be a cache of at most $k$
 distinct pages, let $p$ be a requested page and let $f$ be the list of future requests. Then the

@@ -73,6 +73,45 @@ private def zeroScalar : Proof Unit := #[
 example : ¬ zeroScalar.ValidAt .ls ({0} : Set (Polynomial Unit)) 2 := by
   simp [zeroScalar, Proof.ValidAt, Factor.allowed]
 
+-- A positive scalar factor needs no premise line: half of a variable is an LS line from no
+-- hypotheses. Were the scalar a premise line, every line derived from the axioms alone without the
+-- square rule would have integer coefficients.
+private def halfProof : Proof Unit := #[
+  ⟨X original, .axiom (.lower original)⟩,
+  ⟨C (1 / 2) * X original, .multiply 0 0 (.scalar (1 / 2))⟩]
+
+example : halfProof.ValidAt .ls ∅ 1 := by
+  simp [halfProof, Proof.ValidAt, Proof.polynomialAt, Factor.allowed, Factor.polynomial, mul_comm]
+
+example : halfProof.Proves .ls ∅ (C (1 / 2) * X original) := by
+  refine ⟨by decide, ?_, rfl⟩
+  intro i hi
+  change i < 2 at hi
+  have e : i = 0 ∨ i = 1 := by omega
+  rcases e with rfl | rfl <;>
+    simp [halfProof, Proof.ValidAt, Proof.polynomialAt, Axiom.polynomial, Factor.allowed,
+      Factor.polynomial, mul_comm]
+
+-- A scalar step reads neither its right index nor the rank of that line: here the right index
+-- points past the end of the proof, and the step keeps the rank of its left line.
+private def scaledSquare : Proof Unit := #[
+  ⟨X original, .axiom (.lower original)⟩,
+  ⟨X original * X original, .multiply 0 0 (.variable original)⟩,
+  ⟨X original * X original * C (1 / 2), .multiply 1 7 (.scalar (1 / 2))⟩]
+
+example : scaledSquare.ValidAt .ls ∅ 2 := by
+  simp [scaledSquare, Proof.ValidAt, Proof.polynomialAt, Factor.allowed, Factor.polynomial]
+
+example : scaledSquare.rankAt 2 = 1 := by decide +kernel
+
+-- A variable step still needs its right line to be an earlier one, even when the polynomials match.
+private def forwardVariable : Proof Unit := #[
+  ⟨X original, .axiom (.lower original)⟩,
+  ⟨X original * X original, .multiply 0 2 (.variable original)⟩,
+  ⟨X original, .axiom (.lower original)⟩]
+
+example : ¬ forwardVariable.ValidAt .ls ∅ 1 := by simp [forwardVariable, Proof.ValidAt]
+
 -- The twin equation is offered with either sign, not just a nonnegative lower bound.
 example : (Axiom.twins () true).polynomial =
     -(X original + X twin - 1 : Polynomial Unit) := rfl

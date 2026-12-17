@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/TrinomialAlternatingResidues.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bebc3649463e7778cccf038b97034866a8c6ef365dcde54d7f195be777e93506", "rationale": "Prove and move Otmani’s alternating trinomial residue sums (Corollary 10, Eqs. (17)–(18)) from TwoPascalTriangleWanted, preserving the statement and source docstring. Also: Reuse the coefficient module’s shared vanishing lemma."}
-  ]
-}

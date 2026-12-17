@@ -19,7 +19,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Complex.Exponential
-public import WantedExt.Analysis.UnivalentClassSShared
+public import MathlibExt.Analysis.UnivalentClassSSharedDefs
 
 @[expose] public section
 
@@ -28,9 +28,9 @@ namespace MathlibExt.Analysis.MilinLogarithmicCoefficientsAMR22Problem6042Wanted
 /-!
 Source: W. K. Hayman and E. F. Lingham, Research Problems in Function Theory, Fiftieth Anniversary
 Edition (2019), arXiv:1809.07200, Problem 6.42 (P. L. Duren). UnsolvedMath record UM-02306042
-(`AMR-022-6042`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-022-6042`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
-The class `S` is `IsNormalizedUnivalent` (`WantedExt.Analysis.UnivalentClassSShared`, shared with
+Class `S` is `IsNormalizedUnivalent` (`MathlibExt.Analysis.UnivalentClassSSharedDefs`, shared with
 Problem 6.78): `f` holomorphic and injective on the open unit disc with `f 0 = 0` and `f' 0 = 1`.
 The logarithmic coefficients are given by a holomorphic `L` on the disc with `L 0 = 0`,
 `exp (L z) = f z / z` for `z ≠ 0` (a branch of `log(f(z)/z)` through the removable extension at

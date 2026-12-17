@@ -182,12 +182,6 @@ private lemma card_pathsAvoiding_zero_zero (h : (0, 0) ∉ R) : #(pathsAvoiding 
     simpa [onesAmongTop] using h
   simp [huniv]
 
-private lemma card_eq_sum_ite {m : ℕ} (S : Finset (Fin m → Bool)) :
-    #S = ∑ s, if s ∈ S then 1 else 0 := by
-  classical
-  rw [Finset.sum_boole]
-  simp
-
 -- Splitting the paths to `(n + 1, b)` by their last step.
 private lemma card_pathsAvoiding_succ {n b : ℕ} (h : (n + 1, b) ∉ R) :
     #(pathsAvoiding R (n + 1) b) =
@@ -212,8 +206,9 @@ private lemma card_pathsAvoiding_succ {n b : ℕ} (h : (n + 1, b) ∉ R) :
         have hb : ∑ i, (t i).toNat + x.toNat = b := by omega
         rw [hb]
         exact h
-  rw [card_eq_sum_ite, card_eq_sum_ite (pathsAvoiding R n b),
-    card_eq_sum_ite (pathsAvoiding R n ((b : ℤ) - 1)),
+  rw [Finset.card_eq_sum_ite (Finset.subset_univ _),
+    Finset.card_eq_sum_ite (Finset.subset_univ (pathsAvoiding R n b)),
+    Finset.card_eq_sum_ite (Finset.subset_univ (pathsAvoiding R n ((b : ℤ) - 1))),
     ← Equiv.sum_comp (Fin.snocEquiv fun _ => Bool), Fintype.sum_prod_type, Fintype.sum_bool]
   simp only [Fin.snocEquiv_apply, key, Bool.toNat_true, Bool.toNat_false, Nat.cast_one,
     Nat.cast_zero, sub_zero]
