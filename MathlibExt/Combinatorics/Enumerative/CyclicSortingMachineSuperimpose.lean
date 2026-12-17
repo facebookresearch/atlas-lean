@@ -23,13 +23,12 @@ block by block. The first pass keeps `m + 1` at the bottom of its stack, with at
 and one large entry above it. West's pass then holds at most one small entry above one large
 entry.
 
-The lemmas in the namespace `CyclicSortingMachine321` follow both passes one entry at a time and
-compute superimpositions of short sequences.
+The lemmas about `restrictedStackSortAux` follow one step of a restricted stack-sorting map, the
+lemmas about `superimpose` compute superimpositions of short sequences, and those in
+`CyclicSortingMachine321` follow both passes of the machine for `321`.
 -/
 
 namespace MetaMathlibExt
-
-namespace CyclicSortingMachine321
 
 @[expose] public section
 
@@ -48,8 +47,8 @@ private theorem popCount_cons (bad : List ℕ → Prop) [DecidablePred bad] (x y
 /-- If the stack `x :: y :: st`, read from top to bottom, is bad, then the restricted
 stack-sorting map with stack `y :: st` and next entry `x` outputs `y` and continues with the
 stack `st`. -/
-theorem run_pop {bad : List ℕ → Prop} [DecidablePred bad] {x y : ℕ} {xs st : List ℕ}
-    (hb : bad (x :: y :: st)) :
+theorem restrictedStackSortAux_cons_cons_of_bad {bad : List ℕ → Prop} [DecidablePred bad]
+    {x y : ℕ} {xs st : List ℕ} (hb : bad (x :: y :: st)) :
     restrictedStackSortAux bad (x :: xs) (y :: st) =
       y :: restrictedStackSortAux bad (x :: xs) st := by
   change (y :: st).take (popCount bad x (y :: st)) ++
@@ -60,8 +59,8 @@ theorem run_pop {bad : List ℕ → Prop} [DecidablePred bad] {x y : ℕ} {xs st
 
 /-- If the stack `x :: st`, read from top to bottom, is not bad, then the restricted
 stack-sorting map pushes the next entry `x` onto the stack `st` without popping. -/
-theorem run_push {bad : List ℕ → Prop} [DecidablePred bad] {x : ℕ} {xs st : List ℕ}
-    (hg : ¬bad (x :: st)) :
+theorem restrictedStackSortAux_cons_of_not_bad {bad : List ℕ → Prop} [DecidablePred bad]
+    {x : ℕ} {xs st : List ℕ} (hg : ¬bad (x :: st)) :
     restrictedStackSortAux bad (x :: xs) st = restrictedStackSortAux bad xs (x :: st) := by
   have hz : popCount bad x st = 0 := by
     cases st with
@@ -73,8 +72,37 @@ theorem run_push {bad : List ℕ → Prop} [DecidablePred bad] {x : ℕ} {xs st 
 
 /-- Once the input is exhausted, the restricted stack-sorting map outputs the stack from top
 to bottom. -/
-theorem run_nil {bad : List ℕ → Prop} [DecidablePred bad] (st : List ℕ) :
+theorem restrictedStackSortAux_nil {bad : List ℕ → Prop} [DecidablePred bad] (st : List ℕ) :
     restrictedStackSortAux bad [] st = st := rfl
+
+/-- With no entries in the first sequence, `superimposePush` returns the second sequence. -/
+theorem superimposePush_nil_left (b : List ℕ) : superimposePush [] b = b := by
+  cases b <;> simp [superimposePush]
+
+/-- Superimposing the empty sequence and `σ` gives `σ`. -/
+theorem superimpose_nil_left (σ : List ℕ) : superimpose [] σ = σ := by
+  simp [superimpose, superimposePush_nil_left]
+
+/-- Superimposing `σ` and the empty sequence gives `σ`. -/
+theorem superimpose_nil_right (σ : List ℕ) : superimpose σ [] = σ := by
+  simp [superimpose, superimposePush]
+
+/-- Appending two entries `u, v` to the first sequence and one entry `w` to the second appends
+`u, v, w` to their superimposition. -/
+theorem superimpose_snoc (σ₁ σ₂ : List ℕ) (u v w : ℕ) :
+    superimpose (σ₁ ++ [u, v]) (σ₂ ++ [w]) = superimpose σ₁ σ₂ ++ [u, v, w] := by
+  simp [superimpose, superimposePush]
+
+/-- Superimposing the one-entry sequence `[u]` and `σ ++ [w]` gives `σ ++ [u, w]`. -/
+theorem superimpose_single (u : ℕ) (σ : List ℕ) (w : ℕ) :
+    superimpose [u] (σ ++ [w]) = σ ++ [u, w] := by
+  simp [superimpose, superimposePush, superimposePush_nil_left]
+
+end
+
+namespace CyclicSortingMachine321
+
+@[expose] public section
 
 /-- The stack `st`, read from top to bottom, contains a rotation of `321` as a pattern: the bad
 stacks of the cyclic-pattern-avoiding stack-sorting map `s_[321]`. -/
@@ -175,17 +203,18 @@ theorem runC_run {b c : ℕ} (hbc : b < c) (l : ℕ) (ys : List ℕ) :
   | zero => simp
   | succ l ih =>
     rw [List.range'_succ, List.cons_append,
-      run_pop ((cbad_three _ _ _).mpr (Or.inl ⟨by omega, hbc⟩)),
-      run_push (not_cbad_of_length_le (by simp)), ih (by omega), List.range'_succ]
+      restrictedStackSortAux_cons_cons_of_bad ((cbad_three _ _ _).mpr (Or.inl ⟨by omega, hbc⟩)),
+      restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp)), ih (by omega),
+      List.range'_succ]
     simp [Nat.add_right_comm, Nat.add_assoc]
 
 /-- An entry `w` larger than every entry of the stack `W` makes West's map pop the whole stack:
 it outputs `W` and continues with the stack `[w]`. -/
 theorem runW_pop_all {w : ℕ} (zs : List ℕ) :
     ∀ {W : List ℕ}, (∀ x ∈ W, x < w) → runW (w :: zs) W = W ++ runW zs [w]
-  | [], _ => run_push (not_wbad_single w)
+  | [], _ => restrictedStackSortAux_cons_of_not_bad (not_wbad_single w)
   | x :: W, h => by
-    rw [run_pop (wbad_cons_cons _ (h x (by simp))),
+    rw [restrictedStackSortAux_cons_cons_of_bad (wbad_cons_cons _ (h x (by simp))),
       runW_pop_all zs (fun y hy => h y (by simp [hy]))]
     rfl
 
@@ -200,35 +229,12 @@ theorem runW_run (c l : ℕ) (zs : List ℕ) :
     rw [List.range'_succ, List.cons_append, runW_pop_all _ (by simp), ih, List.range'_succ]
     simp [Nat.add_right_comm, Nat.add_assoc]
 
-/-- With no entries in the first sequence, `superimposePush` returns the second sequence. -/
-theorem superimposePush_nil_left (b : List ℕ) : superimposePush [] b = b := by
-  cases b <;> simp [superimposePush]
-
-/-- Superimposing the empty sequence and `σ` gives `σ`. -/
-theorem superimpose_nil_left (σ : List ℕ) : superimpose [] σ = σ := by
-  simp [superimpose, superimposePush_nil_left]
-
-/-- Superimposing `σ` and the empty sequence gives `σ`. -/
-theorem superimpose_nil_right (σ : List ℕ) : superimpose σ [] = σ := by
-  simp [superimpose, superimposePush]
-
-/-- Appending two entries `u, v` to the first sequence and one entry `w` to the second appends
-`u, v, w` to their superimposition. -/
-theorem superimpose_snoc (σ₁ σ₂ : List ℕ) (u v w : ℕ) :
-    superimpose (σ₁ ++ [u, v]) (σ₂ ++ [w]) = superimpose σ₁ σ₂ ++ [u, v, w] := by
-  simp [superimpose, superimposePush]
-
-/-- Superimposing the one-entry sequence `[u]` and `σ ++ [w]` gives `σ ++ [u, w]`. -/
-theorem superimpose_single (u : ℕ) (σ : List ℕ) (w : ℕ) :
-    superimpose [u] (σ ++ [w]) = σ ++ [u, w] := by
-  simp [superimpose, superimposePush, superimposePush_nil_left]
-
 /-- From the empty stack, West's map reads the increasing run `c, …, c + r`: it outputs
 `c, …, c + r - 1` and continues with the stack `[c + r]`. -/
 theorem runW_initial (c r : ℕ) (zs : List ℕ) :
     runW (List.range' c r ++ (c + r) :: zs) [] = List.range' c r ++ runW zs [c + r] := by
   rw [← List.singleton_append, ← List.append_assoc, ← List.range'_1_concat, List.range'_succ,
-    List.cons_append, run_push (not_wbad_single c), runW_run]
+    List.cons_append, restrictedStackSortAux_cons_of_not_bad (not_wbad_single c), runW_run]
 
 end
 
@@ -244,19 +250,19 @@ local notation "runW" => restrictedStackSortAux wbad
 -- A small entry pushed on a large one and the bottom entry pops the large one.
 private theorem runC_small_large {u ℓ b : ℕ} (hub : u < b) (hbℓ : b < ℓ) (ys : List ℕ) :
     runC (u :: ys) [ℓ, b] = ℓ :: runC ys [u, b] := by
-  rw [run_pop ((cbad_three _ _ _).mpr (Or.inr (Or.inr ⟨hub, hbℓ⟩))),
-    run_push (not_cbad_of_length_le (by simp))]
+  rw [restrictedStackSortAux_cons_cons_of_bad ((cbad_three _ _ _).mpr (Or.inr (Or.inr ⟨hub, hbℓ⟩))),
+    restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp))]
 
 -- A larger small entry pops a smaller one sitting on the bottom entry.
 private theorem runC_small_small {t u b : ℕ} (htu : t < u) (hub : u < b) (ys : List ℕ) :
     runC (u :: ys) [t, b] = t :: runC ys [u, b] := by
-  rw [run_pop ((cbad_three _ _ _).mpr (Or.inr (Or.inl ⟨htu, hub⟩))),
-    run_push (not_cbad_of_length_le (by simp))]
+  rw [restrictedStackSortAux_cons_cons_of_bad ((cbad_three _ _ _).mpr (Or.inr (Or.inl ⟨htu, hub⟩))),
+    restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp))]
 
 -- A large entry goes on top of a small entry and the bottom entry.
 private theorem runC_large {s b w : ℕ} (hsb : s < b) (hbw : b < w) (ys : List ℕ) :
     runC (w :: ys) [s, b] = runC ys [w, s, b] := by
-  refine run_push ?_
+  refine restrictedStackSortAux_cons_of_not_bad ?_
   rw [cbad_three]
   omega
 
@@ -267,7 +273,8 @@ private theorem runC_block {ℓ t u w b : ℕ} (htu : t < u) (hub : u + 1 < b) (
   have h₁ : cbad [u, ℓ, t, b] :=
     cbad_of_sublist (s := [u, ℓ, b]) (((List.Sublist.refl [b]).cons t).cons_cons ℓ |>.cons_cons u)
       ((cbad_three _ _ _).mpr (Or.inr (Or.inr ⟨by omega, hbℓ⟩)))
-  rw [List.cons_append, run_pop h₁, runC_small_small htu (by omega), List.cons_append,
+  rw [List.cons_append, restrictedStackSortAux_cons_cons_of_bad h₁, runC_small_small htu (by omega),
+    List.cons_append,
     runC_small_small (by omega) hub, List.cons_append, List.nil_append, runC_large hub hbw]
   rfl
 
@@ -275,8 +282,9 @@ private theorem runC_block {ℓ t u w b : ℕ} (htu : t < u) (hub : u + 1 < b) (
 private theorem runW_block {w k : ℕ} {W : List ℕ} (hW : ∀ x ∈ W, x < w) (hk : k + 1 < w)
     (zs : List ℕ) : runW ([w, k, k + 1] ++ zs) W = W ++ [k] ++ runW zs [k + 1, w] := by
   rw [List.cons_append, runW_pop_all _ hW, List.cons_append,
-    run_push (by rw [wbad_pair]; omega), List.cons_append,
-    run_pop (wbad_cons_cons _ (by omega)), run_push (by rw [wbad_pair]; omega)]
+    restrictedStackSortAux_cons_of_not_bad (by rw [wbad_pair]; omega), List.cons_append,
+    restrictedStackSortAux_cons_cons_of_bad (wbad_cons_cons _ (by omega)),
+    restrictedStackSortAux_cons_of_not_bad (by rw [wbad_pair]; omega)]
   simp
 
 -- After the prefix `si((1, …, k), (m + 1, …, m + j))` of the input, the first pass has the stack
@@ -320,8 +328,10 @@ private theorem stage_step {m k j : ℕ} (hkm : k + 2 ≤ m) (hj : 2 ≤ j)
 private theorem runC_initial (m r : ℕ) (ys : List ℕ) :
     runC (List.range' (m + 1) (r + 2) ++ ys) [] =
       List.range' (m + 2) r ++ runC ys [m + 2 + r, m + 1] := by
-  rw [List.range'_succ, List.cons_append, run_push (not_cbad_of_length_le (by simp)),
-    List.range'_succ, List.cons_append, run_push (not_cbad_of_length_le (by simp))]
+  rw [List.range'_succ, List.cons_append,
+    restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp)),
+    List.range'_succ, List.cons_append,
+    restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp))]
   exact runC_run (by omega) r ys
 
 -- For odd `m`, the input starts with `r` large entries, then `1` and a large entry.
@@ -335,7 +345,8 @@ private theorem stage_odd {m r : ℕ} (hm : 1 ≤ m) (hr : 1 ≤ r) : Stage m 1 
   · refine ⟨[], [], fun ys => ?_, by simp, ?_⟩
     · rw [hI]
       simp only [List.range'_succ, List.range'_zero, List.cons_append, List.nil_append]
-      rw [run_push (not_cbad_of_length_le (by simp)), run_push (not_cbad_of_length_le (by simp)),
+      rw [restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp)),
+        restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp)),
         runC_large (by omega) (by omega)]
     · simp [superimpose, superimposePush, List.range'_succ]
   · refine ⟨List.range' (m + 2) r, [m + 2 + r], fun ys => ?_, ?_, ?_⟩
@@ -363,9 +374,10 @@ private theorem stage_even {m r : ℕ} (hm : 2 ≤ m) (hr : 1 ≤ r) : Stage m 2
   · refine ⟨[], [1], fun ys => ?_, ?_, ?_⟩
     · rw [hI]
       simp only [List.range'_succ, List.range'_zero, List.cons_append, List.nil_append]
-      rw [run_push (not_cbad_of_length_le (by simp)), run_push (not_cbad_of_length_le (by simp)),
+      rw [restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp)),
+        restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp)),
         runC_small_small (by omega) (by omega), runC_large (by omega) (by omega),
-        run_push (not_wbad_single _)]
+        restrictedStackSortAux_cons_of_not_bad (not_wbad_single _)]
     · intro x hx
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
       omega
@@ -377,7 +389,8 @@ private theorem stage_even {m r : ℕ} (hm : 2 ≤ m) (hr : 1 ≤ r) : Stage m 2
     · rw [hI, List.append_assoc, runC_initial, List.cons_append,
         runC_small_large (by omega) (by omega), List.cons_append,
         runC_small_small (by omega) (by omega), List.cons_append, List.nil_append,
-        runC_large (by omega) (by omega), runW_initial, run_push (by rw [wbad_pair]; omega),
+        runC_large (by omega) (by omega), runW_initial,
+        restrictedStackSortAux_cons_of_not_bad (by rw [wbad_pair]; omega),
         show m + (r + 2 + 1) = m + 1 + (r + 2) by omega]
     · intro x hx
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
@@ -428,10 +441,10 @@ public theorem cyclicSortingMachine_321_superimpose {n m : ℕ} (hn : 4 ≤ n) (
   obtain ⟨O, W, hrun, hW, hT⟩ := hstage
   have hn' : m + (n - m) = n := by omega
   have h := hrun []
-  rw [List.append_nil, run_nil, hn'] at h
+  rw [List.append_nil, restrictedStackSortAux_nil, hn'] at h
   rw [hn'] at hW hT
   have hlast := runW_block hW (show m + 1 < n by omega) []
-  rw [List.append_nil, run_nil] at hlast
+  rw [List.append_nil, restrictedStackSortAux_nil] at hlast
   change restrictedStackSortAux wbad (restrictedStackSortAux cbad _ []) [] = _
   rw [h, hT, hlast]
   simp

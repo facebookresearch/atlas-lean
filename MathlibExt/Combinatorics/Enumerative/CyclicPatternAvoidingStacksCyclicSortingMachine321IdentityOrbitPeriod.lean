@@ -29,10 +29,8 @@ in `facebookresearch/atlas-lean` at revision `7b5ff46ddeb4a8722890f87554d62c9a74
 
 namespace MetaMathlibExt
 
-open CyclicSortingMachine321 (run_pop run_push run_nil cbad wbad cbad_of_sublist
-  not_cbad_of_length_le cbad_three wbad_pair not_wbad_single wbad_cons_cons runC_run runW_pop_all
-  runW_run runW_initial superimposePush_nil_left superimpose_nil_left superimpose_nil_right
-  superimpose_snoc superimpose_single)
+open CyclicSortingMachine321 (cbad wbad cbad_of_sublist not_cbad_of_length_le cbad_three wbad_pair
+  not_wbad_single wbad_cons_cons runC_run runW_pop_all runW_run runW_initial)
 
 local notation "runC" => restrictedStackSortAux cbad
 local notation "runW" => restrictedStackSortAux wbad
@@ -43,13 +41,13 @@ private theorem identity_first {n : ℕ} (hn : 4 ≤ n) :
     machine (List.range' 1 n) = superimpose (List.range' 1 1) (List.range' 2 (n - 1)) := by
   obtain ⟨r, rfl⟩ : ∃ r, n = r + 3 := ⟨n - 3, by omega⟩
   have hc : runC (List.range' 1 (r + 3)) [] = List.range' 2 (r + 1) ++ [r + 3, 1] := by
-    rw [List.range'_succ, run_push (not_cbad_of_length_le (by simp)),
-      List.range'_succ, run_push (not_cbad_of_length_le (by simp))]
+    rw [List.range'_succ, restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp)),
+      List.range'_succ, restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp))]
     have h := runC_run (b := 1) (c := 2) (by omega) (r + 1) []
-    simpa [run_nil, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
+    simpa [restrictedStackSortAux_nil, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h
   change runW (runC _ []) [] = _
   rw [hc, ← show 2 + (r + 1) = r + 3 by omega, runW_initial]
-  rw [run_push (by rw [wbad_pair]; omega), run_nil]
+  rw [restrictedStackSortAux_cons_of_not_bad (by rw [wbad_pair]; omega), restrictedStackSortAux_nil]
   have hr : 2 + (r + 1) - 1 = r + 2 := by omega
   rw [hr, List.range'_1_concat (s := 2) (n := r + 1)]
   change _ = superimpose [1] (List.range' 2 (r + 1) ++ [2 + (r + 1)])
@@ -104,13 +102,17 @@ private theorem runC_above {b h : ℕ} (r : ℕ) (hh : b + r < h) (ys : List ℕ
   cases r with
   | zero =>
     simp only [List.range'_succ, List.range'_zero, List.cons_append, List.nil_append]
-    rw [run_push (not_cbad_of_length_le (by simp)),
-      run_push (not_cbad_of_length_le (by simp))]
+    rw [restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp)),
+      restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp))]
   | succ r =>
-    rw [List.range'_succ, List.cons_append, run_push (not_cbad_of_length_le (by simp)),
-      List.range'_succ, List.cons_append, run_push (not_cbad_of_length_le (by simp))]
-    rw [runC_run (by omega), run_pop ((cbad_three _ _ _).mpr (Or.inl ⟨by omega, by omega⟩)),
-      run_push (not_cbad_of_length_le (by simp))]
+    rw [List.range'_succ, List.cons_append,
+      restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp)),
+      List.range'_succ, List.cons_append,
+      restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp))]
+    rw [runC_run (by omega),
+      restrictedStackSortAux_cons_cons_of_bad
+        ((cbad_three _ _ _).mpr (Or.inl ⟨by omega, by omega⟩)),
+      restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp))]
     change _ = List.range' (b + 1) (r + 1) ++ runC ys [h, b]
     rw [List.range'_1_concat]
     simp [Nat.add_assoc]
@@ -125,10 +127,12 @@ private theorem runC_block_above {b u h w : ℕ} (hbu : b < u) (huh : u + 1 < h)
     (((List.Sublist.refl [b]).cons h).cons_cons (u + 1) |>.cons_cons w)
     ((cbad_three _ _ _).mpr (Or.inl ⟨by omega, by omega⟩))
   simp only [List.cons_append, List.nil_append]
-  rw [run_push (by rw [cbad_three]; omega), run_pop hb₁,
-    run_push (by rw [cbad_three]; omega), run_pop hb₂,
-    run_pop ((cbad_three _ _ _).mpr (Or.inl ⟨hhw, by omega⟩)),
-    run_push (not_cbad_of_length_le (by simp))]
+  rw [restrictedStackSortAux_cons_of_not_bad (by rw [cbad_three]; omega),
+    restrictedStackSortAux_cons_cons_of_bad hb₁,
+    restrictedStackSortAux_cons_of_not_bad (by rw [cbad_three]; omega),
+    restrictedStackSortAux_cons_cons_of_bad hb₂,
+    restrictedStackSortAux_cons_cons_of_bad ((cbad_three _ _ _).mpr (Or.inl ⟨hhw, by omega⟩)),
+    restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp))]
 
 private theorem range_two (b a : ℕ) (ha : 2 ≤ a) :
     List.range' b a = List.range' b (a - 2) ++ [b + a - 2, b + a - 1] := by
@@ -176,9 +180,10 @@ private theorem runW_above {h b : ℕ} (a : ℕ) (hh : b + a ≤ h) (ys : List �
   cases a with
   | zero =>
     simp only [List.range'_zero, List.nil_append]
-    exact run_push (not_wbad_single _)
+    exact restrictedStackSortAux_cons_of_not_bad (not_wbad_single _)
   | succ a =>
-    rw [List.range'_succ, List.cons_append, run_push (not_wbad_single _), runW_run,
+    rw [List.range'_succ, List.cons_append,
+      restrictedStackSortAux_cons_of_not_bad (not_wbad_single _), runW_run,
       runW_pop_all _ (by simp only [List.mem_cons, List.not_mem_nil, or_false]; omega)]
     change _ = List.range' b (a + 1) ++ runW ys [h]
     rw [List.range'_1_concat]
@@ -188,8 +193,9 @@ private theorem runW_block_above {u h w : ℕ} (huh : u + 1 < h) (hhw : h < w)
     (ys : List ℕ) :
     runW ([u, u + 1, w] ++ ys) [h] = [u, u + 1, h] ++ runW ys [w] := by
   simp only [List.cons_append, List.nil_append]
-  rw [run_push (by rw [wbad_pair]; omega), run_pop (wbad_cons_cons _ (by omega)),
-    run_push (by rw [wbad_pair]; omega), runW_pop_all _ (by
+  rw [restrictedStackSortAux_cons_of_not_bad (by rw [wbad_pair]; omega),
+    restrictedStackSortAux_cons_cons_of_bad (wbad_cons_cons _ (by omega)),
+    restrictedStackSortAux_cons_of_not_bad (by rw [wbad_pair]; omega), runW_pop_all _ (by
       simp only [List.mem_cons, List.not_mem_nil, or_false]
       omega)]
   rfl
@@ -233,8 +239,10 @@ private theorem machine_superimpose_prefix {b h a : ℕ} (q : ℕ) (ha : 2 * q +
 private theorem runC_initial_range (b r : ℕ) (ys : List ℕ) :
     runC (List.range' b (r + 2) ++ ys) [] =
       List.range' (b + 1) r ++ runC ys [b + r + 1, b] := by
-  rw [List.range'_succ, List.cons_append, run_push (not_cbad_of_length_le (by simp)),
-    List.range'_succ, List.cons_append, run_push (not_cbad_of_length_le (by simp))]
+  rw [List.range'_succ, List.cons_append,
+    restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp)),
+    List.range'_succ, List.cons_append,
+    restrictedStackSortAux_cons_of_not_bad (not_cbad_of_length_le (by simp))]
   have h := runC_run (b := b) (c := b + 1) (by omega) r ys
   simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using h
 
@@ -245,9 +253,9 @@ private theorem machine_suffix {n j : ℕ} (hn : 4 ≤ n) (hj : 3 * j + 3 ≤ n)
   by_cases hz : j = 0
   · subst j
     simp only [Nat.mul_zero, Nat.sub_zero, List.range'_zero, superimpose_nil_left,
-      run_nil, Nat.zero_add]
+      restrictedStackSortAux_nil, Nat.zero_add]
     rw [runW_pop_all _ (by simp only [List.mem_cons, List.not_mem_nil, or_false]; omega),
-      run_push (by rw [wbad_pair]; omega), run_nil]
+      restrictedStackSortAux_cons_of_not_bad (by rw [wbad_pair]; omega), restrictedStackSortAux_nil]
     rw [List.range'_succ, List.range'_succ, List.range'_zero]
     change _ = superimpose [1] ([n - 1] ++ [n - 1 + 1])
     rw [superimpose_single]
