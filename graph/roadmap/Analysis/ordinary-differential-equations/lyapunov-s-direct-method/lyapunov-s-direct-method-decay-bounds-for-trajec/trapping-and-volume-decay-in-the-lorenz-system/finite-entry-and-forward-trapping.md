@@ -16,7 +16,7 @@ For the Lorenz system with $\sigma,r,b>0$, the open ellipsoid $E_1$ is forward i
 
 ## Expansion
 
-- Prove that the open ellipsoid $E_1$ is forward invariant for the Lorenz flow (stated without proof in Teschl, §8.2, p. 236).
+- Prove that the open ellipsoid $E_1$ is forward invariant for the Lorenz flow (stated without proof in Teschl, 2012, §8.2, p. 236).
 
 ## Sources
 
