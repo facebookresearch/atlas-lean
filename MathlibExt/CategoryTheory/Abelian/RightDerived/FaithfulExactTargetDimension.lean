@@ -53,20 +53,15 @@ theorem toRightDerivedZero_comp_rightDerivedCompIso_hom_app (X : C) :
     apply (cancel_mono (G.map (K.iCycles 0))).mp
     change (I.toRightDerivedZero' (F ⋙ G) ≫ ((K.sc 0).mapCyclesIso G).hom) ≫
         G.map (K.sc 0).iCycles = G.map (I.toRightDerivedZero' F) ≫ G.map (K.sc 0).iCycles
-    calc
-      (I.toRightDerivedZero' (F ⋙ G) ≫ ((K.sc 0).mapCyclesIso G).hom) ≫
-          G.map (K.sc 0).iCycles =
-        I.toRightDerivedZero' (F ⋙ G) ≫ ((K.sc 0).map G).iCycles := by
-        rw [Category.assoc, ShortComplex.mapCyclesIso_hom_iCycles]
-      _ = (F ⋙ G).map (I.ι.f 0) := by
-        simpa only [K, HomologicalComplex.iCycles, HomologicalComplex.sc,
-          HomologicalComplex.shortComplexFunctor, HomologicalComplex.shortComplexFunctor',
-          Functor.mapHomologicalComplex, ShortComplex.map, Functor.comp_obj,
-          Functor.comp_map] using I.toRightDerivedZero'_comp_iCycles (F ⋙ G)
-      _ = G.map (F.map (I.ι.f 0)) := rfl
-      _ = G.map (I.toRightDerivedZero' F ≫ K.iCycles 0) :=
-        congrArg (fun f => G.map f) (I.toRightDerivedZero'_comp_iCycles F).symm
-      _ = G.map (I.toRightDerivedZero' F) ≫ G.map (K.iCycles 0) := G.map_comp _ _
+    have hnative : I.toRightDerivedZero' (F ⋙ G) ≫ ((K.sc 0).map G).iCycles =
+        (F ⋙ G).map (I.ι.f 0) := by
+      simpa only [K, HomologicalComplex.iCycles, HomologicalComplex.sc,
+        HomologicalComplex.shortComplexFunctor, HomologicalComplex.shortComplexFunctor',
+        Functor.mapHomologicalComplex, ShortComplex.map, Functor.comp_obj,
+        Functor.comp_map] using! I.toRightDerivedZero'_comp_iCycles (F ⋙ G)
+    rw [Category.assoc, ShortComplex.mapCyclesIso_hom_iCycles, hnative, ← G.map_comp]
+    change G.map (F.map (I.ι.f 0)) = G.map (I.toRightDerivedZero' F ≫ K.iCycles 0)
+    rw [I.toRightDerivedZero'_comp_iCycles F]
   have hclass : I.toRightDerivedZero' (F ⋙ G) ≫
       (((F ⋙ G).mapHomologicalComplex (.up ℕ)).obj I.cocomplex).homologyπ 0 ≫ B.hom =
         G.map (I.toRightDerivedZero' F ≫ K.homologyπ 0) := by

@@ -31,7 +31,7 @@ adjoint are not required.
 
 @[expose] public noncomputable section
 
-open CategoryTheory.Limits
+open CategoryTheory.Limits CategoryTheory.Functor
 
 universe uC vC uE vE uD vD uA vA
 

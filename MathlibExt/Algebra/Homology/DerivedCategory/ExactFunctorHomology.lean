@@ -155,7 +155,7 @@ theorem mapDerivedCategoryHomologyIso_Q_square (K : CochainComplex C ℤ) (n : �
   rw [mapDerivedCategoryHomologyIso_hom_app_Q]
   simp only [Category.assoc, ← F.map_comp, Iso.inv_hom_id_app]
   rw [F.map_id ((HomologicalComplex.homologyFunctor C (.up ℤ) n).obj K)]
-  simpa only [Category.assoc] using (Category.comp_id
+  simpa only [Category.assoc] using! (Category.comp_id
     ((DerivedCategory.homologyFunctor D n).map (F.mapDerivedCategoryFactors.hom.app K) ≫
       (DerivedCategory.homologyFunctorFactors D n).hom.app
         ((F.mapHomologicalComplex (.up ℤ)).obj K) ≫ ((K.sc n).mapHomologyIso F).hom)).symm
@@ -179,7 +179,7 @@ theorem mapDerivedCategoryHomologyIso_Q_inv_square (K : CochainComplex C ℤ) (n
       ((F.mapHomologicalComplex (.up ℤ)).obj K))]
   rw [← (DerivedCategory.homologyFunctor D n).map_comp,
     Iso.inv_hom_id_app, Functor.map_id, Category.id_comp]
-  simpa only [Iso.inv_hom_id_app, Category.assoc] using Category.comp_id
+  simpa only [Iso.inv_hom_id_app, Category.assoc] using! Category.comp_id
     (F.map ((DerivedCategory.homologyFunctorFactors C n).hom.app K) ≫
       ((K.sc n).mapHomologyIso F).inv)
 
