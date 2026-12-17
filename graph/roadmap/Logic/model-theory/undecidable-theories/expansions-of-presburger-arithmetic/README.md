@@ -29,3 +29,7 @@ Expansions of Presburger arithmetic by scalar multiplications, rounded Hardy fie
 - [Multiplication in the existential–universal fragment of Presburger arithmetic with divisibility](multiplication-in-the-existential-universal-fragment.md)
 - [Lechner's translation into the positive-divisibility fragment](lechner-translation-into-the-positive-fragment.md)
 - [The one-alternation fragment of Presburger arithmetic with divisibility is undecidable](undecidability-of-the-one-alternation-pad-fragments.md)
+- [The second nonzero digit relation for powers of two bases](second-nonzero-digit-relation.md)
+- [A shrinking interval contained in the target and disjoint from its predecessors](shrinking-interval-avoids-earlier-ones.md)
+- [An isolated scaled interval near a power of the smaller base](isolated-scaled-power-interval.md)
+- [Finite word patterns in consecutive digit fibers](finite-patterns-in-digit-fibers.md)
