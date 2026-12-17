@@ -15,16 +15,25 @@ The automata, the secret and the observable alphabet are all part of the input.
 
 ## Depends on
 
+
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Timed Büchi automata and timed regular languages](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/timed-buchi-automata.md)
+- [Location-based opacity for timed automata](location-based-timed-opacity.md)
 
 ## Proof depends on
 
-None.
+
+- [Sink completion reduces finite-word universality to location opacity](nta-completion-to-location-opacity.md)
+- [Relabeling silent edges preserves location opacity](silent-edge-relabeling-for-opacity.md)
+- [An event-recording gadget simulates a simultaneous reset](event-recording-reset-gadget.md)
 
 ## Expansion
 
-For NTA, complete $A$ with a non-accepting sink and take $\Sigma_o = \Sigma$; then $L \setminus F$ is L-opaque iff $A$ accepts every timed word, so universality of timed automata over finite timed words, undecidable by Alur and Dill, reduces to L-opacity. For DTA, the remaining nondeterminism of a $\tau\mathrm{NTA}$ is confined to $\tau$-edges, which are renamed to fresh unobservable letters, giving a deterministic automaton with the same L-opacity. For ERA, every edge that resets an arbitrary set of clocks is replaced by a gadget that first fires the original action and then, in zero time, fires one fresh unobservable action per clock to be reset, so that every clock becomes an event clock. For clause 2, L-opacity for ERA reduces to opacity with an ERA secret: an ERA is deterministic and has no $\tau$-edges, so each timed word has at most one run, and given an ERA $A$, $\Sigma_o$ and secret locations $F$, the secret $S$ taken as the language of $A$ with accepting locations $F$ is given by an ERA and is opaque iff $F$ is L-opaque; so clause 2 follows from clause 1 for ERA. Conversely, opacity with an ERA secret reduces to L-opacity on the product of the system with the secret automaton, whose accepting locations are the secret locations (proof of Theorem 4 of the source). By contrast, opacity of finite automata with regular secrets is decidable. A good expansion links a page for the universality of timed automata over finite timed words (Alur and Dill), the result the NTA case reduces from.
+For NTA, the sink-completion lemma gives the reduction with full observation and with the new sink included among the secret locations. The remaining prerequisite is Alur and Dill’s undecidability of universality over finite timed words for nondeterministic timed automata without silent edges; a universality result for silent transitions or Büchi acceptance does not supply this premise.
+
+For DTA, the relabeling lemma applies once all nondeterminism is confined to silent edges. The hardness argument still needs a transformation into that restricted class that preserves location opacity. For ERA, the reset-gadget lemma describes a completed traversal of a single edge replacement. The reduction still needs an argument that the assembled automaton is an ERA and that it preserves location opacity for the original observable alphabet, including finite runs that stop inside a gadget.
+
+For clause 2, the forward reduction still needs a separate result: for an ERA $A$ and secret locations $F$, a generated timed word determines its terminal location, so the language accepted by $A$ with accepting set $F$ should serve as an equivalent ERA language secret. The converse product reduction also remains separate: the accepting product locations must recognize secret traces without discarding system traces that are nonsecret witnesses. An ordinary synchronized product may discard such a trace if the secret automaton has no run on it, so the construction needs to address missing secret transitions and the event-clock convention for shared letters. The contrasting decidability result for untimed finite transition systems with regular secrets also remains a separate result.
 
 ## Sources
 
