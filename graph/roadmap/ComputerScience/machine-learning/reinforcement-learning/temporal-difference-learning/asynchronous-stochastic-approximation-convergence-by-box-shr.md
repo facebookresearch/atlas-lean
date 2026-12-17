@@ -7,29 +7,18 @@ information $x^i(t)$, and $w_i(t)$ is noise.
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **Common hypotheses** (Tsitsiklis, Assumptions 1–3): every delayed component index tends to
-   infinity (outdated information is eventually refreshed); with respect to a filtration
-   $\mathcal{F}(t)$ describing the history, step sizes are $\mathcal{F}(t)$-measurable, the noise has
-   zero conditional mean and conditional second moment at most $A + B\max_j \max_{\tau \le t}
-   \lvert x_j(\tau) \rvert^2$; for every $i$, $\sum_t \alpha_i(t) = \infty$ and
-   $\sum_t \alpha_i(t)^2 \le C$ for a deterministic constant $C$.
-2. **Convergence under monotonicity** (Theorem 2): if in addition $F$ is monotone and continuous, has
-   a unique fixed point $x^*$, and satisfies $F(x) - re \le F(x - re) \le F(x + re) \le F(x) + re$ for
-   every $r > 0$ ($e$ the all-ones vector) (Assumption 4), and the iterates are bounded almost surely,
-   then $x(t) \to x^*$ almost surely.
-3. **Convergence under weighted pseudocontraction** (Theorem 3): if in addition there are a positive
-   weight vector $v$ and $0 \le \beta < 1$ with $\lVert F(x) - x^* \rVert_v \le \beta \lVert x - x^* \rVert_v$
-   for every $x$ (Assumption 5), then $x(t) \to x^*$ almost surely. This is pseudocontraction toward
-   the fixed point, not a Lipschitz condition between arbitrary pairs.
-
-The boundedness theorem used by item 3 is the separate prerequisite page below. Each page records the
-exact form of the cited assumptions.
+The common-hypotheses page records the delayed iteration and Assumptions 1–3. The linked Theorem 2 gives convergence under Assumption 4 and almost-sure boundedness. The linked Theorem 3 gives convergence under Assumption 5, a weighted pseudocontraction toward the fixed point, and uses the separate boundedness theorem. These pages cover the mathematical prerequisites. This overview does not itself state a single mathematical result; it requires either replacement with an atomic statement or retirement as a formalization target.
 
 ## Proof depends on
 
+
 - [Boundedness of asynchronous stochastic-approximation iterates](boundedness-of-asynchronous-stochastic-approximation-iterate.md)
+- [Tsitsiklis (1994), Theorem 2](../stochastic-approximation-and-temporal-difference/ae-tendsto-of-monotone.md)
+- [Tsitsiklis (1994), Theorem 3](../stochastic-approximation-and-temporal-difference/ae-tendsto-of-contraction.md)
+
+## Depends on
+
+- [Common hypotheses for asynchronous stochastic approximation](async-stochastic-approximation-hypotheses.md)
 
 ## Sources
 
