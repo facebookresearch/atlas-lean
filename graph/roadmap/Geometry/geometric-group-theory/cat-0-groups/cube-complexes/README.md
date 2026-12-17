@@ -19,3 +19,7 @@ These articles introduce cubical links, hyperplanes and special cube complexes. 
 - [First rational derived subgroup](first-rational-derived-subgroup.md)
 - [Residually finite rationally solvable groups](rfrs-group.md)
 - [RFRS criterion without normality](rfrs-criterion-without-normality.md)
+- [The quasiconvex virtual hierarchy class](quasiconvex-virtual-hierarchy-class.md)
+- [Quasiconvex virtual hierarchies lift across finite kernels](qvh-closure-under-finite-kernels.md)
+- [The proximity graph of cubical walls](cubical-wall-proximity-graph.md)
+- [Zero edge defect characterizes proper coloring measures](zero-defect-coloring-measures.md)
