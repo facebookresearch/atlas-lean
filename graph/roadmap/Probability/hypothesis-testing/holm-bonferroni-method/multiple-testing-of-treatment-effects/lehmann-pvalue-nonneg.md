@@ -1,3 +1,3 @@
-# Lehmann p-values are nonnegative
+# Real power of a nonnegative real number is nonnegative
 
-Let $U_1, \dots, U_k$ be noise variables and $c$ a map from endpoints to clusters, and let endpoint $j$ report the Lehmann p-value $p_j = \max(U_{c(j)}, 0)^{\theta_j}$ with exponent $\theta_j$. Then $p_j \ge 0$.
+Let $x, y \in \mathbb{R}$. If $0 \le x$, then $0 \le x^y$.
