@@ -9,27 +9,10 @@ Milne proves this in the course of his Theorem I.10.15, and in his 1986 survey t
 ([Homomorphisms of abelian varieties are determined by their action on Tate modules](homomorphisms-of-abelian-varieties-and-tate-modules.md),
 item 2), it makes $\operatorname{Hom}(A, B)$ free of finite rank.
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- the degree: for $\alpha \in \operatorname{End}(A)$, $\deg \alpha$ is the degree of $\alpha$ if
-  $\alpha$ is an isogeny and $0$ otherwise, and $\deg$ extends to a homogeneous polynomial function of
-  degree $2 \dim A$ on $\operatorname{End}(A) \otimes \mathbb{Q}$ (Milne, Proposition I.10.13, through
-  Lemma I.10.12 and intersection numbers; Proposition 12.4 of the 1986 survey);
-- for $A$ simple, that a nonzero endomorphism is an isogeny, so that $\deg$ takes positive integer
-  values on $\operatorname{End}(A) \smallsetminus \{0\}$; for $e_1, \dots, e_r \in \operatorname{End}(A)$
-  linearly independent over $\mathbb{Z}$, this makes $\operatorname{End}(A)$ discrete in
-  $\mathbb{Q} e_1 + \dots + \mathbb{Q} e_r$, so that its intersection with that span is finitely
-  generated, and, with the divisibility of homomorphisms detected on Tate modules, it makes
-  $T_\ell e_1, \dots, T_\ell e_r$ linearly independent over $\mathbb{Z}_\ell$; hence
-  $r \le 4 (\dim A)^2$ and $\operatorname{End}(A)$ is finitely generated (Lemma 12.7 of the 1986
-  survey and the proof of Theorem 12.5 after it; the proof of Milne's Theorem I.10.15);
-- the passage to arbitrary $A$ and $B$ through isogenies with products of simple abelian
-  varieties, as $\operatorname{Hom}(A_i, B_j)$ is $0$ or embeds in $\operatorname{End}(A_i)$ for
-  simple $A_i$ and $B_j$ (Milne, the end of the proof of Theorem I.10.15), and, over a field that is
-  not perfect, the embedding of $\operatorname{Hom}(A, B)$ in $\operatorname{Hom}(A_{\bar k}, B_{\bar k})$
-  given by the base change to an algebraic closure.
+The proof follows the 1986 survey: $\operatorname{Hom}(A, B)$ is a direct summand of $\operatorname{End}(A \times B)$, so it
+suffices to treat $\operatorname{End}(A)$; for simple $A$, $\operatorname{End}^0(A)$ is finite-dimensional over $\mathbb{Q}$, as
+$\operatorname{End}(A)$ is then finitely generated; this implies that $\operatorname{End}^0(A)$ is finite-dimensional for every
+$A$, and $\operatorname{End}(A)$, being torsion-free, is then finitely generated.
 
 ## Depends on
 
@@ -39,14 +22,20 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+- [The endomorphism ring of a simple abelian variety is finitely generated](endomorphisms-of-a-simple-abelian-variety-are-finitely-generated.md),
+  for $\operatorname{End}^0(A)$ finite-dimensional when $A$ is simple
 - [Poincaré's complete reducibility theorem](../../../abelian-varieties/gaudron-r-mond-isogeny-estimate/complete-reducibility/poincare-reducibility.md),
-  for the isogenies with products of simple abelian varieties
-- [A homomorphism from a simple abelian variety with infinite kernel is zero](homomorphisms-from-simple-abelian-varieties.md),
-  for the nonzero endomorphisms of a simple abelian variety as isogenies (its item 2)
-- [Divisibility of a homomorphism of abelian varieties is detected on Tate modules](divisibility-and-tate-modules.md),
-  for the linear independence of the $T_\ell e_i$
-- [Isogenies of abelian schemes](../../../abelian-varieties/isogenies-of-abelian-schemes.md), for the degree of an isogeny
-  and the $\ell^{2 g m}$ points of $A$ killed by $\ell^m$ over a separable closure (its item 3)
+  for the passage from simple $A$ to every $A$
+- [Homomorphisms of abelian varieties are determined by their action on Tate modules](homomorphisms-of-abelian-varieties-and-tate-modules.md),
+  for the torsion-freeness of $\operatorname{End}(A)$ (its item 2)
+
+## Remarks
+
+- the passage to arbitrary $A$ and $B$ through isogenies with products of simple abelian
+  varieties, as $\operatorname{Hom}(A_i, B_j)$ is $0$ or embeds in $\operatorname{End}(A_i)$ for
+  simple $A_i$ and $B_j$ (Milne, the end of the proof of Theorem I.10.15), and, over a field that is
+  not perfect, the embedding of $\operatorname{Hom}(A, B)$ in $\operatorname{Hom}(A_{\bar k}, B_{\bar k})$
+  given by the base change to an algebraic closure.
 
 ## Sources
 
