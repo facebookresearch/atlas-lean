@@ -154,3 +154,29 @@ example :
 
 end FiniteSpectrum
 end FiniteEtaleCoefficientSectionsTests
+
+section DerivedSheafInstanceControls
+
+universe w
+
+open AlgebraicGeometry
+
+-- These use the four canonical global instances and the native Γ adjunction.
+example (X : Scheme.{u}) :
+    HasSheafify X.smallEtaleTopology (AddCommGrpCat.{max u w}) := inferInstance
+
+example (X : Scheme.{u}) :
+    IsGrothendieckAbelian.{max u w} (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w})) :=
+  inferInstance
+
+example (X : Scheme.{u}) :
+    HasExt.{max u w} (Sheaf X.smallEtaleTopology (AddCommGrpCat.{max u w})) := inferInstance
+
+example (X : Scheme.{u}) :
+    (Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})).Additive := inferInstance
+
+example (X : Scheme.{u}) :
+    PreservesFiniteLimits (Sheaf.Γ X.smallEtaleTopology (AddCommGrpCat.{max u w})) :=
+  inferInstance
+
+end DerivedSheafInstanceControls
