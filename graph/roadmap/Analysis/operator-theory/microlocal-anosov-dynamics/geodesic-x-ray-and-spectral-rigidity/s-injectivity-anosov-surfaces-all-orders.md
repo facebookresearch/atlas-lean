@@ -8,11 +8,9 @@ Let $(M, g)$ be a closed oriented smooth Riemannian surface ($\dim M = 2$) whose
 
 ## Expansion
 
-A complete expansion of $s$-injectivity on general Anosov surfaces should establish:
-
-- **Absence of conjugate points for Anosov geodesic flows (Klingenberg 1974):** prove that an Anosov geodesic flow on a closed manifold has no conjugate points, yielding nonnegativity of the Pestov index form $\|X Z\|^2 - (R Z, Z) \ge 0$ without $K \le 0$.
-- **Fiberwise holomorphic invariant distributions (Paternain–Salo–Uhlmann 2014):** prove that for $m = 0, 1$, $s$-injectivity follows from the Pestov identity and smooth Livšic, and that for $m \ge 2$, $s$-injectivity reduces to the existence of fiberwise holomorphic invariant distributions with prescribed positive Fourier modes.
-- **Microlocal regularity of invariant distributions via the $0$-resolvent (Guillarmou 2017):** use the anisotropic Sobolev resolvent $R(0)$ to construct fiberwise holomorphic invariant distributions and prove $s$-injectivity for all $m \ge 2$ on every Anosov surface.
+- **Conjugate points and the index form.** Establish Klingenberg’s absence-of-conjugate-points theorem for closed manifolds with Anosov geodesic flow and derive nonnegativity of the normal-field index form in arbitrary dimension. The linked surface inequality assumes absence of conjugate points; its proof also requires Hopf’s existence theorem for a bounded solution of the Riccati equation.
+- **Low orders and the prescribed-mode reduction.** Prove injectivity for functions and solenoidal injectivity for one-forms using the Pestov identity and smooth Livšic. The linked transport estimate supplies the bound for functions; the one-form argument still requires Anosov coercivity of the index form. For higher orders, establish the reduction from the smooth transport equation: remove the raising-operator contribution to the highest mode, test the remaining holomorphic mode against an invariant distribution with that prescribed mode and no lower modes, and reduce the tensor order. Supply the order-two base case for Guillarmou’s induction.
+- **Resolvent construction and completion.** Construct the invariant-distribution operator from the regular parts at zero of the forward and backward anisotropic resolvents. Prove the microlocal estimates needed to lift a prescribed holomorphic one-form to an odd invariant distribution, and establish the wavefront bound for the Szegő projector used in the product lemma. Combine the linked commutator and product results with generation by holomorphic one-forms on nonhyperelliptic surfaces, justifying the iterated products and their leading modes. Complete the transport induction and justify passage to a finite nonhyperelliptic normal cover and descent of the potential tensor in the hyperelliptic case.
 
 ## Depends on
 
@@ -23,13 +21,21 @@ A complete expansion of $s$-injectivity on general Anosov surfaces should establ
 
 ## Proof depends on
 
+
 - [Tensorial geodesic X-ray transform and solenoidal injectivity](geodesic-x-ray-transform-and-s-injectivity.md)
 - [Pestov energy identity on unit tangent bundles](pestov-energy-identity.md)
 - [Smooth Livšic regularity theorem](../anosov-and-contact-flows/smooth-livsic-theorem.md)
 - [Pollicott–Ruelle resonant states and wavefront sets](../pollicott-ruelle-resonances-and-mixing/pollicott-ruelle-resonant-states-and-wavefront-set.md)
+- [Nonnegativity of the surface Pestov index form](pestov-index-form-nonnegativity.md)
+- [Pestov transport estimate without conjugate points](pestov-transport-bound-no-conjugate-points.md)
+- [Commutator of geodesic transport with the fiberwise Szegő projection](fiber-szego-transport-commutator.md)
+- [Microlocal products of Szegő-projected invariant distributions](szego-products-of-invariant-distributions.md)
 
 ## Sources
+
 
 - G. P. Paternain, M. Salo, and G. Uhlmann, *Spectral rigidity and invariant distributions on Anosov surfaces*, J. Differential Geom. 98 (2014), no. 1, 147–181, Theorem 1.1, [DOI: 10.4310/jdg/1406137697](https://doi.org/10.4310/jdg/1406137697).
 - C. Guillarmou, *Invariant distributions and X-ray transform for Anosov flows*, J. Differential Geom. 105 (2017), no. 2, 177–208, Theorem 1.1, [DOI: 10.4310/jdg/1486522813](https://doi.org/10.4310/jdg/1486522813).
 - W. Klingenberg, *Riemannian manifolds with geodesic flow of Anosov type*, Ann. of Math. (2) 99 (1974), 1–13, [DOI: 10.2307/1971011](https://doi.org/10.2307/1971011).
+- C. Guillarmou, "Invariant distributions and X-ray transform for Anosov flows", Journal of Differential Geometry 105 (2017), 177–208, doi:10.4310/jdg/1486522813; arXiv:1408.4732v2, Theorem 1.4 and Section 3.3, Theorem 3.12 and Proposition 3.13.
+
