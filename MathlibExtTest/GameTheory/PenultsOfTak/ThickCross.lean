@@ -38,7 +38,7 @@ private def twoTokens : Finset (Fin 4 × Fin 4) := {(0, 0), (0, 3), (3, 0), (3, 
 
 -- Independently of the theorem, the case of the proof with one token on the rim next to one
 -- token in the middle: on the 4 × 4 board, the middle cell (2, 2) diagonal to the middle token
--- is a free move, since no token is adjacent to it, so this position is not a penult.
+-- has no token next to it, so the cut lemma rules these six tokens out as a penult.
 example : ¬ placementPenult takHasRoad twoTokens := by
   refine not_takPenult_of_cut (p := (2, 2)) (A := (twoTokens : Set (Fin 4 × Fin 4)))
     (by decide) (by decide) ?_ ?_
