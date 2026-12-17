@@ -55,17 +55,7 @@ local notation "σ" => rescale (-1 : ℤ)
 
 private theorem eulerProduct_expand (k : ℕ) (hk : k ≠ 0) :
     𝔣 k = expand k hk (𝔣 1) := by
-  have cont : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-    · simp [coeff_expand, hd]
-  have h := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) cont
-  rw [qEulerProduct_one]
-  simpa [qEulerProduct, Function.comp_def, pow_mul] using h.tprod_eq
+  rw [qEulerProduct_one, qEulerProduct_eq_expand k hk]
 
 private theorem multipliable_factors (e : ℕ → ℕ) (he : ∀ i, i < e i) :
     Multipliable (fun i ↦ (1 : ℤ⟦X⟧) - X ^ e i) := by
