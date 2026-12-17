@@ -5,3 +5,7 @@ Undecidability of positive existential theories of rings of complex entire and m
 - [Hilbert's tenth problem is undecidable for rings of lacunary entire functions of finite order](h10-for-lacunary-entire-functions.md)
 - [Hilbert's tenth problem is undecidable for meromorphic and entire functions of two complex variables with an evaluation predicate](h10-for-meromorphic-functions-in-several-variables.md)
 - [Hilbert's tenth problem is undecidable for rings of exponential polynomials](h10-for-exponential-polynomials.md)
+- [Divisorial order under partial differentiation](divisorial-order-of-partial-derivative.md)
+- [An irreducible germ dividing its own partial derivative](irreducible-dividing-partial-derivative.md)
+- [The Manin–Denef derivative quotient is holomorphic](manin-denef-holomorphic-quotient.md)
+- [The ordered specialization identity for Manin–Denef solutions](manin-denef-ordered-specialization.md)
