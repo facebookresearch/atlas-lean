@@ -501,14 +501,6 @@ instance isOpenImmersion_away (r : FixedPoints.subring A G) :
       (FixedPoints.subring (Localization (Algebra.algebraMapSubmonoid A (.powers r))) G)) :=
   IsOpenImmersion.of_isLocalization r
 
-variable {A} in
-/-- The image of `Spec A[1/r]ᴳ ⟶ Spec Aᴳ` is the basic open `D(r)`. -/
-theorem range_specAlgebraMap_away (r : FixedPoints.subring A G) :
-    Set.range (Spec.algebraMap (FixedPoints.subring A G)
-      (FixedPoints.subring (Localization (Algebra.algebraMapSubmonoid A (.powers r))) G)) =
-      (PrimeSpectrum.basicOpen r : Set (PrimeSpectrum (FixedPoints.subring A G))) :=
-  PrimeSpectrum.localization_away_comap_range _ r
-
 omit [Finite G] in
 variable {A G} in
 /-- The map `Spec A[1/r] ⟶ Spec A` is equivariant. -/
@@ -557,7 +549,9 @@ private theorem exists_desc_away {X : Scheme.{u}} (f : Spec (CommRingCat.of A) �
     rintro _ ⟨z, rfl⟩
     rw [Scheme.Opens.range_ι, Scheme.Hom.comp_apply, ← hb, ← Scheme.Hom.comp_apply, hpb.w,
       Scheme.Hom.comp_apply]
-    exact hrV _ ((range_specAlgebraMap_away G r).le ⟨_, rfl⟩)
+    exact hrV _ ((PrimeSpectrum.localization_away_comap_range
+      (FixedPoints.subring (Localization (Algebra.algebraMapSubmonoid A (.powers r))) G) r).le
+      ⟨_, rfl⟩)
   let f' := IsOpenImmersion.lift V.1.ι _ hV
   have hf' (g : G) :
       specComap (Localization (Algebra.algebraMapSubmonoid A (.powers r))) G g ≫ f' = f' := by
@@ -591,7 +585,9 @@ private theorem exists_projection_comp_eq {X : Scheme.{u}} (f : Spec (CommRingCa
         rw [Scheme.presieve₀_mem_precoverage_iff]
         refine ⟨fun y ↦ ?_, inferInstance⟩
         obtain ⟨i, hi⟩ := hcov y
-        obtain ⟨z, hz⟩ := (range_specAlgebraMap_away G i.1.1).ge hi
+        obtain ⟨z, hz⟩ := (PrimeSpectrum.localization_away_comap_range
+          (FixedPoints.subring (Localization (Algebra.algebraMapSubmonoid A (.powers i.1.1))) G)
+          i.1.1).ge hi
         exact ⟨i, z, hz⟩ }
   choose u hu using fun i : I ↦ exists_desc_away f hf b hb i.1.1 i.1.2 i.2
   -- The local descents glue, since the projection stays an epimorphism over open subschemes.

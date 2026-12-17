@@ -36,7 +36,7 @@ public theorem bonse_cube_lt_prod {n : ℕ} (hn : 5 ≤ n) :
     norm_num [Finset.prod_range_succ]
   | succ k hk ih =>
     have h8 : 8 ≤ Nat.nth Prime k := by
-      have h := bonse_nth_strictMono.monotone hk
+      have h := (Nat.nth_strictMono (p := Prime) bonse_primes_infinite).monotone hk
       rw [bonse_nth_five] at h; omega
     calc
       (Nat.nth Prime (k + 1)) ^ 3 < (2 * Nat.nth Prime k) ^ 3 :=

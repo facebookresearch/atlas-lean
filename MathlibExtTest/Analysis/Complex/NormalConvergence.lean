@@ -79,9 +79,9 @@ theorem complexOneTermSeries_differentiableOn (n : Nat) :
     rw [hfun]
     exact differentiableOn_const 0
 
-/-- Direct example invoking `summable_toReal_supNormOn`. -/
+/-- Normal convergence implies summable real sup norms via `ENNReal.summable_toReal`. -/
 example : Summable (fun n => (supNormOn (complexOneTermSeries n) Set.univ).toReal) :=
-  complexOneTermSeries_convergesNormallyOn.summable_toReal_supNormOn
+  ENNReal.summable_toReal complexOneTermSeries_convergesNormallyOn
 
 /-- Normal convergence gives pointwise absolute convergence. -/
 example (z : Complex) : Summable (fun n => ‖complexOneTermSeries n z‖) :=

@@ -30,7 +30,7 @@
 - [Points of the affine invariant quotient are orbits](exists-comp-spec-comap-eq.md)
 - [Stalk Map projection injective](stalk-map-projection-injective.md)
 - [Is Pullback away](is-pullback-away.md)
-- [Range spec Algebra Map away](range-spec-algebra-map-away.md)
+- [Image of the spectrum map of a localization away from an element](range-spec-algebra-map-away.md)
 - [Spec Comap comp spec Algebra Map away](spec-comap-comp-spec-algebra-map-away.md)
 - [Desc Of Finite](desc-of-finite.md)
 - [Hom ext of finite](hom-ext-of-finite.md)

@@ -1,8 +1,8 @@
 # Bonse's inequality
 
 - [Infinitely many primes](bonse-primes-infinite.md)
-- [The enumeration of the primes is strictly increasing](bonse-nth-strict-mono.md)
-- [The enumeration of the primes takes prime values](bonse-nth-prime.md)
+- [The enumeration of an infinite set of natural numbers is strictly increasing](bonse-nth-strict-mono.md)
+- [Every value of the enumeration of an infinite set of natural numbers satisfies the predicate](bonse-nth-prime.md)
 - [The sixth prime is thirteen](bonse-nth-five.md)
 - [Bertrand's postulate for consecutive primes](bonse-nth-succ-lt.md)
 - [Bonse's inequality](bonse-inequality.md)

@@ -13,7 +13,7 @@
 - [Local normal convergence on the empty set](converges-locally-normally-on-empty.md)
 - [Local normal convergence of the zero series](converges-locally-normally-on-zero.md)
 - [Local normal convergence passes to subsets](mono-2.md)
-- [Normal convergence gives summable real sup norms](summable-to-real-sup-norm-on.md)
+- [Finite extended nonnegative sum implies summability of real parts](summable-to-real-sup-norm-on.md)
 - [Normal convergence implies pointwise absolute convergence](summable-norm.md)
 - [Local normal convergence implies pointwise absolute convergence](summable-norm-2.md)
 - [Weierstrass M-test: normal convergence implies uniform convergence](tendsto-uniformly-on-tsum-nat.md)
