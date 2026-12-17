@@ -11,3 +11,5 @@ Isonormal Gaussian processes, Wiener chaos decomposition, Malliavin derivative a
 - [Schwartz density of a nondegenerate Wiener functional](malliavin-schwartz-density.md)
 - [Hörmander's condition and Malliavin nondegeneracy for Stratonovich SDEs](hormander-condition-for-stratonovich-sdes.md)
 - [Brownian rough path, Wong–Zakai approximation, and the Itô–Lyons SDE bridge](brownian-rough-path-and-lyons-universal-limit-bridge.md)
+- [Multiplicativity criterion for a degree-two area lift](degree-two-area-lift-multiplicativity.md)
+- [First-level additivity defect for rough integration of a one-form](rough-one-form-first-level-defect.md)
