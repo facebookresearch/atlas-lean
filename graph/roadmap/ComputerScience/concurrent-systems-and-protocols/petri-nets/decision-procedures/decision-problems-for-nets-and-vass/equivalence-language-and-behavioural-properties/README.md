@@ -37,3 +37,7 @@ Undecidable equivalence, language, detectability, long-run and logical propertie
 - [The reversed run language of a lossy counter machine](lossy-counter-reversed-run-language.md)
 - [Counter consolidation preserves zero-start reachability finiteness](lossy-counter-consolidation-finiteness.md)
 - [Finite zero-start reachability makes the reversed run language regular](finite-lossy-reach-run-regularity.md)
+- [Real-time Büchi blind-counter automata](../../../../../../TheoryOfComputation/omega-automata-and-games/weighted-and-counter-omega-automata/omega-languages-of-petri-nets/real-time-buchi-blind-counter-automata.md): the automata used below, with one counter ($k=1$).
+- [Alternating shuffle of ω-languages](shuffle-of-omega-languages.md)
+- [A one-blind-counter automaton for a union of two shuffles](one-blind-counter-shuffle-construction.md)
+- [The blind-counter shuffle is universal or analytic-complete](universal-or-analytic-complete-shuffle.md)
