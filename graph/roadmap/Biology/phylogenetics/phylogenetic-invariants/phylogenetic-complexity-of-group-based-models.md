@@ -14,6 +14,20 @@ Michałek and Ventura state the general bound as Conjecture 4.1, attributing it 
 
 This page records the cited research question and asserts no theorem or present-status certification.
 
+## Depends on
+
+- [The monomial parameter map for a group-based star model](star-tree-group-based-parameter-map.md)
+- [The group-based ideal of a star tree](star-tree-group-based-ideal.md)
+- [Phylogenetic complexity from star-tree ideals](phylogenetic-complexity-from-stars.md)
+
+## Proof depends on
+
+- [Matching column multisets characterize star-ideal binomials](star-ideal-binomial-criterion.md)
+
+## Expansion
+
+Specify the polynomial parameter map and its kernel ideal for arbitrary trees. If the argument uses star-tree ideals, justify the reduction from arbitrary trees to stars. Prove that for every finite abelian group $G$ and every relevant tree, the kernel is generated as an ideal by polynomials of total degree at most $|G|$; in the star formulation this requires the bound for every integer $n\ge 1$. The column-multiset criterion tests membership of individual binomials and does not bound generator degrees. Equations defining the same zero set do not establish ideal generation.
+
 ## Sources
 
 - M. Michałek and E. Ventura, *Finite phylogenetic complexity and combinatorics of tables*, Algebra & Number Theory 11(1) (2017), §4, Conjecture 4.1. <https://msp.org/ant/2017/11-1/ant-v11-n1-p06-p.pdf>
