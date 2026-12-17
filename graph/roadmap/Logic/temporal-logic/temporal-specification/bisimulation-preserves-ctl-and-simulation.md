@@ -2,10 +2,6 @@
 
 Let $M_1$, $M_2$ be Kripke structures over the same atomic propositions whose transition relations are total. If $R$ is a bisimulation between them that relates only states with the same labels, then $(s_1, s_2) \in R$ implies that $s_1$ and $s_2$ satisfy the same CTL* state formulas. If $R$ is a simulation of $M_1$ by $M_2$ relating only equally labelled states, then $(s_1, s_2) \in R$ implies that every ACTL* formula (CTL* with negations only on atoms and only universal path quantifiers) true at $s_2$ is true at $s_1$.
 
-## Depends on
-
-- [State formulas of CTL$^{\ast}$](../ctl/ctl-state-and-path-formulas/state-formula.md)
-
 ## Sources
 
 - E. M. Clarke, O. Grumberg and D. A. Peled, *Model Checking*, MIT Press, 1999

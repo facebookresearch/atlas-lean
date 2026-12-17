@@ -73,17 +73,27 @@ theorem tendsto_translate_cocompact (c : ℂ) :
       _ ≤ ‖z + c‖ + ‖c‖ := norm_sub_le _ _
   linarith
 
+/-- `z ↦ z + c/z` has half-plane capacity `c`; for `c = r² ≥ 0` it is the normalized map
+removing the half-disk of radius `r`. -/
+theorem hasHalfPlaneCapacity_halfDisk (c : ℝ) :
+    HasHalfPlaneCapacity (fun z => z + (c : ℂ) / z) c := by
+  refine ⟨?_, ?_⟩
+  · have hfun : (fun z : ℂ => (z + (c : ℂ) / z) - z) = (fun z => (c : ℂ) * z⁻¹) := by
+      funext z; rw [div_eq_mul_inv]; ring
+    rw [hfun]; simpa using tendsto_inv_cocompact.const_mul (c : ℂ)
+  · have hfun : (fun z : ℂ => z * ((z + (c : ℂ) / z) - z)) =ᶠ[cocompact ℂ] (fun _ => (c : ℂ)) := by
+      filter_upwards [eventually_ne_zero_cocompact] with z hz
+      field_simp; ring
+    rw [tendsto_congr' hfun]; exact tendsto_const_nhds
+
 /-- `z - z⁻¹` has half-plane capacity `-1`: the normalization at infinity does not by itself make
 the capacity nonnegative. -/
 theorem hasHalfPlaneCapacity_neg_example : HasHalfPlaneCapacity (fun z => z - z⁻¹) (-1) := by
-  constructor
-  · have hfun : (fun z : ℂ => (z - z⁻¹) - z) = (fun z => (-1 : ℂ) * z⁻¹) := by
-      funext z; ring
-    rw [hfun]; simpa using tendsto_inv_cocompact.const_mul (-1 : ℂ)
-  · have hfun : (fun z : ℂ => z * ((z - z⁻¹) - z)) =ᶠ[cocompact ℂ] (fun _ => ((-1 : ℝ) : ℂ)) := by
-      filter_upwards [eventually_ne_zero_cocompact] with z hz
-      push_cast; field_simp; ring
-    rw [tendsto_congr' hfun]; exact tendsto_const_nhds
+  have h := hasHalfPlaneCapacity_halfDisk (-1)
+  have hfun : (fun z : ℂ => z + ((-1 : ℝ) : ℂ) / z) = fun z => z - z⁻¹ := by
+    funext z; push_cast; ring
+  rw [hfun] at h
+  exact h
 
 /-- If `g' = h ∘ g` with `hcap g = a`, `hcap h = b ≥ 0` and `hcap g' = a'`, then `a ≤ a'`. -/
 theorem HasHalfPlaneCapacity.le_of_comp {g h g' : ℂ → ℂ} {a b a' : ℝ}
@@ -143,19 +153,6 @@ theorem HasHalfPlaneCapacity.translate {g : ℂ → ℂ} {a : ℝ} (c : ℂ)
         = (fun z => (z - c) * (g (z - c) - (z - c)) + c * (g (z - c) - (z - c))) := by
       funext z; ring
     rw [hfun]; simpa using hsum
-
-/-- `z ↦ z + c/z` has half-plane capacity `c`; for `c = r² ≥ 0` it is the normalized map
-removing the half-disk of radius `r`. -/
-theorem hasHalfPlaneCapacity_halfDisk (c : ℝ) :
-    HasHalfPlaneCapacity (fun z => z + (c : ℂ) / z) c := by
-  refine ⟨?_, ?_⟩
-  · have hfun : (fun z : ℂ => (z + (c : ℂ) / z) - z) = (fun z => (c : ℂ) * z⁻¹) := by
-      funext z; rw [div_eq_mul_inv]; ring
-    rw [hfun]; simpa using tendsto_inv_cocompact.const_mul (c : ℂ)
-  · have hfun : (fun z : ℂ => z * ((z + (c : ℂ) / z) - z)) =ᶠ[cocompact ℂ] (fun _ => (c : ℂ)) := by
-      filter_upwards [eventually_ne_zero_cocompact] with z hz
-      field_simp; ring
-    rw [tendsto_congr' hfun]; exact tendsto_const_nhds
 
 /-- Uniqueness: the half-plane capacity of `z ↦ z + c/z` is `c`. -/
 theorem halfDisk_capacity_eq {c a : ℝ}

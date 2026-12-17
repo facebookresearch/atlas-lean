@@ -74,37 +74,24 @@ theorem isPivotal_box_congr_erase (n : ℕ) (e : Sym2 (Site d))
   have hdep := pivotalEvent_dependsOn (boxCrossingEvent d n) (boxEdgeFinset d n) e
     (boxCrossingEvent_dependsOn n)
   have hstep2 : IsPivotal e (boxCrossingEvent d n) ω'' ↔ IsPivotal e (boxCrossingEvent d n) ω' := by
-    have := hdep hagree2
-    by_cases hmem : ω'' ∈ pivotalEvent e (boxCrossingEvent d n)
-    · have hmem' : ω' ∈ pivotalEvent e (boxCrossingEvent d n) := by
-        by_contra hc
-        rw [Set.indicator_of_mem hmem, Set.indicator_of_notMem hc] at this; norm_num at this
-      exact ⟨fun _ => hmem', fun _ => hmem⟩
-    · have hmem' : ω' ∉ pivotalEvent e (boxCrossingEvent d n) := by
-        intro hc
-        rw [Set.indicator_of_notMem hmem, Set.indicator_of_mem hc] at this; norm_num at this
-      exact ⟨fun hc => absurd hc hmem, fun hc => absurd hc hmem'⟩
+    have := congrArg (fun x : ℝ => x = 1) (hdep hagree2)
+    rw [← mem_pivotalEvent, ← mem_pivotalEvent, ← Set.indicator_eq_one_iff_mem ℝ,
+      ← Set.indicator_eq_one_iff_mem ℝ]
+    exact this.to_iff
   exact hstep1.trans hstep2
 
 theorem pivotalEvent_dependsOn_erase (n : ℕ) (e : Sym2 (Site d)) :
     DependsOn ((pivotalEvent e (boxCrossingEvent d n)).indicator (fun _ => (1 : ℝ)))
       (((boxEdgeFinset d n).erase e : Finset (Sym2 (Site d))) : Set (Sym2 (Site d))) := by
   intro ω ω' h
-  have hpiv := isPivotal_box_congr_erase n e h
-  by_cases hmem : ω ∈ pivotalEvent e (boxCrossingEvent d n)
-  · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (hpiv.mp hmem)]
-  · rw [Set.indicator_of_notMem hmem, Set.indicator_of_notMem (fun hc => hmem (hpiv.mpr hc))]
+  exact Set.indicator_const_eq_indicator_const (isPivotal_box_congr_erase n e h)
 
 theorem coord_false_dependsOn {E : Type*} (e : E) :
     DependsOn (({ω : ConfigSpace E | ω e = false}).indicator (fun _ => (1 : ℝ)))
       ({e} : Set E) := by
   intro ω ω' h
   have he : ω e = ω' e := h e rfl
-  by_cases hmem : ω ∈ {ω : ConfigSpace E | ω e = false}
-  · rw [Set.indicator_of_mem hmem,
-      Set.indicator_of_mem (by simp only [Set.mem_ofPred_eq, ← he]; exact hmem)]
-  · rw [Set.indicator_of_notMem hmem,
-      Set.indicator_of_notMem (by simp only [Set.mem_ofPred_eq, ← he]; exact hmem)]
+  exact Set.indicator_const_eq_indicator_const (by simp only [Set.mem_ofPred_eq, he])
 
 theorem coord_false_prob (p : ℝ≥0) (hp : p ≤ 1) (e : Sym2 (Site d)) :
     (bernoulliProductMeasure (E := Sym2 (Site d)) p hp).real {ω | ω e = false}
@@ -322,11 +309,8 @@ theorem sum_inter_surface_le (p : ℝ≥0) (hp : p ≤ 1) (n : ℕ)
   classical
   set μ := bernoulliProductMeasure (E := Sym2 (Site d)) p hp with hμ
   have hdisj : ((boxFinset d n).powerset.filter (fun S => origin d ∈ S)
-      : Set (Finset (Site d))).PairwiseDisjoint (fun S => E ∩ surfaceEvent d n S) := by
-    intro S _ S' _ hne
-    rw [Function.onFun, Set.disjoint_left]
-    rintro ω ⟨_, hωS⟩ ⟨_, hωS'⟩
-    exact hne (by rw [← (hωS : surfaceSet d n ω = S), ← (hωS' : surfaceSet d n ω = S')])
+      : Set (Finset (Site d))).PairwiseDisjoint (fun S => E ∩ surfaceEvent d n S) :=
+    (Set.pairwiseDisjoint_fiber (surfaceSet d n) _).mono fun S => Set.inter_subset_right
   have hmeas : ∀ S ∈ (boxFinset d n).powerset.filter (fun S => origin d ∈ S),
       MeasurableSet (E ∩ surfaceEvent d n S) :=
     fun S _ => hE.inter (measurableSet_surfaceEvent n S)
@@ -365,11 +349,8 @@ theorem sum_surfaceProb_origin (p : ℝ≥0) (hp : p ≤ 1) (n : ℕ) :
   have hnotorigin : ∑ S ∈ (boxFinset d n).powerset.filter (fun S => origin d ∉ S),
       μ.real (surfaceEvent d n S) = boxCrossProb d p hp n := by
     have hdisj : ((boxFinset d n).powerset.filter (fun S => origin d ∉ S)
-        : Set (Finset (Site d))).PairwiseDisjoint (surfaceEvent d n) := by
-      intro S _ S' _ hne
-      rw [Function.onFun, Set.disjoint_left]
-      intro ω hωS hωS'
-      exact hne (by rw [← (hωS : surfaceSet d n ω = S), ← (hωS' : surfaceSet d n ω = S')])
+        : Set (Finset (Site d))).PairwiseDisjoint (surfaceEvent d n) :=
+      Set.pairwiseDisjoint_fiber (surfaceSet d n) _
     have hmeas : ∀ S ∈ (boxFinset d n).powerset.filter (fun S => origin d ∉ S),
         MeasurableSet (surfaceEvent d n S) := fun S _ => measurableSet_surfaceEvent n S
     rw [measureReal_biUnion_finset hdisj hmeas |>.symm, biUnion_surface_not_origin n]

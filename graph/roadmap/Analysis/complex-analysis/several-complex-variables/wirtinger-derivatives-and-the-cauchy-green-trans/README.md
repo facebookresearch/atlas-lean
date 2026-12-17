@@ -1,8 +1,11 @@
 # Wirtinger derivatives and the Cauchy–Green transform with parameters
 
+- [Dolbeault exactness on products of discs](dolbeault-exactness-on-product-discs/README.md)
+
 ## Wirtinger derivatives along a direction
 
 - [Bar Deriv Along](bar-deriv-along.md)
+- [The Wirtinger chain rule through several complex coordinates](wirtinger-chain-rule-through-several-complex-coordinates.md)
 - [Bar Deriv Along one](bar-deriv-along-one.md)
 - [Leibniz rule for Wirtinger derivatives](bar-deriv-along-fun-mul.md)
 - [Bar Deriv Along smul right](bar-deriv-along-smul-right.md)

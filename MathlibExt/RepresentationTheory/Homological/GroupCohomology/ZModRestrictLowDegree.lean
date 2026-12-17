@@ -199,13 +199,6 @@ noncomputable def H1Representative {k : Type} [CommRing k]
   Function.surjInv
     ((ModuleCat.epi_iff_surjective (H1π A)).mp inferInstance) x
 
-@[simp]
-theorem H1Representative_spec {k : Type} [CommRing k]
-    (A : Rep k G) (x : H1 A) :
-    H1π A (H1Representative A x) = x :=
-  Function.rightInverse_surjInv
-    ((ModuleCat.epi_iff_surjective (H1π A)).mp inferInstance) x
-
 /-- Let n∈ℕ, G be a group, A a ZMod n-representation and Res(A)
 its scalar restriction to ℤ. The coefficient group and G-action are
 unchanged, including n=0.
@@ -232,7 +225,8 @@ theorem H1ZModRestrictIntToFun_H1π
   have hsource :
       (⇑(H1Representative A (H1π A z)) - ⇑z) ∈
         coboundaries₁ A :=
-    (H1π_eq_iff _ _).mp (H1Representative_spec A (H1π A z))
+    (H1π_eq_iff _ _).mp (Function.rightInverse_surjInv
+      ((ModuleCat.epi_iff_surjective (H1π A)).mp inferInstance) (H1π A z))
   have htarget := (mem_coboundaries₁_zmodRestrictInt_iff n A
     (⇑(H1Representative A (H1π A z)) - ⇑z)).mp hsource
   change (fun g => (H1Representative A (H1π A z) g - z g : A)) ∈
@@ -290,7 +284,8 @@ theorem H1ZModRestrictIntInvToFun_H1π
           (H1π (Rep.zmodRestrictInt n A) z)) - ⇑z) ∈
         coboundaries₁ (Rep.zmodRestrictInt n A) :=
     (H1π_eq_iff _ _).mp
-      (H1Representative_spec (Rep.zmodRestrictInt n A)
+      (Function.rightInverse_surjInv
+        ((ModuleCat.epi_iff_surjective (H1π (Rep.zmodRestrictInt n A))).mp inferInstance)
         (H1π (Rep.zmodRestrictInt n A) z))
   rcases hsource with ⟨x, hx⟩
   let xA : A := x

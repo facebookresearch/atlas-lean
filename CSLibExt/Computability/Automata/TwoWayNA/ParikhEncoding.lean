@@ -131,18 +131,6 @@ private theorem bit_inj {α : Type*} [MetaMathlibExt.BitstringEncoding α] :
   intro a b h
   simpa only [bitDecode_bitEncode, Option.some.injEq] using congrArg (bitDecode (α := α)) h
 
-private theorem map_inj {α β : Type*} {f : α → β} (hf : Function.Injective f) :
-    Function.Injective (List.map f) := by
-  intro xs ys h
-  induction xs generalizing ys with
-  | nil => cases ys <;> simp_all
-  | cons x xs ih =>
-    cases ys with
-    | nil => simp at h
-    | cons y ys =>
-      obtain ⟨hxy, ht⟩ := List.cons.inj h
-      rw [hf hxy, ih ht]
-
 private theorem sign_inj : Function.Injective signMagnitude := by
   rintro (x | x) (y | y) h <;> simp_all [signMagnitude] <;> omega
 
@@ -155,10 +143,11 @@ theorem Machine.encode_injective : Function.Injective Machine.encode := by
   have fields := bit_inj h
   simp only [Prod.mk.injEq] at fields
   obtain ⟨ha, hs, hd, hv, he, hb, hf⟩ := fields
-  have hs' : s = s' := map_inj (f := fun q : State => (q.readsRight, q.initial, q.halting, q.final))
+  have hs' : s = s' := (List.map_injective_iff
+    (f := fun q : State => (q.readsRight, q.initial, q.halting, q.final))).mpr
     (by rintro ⟨_, _, _, _⟩ ⟨_, _, _, _⟩ h; simpa using h) hs
-  have he' : es = es' := map_inj
-    (f := fun e : Edge => (e.source, e.symbol.code, e.target, e.weight))
+  have he' : es = es' := (List.map_injective_iff
+    (f := fun e : Edge => (e.source, e.symbol.code, e.target, e.weight))).mpr
     (by
       rintro ⟨p, l, q, w⟩ ⟨p', l', q', w'⟩ h
       simp only [Prod.mk.injEq] at h
@@ -166,7 +155,7 @@ theorem Machine.encode_injective : Function.Injective Machine.encode := by
       rw [symbol_inj hl]) he
   have hd' : d = d' := by simpa using congrArg List.length hd
   have hb' : b = b' := by simpa using congrArg List.length hb
-  have hv' : v = v' := map_inj (map_inj sign_inj) hv
+  have hv' : v = v' := List.map_injective_iff.mpr (List.map_injective_iff.mpr sign_inj) hv
   cases ha; cases hs'; cases hd'; cases hv'; cases he'; cases hb'; cases Formula.tokens_injective hf
   rfl
 

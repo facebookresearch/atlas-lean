@@ -223,7 +223,7 @@ lemma fits_sound {w : Certificate} {a b c : List ℕ} {t : ℕ} (h : w.Fits a b 
   have hf : fits (.moves .blockInterchange) .median s [a, b, c] t = true := by
     apply paths_imp_fits s (.cons hxp (.cons hyp (.cons hzp .nil)))
     simpa [cost, hxs, hys, hzs, Nat.add_assoc] using ht
-  have hmem := (mem_permutation_alphabet a s).2 hs
+  have hmem := List.mem_permutations.2 hs
   have hAny : (List.range' 1 a.length).permutations.any
       (fun q => fits (.moves .blockInterchange) .median q [a, b, c] t) = true :=
     List.any_eq_true.mpr ⟨s, hmem, hf⟩

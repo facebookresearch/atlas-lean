@@ -108,7 +108,7 @@ private theorem integrable_of_bound [IsProbabilityMeasure μ] {f : Ω → ℝ} (
   Integrable.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall fun ω => by
     simpa [Real.norm_eq_abs] using hC ω)
 
-private theorem integral_prod_eq_zero [IsProbabilityMeasure μ] (hmeas : ∀ i, Measurable (ε i))
+private theorem integral_prod_eq_zero (hmeas : ∀ i, Measurable (ε i))
     (hmean : ∀ i, μ[ε i] = 0) (hind : FourWiseIndependent ε μ) (S : Finset ι)
     (hS : S.Nonempty) (hcard : S.card ≤ 4) : ∫ ω, ∏ i ∈ S, ε i ω ∂μ = 0 := by
   have h := (hind S hcard).integral_fun_prod_eq_prod_integral
@@ -122,7 +122,7 @@ private theorem integral_prod_eq_zero [IsProbabilityMeasure μ] (hmeas : ∀ i, 
   obtain ⟨a, ha⟩ := hS
   exact Finset.prod_eq_zero (i := ⟨a, ha⟩) (Finset.mem_univ _) (hmean a)
 
-private theorem integral_mul_two [IsProbabilityMeasure μ]
+private theorem integral_mul_two
     (hmeas : ∀ i, Measurable (ε i))
     (hmean : ∀ i, μ[ε i] = 0) (hind : FourWiseIndependent ε μ) {a b : ι} (hab : a ≠ b) :
     ∫ ω, ε a ω * ε b ω ∂μ = 0 := by
@@ -132,7 +132,7 @@ private theorem integral_mul_two [IsProbabilityMeasure μ]
       _ ≤ 4 := by norm_num)
   simpa [Finset.prod_pair hab] using this
 
-private theorem integral_mul_four [IsProbabilityMeasure μ]
+private theorem integral_mul_four
     (hmeas : ∀ i, Measurable (ε i))
     (hmean : ∀ i, μ[ε i] = 0) (hind : FourWiseIndependent ε μ) {a b c d : ι}
     (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :

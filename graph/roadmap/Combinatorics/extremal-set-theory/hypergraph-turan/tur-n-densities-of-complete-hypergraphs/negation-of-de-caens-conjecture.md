@@ -8,15 +8,15 @@ As of 8 December 2026, the Lean statement `conjecture_refuted` is proved in this
 
 ## Remarks
 
-**The source's claims beyond the statement above.** AimPL, Hypergraph Turán problem, Section 1 (Complete hypergraphs), Problem 1.3 (the second so labelled, after de Caen's 500-dollar offer): "Does $k(1-\pi(K_{k+1}^k))$ tend to $\infty$ as $k\to\infty$?"
+**The source's claims beyond the statement above.** AimPL, Hypergraph Turán problem, Section 1 (Complete hypergraphs), Problem 1.3 (the second so labelled, after de Caen's 500-dollar offer), asks whether $k(1-\pi(K_{k+1}^k))$ goes to $\infty$ as $k\to\infty$.
 
-Pikhurko, arXiv:2406.07443v2 (published in Advances in Mathematics 464 (2025) 110148), Abstract: "For positive integers $n\geqslant s>r$, the *Turán function* $T(n,s,r)$ is the smallest size of an $r$-graph with $n$ vertices such that every set of $s$ vertices contains at least one edge. Also, define the *Turán density* $t(s,r)$ as the limit of $T(n,s,r)/{n\choose r}$ as $n\to\infty$."
+Pikhurko, arXiv:2406.07443v2 (published in Advances in Mathematics 464 (2025) 110148), Abstract: for positive integers $n\geqslant s>r$, the minimum number of edges in an $r$-graph on $n$ vertices whose every $s$-set of vertices contains an edge is written $T(n,s,r)$ (the *Turán function*), and the *Turán density* $t(s,r)$ is the limit as $n\to\infty$ of $T(n,s,r)/{n\choose r}$.
 
-Pikhurko, arXiv:2406.07443v2 (published in Advances in Mathematics 464 (2025) 110148), Section 1: "De Caen [dC94, Page 190] conjectured that $r\cdot t(r+1,r)\to\infty$ as $r\to\infty$ and offered 500 Canadian dollars for proving or disproving this."
+Pikhurko, arXiv:2406.07443v2 (published in Advances in Mathematics 464 (2025) 110148), Section 1: the conjecture $r\cdot t(r+1,r)\to\infty$ as $r\to\infty$ goes back to de Caen [dC94, Page 190], who promised 500 Canadian dollars to whoever proved or refuted it.
 
-Pikhurko, arXiv:2406.07443v2 (published in Advances in Mathematics 464 (2025) 110148), Section 1, before Theorem 1.1: "Here we disprove de Caen’s conjecture (and thus confirm the intuition of Frankl and Rödl), with the following explicit constants."
+Pikhurko, arXiv:2406.07443v2 (published in Advances in Mathematics 464 (2025) 110148), Section 1, before Theorem 1.1: the paper refutes de Caen's conjecture, confirming what Frankl and Rödl had intuited, with explicit constants.
 
-Pikhurko, arXiv:2406.07443v2 (published in Advances in Mathematics 464 (2025) 110148), Theorem 1.1: "For all integers $n>r\geqslant 1$, it holds that $T(n,r+1,r)\leqslant\frac{6.239}{r+1}\,{n\choose r}$."
+Pikhurko, arXiv:2406.07443v2 (published in Advances in Mathematics 464 (2025) 110148), Theorem 1.1: $T(n,r+1,r)\leqslant\frac{6.239}{r+1}\,{n\choose r}$ for every pair of integers $n>r\geqslant 1$.
 
 ## Sources
 

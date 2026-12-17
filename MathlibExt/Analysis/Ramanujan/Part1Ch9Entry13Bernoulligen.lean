@@ -158,20 +158,7 @@ private lemma sin_half_ne_zero_of_mem {x u : ℝ} (hx : |x| < 2 * Real.pi)
   have hpi : 0 < Real.pi := Real.pi_pos
   have hu_eq : u = 2 * (k : ℝ) * Real.pi := by linarith
   have habs : |u| ≤ |x| := by
-    rw [Set.mem_uIcc] at hu
-    rcases hu with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · by_cases hxnn : 0 ≤ x
-      · calc |u| = u := abs_of_nonneg (by linarith)
-          _ ≤ x := h2
-          _ = |x| := (abs_of_nonneg hxnn).symm
-      · have hxlt : x < 0 := lt_of_not_ge hxnn
-        linarith
-    · by_cases hxnn : x ≤ 0
-      · calc |u| = -u := abs_of_nonpos (by linarith)
-          _ ≤ -x := by linarith
-          _ = |x| := (abs_of_nonpos hxnn).symm
-      · have hxlt : 0 < x := lt_of_not_ge hxnn
-        linarith
+    simpa using Set.abs_sub_left_of_mem_uIcc hu
   have hk0 : (k : ℝ) ≠ 0 := by
     intro hk0'
     have : u = 0 := by
@@ -565,55 +552,32 @@ private lemma entry13_clausenTerm_norm_le_one (m : ℕ) (x : ℝ) (k : ℕ) :
     exact hbase
   exact le_trans (chapter9ClausenTerm_norm_bound m x k) h2
 
+/-- Chain rule for a scaled Clausen-type term: for natural numbers `m`, `k` and a real `x`, if
+`f` has derivative `f'` at `(k+1) x`, then `y ↦ f((k+1) y) / (k+1)^(m+1)` has derivative
+`f' / (k+1)^m` at `x`. -/
+private lemma entry13_scaled_term_hasDerivAt (m k : ℕ) {f : ℝ → ℝ} {f' x : ℝ}
+    (hf : HasDerivAt f f' (((k + 1 : ℕ) : ℝ) * x)) :
+    HasDerivAt (fun y => f (((k + 1 : ℕ) : ℝ) * y) / ((k + 1 : ℕ) : ℝ) ^ (m + 1))
+      (f' / ((k + 1 : ℕ) : ℝ) ^ m) x := by
+  set C : ℝ := ((k + 1 : ℕ) : ℝ)
+  have hC0 : C ≠ 0 := by positivity
+  have hlin : HasDerivAt (fun y : ℝ => C * y) (C * 1) x := (hasDerivAt_id x).const_mul C
+  have h := (hf.comp x hlin).div_const (C ^ (m + 1))
+  rw [mul_one, pow_succ, mul_div_mul_right f' (C ^ m) hC0] at h
+  exact h
+
 private lemma entry13_sin_term_hasDerivAt (m k : ℕ) (x : ℝ) :
     HasDerivAt
       (fun y => Real.sin (((k + 1 : ℕ) : ℝ) * y) / (((k + 1 : ℕ) : ℝ) ^ (m + 1)))
-      (Real.cos (((k + 1 : ℕ) : ℝ) * x) / (((k + 1 : ℕ) : ℝ) ^ m)) x := by
-  set C : ℝ := ((k + 1 : ℕ) : ℝ) with hC
-  have hCpos : (0 : ℝ) < C := by
-    rw [hC]
-    have h0 : (0 : ℕ) < k + 1 := by omega
-    exact_mod_cast h0
-  have hC0 : C ≠ 0 := ne_of_gt hCpos
-  have hlin : HasDerivAt (fun y : ℝ => C * y) C x := by
-    have h := HasDerivAt.const_mul C (hasDerivAt_id x)
-    simpa using h
-  have hsin : HasDerivAt (fun y => Real.sin (C * y) / C ^ (m + 1))
-      (Real.cos (C * x) * C / C ^ (m + 1)) x :=
-    HasDerivAt.div_const hlin.sin (C ^ (m + 1))
-  have hpow : C ^ (m + 1) = C ^ m * C := pow_succ C m
-  have hCm0 : C ^ m ≠ 0 := pow_ne_zero m hC0
-  have hderiv : Real.cos (C * x) * C / C ^ (m + 1)
-      = Real.cos (C * x) / C ^ m := by
-    rw [hpow, div_eq_div_iff (mul_ne_zero hCm0 hC0) hCm0]
-    ring
-  rw [hderiv] at hsin
-  exact hsin
+      (Real.cos (((k + 1 : ℕ) : ℝ) * x) / (((k + 1 : ℕ) : ℝ) ^ m)) x :=
+  entry13_scaled_term_hasDerivAt m k (Real.hasDerivAt_sin _)
 
 private lemma entry13_cos_term_hasDerivAt (m k : ℕ) (x : ℝ) :
     HasDerivAt
       (fun y => Real.cos (((k + 1 : ℕ) : ℝ) * y) / (((k + 1 : ℕ) : ℝ) ^ (m + 1)))
       (-(Real.sin (((k + 1 : ℕ) : ℝ) * x) / (((k + 1 : ℕ) : ℝ) ^ m))) x := by
-  set C : ℝ := ((k + 1 : ℕ) : ℝ) with hC
-  have hCpos : (0 : ℝ) < C := by
-    rw [hC]
-    have h0 : (0 : ℕ) < k + 1 := by omega
-    exact_mod_cast h0
-  have hC0 : C ≠ 0 := ne_of_gt hCpos
-  have hlin : HasDerivAt (fun y : ℝ => C * y) C x := by
-    have h := HasDerivAt.const_mul C (hasDerivAt_id x)
-    simpa using h
-  have hcos : HasDerivAt (fun y => Real.cos (C * y) / C ^ (m + 1))
-      ((-Real.sin (C * x)) * C / C ^ (m + 1)) x :=
-    HasDerivAt.div_const hlin.cos (C ^ (m + 1))
-  have hpow : C ^ (m + 1) = C ^ m * C := pow_succ C m
-  have hCm0 : C ^ m ≠ 0 := pow_ne_zero m hC0
-  have hderiv : (-Real.sin (C * x)) * C / C ^ (m + 1)
-      = -(Real.sin (C * x) / C ^ m) := by
-    rw [← neg_div, hpow, div_eq_div_iff (mul_ne_zero hCm0 hC0) hCm0]
-    ring
-  rw [hderiv] at hcos
-  exact hcos
+  rw [← neg_div]
+  exact entry13_scaled_term_hasDerivAt m k (Real.hasDerivAt_cos _)
 
 private lemma entry13eps_eq_one_of_even (m : ℕ) (hm : Even (m + 1)) :
     entry13eps m = 1 := by
@@ -694,6 +658,14 @@ private lemma entry13_geom_succ_summable {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1)
     Summable (fun k : ℕ => r ^ (k + 1)) :=
   (summable_nat_add_iff 1).mpr (summable_geometric_of_lt_one hr0 hr1)
 
+/-- For a natural number `m`, a real `r ≥ 0`, a real `x` and a natural number `k`, the
+regularized Clausen term satisfies `‖r^(k+1) * T_m(x, k)‖ ≤ r^(k+1)`. -/
+private lemma entry13_geom_term_norm_le (m : ℕ) {r : ℝ} (hr0 : 0 ≤ r) (x : ℝ) (k : ℕ) :
+    ‖r ^ (k + 1) * chapter9ClausenTerm m x k‖ ≤ r ^ (k + 1) := by
+  rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (pow_nonneg hr0 (k + 1))]
+  exact mul_le_of_le_one_right (pow_nonneg hr0 (k + 1))
+    (entry13_clausenTerm_norm_le_one m x k)
+
 private lemma entry13_cm_succ_hasDerivAt (m : ℕ) {r : ℝ} (hr0 : 0 ≤ r)
     (hr1 : r < 1) (x : ℝ) :
     HasDerivAt (fun y => entry13cm (m + 1) r y)
@@ -710,23 +682,11 @@ private lemma entry13_cm_succ_hasDerivAt (m : ℕ) {r : ℝ} (hr0 : 0 ≤ r)
       ‖entry13eps m * (r ^ (k + 1) * chapter9ClausenTerm m y k)‖
         ≤ r ^ (k + 1) := by
     intro k y
-    rw [norm_mul, heps, one_mul, norm_mul, Real.norm_eq_abs,
-      abs_of_nonneg (pow_nonneg hr0 (k + 1))]
-    have hT := entry13_clausenTerm_norm_le_one m y k
-    have hnn : (0 : ℝ) ≤ r ^ (k + 1) := pow_nonneg hr0 _
-    have hle := mul_le_mul_of_nonneg_left hT hnn
-    rwa [mul_one] at hle
+    rw [norm_mul, heps, one_mul]
+    exact entry13_geom_term_norm_le m hr0 y k
   have h0 : Summable
-      (fun k : ℕ => r ^ (k + 1) * chapter9ClausenTerm (m + 1) 0 k) := by
-    apply Summable.of_norm_bounded hsum
-    intro k
-    change ‖r ^ (k + 1) * chapter9ClausenTerm (m + 1) 0 k‖ ≤ r ^ (k + 1)
-    rw [norm_mul, Real.norm_eq_abs,
-      abs_of_nonneg (pow_nonneg hr0 (k + 1))]
-    have hT := entry13_clausenTerm_norm_le_one (m + 1) 0 k
-    have hnn : (0 : ℝ) ≤ r ^ (k + 1) := pow_nonneg hr0 _
-    have hle := mul_le_mul_of_nonneg_left hT hnn
-    rwa [mul_one] at hle
+      (fun k : ℕ => r ^ (k + 1) * chapter9ClausenTerm (m + 1) 0 k) :=
+    Summable.of_norm_bounded hsum (entry13_geom_term_norm_le (m + 1) hr0 0)
   have h := hasDerivAt_tsum (u := fun k : ℕ => r ^ (k + 1))
     (g := fun k y => r ^ (k + 1) * chapter9ClausenTerm (m + 1) y k)
     (g' := fun k y => entry13eps m * (r ^ (k + 1) * chapter9ClausenTerm m y k))
@@ -1109,20 +1069,7 @@ private lemma entry13_eventually_mem_Ioo :
 
 private lemma entry13_abs_le_of_mem_uIcc {x u : ℝ} (hu : u ∈ Set.uIcc 0 x) :
     |u| ≤ |x| := by
-  rw [Set.mem_uIcc] at hu
-  rcases hu with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · by_cases hxnn : 0 ≤ x
-    · calc |u| = u := abs_of_nonneg (by linarith)
-        _ ≤ x := h2
-        _ = |x| := (abs_of_nonneg hxnn).symm
-    · have hxlt : x < 0 := lt_of_not_ge hxnn
-      linarith
-  · by_cases hxnn : x ≤ 0
-    · calc |u| = -u := abs_of_nonpos (by linarith)
-        _ ≤ -x := by linarith
-        _ = |x| := (abs_of_nonpos hxnn).symm
-    · have hxlt : 0 < x := lt_of_not_ge hxnn
-      linarith
+  simpa using Set.abs_sub_left_of_mem_uIcc hu
 
 private lemma entry13_tendsto_D (u : ℝ) :
     Filter.Tendsto (fun r : ℝ => entry13D r u) (nhdsWithin 1 (Set.Iio 1))

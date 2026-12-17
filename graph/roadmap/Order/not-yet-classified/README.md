@@ -1,8 +1,9 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Implicative Structure](implicative-structure/README.md)
+- [Stable Tail Extrema](stable-tail-extrema/README.md)
 - [Antitone Finite Inf](exists-finset-forall-eq-i-inf.md)
 - [Bounded Height Least Fixed Point](exists-is-least-fixed-point-of-chain-len.md)
 - [Closure Operator Iic](exists-iic-coe-eq-inf.md)

@@ -4,6 +4,7 @@ Galois theory relates a field extension to its group of automorphisms, covering 
 
 - [Absolute Galois Group Map](absolute-galois-group-map/README.md)
 - [Additive Hilbert's theorem 90](additive-hilbert-s-theorem-90/README.md)
+- [Cyclotomic and Kummer extensions](cyclotomic-and-kummer-extensions/README.md)
 - [Essential dimension of symmetric groups](essential-dimension-of-symmetric-groups/README.md)
 - [Finite-Galois self-tensor decomposition](finite-galois-self-tensor-decomposition/README.md)
 - [Galois correspondence and fixed fields](galois-correspondence-and-fixed-fields/README.md)
@@ -28,3 +29,10 @@ Galois theory relates a field extension to its group of automorphisms, covering 
 - [The closure of a Galois subgroup is the fixing group of its fixed field](topological-closure-eq-fixing-subgroup-f.md)
 - [Four equivalent characterizations of finite Galois extensions](galois-extension-characterization.md)
 - [Injectivity of the Bogomolov–Pop reconstruction correspondence](bogomolov-pop-graph-injectivity.md)
+- [Semilinear Descent](exists-basis-base-change-forall-apply-eq.md)
+- [Hilbert90 Involution](exists-eq-inv-mul-of-mul-apply-eq-one.md)
+- [Kernel of a Galois representation as a fixing subgroup](exists-intermediate-field-is-galois-fixi.md)
+- [Hilbert's Theorem 90 in continuous cohomology](infinite-hilbert90-cohomology/README.md)
+- [Invariant fraction fields and semilinear automorphisms](invariant-fraction-field/README.md)
+- [Hilbert's Theorem 90 for Galois extensions, in cocycle form](is-mul-coboundary-of-is-mul-cocycle-of-i.md)
+- [Kummer characters of intermediate fields](kummer-character/README.md)

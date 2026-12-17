@@ -29,8 +29,13 @@ variable (k : Type u) [CommRing k] (A : Type v) [NonUnitalRing A] [Module k A]
 example {n m : ℕ} (h : n ≤ m) (B C : Matrix (Fin n) (Fin n) A) :
     Matrix.Stable.ofFinite k A n B * Matrix.Stable.ofFinite k A n C =
       Matrix.Stable.ofFinite k A m (Matrix.zeroExtend h B * Matrix.zeroExtend h C) := by
-  rw [← Matrix.Stable.ofFinite_zeroExtend k A h B,
-    ← Matrix.Stable.ofFinite_zeroExtend k A h C, Matrix.Stable.mul_ofFinite]
+  have hB : Matrix.Stable.ofFinite k A m (Matrix.zeroExtend h B) = Matrix.Stable.ofFinite k A n B :=
+    DirectLimit.NonUnitalAlgebra.of_f (R := k) (G := fun n : ℕ => Matrix (Fin n) (Fin n) A)
+      (f := fun _ _ h => Matrix.zeroExtendAlgHom (k := k) (A := A) h) h B
+  have hC : Matrix.Stable.ofFinite k A m (Matrix.zeroExtend h C) = Matrix.Stable.ofFinite k A n C :=
+    DirectLimit.NonUnitalAlgebra.of_f (R := k) (G := fun n : ℕ => Matrix (Fin n) (Fin n) A)
+      (f := fun _ _ h => Matrix.zeroExtendAlgHom (k := k) (A := A) h) h C
+  rw [← hB, ← hC, Matrix.Stable.mul_ofFinite]
 
 /-- Product coordinates through the promoted equivalence preserve noncommutative order. -/
 example (n : ℕ) (B C : Matrix (Fin n) (Fin n) A) (i j : Fin n) :

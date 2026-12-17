@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Coinvariants Reflection](coinvariants-reflection/README.md)
 - [Corestriction](corestriction/README.md)
@@ -26,3 +26,4 @@ Topics added since this subject's fields were last revised.
 - [Presentation criterion for multiplicative 1-cocycles](exists-div-mem-of-is-mul-cocycle-of-pres.md)
 - [Cup One One Naturality](map-cocycles-cup-cocycle-one-one.md)
 - [Cup One One Functoriality](map-cocycles-cup-cocycle-one-one-of-hom.md)
+- [Shapiro's lemma for Tate cohomology in degree zero](coind-iso-zero.md)

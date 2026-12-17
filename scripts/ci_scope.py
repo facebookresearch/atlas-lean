@@ -12,9 +12,10 @@ scheduled and manual runs run every check without asking. It prints one line per
   fragments, the .jsonl files directly in scripts/card-moves.d/), documentation (Markdown outside
   the wiki's folder, scripts/, .github/ and autoform/, and the agent guidance in .agents/ and
   .claude/), or AutoformBot's tree, autoform/;
-- `tool_tests=false` when every changed path is graph data, documentation, autoform/ or a Lean
-  source of the nine libraries: the tool tests of scripts/test_scripts.sh read only scripts,
-  workflows and the pins;
+- `tool_tests=false` when every changed path is graph data, documentation or a Lean source of the nine libraries:
+  the tool tests of scripts/test_scripts.sh read only scripts, workflows, the pins and AutoformBot's tree, autoform/,
+  which scripts/graph imports (its cards check asks autoform_cli.moved where a moved address leads), so a change
+  there runs them;
 - `site_tests=false` when every changed path is documentation or a Lean source of the nine
   libraries, and none of the files in SITE_TEST_READS: the site-script tests of
   .github/workflows/blueprint-pages.yml read the graph's data, their own code, AutoformBot and those
@@ -99,8 +100,7 @@ def needs_build(paths: list[str]) -> bool:
 
 
 def needs_tool_tests(paths: list[str]) -> bool:
-    return not paths or not all(graph(path) or documentation(path) or engine(path) or library_source(path)
-                                for path in paths)
+    return not paths or not all(graph(path) or documentation(path) or library_source(path) for path in paths)
 
 
 def needs_site_tests(paths: list[str]) -> bool:

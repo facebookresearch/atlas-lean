@@ -135,23 +135,11 @@ private theorem tripleSum_swap (k : ℕ) (F : ℕ → ℕ → ℕ → A) :
 
 private theorem tripleSum_cycle (k : ℕ) (F : ℕ → ℕ → ℕ → A) :
     tripleSum k (fun a b c => F c a b) = tripleSum k F := by
-  rw [tripleSum_eq_sigma, tripleSum_eq_sigma]
-  refine sum_nbij' (fun x => ⟨(x.2.2, x.1.1 + x.2.1), (x.1.1, x.2.1)⟩)
-    (fun x => ⟨(x.2.1, x.2.2 + x.1.1), (x.2.2, x.1.1)⟩) ?_ ?_ ?_ ?_ (fun _ _ => rfl)
-  · rintro ⟨⟨a, m⟩, ⟨b, c⟩⟩ h
-    simp only [mem_sigma, mem_antidiagonal, and_true] at h ⊢
-    omega
-  · rintro ⟨⟨a, m⟩, ⟨b, c⟩⟩ h
-    simp only [mem_sigma, mem_antidiagonal, and_true] at h ⊢
-    omega
-  · rintro ⟨⟨a, m⟩, ⟨b, c⟩⟩ h
-    simp only [mem_sigma, mem_antidiagonal] at h
-    simp only [Sigma.mk.injEq, Prod.mk.injEq, heq_eq_eq, true_and, and_true]
-    omega
-  · rintro ⟨⟨a, m⟩, ⟨b, c⟩⟩ h
-    simp only [mem_sigma, mem_antidiagonal] at h
-    simp only [Sigma.mk.injEq, Prod.mk.injEq, heq_eq_eq, true_and, and_true]
-    omega
+  -- swapping the last two indices reduces the cycle to `tripleSum_swap`
+  calc tripleSum k (fun a b c => F c a b)
+      _ = tripleSum k (fun a b c => F b a c) :=
+        sum_congr rfl fun p _ => Nat.sum_antidiagonal_swap (f := fun q => F q.1 p.1 q.2)
+      _ = tripleSum k F := tripleSum_swap k F
 
 /-! ### The obstruction -/
 
