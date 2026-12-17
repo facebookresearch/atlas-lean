@@ -104,7 +104,7 @@ private noncomputable def layer (μ : Measure ℝ) (p g t : ℝ) (f : ℝ → �
   ∫⁻ x, kernel p g t (f x) ∂μ
 
 private lemma layer_measurable [IsFiniteMeasure μ] {f : ℝ → ℝ} (hf : AEMeasurable f μ) (p g : ℝ)
-    (ν : Measure ℝ) [SFinite ν] : AEMeasurable (fun t ↦ layer μ p g t f) ν :=
+    (ν : Measure ℝ) : AEMeasurable (fun t ↦ layer μ p g t f) ν :=
   (AEMeasurable.lintegral_prod_right (f := fun t x ↦ kernel p g t (f x))
     ((measurable_kernel p g).comp_aemeasurable (measurable_fst.aemeasurable.prodMk hf.comp_snd)))
 
