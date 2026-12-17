@@ -12,17 +12,22 @@ $$p(t; x, y) = \sum_{n\in\mathbb N_0^{K-1}}\frac{1}{C^\theta_n}e^{-\lambda^\thet
 
 ## Depends on
 
+
 - [Transition density of the multi-allelic Wright–Fisher diffusion with selection](multi-allelic-transition-density-with-selection.md)
 - [Uniqueness of the Dirichlet stationary law under parent-independent mutation](../wright-fisher-diffusion-with-mutation/dirichlet-stationary-law-under-parent-independent-mutation.md)
 - [Generator of the K-allele Wright–Fisher diffusion with mutation and genic selection](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-wright-fisher-generator.md)
 - [The K-allele generator with parent-independent mutation](../wright-fisher-diffusion-with-selection-and-mutat/k-allele-generator-with-parent-independent-mutation.md)
+- [Multivariate Jacobi polynomials on the simplex](multivariate-jacobi-on-the-simplex.md)
+- [Dirichlet orthogonality and norms of simplex Jacobi polynomials](simplex-jacobi-orthogonality-and-norms.md)
 
 ## Expansion
 
-1. Multivariate Jacobi polynomials on the simplex and their orthogonality for the Dirichlet weight.
-2. The eigenvalue equation for $\mathcal L_0$, by its action on monomials.
-3. Convergence of the expansion for $t > 0$ and its identification with the transition density.
-4. The kernel polynomials of degree $|n|$ and the degenerate spectrum.
+1. Establish completeness of the Jacobi system and convergence of the spectral series for $t>0$, and identify its sum with the transition density of the neutral diffusion.
+2. Define the orthogonal kernel polynomials indexed by total degree, including their normalization, and show how the fixed-degree sums group the spectral expansion and account for the multiplicities. The eigenvalue equation gives the common eigenvalue within each degree.
+
+## Proof depends on
+
+- [Jacobi eigenfunctions of the neutral multi-allele generator](neutral-jacobi-eigenfunction-equation.md)
 
 ## Sources
 
