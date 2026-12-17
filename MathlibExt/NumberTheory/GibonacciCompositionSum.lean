@@ -16,6 +16,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import MathlibExt.NumberTheory.GibonacciCassini
 import MathlibExt.NumberTheory.HoradamCompositionSumRecurrence
+import MathlibExt.Combinatorics.Enumerative.CompositionFirstPart
 
 /-!
 # Translates of Gibonacci sequences as composition sums
@@ -52,33 +53,6 @@ namespace gibonacci_add_eq_composition_sum
 
 open Finset PowerSeries
 
-private def prepend (n : ℕ) (p : Σ i : Fin (n + 1), Composition (n - i.val)) :
-    Composition (n + 1) :=
-  ((Composition.single (p.1.val + 1) (Nat.succ_pos _)).append p.2).cast (by
-    have := p.1.isLt
-    omega)
-
--- A nonempty composition is determined by its first part and the remaining composition.
-private lemma prepend_bijective (n : ℕ) : Function.Bijective (prepend n) := by
-  constructor
-  · rintro ⟨i, c⟩ ⟨j, d⟩ h
-    have hblocks := congrArg Composition.blocks h
-    change (i.val + 1) :: c.blocks = (j.val + 1) :: d.blocks at hblocks
-    obtain ⟨hij, hcd⟩ := List.cons.inj hblocks
-    have : i = j := Fin.ext (by omega)
-    subst j
-    rw [Composition.ext hcd]
-  · rintro ⟨l, hpos, hsum⟩
-    obtain _ | ⟨b, l⟩ := l
-    · simp at hsum
-    cases b with
-    | zero => simp at hpos
-    | succ i =>
-      simp only [List.sum_cons] at hsum
-      let c : Composition (n - i) :=
-        ⟨l, fun h => hpos (List.mem_cons_of_mem _ h), by omega⟩
-      exact ⟨⟨⟨i, by omega⟩, c⟩, rfl⟩
-
 private noncomputable def compositionSum (w : ℕ → ℂ) (n : ℕ) : ℂ :=
   ∑ c : Composition n, (c.blocks.map w).prod
 
@@ -88,14 +62,12 @@ private lemma compositionSum_zero (w : ℕ → ℂ) : compositionSum w 0 = 1 := 
 private lemma compositionSum_succ (w : ℕ → ℂ) (n : ℕ) :
     compositionSum w (n + 1) =
       ∑ i ∈ range (n + 1), w (i + 1) * compositionSum w (n - i) := by
-  let e := Equiv.ofBijective (prepend n) (prepend_bijective n)
   unfold compositionSum
-  rw [← e.sum_comp, Fintype.sum_sigma, Finset.sum_range]
+  rw [Composition.sum_univ_succ n (fun l => (l.map w).prod),
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  change (((i.val + 1) :: c.blocks).map w).prod = _
-  rw [List.map_cons, List.prod_cons]
+  exact Finset.sum_congr rfl fun c _ => by simp only [List.map_cons, List.prod_cons]
 
 private lemma compositionSeries (w : ℕ → ℂ) :
     mk (compositionSum w) = 1 + X * (mk (fun j => w (j + 1)) * mk (compositionSum w)) := by
