@@ -6,3 +6,4 @@
 - [Thomassé's path bound for a given girth](thomasse-bound-for-girth.md)
 - [Thomassé's path bound for some girth at least four](thomasse-path-bound-for-some-girth-at-le.md)
 - [Thomassé's path bound fails for every girth at least four](thomasse-path-bound-for-some-girth-at-le-2.md)
+- [Path insertion](exists-adj-adj-succ-of-card-add-card.md)
