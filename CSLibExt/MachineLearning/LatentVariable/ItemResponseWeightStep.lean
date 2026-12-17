@@ -65,24 +65,6 @@ abbrev WeightValid {Z : Type*} [Fintype Z] (w : Z → ℝ) : Prop :=
 abbrev ValidWeights (Z : Type*) [Fintype Z] :=
   Cslib.MachineLearning.LatentVariable.ExpectationMaximization.PosWeights Z
 
-/-- The joint `p(w, x, z) = w z * P_z(x)` with the fixed locally independent item law `P_z`. -/
-noncomputable def itemJoint {Z ι : Type*} [Fintype Z] [Fintype ι] [DecidableEq ι]
-    (F : FixedItems Z ι) (w : ValidWeights Z) (x : ι → Bool) (z : Z) : ℝ :=
-  w.1 z * (localIndepPMF (F.prob z) (fun i => (F.prob_pos z i).le)
-    (fun i => (F.prob_lt_one z i).le) x).toReal
-
-/-- The joint is strictly positive for every valid weight, pattern and latent state. -/
-theorem itemJoint_pos {Z ι : Type*} [Fintype Z] [Fintype ι] [DecidableEq ι]
-    (F : FixedItems Z ι) (w : ValidWeights Z) (x : ι → Bool) (z : Z) :
-    0 < itemJoint F w x z := by
-  refine mul_pos (w.2.1 z) (ENNReal.toReal_pos ?_ (PMF.apply_ne_top _ _))
-  unfold localIndepPMF
-  rw [PMF.ofFintype_apply, Finset.prod_ne_zero_iff]
-  intro i _
-  split
-  · exact (ENNReal.ofReal_pos.mpr (F.prob_pos z i)).ne'
-  · exact (ENNReal.ofReal_pos.mpr (sub_pos.mpr (F.prob_lt_one z i))).ne'
-
 /-- The fixed item likelihood `P_z(x)` (the weight-free part of `itemJoint`). -/
 noncomputable def itemLik {Z ι : Type*} [Fintype Z] [Fintype ι] [DecidableEq ι]
     (F : FixedItems Z ι) (x : ι → Bool) (z : Z) : ℝ :=
@@ -100,6 +82,18 @@ theorem itemLik_pos {Z ι : Type*} [Fintype Z] [Fintype ι] [DecidableEq ι]
   split
   · exact (ENNReal.ofReal_pos.mpr (F.prob_pos z i)).ne'
   · exact (ENNReal.ofReal_pos.mpr (sub_pos.mpr (F.prob_lt_one z i))).ne'
+
+/-- The joint `p(w, x, z) = w z * P_z(x)` with the fixed locally independent item law `P_z`. -/
+noncomputable def itemJoint {Z ι : Type*} [Fintype Z] [Fintype ι] [DecidableEq ι]
+    (F : FixedItems Z ι) (w : ValidWeights Z) (x : ι → Bool) (z : Z) : ℝ :=
+  w.1 z * (localIndepPMF (F.prob z) (fun i => (F.prob_pos z i).le)
+    (fun i => (F.prob_lt_one z i).le) x).toReal
+
+/-- The joint is strictly positive for every valid weight, pattern and latent state. -/
+theorem itemJoint_pos {Z ι : Type*} [Fintype Z] [Fintype ι] [DecidableEq ι]
+    (F : FixedItems Z ι) (w : ValidWeights Z) (x : ι → Bool) (z : Z) :
+    0 < itemJoint F w x z := by
+  exact weightJoint_pos (lik := itemLik F) (itemLik_pos F) w x z
 
 /-- **The weights-only EM step.** Let $Z$ be a finite set of latent states and $\iota$ a finite set
 of items, with fixed item success probabilities $P_z(i) \in (0, 1)$ for each latent state $z$ and

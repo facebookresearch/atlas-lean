@@ -18,7 +18,7 @@ Statement prerequisites:
 
 ## Remarks
 
-The source's claims beyond the statement above. Chaudhary, Burleigh and Fernández-Baca (2013), Preliminaries, define a mul-tree as a pair $(T,\varphi)$: "A *phylogenetic mul-tree on X* (or *mul-tree*, for short) is a pair […] consisting of an unrooted tree $T$, whose leaf set is denoted by $\mathcal L(T)$, and where every internal vertex has degree at least three, along with a surjective map $\varphi:\mathcal L(T)\to X$." (formula elided; restated before the quote) Theorem 1: "Computing the RF distance between two mul-trees is NP-complete."
+The source's claims beyond the statement above. Chaudhary, Burleigh and Fernández-Baca (2013), Preliminaries, define a mul-tree as a pair $(T,\varphi)$: a *phylogenetic mul-tree on X* (a *mul-tree* for short) is an unrooted tree $T$ with leaf set $\mathcal L(T)$ and every internal vertex of degree three or more, together with a surjection $\varphi:\mathcal L(T)\to X$. Theorem 1: it is NP-complete to compute the RF distance of a pair of mul-trees.
 
 ## Sources
 

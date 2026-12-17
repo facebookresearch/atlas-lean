@@ -78,8 +78,7 @@ variable {d : ℕ}
 /-! ## A. Results -/
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
-lemma tfh_twoFold_hall_root {V : Type*} [DecidableEq V] (T : Finset V)
+lemma tfh_twoFold_hall_root {V : Type*} (T : Finset V)
     (rootEnds : Finset V) (armEnds : V → Fin 2 → Finset V)
     (hrne : rootEnds.Nonempty)
     (hne : ∀ x ∈ T, ∀ i, (armEnds x i).Nonempty)

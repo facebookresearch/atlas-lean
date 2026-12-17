@@ -67,112 +67,38 @@ def ContainsLoop {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (v : Fin n → ℝ
   ∃ x : Fin n → ℝ, x ≠ 0 ∧ A *ᵥ x = 0 ∧
     ∀ i, Real.sign (x i) = Real.sign (v i) ∨ Real.sign (x i) = 0
 
-/-- Membership of `Real.sign t` in `{s, 0}` for `s = ±1` is nonnegativity of `s * t`. -/
-private theorem sign_mem_iff {s t : ℝ} (hs : s = -1 ∨ s = 1) :
-    (Real.sign t = s ∨ Real.sign t = 0) ↔ 0 ≤ s * t := by
-  rcases hs with rfl | rfl
-  · constructor
-    · rintro (h | h)
-      · have ht : t ≤ 0 := by
-          by_contra hcon
-          push Not at hcon
-          rw [Real.sign_of_pos hcon] at h
-          linarith
-        calc (0 : ℝ) ≤ -t := neg_nonneg.mpr ht
-          _ = -1 * t := by ring
-      · rw [Real.sign_eq_zero_iff] at h
-        subst h
-        simp
-    · intro h
-      have ht : t ≤ 0 := by
-        have h2 : (-1 : ℝ) * t = -t := by ring
-        rw [h2] at h
-        exact neg_nonneg.mp h
-      rcases eq_or_lt_of_le ht with heq | hlt
-      · right
-        rw [heq]
-        exact Real.sign_zero
-      · left
-        exact Real.sign_of_neg hlt
-  · constructor
-    · rintro (h | h)
-      · have ht : 0 ≤ t := by
-          by_contra hcon
-          push Not at hcon
-          rw [Real.sign_of_neg hcon] at h
-          linarith
-        simpa using ht
-      · rw [Real.sign_eq_zero_iff] at h
-        subst h
-        simp
-    · intro h
-      have ht : 0 ≤ t := by simpa using h
-      rcases eq_or_lt_of_le ht with heq | hlt
-      · right
-        rw [← heq]
-        exact Real.sign_zero
-      · left
-        exact Real.sign_of_pos hlt
-
-/-- For `s = ±1`, `Real.sign t = -s` is strict negativity of `s * t`. -/
-private theorem sign_eq_neg_iff {s t : ℝ} (hs : s = -1 ∨ s = 1) :
-    Real.sign t = -s ↔ s * t < 0 := by
-  rcases hs with rfl | rfl
-  · constructor
-    · intro h
-      have ht : 0 < t := by
-        by_contra hcon
-        push Not at hcon
-        rcases eq_or_lt_of_le hcon with heq | hlt
-        · subst heq
-          rw [Real.sign_zero, neg_neg] at h
-          linarith
-        · rw [Real.sign_of_neg hlt, neg_neg] at h
-          linarith
-      calc (-1 : ℝ) * t = -t := by ring
-        _ < 0 := neg_lt_zero.mpr ht
-    · intro h
-      have ht : 0 < t := by
-        have h2 : (-1 : ℝ) * t = -t := by ring
-        rw [h2] at h
-        exact neg_lt_zero.mp h
-      rw [Real.sign_of_pos ht, neg_neg]
-  · constructor
-    · intro h
-      have ht : t < 0 := by
-        by_contra hcon
-        push Not at hcon
-        rcases eq_or_lt_of_le hcon with heq | hlt
-        · subst heq
-          rw [Real.sign_zero] at h
-          linarith
-        · rw [Real.sign_of_pos hlt] at h
-          linarith
-      simpa using ht
-    · intro h
-      have ht : t < 0 := by simpa using h
-      rw [Real.sign_of_neg ht]
-
-/-- For `s = ±1`, strict positivity of `s * t` determines `Real.sign t`. -/
-private theorem sign_eq_of_pos_mul {s t : ℝ} (hs : s = -1 ∨ s = 1) (h : 0 < s * t) :
-    Real.sign t = s := by
-  rcases hs with rfl | rfl
-  · have ht : t < 0 := by
-      have h2 : (-1 : ℝ) * t = -t := by ring
-      rw [h2] at h
-      exact neg_pos.mp h
-    exact Real.sign_of_neg ht
-  · have ht : 0 < t := by simpa using h
-    exact Real.sign_of_pos ht
-
-/-- The square of `±1` is `1`. -/
-private theorem sq_eq_one_of_mem {s : ℝ} (hs : s = -1 ∨ s = 1) : s * s = 1 := by
-  rcases hs with rfl | rfl <;> ring
+/-- For `s = ±1`, `Real.sign t = s` is strict positivity of `s * t`. -/
+private theorem sign_eq_iff_pos_mul {s t : ℝ} (hs : s = -1 ∨ s = 1) :
+    Real.sign t = s ↔ 0 < s * t := by
+  rcases lt_trichotomy t 0 with ht | ht | ht <;>
+    simp only [Real.sign_of_neg, Real.sign_of_pos, ht, Real.sign_zero] <;>
+    rcases hs with rfl | rfl <;> constructor <;> intro h <;> linarith
 
 /-- Neither `1` nor `-1` is zero. -/
 private theorem ne_zero_of_mem {s : ℝ} (hs : s = -1 ∨ s = 1) : s ≠ 0 := by
   rintro rfl
   rcases hs with h | h <;> linarith
+
+/-- Membership of `Real.sign t` in `{s, 0}` for `s = ±1` is nonnegativity of `s * t`. -/
+private theorem sign_mem_iff {s t : ℝ} (hs : s = -1 ∨ s = 1) :
+    (Real.sign t = s ∨ Real.sign t = 0) ↔ 0 ≤ s * t := by
+  rw [sign_eq_iff_pos_mul hs, Real.sign_eq_zero_iff, le_iff_lt_or_eq, eq_comm (a := 0),
+    mul_eq_zero_iff_left (ne_zero_of_mem hs)]
+
+/-- For `s = ±1`, `Real.sign t = -s` is strict negativity of `s * t`. -/
+private theorem sign_eq_neg_iff {s t : ℝ} (hs : s = -1 ∨ s = 1) :
+    Real.sign t = -s ↔ s * t < 0 := by
+  have hs' : -s = -1 ∨ -s = 1 := by rcases hs with rfl | rfl <;> norm_num
+  rw [sign_eq_iff_pos_mul hs', neg_mul, neg_pos]
+
+/-- For `s = ±1`, strict positivity of `s * t` determines `Real.sign t`. -/
+private theorem sign_eq_of_pos_mul {s t : ℝ} (hs : s = -1 ∨ s = 1) (h : 0 < s * t) :
+    Real.sign t = s :=
+  (sign_eq_iff_pos_mul hs).mpr h
+
+/-- The square of `±1` is `1`. -/
+private theorem sq_eq_one_of_mem {s : ℝ} (hs : s = -1 ∨ s = 1) : s * s = 1 := by
+  rcases hs with rfl | rfl <;> ring
 
 /-- Multiplying two `s`-signed values cancels the signs when `s * s = 1`. -/
 private theorem mul_of_mul_mul {s a b : ℝ} (hss : s * s = 1) :

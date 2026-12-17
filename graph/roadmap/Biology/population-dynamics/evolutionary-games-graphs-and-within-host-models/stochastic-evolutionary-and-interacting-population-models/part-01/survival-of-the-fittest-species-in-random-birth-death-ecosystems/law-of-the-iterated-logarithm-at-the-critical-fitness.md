@@ -20,11 +20,11 @@ $$\frac{B_n - R_n}{\sqrt{2qn}} \Longrightarrow |N(0,1)|.$$
 
 ## Remarks
 
-The source's claims beyond the statement above. Ben-Ari, Matzavinos and Roitershtein, Section 1: "Notice that when it is not at zero, the process $L$ evolves as a nearest-neighbor random walk with probability $pf$ of jumping to the right, probability $q$ of going to the left, and probability $1 - pf - q$ of staying put. When at zero, $L_n$ jumps to the right with probability $pf$, and stays put with the complementary probability $1 - pf$. Thus $L$ is a Markov chain. Since $p > q$, it is positive recurrent if $pf < q$, null-recurrent if $pf = q$, and is otherwise transient." On the earlier result of Guiol, Machado and Schinazi (same section): "It is shown in [7] that when $f = f_c$, we have that for any $\varepsilon > 0$
+The source's claims beyond the statement above. Ben-Ari, Matzavinos and Roitershtein, Section 1: away from zero, the process $L$ moves as a nearest-neighbor random walk that takes a step to the right, with probability $pf$, to the left, with probability $q$, or stays where it is, with probability $1 - pf - q$; at zero, $L_n$ takes a step to the right, with probability $pf$, and otherwise, with probability $1 - pf$, stays; $L$ is therefore a Markov chain, and, as $p > q$, it is positive recurrent for $pf < q$, null-recurrent for $pf = q$ and transient in the remaining case. On the earlier result of Guiol, Machado and Schinazi (same section): [7] proves that for $f = f_c$ and every $\varepsilon > 0$
 
 $$0 \le \limsup_{n \to \infty} \frac{B_n - R_n}{n^{1/2+\varepsilon}} \le \frac{2}{q}, \quad \text{a.s.,} \qquad (1)$$
 
-while each species with fitness less than the critical value disappears after a finite (random) time. It follows from (1) that the distribution of species with fitness higher than $f_c$ approaches a uniform law." After Theorem 1: "Hence the theorem implies that this uniform law on $(f_c, 1)$ is the limiting distribution for the fitness of a randomly chosen species being alive at time $n$ and having fitness larger than $f_c$."
+whereas every species whose fitness is below the critical value vanishes after a time that is finite (and random); by (1), the fitness distribution of the species fitter than $f_c$ tends to a uniform law. After Theorem 1: the theorem thus makes this uniform law on $(f_c, 1)$ the limiting distribution of the fitness of a species chosen at random that is alive at time $n$ and has fitness above $f_c$.
 
 ## Sources
 

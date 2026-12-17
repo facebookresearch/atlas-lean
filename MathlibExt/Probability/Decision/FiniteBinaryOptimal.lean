@@ -237,7 +237,7 @@ theorem weightedScoreContribution_constant_iff {𝒳 : Type*} (P0 P1 : 𝒳 → 
     ring
 
 theorem weightedScore_oneSidedSupport' {𝒳 : Type*} (P0 P1 : 𝒳 → ℝ) (π cFP cFN : ℝ)
-    (hπ0 : 0 < π) (hπ1 : π < 1) (hcFP : 0 < cFP) (hcFN : 0 < cFN) (x : 𝒳)
+    (hπ1 : π < 1) (hcFP : 0 < cFP) (x : 𝒳)
     (h0 : P1 x = 0) (h1 : 0 < P0 x) :
     π * cFN * P1 x < (1 - π) * cFP * P0 x := by
   rw [h0, mul_zero]

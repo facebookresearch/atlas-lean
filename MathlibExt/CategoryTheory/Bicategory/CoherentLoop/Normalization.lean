@@ -67,54 +67,41 @@ theorem cancelTail_naturality_iso (C : f ≫ g ≅ 𝟙 a) (i : h ≅ h') :
     whiskerLeftIso f (whiskerLeftIso g i) ≪≫ cancelTail C h' = cancelTail C h ≪≫ i :=
   Iso.ext (cancelTail_naturality C i.hom)
 
-/-- The prescribed positive critical overlap remains equal under an arbitrary suffix. -/
-theorem cancelTail_positive_overlap (e : a ≌ a) (h : a ⟶ a) :
-    whiskerLeftIso e.hom (cancelTail e.counit h) = cancelTail e.unit.symm (e.hom ≫ h) := by
-  let p := α_ (e.hom ≫ e.inv) e.hom h ≪≫ α_ e.hom e.inv (e.hom ≫ h)
+/-- Let `f`, `g` and `h` be endomorphisms of `a` in a bicategory, with caps
+`C : f ≫ g ≅ 𝟙 a` and `D : g ≫ f ≅ 𝟙 a`. If
+`α_ f g f ≪≫ (f ◁ᵢ D) ≪≫ ρ_ f = (C ▷ᵢ f) ≪≫ λ_ f`, then
+`whiskerLeftIso f (cancelTail D h) = cancelTail C (f ≫ h)`. -/
+private theorem cancelTail_overlap (C : f ≫ g ≅ 𝟙 a) (D : g ≫ f ≅ 𝟙 a)
+    (triangle : α_ f g f ≪≫ whiskerLeftIso f D ≪≫ ρ_ f = whiskerRightIso C f ≪≫ λ_ f)
+    (h : a ⟶ a) : whiskerLeftIso f (cancelTail D h) = cancelTail C (f ≫ h) := by
+  let p := α_ (f ≫ g) f h ≪≫ α_ f g (f ≫ h)
   have comparison :
-      p ≪≫ whiskerLeftIso e.hom (cancelTail e.counit h) =
-        p ≪≫ cancelTail e.unit.symm (e.hom ≫ h) := by
+      p ≪≫ whiskerLeftIso f (cancelTail D h) = p ≪≫ cancelTail C (f ≫ h) := by
     calc
-      _ = whiskerRightIso
-          (α_ e.hom e.inv e.hom ≪≫ whiskerLeftIso e.hom e.counit ≪≫ ρ_ e.hom) h := by
+      _ = whiskerRightIso (α_ f g f ≪≫ whiskerLeftIso f D ≪≫ ρ_ f) h := by
         apply Iso.ext
         simp only [p, Iso.trans_hom, whiskerLeftIso_hom, whiskerRightIso_hom,
           cancelTail_hom, whiskerLeft_comp]
         bicategory
-      _ = whiskerRightIso (whiskerRightIso e.unit.symm e.hom ≪≫ λ_ e.hom) h := by
-        simpa only [forwardInverseCap, inverseForwardCap] using congrArg
-          (fun i => whiskerRightIso i h) (positive_overlap e).symm
-      _ = _ := by
-        apply Iso.ext
-        simp only [p, Iso.trans_hom, Iso.symm_hom, whiskerRightIso_hom,
-          cancelTail_hom, whiskerRight_comp]
-        bicategory
-  apply Iso.ext
-  exact (cancel_epi p.hom).mp (by simpa only [Iso.trans_hom] using congrArg Iso.hom comparison)
-
-/-- The prescribed negative critical overlap remains equal under an arbitrary suffix. -/
-theorem cancelTail_negative_overlap (e : a ≌ a) (h : a ⟶ a) :
-    whiskerLeftIso e.inv (cancelTail e.unit.symm h) = cancelTail e.counit (e.inv ≫ h) := by
-  let p := α_ (e.inv ≫ e.hom) e.inv h ≪≫ α_ e.inv e.hom (e.inv ≫ h)
-  have comparison :
-      p ≪≫ whiskerLeftIso e.inv (cancelTail e.unit.symm h) =
-        p ≪≫ cancelTail e.counit (e.inv ≫ h) := by
-    calc
-      _ = whiskerRightIso
-          (α_ e.inv e.hom e.inv ≪≫ whiskerLeftIso e.inv e.unit.symm ≪≫ ρ_ e.inv) h := by
-        apply Iso.ext
-        simp only [p, Iso.trans_hom, Iso.symm_hom, whiskerLeftIso_hom, whiskerRightIso_hom,
-          cancelTail_hom, whiskerLeft_comp]
-        bicategory
-      _ = whiskerRightIso (whiskerRightIso e.counit e.inv ≪≫ λ_ e.inv) h := by
-        simpa only [forwardInverseCap, inverseForwardCap] using congrArg
-          (fun i => whiskerRightIso i h) (negative_overlap e).symm
+      _ = whiskerRightIso (whiskerRightIso C f ≪≫ λ_ f) h := by rw [triangle]
       _ = _ := by
         apply Iso.ext
         simp only [p, Iso.trans_hom, whiskerRightIso_hom, cancelTail_hom, whiskerRight_comp]
         bicategory
   apply Iso.ext
   exact (cancel_epi p.hom).mp (by simpa only [Iso.trans_hom] using congrArg Iso.hom comparison)
+
+/-- The prescribed positive critical overlap remains equal under an arbitrary suffix. -/
+theorem cancelTail_positive_overlap (e : a ≌ a) (h : a ⟶ a) :
+    whiskerLeftIso e.hom (cancelTail e.counit h) = cancelTail e.unit.symm (e.hom ≫ h) :=
+  cancelTail_overlap e.unit.symm e.counit
+    (by simpa only [forwardInverseCap, inverseForwardCap] using (positive_overlap e).symm) h
+
+/-- The prescribed negative critical overlap remains equal under an arbitrary suffix. -/
+theorem cancelTail_negative_overlap (e : a ≌ a) (h : a ⟶ a) :
+    whiskerLeftIso e.inv (cancelTail e.unit.symm h) = cancelTail e.counit (e.inv ≫ h) :=
+  cancelTail_overlap e.counit e.unit.symm
+    (by simpa only [forwardInverseCap, inverseForwardCap] using (negative_overlap e).symm) h
 
 /-- The original cap for either orientation, with no change of adjointification. -/
 def signedCap (e : a ≌ a) : (s : Bool) → signedLetter e s ≫ signedLetter e (!s) ≅ 𝟙 a

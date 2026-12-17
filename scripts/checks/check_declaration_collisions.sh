@@ -3,19 +3,46 @@
 # libraries included, into one environment, and fail if they do not load together,
 # which a name declared by two modules that never import each other can cause. The
 # audit imports these modules in groups, and the wiki's dependency dump imports every
-# v2 module at once.
+# v2 module at once. On pull requests and merge groups the import runs in parts, in
+# bounded memory (scripts/checks/check_declaration_collisions_bounded.lean).
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$REPO_ROOT"
 
+# Pull requests and merge groups run this check in parts, in bounded memory
+# (scripts/checks/check_declaration_collisions_bounded.lean says what that covers); every
+# other run, pushes to main, the RE gate and local runs included, imports every module into
+# one environment. ATLAS_DECLARATION_COLLISIONS=full or =bounded chooses one explicitly.
+# What the parts can miss (that file's last paragraph) is therefore detected on a push to
+# main, after the merge, and fixed forward: a failure of this check there that the merge
+# group's run did not show is such a case, not a flaky run.
+mode="${ATLAS_DECLARATION_COLLISIONS:-auto}"
+if [[ "$mode" == auto ]]; then
+  case "${GITHUB_EVENT_NAME:-}" in
+    pull_request|merge_group) mode=bounded ;;
+    *) mode=full ;;
+  esac
+fi
+if [[ "$mode" != full && "$mode" != bounded ]]; then
+  echo "FAIL [declaration collisions]: ATLAS_DECLARATION_COLLISIONS must be auto, full or" \
+    "bounded, not '$mode'" >&2
+  exit 2
+fi
+# The number of modules each part imports in bounded mode: the compiled audit's group size.
+part_size="${ATLAS_COLLISIONS_CHUNK:-1024}"
+if [[ ! "$part_size" =~ ^[1-9][0-9]{0,6}$ ]]; then
+  echo "FAIL [declaration collisions]: ATLAS_COLLISIONS_CHUNK must be a whole number from 1" \
+    "to 9999999, not '$part_size'" >&2
+  exit 2
+fi
+
 modules="$(mktemp "${TMPDIR:-/tmp}/atlas-v2-modules.XXXXXX")"
-trap 'rm -f "$modules" "${roots:-}"' EXIT
+trap 'rm -f "$modules" "${roots:-}"; if [[ -n "${parts:-}" ]]; then rm -rf -- "$parts"; fi' EXIT
 roots="$(mktemp "${TMPDIR:-/tmp}/atlas-audited-libraries.XXXXXX")"
 
 # The libraries scripts/checks/audit_compiled_modules.py audits, one per line. They include the
-# five that the "Dump declaration dependencies" step of .github/workflows/blueprint-pages.yml
-# imports, which scripts/checks/list_v2_modules.sh lists by default.
+# five that scripts/checks/list_v2_modules.sh lists by default.
 python3 - "$roots" <<'PY' || {
 import re
 import sys
@@ -101,4 +128,20 @@ if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
     fi
   fi
 fi
-lake env lean --run scripts/checks/check_declaration_collisions.lean "$modules"
+if [[ "$mode" == full ]]; then
+  lake env lean --run scripts/checks/check_declaration_collisions.lean "$modules"
+else
+  echo "note [declaration collisions]: ${GITHUB_EVENT_NAME:-this run}: importing the modules in" \
+    "parts of at most $part_size; pushes to main and the RE gate import them all at once"
+  lake env lean --run scripts/checks/check_declaration_collisions_bounded.lean names "$modules"
+  parts="$(mktemp -d "${TMPDIR:-/tmp}/atlas-collision-parts.XXXXXX")"
+  mkdir "$parts/index"
+  # Fixed-width numeric suffixes, so that the parts' names sort in list order.
+  split -l "$part_size" -d -a 7 "$modules" "$parts/part-"
+  for part in "$parts"/part-*; do
+    lake env lean --run scripts/checks/check_declaration_collisions_bounded.lean chunk "$part" \
+      "$parts/index"
+  done
+  lake env lean --run scripts/checks/check_declaration_collisions_bounded.lean final "$modules" \
+    "$parts/index"
+fi
