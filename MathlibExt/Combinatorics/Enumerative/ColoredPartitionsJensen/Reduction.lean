@@ -264,10 +264,6 @@ theorem exists_fwdDiff_iter_eq_iteratedDeriv (k : ℕ) :
 
 /-! ### Power comparisons -/
 
-theorem natCast_rpow_le_of_le {a b : ℝ} (h : a ≤ b) {n : ℕ} (hn : 1 ≤ n) :
-    (n : ℝ) ^ a ≤ (n : ℝ) ^ b :=
-  Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn) h
-
 /- `n^a = O(n^b)` for `a ≤ b`. -/
 private theorem isBigO_natCast_rpow {a b : ℝ} (h : a ≤ b) :
     (fun n : ℕ => (n : ℝ) ^ a) =O[atTop] (fun n : ℕ => (n : ℝ) ^ b) := by
@@ -275,7 +271,7 @@ private theorem isBigO_natCast_rpow {a b : ℝ} (h : a ≤ b) :
   filter_upwards [eventually_ge_atTop 1] with n hn
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _),
     abs_of_nonneg (Real.rpow_nonneg (Nat.cast_nonneg _) _), one_mul]
-  exact natCast_rpow_le_of_le h hn
+  exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn) h
 
 /- `n^a = o(n^b)` for `a < b`. -/
 private theorem isLittleO_natCast_rpow {a b : ℝ} (h : a < b) :

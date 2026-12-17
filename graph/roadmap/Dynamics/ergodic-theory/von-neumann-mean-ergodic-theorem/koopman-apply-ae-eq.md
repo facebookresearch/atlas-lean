@@ -1,6 +1,10 @@
 # The Koopman operator is composition with $T$
 
-Let $T$ be a measurable map preserving a measure $\mu$ on $X$. For every $f$ in the real space $L^2(\mu)$, the
-[Koopman operator](koopman.md) satisfies
+Let $(\alpha, \mu)$ and $(\beta, \mu_\beta)$ be measure spaces, let $f \colon \alpha \to \beta$
+be a measure-preserving map, let $E$ be a normed additive commutative group, and let
+$p \in [0, \infty]$. For every $g \in L^p(E, \mu_\beta)$, the composition operator induced by
+$f$ satisfies
 
-$$U_T f = f \circ T \quad \mu\text{-almost everywhere}.$$
+$$
+(\operatorname{compMeasurePreserving}_f g)(x) = g(f(x)) \quad \text{for } \mu\text{-almost every } x \in \alpha.
+$$
