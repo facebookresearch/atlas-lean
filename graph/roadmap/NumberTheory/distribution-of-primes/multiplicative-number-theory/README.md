@@ -14,3 +14,7 @@ Erdős primitive-set sums, Behrend's logarithmic-density bound, Lichtman's odd-p
 - [Smooth-number counting function $\Psi(x, y)$](smooth-number-counting-function.md)
 - [Dickman–de Bruijn–Hildebrand asymptotic for smooth numbers](dickman-asymptotic-for-smooth-numbers.md)
 - [De Bruijn's asymptotic for the Dickman function](de-bruijn-asymptotic-for-dickman-function.md)
+- [Unit-interval integral identity for the Dickman function](dickman-integral-equation.md)
+- [Gamma-function upper bound for the Dickman function](dickman-gamma-bound.md)
+- [Entire Laplace transform of the Dickman function](dickman-entire-laplace-transform.md)
+- [Existence and uniqueness of the positive Dickman saddle point](dickman-positive-saddle-point.md)
