@@ -1,5 +1,4 @@
-# Dropping the first term does not change the liminf
+# Shifting a sequence preserves its limit inferior
 
-For every sequence $(u_n)$ in the
-extended reals $[-\infty, +\infty]$,
-$\liminf_{n \to \infty} u_{n+1} = \liminf_{n \to \infty} u_n$.
+Let $\alpha$ be a conditionally complete lattice, let $f : \mathbb{N} \to \alpha$ be a sequence, and let $k \in \mathbb{N}$. Then shifting the index by $k$ does not change the limit inferior along $\mathbb{N}$:
+$$\liminf_{i \to \infty} f(i + k) = \liminf_{i \to \infty} f(i).$$
