@@ -1,0 +1,18 @@
+# The genuine algebraic map to a supplied internal-tensor model
+
+- [Raw Model Map](raw-model-map.md)
+- [Raw Model Map tmul](raw-model-map-tmul.md)
+- [Balancing Span le ker raw Model Map](balancing-span-le-ker-raw-model-map.md)
+- [Balanced Model Map](balanced-model-map.md)
+- [Balanced Model Map mk Q](balanced-model-map-mk-q.md)
+- [Balanced Model Map pure](balanced-model-map-pure.md)
+- [Raw Model Map inner](raw-model-map-inner.md)
+- [Balanced Model Map inner](balanced-model-map-inner.md)
+- [Radical Space le ker balanced Model Map](radical-space-le-ker-balanced-model-map.md)
+- [Radical Model Map](radical-model-map.md)
+- [Radical Model Map mk Q](radical-model-map-mk-q.md)
+- [Radical Model Map pure](radical-model-map-pure.md)
+- [Radical Model Map inner](radical-model-map-inner.md)
+- [Radical Model Map norm](radical-model-map-norm.md)
+- [Radical Model Isometry](radical-model-isometry.md)
+- [Radical Model Isometry apply](radical-model-isometry-apply.md)

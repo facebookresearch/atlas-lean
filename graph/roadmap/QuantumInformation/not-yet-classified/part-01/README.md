@@ -1,7 +1,6 @@
 # Part 1 of 1
 
 - [Chapter11](chapter11/README.md)
-- [Chapter4](chapter4/README.md)
 - [Chapter5](chapter5/README.md)
 - [Adiabatic Evolution](adiabatic-evolution/README.md)
 - [Bacon Shor Schedule](bacon-shor-schedule/README.md)

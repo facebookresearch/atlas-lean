@@ -12,7 +12,7 @@ The following fixed maps on $M_{10}(\mathbb C)$ are PPT. Start with the real $6\
 Define $F(X)=\sum_{ij}X_{ij}B_i^\mathsf T B_j$. Let $S$ and $A$ be the usual symmetric and antisymmetric isometries into $\mathbb C^4\otimes\mathbb C^4$, with symmetric pairs ordered lexicographically with diagonal included and antisymmetric pairs ordered lexicographically with distinct entries. The off-diagonal vectors are $(e_i\otimes e_j\pm e_j\otimes e_i)/\sqrt2$ for $i<j$. Let $E(X)=A^*(F\otimes F)(SXS^*)A$, let $J$ be the reversal on the six exterior coordinates with signs $(1,-1,1,1,-1,1)$, and let $I:\mathbb C^6\hookrightarrow\mathbb C^{10}$ include the first six coordinates. The specified maps are $\Phi_1(X)=IE(X^\mathsf T)I^*$ and $\Phi_2(Y)=G^*(I^*YI)$, where $G(X)=J E(X)^\mathsf T J^*$ and $G^*$ is its Hilbert–Schmidt adjoint. Their composition is not entanglement breaking, and its Choi matrix $Z=[(\Phi_2\Phi_1)(e_{ij})]_{ij}$ is nonzero with no nonzero vector $u\otimes v$ in its range.
 
 ## Depends on
-- [Complete positivity](../../Analysis/operator-algebras/completely-positive-maps/completely-positive-map.md), with the finite block-amplification model and output-transpose convention.
+- [Complete positivity](../../Analysis/operator-algebras/representations-and-states/completely-positive-maps/completely-positive-map.md), with the finite block-amplification model and output-transpose convention.
 
 Use the declared exact matrices and basis order, not arbitrary witnesses of dimension ten.
 

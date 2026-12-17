@@ -27,7 +27,7 @@ Measure distance on $I=[0,1]$ by $d(x,y)=|\log(1+x)-\log(1+y)|$. The first inver
 
 ## Proof depends on
 
-- [Spectral radius from norms of powers](../../../Analysis/operator-algebras/spectral-radius-formula.md)
+- [Spectral radius from norms of powers](../../../Analysis/operator-algebras/banach-algebras/spectral-radius-formula.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ $$
 - [Completeness of Sobolev spaces on open domains](../../../function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md)
 - [Weak derivative of order `m` on a set](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
 - [Weak Laplacian on a set](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-laplacian-on.md)
-- [Unitary Equiv](../../../not-yet-classified/unitary/unitary-equiv.md)
+- [Unitary Equiv](../../../operator-algebras/hilbert-c-star-modules/adjointable-operators-on-hilbert-c-modules/unitary/unitary-equiv.md)
 
 ## Proof depends on
 

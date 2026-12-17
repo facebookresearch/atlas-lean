@@ -8,7 +8,7 @@ $$\rho(A) \le \rho(B).$$
 
 Proof prerequisites:
 
-- [Spectral radius formula in a complex Banach algebra](../../../operator-algebras/spectral-radius-formula.md)
+- [Spectral radius formula in a complex Banach algebra](../../../operator-algebras/banach-algebras/spectral-radius-formula.md)
 
 ## Sources
 

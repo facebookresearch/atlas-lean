@@ -1,0 +1,15 @@
+# Inner-product data on the genuine completion of a pre-Hilbert C-star module
+
+- [Completion Inner SL](completion-inner-sl.md)
+- [Completion Inner SL apply coe coe](completion-inner-sl-apply-coe-coe.md)
+- [Continuous completion Inner SL](continuous-completion-inner-sl.md)
+- [Completion Input Uniform Continuous Const SMul](completion-input-uniform-continuous-cons.md)
+- [Coe completion coeff smul](coe-completion-coeff-smul.md)
+- [Completion Inner SL star](completion-inner-sl-star.md)
+- [Completion Inner SL self nonneg](completion-inner-sl-self-nonneg.md)
+- [Norm completion eq sqrt norm completion Inner SL](norm-completion-eq-sqrt-norm-completion.md)
+- [Completion Inner SL self eq zero iff](completion-inner-sl-self-eq-zero-iff.md)
+- [Completion Inner SL coeff smul right](completion-inner-sl-coeff-smul-right.md)
+- [Completion CStar Module](completion-cstar-module.md)
+- [Completion CStar Module inner](completion-cstar-module-inner.md)
+- [Completion CStar Module inner coe coe](completion-cstar-module-inner-coe-coe.md)

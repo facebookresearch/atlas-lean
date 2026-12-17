@@ -22,6 +22,6 @@ Tail and expectation bounds for the extreme eigenvalues of random Hermitian matr
 - [Cramér's theorem](../../large-deviations/cram-r-s-theorem/README.md)
 - [Peierls and Klein inequalities](../../../Analysis/operator-theory/eigenvalue-inequalities/peierls-and-klein-inequalities/README.md)
 - [Randomized range finder](../../../LinearAlgebra/matrix-decompositions/randomized-range-finder/README.md)
-- [Kadison–Singer problem](../../../Analysis/operator-algebras/kadison-singer-problem/README.md)
+- [Kadison–Singer problem](../../../Analysis/operator-algebras/representations-and-states/kadison-singer-problem/README.md)
 - [Wigner's semicircle law](../../high-dimensional-probability/wigner-s-semicircle-law/README.md)
 - [Generalization bounds and concentration](../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/README.md)

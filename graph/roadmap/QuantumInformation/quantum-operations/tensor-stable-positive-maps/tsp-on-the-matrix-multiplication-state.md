@@ -10,7 +10,7 @@ $$
 
 a ring of $n$ maximally entangled pairs of dimension $d$ shared between neighboring sites, and $\chi_n = \lvert\chi_n\rangle\langle\chi_n\rvert$.
 
-**Problem.** Given $d \in \mathbb{N}$ and a linear map $\mathcal{P} : \mathcal{M}_{d^2} \to \mathcal{M}_{d^2}$ whose [Choi matrix](../../../Analysis/not-yet-classified/choi/choi-matrix.md) has rational entries, is $\mathcal{P}^{\otimes n}(\chi_n)$ positive semidefinite for all $n \geq 1$?
+**Problem.** Given $d \in \mathbb{N}$ and a linear map $\mathcal{P} : \mathcal{M}_{d^2} \to \mathcal{M}_{d^2}$ whose [Choi matrix](../../../Analysis/operator-algebras/representations-and-states/choi-matrices-and-kraus-decompositions/choi/choi-matrix.md) has rational entries, is $\mathcal{P}^{\otimes n}(\chi_n)$ positive semidefinite for all $n \geq 1$?
 
 **Theorem (van der Eyden, Netzer and De las Cuevas).** This problem is undecidable, even for $d = 3$ (Problem 14 and Theorem 15 of the source).
 
@@ -18,7 +18,7 @@ A map is *tensor stable positive* if $\mathcal{P}^{\otimes n}$ is a positive map
 
 ## Depends on
 
-- [Choi matrix of a complex-linear matrix map](../../../Analysis/not-yet-classified/choi/choi-matrix.md)
+- [Choi matrix of a complex-linear matrix map](../../../Analysis/operator-algebras/representations-and-states/choi-matrices-and-kraus-decompositions/choi/choi-matrix.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

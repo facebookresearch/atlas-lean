@@ -10,7 +10,7 @@ where $\rho(K)$ is the maximum modulus of an eigenvalue of the [complexification
 
 - [The operator norm of a nonnegative matrix is bounded by its row sums](linfty-op-norm-le-iff-of-nonneg.md)
 - [Equal spectral radii of the products AB and BA](../../eigenvalues-and-canonical-forms/eigenvalues-of-the-products-ab-and-ba/spectral-radius-mul-comm.md)
-- [Spectral radius formula in a complex Banach algebra](../../../Analysis/operator-algebras/spectral-radius-formula.md)
+- [Spectral radius formula in a complex Banach algebra](../../../Analysis/operator-algebras/banach-algebras/spectral-radius-formula.md)
 
 ## Sources
 

@@ -15,7 +15,7 @@ None: the statement is about a matrix of real functions; it uses no other page o
 
 Proof prerequisites:
 
-- [Spectral radius formula in a complex Banach algebra](../../../Analysis/operator-algebras/spectral-radius-formula.md): a proof prerequisite, applied to the $N \times N$ complex matrices with the operator norm $\|\cdot\|_\infty$ induced by the maximum norm, the maximum row sum of absolute values.
+- [Spectral radius formula in a complex Banach algebra](../../../Analysis/operator-algebras/banach-algebras/spectral-radius-formula.md): a proof prerequisite, applied to the $N \times N$ complex matrices with the operator norm $\|\cdot\|_\infty$ induced by the maximum norm, the maximum row sum of absolute values.
 
 The proof is not yet broken down into graph pages; it needs the following (proof obligations). Call a function on $I$ *log-convex* if it is positive and its logarithm is convex.
 

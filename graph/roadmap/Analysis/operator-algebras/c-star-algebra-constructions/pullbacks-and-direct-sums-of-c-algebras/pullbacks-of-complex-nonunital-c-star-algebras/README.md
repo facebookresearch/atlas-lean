@@ -1,0 +1,15 @@
+# Pullbacks of complex nonunital C-star algebras
+
+- [Pullback of nonunital C*-homomorphisms](pullback-2.md)
+- [Closedness of a C*-pullback](is-closed-pullback.md)
+- [Element of a C*-pullback](mk.md)
+- [First coordinate of a C*-pullback](fst.md)
+- [Second coordinate of a C*-pullback](snd.md)
+- [First pullback projection](fst-hom.md)
+- [Second pullback projection](snd-hom.md)
+- [Compatibility of the pullback projections](condition.md)
+- [Universal star homomorphism into a pullback](lift.md)
+- [Uniqueness from pullback coordinates](hom-ext.md)
+- [Uniqueness of the universal pullback map](lift-unique.md)
+- [Common value homomorphism of a pullback](common-map.md)
+- [Diagonal section into a pullback](diagonal.md)

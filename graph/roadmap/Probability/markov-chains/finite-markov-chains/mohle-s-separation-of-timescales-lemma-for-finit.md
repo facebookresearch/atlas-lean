@@ -63,7 +63,7 @@ These are stochastic for $N\ge1$, $P=\begin{bmatrix}1&0\\1&0\end{bmatrix}$, and 
 
 ## Background
 
-- [Compound-interest limit in a Banach algebra](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/tendsto-one-add-inv-smul-pow.md): the special case $A=P=I$.
+- [Compound-interest limit in a Banach algebra](../../../Analysis/operator-algebras/banach-algebras/exponential-limits-and-the-lie-trotter-formula/tendsto-one-add-inv-smul-pow.md): the special case $A=P=I$.
 
 ## Sources
 

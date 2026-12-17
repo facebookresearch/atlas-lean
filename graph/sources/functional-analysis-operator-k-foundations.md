@@ -86,14 +86,14 @@ for a coefficient star representation; nondegeneracy is not required.
 Paragraph 14.4.2 gives the sum grading. The creation-operator and adjoint
 formulas appear at the beginning of §18.3.
 
-The [completed interior tensor](../roadmap/Analysis/not-yet-classified/completion/completed-tensor.md),
-its [C-star module structure](../roadmap/Analysis/not-yet-classified/completion/completed-cstar-module.md),
-[pure-vector balance](../roadmap/Analysis/not-yet-classified/completion/completed-pure-balance.md)
-and [dense span](../roadmap/Analysis/not-yet-classified/completion/completed-pure-dense-span.md)
-are reused for this scope. The [completed grading](../roadmap/Analysis/not-yet-classified/grading/completed-grading.md)
-and its [pure-vector formula](../roadmap/Analysis/not-yet-classified/grading/completed-grading-generator-pure.md),
-and the [creation operator](../roadmap/Analysis/not-yet-classified/creation/completed-creation.md)
-with its [adjoint formula](../roadmap/Analysis/not-yet-classified/creation/completed-creation-adjoint-pure.md),
+The [completed interior tensor](../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/interior-tensor-products-of-hilbert-c-modules/the-literal-completed-balanced-internal-tensor/completed-tensor.md),
+its [C-star module structure](../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/interior-tensor-products-of-hilbert-c-modules/the-literal-completed-balanced-internal-tensor/completed-cstar-module.md),
+[pure-vector balance](../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/interior-tensor-products-of-hilbert-c-modules/the-literal-completed-balanced-internal-tensor/completed-pure-balance.md)
+and [dense span](../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/interior-tensor-products-of-hilbert-c-modules/the-literal-completed-balanced-internal-tensor/completed-pure-dense-span.md)
+are reused for this scope. The [completed grading](../roadmap/Analysis/operator-algebras/graded-c-star-algebras/graded-hilbert-c-modules/gradings-on-completed-internal-tensors/completed-grading.md)
+and its [pure-vector formula](../roadmap/Analysis/operator-algebras/graded-c-star-algebras/graded-hilbert-c-modules/gradings-on-completed-internal-tensors/completed-grading-generator-pure.md),
+and the [creation operator](../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/operators-on-interior-tensor-products-and-change/creation/completed-creation.md)
+with its [adjoint formula](../roadmap/Analysis/operator-algebras/hilbert-c-star-modules/operators-on-interior-tensor-products-and-change/creation/completed-creation-adjoint-pure.md),
 retain the same nonunital and possibly degenerate coefficient representations.
 
 For subsequent module constructions, full countability preservation for

@@ -26,7 +26,7 @@ Let $T$ preserve a probability $\mu$, and let $M$ be a measurable family of squa
 - [Nonnegative Kingman limit and its invariance](../kingman-s-subadditive-ergodic-theorem/exists-invariant-limit-of-nonneg.md)
 - [Upper estimate for the integral of the nonnegative limit](../kingman-s-subadditive-ergodic-theorem/integral-kingman-limit-le-gamma.md)
 - [Matching lower estimate](../kingman-s-subadditive-ergodic-theorem/gamma-le-integral-g-low.md)
-- [Spectral radius from powers](../../../Analysis/operator-algebras/spectral-radius-formula.md)
+- [Spectral radius from powers](../../../Analysis/operator-algebras/banach-algebras/spectral-radius-formula.md)
 
 ## Sources
 

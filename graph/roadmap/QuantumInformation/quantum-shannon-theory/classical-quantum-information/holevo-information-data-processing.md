@@ -9,7 +9,7 @@ Holevo information is $(\ln 2)^{-1}$ times the relative entropy of the classical
 ## Depends on
 
 - [Von Neumann entropy and Holevo information](von-neumann-entropy-and-holevo-information.md)
-- [Finite-family Kraus linear map](../../../Analysis/not-yet-classified/kraus/kraus-linear-map.md)
+- [Finite-family Kraus linear map](../../../Analysis/operator-algebras/representations-and-states/choi-matrices-and-kraus-decompositions/kraus/kraus-linear-map.md)
 
 ## Proof depends on
 

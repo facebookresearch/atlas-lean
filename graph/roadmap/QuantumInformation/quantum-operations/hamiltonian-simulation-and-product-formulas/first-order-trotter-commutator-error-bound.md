@@ -33,8 +33,8 @@ Apply the variation-of-parameters identity to $S_1(t)$. Differentiating $S_1(s)$
 ## Proof depends on
 
 - [Variation-of-parameters representation for product-formula error](bch-integral-representation-and-trotter-error-variation-of-parameters.md)
-- [A Lie–Trotter step is exact for commuting matrices](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/lie-trotter-error-bounds/trotter-step-of-commute.md)
-- [Telescoping estimate for differences of powers in a normed ring](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-pow-sub-pow-le.md)
+- [A Lie–Trotter step is exact for commuting matrices](../../../Analysis/operator-algebras/banach-algebras/exponential-limits-and-the-lie-trotter-formula/lie-trotter-error-bounds/trotter-step-of-commute.md)
+- [Telescoping estimate for differences of powers in a normed ring](../../../Analysis/operator-algebras/banach-algebras/exponential-limits-and-the-lie-trotter-formula/norm-pow-sub-pow-le.md)
 
 ## Sources
 

@@ -19,5 +19,5 @@ For numbers, or commuting matrices, $e^{A+B} = e^A e^B$ and the two sides are eq
 
 ## Related topics
 
-- [Exponential limits and the Lie–Trotter formula](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/README.md): the product formula used in the usual proof.
+- [Exponential limits and the Lie–Trotter formula](../../../Analysis/operator-algebras/banach-algebras/exponential-limits-and-the-lie-trotter-formula/README.md): the product formula used in the usual proof.
 - [Peierls and Klein inequalities](../../../Analysis/operator-theory/eigenvalue-inequalities/peierls-and-klein-inequalities/README.md): the other classical trace-exponential bounds, including Peierls–Bogoliubov.

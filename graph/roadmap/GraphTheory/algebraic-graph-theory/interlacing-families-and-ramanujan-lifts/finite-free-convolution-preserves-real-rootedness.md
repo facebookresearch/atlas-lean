@@ -18,7 +18,7 @@ Real-rootedness follows from the identity $p \boxplus_d q = \hat q(\partial_x)\,
 
 ## Proof depends on
 
-- [Mixed characteristic polynomial](../../../Analysis/operator-algebras/kadison-singer-problem/mixed-characteristic-polynomial.md)
+- [Mixed characteristic polynomial](../../../Analysis/operator-algebras/representations-and-states/kadison-singer-problem/mixed-characteristic-polynomial.md)
 
 ## Sources
 

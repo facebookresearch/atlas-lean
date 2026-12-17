@@ -40,7 +40,7 @@ for every $r \ge 2$ (Section 2.3, equation (3)); the page asserts this chain for
 
 ## Proof depends on
 
-- [Finite-family Kraus linear map](../../../Analysis/not-yet-classified/kraus/kraus-linear-map.md)
+- [Finite-family Kraus linear map](../../../Analysis/operator-algebras/representations-and-states/choi-matrices-and-kraus-decompositions/kraus/kraus-linear-map.md)
 
 ## Sources
 

@@ -24,7 +24,7 @@ Let $\mathcal{L}_j(\rho) = -i[H_j, \rho]$ and $\mathcal{L}(\rho) = -i[H, \rho] =
 ## Proof depends on
 
 - [Trace norm and trace distance](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
-- [Telescoping estimate for differences of powers in a normed ring](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-pow-sub-pow-le.md)
+- [Telescoping estimate for differences of powers in a normed ring](../../../Analysis/operator-algebras/banach-algebras/exponential-limits-and-the-lie-trotter-formula/norm-pow-sub-pow-le.md)
 
 ## Sources
 

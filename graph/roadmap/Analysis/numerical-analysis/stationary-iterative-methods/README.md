@@ -36,7 +36,7 @@ A splitting $A = M - N$ turns $Ax = b$ into the fixed-point iteration $x_{k+1} =
 
 - [Convergence of the Jacobi method](../../../LinearAlgebra/matrix-decompositions/jacobi-method/README.md): the Jacobi iteration for strictly diagonally dominant matrices.
 - [Conjugate gradient method](../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/README.md) and [GMRES](../../../LinearAlgebra/matrix-decompositions/gmres/README.md): Krylov methods, which accelerate such iterations.
-- [Spectral radius formula in a complex Banach algebra](../../operator-algebras/spectral-radius-formula.md)
+- [Spectral radius formula in a complex Banach algebra](../../operator-algebras/banach-algebras/spectral-radius-formula.md)
 
 - [Colorable support](colorable-support.md)
 

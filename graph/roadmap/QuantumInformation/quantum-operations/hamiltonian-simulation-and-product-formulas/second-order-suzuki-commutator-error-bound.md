@@ -34,7 +34,7 @@ Apply the variation-of-parameters identity to $S_2(t) = \prod_{\gamma=\Gamma}^{1
 
 - [Variation-of-parameters representation for product-formula error](bch-integral-representation-and-trotter-error-variation-of-parameters.md)
 - [First-order Lie–Trotter multi-term commutator error bound](first-order-trotter-commutator-error-bound.md)
-- [Telescoping estimate for differences of powers in a normed ring](../../../Analysis/operator-algebras/exponential-limits-and-the-lie-trotter-formula/norm-pow-sub-pow-le.md)
+- [Telescoping estimate for differences of powers in a normed ring](../../../Analysis/operator-algebras/banach-algebras/exponential-limits-and-the-lie-trotter-formula/norm-pow-sub-pow-le.md)
 
 ## Sources
 

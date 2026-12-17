@@ -1,0 +1,16 @@
+# Von Neumann bicommutant theorem
+
+- [Finite-dimensional bicommutant theorem](bicommutant-finite-dimensional-matrix.md)
+- [Von Neumann's double commutant theorem](von-neumann-double-commutant-tfae.md)
+- [Cyclic Orbit Projection](cyclic-orbit-projection/README.md)
+- [Finite Coordinate Amplification](finite-coordinate-amplification/README.md)
+- [Finite Coordinate Expansion](finite-coordinate-expansion/README.md)
+- [Finite Inflation](finite-inflation/README.md)
+- [Generated](generated/README.md)
+- [Orbit Subspace](orbit-subspace/README.md)
+- [Bicommutant preserves the cyclic orbit closure](bicommutant-apply-mem-cyclic-orbit-subsp.md)
+- [Simultaneous approximation of finitely many vectors](bicommutant-finite-orbit-mem-closure.md)
+- [Bicommutant lies in strong closure](bicommutant-mem-strong-closure.md)
+- [Bicommutant membership under finite amplification](finite-coordinate-star-alg-hom-mem-bicom.md)
+- [Strong closedness of an operator centralizer](is-closed-strong-centralizer.md)
+- [Bicommutant theorem in strong topology](strong-closure-eq-bicommutant.md)

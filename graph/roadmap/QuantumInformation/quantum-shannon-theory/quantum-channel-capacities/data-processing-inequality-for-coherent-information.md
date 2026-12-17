@@ -25,7 +25,7 @@ Let $|\psi_{RA}\rangle$ purify $\rho$, let $\omega_{RB} = (\mathrm{id}_R \otimes
 
 - [Petz recovery map and saturation of data processing and strong subadditivity](../entropic-inequalities-and-recovery/petz-recovery-map-and-ssa-equality-condition.md)
 - [Monotonicity of quantum relative entropy under partial trace](../../quantum-states-distances-and-entropy/quantum-relative-entropy/relative-entropy-partial-trace-monotonicity.md)
-- [Stinespring dilation theorem](../../../Analysis/operator-algebras/stinespring-dilation.md)
+- [Stinespring dilation theorem](../../../Analysis/operator-algebras/representations-and-states/stinespring-dilation.md)
 - [Basic properties of von Neumann entropy: bounds, additivity, subadditivity and Araki-Lieb](../classical-quantum-information/von-neumann-entropy-properties.md)
 
 ## Sources

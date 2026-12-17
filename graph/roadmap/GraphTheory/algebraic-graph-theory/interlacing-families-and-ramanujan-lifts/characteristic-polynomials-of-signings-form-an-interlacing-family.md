@@ -14,7 +14,7 @@ For a $d$-regular graph, $dI + A_s = \sum_{e = \{u,v\}} r_e r_e^{T}$ with $r_e =
 ## Proof depends on
 
 - [The expected characteristic polynomial of a random signing is the matching polynomial](expected-characteristic-polynomial-of-a-random-signing.md)
-- [Mixed characteristic polynomial](../../../Analysis/operator-algebras/kadison-singer-problem/mixed-characteristic-polynomial.md)
+- [Mixed characteristic polynomial](../../../Analysis/operator-algebras/representations-and-states/kadison-singer-problem/mixed-characteristic-polynomial.md)
 - [Real stable polynomials](../../../Algebra/zeros-of-polynomials/stable-polynomials/is-real-stable.md)
 
 ## Sources
