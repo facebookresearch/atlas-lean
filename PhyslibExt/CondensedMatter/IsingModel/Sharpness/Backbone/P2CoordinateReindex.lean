@@ -97,6 +97,7 @@ noncomputable def extendFlux (_hHG : H ≤ G)
     (r : H.edgeFinset -> Nat) : G.edgeFinset -> Nat := fun e =>
   if he : e.1 ∈ H.edgeFinset then r ⟨e.1, he⟩ else 0
 
+omit [LinearOrder V] in
 lemma extendFlux_injective (hHG : H ≤ G) :
     Function.Injective (extendFlux hHG) := by
   intro r t hrt
@@ -105,6 +106,7 @@ lemma extendFlux_injective (hHG : H ≤ G) :
   have heq := congrFun hrt (⟨e.1, heG⟩ : G.edgeFinset)
   simpa [extendFlux, e.2] using heq
 
+omit [LinearOrder V] in
 lemma ofEdgeFun_extendFlux (hHG : H ≤ G) (r : H.edgeFinset -> Nat) :
     ofEdgeFun G (extendFlux hHG r) = ofEdgeFun H r := by
   funext e
@@ -113,6 +115,7 @@ lemma ofEdgeFun_extendFlux (hHG : H ≤ G) (r : H.edgeFinset -> Nat) :
     simp [ofEdgeFun, extendFlux, heH, heG]
   · simp [ofEdgeFun, extendFlux, heH]
 
+omit [LinearOrder V] in
 lemma incidentFlux_extendFlux (hHG : H ≤ G)
     (r : H.edgeFinset -> Nat) (x : V) :
     incidentFlux G (ofEdgeFun G (extendFlux hHG r)) x =
@@ -131,6 +134,7 @@ lemma incidentFlux_extendFlux (hHG : H ≤ G)
       exact heH (by simp [he, heG.2])
     simp [ofEdgeFun, hnot]
 
+omit [LinearOrder V] in
 /-- Extension by zero preserves sources. -/
 lemma sources_extendFlux (hHG : H ≤ G) (r : H.edgeFinset -> Nat) :
     sources G (ofEdgeFun G (extendFlux hHG r)) =
@@ -139,6 +143,7 @@ lemma sources_extendFlux (hHG : H ≤ G) (r : H.edgeFinset -> Nat) :
   simp only [mem_sources]
   rw [incidentFlux_extendFlux hHG r x]
 
+omit [LinearOrder V] in
 /-- Extension by zero preserves weights. -/
 lemma weight_extendFlux (hHG : H ≤ G) (beta : Real)
     (J : Sym2 V -> Real) (r : H.edgeFinset -> Nat) :
@@ -167,12 +172,14 @@ noncomputable instance liftedPredicateDecidable (hHG : H ≤ G)
     (P : (H.edgeFinset -> Nat) -> Prop) :
     DecidablePred (LiftedPredicate hHG P) := Classical.decPred _
 
+omit [LinearOrder V] in
 lemma liftedPredicate_witness_unique (hHG : H ≤ G)
     {q : G.edgeFinset -> Nat}
     {r t : H.edgeFinset -> Nat}
     (hr : extendFlux hHG r = q) (ht : extendFlux hHG t = q) : r = t :=
   extendFlux_injective hHG (hr.trans ht.symm)
 
+omit [LinearOrder V] in
 /-- The weight mass of a lifted predicate on `G` is the weight mass of the predicate on `H`. -/
 lemma tsum_liftedPredicate_eq
     (hHG : H ≤ G) (beta : Real) (J : Sym2 V -> Real)
@@ -222,6 +229,7 @@ lemma tsum_liftedPredicate_eq
       intro r
       by_cases hP : P r <;> simp [hP, weight_extendFlux hHG beta J r]
 
+omit [LinearOrder V] in
 /-- The lifted weight mass of the sourceless currents of `H` is the sourceless partition function
 of `H`. -/
 lemma tsum_liftedVacuum_eq_currentSum
@@ -236,6 +244,7 @@ lemma tsum_liftedVacuum_eq_currentSum
 
 /-! ## C. Both sides as pair fiber masses -/
 
+omit [LinearOrder V] in
 /-- For decidable predicates `Q` and `R`, if every current in the fiber `Q` has sources `A`, the raw
 pair fiber mass of `Q` and `R` equals the raw source pair fiber mass with sources `A`. -/
 private lemma rawPairFiberMass_eq_rawSourcePairFiberMass_of_sources
@@ -251,6 +260,7 @@ private lemma rawPairFiberMass_eq_rawSourcePairFiberMass_of_sources
   · simp [hQK, hQ K.1 hQK]
   · simp [hQK]
 
+omit [LinearOrder V] in
 lemma rawPairFiberMass_eq_rawSourcePairFiberMass
     (S : shb_PartialCurrentDynamicSelector (V := V))
     (beta : Real) (J : Sym2 V -> Real)

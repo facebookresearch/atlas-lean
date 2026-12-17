@@ -59,16 +59,12 @@ noncomputable def holdRate {E S : Type*} [Fintype E] (rate : E → S → ℝ) (x
 rate of the next event step, is positive at every state. -/
 theorem holdRate_pos {E S : Type*} [Fintype E] (rate : E → S → ℝ)
     (h_nn : ∀ e x, 0 ≤ rate e x) (x : S) : 0 < holdRate rate x := by
-  have h_fold : (∑ e, rate e x) = totalRate rate x := rfl
-  have h_le : (0 : ℝ) ≤ totalRate rate x := by
-    rw [← h_fold]
-    exact Finset.sum_nonneg (fun e _ => h_nn e x)
   unfold holdRate
   by_cases h : totalRate rate x = 0
   · rw [ite_eq_left h]
     exact one_pos
   · rw [ite_eq_right h]
-    exact lt_of_le_of_ne h_le (Ne.symm h)
+    exact lt_of_le_of_ne (Fintype.sum_nonneg (fun e => h_nn e x)) (Ne.symm h)
 
 /-- **Holding rate at zero total rate.** At a state whose total event rate is `0`, the holding
 rate is the fictitious rate `1`, the rate of an event step that leaves the state unchanged. -/
@@ -93,12 +89,8 @@ noncomputable def eventPMF {E S : Type*} [Fintype E] (rate : E → S → ℝ)
     (h_nn : ∀ e x, 0 ≤ rate e x) (x : S) (h : totalRate rate x ≠ 0) : PMF E :=
   PMF.ofFintype (fun e => ENNReal.ofReal (rate e x / totalRate rate x)) (by
     have h_fold : (∑ e, rate e x) = totalRate rate x := rfl
-    have h_le : (0 : ℝ) ≤ totalRate rate x := by
-      rw [← h_fold]
-      exact Finset.sum_nonneg (fun e _ => h_nn e x)
-    have hpos : 0 < totalRate rate x := lt_of_le_of_ne h_le (Ne.symm h)
     have h_w : ∀ e ∈ Finset.univ, 0 ≤ rate e x / totalRate rate x :=
-      fun e _ => div_nonneg (h_nn e x) (le_of_lt hpos)
+      fun e _ => div_nonneg (h_nn e x) (Fintype.sum_nonneg (fun e => h_nn e x))
     have h_sum : (∑ e, rate e x / totalRate rate x) = 1 := by
       rw [← Finset.sum_div, h_fold, div_self h]
     calc ∑ e, ENNReal.ofReal (rate e x / totalRate rate x)
@@ -127,14 +119,9 @@ theorem jumpPMF_apply_of_totalRate_ne_zero {E S : Type*} [Fintype E] [DecidableE
       ENNReal.ofReal
         ((∑ e ∈ Finset.univ.filter (fun e => succ e x = y), rate e x) /
           totalRate rate x) := by
-  have h_fold : (∑ e, rate e x) = totalRate rate x := rfl
-  have h_le : (0 : ℝ) ≤ totalRate rate x := by
-    rw [← h_fold]
-    exact Finset.sum_nonneg (fun e _ => h_nn e x)
-  have hpos : 0 < totalRate rate x := lt_of_le_of_ne h_le (Ne.symm h)
   have h_w : ∀ e ∈ Finset.univ.filter (fun e => succ e x = y),
       0 ≤ rate e x / totalRate rate x :=
-    fun e _ => div_nonneg (h_nn e x) (le_of_lt hpos)
+    fun e _ => div_nonneg (h_nn e x) (Fintype.sum_nonneg (fun e => h_nn e x))
   unfold jumpPMF
   rw [dite_eq_right h]
   simp only [PMF.map_apply, eventPMF, PMF.ofFintype_apply, tsum_fintype]
@@ -165,14 +152,9 @@ theorem holdRate_mul_jumpPMF_toReal_of_totalRate_ne_zero {E S : Type*} [Fintype 
     (h_nn : ∀ e x, 0 ≤ rate e x) (x : S) (h : totalRate rate x ≠ 0) (y : S) :
     holdRate rate x * (jumpPMF rate succ h_nn x y).toReal =
       ∑ e ∈ Finset.univ.filter (fun e => succ e x = y), rate e x := by
-  have h_fold : (∑ e, rate e x) = totalRate rate x := rfl
-  have h_le : (0 : ℝ) ≤ totalRate rate x := by
-    rw [← h_fold]
-    exact Finset.sum_nonneg (fun e _ => h_nn e x)
-  have hpos : 0 < totalRate rate x := lt_of_le_of_ne h_le (Ne.symm h)
   have hqr : 0 ≤ (∑ e ∈ Finset.univ.filter (fun e => succ e x = y), rate e x) /
       totalRate rate x :=
-    div_nonneg (Finset.sum_nonneg (fun e _ => h_nn e x)) (le_of_lt hpos)
+    div_nonneg (Finset.sum_nonneg (fun e _ => h_nn e x)) (Fintype.sum_nonneg (fun e => h_nn e x))
   rw [jumpPMF_apply_of_totalRate_ne_zero rate succ h_nn x h y,
     ENNReal.toReal_ofReal hqr, holdRate_eq_totalRate_of_totalRate_ne_zero rate x h,
     mul_comm, div_mul_cancel₀ _ h]

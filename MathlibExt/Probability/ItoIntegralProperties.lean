@@ -241,6 +241,47 @@ private theorem itoIntegralL2_zero {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
     hzero] with ω h1 h2
   simp [h1, h2]
 
+/-- If `H` is progressive with respect to `F` and the iterated nonnegative integral of `|H|²`
+over time `(0, t]` and samples under `P` is finite, then for every real `c`, `c • H` is
+progressive with respect to `F` and has finite energy over the same interval and measure. -/
+private theorem smul_progressive_energy {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
+    {H : ℝ≥0 → Ω → ℝ} (hH : IsProgressive F H) (c : ℝ) (t : ℝ≥0)
+    (hH2 : ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) t, ‖H u.toNNReal ω‖ₑ ^ 2) ∂P ≠ ∞) :
+    IsProgressive F (c • H) ∧
+      ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) t, ‖(c • H) u.toNNReal ω‖ₑ ^ 2) ∂P ≠ ∞ := by
+  constructor
+  · have heq : c • H = fun u ω ↦ c * H u ω := by
+      funext u ω
+      simp only [Pi.smul_apply, smul_eq_mul]
+    rw [heq]
+    exact (isProgressive_const F c).mul hH
+  · have hD : integrandDist P H (fun _ _ ↦ (0 : ℝ)) t ≠ ∞ := by
+      simpa [integrandDist] using hH2
+    have hscale : integrandDist P (c • H) (fun _ _ ↦ (0 : ℝ)) t =
+        ‖c‖ₑ ^ 2 * integrandDist P H (fun _ _ ↦ (0 : ℝ)) t :=
+      integrandDist_eq_const_mul c (fun u ω ↦ by
+        simp only [Pi.smul_apply, smul_eq_mul]
+        ring)
+    have : integrandDist P (c • H) (fun _ _ ↦ (0 : ℝ)) t ≠ ∞ := by
+      rw [hscale]
+      exact ENNReal.mul_ne_top (by simp) hD
+    simpa [integrandDist] using this
+
+/-- Suppose `B` is pre-Brownian under `P`, is adapted to `F`, and `B r - B s` is independent
+of `F s` under `P` whenever `s ≤ r`. If `H` and `K` are Itô-approximable under `P` with respect
+to `F` at time `t`, then `(integrandDist P H K t).toReal` equals the squared `L²(P)` distance
+between their Itô integrals against `B` at time `t`. -/
+private theorem toReal_integrandDist_eq_dist_sq {F : Filtration ℝ≥0 mΩ} {P : Measure Ω}
+    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
+    (hInd : ∀ s t, s ≤ t → Indep
+      (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance) (F s) P)
+    {H K : ℝ≥0 → Ω → ℝ} {t : ℝ≥0} (hH : IsItoApproximable P F H t)
+    (hK : IsItoApproximable P F K t) :
+    (integrandDist P H K t).toReal =
+      dist (itoIntegralL2 P F B H t) (itoIntegralL2 P F B K t) ^ 2 := by
+  rw [integrandDist_eq_dist_sq_itoIntegralL2 hB hBF hInd hH hK,
+    ENNReal.toReal_ofReal (sq_nonneg _)]
+
 private theorem itoIntegralL2_smul {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
     {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
     (hInd : ∀ s t, s ≤ t → Indep
@@ -249,25 +290,7 @@ private theorem itoIntegralL2_smul {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
     (hH2 : ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) t, ‖H u.toNNReal ω‖ₑ ^ 2) ∂P ≠ ∞) :
     itoIntegralL2 P F B (a • H) t = a • itoIntegralL2 P F B H t := by
   have := hB.isGaussianProcess.isProbabilityMeasure
-  have hHa : IsProgressive F (a • H) := by
-    have heq : a • H = fun u ω ↦ a * H u ω := by
-      funext u ω
-      simp only [Pi.smul_apply, smul_eq_mul]
-    rw [heq]
-    exact (isProgressive_const F a).mul hH
-  have hD : integrandDist P H (fun _ _ ↦ (0 : ℝ)) t ≠ ∞ := by
-    simpa [integrandDist] using hH2
-  have hscale0 : integrandDist P (a • H) (fun _ _ ↦ (0 : ℝ)) t =
-      ‖a‖ₑ ^ 2 * integrandDist P H (fun _ _ ↦ (0 : ℝ)) t :=
-    integrandDist_eq_const_mul a (fun u ω ↦ by
-      simp only [Pi.smul_apply, smul_eq_mul]
-      ring)
-  have hHa2 : ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) t,
-      ‖(a • H) u.toNNReal ω‖ₑ ^ 2) ∂P ≠ ∞ := by
-    have : integrandDist P (a • H) (fun _ _ ↦ (0 : ℝ)) t ≠ ∞ := by
-      rw [hscale0]
-      exact ENNReal.mul_ne_top (by simp) hD
-    simpa [integrandDist] using this
+  obtain ⟨hHa, hHa2⟩ := smul_progressive_energy hH a t hH2
   have hHapp := isItoApproximable_of_isProgressive hH t hH2
   have hHaapp := isItoApproximable_of_isProgressive hHa t hHa2
   have h0app : IsItoApproximable P F (fun _ _ ↦ (0 : ℝ)) t :=
@@ -277,16 +300,16 @@ private theorem itoIntegralL2_smul {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
   set z := itoIntegralL2 P F B (a • H) t
   set E := (integrandDist P H (fun _ _ ↦ (0 : ℝ)) t).toReal
   have hx : ‖x‖ ^ 2 = E := by
-    have h := congrArg ENNReal.toReal
-      (integrandDist_eq_dist_sq_itoIntegralL2 hB hBF hInd hHapp h0app)
-    simpa [x, E, hzero, ENNReal.toReal_ofReal (sq_nonneg _)] using h.symm
+    rw [← dist_zero_right, ← hzero]
+    exact (toReal_integrandDist_eq_dist_sq hB hBF hInd hHapp h0app).symm
   have hscale0R :
-      (integrandDist P (a • H) (fun _ _ ↦ (0 : ℝ)) t).toReal = a ^ 2 * E := by
-    simpa [E] using congrArg ENNReal.toReal hscale0
+      (integrandDist P (a • H) (fun _ _ ↦ (0 : ℝ)) t).toReal = a ^ 2 * E :=
+    integrandDist_toReal_const_mul a (fun u ω ↦ by
+      simp only [Pi.smul_apply, smul_eq_mul]
+      ring)
   have hz : ‖z‖ ^ 2 = a ^ 2 * E := by
-    have h := congrArg ENNReal.toReal
-      (integrandDist_eq_dist_sq_itoIntegralL2 hB hBF hInd hHaapp h0app)
-    simpa [z, hzero, ENNReal.toReal_ofReal (sq_nonneg _)] using h.symm.trans hscale0R
+    rw [← dist_zero_right, ← hzero]
+    exact (toReal_integrandDist_eq_dist_sq hB hBF hInd hHaapp h0app).symm.trans hscale0R
   have hscale1 : (integrandDist P (a • H) H t).toReal =
       (a - 1) ^ 2 * E := by
     simpa [E] using integrandDist_toReal_const_mul (P := P) (t := t) (a - 1)
@@ -294,10 +317,8 @@ private theorem itoIntegralL2_smul {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
         simp only [Pi.smul_apply, smul_eq_mul]
         ring)
   have hzx : ‖z - x‖ ^ 2 = (a - 1) ^ 2 * E := by
-    have h := congrArg ENNReal.toReal
-      (integrandDist_eq_dist_sq_itoIntegralL2 hB hBF hInd hHaapp hHapp)
-    simpa [z, x, dist_eq_norm, ENNReal.toReal_ofReal (sq_nonneg _)] using
-      h.symm.trans hscale1
+    rw [← dist_eq_norm]
+    exact (toReal_integrandDist_eq_dist_sq hB hBF hInd hHaapp hHapp).symm.trans hscale1
   have hinner : ⟪z, x⟫_ℝ = a * E := by
     nlinarith [norm_sub_sq_real z x]
   have hnorm : ‖z - a • x‖ ^ 2 = 0 := by
@@ -351,28 +372,7 @@ private theorem itoIntegralL2_add {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
   have := hB.isGaussianProcess.isProbabilityMeasure
   have hsumP : IsProgressive F (H₁ + H₂) := hH₁.add hH₂
   have hsum2 := add_energy_ne_top hH₁ hH₂ t hH₁2 hH₂2
-  have hmP : IsProgressive F ((1 / 2 : ℝ) • (H₁ + H₂)) := by
-    have heq : (1 / 2 : ℝ) • (H₁ + H₂) =
-        fun u ω ↦ (1 / 2 : ℝ) * (H₁ + H₂) u ω := by
-      funext u ω
-      simp only [Pi.smul_apply, smul_eq_mul]
-    rw [heq]
-    exact (isProgressive_const F (1 / 2 : ℝ)).mul hsumP
-  have hsumD : integrandDist P (H₁ + H₂) (fun _ _ ↦ (0 : ℝ)) t ≠ ∞ := by
-    simpa [integrandDist] using hsum2
-  have hmScale : integrandDist P ((1 / 2 : ℝ) • (H₁ + H₂))
-      (fun _ _ ↦ (0 : ℝ)) t = ‖(1 / 2 : ℝ)‖ₑ ^ 2 *
-        integrandDist P (H₁ + H₂) (fun _ _ ↦ (0 : ℝ)) t :=
-    integrandDist_eq_const_mul (1 / 2 : ℝ) (fun u ω ↦ by
-      simp only [Pi.smul_apply, smul_eq_mul]
-      ring)
-  have hm2 : ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) t,
-      ‖((1 / 2 : ℝ) • (H₁ + H₂)) u.toNNReal ω‖ₑ ^ 2) ∂P ≠ ∞ := by
-    have : integrandDist P ((1 / 2 : ℝ) • (H₁ + H₂))
-        (fun _ _ ↦ (0 : ℝ)) t ≠ ∞ := by
-      rw [hmScale]
-      exact ENNReal.mul_ne_top (by simp) hsumD
-    simpa [integrandDist] using this
+  obtain ⟨hmP, hm2⟩ := smul_progressive_energy hsumP (1 / 2 : ℝ) t hsum2
   have h1app := isItoApproximable_of_isProgressive hH₁ t hH₁2
   have h2app := isItoApproximable_of_isProgressive hH₂ t hH₂2
   have hmapp := isItoApproximable_of_isProgressive hmP t hm2
@@ -394,18 +394,12 @@ private theorem itoIntegralL2_add {P : Measure Ω} {F : Filtration ℝ≥0 mΩ}
       (fun u ω ↦ by
         simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
         ring)
-  have hzx : dist z x ^ 2 = (-1 / 2 : ℝ) ^ 2 * d := by
-    have h := congrArg ENNReal.toReal
-      (integrandDist_eq_dist_sq_itoIntegralL2 hB hBF hInd hmapp h1app)
-    simpa [z, x, ENNReal.toReal_ofReal (sq_nonneg _)] using h.symm.trans hm1
-  have hzy : dist z y ^ 2 = (1 / 2 : ℝ) ^ 2 * d := by
-    have h := congrArg ENNReal.toReal
-      (integrandDist_eq_dist_sq_itoIntegralL2 hB hBF hInd hmapp h2app)
-    simpa [z, y, ENNReal.toReal_ofReal (sq_nonneg _)] using h.symm.trans hm2'
-  have hxy : dist x y ^ 2 = d := by
-    have h := congrArg ENNReal.toReal
-      (integrandDist_eq_dist_sq_itoIntegralL2 hB hBF hInd h1app h2app)
-    simpa [x, y, d, ENNReal.toReal_ofReal (sq_nonneg _)] using h.symm
+  have hzx : dist z x ^ 2 = (-1 / 2 : ℝ) ^ 2 * d :=
+    (toReal_integrandDist_eq_dist_sq hB hBF hInd hmapp h1app).symm.trans hm1
+  have hzy : dist z y ^ 2 = (1 / 2 : ℝ) ^ 2 * d :=
+    (toReal_integrandDist_eq_dist_sq hB hBF hInd hmapp h2app).symm.trans hm2'
+  have hxy : dist x y ^ 2 = d :=
+    (toReal_integrandDist_eq_dist_sq hB hBF hInd h1app h2app).symm
   have hxhalf : dist x z = dist x y / 2 := by
     apply (sq_eq_sq₀ (dist_nonneg) (by positivity)).mp
     calc
@@ -527,30 +521,15 @@ public theorem itoIntegral_isometry_sub_of_isPreBrownianReal {Ω : Type*}
         ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) t,
           ‖H₁ u.toNNReal ω - H₂ u.toNNReal ω‖ₑ ^ 2) ∂P := by
   have := hB.isGaussianProcess.isProbabilityMeasure
-  have hD : integrandDist P H₁ H₂ t ≠ ∞ := by
-    exact ne_top_of_le_ne_top
-      (ENNReal.add_ne_top.mpr
-        ⟨ENNReal.mul_ne_top (by norm_num) (by simpa [integrandDist] using hH₁2),
-          ENNReal.mul_ne_top (by norm_num) (by simpa [integrandDist] using hH₂2)⟩)
-      (integrandDist_le (P := P) (X := H₁) (Y := H₂)
-        (Z := fun _ _ ↦ (0 : ℝ)) (IsProgressive.measurable_toNNReal hH₁)
-        (IsProgressive.measurable_toNNReal hH₂) measurable_const t)
   have hsubP : IsProgressive F (H₁ - H₂) := hH₁.sub hH₂
-  have hsub2 : ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) t,
-      ‖(H₁ - H₂) u.toNNReal ω‖ₑ ^ 2) ∂P ≠ ∞ := by
-    simpa [integrandDist] using hD
-  have hnegP : IsProgressive F ((-1 : ℝ) • H₂) := by
-    have heq : (-1 : ℝ) • H₂ = fun u ω ↦ (-1 : ℝ) * H₂ u ω := by
-      funext u ω
-      simp only [Pi.smul_apply, smul_eq_mul]
-    rw [heq]
-    exact (isProgressive_const F (-1 : ℝ)).mul hH₂
-  have hneg2 : ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) t,
-      ‖((-1 : ℝ) • H₂) u.toNNReal ω‖ₑ ^ 2) ∂P ≠ ∞ := by
-    simpa using hH₂2
+  obtain ⟨hnegP, hneg2⟩ := smul_progressive_energy hH₂ (-1 : ℝ) t hH₂2
   have hproc : H₁ + (-1 : ℝ) • H₂ = H₁ - H₂ := by
     funext u ω
     simp [sub_eq_add_neg]
+  have hsub2 : ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) t,
+      ‖(H₁ - H₂) u.toNNReal ω‖ₑ ^ 2) ∂P ≠ ∞ := by
+    rw [← hproc]
+    exact add_energy_ne_top hH₁ hnegP t hH₁2 hneg2
   have hadd := itoIntegral_add_of_isPreBrownianReal hB hBF hInd hH₁ hnegP t hH₁2 hneg2
   rw [hproc] at hadd
   have hneg := itoIntegral_smul_of_isPreBrownianReal hB hBF hInd hH₂ (-1) t hH₂2

@@ -41,7 +41,10 @@ showed. Heads are full commit ids; `base` is `main` or `other`; `review` is
 gives no push time, so `pushed` is the head commit's committer date, no earlier
 than the creation and no later than the last update. A pull request opened
 before the cutover may carry `legacy` claims. The header also gives `built_at`,
-`cursor`, `pending`, `legacy_open`, `merge_tasks` and `stats`; rows also keep
+`cursor`, `pending`, `legacy_open`, `merge_tasks`, `required_checks` (the
+checks `main`'s rules required as the run read them, each a `context` and the
+`app` that must report it, `null` for any; `null` when the run could not read
+them) and `stats`; rows also keep
 `verified_at`, when they were last read; a merged row keeps `pr`, `author`,
 `created`, `merged` and `claims`.
 
@@ -95,24 +98,37 @@ Each open pull request has one stage, the first that applies:
 | `in-work` | A draft, or a lapsed merge task, which its author closes | the author |
 | `awaiting-dependency` | Base is not `main`, or it merges after another pull request | another pull request |
 | `awaiting-author` | A change request at the head, a failed required check, or a conflict | the author |
-| `needs-maintainer` | Held, or blocked on a step only maintainers can take (`cut.json`); or approved with no guard run, which a maintainer starts or approves | maintainers |
-| `ready-to-merge` | Approved at the head by an approval that counts, no failed check, a guard run | maintainers |
+| `needs-maintainer` | Held, or blocked on a step only maintainers can take (`cut.json`); or approved with a required check that has not run, or whose run was cancelled or waits for an action, which a maintainer starts or approves | maintainers |
+| `ready-to-merge` | Approved at the head by an approval that counts, no failed check, a run of every required check | maintainers |
 | `ongoing-review` | A live review claim, no verdict yet at this head | the reviewer |
 | `awaiting-review` | Ready, unclaimed | any eligible reviewer |
 
 An approval counts when it is at the head and comes from a login that
 `.github/CODEOWNERS` names, other than the author's; the same file names the
-onboarded authors. Pull requests run one of the [required
-checks](github-ci.md#required-checks), `guard`; the other four run on `main`
-and in merge groups, and a result of one at a pull request's head, an old run's
-or a manual one's, counts as nothing, neither failed nor passed. `guard` has
-failed when a result at the head failed and none passed; a skipped run is
-finished, but passes nothing. A guard run is a result at the head that passed,
-was skipped or is still running, what GitHub's merge queue lets through or may
-yet; without one (none at all, or only a stale one) `checks_missing` names
-`guard`. A row an older list wrote without `checks_missing` is never
-`ready-to-merge`: it is read again on the next run. GitHub may show a pull
-request's joining the merge queue only at its next read. A conflict is GitHub's
+onboarded authors. The [required checks](github-ci.md#required-checks) are
+those `main`'s rules require, read at every run, each judged as GitHub's merge
+rules judge it: by its latest run at the head from the app the rules name, or,
+if they name none, from any app, and by a commit status of the same name, which
+must pass too; as a status names no app, it can only hold back a check pinned
+to one, never stand in for its run. A required check has failed when that run
+failed, timed out or could not start; pull requests skip four of the five, and
+a skipped run passes, but an older run's failure at the head blocks until a
+newer run replaces it. A cancelled run, almost never the author's doing (a
+rebuilt merge queue, a maintainer's cancel), and one that needs an action, most
+often a fork's run waiting for a maintainer's approval, have not failed: they
+are no result, so they never make a pull request the author's or start the
+takeover clock. A required check has run when its results passed, were skipped
+or are still running, what GitHub's merge queue lets through or may yet;
+without that (no result at all, a cancelled or stale run, one that needs an
+action, or a status GitHub still expects) `checks_missing` names it. A row read
+against other rules (an older list's), or while `main`'s rules cannot be read,
+has `checks_missing` `null` and is never `ready-to-merge`: it is read again on
+the next run if it is approved, or if it loses a failure. A failure goes when
+its check's rule changed; when it was kept while the rules could not be read,
+once they can be; and at once when a list from before the header kept it, since
+such lists counted a cancelled run, or one that needs an action, as a failure.
+GitHub may show a pull request's joining the merge queue only at its next read. A
+conflict is GitHub's
 `CONFLICTING` (`UNKNOWN` counts as none). `waiting_on` lists logins only, so it
 is empty when the move is the maintainers', any reviewer's or another pull
 request's.

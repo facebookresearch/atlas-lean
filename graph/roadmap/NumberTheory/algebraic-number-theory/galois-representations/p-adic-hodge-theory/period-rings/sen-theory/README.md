@@ -3,6 +3,7 @@
 Tate's normalized traces on a totally ramified $\mathbb{Z}_p$-extension, Sen's decompletion and his operator $\Theta$ for $C$-representations, the continuous cohomology of $C$-representations along a $\mathbb{Z}_p$-tower, and the descent statements that the proofs of the [Tate–Sen theorem](../../tate-sen-theorem.md) and of Sen's theorem on $C$-admissible representations use, following Fontaine–Ouyang, §1.4, §1.5 and §§4.3–4.4, and Brinon–Conrad, Lemma 3.2.6 and §14. The Ax–Sen lemma and the Galois invariants $C^H = \hat L$ of $C$ for a closed subgroup $H$ are pages of [Galois invariants of the p-adic complex numbers](../../../galois-invariants-of-the-p-adic-complex-numbers/README.md): [The Ax–Sen lemma in characteristic `0`](../../../galois-invariants-of-the-p-adic-complex-numbers/exists-sub-lt-rpow-neg-mul.md) and [The Ax–Sen–Tate theorem for a closed subgroup](../../../galois-invariants-of-the-p-adic-complex-numbers/forall-mem-map-eq-iff-mem-closure-fixed-2.md).
 
 - [Ramification estimates for totally ramified Z_p-extensions](ramification-estimates-for-z-p-extensions/README.md)
+- [Jumps of the upper ramification filtration of a totally ramified Z_p-extension](jumps-of-a-totally-ramified-z-p-extension.md)
 - [Ramification of totally ramified Z_p-extensions](ramification-of-totally-ramified-z-p-extensions.md)
 - [Tate's normalized traces on a totally ramified Z_p-extension](tate-normalized-traces.md)
 - [Inflation–restriction in degree one for continuous cocycles](inflation-restriction-in-degree-one-for-continuous-cocycles.md)

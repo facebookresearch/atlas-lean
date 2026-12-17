@@ -257,9 +257,6 @@ theorem plSurvival_nonneg (t : ℝ) : 0 ≤ D.plSurvival t :=
 theorem plSurvival_le_one (t : ℝ) : D.plSurvival t ≤ 1 :=
   prod_le_one₀ (fun j _ => D.plFactor_nonneg j) fun j _ => D.plFactor_le_one j
 
-theorem plMass_nonneg (j : Fin k) : 0 ≤ D.plMass j :=
-  mul_nonneg (prod_nonneg fun l _ => D.plFactor_nonneg l) (D.hazardEst_nonneg j)
-
 /-- Restricting to the support changes nothing in the totalized product: off the support the
 factor is `1` because nobody dies there. -/
 theorem plSurvival_eq_prod_all (t : ℝ) :

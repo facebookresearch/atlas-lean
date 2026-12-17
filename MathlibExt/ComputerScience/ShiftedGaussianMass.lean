@@ -130,7 +130,7 @@ private lemma square_translate {E : Type*} [NormedAddCommGroup E] [SecondCountab
 private noncomputable def kernel {E : Type*} [NormedAddCommGroup E]
     (a : ℝ) (x : E) : ℝ≥0∞ := ENNReal.ofReal (Real.exp (-a * ‖x‖ ^ 2))
 
-private lemma kernel_measurable {E : Type*} [NormedAddCommGroup E] [SecondCountableTopology E]
+private lemma kernel_measurable {E : Type*} [NormedAddCommGroup E]
     [MeasurableSpace E] [BorelSpace E] (a : ℝ) : Measurable (kernel (E := E) a) := by
   unfold kernel
   fun_prop

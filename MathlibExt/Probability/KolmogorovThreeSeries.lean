@@ -250,20 +250,12 @@ theorem ae_tendsto_centered_of_indep_summableVar [IsProbabilityMeasure μ]
       ∑ i ∈ Finset.range n, (truncatedRV X A i ω -
         ∫ ω', (X i ω') * Set.indicator {ω' | |X i ω'| ≤ A} 1 ω' ∂μ)) atTop (nhds c) := by
   open Finset ENNReal in
-  have hmeas_trunc : Measurable (fun x : ℝ => x * Set.indicator {x : ℝ | |x| ≤ A} 1 x) :=
-    measurable_id.mul (Measurable.indicator measurable_one
-      (measurableSet_le measurable_norm measurable_const))
   set m : ℕ → ℝ := fun n => ∫ ω', truncatedRV X A n ω' ∂μ
   set Z : ℕ → Ω → ℝ := fun n ω => truncatedRV X A n ω - m n
-  have htrunc_norm : ∀ n ω, ‖truncatedRV X A n ω‖ ≤ A := by
-    intro n ω; rw [Real.norm_eq_abs]; unfold truncatedRV
-    simp only [Set.indicator, Set.mem_ofPred_eq, Pi.one_apply]
-    split_ifs with h
-    · simp only [mul_one]; exact h
-    · simp only [mul_zero, abs_zero]; exact hA.le
+  have htrunc_norm : ∀ n ω, ‖truncatedRV X A n ω‖ ≤ A := fun n ω => by
+    rw [Real.norm_eq_abs]; exact abs_truncatedRV_le hA.le n ω
   have hZ_sm : ∀ n, StronglyMeasurable (Z n) := fun n =>
-    (((hX_meas n).mul (measurable_one.indicator
-      (measurableSet_le (hX_meas n).norm measurable_const))).sub measurable_const).stronglyMeasurable
+    ((measurable_truncatedRV hX_meas A n).sub measurable_const).stronglyMeasurable
   have hZ_bdd : ∀ n ω, ‖Z n ω‖ ≤ 2 * A := by
     intro n ω
     have h1 : ‖truncatedRV X A n ω‖ ≤ A := htrunc_norm n ω
@@ -277,33 +269,26 @@ theorem ae_tendsto_centered_of_indep_summableVar [IsProbabilityMeasure μ]
       _ ≤ ‖truncatedRV X A n ω‖ + ‖m n‖ := norm_sub_le _ _
       _ ≤ A + A := add_le_add h1 h2
       _ = 2 * A := by ring
-  have hZ_int : ∀ n, Integrable (Z n) μ := fun n =>
+  have hZ_memLp : ∀ n, MemLp (Z n) 2 μ := fun n =>
     (memLp_top_of_bound (hZ_sm n).aestronglyMeasurable (2 * A)
-      (ae_of_all μ (hZ_bdd n))).integrable le_top
+      (ae_of_all μ (hZ_bdd n))).mono_exponent le_top
+  have hZ_int : ∀ n, Integrable (Z n) μ := fun n => (hZ_memLp n).integrable one_le_two
   have hZ_mean : ∀ n, ∫ ω, Z n ω ∂μ = 0 := by
     intro n
     have hint : Integrable (truncatedRV X A n) μ :=
-      (memLp_top_of_bound ((hX_meas n).mul (measurable_one.indicator
-        (measurableSet_le (hX_meas n).norm measurable_const))).aestronglyMeasurable A
+      (memLp_top_of_bound (measurable_truncatedRV hX_meas A n).aestronglyMeasurable A
         (ae_of_all μ (htrunc_norm n))).integrable le_top
     simp only [Z]
     rw [integral_sub hint (integrable_const _)]
     simp [m]
-  have hZ_indep : iIndepFun (m := fun _ => inferInstance) Z μ := by
-    have heq : Z = fun n => (fun x => x * Set.indicator {y : ℝ | |y| ≤ A} 1 x - m n) ∘ (X n) := by
-      ext n ω
-      simp only [Z, truncatedRV, Function.comp, Set.indicator, Set.mem_ofPred_eq, Pi.one_apply]
-    rw [heq]
-    exact hX_indep.comp _ (fun n => hmeas_trunc.sub measurable_const)
-  have hZ_memLp : ∀ n, MemLp (Z n) 2 μ := fun n =>
-    (memLp_top_of_bound (hZ_sm n).aestronglyMeasurable (2 * A)
-      (ae_of_all μ (hZ_bdd n))).mono_exponent le_top
+  have hZ_indep : iIndepFun (m := fun _ => inferInstance) Z μ :=
+    (iIndepFun_truncatedRV hX_indep A).comp (fun n x => x - m n)
+      (fun n => measurable_id.sub measurable_const)
   have hVar_eq : ∀ n, variance (Z n) μ =
       variance (fun ω => (X n ω) * Set.indicator {ω | |X n ω| ≤ A} 1 ω) μ := by
     intro n
     have hasm : AEStronglyMeasurable (truncatedRV X A n) μ :=
-      ((hX_meas n).mul (measurable_one.indicator
-        (measurableSet_le (hX_meas n).norm measurable_const))).aestronglyMeasurable
+      (measurable_truncatedRV hX_meas A n).aestronglyMeasurable
     show variance (fun ω => truncatedRV X A n ω - m n) μ = _
     have heq : (fun ω => truncatedRV X A n ω - m n) =
         (fun ω => truncatedRV X A n ω + (-(m n))) := by
@@ -413,10 +398,7 @@ theorem ae_tendsto_of_ae_eventually_eq_and_ae_tendsto
       linarith
     exact (tendsto_const_nhds.add htend).congr'
       (eventually_atTop.mpr ⟨N, fun n hn => (heq n hn).symm⟩)
-  classical
-  exact ⟨fun ω => if h : ∃ L, Tendsto (fun n => ∑ i ∈ Finset.range n, g i ω)
-      atTop (nhds L) then h.choose else 0,
-    key.mono fun ω hω => by simp only; rw [dite_eq_left hω]; exact hω.choose_spec⟩
+  exact (Filter.skolem (α := fun _ : Ω => ℝ) (F := ae μ)).mp key
 
 /-- **Truncated sums converge almost surely.** Let $X_0, X_1, \dots$ be independent real random
 variables on a probability space $(\Omega, P)$, let $A > 0$, and let
@@ -452,10 +434,7 @@ theorem ae_tendsto_truncated_of_conditions [IsProbabilityMeasure μ]
       simp only [Finset.sum_sub_distrib]
       ring
     exact (hc.add h_mean_conv).congr (fun n => (heq n).symm)
-  classical
-  exact ⟨fun ω => if h : ∃ L, Tendsto (fun n => ∑ i ∈ Finset.range n,
-      truncatedRV X A i ω) atTop (nhds L) then h.choose else 0,
-    key.mono fun ω hω => by simp only; rw [dite_eq_left hω]; exact hω.choose_spec⟩
+  exact (Filter.skolem (α := fun _ : Ω => ℝ) (F := ae μ)).mp key
 
 /-- **Kolmogorov's three-series theorem (sufficiency direction).** Let $X_0, X_1, \dots$ be
 independent real random variables on a probability space $(\Omega, P)$, fix $A > 0$, and write

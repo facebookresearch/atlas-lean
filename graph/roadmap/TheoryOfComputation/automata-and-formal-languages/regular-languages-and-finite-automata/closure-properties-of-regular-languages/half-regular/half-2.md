@@ -6,4 +6,4 @@ accepting set $\{s : s^2 \in P\}$.
 
 ## Sources
 
-- Proved here for any recognizing monoid by testing the square of the image of the word. No finite monoid is required for this identity.
+- derived here for any recognizing monoid by testing the square of the image of the word. No finite monoid is required for this identity.

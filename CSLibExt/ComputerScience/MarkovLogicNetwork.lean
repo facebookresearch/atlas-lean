@@ -143,6 +143,20 @@ private theorem indicator_eq_ite {C R α : Type*} (arity : R → ℕ)
       (if (letI := namedStructure arity x; φ.Realize v) then (1 : ℕ) else 0) := rfl
 
 open FirstOrder.Language FirstOrder.Language.Structure in
+/-- In the named structure of a world `x`, the atomic formula applying a predicate `r` to
+terms `ts`, evaluated under the free-variable assignment `v` and bound-variable assignment
+`xs`, holds exactly when `x` makes true the ground atom of `r` whose arguments are the
+`termValue`s of `ts` under those assignments. -/
+private theorem realize_rel_iff {C R α : Type*} (arity : R → ℕ) {n l : ℕ}
+    (r : (relationalLanguage arity).Relations l)
+    (ts : Fin l → ((relationalLanguage arity).withConstants C).Term (α ⊕ Fin n))
+    (v : α → C) (xs : Fin n → C) (x : Atom C R arity → Bool) :
+    (letI := namedStructure arity x; (BoundedFormula.rel (Sum.inl r) ts).Realize v xs) ↔
+      x ⟨r.1, fun j => termValue arity (Sum.elim v xs) (ts (Fin.cast r.2 j))⟩ = true := by
+  simp only [BoundedFormula.Realize, term_realize_eq_termValue]
+  exact Iff.rfl
+
+open FirstOrder.Language FirstOrder.Language.Structure in
 /-- Truth of a bounded formula in two worlds agrees whenever the worlds agree on the
 atoms of its syntactic support, by induction on the formula. -/
 private theorem realize_congr_iff {C R α : Type*} [Fintype C] [DecidableEq C] [DecidableEq R]
@@ -159,13 +173,7 @@ private theorem realize_congr_iff {C R α : Type*} [Fintype C] [DecidableEq C] [
     intro _
     have e1 := term_realize_congr (arity := arity) (x := x) (y := y) t₁ (Sum.elim v xs)
     have e2 := term_realize_congr (arity := arity) (x := x) (y := y) t₂ (Sum.elim v xs)
-    have rX : (letI := namedStructure arity x; (BoundedFormula.equal t₁ t₂).Realize v xs) =
-        (@Term.realize _ _ (namedStructure arity x) _ (Sum.elim v xs) t₁ =
-          @Term.realize _ _ (namedStructure arity x) _ (Sum.elim v xs) t₂) := rfl
-    have rY : (letI := namedStructure arity y; (BoundedFormula.equal t₁ t₂).Realize v xs) =
-        (@Term.realize _ _ (namedStructure arity y) _ (Sum.elim v xs) t₁ =
-          @Term.realize _ _ (namedStructure arity y) _ (Sum.elim v xs) t₂) := rfl
-    rw [rX, rY]
+    simp only [BoundedFormula.Realize]
     exact ⟨fun hh => e1.symm.trans (hh.trans e2), fun hh => e1.trans (hh.trans e2.symm)⟩
   | rel R ts =>
     cases R with
@@ -179,37 +187,7 @@ private theorem realize_congr_iff {C R α : Type*} [Fintype C] [DecidableEq C] [
         dsimp only [atomSupport, Sum.elim]
         rw [Finset.coe_singleton, Set.mem_singleton_iff]
       have hxy := h _ hmem
-      have hargs : (fun i => @Term.realize ((relationalLanguage arity).withConstants C) C
-          (namedStructure arity x) _ (Sum.elim v xs) (ts i)) =
-          fun i => termValue arity (Sum.elim v xs) (ts i) :=
-        funext fun i => term_realize_eq_termValue arity x (ts i) (Sum.elim v xs)
-      have hargsY : (fun i => @Term.realize ((relationalLanguage arity).withConstants C) C
-          (namedStructure arity y) _ (Sum.elim v xs) (ts i)) =
-          fun i => termValue arity (Sum.elim v xs) (ts i) :=
-        funext fun i => term_realize_eq_termValue arity y (ts i) (Sum.elim v xs)
-      have rX : (letI := namedStructure arity x;
-          (BoundedFormula.rel (Sum.inl r) ts).Realize v xs) =
-          @RelMap ((relationalLanguage arity).withConstants C) C (namedStructure arity x)
-            _ (Sum.inl r) (fun i => @Term.realize
-              ((relationalLanguage arity).withConstants C) C (namedStructure arity x) _
-              (Sum.elim v xs) (ts i)) := rfl
-      have rY : (letI := namedStructure arity y;
-          (BoundedFormula.rel (Sum.inl r) ts).Realize v xs) =
-          @RelMap ((relationalLanguage arity).withConstants C) C (namedStructure arity y)
-            _ (Sum.inl r) (fun i => @Term.realize
-              ((relationalLanguage arity).withConstants C) C (namedStructure arity y) _
-              (Sum.elim v xs) (ts i)) := rfl
-      have sX : @RelMap ((relationalLanguage arity).withConstants C) C
-          (namedStructure arity x) _ (Sum.inl r)
-          (fun i => termValue arity (Sum.elim v xs) (ts i)) =
-          (x ⟨r.1, fun j => termValue arity (Sum.elim v xs)
-            (ts (Fin.cast r.2 j))⟩ = true) := rfl
-      have sY : @RelMap ((relationalLanguage arity).withConstants C) C
-          (namedStructure arity y) _ (Sum.inl r)
-          (fun i => termValue arity (Sum.elim v xs) (ts i)) =
-          (y ⟨r.1, fun j => termValue arity (Sum.elim v xs)
-            (ts (Fin.cast r.2 j))⟩ = true) := rfl
-      rw [rX, rY, hargs, hargsY, sX, sY, hxy]
+      rw [realize_rel_iff, realize_rel_iff, hxy]
   | imp φ ψ ihφ ihψ =>
     intro h
     have hφ : ∀ a ∈ (↑(atomSupport arity φ v xs) : Set (Atom C R arity)), x a = y a := by
@@ -226,21 +204,11 @@ private theorem realize_congr_iff {C R α : Type*} [Fintype C] [DecidableEq C] [
       exact Or.inr ha
     have eφ := ihφ v xs hφ
     have eψ := ihψ v xs hψ
-    have rX : (letI := namedStructure arity x; (φ.imp ψ).Realize v xs) =
-        ((letI := namedStructure arity x; φ.Realize v xs) →
-          (letI := namedStructure arity x; ψ.Realize v xs)) := rfl
-    have rY : (letI := namedStructure arity y; (φ.imp ψ).Realize v xs) =
-        ((letI := namedStructure arity y; φ.Realize v xs) →
-          (letI := namedStructure arity y; ψ.Realize v xs)) := rfl
-    rw [rX, rY]
+    simp only [BoundedFormula.realize_imp]
     exact imp_congr eφ eψ
   | all θ ih =>
     intro h
-    have rX : (letI := namedStructure arity x; (BoundedFormula.all θ).Realize v xs) =
-        (∀ c : C, (letI := namedStructure arity x; θ.Realize v (Fin.snoc xs c))) := rfl
-    have rY : (letI := namedStructure arity y; (BoundedFormula.all θ).Realize v xs) =
-        (∀ c : C, (letI := namedStructure arity y; θ.Realize v (Fin.snoc xs c))) := rfl
-    rw [rX, rY]
+    simp only [BoundedFormula.realize_all]
     apply forall_congr'
     intro c
     have hc : ∀ a ∈ (↑(atomSupport arity θ v (Fin.snoc xs c)) : Set (Atom C R arity)),
@@ -260,23 +228,9 @@ private theorem dependsOn_indicator {C R α : Type*} [Fintype C] [DecidableEq C]
       ↑(atomSupport arity φ v (Fin.elim0 : Fin 0 → C)) := by
   intro x y h
   have hiff := realize_congr_iff arity φ v Fin.elim0 h
-  have bX : (letI := namedStructure arity x; φ.Realize v) =
-      (letI := namedStructure arity x;
-        FirstOrder.Language.BoundedFormula.Realize φ v Fin.elim0) := rfl
-  have bY : (letI := namedStructure arity y; φ.Realize v) =
-      (letI := namedStructure arity y;
-        FirstOrder.Language.BoundedFormula.Realize φ v Fin.elim0) := rfl
   simp only [indicator_eq_ite]
-  rw [bX, bY]
-  by_cases hx : (letI := namedStructure arity x;
-    FirstOrder.Language.BoundedFormula.Realize φ v Fin.elim0)
-  · have hy : (letI := namedStructure arity y;
-      FirstOrder.Language.BoundedFormula.Realize φ v Fin.elim0) := hiff.mp hx
-    rw [ite_eq_left hx, ite_eq_left hy]
-  · have hy : ¬(letI := namedStructure arity y;
-      FirstOrder.Language.BoundedFormula.Realize φ v Fin.elim0) :=
-      fun hh => hx (hiff.mpr hh)
-    rw [ite_eq_right hx, ite_eq_right hy]
+  classical
+  exact if_congr hiff rfl rfl
 
 /-- **Finite relational Markov logic networks.** A finite family of first-order formulas with
 real log-weights defines a strictly positive normalized log-linear distribution. Its graph is

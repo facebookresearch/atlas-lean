@@ -75,6 +75,16 @@ private theorem highMiddle_transport (k : ℕ) {a b : Fin 3 → ℕ} (h : a = b)
   subst b
   exact ha
 
+/-- If moving `k + 1` pebbles off vertex `i` of `p` (which holds at least `k + 1`) and adding
+`k` to a different vertex `j` gives `q`, then `q ∘ σ` is a legal move from `p ∘ σ` on the
+triangle, for any relabelling `σ` of the vertices. -/
+private theorem comp_perm_mem_pebblingMoves {k : ℕ} {p q : Fin 3 → ℕ} (σ : Equiv.Perm (Fin 3))
+    (i j : Fin 3) (hij : i ≠ j) (hi : k + 1 ≤ p i) (h : pebblingStep k p i j = q) :
+    q ∘ σ ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) k (p ∘ σ) := by
+  refine (mem_pebblingMoves _ _ _ _).2
+    ⟨σ.symm i, σ.symm j, σ.symm.injective.ne hij, by simpa using hi, ?_⟩
+  rw [pebblingStep_comp_perm, h]
+
 /-- On the triangle, the stated side-excess bound guarantees a P-position. -/
 private theorem pebbling_completeThree_isP_highMiddle (k e x u v : ℕ) (hk : 0 < k)
     (hsum : x + u + v + 2 * e = 6 * k) (hx : x + e ≤ 4 * k)
@@ -112,14 +122,8 @@ private theorem pebbling_completeThree_isP_highMiddle (k e x u v : ℕ) (hk : 0 
       fin_cases z <;> simp [pebblingStep]
     have hPb := highMiddle_transport k (congrArg (fun p : Fin 3 → ℕ => p ∘ σ) h) hPb
     apply (isP_iff _ _).1 hPb (![x - 1, u - 1, v] ∘ σ)
-    · refine (mem_pebblingMoves _ _ _ _).2 ⟨σ.symm 0, σ.symm 1, ?_, ?_, ?_⟩
-      · exact σ.symm.injective.ne (by decide)
-      · simp [Function.comp_apply]
-        omega
-      · rw [pebblingStep_comp_perm]
-        congr 1
-        funext z
-        fin_cases z <;> simp [pebblingStep] <;> omega
+    · exact comp_perm_mem_pebblingMoves σ 0 1 (by decide) (by simp; omega)
+        (by funext z; fin_cases z <;> simp [pebblingStep] <;> omega)
     · exact pebbling_completeThree_isP_highMiddle k (e + 1) (x - 1) (u - 1) v hk
         (by omega) (by omega) (by omega) σ
   · -- First move: u to v.
@@ -135,14 +139,8 @@ private theorem pebbling_completeThree_isP_highMiddle (k e x u v : ℕ) (hk : 0 
       fin_cases z <;> simp [pebblingStep]
     have hPb := highMiddle_transport k (congrArg (fun p : Fin 3 → ℕ => p ∘ σ) h) hPb
     apply (isP_iff _ _).1 hPb (![x - 1, u, v - 1] ∘ σ)
-    · refine (mem_pebblingMoves _ _ _ _).2 ⟨σ.symm 0, σ.symm 2, ?_, ?_, ?_⟩
-      · exact σ.symm.injective.ne (by decide)
-      · simp [Function.comp_apply]
-        omega
-      · rw [pebblingStep_comp_perm]
-        congr 1
-        funext z
-        fin_cases z <;> simp [pebblingStep] <;> omega
+    · exact comp_perm_mem_pebblingMoves σ 0 2 (by decide) (by simp; omega)
+        (by funext z; fin_cases z <;> simp [pebblingStep] <;> omega)
     · exact pebbling_completeThree_isP_highMiddle k (e + 1) (x - 1) u (v - 1) hk
         (by omega) (by omega) (by omega) σ
   · -- First move: v to u.
@@ -202,11 +200,8 @@ private theorem pebbling_completeThree_isP_smallMiddle (k e x y d : ℕ) (hk : 0
       let b' : Fin 3 → ℕ := ![x + k, y, d - 1] ∘ σ
       let c : Fin 3 → ℕ := ![x - 1, y, k + (d - 1)] ∘ σ
       have hreply : c ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) k b' := by
-        refine (mem_pebblingMoves _ k b' c).2 ⟨σ.symm 0, σ.symm 2, hne.symm, ?_, ?_⟩
-        · simp [b', Function.comp_def]
-          omega
-        · dsimp only [b', c]
-          small_middle_tuple_step
+        exact comp_perm_mem_pebblingMoves σ 0 2 (by decide) (by simp; omega)
+          (by funext z; fin_cases z <;> simp [pebblingStep] <;> omega)
       apply (isP_iff _ _).1 hPb c hreply
       exact pebbling_completeThree_isP_smallMiddle k (e + 1) (x - 1) y (d - 1) hk
         (by omega) (by omega) hyk (by omega) σ
@@ -218,11 +213,8 @@ private theorem pebbling_completeThree_isP_smallMiddle (k e x y d : ℕ) (hk : 0
       let b' : Fin 3 → ℕ := ![x, y + k, d - 1] ∘ σ
       let c : Fin 3 → ℕ := ![x, y - 1, k + (d - 1)] ∘ σ
       have hreply : c ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) k b' := by
-        refine (mem_pebblingMoves _ k b' c).2 ⟨σ.symm 1, σ.symm 2, hne.symm, ?_, ?_⟩
-        · simp [b', Function.comp_def]
-          omega
-        · dsimp only [b', c]
-          small_middle_tuple_step
+        exact comp_perm_mem_pebblingMoves σ 1 2 (by decide) (by simp; omega)
+          (by funext z; fin_cases z <;> simp [pebblingStep] <;> omega)
       apply (isP_iff _ _).1 hPb c hreply
       exact pebbling_completeThree_isP_smallMiddle k (e + 1) x (y - 1) (d - 1) hk
         (by omega) (by omega) (by omega) (by omega) σ
@@ -275,12 +267,8 @@ public theorem pebbling_completeThree_isN_of_ge_fourKAddOne (k : ℕ) (hk : 0 < 
   let b : Fin 3 → ℕ := ![x - (k + 1), y, z + k] ∘ σ
   have hb : b ∈ pebblingMoves (⊤ : SimpleGraph (Fin 3)) k a := by
     rw [ha]
-    refine (mem_pebblingMoves _ _ _ _).2 ⟨σ.symm 0, σ.symm 2,
-      σ.symm.injective.ne (by decide), ?_, ?_⟩
-    · simpa using hdonor
-    · funext i
-      obtain ⟨j, rfl⟩ := σ.symm.surjective i
-      fin_cases j <;> simp [b, pebblingStep, σ.symm.injective.eq_iff]
+    exact comp_perm_mem_pebblingMoves σ 0 2 (by decide) (by simpa using hdonor)
+      (by funext z; fin_cases z <;> simp [pebblingStep])
   intro hPa
   apply (isP_iff _ _).1 hPa b hb
   by_cases hy : y ≤ k

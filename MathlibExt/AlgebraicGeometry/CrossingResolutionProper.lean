@@ -146,12 +146,10 @@ theorem twist_xT (a b : TorusRing t) (hab : a * b = 1) : twist t a b hab (xT t) 
 theorem twist_yT (a b : TorusRing t) (hab : a * b = 1) : twist t a b hab (yT t) = yT t * b := by
   rw [twist_algebraMap, twist₀_V]
 
-theorem twist_tT (a b : TorusRing t) (hab : a * b = 1) : twist t a b hab (tT t) = tT t :=
-  AlgHom.commutes _ _
-
 theorem twist_tinv (a b : TorusRing t) (hab : a * b = 1) : twist t a b hab (tinv t) = tinv t := by
   have h1 : twist t a b hab (tinv t) * tT t = 1 := by
-    rw [← twist_tT a b hab, ← map_mul, tinv_mul_tT, map_one]
+    rw [← show twist t a b hab (tT t) = tT t from AlgHom.commutes _ _,
+      ← map_mul, tinv_mul_tT, map_one]
   calc twist t a b hab (tinv t) = twist t a b hab (tinv t) * (tT t * tinv t) := by
         rw [tT_mul_tinv, mul_one]
     _ = tinv t := by rw [← mul_assoc, h1, one_mul]
@@ -190,7 +188,8 @@ theorem twist_tinv_pow (a b : TorusRing t) (hab : a * b = 1) (i : ℕ) :
     twist t a b hab (tinv t ^ i) = tinv t ^ i := by rw [map_pow, twist_tinv]
 
 theorem twist_tT_pow (a b : TorusRing t) (hab : a * b = 1) (i : ℕ) :
-    twist t a b hab (tT t ^ i) = tT t ^ i := by rw [map_pow, twist_tT]
+    twist t a b hab (tT t ^ i) = tT t ^ i := by
+  rw [map_pow, show twist t a b hab (tT t) = tT t from AlgHom.commutes _ _]
 
 variable (t)
 
