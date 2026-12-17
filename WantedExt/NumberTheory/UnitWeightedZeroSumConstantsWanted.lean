@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Additive.ConsecutiveOrthogonal
+public import MathlibExt.Combinatorics.Additive.ConsecutiveWeightedZeroSumProd
 public import MathlibExt.Combinatorics.Additive.ConsecutiveZeroSum
 public import MathlibExt.Combinatorics.Additive.DavenportElementaryTwo
 public import MathlibExt.Combinatorics.Additive.DavenportModuleProd
@@ -88,22 +89,6 @@ subsequence of consecutive terms. -/
 local notation "NoConsecutiveUnitWeightedZeroSum" n:max L:max x:max =>
   ¬ ∃ s t : ℕ, s ≤ t ∧ t < L ∧ ∃ a : ℕ → ZMod n,
     (∀ i ∈ Finset.Icc s t, IsUnit (a i)) ∧ ∑ i ∈ Finset.Icc s t, a i * x i = 0
-
-
-/-- **Consecutive weighted zero-sum constant of a product of modules.** Let $R$ be a ring and
-$A \subseteq R$. For an $R$-module $P$, let $C_A(P)$ be the least positive integer $k$, if one
-exists, such that every sequence $x_1, \dots, x_k$ in $P$ has indices $s \le t$ and weights
-$a_s, \dots, a_t \in A$ with $a_s x_s + \dots + a_t x_t = 0$. If $M$ and $N$ are $R$-modules
-for which $C_A(M)$, $C_A(N)$ and $C_A(M \times N)$ all exist, then
-$C_A(M \times N) \ge C_A(M) \, C_A(N)$.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *On Unit-Weighted Zero-Sum Constants
-of `ℤ_n`*, INTEGERS 24 (2024), Article A38, Theorem 2.4 (`integers-2024-A38-thm-2-4`). -/
-public theorem_wanted consecutive_prod_ge {R M N : Type*} [Ring R] [AddCommGroup M]
-    [Module R M] [AddCommGroup N] [Module R N] (A : Set R) {cM cN c : ℕ}
-    (hM : IsLeast (consecutiveSet R M A) cM) (hN : IsLeast (consecutiveSet R N A) cN)
-    (h : IsLeast (consecutiveSet R (M × N) A) c) :
-    cM * cN ≤ c
 
 /-- **Every $m$-dimensional subspace of $\mathbb{Z}_2^{m+a}$ has a vector of weight $m$.** Let
 $\mathbb{Z}_2 = \mathbb{Z}/2\mathbb{Z}$ and let $m$ be even with $2^a \le m$. Then every subspace
