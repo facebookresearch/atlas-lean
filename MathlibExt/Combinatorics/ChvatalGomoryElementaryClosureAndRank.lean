@@ -72,6 +72,37 @@ def elementaryClosure {n : ℕ} (P : Set (Fin n → ℝ)) : Set (Fin n → ℝ) 
   {x | P.Nonempty ∧ ∀ (c : Fin n → ℤ) (δ : ℝ), IsChvatalGomoryCut P c δ →
     dotProduct (fun i => (c i : ℝ)) x ≤ (Int.floor δ : ℝ)}
 
+-- A point of `P` with integer coordinates lies in the elementary closure of `P`.
+theorem intCast_mem_elementaryClosure {n : ℕ} {P : Set (Fin n → ℝ)} {z : Fin n → ℤ}
+    (hz : (fun i => (z i : ℝ)) ∈ P) : (fun i => (z i : ℝ)) ∈ elementaryClosure P := by
+  refine ⟨⟨_, hz⟩, fun c δ hcut => ?_⟩
+  have hint : dotProduct (fun i => (c i : ℝ)) (fun i => (z i : ℝ)) =
+      ((dotProduct c z : ℤ) : ℝ) := by
+    simp [dotProduct]
+  have h := hcut _ hz
+  rw [hint] at h ⊢
+  exact_mod_cast Int.le_floor.2 h
+
+-- The elementary closure of every set is convex.
+theorem convex_elementaryClosure {n : ℕ} (P : Set (Fin n → ℝ)) :
+    Convex ℝ (elementaryClosure P) := by
+  intro x hx y hy a b ha hb hab
+  refine ⟨hx.1, fun c δ hcut => ?_⟩
+  rw [dotProduct_add, dotProduct_smul, dotProduct_smul, smul_eq_mul, smul_eq_mul]
+  calc a * dotProduct (fun i => (c i : ℝ)) x + b * dotProduct (fun i => (c i : ℝ)) y
+      ≤ a * ⌊δ⌋ + b * ⌊δ⌋ :=
+        add_le_add (mul_le_mul_of_nonneg_left (hx.2 c δ hcut) ha)
+          (mul_le_mul_of_nonneg_left (hy.2 c δ hcut) hb)
+    _ = ⌊δ⌋ := by rw [← add_mul, hab, one_mul]
+
+-- The convex hull of the points of `P` with integer coordinates lies in the elementary closure.
+theorem convexHull_subset_elementaryClosure {n : ℕ} (P : Set (Fin n → ℝ)) :
+    convexHull ℝ (P ∩ Set.range (fun z : Fin n → ℤ => fun i => (z i : ℝ))) ⊆
+      elementaryClosure P := by
+  refine convexHull_min ?_ (convex_elementaryClosure P)
+  rintro _ ⟨hx, z, rfl⟩
+  exact intCast_mem_elementaryClosure hx
+
 open scoped Classical in
 /-- **Chvátal–Gomory rank of a set of real vectors.** Let $P \subseteq \mathbb{R}^n$. Its
 Chvátal–Gomory elementary closure $P'$ is empty when $P$ is empty; otherwise it is the set of
