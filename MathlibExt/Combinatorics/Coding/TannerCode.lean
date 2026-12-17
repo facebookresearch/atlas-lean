@@ -50,9 +50,9 @@ of a bipartite graph and parity checks on the right. A `MathlibExt` module canno
 ## References
 
 * R. M. Tanner, *A recursive approach to low complexity codes*, IEEE Trans. Inform. Theory 27
-  (1981), 533–547.
+  (1981), 533–547 (not read; unverified).
 * M. Sipser and D. A. Spielman, *Expander codes*, IEEE Trans. Inform. Theory 42 (1996),
-  1710–1722.
+  1710–1722 (not read; unverified).
 * I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*,
   arXiv:2207.11929, Section 3.1.
 -/
@@ -65,7 +65,9 @@ open Finset
 and $d \in \mathbb{N}$, a regular incidence structure of degree $d$ with vertex set $V$ and
 coordinate set $E$ assigns to every vertex $v$ an injective map $p_v : \{0, \dots, d - 1\} \to E$
 such that every coordinate $e \in E$ is attached to exactly two vertices, where $e$ is attached to
-$v$ when $e = p_v(t)$ for some $t < d$. -/
+$v$ when $e = p_v(t)$ for some $t < d$.
+
+Source: defined here. -/
 structure RegularIncidence (ι V : Type*) [Fintype ι] [DecidableEq ι] [Fintype V] (d : ℕ) where
   /-- The map $p_v : \{0, \dots, d - 1\} \to E$ giving the coordinate at each label of each vertex
   $v$. -/
@@ -80,7 +82,9 @@ variable {ι V : Type*} [Fintype ι] [DecidableEq ι] [Fintype V] {d : ℕ}
 
 /-- **Coordinates attached to a vertex.** For a regular incidence structure of degree $d$ with
 vertex set $V$, coordinate set $E$ and maps $p_v$, and a vertex $v$, the set
-$p_v(\{0, \dots, d - 1\}) \subseteq E$ of the coordinates attached to $v$. -/
+$p_v(\{0, \dots, d - 1\}) \subseteq E$ of the coordinates attached to $v$.
+
+Source: defined here. -/
 def inc (v : V) : Finset ι := univ.image (T.port v)
 
 theorem mem_inc {v : V} {e : ι} : e ∈ T.inc v ↔ ∃ t, T.port v t = e := by
@@ -91,7 +95,9 @@ theorem card_inc (v : V) : (T.inc v).card = d := by
 
 /-- **Vertices of a coordinate.** For a regular incidence structure with vertex set $V$ and
 coordinate set $E$, and a coordinate $e \in E$, the set of the vertices $v \in V$ to which $e$ is
-attached. -/
+attached.
+
+Source: defined here. -/
 def ends (e : ι) : Finset V := univ.filter fun v => e ∈ T.inc v
 
 theorem mem_ends {e : ι} {v : V} : v ∈ T.ends e ↔ e ∈ T.inc v := by simp [ends]
@@ -151,9 +157,12 @@ set $E$ and maps $p_v$, and a linear code $C_0 \subseteq \mathbb{F}_2^d$, the li
 $x \in \mathbb{F}_2^E$ such that for every vertex $v$ the local view
 $x \circ p_v = (x(p_v(t)))_{t < d}$ lies in $C_0$.
 
-Source: after R. M. Tanner, *A recursive approach to low complexity codes*, IEEE Trans. Inform.
-Theory 27 (1981), 533–547, and the expander codes of M. Sipser and D. A. Spielman, *Expander
-codes*, IEEE Trans. Inform. Theory 42 (1996), 1710–1722. -/
+Source: after the expander codes of Section 3.1 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and
+S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1, which are defined there on Cayley
+graphs; after R. M. Tanner, *A recursive approach to low complexity codes*, IEEE Trans. Inform.
+Theory 27 (1981), 533–547 (not read; unverified); and after the expander codes of M. Sipser and
+D. A. Spielman, *Expander codes*, IEEE Trans. Inform. Theory 42 (1996), 1710–1722 (not read;
+unverified). -/
 def code (C₀ : Submodule (ZMod 2) (Fin d → ZMod 2)) : Submodule (ZMod 2) (ι → ZMod 2) where
   carrier := {x | ∀ v, x ∘ T.port v ∈ C₀}
   zero_mem' := fun _ => C₀.zero_mem
@@ -205,7 +214,9 @@ theorem finrank_code (C₀ : Submodule (ZMod 2) (Fin d → ZMod 2)) :
 coordinate set $E$ and maps $p_v$, a vertex $v$ and $a \in \mathbb{F}_2^d$, the word
 $\sum_{t < d} a_t\, \mathbf{e}_{p_v(t)} \in \mathbb{F}_2^E$, where $\mathbf{e}_c$ is the unit
 vector at the coordinate $c$: it takes the value $a_t$ at $p_v(t)$ for every $t < d$ and the
-value $0$ at the coordinates not attached to $v$. -/
+value $0$ at the coordinates not attached to $v$.
+
+Source: defined here. -/
 def liftCheck (v : V) (a : Fin d → ZMod 2) : ι → ZMod 2 :=
   ∑ t, a t • Pi.single (T.port v t) 1
 
@@ -234,20 +245,26 @@ theorem hammingNorm_liftCheck_le (v : V) (a : Fin d → ZMod 2) :
 
 /-- **Interior of a vertex set.** For a regular incidence structure with vertex set $V$ and
 coordinate set $E$, and $U \subseteq V$, the set of the coordinates $e \in E$ such that every
-vertex to which $e$ is attached lies in $U$. -/
+vertex to which $e$ is attached lies in $U$.
+
+Source: defined here. -/
 def interior [DecidableEq V] (U : Finset V) : Finset ι :=
   univ.filter fun e => ∀ v, e ∈ T.inc v → v ∈ U
 
 /-- **Coordinates touching a vertex set.** For a regular incidence structure with vertex set $V$ and
 coordinate set $E$, and $U \subseteq V$, the set of the coordinates $e \in E$ attached to at least
-one vertex of $U$. -/
+one vertex of $U$.
+
+Source: defined here. -/
 def touching (U : Finset V) : Finset ι := univ.filter fun e => ∃ u ∈ U, e ∈ T.inc u
 
 /-- **Expansion of a regular incidence structure.** A regular incidence structure of degree $d$ with
 vertex set $V$ and coordinate set $E$ expands with parameter $\mu \in \mathbb{R}$ if
 $2 \lvert S \rvert \le d \lvert R \rvert^2 / \lvert V \rvert + \mu \lvert R \rvert$ for all
 $S \subseteq E$ and $R \subseteq V$ such that every vertex to which a coordinate of $S$ is
-attached lies in $R$. -/
+attached lies in $R$.
+
+Source: defined here. -/
 def Expands (μ : ℝ) : Prop :=
   ∀ (S : Finset ι) (R : Finset V), (∀ e ∈ S, ∀ v, e ∈ T.inc v → v ∈ R) →
     2 * (S.card : ℝ) ≤ d * R.card ^ 2 / Fintype.card V + μ * R.card
@@ -367,7 +384,9 @@ variable (hreg : G.IsRegularOfDegree d)
 /-- **Numbered neighbors in a regular graph.** For a $d$-regular simple graph $G$ on a finite vertex
 set $V$, a vertex $v$ and $t < d$, the $t$-th neighbor $\nu_v(t)$ of $v$, where
 $\nu_v : \{0, \dots, d - 1\} \to N(v)$ is a bijection onto the set $N(v)$ of the neighbors of
-$v$, fixed once for each vertex $v$. -/
+$v$, fixed once for each vertex $v$.
+
+Source: defined here. -/
 noncomputable def neighbor (v : V) (t : Fin d) : V :=
   ((Finset.equivFinOfCardEq (hreg v)).symm t : V)
 
@@ -384,7 +403,9 @@ theorem exists_neighbor_eq {v w : V} (h : G.Adj v w) : ∃ t, hreg.neighbor v t 
 
 /-- **Numbered edges at a vertex.** For a $d$-regular simple graph $G$ on a finite vertex set $V$, a
 vertex $v$ and $t < d$, the edge $\{v, \nu_v(t)\}$ of $G$, where $\nu_v(t)$ is the $t$-th
-neighbor of $v$. -/
+neighbor of $v$.
+
+Source: defined here. -/
 noncomputable def incidentEdge (v : V) (t : Fin d) : G.edgeFinset :=
   ⟨s(v, hreg.neighbor v t), G.mem_edgeFinset.mpr (hreg.adj_neighbor v t)⟩
 
@@ -433,7 +454,9 @@ variable {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] {d : �
 finite vertex set $V$ with $m$ edges, the regular incidence structure of degree $d$ with vertex
 set $V$ and coordinate set $\{0, \dots, m - 1\}$ in which the coordinates number the edges of
 $G$ by a fixed bijection and the label $t < d$ of a vertex $v$ is the number of the edge
-$\{v, \nu_v(t)\}$, where $\nu_v(t)$ is the $t$-th neighbor of $v$. -/
+$\{v, \nu_v(t)\}$, where $\nu_v(t)$ is the $t$-th neighbor of $v$.
+
+Source: defined here. -/
 noncomputable def ofSimpleGraph : RegularIncidence (Fin G.edgeFinset.card) V d where
   port v t := G.edgeFinset.equivFin (hreg.incidentEdge v t)
   port_injective v t t' h := by

@@ -44,9 +44,9 @@ The degree `d` is a multiple of `4` with `2 √(d - 1) ≤ δ₀ d / 4`; the cod
 * I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*,
   arXiv:2207.11929, Proposition 3.8 and its proof (Lemmas 3.10 and 3.11).
 * M. Sipser and D. A. Spielman, *Expander codes*, IEEE Trans. Inform. Theory 42 (1996),
-  1710–1722.
+  1710–1722 (not read; unverified).
 * A. W. Marcus, D. A. Spielman and N. Srivastava, *Interlacing families I: bipartite Ramanujan
-  graphs of all degrees*, Ann. of Math. 182 (2015), 307–325.
+  graphs of all degrees*, Ann. of Math. 182 (2015), 307–325 (not read; unverified).
 -/
 
 namespace MathlibExt.Combinatorics.GoodLTC
