@@ -7,9 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import PhyslibExt.EarthScience.BlackbodyFlux
+
+/-!
+# Planck radiative feedback parameter
+
+The negative temperature derivative of outgoing longwave radiation at a reference climate, with
+the rest of the atmospheric and surface state held fixed.
+-/
 
 namespace WantedExt.EarthScience
 
@@ -30,10 +35,11 @@ Planetary Sciences 37 (2009), 93–115, Section 2,
 B. J. Soden and I. M. Held, *An assessment of climate feedbacks in coupled ocean–atmosphere
 models*, Journal of Climate 19(14) (2006), 3354–3360, Section 2,
 [doi:10.1175/JCLI3799.1](https://doi.org/10.1175/JCLI3799.1). -/
-public def_wanted planck_radiative_feedback_parameter (n : ℕ)
+@[expose] public noncomputable def planck_radiative_feedback_parameter (n : ℕ)
     (F_SW OLR : ℝ → (Fin n → ℝ) → ℝ) (T_s : ℝ) (x : Fin n → ℝ) (hT_s : 0 < T_s)
     (hN : DifferentiableAt ℝ (fun T => F_SW T x - OLR T x) T_s)
     (hOLR : DifferentiableAt ℝ (fun T => OLR T x) T_s) :
-    {lamP : ℝ // lamP = -deriv (fun T => OLR T x) T_s}
+    {lamP : ℝ // lamP = -deriv (fun T => OLR T x) T_s} :=
+  ⟨-deriv (fun T => OLR T x) T_s, rfl⟩
 
 end WantedExt.EarthScience
