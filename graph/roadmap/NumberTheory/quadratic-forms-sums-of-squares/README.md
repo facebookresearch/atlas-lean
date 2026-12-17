@@ -20,3 +20,5 @@ Representations by quadratic forms: sums of two, three and four squares, binary 
 - [Mass ratio of the standard unimodular Hermitian lattices in consecutive ranks](hermitian-standard-lattice-mass-ratio.md)
 - [Hermitian lattice definitions](hermitian-lattice-definitions/README.md)
 - [Local-global facts about the rationals](local-global-facts-about-the-rationals/README.md)
+- [Finite isometry group of a definite integral Hermitian lattice](definite-hermitian-lattice-finite-isometries.md)
+- [Normalized point count of a connected reductive group over a finite field](normalized-reductive-quotient-count.md)
