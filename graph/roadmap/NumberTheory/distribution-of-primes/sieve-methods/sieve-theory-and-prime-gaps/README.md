@@ -10,3 +10,7 @@ Multiplicative large sieve and Barban–Davenport–Halberstam mean-square bound
 - [Goldston–Pintz–Yıldırım unconditional theorem on small gaps between primes](gpy-unconditional-small-prime-gaps.md)
 - [Maynard–Tao multidimensional Selberg sieve weights](maynard-tao-multidimensional-sieve-weights.md)
 - [Maynard's Proposition 4.1: asymptotics of $S_1$ and $S_2$ for multidimensional sieve weights](maynard-tao-sieve-asymptotics.md)
+- [Singular series of a finite shift set](gpy-singular-series.md)
+- [Squarefree generalized divisor sum bound](gpy-squarefree-divisor-sum-bound.md)
+- [Leading term of the GPY double contour integral](gpy-double-contour-leading-term.md)
+- [Dyadic second moment of the GPY sieve weight](gpy-dyadic-normalization.md)

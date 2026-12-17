@@ -16,15 +16,20 @@ That is, for every $\eta > 0$ there exist infinitely many indices $n \ge 1$ such
 
 ## Proof depends on
 
+
 - [Prime gap](../../prime-gaps-short-intervals/prime-gaps/prime-gap.md)
 - [Goldston–Pintz–Yıldırım one-dimensional Selberg sieve weights](gpy-one-dimensional-sieve-weights.md)
 - [Admissible finite sets of integers](../../prime-patterns/hardy-littlewood-prime-tuples-conjecture/is-admissible-finset.md)
 - [Bombieri–Vinogradov theorem](../../primes-in-progressions/bombieri-vinogradov-theorem/bombieri-vinogradov.md)
 - [GPY detection principle over dyadic ranges](../gpy-maynard-sieve/infinite-lt-prime-shift-count-of-eventua.md)
+- [Dyadic second moment of the GPY sieve weight](gpy-dyadic-normalization.md)
 
 ## Expansion
 
-Break the proof into: (1) evaluating the GPY normalization sum $\sum_{N < n \le 2N} \Lambda_R(n; \mathcal{H}, \ell)^2 \sim \frac{\mathfrak{S}(\mathcal{H})}{(k + 2\ell)!} \binom{2\ell}{\ell} N (\log R)^{k + 2\ell}$ for $R \le N^{1/2 - \varepsilon}$ and any fixed admissible $k$-tuple $\mathcal{H}$ (GPY 2009, Proposition 1); (2) evaluating the prime-weighted sum $\sum_{N < n \le 2N} \theta(n + h_0) \Lambda_R(n; \mathcal{H}, \ell)^2$ for $h_0 \in \mathcal{H}$ (and for $h_0 \notin \mathcal{H}$, $1 \le h_0 \le H$) using the Bombieri–Vinogradov theorem at level $R^2 \le N^{1/2 - \varepsilon}$ (so $R = N^{1/4 - \varepsilon/2}$), obtaining the ratio $\frac{2k}{k + 2\ell + 1} \cdot \frac{2\ell + 1}{\ell + 1} \cdot \frac{\log R}{\log N}$ on shifts inside $\mathcal{H}$ plus an extra positive contribution from shifts $h_0 \in [1, H] \setminus \mathcal{H}$; (3) averaging over all $k$-element subsets $\mathcal{H} \subset [1, H]$ with $H = \eta \log N$ via Gallagher's singular-series average $\sum_{\mathcal{H} \subset [1, H]} \mathfrak{S}(\mathcal{H}) \sim H^k$; and (4) choosing $k \to \infty$ and $\ell \sim \sqrt{k}/2$ so that the combined ratio exceeds $1$ for every fixed $\eta > 0$, forcing at least two primes in $(n, n + \eta\log N]$ for infinitely many $n$.
+1. Use the [dyadic second moment](gpy-dyadic-normalization.md) to normalize the squared GPY weights. Its additive error is uniform over the shift sets in the averaging range, and for a fixed admissible set it gives the relative asymptotic of Proposition 1.
+2. Establish both dyadic prime-weighted estimates of Proposition 2, with $\theta(m)=\log m$ for prime $m$ and $0$ otherwise. Use Bombieri–Vinogradov for the moduli through $R^2\le N^{1/2-\varepsilon}$, taking $R=N^{1/4-\varepsilon/2}$. For shifts inside $\mathcal H$, summing the main terms and normalizing by the second moment times $\log N$ gives the factor $\frac{2k}{k+2\ell+1}\frac{2\ell+1}{\ell+1}\frac{\log R}{\log N}$. For shifts $1\le h_0\le H$ outside $\mathcal H$, evaluate the main term with $\mathfrak S(\mathcal H\cup\{h_0\})$ and the same logarithmic degree as the second moment. These outside shifts give an additional positive contribution after averaging.
+3. With $H=\lfloor\eta\log N\rfloor$, use Gallagher’s singular-series average for both $k$ and $k+1$ shifts. For each fixed size $j$, the sum over ordered distinct $j$-tuples is asymptotic to $H^j$ by (3.7), while the sum over unordered $j$-element sets is asymptotic to $H^j/j!$ by (10.5). In the outside-shift sum, count each $(k+1)$-element set once for each of its $k+1$ choices of distinguished shift $h_0$.
+4. For each fixed $\eta>0$, make the averaged sum in (3.5) positive using (3.8)–(3.10): take $\varepsilon$ sufficiently small, then fix a sufficiently large $k$ with $\ell=\lfloor\sqrt{k}/2\rfloor$ before sending $N$ to infinity. The inside-shift factor together with the averaged outside contribution $H/\log N$ must exceed $1$. Apply prime detection on the dyadic range to obtain at least two primes in $(n,n+H]$ for arbitrarily large $n$, and pass to consecutive primes to obtain the gap bound.
 
 ## Sources
 
