@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 /-!
 # The `ℓ ℓ*` theorem
 
-**Theorem 4.7 of Regev and Stephens-Davidowitz, arXiv:1611.05979v6**
+**Theorem 4.7 of Regev and Stephens-Davidowitz, arXiv:1611.05979v6** (not read; unverified)
 (`exists_ellNorm_mul_ellNorm_innerPolar_le`): for a
 symmetric convex body `K` in an `n`-dimensional real inner product space (`n ≥ 1`) there is a
 linear map `A` of determinant one with
@@ -64,7 +64,7 @@ the weight `exp (-π ‖x‖²)`; the two differ by the factor `√(2π)` (`ellN
 * G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University Press,
   1989 (not read; unverified).
 * O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
-  (2024); arXiv:1611.05979v6, Theorem 4.7.
+  (2024); arXiv:1611.05979v6, Theorem 4.7 (not read; unverified).
 -/
 
 @[expose] public section
@@ -456,7 +456,7 @@ every norm on $E$ is within a factor $\sqrt{n}$ of a Euclidean norm.
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Theorem 4.7 in Section 4.1, which states this bound for symmetric
 convex bodies in $\mathbb{R}^n$ (with the $\ell$-norm and the polar body defined in the paragraph
-before it) and attributes it to earlier work without proving it. -/
+before it) and attributes it to earlier work without proving it (not read; unverified). -/
 theorem exists_ellNorm_mul_ellNorm_innerPolar_le (K : Set E) (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K)
     (hn : 1 ≤ finrank ℝ E) :
