@@ -19,6 +19,7 @@ Extreme-value statistics of strongly correlated random-walk trajectories: descen
 - [Strict ladder renewal measure equals positive-meander occupation](ladder-renewal-meander-identity.md)
 - [Pollaczek–Spitzer transform of positive-meander occupation at one](meander-transform-at-one.md)
 - [Ordinary Laplace transform of cumulative meander occupation](meander-cumulative-laplace-transform.md)
+- [Scaled log-integral limit for a symmetric Lévy-flight increment law](levy-scaled-log-integral-limit.md)
 - [Feller chains from sign-selected increments](feller-chains-from-sign-selected-increments.md) — constructs the two chains by splitting increments according to their arrival positions.
 - [Finite vectors of top gaps via Feller chains](finite-vectors-of-top-gaps-via-feller-chains.md) — gives the joint total-variation limit at any fixed number of ranks from the top.
 - [Feller chain minima and first ladder heights](feller-chain-minima-and-first-ladder-heights.md) — identifies the two independent post-start minima with first ladder-height laws.
