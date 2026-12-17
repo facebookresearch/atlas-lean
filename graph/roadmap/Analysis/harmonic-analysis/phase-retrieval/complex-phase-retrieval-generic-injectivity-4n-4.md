@@ -14,9 +14,20 @@ Let $n \ge 2$ and let $m \ge 4n - 4$. Consider the parameter space $(\mathbb{C}^
 
 ## Proof depends on
 
+
 - [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
 - [Real complement property and the $2n - 1$ injectivity threshold](real-complement-property-characterization.md)
 - [Finite frame](../../hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
+- [Projective incidence variety for complex phase retrieval](phase-retrieval-incidence-variety.md)
+- [A nonzero matrix gives a nonzero column polynomial](nonzero-matrix-incidence-polynomial.md)
+
+## Expansion
+
+- **From phase retrieval to the real incidence locus.** Establish the nonzero Hermitian rank-at-most-two kernel criterion and identify the projectivized noninjective frames with the first projection of the real points of $B_{n,m}$. Project the real points rather than taking the real points of the complex projection. Account separately for nonspanning measurement families, which cannot be injective.
+- **Fiber and incidence dimensions.** Identify the image of the second projection, under $(X,Y)\mapsto X+iY$, with the projective rank-at-most-two matrix locus, and establish its dimension $4n-5$. Use the nonzero column polynomial and the dimension facts for affine hypersurfaces, products, and projectivization to show that each fiber over this locus has dimension $m(2n-1)-1$. Apply the dimension theorem for a projection with constant fiber dimension to obtain $\dim B_{n,m}=2nm-m+4n-6$.
+- **Generic sufficiency.** Use the dimension bound for the image of the first projection to place it in a proper complex algebraic subset when $m\ge 4n-4$. Obtain a nonzero real polynomial vanishing on the noninjective locus. Show that its nonvanishing defines a nonempty real Zariski-open set of injective frames that is Euclidean open and dense and has full Lebesgue measure.
+- **Sharpness for $n=2^k+1$.** Establish the determinantal degree formula and its odd parity in these dimensions. Use complementary projective sections and the conjugate-transpose involution to obtain a Hermitian kernel witness at $m=4n-5$, accounting for multiplicities and nongeneric intersections. Then cover all smaller measurement counts. For the topological comparison, justify why the embedding bound rules out $m\le 4n-6$ here but does not rule out $m=4n-5$.
+- **The eleven-vector exception in dimension four.** Give Vinzant's frame from equation (2) and its injectivity certificate: the elimination and real-root check when $y_{34}\ne 0$, and the exclusion of nonzero solutions on the slice $y_{34}=0$. Apply the Hermitian kernel criterion to conclude injectivity.
 
 ## Sources
 
