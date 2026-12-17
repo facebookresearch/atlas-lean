@@ -30,9 +30,9 @@ $$
 
 ## Expansion
 
-- Prove that two finite free-product decompositions of a finitely presented group into indecomposable groups have the same number of factors and isomorphic factors after a permutation (used without proof in Chiodo, 2011, §5, proof of Lemma 5.4).
-- Prove that every non-trivial finitely generated group is a free product of finitely many indecomposable groups (used without proof in Chiodo, 2011, §5, proof of Lemma 5.4).
-- Prove that there is an algorithm that, on input two finite group presentations, halts if and only if their groups are isomorphic and then outputs an explicit isomorphism on generators (used without proof in Chiodo, 2011, §5, proof of Lemma 5.4).
+- Prove that two finite free-product decompositions of a finitely presented group into indecomposable groups have the same number of factors and isomorphic factors after a permutation (used without proof in Chiodo, 2010, arXiv:1002.2786v3, §5, Theorem 5.2, citing W. Magnus, A. Karrass and D. Solitar, *Combinatorial group theory*, Dover, 2004, p. 245).
+- Prove that every non-trivial finitely generated group is a free product of finitely many indecomposable groups (used without proof in Chiodo, 2010, arXiv:1002.2786v3, §5, proof of Lemma 5.4).
+- Prove that there is an algorithm that, on input two finite group presentations, halts if and only if their groups are isomorphic and then outputs an explicit isomorphism on generators (used without proof in Chiodo, 2010, arXiv:1002.2786v3, §3, Lemma 3.6, p. 8, citing C. F. Miller III, *Decision problems for groups: survey and reflections*, MSRI Publ. 23, Springer, 1992).
 
 ## Sources
 

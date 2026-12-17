@@ -18,8 +18,8 @@ None.
 
 ## Expansion
 
-- Prove that every partial recursive $f:\mathbb{N}^{2}\to\mathbb{N}$ admits a recursive $s:\mathbb{N}\to\mathbb{N}$ with $f(n,m)=\varphi_{s(n)}(m)$ for all $n,m\in\mathbb{N}$ (used without proof in Chiodo, 2011, §3, proof of Lemma 3.4).
-- Prove that for every recursive $s:\mathbb{N}\to\mathbb{N}$ there exists $t\in\mathbb{N}$ with $\varphi_t=\varphi_{s(t)}$ (used without proof in Chiodo, 2011, §3, proof of Lemma 3.4).
+- Prove that every partial recursive $f:\mathbb{N}^{2}\to\mathbb{N}$ admits a recursive $s:\mathbb{N}\to\mathbb{N}$ with $f(n,m)=\varphi_{s(n)}(m)$ for all $n,m\in\mathbb{N}$ (used without proof in Chiodo, 2010, arXiv:1002.2786v3, §3, Theorem 3.1, citing H. Rogers Jr, *Theory of recursive functions and effective computability*, MIT Press, 1987, §1.8, Theorem V).
+- Prove that for every recursive $s:\mathbb{N}\to\mathbb{N}$ there exists $t\in\mathbb{N}$ with $\varphi_t=\varphi_{s(t)}$ (used without proof in Chiodo, 2010, arXiv:1002.2786v3, §3, Theorem 3.2, citing H. Rogers Jr, *Theory of recursive functions and effective computability*, MIT Press, 1987, §11.2, Theorem I).
 
 ## Sources
 
