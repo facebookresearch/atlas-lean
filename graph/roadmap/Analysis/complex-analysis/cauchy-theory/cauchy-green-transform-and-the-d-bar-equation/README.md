@@ -23,3 +23,7 @@
 - [Differentiable At cauchy Green Transform](differentiable-at-cauchy-green-transform.md)
 - [Differentiable On cauchy Green Transform compl tsupport](differentiable-on-cauchy-green-transform.md)
 - [The `∂̄`-equation on a disc](exists-cont-diff-bar-deriv-eq-on-ball.md)
+
+## Evaluation-variable dependence of integral kernels
+
+- [Holomorphy in the evaluation variable of the Bochner–Martinelli kernel](holomorphy-in-the-evaluation-variable-of-the-bochner-martinelli-kernel.md)
