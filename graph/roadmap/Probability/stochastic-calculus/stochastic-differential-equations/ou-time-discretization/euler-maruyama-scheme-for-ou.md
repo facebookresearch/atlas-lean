@@ -8,6 +8,11 @@ $X_0(\omega)=x_0$ and
 $X_{k+1}(\omega)=X_k(\omega)-\theta(X_k(\omega)-\mu)h+\varepsilon_k(\omega)$
 for every $k\in\mathbb N$ and every $\omega\in\Omega$.
 
+The sign, law, and independence assumptions specify the stochastic model. For fixed parameters
+and initial value, the recursion uses the supplied innovations pointwise; it does not multiply
+them by the noise amplitude again. No convergence or invariant-law assertion is made.
+
 ## Sources
 
+- S. Särkkä and A. Solin, *Applied Stochastic Differential Equations*, [§3.4, equation (3.48), p. 39](https://users.aalto.fi/~asolin/sde-book/sde-book.pdf#page=47). This is the scalar specialization to drift $-\theta(x-\mu)$ and constant diffusion, with each scaled noise increment supplied as $\varepsilon_k$.
 - D. J. Higham, [An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations](https://doi.org/10.1137/S0036144500378302), SIAM Review 43 (2001), §2 and §4, equation (4.3), specialised to linear drift and constant noise.
