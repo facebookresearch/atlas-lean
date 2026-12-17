@@ -1,21 +1,9 @@
 # Supported models are the fixed points of the immediate-consequence operator
 
-Let $P$ be a [finite ground normal logic program](normal-logic-program.md) with [immediate-consequence operator](immediate-consequence-operator-of-a-normal-program.md) $T_P$, and let $I$ be an interpretation.
+Let $P$ be a [finite ground normal logic program](normal-logic-program.md) over a set of atoms: a finite set of rules, each with a head atom and finite sets of positive and of negated body atoms. An interpretation $I$ is any set of atoms, and the body of a rule holds in $I$ when all its positive body atoms are in $I$ and none of its negated body atoms is. The [immediate-consequence operator](immediate-consequence-operator-of-a-normal-program.md) maps $I$ to $T_P(I)$, the set of heads of the rules of $P$ whose bodies hold in $I$. $I$ is a model of $P$ when the head of every rule of $P$ whose body holds in $I$ is in $I$; $I$ is [supported](supported-models.md) by $P$ when every atom of $I$ is the head of some rule of $P$ whose body holds in $I$; and a supported model of $P$ is a model of $P$ supported by $P$. Let $I$ be an interpretation.
 
 1. $I$ is [supported](supported-models.md) by $P$ if and only if $I \subseteq T_P(I)$.
 2. $I$ is a supported model of $P$ if and only if $T_P(I) = I$.
-
-**Proof.** Part 1 restates the definitions: $a \in T_P(I)$ says that $a$ is the head of a rule whose body is true in $I$. Part 2 combines part 1 with the fact that the [models are the pre-fixed points](models-are-the-pre-fixed-points-of-t-p.md) of $T_P$.
-
-## Depends on
-
-- [Normal logic program](normal-logic-program.md)
-- [Supported models](supported-models.md)
-- [Immediate-consequence operator of a normal program](immediate-consequence-operator-of-a-normal-program.md)
-
-## Proof depends on
-
-- [Models are the pre-fixed points of the immediate-consequence operator](models-are-the-pre-fixed-points-of-t-p.md)
 
 ## Sources
 

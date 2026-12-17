@@ -33492,6 +33492,7 @@
   "WantedExt/Logic/HMuWanted": {"to": "Logic/temporal-logic", "title": "Temporal specification"},
   "WantedExt/Logic/PropositionalCalculusWanted": {"to": "Logic/propositional-logic", "title": "Recognizing problems for propositional calculi"},
   "WantedExt/Logic/SupercriticalTradeoffsWanted": {"to": "Logic/proof-theory", "title": "Resolution Separations and Supercritical Trade-offs", "folder": "resolution-separations-and-supercritical-tradeoffs"},
+  "WantedExt/Logic/SupportedModelsFixedPointsWanted": {"to": "Logic/propositional-logic", "title": "Logic programs"},
   "WantedExt/Logic/SupportingAndAttainingCommonKnowledgeWanted": {"to": "Logic/modal-logic", "title": "Epistemic logic"},
   "WantedExt/NumberTheory/ArithmeticCancellationFactorWanted": {"to": "NumberTheory/zeta-l-functions/riemann-zeta", "title": "Irrationality of zeta values"},
   "WantedExt/NumberTheory/GPYSieveWeightsWanted": {"to": "NumberTheory/distribution-of-primes/sieve-methods", "title": "Sieve theory and prime gaps"},

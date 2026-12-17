@@ -135440,6 +135440,7 @@
 "MathlibExt.Logic.SupercriticalTradeoffsWanted.refutationDepth": "e505dcf4d72f8017",
 "MathlibExt.Logic.SupercriticalTradeoffsWanted.refutationSize": "1054597811ed941d",
 "MathlibExt.Logic.SupercriticalTradeoffsWanted.treeDepth": "6176b3bf173c89fb",
+"MathlibExt.Logic.SupportedModelsFixedPointsWanted.supportedModels_fixedPoints": "f9d5e71e95169230",
 "MathlibExt.Logic.SupportedModelsWanted.IsSupported": "19907db9e17cc55e",
 "MathlibExt.Logic.SupportedModelsWanted.IsSupportedModel": "08c603b9e3744d44",
 "MathlibExt.Logic.SupportedModelsWanted.supportedModels_selfLoop": "9fb3ed75e95e591a",
