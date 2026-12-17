@@ -14,3 +14,7 @@ Selberg trace formula for compact quotients, orbital integrals and Shalika germs
 - [Potential automorphy theorem for regular algebraic polarized Galois representations](potential-automorphy-theorem.md)
 - [Global Langlands correspondence for GLᵣ over function fields (Drinfeld, L. Lafforgue)](laurent-lafforgue-global-langlands-glr-function-fields.md)
 - [Vincent Lafforgue's automorphic-to-Galois correspondence for reductive groups over function fields](vincent-lafforgue-automorphic-to-galois-function-fields.md)
+- [Special pairs in a Shimura datum](shimura-special-pair.md)
+- [Reflex norm of a special pair](shimura-special-pair-reflex-norm.md)
+- [Density of Hecke orbits at finite Shimura level](shimura-hecke-orbit-density.md)
+- [Siegel moduli functor with full similitude level](siegel-full-level-moduli-functor.md)
