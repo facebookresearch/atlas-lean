@@ -22,18 +22,27 @@ These lower bounds complement the paper's upper bounds: for every $\nu \in \math
 
 ## Depends on
 
+
 - [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [The arithmetical class $\Pi_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [The class Δₙ of the arithmetical hierarchy](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-delta.md)
+- [Lower semicomputable chronological conditional semimeasure](chronological-conditional-semimeasure.md)
+- [Weighted mixture of chronological environments](chronological-environment-mixture.md)
+- [Recursive discounted policy value](recursive-discounted-policy-value.md)
 
 ## Proof depends on
 
-None.
+
+- [A computable environment that rewards deviation from a policy](computable-policy-deviation-environment.md)
 
 ## Expansion
 
-For clause 1, if some AIXI policy $\pi^*_\xi$ were computable, the deterministic environment that gives reward $0$ while the agent follows $\pi^*_\xi$ and reward $1$ forever once it deviates would belong to $\mathcal{M}$; since AIXI learns to predict any environment in $\mathcal{M}$ on its own policy, it would eventually deviate, a contradiction. Clause 2 encodes a $\Pi^0_2$ set $A$, with $n \in A$ iff $\forall i\, \exists k\, \eta(n, i, k)$, into a mixture $\nu$ of environments in which, after observing $1^n 0$, the preferred action $\alpha$ ties with the alternative $\beta$ exactly when $n \in A$ and is strictly worse otherwise, so AINU takes $\alpha$ there exactly when $n \in A$. Clause 3 builds a universal machine whose mixture places enough weight on an environment that forces any $\varepsilon$-optimal policy to decide a $\Sigma^0_1$ set. A good expansion links a page for the on-policy value convergence of AIXI in every environment of $\mathcal{M}$, the learning property clause 1 uses.
+For clause 1, apply the deviation-environment lemma to a hypothetical computable AIXI policy $\pi^*_\xi$, obtaining a deterministic probability environment $\mu\in\mathcal M$. Following $\pi^*_\xi$ gives recursive value zero in $\mu$; deviating at any cycle gives value one in $\mu$ when the discount tail is positive. The learning prerequisite is an on-policy value convergence theorem for the recursive criterion, with its scope over $\mathcal M$ made explicit. The contradiction needs the case of this deterministic $\mu$: along its interaction with $\pi^*_\xi$, the mixture value of following $\pi^*_\xi$ must tend to zero. At the same histories, the deviation policy has mixture value at least $w_\mu$, since $\mu$ gives the observed prefix weight one, the mixture gives it weight at most one, and rewards are nonnegative. These two bounds contradict optimality once the first is below $w_\mu$. The conference proof of Theorem 14 invokes Hutter's on-policy result rather than supplying its proof.
+
+Clause 2 still requires the recursive value calculation for the mixture that encodes a $\Pi^0_2$ set $A$, written $n\in A\iff\forall i\in\mathbb N\,\exists k\in\mathbb N\,\eta(n,i,k)$ for a computable predicate $\eta$. At a computably specified history with observation word $1^n0$ ($n$ ones followed by a zero), prove that $\alpha$ ties with $\beta$ exactly for $n\in A$ and is strictly worse otherwise. The tie rule then makes selection of $\alpha$ decide membership.
+
+Clause 3 still requires the construction of a universal machine whose mixture gives sufficient weight to an environment encoding a $\Sigma^0_1$ set. The recursive action-value comparison must give a uniform positive gap at the encoding histories, in opposite directions for membership and nonmembership, so that every policy with the chosen $\varepsilon$-optimality guarantee decides the set.
 
 ## Sources
 
