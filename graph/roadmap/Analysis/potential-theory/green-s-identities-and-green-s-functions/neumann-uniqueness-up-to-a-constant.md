@@ -28,7 +28,7 @@ where $\nu$ is the outward unit normal. Then $u-v$ is a single real constant on 
 
 ## Expansion
 
-- Prove that a continuous function $h\ge0$ on a nonempty open set $U\subseteq\mathbb R^n$ with $\int_U h\,dx=0$ vanishes at every point of $U$ (used without proof in Hunter, proof of Theorem 2.24, p. 32).
+- Prove that a continuous function $h\ge0$ on a nonempty open set $U\subseteq\mathbb R^n$ with $\int_U h\,dx=0$ vanishes at every point of $U$ (used without proof in Hunter, 2014, proof of Theorem 2.24, p. 32).
 
 ## Related topics
 
