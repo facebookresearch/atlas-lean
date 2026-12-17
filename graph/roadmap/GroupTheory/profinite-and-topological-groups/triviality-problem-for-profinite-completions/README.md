@@ -11,3 +11,7 @@ Undecidability of the existence of finite quotients of finitely presented groups
 - [Profinite completions do not detect solvability of the conjugacy problem](profinitely-isomorphic-pair-unsolvable-conjugacy.md)
 - [Triviality is undecidable for super-perfect groups with compact classifying space and no finite quotients](triviality-undecidable-groups-without-finite-quotients.md)
 - [Whether an inclusion of finitely presented residually finite groups induces an isomorphism of profinite completions is undecidable](profinite-isomorphism-of-inclusions-undecidable.md)
+- [Fiber product of a group surjection with itself](fiber-product-of-a-surjection.md)
+- [The quotient completion detects surjectivity for fiber products](profinite-surjectivity-fiber-product.md)
+- [Counting maps onto a nonabelian finite simple group via commuting normal subgroups](simple-quotient-epimorphism-count.md)
+- [When a finitely generated fiber product and its ambient product have equal epimorphism counts](fiber-product-simple-quotient-count.md)
