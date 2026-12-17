@@ -12,3 +12,7 @@ Statistical minimax theory under local and central differential privacy: Duchi�
 - [Central differential privacy minimax risk for low-dimensional mean estimation](central-dp-score-attack-and-minimax-mean-bounds.md)
 - [Privacy–accuracy–sample-size minimax trade-offs for linear regression and logistic models](private-linear-regression-minimax-tradeoffs.md)
 - [Differentially private Kaplan–Meier and discrete-time survival estimation mechanisms](differentially-private-survival-estimation.md)
+- [Per-patient logistic loss for discrete-time survival](discrete-time-survival-logistic-loss.md)
+- [Patient-level gradient sensitivity of logistic survival loss](survival-loss-gradient-sensitivity.md)
+- [Patient-level sensitivity of the regularized survival minimizer](regularized-survival-minimizer-sensitivity.md)
+- [Differential privacy of output perturbation for logistic survival regression](survival-output-perturbation-privacy.md)

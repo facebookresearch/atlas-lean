@@ -13,21 +13,24 @@ Let $S = (e_1, \dots, e_T)$ be a chronological right-censored event stream of $n
 
 ## Depends on
 
+
 - [Differential privacy](../../../../ComputerScience/cryptography/differential-privacy/differentially-private.md)
 - [Kaplan–Meier survival estimator](../../../nonparametric-survival/kaplan-meier-estimator/km-survival.md)
+- [Per-patient logistic loss for discrete-time survival](discrete-time-survival-logistic-loss.md)
 
 ## Proof depends on
 
+
 - [Differential privacy](../../../../ComputerScience/cryptography/differential-privacy/differentially-private.md)
 - [Kaplan–Meier survival estimator](../../../nonparametric-survival/kaplan-meier-estimator/km-survival.md)
+- [Patient-level gradient sensitivity of logistic survival loss](survival-loss-gradient-sensitivity.md)
+- [Differential privacy of output perturbation for logistic survival regression](survival-output-perturbation-privacy.md)
 
 ## Expansion
 
-Break down into three self-contained components following Bonomi, Jiang, and Ohno-Machado (2020), Chan, Shi, and Song (2011), and Nguyên and Hui (2017):
-
-1. **Binary-tree continual counting error bound (Chan, Shi, and Song 2011, Theorem 3.5):** prove $\varepsilon_2$-DP and the high-probability $O(\varepsilon_2^{-1} \log^{3/2} K \cdot \log(1/\beta))$ uniform prefix-sum error bound for binary-tree Laplace perturbation over $K$ time intervals.
-2. **Privacy composition and isotonic stability of DP-KM (Bonomi, Jiang, and Ohno-Machado 2020, Materials and Methods):** verify $\varepsilon_1$-DP of the sparse-vector / noisy-threshold partitioning phase, $(\varepsilon_1 + \varepsilon_2)$-DP of the composed three-stage release, and $L^\infty$ non-expansiveness of monotonic projection onto $[0, 1]^K$.
-3. **Per-patient sensitivity of discrete-time survival regression (Nguyên and Hui 2017, Section 3):** bound the $\ell_2$ sensitivity of the regularized discrete-time hazard log-likelihood gradient when one patient contributes up to $T$ time-period rows, and establish $(\varepsilon, \delta)$-DP of the perturbed estimator.
+1. **Binary-tree continual counting (Chan, Shi, and Song 2011, Theorem 3.5).** Establish $\varepsilon_2$-differential privacy for the binary-tree Laplace release over $K$ intervals and the claimed uniform prefix-sum error bound $O(\varepsilon_2^{-1}\log^{3/2}K\,\log(1/\beta))$ with probability at least $1-\beta$.
+2. **Kaplan–Meier privacy and isotonic stability (Bonomi, Jiang, and Ohno-Machado 2020, Materials and Methods).** Verify $\varepsilon_1$-differential privacy of the sparse-vector noisy-threshold partitioning, $(\varepsilon_1+\varepsilon_2)$-differential privacy of the composed three-stage release, and $L^\infty$ non-expansiveness of isotonic projection onto the nonincreasing vectors in $[0,1]^K$.
+3. **Patient-level sensitivity and regression privacy (Nguyên and Hui 2017, Sections 3.3 and 4).** The logistic loss, gradient bound for one replacement with up to $T$ period rows per patient, and regularized minimizer bound give pure $\varepsilon$-differential privacy for exact output perturbation. This implies $(\varepsilon,\delta)$-differential privacy for every $0\le\delta<1$ under the same replacement relation. The objective-perturbation branch still requires a privacy argument for the perturbed minimizer, including a justified Jacobian determinant-ratio bound.
 
 ## Sources
 
