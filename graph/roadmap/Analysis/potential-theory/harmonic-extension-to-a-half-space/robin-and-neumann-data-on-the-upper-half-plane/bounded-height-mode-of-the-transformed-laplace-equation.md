@@ -10,9 +10,10 @@ A mode that stays bounded as $y\to\infty$ has $B=0$. The restriction $\xi\ne0$ m
 
 - [Inward Robin data and tangential frequency](inward-robin-data-and-tangential-frequency.md)
 
-## Expansion
+## Proof depends on
 
-Attach the tangential second-derivative rule and the two distinct exponential solutions of the height equation at nonzero frequency in (5.3.15)–(5.3.17), p. 200.
+- [Fourier transform of a second tangential derivative](tangential-fourier-second-derivative.md)
+- [Exponential basis for the height equation at nonzero frequency](height-equation-exponential-basis.md)
 
 ## Sources
 
