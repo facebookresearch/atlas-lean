@@ -6,18 +6,6 @@ $$
 V(g)=g^{[G:H]}.
 $$
 
-## Expansion
-
-Statement prerequisites:
-
-- [Transfer of a homomorphism to an abelian group](transfer-of-a-homomorphism.md)
-- [Center of a group](../../group-basics/group-center.md)
-- [Index of a subgroup](../../group-basics/cosets-index-and-normality/subgroup-index.md)
-
-Proof prerequisites:
-
-- [Computing transfer by coset cycles](coset-cycle-formula-for-transfer.md)
-
 ## Sources
 
 - Keith Conrad, [*Semidirect Products*](https://kconrad.math.uconn.edu/blurbs/grouptheory/semidirect-product.pdf), Appendix A, paragraph after Remark A.3, p. 28.
