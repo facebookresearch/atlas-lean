@@ -24,8 +24,9 @@ bound for linear hypergraphs all of whose edges are FPP-extremal or larger:
 in which every edge `e` satisfies `|e| ≥ (1 - δ) √n`, then `H` admits a proper edge colouring with
 `n` colours in which each colour is assigned to at most two edges.
 
-Since the hypothesis only weakens as `δ` grows, "for all sufficiently small `δ > 0`" is the same as
-"for some `δ > 0`"; we prove the statement with `δ = 1/1000` and `n₀ = 10¹⁴`.
+Since the hypothesis only weakens as `δ` grows, proving it for all sufficiently small `δ > 0` is
+the same as proving it for some `δ > 0`; we prove the statement with `δ = 1/1000` and
+`n₀ = 10¹⁴`.
 
 ## Proof outline
 

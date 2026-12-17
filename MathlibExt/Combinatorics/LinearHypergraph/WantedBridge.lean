@@ -20,7 +20,7 @@ import MathlibExt.Combinatorics.LinearHypergraph.Reduction
 The Erdős–Faber–Lovász theorem (D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus,
 *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618) is stated
 for hypergraphs given as sets of sets of vertices, possibly with empty or one-vertex edges, and
-with linearity phrased as "any two distinct edges meet in a subsingleton". This file derives
+with linearity phrased as: any two distinct edges meet in a subsingleton. This file derives
 that form from the finite form, for linear `Finset` hypergraphs all of whose edges have at
 least two vertices.
 
