@@ -303,7 +303,8 @@ private theorem integral_window_eq_integral_band {B : ℝ} {E : ℝ → ℂ} {g 
     setIntegral_eq_integral_of_ae_compl_eq_zero (ae_compl_Ioc_eq_zero hF le_rfl le_rfl)]
 
 /-- Sample-coefficient identity: for `0 < B`, `0 < T` with `2 * B * T ≤ 1`,
-and a profile `g` integrable on the band `[-B, B]`, the `n`-th Fourier
+and any profile `g : ℝ → ℂ` (no integrability is needed: both sides are `T` times
+the same integral over the band), the `n`-th Fourier
 coefficient of the zero extension of `g` over one period `1 / T` (window
 `[-1 / (2 * T), 1 / (2 * T)]`) is `T` times the representative at the
 sample `-n * T`:
@@ -311,13 +312,11 @@ sample `-n * T`:
 The index sign is the one forced by the `+2πi` inverse convention of
 `PW.rep` and the `fourier (-n)` convention of `fourierCoeffOn`. -/
 theorem fourierCoeff_eq_sample {B T : ℝ} (hB : 0 < B) (hT : 0 < T)
-    (hle : 2 * B * T ≤ 1) {g : ℝ → ℂ}
-    (hg : IntervalIntegrable g volume (-B) B) (n : ℤ) :
+    (hle : 2 * B * T ≤ 1) {g : ℝ → ℂ} (n : ℤ) :
     fourierCoeffOn (show (-(1 / (2 * T)) : ℝ) < 1 / (2 * T) by
       rw [neg_lt_self_iff]
       positivity) (bandExt B g) n
       = (T : ℂ) * rep B g (-(n : ℝ) * T) := by
-  have _ := hg
   have hT' : T ≠ 0 := ne_of_gt hT
   have h2T : (2:ℝ) * T ≠ 0 := mul_ne_zero (by norm_num) hT'
   have hba : 1 / (2 * T) - -(1 / (2 * T)) = 1 / T := by

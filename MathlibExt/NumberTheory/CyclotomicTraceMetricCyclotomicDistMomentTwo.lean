@@ -203,28 +203,37 @@ private theorem diag_box_sum (p N : ℕ) (i : Fin (p - 1)) :
   rw [hT]
   ring
 
-private theorem offdiag_single_box_sum (p N : ℕ) (i j : Fin (p - 1)) (hij : i ≠ j) :
-    ∑ b ∈ cyclotomicBox p N, (b i : ℚ) * (b j : ℚ) = 0 := by
-  let g : Fin (p - 1) → ℤ → ℚ := fun k x => if k = i then (x : ℚ) else if k = j then (x : ℚ) else 1
-  have hprod : ∀ b : Fin (p - 1) → ℤ, ∏ k, g k (b k) = (b i : ℚ) * (b j : ℚ) := by
-    intro b
-    have h := Fintype.prod_eq_mul (f := fun k => g k (b k)) i j hij (by
+/-- For distinct coordinates `i ≠ j` and any `f₁ f₂ : ℤ → ℚ`, the sum of `f₁ (a i) * f₂ (a j)`
+over the box `B(p, N)` factors as the product over all coordinates `k` of the sum over
+`x ∈ [-N, N]` of `f₁ x` if `k = i`, `f₂ x` if `k = j`, and `1` otherwise. -/
+private theorem box_sum_mul_two (p N : ℕ) (i j : Fin (p - 1)) (hij : i ≠ j) (f₁ f₂ : ℤ → ℚ) :
+    ∑ a ∈ cyclotomicBox p N, f₁ (a i) * f₂ (a j)
+      = ∏ k, ∑ x ∈ Finset.Icc (-(N : ℤ)) N,
+          (if k = i then f₁ x else if k = j then f₂ x else 1) := by
+  let g : Fin (p - 1) → ℤ → ℚ := fun k x => if k = i then f₁ x else if k = j then f₂ x else 1
+  have hprod : ∀ a : Fin (p - 1) → ℤ, ∏ k, g k (a k) = f₁ (a i) * f₂ (a j) := by
+    intro a
+    have h := Fintype.prod_eq_mul (f := fun k => g k (a k)) i j hij (by
       intro k hk
       simp only [g, hk.1, hk.2, ite_false])
-    have hi : g i (b i) = (b i : ℚ) := by simp [g]
-    have hj : g j (b j) = (b j : ℚ) := by simp [g, hij.symm]
+    have hi : g i (a i) = f₁ (a i) := by simp [g]
+    have hj : g j (a j) = f₂ (a j) := by simp [g, hij.symm]
     rw [hi, hj] at h
     exact h
-  have hsum : ∑ b ∈ cyclotomicBox p N, (b i : ℚ) * (b j : ℚ)
-      = ∑ b ∈ cyclotomicBox p N, ∏ k, g k (b k) := by
+  have hsum : ∑ a ∈ cyclotomicBox p N, f₁ (a i) * f₂ (a j)
+      = ∑ a ∈ cyclotomicBox p N, ∏ k, g k (a k) := by
     apply Finset.sum_congr rfl
-    intro b _
+    intro a _
     rw [hprod]
   rw [hsum]
   unfold cyclotomicBox
   rw [Finset.sum_prod_piFinset]
+
+private theorem offdiag_single_box_sum (p N : ℕ) (i j : Fin (p - 1)) (hij : i ≠ j) :
+    ∑ b ∈ cyclotomicBox p N, (b i : ℚ) * (b j : ℚ) = 0 := by
+  rw [box_sum_mul_two p N i j hij Int.cast Int.cast]
   apply Finset.prod_eq_zero (Finset.mem_univ i)
-  simpa [g] using sum_single_zero N
+  simpa using sum_single_zero N
 
 private theorem offdiag_box_sum (p N : ℕ) (i j : Fin (p - 1)) (hij : i ≠ j) :
     ∑ a ∈ cyclotomicBox p N, ∑ b ∈ cyclotomicBox p N,
@@ -235,26 +244,8 @@ private theorem offdiag_box_sum (p N : ℕ) (i j : Fin (p - 1)) (hij : i ≠ j) 
     fun b k x => if k = i then (((x - b i : ℤ)) : ℚ) else if k = j then (((x - b j : ℤ)) : ℚ) else 1
   have hinner : ∀ b : Fin (p - 1) → ℤ,
       ∑ a ∈ cyclotomicBox p N, (((a i - b i : ℤ)) : ℚ) * (((a j - b j : ℤ)) : ℚ)
-        = ∏ k, ∑ x ∈ s, g b k x := by
-    intro b
-    have hprod : ∀ a : Fin (p - 1) → ℤ, ∏ k, g b k (a k)
-        = (((a i - b i : ℤ)) : ℚ) * (((a j - b j : ℤ)) : ℚ) := by
-      intro a
-      have h := Fintype.prod_eq_mul (f := fun k => g b k (a k)) i j hij (by
-        intro k hk
-        simp only [g, hk.1, hk.2, ite_false])
-      have hi : g b i (a i) = (((a i - b i : ℤ)) : ℚ) := by simp [g]
-      have hj : g b j (a j) = (((a j - b j : ℤ)) : ℚ) := by simp [g, hij.symm]
-      rw [hi, hj] at h
-      exact h
-    have hsum : ∑ a ∈ cyclotomicBox p N, (((a i - b i : ℤ)) : ℚ) * (((a j - b j : ℤ)) : ℚ)
-        = ∑ a ∈ cyclotomicBox p N, ∏ k, g b k (a k) := by
-      apply Finset.sum_congr rfl
-      intro a _
-      rw [hprod]
-    rw [hsum]
-    unfold cyclotomicBox s
-    rw [Finset.sum_prod_piFinset]
+        = ∏ k, ∑ x ∈ s, g b k x := fun b =>
+    box_sum_mul_two p N i j hij (fun x => ((x - b i : ℤ) : ℚ)) (fun x => ((x - b j : ℤ) : ℚ))
   have hsplit : ∀ b : Fin (p - 1) → ℤ,
       (∏ k, ∑ x ∈ s, g b k x)
         = (∑ x ∈ s, g b i x) * (∑ x ∈ s, g b j x) *

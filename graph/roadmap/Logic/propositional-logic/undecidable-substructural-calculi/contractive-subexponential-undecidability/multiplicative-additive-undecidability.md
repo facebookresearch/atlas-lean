@@ -6,7 +6,7 @@ The page assumes that sequents of $\mathrm{SMALC}_\Sigma$ are coded by natural n
 
 ## Remarks
 
-The source states: "Corollary 13. If $\mathcal{C} \ne \varnothing$, then the derivability problem in $\mathrm{SMALC}_\Sigma$ is undecidable." (p. 24), and: "If we also take the unit constant, $\mathbf{1}$, we get the calculus $\mathrm{SLC}^{\mathbf{1}}_\Sigma$." and "All these calculi are conservative fragments of $\mathrm{SMALC}_\Sigma$." (p. 5). The page adds the coding of sequents; the source does not fix one.
+Corollary 13 of the source (p. 24): as soon as $\mathcal{C} \ne \varnothing$, derivability in $\mathrm{SMALC}_\Sigma$ is undecidable. On p. 5 the source obtains $\mathrm{SLC}^{\mathbf{1}}_\Sigma$ by also admitting the unit constant $\mathbf{1}$, and notes that all these calculi are conservative fragments of $\mathrm{SMALC}_\Sigma$. The page adds the coding of sequents; the source does not fix one.
 
 ## Depends on
 

@@ -48,6 +48,7 @@ approximating the largest multiplicity of a data stream needs linear memory.
 - [Newman's theorem](newman-private-coins.md)
 - [Set intersection function](disj-fn.md)
 - [Randomized communication complexity of disjointness](rand-complexity-disj-fn-ge.md)
+- [Public simulation of independent private coins](exists-public-simulation-private.md)
 
 ## Related topics
 

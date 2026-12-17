@@ -178,7 +178,7 @@ theorem halfBit_half_eq_zero {N : ℕ} (hN : Even N) (r : ℕ) :
 /-! ### Inverting RSA with an oracle for the half predicate -/
 
 -- In `ZMod N`, the residue of `2 ^ k x` is `x * 2 ^ k mod N`.
-theorem val_two_pow_mul {N : ℕ} [NeZero N] (k : ℕ) (x : ZMod N) :
+theorem val_two_pow_mul {N : ℕ} (k : ℕ) (x : ZMod N) :
     ((2 : ZMod N) ^ k * x).val = x.val * 2 ^ k % N := by
   have h : (2 : ZMod N) ^ k = ((2 ^ k : ℕ) : ZMod N) := by push_cast; rfl
   rw [h, ZMod.val_mul, ZMod.val_natCast, Nat.mod_mul_mod, mul_comm]

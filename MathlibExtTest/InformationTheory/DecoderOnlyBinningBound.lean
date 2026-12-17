@@ -12,6 +12,6 @@ import MathlibExt.InformationTheory.DecoderOnlyBinningBound
 open InformationTheory
 
 -- An alphabet with deterministic side information has rows with zero atoms.
-example := decoder_only_binning_bound (X := Bool) (Y := Bool) (fun _ => 1/2)
+example := decoder_only_binning_bound (X := Bool) (Y := Bool) (τ := 1) (fun _ => 1/2)
   (fun y x => if y = x then 1 else 0) (by norm_num) (by norm_num) (by intros; split <;> norm_num)
-  (by simp) 0 (by norm_num : (0:ℝ) < 1)
+  (by simp) 0

@@ -47,17 +47,20 @@ private lemma table_single {m r : ℕ} (s : Terms m r) (a : B) (x : Fin m → B)
   change (∑ t : Terms m r, if t.val ⊆ ones x then Pi.single s a t else 0) = _
   rw [sum_eq_single s] <;> aesop (add simp Pi.single_apply)
 
+/-- For exponents `e` nonzero on `s`, `∏ i ∈ s, x i ^ e i` is `1` if `s ⊆ ones x`, else `0`. -/
+private lemma prod_pow_ones {m : ℕ} (x : Fin m → B) (s : Finset (Fin m)) (e : Fin m → ℕ)
+    (he : ∀ i ∈ s, e i ≠ 0) : ∏ i ∈ s, x i ^ e i = if s ⊆ ones x then 1 else 0 := by
+  calc ∏ i ∈ s, x i ^ e i = ∏ i ∈ s, if i ∈ ones x then (1 : B) else 0 := by
+        refine prod_congr rfl fun i hi => ?_
+        rw [← congrFun (pt_ones x) i, pt]
+        split_ifs <;> simp [he i hi]
+    _ = if s ⊆ ones x then 1 else 0 := by simp [prod_boole, subset_iff]
+
 private lemma eval_powTerm {m : ℕ} (x : Fin m → B) (d : Fin m →₀ ℕ) (a : B) :
     eval x (monomial d a) = if d.support ⊆ ones x then a else 0 := by
-  rw [eval_monomial, Finsupp.prod]
-  split_ifs with h
-  · have h1 (i) (hi : i ∈ d.support) : x i = 1 :=
-      (by decide : ∀ a : B, a ≠ 0 → a = 1) _ (mem_filter.mp (h hi)).2
-    rw [Finset.prod_eq_one (f := fun i => x i ^ d i) (fun i hi => by rw [h1 i hi, one_pow]),
-      mul_one]
-  · obtain ⟨i, hi, h0⟩ := not_subset.mp h
-    have h0' : x i = 0 := by simpa [ones] using h0
-    rw [prod_eq_zero hi (by rw [h0', zero_pow (Finsupp.mem_support_iff.mp hi)]), mul_zero]
+  rw [eval_monomial, Finsupp.prod,
+    prod_pow_ones x d.support d fun i hi => Finsupp.mem_support_iff.mp hi]
+  split_ifs <;> simp
 
 private lemma code_le_table {m r : ℕ} : code B (Fin m) r ≤ LinearMap.range (table m r) := by
   intro w hw
@@ -94,13 +97,8 @@ private lemma poly_spec {m r : ℕ} (c : Terms m r → B) :
       by_cases hi : i ∈ s.val <;> simp [degreeOf_X, hi])
   · intro x; rw [poly, map_sum]; apply sum_congr rfl
     intro s _
-    simp only [map_mul, eval_C, map_prod, eval_X]
-    split_ifs with h
-    · have h1 (i) (hi : i ∈ s.val) : x i = 1 :=
-        (by decide : ∀ a : B, a ≠ 0 → a = 1) _ (mem_filter.mp (h hi)).2
-      simp [prod_eq_one h1]
-    · obtain ⟨i, hi, hni⟩ := not_subset.mp h
-      rw [prod_eq_zero hi (by simpa [ones] using hni), mul_zero]
+    simpa [mul_ite] using
+      congrArg (c s * ·) (prod_pow_ones x s.val (fun _ => 1) fun _ _ => one_ne_zero)
 
 private lemma code_eq_table (m r : ℕ) : code B (Fin m) r = LinearMap.range (table m r) := by
   apply le_antisymm code_le_table

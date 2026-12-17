@@ -941,7 +941,7 @@ private lemma restrict_sum {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal) [Fact (1 �
 
 /-- A restriction splits over a subset and its complement. -/
 private lemma restrict_split_subset {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal)
-    [Fact (1 ≤ q)] (W' W : Finset ℕ) (h : W' ⊆ W) (y : ∀ _ : ℕ, 𝕜) :
+    (W' W : Finset ℕ) (h : W' ⊆ W) (y : ∀ _ : ℕ, 𝕜) :
     (∑ i ∈ W, lp.single (E := fun _ : ℕ => 𝕜) q i (y i))
       = (∑ i ∈ W', lp.single (E := fun _ : ℕ => 𝕜) q i (y i))
         + (∑ i ∈ W \ W', lp.single (E := fun _ : ℕ => 𝕜) q i (y i)) := by
@@ -964,7 +964,7 @@ private lemma restrict_split_subset {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal)
 
 /-- A restriction splits over the intersection with a set and the remainder. -/
 private lemma restrict_inter_sdiff {𝕜 : Type*} [RCLike 𝕜] (q : ENNReal)
-    [Fact (1 ≤ q)] (E B : Finset ℕ) (y : ∀ _ : ℕ, 𝕜) :
+    (E B : Finset ℕ) (y : ∀ _ : ℕ, 𝕜) :
     (∑ i ∈ E, lp.single (E := fun _ : ℕ => 𝕜) q i (y i))
       = (∑ i ∈ E ∩ B, lp.single (E := fun _ : ℕ => 𝕜) q i (y i))
         + (∑ i ∈ E \ B, lp.single (E := fun _ : ℕ => 𝕜) q i (y i)) := by

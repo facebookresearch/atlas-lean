@@ -200,7 +200,6 @@ theorem iIndepFun_symmRV {Y : ℕ → Ω → ℝ} (hY : ∀ n, Measurable (Y n))
 and `E[S⁴] < ∞`, then `P(|S| > 1/2) ≥ (v - 1/4)² / E[S⁴]`. -/
 private theorem paley_zygmund_measure_abs_gt_half {S : Ω → ℝ}
     (hSmeas : Measurable S)
-    (_hS2 : Integrable (fun ω => (S ω) ^ 2) μ)
     (hS4 : Integrable (fun ω => (S ω) ^ 4) μ)
     {v : ℝ} (hv : 1 / 4 < v) (hvS : v ≤ ∫ ω, (S ω) ^ 2 ∂μ) :
     (v - 1 / 4) ^ 2 ≤ (∫ ω, (S ω) ^ 4 ∂μ) * (μ {ω | (1:ℝ) / 2 < |S ω|}).toReal := by
@@ -823,7 +822,7 @@ theorem summable_variance_of_bounded_ae_tendsto {Y : ℕ → Ω → ℝ}
       (2 * A) ^ 2 * (∫ p, (∑ k ∈ Finset.Ico N n, symmRV Y k p) ^ 2 ∂(μ.prod μ))
     exact hMom.1
   -- Paley–Zygmund: `(v - 1/4) ^ 2 ≤ E[Sblk ^ 4] * P(|Sblk| > 1/2)`.
-  have hPZ := paley_zygmund_measure_abs_gt_half (μ := μ.prod μ) (S := Sblk) hSmeas hSInt2 hSInt4
+  have hPZ := paley_zygmund_measure_abs_gt_half (μ := μ.prod μ) (S := Sblk) hSmeas hSInt4
     (v := ∫ p, (Sblk p) ^ 2 ∂(μ.prod μ)) (by linarith) le_rfl
   -- Hence `(ν {1/2 < |Sblk|}).toReal ≥ c`.
   have hPc : ENNReal.ofReal c ≤ (μ.prod μ) {p | (1:ℝ)/2 < |Sblk p|} := by
