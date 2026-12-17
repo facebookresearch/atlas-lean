@@ -4,6 +4,7 @@
 
 - [Existence for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-existence.md)
 - [Two inverse spectral sums locate a point mass on a Dirichlet string](recovering-a-string-point-mass-from-two-spectral-sums.md)
+- [Optimal nonnegative potentials for interval Dirichlet levels](optimal-nonnegative-potentials-for-interval-dirichlet-levels.md)
 - [Uniqueness for the Sturm–Liouville Dirichlet problem on the closed unit interval](sturm-liouville-uniqueness.md)
 - [Existence for the one-dimensional Dirichlet problem](dirichlet-1d-exists.md)
 - [Uniqueness for the one-dimensional Dirichlet problem](dirichlet-1d-unique.md)
