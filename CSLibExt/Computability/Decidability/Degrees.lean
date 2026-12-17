@@ -353,89 +353,37 @@ theorem decodeOracleCodeFuel_sound : ∀ (fuel : ℕ) (tag payload : ℕ)
   | zero => intro tag payload c h; simp [decodeOracleCodeFuel] at h
   | succ fuel ih =>
     intro tag payload c h
-    have htag : tag = 0 ∨ tag = 1 ∨ tag = 2 ∨ tag = 3 ∨ tag = 4 ∨ tag = 5 ∨
-        tag = 6 ∨ tag = 7 ∨ tag = 8 ∨ 8 < tag := by omega
-    rcases htag with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | hgt
-    · by_cases hp : payload = 0
-      · simp [decodeOracleCodeFuel, hp] at h
-        obtain rfl := h.symm
-        simp [encodeOracleCode, hp]
-      · simp [decodeOracleCodeFuel, hp] at h
-    · by_cases hp : payload = 0
-      · simp [decodeOracleCodeFuel, hp] at h
-        obtain rfl := h.symm
-        simp [encodeOracleCode, hp]
-      · simp [decodeOracleCodeFuel, hp] at h
-    · by_cases hp : payload = 0
-      · simp [decodeOracleCodeFuel, hp] at h
-        obtain rfl := h.symm
-        simp [encodeOracleCode, hp]
-      · simp [decodeOracleCodeFuel, hp] at h
-    · by_cases hp : payload = 0
-      · simp [decodeOracleCodeFuel, hp] at h
-        obtain rfl := h.symm
-        simp [encodeOracleCode, hp]
-      · simp [decodeOracleCodeFuel, hp] at h
-    · simp only [decodeOracleCodeFuel] at h
-      rw [ite_true] at h
-      cases h1 : decodeOracleCodeFuel fuel payload.unpair.1.unpair.1
-          payload.unpair.1.unpair.2 with
-      | none => rw [h1] at h; simp at h
-      | some a =>
-        cases h2 : decodeOracleCodeFuel fuel payload.unpair.2.unpair.1
-            payload.unpair.2.unpair.2 with
-        | none => rw [h1, h2] at h; simp at h
-        | some b =>
-          rw [h1, h2] at h
-          obtain rfl := Option.some_inj.1 h
-          have ha := ih _ _ _ h1
-          have hb := ih _ _ _ h2
-          have e1 : encodeOracleCode a = payload.unpair.1 := by
-            rw [ha]; exact Nat.pair_unpair _
-          have e2 : encodeOracleCode b = payload.unpair.2 := by
-            rw [hb]; exact Nat.pair_unpair _
-          show encodeOracleCode (OracleCode.pair a b) = Nat.pair 4 payload
-          simp [encodeOracleCode, e1, e2, Nat.pair_unpair]
-    · simp only [decodeOracleCodeFuel] at h
-      rw [ite_true] at h
-      cases h1 : decodeOracleCodeFuel fuel payload.unpair.1.unpair.1
-          payload.unpair.1.unpair.2 with
-      | none => rw [h1] at h; simp at h
-      | some a =>
-        cases h2 : decodeOracleCodeFuel fuel payload.unpair.2.unpair.1
-            payload.unpair.2.unpair.2 with
-        | none => rw [h1, h2] at h; simp at h
-        | some b =>
-          rw [h1, h2] at h
-          obtain rfl := Option.some_inj.1 h
-          have ha := ih _ _ _ h1
-          have hb := ih _ _ _ h2
-          have e1 : encodeOracleCode a = payload.unpair.1 := by
-            rw [ha]; exact Nat.pair_unpair _
-          have e2 : encodeOracleCode b = payload.unpair.2 := by
-            rw [hb]; exact Nat.pair_unpair _
-          show encodeOracleCode (OracleCode.comp a b) = Nat.pair 5 payload
-          simp [encodeOracleCode, e1, e2, Nat.pair_unpair]
-    · simp only [decodeOracleCodeFuel] at h
-      rw [ite_true] at h
-      cases h1 : decodeOracleCodeFuel fuel payload.unpair.1.unpair.1
-          payload.unpair.1.unpair.2 with
-      | none => rw [h1] at h; simp at h
-      | some a =>
-        cases h2 : decodeOracleCodeFuel fuel payload.unpair.2.unpair.1
-            payload.unpair.2.unpair.2 with
-        | none => rw [h1, h2] at h; simp at h
-        | some b =>
-          rw [h1, h2] at h
-          obtain rfl := Option.some_inj.1 h
-          have ha := ih _ _ _ h1
-          have hb := ih _ _ _ h2
-          have e1 : encodeOracleCode a = payload.unpair.1 := by
-            rw [ha]; exact Nat.pair_unpair _
-          have e2 : encodeOracleCode b = payload.unpair.2 := by
-            rw [hb]; exact Nat.pair_unpair _
-          show encodeOracleCode (OracleCode.prec a b) = Nat.pair 6 payload
-          simp [encodeOracleCode, e1, e2, Nat.pair_unpair]
+    obtain ht | ht | rfl | hgt : (tag ≤ 3 ∨ tag = 8) ∨ (4 ≤ tag ∧ tag ≤ 6) ∨ tag = 7 ∨ 8 < tag := by
+      omega
+    · obtain rfl | rfl | rfl | rfl | rfl : tag = 0 ∨ tag = 1 ∨ tag = 2 ∨ tag = 3 ∨ tag = 8 := by
+        omega
+      all_goals
+        by_cases hp : payload = 0
+        · simp [decodeOracleCodeFuel, hp] at h
+          obtain rfl := h.symm
+          simp [encodeOracleCode, hp]
+        · simp [decodeOracleCodeFuel, hp] at h
+    · obtain rfl | rfl | rfl : tag = 4 ∨ tag = 5 ∨ tag = 6 := by omega
+      all_goals
+        simp only [decodeOracleCodeFuel] at h
+        rw [ite_true] at h
+        cases h1 : decodeOracleCodeFuel fuel payload.unpair.1.unpair.1
+            payload.unpair.1.unpair.2 with
+        | none => rw [h1] at h; simp at h
+        | some a =>
+          cases h2 : decodeOracleCodeFuel fuel payload.unpair.2.unpair.1
+              payload.unpair.2.unpair.2 with
+          | none => rw [h1, h2] at h; simp at h
+          | some b =>
+            rw [h1, h2] at h
+            obtain rfl := Option.some_inj.1 h
+            have ha := ih _ _ _ h1
+            have hb := ih _ _ _ h2
+            have e1 : encodeOracleCode a = payload.unpair.1 := by
+              rw [ha]; exact Nat.pair_unpair _
+            have e2 : encodeOracleCode b = payload.unpair.2 := by
+              rw [hb]; exact Nat.pair_unpair _
+            simp [encodeOracleCode, e1, e2, Nat.pair_unpair]
     · simp only [decodeOracleCodeFuel] at h
       rw [ite_true] at h
       cases hdec : decodeOracleCodeFuel fuel payload.unpair.1 payload.unpair.2 with
@@ -448,11 +396,6 @@ theorem decodeOracleCodeFuel_sound : ∀ (fuel : ℕ) (tag payload : ℕ)
           rw [ha]; exact Nat.pair_unpair _
         show encodeOracleCode (OracleCode.rfind a) = Nat.pair 7 payload
         simp [encodeOracleCode, e]
-    · by_cases hp : payload = 0
-      · simp [decodeOracleCodeFuel, hp] at h
-        obtain rfl := h.symm
-        simp [encodeOracleCode, hp]
-      · simp [decodeOracleCodeFuel, hp] at h
     · simp only [decodeOracleCodeFuel] at h
       have h0 : ¬(tag = 0 ∧ payload = 0) := by omega
       have h1 : ¬(tag = 1 ∧ payload = 0) := by omega
