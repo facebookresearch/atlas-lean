@@ -1,4 +1,4 @@
-# Geomagnetic fields, core flux and the solar wind
+# Geomagnetic fields and core flux
 
 Theorems on representing and inverting planetary magnetic fields, from the poloidal–toroidal decomposition to non-uniqueness of intensity-only data and frozen-flux constraints at the core surface.
 
