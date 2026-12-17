@@ -19,6 +19,7 @@ Hyperbolicity at real directions and logarithmic boundary fibres, followed by lo
 - [Complex binomial power series on the unit disk](complex-binomial-power-series-on-the-unit-disk.md)
 - [Higher-order analytic remainders are dominated by a homogeneous leading term](higher-order-analytic-remainder-vs-homogeneous-leading-term.md)
 - [Straightening expansion of an inverse power on a cone](inverse-power-straightening-expansion-on-a-cone.md)
-- [Radial remainder estimate on a projective graph](radial-error-on-a-projective-graph.md)
+- [Polar factorization of a homogeneous projective graph](polar-factorization-of-a-homogeneous-projective-graph.md)
+- [Uniform radial decay on a homogeneous projective graph](uniform-radial-decay-on-a-homogeneous-projective-graph.md)
 - [Scaling degree of a conical Fourier term](degree-of-a-conical-fourier-term.md)
 - [Local coefficient integrals given a contour deformation](local-coefficient-integrals-given-a-deformation.md)
