@@ -191,13 +191,11 @@ Source: Jack Edmonds and Ellis L. Johnson, "Matching, Euler Tours and the Chines
 Mathematical Programming (1973). -/
 public theorem tJoin_mem_dominant {V E : Type*} [Fintype V] [DecidableEq V]
     [Fintype E] [DecidableEq E] (M : EdgeIndexedMultigraph V E)
-    (T : Finset V) (hT : Even T.card) (J : Multiset E) (hJ : IsTJoin M T J) :
+    (T : Finset V) (J : Multiset E) (hJ : IsTJoin M T J) :
     (∀ S, IsTOdd T S → Odd (J.filter fun e =>
       M.ends e ∈ cutEdges M.underlying S).card) ∧
     multiplicityVector J ∈ dominant M T
     := by
-  -- The parity argument below uses only `IsTJoin` and `IsTOdd`.
-  have _ := hT
   have hJ' : oddDegreeVertices (multisetGraph M J) = T := hJ
   have hmem : ∀ v : V, v ∈ T ↔ Odd ((multisetGraph M J).degree v) := by
     intro v
