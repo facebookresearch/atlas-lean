@@ -11,6 +11,7 @@ module
 public import Domains.Biology.PopulationGenetics.Coalescent.SiteFrequencySpectrum
 public import Domains.Biology.PopulationGenetics.MultispeciesCoalescent
 import Domains.Biology.PopulationGenetics.Coalescent.SFSFuCovariance
+import Domains.Biology.PopulationGenetics.Coalescent.Topology
 
 /-!
 # Closest reference haplotypes at a site
@@ -308,12 +309,6 @@ theorem firstJoinProb_singletons (n u : ℕ) :
     firstJoinProb n (List.replicate n 1) u = mass n u := by
   rw [firstJoinProb_eq_stat n _ (List.length_replicate ..)]
   exact partnerStat_singletons n u
-
-private def splitHistory (k : ℕ) :
-    RankedHistory (k + 2) ≃ LineagePair (k + 2) × RankedHistory (k + 1) :=
-  (Fin.consEquiv (fun i : Fin (k + 1) => LineagePair (k + 2 - i))).symm.trans
-    (Equiv.prodCongr (Equiv.refl _) (Equiv.piCongrRight fun i =>
-      Equiv.cast (by simp)))
 
 private def pairPositions {k : ℕ} (q : LineagePair k) : ℕ × ℕ :=
   ((q.val.map Fin.valEmbedding).min.getD 0, (q.val.map Fin.valEmbedding).max.getD 0)

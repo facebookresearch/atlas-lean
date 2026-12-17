@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.MeasureTheory.Constructions.Pi
@@ -73,6 +74,17 @@ abbrev LineagePair (k : ℕ) : Type := {s : Finset (Fin k) // s.card = 2}
 step `i < n - 1` there are `n - i` lineages and the step records the pair that merges (the
 merged lineage takes the smaller label; the others keep their relative order). -/
 abbrev RankedHistory (n : ℕ) : Type := (i : Fin (n - 1)) → LineagePair (n - i)
+
+/-- Split a ranked history on `k+2` lineages into its first unordered merger and the remaining
+ranked history on `k+1` lineages. The inverse puts the pair back before the remaining choices.
+Size: `k` is any natural number, including zero (one pair, no remaining mergers).
+Sources: A. W. F. Edwards, *Estimation of the branch points of a branching diffusion process*
+(1970), random joining; the equivalence separates the first choice in that construction. -/
+def splitHistory (k : ℕ) :
+    RankedHistory (k + 2) ≃ LineagePair (k + 2) × RankedHistory (k + 1) :=
+  (Fin.consEquiv (fun i : Fin (k + 1) => LineagePair (k + 2 - i))).symm.trans
+    (Equiv.prodCongr (Equiv.refl _) (Equiv.piCongrRight fun i =>
+      Equiv.cast (by simp)))
 
 /-- The number of pairs of `k` lineages is `k.choose 2`. -/
 theorem card_lineagePair (k : ℕ) : Fintype.card (LineagePair k) = k.choose 2 := by
