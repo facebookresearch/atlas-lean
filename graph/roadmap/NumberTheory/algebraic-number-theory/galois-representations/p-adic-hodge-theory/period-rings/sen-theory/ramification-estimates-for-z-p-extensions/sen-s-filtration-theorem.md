@@ -13,19 +13,20 @@ for all $n$. For $G \cong \mathbb{Z}_p$ the estimate on the breaks behind it is 
 
 ## Proof depends on
 
+
 - [Upper ramification groups of a totally ramified extension with a Lie filtration](ramification-and-a-lie-filtration.md), for (1.63)
 - [p-th powers of the upper ramification groups of a finite abelian p-extension](p-th-powers-of-upper-ramification-groups.md), for (1.67), $(G^{ne+c_0})^p G(2n+1) = G^{(n+1)e+c_0} G(2n+1)$, from (1.59) applied to $G(n)/G(2n+1)$
 - [Largest upper ramification break of a finite abelian p-extension](largest-upper-break-of-a-finite-abelian-p-extension.md) and [Lower bound for the lower ramification break of a small abelian p-extension](lower-bound-for-small-abelian-p-extensions.md), in the proof of Proposition 1.91
 - the $p$-adic Lie theory and the steps listed under Expansion
+- [A Lie filtration is eventually given by the exponential of a lattice in the Lie algebra](../../../../../../../GroupTheory/profinite-and-topological-groups/totally-disconnected-locally-compact-groups/p-adic-lie-groups/lie-filtration-eventually-given-by-the-exponential-of-a-lattice.md)
+- [Finite quotients in exponential coordinates](deep-lie-filtration-quotients.md)
+- [Eventual upper-break spacing under a lower-break bound](eventual-upper-break-spacing.md)
+- [Triviality of Sen's saturated ramification quotient](sen-ramification-quotient-trivial.md)
+- [A shifted Lie subgroup lies in the upper ramification group](sen-closed-ramification-inclusion.md)
 
 ## Expansion
 
-A good expansion states and links:
-
-1. the Lie-theoretic normalization of the proofs of Proposition 1.91 and Theorem 1.92: after replacing $G$ by some $G(n_0)$, $G = \exp \mathcal{L}$ for an order $\mathcal{L}$ of $\operatorname{Lie}(G)$ with $[\mathcal{L}, \mathcal{L}] \subseteq p^3\mathcal{L}$ and $G(n) = \exp p^n\mathcal{L}$, so that $(G : G(n)) = p^{nd}$ and $G(n)/G(n+r) \cong \mathcal{L}/p^r\mathcal{L} \cong (\mathbb{Z}/p^r\mathbb{Z})^d$ for $r \le n+1$ (1.65);
-2. Proposition 1.91 in dimension $d$: there are $n_1$ and $c$ with $v_{n+1} = v_n + e$ and $v_n = ne + c$ for $n \ge n_1$, with the bound $u_n/e_n \le 1/(p-1)$ its proof uses;
-3. Lemma 1.94: with $M_n = p^{-n}\log(G^{ne+c_0}G(2n)/G(2n)) \subseteq \mathcal{L}/p^n\mathcal{L}$, $M = \varprojlim M_n$, $I = \mathbb{Q}_pM \cap \mathcal{L}$ (an ideal, as the $G^v$ are normal) and $N = \exp I$, the quotient $G/N$ is trivial;
-4. the conclusion: $p^{n_0}\mathcal{L} \subseteq M$, hence $G(n + n_0) \subseteq G^{ne+c_0}$, using that $G^{ne+c_0}$ is closed.
+Justify the uniform estimate $u_n/e_n\le 1/(p-1)$ used in the proof of Proposition 1.91 (§1.4.1, p. 35) to obtain unconditional eventual upper-break spacing. For each integer $n\ge 1$, let $K_n=L^{G(n)}$, let $e_n=v_{K_n}(p)$ with $v_{K_n}(K_n^\times)=\mathbb Z$, and let $u_n$ be the infimum of the real indices $u\ge 0$ at which the lower ramification group of $\operatorname{Gal}(K_n/K)$ is trivial. The same estimate is needed for the tower with finite layers $L^{G(n)N}/K$ if the saturated quotient $G/N$ in Lemma 1.94 has positive dimension. These estimates discharge the remaining lower-break hypotheses in the spacing and quotient arguments; the closedness step takes the resulting full-rank module as its premise.
 
 ## Sources
 
