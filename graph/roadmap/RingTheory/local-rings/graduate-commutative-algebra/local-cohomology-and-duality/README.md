@@ -7,6 +7,10 @@ Noetherian local ring the injective hull $E$ of the residue field gives Matlis d
 Noetherian local ring a dualizing complex gives local duality, which identifies local cohomology with the Matlis dual of
 $\operatorname{Ext}$ into the dualizing complex.
 
+- [Ext groups of modules](ext-groups-of-modules.md)
+- [Powers of regular sequences](powers-of-regular-sequences.md)
+- [Annihilation of Ext groups](annihilation-of-ext-groups.md)
+- [Finiteness of Ext groups](finiteness-of-ext-groups.md)
 - [Local cohomology of a module](local-cohomology.md)
 - [Depth is the first nonvanishing local cohomology](depth-via-local-cohomology.md)
 - [Grothendieck's vanishing theorem](grothendieck-vanishing.md)
