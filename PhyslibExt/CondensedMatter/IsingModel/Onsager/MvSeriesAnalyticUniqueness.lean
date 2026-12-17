@@ -117,7 +117,7 @@ lemma ons_summable_norm_degreeFiberCoeff
 /-! ## B. Evaluation along rays -/
 
 lemma ons_mvSeriesEval_smul_eq_degreeFiber
-    {E : Type*} [Fintype E] [DecidableEq E]
+    {E : Type*} [DecidableEq E]
     (series : MvPowerSeries E ℂ) (weight : E → ℂ)
     (hsum : ons_MvSeriesEvalSummable series weight)
     (s : ℂ) (hs : ‖s‖ ≤ 1) :
@@ -162,7 +162,7 @@ lemma ons_mvSeriesEval_smul_eq_degreeFiber
       exact hfiber.tsum_eq
 
 lemma ons_degreeFiberCoeff_eq_zero_of_eval_smul_eventually_zero
-    {E : Type*} [Fintype E] [DecidableEq E]
+    {E : Type*} [DecidableEq E]
     (series : MvPowerSeries E ℂ) (weight : E → ℂ)
     (hsum : ons_MvSeriesEvalSummable series weight)
     (hzero : ∀ᶠ s : ℂ in nhds 0,

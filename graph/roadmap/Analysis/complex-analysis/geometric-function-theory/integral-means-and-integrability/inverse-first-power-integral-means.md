@@ -8,9 +8,9 @@ With $B_b$ the universal integral means spectrum for bounded maps of [Kraetzer's
 
 ## Remarks
 
-**The source's formulation.** Kraetzer's conjecture, in Bertilsson's words: "The results led Kraetzer to conjecture that $B_b(t)=\frac{t^2}{4}$ for $-2\le t\le2$." Of the spectrum $B$ of all normalized univalent maps he writes: "For negative $t$, the spectra $B_b(t)$ and $B(t)$ agree, since [Mak98] $B(t)=\max\{B_b(t),3t-1\}$ for $t\in\mathbb R$." (Section 1.1).
+**The source's formulation.** Bertilsson (Section 1.1) reports that Kraetzer's results led him to conjecture $B_b(t)=\frac{t^2}{4}$ for $-2\le t\le2$. For the spectrum $B$ of all normalized univalent maps, he notes that $B_b(t)$ and $B(t)$ coincide for negative $t$, because [Mak98] $B(t)=\max\{B_b(t),3t-1\}$ for $t\in\mathbb R$.
 
-**Unrefereed claims.** [OpenAI's unrefereed preprint (2026)](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-strict-inverse-first-power-bound-for-univalent-functions-September-24-2026/paper.pdf) is among the OpenAI manuscripts that an unrefereed preprint by I. Binder, O. Ivrii, I. Prause and S. Smirnov, "Brennan's Conjecture and the Universal Integral Means Spectrum" ([arXiv:2610.23853](https://arxiv.org/abs/2610.23853), 16 October 2026), describes as "disproving Kraetzer's more general $t^2/4$ conjecture" (Abstract).
+**Unrefereed claims.** [OpenAI's unrefereed preprint (2026)](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-strict-inverse-first-power-bound-for-univalent-functions-September-24-2026/paper.pdf) is among the OpenAI manuscripts that an unrefereed preprint by I. Binder, O. Ivrii, I. Prause and S. Smirnov, "Brennan's Conjecture and the Universal Integral Means Spectrum" ([arXiv:2610.23853](https://arxiv.org/abs/2610.23853), 16 October 2026), describes (Abstract).
 
 ## Sources
 

@@ -18,7 +18,7 @@ Here $N \ge 1$, conditional laws are regular conditional distributions given $\b
 
 ## Remarks
 
-The source's claims beyond the statement above. "If we assume that the heritability explained by an individual region is small, then this simplifies to $\operatorname{Var}(\tilde\beta^{(i)} \mid \beta^{(i)}) = D^{(i)}/N$. This equation is particularly useful for performing efficient simulations of effect sizes without simulating the genotypes. Given an LD matrix, $D$, we can simulate effect sizes and corresponding least-squares estimates." (Appendix A, "Posterior Mean Effects Assuming Linked Markers and an Infinitesimal Model".)
+The source's claims beyond the statement above. When the heritability that a single region explains is assumed small, this reduces to $\operatorname{Var}(\tilde\beta^{(i)} \mid \beta^{(i)}) = D^{(i)}/N$, an equation that is especially handy for simulating effect sizes efficiently with no need to simulate genotypes: from an LD matrix $D$ alone, effect sizes and the matching least-squares estimates can be simulated (Appendix A, "Posterior Mean Effects Assuming Linked Markers and an Infinitesimal Model").
 
 ## Sources
 

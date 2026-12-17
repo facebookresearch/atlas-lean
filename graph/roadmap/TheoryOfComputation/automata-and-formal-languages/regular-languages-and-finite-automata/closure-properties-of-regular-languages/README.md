@@ -26,3 +26,5 @@
 - [Detour labels](detour.md)
 - [Soundness of the paths of the substitution ε-NFA](exists-of-is-path-2.md)
 - [Regular languages are closed under substitution over a finite alphabet](substitution.md)
+- [Equal Length Sections](equal-length-sections/README.md)
+- [Half Regular](half-regular/README.md)

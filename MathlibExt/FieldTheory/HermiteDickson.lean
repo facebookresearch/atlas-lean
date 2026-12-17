@@ -205,7 +205,7 @@ private theorem hd_deg_le_of_bij {Fq : Type*} [Field Fq] [Fintype Fq]
     (hq : 2 ≤ Fintype.card Fq)
     (f : Polynomial Fq)
     (hbij : Function.Bijective fun x => f.eval x)
-    (t : ℕ) (_h1 : 1 ≤ t) (h2 : t ≤ Fintype.card Fq - 2) :
+    (t : ℕ) (h2 : t ≤ Fintype.card Fq - 2) :
     ((f ^ t) % (Polynomial.X ^ Fintype.card Fq - Polynomial.X :
       Polynomial Fq)).natDegree ≤ Fintype.card Fq - 2 := by
   by_contra hcon
@@ -291,7 +291,7 @@ theorem hermite_dickson_permutation_criterion
   · intro hbij
     have hbij' : Function.Bijective fun x => f.eval x := hbij
     refine ⟨hd_card_roots_eq_one_of_bijective f hbij', fun t h1 h2 hnt => ?_⟩
-    exact hd_deg_le_of_bij hq f hbij' t h1 h2
+    exact hd_deg_le_of_bij hq f hbij' t h2
   · intro h
     obtain ⟨hroots, hdeg⟩ := h
     have hdeg_card : ∀ t : ℕ, 1 ≤ t → t ≤ Fintype.card Fq - 2 → ¬ p ∣ t →

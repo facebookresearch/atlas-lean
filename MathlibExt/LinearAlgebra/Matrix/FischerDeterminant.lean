@@ -201,8 +201,8 @@ private theorem schur_posSemidef_and_det_fromBlocks {m n : Type*} [Fintype m]
 
 /-- For `A` positive definite, `D` minus the Schur complement
 `D - Bᴴ * A⁻¹ * B` is positive semidefinite, since it equals `Bᴴ * A⁻¹ * B`. -/
-private theorem posSemidef_sub_schur {m n : Type*} [Fintype m] [Fintype n]
-    [DecidableEq m] [DecidableEq n] {A : Matrix m m ℝ} (hA : A.PosDef)
+private theorem posSemidef_sub_schur {m n : Type*} [Fintype m]
+    [DecidableEq m] {A : Matrix m m ℝ} (hA : A.PosDef)
     (B : Matrix m n ℝ) (D : Matrix n n ℝ) :
     (D - (D - Bᴴ * A⁻¹ * B)).PosSemidef := by
   rw [sub_sub_cancel]

@@ -13,12 +13,12 @@ Then there exist a subsequence $(K_{j_m})_{m \ge 1}$ and a nonempty compact conv
 ## Depends on
 
 - [Convex set](../../../convex-set.md)
-- [Support function](../../../straszewicz-s-theorem/supp-func.md)
+- [Support function](../../../exposed-and-extreme-faces/straszewicz-s-theorem/supp-func.md)
 
 ## Proof depends on
 
 - [Convex set](../../../convex-set.md)
-- [Support function](../../../straszewicz-s-theorem/supp-func.md)
+- [Support function](../../../exposed-and-extreme-faces/straszewicz-s-theorem/supp-func.md)
 
 ## Sources
 

@@ -34,7 +34,7 @@ example : atLeastDistinctSumset 2 2 ({1, 2, 3} : Finset ℤ) = restrictedSumset 
 
 -- The decomposition on a concrete set: `3^(≥ 2) {0, 1, 2} = 1 • {0, 1, 2} + 2^∧ {0, 1, 2}`.
 example : atLeastDistinctSumset 3 2 ({0, 1, 2} : Finset ℤ) = {1, 2, 3, 4, 5} := by
-  rw [atLeastDistinctSumset_eq_nsmul_add_restrictedSumset _ (by decide) 2 3 (by decide)
+  rw [atLeastDistinctSumset_eq_nsmul_add_restrictedSumset _ 2 3 (by decide)
     (by decide) (by decide)]
   decide
 
@@ -45,10 +45,10 @@ example : atLeastDistinctSumset 1 2 ({0, 1} : Finset ℤ) = ∅ := by decide
 example : (1 - 2) • ({0, 1} : Finset ℤ) + restrictedSumset 2 {0, 1} = {1} := by decide
 
 -- Specialization `r = h`: in any abelian group, `h^(≥ h) A = h^∧ A`.
-example {G : Type*} [AddCommGroup G] [DecidableEq G] (A : Finset G) (hA : A.Nonempty) (h : ℕ)
+example {G : Type*} [AddCommGroup G] [DecidableEq G] (A : Finset G) (h : ℕ)
     (h1 : 1 ≤ h) (hk : h ≤ A.card) :
     atLeastDistinctSumset h h A = restrictedSumset h A := by
-  rw [atLeastDistinctSumset_eq_nsmul_add_restrictedSumset A hA h h h1 hk le_rfl, Nat.sub_self,
+  rw [atLeastDistinctSumset_eq_nsmul_add_restrictedSumset A h h h1 hk le_rfl, Nat.sub_self,
     zero_nsmul, zero_add]
 
 -- Specialization `r = 1`: in any abelian group, `h^(≥ 1) A = hA` for `h ≥ 1`.
@@ -58,5 +58,5 @@ example {G : Type*} [AddCommGroup G] [DecidableEq G] (A : Finset G) (hA : A.None
   have hone : restrictedSumset 1 A = A := by
     ext x
     simp [restrictedSumset, Finset.card_eq_one]
-  rw [atLeastDistinctSumset_eq_nsmul_add_restrictedSumset A hA 1 h le_rfl
+  rw [atLeastDistinctSumset_eq_nsmul_add_restrictedSumset A 1 h le_rfl
     (Finset.one_le_card.2 hA) h1, hone, ← succ_nsmul, Nat.sub_add_cancel h1]
