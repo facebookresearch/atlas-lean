@@ -22,8 +22,10 @@ public import MathlibExt.Combinatorics.Enumerative.TribonacciRootError
 public import MathlibExt.Combinatorics.Enumerative.TribonacciSuccessorRecordIndices
 public import MathlibExt.Combinatorics.Enumerative.TribonacciWordDigits
 public import MathlibExt.Combinatorics.Enumerative.TrithoffPrecolumns
+public import MathlibExt.Combinatorics.Enumerative.TrithoffPrecolumnMultiplicities
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowNumber
+public import MathlibExt.Combinatorics.Enumerative.TrithoffColumnGaps
 public import MathlibExt.Combinatorics.InfiniteWord.Tribonacci
 public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
 public import MathlibExt.Combinatorics.Enumerative.ExtraTribFiniteInversion
@@ -134,62 +136,6 @@ Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
 Section 6.1. -/
 public theorem tribonacciValue_one_zero_three_zero : tribonacciValue [0, 3, 0, 1] = 13 := by
   decide
-
-/-- **Wall, seed and pre-seed of the Trithoff array via the Tribonacci word.** Let
-$f_1 < f_2 < \cdots$ be the positive integers whose Tribonacci representation ends in $1$ (the
-first column of the Trithoff array). For each row $r \ge 1$ let $\mathrm{out}(f_r)$ and
-$\mathrm{out}^2(f_r)$ be the Tribonacci values of the Tribonacci representation of $f_r$,
-written most significant digit first, followed by one and by two zeros, that is, with one and
-with two new least significant digits $0$. Define, in the integers, the wall
-$W_r = \mathrm{out}^2(f_r) - \mathrm{out}(f_r) - f_r$, the seed
-$S_r = \mathrm{out}(f_r) - f_r - W_r$ and the pre-seed $P_r = f_r - W_r - S_r$. Count positions
-in the infinite Tribonacci word from $1$. Then (i) for every $r \ge 1$, $W_r$ is the $r$-th
-position holding $a$ or $b$; (ii) $S_1 = 0$, the seed is non-decreasing in $r$, it takes the
-value $0$ exactly once, and it takes each value $m \ge 1$ exactly twice if position $m$ holds
-$a$ and exactly once otherwise; and (iii) $P_1 = 0$, the pre-seed is non-decreasing in $r$, it
-takes the value $0$ exactly twice, and it takes each value $m \ge 1$ exactly three times if
-position $m$ holds $a$ or $b$ and exactly twice if it holds $c$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Theorem 14 (`jis-2025-25.5.4-thm-14`). -/
-public theorem_wanted trithoff_wall_seed_preseed (R : ℕ → List ℕ)
-    (hR : ∀ r, IsTribonacciRepr (R r) (Nat.nth (fun m => 0 < m ∧ ∃ w,
-        IsTribonacciRepr w m ∧ w.getD 0 0 = 1) r)) :
-    let g₁ : ℕ → ℤ := fun r => Nat.nth (fun m => 0 < m ∧ ∃ w,
-        IsTribonacciRepr w m ∧ w.getD 0 0 = 1) r
-    let g₂ : ℕ → ℤ := fun r => tribonacciValue (0 :: R r)
-    let g₃ : ℕ → ℤ := fun r => tribonacciValue (0 :: 0 :: R r)
-    let wall := fun r => g₃ r - g₂ r - g₁ r
-    let seed := fun r => g₂ r - g₁ r - wall r
-    let preseed := fun r => g₁ r - wall r - seed r
-    (∀ r, wall r = 1 + Nat.nth (fun m => InfiniteWord.tribonacciWord m ≠ .c) r) ∧
-    (seed 0 = 0 ∧ Monotone seed ∧ ∀ m : ℕ, {r | seed r = m}.ncard =
-      if m ≠ 0 ∧ InfiniteWord.tribonacciWord (m - 1) = .a then 2 else 1) ∧
-    (preseed 0 = 0 ∧ Monotone preseed ∧ ∀ m : ℕ, {r | preseed r = m}.ncard =
-      if m ≠ 0 ∧ InfiniteWord.tribonacciWord (m - 1) ≠ .c then 3 else 2)
-
-/-- **Gaps in the first column of the Trithoff array.** Let $f_1 < f_2 < \cdots$ be the positive
-integers whose Tribonacci representation ends in the digit $1$ (OEIS A003265, the first column
-of the Trithoff array). For every $j \ge 1$ the difference $f_{j+1} - f_j$ is $2$ or $3$, and
-$f_{j+1} - f_j = 3$ exactly when $j = p_a(k) + p_b(k)$ for some $k \ge 1$, where $p_a(k)$ and
-$p_b(k)$ are the positions, counted from $1$, of the $k$-th occurrences of the letters $a$ and
-$b$ in the infinite Tribonacci word.
-
-The paper identifies these sums $p_a(k) + p_b(k)$, that is A003144 + A003145, with A305373.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Proposition 11 (`jis-2025-25.5.4-prop-11`). -/
-public theorem_wanted trithoff_first_column_sub (i : ℕ) :
-    (Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) (i + 1) =
-        Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) i + 2 ∨
-      Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) (i + 1) =
-          Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) i + 3) ∧
-    (Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) (i + 1) =
-        Nat.nth (fun m => 0 < m ∧ ∃ w, IsTribonacciRepr w m ∧ w.getD 0 0 = 1) i + 3 ↔
-      ∃ k, i + 1 = (Nat.nth (fun m => InfiniteWord.tribonacciWord m = .a) k + 1) +
-        (Nat.nth (fun m => InfiniteWord.tribonacciWord m = .b) k + 1))
 
 /-! ## ExtraTribs -/
 
