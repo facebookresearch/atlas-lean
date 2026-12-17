@@ -10,10 +10,10 @@ $$
 
 ## Expansion
 
-- **Size, parity and surjectivity.** A regular value exists, so the degree is an integer. Every regular fibre has at least $\lvert\deg f\rvert$ points and has the parity of $\deg f$: subtract the signed count from the cardinality to get $2q$. A missed value is regular with no preimages, so nonzero degree forces surjectivity. The converse fails: map two counterclockwise circles to one by the identity on the first and complex conjugation on the second. Every value has two preimages, one of each sign, so this surjection has degree zero.
-- **Circles traversed in either direction.** For an $s$-sheeted covering by local diffeomorphisms with every sheet orientation preserving, the degree is $s$. On the counterclockwise unit circle take $z\mapsto z^k$ for a nonzero integer $k$. In angle coordinates the derivative is $k$; each value has $\lvert k\rvert$ preimages, all with its sign, so the degree is $k$, including for negative powers. At $k=0$ the map is constant, not a covering: any value other than $1$ has empty fibre and gives degree zero.
-- **The antipode.** Orient $S^n$ by putting its outward normal first. The antipode carries that normal at $x$ to the outward normal at $-x$. Thus its tangent sign in the two induced orientations is the determinant sign of $-I$ on the ambient $(n+1)$-space, not the sign obtained by identifying the two tangent hyperplanes without their normals. There is one sheet, giving degree $(-1)^{n+1}$: $+1$ on the circle and $-1$ on the two-sphere.
-- **A branched map.** Give the Riemann sphere its complex orientation. A complex polynomial $P$ of degree $m\ge 1$ extends smoothly by $P(\infty)=\infty$: in reciprocal coordinates the expression is $w^m/(a_m+a_{m-1}w+\cdots+a_0w^m)$, with $a_m\ne0$. Choose a finite value $b$ outside the images of the zeros of $P'$. The polynomial $P-b$ has $m$ simple roots and the real Jacobian determinant at each is $\lvert P'(z)\rvert^2>0$. The resulting degree is $m$. For $P(z)=z^m$ with $m>1$, the fibre over zero has one *critical* point; counting it as one regular sheet would give the wrong answer. A constant polynomial instead gives a constant map of degree zero.
+- **Size and cancellation.** Derive the lower bound $\# f^{-1}(y)\ge |\deg f|$ for a regular value from $|p-q|\le p+q$. For the converse to the surjectivity test, check the map from two counterclockwise circles to one that is the identity on the first component and complex conjugation on the second. Each fibre has one point of each sign, and the two component contributions cancel.
+- **Coverings and circle powers.** Establish that an $s$-sheeted covering by orientation-preserving local diffeomorphisms has degree $s$. On the counterclockwise unit circle, compute the angular derivative $k$ of $z\mapsto z^k$ and count the $|k|$ preimages of each value for $k\ne 0$. Each preimage contributes the sign of $k$, so the degree is $k$, including for negative powers. For $k=0$, the map is constant, not a covering, and any value other than $1$ has empty fibre and gives degree zero.
+- **The antipode.** Use the outward normal first to orient $S^n$. The antipode carries the outward normal at $x$ to the outward normal at $-x$, so the local sign is the ambient determinant sign of $-I$ on $\mathbb R^{n+1}$, not the sign obtained by identifying the bare tangent hyperplanes. Its single sheet gives degree $(-1)^{n+1}$, hence $+1$ on $S^1$ and $-1$ on $S^2$.
+- **Polynomial maps of the Riemann sphere.** With the complex orientation, check that a polynomial $P(z)=\sum_{j=0}^{m}a_jz^j$ with $m\ge 1$ and $a_m\ne0$ extends smoothly by $P(\infty)=\infty$, using the reciprocal-coordinate expression $w^m/(a_m+a_{m-1}w+\cdots+a_0w^m)$. Choose a finite $b$ outside the images of the zeros of $P'$. Use the fundamental theorem of algebra with multiplicities and the simple-root criterion to count $m$ roots of $P-b$, each with positive real Jacobian determinant $|P'(z)|^2$, giving degree $m$. For $P(z)=z^m$ with $m>1$, distinguish the single critical preimage of zero from a regular sheet. Treat a constant polynomial separately as a constant map of degree zero.
 
 ## Depends on
 
@@ -21,8 +21,13 @@ $$
 
 ## Proof depends on
 
+
 - [The multiplier of the top-form integral](top-degree-pullback-and-integration.md): addition over source components accounts for cancellation in the two-circle example.
 - The angular coordinate on the circle and the outward-normal-first orientation of a sphere fix the signs. In the polynomial example use the fundamental theorem of algebra with root multiplicities, the simple-root criterion, and the real determinant of complex multiplication.
+- [Regular values are dense in equal dimensions](regular-values-are-dense.md)
+- [Mapping degree is an integer](mapping-degree-is-integral.md)
+- [A regular fibre has the parity of the degree](regular-fibre-degree-parity.md)
+- [Nonzero degree forces surjectivity](nonzero-degree-forces-surjectivity.md)
 
 ## Sources
 

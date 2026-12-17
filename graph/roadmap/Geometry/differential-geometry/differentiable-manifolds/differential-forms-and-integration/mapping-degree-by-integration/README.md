@@ -5,6 +5,10 @@ Pulling a top form back along a smooth map changes its integral by a single fact
 - [The multiplier of the top-form integral](top-degree-pullback-and-integration.md)
 - [Measuring degree on a regular fibre](signed-fibres-over-regular-values.md)
 - [What the signed count detects](degree-tests-and-signed-examples.md)
+- [Regular values are dense in equal dimensions](regular-values-are-dense.md)
+- [Mapping degree is an integer](mapping-degree-is-integral.md)
+- [A regular fibre has the parity of the degree](regular-fibre-degree-parity.md)
+- [Nonzero degree forces surjectivity](nonzero-degree-forces-surjectivity.md)
 
 ## Sources
 
