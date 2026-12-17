@@ -22,25 +22,29 @@ and integrating $x^{-1} G_V^+(x, y; 1)$ over $y \in (0, \infty)$ yields the anal
 
 ## Depends on
 
+
 - [Kac's resolvent Feynman–Kac formula for Brownian functionals](feynman-kac-for-brownian-additive-functionals.md)
 - [Standard normalized Brownian excursion](../brownian-excursion-meander-and-airy-area/normalized-brownian-excursion.md)
 - [Brownian meander and Imhof's absolute-continuity relation](../brownian-excursion-meander-and-airy-area/brownian-meander-and-imhof-relation.md)
+- [Transition density of Brownian motion killed at zero](free-killed-brownian-kernel.md)
 
 ## Proof depends on
+
 
 - [Kac's resolvent Feynman–Kac formula for Brownian functionals](feynman-kac-for-brownian-additive-functionals.md)
 - [Standard normalized Brownian excursion](../brownian-excursion-meander-and-airy-area/normalized-brownian-excursion.md)
 - [Brownian meander and Imhof's absolute-continuity relation](../brownian-excursion-meander-and-airy-area/brownian-meander-and-imhof-relation.md)
 - [Louchard–Takács Laplace transform of the Airy distribution](../brownian-excursion-meander-and-airy-area/louchard-takacs-laplace-transform-of-airy-distribution.md)
+- [Survival probability of Brownian motion killed at zero](free-killed-brownian-survival.md)
+- [Dirichlet Airy eigenpairs for a linear potential](linear-potential-dirichlet-eigenpairs.md)
+- [Squared boundary slope of a Dirichlet Airy eigenfunction](airy-dirichlet-boundary-slope.md)
 
 ## Expansion
 
-Break down into self-contained lemmas:
-
-1. Self-adjointness and discrete spectrum of the Dirichlet Sturm–Liouville operator $H_V = -\frac{1}{2}\partial_x^2 + V$ on $L^2(0, \infty)$ for confining potentials $V(x) \to \infty$.
-2. Equivalence of the killed Brownian Feynman–Kac semigroup with $e^{-t H_V}$ and Mercer-type pointwise convergence of the heat kernel $G_V^+(x, y; t) = \sum_k e^{-E_k t} \psi_k(x)\psi_k(y)$.
-3. Boundary derivative limit $\lim_{x, y \downarrow 0} (x y)^{-1} G_V^+(x, y; 1)$ connecting the killed Brownian bridge to the normalized Brownian excursion $e$, and the analogous $x \downarrow 0$ limit for the Brownian meander $m$.
-4. Specialization to $V(x) = s x^\alpha$ ($\alpha > 0$) and explicit evaluation of $(\psi_k'(0))^2$ for $\alpha = 1$ (Airy) and $\alpha = 2$ (harmonic oscillator / Cameron–Martin quadratic functional).
+1. Establish self-adjointness and purely discrete spectrum of the half-line Dirichlet Schrödinger operator for continuous nonnegative potentials tending to infinity. The explicit linear eigenpairs do not give this general result.
+2. Identify the killed, exponentially weighted Brownian semigroup with $e^{-tH_V}$ and justify pointwise convergence of its spectral kernel series for $x,y,t>0$.
+3. Derive the free boundary normalizations from the explicit killed kernel and survival probability. Establish the joint $x,y\downarrow0$ limit of $(xy)^{-1}G_V^+(x,y;1)$ and its identification, after free normalization, with the excursion Laplace transform. Establish the corresponding $x\downarrow0$ limit after integration in the terminal coordinate for the meander. Justify passing the boundary limits through the spectral sums and interchanging the terminal integral with the sum where needed.
+4. Carry out the specialization to $V(x)=s x^\alpha$ for $s>0$ and $\alpha>0$ beyond the explicit linear spectral data. For $\alpha=2$, compute the squared boundary slopes of the normalized Dirichlet oscillator eigenfunctions and relate the resulting transform to the Cameron–Martin quadratic functional. For $\alpha=1$, the Airy eigenpairs and squared slopes are explicit, and the Louchard–Takács transform has its own page; deriving it from the general boundary formula still uses steps 2–3.
 
 ## Sources
 
