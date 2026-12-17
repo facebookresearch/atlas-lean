@@ -16,3 +16,7 @@ The moduli stack Bun_G of principal G-bundles and Weil's adelic uniformization, 
 - [Ind-coherent sheaves with global nilpotent singular support](ind-coherent-nilpotent-support.md)
 - [Semi-infinite strata of the relative degree-one affine Grassmannian](relative-degree-one-affine-grassmannian-semi-infinite-strata.md)
 - [Conservativity of the Borel constant term on the degree-one local Hecke stack](degree-one-local-hecke-stack-constant-term-conservativity.md)
+- [The relative adic Fargues–Fontaine curve](ff-relative-adic-curve.md)
+- [Rational-slope bundles on the Fargues–Fontaine curve](ff-rational-slope-bundles.md)
+- [The algebraic Fargues–Fontaine curve as a Frobenius Proj](ff-algebraic-curve-proj.md)
+- [Banach–Colmez functor of a two-term complex](ff-banach-colmez-two-term-complex.md)
