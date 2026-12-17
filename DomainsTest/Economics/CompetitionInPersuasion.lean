@@ -216,8 +216,8 @@ theorem hasUniqueCollusiveOutcome_ownDrugs :
 firm's payoff from `1/4` to `1/5`. -/
 theorem isEquilibrium_ownDrugs_empty : ownDrugs.IsEquilibrium drugPayoff fun _ => ∅ := by
   refine ⟨fun j _ => Set.mem_insert _ _, fun i s hs => ?_⟩
-  have hothers : ownDrugs.outcome (insert s (Set.range fun _ : {j // j ≠ i} => (∅ : Set (Fin 2))))
-      = s := by
+  have hothers :
+      ownDrugs.outcome (insert s (Set.range fun _ : {j // j ≠ i} => (∅ : Set (Fin 2)))) = s := by
     change ⋃₀ insert s _ = s
     rw [Set.sUnion_insert, Set.union_eq_left]
     rintro x ⟨t, ⟨_, rfl⟩, hx⟩
@@ -232,8 +232,8 @@ theorem isEquilibrium_ownDrugs_empty : ownDrugs.IsEquilibrium drugPayoff fun _ =
     norm_num
 
 /-- With the payoffs of the introductory example, the unique collusive outcome is strictly more
-informative than an equilibrium outcome, so in this environment the collusive outcome being at
-most as informative as every equilibrium outcome does not hold regardless of preferences. -/
+informative than an equilibrium outcome, so in this environment it does not hold regardless of
+preferences that no collusive outcome is strictly more informative than an equilibrium outcome. -/
 theorem not_holdsRegardlessOfPreferences_ownDrugs :
     ¬ ownDrugs.HoldsRegardlessOfPreferences fun v =>
       ∀ τc τe, ownDrugs.IsCollusiveOutcome v τc → ownDrugs.IsEquilibriumOutcome v τe →
@@ -247,8 +247,8 @@ theorem not_holdsRegardlessOfPreferences_ownDrugs :
 
 /-! ### Without a null signal -/
 
-/-- Two senders who must each reveal one fact of their own: the only profile reveals both facts,
-the environment is Blackwell-connected, and neither sender alone reaches that outcome. -/
+/-- Two senders who must each reveal one fact of their own, with no null signal. The only profile
+reveals both facts. -/
 def mustReveal : Environment (Fin 2) (Set (Fin 2)) (Set (Fin 2)) where
   outcome P := ⋃₀ P
   signals j := {{j}}
