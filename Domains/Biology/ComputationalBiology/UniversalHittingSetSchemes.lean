@@ -18,6 +18,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Words.WordCounting
 
 /-!
 # Selection schemes, universal hitting sets and Mykkeltveit sets
@@ -74,6 +75,7 @@ namespace Domains.Biology.ComputationalBiology.UniversalHittingSetSchemes
 
 open Finset Filter Topology MetaMathlibExt MetaMathlibExt.UniversalHittingSet
 open scoped BigOperators
+open MetaMathlibExt.WordCounting (expect_comp_embedding)
 open Domains.Biology.ComputationalBiology.ModMinimizer
 open Domains.Biology.ComputationalBiology.MykkeltveitDecyclingSet
 
@@ -285,50 +287,6 @@ private def ctxEmb {n p : ℕ} (r : ℕ) (h : r + p ≤ n) : Fin p ↪ Fin n :=
   ⟨fun j => ⟨r + j, by have := j.2; omega⟩, fun a b hab => by
     simp only [Fin.mk.injEq] at hab; exact Fin.ext (by omega)⟩
 
-private theorem sum_comp_emb [Fintype α] {n p : ℕ} (e : Fin p ↪ Fin n)
-    (g : (Fin p → α) → ℝ) :
-    ∑ s : Fin n → α, g (s ∘ e) = (Fintype.card α : ℝ) ^ (n - p) * ∑ c : Fin p → α, g c := by
-  classical
-  set T : Finset (Fin n) := Finset.univ.map e
-  let E := Equiv.piEquivPiSubtypeProd (fun x => x ∈ T) (fun _ => α)
-  have hι : Function.Bijective (fun j : Fin p => (⟨e j, by simp [T]⟩ : {x // x ∈ T})) := by
-    constructor
-    · intro a b h
-      exact e.injective (congrArg Subtype.val h)
-    · rintro ⟨x, hx⟩
-      obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp hx
-      exact ⟨j, rfl⟩
-  let ιe := Equiv.ofBijective _ hι
-  rw [← Equiv.sum_comp E.symm, Fintype.sum_prod_type]
-  have hinner : ∀ u : {x // x ∈ T} → α, ∀ v : {x // x ∉ T} → α,
-      g (E.symm (u, v) ∘ e) = g (u ∘ ιe) := by
-    intro u v
-    congr 1
-    funext j
-    simp [E, ιe, T, Equiv.piEquivPiSubtypeProd_symm_apply]
-  simp only [hinner, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  have hcard : Fintype.card ({x // x ∉ T} → α) = Fintype.card α ^ (n - p) := by
-    rw [Fintype.card_fun, Fintype.card_subtype_compl, Fintype.card_coe, Finset.card_map,
-      Finset.card_univ, Fintype.card_fin, Fintype.card_fin]
-  rw [← Finset.mul_sum, hcard]
-  push_cast
-  congr 1
-  exact Fintype.sum_equiv (Equiv.arrowCongr ιe (Equiv.refl α)).symm _ _ (fun u => by
-    congr 1)
-
-private theorem expect_comp_emb [Fintype α] [Nonempty α] {n p : ℕ}
-    (e : Fin p ↪ Fin n) (g : (Fin p → α) → ℝ) :
-    𝔼 s : Fin n → α, g (s ∘ e) = 𝔼 c : Fin p → α, g c := by
-  have hpn : p ≤ n := by simpa using Fintype.card_le_of_embedding e
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hpn
-  have hσ : (0 : ℝ) < Fintype.card α := by exact_mod_cast Fintype.card_pos
-  rw [Finset.expect_eq_sum_div_card, Finset.expect_eq_sum_div_card, Finset.card_univ,
-    Finset.card_univ, sum_comp_emb, Fintype.card_fun, Fintype.card_fun, Fintype.card_fin,
-    Fintype.card_fin, Nat.add_sub_cancel_left]
-  push_cast
-  rw [pow_add]
-  field_simp
-
 private theorem expect_indicator_eq_relativeSize [Fintype α] [Nonempty α] {p : ℕ}
     (S : Set (Fin p → α)) [DecidablePred (· ∈ S)] :
     𝔼 c : Fin p → α, (if c ∈ S then (1 : ℝ) else 0) = relativeSize S := by
@@ -419,7 +377,7 @@ public theorem hasDensity_relativeSize_newContexts [Fintype α] [Nonempty α] {w
       intro r hr
       have hr' := mem_range.1 hr
       have hb : r + (2 * w - 1) ≤ m + (w + 1 - 1) := by omega
-      have h := expect_comp_emb (α := α) (ctxEmb (n := m + (w + 1 - 1)) (p := 2 * w - 1) r hb)
+      have h := expect_comp_embedding (α := α) (ctxEmb (n := m + (w + 1 - 1)) (p := 2 * w - 1) r hb)
         (fun c => if c ∈ newContexts f then (1 : ℝ) else 0)
       rw [expect_indicator_eq_relativeSize] at h
       rw [hρ, ← h]

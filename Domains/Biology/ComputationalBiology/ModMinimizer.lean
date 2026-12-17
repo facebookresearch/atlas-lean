@@ -19,6 +19,7 @@ import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Words.WordCounting
 
 
 /-!
@@ -83,6 +84,7 @@ namespace Domains.Biology.ComputationalBiology.ModMinimizer
 
 open Finset Filter Topology
 open scoped BigOperators
+open MetaMathlibExt.WordCounting (expect_comp_embedding card_blocks_eq_le card_image_range_succ)
 
 variable {α : Type*}
 
@@ -301,7 +303,9 @@ public theorem minimizerPos_eq {n t : ℕ} (ord : (Fin t → α) → ℝ) (s : F
 private theorem tmer_firstWindow {w k t : ℕ} (c : Fin (w + k) → α) (x : ℕ) (h : x + t ≤ w + k - 1) :
     tmer (firstWindow c) t x h = tmer c t x (by omega) := rfl
 
-private theorem tmer_secondWindow {w k t : ℕ} (c : Fin (w + k) → α) (x : ℕ)
+/-- The `t`-mer of the second window of a context `c` at `x` is the `t`-mer of `c` at
+`x + 1`. -/
+public theorem tmer_secondWindow {w k t : ℕ} (c : Fin (w + k) → α) (x : ℕ)
     (h : x + 1 + t ≤ w + k) :
     tmer (secondWindow c) t x (by omega) = tmer c t (x + 1) h := by
   funext j
@@ -313,91 +317,13 @@ private theorem tmer_secondWindow {w k t : ℕ} (c : Fin (w + k) → α) (x : �
 
 /-! ### Density of forward schemes -/
 
-private theorem card_image_range (a : ℕ → ℕ) (m : ℕ) (ha : ∀ i < m, a i ≤ a (i + 1)) :
-    ((range (m + 1)).image a).card = 1 + ((range m).filter (fun i => a i ≠ a (i + 1))).card := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    have ih' := ih (fun i hi => ha i (by omega))
-    have hmono : ∀ j ≤ m, a j ≤ a m := by
-      intro j hj
-      have key : ∀ d, j + d ≤ m → a j ≤ a (j + d) := by
-        intro d
-        induction d with
-        | zero => intro _; exact le_rfl
-        | succ d ihd => intro hd; exact (ihd (by omega)).trans (ha _ (by omega))
-      simpa [Nat.add_sub_cancel' hj] using key (m - j) (by omega)
-    have hmem : a (m + 1) ∈ (range (m + 1)).image a ↔ a m = a (m + 1) := by
-      constructor
-      · intro hx
-        obtain ⟨j, hj, hjx⟩ := Finset.mem_image.mp hx
-        have := hmono j (by simp at hj; omega)
-        have := ha m (by omega)
-        omega
-      · intro hx
-        exact Finset.mem_image.mpr ⟨m, by simp, hx⟩
-    have hf : (range (m + 1)).filter (fun i => a i ≠ a (i + 1)) =
-        if a m ≠ a (m + 1) then insert m ((range m).filter (fun i => a i ≠ a (i + 1)))
-        else (range m).filter (fun i => a i ≠ a (i + 1)) := by
-      rw [Finset.range_add_one, Finset.filter_insert]
-    rw [Finset.range_add_one (n := m + 1), Finset.image_insert, hf]
-    by_cases hm : a m = a (m + 1)
-    · rw [Finset.card_insert_of_mem (hmem.mpr hm), ih']
-      simp [hm]
-    · rw [Finset.card_insert_of_notMem (fun hx => hm (hmem.mp hx)), ih']
-      simp only [ne_eq, hm, not_false_eq_true, ↓reduceIte]
-      rw [Finset.card_insert_of_notMem (by simp)]
-      ring
-
 private def ctxEmb {w k m : ℕ} (i : ℕ) (hi : i < m) : Fin (w + k) ↪ Fin (m + (w + k - 1)) :=
   ⟨fun j => ⟨i + j, by have := j.2; omega⟩, fun a b h => by
     simp only [Fin.mk.injEq] at h; exact Fin.ext (by omega)⟩
 
-private theorem sum_comp_emb [Fintype α] {n p : ℕ} (e : Fin p ↪ Fin n)
-    (g : (Fin p → α) → ℝ) :
-    ∑ s : Fin n → α, g (s ∘ e) = (Fintype.card α : ℝ) ^ (n - p) * ∑ c : Fin p → α, g c := by
-  classical
-  set T : Finset (Fin n) := Finset.univ.map e
-  let E := Equiv.piEquivPiSubtypeProd (fun x => x ∈ T) (fun _ => α)
-  have hι : Function.Bijective (fun j : Fin p => (⟨e j, by simp [T]⟩ : {x // x ∈ T})) := by
-    constructor
-    · intro a b h
-      exact e.injective (congrArg Subtype.val h)
-    · rintro ⟨x, hx⟩
-      obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp hx
-      exact ⟨j, rfl⟩
-  let ιe := Equiv.ofBijective _ hι
-  rw [← Equiv.sum_comp E.symm, Fintype.sum_prod_type]
-  have hinner : ∀ u : {x // x ∈ T} → α, ∀ v : {x // x ∉ T} → α,
-      g (E.symm (u, v) ∘ e) = g (u ∘ ιe) := by
-    intro u v
-    congr 1
-    funext j
-    simp [E, ιe, T, Equiv.piEquivPiSubtypeProd_symm_apply]
-  simp only [hinner, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  have hcard : Fintype.card ({x // x ∉ T} → α) = Fintype.card α ^ (n - p) := by
-    rw [Fintype.card_fun, Fintype.card_subtype_compl, Fintype.card_coe, Finset.card_map,
-      Finset.card_univ, Fintype.card_fin, Fintype.card_fin]
-  rw [← Finset.mul_sum, hcard]
-  push_cast
-  congr 1
-  exact Fintype.sum_equiv (Equiv.arrowCongr ιe (Equiv.refl α)).symm _ _ (fun u => by
-    congr 1)
-
-private theorem expect_comp_emb [Fintype α] [Nonempty α] {n p : ℕ}
-    (e : Fin p ↪ Fin n) (g : (Fin p → α) → ℝ) :
-    𝔼 s : Fin n → α, g (s ∘ e) = 𝔼 c : Fin p → α, g c := by
-  have hpn : p ≤ n := by simpa using Fintype.card_le_of_embedding e
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hpn
-  have hσ : (0 : ℝ) < Fintype.card α := by exact_mod_cast Fintype.card_pos
-  rw [Finset.expect_eq_sum_div_card, Finset.expect_eq_sum_div_card, Finset.card_univ,
-    Finset.card_univ, sum_comp_emb, Fintype.card_fun, Fintype.card_fun, Fintype.card_fin,
-    Fintype.card_fin, Nat.add_sub_cancel_left]
-  push_cast
-  rw [pow_add]
-  field_simp
-
-private theorem uniformProb_eq_expect [Fintype α] (n : ℕ) (P : (Fin n → α) → Prop)
+/-- The probability `uniformProb n P` of a predicate `P` on uniformly random strings of
+length `n` is the average over those strings of the indicator of `P`. -/
+public theorem uniformProb_eq_expect [Fintype α] (n : ℕ) (P : (Fin n → α) → Prop)
     [DecidablePred P] : uniformProb n P = 𝔼 c : Fin n → α, (if P c then (1 : ℝ) else 0) := by
   rw [uniformProb, Finset.expect_eq_sum_div_card, Finset.card_univ, Finset.sum_boole,
     Nat.card_eq_fintype_card, Fintype.card_subtype, Fintype.card_fun, Fintype.card_fin]
@@ -454,7 +380,7 @@ public theorem IsForward.hasDensity [Fintype α] [Nonempty α] {w k : ℕ}
         rw [selPos_of_le f s i hi.le, selPos_of_le f s (i + 1) hi, window_eq_first s i hi,
           window_eq_second s i hi]
         omega
-      rw [particularDensity, card_image_range _ m hmono, Finset.card_filter, Finset.sum_range]
+      rw [particularDensity, card_image_range_succ _ m hmono, Finset.card_filter, Finset.sum_range]
       push_cast
       congr 2
       exact Finset.sum_congr rfl (fun i _ => if_congr (hstep i i.2) rfl rfl)
@@ -463,7 +389,7 @@ public theorem IsForward.hasDensity [Fintype α] [Nonempty α] {w k : ℕ}
         uniformProb (w + k) (Charged f) := by
       intro j
       rw [uniformProb_eq_expect]
-      exact expect_comp_emb (ctxEmb (w := w) (k := k) j j.2)
+      exact expect_comp_embedding (ctxEmb (w := w) (k := k) j j.2)
         (fun c => if Charged f c then (1 : ℝ) else 0)
     rw [expectedDensity, Finset.expect_congr rfl (fun s _ => hcount s), ← Finset.expect_div,
       Finset.expect_add_distrib, Finset.expect_const Finset.univ_nonempty, Finset.expect_sum_comm,
@@ -527,7 +453,8 @@ private theorem pred_mod_of_eq {y w : ℕ} (hw : 0 < w) (hy : 0 < y) (h : y % w 
     subst hw'
     rw [Nat.mod_one]
 
-private theorem tmer_congr {n t x x' : ℕ} (s : Fin n → α) (h : x = x') (hx : x + t ≤ n)
+/-- The `t`-mers of a string at equal starts are equal. -/
+public theorem tmer_congr {n t x x' : ℕ} (s : Fin n → α) (h : x = x') (hx : x + t ≤ n)
     (hx' : x' + t ≤ n) : tmer s t x hx = tmer s t x' hx' := by
   subst h
   rfl
@@ -697,44 +624,6 @@ public theorem modMinimizer_eq_extModMinimizer {w k t : ℕ} (hw : 0 < w) (htk :
 
 /-! ### Lemma 1 -/
 
-private theorem card_pair_le [Fintype α] {n t x y : ℕ} (hxy : x < y) (hy : y + t ≤ n) :
-    Nat.card {s : Fin n → α // ∀ j : Fin t, ∀ h₁ h₂, s ⟨x + j, h₁⟩ = s ⟨y + j, h₂⟩} ≤
-      Fintype.card α ^ (n - t) := by
-  classical
-  let g : Fin (n - t) → Fin n := fun q =>
-    if h : (q : ℕ) < y then ⟨q, by omega⟩ else ⟨q + t, by omega⟩
-  rw [Nat.card_eq_fintype_card]
-  have hinj : Function.Injective (fun s : {s : Fin n → α //
-      ∀ j : Fin t, ∀ h₁ h₂, s ⟨x + j, h₁⟩ = s ⟨y + j, h₂⟩} => fun q => s.1 (g q)) := by
-    intro s s' hss
-    apply Subtype.ext
-    have key : ∀ v : ℕ, ∀ hv : v < n, s.1 ⟨v, hv⟩ = s'.1 ⟨v, hv⟩ := by
-      intro v
-      induction v using Nat.strong_induction_on with
-      | _ v ih =>
-        intro hv
-        by_cases h1 : v < y
-        · have := congrFun hss ⟨v, by omega⟩
-          simpa [g, h1] using this
-        by_cases h2 : y + t ≤ v
-        · have := congrFun hss ⟨v - t, by omega⟩
-          have hg : g ⟨v - t, by omega⟩ = ⟨v, hv⟩ := by
-            simp only [g, show ¬ (v - t < y) by omega, ↓reduceDIte]
-            ext
-            simp only
-            omega
-          simpa [hg] using this
-        · have e1 : s.1 ⟨x + (v - y), by omega⟩ = s.1 ⟨y + (v - y), by omega⟩ :=
-            s.2 ⟨v - y, by omega⟩ _ _
-          have e2 : s'.1 ⟨x + (v - y), by omega⟩ = s'.1 ⟨y + (v - y), by omega⟩ :=
-            s'.2 ⟨v - y, by omega⟩ _ _
-          have hp : (⟨v, hv⟩ : Fin n) = ⟨y + (v - y), by omega⟩ := Fin.ext (by simp; omega)
-          rw [hp, ← e1, ← e2]
-          exact ih _ (by omega) _
-    funext p
-    exact key p.1 p.2
-  simpa [Fintype.card_fun, Fintype.card_fin] using Fintype.card_le_of_injective _ hinj
-
 private theorem card_repeated_le [Fintype α] (n t : ℕ) :
     Nat.card {s : Fin n → α // HasRepeatedTmer s t} ≤
       (n + 1 - t) ^ 2 * Fintype.card α ^ (n - t) := by
@@ -756,7 +645,7 @@ private theorem card_repeated_le [Fintype α] (n t : ℕ) :
   have hQ : ∀ p ∈ P, (Q p).card ≤ Fintype.card α ^ (n - t) := by
     intro p hp
     simp only [P, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hp
-    have := card_pair_le (α := α) (n := n) (t := t) hp.2 (by omega)
+    have := card_blocks_eq_le (α := α) (n := n) (t := t) hp.2 (by omega)
     rwa [Nat.card_eq_fintype_card, Fintype.card_subtype] at this
   have hP : P.card ≤ (n + 1 - t) ^ 2 := by
     calc P.card ≤ ((range (n + 1 - t)) ×ˢ (range (n + 1 - t))).card := Finset.card_filter_le _ _
@@ -901,7 +790,8 @@ def HasRandomDensity [Fintype α] {ι : Type*} [Fintype ι] {w k : ℕ}
 
 end
 
-private theorem randomOrder_injective [Fintype α] [DecidableEq α] {t : ℕ}
+/-- The order `randomOrder π` given by a permutation `π` is injective. -/
+public theorem randomOrder_injective [Fintype α] [DecidableEq α] {t : ℕ}
     (π : Equiv.Perm (Fin t → α)) : Function.Injective (randomOrder π) := by
   intro x y h
   simp only [randomOrder, Nat.cast_inj] at h
