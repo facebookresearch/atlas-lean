@@ -11,3 +11,6 @@ Undecidable, existentially undecidable and finitely undecidable theories of fiel
 - [Separably closed fields are finitely undecidable](separably-closed-fields-are-finitely.md)
 - [Robinson's arithmetic Q is interpretable in the compositum of all quadratic fields](theory-of-the-compositum-of-quadratic-fields.md)
 - [Hahn series fields over an infinite field with a total residue map are undecidable](hahn-series-with-total-residue-map-undecidable.md)
+- [Total residue defines the Hahn coefficient field](hahn-coefficient-field-definable.md)
+- [Polynomial from the nonpositive integer-indexed Hahn coefficients](hahn-negative-coefficient-polynomial.md)
+- [Total residue evaluates the polynomial encoded by a Hahn series](hahn-residue-polynomial-evaluation.md)
