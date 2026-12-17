@@ -4,13 +4,12 @@ Let $c(s)$ be a smooth regular plane curve parametrised by arclength. Write $T=c
 
 ## Expansion
 
-- The point one unit ahead on the tangent, $c+T$, has speed $\sqrt{1+k^2}$. On a compact arc its track is at least as long as the original arc and at least as long as $\int |k|\,ds$. Here the tangent displacement is fixed; on an involute it varies with the distance unwound.
-- For a fixed signed normal distance $d$, the parallel $c_d=c+dN$ has velocity $(1-dk)T$. Its tangent direction agrees with $T$ for $dk<1$, reverses for $dk>1$, and its velocity vanishes for $dk=1$. Vanishing alone does not give a cusp: a circle can collapse to one point.
-- On a compact arc the parallel has length $\int |1-dk|\,ds$, including parameters of zero speed. If $|d|\max |k|<1$, this becomes $L(c)-d\int k\,ds$; a counterclockwise unit circle with $d=2$ shows why the latter expression cannot hold for every $d$.
-- Of all unoriented circles and lines through $c(s)$ there is exactly one for which the distance from $c(s+h)$ to the model is $o(h^2)$. For $k(s)\ne0$ it has centre $C=c+N/k$ and **positive** radius $1/|k|$; for $k(s)=0$ it is the tangent line and has no finite centre. Each model can be traversed with the curve's tangent and signed curvature at contact.
-- Inversion in a circle of positive radius preserves this contact model as a generalised circle, provided the contact is not the pole. Take the completion of the image when needed: a circle through the pole becomes a line, a line missing the pole becomes a circle through it, and a line through it remains a line. The centre of an image circle need not be the inverse of the old centre.
-- The evolute is the path $C(s)$ where $k\ne0$. Unlike the parallel with fixed $d$, its normal displacement varies: $C'=(1/k)'N$. It is regular exactly where $k'\ne0$ on this domain.
-- For $k>0$ and $k'\ne0$, put $e=\operatorname{sign}((1/k)')$. The evolute traversed in increasing $s$ has unit tangent $eN$, left normal $-eT$, and curvature magnitude $k^3/|k'|$; its own arclength element is $|(1/k)'|\,ds$.
+- Distinguish the fixed unit displacement of $c+T$ from the displacement of an involute, which varies with the length of string unwound.
+- Zero velocity of a parallel need not give a cusp: a counterclockwise unit circle at signed offset $d=1$ collapses to its center.
+- On a compact arc $[a,b]$, the parallel has length $\int_a^b |1-dk(s)|\,ds$, including parameters of zero speed. If $|d|\max_{s\in[a,b]}|k(s)|<1$, the formula reduces to $L(c)-d\int_a^b k(s)\,ds$. The counterclockwise unit circle with $d=2$ shows why the latter formula does not hold for arbitrary $d$.
+- Among unoriented circles and lines through $c(s)$, show that exactly one has distance from $c(s+h)$ equal to $o(h^2)$ as $h\to0$. Identify it with the model that matches the tangent and signed curvature: the circle of center $c(s)+N(s)/k(s)$ and radius $1/|k(s)|$ if $k(s)\ne0$, and the tangent line with no finite center if $k(s)=0$.
+- Inversion in a circle of positive radius preserves this contact model as a generalized circle when the contact point is not the pole. Take the closure of the image of the model with the pole omitted: a circle through the pole becomes a line, a line missing the pole becomes a circle through the pole, and a line through the pole remains a line. When the original center can be inverted and the image model is a circle, the image center need not equal the inverse of the original center.
+- Where $k>0$ and $k'\ne0$, put $e=\operatorname{sign}((1/k)')$. In increasing $s$, the evolute has unit tangent $eN$, left unit normal $-eT$, curvature magnitude $k^3/|k'|$, and arclength element $|(1/k)'|\,ds$.
 
 ## Depends on
 
@@ -19,7 +18,12 @@ Let $c(s)$ be a smooth regular plane curve parametrised by arclength. Write $T=c
 
 ## Proof depends on
 
+
 - [Length as the integral of speed, including zero speed](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md)
+- [Speed and length of the unit tangent track](unit-tangent-track-length.md)
+- [Velocity of a fixed normal offset](fixed-normal-offset-velocity.md)
+- [The circle or line with matching signed curvature](constant-curvature-contact-model.md)
+- [Velocity of the evolute](evolute-velocity.md)
 
 ## Sources
 

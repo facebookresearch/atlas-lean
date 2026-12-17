@@ -9,3 +9,7 @@ The circle fitted to a smooth plane curve at a point measures its bending there,
 - [Tangent directions on a convex boundary](convex-boundary.md)
 - [Inscribed discs and curvature bounds in a Jordan region](inscribed-discs.md)
 - [Vertices and circles that support the whole boundary](vertices-and-support.md)
+- [Speed and length of the unit tangent track](unit-tangent-track-length.md)
+- [Velocity of a fixed normal offset](fixed-normal-offset-velocity.md)
+- [The circle or line with matching signed curvature](constant-curvature-contact-model.md)
+- [Velocity of the evolute](evolute-velocity.md)
