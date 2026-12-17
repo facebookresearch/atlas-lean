@@ -10,15 +10,23 @@ On the image-finite fragment $\mathrm{MA}_{\mathrm{IF}}$, the same paper derives
 
 ## Depends on
 
+
 - [Decidability by multi-stack machines](../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Syntax of public asynchronous Mobile Ambients](public-mobile-ambient-syntax.md)
 
 ## Proof depends on
 
+
 - [Halting is undecidable](../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Encoding a binary word as nested ambient cells](ambient-word-context.md)
+- [Growing tape ribbon in Mobile Ambients](ambient-growing-ribbon.md)
+- [Work tape ribbon in Mobile Ambients](ambient-work-ribbon.md)
 
 ## Expansion
 
-The proof encodes Turing machines in the syntactic image-finite fragment of MA, representing the tape as a ribbon of ambients and simulating each transition by a sequence of reductions. The construction yields processes $P_0$ and $P_1$, built from a machine $\mathcal{M}$ and a word $w$ and differing in the length of a growing ribbon, such that $P_0$ always reduces to $P_1$, while $P_1$ reduces to $P_0$ exactly when $\mathcal{M}$ accepts $w$ on some finite, sufficiently long tape. The authors show that $\mathsf{open}\, n.P_0 =_L \mathsf{open}\, n.P_1$ holds exactly when $P_0$ and $P_1$ reduce to each other, so deciding logical equivalence would decide acceptance. A good expansion links a page for the encoding of Turing machines in mobile ambients and its correctness lemma.
+The tape is represented by a [word context](ambient-word-context.md) of nested cells. The [growing ribbon](ambient-growing-ribbon.md) places the active extensor at the end of the word, and the [work ribbon](ambient-work-ribbon.md) provides a slot between the tape prefix and suffix. The remaining encoding must specify how these ribbon forms evolve, how a machine and input word give a process in the syntactic image-finite fragment, and how sequences of reductions simulate individual machine transitions.
+
+The correctness step constructs the two processes $P_0$ and $P_1$ from the machine $\mathcal{M}$ and input $w$, with different growing-ribbon lengths. It must show that $P_0\Longrightarrow P_1$ always and that $P_1\Longrightarrow P_0$ holds exactly when $\mathcal{M}$ accepts $w$ on a finite tape of the form $w\mathsf{ff}^{N}$ for some integer $N\ge 0$, obtained by appending $N$ copies of the digit $\mathsf{ff}$. The final step identifies $\mathsf{open}\,n.P_0 =_L \mathsf{open}\,n.P_1$ with mutual reachability of $P_0$ and $P_1$, so a decision procedure for logical equivalence would decide machine acceptance.
 
 ## Sources
 

@@ -26,3 +26,7 @@ Algebraic models of concurrent processes: labelled transition systems and their 
 - [Choreographies](choreographies/README.md)
 - [Hierarchical terms of the pi-calculus](hierarchical-pi-calculus-terms/README.md)
 - [Logical equivalence for mobile ambients is undecidable](logical-equivalence-for-mobile-ambients.md)
+- [Syntax of public asynchronous Mobile Ambients](public-mobile-ambient-syntax.md)
+- [Encoding a binary word as nested ambient cells](ambient-word-context.md)
+- [Growing tape ribbon in Mobile Ambients](ambient-growing-ribbon.md)
+- [Work tape ribbon in Mobile Ambients](ambient-work-ribbon.md)
