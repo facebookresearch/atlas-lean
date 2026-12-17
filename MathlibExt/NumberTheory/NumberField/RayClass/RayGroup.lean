@@ -86,12 +86,6 @@ def rayElements (m : Modulus K) : Subgroup Kˣ :=
   Subgroup.comap (toPrincipalIdeal (𝓞 K) K)
     (coprimeFractionalIdeals m)
 
-theorem mem_rayElements_iff (m : Modulus K) (x : Kˣ) :
-    x ∈ rayElements m ↔
-      toPrincipalIdeal (𝓞 K) K x ∈
-        coprimeFractionalIdeals m :=
-  Subgroup.mem_comap
-
 /-- **Multiplicative congruence to one at the finite part.** Let $\mathfrak m$ be a modulus of a
 number field $K$, with finite part the nonzero ideal $\mathfrak m_0$ of $\mathcal O_K$. For a
 nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$, write $v_{\mathfrak p}(I)$ for the exponent of
