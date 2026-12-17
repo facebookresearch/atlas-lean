@@ -27,56 +27,54 @@ the slow P-wave, and Eshelby's ellipsoidal inclusion theorem.
 
 set_option autoImplicit false
 
-@[expose] public section
-
 open Filter Set MeasureTheory
 
 namespace WantedExt.EarthScience.RockPhysicsPoroelasticityHomogenizationWanted
 
 noncomputable section
 
-/-- **Partial derivative.** The partial derivative $\partial_j f(x)$ of a real
-function $f$ on $\mathbb{R}^3$ with respect to the $j$-th coordinate. -/
-def pd (f : (Fin 3 → ℝ) → ℝ) (j : Fin 3) (x : Fin 3 → ℝ) : ℝ :=
+-- Partial derivative. The partial derivative $\partial_j f(x)$ of a real
+-- function $f$ on $\mathbb{R}^3$ with respect to the $j$-th coordinate.
+private def pd (f : (Fin 3 → ℝ) → ℝ) (j : Fin 3) (x : Fin 3 → ℝ) : ℝ :=
   deriv (fun s => f (Function.update x j s)) (x j)
 
-/-- **Euclidean norm.** The norm $|x| = \sqrt{\sum_i x_i^2}$ on $\mathbb{R}^3$. -/
-def eucNorm (x : Fin 3 → ℝ) : ℝ := Real.sqrt (∑ i, x i ^ 2)
+-- Euclidean norm. The norm $|x| = \sqrt{\sum_i x_i^2}$ on $\mathbb{R}^3$.
+private def eucNorm (x : Fin 3 → ℝ) : ℝ := Real.sqrt (∑ i, x i ^ 2)
 
-/-- **Kronecker delta.** The symbol $\delta_{ij}$, equal to $1$ if $i = j$ and $0$
-otherwise. -/
-def kd (i j : Fin 3) : ℝ := if i = j then 1 else 0
+-- Kronecker delta. The symbol $\delta_{ij}$, equal to $1$ if $i = j$ and $0$
+-- otherwise.
+private def kd (i j : Fin 3) : ℝ := if i = j then 1 else 0
 
-/-- **Isotropic stiffness tensor.** The tensor
-$C_{ijkl} = \lambda \delta_{ij} \delta_{kl}
-+ \mu (\delta_{ik} \delta_{jl} + \delta_{il} \delta_{jk})$. -/
-def isoC (lam μ : ℝ) (i j k l : Fin 3) : ℝ :=
+-- Isotropic stiffness tensor. The tensor
+-- $C_{ijkl} = \lambda \delta_{ij} \delta_{kl}
+-- + \mu (\delta_{ik} \delta_{jl} + \delta_{il} \delta_{jk})$.
+private def isoC (lam μ : ℝ) (i j k l : Fin 3) : ℝ :=
   lam * kd i j * kd k l + μ * (kd i k * kd j l + kd i l * kd j k)
 
 /-! ## Backus averaging -/
 
-/-- **Thickness average.** The average $\langle g \rangle = \int_0^1 g(\zeta) \, d\zeta$
-over one period. -/
-def avg (g : ℝ → ℝ) : ℝ := ∫ ζ in (0 : ℝ)..1, g ζ
+-- Thickness average. The average $\langle g \rangle = \int_0^1 g(\zeta) \, d\zeta$
+-- over one period.
+private def avg (g : ℝ → ℝ) : ℝ := ∫ ζ in (0 : ℝ)..1, g ζ
 
-/-- **Backus constants.** The effective constants
-$(C_{11}, C_{12}, C_{13}, C_{33}, C_{44}, C_{66})$ of a stack of isotropic layers:
-$C_{33} = \langle 1/(\lambda + 2\mu) \rangle^{-1}$,
-$C_{13} = \langle \lambda/(\lambda + 2\mu) \rangle C_{33}$,
-$C_{44} = \langle 1/\mu \rangle^{-1}$, $C_{66} = \langle \mu \rangle$,
-$C_{11} = \langle 4\mu(\lambda + \mu)/(\lambda + 2\mu) \rangle
-+ \langle \lambda/(\lambda + 2\mu) \rangle^2 C_{33}$ and $C_{12} = C_{11} - 2C_{66}$. -/
-def backusConstants (lam μ : ℝ → ℝ) : Fin 6 → ℝ :=
+-- Backus constants. The effective constants
+-- $(C_{11}, C_{12}, C_{13}, C_{33}, C_{44}, C_{66})$ of a stack of isotropic layers:
+-- $C_{33} = \langle 1/(\lambda + 2\mu) \rangle^{-1}$,
+-- $C_{13} = \langle \lambda/(\lambda + 2\mu) \rangle C_{33}$,
+-- $C_{44} = \langle 1/\mu \rangle^{-1}$, $C_{66} = \langle \mu \rangle$,
+-- $C_{11} = \langle 4\mu(\lambda + \mu)/(\lambda + 2\mu) \rangle
+-- + \langle \lambda/(\lambda + 2\mu) \rangle^2 C_{33}$ and $C_{12} = C_{11} - 2C_{66}$.
+private def backusConstants (lam μ : ℝ → ℝ) : Fin 6 → ℝ :=
   let C33 := 1 / avg (fun ζ => 1 / (lam ζ + 2 * μ ζ))
   let r := avg (fun ζ => lam ζ / (lam ζ + 2 * μ ζ))
   let C66 := avg μ
   let C11 := avg (fun ζ => 4 * μ ζ * (lam ζ + μ ζ) / (lam ζ + 2 * μ ζ)) + r ^ 2 * C33
   ![C11, C11 - 2 * C66, r * C33, C33, 1 / avg (fun ζ => 1 / μ ζ), C66]
 
-/-- **Voigt index.** The map from symmetric index pairs to Voigt indices:
-$11 \mapsto 0$, $22 \mapsto 1$, $33 \mapsto 2$, $23 \mapsto 3$, $13 \mapsto 4$,
-$12 \mapsto 5$. -/
-def voigtIdx (i j : Fin 3) : Fin 6 :=
+-- Voigt index. The map from symmetric index pairs to Voigt indices:
+-- $11 \mapsto 0$, $22 \mapsto 1$, $33 \mapsto 2$, $23 \mapsto 3$, $13 \mapsto 4$,
+-- $12 \mapsto 5$.
+private def voigtIdx (i j : Fin 3) : Fin 6 :=
   if h : i = j then ⟨i.val, by have := i.isLt; omega⟩
   else ⟨6 - i.val - j.val, by
     have h' : i.val ≠ j.val := fun e => h (Fin.ext e)
@@ -84,10 +82,10 @@ def voigtIdx (i j : Fin 3) : Fin 6 :=
     have := j.isLt
     omega⟩
 
-/-- **Transversely isotropic Voigt matrix.** The $6 \times 6$ Voigt matrix of a
-transversely isotropic medium with symmetry axis $x_3$, built from
-$k = (C_{11}, C_{12}, C_{13}, C_{33}, C_{44}, C_{66})$. -/
-def tiVoigt (k : Fin 6 → ℝ) : Matrix (Fin 6) (Fin 6) ℝ :=
+-- Transversely isotropic Voigt matrix. The $6 \times 6$ Voigt matrix of a
+-- transversely isotropic medium with symmetry axis $x_3$, built from
+-- $k = (C_{11}, C_{12}, C_{13}, C_{33}, C_{44}, C_{66})$.
+private def tiVoigt (k : Fin 6 → ℝ) : Matrix (Fin 6) (Fin 6) ℝ :=
   !![k 0, k 1, k 2, 0, 0, 0;
      k 1, k 0, k 2, 0, 0, 0;
      k 2, k 2, k 3, 0, 0, 0;
@@ -95,21 +93,22 @@ def tiVoigt (k : Fin 6 → ℝ) : Matrix (Fin 6) (Fin 6) ℝ :=
      0, 0, 0, 0, k 4, 0;
      0, 0, 0, 0, 0, k 5]
 
-/-- **Stiffness tensor of a Voigt matrix.** The tensor $C_{ijkl} = V_{IJ}$, where
-$I$ and $J$ are the Voigt indices of the pairs $(i, j)$ and $(k, l)$. -/
-def ofVoigt (V : Matrix (Fin 6) (Fin 6) ℝ) (i j k l : Fin 3) : ℝ :=
+-- Stiffness tensor of a Voigt matrix. The tensor $C_{ijkl} = V_{IJ}$, where
+-- $I$ and $J$ are the Voigt indices of the pairs $(i, j)$ and $(k, l)$.
+private def ofVoigt (V : Matrix (Fin 6) (Fin 6) ℝ) (i j k l : Fin 3) : ℝ :=
   V (voigtIdx i j) (voigtIdx k l)
 
-/-- **Weak elastodynamic solution.** The triple $(u, Du, u_t)$ is a weak solution
-of $\rho u_{tt} - \partial_j(C_{ijkl} \partial_l u_k) = f$ on $\Omega \times (0, T)$
-with clamped boundary and zero initial data: $u$, $Du$ and $u_t$ vanish outside
-$\Omega$ and are square integrable; $Du$ and $u_t$ are the weak gradient and time
-derivative of the zero extension (test functions need not vanish at $t = 0$,
-which encodes $u(0) = 0$); and
-$\iint (-\rho u_t \cdot \partial_t \varphi + C \partial u : \partial \varphi - f \cdot \varphi) = 0$
-for $C^1$ test functions compactly supported in $(-\infty, T) \times \Omega$ (which
-encodes $u_t(0) = 0$). -/
-def IsWeakElastoSolution (Ω : Set (Fin 3 → ℝ)) (T : ℝ) (ρ : (Fin 3 → ℝ) → ℝ)
+-- Weak elastodynamic solution. The triple $(u, Du, u_t)$ is a weak solution
+-- of $\rho u_{tt} - \partial_j(C_{ijkl} \partial_l u_k) = f$ on $\Omega \times (0, T)$
+-- with clamped boundary and zero initial data: $u$, $Du$ and $u_t$ vanish outside
+-- $\Omega$ and are square integrable; $Du$ and $u_t$ are the weak gradient and time
+-- derivative of the zero extension (test functions need not vanish at $t = 0$,
+-- which encodes $u(0) = 0$); and
+-- $\iint (-\rho u_t \cdot \partial_t \varphi + C \partial u : \partial \varphi
+-- - f \cdot \varphi) = 0$
+-- for $C^1$ test functions compactly supported in $(-\infty, T) \times \Omega$ (which
+-- encodes $u_t(0) = 0$).
+private def IsWeakElastoSolution (Ω : Set (Fin 3 → ℝ)) (T : ℝ) (ρ : (Fin 3 → ℝ) → ℝ)
     (C : Fin 3 → Fin 3 → Fin 3 → Fin 3 → (Fin 3 → ℝ) → ℝ) (f : ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ)
     (u : ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ) (Du : ℝ → (Fin 3 → ℝ) → Fin 3 → Fin 3 → ℝ)
     (ut : ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ) : Prop :=
@@ -140,7 +139,8 @@ $\mu \ge \mu_{\ast} > 0$, $\lambda + 2\mu/3 \ge \kappa_{\ast} > 0$ and
 $\rho \ge \rho_{\ast} > 0$:
 1. the Backus constants form a transversely isotropic positive definite
    stiffness (its Voigt matrix is positive definite);
-2. weak solutions $u^\varepsilon$ of the clamped, zero-data layered problem with
+2. on a bounded open $\Omega$ over $(0, T)$, with the same body force $f \in L^2$,
+   weak solutions $u^\varepsilon$ of the clamped, zero-data layered problem with
    coefficients $\lambda(x_3/\varepsilon)$, $\mu(x_3/\varepsilon)$,
    $\rho(x_3/\varepsilon)$ converge to the homogenized solution $u^0$: strongly in
    $L^2(\Omega \times (0, T))$ and with weakly converging gradients;
@@ -148,9 +148,21 @@ $\rho \ge \rho_{\ast} > 0$:
    acoustic tensor for direction $x_3$ is $\operatorname{diag}(C_{44}, C_{44}, C_{33})$),
    and $C_{66} \ge C_{44}$ with equality iff $\mu$ is almost everywhere constant.
 
-Sources: G. E. Backus, *Long-wave elastic anisotropy produced by horizontal
-layering*, Journal of Geophysical Research (1962); G. Mavko, T. Mukerji and
-J. Dvorkin, *The Rock Physics Handbook*. -/
+Sources:
+- G. E. Backus, Long-wave elastic anisotropy produced by horizontal layering, *Journal of
+  Geophysical Research* 67 (1962), pp. 4427–4440,
+  [DOI:10.1029/jz067i011p04427](https://doi.org/10.1029/jz067i011p04427), credited for the effective
+  VTI constants (item 1) and long-wave speeds and $C_{66}\ge C_{44}$ (item 3), as presented in
+  G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University
+  Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753),
+  §4.13, pp. 210–215 (not read; unverified).
+- A. Bensoussan, J.-L. Lions and G. Papanicolaou, *Asymptotic Analysis for Periodic Structures*,
+  North-Holland (1978), reprinted by AMS Chelsea Publishing (2011),
+  [DOI:10.1090/chel/374](https://doi.org/10.1090/chel/374), Chapter 1 (homogenized coefficients) and
+  Chapter 2 (evolution problems), for the limit $\epsilon\to 0$ in item 2 (not read; unverified).
+- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University
+  Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753),
+  §4.13, pp. 210–215, for items 1 and 3 (not read; unverified). -/
 public theorem_wanted backus_long_wavelength_elastic_homogenization
     (lam μ ρ : ℝ → ℝ) (μs κs ρs : ℝ) (hμs : 0 < μs) (hκs : 0 < κs) (hρs : 0 < ρs)
     (hmeas : Measurable lam ∧ Measurable μ ∧ Measurable ρ)
@@ -184,38 +196,50 @@ public theorem_wanted backus_long_wavelength_elastic_homogenization
 
 /-! ## Gassmann and Biot -/
 
-/-- **Biot–Willis coefficient.** $\alpha = 1 - K_{\mathrm{dry}}/K_0$. -/
-def biotWillis (Kdry K0 : ℝ) : ℝ := 1 - Kdry / K0
+-- Biot–Willis coefficient. $\alpha = 1 - K_{\mathrm{dry}}/K_0$.
+private def biotWillis (Kdry K0 : ℝ) : ℝ := 1 - Kdry / K0
 
-/-- **Biot modulus.** The modulus $M$ with
-$1/M = \phi/K_{\mathrm{fl}} + (\alpha - \phi)/K_0$. -/
-def biotModulus (Kdry K0 Kfl φ : ℝ) : ℝ :=
+-- Biot modulus. The modulus $M$ with
+-- $1/M = \phi/K_{\mathrm{fl}} + (\alpha - \phi)/K_0$.
+private def biotModulus (Kdry K0 Kfl φ : ℝ) : ℝ :=
   1 / (φ / Kfl + (biotWillis Kdry K0 - φ) / K0)
 
-/-- **Gassmann saturated bulk modulus.**
-$K_{\mathrm{sat}} = K_{\mathrm{dry}} + \alpha^2 M$. -/
-def gassmannKsat (Kdry K0 Kfl φ : ℝ) : ℝ :=
+-- Gassmann saturated bulk modulus.
+-- $K_{\mathrm{sat}} = K_{\mathrm{dry}} + \alpha^2 M$.
+private def gassmannKsat (Kdry K0 Kfl φ : ℝ) : ℝ :=
   Kdry + biotWillis Kdry K0 ^ 2 * biotModulus Kdry K0 Kfl φ
 
 /-- **Gassmann's poroelastic fluid-substitution theorem.**
-For $0 < K_{\mathrm{dry}} < K_0$, $0 < K_{\mathrm{fl}} \le K_0$ and $\phi \in (0, 1)$:
+For $0 < K_{\mathrm{dry}} < K_0$, $0 < K_{\mathrm{fl}} \le K_0$, $\phi \in (0, 1)$,
+$\mu_{\mathrm{dry}} > 0$ and densities $\rho_0, \rho_{\mathrm{fl}} > 0$, let
+$\alpha = 1 - K_{\mathrm{dry}}/K_0$, $1/M = \phi/K_{\mathrm{fl}} + (\alpha - \phi)/K_0$ and
+$\rho_{\mathrm{sat}} = (1 - \phi)\rho_0 + \phi\rho_{\mathrm{fl}}$:
 in the linear poroelastic (Biot–Willis) constitutive law
 $\sigma = K_{\mathrm{dry}} \varepsilon - \alpha p$, $\zeta = \alpha \varepsilon + p/M$,
 undrained loading ($\zeta = 0$) gives the bulk modulus
 $K_{\mathrm{sat}} = K_{\mathrm{dry}} + \alpha^2 M
 = K_{\mathrm{dry}} + (1 - K_{\mathrm{dry}}/K_0)^2/\Delta$ with
-$\Delta = \phi/K_{\mathrm{fl}} + (1 - \phi)/K_0 - K_{\mathrm{dry}}/K_0^2$; the shear
-modulus is the fluid-independent $\mu_{\mathrm{sat}} = \mu_{\mathrm{dry}}$ (the fluid
-carries no shear); the equivalent form
+$\Delta = \phi/K_{\mathrm{fl}} + (1 - \phi)/K_0 - K_{\mathrm{dry}}/K_0^2$; the
+equivalent form
 $K_{\mathrm{sat}}/(K_0 - K_{\mathrm{sat}})
 = K_{\mathrm{dry}}/(K_0 - K_{\mathrm{dry}}) + K_{\mathrm{fl}}/(\phi(K_0 - K_{\mathrm{fl}}))$
-holds when $K_{\mathrm{fl}} \ne K_0$; $K_{\mathrm{dry}} \le K_{\mathrm{sat}} \le K_0$; and
-the low-frequency speeds $V_P = \sqrt{(K_{\mathrm{sat}} + 4\mu/3)/\rho_{\mathrm{sat}}}$
-and $V_S = \sqrt{\mu/\rho_{\mathrm{sat}}}$ are positive.
+holds when $K_{\mathrm{fl}} \ne K_0$; $K_{\mathrm{dry}} \le K_{\mathrm{sat}} \le K_0$ and
+$M > 0$; and the low-frequency speeds
+$V_P = \sqrt{(K_{\mathrm{sat}} + 4\mu_{\mathrm{dry}}/3)/\rho_{\mathrm{sat}}}$ and
+$V_S = \sqrt{\mu_{\mathrm{dry}}/\rho_{\mathrm{sat}}}$ are positive, with
+$\rho_{\mathrm{sat}} V_P^2 = K_{\mathrm{sat}} + 4\mu_{\mathrm{dry}}/3$.
 
-Sources: F. Gassmann, *Über die Elastizität poröser Medien*,
-Vierteljahrsschrift der Naturforschenden Gesellschaft in Zürich (1951);
-G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*. -/
+Sources:
+- F. Gassmann, Über die Elastizität poröser Medien, *Vierteljahrsschrift der Naturforschenden
+  Gesellschaft in Zürich* 96 (1951), pp. 1–23, credited for the formulas for $K_{\mathrm{sat}}$ and
+  $\mu_{\mathrm{sat}}$, as presented in G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics
+  Handbook*, 2nd ed., Cambridge University Press (2009),
+  [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753), §6.3, pp. 273–282
+  (not read; unverified).
+- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University
+  Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753),
+  §6.3, pp. 273–282, for the formula for $K_{\mathrm{sat}}$, the bounds on
+  $K_{\mathrm{sat}}$ and the wave speeds (not read; unverified). -/
 public theorem_wanted gassmann_poroelastic_fluid_substitution
     (Kdry K0 Kfl φ μdry ρ0 ρfl : ℝ) (hKdry : 0 < Kdry) (hK0 : Kdry < K0)
     (hKfl : 0 < Kfl) (hKflK0 : Kfl ≤ K0) (hφ : 0 < φ) (hφ1 : φ < 1) (hμ : 0 < μdry)
@@ -231,11 +255,11 @@ public theorem_wanted gassmann_poroelastic_fluid_substitution
     0 < Real.sqrt ((Ksat + 4 / 3 * μdry) / ρsat) ∧ 0 < Real.sqrt (μdry / ρsat) ∧
     Real.sqrt ((Ksat + 4 / 3 * μdry) / ρsat) ^ 2 * ρsat = Ksat + 4 / 3 * μdry
 
-/-- **Biot dispersion determinant.** For a compressional plane wave
-$e^{i(kx - \omega t)}$ with $b = \eta/\kappa$, the determinant
-$(Hk^2 - \rho\omega^2)(Mk^2 - m\omega^2 - i\omega b) - (Ck^2 - \rho_f \omega^2)^2$,
-viewed as a function of $k^2$. -/
-def biotDet (H C M ρ ρf m b ω : ℝ) (k2 : ℂ) : ℂ :=
+-- Biot dispersion determinant. For a compressional plane wave
+-- $e^{i(kx - \omega t)}$ with $b = \eta/\kappa$, the determinant
+-- $(Hk^2 - \rho\omega^2)(Mk^2 - m\omega^2 - i\omega b) - (Ck^2 - \rho_f \omega^2)^2$,
+-- viewed as a function of $k^2$.
+private def biotDet (H C M ρ ρf m b ω : ℝ) (k2 : ℂ) : ℂ :=
   ((H : ℂ) * k2 - (ρ * ω ^ 2 : ℝ)) * ((M : ℂ) * k2 - (m * ω ^ 2 : ℝ) - Complex.I * (ω * b : ℝ)) -
     ((C : ℂ) * k2 - (ρf * ω ^ 2 : ℝ)) ^ 2
 
@@ -251,10 +275,24 @@ with rows $(\rho, \rho_f)$ and $(\rho_f, m)$, both positive definite:
    $\omega \to 0^+$ the fast one has $\omega^2/k^2 \to H/\rho$ and the slow one has
    $k^2/(i\omega) \to 1/D$ with $D = (\kappa/\eta)(HM - C^2)/H > 0$ (diffusion).
 
-Sources: M. A. Biot, *Theory of propagation of elastic waves in a
-fluid-saturated porous solid I, II*, Journal of the Acoustical Society of
-America (1956); G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics
-Handbook*. -/
+Sources:
+- M. A. Biot, Theory of propagation of elastic waves in a fluid-saturated porous solid.
+  I. Low-frequency range, *Journal of the Acoustical Society of America* 28 (1956), pp. 168–178,
+  [DOI:10.1121/1.1908239](https://doi.org/10.1121/1.1908239), credited for Biot's equations and
+  items 1 and 2, as presented in G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*,
+  2nd ed., Cambridge University Press (2009),
+  [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753), §6.1, pp. 266–272
+  (not read; unverified).
+- M. A. Biot, Theory of propagation of elastic waves in a fluid-saturated porous solid. II. Higher
+  frequency range, *Journal of the Acoustical Society of America* 28 (1956), pp. 179–191,
+  [DOI:10.1121/1.1908241](https://doi.org/10.1121/1.1908241), credited for the high-frequency
+  propagating fast and slow P waves in item 1, as presented in G. Mavko, T. Mukerji and J. Dvorkin,
+  *The Rock Physics Handbook*, 2nd ed., Cambridge University Press (2009),
+  [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753), §6.1, pp. 266–272
+  (not read; unverified).
+- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University
+  Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753),
+  §6.1, pp. 266–272, for items 1 and 2 (not read; unverified). -/
 public theorem_wanted biot_poroelastic_slow_p_wave_theorem
     (φ ρs ρf T η κ μ Kdry α M : ℝ) (hφ : 0 < φ) (hφ1 : φ < 1) (hρs : 0 < ρs)
     (hρf : 0 < ρf) (hT : 1 ≤ T) (hη : 0 ≤ η) (hκ : 0 < κ) (hμ : 0 < μ) :
@@ -290,24 +328,26 @@ public theorem_wanted biot_poroelastic_slow_p_wave_theorem
 
 /-! ## Eshelby -/
 
-/-- **Isotropic compliance.** The action of the inverse isotropic stiffness,
-$C^{-1} : \sigma = \sigma/(2\mu) - \lambda \operatorname{tr}(\sigma) I/(2\mu(3\lambda + 2\mu))$. -/
-def isoCompliance (lam μ : ℝ) (σ : Fin 3 → Fin 3 → ℝ) (i j : Fin 3) : ℝ :=
+-- Isotropic compliance. The action of the inverse isotropic stiffness,
+-- $C^{-1} : \sigma = \sigma/(2\mu) - \lambda \operatorname{tr}(\sigma) I/(2\mu(3\lambda + 2\mu))$.
+private def isoCompliance (lam μ : ℝ) (σ : Fin 3 → Fin 3 → ℝ) (i j : Fin 3) : ℝ :=
   σ i j / (2 * μ) - lam * (∑ k, σ k k) * kd i j / (2 * μ * (3 * lam + 2 * μ))
 
-/-- **Tensor action.** $(A : e)_{ij} = \sum_{k,l} A_{ijkl} e_{kl}$. -/
-def tact (A : Fin 3 → Fin 3 → Fin 3 → Fin 3 → ℝ) (e : Fin 3 → Fin 3 → ℝ) (i j : Fin 3) : ℝ :=
+-- Tensor action. $(A : e)_{ij} = \sum_{k,l} A_{ijkl} e_{kl}$.
+private def tact (A : Fin 3 → Fin 3 → Fin 3 → Fin 3 → ℝ) (e : Fin 3 → Fin 3 → ℝ)
+    (i j : Fin 3) : ℝ :=
   ∑ k, ∑ l, A i j k l * e k l
 
-/-- **Ellipsoid.** The open solid ellipsoid $\{x : \sum_i x_i^2/a_i^2 < 1\}$. -/
-def ellipsoid (a : Fin 3 → ℝ) : Set (Fin 3 → ℝ) := {x | ∑ i, x i ^ 2 / a i ^ 2 < 1}
+-- Ellipsoid. The open solid ellipsoid $\{x : \sum_i x_i^2/a_i^2 < 1\}$.
+private def ellipsoid (a : Fin 3 → ℝ) : Set (Fin 3 → ℝ) := {x | ∑ i, x i ^ 2 / a i ^ 2 < 1}
 
-/-- **Weak inclusion solution.** The displacement $u$ solves
-$\partial_j(C_{ijkl}(\partial_l u_k - e_{kl})) = 0$ weakly on $\mathbb{R}^3$, where
-the stiffness is $C^{\mathrm{in}}$ on $\Omega$ and $C^{\mathrm{out}}$ outside, and
-$e$ is the eigenstrain field; $u$ is Lipschitz, so $\partial u$ exists almost
-everywhere. -/
-def IsWeakInclusionSolution (Ω : Set (Fin 3 → ℝ)) (Cin Cout : Fin 3 → Fin 3 → Fin 3 → Fin 3 → ℝ)
+-- Weak inclusion solution. The displacement $u$ solves
+-- $\partial_j(C_{ijkl}(\partial_l u_k - e_{kl})) = 0$ weakly on $\mathbb{R}^3$, where
+-- the stiffness is $C^{\mathrm{in}}$ on $\Omega$ and $C^{\mathrm{out}}$ outside, and
+-- $e$ is the eigenstrain field; $u$ is Lipschitz, so $\partial u$ exists almost
+-- everywhere.
+private def IsWeakInclusionSolution (Ω : Set (Fin 3 → ℝ))
+    (Cin Cout : Fin 3 → Fin 3 → Fin 3 → Fin 3 → ℝ)
     (e : (Fin 3 → ℝ) → Fin 3 → Fin 3 → ℝ) (u : (Fin 3 → ℝ) → Fin 3 → ℝ) : Prop :=
   (∃ L : NNReal, LipschitzWith L u) ∧
   ∀ φ : (Fin 3 → ℝ) → Fin 3 → ℝ, (∀ i, ContDiff ℝ 1 (fun x => φ x i)) →
@@ -316,9 +356,9 @@ def IsWeakInclusionSolution (Ω : Set (Fin 3 → ℝ)) (Cin Cout : Fin 3 → Fin
     ∫ x, ∑ i, ∑ j, ∑ k, ∑ l, (if x ∈ Ω then Cin i j k l else Cout i j k l) *
       (pd (fun y => u y k) l x - e x k l) * pd (fun y => φ y i) j x = 0
 
-/-- **Decaying gradient.** The displacement gradient $\partial u$ tends to $0$ at
-infinity (where it is defined). -/
-def GradDecays (u : (Fin 3 → ℝ) → Fin 3 → ℝ) : Prop :=
+-- Decaying gradient. The displacement gradient $\partial u$ tends to $0$ at
+-- infinity (where it is defined).
+private def GradDecays (u : (Fin 3 → ℝ) → Fin 3 → ℝ) : Prop :=
   ∀ ε > 0, ∃ R, ∀ x, R < eucNorm x → ∀ k l, |pd (fun y => u y k) l x| < ε
 
 /-- **Eshelby's ellipsoidal inclusion theorem.**
@@ -331,14 +371,29 @@ For an isotropic solid ($\mu > 0$, $3\lambda + 2\mu > 0$, $\nu = \lambda/(2(\lam
 2. for a sphere
    $S_{ijkl} = \frac{5\nu - 1}{15(1 - \nu)} \delta_{ij} \delta_{kl}
    + \frac{4 - 5\nu}{15(1 - \nu)} (\delta_{ik} \delta_{jl} + \delta_{il} \delta_{jk})$;
-3. for an isotropic inhomogeneity $C^{\ast}$ under remote strain
-   $\varepsilon^\infty$, the interior strain is uniform and solves
-   $\varepsilon + S : C^{-1} : (C^{\ast} - C) : \varepsilon = \varepsilon^\infty$ (the
-   unique solution when that map is injective on symmetric matrices).
+3. for an isotropic inhomogeneity $C^\ast$ under remote strain
+   $\varepsilon^\infty$, if the map
+   $\varepsilon \mapsto \varepsilon + S : C^{-1} : (C^\ast - C) : \varepsilon$ is injective
+   on symmetric matrices, the interior strain is uniform and is the solution of
+   $\varepsilon + S : C^{-1} : (C^\ast - C) : \varepsilon = \varepsilon^\infty$.
 
-Sources: J. D. Eshelby, *The determination of the elastic field of an
-ellipsoidal inclusion, and related problems*, Proceedings of the Royal Society
-A (1957); G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*. -/
+Sources:
+- J. D. Eshelby, The determination of the elastic field of an ellipsoidal inclusion, and related
+  problems, *Proceedings of the Royal Society of London A* 241 (1957), pp. 376–396,
+  [DOI:10.1098/rspa.1957.0133](https://doi.org/10.1098/rspa.1957.0133), credited for items 1 and 2
+  as presented in G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed.,
+  Cambridge University Press (2009),
+  [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753), §2.9, pp. 56–68, and
+  credited for the ellipsoidal inhomogeneity equivalent-inclusion equation in item 3 as presented in
+  T. Mura, *Micromechanics of Defects in Solids*, 2nd ed., Martinus Nijhoff / Springer Netherlands
+  (1987), [DOI:10.1007/978-94-009-3489-4](https://doi.org/10.1007/978-94-009-3489-4), Chapter 4
+  (Ellipsoidal inhomogeneities), pp. 177–239 (not read; unverified).
+- G. Mavko, T. Mukerji and J. Dvorkin, *The Rock Physics Handbook*, 2nd ed., Cambridge University
+  Press (2009), [DOI:10.1017/CBO9780511626753](https://doi.org/10.1017/CBO9780511626753),
+  §2.9, pp. 56–68, for items 1 and 2 (not read; unverified).
+- T. Mura, *Micromechanics of Defects in Solids*, 2nd ed., Martinus Nijhoff / Springer Netherlands
+  (1987), [DOI:10.1007/978-94-009-3489-4](https://doi.org/10.1007/978-94-009-3489-4), Chapter 4
+  (Ellipsoidal inhomogeneities), pp. 177–239, for item 3 (not read; unverified). -/
 public theorem_wanted eshelby_ellipsoidal_inclusion_theorem :
     ∃ Sf : ℝ → (Fin 3 → ℝ) → Fin 3 → Fin 3 → Fin 3 → Fin 3 → ℝ,
       (∀ ν (a : Fin 3 → ℝ) (t : ℝ), 0 < t → Sf ν (t • a) = Sf ν a) ∧
