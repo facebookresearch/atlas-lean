@@ -142,7 +142,7 @@ noncomputable def cdc_monomialBcf (s : Finset (Sym2 (Site d))) :
   simp only [cdc_monomialBcf, BoundedContinuousFunction.mkOfCompact_apply, cdc_monomialCM_apply]
 
 lemma cdc_integral_monomialBcf (s : Finset (Sym2 (Site d)))
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsFiniteMeasure μ] :
+    (μ : Measure (ConfigSpace (Sym2 (Site d)))) :
     (∫ ω, cdc_monomialBcf s ω ∂μ) = μ.real (cdc_multiOpenEvent s) := by
   have heq : (fun ω => cdc_monomialBcf s ω)
       = Set.indicator (cdc_multiOpenEvent s) (fun _ => (1 : ℝ)) := by

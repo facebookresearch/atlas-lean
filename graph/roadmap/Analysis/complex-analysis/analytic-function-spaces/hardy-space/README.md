@@ -1,5 +1,6 @@
 # Hardy space
 
+- [Boundary Hardy spaces and Szegő kernels on smooth domains](boundary-traces-and-szego-kernels/README.md)
 - [Squared norms of the Szegő kernel coefficients](norm-sq-szego-coeff.md)
 - [Szegő kernel coefficients lie in ℓ²](mem-p-szego-kernel.md)
 - [Szegő kernel of the Hardy space](szego-kernel.md)

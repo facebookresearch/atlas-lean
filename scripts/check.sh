@@ -65,6 +65,7 @@ check_structure() {
     scripts/checks/check_axioms.sh scripts/checks/check_axioms.lean scripts/checks/audit_compiled_modules.py \
     scripts/checks/check_diagnostics.sh scripts/checks/check_health.sh \
     scripts/checks/check_declaration_collisions.sh scripts/checks/check_declaration_collisions.lean \
+    scripts/checks/check_declaration_collisions_bounded.lean \
     scripts/checks/list_v2_modules.sh \
     scripts/check_lake_surface.py scripts/check_copyright.py scripts/test_scripts.sh \
     scripts/checks/check_open_conjectures_provenance.py OpenConjectures/provenance.json; do
@@ -91,6 +92,7 @@ if [[ "$scope" == all || "$scope" == preflight ]]; then
   run_check "maintenance script regressions" scripts/test_scripts.sh
   run_check "library policy" scripts/checks/check_health.sh
   run_check "copyright headers" python3 scripts/check_copyright.py --all
+  run_check "new quoted passages" python3 -I scripts/checks/check_quoted_passages.py
   # Every OpenConjectures source must have a reviewed provenance record (fails closed).
   run_check "OpenConjectures provenance" python3 scripts/checks/check_open_conjectures_provenance.py
 fi

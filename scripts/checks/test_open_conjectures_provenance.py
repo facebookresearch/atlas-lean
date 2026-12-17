@@ -436,10 +436,11 @@ class GraphExclusionTests(unittest.TestCase):
 
     def test_graph_and_index_inputs_exclude_it(self):
         modules = (ROOT / "scripts/checks/list_v2_modules.sh").read_text()
-        workflow = (ROOT / ".github/workflows/blueprint-pages.yml").read_text()
-        self.assertIn("scripts/checks/list_v2_modules.sh v2-modules.txt", workflow)
-        self.assertIn("scripts/graph/dump_v2_dependencies.lean v2-modules.txt", workflow)
-        for text in (modules, workflow):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text()
+        dump = workflow.split("      - name: Dump the declarations' dependencies\n", 1)[1].split("\n      - name:", 1)[0]
+        self.assertIn("scripts/checks/list_v2_modules.sh v2-modules.txt", [line.strip() for line in dump.splitlines()])
+        self.assertIn("scripts/graph/dump_v2_dependencies.lean v2-modules.txt", dump)
+        for text in (modules, dump):
             self.assertNotIn("OpenConjectures", text)
 
     def test_build_and_audit_include_it(self):
