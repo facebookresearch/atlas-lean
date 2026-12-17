@@ -21,3 +21,7 @@ Multiplicative large sieve and Barban–Davenport–Halberstam mean-square bound
 - [The diagonal estimate for Maynard's unweighted sieve sum](maynard-unweighted-sieve-diagonal.md)
 - [Prime progression decomposition for one Maynard shift](maynard-prime-progression-decomposition.md)
 - [Averaging the Selberg transform over one Maynard coordinate](maynard-prime-transform-comparison.md)
+- [Singular series of a finite shift set](../../prime-patterns/hardy-littlewood-prime-tuples-conjecture/hardy-littlewood-singular-series.md)
+- [Squarefree generalized divisor sum bound](gpy-squarefree-divisor-sum-bound.md)
+- [Leading term of the GPY double contour integral](gpy-double-contour-leading-term.md)
+- [Dyadic second moment of the GPY sieve weight](gpy-dyadic-normalization.md)
