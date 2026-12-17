@@ -25,19 +25,21 @@ Moreover, for every bumpy (in particular $C^\infty$-generic) metric $g$ on $M^{n
 
 ## Proof depends on
 
+
 - [First and second variation of hypersurface area and the Jacobi operator](../mean-curvature-flow/first-and-second-variation-of-hypersurface-area.md)
 - [Simons's identity, minimal hypercone stability, and Bernstein's theorem up to n = 7](simons-inequality-and-minimal-cones.md)
 - [Riemannian volume](../../../../../differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
+- [Mod-2 almost minimization in concentric annuli](almost-minimizing-varifolds-in-annuli.md)
+- [Varifold instability detects the Morse index of a smooth minimal hypersurface](unstable-variations-and-morse-index.md)
+- [Weighted area for prescribed mean curvature](prescribed-mean-curvature-functional.md)
 
 ## Expansion
 
-A complete expansion should decompose the Almgren–Pitts theory into:
-
-1. Almgren's isomorphism $\pi_k(\mathcal{Z}_n(M; \mathbb{Z}_2)) \cong H_{n+k}(M; \mathbb{Z}_2)$ and discrete-to-continuous interpolation theorems for flat-norm sweepouts.
-2. Pitts's pull-tight deformation theorem producing a critical sequence whose min-max varifold limits are stationary.
-3. Combinatorial tightening and the almost-minimizing property in concentric annuli.
-4. Schoen–Simon curvature estimates and regularity theory for stable minimal hypersurfaces in ambient dimension $3 \le n + 1 \le 7$ (relying on Simons's cone nonexistence up to dimension $7$), proving smoothness and embeddedness of the min-max limit.
-5. Marques–Neves deformation theorem bounding Morse index by $p$ and Zhou's prescribed-mean-curvature approximation proving the multiplicity-one conjecture for bumpy metrics.
+1. Prove Almgren’s isomorphism $\pi_k(\mathcal Z_n(M;\mathbb Z_2),0)\cong H_{n+k}(M;\mathbb Z_2)$ for $k\ge 1$, and establish the discretization and discrete-to-continuous interpolation theorems for flat-norm sweepouts.
+2. Prove Pitts’s pull-tight deformation theorem, including the construction of a critical sequence all of whose width-level varifold limits are stationary.
+3. Using the annular almost-minimizing condition, prove the combinatorial tightening argument that produces a critical varifold satisfying that condition in concentric annuli.
+4. Prove the Schoen–Simon curvature estimates and stable regularity in ambient dimensions $3\le n+1\le 7$, including the use of Simons’s cone exclusion and the passage from stationarity and annular almost minimization to smooth embedded support.
+5. Use the smooth Morse-index criterion for varifold instability to prove the Marques–Neves deformation theorem and derive the index bound for the $p$-width. For Zhou’s multiplicity-one theorem, establish the relative boundary sweepout construction at the $p$-width, the prescribed-mean-curvature min-max approximation using the weighted area functional, and the limit argument yielding two-sidedness and multiplicity one for bumpy metrics.
 
 ## Sources
 
