@@ -16,3 +16,7 @@ Undecidability of deciding whether a polynomial equation has a solution in the r
 - [Hilbert's tenth problem is undecidable over every infinite finitely generated ring](h10-over-every-finitely-generated-ring.md)
 - [Every Turing degree contains a set of primes whose subring of the rationals has Hilbert's tenth problem as hard as its jump](htp-complete-subrings-of-the-rationals.md)
 - [Existence of rational points with height comparison conditions is undecidable](rational-points-with-height-conditions-undecidable.md)
+- [Denominator ideal of a nonzero element of a number field](number-field-denominator-ideal.md)
+- [Coprime denominator ideals for a quotient](quotient-coprime-denominator-ideals.md)
+- [A root of unity from an integral Pell equation has order dividing four](pell-unit-torsion-order-divides-four.md)
+- [Fourth-power descent for norm-one units in the quadratic construction](fourth-power-norm-one-unit-descent.md)
