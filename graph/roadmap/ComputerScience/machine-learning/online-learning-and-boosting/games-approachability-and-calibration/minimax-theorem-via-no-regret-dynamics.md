@@ -6,21 +6,9 @@ $$
 \max_{j \in J} \sum_i \bar p(i) M(i,j) - \min_{i \in I} \sum_j \bar q(j) M(i,j) \le 4D\sqrt{\frac{\ln N}{T}}.
 $$
 
-Consequently von Neumann's minimax theorem holds for $M$: $\max_{q \in \Delta(J)} \min_{i \in I} \sum_j q(j) M(i,j) = \min_{p \in \Delta(I)} \max_{j \in J} \sum_i p(i) M(i,j)$, both optima are attained, and $\bar p$, $\bar q$ are optimal up to $4D\sqrt{\ln N/T}$.
-
-## Proof sketch
-
-Write $v_t = \sum_{i,j} p_t(i) q_t(j) M(i,j)$ and $R = 2\sqrt{T \ln N}$. The regret bound of multiplicative weights for losses in $[0,1]$ gives $\sum_t v_t \le \min_i \sum_t \sum_j q_t(j) M(i,j) + D R$ for the row player and $\sum_t v_t \ge \max_j \sum_t \sum_i p_t(i) M(i,j) - D R$ for the column player. Dividing by $T$ and combining, the gap is at most $2D R/T = 4D\sqrt{\ln N/T}$. Since $\min_{i} \sum_j q(j) M(i,j) \le \max_j \sum_i p(i) M(i,j)$ for all $p, q$, the displayed gap bound sandwiches max-min and min-max within $4D\sqrt{\ln N/T}$; let $T \to \infty$, and use compactness of the simplices and continuity for attainment.
-
-## Depends on
-
-- [Von Neumann's minimax theorem](../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-minimax.md)
-
-## Proof depends on
-
-- [Regret of multiplicative weights: $\eta \sum |\ell| + \ln n/\eta$ and $2\sqrt{T \ln n}$ at every horizon](../regret-in-the-experts-setting/multiplicative-weights-regret-bound.md)
+Moreover [von Neumann's minimax theorem](../../../../GameTheory/noncooperative-games/von-neumann-s-minimax-theorem/matrix-game-minimax.md) holds for $M$: some $q^\star \in \Delta(J)$ maximizes $\min_{i \in I} \sum_j q(j) M(i,j)$, some $p^\star \in \Delta(I)$ minimizes $\max_{j \in J} \sum_i p(i) M(i,j)$, the two optima are equal, and $\bar p$, $\bar q$ are optimal up to $\varepsilon = 4D\sqrt{\ln N/T}$: $\max_j \sum_i \bar p(i) M(i,j) \le \max_j \sum_i p^\star(i) M(i,j) + \varepsilon$ and $\min_i \sum_j \bar q(j) M(i,j) \ge \min_i \sum_j q^\star(j) M(i,j) - \varepsilon$.
 
 ## Sources
 
-- Avrim Blum and Yishay Mansour, "Learning, Regret Minimization, and Equilibria", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Algorithmic Game Theory, Cambridge University Press, 2007, Chapter 4.
-- Yoav Freund and Robert E. Schapire, "Adaptive Game Playing Using Multiplicative Weights", Games and Economic Behavior, 1999.
+- Avrim Blum and Yishay Mansour, "Learning, Regret Minimization, and Equilibria", in N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Algorithmic Game Theory, Cambridge University Press, 2007, Chapter 4: Section 4.3, Theorem 4.6 (regret), and Section 4.4 (minimax from external regret).
+- Yoav Freund and Robert E. Schapire, "Adaptive Game Playing Using Multiplicative Weights", Games and Economic Behavior 29 (1999), 79–103, Section 5 (minimax using exponential weights against a best response). The finite-horizon bound for two players both using multiplicative weights is derived here.
