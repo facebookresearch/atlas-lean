@@ -18,26 +18,34 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 /-!
 # Clarke's stoichiometric network analysis extreme-current stability theorem
 
-For a mass-action network with stoichiometric matrix `N`, reactant-complex matrix `Y` and
-extreme currents `E_1, …, E_p` of its flux cone, positive steady states and rate constants are
-parametrized by inverse concentrations `h > 0` and positive steady-state fluxes `v* = E j`,
-and the Jacobian is `J = -V(j) diag(h)` with the current matrix `V(j) = -N diag(E j) Yᵀ`. The
-characteristic polynomial of `J` has coefficients `a_m(j, h) = ∑_{|S| = m} V(j)[S] ∏_{i ∈ S} h_i`
-built from principal minors, and a negative principal minor of `V(E_k)` of order at most the
-rank `s` of `N` yields positive rate constants with a positive steady state that is not
-linearly asymptotically stable within its stoichiometric compatibility class.
+Consider a mass-action network with $n$ species, $r$ reactions, integer stoichiometric matrix
+$N \in \mathbb Z^{n \times r}$ and reactant-complex matrix $Y \in \mathbb N^{n \times r}$, whose
+column $y_j$ is the reactant complex of reaction $j$. With rate constants $\kappa_j$ the
+reaction rates are $v_j(x) = \kappa_j x^{y_j}$, where $x^{y} = \prod_i x_i^{y_i}$ and
+$0^0 = 1$, and the vector field is $F(x) = N v(x)$. The flux cone is
+$\mathcal C = \{ v \in [0, \infty)^r : N v = 0 \}$; a nonzero $e \in \mathcal C$ spans an
+extreme ray of $\mathcal C$ when every decomposition $e = a + b$ with $a, b \in \mathcal C$ has
+$a$ a real multiple of $e$. Let the columns $E_1, \dots, E_p$ of $E \in \mathbb R^{r \times p}$
+be extreme currents: each spans an extreme ray, and every vector spanning an extreme ray is a
+positive multiple of some $E_k$.
 
-Conventions: `n` species (`Fin n`), `r` reactions (`Fin r`), `p` extreme currents (`Fin p`).
-Column `j` of `Y` is the reactant complex `y_j`, and `v_j(x) = κ_j x^{y_j}` with the monomial
-`Domains.Biology.Dynamics.ComplexDetailedBalance.monomial`. A Jacobian is the matrix of
-partial derivatives. "Not linearly asymptotically stable within the stoichiometric
-compatibility class" means that `J`, restricted to the complexified stoichiometric subspace
-`im N`, has an eigenvalue with nonnegative real part. The source's closing remark that, absent
-negative minors, instability can arise only through vanishing coefficients or Hurwitz
-determinants is commentary; its formal content, nonnegativity of all `a_m`, is stated.
+Positive steady states and rate constants are parametrized by inverse concentrations
+$h_i = 1 / x^*_i$ and steady-state fluxes $v^* = E j$ with convex coordinates $j \in \mathbb R^p$,
+and the Jacobian at the steady state is $J = -V(j) \operatorname{diag}(h)$ with the current
+matrix $V(j) = -N \operatorname{diag}(E j)\, Y^{\mathsf T}$. The characteristic polynomial of
+$J$ is built from the principal minors $V(j)[S]$, the determinants of the submatrices of $V(j)$
+on the rows and columns in $S \subseteq \{1, \dots, n\}$ (with $V(j)[\emptyset] = 1$), through
+the coefficients
 
-Sources: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics
-43 (1980), 1–215, https://doi.org/10.1002/9780470142622.ch1.
+$$a_m(j, h) = \sum_{\lvert S \rvert = m} V(j)[S] \prod_{i \in S} h_i ,$$
+
+and a negative principal minor of order at most the rank of $N$ at an extreme current yields
+positive rate constants with a positive steady state that is not linearly asymptotically stable
+within its stoichiometric compatibility class: the Jacobian, restricted to the complexified
+stoichiometric subspace $\operatorname{im} N$, has an eigenvalue with nonnegative real part.
+
+Source: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics 43
+(1980), 1–215 (not read; unverified).
 -/
 
 @[expose] public section
@@ -46,195 +54,160 @@ namespace WantedExt.Chemistry.StoichiometricKinetics
 
 open Matrix Domains.Biology.Dynamics.ComplexDetailedBalance
 
-/-- The real stoichiometric matrix `N ∈ ℝ^{n × r}` obtained by casting the integer one.
+/-- **Clarke's convex parametrization of steady states.** Let $N \in \mathbb Z^{n \times r}$
+and $Y \in \mathbb N^{n \times r}$ be the stoichiometric and reactant-complex matrices of a
+mass-action network, with rates $v_j(x) = \kappa_j x^{y_j}$ ($y_j$ the column $j$ of $Y$,
+$x^{y} = \prod_i x_i^{y_i}$, $0^0 = 1$) and vector field $F(x) = N v(x)$, and let the columns
+of $E \in \mathbb R^{r \times p}$ be extreme currents of the flux cone
+$\mathcal C = \{ v \in [0, \infty)^r : N v = 0 \}$ (each column spans an extreme ray of
+$\mathcal C$, and every vector spanning an extreme ray is a positive multiple of a column).
+Write $V(j) = -N \operatorname{diag}(E j)\, Y^{\mathsf T}$ for $j \in \mathbb R^p$.
 
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-noncomputable def clarkeStoich {n r : ℕ} (N : Matrix (Fin n) (Fin r) ℤ) :
-    Matrix (Fin n) (Fin r) ℝ :=
-  N.map (Int.cast : ℤ → ℝ)
+1. For all rate constants $\kappa \in (0, \infty)^r$ and every steady state
+   $x^* \in (0, \infty)^n$, $F(x^*) = 0$, put $h_i = 1 / x^*_i$ and $v^* = v(x^*)$. Then
+   $v^* \in \mathcal C$, every $v^*_j > 0$, $\kappa_j = v^*_j\, h^{y_j}$ for every $j$,
+   $v^* = E j$ for some $j \in [0, \infty)^p$, and for every $j \in \mathbb R^p$ with
+   $v^* = E j$ the matrix $-V(j) \operatorname{diag}(h)$ is the Jacobian of $F$ at $x^*$: its
+   entry $(i, k)$ is the derivative at $x^*_k$ of $t \mapsto F_i(x^*)$ with the coordinate
+   $x^*_k$ replaced by $t$.
+2. Conversely, for every $h \in (0, \infty)^n$ and every $v^* \in \mathcal C$ with all
+   $v^*_j > 0$, the rate constants $\kappa_j = v^*_j\, h^{y_j}$ and the point
+   $x^*_i = 1 / h_i$ are positive, $F(x^*) = 0$ for these rate constants, and $v(x^*) = v^*$.
 
-/-- The mass-action reaction rates `v_j(x) = κ_j x^{y_j}`, where `y_j` is column `j` of `Y`.
-
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-noncomputable def clarkeRates {n r : ℕ} (Y : Matrix (Fin n) (Fin r) ℕ) (κ : Fin r → ℝ)
-    (x : Fin n → ℝ) : Fin r → ℝ :=
-  fun j ↦ κ j * monomial x (fun i ↦ Y i j)
-
-/-- The mass-action vector field `x ↦ N v(x)`.
-
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-noncomputable def clarkeField {n r : ℕ} (N : Matrix (Fin n) (Fin r) ℤ)
-    (Y : Matrix (Fin n) (Fin r) ℕ) (κ : Fin r → ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
-  clarkeStoich N *ᵥ clarkeRates Y κ x
-
-/-- The flux cone `𝒞 = {v ∈ ℝ^r_{≥ 0} : N v = 0}`.
-
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-def clarkeFluxCone {n r : ℕ} (N : Matrix (Fin n) (Fin r) ℤ) : Set (Fin r → ℝ) :=
-  {v | (∀ j, 0 ≤ v j) ∧ clarkeStoich N *ᵥ v = 0}
-
-/-- `e` spans an extreme ray of the flux cone: `e ∈ 𝒞`, `e ≠ 0`, and whenever `e = a + b` with
-`a, b ∈ 𝒞`, the vector `a` is a multiple of `e`.
-
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-def ClarkeIsExtremeCurrent {n r : ℕ} (N : Matrix (Fin n) (Fin r) ℤ) (e : Fin r → ℝ) : Prop :=
-  e ∈ clarkeFluxCone N ∧ e ≠ 0 ∧
-    ∀ a ∈ clarkeFluxCone N, ∀ b ∈ clarkeFluxCone N, a + b = e → ∃ t : ℝ, a = t • e
-
-/-- The columns `E_1, …, E_p` of `E` are the extreme currents: each column spans an extreme
-ray of the flux cone, and every vector spanning an extreme ray is a positive multiple of
-some column.
-
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-def ClarkeExtremeCurrents {n r p : ℕ} (N : Matrix (Fin n) (Fin r) ℤ)
-    (E : Matrix (Fin r) (Fin p) ℝ) : Prop :=
-  (∀ k : Fin p, ClarkeIsExtremeCurrent N (fun j ↦ E j k)) ∧
-    ∀ e : Fin r → ℝ, ClarkeIsExtremeCurrent N e →
-      ∃ (k : Fin p) (t : ℝ), 0 < t ∧ e = t • fun j ↦ E j k
-
-/-- The current matrix `V(j) = -N diag(E j) Yᵀ ∈ ℝ^{n × n}` in convex coordinates `j ∈ ℝ^p`.
-
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-noncomputable def clarkeCurrentMatrix {n r p : ℕ} (N : Matrix (Fin n) (Fin r) ℤ)
-    (Y : Matrix (Fin n) (Fin r) ℕ) (E : Matrix (Fin r) (Fin p) ℝ) (j : Fin p → ℝ) :
-    Matrix (Fin n) (Fin n) ℝ :=
-  -(clarkeStoich N * Matrix.diagonal (E *ᵥ j) * (Y.map (Nat.cast : ℕ → ℝ))ᵀ)
-
-/-- The principal minor `M[S]` of a square matrix on the rows and columns in `S`
-(equal to `1` for `S = ∅`).
-
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-noncomputable def clarkePrincipalMinor {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
-    (S : Finset (Fin n)) : ℝ :=
-  (M.submatrix (fun i : S ↦ (i : Fin n)) (fun i : S ↦ (i : Fin n))).det
-
-/-- The coefficient `a_m(j, h) = ∑_{|S| = m} V(j)[S] ∏_{i ∈ S} h_i`.
-
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-noncomputable def clarkeCoeff {n r p : ℕ} (N : Matrix (Fin n) (Fin r) ℤ)
-    (Y : Matrix (Fin n) (Fin r) ℕ)
-    (E : Matrix (Fin r) (Fin p) ℝ) (j : Fin p → ℝ) (h : Fin n → ℝ) (m : ℕ) : ℝ :=
-  ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard m,
-    clarkePrincipalMinor (clarkeCurrentMatrix N Y E j) S * ∏ i ∈ S, h i
-
-/-- The polynomial `q(λ) = ∑_{m = 0}^{s} a_m(j, h) λ^{s - m}`, with `s` the rank of `N`.
-
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-noncomputable def clarkeReducedCharpoly {n r p : ℕ} (N : Matrix (Fin n) (Fin r) ℤ)
-    (Y : Matrix (Fin n) (Fin r) ℕ) (E : Matrix (Fin r) (Fin p) ℝ) (j : Fin p → ℝ)
-    (h : Fin n → ℝ) : Polynomial ℝ :=
-  ∑ m ∈ Finset.range ((clarkeStoich N).rank + 1),
-    Polynomial.C (clarkeCoeff N Y E j h m) * Polynomial.X ^ ((clarkeStoich N).rank - m)
-
-/-- `J` is the Jacobian (matrix of partial derivatives `J i k = ∂F_i/∂x_k`) of `F` at `x`.
-
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-def ClarkeIsJacobian {n : ℕ} (F : (Fin n → ℝ) → Fin n → ℝ) (x : Fin n → ℝ)
-    (J : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∀ i k : Fin n, HasDerivAt (fun t : ℝ ↦ F (Function.update x k t) i) (J i k) (x k)
-
-/-- `μ` is an eigenvalue of `J` on the complexified stoichiometric subspace `im N`: some
-nonzero `w = N u` (`u ∈ ℂ^r`) has `J w = μ w`.
-
-Sources: B. L. Clarke, Advances in Chemical Physics 43 (1980), 1–215,
-https://doi.org/10.1002/9780470142622.ch1. -/
-def ClarkeEigenOnStoichSubspace {n r : ℕ} (N : Matrix (Fin n) (Fin r) ℤ)
-    (J : Matrix (Fin n) (Fin n) ℝ) (μ : ℂ) : Prop :=
-  ∃ w : Fin n → ℂ, w ≠ 0 ∧ (∃ u : Fin r → ℂ, w = N.map (Int.cast : ℤ → ℂ) *ᵥ u) ∧
-    J.map (algebraMap ℝ ℂ) *ᵥ w = μ • w
-
-/-- Clarke, part (1), convex parametrization: for positive rate constants `κ` and a positive
-steady state `x*`, put `h_i = 1 / x*_i` and `v* = v(x*)`. Then `v*` is a positive element of
-the flux cone, `κ_j = v*_j ∏_i h_i^{y_{ji}}`, `v* = E j` for some `j ≥ 0`, and for every `j`
-with `v* = E j` the Jacobian at `x*` is `J = -V(j) diag(h)`. Conversely every pair `h > 0`,
-`v* ∈ 𝒞` with `v* > 0` arises this way from `x* = 1 / h` and `κ_j = v*_j ∏_i h_i^{y_{ji}}`.
-These two maps are mutually inverse, giving the bijection of the source.
-
-Sources: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics
-43 (1980), 1–215, https://doi.org/10.1002/9780470142622.ch1. -/
+Source: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics 43
+(1980), 1–215 (not read; unverified). -/
 public theorem_wanted clarke_convex_parametrization {n r p : ℕ} (N : Matrix (Fin n) (Fin r) ℤ)
     (Y : Matrix (Fin n) (Fin r) ℕ) (E : Matrix (Fin r) (Fin p) ℝ) :
-    ClarkeExtremeCurrents N E →
+    let Nr : Matrix (Fin n) (Fin r) ℝ := N.map (Int.cast : ℤ → ℝ)
+    let rates : (Fin r → ℝ) → (Fin n → ℝ) → Fin r → ℝ :=
+      fun κ x j ↦ κ j * monomial x (fun i ↦ Y i j)
+    let field : (Fin r → ℝ) → (Fin n → ℝ) → Fin n → ℝ := fun κ x ↦ Nr *ᵥ rates κ x
+    let cone : Set (Fin r → ℝ) := {v | (∀ j, 0 ≤ v j) ∧ Nr *ᵥ v = 0}
+    let extreme : (Fin r → ℝ) → Prop := fun e ↦ e ∈ cone ∧ e ≠ 0 ∧
+      ∀ a ∈ cone, ∀ b ∈ cone, a + b = e → ∃ t : ℝ, a = t • e
+    let V : (Fin p → ℝ) → Matrix (Fin n) (Fin n) ℝ := fun jc ↦
+      -(Nr * Matrix.diagonal (E *ᵥ jc) * (Y.map (Nat.cast : ℕ → ℝ))ᵀ)
+    ((∀ k : Fin p, extreme (fun j ↦ E j k)) ∧
+      ∀ e : Fin r → ℝ, extreme e → ∃ (k : Fin p) (t : ℝ), 0 < t ∧ e = t • fun j ↦ E j k) →
       (∀ (κ : Fin r → ℝ) (xstar : Fin n → ℝ), (∀ j, 0 < κ j) → (∀ i, 0 < xstar i) →
-        clarkeField N Y κ xstar = 0 →
+        field κ xstar = 0 →
           let h : Fin n → ℝ := fun i ↦ (xstar i)⁻¹
-          let vstar : Fin r → ℝ := clarkeRates Y κ xstar
-          vstar ∈ clarkeFluxCone N ∧ (∀ j, 0 < vstar j) ∧
+          let vstar : Fin r → ℝ := rates κ xstar
+          vstar ∈ cone ∧ (∀ j, 0 < vstar j) ∧
           (∀ j, κ j = vstar j * monomial h (fun i ↦ Y i j)) ∧
           (∃ jc : Fin p → ℝ, (∀ k, 0 ≤ jc k) ∧ vstar = E *ᵥ jc) ∧
           ∀ jc : Fin p → ℝ, vstar = E *ᵥ jc →
-            ClarkeIsJacobian (clarkeField N Y κ) xstar
-              (-(clarkeCurrentMatrix N Y E jc) * Matrix.diagonal h)) ∧
-      ∀ (h : Fin n → ℝ) (vstar : Fin r → ℝ), (∀ i, 0 < h i) → vstar ∈ clarkeFluxCone N →
+            ∀ a b : Fin n, HasDerivAt (fun t : ℝ ↦ field κ (Function.update xstar b t) a)
+              ((-(V jc) * Matrix.diagonal h) a b) (xstar b)) ∧
+      ∀ (h : Fin n → ℝ) (vstar : Fin r → ℝ), (∀ i, 0 < h i) → vstar ∈ cone →
         (∀ j, 0 < vstar j) →
           let κ : Fin r → ℝ := fun j ↦ vstar j * monomial h (fun i ↦ Y i j)
           let xstar : Fin n → ℝ := fun i ↦ (h i)⁻¹
-          (∀ j, 0 < κ j) ∧ (∀ i, 0 < xstar i) ∧ clarkeField N Y κ xstar = 0 ∧
-            clarkeRates Y κ xstar = vstar
+          (∀ j, 0 < κ j) ∧ (∀ i, 0 < xstar i) ∧ field κ xstar = 0 ∧ rates κ xstar = vstar
 
-/-- Clarke, part (2), characteristic polynomial: for `J = -V(j) diag(h)` and `s = rank N`,
-`det(λ I - J) = λ^{n - s} q(λ)` with `q(λ) = ∑_{m ≤ s} a_m(j, h) λ^{s - m}`, the coefficients
-`a_m` vanish for `m > s`, and the eigenvalues of `J` on the stoichiometric subspace `im N` are
-exactly the complex roots of `q`. Each principal minor `V(j)[S]` is a homogeneous polynomial
-of degree `|S|` in `j`.
+/-- **Clarke's characteristic polynomial in terms of principal minors.** Let
+$N \in \mathbb Z^{n \times r}$, $Y \in \mathbb N^{n \times r}$ and $E \in \mathbb R^{r \times p}$
+be arbitrary, let $s$ be the rank of $N$ over $\mathbb R$, and for $j \in \mathbb R^p$ let
+$V(j) = -N \operatorname{diag}(E j)\, Y^{\mathsf T}$. For $S \subseteq \{1, \dots, n\}$ let
+$V(j)[S]$ be the determinant of the submatrix of $V(j)$ on the rows and columns in $S$ (equal
+to $1$ for $S = \emptyset$), and for $h \in \mathbb R^n$ let
+$a_m(j, h) = \sum_{\lvert S \rvert = m} V(j)[S] \prod_{i \in S} h_i$ and
+$q(\lambda) = \sum_{m=0}^{s} a_m(j, h)\, \lambda^{s - m}$. Then for all $j \in \mathbb R^p$ and
+$h \in \mathbb R^n$, with $J = -V(j) \operatorname{diag}(h)$:
 
-Sources: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics
-43 (1980), 1–215, https://doi.org/10.1002/9780470142622.ch1. -/
+- $\det(\lambda I - J) = \lambda^{n - s}\, q(\lambda)$;
+- $a_m(j, h) = 0$ for every $m > s$;
+- a complex number $\mu$ is an eigenvalue of $J$ on the complexified stoichiometric subspace,
+  that is, $J w = \mu w$ for some nonzero $w = N u$ with $u \in \mathbb C^r$, if and only if
+  $q(\mu) = 0$.
+
+Moreover, for every $S \subseteq \{1, \dots, n\}$ the minor $V(j)[S]$ is, as a function of
+$j \in \mathbb R^p$, given by a homogeneous polynomial of degree $\lvert S \rvert$ in $j$ with
+real coefficients.
+
+Source: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics 43
+(1980), 1–215 (not read; unverified). -/
 public theorem_wanted clarke_charpoly_principal_minors {n r p : ℕ}
     (N : Matrix (Fin n) (Fin r) ℤ) (Y : Matrix (Fin n) (Fin r) ℕ)
     (E : Matrix (Fin r) (Fin p) ℝ) :
-    (∀ (j : Fin p → ℝ) (h : Fin n → ℝ),
-      let J : Matrix (Fin n) (Fin n) ℝ := -(clarkeCurrentMatrix N Y E j) * Matrix.diagonal h
-      J.charpoly = Polynomial.X ^ (n - (clarkeStoich N).rank) *
-          clarkeReducedCharpoly N Y E j h ∧
-        (∀ m : ℕ, (clarkeStoich N).rank < m → clarkeCoeff N Y E j h m = 0) ∧
-        ∀ μ : ℂ, ClarkeEigenOnStoichSubspace N J μ ↔
-          ((clarkeReducedCharpoly N Y E j h).map (algebraMap ℝ ℂ)).IsRoot μ) ∧
+    let Nr : Matrix (Fin n) (Fin r) ℝ := N.map (Int.cast : ℤ → ℝ)
+    let V : (Fin p → ℝ) → Matrix (Fin n) (Fin n) ℝ := fun jc ↦
+      -(Nr * Matrix.diagonal (E *ᵥ jc) * (Y.map (Nat.cast : ℕ → ℝ))ᵀ)
+    let minor : Matrix (Fin n) (Fin n) ℝ → Finset (Fin n) → ℝ := fun M S ↦
+      (M.submatrix (fun i : S ↦ (i : Fin n)) (fun i : S ↦ (i : Fin n))).det
+    let coeff : (Fin p → ℝ) → (Fin n → ℝ) → ℕ → ℝ := fun jc h m ↦
+      ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard m, minor (V jc) S * ∏ i ∈ S, h i
+    let q : (Fin p → ℝ) → (Fin n → ℝ) → Polynomial ℝ := fun jc h ↦
+      ∑ m ∈ Finset.range (Nr.rank + 1), Polynomial.C (coeff jc h m) * Polynomial.X ^ (Nr.rank - m)
+    (∀ (jc : Fin p → ℝ) (h : Fin n → ℝ),
+      let J : Matrix (Fin n) (Fin n) ℝ := -(V jc) * Matrix.diagonal h
+      J.charpoly = Polynomial.X ^ (n - Nr.rank) * q jc h ∧
+        (∀ m : ℕ, Nr.rank < m → coeff jc h m = 0) ∧
+        ∀ μ : ℂ,
+          (∃ w : Fin n → ℂ, w ≠ 0 ∧ (∃ u : Fin r → ℂ, w = N.map (Int.cast : ℤ → ℂ) *ᵥ u) ∧
+            J.map (algebraMap ℝ ℂ) *ᵥ w = μ • w) ↔
+          ((q jc h).map (algebraMap ℝ ℂ)).IsRoot μ) ∧
     ∀ S : Finset (Fin n), ∃ P : MvPolynomial (Fin p) ℝ, P.IsHomogeneous S.card ∧
-      ∀ j : Fin p → ℝ, clarkePrincipalMinor (clarkeCurrentMatrix N Y E j) S =
-        MvPolynomial.eval j P
+      ∀ jc : Fin p → ℝ, minor (V jc) S = MvPolynomial.eval jc P
 
-/-- Clarke, part (3), extreme-current instability. For fixed `j`, some `h > 0` has
-`a_m(j, h) < 0` iff some principal minor `V(j)[S]` with `|S| = m` is negative. If the network
-is consistent (the flux cone contains a vector with all entries positive) and, for some
-extreme current `E_k` and some `S` with `1 ≤ |S| ≤ s = rank N`, the minor of `V(E_k)` on `S`
-is negative, then there are positive rate constants and a positive steady state whose
-Jacobian has an eigenvalue with nonnegative real part on the stoichiometric subspace, so the
-steady state is not linearly asymptotically stable within its stoichiometric compatibility
-class. If no principal minor of order at most `s` of any `V(j)`, `j ≥ 0`, is negative, then
-`a_m(j, h) ≥ 0` for all `j ≥ 0`, `h > 0` and `m ≤ s`.
+/-- **Clarke's extreme-current instability theorem.** With $N$, $Y$, $E$, $s$, $V(j)$, the
+principal minors $V(j)[S]$ and the coefficients $a_m(j, h)$ as in the characteristic-polynomial
+statement, the rates $v_j(x) = \kappa_j x^{y_j}$ and the vector field $F(x) = N v(x)$ as in the
+convex parametrization, and the flux cone $\mathcal C = \{ v \in [0, \infty)^r : N v = 0 \}$:
 
-Sources: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics
-43 (1980), 1–215, https://doi.org/10.1002/9780470142622.ch1. -/
+1. For every $j \in \mathbb R^p$ and every $m$, some $h \in (0, \infty)^n$ has
+   $a_m(j, h) < 0$ if and only if some $S$ with $\lvert S \rvert = m$ has $V(j)[S] < 0$.
+2. Suppose the columns of $E$ are extreme currents of $\mathcal C$ (each spans an extreme ray,
+   and every vector spanning an extreme ray is a positive multiple of a column) and the network
+   is consistent: some $v \in \mathcal C$ has every entry positive. If for some extreme current
+   $E_k$ and some $S$ with $1 \le \lvert S \rvert \le s$ the minor $V(e_k)[S]$ is negative, where
+   $e_k$ is the $k$-th standard basis vector of $\mathbb R^p$, then there are rate constants
+   $\kappa \in (0, \infty)^r$, a steady state $x^* \in (0, \infty)^n$ with $F(x^*) = 0$, and the
+   Jacobian $J$ of $F$ at $x^*$ (its entry $(i, k)$ is the derivative at $x^*_k$ of
+   $t \mapsto F_i(x^*)$ with $x^*_k$ replaced by $t$), such that $J$ has an eigenvalue $\mu$
+   with $\operatorname{Re} \mu \ge 0$ on the complexified stoichiometric subspace:
+   $J w = \mu w$ for some nonzero $w = N u$ with $u \in \mathbb C^r$.
+3. If no principal minor $V(j)[S]$ with $\lvert S \rvert \le s$ is negative for any
+   $j \in [0, \infty)^p$, then $a_m(j, h) \ge 0$ for all $j \in [0, \infty)^p$,
+   $h \in (0, \infty)^n$ and $m \le s$.
+
+Source: B. L. Clarke, *Stability of complex reaction networks*, Advances in Chemical Physics 43
+(1980), 1–215 (not read; unverified). -/
 public theorem_wanted clarke_extreme_current_instability {n r p : ℕ}
     (N : Matrix (Fin n) (Fin r) ℤ) (Y : Matrix (Fin n) (Fin r) ℕ)
     (E : Matrix (Fin r) (Fin p) ℝ) :
-    (∀ (j : Fin p → ℝ) (m : ℕ),
-      (∃ h : Fin n → ℝ, (∀ i, 0 < h i) ∧ clarkeCoeff N Y E j h m < 0) ↔
-        ∃ S : Finset (Fin n), S.card = m ∧
-          clarkePrincipalMinor (clarkeCurrentMatrix N Y E j) S < 0) ∧
-    (ClarkeExtremeCurrents N E → (∃ v ∈ clarkeFluxCone N, ∀ j, 0 < v j) →
-      ∀ (k : Fin p) (S : Finset (Fin n)), 1 ≤ S.card → S.card ≤ (clarkeStoich N).rank →
-        clarkePrincipalMinor (clarkeCurrentMatrix N Y E (Pi.single k 1)) S < 0 →
+    let Nr : Matrix (Fin n) (Fin r) ℝ := N.map (Int.cast : ℤ → ℝ)
+    let rates : (Fin r → ℝ) → (Fin n → ℝ) → Fin r → ℝ :=
+      fun κ x j ↦ κ j * monomial x (fun i ↦ Y i j)
+    let field : (Fin r → ℝ) → (Fin n → ℝ) → Fin n → ℝ := fun κ x ↦ Nr *ᵥ rates κ x
+    let cone : Set (Fin r → ℝ) := {v | (∀ j, 0 ≤ v j) ∧ Nr *ᵥ v = 0}
+    let extreme : (Fin r → ℝ) → Prop := fun e ↦ e ∈ cone ∧ e ≠ 0 ∧
+      ∀ a ∈ cone, ∀ b ∈ cone, a + b = e → ∃ t : ℝ, a = t • e
+    let V : (Fin p → ℝ) → Matrix (Fin n) (Fin n) ℝ := fun jc ↦
+      -(Nr * Matrix.diagonal (E *ᵥ jc) * (Y.map (Nat.cast : ℕ → ℝ))ᵀ)
+    let minor : Matrix (Fin n) (Fin n) ℝ → Finset (Fin n) → ℝ := fun M S ↦
+      (M.submatrix (fun i : S ↦ (i : Fin n)) (fun i : S ↦ (i : Fin n))).det
+    let coeff : (Fin p → ℝ) → (Fin n → ℝ) → ℕ → ℝ := fun jc h m ↦
+      ∑ S ∈ (Finset.univ : Finset (Fin n)).powersetCard m, minor (V jc) S * ∏ i ∈ S, h i
+    (∀ (jc : Fin p → ℝ) (m : ℕ),
+      (∃ h : Fin n → ℝ, (∀ i, 0 < h i) ∧ coeff jc h m < 0) ↔
+        ∃ S : Finset (Fin n), S.card = m ∧ minor (V jc) S < 0) ∧
+    (((∀ k : Fin p, extreme (fun j ↦ E j k)) ∧
+        ∀ e : Fin r → ℝ, extreme e → ∃ (k : Fin p) (t : ℝ), 0 < t ∧ e = t • fun j ↦ E j k) →
+      (∃ v ∈ cone, ∀ j, 0 < v j) →
+      ∀ (k : Fin p) (S : Finset (Fin n)), 1 ≤ S.card → S.card ≤ Nr.rank →
+        minor (V (Pi.single k 1)) S < 0 →
           ∃ κ : Fin r → ℝ, (∀ j, 0 < κ j) ∧ ∃ xstar : Fin n → ℝ, (∀ i, 0 < xstar i) ∧
-            clarkeField N Y κ xstar = 0 ∧ ∃ J : Matrix (Fin n) (Fin n) ℝ,
-              ClarkeIsJacobian (clarkeField N Y κ) xstar J ∧
-                ∃ μ : ℂ, 0 ≤ μ.re ∧ ClarkeEigenOnStoichSubspace N J μ) ∧
-    ((∀ j : Fin p → ℝ, (∀ k, 0 ≤ j k) → ∀ S : Finset (Fin n),
-        S.card ≤ (clarkeStoich N).rank →
-          0 ≤ clarkePrincipalMinor (clarkeCurrentMatrix N Y E j) S) →
-      ∀ (j : Fin p → ℝ) (h : Fin n → ℝ), (∀ k, 0 ≤ j k) → (∀ i, 0 < h i) →
-        ∀ m : ℕ, m ≤ (clarkeStoich N).rank → 0 ≤ clarkeCoeff N Y E j h m)
+            field κ xstar = 0 ∧ ∃ J : Matrix (Fin n) (Fin n) ℝ,
+              (∀ a b : Fin n,
+                HasDerivAt (fun t : ℝ ↦ field κ (Function.update xstar b t) a) (J a b)
+                  (xstar b)) ∧
+              ∃ μ : ℂ, 0 ≤ μ.re ∧ ∃ w : Fin n → ℂ, w ≠ 0 ∧
+                (∃ u : Fin r → ℂ, w = N.map (Int.cast : ℤ → ℂ) *ᵥ u) ∧
+                J.map (algebraMap ℝ ℂ) *ᵥ w = μ • w) ∧
+    ((∀ jc : Fin p → ℝ, (∀ k, 0 ≤ jc k) → ∀ S : Finset (Fin n),
+        S.card ≤ Nr.rank → 0 ≤ minor (V jc) S) →
+      ∀ (jc : Fin p → ℝ) (h : Fin n → ℝ), (∀ k, 0 ≤ jc k) → (∀ i, 0 < h i) →
+        ∀ m : ℕ, m ≤ Nr.rank → 0 ≤ coeff jc h m)
 
 end WantedExt.Chemistry.StoichiometricKinetics
