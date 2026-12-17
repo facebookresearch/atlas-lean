@@ -18,4 +18,4 @@ Counting basic objects under simple constraints: subsets, multisets and function
 - [Special counting sequences](special-counting-sequences/README.md)
 - [Symmetric powers as nondecreasing finite tuples](symmetric-powers-as-nondecreasing-finite-tuples/README.md)
 - [Symmetric words containing a fixed multiset](symmetric-words-containing-a-fixed-multiset/README.md)
-- [Exactly `g` of finitely many events](measure-real-set-of-ncard-eq.md)
+- [Inclusion–exclusion principle](inclusion-exclusion-principle/README.md)

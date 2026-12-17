@@ -20,3 +20,4 @@ Covering and placement problems on lattices and boards: domino and lozenge tilin
 - [Quarter-period factorizations of the triangular tiling numbers](quarter-period-factorizations.md)
 - [Tauraso's Cassini-type identity](domino-tilings-l-grid-via-fibonacci.md)
 - [Common multiple shapes of polyominoes](common-multiple-shapes-of-polyominoes/README.md)
+- [Rook numbers and hit polynomials](rook-numbers-and-hit-polynomials/README.md)

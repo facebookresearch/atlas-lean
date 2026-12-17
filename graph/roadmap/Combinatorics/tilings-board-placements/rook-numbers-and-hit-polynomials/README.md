@@ -1,4 +1,4 @@
-# Rook Theory
+# Rook numbers and hit polynomials
 
 - [Rook numbers on a board](rook-number.md)
 - [Permutation hit numbers](hit-number.md)

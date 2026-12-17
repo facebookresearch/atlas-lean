@@ -1,4 +1,4 @@
-# Group Testing
+# Combinatorial group testing
 
 - [Separable test matrix](is-separable.md)
 - [Disjunct test matrix](is-disjunct.md)

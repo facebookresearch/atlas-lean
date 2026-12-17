@@ -11,3 +11,5 @@
 - [Recursion for the finite $Q$-Pochhammer symbol](q-poch-fin-succ.md)
 - [Product formula for Gaussian binomial coefficients](gauss-binom-mul-q-poch-fin-mul-q-poch-fi.md)
 - [Ehrenborg–Readdy expansion of the Gaussian coefficient](gaussian-pair-sorted-expansion.md)
+- [Word Inversions](word-inversions/README.md)
+- [Finite $q$-binomial theorem](prod-one-add-mul-pow-eq-sum-gauss-binom.md)

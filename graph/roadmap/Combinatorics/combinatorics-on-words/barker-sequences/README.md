@@ -1,4 +1,4 @@
-# Barker Sequence
+# Barker sequences
 
 - [Aperiodic Autocorrelation](aperiodic-autocorrelation.md)
 - [Is Barker Sequence](is-barker-sequence.md)

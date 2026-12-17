@@ -9,6 +9,7 @@ Colour the vertices of a triangulated simplex so that each vertex avoids the col
 - [Sperner colouring of the grid triangle](is-sperner-colouring.md)
 - [Sperner's lemma in dimension two (parity form)](odd-card-rainbow.md)
 - [Sperner's lemma in dimension two](exists-rainbow.md)
+- [Sperner Parity](sperner-parity/README.md)
 
 ## Related topics
 
