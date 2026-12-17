@@ -58,7 +58,8 @@ theorem productComparison_injective :
   intro a b hab
   apply moduleRoos_eq_of_coordinates A
   intro m
-  have h := congrArg (fun x : (sequentialProduct (A ⋙ ModuleCat.restrictScalars.{v} f)) =>
+  have h := congrArg (fun x :
+    (sequentialProduct (A ⋙ ModuleCat.restrictScalars.{v} f) : ModuleCat.{v} R) =>
     (Pi.π (fun m : ℕ => (A ⋙ (ModuleCat.restrictScalars.{v} f)).obj (op m)) m).hom x) hab
   simpa only [productComparison_coordinate] using h
 
@@ -69,7 +70,7 @@ theorem productComparison_surjective :
   intro b
   let eS := ModuleCat.piIsoPi (fun m : ℕ => A.obj (op m))
   let eR := ModuleCat.piIsoPi (fun m : ℕ => (A ⋙ (ModuleCat.restrictScalars.{v} f)).obj (op m))
-  let a : (sequentialProduct A) := eS.inv.hom (eR.hom.hom b)
+  let a : (sequentialProduct A : ModuleCat.{v} S) := eS.inv.hom (eR.hom.hom b)
   refine ⟨a, ?_⟩
   apply moduleRoos_eq_of_coordinates (A ⋙ (ModuleCat.restrictScalars.{v} f))
   intro m

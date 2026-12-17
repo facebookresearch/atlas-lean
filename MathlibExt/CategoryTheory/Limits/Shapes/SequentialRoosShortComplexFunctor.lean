@@ -11,6 +11,7 @@ module
 public import MathlibExt.CategoryTheory.Limits.Shapes.SequentialRoosLimitComparison
 public import MathlibExt.CategoryTheory.Limits.Shapes.ModuleRoosEventuallyEpimorphic
 public import Mathlib.Algebra.Homology.ShortComplex.Basic
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 
 /-!
 # The original Roos short complex as a coefficient-natural functor
@@ -76,7 +77,7 @@ def sequentialLimitShortComplexFunctor : (ℕᵒᵖ ⥤ C) ⥤ ShortComplex C wh
   obj := sequentialLimitShortComplex
   map := sequentialLimitShortComplexMap
   map_id := sequentialLimitShortComplexMap_id
-  map_comp := sequentialLimitShortComplexMap_comp
+  map_comp f g := sequentialLimitShortComplexMap_comp (C := C) f g
 
 namespace SequentialRoos
 
