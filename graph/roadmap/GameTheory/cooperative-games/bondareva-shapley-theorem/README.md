@@ -12,3 +12,6 @@
 - [The core is one hyperplane cut by finitely many half-spaces](set-of-is-core-allocation-eq.md)
 - [The core is convex](convex-set-of-is-core-allocation.md)
 - [The core is closed](is-closed-set-of-is-core-allocation.md)
+- [Bird: minimum-cost spanning tree games have nonempty cores](spanning-tree-games-have-nonempty-core.md)
+- [Shapley–Shubik: the core of the assignment game is a lattice with seller-optimal and buyer-optimal points](shapley-shubik-assignment-game.md)
+- [Faigle–Kern–Kuipers: computing the nucleolus of minimum-cost spanning tree games is NP-hard](computing-the-nucleolus-is-np-hard.md)

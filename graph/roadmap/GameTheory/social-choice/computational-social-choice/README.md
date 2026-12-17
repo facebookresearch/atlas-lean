@@ -12,3 +12,8 @@
 - [Distortion of cardinal utilities](distortion-of-cardinal-utilities/README.md)
 - [Panel selection by sortition](panel-selection-by-sortition/README.md)
 - [Weighted feedback arc set on tournaments](weighted-feedback-arc-set-on-tournaments/README.md)
+- [Hemaspaandra–Hemaspaandra–Rothe: Dodgson winner and ranking problems are complete for parallel access to NP](dodgson-winner-is-theta-2-p-complete.md)
+- [Hemaspaandra–Spakowski–Vogel: Kemeny winner determination is complete for parallel access to NP](kemeny-winner-is-theta-2-p-complete.md)
+- [Ailon–Charikar–Newman: pivoting for feedback arc set in tournaments and rank aggregation](ailon-charikar-newman-rank-aggregation.md)
+- [Brandt et al.: a counterexample to Schwartz's tournament equilibrium set conjecture](schwartz-conjecture-counterexample.md)
+- [Aziz–Gaspers–Gudmundsson–Mackenzie–Mattei–Walsh: PAV winner determination is NP-complete](proportional-approval-voting-is-np-hard.md)

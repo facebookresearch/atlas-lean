@@ -7,3 +7,4 @@
 - [Equilibrium diameter at most 4α/√n + 9](equilibrium-diameter-at-most-4-n-9.md)
 - [Equilibrium diameter O(√α) and price of anarchy O(√α)](equilibrium-diameter-o-and-price-of-anarchy-o.md)
 - [Price of stability of the local connection game](price-of-stability-of-the-local-connection-game.md)
+- [Demaine–Hajiaghayi–Mahini–Zadimoghaddam: the price of anarchy of the sum network creation game](demaine-et-al-network-creation-price-of-anarchy.md)

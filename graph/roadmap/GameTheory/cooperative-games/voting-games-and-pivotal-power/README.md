@@ -79,3 +79,4 @@
 - [Shapley–Shubik power in `(3; 3, 1, 1)` is `(1, 0, 0)`](shapley-formula-dictator-game.md)
 - [Veto players of `(3; 3, 1, 1)`](is-veto-dictator-game-iff.md)
 - [The core of `(3; 3, 1, 1)` is the single allocation `(1, 0, 0)`](is-core-allocation-dictator-game-iff.md)
+- [Matsui–Matsui: deciding positive Banzhaf or Shapley–Shubik power is NP-complete](computing-power-indices-is-hard.md)

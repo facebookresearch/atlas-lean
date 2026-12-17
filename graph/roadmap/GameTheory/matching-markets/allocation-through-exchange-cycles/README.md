@@ -6,6 +6,9 @@ Allocation of indivisible goods without money in which agents are matched by cle
 - [Multi-hospital kidney exchange](multi-hospital-kidney-exchange/README.md)
 - [Dual-donor organ exchange](dual-donor-organ-exchange/README.md)
 - [Respecting improvement in housing markets](respecting-improvement-in-housing-markets/README.md)
+- [Ma: characterization of the top trading cycles mechanism](ma-characterization-of-top-trading-cycles.md)
+- [Abdulkadiroğlu–Sönmez: top trading cycles for house allocation with existing tenants](house-allocation-with-existing-tenants.md)
+- [Roth–Sönmez–Ünver: priority and egalitarian mechanisms for pairwise kidney exchange](roth-sonmez-unver-pairwise-kidney-exchange.md)
 
 ## Related topics
 

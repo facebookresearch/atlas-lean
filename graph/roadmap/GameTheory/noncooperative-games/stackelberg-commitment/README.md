@@ -31,3 +31,4 @@
 - [Exaggeration is optimal for a convex–concave objective](exists-is-exaggeration-forall-value-le.md)
 - [Relabelling states and signals](value-swap.md)
 - [Downplaying is optimal for a concave–convex objective](exists-is-downplay-forall-value-le.md)
+- [Dughmi–Xu: the computational complexity of Bayesian persuasion](dughmi-xu-algorithmic-bayesian-persuasion.md)

@@ -58,3 +58,7 @@
 - [Btt Monotone maximin](btt-monotone-maximin.md)
 - [Greedy Manipulation maximin sound](greedy-manipulation-maximin-sound.md)
 - [Maximin](greedy-manipulation-maximin-iff.md)
+- [Bartholdi–Orlin: manipulating single-winner single transferable vote is NP-complete](bartholdi-orlin-stv-manipulation-np-complete.md)
+- [Conitzer–Sandholm–Lang: the number of candidates at which coalitional weighted manipulation becomes hard](conitzer-sandholm-lang-coalitional-manipulation.md)
+- [Friedgut–Kalai–Keller–Nisan: quantitative Gibbard–Satterthwaite for three alternatives](fkkn-quantitative-gibbard-satterthwaite.md)
+- [Mossel–Rácz: a quantitative Gibbard–Satterthwaite theorem without neutrality](mossel-racz-quantitative-gibbard-satterthwaite.md)

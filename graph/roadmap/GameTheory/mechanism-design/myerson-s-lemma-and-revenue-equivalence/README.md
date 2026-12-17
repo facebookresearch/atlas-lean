@@ -35,6 +35,7 @@ An agent with a value $t \in [a, b]$ who reports $s$ to a single-parameter mecha
 - [Payment equivalence for allocation rules agreeing on the value interval](payment-eq-on-of-allocation-eq-on.md)
 - [Expected revenue gap from the lowest types' utilities](integral-sum-payment-sub-eq-of-interim-a.md)
 - [Revenue equivalence for identical interim assignments](integral-sum-payment-eq-of-interim-alloc.md)
+- [Alaei–Hartline–Niazadeh–Pountourakis–Yuan: anonymous pricing versus the ex ante relaxation](anonymous-pricing-is-an-e-approximation.md)
 
 ## Related topics
 

@@ -29,3 +29,5 @@
 - [Marginal single](marginal-single.md)
 - [Marginal convex Comb Pair](marginal-convex-comb-pair.md)
 - [Exists same marginals different expected Value](exists-same-marginals-different-expected.md)
+- [Dughmi–Roughgarden: black-box reductions for truthful approximation](dughmi-roughgarden-black-box-reductions.md)
+- [Hartline–Kleinberg–Malekian: Bayesian incentive compatibility via matchings](black-box-bayesian-incentive-compatibility.md)

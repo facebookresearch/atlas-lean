@@ -63,6 +63,9 @@ For two stable matchings of a marriage market, giving every man the partner he p
 - [Men weakly lose in the meet](not-lt-inf-apply-left.md)
 - [Men weakly lose in the meet](not-lt-inf-apply-right.md)
 - [Stable Matching distributive](stable-matching-distributive.md)
+- [Irving's stable roommates algorithm](irving-stable-roommates-algorithm.md)
+- [Irving–Leather–Gusfield: egalitarian stable marriage via rotations](egalitarian-stable-matching-via-rotations.md)
+- [Irving–Leather: counting stable matchings is #P-complete](counting-stable-matchings-is-sharp-p-complete.md)
 
 ## Related topics
 

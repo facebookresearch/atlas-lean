@@ -17,3 +17,4 @@
 - [Marginal contributions in a graph game](to-game-marginal.md)
 - [Nonnegative edges give increasing marginal contributions](is-supermodular-on-to-game.md)
 - [A graph game with nonnegative edge weights is convex](is-convex-to-game.md)
+- [Ieong–Shoham: marginal contribution nets](marginal-contribution-nets.md)

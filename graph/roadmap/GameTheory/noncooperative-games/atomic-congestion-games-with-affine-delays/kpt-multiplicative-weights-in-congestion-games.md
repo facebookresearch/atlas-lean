@@ -1,0 +1,45 @@
+# Kleinberg–Piliouras–Tardos: multiplicative updates in congestion games concentrate on weakly stable equilibria
+
+In atomic congestion games the continuous-time limit of multiplicative-weights learning converges, from almost every start, to weakly stable Nash equilibria; for almost every choice of edge costs these are exactly the pure Nash equilibria, and a noisy discrete version spends almost all steps near approximately stable fixed points.
+
+**Theorem (Kleinberg, Piliouras and Tardos, 2009).** Let $\Gamma = (N, E, (\mathcal S_i)_{i \in N}, (c_e)_{e \in E})$ be an atomic congestion game with a finite set $N$ of players, a finite set $E$ of edges, nonempty finite strategy sets $\mathcal S_i \subseteq 2^E$, and edge costs $c_e(k) \in \mathbb R$ for loads $k = 1, \dots, |N|$; a pure profile $S$ gives player $i$ cost $\sum_{e \in S_i} c_e(k_e(S))$, where $k_e(S)$ is the number of players using $e$. A mixed profile is a list $p = (p^i)_{i \in N}$ of distributions $p^i$ on $\mathcal S_i$. A mixed Nash equilibrium $p$ is *weakly stable* if for every two distinct players $i, j$ and every strategy $Q$ in the support of $p^j$, when $j$ switches to the pure strategy $Q$ and every other player keeps its mixed strategy, player $i$ is still indifferent among all strategies in the support of $p^i$ (they need not remain best responses). Every pure Nash equilibrium is weakly stable. Under the update rule in which player $i$ multiplies the weight of strategy $R$ by $(1 - \varepsilon\beta(i,p))^{c}$ when $R$ has cost $c$ and renormalizes, with $0 < \beta(i,p) \le 1$, the limit $\varepsilon \to 0$ (time rescaled) is the ordinary differential equation
+
+$$
+\dot p^i_R = \beta(i, p)\, p^i_R \sum_{\bar R \in \mathcal S_i} p^i_{\bar R}\bigl(c^i(\bar R) - c^i(R)\bigr),
+$$
+
+where $c^i(R)$ is the expected cost of $R$ to player $i$ against $p^{-i}$; for $\beta \equiv 1$ (Hedge) this is the replicator dynamic. Then:
+
+1. (Theorem 3.9.) From all initial points outside a set of Lebesgue measure zero, the solution of this differential equation converges to the set of weakly stable Nash equilibria.
+2. (Theorems 4.1 and 4.2.) Fix the combinatorial structure (players, edges and strategy sets), so that a game is a vector $\vec c \in \mathbb R^{M}$ of the values $c_e(k)$. There is a nonzero polynomial $W$ on $\mathbb R^{M}$ such that every game having a weakly stable equilibrium that is not pure satisfies $W(\vec c) = 0$. Hence for all $\vec c$ outside a Lebesgue-null set, every weakly stable equilibrium is a pure Nash equilibrium.
+3. (Theorem 5.2.) Call a fixed point *$\nu$-stable* if the Jacobian of the vector field (with $\beta \equiv 1$) has no eigenvalue with real part greater than $\nu$, and call a Nash equilibrium $p$ *$\bar\nu$-weakly stable* if for every two distinct players $i, j$, with $Q \sim p^j$ and independent $R, \bar R \sim p^i$, $\mathbb E\,\bigl|c^i_Q(R) - c^i_Q(\bar R)\bigr| \le \bar\nu$, where $c^i_Q$ is player $i$'s expected cost when $j$ plays $Q$ purely and the others keep their mixed strategies. The absolute value matters: without it the expectation vanishes for every $p$, by symmetry in $R$ and $\bar R$. For $\bar\nu = 0$ this is weak stability. Then for every $\bar\nu > 0$ there is $\nu > 0$ such that every $\nu$-stable Nash equilibrium is $\bar\nu$-weakly stable.
+
+The source also analyses a discrete process (Theorem 5.1): with nondecreasing costs and every player running $\mathrm{Hedge}(\varepsilon)$ with a small added noise (mixing with the uniform distribution and a random transfer of mass between two strategies), for every $\nu > 0$, every small enough $\varepsilon$ and every long enough horizon $T$, with probability at least $1 - \nu$ the process spends all but at most $\nu T$ of the first $T$ steps near $\nu$-stable fixed points. A noisy state is never exactly a fixed point (for instance, multiplicative updates started from positive weights never set an inferior strategy's weight to zero), and the extended abstract does not quantify the neighbourhood, so that discrete claim is not part of this statement.
+
+The genericity in item 2 cannot be dropped: in a load-balancing game with one player, two identical machines and constant costs, every mixed strategy is a weakly stable equilibrium.
+
+## Expansion
+
+The argument has three steps. First, the potential $\Phi(S) = \sum_{e}\sum_{k=1}^{k_e(S)} c_e(k)$ of the congestion game, in expectation under the mixed profile, is a Lyapunov function for the differential equation: its time derivative is $-\sum_i \beta(i,p)\sum_{R < \bar R} p^i_R p^i_{\bar R}(c^i(R) - c^i(\bar R))^2 \le 0$, with equality exactly at fixed points (Theorem 3.2), and the fixed points are the profiles in which every player mixes only among strategies of equal cost (Theorem 3.1). Second, fixed points that are not Nash equilibria are unstable, and at a stable Nash equilibrium the Jacobian restricted to the support has trace $0$ and, by a nonsymmetric Efron–Stein inequality, $\operatorname{tr}(J^2) \ge 0$; together with the absence of eigenvalues in the open right half-plane this forces nilpotency, which yields the linear relations on two-player marginal costs that define weak stability (Theorems 3.6–3.8). Third, weakly stable equilibria satisfy a system of polynomial equations in $(p, \vec c)$, and an algebraic version of Sard's theorem shows that the projection of the set of non-pure solutions to cost space lies in the zero set of a nonzero polynomial (Theorem 4.2). For item 3, let $J$ be the Jacobian restricted to the support coordinates at the Nash equilibrium, of dimension at most $M$, the total number of strategies. By Theorem 3.6, $\operatorname{tr} J = 0$, and $\operatorname{tr}(J^2)$ equals a weighted sum, with nonnegative weights $p^i_R p^i_{\bar R} p^j_Q p^j_{\bar Q}$, of the squares of the second differences $c^i(R, Q) - c^i(\bar R, Q) - c^i(R, \bar Q) + c^i(\bar R, \bar Q)$. If every eigenvalue $\lambda$ has $\operatorname{Re}\lambda \le \nu$, then $\sum \operatorname{Re}\lambda = 0$ forces $\operatorname{Re}\lambda \ge -(M - 1)\nu$, and since $J$ is real, $\operatorname{tr}(J^2) = \sum_\lambda \operatorname{Re}(\lambda^2) \le \sum_\lambda (\operatorname{Re}\lambda)^2 \le M^3 \nu^2$. (The source's proof prints the sharper estimate $\operatorname{tr}(J^2) \le \nu^2 M$, which is false: four players each choosing between a shared resource of latency $c(k) = k$ and a private resource of cost $5/2$, at $p_i = 1/2$, give a Jacobian with eigenvalues $-3/4, 1/4, 1/4, 1/4$ on the simplex, which is $\tfrac14$-stable, while $\operatorname{tr}(J^2) = 3/4 \gt 8 \cdot (1/4)^2$. The weaker bound suffices for the qualitative statement, since it still tends to $0$ with $\nu$ for a fixed game.) Since at a Nash equilibrium the cost difference $D_Q = c^i_Q(R) - c^i_Q(\bar R)$ of two support strategies has mean zero over $Q \sim p^j$, $\mathbb E_{Q, \bar Q}(D_Q - D_{\bar Q})^2 = 2\operatorname{Var}(D_Q)$, and the bound on the second differences controls $\mathbb E|D_Q| \le \sqrt{\operatorname{Var}(D_Q)}$. The discrete statement couples the noisy updates to the flow and amortizes the steps spent away from $\nu$-stable points against the expected decrease of the potential.
+
+Key unstated prerequisites needed before this node is ready for formalization:
+
+- Congestion games and their Rosenthal potential, and the expected potential of a mixed profile as a Lyapunov function for the differential equation above.
+- The characterization of fixed points (Theorem 3.1), the Jacobian formula (Theorem 3.3), and the trace identities of Theorems 3.6 and 3.7.
+- Generic convergence of a gradient-like flow to its stable fixed points (all but a measure-zero set of initial conditions).
+- An algebraic Sard theorem for regular maps of complex varieties, used for the genericity statement.
+- A stochastic-approximation coupling of the noisy discrete updates with the flow, with the noise model of Section 5.
+
+## Depends on
+
+- [Hedge (multiplicative-weights) dynamics in a finite game](../no-regret-dynamics/learning-dynamics-in-games/hedge-multiplicative-weights-dynamics-in-a-finite-game.md)
+- [Finite potential games have pure Nash equilibria](../potential-games/exists-is-pure-nash.md)
+
+## Proof depends on
+
+- [Hedge (multiplicative-weights) dynamics in a finite game](../no-regret-dynamics/learning-dynamics-in-games/hedge-multiplicative-weights-dynamics-in-a-finite-game.md)
+- [Finite potential games have pure Nash equilibria](../potential-games/exists-is-pure-nash.md)
+
+## Sources
+
+- Robert Kleinberg, Georgios Piliouras and Éva Tardos, "Multiplicative updates outperform generic no-regret learning in congestion games", *Proceedings of the 41st Annual ACM Symposium on Theory of Computing (STOC 2009)*, 2009, 533–542, [https://doi.org/10.1145/1536414.1536487](https://doi.org/10.1145/1536414.1536487) (Section 2 for the model and update rule (1); Theorems 3.1, 3.2, 3.8 and 3.9; Theorems 4.1 and 4.2; Section 5, Theorems 5.1 and 5.2; the one-player two-machine example is in Section 1).

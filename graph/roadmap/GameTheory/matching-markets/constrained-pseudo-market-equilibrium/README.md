@@ -4,6 +4,9 @@ Allocation of objects without money when feasible assignments form an arbitrary 
 
 - [Constrained allocation problems and pseudo-market equilibrium](constrained-allocation-problems-and-pseudo-market-equilibrium.md)
 - [Pseudo-market equilibrium assignments are equal-type envy-free](pseudo-market-equilibrium-assignments-are-equal-type-envy-free.md)
+- [Vazirani–Yannakakis: computational complexity of the Hylland–Zeckhauser scheme](complexity-of-the-hylland-zeckhauser-scheme.md)
+- [Budish: existence of approximate competitive equilibrium from equal incomes](budish-approximate-ceei.md)
+- [Othman–Papadimitriou–Rubinstein: approximate CEEI is PPAD-complete](approximate-ceei-is-ppad-complete.md)
 
 ## Related topics
 

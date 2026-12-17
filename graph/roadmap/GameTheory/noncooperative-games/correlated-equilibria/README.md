@@ -81,6 +81,10 @@ then regrouping the sum by profile gives exactly the deviation inequality for an
 
 Reading: Osborne and Rubinstein (1994), §3.3; Roughgarden, [No-Regret Dynamics, §3](https://theory.stanford.edu/~tim/f13/l/l17.pdf).
 
+- [Correlated equilibria of succinct games of polynomial type are computable in polynomial time](papadimitriou-roughgarden-ce-in-succinct-games.md)
+- [Kakade–Kearns–Langford–Ortiz: correlated equilibria of graphical games as local Markov networks](correlated-equilibria-in-graphical-games.md)
+- [von Stengel–Forges: extensive-form correlated equilibrium](extensive-form-correlated-equilibrium.md)
+
 ## Related topics
 
 - [Nash's theorem](../nash-s-theorem/README.md): mixed Nash equilibria, the product correlated equilibria.

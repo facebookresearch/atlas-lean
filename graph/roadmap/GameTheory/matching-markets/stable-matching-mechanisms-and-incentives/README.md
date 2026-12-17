@@ -80,6 +80,8 @@ A *matching mechanism* maps every stated preference profile of a marriage market
 - [Resident DA](resident-da.md)
 - [Resident DA stable](resident-da-stable.md)
 - [Resident DA optimal](resident-da-optimal.md)
+- [Roth–Vande Vate: random paths to stability](roth-vande-vate-random-paths-to-stability.md)
+- [Ashlagi–Kanoria–Leshno: competition in unbalanced random matching markets](ashlagi-kanoria-leshno-unbalanced-markets.md)
 
 ## Related topics
 
