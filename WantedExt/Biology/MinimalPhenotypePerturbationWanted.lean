@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.SystemsBiology.AllPairsAttractorControl
 public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Nat.Choose.Basic
@@ -40,8 +41,14 @@ def Consistent {n : ℕ} (P : Perturbation n) (a : State n) : Prop :=
 def updateGene {n : ℕ} (f : Regulation n) (a : State n) (i : Fin n) : State n :=
   Function.update a i (f i a)
 
+/-- On `n` Boolean coordinates with regulation `f`, there is an edge from `a` to `b` exactly
+when choosing a single coordinate `i` and updating its value to `f i a` produces `b`.
+An unchanged coordinate therefore permits a self-loop.
+
+Sources: A. Baudin, S. Paul, C. Su and J. Pang, *Controlling large Boolean networks with
+single-step perturbations*, §2, https://doi.org/10.1093/bioinformatics/btz371. -/
 def stateGraph {n : ℕ} (f : Regulation n) : Digraph (State n) where
-  Adj a b := ∃ i, updateGene f a i = b
+  Adj := BooleanNetworkControl.asyncStep (fun a i => f i a)
 
 def perturbedRegulation {n : ℕ} (f : Regulation n) (P : Perturbation n) :
     Regulation n :=
