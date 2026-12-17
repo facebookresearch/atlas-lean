@@ -65,25 +65,9 @@ theorem stolz_cesaro {a b : ℕ → ℝ} {L : ℝ}
   -- telescoping identity
   have htele : (a n - L * b n) - (a N1 - L * b N1) =
       ∑ k ∈ Finset.Ico N1 n, ((a (k + 1) - a k) - L * (b (k + 1) - b k)) := by
-    have e1 : ∑ k ∈ Finset.range n, ((a (k + 1) - a k) - L * (b (k + 1) - b k)) =
-        (a n - L * b n) - (a 0 - L * b 0) := by
-      have ha := Finset.sum_range_sub a n
-      have hb := Finset.sum_range_sub b n
-      have hL : (∑ k ∈ Finset.range n, (L * (b (k + 1) - b k))) =
-          L * (∑ k ∈ Finset.range n, (b (k + 1) - b k)) := (Finset.mul_sum _ _ _).symm
-      rw [Finset.sum_sub_distrib, hL, ha, hb]
-      ring
-    have e2 : ∑ k ∈ Finset.range N1, ((a (k + 1) - a k) - L * (b (k + 1) - b k)) =
-        (a N1 - L * b N1) - (a 0 - L * b 0) := by
-      have ha := Finset.sum_range_sub a N1
-      have hb := Finset.sum_range_sub b N1
-      have hL : (∑ k ∈ Finset.range N1, (L * (b (k + 1) - b k))) =
-          L * (∑ k ∈ Finset.range N1, (b (k + 1) - b k)) := (Finset.mul_sum _ _ _).symm
-      rw [Finset.sum_sub_distrib, hL, ha, hb]
-      ring
-    have hsplit := Finset.sum_range_add_sum_Ico
-      (fun k => ((a (k + 1) - a k) - L * (b (k + 1) - b k))) hn1
-    linarith [e1, e2, hsplit]
+    rw [Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_Ico_sub a hn1,
+      Finset.sum_Ico_sub b hn1]
+    ring
   -- sum bound
   have hsum : |∑ k ∈ Finset.Ico N1 n, ((a (k + 1) - a k) - L * (b (k + 1) - b k))| ≤
       (ε / 3) * (b n - b N1) := by
@@ -96,12 +80,7 @@ theorem stolz_cesaro {a b : ℕ → ℝ} {L : ℝ}
           rw [Finset.mem_Ico] at hk
           exact hterm k hk.1 hk.2
       _ = (ε / 3) * (b n - b N1) := by
-          rw [← Finset.mul_sum]
-          congr 1
-          have h1 := Finset.sum_range_sub b n
-          have h2 := Finset.sum_range_sub b N1
-          have hsplit := Finset.sum_range_add_sum_Ico (fun k => b (k + 1) - b k) hn1
-          linarith
+          rw [← Finset.mul_sum, Finset.sum_Ico_sub b hn1]
   -- combine
   have hCbound : |C| / b n < ε / 3 := by
     have h1 : |C| / (ε / 3) < b n := by

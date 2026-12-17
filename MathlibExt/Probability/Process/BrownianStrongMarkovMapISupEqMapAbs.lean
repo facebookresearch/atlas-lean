@@ -39,21 +39,25 @@ open scoped NNReal ENNReal Topology ProbabilityTheory
 
 namespace MathlibExt.Probability.BrownianStrongMarkovWanted
 
+/-- If a measurable `X` has a centred Gaussian law under `P`, then `-X` and `X` satisfy any
+measurable predicate `p` with the same probability. -/
+private theorem measure_neg_mem_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {X : Ω → ℝ} {v : ℝ≥0} (hX : HasLaw X (gaussianReal 0 v) P) (hXm : Measurable X)
+    {p : ℝ → Prop} (hp : MeasurableSet {x | p x}) :
+    P {ω | p (-X ω)} = P {ω | p (X ω)} := by
+  have hneg : HasLaw (-X) (gaussianReal 0 v) P := by
+    simpa only [neg_zero] using gaussianReal_neg hX
+  exact ((hneg.measurePreserving hXm.neg).measure_preimage hp.nullMeasurableSet).trans
+    ((hX.measurePreserving hXm).measure_preimage hp.nullMeasurableSet).symm
+
 private theorem increment_sign_symmetry {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
     (hBm : ∀ t, Measurable (B t)) {s t : ℝ≥0} (hst : s ≤ t) (c : ℝ) :
     P {ω | B t ω - B s ω < -c} = P {ω | c < B t ω - B s ω} := by
   have hlaw : HasLaw (fun ω ↦ B t ω - B s ω) (gaussianReal 0 (t - s)) P := by
     simpa only [add_tsub_cancel_of_le hst] using (hB.shift s).hasLaw_eval (t - s)
-  have hneg : HasLaw (fun ω ↦ -(B t ω - B s ω)) (gaussianReal 0 (t - s)) P := by
-    simpa only [neg_zero, Pi.neg_def] using gaussianReal_neg hlaw
-  have heq := hlaw.map_eq.trans hneg.map_eq.symm
-  have hm : Measurable (fun ω ↦ B t ω - B s ω) := (hBm t).sub (hBm s)
-  have h := congrArg (fun μ : Measure ℝ ↦ μ (Set.Ioi c)) heq
-  rw [Measure.map_apply hm measurableSet_Ioi,
-    Measure.map_apply (show Measurable (fun ω ↦ -(B t ω - B s ω)) from hm.neg)
-      measurableSet_Ioi] at h
-  simpa only [Set.preimage, Set.mem_Ioi, lt_neg] using h.symm
+  simpa only [lt_neg] using measure_neg_mem_eq hlaw ((hBm t).sub (hBm s))
+    (p := fun x ↦ c < x) (measurableSet_Ioi (a := c))
 
 private theorem past_increment_sign_symmetry {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
@@ -332,6 +336,15 @@ private theorem tendsto_measure_of_eventually_mem {Ω : Type*} [MeasurableSpace 
   simpa only [lintegral_indicator (hA _), lintegral_indicator hC, lintegral_const,
     Measure.restrict_apply_univ, one_mul] using hi
 
+/-- For a Brownian motion `B` and a time `t > 0`, `B t` almost surely avoids any given value
+`v`. -/
+private theorem ae_eval_ne {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) {t : ℝ≥0} (ht : 0 < t)
+    (v : ℝ) : ∀ᵐ ω ∂P, B t ω ≠ v := by
+  have : NullSingletonClass (gaussianReal 0 t) := nullSingletonClass_gaussianReal ht.ne'
+  exact ((hB.hasLaw_eval t).ae_iff (p := fun x ↦ x ≠ v)
+    (measurableSet_setOfPred.mp (measurableSet_singleton v).compl)).2 ((gaussianReal 0 t).ae_ne v)
+
 private theorem joint_reflection_strict {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
     (hBm : ∀ t, Measurable (B t)) (hcont : ∀ ω, Continuous fun t ↦ B t ω)
@@ -343,11 +356,7 @@ private theorem joint_reflection_strict {Ω : Type*} [MeasurableSpace Ω]
   let R (n : ℕ) := ⋃ i ∈ Finset.range (n + 2), firstCross B (grid t n) a i ∩
     {ω | B (grid t n i) ω < B t ω - c}
   have : IsProbabilityMeasure P := (hB.hasLaw_eval t).isProbabilityMeasure
-  have : NullSingletonClass (gaussianReal 0 t) := nullSingletonClass_gaussianReal ht.ne'
-  have hne (v : ℝ) : ∀ᵐ ω ∂P, B t ω ≠ v := by
-    apply ae_iff.mpr
-    simpa only [not_not, Set.ofPred_eq_eq_singleton, measure_singleton] using
-      (hB.hasLaw_eval t).measure_eq (p := fun x ↦ x = v) (measurableSet_singleton v)
+  have hne := ae_eval_ne hB ht
   have hS := measurable_sup hBm hcont t
   have hmL (n : ℕ) : MeasurableSet (L n) := by
     exact MeasurableSet.iUnion fun i ↦ MeasurableSet.iUnion fun _ ↦
@@ -449,26 +458,8 @@ private theorem measure_neg_bt {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P)
     (hBm : ∀ t, Measurable (B t)) (t : ℝ≥0) (a : ℝ) :
     P {ω | B t ω ≤ -a} = P {ω | a ≤ B t ω} := by
-  have h1 : P.map (B t) = gaussianReal 0 t :=
-    (hB.toIsPreBrownianReal.hasLaw_eval t).map_eq
-  have h2 : P.map (-B t) = gaussianReal 0 t := by
-    have hneg := gaussianReal_neg (hB.toIsPreBrownianReal.hasLaw_eval t)
-    rw [neg_zero] at hneg
-    exact hneg.map_eq
-  have hsymm : P.map (-B t) = P.map (B t) := by rw [h1, h2]
-  have hneg : Measurable (-B t) := (hBm t).neg
-  have hset1 : (-B t) ⁻¹' Set.Ici a = {ω | B t ω ≤ -a} := by
-    ext ω
-    simp only [Set.mem_preimage, Set.mem_Ici, Set.mem_ofPred_eq, Pi.neg_apply]
-    exact le_neg.symm
-  have hset2 : (B t) ⁻¹' Set.Ici a = {ω | a ≤ B t ω} := by
-    ext ω
-    simp only [Set.mem_preimage, Set.mem_Ici, Set.mem_ofPred_eq]
-  have hleft : P {ω | B t ω ≤ -a} = P.map (-B t) (Set.Ici a) := by
-    rw [Measure.map_apply hneg measurableSet_Ici, hset1]
-  have hright : P {ω | a ≤ B t ω} = P.map (B t) (Set.Ici a) := by
-    rw [Measure.map_apply (hBm t) measurableSet_Ici, hset2]
-  rw [hleft, hright, hsymm]
+  simpa only [le_neg] using measure_neg_mem_eq (hB.toIsPreBrownianReal.hasLaw_eval t) (hBm t)
+    (p := fun x ↦ a ≤ x) (measurableSet_Ici (a := a))
 
 /-- **The running maximum has the law of `|B_t|`.** For a Brownian motion `B` with continuous
 paths and measurable coordinates and `t > 0`, `S_t = sup_{s ≤ t} B s` has the same law as
@@ -566,10 +557,8 @@ private theorem joint_reflection_measurable {Ω : Type*} [MeasurableSpace Ω]
     {t : ℝ≥0} (ht : 0 < t) {a b : ℝ} (ha : 0 ≤ a) (hb : b ≤ a) :
     P {ω | a ≤ ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω ∧ B t ω ≤ b} = P {ω | 2 * a - b ≤ B t ω} := by
   let S (ω : Ω) := ⨆ s : Set.Icc (0 : ℝ≥0) t, B s ω
-  have : NullSingletonClass (gaussianReal 0 t) := nullSingletonClass_gaussianReal ht.ne'
-  have hatom (v : ℝ) : P {ω | B t ω = v} = 0 := by
-    simpa only [Set.ofPred_eq_eq_singleton, measure_singleton] using
-      (hB.hasLaw_eval t).measure_eq (p := fun y ↦ y = v) (measurableSet_singleton v)
+  have hne := ae_eval_ne hB ht
+  have hatom (v : ℝ) : P {ω | B t ω = v} = 0 := by simpa only [ae_iff, not_not] using hne v
   rcases ha.eq_or_lt with rfl | ha
   · have hs : ∀ᵐ ω ∂P, 0 ≤ S ω := by
       filter_upwards [hB.eval_zero_ae_eq_zero] with ω hω
@@ -592,7 +581,6 @@ private theorem joint_reflection_measurable {Ω : Type*} [MeasurableSpace Ω]
           simpa only [abs_of_nonneg h] using hω
         · exact Or.inr (by rw [abs_of_neg h] at hω; change B t ω = -a; linarith)
       · exact (measure_union_null (hatom _) (hatom _))
-    have hne (v : ℝ) : ∀ᵐ ω ∂P, B t ω ≠ v := by simpa only [ae_iff, not_not] using hatom v
     have hSne : ∀ᵐ ω ∂P, S ω ≠ a := by simpa only [ae_iff, not_not] using hmax
     calc
       _ = P {ω | a < S ω ∧ B t ω < b} := by

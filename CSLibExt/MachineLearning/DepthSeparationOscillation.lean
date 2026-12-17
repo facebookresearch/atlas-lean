@@ -64,6 +64,26 @@ private theorem continuous_tentIter (k : ℕ) :
     rw [hs]
     exact ih.comp continuous_tent
 
+/-- If `g` satisfies `(g y - g x) * (z - x) = (g z - g x) * (y - x)` whenever
+`x ≤ y ≤ z` and no point of `s` lies strictly between `x` and `z`, then on any
+`[x, z]` with `x < z` and no point of `s` in `(x, z)`, `g` agrees with its chord. -/
+private theorem eq_chord_of_sec {g : ℝ → ℝ} {s : Finset ℝ}
+    (hsec : ∀ x y z : ℝ, x ≤ y → y ≤ z →
+      (∀ p ∈ s, ¬(x < p ∧ p < z)) →
+      (g y - g x) * (z - x) = (g z - g x) * (y - x))
+    {x z : ℝ} (hxz : x < z) (hs : ∀ p ∈ s, ¬(x < p ∧ p < z)) :
+    ∀ y ∈ Set.Icc x z, g y = g x + ((g z - g x) / (z - x)) * (y - x) := by
+  have hne : z - x ≠ 0 := ne_of_gt (sub_pos.mpr hxz)
+  intro y hy
+  have hsec_app := hsec x y z hy.1 hy.2 hs
+  have hsdiv : ((g z - g x) / (z - x)) * (z - x) = g z - g x :=
+    div_mul_cancel₀ _ hne
+  have hmul : (g y - g x) * (z - x)
+      = (((g z - g x) / (z - x)) * (y - x)) * (z - x) := by
+    linear_combination hsec_app - (y - x) * hsdiv
+  have hcancel := mul_right_cancel₀ hne hmul
+  linarith [hcancel]
+
 /-- A function with finitely many affine pieces is continuous: around any
 point, it is affine on each side of the nearest breakpoints. -/
 private theorem piecesLE_continuous {g : ℝ → ℝ} {n : ℕ}
@@ -96,30 +116,8 @@ private theorem piecesLE_continuous {g : ℝ → ℝ} {n : ℕ}
   have he2 : ∀ p ∈ s, ¬(c < p ∧ p < z) := by
     intro p hp h
     exact (not_le_of_gt h.2) (hz p hp h.1)
-  have hne1 : c - x ≠ 0 := ne_of_gt (sub_pos.mpr hxc)
-  have hne2 : z - c ≠ 0 := ne_of_gt (sub_pos.mpr hcz)
-  have hg1 : ∀ y ∈ Set.Icc x c,
-      g y = g x + ((g c - g x) / (c - x)) * (y - x) := by
-    intro y hy
-    have hsec_app := hsec x y c hy.1 hy.2 he1
-    have h2 : ((g c - g x) / (c - x)) * (c - x) = (g c - g x) :=
-      div_mul_cancel₀ _ hne1
-    have hmul : (g y - g x) * (c - x)
-        = (((g c - g x) / (c - x)) * (y - x)) * (c - x) := by
-      linear_combination hsec_app - (y - x) * h2
-    have hcancel := mul_right_cancel₀ hne1 hmul
-    linarith [hcancel]
-  have hg2 : ∀ y ∈ Set.Icc c z,
-      g y = g c + ((g z - g c) / (z - c)) * (y - c) := by
-    intro y hy
-    have hsec_app := hsec c y z hy.1 hy.2 he2
-    have h2 : ((g z - g c) / (z - c)) * (z - c) = (g z - g c) :=
-      div_mul_cancel₀ _ hne2
-    have hmul : (g y - g c) * (z - c)
-        = (((g z - g c) / (z - c)) * (y - c)) * (z - c) := by
-      linear_combination hsec_app - (y - c) * h2
-    have hcancel := mul_right_cancel₀ hne2 hmul
-    linarith [hcancel]
+  have hg1 := eq_chord_of_sec hsec hxc he1
+  have hg2 := eq_chord_of_sec hsec hcz he2
   have hcont1 : ContinuousOn g (Set.Icc x c) := by
     have hA : Continuous fun y : ℝ =>
         g x + ((g c - g x) / (c - x)) * (y - x) :=
@@ -327,31 +325,25 @@ private theorem dyad_le_one (k j : ℕ) (hj : j ≤ 2 ^ k) :
 private theorem fract_zero_of_dyad (k j : ℕ) (y : ℝ)
     (hy : (2 : ℝ) ^ k * y = (j : ℝ)) (h0 : 0 ≤ y) (h1 : y ≤ 1) :
     tentIter (k + 1) y = 0 := by
-  have hfl : ⌊(2 : ℝ) ^ k * y⌋ = ((j : ℕ) : ℤ) := by
-    rw [hy]
-    exact Int.floor_natCast j
   have hfr : Int.fract ((2 : ℝ) ^ k * y) = 0 := by
-    have h := Int.fract_add_floor ((2 : ℝ) ^ k * y)
-    rw [hfl] at h
-    push_cast at h
-    linarith [hy]
+    rw [hy, Int.fract_natCast]
   rw [tentIter_succ_eq_tent_fract k y h0 h1, hfr,
     tent_eq_two_mul _ (by norm_num) (by norm_num)]
   norm_num
+
+/-- If `j ≤ x < j + 1` for a natural number `j`, then `Int.fract x = x - j`. -/
+private theorem fract_eq_sub_of_le_of_lt {x : ℝ} {j : ℕ} (hlo : (j : ℝ) ≤ x)
+    (hhi : x < (j : ℝ) + 1) : Int.fract x = x - j := by
+  rw [← Int.fract_sub_natCast x j]
+  exact Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
 
 /-- The iterate peaks where `2 ^ k * y` is a half-integer. -/
 private theorem fract_one_of_dyad (k j : ℕ) (y : ℝ)
     (hy : (2 : ℝ) ^ k * y = (j : ℝ) + 1 / 2) (h0 : 0 ≤ y)
     (h1 : y ≤ 1) : tentIter (k + 1) y = 1 := by
-  have hfl : ⌊(2 : ℝ) ^ k * y⌋ = ((j : ℕ) : ℤ) := by
-    rw [hy, Int.floor_eq_iff]
-    push_cast
-    constructor <;> linarith
   have hfr : Int.fract ((2 : ℝ) ^ k * y) = 1 / 2 := by
-    have h := Int.fract_add_floor ((2 : ℝ) ^ k * y)
-    rw [hfl] at h
-    push_cast at h
-    linarith [hy]
+    rw [fract_eq_sub_of_le_of_lt (j := j) (by linarith) (by linarith), hy]
+    ring
   rw [tentIter_succ_eq_tent_fract k y h0 h1, hfr,
     tent_eq_two_mul _ (by norm_num) (by norm_num)]
   norm_num
@@ -393,16 +385,9 @@ private theorem tooth_left_affine (k j : ℕ) (aj mid : ℝ)
     have h := mul_le_mul_of_nonneg_left ht.2 (le_of_lt h2k)
     rw [hmid] at h
     exact h
-  have hfl : ⌊(2 : ℝ) ^ k * t⌋ = ((j : ℕ) : ℤ) := by
-    rw [Int.floor_eq_iff]
-    push_cast
-    constructor <;> linarith [hlo', hhi']
   have hfr : Int.fract ((2 : ℝ) ^ k * t)
-      = (2 : ℝ) ^ k * t - (j : ℝ) := by
-    have h := Int.fract_add_floor ((2 : ℝ) ^ k * t)
-    rw [hfl] at h
-    push_cast at h
-    linarith
+      = (2 : ℝ) ^ k * t - (j : ℝ) :=
+    fract_eq_sub_of_le_of_lt hlo' (by linarith [hhi'])
   have hf0 : 0 ≤ (2 : ℝ) ^ k * t - (j : ℝ) := by linarith [hlo']
   have hf1 : (2 : ℝ) ^ k * t - (j : ℝ) ≤ 1 / 2 := by
     linarith [hhi']
@@ -422,10 +407,7 @@ private theorem tooth_right_affine (k j : ℕ) (aj bj mid : ℝ)
       tentIter (k + 1) t
         = 1 + (-((2 : ℝ) ^ k * 2)) * (t - mid) := by
   have h2k : (0 : ℝ) < (2 : ℝ) ^ k := by positivity
-  have hbj2 : (2 : ℝ) ^ k * bj = (j : ℝ) + 1 := by
-    have h := hbj
-    rw [Nat.cast_add, Nat.cast_one] at h
-    exact h
+  have hbj2 : (2 : ℝ) ^ k * bj = (j : ℝ) + 1 := by exact_mod_cast hbj
   have hwidth : (2 : ℝ) ^ k * (bj - aj) = 1 := by
     linear_combination hbj2 - haj
   have hmid0 : 0 ≤ mid := by rw [hm]; linarith [ha0, hlt]
@@ -450,16 +432,9 @@ private theorem tooth_right_affine (k j : ℕ) (aj bj mid : ℝ)
       have h := mul_lt_mul_of_pos_left hltb h2k
       rw [hbj2] at h
       exact h
-    have hfl : ⌊(2 : ℝ) ^ k * t⌋ = ((j : ℕ) : ℤ) := by
-      rw [Int.floor_eq_iff]
-      push_cast
-      constructor <;> linarith [hlo'', htb'']
     have hfr : Int.fract ((2 : ℝ) ^ k * t)
-        = (2 : ℝ) ^ k * t - (j : ℝ) := by
-      have h := Int.fract_add_floor ((2 : ℝ) ^ k * t)
-      rw [hfl] at h
-      push_cast at h
-      linarith
+        = (2 : ℝ) ^ k * t - (j : ℝ) :=
+      fract_eq_sub_of_le_of_lt (by linarith [hlo'']) htb''
     have hf0 : 1 / 2 ≤ (2 : ℝ) ^ k * t - (j : ℝ) := by
       linarith [hlo'']
     have hf1 : (2 : ℝ) ^ k * t - (j : ℝ) ≤ 1 := by
@@ -501,14 +476,8 @@ private theorem tooth_integral_ge (k j : ℕ) (g : ℝ → ℝ)
   have hsdiv : ((g bj - g aj) / (bj - aj)) * (bj - aj)
       = g bj - g aj := div_mul_cancel₀ _ hne
   have heq : ∀ t ∈ Set.Icc aj bj,
-      g t = g aj + ((g bj - g aj) / (bj - aj)) * (t - aj) := by
-    intro t ht
-    have hsec_app := hsec aj t bj ht.1 ht.2 hgood
-    have hmul : (g t - g aj) * (bj - aj)
-        = (((g bj - g aj) / (bj - aj)) * (t - aj)) * (bj - aj) := by
-      linear_combination hsec_app - (t - aj) * hsdiv
-    have hcancel := mul_right_cancel₀ hne hmul
-    linarith [hcancel]
+      g t = g aj + ((g bj - g aj) / (bj - aj)) * (t - aj) :=
+    eq_chord_of_sec hsec hlt hgood
   have hgl : ∀ t ∈ Set.Icc aj mid,
       g t = g aj + ((g bj - g aj) / (bj - aj)) * (t - aj) :=
     fun t ht => heq t ⟨ht.1, ht.2.trans hmid_hi⟩
@@ -608,10 +577,7 @@ private theorem tooth_integral_ge (k j : ℕ) (g : ℝ → ℝ)
   have hfin : (bj - aj) / 4 ≤
       ∫ x in aj..bj, |tentIter (k + 1) x - g x| :=
     hle.trans hsum
-  have hbj2 : (2 : ℝ) ^ k * bj = (j : ℝ) + 1 := by
-    have h := hbj
-    rw [Nat.cast_add, Nat.cast_one] at h
-    exact h
+  have hbj2 : (2 : ℝ) ^ k * bj = (j : ℝ) + 1 := by exact_mod_cast hbj
   have hwidth : (2 : ℝ) ^ k * (bj - aj) = 1 := by
     linear_combination hbj2 - haj
   have hfin2 : (bj - aj) / 4 = 1 / (4 * (2 : ℝ) ^ k) := by

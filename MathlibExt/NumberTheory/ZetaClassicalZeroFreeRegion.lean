@@ -263,6 +263,36 @@ private lemma one_le_of_norm_le_mul {f : ℂ → ℂ} {s0 : ℂ} {R A : ℝ} (hR
   have hpos : 0 < ‖f s0‖ := norm_pos_iff.mpr hf0
   nlinarith
 
+/-- One zero-removal step. Let `f` be holomorphic on the closed disc of radius `R > 0` around `s0`
+with `f s0 ≠ 0`, `‖f z‖ ≤ A * ‖f s0‖` on the boundary circle for some `A ≥ 0`, `‖s - s0‖ ≤ R / 6`,
+and `Re ρ' < Re s` for every zero `ρ'` of `f` with `‖ρ' - s0‖ ≤ R / 3`. If `ρ` is such a zero, then
+there is `f₁` with the same properties for the constant `A / 2` such that
+`f'(s) / f(s) = 1 / (s - ρ) + f₁'(s) / f₁(s)`. -/
+private lemma exists_remove_zero {f : ℂ → ℂ} {s0 s ρ : ℂ} {R A : ℝ} (hR : 0 < R)
+    (hf : DifferentiableOn ℂ f (closedBall s0 R)) (hf0 : f s0 ≠ 0)
+    (hB : ∀ z ∈ sphere s0 R, ‖f z‖ ≤ A * ‖f s0‖) (hA : 0 ≤ A)
+    (hs : s ∈ closedBall s0 (R / 6))
+    (hz : ∀ ρ ∈ closedBall s0 (R / 3), f ρ = 0 → ρ.re < s.re)
+    (hρ : ρ ∈ closedBall s0 (R / 3)) (hfρ : f ρ = 0) :
+    ∃ f1 : ℂ → ℂ, DifferentiableOn ℂ f1 (closedBall s0 R) ∧ f1 s0 ≠ 0 ∧
+      (∀ z ∈ sphere s0 R, ‖f1 z‖ ≤ (A / 2) * ‖f1 s0‖) ∧
+      (∀ ρ' ∈ closedBall s0 (R / 3), f1 ρ' = 0 → ρ'.re < s.re) ∧
+      deriv f s / f s = 1 / (s - ρ) + deriv f1 s / f1 s := by
+  obtain ⟨hf1, hfz⟩ := differentiableOn_dslope_and_eq hR hf hρ hfρ
+  set f1 := dslope f ρ
+  have hf10 : f1 s0 ≠ 0 := fun h => hf0 (by rw [hfz s0, h, mul_zero])
+  have hz1 : ∀ ρ' ∈ closedBall s0 (R / 3), f1 ρ' = 0 → ρ'.re < s.re := by
+    intro ρ' hρ' h
+    exact hz ρ' hρ' (by rw [hfz ρ', h, mul_zero])
+  have hsR3 : s ∈ closedBall s0 (R / 3) := closedBall_subset_closedBall (by linarith) hs
+  have hsρ : ρ.re < s.re := hz ρ hρ hfρ
+  have hsne : s ≠ ρ := fun h => by rw [h] at hsρ; exact lt_irrefl _ hsρ
+  have hf1s : f1 s ≠ 0 := fun h => lt_irrefl _ (hz1 s hsR3 h)
+  have hsball : s ∈ ball s0 R := closedBall_subset_ball (by linarith) hs
+  have hf1d : DifferentiableAt ℂ f1 s :=
+    hf1.differentiableAt (closedBall_mem_nhds_of_mem hsball)
+  exact ⟨f1, hf1, hf10, norm_dslope_le_half hR hρ hfz hB hA, hz1, deriv_div_eq hfz hf1d hsne hf1s⟩
+
 /-- Landau's lemma by induction on the number of halvings: if `A < 2 ^ n`, zeros are removed one at
 a time with `dslope`, each removal halving `A` and contributing a term `Re (1 / (s - ρ)) > 0`. -/
 private lemma neg_re_logDeriv_le_aux {s0 s : ℂ} {R M : ℝ} (hR : 0 < R) (hM : 0 < M)
@@ -289,31 +319,11 @@ private lemma neg_re_logDeriv_le_aux {s0 s : ℂ} {R M : ℝ} (hR : 0 < R) (hM :
       exact (neg_le_abs _).trans ((Complex.abs_re_le_norm _).trans this)
     · push Not at h0
       obtain ⟨ρ, hρ, hfρ⟩ := h0
-      obtain ⟨hf1, hfz⟩ := differentiableOn_dslope_and_eq hR hf hρ hfρ
-      set f1 := dslope f ρ
-      have hf10 : f1 s0 ≠ 0 := by
-        intro h
-        apply hf0
-        rw [hfz s0, h, mul_zero]
-      have hB1 := norm_dslope_le_half hR hρ hfz hB (by linarith)
-      have hz1 : ∀ ρ' ∈ closedBall s0 (R / 3), f1 ρ' = 0 → ρ'.re < s.re := by
-        intro ρ' hρ' h
-        exact hz ρ' hρ' (by rw [hfz ρ', h, mul_zero])
+      obtain ⟨f1, hf1, hf10, hB1, hz1, hlog⟩ :=
+        exists_remove_zero hR hf hf0 hB (by linarith) hs hz hρ hfρ
       have hih := ih f1 (A / 2) (by rw [pow_succ] at hA; linarith) (by linarith) hf1 hf10 hB1 hz1
-      have hsR3 : s ∈ closedBall s0 (R / 3) := closedBall_subset_closedBall (by linarith) hs
       have hsρ : ρ.re < s.re := hz ρ hρ hfρ
-      have hsne : s ≠ ρ := fun h => by rw [h] at hsρ; exact lt_irrefl _ hsρ
-      have hf1s : f1 s ≠ 0 := by
-        intro h
-        have := hz1 s hsR3 h
-        exact lt_irrefl _ this
-      have hsball : s ∈ ball s0 R := by
-        rw [mem_closedBall] at hs
-        rw [mem_ball]
-        linarith
-      have hf1d : DifferentiableAt ℂ f1 s :=
-        hf1.differentiableAt (closedBall_mem_nhds_of_mem hsball)
-      rw [deriv_div_eq hfz hf1d hsne hf1s, Complex.add_re]
+      rw [hlog, Complex.add_re]
       have hpos := re_one_div_pos (w := s - ρ) (by rw [Complex.sub_re]; linarith)
       linarith
 
@@ -339,30 +349,12 @@ private theorem neg_re_logDeriv_le_of_zero {f : ℂ → ℂ} {s0 s ρ₀ : ℂ} 
     (hz : ∀ ρ ∈ closedBall s0 (R / 3), f ρ = 0 → ρ.re < s.re)
     (hρ₀ : ρ₀ ∈ closedBall s0 (R / 3)) (hfρ₀ : f ρ₀ = 0) :
     -(deriv f s / f s).re ≤ 72 * M / R - (1 / (s - ρ₀)).re := by
-  obtain ⟨hf1, hfz⟩ := differentiableOn_dslope_and_eq hR hf hρ₀ hfρ₀
-  set f1 := dslope f ρ₀
-  have hf10 : f1 s0 ≠ 0 := by
-    intro h
-    apply hf0
-    rw [hfz s0, h, mul_zero]
-  have hB1 := norm_dslope_le_half hR hρ₀ hfz hB (Real.exp_pos M).le
-  have hz1 : ∀ ρ' ∈ closedBall s0 (R / 3), f1 ρ' = 0 → ρ'.re < s.re := by
-    intro ρ' hρ' h
-    exact hz ρ' hρ' (by rw [hfz ρ', h, mul_zero])
+  obtain ⟨f1, hf1, hf10, hB1, hz1, hlog⟩ :=
+    exists_remove_zero hR hf hf0 hB (Real.exp_pos M).le hs hz hρ₀ hfρ₀
   obtain ⟨n, hn⟩ := pow_unbounded_of_one_lt (Real.exp M / 2) (by norm_num : (1 : ℝ) < 2)
   have hih := neg_re_logDeriv_le_aux hR hM hs n f1 _ hn (by linarith [Real.exp_pos M]) hf1 hf10
     hB1 hz1
-  have hsR3 : s ∈ closedBall s0 (R / 3) := closedBall_subset_closedBall (by linarith) hs
-  have hsρ : ρ₀.re < s.re := hz ρ₀ hρ₀ hfρ₀
-  have hsne : s ≠ ρ₀ := fun h => by rw [h] at hsρ; exact lt_irrefl _ hsρ
-  have hf1s : f1 s ≠ 0 := fun h => lt_irrefl _ (hz1 s hsR3 h)
-  have hsball : s ∈ ball s0 R := by
-    rw [mem_closedBall] at hs
-    rw [mem_ball]
-    linarith
-  have hf1d : DifferentiableAt ℂ f1 s :=
-    hf1.differentiableAt (closedBall_mem_nhds_of_mem hsball)
-  rw [deriv_div_eq hfz hf1d hsne hf1s, Complex.add_re]
+  rw [hlog, Complex.add_re]
   linarith
 
 /-- Norm of a complex power of a positive natural number. -/

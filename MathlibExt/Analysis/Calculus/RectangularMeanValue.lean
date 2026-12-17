@@ -32,7 +32,7 @@ derivatives at the edges. Apply the mean value theorem to `x ↦ f x d - f x c` 
 open Set
 
 private theorem rectangular_mvt_aux
-    {a b c d : ℝ} (hab : a < b) (_hcd : c < d)
+    {a b c d : ℝ} (hab : a < b)
     (f : ℝ → ℝ → ℝ)
     (hg_cont : ContinuousOn (fun x => f x d - f x c) (Icc a b))
     (g' : ℝ → ℝ)
@@ -61,7 +61,7 @@ theorem exists_sub_sub_sub_eq_mul_mul_deriv
       g' x = deriv (fun t => f t d) x - deriv (fun t => f t c) x) :
     ∃ x₀ ∈ Ioo a b, ∃ y₀ ∈ Ioo c d,
       f b d - f b c - (f a d - f a c) = (b - a) * (d - c) * fxy x₀ y₀ := by
-  obtain ⟨x₀, hx₀, heq1⟩ := rectangular_mvt_aux hab hcd f hg_cont g' hg'_deriv
+  obtain ⟨x₀, hx₀, heq1⟩ := rectangular_mvt_aux hab f hg_cont g' hg'_deriv
   have hmvt2 := exists_hasDerivAt_eq_slope
     (fun y => deriv (fun t => f t y) x₀) (fxy x₀) hcd (h_cont x₀ hx₀) (h_deriv x₀ hx₀)
   obtain ⟨y₀, hy₀, heq2⟩ := hmvt2
