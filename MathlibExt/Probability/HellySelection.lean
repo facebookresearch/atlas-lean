@@ -160,29 +160,15 @@ theorem helly_selection (F : ℕ → StieltjesFunction ℝ)
   intro ε hε
   have hε2 : (0 : ℝ) < ε / 2 := half_pos hε
   obtain ⟨r, hr_lt, hr_close⟩ : ∃ r : ℚ, (r : ℝ) < x ∧ G x - ε / 2 < h r := by
-    have hev : ∀ᶠ y in 𝓝[<] x, dist (h y) (G x) < ε / 2 :=
-      (Metric.tendsto_nhds.mp htend_left) (ε / 2) hε2
-    rw [Filter.Eventually, mem_nhdsWithin] at hev
-    obtain ⟨U, hU_open, hxU, hU_sub⟩ := hev
-    obtain ⟨δ, hδ_pos, hδ_sub⟩ := Metric.isOpen_iff.mp hU_open x hxU
-    obtain ⟨r, hr1, hr2⟩ := exists_rat_btwn (sub_lt_self x hδ_pos)
-    refine ⟨r, hr2, ?_⟩
-    have hr_mem : (r : ℝ) ∈ U ∩ Iio x :=
-      ⟨hδ_sub (by rw [Metric.mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith), hr2⟩
-    have : dist (h ↑r) (G x) < ε / 2 := hU_sub hr_mem
-    rw [Real.dist_eq, abs_lt] at this; linarith [this.1]
+    obtain ⟨l, hlx, hl_sub⟩ := mem_nhdsLT_iff_exists_Ioo_subset.mp
+      (htend_left (Ioi_mem_nhds (sub_lt_self (G x) hε2)))
+    obtain ⟨r, hlr, hrx⟩ := exists_rat_btwn hlx
+    exact ⟨r, hrx, hl_sub ⟨hlr, hrx⟩⟩
   obtain ⟨s, hs_lt, hs_close⟩ : ∃ s : ℚ, x < (s : ℝ) ∧ h s < G x + ε / 2 := by
-    have hev : ∀ᶠ y in 𝓝[>] x, dist (h y) (G x) < ε / 2 :=
-      (Metric.tendsto_nhds.mp htend_right) (ε / 2) hε2
-    rw [Filter.Eventually, mem_nhdsWithin] at hev
-    obtain ⟨V, hV_open, hxV, hV_sub⟩ := hev
-    obtain ⟨δ, hδ_pos, hδ_sub⟩ := Metric.isOpen_iff.mp hV_open x hxV
-    obtain ⟨s, hs1, hs2⟩ := exists_rat_btwn (show x < x + δ by linarith)
-    refine ⟨s, hs1, ?_⟩
-    have hs_mem : (s : ℝ) ∈ V ∩ Ioi x :=
-      ⟨hδ_sub (by rw [Metric.mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith), hs1⟩
-    have : dist (h ↑s) (G x) < ε / 2 := hV_sub hs_mem
-    rw [Real.dist_eq, abs_lt] at this; linarith [this.2]
+    obtain ⟨u, hxu, hu_sub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp
+      (htend_right (Iio_mem_nhds (lt_add_of_pos_right (G x) hε2)))
+    obtain ⟨s, hxs, hsu⟩ := exists_rat_btwn hxu
+    exact ⟨s, hxs, hu_sub ⟨hxs, hsu⟩⟩
   rw [hh_rat] at hr_close hs_close
   obtain ⟨N₁, hN₁⟩ := (Metric.tendsto_atTop.mp (hconv_rat r)) (ε / 2) hε2
   obtain ⟨N₂, hN₂⟩ := (Metric.tendsto_atTop.mp (hconv_rat s)) (ε / 2) hε2

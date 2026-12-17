@@ -16,7 +16,7 @@ Moreover, some model on four outcomes that satisfies these assumptions has diffe
 
 ## Remarks
 
-The source's claims beyond the statement above. Callaway and Li's Theorem 1 adds: "which implies that (i) The parallel trends assumption does not generally hold" (Section 4.1). After it they write: "First, the key reason why the difference-in-differences strategy breaks down is that, in general, the distribution of pandemic related variables immediately before the policy (contained in $F_{t^*-1}$) is not the same across treated and untreated locations. Due to the nonlinearity of the SIRD model, this leads to violations of the parallel trends assumption. Second, the sign of the bias cannot generally be determined from these expressions." (Section 4.1). Their Proposition 1 (Section 4.2) is stated on [Unconfoundedness of policy effects under stochastic SIRD dynamics](unconfoundedness-of-policy-effects-under-stochastic-sird-dynamics.md).
+The source's claims beyond the statement above. Callaway and Li's Theorem 1 adds that, in general, the parallel trends assumption fails (its item (i), Section 4.1). After it they explain that difference-in-differences breaks down mainly because the pandemic-related variables just before the policy (in $F_{t^*-1}$) are generally distributed differently in treated versus untreated locations, which the SIRD model's nonlinearity turns into violations of parallel trends, and that these expressions do not in general reveal the bias's sign (Section 4.1). Their Proposition 1 (Section 4.2) is stated on [Unconfoundedness of policy effects under stochastic SIRD dynamics](unconfoundedness-of-policy-effects-under-stochastic-sird-dynamics.md).
 
 ## Sources
 

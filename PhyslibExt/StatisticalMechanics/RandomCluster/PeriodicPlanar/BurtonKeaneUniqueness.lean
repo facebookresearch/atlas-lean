@@ -139,7 +139,7 @@ lemma PeriodicGraph.threeDistinct_subset_pattern_trifurcations
 
 lemma PeriodicGraph.exists_trifurcation_pos_of_top
     (P : PeriodicGraph V) (hconn : P.graph.Connected)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (hpattern : ∀ (I : Finset (Sym2 V)) (eta : ConfigSpace ↥I),
       mu.map (setPattern I eta) ≪ mu)
     (htop : 0 < mu {omega | P.numInfiniteClusters omega = ⊤}) :

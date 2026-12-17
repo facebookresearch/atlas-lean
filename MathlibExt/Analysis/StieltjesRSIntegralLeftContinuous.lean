@@ -182,10 +182,6 @@ theorem HasLeftRSIntegral.leftRSIntegral_eq (hI : HasLeftRSIntegral f h a b I) :
     leftRSIntegral f h a b = I :=
   hI.limUnder_eq
 
-theorem LeftRSIntegrable.hasLeftRSIntegral (hi : LeftRSIntegrable f h a b) :
-    HasLeftRSIntegral f h a b (leftRSIntegral f h a b) :=
-  tendsto_nhds_limUnder hi
-
 /-! ### Bilinearity -/
 
 section Linearity

@@ -64,7 +64,7 @@ open _root_.InformationTheory
 /-- Expected centered output quadratic form under an arbitrary finite-second-moment input law
 `ρ` with mean `m` and covariance `K`: `E[(H x - H m)ᵀ A (H x - H m)] = trace (A H K Hᵀ)`, for
 every real matrix `A`. -/
-theorem integral_outputQuadratic_eq_trace {ι κ : Type*} [Fintype ι] [DecidableEq ι]
+theorem integral_outputQuadratic_eq_trace {ι κ : Type*} [Fintype ι]
     [Fintype κ] [DecidableEq κ] (H : Matrix ι κ ℝ) (A : Matrix ι ι ℝ)
     (ρ : Measure (EuclideanSpace ℝ κ)) [IsProbabilityMeasure ρ] (hρ : MemLp id 2 ρ)
     {m : EuclideanSpace ℝ κ} (hm : ∫ x, x ∂ρ = m) {K : Matrix κ κ ℝ}

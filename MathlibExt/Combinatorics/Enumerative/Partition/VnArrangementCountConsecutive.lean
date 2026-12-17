@@ -150,24 +150,6 @@ private theorem isChain_delete_after (u v : List ℤ) (m : ℤ)
       exact (List.isChain_cons.mp h2).1 w hw'
     exact hcons
 
-private theorem exists_append_cons_of_mem {a : ℤ} {l : List ℤ} (h : a ∈ l) :
-    ∃ s t, l = s ++ a :: t ∧ a ∉ s := by
-  induction l with
-  | nil => simp at h
-  | cons z zs ih =>
-    by_cases hz : z = a
-    · exact ⟨[], zs, by simp [hz], by simp⟩
-    · have hmem : a ∈ zs := by
-        rcases List.mem_cons.mp h with h' | h'
-        · exact absurd h'.symm hz
-        · exact h'
-      obtain ⟨s, t, hst, hs⟩ := ih hmem
-      refine ⟨z :: s, t, by simp [hst], ?_⟩
-      intro hmem2
-      rcases List.mem_cons.mp hmem2 with h' | h'
-      · exact hz h'.symm
-      · exact hs h'
-
 private theorem ico_val_succ (a : ℤ) (s : ℕ) :
     (Finset.Ico a (a + (s + 2))).val =
       (a + (s + 1)) ::ₘ (Finset.Ico a (a + (s + 1))).val := by
@@ -214,7 +196,7 @@ private theorem split_max_of_head_ne (a : ℤ) (s : ℕ) {l : List ℤ}
     ∃ s1 t0, l = s1 ++ [a + s, a + (s + 1)] ++ t0 ∧
       l.erase (a + (s + 1)) = s1 ++ [a + s] ++ t0 := by
   have hmaxmem : a + (s + 1) ∈ l := mem_of_coe_ico_of_le hcoe (by omega) (by push_cast; omega)
-  obtain ⟨s0, t0, hl, hn0⟩ := exists_append_cons_of_mem hmaxmem
+  obtain ⟨s0, t0, hl, hn0⟩ := List.eq_append_cons_of_mem hmaxmem
   have hs0ne : s0 ≠ [] := by
     intro h
     have hl' : l = (a + (s + 1)) :: t0 := by simpa [h] using hl

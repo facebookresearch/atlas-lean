@@ -11,6 +11,7 @@
 - [Stationarity and detailed balance for finite continuous-time Markov chains](stationarity-and-detailed-balance-for-finite-con/README.md)
 - [The sticky (equal-input) kernel on a finite state space](the-sticky-equal-input-kernel-on-a-finite-state/README.md)
 - [Equal jump rates on a finite state space](equal-jump-rates-on-a-finite-state-space/README.md)
+- [Conditional expectation from the whole past of a finite continuous-time chain](cond-exp-ctmc-path-measure.md)
 
 ## Related topics
 

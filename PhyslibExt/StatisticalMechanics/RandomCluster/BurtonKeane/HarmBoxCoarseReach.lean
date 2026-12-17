@@ -79,7 +79,7 @@ lemma bc107_harmbox_obstruction_is_boundary (ω : ConfigSpace (Sym2 (Site d))) {
   cfc_neighbour_outside_box_imp_boundary hn hx hadj.1 ha
 
 lemma bc107_three_arms_reach_boundary (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ) (hR : 1 ≤ R)
-    (y : Site d) (h : bc61_IsCoarseTrifurcation ω L y)
+    (y : Site d)
     {a₁ a₂ a₃ : Site d} (hbox : a₁ ∈ box d R ∧ a₂ ∈ box d R ∧ a₃ ∈ box d R)
     (harmsub : (cluster d (removeSites (bc61_boxAround d L y) ω) a₁).Infinite ∧
       (cluster d (removeSites (bc61_boxAround d L y) ω) a₂).Infinite ∧

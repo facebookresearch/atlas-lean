@@ -56,7 +56,7 @@ namespace Matrix
 
 -- The reversed characteristic polynomial of a `2 × 2` matrix whose characteristic polynomial is
 -- `(X - α)(X - β)`.
-theorem charpolyRev_eq_of_charpoly_eq {F : Type*} [CommRing F] [Nontrivial F]
+theorem charpolyRev_eq_of_charpoly_eq {F : Type*} [CommRing F]
     {M : Matrix (Fin 2) (Fin 2) F} {α β : F}
     (h : M.charpoly = (X - C α) * (X - C β)) :
     M.charpolyRev = (1 - C α * X) * (1 - C β * X) := by

@@ -184,23 +184,8 @@ theorem exists_isPreferenceRelation_allais :
       · exact Or.inl h
     · intro p q r h1 h2
       exact le_trans h2 h1
-  · constructor
-    · change V L2 ≤ V L1
-      unfold V
-      rw [L1_w1, L1_w2, L2_w1, L2_w2]
-      norm_num
-    · change ¬ V L1 ≤ V L2
-      unfold V
-      rw [L1_w1, L1_w2, L2_w1, L2_w2]
-      norm_num
-  · constructor
-    · change V L3 ≤ V L4
-      unfold V
-      rw [L3_w1, L3_w2, L4_w1, L4_w2]
-      norm_num
-    · change ¬ V L4 ≤ V L3
-      unfold V
-      rw [L3_w1, L3_w2, L4_w1, L4_w2]
-      norm_num
+  all_goals simp only [StrictPref, ← lt_iff_le_not_ge]
+  · norm_num [V, L1_w1, L1_w2, L2_w1, L2_w2]
+  · norm_num [V, L3_w1, L3_w2, L4_w1, L4_w2]
 
 end MathlibExt.Economics.ExpectedUtility.Allais

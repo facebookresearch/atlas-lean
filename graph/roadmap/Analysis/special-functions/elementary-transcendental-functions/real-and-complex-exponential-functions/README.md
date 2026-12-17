@@ -8,6 +8,7 @@
 - [Equality of unit-circle exponentials](equality-of-unit-circle-exponentials.md)
 - [Fibres of the complex exponential](fibres-of-the-complex-exponential.md)
 - [The complex exponential is holomorphic and equal to its own derivative](complex-exponential-derivative.md)
+- [Branches of complex powers and exponentials](branches-of-complex-powers-and-exponentials/README.md)
 - [Linear lower bound for the exponential](add-one-le-exp.md)
 - [Complex sine](complex-sine.md)
 - [Complex cosine](complex-cosine.md)
