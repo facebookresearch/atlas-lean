@@ -18,6 +18,8 @@ In particular both fragments are undecidable. According to the source, $\Pi_2\te
 
 - [The ∃∀-theory of finite nice bipartite graphs is hereditarily undecidable](sigma-2-theory-of-restricted-finite-bipartite.md)
 - [The ∃∀-theory of finite bipartite graphs is hereditarily undecidable](sigma-2-theory-of-finite-bipartite-graphs-is.md)
+- [Relation Symbol](../relation-symbol.md)
+- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
 
 ## Expansion
 
