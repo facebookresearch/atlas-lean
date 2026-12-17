@@ -30,10 +30,10 @@ At fixed $n$, add $(T y_n)^2$ to a certificate and subtract $T^2y_n^2$ through t
 - Prove that, with multipliers $D_i, E_i \ge 0$ of $1 - x_i^2$ and $1 - y_i^2$, equating coefficients modulo (K) gives $\epsilon = \sum_i (C_i^2 + D_i + E_i)$, $A_i^2 + 2U_i - D_i = 1$, $M_1 + 2V_1 = -2$ and $M_{i+1} + 2V_{i+1} = -B_i^2 + E_i$ (O'Donnell, 2017, §2.2).
 - Prove that if $\epsilon \le 1/100$ then $A_i \le 1.2$ for every $i$ (O'Donnell, 2017, §2.2).
 - Prove that if $\epsilon \le 1/100$ then $1.4 B_1 \ge 2$ and $1.4 B_{i+1} \ge B_i^2 - 0.01$ for $1 \le i < n$ (O'Donnell, 2017, §2.2).
-- Prove that these inequalities force $B_n \ge 1.41\,((10/7)/1.41)^{2^{n-1}}$ (not covered in O'Donnell, 2017).
-- Prove that in a rational Gram certificate $v^{\mathsf T} H v$ with $v = (1, x_1, \dots, x_n, y_1, \dots, y_n)$, $H \succeq 0$ and rational constant multipliers, the entry $H_{y_n, y_n}$ equals $B_n^2$ for any decomposition of $v^{\mathsf T} H v$ into squares of affine forms (not covered in O'Donnell, 2017).
-- Prove that the entry $H_{y_n, y_n}$, written as a reduced fraction with positive denominator, needs $\Omega(2^n)$ bits in its numerator (not covered in O'Donnell, 2017).
-- Prove that at fixed $n$ adding $(T y_n)^2$ to a certificate and subtracting $T^2 y_n^2$ through the constraint $y_n^2 = 0$ leaves the represented polynomial unchanged (not covered in O'Donnell, 2017).
+- Prove that these inequalities force $B_n \ge 1.41\,((10/7)/1.41)^{2^{n-1}}$ (not covered in O'Donnell, 2017, §2.2).
+- Prove that in a rational Gram certificate $v^{\mathsf T} H v$ with $v = (1, x_1, \dots, x_n, y_1, \dots, y_n)$, $H \succeq 0$ and rational constant multipliers, the entry $H_{y_n, y_n}$ equals $B_n^2$ for any decomposition of $v^{\mathsf T} H v$ into squares of affine forms (not covered in O'Donnell, 2017, §2.2).
+- Prove that the entry $H_{y_n, y_n}$, written as a reduced fraction with positive denominator, needs $\Omega(2^n)$ bits in its numerator (not covered in O'Donnell, 2017, §2.2).
+- Prove that at fixed $n$ adding $(T y_n)^2$ to a certificate and subtracting $T^2 y_n^2$ through the constraint $y_n^2 = 0$ leaves the represented polynomial unchanged (not covered in O'Donnell, 2017, §2.2).
 
 ## Sources
 
