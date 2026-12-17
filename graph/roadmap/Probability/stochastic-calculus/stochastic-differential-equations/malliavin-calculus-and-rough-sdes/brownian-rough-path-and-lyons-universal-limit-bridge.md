@@ -25,6 +25,7 @@ whose antisymmetric part is Brownian Lévy area. Fix $\alpha \in (1/3, 1/2)$ (eq
 
 ## Proof depends on
 
+
 - [Existence of Brownian motion](../../construction-and-sample-paths-of-brownian-motion/exists-is-brownian-real.md)
 - [Lévy area](../../../../Analysis/rough-paths-and-path-signatures/signature-of-a-path/levy-area.md)
 - [Lyons's extension theorem: existence and uniqueness](../../../../Analysis/rough-paths-and-path-signatures/rough-paths-and-the-extension-theorem/exists-unique-extension.md)
@@ -32,14 +33,15 @@ whose antisymmetric part is Brownian Lévy area. Fix $\alpha \in (1/3, 1/2)$ (eq
 - [Fisk–Stratonovich integral of continuous semimartingales](../ito-stratonovich-capstone/stratonovich-integral-for-continuous-semimartingales.md)
 - [Stratonovich chain rule for $C^3$ functions of continuous semimartingales](../ito-stratonovich-capstone/stratonovich-chain-rule.md)
 - [Burkholder–Davis–Gundy inequalities for continuous local martingales](../continuous-semimartingales-bdg-and-girsanov/burkholder-davis-gundy-inequality.md)
+- [Multiplicativity criterion for a degree-two area lift](degree-two-area-lift-multiplicativity.md)
+- [First-level additivity defect for rough integration of a one-form](rough-one-form-first-level-defect.md)
 
 ## Expansion
 
-Break this frontier bridge into four verifiable components linking Probability and Analysis:
-1. **Kolmogorov continuity for rough paths:** show $\mathbf{B}^{\mathrm{Strat}}$ satisfies $\mathbb{E}[|B_{s,t}|^{2q}] \lesssim |t-s|^q$ and $\mathbb{E}[|\mathbb{B}_{s,t}^{\mathrm{Strat}}|^q] \lesssim |t-s|^q$ for all $q \ge 1$, yielding a $\frac{1}{p}$-Hölder rough-path modification for every $p \in (2, 3)$.
-2. **Dyadic piecewise-linear convergence in rough-path distance:** prove the lifted dyadic interpolations $\mathbf{B}^{(n)}$ converge to $\mathbf{B}^{\mathrm{Strat}}$ in $\alpha$-Hölder rough-path distance ($\alpha \in (1/3, 1/2)$).
-3. **Lyons's universal limit theorem for controlled RDEs:** establish existence, uniqueness, and local Lipschitz continuity of the Itô–Lyons solution map for $V \in C_b^3$.
-4. **Identification with Stratonovich SDEs:** match the continuous rough-path limit of the ODE solutions $Y^{(n)}$ to the probabilistic Stratonovich SDE solution.
+1. **Brownian lift and rough-path Kolmogorov continuity.** Apply the [degree-two area criterion](degree-two-area-lift-multiplicativity.md) by verifying the symmetric part and the area identity for the Brownian Stratonovich lift. Prove, for every $q\ge1$, bounds of order $|t-s|^q$ for both $\mathbb E\|B_t-B_s\|^{2q}$ and $\mathbb E\|\mathbb B^{\mathrm{Strat}}_{s,t}\|^q$. Use a rough-path Kolmogorov argument to obtain a $1/p$-Hölder rough-path modification for every $2<p<3$.
+2. **Dyadic lift convergence.** Prove that the canonical degree-two lifts of the dyadic piecewise-linear interpolants converge almost surely to the Stratonovich lift in $\alpha$-Hölder rough-path distance for $1/3<\alpha<1/2$. This also gives geometricity in that topology and convergence in the corresponding $p$-variation distance for $p=1/\alpha$.
+3. **Nonlinear Itô–Lyons solution map.** Use the [first-level additivity defect estimate](rough-one-form-first-level-defect.md) in the construction of rough integrals of one-forms. Establish the level-two defect bound and the passage from approximate to multiplicative increments. Prove existence and uniqueness for controlled rough differential equations with $C_b^3$ vector fields and the local Lipschitz estimates in the $\alpha$-Hölder and $p$-variation rough-path metrics.
+4. **Stratonovich identification and Wong–Zakai.** Verify agreement with the classical ODE for piecewise-linear drivers and identify the continuous rough-path limit with the classical Stratonovich SDE solution up to indistinguishability. Deduce uniform convergence on $[0,T]$ of the dyadic ODE solutions almost surely and in probability.
 
 ## Sources
 

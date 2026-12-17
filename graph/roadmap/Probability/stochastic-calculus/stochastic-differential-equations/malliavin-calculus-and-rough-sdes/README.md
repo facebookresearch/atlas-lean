@@ -8,3 +8,5 @@ Isonormal Gaussian processes, Wiener chaos decomposition, Malliavin derivative a
 - [Clark–Ocone martingale representation formula](clark-ocone-representation-formula.md)
 - [Malliavin nondegeneracy and smoothness of densities (Hörmander criterion)](malliavin-matrix-and-smoothness-of-densities.md)
 - [Brownian rough path, Wong–Zakai approximation, and the Itô–Lyons SDE bridge](brownian-rough-path-and-lyons-universal-limit-bridge.md)
+- [Multiplicativity criterion for a degree-two area lift](degree-two-area-lift-multiplicativity.md)
+- [First-level additivity defect for rough integration of a one-form](rough-one-form-first-level-defect.md)
