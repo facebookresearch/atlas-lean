@@ -16,6 +16,7 @@ public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraCoal
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraCoalSetStrictGrowth
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraFiniteEpochSaturation
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraSpectrumNonconvexBeforeSaturation
+public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraAttainedBoundaryFourTwo
 
 /-!
 # Geometry of spectra of piecewise-constant histories
@@ -52,12 +53,6 @@ relative interior of the convex hull of `γ₃(t) = normalize(1,t²,t⁵)`, `0 <
 theorem_wanted normalized_coal_four {k : ℕ} (hk : 3 ≤ k) :
     normalize '' coalSet 4 k = intrinsicInterior ℝ (convexHull ℝ
       ((fun t : ℝ => normalize ![1, t ^ 2, t ^ 5]) '' Set.Ioo 0 1))
-
-/-- For four lineages and two epochs, the intersection of the normalized coalescence image
-with its relative frontier is exactly `{(2/3,2/9,1/9)}`, the constant-size point. -/
-theorem_wanted attained_boundary_four_two :
-    (normalize '' coalSet 4 2) ∩ intrinsicFrontier ℝ (normalize '' coalSet 4 2) =
-      {(![2 / 3, 2 / 9, 1 / 9] : Fin 3 → ℝ)}
 
 /-- For `n ≥ 2` and `k > 0`, the coalescence image, the spectrum image and both
 coordinate-sum normalized images are real semialgebraic sets: finite Boolean combinations
