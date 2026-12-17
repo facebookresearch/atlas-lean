@@ -18,6 +18,8 @@ When $U$ is finite the system is finite-state and the problem is decidable; the 
 - [Database instance](../../../databases/dependencies-and-the-chase/instance.md)
 - [Active domain of a database instance](../../../databases/dependencies-and-the-chase/active-domain.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Artifact-centric multi-agent systems](artifact-centric-multi-agent-systems.md)
+- [First-order CTLK over artifact-centric multi-agent systems](first-order-ctlk-over-artifact-centric-mas.md)
 
 ## Proof depends on
 
