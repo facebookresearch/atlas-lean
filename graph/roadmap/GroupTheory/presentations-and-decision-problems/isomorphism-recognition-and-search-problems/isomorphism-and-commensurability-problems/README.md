@@ -22,3 +22,6 @@ Undecidability of the isomorphism problem, and its comparison with the commensur
 - [The mapping torus of a group automorphism](automorphism-mapping-torus.md)
 - [An isomorphism criterion for mapping tori over the same group](mapping-torus-isomorphism-criterion.md)
 - [Finite-index subgroups of mapping tori with NFQ base](finite-index-subgroups-of-nfq-tori.md)
+- [Groups of type F₃](group-of-type-f3.md)
+- [Generators of the fibre product of a group quotient with itself](generators-of-quotient-fibre-product.md)
+- [A change of stable letter removes an inner twist from an HNN relation](remove-inner-twist-from-hnn-relation.md)
