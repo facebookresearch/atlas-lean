@@ -19,6 +19,8 @@ The proof uses only the two conditions: since $f \le g + \lVert f - g \rVert$ po
 
 This page becomes ready once its statement is checked against the original source, D. Blackwell, "Discounted dynamic programming", *Annals of Mathematical Statistics* 36(1):226–235, 1965, where the theorem is still to be identified and verified. The statement and proof above follow the lecture notes listed under Sources.
 
+- Prove that if $T$ satisfies monotonicity, then $(Tf)(x)\le\bigl(T(g+\lVert f-g\rVert)\bigr)(x)$ for all $f,g\in B(X)$ and $x\in X$ (Beker, 2018, proof of Theorem 2, p. 2).
+
 ## Sources
 
 - P. F. Beker, *Fixed point theorems*, lecture notes for the pre-sessional advanced mathematics course EC9A0, Department of Economics, University of Warwick, <https://warwick.ac.uk/fac/soc/economics/current/mres/induction/adv-maths/lecture_notes_fixed_points.pdf> (version read: the PDF dated September 2018): Theorem 2 and its proof.
