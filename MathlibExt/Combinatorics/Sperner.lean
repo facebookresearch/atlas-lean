@@ -66,14 +66,8 @@ private lemma ne_ind (a b : Fin 2) :
 
 private lemma sum_ne_ind (c : ℕ → Fin 2) (n : ℕ) :
     ∑ i ∈ range n, (if c i ≠ c (i + 1) then (1 : ZMod 2) else 0) = ind (c 0) + ind (c n) := by
-  induction n with
-  | zero =>
-    have h : ∀ x : ZMod 2, x + x = 0 := by decide
-    simp [h]
-  | succ k ih =>
-    rw [sum_range_succ, ih, ne_ind]
-    have h : ∀ x : ZMod 2, x + x = 0 := by decide
-    linear_combination h (ind (c k))
+  simp_rw [ne_ind]
+  simpa only [CharTwo.sub_eq_add] using (Finset.sum_range_sub' (fun i => ind (c i)) n)
 
 /-- **Sperner's lemma in dimension one.** Colour the points `0, 1, …, n` with two colours so that
 `c 0 = 0` and `c n = 1`. Then the number of indices `i < n` with `c i ≠ c (i + 1)` (bichromatic
@@ -153,24 +147,21 @@ private lemma sum_upCells {M : Type*} [AddCommMonoid M] (n : ℕ) (g : ℕ × �
 
 private lemma sum_downCells {M : Type*} [AddCommMonoid M] (m : ℕ) (g : ℕ × ℕ → M) :
     ∑ p ∈ downCells (m + 1), g p = ∑ j ∈ range (m + 1), ∑ i ∈ range (m - j), g (i, j) := by
-  rw [downCells, sum_filter, sum_product_right]
-  refine sum_congr rfl (fun j hj => ?_)
-  rw [← sum_filter]
-  congr 1
-  ext i
-  simp only [mem_filter, mem_range] at hj ⊢
-  omega
+  have hcells : downCells (m + 1) = upCells m := by
+    ext ⟨i, j⟩
+    simp only [downCells, upCells, mem_filter, mem_product, mem_range]
+    omega
+  rw [hcells, sum_upCells, sum_range_succ, Nat.sub_self, sum_range_zero, add_zero]
 
 private lemma bottom_doors (c : ℕ → ℕ → Fin 3) (n : ℕ) (hb : ∀ i ≤ n, c i 0 ≠ 2) :
     ∀ k ≤ n, ∑ i ∈ range k, door (c i 0) (c (i + 1) 0) = ind3 (c 0 0) + ind3 (c k 0) := by
-  have h2 : ∀ x : ZMod 2, x + x = 0 := by decide
-  intro k
-  induction k with
-  | zero => intro _; simp [h2]
-  | succ k ih =>
-    intro hk
-    rw [sum_range_succ, ih (by omega), door_eq_ind _ _ (hb k (by omega)) (hb (k + 1) hk)]
-    linear_combination h2 (ind3 (c k 0))
+  intro k hk
+  have htel := Finset.sum_range_sub' (fun i => ind3 (c i 0)) k
+  simp only [CharTwo.sub_eq_add] at htel
+  rw [← htel]
+  refine sum_congr rfl (fun i hi => ?_)
+  rw [mem_range] at hi
+  exact door_eq_ind _ _ (hb i (by omega)) (hb (i + 1) (by omega))
 
 /-- **Sperner's lemma in dimension two (parity form).** For every Sperner colouring `c` of the
 grid triangle with corners `(0, 0)`, `(n, 0)` and `(0, n)` (`IsSpernerColouring`), the number of
