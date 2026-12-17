@@ -53,14 +53,13 @@ of the same valuation, `WeierstrassCurve.valuation_Δ_eq_of_isMinimal`).
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006,
-  https://www.jmilne.org/math/Books/ectext6.pdf: Chapter V, §4, p. 194 (the definition of
-  `L(E, s)` as an Euler product over the primes, with the factor `(1 - a_p p⁻ˢ + p¹⁻²ˢ)⁻¹` at the
-  primes of good reduction, where the display prints the exponent as `1 - s`, and
-  `(1 - a_p p⁻ˢ)⁻¹` at the others), and Proposition 4.5, p. 198 (an Euler product of this form,
-  with `2k = 2`, has multiplicative coefficients satisfying
+* [J. S. Milne, *Elliptic Curves* (Chapter V, §4, p. 194, and Proposition 4.5,
+  p. 198)][milne2006elliptic]: p. 194 defines `L(E, s)` as an Euler product over the primes, with
+  the factor `(1 - a_p p⁻ˢ + p¹⁻²ˢ)⁻¹` at the primes of good reduction, where the display prints
+  the exponent as `1 - s`, and `(1 - a_p p⁻ˢ)⁻¹` at the others; by Proposition 4.5, an Euler
+  product of this form, with `2k = 2`, has multiplicative coefficients satisfying
   `c(p) c(p ^ r) = c(p ^ (r + 1)) + p c(p ^ (r - 1))` at the good primes and `c(p ^ r) = c(p) ^ r`
-  at the others). Proposition 4.5 is stated there for the L-series of a modular form; its proof,
+  at the others. Proposition 4.5 is stated there for the L-series of a modular form; its proof,
   pp. 198–199, uses only the shape of the Euler product, and its coefficient computation treats
   the last term of the good factor as `p ^ (2k - 1) (p⁻ˢ) ^ 2`.
 -/
@@ -470,8 +469,8 @@ coefficients `W.LFunction n` of the L-function form a multiplicative arithmetic 
 `W.LFunction 1 = 1` and `W.LFunction (m * n) = W.LFunction m * W.LFunction n` for coprime `m`
 and `n`.
 
-Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, Chapter V, §4, p. 194 and
-Proposition 4.5, p. 198, for `K = ℚ`. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter V, §4, p. 194, and Proposition 4.5,
+p. 198)][milne2006elliptic], for `K = ℚ`. -/
 theorem isMultiplicative_LFunction {K : Type*} [Field K] [NumberField K]
     (W : WeierstrassCurve K) : W.LFunction.IsMultiplicative :=
   ArithmeticFunction.isMultiplicative_eulerProduct _ fun v =>
@@ -541,8 +540,8 @@ prime (`Fact p.Prime`) such that the chosen minimal model of `E` over `ℤ_[p]`,
 of the L-function satisfy
 `E.LFunction (p ^ (r + 2)) = E.LFunction p * E.LFunction (p ^ (r + 1)) - p * E.LFunction (p ^ r)`.
 
-Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, Chapter V, §4, p. 194 and
-Proposition 4.5, p. 198. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter V, §4, p. 194, and Proposition 4.5,
+p. 198)][milne2006elliptic]. -/
 theorem LFunction_apply_prime_pow_add_two_of_hasGoodReduction (E : WeierstrassCurve ℚ) (p : ℕ)
     [Fact p.Prime] (h : ((E.baseChange ℚ_[p]).minimal ℤ_[p]).HasGoodReduction ℤ_[p]) (r : ℕ) :
     E.LFunction (p ^ (r + 2)) =
@@ -556,8 +555,8 @@ prime (`Fact p.Prime`) such that the chosen minimal model of `E` over `ℤ_[p]`,
 `(E.baseChange ℚ_[p]).minimal ℤ_[p]`, does not have good reduction. Then for every `r : ℕ`,
 `E.LFunction (p ^ r) = E.LFunction p ^ r`.
 
-Source: J. S. Milne, *Elliptic Curves*, BookSurge Publishers, 2006, Chapter V, §4, p. 194 and
-Proposition 4.5, p. 198. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter V, §4, p. 194, and Proposition 4.5,
+p. 198)][milne2006elliptic]. -/
 theorem LFunction_apply_prime_pow_of_not_hasGoodReduction (E : WeierstrassCurve ℚ) (p : ℕ)
     [Fact p.Prime] (h : ¬ ((E.baseChange ℚ_[p]).minimal ℤ_[p]).HasGoodReduction ℤ_[p])
     (r : ℕ) : E.LFunction (p ^ r) = E.LFunction p ^ r := by
