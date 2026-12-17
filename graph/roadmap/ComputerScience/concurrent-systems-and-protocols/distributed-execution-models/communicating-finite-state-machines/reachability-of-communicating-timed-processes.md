@@ -13,17 +13,25 @@ For dense time without emptiness tests, the same paper shows reachability decida
 
 ## Depends on
 
+
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Timed Büchi automata and timed regular languages](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/timed-buchi-automata.md)
+- [Systems of communicating tick automata](communicating-tick-automata.md)
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Tick reachability reduces to communicating counter reachability](ticks-to-communicating-counters.md)
+- [Tick automata on a fixed star simulate counter reachability](star-counters-to-ticks.md)
+- [Tick reachability reduces to dense-time reachability on the same topology](ticks-to-dense-time.md)
 
 ## Expansion
 
-The proofs are topology-preserving reductions between communicating tick automata and communicating counter automata. Synchronized ticks are implemented by broadcasting a tick message, so that each channel can simulate a counter and each emptiness test a zero test; conversely, counters can be implemented by channels. On a connected topology with two testable channels this yields a system equivalent to a two-counter machine, so reachability there is undecidable. Discrete time reduces to dense time over the same topology by forcing every process to let exactly one time unit elapse at each tick, which transfers the undecidability to timed automata. The decidable direction of clause 1 reduces reachability over a polyforest with at most one testable channel per component to reachability for counter automata with zero tests on only one counter, which is decidable (Reinhardt; Bonnet), and the necessity of polyforests uses the undecidability of reachability for communicating finite-state machines on every non-polyforest topology, even without ticks (Pachl; La Torre, Madhusudan and Parlato), both as cited in the proof of Theorem 3. A good expansion links pages for these two results.
+The tick-to-counter reduction broadcasts a fresh tick marker and uses a counter at each receiver to track tick synchronization along each incoming channel. A receiver checks the corresponding counter for zero before testing channel emptiness. The reverse reduction on stars uses one FIFO channel per counter. For the two-testable-channel lower bound on polyforests, the remaining step is to extend the star simulation along the undirected path between the chosen channels in the same weakly connected component, thereby reducing two-counter reachability. On non-polyforest topologies, the untimed lower bound below applies to tick automata by using neither ticks nor emptiness tests. The dense-time reduction transfers both lower bounds without changing topology: each tick accounts for one unit of elapsed time, and the requirement that all clocks end at zero enforces equal tick counts. Together these two cases cover every weakly connected topology with at least two testable channels.
+
+For the decidable direction, the remaining reduction first uses eager communication on each polytree to turn the communicating counter system into a product without FIFO channels (Theorem 1). It then composes the component machines sequentially, records their tick counts in separate counters and checks equality by decrementing them together at the end, and reuses one zero-tested counter across components, checking that it is zero at each handoff. The resulting reachability problem is decidable by the one-zero-tested-counter result of Reinhardt and Bonnet cited in Theorem 3. The non-polyforest lower bound still requires untimed FIFO reachability undecidability on every non-polyforest topology, with neither ticks nor emptiness tests, as cited there to Pachl and to La Torre, Madhusudan and Parlato.
 
 ## Sources
 
