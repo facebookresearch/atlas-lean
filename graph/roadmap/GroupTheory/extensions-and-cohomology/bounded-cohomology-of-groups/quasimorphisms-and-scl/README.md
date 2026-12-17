@@ -20,3 +20,7 @@ Quasimorphisms, homogenization, exact bounded cohomology sequence in degree two,
 - [Infinite-dimensionality of second bounded cohomology of the free group F_2](infinite-dimensionality-of-h2b-of-f2.md)
 - [Vanishing of quasimorphisms and second bounded cohomology on Z^2](vanishing-of-quasimorphisms-and-h2b-on-z2.md)
 - [Calegari's rationality theorem for stable commutator length in free groups](rationality-of-scl-in-free-groups.md)
+- [Stable commutator length on rational group one-boundaries](scl-on-rational-one-boundaries.md)
+- [Admissible-surface formula for stable commutator length on rational boundaries](admissible-surface-formula-for-scl.md)
+- [Inverse-letter polygon types for cyclic words](inverse-letter-polygon-types.md)
+- [Realization and Euler cost of balanced polygon weights](polygon-weight-realization.md)
