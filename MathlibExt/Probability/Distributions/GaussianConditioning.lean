@@ -666,7 +666,7 @@ private theorem isUnit_det_of_posDef' {k : Type*} [Fintype k] [DecidableEq k] {A
 
 omit [Fintype n] [DecidableEq n] [DecidableEq p] in
 /-- The posterior precision `Λ + σ⁻² Xᵀ X` of a proper prior is positive definite. -/
-private theorem posDef_add_smul_transpose_mul [Finite n] {Λ : Matrix n n ℝ} (hΛ : Λ.PosDef) {σ2 : ℝ}
+private theorem posDef_add_smul_transpose_mul {Λ : Matrix n n ℝ} (hΛ : Λ.PosDef) {σ2 : ℝ}
     (hσ : 0 < σ2) (X : Matrix p n ℝ) : (Λ + σ2⁻¹ • (Xᵀ * X)).PosDef := by
   have h : (Xᵀ * X).PosSemidef := by
     simpa [conjTranspose_eq_transpose_of_trivial] using posSemidef_conjTranspose_mul_self X

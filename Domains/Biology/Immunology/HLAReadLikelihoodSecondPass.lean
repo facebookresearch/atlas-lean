@@ -88,18 +88,26 @@ private theorem em93_ge (ref obs : Fin 4) :
   · linarith
   · exact le_rfl
 
+/-- The Q93 mismatch emission probability `phredErrorProb 93 / 3` is nonnegative. -/
+private theorem phredErrorProb93_div3_nonneg : 0 ≤ phredErrorProb 93 / 3 :=
+  div_nonneg (phredErrorProb_mem_Ioc 93).1.le (by norm_num)
+
 private theorem prod_em93_ge (n : ℕ) (x b : Fin n → Fin 4) :
     (phredErrorProb 93 / 3) ^ n ≤ ∏ i, emission 93 (x i) (b i) := by
-  have hnn : 0 ≤ phredErrorProb 93 / 3 :=
-    div_nonneg (phredErrorProb_mem_Ioc 93).1.le (by norm_num)
-  simpa only [Finset.prod_const, Finset.card_univ, Fintype.card_fin] using
-    Finset.prod_le_prod₀ (s := Finset.univ) (fun _ _ => hnn)
+  simpa only [Fin.prod_const] using
+    Finset.prod_le_prod₀ (s := Finset.univ) (fun _ _ => phredErrorProb93_div3_nonneg)
       (fun i _ => em93_ge (x i) (b i))
 
 private def flip4 : Fin 4 → Fin 4 := fun a => ⟨(a.val + 1) % 4, Nat.mod_lt _ (by norm_num)⟩
 
 private theorem flip4_ne (a : Fin 4) : flip4 a ≠ a := by
   fin_cases a <;> decide
+
+/-- For a length-`n` reference `x`, calling the mismatched base `flip4 (x i)` at every position
+`i` gives the quality-93 emission product `(phredErrorProb 93 / 3) ^ n`. -/
+private theorem prod_em93_flip4 (n : ℕ) (x : Fin n → Fin 4) :
+    ∏ i, emission 93 (x i) (flip4 (x i)) = (phredErrorProb 93 / 3) ^ n := by
+  simp only [emission_eq, ite_eq_right (flip4_ne _), Fin.prod_const]
 
 /-- **Q93 fallback and likelihood-share second pass for HLA allele typing.** For ends of lengths
 `n` and `m` and any reference bases, the fallback `unalignedPenalty n m = (10^(-9.3)/3)^(n+m)`
@@ -126,19 +134,9 @@ public theorem readLikelihood_fallback_and_share_second_pass :
     := by
   refine ⟨?_, ?_⟩
   · intro n m x y
-    have e1 : ∀ i, emission 93 (x i) (flip4 (x i)) = phredErrorProb 93 / 3 := by
-      intro i
-      rw [emission_eq, ite_eq_right (flip4_ne (x i))]
-    have e2 : ∀ j, emission 93 (y j) (flip4 (y j)) = phredErrorProb 93 / 3 := by
-      intro j
-      rw [emission_eq, ite_eq_right (flip4_ne (y j))]
-    have p1 : (∏ i, emission 93 (x i) (flip4 (x i))) = (phredErrorProb 93 / 3) ^ n := by
-      simp only [e1, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-    have p2 : (∏ j, emission 93 (y j) (flip4 (y j))) = (phredErrorProb 93 / 3) ^ m := by
-      simp only [e2, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
     have hval : unalignedPenalty n m =
         (∏ i, emission 93 (x i) (flip4 (x i))) * ∏ j, emission 93 (y j) (flip4 (y j)) := by
-      rw [unalignedPenalty, pow_add, p1, p2]
+      rw [unalignedPenalty, pow_add, prod_em93_flip4 n x, prod_em93_flip4 m y]
     constructor
     · rw [hval]
       exact Set.mem_range_self ((fun i => flip4 (x i)), (fun j => flip4 (y j)))
@@ -146,10 +144,9 @@ public theorem readLikelihood_fallback_and_share_second_pass :
       obtain ⟨b, rfl⟩ := hv
       change unalignedPenalty n m ≤
         (∏ i, emission 93 (x i) (b.1 i)) * ∏ j, emission 93 (y j) (b.2 j)
-      have hnn : 0 ≤ phredErrorProb 93 / 3 :=
-        div_nonneg (phredErrorProb_mem_Ioc 93).1.le (by norm_num)
       rw [unalignedPenalty, pow_add]
-      exact mul_le_mul (prod_em93_ge n x b.1) (prod_em93_ge m y b.2) (pow_nonneg hnn _)
+      exact mul_le_mul (prod_em93_ge n x b.1) (prod_em93_ge m y b.2)
+        (pow_nonneg phredErrorProb93_div3_nonneg _)
         (Finset.prod_nonneg fun i _ => emission_nonneg 93 (x i) (b.1 i))
   · intro _ _ prior run reads _hp hr
     obtain ⟨w, _, hw⟩ := Finset.univ.exists_max_image (posterior prior run reads)

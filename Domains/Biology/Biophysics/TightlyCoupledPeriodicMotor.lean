@@ -282,7 +282,7 @@ private lemma stationary_velocity {N : ℕ} [NeZero N] (d : ℝ) (u w p : Fin N 
   have hn : (N : ℝ) ≠ 0 := by exact_mod_cast NeZero.ne N
   field_simp
 
-private lemma reverse_cycle_balance {N : ℕ} [NeZero N] (u w : Fin N → ℝ)
+private lemma reverse_cycle_balance {N : ℕ} (u w : Fin N → ℝ)
     (a : ℝ) (h : (∏ j, u j / w j) = Real.exp a) :
     (∏ j, w j / u j) = Real.exp (-a) := by
   rw [Real.exp_neg, ← h, ← Finset.prod_inv_distrib]

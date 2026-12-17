@@ -371,6 +371,17 @@ private theorem fruchtGraph_degree_inl_ge (N : ℕ) {G : Type*} [Group G] [Decid
   rw [hdeg] at hcard_le
   exact hcard_le
 
+/-- Let `G` be a group with a `Fintype` instance and decidable equality, and let `e : G ≃ Fin N`.
+If `2 ≤ N`, then for all `g x : G` and `j : Fin N`, the vertex `.inr (g, j)` of `fruchtGraph N e`
+has strictly smaller degree than `.inl x`. -/
+private theorem fruchtGraph_degree_inr_lt_inl (N : ℕ) {G : Type*} [Group G] [DecidableEq G]
+    [Fintype G] (e : G ≃ Fin N) (hN : 2 ≤ N) (g : G) (j : Fin N) (x : G) :
+    (fruchtGraph N e).degree (.inr (g, j)) < (fruchtGraph N e).degree (.inl x) := by
+  rw [fruchtGraph_degree_inr N e g j]
+  have hle := fruchtGraph_degree_inl_ge N e hN x
+  have hj : j.val < N := Fin.is_lt j
+  omega
+
 private theorem fruchtAut_maps_inl (N : ℕ) {G : Type*} [Group G] [DecidableEq G] [Fintype G]
     (e : G ≃ Fin N) (hN : 2 ≤ N) (σ : fruchtGraph N e ≃g fruchtGraph N e) (x : G) :
     ∃ y : G, σ (.inl x) = .inl y := by
@@ -378,23 +389,17 @@ private theorem fruchtAut_maps_inl (N : ℕ) {G : Type*} [Group G] [DecidableEq 
   | inl y => exact ⟨y, rfl⟩
   | inr p =>
     obtain ⟨h, j'⟩ := p
-    exfalso
     have hdeg := SimpleGraph.Iso.degree_eq σ (.inl x)
-    rw [hσ, fruchtGraph_degree_inr N e h j'] at hdeg
-    have hle := fruchtGraph_degree_inl_ge N e hN x
-    have hj : j'.val < N := Fin.is_lt j'
-    omega
+    rw [hσ] at hdeg
+    exact absurd hdeg (ne_of_lt (fruchtGraph_degree_inr_lt_inl N e hN h j' x))
 private theorem fruchtAut_maps_inr (N : ℕ) {G : Type*} [Group G] [DecidableEq G] [Fintype G]
     (e : G ≃ Fin N) (hN : 2 ≤ N) (σ : fruchtGraph N e ≃g fruchtGraph N e) (g : G) (j : Fin N) :
     ∃ h : G, σ (.inr (g, j)) = .inr (h, j) := by
   cases hσ : σ (.inr (g, j) : G ⊕ (G × Fin N)) with
   | inl y =>
-    exfalso
     have hdeg := SimpleGraph.Iso.degree_eq σ (.inr (g, j))
-    rw [hσ, fruchtGraph_degree_inr N e g j] at hdeg
-    have hle := fruchtGraph_degree_inl_ge N e hN y
-    have hj : j.val < N := Fin.is_lt j
-    omega
+    rw [hσ] at hdeg
+    exact absurd hdeg (ne_of_gt (fruchtGraph_degree_inr_lt_inl N e hN g j y))
   | inr p =>
     obtain ⟨h, j'⟩ := p
     have hdeg := SimpleGraph.Iso.degree_eq σ (.inr (g, j))
@@ -497,34 +502,18 @@ private theorem graphAutComapForward_adj {V1 : Type*} {W1 : Type*} (f : V1 ≃ W
     (Γ : SimpleGraph W1) (σ : (Γ.comap ⇑f) ≃g (Γ.comap ⇑f)) (a b : W1) :
     Γ.Adj a b ↔
       Γ.Adj ((f.permCongr σ.toEquiv) a) ((f.permCongr σ.toEquiv) b) := by
-  have e1 : (Γ.comap ⇑f).Adj (f.symm a) (f.symm b) ↔ Γ.Adj a b := by
-    rw [SimpleGraph.comap_adj, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  have e2 := (σ.map_adj_iff (v := f.symm a) (w := f.symm b)).symm
-  have e3 : (Γ.comap ⇑f).Adj (σ (f.symm a)) (σ (f.symm b)) ↔
-      Γ.Adj (f (σ (f.symm a))) (f (σ (f.symm b))) :=
-    SimpleGraph.comap_adj
-  rw [Equiv.permCongr_apply, Equiv.permCongr_apply]
-  calc Γ.Adj a b ↔ (Γ.comap ⇑f).Adj (f.symm a) (f.symm b) := e1.symm
-    _ ↔ (Γ.comap ⇑f).Adj (σ (f.symm a)) (σ (f.symm b)) := e2
-    _ ↔ Γ.Adj (f (σ (f.symm a))) (f (σ (f.symm b))) := e3
+  -- `f.permCongr σ` is `σ` conjugated by the graph isomorphism `i : Γ.comap f ≃g Γ`.
+  let i := SimpleGraph.Iso.comap f Γ
+  exact (SimpleGraph.Iso.map_adj_iff ((i.symm.trans σ).trans i : Γ ≃g Γ)).symm
 
 private theorem graphAutComapBackward_adj {V1 : Type*} {W1 : Type*} (f : V1 ≃ W1)
     (Γ : SimpleGraph W1) (τ : Γ ≃g Γ) (a b : V1) :
     (Γ.comap ⇑f).Adj a b ↔
       (Γ.comap ⇑f).Adj ((f.symm.permCongr τ.toEquiv) a)
         ((f.symm.permCongr τ.toEquiv) b) := by
-  have e1 : (Γ.comap ⇑f).Adj a b ↔ Γ.Adj (f a) (f b) := SimpleGraph.comap_adj
-  have e2 := (τ.map_adj_iff (v := f a) (w := f b)).symm
-  have hperm : ∀ x : V1, (f.symm.permCongr τ.toEquiv) x = f.symm (τ (f x)) := by
-    intro x
-    simp only [Equiv.permCongr_apply, Equiv.symm_symm, RelIso.coe_fn_toEquiv]
-  rw [hperm a, hperm b]
-  have e3 : (Γ.comap ⇑f).Adj (f.symm (τ (f a))) (f.symm (τ (f b))) ↔
-      Γ.Adj (τ (f a)) (τ (f b)) := by
-    rw [SimpleGraph.comap_adj, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  calc (Γ.comap ⇑f).Adj a b ↔ Γ.Adj (f a) (f b) := e1
-    _ ↔ Γ.Adj (τ (f a)) (τ (f b)) := e2
-    _ ↔ (Γ.comap ⇑f).Adj (f.symm (τ (f a))) (f.symm (τ (f b))) := e3.symm
+  -- `f.symm.permCongr τ` is `τ` conjugated by the graph isomorphism `i : Γ.comap f ≃g Γ`.
+  let i := SimpleGraph.Iso.comap f Γ
+  exact (SimpleGraph.Iso.map_adj_iff ((i.trans τ).trans i.symm : Γ.comap ⇑f ≃g Γ.comap ⇑f)).symm
 
 private noncomputable def graphAutComapToFun {V1 : Type*} {W1 : Type*} (f : V1 ≃ W1)
     (Γ : SimpleGraph W1) : ((Γ.comap ⇑f) ≃g (Γ.comap ⇑f)) → Γ ≃g Γ :=

@@ -374,6 +374,17 @@ private theorem me_egf_identity_bar :
   rw [h2r] at hEr
   exact hEr
 
+/-- The series `exp + rescale (-1) exp` (that is, `2 cosh x`) is nonzero: its constant
+coefficient is `2`. -/
+private theorem me_cosh_ne_zero :
+    PowerSeries.exp ℚ + PowerSeries.rescale (-1) (PowerSeries.exp ℚ) ≠ 0 := by
+  intro hz
+  have hc := congrArg (PowerSeries.coeff 0) hz
+  simp only [map_add, PowerSeries.coeff_exp, PowerSeries.coeff_rescale, map_zero,
+    Algebra.algebraMap_self_apply, pow_zero, one_mul, Nat.factorial_zero,
+    Nat.cast_one, div_one, one_add_one_eq_two] at hc
+  norm_num at hc
+
 -- Reflection `𝔄 * e + rescale (-1) 𝔄 = 0`.
 private theorem me_egf_reflection :
     meA * PowerSeries.exp ℚ + PowerSeries.rescale (-1) meA = 0 := by
@@ -383,13 +394,6 @@ private theorem me_egf_reflection :
   have hAr : PowerSeries.rescale (-1) meA = PowerSeries.rescale (-1) meE - 1 := by
     have h := congrArg (PowerSeries.rescale (-1)) me_egf_A_eq
     rwa [map_sub, map_one] at h
-  have hDne : (PowerSeries.exp ℚ + PowerSeries.rescale (-1) (PowerSeries.exp ℚ)) ≠ 0 := by
-    intro hz
-    have hc := congrArg (PowerSeries.coeff 0) hz
-    simp only [map_add, PowerSeries.coeff_exp, PowerSeries.coeff_rescale, map_zero,
-      Algebra.algebraMap_self_apply, pow_zero, one_mul, Nat.factorial_zero,
-      Nat.cast_one, div_one, one_add_one_eq_two] at hc
-    norm_num at hc
   have key : (PowerSeries.exp ℚ + PowerSeries.rescale (-1) (PowerSeries.exp ℚ)) *
       (meA * PowerSeries.exp ℚ + PowerSeries.rescale (-1) meA) = 0 := by
     linear_combination
@@ -399,7 +403,7 @@ private theorem me_egf_reflection :
       (PowerSeries.exp ℚ + PowerSeries.rescale (-1) (PowerSeries.exp ℚ)) * hAr +
       me_egf_identity_bar - 2 * me_exp_mul_bar
   rcases mul_eq_zero.mp key with h | h
-  · exact absurd h hDne
+  · exact absurd h me_cosh_ne_zero
   · exact h
 
 -- Linear `(𝔄 * rescale 2 e) + 𝔄 = 2 * (e - 1)`.
@@ -456,13 +460,6 @@ private theorem me_egf_riccati :
   have hE : (PowerSeries.exp ℚ + PowerSeries.rescale (-1) (PowerSeries.exp ℚ)) * meE
       = 2 + PowerSeries.exp ℚ - PowerSeries.rescale (-1) (PowerSeries.exp ℚ) :=
     medianEulerCoeff_egf
-  have hDne : (PowerSeries.exp ℚ + PowerSeries.rescale (-1) (PowerSeries.exp ℚ)) ≠ 0 := by
-    intro hz
-    have hc := congrArg (PowerSeries.coeff 0) hz
-    simp only [map_add, PowerSeries.coeff_exp, PowerSeries.coeff_rescale, map_zero,
-      Algebra.algebraMap_self_apply, pow_zero, one_mul, Nat.factorial_zero,
-      Nat.cast_one, div_one, one_add_one_eq_two] at hc
-    norm_num at hc
   have key1 : (PowerSeries.exp ℚ + PowerSeries.rescale (-1) (PowerSeries.exp ℚ)) ^ 2 *
         (2 * PowerSeries.derivative meE)
       = 4 * (2 + PowerSeries.rescale (-1) (PowerSeries.exp ℚ) - PowerSeries.exp ℚ) +
@@ -489,7 +486,7 @@ private theorem me_egf_riccati :
           PowerSeries.rescale (-1) meE * PowerSeries.rescale (-1) meE) := by
     linear_combination key1 - key2 + 8 * me_exp_mul_bar
   have hD2ne : (PowerSeries.exp ℚ + PowerSeries.rescale (-1) (PowerSeries.exp ℚ)) ^ 2 ≠ 0 :=
-    pow_ne_zero 2 hDne
+    pow_ne_zero 2 me_cosh_ne_zero
   exact mul_left_cancel₀ hD2ne key
 
 -- Reflection sum for the initial row.
@@ -779,10 +776,8 @@ private theorem me_scalar3 (m : ℕ) :
   have b3 : (3 : ℤ) ≡ 0 [ZMOD 3] := by decide
   have e1 : (8 * 10 ^ m : ℤ) ≡ 2 * 1 ^ m [ZMOD 3] := b8.mul (b10.pow m)
   have e2 : (5 * 2 ^ m : ℤ) ≡ 2 * 2 ^ m [ZMOD 3] := b5.mul (Int.ModEq.refl _)
-  have e3 : ((3 : ℤ) ^ (m + 1)) ≡ 0 [ZMOD 3] := by
-    rw [pow_succ']
-    have h := b3.mul (Int.ModEq.refl ((3 : ℤ) ^ m))
-    simpa using h
+  have e3 : ((3 : ℤ) ^ (m + 1)) ≡ 0 [ZMOD 3] :=
+    Int.modEq_zero_iff_dvd.mpr (dvd_pow_self 3 (Nat.succ_ne_zero m))
   have e4 : ((8 : ℤ) ^ (m + 1)) ≡ 2 ^ (m + 1) [ZMOD 3] := b8.pow _
   have e5 : (3 : ℤ) ≡ 0 [ZMOD 3] := b3
   have s := (((e1.sub e2).sub e3).add e4).sub e5
@@ -796,12 +791,8 @@ private theorem me_scalar5 (m : ℕ) (hm : 1 ≤ m) :
     ≡ 2 [ZMOD 5] := by
   have c8 : (8 : ℤ) ≡ 3 [ZMOD 5] := by decide
   have c5 : (5 : ℤ) ≡ 0 [ZMOD 5] := by decide
-  have c10 : ((10 : ℤ) ^ m) ≡ 0 [ZMOD 5] := by
-    obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : m ≠ 0)
-    rw [pow_succ']
-    have h10 : (10 : ℤ) ≡ 0 [ZMOD 5] := by decide
-    have h := h10.mul (Int.ModEq.refl ((10 : ℤ) ^ t))
-    simpa using h
+  have c10 : ((10 : ℤ) ^ m) ≡ 0 [ZMOD 5] :=
+    Int.modEq_zero_iff_dvd.mpr (dvd_pow (by norm_num : (5 : ℤ) ∣ 10) (by omega))
   have e1 : (8 * 10 ^ m : ℤ) ≡ 3 * 0 [ZMOD 5] := c8.mul c10
   have e2 : (5 * 2 ^ m : ℤ) ≡ 0 * 2 ^ m [ZMOD 5] := c5.mul (Int.ModEq.refl _)
   have e3 : ((3 : ℤ) ^ (m + 1)) ≡ 3 ^ (m + 1) [ZMOD 5] := Int.ModEq.refl _
@@ -818,12 +809,8 @@ private theorem me_scalar5 (m : ℕ) (hm : 1 ≤ m) :
 private theorem me_scalar15 (m : ℕ) (hm : 1 ≤ m) :
     (8 * 10 ^ m - 5 * 2 ^ m - 3 ^ (m + 1) + 8 ^ (m + 1) - 3 : ℤ)
     ≡ 2 [ZMOD 15] := by
-  have h3 := me_scalar3 m
-  have h5 := me_scalar5 m hm
-  have hcop : Nat.Coprime (3 : ℤ).natAbs (5 : ℤ).natAbs := by decide
-  have h := (Int.modEq_and_modEq_iff_modEq_mul hcop).mp ⟨h3, h5⟩
-  have hmul : (3 : ℤ) * 5 = 15 := by norm_num
-  rwa [hmul] at h
+  simpa only [show ((3 : ℤ).lcm 5 : ℤ) = 15 by decide] using
+    (Int.modEq_and_modEq_iff_modEq_lcm (m := 3) (n := 5)).mp ⟨me_scalar3 m, me_scalar5 m hm⟩
 
 -- Auxiliary: closed form of the full twisted binomial sum.
 open scoped BigOperators in
@@ -956,12 +943,8 @@ private theorem me_coeff_modEq : ∀ m : ℕ, 1 ≤ m →
 private theorem me_seidel_scalar3 (n : ℕ) (hn : 1 ≤ n) :
     (8 ^ (n + 2) * 9 ^ n - 3 * 2 ^ n : ℤ) ≡ ((-3 : ℤ)) ^ n [ZMOD 3] := by
   have hA0 : ((8 : ℤ) ^ (n + 2) * 9 ^ n) ≡ 0 [ZMOD 3] := by
-    have h9 : ((9 : ℤ) ^ n) ≡ 0 [ZMOD 3] := by
-      obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-      rw [pow_succ']
-      have h := (by decide : (9 : ℤ) ≡ 0 [ZMOD 3]).mul
-        (Int.ModEq.refl ((9 : ℤ) ^ t))
-      simpa using h
+    have h9 : ((9 : ℤ) ^ n) ≡ 0 [ZMOD 3] :=
+      Int.modEq_zero_iff_dvd.mpr (dvd_pow (by norm_num : (3 : ℤ) ∣ 9) (by omega))
     have h := (Int.ModEq.refl ((8 : ℤ) ^ (n + 2))).mul h9
     simpa using h
   have hB0 : ((3 : ℤ) * 2 ^ n) ≡ 0 [ZMOD 3] := by
@@ -971,12 +954,8 @@ private theorem me_seidel_scalar3 (n : ℕ) (hn : 1 ≤ n) :
   have hLHS0 : ((8 : ℤ) ^ (n + 2) * 9 ^ n - 3 * 2 ^ n) ≡ 0 [ZMOD 3] := by
     have h := hA0.sub hB0
     simpa using h
-  have hRHS0 : (((-3 : ℤ)) ^ n) ≡ 0 [ZMOD 3] := by
-    obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
-    rw [pow_succ']
-    have h := (by decide : (-3 : ℤ) ≡ 0 [ZMOD 3]).mul
-      (Int.ModEq.refl (((-3 : ℤ)) ^ t))
-    simpa using h
+  have hRHS0 : (((-3 : ℤ)) ^ n) ≡ 0 [ZMOD 3] :=
+    Int.modEq_zero_iff_dvd.mpr (dvd_pow (by norm_num : (3 : ℤ) ∣ -3) (by omega))
   exact hLHS0.trans hRHS0.symm
 
 -- Scalar congruence mod 5: both sides equal `2 ^ n`.
@@ -1014,12 +993,9 @@ private theorem me_seidel_scalar5 (n : ℕ) :
 -- Scalar congruence mod 15.
 private theorem me_seidel_scalar15 (n : ℕ) (hn : 1 ≤ n) :
     (8 ^ (n + 2) * 9 ^ n - 3 * 2 ^ n : ℤ) ≡ ((-3 : ℤ)) ^ n [ZMOD 15] := by
-  have h3 := me_seidel_scalar3 n hn
-  have h5 := me_seidel_scalar5 n
-  have hcop : Nat.Coprime (3 : ℤ).natAbs (5 : ℤ).natAbs := by decide
-  have h := (Int.modEq_and_modEq_iff_modEq_mul hcop).mp ⟨h3, h5⟩
-  have hmul : (3 : ℤ) * 5 = 15 := by norm_num
-  rwa [hmul] at h
+  simpa only [show ((3 : ℤ).lcm 5 : ℤ) = 15 by decide] using
+    (Int.modEq_and_modEq_iff_modEq_lcm (m := 3) (n := 5)).mp
+      ⟨me_seidel_scalar3 n hn, me_seidel_scalar5 n⟩
 
 -- The Seidel entry mod 15.
 open scoped BigOperators in

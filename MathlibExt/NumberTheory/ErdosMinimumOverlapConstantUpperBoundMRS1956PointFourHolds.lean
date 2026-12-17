@@ -98,42 +98,25 @@ private theorem mrs_integral_f : (∫ t : ℝ, mrsF t) = 1 := by
     MeasureTheory.integral_indicator measurableSet_Icc
   rw [h1, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
-  have h2 : (∫ t in (-1 : ℝ)..1, (1 + 3 * t ^ 2) / 4)
-      = (∫ t in (-1 : ℝ)..1, (1 / 4 : ℝ)) + ∫ t in (-1 : ℝ)..1, (3 / 4 : ℝ) * t ^ 2 := by
-    have heq : (fun t : ℝ ↦ (1 + 3 * t ^ 2) / 4) = fun t ↦ 1 / 4 + (3 / 4 : ℝ) * t ^ 2 := by
-      funext t
-      ring
-    rw [heq]
-    exact intervalIntegral.integral_add intervalIntegrable_const
-      ((by fun_prop : Continuous fun t : ℝ ↦ (3 / 4 : ℝ) * t ^ 2).intervalIntegrable _ _)
-  rw [h2]
-  simp only [intervalIntegral.integral_const, intervalIntegral.integral_const_mul, integral_pow,
-    smul_eq_mul, Nat.cast_ofNat]
+  simp [intervalIntegral.integral_div, intervalIntegral.integral_const_mul, integral_pow]
   norm_num
 
 private theorem mrs_admissible : ContinuousAdmissible mrsF mrsG :=
   ⟨mrs_measurable_f, mrs_measurable_g, mrs_range_f, mrs_range_g, mrsF_notMem, mrsG_notMem,
     mrs_complementary, mrs_integral_f⟩
 
-private theorem mrsF_neg (t : ℝ) : mrsF (-t) = mrsF t := by
-  by_cases ht : t ∈ continuousSupportInterval
-  · have hnt : -t ∈ continuousSupportInterval := ⟨by linarith [ht.2], by linarith [ht.1]⟩
-    rw [mrsF_mem (-t) hnt, mrsF_mem t ht]
-    ring
-  · have hnt : -t ∉ continuousSupportInterval := by
-      intro h
-      exact ht ⟨by linarith [h.2], by linarith [h.1]⟩
-    rw [mrsF_notMem (-t) hnt, mrsF_notMem t ht]
+/-- On the symmetric interval `continuousSupportInterval = [-1, 1]`, the indicator of an even
+function `φ` is even. -/
+private theorem indicator_continuousSupportInterval_neg (φ : ℝ → ℝ) (hφ : ∀ t, φ (-t) = φ t)
+    (t : ℝ) :
+    continuousSupportInterval.indicator φ (-t) = continuousSupportInterval.indicator φ t := by
+  simp [continuousSupportInterval, indicator, hφ, neg_le, and_comm]
 
-private theorem mrsG_neg (t : ℝ) : mrsG (-t) = mrsG t := by
-  by_cases ht : t ∈ continuousSupportInterval
-  · have hnt : -t ∈ continuousSupportInterval := ⟨by linarith [ht.2], by linarith [ht.1]⟩
-    rw [mrsG_mem (-t) hnt, mrsG_mem t ht]
-    ring
-  · have hnt : -t ∉ continuousSupportInterval := by
-      intro h
-      exact ht ⟨by linarith [h.2], by linarith [h.1]⟩
-    rw [mrsG_notMem (-t) hnt, mrsG_notMem t ht]
+private theorem mrsF_neg (t : ℝ) : mrsF (-t) = mrsF t :=
+  indicator_continuousSupportInterval_neg (fun t ↦ (1 + 3 * t ^ 2) / 4) (fun t ↦ by ring) t
+
+private theorem mrsG_neg (t : ℝ) : mrsG (-t) = mrsG t :=
+  indicator_continuousSupportInterval_neg (fun t ↦ 3 * (1 - t ^ 2) / 4) (fun t ↦ by ring) t
 
 private theorem mrs_overlap_neg (x : ℝ) :
     continuousOverlap mrsF mrsG (-x) = continuousOverlap mrsF mrsG x := by
@@ -203,60 +186,14 @@ private theorem mrs_overlap_formula (x : ℝ) (hx0 : 0 ≤ x) (hx2 : x ≤ 2) :
   have hC : (∫ t in (-1 : ℝ)..(1 - x), (3 / 16) * ((1 - x ^ 2) + (-2 * x) * t
         + (2 - 3 * x ^ 2) * t ^ 2 + (-6 * x) * t ^ 3 + (-3) * t ^ 4))
       = 2 / 5 - x ^ 3 / 8 + 3 * x ^ 5 / 160 := by
-    rw [intervalIntegral.integral_const_mul]
-    have e1 : (∫ t in (-1 : ℝ)..(1 - x), (1 - x ^ 2) + (-2 * x) * t
-          + (2 - 3 * x ^ 2) * t ^ 2 + (-6 * x) * t ^ 3 + (-3) * t ^ 4)
-        = (∫ t in (-1 : ℝ)..(1 - x), (1 - x ^ 2) + (-2 * x) * t
-            + (2 - 3 * x ^ 2) * t ^ 2 + (-6 * x) * t ^ 3)
-          + ∫ t in (-1 : ℝ)..(1 - x), (-3) * t ^ 4 :=
-      intervalIntegral.integral_add
-        ((by fun_prop : Continuous fun t : ℝ ↦ (1 - x ^ 2) + (-2 * x) * t
-          + (2 - 3 * x ^ 2) * t ^ 2 + (-6 * x) * t ^ 3).intervalIntegrable _ _)
-        ((by fun_prop : Continuous fun t : ℝ ↦ (-3 : ℝ) * t ^ 4).intervalIntegrable _ _)
-    have e2 : (∫ t in (-1 : ℝ)..(1 - x), (1 - x ^ 2) + (-2 * x) * t
-          + (2 - 3 * x ^ 2) * t ^ 2 + (-6 * x) * t ^ 3)
-        = (∫ t in (-1 : ℝ)..(1 - x), (1 - x ^ 2) + (-2 * x) * t
-            + (2 - 3 * x ^ 2) * t ^ 2)
-          + ∫ t in (-1 : ℝ)..(1 - x), (-6 * x) * t ^ 3 :=
-      intervalIntegral.integral_add
-        ((by fun_prop : Continuous fun t : ℝ ↦ (1 - x ^ 2) + (-2 * x) * t
-          + (2 - 3 * x ^ 2) * t ^ 2).intervalIntegrable _ _)
-        ((by fun_prop : Continuous fun t : ℝ ↦ (-6 * x) * t ^ 3).intervalIntegrable _ _)
-    have e3 : (∫ t in (-1 : ℝ)..(1 - x), (1 - x ^ 2) + (-2 * x) * t
-          + (2 - 3 * x ^ 2) * t ^ 2)
-        = (∫ t in (-1 : ℝ)..(1 - x), (1 - x ^ 2) + (-2 * x) * t)
-          + ∫ t in (-1 : ℝ)..(1 - x), (2 - 3 * x ^ 2) * t ^ 2 :=
-      intervalIntegral.integral_add
-        ((by fun_prop : Continuous fun t : ℝ ↦ (1 - x ^ 2) + (-2 * x) * t).intervalIntegrable
-          _ _)
-        ((by fun_prop : Continuous fun t : ℝ ↦ (2 - 3 * x ^ 2) * t ^ 2).intervalIntegrable
-          _ _)
-    have e4 : (∫ t in (-1 : ℝ)..(1 - x), (1 - x ^ 2) + (-2 * x) * t)
-        = (∫ t in (-1 : ℝ)..(1 - x), (1 - x ^ 2))
-          + ∫ t in (-1 : ℝ)..(1 - x), (-2 * x) * t :=
-      intervalIntegral.integral_add intervalIntegrable_const
-        ((by fun_prop : Continuous fun t : ℝ ↦ (-2 * x) * t).intervalIntegrable _ _)
-    have v0 : (∫ t in (-1 : ℝ)..(1 - x), (1 - x ^ 2)) = (2 - x) * (1 - x ^ 2) := by
-      rw [intervalIntegral.integral_const, smul_eq_mul]
+    rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add,
+      intervalIntegral.integral_add, intervalIntegral.integral_add, intervalIntegral.integral_add]
+    · -- `fun t ↦ -2 * x * t` is eta-reduced, so its factor `-2 * x` is pulled out explicitly
+      simp only [intervalIntegral.integral_const,
+        intervalIntegral.integral_const_mul (-2 * x) fun t ↦ t, intervalIntegral.integral_const_mul,
+        integral_id, integral_pow, smul_eq_mul]
       ring
-    have v1 : (∫ t in (-1 : ℝ)..(1 - x), (-2 * x) * t)
-        = (-2 * x) * (((1 - x) ^ 2 - 1) / 2) := by
-      rw [intervalIntegral.integral_const_mul, integral_id]
-      norm_num
-    have v2 : (∫ t in (-1 : ℝ)..(1 - x), (2 - 3 * x ^ 2) * t ^ 2)
-        = (2 - 3 * x ^ 2) * (((1 - x) ^ 3 + 1) / 3) := by
-      rw [intervalIntegral.integral_const_mul, integral_pow]
-      norm_num
-    have v3 : (∫ t in (-1 : ℝ)..(1 - x), (-6 * x) * t ^ 3)
-        = (-6 * x) * (((1 - x) ^ 4 - 1) / 4) := by
-      rw [intervalIntegral.integral_const_mul, integral_pow]
-      norm_num
-    have v4 : (∫ t in (-1 : ℝ)..(1 - x), (-3) * t ^ 4)
-        = (-3) * (((1 - x) ^ 5 + 1) / 5) := by
-      rw [intervalIntegral.integral_const_mul, integral_pow]
-      norm_num
-    rw [e1, e2, e3, e4, v0, v1, v2, v3, v4]
-    ring
+    all_goals exact Continuous.intervalIntegrable (by fun_prop) _ _
   rw [hA, hQ, hC]
 
 private theorem mrs_overlap_le (x : ℝ) (hx0 : 0 ≤ x) (hx2 : x ≤ 2) :

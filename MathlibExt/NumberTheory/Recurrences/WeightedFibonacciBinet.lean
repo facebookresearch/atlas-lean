@@ -138,6 +138,35 @@ private theorem b_rec_thm
     rw [← pow_add, hkn]
   rw [hlamn, div_mul_div_comm]
 
+/-- Let `B : Fin r → ℝ` be nonnegative weights summing to one, and let `b` satisfy the averaged
+recurrence `b n = ∑ B k * b (n - 1 - k)` for all `n ≥ r`. If `b j ≤ M` for every `j` in the
+window `W0 ≤ j < W0 + r`, then `b m ≤ M` for every `m ≥ W0`. -/
+private theorem le_of_window_le
+    (r : ℕ)
+    (B : Fin r → ℝ)
+    (hB_nonneg : ∀ k, 0 ≤ B k)
+    (hB_sum : Finset.sum Finset.univ B = 1)
+    (b : ℕ → ℝ)
+    (hb_rec : ∀ n, r ≤ n → b n = Finset.sum Finset.univ (fun k : Fin r => B k * b (n - 1 - k.val)))
+    (W0 : ℕ) (M : ℝ)
+    (hwin : ∀ j, W0 ≤ j → j < W0 + r → b j ≤ M) :
+    ∀ m, W0 ≤ m → b m ≤ M := by
+  intro m
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    intro hm
+    by_cases hcase : m < W0 + r
+    · exact hwin m hm hcase
+    · rw [hb_rec m (by omega)]
+      have hterm : ∀ k : Fin r, B k * b (m - 1 - k.val) ≤ B k * M := by
+        intro k
+        have hk : k.val < r := k.isLt
+        exact mul_le_mul_of_nonneg_left (ih _ (by omega) (by omega)) (hB_nonneg k)
+      calc Finset.sum Finset.univ (fun k : Fin r => B k * b (m - 1 - k.val))
+          ≤ Finset.sum Finset.univ (fun k : Fin r => B k * M) :=
+            Finset.sum_le_sum (fun k _ => hterm k)
+        _ = M := by rw [← Finset.sum_mul, hB_sum, one_mul]
+
 /-- The rescaled sequence converges to a positive limit. -/
 private theorem key_convergence
     (r : ℕ) (hr : 2 ≤ r)
@@ -163,6 +192,10 @@ private theorem key_convergence
     div_nonneg (hA k) (le_of_lt (pow_pos hlam_pos _))
   have hB_sum : Finset.sum Finset.univ (fun k : Fin r => A k / lam ^ (k.val + 1)) = 1 :=
     B_sum_eq_one r A p hp lam hlam_pos hlam_root
+  have hB_le_one : ∀ k : Fin r, A k / lam ^ (k.val + 1) ≤ 1 := by
+    intro k
+    rw [← hB_sum]
+    exact Finset.single_le_sum (fun j _ => hB_nonneg j) (Finset.mem_univ k)
   have hb_rec : ∀ n, r ≤ n → a n / lam ^ n =
       Finset.sum Finset.univ (fun k : Fin r =>
         (A k / lam ^ (k.val + 1)) * (a (n - 1 - k.val) / lam ^ (n - 1 - k.val))) :=
@@ -180,83 +213,47 @@ private theorem key_convergence
     intro n j h1 h2
     rw [hW]
     exact Finset.mem_image.mpr ⟨j, Finset.mem_Ico.mpr ⟨h1, h2⟩, rfl⟩
+  have hWmem : ∀ n y, y ∈ W n → ∃ j, n ≤ j ∧ j < n + r ∧ a j / lam ^ j = y := by
+    intro n y hy
+    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp (by rwa [hW] at hy)
+    rw [Finset.mem_Ico] at hj
+    exact ⟨j, hj.1, hj.2, rfl⟩
   have hleMx : ∀ n j, n ≤ j → j < n + r → a j / lam ^ j ≤ Mx n :=
     fun n j h1 h2 => Finset.le_max' _ _ (hmem n j h1 h2)
   have hmnle : ∀ n j, n ≤ j → j < n + r → mn n ≤ a j / lam ^ j :=
     fun n j h1 h2 => Finset.min'_le _ _ (hmem n j h1 h2)
   -- Every future value stays inside the current window's range.
-  have hfut_le : ∀ W0 m, W0 ≤ m → a m / lam ^ m ≤ Mx W0 := by
-    intro W0 m
-    induction m using Nat.strong_induction_on with
-    | _ m ih =>
-      intro hm
-      by_cases hcase : m < W0 + r
-      · exact hleMx W0 m hm hcase
-      · have hW0r : r ≤ m := by omega
-        rw [hb_rec m hW0r]
-        have hterm : ∀ k : Fin r,
-            (A k / lam ^ (k.val + 1)) * (a (m - 1 - k.val) / lam ^ (m - 1 - k.val))
-              ≤ (A k / lam ^ (k.val + 1)) * Mx W0 := by
-          intro k
-          have hk : k.val < r := k.isLt
-          apply mul_le_mul_of_nonneg_left _ (hB_nonneg k)
-          exact ih _ (by omega) (by omega)
-        calc Finset.sum Finset.univ (fun k : Fin r =>
-                (A k / lam ^ (k.val + 1)) * (a (m - 1 - k.val) / lam ^ (m - 1 - k.val)))
-              ≤ Finset.sum Finset.univ (fun k : Fin r => (A k / lam ^ (k.val + 1)) * Mx W0) :=
-                Finset.sum_le_sum (fun k _ => hterm k)
-          _ = Mx W0 := by rw [← Finset.sum_mul, hB_sum, one_mul]
+  have hfut_le : ∀ W0 m, W0 ≤ m → a m / lam ^ m ≤ Mx W0 := fun W0 =>
+    le_of_window_le r (fun k => A k / lam ^ (k.val + 1)) hB_nonneg hB_sum
+      (fun n => a n / lam ^ n) hb_rec W0 (Mx W0) (hleMx W0)
   have hfut_ge : ∀ W0 m, W0 ≤ m → mn W0 ≤ a m / lam ^ m := by
-    intro W0 m
-    induction m using Nat.strong_induction_on with
-    | _ m ih =>
-      intro hm
-      by_cases hcase : m < W0 + r
-      · exact hmnle W0 m hm hcase
-      · have hW0r : r ≤ m := by omega
-        rw [hb_rec m hW0r]
-        have hterm : ∀ k : Fin r,
-            (A k / lam ^ (k.val + 1)) * mn W0
-              ≤ (A k / lam ^ (k.val + 1)) * (a (m - 1 - k.val) / lam ^ (m - 1 - k.val)) := by
-          intro k
-          have hk : k.val < r := k.isLt
-          apply mul_le_mul_of_nonneg_left _ (hB_nonneg k)
-          exact ih _ (by omega) (by omega)
-        calc mn W0 = mn W0 * 1 := by rw [mul_one]
-          _ = mn W0 * Finset.sum Finset.univ (fun k : Fin r => A k / lam ^ (k.val + 1)) := by
-              rw [hB_sum]
-          _ = Finset.sum Finset.univ (fun k : Fin r => mn W0 * (A k / lam ^ (k.val + 1))) := by
-              rw [Finset.mul_sum]
-          _ = Finset.sum Finset.univ (fun k : Fin r => (A k / lam ^ (k.val + 1)) * mn W0) := by
-              apply Finset.sum_congr rfl; intro k _; rw [mul_comm]
-          _ ≤ Finset.sum Finset.univ (fun k : Fin r =>
-                (A k / lam ^ (k.val + 1)) * (a (m - 1 - k.val) / lam ^ (m - 1 - k.val))) :=
-              Finset.sum_le_sum (fun k _ => hterm k)
+    intro W0 m hm
+    -- The negated sequence satisfies the same averaged recurrence.
+    have hneg_rec : ∀ n, r ≤ n → -(a n / lam ^ n) =
+        Finset.sum Finset.univ (fun k : Fin r =>
+          (A k / lam ^ (k.val + 1)) * -(a (n - 1 - k.val) / lam ^ (n - 1 - k.val))) := by
+      intro n hn
+      rw [hb_rec n hn, ← Finset.sum_neg_distrib]
+      simp only [mul_neg]
+    have h := le_of_window_le r (fun k => A k / lam ^ (k.val + 1)) hB_nonneg hB_sum
+      (fun n => -(a n / lam ^ n)) hneg_rec W0 (-mn W0)
+      (fun j h1 h2 => neg_le_neg (hmnle W0 j h1 h2)) m hm
+    exact neg_le_neg_iff.mp h
   -- Window extrema are monotone.
   have hMx_anti : Antitone Mx := by
     apply antitone_nat_of_succ_le
     intro n
     apply Finset.max'_le
     intro y hy
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp (by rwa [hW] at hy)
-    rw [Finset.mem_Ico] at hj
-    by_cases hjn : j < n + r
-    · exact hleMx n j (by omega) hjn
-    · have hjj : j = n + r := by omega
-      rw [hjj]
-      exact hfut_le n (n + r) (by omega)
+    obtain ⟨j, hj1, -, rfl⟩ := hWmem (n + 1) y hy
+    exact hfut_le n j (by omega)
   have hmn_mono : Monotone mn := by
     apply monotone_nat_of_le_succ
     intro n
     apply Finset.le_min'
     intro y hy
-    obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp (by rwa [hW] at hy)
-    rw [Finset.mem_Ico] at hj
-    by_cases hjn : j < n + r
-    · exact hmnle n j (by omega) hjn
-    · have hjj : j = n + r := by omega
-      rw [hjj]
-      exact hfut_ge n (n + r) (by omega)
+    obtain ⟨j, hj1, -, rfl⟩ := hWmem (n + 1) y hy
+    exact hfut_ge n j (by omega)
   have hM_bdd : BddBelow (Set.range Mx) := by
     refine ⟨mn 0, ?_⟩
     rintro _ ⟨W0, rfl⟩
@@ -518,6 +515,13 @@ private theorem key_convergence
     change 0 < P.min' hPne
     rw [← hkk]
     exact div_pos hk.2 (pow_pos hlam_pos _)
+  have hbeta_le : ∀ k : Fin r, 0 < A k → beta ≤ A k / lam ^ (k.val + 1) := by
+    intro k hkpos
+    rw [hbeta]
+    apply Finset.min'_le
+    rw [hP, Finset.mem_image]
+    exact ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_univ k, hkpos⟩, rfl⟩
+  have hbeta1 : beta ≤ 1 := le_trans (hbeta_le iS hiS_pos) (hB_le_one iS)
   set Mstar : ℝ := ⨅ n, Mx n with hMstar
   set mstar : ℝ := ⨆ n, mn n with hmstar
   -- Backward propagation of near-maximality along a delay list.
@@ -538,16 +542,6 @@ private theorem key_convergence
       have hsS : s ∈ S := hL s (List.mem_cons.mpr (Or.inl rfl))
       have hRS : ∀ x ∈ R, x ∈ S := fun x hx => hL x (List.mem_cons.mpr (Or.inr hx))
       obtain ⟨k, hkpos, hks, hBkpos⟩ := hBpos s hsS
-      have hBk1 : A k / lam ^ (k.val + 1) ≤ 1 := by
-        have h1 : A k / lam ^ (k.val + 1)
-            ≤ ∑ j : Fin r, A j / lam ^ (j.val + 1) :=
-          Finset.single_le_sum (fun j _ => hB_nonneg j) (Finset.mem_univ k)
-        rwa [hB_sum] at h1
-      have hBkbeta : beta ≤ A k / lam ^ (k.val + 1) := by
-        rw [hbeta]
-        apply Finset.min'_le
-        rw [hP, Finset.mem_image]
-        exact ⟨k, Finset.mem_filter.mpr ⟨Finset.mem_univ k, hkpos⟩, rfl⟩
       have hsc : (s :: R).sum = s + R.sum := List.sum_cons
       set m1 : ℕ := m - s with hm1
       have hm1eq : m1 + s = m := by omega
@@ -609,7 +603,7 @@ private theorem key_convergence
         exact div_mul_cancel₀ _ hBk_ne
       have z1 : (1 - A k / lam ^ (k.val + 1)) * Mx W
           ≤ (1 - A k / lam ^ (k.val + 1)) * (Mstar + δ) :=
-        mul_le_mul_of_nonneg_left hW (by linarith [hBk1])
+        mul_le_mul_of_nonneg_left hW (by linarith [hB_le_one k])
       have z2 : Mstar - e - (1 - A k / lam ^ (k.val + 1)) * (Mstar + δ)
           ≤ (A k / lam ^ (k.val + 1)) * (a m1 / lam ^ m1) := by
         linarith [hfin, hbm, z1]
@@ -637,8 +631,7 @@ private theorem key_convergence
       have hIH := ih hRS W δ ((e + δ) / (A k / lam ^ (k.val + 1))) t m1
         hδ he1nn hW hWt hm1R hconc
       have h1 : ((e + δ) / (A k / lam ^ (k.val + 1))) ≤ (e + δ) / beta :=
-        div_le_div_of_nonneg_left (add_nonneg he hδ) hbeta_pos hBkbeta
-      have hbeta1 : beta ≤ 1 := le_trans hBkbeta hBk1
+        div_le_div_of_nonneg_left (add_nonneg he hδ) hbeta_pos (hbeta_le k hkpos)
       have h2 : δ ≤ (e + δ) / beta := by
         have h2a : (e + δ) / 1 ≤ (e + δ) / beta :=
           div_le_div_of_nonneg_left (add_nonneg he hδ) hbeta_pos hbeta1
@@ -663,19 +656,6 @@ private theorem key_convergence
     le_of_tendsto_of_tendsto hm_lim hM_lim
       (Filter.Eventually.of_forall (fun n =>
         le_trans (hmnle n n le_rfl (by omega)) (hleMx n n le_rfl (by omega))))
-  have hbeta1 : beta ≤ 1 := by
-    have hmem : A iS / lam ^ (iS.val + 1) ∈ P := Finset.mem_image.mpr
-      ⟨iS, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hiS_pos⟩, rfl⟩
-    have h1 : A iS / lam ^ (iS.val + 1) ≤ 1 := by
-      have h2 : A iS / lam ^ (iS.val + 1)
-          ≤ ∑ j : Fin r, A j / lam ^ (j.val + 1) :=
-        Finset.single_le_sum (fun j _ => hB_nonneg j) (Finset.mem_univ iS)
-      rwa [hB_sum] at h2
-    have hmin : beta ≤ A iS / lam ^ (iS.val + 1) := by
-      rw [hbeta]
-      apply Finset.min'_le
-      exact hmem
-    exact le_trans hmin h1
   set K : ℝ := (2 / beta) ^ (N0 + r) with hK
   have hKpos : 0 < K := pow_pos (div_pos two_pos hbeta_pos) _
   have h2beta : (1 : ℝ) ≤ 2 / beta := by
@@ -714,12 +694,8 @@ private theorem key_convergence
     have hW0le : Mx W0 ≤ Mstar + e0 := le_of_lt (hW0 W0 le_rfl)
     set W2 : ℕ := max W0 (W0 + N0 + 2 * r) with hW2
     have hW2ge : W0 + N0 + 2 * r ≤ W2 := le_max_right _ _
-    have hmaxmem : Mx W2 ∈ W W2 := Finset.max'_mem _ _
-    have hmaxmem2 : Mx W2 ∈ Finset.image (fun j => a j / lam ^ j)
-        (Finset.Ico W2 (W2 + r)) := hmaxmem
-    obtain ⟨j, hj, hjj⟩ := Finset.mem_image.mp hmaxmem2
-    rw [Finset.mem_Ico] at hj
-    have hjge : W0 + N0 + 2 * r ≤ j := le_trans hW2ge hj.1
+    obtain ⟨j, hj1, hj2, hjj⟩ := hWmem W2 (Mx W2) (Finset.max'_mem _ _)
+    have hjge : W0 + N0 + 2 * r ≤ j := le_trans hW2ge hj1
     have hjmax : Mstar - e0 ≤ a j / lam ^ j := by
       have h1 : Mstar ≤ Mx W2 := ciInf_le hM_bdd W2
       have h2 : Mx W2 = a j / lam ^ j := hjj.symm
@@ -756,11 +732,8 @@ private theorem key_convergence
       change Mstar - K * (e0 + e0) ≤ (W W3).min' (hWne W3)
       apply Finset.le_min'
       intro y hy
-      have hy2 : y ∈ Finset.image (fun j => a j / lam ^ j)
-          (Finset.Ico W3 (W3 + r)) := hy
-      obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hy2
-      rw [Finset.mem_Ico] at hi
-      exact hwindow i hi.1 hi.2
+      obtain ⟨i, hi1, hi2, rfl⟩ := hWmem W3 y hy
+      exact hwindow i hi1 hi2
     have hmstar_ge : Mstar - K * (e0 + e0) ≤ mstar :=
       le_trans hmnW3 (le_ciSup hm_bdd W3)
     linarith [hmstar_ge, hKeps]
@@ -770,6 +743,15 @@ private theorem key_convergence
   have hbseed : 0 < a k0.val / lam ^ k0.val := by
     rw [ha_init k0.val hk0lt]
     exact div_pos hk0 (pow_pos hlam_pos _)
+  -- A single summand of the averaged recurrence bounds the rescaled value from below.
+  have hsingle : ∀ n, r ≤ n → ∀ k : Fin r,
+      (A k / lam ^ (k.val + 1)) * (a (n - 1 - k.val) / lam ^ (n - 1 - k.val))
+        ≤ a n / lam ^ n := by
+    intro n hn k
+    rw [hb_rec n hn]
+    exact Finset.single_le_sum (fun j _ => mul_nonneg (hB_nonneg j)
+      (b_nonneg_thm r A c hA hc a ha_init ha_rec lam hlam_pos (n - 1 - j.val)))
+      (Finset.mem_univ k)
   have hstep : ∀ L : List ℕ, (∀ s ∈ L, s ∈ S) → ∀ t : ℕ, k0.val + r ≤ t →
       0 < a t / lam ^ t → 0 < a (t + L.sum) / lam ^ (t + L.sum) := by
     intro L
@@ -785,35 +767,18 @@ private theorem key_convergence
       obtain ⟨k, hkpos, hks, hBkpos⟩ := hBpos s hsS
       have hbase : 0 < a (t + R.sum) / lam ^ (t + R.sum) := ih hRS t ht hpos
       have hidxn : r ≤ t + (s + R.sum) := by omega
-      have hrec := hb_rec (t + (s + R.sum)) hidxn
       have hkidx : t + (s + R.sum) - 1 - k.val = t + R.sum := by omega
       have hkk : (A k / lam ^ (k.val + 1)) * (a (t + R.sum) / lam ^ (t + R.sum))
           = (A k / lam ^ (k.val + 1))
             * (a (t + (s + R.sum) - 1 - k.val) / lam ^ (t + (s + R.sum) - 1 - k.val)) := by
         rw [hkidx]
-      have hterm : (A k / lam ^ (k.val + 1))
-          * (a (t + (s + R.sum) - 1 - k.val) / lam ^ (t + (s + R.sum) - 1 - k.val))
-          ≤ a (t + (s + R.sum)) / lam ^ (t + (s + R.sum)) := by
-        rw [hrec]
-        exact Finset.single_le_sum (fun j _ => mul_nonneg (hB_nonneg j)
-          (b_nonneg_thm r A c hA hc a ha_init ha_rec lam hlam_pos
-            (t + (s + R.sum) - 1 - j.val)))
-          (Finset.mem_univ k)
       calc 0 < (A k / lam ^ (k.val + 1)) * (a (t + R.sum) / lam ^ (t + R.sum)) :=
             mul_pos hBkpos hbase
         _ = (A k / lam ^ (k.val + 1))
             * (a (t + (s + R.sum) - 1 - k.val) / lam ^ (t + (s + R.sum) - 1 - k.val)) := hkk
-        _ ≤ a (t + (s + R.sum)) / lam ^ (t + (s + R.sum)) := hterm
+        _ ≤ a (t + (s + R.sum)) / lam ^ (t + (s + R.sum)) := hsingle _ hidxn k
   have hbr : 0 < a (k0.val + r) / lam ^ (k0.val + r) := by
-    have hrec := hb_rec (k0.val + r) (by omega)
-    have hterm : (A iS / lam ^ (iS.val + 1))
-        * (a (k0.val + r - 1 - iS.val) / lam ^ (k0.val + r - 1 - iS.val))
-        ≤ a (k0.val + r) / lam ^ (k0.val + r) := by
-      rw [hrec]
-      exact Finset.single_le_sum (fun j _ => mul_nonneg (hB_nonneg j)
-        (b_nonneg_thm r A c hA hc a ha_init ha_rec lam hlam_pos
-          (k0.val + r - 1 - j.val)))
-        (Finset.mem_univ iS)
+    have hterm := hsingle (k0.val + r) (by omega) iS
     have hidx0 : k0.val + r - 1 - iS.val = k0.val := by omega
     rw [hidx0] at hterm
     have hpos0 : 0 < (A iS / lam ^ (iS.val + 1)) * (a k0.val / lam ^ k0.val) :=
@@ -828,18 +793,10 @@ private theorem key_convergence
     exact hstep L hLmem (k0.val + r) le_rfl hbr
   have hCpos : 0 < mstar := by
     have hWpos : 0 < mn (k0.val + N0 + r) := by
-      change 0 < (W (k0.val + N0 + r)).min' (hWne (k0.val + N0 + r))
-      have hmem0 := Finset.min'_mem (W (k0.val + N0 + r)) (hWne (k0.val + N0 + r))
-      have hmem1 : (W (k0.val + N0 + r)).min' (hWne (k0.val + N0 + r))
-          ∈ Finset.image (fun j => a j / lam ^ j)
-            (Finset.Ico (k0.val + N0 + r) (k0.val + N0 + r + r)) := hmem0
-      obtain ⟨i, hi, hii⟩ := Finset.mem_image.mp hmem1
-      rw [Finset.mem_Ico] at hi
-      have hpi := hpos i (by omega)
-      have hcon : (W (k0.val + N0 + r)).min' (hWne (k0.val + N0 + r))
-          = a i / lam ^ i := hii.symm
-      rw [hcon]
-      exact hpi
+      obtain ⟨i, hi1, -, hii⟩ := hWmem (k0.val + N0 + r) (mn (k0.val + N0 + r))
+        (Finset.min'_mem _ _)
+      rw [← hii]
+      exact hpos i hi1
     calc (0 : ℝ) < mn (k0.val + N0 + r) := hWpos
       _ ≤ mstar := le_ciSup hm_bdd _
   have hblim : Filter.Tendsto (fun n => a n / lam ^ n) Filter.atTop (nhds mstar) := by

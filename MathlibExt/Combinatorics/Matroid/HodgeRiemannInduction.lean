@@ -132,6 +132,16 @@ theorem hodgeRiemann_chowList_of_dim_eq_zero (L : List (ChowFactor α))
 
 /-! ### Deformation along submodular classes -/
 
+/-- Let `M` be a matroid, `d` a real function on sets and `B` a family of subspaces of a
+commutative `ℝ`-algebra `R` indexed by `ℕ`, with `1 ∈ B 0`. If `b ∈ B 1`, then
+`ellClass M d ⊗ 1 + 1 ⊗ b` lies in the degree one piece of `tensorGrading (gradedPiece M) B`. -/
+private theorem ellClass_tmul_add_mem_tensorGrading_one (M : _root_.Matroid α) (d : Set α → ℝ)
+    {R : Type*} [CommRing R] [Algebra ℝ R] {B : ℕ → Submodule ℝ R} {b : R} (h₁ : 1 ∈ B 0)
+    (hb : b ∈ B 1) :
+    ellClass M d ⊗ₜ[ℝ] (1 : R) + (1 : ChowRing M) ⊗ₜ[ℝ] b ∈ tensorGrading (gradedPiece M) B 1 :=
+  add_mem (tmul_mem_tensorGrading (p := 1) (q := 0) (ellClass_mem_gradedPiece_one M d) h₁)
+    (tmul_mem_tensorGrading (p := 0) (q := 1) (one_mem_gradedPiece_zero M) hb)
+
 /-- Let `N` be a factor (`ChowFactor α`), `L` a list of factors, $d$ a real function on sets
 (`d : Set α → ℝ`) and $\ell_B$ (`ℓB`) an element of the degree one piece
 `(chowList L).grading 1` of `chowList L`. Then $\ell(d) \otimes 1 + 1 \otimes \ell_B$, where
@@ -139,15 +149,8 @@ $\ell(d)$ is `ellClass N.matroid d`, lies in the degree one piece of `chowList (
 theorem ellClass_tmul_add_mem_grading_one (N : ChowFactor α) (L : List (ChowFactor α))
     (d : Set α → ℝ) {ℓB : (chowList L).carrier} (hℓB : ℓB ∈ (chowList L).grading 1) :
     (ellClass N.matroid d ⊗ₜ[ℝ] 1 + 1 ⊗ₜ[ℝ] ℓB : (chowList (N :: L)).carrier) ∈
-      (chowList (N :: L)).grading 1 := by
-  have h₁ : ellClass N.matroid d ⊗ₜ[ℝ] (1 : (chowList L).carrier) ∈
-      tensorGrading (gradedPiece N.matroid) (chowList L).grading (1 + 0) :=
-    tmul_mem_tensorGrading (ellClass_mem_gradedPiece_one N.matroid d)
-      (one_mem_chowList_grading_zero L)
-  have h₂ : (1 : ChowRing N.matroid) ⊗ₜ[ℝ] ℓB ∈
-      tensorGrading (gradedPiece N.matroid) (chowList L).grading (0 + 1) :=
-    tmul_mem_tensorGrading (one_mem_gradedPiece_zero N.matroid) hℓB
-  exact add_mem h₁ h₂
+      (chowList (N :: L)).grading 1 :=
+  ellClass_tmul_add_mem_tensorGrading_one N.matroid d (one_mem_chowList_grading_zero L) hℓB
 
 /-- **Deformation to an ample class.** Let `N` be a factor (`ChowFactor α`) with matroid $M$
 (`N.matroid`) and `L` a list of factors, and suppose `chowList (N :: L)` satisfies the hard
@@ -227,19 +230,10 @@ theorem satisfiesHodgeRiemann_flatSummand (N : ChowFactor α) (L : List (ChowFac
   have hc₁ := isStrictlySubmodular_contract_insertFlat F hc' hj
   have hc₂ := isStrictlySubmodular_restrict_deletionFlat F hc' hi'
   have hT := (isPD_chowData chowPD C).tensor (isPD_chowData chowPD R)
-  have hℓ₀ : (ellClass C.matroid (fun K => c' (K ∪ F.1.1) - c' F.1.1 * if j ∈ K then 0 else 1)
-      ⊗ₜ[ℝ] (1 : ChowRing R.matroid) + (1 : ChowRing C.matroid) ⊗ₜ[ℝ]
-        ellClass R.matroid (fun K => c' K - c' F.1.1 * if i' ∈ K then 1 else 0)) ∈
-      ((chowData C).tensor (chowData R)).grading 1 := by
-    have h₁ : ellClass C.matroid (fun K => c' (K ∪ F.1.1) - c' F.1.1 * if j ∈ K then 0 else 1)
-        ⊗ₜ[ℝ] (1 : ChowRing R.matroid) ∈
-        tensorGrading (gradedPiece C.matroid) (gradedPiece R.matroid) (1 + 0) :=
-      tmul_mem_tensorGrading (ellClass_mem_gradedPiece_one _ _) (one_mem_gradedPiece_zero _)
-    have h₂ : (1 : ChowRing C.matroid) ⊗ₜ[ℝ]
-        ellClass R.matroid (fun K => c' K - c' F.1.1 * if i' ∈ K then 1 else 0) ∈
-        tensorGrading (gradedPiece C.matroid) (gradedPiece R.matroid) (0 + 1) :=
-      tmul_mem_tensorGrading (one_mem_gradedPiece_zero _) (ellClass_mem_gradedPiece_one _ _)
-    exact add_mem h₁ h₂
+  have hℓ₀ := ellClass_tmul_add_mem_tensorGrading_one C.matroid
+    (fun K => c' (K ∪ F.1.1) - c' F.1.1 * if j ∈ K then 0 else 1)
+    (one_mem_gradedPiece_zero R.matroid)
+    (ellClass_mem_gradedPiece_one R.matroid (fun K => c' K - c' F.1.1 * if i' ∈ K then 1 else 0))
   rw [satisfiesHodgeRiemann_tensorGrading_map_iff (isPD_chowData chowPD N)
     (isPD_chowList chowPD L) hT hℓ₀ hℓB.mem_grading_one (c := 1) (by omega) (-1) (by norm_num)
     (flatSummandEmbedding F) (fun a => ?he) (fun p q _ a _ b _ => ?hdeg)

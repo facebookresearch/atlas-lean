@@ -309,7 +309,7 @@ private theorem half_smul_prod_subset_convexHull_axes {E F : Type*}
 
 private theorem zero_mem_interior_linearEquiv_image {E F : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    [NormedAddCommGroup F] [NormedSpace ℝ F]
     (e : E ≃ₗ[ℝ] F) {K : Set E} (hK : (0 : E) ∈ interior K) :
     (0 : F) ∈ interior (e '' K) := by
   have hi : (0 : F) ∈ e.toContinuousLinearEquiv '' interior K :=

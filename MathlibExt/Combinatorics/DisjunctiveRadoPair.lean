@@ -371,7 +371,7 @@ private theorem not_radoGood_of {m : ℕ} {a : ℤ} {cs : Finset ℤ} {R : ℕ} 
 -- The three-block colouring of `[1, R]`, `R ≤ (a + m) D`, which gives `[D + 1, (a + m - 1) D]`
 -- one colour, has no monochromatic solution of the equation with `d = a + m - 3 - c ≥ D`, if
 -- `d ≤ D + (a + m - 3)` or `R ≤ d`.
-private theorem block3 {m a D d R : ℕ} {c : ℤ} (hm : 3 ≤ m) (ha : 2 ≤ a) (hD : 1 ≤ D)
+private theorem block3 {m a D d R : ℕ} {c : ℤ} (hm : 3 ≤ m) (ha : 2 ≤ a)
     (hDd : D ≤ d) (hc : (d : ℤ) = a + m - 3 - c) (hR : R ≤ (a + m) * D)
     (hcase : d ≤ D + (a + m - 3) ∨ R ≤ d) (x : Fin (m - 2) → ℕ) (y z : ℕ)
     (hx : ∀ i, x i ∈ Icc 1 R) (hy : y ∈ Icc 1 R) (hz : z ∈ Icc 1 R)
@@ -392,7 +392,6 @@ private theorem block3 {m a D d R : ℕ} {c : ℤ} (hm : 3 ≤ m) (ha : 2 ≤ a)
     have hlo : ∀ i, (1 : ℤ) ≤ (x i : ℤ) := fun i => by exact_mod_cast (hx i).1
     have := card_nsmul_le_sum univ (fun i => (x i : ℤ)) 1 (fun i _ => hlo i)
     rw [← hm2]; simpa [nsmul_eq_mul] using this
-  have hDz : (1 : ℤ) ≤ D := by exact_mod_cast hD
   have hDdz : (D : ℤ) ≤ d := by exact_mod_cast hDd
   have hzd : (d : ℤ) + 1 ≤ z := by linarith
   cases hcol : decide (D < y ∧ y ≤ (a + m - 1) * D) with
@@ -449,7 +448,7 @@ private theorem block3 {m a D d R : ℕ} {c : ℤ} (hm : 3 ≤ m) (ha : 2 ≤ a)
 
 -- The two-block colouring of `[1, R]`, `R ≤ (a + m - 1) D`, which gives `[D + 1, R]` one colour,
 -- has no monochromatic solution of the equation with `d = a + m - 3 - c ≥ D`.
-private theorem block2 {m a D d R : ℕ} {c : ℤ} (hm : 3 ≤ m) (hD : 1 ≤ D) (hDd : D ≤ d)
+private theorem block2 {m a D d R : ℕ} {c : ℤ} (hm : 3 ≤ m) (hDd : D ≤ d)
     (hc : (d : ℤ) = a + m - 3 - c) (hR : R ≤ (a + m - 1) * D) (x : Fin (m - 2) → ℕ) (y z : ℕ)
     (hx : ∀ i, x i ∈ Icc 1 R) (hy : y ∈ Icc 1 R) (hz : z ∈ Icc 1 R)
     (hxc : ∀ i, decide (D < x i) = decide (D < y)) (hzc : decide (D < z) = decide (D < y))
@@ -461,7 +460,6 @@ private theorem block2 {m a D d R : ℕ} {c : ℤ} (hm : 3 ≤ m) (hD : 1 ≤ D)
     linarith
   have hm2 : (((m - 2 : ℕ)) : ℤ) = (m : ℤ) - 2 := by rw [Nat.cast_sub (by omega)]; norm_num
   have hz' : (z : ℤ) = ∑ i, (x i : ℤ) + a * y + d - (a + m - 3) := by linarith
-  have hDz : (1 : ℤ) ≤ D := by exact_mod_cast hD
   have hDdz : (D : ℤ) ≤ d := by exact_mod_cast hDd
   cases hcol : decide (D < y) with
   | true =>
@@ -561,12 +559,12 @@ theorem isLeast_disjRadoSet_pair (a m : ℕ) (c₁ c₂ : ℤ) (ha : 3 ≤ a) (h
     refine not_radoGood_of (fun t => decide (d₁ < t ∧ t ≤ (a + (k + 3) - 1) * d₁)) ?_
     intro c hc x y z hx hy hz hxc hzc he
     rcases mem_insert.1 hc with rfl | hc
-    · exact block3 (by omega) (by omega) hd1 le_rfl (by rw [hc1d]; ring)
+    · exact block3 (by omega) (by omega) le_rfl (by rw [hc1d]; ring)
         (by rw [show a + (k + 3) = a + k + 3 by ring]; exact hR)
         (Or.inl (by omega)) x y z hx hy hz hxc hzc he
     · rw [mem_singleton] at hc
       subst hc
-      exact block3 (by omega) (by omega) hd1 hd12 (by rw [hc2d]; ring)
+      exact block3 (by omega) (by omega) hd12 (by rw [hc2d]; ring)
         (by rw [show a + (k + 3) = a + k + 3 by ring]; exact hR)
         (by omega) x y z hx hy hz hxc hzc he
   have hN3 : ((a' + 3) * (a' - c₁) + 1).toNat = (a + k + 3) * d₁ + 1 := by
@@ -601,11 +599,11 @@ theorem isLeast_disjRadoSet_pair (a m : ℕ) (c₁ c₂ : ℤ) (ha : 3 ≤ a) (h
     · refine not_radoGood_of (fun t => decide (d₁ < t)) ?_
       intro c hc x y z hx hy hz hxc hzc he
       rcases mem_insert.1 hc with rfl | hc
-      · exact block2 (by omega) hd1 le_rfl (by rw [hc1d]; ring)
+      · exact block2 (by omega) le_rfl (by rw [hc1d]; ring)
           (le_of_eq (by rw [show a + (k + 3) - 1 = a + k + 2 by omega])) x y z hx hy hz hxc hzc he
       · rw [mem_singleton] at hc
         subst hc
-        exact block2 (by omega) hd1 hd12 (by rw [hc2d]; ring)
+        exact block2 (by omega) hd12 (by rw [hc2d]; ring)
           (le_of_eq (by rw [show a + (k + 3) - 1 = a + k + 2 by omega])) x y z hx hy hz hxc hzc he
   · -- (4c)
     have key1 : (a' + 3) * c₁ - a' * (a' + 2) = (a : ℤ) + k - (a + k + 3) * d₁ := by

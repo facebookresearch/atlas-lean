@@ -106,7 +106,7 @@ theorem jcb_vstep_col (u v : Site 2) (hadj : (hypercubicLattice 2).Adj u v)
 /-- A walk from row `c` to row `d` has first upward steps into the rows `s ∈ (c, d]`, at strictly
 increasing times. -/
 theorem jcb_rowMonotone_subpath {a b : Site 2} (W : (hypercubicLattice 2).Walk a b)
-    {c d : ℤ} (hac : a 1 = c) (hbd : b 1 = d) (_hcd : c ≤ d) :
+    {c d : ℤ} (hac : a 1 = c) (hbd : b 1 = d) :
     ∃ Up : ℤ → ℕ,
       (∀ s, c < s → s ≤ d → 1 ≤ Up s ∧ Up s ≤ W.length ∧
         (W.getVert (Up s)) 1 = s ∧ (W.getVert (Up s - 1)) 1 = s - 1) ∧
