@@ -828,15 +828,12 @@ private theorem srpt_scompa_gap_choice_min {J : Type u} [Fintype J]
   next heq =>
     cases hch
 
-/-- If `sched` serves `b` at `s < t` and has completed `b` by `t`, then `b` was not complete
-at `s`. -/
+/-- If `sched` serves `b` at `s < t` and has given `b` exactly its processing time before `t`
+(`servedBefore sched b t = (jobs b).processing`), then `b` was not complete at `s`. -/
 private theorem servedBefore_lt_processing_of_sched_eq {J : Type u} [DecidableEq J]
     (jobs : J → Job) (sched : Nat → Option J) (b : J) (t s : Nat) (hs : s < t)
     (hss : sched s = some b) (hbt : servedBefore sched b t = (jobs b).processing) :
     servedBefore sched b s < (jobs b).processing := by
-  have h1 : servedBefore sched b s ≤
-      servedBefore sched b (s + 1) :=
-    srpt_comp_served_mono sched b (by omega)
   have h2 : servedBefore sched b (s + 1) =
       servedBefore sched b s + 1 :=
     srpt_svc_step_add sched b s hss
@@ -859,14 +856,12 @@ private theorem srpt_swap_sched_eq_of_lt {J : Type u} [Fintype J] [LinearOrder J
       servedBefore sched b r - servedBefore sched b s <
         remaining jobs sched a s) := by
     intro h
-    have hsr := h.1
     omega
   rw [ite_eq_right h1]
   have h2 : ¬ (t ≤ r ∧ sched r = some a ∧
       servedBefore sched a r - servedBefore sched a t <
         remaining jobs sched a s) := by
     intro h
-    have htr := h.1
     omega
   rw [ite_eq_right h2]
 
