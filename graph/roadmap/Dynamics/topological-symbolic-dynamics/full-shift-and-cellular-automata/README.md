@@ -10,3 +10,7 @@
 - [Joint periodic growth rate](joint-periodic-growth-rate.md)
 - [Whether finitely many automorphisms of a full shift generate a given infinite abelian group is undecidable](abelian-group-generated-by-automorphisms.md)
 - [Whether two automorphisms of a full shift generate a free group of rank two is undecidable](free-group-generated-by-two-automorphisms.md)
+- [The conveyor-belt action is faithful and uniformly local](conveyor-belt-action.md)
+- [Full-shift endomorphism monoids embed into those of uncountable sofic shifts](full-shift-endomorphisms-embed-in-sofic.md)
+- [Full-shift endomorphism monoids have the same submonoid types across alphabets](full-shift-submonoids-alphabet-independent.md)
+- [Full-shift automorphism groups admit free products of their subgroups](full-shift-free-product-closure.md)
