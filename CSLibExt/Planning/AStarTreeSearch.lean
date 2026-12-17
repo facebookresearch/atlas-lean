@@ -32,11 +32,12 @@ state `s` and path cost `g` by `g + h s` for a heuristic `h : State → ℝ≥0`
 
 ## Main results
 
-* `aStarTree_optimal`: let a deterministic search problem have steps that all cost at least some
-  `ε > 0` and an initial state with a solution, and let `h s ≤ Problem.optimalCost s` for every
-  state `s`. Then with enough fuel A* tree search returns a solution of optimal cost `C*`, every
-  node it selects from a frontier it reaches has `g + h s ≤ C*`, only finitely many plans from the
-  initial state cost at most `C*`, and `h` vanishes at goals.
+* `aStarTree_optimal`: let a deterministic search problem have decidable equality of states,
+  finitely many applicable actions at each state, listed in a fixed order, steps that all cost at
+  least some `ε > 0`, and an initial state with a solution, and let `h s ≤ Problem.optimalCost s`
+  for every state `s`. Then with enough fuel A* tree search returns a solution of optimal cost
+  `C*`, every node it selects from a frontier it reaches has `g + h s ≤ C*`, only finitely many
+  plans from the initial state cost at most `C*`, and `h` vanishes at goals.
 
 ## Implementation notes
 
@@ -45,8 +46,8 @@ optimal path (their Lemma 1 and its corollary), so the node of least score has s
 `C*`, and a goal selected that way has cost at most `C*`. Termination uses a potential: the sum,
 over the open nodes, of the number of plans from the node's state whose cost added to the node's
 cost is at most `C*`. Expanding a node of cost at most `C*` lowers it by exactly one. Cost-bounded
-plans are finite because a plan with `k` steps costs at least `k * ε` and the plans with at most
-`k` steps are finitely many.
+plans are finite because a plan with `k` steps costs at least `k * ε` and, with finitely many
+actions at each state, the plans with at most `k` steps are finitely many.
 
 ## References
 
@@ -207,8 +208,6 @@ private theorem select_spec {Score : Type*} [LinearOrder Score]
     ∃ n, nodes[i]? = some n ∧ ∀ m ∈ nodes,
       score n.state (n.prefixPlan (.nil n.state)) n.cost ≤
         score m.state (m.prefixPlan (.nil m.state)) m.cost := by
-  have : Std.MinEqOr (Score ×ₗ ℕ) := ⟨fun a b => min_choice a b⟩
-  have : Std.LawfulOrderInf (Score ×ₗ ℕ) := ⟨fun a b c => le_min_iff⟩
   rw [Frontier.select_eq, Option.map_eq_some_iff] at hi
   obtain ⟨k, hk, rfl⟩ := hi
   have hle : ∀ x ∈ (nodes.zipIdx.map fun (⟨s, buildPlan, g⟩, i) =>
@@ -508,8 +507,8 @@ whose plan extends the node's plan by that action. Then:
 
 1. there are a solution from $s_0$ of cost $C^*$ and a natural number $N$ such that, whenever the
    search may perform at least $N$ removals, it returns that solution with its cost;
-2. in every frontier obtained from the initial one by steps that each remove a node whose state is
-   not a goal and append its children, the node of least score, ties broken by earliest insertion,
+2. in every frontier obtained from the initial one by search steps, each removing a node whose
+   state is not a goal and appending its children, the node that the next search step removes
    has $g + h(s) \le C^*$;
 3. only finitely many plans from $s_0$ cost at most $C^*$;
 4. $h(s) = 0$ for every goal state $s$.
