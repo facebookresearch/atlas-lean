@@ -1,0 +1,57 @@
+# Opinion-driven risk perception in SIS epidemics
+
+## Opinion Driven SIS
+
+- [Parameters of the opinion-driven SIS model](params.md)
+
+## Params
+
+- [Net urgency](urgency.md)
+- [Infection rate](infection-rate.md)
+- [Opinion rate](opinion-rate.md)
+- [NOD-SIS vector field](field.md)
+- [Indifferent endemic equilibrium (IEE)](iee.md)
+- [Second threshold](beta-star.md)
+- [Opinion nullcline](opinion-nullcline.md)
+- [Infection-nullcline prevalence](nullcline-prevalence.md)
+- [Opinionated root function](root-function.md)
+- [Opinionated roots](opinionated-roots.md)
+- [Opinionated endemic state](oee.md)
+- [Changing the transmissibility](with-beta.md)
+
+## Opinion Driven SIS
+
+- [State square](state-square.md)
+- [Indifferent infection-free equilibrium (IIFE)](iife.md)
+- [Equilibria in the state square](equilibria-in.md)
+- [Equilibria of the NOD-SIS field](field-eq-zero-iff.md)
+- [Membership in the state square](mem-state-square.md)
+- [The IIFE is an equilibrium](field-iife.md)
+- [The IEE is an equilibrium](field-iee.md)
+- [The IEE lies in the state square](iee-mem-state-square.md)
+- [The NOD-SIS field is `C¹`](cont-diff-field.md)
+- [Positive invariance of the state square](maps-to-state-square.md)
+- [Forward solutions exist in the state square](exists-is-forward-solution.md)
+- [Jacobian on the indifferent axis](has-fderiv-at-field-axis.md)
+- [The IIFE is locally exponentially stable below the epidemic threshold](iife-is-locally-exponentially-stable.md)
+- [The IEE is locally exponentially stable between the two thresholds](iee-is-locally-exponentially-stable.md)
+- [On the indifferent axis the model is the SIS model](is-forward-solution-sis-axis.md)
+- [The IIFE is unstable above the epidemic threshold](iife-not-is-lyapunov-stable.md)
+- [The IEE is unstable below the epidemic threshold](iee-not-is-lyapunov-stable-of-lt.md)
+- [Opinion growth near the IEE above the second threshold](exists-opinion-rate-ge-near-iee.md)
+- [The IEE is unstable above the second threshold](iee-not-is-lyapunov-stable-of-beta-star.md)
+- [Transcritical exchange of stability at `β̄ = δ`](transcritical-at-delta.md)
+- [SIS equivalence for weak urgency (explicit condition)](field-eq-zero-iff-of-sis-regime.md)
+- [SIS equivalence for small basal urgency](sis-equivalence-of-lt-half-delta.md)
+- [Opinionated equilibria are the roots of `f₂`](field-eq-zero-iff-of-ne-zero.md)
+- [Continuity of `f₂`](continuous-on-root-function.md)
+- [Limit of `f₂` at the origin](tendsto-root-function-zero.md)
+- [Sign of the limit of `f₂` at the origin](limit-root-function-neg-iff.md)
+- [`f₂` blows up at `1`](tendsto-root-function-one.md)
+- [`f₂` blows up at `-1`](tendsto-root-function-neg-one.md)
+- [A positive opinionated root above the second threshold](exists-mem-opinionated-roots-pos.md)
+- [A negative opinionated root above the second threshold](exists-mem-opinionated-roots-neg.md)
+- [An opinionated endemic equilibrium above the second threshold](exists-opinionated-equilibrium.md)
+- [Exactly four equilibria, ordered prevalences](equilibria-in-eq-of-two-roots.md)
+- [Risk seeking persists](opinion-pos-of-pos.md)
+- [Risk aversion persists](opinion-neg-of-neg.md)

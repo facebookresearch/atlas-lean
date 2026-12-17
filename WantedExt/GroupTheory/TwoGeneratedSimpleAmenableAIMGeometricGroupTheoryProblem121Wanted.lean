@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.TwoGeneratedSimpleAmenableAIMGeometricGroupTheo
 /-!
 Source: AimPL: Amenability of discrete groups, Problem 4.65 (= Problem 4.7),
 http://aimpl.org/amenablediscrete/4/. UnsolvedMath record UM-20001612
-(`AIM-GEOMETRIC_GROUP_THEORY-0121`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-GEOMETRIC_GROUP_THEORY-0121`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Amenability is MathlibExt's `IsAmenable` (the Følner condition, equivalent to amenability for
 discrete groups). 2-generated: two elements generate the group.

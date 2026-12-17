@@ -478,6 +478,7 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_setPattern_absolutelyContinuous
     (fun e => P.freeBufferedInfiniteVolume_setClosed_absolutelyContinuous hp hp1 hq e)
     I eta
 
+omit [Countable V] in
 lemma forceOpenFinset_insert (e : Sym2 V) (F : Finset (Sym2 V)) :
     forceOpenFinset (insert e F) = setOpen e ∘ forceOpenFinset F := by
   funext omega x
@@ -490,6 +491,7 @@ lemma forceOpenFinset_insert (e : Sym2 V) (F : Finset (Sym2 V)) :
     simp only [forceOpenFinset, Finset.mem_insert]
     by_cases hxF : x ∈ F <;> simp [hxe, hxF]
 
+omit [Countable V] in
 lemma hasFiniteEnergy_of_singleOpen
     (mu : Measure (ConfigSpace (Sym2 V)))
     (hone : ∀ e : Sym2 V, mu.map (setOpen e) ≪ mu) :

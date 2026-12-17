@@ -23,7 +23,8 @@ import Mathlib.RepresentationTheory.Maschke
 # Unbounded Fitting height under Monakhov's condition
 
 We prove the Fitting-height part of Alexander Moretó's Theorem B for Kourovka Notebook
-Problem 19.55(b), UnsolvedMath record UM-00701603 (`KOU-19.55`). The examples are built
+Problem 19.55(b), UnsolvedMath record UM-00701603 (`KOU-19.55`), dataset ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0. The examples are built
 by successive semidirect products with faithful irreducible elementary abelian kernels
 at fresh primes. Every proper subgroup of each example misses a prime divisor of the
 group order. Maschke's theorem supplies the modules from the regular representation.
@@ -74,7 +75,7 @@ private def algebraAction (p : ℕ) (G V : Type) [Group G] [AddCommGroup V]
 
 -- A simple summand of the regular module moves the common nonidentity element.
 -- Any nontrivial kernel would contain that element.
-private lemma exists_faithful_simple {G : Type} [Group G] [Finite G] {p : ℕ}
+private lemma exists_faithful_simple {G : Type} [Group G] {p : ℕ}
     [Fact p.Prime] (hp : ¬ p ∣ Nat.card G) (a : G) (ha : a ≠ 1)
     (ha_mem : ∀ N : Subgroup G, N.Normal → N ≠ ⊥ → a ∈ N) :
     ∃ S : Submodule (ZMod p)[G] (ZMod p)[G],
@@ -199,7 +200,7 @@ private lemma ker_le_of_normal {T : Subgroup E} [Fact (Nat.Prime p)]
 
 -- Raising an element to the fresh prime gives an element of order coprime to that prime.
 -- Inside a nilpotent subgroup, it must then centralize the elementary abelian kernel.
-private lemma nilpotent_le_ker [Finite G] [Fact (Nat.Prime p)]
+private lemma nilpotent_le_ker [Fact (Nat.Prime p)]
     [IsSimpleModule (ZMod p)[G] V] {N : Subgroup E} [N.Normal] [Group.IsNilpotent N]
     (hp : ¬ p ∣ Nat.card G) (hfaith : Function.Injective (algebraAction p G V)) :
     N ≤ K := by
@@ -230,7 +231,7 @@ private lemma nilpotent_le_ker [Finite G] [Fact (Nat.Prime p)]
   exact ⟨orderOf_dvd_iff_pow_eq_one.mpr hpow, orderOf_dvd_natCard _⟩
 
 -- The first term after the identity maps to the identity, so the projected series is shorter.
-private lemma fittingHeight_of_extension [Finite G] [Fact (Nat.Prime p)]
+private lemma fittingHeight_of_extension [Fact (Nat.Prime p)]
     [IsSimpleModule (ZMod p)[G] V] (hp : ¬ p ∣ Nat.card G)
     (hfaith : Function.Injective (algebraAction p G V)) {h : ℕ}
     (hs : FittingHeightLE E (h + 1)) : FittingHeightLE G h := by
@@ -375,10 +376,10 @@ end
 @[expose] public section
 
 /--
-**Moretó: soluble groups in Kourovka 19.55 have unbounded Fitting height.** For every natural
-number $h$ there is a finite soluble group $G$ whose Fitting height is greater than $h$ and in
-which every maximal subgroup $M$ with $\pi(M) = \pi(G)$ is supersoluble, where $\pi(X)$ is the set
-of primes dividing the order of $X$.
+**Kourovka Problem 19.55(b) on unbounded Fitting height, as a statement.** For every natural number
+$h$ there is a finite soluble group $G$ whose Fitting height is greater than $h$ and in which every
+maximal subgroup $M$ with $\pi(M) = \pi(G)$ is supersoluble, where $\pi(X)$ is the set of primes
+dividing the order of $X$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.55 (V. S.

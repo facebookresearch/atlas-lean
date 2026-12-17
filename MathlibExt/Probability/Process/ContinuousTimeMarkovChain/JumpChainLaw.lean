@@ -202,10 +202,10 @@ theorem ctmcInputMeasure_ctmcJumpPrefix_eq (hQ : IsRateMatrix Q) (k : ℕ) (i : 
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- For a finite state space with the discrete σ-algebra, any function, with values in a
-countable space with measurable singletons, of the first `k + 1` states of the jump chain is
+countable measurable space, of the first `k + 1` states of the jump chain is
 measurable. -/
 theorem measurable_comp_ctmcJumpPrefix [Finite ι] (i : ι) (k : ℕ) {β : Type*} [MeasurableSpace β]
-    [MeasurableSingletonClass β] [Countable β] (F : List ι → β) :
+    [Countable β] (F : List ι → β) :
     Measurable fun ω ↦ F (ctmcJumpPrefix i ω k) := by
   refine measurable_to_countable' fun b ↦ ?_
   have : (fun ω ↦ F (ctmcJumpPrefix i ω k)) ⁻¹' {b} =

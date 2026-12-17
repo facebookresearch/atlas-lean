@@ -222,9 +222,10 @@ omit [IsScalarTower ℂ A A] [SMulCommClass ℂ A A] [StarModule ℂ A] in
 involution and a complex normed vector-space structure compatible with multiplication and star, and
 let `S ⊆ A` be a nonunital complex star subalgebra. For every `a ∈ A`, the quotient seminorm
 satisfies `‖[a]‖ ≤ ‖a‖`. -/
+@[deprecated "Use `Submodule.Quotient.norm_mk_le`." (since := "2026-12-15")]
 theorem norm_mk_le (x : A) :
     ‖(Submodule.Quotient.mk x : S.Quotient)‖ ≤ ‖x‖ :=
-  NonUnitalSubalgebra.Quotient.norm_mk_le S.toNonUnitalSubalgebra x
+  Submodule.Quotient.norm_mk_le (quotientSubmodule S) x
 
 end Normed
 
@@ -368,7 +369,7 @@ theorem norm_star_eq [T.IsTwoSided] (x : T.Quotient) : ‖star x‖ = ‖x‖ :=
     calc
       ‖star y‖ = ‖(Submodule.Quotient.mk (star a) : T.Quotient)‖ := by
         rw [← ha, mk_star]
-      _ ≤ ‖star a‖ := norm_mk_le T _
+      _ ≤ ‖star a‖ := Submodule.Quotient.norm_mk_le (quotientSubmodule T) _
       _ = ‖a‖ := _root_.norm_star a
       _ ≤ ‖y‖ + ε := haε.le
   refine le_antisymm (hle x) ?_
@@ -461,7 +462,7 @@ theorem norm_sq_le_norm_star_mul_self [T.IsTwoSided] [IsClosed (T : Set B)]
     rw [← show (Submodule.Quotient.mk (a - a * eB) : T.Quotient) =
       Submodule.Quotient.mk a by
         rw [Submodule.Quotient.mk_sub, hae0, sub_zero]]
-    exact norm_mk_le T _
+    exact Submodule.Quotient.norm_mk_le (quotientSubmodule T) _
   have hsquare :
       star (a - a * eB) * (a - a * eB) =
         (b - eB * b - b * eB + eB * b * eB) +
