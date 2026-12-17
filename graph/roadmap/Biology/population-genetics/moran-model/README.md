@@ -28,7 +28,10 @@
 - [Fixation probabilities with homogeneous rates](fixation-prob-from-eq-moran-fixation.md)
 - [Neutrality with homogeneous rates](is-neutral-iff-of-homogeneous.md)
 
-- [Minimum fixation probability of the Moran process on graphs](minimum-fixation-probability-on-graphs.md)
+- [Minimum fixation probability of the Moran process on graphs](minimum-fixation-probability-of-the-moran-process.md)
+- [The suppressor graphs $H_{a,k}$ of Goldberg, Lapinskas and Richerby](goldberg-lapinskas-richerby-suppressor-graphs.md)
+- [The weighted potential does not increase in expectation on the suppressor graphs](weighted-potential-on-the-suppressor-graphs.md)
+- [Fixation probability at most $10r^2/\sqrt n$ on the suppressor graphs](fixation-on-the-suppressor-graphs.md)
 - [Worst-case absorption time of the Moran process on graphs](worst-case-absorption-time-on-graphs.md)
 
 - [Fixation probability in a frequency-dependent Moran process](frequency-dependent-moran-fixation-product-formu.md)

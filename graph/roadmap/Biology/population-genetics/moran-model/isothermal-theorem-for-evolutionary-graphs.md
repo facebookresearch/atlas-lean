@@ -13,7 +13,7 @@ In the model of Lieberman, Hauert and Nowak (2005), $N$ individuals occupy the v
 2. The neutral case $r = 1$, with value $1/N$ on every graph on which fixation or extinction is certain.
 3. The isothermal theorem in $\rho$-equivalence form for irreducible $W$ and $r \ne 1$ (fixation probability $\rho_{|X|}(r)$ from every nonempty initial set $X$ of mutants if and only if $W$ is doubly stochastic), its single-mutant consequence, and the counterexample of Galanis et al. to the converse of that consequence.
 4. Graphs that are not strongly connected: zero fixation probability with two or more roots, fixation probability $1/N$ for every $r$ when there is a global source from which every vertex is reachable along positive-weight edges; and separate targets for the star and super-star amplifiers: for the star with $N$ leaves and $r > 1$, the source's approximation $\rho_2 = (1 - 1/r^2)/(1 - 1/r^{2N})$ for large $N$, stated as the limit $1 - 1/r^2$ of the fixation probability as $N \to \infty$, against $1 - 1/r$ for $\rho_1$.
-5. Death–birth updating and the limits of the isothermal theorem; relation to [the minimum fixation probability on graphs](minimum-fixation-probability-on-graphs.md).
+5. Death–birth updating and the limits of the isothermal theorem; relation to [the minimum fixation probability on graphs](minimum-fixation-probability-of-the-moran-process.md).
 
 ## Sources
 
