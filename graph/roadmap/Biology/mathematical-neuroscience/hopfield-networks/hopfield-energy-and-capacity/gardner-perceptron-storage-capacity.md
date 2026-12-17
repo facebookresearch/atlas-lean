@@ -22,13 +22,17 @@ At zero margin $\kappa = 0$, $\alpha_c(0) = 2$ is Cover's exact sharp existence 
 
 ## Proof depends on
 
+
 - [Binary Hopfield associative memory network and Lyapunov energy](binary-hopfield-network-and-energy.md)
+- [Lower-truncated logarithm for Gardner volume](gardner-truncated-logarithm.md)
+- [Gaussian-smoothed Gardner Hamiltonian](gardner-smoothed-hamiltonian.md)
+- [Partition-function increment for inserting one pattern](gardner-cavity-partition-increment.md)
 
 ## Expansion
 
-1. Prove Cover's exact counting theorem for linear dichotomies of $p$ points in general position in $\mathbb{R}^N$: $C(p, N) = 2\sum_{k=0}^{N-1} \binom{p-1}{k}$, yielding the sharp $\kappa = 0$ threshold $\alpha_c(0) = 2$.
-2. Formulate the convex-feasibility dual / Gaussian minimax (Gordon's comparison theorem) or Shcherbina–Tirozzi (2003) rigorous cavity proof for positive margin $\kappa > 0$ on the sphere.
-3. Show that decoupling rows of $W$ (without requiring symmetry) makes $\alpha_c(\kappa)$ an upper bound on the storage capacity of any recurrent binary threshold network, and note the separate open problem for symmetric weights $W = W^\top$.
+1. Prove Cover’s exact count $C(p,N)=2\sum_{k=0}^{N-1}\binom{p-1}{k}$ for homogeneous linear dichotomies of $p$ points in general position in $\mathbb R^N$. Separately justify the sharp zero-margin threshold $\alpha_c(0)=2$ for the stated binary ensemble and non-strict feasibility convention; the general-position count alone does not establish that application.
+2. Complete the positive-margin argument. The Gaussian smoothing and one-pattern increment do not establish order-parameter concentration, the cavity equations, the variational limit, or removal of the smoothing on the sphere. A convex-feasibility dual with Gordon’s Gaussian comparison is an alternative route to a feasibility threshold, not by itself a proof of the volume formula. Reconcile the target’s expectation with Theorem 3, which uses a lower-truncated logarithm and takes the dimension limit before removing the cutoff above criticality. At positive margin with at least two patterns, opposite effective patterns occur with positive probability and force zero volume, so the untruncated expected log-volume is already minus infinity below criticality.
+3. Establish rowwise feasibility for zero-diagonal recurrent binary threshold networks without a symmetry constraint. Use it and the single-row feasibility threshold to prove the probabilistic storage upper bound under the stated normalization and margin assumptions, addressing strict versus non-strict feasibility. State separately what is known and what remains open for the capacity under the symmetry constraint $W=W^\top$.
 
 ## Sources
 
