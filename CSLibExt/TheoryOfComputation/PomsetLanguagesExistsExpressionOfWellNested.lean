@@ -222,17 +222,6 @@ private theorem trace_terminal {α Q : Type*} (A : PA Q α) (t : A.Terminals)
     · exact Or.inl (t.sink_fork _ _)
     · exact Or.inl (t.finish_fork _ _)
 
-private theorem language_finish {α Q : Type*} (A : PA Q α) (t : A.Terminals) :
-    A.language t.finish = {empty} := by
-  ext u
-  constructor
-  · rintro ⟨r, hr, h⟩
-    rcases trace_terminal A t h (Or.inr rfl) with hs | ⟨_, hu⟩
-    · exact (t.sink_rejects (hs ▸ hr)).elim
-    · exact hu
-  · rintro rfl
-    exact ⟨t.finish, t.finish_accepts, .empty _⟩
-
 private theorem direct_terminal {α Q : Type*} (A : PA Q α) (t : A.Terminals)
     {p r : Q} (h : A.DirectDependency t.sink r p)
     (hp : p = t.sink ∨ p = t.finish) : r = t.sink := by
