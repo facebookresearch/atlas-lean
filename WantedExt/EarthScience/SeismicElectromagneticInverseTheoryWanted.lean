@@ -70,18 +70,28 @@ private def arcosh (x : ℝ) : ℝ :=
 
 /-- **Herglotz–Wiechert seismic velocity Abel inversion.**
 Let $0 < r_0 < R$, let $v > 0$ on $[r_0, R]$ and $\eta(r) = r/v(r)$ with
-$\eta \in C^1$ and $\eta' > 0$ on $[r_0, R]$ (no low-velocity zone). For every ray
-parameter $p \in (\eta(r_0), \eta(R))$:
+$\eta \in C^1$ and $\eta' > 0$ on $[r_0, R]$ (no low-velocity zone). For a ray parameter $p$, the
+turning radius is $r_p = \inf\{r \in [r_0, R] : \eta(s) > p \text{ for all } s \in (r, R]\}$, the
+epicentral distance (in radians) is
+$\Delta(p) = 2 \int_{r_p}^{R} \frac{p}{r \sqrt{\eta(r)^2 - p^2}} \, dr$, and the travel time is
+$T(p) = 2 \int_{r_p}^{R} \frac{\eta(r)^2}{r \sqrt{\eta(r)^2 - p^2}} \, dr$; the same definitions,
+with $r/w(r)$ in place of $\eta$, apply to another speed profile $w$. For every ray parameter
+$p \in (\eta(r_0), \eta(R))$:
 0. the turning radius $r_p \in (r_0, R)$ satisfies $\eta(r_p) = p$;
 1. (Benndorf) $\tau(p) = T(p) - p \Delta(p)$ has derivative $-\Delta(p)$, hence
    $dT/dp = p \, d\Delta/dp$ wherever $\Delta$ is differentiable;
 2. $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_{p_1}^{\eta(R)} \frac{\Delta(p)}{\sqrt{p^2 - p_1^2}} \, dp$
-   and $v(r_{p_1}) = r_{p_1}/p_1$;
+   and $v(r_{p_1}) = r_{p_1}/p_1$ for every $p_1 \in (\eta(r_0), \eta(R))$;
 3. if moreover $\Delta$ is strictly decreasing and $C^1$ on $(\eta(r_0), \eta(R))$
-   with $\Delta(p) \to 0$ as $p \to \eta(R)^-$, and $P$ inverts $\Delta$, then
-   $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_0^{\Delta(p_1)} \cosh^{-1}(P(\Delta)/p_1) \, d\Delta$;
-4. consequently two such profiles with the same travel-time curve
-   $\{(\Delta(p), T(p))\}$ coincide on $[r_0, R]$.
+   with $\Delta(p) \to 0$ as $p \to \eta(R)^-$, and $P$ inverts $\Delta$ there
+   ($P(\Delta(p)) = p$), then for every $p_1 \in (\eta(r_0), \eta(R))$,
+   $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_0^{\Delta(p_1)} \cosh^{-1}(P(\Delta)/p_1) \, d\Delta$, where
+   $\cosh^{-1} x = \ln(x + \sqrt{x^2 - 1})$;
+4. consequently, if a second speed profile $w$ satisfies the same hypotheses ($w > 0$ on
+   $[r_0, R]$, and $r/w(r)$ of class $C^1$ with positive derivative on $[r_0, R]$), the epicentral
+   distances of both profiles are strictly decreasing on their ray-parameter intervals
+   $(\eta(r_0), \eta(R))$ and $(r_0/w(r_0), R/w(R))$, and the two travel-time curves
+   $\{(\Delta(p), T(p))\}$ over those intervals are the same set, then $w = v$ on $[r_0, R]$.
 
 Sources:
 - G. Herglotz, Über das Benndorfsche Problem der Fortpflanzungsgeschwindigkeit der Erdbebenstrahlen,
@@ -173,15 +183,34 @@ private structure LVZProfile (r₀ R : ℝ) (K : ℕ) where
       HasDerivWithinAt η dR (visibleSet η r₀ R ∩ Ici r) r
 
 /-- **Gerver–Markushevich low-velocity-zone non-uniqueness.**
-For an admissible profile with waveguides $(a_k, b_k)$ and $q_k = \eta(a_k)$:
+Fix $0 < r_0 < R$ and $K \in \mathbb{N}$. For a modified-slowness profile $\eta$ on $[r_0, R]$ and a
+ray parameter $p$, the turning radius is
+$r_p = \inf\{r \in [r_0, R] : \eta(s) > p \text{ for all } s \in (r, R]\}$, the epicentral distance
+is $\Delta(p) = 2 \int_{r_p}^{R} \frac{p}{r \sqrt{\eta(r)^2 - p^2}} \, dr$ and the travel time is
+$T(p) = 2 \int_{r_p}^{R} \frac{\eta(r)^2}{r \sqrt{\eta(r)^2 - p^2}} \, dr$. A radius
+$r \in [r_0, R]$ is visible when $\eta(r) \le \eta(s)$ for all $s \in [r, R]$. An admissible
+profile with $K$ waveguides is a function $\eta$ with numbers $a_k, b_k$ ($k = 1, \dots, K$) such
+that: $\eta > 0$ and $\eta$ is continuous on $[r_0, R]$, and of class $C^1$ on $[r_0, R]$ minus a
+finite set; $r_0 \le a_k < b_k \le R$ and the intervals $(a_k, b_k)$ are pairwise disjoint; $r_0$ is
+visible, and the set of invisible radii in $[r_0, R]$ is $\bigcup_k (a_k, b_k)$; and at each visible
+$r$ other than the $b_k$, the left and right derivatives of $\eta$ at $r$, taken within the visible
+set, exist and are positive. For such a profile let $q_k = \eta(a_k)$, let
+$N_k(s) = \int_{\{r \in (a_k, b_k) : \eta(r) > s\}} dr/r$ be the distribution of slowness in the
+$k$-th waveguide, and let
+$C_k(p_1) = \int_{a_k}^{b_k} \left[1 - \frac{2}{\pi}
+\arcsin \sqrt{\frac{q_k^2 - p_1^2}{\eta(r)^2 - p_1^2}}\right] \frac{dr}{r}$. Then:
 0. $\eta(b_k) = q_k$ and $\eta > q_k$ on $(a_k, b_k)$;
-1. for $p_1 > \max_k q_k$ the uncorrected Herglotz–Wiechert formula holds;
-2. any admissible profile that agrees with $\eta$ outside $(a_k, b_k)$ and has
-   the same distribution $N_k$ gives the same $\Delta(p)$ and $T(p)$; in
-   particular the reflected profile $\tilde\eta(r) = \eta(a_k b_k/r)$ inside does;
-3. for admissible $p_1 \notin \{q_k\}$,
-   $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_{p_1}^{\eta(R)} \frac{\Delta}{\sqrt{p^2 - p_1^2}} \, dp
-   + \sum_{q_k > p_1} C_k(p_1)$ with $0 < C_k(p_1) < \ln(b_k/a_k)$.
+1. for $p_1 \in (\eta(r_0), \eta(R))$ with $p_1 > \max_k q_k$ the uncorrected Herglotz–Wiechert
+   formula $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_{p_1}^{\eta(R)} \frac{\Delta(p)}{\sqrt{p^2 - p_1^2}}
+   \, dp$ holds;
+2. for each $k$, any admissible profile with the same $a_j, b_j$ that agrees with $\eta$ on
+   $[r_0, R] \setminus (a_k, b_k)$ and has the same $N_k(s)$ for all $s \ge q_k$ gives the same
+   $\Delta(p)$ and $T(p)$ for every $p \in (\eta(r_0), \eta(R))$ with $p \notin \{q_j\}$; so does
+   the profile reflected inside the waveguide, $\tilde\eta(r) = \eta(a_k b_k/r)$ on $(a_k, b_k)$
+   and $\tilde\eta = \eta$ elsewhere;
+3. for $p_1 \in (\eta(r_0), \eta(R))$ with $p_1 \notin \{q_k\}$,
+   $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_{p_1}^{\eta(R)} \frac{\Delta}{\sqrt{p^2 - p_1^2}} \, dp +
+   \sum_{q_k > p_1} C_k(p_1)$ with $0 < C_k(p_1) < \ln(b_k/a_k)$ whenever $q_k > p_1$.
 
 Sources:
 - M. L. Gerver and V. M. Markushevich, Determination of a seismic wave velocity from the travel-time
@@ -397,19 +426,39 @@ private def IsDPlus (K : ℕ) (L : WithTop ℝ) (σ : Measure ℝ) : Prop :=
     (L = ⊤ ∨ ∃ L' : ℝ, L = L' ∧ ∀ n, z n < L')
 
 /-- **Weidelt–Parker $D^+$ theorem for 1D magnetotellurics.**
-1. Every admissible profile has a unique response at each $\omega > 0$, of the
-   form $a + \int d\tau/(s + i\omega)$ with spectral data $(a, \tau)$, where $a$ is
-   the thickness of the insulating top layer;
-2. every nonzero such function is the response of exactly one profile;
-3. $D^+$ profiles with $K$ sheets are exactly those with $\tau$ a sum of $K$
-   point masses, with an insulating base iff $\tau$ charges $0$;
-4. finite data $c_j$ at $0 < \omega_1 < \dots < \omega_M$ are fitted by some
-   profile iff by a $D^+$ profile with at most $2M$ sheets iff by some spectral
-   data;
-5. if some admissible response vector has misfit below $\sum_j |c_j|^2/s_j^2$,
-   the misfit $\chi^2 = \sum_j |c(\omega_j) - c_j|^2/s_j^2$ attains its infimum at
-   a unique response vector, realized by a $D^+$ profile with at most $2M$
-   sheets.
+Let $\mu_0 > 0$. An admissible profile is a pair $(L, \sigma)$ with $L \in (0, \infty]$ and
+$\sigma$ a positive Borel measure on $\mathbb{R}$ (the conductivity) that vanishes on $(-\infty, 0)$
+and, when $L < \infty$, on $[L, \infty)$, with $\sigma([0, z]) < \infty$ for $0 \le z < L$, and
+$\sigma \ne 0$ when $L = \infty$; when $L < \infty$ a perfect conductor terminates the profile at
+depth $L$. A complex number $c$ is the magnetotelluric response of $(L, \sigma)$ at angular
+frequency $\omega$ when there are functions $E, E' : \mathbb{R} \to \mathbb{C}$ and a number
+$E'(0^-) \in \mathbb{C}$ such that, for $0 \le z < L$, $E(z) = E(0) + \int_0^z E'(y) \, dy$ and
+$E'(z) - E'(0^-) = i \omega \mu_0 \int_{[0, z]} E \, d\sigma$; $E$ is bounded on $[0, L)$;
+$E(z) \to 0$ as $z \to L^-$ when $L < \infty$; $E(0) \ne 0$; and $c = -E(0)/E'(0^-)$. Spectral
+data are a pair $(a, \tau)$ with $a \ge 0$ and $\tau$ a positive measure on $\mathbb{R}$ that
+vanishes on $(-\infty, 0)$, with $\int (1 + \lambda)^{-1} \, d\tau(\lambda) < \infty$; their
+response is $c(\omega) = a + \int d\tau(\lambda)/(\lambda + i\omega)$. A $D^+$ profile with $K$
+sheets is one with $\sigma = \sum_{n=1}^{K} \tau_n \delta_{z_n}$, where
+$0 \le z_1 < \dots < z_K$ and $\tau_n > 0$, over an insulator ($L = \infty$) or over a perfect
+conductor at a depth $L > z_K$.
+1. Every admissible profile has spectral data $(a, \tau)$ such that, at each $\omega > 0$, its
+   unique response is $a + \int d\tau(\lambda)/(\lambda + i\omega)$, and $a$ is the thickness of
+   the insulating top layer, $a = \sup\{z \in [0, L] : \sigma((-\infty, z)) = 0\}$;
+2. for spectral data $(a, \tau) \ne (0, 0)$, exactly one admissible profile has the response
+   $a + \int d\tau(\lambda)/(\lambda + i\omega)$ at every $\omega > 0$;
+3. if spectral data $(a, \tau)$ give the responses of an admissible profile at every
+   $\omega > 0$, then the profile is a $D^+$ profile with $K$ sheets iff $\tau$ is a sum of $K$
+   point masses $w_n \delta_{\lambda_n}$ with distinct $\lambda_n \ge 0$ and $w_n > 0$, and such a
+   $D^+$ profile has an insulating base ($L = \infty$) iff $\tau(\{0\}) \ne 0$;
+4. data $c_j$ at frequencies $0 < \omega_1 < \dots < \omega_M$ are fitted (each $c_j$ is the
+   response at $\omega_j$) by some admissible profile iff by a $D^+$ profile with at most $2M$
+   sheets iff $c_j = a + \int d\tau(\lambda)/(\lambda + i\omega_j)$ for all $j$ for some spectral
+   data $(a, \tau) \ne (0, 0)$;
+5. given such data and errors $s_j > 0$, let the misfit of a vector $r$ be
+   $\chi^2(r) = \sum_j |r_j - c_j|^2/s_j^2$; if some admissible response vector (the responses
+   $r_j$ at $\omega_j$ of one admissible profile) has misfit below $\sum_j |c_j|^2/s_j^2$, then
+   $\chi^2$ attains its infimum over admissible response vectors at a unique one, which is the
+   response vector of a $D^+$ profile with at most $2M$ sheets.
 
 Sources:
 - P. Weidelt, The inverse problem of geomagnetic induction, *Zeitschrift für Geophysik* 38 (1972),
