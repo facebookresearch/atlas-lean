@@ -96,8 +96,9 @@ $a$, $b$, $c$ with $|A(a, b, c)| \le t$, where $A(a, b, c)$ is the oriented area
 with vertices $a$, $b$, $c$, so that $|A(a, b, c)|$ is its unsigned area. For $n < 3$ the
 definition gives $\Delta(n) = 0$ by convention.
 
-Source: [D. Zakharov, *Upper bounds for Heilbronn's triangle problem in higher dimensions*
-(§1, opening paragraph)][zakharov2024heilbronn]. -/
+Source: introduced here for every $n$, as the function of [D. Zakharov, *Upper bounds for
+Heilbronn's triangle problem in higher dimensions* (§1, opening paragraph)][zakharov2024heilbronn],
+which is defined there as the smallest such number for $n$ points of the unit square. -/
 noncomputable def heilbronnTriangle (n : ℕ) : ℝ :=
   sInf {t : ℝ | ∀ S : Finset ℝ², S.card = n → (∀ p ∈ S, ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) →
     ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ |orientedTriangleArea a b c| ≤ t}
@@ -107,8 +108,8 @@ Heilbronn's triangle function on the unit square. Then $\Delta(n)$ is the least 
 such that every set of $n$ points of the closed unit square $[0,1]^2$ in the Euclidean plane
 contains three distinct points spanning a triangle of unsigned area at most $t$.
 
-Source: derived here, for the function of [D. Zakharov, *Upper bounds for Heilbronn's triangle
-problem in higher dimensions* (§1, opening paragraph)][zakharov2024heilbronn]. -/
+Source: derived here; the function is that of [D. Zakharov, *Upper bounds for Heilbronn's
+triangle problem in higher dimensions* (§1, opening paragraph)][zakharov2024heilbronn]. -/
 theorem isLeast_heilbronnTriangle {n : ℕ} (hn : 3 ≤ n) :
     IsLeast {t : ℝ | ∀ S : Finset ℝ², S.card = n → (∀ p ∈ S, ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) →
       ∃ a ∈ S, ∃ b ∈ S, ∃ c ∈ S, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ |orientedTriangleArea a b c| ≤ t}
