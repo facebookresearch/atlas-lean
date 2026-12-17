@@ -30,8 +30,8 @@ complement of the affine chart `D₊(Z) = Spec A_W` is exactly the image of the 
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter I, §4, p. 34, and Example 4.20, p. 38.
+* [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34, and Example 4.20,
+  p. 38)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -181,10 +181,9 @@ Weierstrass curve over a field `F`, with projective curve `E = Proj S_W` and zer
 `O = [0 : 1 : 0]`. Then the image of `O` is exactly the complement of the basic open
 `D₊(Z) = E ∩ {Z ≠ 0}`, the image of the affine chart `Spec A_W`.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Example 4.20, p. 38: the curve "has exactly one point at
-infinity, namely, `(0 : 1 : 0)`" (stated there for `Y² Z = X³ + a X Z² + b Z³`; the general
-Weierstrass cubic is the same: `Z = 0` forces `X³ = 0`). The discriminant is not used. -/
+Source: [J. S. Milne, *Elliptic Curves* (Example 4.20, p. 38)][milne2021elliptic]: the curve has
+only one point at infinity, `(0 : 1 : 0)` (stated there for `Y² Z = X³ + a X Z² + b Z³`; the
+general Weierstrass cubic is the same: `Z = 0` forces `X³ = 0`). The discriminant is not used. -/
 theorem range_zeroSection_eq_compl_basicOpen {F : Type u} [Field F] (W : WeierstrassCurve F) :
     Set.range W.zeroSection.base =
       ((Proj.basicOpen W.projectiveGrading (W.projectiveCoordinate 2) :
