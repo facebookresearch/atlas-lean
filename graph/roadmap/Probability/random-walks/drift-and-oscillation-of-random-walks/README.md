@@ -21,7 +21,7 @@
 - [Shift of a real sequence](shift-seq.md)
 - [Coordinate process on sequence space](coord-seq.md)
 - [Dropping the first term preserves the limsup](limsup-succ-eq.md)
-- [Dropping the first term does not change the liminf](liminf-succ-eq.md)
+- [Shifting a sequence preserves its limit inferior](liminf-succ-eq.md)
 - [Limsup commutes with adding a constant](limsup-add-const.md)
 - [Liminf commutes with adding a constant](liminf-add-const.md)
 - [One-step shift identity for the limsup of partial sums](limsup-shift.md)
