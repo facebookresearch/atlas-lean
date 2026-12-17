@@ -37,8 +37,8 @@ measure of the circle at `z` is `(2 / π) arg ((1 + z) / (1 - z)) ≤ (4 / π) a
 
 ## References
 
-* G. Pisier, *Holomorphic semigroups and the geometry of Banach spaces*, Ann. of Math. 115
-  (1982).
+* G. Pisier, *Holomorphic semigroups and the geometry of Banach spaces*, Ann. of Math. 115 (1982)
+  (not read; unverified).
 -/
 
 @[expose] public section
@@ -50,8 +50,13 @@ set_option autoImplicit false
 open Complex Set Metric
 open Complex.HadamardThreeLines
 
-/-- The conformal map `ζ ↦ (e^{iζ} - 1) / (e^{iζ} + 1)` from the strip `0 ≤ re ζ ≤ π / 2` onto
-the closed upper half disc. -/
+/-- **A conformal map from a strip to the disc.** This is the function
+$\phi : \mathbb{C} \to \mathbb{C}$, $\phi(\zeta) = (e^{i\zeta} - 1)/(e^{i\zeta} + 1)$, with the
+convention $w/0 = 0$ at the points where $e^{i\zeta} = -1$. It maps the closed strip
+$0 \le \operatorname{Re} \zeta \le \pi/2$ into the closed unit disc and its edge
+$\operatorname{Re} \zeta = 0$ into the interval $[-1, 1]$ (proved below).
+
+Source: defined here. -/
 noncomputable def stripToDisc (ζ : ℂ) : ℂ := (cexp (I * ζ) - 1) / (cexp (I * ζ) + 1)
 
 /-- For `0 ≤ re ζ ≤ π / 2`, `re (exp (i ζ)) ≥ 0`. -/
@@ -79,14 +84,16 @@ private theorem norm_sub_one_le_norm_add_one {w : ℂ} (hw : 0 ≤ w.re) : ‖w 
     nlinarith
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h1
 
-/-- `stripToDisc` maps the strip `0 ≤ re ζ ≤ π / 2` into the closed unit disc. -/
+/-- Let $\phi(\zeta) = (e^{i\zeta} - 1)/(e^{i\zeta} + 1)$. If
+$0 \le \operatorname{Re} \zeta \le \pi/2$, then $|\phi(\zeta)| \le 1$. -/
 theorem norm_stripToDisc_le {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re ≤ Real.pi / 2) :
     ‖stripToDisc ζ‖ ≤ 1 := by
   have hw := re_cexp_I_mul_nonneg h0 h1
   rw [stripToDisc, norm_div]
   exact div_le_one_of_le₀ (norm_sub_one_le_norm_add_one hw) (norm_nonneg _)
 
-/-- `stripToDisc` is complex differentiable on the strip `0 ≤ re ζ ≤ π / 2`. -/
+/-- Let $\phi(\zeta) = (e^{i\zeta} - 1)/(e^{i\zeta} + 1)$. If
+$0 \le \operatorname{Re} \zeta \le \pi/2$, then $\phi$ is complex differentiable at $\zeta$. -/
 theorem differentiableAt_stripToDisc {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re ≤ Real.pi / 2) :
     DifferentiableAt ℂ stripToDisc ζ := by
   have hw := re_cexp_I_mul_nonneg h0 h1
@@ -94,7 +101,8 @@ theorem differentiableAt_stripToDisc {ζ : ℂ} (h0 : 0 ≤ ζ.re) (h1 : ζ.re �
     (differentiableAt_id.const_mul I).cexp
   exact (hd.sub_const 1).div (hd.add_const 1) (add_one_ne_zero_of_re_nonneg hw)
 
-/-- `stripToDisc` maps the line `re ζ = 0` into the real segment `[-1, 1]`. -/
+/-- Let $\phi(\zeta) = (e^{i\zeta} - 1)/(e^{i\zeta} + 1)$. If $\operatorname{Re} \zeta = 0$, then
+$\phi(\zeta)$ is a real number $\rho$ with $|\rho| \le 1$. -/
 theorem stripToDisc_of_re_eq_zero {ζ : ℂ} (h : ζ.re = 0) :
     ∃ ρ : ℝ, |ρ| ≤ 1 ∧ stripToDisc ζ = ρ := by
   have hζ : I * ζ = ((-ζ.im : ℝ) : ℂ) := by
@@ -107,7 +115,11 @@ theorem stripToDisc_of_re_eq_zero {ζ : ℂ} (h : ζ.re = 0) :
   · rw [stripToDisc, hζ, ← Complex.ofReal_exp, ← he]
     simp only [Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_add, Complex.ofReal_one]
 
-/-- **Two-constants bound** in the unit disc. -/
+/-- **A two-constants bound in the unit disc.** Let $f : \mathbb{C} \to \mathbb{C}$ be an entire
+function with $f(\bar z) = \overline{f(z)}$ for every $z$, and let $m \ge 0$ and $d \ge 1$ be real
+numbers such that $|f(\rho)| \le m$ for every real $\rho$ with $|\rho| \le 1$ and $|f(z)| \le d m$
+for every complex $z$ with $|z| \le 1$. Then $|f(z)| \le m \, d^{(4/\pi) \arctan |z|}$ for every
+complex $z$ with $|z| \le 1$. -/
 theorem norm_le_of_strip_bounds (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     (hconj : ∀ z, f ((starRingEnd ℂ) z) = (starRingEnd ℂ) (f z)) {m d : ℝ} (hm : 0 ≤ m)
     (hd : 1 ≤ d) (hreal : ∀ ρ : ℝ, |ρ| ≤ 1 → ‖f ρ‖ ≤ m)
@@ -234,8 +246,11 @@ theorem norm_le_of_strip_bounds (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     _ ≤ m * d ^ (4 / Real.pi * Real.arctan ‖w‖) :=
         mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hd hθle) hm
 
-/-- **Cauchy estimate after the two-constants bound**: under the hypotheses of
-`norm_le_of_strip_bounds`, `‖f' (0)‖ ≤ m d ^ ((4 / π) arctan r) / r` for `0 < r ≤ 1`. -/
+/-- **Derivative bound at the origin.** Let $f : \mathbb{C} \to \mathbb{C}$ be an entire function
+with $f(\bar z) = \overline{f(z)}$ for every $z$, and let $m \ge 0$ and $d \ge 1$ be real numbers
+such that $|f(\rho)| \le m$ for every real $\rho$ with $|\rho| \le 1$ and $|f(z)| \le d m$ for every
+complex $z$ with $|z| \le 1$. Then $|f'(0)| \le m \, d^{(4/\pi) \arctan r} / r$ for every real $r$
+with $0 < r \le 1$. -/
 theorem norm_deriv_zero_le_of_strip_bounds (f : ℂ → ℂ) (hf : Differentiable ℂ f)
     (hconj : ∀ z, f ((starRingEnd ℂ) z) = (starRingEnd ℂ) (f z)) {m d : ℝ} (hm : 0 ≤ m)
     (hd : 1 ≤ d) (hreal : ∀ ρ : ℝ, |ρ| ≤ 1 → ‖f ρ‖ ≤ m)

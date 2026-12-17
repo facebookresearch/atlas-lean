@@ -38,8 +38,8 @@ This file collects the explicit integrals against the standard Gaussian measure
 
 ## References
 
-* G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University
-  Press, 1989.
+* G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University Press,
+  1989 (not read; unverified).
 -/
 
 @[expose] public section
@@ -54,22 +54,37 @@ open scoped RealInnerProductSpace
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- A continuous bounded function is integrable against the standard Gaussian measure. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Let $F$ be a normed abelian group and $f : E \to F$ a continuous function with
+$\lVert f(x)\rVert \le C$ for every $x \in E$, for some real $C$. Then $f$ is integrable with
+respect to $\gamma$. -/
 theorem _root_.ProbabilityTheory.integrable_stdGaussian_of_bounded {F : Type*}
     [NormedAddCommGroup F] {f : E → F} (hf : Continuous f) (C : ℝ) (hC : ∀ x, ‖f x‖ ≤ C) :
     Integrable f (stdGaussian E) :=
   (integrable_const C).mono' hf.aestronglyMeasurable (ae_of_all _ hC)
 
-/-- The norm is integrable against the standard Gaussian measure. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Then $x \mapsto \lVert x\rVert$ is integrable with respect to $\gamma$. -/
 theorem integrable_norm_stdGaussian : Integrable (fun x : E ↦ ‖x‖) (stdGaussian E) :=
   ((IsGaussian.memLp_two_id (μ := stdGaussian E)).integrable one_le_two).norm
 
-/-- The square of the norm is integrable against the standard Gaussian measure. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Then $x \mapsto \lVert x\rVert^2$ is integrable with respect to $\gamma$. -/
 theorem integrable_norm_sq_stdGaussian :
     Integrable (fun x : E ↦ ‖x‖ ^ 2) (stdGaussian E) :=
   (IsGaussian.memLp_two_id (μ := stdGaussian E)).integrable_norm_pow two_ne_zero
 
-/-- `x ↦ ⟪u, x⟫²` is integrable against the standard Gaussian measure. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For every $u \in E$, the function $x \mapsto \langle u, x\rangle^2$ is integrable with
+respect to $\gamma$. -/
 theorem integrable_inner_sq_stdGaussian (u : E) :
     Integrable (fun x : E ↦ ⟪u, x⟫ ^ 2) (stdGaussian E) :=
   (integrable_norm_sq_stdGaussian.const_mul (‖u‖ ^ 2)).mono'
@@ -80,7 +95,11 @@ theorem integrable_inner_sq_stdGaussian (u : E) :
         _ ≤ (‖u‖ * ‖x‖) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) (abs_real_inner_le_norm u x) 2
         _ = ‖u‖ ^ 2 * ‖x‖ ^ 2 := mul_pow _ _ _)
 
-/-- `∫ ⟪u, x⟫² dγ(x) = ‖u‖²`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For every $u \in E$, $\int_E \langle u, x\rangle^2 \, d\gamma(x) = \lVert u\rVert^2$.
+-/
 theorem integral_inner_sq_stdGaussian (u : E) :
     ∫ x, ⟪u, x⟫ ^ 2 ∂(stdGaussian E) = ‖u‖ ^ 2 := by
   have h := covarianceBilin_apply (μ := stdGaussian E) IsGaussian.memLp_two_id u u
@@ -92,7 +111,11 @@ theorem integral_inner_sq_stdGaussian (u : E) :
   rw [← h]
   rfl
 
-/-- The characteristic function of the standard Gaussian measure, in integral form. -/
+/-- **Characteristic function of the standard Gaussian.** Let $E$ be a finite-dimensional real inner
+product space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with
+density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue
+measure that gives the unit cube of an orthonormal basis volume $1$). For every $t \in E$,
+$\int_E e^{i\langle x, t\rangle} \, d\gamma(x) = e^{-\lVert t\rVert^2/2}$. -/
 theorem integral_cexp_inner_stdGaussian (t : E) :
     ∫ x, cexp (⟪x, t⟫ * I) ∂(stdGaussian E) = cexp (-(‖t‖ ^ 2 / 2 : ℝ)) := by
   rw [← charFun_apply, charFun_stdGaussian]
@@ -100,13 +123,21 @@ theorem integral_cexp_inner_stdGaussian (t : E) :
   push_cast
   ring
 
-/-- `x ↦ exp (i ⟪x, t⟫)` is integrable against the standard Gaussian measure. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For every $t \in E$, the complex-valued function $x \mapsto e^{i\langle x, t\rangle}$
+is integrable with respect to $\gamma$. -/
 theorem integrable_cexp_inner_stdGaussian (t : E) :
     Integrable (fun x : E ↦ cexp (⟪x, t⟫ * I)) (stdGaussian E) :=
   integrable_stdGaussian_of_bounded (by fun_prop) 1 fun x ↦ by
     rw [Complex.norm_exp_ofReal_mul_I]
 
-/-- `∫ cos ⟪x, t⟫ dγ(x) = exp (-‖t‖² / 2)`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For every $t \in E$,
+$\int_E \cos\langle x, t\rangle \, d\gamma(x) = e^{-\lVert t\rVert^2/2}$. -/
 theorem integral_cos_inner_stdGaussian (t : E) :
     ∫ x, Real.cos ⟪x, t⟫ ∂(stdGaussian E) = Real.exp (-(‖t‖ ^ 2 / 2)) := by
   have h := congrArg Complex.re (integral_cexp_inner_stdGaussian (E := E) t)
@@ -114,7 +145,10 @@ theorem integral_cos_inner_stdGaussian (t : E) :
   simp only [RCLike.re_to_complex, Complex.exp_ofReal_mul_I_re] at h
   rw [h, ← Complex.ofReal_neg, Complex.exp_ofReal_re]
 
-/-- `∫ sin ⟪x, t⟫ dγ(x) = 0`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For every $t \in E$, $\int_E \sin\langle x, t\rangle \, d\gamma(x) = 0$. -/
 theorem integral_sin_inner_stdGaussian (t : E) :
     ∫ x, Real.sin ⟪x, t⟫ ∂(stdGaussian E) = 0 := by
   have h := congrArg Complex.im (integral_cexp_inner_stdGaussian (E := E) t)
@@ -122,19 +156,33 @@ theorem integral_sin_inner_stdGaussian (t : E) :
   simp only [RCLike.im_to_complex, Complex.exp_ofReal_mul_I_im] at h
   rw [h, ← Complex.ofReal_neg, Complex.exp_ofReal_im]
 
-/-- `x ↦ cos ⟪x, t⟫` is integrable against the standard Gaussian measure. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For every $t \in E$, the function $x \mapsto \cos\langle x, t\rangle$ is integrable
+with respect to $\gamma$. -/
 theorem integrable_cos_inner_stdGaussian (t : E) :
     Integrable (fun x : E ↦ Real.cos ⟪x, t⟫) (stdGaussian E) :=
   integrable_stdGaussian_of_bounded (by fun_prop) 1 fun x ↦ by
     simpa using Real.abs_cos_le_one _
 
-/-- `x ↦ sin ⟪x, t⟫` is integrable against the standard Gaussian measure. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For every $t \in E$, the function $x \mapsto \sin\langle x, t\rangle$ is integrable
+with respect to $\gamma$. -/
 theorem integrable_sin_inner_stdGaussian (t : E) :
     Integrable (fun x : E ↦ Real.sin ⟪x, t⟫) (stdGaussian E) :=
   integrable_stdGaussian_of_bounded (by fun_prop) 1 fun x ↦ by
     simpa using Real.abs_sin_le_one _
 
-/-- The standard Gaussian measure is invariant under `x ↦ -x`. -/
+/-- **Symmetry of the standard Gaussian.** Let $E$ be a finite-dimensional real inner product space
+and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
+that gives the unit cube of an orthonormal basis volume $1$). For every function $f$ from $E$ to a
+real normed vector space, $\int_E f(-x) \, d\gamma(x) = \int_E f(x) \, d\gamma(x)$. The integrals
+are Bochner integrals, which are $0$ for a non-integrable function (and for every function when the
+target space is not complete), and the identity holds in all cases. -/
 theorem integral_comp_neg_stdGaussian {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (f : E → F) : ∫ x, f (-x) ∂(stdGaussian E) = ∫ x, f x ∂(stdGaussian E) := by
   let e : E ≃ₗᵢ[ℝ] E := LinearIsometryEquiv.neg ℝ
@@ -143,19 +191,32 @@ theorem integral_comp_neg_stdGaussian {F : Type*} [NormedAddCommGroup F] [Normed
     ⟨e.continuous.measurable, hmap⟩
   exact hmp.integral_comp e.toHomeomorph.measurableEmbedding f
 
-/-- The integral of an odd function against the standard Gaussian measure vanishes. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). If $f : E \to \mathbb{R}$ is odd, that is, $f(-x) = -f(x)$ for every $x$, then
+$\int_E f \, d\gamma = 0$. The integral is a Bochner integral, so this also holds, trivially, when
+$f$ is not integrable. -/
 theorem integral_eq_zero_of_odd {f : E → ℝ} (hf : ∀ x, f (-x) = -f x) :
     ∫ x, f x ∂(stdGaussian E) = 0 := by
   have h := integral_comp_neg_stdGaussian (E := E) f
   simp only [hf, integral_neg] at h
   linarith
 
-/-- `∫ cos ⟪x, t⟫ ⟪x, e⟫ dγ(x) = 0`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For all $t, e \in E$,
+$\int_E \cos\langle x, t\rangle \, \langle x, e\rangle \, d\gamma(x) = 0$. -/
 theorem integral_cos_inner_mul_inner_stdGaussian (t e : E) :
     ∫ x, Real.cos ⟪x, t⟫ * ⟪x, e⟫ ∂(stdGaussian E) = 0 :=
   integral_eq_zero_of_odd fun x ↦ by simp [inner_neg_left]
 
-/-- `∫ sin ⟪x, t⟫ ⟪x, e⟫ dγ(x) = ⟪t, e⟫ exp (-‖t‖² / 2)`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For all $t, e \in E$, $\int_E \sin\langle x, t\rangle \, \langle x, e\rangle \,
+d\gamma(x) = \langle t, e\rangle \, e^{-\lVert t\rVert^2/2}$. -/
 theorem integral_sin_inner_mul_inner_stdGaussian (t e : E) :
     ∫ x, Real.sin ⟪x, t⟫ * ⟪x, e⟫ ∂(stdGaussian E) =
       ⟪t, e⟫ * Real.exp (-(‖t‖ ^ 2 / 2)) := by
@@ -208,7 +269,11 @@ theorem integral_sin_inner_mul_inner_stdGaussian (t e : E) :
   rw [hval] at huniq
   linear_combination -huniq
 
-/-- `∫ cos ⟪x, s⟫ cos ⟪x, t⟫ dγ(x) = exp (-(‖s‖² + ‖t‖²) / 2) cosh ⟪s, t⟫`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For all $s, t \in E$, $\int_E \cos\langle x, s\rangle \cos\langle x, t\rangle \,
+d\gamma(x) = e^{-(\lVert s\rVert^2 + \lVert t\rVert^2)/2} \cosh\langle s, t\rangle$. -/
 theorem integral_cos_mul_cos_stdGaussian (s t : E) :
     ∫ x, Real.cos ⟪x, s⟫ * Real.cos ⟪x, t⟫ ∂(stdGaussian E) =
       Real.exp (-((‖s‖ ^ 2 + ‖t‖ ^ 2) / 2)) * Real.cosh ⟪s, t⟫ := by
@@ -222,7 +287,11 @@ theorem integral_cos_mul_cos_stdGaussian (s t : E) :
     mul_div_assoc', mul_add, ← Real.exp_add, ← Real.exp_add]
   congr 1; congr 1 <;> congr 1 <;> ring
 
-/-- `∫ sin ⟪x, s⟫ sin ⟪x, t⟫ dγ(x) = exp (-(‖s‖² + ‖t‖²) / 2) sinh ⟪s, t⟫`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For all $s, t \in E$, $\int_E \sin\langle x, s\rangle \sin\langle x, t\rangle \,
+d\gamma(x) = e^{-(\lVert s\rVert^2 + \lVert t\rVert^2)/2} \sinh\langle s, t\rangle$. -/
 theorem integral_sin_mul_sin_stdGaussian (s t : E) :
     ∫ x, Real.sin ⟪x, s⟫ * Real.sin ⟪x, t⟫ ∂(stdGaussian E) =
       Real.exp (-((‖s‖ ^ 2 + ‖t‖ ^ 2) / 2)) * Real.sinh ⟪s, t⟫ := by
@@ -236,18 +305,30 @@ theorem integral_sin_mul_sin_stdGaussian (s t : E) :
     mul_div_assoc', mul_sub, ← Real.exp_add, ← Real.exp_add]
   congr 1; congr 1 <;> congr 1 <;> ring
 
-/-- `∫ cos ⟪x, s⟫ sin ⟪x, t⟫ dγ(x) = 0`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For all $s, t \in E$,
+$\int_E \cos\langle x, s\rangle \sin\langle x, t\rangle \, d\gamma(x) = 0$. -/
 theorem integral_cos_mul_sin_stdGaussian (s t : E) :
     ∫ x, Real.cos ⟪x, s⟫ * Real.sin ⟪x, t⟫ ∂(stdGaussian E) = 0 :=
   integral_eq_zero_of_odd fun x ↦ by simp [inner_neg_left]
 
-/-- `∫ sin ⟪x, s⟫ cos ⟪x, t⟫ dγ(x) = 0`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). For all $s, t \in E$,
+$\int_E \sin\langle x, s\rangle \cos\langle x, t\rangle \, d\gamma(x) = 0$. -/
 theorem integral_sin_mul_cos_stdGaussian (s t : E) :
     ∫ x, Real.sin ⟪x, s⟫ * Real.cos ⟪x, t⟫ ∂(stdGaussian E) = 0 :=
   integral_eq_zero_of_odd fun x ↦ by simp [inner_neg_left]
 
-/-- **Rotation invariance.** If `ρ² + σ² = 1`, the image of `γ ⊗ γ` under
-`(x, y) ↦ ρ x + σ y` is the standard Gaussian measure `γ`. -/
+/-- **Rotation invariance.** Let $E$ be a finite-dimensional real inner product space and $\gamma$
+the standard Gaussian measure on $E$ (the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
+that gives the unit cube of an orthonormal basis volume $1$). If $\rho, \sigma$ are real numbers
+with $\rho^2 + \sigma^2 = 1$, then the image of the product measure $\gamma \otimes \gamma$ on
+$E \times E$ under $(x, y) \mapsto \rho x + \sigma y$ is $\gamma$. -/
 theorem map_rotation_stdGaussian {ρ σ : ℝ} (h : ρ ^ 2 + σ ^ 2 = 1) :
     ((stdGaussian E).prod (stdGaussian E)).map (fun p : E × E ↦ ρ • p.1 + σ • p.2) =
       stdGaussian E := by
@@ -275,8 +356,13 @@ theorem map_rotation_stdGaussian {ρ σ : ℝ} (h : ρ ^ 2 + σ ^ 2 = 1) :
   push_cast
   linear_combination (-(‖t‖ : ℂ) ^ 2 / 2) * hc
 
-/-- **Mehler averaging is measure preserving.** For `ρ² + σ² = 1` and an integrable `f`,
-`∫∫ f (ρ x + σ y) dγ(y) dγ(x) = ∫ f dγ`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). If $\rho, \sigma$ are real numbers with $\rho^2 + \sigma^2 = 1$ and
+$f : E \to \mathbb{R}$ is integrable with respect to $\gamma$, then
+$\int_E \bigl(\int_E f(\rho x + \sigma y) \, d\gamma(y)\bigr) \, d\gamma(x) = \int_E f \, d\gamma$.
+-/
 theorem integral_integral_rotation_stdGaussian {ρ σ : ℝ} (h : ρ ^ 2 + σ ^ 2 = 1)
     {f : E → ℝ} (hf : Integrable f (stdGaussian E)) :
     ∫ x, ∫ y, f (ρ • x + σ • y) ∂(stdGaussian E) ∂(stdGaussian E) =
@@ -292,8 +378,13 @@ theorem integral_integral_rotation_stdGaussian {ρ σ : ℝ} (h : ρ ^ 2 + σ ^ 
   conv_rhs => rw [← hmap]
   rw [integral_map hmeas.aemeasurable (by rw [hmap]; exact hf.aestronglyMeasurable)]
 
-/-- For `ρ² + σ² = 1` and `f` integrable, `y ↦ f (ρ x + σ y)` is integrable for almost every
-`x`, and `x ↦ ∫ f (ρ x + σ y) dγ(y)` is integrable. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). If $\rho, \sigma$ are real numbers with $\rho^2 + \sigma^2 = 1$ and
+$f : E \to \mathbb{R}$ is integrable with respect to $\gamma$, then
+$(x, y) \mapsto f(\rho x + \sigma y)$ is integrable on $E \times E$ with respect to the product
+measure $\gamma \otimes \gamma$. -/
 theorem integrable_rotation_stdGaussian {ρ σ : ℝ} (h : ρ ^ 2 + σ ^ 2 = 1)
     {f : E → ℝ} (hf : Integrable f (stdGaussian E)) :
     Integrable (fun p : E × E ↦ f (ρ • p.1 + σ • p.2))

@@ -23,8 +23,8 @@ of trigonometric polynomials (`dense_range_toL2`).
 
 ## References
 
-* G. Pisier, *Holomorphic semigroups and the geometry of Banach spaces*, Ann. of Math. 115
-  (1982).
+* G. Pisier, *Holomorphic semigroups and the geometry of Banach spaces*, Ann. of Math. 115 (1982)
+  (not read; unverified).
 -/
 
 @[expose] public section
@@ -40,18 +40,39 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E]
 
 omit [BorelSpace E] in
-/-- `gaussCoef` only depends on the almost-everywhere class of the function. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Fix the orthonormal basis $e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and
+for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable). If
+$F, G : E \to E$ agree $\gamma$-almost everywhere, then $c_{ik}(F) = c_{ik}(G)$ for all indices
+$i, k$. -/
 theorem gaussCoef_congr {F G : E → E} (h : F =ᵐ[stdGaussian E] G) (i k : Fin (finrank ℝ E)) :
     gaussCoef F i k = gaussCoef G i k :=
   integral_congr_ae (h.mono fun x hx ↦ by simp only [hx])
 
 omit [BorelSpace E] in
-/-- `gaussPair` only depends on the almost-everywhere classes of the functions. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Fix the orthonormal basis $e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and
+for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable). If
+$\psi = \psi'$ and $F = F'$ hold $\gamma$-almost everywhere, then
+$\sum_{i,k} c_{ik}(\psi) \, c_{ik}(F) = \sum_{i,k} c_{ik}(\psi') \, c_{ik}(F')$. -/
 theorem gaussPair_congr {ψ ψ' F F' : E → E} (hψ : ψ =ᵐ[stdGaussian E] ψ')
     (hF : F =ᵐ[stdGaussian E] F') : gaussPair ψ F = gaussPair ψ' F' := by
   simp only [gaussPair, gaussCoef_congr hψ, gaussCoef_congr hF]
 
-/-- `y ↦ ⟪y, eᵢ⟫ eₖ` is square-integrable against the standard Gaussian measure. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Let $e_1, \dots, e_n$ be the orthonormal basis of $E$ fixed once and for all for $E$.
+For all indices $i, k$, the function $y \mapsto \langle y, e_i\rangle \, e_k$ is square-integrable
+with respect to $\gamma$. -/
 theorem memLp_coordVec (i k : Fin (finrank ℝ E)) :
     MemLp (fun y : E ↦ ⟪y, stdOrthonormalBasis ℝ E i⟫ • stdOrthonormalBasis ℝ E k) 2
       (stdGaussian E) :=
@@ -62,7 +83,18 @@ theorem memLp_coordVec (i k : Fin (finrank ℝ E)) :
             abs_real_inner_le_norm _ _
         _ = ‖y‖ := by rw [(stdOrthonormalBasis ℝ E).orthonormal.1 i, mul_one])
 
-/-- For `F ∈ L²(γ; E)`, `gaussCoef F i k` is the `L²` inner product of `y ↦ ⟪y, eᵢ⟫ eₖ` with `F`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Write $L^2(\gamma; E)$ for the Hilbert space of functions $F : E \to E$ with
+$\int_E \lVert F\rVert^2 \, d\gamma < \infty$, modulo equality $\gamma$-almost everywhere, with norm
+$\lVert F\rVert_{L^2} = (\int_E \lVert F\rVert^2 \, d\gamma)^{1/2}$. Fix the orthonormal basis
+$e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable).
+For every $F \in L^2(\gamma; E)$ (evaluated through any representative) and all indices $i, k$,
+$c_{ik}(F)$ is the inner product in $L^2(\gamma; E)$ of the class of
+$y \mapsto \langle y, e_i\rangle \, e_k$ with $F$. -/
 theorem gaussCoef_eq_inner (F : Lp E 2 (stdGaussian E)) (i k : Fin (finrank ℝ E)) :
     gaussCoef (F : E → E) i k = ⟪(memLp_coordVec i k).toLp _, F⟫ := by
   rw [MeasureTheory.L2.inner_def]
@@ -71,7 +103,17 @@ theorem gaussCoef_eq_inner (F : Lp E 2 (stdGaussian E)) (i k : Fin (finrank ℝ 
   filter_upwards [MemLp.coeFn_toLp (memLp_coordVec (E := E) i k)] with y hy
   rw [hy, real_inner_smul_left]
 
-/-- `(ψ, F) ↦ gaussPair ψ F` is continuous on `L²(γ; E) × L²(γ; E)`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Write $L^2(\gamma; E)$ for the Hilbert space of functions $F : E \to E$ with
+$\int_E \lVert F\rVert^2 \, d\gamma < \infty$, modulo equality $\gamma$-almost everywhere, with norm
+$\lVert F\rVert_{L^2} = (\int_E \lVert F\rVert^2 \, d\gamma)^{1/2}$. Fix the orthonormal basis
+$e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable).
+The map $(\psi, F) \mapsto \sum_{i,k} c_{ik}(\psi) \, c_{ik}(F)$, computed on representatives, is
+continuous on $L^2(\gamma; E) \times L^2(\gamma; E)$. -/
 theorem continuous_gaussPair :
     Continuous fun p : Lp E 2 (stdGaussian E) × Lp E 2 (stdGaussian E) ↦
       gaussPair (p.1 : E → E) (p.2 : E → E) := by
@@ -80,7 +122,15 @@ theorem continuous_gaussPair :
     (continuous_const.inner continuous_fst).mul (continuous_const.inner continuous_snd)
 
 omit [BorelSpace E] in
-/-- The norm of `F ∈ L²(γ; E)` is `(∫ ‖F x‖² dγ)^{1/2}`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Write $L^2(\gamma; E)$ for the Hilbert space of functions $F : E \to E$ with
+$\int_E \lVert F\rVert^2 \, d\gamma < \infty$, modulo equality $\gamma$-almost everywhere, with norm
+$\lVert F\rVert_{L^2} = (\int_E \lVert F\rVert^2 \, d\gamma)^{1/2}$. For every
+$F \in L^2(\gamma; E)$,
+$\lVert F\rVert_{L^2} = \bigl(\int_E \lVert F(x)\rVert^2 \, d\gamma(x)\bigr)^{1/2}$, computed on any
+representative. -/
 theorem norm_Lp_eq_sqrt (F : Lp E 2 (stdGaussian E)) :
     ‖F‖ = √(∫ x, ‖F x‖ ^ 2 ∂(stdGaussian E)) := by
   have h : (⟪F, F⟫ : ℝ) = ∫ x, ⟪F x, F x⟫ ∂(stdGaussian E) := MeasureTheory.L2.inner_def F F
@@ -94,8 +144,12 @@ variable {Φ : E → ℝ} (hc : Continuous Φ) (hnn : ∀ x, 0 ≤ Φ x)
 include hc hnn hle hC
 
 omit [BorelSpace E] hC in
-/-- If `0 ≤ Φ ≤ C ‖·‖` is continuous and `F` is square-integrable, then `x ↦ Φ (F x)²` is
-integrable. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Let $\Phi : E \to \mathbb{R}$ be continuous with $0 \le \Phi(x) \le C \lVert x\rVert$
+for every $x$, for some real $C$. If $F : E \to E$ is square-integrable with respect to $\gamma$,
+then $x \mapsto \Phi(F(x))^2$ is integrable with respect to $\gamma$. -/
 theorem integrable_comp_sq_of_memLp {F : E → E} (hF : MemLp F 2 (stdGaussian E)) :
     Integrable (fun x ↦ Φ (F x) ^ 2) (stdGaussian E) := by
   have hint := (memLp_two_iff_integrable_sq_norm hF.aestronglyMeasurable).1 hF
@@ -106,7 +160,16 @@ theorem integrable_comp_sq_of_memLp {F : E → E} (hF : MemLp F 2 (stdGaussian E
 
 omit [BorelSpace E] in
 include hadd in
-/-- For subadditive `0 ≤ Φ ≤ C ‖·‖`, `‖Φ ∘ F‖₂ ≤ ‖Φ ∘ G‖₂ + C ‖F - G‖`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Write $L^2(\gamma; E)$ for the Hilbert space of functions $F : E \to E$ with
+$\int_E \lVert F\rVert^2 \, d\gamma < \infty$, modulo equality $\gamma$-almost everywhere, with norm
+$\lVert F\rVert_{L^2} = (\int_E \lVert F\rVert^2 \, d\gamma)^{1/2}$. Let $\Phi : E \to \mathbb{R}$
+be continuous, nonnegative and subadditive, with $\Phi(x) \le C \lVert x\rVert$ for every $x$, for
+some real $C \ge 0$. For all $F, G \in L^2(\gamma; E)$, $\bigl(\int_E \Phi(F(x))^2 \,
+d\gamma(x)\bigr)^{1/2} \le \bigl(\int_E \Phi(G(x))^2 \, d\gamma(x)\bigr)^{1/2} + C \lVert F -
+G\rVert_{L^2}$. -/
 theorem sqrt_integral_comp_sq_le (F G : Lp E 2 (stdGaussian E)) :
     √(∫ x, Φ (F x) ^ 2 ∂(stdGaussian E)) ≤
       √(∫ x, Φ (G x) ^ 2 ∂(stdGaussian E)) + C * ‖F - G‖ := by
@@ -132,7 +195,15 @@ theorem sqrt_integral_comp_sq_le (F G : Lp E 2 (stdGaussian E)) :
 
 omit [BorelSpace E] in
 include hadd in
-/-- For subadditive continuous `0 ≤ Φ ≤ C ‖·‖`, `F ↦ ‖Φ ∘ F‖₂` is continuous on `L²(γ; E)`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Write $L^2(\gamma; E)$ for the Hilbert space of functions $F : E \to E$ with
+$\int_E \lVert F\rVert^2 \, d\gamma < \infty$, modulo equality $\gamma$-almost everywhere, with norm
+$\lVert F\rVert_{L^2} = (\int_E \lVert F\rVert^2 \, d\gamma)^{1/2}$. Let $\Phi : E \to \mathbb{R}$
+be continuous, nonnegative and subadditive, with $\Phi(x) \le C \lVert x\rVert$ for every $x$, for
+some real $C \ge 0$. Then $F \mapsto \bigl(\int_E \Phi(F(x))^2 \, d\gamma(x)\bigr)^{1/2}$ is
+continuous on $L^2(\gamma; E)$. -/
 theorem continuous_sqrt_integral_comp_sq :
     Continuous fun F : Lp E 2 (stdGaussian E) ↦ √(∫ x, Φ (F x) ^ 2 ∂(stdGaussian E)) := by
   refine (LipschitzWith.of_dist_le_mul (K := C.toNNReal) fun F G ↦ ?_).continuous
@@ -148,9 +219,23 @@ namespace DualGauges
 
 variable (D : DualGauges E)
 
-/-- **Pisier's bound on the Gaussian projection.** If `N x ≤ ‖S x‖ ≤ d N x` for a linear
-isomorphism `S`, then for `0 < r ≤ 1` and all `ψ, F ∈ L²(γ; E)`,
-`gaussPair ψ F ≤ d ^ ((4 / π) arctan r) / r · ‖H ∘ ψ‖₂ ‖N ∘ F‖₂`. -/
+/-- **Bound on the Gaussian projection.** Let $E$ be a finite-dimensional real inner product space
+and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
+that gives the unit cube of an orthonormal basis volume $1$). Let $(N, H)$ be a pair of dual gauges
+on $E$, that is, functions $N, H : E \to \mathbb{R}$ that are nonnegative, continuous, even and
+subadditive, with $N$ positively homogeneous, each bounded by a constant multiple of the Euclidean
+norm, and with $\langle x, y\rangle \le N(x) H(y)$ for all $x, y$. Let $S : E \to E$ be an
+invertible continuous linear map and $d \ge 1$ a real number with
+$N(x) \le \lVert S x\rVert \le d \, N(x)$ for every $x \in E$, and let $0 < r \le 1$. Fix the
+orthonormal basis $e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and for $F : E \to E$
+write $c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the
+coefficients of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not
+integrable). Then for all square-integrable $\psi, F : E \to E$, $\sum_{i,k} c_{ik}(\psi) \,
+c_{ik}(F) \le \frac{d^{(4/\pi) \arctan r}}{r} \bigl(\int_E H(\psi(x))^2 \, d\gamma(x)\bigr)^{1/2}
+\bigl(\int_E N(F(x))^2 \, d\gamma(x)\bigr)^{1/2}$. The left-hand side equals
+$\int_E \langle \psi(x), P_F(x)\rangle \, d\gamma(x)$, where
+$P_F(x) = \sum_{i,k} c_{ik}(F) \langle e_i, x\rangle e_k$ is the Gaussian projection of $F$. -/
 theorem gaussPair_le (S : E ≃L[ℝ] E) {d : ℝ} (hd : 1 ≤ d)
     (hS1 : ∀ x, D.N x ≤ ‖S x‖) (hS2 : ∀ x, ‖S x‖ ≤ d * D.N x) {r : ℝ} (hr0 : 0 < r)
     (hr1 : r ≤ 1) {ψ F : E → E} (hψ : MemLp ψ 2 (stdGaussian E))

@@ -38,8 +38,8 @@ square-integrable `ψ`.
 
 ## References
 
-* G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University
-  Press, 1989, Chapter 2.
+* G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University Press,
+  1989, Chapter 2 (not read; unverified).
 -/
 
 @[expose] public section
@@ -57,7 +57,13 @@ section Helpers
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- Products of two bounded trigonometric functions of linear forms are integrable. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Let $f, g : \mathbb{R} \to \mathbb{R}$ be continuous with $|f| \le 1$ and $|g| \le 1$.
+For all $s, t \in E$ and every real $c$, the function
+$x \mapsto f(\langle x, s\rangle) \, g(\langle x, t\rangle) \, c$ is integrable with respect to
+$\gamma$. -/
 theorem integrable_trig_mul_trig {f g : ℝ → ℝ} (hf : Continuous f) (hg : Continuous g)
     (hf1 : ∀ u, |f u| ≤ 1) (hg1 : ∀ u, |g u| ≤ 1) (s t : E) (c : ℝ) :
     Integrable (fun x : E ↦ f ⟪x, s⟫ * g ⟪x, t⟫ * c) (stdGaussian E) :=
@@ -69,7 +75,13 @@ theorem integrable_trig_mul_trig {f g : ℝ → ℝ} (hf : Continuous f) (hg : C
           · exact hg1 _
       _ = |c| := by ring
 
-/-- A trigonometric function of a linear form times a linear form is integrable. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Let $f : \mathbb{R} \to \mathbb{R}$ be continuous with $|f| \le 1$. For all
+$s, e \in E$ and every real $c$, the function
+$x \mapsto f(\langle x, s\rangle) \, \langle x, e\rangle \, c$ is integrable with respect to
+$\gamma$. -/
 theorem integrable_trig_mul_inner {f : ℝ → ℝ} (hf : Continuous f) (hf1 : ∀ u, |f u| ≤ 1)
     (s e : E) (c : ℝ) :
     Integrable (fun x : E ↦ f ⟪x, s⟫ * ⟪x, e⟫ * c) (stdGaussian E) := by
@@ -83,30 +95,46 @@ theorem integrable_trig_mul_inner {f : ℝ → ℝ} (hf : Continuous f) (hf1 : �
 
 end Helpers
 
-/-- A trigonometric polynomial `x ↦ ∑ⱼ (cos ⟪x, tⱼ⟫ • aⱼ + sin ⟪x, tⱼ⟫ • bⱼ)` with
-frequencies `tⱼ = freq j`, cosine coefficients `aⱼ = cosCoef j` and sine coefficients
-`bⱼ = sinCoef j`. -/
+/-- **Trigonometric polynomials, as data.** Let $E$ be a set; in use, $E$ is a real inner product
+space. A trigonometric polynomial on $E$ consists of a number $m \ge 0$ of terms and, for
+$1 \le j \le m$, a frequency $t_j \in E$, a cosine coefficient $a_j \in E$ and a sine coefficient
+$b_j \in E$. It stands for the function
+$x \mapsto \sum_{j=1}^m (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$ from
+$E$ to $E$ (its evaluation, defined next); different data may give the same function.
+
+Source: defined here. -/
 structure TrigPoly (E : Type*) where
-  /-- The number of frequencies. -/
+  /-- The number $m \ge 0$ of terms. -/
   m : ℕ
-  /-- The frequencies. -/
+  /-- The frequencies $t_1, \dots, t_m$. -/
   freq : Fin m → E
-  /-- The cosine coefficients. -/
+  /-- The cosine coefficients $a_1, \dots, a_m$. -/
   cosCoef : Fin m → E
-  /-- The sine coefficients. -/
+  /-- The sine coefficients $b_1, \dots, b_m$. -/
   sinCoef : Fin m → E
 
 namespace TrigPoly
 
-/-- The function defined by a trigonometric polynomial. -/
+/-- **Evaluation of a trigonometric polynomial.** Let $E$ be a real inner product space. A
+trigonometric polynomial $G$ with frequencies $t_j$, cosine coefficients $a_j$ and sine coefficients
+$b_j$ ($1 \le j \le m$) defines the function $E \to E$,
+$G(x) = \sum_{j=1}^m (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$.
+
+Source: defined here. -/
 noncomputable def eval (G : TrigPoly E) (x : E) : E :=
   ∑ j, (Real.cos ⟪x, G.freq j⟫ • G.cosCoef j + Real.sin ⟪x, G.freq j⟫ • G.sinCoef j)
 
-/-- A trigonometric polynomial is continuous. -/
+/-- Let $E$ be a real inner product space. For a trigonometric polynomial $G$ with frequencies
+$t_j$, cosine coefficients $a_j$ and sine coefficients $b_j$, the function
+$x \mapsto G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$ is
+continuous. -/
 theorem continuous_eval (G : TrigPoly E) : Continuous G.eval := by
   unfold eval; fun_prop
 
-/-- A trigonometric polynomial is bounded by the sum of the norms of its coefficients. -/
+/-- Let $E$ be a real inner product space. For a trigonometric polynomial $G$ with frequencies
+$t_j$, cosine coefficients $a_j$ and sine coefficients $b_j$, and every $x \in E$,
+$\lVert G(x)\rVert \le \sum_j (\lVert a_j\rVert + \lVert b_j\rVert)$, where
+$G(x) = \sum_j (\cos\langle x, t_j\rangle \, a_j + \sin\langle x, t_j\rangle \, b_j)$. -/
 theorem norm_eval_le (G : TrigPoly E) (x : E) :
     ‖G.eval x‖ ≤ ∑ j, (‖G.cosCoef j‖ + ‖G.sinCoef j‖) := by
   unfold eval
@@ -118,25 +146,53 @@ theorem norm_eval_le (G : TrigPoly E) (x : E) :
     exact mul_le_of_le_one_left (norm_nonneg _) (Real.abs_sin_le_one _)
 
 
-/-- The image of a trigonometric polynomial under a linear map `S`, applied to the
-coefficients. -/
+/-- **Image of a trigonometric polynomial under a linear map.** Let $E$ be a real inner product
+space. For a trigonometric polynomial $G$ with frequencies $t_j$, cosine coefficients $a_j$ and sine
+coefficients $b_j$, and a continuous linear map $S : E \to E$, this is the trigonometric polynomial
+with the same frequencies $t_j$, cosine coefficients $S a_j$ and sine coefficients $S b_j$.
+
+Source: defined here. -/
 def map (G : TrigPoly E) (S : E →L[ℝ] E) : TrigPoly E :=
   ⟨G.m, G.freq, fun j ↦ S (G.cosCoef j), fun j ↦ S (G.sinCoef j)⟩
 
-/-- Mapping the coefficients by `S` applies `S` to the values. -/
+/-- Let $E$ be a real inner product space. If $G$ is a trigonometric polynomial with frequencies
+$t_j$, cosine coefficients $a_j$ and sine coefficients $b_j$, and $S : E \to E$ is a continuous
+linear map, then the trigonometric polynomial with frequencies $t_j$ and coefficients $S a_j$,
+$S b_j$ takes the value $S(G(x))$ at every $x \in E$. -/
 theorem eval_map (G : TrigPoly E) (S : E →L[ℝ] E) (x : E) :
     (G.map S).eval x = S (G.eval x) := by
   simp only [eval, map, map_sum, map_add, map_smul]
   rfl
 
-/-- The Gaussian weight `exp (-‖tⱼ‖² / 2)` of the `j`-th frequency. -/
+/-- **Gaussian weights of a trigonometric polynomial.** Let $E$ be a real inner product space. For a
+trigonometric polynomial with frequencies $t_1, \dots, t_m$, the weight of the $j$-th term is
+$w_j = e^{-\lVert t_j\rVert^2/2}$.
+
+Source: defined here. -/
 noncomputable def wt (G : TrigPoly E) (j : Fin G.m) : ℝ := Real.exp (-(‖G.freq j‖ ^ 2 / 2))
 
 omit [InnerProductSpace ℝ E] in
-/-- The Gaussian weights are positive. -/
+/-- The Gaussian weights $w_j = e^{-\lVert t_j\rVert^2/2}$ of a trigonometric polynomial with
+frequencies $t_j$ in a real normed space are positive. -/
 theorem wt_pos (G : TrigPoly E) (j : Fin G.m) : 0 < G.wt j := Real.exp_pos _
 
-/-- The `L²(γ)` pairing of two trigonometric polynomials, in closed form. -/
+/-- **Closed form of the Gaussian pairing of two trigonometric polynomials.** Let $E$ be a real
+inner product space. Let $\psi$ be a trigonometric polynomial on $E$ with frequencies $s_l$, cosine
+coefficients $\alpha_l$, sine coefficients $\beta_l$ and Gaussian weights
+$v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with frequencies $t_j$, cosine coefficients $a_j$,
+sine coefficients $b_j$ and weights $w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
+$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
+for $\psi$. The closed-form pairing of $\psi$ and $G$ is the real number
+
+$$
+\langle \psi, G\rangle_2 = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
+\cosh\langle s_l, t_j\rangle + \langle \beta_l, b_j\rangle \sinh\langle s_l, t_j\rangle\bigr)
+$$
+
+When $E$ is finite-dimensional it equals $\int_E \langle \psi(x), G(x)\rangle \, d\gamma(x)$ for the
+standard Gaussian measure $\gamma$ on $E$ (proved below).
+
+Source: defined here. -/
 noncomputable def inner2 (ψ G : TrigPoly E) : ℝ :=
   ∑ l, ∑ j, ψ.wt l * G.wt j *
     (⟪ψ.cosCoef l, G.cosCoef j⟫ * Real.cosh ⟪ψ.freq l, G.freq j⟫ +
@@ -149,21 +205,60 @@ private theorem exp_neg_sum_sq (s t : E) :
       Real.exp (-(‖s‖ ^ 2 / 2)) * Real.exp (-(‖t‖ ^ 2 / 2)) := by
   rw [← Real.exp_add]; ring_nf
 
-/-- The Mehler average of a trigonometric polynomial: frequencies scaled by `ρ`, coefficients
-scaled by `exp (-(1 - ρ²) ‖tⱼ‖² / 2)`. -/
+/-- **Gaussian rotation average of a trigonometric polynomial.** Let $E$ be a real inner product
+space. For a trigonometric polynomial $G$ with frequencies $t_j$, cosine coefficients $a_j$ and sine
+coefficients $b_j$, and a real number $\rho$, this is the trigonometric polynomial $G_\rho$ with
+frequencies $\rho t_j$, cosine coefficients $e^{-(1-\rho^2)\lVert t_j\rVert^2/2} a_j$ and sine
+coefficients $e^{-(1-\rho^2)\lVert t_j\rVert^2/2} b_j$. When $E$ is finite-dimensional and
+$\rho^2 + \sigma^2 = 1$, it is the function $x \mapsto \int_E G(\rho x + \sigma y) \, d\gamma(y)$,
+with $\gamma$ the standard Gaussian measure (proved below).
+
+Source: defined here. -/
 noncomputable def mehler (G : TrigPoly E) (ρ : ℝ) : TrigPoly E :=
   ⟨G.m, fun j ↦ ρ • G.freq j,
     fun j ↦ Real.exp (-((1 - ρ ^ 2) * ‖G.freq j‖ ^ 2 / 2)) • G.cosCoef j,
     fun j ↦ Real.exp (-((1 - ρ ^ 2) * ‖G.freq j‖ ^ 2 / 2)) • G.sinCoef j⟩
 
-/-- The closed form of the pairing of `ψ` with the Mehler average of `G`, extended to complex
-`z`: `∑ wₗ wⱼ (⟪αₗ, aⱼ⟫ cosh (z ⟪sₗ, tⱼ⟫) + ⟪βₗ, bⱼ⟫ sinh (z ⟪sₗ, tⱼ⟫))`. -/
+/-- **The complex pairing function.** Let $E$ be a real inner product space. Let $\psi$ be a
+trigonometric polynomial on $E$ with frequencies $s_l$, cosine coefficients $\alpha_l$, sine
+coefficients $\beta_l$ and Gaussian weights $v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with
+frequencies $t_j$, cosine coefficients $a_j$, sine coefficients $b_j$ and weights
+$w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
+$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
+for $\psi$. This is the function $\Pi_{\psi,G} : \mathbb{C} \to \mathbb{C}$,
+
+$$
+\Pi_{\psi,G}(z) = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
+\cosh(z\langle s_l, t_j\rangle) + \langle \beta_l, b_j\rangle \sinh(z\langle s_l, t_j\rangle)\bigr)
+$$
+
+At a real number $\rho$ it is the closed-form Gaussian pairing of $\psi$ with the rotation average
+$G_\rho$ of $G$ (proved below), and, when $E$ is finite-dimensional, its derivative at $0$ is the
+pairing of $\psi$ with the Gaussian projection of $G$ (proved below).
+
+Source: defined here. -/
 noncomputable def pair (ψ G : TrigPoly E) (z : ℂ) : ℂ :=
   ∑ l, ∑ j, ((ψ.wt l * G.wt j : ℝ) : ℂ) *
     ((⟪ψ.cosCoef l, G.cosCoef j⟫ : ℂ) * Complex.cosh (z * ⟪ψ.freq l, G.freq j⟫) +
       (⟪ψ.sinCoef l, G.sinCoef j⟫ : ℂ) * Complex.sinh (z * ⟪ψ.freq l, G.freq j⟫))
 
-/-- At real `ρ ∈ [-1, 1]`, `pair ψ G ρ` is the pairing of `ψ` with the Mehler average of `G`. -/
+/-- Let $E$ be a real inner product space. Let $\psi$ be a trigonometric polynomial on $E$ with
+frequencies $s_l$, cosine coefficients $\alpha_l$, sine coefficients $\beta_l$ and Gaussian weights
+$v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with frequencies $t_j$, cosine coefficients $a_j$,
+sine coefficients $b_j$ and weights $w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
+$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
+for $\psi$. For every real number $\rho$, $\Pi_{\psi,G}(\rho) = \Pi_{\psi,G_\rho}(1)$, where
+$G_\rho$ is the trigonometric polynomial with frequencies $\rho t_j$, cosine coefficients
+$e^{-(1-\rho^2)\lVert t_j\rVert^2/2} a_j$ and sine coefficients
+$e^{-(1-\rho^2)\lVert t_j\rVert^2/2} b_j$, and where, for trigonometric polynomials $\psi$ and $G$
+written as above, $\Pi_{\psi,G}$ is the entire function below. Its value at $z = 1$ is the
+closed-form Gaussian pairing of $\psi$ and $G$.
+
+$$
+\Pi_{\psi,G}(z) = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
+\cosh(z\langle s_l, t_j\rangle) + \langle \beta_l, b_j\rangle \sinh(z\langle s_l, t_j\rangle)\bigr)
+$$
+-/
 theorem pair_ofReal (ψ G : TrigPoly E) (ρ : ℝ) :
     pair ψ G ρ = (inner2 ψ (G.mehler ρ) : ℂ) := by
   rw [inner2, Complex.ofReal_sum]
@@ -195,19 +290,60 @@ theorem pair_ofReal (ψ G : TrigPoly E) (ρ : ℝ) :
   push_cast
   ring
 
-/-- `pair` only depends on the coefficients through their inner products. -/
+/-- Let $E$ be a real inner product space. Let $\psi$ be a trigonometric polynomial on $E$ with
+frequencies $s_l$, cosine coefficients $\alpha_l$, sine coefficients $\beta_l$ and Gaussian weights
+$v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with frequencies $t_j$, cosine coefficients $a_j$,
+sine coefficients $b_j$ and weights $w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
+$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
+for $\psi$. Let $S', S : E \to E$ be continuous linear maps with
+$\langle S' u, S v\rangle = \langle u, v\rangle$ for all $u, v \in E$. Replacing the coefficients
+$\alpha_l, \beta_l$ of $\psi$ by $S' \alpha_l, S' \beta_l$ and the coefficients $a_j, b_j$ of $G$ by
+$S a_j, S b_j$ (keeping the frequencies) does not change $\Pi_{\psi,G}(z)$, for any complex $z$,
+where $\Pi_{\psi,G}$ is the entire function
+
+$$
+\Pi_{\psi,G}(z) = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
+\cosh(z\langle s_l, t_j\rangle) + \langle \beta_l, b_j\rangle \sinh(z\langle s_l, t_j\rangle)\bigr)
+$$
+-/
 theorem pair_map (ψ G : TrigPoly E) (S' S : E →L[ℝ] E) (hS : ∀ u v, ⟪S' u, S v⟫ = ⟪u, v⟫)
     (z : ℂ) : pair (ψ.map S') (G.map S) z = pair ψ G z := by
   simp only [pair, map, wt, hS]
   rfl
 
-/-- `pair` is conjugation-equivariant. -/
+/-- Let $E$ be a real inner product space. Let $\psi$ be a trigonometric polynomial on $E$ with
+frequencies $s_l$, cosine coefficients $\alpha_l$, sine coefficients $\beta_l$ and Gaussian weights
+$v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with frequencies $t_j$, cosine coefficients $a_j$,
+sine coefficients $b_j$ and weights $w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
+$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
+for $\psi$. Then $\Pi_{\psi,G}(\bar z) = \overline{\Pi_{\psi,G}(z)}$ for every complex $z$, where
+$\Pi_{\psi,G}$ is the entire function
+
+$$
+\Pi_{\psi,G}(z) = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
+\cosh(z\langle s_l, t_j\rangle) + \langle \beta_l, b_j\rangle \sinh(z\langle s_l, t_j\rangle)\bigr)
+$$
+-/
 theorem pair_conj (ψ G : TrigPoly E) (z : ℂ) :
     pair ψ G ((starRingEnd ℂ) z) = (starRingEnd ℂ) (pair ψ G z) := by
   simp only [pair, map_sum, map_mul, map_add, Complex.conj_ofReal, ← Complex.cosh_conj,
     ← Complex.sinh_conj]
 
-/-- The derivative of `pair`. -/
+/-- Let $E$ be a real inner product space. Let $\psi$ be a trigonometric polynomial on $E$ with
+frequencies $s_l$, cosine coefficients $\alpha_l$, sine coefficients $\beta_l$ and Gaussian weights
+$v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with frequencies $t_j$, cosine coefficients $a_j$,
+sine coefficients $b_j$ and weights $w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
+$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
+for $\psi$. At every complex $z$ the function $\Pi_{\psi,G}$ has the complex derivative $\sum_{l,j}
+v_l w_j c_{lj} \bigl(\langle \alpha_l, a_j\rangle \sinh(z c_{lj}) + \langle \beta_l, b_j\rangle
+\cosh(z c_{lj})\bigr)$, where $c_{lj} = \langle s_l, t_j\rangle$ and where $\Pi_{\psi,G}$ is the
+entire function
+
+$$
+\Pi_{\psi,G}(z) = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
+\cosh(z\langle s_l, t_j\rangle) + \langle \beta_l, b_j\rangle \sinh(z\langle s_l, t_j\rangle)\bigr)
+$$
+-/
 theorem hasDerivAt_pair (ψ G : TrigPoly E) (z : ℂ) :
     HasDerivAt (pair ψ G) (∑ l, ∑ j, ((ψ.wt l * G.wt j : ℝ) : ℂ) *
       ((⟪ψ.cosCoef l, G.cosCoef j⟫ : ℂ) *
@@ -220,11 +356,36 @@ theorem hasDerivAt_pair (ψ G : TrigPoly E) (z : ℂ) :
     simpa using (hasDerivAt_id z).mul_const (⟪ψ.freq l, G.freq j⟫ : ℂ)
   exact ((hlin.ccosh.const_mul _).add (hlin.csinh.const_mul _)).const_mul _
 
-/-- `pair ψ G` is entire. -/
+/-- Let $E$ be a real inner product space. Let $\psi$ be a trigonometric polynomial on $E$ with
+frequencies $s_l$, cosine coefficients $\alpha_l$, sine coefficients $\beta_l$ and Gaussian weights
+$v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with frequencies $t_j$, cosine coefficients $a_j$,
+sine coefficients $b_j$ and weights $w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
+$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
+for $\psi$. Then $\Pi_{\psi,G}$ is complex differentiable on all of $\mathbb{C}$, where
+$\Pi_{\psi,G}$ is the entire function
+
+$$
+\Pi_{\psi,G}(z) = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
+\cosh(z\langle s_l, t_j\rangle) + \langle \beta_l, b_j\rangle \sinh(z\langle s_l, t_j\rangle)\bigr)
+$$
+-/
 theorem differentiable_pair (ψ G : TrigPoly E) : Differentiable ℂ (pair ψ G) :=
   fun z ↦ (hasDerivAt_pair ψ G z).differentiableAt
 
-/-- The derivative of `pair ψ G` at `0` in closed form. -/
+/-- Let $E$ be a real inner product space. Let $\psi$ be a trigonometric polynomial on $E$ with
+frequencies $s_l$, cosine coefficients $\alpha_l$, sine coefficients $\beta_l$ and Gaussian weights
+$v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with frequencies $t_j$, cosine coefficients $a_j$,
+sine coefficients $b_j$ and weights $w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
+$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
+for $\psi$. The derivative of $\Pi_{\psi,G}$ at $0$ is the real number
+$\sum_{l,j} v_l w_j \langle \beta_l, b_j\rangle \langle s_l, t_j\rangle$, where $\Pi_{\psi,G}$ is
+the entire function
+
+$$
+\Pi_{\psi,G}(z) = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
+\cosh(z\langle s_l, t_j\rangle) + \langle \beta_l, b_j\rangle \sinh(z\langle s_l, t_j\rangle)\bigr)
+$$
+-/
 theorem deriv_pair_zero (ψ G : TrigPoly E) :
     deriv (pair ψ G) 0 = ((∑ l, ∑ j, ψ.wt l * G.wt j *
       (⟪ψ.sinCoef l, G.sinCoef j⟫ * ⟪ψ.freq l, G.freq j⟫) : ℝ) : ℂ) := by
@@ -236,11 +397,33 @@ section Measure
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- A trigonometric polynomial is integrable against the standard Gaussian measure. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Let $G$ be a trigonometric polynomial on $E$ with frequencies $t_j$, cosine
+coefficients $a_j$, sine coefficients $b_j$ and Gaussian weights $w_j = e^{-\lVert t_j\rVert^2/2}$
+($1 \le j \le m$), so that, as a function,
+$G(x) = \sum_{j=1}^m (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$. Then $G$
+is integrable with respect to $\gamma$. -/
 theorem integrable_eval (G : TrigPoly E) : Integrable G.eval (stdGaussian E) :=
   integrable_stdGaussian_of_bounded G.continuous_eval _ G.norm_eval_le
 
-/-- `∫ ⟪ψ x, G x⟫ dγ(x) = inner2 ψ G`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Let $\psi$ be a trigonometric polynomial on $E$ with frequencies $s_l$, cosine
+coefficients $\alpha_l$, sine coefficients $\beta_l$ and Gaussian weights
+$v_l = e^{-\lVert s_l\rVert^2/2}$, and $G$ one with frequencies $t_j$, cosine coefficients $a_j$,
+sine coefficients $b_j$ and weights $w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
+$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
+for $\psi$. Then $\int_E \langle \psi(x), G(x)\rangle \, d\gamma(x) = \langle \psi, G\rangle_2$,
+where $\langle \psi, G\rangle_2$ is the double sum
+
+$$
+\langle \psi, G\rangle_2 = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
+\cosh\langle s_l, t_j\rangle + \langle \beta_l, b_j\rangle \sinh\langle s_l, t_j\rangle\bigr)
+$$
+-/
 theorem integral_inner_eval (ψ G : TrigPoly E) :
     ∫ x, ⟪ψ.eval x, G.eval x⟫ ∂(stdGaussian E) = inner2 ψ G := by
   have hexp : ∀ x, ⟪ψ.eval x, G.eval x⟫ = ∑ l, ∑ j,
@@ -284,8 +467,18 @@ theorem integral_inner_eval (ψ G : TrigPoly E) :
     integral_sin_mul_sin_stdGaussian, exp_neg_sum_sq, wt, wt]
   ring
 
-/-- **Mehler's formula** for trigonometric polynomials: for `ρ² + σ² = 1`,
-`∫ G (ρ x + σ y) dγ(y) = (G.mehler ρ).eval x`. -/
+/-- **Gaussian rotation average of a trigonometric polynomial.** Let $E$ be a finite-dimensional
+real inner product space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure
+with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the
+Lebesgue measure that gives the unit cube of an orthonormal basis volume $1$). Let $G$ be a
+trigonometric polynomial on $E$ with frequencies $t_j$, cosine coefficients $a_j$, sine coefficients
+$b_j$ and Gaussian weights $w_j = e^{-\lVert t_j\rVert^2/2}$ ($1 \le j \le m$), so that, as a
+function, $G(x) = \sum_{j=1}^m (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$.
+If $\rho, \sigma$ are real numbers with $\rho^2 + \sigma^2 = 1$, then for every $x \in E$, $\int_E
+G(\rho x + \sigma y) \, d\gamma(y) = \sum_j e^{-(1-\rho^2)\lVert t_j\rVert^2/2} (\cos\langle x, \rho
+t_j\rangle \, a_j + \sin\langle x, \rho t_j\rangle \, b_j)$, the value at $x$ of the trigonometric
+polynomial with frequencies $\rho t_j$ and coefficients $e^{-(1-\rho^2)\lVert t_j\rVert^2/2} a_j$,
+$e^{-(1-\rho^2)\lVert t_j\rVert^2/2} b_j$. -/
 theorem integral_eval_rotation (G : TrigPoly E) {ρ σ : ℝ} (h : ρ ^ 2 + σ ^ 2 = 1) (x : E) :
     ∫ y, G.eval (ρ • x + σ • y) ∂(stdGaussian E) = (G.mehler ρ).eval x := by
   have hexp : ∀ y, G.eval (ρ • x + σ • y) = ∑ j,
@@ -344,32 +537,81 @@ section GaussProj
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- The coefficient `∫ ⟪y, eᵢ⟫ ⟪eₖ, F y⟫ dγ(y)` of the Gaussian projection of `F` in the
-standard orthonormal basis `e`. -/
+/-- **Coefficients of the Gaussian projection.** Let $E$ be a finite-dimensional real inner product
+space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
+that gives the unit cube of an orthonormal basis volume $1$). Let $e_1, \dots, e_n$ be the
+orthonormal basis of $E$ fixed once and for all for $E$. For a function $F : E \to E$ and indices
+$1 \le i, k \le n$, this is the real number
+$c_{ik}(F) = \int_E \langle y, e_i\rangle \, \langle e_k, F(y)\rangle \, d\gamma(y)$, a Bochner
+integral, hence $0$ when the integrand is not integrable.
+
+Source: defined here. -/
 noncomputable def gaussCoef (F : E → E) (i k : Fin (finrank ℝ E)) : ℝ :=
   ∫ y, ⟪y, stdOrthonormalBasis ℝ E i⟫ * ⟪stdOrthonormalBasis ℝ E k, F y⟫ ∂(stdGaussian E)
 
-/-- The **Gaussian projection** of `F : E → E`: the linear map
-`x ↦ ∑ᵢₖ ⟪eᵢ, x⟫ (gaussCoef F i k) eₖ`, where `e` is the standard orthonormal basis. The
-definition is modelled on the map `x ↦ ∫ ⟪y, x⟫ F y dγ(y)`, whose coefficients in the basis `e`
-are formally the integrals `gaussCoef F i k`. -/
+/-- **The Gaussian projection.** Let $E$ be a finite-dimensional real inner product space and
+$\gamma$ the standard Gaussian measure on $E$ (the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
+that gives the unit cube of an orthonormal basis volume $1$). Fix the orthonormal basis
+$e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable).
+The Gaussian projection of $F$ is the linear map $P_F : E \to E$,
+$P_F(x) = \sum_{i,k} c_{ik}(F) \, \langle e_i, x\rangle \, e_k$. When
+$y \mapsto \lVert y\rVert \, \lVert F(y)\rVert$ is integrable, expanding in the basis shows that
+$P_F(x) = \int_E \langle y, x\rangle \, F(y) \, d\gamma(y)$, so that $P_F$ does not depend on the
+basis.
+
+Source: defined here. -/
 noncomputable def gaussProj (F : E → E) : E →L[ℝ] E :=
   ∑ i, ∑ k, gaussCoef F i k •
     (innerSL ℝ (stdOrthonormalBasis ℝ E i)).smulRight (stdOrthonormalBasis ℝ E k)
 
-/-- The bilinear form `∑ᵢₖ gaussCoef ψ i k * gaussCoef F i k`, which equals
-`∫ ⟪ψ x, gaussProj F x⟫ dγ(x)`. -/
+/-- **Pairing with the Gaussian projection.** Let $E$ be a finite-dimensional real inner product
+space and $\gamma$ the standard Gaussian measure on $E$ (the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
+that gives the unit cube of an orthonormal basis volume $1$). Fix the orthonormal basis
+$e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable).
+For $\psi, F : E \to E$ this is the real number $\sum_{i,k} c_{ik}(\psi) \, c_{ik}(F)$. When $\psi$
+is square-integrable it equals $\int_E \langle \psi(x), P_F(x)\rangle \, d\gamma(x)$, where
+$P_F(x) = \sum_{i,k} c_{ik}(F) \langle e_i, x\rangle e_k$ is the Gaussian projection of $F$ (proved
+in a later file).
+
+Source: defined here. -/
 noncomputable def gaussPair (ψ F : E → E) : ℝ :=
   ∑ i, ∑ k, gaussCoef ψ i k * gaussCoef F i k
 
 omit [BorelSpace E] in
-/-- The Gaussian projection in coordinates of the standard orthonormal basis. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Fix the orthonormal basis $e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and
+for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable).
+Then the Gaussian projection $P_F$ of $F$ satisfies
+$P_F(x) = \sum_{i,k} \bigl(c_{ik}(F) \, \langle e_i, x\rangle\bigr) \, e_k$ for every $x \in E$. -/
 theorem gaussProj_apply (F : E → E) (x : E) :
     gaussProj F x = ∑ i, ∑ k, (gaussCoef F i k * ⟪stdOrthonormalBasis ℝ E i, x⟫) •
       stdOrthonormalBasis ℝ E k := by
   simp [gaussProj, smul_smul]
 
-/-- The coefficients of the Gaussian projection of a trigonometric polynomial. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Fix the orthonormal basis $e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and
+for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable).
+Let $G$ be a trigonometric polynomial on $E$ with frequencies $t_j$, cosine coefficients $a_j$, sine
+coefficients $b_j$ and Gaussian weights $w_j = e^{-\lVert t_j\rVert^2/2}$ ($1 \le j \le m$), so
+that, as a function,
+$G(x) = \sum_{j=1}^m (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$. Then for
+all indices $i, k$, $c_{ik}(G) = \sum_j w_j \, \langle t_j, e_i\rangle \, \langle e_k, b_j\rangle$.
+-/
 theorem gaussCoef_eval (G : TrigPoly E) (i k : Fin (finrank ℝ E)) :
     gaussCoef G.eval i k = ∑ j, G.wt j * ⟪G.freq j, stdOrthonormalBasis ℝ E i⟫ *
       ⟪stdOrthonormalBasis ℝ E k, G.sinCoef j⟫ := by
@@ -393,7 +635,20 @@ theorem gaussCoef_eval (G : TrigPoly E) (i k : Fin (finrank ℝ E)) :
     TrigPoly.wt]
   ring
 
-/-- `gaussPair` of two trigonometric polynomials in closed form. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Fix the orthonormal basis $e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and
+for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable).
+Let $\psi$ be a trigonometric polynomial on $E$ with frequencies $s_l$, cosine coefficients
+$\alpha_l$, sine coefficients $\beta_l$ and Gaussian weights $v_l = e^{-\lVert s_l\rVert^2/2}$, and
+$G$ one with frequencies $t_j$, cosine coefficients $a_j$, sine coefficients $b_j$ and weights
+$w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
+$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
+for $\psi$. Then $\sum_{i,k} c_{ik}(\psi) \, c_{ik}(G) = \sum_{l,j} v_l w_j \, \langle \beta_l,
+b_j\rangle \, \langle s_l, t_j\rangle$. -/
 theorem gaussPair_eval (ψ G : TrigPoly E) :
     gaussPair ψ.eval G.eval = ∑ l, ∑ j, ψ.wt l * G.wt j *
       (⟪ψ.sinCoef l, G.sinCoef j⟫ * ⟪ψ.freq l, G.freq j⟫) := by
@@ -418,7 +673,27 @@ theorem gaussPair_eval (ψ G : TrigPoly E) :
         exact Finset.sum_congr rfl fun k _ ↦ by ring
     _ = _ := by rw [h1, h2]; ring
 
-/-- The derivative of `pair ψ G` at `0` is `gaussPair ψ G`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $\gamma$ the standard Gaussian
+measure on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$). Fix the orthonormal basis $e_1, \dots, e_n$ of $E$ chosen once and for all for $E$, and
+for $F : E \to E$ write
+$c_{ik}(F) = \int \langle y, e_i\rangle \langle e_k, F(y)\rangle \, d\gamma(y)$ for the coefficients
+of the Gaussian projection of $F$ (a Bochner integral, $0$ when the integrand is not integrable).
+Let $\psi$ be a trigonometric polynomial on $E$ with frequencies $s_l$, cosine coefficients
+$\alpha_l$, sine coefficients $\beta_l$ and Gaussian weights $v_l = e^{-\lVert s_l\rVert^2/2}$, and
+$G$ one with frequencies $t_j$, cosine coefficients $a_j$, sine coefficients $b_j$ and weights
+$w_j = e^{-\lVert t_j\rVert^2/2}$; as a function,
+$G(x) = \sum_j (\cos\langle x, t_j\rangle\, a_j + \sin\langle x, t_j\rangle\, b_j)$, and similarly
+for $\psi$. Then the derivative at $0$ of $\Pi_{\psi,G}$ is $\sum_{i,k} c_{ik}(\psi) \, c_{ik}(G)$,
+the pairing of $\psi$ with the Gaussian projection of $G$, where $\Pi_{\psi,G}$ is the entire
+function
+
+$$
+\Pi_{\psi,G}(z) = \sum_{l,j} v_l w_j \bigl(\langle \alpha_l, a_j\rangle
+\cosh(z\langle s_l, t_j\rangle) + \langle \beta_l, b_j\rangle \sinh(z\langle s_l, t_j\rangle)\bigr)
+$$
+-/
 theorem deriv_pair_zero_eq_gaussPair (ψ G : TrigPoly E) :
     deriv (TrigPoly.pair ψ G) 0 = (gaussPair ψ.eval G.eval : ℂ) := by
   rw [TrigPoly.deriv_pair_zero, gaussPair_eval]

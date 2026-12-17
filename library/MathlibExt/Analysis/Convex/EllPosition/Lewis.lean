@@ -42,9 +42,10 @@ measure. This file proves:
 
 ## References
 
-* D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979).
-* G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University
-  Press, 1989, Chapter 3.
+* D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979) (not read;
+  unverified).
+* G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University Press,
+  1989, Chapter 3 (not read; unverified).
 -/
 
 @[expose] public section
@@ -99,8 +100,10 @@ private theorem le_sq_sqrt_add_sqrt_of_forall {X a b : ℝ} (ha : 0 ≤ a) (hb :
     _ = (√a + √b) ^ 2 + δ * (√a + √b) := by rw [hsq]; ring
     _ < (√a + √b) ^ 2 + ε := by linarith
 
-/-- **Minkowski's inequality in `L²`**, in the form used here: if `|h| ≤ |f| + |g|` pointwise
-and `f², g², h²` are integrable, then `√(∫ h²) ≤ √(∫ f²) + √(∫ g²)`. -/
+/-- **The triangle inequality in $L^2$, in a dominated form.** Let $\mu$ be a measure on a
+measurable space and $f, g, h$ real functions such that $f^2$, $g^2$ and $h^2$ are integrable with
+respect to $\mu$ and $|h| \le |f| + |g|$ holds $\mu$-almost everywhere. Then $\bigl(\int h^2 \,
+d\mu\bigr)^{1/2} \le \bigl(\int f^2 \, d\mu\bigr)^{1/2} + \bigl(\int g^2 \, d\mu\bigr)^{1/2}$. -/
 theorem _root_.MeasureTheory.sqrt_integral_sq_le_add {f g h : α → ℝ}
     (hf : Integrable (fun x ↦ f x ^ 2) μ) (hg : Integrable (fun x ↦ g x ^ 2) μ)
     (hh : Integrable (fun x ↦ h x ^ 2) μ) (hle : ∀ᵐ x ∂μ, |h x| ≤ |f x| + |g x|) :
@@ -128,15 +131,32 @@ end L2
 
 section EllGauss
 
-/-- The `ℓ`-norm of `A` with respect to the body `K` and the standard Gaussian measure:
-`ellGauss K A = (∫ gauge K (A x)² dγ(x))^{1/2}`. -/
+/-- **The $\ell$-norm with respect to the standard Gaussian measure.** Let $E$ be a
+finite-dimensional real inner product space, $\gamma$ the standard Gaussian measure on $E$ (the
+probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with
+respect to the Lebesgue measure that gives the unit cube of an orthonormal basis volume $1$), and
+$K \subseteq E$ any set. For a continuous linear map $A : E \to E$ this is
+$\ell^\gamma_K(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
+$\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$ (taken to be $0$ when no dilate
+$tK$ with $t > 0$ contains $y$). The integral is a Bochner integral, so the value is $0$ when the
+integrand is not integrable. It equals $\sqrt{2\pi}$ times the $\ell$-norm
+$\bigl(\int_E \lVert Ax\rVert_K^2 \, e^{-\pi\lVert x\rVert^2} \, dx\bigr)^{1/2}$ (proved in a later
+file).
+
+Source: defined here. -/
 noncomputable def ellGauss (K : Set E) (A : E →L[ℝ] E) : ℝ :=
   √(∫ x, gauge K (A x) ^ 2 ∂(stdGaussian E))
 
 variable {K : Set E}
 
 omit [BorelSpace E] in
-/-- `ellGauss K A ≥ 0`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $\gamma$ the standard Gaussian measure
+on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$), and $K \subseteq E$ any set. For every continuous linear map $A : E \to E$,
+$\bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2} \ge 0$, where
+$\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$ (taken to be $0$ when no dilate
+$tK$ with $t > 0$ contains $y$). -/
 theorem ellGauss_nonneg (A : E →L[ℝ] E) : 0 ≤ ellGauss K A := Real.sqrt_nonneg _
 
 namespace IsSymmBody
@@ -144,7 +164,14 @@ namespace IsSymmBody
 variable (hK : IsSymmBody K)
 include hK
 
-/-- `x ↦ gauge K (A x)²` is integrable against the standard Gaussian measure. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $\gamma$ the standard Gaussian measure
+on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$), and $K \subseteq E$ a symmetric convex body, that is, a compact convex set with
+$-x \in K$ for every $x \in K$ and with the origin in its interior. For every continuous linear map
+$A : E \to E$, the function $x \mapsto \lVert Ax\rVert_K^2$ is integrable with respect to $\gamma$,
+where $\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$ (taken to be $0$ when no
+dilate $tK$ with $t > 0$ contains $y$). -/
 theorem integrable_gauge_comp_sq (A : E →L[ℝ] E) :
     Integrable (fun x ↦ gauge K (A x) ^ 2) (stdGaussian E) := by
   obtain ⟨r, hr, hball⟩ := hK.exists_ball_subset
@@ -159,7 +186,14 @@ theorem integrable_gauge_comp_sq (A : E →L[ℝ] E) :
   calc gauge K (A x) ^ 2 ≤ (‖A‖ / r * ‖x‖) ^ 2 := pow_le_pow_left₀ (gauge_nonneg _) h1 2
     _ = (‖A‖ / r) ^ 2 * ‖x‖ ^ 2 := by ring
 
-/-- The `ℓ`-norm is subadditive: `ℓ(A + B) ≤ ℓ(A) + ℓ(B)`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $\gamma$ the standard Gaussian measure
+on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$), and $K \subseteq E$ a symmetric convex body, that is, a compact convex set with
+$-x \in K$ for every $x \in K$ and with the origin in its interior. For a linear map $A : E \to E$
+write $\ell(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
+$\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. Then
+$\ell(A + B) \le \ell(A) + \ell(B)$ for all continuous linear maps $A, B$. -/
 theorem ellGauss_add_le (A B : E →L[ℝ] E) :
     ellGauss K (A + B) ≤ ellGauss K A + ellGauss K B :=
   sqrt_integral_sq_le_add (hK.integrable_gauge_comp_sq A) (hK.integrable_gauge_comp_sq B)
@@ -169,7 +203,14 @@ theorem ellGauss_add_le (A B : E →L[ℝ] E) :
       exact hK.gauge_add_le (A x) (B x)
 
 omit [BorelSpace E] in
-/-- The `ℓ`-norm is absolutely homogeneous: `ℓ(c A) = |c| ℓ(A)`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $\gamma$ the standard Gaussian measure
+on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$), and $K \subseteq E$ a symmetric convex body, that is, a compact convex set with
+$-x \in K$ for every $x \in K$ and with the origin in its interior. For a linear map $A : E \to E$
+write $\ell(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
+$\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. Then $\ell(cA) = |c| \, \ell(A)$
+for every real $c$ and every continuous linear map $A$. -/
 theorem ellGauss_smul (c : ℝ) (A : E →L[ℝ] E) : ellGauss K (c • A) = |c| * ellGauss K A := by
   unfold ellGauss
   have h : ∀ x, gauge K ((c • A) x) ^ 2 = |c| ^ 2 * gauge K (A x) ^ 2 := fun x ↦ by
@@ -178,11 +219,26 @@ theorem ellGauss_smul (c : ℝ) (A : E →L[ℝ] E) : ellGauss K (c • A) = |c|
   rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs, abs_abs]
 
 omit [BorelSpace E] in
-/-- `ℓ(-A) = ℓ(A)`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $\gamma$ the standard Gaussian measure
+on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$), and $K \subseteq E$ a symmetric convex body, that is, a compact convex set with
+$-x \in K$ for every $x \in K$ and with the origin in its interior. For a linear map $A : E \to E$
+write $\ell(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
+$\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. Then $\ell(-A) = \ell(A)$ for
+every continuous linear map $A$. -/
 theorem ellGauss_neg (A : E →L[ℝ] E) : ellGauss K (-A) = ellGauss K A := by
   rw [← neg_one_smul ℝ A, hK.ellGauss_smul, abs_neg, abs_one, one_mul]
 
-/-- `ℓ(A) ≤ C ‖A‖`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $\gamma$ the standard Gaussian measure
+on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$), and $K \subseteq E$ a symmetric convex body, that is, a compact convex set with
+$-x \in K$ for every $x \in K$ and with the origin in its interior. For a linear map $A : E \to E$
+write $\ell(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
+$\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. There is $C > 0$ with
+$\ell(A) \le C \lVert A\rVert$ for every continuous linear map $A$, where $\lVert A\rVert$ is the
+operator norm. -/
 theorem exists_ellGauss_le : ∃ C > 0, ∀ A : E →L[ℝ] E, ellGauss K A ≤ C * ‖A‖ := by
   obtain ⟨r, hr, hball⟩ := hK.exists_ball_subset
   set M := ∫ x, ‖x‖ ^ 2 ∂(stdGaussian E)
@@ -207,7 +263,15 @@ theorem exists_ellGauss_le : ∃ C > 0, ∀ A : E →L[ℝ] E, ellGauss K A ≤ 
     _ = √M / r * ‖A‖ := by ring
     _ ≤ (√M / r + 1) * ‖A‖ := by nlinarith [norm_nonneg A]
 
-/-- `‖A‖ ≤ C ℓ(A)`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $\gamma$ the standard Gaussian measure
+on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$), and $K \subseteq E$ a symmetric convex body, that is, a compact convex set with
+$-x \in K$ for every $x \in K$ and with the origin in its interior. For a linear map $A : E \to E$
+write $\ell(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
+$\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. There is $C > 0$ with
+$\lVert A\rVert \le C \, \ell(A)$ for every continuous linear map $A$, where $\lVert A\rVert$ is the
+operator norm. -/
 theorem exists_le_ellGauss : ∃ C > 0, ∀ A : E →L[ℝ] E, ‖A‖ ≤ C * ellGauss K A := by
   obtain ⟨R, hR, hsub⟩ := hK.exists_subset_closedBall
   refine ⟨R, hR, fun A ↦ ?_⟩
@@ -241,7 +305,14 @@ theorem exists_le_ellGauss : ∃ C > 0, ∀ A : E →L[ℝ] E, ‖A‖ ≤ C * e
   exact (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity [ellGauss_nonneg (K := K) A])
     two_ne_zero).1 hsq
 
-/-- The `ℓ`-norm is continuous on `E →L[ℝ] E`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $\gamma$ the standard Gaussian measure
+on $E$ (the probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where
+$n = \dim E$, with respect to the Lebesgue measure that gives the unit cube of an orthonormal basis
+volume $1$), and $K \subseteq E$ a symmetric convex body, that is, a compact convex set with
+$-x \in K$ for every $x \in K$ and with the origin in its interior. For a linear map $A : E \to E$
+write $\ell(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
+$\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. Then $A \mapsto \ell(A)$ is
+continuous on the space of continuous linear maps $E \to E$ with the operator norm. -/
 theorem continuous_ellGauss : Continuous (ellGauss K) := by
   obtain ⟨C, hC, hle⟩ := hK.exists_ellGauss_le
   refine (LipschitzWith.of_dist_le_mul (K := C.toNNReal) fun A B ↦ ?_).continuous
@@ -256,7 +327,15 @@ theorem continuous_ellGauss : Continuous (ellGauss K) := by
   constructor <;> linarith
 
 
-/-- `ℓ(A) > 0` for a map of determinant one. -/
+/-- Let $E$ be a real inner product space of finite dimension $n \ge 1$, $\gamma$ the standard
+Gaussian measure on $E$ (the probability measure with density
+$(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to the Lebesgue measure
+that gives the unit cube of an orthonormal basis volume $1$), and $K \subseteq E$ a symmetric convex
+body, that is, a compact convex set with $-x \in K$ for every $x \in K$ and with the origin in its
+interior. For a linear map $A : E \to E$ write
+$\ell(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
+$\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. Then $\ell(A) > 0$ for every
+continuous linear map $A$ with $\det A = 1$. -/
 theorem ellGauss_pos_of_det (hn : 1 ≤ finrank ℝ E) {A : E →L[ℝ] E} (hA : A.det = 1) :
     0 < ellGauss K A := by
   obtain ⟨C, hC, hle⟩ := hK.exists_le_ellGauss
@@ -270,8 +349,16 @@ theorem ellGauss_pos_of_det (hn : 1 ≤ finrank ℝ E) {A : E →L[ℝ] E} (hA :
     rw [LinearMap.det_zero, zero_pow (by omega)] at hA
     exact zero_ne_one hA
 
-/-- **Lewis' lemma, existence.** The `ℓ`-norm attains its minimum on the maps of determinant
-one. -/
+/-- **Existence of an $\ell$-position (existence part of Lewis's lemma).** Let $E$ be a
+finite-dimensional real inner product space, $\gamma$ the standard Gaussian measure on $E$ (the
+probability measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with
+respect to the Lebesgue measure that gives the unit cube of an orthonormal basis volume $1$), and
+$K \subseteq E$ a symmetric convex body, that is, a compact convex set with $-x \in K$ for every
+$x \in K$ and with the origin in its interior. For a linear map $A : E \to E$ write
+$\ell(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
+$\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. There is a continuous linear map
+$A$ with $\det A = 1$ such that $\ell(A) \le \ell(B)$ for every continuous linear map $B$ with
+$\det B = 1$. -/
 theorem exists_det_eq_one_isMin :
     ∃ A : E →L[ℝ] E, A.det = 1 ∧ ∀ B : E →L[ℝ] E, B.det = 1 → ellGauss K A ≤ ellGauss K B := by
   obtain ⟨C, hC, hle⟩ := hK.exists_le_ellGauss
@@ -296,7 +383,9 @@ theorem exists_det_eq_one_isMin :
 end IsSymmBody
 
 omit [MeasurableSpace E] [BorelSpace E] in
-/-- The derivative of `ε ↦ det (1 + ε S)` at `0` is `tr S`. -/
+/-- Let $E$ be a finite-dimensional real inner product space. For a continuous linear map
+$S : E \to E$, the function $\varepsilon \mapsto \det(I + \varepsilon S)$ on $\mathbb{R}$ has
+derivative $\operatorname{tr} S$ at $\varepsilon = 0$. -/
 theorem hasDerivAt_det_one_add_smul (S : E →L[ℝ] E) :
     HasDerivAt (fun ε : ℝ ↦ (1 + ε • S).det) (LinearMap.trace ℝ E S) 0 := by
   classical
@@ -334,8 +423,17 @@ namespace IsSymmBody
 variable (hK : IsSymmBody K)
 include hK
 
-/-- **Lewis' lemma, first-order condition.** If `A` minimizes the `ℓ`-norm among maps of
-determinant one, then `tr S · ℓ(A) ≤ n · ℓ(A S)` for every linear map `S`. -/
+/-- **First-order condition at an $\ell$-position (Lewis's lemma).** Let $E$ be a real inner product
+space of finite dimension $n \ge 1$, $\gamma$ the standard Gaussian measure on $E$ (the probability
+measure with density $(2\pi)^{-n/2} e^{-\lVert x\rVert^2/2}$, where $n = \dim E$, with respect to
+the Lebesgue measure that gives the unit cube of an orthonormal basis volume $1$), and
+$K \subseteq E$ a symmetric convex body, that is, a compact convex set with $-x \in K$ for every
+$x \in K$ and with the origin in its interior. For a linear map $A : E \to E$ write
+$\ell(A) = \bigl(\int_E \lVert Ax\rVert_K^2 \, d\gamma(x)\bigr)^{1/2}$, where
+$\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. Let $A$ be a continuous linear
+map with $\det A = 1$ and $\ell(A) \le \ell(B)$ for every continuous linear map $B$ with
+$\det B = 1$. Then $\operatorname{tr}(S) \, \ell(A) \le n \, \ell(AS)$ for every continuous linear
+map $S : E \to E$. -/
 theorem trace_mul_ellGauss_le (hn : 1 ≤ finrank ℝ E) {A : E →L[ℝ] E} (hA : A.det = 1)
     (hmin : ∀ B : E →L[ℝ] E, B.det = 1 → ellGauss K A ≤ ellGauss K B) (S : E →L[ℝ] E) :
     LinearMap.trace ℝ E S * ellGauss K A ≤ finrank ℝ E * ellGauss K (A ∘L S) := by
