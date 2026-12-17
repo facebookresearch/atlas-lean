@@ -65,7 +65,6 @@ private lemma event_mean {Ω : Type*} [mΩ : MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (G : MeasurableSpace Ω) (hG : G ≤ mΩ)
     (R : Set Ω) (hR : MeasurableSet[mΩ] R) (Y : Ω → ℝ) (hY : Measurable[mΩ] Y)
     (hYi : Integrable Y μ)
-    (hp_nonneg : ∀ᵐ ω ∂μ, 0 ≤ μ[R.indicator (1 : Ω → ℝ) | G] ω)
     (hMAR : ∀ B : Set ℝ, MeasurableSet B →
       μ[(R ∩ Y ⁻¹' B).indicator (1 : Ω → ℝ) | G] =ᵐ[μ]
         μ[R.indicator (1 : Ω → ℝ) | G] * μ[(Y ⁻¹' B).indicator (1 : Ω → ℝ) | G]) :
@@ -74,7 +73,8 @@ private lemma event_mean {Ω : Type*} [mΩ : MeasurableSpace Ω]
   let : MeasurableSpace Ω := mΩ
   let p := μ[R.indicator (1 : Ω → ℝ) | G]
   have hp : StronglyMeasurable[G] p := stronglyMeasurable_condExp
-  have hp0 : ∀ᵐ ω ∂μ, 0 ≤ p ω := hp_nonneg
+  have hp0 : ∀ᵐ ω ∂μ, 0 ≤ p ω :=
+    condExp_nonneg (.of_forall fun ω => Set.indicator_nonneg (by simp) ω)
   have hp1 : ∀ᵐ ω ∂μ, p ω ≤ 1 :=
     condExp_le_nonneg_const zero_le_one (.of_forall (by intro ω; by_cases h : ω ∈ R <;> simp [h]))
   have hpb : ∀ᵐ ω ∂μ, ‖p ω‖ ≤ 1 := by
@@ -312,8 +312,7 @@ private lemma ate_population {Ω : Type*} [mΩ : MeasurableSpace Ω]
         ∫ ω, (Y ω - Y₀ ω) ∂μ) := by
   let : MeasurableSpace Ω := mΩ
   have hY₀i : Integrable Y₀ μ := hY₀₂.integrable (by norm_num)
-  have hmean₀ := event_mean μ G hG Rᶜ hR.compl Y₀ hY₀ hY₀i
-    (condExp_nonneg (.of_forall (by intro ω; simp [Set.indicator_nonneg]))) hMAR₀
+  have hmean₀ := event_mean μ G hG Rᶜ hR.compl Y₀ hY₀ hY₀i hMAR₀
   have ht := population μ G hG R hR Y hYi hmean e m₁ he hm₁ hm₁₂ ε hε
     (heBounds.mono fun _ h => h.1)
   have hc := population μ G hG Rᶜ hR.compl Y₀ hY₀i hmean₀ (fun ω => 1 - e ω) m₀
@@ -520,8 +519,7 @@ public theorem doubleRobustness {Ω : Type*} [mΩ : MeasurableSpace Ω]
     := by
   let : MeasurableSpace Ω := mΩ
   have hYi : Integrable Y μ := hY₂.integrable (by norm_num)
-  have hmean := event_mean μ G hG R hR Y hY hYi
-    (hOverlap.mono fun _ h => (hδ.trans_le h).le) hMAR
+  have hmean := event_mean μ G hG R hR Y hY hYi hMAR
   have hpop := population μ G hG R hR Y hYi hmean
   refine ⟨hpop, ?_, ?_, ?_⟩
   · intro S Θ _ _ _ _ ν _ W _hW _hLaw π m hModels θhat θstar _hFit hFitLimit
