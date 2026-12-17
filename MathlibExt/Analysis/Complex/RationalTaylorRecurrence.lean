@@ -32,8 +32,9 @@ at zero. By the Leibniz rule the left side is $n!\sum_i u_i b_{n-i}$, and the ri
 times the $n$th coefficient of $A$, which is zero once $n > \deg A$. Reversing the summation index
 gives the recurrence. The coefficients are the Wiman Taylor coefficients of `MathlibExt`, the
 $n$th derivative at zero divided by $n!$. They depend only on the function near zero, so its
-values at the zeros of $B$, where the division is taken to be zero, play no role. A private
-helper computes the iterated derivatives of a polynomial at zero from its coefficients.
+values at the zeros of $B$, where the division is taken to be zero, play no role. Two private
+helpers compute the iterated derivatives of a polynomial function, and their values at zero from
+its coefficients.
 
 ## References
 
