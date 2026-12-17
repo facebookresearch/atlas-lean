@@ -30,6 +30,10 @@ together with those that have a cospectral mate.
 
 * [X. Li, Y. Shi and I. Gutman, *Graph Energy*, Springer, 2012 (§1.1, pp. 1–2)](https://doi.org/10.1007/978-1-4614-4220-2)
 * [H. Sachs, *Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964) 119–134 (§I, p. 120)](https://publi.math.unideb.hu/paper/2926/download/10_5486_PMD_1964_11_1-4_15.pdf#page=2)
+* [I. Gutman and B. Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22), Mathematical Institute SANU, Belgrade, 2011, 137–154 (§1, pp. 138–139; §3, p. 142)](https://turing.mi.sanu.ac.rs/projects/ZbR14-22.pdf#page=138)
+* [I. Gutman, *What chemists could not see without mathematics: dependence of total π-electron energy on molecular structure*, Xjenza 10 (2005) 3–7 (p. 4, Eq. (3))](http://staff.um.edu.mt/jgri1/xjenza/articles/10/10_003_gutman.pdf)
+* [B. Huo, X. Li and Y. Shi, *Complete solution to a conjecture on the maximal energy of unicyclic graphs*, arXiv:1011.4658v1, 2010 (§1, p. 2)](https://arxiv.org/abs/1011.4658v1)
+* [A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§1.8, p. 14; §5.7, Exercise 3, p. 89; §14.2.1, p. 197)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf)
 -/
 
 @[expose] public section
@@ -72,8 +76,9 @@ noncomputable def charpolyCoeff {V : Type*} [Fintype V] [DecidableEq V] (G : Sim
 adjacency eigenvalue. In the Hückel model, where the orbital energies are $\alpha + \lambda\beta$
 for the adjacency eigenvalues $\lambda$, it is the number of nonbonding orbitals.
 
-Source: derived here; the Hückel orbital energies follow
-[X. Li, Y. Shi and I. Gutman, *Graph Energy*, Springer, 2012 (§1.1, p. 1)](https://doi.org/10.1007/978-1-4614-4220-2). -/
+Source: [I. Gutman and B. Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22), Mathematical Institute SANU, Belgrade, 2011, 137–154 (§1, pp. 138–139)](https://turing.mi.sanu.ac.rs/projects/ZbR14-22.pdf#page=138),
+for the nullity as the algebraic multiplicity of the eigenvalue $0$ and for the Hückel orbital
+energies $\alpha + \beta\lambda_j$. -/
 noncomputable def nullity {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : ℕ :=
   (Finset.univ.filter fun v => adjEigenvalues G v = 0).card
@@ -83,7 +88,9 @@ matchings of $G$ (sets of pairwise disjoint edges). For a finite graph these num
 set containing $0$, so $\nu(G)$ is the largest of them; if they were unbounded the supremum would
 be read as $0$.
 
-Source: derived here. -/
+Source: [I. Gutman and B. Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22), Mathematical Institute SANU, Belgrade, 2011, 137–154 (§3, p. 142)](https://turing.mi.sanu.ac.rs/projects/ZbR14-22.pdf#page=142),
+for matchings and the size of a maximum matching; the supremum over all matchings, read as $0$ if
+unbounded, is a convention chosen here. -/
 noncomputable def matchingNumber {V : Type*} (G : SimpleGraph V) : ℕ :=
   sSup {k : ℕ | ∃ M : G.Subgraph, M.IsMatching ∧ M.edgeSet.ncard = k}
 
@@ -92,7 +99,11 @@ $\lambda_1, \dots, \lambda_n$ (with multiplicity), the complex-valued function
 $x \mapsto \sum_j \lambda_j / (\lambda_j - ix)$ of a real variable $x$. A term with
 $\lambda_j = 0$ is taken to be $0$, also at $x = 0$, where its denominator vanishes.
 
-Source: C. A. Coulson, [*On the calculation of the energy in unsaturated hydrocarbon molecules*, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 201–203](https://doi.org/10.1017/s0305004100017175) (not read; unverified). -/
+Source: C. A. Coulson (Proc. Cambridge Philos. Soc. 36, 1940), as cited in
+[I. Gutman, *What chemists could not see without mathematics: dependence of total π-electron energy on molecular structure*, Xjenza 10 (2005) 3–7 (p. 4, Eq. (3))](http://staff.um.edu.mt/jgri1/xjenza/articles/10/10_003_gutman.pdf)
+and [A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§5.7, Exercise 3, p. 89)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=99),
+where the integrand is $n - ix\,\varphi'(G, ix)/\varphi(G, ix)$ with $\varphi(G, x) = \det(xI - A)$;
+for $x \ne 0$ it equals $\sum_j \lambda_j / (\lambda_j - ix)$ (derived here). -/
 noncomputable def coulsonIntegrand {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (x : ℝ) : ℂ :=
   ∑ v, (adjEigenvalues G v : ℂ) / ((adjEigenvalues G v : ℂ) - Complex.I * (x : ℂ))
@@ -106,8 +117,10 @@ $$g(x) = \frac{1}{x^2} \ln \Big[ \Big( \sum_{j=0}^{n} (-1)^j a_{2j} x^{2j} \Big)
 
 for $x \ne 0$, with the value $g(0) = 2m$.
 
-Source: C. A. Coulson, [*On the calculation of the energy in unsaturated hydrocarbon molecules*, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 201–203](https://doi.org/10.1017/s0305004100017175) (not read; unverified),
-for the expression; the value at $0$ is chosen here. -/
+Source: [B. Huo, X. Li and Y. Shi, *Complete solution to a conjecture on the maximal energy of unicyclic graphs*, arXiv:1011.4658v1, 2010 (§1, p. 2)](https://arxiv.org/pdf/1011.4658v1#page=2),
+crediting I. Gutman and O. E. Polansky (*Mathematical Concepts in Organic Chemistry*, Springer,
+1986), for the expression, whose sums run there up to $\lfloor n/2 \rfloor$ (the further terms
+vanish here, since $a_k = 0$ for $k > n$); the value at $0$ is chosen here. -/
 noncomputable def coulsonRealIntegrand {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (x : ℝ) : ℝ :=
   if x = 0 then 2 * (G.edgeFinset.card : ℝ) else
@@ -138,7 +151,9 @@ def treeIsoClasses (n : ℕ) : Set (Set (SimpleGraph (Fin n))) :=
 the classes containing a tree $T$ for which some tree $T'$ on the vertex set
 $\{0, \dots, n - 1\}$, not isomorphic to $T$, has the same characteristic polynomial.
 
-Source: derived here. -/
+Source: [A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§1.8, p. 14; §14.2.1, Lemma 14.2.1 and Theorem 14.2.2, p. 197)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=24),
+for cospectral graphs (graphs with the same adjacency spectrum) and for cospectral trees, crediting
+A. J. Schwenk; the restriction to mates that are trees on the same vertex set is chosen here. -/
 def cospectralTreeIsoClasses (n : ℕ) : Set (Set (SimpleGraph (Fin n))) :=
   {C | C ∈ treeIsoClasses n ∧ ∃ T ∈ C, ∃ T' : SimpleGraph (Fin n),
     T'.IsTree ∧ IsEmpty (T' ≃g T) ∧ finAdjCharpoly T' = finAdjCharpoly T}

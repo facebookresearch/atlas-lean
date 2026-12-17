@@ -35,7 +35,10 @@ $\varepsilon_i < \varepsilon_j$ for all $i \in O$ and $j \notin O$. Filling the 
 of increasing energy, two electrons in each, then fills every energy level completely or leaves it
 empty; $O$ is empty for $q = 0$ and contains all orbitals for $q = 2N$.
 
-Source: derived here. -/
+Source: [I. Gutman and B. Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22), Mathematical Institute SANU, Belgrade, 2011, 137–154 (§1, p. 139)](https://turing.mi.sanu.ac.rs/projects/ZbR14-22.pdf#page=139),
+for the closed-shell configuration of the Aufbau principle: two electrons in each of the lowest
+levels, the highest occupied level lying strictly below the next one; the version for $q$ electrons
+in $N$ orbitals is stated here. -/
 def IsAufbauClosedShell {N : ℕ} (ε : Fin N → ℝ) (q : ℕ) : Prop :=
   Even q ∧ ∃ O : Finset (Fin N), 2 * O.card = q ∧ ∀ i ∈ O, ∀ j ∉ O, ε i < ε j
 
@@ -50,7 +53,12 @@ $\sigma_0, \dots, \sigma_{N-1} \in \{1, -1\}$, with signed adjacency matrix $A_\
 diagonal matrix $D$ with diagonal entries in $\{1, -1\}$ such that $D A_\sigma D$ equals $A_M$ if
 $\prod_k \sigma_k = -1$ and $A_H$ otherwise.
 
-Source: E. Heilbronner, [*Hückel molecular orbitals of Möbius-type conformations of annulenes*, Tetrahedron Lett. 5(29) (1964) 1923–1928](https://doi.org/10.1016/s0040-4039(01)89474-0) (not read; unverified). -/
+Source: E. Heilbronner (Tetrahedron Lett., 1964), as cited in
+[A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 533; p. 536, Eqs. (10)–(14) and the footnote to Eq. (10))](https://hrcak.srce.hr/file/261306#page=1),
+where the orbital energies of the Möbius and the Hückel ring are derived and a basis with a single
+resonance integral of sign $-1$ is noted to exist for every Möbius ring; the characteristic
+polynomials and the reduction of arbitrary bond signs by a diagonal matrix of signs are derived
+here. -/
 public theorem_wanted huckel_mobius_spectrum (N : ℕ) (α β : ℝ) :
     3 ≤ N →
       (α • (1 : Matrix (Fin N) (Fin N) ℝ) + β • signedRingAdj N (huckelRingSign N)).charpoly =
@@ -80,7 +88,11 @@ those of all the other orbitals. Then:
 * if $N \equiv 0 \pmod 4$, the same holds with the Hückel and the Möbius ring exchanged;
 * if $N$ is odd, neither ring is closed-shell for $N$ electrons.
 
-Source: E. Heilbronner, [*Hückel molecular orbitals of Möbius-type conformations of annulenes*, Tetrahedron Lett. 5(29) (1964) 1923–1928](https://doi.org/10.1016/s0040-4039(01)89474-0) (not read; unverified). -/
+Source: E. Heilbronner (Tetrahedron Lett., 1964), as cited in
+[P. B. Karadakov and D. L. Cooper, *Does the electronic structure of Möbius annulenes follow Heilbronner's ideas?*, ChemPhysChem 19(23) (2018) 3186–3190 (accepted manuscript, p. 1 and Fig. 2)](https://livrepository.liverpool.ac.uk/3027468/1/sc-moebius.pdf),
+for the orbital energies of the two rings and the reversal in Möbius rings of the rule that
+Hückel rings with $4m + 2$ atoms are aromatic and those with $4m$ atoms antiaromatic; the
+closed-shell counts are derived here from these energies. -/
 public theorem_wanted heilbronner_mobius_huckel_rule (N : ℕ) (α β : ℝ) :
     3 ≤ N → β < 0 →
       (∀ q : ℕ, q ≤ 2 * N →

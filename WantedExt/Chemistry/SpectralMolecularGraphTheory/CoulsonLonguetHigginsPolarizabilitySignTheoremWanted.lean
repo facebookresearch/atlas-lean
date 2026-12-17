@@ -66,7 +66,12 @@ $k_t(x) = 0$ otherwise. Then:
   otherwise is the orthogonal projection onto the eigenspace of $A$ for $\nu$ (zero when $\nu$ is
   not an eigenvalue).
 
-Source: C. A. Coulson and H. C. Longuet-Higgins, [*The electronic structure of conjugated systems I. General theory*, Proc. R. Soc. Lond. A 191(1024) (1947) 39–60](https://doi.org/10.1098/rspa.1947.0102) (not read; unverified). -/
+Source: C. A. Coulson and H. C. Longuet-Higgins (Proc. R. Soc. Lond. A 192, 1947, and A 193,
+1948), as cited in [V. Gineityte, *Perturbational non-canonical theory of molecular orbitals and its applications*, arXiv:1803.03156v1, 2018 (§3.2, Eq. (3.2.1), pp. 37–38)](https://arxiv.org/pdf/1803.03156v1#page=37),
+where the atom–atom polarizabilities of an alternant hydrocarbon are the derivatives of the
+charges with respect to the Coulomb parameters, and their signs follow the rule of alternating
+polarity; the integral formula, the case $\pi_{rs} = 0$ and the smoothness on a box are derived
+here. -/
 public theorem_wanted coulsonLonguetHiggins_polarizability {V : Type*} [Fintype V]
     [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (S : Set V) (α₀ β : ℝ) :
     G.IsBipartiteWith S Sᶜ → 2 ≤ Fintype.card V → (G.adjMatrix ℝ).det ≠ 0 → β < 0 →

@@ -53,7 +53,13 @@ A positive definite $T$ with $T^2 M = I$ is the inverse square root $M^{-1/2}$, 
 items say that $P = I + A (A^2)^{-1/2}$ and that the bond orders between the two parts are the
 entries of $(B B^{\top})^{-1/2} B$.
 
-Source: G. G. Hall, [*The bond orders of alternant hydrocarbon molecules*, Proc. R. Soc. Lond. A 229(1177) (1955) 251–259](https://doi.org/10.1098/rspa.1955.0085) (not read; unverified). -/
+Sources: G. G. Hall (Proc. R. Soc. Lond. A 229, 1955), as cited in
+[V. Gineityte, *Quasi-classical alternatives in quantum chemistry*, arXiv:1402.6268v1, 2014 (§12, Eqs. (12.1)–(12.2), pp. 54–55)](https://arxiv.org/pdf/1402.6268v1#page=54),
+where the charge–bond-order matrix of an alternant hydrocarbon has diagonal blocks $I$ and
+off-diagonal blocks $RB$ and $B^{\top} R$ with $R = (B B^{\top})^{-1/2}$;
+[E. H. Lieb, M. Loss and R. J. McCann, *Uniform density theorem for the Hubbard model*, arXiv:cond-mat/9304015v1, 1993 (pp. 4–5)](https://arxiv.org/pdf/cond-mat/9304015v1#page=4),
+for $P_{rr} = 1$, and $P_{rs} = 0$ for distinct $r$ and $s$ in the same part, also when $A$ is
+singular; the identity $P = I + \operatorname{sgn}(A)$ is derived here. -/
 public theorem_wanted hall_bondOrderMatrix {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (U : Matrix V V ℝ) (μ : V → ℝ) :
     G.IsBipartiteWith (S : Set V) (S : Set V)ᶜ →
