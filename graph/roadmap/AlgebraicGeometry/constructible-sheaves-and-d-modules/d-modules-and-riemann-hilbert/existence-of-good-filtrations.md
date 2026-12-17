@@ -16,12 +16,12 @@ Every coherent $\mathcal{D}_X$-module admits a good filtration on each affine op
 ## Depends on
 
 - [Sheaf of linear differential operators $\mathcal{D}_X$ and order filtration](sheaf-of-differential-operators-and-order-filtration.md)
-- [Good Filtration](../../not-yet-classified/geometric-dmodule-filtrations/good-filtration.md)
+- [Good Filtration](geometric-dmodule-filtrations/good-filtration.md)
 
 ## Proof depends on
 
 - [Sheaf of linear differential operators $\mathcal{D}_X$ and order filtration](sheaf-of-differential-operators-and-order-filtration.md)
-- [Good Filtration](../../not-yet-classified/geometric-dmodule-filtrations/good-filtration.md)
+- [Good Filtration](geometric-dmodule-filtrations/good-filtration.md)
 
 ## Sources
 

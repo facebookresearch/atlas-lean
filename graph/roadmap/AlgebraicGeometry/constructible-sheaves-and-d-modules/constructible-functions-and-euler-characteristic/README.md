@@ -1,4 +1,4 @@
-# Constructible Euler Characteristics
+# Constructible functions and Euler characteristics
 
 - [Finite Compact Betti](finite-compact-betti.md)
 - [Compact Euler](compact-euler.md)

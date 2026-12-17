@@ -18,14 +18,14 @@ $$
 
 - [Characteristic variety of a coherent $\mathcal{D}_X$-module](characteristic-variety-of-a-d-module.md)
 - [Gabber's involutivity theorem for characteristic varieties](gabber-involutivity-of-characteristic-varieties.md)
-- [Is Holonomic](../../not-yet-classified/holonomic-characteristic-support-models/is-holonomic.md)
+- [Is Holonomic](holonomic-characteristic-support-models/is-holonomic.md)
 - [Canonical symplectic structure and Hamilton vector fields on $T^*X$](../../../Analysis/operator-theory/fourier-integral-operators/canonical-symplectic-structure-on-cotangent-bundle.md)
 
 ## Proof depends on
 
 - [Gabber's involutivity theorem for characteristic varieties](gabber-involutivity-of-characteristic-varieties.md)
 - [Characteristic variety of a coherent $\mathcal{D}_X$-module](characteristic-variety-of-a-d-module.md)
-- [Is Holonomic](../../not-yet-classified/holonomic-characteristic-support-models/is-holonomic.md)
+- [Is Holonomic](holonomic-characteristic-support-models/is-holonomic.md)
 
 ## Sources
 

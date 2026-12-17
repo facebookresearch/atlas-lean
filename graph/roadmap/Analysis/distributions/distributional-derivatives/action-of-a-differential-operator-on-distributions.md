@@ -9,7 +9,7 @@ $$
 
 ## Depends on
 
-- [Complex Distribution](../../../AlgebraicGeometry/not-yet-classified/tempered-distribution-section-models/complex-distribution.md): take $E=\mathbb R^n$. Sequential continuity on tests means convergence to zero on tests supported in one compact $K\Subset U$ whose derivatives of every order converge uniformly to zero.
+- [Complex Distribution](../../../AlgebraicGeometry/constructible-sheaves-and-d-modules/tempered-distributions-and-tempered-holomorphic/tempered-distribution-section-models/complex-distribution.md): take $E=\mathbb R^n$. Sequential continuity on tests means convergence to zero on tests supported in one compact $K\Subset U$ whose derivatives of every order converge uniformly to zero.
 - [Formal transpose of a differential operator with smooth coefficients](formal-transpose-of-a-smooth-coefficient-differential-operator.md)
 - [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): the smoothness and compact-support conditions on the real and imaginary parts of a complex test function.
 
