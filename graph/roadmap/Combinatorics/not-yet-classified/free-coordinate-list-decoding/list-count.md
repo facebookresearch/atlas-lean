@@ -8,4 +8,4 @@ Over a finite alphabet of $q$ letters with
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151. The exercise asks for a qL list bound, not an exact count. Here splitting on agreement in the added coordinate gives B_{e+1}+(q−1)B_e.
+- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151.

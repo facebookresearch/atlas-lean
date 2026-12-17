@@ -7,4 +7,4 @@ differ in exactly one, so the minimum distance is one regardless of the original
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151, asks for a length-n+1 code with dimension parameter k+1 and distance one. Here the exact size and unit distance are proved for the free-coordinate construction on any nonempty code with at least two letters.
+- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151.
