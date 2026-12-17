@@ -1,6 +1,8 @@
 # Little groups for semidirect products with an abelian normal subgroup
 
 The groups are finite and the representations are complex. In $A\rtimes H$, the abelian normal subgroup is $A$ and the acting group is $H$. Choose a character of $A$ from each $H$-orbit and pair it with an irreducible complex representation of its stabilizer in $H$, taken up to isomorphism.
+- [Conjugation transports normal-subgroup weight spaces](normal-subgroup-weight-transport.md)
+- [Restriction to the stabilizer complement preserves invariant subspaces under scalar action](scalar-action-invariant-subspaces.md)
 
 ## Construction
 

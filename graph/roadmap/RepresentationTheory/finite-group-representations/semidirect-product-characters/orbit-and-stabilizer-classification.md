@@ -21,9 +21,11 @@ $$
 - [Extending an abelian character over its stabilizer](extension-over-the-character-stabilizer.md)
 - [Coinduced (induced) representation](../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-representation.md)
 
-## Expansion
+## Proof depends on
 
-Attach the finite-group Clifford correspondence used for the little-group classification (Ceccherini-Silberstein–Scarabotti–Tolli, §4, introduction to (4.2), p. 9).
+- [Clifford correspondence over a fixed simple normal-subgroup module](../../representations-of-groups/restriction-induction-and-coinduction-of-represe/clifford-theory/clifford-correspondence.md)
+- [Conjugation transports normal-subgroup weight spaces](normal-subgroup-weight-transport.md)
+- [Restriction to the stabilizer complement preserves invariant subspaces under scalar action](scalar-action-invariant-subspaces.md)
 
 ## Sources
 
