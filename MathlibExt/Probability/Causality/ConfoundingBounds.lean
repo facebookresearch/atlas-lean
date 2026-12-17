@@ -167,9 +167,6 @@ noncomputable def confoundingRR {n : ℕ} (m : FiniteRiskModel n) : ℝ :=
 noncomputable def armConfoundingRR {n : ℕ} (m : FiniteRiskModel n) (e : Bool) : ℝ :=
   m.observedRR / m.armStandardizedRR e
 
-theorem observedRR_pos {n : ℕ} (m : FiniteRiskModel n) : 0 < m.observedRR :=
-  div_pos (m.observedRisk_pos true) (m.observedRisk_pos false)
-
 theorem standardizedRR_pos {n : ℕ} (m : FiniteRiskModel n) :
     0 < m.standardizedRR :=
   div_pos (m.standardizedRisk_pos true) (m.standardizedRisk_pos false)
@@ -246,7 +243,8 @@ theorem standardizedRR_eq_weighted {n : ℕ} (m : FiniteRiskModel n) :
 theorem inv_confoundingRR_eq_weighted {n : ℕ} (m : FiniteRiskModel n) :
     1 / m.confoundingRR = m.standardizationWeight / m.armConfoundingRR true +
       (1 - m.standardizationWeight) / m.armConfoundingRR false := by
-  have ho := (observedRR_pos m).ne'
+  have ho : m.observedRR ≠ 0 :=
+    (div_pos (m.observedRisk_pos true) (m.observedRisk_pos false)).ne'
   have hs := (standardizedRR_pos m).ne'
   have ht := (armStandardizedRR_pos m true).ne'
   have hf := (armStandardizedRR_pos m false).ne'

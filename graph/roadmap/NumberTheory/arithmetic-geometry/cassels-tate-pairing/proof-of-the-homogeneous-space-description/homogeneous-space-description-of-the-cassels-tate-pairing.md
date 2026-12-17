@@ -54,7 +54,7 @@ definitions, and of the Albanese–Picard and homogeneous space definitions; see
 - [The Cassels–Tate pairing of an abelian variety](../construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md)
 - [Dual abelian variety](../../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for $A^\vee(K_s) = \operatorname{Pic}^0(A_{K_s})$ (its item 1)
 - [Vanishing of the third cohomology of the multiplicative group of a number field](../../../algebraic-number-theory/galois-representations/galois-cohomology-of-number-fields/vanishing-of-h3-of-the-multiplicative-group.md), for the lift $f'$
-- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
+- [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory-cohomology.md), for the local invariant maps (its item 2)
 - [The long exact cohomology sequence](../../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/discrete-coefficients/long-exact-cohomology-sequence.md), for the long exact sequences
 - [The Albanese–Picard definition of the Cassels–Tate pairing](albanese-picard-definition-of-the-cassels-tate-pairing.md), for the pairing $\langle\,,\rangle_A$ in the displayed equality
 - [The Albanese–Albanese definition of the Cassels–Tate pairing](albanese-albanese-definition-of-the-cassels-tate-pairing.md), for the pairing $\langle\,,\rangle_{\mathcal{P}}$ in the displayed equality
