@@ -70,10 +70,20 @@ Then:
 5. $p$ attains its minimum over $[r_c, R]$ at $r = R$.
 
 Source: A. Krogh, *The number and distribution of capillaries in muscles with calculations of the
-oxygen pressure head necessary for supplying the tissue*, J. Physiol. 52 (1919), 409–415 (not read;
-unverified); A. S. Popel, *Theory of oxygen transport to tissue*, Crit. Rev. Biomed. Eng. 17
-(1989), 257–321 (not read; unverified). The sources do not prove the uniqueness clause with
-one-sided endpoint derivatives as stated. -/
+oxygen pressure head necessary for supplying the tissue*, J. Physiol. 52 (1919), 409–415, p. 411,
+first displayed formula (worked out for Krogh by K. Erlang), which in the present notation reads
+$p_c - p(r) = \frac{M}{K}\bigl(\frac12 R^2 \log\frac{r}{r_c} - \frac{r^2 - r_c^2}{4}\bigr)$, and
+the paragraph after the second displayed formula, where the outer radius gives the maximum tension
+difference (clause 5). Krogh's capillary tension $T_0$, capillary radius $r$, distance $x$ from the
+capillary axis, oxygen absorption $p$ and diffusion rate $d$ (the last two defined on p. 412) are
+$p_c$, $r_c$, $r$, $M$ and $K$ here. A. S. Popel, *Theory of oxygen transport to tissue*, Crit.
+Rev. Biomed. Eng. 17 (1989), 257–321, Section V.A.1: Eq. (69) under his assumptions 4 to 6 (a
+steady state, constant consumption, negligible axial diffusion) for the radial equation of
+clause 1, Eqs. (70) and (71) for the boundary conditions of clause 2, and the paragraph after
+Eq. (72) for the minimum tissue pressure at $r = R$. In the PubMed Central copy, Eq. (72) has a
+minus sign on the term in $r^2 - r_c^2$ and so does not satisfy Eq. (70); the profile above follows
+Krogh. The sources do not prove the uniqueness clause with one-sided endpoint derivatives or the
+strict decrease of clause 4 as stated. -/
 theorem_wanted krogh_erlang_tissue_cylinder_profile
     (pc M K rc R : ℝ) (hrc : 0 < rc) (hrcR : rc < R) (hK : 0 < K) (hM : 0 < M) :
     let p : ℝ → ℝ := fun r =>
@@ -102,10 +112,14 @@ Then:
    only if $R < R_{\max}$, and zero if and only if $R = R_{\max}$.
 
 Source: A. Krogh, *The number and distribution of capillaries in muscles with calculations of the
-oxygen pressure head necessary for supplying the tissue*, J. Physiol. 52 (1919), 409–415 (not read;
-unverified); A. S. Popel, *Theory of oxygen transport to tissue*, Crit. Rev. Biomed. Eng. 17
-(1989), 257–321 (not read; unverified). The sources do not prove the strict monotonicity of $\Phi$
-on $[r_c, \infty)$ or the existence and uniqueness of $R_{\max}$ in this exact form. -/
+oxygen pressure head necessary for supplying the tissue*, J. Physiol. 52 (1919), 409–415, p. 411:
+the first displayed formula at $x = R$, the pressure head $T_0 - T_R$, which is
+$\frac{M}{4K}\Phi(R)$ with $p_c$, $r_c$, $M$ and $K$ for Krogh's $T_0$, $r$, $p$ and $d$ (the
+second displayed formula is the same with common logarithms, the factor $\frac12\log 10$ rounded
+to 1.15), and the paragraph after it: if this difference exceeds the oxygen tension of the venous
+blood, part of the muscle must lack oxygen, and if it is smaller, the oxygen tension is positive
+everywhere in the muscle. Krogh does not define $R_{\max}$, and the source does not prove clauses
+1 and 2 or the equivalences of clause 3 in terms of $R_{\max}$. -/
 theorem_wanted krogh_erlang_critical_radius
     (pc M K rc : ℝ) (hpc : 0 < pc) (hM : 0 < M) (hK : 0 < K) (hrc : 0 < rc) :
     let Φ : ℝ → ℝ := fun R => 2 * R ^ 2 * Real.log (R / rc) - (R ^ 2 - rc ^ 2)
