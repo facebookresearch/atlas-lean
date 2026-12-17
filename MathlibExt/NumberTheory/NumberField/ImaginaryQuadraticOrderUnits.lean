@@ -118,7 +118,7 @@ private theorem exists_isPrimitiveRoot_natCard {G : Type*} [Group G] [Finite G] 
 
 /-- A finite group embedded in a field of characteristic zero, containing `-1`, has even
 order. -/
-private theorem two_dvd_natCard {G : Type*} [Group G] [Finite G] (f : G →* K)
+private theorem two_dvd_natCard {G : Type*} [Group G] (f : G →* K)
     (hf : Function.Injective f) {g : G} (hg : f g = -1) : 2 ∣ Nat.card G := by
   have h : orderOf g = 2 := by
     rw [← orderOf_injective f hf g, hg, orderOf_neg_one, ringChar.eq_zero]

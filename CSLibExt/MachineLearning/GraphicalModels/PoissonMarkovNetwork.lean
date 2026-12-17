@@ -431,9 +431,6 @@ private noncomputable def eta (θ : V → ℝ) (Θ : Matrix V V ℝ) (s : V) (x 
 private lemma weight_eq (θ : V → ℝ) (Θ : Matrix V V ℝ) (x : V → ℕ) :
     weight θ Θ x = Real.exp (energy θ Θ x) := rfl
 
-theorem weight_pos (θ : V → ℝ) (Θ : Matrix V V ℝ) (x : V → ℕ) : 0 < weight θ Θ x :=
-  Real.exp_pos _
-
 private lemma sum_update_mul (c : V → ℝ) (x : V → ℕ) (s : V) (k : ℕ) :
     ∑ v, c v * (update x s k v : ℝ) = ∑ v, c v * (update x s 0 v : ℝ) + c s * k := by
   rw [← Finset.add_sum_erase _ _ (mem_univ s), ← Finset.add_sum_erase _ _ (mem_univ s)]
@@ -571,7 +568,7 @@ private lemma summable_weight_of_nonpos (θ : V → ℝ) (Θ : Matrix V V ℝ)
   have hg : Summable fun x : V → ℕ => ∏ s, Real.exp (θ s) ^ x s / ((x s)! : ℝ) :=
     (MetaMathlibExt.hasSum_prod_pi (f := fun s n => Real.exp (θ s) ^ n / (n ! : ℝ))
       (fun s n => by positivity) (fun s => (Real.summable_pow_div_factorial _).hasSum)).summable
-  refine Summable.of_nonneg_of_le (fun x => (weight_pos θ Θ x).le) (fun x => ?_) hg
+  refine Summable.of_nonneg_of_le (fun _ => (Real.exp_pos _).le) (fun x => ?_) hg
   have hQ : ∑ s, ∑ t with s < t, Θ s t * (x s : ℝ) * x t ≤ 0 := by
     refine Finset.sum_nonpos fun s _ => Finset.sum_nonpos fun t ht => ?_
     simp only [mem_filter, mem_univ, true_and] at ht
@@ -668,12 +665,12 @@ theorem summable_weight_iff_of_isSymm (θ : V → ℝ) {Θ : Matrix V V ℝ} (h�
 
 theorem tsum_ofReal_weight_ne_zero (θ : V → ℝ) (Θ : Matrix V V ℝ) :
     ∑' x, ENNReal.ofReal (weight θ Θ x) ≠ 0 :=
-  ne_of_gt (lt_of_lt_of_le (ENNReal.ofReal_pos.2 (weight_pos θ Θ 0))
+  ne_of_gt (lt_of_lt_of_le (ENNReal.ofReal_pos.2 (Real.exp_pos _))
     (le_tsum (fun x => ENNReal.ofReal (weight θ Θ x)) 0))
 
 theorem tsum_ofReal_weight_eq (θ : V → ℝ) (Θ : Matrix V V ℝ) (h : Summable (weight θ Θ)) :
     ∑' x, ENNReal.ofReal (weight θ Θ x) = ENNReal.ofReal (∑' x, weight θ Θ x) :=
-  (ENNReal.ofReal_tsum_of_nonneg (fun x => (weight_pos θ Θ x).le) h).symm
+  (ENNReal.ofReal_tsum_of_nonneg (fun _ => (Real.exp_pos _).le) h).symm
 
 /-- **Joint law of the Poisson Markov network.** When the weight `w` of the Poisson Markov
 network is summable over `ℕ^V`, the probability mass function `x ↦ w(x) / ∑_y w(y)` on the
@@ -688,7 +685,7 @@ noncomputable def joint (θ : V → ℝ) (Θ : Matrix V V ℝ) (h : Summable (we
 
 theorem tsum_weight_pos (θ : V → ℝ) (Θ : Matrix V V ℝ) (h : Summable (weight θ Θ)) :
     0 < ∑' x, weight θ Θ x :=
-  h.tsum_pos (fun x => (weight_pos θ Θ x).le) 0 (weight_pos θ Θ 0)
+  h.tsum_pos (fun _ => (Real.exp_pos _).le) 0 (Real.exp_pos _)
 
 theorem joint_apply (θ : V → ℝ) (Θ : Matrix V V ℝ) (h : Summable (weight θ Θ)) (x : V → ℕ) :
     joint θ Θ h x = ENNReal.ofReal (weight θ Θ x / ∑' y, weight θ Θ y) := by
@@ -724,7 +721,7 @@ theorem cond_map_eval_joint (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsS
   have hP : ∀ j, joint θ Θ h (update x s j) = ENNReal.ofReal (w0 * (m : ℝ) ^ j / (j ! : ℝ) / Z) :=
     fun j => by rw [joint_apply, weight_update θ hΘ x s j]
   simp only [hP]
-  have hw0 : 0 < w0 := weight_pos θ Θ _
+  have hw0 : 0 < w0 := Real.exp_pos _
   have hZ : 0 < Z := tsum_weight_pos θ Θ h
   have hsum : HasSum (fun j : ℕ => w0 * (m : ℝ) ^ j / (j ! : ℝ) / Z) (w0 * Real.exp m / Z) := by
     have := (hasSum_one_poissonMeasure m).mul_left (w0 * Real.exp m / Z)
@@ -776,8 +773,9 @@ private lemma joint_mul_joint (θ : V → ℝ) (Θ : Matrix V V ℝ) (h : Summab
     (y z : V → ℕ) :
     joint θ Θ h y * joint θ Θ h z =
       ENNReal.ofReal (Real.exp (energy θ Θ y + energy θ Θ z) / (∑' x, weight θ Θ x) ^ 2) := by
-  rw [joint_apply, joint_apply, ← ENNReal.ofReal_mul (div_nonneg (weight_pos θ Θ y).le
-    (tsum_weight_pos θ Θ h).le), weight_eq, weight_eq, Real.exp_add]
+  rw [joint_apply, joint_apply, ← ENNReal.ofReal_mul
+    (div_nonneg (show 0 ≤ weight θ Θ y from (Real.exp_pos _).le) (tsum_weight_pos θ Θ h).le),
+    weight_eq, weight_eq, Real.exp_add]
   congr 1
   ring
 
@@ -917,7 +915,7 @@ theorem eq_joint_of_cond (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm
     rw [hmass s x hE k, hmass s x hE 0, weight_update θ hΘ x s k]
     set m : ℝ := (condMean θ Θ s x : ℝ)
     set w0 := weight θ Θ (update x s 0)
-    have hw0 : 0 ≤ w0 := (weight_pos θ Θ _).le
+    have hw0 : 0 ≤ w0 := (Real.exp_pos _).le
     rw [mul_assoc, mul_assoc, ← ENNReal.ofReal_mul (by positivity),
       ← ENNReal.ofReal_mul (by positivity)]
     congr 2
@@ -941,7 +939,7 @@ theorem eq_joint_of_cond (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm
         have h2 := hstep x a (x a)
         rw [update_eq_self] at h2
         have hw : ENNReal.ofReal (weight θ Θ (update x a 0)) ≠ 0 :=
-          ne_of_gt (ENNReal.ofReal_pos.2 (weight_pos θ Θ _))
+          ne_of_gt (ENNReal.ofReal_pos.2 (Real.exp_pos _))
         rw [← ENNReal.mul_left_inj hw ENNReal.ofReal_ne_top]
         calc P x * ENNReal.ofReal (weight θ Θ 0) * ENNReal.ofReal (weight θ Θ (update x a 0))
             = (P x * ENNReal.ofReal (weight θ Θ (update x a 0))) *
@@ -954,7 +952,7 @@ theorem eq_joint_of_cond (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm
   -- sum the identity
   have hc0 : P 0 ≠ 0 := hpos 0
   have hc : P 0 ≠ ⊤ := PMF.apply_ne_top P 0
-  have hd0 : ENNReal.ofReal (weight θ Θ 0) ≠ 0 := ne_of_gt (ENNReal.ofReal_pos.2 (weight_pos θ Θ 0))
+  have hd0 : ENNReal.ofReal (weight θ Θ 0) ≠ 0 := ne_of_gt (ENNReal.ofReal_pos.2 (Real.exp_pos _))
   have htot : ENNReal.ofReal (weight θ Θ 0) =
       P 0 * ∑' x, ENNReal.ofReal (weight θ Θ x) := by
     rw [← ENNReal.tsum_mul_left, ← tsum_congr hconst, ENNReal.tsum_mul_right, P.tsum_coe,
@@ -965,7 +963,7 @@ theorem eq_joint_of_cond (θ : V → ℝ) {Θ : Matrix V V ℝ} (hΘ : Θ.IsSymm
     exact ENNReal.ofReal_ne_top htot
   have hsum : Summable (weight θ Θ) := by
     refine (ENNReal.summable_toReal hfin).congr fun x => ?_
-    exact ENNReal.toReal_ofReal (weight_pos θ Θ x).le
+    exact ENNReal.toReal_ofReal (Real.exp_pos _).le
   refine ⟨hsum, PMF.ext fun x => ?_⟩
   rw [joint, PMF.normalize_apply]
   have hT0 : ∑' x, ENNReal.ofReal (weight θ Θ x) ≠ 0 := tsum_ofReal_weight_ne_zero θ Θ

@@ -65,7 +65,7 @@ namespace MathlibExt.Analysis.Convex.KakutaniFixedPoint
 open Finset Metric
 
 private theorem exists_approx_fixedPoint {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] {K : Set E} (hKc : IsCompact K) (hKcv : Convex ℝ K)
+    {K : Set E} (hKc : IsCompact K) (hKcv : Convex ℝ K)
     (hKne : K.Nonempty)
     (hB : ∀ g : E → E, ContinuousOn g K → Set.MapsTo g K K → ∃ x ∈ K, g x = x)
     {Φ : E → Set E} (hΦne : ∀ x ∈ K, (Φ x).Nonempty)
