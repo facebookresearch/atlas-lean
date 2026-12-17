@@ -16,6 +16,7 @@ public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDouble
 public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDoublePerfectForm
 public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsTypeADoublePerfectForms
 public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDoublePerfectNcard
+public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsHalvedPerfectIsDoublePerfectNotTypeA
 
 namespace MetaMathlibExt
 
@@ -61,32 +62,6 @@ public theorem_wanted isDoublePerfectOfOrder_add_largest :
       l.sup ≠ r + 1 → IsDoublePerfectOfOrder r (n + l.sup) (l + {l.sup})) ∧
     IsTypeADoublePerfect 5 20 {1, 1, 3, 3, 3, 3, 6} ∧
     ¬ IsDoublePerfectOfOrder 5 26 {1, 1, 3, 3, 3, 3, 6, 6}
-
-/-- **Halved perfect partitions are double-perfect but not of Type A.** For integers
-$a_1, \dots, a_k \ge 2$ write $P(a_1, \dots, a_k)$ for the perfect partition
-$(1^{a_1-1}, a_1^{a_2-1}, (a_1a_2)^{a_3-1}, \dots, (a_1 \cdots a_{k-1})^{a_k-1})$. Let $N$ and
-$r \ge 1$ be natural numbers, let $a_1, \dots, a_k \ge 2$ and $1 < j < k$ with
-$a_1 \cdots a_j = 2(r+1)$, $a_1 \cdots a_k = 2(N - r)$, $a_j > 2$ and $a_{j+1} > 2$. Let
-$\lambda$ consist of the parts of $P(a_1, \dots, a_j)$ together with $r + 1$ times each part of
-$P(a_{j+1}, \dots, a_k)$, that is,
-$\lambda = (1^{a_1-1}, a_1^{a_2-1}, \dots, (a_1 \cdots a_{j-1})^{a_j-1},
-(a_1 \cdots a_j/2)^{a_{j+1}-1}, \dots, (a_1 \cdots a_{k-1}/2)^{a_k-1})$. Then $\lambda$ is a
-double-perfect partition of $N$ of order $r$ and is not a Type-A double-perfect partition of $N$
-of order $r$.
-
-Source: Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
-Article A109, Theorem 5 with conditions (23)-(25) and display (26)
-(`integers-2025-A109-thm-5`). -/
-public theorem_wanted halvedPerfect_isDoublePerfect_not_typeA (r N : ℕ) (hr : 1 ≤ r)
-    (b c : List ℕ) (hb : ∀ a ∈ b, 2 ≤ a) (hc : ∀ a ∈ c, 2 ≤ a) (hblen : 2 ≤ b.length)
-    (hc0 : c ≠ []) (hbprod : b.prod = 2 * (r + 1)) (hprod : (b ++ c).prod = 2 * (N - r))
-    (hbj : ∀ x ∈ b.getLast?, 2 < x) (hcj : ∀ x ∈ c.head?, 2 < x) :
-    IsDoublePerfectOfOrder r N
-        (perfectPartitionOfFactorization b +
-          (perfectPartitionOfFactorization c).map ((r + 1) * ·)) ∧
-      ¬ IsTypeADoublePerfect r N
-        (perfectPartitionOfFactorization b +
-          (perfectPartitionOfFactorization c).map ((r + 1) * ·))
 
 /-- **Number of Type-B double-perfect partitions.** Let $f(n)$ be the number of ordered
 factorizations of $n$ into factors greater than $1$. Let $r \ge 1$ and $N \ge 3r + 4$, that is,
