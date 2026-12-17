@@ -143,9 +143,7 @@ Define the physical occupation-parity sign $\zeta_q=(-1)^q\delta_q$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def thermalParitySign (J h : ℝ) (odd : Bool) : ℂ :=
   (if odd then (-1 : ℂ) else 1) * vacuumSign (N := N) J h odd
 
@@ -223,9 +221,7 @@ $\operatorname{tr}Q_q(\sigma)=\tfrac12(1+\zeta_q(-1)^{|\sigma|})$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma physicalStateProjector_trace_parity_weight (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     Matrix.trace (physicalStateProjector J h odd config) =
@@ -311,9 +307,7 @@ in $\mathbb C$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma physicalStateProjector_rank_parity_weight (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     (Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin') : ℂ) =
@@ -425,9 +419,7 @@ Define the product $C_q=\prod_k\cosh(\beta\varepsilon_{q,k}/2)$ as a complex sca
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def coshProduct (β J h : ℝ) (odd : Bool) : ℂ :=
   ∏ k : ZMod N, (Real.cosh (β * bandEnergy J h odd k / 2) : ℂ)
 
@@ -505,9 +497,7 @@ energy makes it zero.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def sinhProduct (β J h : ℝ) (odd : Bool) : ℂ :=
   ∏ k : ZMod N, (Real.sinh (β * bandEnergy J h odd k / 2) : ℂ)
 
@@ -585,9 +575,7 @@ e_q(\sigma)=\sum_k(1-2\sigma_k)\beta\varepsilon_{q,k}/2$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma boltzmannExponent_sum (β J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     -β * occupationEnergy J h odd config =
       ∑ k : ZMod N, if config k then -β * bandEnergy J h odd k / 2
@@ -677,9 +665,7 @@ in $\mathbb C$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma boltzmannWeight_product (β J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     (Real.exp (-β * occupationEnergy J h odd config) : ℂ) =
       ∏ k : ZMod N, if config k then (Real.exp (-β * bandEnergy J h odd k / 2) : ℂ)
@@ -764,9 +750,7 @@ e_q(\sigma)}=2^NC_q$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma boltzmannSum_cosh (β J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool, (Real.exp (-β * occupationEnergy J h odd config) : ℂ)) =
       (2 : ℂ) ^ N * coshProduct (N := N) β J h odd := by
@@ -859,9 +843,7 @@ e_q(\sigma)}=2^NS_q$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), (283), p. 66; (287), (289)–(291), p. 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma signedBoltzmannSum_sinh (β J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool, (-1 : ℂ) ^ occupationCount config *
       (Real.exp (-β * occupationEnergy J h odd config) : ℂ)) =
@@ -958,9 +940,7 @@ natural dimensions embedded in $\mathbb C$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 ((283), (287), (289)–(291), pp. 66–67)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma physicalPartitionSum_cosh_sinh (β J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool, (Real.exp (-β * occupationEnergy J h odd config) : ℂ) *
       (Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin') : ℂ)) =
@@ -1062,15 +1042,13 @@ $C_q=\prod_k\cosh(\beta\varepsilon_{q,k}/2)$ and
 $S_q=\prod_k\sinh(\beta\varepsilon_{q,k}/2)$, regarded as complex scalars.
 
 For $N=n+1\ge2$ and real $\beta,J,h$, the original-spin partition function is
-$$\operatorname{tr}e^{-\beta H}=2^{N-1}\sum_{q=0}^1(C_q+\zeta_qS_q).$$ Both bonds of the
-two-site ring, odd lengths, signed parameters and zero energies are included.
+$$\operatorname{tr}e^{-\beta H}=2^{N-1}\sum_{q=0}^1(C_q+\zeta_qS_q).$$
+Both bonds of the two-site ring, odd lengths, signed parameters and zero energies are included.
 
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 ((283), (287), (289)–(291), pp. 66–67)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem spinPartitionFunction_cosh_sinh (n : ℕ) (hn : 1 ≤ n) (β J h : ℝ) :
     spinPartitionFunction n β J h = (2 : ℂ) ^ n *
       ((coshProduct (N := n + 1) β J h false +

@@ -117,9 +117,7 @@ Define the canonical occupation projection $n_k$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def number (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   (bogoliubovAnnihilation J h odd k).conjTranspose * bogoliubovAnnihilation J h odd k
 
@@ -175,9 +173,7 @@ Define the vacancy projection $v^{\rm vac}_k=I-n_k$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def vacancy (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   1 - number J h odd k
 
@@ -233,9 +229,7 @@ Define the canonical flip $F_k=\gamma_k+\gamma_k^\dagger$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def modeFlip (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   bogoliubovAnnihilation J h odd k + (bogoliubovAnnihilation J h odd k).conjTranspose
 
@@ -297,9 +291,7 @@ For every cyclic $k$, $n_k^2=n_k$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem number_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) :
     number J h odd k * number J h odd k = number J h odd k := by
   let c := bogoliubovAnnihilation J h odd k
@@ -368,9 +360,7 @@ For every cyclic $k$, $n_k^\dagger=n_k$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem number_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
     (number J h odd k).conjTranspose = number J h odd k := by
   simp only [number, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
@@ -432,9 +422,7 @@ For every cyclic $k$, $F_k^2=I$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem modeFlip_involution (J h : ℝ) (odd : Bool) (k : ZMod N) :
     modeFlip J h odd k * modeFlip J h odd k = 1 := by
   let c := bogoliubovAnnihilation J h odd k
@@ -528,9 +516,7 @@ For all cyclic $k,l$, $n_kn_l=n_ln_k$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
     Commute (number J h odd k) (number J h odd l) := by
   by_cases hkl : k = l
@@ -597,9 +583,7 @@ For every cyclic $k$, $F_kn_k=(I-n_k)F_k$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem modeFlip_number (J h : ℝ) (odd : Bool) (k : ZMod N) :
     modeFlip J h odd k * number J h odd k =
       vacancy J h odd k * modeFlip J h odd k := by
@@ -683,9 +667,7 @@ $\operatorname{tr}(F_kAF_k)=\operatorname{tr}A$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma trace_modeFlip_conjugation (J h : ℝ) (odd : Bool) (k : ZMod N) (X : Operator N) :
     Matrix.trace (modeFlip J h odd k * X * modeFlip J h odd k) = Matrix.trace X := by
   rw [Matrix.trace_mul_cycle, modeFlip_involution, one_mul]
@@ -745,9 +727,7 @@ For a cyclic label $k$ and bit $b\in\{0,1\}$, define the selected projection $S_
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) : Operator N :=
   if b then number J h odd k else vacancy J h odd k
 
@@ -819,9 +799,7 @@ For all cyclic $k,l$ and bits $b,c$, $S_k(b)S_l(c)=S_l(c)S_k(b)$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) (b d : Bool) :
     Commute (selected J h odd k b) (selected J h odd l d) := by
   have hc := (number_commute J h odd k l).eq
@@ -889,9 +867,7 @@ For every cyclic $k$ and bit $b$, $F_kS_k(b)=S_k(1-b)F_k$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma modeFlip_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     modeFlip J h odd k * selected J h odd k b =
       selected J h odd k (!b) * modeFlip J h odd k := by
@@ -970,9 +946,7 @@ $E_{q,s}(\sigma)$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) : Operator N :=
   s.noncommProd (fun k => selected J h odd k (config k))
@@ -1034,9 +1008,7 @@ If $k\notin s$, then $E_{q,s\cup\{k\}}(\sigma)=S_k(\sigma_k)E_{q,s}(\sigma)$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma occupationProjector_insert (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (k : ZMod N) (hk : k ∉ s) (config : ZMod N → Bool) :
     occupationProjector J h odd (insert k s) config =
@@ -1144,9 +1116,7 @@ $\operatorname{tr}E_{q,s}(\sigma)=\operatorname{tr}(I)/2^{|s|}$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem occupationProjector_trace (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) :
     Matrix.trace (occupationProjector J h odd s config) =
@@ -1211,9 +1181,7 @@ For every configuration $\sigma$, $\operatorname{tr}E_q(\sigma)=1$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem occupationProjector_full_trace (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     Matrix.trace (occupationProjector J h odd Finset.univ config) = 1 := by
   rw [occupationProjector_trace, Matrix.trace_one]
@@ -1282,9 +1250,7 @@ For every subset $s$ and configuration $\sigma$, $E_{q,s}(\sigma)^2=E_{q,s}(\sig
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem occupationProjector_idempotent (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) :
     occupationProjector J h odd s config * occupationProjector J h odd s config =
@@ -1356,9 +1322,7 @@ For every subset $s$ and configuration $\sigma$, $E_{q,s}(\sigma)^\dagger=E_{q,s
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem occupationProjector_hermitian (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) :
     (occupationProjector J h odd s config).conjTranspose =
@@ -1422,9 +1386,7 @@ For every configuration $\sigma$, $E_q(\sigma)\ne0$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem occupationProjector_full_ne_zero (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     occupationProjector J h odd Finset.univ config ≠ 0 := by
   intro hz
@@ -1502,9 +1464,7 @@ For every cyclic $k$ and configuration $\sigma$, $n_kE_q(\sigma)=\sigma_kE_q(\si
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §3, (62)–(64), p. 15][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem number_occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (k : ZMod N) (hk : k ∈ s) (config : ZMod N → Bool) :
     number J h odd k * occupationProjector J h odd s config =
@@ -1573,9 +1533,7 @@ For distinct configurations $\sigma,\tau$, $E_q(\sigma)E_q(\tau)=0$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem occupationProjector_orthogonal (J h : ℝ) (odd : Bool)
     (config other : ZMod N → Bool) (hne : config ≠ other) :
     occupationProjector J h odd Finset.univ config *
@@ -1654,9 +1612,7 @@ For every configuration $\sigma$, $\dim_{\mathbb C}\operatorname{ran}E_q(\sigma)
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem occupationProjector_full_rank (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     Module.finrank ℂ (LinearMap.range
       (occupationProjector J h odd Finset.univ config).toLin') = 1 := by
@@ -1730,9 +1686,7 @@ Summing over all configurations gives $\sum_{\sigma\in\{0,1\}^N}E_q(\sigma)=I$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem occupationProjector_sum (J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool, occupationProjector J h odd Finset.univ config) = 1 := by
   let S : Operator N := ∑ config : ZMod N → Bool, occupationProjector J h odd Finset.univ config
@@ -1814,9 +1768,7 @@ For every configuration $\sigma$, define its canonical energy $e_q(\sigma)$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def occupationEnergy (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) : ℝ :=
   (∑ k : ZMod N, if config k then bandEnergy J h odd k else 0) -
     (1 / 2 : ℝ) * ∑ k : ZMod N, bandEnergy J h odd k
@@ -1873,9 +1825,7 @@ For every configuration $\sigma$, $G_qE_q(\sigma)=e_q(\sigma)E_q(\sigma)$.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem bogoliubovHamiltonian_occupationProjector (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     bogoliubovHamiltonian J h odd * occupationProjector J h odd Finset.univ config =
@@ -1954,9 +1904,7 @@ energies.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§3, (62)–(64), p. 15)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem bogoliubovHamiltonian_spectral_resolution (J h : ℝ) (odd : Bool) :
     bogoliubovHamiltonian J h odd =
       ∑ config : ZMod N → Bool, (occupationEnergy J h odd config : ℂ) •

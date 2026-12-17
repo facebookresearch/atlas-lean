@@ -144,9 +144,7 @@ empty chain included.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§1, (16), p. 8; §2, (27)–(28), p. 10; (287), p. 67)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem exp_totalOccupation :
     NormedSpace.exp (((Real.pi : ℂ) * Complex.I) • (∑ j : Fin N, occupation j)) =
       parity N := by
@@ -278,9 +276,7 @@ At $J=0,h=1$, for every configuration $\sigma$, $PE_q(\sigma)=(-1)^{|\sigma|}E_q
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 (§2, (27)–(28), p. 10; §3, (38)–(41), pp. 12–13; (287), p. 67)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem parity_occupationProjector_free (odd : Bool) (config : ZMod N → Bool) :
     parity N * occupationProjector 0 1 odd Finset.univ config =
       (-1 : ℂ) ^ (∑ k : ZMod N, if config k then 1 else 0 : ℕ) •
@@ -366,9 +362,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma parity_fourierVacuum (odd : Bool) :
     parity N * occupationProjector 0 1 odd Finset.univ (fun _ => false) =
       occupationProjector 0 1 odd Finset.univ (fun _ => false) := by
@@ -493,9 +487,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def modeParity (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   1 - (2 : ℂ) • number J h odd k
 
@@ -560,9 +552,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma modeParity_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
     Commute (modeParity J h odd k) (modeParity J h odd l) := by
   change (1 - (2 : ℂ) • number J h odd k) * (1 - (2 : ℂ) • number J h odd l) =
@@ -758,9 +748,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def modeParityProduct (J h : ℝ) (odd : Bool)
     (s : Finset (ZMod N)) : Operator N :=
   s.noncommProd (modeParity J h odd)
@@ -884,9 +872,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def fixedModeSign (J h : ℝ) (odd : Bool) (k : ZMod N) : ℂ := by
   classical
   exact if partner odd k = k ∧ (bandVector J h odd k).re < 0 then -1 else 1
@@ -952,9 +938,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma fixedModeSign_nonfixed (J h : ℝ) (odd : Bool) (k : ZMod N)
     (hk : partner odd k ≠ k) : fixedModeSign J h odd k = 1 := by
   classical
@@ -1100,9 +1084,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def negativeFixedCount (J h : ℝ) (odd : Bool) : ℕ := by
   classical
   exact (Finset.univ.filter fun k : ZMod N =>
@@ -1169,9 +1151,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 noncomputable def vacuumSign (J h : ℝ) (odd : Bool) : ℂ :=
   ∏ k : ZMod N, fixedModeSign J h odd k
 
@@ -1236,9 +1216,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma vacuumSign_eq_neg_one_pow (J h : ℝ) (odd : Bool) :
     vacuumSign (N := N) J h odd = (-1 : ℂ) ^ negativeFixedCount (N := N) J h odd := by
   classical
@@ -1321,9 +1299,7 @@ For either sector $q$, $P=\delta_q\prod_k(I-2n_k)$ on the original spin space.
 Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum
 Ising chain for beginners*, arXiv:2009.09208v2 (2024)
 ((55)–(64), p. 15; (287), p. 67)][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 theorem parity_eq_vacuumSign_modeParityProduct (J h : ℝ) (odd : Bool) :
     parity N = vacuumSign (N := N) J h odd •
       modeParityProduct J h odd (Finset.univ : Finset (ZMod N)) := by
@@ -1391,9 +1367,7 @@ Source: derived here. Conventions: [G. B. Mbeng, A. Russomanno and G. E. Santoro
 Ising chain for beginners*,
  arXiv:2009.09208v2 (2024), §1, (16), p. 8; §2, (27)–(28), p. 10; (55)–(64), p. 15; (287), p.
 67][mbeng2024quantumIsing].
-The finite matrix formulation and the displayed result are derived here. The odd-length
-extension is derived here. Signed couplings and the zero/negative-real-axis chart are treated
-here. -/
+The finite matrix formulation and the displayed result are derived here. -/
 lemma parity_occupationProjector (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     parity N * occupationProjector J h odd Finset.univ config =
       (vacuumSign (N := N) J h odd *
