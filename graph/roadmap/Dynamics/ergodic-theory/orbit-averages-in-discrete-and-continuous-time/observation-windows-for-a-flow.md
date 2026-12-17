@@ -8,7 +8,7 @@ Sampling $f$ only at integer times can give a different answer. The correct obse
 
 ## Depends on
 
-- [Time averages on a $\sigma$-finite space](averages-on-an-infinite-measure-space.md): the integer-time formula uses its discrete averages; the final fractional block uses its sublinear endpoint estimate.
+- [Time averages on a $\sigma$-finite space](birkhoff-averages-on-infinite-measure-spaces/time-averages-on-an-infinite-measure-space.md): the integer-time formula uses its discrete averages; the final fractional block uses its sublinear endpoint estimate.
 
 ## Proof depends on
 
