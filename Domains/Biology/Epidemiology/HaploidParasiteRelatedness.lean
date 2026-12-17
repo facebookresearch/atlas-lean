@@ -58,6 +58,10 @@ pedigree of the MalKinID study (Wong et al. 2025, Fig. 3a), with full or meiotic
   founders share nothing IBD, and the source's relationships have IBD probabilities
   `1/2, 1/2, 1/3, 1/4, 1/4, 1/8, 1/8` and, for full or meiotic F1 siblings, `1/4, 1/8` or
   `1/6, 1/12`.
+* `single_oocyst_expected_relatedness`: for arbitrary balanced parental-origin patterns over a
+  nonempty set of equally weighted loci, two independent uniform draws (with replacement) from
+  the four products have expected IBD fraction `1/2`, and the conditional expectation over ordered
+  distinct products is `1/3`.
 
 ## Supporting lemmas
 
@@ -72,6 +76,10 @@ pedigree of the MalKinID study (Wong et al. 2025, Fig. 3a), with full or meiotic
   M. Ferdig, S. K. Volkman, D. L. Hartl and D. F. Wirth, *MalKinID: A classification model for
   identifying malaria parasite genealogical relationships using identity-by-descent*, Genetics
   229 (2025), iyae197, <https://doi.org/10.1093/genetics/iyae197>.
+* W. Wong, E. A. Wenger, D. L. Hartl and D. F. Wirth, *Modeling the genetic relatedness of
+  Plasmodium falciparum parasites following meiotic recombination and cotransmission*, PLoS
+  Computational Biology 14 (2018), e1005923,
+  <https://doi.org/10.1371/journal.pcbi.1005923>.
 -/
 
 @[expose] public section
@@ -381,6 +389,75 @@ theorem drawn_pair_same_copy (t : Tetrad) :
   have hd : #((univ : Finset (Fin 4)).powersetCard 2) = 6 := by decide
   rw [hc, hd]
   norm_num
+
+/-- **Relatedness of two sporozoites sampled from one outcrossed oocyst.** Let `L > 0` and,
+for each locus `l ∈ {0, …, L - 1}`, let `T_l` (`t l`) be an arbitrary two-element subset of
+`{0, 1, 2, 3}`: the products carrying the first parent's copy at `l`. Then
+
+$$
+\frac{1}{16}\sum_{(a,b)\in\{0,1,2,3\}^2}
+  \frac{\#\{l : a \in T_l \Leftrightarrow b \in T_l\}}{L}=\frac12,
+$$
+
+and
+
+$$
+\frac{1}{12}\sum_{a \ne b}
+  \frac{\#\{l : a \in T_l \Leftrightarrow b \in T_l\}}{L}=\frac13,
+$$
+
+where the second sum runs over the 12 ordered pairs `(a, b) ∈ {0, 1, 2, 3}²` with `a ≠ b`.
+Because the two parents are unrelated, equality of parental copies is IBD. Thus these are the
+expected IBD fractions over `L` equally weighted loci for two independent uniform product draws,
+unconditionally and conditional on distinct products. Distinct products may nevertheless be
+genetically identical; the source's `0.33` statement is for genetically distinct meiotic siblings.
+The result is pointwise in the balanced parental-origin patterns, with no assumption on crossover
+positions or dependence across the genome.
+
+Source: W. Wong et al., *Modeling the genetic relatedness of Plasmodium falciparum parasites
+following meiotic recombination and cotransmission*, PLoS Computational Biology 14 (2018),
+e1005923. IBD relatedness is defined in Methods, "Quantifying relatedness in simulated genomes";
+the four products in equal proportions and sporozoite sampling are in Results, "Transmission model
+description", and Methods, "Model design: Modeling transmission"; mean `0.5` and modes `1.0` and
+`0.33` are in Results, "Role of pedigree and kinship in determining genetic relatedness", Fig. 2
+and S3 Fig.; the cotransmission mean `0.33` is in "Single oocyst simulations guarantee the
+transmission of meiotic siblings or genetic clones", Fig. 4. The exact finite averages are derived
+here. -/
+theorem single_oocyst_expected_relatedness {L : ℕ} (hL : L ≠ 0) (t : Fin L → Tetrad) :
+    ((∑ p : Fin 4 × Fin 4,
+        (#{l | (p.1 ∈ (t l).1 ↔ p.2 ∈ (t l).1)} : ℝ)) / L) /
+          Fintype.card (Fin 4 × Fin 4) = 1 / 2 ∧
+      ((∑ p ∈ (univ : Finset (Fin 4 × Fin 4)).filter (fun p => p.1 ≠ p.2),
+        (#{l | (p.1 ∈ (t l).1 ↔ p.2 ∈ (t l).1)} : ℝ)) / L) /
+          #((univ : Finset (Fin 4 × Fin 4)).filter (fun p => p.1 ≠ p.2)) = 1 / 3 := by
+  have hpair : ∀ a : Tetrad,
+      #{p : Fin 4 × Fin 4 | (p.1 ∈ a.1 ↔ p.2 ∈ a.1)} = 8 := by decide
+  have hdistinct : ∀ a : Tetrad,
+      #{p ∈ (univ : Finset (Fin 4 × Fin 4)).filter (fun p => p.1 ≠ p.2) |
+        (p.1 ∈ a.1 ↔ p.2 ∈ a.1)} = 4 := by decide
+  have hpairs : #((univ : Finset (Fin 4 × Fin 4)).filter (fun p => p.1 ≠ p.2)) = 12 := by decide
+  have hswap :
+      (∑ p : Fin 4 × Fin 4, (#{l | (p.1 ∈ (t l).1 ↔ p.2 ∈ (t l).1)} : ℝ)) =
+        ∑ l, (#{p : Fin 4 × Fin 4 | (p.1 ∈ (t l).1 ↔ p.2 ∈ (t l).1)} : ℝ) := by
+    simp only [Finset.card_filter]
+    push_cast
+    rw [Finset.sum_comm]
+  have hswap' :
+      (∑ p ∈ (univ : Finset (Fin 4 × Fin 4)).filter (fun p => p.1 ≠ p.2),
+          (#{l | (p.1 ∈ (t l).1 ↔ p.2 ∈ (t l).1)} : ℝ)) =
+        ∑ l, (#{p ∈ (univ : Finset (Fin 4 × Fin 4)).filter (fun p => p.1 ≠ p.2) |
+          (p.1 ∈ (t l).1 ↔ p.2 ∈ (t l).1)} : ℝ) := by
+    simp only [Finset.card_filter]
+    push_cast
+    rw [Finset.sum_comm]
+  constructor
+  · rw [hswap, Finset.sum_congr rfl fun l _ => congrArg Nat.cast (hpair (t l)),
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    norm_num [hL]
+  · rw [hswap', Finset.sum_congr rfl fun l _ =>
+      congrArg Nat.cast (hdistinct (t l)), Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul, hpairs]
+    norm_num [hL]
 
 section genome
 
