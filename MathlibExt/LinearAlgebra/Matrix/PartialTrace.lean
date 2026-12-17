@@ -230,30 +230,11 @@ theorem trace_partialTraceLeft_mul [Fintype m] [Fintype n] [DecidableEq m]
     (A : Matrix (m × n) (m × n) 𝕜) (B : Matrix n n 𝕜) :
     Matrix.trace (partialTraceLeft A * B)
       = Matrix.trace (A * ((1 : Matrix m m 𝕜) ⊗ₖ B)) := by
-  have hL : Matrix.trace (partialTraceLeft A * B)
-      = ∑ j, ∑ j', ∑ i, A (i, j) (i, j') * B j' j := by
-    show (∑ j, (partialTraceLeft A * B) j j) = _
-    simp only [Matrix.mul_apply, partialTraceLeft, Matrix.of_apply, Finset.sum_mul]
-  have hR : Matrix.trace (A * ((1 : Matrix m m 𝕜) ⊗ₖ B))
-      = ∑ j, ∑ j', ∑ i, A (i, j) (i, j') * B j' j := by
-    show (∑ x : m × n, (A * ((1 : Matrix m m 𝕜) ⊗ₖ B)) x x) = _
-    rw [Fintype.sum_prod_type, Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro j _
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro i _
-    simp only [Matrix.mul_apply, Matrix.kronecker_apply, Fintype.sum_prod_type]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro j' _
-    simp only [Matrix.one_apply, ite_mul, mul_ite, one_mul, zero_mul, mul_zero]
-    rw [Finset.sum_eq_single i]
-    · simp
-    · intro b _ hb
-      simp [hb]
-    · simp
-  rw [hL, hR]
+  simp [Matrix.trace, Matrix.mul_apply, Matrix.one_apply, Fintype.sum_prod_type,
+    Finset.sum_mul]
+  -- both sides are `∑ A (i, j) (i, j') * B j' j`, summed in different orders
+  conv_rhs => rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun j _ => Finset.sum_comm
 
 /-- The partial trace over the second factor is adjoint to amplification by
 the identity, in the trace pairing. -/
@@ -261,29 +242,14 @@ theorem trace_partialTraceRight_mul [Fintype m] [Fintype n] [DecidableEq n]
     (A : Matrix (m × n) (m × n) 𝕜) (C : Matrix m m 𝕜) :
     Matrix.trace (partialTraceRight A * C)
       = Matrix.trace (A * (C ⊗ₖ (1 : Matrix n n 𝕜))) := by
-  have hL : Matrix.trace (partialTraceRight A * C)
-      = ∑ i, ∑ i', ∑ j, A (i, j) (i', j) * C i' i := by
-    show (∑ i, (partialTraceRight A * C) i i) = _
-    simp only [Matrix.mul_apply, partialTraceRight, Matrix.of_apply, Finset.sum_mul]
-  have hR : Matrix.trace (A * (C ⊗ₖ (1 : Matrix n n 𝕜)))
-      = ∑ i, ∑ i', ∑ j, A (i, j) (i', j) * C i' i := by
-    show (∑ x : m × n, (A * (C ⊗ₖ (1 : Matrix n n 𝕜))) x x) = _
-    rw [Fintype.sum_prod_type]
-    apply Finset.sum_congr rfl
-    intro i _
-    simp only [Matrix.mul_apply, Matrix.kronecker_apply, Fintype.sum_prod_type]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro i' _
-    apply Finset.sum_congr rfl
-    intro j _
-    simp only [Matrix.one_apply, mul_ite, mul_one, mul_zero]
-    rw [Finset.sum_eq_single j]
-    · simp
-    · intro b _ hb
-      simp [hb]
-    · simp
-  rw [hL, hR]
+  -- swap the two factors with `e` and apply `trace_partialTraceLeft_mul`
+  let e := Equiv.prodComm n m
+  have hA : partialTraceLeft (A.submatrix e e) = partialTraceRight A := rfl
+  have hC : (1 : Matrix n n 𝕜) ⊗ₖ C = (C ⊗ₖ (1 : Matrix n n 𝕜)).submatrix e e := by
+    rw [Matrix.one_kronecker, Matrix.kronecker_one]
+    rfl
+  rw [← hA, trace_partialTraceLeft_mul, hC, Matrix.submatrix_mul_equiv]
+  exact e.sum_comp fun x => (A * (C ⊗ₖ (1 : Matrix n n 𝕜))) x x
 
 -- The matrix units on the product index are themselves Kronecker products.
 private theorem ext_kronecker {P : Type*} [AddCommMonoid P] [Module 𝕜 P] [Finite m] [Finite n]
