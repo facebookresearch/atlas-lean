@@ -60,7 +60,8 @@ namespace MathlibExt.GameTheory.OptimisticHedgeSmoothness
 
 open Finset Real MathlibExt.Analysis.FiniteDifferenceChainRule
 open MathlibExt.GameTheory.CorrelatedEquilibrium (pureCost othersWeight)
-open MathlibExt.GameTheory.OptimisticHedge (expWeight expWeight_const)
+open MathlibExt.GameTheory.OptimisticHedge (expWeight expWeight_const expWeight_pos
+  sum_expWeight expWeight_expWeight)
 
 variable {m : ℕ} {n : Fin m → ℕ}
 
@@ -88,35 +89,6 @@ noncomputable def optimisticHedgeRun (u : Fin m → (∀ j, Fin (n j)) → ℝ) 
 section Basic
 
 variable {d : ℕ}
-
-private theorem expWeight_pos {p : Fin d → ℝ} (hp : ∀ a, 0 < p a) (g : Fin d → ℝ) (a : Fin d) :
-    0 < expWeight p g a := by
-  have : Nonempty (Fin d) := ⟨a⟩
-  exact div_pos (mul_pos (hp a) (exp_pos _))
-    (sum_pos (fun b _ => mul_pos (hp b) (exp_pos _)) univ_nonempty)
-
-private theorem sum_expWeight [NeZero d] {p : Fin d → ℝ} (hp : ∀ a, 0 < p a) (g : Fin d → ℝ) :
-    ∑ a, expWeight p g a = 1 := by
-  have hZ : 0 < ∑ b, p b * exp (g b) :=
-    sum_pos (fun b _ => mul_pos (hp b) (exp_pos _)) univ_nonempty
-  simp only [expWeight, ← sum_div]
-  exact div_self hZ.ne'
-
-private theorem expWeight_expWeight {p : Fin d → ℝ} (hp : ∀ a, 0 < p a) (g h : Fin d → ℝ) :
-    expWeight (expWeight p g) h = expWeight p fun a => g a + h a := by
-  funext a
-  have : Nonempty (Fin d) := ⟨a⟩
-  have hZ : 0 < ∑ b, p b * exp (g b) :=
-    sum_pos (fun b _ => mul_pos (hp b) (exp_pos _)) univ_nonempty
-  have hZ' : 0 < ∑ b, p b * (exp (g b) * exp (h b)) :=
-    sum_pos (fun b _ => mul_pos (hp b) (mul_pos (exp_pos _) (exp_pos _))) univ_nonempty
-  have hden : ∑ b, p b * exp (g b) / (∑ c, p c * exp (g c)) * exp (h b) =
-      (∑ b, p b * (exp (g b) * exp (h b))) / ∑ c, p c * exp (g c) := by
-    rw [Finset.sum_div]
-    exact sum_congr rfl fun b _ => by ring
-  simp only [expWeight, exp_add]
-  rw [hden]
-  field_simp
 
 -- The ratio of a multiplicative-weights update to its prior.
 private theorem expWeight_div {p : Fin d → ℝ} (hp : ∀ a, 0 < p a) (g : Fin d → ℝ) (a : Fin d) :

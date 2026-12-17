@@ -67,7 +67,8 @@ definition, which the proved libraries do not import.
 namespace Cslib.GameTheory.OptimisticHedgeRVU
 
 open Finset Real
-open MathlibExt.GameTheory.OptimisticHedge (expWeight)
+open MathlibExt.GameTheory.OptimisticHedge (expWeight expWeight_pos sum_expWeight
+  expWeight_expWeight)
 open Cslib.MachineLearning.OptimisticFollowTheRegularizedLeader
 
 /-- **Online learning algorithm on the simplex.** An online learning algorithm on the probability
@@ -116,36 +117,6 @@ open MathlibExt.Analysis.Convex.MirrorDescentEntropy
 open MathlibExt.Analysis.Convex.EntropyStrongConvexity
 
 variable {n : ℕ}
-
-private theorem expWeight_pos {p : Fin n → ℝ} (hp : ∀ i, 0 < p i) (g : Fin n → ℝ) (i : Fin n) :
-    0 < expWeight p g i := by
-  have : Nonempty (Fin n) := ⟨i⟩
-  exact div_pos (mul_pos (hp i) (exp_pos _))
-    (sum_pos (fun l _ => mul_pos (hp l) (exp_pos _)) univ_nonempty)
-
-private theorem sum_expWeight (hn : 0 < n) {p : Fin n → ℝ} (hp : ∀ i, 0 < p i)
-    (g : Fin n → ℝ) : ∑ i, expWeight p g i = 1 := by
-  have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
-  have hZ : 0 < ∑ l, p l * exp (g l) :=
-    sum_pos (fun l _ => mul_pos (hp l) (exp_pos _)) univ_nonempty
-  simp only [expWeight, ← sum_div]
-  exact div_self hZ.ne'
-
-private theorem expWeight_expWeight {p : Fin n → ℝ} (hp : ∀ i, 0 < p i) (g h : Fin n → ℝ) :
-    expWeight (expWeight p g) h = expWeight p (fun i => g i + h i) := by
-  funext i
-  have : Nonempty (Fin n) := ⟨i⟩
-  have hZ : 0 < ∑ l, p l * exp (g l) :=
-    sum_pos (fun l _ => mul_pos (hp l) (exp_pos _)) univ_nonempty
-  have hZ' : 0 < ∑ l, p l * (exp (g l) * exp (h l)) :=
-    sum_pos (fun l _ => mul_pos (hp l) (mul_pos (exp_pos _) (exp_pos _))) univ_nonempty
-  have hden : ∑ l, p l * exp (g l) / (∑ k, p k * exp (g k)) * exp (h l) =
-      (∑ l, p l * (exp (g l) * exp (h l))) / ∑ k, p k * exp (g k) := by
-    rw [Finset.sum_div]
-    exact sum_congr rfl fun l _ => by ring
-  simp only [expWeight, exp_add]
-  rw [hden]
-  field_simp
 
 private theorem expWeight_uniform (hn : 0 < n) (g : Fin n → ℝ) :
     expWeight (fun _ : Fin n => (1 : ℝ) / n) g = softmax g := by
@@ -304,7 +275,8 @@ private theorem exists_optimisticHedge (hn : 0 < n) (η : ℝ) :
     split_ifs
     · simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
       field_simp
-    · exact sum_expWeight hn hu _
+    · have : NeZero n := ⟨hn.ne'⟩
+      exact sum_expWeight hu _
   · unfold ohPlay
     split_ifs with ht
     · rfl
