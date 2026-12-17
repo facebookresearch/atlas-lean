@@ -8,3 +8,5 @@
 - [Moments of the neutral frequency spectrum under exponential growth](neutral-spectrum-moments-under-exponential-growth.md)
 - [Sample frequency spectrum in terms of the moments of the frequency spectrum](sample-spectrum-from-spectrum-moments.md)
 - [Composition of the joint frequency density across demographic epochs and events](piecewise-epochs-splits-and-admixture.md)
+- [Pushforward measure for a two-source admixture pulse](graph-supported-admixture-measure.md)
+- [Lebesgue singularity of the two-source admixture measure](admixture-measure-singularity.md)
