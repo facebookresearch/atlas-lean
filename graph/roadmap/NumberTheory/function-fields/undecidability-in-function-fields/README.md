@@ -12,3 +12,7 @@ Undecidability of Hilbert's tenth problem and of the first-order theory for func
 - [The existential theory of the rational function field over a p-adic field is undecidable](existential-theory-of-p-adic-rational-function-field.md)
 - [Hilbert's tenth problem is undecidable for function fields of varieties of dimension at least two over algebraically closed fields of characteristic zero](h10-for-function-fields-of-varieties-over-c.md)
 - [Hilbert's tenth problem is undecidable over holomorphy rings of one-variable function fields of characteristic zero](h10-over-holomorphy-rings-of-char-zero-function-fields.md)
+- [Stride polynomial triples over a finite field](stride-polynomial-triples.md)
+- [The coefficient formula for a stride remainder](stride-remainder-coefficient-formula.md)
+- [Stride triples are exactly the projections of remainder witnesses](stride-triples-remainder-projection.md)
+- [Frobenius pairing for polynomials over a finite field](frobenius-polynomial-pairing.md)
