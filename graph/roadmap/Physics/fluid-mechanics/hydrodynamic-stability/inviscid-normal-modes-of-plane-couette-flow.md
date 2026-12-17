@@ -1,6 +1,6 @@
 # Inviscid normal modes of plane Couette flow
 
-For the linear velocity profile of plane Couette flow, the Rayleigh equation has no smooth eigenfunction for any complex phase speed. Continuous solutions with a kink are admitted when the factor multiplying the second derivative vanishes at the kink, which forces the phase speed to equal the flow speed there; these modes are neutral, and every height inside the channel is the kink of one of them.
+For the linear velocity profile of plane Couette flow, the Rayleigh equation with impermeable walls (the vertical velocity vanishing at both walls) has no smooth eigenfunction for any complex phase speed. Continuous solutions with a kink are admitted when the factor multiplying the second derivative vanishes at the kink, which forces the phase speed to equal the flow speed there; these modes are neutral, and every height inside the channel is the kink of one of them.
 
 Let $h > 0$, $\alpha \in \mathbb R$ with $\alpha \neq 0$, and $k > 0$, and let $U(z) = \alpha z$ on $[-h, h]$, the profile of plane Couette flow of an ideal fluid between walls at $z = \pm h$. For a two-dimensional disturbance proportional to $e^{ik(x - ct)}$ with complex phase speed $c$, the Rayleigh equation of [Rayleigh's inflection-point criterion](../rotational-fluid-motion/rayleigh-s-inflection-point-criterion.md), with impermeable walls, becomes for this profile
 
@@ -33,4 +33,4 @@ The source's claims beyond the statement above. The source states, without givin
 
 ## Sources
 
-- D. Tong, *Fluid Mechanics*, University of Cambridge lecture notes, PDF version dated 10 June 2026, Section 5.4.4, "Couette Flow Revisited", the Rayleigh equation (5.58) for a linear profile, the absence of smooth solutions and the continuous family of neutral modes, pp. 213–214, and the closing discussion of Section 5.5.1, p. 218; [lecture notes (PDF)](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf).
+- D. Tong, *Fluid Mechanics*, University of Cambridge lecture notes, PDF version dated 10 June 2026, Section 5.4.4, "Couette Flow Revisited", the Rayleigh equation (5.58) for a linear profile, the absence of smooth solutions vanishing at both walls and the continuous family of neutral modes, pp. 213–214, and the closing discussion of Section 5.5.1, p. 218; [lecture notes (PDF)](https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf).
