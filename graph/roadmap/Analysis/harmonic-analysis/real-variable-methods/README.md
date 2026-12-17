@@ -17,3 +17,4 @@ These are the methods of C. Fefferman and E. M. Stein (*Some maximal inequalitie
 - [Maximal triangular Hilbert transform at the symmetric exponents](maximal-triangular-hilbert-l3-estimate.md)
 - [Directional Hilbert truncations at a reciprocal Lipschitz scale](short-directional-hilbert-reciprocal-lipschitz-scale.md)
 - [Fixed-scale Hilbert transforms along unit Lipschitz directions](short-lipschitz-directional-hilbert-extensions.md)
+- [Hörmander's condition for the Hilbert kernel](h-rmander-s-condition-for-the-hilbert-kernel/README.md)

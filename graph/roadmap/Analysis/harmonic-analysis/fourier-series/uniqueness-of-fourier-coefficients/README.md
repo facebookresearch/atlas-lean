@@ -5,3 +5,4 @@
 - [Fourier coefficients determine a continuous function](eq-of-fourier-coeff-eq.md)
 - [Injectivity of the Fourier-coefficient map](fourier-coeff-injective.md)
 - [Uniqueness of Fourier coefficients on an interval](eq-zero-of-fourier-coeff-on-eq-zero.md)
+- [Integrable Uniqueness](integrable-uniqueness/README.md)

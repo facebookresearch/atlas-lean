@@ -35,3 +35,11 @@
 - [Radial limits of the Poisson integral](tendsto-poisson-integral-radial.md)
 - [Dirichlet problem on a disc](dirichlet-problem-poisson-extension.md)
 - [Poisson integral formula for a harmonic function on a disc](poisson-formula-for-harmonic-functions.md)
+
+## Poisson Concentration
+
+- [Poisson Concentration](poisson-concentration/README.md)
+
+## Poisson Kernel
+
+- [Poisson Kernel](poisson-kernel/README.md)

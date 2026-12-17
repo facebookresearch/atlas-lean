@@ -21,3 +21,7 @@
 - [Singular sequences and the essential spectrum](mem-essential-spectrum-tfae.md)
 - [Singular sequences and the essential spectrum of a self-adjoint operator](singular-sequences.md)
 - [Free-band rigidity for a whole-line discrete Schrödinger operator](free-band-rigidity-for-a-discrete-schrodinger-operator.md)
+
+## Invertible quadratic polynomials in a self-adjoint operator
+
+- [A quadratic with negative discriminant is invertible on a self-adjoint operator](is-unit-quadratic-of-discrim-neg.md)

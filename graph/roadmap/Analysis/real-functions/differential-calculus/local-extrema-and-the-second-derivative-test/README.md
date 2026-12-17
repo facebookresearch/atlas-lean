@@ -26,3 +26,4 @@
 - [Sign near a critical zero with negative second derivative](exists-radius-neg-of-deriv-deriv-neg.md)
 - [Fermat's theorem at a local minimum](fermat-s-theorem-at-a-local-minimum.md)
 - [Fermat's theorem at a local maximum](fermat-rule.md)
+- [Sharp coefficients for local tangent quadratic bounds](is-lub-is-glb-tangent-quadratic-coeffici.md)

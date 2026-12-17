@@ -11,3 +11,5 @@ Convergence of numerical sequences and series and of series of functions, summab
 - [Ramanujan's extension of partial sums](ramanujan-s-extension-of-partial-sums/README.md)
 - [Series of the form Σ rᵏ/(1 − a xᵏ)](series-of-the-form-r-1-a-x/README.md)
 - [Limits of real sequences](limits-of-real-sequences/README.md)
+- [Uniform convergence of sequences of functions](uniform-convergence-of-sequences-of-functions/README.md)
+- [Double series and the order of summation](double-series-and-the-order-of-summation/README.md)

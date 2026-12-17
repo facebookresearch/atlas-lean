@@ -30,3 +30,7 @@
 ## Approximation on compact sets
 
 - [Rational approximation with prescribed poles](rational-approximation-with-prescribed-poles/README.md)
+
+## Rational Fiber Degree
+
+- [Rational Fiber Degree](rational-fiber-degree/README.md)

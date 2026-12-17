@@ -1,4 +1,4 @@
-# Real Termwise Derivatives
+# Derivatives and Taylor series of analytic maps
 
 - [Coefficient series for repeated real differentiation](iterated-real-deriv-series.md)
 - [Unchanged radius after any number of real differentiations](radius-iterated-real-deriv-series.md)

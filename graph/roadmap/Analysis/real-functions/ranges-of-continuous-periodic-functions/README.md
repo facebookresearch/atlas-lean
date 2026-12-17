@@ -1,4 +1,4 @@
-# Periodic Range Sampling
+# Ranges of continuous periodic functions
 
 - [Sampling the entire range of every continuous periodic function](periodic-image-eq-range-iff.md)
 - [Approximating the range of every continuous periodic function](periodic-image-closure-eq-range-iff.md)

@@ -24,7 +24,7 @@ Every linear map between finite-dimensional inner-product spaces sends some orth
 
 ## Related topics
 
-- [Eckart–Young theorem in operator norm](../../../../Analysis/operator-theory/eigenvalue-inequalities/eckart-young-best-rank-approx-operator-n.md)
+- [Eckart–Young theorem in operator norm](../../../../Analysis/operator-theory/eigenvalue-inequalities/eckart-young-theorem/eckart-young-best-rank-approx-operator-n.md)
 - [Principal component analysis](../../../../Probability/linear-models-multivariate/principal-component-analysis/README.md)
 - [Polar decomposition of a complex square matrix](../../polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md): a consequence: for a square matrix $A$, an SVD $A = U\Sigma V^*$ gives the polar decomposition $A = (UV^*)(V\Sigma V^*)$.
 - [Minimum condition number of sign matrices](../../condition-numbers-of-sign-matrices/minimum-condition-number.md): an application: the smallest ratio $\sigma_{\max}/\sigma_{\min}$ over sign matrices.
