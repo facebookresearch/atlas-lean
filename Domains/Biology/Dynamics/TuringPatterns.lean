@@ -203,7 +203,7 @@ theorem isUnstableMode_iff {J : Matrix (Fin 2) (Fin 2) ℝ} {du dv k : ℝ} :
   exists_eigenvalue_re_pos_iff _
 
 /-- The `x`-derivative of the Fourier mode: `-k e^{μ t} sin(k x) v`. -/
-private theorem fourierMode_hasDerivAt_space (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
+theorem fourierMode_hasDerivAt_space (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
     (t x : ℝ) :
     HasDerivAt (fourierMode μ k v t)
       ((Complex.exp (μ * t) * ((-k * Real.sin (k * x) : ℝ) : ℂ)) • v) x := by
@@ -214,7 +214,7 @@ private theorem fourierMode_hasDerivAt_space (μ : ℂ) (k : ℝ) (v : Fin 2 →
     (h.ofReal_comp.const_mul (Complex.exp (μ * t))).smul_const v
 
 /-- The second `x`-derivative of the Fourier mode: `-k² e^{μ t} cos(k x) v`. -/
-private theorem fourierMode_hasDerivAt_space_second (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
+theorem fourierMode_hasDerivAt_space_second (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
     (t x : ℝ) :
     HasDerivAt
       (fun y => (Complex.exp (μ * t) * ((-k * Real.sin (k * y) : ℝ) : ℂ)) • v)
@@ -228,7 +228,7 @@ private theorem fourierMode_hasDerivAt_space_second (μ : ℂ) (k : ℝ) (v : Fi
   exact (h.ofReal_comp.const_mul (Complex.exp (μ * t))).smul_const v
 
 /-- The `t`-derivative of the Fourier mode: `μ e^{μ t} cos(k x) v`. -/
-private theorem fourierMode_hasDerivAt_time (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
+theorem fourierMode_hasDerivAt_time (μ : ℂ) (k : ℝ) (v : Fin 2 → ℂ)
     (t x : ℝ) :
     HasDerivAt (fun s => fourierMode μ k v s x)
       ((μ * Complex.exp (μ * t) * (Real.cos (k * x) : ℂ)) • v) t := by
