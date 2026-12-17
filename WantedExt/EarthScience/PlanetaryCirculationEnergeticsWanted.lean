@@ -160,9 +160,10 @@ Let $c_p, g, \kappa, p_0 > 0$ and $c_\Pi = c_p / (g (1 + \kappa) p_0^\kappa)$.
 
 Sources:
 - E. N. Lorenz, Available potential energy and the maintenance of the general circulation, *Tellus*
-  7 (1955), no. 2, pp. 157-167, https://doi.org/10.1111/j.2153-3490.1955.tb01148.x, at the abstract
-  and the sections that define available potential energy, express it in isentropic coordinates, and
-  derive its generation and conversion, for items 1-3 (not read; unverified). -/
+  7 (1955), no. 2, pp. 157-167, https://doi.org/10.1111/j.2153-3490.1955.tb01148.x, at the section
+  that expresses the total potential energy in isentropic coordinates, for item 1, and the abstract
+  and the sections that define available potential energy as the excess over the minimum reached
+  by adiabatic rearrangement, for item 2 (not read; unverified). -/
 public theorem_wanted lorenz_available_potential_energy
     {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ]
     (cp g κ p0 : ℝ) (hcp : 0 < cp) (hg : 0 < g) (hκ : 0 < κ) (hp0 : 0 < p0) :
@@ -210,12 +211,17 @@ Sources:
 - K. A. Emanuel, An air–sea interaction theory for tropical cyclones. Part I: Steady-state
   maintenance, *Journal of the Atmospheric Sciences* 43 (1986), no. 6, pp. 585-605,
   https://doi.org/10.1175/1520-0469(1986)043<0585:aasitf>2.0.co;2, at the section that derives the
-  maximum wind of the steady model from the boundary-layer and free-tropospheric balances, for
-  assumptions 1-3 and the first formula for $V_{\max}^2$ (not read; unverified).
+  maximum wind of the steady model from the boundary-layer and free-tropospheric balances, for the
+  balances of the preamble (the free-tropospheric relation between $M / r_m^2$ and
+  $s^{*\prime}(M)$, the matching $s_b = s^*$ of boundary-layer and saturation entropy, and the
+  surface relation between the entropy and enthalpy deficits) and for item 1, whose hypothesis is
+  the boundary-layer balance of surface entropy flux against surface friction (not read;
+  unverified).
 - M. Bister and K. A. Emanuel, Dissipative heating and hurricane intensity, *Meteorology and
   Atmospheric Physics* 65 (1998), no. 3-4, pp. 233-240, https://doi.org/10.1007/bf01030791, at the
-  section that adds dissipative heating to the potential-intensity derivation, for the second
-  formula for $V_{\max}^2$ (not read; unverified). -/
+  section that adds dissipative heating to the potential-intensity derivation, for item 2, whose
+  hypothesis adds the frictional heating $C_D v_m^2 / T_s$ to that balance (not read;
+  unverified). -/
 public theorem_wanted emanuel_hurricane_maximum_potential_intensity
     (Ck CD Ts To rm vm s0 k0 kb dsStar dsB : ℝ) (sStar sB : ℝ → ℝ)
     (hCk : 0 < Ck) (hCD : 0 < CD) (hTo : 0 < To) (hToTs : To < Ts)
@@ -279,8 +285,12 @@ Sources:
 - J. G. Charney and J. G. DeVore, Multiple flow equilibria in the atmosphere and blocking, *Journal
   of the Atmospheric Sciences* 36 (1979), no. 7, pp. 1205-1216,
   https://doi.org/10.1175/1520-0469(1979)036<1205:mfeita>2.0.co;2, at the abstract and the section
-  on the highly truncated spectral barotropic channel model with topographic forcing, its equilibria
-  and their stability, for items 1-3 (not read; unverified). -/
+  on the highly truncated spectral barotropic channel model with topographic forcing: its
+  equilibria as the roots of a cubic in the zonal wind, for item 1; the single equilibrium under
+  weak topography or strong damping, for item 2; the three equilibria, blocked, intermediate and
+  zonal, and their stability, for item 3; and the dependence of the number of equilibria on the
+  forcing and damping, for item 4. The source does not prove the root asymptotics of item 3 or the
+  double root of item 4 in the stated form (not read; unverified). -/
 public theorem_wanted charney_devore_multiple_blocking_equilibria
     (Ustar UR k c d : ℝ) (hUR : 0 < UR) (hURU : UR < Ustar) (hk : 0 < k)
     (hc : 0 < c) (hd : 0 < d) :
@@ -359,13 +369,15 @@ Sources:
 - J. R. Holton and R. S. Lindzen, An updated theory for the quasi-biennial cycle of the tropical
   stratosphere, *Journal of the Atmospheric Sciences* 29 (1972), no. 6, pp. 1076-1080,
   https://doi.org/10.1175/1520-0469(1972)029<1076:autftq>2.0.co;2, at the abstract and the section
-  that sets up the mean-flow equation forced by two thermally damped waves, for the model equations
-  (not read; unverified).
+  that sets up the mean-flow equation forced by two thermally damped waves, for the fluxes $F_\pm$
+  and the wave drag $\mathcal{D}$ of the preamble (not read; unverified).
 - R. A. Plumb, The interaction of two internal waves with the mean flow: implications for the theory
   of the quasi-biennial oscillation, *Journal of the Atmospheric Sciences* 34 (1977), no. 12, pp.
   1847-1858, https://doi.org/10.1175/1520-0469(1977)034<1847:tiotiw>2.0.co;2, at the abstract and
-  the sections on the instability of the steady two-wave solution and on the numerical solutions
-  with small viscosity, for items 1-3 (not read; unverified). -/
+  the section on the stability of the steady two-wave solution: the resting state as a steady
+  solution, for item 1; the linearized mean-flow equation about it, for item 2; its stability
+  below a critical forcing, for item 3; and its instability above that forcing, for item 4. The
+  source does not state the energy-bound inequality explicitly (not read; unverified). -/
 public theorem_wanted plumb_two_wave_qbo_reversal
     (ρ0 ν D k c F0 α N : ℝ) (hρ0 : 0 < ρ0) (hν : 0 < ν) (hD : 0 < D) (hk : 0 < k)
     (hc : 0 < c) (hF0 : 0 < F0) (hα : 0 < α) (hN : 0 < N) :

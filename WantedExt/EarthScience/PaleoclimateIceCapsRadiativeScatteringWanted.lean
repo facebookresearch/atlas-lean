@@ -74,10 +74,12 @@ to $S\, a(\cdot; x_s)$ with jump at $x_s$. Then:
 Sources:
 - G. R. North, The small ice cap instability in diffusive climate models, *Journal of the
   Atmospheric Sciences* 41 (1984), no. 23, pp. 3390-3395,
-  https://doi.org/10.1175/1520-0469(1984)041<3390:tsicii>2.0.co;2, at the abstract and the sections
-  that solve the model through the influence function of a point heat sink, for item 1, and the
-  discussion of the resulting jumps between ice-free and finite-cap states, for item 2 (not read;
-  unverified). -/
+  https://doi.org/10.1175/1520-0469(1984)041<3390:tsicii>2.0.co;2, at the sections that solve the
+  model through the influence function of a point heat sink, for item 1; the abstract's statement
+  that ice caps smaller than a critical size are unstable, for item 2; and the discussion of the
+  resulting jumps between ice-free and finite-cap states, for item 3. The cited source states the
+  hysteresis jump between equilibrium branches rather than this explicit limit/local-maximum
+  formulation (not read; unverified). -/
 public theorem_wanted north_small_ice_cap_instability
     (A B D Ts a0 a1 : ℝ) (S Q : ℝ → ℝ)
     (hB : 0 < B) (hD : 0 < D) (ha1 : 0 < a1) (ha10 : a1 < a0) (hTA : 0 < Ts + A / B)
@@ -166,8 +168,9 @@ Then, for every $\varphi \in (-\pi/2, \pi/2)$ in items 1, 4 and 5:
 
 Sources:
 - M. Milankovitch, *Kanon der Erdbestrahlung und seine Anwendung auf das Eiszeitenproblem*,
-  Königlich Serbische Akademie, Special Publications 133, Belgrade, 1941, at the chapters on the
-  annual insolation and on the caloric half-years, for items 1-3 (not read; unverified).
+  Königlich Serbische Akademie, Special Publications 133, Belgrade, 1941, at the chapter on the
+  annual insolation, for item 1, and the chapter on the caloric half-years, for items 2-5 (not
+  read; unverified).
 - A. L. Berger, Long-term variations of daily insolation and Quaternary climatic changes, *Journal
   of the Atmospheric Sciences* 35 (1978), no. 12, pp. 2362-2367,
   https://doi.org/10.1175/1520-0469(1978)035<2362:ltvodi>2.0.co;2, at the second part of the note,
