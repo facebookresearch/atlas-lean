@@ -1,15 +1,6 @@
 # A projection can have a discriminant value above which the hypersurface is smooth
 
-In coordinates $(z,w)\in\mathbb C^2$ the hypersurface $w^2-z=0$ has no singular points: it is the graph $z=w^2$ over the $w$-coordinate. For the projection to $z$, however, every nonzero fiber has two distinct points and the fiber at $z=0$ has only one. Thus the inverse image in the hypersurface of the discriminant set for a particular projection can strictly contain its singular locus.
-
-## Depends on
-
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Is Weierstrass Polynomial](../../weierstrass-preparation-theorem/is-weierstrass-polynomial.md)
-
-## Proof depends on
-
-- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
+In coordinates $(z,w)\in\mathbb C^2$ the hypersurface $w^2-z=0$ has no singular points: it is the graph $z=w^2$ over the $w$-coordinate. For the projection to $z$, however, every nonzero fiber has two distinct points and the fiber at $z=0$ has only one. With the distinct-root convention, the discriminant set of this projection is $\{0\}$, so its inverse image $\{(0,0)\}$ in the hypersurface strictly contains the (empty) singular locus.
 
 ## Sources
 
