@@ -28,11 +28,11 @@ defines a smooth function on $\mathbb R^2$. It satisfies $\partial_t u=\partial_
 
 ## Expansion
 
-- Prove that $g$ extends to a holomorphic function on $\mathbb C\setminus(-\infty,0]$ by $g(z)=\exp(-z^{-\alpha})$, with $z^{-\alpha}=e^{-\alpha\log z}$ for the principal branch of the logarithm (Driver, 2003, §45.4, proof of Theorem 45.21, p. 964).
-- Prove that for $0<\gamma<1$ the number $\beta(\gamma)=\min\{\cos(\alpha\theta):-\pi<\theta<\pi,\ |re^{i\theta}-t|=\gamma t\}$ does not depend on $t>0$, and that $\beta(\gamma)\to1$ as $\gamma\to0$ (stated without proof in Driver, 2003, §45.4, proof of Theorem 45.21 with Figure 45.3, p. 964).
+- Prove that the restriction of $g$ to $(0,\infty)$ extends to a holomorphic function on $\mathbb C\setminus(-\infty,0]$ by $g(z)=\exp(-z^{-\alpha})$, with $z^{-\alpha}=e^{-\alpha\log z}$ for the principal branch of the logarithm (used without proof in Driver, 2003, §45.4, proof of Theorem 45.21, pp. 964–965).
+- Prove that for $0<\gamma<1$ the number $\beta(\gamma)=\min\{\cos(\alpha\theta):r>0,\ -\pi<\theta<\pi,\ |re^{i\theta}-t|=\gamma t\}$ does not depend on $t>0$, and that $\beta(\gamma)\to1$ as $\gamma\to0$ (stated without proof in Driver, 2003, §45.4, proof of Theorem 45.21 with Figure 45.3, p. 964).
 - Prove that there is $\gamma\in(0,1)$ such that $|g(z)|\le\exp(-t^{-\alpha}/2)$ for every $t>0$ and every $z$ with $|z-t|=\gamma t$ (stated without proof in Driver, 2003, §45.4, proof of Theorem 45.21, p. 964).
 - Prove that for such $\gamma$, $|g^{(k)}(t)|\le k!\,(\gamma t)^{-k}\exp(-t^{-\alpha}/2)$ for every $t>0$ and every $k\ge0$ (Driver, 2003, §45.4, proof of Theorem 45.21, (45.16), p. 965).
-- Prove that for $t>0$ the series converges absolutely with $|u(t,x)|\le\exp\bigl(x^2/(\gamma t)-t^{-\alpha}/2\bigr)$ (Driver, 2003, §45.4, proof of Theorem 45.21, p. 965).
+- Prove that, for $\gamma$ as in the previous step, for $t>0$ the series converges absolutely with $|u(t,x)|\le\exp\bigl(x^2/(\gamma t)-t^{-\alpha}/2\bigr)$ (Driver, 2003, §45.4, proof of Theorem 45.21, p. 965).
 - Prove that $u(t,x)\to0$ as $t\downarrow0$ uniformly for $x$ in compact subsets of $\mathbb R$ (Driver, 2003, §45.4, proof of Theorem 45.21, p. 965).
 - Prove that the series may be differentiated term by term any number of times in $t$ and $x$, each differentiated series converging uniformly on compact subsets of $\mathbb R^2$ (stated without proof in Driver, 2003, §45.4, proof of Theorem 45.21, p. 965).
 - Prove that the term-by-term second $x$-derivative of the series equals its term-by-term $t$-derivative (Driver, 2003, §45.4, proof of Theorem 45.21, (45.14)–(45.15), pp. 963–965).

@@ -13,7 +13,7 @@ Let $\Omega$ be open in $\mathbb{R}^n$, with $n\ge 1$, and let $u:\Omega\to\math
 ## Expansion
 
 - Define the surface measure $\sigma$ on the Borel sets of the unit sphere $S^{n-1}$ by $\sigma(E)=n\,m(\{r\omega:0<r\le1,\ \omega\in E\})$, where $m$ is Lebesgue measure on $\mathbb R^n$ (Driver, 2003, part 1, §9.4, Definition 9.34, p. 217).
-- Define the average $\fint_{\partial B(x,r)}u\,d\sigma$ of $u$ on the sphere $\partial B(x,r)$ as $\sigma(\partial B(x,r))^{-1}\int_{\partial B(x,r)}u\,d\sigma$, where $\sigma$ also denotes surface measure on $\partial B(x,r)$ (Driver, 2003, Chapter 43, Notation 43.4, p. 899).
+- Define the average of $u$ on the sphere $\partial B(x,r)$ as $\sigma(\partial B(x,r))^{-1}\int_{\partial B(x,r)}u\,d\sigma$, where $\sigma$ also denotes surface measure on $\partial B(x,r)$ (Driver, 2003, Chapter 43, Notation 43.4, p. 899).
 - Prove that $\int_{\partial B(x,r)}u\,d\sigma=r^{n-1}\int_{S^{n-1}}u(x+r\omega)\,d\sigma(\omega)$ for every continuous $u$ on $\partial B(x,r)$ (used without proof in Driver, 2003, Chapter 43, proof of Theorem 43.5, p. 901).
 
 ## Sources
