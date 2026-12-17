@@ -21,6 +21,10 @@ Generalization theory in the interpolating and overparameterized regimes: the mi
 - [A uniform sign bound for a perturbed scalar Gram matrix](inverse-gram-uniform-sign-bound.md)
 - [Squared prediction error for a one-sparse Gaussian signal](one-sparse-gaussian-regression-risk.md)
 - [Sign disagreement probability for a one-sparse Gaussian signal](one-sparse-gaussian-classification-risk.md)
+- [Nuclear-norm stability of normalized resolvent traces](normalized-resolvent-trace-stability.md)
+- [Scalar equation for the product of the random-features Stieltjes transforms](rf-block-trace-product-equation.md)
+- [Ridgeless random-features bias and variance coefficients](ridgeless-rf-risk-coefficients.md)
+- [Denominator cancellation at the random-features interpolation threshold](rf-interpolation-pole-algebra.md)
 
 ## Related topics
 
