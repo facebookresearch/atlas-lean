@@ -21,8 +21,13 @@ and, for $n/d$ above a constant $\psi_1^*$, the matched pairs $\sigma = \sigma^*
 
 ## Depends on
 
+
 - [Rank-one spike in the first-layer one-step gradient update](one-step-gradient-rank-one-spike.md)
 - [Fixed-kernel lower bound for high-dimensional spherical targets](fixed-kernel-lower-bound-for-single-index-models.md)
+- [Two-layer neural network with one-step gradient feature learning](two-layer-one-step-gradient-feature-model.md)
+- [Hermite expansion and information exponent of a link function](hermite-expansion-and-information-exponent.md)
+- [Gaussian linearized random-feature model](../../supervised-learning/effective-ranks-and-benign-overfitting/proportional-random-features-and-kernel-asymptotics/gaussian-linearized-feature-model.md)
+- [Gaussian-smoothed activation approximation error](gaussian-smoothed-activation-error.md)
 
 ## Proof depends on
 
@@ -31,11 +36,9 @@ and, for $n/d$ above a constant $\psi_1^*$, the matched pairs $\sigma = \sigma^*
 
 ## Expansion
 
-A complete expansion develops Theorems 3, 5, 7 and Corollary 8 of Ba, Erdogdu, Suzuki, Wang, Wu, and Yang (2022):
-
-1. **Conditional Gaussian equivalence for $\eta = \Theta(1)$ (Theorem 3).** Show that after one step with $\eta = \Theta(1)$ and odd $\sigma$, the neurons of $W_1$ remain nearly orthogonal so the Gaussian equivalence property transfers from $W_0$ to $W_1$.
-2. **Risk improvement under $\eta = \Theta(1)$ (Theorem 5).** Compute the asymptotic risk difference $\delta(\eta, \lambda, \psi_1, \psi_2)$ via Appendix C.3 Equation (C.19) and prove that it vanishes if and only if $\mu_1 \mu_1^* \eta = 0$.
-3. **Nonlinear feature alignment at $\eta = \Theta(\sqrt{N})$ (Lemma 6, Theorem 7, and Corollary 8).** Exploit the rank-one spike $\eta \sqrt{N} A$ inside $\sigma(W_1^\top x)$ to construct a low-norm second-layer witness achieving risk $O(\tau^* + \sqrt{\tau^* d/n} + d/n)$ and verify the separation from the kernel lower bound for $\sigma = \sigma^* = \operatorname{erf}$ and $\sigma = \sigma^* = \tanh$.
+1. **Conditional Gaussian equivalence for a bounded-order step (Theorem 3).** Establish near-orthogonality of the columns of $W_1$ using the control in Appendix C.1, Equation (C.3), and justify the transfer of Gaussian equivalence from initialization to the trained features for odd $\sigma$ on the independent ridge sample.
+2. **Small-step risk improvement (Theorem 5).** Derive the limiting risk difference from Appendix C.3, Equation (C.19), and prove its nonnegativity and the exact criterion $\delta=0$ if and only if $\mu_1\mu_1^*\eta=0$.
+3. **Large-step nonlinear feature alignment (Lemma 6, Theorem 7, and Corollary 8).** The definition of $\tau^*$ specifies the approximation target. Use the rank-one spike to construct and control the norm and prediction risk of a second-layer witness, including the case in which the infimum is not attained at a finite scale. Derive the ridge bound of order $\tau^*+\sqrt{\tau^*d/n}+d/n$ under the stated penalty conditions, then verify the strict fixed-kernel separation for both matched activation pairs, including the $O(d/n)$ rate for the error-function pair and the strict risk comparison for the hyperbolic-tangent pair.
 
 ## Sources
 
