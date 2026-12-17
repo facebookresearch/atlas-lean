@@ -28,9 +28,11 @@ The integral is taken in $H$.
 
 ## Expansion
 
-- Prove that for every real $x$, $e^{-|x|}=\int_0^\infty(2\pi s)^{-1/2}e^{-s/2}e^{-x^2/(2s)}\,ds$ (Driver, 2003, Chapter 47, §47.6.2, derivation of (47.10), p. 986).
+Attach the composition rule for the spectral calculus of a possibly unbounded self-adjoint operator needed for the square-root substitution (for the change of variable in the multiplication-operator model, see Teschl, §3.2, (3.67)–(3.69), p. 113). Driver, §47.6.2, immediately after (47.10), p. 986 (not read; unverified).
+
+- Prove that for every real $x$, $\frac12\int_0^\infty\frac{e^{-s/2-x^2/(2s)}}{\sqrt{2\pi s}}\,ds=\frac12e^{-|x|}$, the case $r=D=\frac12$, $x_0=0$ of [Non-equilibrium steady-state Laplace density of Brownian motion with resetting](../../../../Probability/stochastic-processes/stochastic-resetting-and-active-particles/brownian-resetting-capstone/brownian-resetting-ness-laplace-density.md).
 - Prove that if $A$ is a nonpositive self-adjoint operator and $B=\sqrt{-A}$, then $g(B)=h(A)$ for every bounded Borel function $g$ on $[0,\infty)$, where $h(\lambda)=g(\sqrt{-\lambda})$ for $\lambda\le0$ (used without proof in Driver, 2003, Chapter 47, §47.6.2, p. 986).
-- Prove that if $A$ is self-adjoint, $(s,\lambda)\mapsto f(s,\lambda)$ is jointly measurable and bounded, and $\varphi\in L^1(0,\infty)$, then $\bigl(\int_0^\infty\varphi(s)f(s,\cdot)\,ds\bigr)(A)v=\int_0^\infty\varphi(s)f(s,A)v\,ds$ for every $v\in H$, the right side a Bochner integral in $H$ (used without proof in Driver, 2003, Chapter 47, §47.6.2, p. 986).
+- Prove that if $A$ is self-adjoint, $(s,\lambda)\mapsto f(s,\lambda)$ is bounded, measurable in $s$ and Borel in $\lambda$ jointly, and $\varphi\in L^1(0,\infty)$, then $\bigl(\int_0^\infty\varphi(s)f(s,\cdot)\,ds\bigr)(A)v=\int_0^\infty\varphi(s)f(s,A)v\,ds$ for every $v\in H$, the right side a Bochner integral in $H$ (used without proof in Driver, 2003, Chapter 47, §47.6.2, p. 986).
 
 ## Sources
 
