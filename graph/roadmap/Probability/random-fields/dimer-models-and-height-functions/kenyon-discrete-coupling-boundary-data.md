@@ -6,17 +6,19 @@ Let $Y$ consist of the sites of $B_0$ outside $M$ adjacent to white sites of $M$
 
 ## Depends on
 
+
 - [Temperleyan polyominos and the marked boundary approximation](kenyon-temperleyan-polyomino-and-approximation.md)
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
 - [Kasteleyn's Pfaffian and determinant theorem for planar dimer models](kasteleyn-pfaffian-and-determinant-theorem.md)
+- [Finite-dual discrete Cauchy–Riemann equations](kenyon-finite-dual-cr-equations.md)
 
 ## Proof depends on
 
+
 - [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
-
-## Expansion
-
-State the discrete Cauchy–Riemann equations on the finite dual, their boundary extensions on the two black sublattices, and the corresponding single-valued conjugacy statement with the two-site source.
+- [The source in the finite coupling-column equations](kenyon-finite-coupling-cr-source.md)
+- [The two-site coupling source on the augmented black graph](kenyon-augmented-black-dipole.md)
+- [Single-valued conjugate of the coupling dipole](kenyon-single-valued-dimer-conjugate.md)
 
 ## Sources
 
