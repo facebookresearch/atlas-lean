@@ -74,13 +74,28 @@ theorem rightDerivedCompIso_hom_connecting_app (n : ℕ)
     have h := hF.delta_mapFunctor G n (n + 1) (ComplexShape.up_mk _ _ rfl)
     change e₃.inv ≫ dG ≫ e₁.hom = G.map d at h
     apply (cancel_epi e₃.inv).mp
+    dsimp only [K₁, K₃, RightDerivedDelta.RDhorseshoeF,
+      Functor.RightDerived.HorseshoeData.mapped,
+      Functor.RightDerived.HorseshoeData.diagram] at h ⊢
+    simp only [Functor.RightDerived.HorseshoeData.ofEndpoints_res₁,
+      Functor.RightDerived.HorseshoeData.ofEndpoints_res₃] at h ⊢
     simpa only [← Category.assoc, Iso.inv_hom_id, Category.id_comp] using h.symm
   have hb : b₃.hom ≫ dG = δG ≫ b₁.hom := by
     rw [hδG]
+    dsimp only [K₁, K₃, RightDerivedDelta.RDhorseshoeF,
+      Functor.RightDerived.HorseshoeData.mapped,
+      Functor.RightDerived.HorseshoeData.diagram]
+    simp only [Functor.RightDerived.HorseshoeData.ofEndpoints_res₁,
+      Functor.RightDerived.HorseshoeData.ofEndpoints_res₃]
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   have ha : G.map a₃.inv ≫ G.map δ = G.map d ≫ G.map a₁.inv := by
     have h : a₃.inv ≫ δ = d ≫ a₁.inv := by
       rw [hδ]
+      dsimp only [K₁, K₃, RightDerivedDelta.RDhorseshoeF,
+        Functor.RightDerived.HorseshoeData.mapped,
+        Functor.RightDerived.HorseshoeData.diagram]
+      simp only [Functor.RightDerived.HorseshoeData.ofEndpoints_res₁,
+        Functor.RightDerived.HorseshoeData.ofEndpoints_res₃]
       simp only [Category.assoc, Iso.inv_hom_id_assoc]
     exact (G.map_comp a₃.inv δ).symm.trans
       ((congrArg G.map h).trans (G.map_comp d a₁.inv))

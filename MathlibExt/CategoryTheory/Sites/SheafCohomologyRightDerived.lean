@@ -92,7 +92,7 @@ def gammaRightDerivedIsoSheafCohomology (n : ℕ) :
     (Sheaf.Γ J AddCommGrpCat.{w}).rightDerived n ⋙ (AddCommGrpCat.uliftFunctor.{u, w}) ≅
       (Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}) :=
   (Functor.rightDerivedCompIso (Sheaf.Γ J AddCommGrpCat.{w}) (AddCommGrpCat.uliftFunctor.{u, w}) n).symm ≪≫
-    ((gammaIntegralHomIso J).rightDerived n).symm ≪≫
+    (NatIso.rightDerived (gammaIntegralHomIso J) n).symm ≪≫
       Abelian.rightDerivedCoyonedaIsoExtFunctorObj ((constantSheaf J AddCommGrpCat.{w}).obj
       (AddCommGrpCat.of (ULift.{w} ℤ))) n
 
@@ -148,23 +148,32 @@ theorem gammaVanishesAbove_iff_smallSheafCohomology (d : ℕ) :
         (fun n => (Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{w})) d := by
   constructor
   · intro h n hn Q
-    let e : (Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{w}).obj Q ≃
-        (Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).obj Q := Abelian.Ext.chgUniv
-    letI : Subsingleton ((Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).obj Q) :=
-      AddCommGrpCat.subsingleton_of_isZero
-        ((gammaVanishesAbove_iff_sheafCohomology J d).mp h n hn Q)
-    letI : Subsingleton ((Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{w}).obj Q) :=
+    let Z := (constantSheaf J AddCommGrpCat.{w}).obj
+      (AddCommGrpCat.of (ULift.{w} ℤ))
+    let e : Abelian.Ext.{w} Z Q n ≃ Abelian.Ext.{max u w} Z Q n :=
+      Abelian.Ext.chgUniv
+    have hBig := (gammaVanishesAbove_iff_sheafCohomology J d).mp h n hn Q
+    change IsZero (AddCommGrpCat.of (Abelian.Ext.{max u w} Z Q n)) at hBig
+    letI : Subsingleton (Abelian.Ext.{max u w} Z Q n) :=
+      AddCommGrpCat.subsingleton_of_isZero hBig
+    letI : Subsingleton (Abelian.Ext.{w} Z Q n) :=
       ⟨fun x y => e.injective (Subsingleton.elim _ _)⟩
+    change IsZero (AddCommGrpCat.of (Abelian.Ext.{w} Z Q n))
     exact AddCommGrpCat.isZero_of_subsingleton _
   · intro h
     apply (gammaVanishesAbove_iff_sheafCohomology J d).mpr
     intro n hn Q
-    let e : (Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{w}).obj Q ≃
-        (Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).obj Q := Abelian.Ext.chgUniv
-    letI : Subsingleton ((Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{w}).obj Q) :=
-      AddCommGrpCat.subsingleton_of_isZero (h n hn Q)
-    letI : Subsingleton ((Sheaf.functorH J n : (Sheaf J AddCommGrpCat.{w}) ⥤ AddCommGrpCat.{max u w}).obj Q) :=
+    let Z := (constantSheaf J AddCommGrpCat.{w}).obj
+      (AddCommGrpCat.of (ULift.{w} ℤ))
+    let e : Abelian.Ext.{w} Z Q n ≃ Abelian.Ext.{max u w} Z Q n :=
+      Abelian.Ext.chgUniv
+    have hSmall := h n hn Q
+    change IsZero (AddCommGrpCat.of (Abelian.Ext.{w} Z Q n)) at hSmall
+    letI : Subsingleton (Abelian.Ext.{w} Z Q n) :=
+      AddCommGrpCat.subsingleton_of_isZero hSmall
+    letI : Subsingleton (Abelian.Ext.{max u w} Z Q n) :=
       ⟨fun x y => e.symm.injective (Subsingleton.elim _ _)⟩
+    change IsZero (AddCommGrpCat.of (Abelian.Ext.{max u w} Z Q n))
     exact AddCommGrpCat.isZero_of_subsingleton _
 
 end SmallCohomology
