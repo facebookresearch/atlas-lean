@@ -18,7 +18,8 @@ public import Mathlib.LinearAlgebra.Matrix.ToLin
 # Existence of matrix logarithms
 
 A matrix `B` with `exp B = A` is a logarithm of `A`. `exists_matrix_logarithm` states when a
-complex square matrix has a logarithm, and when a real one has a real logarithm. The examples
+complex square matrix has a logarithm, and two conditions under which a real one has a real
+logarithm. The examples
 below show matrices that meet the hypotheses: a rotation with no real eigenvalue, a diagonal
 matrix with positive eigenvalues, and `-1`, which has a negative eigenvalue but a nonzero
 determinant.
