@@ -132,9 +132,11 @@ and, if $r_1 > 0$, zero flux $\int_{S_r} B \cdot \hat{r} \, dS = 0$ through ever
 $r_1 < r < r_2$. Then there are $P, T \in C^\infty(V)$ with
 $B = \nabla \times \nabla \times (P x) + \nabla \times (T x)$ and
 $\int_{S_r} P = \int_{S_r} T = 0$ for each $r$; they satisfy $\mathcal{L}^2 P = x \cdot B$ and
-$\mathcal{L}^2 T = x \cdot (\nabla \times B)$; under the zero-mean normalization they are
-unique, and without it they are unique up to adding functions of $r$ alone; the toroidal part
-is tangent to the spheres and the poloidal part carries all of $x \cdot B$.
+$\mathcal{L}^2 T = x \cdot (\nabla \times B)$, where
+$\mathcal{L}^2 f = D(Df) + Df - |x|^2 \nabla^2 f$ with $D = x \cdot \nabla$, that is
+$\mathcal{L}^2 = -r^2 \nabla_H^2$; under the zero-mean normalization they are unique, and
+without it they are unique up to adding functions of $r$ alone; the toroidal part is tangent to
+the spheres and the poloidal part carries all of $x \cdot B$.
 
 Sources:
 - Mie, G. (1908). Beiträge zur Optik trüber Medien, speziell kolloidaler Metallösungen. *Annalen
@@ -287,10 +289,9 @@ private def radialField (c : ℝ) (B : ℝ → R3 → R3) (t : ℝ) (x : R3) : �
 
 /-- **Roberts–Scott–Backus frozen-flux null-flux theorem.**
 The core $|x| < c$ is a perfectly conducting fluid with smooth velocity $u$,
-$u \cdot \hat{r} = 0$ on $S = \{|x| = c\}$; the mantle is an insulator, and $B$ is smooth up to
-$S$ from inside, satisfies $\partial_t B = \nabla \times (u \times B)$ in the core, and has
-$B_r$ continuous across $S$ (so $B_r$ below is the core-side value). Let $Y$ be the flow of
-$u_H = u|_S$ on $S$. Then:
+$u \cdot \hat{r} = 0$ on $S = \{|x| = c\}$; the field $B$ is smooth up to $S$ from inside and
+satisfies $\partial_t B = \nabla \times (u \times B)$ in the core, and $B_r = B \cdot x / c$ on
+$S$. Let $Y$ be the flow of $u_H = u|_S$ on $S$. Then:
 1. $\partial_t B_r + \nabla_H \cdot (u_H B_r) = 0$ on $S$;
 2. for a closed region $S_0 \subseteq S$ bounded by a curve on which $B_r = 0$ and
    $\nabla_H B_r \ne 0$, $S(t) = Y(S_0, t)$ is again bounded by a null-flux curve and
@@ -352,7 +353,8 @@ private def IsWindSolution (G M c r₀ : ℝ) (v : ℝ → ℝ) : Prop :=
 /-- **Parker's transonic solar-wind critical-point theorem.**
 Let $G, M, c > 0$, $p = c^2 \rho$, and consider smooth steady flows $v, \rho > 0$ on
 $r > r_0 > 0$ with $(\rho v r^2)' = 0$ and $\rho v v' = -c^2 \rho' - GM \rho/r^2$; let
-$r_c = GM/(2c^2) > r_0$. Then:
+$r_c = GM/(2c^2) > r_0$, and
+$H(r, v) = v^2/c^2 - \ln(v^2/c^2) - 4 \ln(r/r_c) - 4 r_c/r$. Then:
 1. $(v - c^2/v)\, v' = 2c^2/r - GM/r^2$, and its smooth positive solutions are exactly the
    curves on which $H(r, v)$ is constant;
 2. the only singular point in $r, v > 0$ is $(r_c, c)$, where $H = -3$; the level set

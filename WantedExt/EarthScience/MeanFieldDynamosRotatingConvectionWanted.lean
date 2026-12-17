@@ -136,11 +136,14 @@ under space-time translations), isotropic (law invariant under proper rotations
 $u \mapsto R\, u(\cdot, R^{\mathsf{T}} \cdot)$, $R^{\mathsf{T}} R = 1$, $\det R = 1$) but not
 mirror-symmetric (law not invariant under parity $u \mapsto -u(\cdot, -\cdot)$), with
 square-integrable values and gradients and correlations integrable in the time lag. Then:
-1. Under first-order smoothing in the perfectly conducting limit, for a slowly varying
-   (affine, $\nabla \cdot \bar{B} = 0$) mean field the mean EMF is
-   $\mathcal{E} = \alpha \bar{B} - \beta \nabla \times \bar{B}$ with
-   $\alpha = -\frac{1}{3} \int_0^\infty \langle u'(x,t) \cdot \omega'(x,t-\tau) \rangle\, d\tau$
-   and $\beta = \frac{1}{3} \int_0^\infty \langle u'(x,t) \cdot u'(x,t-\tau) \rangle\, d\tau$.
+1. Under first-order smoothing in the perfectly conducting limit, for every affine mean field
+   $\bar{B}(x) = B_0 + G x$ with $\operatorname{tr} G = 0$ and every $(x, t)$, the mean EMF
+   $\mathcal{E}(x, t) = \int_0^\infty \mathbb{E}\bigl[u'(x, t) \times \nabla \times
+   (u'(\cdot, t - \tau) \times \bar{B})(x)\bigr]\, d\tau$ equals
+   $\alpha \bar{B}(x) - \beta \nabla \times \bar{B}(x)$ with
+   $\alpha = -\frac{1}{3} \int_0^\infty \mathbb{E}[u'(x,t) \cdot \omega'(x,t-\tau)]\, d\tau$,
+   where $\omega' = \nabla \times u'$, and
+   $\beta = \frac{1}{3} \int_0^\infty \mathbb{E}[u'(x,t) \cdot u'(x,t-\tau)]\, d\tau$.
 2. $\alpha$ and $\beta$ are constants (independent of $x$ and $t$).
 3. For constant $\alpha$, $\beta$ and solenoidal $\bar{B}$, the field
    $\nabla \times (\alpha \bar{B} - \beta \nabla \times \bar{B})$ equals
@@ -238,7 +241,11 @@ and $u \cdot n = 0$ on $|x| = a$; let $J = \mu_0^{-1} \nabla \times B$ and gravi
 $g = -g(r) \hat{r}$. If the magnetostrophic balance
 $2 \rho_0 \Omega \hat{z} \times u = -\nabla p + J \times B + \rho_0 \Theta g(r) \hat{r}$ holds in
 the ball (away from the origin, where $\hat{r}$ is undefined), then
-$\int_{C(s)} (J \times B)_\varphi \, dS = 0$ for every $0 < s < a$ and every time.
+$\int_{C(s)} (J \times B)_\varphi \, dS = 0$ for every $0 < s < a$ and every time, where
+$C(s) = \{(s \cos\varphi, s \sin\varphi, z) : 0 \le \varphi < 2\pi,\ |z| < \sqrt{a^2 - s^2}\}$ is
+the geostrophic cylinder, $dS = s\, d\varphi\, dz$, and $(J \times B)_\varphi$ is the azimuthal
+component $-\sin\varphi\, (J \times B)_x + \cos\varphi\, (J \times B)_y$ at
+$(s \cos\varphi, s \sin\varphi, z)$.
 
 Sources:
 - Taylor, J. B. (1963). The magneto-hydrodynamics of a rotating fluid and the earth's dynamo
@@ -330,13 +337,28 @@ private def busseCriticalRayleigh (noSlip : Bool) (E Pr : ℝ) : ℝ :=
 For a Boussinesq fluid in $r < r_o$ rotating with $\Omega \hat{z}$, gravity
 $-g_0 (r/r_o) \hat{r}$, uniform internal heating ($T_0 = -\beta r^2/2$, $\beta > 0$),
 impermeable isothermal boundary, either no-slip or stress-free, with $E = \nu/(\Omega r_o^2)$,
-$\mathrm{Pr} = \nu/\kappa$, $\mathrm{Ra} = \alpha \beta g_0 r_o^5/(\nu \kappa)$, at fixed
-$\mathrm{Pr}$ there are positive constants $C_R(\mathrm{Pr})$, $C_m(\mathrm{Pr})$,
-$C_\omega(\mathrm{Pr})$ such that, as $E \to 0$, the critical mode exists,
-$\mathrm{Ra}_c \sim C_R E^{-4/3}$, $m_c \sim C_m E^{-1/3}$ and
-$|\mathrm{Im}\, \sigma_c| \sim C_\omega (\nu/r_o^2) E^{-2/3}$, and the critical mode drifts
-prograde (phase speed $-\omega/m > 0$). The $E^{-1/3}$ azimuthal wavenumber is the
-$E^{1/3} r_o$ column width.
+$\mathrm{Pr} = \nu/\kappa$, $\mathrm{Ra} = \alpha \beta g_0 r_o^5/(\nu \kappa)$, work in units of
+length $r_o$, time $r_o^2/\nu$ and temperature $\beta r_o^2$. A marginal mode with azimuthal
+wavenumber $m \in \mathbb{Z}$ and frequency $\omega \in \mathbb{R}$ at $\mathrm{Ra}$ consists of
+smooth complex fields $U : \mathbb{R}^3 \to \mathbb{C}^3$ and
+$\Theta, P : \mathbb{R}^3 \to \mathbb{C}$ with $U(R_\alpha x) = e^{i m \alpha} R_\alpha U(x)$,
+$\Theta(R_\alpha x) = e^{i m \alpha} \Theta(x)$ and $P(R_\alpha x) = e^{i m \alpha} P(x)$ for all
+$x$ and all rotations $R_\alpha$ about $\hat{z}$, with $\Theta \ne 0$ somewhere in $|x| < 1$,
+which, with $\sigma = i \omega$, solve
+$\sigma U + (2/E)\, \hat{z} \times U
+= -\nabla P + \nabla^2 U + (\mathrm{Ra}/\mathrm{Pr})\, \Theta x$,
+$\nabla \cdot U = 0$ and $\sigma \Theta - x \cdot U = \mathrm{Pr}^{-1} \nabla^2 \Theta$ in
+$|x| < 1$, with $x \cdot U = 0$, $\Theta = 0$ and either $U = 0$ (no-slip) or zero tangential
+traction $S x - (x \cdot S x)\, x = 0$, $S_{ij} = (\partial_i U_j + \partial_j U_i)/2$
+(stress-free) on $|x| = 1$; here $x \cdot U = \sum_i x_i U_i$ (no complex conjugation). Let
+$\mathrm{Ra}_c(E)$ be the infimum of the $\mathrm{Ra} > 0$ that have a marginal mode. At fixed
+$\mathrm{Pr} > 0$ there are positive constants $C_R(\mathrm{Pr})$, $C_m(\mathrm{Pr})$,
+$C_\omega(\mathrm{Pr})$ such that, as $E \to 0^+$: for all small $E$ some marginal mode exists at
+$\mathrm{Ra}_c(E)$; $\mathrm{Ra}_c E^{4/3} \to C_R$; and for every choice of marginal modes
+$(m_c(E), \omega_c(E))$ at $\mathrm{Ra}_c(E)$ for all small $E$, $|m_c| E^{1/3} \to C_m$,
+$|\omega_c| E^{2/3} \to C_\omega$, and $m_c \omega_c < 0$ for all small $E$, so the critical
+mode drifts prograde (phase speed $-\omega_c/m_c > 0$). The $E^{-1/3}$ azimuthal wavenumber is
+the $E^{1/3} r_o$ column width.
 
 Sources:
 - Busse, F. H. (1970). Thermal instabilities in rapidly rotating systems. *Journal of Fluid
@@ -429,18 +451,31 @@ private def rotatingCritical (Ta : ℝ) : ℝ := sInf (rotatingMarginal Ta '' Io
 private def hydromagneticCritical (Q : ℝ) : ℝ := sInf (hydromagneticMarginal Q '' Ioi 0)
 
 /-- **Chandrasekhar's onset theorems for rotating and hydromagnetic convection.**
-For a horizontally unbounded Boussinesq layer heated from below with stress-free isothermal
-boundaries, $\mathrm{Ra} = g \alpha \Delta T d^3/(\nu \kappa)$,
-$\mathrm{Ta} = 4 \Omega^2 d^4/\nu^2$, $Q = B_0^2 d^2/(\mu_0 \rho \nu \eta)$, and stationary
-onset (exchange of stabilities; only stationary modes are considered):
-1. Rotation: for each wavenumber $a > 0$, the least $\mathrm{Ra}$ with a stationary mode is
-   $\mathrm{Ra}(a) = ((\pi^2 + a^2)^3 + \pi^2 \mathrm{Ta})/a^2$;
+For a horizontally unbounded Boussinesq layer $0 < z < 1$ heated from below, in units of depth
+$d$, velocity $\kappa/d$ and temperature $\Delta T$, let
+$\mathrm{Ra} = g \alpha \Delta T d^3/(\nu \kappa)$, $\mathrm{Ta} = 4 \Omega^2 d^4/\nu^2$ and
+$Q = B_0^2 d^2/(\mu_0 \rho \nu \eta)$. A stationary mode of wavenumber $a > 0$ is a normal
+mode, each field of the form $f(z)\, e^{i(k_x x + k_y y)}$ with $k_x^2 + k_y^2 = a^2$ and a
+smooth complex profile $f$; write $u = (u_x, u_y, w)$. In the rotating case it consists of
+$(u, \theta, p)$ with $(u, \theta) \ne 0$ at some $0 < z < 1$, solving
+$\mathrm{Ta}^{1/2} \hat{z} \times u = -\nabla p + \nabla^2 u + \mathrm{Ra}\, \theta \hat{z}$,
+$\nabla \cdot u = 0$ and $\nabla^2 \theta + w = 0$ in $0 < z < 1$,
+with the stress-free isothermal conditions $w = \partial_z u_x = \partial_z u_y = \theta = 0$ at
+$z = 0, 1$. In the magnetic case it consists of $(u, b, \theta, p)$, with the field perturbation
+$b$ scaled by $B_0 \kappa/\eta$ and $w \ne 0$ at some $0 < z < 1$, solving
+$0 = -\nabla p + \nabla^2 u + \mathrm{Ra}\, \theta \hat{z} + Q\, \partial_z b$,
+$\nabla^2 b + \partial_z u = 0$, $\nabla \cdot u = \nabla \cdot b = 0$ and
+$\nabla^2 \theta + w = 0$ in $0 < z < 1$, with the same wall conditions and $\partial_z b_z = 0$
+at $z = 0, 1$. Only stationary modes are considered (exchange of stabilities). Then:
+1. Rotation ($\mathrm{Ta} \ge 0$): for each wavenumber $a > 0$, the least $\mathrm{Ra}$ with a
+   stationary mode is $\mathrm{Ra}(a) = ((\pi^2 + a^2)^3 + \pi^2 \mathrm{Ta})/a^2$;
    $\mathrm{Ra}_c = \min_{a>0} \mathrm{Ra}(a)$ is attained,
-   $\mathrm{Ra}_c \sim 3 (\pi^2/2)^{2/3} \mathrm{Ta}^{2/3}$ and
-   $a_c \sim (\pi^2 \mathrm{Ta} / 2)^{1/6}$ as $\mathrm{Ta} \to \infty$.
-2. Vertical field: the least such $\mathrm{Ra}$ is
+   $\mathrm{Ra}_c \sim 3 (\pi^2/2)^{2/3} \mathrm{Ta}^{2/3}$, and every choice of minimizer
+   $a_c(\mathrm{Ta})$ has $a_c \sim (\pi^2 \mathrm{Ta} / 2)^{1/6}$ as $\mathrm{Ta} \to \infty$.
+2. Vertical field ($Q \ge 0$): the least such $\mathrm{Ra}$ is
    $\mathrm{Ra}(a) = (\pi^2 + a^2)((\pi^2 + a^2)^2 + \pi^2 Q)/a^2$; $\mathrm{Ra}_c$ is attained,
-   $\mathrm{Ra}_c / (\pi^2 Q) \to 1$ and $a_c \sim (\pi^4 Q / 2)^{1/6}$ as $Q \to \infty$.
+   $\mathrm{Ra}_c / (\pi^2 Q) \to 1$, and every choice of minimizer $a_c(Q)$ has
+   $a_c \sim (\pi^4 Q / 2)^{1/6}$ as $Q \to \infty$.
 3. $\mathrm{Ta} = Q = 0$ gives $\mathrm{Ra}_c = 27 \pi^4 / 4$.
 
 Sources:
@@ -490,28 +525,34 @@ private def nusselt (Lx Ly : ℝ) (u : ℝ → R3 → R3) (T : ℝ → R3 → �
 private def ez : R3 := ![0, 0, 1]
 
 /-- **Howard–Busse and Doering–Constantin Nusselt-number upper bound.**
-For nondimensional Boussinesq convection on $[0, L_x] \times [0, L_y] \times [0, 1]$, periodic
-in $x$ and $y$, governed by $\mathrm{Pr}^{-1} (\partial_t u + u \cdot \nabla u) + \nabla p
+For nondimensional Boussinesq convection in the slab $\mathbb{R}^2 \times [0, 1]$, let $(u, p, T)$
+be smooth on $[0, \infty) \times \mathbb{R}^2 \times [0, 1]$, periodic in $x$ and $y$ with periods
+$L_x, L_y > 0$, and governed for $t > 0$ and $0 < z < 1$ by
+$\mathrm{Pr}^{-1} (\partial_t u + u \cdot \nabla u) + \nabla p
 = \nabla^2 u + \mathrm{Ra}\, T \hat{z}$,
 $\nabla \cdot u = 0$ and $\partial_t T + u \cdot \nabla T = \nabla^2 T$, with $u = 0$ at
-$z = 0, 1$, $T = 1$ at $z = 0$, $T = 0$ at $z = 1$, there is an absolute constant $c$
-(independent of $\mathrm{Pr}$, $L_x$, $L_y$ and the initial data) with
+$z = 0, 1$, $T = 1$ at $z = 0$, $T = 0$ at $z = 1$. There is an absolute constant $c$
+(independent of $\mathrm{Pr} > 0$, $L_x$, $L_y$ and the solution) with
 $\mathrm{Nu} \le c\, \mathrm{Ra}^{1/2}$ for every $\mathrm{Ra} \ge 1$, where
-$\mathrm{Nu} = 1 + \limsup_{\tau \to \infty} \tau^{-1} \int_0^\tau \langle w T \rangle \, dt$ and
-$\langle \cdot \rangle$ is the average over the cell. By Lean's convention this $\limsup$ is $0$
-when the time averages are unbounded, which can only weaken the target. This target covers the
-smooth (classical) global solutions, which are in particular Leray–Hopf weak solutions
-satisfying the energy inequalities.
+$\mathrm{Nu} = 1 + \limsup_{\tau \to \infty} \tau^{-1} \int_0^\tau \langle w T \rangle \, dt$,
+$w = u_z$, and $\langle f \rangle = (L_x L_y)^{-1} \int_{[0, L_x] \times [0, L_y] \times [0, 1]} f$
+is the average over the cell. By Lean's convention this $\limsup$ is $0$ when the time averages
+are unbounded, which can only weaken the target.
 
 Sources:
 - Howard, L. N. (1963). Heat transport by turbulent convection. *Journal of Fluid Mechanics*
-  17(3), pp. 405-432, https://doi.org/10.1017/s0022112063001427 (not read; unverified).
+  17(3), pp. 405-432, https://doi.org/10.1017/s0022112063001427, credited for the bound through
+  Goluskin (2016), Ch. 2 (not read; unverified).
 - Busse, F. H. (1969). On Howard's upper bound for heat transport by turbulent convection.
-  *Journal of Fluid Mechanics* 37(3), pp. 457-477, https://doi.org/10.1017/s0022112069000668
-  (not read; unverified).
+  *Journal of Fluid Mechanics* 37(3), pp. 457-477, https://doi.org/10.1017/s0022112069000668,
+  credited for the bound through Goluskin (2016), Ch. 2 (not read; unverified).
 - Doering, C. R. and Constantin, P. (1996). Variational bounds on energy dissipation in
   incompressible flows. III. Convection. *Physical Review E* 53(6), pp. 5957-5981,
-  https://doi.org/10.1103/physreve.53.5957 (not read; unverified). -/
+  https://doi.org/10.1103/physreve.53.5957, credited for the bound through Goluskin (2016),
+  Ch. 2 (not read; unverified).
+- Goluskin, D. (2016). *Internally Heated Convection and Rayleigh–Bénard Convection*. Springer
+  International Publishing, Ch. 2 "Stabilities and Bounds", pp. 27-48,
+  https://doi.org/10.1007/978-3-319-23941-5 (not read; unverified). -/
 public theorem_wanted howard_busse_constantin_doering_nusselt_bound :
     ∃ c : ℝ, ∀ (Pr Lx Ly Ra : ℝ) (u : ℝ → R3 → R3) (p T : ℝ → R3 → ℝ),
       0 < Pr → 0 < Lx → 0 < Ly → 1 ≤ Ra →

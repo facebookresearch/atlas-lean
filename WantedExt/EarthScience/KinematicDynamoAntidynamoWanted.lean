@@ -108,8 +108,7 @@ $\Omega \times [0, T]$ with flow map $X(a, t)$: $\partial_t X = u(X, t)$, $X(a, 
 is given on an open set $\Omega_0$ with $K \subseteq \Omega_0 \subseteq \Omega$. Let $B$ be $C^1$
 on $\Omega \times [0, T]$ with $\partial_t B = \nabla \times (u \times B)$ and
 $\nabla \cdot B = 0$. Then:
-1. For every compact oriented $C^1$ surface patch $S_0 = \varphi(D) \subseteq K$ (a piecewise
-   $C^1$ surface is a finite union of such patches, and flux is additive), the flux of
+1. For every compact oriented $C^1$ surface patch $S_0 = \varphi(D) \subseteq K$, the flux of
    $B(\cdot, t)$ through the material surface $S(t) = X(S_0, t)$ equals its flux at $t = 0$ for
    all $0 \le t \le T$, i.e. $\frac{d}{dt} \int_{S(t)} B \cdot dS = 0$.
 2. (Cauchy solution) If $\rho > 0$ is a $C^1$ density with
@@ -218,9 +217,11 @@ velocity $u$, smooth on $[0, \infty) \times \bar{V}$, with $u$ and $\nabla u$ bo
 $t$, $\nabla \cdot u = 0$ in $V$ and $u \cdot n = 0$ on $|x| = a$; and a field $B$, jointly smooth
 on $[0, \infty) \times \bar{V}$ and on $[0, \infty) \times \overline{\hat{V}}$, continuous on
 $\mathbb{R}^3$, solenoidal off $|x| = a$, curl-free in $\hat{V}$, $O(|x|^{-3})$ at infinity, with
-$\partial_t B = \nabla \times (u \times B) + \eta \nabla^2 B$ in $V$. If $u(\cdot, t)$ is
-axisymmetric on $\bar{V}$ and $B(\cdot, t)$ is axisymmetric on $\mathbb{R}^3$ for every $t \ge 0$,
-then $\int_{\mathbb{R}^3} |B(x, t)|^2 \, d^3x \to 0$ as $t \to \infty$. In particular, when $u$
+$\partial_t B = \nabla \times (u \times B) + \eta \nabla^2 B$ in $V$. Suppose that for every
+$t \ge 0$ the fields $F = u(\cdot, t)$ on $\bar{V}$ and $F = B(\cdot, t)$ on $\mathbb{R}^3$ are
+axisymmetric about the $z$-axis, i.e. $F(R_\alpha x) = R_\alpha F(x)$ for all $x$ in that set and
+all rotations $R_\alpha$ about $\hat{z}$. Then
+$\int_{\mathbb{R}^3} |B(x, t)|^2 \, d^3x \to 0$ as $t \to \infty$. In particular, when $u$
 is steady, the only steady axisymmetric solution is $B \equiv 0$ (Cowling's original form).
 
 Sources:
@@ -276,8 +277,14 @@ public theorem_wanted zeldovich_planar_antidynamo_theorem
     Tendsto (fun t => ∫ x, normSq (B t x)) atTop (nhds 0)
 
 /-- **Elsasser–Bullard–Gellman toroidal-velocity anti-dynamo theorem.**
-In the spherical kinematic induction problem (the same induction problem as in Cowling's
-theorem), suppose the velocity is purely toroidal, $x \cdot u \equiv 0$ on $\bar{V}$. Then the
+Consider a conducting ball $V = \{|x| < a\}$, $a > 0$, of constant diffusivity $\eta > 0$ in an
+insulating exterior $\hat{V} = \{|x| > a\}$; a velocity $u$, smooth on $[0, \infty) \times \bar{V}$,
+with $u$ and $\nabla u$ bounded uniformly in $t$, $\nabla \cdot u = 0$ in $V$ and $u \cdot n = 0$
+on $|x| = a$; and a field $B$, jointly smooth on $[0, \infty) \times \bar{V}$ and on
+$[0, \infty) \times \overline{\hat{V}}$, continuous on $\mathbb{R}^3$, solenoidal off $|x| = a$,
+curl-free in $\hat{V}$, $O(|x|^{-3})$ at infinity, with
+$\partial_t B = \nabla \times (u \times B) + \eta \nabla^2 B$ in $V$. No symmetry is assumed.
+Suppose the velocity is purely toroidal, $x \cdot u \equiv 0$ on $\bar{V}$. Then the
 radial scalar $P = x \cdot B$ satisfies the passive scalar equation
 $\partial_t P + u \cdot \nabla P = \eta \nabla^2 P$ in $V$, $P$ is harmonic in $\hat{V}$, and
 $\int_{\mathbb{R}^3} |B(x, t)|^2 \, d^3x \to 0$ as $t \to \infty$.
@@ -313,14 +320,21 @@ private def magneticEnergy (B : ℝ → R3 → R3) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ x, normSq (B t x)
 
 /-- **Backus's magnetic Reynolds number lower-bound theorem.**
-In the spherical kinematic induction problem of Cowling's theorem (no symmetry assumed), let $U$
-bound $|u|$ and let $e$ bound the largest strain eigenvalue $\lambda_{\max}(S)$
-($v \cdot S v \le e |v|^2$) on $V \times [0, \infty)$; the statement for every such upper bound
-is equivalent to the statement for the suprema $U = \sup |u|$, $e = \sup \lambda_{\max}(S)$. With
-$R_m = a U / \eta$,
-$R_{m,\mathrm{strain}} = a^2 e / \eta$, and $E(t) = \frac{1}{2} \int |B|^2$:
-1. (variational inequality) every admissible field satisfies
-   $\int_V |\nabla \times B|^2 \ge (\pi^2 / a^2) \int_{\mathbb{R}^3} |B|^2$;
+Consider a conducting ball $V = \{|x| < a\}$, $a > 0$, of constant diffusivity $\eta > 0$ in an
+insulating exterior $\hat{V} = \{|x| > a\}$; a velocity $u$, smooth on $[0, \infty) \times \bar{V}$,
+with $u$ and $\nabla u$ bounded uniformly in $t$, $\nabla \cdot u = 0$ in $V$ and $u \cdot n = 0$
+on $|x| = a$; and a field $B$, jointly smooth on $[0, \infty) \times \bar{V}$ and on
+$[0, \infty) \times \overline{\hat{V}}$, continuous on $\mathbb{R}^3$, solenoidal off $|x| = a$,
+curl-free in $\hat{V}$, $O(|x|^{-3})$ at infinity, with
+$\partial_t B = \nabla \times (u \times B) + \eta \nabla^2 B$ in $V$. No symmetry is assumed.
+Let $U$ bound $|u|$ and let $e$ bound the largest eigenvalue $\lambda_{\max}(S)$ of the strain
+$S_{ij} = (\partial_i u_j + \partial_j u_i)/2$ ($v \cdot S v \le e |v|^2$ for all $v$) on
+$V \times [0, \infty)$. With $R_m = a U / \eta$, $R_{m,\mathrm{strain}} = a^2 e / \eta$, and
+$E(t) = \frac{1}{2} \int_{\mathbb{R}^3} |B(x, t)|^2 \, d^3x$:
+1. (variational inequality) every field $b$ that is $C^\infty$ on $|x| \le a$ and on $|x| \ge a$,
+   continuous on $\mathbb{R}^3$, solenoidal in $|x| < a$ and in $|x| > a$, curl-free in $|x| > a$
+   and $O(|x|^{-3})$ as $|x| \to \infty$ satisfies
+   $\int_V |\nabla \times b|^2 \ge (\pi^2 / a^2) \int_{\mathbb{R}^3} |b|^2$;
 2. (strain bound) $E(t) \le E(0) \exp(-(2\eta/a^2)(\pi^2 - R_{m,\mathrm{strain}}) t)$;
 3. (speed bound) if $R_m \le \pi$, $E(t) \le E(0) \exp(-(2\pi\eta/a^2)(\pi - R_m) t)$;
 4. hence a solution whose energy does not decay to zero requires $R_m \ge \pi$ and
