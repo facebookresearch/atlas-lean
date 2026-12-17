@@ -52,6 +52,8 @@ theorem](../../../../Analysis/inequalities/numerical-bounds-of-the-gaudron-r-mon
 - [The Hermite constant in dimension 6](hermite-constant-dimension-six.md)
 - [Blichfeldt's bound for even-dimensional Hermite constants](blichfeldt-bound-even-dimensional-hermite-constants.md)
 - [A Lagrangian subgroup of the polarization kernel](lagrangian-subgroup-of-polarization-kernel.md)
+- [Index of the period lattice under a complex isogeny](period-lattice-index-under-isogeny.md)
+- [Period decomposition under the orthogonal addition isogeny](periods-of-orthogonal-addition.md)
 
 ## Sources
 
