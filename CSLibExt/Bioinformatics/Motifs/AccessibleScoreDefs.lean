@@ -5,21 +5,19 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Motifs.AccessibleScore
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 
-/-! # NP-hardness of ACCESSIBLE SCORE and exact P-value computations
+/-!
+# The reductions behind the hardness of exact P-values and score thresholds
 
-The input tables, natural numbers, rational numerator/denominator pairs, and signed outputs
-use binary encodings. Polynomial time is the repository's Turing-machine notion, measured
-in encoded input length. Algorithms are total; their specifications constrain valid inputs.
-
-The score-to-P-value reduction compares two exact rational tails. The inverse reduction
-binary-searches ranks among the `2 ^ m` equally likely words, using `m + 1` queries.
+The two-letter background, the exact score-to-P-value and P-value-to-threshold computations, and
+the two reductions of the accessible score problem to them (a comparison of two tails, and a
+binary search on ranks); see `AccessibleScoreHardness` for the statements.
 
 Source: H. Touzet and J.-S. Varré, *Efficient and accurate P-value computation for Position
 Weight Matrices*, Algorithms for Molecular Biology 2 (2007), 15, Theorem 1 and Lemma 1,
@@ -117,32 +115,5 @@ def UniformThresholdReduction : Prop :=
     IsPolyTime f → IsPolyTime (accessibleViaThreshold f)) ∧
   (∀ f : List Bool × (ℕ × ℕ) → Bool × ℕ, ExactUniformThreshold f →
     ∀ x : List Bool, natAccessibleDec x = accessibleViaThreshold f x)
-
-/-- **Exact P-values and score thresholds of position weight matrices have no polynomial-time
-algorithm unless P = NP**, already for two-letter integer matrices. For every fixed rational
-two-letter background `0 < a < d`, the background is normalized and every word has positive
-probability; exact score-to-P-value computation admits the two-call polynomial-time reduction
-above, so it has no polynomial-time algorithm unless `P = NP`. Under a uniform background, exact
-P-value-to-threshold computation, with the highest-accessible-score convention, admits the
-polynomial-time rank-search reduction above and likewise has no polynomial-time algorithm unless
-`P = NP`.
-
-Source: H. Touzet and J.-S. Varré, "Efficient and accurate P-value computation for Position
-Weight Matrices", Algorithms for Molecular Biology 2 (2007), 15, section "Complexity of the
-P-value problem": Theorem 1, the two-letter instances in the proof of Lemma 1, and the
-subsections "Reduction to the From score to P-value problem" (any background giving every word
-positive probability) and "Reduction to the From P-value to score problem" (uniform
-background). The fixed two-letter backgrounds here combine those reductions with Lemma 1's
-instances. https://doi.org/10.1186/1748-7188-2-15. -/
-public theorem_wanted pValue_threshold_not_polyTime :
-    (∀ a d : ℕ, 0 < a → a < d →
-      MathlibExt.Probability.FiniteDist.IsDist (binaryBackground a d) ∧
-      (∀ m : ℕ, ∀ w : Fin m → Bool, 0 < bgLik (binaryBackground a d) w) ∧
-      PValueReduction a d ∧
-      (P ≠ NP → ¬ ∃ f : List Bool → ℕ × ℕ,
-        IsPolyTime f ∧ ExactPValue a d f)) ∧
-    UniformThresholdReduction ∧
-    (P ≠ NP → ¬ ∃ f : List Bool × (ℕ × ℕ) → Bool × ℕ,
-      IsPolyTime f ∧ ExactUniformThreshold f)
 
 end WantedExt.Biology.AccessibleScoreWanted
