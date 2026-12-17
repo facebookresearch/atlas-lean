@@ -19,11 +19,16 @@ Undecidability had previously been known only when $Q_0$ may be context-free. De
 
 ## Proof depends on
 
-None.
+
+- [An Escape step can extend a homomorphism](escape-step-extends-homomorphisms.md)
 
 ## Expansion
 
-The reduction starts from a grid tiling problem: given a set of shades (including black) and a set of forbidden pairs of shaded edges, is there a square grid of some size whose horizontal and vertical edges carry shades, whose bottom-left vertical edge and upper-right horizontal edge are black, and which contains no forbidden path of length $2$. This problem is undecidable by a standard encoding of Turing machine computations. From an instance the proof builds regular path queries $\mathcal{Q}$ and $Q_0$ so that non-determinacy is witnessed by a structure built from red and green copies of the query paths (the "escape" from a red chain), which exists exactly when a correct grid exists. Accepting machines yield negative instances and non-accepting machines positive ones, which gives co-r.e.-hardness for both versions.
+The starting problem (Definition IV.1) asks whether a finite directed square grid of positive side length can be shaded using a given finite set of shades containing black. Horizontal edges point right and vertical edges point up. The bottom-left vertical edge and upper-right horizontal edge must be black, and no directed path of length two may have an ordered pair of direction-and-shade labels on the forbidden list. The reduction needs the encoding of Turing-machine acceptance on empty input as existence of such a grid. Lemma IV.2 states undecidability but does not give that encoding.
+
+The query reduction needs the explicit construction of the views $\mathcal{Q}$ and target $Q_0$ from the tiling instance, the red–green characterization of non-determinacy, and the rules of Escape. The one-step extension lemma supplies compatible homomorphisms one move at a time. The remaining Escape argument needs to show that the union of a play satisfies the regular constraints and to iterate the extension lemma to obtain a winning play from a red–green counterexample.
+
+For correctness, show that with no valid grid, any Escape play from a green $Q_0$ chain eventually produces a red $Q_0$ path between the same endpoints. This requires restricting the initial chain, ruling out the patterns forbidden in a winning play, identifying the resulting grid after forgetting the shades, and then restoring the shades to detect a violated tiling condition. Conversely, a valid grid supplies shades for a finite red–green counterexample. Composing these steps with the machine encoding must send accepting machines to negative determinacy instances and non-accepting machines to positive instances, establishing co-r.e.-hardness in both the finite and unrestricted cases.
 
 ## Sources
 
