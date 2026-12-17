@@ -340,15 +340,7 @@ private theorem triple_series_mod_eight :
         (m := 2) (by decide)
   have hone : HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (i + 1)) (qEulerProduct 1) := by
     simpa only [qEulerProduct_one] using WithPiTopology.hasProd_one_sub_X_pow ℤ
-  have hmul : Multipliable (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (2 * (i + 1))) := by
-    simp_rw [sub_eq_add_neg]
-    apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
-    simp only [order_neg, order_X_pow]
-    exact ENat.tendsto_natCast_nhds_top.comp (Filter.tendsto_atTop_mono
-      (fun i : ℕ => by omega : ∀ i : ℕ, i + 1 ≤ 2 * (i + 1))
-      (Filter.tendsto_add_atTop_nat 1))
-  have htwo : HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (2 * (i + 1)))
-      (qEulerProduct 2) := hmul.hasProd
+  have htwo := hasProd_qEulerProduct 2 two_ne_zero
   have hX : φ (X : ℤ⟦X⟧) = X := by simp [φ]
   have htwomap := htwo.map φ hcont
   simp only [Function.comp_def, map_sub, map_one, map_pow, hX] at htwomap
