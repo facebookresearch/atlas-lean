@@ -21,3 +21,5 @@ Quasilinear 1D hyperbolic balance laws, Riemann invariants, Coron–Bastin–d'A
 - [Stabilization of ring-road stop-and-go traffic waves by a single Lagrangian autonomous vehicle](lagrangian-av-stabilization-of-ring-road-stop-and-go-waves.md)
 - [Local exact boundary controllability of 1D quasilinear hyperbolic systems](exact-boundary-controllability-1d-quasilinear-hyperbolic.md)
 - [Boundary stabilization of 1D nonlinear hyperbolic balance laws on networks](boundary-stabilization-of-hyperbolic-networks-frontier.md)
+- [Scalar conservation law with total-mass velocity and boundary flux feedback](nonlocal-velocity-flux-feedback.md)
+- [L¹ monotonicity under zero-reference nonlocal flux feedback](nonlocal-feedback-l1-monotonicity.md)
