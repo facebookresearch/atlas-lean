@@ -109,22 +109,13 @@ theorem erlang_loss_stationarity (c : ℕ) {arrival service : ℝ} (ha : 0 ≤ a
   obtain ⟨hbal, hstat, huniq, _⟩ := finite_birth_death_stationary_law hQ hband hd
   obtain ⟨hp0, hp1, _⟩ := (huniq p).mpr rfl
   have hπ : p = π := by
-    by_cases hc : 1 ≤ c
-    · have hadj (k : Fin c) : arrival * p k.castSucc = (k.succ.val : ℝ) * service * p k.succ := by
-        have h : p k.castSucc * Q k.castSucc k.succ = p k.succ * Q k.succ k.castSucc :=
-          hbal k.castSucc k.succ
-        rw [hup, hdown] at h
-        simpa only [mul_comm (p _) _] using h
-      have h := (erlang_loss_balance_iff c hc ha hs p).mp ⟨hp0, hp1, hadj⟩
-      funext i; exact (h i).trans (congrArg (fun z ↦ w i / z) (Fin.sum_univ_eq_sum_range w _))
-    · obtain rfl : c = 0 := by omega
-      funext i
-      have hi : i = 0 := Fin.ext (by simp)
-      subst i
-      have hp : p 0 = 1 := by
-        rw [Fin.sum_univ_castSucc] at hp1
-        simpa using hp1
-      simpa [π, w, Z] using hp
+    have hadj (k : Fin c) : arrival * p k.castSucc = (k.succ.val : ℝ) * service * p k.succ := by
+      have h : p k.castSucc * Q k.castSucc k.succ = p k.succ * Q k.succ k.castSucc :=
+        hbal k.castSucc k.succ
+      rw [hup, hdown] at h
+      simpa only [mul_comm (p _) _] using h
+    have h := (erlang_loss_balance_iff c ha hs p).mp ⟨hp0, hp1, hadj⟩
+    funext i; exact (h i).trans (congrArg (fun z ↦ w i / z) (Fin.sum_univ_eq_sum_range w _))
   refine ⟨hπ ▸ hp0, hπ ▸ hp1, hπ ▸ hbal, fun t _ ↦ hπ ▸ hstat t, ?_, rfl, by simp [B, w, Z],
     erlang_recursion (div_nonneg ha hs.le), ?_⟩
   · intro hp

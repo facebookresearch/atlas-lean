@@ -195,8 +195,9 @@ theorem sum_bundle_roundRobin [Fintype β] [DecidableEq ι] (σ : Fin n ≃ ι) 
 theorem ofNat_turn (r : ℕ) (p : Fin n) : Fin.ofNat n (r * n + p.val) = p :=
   Fin.ext (by simp [Fin.ofNat, Nat.add_mod, Nat.mod_eq_of_lt p.isLt])
 
-theorem ofNat_val (p : Fin n) : Fin.ofNat n p.val = p := by
-  simp
+@[deprecated "Use `Fin.ofNat_val_eq_self`." (since := "2026-12-15")]
+theorem ofNat_val (p : Fin n) : Fin.ofNat n p.val = p :=
+  Fin.ofNat_val_eq_self p
 
 -- A draft picks, at each turn, an item the agent values at least as much as any later pick.
 theorem turnValue_le_of_draft {σ : Fin n ≃ ι} {w : ι → β → ℝ} {pick : Fin m ≃ β}
@@ -639,7 +640,7 @@ theorem ef1_doubleRoundRobinAllocation [Fintype γ] [DecidableEq γ] [DecidableE
     · rcases hg : goods ⟨_, hT⟩ with g | d
       · have hgj : A g.1 = j := by
           rw [hA, doubleRoundRobinAllocation_of_goods hg]
-          simp only [ofNat_val, Fin.rev_rev, Equiv.apply_symm_apply]
+          simp only [Fin.ofNat_val_eq_self, Fin.rev_rev, Equiv.apply_symm_apply]
         have hgi : g.1 ∉ bundle A i := fun hx => (by
           rw [hmem, hgj] at hx
           exact hij.ne (congrArg order.symm hx.symm))

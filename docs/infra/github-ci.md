@@ -3,8 +3,7 @@
 What GitHub's CI does for ATLAS: the workflows in
 [`.github/workflows/`](../../.github/workflows), whose files are the reference.
 They run on GitHub, and every contributor sees them on their pull requests.
-They do not decide what lands: the maintainers' internal merge queue does,
-with its own checks, off GitHub ([Merge checks](merge-checks.md)).
+What lands, and by which route, is in [Merging](merging.md).
 
 ## What it is for
 
@@ -22,14 +21,15 @@ with its own checks, off GitHub ([Merge checks](merge-checks.md)).
    Lean, the scripts' tests pass. A red result is fixed or reverted by a new
    commit.
 6. **Propose toolchain bumps,** weekly.
-7. **Stand by as a backstop.** Anything merged through GitHub's merge queue,
-   which the maintainers do not use today, runs every required check first.
+7. **Check what the merge queue lands.** Maintainers with write access queue
+   approved pull requests under a merge task
+   ([GitHub's merge queue](merging.md#githubs-merge-queue)); every merge group
+   runs every required check first.
 
 ## Required checks
 
-GitHub's rules for `main` require these five, on every pull request and on
-anything merged through GitHub's merge queue (the maintainers' pushes bypass
-them):
+GitHub's rules for `main` require these five contexts on every pull request
+and every merge group (the maintainers' pushes bypass them):
 
 - `repository integrity`
 - `build`
@@ -43,16 +43,19 @@ them):
 | build | `ci.yml` | compiles every library, so every proof; no `sorry` or `native_decide`; only the three standard axioms; all modules load together | hours from scratch, much less from the cache |
 | check the graph | `ci.yml` | `autoform check`: pages and links agree with the Lean; the card move ledger | minutes, no Lean build |
 | source-diagnostics | `source-diagnostics.yml` | reports definitions that share a short name across files and the statements marked as wanted; fails only on its own errors | minutes |
-| guard | `bump-guard.yml` | the toolchain pins ([Version bumps](version-bumps.md)) and the CLA | minutes; runs again on every label change |
+| guard | `bump-guard.yml` | the toolchain pins ([Version bumps](version-bumps.md)) and the CLA | minutes; runs again on every label change of an open pull request |
+
+Every merge group also requires `Public references`, the leak check: a failed
+or cancelled run of it there drops the group, so there it is no advisory check.
 
 ## When each workflow runs
 
 | Workflow | Pull request | Push to `main` | Merge group | Schedule or by hand |
 | --- | --- | --- | --- | --- |
-| `ci.yml` | skipped (counts as passed) | yes, everything, on the 16-core runner | yes | by hand |
-| `source-diagnostics.yml` | skipped (counts as passed) | yes | yes | by hand |
-| `bump-guard.yml` | yes, and on label changes | no | yes | no |
-| `public-references.yml` (leak check, advisory) | yes | no | yes | no |
+| `ci.yml` | skipped | yes, everything, on the 16-core runner | yes | by hand |
+| `source-diagnostics.yml` | skipped | yes | yes | by hand |
+| `bump-guard.yml` | yes, and on label changes; nothing once closed | no | yes | no |
+| `public-references.yml` (leak check: advisory on pull requests, required in merge groups) | on a new head or a title or body edit; nothing once closed | no | yes | no |
 | `actionlint.yml` (workflow lint, advisory) | when `.github/` changes | no | no | by hand |
 | `website.yml` | no | no | no | by hand: publishes `web/` from a data bundle |
 | `bump-pinned-release.yml` | no | no | no | weekly: opens a bump pull request once every pinned library has tagged one final release |
@@ -61,8 +64,8 @@ them):
 
 So a pull request runs only `guard`, the leak check and, when it changes
 `.github/`, the workflow lint. The four other required checks report as
-skipped, which GitHub counts as passed; they run on every push to `main` and
-on anything merged through GitHub's merge queue. A pull request from a fork
+skipped there: on a pull request they neither pass nor fail, and they run on
+every push to `main` and in every merge group, which decides what lands. A pull request from a fork
 may need a maintainer to approve its first run.
 
 ## Cost rules
@@ -98,5 +101,3 @@ Delete each line once its change is on `main`.
 - **Work data:** a new `work-data.yml` publishes the job list after each push
   to `main` whose build passes, and the in-progress list every 15 minutes
   ([Work in progress](work-in-progress.md)).
-- **Old website build:** `blueprint-pages.yml`, switched off, loses its
-  publishing jobs; its task-list part moves to `work-data.yml`.

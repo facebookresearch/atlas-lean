@@ -1,7 +1,7 @@
-"""What people read: the site render writes, the explorer, the project map and site check.
+"""What people read: the site render writes, the explorer and the project map.
 
 No other autoform_cli module imports this package, except
-autoform_cli/__main__.py inside the render and site check handlers,
+autoform_cli/__main__.py inside the render handler,
 and inside the check handler for publication_issues alone
 (tests/test_ui_boundary.py); modules here may import any autoform_cli name,
 but not each other in a cycle.

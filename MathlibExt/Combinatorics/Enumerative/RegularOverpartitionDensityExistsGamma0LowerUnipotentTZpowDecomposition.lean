@@ -14,6 +14,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.FiniteEulerProductC
 public import MathlibExt.Combinatorics.Enumerative.Partition.Overpartition
 public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 import Mathlib.Algebra.Ring.Int.Parity
+import Mathlib.NumberTheory.Modular
 import Mathlib.Algebra.Ring.Parity
 import Mathlib.Algebra.Squarefree.Basic
 import Mathlib.Data.Matrix.Mul
@@ -100,12 +101,6 @@ private theorem gamma_mem_iff (N : ℕ) (γ : SL(2, ℤ)) (δ : ℕ) (h : ℤ) :
     γ * (lowerUnipotent δ * ModularGroup.T ^ h)⁻¹ ∈ CongruenceSubgroup.Gamma0 N
       ↔ (N : ℤ) ∣ γ.1 1 0 * ((δ : ℤ) * h + 1) + γ.1 1 1 * (-(δ : ℤ)) := by
   rw [CongruenceSubgroup.Gamma0_mem, ZMod.intCast_zmod_eq_zero_iff_dvd, A_val_10]
-
-private theorem bottom_row_coprime (γ : SL(2, ℤ)) :
-    IsCoprime (γ.1 1 0) (γ.1 1 1) := by
-  have hdet := γ.2
-  rw [Matrix.det_fin_two] at hdet
-  exact ⟨-γ.1 0 1, γ.1 0 0, by linear_combination hdet⟩
 
 private theorem gamma_factor (γ : SL(2, ℤ)) (δ : ℕ) (h : ℤ) :
     γ = γ * (lowerUnipotent δ * ModularGroup.T ^ h)⁻¹
@@ -441,7 +436,7 @@ public theorem exists_gamma0_lowerUnipotent_T_zpow_decomposition (N : ℕ)
     (γ : Matrix.SpecialLinearGroup (Fin 2) ℤ) :
     ∃! δ : ℕ, δ ∣ N ∧ ∃ A ∈ CongruenceSubgroup.Gamma0 N, ∃ h : ℤ,
       γ = A * ⟨!![1, 0; (δ : ℤ), 1], by simp [Matrix.det_fin_two]⟩ * ModularGroup.T ^ h := by
-  have hcopγ := bottom_row_coprime γ
+  have hcopγ := ModularGroup.bottom_row_coprime γ
   obtain ⟨δ₀, hδ₀N, h, hdiv⟩ := exists_delta_h _ _ _ hcopγ hsq
   have hδ₀eq : δ₀ = Nat.gcd (γ.1 1 0).natAbs N :=
     eq_gcd_of_valid _ _ _ hcopγ δ₀ hδ₀N h hdiv
