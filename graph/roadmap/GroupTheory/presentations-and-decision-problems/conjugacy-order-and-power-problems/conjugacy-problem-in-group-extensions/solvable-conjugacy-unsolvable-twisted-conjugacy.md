@@ -7,18 +7,26 @@ There is a finitely presented group whose conjugacy problem is solvable while it
 
 ## Depends on
 
+
 - [Twisted conjugacy problem](twisted-conjugacy-problem.md)
 - [Group](../../../group-basics/group.md)
 - [Solvable conjugacy problem for a quotient of a free group](../../decision-problems-in-free-abelianized-extensions/conjugacy-problem-solvable.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Finitely presented group](../../finite-generation-and-presentation/finitely-presented-group.md)
 
 ## Proof depends on
 
-None.
+
+- [Finite-index subgroups of finitely presented groups are finitely presented](../../finite-generation-and-presentation/finite-index-subgroups-finitely-presented.md)
+- [Conjugacy decidability from finitely many fixed twists](finite-family-twisted-conjugacy.md)
+- [Twisted conjugacy in the stable-letter coset](twisted-conjugacy-in-stable-letter-coset.md)
+- [Conjugacy decidability lifts from the split order-two extension](order-two-cyclic-conjugacy-lift.md)
 
 ## Expansion
 
-Gorjaga and Kirkinskii, and Collins and Miller, gave finitely presented groups $F$ with an index-two subgroup $G$ such that $\mathrm{CP}(G)$ is solvable and $\mathrm{CP}(F)$ is not. For a normal subgroup of finite index, a solution of the twisted conjugacy problem of the subgroup would solve the conjugacy problem of the larger group (Proposition 4.7 of the source), so $\mathrm{TCP}(G)$ is unsolvable. Then some automorphism $\varphi$ has $\mathrm{TCP}_\varphi(G)$ unsolvable: the proof of Proposition 4.7(ii) reduces $\mathrm{CP}(F)$ to the twisted conjugacy problems of $G$ for the finitely many automorphisms given by conjugation by coset representatives of $G$ in $F$, so one of these fixed twists is unsolvable; this makes $\mathrm{CP}(G \rtimes_\varphi \mathbb{Z})$ unsolvable (Proposition 4.1); the converse uses the Collins–Miller example with an order-two automorphism.
+The forward direction requires the index-two example attributed to Gorjaga–Kirkinskii and independently to Collins–Miller: a finitely presented group $F$ with undecidable conjugacy and an index-two subgroup $G$ with decidable conjugacy. This subgroup is normal and is finitely presented by the finite-index subgroup theorem. Applying the finite-family decidability transfer also requires the effective coset rewriting stated in Theorem 4.5: from a finite presentation of $F$ and generating words for $G$, compute coset representatives and rewrite ambient words using them and words in the subgroup generators. If every fixed twist induced by those representatives had a decider, conjugacy in $F$ would be decidable. Thus one of those fixed twists is undecidable, as is the uniform problem on $G$. For that twist $\varphi$, the stable-letter test gives undecidable conjugacy in $G\rtimes_\varphi\mathbb Z$.
+
+The reverse direction requires the Collins–Miller construction with undecidable conjugacy in $G$ and decidable conjugacy in its index-two extension $F$, including the identification $F\cong G\rtimes_\varphi C_2$ for an automorphism $\varphi$ of order two. The order-two lifting step then gives decidable conjugacy in $G\rtimes_\varphi\mathbb Z$. The two index-two constructions and the effective coset-rewriting theorem remain separate prerequisites.
 
 ## Sources
 
