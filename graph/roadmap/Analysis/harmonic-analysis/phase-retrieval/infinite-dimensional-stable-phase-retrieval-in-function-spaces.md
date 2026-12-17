@@ -14,13 +14,23 @@ $$
 
 ## Depends on
 
+
 - [Banach-lattice characterization of phase retrieval via disjoint supports](banach-lattice-phase-retrieval-and-disjoint-support.md)
 - [Universal instability of infinite-dimensional frame phase retrieval](infinite-dimensional-phase-retrieval-instability.md)
+- [Phase retrieval problem and quotient metric](phase-retrieval-problem-and-quotient-metric.md)
 
 ## Proof depends on
 
+
 - [Banach-lattice characterization of phase retrieval via disjoint supports](banach-lattice-phase-retrieval-and-disjoint-support.md)
 - [Universal instability of infinite-dimensional frame phase retrieval](infinite-dimensional-phase-retrieval-instability.md)
+- [Gaussian spans give stable phase retrieval in real finite-exponent Lebesgue spaces](gaussian-spans-for-stable-phase-retrieval.md)
+
+## Expansion
+
+- The Gaussian construction establishes existence for $1\le p<\infty$. The endpoint $p=\infty$ requires a separate construction of an infinite-dimensional closed subspace with a uniform stability bound in the essential-supremum norm.
+- For $c_0$ and $\ell^p(\mathbb N)$ with $1\le p<\infty$, establish the gliding-hump step: find normalized vectors in any infinite-dimensional subspace that are arbitrarily well approximated by disjointly supported finite blocks. The vectors in the subspace need not themselves be finitely supported. Use the resulting arbitrarily small overlap to rule out a uniform stability constant.
+- The existing frame-instability dependency covers countable Hilbert-space frames. The continuous-frame clause still requires a precise localization hypothesis and an instability argument under that hypothesis.
 
 ## Sources
 
