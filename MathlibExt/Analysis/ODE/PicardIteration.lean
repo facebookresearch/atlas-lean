@@ -53,8 +53,8 @@ private theorem picard_iterate_continuous
       exact continuous_const.add
         (intervalIntegral.continuous_primitive (fun a b => hcomp.intervalIntegrable a b) t₀)
 
-/-- The integral over `uIoc t₀ t` of the Picard majorant `C * |s - t₀| ^ n / n!` is the next
-majorant `C * |t - t₀| ^ (n + 1) / (n + 1)!`. -/
+/-- For `0 ≤ C`, the integral over `uIoc t₀ t` of the Picard majorant `C * |s - t₀| ^ n / n!`
+is the next majorant `C * |t - t₀| ^ (n + 1) / (n + 1)!`. -/
 theorem picard_integral_majorant (t₀ t C : ℝ) (hC : 0 ≤ C) (n : ℕ) :
     ∫ s in Set.uIoc t₀ t, C * |s - t₀| ^ n / (Nat.factorial n : ℝ) =
       C * |t - t₀| ^ (n + 1) / (Nat.factorial (n + 1) : ℝ) := by
