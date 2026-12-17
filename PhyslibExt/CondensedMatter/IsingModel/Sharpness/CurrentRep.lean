@@ -403,12 +403,8 @@ noncomputable def partitionJ (β : ℝ) (J : Sym2 V → ℝ) : ℝ :=
 noncomputable def expectationJ (β : ℝ) (J : Sym2 V → ℝ) (A : Finset V) : ℝ :=
   (∑ s : ConfigSpace V, spinProd A s * boltzmannJ G β J s) / partitionJ G β J
 
-omit [DecidableEq V] in
-lemma boltzmannJ_pos (β : ℝ) (J : Sym2 V → ℝ) (s : ConfigSpace V) :
-    0 < boltzmannJ G β J s := Real.exp_pos _
-
 lemma partitionJ_pos (β : ℝ) (J : Sym2 V → ℝ) : 0 < partitionJ G β J :=
-  Finset.sum_pos (fun s _ => boltzmannJ_pos G β J s) Finset.univ_nonempty
+  Finset.sum_pos (fun _ _ => Real.exp_pos _) Finset.univ_nonempty
 
 lemma partitionJ_eq_currentSum (β : ℝ) (J : Sym2 V → ℝ) :
     partitionJ G β J = (2 : ℝ) ^ (Fintype.card V) * currentSum G β J ∅ := by

@@ -113,6 +113,7 @@ noncomputable def shb_cutRightPredicateMass
     [DecidablePred right] : Real :=
   tsum fun b => if right b then shb_cutRightWeight G beta J P b else 0
 
+omit [LinearOrder V] in
 lemma shb_summable_cutLeftPredicate
     (beta : Real) (J : Sym2 V -> Real)
     (P : G.edgeFinset -> Prop) [DecidablePred P]
@@ -129,6 +130,7 @@ lemma shb_summable_cutLeftPredicate
   rw [heq]
   exact hf.indicator _
 
+omit [LinearOrder V] in
 lemma shb_summable_cutRightPredicate
     (beta : Real) (J : Sym2 V -> Real)
     (P : G.edgeFinset -> Prop) [DecidablePred P]
@@ -145,6 +147,7 @@ lemma shb_summable_cutRightPredicate
   rw [heq]
   exact hf.indicator _
 
+omit [LinearOrder V] in
 /-- For an admissible predicate, the restricted weight mass factors along the cut. -/
 lemma shb_cutPredicateMass_factor
     (beta : Real) (J : Sym2 V -> Real)
@@ -210,6 +213,7 @@ def shb_LocalSourceSelectorAdmissible
     (fun b => sources G (ofEdgeFun G (shb_cutRight G P b)) = Aright /\
       rightSelector b)
 
+omit [LinearOrder V] in
 /-- For an admissible source-and-selector predicate, the restricted weight mass factors along
 the cut. -/
 lemma shb_localSourceSelectorMass_factor
