@@ -27,9 +27,11 @@ and of actions $[\![\overline{a}b]\!]_{\mathrm{Pi}}=\overline{a}b$, $[\![\overli
 
 ## Depends on
 
+
 - [Psi-calculi: parameters, requisites, frames and agents](psi-calculus-parameters-and-agents.md)
 - [Labelled transition semantics of psi-calculus agents](labelled-transitions-of-psi-calculus-agents.md)
 - [Strong bisimilarity in psi-calculi: congruence and structural laws](strong-bisimilarity-in-psi-calculi-is-a-congruence.md)
+- [Strong bisimilarity for a π-calculus transition relation](pi-calculus-strong-bisimilarity.md)
 
 ## Proof depends on
 
@@ -39,9 +41,9 @@ and of actions $[\![\overline{a}b]\!]_{\mathrm{Pi}}=\overline{a}b$, $[\![\overli
 
 ## Expansion
 
-In the worked choice example, the Pi derivative and the encoding of the π derivative both have frames equivalent to the unit assertion, and neither can step. The simulation clause for this pair is therefore vacuous. This checks the example, not arbitrary agents.
+For the worked choice example, verify that the Pi derivative $(\nu e)\mathbf{0}$ and the encoding $\mathbf{0}$ of the π derivative both have frames equivalent to the unit assertion and that neither has a labelled transition. This makes the simulation clause vacuous for this pair only.
 
-The statement uses the π-calculus fixed above (replication instead of recursion, no mismatch, the early labelled semantics without structural congruence) with strong early bisimilarity. The graph has a reduction semantics for a de Bruijn π-calculus and a late transition semantics with late bisimilarity, but no early semantics or early bisimilarity. A good expansion adds pages for the early transition semantics and strong early bisimilarity of the π-calculus and lists them as statement prerequisites here.
+The remaining statement prerequisite is the full inductive early labelled transition relation for the specified π-calculus, including match and choice, with replication in place of recursion, no mismatch, and no structural-congruence rule. Instantiate strong bisimilarity with that relation to obtain the theorem’s $\dot\sim_\pi$.
 
 ## Sources
 
