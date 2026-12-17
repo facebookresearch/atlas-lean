@@ -26,7 +26,7 @@ $$E[T_{m,m}] = \int_0^\infty \exp\Bigl(-\binom m2 R(t)\Bigr)\, dt$$
 - Prove that $c_m(\eta)=\int_{(0,\infty)}\exp\bigl(-\binom m2R_\eta(s)\bigr)\,ds$ for every real function $\eta$ and every natural number $m$, with the convention that a non-integrable integrand has integral $0$ ([Survival-integral form of the first-coalescence quantity $c_m$](first-coal-mean-eq-integral.md)).
 - Prove that when $\int_0^\infty\exp\bigl(-\binom m2R(t)\bigr)\,dt<\infty$ in $[0,\infty]$, the integrand is integrable on $(0,\infty)$ and its integral there equals that value (not covered in Bhaskar and Song, 2014, arXiv:1309.5056v3, Section 2.1).
 - Prove that for $\eta(t)=e^t$ the clock is $R(t)=1-e^{-t}$ for all $t\ge0$ (not covered in Bhaskar and Song, 2014, arXiv:1309.5056v3, Section 2.1).
-- Identifiability of piecewise-constant histories from $(c_2, \dots, c_n)$ ([Bhaskar–Song identifiability](size-fn-eq-of-first-coal-mean-eq.md)) as the downstream use.
+4. Identifiability of piecewise-constant histories from $(c_2, \dots, c_n)$ ([Bhaskar–Song identifiability](size-fn-eq-of-first-coal-mean-eq.md)) as the downstream use.
 
 ## Sources
 
