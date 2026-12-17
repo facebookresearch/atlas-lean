@@ -85,7 +85,7 @@ theorem moduleRoosFamilyMap_isIso
     change IsIso (sequentialLimOneMap (α.app j))
     exact moduleRoos_map_isIso (α.app j) (Classical.choose (hT j))
       (Classical.choose (hU j)) (Classical.choose_spec (hT j)) (Classical.choose_spec (hU j))
-  infer_instance
+  exact NatIso.isIso_of_isIso_app (Functor.whiskerRight α sequentialLimOneFunctor)
 
 end Families
 
@@ -114,9 +114,7 @@ theorem moduleRoos_cokernelComparison_isIso :
   have h₁ := moduleRoos_limOne_isZero_eventually A N hA
   have h₂ := moduleRoos_limOne_isZero_eventually (A ⋙ H) N
     (moduleRoos_mapped_transition_epi H A N hA)
-  have hH : IsZero (H.obj (sequentialLimOne A)) := by
-    apply isZero_of_id_eq_zero
-    rw [← H.map_id, h₁.eq_of_src (𝟙 _) 0, H.map_zero]
+  have hH : IsZero (H.obj (sequentialLimOne A)) := H.map_isZero h₁
   let e : H.obj (sequentialLimOne A) ≅ sequentialLimOne (A ⋙ H) :=
     { hom := SequentialRoos.cokernelComparison H A
       inv := 0

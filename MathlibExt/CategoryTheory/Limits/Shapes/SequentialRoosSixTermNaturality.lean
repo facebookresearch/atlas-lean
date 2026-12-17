@@ -96,17 +96,10 @@ theorem sequentialRoosKernelRightMap (μ : S ⟶ T) (hS : S.ShortExact) (hT : T.
       (kernel.ι (sequentialProductDifferenceMap T)).τ₃ =
     (kernel.ι (sequentialProductDifferenceMap S)).τ₃ ≫ sequentialProductMap μ.τ₃ at hk
   apply (cancel_mono (sequentialLimitToProduct T.X₃)).1
-  calc
-    ((sequentialRoosKernelMap μ).τ₃ ≫ (sequentialRoosKernelRightIso T).hom) ≫
-        sequentialLimitToProduct T.X₃ =
-      (sequentialRoosKernelMap μ).τ₃ ≫ (kernel.ι (sequentialProductDifferenceMap T)).τ₃ := by
-        rw [Category.assoc, sequentialRoosKernelRightIso_hom_toProduct]
-    _ = (kernel.ι (sequentialProductDifferenceMap S)).τ₃ ≫
-        sequentialProductMap μ.τ₃ := hk
-    _ = ((sequentialRoosKernelRightIso S).hom ≫ limMap μ.τ₃) ≫
-        sequentialLimitToProduct T.X₃ := by
-      rw [Category.assoc, ← sequentialLimitToProduct_naturality,
-        ← Category.assoc, sequentialRoosKernelRightIso_hom_toProduct]
+  rw [Category.assoc, sequentialRoosKernelRightIso_hom_toProduct,
+    Category.assoc, ← sequentialLimitToProduct_naturality,
+    ← Category.assoc, sequentialRoosKernelRightIso_hom_toProduct]
+  exact hk
 
 /-- Native cokernel projection identifies the left endpoint map with the ORIGINAL limOneMap. -/
 @[reassoc]
@@ -120,21 +113,18 @@ theorem sequentialRoosCokernelLeftMap (μ : S ⟶ T) (hS : S.ShortExact) (hT : T
       (sequentialRoosCokernelMap μ).τ₁ =
     sequentialProductMap μ.τ₁ ≫ (cokernel.π (sequentialProductDifferenceMap T)).τ₁ at hc
   have hπ : (cokernel.π (sequentialProductDifferenceMap S)).τ₁ =
-      sequentialLimOneπ S.X₁ ≫ (sequentialRoosCokernelLeftIso S).inv := by
-    apply (cancel_mono (sequentialRoosCokernelLeftIso S).hom).1
-    rw [sequentialRoosCokernelLeftIso_π, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+      sequentialLimOneπ S.X₁ ≫ (sequentialRoosCokernelLeftIso S).inv :=
+    (Iso.eq_comp_inv (sequentialRoosCokernelLeftIso S)).2
+      (sequentialRoosCokernelLeftIso_π S)
+  letI : Epi (sequentialLimOneπ S.X₁) := by
+    change Epi (cokernel.π (sequentialDifference S.X₁))
+    infer_instance
   letI : Epi (cokernel.π (sequentialProductDifferenceMap S)).τ₁ := by
     rw [hπ]
     infer_instance
   apply (cancel_epi (cokernel.π (sequentialProductDifferenceMap S)).τ₁).1
-  calc
-    (cokernel.π (sequentialProductDifferenceMap S)).τ₁ ≫
-        ((sequentialRoosCokernelMap μ).τ₁ ≫ (sequentialRoosCokernelLeftIso T).hom) =
-      sequentialProductMap μ.τ₁ ≫ sequentialLimOneπ T.X₁ := by
-        rw [← Category.assoc, hc, Category.assoc, sequentialRoosCokernelLeftIso_π]
-    _ = (cokernel.π (sequentialProductDifferenceMap S)).τ₁ ≫
-        ((sequentialRoosCokernelLeftIso S).hom ≫ sequentialLimOneMap μ.τ₁) := by
-      rw [← Category.assoc, sequentialRoosCokernelLeftIso_π, sequentialLimOneπ_comp_map]
+  rw [← Category.assoc, hc, Category.assoc, sequentialRoosCokernelLeftIso_π,
+    ← Category.assoc, sequentialRoosCokernelLeftIso_π, sequentialLimOneπ_comp_map]
 
 /-- Arbitrary coefficients preserve the original native connecting map and actual endpoints. -/
 @[reassoc]
