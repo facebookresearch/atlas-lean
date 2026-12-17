@@ -7,3 +7,7 @@ Undecidability of the isomorphism problem, and its comparison with the commensur
 - [Isomorphism of finitely generated subgroups is undecidable in groups containing $F_2 \times F_2$](isomorphism-fg-subgroups-products-of-free-groups.md)
 - [The isomorphism problem is unsolvable for combable groups](isomorphism-problem-combable-groups.md)
 - [Isomorphism of finitely presented subgroups of some biautomatic CAT(0) group is undecidable](isomorphism-of-subgroups-of-biautomatic-group-undecidable.md)
+- [The hub-augmented presentation from start and accept words](s-machine-hub-presentation.md)
+- [Cyclic HNN presentation identifying two elements of equal finite order](cyclic-hnn-presentation.md)
+- [A Dehn upper bound for HNN extensions over finite subgroups](finite-hnn-dehn-upper-bound.md)
+- [Centralizers of nonidentity base elements in a malnormal HNN extension](malnormal-hnn-centralizers.md)
