@@ -32,6 +32,27 @@ No proof prerequisite is linked yet. The reduction uses undecidability of haltin
 
 ## Expansion
 
+**Reduction.** The proof reduces the halting problem for deterministic channel machines, which is undecidable (Brand and Zafiropulo). Such a machine is a finite automaton with one unbounded FIFO channel; its transitions write ($m!$) or read ($m?$) a message, and writes are deterministic. A computation halts when it reaches the halting location. The reduction maps a channel machine $\mathcal S$ to a deterministic untimed finite automaton $\mathcal A$ and a formula $\phi=\exists\pi_a\,\forall\pi_b\,(\psi_1\wedge\psi_2\wedge\psi_3\wedge\psi_4)$ such that $\mathcal S$ halts iff $[\![\mathcal A]\!]$ satisfies $\phi$.
+
+**The model.** $\mathcal A$ follows the transition graph of $\mathcal S$ and accepts three kinds of traces:
+1. sequences of reads and writes that respect the transitions, though not necessarily the channel contents, from a begin marker to the halting location;
+2. a single read marker;
+3. a two-event probe $p^1$ then $q^1$.
+
+**The formula.**
+- $\psi_1$ makes $\pi_a$ a trace of the first kind.
+- The universally quantified $\pi_b$ then ranges over markers and probes. Through history subformulas with intervals $\ge1$, $=1$ and $<1$:
+  - $\psi_2$ forces every read in $\pi_a$ at least one time unit after the begin marker;
+  - $\psi_3$ forces each read $m?$ to be preceded by a write $m!$ exactly one time unit earlier;
+  - $\psi_4$ forces each write $m!$ to be followed by a read $m?$ exactly one time unit later, unless the halting location comes first.
+
+Together these encode the FIFO channel by timestamps, so an accepted $\pi_a$ is a halting computation.
+
+**Missing steps and prerequisites.**
+- *Halting for channel machines.* The required result is undecidability of reaching the designated halting location, from the initial location with an empty reliable FIFO channel and with arbitrary final channel contents. This prerequisite is not linked.
+- *The $\forall^*\exists^*$ case.* The source states it without a separate argument. With the source's pointwise negation, a negated proposition, like the proposition itself, fails at a time where the trace has no event. So negating the quantifier-free part of the $\exists\forall$ formula does not by itself give a formula with the complementary model-checking answer. A dual construction or a negation lemma is needed.
+- *Deterministic one-clock specification.* The restricted form in the remarks additionally needs the translation of the history-only past fragment into deterministic timed automata (Doyen, Geeraerts, Raskin and Reichert), cited but not proved in the source.
+
 - Define a deterministic channel machine $\mathcal S = (S, s_0, s_{\mathrm{halt}}, M, \Delta)$: finite sets $S$ of locations and $M$ of messages, locations $s_0 \ne s_{\mathrm{halt}}$, and transitions $\Delta \subseteq S \times \{m!, m? : m \in M\} \times S$ such that $(s, q, s'), (s, q, s'') \in \Delta$ implies $s' = s''$ and a write $(s, m!, s')$ is the only transition leaving $s$; without loss of generality no transition enters $s_0$ or leaves $s_{\mathrm{halt}}$, and every transition $(s_0, q, s')$ is a write with $s' \ne s_{\mathrm{halt}}$. Its configurations $(s, x) \in S \times M^*$ move by $(s, x) \to (s', xm)$ for $(s, m!, s') \in \Delta$ and $(s, mx) \to (s', x)$ for $(s, m?, s') \in \Delta$ (Ho, Zhou and Jones, 2019, proof of Theorem 13).
 - Define a deterministic channel machine to be *halting*, or to halt, when some sequence of moves leads from $(s_0, \varepsilon)$ to $(s_{\mathrm{halt}}, x)$ for some $x \in M^*$ (Ho, Zhou and Jones, 2019, proof of Theorem 13).
 - Prove that it is undecidable whether a given deterministic channel machine halts (used without proof in Ho, Zhou and Jones, 2019, proof of Theorem 13, citing Brand and Zafiropulo, *On communicating finite-state machines*, 1983).
@@ -43,8 +64,7 @@ No proof prerequisite is linked yet. The reduction uses undecidability of haltin
 - Define $\psi_4 = \bigwedge_{m \in M} \Big(\mathsf F(p^1_b \wedge m^!_a) \Rightarrow \mathsf F(p^{\mathrm{end}}_a \wedge \triangleleft_{<1} p^1_b) \vee \big(\mathsf F(q^1_b \wedge \triangleleft_{=1} p^1_b) \Rightarrow \mathsf F(q^1_b \wedge m^?_a)\big)\Big)$, where a proposition with subscript $a$ or $b$ is evaluated on the trace $\pi_a$ or $\pi_b$ (Ho, Zhou and Jones, 2019, proof of Theorem 13).
 - Define the closed formula $\phi = \exists \pi_a\, \forall \pi_b\, (\psi_1 \wedge \psi_2 \wedge \psi_3 \wedge \psi_4)$ (Ho, Zhou and Jones, 2019, proof of Theorem 13).
 - Prove that $\mathcal S$ halts if and only if $[\![\mathcal A]\!]$ satisfies $\phi$ in the asynchronous semantics (Ho, Zhou and Jones, 2019, proof of Theorem 13).
-- Prove that a timed automaton satisfies a closed $\forall^*\exists^*$-HyperMTL formula exactly when it does not satisfy the closed $\exists^*\forall^*$-HyperMTL formula obtained by replacing each $\forall$ by $\exists$ and each $\exists$ by $\forall$, keeping the order of the trace variables, and negating the quantifier-free part (used without proof in Ho, Zhou and Jones, 2019, Theorem 13).
-- Prove that the quantifier-free part of $\phi$, after replacing $\triangleleft_{\ge 1} p^{\mathrm{begin}}_a$, $\triangleleft_{=1} p^1_b$ and $\triangleleft_{<1} p^1_b$ by the same operators applied to $p^{\mathrm{begin}}_a \vee p^1_b$, translates into a deterministic [timed automaton](../../../TheoryOfComputation/omega-automata-and-games/timed-automata/timed-automaton.md) with one clock (used without proof in Ho, Zhou and Jones, 2019, proof of Theorem 13, citing Doyen, Geeraerts, Raskin and Reichert, *Realizability of real-time logics*, 2009).
+- Prove that the quantifier-free part of $\phi$, after replacing $\triangleleft_{\ge 1} p^{\mathrm{begin}}_a$, $\triangleleft_{=1} p^1_b$ and $\triangleleft_{<1} p^1_b$ by the same operators applied to $p^{\mathrm{begin}}_a \vee p^1_b$, translates into a deterministic timed automaton with one clock (used without proof in Ho, Zhou and Jones, 2019, proof of Theorem 13, citing Doyen, Geeraerts, Raskin and Reichert, *Realizability of real-time logics*, 2009).
 
 ## Sources
 
