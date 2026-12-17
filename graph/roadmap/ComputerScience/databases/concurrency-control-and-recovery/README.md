@@ -20,3 +20,7 @@ Recoverability classes of transaction histories, timestamp ordering and multiver
 - [Wound-wait for exclusive-lock conflicts](wound-wait-conflict-rule.md)
 - [Wait-die permits waiting only for a younger holder](wait-die-wait-direction.md)
 - [Wound-wait permits waiting only for an older holder](wound-wait-wait-direction.md)
+- [Multiversion histories with commit and abort events](multiversion-history-with-terminal-events.md)
+- [Monoversion image of a multiversion history](monoversion-image.md)
+- [One-copy serializability of multiversion histories](one-copy-serializability.md)
+- [Serial single-version witnesses for one-copy serializability](one-copy-serializability-single-version.md)
