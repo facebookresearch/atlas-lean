@@ -30,8 +30,8 @@ and Jacobi's cube give a quadratic form whose only zero modulo $p$ is the trivia
 
 The transfer between functions on the unit disk and integer power series (`Represents`,
 `represents_euler`, `Represents.eq_of_eval'` and `eulerFunction_ne_zero`) comes from
-`QSeriesTransfer` in this directory. The Euler expansion `euler_eq_expand` is adapted from
-`OddDistinctsPentagonalRecurrence`.
+`QSeriesTransfer` in this directory. The Euler expansion `euler_eq_expand` follows from
+`qEulerProduct_eq_expand` and `qEulerProduct_one` in `QEulerProduct`.
 -/
 
 open PowerSeries
@@ -108,17 +108,7 @@ open QSeriesTransfer
 
 private lemma euler_eq_expand (k : ℕ) (hk : k ≠ 0) :
     𝔣 k = expand k hk (𝔣 1) := by
-  have hcont : Continuous (expand k hk : ℤ⟦X⟧ → ℤ⟦X⟧) := by
-    rw [continuous_iff_continuousAt]
-    intro F
-    rw [ContinuousAt, WithPiTopology.tendsto_iff_coeff_tendsto]
-    intro n
-    by_cases hd : k ∣ n
-    · simpa [coeff_expand, hd] using (WithPiTopology.continuous_coeff ℤ (n / k)).tendsto F
-    · simp [coeff_expand, hd]
-  have h := (WithPiTopology.hasProd_one_sub_X_pow ℤ).map (expand k hk) hcont
-  rw [qEulerProduct_one]
-  simpa [qEulerProduct, Function.comp_def, pow_mul] using h.tprod_eq
+  rw [qEulerProduct_one, qEulerProduct_eq_expand k hk]
 
 private abbrev triangular (u : ℕ) : ℕ := (u + 1).choose 2
 
