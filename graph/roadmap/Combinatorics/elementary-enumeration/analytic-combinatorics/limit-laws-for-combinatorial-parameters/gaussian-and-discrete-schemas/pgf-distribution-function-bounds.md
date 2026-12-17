@@ -10,11 +10,13 @@ The integral omits $t=0$. Under the alternative assumption that both PGFs are ho
 
 $$d\le\frac{\sup_{|u|=r}|p(u)-q(u)|}{r-1}.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Series form of the probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf-eq-tsum.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
