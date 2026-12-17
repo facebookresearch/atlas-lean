@@ -32,7 +32,7 @@ Since first-order definability of regular languages is decidable, the problem is
 - Prove that a finite automaton for $L_M$ can be computed from $M$ (Kuperberg, 2023, Section 6.6 and Lemma 2.4).
 - Prove that for a deterministic Turing machine $M$ whose states are partitioned into $Q_1, Q_2, Q_3$ with every transition from $Q_i$ leading to $Q_{i+1}$ (indices mod $3$), no word of $A^*$ lies above three distinct configuration words of $M$ for $\le_A$ (Kuperberg, 2023, Lemma 6.7).
 - Prove that if a deterministic Turing machine $M$ whose states are partitioned into $Q_1, Q_2, Q_3$ with every transition from $Q_i$ leading to $Q_{i+1}$ (indices mod $3$) is not mortal, then $L_M$ is not $\mathrm{FO}^+$-definable (stated without proof in Kuperberg, 2023, Section 6.7).
-- Prove that if a deterministic Turing machine $M$ whose states are partitioned into $Q_1, Q_2, Q_3$ with every transition from $Q_i$ leading to $Q_{i+1}$ (indices mod $3$) is mortal, then $L_M$ is $\mathrm{FO}^+$-definable (Kuperberg, 2023, Section 6.8).
+- Prove that if a deterministic Turing machine $M$ whose states are partitioned into $Q_1, Q_2, Q_3$ with every transition from $Q_i$ leading to $Q_{i+1}$ (indices mod $3$) is mortal, then $L_M$ is $\mathrm{FO}^+$-definable (Kuperberg, 2023, Section 6.8 and the proof of Lemma 6.22).
 - Prove that from $M$ one can compute a regular language over a powerset alphabet ordered by inclusion that is $\mathrm{FO}^+$-definable if and only if $L_M$ is (stated without proof in Kuperberg, 2023, Remark 6.25).
 
 ## Sources
