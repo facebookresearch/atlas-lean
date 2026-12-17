@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
-public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import MathlibExt.Analysis.Calculus.WeightedDerivative
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -32,45 +32,6 @@ namespace WantedExt.Biology.MarkerNoBounceRadiationWanted
 
 open Set Filter Real
 open scoped Topology
-
-/-- Suppose `z` has derivative `d` at positive times. If a positive multiple `w * d`
-has derivative `k * L` with `k` positive and `L` strictly increasing there, then `z`
-strictly decreases between any two distinct positive zeros of `d`, endpoints included. -/
-public theorem strictAntiOn_between_stationary (z d w k L : ℝ → ℝ)
-    (dz : ∀ t, 0 < t → HasDerivAt z (d t) t)
-    (dg : ∀ t, 0 < t → HasDerivAt (fun r => w r * d r) (k t * L t) t)
-    (hw : ∀ t, 0 < t → 0 < w t) (hk : ∀ t, 0 < t → 0 < k t)
-    (hL : StrictMonoOn L (Ioi 0)) {a b : ℝ} (ha : 0 < a)
-    (da : d a = 0) (db : d b = 0) : StrictAntiOn z (Icc a b) := by
-  let g := fun t => w t * d t
-  have mvt {x y : ℝ} (hx : 0 < x) (hxy : x < y) :
-      ∃ t ∈ Ioo x y, k t * L t = (g y - g x) / (y - x) :=
-    exists_hasDerivAt_eq_slope g (fun t => k t * L t) hxy
-      (fun t ht => (dg t (hx.trans_le ht.1)).continuousAt.continuousWithinAt)
-      (fun t ht => dg t (hx.trans ht.1))
-  apply strictAntiOn_of_deriv_neg (convex_Icc a b)
-    (fun t ht => (dz t (ha.trans_le ht.1)).continuousAt.continuousWithinAt)
-  rw [interior_Icc]
-  intro t ht
-  have ht0 := ha.trans ht.1
-  rw [(dz t ht0).deriv]
-  by_contra! h
-  have gt : 0 ≤ g t := mul_nonneg (hw t ht0).le h
-  obtain ⟨i, hi, ei⟩ := mvt ha ht.1
-  obtain ⟨j, hj, ej⟩ := mvt ht0 ht.2
-  have ga : g a = 0 := by simp [g, da]
-  have gb : g b = 0 := by simp [g, db]
-  have hi0 := ha.trans hi.1
-  have hj0 := ht0.trans hj.1
-  have li : 0 ≤ L i := by
-    apply (mul_nonneg_iff_of_pos_left (hk i hi0)).mp
-    rw [ei, ga, sub_zero]
-    exact div_nonneg gt (sub_nonneg.mpr ht.1.le)
-  have lj := li.trans_lt (hL hi0 hj0 (hi.2.trans hj.1))
-  have pos := mul_pos (hk j hj0) lj
-  rw [ej, gb] at pos
-  exact (not_lt_of_ge (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr gt)
-    (sub_nonneg.mpr ht.2.le))) pos
 
 private theorem burdenPos {p₁ s₁ l : ℝ} (hl : 0 < l) {x : ℝ → ℝ} (hx : 0 < x 0)
     (dx : ∀ t ∈ Ici (0 : ℝ),

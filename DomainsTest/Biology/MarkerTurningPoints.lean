@@ -9,32 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.MarkerTurningPoints
-import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 
-/-! # Two stationary times and the pure-release limit -/
+/-! # Pure release without clearance -/
 
 open Set Real WantedExt.Biology.MarkerNoBounceRadiationWanted
-
--- Both boundary derivatives vanish, but the descent on the closed interval is strict.
-example : StrictAntiOn (fun t : ℝ => t ^ 3 - 6 * t ^ 2 + 9 * t) (Icc 1 3) := by
-  apply strictAntiOn_between_stationary _ (fun t => 3 * t ^ 2 - 12 * t + 9)
-    (fun _ => 1) (fun _ => 1) (fun t => 6 * t - 12)
-  · intro t _
-    convert (((hasDerivAt_id' t).pow 3).sub (((hasDerivAt_id' t).pow 2).const_mul 6)).add
-      ((hasDerivAt_id' t).const_mul 9) using 1
-    ring
-  · intro t _
-    simp only [one_mul]
-    convert ((((hasDerivAt_id' t).pow 2).const_mul 3).sub
-      ((hasDerivAt_id' t).const_mul 12)).add_const 9 using 1
-    ring
-  · exact fun _ _ => zero_lt_one
-  · exact fun _ _ => zero_lt_one
-  · intro a _ b _ h
-    linarith
-  all_goals norm_num
 
 -- With no baseline production and no clearance, the negative of the burden
 -- satisfies the marker equation when the radiation coefficients agree.
