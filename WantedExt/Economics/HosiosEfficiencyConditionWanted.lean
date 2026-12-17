@@ -63,6 +63,15 @@ private noncomputable def cobbDouglas (A η : ℝ) (u v : ℝ) : ℝ :=
 
 /-- **Hosios efficiency condition for search and matching markets.**
 
+Arthur J. Hosios, *On the Efficiency of Matching and Related Models of Search and Unemployment*,
+The Review of Economic Studies 57(2), 1990, https://doi.org/10.2307/2297382 (Sections 2–3, the
+efficiency condition from the comparison of steady states; not read; unverified) states that search
+equilibrium is efficient exactly when the worker's bargaining share equals the elasticity of the
+matching function with respect to unemployment, and Christopher A. Pissarides, Equilibrium
+Unemployment Theory, 2nd edition, MIT Press, 2000 (Chapter 8, the continuous-time planner problem
+with discounting; not read; unverified) states that the same condition gives efficiency in the
+continuous-time model with discounting. The statement to prove here:
+
 In the random search and matching model of the labor market, a matching function is a map
 $M : \mathbb{R}^2 \to \mathbb{R}$, $M(u, v)$ being the flow of matches at unemployment $u$ and
 vacancies $v$, that on the open positive quadrant is continuously differentiable, concave,
@@ -88,12 +97,11 @@ Then:
    steady-state tightness, and for any equilibrium tightness $\theta_1$ and any planner
    steady-state tightness $\theta_2$ one has $\theta_1 = \theta_2$ if and only if $\beta = \eta$.
 
-Sources: Arthur J. Hosios, "On the Efficiency of Matching and Related Models of Search and
-Unemployment", The Review of Economic Studies 57(2), 1990, https://doi.org/10.2307/2297382,
-Sections 2–3 (the efficiency condition from the comparison of steady states)
-(not read; unverified); Christopher A. Pissarides, Equilibrium Unemployment Theory, 2nd edition,
-MIT Press, 2000, Chapter 8 (the continuous-time planner problem with discounting)
-(not read; unverified). -/
+Sources: Arthur J. Hosios, *On the Efficiency of Matching and Related Models of Search and
+Unemployment*, The Review of Economic Studies 57(2), 1990, https://doi.org/10.2307/2297382,
+Sections 2–3 (the efficiency condition from the comparison of steady states) (not read;
+unverified); Christopher A. Pissarides, Equilibrium Unemployment Theory, 2nd edition, MIT Press,
+2000, Chapter 8 (the continuous-time planner problem with discounting) (not read; unverified). -/
 public theorem_wanted hosios_efficiency (β y z c r δ : ℝ) (hβ0 : 0 < β) (hβ1 : β < 1)
     (hzy : z < y) (hc : 0 < c) (hr : 0 < r) (hδ : 0 < δ) :
     (∀ (M : ℝ → ℝ → ℝ) (θ : ℝ), IsMatchingFunction M → IsEquilibriumTightness M β y z c r δ θ →
