@@ -22,7 +22,7 @@ isogeny $A \to A'$ of degree at most $Q$ exists.
 
 Raynaud proves 1 and 3 for the degrees $\deg(\omega_{\mathcal{A}})$ of the Néron models over $k$, and
 they pass to $h_F$ as follows. By the [semistable reduction
-theorem](../../semistable-reduction-theorem.md) there is a finite extension $L/k$ over which $A$ and
+theorem](../../semistable-reduction/semistable-reduction-theorem.md) there is a finite extension $L/k$ over which $A$ and
 $A'$ (or $A$ and $\widehat A$) both have semistable reduction at every finite place; the base change
 $\varphi_L$ has the same degree, and $\widehat{A}_L$ is the dual of $A_L$. Over $L$ the
 [degree formula](degree-formula-for-an-isogeny.md) gives $h_F = \deg(\omega_{\mathcal{A}}) /
@@ -47,7 +47,7 @@ Item 2 is the [height of a product](faltings-height-of-a-product.md).
 - [Faltings height of a product of abelian varieties](faltings-height-of-a-product.md), for 2
 - [Degree formula for an isogeny](degree-formula-for-an-isogeny.md), item 2, for $h_F =
   \deg(\omega_{\mathcal{A}}) / [L : \mathbb{Q}]$ under semistable reduction
-- [Semistable reduction theorem for abelian varieties](../../semistable-reduction-theorem.md), for a
+- [Semistable reduction theorem for abelian varieties](../../semistable-reduction/semistable-reduction-theorem.md), for a
   field $L$ over which both abelian varieties have semistable reduction
 - [Base change of an abelian variety along a field extension](../field-base-change.md), for $A_L$,
   $A'_L$ and $\varphi_L$

@@ -8,7 +8,7 @@ the finite places through the tangent space of the [Néron model](../../neron-mo
 at an archimedean place through the norm $\lVert \cdot \rVert_{L,\sigma}$ of the
 [Riemann form](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md) of
 $L_\sigma$ for an embedding $\sigma$ inducing it. Slopes are taken after a finite extension over
-which $A$ has [semistable reduction](../../semistable-reduction-theorem.md), so that they do not
+which $A$ has [semistable reduction](../../semistable-reduction/has-semistable-reduction.md), so that they do not
 depend on the field. Let $\hat\mu_{\max}$ be the maximal slope, the largest normalized slope of a
 nonzero subbundle, and $h(A) = h_F(A) + \frac{g}{2} \log \pi$, with $h_F$ the
 [stable Faltings height](../../stable-faltings-height/faltings-height.md). Then, for the dual
@@ -47,7 +47,7 @@ and Rémond (pp. 10–11):
   varieties over $k$
 - [Polarization](../../polarization.md)
 - [Néron model of an abelian variety](../../neron-model.md), for the integral structure of $t_A$
-- [Semistable reduction theorem for abelian varieties](../../semistable-reduction-theorem.md), for
+- [Semistable reduction theorem for abelian varieties](../../semistable-reduction/semistable-reduction-theorem.md), for
   the convention on slopes
 - [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
   for the Riemann form of $L_\sigma$
