@@ -869,48 +869,6 @@ end Model
 
 /-! ### The susceptible profile under a constant force of infection -/
 
--- A function `S` with `S t = 1 - ∫ u in b..t, hazard u * S u` on `[b, T]` is
--- `exp (-∫ u in b..t, hazard u)` there (the argument of the private lemma of the same name in
--- `MathlibExt.Probability.Reliability.HazardRate`).
-private theorem eq_exp_of_volterra {hazard S : ℝ → ℝ} {b T : ℝ} (hbT : b ≤ T)
-    (hHi : IntervalIntegrable hazard volume b T)
-    (hg : IntervalIntegrable (fun u => hazard u * S u) volume b T)
-    (hS : ∀ t ∈ Icc b T, S t = 1 - ∫ u in b..t, hazard u * S u) :
-    ∀ t ∈ Icc b T, S t = Real.exp (-∫ u in b..t, hazard u) := by
-  have hb : b ∈ uIcc b T := left_mem_uIcc
-  have hGac := hg.absolutelyContinuousOnInterval_intervalIntegral hb
-  have hHac := hHi.absolutelyContinuousOnInterval_intervalIntegral hb
-  obtain ⟨C, hC⟩ := hHac.exists_bound
-  obtain ⟨K, hK⟩ := (Real.contDiff_exp (n := 1)).contDiffOn.exists_lipschitzOnWith one_ne_zero
-    (convex_Icc (-C) C) isCompact_Icc
-  have hEac : AbsolutelyContinuousOnInterval
-      (Real.exp ∘ fun t => ∫ u in b..t, hazard u) b T :=
-    hK.comp_absolutelyContinuousOnInterval (fun x hx => abs_le.1 (hC x hx)) hHac
-  have h1ac : AbsolutelyContinuousOnInterval (fun _ : ℝ => (1 : ℝ)) b T :=
-    (contDiffOn_const (c := (1 : ℝ))).absolutelyContinuousOnInterval
-  have hΦac := (h1ac.sub hGac).mul hEac
-  have hderiv : ∀ᵐ x, x ∈ uIcc b T → HasDerivAt
-      (((fun _ : ℝ => (1 : ℝ)) - fun t => ∫ u in b..t, hazard u * S u) *
-        (Real.exp ∘ fun t => ∫ u in b..t, hazard u)) 0 x := by
-    filter_upwards [hg.ae_hasDerivAt_integral, hHi.ae_hasDerivAt_integral] with x hx1 hx2 hx
-    have h := ((hasDerivAt_const x (1 : ℝ)).sub (hx1 hx b hb)).mul (hx2 hx b hb).exp
-    have hSx : S x = 1 - ∫ u in b..x, hazard u * S u := hS x (by rwa [uIcc_of_le hbT] at hx)
-    refine h.congr_deriv ?_
-    simp only [Pi.sub_apply]
-    rw [hSx]
-    ring
-  obtain ⟨c, hc⟩ := hΦac.const_of_ae_hasDerivAt_zero hderiv
-  have hcb : c = 1 := by
-    have := hc b hb
-    simp only [Pi.mul_apply, Pi.sub_apply, Function.comp_apply, intervalIntegral.integral_same,
-      sub_zero, Real.exp_zero, mul_one] at this
-    exact this.symm
-  intro t ht
-  have h := hc t (by rwa [uIcc_of_le hbT])
-  simp only [Pi.mul_apply, Pi.sub_apply, Function.comp_apply, hcb] at h
-  rw [hS t ht, Real.exp_neg]
-  exact eq_inv_of_mul_eq_one_left h
-
 private theorem abs_le_abs_of_mem_uIoc {u a : ℝ} (hu : u ∈ Ι (0 : ℝ) a) : |u| ≤ |a| := by
   rcases le_total 0 a with h | h
   · rw [uIoc_of_le h] at hu
@@ -1117,8 +1075,8 @@ theorem SuscAdmissible.exp_neg_integral_biasedSusc (hσ : M.SuscAdmissible) (x :
     intro t _
     simp_rw [hprod]
     exact hσ.integral_exp_eq x t
-  have h := eq_exp_of_volterra (S := fun t => ∫ ω, exp (-(x * M.cumSusc ω t)) ∂M.suscLaw)
-    ha (hHi a) hg hS a ⟨ha, le_rfl⟩
+  have h := ProbabilityTheory.eq_exp_of_volterra
+    (S := fun t => ∫ ω, exp (-(x * M.cumSusc ω t)) ∂M.suscLaw) ha (hHi a) hg hS a ⟨ha, le_rfl⟩
   rw [h, intervalIntegral.integral_const_mul]
 
 end Model
