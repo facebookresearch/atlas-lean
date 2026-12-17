@@ -34,6 +34,7 @@ https://doi.org/10.1007/s00285-026-02383-5; locators refer to the arXiv version.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.PatternFormation.ShearFlowChemotacticSearch
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -55,10 +56,12 @@ open MeasureTheory Filter Topology Set
 open scoped ENNReal ContDiff
 
 /-- Chemotactic velocity `(∇c / |∇c|) Ψ(|∇c|)`, set to `0` where `∇c = 0`: the value of the
-continuous extension there for a limiter continuous at `0` with `Ψ(0) = 0`. -/
+continuous extension there for a limiter continuous at `0` with `Ψ(0) = 0`.
+Sources: An, Kiselev and Yao, *Reaction enhancement by flux-limited chemotaxis*,
+arXiv:2508.13704, §1.2. -/
 noncomputable def chemotaxisVelocity (Ψ : ℝ → ℝ) (g : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
-  if ‖g‖ = 0 then 0 else (Ψ ‖g‖ / ‖g‖) • g
+  ShearFlowSearch.chemotaxisVelocity Ψ g
 
 /-- Divergence of a planar vector field as the trace of its Fréchet derivative, with value `0`
 at points where the field is not differentiable. -/
