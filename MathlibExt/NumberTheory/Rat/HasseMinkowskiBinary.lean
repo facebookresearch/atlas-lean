@@ -32,9 +32,8 @@ $\mathbb{Q}^2$.
 The source states it for $a, b \neq 0$; the Lean statement needs no such hypothesis, as the square
 criterion `exists_ne_zero_mul_sq_add_mul_sq_eq_zero_iff` holds for all $a, b$.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, Lecture
-11, proof of Theorem 11.12, case $n = 2$, p. 4,
-<https://math.mit.edu/classes/18.782/2013fa/LectureNotes11.pdf>. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11, proof of
+Theorem 11.12, case $n = 2$, p. 4)][sutherland2013ag-lec11]. -/
 theorem Rat.exists_binary_eq_zero_of_forall_local {a b : ℚ}
     (hreal : ∃ x y : ℝ, (x, y) ≠ (0, 0) ∧ (a : ℝ) * x ^ 2 + b * y ^ 2 = 0)
     (hpadic : ∀ (p : ℕ) [Fact p.Prime], ∃ x y : ℚ_[p], (x, y) ≠ (0, 0) ∧

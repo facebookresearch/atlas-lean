@@ -28,10 +28,10 @@ Two inputs to the proof of the Hasse–Minkowski theorem over `ℚ`, and a `p`-a
 * `Padic.norm_ratCast_eq_one_of_not_dvd`: a rational number whose numerator and denominator are
   prime to `p` has `p`-adic norm `1`.
 
-Sources: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, lecture
-notes, Lecture 11, Theorem 11.7, p. 2, and the case `n = 2` of the proof of Theorem 11.12, p. 4;
-J. S. Milne, *Algebraic Number Theory*, course notes, version 3.08 (2020), Theorem 7.20 and the
-remark after it, p. 114.
+Sources: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11,
+Theorem 11.7, p. 2, and the proof of Theorem 11.12, p. 4)][sutherland2013ag-lec11], the latter
+in its case $n = 2$; J. S. Milne, *Algebraic Number Theory*, course notes, version 3.08 (2020),
+Theorem 7.20 and the remark after it, p. 114.
 -/
 
 public section
@@ -46,8 +46,8 @@ Being a square in $\mathbb{R}$, $r \geq 0$. For $r \neq 0$, being a square in $\
 has even $p$-adic valuation $v_p(r)$, so Mathlib's `Rat.isSquare_iff_even_factorization`
 applies; $r = 0$ is a square.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, lecture
-notes, Lecture 11, proof of Theorem 11.12, case $n = 2$, p. 4. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11, proof of
+Theorem 11.12, p. 4)][sutherland2013ag-lec11], case $n = 2$. -/
 theorem isSquare_of_isSquare_real_of_forall_isSquare_padic {r : ℚ} (hreal : IsSquare (r : ℝ))
     (hpadic : ∀ (p : ℕ) [Fact p.Prime], IsSquare (r : ℚ_[p])) : IsSquare r := by
   rcases eq_or_ne r 0 with rfl | hr0
@@ -115,9 +115,9 @@ $x \in \mathbb{Q}$ with $|x - x_v|_v < \epsilon$ for every $v \in S$, where $|\c
 norm of the completion $\mathbb{Q}_v$: the usual absolute value on $\mathbb{Q}_\infty = \mathbb{R}$
 and the $p$-adic norm on $\mathbb{Q}_p$.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, lecture
-notes, Lecture 11, Theorem 11.7, p. 2; J. S. Milne, *Algebraic Number Theory*, course notes,
-version 3.08 (2020), Theorem 7.20 and the remark after it, p. 114. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11, Theorem 11.7,
+p. 2)][sutherland2013ag-lec11]; J. S. Milne, *Algebraic Number Theory*, course notes, version 3.08
+(2020), Theorem 7.20 and the remark after it, p. 114. -/
 theorem exists_forall_norm_sub_lt (S : Finset Place) (x : (v : S) → CompletedField v.1)
     {ε : ℝ} (hε : 0 < ε) : ∃ q : ℚ, ∀ v : S, ‖embedding v.1 q - x v‖ < ε := by
   have hε2 : 0 < ε / 2 := half_pos hε
@@ -146,9 +146,9 @@ theorem exists_forall_norm_sub_lt (S : Finset Place) (x : (v : S) → CompletedF
 of places of $\mathbb{Q}$. The image of $\mathbb{Q}$ in $\prod_{v \in S} \mathbb{Q}_v$ under the
 diagonal map $q \mapsto (q)_{v \in S}$ is dense in the product topology.
 
-Source: A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry*, MIT, Fall 2013, lecture
-notes, Lecture 11, Theorem 11.7, p. 2; J. S. Milne, *Algebraic Number Theory*, course notes,
-version 3.08 (2020), Theorem 7.20 and the remark after it, p. 114. -/
+Source: [A. V. Sutherland, *18.782 Introduction to Arithmetic Geometry* (Lecture 11, Theorem 11.7,
+p. 2)][sutherland2013ag-lec11]; J. S. Milne, *Algebraic Number Theory*, course notes, version 3.08
+(2020), Theorem 7.20 and the remark after it, p. 114. -/
 theorem denseRange_embedding_pi (S : Finset Place) :
     DenseRange (fun (q : ℚ) (v : S) => embedding v.1 q) := by
   rw [Metric.denseRange_iff]
