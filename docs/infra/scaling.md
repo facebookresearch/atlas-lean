@@ -14,6 +14,18 @@ agent's memory; one identity that posts. Each agent then works as a person
 does, from [picking a task](../contributing/picking-work.md#picking-a-task)
 to the merge.
 
+```mermaid
+flowchart TD
+  owner["Owner"] --> orch["Orchestrator"]
+  orch -->|"a share of the work"| machine["Managing one machine"]
+  machine -.->|"real problems only"| orch
+  list["In-progress list"] -.->|"whose move"| machine
+  machine -->|"starts, wakes"| author["Author agents<br/>atlas-solve-issue"]
+  machine -->|"starts, wakes"| reviewer["Reviewer agents<br/>atlas-review-pr"]
+  author --> queue["Fleet posting queue<br/>shared GitHub identity"]
+  reviewer --> queue
+```
+
 ## What limits the pace
 
 Anything shared becomes a bottleneck: a file, an account, a budget, a reviewer.

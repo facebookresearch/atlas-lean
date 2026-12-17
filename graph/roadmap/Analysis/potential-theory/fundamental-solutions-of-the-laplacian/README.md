@@ -6,5 +6,6 @@
 - [Harmonic At comp linear Isometry Equiv iff](harmonic-at-comp-linear-isometry-equiv-i.md)
 - [Harmonic On Nhd log norm of finrank eq two](harmonic-on-nhd-log-norm-of-finrank-eq-t.md)
 - [The logarithm of the norm is harmonic on the punctured plane](harmonic-on-nhd-log-norm-euclidean-space.md)
+- [Second derivatives of Newtonian potentials](second-derivatives-of-newtonian-potentials/README.md)
 - [Fundamental solution of the Laplacian in dimension three](exists-fundamental-solution-laplacian.md)
 - [The Newton potential is harmonic away from the origin](newton-potential-harmonic.md)
