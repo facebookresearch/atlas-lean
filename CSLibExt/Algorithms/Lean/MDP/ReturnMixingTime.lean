@@ -148,9 +148,9 @@ return of $\pi$ from $i$: the sum, over the $T$-paths $p = (i_1, \ldots, i_{T+1}
 $i_1 = i$, of $\prod_{k=1}^{T} P(i_k, \pi(i_k), i_{k+1})$ times
 $\frac{1}{T} \sum_{k=1}^{T} r(i_k, \pi(i_k))$, read as $0$ when $T = 0$. The asymptotic return
 $U^\pi_M$ of $\pi$ is the real number $c$ such that $U^\pi_M(i, T) \to c$ as $T \to \infty$ for
-every state $i$, when exactly one real number has this property, and $0$ otherwise. In
-particular $U^\pi_M = 0$ when $S$ is empty, when some $U^\pi_M(i, T)$ has no limit, and when two
-states give different limits.
+every state $i$, when exactly one real number has this property, and $0$ otherwise, for
+instance when $S$ is empty, when some sequence $U^\pi_M(i, T)$ has no limit, or when two states
+give different limits.
 
 Source: introduced here, for the asymptotic undiscounted return of
 [M. Kearns and S. Singh, *Near-Optimal Reinforcement Learning in Polynomial Time*
@@ -355,9 +355,9 @@ $$
 U^\pi_M(i, T) \to \sum_{s \in S} d(s) \, r(s, \pi(s)) \qquad (T \to \infty),
 $$
 
-so this limit does not depend on $i$, and it is the asymptotic return $U^\pi_M$ of $\pi$, defined
-as the real number $c$ such that $U^\pi_M(i, T) \to c$ for every state $i$ when exactly one real
-number has this property, and $0$ otherwise.
+and the asymptotic return $U^\pi_M$ of $\pi$, defined as the real number $c$ such that
+$U^\pi_M(i, T) \to c$ for every state $i$ when exactly one real number has this property and as
+$0$ otherwise, equals $\sum_{s \in S} d(s) \, r(s, \pi(s))$.
 
 Source: [M. Kearns and S. Singh, *Near-Optimal Reinforcement Learning in Polynomial Time*
 (§2, p. 213)][kearns2002nearoptimal], for the existence of the limit and its independence of the
@@ -426,11 +426,10 @@ $p = (i_1, \ldots, i_{T+1})$ of states with $i_1 = i$, of
 $\prod_{k=1}^{T} P(i_k, \pi(i_k), i_{k+1})$ times $\frac{1}{T} \sum_{k=1}^{T} r(i_k, \pi(i_k))$,
 read as $0$ when $T = 0$, and let the asymptotic return $U^\pi_M$ be the real number $c$ such
 that $U^\pi_M(i, T) \to c$ as $T \to \infty$ for every state $i$, when exactly one real number
-has this property, and $0$ otherwise. Then some natural number $T \ge 1$ has
-$|U^\pi_M(i, T') - U^\pi_M| \le \varepsilon$ for every $T' \ge T$ and every state $i$, so the
-$\varepsilon$-return mixing time of $\pi$, the least such $T$ (and $\infty$ when there is none),
-is a natural number $T \ge 1$ with this property, and no natural number $T_0 \ge 1$ with this
-property is smaller.
+has this property, and $0$ otherwise. Then the $\varepsilon$-return mixing time of $\pi$, the
+least natural number $T \ge 1$ such that $|U^\pi_M(i, T') - U^\pi_M| \le \varepsilon$ for every
+$T' \ge T$ and every state $i$ (and $\infty$ when there is none), is a natural number $T \ge 1$
+with this property, and every natural number $T_0 \ge 1$ with this property has $T \le T_0$.
 
 Source: derived here, for the $\varepsilon$-return mixing time of
 [M. Kearns and S. Singh, *Near-Optimal Reinforcement Learning in Polynomial Time*
