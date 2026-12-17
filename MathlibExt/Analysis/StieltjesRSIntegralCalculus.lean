@@ -383,7 +383,7 @@ private theorem abs_rsSum_sub_le_sum_of_isRefinement {g V : ℝ → ℝ} (hV : M
   have hblock : ∀ k, V (T.pointN (k + 1)) - V (T.pointN k) =
       ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), Δ j := by
     intro k
-    rw [sum_Ico_sub_eq (fun j => V (R.pointN j)) (hψ (Nat.le_succ k)), hψpt, hψpt]
+    rw [Finset.sum_Ico_sub (fun j => V (R.pointN j)) (hψ (Nat.le_succ k)), hψpt, hψpt]
   have hR : rsSum g V R =
       ∑ k ∈ range T.n, ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), g (R.tagN j) * Δ j := by
     rw [rsSum_eq_sum_range, ← hψn, sum_range_eq_sum_sum_Ico _ hψ hψ0]

@@ -663,12 +663,6 @@ theorem sum_range_eq_sum_sum_Ico (G : ℕ → ℝ) {ψ : ℕ → ℕ} (hψ : Mon
   | succ m ih =>
     rw [sum_range_succ, ← ih, sum_range_add_sum_Ico _ (hψ (Nat.le_succ m))]
 
-/-- **Telescoping over an interval.** For `m ≤ n`, the sum of the differences
-`g (j + 1) - g j` over `j ∈ Ico m n` is `g n - g m`. -/
-theorem sum_Ico_sub_eq (g : ℕ → ℝ) {m n : ℕ} (hmn : m ≤ n) :
-    ∑ j ∈ Ico m n, (g (j + 1) - g j) = g n - g m := by
-  rw [sum_Ico_eq_sub _ hmn, sum_range_sub, sum_range_sub]; ring
-
 /-- **Refinement estimate.** Let `h` be monotone on `[a, b]` and let `T` refine the tagged
 partition `P`. If `|f (ξₖ) - f x| ≤ ω` whenever `x` lies in the `k`-th subinterval of `P` (with
 tag `ξₖ`), then the Riemann–Stieltjes sums over `P` and `T` differ by at most `ω (h b - h a)`. -/
@@ -684,7 +678,7 @@ theorem abs_rsSum_sub_le_of_isRefinement {f h : ℝ → ℝ} {ω : ℝ} (hh : Mo
   have hblock : ∀ k, h (P.pointN (k + 1)) - h (P.pointN k) =
       ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), Δ j := by
     intro k
-    rw [sum_Ico_sub_eq (fun j => h (T.pointN j)) (hψ (Nat.le_succ k)), hψpt, hψpt]
+    rw [Finset.sum_Ico_sub (fun j => h (T.pointN j)) (hψ (Nat.le_succ k)), hψpt, hψpt]
   have hT : rsSum f h T =
       ∑ k ∈ range P.n, ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), f (T.tagN j) * Δ j := by
     rw [rsSum_eq_sum_range, ← hψn, sum_range_eq_sum_sum_Ico _ hψ hψ0]
