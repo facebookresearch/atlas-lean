@@ -18,7 +18,7 @@ On $L^2(\mathbb R^6)$ write $H_0=-\Delta_{y_1}-\Delta_{y_2}$, $D(H_0)=H^2(\mathb
 
 ## Expansion
 
-- Prove that $H_0\ge0$ on $H^2(\mathbb R^6)$: its spectrum is $[0,\infty)$ (Teschl, 2014, §7.3, Theorem 7.17, p. 198).
+- Prove that $H_0\ge0$ on $H^2(\mathbb R^6)$: its spectrum is $[0,\infty)$ (Teschl, 2014, §7.3, Theorem 7.17, p. 198, and §2.4, Theorem 2.19, pp. 86–87).
 
 ## Sources
 

@@ -16,7 +16,9 @@ None.
 - Prove that $\|BR_A(\pm i\lambda)\|<1$ for some $\lambda>0$, where $R_A(z)=(A-z)^{-1}$: the $A$-bound of $B$ is the limit of $\|BR_A(\pm i\lambda)\|$ as $\lambda\to\infty$ (Teschl, 2014, §6.1, Lemma 6.3, p. 158).
 - Prove that $A+B\pm i\lambda$, with domain $D(A)$, maps onto $\mathcal H$, being $(I+BR_A(\pm i\lambda))(A\pm i\lambda)$ with both factors onto (Teschl, 2014, §6.1, proof of Theorem 6.4, p. 159).
 - Prove that a symmetric operator $S$ with $\operatorname{Ran}(S+z)=\operatorname{Ran}(S+\bar z)=\mathcal H$ for one $z\in\mathbb C$ is self-adjoint (Teschl, 2014, §2.2, Lemma 2.3, pp. 71–72).
-- Prove that if $A$ is bounded below, then $-\lambda$ lies in the resolvent set of $A+B$ for all large $\lambda>0$, because $\|BR_A(-\lambda)\|<1$ for all large $\lambda$ (Teschl, 2014, §6.1, Lemma 6.3 and its proof, p. 158, and the proof of Theorem 6.4, p. 159).
+- Prove that if $A$ is bounded below, then the $A$-bound of $B$ is also the limit of $\|BR_A(-\lambda)\|$ as $\lambda\to\infty$, so that $\|BR_A(-\lambda)\|<1$ for all large $\lambda>0$ (stated without proof in Teschl, 2014, §6.1, Lemma 6.3 and the estimate (6.3), p. 158).
+- Prove that if $-\lambda$ lies in the resolvent set of $A$ and $\|BR_A(-\lambda)\|<1$, then $-\lambda$ lies in the resolvent set of $A+B$, since $A+B+\lambda=(I+BR_A(-\lambda))(A+\lambda)$ (Teschl, 2014, §6.1, proof of Theorem 6.4, p. 159).
+- Prove that a self-adjoint operator $C$ whose resolvent set contains $(-\infty,-\lambda_0]$ satisfies $\langle f,Cf\rangle\ge-\lambda_0\|f\|^2$ on $D(C)$ (Teschl, 2014, §2.4, Theorem 2.19 and its proof, pp. 86–87).
 
 ## Sources
 
