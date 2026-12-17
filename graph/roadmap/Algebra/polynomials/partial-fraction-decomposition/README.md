@@ -1,6 +1,7 @@
 # Partial fraction decomposition
 
 - [Partial fraction decomposition over $\mathbb{C}$](rat-func-partial-fractions-complex.md)
+- [Twisted Mahler residues](twisted-mahler-residues/README.md)
 - [Partial fraction decomposition over $\mathbb{R}$](rat-func-partial-fractions-real.md)
 
 The two field-specific results above find suitable factors for a rational function. The results below instead start with specified monic factors and recover numerators of degree less than their respective factors. The algebra-valued formula uses inverses of those factors in the target.
