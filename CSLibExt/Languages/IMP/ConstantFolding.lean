@@ -117,39 +117,9 @@ theorem afold_eval (t : ConstTable) (a : AExp) (s : State)
       | const m =>
           cases hr : afold t r with
           | const _n => simp_all [afold]
-          | var _x =>
-              cases Decidable.em (m = 0) with
-              | inl hm =>
-                  subst hm
-                  have hl0 : l.eval s = 0 := by
-                    have hh := ihl
-                    rw [hl] at hh
-                    simp only [AExp.eval_const] at hh
-                    exact hh.symm
-                  simp [afold, hl, hr, hl0]
-              | inr _hm => simp_all [afold]
-          | add _a _b =>
-              cases Decidable.em (m = 0) with
-              | inl hm =>
-                  subst hm
-                  have hl0 : l.eval s = 0 := by
-                    have hh := ihl
-                    rw [hl] at hh
-                    simp only [AExp.eval_const] at hh
-                    exact hh.symm
-                  simp [afold, hl, hr, hl0]
-              | inr _hm => simp_all [afold]
-          | sub _a _b =>
-              cases Decidable.em (m = 0) with
-              | inl hm =>
-                  subst hm
-                  have hl0 : l.eval s = 0 := by
-                    have hh := ihl
-                    rw [hl] at hh
-                    simp only [AExp.eval_const] at hh
-                    exact hh.symm
-                  simp [afold, hl, hr, hl0]
-              | inr _hm => simp_all [afold]
+          | var _x
+          | add _a _b
+          | sub _a _b
           | mul _a _b =>
               cases Decidable.em (m = 0) with
               | inl hm =>
@@ -206,27 +176,7 @@ theorem bfold_eval (t : ConstTable) (b : BExp) (s : State)
     (bfold t b).eval s = b.eval s := by
   induction b with
   | truth _v => rfl
-  | eq l r =>
-      have hal : (afold t l).eval s = l.eval s :=
-        afold_eval t l s h
-      have har : (afold t r).eval s = r.eval s :=
-        afold_eval t r s h
-      cases hl : afold t l with
-      | const _m =>
-          cases hr : afold t r with
-          | const _n => simp_all [bfold, BExp.eval]
-          | var _x => simp_all [bfold, BExp.eval]
-          | add _a _b => simp_all [bfold, BExp.eval]
-          | sub _a _b => simp_all [bfold, BExp.eval]
-          | mul _a _b => simp_all [bfold, BExp.eval]
-      | var _x =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-      | add _a _b =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-      | sub _a _b =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-      | mul _a _b =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
+  | eq l r
   | le l r =>
       have hal : (afold t l).eval s = l.eval s :=
         afold_eval t l s h
@@ -240,12 +190,9 @@ theorem bfold_eval (t : ConstTable) (b : BExp) (s : State)
           | add _a _b => simp_all [bfold, BExp.eval]
           | sub _a _b => simp_all [bfold, BExp.eval]
           | mul _a _b => simp_all [bfold, BExp.eval]
-      | var _x =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-      | add _a _b =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
-      | sub _a _b =>
-          cases hr : afold t r <;> simp_all [bfold, BExp.eval]
+      | var _x
+      | add _a _b
+      | sub _a _b
       | mul _a _b =>
           cases hr : afold t r <;> simp_all [bfold, BExp.eval]
   | not b ih =>
@@ -264,12 +211,9 @@ theorem bfold_eval (t : ConstTable) (b : BExp) (s : State)
           | le _l _r => simp_all [bfold, BExp.eval]
           | not _c => simp_all [bfold, BExp.eval]
           | and _l _r => simp_all [bfold, BExp.eval]
-      | eq _l _r =>
-          cases hr : bfold t r <;> simp_all [bfold, BExp.eval]
-      | le _l _r =>
-          cases hr : bfold t r <;> simp_all [bfold, BExp.eval]
-      | not _c =>
-          cases hr : bfold t r <;> simp_all [bfold, BExp.eval]
+      | eq _l _r
+      | le _l _r
+      | not _c
       | and _l _r =>
           cases hr : bfold t r <;> simp_all [bfold, BExp.eval]
 
@@ -872,22 +816,10 @@ private theorem backward_while_aux (t : ConstTable) (g : BExp)
   intro s f c p hf
   revert p
   induction hf with
-  | skip =>
-      intro p
-      have heq := p.2
-      simp at heq
-  | assign =>
-      intro p
-      have heq := p.2
-      simp at heq
-  | seq _h1 _h2 _ih1 _ih2 =>
-      intro p
-      have heq := p.2
-      simp at heq
-  | iteTrue _gT _bS _ih =>
-      intro p
-      have heq := p.2
-      simp at heq
+  | skip
+  | assign
+  | seq _h1 _h2 _ih1 _ih2
+  | iteTrue _gT _bS _ih
   | iteFalse _gF _bS _ih =>
       intro p
       have heq := p.2
