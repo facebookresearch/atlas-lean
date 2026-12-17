@@ -631,8 +631,10 @@ theorem Partition.le_of_pointN_le (P : Partition a b) {i j : ℕ} (hi : i ≤ P.
   simp only at hlt'
   linarith
 
-/-- The positions of the points of `P` among the points of a refinement `Q`. -/
-private theorem Partition.exists_index_of_isRefinement {P Q : Partition a b}
+/-- **Positions of the points of a partition in a refinement.** If `Q` refines `P`, there is a
+monotone `ψ : ℕ → ℕ` with `ψ 0 = 0` and `ψ P.n = Q.n` such that `Q.pointN (ψ k) = P.pointN k`
+for every `k`: `ψ k` is the position of the `k`-th point of `P` among the points of `Q`. -/
+theorem Partition.exists_index_of_isRefinement {P Q : Partition a b}
     (href : Q.IsRefinement P) :
     ∃ ψ : ℕ → ℕ, Monotone ψ ∧ ψ 0 = 0 ∧ ψ P.n = Q.n ∧ ∀ k, Q.pointN (ψ k) = P.pointN k := by
   have hex : ∀ k : ℕ, ∃ j : ℕ, j ≤ Q.n ∧ Q.pointN j = P.pointN k := by
@@ -650,7 +652,10 @@ private theorem Partition.exists_index_of_isRefinement {P Q : Partition a b}
   · refine le_antisymm (hψle _) (Q.le_of_pointN_le le_rfl (hψle _) ?_)
     rw [hψ, P.pointN_of_le le_rfl, Q.pointN_of_le le_rfl]
 
-private theorem sum_range_eq_sum_sum_Ico (G : ℕ → ℝ) {ψ : ℕ → ℕ} (hψ : Monotone ψ)
+/-- **Regrouping a sum along a monotone reindexing.** If `ψ : ℕ → ℕ` is monotone with
+`ψ 0 = 0`, then the sum of `G` over `range (ψ m)` is the sum over `k < m` of its sums over the
+blocks `Ico (ψ k) (ψ (k + 1))`. -/
+theorem sum_range_eq_sum_sum_Ico (G : ℕ → ℝ) {ψ : ℕ → ℕ} (hψ : Monotone ψ)
     (h0 : ψ 0 = 0) (m : ℕ) :
     ∑ j ∈ range (ψ m), G j = ∑ k ∈ range m, ∑ j ∈ Finset.Ico (ψ k) (ψ (k + 1)), G j := by
   induction m with
@@ -658,7 +663,9 @@ private theorem sum_range_eq_sum_sum_Ico (G : ℕ → ℝ) {ψ : ℕ → ℕ} (h
   | succ m ih =>
     rw [sum_range_succ, ← ih, sum_range_add_sum_Ico _ (hψ (Nat.le_succ m))]
 
-private theorem sum_Ico_sub_eq (g : ℕ → ℝ) {m n : ℕ} (hmn : m ≤ n) :
+/-- **Telescoping over an interval.** For `m ≤ n`, the sum of the differences
+`g (j + 1) - g j` over `j ∈ Ico m n` is `g n - g m`. -/
+theorem sum_Ico_sub_eq (g : ℕ → ℝ) {m n : ℕ} (hmn : m ≤ n) :
     ∑ j ∈ Ico m n, (g (j + 1) - g j) = g n - g m := by
   rw [sum_Ico_eq_sub _ hmn, sum_range_sub, sum_range_sub]; ring
 
