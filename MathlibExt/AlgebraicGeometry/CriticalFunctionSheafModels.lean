@@ -21,6 +21,7 @@ function representatives. Sheaf construction and paper-internal gluing
 remain Wanted outputs.
 
 Reference: Joyce, arXiv:1304.4508v3, Theorem 2.1 and Definition 2.5.
+For the structure-sheaf map on opens, see the Stacks Project, Tags 01HA, 008J, and 008K.
 -/
 
 set_option backward.isDefEq.respectTransparency false
@@ -112,5 +113,43 @@ def CompatibleChart {X : Over (Spec (.of k))} {B : CriticalSheafModel X}
     (D : DCriticalStructure B R Z) (E : AffineCriticalChart X) : Prop :=
   (Z.affine E.toAffineEmbedding).hom.hom
     (((zeroSheaf B R).obj.map (homOfLE le_top).op).hom D.sectionValue) = E.functionClass
+
+end MathlibExt.AlgebraicGeometry.CriticalFunctionSheafModels
+
+namespace MathlibExt.AlgebraicGeometry.CriticalFunctionSheafModels
+
+open CategoryTheory Opposite TopologicalSpace _root_.AlgebraicGeometry
+open MathlibExt.AlgebraicGeometry
+open AlgebraicDifferentialSheaves CriticalSchemeCharts CriticalFunctionSheafModels
+
+-- Restrict the commuting triangle over `Spec k` first to global sections, then to `U`.
+private lemma scalarMap_app_comp {k : Type} [Field k] {X Y : Over (Spec (.of k))}
+    (f : Y ⟶ X) (U : X.left.Opens) :
+    (scalarMap k X).app (op U) ≫ f.left.app U = (scalarMap k Y).app (op (f.left ⁻¹ᵁ U)) := by
+  simp only [scalarMap, Category.assoc, Scheme.Hom.naturality, ← Over.w f, Scheme.Hom.comp_appTop]
+  rfl
+
+/-- **Restriction of functions along a morphism of $k$-schemes.** For a field $k$ and a morphism
+$f : Y \to X$ of $k$-schemes: a morphism of sheaves of $k$-vector spaces
+$\mathcal{O}_X \to f_*\mathcal{O}_Y$ on the Zariski opens of $X$ (`FunctionRestriction f`) whose
+component on every open $U \subseteq X$ is the ring map $\Gamma(X, U) \to \Gamma(Y, f^{-1}U)$ of
+$f$. -/
+def nativeFunctionRestriction (k : Type) [Field k]
+    (X Y : Over (Spec (.of k))) (f : Y ⟶ X) : FunctionRestriction f where
+  map.hom := {
+    app := fun U => ModuleCat.ofHom (X := (coefficientFunctions X).obj.obj U)
+      (Y := (coefficientFunctions Y).obj.obj (op (f.left ⁻¹ᵁ U.unop))) {
+      toFun := (f.left.app U.unop).hom
+      map_add' := (f.left.app U.unop).hom.map_add
+      map_smul' := fun c a => by
+        change Γ(X.left, U.unop) at a
+        change f.left.app U.unop (((scalarMap k X).app U) c * a) =
+          ((scalarMap k Y).app (op (f.left ⁻¹ᵁ U.unop))) c * f.left.app U.unop a
+        rw [map_mul]
+        exact congrArg (· * _) (ConcreteCategory.congr_hom (scalarMap_app_comp f U.unop) c) }
+    naturality := fun {U V} i => by
+      ext a
+      exact ConcreteCategory.congr_hom (f.left.naturality i) a }
+  normalized _ _ := rfl
 
 end MathlibExt.AlgebraicGeometry.CriticalFunctionSheafModels
