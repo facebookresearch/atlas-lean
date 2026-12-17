@@ -82,7 +82,6 @@ private theorem sum_centered_mul_eq {N : ℕ} (hN0 : (N : ℝ) ≠ 0) (a b : Fin
   ring
 
 private theorem raw_offdiag_aux {N d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ]
     {X : Fin N → Ω → (Fin d → ℝ)} {m : Fin d → ℝ}
     (hMean : ∀ i j, ∫ ω, X i ω j ∂μ = m j)
     (hIndep : ∀ i j, i ≠ j → IndepFun (X i) (X j) μ)
@@ -136,7 +135,6 @@ private theorem raw_diag_aux {N d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
   linarith
 
 private theorem integrable_cross_aux {N d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-    [IsProbabilityMeasure μ]
     {X : Fin N → Ω → (Fin d → ℝ)}
     (hIndep : ∀ i j, i ≠ j → IndepFun (X i) (X j) μ)
     (hInt : ∀ i j, Integrable (fun ω => X i ω j) μ)

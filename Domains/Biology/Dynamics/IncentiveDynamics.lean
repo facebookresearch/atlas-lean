@@ -183,35 +183,6 @@ theorem isPayoffPositive_replicatorField (A : Matrix ι ι ℝ) :
     simp [dotProduct]
   rw [hsum, sub_zero, happly, mul_div_cancel_left₀ _ hi.ne', sub_pos]
 
--- A ball about an interior `p` in which every coordinate is positive (the positive orthant is
--- open).
-private theorem exists_pos_radius {p : ι → ℝ} (hp : ∀ i, 0 < p i) :
-    ∃ r > 0, ∀ y : ι → ℝ, ‖y - p‖ < r → ∀ i, 0 < y i := by
-  have h : ∀ᶠ y in 𝓝 p, ∀ i, 0 < y i :=
-    eventually_all.2 fun i => (continuous_apply i).continuousAt.eventually (lt_mem_nhds (hp i))
-  obtain ⟨r, hr, hrp⟩ := Metric.eventually_nhds_iff.1 h
-  exact ⟨r, hr, fun y hy => hrp (by rwa [dist_eq_norm])⟩
-
--- For `∑_i p_i = 1` and a curve `x` with derivative `field φ (x t)` at `t` and `x t i ≠ 0` for
--- all `i`, `relEntropy p ∘ x` has derivative `-(∑_i p_i φ_i / x_i - ∑_i φ_i)` at `t`.
-private theorem hasDerivAt_relEntropy_comp {φ : (ι → ℝ) → ι → ℝ} {p : ι → ℝ}
-    (hp1 : ∑ i, p i = 1) {x : ℝ → ι → ℝ} {t : ℝ} (hx : HasDerivAt x (field φ (x t)) t)
-    (hx0 : ∀ i, x t i ≠ 0) :
-    HasDerivAt (fun s => relEntropy p (x s))
-      (-(∑ i, p i * φ (x t) i / x t i - ∑ i, φ (x t) i)) t := by
-  have hs := HasDerivAt.fun_sum (u := Finset.univ) fun i _ =>
-    (((hasDerivAt_pi.1 hx i).log (hx0 i)).const_sub (log (p i))).const_mul (p i)
-  unfold relEntropy
-  convert hs using 1
-  have hterm : ∀ i, p i * -(field φ (x t) i / x t i) =
-      -(p i * φ (x t) i / x t i) + p i * ∑ j, φ (x t) j := fun i => by
-    simp only [field]
-    rw [sub_div, mul_div_cancel_left₀ _ (hx0 i)]
-    ring
-  rw [Finset.sum_congr rfl fun i _ => hterm i, Finset.sum_add_distrib, Finset.sum_neg_distrib,
-    ← Finset.sum_mul, hp1, one_mul]
-  ring
-
 -- The Fréchet derivative of `relEntropy p` at a point with nonzero coordinates.
 private theorem hasFDerivAt_relEntropy (p : ι → ℝ) {y : ι → ℝ} (hy : ∀ i, y i ≠ 0) :
     HasFDerivAt (relEntropy p)
@@ -244,6 +215,25 @@ private theorem fderiv_relEntropy_field {φ : (ι → ℝ) → ι → ℝ} {p : 
   rw [Finset.sum_congr rfl fun i _ => hterm i, Finset.sum_add_distrib, Finset.sum_neg_distrib,
     ← Finset.sum_mul, hp1, one_mul]
   ring
+
+-- A ball about an interior `p` in which every coordinate is positive (the positive orthant is
+-- open).
+private theorem exists_pos_radius {p : ι → ℝ} (hp : ∀ i, 0 < p i) :
+    ∃ r > 0, ∀ y : ι → ℝ, ‖y - p‖ < r → ∀ i, 0 < y i := by
+  have h : ∀ᶠ y in 𝓝 p, ∀ i, 0 < y i :=
+    eventually_all.2 fun i => (continuous_apply i).continuousAt.eventually (lt_mem_nhds (hp i))
+  obtain ⟨r, hr, hrp⟩ := Metric.eventually_nhds_iff.1 h
+  exact ⟨r, hr, fun y hy => hrp (by rwa [dist_eq_norm])⟩
+
+-- For `∑_i p_i = 1` and a curve `x` with derivative `field φ (x t)` at `t` and `x t i ≠ 0` for
+-- all `i`, `relEntropy p ∘ x` has derivative `-(∑_i p_i φ_i / x_i - ∑_i φ_i)` at `t`.
+private theorem hasDerivAt_relEntropy_comp {φ : (ι → ℝ) → ι → ℝ} {p : ι → ℝ}
+    (hp1 : ∑ i, p i = 1) {x : ℝ → ι → ℝ} {t : ℝ} (hx : HasDerivAt x (field φ (x t)) t)
+    (hx0 : ∀ i, x t i ≠ 0) :
+    HasDerivAt (fun s => relEntropy p (x s))
+      (-(∑ i, p i * φ (x t) i / x t i - ∑ i, φ (x t) i)) t := by
+  have h := (hasFDerivAt_relEntropy p hx0).differentiableAt.hasFDerivAt.comp_hasDerivAt t hx
+  rwa [fderiv_relEntropy_field hp1 hx0] at h
 
 -- Clause 2 of the main theorem: for an interior `p` of the simplex, `relEntropy p` is a local
 -- Lyapunov function of the incentive dynamic at `p` if and only if `p` is incentive stable.
@@ -407,11 +397,8 @@ private theorem lyapunovStable {φ : (ι → ℝ) → ι → ℝ} {p : ι → �
   have he : 0 < e := lt_min hε hR
   have heR : e ≤ R := min_le_right _ _
   obtain ⟨m, hm, hmV⟩ := exists_pos_le_on_annulus he (b := e) (F := relEntropy p)
-    (fun y hy => (MathlibExt.Biology.Dynamics.Replicator.continuousOn_relEntropy p).continuousAt
-      (IsOpen.mem_nhds (by
-        rw [Set.ofPred_forall]
-        exact isOpen_iInter_of_finite fun i => isOpen_ne_fun (continuous_apply i)
-          continuous_const) fun i => ((hball y (hy.trans heR)).1 i).ne'))
+    (fun y hy =>
+      (hasFDerivAt_relEntropy p fun i => ((hball y (hy.trans heR)).1 i).ne').continuousAt)
     fun y _ h1 hne hy => relEntropy_pos h.1 h.2.1 (hball y (hy.trans heR)).1 h1 hne
   obtain ⟨δ, hδ, hδV⟩ := Metric.continuousAt_iff.1 (continuousAt_relEntropy h.1) m hm
   refine ⟨min δ e, lt_min hδ he, fun x hx hx0 hx1 hd t ht => ?_⟩
@@ -453,11 +440,7 @@ private theorem tendsto_of_isIncentiveStable {φ : (ι → ℝ) → ι → ℝ} 
     sum_eq_one_of_continuousOn hx hx1
       (continuousOn_sum_comp hx fun v hv => (hball _ (hinR v hv.1)).2) ⟨hs, le_rfl⟩
   have hDc : ∀ y : ι → ℝ, ‖y - p‖ ≤ R → ContinuousAt (relEntropy p) y := fun y hy =>
-    (MathlibExt.Biology.Dynamics.Replicator.continuousOn_relEntropy p).continuousAt
-      (IsOpen.mem_nhds (by
-        rw [Set.ofPred_forall]
-        exact isOpen_iInter_of_finite fun i => isOpen_ne_fun (continuous_apply i)
-          continuous_const) fun i => ((hball y hy).1 i).ne')
+    (hasFDerivAt_relEntropy p fun i => ((hball y hy).1 i).ne').continuousAt
   rw [Metric.tendsto_atTop]
   intro η hη
   set η' := min η R
