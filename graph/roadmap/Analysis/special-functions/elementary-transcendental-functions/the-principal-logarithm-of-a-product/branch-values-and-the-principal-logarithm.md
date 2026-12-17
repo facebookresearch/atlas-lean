@@ -9,7 +9,8 @@ If $L$ is a branch of the logarithm on a region $U$, then for each $z\in U$ ther
 
 ## Expansion
 
-Attach the characterization of equal exponential values used in §3.5 between Definitions 3.5.1 and 3.5.2 (p. 51).
+- Prove that $\exp(\operatorname{Log} z)=z$ for every $z\ne0$ (Beck, Marchesi, Pixton and Sabalka, 2025, edition 1.6, §3.5, before Definition 3.5.2, p. 51).
+- Prove that for $w_1,w_2\in\mathbb C$, $\exp w_1=\exp w_2$ if and only if $w_1-w_2=2\pi i k$ for some integer $k$ (used without proof in Beck, Marchesi, Pixton and Sabalka, 2025, edition 1.6, §3.5, p. 51).
 
 ## Sources
 
