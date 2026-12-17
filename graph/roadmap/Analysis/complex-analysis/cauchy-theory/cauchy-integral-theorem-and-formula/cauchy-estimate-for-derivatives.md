@@ -20,7 +20,9 @@ where $f^{(0)} = f$.
 
 ## Expansion
 
-Attach the Cauchy integral formula for derivatives of every order (Lebl, Theorem 3.3.4, pp. 74–75).
+- Prove that for every real $r$ with $0 < r < R$ and every integer $k \ge 0$, $f^{(k)}(w) = \frac{k!}{2\pi i} \int_{|\zeta - w| = r} \frac{f(\zeta)}{(\zeta - w)^{k+1}} \, d\zeta$, with the circle oriented counterclockwise (Lebl, 2026, version 1.10, Theorem 3.3.4, pp. 74–75).
+- Prove that for every real $r$ with $0 < r < R$ and every integer $k \ge 0$, $\bigl|f^{(k)}(w)\bigr| \le k! \sup_{|\zeta - w| = r} |f(\zeta)| / r^k$ (Lebl, 2026, version 1.10, Theorem 3.3.8, p. 79).
+- Prove that $\bigl|f^{(k)}(w)\bigr| \le k! \, M / r^k$ for every real $r$ with $0 < r < R$ and every integer $k \ge 0$ (not covered in Lebl, 2026, version 1.10, Section 3.3, p. 79).
 
 ## Sources
 

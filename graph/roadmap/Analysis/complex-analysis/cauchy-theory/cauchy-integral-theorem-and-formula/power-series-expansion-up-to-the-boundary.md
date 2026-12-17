@@ -18,7 +18,10 @@ Here the radius of convergence of $\sum_{k \ge 0} c_k (z - z_0)^k$ is the number
 
 ## Expansion
 
-Attach the open-disc power series representation and the radius of convergence (Lebl, Theorem 3.3.1, pp. 71–72, and Proposition 2.3.2 with (2.4), p. 42).
+- Prove that every $z$ with $|z - z_0| < d$ lies in $G$ (not covered in Lebl, 2026, version 1.10, Section 3.3, pp. 71–72).
+- Prove that for every real $r$ with $0 < r < d$, the numbers $c_k = \frac{1}{2\pi i} \int_{|\zeta - z_0| = r} \frac{f(\zeta)}{(\zeta - z_0)^{k+1}} \, d\zeta$, with the circle oriented counterclockwise, do not depend on $r$ (Lebl, 2026, version 1.10, Theorem 3.3.1, pp. 71–72).
+- Prove that for every real $r$ with $0 < r < d$ and every $z$ with $|z - z_0| < r$, the series $\sum_{k \ge 0} c_k (z - z_0)^k$ converges to $f(z)$ (Lebl, 2026, version 1.10, Theorem 3.3.1, proof, pp. 71–72).
+- Prove that a power series centred at $z_0$ that converges at every $z$ with $|z - z_0| < d$ has radius of convergence at least $d$ (Lebl, 2026, version 1.10, Proposition 2.3.2 and (2.4), p. 42).
 
 ## Sources
 
