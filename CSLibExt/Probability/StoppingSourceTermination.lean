@@ -38,8 +38,9 @@ stops with positive probability gives a number `J` of letters after which at mos
 letters.
 
 `stopping_probability` keeps the namespace `Cslib.Automata.WordProbability` in which it was
-stated, so its full name matches its page. Like its wanted form, it does not assume the
-measurable singletons that its section provides for later statements.
+stated, so its full name matches its page. Its section repeats the variables of the wanted
+statement's section, measurable singletons included; like its wanted form, the theorem does not
+assume those singletons.
 
 ## References
 
