@@ -47,7 +47,7 @@ noncomputable def averageCiphertext {n : ℕ}
 /-- Shifting twice by the same bitstring is the identity. -/
 private theorem add_add_self_cancel {n : ℕ} (x a : Fin n → ZMod 2) :
     (x + a) + a = x := by
-  rw [add_assoc, bitstring_add_self a, add_zero]
+  rw [add_assoc, (bitstring_add_eq_zero_iff a a).2 rfl, add_zero]
 
 /-- Membership in a shifted singleton, read from either side. -/
 private theorem eq_add_swap {n : ℕ} (x y a : Fin n → ZMod 2) :
@@ -116,7 +116,7 @@ private theorem char_sum {n : ℕ} (d : Fin n → ZMod 2) :
     simp only [dotProduct_zero, ZMod.val_zero, pow_zero, ite_true]
     have h : (∑ _b : Fin n → ZMod 2, (1 : ℂ)) = (Fintype.card (Fin n → ZMod 2) : ℂ) := by
       simp
-    rw [h, card_bitstring]
+    rw [h, Fintype.card_fun, ZMod.card, Fintype.card_fin]
     norm_cast
   · rw [ite_eq_right hd]
     have hex : ∃ i, d i ≠ 0 := by
@@ -290,7 +290,7 @@ public theorem quantumOneTimePad (n : ℕ)
     simp only [hfactor, char_sum]
     by_cases h : y = y'
     · rw [h]
-      have hyy : y' + y' = (0 : Fin n → ZMod 2) := bitstring_add_self y'
+      have hyy : y' + y' = (0 : Fin n → ZMod 2) := (bitstring_add_eq_zero_iff y' y').2 rfl
       rw [hyy, ite_eq_left rfl, ite_eq_left rfl]
       rw [← Finset.mul_sum, sum_shift_diag, hτ, mul_one, mul_one,
         four_pow_inv_mul_two_pow]
