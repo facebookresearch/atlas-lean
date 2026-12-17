@@ -18,23 +18,9 @@ tangent spaces $t_B$ and $t_{B^\perp}$ are orthogonal for the
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the construction of $B^\perp$ and the finiteness of $B \cap B^\perp$, so that the addition
-  morphism is an isogeny: Gaudron and Rémond refer to D. Bertrand, *Duality on tori and
-  multiplicative dependence relations*, J. Austral. Math. Soc. Ser. A 62 (1997), 198–216,
-  Théorème 3, for this and for the bound on $b$. A complement of this kind is also a step of the
-  proof of Poincaré's complete reducibility theorem, whose expansion has steps for the complement
-  of an abelian subvariety, with the isogeny $B \times B' \to A$, and for $\varphi_L$ restricted to
-  an abelian subvariety; an expansion of this node links those steps rather than restating them;
-- the bound $b \le h^0(B, L)\, h^0(B^\perp, L) / h^0(A, L) \le h^0(B, L)^2$, which Gaudron and
-  Rémond state with the reference to Bertrand only, the dimensions $h^0$ being computed by
-  Riemann–Roch ([line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md),
-  items 2 and 3);
-- over $\mathbb{C}$, the decomposition $b\, \omega = \omega_1 + \omega_2$ of periods, which Gaudron
-  and Rémond take from D. Masser and G. Wüstholz, *Periods and minimal abelian subvarieties*, Ann.
-  of Math. 137 (1993), Lemme 1.4, and the orthogonality of $t_B$ and $t_{B^\perp}$ for the Riemann
-  form, which they use in the proof of Proposition 4.3.
+- Use the linked complete-reducibility steps for the restriction of the polarization and the complement argument. Justify that the identity component of $\ker({}^t i\circ\varphi_L)$ gives the specific complement $B^\perp$, with $B\cap B^\perp$ finite and addition an isogeny. Gaudron and Rémond define the kernel construction in §2.2 and refer to D. Bertrand, *Duality on tori and multiplicative dependence relations*, J. Austral. Math. Soc. Ser. A 62 (1997), 198–216, Théorème 3, for the isogeny.
+- Establish both inequalities $b\le h^0(B,L)h^0(B^\perp,L)/h^0(A,L)\le h^0(B,L)^2$. Gaudron and Rémond cite D. Bertrand, *Duality on tori and multiplicative dependence relations*, J. Austral. Math. Soc. Ser. A 62 (1997), 198–216, Théorème 3, for the bound; Riemann–Roch ([line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), items 2 and 3) supplies the section dimensions, not the inequalities.
+- Over $\mathbb{C}$, the linked period-decomposition lemma gives $b\omega=\omega_1+\omega_2$. Justify separately that the tangent spaces $t_B$ and $t_{B^\perp}$ are orthogonal for the Riemann form of $L$; this is used without proof in Proposition 4.3, p. 12.
 
 ## Depends on
 
@@ -50,6 +36,12 @@ This node is still to be broken down. A good expansion states and links:
   for the lattices of periods over $\mathbb{C}$
 - [The Riemann form of an invertible sheaf on a complex abelian variety](../autissier-matrix-lemma-proof/riemann-form-of-an-invertible-sheaf.md),
   for the Riemann form over $\mathbb{C}$
+
+## Proof depends on
+
+- [$\phi_L$ on an abelian subvariety](../complete-reducibility/phi-l-on-an-abelian-subvariety.md)
+- [Complement of an abelian subvariety](../complete-reducibility/complement-of-an-abelian-subvariety.md)
+- [Period decomposition under the orthogonal addition isogeny](periods-of-orthogonal-addition.md)
 
 ## Sources
 
