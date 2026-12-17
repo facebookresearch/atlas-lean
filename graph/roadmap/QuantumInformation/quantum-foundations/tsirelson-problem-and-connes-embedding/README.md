@@ -24,3 +24,7 @@
 - [Presentation by involutions with a distinguished central element](presentation-by-involutions.md)
 - [Embedding a finitely presented group via pairs of involutions](embedding-via-pairs-of-involutions.md)
 - [A commutator presentation detecting triviality by a central involution](central-involution-commutator.md)
+- [Solution group of a binary linear system](solution-group-of-binary-linear-system.md)
+- [Approximate unitary representations of a finite presentation](approximate-unitary-representation.md)
+- [Winning-bias criterion for perfect quantum-approximate play](near-perfect-linear-system-bias.md)
+- [Approximate detection of the central generator implies perfect quantum-approximate play](approximate-solution-group-implies-cqa.md)
