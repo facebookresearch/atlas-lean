@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/random-walks/gumbel-limit-of-the-maximal-segment-score/tendsto-gumbel.md"}], "id": "af_b4c3b400460080068917aa17", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Bioinformatics.Alignment.ScoreSignificance.NonlatticeRenewalInput.tendsto_gumbel"}}]}

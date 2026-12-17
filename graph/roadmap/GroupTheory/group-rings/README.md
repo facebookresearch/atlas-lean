@@ -24,3 +24,4 @@ Group rings and group algebras: unit and zero-divisor questions (Kaplansky unit 
 - [Support of the complex Hattori–Stallings trace, as a statement](complex-bass-trace-support.md)
 - [Trace and augmentation rank for torsion-free group rings, as a statement](torsion-free-bass-trace-rank-and-idempotents.md)
 - [The class sums form a basis of the center of the group algebra](class-sums-form-a-basis-of-the-center-of-the-group-algebra.md)
+- [Kourovka 15.42: the Ore condition for the group algebra of Thompson's group F](kourovka15-problem42/README.md)

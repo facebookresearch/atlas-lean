@@ -16,7 +16,7 @@ The proof has two independent parts: [TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING 
 - [TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`) belongs to NP](part-02/two-processor-unit-chains-weighted-compl-2-2.md)
 - [SAT reduces to TWO-PROCESSOR UNIT-TIME CHAINS SCHEDULING TO MINIMIZE WEIGHTED COMPLETION TIME (`P2|pᵢ = 1; chains|∑wᵢCᵢ`)](part-02/sat-dec-poly-many-one-red-two-processor-4.md)
 - [Cook–Levin theorem](../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

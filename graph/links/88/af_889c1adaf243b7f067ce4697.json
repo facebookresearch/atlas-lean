@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/temporal-logic/temporal-specification/is-hypersafety.md"}], "id": "af_889c1adaf243b7f067ce4697", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Temporal.IsHypersafety"}}]}

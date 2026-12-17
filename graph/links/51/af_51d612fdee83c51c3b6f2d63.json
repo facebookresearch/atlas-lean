@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/algebraic-complexity/laser-method-and-tensor-barriers/coppersmith-winograd-tensor-constituents.md"}], "id": "af_51d612fdee83c51c3b6f2d63", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Complexity.Algebraic.coppersmithWinogradTensor_constituents"}}]}

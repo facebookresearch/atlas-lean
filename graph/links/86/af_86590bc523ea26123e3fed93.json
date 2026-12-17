@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/SetTheory/finite-sets/cyclic-tuple-coordinates/update-insert-nth-cast-succ.md"}], "id": "af_86590bc523ea26123e3fed93", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Fin.update_insertNth_castSucc"}}]}

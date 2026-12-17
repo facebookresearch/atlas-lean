@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/linear-structures/two-list-queue/run-time-le-potential-add-twice-length.md"}], "id": "af_b51f6a16017dc7c1287e6d0d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Queue.Amortized.run_time_le_potential_add_twice_length"}}]}

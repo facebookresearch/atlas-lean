@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/count-splitting-for-latent-variable-inference/exists-surrogate-variables.md"}], "id": "af_414a36779fb6ca67e347f0ee", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.SurrogateVariableModel.exists_surrogateVariables"}}]}

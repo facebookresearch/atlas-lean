@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/logic-programs/supported-models-self-loop.md"}], "id": "af_eb872c67b7fed5478d5f7395", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Logic.SupportedModelsWanted.supportedModels_selfLoop"}}]}

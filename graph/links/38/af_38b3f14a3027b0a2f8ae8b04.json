@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/tumour-phylogenies-and-copy-number-evolution/similarity-self.md"}], "id": "af_38b3f14a3027b0a2f8ae8b04", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.TemporalProgressionDistance.TumorCohort.similarity_self"}}]}

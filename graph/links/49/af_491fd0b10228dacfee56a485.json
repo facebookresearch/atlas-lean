@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/assembly/correctness-of-the-two-biased-gallops/gallop-prefix.md"}], "id": "af_491fd0b10228dacfee56a485", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.GallopPrefix"}}]}

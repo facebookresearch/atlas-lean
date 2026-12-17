@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/machine-learning/bayesian-inference-and-sampling/bayes-rule/bayes-posterior-apply-singleton.md"}], "id": "af_8de03ad496a59a81264ddeaf", "object": [{"location": {"declaration": "Cslib.MachineLearning.Bayesian.bayesPosterior_apply_singleton"}}]}

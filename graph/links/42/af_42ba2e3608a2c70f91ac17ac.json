@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GraphTheory/graph-coloring/part-01/color-critical-graphs/is-critical-edge.md"}], "id": "af_42ba2e3608a2c70f91ac17ac", "object": [{"location": {"declaration": "SimpleGraph.IsCriticalEdge"}}]}

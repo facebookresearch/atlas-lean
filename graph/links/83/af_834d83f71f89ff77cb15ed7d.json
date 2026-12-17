@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/sorting-and-searching/cpython-list-sort/correctness/reverse-oriented-complete-scan-transport/actual-reverse-scan-state.md"}], "id": "af_834d83f71f89ff77cb15ed7d", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CPythonListsort.actualReverseScanState"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/congruences/covering-systems/erdos-graham-covering/is-cdcongruence-set-of.md"}], "id": "af_1de588b71ac57d383125ef5b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.ErdosGrahamCoveringWanted.IsCDCongruenceSetOf"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/distribution-of-primes/prime-patterns/oeis-a114137/unit-gaps-infinite-holds.md"}], "id": "af_5d9ff862ab90fff8c9671eb1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.OeisA114137Wanted.unitGapsInfinite_holds"}}]}

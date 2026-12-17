@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/filtered-complex-naturality/interval-quotient-nat-trans-id.md"}], "id": "af_d8a625726fa18782b8485bc8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.Abelian.SpectralObject.intervalQuotientNatTrans_id"}}]}

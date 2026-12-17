@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/quantum-states-distances-and-entropy/absolutely-maximally-entangled-states/lift-physical-set.md"}], "id": "af_5fe36a831a9a562e8a270da0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "OpenQuantumProblem35.liftPhysicalSet"}}]}

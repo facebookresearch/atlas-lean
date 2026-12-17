@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Physics/not-yet-classified/part-01/cell-transmission/face-flux-nonneg-of-le.md"}], "id": "af_7ca76489c7070ac224be9206", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FluidDynamics.Traffic.CellTransmission.faceFlux_nonneg_of_le"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/phylogenetics/tree-shape-and-random-phylogenies/ford-s-alpha-model/ford-mean.md"}], "id": "af_d3fd4b8dcf96acdc5c0b27f9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Phylogenetics.FordAlphaModel.fordMean"}}]}

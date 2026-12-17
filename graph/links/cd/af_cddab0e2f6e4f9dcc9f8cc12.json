@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory/language-quotients-and-syntactic-monoids/context-quotient-to-syntactic.md"}], "id": "af_cddab0e2f6e4f9dcc9f8cc12", "object": [{"location": {"declaration": "Cslib.Language.contextQuotientToSyntactic"}}]}

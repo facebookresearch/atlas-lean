@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/profile-scores-for-amino-acid-substitutions/posterior-eq-sigmoid.md"}], "id": "af_f179bed58e82e1c4b740c0b8", "object": [{"location": {"declaration": "MathlibExt.Biology.StatisticalGenetics.PolyPhen.NaiveBayes.posterior_eq_sigmoid"}}]}
