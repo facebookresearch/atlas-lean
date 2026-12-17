@@ -79,12 +79,22 @@ describes every such solution.
   J. Mar. Res. 12 (1953), 141–147.
 - R. S. Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*, Wiley,
   Chichester, 2003, Chapters 3 and 5.
+- J. Shi, *Nonlinear reaction diffusion equations*, Chapter 4 of lecture notes for Math 490,
+  College of William & Mary, 2004.
+- J. Shi and R. Shivaji, *Persistence in reaction diffusion models with weak Allee effect*,
+  J. Math. Biol. (2006), doi:10.1007/s00285-006-0373-7.
 - J. Dockery, V. Hutson, K. Mischaikow and M. Pernarowski, *The evolution of slow dispersal rates:
   a reaction diffusion model*, J. Math. Biol. 37 (1998), 61–83.
+- K.-Y. Lam and Y. Lou, *Persistence, competition, and evolution*, Chapter 8 of A. Bianchi et al.
+  (eds.), *The Dynamics of Biological Systems*, Springer, 2019, doi:10.1007/978-3-030-22583-4_8.
+- R. S. Cantrell and K.-Y. Lam, *On the evolution of slow dispersal in multi-species communities*,
+  arXiv:2008.08498v1, 2020.
 - D. C. Speirs and W. S. C. Gurney, *Population persistence in rivers and estuaries*, Ecology 82
   (2001), 1219–1237.
 - E. Pachepsky, F. Lutscher, R. M. Nisbet and M. A. Lewis, *Persistence, spread and the drift
   paradox*, Theor. Popul. Biol. 67 (2005), 61–73.
+- B. Xu and N. Liu, *Optimal diffusion rate of species in flowing habitat*, Adv. Difference Equ.
+  (2017), doi:10.1186/s13662-017-1326-8.
 - N. Shigesada, K. Kawasaki and E. Teramoto, *Spatial segregation of interacting species*,
   J. Theor. Biol. 79 (1979), 83–99.
 - Y. Lou and W.-M. Ni, *Diffusion, self-diffusion and cross-diffusion*, J. Differential Equations
@@ -93,6 +103,10 @@ describes every such solution.
   (1978), 531–581.
 - M. Bramson, *Convergence of solutions of the Kolmogorov equation to travelling waves*, Mem.
   Amer. Math. Soc. 44 (1983), no. 285.
+- F. Hamel, J. Nolen, J.-M. Roquejoffre and L. Ryzhik, *A short proof of the logarithmic Bramson
+  correction in Fisher-KPP equations*, Netw. Heterog. Media 8 (2013), 275–289.
+- J. Nolen, J.-M. Roquejoffre and L. Ryzhik, *Convergence to a single wave in the Fisher-KPP
+  equation*, Chin. Ann. Math. Ser. B 38 (2017), 629–646.
 - P. C. Fife and J. B. McLeod, *The approach of solutions of nonlinear diffusion equations to
   travelling front solutions*, Arch. Ration. Mech. Anal. 65 (1977), 335–361.
 - D. G. Aronson and H. F. Weinberger, *Nonlinear diffusion in population genetics, combustion,
@@ -100,6 +114,9 @@ describes every such solution.
   Notes in Math. 446, Springer, Berlin, 1975, 5–49.
 - D. G. Aronson and H. F. Weinberger, *Multidimensional nonlinear diffusion arising in population
   genetics*, Adv. Math. 30 (1978), 33–76.
+- M. Alfaro, *Fujita blow up phenomena and hair trigger effect: the role of dispersal tails*,
+  arXiv:1605.00891v1, 2016.
+- J. Lebl, *Tasty Bits of Several Complex Variables*, version 4.5.
 -/
 
 @[expose] public section
@@ -131,7 +148,11 @@ at every point $p$ of its boundary $\partial\Omega$ there are a function $\psi :
 of class $C^2$ with nonzero gradient $\nabla\psi(p)$ and a neighborhood $U$ of $p$ such that
 $\Omega \cap U = \{x \in U : \psi(x) < 0\}$.
 
-Source: defined here. -/
+Source: defined here, through local defining functions, with boundedness, nonemptiness and
+connectedness added. Open subsets of $\mathbb{R}^n$ with boundary of class $C^k$ are defined
+through local defining functions, negative exactly on the side of the set, in J. Lebl, *Tasty
+Bits of Several Complex Variables*, version 4.5, Definition 2.2.1, p. 54; the class here is
+$k = 2$. -/
 def IsBoundedC2Domain {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (Ω : Set E) : Prop :=
   IsOpen Ω ∧ Bornology.IsBounded Ω ∧ IsConnected Ω ∧
@@ -148,7 +169,10 @@ $\Omega \cap U = \{x \in U : \psi(x) < 0\}$: the inner product
 $\langle \nabla w(x), \nabla\psi(p) \rangle$ tends to $0$ as $x$ tends to $p$ within $\Omega$.
 At a point where $w$ is not differentiable, its gradient $\nabla w(x)$ is taken to be $0$.
 
-Source: defined here. -/
+Source: defined here, through local defining functions. The homogeneous Neumann condition
+$\partial w / \partial \nu = 0$ on $\partial\Omega$, with $\nu$ the outward unit normal, is the
+boundary condition of the system (1.1), p. 79, of Y. Lou and W.-M. Ni, *Diffusion, self-diffusion
+and cross-diffusion*, J. Differential Equations 131 (1996), 79–131, who name it on p. 82. -/
 def HasZeroNormalDerivative {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (Ω : Set E) (w : E → ℝ) : Prop :=
   ∀ p ∈ frontier Ω, ∀ ψ : E → ℝ, IsLocalDefiningFunction Ω p ψ →
@@ -171,10 +195,15 @@ $u = 0$ on $\partial\Omega$, $u(0, \cdot) = u_0$, when:
    $D\Delta u(t, \cdot)(x) + ru(t, x)(1 - u(t, x)/K)$ at $s = t$, where $\Delta$ is the
    Laplacian in the space variable.
 
-Source: defined here. The equation is the diffusive logistic model of J. G. Skellam, *Random
-dispersal in theoretical populations*, Biometrika 38 (1951), 196–218 (not read; unverified),
-and of R. S. Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*, Wiley,
-Chichester, 2003, Chapter 3 (not read; unverified). -/
+Source: defined here. The equation is the diffusive logistic model: J. G. Skellam, *Random
+dispersal in theoretical populations*, Biometrika 38 (1951), 196–218, writes it in one space
+dimension, with the density scaled so that the limiting level is $1$, as (14) in Section 3.4,
+p. 203; J. Shi and R. Shivaji, *Persistence in reaction diffusion models with weak Allee effect*,
+J. Math. Biol. (2006), doi:10.1007/s00285-006-0373-7, Section 1, pose the problem
+$\partial_t u = D\Delta u + uf(x, u)$ on a bounded habitat with $u = 0$ on the boundary as (1.2),
+of which this is the case $f = r(1 - u/K)$; see also R. S. Cantrell and C. Cosner, *Spatial
+Ecology via Reaction-Diffusion Equations*, Wiley, Chichester, 2003, Chapter 3 (not read;
+unverified). -/
 structure IsDirichletLogisticSolution {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (Ω : Set E) (D r K : ℝ) (u₀ : E → ℝ) (u : ℝ → E → ℝ) : Prop where
   continuousOn : ContinuousOn (Function.uncurry u) (Set.Ici (0 : ℝ) ×ˢ closure Ω)
@@ -196,10 +225,15 @@ continuous on $\bar\Omega$, $w = 0$ on $\partial\Omega$, $w > 0$ in $\Omega$, $w
 $C^2$ near every point of $\Omega$, and $D\Delta w + rw(1 - w/K) = 0$ in $\Omega$, where $\Delta$
 is the Laplacian.
 
-Source: defined here. The equation is the diffusive logistic model of J. G. Skellam, *Random
-dispersal in theoretical populations*, Biometrika 38 (1951), 196–218 (not read; unverified),
-and of R. S. Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*, Wiley,
-Chichester, 2003, Chapter 3 (not read; unverified). -/
+Source: defined here. The equation is the diffusive logistic model: J. G. Skellam, *Random
+dispersal in theoretical populations*, Biometrika 38 (1951), 196–218, writes it in one space
+dimension, with the density scaled so that the limiting level is $1$, as (14) in Section 3.4,
+p. 203; J. Shi and R. Shivaji, *Persistence in reaction diffusion models with weak Allee effect*,
+J. Math. Biol. (2006), doi:10.1007/s00285-006-0373-7, Section 1, pose the problem
+$\partial_t u = D\Delta u + uf(x, u)$ on a bounded habitat with $u = 0$ on the boundary as (1.2),
+of which this is the case $f = r(1 - u/K)$; see also R. S. Cantrell and C. Cosner, *Spatial
+Ecology via Reaction-Diffusion Equations*, Wiley, Chichester, 2003, Chapter 3 (not read;
+unverified). -/
 structure IsDirichletLogisticSteadyState {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (Ω : Set E) (D r K : ℝ) (w : E → ℝ) :
     Prop where
@@ -229,13 +263,19 @@ $\partial\Omega$, positive and $C^2$ in $\Omega$. Then:
 4. if $\lambda_1 < r/D$, there is a positive steady state $u^*$, every positive steady state
    equals $u^*$ on $\bar\Omega$, and every solution tends to $u^*$ uniformly on $\bar\Omega$.
 
-Source: J. G. Skellam, *Random dispersal in theoretical populations*, Biometrika 38 (1951),
-196–218 (not read; unverified); H. Kierstead and L. B. Slobodkin, *The size of water masses
-containing plankton blooms*, J. Mar. Res. 12 (1953), 141–147 (not read; unverified); R. S.
-Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*, Wiley, Chichester,
-2003, Chapter 3 (not read; unverified). The sources do not prove the existence, uniqueness and
-uniform convergence clauses in this exact classical-solution formulation, on an arbitrary bounded
-domain of class $C^2$ in any finite dimension. -/
+Source: J. Shi and R. Shivaji, *Persistence in reaction diffusion models with weak Allee effect*,
+J. Math. Biol. (2006), doi:10.1007/s00285-006-0373-7, Theorem 2 in Section 2 for clauses 2 and 4,
+with convergence in $H^1_0(\Omega)$, and Section 1 for the extinction of clause 3 when
+$r/D < \lambda_1$; J. Shi, *Nonlinear reaction diffusion equations*, Chapter 4 of lecture notes
+for Math 490, College of William & Mary, 2004, Theorem 4.6, pp. 64–65, for the dichotomy on an
+interval; J. G. Skellam, *Random dispersal in theoretical populations*, Biometrika 38 (1951),
+196–218, Section 3.3, case (iii), p. 203, for the critical size of an interval habitat with
+hostile ends; R. S. Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*,
+Wiley, Chichester, 2003, Chapter 3 (not read; unverified). Shi and Shivaji credit Theorem 2 to
+earlier work, Cantrell and Cosner's included, and omit its proof. The sources do not prove the
+existence clause, the borderline case $r/D = \lambda_1$ of clause 3, or the uniform convergence on
+$\bar\Omega$, in this exact classical-solution formulation, on an arbitrary bounded domain of
+class $C^2$ in any finite dimension. -/
 theorem_wanted skellam_critical_patch_dichotomy {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (Ω : Set E) (hΩ : IsBoundedC2Domain Ω) (D r K : ℝ) (hD : 0 < D) (hr : 0 < r) (hK : 0 < K)
@@ -266,11 +306,12 @@ $C^1$ whose support is compact and contained in $(0, L)$. Then:
 2. $\lambda_1 = (\pi/L)^2$;
 3. $\lambda_1 < r/D$ holds if and only if $L > \pi\sqrt{D/r}$, the critical patch length.
 
-Source: J. G. Skellam, *Random dispersal in theoretical populations*, Biometrika 38 (1951),
-196–218 (not read; unverified); H. Kierstead and L. B. Slobodkin, *The size of water masses
-containing plankton blooms*, J. Mar. Res. 12 (1953), 141–147 (not read; unverified). The sources
-do not prove clause 1, nor the eigenvalue identity of clause 2 for this exact class of test
-functions. -/
+Source: J. Shi, *Nonlinear reaction diffusion equations*, Chapter 4 of lecture notes for Math 490,
+College of William & Mary, 2004, pp. 51–52, for the critical patch size $\pi\sqrt{D/r}$ of the
+diffusive logistic equation on an interval with hostile ends; J. G. Skellam, *Random dispersal in
+theoretical populations*, Biometrika 38 (1951), 196–218, Section 3.3, case (iii), p. 203, for the
+existence of a critical length of such an interval. The sources do not prove clause 1, nor the
+eigenvalue identity of clause 2 for this exact class of test functions. -/
 theorem_wanted skellam_critical_patch_length (L D r : ℝ) (hL : 0 < L) (hD : 0 < D) (hr : 0 < r) :
     let lam₁ : ℝ := sInf {q : ℝ | ∃ φ : ℝ → ℝ, ContDiff ℝ 1 φ ∧ HasCompactSupport φ ∧
       tsupport φ ⊆ Set.Ioo 0 L ∧ φ ≠ 0 ∧ q = (∫ x, ‖gradient φ x‖ ^ 2) / ∫ x, φ x ^ 2}
@@ -296,11 +337,11 @@ $d\Delta w + w(m - w) = 0$ in $\Omega$ with zero-flux boundary when:
    $\langle \nabla w(x), \nabla\psi(p) \rangle$ tends to $0$ as $x$ tends to $p$ within
    $\Omega$.
 
-Source: defined here. The equation is the one studied by J. Dockery, V. Hutson, K. Mischaikow
-and M. Pernarowski, *The evolution of slow dispersal rates: a reaction diffusion model*,
-J. Math. Biol. 37 (1998), 61–83 (not read; unverified), and by R. S. Cantrell and C. Cosner,
-*Spatial Ecology via Reaction-Diffusion Equations*, Wiley, Chichester, 2003, Chapter 5 (not read;
-unverified). -/
+Source: defined here. The equation is the steady-state equation (1.3) of R. S. Cantrell and
+K.-Y. Lam, *On the evolution of slow dispersal in multi-species communities*, arXiv:2008.08498v1,
+2020, Section 1, whose unique positive solution they denote $\theta_d$; see also R. S. Cantrell and
+C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*, Wiley, Chichester, 2003, Chapter 5
+(not read; unverified). -/
 structure IsNeumannLogisticSteadyState {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] (Ω : Set E) (d : ℝ) (m w : E → ℝ) : Prop where
   continuousOn : ContinuousOn w (closure Ω)
@@ -331,9 +372,13 @@ $u_0, v_0$ when:
    $\langle \nabla w(x), \nabla\psi(p) \rangle$ tends to $0$ as $x$ tends to $p$ within
    $\Omega$.
 
-Source: defined here. The system is the model of J. Dockery, V. Hutson, K. Mischaikow and
-M. Pernarowski, *The evolution of slow dispersal rates: a reaction diffusion model*, J. Math.
-Biol. 37 (1998), 61–83 (not read; unverified). -/
+Source: defined here. The system is (8.56) in Section 8.4 of K.-Y. Lam and Y. Lou, *Persistence,
+competition, and evolution*, Chapter 8 of A. Bianchi et al. (eds.), *The Dynamics of Biological
+Systems*, Springer, 2019, doi:10.1007/978-3-030-22583-4_8, and the two-species case of (1.1) in
+Section 1 of R. S. Cantrell and K.-Y. Lam, *On the evolution of slow dispersal in multi-species
+communities*, arXiv:2008.08498v1, 2020; both works credit its analysis to Dockery, Hutson,
+Mischaikow and Pernarowski, Lam and Lou just before Theorem 8.12 and Cantrell and Lam in their
+Theorem 1.1. -/
 structure IsSlowFastCompetitionSolution {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (Ω : Set E) (d₁ d₂ : ℝ) (m u₀ v₀ : E → ℝ)
     (u v : ℝ → E → ℝ) : Prop where
@@ -377,12 +422,19 @@ the two equations in $\Omega$ and the zero-flux condition. Then:
    classical solution, and every classical solution satisfies $u(t, \cdot) \to u^*$ and
    $v(t, \cdot) \to 0$ uniformly on $\bar\Omega$ as $t \to \infty$.
 
-Source: J. Dockery, V. Hutson, K. Mischaikow and M. Pernarowski, *The evolution of slow dispersal
-rates: a reaction diffusion model*, J. Math. Biol. 37 (1998), 61–83 (not read; unverified);
-R. S. Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*, Wiley,
-Chichester, 2003, Chapter 5 (not read; unverified). The sources do not prove the existence and
-uniform convergence clauses in this exact classical-solution formulation, with the zero-flux
-condition stated through defining functions. -/
+Source: K.-Y. Lam and Y. Lou, *Persistence, competition, and evolution*, Chapter 8 of A. Bianchi
+et al. (eds.), *The Dynamics of Biological Systems*, Springer, 2019,
+doi:10.1007/978-3-030-22583-4_8, Lemma 8.1 in Section 8.2 for clause 1 and Theorem 8.12 in
+Section 8.4 for clause 2, which they credit to Dockery, Hutson, Mischaikow and Pernarowski;
+R. S. Cantrell and K.-Y. Lam, *On the evolution of slow dispersal in multi-species communities*,
+arXiv:2008.08498v1, 2020, Theorem 1.1, for clause 2, citing Lemmas 3.9 and 4.1 of J. Dockery,
+V. Hutson, K. Mischaikow and M. Pernarowski, *The evolution of slow dispersal rates: a reaction
+diffusion model*, J. Math. Biol. 37 (1998), 61–83 (not read; unverified); R. S. Cantrell and
+C. Cosner, *Spatial Ecology via Reaction-Diffusion Equations*, Wiley, Chichester, 2003, Chapter 5
+(not read; unverified). Lam and Lou state Lemma 8.1 with a reference instead of a proof, and both
+read works take a domain with smooth boundary. The sources do not prove the existence and uniform
+convergence clauses in this exact classical-solution formulation, on a domain of class $C^2$, with
+the zero-flux condition stated through defining functions. -/
 theorem_wanted dockery_slow_dispersal_wins {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (Ω : Set E) (hΩ : IsBoundedC2Domain Ω) (m : E → ℝ) (hm : ContDiff ℝ 2 m)
@@ -418,10 +470,12 @@ $x = L$ and initial value $u_0$, when:
    $[0, L]$) with $Da - vu(t, 0) = 0$;
 5. $u(t, L) = 0$ for every $t \ge 0$.
 
-Source: defined here. The model is that of D. C. Speirs and W. S. C. Gurney, *Population
-persistence in rivers and estuaries*, Ecology 82 (2001), 1219–1237 (not read; unverified), and
-of E. Pachepsky, F. Lutscher, R. M. Nisbet and M. A. Lewis, *Persistence, spread and the drift
-paradox*, Theor. Popul. Biol. 67 (2005), 61–73 (not read; unverified). -/
+Source: defined here. The model is (1) with the boundary conditions (2), p. 62, of E. Pachepsky,
+F. Lutscher, R. M. Nisbet and M. A. Lewis, *Persistence, spread and the drift paradox*, Theor.
+Popul. Biol. 67 (2005), 61–73, with logistic per capita growth; on the same page they describe it
+as the simplest model of Speirs and Gurney. With $K = r$ it is also
+(1.1)–(1.2) of B. Xu and N. Liu, *Optimal diffusion rate of species in flowing habitat*, Adv.
+Difference Equ. (2017), doi:10.1186/s13662-017-1326-8. -/
 structure IsRiverSolution (L D v r K : ℝ) (u₀ : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop where
   continuousOn : ContinuousOn (Function.uncurry u) (Set.Ici (0 : ℝ) ×ˢ Set.Icc 0 L)
   initial : ∀ x ∈ Set.Icc 0 L, u 0 x = u₀ x
@@ -445,10 +499,12 @@ when $w$ is continuous on $[0, L]$ and positive on $[0, L)$, $w$ is twice differ
 point of $(0, L)$ with $Dw'' - vw' + rw(1 - w/K) = 0$ there, $w$ has a right derivative $a$ at $0$
 (relative to $[0, L]$) with $Da - vw(0) = 0$, and $w(L) = 0$.
 
-Source: defined here. The model is that of D. C. Speirs and W. S. C. Gurney, *Population
-persistence in rivers and estuaries*, Ecology 82 (2001), 1219–1237 (not read; unverified), and
-of E. Pachepsky, F. Lutscher, R. M. Nisbet and M. A. Lewis, *Persistence, spread and the drift
-paradox*, Theor. Popul. Biol. 67 (2005), 61–73 (not read; unverified). -/
+Source: defined here. The model is (1) with the boundary conditions (2), p. 62, of E. Pachepsky,
+F. Lutscher, R. M. Nisbet and M. A. Lewis, *Persistence, spread and the drift paradox*, Theor.
+Popul. Biol. 67 (2005), 61–73, with logistic per capita growth; on the same page they describe it
+as the simplest model of Speirs and Gurney. With $K = r$ it is also
+(1.1)–(1.2) of B. Xu and N. Liu, *Optimal diffusion rate of species in flowing habitat*, Adv.
+Difference Equ. (2017), doi:10.1186/s13662-017-1326-8. -/
 structure IsRiverSteadyState (L D v r K : ℝ) (w : ℝ → ℝ) : Prop where
   continuousOn : ContinuousOn w (Set.Icc 0 L)
   pos : ∀ x ∈ Set.Ico 0 L, 0 < w x
@@ -483,13 +539,16 @@ that the population persists when $v < 2\sqrt{rD}$ and $L_c < L$. Then:
    equals $w$ on $[0, L]$, and every classical solution tends to $w$ uniformly on $[0, L]$ as
    $t \to \infty$.
 
-Source: D. C. Speirs and W. S. C. Gurney, *Population persistence in rivers and estuaries*,
-Ecology 82 (2001), 1219–1237 (not read; unverified), for the critical length $L_c$; E. Pachepsky,
-F. Lutscher, R. M. Nisbet and M. A. Lewis, *Persistence, spread and the drift paradox*, Theor.
-Popul. Biol. 67 (2005), 61–73 (not read; unverified), for the washout threshold
+Source: B. Xu and N. Liu, *Optimal diffusion rate of species in flowing habitat*, Adv. Difference
+Equ. (2017), doi:10.1186/s13662-017-1326-8, Section 2, the display of the critical length $L^*$
+just before (2.2) and (2.2) itself, for the critical length $L_c$ and the persistence criterion;
+E. Pachepsky, F. Lutscher, R. M. Nisbet and M. A. Lewis, *Persistence, spread and the drift
+paradox*, Theor. Popul. Biol. 67 (2005), 61–73, (21), p. 67, for the washout threshold
 $v = 2\sqrt{rD}$; R. S. Cantrell and C. Cosner, *Spatial Ecology via Reaction-Diffusion
 Equations*, Wiley, Chichester, 2003, Chapter 3 (not read; unverified), for the logistic
-dichotomy. The sources do not prove the existence, uniqueness and uniform convergence clauses in
+dichotomy. Both read works credit the critical length and the threshold to Speirs and Gurney and
+do not prove them, and they phrase the criterion as persistence, not as the existence of a positive
+steady state. The sources do not prove the existence, uniqueness and uniform convergence clauses in
 this exact classical-solution formulation. -/
 theorem_wanted drift_paradox_critical_river_length (L D v r K : ℝ) (hL : 0 < L) (hD : 0 < D)
     (hv : 0 < v) (hr : 0 < r) (hK : 0 < K) (u₀ : ℝ → ℝ) (hu₀ : ContinuousOn u₀ (Set.Icc 0 L))
@@ -521,10 +580,10 @@ Shigesada–Kawasaki–Teramoto competition system on $[0, L]$ with zero-flux bo
    $((d_2 + \rho_{21}u + \rho_{22}v)v)''(x) + v(x)(a_2 - b_2u(x) - c_2v(x)) = 0$, where a prime
    denotes the derivative in $x$.
 
-Source: defined here. The system is that of N. Shigesada, K. Kawasaki and E. Teramoto, *Spatial
-segregation of interacting species*, J. Theor. Biol. 79 (1979), 83–99 (not read; unverified),
-whose steady states are studied by Y. Lou and W.-M. Ni, *Diffusion, self-diffusion and
-cross-diffusion*, J. Differential Equations 131 (1996), 79–131 (not read; unverified). -/
+Source: defined here, in one space dimension. The system is the steady-state problem (1.3), p. 81,
+of Y. Lou and W.-M. Ni, *Diffusion, self-diffusion and cross-diffusion*, J. Differential Equations
+131 (1996), 79–131, on the interval $(0, L)$; on p. 79 they attribute the time-dependent system
+(1.1) to Shigesada, Kawasaki and Teramoto. -/
 structure IsSKTSteadyState (L d₁ d₂ ρ₁₁ ρ₁₂ ρ₂₁ ρ₂₂ a₁ a₂ b₁ b₂ c₁ c₂ : ℝ) (u v : ℝ → ℝ) :
     Prop where
   contDiffOn : ContDiffOn ℝ 2 u (Set.Icc 0 L) ∧ ContDiffOn ℝ 2 v (Set.Icc 0 L)
@@ -562,15 +621,16 @@ $v^* = (b_1a_2 - b_2a_1)/(b_1c_2 - b_2c_1)$. Then:
    $(u, v)$ that is not constant on $[0, L]$.
 
 On an interval the nonzero Neumann eigenvalues $(k\pi/L)^2$, $k \ge 1$, of $-d^2/dx^2$ are all
-simple, so the parity hypothesis of Lou and Ni (not read; unverified), that the multiplicities of
-the first $k$ nonzero eigenvalues add up to an odd number, says exactly that $k$ is odd.
+simple, so the parity hypothesis that Lou and Ni use in Theorem 5.9 (p. 114) and in the proof of
+their Theorem 1.3 (p. 115), that the multiplicities of the first $k$ nonzero eigenvalues add up to
+an odd number, says exactly that $k$ is odd.
 
 Source: Y. Lou and W.-M. Ni, *Diffusion, self-diffusion and cross-diffusion*, J. Differential
-Equations 131 (1996), 79–131, Theorem 1.2(i) for clause 2 and Theorem 1.3(i), via Theorem 5.9,
-for clause 3 (not read; unverified); N. Shigesada, K. Kawasaki and E. Teramoto, *Spatial
-segregation of interacting species*, J. Theor. Biol. 79 (1979), 83–99 (not read; unverified),
-for the system. The sources do not prove clause 1, which is elementary algebra, nor the
-restatement of the parity hypothesis for an interval. -/
+Equations 131 (1996), 79–131, Theorem 1.2(i), p. 82, for clause 2, and Theorem 1.3(i), p. 82,
+with Theorem 5.9, p. 114, and the proof of Theorem 1.3, p. 115, for clause 3; their steady-state
+system is (1.3), p. 81, and on p. 79 they attribute the time-dependent system (1.1) to Shigesada,
+Kawasaki and Teramoto. The sources do not prove clause
+1, which is elementary algebra, nor the restatement of the parity hypothesis for an interval. -/
 theorem_wanted lou_ni_cross_diffusion_steady_states (L a₁ a₂ b₁ b₂ c₁ c₂ : ℝ) (hL : 0 < L)
     (ha₁ : 0 < a₁) (ha₂ : 0 < a₂) (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) (hc₁ : 0 < c₁) (hc₂ : 0 < c₂)
     (hweak₁ : c₁ / c₂ < a₁ / a₂) (hweak₂ : a₁ / a₂ < b₁ / b₂) :
@@ -610,9 +670,12 @@ $u(0, \cdot) = u_0$, with values in $[0, 1]$, when:
 4. the initial value is attained in $L^1_{\mathrm{loc}}$: for every real $R$,
    $\int_{|x| \le R} |u(t, x) - u_0(x)| \, dx \to 0$ as $t \to 0^+$, for Lebesgue measure.
 
-Source: defined here. The equation is the one studied by D. G. Aronson and H. F. Weinberger,
-*Multidimensional nonlinear diffusion arising in population genetics*, Adv. Math. 30 (1978),
-33–76 (not read; unverified). -/
+Source: defined here. The equation is the one whose Cauchy problem P. C. Fife and J. B. McLeod,
+*The approach of solutions of nonlinear diffusion equations to travelling front solutions*,
+Arch. Ration. Mech. Anal. 65 (1977), 335–361, study in one space dimension as (1.1)–(1.2),
+p. 335, and that M. Alfaro, *Fujita blow up phenomena and hair trigger effect: the role of
+dispersal tails*, arXiv:1605.00891v1, 2016, Section 1, pp. 3–4, discusses on $\mathbb{R}^N$ for
+$f(s) = s(1 - s)$ and $f(s) = s^{1+p}(1 - s)$. -/
 structure IsReactionDiffusionSolution {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     (f : ℝ → ℝ) (u₀ : E → ℝ) (u : ℝ → E → ℝ) : Prop where
@@ -633,12 +696,10 @@ $U$ has derivative $U'(z)$ and the function $U'$ has derivative $-cU'(z) - f(U(z
 $u(t, x) = U(x - ct)$ solves the equation), $U$ takes values in $[0, 1]$, $U(z) \to 1$ as
 $z \to -\infty$, and $U(z) \to 0$ as $z \to +\infty$.
 
-Source: defined here. Fronts of this kind are studied by P. C. Fife and J. B. McLeod, *The
-approach of solutions of nonlinear diffusion equations to travelling front solutions*, Arch.
-Ration. Mech. Anal. 65 (1977), 335–361 (not read; unverified), and by D. G. Aronson and
-H. F. Weinberger, *Nonlinear diffusion in population genetics, combustion, and nerve pulse
-propagation*, in *Partial Differential Equations and Related Topics*, Lecture Notes in Math. 446,
-Springer, Berlin, 1975, 5–49 (not read; unverified). -/
+Source: defined here. P. C. Fife and J. B. McLeod, *The approach of solutions of nonlinear
+diffusion equations to travelling front solutions*, Arch. Ration. Mech. Anal. 65 (1977), 335–361,
+define traveling fronts on p. 336, in the opposite orientation $U(-\infty) = 0$,
+$U(+\infty) = 1$, and write the profile equation as (2.1), p. 340. -/
 def IsTravelingFront (f : ℝ → ℝ) (c : ℝ) (U U' : ℝ → ℝ) : Prop :=
   (∀ z, HasDerivAt U (U' z) z ∧ HasDerivAt U' (-(c * U' z) - f (U z)) z) ∧
     (∀ z, U z ∈ Set.Icc (0 : ℝ) 1) ∧ Tendsto U atBot (𝓝 1) ∧ Tendsto U atTop (𝓝 0)
@@ -664,12 +725,18 @@ constants $C$ and $m_0$ such that:
 2. the front position $m(t) = \sup\{x : u(t, x) \ge 1/2\}$ satisfies
    $m(t) = 2t - \frac{3}{2}\log t + m_0 + o(1)$ as $t \to \infty$.
 
-Source: M. Bramson, *Maximal displacement of branching Brownian motion*, Comm. Pure Appl. Math.
-31 (1978), 531–581 (not read; unverified), for the logarithmic correction; M. Bramson,
-*Convergence of solutions of the Kolmogorov equation to travelling waves*, Mem. Amer. Math. Soc.
-44 (1983), no. 285 (not read; unverified), for the convergence to the front. The sources do not
-prove the existence clause, or the two limits for every solution, in this exact solution class
-with the initial value attained in $L^1_{\mathrm{loc}}$. -/
+Source: J. Nolen, J.-M. Roquejoffre and L. Ryzhik, *Convergence to a single wave in the
+Fisher-KPP equation*, Chin. Ann. Math. Ser. B 38 (2017), 629–646, Theorem 1.1, p. 630, for initial
+values equal to $1$ on a left half-line and to $0$ on a right half-line; F. Hamel, J. Nolen,
+J.-M. Roquejoffre and L. Ryzhik, *A short proof of the logarithmic Bramson correction in
+Fisher-KPP equations*, Netw. Heterog. Media 8 (2013), 275–289, Section 1, display (5), which
+reports the asymptotics of the level sets, and Theorems 1.1 and 1.2, for initial values vanishing
+on a right half-line. Both works credit the precise asymptotics to Bramson: Nolen, Roquejoffre and
+Ryzhik in their Theorem 1.1, and Hamel, Nolen, Roquejoffre and Ryzhik just before display (5).
+The sources do not prove the existence clause, or the two limits
+for every solution, in this exact solution class with the initial value attained in
+$L^1_{\mathrm{loc}}$; they state the convergence to the front locally uniformly, or uniformly on a
+half-line up to a bounded shift, not uniformly on $\mathbb{R}$. -/
 theorem_wanted bramson_logarithmic_correction (u₀ : ℝ → ℝ) (hu₀ : Measurable u₀)
     (hu₀_mem : ∀ x, u₀ x ∈ Set.Icc (0 : ℝ) 1) (hu₀_right : ∃ x₁ : ℝ, ∀ x, x₁ ≤ x → u₀ x = 0)
     (hu₀_left : ∃ x₂ δ : ℝ, 0 < δ ∧ ∀ x, x ≤ x₂ → δ ≤ u₀ x) :
@@ -708,14 +775,16 @@ $t \to 0^+$ for every real $R$. Then:
    and every traveling front $U$ of speed $c$ there are real numbers $x_0$ and $K, \omega > 0$
    with $|u(t, x) - U(x - ct - x_0)| \le Ke^{-\omega t}$ for all $t > 0$ and $x \in \mathbb{R}$.
 
-Fife and McLeod (not read; unverified) take $U(-\infty) = 0$; here the front is reflected to
-$U(-\infty) = 1$, $U(+\infty) = 0$, so the speed changes sign.
+Fife and McLeod take $U(-\infty) = 0$ and $U(+\infty) = 1$ (p. 336); here the front is reflected
+to $U(-\infty) = 1$, $U(+\infty) = 0$, so the speed changes sign.
 
 Source: P. C. Fife and J. B. McLeod, *The approach of solutions of nonlinear diffusion equations
-to travelling front solutions*, Arch. Ration. Mech. Anal. 65 (1977), 335–361, Section 2 for
-clauses 1 to 3 and Theorem 3.1 for clause 4 (not read; unverified). The source does not prove
-the existence part of clause 4 in this exact solution class with the initial value attained in
-$L^1_{\mathrm{loc}}$. -/
+to travelling front solutions*, Arch. Ration. Mech. Anal. 65 (1977), 335–361, Lemma 2.1, p. 339,
+and Corollary 2.3 and Theorem 2.4(c), p. 342, for clauses 1 and 2, the existence being credited
+there to earlier work; p. 341 for clause 3, whose identity is their relation between the speed
+and the integrals of $f$ and of $P$, where $P(U(z)) = U'(z)$; Theorem 3.1, p. 345, with the remark
+after it on reflected data, for clause 4. The source does not prove the existence part of
+clause 4 in this exact solution class with the initial value attained in $L^1_{\mathrm{loc}}$. -/
 theorem_wanted fife_mcleod_bistable_front_stability (f : ℝ → ℝ) (hf : ContDiff ℝ 1 f) (α : ℝ)
     (hα : α ∈ Set.Ioo (0 : ℝ) 1) (hf₀ : f 0 = 0) (hf₁ : f 1 = 0)
     (hf_neg : ∀ s ∈ Set.Ioo 0 α, f s < 0) (hf_pos : ∀ s ∈ Set.Ioo α 1, 0 < f s)
@@ -739,9 +808,11 @@ theorem_wanted fife_mcleod_bistable_front_stability (f : ℝ → ℝ) (hf : Cont
 /-- **Aronson–Weinberger hair-trigger effect and spreading speed in the monostable case, as a
 statement to prove.**
 
-Let $d \ge 0$ be an integer and let $f : \mathbb{R} \to \mathbb{R}$ be of class $C^1$ with
-$f(0) = f(1) = 0$, $f > 0$ on $(0, 1)$, and $\kappa s^{1 + 2/d} \le f(s)$ for all
-$s \in (0, \delta)$, for some $\kappa, \delta > 0$ (for $d = 0$ the exponent is read as $1$).
+This is the form to prove here of results that the works named in the Source paragraph attribute
+to Aronson and Weinberger. Let $d \ge 0$ be an integer and let $f : \mathbb{R} \to \mathbb{R}$ be
+of class $C^1$ with $f(0) = f(1) = 0$, $f > 0$ on $(0, 1)$, and $\kappa s^{1 + 2/d} \le f(s)$
+for all $s \in (0, \delta)$, for some $\kappa, \delta > 0$ (for $d = 0$ the exponent is read as
+$1$).
 Let $c^*$ be the minimal front speed of
 $\partial_t u = \partial_{xx} u + f(u)$: the infimum of the real numbers $c$ for which there are
 functions $U, U'$ on $\mathbb{R}$ such that $U$ takes values in $[0, 1]$, $U$ has derivative
@@ -762,15 +833,20 @@ everywhere zero. Then:
    $\varepsilon > 0$ and all large $t$: $u(t, x) < \varepsilon$ whenever $|x| \ge ct$, for each
    $c > c^*$; and $u(t, x) > 1 - \varepsilon$ whenever $|x| \le ct$, for each $0 \le c < c^*$.
 
-Source: D. G. Aronson and H. F. Weinberger, *Nonlinear diffusion in population genetics,
-combustion, and nerve pulse propagation*, in *Partial Differential Equations and Related Topics*,
-Lecture Notes in Math. 446, Springer, Berlin, 1975, 5–49 (not read; unverified), for the
-one-dimensional fronts and spreading; D. G. Aronson and H. F. Weinberger, *Multidimensional
-nonlinear diffusion arising in population genetics*, Adv. Math. 30 (1978), 33–76 (not read;
-unverified), for the hair-trigger effect with exponent $1 + 2/d$ and the spreading speed in
-$\mathbb{R}^d$. The sources do not prove the existence clause, or the convergence clauses for
-every solution, in this exact solution class with the initial value attained in
-$L^1_{\mathrm{loc}}$. -/
+Source: M. Alfaro, *Fujita blow up phenomena and hair trigger effect: the role of dispersal
+tails*, arXiv:1605.00891v1, 2016, Section 1, pp. 3–4, which attributes to Aronson and Weinberger
+the hair-trigger effect for $f(s) = s^{1+p}(1 - s)$ on $\mathbb{R}^N$ when $0 < p \le 2/N$, and
+its failure for some small data when $p > 2/N$; F. Hamel, J. Nolen, J.-M. Roquejoffre and
+L. Ryzhik, *A short proof of the logarithmic Bramson correction in Fisher-KPP equations*, Netw.
+Heterog. Media 8 (2013), 275–289, Section 1, displays (3) and (4), which attribute to them the
+spreading speed $2\sqrt{f'(0)}$ in one dimension for Fisher–KPP nonlinearities, and the text
+before display (12), which states that fronts of speed $c$ exist exactly when $c$ is at least that
+speed; P. C. Fife and J. B. McLeod, *The approach of solutions of nonlinear diffusion equations to
+travelling front solutions*, Arch. Ration. Mech. Anal. 65 (1977), 335–361, p. 337, which
+attributes to them a positive asymptotic speed of spread for disturbances confined to a half-line.
+These works report the results only in these model cases. The sources do not prove the statement
+in this generality, nor the existence clause or the convergence clauses for every solution in
+this exact solution class with the initial value attained in $L^1_{\mathrm{loc}}$. -/
 theorem_wanted aronson_weinberger_hair_trigger (d : ℕ) (f : ℝ → ℝ) (hf : ContDiff ℝ 1 f)
     (hf₀ : f 0 = 0) (hf₁ : f 1 = 0) (hf_pos : ∀ s ∈ Set.Ioo (0 : ℝ) 1, 0 < f s)
     (hf_small : ∃ κ δ : ℝ, 0 < κ ∧ 0 < δ ∧
@@ -789,7 +865,9 @@ theorem_wanted aronson_weinberger_hair_trigger (d : ℕ) (f : ℝ → ℝ) (hf :
 
 /-- **Aronson–Weinberger spreading speed in the bistable case, as a statement to prove.**
 
-Let $d \ge 0$ be an integer and let $f : \mathbb{R} \to \mathbb{R}$ be of class $C^1$ and
+This is the form to prove here of results that the works named in the Source paragraph attribute
+to Aronson and Weinberger, or prove in one space dimension. Let $d \ge 0$ be an integer and let
+$f : \mathbb{R} \to \mathbb{R}$ be of class $C^1$ and
 bistable: $f(0) = f(1) = 0$, $f < 0$ on $(0, \alpha)$ and $f > 0$ on $(\alpha, 1)$ for some
 $\alpha \in (0, 1)$, with $\int_0^1 f > 0$. Let $c^*$ be the minimal front speed of
 $\partial_t u = \partial_{xx} u + f(u)$: the infimum of the real numbers $c$ for which there are
@@ -813,14 +891,21 @@ and $\int_{|x| \le R} |u(t, x) - u_0(x)| \, dx \to 0$ as $t \to 0^+$ for every r
    for every $0 \le c < c^*$ and $\varepsilon > 0$, $u(t, x) > 1 - \varepsilon$ whenever
    $|x| \le ct$, for all large $t$.
 
-Source: D. G. Aronson and H. F. Weinberger, *Nonlinear diffusion in population genetics,
-combustion, and nerve pulse propagation*, in *Partial Differential Equations and Related Topics*,
-Lecture Notes in Math. 446, Springer, Berlin, 1975, 5–49 (not read; unverified), for the
-one-dimensional bistable fronts and threshold behavior; D. G. Aronson and H. F. Weinberger,
-*Multidimensional nonlinear diffusion arising in population genetics*, Adv. Math. 30 (1978),
-33–76 (not read; unverified), for the spreading speed in $\mathbb{R}^d$. The sources do not prove
-the existence clause, or the convergence clauses for every solution, in this exact solution class
-with the initial value attained in $L^1_{\mathrm{loc}}$. -/
+Source: P. C. Fife and J. B. McLeod, *The approach of solutions of nonlinear diffusion equations
+to travelling front solutions*, Arch. Ration. Mech. Anal. 65 (1977), 335–361, p. 341 and
+Corollary 2.3 and Theorem 2.4(c), p. 342, for the bistable front, its unique speed and the sign of
+that speed (clause 1), Theorem 3.2, p. 346, for the threshold and spreading of clause 4 in one
+space dimension, and p. 337, which attributes to Aronson and Weinberger a positive asymptotic speed
+of spread for disturbances that exceed a threshold. On p. 343 Fife and McLeod credit the
+existence of the bistable front with $\int_0^1 f > 0$ to Theorem 4.2 of D. G. Aronson and
+H. F. Weinberger, *Nonlinear diffusion in population genetics, combustion, and nerve pulse
+propagation*, in *Partial Differential Equations and Related Topics*, Lecture Notes in Math. 446,
+Springer, Berlin, 1975, 5–49 (not read; unverified), and to Theorem 4.1 of D. G. Aronson and
+H. F. Weinberger, *Multidimensional nonlinear diffusion arising in population genetics*, Adv.
+Math. 30 (1978), 33–76 (not read; unverified). Fife and McLeod also assume $f'(0) < 0$ and
+$f'(1) < 0$. The sources do not prove the statement in $\mathbb{R}^d$, the existence clause, or
+the convergence clauses for every solution, in this exact solution class with the initial value
+attained in $L^1_{\mathrm{loc}}$. -/
 theorem_wanted aronson_weinberger_bistable_spreading (d : ℕ) (f : ℝ → ℝ) (hf : ContDiff ℝ 1 f)
     (α : ℝ) (hα : α ∈ Set.Ioo (0 : ℝ) 1) (hf₀ : f 0 = 0) (hf₁ : f 1 = 0)
     (hf_neg : ∀ s ∈ Set.Ioo 0 α, f s < 0) (hf_pos : ∀ s ∈ Set.Ioo α 1, 0 < f s)
