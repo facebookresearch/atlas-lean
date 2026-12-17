@@ -1,0 +1,214 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+module
+
+public import MathlibExt.CategoryTheory.Abelian.DiagramLemmas.KernelCompositeBoundaryQuotient
+public import MathlibExt.CategoryTheory.Abelian.DiagramLemmas.KernelBoundaryImageQuotientNaturality
+
+/-!
+# Naturality of common-boundary kernel-composition sequences
+
+A commuting diagram of composable arrows, together with a map of their
+common boundaries, induces a morphism of the three native cokernel terms.
+Its projection equations retain the original kernel maps. The canonical
+identification of the last cokernel with the restricted connecting image
+is natural, giving the same sequence morphism with an image as last term.
+
+All categories are abelian. No monomorphism or epimorphism condition is
+imposed on the vertical maps.
+-/
+
+@[expose] public noncomputable section
+
+open CategoryTheory.Limits
+
+universe u v
+
+namespace CategoryTheory.KernelCompositeBoundaryQuotient
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+  {X Y Z X' Y' Z' : C}
+  (f : X ⟶ Y) (g : Y ⟶ Z) (f' : X' ⟶ Y') (g' : Y' ⟶ Z')
+  (x : X ⟶ X') (y : Y ⟶ Y') (z : Z ⟶ Z')
+  (hf : f ≫ y = x ≫ f') (hg : g ≫ z = y ≫ g')
+
+def firstKernelMap : kernel f ⟶ kernel f' :=
+  KernelBoundaryImageQuotient.connectingKernelMap f f' x y hf
+def middleKernelMap : kernel (f ≫ g) ⟶ kernel (f' ≫ g') :=
+  KernelBoundaryImageQuotient.connectingKernelMap (f ≫ g) (f' ≫ g') x z
+    (by rw [Category.assoc, hg, ← Category.assoc, hf, Category.assoc])
+def lastKernelMap : kernel g ⟶ kernel g' :=
+  KernelBoundaryImageQuotient.connectingKernelMap g g' y z hg
+
+@[reassoc] theorem firstKernelMap_ι : firstKernelMap f f' x y hf ≫ kernel.ι f' =
+    kernel.ι f ≫ x := by
+  simp only [firstKernelMap, KernelBoundaryImageQuotient.connectingKernelMap,
+    kernel.map, kernel.lift_ι]
+@[reassoc] theorem lastKernelMap_ι : lastKernelMap g g' y z hg ≫ kernel.ι g' =
+    kernel.ι g ≫ y := by
+  simp only [lastKernelMap, KernelBoundaryImageQuotient.connectingKernelMap,
+    kernel.map, kernel.lift_ι]
+
+def inclusionQuotientMap : cokernel (inclusion f g) ⟶ cokernel (inclusion f' g') :=
+  cokernel.map (inclusion f g) (inclusion f' g') (firstKernelMap f f' x y hf)
+    (middleKernelMap f g f' g' x y z hf hg) (by
+      exact inclusion_naturality f g f' g' x y z hf hg)
+@[reassoc] theorem inclusionQuotientMap_π :
+    cokernel.π (inclusion f g) ≫ inclusionQuotientMap f g f' g' x y z hf hg =
+      middleKernelMap f g f' g' x y z hf hg ≫ cokernel.π (inclusion f' g') :=
+  cokernel.π_desc _ _ _
+
+@[reassoc] theorem inclusionQuotientMap_obstructionInclusion :
+    inclusionQuotientMap f g f' g' x y z hf hg ≫ obstructionInclusion f' g' =
+      obstructionInclusion f g ≫ lastKernelMap g g' y z hg :=
+  obstructionInclusion_naturality f g f' g' x y z hf hg
+
+/-- The actual image map of the restricted connecting square. -/
+def restrictedImageMap : image (connecting f g) ⟶ image (connecting f' g') :=
+  KernelBoundaryImageQuotient.targetImageMap (connecting f g) (connecting f' g')
+    (middleKernelMap f g f' g' x y z hf hg) (lastKernelMap g g' y z hg)
+    (by exact connecting_naturality f g f' g' x y z hf hg)
+@[reassoc] theorem restrictedImageMap_ι :
+    restrictedImageMap f g f' g' x y z hf hg ≫ image.ι (connecting f' g') =
+      image.ι (connecting f g) ≫ lastKernelMap g g' y z hg :=
+  KernelBoundaryImageQuotient.targetImageMap_ι _ _ _ _ _
+
+/-- The original cokernel-to-image isomorphisms commute with the native maps. -/
+@[reassoc] theorem obstructionImageIso_naturality :
+    inclusionQuotientMap f g f' g' x y z hf hg ≫ (obstructionImageIso f' g').hom =
+      (obstructionImageIso f g).hom ≫ restrictedImageMap f g f' g' x y z hf hg := by
+  apply (cancel_mono (image.ι (connecting f' g'))).1
+  simp only [Category.assoc, obstructionImageIso_hom_ι, obstructionImageIso_hom_ι_assoc,
+    restrictedImageMap_ι, restrictedImageMap_ι_assoc]
+  exact inclusionQuotientMap_obstructionInclusion f g f' g' x y z hf hg
+
+section Boundaries
+
+variable {W W' : C} (b : W ⟶ kernel f) (b' : W' ⟶ kernel f') (w : W ⟶ W')
+  (hb : b ≫ firstKernelMap f f' x y hf = w ≫ b')
+
+def boundaryQuotientMap : cokernel b ⟶ cokernel b' :=
+  cokernel.map b b' w (firstKernelMap f f' x y hf) hb
+
+include hb in
+theorem composedBoundary_naturality :
+    (b ≫ inclusion f g) ≫ middleKernelMap f g f' g' x y z hf hg =
+      w ≫ (b' ≫ inclusion f' g') := by
+  rw [Category.assoc, inclusion_naturality f g f' g' x y z hf hg,
+    ← Category.assoc, hb, Category.assoc]
+
+def middleQuotientMap : cokernel (b ≫ inclusion f g) ⟶ cokernel (b' ≫ inclusion f' g') :=
+  cokernel.map (b ≫ inclusion f g) (b' ≫ inclusion f' g') w
+    (middleKernelMap f g f' g' x y z hf hg)
+    (by exact composedBoundary_naturality f g f' g' x y z hf hg b b' w hb)
+
+@[reassoc] theorem boundaryQuotientMap_π :
+    cokernel.π b ≫ boundaryQuotientMap f f' x y hf b b' w hb =
+      firstKernelMap f f' x y hf ≫ cokernel.π b' := cokernel.π_desc _ _ _
+@[reassoc] theorem middleQuotientMap_π :
+    cokernel.π (b ≫ inclusion f g) ≫ middleQuotientMap f g f' g' x y z hf hg b b' w hb =
+      middleKernelMap f g f' g' x y z hf hg ≫ cokernel.π (b' ≫ inclusion f' g') :=
+  cokernel.π_desc _ _ _
+
+/-- The common-boundary short exact sequences form an actual short-complex morphism. -/
+def sequenceMap : sequence f g b ⟶ sequence f' g' b' where
+  τ₁ := boundaryQuotientMap f f' x y hf b b' w hb
+  τ₂ := middleQuotientMap f g f' g' x y z hf hg b b' w hb
+  τ₃ := inclusionQuotientMap f g f' g' x y z hf hg
+  comm₁₂ := by
+    apply (cancel_epi (cokernel.π b)).1
+    simp only [Category.assoc, sequence_π_f_assoc, boundaryQuotientMap_π_assoc,
+      middleQuotientMap_π, sequence_π_f]
+    simpa only [Category.assoc, firstKernelMap, middleKernelMap,
+      KernelBoundaryImageQuotient.connectingKernelMap] using
+      congrArg (fun k => k ≫ cokernel.π (b' ≫ inclusion f' g'))
+        (inclusion_naturality f g f' g' x y z hf hg).symm
+  comm₂₃ := by
+    apply (cancel_epi (cokernel.π (b ≫ inclusion f g))).1
+    simp only [Category.assoc, sequence_π_g_assoc, inclusionQuotientMap_π,
+      middleQuotientMap_π_assoc, sequence_π_g]
+
+@[reassoc] theorem sequenceMap_π_τ₁ :
+    cokernel.π b ≫ (sequenceMap f g f' g' x y z hf hg b b' w hb).τ₁ =
+      firstKernelMap f f' x y hf ≫ cokernel.π b' := boundaryQuotientMap_π _ _ _ _ _ _ _ _ _
+@[reassoc] theorem sequenceMap_π_τ₂ :
+    cokernel.π (b ≫ inclusion f g) ≫ (sequenceMap f g f' g' x y z hf hg b b' w hb).τ₂ =
+      middleKernelMap f g f' g' x y z hf hg ≫ cokernel.π (b' ≫ inclusion f' g') :=
+  middleQuotientMap_π _ _ _ _ _ _ _ _ _ _ _ _ _
+@[reassoc] theorem sequenceMap_π_τ₃ :
+    cokernel.π (inclusion f g) ≫ (sequenceMap f g f' g' x y z hf hg b b' w hb).τ₃ =
+      middleKernelMap f g f' g' x y z hf hg ≫ cokernel.π (inclusion f' g') :=
+  inclusionQuotientMap_π _ _ _ _ _ _ _ _ _
+
+@[reassoc] theorem sequenceMap_obstructionInclusion :
+    (sequenceMap f g f' g' x y z hf hg b b' w hb).τ₃ ≫ obstructionInclusion f' g' =
+      obstructionInclusion f g ≫ lastKernelMap g g' y z hg :=
+  inclusionQuotientMap_obstructionInclusion _ _ _ _ _ _ _ _ _
+
+/-- The same sequence morphism commutes with the actual restricted-image quotients. -/
+@[reassoc] theorem sequenceMap_restrictedImage :
+    (sequence f g b).g ≫ (obstructionImageIso f g).hom ≫
+        restrictedImageMap f g f' g' x y z hf hg =
+      (sequenceMap f g f' g' x y z hf hg b b' w hb).τ₂ ≫ (sequence f' g' b').g ≫
+        (obstructionImageIso f' g').hom := by
+  have h := obstructionImageIso_naturality f g f' g' x y z hf hg
+  have hc : (sequence f g b).g ≫ inclusionQuotientMap f g f' g' x y z hf hg =
+      (sequenceMap f g f' g' x y z hf hg b b' w hb).τ₂ ≫ (sequence f' g' b').g :=
+    (sequenceMap f g f' g' x y z hf hg b b' w hb).comm₂₃.symm
+  rw [← h, ← Category.assoc, hc, Category.assoc]
+
+/-- The original sequence with its last term written as the restricted connecting image. -/
+def imageSequence : ShortComplex C :=
+  ShortComplex.mk (sequence f g b).f
+    ((sequence f g b).g ≫ (obstructionImageIso f g).hom)
+    (by exact (sequence f g b).zero_assoc _)
+
+theorem imageSequence_shortExact : (imageSequence f g b).ShortExact := by
+  let e : imageSequence f g b ≅ sequence f g b :=
+    ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (obstructionImageIso f g).symm
+      (by simp only [imageSequence, Iso.refl_hom, Category.comp_id, Category.id_comp])
+      (by simp only [imageSequence, Iso.refl_hom, Iso.symm_hom, Category.assoc,
+        Iso.hom_inv_id, Category.comp_id, Category.id_comp])
+  exact ShortComplex.shortExact_of_iso e.symm (sequence_shortExact f g b)
+
+/-- The same native maps form a morphism of the image-valued short exact sequences. -/
+def imageSequenceMap : imageSequence f g b ⟶ imageSequence f' g' b' where
+  τ₁ := (sequenceMap f g f' g' x y z hf hg b b' w hb).τ₁
+  τ₂ := (sequenceMap f g f' g' x y z hf hg b b' w hb).τ₂
+  τ₃ := restrictedImageMap f g f' g' x y z hf hg
+  comm₁₂ := (sequenceMap f g f' g' x y z hf hg b b' w hb).comm₁₂
+  comm₂₃ := by
+    simpa only [imageSequence, Category.assoc] using
+      (sequenceMap_restrictedImage f g f' g' x y z hf hg b b' w hb).symm
+
+/-- The quotient projection retains the original restricted connecting map after transport. -/
+@[reassoc] theorem sequenceMap_π_restrictedImage :
+    cokernel.π (b ≫ inclusion f g) ≫
+        (sequenceMap f g f' g' x y z hf hg b b' w hb).τ₂ ≫ (sequence f' g' b').g ≫
+        (obstructionImageIso f' g').hom ≫ image.ι (connecting f' g') =
+      connecting f g ≫ lastKernelMap g g' y z hg := by
+  change cokernel.π (b ≫ inclusion f g) ≫
+    middleQuotientMap f g f' g' x y z hf hg b b' w hb ≫ (sequence f' g' b').g ≫
+    (obstructionImageIso f' g').hom ≫ image.ι (connecting f' g') = _
+  simp only [Category.assoc, middleQuotientMap_π_assoc,
+    obstructionImageIso_hom_ι, obstructionImageIso_hom_ι_assoc,
+    sequence_π_g_obstructionInclusion]
+  exact (connecting_naturality f g f' g' x y z hf hg).symm
+
+@[reassoc] theorem sequenceMap_π_originalConnecting :
+    cokernel.π (b ≫ inclusion f g) ≫
+        (sequenceMap f g f' g' x y z hf hg b b' w hb).τ₂ ≫ (sequence f' g' b').g ≫
+        (obstructionImageIso f' g').hom ≫ image.ι (connecting f' g') ≫ kernel.ι g' =
+      kernel.ι (f ≫ g) ≫ f ≫ y := by
+  rw [sequenceMap_π_restrictedImage_assoc]
+  simp only [Category.assoc, lastKernelMap_ι, lastKernelMap_ι_assoc,
+    connecting_ι, connecting_ι_assoc]
+
+end Boundaries
+
+end CategoryTheory.KernelCompositeBoundaryQuotient
