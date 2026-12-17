@@ -27,6 +27,9 @@ A fourteen-week course on information elicitation runs through five folders of t
 - [Single-Parameter Auctions](single-parameter-auctions/README.md)
 - [Standard scoring rules](standard-scoring-rules/README.md)
 - [Truthful scheduling and budgets](truthful-scheduling-and-budgets/README.md)
+- [Finite triangular laws converge to the limiting triangular law](limiting-triangular-distribution.md)
+- [The support-admissible optimum is posting the tops in descending order](single-parameter-auctions/is-greatest-finite-triangular-support-op.md): the optimal revenue for finite-parameter triangular buyers
+- [Revenue at a fixed anonymous reserve](anonymous-reserve-tail-formula.md)
 
 ## Study simple versus optimal mechanisms
 

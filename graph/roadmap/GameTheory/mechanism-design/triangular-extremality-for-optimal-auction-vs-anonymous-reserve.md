@@ -20,6 +20,27 @@ Remark 4 grounds the conjecture on Lemma 1 of the same paper: on triangular inst
 
 This page records the cited research question and asserts no theorem or present-status certification.
 
+## Depends on
+
+- [Finite-parameter triangular law with given top value and top probability](single-parameter-auctions/is-finite-triangular-law-with.md)
+- [The limiting triangular law TRI(∞)](simple-versus-optimal-mechanisms/concrete-regular-laws/equal-revenue-law.md)
+- [Finite triangular laws converge to the limiting triangular law](limiting-triangular-distribution.md)
+- [The second-price auction with anonymous reserve `ρ`](single-parameter-auctions/anonymous-reserve.md)
+- [The statement that the finite triangular and regular OPT/AR suprema are equal](optimal-auctions-and-virtual-valuations/triangular-arextremality-conjecture.md)
+
+## Proof depends on
+
+- [The support-admissible optimum is posting the tops in descending order](single-parameter-auctions/is-greatest-finite-triangular-support-op.md)
+- [The sequential posted-price benchmark is posting the tops in descending order](single-parameter-auctions/sequential-posted-price-benchmark-finite.md)
+- [Revenue of posting the tops in index order](single-parameter-auctions/sequential-posted-price-revenue-finite-t-2.md)
+- [Revenue at a fixed anonymous reserve](anonymous-reserve-tail-formula.md)
+
+## Expansion
+
+For finite-parameter triangular instances, posting the top values in descending order gives the numerator: it is optimal [among support-admissible mechanisms](single-parameter-auctions/is-greatest-finite-triangular-support-op.md), whose signed payments satisfy the integrability conditions stated there, it attains the [sequential posted-price benchmark](single-parameter-auctions/sequential-posted-price-benchmark-finite.md), and its revenue has a [closed formula](single-parameter-auctions/sequential-posted-price-revenue-finite-t-2.md). The [fixed-reserve identity](anonymous-reserve-tail-formula.md) gives the revenue at a specified reserve when there are at least two buyers. None of these pages optimizes the reserve over triangular instances or accounts for the contribution of the limiting buyer to optimal revenue. Separate supporting results are the candidate-reserve reduction of Lemma 9, the three- and four-buyer calculations of Theorem 3 (both including the limiting law, with the four-buyer calculation numerical), and the general upper bound $C^*$ from the anonymous-pricing comparison. Those bounds do not establish the exact supremum.
+
+The finite-attainment reading requires either a finite triangular instance, allowing the limiting law, that matches the regular-instance supremum or a proof that every such instance falls strictly below it. An infinite-buyer reading requires a definition of the relevant revenues; a reading based on a sequence of instances does not by itself imply attainment. The distinct finite-parameter question excludes the limiting law and compares suprema. A positive answer can follow from a ratio-preserving approximation by finite-parameter triangular instances; a negative answer requires a regular-instance ratio strictly above their supremum, not merely above each of their individual ratios.
+
 ## Sources
 
 - Yaonan Jin, Pinyan Lu, Zhihao Gavin Tang and Tao Xiao, *Tight Revenue Gaps among Simple Mechanisms*, SIAM Journal on Computing, doi:10.1137/19M126178X; author version arXiv:1804.00480v2 (2020), §1.1, §2.1, Lemma 1, Theorem 3 and Remark 4 (§5), and Table 2 (§6). <https://arxiv.org/abs/1804.00480v2>
