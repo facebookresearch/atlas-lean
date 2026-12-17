@@ -59,6 +59,7 @@
 - [Graph Walk](graph-walk/README.md)
 - [Group Rank Projector](group-rank-projector/README.md)
 - [Holley FKG](holley-fkg/README.md)
+- [Iid Maximum](iid-maximum/README.md)
 - [Inspection Swap Layer Offsets](inspection-swap-layer-offsets/README.md)
 - [Integration](integration/README.md)
 - [Integration Subcritical](integration-subcritical/README.md)
