@@ -6,7 +6,7 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 
 - [Epsilon-return mixing time](epsilon-return-mixing-time.md)
 - [Epsilon-horizon time truncation](epsilon-horizon-time-truncation.md)
-- [Known-state MDP](known-state-mdp.md)
+- [Induced MDP on a set of states](known-state-mdp.md)
 - [Explore or Exploit Lemma](explore-or-exploit-lemma.md)
 - [Explicit Explore or Exploit algorithm](explicit-explore-or-exploit-algorithm.md)
 - [E3 attains near-optimal return in polynomial time](e3-polynomial-time-near-optimality.md)
