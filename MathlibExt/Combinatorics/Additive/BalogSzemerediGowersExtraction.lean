@@ -28,8 +28,10 @@ pairs have an unpopular quotient, and bounds the quotient set of that neighborho
 representations as quotients of popular products. It is written multiplicatively, and
 `to_additive` gives the version for additive energy and difference sets.
 
-Source: T. Tao and V. H. Vu, *Additive Combinatorics*, Cambridge University Press (2006), §2.5,
-Theorem 2.29, DOI: 10.1017/cbo9780511755149.
+## References
+
+* B. Green, *Additive Combinatorics*, Oxford C3.10 (2025), §3.5, Theorem 3.13(ii), and
+  Appendix A.
 -/
 
 open Finset
@@ -234,15 +236,19 @@ finite subset of $H$ and let $d > 0$ be a real number with $2 d |A|^3 \le E(A)$,
 the multiplicative energy of $A$ with itself. Then $d \le 1$, and some $U \subseteq A$ has
 $|U| \ge d |A| / 2$ and $|U / U| \le 1024 |A| / d^9$.
 
-Source: T. Tao and V. H. Vu, *Additive Combinatorics*, Cambridge University Press (2006), §2.5,
-Theorem 2.29. -/
+Source: B. Green, [*Additive Combinatorics*](https://people.maths.ox.ac.uk/greenbj/papers/C3.10-Oxford-2025.pdf),
+Oxford C3.10 (2025), §3.5, Theorem 3.13(ii), p. 16, proved in Appendix A, pp. 47–49. The explicit
+constants $d |A| / 2$ and $1024 |A| / d^9$, the bound for $U / U$ and $d \le 1$ are derived here.
+-/
 @[to_additive /-- **Balog–Szemerédi–Gowers extraction.** Let $G$ be an additive commutative
 group, let $A$ be a nonempty finite subset of $G$ and let $d > 0$ be a real number with
 $2 d |A|^3 \le E(A)$, where $E(A)$ is the additive energy of $A$ with itself. Then $d \le 1$, and
 some $U \subseteq A$ has $|U| \ge d |A| / 2$ and $|U - U| \le 1024 |A| / d^9$.
 
-Source: T. Tao and V. H. Vu, *Additive Combinatorics*, Cambridge University Press (2006), §2.5,
-Theorem 2.29. -/]
+Source: B. Green, [*Additive Combinatorics*](https://people.maths.ox.ac.uk/greenbj/papers/C3.10-Oxford-2025.pdf),
+Oxford C3.10 (2025), §3.5, Theorem 3.13(ii), p. 16, proved in Appendix A, pp. 47–49. The explicit
+constants $d |A| / 2$ and $1024 |A| / d^9$, the bound for $U - U$ and $d \le 1$ are derived here.
+-/]
 public theorem exists_subset_card_div_le_of_le_mulEnergy {H : Type*} [CommGroup H]
     [DecidableEq H] {A : Finset H} {d : ℝ} (hd : 0 < d) (hA : A.Nonempty)
     (hE : 2 * d * (A.card : ℝ) ^ 3 ≤ A.mulEnergy A) :

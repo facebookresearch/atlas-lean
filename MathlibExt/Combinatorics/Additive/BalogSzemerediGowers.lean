@@ -20,7 +20,9 @@ import MathlibExt.Combinatorics.Additive.BalogSzemerediGowersExtraction
 # Balog–Szemerédi–Gowers theorem
 
 A finite set of integer vectors with large additive energy contains a large subset
-with a small difference set. The proof counts popular sums and then popular differences.
+with a small difference set. The proof applies
+`Finset.exists_subset_card_sub_le_of_le_addEnergy`, which counts popular sums and then popular
+differences.
 -/
 
 open Finset
