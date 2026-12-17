@@ -5,3 +5,5 @@ A great circle plays two roles in measuring spherical paths: it supplies shortes
 - [Following a great circle past its shortest arc](great-circle-motion.md)
 - [Fitting a short closed path into a hemisphere](short-loops.md)
 - [Equatorial projections and counting visits](equatorial-projection.md)
+- [Projection onto a pole's equator](equatorial-projection-map.md)
+- [Area density in spherical coordinates](spherical-area-density.md)
