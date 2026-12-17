@@ -99,11 +99,11 @@ $\lambda_1, \dots, \lambda_n$ (with multiplicity), the complex-valued function
 $x \mapsto \sum_j \lambda_j / (\lambda_j - ix)$ of a real variable $x$. A term with
 $\lambda_j = 0$ is taken to be $0$, also at $x = 0$, where its denominator vanishes.
 
-Source: C. A. Coulson (Proc. Cambridge Philos. Soc. 36, 1940), as cited in
-[I. Gutman, *What chemists could not see without mathematics: dependence of total π-electron energy on molecular structure*, Xjenza 10 (2005) 3–7 (p. 4, Eq. (3))](http://staff.um.edu.mt/jgri1/xjenza/articles/10/10_003_gutman.pdf)
+Source: [I. Gutman, *What chemists could not see without mathematics: dependence of total π-electron energy on molecular structure*, Xjenza 10 (2005) 3–7 (p. 4, Eq. (3))](http://staff.um.edu.mt/jgri1/xjenza/articles/10/10_003_gutman.pdf)
 and [A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§5.7, Exercise 3, p. 89)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=99),
-where the integrand is $n - ix\,\varphi'(G, ix)/\varphi(G, ix)$ with $\varphi(G, x) = \det(xI - A)$;
-for $x \ne 0$ it equals $\sum_j \lambda_j / (\lambda_j - ix)$ (derived here). -/
+crediting C. A. Coulson (Proc. Cambridge Philos. Soc. 36, 1940), where the integrand is
+$n - ix\,\varphi'(G, ix)/\varphi(G, ix)$ with $\varphi(G, x) = \det(xI - A)$; for $x \ne 0$
+this equals the sum above. -/
 noncomputable def coulsonIntegrand {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (x : ℝ) : ℂ :=
   ∑ v, (adjEigenvalues G v : ℂ) / ((adjEigenvalues G v : ℂ) - Complex.I * (x : ℂ))

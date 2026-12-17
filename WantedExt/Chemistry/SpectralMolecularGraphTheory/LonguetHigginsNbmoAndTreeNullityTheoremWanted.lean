@@ -34,12 +34,11 @@ nullity $\eta(G)$ (the multiplicity of the adjacency eigenvalue $0$) and matchin
 $\nu(G)$. Then $\eta(G) \ge n - 2\nu(G) \ge \big| |S| - |V \setminus S| \big|$. The graph with no
 vertices is included.
 
-Source: H. C. Longuet-Higgins (J. Chem. Phys. 18, 1950) and D. M. Cvetković and I. Gutman
-(Mat. Vesnik 9, 1972), as cited in
-[I. Gutman and B. Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22), Mathematical Institute SANU, Belgrade, 2011, 137–154 (§3, Theorem 3 and Corollary 5, p. 143)](https://turing.mi.sanu.ac.rs/projects/ZbR14-22.pdf#page=143),
-where a bipartite graph with parts $X$ and $Y$ and biadjacency matrix $B$ has
-$\eta = n - 2 \operatorname{rank} B \ge \big| |X| - |Y| \big|$; the bound by the matching number is
-derived here from $\operatorname{rank} B \le \nu(G)$. -/
+Source: [I. Gutman and B. Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22), Mathematical Institute SANU, Belgrade, 2011, 137–154 (§3, Theorem 3 and Corollary 5, p. 143)](https://turing.mi.sanu.ac.rs/projects/ZbR14-22.pdf#page=143),
+crediting H. C. Longuet-Higgins (J. Chem. Phys. 18, 1950) and D. M. Cvetković and I. Gutman
+(Mat. Vesnik 9, 1972), where a bipartite graph with parts $X$ and $Y$ and biadjacency matrix
+$B$ has $\eta = n - 2 \operatorname{rank} B \ge \big| |X| - |Y| \big|$; the cited source does
+not prove the matching-number bound in this form. -/
 public theorem_wanted longuetHiggins_nullity_ge {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) :
     G.IsBipartiteWith (S : Set V) (S : Set V)ᶜ →
@@ -54,11 +53,10 @@ $\det A \ne 0$ implies that $n$ is even.
 Sources: H. Sachs, [*Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964) 119–134 (§II.4, p. 124)](https://publi.math.unideb.hu/paper/2926/download/10_5486_PMD_1964_11_1-4_15.pdf#page=6):
 for a tree, the number of matchings with $q$ edges is $(-1)^q a_{2q}$, where $a_k$ is the
 coefficient of $x^{n-k}$ in its characteristic polynomial, and the tree has a perfect matching
-exactly when $a_n \ne 0$, which forces $n$ to be even; and D. M. Cvetković and I. Gutman
-(Mat. Vesnik 9, 1972), as cited in
+exactly when $a_n \ne 0$, which forces $n$ to be even; and
 [I. Gutman and B. Borovićanin, *Nullity of graphs: an updated survey*, in *Selected Topics on Applications of Graph Spectra*, Zb. Rad. (Beogr.) 14(22), Mathematical Institute SANU, Belgrade, 2011, 137–154 (§2, Lemma 3(ii), p. 140; §3, Theorem 1, p. 142)](https://turing.mi.sanu.ac.rs/projects/ZbR14-22.pdf#page=140),
-for $\eta(T) = n - 2\nu(T)$ on trees and the additivity of the nullity over components, which give
-the formula for forests. -/
+crediting D. M. Cvetković and I. Gutman (Mat. Vesnik 9, 1972), for $\eta(T) = n - 2\nu(T)$
+on trees and the additivity of the nullity over components, which give the formula for forests. -/
 public theorem_wanted forest_nullity_eq {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     (G.IsAcyclic →
@@ -72,7 +70,7 @@ bipartite and not a forest, with matching number $2$ and nullity $2$, so the for
 $\eta = n - 2\nu$ fails for it. The triangle $K_3$ has matching number $1$ and nullity $0$, so the
 bound $\eta \ge n - 2\nu$ fails without bipartiteness.
 
-Source: derived here. -/
+Source: no cited source states these examples. -/
 public theorem_wanted nullity_hypotheses_needed :
     (∃ S : Set (Fin 4), (SimpleGraph.cycleGraph 4).IsBipartiteWith S Sᶜ) ∧
       ¬ (SimpleGraph.cycleGraph 4).IsAcyclic ∧

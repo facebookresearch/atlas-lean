@@ -141,10 +141,9 @@ def huckelRingSign (N : ℕ) : Fin N → ℝ := fun _ => 1
 /-- **Bond signs of the Möbius ring.** The bond from atom $N - 1$ back to atom $0$ has sign $-1$
 and every other bond has sign $1$.
 
-Source: E. Heilbronner (Tetrahedron Lett., 1964), as cited in
-[A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 536, Eq. (10) and its footnote)](https://hrcak.srce.hr/file/261306#page=4),
-where the Möbius ring has a single resonance integral of sign $-1$, between atoms $1$ and $N$
-there. -/
+Source: [A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 536, Eq. (10) and its footnote)](https://hrcak.srce.hr/file/261306#page=4),
+crediting E. Heilbronner (Tetrahedron Lett., 1964), where the Möbius ring has a single
+resonance integral of sign $-1$, between atoms $1$ and $N$ there. -/
 def mobiusRingSign (N : ℕ) : Fin N → ℝ := fun k => if k.val = N - 1 then -1 else 1
 
 /-- **Orbital energies of the Hückel ring.** The numbers $\alpha + 2\beta\cos(2\pi k / N)$ for
@@ -158,9 +157,9 @@ noncomputable def huckelRingEnergy (α β : ℝ) (N : ℕ) (k : Fin N) : ℝ :=
 /-- **Orbital energies of the Möbius ring.** The numbers $\alpha + 2\beta\cos((2k + 1)\pi / N)$
 for $k = 0, \dots, N - 1$.
 
-Source: E. Heilbronner (Tetrahedron Lett., 1964), as cited in
-[A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 536, Eqs. (12) and (13))](https://hrcak.srce.hr/file/261306#page=4),
-whose resonance integral $\beta'$ is written $\beta$ here, and
+Source: [A. C. Day, R. B. Mallion and M. J. Rigby, *Proof of the formulae for the molecular orbitals and energy levels of Möbius annulenes, based on the theory of skew-circulant matrices*, Croat. Chem. Acta 59(3) (1986) 533–538 (p. 536, Eqs. (12) and (13))](https://hrcak.srce.hr/file/261306#page=4),
+crediting E. Heilbronner (Tetrahedron Lett., 1964), whose resonance integral $\beta'$ is
+written $\beta$ here, and
 [P. B. Karadakov and D. L. Cooper, *Does the electronic structure of Möbius annulenes follow Heilbronner's ideas?*, ChemPhysChem 19(23) (2018) 3186–3190 (accepted manuscript, p. 1 and Fig. 2)](https://livrepository.liverpool.ac.uk/3027468/1/sc-moebius.pdf). -/
 noncomputable def mobiusRingEnergy (α β : ℝ) (N : ℕ) (k : Fin N) : ℝ :=
   α + 2 * β * Real.cos ((2 * (k.val : ℝ) + 1) * Real.pi / (N : ℝ))

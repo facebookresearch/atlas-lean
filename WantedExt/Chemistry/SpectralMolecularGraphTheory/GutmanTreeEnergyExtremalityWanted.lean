@@ -44,8 +44,8 @@ for the strict inequalities $E(K_{1,n-1}) < E(T) < E(P_n)$ for every other tree 
 vertices, which give the cases of equality; and
 [A. E. Brouwer and W. H. Haemers, *Spectra of Graphs*, author's version of February 1, 2011 (§1.4.2, p. 8; §1.4.4, p. 9)](https://www.win.tue.nl/~aeb/2WF02/spectra.pdf#page=18),
 for the spectrum $\pm\sqrt{n - 1}$, $0^{n-2}$ of the star and the spectrum
-$2\cos(\pi j / (n + 1))$, $j = 1, \dots, n$, of the path, from which the two energies are derived
-here. -/
+$2\cos(\pi j / (n + 1))$, $j = 1, \dots, n$, of the path; the cited sources do not prove the
+closed forms for the two energies directly. -/
 public theorem_wanted gutman_tree_energy_extremality (n : ℕ)
     [DecidableRel (completeBipartiteGraph (Fin 1) (Fin (n - 1))).Adj]
     [DecidableRel (SimpleGraph.pathGraph n).Adj] :
