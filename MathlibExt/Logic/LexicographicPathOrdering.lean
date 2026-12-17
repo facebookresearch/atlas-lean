@@ -7,15 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.ModelTheory.Syntax
 public import Mathlib.Order.PiLex
 
 /-!
 # Lexicographic path ordering
 
-This module states the definition of the lexicographic path ordering (LPO) on first-order
-terms induced by a precedence on the function symbols, with its defining clauses.
+This module defines the lexicographic path ordering (LPO) on first-order terms induced by a
+precedence on the function symbols, as the least relation closed under its defining clauses, and
+supplies `lexicographicPathOrdering`.
 
 Source: U. Waldmann, *Automated Reasoning*, winter semester 2019/20,
 https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf, §4.5, p. 119 (the defining
@@ -68,8 +68,36 @@ occurring in `s` with `t ≠ s`, or `s = f (s₁, …, sₘ)` and `t = g (t₁, 
 of `≻ₗₚₒ`. Here `≽ₗₚₒ` is equality or strict LPO. Source: U. Waldmann, *Automated
 Reasoning*, winter semester 2019/20,
 https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf, §4.5, p. 119. -/
-public def_wanted lexicographicPathOrdering (L : Language.{u, v}) (α : Type u')
+@[nolint unusedArguments]
+public def lexicographicPathOrdering (L : Language.{u, v}) (α : Type u')
     [DecidableEq α] [Countable α] [Infinite α] [Finite (Σ n, L.Functions n)]
-    [Finite (Σ n, L.Relations n)] [PartialOrder (Σ n, L.Functions n)] : LpoData L α
+    [Finite (Σ n, L.Relations n)] [PartialOrder (Σ n, L.Functions n)] : LpoData L α := by
+  -- The clauses of `LpoData.spec`, for an arbitrary relation `R` in place of `lpo`.
+  let F : (L.Term α → L.Term α → Prop) → L.Term α → L.Term α → Prop := fun R s t =>
+    (∃ x : α, t = .var x ∧ x ∈ s.varFinset ∧ t ≠ s) ∨
+    (∃ (m n : ℕ) (f : L.Functions m) (sargs : Fin m → L.Term α)
+       (g : L.Functions n) (targs : Fin n → L.Term α),
+      s = .func f sargs ∧ t = .func g targs ∧
+      ((∃ i, sargs i = t ∨ R (sargs i) t) ∨
+       ((⟨n, g⟩ : Σ n, L.Functions n) < ⟨m, f⟩ ∧ ∀ j, R s (targs j)) ∨
+       (∃ h : m = n, (h ▸ f) = g ∧ (∀ j, R s (targs j)) ∧
+         Pi.Lex (· < ·) (fun {_} => R) sargs
+           (fun i => targs ⟨i.val, h ▸ i.isLt⟩))))
+  have mono : ∀ {R R' : L.Term α → L.Term α → Prop}, (∀ a b, R a b → R' a b) →
+      ∀ a b, F R a b → F R' a b := by
+    intro R R' hR a b hab
+    rcases hab with hab | ⟨m, n, f, sargs, g, targs, ha, hb, hab⟩
+    · exact Or.inl hab
+    · refine Or.inr ⟨m, n, f, sargs, g, targs, ha, hb, ?_⟩
+      rcases hab with ⟨i, hi | hi⟩ | ⟨hfg, hall⟩ | ⟨h, hfg, hall, k, hk, hlt⟩
+      · exact Or.inl ⟨i, Or.inl hi⟩
+      · exact Or.inl ⟨i, Or.inr (hR _ _ hi)⟩
+      · exact Or.inr (Or.inl ⟨hfg, fun j => hR _ _ (hall j)⟩)
+      · exact Or.inr (Or.inr ⟨h, hfg, fun j => hR _ _ (hall j), Exists.intro k ⟨hk, hR _ _ hlt⟩⟩)
+  -- The least relation closed under the clauses.
+  let lpo : L.Term α → L.Term α → Prop := fun s t => ∀ R, (∀ a b, F R a b → R a b) → R s t
+  have back : ∀ a b, F lpo a b → lpo a b := fun a b hab R hR =>
+    hR a b (mono (fun _ _ h => h R hR) a b hab)
+  exact ⟨lpo, fun s t => ⟨fun h => h (F lpo) (fun a b hab => mono back a b hab), back s t⟩⟩
 
 end MathlibExt.Logic.LexicographicPathOrderingWanted
