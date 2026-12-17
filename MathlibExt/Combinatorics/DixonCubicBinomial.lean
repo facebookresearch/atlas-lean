@@ -45,11 +45,24 @@ private lemma gosper_identity (n k : ℚ) :
 private noncomputable def Fq (n k : ℕ) : ℚ :=
   (-1 : ℚ)^k * ((Nat.choose (2*n) k : ℕ) : ℚ)^3
 
+private lemma Fq_eq_zero_of_lt (n k : ℕ) (h : 2 * n < k) : Fq n k = 0 := by
+  unfold Fq
+  have hh : Nat.choose (2*n) k = 0 := Nat.choose_eq_zero_of_lt h
+  rw [hh]
+  simp
+
 private noncomputable def Gq (n k : ℕ) : ℚ :=
   if k = 0 ∨ 2*n+3 ≤ k then 0
   else (-1 : ℚ)^k * ((Nat.factorial (2*n) : ℕ) : ℚ)^3 * xpoly (n : ℚ) (k : ℚ)
     / ((((Nat.factorial (k-1) : ℕ) : ℚ)^3) * (((Nat.factorial (2*n+2-k) : ℕ) : ℚ)^3))
 
+
+/-- If `a = m + 1` in `ℕ`, then the rational cast of `a !` equals `(m + 1) * m !`. -/
+private lemma cast_factorial_of_eq_succ {a m : ℕ} (h : a = m + 1) :
+    ((Nat.factorial a : ℕ) : ℚ) = ((m : ℚ) + 1) * ((Nat.factorial m : ℕ) : ℚ) := by
+  rw [h, Nat.factorial_succ]
+  push_cast
+  ring
 
 private lemma key_interior (n k : ℕ) (hk1 : 1 ≤ k) (hk2 : k ≤ 2 * n) :
     ((n : ℚ)+1)^2 * Fq (n+1) k + 3*(3*(n : ℚ)+1)*(3*(n : ℚ)+2) * Fq n k
@@ -73,29 +86,19 @@ private lemma key_interior (n k : ℕ) (hk1 : 1 ≤ k) (hk2 : k ≤ 2 * n) :
     exact_mod_cast Nat.choose_mul_factorial_mul_factorial (by omega)
   have e2np1 : 2*(n+1) = 2*n+2 := by omega
   rw [e2np1] at hC1q
-  have hB : ((Nat.factorial (i+1) : ℕ):ℚ) = (((i:ℕ):ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
+  have hB : ((Nat.factorial (i+1) : ℕ):ℚ) = (((i:ℕ):ℚ)+1) * ((Nat.factorial i : ℕ):ℚ) :=
+    cast_factorial_of_eq_succ rfl
   have hA2 : ((Nat.factorial (2*n+2) : ℕ):ℚ)
       = ((2:ℚ)*n+2)*((2:ℚ)*n+1) * ((Nat.factorial (2*n) : ℕ):ℚ) := by
-    have e1 : 2*n+2 = (2*n+1)+1 := by omega
-    have e2 : 2*n+1 = (2*n)+1 := by omega
-    rw [e1, Nat.factorial_succ, e2, Nat.factorial_succ]
+    rw [cast_factorial_of_eq_succ (m := 2*n+1) rfl, cast_factorial_of_eq_succ (m := 2*n) rfl]
     push_cast
     ring
   have hD1 : ((Nat.factorial (2*n+2-(i+1)) : ℕ):ℚ)
-      = (((2*n+1-(i+1) : ℕ):ℚ)+1) * ((Nat.factorial (2*n+1-(i+1)) : ℕ):ℚ) := by
-    have e1 : 2*n+2-(i+1) = (2*n+1-(i+1))+1 := by omega
-    rw [e1, Nat.factorial_succ]
-    push_cast
-    ring
+      = (((2*n+1-(i+1) : ℕ):ℚ)+1) * ((Nat.factorial (2*n+1-(i+1)) : ℕ):ℚ) :=
+    cast_factorial_of_eq_succ (by omega)
   have hF1 : ((Nat.factorial (2*n+1-(i+1)) : ℕ):ℚ)
-      = (((2*n-(i+1) : ℕ):ℚ)+1) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ) := by
-    have e2 : 2*n+1-(i+1) = (2*n-(i+1))+1 := by omega
-    rw [e2, Nat.factorial_succ]
-    push_cast
-    ring
+      = (((2*n-(i+1) : ℕ):ℚ)+1) * ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ) :=
+    cast_factorial_of_eq_succ (by omega)
   have hBi : ((Nat.factorial (i+1) : ℕ):ℚ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
   have hC0f : ((Nat.factorial (2*n-(i+1)) : ℕ):ℚ) ≠ 0 :=
@@ -344,12 +347,8 @@ private lemma key_k0 (n : ℕ) :
   have e2 : 2*n+2-(1:ℕ) = 2*n+1 := by omega
   rw [e1, e2]
   simp only [Nat.factorial_zero, Nat.cast_one, one_pow, pow_one]
-  have h21 : ((Nat.factorial (2*n+1) : ℕ):ℚ) = ((2:ℚ)*n+1) * ((Nat.factorial (2*n) : ℕ):ℚ) := by
-    have e : 2*n+1 = (2*n)+1 := by omega
-    rw [e, Nat.factorial_succ]
-    push_cast
-    ring
-  rw [h21]
+  rw [cast_factorial_of_eq_succ (m := 2*n) rfl]
+  push_cast
   have hpos1 : ((2:ℚ)*n+1) ≠ 0 := by positivity
   have hfact : ((Nat.factorial (2*n) : ℕ):ℚ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
@@ -371,11 +370,7 @@ private lemma key_k0 (n : ℕ) :
 private lemma key_upper1 (n : ℕ) :
     ((n : ℚ)+1)^2 * Fq (n+1) (2*n+1) + 3*(3*(n : ℚ)+1)*(3*(n : ℚ)+2) * Fq n (2*n+1)
       = Gq n (2*n+2) - Gq n (2*n+1) := by
-  have hF0 : Fq n (2*n+1) = 0 := by
-    unfold Fq
-    have h : Nat.choose (2*n) (2*n+1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    rw [h]
-    simp
+  have hF0 : Fq n (2*n+1) = 0 := Fq_eq_zero_of_lt n (2*n+1) (by omega)
   have hC : Nat.choose (2*(n+1)) (2*n+1) = 2*n+2 := by
     have e : 2*(n+1) = (2*n+1)+1 := by omega
     rw [e, Nat.choose_succ_self_right]
@@ -398,16 +393,12 @@ private lemma key_upper1 (n : ℕ) :
   rw [e1, e2, e3, e4]
   simp only [Nat.factorial_zero, Nat.factorial_one, Nat.cast_one, one_pow, mul_one]
   rw [hev.neg_one_pow, hodd.neg_one_pow]
-  have h21 : ((Nat.factorial (2*n+1) : ℕ):ℚ) = ((2:ℚ)*n+1) * ((Nat.factorial (2*n) : ℕ):ℚ) := by
-    have e : 2*n+1 = (2*n)+1 := by omega
-    rw [e, Nat.factorial_succ]
-    push_cast
-    ring
-  rw [h21]
+  rw [cast_factorial_of_eq_succ (m := 2*n) rfl]
   have ecast : ((2*n+2 : ℕ):ℚ) = ((2*n+1 : ℕ):ℚ)+1 := by push_cast; ring
   rw [ecast]
   have c1 : ((2*n+1 : ℕ):ℚ) = 2*(n:ℚ)+1 := by push_cast; ring
   rw [c1]
+  push_cast
   have hpos1 : ((2:ℚ)*n+1) ≠ 0 := by positivity
   have hfact : ((Nat.factorial (2*n) : ℕ):ℚ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
@@ -425,11 +416,7 @@ private lemma key_upper2 (n : ℕ) :
     have e : 2*(n+1) = 2*n+2 := by omega
     rw [e, Nat.choose_self, hev.neg_one_pow]
     simp
-  have hF0 : Fq n (2*n+2) = 0 := by
-    unfold Fq
-    have h : Nat.choose (2*n) (2*n+2) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    rw [h]
-    simp
+  have hF0 : Fq n (2*n+2) = 0 := Fq_eq_zero_of_lt n (2*n+2) (by omega)
   have g3 : Gq n (2*n+3) = 0 := by simp [Gq]
   rw [hF1, hF0, g3, mul_one, mul_zero, add_zero, zero_sub]
   have gk : ¬ (2*n+2 = 0 ∨ 2*n+3 ≤ 2*n+2) := by omega
@@ -440,16 +427,12 @@ private lemma key_upper2 (n : ℕ) :
   rw [e1, e2]
   simp only [Nat.factorial_zero, Nat.cast_one, one_pow, mul_one]
   rw [hev.neg_one_pow]
-  have h21 : ((Nat.factorial (2*n+1) : ℕ):ℚ) = ((2:ℚ)*n+1) * ((Nat.factorial (2*n) : ℕ):ℚ) := by
-    have e : 2*n+1 = (2*n)+1 := by omega
-    rw [e, Nat.factorial_succ]
-    push_cast
-    ring
-  rw [h21]
+  rw [cast_factorial_of_eq_succ (m := 2*n) rfl]
   have ecast : ((2*n+2 : ℕ):ℚ) = ((2*n+1 : ℕ):ℚ)+1 := by push_cast; ring
   rw [ecast]
   have c1 : ((2*n+1 : ℕ):ℚ) = (n:ℚ)*2+1 := by push_cast; ring
   rw [c1]
+  push_cast
   have hpos1 : ((2:ℚ)*n+1) ≠ 0 := by positivity
   have hfact : ((Nat.factorial (2*n) : ℕ):ℚ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
@@ -468,20 +451,8 @@ private lemma key_upper2 (n : ℕ) :
 private lemma key_tail (n k : ℕ) (hk : 2 * n + 3 ≤ k) :
     ((n : ℚ)+1)^2 * Fq (n+1) k + 3*(3*(n : ℚ)+1)*(3*(n : ℚ)+2) * Fq n k
       = Gq n (k+1) - Gq n k := by
-  have hFk1 : Fq (n+1) k = 0 := by
-    unfold Fq
-    have h : Nat.choose (2*(n+1)) k = 0 := by
-      apply Nat.choose_eq_zero_of_lt
-      omega
-    rw [h]
-    simp
-  have hFk : Fq n k = 0 := by
-    unfold Fq
-    have h : Nat.choose (2*n) k = 0 := by
-      apply Nat.choose_eq_zero_of_lt
-      omega
-    rw [h]
-    simp
+  have hFk1 : Fq (n+1) k = 0 := Fq_eq_zero_of_lt (n+1) k (by omega)
+  have hFk : Fq n k = 0 := Fq_eq_zero_of_lt n k (by omega)
   have gk : (k = 0 ∨ 2*n+3 ≤ k) := Or.inr hk
   have gk1 : (k+1 = 0 ∨ 2*n+3 ≤ k+1) := Or.inr (by omega)
   have e1 : Gq n k = 0 := by simp [Gq, gk]
@@ -516,12 +487,6 @@ private lemma key_identity (n k : ℕ) :
           rw [hkk]
           exact key_upper2 n
       · exact key_tail n k (by omega)
-
-private lemma Fq_eq_zero_of_lt (n k : ℕ) (h : 2 * n < k) : Fq n k = 0 := by
-  unfold Fq
-  have hh : Nat.choose (2*n) k = 0 := Nat.choose_eq_zero_of_lt h
-  rw [hh]
-  simp
 
 private lemma Sq_recurrence (n : ℕ) :
     ((n : ℚ)+1)^2 * Sq (n+1) + 3*(3*(n : ℚ)+1)*(3*(n : ℚ)+2) * Sq n = 0 := by
@@ -560,16 +525,12 @@ private lemma Dq_recurrence (n : ℕ) :
     Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
   have h1 : ((Nat.factorial (3*(n+1)) : ℕ):ℚ) =
       ((3*(n:ℚ)+3)*(3*(n:ℚ)+2)*(3*(n:ℚ)+1)) * ((Nat.factorial (3*n) : ℕ):ℚ) := by
-    have e : 3*(n+1) = (3*n+2)+1 := by omega
-    have e2 : 3*n+2 = (3*n+1)+1 := by omega
-    have e3 : 3*n+1 = (3*n)+1 := by omega
-    rw [e, Nat.factorial_succ, e2, Nat.factorial_succ, e3, Nat.factorial_succ]
+    rw [cast_factorial_of_eq_succ (m := 3*n+2) (by omega),
+      cast_factorial_of_eq_succ (m := 3*n+1) rfl, cast_factorial_of_eq_succ (m := 3*n) rfl]
     push_cast
     ring
-  have h2 : ((Nat.factorial (n+1) : ℕ):ℚ) = ((n:ℚ)+1) * ((Nat.factorial n : ℕ):ℚ) := by
-    rw [Nat.factorial_succ]
-    push_cast
-    ring
+  have h2 : ((Nat.factorial (n+1) : ℕ):ℚ) = ((n:ℚ)+1) * ((Nat.factorial n : ℕ):ℚ) :=
+    cast_factorial_of_eq_succ rfl
   have hneg : (-1:ℚ)^(n+1) = -(-1:ℚ)^n := by rw [pow_succ]; ring
   rw [h1, h2, hneg]
   have hn1 : ((n:ℚ)+1) ≠ 0 := by positivity

@@ -8,6 +8,7 @@ The Noetherian condition is preserved by taking submodules, quotients and extens
 - [A finite product of Noetherian left modules is Noetherian](finite-direct-sums.md)
 - [Finite generation and finite presentation over a Noetherian ring](finite-presentations.md)
 - [A quotient of a Noetherian ring is Noetherian](quotient-rings.md)
+- [Generating Azumaya algebras](generating-azumaya-algebras/README.md)
 - [Localizing a Noetherian commutative semiring preserves Noetherianity](localizations.md)
 - [Cohen’s prime-ideal test for Noetherianity](cohens-prime-ideal-test.md)
 

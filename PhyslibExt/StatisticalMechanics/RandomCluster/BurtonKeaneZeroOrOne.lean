@@ -57,7 +57,7 @@ lemma enat_zero_or_one_of_not_two {k : ℕ∞} (h2 : ¬ (2 ≤ k)) : k = 0 ∨ k
   · exact Or.inl (le_antisymm (Order.le_of_lt_succ (by exact_mod_cast hlt)) bot_le)
 
 lemma merge_event_null_of_construct
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hmergeConstruct :
       0 < μ (atLeastTwoInfinite d) → μ (atLeastTwoInfinite d) = 0) :
     μ (atLeastTwoInfinite d) = 0 := by
@@ -66,7 +66,7 @@ lemma merge_event_null_of_construct
   · exact hmergeConstruct (pos_iff_ne_zero.mpr hpos)
 
 lemma numInfiniteClusters_zero_or_one_of_const
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     {k : ℕ∞} (hk : μ {ω | numInfiniteClusters d ω = k} = 1)
     (hmerge : μ (atLeastTwoInfinite d) = 0) :
     μ {ω | numInfiniteClusters d ω = 0} = 1 ∨ μ {ω | numInfiniteClusters d ω = 1} = 1 := by

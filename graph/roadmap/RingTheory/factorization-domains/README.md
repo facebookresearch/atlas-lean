@@ -16,6 +16,8 @@ Unique factorization domains and monoids, principal ideal domains, Euclidean and
 - [Lifting principality from a colon and an enlarged ideal](principality-from-a-colon.md)
 - [Irreducible linear and bilinear polynomials](irreducible-linear-and-bilinear-polynomials/README.md)
 - [Dedekind–Hasse criterion for principal ideal domains](dedekind-hasse-criterion.md)
+- [Multiplicity of divisors](multiplicity-of-divisors/README.md)
 - [A principal ideal domain with no ℕ-valued Euclidean function](principal-ideal-domain-that-is-not-euclidean.md)
+- [Radicals and prime factors of elements](radicals-and-prime-factors-of-elements/README.md)
 - [Every principal ideal domain is a unique factorization domain](principal-ideal-domain-is-unique-factorization-domain.md)
 - [Factorization in polynomial rings](factorization-in-polynomial-rings/README.md)

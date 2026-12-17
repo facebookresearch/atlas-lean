@@ -551,28 +551,43 @@ private theorem wordCapacity_snoc_of_le {n : ℕ} (w : Fin n → ℕ) {a : ℕ}
       Nat.sub_eq_zero_of_le ((min_le_right _ _).trans (h.trans (ha i)))]
   · rw [max_eq_left h]
 
-private theorem dist_succ_succ_one (n : ℕ) :
-    catalanCapacityDist (n + 2) 1 = capacityDist (catalanWords (n + 1)) := by
-  rw [catalanCapacityDist, wordsEndingIn_succ, capacityDist, capacityDist]
+/-- **Appending a final one preserves the capacity distribution.** Let $S$ and $T$ be finite sets
+of words over $\mathbb{N}$ of lengths $n+1$ and $n+2$, respectively. Suppose every letter of every
+word in $S$ is at least $1$, every word in $T$ ends in $1$, and appending $1$ to a word of length
+$n+1$ gives a word in $T$ exactly when the original word lies in $S$. Then $S$ and $T$ have the same
+capacity distribution. -/
+private theorem capacityDist_snoc_one {n : ℕ} {S : Finset (Fin (n + 1) → ℕ)}
+    {T : Finset (Fin (n + 2) → ℕ)} (hpos : ∀ w ∈ S, ∀ i, 1 ≤ w i)
+    (hmem : ∀ w, Fin.snoc (α := fun _ => ℕ) w 1 ∈ T ↔ w ∈ S)
+    (hlast : ∀ w ∈ T, w (Fin.last (n + 1)) = 1) :
+    capacityDist T = capacityDist S := by
+  have hsnoc (w) (hw : w ∈ T) : Fin.snoc (α := fun _ => ℕ) (Fin.init w) 1 = w :=
+    calc
+      Fin.snoc (α := fun _ => ℕ) (Fin.init w) 1 = Fin.snoc (Fin.init w) (w (Fin.last (n + 1))) :=
+        congrArg _ (hlast w hw).symm
+      _ = w := Fin.snoc_init_self w
+  rw [capacityDist, capacityDist]
   -- Appending 1 is a capacity-preserving bijection, with inverse Fin.init.
   symm
   apply Finset.sum_nbij' (Fin.snoc (α := fun _ => ℕ) · 1) Fin.init
   · intro w hw
-    exact mem_filter.mpr ⟨(snoc_mem_catalanWords w 1).mpr ⟨hw, le_rfl, Nat.succ_pos _⟩,
-      Fin.snoc_last ..⟩
+    exact (hmem w).mpr hw
   · intro w hw
-    obtain ⟨hw, hlast⟩ := mem_filter.mp hw
-    rw [← Fin.snoc_init_self w, hlast, snoc_mem_catalanWords] at hw
-    exact hw.1
+    rw [← hmem, hsnoc w hw]
+    exact hw
   · intro w _
     exact Fin.init_snoc ..
   · intro w hw
-    calc
-      Fin.snoc (α := fun _ => ℕ) (Fin.init w) 1 = Fin.snoc (Fin.init w) (w (Fin.last (n + 1))) :=
-        congrArg _ (mem_filter.mp hw).2.symm
-      _ = w := Fin.snoc_init_self w
+    exact hsnoc w hw
   · intro w hw
-    rw [wordCapacity_snoc_of_le w ((mem_catalanWords_iff w).mp hw).1]
+    rw [wordCapacity_snoc_of_le w (hpos w hw)]
+
+private theorem dist_succ_succ_one (n : ℕ) :
+    catalanCapacityDist (n + 2) 1 = capacityDist (catalanWords (n + 1)) := by
+  rw [catalanCapacityDist, wordsEndingIn_succ]
+  refine capacityDist_snoc_one (fun w hw => ((mem_catalanWords_iff w).mp hw).1) (fun w => ?_)
+    (fun w hw => (mem_filter.mp hw).2)
+  simp [snoc_mem_catalanWords]
 
 private theorem wordsEndingIn_length (n : ℕ) :
     wordsEndingIn (catalanWords (n + 1)) (n + 1) = {fun i => i.val + 1} := by
@@ -1136,6 +1151,14 @@ private theorem capacity_depth_budget {n : ℕ} (w : Fin n → ℕ) (hw : w ∈ 
   obtain ⟨d, h, _⟩ := capacity_depth_budget_with_shape w hw
   exact ⟨d, h⟩
 
+/-- For integers $x$ and $a$ with $-3 \le a \le 3$, the product $x (3x - a)$ is nonnegative. -/
+private theorem mul_three_mul_sub_nonneg (x : ℤ) {a : ℤ} (hlo : -3 ≤ a) (hhi : a ≤ 3) :
+    0 ≤ x * (3 * x - a) := by
+  rcases lt_trichotomy x 0 with h | h | h
+  · exact mul_nonneg_of_nonpos_of_nonpos h.le (by omega)
+  · simp [h]
+  · exact mul_nonneg h.le (by omega)
+
 -- The maximizing integer depth is a nearest integer to (2n - 3) / 6.
 private theorem capacity_peak_budget {n e : ℕ} (w : Fin n → ℕ) (hw : w ∈ catalanWords n)
     (hlo : (-3 : ℤ) ≤ 2 * (n : ℤ) - 3 - 6 * (e : ℤ))
@@ -1144,11 +1167,7 @@ private theorem capacity_peak_budget {n e : ℕ} (w : Fin n → ℕ) (hw : w ∈
   obtain ⟨d, hd⟩ := capacity_depth_budget w hw
   let x : ℤ := (d : ℤ) - (e : ℤ)
   let a : ℤ := 2 * (n : ℤ) - 3 - 6 * (e : ℤ)
-  have hx : 0 ≤ x * (3 * x - a) := by
-    rcases lt_trichotomy x 0 with h | h | h
-    · exact mul_nonneg_of_nonpos_of_nonpos h.le (by change -3 ≤ a at hlo; omega)
-    · simp [h]
-    · exact mul_nonneg h.le (by change a ≤ 3 at hhi; omega)
+  have hx : 0 ≤ x * (3 * x - a) := mul_three_mul_sub_nonneg x hlo hhi
   have hd' : 2 * (wordCapacity w : ℤ) + 3 * (d : ℤ) ^ 2 + 3 * (d : ℤ) ≤
       2 * (n : ℤ) * (d : ℤ) := by exact_mod_cast hd
   have hc : 2 * (wordCapacity w : ℤ) + 3 * (e : ℤ) ^ 2 + 3 * (e : ℤ) ≤
@@ -1364,13 +1383,8 @@ private theorem capacity_maximizer_ridge {n e v : ℕ} (he : e = n / 3) (hvpos :
     omega
   let x : ℤ := (d : ℤ) - (e : ℤ)
   let a : ℤ := 2 * (n : ℤ) - 3 - 6 * (e : ℤ)
-  have a_lo : -3 ≤ a := by dsimp [a]; omega
-  have a_hi : a ≤ 1 := by dsimp [a]; omega
-  have hnonneg : 0 ≤ x * (3 * x - a) := by
-    rcases lt_trichotomy x 0 with h | h | h
-    · exact mul_nonneg_of_nonpos_of_nonpos h.le (by omega)
-    · simp [h]
-    · exact mul_nonneg h.le (by omega)
+  have hnonneg : 0 ≤ x * (3 * x - a) :=
+    mul_three_mul_sub_nonneg x (by dsimp [a]; omega) (by dsimp [a]; omega)
   have hd' : 2 * (v : ℤ) + 3 * (d : ℤ) ^ 2 + 3 * (d : ℤ) ≤ 2 * (n : ℤ) * (d : ℤ) := by
     rw [hc]
     exact_mod_cast hd
@@ -1511,19 +1525,10 @@ public theorem mem_smoothWords_iff {n : ℕ} (w : Fin n → ℕ) :
   · rintro ⟨hb, h0, hg⟩
     exact ⟨fun i => (hb i).1, h0, hg⟩
   · rintro ⟨h1, h0, hg⟩
-    have key : ∀ k (hk : k < n), w ⟨k, hk⟩ ≤ k + 1 := by
-      intro k
-      induction k with
-      | zero => intro hk; rw [h0 ⟨0, hk⟩ rfl]
-      | succ k ih =>
-        intro hk
-        have h₁ := (hg ⟨k, by omega⟩ ⟨k + 1, hk⟩ rfl).1
-        have h₂ := ih (by omega)
-        omega
-    refine ⟨fun i => ⟨h1 i, ?_⟩, h0, hg⟩
-    have := key i.val i.isLt
-    rw [Fin.eta] at this
-    omega
+    -- A smooth word is a Catalan word, so its letters are at most `n`.
+    have hc : w ∈ catalanWords n :=
+      (mem_catalanWords_iff w).mpr ⟨h1, h0, fun i j hij => (hg i j hij).1⟩
+    exact ⟨fun i => Finset.mem_Icc.mp (catalanCapacityDist_eval_zero.letter_mem_Icc hc i), h0, hg⟩
 
 /-- **Capacity distribution of smooth words by last letter.** For $n, i \ge 0$, $r(n, i; q)$ is the
 polynomial $\sum_w q^{\operatorname{cap}(w)} \in \mathbb{Z}[q]$, where $w$ runs over the smooth
@@ -1627,26 +1632,10 @@ private theorem smooth_dist_succ_succ_one (n : ℕ) :
     omega
   calc
     _ = capacityDist S := by
-      rw [capacityDist_eq_sum, capacityDist_eq_sum]
-      symm
-      apply Finset.sum_nbij' (Fin.snoc (α := fun _ => ℕ) · 1) Fin.init
-      · intro w hw
-        exact mem_filter.mpr ⟨(snoc_one_mem_smoothWords w).mpr (mem_filter.mp hw), Fin.snoc_last ..⟩
-      · intro w hw
-        obtain ⟨hw, hlast⟩ := mem_filter.mp hw
-        rw [← Fin.snoc_init_self w, hlast, snoc_one_mem_smoothWords] at hw
-        exact mem_filter.mpr hw
-      · intro w _
-        exact Fin.init_snoc ..
-      · intro w hw
-        calc
-          Fin.snoc (α := fun _ => ℕ) (Fin.init w) 1 =
-              Fin.snoc (Fin.init w) (w (Fin.last (n + 1))) :=
-            congrArg _ (mem_filter.mp hw).2.symm
-          _ = w := Fin.snoc_init_self w
-      · intro w hw
-        rw [catalanCapacityDist_boundary.wordCapacity_snoc_of_le w
-          ((mem_smoothWords_iff w).mp (mem_filter.mp hw).1).1]
+      refine catalanCapacityDist_boundary.capacityDist_snoc_one
+        (fun w hw => ((mem_smoothWords_iff w).mp (mem_filter.mp hw).1).1) (fun w => ?_)
+        (fun w hw => (mem_filter.mp hw).2)
+      simp [S, snoc_one_mem_smoothWords]
     _ = capacityDist A + capacityDist B := by
       rw [← hsplit]
       simp only [capacityDist_eq_sum, Finset.sum_union hdis]

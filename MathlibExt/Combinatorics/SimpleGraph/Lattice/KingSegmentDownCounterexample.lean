@@ -232,45 +232,17 @@ theorem ksd_on_33 : (![3, 3] : Site 2) ∈ ksd_stair.support := by
   right; right; right; left
   exact sdc_vsegUp_mem' 3 1 2 3 (by norm_num) (by norm_num)
 
+/-- A site of the square lattice equals `![a, b]` exactly when its coordinates are `a` and `b`. -/
+private theorem ksd_site_eq_iff (z : Site 2) (a b : ℤ) :
+    z = (![a, b] : Site 2) ↔ z 0 = a ∧ z 1 = b := by
+  simp [funext_iff, Fin.forall_fin_two]
+
 /-- The off-support interior of `ksd_stair` is `{(1, 1), (2, 2)}`. -/
 theorem ksd_interior_eq :
     jil_offSupportInterior ksd_stair = {(![1, 1] : Site 2), (![2, 2] : Site 2)} := by
   ext z
   rw [jil_mem_offSupportInterior, jec_mem_leftRegion, ksd_stair_raycount]
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
-  have key : (z = (![1, 1] : Site 2) ↔ z 0 = 1 ∧ z 1 = 1) ∧
-      (z = (![2, 2] : Site 2) ↔ z 0 = 2 ∧ z 1 = 2) := by
-    refine ⟨⟨fun h => ?_, fun ⟨h0, h1⟩ => ?_⟩, ⟨fun h => ?_, fun ⟨h0, h1⟩ => ?_⟩⟩
-    · rw [h]; exact ⟨by simp, by simp⟩
-    · ext i; fin_cases i <;> simp [h0, h1]
-    · rw [h]; exact ⟨by simp, by simp⟩
-    · ext i; fin_cases i <;> simp [h0, h1]
-  rw [key.1, key.2]
-  have eq21 : z = (![2, 1] : Site 2) ↔ z 0 = 2 ∧ z 1 = 1 :=
-    ⟨fun h => ⟨by rw [h]; simp, by rw [h]; simp⟩,
-     fun ⟨h0, h1⟩ => by ext i; fin_cases i <;> simp [h0, h1]⟩
-  have eq12 : z = (![1, 2] : Site 2) ↔ z 0 = 1 ∧ z 1 = 2 :=
-    ⟨fun h => ⟨by rw [h]; simp, by rw [h]; simp⟩,
-     fun ⟨h0, h1⟩ => by ext i; fin_cases i <;> simp [h0, h1]⟩
-  have eq32 : z = (![3, 2] : Site 2) ↔ z 0 = 3 ∧ z 1 = 2 :=
-    ⟨fun h => ⟨by rw [h]; simp, by rw [h]; simp⟩,
-     fun ⟨h0, h1⟩ => by ext i; fin_cases i <;> simp [h0, h1]⟩
-  have eq23 : z = (![2, 3] : Site 2) ↔ z 0 = 2 ∧ z 1 = 3 :=
-    ⟨fun h => ⟨by rw [h]; simp, by rw [h]; simp⟩,
-     fun ⟨h0, h1⟩ => by ext i; fin_cases i <;> simp [h0, h1]⟩
-  have eq33 : z = (![3, 3] : Site 2) ↔ z 0 = 3 ∧ z 1 = 3 :=
-    ⟨fun h => ⟨by rw [h]; simp, by rw [h]; simp⟩,
-     fun ⟨h0, h1⟩ => by ext i; fin_cases i <;> simp [h0, h1]⟩
-  have h21 : ¬ (z 0 = 2 ∧ z 1 = 1 ∧ z ∉ ksd_stair.support) := fun ⟨a, b, c⟩ =>
-    c (eq21.mpr ⟨a, b⟩ ▸ ksd_on_21)
-  have h12 : ¬ (z 0 = 1 ∧ z 1 = 2 ∧ z ∉ ksd_stair.support) := fun ⟨a, b, c⟩ =>
-    c (eq12.mpr ⟨a, b⟩ ▸ ksd_on_12)
-  have h32 : ¬ (z 0 = 3 ∧ z 1 = 2 ∧ z ∉ ksd_stair.support) := fun ⟨a, b, c⟩ =>
-    c (eq32.mpr ⟨a, b⟩ ▸ ksd_on_32)
-  have h23 : ¬ (z 0 = 2 ∧ z 1 = 3 ∧ z ∉ ksd_stair.support) := fun ⟨a, b, c⟩ =>
-    c (eq23.mpr ⟨a, b⟩ ▸ ksd_on_23)
-  have h33 : ¬ (z 0 = 3 ∧ z 1 = 3 ∧ z ∉ ksd_stair.support) := fun ⟨a, b, c⟩ =>
-    c (eq33.mpr ⟨a, b⟩ ▸ ksd_on_33)
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, ksd_site_eq_iff]
   set R : ℤ → ℤ → ℕ := fun a b =>
       (if 2 ≤ a - 1 ∧ 0 ≤ b - 1 ∧ b - 1 ≤ 0 + (1 : ℤ) - 1 then 1 else 0)
       + (if 3 ≤ a - 1 ∧ 1 ≤ b - 1 ∧ b - 1 ≤ 1 + (2 : ℤ) - 1 then 1 else 0)
@@ -305,18 +277,18 @@ theorem ksd_interior_eq :
     rcases (by omega : z 0 = 1 ∨ z 0 = 2 ∨ z 0 = 3) with h0 | h0 | h0 <;>
       rcases (by omega : z 1 = 1 ∨ z 1 = 2 ∨ z 1 = 3) with h1 | h1 | h1
     · exact Or.inl ⟨h0, h1⟩
-    · exact absurd ⟨h0, h1, hoff⟩ h12
+    · exact (hoff ((ksd_site_eq_iff z 1 2).mpr ⟨h0, h1⟩ ▸ ksd_on_12)).elim
     · exact absurd (by simp only [hR, h0, h1]; decide) hoddR
-    · exact absurd ⟨h0, h1, hoff⟩ h21
+    · exact (hoff ((ksd_site_eq_iff z 2 1).mpr ⟨h0, h1⟩ ▸ ksd_on_21)).elim
     · exact Or.inr ⟨h0, h1⟩
-    · exact absurd ⟨h0, h1, hoff⟩ h23
+    · exact (hoff ((ksd_site_eq_iff z 2 3).mpr ⟨h0, h1⟩ ▸ ksd_on_23)).elim
     · exact absurd (by simp only [hR, h0, h1]; decide) hoddR
-    · exact absurd ⟨h0, h1, hoff⟩ h32
-    · exact absurd ⟨h0, h1, hoff⟩ h33
+    · exact (hoff ((ksd_site_eq_iff z 3 2).mpr ⟨h0, h1⟩ ▸ ksd_on_32)).elim
+    · exact (hoff ((ksd_site_eq_iff z 3 3).mpr ⟨h0, h1⟩ ▸ ksd_on_33)).elim
   · rintro (⟨h0, h1⟩ | ⟨h0, h1⟩)
-    · refine ⟨(key.1.mpr ⟨h0, h1⟩) ▸ ksd_off_11, ?_⟩
+    · refine ⟨(ksd_site_eq_iff z 1 1).mpr ⟨h0, h1⟩ ▸ ksd_off_11, ?_⟩
       simp only [h0, h1]; decide
-    · refine ⟨(key.2.mpr ⟨h0, h1⟩) ▸ ksd_off_22, ?_⟩
+    · refine ⟨(ksd_site_eq_iff z 2 2).mpr ⟨h0, h1⟩ ▸ ksd_off_22, ?_⟩
       simp only [h0, h1]; decide
 
 /-- The twelve sites of `ksd_stair`. -/
@@ -326,15 +298,8 @@ theorem ksd_support_cells (p : Site 2) (hp : p ∈ ksd_stair.support) :
     p = (![3, 3] : Site 2) ∨ p = (![2, 3] : Site 2) ∨ p = (![1, 3] : Site 2) ∨
     p = (![1, 2] : Site 2) ∨ p = (![0, 2] : Site 2) ∨ p = (![0, 1] : Site 2) := by
   have hl := ksd_stair_support_locus p hp
-  have toCell : ∀ a b : ℤ, p 0 = a → p 1 = b → p = (![a, b] : Site 2) := by
-    intro a b h0 h1; ext i; fin_cases i <;> simp [h0, h1]
-  have hpair : (p 0 = 0 ∧ p 1 = 0) ∨ (p 0 = 1 ∧ p 1 = 0) ∨ (p 0 = 2 ∧ p 1 = 0) ∨
-      (p 0 = 2 ∧ p 1 = 1) ∨ (p 0 = 3 ∧ p 1 = 1) ∨ (p 0 = 3 ∧ p 1 = 2) ∨
-      (p 0 = 3 ∧ p 1 = 3) ∨ (p 0 = 2 ∧ p 1 = 3) ∨ (p 0 = 1 ∧ p 1 = 3) ∨
-      (p 0 = 1 ∧ p 1 = 2) ∨ (p 0 = 0 ∧ p 1 = 2) ∨ (p 0 = 0 ∧ p 1 = 1) := by
-    rcases hl with h|h|h|h|h|h|h|h <;> omega
-  rcases hpair with h | h | h | h | h | h | h | h | h | h | h | h <;>
-    · rw [toCell _ _ h.1 h.2]; simp
+  simp only [ksd_site_eq_iff]
+  rcases hl with h|h|h|h|h|h|h|h <;> omega
 
 /-- The staircase walk is 4-thin. -/
 theorem ksd_stair_fourThin : mci_FourThin ksd_stair := by

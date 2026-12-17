@@ -259,6 +259,14 @@ private theorem abs_intCast_eval_le (p : ℤ[X]) {d : ℕ} (hp : p.natDegree ≤
       exact mul_le_mul_of_nonneg_left
         (pow_le_pow_right₀ hx ((le_natDegree_of_mem_supp i hi).trans hp)) (abs_nonneg _)
 
+/-- The remainder of `q : ℤ[X]` modulo the monic nodal polynomial of the nodes `v u`, `u ∈ S`,
+has degree less than `|S|` and takes the same value as `q` at every node `v u`, `u ∈ S`. -/
+private theorem modByMonic_nodal_degree_lt_and_eval_eq {ι : Type*} (S : Finset ι) (v : ι → ℤ)
+    (q : ℤ[X]) : (q %ₘ Lagrange.nodal S v).degree < S.card ∧
+      ∀ u ∈ S, (q %ₘ Lagrange.nodal S v).eval (v u) = q.eval (v u) :=
+  ⟨(degree_modByMonic_lt q Lagrange.nodal_monic).trans_eq Lagrange.degree_nodal, fun u hu => by
+    simp [modByMonic_eq_sub_mul_div, Lagrange.eval_nodal_at_node hu]⟩
+
 /-- **A LIP function bounded by $C|x|^d$ infinitely often is a polynomial.** Let
 $U \subseteq \mathbb{Z}$, let $C$ be a real number and $d \ge 0$ an integer, and let
 $f \in \mathrm{LIP}(U)$. If $|f(x)| \le C|x|^d$ for infinitely many $x \in U$, then there is a
@@ -273,14 +281,8 @@ public theorem mem_range_polynomialToLIP_of_bound {U : Set ℤ} (C : ℝ) (d : �
   classical
   obtain ⟨S, -, hS⟩ := h.exists_subset_card_eq (d + 1)
   let N := Lagrange.nodal S (fun u : U => (u : ℤ))
-  have hN : N.Monic := Lagrange.nodal_monic
-  have hdeg (q : ℤ[X]) : (q %ₘ N).degree < S.card :=
-    (degree_modByMonic_lt q hN).trans_eq Lagrange.degree_nodal
-  have hrem (q : ℤ[X]) (u : U) (hu : u ∈ S) : (q %ₘ N).eval (u : ℤ) = q.eval (u : ℤ) := by
-    have hz : N.eval₂ (RingHom.id ℤ) (u : ℤ) = 0 := by
-      simpa only [eval₂_id] using
-        (show N.eval (u : ℤ) = 0 from Lagrange.eval_nodal_at_node hu)
-    simpa only [eval₂_id] using eval₂_modByMonic_eq_self_of_root (p := q) hz
+  have hdeg (q : ℤ[X]) := (modByMonic_nodal_degree_lt_and_eval_eq S Subtype.val q).1
+  have hrem (q : ℤ[X]) := (modByMonic_nodal_degree_lt_and_eval_eq S Subtype.val q).2
   obtain ⟨p₀, hp₀⟩ := mem_lipSubring_iff.mp f.property S
   let p := p₀ %ₘ N
   have hpdeg : p.natDegree ≤ d := by
@@ -513,13 +515,9 @@ public theorem mem_range_polynomialToLIP_of_factorial_bound
   have hinterp (n : ℕ) : ∃ p : ℤ[X], p.degree < (S n).card ∧
       ∀ x ∈ S n, p.eval (x : ℤ) = (f : ↥(Set.univ : Set ℤ) → ℤ) x := by
     obtain ⟨q, hq⟩ := mem_lipSubring_iff.mp f.property (S n)
-    let N := Lagrange.nodal (S n) (fun x : ↥(Set.univ : Set ℤ) ↦ (x : ℤ))
-    refine ⟨q %ₘ N, (degree_modByMonic_lt q Lagrange.nodal_monic).trans_eq
-      Lagrange.degree_nodal, fun x hx ↦ ?_⟩
-    have hz : N.eval₂ (RingHom.id ℤ) (x : ℤ) = 0 := by
-      simpa only [eval₂_id] using Lagrange.eval_nodal_at_node hx
-    rw [← hq x hx]
-    simpa only [eval₂_id] using eval₂_modByMonic_eq_self_of_root (p := q) hz
+    have hrem := modByMonic_nodal_degree_lt_and_eval_eq (S n) Subtype.val q
+    exact ⟨q %ₘ Lagrange.nodal (S n) Subtype.val, hrem.1,
+      fun x hx ↦ (hrem.2 x hx).trans (hq x hx)⟩
   choose p hpdeg hpeval using hinterp
   let value (x : ℤ) : ℚ := |(((f : ↥(Set.univ : Set ℤ) → ℤ) (e x) : ℤ) : ℚ)|
   let bad : Set ℤ := {x | ¬ (value x < ((2 * x.natAbs - 1).factorial : ℚ) / 2 ^ (2 * x.natAbs - 1))}

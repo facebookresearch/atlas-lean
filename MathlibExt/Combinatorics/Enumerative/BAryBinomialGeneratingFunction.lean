@@ -131,25 +131,6 @@ private lemma base_digits_phi_getD (b n : ℕ) (hb : 2 ≤ b)
     base_digits_ofDigits_div_pow_mod b _ _ hb hmem,
     base_digits_ofFn_getD l.isLt, Fin.eta l l.isLt]
 
-private lemma base_digits_phi_le (b n : ℕ)
-    (p : (l : Fin (Nat.digits b n).length) → Fin ((Nat.digits b n).getD l.val 0 + 1)) :
-    (∑ l, (p l).val * b ^ (l.val : ℕ)) ≤ n := by
-  have hbound : ∀ l : Fin (Nat.digits b n).length,
-      (p l).val ≤ (Nat.digits b n).getD l.val 0 :=
-    fun l => Nat.lt_succ_iff.mp (p l).isLt
-  calc (∑ l : Fin (Nat.digits b n).length, (p l).val * b ^ (l.val : ℕ))
-      ≤ ∑ l : Fin (Nat.digits b n).length,
-        (Nat.digits b n).getD l.val 0 * b ^ l.val :=
-        Finset.sum_le_sum (fun l _ => Nat.mul_le_mul_right _ (hbound l))
-    _ = n := by
-        have h1 : (∑ l : Fin (Nat.digits b n).length,
-              (Nat.digits b n).getD l.val 0 * b ^ l.val)
-            = ∑ i ∈ Finset.range (Nat.digits b n).length,
-              (Nat.digits b n).getD i 0 * b ^ i :=
-          Fin.sum_univ_eq_sum_range
-            (fun i => (Nat.digits b n).getD i 0 * b ^ i) _
-        rw [h1, ← base_digits_ofDigits_sum_range, Nat.ofDigits_digits]
-
 private lemma base_digits_phi_digits (b n k : ℕ) (hkn : k ≤ n) :
     (∑ l : Fin (Nat.digits b n).length, (Nat.digits b k).getD l.val 0 * b ^ (l.val : ℕ))
       = k := by
@@ -172,6 +153,18 @@ private lemma base_digits_phi_digits (b n k : ℕ) (hkn : k ≤ n) :
       rw [List.getD_eq_default _ _ (not_lt.mp hxmem)]
       exact zero_mul _
   rw [h1, h2, ← base_digits_ofDigits_sum_range, Nat.ofDigits_digits]
+
+private lemma base_digits_phi_le (b n : ℕ)
+    (p : (l : Fin (Nat.digits b n).length) → Fin ((Nat.digits b n).getD l.val 0 + 1)) :
+    (∑ l, (p l).val * b ^ (l.val : ℕ)) ≤ n := by
+  have hbound : ∀ l : Fin (Nat.digits b n).length,
+      (p l).val ≤ (Nat.digits b n).getD l.val 0 :=
+    fun l => Nat.lt_succ_iff.mp (p l).isLt
+  calc (∑ l : Fin (Nat.digits b n).length, (p l).val * b ^ (l.val : ℕ))
+      ≤ ∑ l : Fin (Nat.digits b n).length,
+        (Nat.digits b n).getD l.val 0 * b ^ l.val :=
+        Finset.sum_le_sum (fun l _ => Nat.mul_le_mul_right _ (hbound l))
+    _ = n := base_digits_phi_digits b n n le_rfl
 
 private lemma base_digits_expand_factor {R : Type*} [CommSemiring R] (y : R) (m : ℕ) :
     (1 + y) ^ m = ∑ j ∈ Finset.range (m + 1), ((m.choose j : ℕ) : R) * y ^ j := by

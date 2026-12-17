@@ -12,6 +12,7 @@ Second-order linear hyperbolic initial-boundary-value problems, Faedo–Galerkin
 - [Global existence in Sobolev spaces for linear symmetric hyperbolic systems](existence-for-symmetric-hyperbolic-systems.md)
 - [Wave equation in higher dimensions](wave-equation-in-higher-dimensions/README.md)
 - [Wave profiles at a receding boundary](wave-profiles-at-a-receding-boundary/README.md)
+- [Characteristic traces at a moving boundary](characteristic-traces-at-a-moving-boundary/README.md)
 
 ## Sources
 
