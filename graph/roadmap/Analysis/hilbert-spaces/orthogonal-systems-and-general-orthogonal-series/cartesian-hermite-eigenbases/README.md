@@ -9,3 +9,5 @@ This folder covers the density of polynomial multiples of a Gaussian, the oscill
 - [Scaled Cartesian Hermite products in three dimensions](scaled-cartesian-hermite-products.md)
 - [Energy of a one-dimensional Hermite factor](energy-of-each-hermite-factor.md)
 - [The complete Cartesian oscillator eigenbasis](complete-cartesian-oscillator-eigenbasis.md)
+- [Orthonormal basis of a completed Hilbert tensor product](orthonormal-basis-of-tensor-product.md)
+- [Identifying the tensor product of two L² spaces with product-measure L²](tensor-product-of-l2-spaces.md)
