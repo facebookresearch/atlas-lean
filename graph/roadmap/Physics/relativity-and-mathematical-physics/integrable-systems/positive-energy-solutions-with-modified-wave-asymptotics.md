@@ -23,14 +23,11 @@ $$
 
 ## Proof depends on
 
+
 - [Wronskian of the positive-energy comparison waves](wronskian-of-the-positive-energy-comparison-waves.md)
 - [Error of the comparison waves in the Schrödinger equation](error-of-the-comparison-waves.md)
-
-## Expansion
-
-- Prove that, with $q_\pm=q_1\pm i\,q_2'/(2\sqrt{\lambda-q_2})$ and $(u,u')^{\mathsf T}=U_0a$, where $U_0$ has columns $(w_+,w_+')^{\mathsf T}$ and $(w_-,w_-')^{\mathsf T}$ and $a=(a_+,a_-)^{\mathsf T}$, the function $u$ solves $-u''+qu=\lambda u$ almost everywhere on a sufficiently far tail if $a'=-\frac{1}{W_x(w_-,w_+)}\begin{pmatrix}-q_+&-q_-w_-^2\\ q_+w_+^2&q_-\end{pmatrix}a$ almost everywhere there (Teschl, 2014, §9.7, proof of Lemma 9.37, pp. 252–253).
-- Prove that the coefficient matrix of this system is integrable on $[x_0,\infty)$ for some $x_0$ (stated without proof in Teschl, 2014, §9.7, proof of Lemma 9.37, p. 253).
-- Prove that this system has a solution $a$ with $a(x)\to(1,0)$ and a solution with $a(x)\to(0,1)$ as $x\to\infty$ (stated without proof in Teschl, 2014, §9.7, proof of Lemma 9.37, p. 253).
+- [Variation of coefficients in the comparison-wave basis](comparison-wave-coefficient-system.md)
+- [Prescribed limits for the comparison-wave coefficients](normalized-wave-tail-coefficients.md)
 
 ## Sources
 

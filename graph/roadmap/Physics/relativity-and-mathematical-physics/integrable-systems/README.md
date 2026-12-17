@@ -13,6 +13,10 @@ Lax pairs and isospectral flows, the Korteweg–de Vries bi-Hamiltonian hierarch
 - [RTT relation and commuting quantum transfer matrices](rtt-relation-and-commuting-transfer-matrices.md)
 - [Coordinate Bethe ansatz for the XXX Heisenberg spin chain](coordinate-bethe-ansatz-for-xxx-heisenberg-chain.md)
 - [Algebraic Bethe ansatz and Baxter's T–Q relation](algebraic-bethe-ansatz-and-baxter-tq-relation.md)
+- [Tail coefficient matrix in the comparison-wave basis](comparison-wave-tail-matrix.md)
+- [Variation of coefficients in the comparison-wave basis](comparison-wave-coefficient-system.md)
+- [Integrability of the comparison-wave coefficient matrix](integrability-of-wave-coefficient-matrix.md)
+- [Prescribed limits for the comparison-wave coefficients](normalized-wave-tail-coefficients.md)
 
 ## Repulsive Bose gas on a ring
 
