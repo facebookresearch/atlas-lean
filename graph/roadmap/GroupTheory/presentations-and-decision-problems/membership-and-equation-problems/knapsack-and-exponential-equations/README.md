@@ -25,3 +25,7 @@ Decidability of either version does not depend on the finite generating set. The
 - [A Heisenberg power-product block encodes addition](heisenberg-addition-power-product.md)
 - [Six Heisenberg coordinates transmit two exponents](heisenberg-six-coordinate-power-products.md)
 - [A Heisenberg power-product block encodes multiplication](heisenberg-multiplication-power-product.md)
+- [The range-indexed auxiliary group for the two-power problem](two-power-auxiliary-group.md)
+- [A power-exponent bound after substituting in a free group](free-group-substitution-power-bound.md)
+- [Two-power equations detect the range of the indexing map](two-power-equations-detect-range.md)
+- [Two-power equations reduce along a computable embedding](two-power-reduction-along-embeddings.md)
