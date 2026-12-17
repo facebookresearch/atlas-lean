@@ -22,3 +22,7 @@
 - [Wright–Fisher diffusion bridges](diffusion-bridges.md)
 - [Boundary-preserving discretization of the Wright–Fisher SDE](sde-discretization-near-boundaries.md)
 - [Time-dependent Wright–Fisher diffusions](time-dependent-wright-fisher-diffusions/README.md)
+- [Multivariate Jacobi polynomials on the simplex](multivariate-jacobi-on-the-simplex.md)
+- [Dirichlet orthogonality and norms of simplex Jacobi polynomials](simplex-jacobi-orthogonality-and-norms.md)
+- [Neutral Wright–Fisher generator in stick-breaking coordinates](neutral-stick-breaking-generator.md)
+- [Jacobi eigenfunctions of the neutral multi-allele generator](neutral-jacobi-eigenfunction-equation.md)
