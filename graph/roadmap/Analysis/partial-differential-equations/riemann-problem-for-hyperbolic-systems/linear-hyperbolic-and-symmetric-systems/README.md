@@ -13,6 +13,7 @@ Second-order linear hyperbolic initial-boundary-value problems, Faedo–Galerkin
 - [Wave equation in higher dimensions](wave-equation-in-higher-dimensions/README.md)
 - [Wave profiles at a receding boundary](wave-profiles-at-a-receding-boundary/README.md)
 - [Characteristic traces at a moving boundary](characteristic-traces-at-a-moving-boundary/README.md)
+- [Wave coordinates and two characteristic traces](wave-coordinates-and-two-characteristic-traces/README.md)
 
 ## Sources
 
