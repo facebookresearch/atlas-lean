@@ -15,37 +15,38 @@ public import Mathlib.Order.Filter.AtTopBot.Defs
 /-!
 # Virulence and seasonal epidemic dynamics
 
-Formal target statements for two theorems on the dynamics of directly transmitted
-microparasites:
+Two statements to prove about directly transmitted infections. The exact hypotheses and
+conclusions are in the docstrings of the two statements.
 
-1. **Anderson–May evolution of virulence trade-off theorem (1982).** In a mass-action SIR
-   host–pathogen model with disease-free host density `N`, natural host mortality `μ > 0`,
-   recovery rate `γ ≥ 0` and transmission rate `β(α)` tied to the virulence (disease-induced
-   mortality) `α ≥ 0`, a strain of virulence `α` has basic reproduction number
-   `R₀(α) = β(α) N / (μ + γ + α)`. A rare mutant invades the endemic equilibrium of a resident
-   strain exactly when it has the larger `R₀`, so without superinfection selection maximizes
-   `R₀`. For a strictly concave increasing trade-off with `β(0) = 0` and `β'(α) → 0` there is a
-   unique evolutionarily stable virulence `α* > 0`, characterized by the marginal-value tangency
-   `β'(α*) = β(α*) / (μ + γ + α*)`, and `α*` strictly increases with `μ + γ`.
-2. **Earn–Rohani–Bolker–Grenfell recruitment scaling theorem (2000).** In the seasonally forced
-   SEIR model with birth rate `ν`, vaccinated fraction `p` of newborns and transmission rate
-   `β₀ φ(t)`, the birth rate and the vaccination level enter the dynamics only through the
-   product `β₀ ν (1 - p)`: any two parameter sets with the same product have solutions that
-   correspond exactly under an explicit affine rescaling of the compartments. Changing `ν` to `ν'`
-   or vaccinating a fraction `p` is therefore dynamically equivalent to replacing the baseline
-   transmission rate by `β_eff = β₀ (1 - p) ν' / ν`, so the bifurcation diagram of periodic and
-   chaotic epidemic attractors (annual and biennial cycles, coexisting attractors) studied in
-   these papers is a one-parameter diagram in `β_eff`, for every forcing profile `φ`.
+1. **Anderson–May optimal virulence.** Let $N > 0$, $\mu > 0$ and $\gamma \ge 0$, and let the
+   transmission rate $\beta$ be a function of the virulence with $\beta(0) = 0$, $\beta' > 0$ on
+   $[0, \infty)$, $\beta'' < 0$ on $(0, \infty)$ and $\beta'(\alpha) \to 0$ as $\alpha \to \infty$.
+   Then the equation $\beta'(\alpha) = \beta(\alpha) / (\mu + \gamma + \alpha)$ has exactly one
+   positive root $\alpha^*$; this root strictly maximizes the basic reproduction number
+   $\beta(\alpha) N / (\mu + \gamma + \alpha)$ over $\alpha \ge 0$, and every rare mutant of
+   another virulence $\alpha \ge 0$ has negative invasion exponent against it; against a
+   resident of positive virulence, a rare mutant has positive invasion exponent exactly when its
+   basic reproduction number is the larger one; and $\alpha^*$ strictly increases with
+   $\mu + \gamma$.
+2. **Earn–Rohani–Bolker–Grenfell recruitment scaling.** In the seasonally forced SEIR system with
+   birth rate $\nu > 0$, vaccinated fraction $p < 1$ of newborns and transmission rate
+   $\beta_0 \varphi(t)$, two parameter choices with the same product $\beta_0 \nu (1 - p)$ have
+   solutions that correspond exactly under an explicit affine rescaling of the four classes, for
+   every forcing profile $\varphi$ and every set of times.
 
-Sources:
+## References
+
 - R. M. Anderson and R. M. May, *Coevolution of hosts and parasites*, Parasitology 85 (1982),
-  411–426.
+  411–426 (not read; unverified). Credited for the Anderson–May statement.
 - M. A. Nowak and R. M. May, *Superinfection and the evolution of parasite virulence*,
-  Proc. R. Soc. Lond. B 255 (1994), 81–89.
-- D. J. D. Earn, P. Rohani, B. M. Bolker and B. T. Grenfell, *A simple model for complex
-  dynamical transitions in epidemics*, Science 287 (2000), 667–670, notes 5 and 9.
+  Proc. R. Soc. Lond. B 255 (1994), 81–89 (not read; unverified). Credited for the Anderson–May
+  statement.
+- D. J. D. Earn, P. Rohani, B. M. Bolker and B. T. Grenfell, *A simple model for complex dynamical
+  transitions in epidemics*, Science 287 (2000), 667–670, notes 5 and 9 (not read; unverified).
+  Credited for the seasonally forced SEIR system and the recruitment scaling statement.
 - I. B. Schwartz and H. L. Smith, *Infinite subharmonic bifurcation in an SEIR epidemic model*,
-  J. Math. Biol. 18 (1983), 233–253.
+  J. Math. Biol. 18 (1983), 233–253 (not read; unverified). Background on the seasonally forced
+  SEIR model; neither statement is attributed to it.
 -/
 
 @[expose] public section
@@ -56,76 +57,91 @@ namespace WantedExt.Biology.VirulenceSeasonalEpidemicsWanted
 
 /-! ## Anderson–May evolution of virulence -/
 
-/-- The basic reproduction number `β α * N / (μ + γ + α)` of a pathogen strain of virulence
-(disease-induced host mortality) `α` and transmission rate `β α` in a mass-action SIR model with
-disease-free host density `N`, natural host mortality `μ` and recovery rate `γ`: the mean number
-of secondary infections over the mean infectious period `1 / (μ + γ + α)` (Anderson and May
-1982). -/
-noncomputable def virulenceR0 (β : ℝ → ℝ) (N μ γ α : ℝ) : ℝ :=
-  β α * N / (μ + γ + α)
+/-- **Anderson–May optimal virulence, as a statement to prove.**
 
-/-- The invasion exponent `β α' * ((μ + γ + α) / β α) - (μ + γ + α')` of a rare mutant strain of
-virulence `α'` in the endemic equilibrium of a resident strain of virulence `α`. In the
-mass-action SIR model with host recruitment, natural mortality `μ`, recovery rate `γ` and
-transmission trade-off `β`, the resident's endemic equilibrium has susceptible density
-`(μ + γ + α) / β α`, and the mutant's infected density grows at the per-capita rate
-`β α' * S - (μ + γ + α')` while it is rare (Anderson and May 1982). -/
-noncomputable def virulenceInvasionExponent (β : ℝ → ℝ) (μ γ α α' : ℝ) : ℝ :=
-  β α' * ((μ + γ + α) / β α) - (μ + γ + α')
+Let $N > 0$ be a real number (the disease-free host density) and let $\beta$, $\beta'$ and
+$\beta''$ be real functions on $\mathbb{R}$. Here $\beta(\alpha)$ is the transmission rate of a
+strain of virulence (disease-induced host mortality) $\alpha$, and the assumptions below make
+$\beta'$ and $\beta''$ its first two derivatives on $[0, \infty)$. Assume that
 
-/-- **Anderson–May evolution of virulence trade-off theorem** (Anderson and May 1982; Nowak and
-May 1994). Let `β : ℝ → ℝ` be a transmission–virulence trade-off that is twice differentiable on
-`[0, ∞)`, with first derivative `β'` and second derivative `β''` within `[0, ∞)`, such that
-`β 0 = 0`, `β' a > 0` for every `a ≥ 0`, `β'' a < 0` for every `a > 0`, and `β' a → 0` as
-`a → ∞`, and let `N > 0` be the disease-free host density. Then:
+- for every $a \ge 0$, the function $\beta$ has derivative $\beta'(a)$ at $a$ and the function
+  $\beta'$ has derivative $\beta''(a)$ at $a$, both relative to $[0, \infty)$, that is, the right
+  derivative when $a = 0$ and the ordinary derivative when $a > 0$;
+- $\beta(0) = 0$;
+- $\beta'(a) > 0$ for every $a \ge 0$, and $\beta''(a) < 0$ for every $a > 0$;
+- $\beta'(a) \to 0$ as $a \to \infty$.
 
-1. (Marginal-value tangency) for every natural host mortality `μ > 0` and recovery rate `γ ≥ 0`
-   there is a unique `αs > 0` with `β' αs = β αs / (μ + γ + αs)`;
-2. (Evolutionary stability) for every `μ > 0`, `γ ≥ 0` and `αs > 0` with
-   `β' αs = β αs / (μ + γ + αs)`, and every virulence `α ≥ 0` with `α ≠ αs`, the strain `αs`
-   has the strictly larger basic reproduction number,
-   `virulenceR0 β N μ γ α < virulenceR0 β N μ γ αs`, and a rare mutant of virulence `α` cannot
-   invade the resident `αs`: `virulenceInvasionExponent β μ γ αs α < 0`;
-3. (Invasion criterion) for every `μ > 0`, `γ ≥ 0`, resident virulence `α > 0` and mutant
-   virulence `α' ≥ 0`, the mutant invades, `0 < virulenceInvasionExponent β μ γ α α'`, if and only
-   if `virulenceR0 β N μ γ α < virulenceR0 β N μ γ α'`;
-4. (Comparative statics) the tangency virulence strictly increases with `μ + γ`: if `μ₁, μ₂ > 0`,
-   `γ₁, γ₂ ≥ 0`, `μ₁ + γ₁ < μ₂ + γ₂`, and `a₁, a₂ > 0` satisfy
-   `β' a₁ = β a₁ / (μ₁ + γ₁ + a₁)` and `β' a₂ = β a₂ / (μ₂ + γ₂ + a₂)`, then `a₁ < a₂`. In
-   particular the evolutionarily stable virulence is strictly increasing in the host mortality
-   `μ` at fixed `γ` and in the recovery rate `γ` at fixed `μ`. -/
+For real numbers $\mu$, $\gamma$, $\alpha$ and $\alpha'$ put
+$$R_0(\mu, \gamma, \alpha) = \frac{\beta(\alpha) N}{\mu + \gamma + \alpha},$$
+the basic reproduction number of a strain of virulence $\alpha$ under natural host mortality
+$\mu$ and recovery rate $\gamma$, and
+$$\rho(\mu, \gamma, \alpha, \alpha') =
+\beta(\alpha') \cdot \frac{\mu + \gamma + \alpha}{\beta(\alpha)} - (\mu + \gamma + \alpha'),$$
+the invasion exponent of a rare mutant strain of virulence $\alpha'$ against a resident strain of
+virulence $\alpha$. Then the following four statements hold.
+
+1. (Tangency.) For all $\mu > 0$ and $\gamma \ge 0$ there is exactly one $\alpha^* > 0$ with
+   $\beta'(\alpha^*) = \beta(\alpha^*) / (\mu + \gamma + \alpha^*)$.
+2. (Evolutionary stability.) If $\mu > 0$, $\gamma \ge 0$, $\alpha^* > 0$ and
+   $\beta'(\alpha^*) = \beta(\alpha^*) / (\mu + \gamma + \alpha^*)$, then every $\alpha \ge 0$
+   with $\alpha \ne \alpha^*$ satisfies $R_0(\mu, \gamma, \alpha) < R_0(\mu, \gamma, \alpha^*)$
+   and $\rho(\mu, \gamma, \alpha^*, \alpha) < 0$.
+3. (Invasion criterion.) If $\mu > 0$, $\gamma \ge 0$, $\alpha > 0$ and $\alpha' \ge 0$, then
+   $\rho(\mu, \gamma, \alpha, \alpha') > 0$ if and only if
+   $R_0(\mu, \gamma, \alpha) < R_0(\mu, \gamma, \alpha')$.
+4. (Comparative statics.) If $\mu_1, \mu_2 > 0$, $\gamma_1, \gamma_2 \ge 0$ and
+   $\mu_1 + \gamma_1 < \mu_2 + \gamma_2$, and if $a_1, a_2 > 0$ satisfy
+   $\beta'(a_i) = \beta(a_i) / (\mu_i + \gamma_i + a_i)$ for $i = 1, 2$, then $a_1 < a_2$.
+
+Source: credited to R. M. Anderson and R. M. May, *Coevolution of hosts and parasites*,
+Parasitology 85 (1982), 411–426 (not read; unverified), and to M. A. Nowak and R. M. May,
+*Superinfection and the evolution of parasite virulence*, Proc. R. Soc. Lond. B 255 (1994),
+81–89 (not read; unverified). Which of statements 1 to 4 each work contains, and under which
+hypotheses, has not been checked; the hypotheses on $\beta$ and the exact form of statements 1
+to 4 are this file's formulation. -/
 theorem_wanted anderson_may_optimal_virulence
     (β β' β'' : ℝ → ℝ) (N : ℝ) (hN : 0 < N)
     (hβ : ∀ a : ℝ, 0 ≤ a → HasDerivWithinAt β (β' a) (Set.Ici 0) a)
     (hβ' : ∀ a : ℝ, 0 ≤ a → HasDerivWithinAt β' (β'' a) (Set.Ici 0) a)
     (hβ0 : β 0 = 0) (hdβ_pos : ∀ a : ℝ, 0 ≤ a → 0 < β' a)
     (hd2β_neg : ∀ a : ℝ, 0 < a → β'' a < 0) (hdβ_lim : Tendsto β' atTop (𝓝 0)) :
+    let R₀ := fun μ γ α : ℝ => β α * N / (μ + γ + α)
+    let invasion := fun μ γ α α' : ℝ => β α' * ((μ + γ + α) / β α) - (μ + γ + α')
     (∀ μ γ : ℝ, 0 < μ → 0 ≤ γ → ∃! αs : ℝ, 0 < αs ∧ β' αs = β αs / (μ + γ + αs)) ∧
     (∀ μ γ αs : ℝ, 0 < μ → 0 ≤ γ → 0 < αs → β' αs = β αs / (μ + γ + αs) →
       ∀ α : ℝ, 0 ≤ α → α ≠ αs →
-        virulenceR0 β N μ γ α < virulenceR0 β N μ γ αs ∧
-        virulenceInvasionExponent β μ γ αs α < 0) ∧
+        R₀ μ γ α < R₀ μ γ αs ∧
+        invasion μ γ αs α < 0) ∧
     (∀ μ γ α α' : ℝ, 0 < μ → 0 ≤ γ → 0 < α → 0 ≤ α' →
-      (0 < virulenceInvasionExponent β μ γ α α' ↔
-        virulenceR0 β N μ γ α < virulenceR0 β N μ γ α')) ∧
+      (0 < invasion μ γ α α' ↔
+        R₀ μ γ α < R₀ μ γ α')) ∧
     ∀ μ₁ γ₁ μ₂ γ₂ a₁ a₂ : ℝ, 0 < μ₁ → 0 ≤ γ₁ → 0 < μ₂ → 0 ≤ γ₂ → μ₁ + γ₁ < μ₂ + γ₂ →
       0 < a₁ → β' a₁ = β a₁ / (μ₁ + γ₁ + a₁) → 0 < a₂ → β' a₂ = β a₂ / (μ₂ + γ₂ + a₂) →
       a₁ < a₂
 
 /-! ## Earn–Rohani–Bolker–Grenfell seasonal forcing -/
 
-/-- The seasonally forced SEIR system of Earn, Rohani, Bolker and Grenfell (2000, notes 5 and 9):
-`(S, E, I, R)` solves, at every time `t ∈ D` with derivatives taken within `D`,
+/-- **Seasonally forced SEIR system with vaccination.**
 
-- `S' = ν * (1 - p) - (β₀ * φ t * I + μ) * S`,
-- `E' = β₀ * φ t * I * S - (σ + μ) * E`,
-- `I' = σ * E - (γ + μ) * I`,
-- `R' = ν * p + γ * I - μ * R`,
+Let $\mu$, $\sigma$, $\gamma$, $\nu$, $p$ and $\beta_0$ be real numbers, let $\varphi$ be a real
+function on $\mathbb{R}$, let $D$ be a set of real numbers, and let $S$, $E$, $I$ and $R$ be real
+functions on $\mathbb{R}$. This is the condition that, for every $t \in D$,
+$$S'(t) = \nu (1 - p) - (\beta_0 \varphi(t) I(t) + \mu) S(t), \qquad
+E'(t) = \beta_0 \varphi(t) I(t) S(t) - (\sigma + \mu) E(t),$$
+$$I'(t) = \sigma E(t) - (\gamma + \mu) I(t), \qquad R'(t) = \nu p + \gamma I(t) - \mu R(t),$$
+where each derivative at $t$ is taken relative to $D$: for example, $S'(t)$ stands for the limit
+of $(S(s) - S(t)) / (s - t)$ as $s$ tends to $t$ through points of $D$ other than $t$. At a point
+of $D$ that is not a limit point of $D$ this requirement holds whatever the stated value.
 
-with birth rate `ν`, vaccinated fraction `p` of newborns, per-capita death rate `μ`, rate `σ` of
-leaving the latent class, recovery rate `γ`, and seasonally forced transmission rate
-`β₀ * φ t`, where `φ` is the forcing profile, for example sinusoidal forcing
-`1 + α * cos (2 * π * t)` or term-time forcing. -/
+The functions $S$, $E$, $I$ and $R$ are the susceptible, latent, infectious and recovered
+classes; $\nu$ is the birth rate, $p$ the vaccinated fraction of newborns, $\mu$ the per-capita
+death rate, $\sigma$ the rate of leaving the latent class, $\gamma$ the recovery rate, and
+$\beta_0 \varphi(t)$ the transmission rate at time $t$, with $\varphi$ the forcing profile.
+
+Source: derived here. The equations encode the seasonally forced SEIR model with vaccination
+credited to D. J. D. Earn, P. Rohani, B. M. Bolker and B. T. Grenfell, *A simple model for
+complex dynamical transitions in epidemics*, Science 287 (2000), 667–670, notes 5 and 9
+(not read; unverified); agreement with that source has not been checked. -/
 def IsSeasonalSEIRSolution (μ σ γ ν p β₀ : ℝ) (φ : ℝ → ℝ) (D : Set ℝ) (S E I R : ℝ → ℝ) :
     Prop :=
   ∀ t ∈ D,
@@ -134,19 +150,34 @@ def IsSeasonalSEIRSolution (μ σ γ ν p β₀ : ℝ) (φ : ℝ → ℝ) (D : S
     HasDerivWithinAt I (σ * E t - (γ + μ) * I t) D t ∧
     HasDerivWithinAt R (ν * p + γ * I t - μ * R t) D t
 
-/-- **Earn–Rohani–Bolker–Grenfell recruitment scaling theorem** (Earn, Rohani, Bolker and
-Grenfell 2000, notes 5 and 9). Fix a death rate `μ > 0`, rates `σ` and `γ`, a forcing profile
-`φ` and a set `D` of times. Let `(ν₁, p₁, β₁)` and `(ν₂, p₂, β₂)` be two choices of birth rate
-`νᵢ > 0`, vaccinated fraction `pᵢ < 1` and baseline transmission rate `βᵢ` with the same
-effective transmission `β₁ * (ν₁ * (1 - p₁)) = β₂ * (ν₂ * (1 - p₂))`. Put
-`κ = ν₁ * (1 - p₁) / (ν₂ * (1 - p₂))` and `c = (ν₁ * p₁ - κ * ν₂ * p₂) / μ`. Then `(S, E, I, R)`
-solves the seasonally forced SEIR system on `D` with parameters `(ν₁, p₁, β₁)` if and only if
-`(S / κ, E / κ, I / κ, (R - c) / κ)` solves it on `D` with parameters `(ν₂, p₂, β₂)`.
+/-- **Earn–Rohani–Bolker–Grenfell recruitment scaling, as a statement to prove.**
 
-Taking `(ν₂, p₂, β₂) = (ν, 0, β₁ * (1 - p₁) * ν₁ / ν)` for a reference birth rate `ν > 0` shows
-that vaccinating a fraction `p₁` and changing the birth rate from `ν` to `ν₁` is equivalent to an
-unvaccinated population with birth rate `ν` and effective baseline transmission rate
-`β₁ * (1 - p₁) * ν₁ / ν`. -/
+Fix real numbers $\mu > 0$, $\sigma$ and $\gamma$, a real function $\varphi$ on $\mathbb{R}$ (the
+forcing profile) and a set $D$ of real numbers (the times). For real numbers $\nu$, $p$ and
+$\beta_0$ (birth rate, vaccinated fraction of newborns and baseline transmission rate), say that
+real functions $S$, $E$, $I$ and $R$ on $\mathbb{R}$ solve the seasonally forced SEIR system with
+parameters $(\nu, p, \beta_0)$ when, for every $t \in D$,
+$$S'(t) = \nu (1 - p) - (\beta_0 \varphi(t) I(t) + \mu) S(t), \qquad
+E'(t) = \beta_0 \varphi(t) I(t) S(t) - (\sigma + \mu) E(t),$$
+$$I'(t) = \sigma E(t) - (\gamma + \mu) I(t), \qquad R'(t) = \nu p + \gamma I(t) - \mu R(t),$$
+where each derivative at $t$ is taken relative to $D$: for example, $S'(t)$ stands for the limit
+of $(S(s) - S(t)) / (s - t)$ as $s$ tends to $t$ through points of $D$ other than $t$. At a point
+of $D$ that is not a limit point of $D$ this requirement holds whatever the stated value.
+
+Let $(\nu_1, p_1, \beta_1)$ and $(\nu_2, p_2, \beta_2)$ be triples of real numbers with
+$\nu_1, \nu_2 > 0$, $p_1, p_2 < 1$ and $\beta_1 \nu_1 (1 - p_1) = \beta_2 \nu_2 (1 - p_2)$, and put
+$$\kappa = \frac{\nu_1 (1 - p_1)}{\nu_2 (1 - p_2)}, \qquad
+c = \frac{\nu_1 p_1 - \kappa \nu_2 p_2}{\mu}.$$
+Then for all real functions $S$, $E$, $I$ and $R$ on $\mathbb{R}$, the functions $S$, $E$, $I$,
+$R$ solve the system with parameters $(\nu_1, p_1, \beta_1)$ if and only if the functions
+$t \mapsto S(t) / \kappa$, $t \mapsto E(t) / \kappa$, $t \mapsto I(t) / \kappa$ and
+$t \mapsto (R(t) - c) / \kappa$, in this order, solve it with parameters $(\nu_2, p_2, \beta_2)$.
+
+Source: credited to D. J. D. Earn, P. Rohani, B. M. Bolker and B. T. Grenfell, *A simple model
+for complex dynamical transitions in epidemics*, Science 287 (2000), 667–670, notes 5 and 9
+(not read; unverified). Whether those notes state this rescaling, in particular the shift $c$ of
+the recovered class and the arbitrary set $D$ of times, has not been checked; the exact form
+above is this file's formulation. -/
 theorem_wanted earn_rohani_bolker_grenfell_recruitment_scaling
     (μ σ γ : ℝ) (hμ : 0 < μ) (φ : ℝ → ℝ) (D : Set ℝ)
     (ν₁ p₁ β₁ ν₂ p₂ β₂ : ℝ) (hν₁ : 0 < ν₁) (hp₁ : p₁ < 1) (hν₂ : 0 < ν₂) (hp₂ : p₂ < 1)
