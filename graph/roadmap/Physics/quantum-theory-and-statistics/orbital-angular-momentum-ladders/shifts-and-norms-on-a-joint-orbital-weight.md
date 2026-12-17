@@ -18,8 +18,7 @@ A ladder vector can be zero. At $m=\ell$ raising annihilates the vector, and at 
 
 ## Expansion
 
-- Prove that for every $\psi \in \mathcal{H}_{\ell, m}$, $L_3(L_\pm \psi) = (m \pm 1)(L_\pm \psi)$ (Teschl, 2014, Section 8.2, p. 211, (8.27)).
-- Prove that for every $\psi \in \mathcal{H}_{\ell, m}$, $L^2(L_\pm \psi) = \ell(\ell + 1)(L_\pm \psi)$ (Teschl, 2014, Section 8.2, p. 211, (8.27)).
+- Prove that on the polynomial Gaussian domain $[L_3, L_\pm] = \pm L_\pm$, $[L^2, L_\pm] = 0$, $L^2 = L_3^2 \pm L_3 + L_\mp L_\pm$ and $\langle L_\pm \phi, \psi \rangle = \langle \phi, L_\mp \psi \rangle$ ([Commutation and ladder product identities for orbital angular momentum](orbital-angular-momentum-commutation-and-ladder-identities.md)).
 - Prove that for every $\psi \in \mathcal{H}_{\ell, m}$, $\|L_\pm \psi\|_2^2 = \langle \psi, L_\mp L_\pm \psi \rangle$ (Teschl, 2014, Section 8.2, p. 211, (8.29)).
 - Prove that for every $\psi \in \mathcal{H}_{\ell, m}$, $\langle \psi, L_\mp L_\pm \psi \rangle = (\ell(\ell + 1) - m(m \pm 1))\|\psi\|_2^2$ (Teschl, 2014, Section 8.2, p. 211, (8.28)–(8.29)).
 
