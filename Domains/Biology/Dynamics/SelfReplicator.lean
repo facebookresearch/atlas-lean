@@ -7,9 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
+
+/-! # Self-replicator model of dynamic resource allocation
+
+The solution predicate `WantedExt.Biology.SelfReplicatorWanted.selfReplicatorModel` of the
+self-replicator model of microbial resource allocation under a measurable allocation control,
+bundled with its defining characterization. The declaration keeps the full name under which it
+was stated as a wanted definition, so its page stays linked.
+-/
 
 @[expose] public section
 
@@ -37,7 +44,8 @@ Source: N. Giordano, F. Mairet, J.-L. Gouzé, J. Geiselmann and H. de Jong,
 microbial growth strategies", PLOS Computational Biology 12 (2016), e1004802,
 https://doi.org/10.1371/journal.pcbi.1004802, Results, "Solution of the optimal control problem",
 Eqs. (10)–(13); Supporting Information S3 Text, §S3.1 (state space and measurable controls). -/
-public def_wanted selfReplicatorModel (E_M K : ℝ) (hE_M : 0 < E_M) (hK : 0 < K)
+@[nolint unusedArguments]
+def selfReplicatorModel (E_M K : ℝ) (hE_M : 0 < E_M) (hK : 0 < K)
     (α : ℝ → ℝ) (hα_measurable : AEMeasurable α (volume.restrict (Ici 0)))
     (hα_range : ∀ t : ℝ, 0 ≤ t → α t ∈ Icc 0 1)
     (p₀ r₀ : ℝ) (hp₀ : 0 < p₀) (hr₀ : r₀ ∈ Ioo 0 1) :
@@ -51,6 +59,17 @@ public def_wanted selfReplicatorModel (E_M K : ℝ) (hE_M : 0 < E_M) (hK : 0 < K
           HasDerivWithinAt p
             ((1 - r t) * E_M - (1 + p t) * (p t / (K + p t)) * r t) (Ici 0) t ∧
           HasDerivWithinAt r ((p t / (K + p t)) * r t * (α t - r t)) (Ici 0) t) ∧
-        (∀ t : ℝ, 0 ≤ t → μ t = (p t / (K + p t)) * r t) }
+        (∀ t : ℝ, 0 ≤ t → μ t = (p t / (K + p t)) * r t) } :=
+  ⟨fun p r μ =>
+      (∀ t : ℝ, 0 ≤ t → 0 < p t ∧ r t ∈ Ioo 0 1) ∧
+      (∀ T : ℝ, 0 ≤ T →
+        AbsolutelyContinuousOnInterval p 0 T ∧ AbsolutelyContinuousOnInterval r 0 T) ∧
+      p 0 = p₀ ∧ r 0 = r₀ ∧
+      (∀ᵐ t ∂(volume.restrict (Ici 0)),
+        HasDerivWithinAt p
+          ((1 - r t) * E_M - (1 + p t) * (p t / (K + p t)) * r t) (Ici 0) t ∧
+        HasDerivWithinAt r ((p t / (K + p t)) * r t * (α t - r t)) (Ici 0) t) ∧
+      (∀ t : ℝ, 0 ≤ t → μ t = (p t / (K + p t)) * r t),
+    fun _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.SelfReplicatorWanted
