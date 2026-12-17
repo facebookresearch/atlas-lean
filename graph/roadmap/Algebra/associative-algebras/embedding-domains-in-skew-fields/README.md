@@ -7,3 +7,4 @@
 - [Free group algebras in Malcev–Neumann fields](free-group-algebras-in-malcev-neumann-fields/README.md)
 - [Skew polynomial division and central fractions](skew-polynomial-arithmetic-and-fractions/README.md)
 - [Division subalgebra chains and growth](division-subalgebra-chains-and-growth/README.md)
+- [Free subalgebras in differential Ore fields](free-subalgebras-in-differential-ore-fields/README.md)
