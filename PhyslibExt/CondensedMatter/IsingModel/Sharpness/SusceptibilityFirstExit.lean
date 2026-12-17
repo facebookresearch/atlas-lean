@@ -105,12 +105,10 @@ variable {V : Type*}
 
 /-! ## B. The BK step -/
 
-set_option linter.unusedDecidableInType false in
 set_option linter.unusedFintypeInType false in
--- The instance binder is kept so that existing callers and the statement are unchanged.
 /-- BK bound `P(u ↔ x in Λ) ≤ ∑ p P(u ↔ a in S) P(b ↔ x in Λ)` over first exit edges `ab`, given the
 decomposition `hincl`. -/
-lemma firstExit_target_bound {ι : Type*} [Fintype V] [DecidableEq V]
+lemma firstExit_target_bound {ι : Type*} [Fintype V]
     {p : ℝ≥0} (hp : p ≤ 1) (G : SimpleGraph V) (Lam S : Set V) (u x : V)
     (s : Finset ι) (bp : ι → V × V)
     (hincl : connEvent G Lam u {x} ⊆

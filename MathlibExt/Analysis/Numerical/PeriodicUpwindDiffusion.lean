@@ -214,6 +214,20 @@ private lemma abs_stencil_defect_le {c l r y Ut Ux Uxx a D dt dx ν μ Btt Bxx B
     _ = _ := by
       linear_combination (Bxx * dx / 2) * hνdx + (B4 * dx ^ 2 / 12) * hμdx
 
+/-- Let `ν ≥ 0` and `μ ≥ 0` satisfy `ν + 2 * μ ≤ 1` on a finite periodic grid, and let
+`S` be the upwind–diffusion step. If `v (n + 1) = S (v n)` and `‖w (n + 1) - S (w n)‖ ≤ δ`,
+then `‖v (n + 1) - w (n + 1)‖ ≤ ‖v n - w n‖ + δ`: one step adds at most the defect `δ`. -/
+private lemma norm_sub_succ_le_add_defect {N : ℕ} [NeZero N] {ν μ δ : ℝ} (hν : 0 ≤ ν)
+    (hμ : 0 ≤ μ) (hcfl : ν + 2 * μ ≤ 1) {v w : ℕ → ZMod N → ℝ} {n : ℕ}
+    (hstep : v (n + 1) = periodicUpwindDiffusionStep ν μ (v n))
+    (hdef : ‖w (n + 1) - periodicUpwindDiffusionStep ν μ (w n)‖ ≤ δ) :
+    ‖v (n + 1) - w (n + 1)‖ ≤ ‖v n - w n‖ + δ := by
+  rw [hstep]
+  exact (norm_sub_le_norm_sub_add_norm_sub (periodicUpwindDiffusionStep ν μ (v n))
+    (periodicUpwindDiffusionStep ν μ (w n)) (w (n + 1))).trans
+    (add_le_add (norm_periodicUpwindDiffusionStep_sub_le hν hμ hcfl (v n) (w n))
+      ((norm_sub_rev _ _).trans_le hdef))
+
 /-- **Periodic upwind–diffusion scheme.** Let `ℓ, T, dx, dt > 0` and `N ≥ 2` with `N * dx = ℓ`.
 For advection speed `a ≥ 0` and diffusivity `D ≥ 0`, take Courant number `ν = a * dt / dx` and
 diffusion number `μ = D * dt / dx ^ 2`. Assume the CFL condition `ν + 2 * μ ≤ 1` throughout.
@@ -287,23 +301,13 @@ lemma periodic_upwind_diffusion_scheme {N : ℕ} [NeZero N] (hN : 2 ≤ N)
       (abs_time_taylor_le hT hdt (htime x) htn hte (htt x))
       (abs_backward_taylor_le hf₂ (fun y => hxx y (t n) htn))
       (abs_centered_second_taylor_le hf (fun y => hx4 y (t n) htn))
-  have hprop (n : ℕ) (hn : t (n + 1) ≤ T) : E (n + 1) ≤ E n + dt * C := by
-    change ‖v (n + 1) - w (n + 1)‖ ≤ ‖v n - w n‖ + dt * C
-    rw [hstep n hn]
-    calc
-      _ ≤ ‖periodicUpwindDiffusionStep ν μ (v n) - periodicUpwindDiffusionStep ν μ (w n)‖ +
-          ‖periodicUpwindDiffusionStep ν μ (w n) - w (n + 1)‖ := by
-        rw [← sub_add_sub_cancel (periodicUpwindDiffusionStep ν μ (v n))
-          (periodicUpwindDiffusionStep ν μ (w n)) (w (n + 1))]
-        exact norm_add_le _ _
-      _ ≤ _ := add_le_add (norm_periodicUpwindDiffusionStep_sub_le hν hμ hcfl _ _)
-        ((norm_sub_rev _ _).trans_le (hlocal n hn))
   have hg (n : ℕ) (hn : t n ≤ T) : E n ≤ ε₀ + t n * C := by
     induction n with
     | zero => simpa [t] using hinit
     | succ n ih =>
       calc
-        E (n + 1) ≤ E n + dt * C := hprop n hn
+        E (n + 1) ≤ E n + dt * C :=
+          norm_sub_succ_le_add_defect hν hμ hcfl (hstep n hn) (hlocal n hn)
         _ ≤ ε₀ + t n * C + dt * C := add_le_add (ih (hprev n hn)) le_rfl
         _ = ε₀ + t (n + 1) * C := by rw [hts, add_mul, add_assoc]
   refine ⟨?_, fun _ _ _ hb j => periodicUpwindDiffusionStep_mem_Icc hν hμ hcfl hb j,
@@ -408,16 +412,7 @@ theorem periodic_upwind_diffusion_scheme_properties {N : ℕ} [NeZero N]
     obtain ⟨-, -, -, hlocal, hfinal⟩ :=
       periodic_upwind_diffusion_scheme (ε₀ := ε₀) hN hgrid hT hdx hdt ha hD hperiod htime
         hspace hpde htt hxx hx4 hcfl hstep hinit
-    refine ⟨hlocal, fun n hn => ?_, hfinal⟩
-    change ‖v (n + 1) - w (n + 1)‖ ≤ ‖v n - w n‖ + dt * C
-    rw [hstep n hn]
-    calc
-      _ ≤ ‖periodicUpwindDiffusionStep ν μ (v n) - periodicUpwindDiffusionStep ν μ (w n)‖ +
-          ‖periodicUpwindDiffusionStep ν μ (w n) - w (n + 1)‖ := by
-        rw [← sub_add_sub_cancel (periodicUpwindDiffusionStep ν μ (v n))
-          (periodicUpwindDiffusionStep ν μ (w n)) (w (n + 1))]
-        exact norm_add_le _ _
-      _ ≤ _ := add_le_add (norm_periodicUpwindDiffusionStep_sub_le hν hμ hcfl _ _)
-        ((norm_sub_rev _ _).trans_le (hlocal n hn))
+    exact ⟨hlocal,
+      fun n hn => norm_sub_succ_le_add_defect hν hμ hcfl (hstep n hn) (hlocal n hn), hfinal⟩
 
 end MathlibExt.Analysis.Numerical

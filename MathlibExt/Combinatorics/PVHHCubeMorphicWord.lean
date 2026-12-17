@@ -300,29 +300,25 @@ private theorem perturbation_range {r x : Vec} {lo hi : ℤ} (hx : Perturbation 
   obtain ⟨hd₁, hd₂⟩ := digit_range hd hlo hhi
   omega
 
+/-- A vector controlled by `H` has all four coordinates in `[-C, C]` for some integer `C`
+with `1000000 * C ≤ 3 * H`. -/
+private theorem controlled_coords_scaled {H : ℤ} {x : Vec} (h : controlled H x) :
+    ∃ C : ℤ, 1000000 * C ≤ 3 * H ∧ coordsBound C x :=
+  ⟨3 * H / 1000000, by omega, controlled_coords h⟩
+
 -- The two expanding rows contract when we traverse a step toward the root.
 private theorem expanding_bound {H : ℤ} {x y d : Vec} (hx : controlled H x)
     (hy : controlled H y) (hd : Perturbation d) (hstep : y = plus (incidence x) d)
     (hH : 10000000 < H) :
     -(H - 1) ≤ dot pRow x ∧ dot pRow x ≤ H - 1 ∧
     -(H - 1) ≤ dot qRow x ∧ dot qRow x ≤ H - 1 := by
-  obtain ⟨ha₁, ha₂, hb₁, hb₂, hc₁, hc₂, hd₁, hd₂⟩ := controlled_coords hx
+  obtain ⟨C, hC, ha₁, ha₂, hb₁, hb₂, hc₁, hc₂, hd₁, hd₂⟩ := controlled_coords_scaled hx
   obtain ⟨hp₁, hp₂, hq₁, hq₂, _⟩ := hy
   obtain ⟨dp₁, dp₂⟩ := perturbation_range (r := pRow) (lo := 0) (hi := 656846)
     hd (by decide) (by decide)
   obtain ⟨dq₁, dq₂⟩ := perturbation_range (r := qRow) (lo := -572410) (hi := 180600)
     hd (by decide) (by decide)
   rw [hstep, dot_plus, dot_incidence] at hp₁ hp₂ hq₁ hq₂
-  let C := 3 * H / 1000000
-  have hC : 1000000 * C ≤ 3 * H := by dsimp [C]; omega
-  change -C ≤ x.a at ha₁
-  change x.a ≤ C at ha₂
-  change -C ≤ x.b at hb₁
-  change x.b ≤ C at hb₂
-  change -C ≤ x.c at hc₁
-  change x.c ≤ C at hc₂
-  change -C ≤ x.d at hd₁
-  change x.d ≤ C at hd₂
   have hp :
       -610000 * C ≤ 1000 * dot (pull pRow) x - 1690 * dot pRow x ∧
       1000 * dot (pull pRow) x - 1690 * dot pRow x ≤ 610000 * C := by
@@ -348,7 +344,7 @@ private theorem contracting_bound {H : ℤ} {x y z d e : Vec} (hx : controlled H
     (hH : 10000000 < H) :
     -(H - 1) ≤ 2 * dot rRow z ∧ 2 * dot rRow z ≤ H - 1 ∧
     -(H - 1) ≤ 2 * dot sRow z ∧ 2 * dot sRow z ≤ H - 1 := by
-  obtain ⟨ha₁, ha₂, hb₁, hb₂, hc₁, hc₂, hd₁, hd₂⟩ := controlled_coords hx
+  obtain ⟨C, hC, ha₁, ha₂, hb₁, hb₂, hc₁, hc₂, hd₁, hd₂⟩ := controlled_coords_scaled hx
   obtain ⟨_, _, _, _, hr₁, hr₂, hs₁, hs₂⟩ := hx
   obtain ⟨er₁, er₂⟩ := perturbation_range (r := rRow) (lo := -166151) (hi := 578800)
     he (by decide) (by decide)
@@ -358,16 +354,6 @@ private theorem contracting_bound {H : ℤ} {x y z d e : Vec} (hx : controlled H
     hd (by decide) (by decide)
   obtain ⟨ds₁, ds₂⟩ := perturbation_range (r := pull sRow) (lo := -356627) (hi := 41626)
     hd (by decide) (by decide)
-  let C := 3 * H / 1000000
-  have hC : 1000000 * C ≤ 3 * H := by dsimp [C]; omega
-  change -C ≤ x.a at ha₁
-  change x.a ≤ C at ha₂
-  change -C ≤ x.b at hb₁
-  change x.b ≤ C at hb₂
-  change -C ≤ x.c at hc₁
-  change x.c ≤ C at hc₂
-  change -C ≤ x.d at hd₁
-  change x.d ≤ C at hd₂
   have hr :
       -550000 * C ≤ 1000 * dot (pull (pull rRow)) x + 61 * dot rRow x + 388 * dot sRow x ∧
       1000 * dot (pull (pull rRow)) x + 61 * dot rRow x + 388 * dot sRow x ≤ 550000 * C := by
@@ -774,24 +760,32 @@ private theorem suffixBounds_imag_range (a : Letter) :
     -671000 ≤ (suffixBounds .imag a).1 ∧ (suffixBounds .imag a).2 ≤ 302000 := by
   cases a <;> decide
 
+/-- If `x` is within the window of the letters `a b c d` on the axis `ax`, and every letter `e`
+has `L ≤ (suffixBounds ax e).1` and `(suffixBounds ax e).2 ≤ U`, then `dot (axisRow ax) x` lies
+between `2 * L - 2 * U - 60000` and `2 * U - 2 * L + 60000`. -/
+private theorem within_dot_range {ax : Axis} {a b c d : Letter} {x : Vec} {L U : ℤ}
+    (hw : within ax a b c d x)
+    (hb : ∀ e, L ≤ (suffixBounds ax e).1 ∧ (suffixBounds ax e).2 ≤ U) :
+    2 * L - 2 * U - 60000 ≤ dot (axisRow ax) x ∧
+      dot (axisRow ax) x ≤ 2 * U - 2 * L + 60000 := by
+  obtain ⟨ha₁, ha₂⟩ := hb a
+  obtain ⟨hb₁, hb₂⟩ := hb b
+  obtain ⟨hc₁, hc₂⟩ := hb c
+  obtain ⟨hd₁, hd₂⟩ := hb d
+  unfold within at hw
+  dsimp only at hw
+  omega
+
 private theorem mem_latticeCandidates {x : Vec} {a b c d : Letter}
     (h : lattice x) (hr : within .real a b c d x) (hs : within .imag a b c d x) :
     x ∈ latticeCandidates := by
   have hR : -1800000 ≤ dot rRow x ∧ dot rRow x ≤ 1800000 := by
-    obtain ⟨ha₁, ha₂⟩ := suffixBounds_real_range a
-    obtain ⟨hb₁, hb₂⟩ := suffixBounds_real_range b
-    obtain ⟨hc₁, hc₂⟩ := suffixBounds_real_range c
-    obtain ⟨hd₁, hd₂⟩ := suffixBounds_real_range d
-    unfold within at hr
-    dsimp only [axisRow] at hr
+    have hR := within_dot_range hr suffixBounds_real_range
+    dsimp only [axisRow] at hR
     omega
   have hS : -2050000 ≤ dot sRow x ∧ dot sRow x ≤ 2050000 := by
-    obtain ⟨ha₁, ha₂⟩ := suffixBounds_imag_range a
-    obtain ⟨hb₁, hb₂⟩ := suffixBounds_imag_range b
-    obtain ⟨hc₁, hc₂⟩ := suffixBounds_imag_range c
-    obtain ⟨hd₁, hd₂⟩ := suffixBounds_imag_range d
-    unfold within at hs
-    dsimp only [axisRow] at hs
+    have hS := within_dot_range hs suffixBounds_imag_range
+    dsimp only [axisRow] at hS
     omega
   obtain ⟨hLen, hSum⟩ := h
   obtain ⟨hr₁, hr₂⟩ := hR

@@ -581,7 +581,7 @@ private lemma reverse_two_point_power (m : ℕ) (a b : ℝ) (ha : 0 ≤ a) (hb :
     simpa only [heA, heB, c] using hr
 
 private lemma nonnegative_bilinear_from_squares (a b c d ρ u v : ℝ)
-    (ha : 0 ≤ a) (hc : 0 ≤ c) (_hu : 0 ≤ u) (_hv : 0 ≤ v)
+    (ha : 0 ≤ a) (hc : 0 ≤ c)
     (hb : |b| ≤ a) (hd : |d| ≤ c) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
     (h1 : u ^ 2 ≤ a ^ 2 - ρ * b ^ 2)
     (h2 : v ^ 2 ≤ c ^ 2 - ρ * d ^ 2) : u * v ≤ a * c + ρ * b * d := by
@@ -598,7 +598,7 @@ private lemma nonnegative_bilinear_from_squares (a b c d ρ u v : ℝ)
   have hex : 0 ≤ ρ * (a * d + b * c) ^ 2 := mul_nonneg hρ0 (sq_nonneg _)
   have hs : (u * v) ^ 2 ≤ (a * c + ρ * b * d) ^ 2 := by
     nlinarith only [hmul, hex]
-  nlinarith [mul_nonneg _hu _hv]
+  nlinarith
 
 private lemma reverse_two_point_asymmetric (m l : ℕ) (a b c d : ℝ)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
@@ -664,7 +664,7 @@ private lemma reverse_two_point_asymmetric (m l : ℕ) (a b c d : ℝ)
     rw [← pow_mul, Nat.mul_comm (2 ^ l) 2, one_mul, neg_sq, mul_pow, sq_abs, hssq]
     exact hh
   have hh := nonnegative_bilinear_from_squares A (r * |B|) C (-(s * |D|))
-    1 u v hA hC hu hv hB' hD' (by norm_num) (by norm_num) h1 h2
+    1 u v hA hC hB' hD' (by norm_num) (by norm_num) h1 h2
   have hbound : -(r * s * |B| * |D|) ≤ ρ * B * D := by
     have hn := neg_abs_le (ρ * B * D)
     rw [abs_mul, abs_mul] at hn
@@ -2821,7 +2821,6 @@ private lemma tensor_clipping_mean_error {A : Type*} [Fintype A] {n : ℕ}
 private lemma tensor_clipping_correlation_error {A : Type*} [Fintype A] {n : ℕ}
     (μ : Fin n → A → ℝ) (hμ : ∀ i a, 0 ≤ μ i a)
     (hsum : ∀ i, (∑ a, μ i a) = 1) (f g : (Fin n → A) → ℝ)
-    (_hf2 : tensorAverage μ (fun x => f x ^ 2) ≤ 1)
     (hg2 : tensorAverage μ (fun x => g x ^ 2) ≤ 1) (η : ℝ)
     (hf : tensorAverage μ (fun x => (f x - unitClip (f x)) ^ 2) ≤ η)
     (hg : tensorAverage μ (fun x => (g x - unitClip (g x)) ^ 2) ≤ η) :
@@ -3587,8 +3586,7 @@ private lemma threeParadox_expansion {n : ℕ} (μ : TripleVote → ℝ)
   simp only [he0, he1, he2, triple_cube_marginal μ hsum hsym, triple_pair_polynomial μ hsum hsym]
 
 private lemma mean_trichotomy_product (a b c ε : ℝ)
-    (_ha : 0 ≤ a ∧ a ≤ 1) (_hb : 0 ≤ b ∧ b ≤ 1) (_hc : 0 ≤ c ∧ c ≤ 1)
-    (_hε : 0 < ε) (hε1 : ε < 1 / 2)
+    (hε1 : ε < 1 / 2)
     (hab : ¬ (a < ε ∧ 1 - ε < b) ∧ ¬ (b < ε ∧ 1 - ε < a))
     (hbc : ¬ (b < ε ∧ 1 - ε < c) ∧ ¬ (c < ε ∧ 1 - ε < b))
     (hca : ¬ (c < ε ∧ 1 - ε < a) ∧ ¬ (a < ε ∧ 1 - ε < c)) :
@@ -3611,7 +3609,7 @@ private lemma mean_trichotomy_product (a b c ε : ℝ)
         · exact le_of_not_gt (fun ha'' => hca.1 ⟨hc', ha''⟩)
         · exact le_of_not_gt (fun hb'' => hbc.2 ⟨hc', hb''⟩)
 
-private lemma mean_six_opposites (a b c ε η : ℝ) (_hη : 0 ≤ η)
+private lemma mean_six_opposites (a b c ε η : ℝ)
     (hab : ¬ (a < ε ∧ 1 - ε < b) ∧ ¬ (b < ε ∧ 1 - ε < a))
     (hbc : ¬ (b < ε ∧ 1 - ε < c) ∧ ¬ (c < ε ∧ 1 - ε < b))
     (hca : ¬ (c < ε ∧ 1 - ε < a) ∧ ¬ (a < ε ∧ 1 - ε < c))
@@ -3665,10 +3663,7 @@ private lemma starVector_cycle_bound (l m n : ℕ) (r ε : ℝ) (hr0 : 0 ≤ r)
   have hw0 : ∀ i x, 0 ≤ (fun _ : Fin n => @signVectorWeight (Fin l) _ ) i x :=
     fun i x => signVectorWeight_nonneg x
   have hws : ∀ _i : Fin n, (∑ x : BooleanCube l, signVectorWeight x) = 1 := fun _ => signVectorWeight_sum
-  have hm := mean_trichotomy_product _ _ _ ε
-    (tensorAverage_unit_mean_bound _ hw0 hws f hf)
-    (tensorAverage_unit_mean_bound _ hw0 hws g hg)
-    (tensorAverage_unit_mean_bound _ hw0 hws h hh) hε hε1 hab hbc hca
+  have hm := mean_trichotomy_product _ _ _ ε hε1 hab hbc hca
   have hpow (a b c : ℝ) (ha : ε ≤ a) (hb : ε ≤ b) (hc : ε ≤ c) :
       ε ^ (3 * 2 ^ m) ≤ a ^ (2 ^ m) * b ^ (2 ^ m) * c ^ (2 ^ m) := by
     have ha0 : 0 ≤ a := hε.le.trans ha
@@ -3761,7 +3756,7 @@ private lemma truncated_polynomial_correlation_tail {A : Type*} [Fintype A] {n :
     _ = (t ^ d) ^ 2 * (∑ S, |walshCoefficient f S * walshCoefficient g S|) := (Finset.mul_sum _ _ _).symm
     _ ≤ _ := by simpa using mul_le_mul_of_nonneg_left hsum (sq_nonneg (t ^ d))
 
-private lemma latentStar_marginal {n : ℕ} (_μ : TripleVote → ℝ) (α : ℝ) (i : Fin 3)
+private lemma latentStar_marginal {n : ℕ} (α : ℝ) (i : Fin 3)
     (f : (Fin n → BooleanCube (Fintype.card LatentIndex)) → ℝ) :
     tensorAverage (fun _ : Fin n => starVectorWeight (1 - 2 * α))
       (fun x => f (fun j => vectorProjection i (x j))) =
@@ -3895,7 +3890,7 @@ private lemma latent_clipped_correlation_error {n : ℕ} (μ : TripleVote → �
     (truncatedPolynomial_energy_le ν X hνsum (fun _ => hi.1) (fun _ => hi.2.1) d t ht f).trans hf2
   have hQ : tensorAverage ν (fun x => Q x ^ 2) ≤ 1 :=
     (truncatedPolynomial_energy_le ν Y hνsum (fun _ => hj.1) (fun _ => hj.2.1) d t ht g).trans hg2
-  have hclip := tensor_clipping_correlation_error ν hν hνsum P Q hP hQ η hfclip hgclip
+  have hclip := tensor_clipping_correlation_error ν hν hνsum P Q hQ η hfclip hgclip
   have htail := truncated_polynomial_correlation_tail ν X Y (tripleCovariance μ i j) t d hνsum
     (fun _ => hi.1) (fun _ => hj.1) hxy hρ.le ht f g hf2 hg2
   have hsmooth := jointAverage_smoothing_bound (tripleCovariance μ i j) t hρ ht0 ht1 f g hf2 hg2
@@ -4025,7 +4020,7 @@ private lemma low_two_rules_bound {n : ℕ} (μ : TripleVote → ℝ) (α : ℝ)
   have hεhalf : 0 < ε / 2 := by linarith
   have hεhalf1 : ε / 2 < 1 / 2 := by linarith
   have hopp := mean_six_opposites (cubeAverage f) (cubeAverage g) (cubeAverage h) ε (ε / 2)
-    (by linarith) hab hbc hca (tensorAverage u F) (tensorAverage u G) (tensorAverage u H)
+    hab hbc hca (tensorAverage u F) (tensorAverage u G) (tensorAverage u H)
     (heF.trans hη) (heG.trans hη) (heH.trans hη)
   have heps : ε - ε / 2 = ε / 2 := by ring
   rw [heps] at hopp
@@ -4037,9 +4032,9 @@ private lemma low_two_rules_bound {n : ℕ} (μ : TripleVote → ℝ) (α : ℝ)
   change (ε / 2) ^ (3 * 2 ^ m) ≤ tensorAverage ν (fun x => cyclePolynomial (F' x) (G' x) (H' x)) at hlower
   have hνsum : ∀ a, (∑ x, ν a x) = 1 := fun _ => starVectorWeight_sum _ _
   rw [tensor_cycle_expansion ν hνsum] at hlower
-  have hmF : tensorAverage ν F' = tensorAverage u F := latentStar_marginal μ α 0 F
-  have hmG : tensorAverage ν G' = tensorAverage u G := latentStar_marginal μ α 1 G
-  have hmH : tensorAverage ν H' = tensorAverage u H := latentStar_marginal μ α 2 H
+  have hmF : tensorAverage ν F' = tensorAverage u F := latentStar_marginal α 0 F
+  have hmG : tensorAverage ν G' = tensorAverage u G := latentStar_marginal α 1 G
+  have hmH : tensorAverage ν H' = tensorAverage u H := latentStar_marginal α 2 H
   rw [hmF, hmG, hmH] at hlower
   have hpFG := latent_clipped_correlation_error_uniform μ α hα hα1 hμ hmin hsum 0 1 (by norm_num)
     f g hf hg d τ t γ B (Or.inl rfl) (Or.inr hτg) ht0 ht1 hγ hB hderiv
@@ -4100,7 +4095,7 @@ private lemma dyadic_parameter_exists (α : ℝ) (hα : 0 < α) (hα1 : α ≤ 1
 
 private lemma low_parameter_error (α ε δ γ τ t B : ℝ) (m d : ℕ)
     (hα : 0 < α) (hα1 : α ≤ 1 / 6) (hε : 0 < ε) (hε1 : ε < 1 / 2)
-    (_hm : 1 ≤ m) (hδ : δ = (ε / 2) ^ (3 * 2 ^ m))
+    (hδ : δ = (ε / 2) ^ (3 * 2 ^ m))
     (hγ : γ = δ / 1000) (ht : t = 1 - α * γ)
     (hd : 0 ≤ t ^ d ∧ t ^ d ≤ γ) (hB : 0 ≤ B)
     (hτ : Real.sqrt τ ≤ γ ^ 3 / (100 * (B + 1) * (d + 1) * (3 : ℝ) ^ d)) :
@@ -4355,7 +4350,7 @@ private lemma triple_pair_event {n : ℕ} (μ : TripleVote → ℝ)
     simp [he, hh]
 
 private lemma triple_pair_event_lower {n : ℕ} (μ : TripleVote → ℝ) (α : ℝ)
-    (_hα : 0 < α) (hμ : ∀ v, 0 ≤ μ v) (hsum : (∑ v, μ v) = 1)
+    (hμ : ∀ v, 0 ≤ μ v) (hsum : (∑ v, μ v) = 1)
     (hsym : ∀ v, μ (reverseTripleVote v) = μ v) (hmin : ∀ v, legalTripleVote v → α ≤ μ v)
     (i j : Fin 3) (hij : i ≠ j) (m : ℕ) (hm : 1 / (2 : ℝ) ^ m ≤ 4 * α)
     (E H : BooleanCube n → Prop) [DecidablePred E] [DecidablePred H] :
@@ -4405,7 +4400,6 @@ private lemma quantitative_two_pivots {n : ℕ} (μ : TripleVote → ℝ) (α ε
     (hα : 0 < α) (hε : 0 < ε) (hμ : ∀ v, 0 ≤ μ v)
     (hsum : (∑ v, μ v) = 1) (hsym : ∀ v, μ (reverseTripleVote v) = μ v)
     (hmin : ∀ v, legalTripleVote v → α ≤ μ v)
-    (_hlegal : ∀ v, ¬ legalTripleVote v → μ v = 0)
     (f g h : BooleanCube n → Bool) (i j : Fin n) (hij : i ≠ j)
     (m : ℕ) (hm : 1 / (2 : ℝ) ^ m ≤ 4 * α)
     (hi : ε ≤ booleanInfluence f i) (hj : ε ≤ booleanInfluence g j) :
@@ -4424,7 +4418,7 @@ private lemma quantitative_two_pivots {n : ℕ} (μ : TripleVote → ℝ) (α ε
     have he := booleanInfluence_probability g j
     change booleanInfluence g j = cubeProbability H / 4 at he
     nlinarith [cubeProbability_nonneg H]
-  have hinter := triple_pair_event_lower μ α hα hμ hsum hsym hmin 0 1 (by norm_num) m hm E H
+  have hinter := triple_pair_event_lower μ α hμ hsum hsym hmin 0 1 (by norm_num) m hm E H
   change cubeProbability E ^ (2 ^ m) * cubeProbability H ^ (2 ^ m) ≤
     tensorAverage (fun _ : Fin n => μ) (fun x => if B x then 1 else 0) at hinter
   have hp : ε ^ (2 * 2 ^ m) ≤ tensorAverage (fun _ : Fin n => μ) (fun x => if B x then 1 else 0) := by
@@ -4705,7 +4699,7 @@ private lemma cubeDistance_decompose {n : ℕ} (f g : BooleanCube n → Bool) (i
   exact cubeAverage_conditioning i _
 
 private lemma booleanParadox_condition_lower {n : ℕ} (μ : TripleVote → ℝ) (α : ℝ)
-    (_hα : 0 ≤ α) (hμ : ∀ v, 0 ≤ μ v) (hsum : (∑ v, μ v) = 1)
+    (hμ : ∀ v, 0 ≤ μ v) (hsum : (∑ v, μ v) = 1)
     (hmin : ∀ v, legalTripleVote v → α ≤ μ v)
     (f g h : BooleanCube n → Bool) (i : Fin n) (v : TripleVote) (hv : legalTripleVote v) :
     α * booleanParadox μ (fun x => f (Function.update x i v.1))
@@ -4919,7 +4913,7 @@ private lemma single_influential_approximation {n : ℕ} (μ : TripleVote → �
     have hpv : booleanParadox μ (fun x => f (Function.update x i v.1))
         (fun x => g (Function.update x i v.2.1)) (fun x => h (Function.update x i v.2.2)) <
           (ε / 2) ^ (3 * 2 ^ m) / 2 := by
-      have hh := booleanParadox_condition_lower μ α hα.le hμ hsum hmin f g h i v hv
+      have hh := booleanParadox_condition_lower μ α hμ hsum hmin f g h i v hv
       exact (mul_lt_mul_iff_right₀ hα).mp (hh.trans_lt hp)
     have hg' : ∀ j, booleanInfluence (fun x => g (Function.update x i v.2.1)) j ≤ τ := by
       intro j
@@ -4950,7 +4944,6 @@ private lemma single_influential_approximation {n : ℕ} (μ : TripleVote → �
 
 private lemma three_boolean_stability_parameters {n : ℕ} (μ : TripleVote → ℝ) (α ε τ t γ B : ℝ) (m d : ℕ)
     (hα : 0 < α) (hμ : ∀ v, 0 ≤ μ v) (hmin : ∀ v, legalTripleVote v → α ≤ μ v)
-    (hlegal : ∀ v, ¬ legalTripleVote v → μ v = 0)
     (hsum : (∑ v, μ v) = 1) (hsym : ∀ v, μ (reverseTripleVote v) = μ v)
     (hε : 0 < ε) (hε1 : ε < 1 / 2) (hτ : 0 < τ)
     (ht0 : 0 ≤ t) (ht1 : t ≤ 1) (hγ : 0 < γ) (hB : 0 ≤ B)
@@ -4983,10 +4976,6 @@ private lemma three_boolean_stability_parameters {n : ℕ} (μ : TripleVote → 
     fun v hv => hmin _ ((rotateTripleVote_legal v).mpr hv)
   have hmin2 : ∀ v, legalTripleVote v → α ≤ μ2 v :=
     fun v hv => hmin1 _ ((rotateTripleVote_legal v).mpr hv)
-  have hleg1 : ∀ v, ¬ legalTripleVote v → μ1 v = 0 :=
-    fun v hv => hlegal _ (fun hh => hv ((rotateTripleVote_legal v).mp hh))
-  have hleg2 : ∀ v, ¬ legalTripleVote v → μ2 v = 0 :=
-    fun v hv => hleg1 _ (fun hh => hv ((rotateTripleVote_legal v).mp hh))
   have hsum1 := rotated_weights_sum μ hsum
   have hsum2 := rotated_weights_sum μ1 hsum1
   have hsym1 := rotated_weights_symm μ hsym
@@ -4998,14 +4987,14 @@ private lemma three_boolean_stability_parameters {n : ℕ} (μ : TripleVote → 
     htwo | hone | hfg | hgh | hhf
   · obtain ⟨i, j, hij, htwo⟩ := htwo
     rcases htwo with hfg | hgh | hhf
-    · have hb := quantitative_two_pivots μ α (τ / 2) hα hhalf hμ hsum hsym hmin hlegal
+    · have hb := quantitative_two_pivots μ α (τ / 2) hα hhalf hμ hsum hsym hmin
         f g h i j hij m hm' hfg.1 hfg.2
       exact False.elim (not_lt_of_ge hb hpleft)
-    · have hb := quantitative_two_pivots μ1 α (τ / 2) hα hhalf hμ1 hsum1 hsym1 hmin1 hleg1
+    · have hb := quantitative_two_pivots μ1 α (τ / 2) hα hhalf hμ1 hsum1 hsym1 hmin1
         g h f i j hij m hm' hgh.1 hgh.2
       rw [hp1] at hb
       exact False.elim (not_lt_of_ge hb hpleft)
-    · have hb := quantitative_two_pivots μ2 α (τ / 2) hα hhalf hμ2 hsum2 hsym2 hmin2 hleg2
+    · have hb := quantitative_two_pivots μ2 α (τ / 2) hα hhalf hμ2 hsum2 hsym2 hmin2
         h f g i j hij m hm' hhf.1 hhf.2
       rw [hp2] at hb
       exact False.elim (not_lt_of_ge hb hpleft)
@@ -5162,13 +5151,13 @@ private lemma influence_threshold_log_bound (A α ε γ τ B : ℝ) (q d : ℕ)
     _ = _ := by ring
 
 private lemma exp_lower_bound_of_neg_log (x C ε : ℝ) (p : ℕ)
-    (hx : 0 < x) (_hε : 0 < ε) (h : -Real.log x ≤ C / ε ^ p) :
+    (hx : 0 < x) (h : -Real.log x ≤ C / ε ^ p) :
     Real.exp (-C / ε ^ p) ≤ x := by
   rw [← Real.exp_log hx]
   exact Real.exp_le_exp.mpr (by rw [neg_div]; linarith)
 
 private lemma threshold_min_log_bound (A α ε γ τ B : ℝ) (q d N : ℕ)
-    (hA : 1 ≤ A) (hα : 0 < α) (_hα1 : α ≤ 1) (hε : 0 < ε) (hε1 : ε ≤ 1) (hB : 0 ≤ B)
+    (hA : 1 ≤ A) (hα : 0 < α) (hε : 0 < ε) (hε1 : ε ≤ 1) (hB : 0 ≤ B)
     (hγ : γ = ε ^ q / A)
     (hd : (d : ℝ) ≤ Real.log (1 / γ) / (α * γ) + 1)
     (hτ : τ = (γ ^ 3 / (100 * (B + 1) * (d + 1) * (3 : ℝ) ^ d)) ^ 2) :
@@ -5229,8 +5218,8 @@ private lemma threshold_min_log_bound (A α ε γ τ B : ℝ) (q d N : ℕ)
         rw [show (2 / α + (N : ℝ) * D + A + q) / ε ^ (q + 1) =
           (2 / α) / ε ^ (q + 1) + (A + q) / ε ^ (q + 1) + ((N : ℝ) * D) / ε ^ (q + 1) by ring]
         exact le_add_of_nonneg_right hnd
-  exact le_min (exp_lower_bound_of_neg_log _ _ _ _ (by positivity) hε hX)
-    (exp_lower_bound_of_neg_log _ _ _ _ (mul_pos hα hγ0) hε hY)
+  exact le_min (exp_lower_bound_of_neg_log _ _ _ _ (by positivity) hX)
+    (exp_lower_bound_of_neg_log _ _ _ _ (mul_pos hα hγ0) hY)
 
 private lemma exponential_precision_transfer (C α ε p : ℝ) (q : ℕ)
     (hC : 0 ≤ C) (hα : 0 < α) (hε : 0 < ε) (hε1 : ε ≤ 1)
@@ -5251,7 +5240,6 @@ private lemma three_boolean_stability_exp (α : ℝ) (hα : 0 < α) (hα1 : α �
     ∃ C : ℝ, 0 < C ∧ ∀ (ε : ℝ), 0 < ε → ε < 1 / 2 →
       ∀ (μ : TripleVote → ℝ),
       (∀ v, 0 ≤ μ v) → (∀ v, legalTripleVote v → α ≤ μ v) →
-      (∀ v, ¬ legalTripleVote v → μ v = 0) →
       (∑ v, μ v) = 1 → (∀ v, μ (reverseTripleVote v) = μ v) →
       ∀ n (f g h : BooleanCube n → Bool),
         booleanParadox μ f g h < Real.exp (-C / (α * ε ^ (3 + 1 / (2 * α ^ 2)))) →
@@ -5271,7 +5259,7 @@ private lemma three_boolean_stability_exp (α : ℝ) (hα : 0 < α) (hα1 : α �
     nlinarith
   have hC : 0 < C := by dsimp [C, D, A]; positivity
   refine ⟨C, hC, ?_⟩
-  intro ε hε hε1 μ hμ hmin hlegal hsum hsym n f g h hp
+  intro ε hε hε1 μ hμ hmin hsum hsym n f g h hp
   let δ : ℝ := (ε / 2) ^ q
   let γ := δ / 1000
   let t := 1 - α * γ
@@ -5286,9 +5274,9 @@ private lemma three_boolean_stability_exp (α : ℝ) (hα : 0 < α) (hα1 : α �
   have hτ : 0 < τ := by dsimp [τ]; positivity
   have hτsqrt : Real.sqrt τ = γ ^ 3 / (100 * (B + 1) * (d + 1) * (3 : ℝ) ^ d) :=
     Real.sqrt_sq (by positivity)
-  have herr := low_parameter_error α ε δ γ τ t B m d hα hα1 hε hε1 hm rfl rfl rfl
+  have herr := low_parameter_error α ε δ γ τ t B m d hα hα1 hε hε1 rfl rfl rfl
     ⟨hdt0, hdt1⟩ hB.le hτsqrt.le
-  have hb := threshold_min_log_bound A α ε γ τ B q d N hA hα (by linarith) hε (by linarith)
+  have hb := threshold_min_log_bound A α ε γ τ B q d N hA hα hε (by linarith)
     hB.le hγeq hd rfl
   have hq : ((q + 1 : ℕ) : ℝ) ≤ 3 + 1 / (2 * α ^ 2) := by
     dsimp [q]
@@ -5299,7 +5287,7 @@ private lemma three_boolean_stability_exp (α : ℝ) (hα : 0 < α) (hα1 : α �
     α ε (3 + 1 / (2 * α ^ 2)) (q + 1) (by dsimp [D]; positivity) hα hε (by linarith) hq
   change Real.exp (-C / (α * ε ^ (3 + 1 / (2 * α ^ 2)))) ≤ _ at htfer
   have hsmall := hp.trans_le (htfer.trans hb)
-  apply three_boolean_stability_parameters μ α ε τ t γ B m d hα hμ hmin hlegal hsum hsym
+  apply three_boolean_stability_parameters μ α ε τ t γ B m d hα hμ hmin hsum hsym
     hε hε1 hτ herr.2.1 herr.2.2.1 herr.1 hB.le hderiv (by linarith) herr.2.2.2.1 herr.2.2.2.2 f g h
   have hγδ : γ ≤ δ / 2 := by dsimp [γ]; linarith
   have hminle : min (α ^ 2 * (τ / 2) ^ N) (α * γ) ≤
@@ -5449,7 +5437,7 @@ private lemma labelCycle_a {k : ℕ} (a b c : Fin k) (hbc : b ≠ c) (hca : c �
 private lemma labelCycle_b {k : ℕ} (a b c : Fin k) (hab : a ≠ b) (hbc : b ≠ c) : labelCycle a b c b = a := by
   simp [labelCycle, Equiv.swap_apply_def, hbc, Ne.symm hab]
 
-private lemma labelCycle_c {k : ℕ} (a b c : Fin k) (_hab : a ≠ b) (_hca : c ≠ a) : labelCycle a b c c = b := by
+private lemma labelCycle_c {k : ℕ} (a b c : Fin k) : labelCycle a b c c = b := by
   simp [labelCycle]
 
 private def rankingLeftEquiv {k : ℕ} (p : Ranking k) : Ranking k ≃ Ranking k where
@@ -5462,7 +5450,7 @@ private lemma rankingTriple_rotate {k : ℕ} (a b c : Fin k) (hab : a ≠ b) (hb
     (r : Ranking k) : rankingTriple a b c ((labelCycle a b c).trans r) =
       rotateTripleVote (rankingTriple a b c r) := by
   simp [rankingTriple, rotateTripleVote, labelCycle_a a b c hbc hca, labelCycle_b a b c hab hbc,
-    labelCycle_c a b c hab hca]
+    labelCycle_c a b c]
 
 private noncomputable def tripleFiberCount {k : ℕ} (a b c : Fin k) (v : TripleVote) : ℝ :=
   ∑ r : Ranking k, if rankingTriple a b c r = v then 1 else 0
@@ -6026,15 +6014,13 @@ public theorem exists_transitiveConstitution_constitutionDistance_lt (α : ℝ) 
         intro v hv
         rw [hscale]
         exact tripleMarginal_minimum μ β hmin a b c hab hbc hca v hv
-      have hνlegal : ∀ v, ¬ legalTripleVote v → ν v = 0 :=
-        tripleMarginal_illegal μ a b c hab hbc hca
       have hνsum : (∑ v, ν v) = 1 := tripleMarginal_sum μ hsum a b c
       have hνsym : ∀ v, ν (reverseTripleVote v) = ν v :=
         tripleMarginal_symmetric μ hsym a b c hab hbc hca
       have hbound : booleanParadox ν (comparisonRule F a b) (comparisonRule F b c) (comparisonRule F c a) <
           Real.exp (-C / (α * (ε / 3) ^ p)) :=
         (restricted_paradox_le μ hμ F hIIA a b c hab hbc hca).trans_lt hptr
-      obtain ⟨f, g, h, ht, hd⟩ := hmain (ε / 3) hεsmall hεsmall1 ν hν hνmin hνlegal hνsum hνsym
+      obtain ⟨f, g, h, ht, hd⟩ := hmain (ε / 3) hεsmall hεsmall1 ν hν hνmin hνsum hνsym
         n (comparisonRule F a b) (comparisonRule F b c) (comparisonRule F c a) hbound
       have heps : 3 * (ε / 3) = ε := by ring
       rw [heps] at hd

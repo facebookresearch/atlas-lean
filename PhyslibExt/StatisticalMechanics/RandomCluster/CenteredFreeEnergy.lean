@@ -163,6 +163,7 @@ the ambient non-edge offset cancels. -/
 noncomputable def cfe_wiredCentered (q : ℝ) (t : ℝ) : ℝ :=
   wpd_wiredAmbientTiltLogZ G bdry q t - wpd_wiredAmbientTiltLogZ G bdry q 0
 
+omit [DecidablePred bdry] in
 @[simp] lemma cfe_wiredCentered_zero (q : ℝ) : cfe_wiredCentered G bdry q 0 = 0 := by
   unfold cfe_wiredCentered; ring
 
