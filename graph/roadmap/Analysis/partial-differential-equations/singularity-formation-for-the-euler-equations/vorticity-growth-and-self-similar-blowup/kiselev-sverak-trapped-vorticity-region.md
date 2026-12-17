@@ -47,8 +47,9 @@ $$
 
 ## Expansion
 
-- Prove that on the diagonal boundary segment $x_1 = x_2$ of $\mathcal{O}(a(t), b(t))$, the velocity satisfies $u_2(x, t) > u_1(x, t)$ whenever the constants $C_1, \delta, C(\gamma)$ of the statement satisfy $C_1 \log \delta^{-1} > 100 C(\gamma)$ (Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1).
+- Prove that on the diagonal boundary segment $x_1 = x_2$ of $\mathcal{O}(a(t), b(t))$, the velocity satisfies $u_2(x, t) > u_1(x, t)$ whenever the constants $C_1, \delta, C(\gamma)$ of the statement satisfy $C_1 \log \delta^{-1} > 100 C(\gamma)$ (Kiselev and Šverák, 2014, arXiv:1310.4799v5, Section 4, proof of Theorem 1.1, Equation (4.7), pp. 9–10).
 
 ## Sources
 
 - A. Kiselev and V. Šverák, *Small scale creation for solutions of the incompressible two-dimensional Euler equation*, Ann. of Math. (2) 180(3) (2014), 1205–1220, Section 4, Proof of Theorem 1.1, velocity envelopes, moving-boundary equations, diagonal comparison, and the assertion that vorticity equals one on the moving region, [DOI:10.4007/annals.2014.180.3.9](https://doi.org/10.4007/annals.2014.180.3.9).
+- arXiv:1310.4799v5 (2014), read; published as A. Kiselev and V. Šverák, "Small scale creation for solutions of the incompressible two-dimensional Euler equation", *Annals of Mathematics* (2) 180(3) (2014), 1205–1220, doi:10.4007/annals.2014.180.3.9.

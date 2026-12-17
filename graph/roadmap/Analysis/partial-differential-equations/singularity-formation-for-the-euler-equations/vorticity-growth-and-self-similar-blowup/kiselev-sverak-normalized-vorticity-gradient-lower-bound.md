@@ -22,8 +22,9 @@ $$
 
 ## Expansion
 
-- Prove that for any $t \ge 0$ and $(x_1, x_2) \in \mathcal{O}_t$, the conditions $\omega(0, x_2, t) = 0$ and $\omega(x_1, x_2, t) = 1$ imply $\sup_{0 < s < x_1} |\partial_{x_1} \omega(s, x_2, t)| \ge 1 / x_1$ (not covered in Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1).
+- Prove that for any $t \ge 0$ and $(x_1, x_2) \in \mathcal{O}_t$, the conditions $\omega(0, x_2, t) = 0$ and $\omega(x_1, x_2, t) = 1$ imply $\sup_{0 < s < x_1} |\partial_{x_1} \omega(s, x_2, t)| \ge 1 / x_1$ (not covered in Kiselev and Šverák, 2014, arXiv:1310.4799v5, Section 4, proof of Theorem 1.1, p. 11).
 
 ## Sources
 
 - A. Kiselev and V. Šverák, *Small scale creation for solutions of the incompressible two-dimensional Euler equation*, Ann. of Math. (2) 180(3) (2014), 1205–1220, Theorem 1.1; Section 4, Proof of Theorem 1.1, paragraph following the final Gronwall estimate, [DOI:10.4007/annals.2014.180.3.9](https://doi.org/10.4007/annals.2014.180.3.9).
+- arXiv:1310.4799v5 (2014), read; published as A. Kiselev and V. Šverák, "Small scale creation for solutions of the incompressible two-dimensional Euler equation", *Annals of Mathematics* (2) 180(3) (2014), 1205–1220, doi:10.4007/annals.2014.180.3.9.
