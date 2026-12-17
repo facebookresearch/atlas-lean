@@ -18,6 +18,7 @@ Let $A$ be a densely defined operator on a separable complex Hilbert space $\mat
 
 Attach the bounded-operator representation of a bounded sesquilinear form used in Teschl, Corollary 1.9, in the proof of Theorem 2.6.
 
+- Prove that if $s$ is a sesquilinear form on a Hilbert space $\mathcal H$ with $|s(\psi, \varphi)| \le C\|\psi\|\,\|\varphi\|$ for all $\psi, \varphi \in \mathcal H$, then there is a unique $A \in \mathcal L(\mathcal H)$ with $s(\psi, \varphi) = \langle A\psi, \varphi \rangle$ for all $\psi, \varphi$, and $\|A\| = \sup_{\|\psi\| = \|\varphi\| = 1} |\langle A\psi, \varphi \rangle| \le C$ (stated without proof in Teschl, 2014, §1.3, Corollary 1.9, equations (1.31)–(1.33), pp. 50–51).
 ## Sources
 
 - G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed. (AMS, 2014), [§2.2, Theorem 2.6 and the preceding paragraph, p. 74](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=86) (adjoint boundedness); [§2.2, convention following (2.14), p. 66](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=78) and [§0.5, Theorem 0.29, p. 28](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=40) (identification with the continuous extension); [§1.3, Corollary 1.9, pp. 50–51, and Problem 1.9, p. 51](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=62) (form representation used on p. 74; its proof is assigned as a problem).
