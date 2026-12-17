@@ -85,7 +85,7 @@ theorem half_le_factor (n : ℕ) (hn : 11 ≤ n) :
     linarith
   linarith
 
-/-- A prime other than `2`, `3`, `5` and `7` is at least `11`. -/
+/-- A prime $p$ other than $2$, $3$, $5$ and $7$ satisfies $p \ge 11$. -/
 theorem eleven_le_of_prime {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (h3 : p ≠ 3) (h5 : p ≠ 5)
     (h7 : p ≠ 7) : 11 ≤ p := by
   by_contra h
