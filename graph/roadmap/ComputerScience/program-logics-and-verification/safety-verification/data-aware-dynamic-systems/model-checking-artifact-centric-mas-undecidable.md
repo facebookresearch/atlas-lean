@@ -22,10 +22,13 @@ When $U$ is finite the system is finite-state and the problem is decidable; the 
 ## Proof depends on
 
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Turing machine termination reduces to model checking artifact-centric multi-agent systems](turing-machine-termination-reduces-to-ac-mas-model-checking.md)
 
 ## Expansion
 
-Every Turing machine $T$ with an initial tape content $I$ can be simulated by an AC-MAS $\mathcal{P}_{T,I}$, whose environment database stores the tape as relations over the infinite domain and whose actions perform machine steps. Termination of $T$ on $I$ is expressed by an FO-CTLK formula $\varphi$, so termination reduces to deciding whether $\mathcal{P}_{T,I}$ satisfies $\varphi$; the construction follows an earlier Turing machine simulation from the verification of data-driven systems.
+This page becomes ready once the reduction page it depends on is ready and this step is stated:
+
+- Prove that for an FO-CTLK sentence $\varphi$, whether $(P, s_0, \sigma) \models \varphi$ holds does not depend on the assignment $\sigma$, so the model checking problem for $P$ and $\varphi$ has a solution exactly when $P \models \varphi$ (not covered in Belardinelli, Lomuscio and Patrizi, 2014, Section 2.3, p. 344).
 
 ## Sources
 
