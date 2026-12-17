@@ -15,6 +15,7 @@ $$
 ## Proof depends on
 
 - [The radical quotient acts as all endomorphisms of the simple modules](../radicals-filtrations-and-indecomposables/radical-quotient-and-simple-modules.md)
+- [Canonical decomposition of a finite-dimensional semisimple module](canonical-decomposition-of-a-semisimple-module.md)
 
 ## Related results
 
@@ -23,7 +24,7 @@ $$
 
 ## Expansion
 
-Proof prerequisite to attach: the canonical decomposition of a finite-dimensional semisimple representation into simple modules tensored with their multiplicity spaces (§3.1, Remark 3.1.3, p. 43; used in the proof of Theorem 5.18.1, p. 122).
+- Prove that $B=\operatorname{End}_A(E)$ is isomorphic as a $k$-algebra to $\prod_i\operatorname{End}_k(T_i)$, acting on $E\cong\bigoplus_i S_i\otimes_k T_i$ through the second factors (stated without proof in Etingof et al., 2011, §5.18, proof of Theorem 5.18.1, p. 123).
 
 ## Sources
 
