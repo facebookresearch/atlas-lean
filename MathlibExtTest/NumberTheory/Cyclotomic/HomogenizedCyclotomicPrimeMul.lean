@@ -92,5 +92,5 @@ example : padicValInt 2 (homogenizedCyclotomic 8 3 1) = 1 := by
 -- A client of the public statement at a higher power of `2`.
 example : padicValInt 2 (homogenizedCyclotomic 8 3 1) = 1 :=
   (padicValInt_two_homogenizedCyclotomic (a := 3) (b := 1) (n := 8)
-    (by decide) (by decide) (by decide) (by decide) (by decide)).2.2.1
+    (by decide) (by decide) (by decide) (by decide)).2.2.1
     ⟨3, by decide, by decide⟩

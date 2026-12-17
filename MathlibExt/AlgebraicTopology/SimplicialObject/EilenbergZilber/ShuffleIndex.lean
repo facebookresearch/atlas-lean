@@ -28,10 +28,4 @@ def shuffleSign {p q : ℕ} (s : Shuffle p q) : ℤˣ :=
 def shuffleSignZ {p q : ℕ} (s : Shuffle p q) : ℤ :=
   (shuffleSign s : ℤ)
 
-theorem shuffleSign_eq_prod_prod_Iio {p q : ℕ} (s : Shuffle p q) :
-  shuffleSign s =
-    ∏ j, ∏ i ∈ Finset.Iio j,
-      (if s.perm i < s.perm j then (1 : ℤˣ) else -1) :=
-  Equiv.Perm.sign_eq_prod_prod_Iio s.perm
-
 end AlgebraicTopology.EilenbergZilber

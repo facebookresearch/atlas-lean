@@ -86,24 +86,20 @@ def JD.IsOver (j : JD A) (U : Finset A) : Prop :=
   schemaUnion j.schemes = U
 
 omit [Fintype A] in
+/-- If `X ⊆ U` and `Y ⊆ U`, then the two schemes `X ∪ Y` and `X ∪ (U \ Y)` of the multivalued
+dependency `X ↠ Y` over `U` have union `U`. -/
+private theorem union_union_union_sdiff_eq {U X Y : Finset A} (hX : X ⊆ U) (hY : Y ⊆ U) :
+    (X ∪ Y) ∪ (X ∪ (U \ Y)) = U := by
+  rw [← Finset.union_union_distrib_left, Finset.union_sdiff_of_subset hY,
+    Finset.union_eq_right.mpr hX]
+
+omit [Fintype A] in
 /-- The join dependency of a multivalued dependency with both sides in `U` is over `U`. -/
 theorem MVD.toJD_isOver {U : Finset A} {m : MVD A} (hl : m.lhs ⊆ U) (hr : m.rhs ⊆ U) :
     (m.toJD U).IsOver U := by
-  obtain ⟨X, Y⟩ := m
   unfold JD.IsOver MVD.toJD schemaUnion
-  ext a
-  simp only [List.foldr_cons, List.foldr_nil, Finset.union_empty, Finset.mem_union,
-    Finset.mem_sdiff]
-  constructor
-  · rintro ((hx | hy) | hx | ⟨haU, -⟩)
-    · exact hl hx
-    · exact hr hy
-    · exact hl hx
-    · exact haU
-  · intro haU
-    by_cases hy : a ∈ Y
-    · exact Or.inl (Or.inr hy)
-    · exact Or.inr (Or.inr ⟨haU, hy⟩)
+  simp only [List.foldr_cons, List.foldr_nil, Finset.union_empty]
+  exact union_union_union_sdiff_eq hl hr
 
 /-- **A multivalued dependency holds in a relation.** Over a schema $U$, the multivalued
 dependency $X \twoheadrightarrow Y$ holds in a finite set $r$ of tuples when
@@ -154,23 +150,7 @@ theorem MVD.holdsIn_iff_exchange {U X Y : Finset A} {r : Finset (Tuple A D)} (hr
     rcases Finset.mem_union.mp ha with hx | haD
     · exact hX hx
     · exact (Finset.mem_sdiff.mp haD).1
-  have hU12 : (X ∪ Y) ∪ (X ∪ (U \ Y)) = U := by
-    ext x
-    simp only [Finset.mem_union, Finset.mem_sdiff]
-    constructor
-    · rintro (h | h)
-      · rcases h with hx | hy
-        · exact hX hx
-        · exact hY hy
-      · rcases h with hx | ⟨hxU, -⟩
-        · exact hX hx
-        · exact hxU
-    · intro hxU
-      by_cases hx : x ∈ X
-      · exact Or.inl (Or.inl hx)
-      · by_cases hy : x ∈ Y
-        · exact Or.inl (Or.inr hy)
-        · exact Or.inr (Or.inr ⟨hxU, hy⟩)
+  have hU12 : (X ∪ Y) ∪ (X ∪ (U \ Y)) = U := union_union_union_sdiff_eq hX hY
   have hI12 : (X ∪ Y) ∩ (X ∪ (U \ Y)) = X := by
     ext x
     simp only [Finset.mem_inter, Finset.mem_union, Finset.mem_sdiff]
