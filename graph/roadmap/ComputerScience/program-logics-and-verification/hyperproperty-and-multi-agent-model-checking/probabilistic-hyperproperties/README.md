@@ -4,3 +4,7 @@ Logics that relate several executions of a Markov decision process under quantif
 
 - [Model checking probabilistic hyperproperties of MDPs is undecidable](phl-model-checking-on-mdps-is-undecidable.md)
 - [Model checking PHyperLTL is undecidable](phyperltl-model-checking-is-undecidable.md)
+- [Letter-recording MDP of a probabilistic Büchi automaton](letter-recording-buchi-mdp.md)
+- [Büchi nonemptiness is equivalent to a one-scheduler test](single-scheduler-buchi-reduction.md)
+- [Two-branch MDP for word generation and Büchi simulation](two-branch-buchi-mdp.md)
+- [Büchi nonemptiness is equivalent to a two-scheduler test](two-scheduler-buchi-reduction.md)
