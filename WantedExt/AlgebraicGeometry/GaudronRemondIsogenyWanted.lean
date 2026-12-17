@@ -47,6 +47,36 @@ kernel is finite and flat. See J. S. Milne, *Abelian Varieties*, course notes, v
 def IsIsogeny {S : Scheme.{u}} {A B : AbelianScheme S} (f : A.model ⟶ B.model) : Prop :=
   IsMonHom f ∧ IsFinite f.left ∧ Flat f.left ∧ Surjective f.left
 
+/-- **Identity and composites of isogenies.** Let $S$ be a scheme and $A$, $B$, $C$ abelian
+schemes over $S$. The identity $\mathrm{id}_A \colon A \to A$ is an isogeny, and if
+$f \colon A \to B$ and $g \colon B \to C$ are isogenies, then so is $g \circ f \colon A \to C$.
+Here an isogeny is a homomorphism of group schemes over $S$ whose underlying morphism of schemes
+is finite, flat and surjective.
+
+Source: Mathlib at commit `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`, the revision this
+repository pins. Homomorphisms of monoid objects:
+[`CategoryTheory.instIsMonHomId`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Mon.lean#L220)
+(identity) and
+[`CategoryTheory.instIsMonHomComp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Monoidal/Mon.lean#L223)
+(composite), `Mathlib/CategoryTheory/Monoidal/Mon.lean`, lines 220 and 223. Finite, flat and
+surjective morphisms contain the identities and are stable under composition:
+[`AlgebraicGeometry.IsFinite.instIsMultiplicativeScheme`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/Finite.lean#L69)
+(`Mathlib/AlgebraicGeometry/Morphisms/Finite.lean`, line 69),
+[`AlgebraicGeometry.Flat.instIsMultiplicativeScheme`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/Flat.lean#L75)
+(`Mathlib/AlgebraicGeometry/Morphisms/Flat.lean`, line 75) and
+[`AlgebraicGeometry.instIsMultiplicativeSchemeSurjective`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Morphisms/UnderlyingMap.lean#L80)
+(`Mathlib/AlgebraicGeometry/Morphisms/UnderlyingMap.lean`, line 80). Underlying morphisms over
+$S$:
+[`CategoryTheory.Over.id_left`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Comma/Over/Basic.lean#L90)
+and
+[`CategoryTheory.Over.comp_left`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Comma/Over/Basic.lean#L94)
+(`Mathlib/CategoryTheory/Comma/Over/Basic.lean`, lines 90 and 94). The source does not prove the
+lemma for isogenies itself, only the facts above. -/
+public theorem_wanted isIsogeny_id_and_comp {S : Scheme.{u}} (A B C : AbelianScheme S) :
+    IsIsogeny (𝟙 A.model) ∧
+      ∀ (f : A.model ⟶ B.model) (g : B.model ⟶ C.model), IsIsogeny f → IsIsogeny g →
+        IsIsogeny (f ≫ g)
+
 /-- **The Gaudron–Rémond constant.** For natural numbers $g$ and $d$ and a real number $h$,
 $$\kappa(g, d, h) = \Bigl( (14 g)^{64 g^2} \, d \, \max(h, \log d, 1)^2 \Bigr)^{1024 g^3}.$$
 For an abelian variety $A$ of dimension $g$ over a number field $k$, with $d = [k : \mathbb{Q}]$
