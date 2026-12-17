@@ -334,6 +334,17 @@ private theorem subset_primes (n : ℕ) (hn : n ≠ 0) (s : Finset ℕ)
   intro p hp
   exact prime_mem n p hn (hs p hp).1 (hs p hp).2
 
+/-- If `σ**(n) = 3 * n` with `n ≠ 0`, and every `p ∈ s` is a prime dividing `n` with
+`0 ≤ b p ≤ σ**(p ^ n.factorization p) / p ^ n.factorization p`, then `∏ p ∈ s, b p ≤ 3`. -/
+private theorem prod_le_three_of_prime_bounds (n : ℕ) (hn : n ≠ 0)
+    (hσ : sigmaBiunitary n = 3 * n) (s : Finset ℕ) (b : ℕ → ℚ)
+    (hs : ∀ p ∈ s, p.Prime ∧ p ∣ n ∧ 0 ≤ b p ∧
+      b p ≤ (sigmaBiunitary (p ^ n.factorization p) : ℚ) / (p : ℚ) ^ n.factorization p) :
+    (∏ p ∈ s, b p) ≤ 3 :=
+  partial_ratio_le_three n hn hσ s
+    (subset_primes n hn s fun p hp => ⟨(hs p hp).1, (hs p hp).2.1⟩) b
+    (fun p hp => (hs p hp).2.2.1) (fun p hp => (hs p hp).2.2.2)
+
 private theorem five_exponent_eq_two (n : ℕ) (hn : n ≠ 0)
     (hσ : sigmaBiunitary n = 3 * n) (he : n.factorization 2 = 4)
     (hf : 5 ≤ n.factorization 3) (h5 : 5 ∣ n) : n.factorization 5 = 2 := by
@@ -342,33 +353,30 @@ private theorem five_exponent_eq_two (n : ℕ) (hn : n ≠ 0)
   have hg : 0 < n.factorization 5 :=
     (Nat.prime_five.dvd_iff_one_le_factorization hn).mp h5
   by_contra hg2
+  have hr2 : (27 / 16 : ℚ) ≤
+      (sigmaBiunitary (2 ^ n.factorization 2) : ℚ) / (2 : ℚ) ^ n.factorization 2 := by
+    norm_num [he, sigmaBiunitary_sixteen]
+  have hr5 := (sigmaBiunitary_prime_pow_div_ge 5 _ Nat.prime_five hg).2.1 hg2
+  norm_num only [Nat.cast_ofNat] at hr5
   have hf6 : n.factorization 3 = 6 := by
     by_contra hf6
     let b (p : ℕ) : ℚ := if p = 2 then 27 / 16 else if p = 3 then
       (sigmaBiunitary (3 ^ n.factorization 3) : ℚ) / (3 : ℚ) ^ n.factorization 3 else 6 / 5
-    have hs := subset_primes n hn {2, 3, 5} (by
+    have ht := prod_le_three_of_prime_bounds n hn hσ {2, 3, 5} b (by
       intro p hp
       simp only [Finset.mem_insert, Finset.mem_singleton] at hp
       rcases hp with rfl | rfl | rfl
-      · exact ⟨Nat.prime_two, h2⟩
-      · exact ⟨Nat.prime_three, h3⟩
-      · exact ⟨Nat.prime_five, h5⟩)
-    have ht := partial_ratio_le_three n hn hσ {2, 3, 5} hs b (by
-      intro p hp
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl <;> dsimp [b] <;> positivity) (by
-      intro p hp
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl
-      · norm_num [b, he, sigmaBiunitary_sixteen]
-      · simp [b]
-      · have h := (sigmaBiunitary_prime_pow_div_ge 5 _ Nat.prime_five hg).2.1 hg2
-        norm_num only [Nat.cast_ofNat] at h
-        simpa [b] using h)
+      · exact ⟨Nat.prime_two, h2, by norm_num [b], by simpa [b] using hr2⟩
+      · exact ⟨Nat.prime_three, h3, by dsimp [b]; positivity, by simp [b]⟩
+      · exact ⟨Nat.prime_five, h5, by norm_num [b], by simpa [b] using hr5⟩)
     norm_num [b, Finset.prod_insert] at ht
     have hgt := three_ratio_gt _ hf hf6
     simp only [Nat.factorization_def n Nat.prime_three] at ht hgt
     linarith
+  have hr3 : (1066 / 729 : ℚ) ≤
+      (sigmaBiunitary (3 ^ n.factorization 3) : ℚ) / (3 : ℚ) ^ n.factorization 3 := by
+    rw [hf6, sigma_three_six]
+    norm_num
   have h13 : 13 ∣ n := force_prime n 3 13 hn hσ Nat.prime_three h3 (by decide)
     (by decide) (by rw [hf6, sigma_three_six]; decide)
   have hg13 : 0 < n.factorization 13 :=
@@ -377,31 +385,21 @@ private theorem five_exponent_eq_two (n : ℕ) (hn : n ≠ 0)
     by_contra hg13eq
     let b (p : ℕ) : ℚ := if p = 2 then 27 / 16 else if p = 3 then 1066 / 729 else
       if p = 5 then 6 / 5 else 14 / 13
-    have hs := subset_primes n hn {2, 3, 5, 13} (by
+    have hr13 := (sigmaBiunitary_prime_pow_div_ge 13 _ (by decide) hg13).2.1 hg13eq
+    norm_num only [Nat.cast_ofNat] at hr13
+    have ht := prod_le_three_of_prime_bounds n hn hσ {2, 3, 5, 13} b (by
       intro p hp
       simp only [Finset.mem_insert, Finset.mem_singleton] at hp
       rcases hp with rfl | rfl | rfl | rfl
-      · exact ⟨Nat.prime_two, h2⟩
-      · exact ⟨Nat.prime_three, h3⟩
-      · exact ⟨Nat.prime_five, h5⟩
-      · exact ⟨by decide, h13⟩)
-    have ht := partial_ratio_le_three n hn hσ {2, 3, 5, 13} hs b (by
-      intro p hp
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl | rfl <;> norm_num [b]) (by
-      intro p hp
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl | rfl
-      · norm_num [b, he, sigmaBiunitary_sixteen]
-      · rw [hf6, sigma_three_six]
-        norm_num [b]
-      · have h := (sigmaBiunitary_prime_pow_div_ge 5 _ Nat.prime_five hg).2.1 hg2
-        norm_num only [Nat.cast_ofNat] at h
-        simpa [b] using h
-      · have h := (sigmaBiunitary_prime_pow_div_ge 13 _ (by decide) hg13).2.1 hg13eq
-        norm_num only [Nat.cast_ofNat] at h
-        simpa [b] using h)
+      · exact ⟨Nat.prime_two, h2, by norm_num [b], by simpa [b] using hr2⟩
+      · exact ⟨Nat.prime_three, h3, by norm_num [b], by simpa [b] using hr3⟩
+      · exact ⟨Nat.prime_five, h5, by norm_num [b], by simpa [b] using hr5⟩
+      · exact ⟨by decide, h13, by norm_num [b], by simpa [b] using hr13⟩)
     norm_num [b, Finset.prod_insert] at ht
+  have hr13 : (170 / 169 : ℚ) ≤
+      (sigmaBiunitary (13 ^ n.factorization 13) : ℚ) / (13 : ℚ) ^ n.factorization 13 := by
+    rw [hg13eq, prime_power_two 13 (by decide)]
+    norm_num
   have h17 : 17 ∣ n := force_prime n 13 17 hn hσ (by decide) h13 (by decide)
     (by decide) (by rw [hg13eq, prime_power_two 13 (by decide)]; decide)
   have hg17 : 0 < n.factorization 17 :=
@@ -410,33 +408,17 @@ private theorem five_exponent_eq_two (n : ℕ) (hn : n ≠ 0)
     by_contra hg17eq
     let b (p : ℕ) : ℚ := if p = 2 then 27 / 16 else if p = 3 then 1066 / 729 else
       if p = 5 then 6 / 5 else if p = 13 then 170 / 169 else 18 / 17
-    have hs := subset_primes n hn {2, 3, 5, 13, 17} (by
+    have hr17 := (sigmaBiunitary_prime_pow_div_ge 17 _ (by decide) hg17).2.1 hg17eq
+    norm_num only [Nat.cast_ofNat] at hr17
+    have ht := prod_le_three_of_prime_bounds n hn hσ {2, 3, 5, 13, 17} b (by
       intro p hp
       simp only [Finset.mem_insert, Finset.mem_singleton] at hp
       rcases hp with rfl | rfl | rfl | rfl | rfl
-      · exact ⟨Nat.prime_two, h2⟩
-      · exact ⟨Nat.prime_three, h3⟩
-      · exact ⟨Nat.prime_five, h5⟩
-      · exact ⟨by decide, h13⟩
-      · exact ⟨by decide, h17⟩)
-    have ht := partial_ratio_le_three n hn hσ {2, 3, 5, 13, 17} hs b (by
-      intro p hp
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl | rfl | rfl <;> norm_num [b]) (by
-      intro p hp
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-      rcases hp with rfl | rfl | rfl | rfl | rfl
-      · norm_num [b, he, sigmaBiunitary_sixteen]
-      · rw [hf6, sigma_three_six]
-        norm_num [b]
-      · have h := (sigmaBiunitary_prime_pow_div_ge 5 _ Nat.prime_five hg).2.1 hg2
-        norm_num only [Nat.cast_ofNat] at h
-        simpa [b] using h
-      · rw [hg13eq, prime_power_two 13 (by decide)]
-        norm_num [b]
-      · have h := (sigmaBiunitary_prime_pow_div_ge 17 _ (by decide) hg17).2.1 hg17eq
-        norm_num only [Nat.cast_ofNat] at h
-        simpa [b] using h)
+      · exact ⟨Nat.prime_two, h2, by norm_num [b], by simpa [b] using hr2⟩
+      · exact ⟨Nat.prime_three, h3, by norm_num [b], by simpa [b] using hr3⟩
+      · exact ⟨Nat.prime_five, h5, by norm_num [b], by simpa [b] using hr5⟩
+      · exact ⟨by decide, h13, by norm_num [b], by simpa [b] using hr13⟩
+      · exact ⟨by decide, h17, by norm_num [b], by simpa [b] using hr17⟩)
     norm_num [b, Finset.prod_insert] at ht
   have h25 : 25 ∣ n := by
     have hs := subset_primes n hn {13, 17} (by
@@ -458,29 +440,16 @@ private theorem five_exponent_eq_two (n : ℕ) (hn : n ≠ 0)
     omega
   let b (p : ℕ) : ℚ := if p = 2 then 27 / 16 else if p = 3 then 1066 / 729 else
     if p = 5 then 756 / 625 else 170 / 169
-  have hs := subset_primes n hn {2, 3, 5, 13} (by
+  have hr5' := (sigmaBiunitary_prime_pow_div_ge 5 _ Nat.prime_five hg).2.2 hg3
+  norm_num only [Nat.cast_ofNat] at hr5'
+  have ht := prod_le_three_of_prime_bounds n hn hσ {2, 3, 5, 13} b (by
     intro p hp
     simp only [Finset.mem_insert, Finset.mem_singleton] at hp
     rcases hp with rfl | rfl | rfl | rfl
-    · exact ⟨Nat.prime_two, h2⟩
-    · exact ⟨Nat.prime_three, h3⟩
-    · exact ⟨Nat.prime_five, h5⟩
-    · exact ⟨by decide, h13⟩)
-  have ht := partial_ratio_le_three n hn hσ {2, 3, 5, 13} hs b (by
-    intro p hp
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl | rfl | rfl <;> norm_num [b]) (by
-    intro p hp
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hp
-    rcases hp with rfl | rfl | rfl | rfl
-    · norm_num [b, he, sigmaBiunitary_sixteen]
-    · rw [hf6, sigma_three_six]
-      norm_num [b]
-    · have h := (sigmaBiunitary_prime_pow_div_ge 5 _ Nat.prime_five hg).2.2 hg3
-      norm_num only [Nat.cast_ofNat] at h
-      simpa [b] using h
-    · rw [hg13eq, prime_power_two 13 (by decide)]
-      norm_num [b])
+    · exact ⟨Nat.prime_two, h2, by norm_num [b], by simpa [b] using hr2⟩
+    · exact ⟨Nat.prime_three, h3, by norm_num [b], by simpa [b] using hr3⟩
+    · exact ⟨Nat.prime_five, h5, by norm_num [b], by simpa [b] using hr5'⟩
+    · exact ⟨by decide, h13, by norm_num [b], by simpa [b] using hr13⟩)
   norm_num [b, Finset.prod_insert] at ht
 
 private theorem even_prime_power_sum (p e : ℕ) (hp : p.Prime) (hp2 : p ≠ 2)

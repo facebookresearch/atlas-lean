@@ -30,6 +30,20 @@ open Set Filter
 open scoped ContDiff Topology
 namespace MathlibExt.Analysis.Convex.SelfConcordant
 
+/-- Mean-value bound on an initial segment of `[0, 1]`: if `0 ≤ K`, `b ≤ 1`, and `g` has
+derivative `g' u` with `|g' u| ≤ K` at every `u ∈ [0, b)`, then `|g t - g 0| ≤ K` for every
+`t ∈ [0, b)`. -/
+private theorem abs_sub_apply_zero_le_of_abs_deriv_le {g g' : ℝ → ℝ} {b K : ℝ} (hK : 0 ≤ K)
+    (hb₁ : b ≤ 1) (hg : ∀ u ∈ Ico 0 b, HasDerivAt g (g' u) u)
+    (hg' : ∀ u ∈ Ico 0 b, |g' u| ≤ K) {t : ℝ} (ht : t ∈ Ico 0 b) : |g t - g 0| ≤ K := by
+  have hsub : Icc 0 t ⊆ Ico 0 b := fun _ hu => ⟨hu.1, hu.2.trans_lt ht.2⟩
+  have hh := norm_image_sub_le_of_norm_deriv_le_segment'
+    (fun u hu => (hg u (hsub hu)).hasDerivWithinAt)
+    (fun u hu => (Real.norm_eq_abs _).trans_le (hg' u (hsub (Ico_subset_Icc_self hu))))
+    t ⟨ht.1, le_rfl⟩
+  rw [Real.norm_eq_abs, sub_zero] at hh
+  exact hh.trans (mul_le_of_le_one_right hK (ht.2.trans_le hb₁).le)
+
 private theorem exists_uniform_bound_of_self_concordant_second_deriv {w : ℝ → ℝ} {b : ℝ}
     (hb : 0 < b) (hb₁ : b ≤ 1) (h0 : w 0 < 1)
     (hw : ∀ t ∈ Ico 0 b, DifferentiableAt ℝ w t)
@@ -47,7 +61,7 @@ private theorem exists_uniform_bound_of_self_concordant_second_deriv {w : ℝ �
     rw [show (-1 / 2 : ℝ) - 1 = -3 / 2 by norm_num] at h
     simpa only [mul_assoc] using h
   have hnr (t : ℝ) (ht : t ∈ Ico 0 b) :
-      ‖deriv w t * ((-1 / 2 : ℝ) * (w t + ε) ^ (-3 / 2 : ℝ))‖ ≤ 1 := by
+      |deriv w t * ((-1 / 2 : ℝ) * (w t + ε) ^ (-3 / 2 : ℝ))| ≤ 1 := by
     let a := (w t + ε) ^ (3 / 2 : ℝ)
     let z := (w t + ε) ^ (-3 / 2 : ℝ)
     have hz : 0 ≤ z := Real.rpow_nonneg (hpos t ht).le _
@@ -60,8 +74,8 @@ private theorem exists_uniform_bound_of_self_concordant_second_deriv {w : ℝ �
       dsimp only [a, z]
       rw [← Real.rpow_add (hpos t ht), show (3 / 2 : ℝ) + (-3 / 2) = 0 by ring,
         Real.rpow_zero]
-    change ‖deriv w t * ((-1 / 2 : ℝ) * z)‖ ≤ 1
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, habs, abs_of_nonneg hz]
+    change |deriv w t * ((-1 / 2 : ℝ) * z)| ≤ 1
+    rw [abs_mul, abs_mul, habs, abs_of_nonneg hz]
     calc
       |deriv w t| * (1 / 2 * z) ≤ (2 * a) * (1 / 2 * z) :=
         mul_le_mul_of_nonneg_right hwz (mul_nonneg (by norm_num) hz)
@@ -76,15 +90,10 @@ private theorem exists_uniform_bound_of_self_concordant_second_deriv {w : ℝ �
   let δ := r 0 - 1
   have hδ : 0 < δ := sub_pos.mpr hr₀
   refine ⟨(δ ^ 2)⁻¹, by positivity, fun t ht => ?_⟩
-  have hsub : Icc 0 t ⊆ Ico 0 b := fun _ hx => ⟨hx.1, hx.2.trans_lt ht.2⟩
-  have hmv := norm_image_sub_le_of_norm_deriv_le_segment'
-    (fun u hu => (hn u (hsub hu)).hasDerivWithinAt)
-    (fun u hu => hnr u (hsub (Ico_subset_Icc_self hu))) t ⟨ht.1, le_rfl⟩
   have hrt : δ ≤ r t := by
-    rw [Real.norm_eq_abs, one_mul, sub_zero] at hmv
-    have hlow := (abs_le.mp hmv).1
+    have hlow := (abs_le.mp (abs_sub_apply_zero_le_of_abs_deriv_le zero_le_one hb₁ hn hnr ht)).1
     dsimp [δ]
-    linarith [ht.2.trans_le hb₁]
+    linarith
   have hp := hpos t ht
   have hsqrt : r t = (√(w t + ε))⁻¹ := by
     change (w t + ε) ^ (-1 / 2 : ℝ) = _
@@ -185,33 +194,19 @@ public theorem mem_of_dikin_lt_one {E : Type*} [NormedAddCommGroup E] [NormedSpa
   obtain ⟨C, hC, hbound⟩ := exists_uniform_bound_of_self_concordant_second_deriv hb hb₁ hwinit
     (fun t ht => hdw t (hseg ht)) (fun t ht => hw₀ t (hseg ht)) (fun t ht => hwd t (hseg ht))
   have hfirst (t : ℝ) (ht : t ∈ Ico 0 b) : |deriv φ t| ≤ C + |deriv φ 0| := by
-    have hsub : Icc 0 t ⊆ Ico 0 b := fun _ hu => ⟨hu.1, hu.2.trans_lt ht.2⟩
-    have hh := norm_image_sub_le_of_norm_deriv_le_segment'
-      (fun u hu => (hdφ₁ u (hseg (hsub hu))).hasDerivAt.hasDerivWithinAt)
-      (fun u hu => by
-        have hu' := hsub (Ico_subset_Icc_self hu)
-        change ‖w u‖ ≤ C
-        rw [Real.norm_eq_abs, abs_of_nonneg (hw₀ u (hseg hu'))]
-        exact hbound u hu')
-      t ⟨ht.1, le_rfl⟩
-    rw [Real.norm_eq_abs, sub_zero] at hh
+    have hh := abs_sub_apply_zero_le_of_abs_deriv_le (g' := w) hC hb₁
+      (fun u hu => (hdφ₁ u (hseg hu)).hasDerivAt)
+      (fun u hu => (abs_of_nonneg (hw₀ u (hseg hu))).trans_le (hbound u hu)) ht
     calc
       |deriv φ t| = |(deriv φ t - deriv φ 0) + deriv φ 0| := by rw [sub_add_cancel]
       _ ≤ |deriv φ t - deriv φ 0| + |deriv φ 0| := abs_add_le _ _
-      _ ≤ C + |deriv φ 0| := add_le_add
-        (hh.trans (mul_le_of_le_one_right hC (ht.2.trans_le hb₁).le)) le_rfl
+      _ ≤ C + |deriv φ 0| := add_le_add hh le_rfl
   let M := C + |deriv φ 0|
   have hM : 0 ≤ M := add_nonneg hC (abs_nonneg _)
   have hφbound (t : ℝ) (ht : t ∈ Ico 0 b) : φ t ≤ φ 0 + M := by
-    have hsub : Icc 0 t ⊆ Ico 0 b := fun _ hu => ⟨hu.1, hu.2.trans_lt ht.2⟩
-    have hh := norm_image_sub_le_of_norm_deriv_le_segment'
-      (fun u hu => (hdφ u (hseg (hsub hu))).hasDerivAt.hasDerivWithinAt)
-      (fun u hu => by
-        rw [Real.norm_eq_abs]
-        exact hfirst u (hsub (Ico_subset_Icc_self hu))) t ⟨ht.1, le_rfl⟩
-    rw [Real.norm_eq_abs, sub_zero] at hh
-    exact (sub_le_iff_le_add.mp ((le_abs_self _).trans
-      (hh.trans (mul_le_of_le_one_right hM (ht.2.trans_le hb₁).le)))).trans_eq (add_comm _ _)
+    have hh := abs_sub_apply_zero_le_of_abs_deriv_le (g' := deriv φ) hM hb₁
+      (fun u hu => (hdφ u (hseg hu)).hasDerivAt) hfirst ht
+    linarith [le_abs_self (φ t - φ 0)]
   have hnear : ∀ᶠ t in 𝓝[<] b, t ∈ Ico 0 b := Ico_mem_nhdsLT hb
   have hlineNear : ∀ᶠ t in 𝓝[<] b, line t ∈ Q := hnear.mono fun t ht => hseg ht
   have hlineLim : Tendsto line (𝓝[<] b) (𝓝 (line b)) :=

@@ -20,14 +20,13 @@ Here $1$ is the identity of $V$, and $\mathfrak{gl}(V)$ is its endomorphism Lie 
 
 ## Expansion
 
+Attach the generation of the symmetric tensors in an algebra by the operators $\Delta_n(b)$ (Lemma 5.18.3(ii)).
+
 - Prove that under the canonical identification $\operatorname{End}_k(V^{\otimes n}) \cong (\operatorname{End}_k(V))^{\otimes n}$, $\operatorname{End}_A(V^{\otimes n}) = S^n(\operatorname{End}_k(V))$ (stated without proof in Etingof et al., 2024, Section 5.18, proof of Theorem 5.18.2, p. 123).
-- Prove that for a nonzero finite-dimensional vector space $U$ over a field $k$ of characteristic zero, the symmetric power $S^n U$ is an irreducible representation of $\operatorname{GL}(U)$ (not covered in Etingof et al., 2024, Section 5.18, proof of Lemma 5.18.3(i), p. 123).
-- Prove that for any nonzero finite-dimensional vector space $U$ over a field $k$ of characteristic zero, $S^n U$ is spanned by pure symmetric tensors $u^{\otimes n}$ for $u \in U$ (Etingof et al., 2024, Section 5.18, Lemma 5.18.3(i), p. 123).
-- Prove that for $U = 0$ and any $n \ge 0$, $S^n U$ is spanned by pure symmetric tensors $u^{\otimes n}$ for $u \in U$ (not covered in Etingof et al., 2024, Section 5.18, Lemma 5.18.3(i), p. 123).
-- Prove that in $\mathbb{Q}[x_1, \dots, x_n]$, $x_1 \cdots x_n = e_n(x_1, \dots, x_n) = \sum_{\lambda \vdash n} \frac{\varepsilon_\lambda}{z_\lambda} p_\lambda(x)$ ([Elementary symmetric polynomials in terms of power sums](../../../Algebra/polynomials/deep-power-sum-congruences/esymm-eq-sum-partitions.md)).
+- Prove that for a finite set $\sigma$ of variables and every $n \ge 0$, in $\mathbb{Q}[x_i : i \in \sigma]$ one has $e_n = \sum_{\lambda \vdash n} \frac{\varepsilon_\lambda}{z_\lambda} p_\lambda$, where $p_k = \sum_{i \in \sigma} x_i^k$, $p_\lambda = p_{\lambda_1} \cdots p_{\lambda_\ell}$, $\varepsilon_\lambda = (-1)^{n-\ell}$, and $z_\lambda = \prod_a a^{r_a} r_a!$ ([Elementary symmetric polynomials in terms of power sums](../../../Algebra/polynomials/deep-power-sum-congruences/esymm-eq-sum-partitions.md)).
 - Prove that for any finite-dimensional associative algebra $R$ over a field $k$ of characteristic zero and any $a \in R$, evaluating the rational polynomial $P(p_1, \dots, p_n) = \sum_{\lambda \vdash n} \frac{\varepsilon_\lambda}{z_\lambda} p_\lambda$ at $(\Delta_n(a), \Delta_n(a^2), \dots, \Delta_n(a^n))$ yields $a^{\otimes n}$ (Etingof et al., 2024, Section 5.18, proof of Lemma 5.18.3(ii), p. 123).
-- Prove that for any finite-dimensional associative algebra $R$ over a field $k$ of characteristic zero, the symmetric tensor algebra $S^n R$ is generated as an algebra by the operators $\Delta_n(a)$ for $a \in R$ (Etingof et al., 2024, Section 5.18, Lemma 5.18.3(ii), p. 123).
 
 ## Sources
 
 - P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.18, Theorem 5.18.2 and Lemma 5.18.3, pp. 123–124.
+- P. Etingof et al., *Introduction to Representation Theory*, authors' online book copy dated 3 June 2024 (PDF SHA-256 `ff004d17471bbd344f6c33e6fb9964d49affbf5f111d65167935d7087ece1443`), §5.18, proof of Theorem 5.18.2 and proof of Lemma 5.18.3(ii), p. 123.
