@@ -11,3 +11,7 @@ Convex and non-convex recovery algorithms for finite-dimensional phase retrieval
 - [Local basin convergence of Wirtinger flow for Gaussian phase retrieval](wirtinger-flow-local-basin-convergence.md)
 - [Gerchberg–Saxton alternating projections and error-reduction monotonicity](gerchberg-saxton-alternating-projections.md)
 - [Local linear convergence of alternating projections for Gaussian phase retrieval](alternating-projections-local-linear-convergence.md)
+- [Second moment of a Gaussian phase-retrieval curvature term](gaussian-phase-curvature-second-moment.md)
+- [Concentration of the Gaussian spectral initialization matrix](gaussian-spectral-matrix-concentration.md)
+- [Local smoothness from deterministic sensing bounds](wirtinger-flow-local-smoothness-bound.md)
+- [Local curvature and smoothness imply Wirtinger flow regularity](wirtinger-flow-curvature-smoothness-rc.md)
