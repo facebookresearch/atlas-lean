@@ -65,8 +65,10 @@ sources state, and where.
   oscillators*, Phys. Rev. E 60 (1999), 2086–2096 (not read; unverified).
 - R. Brette, *Dynamics of one-dimensional spiking neuron models*, J. Math. Biol. 48 (2004),
   38–56.
-- P. C. Bressloff, *Lectures in mathematical neuroscience*, IAS/Park City Mathematics Series
-  lecture notes.
+- P. C. Bressloff, *Lectures in mathematical neuroscience*, draft dated February 3, 2006, posted
+  on a University of Utah course page (Math 6780, Spring 2008) at
+  <https://www.math.utah.edu/~borisyuk/OLD_TEACHING/6780_Spring08/bressloff_lectures.pdf>;
+  section, equation and page numbers cited here are those of this draft.
 -/
 
 @[expose] public section
@@ -252,22 +254,11 @@ $\varepsilon_0 > 0$ such that for every $\varepsilon \in (0, \varepsilon_0)$:
 2. there are $c > 0$, $L > 0$ and a travelling wave of speed $c$ with $U$, $U'$, $W$ all
    $L$-periodic and $U$ not constant.
 
-Source: S. P. Hastings, On the existence of homoclinic and periodic orbits for the
-FitzHugh–Nagumo equations, Quart. J. Math. Oxford (2) 27 (1976), 123–134 (not read; unverified).
-Credited for clause 1 because Arioli and Koch, Section 1, cite it for the existence of the fast
-pulse for small $\varepsilon$; its title also names periodic orbits (clause 2). Its theorems,
-their hypotheses on $a$ and $\gamma$ and their locators were not checked.
-
-Source: G. A. Carpenter, A geometric approach to singular perturbation problems with applications
-to nerve impulse equations, J. Differential Equations 23 (1977), 335–367 (not read; unverified).
-Credited for clause 1 because Arioli and Koch, Section 1, cite it for the existence of the fast
-pulse for small $\varepsilon$; its theorems and their locators were not checked.
-
 Source: G. Arioli and H. Koch, Existence and stability of traveling pulse solutions of the
 FitzHugh–Nagumo equation, Nonlinear Anal. 113 (2015), 51–70, Section 1, Eqs. (1.1), (1.2) and
-(1.4): the equations, with the profile equations in the coordinate $x - ct$, and the statement
-that for sufficiently small $\varepsilon > 0$ the existence of the fast pulse was proved by
-perturbative methods, citing Hastings (1976) and Carpenter (1977) among others. The source does
+(1.4): the equations, with the profile equations in the coordinate $x - ct$, and the remark that
+perturbation arguments give the fast pulse when $\varepsilon > 0$ is small enough, with Hastings
+(1976) and Carpenter (1977) (not read; unverified) among the works cited for it. The source does
 not prove clauses 1 and 2, and the hypothesis $\gamma(1 - a)^2 < 4$ is part of this
 formalization. -/
 theorem_wanted carpenter_nerve_impulse_traveling_waves
@@ -291,7 +282,7 @@ $\varphi'(s) = f(\varphi(s), y)$.
 
 Source: P. Carter, Spike-adding canard explosion in a class of square-wave bursters,
 J. Nonlinear Sci. 30 (2020), 2613–2669, Section 2.1, Eq. (2.3), p. 2620: the layer problem of a
-slow–fast system with two fast variables and one slow variable, in which the slow variable is
+slow–fast system in which two variables are fast and one is slow, with the slow one held
 constant. -/
 def IsFastOrbit (f : ℝ × ℝ → ℝ → ℝ × ℝ) (y : ℝ) (φ : ℝ → ℝ × ℝ) : Prop :=
   ∀ s : ℝ, HasDerivAt φ (f (φ s) y) s
@@ -318,7 +309,8 @@ $\eta(s) \ne p$ for some $s$.
 
 Source: P. Carter, Spike-adding canard explosion in a class of square-wave bursters,
 J. Nonlinear Sci. 30 (2020), 2613–2669, Section 2.1, Hypothesis 3, p. 2621: an orbit of the
-layer problem (2.3) bi-asymptotic to the saddle equilibrium of the middle branch. -/
+layer problem (2.3) that tends, in both time directions, to the saddle equilibrium on the middle
+branch. -/
 def IsFastHomoclinic (f : ℝ × ℝ → ℝ → ℝ × ℝ) (y : ℝ) (p : ℝ × ℝ) (η : ℝ → ℝ × ℝ) : Prop :=
   IsFastOrbit f y η ∧ Tendsto η atTop (𝓝 p) ∧ Tendsto η atBot (𝓝 p) ∧ ∃ s : ℝ, η s ≠ p
 
@@ -515,7 +507,7 @@ Let $\tau > 0$ and $w > 0$. For real $I_0$, $A$, $s$ and $t$ let
 
 $$V_{I_0, A}(s, t) = \int_s^t e^{-(t - u)/\tau}\bigl(I_0 + A \sin(wu)\bigr)\, du,$$
 
-the membrane potential at time $t$ of the neuron $v' = -v/\tau + I_0 + A\sin(wt)$ after a reset
+the voltage at time $t$ of the neuron $v' = -v/\tau + I_0 + A\sin(wt)$ after a reset
 to $0$ at time $s$. Let $t_{I_0, A}(s)$ be the infimum of the set of $t > s$ with
 $V_{I_0, A}(s, t) = 1$, taken to be $0$ if the set is empty; let
 $F_{I_0, A}(\varphi) = \frac{w}{2\pi}\, t_{I_0, A}\bigl(\frac{2\pi}{w}\varphi\bigr)$ be the
@@ -545,22 +537,23 @@ Section 3.1, Proposition 5, p. 47, give clause 1; Section 2.2, Theorems 2 and 3,
 Section 3.2, p. 48, give clause 2, since $I_0 + A\sin(wt) > 1/\tau$ for all $t$ here; Section 3.2,
 items 1 and 2, p. 48, recall the facts about circle maps used in clauses 3, 4 and 6 (existence
 and independence of the rotation number, its continuity in the map, and convergence to periodic
-orbits at rational values). The source does not prove clauses 4–6 as stated for this model.
+orbits at rational values). Section 2.2, pp. 40–41, attributes the study of this spike map under
+periodic drive, and the first statement of Theorem 3 for sinusoidal input, to Keener,
+Hoppensteadt and Rinzel (1981) (not read; unverified). The source does not prove clauses 4–6 as
+stated for this model.
 
-Source: J. P. Keener, F. C. Hoppensteadt and J. Rinzel, Integrate-and-fire models of nerve
-membrane response to oscillatory input, SIAM J. Appl. Math. 41 (1981), 503–517 (not read;
-unverified). Brette (2004), Section 2.2, pp. 40–41, states that this paper studied the spike map
-of the periodically driven model and first stated Theorem 3 there for sinusoidal input.
-
-Source: P. C. Bressloff, Lectures in mathematical neuroscience, IAS/Park City Mathematics Series
-lecture notes, Lecture 1, Section 1.3, Eqs. (1.37)–(1.40): the firing-time map of this model, the
-invertibility condition $I_0 - 1/\tau > |A|$ for sinusoidal input and the rotation number, as
-results of Keener, Hoppensteadt and Rinzel (1981).
+Source: P. C. Bressloff, Lectures in mathematical neuroscience, draft dated February 3, 2006,
+posted on a University of Utah course page (Math 6780, Spring 2008) at
+<https://www.math.utah.edu/~borisyuk/OLD_TEACHING/6780_Spring08/bressloff_lectures.pdf>,
+Lecture 1, Section 1.3, Eqs. (1.37)–(1.40) and the definition of the rotation number that
+follows them, pp. 14–15: the firing-time map of this model, the condition $I_0 - 1/\tau > |A|$
+under which it is invertible for sinusoidal input, and the rotation number, as results of Keener,
+Hoppensteadt and Rinzel (1981) (not read; unverified).
 
 Source: S. Coombes and P. C. Bressloff, Mode locking and Arnold tongues in integrate-and-fire
 neural oscillators, Phys. Rev. E 60 (1999), 2086–2096 (not read; unverified). Its abstract, read
-on PubMed, describes Arnold tongues of mode-locked solutions found by a linear stability analysis
-of the firing map and checked numerically for sinusoidal forcing. No locator in it was verified
+on PubMed, says that linearizing the firing map about mode-locked solutions gives their Arnold
+tongues, with a numerical check for sinusoidal forcing. No locator in it was verified
 for the formula of clause 5, which is therefore part of this formalization. -/
 theorem_wanted coombes_bressloff_lif_mode_locking
     (τ w : ℝ) (hτ : 0 < τ) (hω : 0 < w) :
@@ -589,7 +582,7 @@ Let $\tau > 0$, $w > 0$ and real $I_0$, $A$ with
 $$\frac{1}{\tau}\Bigl(1 + \frac{|A|}{\sqrt{\tau^{-2} + w^2}}\Bigr) < I_0 < \frac{1}{\tau} + |A|.$$
 
 For real $s$ and $t$ let
-$V(s, t) = \int_s^t e^{-(t - u)/\tau}\bigl(I_0 + A\sin(wu)\bigr)\, du$, the membrane potential
+$V(s, t) = \int_s^t e^{-(t - u)/\tau}\bigl(I_0 + A\sin(wu)\bigr)\, du$, the voltage
 at time $t$ of the neuron $v' = -v/\tau + I_0 + A\sin(wt)$ after a reset to $0$ at time $s$, and
 let $t_f(s)$ be the infimum of the set of $t > s$ with $V(s, t) = 1$, taken to be $0$ if the set
 is empty. Then:
@@ -603,16 +596,17 @@ is empty. Then:
 Source: R. Brette, Dynamics of one-dimensional spiking neuron models, J. Math. Biol. 48 (2004),
 38–56, for a class of models that contains this one: Section 3.1, Proposition 5, p. 47, with the
 spike map of Section 2.2, p. 40 (clause 1); Section 3.2, p. 48 (clause 2); Section 2.2,
-Theorem 2, p. 41 (clause 3); Section 3.2, item 3, p. 49, which states that the spike map is
-discontinuous when the vector field at threshold is negative at some time, and Figure 2, p. 50,
+Theorem 2, p. 41 (clause 3); Section 3.2, item 3, p. 49, by which the spike map fails to be
+continuous when the vector field at threshold is negative at some time, and Figure 2, p. 50,
 an example with sinusoidal input (clause 4).
 
-Source: J. P. Keener, F. C. Hoppensteadt and J. Rinzel, Integrate-and-fire models of nerve
-membrane response to oscillatory input, SIAM J. Appl. Math. 41 (1981), 503–517 (not read;
-unverified). Bressloff, Lectures in mathematical neuroscience (IAS/Park City Mathematics Series
-lecture notes), Lecture 1, Section 1.3, Eqs. (1.37)–(1.40), recalls from it that when the
-invertibility condition fails the firing-time map is defined by the smallest branch of the
-inverse and is a discontinuous, piecewise monotonic circle map. -/
+Source: P. C. Bressloff, Lectures in mathematical neuroscience, draft dated February 3, 2006,
+posted on a University of Utah course page (Math 6780, Spring 2008) at
+<https://www.math.utah.edu/~borisyuk/OLD_TEACHING/6780_Spring08/bressloff_lectures.pdf>,
+Lecture 1, Section 1.3, the paragraph after Eq. (1.40), p. 15: when condition (1.40) fails, the
+next firing time is taken to be the least solution of Eq. (1.37) after the previous one, and the
+firing-time map is then a circle map with jumps that is monotone between them, as results of
+Keener, Hoppensteadt and Rinzel (1981) (not read; unverified). -/
 theorem_wanted coombes_bressloff_lif_discontinuous_firing_map
     (τ w I₀ A : ℝ) (hτ : 0 < τ) (hω : 0 < w)
     (hfire : 1 / τ * (1 + |A| / Real.sqrt ((1 / τ) ^ 2 + w ^ 2)) < I₀)
