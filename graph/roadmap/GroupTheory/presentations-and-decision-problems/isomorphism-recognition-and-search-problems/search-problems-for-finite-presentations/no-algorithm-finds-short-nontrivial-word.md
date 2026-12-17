@@ -17,11 +17,14 @@ Whether some algorithm outputs a non-trivial word of unbounded length from every
 
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [No algorithm discards a finite presentation while preserving a non-trivial group](no-algorithm-discards-a-finite-presentation.md)
+- [Free product of monoids and groups](../../../free-groups/free-products/free-product.md)
 
 ## Expansion
 
-- Prove that the [free product](../../../free-groups/free-products/free-product.md) of groups with finite presentations $P_i=\langle X_i\mid R_i\rangle$, for $0 \leq i \leq k$, has finite presentation $\langle X_0,\ldots,X_k\mid R_0,\ldots,R_k\rangle$ (used without proof in Chiodo, arXiv:1002.2786v3, §4, proof of Theorem 4.2).
-- Prove that the canonical homomorphism from the free product of any nonempty subcollection of the factors to the free product of all the factors is injective (used without proof in Chiodo, arXiv:1002.2786v3, §4, proof of Theorem 4.2).
+Lemma 4.1: for fixed $k$, no algorithm takes $k + 1$ finite presentations, at least one of a non-trivial group, and discards one so that some remaining presentation still defines a non-trivial group. It follows from Rabin-type uniform constructions of presentations $\Pi_{n,x}$ that define the trivial group exactly when $x$ lies in the $n$-th recursively enumerable set $W_n$. Given $k + 1$ such presentations, an algorithm as in the theorem applied to their free product returns a non-trivial word of length at most $k$, which misses the generators of at least one factor; discarding that factor contradicts Lemma 4.1.
+
+- Prove that the [free product](../../../free-groups/free-products/free-product.md) of groups with finite presentations $P_i=\langle X_i\mid R_i\rangle$, for $0 \leq i \leq k$, has finite presentation $\langle X_0,\ldots,X_k\mid R_0,\ldots,R_k\rangle$ (used without proof in Chiodo, 2010, arXiv:1002.2786v3, §4, proof of Theorem 4.2).
+- Prove that if every $P_j$ with $j \neq i$ presents the trivial group, then every word over $\bigcup_{j\neq i}X_j$ represents the identity in the group presented by $\langle X_0,\ldots,X_k\mid R_0,\ldots,R_k\rangle$ (used without proof in Chiodo, 2010, arXiv:1002.2786v3, §4, proof of Theorem 4.2, p. 8).
 
 ## Sources
 
