@@ -12,6 +12,7 @@ These are the methods of C. Fefferman and E. M. Stein (*Some maximal inequalitie
 - [Sobolev regularity of maximal functions](sobolev-regularity-of-maximal-functions/README.md)
 - [Fractional integration and Riesz potentials](fractional-integration-and-riesz-potentials/README.md)
 - [Level-set bounds for centered maximal averages](level-set-bounds-for-centered-maximal-averages/README.md)
+- [Pointwise recovery from the gradient](pointwise-recovery-from-the-gradient.md)
 
 ## Related topics
 
