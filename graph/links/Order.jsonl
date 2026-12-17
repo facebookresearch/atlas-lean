@@ -85,6 +85,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Order/not-yet-classified/stable-tail-extrema/tail-s-sup-and-limsup-eq-of-not-mem.md"}], "id": "af_31a7e246938f9a595cc8b2b9", "object": [{"location": {"declaration": "Filter.tail_sSup_and_limsup_eq_of_notMem"}}], "extensions": {"org.atlas-wiki": {"from": "docstring"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Order/ordered-sets/README.md"}], "id": "af_25e1b64f9568ad50c265b254"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Order/ordered-sets/is-dense-linear-order-without-endpoints.md"}], "id": "af_87f766fb2848d830dee4400c", "object": [{"location": {"declaration": "MetaMathlibExt.IsDenseLinearOrderWithoutEndpoints"}}]}
+{"subject": [{"type": "generic", "uri": "../roadmap/Order/ordered-sets/lexicographic-product-of-well-orders.md"}], "id": "af_e39d902e3d75142fc9d29adc", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Order/ordered-sets/monotone-sequences/README.md"}], "id": "af_4e663b0c2bd32bbed7558ae2", "extensions": {"org.autoform": {"navigation": "module"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Order/ordered-sets/monotone-sequences/antitone-nat-iff-succ-le.md"}], "id": "af_ffff3a573d870637e0885d8e", "object": [{"location": {"declaration": "antitone_nat_iff_succ_le"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Order/ordered-sets/monotone-sequences/monotone-nat-iff-le-succ.md"}], "id": "af_c8f0390d7fda6f1cb0fcfb9d", "object": [{"location": {"declaration": "monotone_nat_iff_le_succ"}}]}
