@@ -86,6 +86,7 @@ noncomputable instance shb_ActiveSegmentFiber_decidable
     (hs : s ∈ d.active) : DecidablePred (shb_ActiveSegmentFiber d s hs) :=
   Classical.decPred _
 
+omit [LinearOrder V] in
 lemma shb_summable_explorationFiberIndicator
     (beta : Real) (J : Sym2 V -> Real)
     (d : shb_ExplorationDomain V)
