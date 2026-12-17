@@ -17,20 +17,26 @@ Here $B$ ranges over positive integers. The denominator counts the full coeffici
 
 ## Depends on
 
+
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) gives the coefficient coordinates, here over $\mathbb Z$; [The polynomial shift is the Taylor shift](../../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift-eq-taylor.md) identifies the substitution in the Eisenstein test.
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md), for the coefficient divisibility conditions and the primes indexing the product.
 - Micheli–Schnyder, Definitions 1–4 (pp. 2–3 of the cited manuscript), specify the Eisenstein coefficients, the integer shifts, and the density taken in half-open boxes of the full lattice.
+- [Natural density in half-open lattice boxes](half-open-box-natural-density.md)
+- [Integer polynomials admitting an Eisenstein shift](integer-shifted-eisenstein-locus.md)
 
 ## Proof depends on
+
 
 - In [The ring of p-adic integers](../../../../NumberTheory/p-adic-numbers/p-adic-integers.md), the admissible shifts for one prime form one residue class modulo $p$ whenever there is a shift; Lemmas 6–7 compute the measure of the shifted locus as $(p-1)^2/p^{n+1}$.
 - Lemma 8 is the Poonen–Stoll local-to-global principle used by Micheli–Schnyder: the product of the complementary local measures gives the density of satisfying none of the local conditions once their large-prime tail has upper density tending to zero.
 - The discriminant is unchanged by translation and is nonzero and divisible by $p^{n-1}$ for a polynomial admitting a $p$-Eisenstein shift; the proof of Theorem 9 uses this to bound the primes appearing in a coefficient box.
 - Counting reductions of the form $c(X-j)^n$ over the field with $p$ elements, together with the [Prime number theorem](../../../../NumberTheory/distribution-of-primes/prime-number-theorem/prime-number-theorem/prime-number-theorem.md), yields the required tail estimate for $n\ge3$ (pp. 5–6).
+- [Admissible Eisenstein shifts form one residue class](eisenstein-shift-residue-class.md)
+- [Local measure of the shifted Eisenstein locus](shifted-eisenstein-local-measure.md)
 
 ## Expansion
 
-Formalize the density in Theorem 9, using the shift convention of Definition 4 and the coefficient boxes of Definition 2.
+Complete the proof of Theorem 9 for the integer shifts of Definition 4 in the half-open coefficient boxes of Definition 2. Identify the integer points of each local locus with the degree-$n$ polynomials admitting an integer Eisenstein shift at that prime, and verify that each local locus is open and closed. Obtain the cutoff $p\le C_n B^2$ for polynomials in the box of parameter $B$, using the nonzero, translation-invariant discriminant and its divisibility by $p^{n-1}$. Count the reductions of the form $c(X-j)^n$ with $c\ne0$ over the field of $p$ elements in the two ranges $p>2B$ and $p\le 2B$. Combine these bounds with the prime number theorem to show that the upper box density of polynomials admitting a shift at some prime $p>M$ tends to zero as $M\to\infty$. Apply the Poonen–Stoll principle in Lemma 8 with the empty real locus to obtain the density of polynomials for which no prime works, then take the complement.
 
 ## Sources
 
