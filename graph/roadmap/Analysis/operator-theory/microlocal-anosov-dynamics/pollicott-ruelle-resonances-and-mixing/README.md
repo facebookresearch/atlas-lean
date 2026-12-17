@@ -9,3 +9,6 @@ Meromorphic continuation of the forward resolvent $(-i\mathcal{L}_X - \lambda)^{
 - [Dolgopyat high-frequency resolvent bound for contact Anosov flows](dolgopyat-high-frequency-resolvent-bound.md)
 - [Exponential decay of correlations for contact Anosov flows](exponential-decay-of-correlations-contact-anosov.md)
 - [Asymptotic resonance expansion of correlations](resonance-expansion-of-correlations.md)
+- [Local hyperbolic contact diffeomorphisms](local-hyperbolic-contact-map.md)
+- [Off-diagonal decay of the local FBI transfer kernel](local-fbi-kernel-decay.md)
+- [Resolvent bounds from contracting logarithmic powers](resolvent-logarithmic-block-summation.md)
