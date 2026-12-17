@@ -22,13 +22,18 @@ public import Mathlib.Data.Set.Card
 
 namespace Polynomial
 
-/-- **Polynomial value sets under the Chinese remainder theorem.** For an integer polynomial
-$f$, the number of distinct values it takes modulo a product of coprime positive moduli is the
-product of the two value-set sizes. This counts each image point once, not each root.
+/-- **Polynomial value counts for coprime natural moduli.**
+Let $f \in \mathbb{Z}[X]$ and let $m,n \in \mathbb{N}$ be coprime. For $d \in \mathbb{N}$, let
+$V_f(d)$ be the natural cardinality of the image of $f$ in $\mathbb{Z}/d\mathbb{Z}$. Here
+$\mathbb{Z}/0\mathbb{Z}$ means $\mathbb{Z}$, and the natural cardinality of an infinite set is $0$.
+Then $V_f(mn) = V_f(m)V_f(n)$.
 
-Source: K. Conrad, [*The Chinese remainder theorem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/crt.pdf), §4, Theorem 4.12, p. 7, with the two-modulus proof illustrated in Theorem 4.5, p. 6. -/
-public theorem ncard_values_crt (f : ℤ[X]) {m n : ℕ} (_hm : m ≠ 0) (_hn : n ≠ 0)
-    (h : m.Coprime n) :
+Source: [K. Conrad, *The Chinese remainder theorem*
+(§4, Theorems 4.5 and 4.12, pp. 6–7)][conradchineseremainder].
+Theorem 4.5 treats squares at positive moduli, and Theorem 4.12 gives prime-power multiplicativity
+for polynomial value counts at moduli at least $2$. The two-factor formula for arbitrary $f$,
+including modulus zero, is derived here from the ring Chinese remainder theorem. -/
+public theorem ncard_values_crt_of_coprime (f : ℤ[X]) {m n : ℕ} (h : m.Coprime n) :
     (Set.range (fun x : ZMod (m*n) => f.aeval x)).ncard =
       (Set.range (fun x : ZMod m => f.aeval x)).ncard *
         (Set.range (fun x : ZMod n => f.aeval x)).ncard := by
@@ -48,6 +53,18 @@ public theorem ncard_values_crt (f : ℤ[X]) {m n : ℕ} (_hm : m ≠ 0) (_hn : 
   · rintro ⟨⟨b, hb⟩, ⟨c, hc⟩⟩
     refine ⟨e.symm (b,c), e.injective ?_⟩
     rw [← aeval_algHom_apply, e.apply_symm_apply, aeval_prod_apply]; exact Prod.ext hb hc
+
+/-- **Polynomial value sets under the Chinese remainder theorem.** For an integer polynomial
+$f$, the number of distinct values it takes modulo a product of coprime positive moduli is the
+product of the two value-set sizes. This counts each image point once, not each root.
+
+Source: K. Conrad, [*The Chinese remainder theorem*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/crt.pdf), §4, Theorem 4.12, p. 7, with the two-modulus proof illustrated in Theorem 4.5, p. 6. -/
+public theorem ncard_values_crt (f : ℤ[X]) {m n : ℕ} (_hm : m ≠ 0) (_hn : n ≠ 0)
+    (h : m.Coprime n) :
+    (Set.range (fun x : ZMod (m*n) => f.aeval x)).ncard =
+      (Set.range (fun x : ZMod m => f.aeval x)).ncard *
+        (Set.range (fun x : ZMod n => f.aeval x)).ncard :=
+  ncard_values_crt_of_coprime f h
 
 /-- **Prime-power factorization of a polynomial value count.** For $m>0$, the number of
 distinct values of $f\in\mathbb Z[X]$ on residues modulo $m$ is the product of its image sizes
