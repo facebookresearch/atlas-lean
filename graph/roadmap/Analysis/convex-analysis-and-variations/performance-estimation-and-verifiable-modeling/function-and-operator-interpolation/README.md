@@ -20,3 +20,7 @@ Exact necessary and sufficient finite-point interpolation conditions for smooth,
 - [Exact interpolation conditions for cocoercive and strongly monotone operators](cocoercive-and-strongly-monotone-operator-interpolation.md)
 - [Exact interpolation conditions for firmly nonexpansive and averaged operators](firmly-nonexpansive-and-averaged-operator-interpolation.md)
 - [Cyclic monotonicity and frontier interpolation classes](cyclically-monotone-and-nonsmooth-convex-interpolation-frontier.md)
+- [Strongly convex interpolation on a radius-bounded domain](convex-interpolation-bounded-radius.md)
+- [Strongly convex interpolation on a diameter-bounded domain](convex-interpolation-bounded-diameter.md)
+- [Nonsmooth Lipschitz convex interpolation](lipschitz-convex-interpolation.md)
+- [Interpolation by a closed convex set indicator](convex-indicator-interpolation.md)
