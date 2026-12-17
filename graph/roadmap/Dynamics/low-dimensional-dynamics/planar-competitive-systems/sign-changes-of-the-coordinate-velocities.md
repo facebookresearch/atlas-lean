@@ -11,14 +11,15 @@ For a $C^1$ autonomous system on an open subset of the plane, suppose that it is
 
 ## Proof depends on
 
+
 - [Positive velocities persist in a strictly cooperative planar system](positive-velocity-quadrant-for-a-cooperative-system.md)
 - [Time reversal interchanges strict cooperation and strict competition](time-reversal-interchanges-the-strict-sign-conditions.md)
 - [Chain rule for Jacobian matrices](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
-
-## Expansion
-
-Attach the remaining velocity-quadrant crossing cases in the proof of Theorem 7.4, pp. 213–214.
+- [Cooperative velocity-axis crossings lead to matching signs](cooperative-velocity-axis-crossing.md)
+- [A planar solution through an equilibrium is constant](planar-equilibrium-solution-uniqueness.md)
+- [Negative velocities persist in a strictly cooperative planar system](negative-cooperative-velocities-persist.md)
+- [Cooperative trajectories cannot return to opposite velocity signs after leaving them](cooperative-mixed-velocity-exit.md)
 
 ## Sources
 
