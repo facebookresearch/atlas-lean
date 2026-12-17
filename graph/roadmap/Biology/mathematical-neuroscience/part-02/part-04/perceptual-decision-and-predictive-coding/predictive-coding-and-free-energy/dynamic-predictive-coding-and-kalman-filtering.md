@@ -8,13 +8,13 @@ $$
 x_{t+1} = A x_t + w_t, \quad w_t \sim \mathcal{N}(0, Q), \qquad y_t = C x_t + v_t, \quad v_t \sim \mathcal{N}(0, R),
 $$
 
-with $Q \succ 0$, $R \succ 0$, Gaussian initial prior $x_0 \sim \mathcal{N}(\hat{x}_{0|-1}, P_{0|-1})$ ($P_{0|-1} \succ 0$), and independent process and observation noises. At each step $t \ge 0$, minimizing the conditional variational free energy over Gaussian filtering beliefs $q_t(x_t) = \mathcal{N}(\mu_t, P_t)$ given the predicted prior $\mathcal{N}(\hat{x}_{t|t-1}, P_{t|t-1})$ yields the exact Kalman update
+with $Q \succ 0$, $R \succ 0$, Gaussian initial prior $x_0 \sim \mathcal{N}(\hat{x}_{0|-1}, P_{0|-1})$ ($P_{0|-1} \succ 0$), where $x_0$ and all the process and observation noises are mutually independent, across all times and across both families of noises. At each step $t \ge 0$, minimizing the conditional variational free energy over Gaussian filtering beliefs $q_t(x_t) = \mathcal{N}(\mu_t, P_t)$ given the predicted prior $\mathcal{N}(\hat{x}_{t|t-1}, P_{t|t-1})$ yields the exact Kalman update
 
 $$
 \hat{x}_{t|t} = \hat{x}_{t|t-1} + K_t\bigl(y_t - C\hat{x}_{t|t-1}\bigr), \qquad K_t = P_{t|t-1} C^\top\bigl(C P_{t|t-1} C^\top + R\bigr)^{-1},
 $$
 
-with updated posterior precision $P_{t|t}^{-1} = P_{t|t-1}^{-1} + C^\top R^{-1} C$, and the continuous-time scaling limit recovers the Kalman–Bucy differential filter driven by precision-weighted sensory prediction errors.
+with updated posterior precision $P_{t|t}^{-1} = P_{t|t-1}^{-1} + C^\top R^{-1} C$, and, under an appropriate time-step scaling of the transition and of the noise covariances, still to be specified (item 3 of the expansion), the continuous-time limit recovers the Kalman–Bucy differential filter driven by precision-weighted sensory prediction errors.
 
 ## Depends on
 
@@ -23,14 +23,16 @@ with updated posterior precision $P_{t|t}^{-1} = P_{t|t-1}^{-1} + C^\top R^{-1} 
 
 ## Proof depends on
 
+
 - [Exactness of Gaussian variational free-energy minimization in linear-Gaussian models](linear-gaussian-exact-variational-posterior.md)
 - [Precision-weighted prediction-error message passing as free-energy gradient flow](precision-weighted-prediction-error-dynamics.md)
+- [One-step conditional mean and covariance under linear dynamics](linear-kalman-prediction-step.md)
 
 ## Expansion
 
-1. Formulate the recursive filtering joint density as the product of likelihood $\mathcal{N}(y_t; C x_t, R)$ and predicted prior $\mathcal{N}(x_t; \hat{x}_{t|t-1}, P_{t|t-1})$, then apply exact linear-Gaussian free-energy minimization.
-2. Verify via the Woodbury identity that $K_t = P_{t|t} C^\top R^{-1}$ and propagate the linear-Gaussian prediction step $\hat{x}_{t+1|t} = A\hat{x}_{t|t}$ and $P_{t+1|t} = A P_{t|t} A^\top + Q$.
-3. Take the $\Delta t \to 0^+$ limit to obtain the continuous-time Kalman–Bucy filtering SDE and matrix Riccati covariance ODE, and connect to Friston's generalized-coordinates predictive coding.
+1. Given the observations before time $t$, factor the joint density of the current state and observation as $\mathcal N(y_t;Cx_t,R)\,\mathcal N(x_t;\hat{x}_{t|t-1},P_{t|t-1})$. Apply the linked exact linear-Gaussian variational minimization result to identify the minimizing filtering belief.
+2. Verify by the Woodbury identity that $K_t=P_{t|t}C^\top R^{-1}$. Use the linked linear prediction result to propagate the posterior mean and covariance as $\hat{x}_{t+1|t}=A\hat{x}_{t|t}$ and $P_{t+1|t}=AP_{t|t}A^\top+Q$.
+3. Specify the time-step scaling of the transition and of the process and observation noises. Justify the $\Delta t\to0^+$ limit that gives the Kalman–Bucy filtering SDE and matrix Riccati covariance ODE. Relate the resulting precision-weighted observation innovation to Friston’s generalized-coordinate prediction errors, specifying the assumptions under which the comparison is valid.
 
 ## Sources
 
