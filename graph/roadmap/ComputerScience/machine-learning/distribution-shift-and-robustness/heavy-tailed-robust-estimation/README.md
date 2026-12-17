@@ -24,3 +24,7 @@ Sub-Gaussian mean and covariance estimation under minimal moment assumptions: fa
 - [SDP distance estimation away from the mean](sdp-distance-away-from-mean.md)
 - [Alignment of the signed spectral SDP direction](sdp-spectral-direction-alignment.md)
 - [One-step contraction at step size 1/20](sdp-descent-one-step-contraction.md)
+- [Factor-two covariance trace estimation by median of means](covariance-trace-median-of-means.md)
+- [Operator-norm bias of radially truncated outer products](covariance-truncation-operator-bias.md)
+- [Trace loss from radial truncation](covariance-truncation-trace-loss.md)
+- [Weak variance bound for truncated outer products](truncated-outer-product-weak-variance.md)
