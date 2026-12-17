@@ -17,7 +17,9 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Order.CompletePartialOrder
-public import WantedExt.Dynamics.RepellingPeriodicPointsProjectiveSpaceAMR119Problem0065Wanted
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Real.Sqrt
+public import MathlibExt.Dynamics.ProjectiveSpaceSelfMapLift
 
 @[expose] public section
 

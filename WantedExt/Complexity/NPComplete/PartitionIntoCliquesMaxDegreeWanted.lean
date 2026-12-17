@@ -27,10 +27,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesMaxDegreeDefs
 
 @[expose] public section
 
@@ -68,23 +65,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open Classical in
-/-- Well-formedness of an instance for the fixed degree bound `k`: well formed for PARTITION
-INTO CLIQUES (a simple graph on `Fin n` and `0 < K ≤ n`), and no vertex has degree exceeding
-`k`. -/
-def WellFormed (k : ℕ) (i : PartitionIntoCliquesInstance) : Prop :=
-  PartitionIntoCliques.WellFormed i ∧ ∀ v, (Graph i).degree v ≤ k
-
-open Classical in
-/-- PARTITION INTO CLIQUES on graphs of maximum degree at most `k`, for the fixed `k`, as a
-decision problem over bitstrings. -/
-noncomputable def partitionIntoCliquesMaxDegreeDec (k : ℕ) :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PartitionIntoCliquesInstance) x with
-  | some i => decide (WellFormed k i ∧ PartitionIntoCliquesFeasible i)
-  | none => false
 
 /-- **PARTITION INTO CLIQUES on graphs of maximum degree at most `k` belongs to NP for every fixed
 `k ≥ 3`.** A yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

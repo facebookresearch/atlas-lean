@@ -86,7 +86,7 @@ against the null scores `T (g b • ω)`.
 Source: B. Phipson and G. K. Smyth, *Permutation p-values should never be zero: calculating exact
 p-values when permutations are randomly drawn*, Stat. Appl. Genet. Mol. Biol. 9 (2010), Article
 39; arXiv:1603.05766, Section 4. -/
-theorem monteCarloPermutationPValue_eq_empiricalPValue {Ω G : Type*} [MeasurableSpace Ω]
+theorem monteCarloPermutationPValue_eq_empiricalPValue {Ω G : Type*}
     [Group G] [MulAction G Ω] {B : ℕ} (T : Ω → ℝ) (ω : Ω) (g : Fin B → G) :
     MathlibExt.Probability.Statistics.MultipleTesting.monteCarloPermutationPValue T ω g =
       empiricalPValue (T ω) fun b => T (g b • ω) := by

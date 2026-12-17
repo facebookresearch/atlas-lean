@@ -8,7 +8,7 @@ Start with the stationary probability row vector $\pi_0$ of $P_0=P$ and its fund
 
 ## Remarks
 
-The source's claims beyond the statement above. Of its MFPT, BOA and SSD control policies, the source says that "there is no theoretical guarantee that applying these control policies will lead to the reduction of the stationary mass for undesirable states" (Qian, Ivanov, Ghaffari and Dougherty 2009, Methods, "Conservative steady-state distribution (CSSD) control policy").
+The source's claims beyond the statement above. Of its MFPT, BOA and SSD control policies, the source says that nothing in theory guarantees that applying them reduces the stationary mass of undesirable states (Qian, Ivanov, Ghaffari and Dougherty 2009, Methods, "Conservative steady-state distribution (CSSD) control policy").
 
 ## Sources
 

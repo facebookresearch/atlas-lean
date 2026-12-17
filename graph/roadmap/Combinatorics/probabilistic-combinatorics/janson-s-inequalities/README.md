@@ -19,3 +19,9 @@ A random subset $R$ of a finite ground set contains each element independently; 
 - [Symmetric Lovász Local Lemma](../lovasz-local-lemma-symmetric-finite.md): another bound on the probability that none of a family of mostly independent bad events occurs, positive rather than small.
 
 - [Probability that a random subset equals a given subset](random-subset-law-real-singleton.md)
+
+- [First element of a subset of `Fin n`](first-elem.md)
+
+- [Expectation of a function of the least element of a random subset](integral-comp-first-elem.md)
+
+- [Law of the least element of a random subset](random-subset-law-real-first-elem.md)
