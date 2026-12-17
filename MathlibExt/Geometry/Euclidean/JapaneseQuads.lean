@@ -75,39 +75,6 @@ private lemma exists_unit_perp (d : EuclideanSpace ℝ (Fin 2)) (hd : d ≠ 0) :
     exact inv_mul_cancel₀ (ne_of_gt hnorm)
   · rw [inner_smul_right, inner_perp2_self, mul_zero]
 
-private theorem japaneseQuads_orth_eq_aux
-    {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [Fact (Module.finrank ℝ V = 2)]
-    (u n : V) (hu : u ≠ 0) (hn : ‖n‖ = 1) (hun : inner (𝕜 := ℝ) u n = 0)
-    (w : V) (hw : inner (𝕜 := ℝ) u w = 0) :
-    w = (inner (𝕜 := ℝ) w n) • n := by
-  have h2 : Module.finrank ℝ V = 1 + 1 := by have h : Module.finrank ℝ V = 2 := Fact.out; omega
-  have : Fact (Module.finrank ℝ V = 1 + 1) := Fact.mk h2
-  have hfr := Submodule.finrank_orthogonal_span_singleton (𝕜 := ℝ) (E := V) (n := 1) (v := u) hu
-  have hfin : Module.finrank ℝ ((ℝ ∙ u)ᗮ) = 1 := hfr
-  rw [finrank_eq_one_iff'] at hfin
-  obtain ⟨g, hg0, hg⟩ := hfin
-  have hnmem : n ∈ (ℝ ∙ u)ᗮ := by
-    rw [Submodule.mem_orthogonal_singleton_iff_inner_right]; exact hun
-  have hwmem : w ∈ (ℝ ∙ u)ᗮ := by
-    rw [Submodule.mem_orthogonal_singleton_iff_inner_right]; exact hw
-  have hn0 : n ≠ 0 := by intro h0; rw [h0, norm_zero] at hn; norm_num at hn
-  obtain ⟨c, hc⟩ := hg ⟨n, hnmem⟩
-  obtain ⟨d, hd⟩ := hg ⟨w, hwmem⟩
-  have hnc : c • (g : V) = n := by have := congrArg Subtype.val hc; simpa using this
-  have hwd : d • (g : V) = w := by have := congrArg Subtype.val hd; simpa using this
-  have hc0 : c ≠ 0 := by intro h0; rw [h0, zero_smul] at hnc; exact hn0 hnc.symm
-  have hnn : inner (𝕜 := ℝ) n n = 1 := by rw [real_inner_self_eq_norm_sq, hn, one_pow]
-  have hgw : (g : V) = c⁻¹ • n := by
-    have h1 : (c⁻¹ * c) • (g : V) = (g : V) := by rw [inv_mul_cancel₀ hc0, one_smul]
-    rw [mul_smul, hnc] at h1; exact h1.symm
-  have hw2 : w = (d * c⁻¹) • n := by
-    have h1 : (d * c⁻¹) • n = d • (c⁻¹ • n) := by rw [mul_smul]
-    rw [h1, ← hgw, ← hwd]
-  have hcoeff : d * c⁻¹ = inner (𝕜 := ℝ) w n := by
-    rw [hw2, inner_smul_left, hnn]; simp
-  rw [← hcoeff]; exact hw2
-
 /-- Off-line point has nonzero signed distance to the line. -/
 private lemma inner_ne_zero_of_not_collinear
     (P Q R : EuclideanSpace ℝ (Fin 2))
@@ -135,7 +102,7 @@ private lemma inner_ne_zero_of_not_collinear
     rw [hn'def, inner_smul_right, real_inner_comm _ n, hperp, mul_zero]
   have hnv : inner (𝕜 := ℝ) n (P -ᵥ Q) = 0 := by
     rw [real_inner_comm]; exact h0
-  have hdep := japaneseQuads_orth_eq_aux n n' hn0 hn'_unit hnn' (P -ᵥ Q) hnv
+  have hdep := eq_inner_smul_of_inner_eq_zero n n' hn0 hn'_unit hnn' (P -ᵥ Q) hnv
   obtain ⟨r, hr⟩ : ∃ r : ℝ, r • (R -ᵥ Q) = P -ᵥ Q := by
     refine ⟨inner (𝕜 := ℝ) (P -ᵥ Q) n' * ‖R -ᵥ Q‖⁻¹, ?_⟩
     conv_rhs => rw [hdep, hn'def]
