@@ -20,12 +20,10 @@ with four arbitrary real constants $a_1,b_1,a_2,b_2$.
 
 ## Proof depends on
 
+
 - [Free modes of two carts with one wall spring](free-modes-of-two-carts-with-one-wall-spring.md): the two free angular frequencies are $1$ and $2$.
 - [Nonresonant cosine response of a second-order system](nonresonant-cosine-response.md): at frequency $3$ the shifted matrix gives the particular displacement.
-
-## Expansion
-
-Attach the superposition step that adds one particular motion to all unforced motions in Lebl, §3.6.3, p. 159 and Example 3.6.3, p. 160.
+- [Superposition with a fixed solution under harmonic forcing](superposition-for-harmonic-forcing.md)
 
 ## Sources
 
