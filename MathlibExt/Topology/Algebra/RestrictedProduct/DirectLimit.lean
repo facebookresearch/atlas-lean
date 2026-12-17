@@ -275,6 +275,20 @@ representative returns the representative itself. -/
 theorem fromDirectLimit_toDirectLimit (x : Πʳ i, [X i, U i]) :
     fromDirectLimit X U (toDirectLimit X U x) = x := rfl
 
+/-- **The forward map computed in any piece containing the element.** Let $(X_i)_{i \in \iota}$ be
+topological spaces with subsets $U_i \subseteq X_i$. If $z$ lies in the restricted product
+$\prod'_i (X_i, U_i)$ and $T \subseteq \iota$ is a finite set with $z_i \in U_i$ for all
+$i \notin T$, then the forward map sends $z$ to the class of $z$, viewed in the piece $X_T$, in
+the direct limit $\varinjlim_S X_S$ of the pieces. -/
+private theorem toDirectLimit_eq_of {T : Finset ι} (z : Πʳ i, [X i, U i])
+    (hz : (z : (i : ι) → X i) ∈ XS X U T) :
+    toDirectLimit X U z =
+      TopologicalSpace.DirectLimit.of (fun S : Finset ι => ↥(XS X U S))
+        (transitionMaps X U) (continuous_transitionMaps X U) T ⟨(z : (i : ι) → X i), hz⟩ := by
+  unfold toDirectLimit
+  exact (TopologicalSpace.DirectLimit.of_comp (fun S : Finset ι => ↥(XS X U S))
+    (transitionMaps X U) (continuous_transitionMaps X U) (supportFinset_le X U hz) _).symm
+
 /-- **The forward map undoes the backward map.** Let $(X_i)_{i \in \iota}$ be topological spaces
 with subsets $U_i \subseteq X_i$, let $P$ be their restricted product (the tuples with
 $x_i \in U_i$ for all but finitely many $i$), and let $L$ be the direct limit, over finite sets
@@ -292,11 +306,7 @@ theorem toDirectLimit_fromDirectLimit (q : DirectLimitXS X U) :
   have key : fromDirectLimit X U (TopologicalSpace.DirectLimit.of _ _ _ S x) =
       ⟨x.val, XS_mem_restricted X U x.prop⟩ := rfl
   rw [key]
-  unfold toDirectLimit
-  have h_le : supportFinset X U ⟨x.val, XS_mem_restricted X U x.prop⟩ ≤ S :=
-    supportFinset_le X U x.prop
-  exact (TopologicalSpace.DirectLimit.of_comp (fun S : Finset ι => ↥(XS X U S))
-    (transitionMaps X U) (continuous_transitionMaps X U) h_le _).symm
+  exact toDirectLimit_eq_of X U _ x.prop
 
 /-- **Chunk map of a piece.** Let $(X_i)_{i \in \iota}$ be topological spaces with subsets
 $U_i \subseteq X_i$, let $S \subseteq \iota$ be finite, and let $X_S$ be the set of tuples
@@ -359,24 +369,12 @@ theorem continuous_toDirectLimit : Continuous (toDirectLimit X U) := by
     rw [← Filter.mem_cofinite]
     exact hS (Filter.mem_principal.mpr (Set.Subset.refl S))
   set T : Finset ι := hSc_fin.toFinset with hT_def
-  have key : ∀ y : Πʳ i, [X i, U i]_[Filter.principal S],
-      toDirectLimit X U (RestrictedProduct.inclusion X U hS y) =
-        TopologicalSpace.DirectLimit.of (fun S : Finset ι => ↥(XS X U S))
-          (transitionMaps X U) (continuous_transitionMaps X U) T
-          ⟨(RestrictedProduct.inclusion X U hS y : (i : ι) → X i),
-           inclusion_mem_XS_of_principal X U hS y⟩ := by
-    intro y
-    unfold toDirectLimit
-    have h_le : supportFinset X U (RestrictedProduct.inclusion X U hS y) ≤ T :=
-      supportFinset_le X U (inclusion_mem_XS_of_principal X U hS y)
-    exact (TopologicalSpace.DirectLimit.of_comp (fun S : Finset ι => ↥(XS X U S))
-      (transitionMaps X U) (continuous_transitionMaps X U) h_le _).symm
   have heq : toDirectLimit X U ∘ RestrictedProduct.inclusion X U hS =
       (fun y => TopologicalSpace.DirectLimit.of (fun S : Finset ι => ↥(XS X U S))
         (transitionMaps X U) (continuous_transitionMaps X U) T
         ⟨(RestrictedProduct.inclusion X U hS y : (i : ι) → X i),
          inclusion_mem_XS_of_principal X U hS y⟩) := by
-    ext y; exact key y
+    ext y; exact toDirectLimit_eq_of X U _ (inclusion_mem_XS_of_principal X U hS y)
   rw [heq]
   apply (TopologicalSpace.DirectLimit.of_continuous _ _ _ T).comp
   apply continuous_induced_rng.mpr

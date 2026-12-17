@@ -921,13 +921,10 @@ private def primePowerRatio (p k : ℕ) : ℚ := (p : ℚ) ^ k / ((p : ℚ) ^ k 
 private theorem ratio_eq_prod {n : ℕ} (hn : n ≠ 0) :
     abundancySup n / abundancyIndex n =
       ∏ p ∈ n.primeFactors, primePowerRatio p (n.factorization p + 1) := by
-  have hprod : (n : ℚ) = ∏ p ∈ n.primeFactors, (p : ℚ) ^ n.factorization p := by
-    exact_mod_cast Nat.prod_primeFactors_pow_factorization hn
-  rw [abundancyIndex, abundancySup, ← ArithmeticFunction.sigma_one_apply,
-    ArithmeticFunction.sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul hn, hprod]
-  simp only [mul_one, Nat.cast_prod, Nat.cast_sum, Nat.cast_pow, ← Finset.prod_div_distrib]
+  rw [abund_eq_prod n hn, abundancySup, ← Finset.prod_div_distrib]
   apply Finset.prod_congr rfl
   intro p _
+  push_cast
   rw [div_div_div_eq, mul_geom_sum, ← pow_succ', primePowerRatio]
 
 -- p^(a+1) ≥ 4 for prime p and a ≥ 1
@@ -1064,31 +1061,11 @@ private theorem sum_y_lt (n : ℕ) (hn : IsPrimitiveNondeficient n) :
 private theorem prod_le_one_add_two_mul (s : Finset ℕ) (f : ℕ → ℚ)
     (hf : ∀ p ∈ s, 0 ≤ f p) (hsum : ∑ p ∈ s, f p ≤ 1 / 2) :
     ∏ p ∈ s, (1 + f p) ≤ 1 + 2 * ∑ p ∈ s, f p := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a t hat IH =>
-    have hf_a : 0 ≤ f a := hf a (Finset.mem_insert_self a t)
-    have hf_t : ∀ p ∈ t, 0 ≤ f p := fun p hp => hf p (Finset.mem_insert_of_mem hp)
-    rw [Finset.sum_insert hat] at hsum
-    have hsum_t : ∑ p ∈ t, f p ≤ 1 / 2 := by linarith [hf_a]
-    have hIH := IH hf_t hsum_t
-    have h_nonneg : (0 : ℚ) ≤ 1 + f a := by linarith
-    have h_mul_le : (1 + f a) * ∏ p ∈ t, (1 + f p) ≤
-        (1 + f a) * (1 + 2 * ∑ p ∈ t, f p) :=
-      mul_le_mul_of_nonneg_left hIH h_nonneg
-    rw [Finset.prod_insert hat]
-    -- (1+f a)*(1+2∑_t) = 1 + 2∑_t + f a + 2 f a ∑_t ≤ 1 + 2(∑_t + f a)
-    have h_key : (1 + f a) * (1 + 2 * ∑ p ∈ t, f p) ≤
-        1 + 2 * (f a + ∑ p ∈ t, f p) := by
-      have h2sum : 2 * ∑ p ∈ t, f p ≤ 1 := by linarith
-      have hfa_mul : f a * (2 * ∑ p ∈ t, f p) ≤ f a * 1 :=
-        mul_le_mul_of_nonneg_left h2sum hf_a
-      nlinarith [hfa_mul, hf_a]
-    have h_eq : (1 : ℚ) + 2 * (f a + ∑ p ∈ t, f p) = 1 + 2 * ∑ p ∈ insert a t, f p := by
-      rw [Finset.sum_insert hat]
-    rw [h_eq] at h_key
-    exact h_mul_le.trans h_key
+  have hS0 : 0 ≤ ∑ p ∈ s, f p := Finset.sum_nonneg hf
+  refine (prod_one_add_le s f hf (by linarith)).trans ?_
+  -- 1/(1-S) ≤ 1 + 2S since (1 + 2S)(1 - S) = 1 + S(1 - 2S) ≥ 1
+  rw [div_le_iff₀ (by linarith : (0 : ℚ) < 1 - ∑ p ∈ s, f p)]
+  nlinarith [mul_nonneg hS0 (by linarith : (0 : ℚ) ≤ 1 - 2 * ∑ p ∈ s, f p)]
 
 -- H/h = prod (1 + y)
 private theorem ratio_eq_prod_one_add (n : ℕ) (hn0 : n ≠ 0) :

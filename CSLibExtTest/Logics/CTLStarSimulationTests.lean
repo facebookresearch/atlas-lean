@@ -199,7 +199,7 @@ example : chain.IsSimulation loop rel ∧ ¬chain.IsBisimulation loop rel ∧
 
 -- Clients use each arm of the compound theorem, with a formula containing `E` in the first.
 example : StateSat chain p nestedUntil false ↔ StateSat split q nestedUntil none :=
-  (stateSat_bisimulation_and_actlStar_simulation serial_chain serial_split same_atoms
+  (stateSat_bisimulation_and_actlStar_simulation same_atoms
     (show rel false none from rfl)).1 bis nestedUntil
 
 example : StateSat chain p initialRelease false := by
@@ -214,7 +214,7 @@ example : StateSat chain p initialRelease false := by
     cases k with
     | zero => exact Or.inl hzero
     | succ k => exact Or.inr ⟨0, Nat.zero_lt_succ k, hzero⟩
-  exact (stateSat_bisimulation_and_actlStar_simulation serial_chain serial_loop same_atoms
+  exact (stateSat_bisimulation_and_actlStar_simulation same_atoms
     (show rel false none from rfl)).2 sim initialRelease
     (.forall (.release (.state (.notAtom ())) (.state (.notAtom ())))) hsat
 
@@ -223,7 +223,7 @@ private theorem not_bisimilar_chain_loop :
     ¬ ∃ R : Bool → Option Bool → Prop, R false none ∧
       (∀ s t, R s t → ∀ a, p s a ↔ q t a) ∧ chain.IsBisimulation loop R := by
   rintro ⟨R, hR, hlabels, hbis⟩
-  have hiff := (stateSat_bisimulation_and_actlStar_simulation serial_chain serial_loop
+  have hiff := (stateSat_bisimulation_and_actlStar_simulation
     hlabels hR).1 hbis releaseFormula
   exact release_loop_false (hiff.mp release_chain)
 

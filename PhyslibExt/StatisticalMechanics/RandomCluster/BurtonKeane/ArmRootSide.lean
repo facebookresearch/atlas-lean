@@ -192,11 +192,9 @@ lemma bc41_rootSideComparableArm_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n
   bc41_rootSideComparableArm_of_rootWardAvoidingWalk ω n rank par
     (bc41_rootWardAvoidingWalk_of_noTrif ω n rank par hno)
 
-set_option linter.unusedVariables false in
 lemma bc41_rootWardAvoidingWalk_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ y₀ : Site d} (rank : Site d → ℕ ×ₗ ℕ)
-    (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀)
-    (hx0y0 : x₀ ≠ y₀) :
+    (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀) :
     bc41_RootWardAvoidingWalk ω n rank (fun _ => x₀) := by
   intro x hxbox htri y hybox htriy hxy hconn hlt hxpar hadj
   simp only at hxpar hadj
@@ -210,11 +208,10 @@ lemma bc41_rootWardAvoidingWalk_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n
 
 lemma bc41_rootSideComparableArm_of_twoTrif (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ y₀ : Site d} (rank : Site d → ℕ ×ₗ ℕ)
-    (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀)
-    (hx0y0 : x₀ ≠ y₀) :
+    (htwo : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = y₀) :
     bc41_RootSideComparableArm ω n rank (fun _ => x₀) :=
   bc41_rootSideComparableArm_of_rootWardAvoidingWalk ω n rank (fun _ => x₀)
-    (bc41_rootWardAvoidingWalk_of_twoTrif ω n rank htwo hx0y0)
+    (bc41_rootWardAvoidingWalk_of_twoTrif ω n rank htwo)
 
 lemma bc41_cutGeometryFixed'_downArm_guard_vacuous (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (hgeo : bc40_ArmCutGeometryFixed' ω n)

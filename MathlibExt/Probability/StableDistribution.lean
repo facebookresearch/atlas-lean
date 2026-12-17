@@ -99,6 +99,15 @@ theorem isStable_dirac (a : ℝ) {α : ℝ} (hα0 : 0 < α) (hα2 : α ≤ 2) :
   simp only [nsmul_eq_mul]
   ring
 
+/-- The pushforward of `N(μ, v)` under the affine map `x ↦ c * x + b` is
+`N(cμ + b, c²v)`. -/
+private lemma gaussianReal_map_affine {μ : ℝ} {v : ℝ≥0} (c b : ℝ) :
+    (gaussianReal μ v).map (fun x => c * x + b) =
+      gaussianReal (c * μ + b) (NNReal.mk (c ^ 2) (sq_nonneg _) * v) := by
+  rw [← gaussianReal_map_add_const, ← gaussianReal_map_const_mul,
+    Measure.map_map (by fun_prop) (by fun_prop)]
+  rfl
+
 /-- Every real Gaussian measure is stable of index `2`: the sum of `n`
 i.i.d. `N(μ, v)` variables is `N(nμ, nv)`, which is the pushforward of
 `N(μ, v)` under `x ↦ √n · x + (n - √n) μ`. -/
@@ -107,14 +116,7 @@ theorem isStable_gaussianReal (μ : ℝ) (v : ℝ≥0) :
   refine ⟨inferInstance, by norm_num, by norm_num, fun n _ => ?_⟩
   refine ⟨((n : ℝ) - Real.sqrt n) * μ, ?_⟩
   rw [← Real.sqrt_eq_rpow]
-  rw [convPow_gaussianReal]
-  have hmap : Measure.map (fun x => Real.sqrt (n : ℝ) * x +
-        ((n : ℝ) - Real.sqrt n) * μ) (gaussianReal μ v) =
-      Measure.map (fun y => y + ((n : ℝ) - Real.sqrt n) * μ)
-        (Measure.map (fun x => Real.sqrt (n : ℝ) * x) (gaussianReal μ v)) := by
-    rw [Measure.map_map (by fun_prop) (by fun_prop)]
-    rfl
-  rw [hmap, gaussianReal_map_const_mul, gaussianReal_map_add_const]
+  rw [convPow_gaussianReal, gaussianReal_map_affine]
   have hmk : (NNReal.mk ((Real.sqrt (n : ℝ)) ^ 2) (sq_nonneg _)) = (n : ℝ≥0) := by
     apply NNReal.coe_injective
     simp [Real.sq_sqrt (Nat.cast_nonneg n)]
@@ -131,11 +133,7 @@ theorem not_isStable_gaussianReal_one {μ : ℝ} {v : ℝ≥0} (hv : v ≠ 0) :
   simp only [one_div_one, Real.rpow_one] at h4
   rw [convPow_gaussianReal] at h4
   norm_num at h4
-  have hmap : (gaussianReal μ v).map (fun x => 4 * x + b) =
-      ((gaussianReal μ v).map (fun x => 4 * x)).map (fun y => y + b) := by
-    rw [Measure.map_map (by fun_prop) (by fun_prop)]
-    rfl
-  rw [hmap, gaussianReal_map_const_mul, gaussianReal_map_add_const] at h4
+  rw [gaussianReal_map_affine] at h4
   have hvar := (gaussianReal_ext_iff.mp h4).2
   have hreal := congrArg (fun x : ℝ≥0 => (x : ℝ)) hvar
   simp only [NNReal.coe_mul, NNReal.coe_mk, NNReal.coe_ofNat] at hreal

@@ -59,7 +59,6 @@ variable {V : Type*} [DecidableEq V] [Countable V]
 /-! ## A. Uniform merge radius -/
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
 set_option linter.unusedFintypeInType false in
 /-- For a translation-invariant measure with a unique infinite cluster and a finite family of
 template pairs `(L n, R n i)`, there is a radius sequence `radius n ≥ n` such that, for all
@@ -71,7 +70,7 @@ lemma PeriodicPlaneEmbedding.exists_uniform_translatedTemplate_mergeError_tendst
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     (hTI : P.IsTranslationInvariant mu)
     (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
-    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {ι : Type*} [Fintype ι]
     (L : Nat -> Finset V) (R : Nat -> ι -> Finset V) :
     ∃ radius : Nat -> Nat,
       (∀ n, n ≤ radius n) ∧
@@ -85,6 +84,7 @@ lemma PeriodicPlaneEmbedding.exists_uniform_translatedTemplate_mergeError_tendst
             ((L n).image (P.shift (z n)))
             ((R n (i n)).image (P.shift (z n)))))
           atTop (nhds 0) := by
+  classical
   obtain ⟨radius, hradius⟩ :=
     P.exists_uniform_pairMergeRadius mu hunique L R
   refine ⟨radius, fun n => (hradius n).1,
