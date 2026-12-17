@@ -10,3 +10,7 @@ Multiplicative large sieve and Barban–Davenport–Halberstam mean-square bound
 - [Goldston–Pintz–Yıldırım unconditional theorem on small gaps between primes](gpy-unconditional-small-prime-gaps.md)
 - [Maynard–Tao multidimensional Selberg sieve weights](maynard-tao-multidimensional-sieve-weights.md)
 - [Maynard's Proposition 4.1: asymptotics of $S_1$ and $S_2$ for multidimensional sieve weights](maynard-tao-sieve-asymptotics.md)
+- [Congruence counts in Maynard's sieve](maynard-sieve-congruence-count.md)
+- [The diagonal estimate for Maynard's unweighted sieve sum](maynard-unweighted-sieve-diagonal.md)
+- [Prime progression decomposition for one Maynard shift](maynard-prime-progression-decomposition.md)
+- [Averaging the Selberg transform over one Maynard coordinate](maynard-prime-transform-comparison.md)
