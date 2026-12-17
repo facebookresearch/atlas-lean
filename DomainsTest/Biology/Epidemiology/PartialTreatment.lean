@@ -15,6 +15,32 @@ import Mathlib.Tactic.FinCases
 /-! # Mixed and threshold equilibria under partial treatment -/
 
 open WantedExt.Biology.PartialTreatmentCompetitiveExclusionWanted Matrix
+open MathlibExt.Biology.Epidemiology.NextGenerationMatrix
+
+-- A zero row at full coverage does not invalidate the spectral formula.
+example : R0 (sensitiveInfections 4 1 (3 / 4)) ((2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) =
+    1 / 2 := by
+  have h := (partialTreatment_R0 4 2 1 (3 / 4) (1 / 4) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num)).1
+  rw [h]
+  norm_num
+
+-- At zero coverage the sensitive strain retains its transmission rate.
+example : R0 (resistantInfections 3 0 (1 / 3)) ((1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) <
+    R0 (sensitiveInfections 3 0 (1 / 2)) ((1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ)) := by
+  obtain ⟨hw, hr, _⟩ := partialTreatment_R0 3 1 0 (1 / 2) (1 / 3) (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  rw [hw, hr]
+  norm_num
+
+-- At the coexistence boundary neither strain has a strict advantage.
+example : R0 (sensitiveInfections (8 / 3) (1 / 2) (1 / 2)) (1 : Matrix (Fin 2) (Fin 2) ℝ) =
+    R0 (resistantInfections (8 / 3) (1 / 2) (1 / 4)) (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
+  obtain ⟨hw, hr, _⟩ := partialTreatment_R0 (8 / 3) 1 (1 / 2) (1 / 2) (1 / 4)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  rw [one_smul] at hw hr
+  rw [hw, hr]
+  norm_num
 
 -- Equal effective transmission 2, prevalence 1/2, and both groups represented.
 example : ¬ IsLocallyAttracting (8 / 3) 1 (1 / 2) (1 / 2) (1 / 4)
