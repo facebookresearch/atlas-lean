@@ -22,3 +22,5 @@ Structural study of formal proofs and provability: sequent calculi, linear logic
 - [Cut elimination for the classical sequent calculus](cut-elimination-for-the-classical-sequent-calcul/README.md)
 - [Logic of bunched implications](bunched-implications-foundations/README.md)
 - [Recovering a finite sequence with the beta function](recovering-a-finite-sequence-with-the-beta-funct/README.md)
+- [The two-sided propositional MALL sequent calculus](mall-sequent-calculus.md)
+- [The two-sided propositional linear affine sequent calculus](linear-affine-sequent-calculus.md)
