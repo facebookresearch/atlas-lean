@@ -22,6 +22,9 @@ The first-order theory of the class of finite graphs of vertex-degree at most 3,
 ## Proof depends on
 
 - [Vizing's theorem](../../../../GraphTheory/graph-coloring/part-01/edge-coloring/vizing.md)
+- [Relation Symbol](../relation-symbol.md)
+- [Semigroup presentations and the word problem](../../../../GroupTheory/semigroups-and-monoids/decision-problems-in-semigroups/semigroup-presentations-and-the-word-problem.md)
+- [Recursively Inseparable](../recursively-inseparable.md)
 
 ## Expansion
 
