@@ -17,8 +17,11 @@ $$
 
 ## Expansion
 
-Attach the geometric comparison used in §10.2, p. 283: a nonnegative sequence bounded above by $r^n x$ tends to zero for $0<r<1$ and $x\ge 0$.
+- Prove that for $0<r<1$ the map $f_r$ sends $[0,1]$ into $[0,1]$ (used without proof in Teschl, 2012, author-hosted preliminary version, §10.2, p. 283).
+- Prove that for $0<r<1$, $0\le f_r(u)\le ru$ for every $u\in[0,1]$ (stated without proof in Teschl, 2012, author-hosted preliminary version, §10.2, p. 283).
+- Prove that $r^n\to0$ as $n\to\infty$ for $0<r<1$ (used without proof in Teschl, 2012, author-hosted preliminary version, §10.2, p. 283).
 
 ## Sources
 
 - Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=294), AMS Graduate Studies in Mathematics 140, author's preliminary version, §10.2, p. 283, discussion of $0<\mu<1$ before Theorem 10.1; the iteration is (10.7)–(10.8), §10.1, p. 280.
+- Read in the author-hosted preliminary version of Teschl's book (PDF created 2012, revised 2013; SHA-256 362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e); step locators follow its printed page numbers.
