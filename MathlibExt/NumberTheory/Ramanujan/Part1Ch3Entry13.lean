@@ -49,13 +49,12 @@ import Mathlib.Analysis.Normed.Group.FunctionSeries
 import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Analysis.SpecialFunctions.Stirling
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.UniformSpace.UniformApproximation
-import MathlibExt.NumberTheory.Ramanujan.Part1Ch3Entry13CorollarySchroder
+import MathlibExt.Analysis.SpecialFunctions.StirlingBounds
 
 @[expose] public section
 
