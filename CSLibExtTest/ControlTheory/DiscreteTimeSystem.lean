@@ -75,3 +75,93 @@ private def deadEnd : Cslib.LTS Unit Unit := ⟨fun _ _ _ ↦ False⟩
 example (x : ℕ → Unit) : ¬ deadEnd.OmegaExecution x unitInputs := by
   intro h
   exact h 0
+
+private def flipOn (p : Bool × Bool) : Bool := if p.2 then !p.1 else p.1
+
+private def pulse : ℕ → Bool
+  | 0 => true
+  | _ + 1 => false
+
+private def pulseSystem : Cslib.FLTS Bool Bool := ⟨Function.curry flipOn⟩
+
+private def pulsePost (p : Bool × Bool) : Set Bool :=
+  if p.2 then Set.univ else if p.1 then ∅ else {false}
+
+private def pulseRelation : Cslib.LTS Bool Bool := ⟨fun s u t ↦ t ∈ pulsePost (s, u)⟩
+
+private def readout (x : Bool) : Option Nat := if x then some 7 else none
+
+-- The first input flips the state and the second input does not. The readout has
+-- its own type and reads the current state at both time zero and time one.
+example :
+    trajectory pulseSystem false pulse 1 = true ∧ trajectory pulseSystem false pulse 2 = true ∧
+    observations pulseSystem readout false pulse 0 = none ∧
+    observations pulseSystem readout false pulse 1 = some 7 := by
+  have h := discreteTimeSystem_spec (Y := Option Nat) flipOn pulsePost false pulse
+    (trajectory pulseSystem false pulse)
+  have hr := h.1.mpr rfl
+  have h₁ : trajectory pulseSystem false pulse 1 = true := by
+    simpa [flipOn, pulse, hr.1] using hr.2 0
+  have h₂ : trajectory pulseSystem false pulse 2 = true := by
+    simpa [flipOn, pulse, h₁] using hr.2 1
+  have ho := (h.2.2.2.2 readout).1
+  exact ⟨h₁, h₂, (congrFun ho 0).trans (congrArg readout hr.1),
+    (congrFun ho 1).trans (congrArg readout h₁)⟩
+
+-- Satisfying every update equation does not let a stream start at the wrong state.
+example : ¬ ((trajectory pulseSystem true pulse) 0 = false ∧
+    ∀ k, trajectory pulseSystem true pulse (k + 1) =
+      flipOn (trajectory pulseSystem true pulse k, pulse k)) := by
+  intro h
+  have he := (discreteTimeSystem_spec (Y := Option Nat) flipOn pulsePost false pulse
+    (trajectory pulseSystem true pulse)).1.mp h
+  have h₀ := congrFun he 0
+  simp only [trajectory_zero] at h₀
+  contradiction
+
+-- The singleton-input special case actually applies the update on each transition.
+example : trajectory (autonomous Bool.not) false (fun _ ↦ ()) 1 = true ∧
+    trajectory (autonomous Bool.not) false (fun _ ↦ ()) 2 = false := by
+  have h := (discreteTimeSystem_spec (Y := Option Nat) flipOn pulsePost false pulse switchOn).2.1
+  exact ⟨h Bool.not (fun _ ↦ ()) 1, h Bool.not (fun _ ↦ ()) 2⟩
+
+-- There are two successors for a true input, but none from true on a false input.
+example : pulseRelation.image false true = Set.univ ∧ pulseRelation.image true false = ∅ := by
+  have h := (discreteTimeSystem_spec (Y := Option Nat) flipOn pulsePost false pulse switchOn).2.2.1
+  exact ⟨h false true, h true false⟩
+
+private def alwaysOff (_ : ℕ) : Bool := false
+
+private def alwaysOn (_ : ℕ) : Bool := true
+
+-- Both streams are legal with an all-true input. With a single pulse, the all-false
+-- stream still runs, but the switched-on stream gets stuck on the second transition.
+example :
+    pulseRelation.OmegaExecution alwaysOff alwaysOn ∧
+    pulseRelation.OmegaExecution switchOn alwaysOn ∧
+    pulseRelation.OmegaExecution alwaysOff pulse ∧
+    ¬ pulseRelation.OmegaExecution switchOn pulse := by
+  have h (input x : ℕ → Bool) :=
+    (discreteTimeSystem_spec (Y := Option Nat) flipOn pulsePost false input x).2.2.2.1
+  refine ⟨((h alwaysOn alwaysOff).mpr ⟨rfl, fun k ↦ by simp [pulsePost, alwaysOn]⟩).2,
+    ((h alwaysOn switchOn).mpr ⟨rfl, fun k ↦ by simp [pulsePost, alwaysOn]⟩).2,
+    ((h pulse alwaysOff).mpr ⟨rfl, ?_⟩).2, ?_⟩
+  · intro k
+    cases k <;> simp [pulsePost, pulse, alwaysOff]
+  · intro hx
+    have hn := ((h pulse switchOn).mp ⟨rfl, hx⟩).2 1
+    simp [switchOn, pulsePost, pulse] at hn
+
+-- Choosing an observation map for a nondeterministic run leaves its state stream unchanged.
+example : (∀ k : ℕ, (readout ∘ switchOn) k = readout (switchOn k)) ∧
+    (readout ∘ switchOn) 0 = none ∧ (readout ∘ switchOn) 1 = some 7 := by
+  have h := (discreteTimeSystem_spec (Y := Option Nat) flipOn pulsePost false
+    (fun _ ↦ true) switchOn).2.2.2.2 readout
+  exact ⟨(h.2 _).mpr rfl, rfl, rfl⟩
+
+-- Importers can use the whole characterization over arbitrary, unstructured types.
+example {A B C : Type*} (f : A × B → A) (post : A × B → Set A)
+    (a : A) (input : ℕ → B) (x : ℕ → A) (read : A → C) :
+    observations ⟨Function.curry f⟩ read a input =
+      read ∘ trajectory ⟨Function.curry f⟩ a input :=
+  ((discreteTimeSystem_spec f post a input x).2.2.2.2 read).1
