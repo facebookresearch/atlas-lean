@@ -50,7 +50,6 @@ open scoped BigOperators
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
-set_option linter.unusedDecidableInType false
 
 namespace StatMech
 
@@ -89,9 +88,10 @@ lemma ubd_freeEdgeDensity_mem_Icc (N : ℕ) (e' : Sym2 (boxVerts d N)) (t : ℝ)
 
 /-- Edge marginals of a wired FK measure are nonnegative. -/
 lemma ubd_edgeMargProb_wiredFkProb_nonneg {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (bdry : V → Prop) [DecidablePred bdry]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (bdry : V → Prop)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) (e : Sym2 V) :
     0 ≤ edgeMargProb (wiredFkProb G bdry p q) e := by
+  classical
   unfold edgeMargProb
   apply Finset.sum_nonneg
   intro ω _
@@ -100,9 +100,10 @@ lemma ubd_edgeMargProb_wiredFkProb_nonneg {V : Type*} [Fintype V] [DecidableEq V
 
 /-- Edge marginals of a wired FK measure are at most `1`. -/
 lemma ubd_edgeMargProb_wiredFkProb_le_one {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (bdry : V → Prop) [DecidablePred bdry]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (bdry : V → Prop)
     {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) (e : Sym2 V) :
     edgeMargProb (wiredFkProb G bdry p q) e ≤ 1 := by
+  classical
   unfold edgeMargProb
   calc ∑ ω : ConfigSpace (Sym2 V), (if ω e then (1:ℝ) else 0) * wiredFkProb G bdry p q ω
       ≤ ∑ ω : ConfigSpace (Sym2 V), wiredFkProb G bdry p q ω := by

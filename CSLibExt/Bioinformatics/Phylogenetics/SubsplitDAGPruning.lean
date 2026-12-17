@@ -128,6 +128,13 @@ open Topology
 
 variable {X : Type u} [LinearOrder X]
 
+-- A finite set whose minimum is below another's is nonempty.
+private theorem nonempty_of_min_lt {V V' : Finset X} (h : V.min < V'.min) : V.Nonempty := by
+  by_contra h0
+  rw [not_nonempty_iff_eq_empty] at h0
+  rw [h0, min_empty] at h
+  exact absurd h (not_lt_of_ge le_top)
+
 /-- **The rooted binary topologies on a clade.** For a totally ordered set $X$ of taxa and a finite
 set $W$ of taxa, `topologies W` is the finite set of the rooted binary topologies on $W$, each
 once: the trees whose leaves carry the taxa of $W$, each exactly once, written with the subtree
@@ -153,18 +160,32 @@ decreasing_by
   all_goals
     obtain ⟨hVW, hne, hmin⟩ := by simpa only [mem_filter, mem_powerset] using V.2
   · exact card_lt_card (ssubset_of_subset_of_ne hVW hne)
-  · refine card_lt_card (sdiff_ssubset hVW ?_)
-    by_contra h
-    rw [not_nonempty_iff_eq_empty] at h
-    rw [h, min_empty] at hmin
-    exact absurd hmin (not_lt_of_ge le_top)
+  · exact card_lt_card (sdiff_ssubset hVW (nonempty_of_min_lt hmin))
 
--- A finite set whose minimum is below another's is nonempty.
-private theorem nonempty_of_min_lt {V V' : Finset X} (h : V.min < V'.min) : V.Nonempty := by
-  by_contra h0
-  rw [not_nonempty_iff_eq_empty] at h0
-  rw [h0, min_empty] at h
-  exact absurd h (not_lt_of_ge le_top)
+/-- For disjoint clades `A` and `B` with `B` nonempty and `A.min < B.min`, joining a topology on
+`A` and a topology on `B` at a new root gives a topology on `A ∪ B`. -/
+private theorem node_mem_topologies {A B : Finset X} (hAB : Disjoint A B) (hB : B.Nonempty)
+    (hmin : A.min < B.min) {l r : Topology X} (hl : l ∈ topologies A) (hr : r ∈ topologies B) :
+    node l r ∈ topologies (A ∪ B) := by
+  have hA : A.Nonempty := nonempty_of_min_lt hmin
+  have hcard : ¬ (A ∪ B).card ≤ 1 := by
+    rw [card_union_of_disjoint hAB]
+    have := hA.card_pos
+    have := hB.card_pos
+    omega
+  have hAW : A ≠ A ∪ B := by
+    intro h
+    obtain ⟨b, hb⟩ := hB
+    exact disjoint_left.1 hAB (h ▸ mem_union_right A hb) hb
+  rw [topologies]
+  simp only [hcard, ↓reduceIte]
+  refine mem_biUnion.2 ⟨⟨A, ?_⟩, mem_attach _ _, ?_⟩
+  · rw [mem_filter, mem_powerset, union_sdiff_cancel_left hAB]
+    exact ⟨subset_union_left, hAW, hmin⟩
+  · change node l r ∈
+      (topologies A ×ˢ topologies ((A ∪ B) \ A)).image (fun p => node p.1 p.2)
+    rw [union_sdiff_cancel_left hAB]
+    exact mem_image.2 ⟨(l, r), mem_product.2 ⟨hl, hr⟩, rfl⟩
 
 -- The topologies on `W` are the canonical trees whose taxa are `W`.
 theorem mem_topologies {W : Finset X} {τ : Topology X} :
@@ -196,23 +217,8 @@ theorem mem_topologies {W : Finset X} {τ : Topology X} :
       simp
     | node l r ihl ihr =>
       obtain ⟨hlc, hrc, hdisj, hmin⟩ := hc
-      have hcard : ¬ (l.taxa ∪ r.taxa).card ≤ 1 := by
-        rw [card_union_of_disjoint hdisj]
-        have := (taxa_nonempty l).card_pos
-        have := (taxa_nonempty r).card_pos
-        omega
-      have hne : l.taxa ≠ l.taxa ∪ r.taxa := by
-        intro h
-        obtain ⟨b, hb⟩ := taxa_nonempty r
-        exact disjoint_left.1 hdisj (h ▸ mem_union_right _ hb) hb
-      rw [taxa, topologies]
-      simp only [hcard, ↓reduceIte]
-      refine mem_biUnion.2 ⟨⟨l.taxa, ?_⟩, mem_attach _ _, ?_⟩
-      · rw [mem_filter, mem_powerset, union_sdiff_cancel_left hdisj]
-        exact ⟨subset_union_left, hne, hmin⟩
-      · change node l r ∈ (topologies l.taxa ×ˢ topologies ((l.taxa ∪ r.taxa) \ l.taxa)).image _
-        rw [union_sdiff_cancel_left hdisj]
-        exact mem_image.2 ⟨(l, r), mem_product.2 ⟨ihl hlc, ihr hrc⟩, rfl⟩
+      rw [taxa]
+      exact node_mem_topologies hdisj (taxa_nonempty r) hmin (ihl hlc) (ihr hrc)
 
 -- A topology on `W` has the taxa `W`.
 theorem taxa_eq_of_mem_topologies {W : Finset X} {τ : Topology X} (hτ : τ ∈ topologies W) :
@@ -235,40 +241,25 @@ private theorem filter_topologies_rootSplit {A B : Finset X} (hAB : Disjoint A B
     (hmin : A.min < B.min) :
     (topologies (A ∪ B)).filter (fun τ => τ.rootSplit = (A, B)) =
       (topologies A ×ˢ topologies B).image fun p => node p.1 p.2 := by
-  have hA : A.Nonempty := nonempty_of_min_lt hmin
-  have hcard : ¬ (A ∪ B).card ≤ 1 := by
-    rw [card_union_of_disjoint hAB]
-    have := hA.card_pos
-    have := hB.card_pos
-    omega
-  have hAW : A ≠ A ∪ B := by
-    intro h
-    obtain ⟨b, hb⟩ := hB
-    have hbA : b ∈ A := h ▸ mem_union_right A hb
-    exact disjoint_left.1 hAB hbA hb
   ext τ
-  rw [mem_filter, topologies]
-  simp only [hcard, ↓reduceIte]
-  rw [mem_biUnion]
+  rw [mem_filter]
   constructor
-  · rintro ⟨⟨⟨V, hV⟩, -, hτ⟩, hroot⟩
-    obtain ⟨⟨l, r⟩, hlr, rfl⟩ := mem_image.1 hτ
-    rw [mem_product] at hlr
-    have hl := taxa_eq_of_mem_topologies hlr.1
-    have hr := taxa_eq_of_mem_topologies hlr.2
-    simp only [rootSplit, hl, hr, Prod.mk.injEq] at hroot
-    obtain ⟨rfl, h2⟩ := hroot
-    exact mem_image.2 ⟨(l, r), mem_product.2 ⟨hlr.1, h2 ▸ hlr.2⟩, rfl⟩
+  · rintro ⟨hτ, hroot⟩
+    obtain ⟨hc, -⟩ := mem_topologies.1 hτ
+    cases τ with
+    | leaf x =>
+      simp only [rootSplit, Prod.mk.injEq] at hroot
+      exact absurd hroot.2.symm hB.ne_empty
+    | node l r =>
+      obtain ⟨hlc, hrc, -, -⟩ := hc
+      simp only [rootSplit, Prod.mk.injEq] at hroot
+      exact mem_image.2 ⟨(l, r),
+        mem_product.2 ⟨mem_topologies.2 ⟨hlc, hroot.1⟩, mem_topologies.2 ⟨hrc, hroot.2⟩⟩, rfl⟩
   · intro hτ
     obtain ⟨⟨l, r⟩, hlr, rfl⟩ := mem_image.1 hτ
     rw [mem_product] at hlr
-    refine ⟨⟨⟨A, ?_⟩, mem_attach _ _, ?_⟩, ?_⟩
-    · rw [mem_filter, mem_powerset, union_sdiff_cancel_left hAB]
-      exact ⟨subset_union_left, hAW, hmin⟩
-    · change node l r ∈ (topologies A ×ˢ topologies ((A ∪ B) \ A)).image _
-      rw [union_sdiff_cancel_left hAB]
-      exact mem_image.2 ⟨(l, r), mem_product.2 hlr, rfl⟩
-    · simp only [rootSplit, taxa_eq_of_mem_topologies hlr.1, taxa_eq_of_mem_topologies hlr.2]
+    refine ⟨node_mem_topologies hAB hB hmin hlr.1 hlr.2, ?_⟩
+    simp only [rootSplit, taxa_eq_of_mem_topologies hlr.1, taxa_eq_of_mem_topologies hlr.2]
 
 variable {S : Type v} [Fintype S] {R : Type w} [CommSemiring R]
 

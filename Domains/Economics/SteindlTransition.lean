@@ -34,6 +34,17 @@ open MeasureTheory Set Real Filter Topology ProbabilityTheory
 
 noncomputable section
 
+/-- If `f` agrees on a neighbourhood of `x` with `x' ↦ c * exp (-(r * x') + k)` for some `c > 0`,
+then the local exponent `-∂ₓ log f` of `f` at `x` is `r`. -/
+private lemma neg_deriv_log_eq_of_eventuallyEq_exp {f : ℝ → ℝ} {c r k x : ℝ} (hc : 0 < c)
+    (hf : ∀ᶠ x' in 𝓝 x, f x' = c * exp (-(r * x') + k)) :
+    -deriv (fun x' => log (f x')) x = r := by
+  have hev : (fun x' => log (f x')) =ᶠ[𝓝 x] fun x' => log c + (-(r * x') + k) := by
+    filter_upwards [hf] with x' hx'
+    rw [hx', log_mul hc.ne' (exp_pos _).ne', log_exp]
+  rw [hev.deriv_eq]
+  simp
+
 /-- **The Steindl transition has a traveling discontinuity.** In the Steindl model with growth rate
 $\mu > 0$ and reset rate $\delta > 0$, let $\zeta = \delta/\mu$, and start from the stationary
 density of an earlier economy, $p_0(x) = \zeta_0 e^{-\zeta_0 x}$ for $x \ge 0$, with $\zeta_0 > 0$.
@@ -103,8 +114,7 @@ theorem transition_travelingDiscontinuity {μ δ ζ₀ : ℝ} (hμ : 0 < μ) (h�
     · have h' : x + μ * s ≤ μ * (t + s) := by nlinarith
       simp only [h, h', ↓reduceIte]
       have e : -(δ / μ * (x + μ * s)) = -δ * s + -(δ / μ * x) := by
-        rw [mul_add, ← mul_assoc, hδμ]
-        ring
+        linear_combination (-s) * hδμ
       rw [e, exp_add]
       ring
     · have h' : ¬ x + μ * s ≤ μ * (t + s) := by
@@ -113,9 +123,7 @@ theorem transition_travelingDiscontinuity {μ δ ζ₀ : ℝ} (hμ : 0 < μ) (h�
       simp only [h, h', ↓reduceIte]
       have e : -(ζ₀ * (x + μ * s)) + (ζ₀ - δ / μ) * μ * (t + s) =
           -δ * s + (-(ζ₀ * x) + (ζ₀ - δ / μ) * μ * t) := by
-        have : (ζ₀ - δ / μ) * μ * s = ζ₀ * μ * s - δ * s := by
-          rw [sub_mul, sub_mul, hδμ]
-        linear_combination this
+        linear_combination (-s) * hδμ
       rw [e, exp_add]
       ring
   -- every transition follows the characteristics back
@@ -138,31 +146,20 @@ theorem transition_travelingDiscontinuity {μ δ ζ₀ : ℝ} (hμ : 0 < μ) (h�
     rw [sub_add_cancel, zero_add, hinit _ hx', hpdf hx'.le] at h
     rw [h]
     have e : -(ζ₀ * x) + (ζ₀ - δ / μ) * μ * t = -δ * t + -(ζ₀ * (x - μ * t)) := by
-      have : (ζ₀ - δ / μ) * μ * t = ζ₀ * μ * t - δ * t := by
-        rw [sub_mul, sub_mul, hδμ]
-      linear_combination this
+      linear_combination (-t) * hδμ
     rw [e, exp_add]
     ring
   -- the local exponents, from the branch that holds near the point
   have hexp_ahead : ∀ x t, 0 ≤ t → μ * t < x → -deriv (fun x' => log (p x' t)) x = ζ₀ := by
     intro x t ht hxt
-    have hev : (fun x' => log (p x' t)) =ᶠ[𝓝 x]
-        fun x' => log ζ₀ + (-(ζ₀ * x') + (ζ₀ - δ / μ) * μ * t) := by
-      filter_upwards [lt_mem_nhds hxt] with x' hx'
-      rw [hahead x' t ht hx', log_mul hζ₀.ne' (exp_pos _).ne', log_exp]
-    have hd : HasDerivAt (fun x' => log ζ₀ + (-(ζ₀ * x') + (ζ₀ - δ / μ) * μ * t)) (-(ζ₀ * 1)) x :=
-      (((hasDerivAt_id x).const_mul ζ₀).neg.add_const _).const_add _
-    rw [hev.deriv_eq, hd.deriv]
-    ring
+    refine neg_deriv_log_eq_of_eventuallyEq_exp (k := (ζ₀ - δ / μ) * μ * t) hζ₀ ?_
+    filter_upwards [lt_mem_nhds hxt] with x' hx'
+    exact hahead x' t ht hx'
   have hexp_behind : ∀ x t, 0 < x → x < μ * t → -deriv (fun x' => log (p x' t)) x = δ / μ := by
     intro x t hx hxt
-    have hev : (fun x' => log (p x' t)) =ᶠ[𝓝 x] fun x' => log (δ / μ) + -(δ / μ * x') := by
-      filter_upwards [Ioo_mem_nhds hx hxt] with x' hx'
-      rw [hbehind x' t hx'.1.le hx'.2, log_mul hζ.ne' (exp_pos _).ne', log_exp]
-    have hd : HasDerivAt (fun x' => log (δ / μ) + -(δ / μ * x')) (-(δ / μ * 1)) x :=
-      ((hasDerivAt_id x).const_mul (δ / μ)).neg.const_add _
-    rw [hev.deriv_eq, hd.deriv]
-    ring
+    refine neg_deriv_log_eq_of_eventuallyEq_exp (k := 0) hζ ?_
+    filter_upwards [Ioo_mem_nhds hx hxt] with x' hx'
+    rw [hbehind x' t hx'.1.le hx'.2, add_zero]
   refine ⟨hbehind, hahead, fun x hx t ht => ?_, ⟨hexp_ahead, hexp_behind⟩, fun t ht => ?_⟩
   · have hxt : x < μ * t := by
       rw [div_lt_iff₀ hμ] at ht

@@ -155,9 +155,12 @@ approval and gates, and nothing more.
 `main`'s rules require GitHub's merge queue and the
 [required checks](github-ci.md#required-checks): every merge group runs them
 all and decides, and the queue merges each entry with a merge commit. A pull
-request may enter the queue once its approvals count and `guard` passed at its
-head; the other required checks are skipped on pull requests, so there they
-neither pass nor fail. Maintainers with write access queue approved pull
+request may enter the queue once its approvals count and every required check
+passed at its head, in its latest run there; GitHub counts a skipped or
+neutral run as passed, and CI skips all of them but `guard` on pull requests,
+while an old failure, cancellation or stale run at the head, or a failing or
+pending commit status of a required check's name, holds it back.
+Maintainers with write access queue approved pull
 requests with `main`'s preflight, under a merge task they hold (the
 [atlas-merge-task](../../.agents/skills/atlas-merge-task/SKILL.md) skill).
 Each entry needs its own approval at its exact head from a code owner, given
