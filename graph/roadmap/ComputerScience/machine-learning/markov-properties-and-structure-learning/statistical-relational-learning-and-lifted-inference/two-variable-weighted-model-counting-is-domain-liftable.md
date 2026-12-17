@@ -28,6 +28,7 @@ The [three-variable hardness theorem](a-three-variable-sentence-with-sharp-p1-co
 
 - [Weighted first-order model count](weighted-first-order-model-count.md)
 - [The partition function of a Markov logic network is a weighted first-order model count](markov-logic-partition-function-as-weighted-model-count.md)
+- [Removing an existential quantifier from a weighted first-order model count](removing-an-existential-quantifier-from-a-weighted-model-count.md)
 
 ## Expansion
 
