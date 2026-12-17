@@ -66,8 +66,8 @@ public section
 
 open Finset
 
-open MathlibExt.GreedyMajorization (eq_greedy_of_card exists_eq_zero_of_le finsum_comp_eq_sum_range
-  finsum_eq_sum_range)
+open MathlibExt.GreedyMajorization (eq_greedy_of_card exists_forall_le_eq_zero_of_support_finite
+  finsum_comp_eq_sum_range finsum_eq_sum_range)
 
 namespace Domains.Biology.PopulationGenetics.HomozygosityMajorization
 
@@ -427,7 +427,7 @@ theorem majorization_bounds_of_most_frequent_allele :
     fun f hf0 I hI M hIM hM1 u hu => even_attains hf0 hI hIM hM1 hu, ?_,
     fun M hM hM1 => upper_bound_sq_eq hM hM1, ?_⟩
   · intro f hf hf0 hfnn p hp hanti hfin hsum
-    obtain ⟨N, hN⟩ := exists_eq_zero_of_le hfin
+    obtain ⟨N, hN⟩ := exists_forall_le_eq_zero_of_support_finite hfin
     rw [finsum_eq_sum_range hN] at hsum
     rw [finsum_comp_eq_sum_range hN f hf0]
     exact ⟨lower_bound hfnn hp hanti hsum, upper_bound hf hf0 hp hanti hsum⟩
@@ -440,7 +440,7 @@ theorem majorization_bounds_of_most_frequent_allele :
     rw [hn]
     exact jensen_lower hf hp hsum
   · intro α hα p hp hanti hfin hsum
-    obtain ⟨N, hN⟩ := exists_eq_zero_of_le hfin
+    obtain ⟨N, hN⟩ := exists_forall_le_eq_zero_of_support_finite hfin
     rw [finsum_eq_sum_range hN] at hsum
     have hf0 : (fun x : ℝ => x ^ α) 0 = 0 := Real.zero_rpow (by linarith)
     have e : ∑ᶠ i, p i ^ α = ∑ i ∈ range N, p i ^ α :=

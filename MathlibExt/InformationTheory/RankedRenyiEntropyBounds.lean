@@ -65,8 +65,8 @@ public section
 
 open Finset Filter
 
-open MathlibExt.GreedyMajorization (eq_greedy_of_card exists_eq_zero_of_le finsum_comp_eq_sum_range
-  finsum_eq_sum_range)
+open MathlibExt.GreedyMajorization (eq_greedy_of_card exists_forall_le_eq_zero_of_support_finite
+  finsum_comp_eq_sum_range finsum_eq_sum_range)
 
 namespace MathlibExt.InformationTheory.RankedRenyiEntropyBounds
 
@@ -612,7 +612,7 @@ theorem renyi_entropy_bounds_of_largest_entry :
     exact hnC
   · -- for `α > 1`, the bound `M ^ α ≤ J_α(p)` with no bound on the length
     intro α hα p hp hanti hfin hsumf
-    obtain ⟨N, hN⟩ := exists_eq_zero_of_le hfin
+    obtain ⟨N, hN⟩ := exists_forall_le_eq_zero_of_support_finite hfin
     have hsum : ∑ i ∈ range N, p i = 1 := by rw [← finsum_eq_sum_range hN]; exact hsumf
     obtain ⟨-, -, hM, -⟩ := freq_facts hp hanti hsum
     have hN0 : 0 < N := by

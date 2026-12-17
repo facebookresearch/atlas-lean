@@ -44,8 +44,9 @@ and bounds `∑ i ∈ s, max (x i - r) 0` by `q * (M - r)`. For `r = 0` and `r =
 
 * `ConvexOn.sum_le_mul_add_of_sum_eq`: the bound `∑ i ∈ s, f (x i) ≤ q * f M + f r`.
 * `StrictConvexOn.sum_eq_mul_add_iff_of_sum_eq`: its equality case.
-* `MathlibExt.GreedyMajorization.eq_greedy_of_card`: a sequence whose entries are `0`, `r` or
-  its maximum `p 0`, with `q` of them equal to `p 0`, is the greedy vector, in order.
+* `MathlibExt.GreedyMajorization.eq_greedy_of_card`: an antitone nonnegative sequence that
+  vanishes from `N` on, sums to `q * p 0 + r` below `N`, and takes only the values `0`, `r` and
+  `p 0 > 0`, `q` times the last, is the greedy vector `(p 0, …, p 0, r, 0, …)`.
 
 ## References
 
@@ -399,7 +400,8 @@ theorem finsum_eq_sum_range {p : ℕ → ℝ} {N : ℕ} (hN : ∀ i, N ≤ i →
   finsum_comp_eq_sum_range hN id rfl
 
 /-- A sequence with finite support vanishes from some index on. -/
-theorem exists_eq_zero_of_le {p : ℕ → ℝ} (hfin : (Function.support p).Finite) :
+theorem exists_forall_le_eq_zero_of_support_finite {p : ℕ → ℝ}
+    (hfin : (Function.support p).Finite) :
     ∃ N, ∀ i, N ≤ i → p i = 0 := by
   obtain ⟨B, hB⟩ := hfin.bddAbove
   refine ⟨B + 1, fun i hi => ?_⟩
