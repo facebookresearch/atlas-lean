@@ -19,6 +19,8 @@ Homology, cohomology and Tate cohomology of groups with coefficients in modules,
 - [Equal sizes of H¹ and H² for finite cyclic groups with finite coefficients](nat-card-h1-eq-nat-card-h2-of-finite.md)
 - [Naturality of the identification of H⁰ with the invariants](map-id-comp-zero-iso-hom.md)
 - [Uniform exponent for torsion cocycle classes](exists-forall-cocycle-pow-smul-eq-coboun.md)
+- [Ordinary group-cohomology cup products are associative](ordinary-cup-product-associativity.md)
+- [Ordinary group-cohomology cup products are graded commutative](ordinary-cup-product-graded-commutativity.md)
 - [Cup products in group and Tate cohomology](cup-products/README.md)
 - [Shapiro's lemma for Tate cohomology in degree zero](coind-iso-zero.md)
 - [Corestriction in degree zero is the norm](cor-zero-apply.md)
