@@ -16,26 +16,28 @@ $$\frac{\partial \varphi}{\partial t} = \log \frac{(\hat\omega_t + i\partial\bar
 
 ## Depends on
 
+
 - [Hamilton–DeTurck short-time existence and uniqueness of Ricci flow](../ricci-flow-and-perelman-monotonicity/hamilton-deturck-short-time-existence.md)
 - [Einstein metric](../../curvature-of-riemannian-manifolds/is-einstein.md)
 - [Almost complex structures](../../../complex-geometry/almost-complex-structures-on-vector-spaces/almost-complex-structure.md)
 - [Chern classes via Chern–Weil theory](../../../vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md)
+- [Hamilton's Ricci flow equation](../ricci-flow-and-perelman-monotonicity/ricci-flow-equation.md)
 
 ## Proof depends on
+
 
 - [Hamilton–DeTurck short-time existence and uniqueness of Ricci flow](../ricci-flow-and-perelman-monotonicity/hamilton-deturck-short-time-existence.md)
 - [Shi's derivative estimates and curvature blow-up along Ricci flow](shi-derivative-estimates.md)
 - [Chern classes via Chern–Weil theory](../../../vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/chern-classes-via-chern-weil.md)
+- [Scalar potential equation for unnormalized Kähler–Ricci flow](unnormalized-kahler-ricci-potentials.md)
 
 ## Expansion
 
-A complete expansion should decompose the Kähler–Ricci flow theory into:
-
-1. Preservation of the Kähler structure ($\nabla J = 0$) along short-time Ricci flow via uniqueness and holomorphic-coordinate computation of $\operatorname{Ric}(\omega) = -i\partial\bar\partial \log\det(g_{j\bar k})$.
-2. The $\partial\bar\partial$-lemma reduction of the normalized and unnormalized Kähler–Ricci flows to the scalar parabolic complex Monge–Ampère equation.
-3. Parabolic $C^0$, $C^2$ (Yau's second-order Laplacian estimate), and $C^{2,\alpha}$ (Evans–Krylov) a priori estimates establishing the Tian–Zhang cohomological maximal existence time $T_{\max}$.
-4. Parabolic Li–Yau Harnack inequality for $\partial_t \varphi$ and exponential smooth convergence in Cao's proof for $c_1(M) = 0$ and $c_1(M) < 0$.
-5. Song–Tian weak Kähler–Ricci flow through divisorial contractions and flips for the analytic minimal model program.
+1. Prove that short-time Hamilton Ricci flow preserves the Kähler structure ($\nabla J=0$), using uniqueness and the holomorphic-coordinate computation $\operatorname{Ric}(\omega)=-i\partial\bar\partial\log\det(g_{j\bar k})$.
+2. Use the $\partial\bar\partial$-lemma to produce global potentials in the evolving classes for both flows. The [unnormalized scalar reduction](unnormalized-kahler-ricci-potentials.md) identifies the equation and fixes the time-dependent additive gauge once the potential is given; the normalized reduction, including its $\lambda\varphi$ term, remains to be established separately.
+3. Establish the parabolic $C^0$, $C^2$ (Yau's second-order Laplacian estimate), and $C^{2,\alpha}$ (Evans–Krylov) estimates used to obtain the Tian–Zhang cohomological maximal existence time $T_{\max}$.
+4. Establish the parabolic Li–Yau Harnack inequality for $\partial_t\varphi$ and the exponential smooth convergence in Cao's proof for both $c_1(M)=0$ and $c_1(M)<0$.
+5. Starting from [log terminal singularities](log-terminal-discrepancies.md) and the [definition of weak flow](weak-kahler-ricci-flow.md), specify the admissible initial currents, establish weak existence and uniqueness, and prove continuation through divisorial contractions and through flips under the respective hypotheses of the analytic minimal model program.
 
 ## Sources
 
