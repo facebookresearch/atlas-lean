@@ -85,7 +85,7 @@ def bc94_GenuineTrifExistence (μ : Measure (ConfigSpace (Sym2 (Site d)))) : Pro
 lemma bc94_count_bound_under_top (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (_hN : numInfiniteClusters d ω = ⊤) (h : bst_BoxOpenForest ω n) :
     bc48_Tcount_classical d ω n ≤ boxSV_boundaryCard d n :=
-  bc89_genuineTcount_le_boundary_of_openForest ω n h
+  le_trans (bc89_genuineTcount_le_Tcount ω n) (bst_Tcount_le_boundary_of_boxOpenForest ω n h)
 
 lemma bc94_count_bound_under_ge_two (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (hn : 1 ≤ n)
     (_hN : 2 ≤ numInfiniteClusters d ω)
@@ -103,7 +103,8 @@ lemma bc94_ae_genuineCount_bound_of_residue (μ : Measure (ConfigSpace (Sym2 (Si
     (hres : bc94_DensityForestResidue μ) (n : ℕ) :
     ∀ᵐ ω ∂μ, bc48_Tcount_classical d ω n ≤ boxSV_boundaryCard d n := by
   filter_upwards [hres n] with ω hω
-  exact bc89_genuineTcount_le_boundary_of_openForest ω n hω
+  exact le_trans (bc89_genuineTcount_le_Tcount ω n)
+    (bst_Tcount_le_boundary_of_boxOpenForest ω n hω)
 
 lemma bc94_upperLines_zero_density_and_N_top (n : ℕ) :
     bc48_Tcount_classical 2 bc60_upperLines n = 0 ∧
