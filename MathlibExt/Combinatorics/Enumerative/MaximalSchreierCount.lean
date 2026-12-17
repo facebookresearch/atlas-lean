@@ -251,7 +251,6 @@ private theorem difference_step {p q t m : ℕ} (ht : t < q) (hm : p < m) :
       grind
   rw [← withPrev, ← withoutPrev, add_comm (card _), card_filter_add_card_filter_not]
 
-/-- Translating every element by `p` adds `p*q` to the minimum constraint. -/
 private theorem recurrence {p q : ℕ} (hp : 0 < p) (hq : 0 < q) (n : ℕ) (hn : p + q + 1 ≤ n) :
     (maximalSchreierCount p q n : ℤ) =
       ∑ i ∈ Icc 1 q, (-1) ^ (i + 1) * (q.choose i : ℤ) * maximalSchreierCount p q (n - i) +
