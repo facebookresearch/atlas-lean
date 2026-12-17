@@ -34,7 +34,6 @@ Conversely, any regular global Eynard–Orantin spectral curve with $N$ simple r
 - Prove that for this curve each edge of a graph $\gamma\in\Gamma$ receives the same weight in both graph sums (Dunin-Barkowski, Orantin, Shadrin and Spitz, 2012, arXiv:1211.4021v1, Section 4, proof of Theorem 4.1, p. 24).
 - Prove that for this curve, with $W^i_k=\sum_{j=1}^N\bigl(d-\frac1{2z^j}\frac{\partial}{\partial z^j}\bigr)^k\xi^i_0(z^j,j)$, each ordinary leaf labelled $k$ attached to a vertex labelled $(g,i)$ receives the same weight $\sum_{d=0}^k(-1)^{k-d}(R_{k-d})^i_jv^{d,j}$ in both graph sums after $W^i_d=v^{d,i}$ (Dunin-Barkowski, Orantin, Shadrin and Spitz, 2012, arXiv:1211.4021v1, Section 4, proof of Theorem 4.1, (4-6)–(4-10), pp. 24–25).
 - Prove that for this curve each dilaton leaf receives the same weight in both graph sums (stated without proof in Dunin-Barkowski, Orantin, Shadrin and Spitz, 2012, arXiv:1211.4021v1, Section 4, proof of Theorem 4.1, p. 25).
-- Prove that under $v^{d,i}=\Psi^i_\mu t^{d,\mu}$ and $W^i_k=\Psi^i_\mu V^\mu_k$ the identification $Z=\exp\Omega$ holds in the flat-coordinate variables $t^{d,\mu}=V^\mu_d$ (stated without proof in Dunin-Barkowski, Orantin, Shadrin and Spitz, 2012, arXiv:1211.4021v1, Section 4, Remark 4.2, p. 25).
 
 This frontier theorem is still to be expanded into modular steps:
 
