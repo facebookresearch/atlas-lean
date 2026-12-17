@@ -18,7 +18,9 @@ with temporal transfer function $H_k(\omega) = \gamma^2 / [(\gamma + i\omega)^2 
 
 ## Depends on
 
-None.
+
+- [Geometric eigenmode of a cortical surface](cortical-geometric-eigenmode.md)
+- [Projection coefficient of a cortical geometric eigenmode](cortical-modal-projection-coefficient.md)
 
 ## Proof depends on
 
@@ -26,9 +28,9 @@ None.
 
 ## Expansion
 
-1. Formulate the weak and strong Sobolev spaces $H^1(M), H^2(M)$ on a closed Riemannian surface and recall discrete spectral decomposition of $-\Delta_M$.
-2. Prove existence, uniqueness, and modal decoupling of the damped hyperbolic PDE via Galerkin projection onto $\{\psi_k\}$ and energy estimates.
-3. Derive the stationary spatiotemporal power spectrum under white-noise subcortical drive $Q$ and formulate the discrete mesh-Laplacian convergence comparison between geometric cortical eigenmodes and tractography connectome eigenmodes.
+1. Formulate the weak and strong Sobolev spaces $H^1(M)$ and $H^2(M)$ on a closed Riemannian surface, and establish the discrete orthonormal spectral decomposition of $-\Delta_M$.
+2. Prove existence, uniqueness, and modal decoupling for the damped hyperbolic equation by Galerkin projection onto the geometric eigenmodes and energy estimates.
+3. Derive the stationary spatiotemporal power spectrum under white-noise subcortical drive $Q$. Formulate convergence of the surface mesh Laplacian's eigenvalues and eigenspaces to their continuum counterparts under mesh refinement, and specify how the geometric modes are compared with tractography connectome eigenmodes.
 
 ## Sources
 
