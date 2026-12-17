@@ -16,9 +16,9 @@ prerequisites and links it under the dependency sections below:
 - Proof prerequisite: Finite classes: agnostic uniform convergence and PAC bound.
 
 - Prove that every prefix-free set $S\subseteq\{0,1\}^*$ of strings satisfies $\sum_{\sigma\in S}2^{-|\sigma|}\le1$ (Shalev-Shwartz and Ben-David, 2014, §7.3, Lemma 7.6, p. 90).
-- Prove that if $w:\mathbb N\to[0,1]$ satisfies $\sum_{n}w(n)\le1$ and $\mathcal{H}=\bigcup_{n\in\mathbb N}\mathcal{H}_n$, where each $\mathcal{H}_n$ has the uniform convergence property and $\epsilon_n(m,\delta)=\min\{\epsilon\in(0,1):m^{\mathrm{UC}}_{\mathcal{H}_n}(\epsilon,\delta)\le m\}$, then for every $\delta\in(0,1)$ and every distribution $\mathcal{D}$, with probability at least $1-\delta$ over $S\sim\mathcal{D}^m$, $|L_\mathcal{D}(h)-L_S(h)|\le\epsilon_n(m,w(n)\delta)$ holds simultaneously for every $n$ and every $h\in\mathcal{H}_n$ (Shalev-Shwartz and Ben-David, 2014, §7.2, Theorem 7.4, pp. 86–87).
+- Prove that if $w:\mathbb N\to[0,1]$ satisfies $\sum_{n}w(n)\le1$ and $\mathcal{H}=\bigcup_{n\in\mathbb N}\mathcal{H}_n$, where each $\mathcal{H}_n$ has the [uniform convergence property](agnostic-pac-learning-and-uniform-convergence/uniform-convergence-property-and-eps-representative-samples.md) and $\epsilon_n(m,\delta)=\min\{\epsilon\in(0,1):m^{\mathrm{UC}}_{\mathcal{H}_n}(\epsilon,\delta)\le m\}$, then for every $\delta\in(0,1)$ and every distribution $\mathcal{D}$, with probability at least $1-\delta$ over $S\sim\mathcal{D}^m$, $|L_\mathcal{D}(h)-L_S(h)|\le\epsilon_n(m,w(n)\delta)$ holds simultaneously for every $n$ and every $h\in\mathcal{H}_n$ (Shalev-Shwartz and Ben-David, 2014, §7.2, Theorem 7.4, pp. 86–87).
 - Prove that for every $h\in\mathcal{H}$, every $m\ge1$ and every $t\ge0$, $\mathbb{P}_{S\sim\mathcal{D}^m}\big(|L_S(h)-L_\mathcal{D}(h)|\ge t\big)\le2e^{-2mt^2}$ ([Two-sided Hoeffding inequality for averages of bounded variables](../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)).
-- Prove that every singleton class $\{h\}$ has the uniform convergence property with $\epsilon(m,\delta)=\sqrt{\ln(2/\delta)/(2m)}$ (stated without proof in Shalev-Shwartz and Ben-David, 2014, §7.3, p. 89).
+- Prove that every singleton class $\{h\}$ has the uniform convergence property with $\epsilon(m,\delta)=\sqrt{\ln(2/\delta)/(2m)}$ (Shalev-Shwartz and Ben-David, 2014, §7.3, p. 89).
 - Prove that for $w(h)=2^{-|h|}$, $\sqrt{\ln(2/(w(h)\delta))/(2m)}=\sqrt{(|h|\ln2+\ln(2/\delta))/(2m)}\le\sqrt{(|h|+\ln(2/\delta))/(2m)}$ (Shalev-Shwartz and Ben-David, 2014, §7.3, proof of Theorem 7.7, p. 90).
 
 ## Depends on
@@ -28,6 +28,7 @@ None.
 ## Proof depends on
 
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
+- [Uniform convergence property and eps-representative samples](agnostic-pac-learning-and-uniform-convergence/uniform-convergence-property-and-eps-representative-samples.md)
 
 ## Sources
 
