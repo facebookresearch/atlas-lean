@@ -9,3 +9,7 @@ Algorithmic decidability of reachability and of global asymptotic stability for 
 - [Global asymptotic stability of linear plants with ReLU neural-network feedback is undecidable](stability-of-linear-systems-with-relu-feedback.md)
 - [Multiple reachability for linear dynamical systems is undecidable in dimension 10](multiple-reachability-in-dimension-10.md)
 - [Point-to-point reachability for linear dynamical systems under floating-point rounding is undecidable](floating-point-lds-reachability-undecidable.md)
+- [Integer lists are successive differences of nonnegative times](integer-differences-of-nonnegative-times.md)
+- [Block diagonal matrices combine powering constraints with shared exponents](block-diagonal-powering-conjunction.md)
+- [Fixed-order vector reachability for invertible matrices](invertible-matrix-vector-reachability.md)
+- [Stacking columns reduces matrix powering to fixed-order vector reachability](matrix-powering-to-vector-reachability.md)
