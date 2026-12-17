@@ -40,6 +40,7 @@ The hypothesis permits $q=1$ and zero weights.
 - Prove that the strongly typical set of an i.i.d. index sequence has probability tending to 1 and at most $2^{n(H+\delta)}$ elements (used without proof in Hayden, Horodecki and Terhal, 2001, Section 2, proof of Lemma 2, citing Cover and Thomas, Elements of Information Theory, 1991).
 - Prove that square-root fidelity is jointly concave (used without proof in Hayden, Horodecki and Terhal, 2001, Section 2, proof of Lemma 2, citing Uhlmann, The ‘transition probability’ in the state space of a ∗-algebra, 1976).
 - Prove that the Bures distance satisfies the triangle inequality (used without proof in Hayden, Horodecki and Terhal, 2001, Section 2, proof of Lemma 2).
+- Prove that if each state of a finite family can be obtained by LOCC from the same supply of singlets, then so can every convex combination of them (used without proof in Hayden, Horodecki and Terhal, 2001, Section 2, proof of Lemma 2, citing Jonathan and Plenio, 1999).
 
 ## Sources
 
