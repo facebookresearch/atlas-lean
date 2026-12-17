@@ -15,3 +15,5 @@ and Mumford's good hermitian metrics with Hirzebruch–Mumford proportionality.
 - [Logarithmic Kodaira–Spencer isomorphism on PEL toroidal compactifications](logarithmic-kodaira-spencer-isomorphism-on-pel-toroidal-compactifications.md)
 - [Toroidal compactifications of unitary Shimura varieties](toroidal-compactifications-of-unitary-shimura-varieties.md)
 - [Good hermitian metrics and Chern numbers](good-hermitian-metrics-and-chern-numbers.md)
+- [Good differential forms along a normal crossings divisor](good-differential-forms.md)
+- [Good hermitian metrics along a normal crossings divisor](good-hermitian-metrics.md)
