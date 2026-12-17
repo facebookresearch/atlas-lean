@@ -31,7 +31,7 @@ $x^2 - d y^2 = -1$ over the integers; they also hold at $d = 1$.
 - Thomas Koshy, *Pell and Pell–Lucas Numbers with Applications*, Springer, 2014, §2.4,
   cited by Hirotsu for Proposition 5.
 - The proof of growth via the recurrence follows `negPellG_strictMono` in
-  `MathlibExt.NumberTheory.NegativePellDivisibility`. Here the positivity of the fundamental
+  `MathlibExt.NumberTheory.GeneralPellBisectors`. Here the positivity of the fundamental
   coordinates, also used in that module's `negPellFund_pos_spec`, follows from the public
   norm identity at index one.
 -/
