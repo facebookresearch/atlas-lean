@@ -9,3 +9,6 @@ Rational points, zero-cycles and point counts of varieties over number fields an
 - [The scheme theoretic closure of finitely many rational points](is-finite-and-flat-image-of-sections.md)
 - [The Weil conjectures](weil-conjectures.md)
 - [Arakelov surfaces, Faltings theory, and the Bogomolov conjecture](arakelov-surfaces-and-bogomolov/README.md)
+- [Brauer–Manin obstruction](brauer-manin-obstruction/README.md)
+- [Unramified cohomology](unramified-cohomology/README.md)
+- [Component groups of Jacobians with toric reduction](component-groups-of-jacobians-with-toric-reducti/README.md)
