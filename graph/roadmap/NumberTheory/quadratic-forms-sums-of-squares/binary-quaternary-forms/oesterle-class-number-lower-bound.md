@@ -30,21 +30,8 @@ $h(-d) = 3 \Rightarrow \log d \le 21000$ and $h(-d) = 5 \Rightarrow \log d \le 3
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the inequality with some constant,
-  [Oesterlé's class number bound up to a constant](oesterle-class-number-bound-effective.md),
-  whose proof uses [Oesterlé's form of Goldfeld's criterion](goldfeld-oesterle-class-number-criterion.md),
-  [Goldfeld's conditions for newforms](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions.md),
-  [Gross and Zagier's triple zero](../../arithmetic-geometry/gross-zagier-triple-zero-twist-37.md),
-  [the signs of quadratic twists](../../modular-forms-q-series/modular-forms/quadratic-twist-of-newform.md)
-  and the [split-prime bound](../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md);
-- the value $C = 7000$: for the finitely many data $(M, \Psi)$ of §4.3, the constants $c_1, c_2, c_3$ of
-  §3.2, $c_4, c_5, c_6$ of Proposition 1 (with $c_5 = \frac{\pi}{12} N^{3/2}$ and
-  $c_1 = 2\pi \prod_{p \mid N} \frac{p}{p - 1} \iint_{D_0(N)} f(\tau) \overline{f(\tau)} \, |d\tau \wedge d\bar\tau|$ by §4.1),
-  the threshold $\lambda_0$ and the function $c_7(\lambda)$ of §3.5, made explicit and combined with the split
-  case $\log d \le h(D) \log 37 + \log 4$ into $C = 7000$. §5.1 refers this computation to Oesterlé's
-  announced article.
+- The inequality with an effectively computable constant is stated in [Oesterlé’s class number bound up to a constant](oesterle-class-number-bound-effective.md). Its proof uses [Oesterlé’s form of Goldfeld’s criterion](goldfeld-oesterle-class-number-criterion.md), the [Goldfeld conditions for newforms](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions.md), [Gross and Zagier’s triple zero for the twist of the conductor-37 form](../../arithmetic-geometry/gross-zagier-triple-zero-twist-37.md), the [signs of quadratic twists](../../modular-forms-q-series/modular-forms/quadratic-twist-of-newform.md), and the [split-prime bound](../../algebraic-number-theory/quadratic-fields/split-prime-power-class-number-bound.md).
+- For the numerical constant, [Oesterlé’s Petersson norm formula](oesterle-c1-petersson-norm.md) identifies $c_1$ in the normalization of §4.1. For the finitely many pairs $(M,\Psi)$ of §4.3, make explicit the constants $c_1,c_2,c_3$ of §3.2; $c_4,c_5$ in the Proposition 1 estimates, including the §4.1 formula $c_5=\frac{\pi}{12}N^{3/2}$; and the resulting $c_6$, threshold $\lambda_0$, and function $c_7(\lambda)$ of §3.5. Combine the resulting bounds with $\log d\le h(D)\log 37+\log 4$ when $37$ splits, accounting also for $d=3,4$ outside the analytic hypotheses of §3. Section 5.1 states that $C=7000$ is admissible and refers the numerical calculation to the announced article.
 
 ## Depends on
 
@@ -54,7 +41,9 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+
 - [Oesterlé's class number bound up to a constant](oesterle-class-number-bound-effective.md), whose constants the value $C = 7000$ evaluates
+- [Oesterlé’s Petersson norm formula for the leading constant](oesterle-c1-petersson-norm.md)
 
 ## Sources
 
