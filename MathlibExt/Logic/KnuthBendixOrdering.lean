@@ -76,8 +76,8 @@ either $w(s) > w(t)$, or $w(s) = w(t)$ and one of the following holds:
 - (a) $t = x$ and $s = f^n(x)$ for a variable $x$, a unary symbol $f$ and some $n \ge 1$, where
   $f^n(x)$ is $f$ applied $n$ times to $x$;
 - (b) $s = f(s_1, \dots, s_m)$, $t = g(t_1, \dots, t_n)$ and $f \succ g$;
-- (c) $s = f(s_1, \dots, s_m)$ and $t = f(t_1, \dots, t_m)$ for one symbol $f$, and for some $i$,
-  $s_j = t_j$ for every $j < i$ and $s_i \succ_{\mathrm{kbo}} t_i$.
+- (c) $s = f(s_1, \dots, s_m)$ and $t = f(t_1, \dots, t_m)$ have the same root symbol $f$, and
+  for some $i$, $s_j = t_j$ for every $j < i$ and $s_i \succ_{\mathrm{kbo}} t_i$.
 
 Source: introduced here, for the Knuth–Bendix ordering of
 [U. Waldmann, *Automated Reasoning I* (§4.5, p. 121)][waldmann2019ar1], which defines it for a
