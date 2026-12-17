@@ -1,6 +1,9 @@
 # Binomial rings, integer-valued polynomials and big Witt vectors
 
 A classical binomial ring is a commutative ring $A$ with identity whose additive group is torsion-free and for which $a(a-1)\cdots(a-n+1)/n!$ belongs to $A\subseteq A\otimes_{\mathbb Z}\mathbb Q$ for every $a\in A$ and $n\geq 1$ (Horel, [Definition 1.1 and Notation 1.2, p. 3](https://arxiv.org/pdf/2211.02349v1), arXiv:2211.02349v1). This uses falling factorials of elements, not ordinary powers of elements of a specified ideal. The Witt-vector construction below uses every big Witt Frobenius, not a single prime-typical one.
+- [Products of coordinate binomial polynomials form an integral basis](coordinate-binomial-product-basis.md)
+- [Rationalization embeds a binomial ring with its binomial operations](binomial-ring-rationalization.md)
+- [Two nested binomial coefficients reduce to a single binomial sum](iterated-binomial-coefficient-expansion.md)
 
 ## Binomial operations
 
