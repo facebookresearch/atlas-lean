@@ -4,16 +4,22 @@ Two experiments recover the length of a rectifiable traversal $x:[a,b]\to S^2$. 
 
 ## Expansion
 
-- For $y\ne\pm u$ on $S^2$ the equatorial projection is $P_u(y)=(y-(u\cdot y)u)/\sqrt{1-(u\cdot y)^2}$. A rectifiable path has trace of spherical area zero (it is the image of its Lipschitz arclength path); so almost every pole avoids both the trace and its negative. For each such pole the projected traversal is defined throughout and is rectifiable.
-- For a tangent velocity $v$ at $y$ and $u\ne\pm y$, the projected speed is $|u\cdot(y\times v)|/(1-(u\cdot y)^2)$. Its normalised mean over $u$ is $\|v\|$: with polar angle $\theta$ measured from $y$ and azimuth $\phi$ from $v\ne0$, the speed is $\|v\|\,|\sin\phi|/\sin\theta$, whose denominator cancels the area factor.
-- For any continuous rectifiable spherical path, $L(x)=\mathbb E_u L(P_u\circ x)$. On an arclength parametrisation the speed formula applies almost everywhere; nonnegative integration interchanges the parameter and pole averages. No uniform derivative bound near a pole is needed.
-- If $x$ is closed and $L(x)<2\pi$, some nonsingular pole gives a closed projection of length less than $2\pi$. This projection cannot cover its equator; after cutting the equator at a missed point, going from the least to the greatest angle and back costs at least twice their separation. Its angular span is therefore less than $\pi$. The unit vector towards the midpoint of that span has strictly positive dot product with every projected point, hence also with every original point. This gives a projection proof of [open-hemisphere containment](short-loops.md).
-- Put $N(u)=\#\{t\in(a,b):u\cdot x(t)=0\}$, allowing infinity. Dropping contacts at the endpoints changes no mean. The spherical crossing formula is $L(x)=\pi\mathbb E_u N(u)$; in particular the count is finite almost surely. On a great circle traced twice, almost every equator meets the image in two points but the traversal visits it four times, giving $4\pi$ rather than $2\pi$.
+- Show that the trace of a continuous rectifiable spherical path has spherical area zero, using its Lipschitz arclength parametrization. Its antipodal image also has area zero, so almost every pole avoids both sets. For each such pole, show that the projected traversal is defined throughout and remains rectifiable.
+- Derive the projected speed $\lvert u\cdot(y\times v)\rvert/(1-(u\cdot y)^2)$ for tangent velocity $v$ at $y$ and $u\ne\pm y$. Show that its mean under $dA/(4\pi)$ is $\|v\|$: for $v\ne0$, measure the polar angle $\theta$ from $y$ and the azimuth $\phi$ from $v$, so that the speed is $\|v\|\lvert\sin\phi\rvert/\sin\theta$. Use the [spherical area density](spherical-area-density.md) to cancel the denominator and evaluate the mean. For $v=0$, the projected speed is zero.
+- Establish $L(x)=\mathbb E_u L(P_u\circ x)$ for continuous rectifiable spherical paths. Apply the speed formula almost everywhere in arclength and interchange the nonnegative integrals over arclength and pole, without assuming a uniform derivative bound near the poles.
+- Recover [open-hemisphere containment](short-loops.md) by projection. For a closed path of length less than $2\pi$, choose a nonsingular pole whose projected loop also has length less than $2\pi$. Show that this loop misses a point of its equator. Cut there to obtain an angular coordinate: a closed traversal must go from its least to its greatest angle and back, so its length is at least twice the angular span. The span is thus less than $\pi$, and the unit vector at its midpoint has positive dot product with every projected point and therefore with every point of the original path.
+- For $x:[a,b]\to S^2$, prove the rectifiable crossing formula $L(x)=\pi\mathbb E_u N(u)$, where $N(u)=\#\{t\in(a,b):u\cdot x(t)=0\}$ may be infinite and counts parameter values rather than distinct points. Show that omitting endpoint contacts does not change the mean and that $N(u)$ is finite almost surely. In particular, a great circle traversed twice has four visits for almost every pole, although its trace meets the equator at only two points; its traversal length is $4\pi$, not $2\pi$.
 
 ## Depends on
 
+
 - [Length seen from a random direction](../../plane-and-space-curves/length-by-projection/directional-variation.md)
 - [Following a great circle past its shortest arc](great-circle-motion.md)
+- [Projection onto a pole's equator](equatorial-projection-map.md)
+
+## Proof depends on
+
+- [Area density in spherical coordinates](spherical-area-density.md)
 
 ## Sources
 
