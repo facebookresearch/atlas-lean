@@ -19,11 +19,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Data.Fin.VecNotation
-public import CSLibExt.MachineLearning.Perceptron
+public import CSLibExt.Complexity.NPComplete.TrainingThreeNodeNeuralNetworkDefs
+public import CSLibExt.Computability.CookLevin
 
 @[expose] public section
 
@@ -53,57 +50,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`trainingThreeNodeNeuralNetwork_mem_NP`) and a polynomial-time many-one
+reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_trainingThreeNodeNeuralNetwork`. `Cslib.Complexity.NPHard.of_polyManyOneRed`,
+applied to `Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into
+NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
-/-- An instance: the number `n` of inputs and the training examples, each an input vector with
-its label (`true` for a positive example). -/
-abbrev TrainingThreeNodeNeuralNetworkInstance := ℕ × List (List Bool × Bool)
+/-- **TRAINING A 3-NODE NEURAL NETWORK belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted trainingThreeNodeNeuralNetwork_mem_NP :
+    trainingThreeNodeNeuralNetworkDec ∈ Cslib.Complexity.NP
 
-/-- A linear threshold function with weights `a` and threshold `a₀`: `+1` if
-`a ⬝ᵥ z = ∑ⱼ aⱼ zⱼ > a₀`, and `-1` otherwise. -/
-noncomputable def threshold {m : ℕ} (a : Fin m → ℝ) (a₀ : ℝ) (z : Fin m → ℝ) : ℝ :=
-  if a₀ < a ⬝ᵥ z then 1 else -1
+/-- **SAT reduces to TRAINING A 3-NODE NEURAL NETWORK.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- An input vector as real inputs `0` or `1`. -/
-noncomputable def inputs (n : ℕ) (x : List Bool) : Fin n → ℝ :=
-  fun j => if x.getD j false then 1 else 0
-
-/-- The output of the network: `N₃` (weights `c`, threshold `c₀`) applied to the outputs of
-`N₁` (weights `a₁`, threshold `t₁`) and `N₂` (weights `a₂`, threshold `t₂`). -/
-noncomputable def output {n : ℕ} (a₁ a₂ : Fin n → ℝ) (t₁ t₂ : ℝ) (c : Fin 2 → ℝ) (c₀ : ℝ)
-    (z : Fin n → ℝ) : ℝ :=
-  threshold c c₀ ![threshold a₁ t₁ z, threshold a₂ t₂ z]
-
-/-- Well-formedness of an instance: every example has `n` inputs. -/
-def WellFormed (i : TrainingThreeNodeNeuralNetworkInstance) : Prop :=
-  ∀ e ∈ i.2, e.1.length = i.1
-
-/-- Some linear threshold functions for the three nodes make the network output `+1` on every
-positive example and `-1` on every negative example. -/
-def TrainingThreeNodeNeuralNetworkFeasible (i : TrainingThreeNodeNeuralNetworkInstance) :
-    Prop :=
-  ∃ a₁ a₂ : Fin i.1 → ℝ, ∃ t₁ t₂ : ℝ, ∃ c : Fin 2 → ℝ, ∃ c₀ : ℝ,
-    ∀ e ∈ i.2, output a₁ a₂ t₁ t₂ c c₀ (inputs i.1 e.1) = sign e.2
-
-open Classical in
-/-- TRAINING A 3-NODE NEURAL NETWORK as a decision problem over bitstrings. -/
-noncomputable def trainingThreeNodeNeuralNetworkDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TrainingThreeNodeNeuralNetworkInstance) x with
-  | some i => decide (WellFormed i ∧ TrainingThreeNodeNeuralNetworkFeasible i)
-  | none => false
-
-/-- **TRAINING A 3-NODE NEURAL NETWORK is NP-complete.** Source: Blum and Rivest (1992). -/
-public theorem_wanted trainingThreeNodeNeuralNetwork_npComplete :
-    trainingThreeNodeNeuralNetworkDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L trainingThreeNodeNeuralNetworkDec
+For the underlying NP-hardness result: Blum and Rivest (1992). -/
+public theorem_wanted satDec_polyManyOneRed_trainingThreeNodeNeuralNetwork :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec trainingThreeNodeNeuralNetworkDec
 
 end MetaMathlibExt.Complexity.NPComplete.TrainingThreeNodeNeuralNetwork

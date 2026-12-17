@@ -158,7 +158,7 @@ theorem armLabel_inj : ∀ f : Fin 4, Function.Injective (armLabel f) := by
   split_ifs at h <;> omega
 
 theorem armLabel_disjoint (f g : Fin 4) (x y : Fin 9)
-    (_hx : x.val ≠ 0) (hy : y.val ≠ 0) (h : armLabel f x = armLabel g y) : f = g := by
+    (hy : y.val ≠ 0) (h : armLabel f x = armLabel g y) : f = g := by
   have hf := f.isLt
   have hg := g.isLt
   have hxx := x.isLt
@@ -1132,7 +1132,6 @@ theorem clean_copy_contacts (C : SimpleGraph P) [DecidableRel C.Adj] (hle : C �
     have hv := congrArg (fun p : P ↦ p.1.val) h
     simp only [armEmbedding_val] at hv
     apply armLabel_disjoint f g a.1 b.1
-    · exact fun he ↦ ha (Fin.ext he)
     · exact fun he ↦ hb (Fin.ext he)
     · exact Fin.ext (by omega)
   have hinj : Function.Injective w := by
@@ -1682,7 +1681,7 @@ private theorem outer_contacts (C : SimpleGraph P) [DecidableRel C.Adj] (hle : C
       have hval := congrArg (fun pp : P × P ↦ pp.2.1.val) hab
       simp only [armEmbedding_val] at hval
       apply hne
-      exact armLabel_disjoint f g a.1 b.1 (fun h ↦ ha (Fin.ext h)) (fun h ↦ hb (Fin.ext h))
+      exact armLabel_disjoint f g a.1 b.1 (fun h ↦ hb (Fin.ext h))
         (Fin.ext (by omega))
   constructor
   · obtain ⟨p₁, q₁, p₂, q₂, hp₁, hp₂, hq₁, hq₂, h₁, h₂, hne⟩ :=
@@ -2774,7 +2773,8 @@ end Prism8339
 
 namespace MathlibExt.Combinatorics.PlanarGraphPrismHamiltonicityWanted
 
-/-! Source record `OPG-47285`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OPG-47285`), CC BY 4.0. -/
 
 /-- **Prism-Hamiltonicity conjecture for 3-connected planar graphs.** For every finite simple
 graph $G$ that is $3$-vertex-connected and straight-line planar, the prism
@@ -2787,10 +2787,10 @@ def conjecture : Prop :=
       (G □ SimpleGraph.completeGraph (Fin 2)).IsHamiltonian
 
 /--
-**Špacapan's counterexample to prism-Hamiltonicity.** The prism-Hamiltonicity conjecture for
-3-connected planar graphs is false: there is a finite simple graph $G$ that is
-$3$-vertex-connected and straight-line planar whose prism $G \mathbin{\square} K_2$ is not
-Hamiltonian.
+**Negation of prism-Hamiltonicity for 3-connected planar graphs, as a statement.** The
+prism-Hamiltonicity conjecture for 3-connected planar graphs is false: there is a finite simple
+graph $G$ that is $3$-vertex-connected and straight-line planar whose prism
+$G \mathbin{\square} K_2$ is not Hamiltonian.
 
 Source: S. Špacapan, A counterexample to prism-hamiltonicity
 of 3-connected planar graphs, Journal of Combinatorial Theory, Series B 146 (2021), 364–371,

@@ -25,7 +25,7 @@ namespace MathlibExt.GroupTheory.MobiusGroupMaximalClosedCircleAMR10Problem0401W
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 4.1 (de la Harpe),
 https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record UM-01100401
-(`AMR-010-0401`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-010-0401`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `S¹` is `Circle`. A homeomorphism preserves orientation when it lifts through `t ↦ exp(i t)` to a
 strictly increasing map of `ℝ`. `PSL₂(ℝ)` acts on the circle by Möbius maps; conjugating by the

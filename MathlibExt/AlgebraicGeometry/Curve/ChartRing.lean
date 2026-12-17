@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -111,10 +111,6 @@ abbrev chartIncl {S S' : Set L} (h : S ⊆ S') : chartRing K S →ₐ[K] chartRi
 theorem coe_chartIncl {S S' : Set L} (h : S ⊆ S') (x : chartRing K S) :
     (chartIncl K h x : L) = x :=
   Subalgebra.coe_inclusion _ x
-
-theorem chartIncl_injective {S S' : Set L} (h : S ⊆ S') :
-    Function.Injective (chartIncl K h) :=
-  Subalgebra.inclusion_injective _
 
 instance algebraAdjoin (S : Set L) : Algebra (Algebra.adjoin K S) (chartRing K S) :=
   (Subalgebra.inclusion (adjoin_le_chartRing K S)).toRingHom.toAlgebra
@@ -282,11 +278,6 @@ theorem valuationSubringAtPrime_le (O : ValuationSubring L)
     valuation_eq_one_of_not_mem_centre K s O hK hs hb, inv_one, mul_one]
   exact valuation_coe_le_one K s O hK hs a
 
-theorem valuationSubringAtPrime_primeOfValuationSubring (O : ValuationSubring L)
-    (hK : ∀ a : K, algebraMap K L a ∈ O) (hs : s ∈ O) (hO : O ≠ ⊤) :
-    HeightOneSpectrum.valuationSubringAtPrime L (primeOfValuationSubring K s O hK hs hO) = O :=
-  ValuationSubring.eq_of_le_of_ne_top _ (valuationSubringAtPrime_le K s O hK hs hO) hO
-
 theorem exists_ofHeightOneSpectrum_eq (v : Place K L) (hs : s ∈ v.toValuationSubring) :
     ∃ 𝔭 : HeightOneSpectrum (chartRing K ({s} : Set L)),
       Place.ofHeightOneSpectrum (K := K) 𝔭 = v := by
@@ -294,7 +285,8 @@ theorem exists_ofHeightOneSpectrum_eq (v : Place K L) (hs : s ∈ v.toValuationS
   apply Place.ext
   rw [Place.ofHeightOneSpectrum_toValuationSubring,
     ← HeightOneSpectrum.valuationSubringAtPrime_eq_valuationSubring]
-  exact valuationSubringAtPrime_primeOfValuationSubring K s _ _ hs _
+  exact ValuationSubring.eq_of_le_of_ne_top _
+    (valuationSubringAtPrime_le K s _ v.algebraMap_mem' hs v.ne_top') v.ne_top'
 
 theorem mem_ofHeightOneSpectrum (𝔭 : HeightOneSpectrum (chartRing K ({s} : Set L))) :
     s ∈ (Place.ofHeightOneSpectrum (K := K) (F := L) 𝔭).toValuationSubring := by

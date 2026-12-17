@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/ExactAdditiveComplementsErdosProblem785Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f99d312145e0fbcf4cd25dc798ab0c82ae94b2c50098b5c5a11274075757f8a1", "rationale": "Prove the Erdős Problem 785 statement imported in Atlas pull request #1925. Preserve both definitions and the proved theorem at their original qualified names, and retain the original WantedExt import as a public compatibility shim.", "upstream_sha256": "6efe969c3d0549a9b2b119a0c1846fae0271857cc14cdaa5d381cf0839c7ee4a"}
-  ]
-}
