@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDimension
 public import MathlibExt.NumberTheory.LurothDiophantineApproximation
 public import MathlibExt.NumberTheory.LurothDiophantineApproximationRpowLimsup
-public import WantedExt.NumberTheory.LurothConsecutiveDigitsWanted
+public import MathlibExt.NumberTheory.LurothWeightedProductZeroOne
 
 namespace MetaMathlibExt
 
