@@ -20,9 +20,19 @@ A scalar multiple of a set here consists of the multiples of all its points by t
 
 ## Expansion
 
+- Prove that if $t_1,\dots,t_4$ are independent Gamma variables of shape $a>0$ and rate $b>0$, then $\mathbb E\min\{t_1^2,\dots,t_4^2\}<\infty$ (not covered in Auffinger, Damron and Hanson, 2015, Section 2.3, Theorem 2.16).
+- Prove that the Gamma law of shape $a>0$ and rate $b>0$ gives the point $0$ probability less than the bond percolation threshold $p_c(2)$ of $\mathbb Z^2$ (not covered in Auffinger, Damron and Hanson, 2015, Section 2.3, Theorem 2.16).
+- Prove that for the planar Gamma weights there is a constant $\kappa<\infty$ such that $P\bigl(\sup_{z\in\mathbb Z^2,z\ne x}T(x,z)/\|x-z\|_1<\kappa\bigr)>0$ for every $x\in\mathbb Z^2$ (stated without proof in Auffinger, Damron and Hanson, 2015, Section 2.3, Lemma 2.20, p. 17).
+- Define a lattice point $x$ to be good when $\sup_{z\ne x}T(x,z)/\|x-z\|_1<\kappa$, and, for $\zeta\in\mathbb Z^2\setminus\{0\}$, $(n_k)$ the increasing sequence of positive integers $n$ with $n\zeta$ good (Auffinger, Damron and Hanson, 2015, Section 2.3, proof of Theorem 2.16, p. 17).
+- Prove that for each $\zeta\in\mathbb Z^2\setminus\{0\}$, almost surely $(n_k)$ is infinite and $n_{k+1}/n_k\to1$ (Auffinger, Damron and Hanson, 2015, Section 2.3, proof of Theorem 2.16, Claim 1, p. 17).
+- Prove that almost surely $T(0,nx)/n\to\mu(x)$ for every $x\in\mathbb Z^2$ (stated without proof in Auffinger, Damron and Hanson, 2015, Section 2.3, proof of Theorem 2.16, p. 18).
+- Prove that if $\mu$ is not identically zero, then $\mu$ is a norm on $\mathbb R^2$ and there are constants $0<c_L\le c_U$ with $c_L\|x\|_1\le\mu(x)\le c_U\|x\|_1$ for all $x\in\mathbb R^2$ (stated without proof in Auffinger, Damron and Hanson, 2015, Section 2.3, proof of Theorem 2.16, Term 4, p. 19).
+- Prove that if $T(0,nx)/n\to\mu(x)$ for every $x\in\mathbb Z^2$ and, for every $\zeta\in\mathbb Z^2\setminus\{0\}$, $(n_k)$ is infinite with $n_{k+1}/n_k\to1$, then for every sequence $x_n\in\mathbb Z^2$ with $\|x_n\|_1\to\infty$ and $x_n/\|x_n\|_1\to y$, $T(0,x_n)/\|x_n\|_1\to\mu(y)$ (Auffinger, Damron and Hanson, 2015, Section 2.3, proof of Theorem 2.16, Terms 1 to 4, pp. 18 to 19).
+- Prove that almost surely, for every $\delta>0$, only finitely many $x\in\mathbb Z^2$ satisfy $|T(0,x)-\mu(x)|>\delta\|x\|_1$ (Auffinger, Damron and Hanson, 2015, Section 2.3, proof of Theorem 2.16, p. 18).
+- Prove that if $\mu$ is not identically zero and almost surely, for every $\delta>0$, only finitely many $x\in\mathbb Z^2$ satisfy $|T(0,x)-\mu(x)|>\delta\|x\|_1$, then for each $0<\varepsilon<1$ almost surely there is $s_0$ with $(1-\varepsilon)B_\mu\subseteq s^{-1}B(s)\subseteq(1+\varepsilon)B_\mu$ for all $s\ge s_0$ (stated without proof in Auffinger, Damron and Hanson, 2015, Section 2.3, proof of Theorem 2.16, p. 18).
+
 - Add pages, each with its source, for the inputs of the proof that no page states:
   - the difference estimate for planar Gamma weights: some constant $\kappa<\infty$ makes $\sup_{z\ne x}T(x,z)/\|x-z\|_1<\kappa$ have positive probability for every lattice point $x$, from the moment hypothesis that the minimum of the squares of four independent copies of a Gamma weight has finite expectation, and a Borel–Cantelli argument (the survey's Lemma 2.20, p. 17, which gives only an idea of the proof and refers to Cox and Durrett, *Some limit theorems for percolation processes with necessary and sufficient conditions*, Annals of Probability 9 (1981), 583–603);
-  - the ergodic theorem along a lattice direction, which makes the good vertices $n_k\zeta$ infinite in number with $n_{k+1}/n_k\to1$ (Claim 1 in the survey's proof of Theorem 2.16, p. 17).
 
 ## Sources
 
