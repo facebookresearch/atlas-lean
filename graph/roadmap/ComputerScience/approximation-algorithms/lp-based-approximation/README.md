@@ -2,6 +2,7 @@
 
 - [Integrality gaps of linear programming relaxations](integrality-gaps-of-linear-programming.md)
 - [LP rounding for weighted vertex cover](lp-rounding-for-weighted-vertex-cover.md)
+- [Extreme points of the vertex cover relaxation are half-integral](extreme-points-of-the-vertex-cover-relaxation-are-half-integral.md)
 - [Primal–dual algorithm for weighted set cover](primal-dual-algorithm-for-weighted-set-cover.md)
 - [Classical approximation guarantees](classical-approximation-guarantees.md)
 - [Existence of an optimal fractional cover](exists-is-min-on-fractional-cover.md)
