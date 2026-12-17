@@ -40,10 +40,10 @@ We also prove the elementary Stirling-type bound `Γ(x + 1) > (x / e)^x`.
 
 ## References
 
-* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024, Lemma 4.9.
+* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Section 4.1, Lemma 4.8 and its proof.
 * S. Artstein-Avidan, A. Giannopoulos, V. D. Milman, *Asymptotic Geometric Analysis, Part I*,
-  AMS, 2015, Theorem 1.5.11 (Urysohn's inequality).
+  AMS, 2015, Theorem 1.5.11 (Urysohn's inequality) (not read; unverified).
 -/
 
 @[expose] public section
@@ -58,7 +58,8 @@ set_option autoImplicit false
 
 namespace Real
 
-/-- **A Stirling-type lower bound.** For `x > 0`, `(x / e) ^ x < Γ(x + 1)`. -/
+/-- **A Stirling-type lower bound for the Gamma function.** For every real $x > 0$, $(x / e)^x <
+\Gamma(x + 1)$, where $\Gamma$ is Euler's Gamma function. -/
 theorem rpow_div_exp_one_lt_Gamma_add_one {x : ℝ} (hx : 0 < x) :
     (x / rexp 1) ^ x < Real.Gamma (x + 1) := by
   have hint : IntegrableOn (fun t : ℝ => rexp (-t) * t ^ x) (Ioi 0) := by
@@ -94,8 +95,11 @@ namespace MathlibExt.ConvexGeometry
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- The gauge of the polar body dominates the support function: `⟪y, x⟫ ≤ gauge K° x` for
-`y ∈ K`, provided the polar body is a neighbourhood of `0`. -/
+/-- **The gauge of the polar body dominates the support function.** Let $E$ be a real inner product
+space and $K \subseteq E$ a set whose polar body $K^\circ = \{ x : \langle y, x \rangle \le 1 \text{
+for all } y \in K \}$ is a neighborhood of the origin, and let $g(x) = \inf \{ r > 0 : x \in r
+K^\circ \}$ be the gauge of $K^\circ$. Then $\langle y, x \rangle \le g(x)$ for every $y \in K$ and
+every $x \in E$. -/
 theorem inner_le_gauge_innerPolar {K : Set E} (hK : innerPolar K ∈ 𝓝 (0 : E)) {y : E}
     (hy : y ∈ K) (x : E) : ⟪y, x⟫ ≤ gauge (innerPolar K) x := by
   rw [gauge_def]
@@ -107,7 +111,10 @@ theorem inner_le_gauge_innerPolar {K : Set E} (hK : innerPolar K ∈ 𝓝 (0 : E
   rw [real_inner_smul_right]
   nlinarith
 
-/-- If `K ⊆ closedBall 0 R` with `R > 0`, then `gauge K° x ≤ R ‖x‖`. -/
+/-- **Upper bound for the gauge of the polar body.** Let $E$ be a real inner product space, $R > 0$,
+and $K \subseteq E$ contained in the closed ball of radius $R$ about the origin. Let $g(x) = \inf \{
+r > 0 : x \in r K^\circ \}$ be the gauge of the polar body $K^\circ = \{ x : \langle y, x \rangle
+\le 1 \text{ for all } y \in K \}$. Then $g(x) \le R \lVert x \rVert$ for every $x \in E$. -/
 theorem gauge_innerPolar_le {K : Set E} {R : ℝ} (hR : 0 < R) (hK : K ⊆ closedBall 0 R) (x : E) :
     gauge (innerPolar K) x ≤ R * ‖x‖ := by
   have := mul_gauge_le_norm (x := x) (ball_subset_innerPolar hR hK)
@@ -115,7 +122,10 @@ theorem gauge_innerPolar_le {K : Set E} {R : ℝ} (hR : 0 < R) (hK : K ⊆ close
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- The function `x ↦ ‖x‖² exp (-b ‖x‖²)` is integrable for `b > 0`. -/
+/-- **A Gaussian second moment is finite.** Let $E$ be a finite-dimensional real inner product space
+with its standard Lebesgue measure (the unit cube of every orthonormal basis has volume $1$), and
+let $b > 0$. Then $x \mapsto \lVert x \rVert^2 e^{-b \lVert x \rVert^2}$ is Lebesgue integrable on
+$E$. -/
 theorem integrable_sq_norm_mul_exp_neg_mul_sq_norm {b : ℝ} (hb : 0 < b) :
     Integrable (fun x : E => ‖x‖ ^ 2 * rexp (-b * ‖x‖ ^ 2)) := by
   refine ((integrable_exp_neg_mul_sq_norm (E := E) (half_pos hb)).const_mul (2 / b)).mono'
@@ -354,11 +364,15 @@ private theorem urysohn_step (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompa
     _ ≤ _ := by rw [mul_comm]; exact hGC
     _ ≤ _ := hbound
 
-/-- **Urysohn's inequality, first-moment Gaussian form.** Let `K` be a compact convex symmetric
-set with `0` in its interior in an `n`-dimensional real inner product space (`n ≥ 1`), and let
-`h_K = gauge K°` be its support function. Then
-`(n / 2) π^{n/2} (vol K / vol B)^{1/n} ≤ ∫ ‖x‖ h_K(x) e^{-‖x‖²} dx`, where `B` is the closed unit
-ball. -/
+/-- **Urysohn's inequality, in a first-moment Gaussian form.** Let $E$ be a real inner product space
+of finite dimension $n \ge 1$, with its standard Lebesgue measure (the unit cube of every
+orthonormal basis has volume $1$), let $K \subseteq E$ be compact, convex, symmetric about the
+origin ($-x \in K$ whenever $x \in K$), with the origin in its interior, and let $B$ be the closed
+unit ball. Let $h(x) = \inf \{ r > 0 : x \in r K^\circ \}$ be the gauge of the polar body $K^\circ =
+\{ x : \langle y, x \rangle \le 1 \text{ for all } y \in K \}$; for such $K$ it is the support
+function $h(x) = \max_{y \in K} \langle y, x \rangle$. Then $\frac{n}{2} \pi^{n/2} \bigl(
+\mathrm{vol}(K) / \mathrm{vol}(B) \bigr)^{1/n} \le \int_E \lVert x \rVert \, h(x) \, e^{-\lVert x
+\rVert^2} \, dx$. -/
 theorem urysohn_first_moment (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K) (hn : 0 < finrank ℝ E) :
     (finrank ℝ E : ℝ) / 2 * √π ^ finrank ℝ E *
@@ -434,11 +448,19 @@ theorem urysohn_first_moment (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompa
   rw [mul_div_assoc', div_le_iff₀ hβ0]
   linarith
 
-/-- **Urysohn's inequality, Gaussian second-moment form.** Let `K` be a compact convex symmetric
-set with `0` in its interior in an `n`-dimensional real inner product space (`n ≥ 1`), and let
-`h_K = gauge K°` be its support function. Then
-`(n / (2π)) · (vol K / vol B)^{2/n} ≤ ∫ h_K(x)² e^{-π‖x‖²} dx`, where `B` is the closed unit ball.
--/
+/-- **Urysohn's inequality, in a second-moment Gaussian form.** Let $E$ be a real inner product
+space of finite dimension $n \ge 1$, with its standard Lebesgue measure (the unit cube of every
+orthonormal basis has volume $1$), let $K \subseteq E$ be compact, convex, symmetric about the
+origin ($-x \in K$ whenever $x \in K$), with the origin in its interior, and let $B$ be the closed
+unit ball. Let $h(x) = \inf \{ r > 0 : x \in r K^\circ \}$ be the gauge of the polar body $K^\circ =
+\{ x : \langle y, x \rangle \le 1 \text{ for all } y \in K \}$; for such $K$ it is the support
+function $h(x) = \max_{y \in K} \langle y, x \rangle$. Then $\frac{n}{2 \pi} \bigl( \mathrm{vol}(K)
+/ \mathrm{vol}(B) \bigr)^{2/n} \le \int_E h(x)^2 e^{-\pi \lVert x \rVert^2} \, dx$. Urysohn's
+inequality compares the mean width of $K$ with that of the Euclidean ball of the same volume.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 4.1, Lemma 4.8, whose first inequality, for the identity
+map, is the case $\mathrm{vol}(K) = 1$ of this statement. -/
 theorem urysohn_gaussian (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K) (hn : 0 < finrank ℝ E) :
     (finrank ℝ E : ℝ) / (2 * π) *

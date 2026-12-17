@@ -25,8 +25,9 @@ volume, this file proves that
 is concave on `ℝ` (`MathlibExt.ConvexGeometry.concaveOn_log_integral_exp_neg_diagQuad`). With
 `aᵢ = π / s²` this is the logarithm of `sⁿ` times the Gaussian measure `γ_s` of the image of `K`
 under the diagonal map `bᵢ ↦ e^{τ hᵢ / 2} bᵢ`, divided by the determinant `e^{τ Σ hᵢ / 2}`, so the
-statement is the Gaussian (B) theorem of Cordero-Erausquin, Fradelizi and Maurey along every line
-of diagonal matrices.
+statement is the Gaussian (B) theorem along every line of diagonal matrices; Regev and
+Stephens-Davidowitz state that theorem as their Theorem 4.5 and credit it to Cordero-Erausquin,
+Fradelizi and Maurey.
 
 The second derivative of the logarithm is nonpositive by the variance inequality
 `MathlibExt.ConvexGeometry.variance_le_of_parallelogram`. As a consequence
@@ -40,8 +41,11 @@ at `τ = 0`, the integral at every `τ ≥ 0` is at most its value at `0`.
 
 ## References
 
+* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Section 4.1, Theorem 4.5.
 * D. Cordero-Erausquin, M. Fradelizi, B. Maurey, *The (B) conjecture for the Gaussian measure of
-  dilates of symmetric convex sets and related problems*, J. Funct. Anal. 214 (2004), 410–427.
+  dilates of symmetric convex sets and related problems*, J. Funct. Anal. 214 (2004), 410–427
+  (not read; unverified).
 -/
 
 @[expose] public section
@@ -55,30 +59,47 @@ set_option autoImplicit false
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ι : Type*} [Fintype ι]
 
-/-- **Diagonal quadratic form.** For an orthonormal basis `b` and coefficients `c`,
-`diagQuad b c x = Σᵢ cᵢ ⟪bᵢ, x⟫²`. -/
+/-- **Diagonal quadratic form.** Let $E$ be a real inner product space, $b = (b_i)_{i \in \iota}$ an
+orthonormal basis of $E$ indexed by a finite set $\iota$ (so $E$ is finite-dimensional), and $c =
+(c_i)_{i \in \iota}$ real coefficients. The diagonal quadratic form of $b$ and $c$ is the function
+$q_{b,c} : E \to \mathbb{R}$, $q_{b,c}(x) = \sum_{i \in \iota} c_i \langle b_i, x \rangle^2$.
+
+Source: defined here. -/
 noncomputable def diagQuad (b : OrthonormalBasis ι ℝ E) (c : ι → ℝ) (x : E) : ℝ :=
   ∑ i, c i * ⟪b i, x⟫ ^ 2
 
-/-- A diagonal quadratic form is continuous. -/
+/-- Let $E$ be a real inner product space and $b = (b_i)_{i \in \iota}$ an orthonormal basis of $E$
+indexed by a finite set $\iota$. For real coefficients $c = (c_i)_{i \in \iota}$, the diagonal
+quadratic form $q_{b,c}(x) = \sum_{i \in \iota} c_i \langle b_i, x \rangle^2$ is continuous on $E$.
+-/
 @[fun_prop]
 theorem continuous_diagQuad (b : OrthonormalBasis ι ℝ E) (c : ι → ℝ) :
     Continuous (diagQuad b c) := by
   unfold diagQuad
   fun_prop
 
-/-- A diagonal quadratic form satisfies the parallelogram law. -/
+/-- Let $E$ be a real inner product space and $b = (b_i)_{i \in \iota}$ an orthonormal basis of $E$
+indexed by a finite set $\iota$. For real coefficients $c = (c_i)_{i \in \iota}$, the diagonal
+quadratic form $q_{b,c}(x) = \sum_{i \in \iota} c_i \langle b_i, x \rangle^2$ satisfies the
+parallelogram law $q_{b,c}(x + y) + q_{b,c}(x - y) = 2 q_{b,c}(x) + 2 q_{b,c}(y)$ for all $x, y \in
+E$. -/
 theorem diagQuad_parallelogram (b : OrthonormalBasis ι ℝ E) (c : ι → ℝ) (x y : E) :
     diagQuad b c (x + y) + diagQuad b c (x - y) = 2 * diagQuad b c x + 2 * diagQuad b c y := by
   simp only [diagQuad, inner_add_right, inner_sub_right, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-/-- A diagonal quadratic form with nonnegative coefficients is nonnegative. -/
+/-- Let $E$ be a real inner product space and $b = (b_i)_{i \in \iota}$ an orthonormal basis of $E$
+indexed by a finite set $\iota$. For real coefficients $c = (c_i)_{i \in \iota}$, the diagonal
+quadratic form $q_{b,c}(x) = \sum_{i \in \iota} c_i \langle b_i, x \rangle^2$ takes only nonnegative
+values when $c_i \ge 0$ for every $i$. -/
 theorem diagQuad_nonneg (b : OrthonormalBasis ι ℝ E) {c : ι → ℝ} (hc : ∀ i, 0 ≤ c i) (x : E) :
     0 ≤ diagQuad b c x :=
   Finset.sum_nonneg fun i _ => mul_nonneg (hc i) (sq_nonneg _)
 
-/-- A diagonal quadratic form with nonnegative coefficients is convex. -/
+/-- Let $E$ be a real inner product space and $b = (b_i)_{i \in \iota}$ an orthonormal basis of $E$
+indexed by a finite set $\iota$. For real coefficients $c = (c_i)_{i \in \iota}$, the diagonal
+quadratic form $q_{b,c}(x) = \sum_{i \in \iota} c_i \langle b_i, x \rangle^2$ is a convex function
+on $E$ when $c_i \ge 0$ for every $i$. -/
 theorem convexOn_diagQuad (b : OrthonormalBasis ι ℝ E) {c : ι → ℝ} (hc : ∀ i, 0 ≤ c i) :
     ConvexOn ℝ univ (diagQuad b c) := by
   refine ⟨convex_univ, fun x _ y _ α β hα hβ hαβ => ?_⟩
@@ -95,7 +116,10 @@ private theorem inner_sq_le_norm_sq (b : OrthonormalBasis ι ℝ E) (i : ι) (x 
   rw [b.orthonormal.1 i, one_mul] at h
   exact sq_le_sq' (by linarith [neg_abs_le ⟪b i, x⟫]) ((le_abs_self _).trans h)
 
-/-- `|diagQuad b c x| ≤ (Σᵢ |cᵢ|) ‖x‖²`. -/
+/-- Let $E$ be a real inner product space and $b = (b_i)_{i \in \iota}$ an orthonormal basis of $E$
+indexed by a finite set $\iota$. For real coefficients $c = (c_i)_{i \in \iota}$, the diagonal
+quadratic form $q_{b,c}(x) = \sum_{i \in \iota} c_i \langle b_i, x \rangle^2$ satisfies
+$|q_{b,c}(x)| \le \bigl( \sum_{i \in \iota} |c_i| \bigr) \lVert x \rVert^2$ for every $x \in E$. -/
 theorem abs_diagQuad_le (b : OrthonormalBasis ι ℝ E) (c : ι → ℝ) (x : E) :
     |diagQuad b c x| ≤ (∑ i, |c i|) * ‖x‖ ^ 2 := by
   unfold diagQuad
@@ -104,7 +128,14 @@ theorem abs_diagQuad_le (b : OrthonormalBasis ι ℝ E) (c : ι → ℝ) (x : E)
   rw [abs_mul, abs_of_nonneg (sq_nonneg ⟪b i, x⟫)]
   exact mul_le_mul_of_nonneg_left (inner_sq_le_norm_sq b i x) (abs_nonneg _)
 
-/-- A uniform bound on `diagQuad b (dᵢ aᵢ e^{τ hᵢ})` for `|τ| ≤ T` and `|dᵢ| ≤ D`. -/
+/-- **A uniform bound for diagonal quadratic forms with exponential coefficients.** Let $E$ be a
+real inner product space, let $b = (b_i)_{i \in \iota}$ be an orthonormal basis of $E$ indexed by a
+finite set $\iota$, and for real coefficients $c = (c_i)_{i \in \iota}$ write $q_{b,c}(x) = \sum_{i
+\in \iota} c_i \langle b_i, x \rangle^2$ for the quadratic form that is diagonal in $b$. Let $a_i
+\ge 0$, $h_i$ and $d_i$ be real numbers for $i \in \iota$, and let $D, T, \tau$ be real with $D \ge
+0$, $|d_i| \le D$ for every $i$ and $|\tau| \le T$. Then for every $x \in E$, with $c_i = d_i a_i
+e^{\tau h_i}$, $|q_{b,c}(x)| \le D \bigl( \sum_{i \in \iota} a_i e^{T |h_i|} \bigr) \lVert x
+\rVert^2$. -/
 theorem abs_diagQuad_exp_le (b : OrthonormalBasis ι ℝ E) {a h d : ι → ℝ} (ha : ∀ i, 0 ≤ a i)
     {D T τ : ℝ} (hD : 0 ≤ D) (hd : ∀ i, |d i| ≤ D) (hτ : |τ| ≤ T) (x : E) :
     |diagQuad b (fun i => d i * (a i * exp (τ * h i))) x| ≤
@@ -120,8 +151,13 @@ theorem abs_diagQuad_exp_le (b : OrthonormalBasis ι ℝ E) {a h d : ι → ℝ}
   exact mul_le_mul (hd i) (mul_le_mul_of_nonneg_left he (ha i))
     (mul_nonneg (ha i) (exp_pos _).le) hD
 
-/-- The derivative in `τ` of `diagQuad b (dᵢ aᵢ e^{τ hᵢ}) x` is
-`diagQuad b (dᵢ hᵢ aᵢ e^{τ hᵢ}) x`. -/
+/-- **Derivative of a diagonal quadratic form in an exponential parameter.** Let $E$ be a real inner
+product space, let $b = (b_i)_{i \in \iota}$ be an orthonormal basis of $E$ indexed by a finite set
+$\iota$, and for real coefficients $c = (c_i)_{i \in \iota}$ write $q_{b,c}(x) = \sum_{i \in \iota}
+c_i \langle b_i, x \rangle^2$ for the quadratic form that is diagonal in $b$. For real numbers $a_i,
+h_i, d_i$ ($i \in \iota$) and a fixed $x \in E$, the function $\tau \mapsto q_{b, (d_i a_i e^{\tau
+h_i})_i}(x)$ on $\mathbb{R}$ has, at every $\tau$, the derivative $q_{b, (d_i h_i a_i e^{\tau
+h_i})_i}(x)$. -/
 theorem hasDerivAt_diagQuad_exp (b : OrthonormalBasis ι ℝ E) (a h d : ι → ℝ) (x : E) (τ : ℝ) :
     HasDerivAt (fun τ => diagQuad b (fun i => d i * (a i * exp (τ * h i))) x)
       (diagQuad b (fun i => d i * h i * (a i * exp (τ * h i))) x) τ := by
@@ -136,9 +172,14 @@ theorem hasDerivAt_diagQuad_exp (b : OrthonormalBasis ι ℝ E) (a h d : ι → 
     ring
   exact HasDerivAt.fun_sum hi
 
-/-- The shift identity for diagonal quadratic forms that feeds the variance inequality: with
-`z = Σᵢ hᵢ ⟪bᵢ, u⟫ bᵢ`, `q (w + t z) = q w + 2 t (Q ((u + w) / 2) - Q ((u - w) / 2)) + t² R u` for
-`q = diagQuad b c`, `Q = diagQuad b (h c)`, `R = diagQuad b (h² c)`. -/
+/-- **A shift identity for diagonal quadratic forms.** Let $E$ be a real inner product space, let $b
+= (b_i)_{i \in \iota}$ be an orthonormal basis of $E$ indexed by a finite set $\iota$, and for real
+coefficients $c = (c_i)_{i \in \iota}$ write $q_{b,c}(x) = \sum_{i \in \iota} c_i \langle b_i, x
+\rangle^2$ for the quadratic form that is diagonal in $b$. Let $c_i$ and $h_i$ ($i \in \iota$) be
+real, and put $c' = (h_i c_i)_i$ and $c'' = (h_i^2 c_i)_i$. Then for every $u \in E$ there is $z \in
+E$ such that for all $w \in E$ and $t \in \mathbb{R}$, $q_{b,c}(w + t z) = q_{b,c}(w) + 2 t \bigl(
+q_{b,c'}(\tfrac{u + w}{2}) - q_{b,c'}(\tfrac{u - w}{2}) \bigr) + t^2 q_{b,c''}(u)$. This is the
+hypothesis of the variance inequality for quadratic weights, for diagonal forms. -/
 theorem diagQuad_shift (b : OrthonormalBasis ι ℝ E) (c h : ι → ℝ) (u : E) :
     ∃ z : E, ∀ (w : E) (t : ℝ), diagQuad b c (w + t • z) = diagQuad b c w +
       2 * t * (diagQuad b (fun i => h i * c i) ((1 / 2 : ℝ) • (u + w)) -
@@ -153,9 +194,15 @@ theorem diagQuad_shift (b : OrthonormalBasis ι ℝ E) (c h : ι → ℝ) (u : E
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- **First derivative.** For a compact set `K` and nonnegative weights `a`,
-`d/dτ ∫_K exp (-diagQuad b (aᵢ e^{τ hᵢ}) x) dx = -∫_K Q_τ(x) exp (-diagQuad b (aᵢ e^{τ hᵢ}) x) dx`
-with `Q_τ = diagQuad b (hᵢ aᵢ e^{τ hᵢ})`. -/
+/-- **First derivative of a diagonal Gaussian integral.** Let $E$ be a real inner product space of
+finite dimension $n$, with its standard Lebesgue measure (the unit cube of every orthonormal basis
+has volume $1$); let $b = (b_i)_{i \in \iota}$ be an orthonormal basis of $E$ indexed by a finite
+set $\iota$, and for real coefficients $c = (c_i)_{i \in \iota}$ write $q_{b,c}(x) = \sum_{i \in
+\iota} c_i \langle b_i, x \rangle^2$ for the quadratic form that is diagonal in $b$. Let $K
+\subseteq E$ be compact, $a_i \ge 0$ and $h_i$ real for $i \in \iota$. For $\tau \in \mathbb{R}$
+write $q_\tau = q_{b, (a_i e^{\tau h_i})_i}$ and $Q_\tau = q_{b, (h_i a_i e^{\tau h_i})_i}$. Then at
+every $\tau_0 \in \mathbb{R}$ the function $\tau \mapsto \int_K e^{-q_\tau(x)} \, dx$ has the
+derivative $-\int_K Q_{\tau_0}(x) e^{-q_{\tau_0}(x)} \, dx$. -/
 theorem hasDerivAt_integral_exp_neg_diagQuad {K : Set E} (hcomp : IsCompact K)
     (b : OrthonormalBasis ι ℝ E) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (h : ι → ℝ) (τ₀ : ℝ) :
     HasDerivAt (fun τ => ∫ x in K, exp (-diagQuad b (fun i => a i * exp (τ * h i)) x))
@@ -210,10 +257,16 @@ theorem hasDerivAt_integral_exp_neg_diagQuad {K : Set E} (hcomp : IsCompact K)
   · exact ContinuousOn.integrableOn_compact hcomp continuous_const.continuousOn
   · exact ae_of_all _ fun x τ _ => hderiv x τ
 
-/-- **Second derivative.** For a compact set `K` and nonnegative weights `a`, the derivative of
-`τ ↦ ∫_K Q_τ(x) exp (-q_τ(x)) dx` is `∫_K (R_τ(x) - Q_τ(x)²) exp (-q_τ(x)) dx`, where
-`q_τ = diagQuad b (aᵢ e^{τ hᵢ})`, `Q_τ = diagQuad b (hᵢ aᵢ e^{τ hᵢ})` and
-`R_τ = diagQuad b (hᵢ² aᵢ e^{τ hᵢ})`. -/
+/-- **Second derivative of a diagonal Gaussian integral.** Let $E$ be a real inner product space of
+finite dimension $n$, with its standard Lebesgue measure (the unit cube of every orthonormal basis
+has volume $1$); let $b = (b_i)_{i \in \iota}$ be an orthonormal basis of $E$ indexed by a finite
+set $\iota$, and for real coefficients $c = (c_i)_{i \in \iota}$ write $q_{b,c}(x) = \sum_{i \in
+\iota} c_i \langle b_i, x \rangle^2$ for the quadratic form that is diagonal in $b$. Let $K
+\subseteq E$ be compact, $a_i \ge 0$ and $h_i$ real for $i \in \iota$. For $\tau \in \mathbb{R}$
+write $q_\tau = q_{b, (a_i e^{\tau h_i})_i}$ and $Q_\tau = q_{b, (h_i a_i e^{\tau h_i})_i}$, and
+$R_\tau = q_{b, (h_i^2 a_i e^{\tau h_i})_i}$. Then at every $\tau_0 \in \mathbb{R}$ the function
+$\tau \mapsto \int_K Q_\tau(x) e^{-q_\tau(x)} \, dx$ has the derivative
+$\int_K \bigl( R_{\tau_0}(x) - Q_{\tau_0}(x)^2 \bigr) e^{-q_{\tau_0}(x)} \, dx$. -/
 theorem hasDerivAt_integral_diagQuad_mul_exp_neg {K : Set E} (hcomp : IsCompact K)
     (b : OrthonormalBasis ι ℝ E) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (h : ι → ℝ) (τ₀ : ℝ) :
     HasDerivAt (fun τ => ∫ x in K, diagQuad b (fun i => h i * (a i * exp (τ * h i))) x *
@@ -291,14 +344,18 @@ theorem hasDerivAt_integral_diagQuad_mul_exp_neg {K : Set E} (hcomp : IsCompact 
   · exact ContinuousOn.integrableOn_compact hcomp continuous_const.continuousOn
   · exact ae_of_all _ fun x τ _ => hderiv x τ
 
-/-- **The logarithmic derivative of the diagonal Gaussian integral.** Let `K` be a compact,
-convex, origin-symmetric set of positive volume, `b` an orthonormal basis, `a` nonnegative weights
-and `h` real exponents. Write `q_τ = diagQuad b (aᵢ e^{τ hᵢ})` and
-`Q_τ = diagQuad b (hᵢ aᵢ e^{τ hᵢ})`, and let `D τ = -(∫_K Q_τ e^{-q_τ}) / ∫_K e^{-q_τ}`. Then
-
-* `0 < ∫_K e^{-q_τ}` for every `τ`;
-* `D τ` is the derivative of `τ ↦ log ∫_K e^{-q_τ}` at every `τ`;
-* `D` is antitone. -/
+/-- **The logarithmic derivative of a diagonal Gaussian integral is nonincreasing.** Let $E$ be a
+real inner product space of finite dimension $n$, with its standard Lebesgue measure (the unit cube
+of every orthonormal basis has volume $1$); let $b = (b_i)_{i \in \iota}$ be an orthonormal basis of
+$E$ indexed by a finite set $\iota$, and for real coefficients $c = (c_i)_{i \in \iota}$ write
+$q_{b,c}(x) = \sum_{i \in \iota} c_i \langle b_i, x \rangle^2$ for the quadratic form that is
+diagonal in $b$. Let $K \subseteq E$ be compact, convex, symmetric about the origin ($-x \in K$
+whenever $x \in K$), and of positive Lebesgue measure, and let $a_i \ge 0$ and $h_i$ be real for $i
+\in \iota$. For $\tau \in \mathbb{R}$ write $q_\tau = q_{b, (a_i e^{\tau h_i})_i}$ and $Q_\tau =
+q_{b, (h_i a_i e^{\tau h_i})_i}$, $Z(\tau) = \int_K e^{-q_\tau(x)} \, dx$ and $D(\tau) = -\bigl(
+\int_K Q_\tau(x) e^{-q_\tau(x)} \, dx \bigr) / Z(\tau)$. Then (i) $Z(\tau) > 0$ for every $\tau$;
+(ii) at every $\tau$, $D(\tau)$ is the derivative of $\log Z$; and (iii) $D$ is nonincreasing on
+$\mathbb{R}$. -/
 theorem antitone_logDeriv_integral_exp_neg_diagQuad {K : Set E} (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (hpos : volume K ≠ 0)
     (b : OrthonormalBasis ι ℝ E) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (h : ι → ℝ) :
@@ -358,10 +415,13 @@ theorem antitone_logDeriv_integral_exp_neg_diagQuad {K : Set E} (hconv : Convex 
   simp only [hg, hg1] at hV ⊢
   nlinarith [hV]
 
-/-- **The Gaussian (B) theorem along a diagonal line** (Cordero-Erausquin–Fradelizi–Maurey). For a
-compact, convex, origin-symmetric set `K` of positive volume, an orthonormal basis `b`,
-nonnegative weights `a` and real exponents `h`, the function
-`τ ↦ log ∫_K exp (-Σᵢ aᵢ e^{τ hᵢ} ⟪bᵢ, x⟫²) dx` is concave on `ℝ`. -/
+/-- **The Gaussian (B) theorem along a line of diagonal maps.** Let $E$ be a real inner product
+space of finite dimension $n$, with its standard Lebesgue measure (the unit cube of every
+orthonormal basis has volume $1$), and let $(b_i)_{i \in \iota}$ be an orthonormal basis of $E$
+indexed by a finite set $\iota$. Let $K \subseteq E$ be compact, convex, symmetric about the origin
+($-x \in K$ whenever $x \in K$), and of positive Lebesgue measure, and let $a_i \ge 0$ and $h_i$ be
+real for $i \in \iota$. Then the function $\tau \mapsto \log \int_K \exp \bigl( -\sum_{i \in \iota}
+a_i e^{\tau h_i} \langle b_i, x \rangle^2 \bigr) \, dx$ is concave on $\mathbb{R}$. -/
 theorem concaveOn_log_integral_exp_neg_diagQuad {K : Set E} (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (hpos : volume K ≠ 0)
     (b : OrthonormalBasis ι ℝ E) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (h : ι → ℝ) :
@@ -378,11 +438,23 @@ theorem concaveOn_log_integral_exp_neg_diagQuad {K : Set E} (hconv : Convex ℝ 
   rw [this]
   exact hanti
 
-/-- **The Gaussian (B) theorem for diagonal matrices** (Cordero-Erausquin–Fradelizi–Maurey). For a
-compact, convex, origin-symmetric set `K` of positive volume, an orthonormal basis `b` and
-nonnegative weights `a`, the function `t ↦ log ∫_K exp (-Σᵢ aᵢ e^{tᵢ} ⟪bᵢ, x⟫²) dx` is concave on
-`ι → ℝ`. With `aᵢ = π / s²` and `tᵢ = 2 Mᵢ`, the integral is `sⁿ e^{-Σᵢ Mᵢ}` times the Gaussian
-measure `γ_s` of the image of `K` under the diagonal map `bᵢ ↦ e^{Mᵢ} bᵢ`. -/
+/-- **The Gaussian (B) theorem for diagonal maps.** Let $E$ be a real inner product space of finite
+dimension $n$, with its standard Lebesgue measure (the unit cube of every orthonormal basis has
+volume $1$), and let $(b_i)_{i \in \iota}$ be an orthonormal basis of $E$ indexed by a finite set
+$\iota$. Let $K \subseteq E$ be compact, convex, symmetric about the origin ($-x \in K$ whenever $x
+\in K$), and of positive Lebesgue measure, and let $a_i \ge 0$ for $i \in \iota$. Then the function
+$t \mapsto \log \int_K \exp \bigl( -\sum_{i \in \iota} a_i e^{t_i} \langle b_i, x \rangle^2 \bigr)
+\, dx$ is concave on $\mathbb{R}^\iota$.
+
+For $s > 0$, $a_i = \pi / s^2$ and $t_i = 2 M_i$, the integral equals $s^n e^{-\sum_i M_i}
+\gamma_s(e^M K)$, where $e^M$ is the linear map with $e^M b_i = e^{M_i} b_i$ and $\gamma_s(S) =
+s^{-n} \int_S e^{-\pi \lVert x \rVert^2 / s^2} \, dx$ is the Gaussian mass with parameter $s$; so
+the statement says that $M \mapsto \gamma_s(e^M K)$ is log-concave over diagonal maps.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 4.1, Theorem 4.5, which states the log-concavity of $M
+\mapsto \gamma_1(e^M K)$ over diagonal matrices $M$ for a symmetric convex body $K$ and credits it
+to Cordero-Erausquin, Fradelizi and Maurey. -/
 theorem concaveOn_log_integral_exp_neg_diagQuad_pi {K : Set E} (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (hpos : volume K ≠ 0)
     (b : OrthonormalBasis ι ℝ E) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) :
@@ -414,10 +486,16 @@ theorem concaveOn_log_integral_exp_neg_diagQuad_pi {K : Set E} (hconv : Convex �
   rw [h1, h0, hm] at hc'
   exact hc'
 
-/-- **Maximality at a critical point.** Let `K` be a compact, convex, origin-symmetric set of
-positive volume, `b` an orthonormal basis, `a` nonnegative weights and `h` real exponents. If
-`∫_K diagQuad b (hᵢ aᵢ) x · exp (-diagQuad b a x) dx = 0`, then for every `τ ≥ 0`,
-`∫_K exp (-Σᵢ aᵢ e^{τ hᵢ} ⟪bᵢ, x⟫²) dx ≤ ∫_K exp (-Σᵢ aᵢ ⟪bᵢ, x⟫²) dx`. -/
+/-- **Maximality at a critical point.** Let $E$ be a real inner product space of finite dimension
+$n$, with its standard Lebesgue measure (the unit cube of every orthonormal basis has volume $1$);
+let $b = (b_i)_{i \in \iota}$ be an orthonormal basis of $E$ indexed by a finite set $\iota$, and
+for real coefficients $c = (c_i)_{i \in \iota}$ write $q_{b,c}(x) = \sum_{i \in \iota} c_i \langle
+b_i, x \rangle^2$ for the quadratic form that is diagonal in $b$. Let $K \subseteq E$ be compact,
+convex, symmetric about the origin ($-x \in K$ whenever $x \in K$), and of positive Lebesgue
+measure, and let $a_i \ge 0$ and $h_i$ be real for $i \in \iota$. If $\int_K q_{b, (h_i a_i)_i}(x)
+\, e^{-q_{b,a}(x)} \, dx = 0$, then for every $\tau \ge 0$, $\int_K \exp \bigl( -\sum_{i \in \iota}
+a_i e^{\tau h_i} \langle b_i, x \rangle^2 \bigr) \, dx \le \int_K \exp \bigl( -\sum_{i \in \iota}
+a_i \langle b_i, x \rangle^2 \bigr) \, dx$. -/
 theorem integral_exp_neg_diagQuad_le_of_deriv_zero {K : Set E} (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (hpos : volume K ≠ 0)
     (b : OrthonormalBasis ι ℝ E) {a : ι → ℝ} (ha : ∀ i, 0 ≤ a i) (h : ι → ℝ)

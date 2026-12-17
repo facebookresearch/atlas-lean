@@ -35,9 +35,10 @@ space and let `q` be a convex even function. This file proves:
 
 ## References
 
-* A. Prékopa, *On logarithmic concave measures and functions*, Acta Sci. Math. 34 (1973).
+* A. Prékopa, *On logarithmic concave measures and functions*, Acta Sci. Math. 34 (1973)
+  (not read; unverified).
 * T. W. Anderson, *The integral of a symmetric unimodal function over a symmetric convex set and
-  some probability inequalities*, Proc. Amer. Math. Soc. 6 (1955).
+  some probability inequalities*, Proc. Amer. Math. Soc. 6 (1955) (not read; unverified).
 -/
 
 @[expose] public section
@@ -74,9 +75,12 @@ private theorem exp_sub_one_le_mul_exp (x : ℝ) : exp x - 1 ≤ x * exp x := by
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- **Prékopa–Leindler inequality** on a finite-dimensional real inner product space `E` with its
-Lebesgue measure: if `0 < t < 1` and `f x ^ (1 - t) * g y ^ t ≤ h ((1 - t) • x + t • y)` for all
-`x, y`, then `(∫⁻ f) ^ (1 - t) * (∫⁻ g) ^ t ≤ ∫⁻ h`. -/
+/-- **Prékopa–Leindler inequality.** Let $E$ be a finite-dimensional real inner product space with
+its standard Lebesgue measure (the unit cube of every orthonormal basis has volume $1$), let $0 < t
+< 1$, and let $f, g, h : E \to [0, \infty]$ be measurable functions with $f(x)^{1 - t} g(y)^t \le
+h((1 - t) x + t y)$ for all $x, y \in E$. Then $\bigl( \int_E f \bigr)^{1 - t} \bigl( \int_E g
+\bigr)^t \le \int_E h$, where the integrals are Lebesgue integrals with values in $[0, \infty]$ and
+$0 \cdot \infty = 0$. -/
 theorem prekopa_leindler_of_innerProductSpace {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1)
     {f g h : E → ℝ≥0∞} (hf : Measurable f) (hg : Measurable g) (hh : Measurable h)
     (hfgh : ∀ x y : E, f x ^ (1 - t) * g y ^ t ≤ h ((1 - t) • x + t • y)) :
@@ -93,9 +97,11 @@ theorem prekopa_leindler_of_innerProductSpace {t : ℝ} (ht0 : 0 < t) (ht1 : t <
   rw [map_add, map_smul, map_smul]
   exact this
 
-/-- **Anderson-type inequality.** Let `S` be a compact, convex, origin-symmetric set and `q` a
-continuous convex even function. Then for every vector `z`,
-`∫_S exp (-q (x + z)) dx ≤ ∫_S exp (-q x) dx`. -/
+/-- **An Anderson-type inequality.** Let $E$ be a finite-dimensional real inner product space with
+its standard Lebesgue measure (the unit cube of every orthonormal basis has volume $1$), let $S
+\subseteq E$ be compact, convex and symmetric about the origin ($-x \in S$ whenever $x \in S$), and
+let $q : E \to \mathbb{R}$ be continuous, convex and even ($q(-x) = q(x)$ for all $x$). Then for
+every $z \in E$, $\int_S e^{-q(x + z)} \, dx \le \int_S e^{-q(x)} \, dx$. -/
 theorem setIntegral_exp_neg_add_le {S : Set E} (hS : Convex ℝ S) (hSc : IsCompact S)
     (hsymm : ∀ x ∈ S, -x ∈ S) {q : E → ℝ} (hq : ConvexOn ℝ univ q) (hqc : Continuous q)
     (heven : ∀ x, q (-x) = q x) (z : E) :
@@ -160,10 +166,13 @@ theorem setIntegral_exp_neg_add_le {S : Set E} (hS : Convex ℝ S) (hSc : IsComp
   exact (ENNReal.ofReal_le_ofReal_iff
     (setIntegral_nonneg hSm fun x _ => (exp_pos _).le)).1 hPL
 
-/-- **Second-moment bound for log-concave weights on symmetric convex sets.** Let `S` be a
-compact, convex, origin-symmetric set, `q` a continuous convex even function, `ℓ` a continuous
-function, `z` a vector and `σ` a real number with `q (w + t • z) = q w + t * ℓ w + t ^ 2 * σ` for
-all `w` and `t`. Then `∫_S ℓ(w)² exp (-q w) dw ≤ 2 σ ∫_S exp (-q w) dw`. -/
+/-- **Second-moment bound for log-concave weights on symmetric convex sets.** Let $E$ be a
+finite-dimensional real inner product space with its standard Lebesgue measure (the unit cube of
+every orthonormal basis has volume $1$), let $S \subseteq E$ be compact, convex and symmetric about
+the origin, and let $q : E \to \mathbb{R}$ be continuous, convex and even. Let $\ell : E \to
+\mathbb{R}$ be continuous, $z \in E$ and $\sigma \in \mathbb{R}$, and assume $q(w + t z) = q(w) + t
+\, \ell(w) + t^2 \sigma$ for all $w \in E$ and $t \in \mathbb{R}$. Then $\int_S \ell(w)^2 e^{-q(w)}
+\, dw \le 2 \sigma \int_S e^{-q(w)} \, dw$. -/
 theorem setIntegral_sq_mul_exp_neg_le {S : Set E} (hS : Convex ℝ S) (hSc : IsCompact S)
     (hsymm : ∀ x ∈ S, -x ∈ S) {q ℓ : E → ℝ} (hq : ConvexOn ℝ univ q) (hqc : Continuous q)
     (heven : ∀ x, q (-x) = q x) (hℓ : Continuous ℓ) {z : E} {σ : ℝ}

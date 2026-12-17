@@ -19,7 +19,8 @@ public import Mathlib.MeasureTheory.Function.Jacobian
 
 A set `K` is in isotropic Gaussian position for the parameter `s` when the second-moment matrix
 of the Gaussian weight `exp (-π ‖x‖² / s²)` restricted to `K` is a positive multiple of the
-identity (`MathlibExt.GeometryOfNumbers.IsGaussIsotropic`). This file proves Bobkov's theorem
+identity (`MathlibExt.GeometryOfNumbers.IsGaussIsotropic`). This file proves Proposition 4.3 of
+Regev and Stephens-Davidowitz, which they credit to Bobkov
 (`MathlibExt.GeometryOfNumbers.gaussMass_image_le_of_isGaussIsotropic`): for a compact, convex,
 origin-symmetric body `K` with nonempty interior in isotropic Gaussian position, every linear
 map `A` of determinant `1` satisfies `γ_s(A K) ≤ γ_s(K)`.
@@ -37,11 +38,13 @@ Hence `g 1 ≤ g 0`, which is the claim.
 ## References
 
 * S. G. Bobkov, *On Milman's ellipsoids and M-position of convex bodies*, in: Concentration,
-  Functional Inequalities and Isoperimetry, Contemp. Math. 545 (2011), Proposition 3.1.
-* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1)
-  (2024), Proposition 4.4.
+  Functional Inequalities and Isoperimetry, Contemp. Math. 545 (2011), Proposition 3.1 (not read;
+  unverified).
+* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Section 4.1, Proposition 4.3 and Theorem 4.5.
 * D. Cordero-Erausquin, M. Fradelizi, B. Maurey, *The (B) conjecture for the Gaussian measure of
-  dilates of symmetric convex sets and related problems*, J. Funct. Anal. 214 (2004), 410–427.
+  dilates of symmetric convex sets and related problems*, J. Funct. Anal. 214 (2004), 410–427
+  (not read; unverified).
 -/
 
 @[expose] public section
@@ -58,10 +61,19 @@ open MathlibExt.ConvexGeometry
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- **Bobkov's theorem: isotropic Gaussian positions maximize the Gaussian mass.** Let `K` be a
-compact, convex, origin-symmetric set with nonempty interior that is in isotropic Gaussian
-position for the parameter `s > 0`. Then for every linear equivalence `A` of determinant `1`,
-`gaussMass s (A '' K) ≤ gaussMass s K`. -/
+/-- **Isotropic Gaussian positions maximize the Gaussian mass.** Let $E$ be a real inner product
+space of finite dimension $n$, with its standard Lebesgue measure (the unit cube of every
+orthonormal basis has volume $1$), and let $s > 0$. Write $\gamma_s(S) = s^{-n} \int_S e^{-\pi
+\lVert x \rVert^2 / s^2} \, dx$ for the Gaussian mass of a set $S$ with parameter $s$. A set $K$ is
+in isotropic Gaussian position for $s$ when there is $\alpha > 0$ with $\int_K e^{-\pi \lVert x
+\rVert^2 / s^2} \langle x, u \rangle \langle x, v \rangle \, dx = \alpha \langle u, v \rangle$ for
+all $u, v \in E$, that is, when the second-moment matrix of this Gaussian weight on $K$ is a
+positive multiple of the identity. Let $K \subseteq E$ be compact, convex, symmetric about the
+origin ($-x \in K$ whenever $x \in K$), with nonempty interior, and in isotropic Gaussian position
+for $s$. Then $\gamma_s(AK) \le \gamma_s(K)$ for every linear map $A$ of $E$ with $\det A = 1$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 4.1, Proposition 4.3, which credits it to Bobkov. -/
 theorem gaussMass_image_le_of_isGaussIsotropic (K : Set E) (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K) (hint : (interior K).Nonempty)
     {s : ℝ} (hs : 0 < s) (hiso : IsGaussIsotropic s K) (A : E ≃L[ℝ] E)
