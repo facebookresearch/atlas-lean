@@ -27,8 +27,10 @@ and $0$.
 - [Fubini's theorem for iterated integrals](integral-integral-swap.md)
 - [Tonelli's theorem for iterated integrals](lintegral-lintegral-swap.md): the form for functions with values in $[0, \infty]$, with no integrability hypothesis.
 - [Product integral as an iterated integral](product-integral-as-an-iterated-integral.md): compute a product integral one coordinate at a time.
+- [Tonelli's theorem as a product integral](lintegral-prod.md): the form of the previous statement for functions with values in $[0, \infty]$, with no integrability hypothesis.
 - [Measurability of vertical section measures](vertical-section-measures.md): the measure of the vertical section is a measurable function of the first coordinate.
 - [Measurability of horizontal section measures](horizontal-section-measures.md): the corresponding statement with the coordinates reversed.
+- [Measurability of a partial Bochner integral](integral-prod-right-measurable.md): integrating out the second coordinate keeps a function measurable, so the inner integrals of Fubini's theorem are measurable.
 - [Product measure by vertical sections](product-measure-vertical.md): the indicator case of integration in the vertical direction.
 - [Product measure by horizontal sections](product-measure-horizontal.md): the horizontal slicing formula for an indicator.
 - [Outer measure of a Cartesian rectangle](rectangle-product-measure.md): the values that specify the product on measurable rectangles.
