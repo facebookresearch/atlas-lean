@@ -97,7 +97,7 @@ class MoveLedgerGateTests(unittest.TestCase):
         files = {"graph/roadmap/README.md": "# Roadmap\n\n- [A](A/README.md)\n",
                  "graph/roadmap/A/README.md": "# A\n",
                  "graph/links/_defaults.json": '{"object": {"type": "lean", "uri": "../.."}}\n',
-                 "MathlibExt/Basic.lean": "theorem t : True := trivial\n",
+                 "library/MathlibExt/Basic.lean": "theorem t : True := trivial\n",
                  "scripts/card-moves.jsonl": json.dumps({"page": "A/older", "to": "A/p", "article_id": f"af_{20:024x}"})
                  + "\n",
                  "scripts/card-moves.d/20260101T000000Z-q.jsonl": json.dumps(
@@ -144,7 +144,7 @@ class MoveLedgerGateTests(unittest.TestCase):
         (tools / "python3").write_text("#!/bin/sh\nprintf '%s\\n' \"$@\" > \"$UV_ARGUMENTS\"\n"
                                        "exec \"$PYTHON\" \"$@\"\n")
         (tools / "python3").chmod(0o755)
-        lean = root / "MathlibExt" / "Basic.lean"
+        lean = root / "library" / "MathlibExt" / "Basic.lean"
         lean.chmod(0)
         try:
             result = subprocess.run(["bash", "-c", self.gate["run"]], cwd=root, capture_output=True, text=True, env={
@@ -162,8 +162,8 @@ class MoveLedgerGateTests(unittest.TestCase):
 
     def test_a_pull_request_is_checked_against_its_merge_commit_s_first_parent(self):
         unrelated = {
-            "Lean only": {"MathlibExt/Basic.lean": "theorem t : True := by trivial\n",
-                          "MathlibExt/New.lean": "theorem u : True := trivial\n"},
+            "Lean only": {"library/MathlibExt/Basic.lean": "theorem t : True := by trivial\n",
+                          "library/MathlibExt/New.lean": "theorem u : True := trivial\n"},
             "a blueprint change touching no ledger endpoint": {
                 "graph/roadmap/A/s.md": "# s\n", "graph/roadmap/A/r.md": "# r, edited\n",
                 "graph/links/A.jsonl": None},
@@ -217,7 +217,7 @@ class MoveLedgerGateTests(unittest.TestCase):
         # the combined ledger alone. So does a checkout that is no merge commit at all.
         stop = "HEAD is no merge commit with both of its parents here: the pull request's base cannot be read"
         root = self.repository()
-        self.pull_request(root, {"MathlibExt/New.lean": "theorem u : True := trivial\n"})
+        self.pull_request(root, {"library/MathlibExt/New.lean": "theorem u : True := trivial\n"})
         shallow = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, shallow)
         self.git(shallow, "clone", "-q", "--depth=1", f"file://{root}", "checkout")

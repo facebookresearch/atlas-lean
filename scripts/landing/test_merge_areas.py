@@ -52,8 +52,10 @@ class File(unittest.TestCase):
                              set(ENTRIES.values()) | {merge_areas.OTHER})
 
     def test_the_build_inputs_and_the_graphs_data_lie_where_the_tools_put_them(self):
-        for path in [f"{library}/A.lean" for library in ci_scope.LIBRARIES] + ["lean-toolchain", "lakefile.toml",
-                                                                                "lake-manifest.json"]:
+        # Each library keeps its sources in library/<name>/, library/tests/<name>/ for a test library (lakefile.toml).
+        sources = [f"library/{'tests/' if library.endswith('Test') else ''}{library}/A.lean"
+                   for library in ci_scope.LIBRARIES]
+        for path in sources + ["lean-toolchain", "lakefile.toml", "lake-manifest.json"]:
             self.assertEqual(merge_areas.area_of(path, ENTRIES), "lean", path)
         for path in sorted(ci_scope.GRAPH_FILES) + ["graph/roadmap/A.md", "scripts/card-moves.d/A.jsonl"]:
             self.assertEqual(merge_areas.area_of(path, ENTRIES), "graph", path)
@@ -79,12 +81,12 @@ class Command(unittest.TestCase):
         return code, out.getvalue(), err.getvalue()
 
     def test_it_prints_the_paths_outside_the_areas(self):
-        self.assertEqual(self.run_main("lean", "graph", "--", "MathlibExt/A.lean", "graph/a.md"), (0, "", ""))
-        self.assertEqual(self.run_main("lean", "--", "MathlibExt/A.lean", "docs/a.md", "NOTICE", "a\nb"),
+        self.assertEqual(self.run_main("lean", "graph", "--", "library/MathlibExt/A.lean", "graph/a.md"), (0, "", ""))
+        self.assertEqual(self.run_main("lean", "--", "library/MathlibExt/A.lean", "docs/a.md", "NOTICE", "a\nb"),
                          (1, "docs/a.md\tdocs\nNOTICE\tother\na\\nb\tother\n", ""))
         self.assertEqual(self.run_main("other", "--", "NOTICE"), (0, "", ""))
         # With no path after `--`, they come from its input, one a line, as `gh pr diff N --name-only` gives them.
-        self.assertEqual(self.run_main("lean", "--", given="MathlibExt/A.lean\ndocs/a.md\n"),
+        self.assertEqual(self.run_main("lean", "--", given="library/MathlibExt/A.lean\ndocs/a.md\n"),
                          (1, "docs/a.md\tdocs\n", ""))
         for args in ((), ("lean",), ("--", "x"), ("nowhere", "--", "x"), ("lean", "--")):  # no path at all: refused
             self.assertEqual(self.run_main(*args)[0], 2, args)
