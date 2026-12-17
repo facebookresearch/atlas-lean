@@ -22,3 +22,7 @@ Finitely axiomatized propositional calculi with modus ponens and substitution, a
 - [The Diophantine Hilbert calculus is consistent](diophantine-calculus-consistency.md)
 - [The Hilbert calculus attached to a one-variable identity](one-variable-identity-hilbert-calculus.md)
 - [Box-implication signature](box-imp.md)
+- [Implicational codes of nonempty words](implicational-word-codes.md)
+- [Word codes follow from the weakening axiom](word-codes-follow-from-weakening.md)
+- [Bokov’s calculus for a tag-system input](tag-system-input-calculus.md)
+- [The tag-system simulation axioms follow from weakening](tag-simulation-axioms-follow-from-weakening.md)
