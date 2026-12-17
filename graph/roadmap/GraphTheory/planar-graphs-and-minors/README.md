@@ -25,4 +25,4 @@ Graphs drawn in the plane and on the square lattice, crossing numbers, Euler's f
 - [Constant-distortion L¹ embedding of planar graph metrics](planar-metrics-l1-distortion.md)
 - [Ordinary crossing formula for complete bipartite graphs](complete-bipartite-ordinary-crossing-number.md)
 - [Hill formula for the ordinary crossing number of complete graphs](complete-graph-ordinary-crossing-number.md)
-- [Hamiltonian cycle in a cubic bipartite three-connected planar graph](barnette-hamiltonian-cycle.md)
+- [Barnette's conjecture on Hamiltonian cycles in cubic bipartite planar graphs](barnette-conjecture/README.md)
