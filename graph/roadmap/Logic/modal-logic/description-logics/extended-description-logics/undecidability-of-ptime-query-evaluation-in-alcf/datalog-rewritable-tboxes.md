@@ -6,7 +6,7 @@ For an [$\mathcal{ALCFI}$-TBox](tboxes-of-alc-alci-alcf-and-alcfi.md) $\mathcal 
 
 ## Remarks
 
-The source's claims beyond the statement above. Since $\mathrm{Datalog}^{\neq}$ programs are evaluable in polynomial time in data complexity, for which the source cites its reference [CGT89], a TBox $\mathcal T$ that is $\mathrm{Datalog}^{\neq}$-rewritable for $Q$ has $Q$-evaluation in PTime. The source also stresses that extending Datalog by inequalities is meaningful only for logics with functional roles (p. 9).
+The source's claims beyond the statement above. Since $\mathrm{Datalog}^{\neq}$ programs are evaluable in polynomial time in data complexity, for which the source cites its reference [CGT89], a TBox $\mathcal T$ that is $\mathrm{Datalog}^{\neq}$-rewritable for $Q$ has $Q$-evaluation in PTime (p. 9). The source also stresses that extending Datalog by inequalities is meaningful only for logics with functional roles (p. 9).
 
 ## Depends on
 
