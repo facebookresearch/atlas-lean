@@ -27,6 +27,7 @@ import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.ProductMeasure
 import Mathlib.Topology.ContinuousMap.Weierstrass
+import MathlibExt.Analysis.ODE.GronwallIntegral
 
 /-!
 # Founder mutations in the two-type tumour model: limit theorems
@@ -398,60 +399,6 @@ private lemma integral_unitInterval_negLog {r : ℝ} (hr : 0 < r) {f : ℝ → �
   · simp only [gammaPDFReal, ht, ↓reduceIte, ENNReal.ofReal_zero, ENNReal.toReal_zero,
       zero_smul, mem_Ici, Set.indicator_of_notMem, not_false_eq_true]
 
-private lemma integral_gronwall_zero {T C M : ℝ} (_hT : 0 ≤ T) (hC : 0 ≤ C) (hM : 0 ≤ M)
-    {u : ℝ → ℝ} (hu_meas : Measurable u) (hu0 : ∀ t ∈ Icc 0 T, 0 ≤ u t)
-    (huM : ∀ t ∈ Icc 0 T, u t ≤ M)
-    (hle : ∀ t ∈ Icc 0 T, u t ≤ C * ∫ v in (0 : ℝ)..t, u v) :
-    ∀ t ∈ Icc 0 T, u t = 0 := by
-  have hiter : ∀ n : ℕ, ∀ t ∈ Icc 0 T, u t ≤ M * (C * t) ^ n / (n.factorial : ℝ) := by
-    intro n
-    induction n with
-    | zero =>
-      intro t ht
-      simp only [pow_zero, mul_one, Nat.factorial_zero, Nat.cast_one, div_one]
-      exact huM t ht
-    | succ n ih =>
-      intro t ht
-      have hint1 : IntervalIntegrable u volume 0 t := by
-        refine IntervalIntegrable.mono_fun (intervalIntegrable_const (c := M))
-          hu_meas.aestronglyMeasurable ?_
-        filter_upwards [ae_restrict_mem measurableSet_uIoc] with v hv
-        rw [uIoc_of_le ht.1] at hv
-        have hvt : v ∈ Icc 0 T := ⟨hv.1.le, hv.2.trans ht.2⟩
-        rw [Real.norm_eq_abs, abs_of_nonneg (hu0 v hvt), Real.norm_eq_abs, abs_of_nonneg hM]
-        exact huM v hvt
-      have hint2 : IntervalIntegrable (fun v => M * (C * v) ^ n / (n.factorial : ℝ)) volume 0 t :=
-        ((continuous_const.mul ((continuous_const.mul continuous_id).pow n)).div_const _
-          |>.intervalIntegrable 0 t)
-      have hmono : ∫ v in (0 : ℝ)..t, u v ≤
-          ∫ v in (0 : ℝ)..t, M * (C * v) ^ n / (n.factorial : ℝ) :=
-        intervalIntegral.integral_mono_on ht.1 hint1 hint2 fun v hv =>
-          ih v ⟨hv.1, hv.2.trans ht.2⟩
-      have hcalc : ∫ v in (0 : ℝ)..t, M * (C * v) ^ n / (n.factorial : ℝ) =
-          M * C ^ n * t ^ (n + 1) / ((n + 1 : ℕ) * (n.factorial : ℝ)) := by
-        have hrew : (fun v : ℝ => M * (C * v) ^ n / (n.factorial : ℝ)) =
-            fun v => (M * C ^ n / (n.factorial : ℝ)) * v ^ n := by
-          funext v; rw [mul_pow]; ring
-        rw [hrew, intervalIntegral.integral_const_mul, integral_pow, zero_pow (Nat.succ_ne_zero n),
-          sub_zero]
-        have hfac : (n.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-        have hn1 : ((n : ℝ) + 1) ≠ 0 := by positivity
-        push_cast
-        field_simp [hfac, hn1]
-      calc u t ≤ C * ∫ v in (0 : ℝ)..t, u v := hle t ht
-        _ ≤ C * (M * C ^ n * t ^ (n + 1) / ((n + 1 : ℕ) * (n.factorial : ℝ))) := by
-          rw [← hcalc]; exact mul_le_mul_of_nonneg_left hmono hC
-        _ = M * (C * t) ^ (n + 1) / ((n + 1).factorial : ℝ) := by
-          rw [Nat.factorial_succ, mul_pow, pow_succ]
-          push_cast
-          ring
-  intro t ht
-  apply le_antisymm _ (hu0 t ht)
-  have hlim : Tendsto (fun n : ℕ => M * (C * t) ^ n / (n.factorial : ℝ)) atTop (𝓝 0) := by
-    have h1 := (Real.summable_pow_div_factorial (C * t)).tendsto_atTop_zero
-    simpa [mul_div_assoc] using h1.const_mul M
-  exact ge_of_tendsto' hlim fun n => hiter n t ht
-
 private noncomputable def bdPGF (l₁ τ z : ℝ) : ℝ :=
   1 - l₁ * (1 - z) / (1 - (1 - l₁) * Real.exp (-(l₁ * τ)) - (1 - Real.exp (-(l₁ * τ))) * z)
 
@@ -813,18 +760,27 @@ private lemma integral_enatPow_isAlive {l₁ τ z : ℝ} (hl₁0 : 0 < l₁) (hl
     unfold bdPGF
     fun_prop
   have hu_zero : u τ = 0 := by
-    refine integral_gronwall_zero (M := Real.exp ((2 - l₁) * τ) * 2) hτ (by norm_num : (0 : ℝ) ≤ 2)
-      (mul_nonneg (Real.exp_pos ((2 - l₁) * τ)).le (by norm_num : (0 : ℝ) ≤ 2)) hu_meas
-      (fun t _ => mul_nonneg (Real.exp_pos _).le (abs_nonneg _))
-      (fun t ht => ?_) (fun t ht => ?_) τ ⟨hτ, le_rfl⟩
-    · have h1 := hφ_bounds t
+    have hu0 : ∀ t ∈ Icc 0 τ, 0 ≤ u t := fun t _ =>
+      mul_nonneg (Real.exp_pos _).le (abs_nonneg _)
+    have huM : ∀ t ∈ Icc 0 τ, u t ≤ Real.exp ((2 - l₁) * τ) * 2 := by
+      intro t ht
+      have h1 := hφ_bounds t
       have h2 := bdPGF_mem_Icc hl₁0 hl₁1 ht.1 hz0 hz1
       have habs : |φ t - bdPGF l₁ t z| ≤ 2 := by
         rw [abs_le]; constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
       have hexp : Real.exp ((2 - l₁) * t) ≤ Real.exp ((2 - l₁) * τ) :=
         Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left ht.2 (by linarith))
       exact mul_le_mul hexp habs (abs_nonneg _) (Real.exp_pos _).le
-    · have hdiff : Real.exp ((2 - l₁) * t) * (φ t - bdPGF l₁ t z) =
+    have hu_int : IntegrableOn u (Icc 0 τ) volume := by
+      refine Measure.integrableOn_of_bounded measure_Icc_lt_top.ne hu_meas.aestronglyMeasurable
+        (M := Real.exp ((2 - l₁) * τ) * 2) ?_
+      filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
+      rw [Real.norm_eq_abs, abs_of_nonneg (hu0 t ht)]
+      exact huM t ht
+    have hle : ∀ t ∈ Icc 0 τ, u t ≤ 0 + 2 * ∫ v in (0 : ℝ)..t, u v := by
+      intro t ht
+      rw [zero_add]
+      have hdiff : Real.exp ((2 - l₁) * t) * (φ t - bdPGF l₁ t z) =
           ∫ v in (0 : ℝ)..t, Real.exp ((2 - l₁) * v) * (φ v ^ 2 - bdPGF l₁ v z ^ 2) := by
         have h1 := hφ_eq t ht.1
         have h2 := bdPGF_integral_eq hl₁0 ht.1 hz1
@@ -905,6 +861,10 @@ private lemma integral_enatPow_isAlive {l₁ τ z : ℝ} (hl₁0 : 0 < l₁) (hl
                   ≤ Real.exp ((2 - l₁) * v) * (2 * |φ v - bdPGF l₁ v z|) := by gcongr
                 _ = 2 * (Real.exp ((2 - l₁) * v) * |φ v - bdPGF l₁ v z|) := by ring
         _ = 2 * ∫ v in (0 : ℝ)..t, u v := intervalIntegral.integral_const_mul _ _
+    have hbound := MathlibExt.Analysis.ODE.le_mul_exp_of_le_add_integral
+      (a := 0) (K := 2) (T := τ) (by norm_num) hu_int hu0 hle τ ⟨hτ, le_rfl⟩
+    rw [zero_mul] at hbound
+    exact le_antisymm hbound (hu0 τ ⟨hτ, le_rfl⟩)
   have habs0 : |φ τ - bdPGF l₁ τ z| = 0 :=
     (mul_eq_zero.mp hu_zero).resolve_left (Real.exp_pos _).ne'
   exact sub_eq_zero.mp (abs_eq_zero.mp habs0)

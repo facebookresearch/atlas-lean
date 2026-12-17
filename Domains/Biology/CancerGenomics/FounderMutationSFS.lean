@@ -71,8 +71,8 @@ Lebesgue measure on `(0, ∞)` to the measure with tail `C x^{-α}`.
 * `neutralSFS_birth`, `birthMutations_eq`: Theorem 3, `M(t_f) = μ / f` (Eq. (7)), and the count
   `μ (e^{λ t} - 1)` from one cell at time `0`.
 
-The limit theorems of the source (Theorem 1 and Eq. (4) for the random model) are stated in
-`WantedExt.Biology.CancerGenomics.FounderMutationSFSWanted`.
+The limit theorems of the source (Theorem 1 and Eq. (4) for the random model) are proved in
+`Domains.Biology.CancerGenomics.FounderMutationSFSComplete`.
 
 ## References
 
