@@ -18,8 +18,16 @@ Every pure codimension-one analytic germ $(X,p)$ has a representative in some ne
 
 ## Expansion
 
-Attach the identification of each factor’s zero set with the relative closure of its connected regular sheet component in the proof of Corollary 6.6.3, p. 189.
+Work in the setting of the proof of Theorem 6.6.1: $p=0$, $X$ is a pure codimension-one subvariety of a polydisc $U'\times D\subset\mathbb C^{n-1}\times\mathbb C$, a Weierstrass polynomial $P$ of degree $m$ vanishes on $X$ with all zeros of $z_n\mapsto P(z',z_n)$ in $D$, and $E\subset U'$ is its discriminant set.
+
+- Prove that $X\setminus(E\times D)$ has at most $m$ topological components (Lebl, 2026, §6.6, proof of Theorem 6.6.1, pp. 188–189).
+- Prove that for each topological component $X'$ of $X\setminus(E\times D)$ there is a monic polynomial $F\in\mathcal O(U')[z_n]$ whose zero set in $U'\times D$ is the closure of $X'$ in $U'\times D$ (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 188).
+- Prove that if $M$ is a piece of a complex submanifold of dimension $n-1$ contained in a subvariety $X$ of dimension $n-1$, then $M$ agrees with $X_{\mathrm{reg}}$ on a dense open subset of $M$ (stated without proof in Lebl, 2026, §6.6, Exercise 6.6.4, p. 190).
+- Prove that the closure of $X\setminus(E\times D)$ in $U'\times D$ contains $X$ (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 189).
+- Prove that the zero set of a holomorphic function on a domain in $\mathbb C^n$ that is neither empty nor the whole domain is a subvariety of pure codimension one (Lebl, 2026, §6.5, Theorem 6.5.9, p. 187).
+- Prove that each topological component $X'$ of $X\setminus(E\times D)$ is a connected dense subset of the regular locus of its closure in $U'\times D$ (stated without proof in Lebl, 2026, §6.6, proof of Corollary 6.6.3, p. 189).
 
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §6.6, Corollary 6.6.3 and proof, p. 189, using the component construction on pp. 188–189.
+- Read in the author-hosted v4.5 copy, https://www.jirka.org/scv/scv.pdf (SHA-256 f64e4f8bb49adbe770fa5db59a83bd9d15b7ce8db674e001abecb5c79c1c25b4); step locators follow its printed page numbers.
