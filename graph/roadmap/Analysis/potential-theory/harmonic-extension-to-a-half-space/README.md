@@ -10,3 +10,6 @@
 - [Robin and Neumann data on the upper half-plane](robin-and-neumann-data-on-the-upper-half-plane/README.md)
 - [Fourier transform of a horizontal Poisson kernel slice](fourier-transform-of-a-poisson-kernel-slice.md)
 - [Harmonic Poisson extension with an $L^p$ boundary trace](poisson-extension-of-integrable-power-data.md)
+- [Young’s convolution bound for an integrable kernel](young-lp-l1-convolution-bound.md)
+- [Mass and tails of dilated integrable kernels](integrable-dilations-mass-and-tails.md)
+- [Maximal bound for radially nonincreasing convolution kernels](radial-convolution-maximal-bound.md)

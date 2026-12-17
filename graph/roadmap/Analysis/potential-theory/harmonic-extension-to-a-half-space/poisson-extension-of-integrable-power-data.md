@@ -28,11 +28,15 @@ The pointwise limit is along the vertical line above $x$; continuity of the boun
 
 ## Proof depends on
 
+
 - [Fourier transform of a horizontal Poisson kernel slice](fourier-transform-of-a-poisson-kernel-slice.md): the zero-frequency identity gives unit mass for the nonnegative kernel. Together with the dilation formula, this normalizes both boundary limits.
+- [Young’s convolution bound for an integrable kernel](young-lp-l1-convolution-bound.md)
+- [Mass and tails of dilated integrable kernels](integrable-dilations-mass-and-tails.md)
+- [Maximal bound for radially nonincreasing convolution kernels](radial-convolution-maximal-bound.md)
 
 ## Expansion
 
-Attach the convolution contraction, interior harmonicity, and the radial decreasing and finite-exponent approximation results invoked in Kinnunen, *Real Analysis*, §3.8, pp. 84–85.
+For the almost-everywhere vertical limit, attach the finite-exponent case of Kinnunen’s Theorem 3.14 (§3.3, pp. 67–69). The linked radial maximal bound and dilation lemma support that proof; it also uses the weak $L^1$ and strong $L^p$ Hardy–Littlewood maximal estimates (Theorems 2.17 and 2.22) and density of compactly supported continuous functions in $L^p$ (Theorem 1.57). For the norm limit, attach the integrable-kernel approximation theorem for $1\le p<\infty$ (Theorem 3.18, §3.4, pp. 70–72), whose proof uses the dilation lemma and continuity of translations in $L^p$ (Theorem 1.61). For interior harmonicity, verify that the Poisson kernel has zero Laplacian in the open half-space and justify passing the second horizontal and height derivatives under the convolution integral for $L^p$ data. Section 3.8, p. 85, states the Laplace equation without proving it.
 
 ## Sources
 
