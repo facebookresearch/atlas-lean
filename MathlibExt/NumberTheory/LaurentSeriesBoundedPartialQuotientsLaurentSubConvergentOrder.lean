@@ -29,44 +29,6 @@ namespace MetaMathlibExt
 
 section LaurentContinuedFraction
 
-private theorem exists_polyPart {K : Type*} [Field K] (x : LaurentSeries K) :
-    ∃ B : Polynomial K, polyToLaurentInv B = laurentPolyPart x := by
-  classical
-  refine ⟨∑ i ∈ Finset.Icc x.order 0, Polynomial.monomial (-i).toNat (x.coeff i), ?_⟩
-  unfold polyToLaurentInv
-  rw [map_sum]
-  have hterm (i : ℤ) (hi : i ∈ Finset.Icc x.order 0) :
-      Polynomial.aeval (laurentInvVar K) (Polynomial.monomial (-i).toNat (x.coeff i)) =
-        HahnSeries.single i (x.coeff i) := by
-    have hi' := (Finset.mem_Icc.mp hi).2
-    rw [Polynomial.aeval_monomial, LaurentSeries.algebraMap_apply, HahnSeries.C_apply]
-    simp [laurentInvVar, HahnSeries.single_pow, HahnSeries.single_mul_single,
-      Int.toNat_of_nonneg (show 0 ≤ -i by omega)]
-  rw [Finset.sum_congr rfl hterm]
-  ext j
-  simp only [HahnSeries.coeff_sum, HahnSeries.coeff_single, laurentPolyPart_coeff]
-  by_cases hj : j ≤ 0
-  · rw [Finset.sum_eq_single j]
-    · simp [hj]
-    · intro i _ hij
-      simp [Ne.symm hij]
-    · intro hj'
-      have hlt : j < x.order := by
-        simp only [Finset.mem_Icc, hj, and_true, not_le] at hj'
-        exact hj'
-      simp [HahnSeries.coeff_eq_zero_of_lt_order hlt]
-  · rw [Finset.sum_eq_zero]
-    · simp [hj]
-    · intro i hi
-      have hi' := (Finset.mem_Icc.mp hi).2
-      simp [show j ≠ i by omega]
-
-private theorem order_inv {K : Type*} [Field K] (x : LaurentSeries K) (hx : x ≠ 0) :
-    x⁻¹.order = -x.order := by
-  have h := HahnSeries.order_mul hx (inv_ne_zero hx)
-  rw [mul_inv_cancel₀ hx, HahnSeries.order_one] at h
-  omega
-
 private theorem polyPart_eq_zero {K : Type*} [Field K] {y : LaurentSeries K}
     (hy : 0 < y.order) : laurentPolyPart y = 0 := by
   ext n
@@ -102,7 +64,7 @@ private theorem polyPart_order {K : Type*} [Field K] {y : LaurentSeries K}
 private theorem sub_polyPart_order {K : Type*} [Field K] {α : LaurentSeries K}
     (hα : LaurentIsIrrational α) (h0 : α.order ≤ 0) :
     α.order < (α - laurentPolyPart α).order := by
-  obtain ⟨B, hB⟩ := exists_polyPart α
+  obtain ⟨B, hB⟩ := exists_polyToLaurentInv_eq_laurentPolyPart α
   have hr : α - laurentPolyPart α ≠ 0 := sub_ne_zero.mpr fun h =>
     not_laurentIsIrrational_polyToLaurentInv B (h.trans hB.symm ▸ hα)
   have hvan (m : ℤ) (hm : m ≤ α.order) : (α - laurentPolyPart α).coeff m = 0 := by
@@ -121,7 +83,7 @@ private theorem partialQuotient_one_order {K : Type*} [Field K] {α : LaurentSer
     rintro rfl
     simp [HahnSeries.order_zero] at hpos
   have hA1ord : (laurentCompleteQuotient α 1).order = -α.order := by
-    rw [hA1, order_inv α hα0]
+    rw [hA1, LaurentSeries.order_inv α hα0]
   have hb1 : laurentPartialQuotient α 1 =
       laurentPolyPart (laurentCompleteQuotient α 1) := rfl
   rw [hb1, polyPart_order (by omega : (laurentCompleteQuotient α 1).order ≤ 0), hA1ord]
