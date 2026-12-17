@@ -23,10 +23,11 @@ the ratio being `0` when `SubGr n ℓ Q W` is empty.
 
 ## Main definitions
 
-* `GrassmannZoomData n ℓ`: the zoom-in graphs, for subspaces of dimension less than `ℓ`, the
-  zoom-out graphs, and a predicate on finite vertex sets with parameters `r` and `ε`.
-* `zoomInAndZoomOut n ℓ`: these data built from the induced subgraphs of `Gr n ℓ` and from the
-  conditional densities, together with the proof that they are exactly those.
+* `GrassmannZoomData n ℓ`: a graph on the vertices containing `Q` for each subspace `Q` of
+  dimension less than `ℓ`, a graph on the vertices contained in `W` for each subspace `W`, and a
+  predicate on finite vertex sets with parameters `r` and `ε`.
+* `zoomInAndZoomOut n ℓ`: the zoom-in and zoom-out subgraphs of `Gr n ℓ` and the pseudorandomness
+  predicate, as such data, together with the equations that characterize the three components.
 -/
 
 @[expose] public section
@@ -38,12 +39,17 @@ open MathlibExt.Combinatorics.PseudorandomGrassmannWanted.PseudorandomGrassmann
 
 local notation "𝔽₂" => ZMod 2
 
+-- The data that `zoomInAndZoomOut` builds; the docstring of `zoomInAndZoomOut` describes them.
+@[nolint docBlame]
 structure GrassmannZoomData (n ℓ : ℕ) where
   zoomIn : (Q : Submodule 𝔽₂ (Fin n → 𝔽₂)) → finrank 𝔽₂ Q < ℓ →
     SimpleGraph {L : GrVertex n ℓ // Q ≤ L.val}
   zoomOut : (W : Submodule 𝔽₂ (Fin n → 𝔽₂)) →
     SimpleGraph {L : GrVertex n ℓ // L.val ≤ W}
   pseudorandom : Finset (GrVertex n ℓ) → ℕ → ℝ → Prop
+
+attribute [nolint docBlame] GrassmannZoomData.zoomIn GrassmannZoomData.zoomOut
+  GrassmannZoomData.pseudorandom
 
 open Classical in
 /-- **Zoom-in and zoom-out subgraphs of the Grassmann graph.** For the Grassmann graph
