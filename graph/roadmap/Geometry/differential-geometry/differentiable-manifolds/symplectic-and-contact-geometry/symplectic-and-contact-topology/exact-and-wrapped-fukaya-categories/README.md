@@ -18,3 +18,7 @@ Builds on [Linear and local symplectic geometry](../linear-and-local-symplectic-
 - [Symplectic cohomology of a Liouville domain](symplectic-cohomology-of-a-liouville-domain.md)
 - [Viterbo restriction functor for Liouville subdomains](viterbo-restriction-functor-for-liouville-subdomains.md)
 - [Ends of one-dimensional Floer polygon moduli](ends-of-one-dimensional-polygon-moduli.md)
+- [Hamiltonians adapted to a Liouville subdomain](two-boundary-restriction-hamiltonian.md)
+- [Radial construction of a two-boundary restriction Hamiltonian](radial-restriction-hamiltonian-exists.md)
+- [Interior and exterior Hamiltonian chords for restriction](interior-exterior-hamiltonian-chords.md)
+- [Small-parameter vertices of a cascade form a rooted subtree](small-parameter-cascade-subtree.md)

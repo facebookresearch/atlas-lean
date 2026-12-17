@@ -22,22 +22,28 @@ sending each brane $L$ to the completion of $L \cap W_{\mathrm{in}}$, acting as 
 
 ## Depends on
 
+
 - [The wrapped Fukaya $A_\infty$-category $\mathcal W(\widehat W)$](wrapped-fukaya-category-of-a-liouville-manifold.md)
 - [Symplectic cohomology of a Liouville domain](symplectic-cohomology-of-a-liouville-domain.md)
+- [Liouville domains and symplectic completion](liouville-domain-and-symplectic-completion.md)
+- [Exact, graded, and Spin Lagrangian branes](exact-graded-and-spin-lagrangian-branes.md)
 
 ## Proof depends on
+
 
 - [The wrapped Fukaya $A_\infty$-category $\mathcal W(\widehat W)$](wrapped-fukaya-category-of-a-liouville-manifold.md)
 - [Symplectic cohomology of a Liouville domain](symplectic-cohomology-of-a-liouville-domain.md)
 - [Integrated maximum principle for wrapped Floer curves](maximum-principle-for-wrapped-floer-solutions.md)
+- [Hamiltonians adapted to a Liouville subdomain](two-boundary-restriction-hamiltonian.md)
+- [Radial construction of a two-boundary restriction Hamiltonian](radial-restriction-hamiltonian-exists.md)
+- [Interior and exterior Hamiltonian chords for restriction](interior-exterior-hamiltonian-chords.md)
+- [Small-parameter vertices of a cascade form a rooted subtree](small-parameter-cascade-subtree.md)
 
 ## Expansion
 
-An expansion of Viterbo restriction into intermediate results requires:
-
-- **Neck-stretching and step-shaped Hamiltonians:** constructing a cofinal family of admissible Hamiltonians on $\widehat W$ that are linear on both $\partial W_{\mathrm{in}}$ and $\partial W$, and proving the no-escape lemma separating curves in $W_{\mathrm{in}}$ from curves entering $W \setminus W_{\mathrm{in}}$;
-- **Subcomplex filtration by interior chords:** proving that for sufficiently long cylindrical necks along $\partial W_{\mathrm{in}}$, all rigid polygons with inputs in $W_{\mathrm{in}}$ remain inside $W_{\mathrm{in}}$, making the exterior chords an $A_\infty$-sub-ideal whose quotient is $\mathcal W(\widehat W_{\mathrm{in}})$;
-- **Popsicle moduli and continuation cascades:** constructing the $A_\infty$ quasi-equivalence between the neck-stretched model and the standard wrapped Fukaya category (Abouzaid–Seidel 2010 §5).
+- **Neck-stretching and step-shaped Hamiltonians:** The adapted Hamiltonian and its radial construction give a two-boundary profile for a subdomain with the restricted primitive. Construct the cofinal admissible family on the completion with the required linear behavior at both boundaries, justify its use for the exact embeddings in the statement, and prove the no-escape estimate separating curves confined to the inner domain from those entering the exterior.
+- **Subcomplex filtration by interior chords:** The decomposition of generators into interior and exterior chords does not control polygon counts. For weights at or above the required threshold and sufficiently small rescaling parameter $\rho$, establish that a polygon whose output is an interior chord has only interior inputs and has image in the rescaled inner domain $M^{\mathrm{in},\rho}$ (Abouzaid–Seidel, Lemma 7.4 and equation (99)). Use the resulting vanishing of interior-output terms with an exterior input to justify the $A_\infty$-ideal of exterior chords and identify the quotient with the inner wrapped category in a model where this holds. The full restriction functor includes continuation corrections and is not in general the bare projection.
+- **Popsicle moduli and continuation cascades:** The small-parameter subtree property supplies the combinatorial split used in the cascade construction. Construct and compactify the relevant popsicle and cascade moduli spaces, derive the continuation corrections and their functor identities, and establish the claimed $A_\infty$ quasi-equivalence between the neck-stretched and standard models. Distinguish that comparison from the extension in §5.1 from a high-weight subcategory, and reconcile the statement's object hypotheses with the stronger relative exactness condition in §4.1.
 
 ## Sources
 
