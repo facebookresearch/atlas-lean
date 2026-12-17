@@ -14,3 +14,7 @@ The articles treat curvature through local defining functions, the shape operato
 - [The Gauss map and total curvature](gauss-map-and-total-curvature/README.md)
 - [Minimal surfaces in Euclidean three-space](minimal-surfaces/README.md)
 - [Mean curvature flow and variational hypersurface theory](geometric-flows-and-variational-hypersurfaces/README.md)
+- [The quadratic height in tangent coordinates](quadratic-height-hessian.md)
+- [Principal curvatures from the height Hessian](graph-principal-curvatures.md)
+- [Principal lines from the height Hessian](graph-principal-lines.md)
+- [Principal axes of the quadratic contact graph](principal-axes-of-contact.md)
