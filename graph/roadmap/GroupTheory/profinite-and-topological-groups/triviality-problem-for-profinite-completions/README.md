@@ -16,3 +16,7 @@ Undecidability of the existence of finite quotients of finitely presented groups
 - [Attaching copies along generators preserves and reflects triviality](attachment-preserves-triviality.md)
 - [The attachment group has no nontrivial finite quotient](attachment-excludes-finite-quotients.md)
 - [Universal central extensions preserve the absence of finite quotients](uce-preserves-no-finite-quotients.md)
+- [Fiber product of a group surjection with itself](fiber-product-of-a-surjection.md)
+- [The quotient completion detects surjectivity for fiber products](profinite-surjectivity-fiber-product.md)
+- [Counting maps onto a nonabelian finite simple group via commuting normal subgroups](simple-quotient-epimorphism-count.md)
+- [When a finitely generated fiber product and its ambient product have equal epimorphism counts](fiber-product-simple-quotient-count.md)
