@@ -9,6 +9,9 @@ This topic collects such convergence theorems and explicit bounds. Set sums
 count each integer once; pair-indexed sums are identified explicitly. None
 of the prime-pattern convergence statements assumes that the pattern occurs
 infinitely often.
+- [Exponent-one part of a positive integer](prime-exponent-one-part.md)
+- [Quadratic part of a positive integer](quadratic-part-of-integer.md)
+- [A counting bound for integers with many distinct prime divisors](many-distinct-prime-factors-count.md)
 
 ## Prime and pseudoprime sets
 
