@@ -220,7 +220,7 @@ private theorem sa_b_sq_le (n : ℕ) :
   linarith
 
 /-- Translation by one in every coordinate is measurable. -/
-private theorem sa_b_meas_add_one [Finite ι] :
+private theorem sa_b_meas_add_one :
     Measurable (fun y : ι → ℝ => fun i => y i + 1) := by
   rw [measurable_pi_iff]
   intro i
@@ -245,7 +245,7 @@ private theorem sa_b_growth_one [Finite ι] (v : ι → ℝ) (hv : ∀ i, 0 < v 
 
 /-- Zero noise is centered with zero envelope. -/
 private theorem sa_b_centered_of_zero {m0 : MeasurableSpace Ω} (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (ℱ : Filtration ℕ m0) (t : ℕ) {w : Ω → ℝ} {B : Ω → ℝ}
+    (ℱ : Filtration ℕ m0) (t : ℕ) {w : Ω → ℝ} {B : Ω → ℝ}
     (hw : ∀ ω, w ω = 0) : IsCenteredNoise (ℱ t) μ w B := by
   constructor
   · have hInt : (fun ω : Ω => ENNReal.ofReal (w ω ^ 2)) = 0 := by
