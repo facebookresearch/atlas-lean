@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Basic.Complex.Basic
-public import Mathlib.RingTheory.MvPowerSeries.Basic
+public import MathlibExt.RingTheory.MvPowerSeries.HadamardProduct
 
 /-!
 # The Hadamard product of multivariate formal power series
@@ -21,7 +21,8 @@ vector gives their Hadamard product.
 
 * `hadamardProduct`: for complex formal power series $F$ and $G$ in $d$ variables, with
   $d \ge 1$, the series $F \odot G$ with the coefficientwise products as coefficients, and its
-  coefficient formula `coeff_hadamardProduct`.
+  coefficient formula `coeff_hadamardProduct`. It is the case of complex series in $d$ variables
+  of `MvPowerSeries.mvHadamardProduct`.
 
 ## References
 
@@ -39,14 +40,15 @@ series in $\mathbb{C}[[z_1, \dots, z_d]]$, where $z^r = z_1^{r_1} \cdots z_d^{r_
 vector $r = (r_1, \dots, r_d) \in \mathbb{N}^d$. Their Hadamard product $F \odot G$ is defined by
 $(F \odot G)(z) = \sum_{r \in \mathbb{N}^d} a_r b_r z^r$: its coefficient at each exponent vector
 $r$ is the product $a_r b_r$ of the coefficients of $F$ and $G$ at $r$. The hypothesis
-$d \ge 1$, that there is at least one variable, is kept from the setting; the formula does not
-use it.
+$d \ge 1$, that there is at least one variable, is kept from the setting; the same formula
+defines the Hadamard product of formal power series in any family of variables with coefficients
+in any semiring, with no bound on $d$.
 
 Source: [R. Pemantle, M. C. Wilson and S. Melczer, *Analytic Combinatorics in Several Variables*
 (§2.1, p. 33, and §2.4.1, Example 2.31, p. 63)][pemantle2024acsv]. -/
 noncomputable def hadamardProduct (d : ℕ) (_hd : 1 ≤ d) (F G : MvPowerSeries (Fin d) ℂ) :
     MvPowerSeries (Fin d) ℂ :=
-  fun r => MvPowerSeries.coeff r F * MvPowerSeries.coeff r G
+  MvPowerSeries.mvHadamardProduct F G
 
 -- The coefficient of the Hadamard product at an exponent vector is the product of the
 -- coefficients of the two series there.

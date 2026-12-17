@@ -15,7 +15,8 @@ import MathlibExt.Combinatorics.Enumerative.HadamardProduct
 
 The coefficient formula; commutativity; the series with every coefficient `1` as a unit; the
 products of the variables; and, in one variable, the geometric series with coefficients `2 ^ n`
-and `3 ^ n`, whose Hadamard product has coefficients `6 ^ n`.
+and `3 ^ n`, whose Hadamard product has coefficients `6 ^ n`. The definition is the case of
+complex series in `d` variables of `MvPowerSeries.mvHadamardProduct`.
 -/
 
 namespace MathlibExtTest.Combinatorics.HadamardProduct
@@ -68,5 +69,10 @@ example :
   change (2 : ℂ) ^ r 0 * 3 ^ r 0 = 6 ^ r 0
   rw [← mul_pow]
   norm_num
+
+-- The page's definition is the general one, for complex series in `d` variables.
+example (d : ℕ) (hd : 1 ≤ d) (F G : MvPowerSeries (Fin d) ℂ) :
+    hadamardProduct d hd F G = MvPowerSeries.mvHadamardProduct F G :=
+  rfl
 
 end MathlibExtTest.Combinatorics.HadamardProduct
