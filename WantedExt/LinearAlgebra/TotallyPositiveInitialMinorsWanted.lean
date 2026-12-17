@@ -43,28 +43,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Eventual total positivity of hyper-Fibonacci Toeplitz matrices.** Let $p, a, b$ be integers
-with $p \ge 1$, $a \ge 0$ and $b > 0$, put $\Delta = a^2 + pab - b^2$, let $W^{(r)}_{p,n}$
-denote the generalized hyper-Fibonacci numbers, and let $r \ge 1$ be a natural number. For a
-natural number $s$ write $T_s$ for the real $(r+2) \times (r+2)$ Toeplitz matrix with entry
-$W^{(r)}_{p,s+i-j}$ in row $i$ and column $j$ ($0 \le i, j \le r+1$). If $\Delta > 0$, there is a
-natural number $N$ such that $T_{2n}$ has positive minors (is totally positive) for every
-$n \ge N$; if $\Delta < 0$, there is a natural number $N$ such that $T_{2n+1}$ has positive
-minors for every $n \ge N$.
-
-Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of
-Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer
-Sequences 29 (2026), Article 26.2.5, Theorem 12 (`jis-2026-26.2.5-thm-12`).
-(not read; unverified) -/
-public theorem_wanted generalizedHyperFibonacci_toeplitz_hasPositiveMinors (p a b : ℤ)
-    (hp : 1 ≤ p) (ha : 0 ≤ a) (hb : 0 < b) (r : ℕ) (hr : 1 ≤ r) :
-    (0 < a ^ 2 + p * a * b - b ^ 2 → ∃ N : ℕ, ∀ n ≥ N,
-      Matrix.HasPositiveMinors (Matrix.of fun i j : Fin (r + 2) =>
-        (generalizedHyperFibonacci p a b r (2 * n + i - j) : ℝ))) ∧
-    (a ^ 2 + p * a * b - b ^ 2 < 0 → ∃ N : ℕ, ∀ n ≥ N,
-      Matrix.HasPositiveMinors (Matrix.of fun i j : Fin (r + 2) =>
-        (generalizedHyperFibonacci p a b r (2 * n + 1 + i - j) : ℝ)))
-
 /-- **Eventually positive bounded-order minors of hyper-Fibonacci Toeplitz matrices.** Let
 $p, a, b$ be integers with $p \ge 1$, $a \ge 0$ and $b > 0$, let $W^{(r)}_{p,n}$ denote the
 generalized hyper-Fibonacci numbers, and let $r \ge 1$ be a natural number. For a natural number
