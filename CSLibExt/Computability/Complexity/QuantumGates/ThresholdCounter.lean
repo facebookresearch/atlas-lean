@@ -593,6 +593,14 @@ private theorem fredkinGates_wellFormed {N c x y : ℕ} (hcx : c ≠ x) (hcy : c
   · exact toffoliGates_wellFormed hcx hcy hxy hcN hxN hyN g h
   · exact controlledGate_wellFormed xGate xGate_unitary (Ne.symm hxy) hyN hxN
 
+/-- A one-hot state with marker at cell `p` holds `0` at every work cell
+`j < thresholdWork k` with `j ≠ p`. -/
+private theorem thresholdOneHot_eq_zero {N k : ℕ}
+    {L : Fin (k + 1 + thresholdWork k) → ℕ} {p : ℕ} {s : Fin (2 ^ N)}
+    (hs : thresholdOneHot N k L p s) {j : ℕ} (hj : j < thresholdWork k) (hjp : j ≠ p) :
+    qBit (thresholdWorkPos k L j) s.val = 0 := by
+  rw [hs j hj, ite_eq_right hjp]
+
 /-- Flipping cells `n + 1` then `n` moves a one-hot marker from `n` to `n + 1`,
 fixing everything off the work cells. -/
 private theorem thresholdOneHot_move {N k : ℕ}
@@ -606,26 +614,11 @@ private theorem thresholdOneHot_move {N k : ℕ}
   have hn' : n < thresholdWork k := by
     simp only [thresholdWork] at hn ⊢
     omega
-  have hpos_lt : ∀ j, j < thresholdWork k → thresholdWorkPos k L j < N := by
-    intro j hj
-    unfold thresholdWorkPos
-    simp only [dite_eq_left hj]
-    exact hLN _
-  have hpos_inj : ∀ {j1 j2}, j1 < thresholdWork k → j2 < thresholdWork k →
-      thresholdWorkPos k L j1 = thresholdWorkPos k L j2 → j1 = j2 := by
-    intro j1 j2 h1 h2 heq
-    unfold thresholdWorkPos at heq
-    simp only [dite_eq_left h1, dite_eq_left h2] at heq
-    have hFin : Fin.natAdd (k + 1) (⟨j1, h1⟩ : Fin (thresholdWork k)) =
-        Fin.natAdd (k + 1) (⟨j2, h2⟩ : Fin (thresholdWork k)) := hL heq
-    have hFin2 : (⟨j1, h1⟩ : Fin (thresholdWork k)) = ⟨j2, h2⟩ :=
-      (Fin.natAdd_injective _ _) hFin
-    exact congrArg Fin.val hFin2
-  have haN : thresholdWorkPos k L n < N := hpos_lt n hn'
-  have hbN : thresholdWorkPos k L (n + 1) < N := hpos_lt (n + 1) hn
+  have haN : thresholdWorkPos k L n < N := thresholdWorkPos_lt hLN hn'
+  have hbN : thresholdWorkPos k L (n + 1) < N := thresholdWorkPos_lt hLN hn
   have hne_pos : thresholdWorkPos k L n ≠ thresholdWorkPos k L (n + 1) := by
     intro hcon
-    have : n = n + 1 := hpos_inj hn' hn hcon
+    have : n = n + 1 := thresholdWorkPos_inj (N := N) hL hn' hn hcon
     omega
   constructor
   · unfold thresholdOneHot
@@ -635,10 +628,8 @@ private theorem thresholdOneHot_move {N k : ℕ}
       have h_outer := qBit_flipBit_of_ne (Ne.symm hne_pos)
         (flipBit N (thresholdWorkPos k L (n + 1)) s)
       have h_inner := qBit_flipBit_self hbN s
-      have hs_val : qBit (thresholdWorkPos k L (n + 1)) s.val = 0 := by
-        have h := hs (n + 1) hn
-        rw [ite_eq_right (by omega : n + 1 ≠ n)] at h
-        exact h
+      have hs_val : qBit (thresholdWorkPos k L (n + 1)) s.val = 0 :=
+        thresholdOneHot_eq_zero hs hn (by omega)
       rw [h_outer, h_inner, hs_val, ite_eq_left rfl]
       decide
     · by_cases hj_eq : j = n
@@ -655,17 +646,15 @@ private theorem thresholdOneHot_move {N k : ℕ}
         decide
       · have hj_ne_a : thresholdWorkPos k L j ≠ thresholdWorkPos k L n := by
           intro hcon
-          exact hj_eq (hpos_inj hj hn' hcon)
+          exact hj_eq (thresholdWorkPos_inj (N := N) hL hj hn' hcon)
         have hj_ne_b : thresholdWorkPos k L j ≠ thresholdWorkPos k L (n + 1) := by
           intro hcon
-          exact hj_succ (hpos_inj hj hn hcon)
+          exact hj_succ (thresholdWorkPos_inj (N := N) hL hj hn hcon)
         have h_outer := qBit_flipBit_of_ne hj_ne_a
           (flipBit N (thresholdWorkPos k L (n + 1)) s)
         have h_inner := qBit_flipBit_of_ne hj_ne_b s
-        have hs_val : qBit (thresholdWorkPos k L j) s.val = 0 := by
-          have h := hs j hj
-          rw [ite_eq_right hj_eq] at h
-          exact h
+        have hs_val : qBit (thresholdWorkPos k L j) s.val = 0 :=
+          thresholdOneHot_eq_zero hs hj hj_eq
         rw [ite_eq_right hj_succ]
         rw [h_outer, h_inner, hs_val]
   · unfold thresholdOffWorkEq
@@ -673,6 +662,37 @@ private theorem thresholdOneHot_move {N k : ℕ}
     have hr_a : r ≠ thresholdWorkPos k L n := hr n hn'
     have hr_b : r ≠ thresholdWorkPos k L (n + 1) := hr (n + 1) hn
     rw [qBit_flipBit_of_ne hr_a, qBit_flipBit_of_ne hr_b]
+
+/-- One more descending swap step. Let `L` be injective with `L i < N` for every
+`i`, let `n + 1 < thresholdWork k`, and let `c` be a bit index distinct from every
+work position. On a basis state `s`, the swap block of length `n + 1` flips work
+cells `n + 1` and `n` when bit `c` of `s` is `1` and those two cells differ, and
+then applies the block of length `n`; otherwise the block of length `n` starts
+at `s` directly. -/
+private theorem tripleFwd_swap_succ {N k : ℕ}
+    {L : Fin (k + 1 + thresholdWork k) → ℕ} (hL : Function.Injective L)
+    (hLN : ∀ i, L i < N) (c : ℕ)
+    (hc : ∀ j, j < thresholdWork k → c ≠ thresholdWorkPos k L j)
+    {n : ℕ} (hn : n + 1 < thresholdWork k) (s : Fin (2 ^ N)) :
+    tripleFwd N (thresholdSwapTriples k L c (n + 1)) s =
+      tripleFwd N (thresholdSwapTriples k L c n)
+        (if qBit c s.val = 1 ∧
+            qBit (thresholdWorkPos k L n) s.val ≠ qBit (thresholdWorkPos k L (n + 1)) s.val then
+          flipBit N (thresholdWorkPos k L n) (flipBit N (thresholdWorkPos k L (n + 1)) s)
+        else s) := by
+  have hn' : n < thresholdWork k := by omega
+  have hxy : thresholdWorkPos k L n ≠ thresholdWorkPos k L (n + 1) := by
+    intro hcon
+    have heq : n = n + 1 := thresholdWorkPos_inj (N := N) hL hn' hn hcon
+    omega
+  have hcons : thresholdSwapTriples k L c (n + 1) =
+      (c, thresholdWorkPos k L n, thresholdWorkPos k L (n + 1)) ::
+        thresholdSwapTriples k L c n := by
+    simp [thresholdSwapTriples, List.range_succ, List.reverse_append]
+  rw [hcons]
+  exact congrArg (tripleFwd N (thresholdSwapTriples k L c n))
+    (fredkinIndex_eq (hc n hn') (hc (n + 1) hn) hxy (thresholdWorkPos_lt hLN hn')
+      (thresholdWorkPos_lt hLN hn) s)
 
 /-- A descending swap block with control bit `0` is the identity. -/
 private theorem tripleFwd_swap_ctrl_zero {N k : ℕ}
@@ -686,61 +706,8 @@ private theorem tripleFwd_swap_ctrl_zero {N k : ℕ}
   | zero =>
     simp [thresholdSwapTriples, tripleFwd]
   | succ n ih =>
-    have hn' : n < thresholdWork k := by
-      simp only [thresholdWork] at hn ⊢
-      omega
-    have hsucc_lt : n + 1 < thresholdWork k := hn
-    have hcons : thresholdSwapTriples k L c (n + 1) =
-        (c, thresholdWorkPos k L n, thresholdWorkPos k L (n + 1)) ::
-          thresholdSwapTriples k L c n := by
-      unfold thresholdSwapTriples
-      rw [List.range_succ, List.reverse_append]
-      simp
-    rw [hcons]
-    have hfold : tripleFwd N
-        ((c, thresholdWorkPos k L n, thresholdWorkPos k L (n + 1)) ::
-          thresholdSwapTriples k L c n) s =
-        tripleFwd N (thresholdSwapTriples k L c n)
-          (tripleIndex N (c, thresholdWorkPos k L n, thresholdWorkPos k L (n + 1)) s) := by
-      unfold tripleFwd
-      rw [List.foldl_cons]
-    rw [hfold]
-    have hcx : c ≠ thresholdWorkPos k L n := hc n hn'
-    have hcy : c ≠ thresholdWorkPos k L (n + 1) := hc (n + 1) hsucc_lt
-    have hxN : thresholdWorkPos k L n < N := by
-      have heq : thresholdWorkPos k L n = L (Fin.natAdd (k + 1) ⟨n, hn'⟩) := by
-        simp [thresholdWorkPos, hn']
-      rw [heq]
-      exact hLN _
-    have hyN : thresholdWorkPos k L (n + 1) < N := by
-      have heq : thresholdWorkPos k L (n + 1) = L (Fin.natAdd (k + 1) ⟨n + 1, hsucc_lt⟩) := by
-        simp [thresholdWorkPos, hsucc_lt]
-      rw [heq]
-      exact hLN _
-    have hxy : thresholdWorkPos k L n ≠ thresholdWorkPos k L (n + 1) := by
-      have ha_eq : thresholdWorkPos k L n = L (Fin.natAdd (k + 1) ⟨n, hn'⟩) := by
-        simp [thresholdWorkPos, hn']
-      have hb_eq : thresholdWorkPos k L (n + 1) = L (Fin.natAdd (k + 1) ⟨n + 1, hsucc_lt⟩) := by
-        simp [thresholdWorkPos, hsucc_lt]
-      rw [ha_eq, hb_eq]
-      intro hEq
-      have hFinEq : Fin.natAdd (k + 1) (⟨n, hn'⟩ : Fin (thresholdWork k)) =
-          Fin.natAdd (k + 1) (⟨n + 1, hsucc_lt⟩ : Fin (thresholdWork k)) := hL hEq
-      have hval : (Fin.natAdd (k + 1) (⟨n, hn'⟩ : Fin (thresholdWork k))).val =
-          (Fin.natAdd (k + 1) (⟨n + 1, hsucc_lt⟩ : Fin (thresholdWork k))).val := by
-        rw [hFinEq]
-      simp only [Fin.val_natAdd] at hval
-      omega
-    have hhead : tripleIndex N (c, thresholdWorkPos k L n, thresholdWorkPos k L (n + 1)) s = s := by
-      unfold tripleIndex
-      simp only
-      rw [fredkinIndex_eq hcx hcy hxy hxN hyN s]
-      have hcond : ¬ (qBit c s.val = 1 ∧ qBit (thresholdWorkPos k L n) s.val ≠
-          qBit (thresholdWorkPos k L (n + 1)) s.val) := by
-        intro h
-        exact hcs h.1
-      simp [hcond]
-    rw [hhead]
+    have hn' : n < thresholdWork k := by omega
+    rw [tripleFwd_swap_succ hL hLN c hc hn, ite_eq_right (fun h => hcs h.1)]
     exact ih hn' hcs
 
 /-- Unfold one tripleFwd step: the head triple acts first. -/
@@ -765,39 +732,14 @@ private theorem tripleFwd_swap_of_lt {N k : ℕ}
       intro hn hnp
       have hn_lt : n < thresholdWork k := by omega
       have hnp' : n < p := by omega
-      have hsplit : thresholdSwapTriples k L c (n + 1)
-          = (c, thresholdWorkPos k L n, thresholdWorkPos k L (n + 1))
-            :: thresholdSwapTriples k L c n := by
-        simp [thresholdSwapTriples, List.range_succ, List.reverse_append]
-      have hhead : tripleIndex N (c, thresholdWorkPos k L n, thresholdWorkPos k L (n + 1)) s
-          = s := by
-        have hxN : thresholdWorkPos k L n < N := thresholdWorkPos_lt hLN hn_lt
-        have hyN : thresholdWorkPos k L (n + 1) < N := thresholdWorkPos_lt hLN hn
-        have hcx : c ≠ thresholdWorkPos k L n := hc n hn_lt
-        have hcy : c ≠ thresholdWorkPos k L (n + 1) := hc (n + 1) hn
-        have hxy : thresholdWorkPos k L n ≠ thresholdWorkPos k L (n + 1) := by
-          intro hcon
-          simp only [thresholdWorkPos, dite_eq_left hn_lt, dite_eq_left hn] at hcon
-          have hinj := hL hcon
-          simp only [Fin.natAdd, Fin.mk.injEq] at hinj
-          omega
-        have hbn : qBit (thresholdWorkPos k L n) s.val = 0 := by
-          have hne : n ≠ p := by omega
-          have h := hs n hn_lt
-          simp [hne] at h
-          exact h
-        have hbn1 : qBit (thresholdWorkPos k L (n + 1)) s.val = 0 := by
-          have hne : n + 1 ≠ p := by omega
-          have h := hs (n + 1) hn
-          simp [hne] at h
-          exact h
-        have hcond : ¬ (qBit c s.val = 1 ∧
-            qBit (thresholdWorkPos k L n) s.val ≠ qBit (thresholdWorkPos k L (n + 1)) s.val) := by
-          simp [hbn, hbn1]
-        simp only [tripleIndex]
-        rw [fredkinIndex_eq hcx hcy hxy hxN hyN s]
-        simp [hcond]
-      rw [hsplit, tripleFwd_cons, hhead]
+      have hbn : qBit (thresholdWorkPos k L n) s.val = 0 :=
+        thresholdOneHot_eq_zero hs hn_lt (by omega)
+      have hbn1 : qBit (thresholdWorkPos k L (n + 1)) s.val = 0 :=
+        thresholdOneHot_eq_zero hs hn (by omega)
+      have hcond : ¬ (qBit c s.val = 1 ∧
+          qBit (thresholdWorkPos k L n) s.val ≠ qBit (thresholdWorkPos k L (n + 1)) s.val) := by
+        simp [hbn, hbn1]
+      rw [tripleFwd_swap_succ hL hLN c hc hn, ite_eq_right hcond]
       exact ih hn_lt hnp'
 
 /-- The prefix count steps by the next input bit. -/
@@ -907,32 +849,7 @@ private theorem tripleFwd_swap_move {N k : ℕ}
     exact absurd hpn (Nat.not_lt_zero p)
   | succ n ih =>
     have hn_n : n < thresholdWork k := by omega
-    have hcons : thresholdSwapTriples k L c (n + 1) =
-        (c, thresholdWorkPos k L n, thresholdWorkPos k L (n + 1)) ::
-          thresholdSwapTriples k L c n := by
-      simp [thresholdSwapTriples, List.range_succ, List.reverse_append]
-    rw [hcons, tripleFwd_cons]
-    have hcx : c ≠ thresholdWorkPos k L n := hc n hn_n
-    have hcy : c ≠ thresholdWorkPos k L (n + 1) := hc (n + 1) hn
-    have hxN : thresholdWorkPos k L n < N := thresholdWorkPos_lt hLN hn_n
-    have hyN : thresholdWorkPos k L (n + 1) < N := thresholdWorkPos_lt hLN hn
-    have hxy : thresholdWorkPos k L n ≠ thresholdWorkPos k L (n + 1) := by
-      intro hcontra
-      have heq : n = n + 1 := thresholdWorkPos_inj (N := N) hL hn_n hn hcontra
-      omega
-    have hfred : fredkinIndex N c (thresholdWorkPos k L n)
-        (thresholdWorkPos k L (n + 1)) s =
-        (if qBit c s.val = 1 ∧
-          qBit (thresholdWorkPos k L n) s.val ≠
-            qBit (thresholdWorkPos k L (n + 1)) s.val then
-          flipBit N (thresholdWorkPos k L n)
-            (flipBit N (thresholdWorkPos k L (n + 1)) s)
-        else s) :=
-      fredkinIndex_eq hcx hcy hxy hxN hyN s
-    have htri : tripleIndex N (c, thresholdWorkPos k L n,
-        thresholdWorkPos k L (n + 1)) s =
-        fredkinIndex N c (thresholdWorkPos k L n)
-          (thresholdWorkPos k L (n + 1)) s := rfl
+    rw [tripleFwd_swap_succ hL hLN c hc hn]
     by_cases hp_eq : p = n
     · have hn_eq_p : n = p := hp_eq.symm
       have hb_n : qBit (thresholdWorkPos k L n) s.val = 1 := by
@@ -941,23 +858,15 @@ private theorem tripleFwd_swap_move {N k : ℕ}
         rw [hif] at h1
         exact h1
 
-      have hb_np1 : qBit (thresholdWorkPos k L (n + 1)) s.val = 0 := by
-        have h2 := hs (n + 1) hn
-        have hne : n + 1 ≠ p := by omega
-        simp [hne] at h2
-        exact h2
+      have hb_np1 : qBit (thresholdWorkPos k L (n + 1)) s.val = 0 :=
+        thresholdOneHot_eq_zero hs hn (by omega)
       have hcond : qBit c s.val = 1 ∧
           qBit (thresholdWorkPos k L n) s.val ≠
             qBit (thresholdWorkPos k L (n + 1)) s.val := by
         refine ⟨hcs, ?_⟩
         rw [hb_n, hb_np1]
         decide
-      have hhead_eq : tripleIndex N (c, thresholdWorkPos k L n,
-          thresholdWorkPos k L (n + 1)) s =
-          flipBit N (thresholdWorkPos k L n)
-            (flipBit N (thresholdWorkPos k L (n + 1)) s) := by
-        simp [htri, hfred, hcond]
-      rw [hhead_eq]
+      rw [ite_eq_left hcond]
       have hs_n : thresholdOneHot N k L n s := by
         have h := hs
         rw [hp_eq] at h
@@ -974,24 +883,15 @@ private theorem tripleFwd_swap_move {N k : ℕ}
       rw [hp1_eq]
       exact hmove
     · have hpn' : p < n := by omega
-      have hb_n : qBit (thresholdWorkPos k L n) s.val = 0 := by
-        have h1 := hs n hn_n
-        have hne1 : n ≠ p := by omega
-        simp [hne1] at h1
-        exact h1
-      have hb_np1 : qBit (thresholdWorkPos k L (n + 1)) s.val = 0 := by
-        have h2 := hs (n + 1) hn
-        have hne2 : n + 1 ≠ p := by omega
-        simp [hne2] at h2
-        exact h2
+      have hb_n : qBit (thresholdWorkPos k L n) s.val = 0 :=
+        thresholdOneHot_eq_zero hs hn_n (by omega)
+      have hb_np1 : qBit (thresholdWorkPos k L (n + 1)) s.val = 0 :=
+        thresholdOneHot_eq_zero hs hn (by omega)
       have hcond_false : ¬ (qBit c s.val = 1 ∧
           qBit (thresholdWorkPos k L n) s.val ≠
             qBit (thresholdWorkPos k L (n + 1)) s.val) := by
         simp [hb_n, hb_np1]
-      have hhead_id : tripleIndex N (c, thresholdWorkPos k L n,
-          thresholdWorkPos k L (n + 1)) s = s := by
-        simp [htri, hfred, hcond_false]
-      rw [hhead_id]
+      rw [ite_eq_right hcond_false]
       exact ih hn_n hpn' hcs hs
 
 /-- One input step: the marker advances iff the input bit is set. -/
@@ -1076,34 +976,18 @@ private theorem thresholdOneHot_marker {N k : ℕ}
   have hbit0 : ∀ (j : ℕ) (hj : j < thresholdWork k),
       qBit (thresholdWorkPos k L j) t.val = 0 := by
     intro j hj
-    have hpos : thresholdWorkPos k L j = L (Fin.natAdd (k + 1) ⟨j, hj⟩) := by
-      simp [thresholdWorkPos, hj]
-    rw [hpos]
+    rw [thresholdWorkPos_of_lt L hj]
     exact ht ⟨j, hj⟩
   intro j hj
   by_cases hj0 : j = 0
   · simp only [hj0, ite_true]
-    have hq : thresholdWorkPos k L 0 < N := by
-      have h0eq : thresholdWorkPos k L 0 = L (Fin.natAdd (k + 1) ⟨0, h0lt⟩) := by
-        simp [thresholdWorkPos, h0lt]
-      rw [h0eq]
-      exact hLN _
+    have hq : thresholdWorkPos k L 0 < N := thresholdWorkPos_lt hLN h0lt
     have hflip := qBit_flipBit_self hq t
     rw [hflip, hbit0 0 h0lt]
     decide
   · simp only [hj0, ite_false]
-    have hne : thresholdWorkPos k L j ≠ thresholdWorkPos k L 0 := by
-      intro heq
-      have hposj : thresholdWorkPos k L j = L (Fin.natAdd (k + 1) ⟨j, hj⟩) := by
-        simp [thresholdWorkPos, hj]
-      have hpos0 : thresholdWorkPos k L 0 = L (Fin.natAdd (k + 1) ⟨0, h0lt⟩) := by
-        simp [thresholdWorkPos, h0lt]
-      rw [hposj, hpos0] at heq
-      have hinj := hL heq
-      have hinj2 : (⟨j, hj⟩ : Fin (thresholdWork k)) = ⟨0, h0lt⟩ :=
-        Fin.natAdd_injective _ _ hinj
-      have hval : j = 0 := by simpa using congrArg Fin.val hinj2
-      exact hj0 hval
+    have hne : thresholdWorkPos k L j ≠ thresholdWorkPos k L 0 :=
+      fun heq => hj0 (thresholdWorkPos_inj (N := N) hL hj h0lt heq)
     have hflip := qBit_flipBit_of_ne hne t
     rw [hflip, hbit0 j hj]
 

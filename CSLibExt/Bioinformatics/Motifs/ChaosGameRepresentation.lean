@@ -131,6 +131,11 @@ theorem scale_cellLower (U : α → Fin D → Bool) (w : Fin k → α) (j : Fin 
   rw [← mul_assoc, h]
   cases U (w r.rev) j <;> simp [bitReal]
 
+/-- The integer bin index plus one is at most the number `2 ^ k` of bins. -/
+private theorem cellIndex_add_one_le (U : α → Fin D → Bool) (w : Fin k → α) (j : Fin D) :
+    (cellIndex U w j : ℝ) + 1 ≤ 2 ^ k := by
+  exact_mod_cast Nat.succ_le_of_lt (Nat.ofBits_lt_two_pow fun i => U (w i) j)
+
 private theorem scale_width (k : ℕ) : (2 : ℝ) ^ k * q ^ k = 1 := by
   rw [inv_pow, mul_inv_cancel₀ (by positivity)]
 
@@ -142,28 +147,21 @@ private theorem scale_forward (U : α → Fin D → Bool) (x : Fin D → ℝ) (w
 theorem forwardCoord_mem_Icc (U : α → Fin D → Bool) {x : Fin D → ℝ}
     (hx : ∀ j, x j ∈ Set.Icc 0 1) (s : Fin n → α) (j : Fin D) :
     forwardCoord U x s j ∈ Set.Icc 0 1 := by
-  have h := scale_forward U x s j
-  have hbin : (cellIndex U s j : ℝ) + 1 ≤ (2 : ℝ) ^ n := by
-    exact_mod_cast (Nat.succ_le_of_lt (Nat.ofBits_lt_two_pow (fun i => U (s i) j)))
   have hpos : 0 < (2 : ℝ) ^ n := by positivity
+  rw [Set.mem_Icc, ← mul_le_mul_iff_right₀ hpos (b := 0),
+    ← mul_le_mul_iff_right₀ hpos (c := 1), mul_zero, mul_one, scale_forward]
   constructor
-  · apply nonneg_of_mul_nonneg_right _ hpos
-    rw [h]
-    exact add_nonneg (Nat.cast_nonneg _) (hx j).1
-  · apply le_of_mul_le_mul_left (a := (2 : ℝ) ^ n) _ hpos
-    rw [h, mul_one]
-    linarith [(hx j).2]
+  · exact add_nonneg (Nat.cast_nonneg (cellIndex U s j)) (hx j).1
+  · linarith [(hx j).2, cellIndex_add_one_le U s j]
 
 /-- A seed in the half-open unit cube `[0, 1)^D` stays in `[0, 1)^D` under forward iteration. -/
 theorem forwardCoord_mem_Ico (U : α → Fin D → Bool) {x : Fin D → ℝ}
     (hx : ∀ j, x j ∈ Set.Ico 0 1) (s : Fin n → α) (j : Fin D) :
     forwardCoord U x s j ∈ Set.Ico 0 1 := by
-  have hbin : (cellIndex U s j : ℝ) + 1 ≤ (2 : ℝ) ^ n := by
-    exact_mod_cast (Nat.succ_le_of_lt (Nat.ofBits_lt_two_pow (fun i => U (s i) j)))
   refine ⟨(forwardCoord_mem_Icc U (fun l => ⟨(hx l).1, (hx l).2.le⟩) s j).1, ?_⟩
   apply lt_of_mul_lt_mul_left (a := (2 : ℝ) ^ n) _ (by positivity)
   rw [scale_forward, mul_one]
-  linarith [(hx j).2]
+  linarith [(hx j).2, cellIndex_add_one_le U s j]
 
 /-- Backward iteration preserves the closed unit cube. -/
 theorem backwardCoord_mem_Icc (U : α → Fin D → Bool) {y : Fin D → ℝ}
@@ -493,12 +491,10 @@ theorem iUnion_cellHalfOpen {U : α → Fin D → Bool} (hU : Function.Surjectiv
   constructor
   · rintro ⟨w, hw⟩ j
     have hh := (scaled_mem_iff U w p j).1 (hw j)
-    have hb : (cellIndex U w j : ℝ) + 1 ≤ (2 : ℝ) ^ k := by
-      exact_mod_cast (Nat.succ_le_of_lt (Nat.ofBits_lt_two_pow (fun i => U (w i) j)))
     constructor
     · exact nonneg_of_mul_nonneg_right ((Nat.cast_nonneg _).trans hh.1) (by positivity)
     · exact lt_of_mul_lt_mul_left (a := (2 : ℝ) ^ k)
-        (by simpa using hh.2.trans_le hb) (by positivity)
+        (by simpa using hh.2.trans_le (cellIndex_add_one_le U w j)) (by positivity)
   · intro hp
     let b (j : Fin D) := ⌊(2 : ℝ) ^ k * p j⌋₊
     have hpos : 0 < (2 : ℝ) ^ k := by positivity

@@ -32,23 +32,23 @@ For any function $f$ and an affine function $f_{m}$ of slope $m\in\mathbb{R}$ an
 
 — ibid., Section 3.2.4, "Locality and recursiveness", the argument following Proposition 3.36.
 
-Two leaves $x,y\in V_{L}(T)$ with a common parent form a *cherry*, and that parent is called a *cherry parent*.
+Two leaves $x,y\in V_{L}(T)$ with a common parent form a *cherry*, and their parent is a *cherry parent*.
 
-For a tree $T$ and a vertex $v\in V(T)$, $T_{v}$ is the *pending subtree* of $T$ rooted at $v$, and the *clade size* of $v$ is its number of leaves, $n_{T}(v)$ (or $n_{v}$ for short).
+For a tree $T$ and a vertex $v\in V(T)$, $T_{v}$ denotes the *pending subtree* of $T$ at $v$, and the *clade size* of $v$ is its number of leaves, $n_{T}(v)$ (or $n_{v}$ for short).
 
 For a rooted binary tree $T$ and an inner vertex $v\in\mathring{V}(T)$ with children $v_{1}$ and $v_{2}$, the *balance value* of $v$ is $b_{T}(v):=|n_{v_{1}}-n_{v_{2}}|$ (or $b_{v}$ for short), and an inner vertex $v$ is *balanced* when $b_{T}(v)\leq 1$ and *perfectly balanced* when $b_{T}(v)=0$.
 
-The *maximally balanced tree* $T^{mb}_{n}$ (or mb-tree for short) is the rooted binary tree on $n$ leaves all of whose inner vertices are balanced; in recursive terms, a rooted binary tree with $n\geq 2$ leaves is maximally balanced when both of its maximal pending subtrees are maximally balanced and the root itself is balanced.
+The *maximally balanced tree* $T^{mb}_{n}$ (mb-tree for short) is the binary rooted tree with $n$ leaves in which every inner vertex is balanced; recursively, for $n\geq 2$ leaves, a binary rooted tree has this property when its root is balanced and both pending subtrees at the root's children have it too.
 
-The *greedy from the bottom tree* $T^{gfb}_{n}$ (or gfb-tree for short) is the rooted binary tree on $n$ leaves built by greedy clustering of the trees with the fewest leaves, from $n$ single vertices until a single tree remains, as in [7, Algorithm 2].
+The *greedy from the bottom tree* $T^{gfb}_{n}$ (gfb-tree for short) is the binary rooted tree with $n$ leaves obtained by greedily merging the trees that have fewest leaves, starting from $n$ single vertices and stopping when one tree is left, as in [7, Algorithm 2].
 
-The *fully balanced tree of height $h$*, $T^{fb}_{h}$ (or fb-tree for short), is the rooted binary tree on $n=2^{h}$ leaves, $h\in\mathbb{N}_{\geq 0}$, all of whose leaves have depth exactly $h$.
+The *fully balanced tree of height $h$*, $T^{fb}_{h}$ (fb-tree for short), is the binary rooted tree with $n=2^{h}$ leaves, $h\in\mathbb{N}_{\geq 0}$, in which every leaf sits at depth exactly $h$.
 
-The *caterpillar tree* $T^{cat}_{n}$ (or just *caterpillar*) is the rooted binary tree on $n$ leaves for which $n=1$, or $n\geq 2$ and there is exactly one cherry.
+The *caterpillar tree* $T^{cat}_{n}$ (or just *caterpillar*) is the binary rooted tree with $n$ leaves that either has $n=1$ or has $n\geq 2$ and a single cherry.
 
-The *star tree* $T^{star}_{n}$ is the rooted tree on $n$ leaves for which $n=1$, or $n\geq 2$ and the root is its only inner vertex, adjacent to every leaf.
+The *star tree* $T^{star}_{n}$ is the rooted tree with $n$ leaves that either has $n=1$ or has $n\geq 2$ and its root as sole inner vertex, joined to all the leaves.
 
-Each of these trees is unique (up to isomorphism), and its pending subtrees are smaller trees of the same kind.
+Each of these trees is determined up to isomorphism, and its pending subtrees are smaller trees of the same kind.
 
 — M. Fischer, T. N. Hamann and K. Wicke, "Metaconcepts of rooted tree balance", arXiv:2506.08614v3, Section 2.1, "Ancestors, descendants, and (attaching) cherries", "(Maximal) pending subtrees, clade sizes, and standard decomposition", "Balance values, (perfectly) balanced vertices, and cophenetic values" and "Important (families of) trees".
 

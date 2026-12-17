@@ -60,13 +60,10 @@ variable (succ : X → Finset X) (init : Finset X)
 theorem explore_succ (n : ℕ) :
     explore succ init (n + 1) = explore succ init n ∪ (explore succ init n).biUnion succ := rfl
 
-theorem explore_subset_succ (n : ℕ) : explore succ init n ⊆ explore succ init (n + 1) :=
-  Finset.subset_union_left
-
 theorem explore_mono {m n : ℕ} (h : m ≤ n) : explore succ init m ⊆ explore succ init n := by
   induction h with
   | refl => exact subset_rfl
-  | step _ ih => exact ih.trans (explore_subset_succ succ init _)
+  | step _ ih => exact ih.trans Finset.subset_union_left
 
 theorem init_subset_explore (n : ℕ) : init ⊆ explore succ init n :=
   explore_mono succ init (Nat.zero_le n)
@@ -114,7 +111,7 @@ theorem exists_stable_le_card {U : Finset X} (hinit : init ⊆ U) (hU : ∀ x �
     | succ n ih =>
       have hne := hcon n (by omega)
       have hss : explore succ init n ⊂ explore succ init (n + 1) :=
-        (explore_subset_succ succ init n).ssubset_of_ne (Ne.symm hne)
+        Finset.subset_union_left.ssubset_of_ne (Ne.symm hne)
       exact (Nat.succ_le_succ (ih (by omega))).trans (Finset.card_lt_card hss)
   have h1 := hgrow (U.card + 1) le_rfl
   have h2 := Finset.card_le_card (explore_subset_univ succ init hinit hU (U.card + 1))

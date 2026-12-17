@@ -92,6 +92,7 @@ private def indexedFiberWeight (p : Real) {f : E → A} {a : A}
     (eta : {e : E // f e = a} → Bool) : Real :=
   ∏ e, if eta e then p else 1 - p
 
+omit [Fintype A] in
 /-- The fiber Bernoulli weights sum to one. -/
 private lemma indexedFiberWeight_sum (p : Real) (f : E → A) (a : A) :
     ∑ eta : {e : E // f e = a} → Bool, indexedFiberWeight p eta = 1 := by
@@ -100,6 +101,7 @@ private lemma indexedFiberWeight_sum (p : Real) (f : E → A) (a : A) :
     if b then p else 1 - p)]
   simp
 
+omit [DecidableEq E] [Fintype A] in
 /-- The all-closed fiber configuration has weight `(1 - p)^n`. -/
 private lemma indexedFiberWeight_allFalse (p : Real) (f : E → A) (a : A) :
     indexedFiberWeight p (fun _ : {e : E // f e = a} => false) =
@@ -108,6 +110,7 @@ private lemma indexedFiberWeight_allFalse (p : Real) (f : E → A) (a : A) :
   rw [Finset.prod_const, Finset.card_univ, Fintype.card_subtype]
   rfl
 
+omit [Fintype A] in
 /-- The fiber has no open edge with probability `1 - p_eff`. -/
 private lemma indexedFiberMass_false (p : Real) (f : E → A) (a : A) :
     ∑ eta : {e : E // f e = a} → Bool,
@@ -137,6 +140,7 @@ private lemma indexedFiberMass_false (p : Real) (f : E → A) (a : A) :
     simp [hor]
   · simp
 
+omit [Fintype A] in
 /-- The fiber support equals `b` with probability `p_eff` or `1 - p_eff`. -/
 private lemma indexedFiberMass (p : Real) (f : E → A) (a : A) (b : Bool) :
     ∑ eta : {e : E // f e = a} → Bool,
@@ -175,11 +179,13 @@ private def indexedSplit (f : E → A) :
     (E → Bool) ≃ indexedFiberConfigs f :=
   Equiv.piCongrFiberwise (fun _ => Equiv.refl _)
 
+omit [Fintype E] [DecidableEq E] [Fintype A] [DecidableEq A] in
 /-- Reassembling fiber configurations reads edge `e` from the fiber over `f e`. -/
 @[simp] private lemma indexedSplit_symm_apply
     (f : E → A) (eta : indexedFiberConfigs f) (e : E) :
     (indexedSplit f).symm eta e = eta (f e) ⟨e, rfl⟩ := rfl
 
+omit [DecidableEq E] in
 /-- The Bernoulli weight factorizes over the fibers. -/
 private lemma indexedBernoulliWeight_split
     (p : Real) (f : E → A) (eta : indexedFiberConfigs f) :
@@ -208,6 +214,7 @@ private lemma indexedBernoulliWeight_split
       simp
       rfl
 
+omit [DecidableEq E] [Fintype A] in
 /-- The bundle support of a reassembled configuration is the fiberwise support. -/
 private lemma indexedBundleSupport_split
     (f : E → A) (eta : indexedFiberConfigs f) :

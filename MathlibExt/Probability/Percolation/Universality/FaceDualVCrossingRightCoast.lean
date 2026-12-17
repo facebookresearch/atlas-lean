@@ -176,7 +176,7 @@ def bac_BarrierConnected (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ) : Prop :=
 
 /-- `bac_BarrierConnected` implies `bac_RCoastConnected`. -/
 theorem bac_rCoastConnected_of_barrierConnected (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ)
-    (hn : 0 ≤ n) (_hnoH : ¬ HorizontalCrossing ω 0 n 0 n)
+    (hn : 0 ≤ n)
     (h : bac_BarrierConnected ω n) : bac_RCoastConnected ω n := by
   intro c₀ hc₀ f hf
   have hfront : ∃ g' : Site 2, (pmd_boxFaceBarrier ω n).Adj ![c₀, 0] g' :=

@@ -341,7 +341,7 @@ private theorem le_upcrossings_reversed_of_downcrossing_pairs {f : ℕ → Ω �
   exact le_iSup (fun X : ℕ => ((upcrossingsBefore a b (fun k => f (N - k)) X ω : ℕ) : ℝ≥0∞))
     (q K + 1)
 
-set_option linter.unusedSectionVars false in
+omit [IsProbabilityMeasure μ] in
 /-- If a process has a uniformly bounded reversed-upcrossing estimate, then
 the set where it visits below `a` and above `b` frequently has measure
 zero. The key step: on that set there are arbitrarily many downcrossing

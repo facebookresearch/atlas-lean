@@ -80,25 +80,40 @@ private theorem map_pentagonalSeries_pow_prime (ℓ : ℕ) [hℓ : Fact ℓ.Prim
   rw [map_expand, map_pow, ← map_frobenius_expand ℓ hℓ.out.ne_zero, ZMod.frobenius_zmod, map_id]
   rfl
 
+/-- Integer power series with equal images in `(ZMod ℓ)⟦X⟧` have coefficients congruent mod `ℓ`. -/
+private theorem coeff_modEq_of_map_eq (ℓ : ℕ) {A B : ℤ⟦X⟧}
+    (h : map (Int.castRingHom (ZMod ℓ)) A = map (Int.castRingHom (ZMod ℓ)) B) (n : ℕ) :
+    coeff n A ≡ coeff n B [ZMOD ℓ] :=
+  (ZMod.intCast_eq_intCast_iff _ _ ℓ).mp (by simpa using congrArg (coeff n) h)
+
 /-- Modulo a prime `ℓ`, the coefficients of `(∏ (1 - X^m)) ^ (k + ℓ)` and of
 `(∏ (1 - X^m)) ^ k ∏ (1 - X^(ℓ m))` agree: the Frobenius map sends the `ℓ`-th power of Euler's
 product to its expansion by `ℓ`. -/
 private theorem coeff_pow_add_modEq (ℓ : ℕ) [hℓ : Fact ℓ.Prime] (k n : ℕ) :
     coeff n (pentagonalSeries ℤ ^ (k + ℓ)) ≡
       coeff n (pentagonalSeries ℤ ^ k * expand ℓ hℓ.out.ne_zero (pentagonalSeries ℤ)) [ZMOD ℓ] := by
-  have key : map (Int.castRingHom (ZMod ℓ)) (pentagonalSeries ℤ ^ (k + ℓ)) =
-      map (Int.castRingHom (ZMod ℓ))
-        (pentagonalSeries ℤ ^ k * expand ℓ hℓ.out.ne_zero (pentagonalSeries ℤ)) := by
-    rw [pow_add, map_mul, map_mul, map_pentagonalSeries_pow_prime ℓ]
-  rw [← ZMod.intCast_eq_intCast_iff]
-  change Int.castRingHom (ZMod ℓ) _ = Int.castRingHom (ZMod ℓ) _
-  rw [← coeff_map, ← coeff_map, key]
+  refine coeff_modEq_of_map_eq ℓ ?_ n
+  rw [pow_add, map_mul, map_mul, map_pentagonalSeries_pow_prime ℓ]
 
 /-- **Generalized tau at a successor index.** For a natural number `k`, `τ_k(m + 1)` is
 the coefficient of `X ^ m` in `(∏ (1 - X^j)) ^ k`. -/
 public theorem generalizedTau_natCast_succ (k m : ℕ) :
     generalizedTau k (m + 1) = coeff m (pentagonalSeries ℤ ^ k) := by
   rw [generalizedTau_natCast, coeff_succ_X_mul]
+
+/-- For a prime `ℓ`, `k : ℕ` and `n > 0`, `τ_(k+ℓ)(n + 1)` is congruent modulo `ℓ` to the sum
+of `(-1)^r τ_k(n - ℓ P(r) + 1)` over integers `r ∈ [-n, n]` with `ℓ P(r) ≤ n`. -/
+private theorem generalizedTau_add_prime_succ_modEq (ℓ k : ℕ) [Fact ℓ.Prime] (n : ℕ) (hn : 0 < n) :
+    generalizedTau ((k + ℓ : ℕ) : ℤ) (n + 1) ≡
+      ∑ r ∈ Finset.Icc (-(n : ℤ)) n,
+        if ℓ * pentagonal r ≤ n then
+          (r.negOnePow : ℤ) * generalizedTau (k : ℤ) (n - ℓ * pentagonal r + 1)
+        else 0 [ZMOD ℓ] := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  rw [generalizedTau_natCast_succ]
+  refine (coeff_pow_add_modEq ℓ k (m + 1)).trans ?_
+  rw [coeff_mul_expand_pentagonalSeries _ _ _ le_rfl]
+  simp [generalizedTau_natCast_succ]
 
 /-- **Ramanujan's $\tau$ modulo $19$ via $\tau_5$.** Let $\tau = \tau_{24}$ be Ramanujan's tau
 function, where $\tau_k$ is the generalized tau function, and let $P(r) = r(3r - 1)/2$ for
@@ -120,13 +135,8 @@ public theorem ramanujanTau_succ_modEq_pentagonal_tau_five (n : ℕ) (hn : 0 < n
         if 19 * pentagonal r ≤ n then
           (r.negOnePow : ℤ) * generalizedTau 5 (n - 19 * pentagonal r + 1)
         else 0 [ZMOD 19] := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   have : Fact (Nat.Prime 19) := ⟨by norm_num⟩
-  rw [show (24 : ℤ) = ((5 + 19 : ℕ) : ℤ) by rfl, generalizedTau_natCast_succ]
-  refine (coeff_pow_add_modEq 19 5 (m + 1)).trans ?_
-  rw [coeff_mul_expand_pentagonalSeries _ _ _ le_rfl]
-  simp_rw [show (5 : ℤ) = ((5 : ℕ) : ℤ) by rfl, generalizedTau_natCast_succ]
-  rfl
+  exact generalizedTau_add_prime_succ_modEq 19 5 n hn
 
 /-- **Ramanujan's $\tau$ modulo $13$ via $\tau_{11}$.** Let $\tau = \tau_{24}$ be Ramanujan's tau
 function, where $\tau_k$ is the generalized tau function, and let $P(r) = r(3r - 1)/2$ for
@@ -148,13 +158,8 @@ public theorem ramanujanTau_succ_modEq_pentagonal_tau_eleven (n : ℕ) (hn : 0 <
         if 13 * pentagonal r ≤ n then
           (r.negOnePow : ℤ) * generalizedTau 11 (n - 13 * pentagonal r + 1)
         else 0 [ZMOD 13] := by
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
-  rw [show (24 : ℤ) = ((11 + 13 : ℕ) : ℤ) by rfl, generalizedTau_natCast_succ]
-  refine (coeff_pow_add_modEq 13 11 (m + 1)).trans ?_
-  rw [coeff_mul_expand_pentagonalSeries _ _ _ le_rfl]
-  simp_rw [show (11 : ℤ) = ((11 : ℕ) : ℤ) by rfl, generalizedTau_natCast_succ]
-  rfl
+  exact generalizedTau_add_prime_succ_modEq 13 11 n hn
 
 -- Pair two dilations while retaining a common interval for the pentagonal indices.
 private theorem coeff_mul_expand_pentagonalSeries_pair (A : ℤ⟦X⟧) (p q : ℕ)
@@ -237,18 +242,10 @@ public theorem ramanujanTau_succ_modEq_pentagonal_sum_eleven (n : ℕ) (hn : 0 <
         else 0 [ZMOD 11] := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   have hPrime : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  let E := pentagonalSeries ℤ
-  let F := expand 11 (by decide) E
-  have hFrob : map (Int.castRingHom (ZMod 11)) (E ^ 24) =
-      map (Int.castRingHom (ZMod 11)) (F * F * E * E) := by
-    rw [show E ^ 24 = E ^ 11 * E ^ 11 * E * E by rw [← pow_add, ← pow_succ, ← pow_succ]]
-    dsimp only [E, F]
-    simp only [map_mul, map_pentagonalSeries_pow_prime 11]
-  have hMod : coeff (m + 1) (E ^ 24) ≡ coeff (m + 1) (F * F * E * E) [ZMOD 11] := by
-    apply (ZMod.intCast_eq_intCast_iff _ _ 11).mp
-    change Int.castRingHom (ZMod 11) _ = Int.castRingHom (ZMod 11) _
-    rw [← coeff_map, ← coeff_map, hFrob]
-  rw [show (24 : ℤ) = ((24 : ℕ) : ℤ) by rfl, generalizedTau_natCast_succ]
-  simpa only [E, F, coeff_pentagonalSeries_fourfold_eleven] using hMod
+  rw [show (24 : ℤ) = ((24 : ℕ) : ℤ) by rfl, generalizedTau_natCast_succ,
+    ← coeff_pentagonalSeries_fourfold_eleven]
+  apply coeff_modEq_of_map_eq
+  rw [show (24 : ℕ) = 11 + 11 + 1 + 1 by rfl, pow_succ, pow_succ, pow_add]
+  simp only [map_mul, map_pentagonalSeries_pow_prime 11]
 
 end MetaMathlibExt

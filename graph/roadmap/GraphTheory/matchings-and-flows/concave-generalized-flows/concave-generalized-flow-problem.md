@@ -9,7 +9,7 @@ $$e_i = \sum_{j : ji \in E} \Gamma_{ji}(f_{ji}) - \sum_{j : ij \in E} f_{ij} - b
 
 ## Remarks
 
-The source's claims beyond the statement above. Végh (§2, p. 574) gives the positive linear-gain case with incoming term “$\gamma_{ji} f_{ji}$” in (1). On the $e_i \ge 0$ formulation: “it gives a convex optimization problem, which is not the case for $e_i = 0$.” The logarithmic gain is used “on certain arcs in the market equilibrium applications”; a flow value with $\Gamma_{ij}(f_{ij})=-\infty$ “implies $e_j = -\infty$ and thus contradicts feasibility” (same section and page).
+The source's claims beyond the statement above. Végh (§2, p. 574) gives the positive linear-gain case with incoming term $\gamma_{ji} f_{ji}$ in (1). On the $e_i \ge 0$ formulation: the problem it yields is convex, which fails for $e_i = 0$. The logarithmic gain serves on some arcs in the applications to market equilibrium; a flow value with $\Gamma_{ij}(f_{ij})=-\infty$ would force $e_j = -\infty$, against feasibility (same section and page).
 
 ## Sources
 

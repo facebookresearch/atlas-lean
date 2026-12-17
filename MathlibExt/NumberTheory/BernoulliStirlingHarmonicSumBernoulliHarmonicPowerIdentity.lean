@@ -74,7 +74,7 @@ private theorem descFactorial_eq_sum_stirlingFirst (m k n : ℕ) (hkn : k ≤ n)
   simp
 
 /-- The Stirling–harmonic sum over a full range agrees with the interval sum. -/
-private theorem sum_range_stirling_harmonic (n j : ℕ) (_hj : j ≤ n) :
+private theorem sum_range_stirling_harmonic (n j : ℕ) :
     (∑ k ∈ range (n + 1), (-1 : ℚ) ^ (k - j) * (Nat.stirlingSecond n k : ℚ) *
       (Nat.stirlingFirst k j : ℚ) * harmonic k) =
     ∑ k ∈ Icc j n, (-1 : ℚ) ^ (k - j) * (Nat.stirlingSecond n k : ℚ) *
@@ -114,7 +114,7 @@ private theorem lhs_term_eq (n m i : ℕ) (hi : i ∈ Icc 1 n) :
   obtain ⟨hi1, hin⟩ := mem_Icc.mp hi
   have hlt : n - i < n := by omega
   have hle : n - i ≤ n := Nat.sub_le n i
-  rw [sum_range_stirling_harmonic n (n - i) hle,
+  rw [sum_range_stirling_harmonic n (n - i),
     sum_stirling_harmonic_eq_bernoulli n (n - i) hlt]
   have hsub : n - (n - i) = i := Nat.sub_sub_self hin
   have hchoose : n.choose (n - i) = n.choose i := Nat.choose_symm hin

@@ -242,6 +242,19 @@ private theorem period_adjacentPair_eq_projectiveOrderTwo {B : ℕ} (hB : Odd B)
       exact ha1.elim (fun h => hneg (neg_eq_iff_eq_neg.mp h))
         (fun h => hpos (neg_injective h))
 
+/-- For odd $B > 3$, there is a bijection from stable four-digit Kaprekar states to pairs of
+nonzero projective classes that preserves minimal periods from the Kaprekar map to doubling. -/
+private theorem exists_period_equiv (B : ℕ) (hB : Odd B) (hB3 : 3 < B) :
+    ∃ e : stableStates B ≃ {S : Finset (Finset (ZMod B)) //
+        S.card = 2 ∧ ∀ C ∈ S, ∃ x : ZMod B, x ≠ 0 ∧ C = {x, -x}},
+      ∀ d : stableStates B,
+        minimalPeriod (kaprekarFourDigitStep B) d.val = minimalPeriod (double B) (e d).val := by
+  obtain ⟨hstable, -, -, -, e, he, hconj⟩ :=
+    four_digit_kaprekar_structural_classification B hB hB3
+  exact ⟨e, minimalPeriod_eq_of_semiconj hstable (e := fun x => (e x).val)
+    (Subtype.val_injective.comp e.injective)
+    (fun x => (hconj x).trans (congrArg (double B) (he x).symm))⟩
+
 end kaprekar_minimalPeriod_le_and_eq_iff
 
 open kaprekar_minimalPeriod_le_and_eq_iff
@@ -262,15 +275,7 @@ public theorem kaprekar_minimalPeriod_le_and_eq_iff (B : ℕ) (hB : Odd B)
       ((∃ d ∈ kaprekarFourDigitStates B,
           Function.minimalPeriod (kaprekarFourDigitStep B) d = (B - 1) / 2) ↔
         7 ≤ B ∧ B.Prime ∧ projectiveOrderTwo B = (B - 1) / 2) := by
-  obtain ⟨hstable, -, -, -, e, he, hconj⟩ :=
-    four_digit_kaprekar_structural_classification B hB hB3
-  have hperiod (d : stableStates B) :
-      minimalPeriod (kaprekarFourDigitStep B) d.val =
-        minimalPeriod (double B) (e d).val := by
-    apply minimalPeriod_eq_of_semiconj hstable (e := fun x => (e x).val)
-      (fun _ _ h => e.injective (Subtype.ext h)) _ d
-    intro x
-    exact (hconj x).trans (congrArg (double B) (he x).symm)
+  obtain ⟨e, hperiod⟩ := exists_period_equiv B hB hB3
   have horder {d : ℕ × ℕ} (hd : d ∈ kaprekarFourDigitStates B)
       (hp : d ∈ periodicPts (kaprekarFourDigitStep B)) :
       minimalPeriod (kaprekarFourDigitStep B) d ≤ projectiveOrderTwo B := by
@@ -478,15 +483,7 @@ public theorem kaprekar_card_maximal_cycles (B : ℕ) (hB : Odd B) (hB3 : 3 < B)
   let f := classAt B q
   have hfi : Injective f := classAt_injective h2 horder
   have hfs : ∀ i, (f i).image (· * 2) = f (i + 1) := classAt_succ hB horder
-  obtain ⟨hstable, -, -, -, e, he, hconj⟩ :=
-    four_digit_kaprekar_structural_classification B hB hB3
-  have hmaps : Set.MapsTo (kaprekarFourDigitStep B) (stableStates B) (stableStates B) := hstable
-  have hperiod (d : stableStates B) :
-      minimalPeriod (kaprekarFourDigitStep B) d.val = minimalPeriod (double B) (e d).val := by
-    apply minimalPeriod_eq_of_semiconj hmaps (e := fun x => (e x).val)
-      (fun _ _ h => e.injective (Subtype.ext h)) _ d
-    intro x
-    exact (hconj x).trans (congrArg (double B) (he x).symm)
+  obtain ⟨e, hperiod⟩ := exists_period_equiv B hB hB3
   let A := ZMod q × Fin ((q - 1) / 2)
   let S := (kaprekarFourDigitStates B).filter fun d => minimalPeriod (kaprekarFourDigitStep B) d = q
   let raw (p : A) : Finset (Finset (ZMod B)) := {f p.1, f (p.1 + (p.2.val + 1 : ℕ))}
