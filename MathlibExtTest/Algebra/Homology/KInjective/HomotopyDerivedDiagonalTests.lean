@@ -14,6 +14,7 @@ Authors: Toskua
 
 module
 
+public import Mathlib.Algebra.Homology.DerivedCategory.Basic
 public import Mathlib.CategoryTheory.Abelian.Basic
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Basic
 import MathlibExt.Algebra.Homology.KInjective.HomotopyRightDerivedTriangulated
