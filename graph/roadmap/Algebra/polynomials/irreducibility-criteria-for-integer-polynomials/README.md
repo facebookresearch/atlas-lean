@@ -5,3 +5,4 @@
 - [Density of shifted Eisenstein polynomials](density-of-shifted-eisenstein-polynomials/README.md)
 - [Truncated binomial expansions](truncated-binomial-expansions/README.md)
 - [Dumas irreducibility criterion](irreducible-of-dumas-padic-criterion.md)
+- [When squaring the variable makes an irreducible quadratic reducible](square-substitution-for-a-quadratic.md)
