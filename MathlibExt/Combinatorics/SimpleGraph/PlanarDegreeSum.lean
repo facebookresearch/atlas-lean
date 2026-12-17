@@ -170,12 +170,17 @@ the sum of degrees is at most $6n-12$. The average degree is less than six, and 
 degree at most five.
 
 Sources:
+- E. Lehman, F. T. Leighton and A. R. Meyer, *Mathematics for Computer Science* (revised
+  6 June 2018), [Theorem 13.4.3, pp. 587–588](https://courses.csail.mit.edu/6.042/spring18/mcs.pdf#page=595):
+  a connected planar graph with $v\ge3$ vertices has at most $3v-6$ edges;
+  [Lemma 13.6.3, p. 589](https://courses.csail.mit.edu/6.042/spring18/mcs.pdf#page=597): every planar graph
+  has a vertex of degree at most five. Their drawings use smooth curves, of which straight-line
+  drawings are a special case. The degree-sum and average bounds for possibly disconnected
+  graphs are derived here.
 - S. Har-Peled, *Geometric Approximation Algorithms*, online chapter “Planar graphs and testing
-  for planarity”, [Lemma 14.1.5, p. 282](https://sarielhp.org/book/chapters/planar.pdf#page=4).
-  The source allows drawings by Jordan arcs; the theorem here uses straight-line drawings.
-  The degree-sum and average bounds follow from the edge bound.
-- ETH Zürich, *Computational Geometry* (autumn 2013), Chapter 4, [Lemma 4.1 and Exercise 4.3,
-  p. 33](https://ti.inf.ethz.ch/ew/courses/CG13/lecture/Chapter%204.pdf#page=3). -/
+  for planarity”, Lemma 14.1.5, p. 282.
+- ETH Zürich, *Computational Geometry* (autumn 2013), Chapter 4, Lemma 4.1 and Exercise 4.3,
+  p. 33. -/
 public theorem IsPlanar.degree_sum_bounds {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hG : G.IsPlanar) (hn : 3 ≤ Fintype.card V) :
     (∑ v, G.degree v) ≤ 6 * Fintype.card V - 12 ∧
