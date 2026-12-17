@@ -1,10 +1,5 @@
-# The law of the learned hypothesis is the sample law pushed through the algorithm
+# Second marginal of a measure-kernel composition product
 
-For a
-data distribution `μ` on `𝒵` and a randomized learning algorithm `κ` from samples in `𝒵ⁿ` to
-hypotheses in `𝒲`, `P_W = κ ∘ μ^{⊗n}`: the law of the learned hypothesis is the composition of the
-sample law `μ^{⊗n}` with the Markov kernel `κ`.
-
-## Sources
-
-- derived here.
+Let $\alpha$ and $\beta$ be measurable spaces, $\mu$ an $s$-finite measure on $\alpha$, and
+$\kappa$ an $s$-finite Markov kernel from $\alpha$ to $\beta$. The second marginal of the
+composition product $\mu \otimes_m \kappa$ equals the measure-kernel composition $\kappa \circ_m \mu$.

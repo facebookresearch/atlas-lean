@@ -157,7 +157,8 @@ theorem phase_of_run {n : ℕ} {x y : Fin (C.rest.length + 1) × List Bool}
     obtain rfl := Option.some.inj h
     simp [Nat.mod_eq_of_lt x.1.isLt]
   | succ n ih =>
-    rw [runSteps_succ, Option.bind_eq_some_iff] at h
+    rw [StepFunction.runSteps, Function.iterate_succ_apply', ← StepFunction.runSteps,
+      Option.bind_eq_some_iff] at h
     obtain ⟨⟨i, w⟩, hi, hy⟩ := h
     cases w with
     | nil => contradiction

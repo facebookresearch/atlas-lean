@@ -117,7 +117,7 @@ theorem phase_offers (b : Name) (r : Role) (i : Nat) :
     rcases hh with h | h | h <;>
       simp [phase, h, OfferedIn, AcceptIn, pending, sentInvoked, bothInvoked,
         senderDaemon, receiverDaemon]
-  · refine ⟨receiver_declared r, ?_⟩
+  · refine ⟨Finmap.lookup_insert _, ?_⟩
     rcases hh with h | h | h <;>
       simp [phase, h, OfferedIn, AcceptIn, pending, sentInvoked, bothInvoked,
         senderDaemon, receiverDaemon]

@@ -28,7 +28,7 @@ private theorem waiting_typed (r : Role) : Runtime.HasType 0 (services r) ∅ wa
 
 private theorem waiting_idle (r : Role) : Idle (services r) waiting :=
   ⟨⟨710, rfl, Finmap.mem_of_lookup_eq_some (sender_declared r)⟩,
-    ⟨711, rfl, Finmap.mem_of_lookup_eq_some (receiver_declared r)⟩⟩
+    ⟨711, rfl, Finmap.mem_of_lookup_eq_some (Finmap.lookup_insert _)⟩⟩
 
 private theorem waiting_available (r : Role) : Available (services r) waiting := by
   intro s sig hs

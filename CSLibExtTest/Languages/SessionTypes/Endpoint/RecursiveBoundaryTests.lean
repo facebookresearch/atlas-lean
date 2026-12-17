@@ -158,13 +158,13 @@ theorem idle_typed (r : Role) : Runtime.HasType 0 (services r) ∅ idleServices 
 /-- Idle is computed from literal declared-input service syntax, not a future-trace field. -/
 theorem idle_static (r : Role) : Idle (services r) idleServices :=
   ⟨⟨710, rfl, Finmap.mem_of_lookup_eq_some (sender_declared r)⟩,
-    ⟨711, rfl, Finmap.mem_of_lookup_eq_some (receiver_declared r)⟩⟩
+    ⟨711, rfl, Finmap.mem_of_lookup_eq_some (Finmap.lookup_insert _)⟩⟩
 
 /-- Both idle daemons are actual unguarded replicated offers. -/
 theorem idle_offers (r : Role) :
     Offered (services r) idleServices 710 (senderSignature r) ∧
       Offered (services r) idleServices 711 (receiverSignature r) :=
-  ⟨⟨sender_declared r, Or.inl rfl⟩, ⟨receiver_declared r, Or.inr rfl⟩⟩
+  ⟨⟨sender_declared r, Or.inl rfl⟩, ⟨Finmap.lookup_insert _, Or.inr rfl⟩⟩
 
 /-- Idle but offered services cannot reduce until a request arrives. -/
 theorem idle_no_step (r : Role) (q : Proc) : ¬ PiCalculus.Step idleServices q :=

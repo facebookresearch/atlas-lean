@@ -57,7 +57,7 @@ example (x : Fin 2 → Bool) :
     gibbsSweep uniform uniform_pos [0, 1] x =
       (pmfKernel (gibbsStep uniform uniform_pos 0) x).bind
         (pmfKernel (gibbsStep uniform uniform_pos 1)) := by
-  rw [gibbsSweep_cons_apply]
+  rw [gibbsSweep, Kernel.comp_apply]
   congr 1
   exact congrArg DFunLike.coe (Kernel.id_comp _)
 

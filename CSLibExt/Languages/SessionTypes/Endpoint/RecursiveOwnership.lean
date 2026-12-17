@@ -42,10 +42,6 @@ theorem sender_declared (r : Role) : (services r).lookup 710 = some (senderSigna
   rw [services, Finmap.lookup_insert_of_ne _ (by decide : (710 : Nat) ≠ 711),
     Finmap.lookup_singleton_eq]
 
-/-- The other trigger declares exactly the opposite-role receive permission. -/
-theorem receiver_declared (r : Role) : (services r).lookup 711 = some (receiverSignature r) :=
-  Finmap.lookup_insert _
-
 /-- Actual canonical lifting cannot turn a distinct endpoint into a service constant. -/
 theorem EndpointFresh.lift {b : Name} (h : EndpointFresh b) : EndpointFresh (liftName 0 b) := by
   cases b with
@@ -105,7 +101,7 @@ theorem sender_request_typed {n : Nat} (r : Role) (b : Name) (hb : b.ClosedAt n)
 theorem receiver_request_typed {n : Nat} (r : Role) (b : Name) (hb : b.ClosedAt n)
     (hf : EndpointFresh b) : HasType n (services r)
     (Finmap.singleton (⟨b, r.opposite⟩ : Key) recurringCap.dual) (receiverRequest b) :=
-  singleton_invoke_typed (receiver_declared r) hf (by decide : 0 < 7) hb
+  singleton_invoke_typed (Finmap.lookup_insert _) hf (by decide : 0 < 7) hb
 
 /-- One linear session send keeps the same actual guarded protocol cursor and rank. -/
 theorem sender_worker_typed {n : Nat} (r : Role) (b : Name) (hb : b.ClosedAt n)
@@ -142,7 +138,7 @@ theorem sender_daemon_typed (n : Nat) (r : Role) : HasType n (services r) ∅ se
 
 /-- The receiver daemon likewise captures no linear endpoint, in either orientation. -/
 theorem receiver_daemon_typed (n : Nat) (r : Role) : HasType n (services r) ∅ receiverDaemon :=
-  HasType.serve_input (receiver_declared r)
+  HasType.serve_input (Finmap.lookup_insert _)
     (receiver_worker_typed r (.var 0) (Nat.zero_lt_succ n)
       (by constructor <;> intro h <;> cases h))
     Context.completed_empty (fun _ he => False.elim (Finmap.notMem_empty he)) (separated_empty _)
