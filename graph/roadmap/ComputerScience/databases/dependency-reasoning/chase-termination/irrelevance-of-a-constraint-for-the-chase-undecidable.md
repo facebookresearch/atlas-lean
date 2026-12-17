@@ -15,11 +15,20 @@ The paper's motivation is a data-dependent termination guarantee: if the constra
 
 ## Proof depends on
 
+
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Relational signature for the chase computation grid](chase-grid-signature.md)
+- [The chase grid initialization rule fires exactly once](chase-grid-seed-fires-once.md)
+- [The observer rule for a designated machine transition](chase-transition-observer-rule.md)
+- [Tape-copy rules for the chase computation grid](chase-grid-tape-copy-rules.md)
 
 ## Expansion
 
-The reduction is from the problem whether a Turing machine started on the empty input ever uses a given transition $t$. Reusing a grid construction from earlier work on chase termination, the constraints $\Sigma_M$ describe the computation: relations $T(x, a, y)$ and $H(x, s, y)$ give tape and head edges labeled by symbols and states, $L$ and $R$ give vertical edges between successive configurations, a constraint creates the initial configuration and fires exactly once, TGDs for each transition $\delta$ build the next configuration and add a marker $A_\delta$, and copy rules propagate unchanged tape cells. Each transition $\delta$ is also represented by a single TGD $A_\delta(x) \to B_\delta(x)$, and $\alpha_t$ is the one for $t$. The chase builds a grid whose rows are the machine's configurations, so $\alpha_t$ can fire in some chase sequence exactly when $M$ reaches $t$.
+Reduce halting to deciding whether a Turing machine started on empty input reaches a designated transition $t$. The chase reduction uses the computation-grid signature, the initialization rule that fires exactly once, the observer $\alpha_t$ from the family $A_\delta(x)\to B_\delta(x)$, and the left- and right-copy rule schemas.
+
+Complete the effective construction of $\Sigma_M$. Specify the well-formed transition TGDs that write the next tape symbol, update the head position and state, and produce $A_\delta$ markers, covering ordinary right moves, right moves past the end, left moves with their applicable boundary cases, and stationary moves. In Theorem 8's proof sketch, item 2 leaves the marker variable $w'$ unbound, item 3 places the blank edge and the end-marker edge at the same starting vertex, and items 4–5 give no explicit rules. Specify the neighboring-symbol and copy-rule label ranges, including how boundary labels are handled.
+
+Prove that the transition and copy rules together construct rows representing successive configurations and propagate the unchanged tape cells. Prove that every reached transition can produce its marker along a legal chase sequence, and that no chase order can produce a marker for a transition the machine does not reach. These two directions must establish that $\alpha_t$ fires in some standard chase from the empty instance exactly when $M$ reaches $t$ on empty input, so that irrelevance is the complementary case.
 
 ## Sources
 

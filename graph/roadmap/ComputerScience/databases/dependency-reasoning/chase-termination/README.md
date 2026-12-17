@@ -12,3 +12,7 @@ Termination of the oblivious, semi-oblivious and restricted chase for existentia
 - [Chase variants and their termination classes](chase-variants-and-termination-classes.md)
 - [Irrelevance of a constraint for the chase is undecidable](irrelevance-of-a-constraint-for-the-chase-undecidable.md)
 - [Some-branch termination of the standard chase on all instances is Π⁰₂-complete](standard-chase-some-branch-termination-core.md)
+- [Relational signature for the chase computation grid](chase-grid-signature.md)
+- [The chase grid initialization rule fires exactly once](chase-grid-seed-fires-once.md)
+- [The observer rule for a designated machine transition](chase-transition-observer-rule.md)
+- [Tape-copy rules for the chase computation grid](chase-grid-tape-copy-rules.md)
