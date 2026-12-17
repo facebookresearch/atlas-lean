@@ -88,7 +88,14 @@ private lemma potential (P : StochasticMatrix M) (hirr : P.IsIrreducible) (y : S
     linarith [hoff z hz]
   · rintro z rfl; simp [hy]
 
-private lemma kernel_integral (P : StochasticMatrix M) (f : S → ℝ) (x : S) :
+/-- **Integrating one finite transition row.** The expectation of a real observable
+under the finite-chain kernel at $x$ equals the sum of its values weighted by $P(x,z)$.
+
+Source: one-step expectation used in Aldous and Fill, *Reversible Markov Chains and Random
+Walks on Graphs*, 2014 recompilation,
+[§3.1.1, (3.8), p. 61](https://www.stat.berkeley.edu/~aldous/RWG/book.pdf#page=61);
+this is the finite-atom integral formula. -/
+public theorem integral_finiteChainKernel (P : StochasticMatrix M) (f : S → ℝ) (x : S) :
     ∫ z, f z ∂finiteChainKernel P x = ∑ z, P.prob x z * f z := by
   rw [integral_fintype Integrable.of_finite]
   refine Finset.sum_congr rfl fun z _ ↦ ?_
@@ -163,7 +170,8 @@ private lemma hitting_mean (P : StochasticMatrix M) (x y : S) {f : S → ℝ} (h
     filter_upwards [ae_restrict_of_ae hcond, ae_restrict_mem (hm n)] with ω hω hmem
     have hz : ω n ≠ y := notMem_of_lt_hittingAfter hmem (Nat.zero_le n)
     change _ = f (ω n) - 1
-    rw [show μ[(fun ω : Ω ↦ f (ω (n + 1))) | Filtration.piLE n] ω = _ from hω, kernel_integral]
+    rw [show μ[(fun ω : Ω ↦ f (ω (n + 1))) | Filtration.piLE n] ω = _ from hω,
+      integral_finiteChainKernel]
     linarith [hoff _ hz]
   have htel (n) : (∑ i ∈ Finset.range n, q i) + r n = f x := by
     induction n with
