@@ -30,7 +30,8 @@ open Topology
 section
 open scoped BigOperators
 open MetaMathlibExt.CyclicSum (rotate_eq_get_cons_tail sum_rotate_succ partial_fraction_real
-  harmTail pos_cons_iff prod_cons_split N6_reindex N6_real_tsum cpow_succ_inv decomp_leading_ones)
+  harmTail pos_cons_iff prod_cons_split tsum_inv_mul_inv_sub_reindex
+  tsum_inv_mul_inv_sub_eq_inv_mul_sum inv_pow_pred_mul_inv decomp_leading_ones)
 
 namespace MetaMathlibExt
 
@@ -291,7 +292,8 @@ private lemma tsum_inv_mul_inv_sub_eq (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A)
       · rw [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_inv,
           ENNReal.toReal_natCast, ENNReal.toReal_natCast]
       · exact ENNReal.toReal_zero
-    rw [tsum_congr hterm, N6_reindex c A, N6_real_tsum c A hc hca]
+    rw [tsum_congr hterm, tsum_inv_mul_inv_sub_reindex c A,
+      tsum_inv_mul_inv_sub_eq_inv_mul_sum c A hc hca]
   have hval0 : (c : ℝ)⁻¹ * ∑ d ∈ Finset.range c, ((((A - d : ℕ)) : ℝ))⁻¹ ≠ 0 := by
     apply mul_ne_zero
     · have hcR : (0:ℝ) < (c : ℝ) := by exact_mod_cast (by omega : 0 < c)
@@ -1019,7 +1021,7 @@ private lemma inner_single_star (L c y : ℕ) (hL : 1 ≤ L) (hc : 1 ≤ c)
       rw [hAeq] at h
       exact h
     rw [tsum_congr hguard, tsum_inv_mul_inv_sub_eq c (y - 1) hc (by omega : c ≤ y - 1)]
-    rw [bridge_sub_one y c hcy_lt, ← mul_assoc, cpow_succ_inv L c hL hc]
+    rw [bridge_sub_one y c hcy_lt, ← mul_assoc, inv_pow_pred_mul_inv L c hL hc]
     rw [ite_eq_right (by omega : ¬ c = y), add_zero]
   · have hceq : c = y := by omega
     have hAeq : max (y - 1) c = y := by omega
@@ -1036,9 +1038,9 @@ private lemma inner_single_star (L c y : ℕ) (hL : 1 ≤ L) (hc : 1 ≤ c)
     have hbr := bridge_self y hy
     rw [hbr, mul_add, mul_add]
     congr 1
-    · rw [← mul_assoc, cpow_succ_inv L y hL (by omega : 1 ≤ y)]
+    · rw [← mul_assoc, inv_pow_pred_mul_inv L y hL (by omega : 1 ≤ y)]
     · have hy1 : ((y : ℝ≥0∞))⁻¹ = ((y : ℝ≥0∞) ^ 1)⁻¹ := by rw [pow_one]
-      rw [← mul_assoc, cpow_succ_inv L y hL (by omega : 1 ≤ y), hy1,
+      rw [← mul_assoc, inv_pow_pred_mul_inv L y hL (by omega : 1 ≤ y), hy1,
         pow_inv_mul_pow_inv y hy L 1]
 
 private lemma inner_tsum_wWeightS (L y z : ℕ) (hL : 1 ≤ L) (hy : 0 < y)

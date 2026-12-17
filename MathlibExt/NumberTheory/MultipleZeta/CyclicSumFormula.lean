@@ -31,7 +31,8 @@ open Topology
 section
 open scoped BigOperators
 open MetaMathlibExt.CyclicSum (rotate_eq_get_cons_tail sum_rotate_succ partial_fraction_real
-  harmTail pos_cons_iff prod_cons_split N6_reindex N6_real_tsum cpow_succ_inv decomp_leading_ones)
+  harmTail pos_cons_iff prod_cons_split tsum_inv_mul_inv_sub_reindex
+  tsum_inv_mul_inv_sub_eq_inv_mul_sum inv_pow_pred_mul_inv decomp_leading_ones)
 
 namespace MetaMathlibExt
 
@@ -883,7 +884,8 @@ private lemma tsum_inv_mul_inv_sub_eq (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A)
       · rw [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_inv,
           ENNReal.toReal_natCast, ENNReal.toReal_natCast]
       · exact ENNReal.toReal_zero
-    rw [tsum_congr hterm, N6_reindex c A, N6_real_tsum c A hc hca]
+    rw [tsum_congr hterm, tsum_inv_mul_inv_sub_reindex c A,
+      tsum_inv_mul_inv_sub_eq_inv_mul_sum c A hc hca]
   have hval0 : (c : ℝ)⁻¹ * ∑ d ∈ Finset.range c, ((((A - d : ℕ)) : ℝ))⁻¹ ≠ 0 := by
     apply mul_ne_zero
     · have hcR : (0:ℝ) < (c : ℝ) := by exact_mod_cast (by omega : 0 < c)
@@ -1017,7 +1019,7 @@ private lemma inner_single (L c y : ℕ) (hL : 1 ≤ L) (hc : 1 ≤ c) (hcy : c 
     · exact (mul_zero _).symm
   simp only [hfactor]
   rw [ENNReal.tsum_mul_left, tsum_inv_mul_inv_sub_eq c y hc hcy, ← mul_assoc,
-    cpow_succ_inv L c hL hc]
+    inv_pow_pred_mul_inv L c hL hc]
 
 -- Summed inner tsum over the bottom variable.
 private lemma inner_tsum_wWeight (L : ℕ) (hL : 1 ≤ L) (y z : ℕ) (hzy : z ≤ y) :

@@ -144,7 +144,7 @@ lemma prod_cons_split (h : ℕ) (tl : List ℕ) (y : ℕ) (n' : Fin tl.length �
 
 /-- A telescoping sum: `∑ d ∈ Finset.range c, ((y - d)⁻¹ - (y + 1 - d)⁻¹)` equals
 `(y + 1 - c)⁻¹ - (y + 1)⁻¹`. -/
-lemma tele_inv_sub (y : ℝ) (c : ℕ) :
+private lemma tele_inv_sub (y : ℝ) (c : ℕ) :
     ∑ d ∈ Finset.range c, (((y - d : ℝ))⁻¹ - ((y + 1 - d : ℝ))⁻¹)
       = ((y + 1 - c : ℝ))⁻¹ - ((y + 1 : ℝ))⁻¹ := by
   induction c with
@@ -160,7 +160,7 @@ lemma tele_inv_sub (y : ℝ) (c : ℕ) :
 /-- For `1 ≤ c ≤ A`, the partial sums of `1 / ((A + 1 + m) * (A + 1 + m - c))` over `m < N`
 are `1 / c` times `∑ d ∈ Finset.range c, 1 / (A - d)` minus
 `∑ d ∈ Finset.range c, 1 / (A + N - d)`, with truncated subtraction in `ℕ`. -/
-lemma N6_partial (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A) (N : ℕ) :
+private lemma N6_partial (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A) (N : ℕ) :
     ∑ m ∈ Finset.range N, ((A + 1 + m : ℝ))⁻¹ * ((((A + 1 + m - c : ℕ)) : ℝ))⁻¹
       = (c : ℝ)⁻¹ * ((∑ d ∈ Finset.range c, ((((A - d : ℕ)) : ℝ))⁻¹)
         - ∑ d ∈ Finset.range c, ((((A + N - d : ℕ)) : ℝ))⁻¹) := by
@@ -223,7 +223,7 @@ lemma N6_partial (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A) (N : ℕ) :
 
 /-- Substituting `x = A + 1 + m`, the sum over `x > A` of `1 / (x * (x - c))` is the sum over
 `m` of `1 / ((A + 1 + m) * (A + 1 + m - c))`, with truncated subtraction in `ℕ`. -/
-lemma N6_reindex (c A : ℕ) :
+lemma tsum_inv_mul_inv_sub_reindex (c A : ℕ) :
     (∑' x : ℕ, (if A < x then ((x : ℝ))⁻¹ * ((((x - c : ℕ)) : ℝ))⁻¹ else 0))
       = ∑' m : ℕ, ((A + 1 + m : ℝ))⁻¹ * ((((A + 1 + m - c : ℕ)) : ℝ))⁻¹ := by
   have hinj : Function.Injective (fun m : ℕ => A + 1 + m) := by
@@ -251,7 +251,7 @@ lemma N6_reindex (c A : ℕ) :
 
 /-- For `c ≤ A`, `∑ d ∈ Finset.range c, 1 / (A + N - d)` tends to `0` as `N` tends to
 infinity. -/
-lemma N6_tendsto (c A : ℕ) (hca : c ≤ A) :
+private lemma N6_tendsto (c A : ℕ) (hca : c ≤ A) :
     Filter.Tendsto (fun N : ℕ => ∑ d ∈ Finset.range c, ((((A + N - d : ℕ)) : ℝ))⁻¹)
       Filter.atTop (nhds 0) := by
   have hcast : ∀ u v : ℕ, v ≤ u → ((((u - v : ℕ)) : ℝ)) = (u : ℝ) - (v : ℝ) := by
@@ -296,7 +296,7 @@ lemma N6_tendsto (c A : ℕ) (hca : c ≤ A) :
 
 /-- For `1 ≤ c ≤ A`, the series of `1 / ((A + 1 + m) * (A + 1 + m - c))` over `m` has sum
 `1 / c * ∑ d ∈ Finset.range c, 1 / (A - d)`, with truncated subtraction in `ℕ`. -/
-lemma N6_hasSum (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A) :
+private lemma N6_hasSum (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A) :
     HasSum (fun m : ℕ => ((A + 1 + m : ℝ))⁻¹ * ((((A + 1 + m - c : ℕ)) : ℝ))⁻¹)
       ((c : ℝ)⁻¹ * ∑ d ∈ Finset.range c, ((((A - d : ℕ)) : ℝ))⁻¹) := by
   have hnonneg : ∀ m : ℕ,
@@ -322,13 +322,13 @@ lemma N6_hasSum (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A) :
 
 /-- For `1 ≤ c ≤ A`, the sum of `1 / ((A + 1 + m) * (A + 1 + m - c))` over `m` is
 `1 / c * ∑ d ∈ Finset.range c, 1 / (A - d)`, with truncated subtraction in `ℕ`. -/
-lemma N6_real_tsum (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A) :
+lemma tsum_inv_mul_inv_sub_eq_inv_mul_sum (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A) :
     (∑' m : ℕ, ((A + 1 + m : ℝ))⁻¹ * ((((A + 1 + m - c : ℕ)) : ℝ))⁻¹)
       = (c : ℝ)⁻¹ * ∑ d ∈ Finset.range c, ((((A - d : ℕ)) : ℝ))⁻¹ :=
   HasSum.tsum_eq (N6_hasSum c A hc hca)
 
 /-- In `ℝ≥0∞`, for `1 ≤ L` and `1 ≤ c`, `(c ^ (L - 1))⁻¹ * c⁻¹ = (c ^ L)⁻¹`. -/
-lemma cpow_succ_inv (L c : ℕ) (hL : 1 ≤ L) (hc : 1 ≤ c) :
+lemma inv_pow_pred_mul_inv (L c : ℕ) (hL : 1 ≤ L) (hc : 1 ≤ c) :
     ((c : ℝ≥0∞) ^ (L - 1))⁻¹ * (c : ℝ≥0∞)⁻¹ = ((c : ℝ≥0∞) ^ L)⁻¹ := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hL
   rw [Nat.add_sub_cancel]
