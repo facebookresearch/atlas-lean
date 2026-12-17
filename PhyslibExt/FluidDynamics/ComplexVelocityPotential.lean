@@ -72,7 +72,6 @@ which also assumes `D` connected, follows from it (`WantedExt.Physics.complex_ve
 
 ## iv. References
 
-- [D. Tong, *Fluid Mechanics* (§1.1.4, pp. 10–11; §2.3, p. 32; §2.4, p. 42)][tong2026fluids].
 - [H. Lamb, *Hydrodynamics* (Arts. 59, 60 and 62, pp. 62–68)][lamb1932hydrodynamics]. Lamb
   takes the velocity to be `-∇φ` and counts the stream function with the opposite sign, so his
   velocity potential, stream function and complex potential are the negatives of `φ`, `ψ` and
@@ -80,8 +79,7 @@ which also assumes `D` connected, follows from it (`WantedExt.Physics.complex_ve
 - [G. K. Batchelor, *An Introduction to Fluid Dynamics*
   (Chapter 6, pp. 378–420)][batchelor1967fluid] (not read; unverified).
 - [L. D. Landau and E. M. Lifshitz, *Fluid Mechanics* (§10)][landau1987fluid] (not read;
-  unverified). The roadmap page and the source's form cite §10 at pp. 26–30, but the second
-  edition's table of contents puts §10 on pp. 17–25 and §11 on pp. 26–30.
+  unverified).
 -/
 
 open Set Complex Metric Filter Topology MeasureTheory
@@ -389,23 +387,20 @@ parameter.
 
 The existence of primitives on disks and on simply connected domains, their uniqueness up to a
 constant, the subdomain clauses on open connected sets not contained in `D`, the continuations
-along loops with their increment, and the flux clauses are derived here.
+along loops with their increment, the obstruction a nonzero period puts on a primitive on all of
+`D`, and the flux clauses are derived here.
 
-Sources:
-- [D. Tong, *Fluid Mechanics* (§1.1.4, pp. 10–11)][tong2026fluids]: locally, a planar
-  incompressible flow has a stream function `ψ` with `∂ψ/∂y = u` and `∂ψ/∂x = -v`, whose level
-  curves are the streamlines (a single-valued stream function on the whole domain needs more than
-  incompressibility).
-- [D. Tong, *Fluid Mechanics* (§2.3, p. 32; §2.4, p. 42)][tong2026fluids]: an irrotational
-  incompressible flow on a simply connected domain has a harmonic velocity potential, and in the
-  plane a circulation round a closed curve rules out a single-valued potential.
-- [H. Lamb, *Hydrodynamics* (Arts. 59, 60 and 62, pp. 62–68)][lamb1932hydrodynamics]: in a
-  multiply connected region the stream function can be many-valued, its cyclic constants being
-  the fluxes across the closed curves of the internal boundary; the velocity potential `φ` and
-  the stream function `ψ` satisfy the Cauchy–Riemann relations, so `φ + i ψ`
-  is a function of `x + i y`, and the level curves of `φ` cross those of `ψ` at right angles.
-  Lamb takes the velocity to be `-∇φ` and counts the stream function with the opposite sign, so
-  his complex potential is the negative of a primitive here. -/
+Source: [H. Lamb, *Hydrodynamics* (Arts. 59, 60 and 62, pp. 62–68)][lamb1932hydrodynamics]. For a
+plane incompressible motion, the flux across a curve from a fixed point defines, where it does not
+depend on the path, a stream function whose level curves are the streamlines; in a multiply
+connected region it can be many-valued, its cyclic constants being the fluxes across the closed
+curves of the internal boundary. An irrotational motion of the incompressible fluid has a
+velocity potential satisfying Laplace's equation; the velocity potential `φ` and the stream
+function `ψ` satisfy the Cauchy–Riemann relations, so `φ + i ψ` is a function of `x + i y`, and
+the level curves of `φ` cross those of `ψ` at right angles. Lamb takes the velocity to be `-∇φ`
+and counts the stream function with the opposite sign, so his velocity potential, stream function
+and complex potential are the negatives of the real part, the imaginary part and the value of a
+primitive here. -/
 public theorem complex_velocity_potential
     (D : Set ℂ) (hD : IsOpen D)
     (u v : ℂ → ℝ) (hu : ContDiffOn ℝ 1 u D) (hv : ContDiffOn ℝ 1 v D)
