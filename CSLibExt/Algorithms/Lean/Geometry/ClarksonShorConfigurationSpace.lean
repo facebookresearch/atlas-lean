@@ -109,6 +109,48 @@ theorem degree_eq_card_filter (Q : Finset X) (s : Q) :
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, mem_active_iff]
   exact and_comm
 
+/-- When inserting a new element, the active configurations that survive are exactly the
+new sample's active configurations that do not use the inserted element as a definer.
+
+Source: ETH Zürich, [*Computational Geometry*, autumn 2013, Chapter 8](https://ti.inf.ethz.ch/ew/courses/CG13/lecture/Chapter%208.pdf),
+Lemma 8.6 and its proof. -/
+theorem active_insert_survivors (R : Finset X) (y : X) (hyR : y ∉ R) :
+    (S.active R).filter (fun Δ => y ∉ S.killing Δ) =
+      (S.active (insert y R)).filter (fun Δ => y ∉ S.defining Δ) := by
+  ext Δ
+  simp only [Finset.mem_filter, mem_active_iff, Finset.disjoint_left, Finset.subset_iff,
+    Finset.mem_insert]
+  constructor
+  · rintro ⟨⟨hd, hk⟩, hy⟩
+    refine ⟨⟨fun a ha => Or.inr (hd ha), ?_⟩, fun h => hyR (hd h)⟩
+    intro a ha hs
+    rcases hs with rfl | hs
+    · exact hy ha
+    · exact hk ha hs
+  · rintro ⟨⟨hd, hk⟩, hy⟩
+    refine ⟨⟨fun a ha => ?_, fun a ha hs => hk ha (Or.inr hs)⟩,
+      fun hyK => hk hyK (Or.inl rfl)⟩
+    rcases hd ha with rfl | hR
+    · exact (hy ha).elim
+    · exact hR
+
+/-- Inserting `y ∉ R` leaves equally many configurations after subtracting conflicting old
+configurations and after subtracting the degree of `y` from the new active count.
+
+Source: ETH Zürich, [*Computational Geometry*, autumn 2013, Chapter 8](https://ti.inf.ethz.ch/ew/courses/CG13/lecture/Chapter%208.pdf),
+Lemma 8.6. -/
+theorem card_active_insert_sub_degree (R : Finset X) (y : X) (hyR : y ∉ R) :
+    (S.active R).card - ((S.active R).filter fun Δ => y ∈ S.killing Δ).card =
+      (S.active (insert y R)).card - S.degree (insert y R) ⟨y, Finset.mem_insert_self _ _⟩ := by
+  have hsurv := congrArg Finset.card (S.active_insert_survivors R y hyR)
+  have hkill := Finset.card_filter_add_card_filter_not (s := S.active R)
+    (fun Δ => y ∈ S.killing Δ)
+  have hdef := Finset.card_filter_add_card_filter_not (s := S.active (insert y R))
+    (fun Δ => y ∈ S.defining Δ)
+  unfold degree
+  dsimp only
+  omega
+
 end ConfigurationSpace
 
 end Cslib.Algorithms.Lean.Geometry.ClarksonShor
