@@ -27,26 +27,17 @@ with the answer. `run_value` and `run` bound the number of steps.
 namespace Cslib.Complexity.PolynomialEncoding.AddLeMachine
 
 open Turing Function MetaMathlibExt MetaMathlibExt.TM2Program Computability
+open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
 
-/-- The natural number whose binary digits, least significant first, are the bits of the list
-(`true` is `1`). -/
-def value : List Bool → ℕ
-  | [] => 0
-  | b :: bs => b.toNat + 2 * value bs
-
-private theorem value_step (xs : List Bool) :
-    value xs = (xs.headD false).toNat + 2 * value xs.tail := by
-  cases xs <;> rfl
-
-/-- `value` inverts Mathlib's binary encoding `Computability.encodeNat`. -/
-theorem value_encodeNat (n : ℕ) : value (encodeNat n) = n := by
-  induction n using Nat.strong_induction_on with
-  | ind n ih =>
-    by_cases hn : n = 0
-    · subst n
-      rfl
-    · rw [TM2Recursive.encodeNat_eq_cons hn, value, ih (n / 2) (by omega)]
-      by_cases hp : n % 2 = 1 <;> simp [hp] <;> omega
+private theorem bitsVal_head_tail (xs : List Bool) :
+    bitsVal xs = (xs.headD false).toNat + 2 * bitsVal xs.tail := by
+  cases xs with
+  | nil => rfl
+  | cons b bs =>
+    cases b
+    · simp [bitsVal]
+    · simp [bitsVal]
+      omega
 
 /-- The carry state after one bit: with carry `q` and current bits `a`, `b`, `c`, the new
 state is `⌊(a + b + q + 1 - c) / 2⌋`. -/
@@ -58,10 +49,10 @@ def borrow (q : Fin 3) (a b c : Bool) : Fin 3 :=
     omega⟩
 
 private theorem borrow_step (q : Fin 3) (a b c : List Bool) :
-    value a + value b + q.val ≤ value c ↔
-      value a.tail + value b.tail +
-        (borrow q (a.headD false) (b.headD false) (c.headD false)).val ≤ value c.tail := by
-  nth_rw 1 [value_step a, value_step b, value_step c]
+    bitsVal a + bitsVal b + q.val ≤ bitsVal c ↔
+      bitsVal a.tail + bitsVal b.tail +
+        (borrow q (a.headD false) (b.headD false) (c.headD false)).val ≤ bitsVal c.tail := by
+  nth_rw 1 [bitsVal_head_tail a, bitsVal_head_tail b, bitsVal_head_tail c]
   have hnat : (c.headD false).toNat ≤ 1 := by cases c.headD false <;> decide
   change _ ↔ _ + (_ + _ + q.val + 1 - _) / 2 ≤ _
   omega
@@ -76,7 +67,8 @@ inductive Lab | compare (q : Fin 3) | restoreA (res : Bool)
   | restoreB (res : Bool) | restoreC (res : Bool) | done (res : Bool)
   deriving DecidableEq, Fintype
 
-/-- The statements of the machine. -/
+/-- The statements of the machine: Mathlib's `TM2.Stmt` with bit stacks indexed by `K`, labels
+`Lab` and a `Bool` internal state. -/
 abbrev Stmt := TM2.Stmt (fun _ : K => Bool) Lab Bool
 
 /-- If stack `k` is empty, continue with `f false`; otherwise pop its top bit, push it onto stack
@@ -146,7 +138,7 @@ private theorem reverse_append_pushHead (xs ys : List Bool) :
 private theorem comparison_run (q : Fin 3) (a b c ar br cr : List Bool) (v : Bool) :
     ∃ v', RunLe prog (a.length + b.length + c.length + 1)
       ⟨some (.compare q), v, st a b c ar br cr⟩
-      ⟨some (.restoreA (decide (value a + value b + q.val ≤ value c))), v',
+      ⟨some (.restoreA (decide (bitsVal a + bitsVal b + q.val ≤ bitsVal c))), v',
         st [] [] [] (a.reverse ++ ar) (b.reverse ++ br) (c.reverse ++ cr)⟩ := by
   by_cases h : a ≠ [] ∨ b ≠ [] ∨ c ≠ []
   · obtain ⟨v', hs⟩ := comparison_step q a b c ar br cr v h
@@ -201,25 +193,26 @@ private theorem restore_run (a b c : List Bool) (v : Bool) (res : Bool) :
     (st a b c [] [] []) rfl rfl (fun k => by cases k <;> rfl)
   exact ⟨v₃, ((h₁.trans h₂).trans h₃).of_eq (by omega)⟩
 
-/-- **The machine decides `value x + value y ≤ value z`.** Started in `compare 0` with operands
-`x`, `y`, `z` and empty spare stacks, it halts in `done` with the answer within
+/-- **The machine decides `bitsVal x + bitsVal y ≤ bitsVal z`.** Here `bitsVal` reads a list of
+bits as a binary number, least significant bit first. Started in `compare 0` with operands `x`,
+`y`, `z` and empty spare stacks, it halts in `done` with the answer within
 `2 (|x| + |y| + |z|) + 4` steps and leaves its stacks as it found them. -/
 theorem run_value (x y z : List Bool) (v : Bool) :
     ∃ v', RunLe prog (2 * (x.length + y.length + z.length) + 4)
       ⟨some (.compare 0), v, st x y z [] [] []⟩
-      ⟨some (.done (decide (value x + value y ≤ value z))), v', st x y z [] [] []⟩ := by
+      ⟨some (.done (decide (bitsVal x + bitsVal y ≤ bitsVal z))), v', st x y z [] [] []⟩ := by
   obtain ⟨v₁, h₁⟩ := comparison_run 0 x y z [] [] [] v
   have h₁' : RunLe prog (x.length + y.length + z.length + 1)
       ⟨some (.compare 0), v, st x y z [] [] []⟩
-      ⟨some (.restoreA (decide (value x + value y ≤ value z))), v₁,
+      ⟨some (.restoreA (decide (bitsVal x + bitsVal y ≤ bitsVal z))), v₁,
         st [] [] [] x.reverse y.reverse z.reverse⟩ := by
     simpa using h₁
-  obtain ⟨v₂, h₂⟩ := restore_run x y z v₁ (decide (value x + value y ≤ value z))
+  obtain ⟨v₂, h₂⟩ := restore_run x y z v₁ (decide (bitsVal x + bitsVal y ≤ bitsVal z))
   exact ⟨v₂, (h₁'.trans (h₂.le le_rfl)).mono (by omega)⟩
 
-/-- **The machine decides `a + b ≤ c`.** On the binary encodings of `a`, `b` and `c` it halts in
-`done (decide (a + b ≤ c))` within `2 (|x| + |y| + |z|) + 4` steps, where `x`, `y`, `z` are the
-encodings, and leaves its stacks as it found them. -/
+/-- **The machine decides `a + b ≤ c`.** Started in `compare 0` with the encodings `x`, `y`, `z`
+of `a`, `b`, `c` as operands and empty spare stacks, it halts in `done (decide (a + b ≤ c))`
+within `2 (|x| + |y| + |z|) + 4` steps and leaves its stacks as it found them. -/
 theorem run (a b c : ℕ) (v : Bool) :
     let x := encodeNat a
     let y := encodeNat b
@@ -228,6 +221,6 @@ theorem run (a b c : ℕ) (v : Bool) :
       ⟨some (.compare 0), v, st x y z [] [] []⟩
       ⟨some (.done (decide (a + b ≤ c))), v', st x y z [] [] []⟩ := by
   intro x y z
-  simpa only [x, y, z, value_encodeNat] using run_value x y z v
+  simpa only [x, y, z, bitsVal_encodeNat] using run_value x y z v
 
 end Cslib.Complexity.PolynomialEncoding.AddLeMachine

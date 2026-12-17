@@ -997,16 +997,27 @@ theorem dec_iff_check (x : List Bool) :
 
 end Correct
 
+open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
+
 section Arith
 
 /-! ### Bit-serial increment
 
 `Incr` adds one to a least-significant-bit-first counter. The comparisons use the shared
 machine `Cslib.Complexity.PolynomialEncoding.AddLeMachine`, which decides
-`value a + value b ≤ value c` least significant bit first and restores its operands.
+`bitsVal a + bitsVal b ≤ bitsVal c` least significant bit first and restores its operands.
 -/
 
 open MetaMathlibExt Cslib.Complexity.PolynomialEncoding
+
+private theorem bitsVal_nil : bitsVal [] = 0 := rfl
+
+private theorem bitsVal_cons (b : Bool) (bs : List Bool) :
+    bitsVal (b :: bs) = b.toNat + 2 * bitsVal bs := by
+  cases b
+  · simp [bitsVal]
+  · simp [bitsVal]
+    omega
 
 /-! ## Increment -/
 
@@ -1020,13 +1031,13 @@ private def incrBits : List Bool → List Bool
   | true :: r => false :: incrBits r
   | false :: r => true :: r
 
-private theorem value_incrBits : ∀ c, AddLeMachine.value (incrBits c) = AddLeMachine.value c + 1
+private theorem value_incrBits : ∀ c, bitsVal (incrBits c) = bitsVal c + 1
   | [] => rfl
   | true :: r => by
-    simp only [incrBits, AddLeMachine.value, value_incrBits r, Bool.toNat_true, Bool.toNat_false]
+    simp only [incrBits, bitsVal_cons, value_incrBits r, Bool.toNat_true, Bool.toNat_false]
     omega
   | false :: r => by
-    simp only [incrBits, AddLeMachine.value, Bool.toNat_true, Bool.toNat_false]
+    simp only [incrBits, bitsVal_cons, Bool.toNat_true, Bool.toNat_false]
     omega
 
 private theorem length_incrBits : ∀ c, (incrBits c).length ≤ c.length + 1
@@ -1532,7 +1543,7 @@ private theorem cmp_run (s : CmpSite) (S : K → List Bool) (v : Bool) (x y z : 
     ∃ v', RunLe prog (2 * (x.length + y.length + z.length) + 4)
       ⟨some (.cmp s (.compare 0)), v, S⟩
       ⟨some (afterCmp s
-          (decide (AddLeMachine.value x + AddLeMachine.value y ≤ AddLeMachine.value z))),
+          (decide (bitsVal x + bitsVal y ≤ bitsVal z))),
         v', S⟩ := by
   subst hx hy hz
   obtain ⟨v', hr⟩ := AddLeMachine.run_value (S (cmpArgs s).1) (S (cmpArgs s).2.1)
@@ -1682,8 +1693,8 @@ private theorem enc_length_le (p : List Bool) : (enc p).length ≤ p.length + 1 
   rw [← normalizeNat_eq_encode_decode]
   exact length_normalizeNat_le p
 
-private theorem value_enc (p : List Bool) : AddLeMachine.value (enc p) = decodeNat p :=
-  AddLeMachine.value_encodeNat _
+private theorem value_enc (p : List Bool) : bitsVal (enc p) = decodeNat p :=
+  bitsVal_encodeNat _
 
 /-- Reading one number: split a block off the source row stack, normalize it onto the
 destination number stack. -/
@@ -1825,10 +1836,10 @@ private def PvBound (N : ℕ) (pv : Option (ℕ × ℕ)) : Prop :=
 
 private theorem prev_all (pv : Option (ℕ × ℕ)) (s : ℕ) :
     (pv.map fun q => q.1 + q.2).all (· ≤ s) =
-      decide (AddLeMachine.value (pvS pv) + AddLeMachine.value (pvL pv) ≤ s) := by
+      decide (bitsVal (pvS pv) + bitsVal (pvL pv) ≤ s) := by
   cases pv with
-  | none => simp [pvS, pvL, AddLeMachine.value]
-  | some q => simp [pvS, pvL, AddLeMachine.value_encodeNat]
+  | none => simp [pvS, pvL, bitsVal_nil]
+  | some q => simp [pvS, pvL, bitsVal_encodeNat]
 
 private theorem block_length {x p r : List Bool} (h : undelimit x = some (p, r)) :
     p.length + 1 ≤ x.length ∧ r.length + 1 ≤ x.length := by
@@ -1855,7 +1866,7 @@ private theorem loc_loop (N D : ℕ) (mn dd J S rj rs : List Bool) (hdd : dd = e
           .cmp .cntLe (.compare 0) else .no), v', T⟩ ∧
         ∀ k, localScan D (pv.map fun q => q.1 + q.2) wj ws = some k →
           ∃ pv' c', T = (locT mn dd J S rj rs [] [] pv' c').get ∧
-            AddLeMachine.value c' = AddLeMachine.value c + k ∧ c'.length ≤ N ∧ PvBound N pv' := by
+            bitsVal c' = bitsVal c + k ∧ c'.length ≤ N ∧ PvBound N pv' := by
   intro wj
   induction h : wj.length using Nat.strong_induction_on generalizing wj with
   | _ n ih =>
@@ -1924,7 +1935,7 @@ private theorem loc_loop (N D : ℕ) (mn dd J S rj rs : List Bool) (hdd : dd = e
         have hps := enc_length_le ps
         obtain ⟨v₃, h₃⟩ := cmp_run .deadline R₂.get v₂ (enc ps) (enc pl) dd rfl rfl rfl
           ⟨rfl, rfl, rfl⟩
-        rw [value_enc, value_enc, hdd, AddLeMachine.value_encodeNat, ← hdd] at h₃
+        rw [value_enc, value_enc, hdd, bitsVal_encodeNat, ← hdd] at h₃
         have hA := (h₀'.trans h₁').trans h₂'
         by_cases hD : decodeNat ps + decodeNat pl ≤ D
         swap
@@ -1941,7 +1952,7 @@ private theorem loc_loop (N D : ℕ) (mn dd J S rj rs : List Bool) (hdd : dd = e
             ⟨some (.cmp .prec (.compare 0)), v₃, R₂.get⟩ := by
           simpa [hD, afterCmp] using h₃
         have hB := hA.trans h₃'
-        by_cases hP : AddLeMachine.value (pvS pv) + AddLeMachine.value (pvL pv) ≤ decodeNat ps
+        by_cases hP : bitsVal (pvS pv) + bitsVal (pvL pv) ≤ decodeNat ps
         swap
         · have hnone : localScan D (pv.map fun q => q.1 + q.2) wj ws = none := by
             rw [localScan_cons hu₁ hu₂, prev_all]; simp [hP]
@@ -2516,10 +2527,10 @@ private theorem outer_loop (N m D : ℕ) (mn dd : List Bool) (hmn : mn = encodeN
       simpa [hl] using h₅
     set R₅ := locT mn dd J' S' rj rs [] [] pv' c' with hR₅
     have hB := hA.trans h₅'
-    simp only [AddLeMachine.value, zero_add] at hv'
+    simp only [bitsVal_nil, zero_add] at hv'
     obtain ⟨v₆, h₆⟩ := cmp_run .cntLe R₅.get v₅ c' [] mn rfl rfl rfl ⟨rfl, rfl, rfl⟩
-    rw [hmn, AddLeMachine.value_encodeNat, ← hmn, hv'] at h₆
-    simp only [AddLeMachine.value, add_zero, List.length_nil] at h₆
+    rw [hmn, bitsVal_encodeNat, ← hmn, hv'] at h₆
+    simp only [bitsVal_nil, add_zero, List.length_nil] at h₆
     by_cases hle : k ≤ m
     swap
     · have hne : k ≠ m := by omega
@@ -2531,8 +2542,8 @@ private theorem outer_loop (N m D : ℕ) (mn dd : List Bool) (hmn : mn = encodeN
         ⟨some (.cmp .cntGe (.compare 0)), v₆, R₅.get⟩ := by
       simpa [hle, afterCmp] using h₆
     obtain ⟨v₇, h₇⟩ := cmp_run .cntGe R₅.get v₆ mn [] c' rfl rfl rfl ⟨rfl, rfl, rfl⟩
-    rw [hmn, AddLeMachine.value_encodeNat, ← hmn, hv'] at h₇
-    simp only [AddLeMachine.value, add_zero, List.length_nil] at h₇
+    rw [hmn, bitsVal_encodeNat, ← hmn, hv'] at h₇
+    simp only [bitsVal_nil, add_zero, List.length_nil] at h₇
     by_cases hge : m ≤ k
     swap
     · have hne : k ≠ m := by omega
