@@ -58,8 +58,14 @@ theorem annihilatorInclusion_naturality (a : R) {N' : ModuleCat.{max u v} R} (g 
 /-- The first derived group of the existing tensor functor is the actual scalar annihilator. -/
 def principalRightTorOneIso (a : R) (ha : IsLeftRegular a) :
     ((rightTensorGroup.{u, v} R N).leftDerived 1).obj (quotient.{u, v} R a) ≅
-      annihilatorGroup R a N :=
-  projectivePresentationFirstDerivedKernelIso (rightTensorGroup.{u, v} R N)
+      annihilatorGroup R a N := by
+  letI : Projective (sequence.{u, v} R a).X₁ := by
+    change Projective (rightRegular.{u, v} R)
+    infer_instance
+  letI : Projective (sequence.{u, v} R a).X₂ := by
+    change Projective (rightRegular.{u, v} R)
+    infer_instance
+  exact projectivePresentationFirstDerivedKernelIso (rightTensorGroup.{u, v} R N)
       (sequence.{u, v} R a) (sequence_shortExact.{u, v} R a ha) ≪≫
     kernel.mapIso ((rightTensorGroup.{u, v} R N).map (leftMultiplication.{u, v} R a))
       (AddCommGrpCat.ofHom (coefficientAction R a N))
@@ -74,6 +80,12 @@ theorem principalRightTorOneIso_hom_inclusion (a : R) (ha : IsLeftRegular a) :
         (sequence_shortExact.{u, v} R a ha) ≫
           (rightTensorGroup.{u, v} R N).fromLeftDerivedZero.app (rightRegular.{u, v} R) ≫
             (regularRightTensorUnitIso.{u, v} R N).hom := by
+  letI : Projective (sequence.{u, v} R a).X₁ := by
+    change Projective (rightRegular.{u, v} R)
+    infer_instance
+  letI : Projective (sequence.{u, v} R a).X₂ := by
+    change Projective (rightRegular.{u, v} R)
+    infer_instance
   simp only [principalRightTorOneIso, Iso.trans_hom, Category.assoc,
     annihilatorInclusion, AddCommGrpCat.kernelIsoKer_hom_comp_subtype,
     kernel.mapIso_hom, kernel.map, kernel.lift_ι, kernel.lift_ι_assoc,
@@ -88,8 +100,8 @@ theorem principalRightTorOneIso_inv_connecting (a : R) (ha : IsLeftRegular a) :
           (sequence_shortExact.{u, v} R a ha) ≫
             (rightTensorGroup.{u, v} R N).fromLeftDerivedZero.app (rightRegular.{u, v} R) ≫
               (regularRightTensorUnitIso.{u, v} R N).hom = annihilatorInclusion R N a := by
-  apply (cancel_epi (principalRightTorOneIso.{u, v} R N a ha).hom).1
-  simp only [Category.assoc, Iso.hom_inv_id_assoc, principalRightTorOneIso_hom_inclusion]
+  rw [← principalRightTorOneIso_hom_inclusion.{u, v} R N a ha,
+    ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
 
 /-- Actual coefficient maps intertwine the connecting-normalized principal computation. -/
 @[reassoc]
@@ -101,10 +113,17 @@ theorem principalRightTorOneIso_coefficient (a : R) (ha : IsLeftRegular a)
   let α := (ModuleCat.BalancedTensor.groupBifunctor R).flip.map g
   let S := sequence.{u, v} R a
   let hS := sequence_shortExact.{u, v} R a ha
+  letI : Projective S.X₁ := by
+    change Projective (rightRegular.{u, v} R)
+    infer_instance
+  letI : Projective S.X₂ := by
+    change Projective (rightRegular.{u, v} R)
+    infer_instance
   have hd := projectivePresentationDelta_coefficient (rightTensorGroup.{u, v} R N) S hS α
   have hu := regularRightTensorUnitIso_coefficient.{u, v} R N g
   apply (cancel_mono (annihilatorInclusion R N' a)).1
   simp only [Category.assoc, principalRightTorOneIso_hom_inclusion,
+    principalRightTorOneIso_hom_inclusion_assoc,
     annihilatorInclusion_naturality]
   change (α.leftDerived 1).app S.X₃ ≫
       (projectivePresentationDelta (rightTensorGroup.{u, v} R N') S hS ≫
@@ -124,8 +143,14 @@ theorem principalRightTorOneIso_coefficient (a : R) (ha : IsLeftRegular a)
 /-- Higher derived tensor groups vanish for this regular-scalar quotient over any ring. -/
 theorem isZero_principalRightTensor_leftDerived_succ_succ (a : R) (ha : IsLeftRegular a)
     (n : ℕ) : IsZero
-    (((rightTensorGroup.{u, v} R N).leftDerived (n + 2)).obj (quotient.{u, v} R a)) :=
-  isZero_leftDerived_projectivePresentation_succ_succ (rightTensorGroup.{u, v} R N)
+    (((rightTensorGroup.{u, v} R N).leftDerived (n + 2)).obj (quotient.{u, v} R a)) := by
+  letI : Projective (sequence.{u, v} R a).X₁ := by
+    change Projective (rightRegular.{u, v} R)
+    infer_instance
+  letI : Projective (sequence.{u, v} R a).X₂ := by
+    change Projective (rightRegular.{u, v} R)
+    infer_instance
+  exact isZero_leftDerived_projectivePresentation_succ_succ (rightTensorGroup.{u, v} R N)
     (sequence.{u, v} R a) (sequence_shortExact.{u, v} R a ha) n
 
 /-- An actual annihilated coefficient gives its canonical first derived class. -/
@@ -136,8 +161,10 @@ def principalRightTorOneClass (a : R) (ha : IsLeftRegular a) (n : N) (hn : a •
 theorem principalRightTorOneClass_read (a : R) (ha : IsLeftRegular a) (n : N)
     (hn : a • n = 0) : (principalRightTorOneIso.{u, v} R N a ha).hom.hom
       (principalRightTorOneClass.{u, v} R N a ha n hn) = ⟨n, hn⟩ := by
-  simpa only [principalRightTorOneClass, AddCommGrpCat.comp_apply, AddCommGrpCat.id_apply] using
-    ConcreteCategory.congr_hom (principalRightTorOneIso.{u, v} R N a ha).inv_hom_id ⟨n, hn⟩
+  have h := congrArg (fun f : annihilatorGroup R a N ⟶ annihilatorGroup R a N => f.hom)
+    (principalRightTorOneIso.{u, v} R N a ha).inv_hom_id
+  simpa only [principalRightTorOneClass, AddCommGrpCat.hom_comp, AddCommGrpCat.hom_id,
+    AddMonoidHom.comp_apply, AddMonoidHom.id_apply] using DFunLike.congr_fun h ⟨n, hn⟩
 
 theorem principalRightTorOneClass_ne_zero (a : R) (ha : IsLeftRegular a) (n : N)
     (hn : a • n = 0) (hne : n ≠ 0) : principalRightTorOneClass.{u, v} R N a ha n hn ≠ 0 := by
@@ -162,10 +189,13 @@ theorem principalRightTorOneClass_coefficient (a : R) (ha : IsLeftRegular a) (n 
   apply (AddCommGrpCat.mono_iff_injective (principalRightTorOneIso.{u, v} R N' a ha).hom).1
     (by infer_instance)
   rw [principalRightTorOneClass_read]
-  have h := ConcreteCategory.congr_hom
+  have h := congrArg (fun f :
+      ((rightTensorGroup.{u, v} R N).leftDerived 1).obj (quotient.{u, v} R a) ⟶
+        annihilatorGroup R a N' => f.hom)
     (principalRightTorOneIso_coefficient.{u, v} R N a ha g)
-      (principalRightTorOneClass.{u, v} R N a ha n hn)
-  simpa only [AddCommGrpCat.comp_apply, principalRightTorOneClass_read, annihilatorMap] using h
+  simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
+    principalRightTorOneClass_read, annihilatorMap, AddCommGrpCat.hom_ofHom] using
+      DFunLike.congr_fun h (principalRightTorOneClass.{u, v} R N a ha n hn)
 
 /-- The same computation for an original coefficient module in an independent universe. -/
 def principalRightTorOneIsoAt (a : R) (ha : IsLeftRegular a) (M : ModuleCat.{w} R) :
@@ -180,10 +210,21 @@ def principalRightTorOneIsoAt (a : R) (ha : IsLeftRegular a) (M : ModuleCat.{w} 
 theorem principalRightTorOneIsoAt_coefficient (a : R) (ha : IsLeftRegular a)
     {M M' : ModuleCat.{w} R} (g : M ⟶ M') :
     let L := ModuleCat.uliftFunctor.{max u w t, w} R
-    (NatTrans.leftDerived ((ModuleCat.BalancedTensor.groupBifunctor R).flip.map (L.map g)) 1).app
+    letI : (rightTensorGroup.{u, max w t} R (L.obj M)).Additive :=
+      rightTensorGroup_additive.{u, max w t} R (L.obj M)
+    letI : (rightTensorGroup.{u, max w t} R (L.obj M')).Additive :=
+      rightTensorGroup_additive.{u, max w t} R (L.obj M')
+    (NatTrans.leftDerived (F := rightTensorGroup.{u, max w t} R (L.obj M))
+      (G := rightTensorGroup.{u, max w t} R (L.obj M'))
+      ((ModuleCat.BalancedTensor.groupBifunctor.{u, max u w t} R).flip.map (L.map g)) 1).app
         (quotient.{u, max w t} R a) ≫ (principalRightTorOneIsoAt.{u, w, t} R a ha M').hom =
-      (principalRightTorOneIsoAt.{u, w, t} R a ha M).hom ≫ annihilatorMap R a (L.map g) :=
-  principalRightTorOneIso_coefficient.{u, max w t} R
+      (principalRightTorOneIsoAt.{u, w, t} R a ha M).hom ≫ annihilatorMap R a (L.map g) := by
+  let L := ModuleCat.uliftFunctor.{max u w t, w} R
+  letI : (rightTensorGroup.{u, max w t} R (L.obj M)).Additive :=
+    rightTensorGroup_additive.{u, max w t} R (L.obj M)
+  letI : (rightTensorGroup.{u, max w t} R (L.obj M')).Additive :=
+    rightTensorGroup_additive.{u, max w t} R (L.obj M')
+  exact principalRightTorOneIso_coefficient.{u, max w t} R
     ((ModuleCat.uliftFunctor.{max u w t, w} R).obj M) a ha
       ((ModuleCat.uliftFunctor.{max u w t, w} R).map g)
 
@@ -195,11 +236,23 @@ theorem principalRightTorOneIsoAt_linearMap (a : R) (ha : IsLeftRegular a)
     let L' := ModuleCat.uliftFunctor.{max u w t v, t} R
     let gL : L.obj M ⟶ L'.obj M' := ModuleCat.ofHom
       (ULift.moduleEquiv.symm.toLinearMap.comp (g.comp ULift.moduleEquiv.toLinearMap))
-    (NatTrans.leftDerived ((ModuleCat.BalancedTensor.groupBifunctor R).flip.map gL) 1).app
+    letI : (rightTensorGroup.{u, max w t v} R (L.obj M)).Additive :=
+      rightTensorGroup_additive.{u, max w t v} R (L.obj M)
+    letI : (rightTensorGroup.{u, max w t v} R (L'.obj M')).Additive :=
+      rightTensorGroup_additive.{u, max w t v} R (L'.obj M')
+    (NatTrans.leftDerived (F := rightTensorGroup.{u, max w t v} R (L.obj M))
+      (G := rightTensorGroup.{u, max w t v} R (L'.obj M'))
+      ((ModuleCat.BalancedTensor.groupBifunctor.{u, max u w t v} R).flip.map gL) 1).app
         (quotient.{u, max w t v} R a) ≫
           (principalRightTorOneIsoAt.{u, t, max w v} R a ha M').hom =
-      (principalRightTorOneIsoAt.{u, w, max t v} R a ha M).hom ≫ annihilatorMap R a gL :=
-  principalRightTorOneIso_coefficient.{u, max w t v} R
+      (principalRightTorOneIsoAt.{u, w, max t v} R a ha M).hom ≫ annihilatorMap R a gL := by
+  let L := ModuleCat.uliftFunctor.{max u w t v, w} R
+  let L' := ModuleCat.uliftFunctor.{max u w t v, t} R
+  letI : (rightTensorGroup.{u, max w t v} R (L.obj M)).Additive :=
+    rightTensorGroup_additive.{u, max w t v} R (L.obj M)
+  letI : (rightTensorGroup.{u, max w t v} R (L'.obj M')).Additive :=
+    rightTensorGroup_additive.{u, max w t v} R (L'.obj M')
+  exact principalRightTorOneIso_coefficient.{u, max w t v} R
     ((ModuleCat.uliftFunctor.{max u w t v, w} R).obj M) a ha
       (ModuleCat.ofHom
         (ULift.moduleEquiv.symm.toLinearMap.comp (g.comp ULift.moduleEquiv.toLinearMap)))

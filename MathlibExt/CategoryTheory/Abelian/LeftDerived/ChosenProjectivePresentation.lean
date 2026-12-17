@@ -125,7 +125,7 @@ theorem resolutionHomologyMap_composition {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z
   rw [← Functor.map_comp]
   apply resolutionHomologyMap_eq_of_same_lift F (f ≫ g) P T (φ ≫ ψ) θ
   · calc
-      _ = φ.f 0 ≫ (ψ.f 0 ≫ T.π.f 0) := by
+      (φ ≫ ψ).f 0 ≫ T.π.f 0 = φ.f 0 ≫ (ψ.f 0 ≫ T.π.f 0) := by
         rw [HomologicalComplex.comp_f]
         exact Category.assoc _ _ _
       _ = φ.f 0 ≫ (Q.π.f 0 ≫ g) := congrArg (fun t => φ.f 0 ≫ t) hψ
