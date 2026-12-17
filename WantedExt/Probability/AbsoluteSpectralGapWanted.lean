@@ -11,13 +11,14 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import MathlibExt.Probability.MarkovChain.AbsoluteSpectralGap
+public import MathlibExt.Probability.MarkovChain.MeanZeroSpectrum
 
 /-!
 # Spectral characterizations of finite reversible chains
 
-These wanted statements concern row-stochastic matrices on finite state spaces with at least two
-states and a strictly positive probability law whose weights sum to one and satisfy detailed
-balance with the matrix.
+This module re-exports the proved mean-zero spectral characterization and retains the wanted
+statement on lazification. Both concern finite row-stochastic matrices with at least two states
+and a strictly positive probability law in detailed balance with the matrix.
 
 * Under irreducibility, `1` is a simple root of the characteristic polynomial, and the
   eigenvalues on mean-zero functions are exactly the eigenvalues other than `1`.
@@ -37,19 +38,6 @@ open Matrix ProbabilityTheory
 namespace MathlibExt.Probability.AbsoluteSpectralGap
 
 variable {S : Type*} [Fintype S] [DecidableEq S]
-
-/-- For an irreducible stochastic matrix on at least two states and a strictly positive
-probability law satisfying detailed balance with it, `1` is a simple characteristic root.
-The spectrum on mean-zero functions consists exactly of the eigenvalues other than `1`.
-Here irreducibility means positive-probability reachability in finitely many steps. -/
-theorem_wanted meanZero_eigenvalues_iff_of_irreducible [Nontrivial S]
-    (π : S → ℝ) (P : Matrix S S ℝ)
-    (hπ : ∀ x, 0 < π x) (hπ₁ : ∑ x, π x = 1)
-    (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P)
-    (hirr : ∀ x y : S, ∃ n : ℕ, 0 < (P ^ n) x y) :
-    Polynomial.rootMultiplicity 1 P.charpoly = 1 ∧ ∀ r : ℝ,
-      (∃ f : MeanZeroVector π, P *ᵥ f.val = r • f.val) ↔
-        r ≠ 1 ∧ ∃ f : S → ℝ, f ≠ 0 ∧ P *ᵥ f = r • f
 
 /-- For a stochastic matrix on at least two states and a strictly positive probability law
 satisfying detailed balance with it, the ordinary Dirichlet gap is one minus the signed Rayleigh
