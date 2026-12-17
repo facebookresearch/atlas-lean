@@ -31,3 +31,4 @@ Geometry of inner product spaces: nearest-point projections, orthonormal and Hil
 
 - [Hilbert tensor products](hilbert-tensor-products/README.md)
 - [A unit-ball sequence in a Hilbert space has a subsequence with convergent inner products](exists-subseq-tendsto-inner.md)
+- [Gaussian-process posterior mean with independent observation noise](gaussian-process-noisy-posterior-mean.md)
