@@ -19,9 +19,13 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 /-!
 # Non-explicit pseudorandom generators
 
-`Cslib.Complexity.exists_nonexplicit_prg` proves that an absolute positive constant bounds the
-seed length needed to fool every single-output NAND circuit of a prescribed positive size,
-with any positive error and output length at most that size. No efficiency is asserted.
+`Cslib.Complexity.exists_nonexplicit_prg` proves that there is an absolute constant `C > 0`
+such that, for every `T > 0`, `ε > 0`, `m ≤ T`, and seed length
+`ℓ > C (log₂ T + log₂ (1 / ε))`, some function from `ℓ` bits to `m` bits works for every
+single-output NAND circuit with `m` inputs and at most `T` gates. For each such circuit, its
+acceptance probabilities on the image of a uniform seed and on a uniform `m`-bit input differ
+by strictly less than `ε`. The same generator works for every circuit. No efficiency of the
+generator is asserted.
 
 ## Main results
 
@@ -35,7 +39,9 @@ with any positive error and output length at most that size. No efficiency is as
 `Cslib.Complexity.sample_tail` applies Hoeffding's inequality, and
 `Cslib.Complexity.exists_sample` takes a union bound over finitely many tests.
 `Cslib.Complexity.circuitCode` and `Cslib.Complexity.circuitCode_injective` encode bounded circuits;
-`Cslib.Complexity.boundedCircuitFintype` and `Cslib.Complexity.circuit_count` count them.
+`Cslib.Complexity.boundedCircuitFintype` makes bounded circuits a finite type through
+`Cslib.Complexity.circuitCode`, and `Cslib.Complexity.circuit_count` bounds their number by
+`(2 * T) ^ (2 * T + 2)`.
 `Cslib.Complexity.seed_sample_bound` and `Cslib.Complexity.union_bound_lt_one` show that the stated
 seed bound makes the probability of any failed test strictly less than one.
 
