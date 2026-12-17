@@ -24,6 +24,7 @@ public import Mathlib.Algebra.Homology.DerivedCategory.FullyFaithful
 public import Mathlib.CategoryTheory.Abelian.Injective.Extend
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import MathlibExt.Algebra.Homology.Embedding.MapExtendHomotopy
+public import MathlibExt.Algebra.Homology.Embedding.InjectiveResolutionReaderCharts
 public import MathlibExt.Algebra.Homology.DerivedCategory.TruncGELTSingle
 
 /-!
@@ -54,7 +55,8 @@ private noncomputable def descHom {X Y : C} (f : X ⟶ Y) :
     InjectiveResolution.Hom (injectiveResolution X) (injectiveResolution Y) f where
   hom := InjectiveResolution.desc f _ _
   ι_f_zero_comp_hom_f_zero := by
-    simp
+    simpa only [CochainComplex.single₀_map_f_zero] using
+      InjectiveResolution.desc_commutes_zero f (injectiveResolution Y) (injectiveResolution X)
 
 /-- The chosen injective resolution, extended by zero to a complex indexed by `ℤ` and read in
 the homotopy category. -/
@@ -275,7 +277,7 @@ def rightDerivedFunctorPlusSingleIso (n : ℕ) :
     DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
         DerivedCategory.Plus.homologyFunctor D (n : ℤ) ≅
       F.rightDerived n :=
-  (RightDerivedFunctorPlusSingle.rightDerivedIso F n).symm
+  by exact (RightDerivedFunctorPlusSingle.rightDerivedIso F n).symm
 
 namespace RightDerivedFunctorPlusSingle
 
@@ -354,12 +356,12 @@ private theorem isIso_app_of_kernelFork {G₁ G₂ : C ⥤ D}
     [IsIso (η.app Y₀)] [IsIso (η.app Y₁)] : IsIso (η.app X) := by
   have k₁ := Limits.KernelFork.mapIsLimit _ hf G₁
   have k₂ := Limits.KernelFork.mapIsLimit _ hf G₂
-  have hnat : inv (η.app Y₀) ≫ G₁.map g = G₂.map g ≫ inv (η.app Y₁) := by
+  have hnat : CategoryTheory.inv (η.app Y₀) ≫ G₁.map g = G₂.map g ≫ CategoryTheory.inv (η.app Y₁) := by
     rw [IsIso.inv_comp_eq, ← Category.assoc, ← η.naturality g, Category.assoc,
       IsIso.hom_inv_id, Category.comp_id]
-  have hz : (G₂.map f ≫ inv (η.app Y₀)) ≫ G₁.map g = 0 := by
+  have hz : (G₂.map f ≫ CategoryTheory.inv (η.app Y₀)) ≫ G₁.map g = 0 := by
     rw [Category.assoc, hnat, ← Category.assoc, ← G₂.map_comp, h, G₂.map_zero, Limits.zero_comp]
-  have hl : k₁.lift (Limits.KernelFork.ofι _ hz) ≫ G₁.map f = G₂.map f ≫ inv (η.app Y₀) :=
+  have hl : k₁.lift (Limits.KernelFork.ofι _ hz) ≫ G₁.map f = G₂.map f ≫ CategoryTheory.inv (η.app Y₀) :=
     k₁.fac (Limits.KernelFork.ofι _ hz) Limits.WalkingParallelPair.zero
   refine ⟨k₁.lift (Limits.KernelFork.ofι _ hz), ?_, ?_⟩
   · refine Limits.Fork.IsLimit.hom_ext k₁ ?_
@@ -378,10 +380,11 @@ the canonical single-functor and homology identifications. -/
 def rightDerivedFunctorPlusSingleUnit (n : ℤ) :
     F ⟶ DerivedCategory.Plus.singleFunctor C n ⋙ F.rightDerivedFunctorPlus ⋙
       DerivedCategory.Plus.homologyFunctor D n :=
-  (RightDerivedFunctorPlusSingle.singleUnitSourceIso F n).inv ≫
-    whiskerLeft (HomotopyCategory.Plus.singleFunctor C n)
-      (whiskerRight F.rightDerivedFunctorPlusUnith (DerivedCategory.Plus.homologyFunctor D n)) ≫
-    (RightDerivedFunctorPlusSingle.singleUnitTargetIso F n).hom
+  by
+    exact (RightDerivedFunctorPlusSingle.singleUnitSourceIso F n).inv ≫
+      whiskerLeft (HomotopyCategory.Plus.singleFunctor C n)
+        (whiskerRight F.rightDerivedFunctorPlusUnith (DerivedCategory.Plus.homologyFunctor D n)) ≫
+      (RightDerivedFunctorPlusSingle.singleUnitTargetIso F n).hom
 
 /-- Left exactness makes the actual degree-zero derived-unit map invertible on single objects. -/
 theorem isIso_rightDerivedFunctorPlusUnit_single_homology_zero [PreservesFiniteLimits F]
@@ -531,9 +534,12 @@ private theorem extendHomology_zeroReadout (K : CochainComplex D ℕ) :
       zeroReadoutNat K := by
   apply (cancel_epi (K.homologyπ 0)).1
   rw [← Category.assoc, HomologicalComplex.homologyπ_extendHomologyIso_inv]
-  simp only [Category.assoc, zeroReadoutInt_π,
-    HomologicalComplex.extendCyclesIso_inv_iCycles_assoc, Iso.inv_hom_id,
-    Category.comp_id, zeroReadoutNat_π]
+  change (K.extendCyclesIso embeddingUpNat (rfl : embeddingUpNat.f 0 = (0 : ℤ))).inv ≫
+      (K.extend embeddingUpNat).homologyπ 0 ≫ zeroReadoutInt (K.extend embeddingUpNat) ≫
+      (K.extendXIso embeddingUpNat (rfl : embeddingUpNat.f 0 = (0 : ℤ))).hom = K.iCycles 0
+  rw [zeroReadoutInt_π_assoc]
+  simp only [Category.assoc, HomologicalComplex.extendCyclesIso_inv_iCycles_assoc,
+    Iso.inv_hom_id, Category.comp_id]
 
 @[reassoc]
 private theorem singleHomology_zeroReadout (A : D) :
@@ -555,15 +561,7 @@ private theorem extendHomotopyHomology_inv_factor (K : CochainComplex D ℕ) :
           (K.extend embeddingUpNat) =
       (HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℕ) 0).hom.app K ≫
         (K.extendHomologyIso embeddingUpNat rfl).inv := by
-  simp only [HomotopyCategory.extendHomologyFunctorIso, Quotient.natIsoLift_inv,
-    Quotient.natTransLift_app, Iso.trans_inv, NatTrans.comp_app,
-    Functor.isoWhiskerLeft_inv, Functor.isoWhiskerRight_inv,
-    Functor.whiskerLeft_app, Functor.whiskerRight_app]
-  simp only [ComplexShape.Embedding.extendHomotopyFunctorFactors, Iso.refl_inv,
-    NatTrans.id_app, Functor.map_id, Functor.associator_hom_app,
-    Functor.associator_inv_app, Category.id_comp, Category.comp_id,
-    HomologicalComplex.extendHomologyFunctorIso_inv_app, Category.assoc,
-    Iso.inv_hom_id_app_assoc]
+  exact HomotopyCategory.extendHomologyFunctorIso_inv_factor K 0
 
 variable {C : Type u} [Category.{v} C] [Abelian C] [EnoughInjectives C]
   [HasDerivedCategory.{w} C] [HasDerivedCategory.{w'} D]
@@ -577,16 +575,12 @@ private noncomputable def resUnitPlus :
     ext : 1
     exact (resUnit (C := C)).naturality f
 
+omit [EnoughInjectives C] in
 private theorem derivedSingleQh_hom (A : C) :
-    (DerivedCategory.singleFunctorIsoCompQh C 0).hom.app A =
-      (DerivedCategory.quotientCompQhIso C).inv.app
+    (DerivedCategory.singleFunctorIsoCompQh.{w, v, u} C 0).hom.app A =
+      (DerivedCategory.quotientCompQhIso.{w, v, u} C).inv.app
         ((CochainComplex.singleFunctor C 0).obj A) := by
-  simp only [DerivedCategory.singleFunctorIsoCompQh,
-    DerivedCategory.singleFunctorsPostcompQhIso, Functor.mapIso_hom,
-    SingleFunctors.evaluation_map, Iso.trans_hom, SingleFunctors.comp_hom,
-    SingleFunctors.postcompIsoOfIso_hom_hom, SingleFunctors.postcompPostcompIso_inv_hom,
-    NatTrans.comp_app, Functor.whiskerLeft_app, Functor.associator_inv_app,
-    Category.comp_id]
+  exact DerivedCategory.singleFunctorIsoCompQh_hom_quotient_factor 0 A
 
 /-- The comparison with the chosen resolution retains the literal augmentation map. -/
 private theorem singleIsoResPlusQh_hom_augmentation (A : C) :
@@ -602,23 +596,36 @@ private theorem singleIsoResPlusQh_hom_augmentation (A : C) :
     DerivedCategory.Plus.singleFunctorιIso, DerivedCategory.Plus.QhCompιIsoιCompQh,
     resPlusCompιIso, Iso.refl_hom, Iso.refl_inv, NatTrans.id_app,
     Category.id_comp, Category.comp_id]
-  rfl
+  simpa only [Iso.trans_hom, Iso.symm_hom, asIso_hom, NatTrans.comp_app,
+    Functor.isoWhiskerRight_hom, Functor.isoWhiskerRight_inv,
+    Functor.isoWhiskerLeft_hom, Functor.isoWhiskerLeft_inv,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Iso.refl_hom,
+    Iso.refl_inv, NatTrans.id_app, Category.id_comp, Category.comp_id,
+    DerivedCategory.Plus.QhCompιIsoιCompQh, resUnitPlus, resUnit,
+    Functor.fullyFaithfulCancelRight_hom_app, Functor.map_preimage]
 
 private theorem mapHomotopySingle_hom (A : C) :
     (mapHomotopySingleIso F 0).hom.app A =
       (HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
         ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).hom.app A) := by
-  simp [mapHomotopySingleIso, HomotopyCategory.singleFunctorPostcompQuotientIso,
-    HomotopyCategory.singleFunctorsPostcompQuotientIso, Category.assoc,
-    Functor.mapHomotopyCategoryFactors_hom_app]
+  simp only [mapHomotopySingleIso, HomotopyCategory.singleFunctorPostcompQuotientIso,
+    HomotopyCategory.singleFunctorsPostcompQuotientIso, Iso.trans_hom,
+    NatTrans.comp_app, Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.associator_hom_app,
+    Functor.associator_inv_app, Functor.mapHomotopyCategoryFactors_hom_app,
+    Functor.mapIso_hom, Functor.mapIso_inv, Iso.refl_hom, Iso.refl_inv, NatTrans.id_app,
+    Functor.map_id, Category.id_comp, Category.comp_id, Category.assoc]
 
 private theorem mapHomotopySingle_inv (A : C) :
     (mapHomotopySingleIso F 0).inv.app A =
       (HomotopyCategory.quotient D (ComplexShape.up ℤ)).map
         ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).inv.app A) := by
-  apply (cancel_mono ((mapHomotopySingleIso F 0).hom.app A)).1
-  rw [Iso.inv_hom_id_app, mapHomotopySingle_hom F A]
-  simp only [← Functor.map_comp, Iso.inv_hom_id_app, Functor.map_id]
+  let q := HomotopyCategory.quotient D (ComplexShape.up ℤ)
+  let e := (HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).app A
+  have h : (mapHomotopySingleIso F 0).app A = q.mapIso e := by
+    apply Iso.ext
+    exact mapHomotopySingle_hom F A
+  simpa only [Functor.mapIso_inv] using congrArg Iso.inv h
 
 private theorem mapHomotopy_quotient_map
     {K L : CochainComplex C ℤ} (f : K ⟶ L) :
@@ -634,15 +641,16 @@ private theorem mapHomotopyPlusSingle_inv_map (A : C) :
     (HomotopyCategory.Plus.ι D).map ((mapHomotopyPlusSingleIso F 0).inv.app A) =
       (mapHomotopySingleIso F 0).inv.app A := by
   simp only [mapHomotopyPlusSingleIso, Functor.fullyFaithfulCancelRight_inv_app,
-    Functor.map_preimage, Iso.trans_inv, NatTrans.comp_app,
+    Functor.map_preimage, Iso.trans_inv, Iso.symm_inv, Iso.symm_hom, NatTrans.comp_app,
     Functor.isoWhiskerLeft_inv, Functor.isoWhiskerRight_inv,
     Functor.whiskerLeft_app, Functor.whiskerRight_app,
-    HomotopyCategory.Plus.singleFunctorCompιIso, F.mapHomotopyCategoryPlusCompι,
+    HomotopyCategory.Plus.singleFunctorCompιIso, Functor.mapHomotopyCategoryPlusCompι,
     Iso.refl_hom, Iso.refl_inv, NatTrans.id_app, Functor.associator_hom_app,
     Functor.associator_inv_app, Category.comp_id, Category.id_comp]
 
 /-- The actual coefficient source chart is the native single-complex
 homology normalization followed by the inverse termwise coefficient comparison. -/
+set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 private theorem singleUnitSource_cochain_factor (A : C) :
     (singleUnitSourceIso F 0).inv.app A ≫
@@ -704,6 +712,7 @@ private theorem singleUnit_zStep_one_two (A : C) :
   have htarget : (singleUnitTargetIso F 0).hom.app A ≫ (zStep₁ F 0).hom.app A =
       R.map (F.rightDerivedFunctorPlus.map (DerivedCategory.Plus.Qh.map u)) := by
     simp only [singleUnitTargetIso, zStep₁, Iso.trans_hom, Iso.trans_inv,
+      Iso.symm_hom, Iso.symm_inv, Functor.comp_map,
       NatTrans.comp_app, Functor.isoWhiskerRight_hom, Functor.isoWhiskerRight_inv,
       Functor.whiskerRight_app, Functor.associator_hom_app,
       Functor.associator_inv_app, Category.id_comp, Category.comp_id,
@@ -730,6 +739,7 @@ private theorem singleUnit_zStep_one_two (A : C) :
 
 /-- The complete integer-indexed resolution comparison sends the single
 unit to the actual coefficient augmentation class. -/
+set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 private theorem singleUnit_plus_resolution_factor (A : C) :
     (F.rightDerivedFunctorPlusSingleUnit 0).app A ≫
@@ -746,7 +756,7 @@ private theorem singleUnit_plus_resolution_factor (A : C) :
     Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom,
     Functor.whiskerLeft_app, Functor.whiskerRight_app,
     Iso.refl_hom, NatTrans.id_app, Functor.map_id, Category.id_comp, Category.comp_id]
-  simpa only [resUnitPlus, Functor.comp_map, Category.assoc] using congrArg
+  simpa only [resUnitPlus, Functor.comp_map, Category.assoc] using! congrArg
     (fun f => (singleUnitSourceIso F 0).inv.app A ≫ f)
     ((plusHomologyIso (D := D) 0).hom.naturality
       (F.mapHomotopyCategoryPlus.map ((resUnitPlus (C := C)).app A)))
@@ -762,10 +772,19 @@ private noncomputable def resZeroReadout (A : C) :
     F.map ((injectiveResolution A).cochainComplexXIso 0 0 rfl).hom
 
 private instance resZeroReadout_mono (A : C) : Mono (resZeroReadout F A) := by
-  dsimp only [resZeroReadout]
+  let P := injectiveResolution A
+  let Z := (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj P.cochainComplex
+  letI : Z.IsStrictlyGE 0 := by
+    change ((F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
+      (P.cocomplex.extend embeddingUpNat)).IsStrictlyGE 0
+    infer_instance
+  letI : Mono (zeroReadoutInt Z) := zeroReadoutInt_mono Z
+  change Mono ((HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℤ) 0).hom.app Z ≫
+    zeroReadoutInt Z ≫ F.map (P.cochainComplexXIso 0 0 rfl).hom)
   infer_instance
 
 /-- The integer comparison reads the literal degree-zero injective augmentation. -/
+set_option backward.isDefEq.respectTransparency false in
 private theorem singleUnit_plus_resolution_readout (A : C) :
     (F.rightDerivedFunctorPlusSingleUnit 0).app A ≫
         (rightDerivedPlusIsoRes F 0).hom.app A ≫ resZeroReadout F A =
@@ -783,6 +802,7 @@ private theorem singleUnit_plus_resolution_readout (A : C) :
   simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id,
     ← F.map_comp, Iso.inv_hom_id_assoc, Iso.hom_inv_id_assoc]
 
+set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 private theorem mapExtend_hom_zeroReadout (A : C) :
     let P := injectiveResolution A
@@ -798,6 +818,7 @@ private theorem mapExtend_hom_zeroReadout (A : C) :
 
 /-- The natural-number resolution comparison preserves the same
 cohomology-to-term readout, including the actual extension comparison. -/
+set_option backward.isDefEq.respectTransparency false in
 private theorem natural_resolution_zero_readout (A : C) :
     (rightDerivedIsoRes F 0).hom.app A ≫ resZeroReadout F A =
       (HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℕ) 0).hom.app
@@ -816,6 +837,7 @@ private theorem natural_resolution_zero_readout (A : C) :
   rw [mapExtend_hom_zeroReadout F A]
   rw [extendHomology_zeroReadout]
 
+set_option backward.isDefEq.respectTransparency false in
 private theorem ordinary_unit_resolution_readout (A : C) :
     F.toRightDerivedZero.app A ≫ (rightDerivedIsoRes F 0).hom.app A ≫ resZeroReadout F A =
       F.map ((injectiveResolution A).ι.f 0) := by
@@ -843,9 +865,9 @@ theorem rightDerivedFunctorPlusSingleUnit_comp_singleIso_zero :
   ext A
   apply (cancel_mono ((RightDerivedFunctorPlusSingle.rightDerivedIsoRes F 0).hom.app A ≫
     RightDerivedFunctorPlusSingle.resZeroReadout F A)).1
-  rw [rightDerivedFunctorPlusSingleIso, RightDerivedFunctorPlusSingle.rightDerivedIso,
-    Iso.trans_inv, Iso.symm_inv]
-  simp only [NatTrans.comp_app, Category.assoc, Iso.inv_hom_id_app_assoc]
+  dsimp only [rightDerivedFunctorPlusSingleIso, RightDerivedFunctorPlusSingle.rightDerivedIso]
+  simp only [Iso.trans_inv, Iso.symm_inv, NatTrans.comp_app, Category.assoc,
+    Iso.inv_hom_id_app_assoc]
   exact (RightDerivedFunctorPlusSingle.singleUnit_plus_resolution_readout F A).trans
     (RightDerivedFunctorPlusSingle.ordinary_unit_resolution_readout F A).symm
 
@@ -855,7 +877,7 @@ abbrev rightDerivedFunctorPlusSingleUnitZeroSourceIso :
     HomotopyCategory.Plus.singleFunctor C 0 ⋙
         (F.mapHomotopyCategoryPlus ⋙ DerivedCategory.Plus.Qh) ⋙
           DerivedCategory.Plus.homologyFunctor D 0 ≅ F :=
-  RightDerivedFunctorPlusSingle.singleUnitSourceIso F 0
+  by exact RightDerivedFunctorPlusSingle.singleUnitSourceIso F 0
 
 /-- The canonical derived-single target chart for the actual degree-zero
 derived unit on a single object. -/
@@ -865,7 +887,7 @@ abbrev rightDerivedFunctorPlusSingleUnitZeroTargetIso :
           DerivedCategory.Plus.homologyFunctor D 0 ≅
       DerivedCategory.Plus.singleFunctor C 0 ⋙ F.rightDerivedFunctorPlus ⋙
         DerivedCategory.Plus.homologyFunctor D 0 :=
-  RightDerivedFunctorPlusSingle.singleUnitTargetIso F 0
+  by exact RightDerivedFunctorPlusSingle.singleUnitTargetIso F 0
 
 /-- The cohomology map of the literal bounded-derived unit on the single
 object, with its canonical coefficient charts, is the ordinary augmentation map. -/
@@ -890,7 +912,8 @@ theorem rightDerivedFunctorPlusSingleUnit_comp_singleIso_zero_resolution
         (F.rightDerivedFunctorPlusSingleIso 0).hom.app A ≫
         (P.isoRightDerivedObj F 0).hom =
       P.toRightDerivedZero' F ≫
-        ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj P.cocomplex).isoHomologyπ₀.hom := by
+        (CochainComplex.isoHomologyπ₀
+          ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj P.cocomplex)).hom := by
   have h := congrArg (fun τ => τ.app A)
     (F.rightDerivedFunctorPlusSingleUnit_comp_singleIso_zero)
   simp only [NatTrans.comp_app] at h
@@ -929,10 +952,20 @@ theorem rightDerivedFunctorPlusSingleUnit_comp_singleIso_zero_resolution_natural
   have hA := congrArg (fun τ => τ.app A) F.rightDerivedFunctorPlusSingleUnit_comp_singleIso_zero
   have hB := congrArg (fun τ => τ.app B) F.rightDerivedFunctorPlusSingleUnit_comp_singleIso_zero
   simp only [NatTrans.comp_app] at hA hB
-  rw [← Category.assoc, ← Category.assoc, hB, hA]
-  rw [← F.toRightDerivedZero.naturality_assoc f]
-  rw [Category.assoc, InjectiveResolution.isoRightDerivedObj_hom_naturality
-    f P Q φ.hom φ.ι_f_zero_comp_hom_f_zero F 0]
+  have hP : (F.rightDerived 0).map f ≫ (Q.isoRightDerivedObj F 0).hom =
+      (P.isoRightDerivedObj F 0).hom ≫
+        homologyMap ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map φ.hom) 0 :=
+    InjectiveResolution.isoRightDerivedObj_hom_naturality f P Q φ.hom
+      (by simpa only [CochainComplex.single₀_map_f_zero] using φ.ι_f_zero_comp_hom_f_zero) F 0
+  calc
+    _ = F.map f ≫ F.toRightDerivedZero.app B ≫ (Q.isoRightDerivedObj F 0).hom := by
+      simp only [Category.assoc, hB]
+    _ = F.toRightDerivedZero.app A ≫ (F.rightDerived 0).map f ≫
+        (Q.isoRightDerivedObj F 0).hom := by
+      rw [← Category.assoc, ← F.toRightDerivedZero.naturality f, Category.assoc]
+    _ = F.toRightDerivedZero.app A ≫ (P.isoRightDerivedObj F 0).hom ≫
+        homologyMap ((F.mapHomologicalComplex (ComplexShape.up ℕ)).map φ.hom) 0 := by rw [hP]
+    _ = _ := by simp only [Category.assoc, hA]
 
 section LeftExact
 
@@ -956,7 +989,7 @@ theorem rightDerivedFunctorPlusSingleIso_zero_trans_rightDerivedZeroIsoSelf :
   rw [F.rightDerivedFunctorPlusSingleIso_zero_eq_singleZeroIso,
     rightDerivedFunctorPlusSingleZeroIso]
   apply Iso.ext
-  simp only [Iso.trans_hom, Category.assoc, Iso.inv_hom_id_assoc]
+  simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id_assoc]
 
 /-- The actual bounded-derived unit, the bare comparison and native
 degree-zero comparison have the identity as their literal composite. -/
