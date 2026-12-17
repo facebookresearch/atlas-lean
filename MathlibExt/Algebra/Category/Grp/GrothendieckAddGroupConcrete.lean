@@ -110,20 +110,6 @@ theorem of_eq_of_iff (a b : M) :
         ⟨⟨c, AddSubmonoid.mem_top c⟩, by simpa [add_comm] using hc⟩
     exact hfc
 
-/-- **Cancellation criterion.** The map `of:M→+Groth(M)` is injective if and only if `M` satisfies
-additive cancellation.
--/
-theorem of_injective_iff_isCancelAdd :
-    Function.Injective (GrothendieckAddGroup.of : M →+ GrothendieckAddGroup M) ↔
-      IsCancelAdd M := by
-  constructor
-  · intro hinj
-    let hright : IsRightCancelAdd M :=
-      ⟨fun c a b hab ↦ hinj ((of_eq_of_iff a b).2 ⟨c, hab⟩)⟩
-    exact @AddCommMagma.IsRightCancelAdd.toIsCancelAdd M _ hright
-  · intro h
-    exact @GrothendieckAddGroup.of_injective M _ h
-
 /-- **Zero induced map.** `map(0:M→+N)=0:Groth(M)→+Groth(N)`. -/
 @[simp]
 theorem map_zero {N : Type v} [AddCommMonoid N] :

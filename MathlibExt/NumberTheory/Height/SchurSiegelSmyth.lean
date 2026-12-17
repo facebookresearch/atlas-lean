@@ -81,13 +81,6 @@ number. -/
 def IsTotallyPositive (α : ℂ) : Prop :=
   IsIntegral ℤ α ∧ ∀ β ∈ conjugates α, β.im = 0 ∧ 0 < β.re
 
-theorem isAlgebraic_rat_of_isIntegral_int {α : ℂ} (h : IsIntegral ℤ α) :
-    IsAlgebraic ℚ α := by
-  obtain ⟨p, hp, heval⟩ := h
-  exact ⟨p.map (Int.castRingHom ℚ), (hp.map _).ne_zero, by
-    rw [Polynomial.aeval_def, Polynomial.eval₂_map]
-    exact heval⟩
-
 theorem degree_pos_of_isIntegral_int {α : ℂ} (h : IsIntegral ℤ α) :
     0 < degree α := by
   have hQ : IsIntegral ℚ α := h.tower_top
