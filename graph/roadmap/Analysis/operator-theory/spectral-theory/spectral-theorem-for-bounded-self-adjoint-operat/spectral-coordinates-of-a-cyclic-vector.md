@@ -16,15 +16,16 @@ where $p$ stands for its $\mu_v$-almost-everywhere class. It satisfies $U_vv=1$,
 
 ## Proof depends on
 
-- [Smooth compactly supported functions are dense in $L^p$](../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): use $p=2$ on the real line, with $\mathbb C$ as a real normed target; the scalar measure is finite, in particular finite on compact sets.
-- [Stone–Weierstrass for star subalgebras](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): on $K$ the complex polynomials contain constants, separate points and are closed under conjugation.
+None.
 
 ## Expansion
 
-- Prove that $\|p(T)v\|^2=\int|p|^2\,d\mu_v$ for every complex polynomial $p$, so that $p(T)v\mapsto p$ is a well-defined isometry from the dense polynomial orbit of $v$ into $L^2(\mathbb R,\mu_v)$.
-- Prove that the polynomials are dense in $L^2(\mathbb R,\mu_v)$: the finite measure $\mu_v$ is carried by the compact interval $K=[-\|T\|,\|T\|]$; approximate a square-integrable function first by a smooth compactly supported function $g$, then $g$ uniformly on $K$ by polynomials, the $L^2(\mu_v)$ error of the second step being at most $\sqrt{\mu_v(K)}$ times the uniform error.
-- Prove that $\langle p(T)v,Tq(T)v\rangle=\int\overline p\,t\,q\,d\mu_v$ and $\langle p(T)v,E(B)q(T)v\rangle=\int_B\overline p\,q\,d\mu_v$ for all complex polynomials $p,q$ and Borel sets $B$, so that the bounded operators $U_vT$ and $M_tU_v$, and $U_vE(B)$ and $M_{\mathbf 1_B}U_v$, agree on the dense polynomial orbit.
+- Prove that $\|g(T)v\|^2=\int|g|^2\,d\mu_v$ for every continuous function $g$ on $\sigma(T)$, so that $g\mapsto g(T)v$ extends uniquely from the continuous functions to a linear isometry $\psi$ from $L^2(\mu_v)$ into $H$ (Paulin, 2018–19, correction of Exercise E.52(2)(a), pp. 191–192).
+- Prove that the image of $\psi$ is closed and contains $T^nv$ for every $n\ge0$, so that $\psi$ is onto when $v$ is cyclic (Paulin, 2018–19, correction of Exercise E.52(2)(b), p. 192).
+- Prove that $\psi^{-1}T\psi g=tg$ for every continuous function $g$ on $\sigma(T)$ (Paulin, 2018–19, correction of Exercise E.52(2)(b), p. 192).
+- Prove that $\langle p(T)v,E(B)q(T)v\rangle=\int_B\overline p\,q\,d\mu_v$ for all complex polynomials $p,q$ and Borel sets $B$ (Teschl, 2009, §3.1, (3.22), p. 91).
 
 ## Sources
 
-- G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), online edition, version of February 12, 2009 (SHA-256 8dc8de0b58aa0a3fedfe594a345f9b5875322e5526ea581cb640a98d55b82818), read; published as Graduate Studies in Mathematics **99**, AMS, 2009; §3.1, (3.31)–(3.34), pp. 92–93: the unitary from the closed subspace of vectors $f(T)v$, with $f$ Borel and square-integrable for $\mu_v$, onto $L^2(\mathbb R,\mu_v)$, sending $f(T)v$ to $f$ and carrying $f(T)$ to multiplication by $f$; Teschl calls $v$ cyclic when that subspace is $H$, which holds for a cyclic vector in the sense above.
+- F. Paulin, [*Compléments de théorie spectrale et d’analyse harmonique*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf), 2018–19 (SHA-256 b0bebd7d94d79e9928cc07efa637a8731f253f568b40072b0e0bee9dadd6beea), read; §1.7, p. 67, the definitions of the spectral measure of a vector and of a cyclic vector (the smallest closed subspace containing the $T^nv$ is $H$), and the correction of Exercise E.52(2), pp. 191–192: the isometry $\psi$ and, for a cyclic vector, its surjectivity and the conjugation of $T$ to multiplication by the variable.
+- G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), online edition, version of February 12, 2009 (SHA-256 8dc8de0b58aa0a3fedfe594a345f9b5875322e5526ea581cb640a98d55b82818), read; published as Graduate Studies in Mathematics **99**, AMS, 2009; §3.1, (3.22), p. 91, for the matrix elements of the spectral projections; (3.31)–(3.34), pp. 92–93, give the same unitary on the subspace of vectors $f(T)v$ with $f$ Borel and square-integrable for $\mu_v$.

@@ -20,9 +20,10 @@ None.
 
 ## Expansion
 
-- Prove that $U_v(E(B)w)=\mathbf 1_Bh$ in $L^2(\mathbb R,\mu_v)$, by $U_vE(B)=M_{\mathbf 1_B}U_v$ applied to $w$.
+- Prove that every $w\in H$ equals $h(T)v$ for $h=U_vw$, where $h(T)$ is the Borel functional calculus of $T$: for a cyclic $v$ the closed subspace $\{f(T)v:f\in L^2(\mu_v)\}$ is all of $H$, and $U_v$ sends $f(T)v$ to $f$ (Teschl, 2009, §3.1, (3.31)–(3.33), pp. 92–93).
+- Prove that $d\mu_{h(T)v}=|h|^2\,d\mu_v$ for every Borel function $h$ that is square-integrable for $\mu_v$ (stated without proof in Teschl, 2009, §3.1, p. 93).
 
 ## Sources
 
-- G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), online edition, version of February 12, 2009 (SHA-256 8dc8de0b58aa0a3fedfe594a345f9b5875322e5526ea581cb640a98d55b82818), read; published as Graduate Studies in Mathematics **99**, AMS, 2009; §3.1, p. 93, where the density formula is asserted for vectors $f(T)v$ in passing.
+- G. Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf), online edition, version of February 12, 2009 (SHA-256 8dc8de0b58aa0a3fedfe594a345f9b5875322e5526ea581cb640a98d55b82818), read; published as Graduate Studies in Mathematics **99**, AMS, 2009; §3.1, (3.31)–(3.33), pp. 92–93, and p. 93, where the density formula is asserted for vectors $f(T)v$.
 - F. Paulin, [*Compléments de théorie spectrale et d’analyse harmonique*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf), 2018–19, §1.7, Proposition 1.55(b) and its proof, p. 68: the formula for vectors $g(T)v$ with $g$ bounded and Borel; the page allows every vector $w$, that is, every square-integrable $h$, which goes beyond the proposition.
