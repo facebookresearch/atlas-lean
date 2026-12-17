@@ -209,18 +209,15 @@ theorem inverseSimpson_le_of_majorizes {p q : StdSimplex ℝ (Fin S)}
   -- Extend the sorted weights by zero so we can use summation by parts on natural indices.
   let P (i : ℕ) : ℝ := if hi : i < S then p.weights (ep ⟨i, hi⟩) else 0
   let Q (i : ℕ) : ℝ := if hi : i < S then q.weights (eq ⟨i, hi⟩) else 0
-  have hP (k : ℕ) (hk : k ≤ S) :
-      (∑ i ∈ Finset.range k, P i) = ∑ i : Fin k, p.weights (ep (Fin.castLE hk i)) := by
-    rw [Finset.sum_fin_eq_sum_range]
-    refine Finset.sum_congr rfl fun i hi => ?_
-    have hi' := Finset.mem_range.mp hi
-    simp only [P, dite_eq_left hi', dite_eq_left (hi'.trans_le hk), Fin.castLE_mk]
-  have hQ (k : ℕ) (hk : k ≤ S) :
-      (∑ i ∈ Finset.range k, Q i) = ∑ i : Fin k, q.weights (eq (Fin.castLE hk i)) := by
-    rw [Finset.sum_fin_eq_sum_range]
-    refine Finset.sum_congr rfl fun i hi => ?_
-    have hi' := Finset.mem_range.mp hi
-    simp only [Q, dite_eq_left hi', dite_eq_left (hi'.trans_le hk), Fin.castLE_mk]
+  -- For `f : Fin S → ℝ` and `k ≤ S`, summing the zero extension of `f` over `range k` equals
+  -- summing `f` over `Fin k` via `Fin.castLE`.
+  have sum_range_zero_pad_eq_sum_castLE (f : Fin S → ℝ) (k : ℕ) (hk : k ≤ S) :
+      (∑ i ∈ Finset.range k, if hi : i < S then f ⟨i, hi⟩ else 0) =
+        ∑ i : Fin k, f (Fin.castLE hk i) := by
+    rw [Finset.sum_range]
+    exact Finset.sum_congr rfl fun i _ => dite_eq_left (i.isLt.trans_le hk)
+  have hP := sum_range_zero_pad_eq_sum_castLE fun j => p.weights (ep j)
+  have hQ := sum_range_zero_pad_eq_sum_castLE fun j => q.weights (eq j)
   have htotal : ∑ i ∈ Finset.range S, (Q i - P i) = 0 := by
     rw [Finset.sum_sub_distrib, hQ S le_rfl, hP S le_rfl]
     simp only [Fin.castLE_refl, Equiv.sum_comp eq (fun i => q.weights i),

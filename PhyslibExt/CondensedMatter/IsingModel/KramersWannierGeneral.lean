@@ -146,10 +146,6 @@ lemma EdgeCrossing.image_invImage (Φ : EdgeCrossing Gp Gd)
   have : (Φ.ψ ∘ Φ.ψ.symm) = id := by funext e; simp
   rw [this, Finset.image_id]
 
-lemma EdgeCrossing.card_image (Φ : EdgeCrossing Gp Gd) (δ : Finset (Sym2 V)) :
-    (δ.image Φ.ψ).card = δ.card :=
-  Finset.card_image_of_injective δ Φ.ψ.injective
-
 lemma EdgeCrossing.hist_eq (Φ : EdgeCrossing Gp Gd) :
     Multiset.map (fun S => S.card) (cutSpace Gp).val
       = Multiset.map (fun S => S.card) (evenSubgraphs Gd).val := by
@@ -171,7 +167,7 @@ lemma EdgeCrossing.hist_eq (Φ : EdgeCrossing Gp Gd) :
   apply Multiset.map_congr rfl
   intro a ha
   simp only [Function.comp_apply]
-  exact (Φ.card_image a).symm
+  exact (Finset.card_image_of_injective a Φ.ψ.injective).symm
 
 lemma cutMatching_of_edgeCrossing [Nonempty V] (hG : Gp.Preconnected)
     (Φ : EdgeCrossing Gp Gd) (t : ℝ) :

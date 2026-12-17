@@ -312,14 +312,8 @@ public noncomputable def
         (excisionSourcePair X A Uᶜ) ≅
       (relativeSingularHomologyFunctor C R n).obj
         (excisionTargetPair X A) :=
-  excisionHomologyIsoULift G hG X A Uᶜ R (by
-    intro x _
-    by_cases hx : x ∈ closure U
-    · exact Set.mem_union_left _ (h hx)
-    · have hxInterior : x ∈ interior Uᶜ := by
-        rw [interior_compl]
-        exact hx
-      exact Set.mem_union_right _ hxInterior) n
+  excisionHomologyIsoULift G hG X A Uᶜ R
+    (by exact closure_subset_interior_imp_interiors_cover_generic X A U h) n
 
 @[simp]
 public theorem excisionHomologyIsoULift_of_closure_subset_interior_hom

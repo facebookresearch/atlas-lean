@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic
+import MathlibExt.GameTheory.FairDivision.MaximinShareProportional
 
 /-!
 # Maximum Nash welfare and the maximin share
@@ -64,16 +65,6 @@ variable {ι γ : Type*} [Fintype ι] [Fintype γ] [DecidableEq ι] [DecidableEq
 
 /-! ### Maximin shares -/
 
--- An allocation all of whose bundles agent `i` values at least `t` gives `t ≤` her maximin share.
-private theorem le_maximinShare_of_forall_le_bundleValue [Nonempty ι] (v : ι → γ → ℝ) (i : ι)
-    (B : γ → ι) {t : ℝ} (h : ∀ k, t ≤ bundleValue v i (bundle B k)) : t ≤ maximinShare v i := by
-  unfold maximinShare
-  refine le_trans ?_ (le_max' _ _ (mem_image_of_mem _ (mem_univ B)))
-  apply le_min'
-  intro y hy
-  obtain ⟨k, -, rfl⟩ := mem_image.mp hy
-  exact h k
-
 -- Some allocation gives agent `i` at least her maximin share in every bundle. It is private,
 -- under its own name: `exists_forall_maximinShare_le` of #25761 states it and replaces this copy
 -- once it merges.
@@ -89,12 +80,6 @@ private theorem exists_forall_maximinShare_le_bundleValue [Nonempty ι] (v : ι 
   refine ⟨B, fun k => ?_⟩
   rw [← hB]
   exact min'_le _ _ (mem_image_of_mem _ (mem_univ k))
-
--- With nonnegative values, maximin shares are nonnegative.
-private theorem maximinShare_nonneg_of_nonneg [Nonempty ι] {v : ι → γ → ℝ}
-    (hv : ∀ i g, 0 ≤ v i g) (i : ι) : 0 ≤ maximinShare v i :=
-  le_maximinShare_of_forall_le_bundleValue v i (fun _ => i) fun _ =>
-    sum_nonneg fun g _ => hv i g
 
 -- At least `n - |T|` bundles of a maximin partition of agent `i` avoid the goods of `T`, so
 -- `(n - |T|) μ_i` is at most her value for the other goods.

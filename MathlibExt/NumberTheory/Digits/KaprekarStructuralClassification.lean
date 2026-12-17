@@ -89,6 +89,21 @@ private theorem kapFun_zero {B d1 : ℕ} (h1 : 1 ≤ d1) (hB1 : d1 < B) :
     rw [max_eq_right hle, min_eq_left hle, hk, Prod.mk.injEq]
     exact ⟨by omega, by omega⟩
 
+/-- S = |2d - B| is odd, positive, and below B. -/
+private theorem absdiff_mem {B d S : ℕ} (hB : Odd B)
+    (hS : S = if 2 * d ≥ B then 2 * d - B else B - 2 * d)
+    (h1 : 1 ≤ d) (hB1 : d < B) : Odd S ∧ 1 ≤ S ∧ S < B := by
+  obtain ⟨k, hk⟩ := hB
+  by_cases h : 2 * d ≥ B
+  · have eS : S = 2 * d - B := by simp only [hS, h, ite_true]
+    subst eS
+    have h2d : 2 * d - B = 2 * (d - k - 1) + 1 := by omega
+    refine ⟨by rw [h2d]; exact ⟨_, rfl⟩, by omega, by omega⟩
+  · have eS : S = B - 2 * d := by simp only [hS, h, ite_false]
+    subst eS
+    have h2d : B - 2 * d = 2 * (k - d) + 1 := by omega
+    refine ⟨by rw [h2d]; exact ⟨_, rfl⟩, by omega, by omega⟩
+
 /-- Step 1(ii): closed form when d2 ≥ 1 and S ≠ T. -/
 private theorem kapFun_ne_of_ne {B d1 d2 S T : ℕ} (hB : Odd B)
     (hS : S = if 2 * d1 ≥ B then 2 * d1 - B else B - 2 * d1)
@@ -96,23 +111,9 @@ private theorem kapFun_ne_of_ne {B d1 d2 S T : ℕ} (hB : Odd B)
     (_h1 : 1 ≤ d1) (hB1 : d1 < B) (h2 : d2 ≤ d1) (hd2 : 1 ≤ d2)
     (hne : S ≠ T) :
     kapFun B (d1, d2) = (max S T, min S T) := by
+  have hSodd : Odd S := (absdiff_mem hB hS _h1 hB1).1
+  have hTodd : Odd T := (absdiff_mem hB hT hd2 (by omega)).1
   obtain ⟨k, hk⟩ := hB
-  have hSodd : Odd S := by
-    by_cases h : 2 * d1 ≥ B
-    · have eS : S = 2 * d1 - B := by simp only [hS, h, ite_true]
-      have h2d : 2 * d1 - B = 2 * (d1 - k - 1) + 1 := by omega
-      rw [eS, h2d]; exact ⟨_, rfl⟩
-    · have eS : S = B - 2 * d1 := by simp only [hS, h, ite_false]
-      have h2d : B - 2 * d1 = 2 * (k - d1) + 1 := by omega
-      rw [eS, h2d]; exact ⟨_, rfl⟩
-  have hTodd : Odd T := by
-    by_cases h : 2 * d2 ≥ B
-    · have eT : T = 2 * d2 - B := by simp only [hT, h, ite_true]
-      have h2d : 2 * d2 - B = 2 * (d2 - k - 1) + 1 := by omega
-      rw [eT, h2d]; exact ⟨_, rfl⟩
-    · have eT : T = B - 2 * d2 := by simp only [hT, h, ite_false]
-      have h2d : B - 2 * d2 = 2 * (k - d2) + 1 := by omega
-      rw [eT, h2d]; exact ⟨_, rfl⟩
   have h3 : S ≥ T + 2 ∨ T ≥ S + 2 := by
     obtain ⟨a, ha⟩ := hSodd; obtain ⟨b, hb⟩ := hTodd; omega
   have hne0 : d2 ≠ 0 := by omega
@@ -215,18 +216,12 @@ private theorem kapFun_of_seq {B d1 d2 S T : ℕ} (hB : Odd B)
     (heq : S = T) :
     kapFun B (d1, d2) = (S + 1, S - 1) := by
   obtain ⟨k, hk⟩ := hB
-  have hS1 : 1 ≤ S := by
-    by_cases h : 2 * d1 ≥ B
-    · have eS : S = 2 * d1 - B := by simp only [hS, h, ite_true]
-      omega
-    · have eS : S = B - 2 * d1 := by simp only [hS, h, ite_false]
-      omega
   have hne0 : d2 ≠ 0 := by omega
   by_cases hA : 2 * d1 ≥ B
   · by_cases hC : 2 * d2 ≥ B
     · have eS : S = 2 * d1 - B := by simp only [hS, hA, ite_true]
       have eT : T = 2 * d2 - B := by simp only [hT, hC, ite_true]
-      subst eS; subst eT; clear hS hT hS1
+      subst eS; subst eT; clear hS hT
       have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
             = [d1, d2 - 1, B - d1, B - d2 - 1] :=
         sort_desc_of_perm (perm23 _ _ _ _)
@@ -237,7 +232,7 @@ private theorem kapFun_of_seq {B d1 d2 S T : ℕ} (hB : Odd B)
       exact ⟨by omega, by omega⟩
     · have eS : S = 2 * d1 - B := by simp only [hS, hA, ite_true]
       have eT : T = B - 2 * d2 := by simp only [hT, hC, ite_false]
-      subst eS; subst eT; clear hS hT hS1
+      subst eS; subst eT; clear hS hT
       have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
             = [d1, B - d2 - 1, B - d1, d2 - 1] :=
         sort_desc_of_perm ((perm23 _ _ _ _).trans (perm12 _ _ _ _))
@@ -249,7 +244,7 @@ private theorem kapFun_of_seq {B d1 d2 S T : ℕ} (hB : Odd B)
   · by_cases hC : 2 * d2 ≥ B
     · have eS : S = B - 2 * d1 := by simp only [hS, hA, ite_false]
       have eT : T = 2 * d2 - B := by simp only [hT, hC, ite_true]
-      subst eS; subst eT; clear hS hT hS1
+      subst eS; subst eT; clear hS hT
       have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
             = [B - d1, d2 - 1, d1, B - d2 - 1] :=
         sort_desc_of_perm
@@ -262,7 +257,7 @@ private theorem kapFun_of_seq {B d1 d2 S T : ℕ} (hB : Odd B)
       exact ⟨by omega, by omega⟩
     · have eS : S = B - 2 * d1 := by simp only [hS, hA, ite_false]
       have eT : T = B - 2 * d2 := by simp only [hT, hC, ite_false]
-      subst eS; subst eT; clear hS hT hS1
+      subst eS; subst eT; clear hS hT
       have hsort : List.insertionSort (· ≥ ·) [d1, d2 - 1, B - d2 - 1, B - d1]
             = [B - d1, B - d2 - 1, d1, d2 - 1] :=
         sort_desc_of_perm
@@ -279,21 +274,6 @@ private def TBset (B : ℕ) : Set (ℕ × ℕ) :=
   {d | d ∈ XBset B ∧ d.2 < d.1 ∧ 0 < d.2 ∧ Odd d.1 ∧ Odd d.2}
 
 private theorem iterate3_eq {α : Type*} (f : α → α) (x : α) : f^[3] x = f (f (f x)) := rfl
-
-/-- S = |2d - B| is odd, positive, and below B. -/
-private theorem absdiff_mem {B d S : ℕ} (hB : Odd B)
-    (hS : S = if 2 * d ≥ B then 2 * d - B else B - 2 * d)
-    (h1 : 1 ≤ d) (hB1 : d < B) : Odd S ∧ 1 ≤ S ∧ S < B := by
-  obtain ⟨k, hk⟩ := hB
-  by_cases h : 2 * d ≥ B
-  · have eS : S = 2 * d - B := by simp only [hS, h, ite_true]
-    subst eS
-    have h2d : 2 * d - B = 2 * (d - k - 1) + 1 := by omega
-    refine ⟨by rw [h2d]; exact ⟨_, rfl⟩, by omega, by omega⟩
-  · have eS : S = B - 2 * d := by simp only [hS, h, ite_false]
-    subst eS
-    have h2d : B - 2 * d = 2 * (k - d) + 1 := by omega
-    refine ⟨by rw [h2d]; exact ⟨_, rfl⟩, by omega, by omega⟩
 
 /-- S = T when d1 = d2 or d1 + d2 = B. -/
 private theorem ST_eq_of {B d1 d2 S T : ℕ} (hB : Odd B)
@@ -353,19 +333,23 @@ private theorem kap_mem_T_of_STne {B d1 d2 S T : ℕ} (hB : Odd B)
     · rw [min_eq_right (by omega : T ≤ S)]; exact hTodd
   refine ⟨⟨hmax1, hmaxB, hminmax⟩, hminlt, hmin1, hmaxodd, hminodd⟩
 
+/-- S ≠ T from distinctness facts (for Step 7). -/
+private theorem ST_ne_of {B d1 d2 : ℕ} (hne12 : d1 ≠ d2) (hnesum : d1 + d2 ≠ B) :
+    (if 2 * d1 ≥ B then 2 * d1 - B else B - 2 * d1) ≠
+      (if 2 * d2 ≥ B then 2 * d2 - B else B - 2 * d2) := by
+  intro heq
+  by_cases hA : 2 * d1 ≥ B <;> by_cases hC : 2 * d2 ≥ B
+  · simp only [hA, hC, ite_true] at heq; omega
+  · simp only [hA, hC, ite_true, ite_false] at heq; omega
+  · simp only [hA, hC, ite_false, ite_true] at heq; omega
+  · simp only [hA, hC, ite_false] at heq; omega
+
 /-- Good lemma (pair form): K d lands in T. -/
 private theorem kap_mem_T_of_ne {B d1 d2 : ℕ} (hB : Odd B)
     (h1 : 1 ≤ d1) (hB1 : d1 < B) (h2 : d2 ≤ d1) (hd2 : 1 ≤ d2)
     (hne12 : d1 ≠ d2) (hnesum : d1 + d2 ≠ B) :
     kapFun B (d1, d2) ∈ TBset B := by
-  have hST : (if 2 * d1 ≥ B then 2 * d1 - B else B - 2 * d1) ≠
-      (if 2 * d2 ≥ B then 2 * d2 - B else B - 2 * d2) := by
-    intro heq
-    by_cases hA : 2 * d1 ≥ B <;> by_cases hC : 2 * d2 ≥ B
-    · simp only [hA, hC, ite_true] at heq; omega
-    · simp only [hA, hC, ite_true, ite_false] at heq; omega
-    · simp only [hA, hC, ite_false, ite_true] at heq; omega
-    · simp only [hA, hC, ite_false] at heq; omega
+  have hST := ST_ne_of hne12 hnesum
   exact kap_mem_T_of_STne hB rfl rfl h1 hB1 h2 hd2 hST
 
 /-- Step 2 (conjunct 1): K maps T to T. -/
@@ -547,68 +531,6 @@ private theorem cast_ne_zero_of_lt {B a : ℕ} (ha0 : 0 < a) (haB : a < B) :
   have hle : B ≤ a := Nat.le_of_dvd ha0 hdvd
   omega
 
-/-- Two classes {u,-u}, {v,-v} differ when 0 < v < u and u + v < B. -/
-private theorem classes_ne {B u v : ℕ} (hv0 : 0 < v) (hvu : v < u) (hsum : u + v < B) :
-    ({(↑u : ZMod B), -(↑u : ZMod B)} : Finset (ZMod B)) ≠
-      ({(↑v : ZMod B), -(↑v : ZMod B)} : Finset (ZMod B)) := by
-  have huB : u < B := by omega
-  have hvB : v < B := by omega
-  intro heq
-  have hcoe : ({(↑u : ZMod B), -(↑u : ZMod B)} : Set (ZMod B)) =
-      ({(↑v : ZMod B), -(↑v : ZMod B)} : Set (ZMod B)) := by
-    have h2 := congrArg (fun s : Finset (ZMod B) => (s : Set (ZMod B))) heq
-    simpa [Finset.coe_pair] using h2
-  rw [Set.pair_eq_pair_iff] at hcoe
-  rcases hcoe with ⟨h1, -⟩ | ⟨h1, -⟩
-  · -- straight: ↑u = ↑v forces u = v
-    have hmod : u % B = v % B := (ZMod.natCast_eq_natCast_iff' u v B).mp h1
-    rw [Nat.mod_eq_of_lt huB, Nat.mod_eq_of_lt hvB] at hmod
-    omega
-  · -- crossed: ↑u = -↑v forces B ∣ u + v
-    have hsum0 : (↑(u + v) : ZMod B) = 0 := by
-      push_cast
-      rw [h1, neg_add_cancel]
-    have hdvd : B ∣ (u + v) := (ZMod.natCast_eq_zero_iff (u + v) B).mp hsum0
-    have hle : B ≤ u + v := Nat.le_of_dvd (by omega) hdvd
-    omega
-
-/-- The pair of classes {{u,-u},{v,-v}} lies in Proj. -/
-private theorem pair_mem_Proj {B u v : ℕ} (hv0 : 0 < v) (hvu : v < u) (hsum : u + v < B) :
-    ({{(↑u : ZMod B), -(↑u : ZMod B)},
-      ({(↑v : ZMod B), -(↑v : ZMod B)} : Finset (ZMod B))} :
-      Finset (Finset (ZMod B))) ∈ ProjSet B := by
-  simp only [ProjSet, Set.mem_ofPred_eq]
-  refine ⟨Finset.card_pair (classes_ne hv0 hvu hsum), ?_⟩
-  intro C hC
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hC
-  rcases hC with rfl | rfl
-  · exact ⟨_, cast_ne_zero_of_lt (by omega) (by omega), rfl⟩
-  · exact ⟨_, cast_ne_zero_of_lt hv0 (by omega), rfl⟩
-
-/-- Phi bundled as a top-level function (defeq to the lets Phi). -/
-private def phiFun (B : ℕ) (d : ↥(TBset B)) : Finset (Finset (ZMod B)) :=
-  {{(((d.1.1 + d.1.2) / 2 : ℕ) : ZMod B), -(((d.1.1 + d.1.2) / 2 : ℕ) : ZMod B)},
-   ({(((d.1.1 - d.1.2) / 2 : ℕ) : ZMod B), -(((d.1.1 - d.1.2) / 2 : ℕ) : ZMod B)} :
-    Finset (ZMod B))}
-
-/-- Step 5 (conjunct 4): Phi d lies in Proj. -/
-private theorem phi_mem_Proj {B : ℕ} (d : ↥(TBset B)) : phiFun B d ∈ ProjSet B := by
-  have hprop : d.1 ∈ TBset B := d.property
-  simp only [TBset, XBset, Set.mem_ofPred_eq] at hprop
-  obtain ⟨⟨h1, hB1, h2⟩, hlt, hpos, hodd1, hodd2⟩ := hprop
-  have hE1 : Even (d.1.1 + d.1.2) := Odd.add_odd hodd1 hodd2
-  have hE2 : Even (d.1.1 - d.1.2) := Nat.Odd.sub_odd hodd1 hodd2
-  have h2u : 2 * ((d.1.1 + d.1.2) / 2) = d.1.1 + d.1.2 :=
-    Nat.two_mul_div_two_of_even hE1
-  have h2v : 2 * ((d.1.1 - d.1.2) / 2) = d.1.1 - d.1.2 :=
-    Nat.two_mul_div_two_of_even hE2
-  have h2le : d.1.2 ≤ d.1.1 := le_of_lt hlt
-  simp only [phiFun]
-  apply pair_mem_Proj
-  · omega
-  · omega
-  · omega
-
 /-- Cast equality reflects naturals below B. -/
 private theorem cast_eq_cast {B a b : ℕ} (haB : a < B) (hbB : b < B)
     (h : (↑a : ZMod B) = ↑b) : a = b := by
@@ -657,6 +579,34 @@ private theorem class_eq_nat {B a b : ℕ} (ha0 : 0 < a) (haB : a < B)
   · exact Or.inl (cast_eq_cast haB hbB h1)
   · exact Or.inr (cast_eq_neg ha0 haB hb0 hbB h1)
 
+/-- Two classes {u,-u}, {v,-v} differ when 0 < v < u and u + v < B. -/
+private theorem classes_ne {B u v : ℕ} (hv0 : 0 < v) (hvu : v < u) (hsum : u + v < B) :
+    ({(↑u : ZMod B), -(↑u : ZMod B)} : Finset (ZMod B)) ≠
+      ({(↑v : ZMod B), -(↑v : ZMod B)} : Finset (ZMod B)) := by
+  have huB : u < B := by omega
+  have hvB : v < B := by omega
+  intro heq
+  rcases class_eq_nat (by omega) huB hv0 hvB heq with h | h <;> omega
+
+/-- The pair of classes {{u,-u},{v,-v}} lies in Proj. -/
+private theorem pair_mem_Proj {B u v : ℕ} (hv0 : 0 < v) (hvu : v < u) (hsum : u + v < B) :
+    ({{(↑u : ZMod B), -(↑u : ZMod B)},
+      ({(↑v : ZMod B), -(↑v : ZMod B)} : Finset (ZMod B))} :
+      Finset (Finset (ZMod B))) ∈ ProjSet B := by
+  simp only [ProjSet, Set.mem_ofPred_eq]
+  refine ⟨Finset.card_pair (classes_ne hv0 hvu hsum), ?_⟩
+  intro C hC
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hC
+  rcases hC with rfl | rfl
+  · exact ⟨_, cast_ne_zero_of_lt (by omega) (by omega), rfl⟩
+  · exact ⟨_, cast_ne_zero_of_lt hv0 (by omega), rfl⟩
+
+/-- Phi bundled as a top-level function (defeq to the lets Phi). -/
+private def phiFun (B : ℕ) (d : ↥(TBset B)) : Finset (Finset (ZMod B)) :=
+  {{(((d.1.1 + d.1.2) / 2 : ℕ) : ZMod B), -(((d.1.1 + d.1.2) / 2 : ℕ) : ZMod B)},
+   ({(((d.1.1 - d.1.2) / 2 : ℕ) : ZMod B), -(((d.1.1 - d.1.2) / 2 : ℕ) : ZMod B)} :
+    Finset (ZMod B))}
+
 /-- Arithmetic facts for the u, v of a point in T. -/
 private theorem uv_facts {B : ℕ} (d : ↥(TBset B)) :
     2 * ((d.1.1 + d.1.2) / 2) = d.1.1 + d.1.2 ∧
@@ -681,6 +631,11 @@ private theorem uv_facts {B : ℕ} (d : ↥(TBset B)) :
   refine ⟨h2u, h2v, huv, by omega, by omega, by omega, by omega, ?_⟩
   rw [huv]
   exact hodd1
+
+/-- Step 5 (conjunct 4): Phi d lies in Proj. -/
+private theorem phi_mem_Proj {B : ℕ} (d : ↥(TBset B)) : phiFun B d ∈ ProjSet B := by
+  obtain ⟨-, -, -, -, hv0, hvu, hsum, -⟩ := uv_facts d
+  exact pair_mem_Proj hv0 hvu hsum
 
 /-- Phi is injective. -/
 private theorem phi_inj {B : ℕ} (hB : Odd B) {d d' : ↥(TBset B)}
@@ -907,17 +862,6 @@ private theorem dblFun_phiFun {B : ℕ} (p : ↥(TBset B)) :
         Finset (Finset (ZMod B))) := rfl
   rw [hP, dblFun_pair]
 
-/-- S ≠ T from distinctness facts (for Step 7). -/
-private theorem ST_ne_of {B d1 d2 : ℕ} (hne12 : d1 ≠ d2) (hnesum : d1 + d2 ≠ B) :
-    (if 2 * d1 ≥ B then 2 * d1 - B else B - 2 * d1) ≠
-      (if 2 * d2 ≥ B then 2 * d2 - B else B - 2 * d2) := by
-  intro heq
-  by_cases hA : 2 * d1 ≥ B <;> by_cases hC : 2 * d2 ≥ B
-  · simp only [hA, hC, ite_true] at heq; omega
-  · simp only [hA, hC, ite_true, ite_false] at heq; omega
-  · simp only [hA, hC, ite_false, ite_true] at heq; omega
-  · simp only [hA, hC, ite_false] at heq; omega
-
 /-- Step 7 (conjunct 6): Phi conjugates kaprekar to doubling. -/
 private theorem phi_conj {B : ℕ} (hB : Odd B) (_hB3 : 3 < B) (p : ↥(TBset B))
     (hmem : kapFun B p.1 ∈ TBset B) :
@@ -940,12 +884,22 @@ private theorem phi_conj {B : ℕ} (hB : Odd B) (_hB3 : 3 < B) (p : ↥(TBset B)
   have hKd := kapFun_ne_of_ne (d1 := p.1.1) (d2 := p.1.2) hB
     rfl rfl h1 hB1 h2 hpos hST
   rw [show (p.1.1, p.1.2) = p.1 from Prod.mk.eta] at hKd
+  generalize hK : kapFun B p.1 = K at hmem ⊢
+  rw [hKd] at hK
   obtain ⟨h2u, h2v, huv, hd2, hv0, hvu, hsum, hodd⟩ := uv_facts p
   rw [dblFun_phiFun p]
   set u : ℕ := (p.1.1 + p.1.2) / 2 with hu
   set v : ℕ := (p.1.1 - p.1.2) / 2 with hv
   have hCv : ((((p.1.1 - p.1.2 : ℕ))) : ZMod B) = 2 * (↑v : ZMod B) := by
     rw [←h2v, Nat.cast_mul, Nat.cast_ofNat]
+  have hCu (hge : p.1.1 + p.1.2 ≥ B) :
+      ((((p.1.1 + p.1.2 - B : ℕ))) : ZMod B) = 2 * (↑u : ZMod B) := by
+    rw [Nat.cast_sub hge, ZMod.natCast_self, sub_zero, ←h2u, Nat.cast_mul,
+      Nat.cast_ofNat]
+  have hCu' (hle : p.1.1 + p.1.2 ≤ B) :
+      ((((B - (p.1.1 + p.1.2) : ℕ))) : ZMod B) = -(2 * (↑u : ZMod B)) := by
+    rw [Nat.cast_sub hle, ZMod.natCast_self, zero_sub, ←h2u, Nat.cast_mul,
+      Nat.cast_ofNat]
   have hmu : (↑u * 2 : ZMod B) = 2 * (↑u : ZMod B) := mul_comm _ _
   have hmv : (↑v * 2 : ZMod B) = 2 * (↑v : ZMod B) := mul_comm _ _
   have hCuC : (({-(2 * (↑u : ZMod B)), -(-(2 * (↑u : ZMod B)))} :
@@ -957,23 +911,15 @@ private theorem phi_conj {B : ℕ} (hB : Odd B) (_hB3 : 3 < B) (p : ↥(TBset B)
     have eT : (if 2 * p.1.2 ≥ B then 2 * p.1.2 - B else B - 2 * p.1.2)
         = 2 * p.1.2 - B := ite_eq_left hC
     have hSTS : 2 * p.1.2 - B ≤ 2 * p.1.1 - B := by omega
-    have hKd12 : kapFun B p.1 = (2 * p.1.1 - B, 2 * p.1.2 - B) := by
-      rw [hKd, eS, eT, max_eq_left hSTS, min_eq_right hSTS]
-    have hmem12 : (2 * p.1.1 - B, 2 * p.1.2 - B) ∈ TBset B := by
-      rw [←hKd12]; exact hmem
-    have hQ : (⟨kapFun B p.1, hmem⟩ : ↥(TBset B))
-        = ⟨(2 * p.1.1 - B, 2 * p.1.2 - B), hmem12⟩ := Subtype.ext hKd12
-    rw [hQ, phiFun_pair_eq hmem12]
+    have hKd12 : K = (2 * p.1.1 - B, 2 * p.1.2 - B) := by
+      rw [←hK, eS, eT, max_eq_left hSTS, min_eq_right hSTS]
+    subst hKd12
+    rw [phiFun_pair_eq]
     have eUK : ((2 * p.1.1 - B) + (2 * p.1.2 - B)) / 2 = p.1.1 + p.1.2 - B := by
       omega
     have eVK : ((2 * p.1.1 - B) - (2 * p.1.2 - B)) / 2 = p.1.1 - p.1.2 := by
       omega
-    rw [eUK, eVK]
-    have hge : p.1.1 + p.1.2 ≥ B := by omega
-    have hCu : ((((p.1.1 + p.1.2 - B : ℕ))) : ZMod B) = 2 * (↑u : ZMod B) := by
-      rw [Nat.cast_sub hge, ZMod.natCast_self, sub_zero, ←h2u, Nat.cast_mul,
-        Nat.cast_ofNat]
-    rw [hCu, hCv, hmu, hmv]
+    rw [eUK, eVK, hCu (by omega), hCv, hmu, hmv]
   · have eS : (if 2 * p.1.1 ≥ B then 2 * p.1.1 - B else B - 2 * p.1.1)
         = 2 * p.1.1 - B := ite_eq_left hA
     have eT : (if 2 * p.1.2 ≥ B then 2 * p.1.2 - B else B - 2 * p.1.2)
@@ -981,42 +927,27 @@ private theorem phi_conj {B : ℕ} (hB : Odd B) (_hB3 : 3 < B) (p : ↥(TBset B)
     have h2lt : 2 * p.1.2 < B := lt_of_not_ge hC
     by_cases hAB : p.1.1 + p.1.2 ≥ B
     · have hSTle : B - 2 * p.1.2 ≤ 2 * p.1.1 - B := by omega
-      have hKd12 : kapFun B p.1 = (2 * p.1.1 - B, B - 2 * p.1.2) := by
-        rw [hKd, eS, eT, max_eq_left hSTle, min_eq_right hSTle]
-      have hmem12 : (2 * p.1.1 - B, B - 2 * p.1.2) ∈ TBset B := by
-        rw [←hKd12]; exact hmem
-      have hQ : (⟨kapFun B p.1, hmem⟩ : ↥(TBset B))
-          = ⟨(2 * p.1.1 - B, B - 2 * p.1.2), hmem12⟩ := Subtype.ext hKd12
-      rw [hQ, phiFun_pair_eq hmem12]
+      have hKd12 : K = (2 * p.1.1 - B, B - 2 * p.1.2) := by
+        rw [←hK, eS, eT, max_eq_left hSTle, min_eq_right hSTle]
+      subst hKd12
+      rw [phiFun_pair_eq]
       have eUK : ((2 * p.1.1 - B) + (B - 2 * p.1.2)) / 2 = p.1.1 - p.1.2 := by
         omega
       have eVK : ((2 * p.1.1 - B) - (B - 2 * p.1.2)) / 2 = p.1.1 + p.1.2 - B := by
         omega
-      rw [eUK, eVK]
-      have hCu : ((((p.1.1 + p.1.2 - B : ℕ))) : ZMod B) = 2 * (↑u : ZMod B) := by
-        rw [Nat.cast_sub hAB, ZMod.natCast_self, sub_zero, ←h2u, Nat.cast_mul,
-          Nat.cast_ofNat]
-      rw [hCu, hCv, hmu, hmv]
+      rw [eUK, eVK, hCu hAB, hCv, hmu, hmv]
       exact Finset.pair_comm _ _
     · have hAB' : p.1.1 + p.1.2 < B := lt_of_not_ge hAB
       have hSTle : 2 * p.1.1 - B ≤ B - 2 * p.1.2 := by omega
-      have hKd12 : kapFun B p.1 = (B - 2 * p.1.2, 2 * p.1.1 - B) := by
-        rw [hKd, eS, eT, max_eq_right hSTle, min_eq_left hSTle]
-      have hmem12 : (B - 2 * p.1.2, 2 * p.1.1 - B) ∈ TBset B := by
-        rw [←hKd12]; exact hmem
-      have hQ : (⟨kapFun B p.1, hmem⟩ : ↥(TBset B))
-          = ⟨(B - 2 * p.1.2, 2 * p.1.1 - B), hmem12⟩ := Subtype.ext hKd12
-      rw [hQ, phiFun_pair_eq hmem12]
+      have hKd12 : K = (B - 2 * p.1.2, 2 * p.1.1 - B) := by
+        rw [←hK, eS, eT, max_eq_right hSTle, min_eq_left hSTle]
+      subst hKd12
+      rw [phiFun_pair_eq]
       have eUK : ((B - 2 * p.1.2) + (2 * p.1.1 - B)) / 2 = p.1.1 - p.1.2 := by
         omega
       have eVK : ((B - 2 * p.1.2) - (2 * p.1.1 - B)) / 2
           = B - (p.1.1 + p.1.2) := by omega
-      rw [eUK, eVK]
-      have hle : p.1.1 + p.1.2 ≤ B := le_of_lt hAB'
-      have hCu' : ((((B - (p.1.1 + p.1.2) : ℕ))) : ZMod B) = -(2 * (↑u : ZMod B)) := by
-        rw [Nat.cast_sub hle, ZMod.natCast_self, zero_sub, ←h2u, Nat.cast_mul,
-          Nat.cast_ofNat]
-      rw [hCu', hCv, hmu, hmv, hCuC]
+      rw [eUK, eVK, hCu' (le_of_lt hAB'), hCv, hmu, hmv, hCuC]
       exact Finset.pair_comm _ _
   · exfalso; omega
   · have eS : (if 2 * p.1.1 ≥ B then 2 * p.1.1 - B else B - 2 * p.1.1)
@@ -1024,23 +955,15 @@ private theorem phi_conj {B : ℕ} (hB : Odd B) (_hB3 : 3 < B) (p : ↥(TBset B)
     have eT : (if 2 * p.1.2 ≥ B then 2 * p.1.2 - B else B - 2 * p.1.2)
         = B - 2 * p.1.2 := ite_eq_right hC
     have hSTle : B - 2 * p.1.1 ≤ B - 2 * p.1.2 := by omega
-    have hKd12 : kapFun B p.1 = (B - 2 * p.1.2, B - 2 * p.1.1) := by
-      rw [hKd, eS, eT, max_eq_right hSTle, min_eq_left hSTle]
-    have hmem12 : (B - 2 * p.1.2, B - 2 * p.1.1) ∈ TBset B := by
-      rw [←hKd12]; exact hmem
-    have hQ : (⟨kapFun B p.1, hmem⟩ : ↥(TBset B))
-        = ⟨(B - 2 * p.1.2, B - 2 * p.1.1), hmem12⟩ := Subtype.ext hKd12
-    rw [hQ, phiFun_pair_eq hmem12]
+    have hKd12 : K = (B - 2 * p.1.2, B - 2 * p.1.1) := by
+      rw [←hK, eS, eT, max_eq_right hSTle, min_eq_left hSTle]
+    subst hKd12
+    rw [phiFun_pair_eq]
     have eUK : ((B - 2 * p.1.2) + (B - 2 * p.1.1)) / 2
         = B - (p.1.1 + p.1.2) := by omega
     have eVK : ((B - 2 * p.1.2) - (B - 2 * p.1.1)) / 2 = p.1.1 - p.1.2 := by
       omega
-    rw [eUK, eVK]
-    have hle : p.1.1 + p.1.2 ≤ B := by omega
-    have hCu' : ((((B - (p.1.1 + p.1.2) : ℕ))) : ZMod B) = -(2 * (↑u : ZMod B)) := by
-      rw [Nat.cast_sub hle, ZMod.natCast_self, zero_sub, ←h2u, Nat.cast_mul,
-        Nat.cast_ofNat]
-    rw [hCu', hCv, hmu, hmv, hCuC]
+    rw [eUK, eVK, hCu' (by omega), hCv, hmu, hmv, hCuC]
 
 /-- The bundled Phi map is bijective. -/
 private theorem phi_bij {B : ℕ} (hB : Odd B) (hB3 : 3 < B) :

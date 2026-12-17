@@ -251,272 +251,233 @@ private theorem LZ78.parseEncodeAux_nil {A : Type u} [DecidableEq A] (dict : Lis
     (fuel : ℕ) : LZ78.parseEncodeAux dict [] fuel = ([], []) := by
   cases fuel <;> rfl
 
-private theorem LZ78.aux_length {A : Type u} [DecidableEq A] (dict : List (List A))
-    (x : List A) (fuel : ℕ) (phs : List (List A)) (toks : List (LZ78.Token A))
-    (heq : LZ78.parseEncodeAux dict x fuel = (phs, toks)) : toks.length = phs.length := by
+/-- **Induction on `LZ78.parseEncodeAux`.** Let `P dict x fuel phs toks` be a property of a
+dictionary, an input, a fuel and a pair of results. It holds whenever
+`LZ78.parseEncodeAux dict x fuel = (phs, toks)`, provided that it holds for `([], [])` at fuel
+`0` for every dictionary and input, and at the empty input for every dictionary and positive
+fuel, and that it holds for `(w :: phs', t :: toks')` at an input `a :: r` and fuel
+`fuel + 1` whenever `LZ78.nextAux dict [] (a :: r) = (w, t, rest)`, `w ≠ []`,
+`rest.length < r.length + 1`, `LZ78.parseEncodeAux (dict ++ [w]) rest fuel = (phs', toks')` and
+it holds for `(dict ++ [w], rest, fuel, phs', toks')`. -/
+private theorem LZ78.parseEncodeAux_induction {A : Type u} [DecidableEq A]
+    (P : List (List A) → List A → ℕ → List (List A) → List (LZ78.Token A) → Prop)
+    (zero : ∀ dict x, P dict x 0 [] [])
+    (nil : ∀ dict fuel, P dict [] (fuel + 1) [] [])
+    (cons : ∀ dict a r fuel w t rest phs' toks',
+      LZ78.nextAux dict [] (a :: r) = (w, t, rest) → w ≠ [] → rest.length < r.length + 1 →
+      LZ78.parseEncodeAux (dict ++ [w]) rest fuel = (phs', toks') →
+      P (dict ++ [w]) rest fuel phs' toks' →
+      P dict (a :: r) (fuel + 1) (w :: phs') (t :: toks'))
+    {dict : List (List A)} {x : List A} {fuel : ℕ} {phs : List (List A)}
+    {toks : List (LZ78.Token A)} (heq : LZ78.parseEncodeAux dict x fuel = (phs, toks)) :
+    P dict x fuel phs toks := by
   induction fuel generalizing dict x phs toks with
   | zero =>
     simp only [LZ78.parseEncodeAux] at heq
     obtain ⟨rfl, rfl⟩ := heq
-    rfl
+    exact zero dict x
   | succ fuel ih =>
     cases x with
     | nil =>
       simp only [LZ78.parseEncodeAux] at heq
       obtain ⟨rfl, rfl⟩ := heq
-      rfl
+      exact nil dict fuel
     | cons a r =>
-      obtain ⟨w, t, rest, hnext⟩ :
-        ∃ w t rest, LZ78.nextAux dict [] (a :: r) = (w, t, rest) := ⟨_, _, _, rfl⟩
-      obtain ⟨phs', toks', hsub⟩ :
-        ∃ phs toks, LZ78.parseEncodeAux (dict ++ [w]) rest fuel = (phs, toks) := ⟨_, _, rfl⟩
+      rcases hnext : LZ78.nextAux dict [] (a :: r) with ⟨w, t, rest⟩
+      rcases hsub : LZ78.parseEncodeAux (dict ++ [w]) rest fuel with ⟨phs', toks'⟩
       simp only [LZ78.parseEncodeAux, hnext, hsub] at heq
       obtain ⟨rfl, rfl⟩ := heq
-      have hsub2 := ih _ _ _ _ hsub
-      simp only [List.length_cons, hsub2]
+      have hwx : w ≠ [] := by
+        intro hnil
+        obtain ⟨hc, hx⟩ := LZ78.nextAux_eq_nil dict [] (a :: r) w t rest hnext hnil
+        simp at hx
+      have hlen := congrArg List.length (LZ78.nextAux_append dict [] (a :: r) w t rest hnext)
+      simp only [List.length_append, List.length_cons, List.length_nil] at hlen
+      have hwlen : w.length ≠ 0 := by simpa using hwx
+      exact cons dict a r fuel w t rest phs' toks' hnext hwx (by omega) hsub (ih hsub)
+
+private theorem LZ78.aux_length {A : Type u} [DecidableEq A] (dict : List (List A))
+    (x : List A) (fuel : ℕ) (phs : List (List A)) (toks : List (LZ78.Token A))
+    (heq : LZ78.parseEncodeAux dict x fuel = (phs, toks)) : toks.length = phs.length := by
+  refine LZ78.parseEncodeAux_induction
+    (P := fun _ _ _ phs toks => toks.length = phs.length) ?_ ?_ ?_ heq
+  · intro dict x
+    rfl
+  · intro dict fuel
+    rfl
+  · intro dict a r fuel w t rest phs' toks' hnext hw hlt hsub ih
+    simp only [List.length_cons, ih]
 
 private theorem LZ78.aux_ne_nil {A : Type u} [DecidableEq A] (dict : List (List A))
     (x : List A) (fuel : ℕ) (phs : List (List A)) (toks : List (LZ78.Token A))
     (heq : LZ78.parseEncodeAux dict x fuel = (phs, toks)) (w : List A) (hw : w ∈ phs) :
     w ≠ [] := by
-  induction fuel generalizing dict x phs toks w with
-  | zero =>
-    simp only [LZ78.parseEncodeAux] at heq
-    obtain ⟨rfl, rfl⟩ := heq
+  refine LZ78.parseEncodeAux_induction
+    (P := fun _ _ _ phs _ => ∀ w ∈ phs, w ≠ []) ?_ ?_ ?_ heq w hw
+  · intro dict x w hw
     simp at hw
-  | succ fuel ih =>
-    cases x with
-    | nil =>
-      simp only [LZ78.parseEncodeAux] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      simp at hw
-    | cons a r =>
-      obtain ⟨w0, t0, rest, hnext⟩ :
-        ∃ w t rest, LZ78.nextAux dict [] (a :: r) = (w, t, rest) := ⟨_, _, _, rfl⟩
-      obtain ⟨phs', toks', hsub⟩ :
-        ∃ phs toks, LZ78.parseEncodeAux (dict ++ [w0]) rest fuel = (phs, toks) := ⟨_, _, rfl⟩
-      simp only [LZ78.parseEncodeAux, hnext, hsub] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      simp only [List.mem_cons] at hw
-      cases hw with
-      | inl heq2 =>
-        rw [heq2]
-        intro hnil
-        obtain ⟨hc, hx⟩ := LZ78.nextAux_eq_nil dict [] (a :: r) w0 t0 rest hnext hnil
-        simp at hx
-      | inr hmem => exact ih _ _ _ _ hsub _ hmem
+  · intro dict fuel w hw
+    simp at hw
+  · intro dict a r fuel w0 t0 rest phs' toks' hnext hw0 hlt hsub ih w hw
+    simp only [List.mem_cons] at hw
+    cases hw with
+    | inl heq2 =>
+      rw [heq2]
+      exact hw0
+    | inr hmem => exact ih _ hmem
 
 private theorem LZ78.aux_flatten {A : Type u} [DecidableEq A] (dict : List (List A))
     (x : List A) (fuel : ℕ) (phs : List (List A)) (toks : List (LZ78.Token A))
     (heq : LZ78.parseEncodeAux dict x fuel = (phs, toks)) (hfuel : x.length < fuel) :
     phs.flatten = x := by
-  induction fuel generalizing dict x phs toks with
-  | zero => simp at hfuel
-  | succ fuel ih =>
-    cases x with
-    | nil =>
-      simp only [LZ78.parseEncodeAux] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      rfl
-    | cons a r =>
-      obtain ⟨w0, t0, rest, hnext⟩ :
-        ∃ w t rest, LZ78.nextAux dict [] (a :: r) = (w, t, rest) := ⟨_, _, _, rfl⟩
-      obtain ⟨phs', toks', hsub⟩ :
-        ∃ phs toks, LZ78.parseEncodeAux (dict ++ [w0]) rest fuel = (phs, toks) := ⟨_, _, rfl⟩
-      simp only [LZ78.parseEncodeAux, hnext, hsub] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      have hwx : w0 ≠ [] := by
-        intro hnil
-        obtain ⟨hc, hx⟩ := LZ78.nextAux_eq_nil dict [] (a :: r) w0 t0 rest hnext hnil
-        simp at hx
-      have hlen :=
-        congrArg List.length (LZ78.nextAux_append dict [] (a :: r) w0 t0 rest hnext)
-      simp only [List.length_append, List.length_cons, List.length_nil] at hlen
-      simp only [List.length_cons] at hfuel
-      have hwlen : w0.length ≠ 0 := by simpa using hwx
-      have hfuel' : rest.length < fuel := by omega
-      have ihflat := ih _ _ _ _ hsub hfuel'
-      simp only [List.flatten_cons, ihflat]
-      have happ := LZ78.nextAux_append dict [] (a :: r) w0 t0 rest hnext
-      simpa using happ
+  refine LZ78.parseEncodeAux_induction
+    (P := fun _ x fuel phs _ => x.length < fuel → phs.flatten = x) ?_ ?_ ?_ heq hfuel
+  · intro dict x hfuel
+    simp at hfuel
+  · intro dict fuel hfuel
+    rfl
+  · intro dict a r fuel w0 t0 rest phs' toks' hnext hw0 hlt hsub ih hfuel
+    simp only [List.length_cons] at hfuel
+    have hfuel' : rest.length < fuel := by omega
+    simp only [List.flatten_cons, ih hfuel']
+    have happ := LZ78.nextAux_append dict [] (a :: r) w0 t0 rest hnext
+    simpa using happ
 
 private theorem LZ78.aux_fst_le {A : Type u} [DecidableEq A] (dict : List (List A))
     (x : List A) (fuel : ℕ) (phs : List (List A)) (toks : List (LZ78.Token A))
     (heq : LZ78.parseEncodeAux dict x fuel = (phs, toks)) (i : ℕ) (hi : i < toks.length) :
     (toks[i]).1 ≤ dict.length + i := by
-  induction fuel generalizing dict x phs toks i with
-  | zero =>
-    simp only [LZ78.parseEncodeAux] at heq
-    obtain ⟨rfl, rfl⟩ := heq
+  refine LZ78.parseEncodeAux_induction
+    (P := fun dict _ _ _ toks => ∀ (i : ℕ) (hi : i < toks.length), (toks[i]).1 ≤ dict.length + i)
+    ?_ ?_ ?_ heq i hi
+  · intro dict x i hi
     simp at hi
-  | succ fuel ih =>
-    cases x with
-    | nil =>
-      simp only [LZ78.parseEncodeAux] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      simp at hi
-    | cons a r =>
-      obtain ⟨w0, t0, rest, hnext⟩ :
-        ∃ w t rest, LZ78.nextAux dict [] (a :: r) = (w, t, rest) := ⟨_, _, _, rfl⟩
-      obtain ⟨phs', toks', hsub⟩ :
-        ∃ phs toks, LZ78.parseEncodeAux (dict ++ [w0]) rest fuel = (phs, toks) := ⟨_, _, rfl⟩
-      simp only [LZ78.parseEncodeAux, hnext, hsub] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      cases i with
-      | zero =>
-        rw [List.getElem_cons_zero]
-        obtain ⟨cur', hkn', hidx, -⟩ :=
-          LZ78.nextAux_token dict [] (a :: r) w0 t0 rest hnext (Or.inl rfl)
-        rw [hidx]
-        have hle := LZ78.idxOf_le_length dict cur' hkn'
-        omega
-      | succ j =>
-        rw [List.getElem_cons_succ]
-        have hi' : j < toks'.length := by simp only [List.length_cons] at hi ⊢; omega
-        have ih' := ih _ _ _ _ hsub j hi'
-        simp only [List.length_append, List.length_cons, List.length_nil] at ih'
-        omega
+  · intro dict fuel i hi
+    simp at hi
+  · intro dict a r fuel w0 t0 rest phs' toks' hnext hw0 hlt hsub ih i hi
+    cases i with
+    | zero =>
+      rw [List.getElem_cons_zero]
+      obtain ⟨cur', hkn', hidx, -⟩ :=
+        LZ78.nextAux_token dict [] (a :: r) w0 t0 rest hnext (Or.inl rfl)
+      rw [hidx]
+      have hle := LZ78.idxOf_le_length dict cur' hkn'
+      omega
+    | succ j =>
+      rw [List.getElem_cons_succ]
+      have hi' : j < toks'.length := by simp only [List.length_cons] at hi ⊢; omega
+      have ih' := ih j hi'
+      simp only [List.length_append, List.length_cons, List.length_nil] at ih'
+      omega
 
 private theorem LZ78.aux_isSome {A : Type u} [DecidableEq A] (dict : List (List A))
     (x : List A) (fuel : ℕ) (phs : List (List A)) (toks : List (LZ78.Token A))
     (heq : LZ78.parseEncodeAux dict x fuel = (phs, toks)) (t : LZ78.Token A)
     (ht : t ∈ toks.dropLast) : t.2.isSome := by
-  induction fuel generalizing dict x phs toks with
-  | zero =>
-    simp only [LZ78.parseEncodeAux] at heq
-    obtain ⟨rfl, rfl⟩ := heq
+  refine LZ78.parseEncodeAux_induction
+    (P := fun _ _ _ _ toks => ∀ t ∈ toks.dropLast, t.2.isSome) ?_ ?_ ?_ heq t ht
+  · intro dict x t ht
     simp at ht
-  | succ fuel ih =>
-    cases x with
-    | nil =>
-      simp only [LZ78.parseEncodeAux] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      simp at ht
-    | cons a r =>
-      obtain ⟨w0, t0, rest, hnext⟩ :
-        ∃ w t rest, LZ78.nextAux dict [] (a :: r) = (w, t, rest) := ⟨_, _, _, rfl⟩
-      obtain ⟨phs', toks', hsub⟩ :
-        ∃ phs toks, LZ78.parseEncodeAux (dict ++ [w0]) rest fuel = (phs, toks) := ⟨_, _, rfl⟩
-      simp only [LZ78.parseEncodeAux, hnext, hsub] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      cases toks' with
-      | nil => simp at ht
-      | cons t1 toks'' =>
-        rw [List.dropLast_cons_cons, List.mem_cons] at ht
-        rcases ht with h0 | ht
-        · subst h0
-          cases hs : t.2 with
-          | some _ => rfl
-          | none =>
-            have hrest := LZ78.nextAux_rest_eq_nil dict [] (a :: r) w0 t rest hnext hs
-            subst hrest
-            rw [LZ78.parseEncodeAux_nil] at hsub
-            simp at hsub
-        · exact ih _ _ _ _ hsub ht
+  · intro dict fuel t ht
+    simp at ht
+  · intro dict a r fuel w0 t0 rest phs' toks' hnext hw0 hlt hsub ih t ht
+    cases toks' with
+    | nil => simp at ht
+    | cons t1 toks'' =>
+      rw [List.dropLast_cons_cons, List.mem_cons] at ht
+      rcases ht with h0 | ht
+      · subst h0
+        cases hs : t.2 with
+        | some _ => rfl
+        | none =>
+          have hrest := LZ78.nextAux_rest_eq_nil dict [] (a :: r) w0 t rest hnext hs
+          subst hrest
+          rw [LZ78.parseEncodeAux_nil] at hsub
+          simp at hsub
+      · exact ih _ ht
+
+/-- If `LZ78.nextAux dict [] x = (w, t, rest)` and the dictionary `dict` is prefix-closed (every
+proper prefix of an entry is empty or an entry), then so is `dict ++ [w]`. -/
+private theorem LZ78.nextAux_prefixClosed_append {A : Type u} [DecidableEq A]
+    (dict : List (List A)) (x w : List A) (t : LZ78.Token A) (rest : List A)
+    (h : LZ78.nextAux dict [] x = (w, t, rest)) (hclosed : LZ78.PrefixClosed dict) :
+    LZ78.PrefixClosed (dict ++ [w]) :=
+  LZ78.prefixClosed_append_singleton dict w hclosed (fun u hu hne =>
+    LZ78.nextAux_prefix dict [] x w t rest h u hu hne (Or.inl rfl) hclosed)
 
 private theorem LZ78.aux_prefix_mem {A : Type u} [DecidableEq A] (dict : List (List A))
     (x : List A) (fuel : ℕ) (phs : List (List A)) (toks : List (LZ78.Token A))
     (heq : LZ78.parseEncodeAux dict x fuel = (phs, toks)) (hclosed : LZ78.PrefixClosed dict)
     (i : ℕ) (hi : i < phs.length) (v : List A) (hv : v <+: phs[i])
     (hne : v ≠ phs[i]) : v = [] ∨ v ∈ dict ++ phs.take i := by
-  induction fuel generalizing dict x phs toks i v with
-  | zero =>
-    simp only [LZ78.parseEncodeAux] at heq
-    obtain ⟨rfl, rfl⟩ := heq
+  refine LZ78.parseEncodeAux_induction
+    (P := fun dict _ _ phs _ => LZ78.PrefixClosed dict → ∀ (i : ℕ) (hi : i < phs.length)
+      (v : List A), v <+: phs[i] → v ≠ phs[i] → v = [] ∨ v ∈ dict ++ phs.take i)
+    ?_ ?_ ?_ heq hclosed i hi v hv hne
+  · intro dict x hclosed i hi
     simp at hi
-  | succ fuel ih =>
-    cases x with
-    | nil =>
-      simp only [LZ78.parseEncodeAux] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      simp at hi
-    | cons a r =>
-      obtain ⟨w0, t0, rest, hnext⟩ :
-        ∃ w t rest, LZ78.nextAux dict [] (a :: r) = (w, t, rest) := ⟨_, _, _, rfl⟩
-      obtain ⟨phs', toks', hsub⟩ :
-        ∃ phs toks, LZ78.parseEncodeAux (dict ++ [w0]) rest fuel = (phs, toks) := ⟨_, _, rfl⟩
-      simp only [LZ78.parseEncodeAux, hnext, hsub] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      have hclosed' : LZ78.PrefixClosed (dict ++ [w0]) :=
-        LZ78.prefixClosed_append_singleton dict w0 hclosed (fun u hu hne2 =>
-          LZ78.nextAux_prefix dict [] (a :: r) w0 t0 rest hnext u hu hne2 (Or.inl rfl)
-            hclosed)
-      cases i with
-      | zero =>
-        rw [List.getElem_cons_zero] at hv hne
-        cases LZ78.nextAux_prefix dict [] (a :: r) w0 t0 rest hnext v hv hne (Or.inl rfl)
-          hclosed with
-        | inl hnil => exact Or.inl hnil
-        | inr hmem => exact Or.inr (List.mem_append_left _ hmem)
-      | succ j =>
-        rw [List.getElem_cons_succ] at hv hne
-        have hi' : j < phs'.length := by simp only [List.length_cons] at hi ⊢; omega
-        have ih' := ih _ _ _ _ hsub hclosed' j hi' v hv hne
-        have happ : dict ++ (w0 :: phs').take (j + 1) = (dict ++ [w0]) ++ phs'.take j := by
-          simp [List.take_succ_cons, List.append_assoc]
-        rw [happ]
-        exact ih'
+  · intro dict fuel hclosed i hi
+    simp at hi
+  · intro dict a r fuel w0 t0 rest phs' toks' hnext hw0 hlt hsub ih hclosed i hi v hv hne
+    have hclosed' := LZ78.nextAux_prefixClosed_append dict (a :: r) w0 t0 rest hnext hclosed
+    cases i with
+    | zero =>
+      rw [List.getElem_cons_zero] at hv hne
+      cases LZ78.nextAux_prefix dict [] (a :: r) w0 t0 rest hnext v hv hne (Or.inl rfl)
+        hclosed with
+      | inl hnil => exact Or.inl hnil
+      | inr hmem => exact Or.inr (List.mem_append_left _ hmem)
+    | succ j =>
+      rw [List.getElem_cons_succ] at hv hne
+      have hi' : j < phs'.length := by simp only [List.length_cons] at hi ⊢; omega
+      have ih' := ih hclosed' j hi' v hv hne
+      have happ : dict ++ (w0 :: phs').take (j + 1) = (dict ++ [w0]) ++ phs'.take j := by
+        simp [List.take_succ_cons, List.append_assoc]
+      rw [happ]
+      exact ih'
 
 private theorem LZ78.aux_nodup_dropLast {A : Type u} [DecidableEq A] (dict : List (List A))
     (x : List A) (fuel : ℕ) (phs : List (List A)) (toks : List (LZ78.Token A))
     (heq : LZ78.parseEncodeAux dict x fuel = (phs, toks)) (hfuel : x.length < fuel)
     (hnodup : dict.Nodup) (hclosed : LZ78.PrefixClosed dict) :
     (dict ++ phs).dropLast.Nodup := by
-  induction fuel generalizing dict x phs toks with
-  | zero => simp at hfuel
-  | succ fuel ih =>
-    cases x with
+  refine LZ78.parseEncodeAux_induction
+    (P := fun dict x fuel phs _ => x.length < fuel → dict.Nodup → LZ78.PrefixClosed dict →
+      (dict ++ phs).dropLast.Nodup) ?_ ?_ ?_ heq hfuel hnodup hclosed
+  · intro dict x hfuel
+    simp at hfuel
+  · intro dict fuel hfuel hnodup hclosed
+    simp only [List.append_nil]
+    exact List.Nodup.sublist (List.dropLast_sublist dict) hnodup
+  · intro dict a r fuel w0 t0 rest phs' toks' hnext hw0 hlt hsub ih hfuel hnodup hclosed
+    cases phs' with
     | nil =>
-      simp only [LZ78.parseEncodeAux] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      simp only [List.append_nil]
-      exact List.Nodup.sublist (List.dropLast_sublist dict) hnodup
-    | cons a r =>
-      obtain ⟨w0, t0, rest, hnext⟩ :
-        ∃ w t rest, LZ78.nextAux dict [] (a :: r) = (w, t, rest) := ⟨_, _, _, rfl⟩
-      obtain ⟨phs', toks', hsub⟩ :
-        ∃ phs toks, LZ78.parseEncodeAux (dict ++ [w0]) rest fuel = (phs, toks) := ⟨_, _, rfl⟩
-      simp only [LZ78.parseEncodeAux, hnext, hsub] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      cases phs' with
-      | nil =>
-        rw [List.dropLast_concat]
-        exact hnodup
-      | cons w2 phs'' =>
-        have hwx : w0 ≠ [] := by
-          intro hnil
-          obtain ⟨hc, hx⟩ := LZ78.nextAux_eq_nil dict [] (a :: r) w0 t0 rest hnext hnil
-          simp at hx
-        have hlen :=
-          congrArg List.length (LZ78.nextAux_append dict [] (a :: r) w0 t0 rest hnext)
-        simp only [List.length_append, List.length_cons, List.length_nil] at hlen
-        simp only [List.length_cons] at hfuel
-        have hwlen : w0.length ≠ 0 := by simpa using hwx
-        have hfuel' : rest.length < fuel := by omega
-        have hflat := LZ78.aux_flatten _ _ _ _ _ hsub hfuel'
-        have hne2 := LZ78.aux_ne_nil _ _ _ _ _ hsub w2 (by simp)
-        have hrest : rest ≠ [] := by
-          rw [← hflat]
-          simp [hne2]
-        have hnotmem := LZ78.nextAux_not_mem dict [] (a :: r) w0 t0 rest hnext hrest
-        have hnodup' : (dict ++ [w0]).Nodup := by
-          rw [List.nodup_append]
-          refine ⟨hnodup, List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩, ?_⟩
-          intro a ha b hb
-          simp only [List.mem_singleton] at hb
-          subst hb
-          intro heq2
-          subst heq2
-          exact hnotmem ha
-        have hclosed' : LZ78.PrefixClosed (dict ++ [w0]) :=
-          LZ78.prefixClosed_append_singleton dict w0 hclosed (fun u hu hne2 =>
-            LZ78.nextAux_prefix dict [] (a :: r) w0 t0 rest hnext u hu hne2 (Or.inl rfl)
-              hclosed)
-        have ih' := ih _ _ _ _ hsub hfuel' hnodup' hclosed'
-        have happ : dict ++ (w0 :: w2 :: phs'') = (dict ++ [w0]) ++ (w2 :: phs'') := by
-          simp [List.append_assoc]
-        rw [happ]
-        exact ih'
+      rw [List.dropLast_concat]
+      exact hnodup
+    | cons w2 phs'' =>
+      simp only [List.length_cons] at hfuel
+      have hfuel' : rest.length < fuel := by omega
+      have hflat := LZ78.aux_flatten _ _ _ _ _ hsub hfuel'
+      have hne2 := LZ78.aux_ne_nil _ _ _ _ _ hsub w2 (by simp)
+      have hrest : rest ≠ [] := by
+        rw [← hflat]
+        simp [hne2]
+      have hnotmem := LZ78.nextAux_not_mem dict [] (a :: r) w0 t0 rest hnext hrest
+      have hnodup' : (dict ++ [w0]).Nodup := by
+        rw [List.nodup_append]
+        refine ⟨hnodup, List.nodup_cons.mpr ⟨List.not_mem_nil, List.nodup_nil⟩, ?_⟩
+        intro a ha b hb
+        simp only [List.mem_singleton] at hb
+        subst hb
+        intro heq2
+        subst heq2
+        exact hnotmem ha
+      have hclosed' := LZ78.nextAux_prefixClosed_append dict (a :: r) w0 t0 rest hnext hclosed
+      have ih' := ih hfuel' hnodup' hclosed'
+      have happ : dict ++ (w0 :: w2 :: phs'') = (dict ++ [w0]) ++ (w2 :: phs'') := by
+        simp [List.append_assoc]
+      rw [happ]
+      exact ih'
 
 /-- **LZ78 decoding from a dictionary.** For a list of phrases $D$ and a list of tokens, the
 result is `some []` when there are no tokens. For a token `(i, s)` followed by tokens $T$, it is
@@ -539,33 +500,22 @@ private theorem LZ78.aux_decode {A : Type u} [DecidableEq A] (dict : List (List 
     (x : List A) (fuel : ℕ) (phs : List (List A)) (toks : List (LZ78.Token A))
     (heq : LZ78.parseEncodeAux dict x fuel = (phs, toks)) :
     LZ78.decodeAux dict toks = some phs := by
-  induction fuel generalizing dict x phs toks with
-  | zero =>
-    simp only [LZ78.parseEncodeAux] at heq
-    obtain ⟨rfl, rfl⟩ := heq
+  refine LZ78.parseEncodeAux_induction
+    (P := fun dict _ _ phs toks => LZ78.decodeAux dict toks = some phs) ?_ ?_ ?_ heq
+  · intro dict x
     rfl
-  | succ fuel ih =>
-    cases x with
-    | nil =>
-      simp only [LZ78.parseEncodeAux] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      rfl
-    | cons a r =>
-      obtain ⟨w0, t0, rest, hnext⟩ :
-        ∃ w t rest, LZ78.nextAux dict [] (a :: r) = (w, t, rest) := ⟨_, _, _, rfl⟩
-      obtain ⟨phs', toks', hsub⟩ :
-        ∃ phs toks, LZ78.parseEncodeAux (dict ++ [w0]) rest fuel = (phs, toks) := ⟨_, _, rfl⟩
-      simp only [LZ78.parseEncodeAux, hnext, hsub] at heq
-      obtain ⟨rfl, rfl⟩ := heq
-      obtain ⟨i0, s0⟩ := t0
-      obtain ⟨cur', hkn', hidx, hww⟩ :=
-        LZ78.nextAux_token dict [] (a :: r) w0 (i0, s0) rest hnext (Or.inl rfl)
-      have hget : ([] :: dict)[i0]? = some cur' := by
-        rw [show i0 = ([] :: dict).idxOf cur' from hidx]
-        exact List.getElem?_idxOf (List.mem_cons.mpr hkn')
-      have hww' : w0 = cur' ++ s0.toList := hww
-      subst hww'
-      simp only [LZ78.decodeAux, hget, ih _ _ _ _ hsub]
+  · intro dict fuel
+    rfl
+  · intro dict a r fuel w0 t0 rest phs' toks' hnext hw0 hlt hsub ih
+    obtain ⟨i0, s0⟩ := t0
+    obtain ⟨cur', hkn', hidx, hww⟩ :=
+      LZ78.nextAux_token dict [] (a :: r) w0 (i0, s0) rest hnext (Or.inl rfl)
+    have hget : ([] :: dict)[i0]? = some cur' := by
+      rw [show i0 = ([] :: dict).idxOf cur' from hidx]
+      exact List.getElem?_idxOf (List.mem_cons.mpr hkn')
+    have hww' : w0 = cur' ++ s0.toList := hww
+    subst hww'
+    simp only [LZ78.decodeAux, hget, ih]
 
 /-- **LZ78 incremental parsing.** The LZ78 parse of a finite list $x$ is the list of phrases that
 `LZ78.parseEncodeAux [] x (|x| + 1)` returns. Each phrase is the shortest nonempty prefix of the

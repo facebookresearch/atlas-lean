@@ -206,9 +206,10 @@ def activeGraph : Digraph V where
 /-- **`γ ∈ {0, 1}` gives a tree.** If every inheritance probability is `0` or `1`, the edges used
 with positive probability form a rooted tree on the nodes of the network, rooted at the network's
 root. -/
-theorem isRootedTree_activeGraph [DecidableEq V]
+theorem isRootedTree_activeGraph
     (h01 : ∀ v u, N.inherit v u = 0 ∨ N.inherit v u = 1) :
     Digraph.IsRootedTree N.activeGraph N.root := by
+  classical
   have huniq : ∀ v, v ≠ N.root → ∃! u, N.activeGraph.Adj u v := by
     intro v hv
     have hs' : ∑ u ∈ N.parents v, N.inherit v u = 1 := N.sum_inherit v hv

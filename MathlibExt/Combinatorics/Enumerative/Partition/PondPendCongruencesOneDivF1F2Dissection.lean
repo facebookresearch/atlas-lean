@@ -55,8 +55,10 @@ private lemma finite_norm (R : Type*) [CommRing R] (y c : R)
     truncatedProduct R y 1 (3 * n) * truncatedProduct R y c (3 * n) *
       truncatedProduct R y (c ^ 2) (3 * n) * truncatedProduct R (y ^ 9) 1 n =
         truncatedProduct R (y ^ 3) 1 (3 * n) * truncatedProduct R (y ^ 3) 1 n ^ 3 := by
-  have hc23 : (c ^ 2) ^ 3 = 1 := by rw [← pow_mul, Nat.mul_comm 2 3, pow_mul, hc3, one_pow]
-  have hc4 : c ^ 4 = c := by rw [show 4 = 3 + 1 by rfl, pow_add, hc3, pow_one, one_mul]
+  have hc23 : (c ^ 2) ^ 3 = 1 := by
+    rw [← pow_mul, pow_eq_pow_of_modEq (by decide : 2 * 3 ≡ 0 [MOD 3]) hc3, pow_zero]
+  have hc4 : c ^ 4 = c := by
+    rw [pow_eq_pow_of_modEq (by decide : 4 ≡ 1 [MOD 3]) hc3, pow_one]
   induction n with
   | zero => simp [truncatedProduct]
   | succ n ih =>
@@ -105,6 +107,22 @@ private lemma prod_f (k : ℕ) (hk : k ≠ 0) :
   simpa only [Function.comp_def, map_sub, map_one, map_pow, map_X,
     f, qEulerProduct_eq_expand k hk, map_expand, pow_mul, expand_X,
     map_pow, map_sub, map_one] using h
+private lemma rescale_expand (w : ℂ) (k : ℕ) (hk : k ≠ 0) (F : ℂ⟦X⟧) :
+    rescale w (expand k hk F) = expand k hk (rescale (w ^ k) F) := by
+  ext n
+  by_cases hd : k ∣ n
+  · obtain ⟨m, rfl⟩ := hd
+    simp only [coeff_rescale, coeff_expand_mul, pow_mul]
+  · simp only [coeff_rescale, coeff_expand, ite_eq_right hd, mul_zero]
+private lemma expand_f (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
+    expand a ha (f b) = f (a * b) := by
+  simp only [f, ← map_expand, expand_qEulerProduct a b ha hb]
+/-- If `w ^ 2 + w + 1 = 0` and `w ^ 3 = 1` in `ℂ`, then the constant power series `C w` satisfies
+`C w ^ 2 + C w + 1 = 0` and `C w ^ 3 = 1`. -/
+private lemma C_cube_root (w : ℂ) (hw : w ^ 2 + w + 1 = 0) (hw3 : w ^ 3 = 1) :
+    (C w : ℂ⟦X⟧) ^ 2 + C w + 1 = 0 ∧ (C w : ℂ⟦X⟧) ^ 3 = 1 :=
+  ⟨by simpa only [map_add, map_pow, map_one, map_zero] using congrArg C hw,
+    by simpa only [map_pow, map_one] using congrArg C hw3⟩
 private lemma norm_f_one (w : ℂ) (hw : w ^ 2 + w + 1 = 0) (hw3 : w ^ 3 = 1) :
     f 1 * rescale w (f 1) * rescale (w ^ 2) (f 1) * f 9 = f 3 ^ 4 := by
   have hs (a : ℂ) : Continuous (rescale a : ℂ⟦X⟧ → ℂ⟦X⟧) :=
@@ -118,10 +136,7 @@ private lemma norm_f_one (w : ℂ) (hw : w ^ 2 + w + 1 = 0) (hw3 : w ^ 3 = 1) :
   have h9 := (prod_f 9 (by decide)).tendsto_prod_nat
   have hn : Tendsto (fun n : ℕ ↦ 3 * n) atTop atTop := by
     exact tendsto_atTop.mpr fun b ↦ eventually_atTop.mpr ⟨b, fun n hn ↦ by omega⟩
-  have hC : (C w : ℂ⟦X⟧) ^ 2 + C w + 1 = 0 := by
-    simpa only [map_add, map_pow, map_one, map_zero] using congrArg C hw
-  have hC3 : (C w : ℂ⟦X⟧) ^ 3 = 1 := by
-    simpa only [map_pow, map_one] using congrArg C hw3
+  obtain ⟨hC, hC3⟩ := C_cube_root w hw hw3
   have hL := (((h1.comp hn).mul (hw1.comp hn)).mul (hw2.comp hn)).mul h9
   have hR := (h3.comp hn).mul (h3.pow 3)
   have he (n : ℕ) := finite_norm ℂ⟦X⟧ X (C w) hC hC3 n
@@ -133,34 +148,16 @@ private lemma norm_f_one (w : ℂ) (hw : w ^ 2 + w + 1 = 0) (hw3 : w ^ 3 = 1) :
   · ring_nf
 private lemma rescale_f (w : ℂ) (hw : w ^ 3 = 1) (k : ℕ) (hk : k ≠ 0) :
     rescale w (f (3 * k)) = f (3 * k) := by
-  ext n
-  rw [coeff_rescale]
-  dsimp only [f]
-  rw [coeff_map, qEulerProduct_eq_expand (3 * k) (Nat.mul_ne_zero (by decide) hk), coeff_expand]
-  by_cases hd : 3 * k ∣ n
-  · obtain ⟨m, rfl⟩ := hd
-    simp only [dvd_mul_right, ite_true, Nat.mul_div_cancel_left m (by omega : 0 < 3 * k)]
-    rw [Nat.mul_assoc, pow_mul, hw, one_pow, one_mul]
-  · simp only [ite_eq_right hd, map_zero, mul_zero]
-private lemma rescale_expand (w : ℂ) (k : ℕ) (hk : k ≠ 0) (F : ℂ⟦X⟧) :
-    rescale w (expand k hk F) = expand k hk (rescale (w ^ k) F) := by
-  ext n
-  by_cases hd : k ∣ n
-  · obtain ⟨m, rfl⟩ := hd
-    simp only [coeff_rescale, coeff_expand_mul, pow_mul]
-  · simp only [coeff_rescale, coeff_expand, ite_eq_right hd, mul_zero]
-private lemma expand_f (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    expand a ha (f b) = f (a * b) := by
-  simp only [f, ← map_expand, expand_qEulerProduct a b ha hb]
+  rw [← expand_f 3 k (by decide) hk, rescale_expand, hw, rescale_one, RingHom.id_apply]
 
 private lemma polynomial (R : Type*) [CommRing R] (a b c r : R)
     (hr : r ^ 2 + r + 1 = 0) (hr3 : r ^ 3 = 1) (hb : b ^ 2 = a * c) :
     (a - r * b - 2 * r ^ 2 * c) * (a - r ^ 2 * b - 2 * (r ^ 2) ^ 2 * c) =
       a ^ 2 + a * b + 3 * b ^ 2 - 2 * b * c + 4 * c ^ 2 := by
   have h2 : r ^ 2 = -r - 1 := by linear_combination hr
-  have h4 : r ^ 4 = r := by rw [show 4 = 3 + 1 by rfl, pow_add, hr3, pow_one, one_mul]
-  have h5 : r ^ 5 = r ^ 2 := by rw [show 5 = 3 + 2 by rfl, pow_add, hr3, one_mul]
-  have h6 : r ^ 6 = 1 := by rw [show 6 = 3 * 2 by rfl, pow_mul, hr3, one_pow]
+  have h4 : r ^ 4 = r := by rw [pow_eq_pow_of_modEq (by decide : 4 ≡ 1 [MOD 3]) hr3, pow_one]
+  have h5 : r ^ 5 = r ^ 2 := pow_eq_pow_of_modEq (by decide : 5 ≡ 2 [MOD 3]) hr3
+  have h6 : r ^ 6 = 1 := by rw [pow_eq_pow_of_modEq (by decide : 6 ≡ 0 [MOD 3]) hr3, pow_zero]
   ring_nf
   simp only [h6, h5, h4, hr3, h2]
   linear_combination -2 * hb
@@ -176,15 +173,14 @@ private lemma main :
     exact isUnit_iff_constantCoeff.mpr (by rw [constantCoeff_qEulerProduct hk]; exact isUnit_one)
   let w : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
   have hp : IsPrimitiveRoot w 3 := Complex.isPrimitiveRoot_exp 3 (by decide)
-  have hw : w ^ 2 + w + 1 = 0 := by
+  have hroot (ζ : ℂ) (hζ : IsPrimitiveRoot ζ 3) : ζ ^ 2 + ζ + 1 = 0 := by
     simpa only [sum_range_succ, sum_range_zero, zero_add, pow_zero, pow_one,
-      add_comm, add_left_comm, add_assoc] using hp.geom_sum_eq_zero (by decide)
+      add_comm, add_left_comm, add_assoc] using hζ.geom_sum_eq_zero (by decide)
+  have hp2 : IsPrimitiveRoot (w ^ 2) 3 := hp.pow_of_coprime 2 (by decide)
+  have hw := hroot w hp
+  have hw2 := hroot (w ^ 2) hp2
   have hw3 : w ^ 3 = 1 := hp.pow_eq_one
-  have hw23 : (w ^ 2) ^ 3 = 1 := by rw [← pow_mul, Nat.mul_comm 2 3, pow_mul, hw3, one_pow]
-  have hw4 : w ^ 4 = w := by rw [show 4 = 3 + 1 by rfl, pow_add, hw3, pow_one, one_mul]
-  have hw2 : (w ^ 2) ^ 2 + w ^ 2 + 1 = 0 := by
-    rw [← pow_mul, hw4]
-    linear_combination hw
+  have hw23 : (w ^ 2) ^ 3 = 1 := hp2.pow_eq_one
   let P := f 1 * f 2
   let D := f 3 * f 6 * f 9 ^ 2 * f 18 ^ 2
   let A := f 6 ^ 2 * f 9 ^ 6
@@ -200,36 +196,29 @@ private lemma main :
     linear_combination
       (f 2 ^ 2 * f 3 * f 9 * f 18) * h1 +
       (f 2 * f 6 * f 9 ^ 3 - 2 * X * f 2 * f 3 * f 18 ^ 3) * h2
-  have hPw := congrArg (rescale w) hP
-  have hPw2 := congrArg (rescale (w ^ 2)) hP
-  dsimp only [D, A, B, C₀] at hPw hPw2
-  simp only [map_mul, map_pow, map_sub, map_ofNat, rescale_X,
-    rescale_f w hw3 1 (by decide), rescale_f w hw3 2 (by decide),
-    rescale_f w hw3 3 (by decide), rescale_f w hw3 6 (by decide), Nat.reduceMul] at hPw
-  simp only [map_mul, map_pow, map_sub, map_ofNat, rescale_X,
-    rescale_f (w ^ 2) hw23 1 (by decide), rescale_f (w ^ 2) hw23 2 (by decide),
-    rescale_f (w ^ 2) hw23 3 (by decide), rescale_f (w ^ 2) hw23 6 (by decide),
-    Nat.reduceMul] at hPw2
-  have hpoly := polynomial ℂ⟦X⟧ A B C₀ (C w)
-    (by simpa only [map_add, map_pow, map_one, map_zero] using congrArg C hw)
-    (by simpa only [map_pow, map_one] using congrArg C hw3) (by dsimp [A, B, C₀]; ring)
+  have hPζ (ζ : ℂ) (hζ : ζ ^ 3 = 1) : rescale ζ P * D = A - C ζ * B - 2 * C ζ ^ 2 * C₀ := by
+    have h := congrArg (rescale ζ) hP
+    dsimp only [D, A, B, C₀] at h ⊢
+    simp only [map_mul, map_pow, map_sub, map_ofNat, rescale_X,
+      rescale_f ζ hζ 1 (by decide), rescale_f ζ hζ 2 (by decide),
+      rescale_f ζ hζ 3 (by decide), rescale_f ζ hζ 6 (by decide), Nat.reduceMul] at h
+    linear_combination h
+  obtain ⟨hC, hC3⟩ := C_cube_root w hw hw3
+  have hpoly := polynomial ℂ⟦X⟧ A B C₀ (C w) hC hC3 (by dsimp [A, B, C₀]; ring)
   have hT : rescale w P * rescale (w ^ 2) P * D ^ 2 =
       A ^ 2 + A * B + 3 * B ^ 2 - 2 * B * C₀ + 4 * C₀ ^ 2 := by
-    have h := congrArg₂ (fun a b : ℂ⟦X⟧ ↦ a * b) hPw hPw2
+    have h := congrArg₂ (fun a b : ℂ⟦X⟧ ↦ a * b) (hPζ w hw3) (hPζ (w ^ 2) hw23)
+    simp only [map_pow] at h
     dsimp only [A, B, C₀] at hpoly ⊢
     linear_combination h + hpoly
   have hN1 := norm_f_one w hw hw3
   have hN2 := congrArg (expand 2 (by decide : (2 : ℕ) ≠ 0)) (norm_f_one (w ^ 2) hw2 hw23)
-  have hr1 : rescale w (f 2) = expand 2 (by decide) (rescale (w ^ 2) (f 1)) := by
+  have hr (ζ : ℂ) : rescale ζ (f 2) = expand 2 (by decide) (rescale (ζ ^ 2) (f 1)) := by
     rw [← expand_f 2 1 (by decide) one_ne_zero]
-    exact rescale_expand w 2 (by decide) (f 1)
-  have hr2 : rescale (w ^ 2) (f 2) =
-      expand 2 (by decide) (rescale ((w ^ 2) ^ 2) (f 1)) := by
-    rw [← expand_f 2 1 (by decide) one_ne_zero]
-    exact rescale_expand (w ^ 2) 2 (by decide) (f 1)
+    exact rescale_expand ζ 2 (by decide) (f 1)
   simp only [map_mul, map_pow, expand_f 2 1 (by decide) one_ne_zero,
     expand_f 2 9 (by decide) (by decide), expand_f 2 3 (by decide) (by decide),
-    ← hr1, ← hr2, Nat.reduceMul] at hN2
+    ← hr w, ← hr (w ^ 2), Nat.reduceMul] at hN2
   have hN : P * rescale w P * rescale (w ^ 2) P * (f 9 * f 18) = f 3 ^ 4 * f 6 ^ 4 := by
     have h := congrArg₂ (fun a b : ℂ⟦X⟧ ↦ a * b) hN1 hN2
     dsimp only [P]
