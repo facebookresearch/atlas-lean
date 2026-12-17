@@ -18,11 +18,13 @@ The same paper shows that, for DCDSs with deterministic services, verification i
 
 ## Proof depends on
 
+
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Tape-boundedness of deterministic Turing machines is undecidable](tape-boundedness-is-undecidable.md)
 
 ## Expansion
 
-The reduction is from the halting problem of deterministic Turing machines. A configuration is stored in relations $\mathit{right}(x, y)$ (cell $y$ is the right neighbor of cell $x$), $\mathit{sym}(c, s)$, $\mathit{head}(c)$, the state, and a flag $\mathit{halted}$; tape cells are values. A single always-enabled action simulates one machine step, calling a service to obtain a fresh cell identifier whenever the head moves past the visited segment. Runs of the DCDS correspond one-to-one to runs of the machine, and the values a run uses grow with the visited tape segment, so the system is run-bounded exactly when the machine's run stays within a bounded segment of the tape (it is tape-bounded). The source's proof of Theorem 4.6 concludes "TM halts if and only if S is run-bounded"; a machine that runs forever inside a bounded segment shows that this needs one more step, which the same paper supplies in its proof of Theorem 5.5: tape-boundedness is undecidable, since from a deterministic machine $T$ one builds a machine $T'$ that simulates $T$ while recording its configurations and, on seeing a configuration repeat, keeps extending the tape, so that $T'$ is tape-bounded exactly when $T$ halts. A good expansion adds a page for the undecidability of tape-boundedness.
+The remaining step is the effective reduction from tape-boundedness to run-boundedness. Specify the encoding of a machine configuration by the relations $\mathit{right}(x,y)$ for neighboring cell identifiers, $\mathit{sym}(c,s)$ for cell contents, and $\mathit{head}(c)$ for the head position, together with the control state and the $\mathit{halted}$ flag. Give the effects of the single always-enabled action that simulates a machine step, and show how the constraints force the service to return a fresh cell identifier when the head leaves the visited segment. Prove the run correspondence up to the choice of fresh identifiers, including the treatment of halting, and show that the number of distinct values seen along a run grows with the visited segment, with a bound uniform over service-result choices whenever the machine is tape-bounded. The resulting equivalence is between tape-boundedness and run-boundedness, not directly between halting and run-boundedness as asserted in the proof of Theorem 4.6: a machine can run forever within a fixed tape segment. The linked tape-boundedness theorem supplies the halting reduction needed to complete the argument.
 
 ## Sources
 
