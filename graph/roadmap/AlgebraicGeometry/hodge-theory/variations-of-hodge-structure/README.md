@@ -14,3 +14,5 @@ Polarized variations of Hodge structure, the Gauss–Manin connection and Griffi
 - [Monodromy theorem and monodromy weight filtration](monodromy-theorem-and-weight-filtration.md)
 - [Schmid's nilpotent orbit theorem](schmid-nilpotent-orbit-theorem.md)
 - [Schmid's $\mathrm{SL}_2$-orbit theorem and limiting mixed Hodge structure](schmid-sl2-orbit-theorem.md)
+- [Weyl group of a K3 surface](k3-weyl-group.md)
+- [Integral classes in the projective K3 root chamber are ample](k3-integral-root-chamber-ampleness.md)
