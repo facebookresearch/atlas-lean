@@ -11,13 +11,17 @@ There is no algorithm that decides, given a graph rewriting system in the double
 
 ## Proof depends on
 
+
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [A reset rule recurs at one control vertex](reset-recurrence-at-a-control-vertex.md)
 
 ## Expansion
 
-The proof reduces the Post correspondence problem. For an instance $L = \langle (u_1, v_1), \dots, (u_n, v_n) \rangle$ in which no pair has both words empty (a restriction under which the problem stays undecidable) one builds a system $\mathcal{G}(L)$ whose edge labels are the letters of the instance, the indices $1, \dots, n$ and three markers, and whose rules fall into four groups $\mathcal{R}_1, \dots, \mathcal{R}_4$; each rule has exactly one control node (a vertex labeled $l$ or $r$) on each side. If $L$ has a solution, $\mathcal{G}(L)$ admits a cyclic, hence infinite, derivation (Lemma 3.1). Conversely, every infinite derivation applies the single rule of $\mathcal{R}_4$ infinitely often at one control node (Lemma 3.2), an infinite derivation from a connected graph keeps exactly one control node (Lemma 3.3), and between consecutive applications of $\mathcal{R}_4$ the shape of the rules forces the words written beside the control node to satisfy $u_{i_1} \cdots u_{i_k} = v_{i_1} \cdots v_{i_k}$ with $k \ge 1$ (Lemma 3.4). Hence $\mathcal{G}(L)$ is non-terminating exactly when $L$ has a solution.
+The reduction begins with a nonempty Post correspondence instance $L = \langle (u_1,v_1),\dots,(u_n,v_n)\rangle$ in which no pair consists of two empty words. The restricted undecidability result and the explicit double-pushout construction of $\mathcal G(L)$ remain prerequisites. The construction uses separate edge labels for letters, indices $1,\dots,n$, and three markers, and four groups of rules, each with one control vertex labeled $l$ or $r$ on each side.
 
-The naive translation of string rewriting into graph rewriting does not preserve termination: the translation of the terminating string rule $ab \to ba$ into a graph rule is non-terminating on a cyclic graph, and graph rules cannot copy subgraphs as non-linear term rules do. A good expansion links pages for Lemmas 3.1 to 3.4 of the source and for the undecidability of the Post correspondence problem restricted to instances in which no pair has both words empty.
+Lemma 3.1 constructs a positive-length cyclic derivation from a Post correspondence solution, giving the forward implication. For Lemma 3.2, [reset recurrence at a control vertex](reset-recurrence-at-a-control-vertex.md) supplies the inference from termination without the unique $\mathcal R_4$ rule to infinitely many applications of that rule at one tracked control vertex. The proof that the fragment $\mathcal R_1 \cup \mathcal R_2 \cup \mathcal R_3$ terminates remains a prerequisite. Lemma 3.3 uses index chains and connectedness to show that an infinite derivation starting from a connected graph has exactly one control vertex throughout. Lemma 3.4 restricts an infinite derivation to a connected component and identifies the steps between successive resets there. The rule shapes then give $u_{i_1}\cdots u_{i_k}=v_{i_1}\cdots v_{i_k}$ for $k\ge 1$, completing the converse and hence the equivalence between solvability of $L$ and nontermination of $\mathcal G(L)$.
+
+The motivating example is separate from the reduction: the string rule $ab\to ba$ terminates on finite strings, but its direct graph translation can run indefinitely on a directed cycle. The comparison with term rewriting also matters: a graph rule has no direct counterpart to the copying of an arbitrary substituted subterm by a nonlinear term rule.
 
 ## Sources
 
