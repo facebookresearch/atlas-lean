@@ -32,6 +32,10 @@ peeling cutsets of a pedigree.
   Human Heredity 21 (1971), 523–542 (not read; unverified).
 * C. Cannings, E. A. Thompson and M. H. Skolnick, *Probability functions on complex pedigrees*,
   Advances in Applied Probability 10 (1978), 26–61 (not read; unverified).
+* E. Kaltofen, *Greatest common divisors of polynomials given by straight-line programs*,
+  Journal of the ACM 35 (1988), 231–264.
+* S. L. Lauritzen and N. A. Sheehan, *Graphical models for genetic analyses*, Statistical
+  Science 18 (2003), 489–514.
 -/
 
 @[expose] public section
@@ -105,23 +109,38 @@ does one of four things: read an input variable $v \in V$; write a real constant
 results of the instructions at two positions $j$ and $k$ of the program; or multiply them.
 Positions are counted from $0$.
 
-Source: derived here. -/
+Source: straight-line programs follow E. Kaltofen, *Greatest common divisors of polynomials
+given by straight-line programs*, Journal of the ACM 35 (1988), 231–264, Section 2, Definition,
+where each step applies $+$, $-$, $\times$ or $\div$ to two operands, each an input, a scalar or
+the result of an earlier step; keeping only addition and multiplication, giving inputs and
+constants instructions of their own and naming earlier results by their positions is derived
+here. -/
 inductive SLPInstr (V : Type*) where
   /-- **Input instruction.** Read the input variable $v$.
 
-  Source: derived here. -/
+  Source: the inputs of a straight-line program follow E. Kaltofen, *Greatest common divisors of
+  polynomials given by straight-line programs*, Journal of the ACM 35 (1988), 231–264, Section 2,
+  Definition, axiom (SLP1); reading an input by an instruction of its own is derived here. -/
   | input (v : V)
   /-- **Constant instruction.** Write the real constant $c$.
 
-  Source: derived here. -/
+  Source: the scalars of a straight-line program follow E. Kaltofen, *Greatest common divisors
+  of polynomials given by straight-line programs*, Journal of the ACM 35 (1988), 231–264,
+  Section 2, Definition, axiom (SLP1); writing a constant by an instruction of its own is derived
+  here. -/
   | const (c : ℝ)
   /-- **Addition instruction.** Add the results at positions $j$ and $k$.
 
-  Source: derived here. -/
+  Source: addition steps follow E. Kaltofen, *Greatest common divisors of polynomials given by
+  straight-line programs*, Journal of the ACM 35 (1988), 231–264, Section 2, Definition, axioms
+  (SLP2) and (SLP3); naming the two operands by their positions is derived here. -/
   | add (j k : ℕ)
   /-- **Multiplication instruction.** Multiply the results at positions $j$ and $k$.
 
-  Source: derived here. -/
+  Source: multiplication steps follow E. Kaltofen, *Greatest common divisors of polynomials
+  given by straight-line programs*, Journal of the ACM 35 (1988), 231–264, Section 2,
+  Definition, axioms (SLP2) and (SLP3); naming the two operands by their positions is derived
+  here. -/
   | mul (j k : ℕ)
 
 /-- **Result of one instruction.** Given real values of the input variables and the list of the
@@ -129,7 +148,10 @@ results of the instructions before it, an instruction's result is the value of t
 variable it reads, the constant it writes, or the sum or the product of the results at its two
 positions. A position that is not among the earlier instructions reads as $0$.
 
-Source: derived here. -/
+Source: the results follow the semantics in E. Kaltofen, *Greatest common divisors of
+polynomials given by straight-line programs*, Journal of the ACM 35 (1988), 231–264, Section 2,
+Definition, axiom (SLP3); the reading of a position that is not among the earlier instructions
+as $0$ is this formalization's convention. -/
 noncomputable def SLPInstr.value {V : Type*} (x : V → ℝ) (vals : List ℝ) : SLPInstr V → ℝ
   | .input v => x v
   | .const c => c
@@ -140,7 +162,11 @@ noncomputable def SLPInstr.value {V : Type*} (x : V → ℝ) (vals : List ℝ) :
 instructions of a program are evaluated in order, each from the results of those before it.
 The output is the result of the last instruction, or $0$ for the empty program.
 
-Source: derived here. -/
+Source: evaluating the steps in order, each from inputs, scalars and earlier results, follows
+E. Kaltofen, *Greatest common divisors of polynomials given by straight-line programs*, Journal
+of the ACM 35 (1988), 231–264, Section 2, Definition, axiom (SLP3), where the program computes
+the result of every step; taking the result of the last instruction as the output, and $0$ for
+the empty program, is this formalization's convention. -/
 noncomputable def slpOutput {V : Type*} (prog : List (SLPInstr V)) (x : V → ℝ) : ℝ :=
   (prog.foldl (fun vals ins => vals ++ [ins.value x vals]) []).getLastD 0
 
@@ -162,7 +188,11 @@ graph is the simple graph on the individuals in which two distinct individuals $
 adjacent exactly when some individual $c$ with father $f$ and mother $m$ has both $i$ and $j$ in
 $\{c, f, m\}$.
 
-Source: derived here. -/
+Source: the moral graph, formed from a directed graph by removing the directions of its edges
+and joining every two parents of a common child, follows S. L. Lauritzen and N. A. Sheehan,
+*Graphical models for genetic analyses*, Statistical Science 18 (2003), 489–514, Section 3.1.1,
+pp. 496–497; the directed graph moralized here is their relationship graph of a pedigree, with
+an arc from each parent to each child (Section 2.1, p. 490). -/
 def moralGraph {n : ℕ} (P : Pedigree n) : SimpleGraph (Fin n) :=
   SimpleGraph.fromRel fun i j => ∃ c p, P.parents c = some p ∧
     (i = c ∨ i = p 0 ∨ i = p 1) ∧ (j = c ∨ j = p 0 ∨ j = p 1)
