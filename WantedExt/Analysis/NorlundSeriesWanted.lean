@@ -47,6 +47,7 @@ public import MathlibExt.Analysis.NorlundSeriesTsumOddMulCatalanMulHarmonicDivFo
 public import MathlibExt.Analysis.NorlundSeriesTsumNatMulCatalanMulHarmonicDivFourPowMulBinom
 public import MathlibExt.Analysis.NorlundSeriesTsumCentralBinomMulOddHarmonicDivChooseMulCentralBinomMulSq
 public import MathlibExt.Analysis.NorlundSeriesTsumTwoPowProdEqNegPiMulTan
+public import MathlibExt.Analysis.NorlundSeriesTsumFourPowMulOddHarmonicDivSuccMulChooseMulCentralBinom
 
 namespace MetaMathlibExt
 
@@ -72,25 +73,6 @@ public theorem_wanted tsum_catalan_mul_harmonic_div_four_pow_mul_binom {z : ℂ}
       2 * (Complex.digamma z - Complex.digamma (z + 1 / 2)) *
           (1 - z * (Complex.digamma (z + 1) + Real.eulerMascheroniConstant)) +
         2 * z * ∑' j : ℕ, (1 / ((j : ℂ) + z) ^ 2 - 1 / ((j : ℂ) + z + 1 / 2) ^ 2)
-
-/-- **An odd harmonic series with binomial and central binomial denominators.** Let $\zeta$ be
-the Riemann zeta function, let $O^{(r)}_k = \sum_{j=1}^{k} 1/(2j-1)^r$ be the $k$-th odd harmonic
-number of order $r$, and write $O_k = O^{(1)}_k$. For every positive integer $m$,
-$$\sum_{n=0}^{\infty} \frac{4^n O_{n+m}}{(n+1) \binom{n+m}{m} \binom{2(n+m)}{n+m}} =
-\frac{m}{4 \binom{2(m-1)}{m-1}} \Bigl(7\zeta(3) - 8 O^{(3)}_{m-1} +
-O_{m-1} \bigl(3\zeta(2) - 4 O^{(2)}_{m-1}\bigr)\Bigr).$$
-
-Source: Kunle Adegoke and Robert Frontczak, *Series Associated with a Forgotten Identity of
-Nörlund*, INTEGERS 25 (2025), Article A18, Theorem 11, identity (27)
-(`integers-2025-A18-thm-11`). -/
-public theorem_wanted tsum_four_pow_mul_odd_harmonic_div_succ_mul_choose_mul_centralBinom {m : ℕ}
-    (hm : 0 < m) :
-    ∑' n : ℕ, (4 : ℂ) ^ n * (∑ j ∈ Finset.range (n + m), 1 / (2 * (j : ℂ) + 1)) /
-        (((n : ℂ) + 1) * ((n + m).choose m : ℂ) * ((n + m).centralBinom : ℂ)) =
-      (m : ℂ) / 4 / ((m - 1).centralBinom : ℂ) *
-        (7 * riemannZeta 3 - 8 * ∑ j ∈ Finset.range (m - 1), 1 / (2 * (j : ℂ) + 1) ^ 3 +
-          (∑ j ∈ Finset.range (m - 1), 1 / (2 * (j : ℂ) + 1)) *
-            (3 * riemannZeta 2 - 4 * ∑ j ∈ Finset.range (m - 1), 1 / (2 * (j : ℂ) + 1) ^ 2))
 
 /-- **An odd harmonic Catalan series over central binomial coefficients.** Let $m$ be a positive
 integer and $C_n$ the $n$th Catalan number, and write $H_n = \sum_{j=1}^{n} \frac{1}{j}$,
