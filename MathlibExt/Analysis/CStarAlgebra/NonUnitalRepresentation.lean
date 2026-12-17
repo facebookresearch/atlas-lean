@@ -103,12 +103,4 @@ representation of `A` on it. -/
 noncomputable def faithfulHilbertRepresentationData (A : Type u) [NonUnitalCStarAlgebra A] :
     FaithfulHilbertRepresentationData A := Classical.choice (faithfulHilbertRepresentationData_nonempty A)
 
-/-- **Norm of a faithful Hilbert representation.** Let `A` be a nonunital complex C*-algebra. For every
-faithful representation `ρ : A → B(H)` on a complete complex Hilbert space and `a ∈ A`, `‖ρ(a)‖ =
-‖a‖`. -/
-theorem FaithfulHilbertRepresentationData.norm_representation
-    {A : Type u} [NonUnitalCStarAlgebra A] (D : FaithfulHilbertRepresentationData A) (a : A) :
-    ‖D.representation a‖ = ‖a‖ :=
-  NonUnitalStarAlgHom.norm_map D.representation D.injective_representation a
-
 end MathlibExt.Analysis.CStarAlgebra.NonUnitalRepresentation
