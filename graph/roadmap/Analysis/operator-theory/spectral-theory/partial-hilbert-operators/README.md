@@ -6,3 +6,4 @@ Partial linear maps retain their actual domains. The adjoint uses the inner prod
 - [Closedness of a partial linear map](closed-partial-linear-map.md)
 - [Unitary evolution and operator product formulas](unitary-evolution-and-product-formulas/README.md)
 - [Bounded commutants and the Borel calculus](bounded-commutants-and-the-borel-calculus/README.md)
+- [Core and graph tests for resolvent limits](core-and-graph-tests-for-resolvent-limits/README.md)
