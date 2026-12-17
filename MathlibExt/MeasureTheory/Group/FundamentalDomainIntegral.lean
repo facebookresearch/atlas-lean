@@ -64,22 +64,16 @@ variable {G X : Type*} [Group G] [MulAction G X] [MeasurableSpace X]
 
 private theorem setLIntegral_smul_set (g : G) (s : Set X) (f : X → ℝ≥0∞) :
     ∫⁻ x in g • s, f x ∂μ = ∫⁻ x in s, f (g • x) ∂μ := by
-  have he : MeasurePreserving (MeasurableEquiv.smul g : X ≃ᵐ X) μ μ :=
-    measurePreserving_smul g μ
-  rw [← he.setLIntegral_comp_preimage_emb (MeasurableEquiv.smul g).measurableEmbedding]
-  congr 1
-  change μ.restrict ((fun x => g • x) ⁻¹' (g • s)) = μ.restrict s
-  rw [Set.preimage_smul, inv_smul_smul]
+  rw [← Set.image_smul]
+  exact ((measurePreserving_smul g μ).setLIntegral_comp_emb
+    (measurableEmbedding_const_smul g) f s).symm
 
 private theorem setIntegral_smul_set {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (g : G) (s : Set X) (f : X → E) :
     ∫ x in g • s, f x ∂μ = ∫ x in s, f (g • x) ∂μ := by
-  have he : MeasurePreserving (MeasurableEquiv.smul g : X ≃ᵐ X) μ μ :=
-    measurePreserving_smul g μ
-  rw [← he.setIntegral_preimage_emb (MeasurableEquiv.smul g).measurableEmbedding]
-  congr 1
-  change μ.restrict ((fun x => g • x) ⁻¹' (g • s)) = μ.restrict s
-  rw [Set.preimage_smul, inv_smul_smul]
+  rw [← Set.image_smul]
+  exact (measurePreserving_smul g μ).setIntegral_image_emb
+    (measurableEmbedding_const_smul g) f s
 
 end FundamentalDomainIntegralAux
 
@@ -127,21 +121,21 @@ theorem setLIntegral_iUnion_inv_smul_eq_and_setIntegral_eq_of_leftCosetRepresent
       Subgroup.coe_inv] using h
   have hmp : ∀ i, MeasurePreserving (fun x : X => (R i : G)⁻¹ • x) μ μ :=
     fun i => measurePreserving_smul _ μ
-  refine ⟨fun f hf => ?_, ?_⟩
-  · have hfm : ∀ i, AEMeasurable (fun x => f ((R i : G)⁻¹ • x)) (μ.restrict 𝓕) := fun i =>
-      ((hf.comp (measurable_const_smul ((R i : G)⁻¹)) :
-        Measurable fun x => f ((R i : G)⁻¹ • x))).aemeasurable
-    rw [lintegral_iUnion₀ hnull hdisj, lintegral_tsum hfm]
+  have setLIntegral_iUnion_inv_smul_eq : ∀ f : X → ℝ≥0∞,
+      (∀ i, AEMeasurable (fun x => f ((R i : G)⁻¹ • x)) (μ.restrict 𝓕)) →
+      ∫⁻ x in ⋃ i, ((R i : G)⁻¹) • 𝓕, f x ∂μ = ∫⁻ x in 𝓕, ∑' i, f ((R i : G)⁻¹ • x) ∂μ := by
+    intro f hf
+    rw [lintegral_iUnion₀ hnull hdisj, lintegral_tsum hf]
     exact tsum_congr fun i =>
-      FundamentalDomainIntegralAux.setLIntegral_smul_set μ _ _ _
+      FundamentalDomainIntegralAux.setLIntegral_smul_set μ ((R i : G)⁻¹) 𝓕 f
+  refine ⟨fun f hf => setLIntegral_iUnion_inv_smul_eq f fun i =>
+    (hf.comp (measurable_const_smul ((R i : G)⁻¹))).aemeasurable, ?_⟩
   · intro E _ _ _ h hh hfin
     have hae : ∀ i, AEStronglyMeasurable (fun x => h ((R i : G)⁻¹ • x)) (μ.restrict 𝓕) :=
       fun i => (hh.comp_measurePreserving (hmp i)).restrict
     have hnorm : ∫⁻ x in ⋃ i, ((R i : G)⁻¹) • 𝓕, ‖h x‖ₑ ∂μ =
-        ∫⁻ x in 𝓕, ∑' i, ‖h ((R i : G)⁻¹ • x)‖ₑ ∂μ := by
-      rw [lintegral_iUnion₀ hnull hdisj, lintegral_tsum fun i => (hae i).enorm]
-      exact tsum_congr fun i =>
-        FundamentalDomainIntegralAux.setLIntegral_smul_set μ _ _ _
+        ∫⁻ x in 𝓕, ∑' i, ‖h ((R i : G)⁻¹ • x)‖ₑ ∂μ :=
+      setLIntegral_iUnion_inv_smul_eq (fun x => ‖h x‖ₑ) fun i => (hae i).enorm
     have hint : IntegrableOn h (⋃ i, ((R i : G)⁻¹) • 𝓕) μ :=
       ⟨hh.restrict, by rw [HasFiniteIntegral, hnorm]; exact hfin⟩
     refine ⟨hint, ?_, ?_⟩

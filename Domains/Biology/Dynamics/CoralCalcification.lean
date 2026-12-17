@@ -33,10 +33,9 @@ This module declares the ultrametric ball distance `ballDist`, the diffusion pre
 prefactor and of the `p`-adic absolute value on nonzero differences, the zero row sums
 by splitting off the diagonal, and existence and uniqueness by packing the system into
 a smooth vector field on a finite-dimensional space and applying the Picard–Lindelöf
-theorem. On each side of `t₀`, both trajectories over the compact time segment lie
-in a common closed ball, where the smooth field is Lipschitz. Gronwall's uniqueness
-theorems `ODE_solution_unique_of_mem_Icc_right` and `ODE_solution_unique_of_mem_Icc_left`
-then apply.
+theorem. Over a compact time segment around `t₀`, both trajectories lie in a common
+closed ball, where the smooth field is Lipschitz. Gronwall's uniqueness theorem
+`ODE_solution_unique_of_mem_Icc`, which covers both sides of `t₀`, then applies.
 
 Sources: Angela Fuquen-Tibatá, Yuriria Cortés-Poza, J. Rogelio Pérez-Buendía,
 "A p-adic reaction-diffusion model of branching coral growth and calcification
@@ -182,58 +181,37 @@ private theorem packed_eq_of_mem_Ioo (p m : ℕ) (α d η β σ t₀ δ : ℝ) (
       HasDerivAt g (vecField p m α d η β σ (g t)) t)
     (heq : f t₀ = g t₀) {tstar : ℝ} (htstar : tstar ∈ Set.Ioo (t₀ - δ) (t₀ + δ)) :
     f tstar = g tstar := by
-  have ht₀ : t₀ ∈ Set.Ioo (t₀ - δ) (t₀ + δ) := ⟨by linarith, by linarith⟩
-  rcases le_total t₀ tstar with hle | hle
-  · have hsub : Set.Icc t₀ tstar ⊆ Set.Ioo (t₀ - δ) (t₀ + δ) := by
-      intro t ht
-      exact ⟨by linarith [ht.1, ht₀.1], by linarith [ht.2, htstar.2]⟩
-    have hfC : ContinuousOn f (Set.Icc t₀ tstar) :=
-      HasDerivAt.continuousOn fun t ht => hf t (hsub ht)
-    have hgC : ContinuousOn g (Set.Icc t₀ tstar) :=
-      HasDerivAt.continuousOn fun t ht => hg t (hsub ht)
-    obtain ⟨C₁, hC₁⟩ := isCompact_Icc.exists_bound_of_continuousOn hfC
-    obtain ⟨C₂, hC₂⟩ := isCompact_Icc.exists_bound_of_continuousOn hgC
-    obtain ⟨K, hK⟩ := (contDiff_vecField p m α d η β σ (n := 1)).contDiffOn
-      (s := Metric.closedBall 0 (max C₁ C₂)) |>.exists_lipschitzOnWith one_ne_zero
-      (convex_closedBall 0 _) (isCompact_closedBall 0 _)
-    have heqOn := ODE_solution_unique_of_mem_Icc_right
-      (v := fun _ => vecField p m α d η β σ)
-      (s := fun _ => Metric.closedBall 0 (max C₁ C₂))
-      (fun _ _ => hK) hfC
-      (fun t ht => (hf t (hsub (Set.Ico_subset_Icc_self ht))).hasDerivWithinAt)
-      (fun t ht => mem_closedBall_zero_iff.mpr
-        ((hC₁ t (Set.Ico_subset_Icc_self ht)).trans (le_max_left _ _)))
-      hgC
-      (fun t ht => (hg t (hsub (Set.Ico_subset_Icc_self ht))).hasDerivWithinAt)
-      (fun t ht => mem_closedBall_zero_iff.mpr
-        ((hC₂ t (Set.Ico_subset_Icc_self ht)).trans (le_max_right _ _)))
-      heq
-    exact heqOn ⟨hle, le_rfl⟩
-  · have hsub : Set.Icc tstar t₀ ⊆ Set.Ioo (t₀ - δ) (t₀ + δ) := by
-      intro t ht
-      exact ⟨by linarith [ht.1, htstar.1], by linarith [ht.2, ht₀.2]⟩
-    have hfC : ContinuousOn f (Set.Icc tstar t₀) :=
-      HasDerivAt.continuousOn fun t ht => hf t (hsub ht)
-    have hgC : ContinuousOn g (Set.Icc tstar t₀) :=
-      HasDerivAt.continuousOn fun t ht => hg t (hsub ht)
-    obtain ⟨C₁, hC₁⟩ := isCompact_Icc.exists_bound_of_continuousOn hfC
-    obtain ⟨C₂, hC₂⟩ := isCompact_Icc.exists_bound_of_continuousOn hgC
-    obtain ⟨K, hK⟩ := (contDiff_vecField p m α d η β σ (n := 1)).contDiffOn
-      (s := Metric.closedBall 0 (max C₁ C₂)) |>.exists_lipschitzOnWith one_ne_zero
-      (convex_closedBall 0 _) (isCompact_closedBall 0 _)
-    have heqOn := ODE_solution_unique_of_mem_Icc_left
-      (v := fun _ => vecField p m α d η β σ)
-      (s := fun _ => Metric.closedBall 0 (max C₁ C₂))
-      (fun _ _ => hK) hfC
-      (fun t ht => (hf t (hsub (Set.Ioc_subset_Icc_self ht))).hasDerivWithinAt)
-      (fun t ht => mem_closedBall_zero_iff.mpr
-        ((hC₁ t (Set.Ioc_subset_Icc_self ht)).trans (le_max_left _ _)))
-      hgC
-      (fun t ht => (hg t (hsub (Set.Ioc_subset_Icc_self ht))).hasDerivWithinAt)
-      (fun t ht => mem_closedBall_zero_iff.mpr
-        ((hC₂ t (Set.Ioc_subset_Icc_self ht)).trans (le_max_right _ _)))
-      heq
-    exact heqOn ⟨le_rfl, hle⟩
+  -- A compact segment `[t₀ - ε, t₀ + ε]` inside `(t₀ - δ, t₀ + δ)` with `t₀` and `tstar`
+  -- in its interior.
+  have hdist : |tstar - t₀| < δ :=
+    abs_sub_lt_iff.mpr ⟨by linarith [htstar.2], by linarith [htstar.1]⟩
+  set ε := (|tstar - t₀| + δ) / 2 with hε
+  have hε₀ : 0 < ε := by linarith [abs_nonneg (tstar - t₀)]
+  have hsub : Set.Icc (t₀ - ε) (t₀ + ε) ⊆ Set.Ioo (t₀ - δ) (t₀ + δ) := by
+    intro t ht
+    exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have hfC : ContinuousOn f (Set.Icc (t₀ - ε) (t₀ + ε)) :=
+    HasDerivAt.continuousOn fun t ht => hf t (hsub ht)
+  have hgC : ContinuousOn g (Set.Icc (t₀ - ε) (t₀ + ε)) :=
+    HasDerivAt.continuousOn fun t ht => hg t (hsub ht)
+  obtain ⟨C₁, hC₁⟩ := isCompact_Icc.exists_bound_of_continuousOn hfC
+  obtain ⟨C₂, hC₂⟩ := isCompact_Icc.exists_bound_of_continuousOn hgC
+  obtain ⟨K, hK⟩ := (contDiff_vecField p m α d η β σ (n := 1)).contDiffOn
+    (s := Metric.closedBall 0 (max C₁ C₂)) |>.exists_lipschitzOnWith one_ne_zero
+    (convex_closedBall 0 _) (isCompact_closedBall 0 _)
+  have heqOn := ODE_solution_unique_of_mem_Icc
+    (v := fun _ => vecField p m α d η β σ)
+    (s := fun _ => Metric.closedBall 0 (max C₁ C₂))
+    (fun _ _ => hK) (⟨by linarith, by linarith⟩ : t₀ ∈ Set.Ioo (t₀ - ε) (t₀ + ε)) hfC
+    (fun t ht => hf t (hsub (Set.Ioo_subset_Icc_self ht)))
+    (fun t ht => mem_closedBall_zero_iff.mpr
+      ((hC₁ t (Set.Ioo_subset_Icc_self ht)).trans (le_max_left _ _)))
+    hgC
+    (fun t ht => hg t (hsub (Set.Ioo_subset_Icc_self ht)))
+    (fun t ht => mem_closedBall_zero_iff.mpr
+      ((hC₂ t (Set.Ioo_subset_Icc_self ht)).trans (le_max_right _ _)))
+    heq
+  exact heqOn ⟨by linarith [neg_abs_le (tstar - t₀)], by linarith [le_abs_self (tstar - t₀)]⟩
 
 /-- **Local well-posedness of the discretized `p`-adic coral-calcification model.**
 For prime `p`, `α > 0`, positive `d`, `η`, `σ` and `β < 0`, the matrix `L ^ α` of

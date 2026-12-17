@@ -48,6 +48,14 @@ open Domains.Biology.Ecology.MultichannelGameDistribution
 open Domains.Biology.Ecology.MultichannelPartnerStrategies
 open Finset
 
+/-- For real `b, d` with `0 < b` and `0 < d < b`, the balanced value `1 - d / b` satisfies
+`b * (1 - (1 - d / b)) = d` and lies strictly between `0` and `1`. -/
+private lemma balanced_value {b d : ℝ} (hb : 0 < b) (hd : 0 < d) (hdb : d < b) :
+    b * (1 - (1 - d / b)) = d ∧ 0 < 1 - d / b ∧ 1 - d / b < 1 := by
+  refine ⟨by field_simp [hb.ne']; ring, ?_, ?_⟩
+  · linarith [(div_lt_one hb).2 hdb]
+  · linarith [div_pos hd hb]
+
 /-- **A linked partner forgiving one game after defections in two.** In `m ≥ 2` donation games
 with `0 < c k < b k`, some linked reactive strategy `p` is a partner for every first move and,
 after some profile `a` in which the co-player defected in two distinct games `i` and `j`,
@@ -101,36 +109,16 @@ public theorem linked_partner_forgiving_after_two_defections (m : ℕ) (hm : 2 �
   have hθb : θ ≤ (b k1 - c k1) / 2 := by
     have := min_le_right (c k0) (b k1 - c k1)
     linarith
-  set y := 1 - (c k0 - θ) / b k0 with hy
-  have hyc : b k0 * (1 - y) = c k0 - θ := by
-    rw [hy]
-    field_simp [(hb k0).ne']
-    ring
-  have hy1 : y < 1 := by
-    have : 0 < (c k0 - θ) / b k0 := div_pos (by linarith) (hb k0)
-    linarith
-  have hy0 : 0 < y := by
-    have : (c k0 - θ) / b k0 < 1 := (div_lt_one (hb k0)).2 (by linarith [hcb k0])
-    linarith
-  have hyf : 1 - c k0 / b k0 < y := by
-    have : (c k0 - θ) / b k0 < c k0 / b k0 :=
-      div_lt_div_of_pos_right (by linarith) (hb k0)
-    linarith
-  set z := 1 - (c k1 + θ) / b k1 with hz
-  have hzc : b k1 * (1 - z) = c k1 + θ := by
-    rw [hz]
-    field_simp [(hb k1).ne']
-    ring
-  have hz1 : z < 1 := by
-    have : 0 < (c k1 + θ) / b k1 := div_pos (by linarith [hc k1]) (hb k1)
-    linarith
-  have hz0 : 0 < z := by
-    have : (c k1 + θ) / b k1 < 1 := (div_lt_one (hb k1)).2 (by linarith [hcb k1, hθb])
-    linarith
-  have hzr : z < 1 - c k1 / b k1 := by
-    have : c k1 / b k1 < (c k1 + θ) / b k1 :=
-      div_lt_div_of_pos_right (by linarith) (hb k1)
-    linarith
+  obtain ⟨hyc, hy0, hy1⟩ :=
+    balanced_value (d := c k0 - θ) (hb k0) (by linarith [hc k0]) (by linarith [hcb k0])
+  obtain ⟨hzc, hz0, hz1⟩ :=
+    balanced_value (d := c k1 + θ) (hb k1) (by linarith [hc k1]) (by linarith [hcb k1])
+  have hyf : 1 - c k0 / b k0 < 1 - (c k0 - θ) / b k0 :=
+    sub_lt_sub_left (div_lt_div_of_pos_right (by linarith) (hb k0)) 1
+  have hzr : 1 - (c k1 + θ) / b k1 < 1 - c k1 / b k1 :=
+    sub_lt_sub_left (div_lt_div_of_pos_right (by linarith) (hb k1)) 1
+  set y := 1 - (c k0 - θ) / b k0
+  set z := 1 - (c k1 + θ) / b k1
   set p : Fin m → (Fin m → Bool) → ℝ := fun k a =>
     if a = allC then 1
     else if k = k0 ∧ a = a₂ then y else if k = k1 ∧ a = a₂ then z else x with hpdef
