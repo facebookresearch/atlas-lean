@@ -101,7 +101,7 @@ theorem isActionDistribution_deviate (hμ : M.IsActionDistribution μ) [IsProbab
   · rw [deviate_of_ne hk]
     exact hμ k
 
-theorem integral_deviate_self [IsFiniteMeasure (μ j)] [IsFiniteMeasure ν] {f : ℝ → ℝ}
+theorem integral_deviate_self {f : ℝ → ℝ}
     (hf : Integrable f (μ j)) (hfν : Integrable f ν) {ε : ℝ} (hε : ε ∈ Icc 0 (M.n j)) :
     ∫ u, f u ∂M.deviate μ j ν ε j = (1 - ε / M.n j) * ∫ u, f u ∂μ j + ε * ∫ u, f u ∂ν := by
   have hn := M.n_pos j
@@ -533,7 +533,8 @@ private theorem hasDerivAt_kappa {ρ : Measure ℝ} [IsFiniteMeasure ρ] (h : ρ
 
 private theorem continuous_kappaDeriv {ρ : Measure ℝ} [IsFiniteMeasure ρ]
     (h : ρ (Icc M.um M.uM)ᶜ = 0) : Continuous (M.kappaDeriv ρ) :=
-  ((continuous_expMoment h 3).comp (by fun_prop)).const_mul _ |>.neg
+  ((continuous_iff_continuousAt.2 fun t =>
+    (hasDerivAt_expMoment h 3 t).continuousAt).comp (by fun_prop)).const_mul _ |>.neg
 
 -- The coefficient change `δκ k = ε⁻¹ (κ_{μ + ε (ν - μ j / n j)} - κ_μ)` along the deviation.
 private noncomputable def kappaDir (μ : Fin 2 → Measure ℝ) (j : Fin 2) (ν : Measure ℝ) (k : Fin 2)

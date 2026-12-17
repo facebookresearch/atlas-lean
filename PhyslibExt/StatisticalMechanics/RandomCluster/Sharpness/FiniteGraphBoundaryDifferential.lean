@@ -119,7 +119,7 @@ set_option linter.unusedFintypeInType false in
 omit [Fintype V] in
 lemma closedProd_reindexedIncident_le_openCross_complement
     {I O : Type*} [Fintype I] [DecidableEq I]
-    [Fintype O] [DecidableEq O]
+    [DecidableEq O]
     (iota : I → O) (endU endV : I → V) (o : V)
     (B : Set V) (hoB : o ∉ B) (omega : ConfigSpace O) :
     FK.closedProd (reindexedOpenIncidentEdges iota endU endV o) omega ≤
@@ -146,7 +146,7 @@ lemma closedProd_reindexedIncident_le_openCross_complement
 set_option linter.unusedFintypeInType false in
 lemma activeBC_reindexed_openCross_one_sub_lower
     {I W : Type*} [Fintype I] [DecidableEq I]
-    [Fintype W] [DecidableEq W]
+    [DecidableEq W]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (C : SimpleGraph V) [DecidableRel C.Adj]
     (J : Sym2 V → Real) (hJ : ∀ e, 0 < J e)

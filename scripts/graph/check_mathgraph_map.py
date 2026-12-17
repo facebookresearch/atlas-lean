@@ -9,7 +9,7 @@ nothing: a check that fails names the problems found and exits 1. These are the 
 scripts/import_mathgraph.py, ran with --check-map. Symbolic links are refused on the files whose content it reads, each
 checked on the path, from the repository root down, before it is opened (see symlink_on).
 
-Run it with a Python that has Autoform installed (see blueprint-pages.yml).
+Run it with a Python that has Autoform installed, as CI's `check the graph` does.
 """
 
 from __future__ import annotations
@@ -22,8 +22,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-
-import jsonschema
 
 if __package__:
     from . import generate_wiki as wiki
@@ -92,17 +90,64 @@ MAP_SCHEMA = {
 }
 
 
-def whole_pattern(validator, pattern: str, instance, schema):
-    """The `pattern` keyword as the check applies it: the whole string must match (re.fullmatch). A JSON Schema
-    validator searches for the pattern (re.search), and `$` also matches before a final line break, so that "foo\\n"
-    would match `^[a-z]+$`."""
-    if validator.is_type(instance, "string") and not re.fullmatch(pattern, instance):
-        yield jsonschema.ValidationError(f"{instance!r} does not match {pattern!r} as a whole string")
+# The JSON types MAP_SCHEMA names, as json.loads gives them.
+SCHEMA_TYPES = {"object": dict, "array": list, "string": str}
+# The keywords MAP_SCHEMA uses, which schema_errors applies; those that only annotate or hold definitions are ignored.
+SCHEMA_KEYWORDS = frozenset({"type", "additionalProperties", "required", "properties", "items", "enum", "pattern",
+                             "maxLength", "maxItems", "const", "$ref", "if", "then"})
+SCHEMA_ANNOTATIONS = frozenset({"$schema", "title", "$defs"})
 
 
-# The validator of MAP_SCHEMA: Draft 2020-12, each `pattern` of the schema, in `if` too, matched against the whole
-# string (see whole_pattern), so that the patterns checked are the schema's own.
-WHOLE_STRING_VALIDATOR = jsonschema.validators.extend(jsonschema.Draft202012Validator, {"pattern": whole_pattern})
+def schema_errors(instance, schema: dict, path: tuple = ()):
+    """What is wrong with *instance* against *schema*, MAP_SCHEMA or a part of it, as Draft 2020-12 says, each as its
+    path in the instance and a message: the keywords MAP_SCHEMA uses (SCHEMA_KEYWORDS, additionalProperties only as
+    false, const and enum only with strings), in the schema's order, as jsonschema 4.26 applies them and with its
+    messages, but for `pattern`, which the whole string must match (re.fullmatch): a JSON Schema validator searches
+    for the pattern (re.search), and `$` also matches before a final line break, so that "foo\\n" would match
+    `^[a-z]+$`. Any other keyword is refused, so that nothing in the schema goes unchecked."""
+    for keyword, value in schema.items():
+        if keyword in SCHEMA_ANNOTATIONS or keyword == "then":  # `then` is applied with `if`
+            continue
+        if keyword not in SCHEMA_KEYWORDS:
+            raise ValueError(f"MAP_SCHEMA uses {keyword!r}, which schema_errors does not apply")
+        if keyword == "$ref":
+            yield from schema_errors(instance, MAP_SCHEMA["$defs"][value.removeprefix("#/$defs/")], path)
+        elif keyword == "type":
+            if not isinstance(instance, SCHEMA_TYPES[value]):
+                yield path, f"{instance!r} is not of type {value!r}"
+        elif keyword == "additionalProperties":
+            extras = sorted(set(instance) - set(schema.get("properties", {})), key=str) \
+                if isinstance(instance, dict) and value is False else []
+            if extras:
+                yield path, (f"Additional properties are not allowed ({', '.join(repr(extra) for extra in extras)} "
+                             f"{'was' if len(extras) == 1 else 'were'} unexpected)")
+        elif keyword == "required":
+            if isinstance(instance, dict):
+                yield from ((path, f"{name!r} is a required property") for name in value if name not in instance)
+        elif keyword == "properties":
+            if isinstance(instance, dict):
+                for name, part in value.items():
+                    if name in instance:
+                        yield from schema_errors(instance[name], part, (*path, name))
+        elif keyword == "items":
+            if isinstance(instance, list):
+                for index, item in enumerate(instance):
+                    yield from schema_errors(item, value, (*path, index))
+        elif keyword == "enum":
+            if instance not in value:
+                yield path, f"{instance!r} is not one of {value!r}"
+        elif keyword == "pattern":
+            if isinstance(instance, str) and not re.fullmatch(value, instance):
+                yield path, f"{instance!r} does not match {value!r} as a whole string"
+        elif keyword in ("maxLength", "maxItems"):
+            if isinstance(instance, str if keyword == "maxLength" else list) and len(instance) > value:
+                yield path, f"{instance!r} {'is expected to be empty' if value == 0 else 'is too long'}"
+        elif keyword == "const":
+            if instance != value:
+                yield path, f"{value!r} was expected"
+        elif keyword == "if":
+            if next(schema_errors(instance, value, path), None) is None and "then" in schema:
+                yield from schema_errors(instance, schema["then"], path)
 
 
 class Refused(Exception):
@@ -245,7 +290,7 @@ def map_line(row: dict) -> str:
 def map_problems(data: bytes, label: str) -> tuple[list[tuple[int, dict]], list[str]]:
     """The rows of a map, from its bytes, each with its line number, and what is wrong with them, each named by *label*
     and its line: every line must be a JSON object that matches MAP_SCHEMA, each pattern a full-string match (see
-    WHOLE_STRING_VALIDATOR), in the form the importer wrote (see map_line), with a key and a page no other line has;
+    schema_errors), in the form the importer wrote (see map_line), with a key and a page no other line has;
     and the map, unless it is empty, ends in a line break. A line is held to the rules of a manifest row that need
     nothing but the line: its node is mathgraph's id of its key, its pending list passes pending_problems, and its page
     map_page_problem. Across lines, it looks strictly backwards: no pending key of a line is an earlier line's key, as
@@ -263,7 +308,6 @@ def map_problems(data: bytes, label: str) -> tuple[list[tuple[int, dict]], list[
         problems.append(f"{label} line {len(lines)}: the map does not end in a line break, as the importer wrote it")
     else:
         lines.pop()
-    validator = WHOLE_STRING_VALIDATOR(MAP_SCHEMA)
     rows: list[tuple[int, dict]] = []
     seen: dict[str, dict[str, int]] = {"key": {}, "page": {}}
     for number, line in enumerate(lines, 1):
@@ -276,10 +320,10 @@ def map_problems(data: bytes, label: str) -> tuple[list[tuple[int, dict]], list[
         if not isinstance(row, dict):
             problems.append(f"{where}: not a JSON object")
             continue
-        errors = sorted(validator.iter_errors(row), key=lambda error: [str(part) for part in error.absolute_path])
-        for error in errors:
-            at = "/".join(str(part) for part in error.absolute_path)
-            problems.append(f"{where}: {at}: {error.message}" if at else f"{where}: {error.message}")
+        errors = sorted(schema_errors(row, MAP_SCHEMA), key=lambda error: [str(part) for part in error[0]])
+        for path, message in errors:
+            at = "/".join(str(part) for part in path)
+            problems.append(f"{where}: {at}: {message}" if at else f"{where}: {message}")
         if errors:
             continue
         if row["node"] != mathgraph_id(row["key"]):
@@ -388,7 +432,7 @@ def base_map(rev: str) -> tuple[bytes, str]:
     relative = MAP.relative_to(wiki.ROOT).as_posix()
     found = git("rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}") if rev and not rev.startswith("-") else None
     if found is None or found.returncode != 0:
-        raise Refused([f"--base {rev!r} names no commit of the repository; fetch it first, as Blueprint Pages does "
+        raise Refused([f"--base {rev!r} names no commit of the repository; fetch it first, as CI's check of the graph does "
                        "(git fetch --no-tags --depth=1 origin <commit>)"])
     commit = found.stdout.decode("ascii").strip()
     listed = git("ls-tree", "-z", commit, "--", relative)

@@ -52,13 +52,7 @@ if $R \le 1$, then $I(t) \to 0$ and $S(t) \to P_\alpha / M(\alpha)$.
 
 For $I_0 = 0$ the solution has $I \equiv 0$, so $I_0 > 0$ is needed in the case $R > 1$: the source's Proposition 1 assumes only "$S_0, I_0 \ge 0$" and states "$I(t) \to E_\alpha(S_0, I_0)$" for $R > 1$ without excluding $I_0 = 0$, and this page adds $I_0 > 0$. For $R \le 1$ the source's Proposition 1 prints "$S(t) \to P_\alpha(S_0, I_0)$"; this page states $P_\alpha/M(\alpha)$ because at $I = 0$ the conservation law reads $M(\alpha)S = P_\alpha$ (the two agree only when $M(\alpha) = 1$).
 
-**Proposition (monotonicity of the total population).** Let $S_0, I_0 > 0$. If $R > 1$ and $0 < I_0 < E_\alpha$, then $N(t)$ increases strictly to $N_\alpha = \frac{\beta}{\beta - \gamma}E_\alpha$. If $R > 1$ and $I_0 > E_\alpha$, or if $R \le 1$, then $N(t)$ decreases strictly to its limit. In particular the long-run total population determines the fractional order: for $M \equiv 1$, $N_0 = S_0 + I_0$ and $N(t) \to N_\infty$ with $R > 1$,
-
-$$
-\alpha = 1 - \frac{(N_\infty - N_0)N_0\beta}{\beta^2 I_0 S_0 - \beta N_0(I_0 + \gamma I_0 - N_\infty) - \gamma N_0 N_\infty},
-$$
-
-obtained by solving $\beta P_\alpha/(\alpha(\beta - \gamma) + \gamma) = N_\infty$ for $\alpha$, and $\alpha = 1$ if and only if $N_\infty = N_0$.
+**Proposition (monotonicity of the total population).** Let $S_0, I_0 > 0$. If $R > 1$ and $0 < I_0 < E_\alpha$, then $N(t)$ increases strictly to $N_\alpha = \frac{\beta}{\beta - \gamma}E_\alpha$. If $R > 1$ and $I_0 > E_\alpha$, or if $R \le 1$, then $N(t)$ decreases strictly to its limit. In particular the long-run total population determines the fractional order, under a nondegeneracy condition: for $M \equiv 1$, $N_0 = S_0 + I_0$ and $N(t) \to N_\infty$ with $R>1$ and $D:=\beta^2I_0S_0-\beta N_0(I_0+\gamma I_0-N_\infty)-\gamma N_0N_\infty\ne0$, $\alpha = 1-(N_\infty-N_0)N_0\beta/D$ (obtained by solving $\beta P_\alpha/(\alpha(\beta-\gamma)+\gamma)=N_\infty$ for $\alpha$), so then $\alpha=1$ iff $N_\infty=N_0$; when $D=0$ (e.g. starting at the endemic equilibrium) $N_\infty$ does not determine $\alpha$.
 
 ## Expansion
 

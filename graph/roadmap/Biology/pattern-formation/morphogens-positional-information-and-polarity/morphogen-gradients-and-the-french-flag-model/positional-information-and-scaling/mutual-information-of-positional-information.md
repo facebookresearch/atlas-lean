@@ -10,7 +10,7 @@ where $\log_2 t$ means $\log_2 |t|$ for $t \ne 0$ and $\log_2 0 = 0$, a quotient
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Dubuis, Tkačik, Wieschaus, Gregor and Bialek, section "Quantifying Information", after Eq. 5: "This average information is called the mutual information between g and x." (italics not reproduced) Tkačik and Gregor, Box 1: "Despite its unusual notation, I(X;Y) is not a function but a single non-negative number, the units of which are ‘bits’ (see Box 4)." (italics not reproduced) After Eqn 1: "Angular brackets indicate an average over all locations x, assuming that cells or nuclei are uniformly distributed over the coordinate x." (italics not reproduced)
+**The source's claims beyond the statement above.** Dubuis, Tkačik, Wieschaus, Gregor and Bialek, section "Quantifying Information", after Eq. 5: this averaged information is the mutual information of g and x. Tkačik and Gregor, Box 1: notation aside, I(X;Y) is no function but one number, which is non-negative and is measured in bits (see Box 4). After Eqn 1: the angular brackets denote averaging over every location x, cells or nuclei being taken to be spread uniformly along the coordinate x.
 
 ## Related topics
 

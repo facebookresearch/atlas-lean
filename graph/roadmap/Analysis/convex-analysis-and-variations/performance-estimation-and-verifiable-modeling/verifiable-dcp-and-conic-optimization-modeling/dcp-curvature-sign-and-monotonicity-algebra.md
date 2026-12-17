@@ -1,6 +1,6 @@
-# Disciplined Convex Programming curvature, sign, and monotonicity lattices
+# Disciplined Convex Programming curvature, sign, and monotonicity attributes
 
-Disciplined Convex Programming (DCP) tracks three finite abstract attributes on every expression—curvature, sign, and coordinatewise monotonicity—arranged as bounded join-semilattices that enable syntactic, decidable convexity verification.
+Disciplined Convex Programming (DCP) tracks three finite abstract attributes on every expression—curvature, sign, and coordinatewise monotonicity—finite attribute sets that enable syntactic, decidable convexity verification; curvature and sign are ordered as below, each with a least and a greatest element and a join of any two values.
 
 Let $\mathcal{K}_{\text{curv}} := \{\mathsf{const}, \mathsf{affine}, \mathsf{convex}, \mathsf{concave}, \mathsf{unknown}\}$ be the **curvature partial order** defined by
 
@@ -26,5 +26,5 @@ Sign propagation governs scalar multiplication ($a \cdot e$ flips $\mathsf{conve
 
 ## Sources
 
-- M. Grant, S. Boyd, and Y. Ye, "Disciplined convex programming," in *Global Optimization: From Theory to Implementation*, Nonconvex Optimization and Its Applications 84:155–210, Springer, 2006, Section 3.1, [doi:10.1007/0-387-30528-9_7](https://doi.org/10.1007/0-387-30528-9_7).
+- M. Grant, S. Boyd, and Y. Ye, "Disciplined convex programming," in *Global Optimization: From Theory to Implementation*, Nonconvex Optimization and Its Applications 84:155–210, Springer, 2006, Sections 6 and 7.2, [doi:10.1007/0-387-30528-9_7](https://doi.org/10.1007/0-387-30528-9_7).
 - M. C. Grant, *Disciplined Convex Programming*, PhD thesis, Stanford University, 2004, Chapter 3, [Stanford PDF](https://web.stanford.edu/~boyd/papers/pdf/mcg_thesis.pdf).

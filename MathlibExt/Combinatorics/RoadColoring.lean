@@ -1857,7 +1857,7 @@ private theorem rc_R'_agree_tree {V : Type*} [Finite V] [DecidableEq V]
       exact Function.iterate_succ_apply' _ _ _
     rw [e1, e2, ih', Function.update_of_ne hne]
 
-private theorem rc_R'_agree_cycle {V : Type*} [Finite V] [DecidableEq V]
+private theorem rc_R'_agree_cycle {V : Type*} [DecidableEq V]
     (R : V → V) (r : V)
     (j : ℕ) (hjm : j < Function.minimalPeriod R r)
     (x p : V) (hxj : R^[j] r = x) :
@@ -2091,7 +2091,7 @@ private theorem rc_R'_to_root {V : Type*} [Finite V] [DecidableEq V]
     rw [hL]
   rw [rc_R'_agree_tree R p L hL x hxper L le_rfl, hrL]
 
-private theorem rc_R'_to_p {V : Type*} [Finite V] [DecidableEq V]
+private theorem rc_R'_to_p {V : Type*} [DecidableEq V]
     (R : V → V) (r : V) (j : ℕ) (hjm : j < Function.minimalPeriod R r)
     (x p : V) (hxj : R^[j] r = x) :
     (Function.update R x p)^[j + 1] r = p := by
@@ -3044,7 +3044,7 @@ private theorem rc_injOn_periodicPts {V : Type*} (f : V → V) :
   rw [← e2, hM, hM2] at e1
   exact e1
 
-private theorem rc_on_cycle_of_hit {V : Type*} [Finite V]
+private theorem rc_on_cycle_of_hit {V : Type*}
     (R : V → V) (r : V) (hrper : r ∈ Function.periodicPts R)
     (m : ℕ) (hm : m = Function.minimalPeriod R r)
     (c : V) (hc : R^[m - 1] r = c)
@@ -3105,7 +3105,7 @@ private theorem rc_B3_Rc {V : Type*} (R : V → V) (r : V)
   rw [hc] at e2
   exact e2.symm
 
-private theorem rc_B3_Psub {V : Type*} [Finite V] [DecidableEq V]
+private theorem rc_B3_Psub {V : Type*} [DecidableEq V]
     (R : V → V) (r : V) (hrper : r ∈ Function.periodicPts R)
     (m : ℕ) (hm : m = Function.minimalPeriod R r)
     (c u : V) (hc : R^[m - 1] r = c)
@@ -3173,7 +3173,7 @@ private theorem rc_B3_cyc_strict {V : Type*} [Finite V] [DecidableEq V]
     have hzz2 : z.val = c := hinjR z.property hcP hzz
     exact hzc hzz2
 
-private theorem rc_B3_reduce {V : Type*} [Finite V] [DecidableEq V]
+private theorem rc_B3_reduce {V : Type*} [DecidableEq V]
     (R : V → V) (r : V) (hrper : r ∈ Function.periodicPts R)
     (m : ℕ) (hm : m = Function.minimalPeriod R r) (hmpos : 0 < m)
     (c u : V) (hc : R^[m - 1] r = c) (hcP : c ∈ Function.periodicPts R)

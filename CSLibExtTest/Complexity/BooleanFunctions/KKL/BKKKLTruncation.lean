@@ -115,7 +115,7 @@ example {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (φ : ConfigSpace (Fin 2) → Bool
   bkt_master_endpoint_zero hp0 hp1 φ
 
 example : ∃ k : ℕ, 0 ≤ (1 : ℝ) ^ ((1 / 2 : ℝ) / (2 - 1 / 2)) - (1 - 1 / 2) ^ k :=
-  bkt_budget_nonneg (by norm_num) (by norm_num) (by simp)
+  bkt_budget_nonneg (by norm_num) (by simp)
 
 /-- `bkt_lowDegreeMasterResidue q` holds vacuously for `q ≤ 1/2`. -/
 lemma bkt_lowDegreeMasterResidue_of_le_half {q : ℝ} (hq : q ≤ 1 / 2) :
