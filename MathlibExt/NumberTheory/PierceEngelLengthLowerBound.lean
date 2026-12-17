@@ -176,6 +176,7 @@ public theorem log2_sub_one_le_maxLength (n : ℕ) (hn : 9 ≤ n) :
     omega
   have hlen : j < length n (n - 1) :=
     lt_of_not_ge fun h => hlive _ h (traj_length_eq_zero n (n - 1))
-  exact (show m ≤ length n (n - 1) by omega).trans (length_le_maxLength (Finset.mem_Icc.mpr ⟨by omega, by omega⟩))
+  exact (show m ≤ length n (n - 1) by omega).trans
+    (Finset.le_sup (Finset.mem_Icc.mpr ⟨by omega, by omega⟩))
 
 end EngelExpansion

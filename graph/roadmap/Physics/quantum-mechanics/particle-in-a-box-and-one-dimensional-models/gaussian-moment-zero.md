@@ -1,3 +1,4 @@
-# The Gaussian integral equals √π
+# Gaussian integral over the real line
 
-Base Gaussian integral `∫_ℝ exp (-x^2) dx = √π`.
+Let $b \in \mathbb{R}$. Then
+$\int_{-\infty}^{\infty} e^{-b x^2}\,dx = \sqrt{\pi / b}$.

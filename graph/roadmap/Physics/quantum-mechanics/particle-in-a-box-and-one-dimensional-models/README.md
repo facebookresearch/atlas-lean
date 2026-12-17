@@ -26,7 +26,7 @@
 - [Oscillator eigen-equation for v = 1](osc-eigen-1.md)
 - [Harmonic-oscillator second excited state](osc-fun2.md)
 - [Oscillator eigen-equation for v = 2](osc-eigen-2.md)
-- [The Gaussian integral equals √π](gaussian-moment-zero.md)
+- [Gaussian integral over the real line](gaussian-moment-zero.md)
 - [Oscillator state 0 is normalized](osc-orthonormality-00.md)
 - [Oscillator states 0 and 1 are orthogonal](osc-orthonormality-01.md)
 - [Oscillator states 1 and 0 are orthogonal](osc-orthonormality-10.md)

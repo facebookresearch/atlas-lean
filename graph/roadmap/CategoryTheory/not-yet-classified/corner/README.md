@@ -81,5 +81,5 @@
 
 ## Reedy Structure
 
-- [Latching Class of retract](latching-class-of-retract.md)
+- [Stability of a retract-closed morphism property under arrow retracts](latching-class-of-retract.md)
 - [Matching Class of retract](matching-class-of-retract.md)

@@ -1,5 +1,4 @@
-# Each Engel length is at most the maximal Engel length
+# Element bound for the supremum of a function over a finite set
 
-Let $n$ and $a$ be natural numbers
-with $1 \le a \le n$. Then the Engel length $L(n, a)$ of $a$ with respect to $n$ is at most the
-maximal Engel length $M(n) = \max_{1 \le b \le n} L(n, b)$.
+Let $\alpha$ be a join-semilattice with bottom element, $\beta$ a type, $s$ a finite subset of
+$\beta$, $f \colon \beta \to \alpha$ a function, and $b \in s$. Then $f(b) \le \sup_{x \in s} f(x)$.

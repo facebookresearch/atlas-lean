@@ -206,19 +206,4 @@ to $n$; for $n = 0$ the maximum is over the empty set and $M(0) = 0$. -/
 noncomputable def maxLength (n : ℕ) : ℕ :=
   (Finset.Icc 1 n).sup (length n)
 
-/-- **Each Engel length is at most the maximal Engel length.** Let $n$ and $a$ be natural numbers
-with $1 \le a \le n$. Then the Engel length $L(n, a)$ of $a$ with respect to $n$ is at most the
-maximal Engel length $M(n) = \max_{1 \le b \le n} L(n, b)$. -/
-theorem length_le_maxLength {n a : ℕ} (ha : a ∈ Finset.Icc 1 n) :
-    length n a ≤ maxLength n :=
-  Finset.le_sup ha
-
-/-- **A uniform bound on Engel lengths bounds the maximal Engel length.** Let $n$ and $B$ be
-natural numbers. If the Engel length $L(n, a)$ of $a$ with respect to $n$ satisfies
-$L(n, a) \le B$ for every $a$ with $1 \le a \le n$, then the maximal Engel length
-$M(n) = \max_{1 \le a \le n} L(n, a)$ (with $M(0) = 0$) satisfies $M(n) \le B$. -/
-theorem maxLength_le_of_forall {n L : ℕ}
-    (h : ∀ a ∈ Finset.Icc 1 n, length n a ≤ L) : maxLength n ≤ L :=
-  Finset.sup_le h
-
 end EngelExpansion

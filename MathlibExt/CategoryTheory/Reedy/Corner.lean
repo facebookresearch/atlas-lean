@@ -1063,14 +1063,6 @@ variable {J : Type uJ} [Category.{vJ} J]
   {D : Type uD} [LinearOrder D] [WellFoundedLT D] (r : ReedyStructure J D)
   {C : Type uC} [Category.{vC} C]
 
-/-- Every original diagram retract retains its actual source latching corner class. -/
-theorem latchingClass_of_retract
-    [∀ j, HasColimitsOfShape (r.Latching j) C] [HasPushouts C]
-    (P : MorphismProperty C) [P.IsStableUnderRetracts]
-    {X Y X' Y' : J ⥤ C} {f : X ⟶ Y} {g : X' ⟶ Y'}
-    (h : RetractArrow f g) (hg : latchingClass r P g) : latchingClass r P f :=
-  MorphismProperty.of_retract h hg
-
 /-- Every original diagram retract retains its actual source matching corner class. -/
 theorem matchingClass_of_retract
     [∀ j, HasLimitsOfShape (r.Matching j) C] [HasPullbacks C]
