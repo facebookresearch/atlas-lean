@@ -562,8 +562,8 @@ $v^* = (b_1a_2 - b_2a_1)/(b_1c_2 - b_2c_1)$. Then:
    $(u, v)$ that is not constant on $[0, L]$.
 
 On an interval the nonzero Neumann eigenvalues $(k\pi/L)^2$, $k \ge 1$, of $-d^2/dx^2$ are all
-simple, so the parity hypothesis of Lou and Ni (the multiplicities of the first $k$ nonzero
-eigenvalues add up to an odd number) says exactly that $k$ is odd.
+simple, so the parity hypothesis of Lou and Ni (not read; unverified), that the multiplicities of
+the first $k$ nonzero eigenvalues add up to an odd number, says exactly that $k$ is odd.
 
 Source: Y. Lou and W.-M. Ni, *Diffusion, self-diffusion and cross-diffusion*, J. Differential
 Equations 131 (1996), 79–131, Theorem 1.2(i) for clause 2 and Theorem 1.3(i), via Theorem 5.9,
@@ -708,8 +708,8 @@ $t \to 0^+$ for every real $R$. Then:
    and every traveling front $U$ of speed $c$ there are real numbers $x_0$ and $K, \omega > 0$
    with $|u(t, x) - U(x - ct - x_0)| \le Ke^{-\omega t}$ for all $t > 0$ and $x \in \mathbb{R}$.
 
-Fife and McLeod take $U(-\infty) = 0$; here the front is reflected to $U(-\infty) = 1$,
-$U(+\infty) = 0$, so the speed changes sign.
+Fife and McLeod (not read; unverified) take $U(-\infty) = 0$; here the front is reflected to
+$U(-\infty) = 1$, $U(+\infty) = 0$, so the speed changes sign.
 
 Source: P. C. Fife and J. B. McLeod, *The approach of solutions of nonlinear diffusion equations
 to travelling front solutions*, Arch. Ration. Mech. Anal. 65 (1977), 335–361, Section 2 for
@@ -741,8 +741,8 @@ statement to prove.**
 
 Let $d \ge 0$ be an integer and let $f : \mathbb{R} \to \mathbb{R}$ be of class $C^1$ with
 $f(0) = f(1) = 0$, $f > 0$ on $(0, 1)$, and $\kappa s^{1 + 2/d} \le f(s)$ for all
-$s \in (0, \delta)$, for some $\kappa, \delta > 0$ (for $d = 0$ the exponent is read as $1$; the
-condition holds in particular when $f'(0) > 0$). Let $c^*$ be the minimal front speed of
+$s \in (0, \delta)$, for some $\kappa, \delta > 0$ (for $d = 0$ the exponent is read as $1$).
+Let $c^*$ be the minimal front speed of
 $\partial_t u = \partial_{xx} u + f(u)$: the infimum of the real numbers $c$ for which there are
 functions $U, U'$ on $\mathbb{R}$ such that $U$ takes values in $[0, 1]$, $U$ has derivative
 $U'$, $U'$ has derivative $-cU' - f(U)$, $U(z) \to 1$ as $z \to -\infty$ and $U(z) \to 0$ as
