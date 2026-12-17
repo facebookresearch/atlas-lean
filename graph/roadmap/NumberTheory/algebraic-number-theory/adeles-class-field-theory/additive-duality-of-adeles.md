@@ -38,13 +38,13 @@ A good expansion also writes out these steps of its own proof:
 - the passage from Lebesgue measure on $K_\infty$ to the self-dual measures, which double Lebesgue measure at each complex place, so that the covolume of $\mathcal{O}_K$ becomes $\lvert d_K \rvert^{1/2}$.
 
 - Define the standard additive character $\psi_v$ of each completion $K_v$: $\psi_v(x)=e^{-2\pi ix}$ on $\mathbb R$; on $\mathbb Q_p$ the character with $\psi_v|_{\mathbb Z_p}=1$ and $\psi_v(1/p^n)=e^{2\pi i/p^n}$ for $n\ge1$; and on a finite extension $F$ of $F_0\in\{\mathbb R,\mathbb Q_p\}$ the composite $\psi_{F_0}\circ\operatorname{Tr}_{F/F_0}$; and the standard character $\psi=\prod_v\psi_v$ of $\mathbb A$ (Poonen, 2025, §4.3, p. 15, and §5.2, p. 26).
-- Prove that an additive character of $\mathbb A$ is the same as a family $(\psi_v)$ of additive characters of the $K_v$ with $\psi_v|_{\mathcal O_v}=1$ for all but finitely many $v$ (stated without proof in Poonen, 2025, §5.2, Proposition 5.1 and its proof, p. 26).
+- Prove that a unitary character of $\mathbb A$ is the same as a family $(\psi_v)$ of unitary characters of the $K_v$ with $\psi_v|_{\mathcal O_v}=1$ for all but finitely many $v$ (stated without proof in Poonen, 2025, §5.2, Proposition 5.1 and its proof, p. 26).
 - Prove that the Fourier transform of $x\mapsto e^{-\pi x^2}$ on $\mathbb R$, with respect to $\psi(x)=e^{-2\pi ix}$ and Lebesgue measure, is the same function (stated without proof in Poonen, 2025, §4.5, sketch of proof of Proposition 4.8, p. 16).
 - Prove that the Fourier transform of $z\mapsto e^{-2\pi z\bar z}$ on $\mathbb C$, with respect to the standard character and twice Lebesgue measure, is the same function (stated without proof in Poonen, 2025, §4.5, sketch of proof of Proposition 4.8, p. 16).
 - Prove that for a nonarchimedean completion $F$ with different $\mathcal D$ over $F_0$ and a Haar measure $dx$, the Fourier transform of $1_{\mathcal O}$ with respect to the standard character is $\operatorname{Vol}(\mathcal O)\,1_{\mathcal D^{-1}}$ (stated without proof in Poonen, 2025, §4.5, sketch of proof of Proposition 4.8, p. 16).
 - Prove that the annihilator $K^\perp$ of $K$ in $\widehat{\mathbb A}\cong\mathbb A$ is discrete and is a $K$-subspace (Poonen, 2025, §5.2, proof of Corollary 5.4, p. 27).
-- Prove that a fundamental domain for $\mathcal O_K$ in $K_\infty$ has volume $\lvert d_K\rvert^{1/2}$ for the product of the self-dual measures (used without proof in Poonen, 2025, §5.3, proof of Proposition 5.5, p. 28).
-- Prove that $\prod_{v\text{ finite}}\mathrm N\mathcal D_v=\lvert d_K\rvert$ (used without proof in Poonen, 2025, §5.3, proof of Proposition 5.5, p. 28).
+- Prove that a fundamental domain for $\mathcal O_K$ in $K_\infty$ has volume $\lvert d_K\rvert^{1/2}$ for the product of the self-dual measures (stated without proof in Poonen, 2025, §5.3, proof of Proposition 5.5, p. 28).
+- Prove that $\prod_{v\text{ finite}}\mathrm N\mathcal D_v=\lvert d_K\rvert$ (stated without proof in Poonen, 2025, §5.3, proof of Proposition 5.5, p. 28).
 
 ## Depends on
 
