@@ -194,28 +194,25 @@ theorem backwardChannelLaw_map_fst (σ2 D : ℝ≥0) (hDσ2 : (D : ℝ) ≤ (σ2
     (backwardChannelLaw σ2 D : Measure (ℝ × ℝ)).map Prod.fst = gaussianReal 0 σ2 := by
   rw [backwardChannelLaw_map_fst', tsub_add_cancel_of_le (by exact_mod_cast hDσ2)]
 
+/-- For nonnegative `σ2` and `D`, the pushforward of the backward channel law under
+`(x, x̂) ↦ x - x̂` is `gaussianReal 0 D`. -/
+private theorem backwardChannelLaw_map_sub (σ2 D : ℝ≥0) :
+    (backwardChannelLaw σ2 D : Measure (ℝ × ℝ)).map (fun z => z.1 - z.2) = gaussianReal 0 D := by
+  rw [backwardChannelLaw_coe, Measure.map_map (by fun_prop) measurable_backwardMap]
+  simpa only [Function.comp_def, add_sub_cancel_left] using prod_map_snd σ2 D
+
 /-- The square-error lower integral of the backward channel is exactly `ofReal D`. -/
 theorem lintegral_sq_error_backwardChannelLaw (σ2 D : ℝ≥0) :
     ∫⁻ z, ENNReal.ofReal ((z.1 - z.2) ^ 2) ∂(backwardChannelLaw σ2 D : Measure (ℝ × ℝ)) =
       ENNReal.ofReal (D : ℝ) := by
-  rw [backwardChannelLaw_coe, lintegral_map measurable_sq_error_ennreal' measurable_backwardMap]
-  simp only [add_sub_cancel_left]
-  have h : (∫⁻ p : ℝ × ℝ, ENNReal.ofReal (p.2 ^ 2)
-      ∂((gaussianReal 0 (σ2 - D)).prod (gaussianReal 0 D))) =
-      ∫⁻ x, ENNReal.ofReal (x ^ 2)
-        ∂(((gaussianReal 0 (σ2 - D)).prod (gaussianReal 0 D)).map Prod.snd) :=
-    (lintegral_map (measurable_id.pow_const 2).ennreal_ofReal measurable_snd).symm
-  rw [h, prod_map_snd, lintegral_sq_gaussianReal]
+  rw [← lintegral_sq_gaussianReal D, ← backwardChannelLaw_map_sub σ2 D,
+    lintegral_map (f := fun x : ℝ => ENNReal.ofReal (x ^ 2)) (by fun_prop) (by fun_prop)]
 
 /-- The expected square error of the backward channel is exactly `D`. -/
 theorem integral_sq_error_backwardChannelLaw (σ2 D : ℝ≥0) :
     ∫ z, (z.1 - z.2) ^ 2 ∂(backwardChannelLaw σ2 D : Measure (ℝ × ℝ)) = (D : ℝ) := by
-  rw [backwardChannelLaw_coe, integral_map measurable_backwardMap.aemeasurable (by fun_prop)]
-  simp only [add_sub_cancel_left]
-  have h : (∫ p : ℝ × ℝ, p.2 ^ 2 ∂((gaussianReal 0 (σ2 - D)).prod (gaussianReal 0 D))) =
-      ∫ x, x ^ 2 ∂(((gaussianReal 0 (σ2 - D)).prod (gaussianReal 0 D)).map Prod.snd) :=
-    (integral_map measurable_snd.aemeasurable (continuous_pow 2).aestronglyMeasurable).symm
-  rw [h, prod_map_snd, integral_sq_gaussianReal]
+  rw [← integral_sq_gaussianReal D, ← backwardChannelLaw_map_sub σ2 D,
+    integral_map (by fun_prop) (continuous_pow 2).aestronglyMeasurable]
 
 /-- For `D ≤ σ2`, the backward channel is distortion feasible at level `D`. -/
 theorem backwardChannelLaw_mem_distortionFeasible (σ2 D : ℝ≥0)

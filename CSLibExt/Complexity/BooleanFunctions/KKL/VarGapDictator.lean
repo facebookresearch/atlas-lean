@@ -93,29 +93,30 @@ theorem vgp_dictator_var {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
     OSSS.var (OSSS.bernoulliWeight p)
         (fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0)
       = p * (1 - p) := by
-  set f := fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0 with hf
-  rw [ptn_var_eq_fourierWeight hp0 hp1 f]
-  have hcoeff : ∀ S : Finset (Fin 1), ptn_coeff p f S
-      = if S = (∅ : Finset (Fin 1)) then p else if S = {0} then ptn_sigma p else 0 := by
-    intro S; rw [hf]; exact vgp_dictator_coeff hp0 hp1 0 S
+  rw [ptn_var_eq_fourierWeight hp0 hp1]
   have herase : (univ.erase (∅ : Finset (Fin 1))) = {({0} : Finset (Fin 1))} := by decide
-  rw [herase, Finset.sum_singleton, hcoeff,
+  rw [herase, Finset.sum_singleton, vgp_dictator_coeff hp0 hp1 0,
       ite_eq_right (Finset.singleton_ne_empty (0 : Fin 1)), ite_eq_left rfl, ptn_sigma_sq hp0 hp1]
+
+/-- For `0 < p < 1` and any weights `g`, the sum over all `S : Finset (Fin 1)` of `g S` times
+the squared Fourier coefficient of the dictator `ω ↦ ω 0` is `g ∅ * p ^ 2 + g {0} * σ_p ^ 2`. -/
+private theorem vgp_sum_mul_dictator_coeff_sq {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+    (g : Finset (Fin 1) → ℝ) :
+    ∑ S : Finset (Fin 1), g S
+        * (ptn_coeff p (fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0) S) ^ 2
+      = g ∅ * p ^ 2 + g {0} * (ptn_sigma p) ^ 2 := by
+  have huniv : (univ : Finset (Finset (Fin 1))) = {(∅ : Finset (Fin 1)), {0}} := by decide
+  rw [huniv, Finset.sum_pair (by decide : (∅ : Finset (Fin 1)) ≠ {0}),
+    vgp_dictator_coeff hp0 hp1 0, vgp_dictator_coeff hp0 hp1 0, ite_eq_left rfl,
+    ite_eq_right (Finset.singleton_ne_empty (0 : Fin 1)), ite_eq_left rfl]
 
 theorem vgp_dictator_totalInfl {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
     totalInfl (OSSS.bernoulliWeight p)
         (fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0)
       = 1 := by
-  set f := fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0 with hf
   have hσ2 : (ptn_sigma p) ^ 2 = p * (1 - p) := ptn_sigma_sq hp0 hp1
   have hσ2pos : 0 < (ptn_sigma p) ^ 2 := by rw [hσ2]; nlinarith
-  rw [ptn_totalInfl_eq_fourierWeight hp0 hp1]
-  have hcoeff : ∀ S : Finset (Fin 1), ptn_coeff p f S
-      = if S = (∅ : Finset (Fin 1)) then p else if S = {0} then ptn_sigma p else 0 := by
-    intro S; rw [hf]; exact vgp_dictator_coeff hp0 hp1 0 S
-  have huniv : (univ : Finset (Finset (Fin 1))) = {(∅ : Finset (Fin 1)), {0}} := by decide
-  rw [huniv, Finset.sum_pair (by decide : (∅ : Finset (Fin 1)) ≠ {0})]
-  rw [hcoeff, hcoeff, ite_eq_left rfl, ite_eq_right (Finset.singleton_ne_empty (0 : Fin 1)), ite_eq_left rfl]
+  rw [ptn_totalInfl_eq_fourierWeight hp0 hp1, vgp_sum_mul_dictator_coeff_sq hp0 hp1]
   simp only [Finset.card_empty, Nat.cast_zero, Finset.card_singleton, Nat.cast_one, zero_mul,
     one_mul, zero_add]
   rw [hσ2, one_div]
@@ -160,22 +161,23 @@ theorem vgp_dictator_level1 {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
         (ptn_coeff p (fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0) S) ^ 2
       = p * (1 - p) := by
   have hfilter : (univ.filter (fun S : Finset (Fin 1) => S.card = 1))
-      = {({0} : Finset (Fin 1))} := by decide
-  rw [hfilter, Finset.sum_singleton, vgp_dictator_coeff hp0 hp1 0,
-      ite_eq_right (Finset.singleton_ne_empty (0 : Fin 1)), ite_eq_left rfl, ptn_sigma_sq hp0 hp1]
+      = univ.erase ∅ := by decide
+  rw [hfilter, ← ptn_var_eq_fourierWeight hp0 hp1]
+  exact vgp_dictator_var hp0 hp1
+
+/-- For `1/2 < q` there is a `p ∈ (1/2, q)` with `p < 1`. -/
+private theorem vgp_exists_mem_Ioo_lt_one {q : ℝ} (hq : 1 / 2 < q) :
+    ∃ p ∈ Set.Ioo (1 / 2 : ℝ) q, p < 1 := by
+  have hqgt : (1 / 2 : ℝ) < min q 1 := lt_min hq (by norm_num)
+  obtain ⟨p, hp_lo, hp_hi⟩ := exists_between hqgt
+  exact ⟨p, ⟨hp_lo, hp_hi.trans_le (min_le_left q 1)⟩, hp_hi.trans_le (min_le_right q 1)⟩
 
 /-- The var-power core fails for every window `q > 1/2`. -/
 theorem vgp_varPowerCore_refutable {q : ℝ} (hq : 1 / 2 < q) :
     ¬ vgc_VarPowerCore q := by
   intro H
-  set p := (1 / 2 + min q 1) / 2 with hpdef
-  have hqgt : (1 / 2 : ℝ) < min q 1 := lt_min hq (by norm_num)
-  have hp_lo : 1 / 2 < p := by rw [hpdef]; linarith [hqgt]
-  have hp_hi : p < min q 1 := by rw [hpdef]; linarith [hqgt]
-  have hp_q : p < q := lt_of_lt_of_le hp_hi (min_le_left _ _)
-  have hp_1 : p < 1 := lt_of_lt_of_le hp_hi (min_le_right _ _)
-  have hp0 : 0 < p := by linarith
-  have hmem : p ∈ Set.Ioo (1 / 2 : ℝ) q := ⟨hp_lo, hp_q⟩
+  obtain ⟨p, hmem, hp_1⟩ := vgp_exists_mem_Ioo_lt_one hq
+  have hp0 : 0 < p := by linarith [hmem.1]
   set φ : ConfigSpace (Fin 1) → Bool := fun ω => ω 0 with hφ
   have hδ1 : maxInfl (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) = 1 :=
     vgp_dictator_maxInfl hp0 hp_1
@@ -195,14 +197,8 @@ theorem vgp_varPowerCore_refutable {q : ℝ} (hq : 1 / 2 < q) :
 theorem vgp_varGapCore_refutable {q : ℝ} (hq : 1 / 2 < q) :
     ¬ bkt2p_VarGapCore q := by
   intro H
-  set p := (1 / 2 + min q 1) / 2 with hpdef
-  have hqgt : (1 / 2 : ℝ) < min q 1 := lt_min hq (by norm_num)
-  have hp_lo : 1 / 2 < p := by rw [hpdef]; linarith [hqgt]
-  have hp_hi : p < min q 1 := by rw [hpdef]; linarith [hqgt]
-  have hp_q : p < q := lt_of_lt_of_le hp_hi (min_le_left _ _)
-  have hp_1 : p < 1 := lt_of_lt_of_le hp_hi (min_le_right _ _)
-  have hp0 : 0 < p := by linarith
-  have hmem : p ∈ Set.Ioo (1 / 2 : ℝ) q := ⟨hp_lo, hp_q⟩
+  obtain ⟨p, hmem, hp_1⟩ := vgp_exists_mem_Ioo_lt_one hq
+  have hp0 : 0 < p := by linarith [hmem.1]
   set φ : ConfigSpace (Fin 1) → Bool := fun ω => ω 0 with hφ
   obtain ⟨u', hu'0, hu'lt, k, hk1, hbound⟩ :=
     @H p hmem hp_1 (Fin 1) _ _ _ φ (1 / 2) (by norm_num) (by norm_num)
@@ -237,20 +233,9 @@ theorem vgp_master_holds_on_dictator {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
           (fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0)) ^ (u / (2 - u))
         * totalInfl (OSSS.bernoulliWeight p)
             (fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0) := by
-  set f := fun ω : ConfigSpace (Fin 1) => if (fun ω => ω 0) ω then (1 : ℝ) else 0 with hf
-  have hcoeff : ∀ S : Finset (Fin 1), ptn_coeff p f S
-      = if S = (∅ : Finset (Fin 1)) then p else if S = {0} then ptn_sigma p else 0 := by
-    intro S; rw [hf]; exact vgp_dictator_coeff hp0 hp1 0 S
-  have huniv : (univ : Finset (Finset (Fin 1))) = {(∅ : Finset (Fin 1)), {0}} := by decide
-  have hLHS : (∑ S : Finset (Fin 1), 4 * (S.card : ℝ) * (1 - u) ^ (S.card - 1)
-      * (ptn_coeff p f S) ^ 2) = 4 * (ptn_sigma p) ^ 2 := by
-    rw [huniv, Finset.sum_pair (by decide : (∅ : Finset (Fin 1)) ≠ {0})]
-    rw [hcoeff, hcoeff, ite_eq_left rfl, ite_eq_right (Finset.singleton_ne_empty (0 : Fin 1)), ite_eq_left rfl]
-    simp only [Finset.card_empty, Nat.cast_zero, Finset.card_singleton, Nat.cast_one, mul_zero,
-      zero_mul, zero_add]
-    ring
-  rw [hLHS, vgp_dictator_maxInfl hp0 hp1, Real.one_rpow, vgp_dictator_totalInfl hp0 hp1, mul_one,
-      ptn_sigma_sq hp0 hp1]
+  rw [vgp_sum_mul_dictator_coeff_sq hp0 hp1, vgp_dictator_maxInfl hp0 hp1, Real.one_rpow,
+      vgp_dictator_totalInfl hp0 hp1, mul_one, ptn_sigma_sq hp0 hp1]
+  norm_num
   nlinarith [sq_nonneg (1 - 2 * p)]
 
 theorem vgp_rhoOptimise_of_openResidue {q : ℝ} (H : frh_openResidue q) :

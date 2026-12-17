@@ -41,33 +41,29 @@ private noncomputable def scaleFun (M c x : ℚ) : ℚ :=
 private noncomputable def scaleInvFun (M c x : ℚ) : ℚ :=
   if x ≤ M then x else M + (x - M) / c
 
+/-- `scaleInvFun M c` is `scaleFun M c⁻¹`. -/
+private theorem scaleInvFun_eq (M c : ℚ) : scaleInvFun M c = scaleFun M c⁻¹ := by
+  funext x
+  simp [scaleInvFun, scaleFun, div_eq_mul_inv]
+
+/-- For `0 < c`, `scaleFun M c⁻¹` undoes `scaleFun M c`. -/
+private theorem scaleFun_inv_scaleFun (M c : ℚ) (hc : 0 < c) (x : ℚ) :
+    scaleFun M c⁻¹ (scaleFun M c x) = x := by
+  by_cases h : x ≤ M
+  · simp [scaleFun, h]
+  · have hpos : 0 < (x - M) * c := mul_pos (by linarith) hc
+    have hle : ¬ (M + (x - M) * c ≤ M) := by linarith
+    simp [scaleFun, h, hle, mul_inv_cancel_right₀ hc.ne']
+
 private theorem scale_left_inv (M c : ℚ) (hc : 0 < c) (x : ℚ) :
     scaleInvFun M c (scaleFun M c x) = x := by
-  by_cases h : x ≤ M
-  · simp [scaleFun, scaleInvFun, h]
-  · have hne : c ≠ 0 := ne_of_gt hc
-    have hxM : M < x := lt_of_not_ge h
-    have hMlt : M < M + (x - M) * c := by
-      have hpos : 0 < (x - M) * c := mul_pos (by linarith) hc
-      linarith
-    have hle : ¬ (M + (x - M) * c ≤ M) := by linarith
-    simp [scaleFun, scaleInvFun, h, hle]
-    field_simp
-    ring
+  rw [scaleInvFun_eq]
+  exact scaleFun_inv_scaleFun M c hc x
 
 private theorem scale_right_inv (M c : ℚ) (hc : 0 < c) (x : ℚ) :
     scaleFun M c (scaleInvFun M c x) = x := by
-  by_cases h : x ≤ M
-  · simp [scaleFun, scaleInvFun, h]
-  · have hne : c ≠ 0 := ne_of_gt hc
-    have hxM : M < x := lt_of_not_ge h
-    have hMlt : M < M + (x - M) / c := by
-      have hpos : 0 < (x - M) / c := by positivity
-      linarith
-    have hle : ¬ (M + (x - M) / c ≤ M) := by linarith
-    simp [scaleFun, scaleInvFun, h, hle]
-    field_simp
-    ring
+  have h := scaleFun_inv_scaleFun M c⁻¹ (inv_pos.mpr hc) x
+  rwa [inv_inv, ← scaleInvFun_eq] at h
 
 private theorem scale_strictMono (M c : ℚ) (hc : 0 < c) : StrictMono (scaleFun M c) := by
   intro a b hab
@@ -159,31 +155,12 @@ private theorem exists_perm_image_eq : ∀ (n : ℕ) (sx sy : Finset ℚ),
       rw [← hτmap] at hmem
       rw [Finset.mem_image] at hmem
       obtain ⟨s, hs_mem, hs_eq⟩ := hmem
-      have hs_in_sx : s ∈ sx := by
-        have h : s ∈ sx' := hs_mem
-        simp only [hsx'_def, Finset.mem_erase, ne_eq] at h
-        exact h.2
-      have hle : s ≤ smax := Finset.le_max' sx s hs_in_sx
-      have hne : s ≠ smax := by
-        intro hcon
-        have h : s ∈ sx' := hs_mem
-        simp [hsx'_def, Finset.mem_erase, hcon] at h
-      have hs_lt : s < smax := lt_of_le_of_ne hle hne
+      have hs_lt : s < smax := Finset.lt_max'_of_mem_erase_max' sx hsx_ne hs_mem
       have hlt : τ s < τ smax := (hτmono s smax).mp hs_lt
       rw [← hs_eq]
       exact hlt
-    have hsy'_lt_tmax : ∀ y ∈ sy', y < tmax := by
-      intro y hy
-      have hy_in_sy : y ∈ sy := by
-        have h : y ∈ sy' := hy
-        simp only [hsy'_def, Finset.mem_erase, ne_eq] at h
-        exact h.2
-      have hle : y ≤ tmax := Finset.le_max' sy y hy_in_sy
-      have hne : y ≠ tmax := by
-        intro hcon
-        have h : y ∈ sy' := hy
-        simp [hsy'_def, Finset.mem_erase, hcon] at h
-      exact lt_of_le_of_ne hle hne
+    have hsy'_lt_tmax : ∀ y ∈ sy', y < tmax := fun y hy =>
+      Finset.lt_max'_of_mem_erase_max' sy hsy_ne hy
     by_cases hn : n = 0
     · subst hn
       have hsx'_empty : sx' = ∅ := Finset.card_eq_zero.mp hsx'_card

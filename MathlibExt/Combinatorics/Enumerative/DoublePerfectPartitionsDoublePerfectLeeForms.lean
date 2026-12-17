@@ -67,6 +67,21 @@ private theorem count_one_eq_zero_of_sum (s : Multiset ℕ) (q c : ℕ) (hc : c 
   have hle' := Nat.le_of_dvd hpos hq
   omega
 
+/-- If `u ≤ β`, every part of `u` other than `1` is divisible by `β.count 1 + 1`, and
+`β.count 1 + 1` divides `u.sum`, then `1` does not occur in `u`. -/
+private theorem count_one_eq_zero_of_le {u β : Multiset ℕ} (huβ : u ≤ β)
+    (h : ∀ y ∈ u, y ≠ 1 → β.count 1 + 1 ∣ y) (hdvd : β.count 1 + 1 ∣ u.sum) :
+    u.count 1 = 0 :=
+  count_one_eq_zero_of_sum u (β.count 1 + 1) (β.count 1) (Nat.lt_succ_self _)
+    (Multiset.le_iff_count.mp huβ 1) (fun y hy => (eq_or_ne y 1).imp_right (h y hy)) hdvd
+
+/-- In a perfect partition `β` of `n`, the only sub-multiset of `β` whose sum is a part `x ∈ β`
+is `{x}`. -/
+private theorem eq_singleton_of_perfect {n : ℕ} {β : Multiset ℕ} (hβ : IsPerfectPartition n β)
+    {x : ℕ} (hx : x ∈ β) {s : Multiset ℕ} (hs : s ≤ β) (hsum : s.sum = x) : s = {x} :=
+  ((isPerfectPartition_iff_existsUnique.mp hβ).2 x (hβ.2.1 ▸ Multiset.le_sum_of_mem hx)).unique
+    ⟨hs, hsum⟩ ⟨Multiset.singleton_le.mpr hx, Multiset.sum_singleton x⟩
+
 -- Every perfect partition of `n` is MacMahon's partition of an ordered factorization of `n + 1`
 -- into factors at least `2` (the surjectivity of MacMahon's bijection, display (1) of Munagi's
 -- paper).
@@ -105,18 +120,12 @@ theorem exists_factorization_of_perfect : ∀ (n : ℕ) (β : Multiset ℕ),
       have hge : ∀ x ∈ β, x ≠ 1 → q ≤ x := by
         intro x hxβ hx1
         by_contra hlt
-        have hxn : x ≤ n := (hβ.2.1 ▸ Multiset.le_sum_of_mem hxβ)
         have hle_rep : Multiset.replicate x 1 ≤ β :=
           Multiset.le_count_iff_replicate_le.mp (by omega)
-        have hne : ({x} : Multiset ℕ) ≠ Multiset.replicate x 1 := by
-          intro hcon
-          have hmem : x ∈ Multiset.replicate x 1 := by
-            rw [← hcon]
-            exact Multiset.mem_singleton_self x
-          rw [Multiset.mem_replicate] at hmem
-          exact hx1 hmem.2
-        exact hne ((huniq x hxn).unique ⟨Multiset.singleton_le.mpr hxβ,
-          Multiset.sum_singleton x⟩ ⟨hle_rep, by simp⟩)
+        have hmem : x ∈ Multiset.replicate x 1 := by
+          rw [eq_singleton_of_perfect hβ hxβ hle_rep (by simp)]
+          exact Multiset.mem_singleton_self x
+        exact hx1 (Multiset.mem_replicate.mp hmem).2
       have hdiv : ∀ x ∈ β, x ≠ 1 → q ∣ x := by
         intro x
         induction x using Nat.strong_induction_on with
@@ -138,18 +147,13 @@ theorem exists_factorization_of_perfect : ∀ (n : ℕ) (β : Multiset ℕ),
             have hxle : x ≤ n := (hβ.2.1 ▸ Multiset.le_sum_of_mem hxβ)
             omega
           obtain ⟨w, ⟨hwβ, hwsum⟩, -⟩ := huniq (q * (x / q)) hqt_mem
-          have hparts : ∀ y ∈ w, y = 1 ∨ q ∣ y := by
-            intro y hy
-            have hyβ := Multiset.mem_of_le hwβ hy
+          have hparts : ∀ y ∈ w, y ≠ 1 → q ∣ y := by
+            intro y hy hy1
             have hylt : y < x := by
               have h1 := Multiset.le_sum_of_mem hy
               omega
-            rcases eq_or_ne y 1 with rfl | hy1
-            · exact Or.inl rfl
-            · exact Or.inr (ihx y hylt hyβ hy1)
-          have hwle : w.count 1 ≤ β.count 1 := Multiset.le_iff_count.mp hwβ 1
-          have hwcount : w.count 1 = 0 :=
-            count_one_eq_zero_of_sum w q (β.count 1) (by omega) hwle hparts ⟨x / q, hwsum⟩
+            exact ihx y hylt (Multiset.mem_of_le hwβ hy) hy1
+          have hwcount : w.count 1 = 0 := count_one_eq_zero_of_le hwβ hparts ⟨x / q, hwsum⟩
           have hsle : x % q ≤ β.count 1 := by omega
           have hsub : w + Multiset.replicate (x % q) 1 ≤ β := by
             rw [Multiset.le_iff_count]
@@ -164,18 +168,13 @@ theorem exists_factorization_of_perfect : ∀ (n : ℕ) (β : Multiset ℕ),
           have hsum2 : (w + Multiset.replicate (x % q) 1).sum = x := by
             rw [Multiset.sum_add, hwsum, Multiset.sum_replicate, Nat.nsmul_eq_mul, mul_one]
             exact hdiv_add
-          have hne2 : ({x} : Multiset ℕ) ≠ w + Multiset.replicate (x % q) 1 := by
-            intro hcon
-            have hcard := congrArg Multiset.card hcon
-            rw [Multiset.card_singleton, Multiset.card_add, Multiset.card_replicate] at hcard
-            have hwcard : w.card = 0 := by omega
-            have hw0 : w = 0 := Multiset.card_eq_zero.mp hwcard
-            rw [hw0, Multiset.sum_zero] at hwsum
-            have hdisj := Nat.mul_eq_zero.mp hwsum.symm
-            omega
-          have hxle : x ≤ n := (hβ.2.1 ▸ Multiset.le_sum_of_mem hxβ)
-          exact hne2 ((huniq x hxle).unique
-            ⟨Multiset.singleton_le.mpr hxβ, Multiset.sum_singleton x⟩ ⟨hsub, hsum2⟩)
+          have hcard := congrArg Multiset.card (eq_singleton_of_perfect hβ hxβ hsub hsum2)
+          rw [Multiset.card_singleton, Multiset.card_add, Multiset.card_replicate] at hcard
+          have hwcard : w.card = 0 := by omega
+          have hw0 : w = 0 := Multiset.card_eq_zero.mp hwcard
+          rw [hw0, Multiset.sum_zero] at hwsum
+          have hdisj := Nat.mul_eq_zero.mp hwsum.symm
+          omega
       have hβdecomp : β = Multiset.replicate (β.count 1) 1 + β.filter (· ≠ 1) := by
         have h := Multiset.filter_add_not (· = 1) β
         rw [Multiset.filter_eq'] at h
@@ -207,24 +206,13 @@ theorem exists_factorization_of_perfect : ∀ (n : ℕ) (β : Multiset ℕ),
           have h1 : q * k ≤ q * (Multiset.map (· / q) γ).sum := Nat.mul_le_mul_left _ hk
           omega
         obtain ⟨u, ⟨huβ, huqk⟩, huuniq⟩ := huniq (q * k) hqk
-        have hu_parts : ∀ y ∈ u, y = 1 ∨ q ∣ y := by
-          intro y hy
-          have hyβ := Multiset.mem_of_le huβ hy
-          rcases eq_or_ne y 1 with rfl | hy1
-          · exact Or.inl rfl
-          · exact Or.inr (hdiv y hyβ hy1)
-        have hu_count : u.count 1 = 0 :=
-          count_one_eq_zero_of_sum u q (β.count 1) (by omega)
-            (Multiset.le_iff_count.mp huβ 1) hu_parts ⟨k, huqk⟩
-        have hu_notmem : 1 ∉ u := by
-          intro hmem
-          have hpos := Multiset.count_pos.mpr hmem
-          omega
+        have hu_count : u.count 1 = 0 := count_one_eq_zero_of_le huβ
+          (fun y hy hy1 => hdiv y (Multiset.mem_of_le huβ hy) hy1) ⟨k, huqk⟩
         have hu_div : ∀ y ∈ u, q ∣ y := by
           intro y hy
-          rcases hu_parts y hy with rfl | hd
-          · exact absurd hy hu_notmem
-          · exact hd
+          refine hdiv y (Multiset.mem_of_le huβ hy) ?_
+          rintro rfl
+          exact Multiset.count_ne_zero.mpr hy hu_count
         have huγ : u ≤ γ := by
           rw [Multiset.le_iff_count]
           intro a

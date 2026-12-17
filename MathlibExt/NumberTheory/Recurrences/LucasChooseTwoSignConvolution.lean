@@ -14,7 +14,7 @@ public import MathlibExt.NumberTheory.LucasSequence
 import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Data.Nat.Periodic
 import Mathlib.Tactic.IntervalCases
-import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
+import MathlibExt.NumberTheory.Recurrences.LucasAlternatingSquaredBinomialSum
 
 /-!
 # Lucas binomial sums with signs from triangular numbers
@@ -34,15 +34,13 @@ change after two indices give a factor of $-4$ every four rows.
 * Vladimir V. Kruchinin and Maria Y. Perminova, *Identities and Hadamard Product of the Generalized
   Fibonacci, Lucas, Catalan, and Harmonic Numbers*, Journal of Integer Sequences 28 (2025),
   Article 25.8.8, 1–17, Proposition 1 (Lucas addition).
-* The reflection step is analogous to that in `lucasU_lucasV_sum_choose_sq_alternating` in
-  `MathlibExt.NumberTheory.Recurrences.LucasAlternatingSquaredBinomialSum`; the addition formula
-  `two_mul_lucasU_add` comes from `MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition`.
+* The reflection and addition steps are `sum_mul_lucasU_mul_lucasV_of_symm` in
+  `MathlibExt.NumberTheory.Recurrences.LucasAlternatingSquaredBinomialSum`.
 -/
 
 namespace MetaMathlibExt
 
 open Finset
-open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted (two_mul_lucasU_add)
 
 private def chooseTwoSign (k : ℕ) : ℤ := (-1) ^ k.choose 2
 
@@ -115,32 +113,24 @@ public theorem lucasU_lucasV_sum_choose_sign_choose_two (p : ℤ) (n : ℕ) :
   let L := ∑ k ∈ range (m + 1), a k * lucasU P k * lucasV P (m - k)
   let R := ∑ k ∈ range (m + 1), a k * lucasV P k * lucasU P (m - k)
   let rhs := (-1 : ℤ) ^ n * 2 ^ (2 * n + 1) * lucasU P m
-  have hreflect : R = L := by
-    dsimp only [R, L]
+  have ha : ∀ k ≤ m, a (m - k) = a k := fun k hkm => by
+    dsimp only [a]
+    rw [Nat.choose_symm hkm, chooseTwoSign_reflect hkm]
+  -- The weights are symmetric, so the convolution in the order `U_{m-k} V_k` is `(∑ a_k) U_m`.
+  have hconv : ∑ k ∈ range (m + 1), a k * lucasU P (m - k) * lucasV P k = rhs := by
+    rw [sum_mul_lucasU_mul_lucasV_of_symm P m a ha]
+    change signedChooseSum (4 * n + 1) 0 * lucasU P m = rhs
+    rw [signedChooseSum_four_mul_add_one]
+  have hL : L = rhs := by
+    rw [← hconv]
+    dsimp only [L]
     rw [← sum_range_reflect]
     refine sum_congr rfl fun k hk => ?_
     have hkm := mem_range_succ_iff.mp hk
-    have ha : a (m - k) = a k := by
-      dsimp only [a]
-      rw [Nat.choose_symm hkm, chooseTwoSign_reflect hkm]
-    rw [Nat.add_sub_cancel, Nat.sub_sub_self hkm, ha]
-    ac_rfl
-  have hdouble : L + R = 2 * rhs := by
-    calc
-      _ = ∑ k ∈ range (m + 1), a k * (lucasU P k * lucasV P (m - k) +
-          lucasV P k * lucasU P (m - k)) := by
-        simp only [L, R, mul_add, ← mul_assoc, sum_add_distrib]
-      _ = ∑ k ∈ range (m + 1), a k * (2 * lucasU P m) := by
-        refine sum_congr rfl fun k hk => ?_
-        rw [← two_mul_lucasU_add, Nat.add_sub_of_le (mem_range_succ_iff.mp hk)]
-      _ = _ := by
-        rw [← sum_mul]
-        change signedChooseSum (4 * n + 1) 0 * (2 * lucasU P m) = 2 * rhs
-        rw [signedChooseSum_four_mul_add_one]
-        dsimp only [rhs]
-        ring
-  rw [hreflect] at hdouble
-  have hL : L = rhs := by omega
-  exact ⟨hL, hreflect.trans hL⟩
+    rw [Nat.add_sub_cancel, Nat.sub_sub_self hkm, ha k hkm]
+  have hR : R = rhs := by
+    rw [← hconv]
+    exact sum_congr rfl fun k _ => mul_right_comm (a k) (lucasV P k) (lucasU P (m - k))
+  exact ⟨hL, hR⟩
 
 end MetaMathlibExt

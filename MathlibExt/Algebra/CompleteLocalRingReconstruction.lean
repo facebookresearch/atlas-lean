@@ -398,7 +398,7 @@ private theorem comp_red [IsDomain R] {a b : R} (e : EncodingRing a ≃+* Encodi
 private def redPerm [IsDomain R] {a b : R} (e : EncodingRing a ≃+* EncodingRing b) : R ≃+* R :=
   RingEquiv.ofRingHom _ _ (comp_red e) (comp_red e.symm)
 
-private theorem axis_products [IsDomain R] {a : R} (i : Fin 4)
+private theorem axis_products {a : R} (i : Fin 4)
     (z : EncodingRing a) (hz : z.fst = 0) :
     ∃ t : EncodingRing a, axis a i * z = t * axis a i ^ 2 := by
   obtain ⟨v, w, h⟩ : ∃ v w, z = nilElem a v w := ⟨z.snd.1, z.snd.2, Unitization.ext hz rfl⟩

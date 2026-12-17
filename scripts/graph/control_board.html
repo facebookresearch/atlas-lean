@@ -137,7 +137,7 @@ const FLAGS = {
   "changes-requested": ["changes requested at the head", row => row.$.requesters.length > 0],
   "failed-check": ["a failed required check", row => row.$.failed.length > 0],
   "conflict": ["a conflict", row => row.conflict === true],
-  "guard-missing": ["no guard result at the head", row => row.$.missing.length > 0],
+  "guard-missing": ["a required check with no result at the head", row => row.$.missing.length > 0],
   "pending": ["checks running", row => row.checks_pending === true],
   "merge-task": ["merge tasks", row => row.$.areas.length > 0],
 };
@@ -599,8 +599,8 @@ function merge() {
         h("span", {class: "chip"}, `${login} `, opens(n, {login, role: "approved", stage: "ready-to-merge"}))), "")),
     prTable(ready, "ready"),
     h("h2", {}, "Needs a maintainer"),
-    h("p", {class: "note"}, "Held, or approved with no guard result at the head that passed, was skipped or is "
-      + "still running: a maintainer starts or approves its run."),
+    h("p", {class: "note"}, "Held, or approved with a required check that has no result at the head that passed, was "
+      + "skipped or is still running: a maintainer starts or approves its run."),
     prTable(ofStage("needs-maintainer"), "maintainer"));
 }
 
@@ -678,7 +678,8 @@ function prRow(row) {
   const verdict = review ? (review.at === row.head ? String(review.verdict || "").replace("_", " ")
     : review.verdict ? `${String(review.verdict).replace("_", " ")} at an older head` : "no verdict yet") : "";
   const checks = [...$.failed.map(name => chip(name, "bad", "failed at the head")),
-  ...$.missing.map(name => chip(`no ${name} result`, "warn")), row.checks_pending === true ? chip("running") : ""];
+  ...$.missing.map(name => chip(`no ${name} result`, "warn")),
+  row.checks_pending !== true ? "" : row.checks_missing === null ? chip("checks unknown", "warn") : chip("running")];
   const flags = [row.conflict === true ? chip("conflict", "bad") : "",
     row.draft === true ? chip(row.lapsed === true ? "lapsed draft" : "draft") : "",
     row.takeover === true ? chip("can be taken over", "warn") : "",

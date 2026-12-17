@@ -285,6 +285,20 @@ private theorem hasDerivAt_betaRatio {θ : ℝ} (hθ : θ ∈ betaDomain) :
   unfold betaDerivNum
   ring
 
+/-- `betaDerivNum` is continuous on all of `ℝ`, since it is differentiable everywhere. -/
+private theorem continuous_betaDerivNum : Continuous betaDerivNum :=
+  continuous_iff_continuousAt.2 fun t => (hasDerivAt_betaDerivNum t).continuousAt
+
+/-- `betaDerivNum` is strictly increasing on `[0, π / 2]`: its derivative
+`(2π - 3t) cos t` is positive on `(0, π / 2)`. -/
+private theorem strictMonoOn_betaDerivNum : StrictMonoOn betaDerivNum (Set.Icc 0 (π / 2)) := by
+  refine strictMonoOn_of_deriv_pos (convex_Icc 0 (π / 2)) continuous_betaDerivNum.continuousOn ?_
+  intro t ht
+  rw [interior_Icc] at ht
+  rw [(hasDerivAt_betaDerivNum t).deriv]
+  exact mul_pos (by linarith [pi_pos, ht.2])
+    (cos_pos_of_mem_Ioo ⟨by linarith [pi_pos, ht.1], ht.2⟩)
+
 private theorem exists_beta_minimizer :
     ∃ θstar : ℝ, θstar ∈ Set.Ioo 0 (π / 2) ∧ betaDerivNum θstar = 0 ∧
       (∀ θ ∈ betaDomain, betaRatio θstar ≤ betaRatio θ) ∧
@@ -292,14 +306,6 @@ private theorem exists_beta_minimizer :
   have hpi := pi_pos
   have hα_lo := pi_div_two_lt_arccos_neg_third
   have hα_hi := arccos_neg_third_lt_two_pi_div_three
-  have hmono : StrictMonoOn betaDerivNum (Set.Icc 0 (π / 2)) := by
-    refine strictMonoOn_of_deriv_pos (convex_Icc 0 (π / 2)) ?_ ?_
-    · exact (continuous_iff_continuousAt.2 fun t =>
-        (hasDerivAt_betaDerivNum t).continuousAt).continuousOn
-    · intro t ht
-      rw [interior_Icc] at ht
-      rw [(hasDerivAt_betaDerivNum t).deriv]
-      exact mul_pos (by linarith [ht.2]) (cos_pos_of_mem_Ioo ⟨by linarith [ht.1], ht.2⟩)
   have h0 : betaDerivNum 0 < 0 := by
     unfold betaDerivNum
     rw [sin_zero, cos_zero]
@@ -308,10 +314,8 @@ private theorem exists_beta_minimizer :
     unfold betaDerivNum
     rw [sin_pi_div_two, cos_pi_div_two]
     linarith [pi_gt_three]
-  have hcont : ContinuousOn betaDerivNum (Set.Icc 0 (π / 2)) :=
-    (continuous_iff_continuousAt.2 fun t =>
-      (hasDerivAt_betaDerivNum t).continuousAt).continuousOn
-  obtain ⟨θstar, hθ_mem, hθ_zero⟩ := intermediate_value_Icc (by linarith) hcont ⟨h0.le, hhalf.le⟩
+  obtain ⟨θstar, hθ_mem, hθ_zero⟩ :=
+    intermediate_value_Icc (by linarith) continuous_betaDerivNum.continuousOn ⟨h0.le, hhalf.le⟩
   have hθ_pos : 0 < θstar := lt_of_le_of_ne hθ_mem.1 fun h => by
     rw [← h] at hθ_zero
     linarith
@@ -321,8 +325,7 @@ private theorem exists_beta_minimizer :
   have hanti_right : AntitoneOn betaDerivNum (Set.Icc (π / 2) (arccos (-(1 / 3 : ℝ)))) := by
     refine antitoneOn_of_hasDerivWithinAt_nonpos (f' := fun t => (2 * π - 3 * t) * cos t)
       (convex_Icc _ _) ?_ ?_ ?_
-    · exact (continuous_iff_continuousAt.2 fun t =>
-        (hasDerivAt_betaDerivNum t).continuousAt).continuousOn
+    · exact continuous_betaDerivNum.continuousOn
     · intro t _
       exact (hasDerivAt_betaDerivNum t).hasDerivWithinAt
     · intro t ht
@@ -352,7 +355,7 @@ private theorem exists_beta_minimizer :
       rw [interior_Icc] at ht
       have hle : betaDerivNum t ≤ 0 := by
         rw [← hθ_zero]
-        exact (hmono ⟨ht.1.le, ht.2.le.trans hθ_mem.2⟩ hθ_mem ht.2).le
+        exact (strictMonoOn_betaDerivNum ⟨ht.1.le, ht.2.le.trans hθ_mem.2⟩ hθ_mem ht.2).le
       exact div_nonpos_of_nonpos_of_nonneg
         (mul_nonpos_of_nonneg_of_nonpos (by positivity) hle) (sq_nonneg _)
   have hright_mono : MonotoneOn betaRatio (Set.Ico θstar (arccos (-(1 / 3 : ℝ)))) := by
@@ -368,7 +371,7 @@ private theorem exists_beta_minimizer :
       have hge : 0 ≤ betaDerivNum t := by
         rcases le_or_gt t (π / 2) with hle | hgt
         · rw [← hθ_zero]
-          exact (hmono hθ_mem ⟨hθ_mem.1.trans ht.1.le, hle⟩ ht.1).le
+          exact (strictMonoOn_betaDerivNum hθ_mem ⟨hθ_mem.1.trans ht.1.le, hle⟩ ht.1).le
         · exact hα_pos.le.trans (hanti_right ⟨hgt.le, ht.2.le⟩ ⟨hα_lo.le, le_rfl⟩ ht.2.le)
       exact div_nonneg (mul_nonneg (by positivity) hge) (sq_nonneg _)
   refine ⟨θstar, ⟨hθ_pos, hθ_lt⟩, hθ_zero, ?_, ?_⟩
@@ -428,19 +431,12 @@ theorem isLeast_beta_and_lt :
       apply mul_le_mul (by linarith) hslo (by norm_num) (by norm_num [hx₀_def]; linarith)
     norm_num [hx₀_def] at h1 ⊢
     linarith
-  have hmono : StrictMonoOn betaDerivNum (Set.Icc 0 (π / 2)) := by
-    refine strictMonoOn_of_deriv_pos (convex_Icc 0 (π / 2)) ?_ ?_
-    · exact (continuous_iff_continuousAt.2 fun t =>
-        (hasDerivAt_betaDerivNum t).continuousAt).continuousOn
-    · intro t ht
-      rw [interior_Icc] at ht
-      rw [(hasDerivAt_betaDerivNum t).deriv]
-      exact mul_pos (by linarith [pi_pos, ht.2]) (cos_pos_of_mem_Ioo ⟨by linarith [ht.1], ht.2⟩)
   have hθ_lt_x₀ : θstar < x₀ := by
     by_contra hge
     push Not at hge
     have hle : betaDerivNum x₀ ≤ betaDerivNum θstar :=
-      hmono.monotoneOn ⟨hx₀_nn, hx₀_lt_half.le⟩ ⟨hθ_ioo.1.le, hθ_ioo.2.le⟩ hge
+      strictMonoOn_betaDerivNum.monotoneOn ⟨hx₀_nn, hx₀_lt_half.le⟩
+        ⟨hθ_ioo.1.le, hθ_ioo.2.le⟩ hge
     linarith
   have hsin_pos : 0 < sin θstar := sin_pos_of_pos_of_lt_pi hθ_ioo.1 (by linarith [pi_pos, hθ_ioo.2])
   have hsin_lt : sin θstar < sin x₀ :=
