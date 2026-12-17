@@ -124,7 +124,16 @@ theorem principalPresentation_comp_condition (a b c r s t u : R)
 theorem principalQuotientMap_id (a : R) :
     principalQuotientMap.{uR, v} R a a 1 1 (by simp) = 𝟙 _ := by
   apply (cancel_epi (cokernel.π (leftMultiplication.{uR, v} R a))).1
-  simp only [principalQuotientMap_π, leftMultiplication_one, id_comp, comp_id]
+  calc
+    _ = leftMultiplication.{uR, v} R 1 ≫
+        cokernel.π (leftMultiplication.{uR, v} R a) :=
+      principalQuotientMap_π.{uR, v} R a a 1 1 (by simp)
+    _ = 𝟙 (rightRegular.{uR, v} R) ≫
+        cokernel.π (leftMultiplication.{uR, v} R a) :=
+      congrArg (fun k => k ≫ cokernel.π (leftMultiplication.{uR, v} R a))
+        (leftMultiplication_one.{uR, v} R)
+    _ = cokernel.π (leftMultiplication.{uR, v} R a) := Category.id_comp _
+    _ = _ := (Category.comp_id _).symm
 
 /-- Successive quotient maps act on representatives by `(u*s)*x`. -/
 @[reassoc]
@@ -135,17 +144,43 @@ theorem principalQuotientMap_comp (a b c r s t u : R)
       principalQuotientMap.{uR, v} R a c (t * r) (u * s)
         (principalPresentation_comp_condition R a b c r s t u h h') := by
   apply (cancel_epi (cokernel.π (leftMultiplication.{uR, v} R a))).1
-  simp only [principalQuotientMap_π_assoc, principalQuotientMap_π,
-    ← Category.assoc, leftMultiplication_comp]
+  calc
+    _ = (cokernel.π (leftMultiplication.{uR, v} R a) ≫
+        principalQuotientMap.{uR, v} R a b r s h) ≫
+          principalQuotientMap.{uR, v} R b c t u h' := (Category.assoc _ _ _).symm
+    _ = (leftMultiplication.{uR, v} R s ≫
+        cokernel.π (leftMultiplication.{uR, v} R b)) ≫
+          principalQuotientMap.{uR, v} R b c t u h' :=
+      congrArg (fun k => k ≫ principalQuotientMap.{uR, v} R b c t u h')
+        (principalQuotientMap_π.{uR, v} R a b r s h)
+    _ = leftMultiplication.{uR, v} R s ≫
+        (cokernel.π (leftMultiplication.{uR, v} R b) ≫
+          principalQuotientMap.{uR, v} R b c t u h') := Category.assoc _ _ _
+    _ = leftMultiplication.{uR, v} R s ≫
+        (leftMultiplication.{uR, v} R u ≫
+          cokernel.π (leftMultiplication.{uR, v} R c)) :=
+      congrArg (fun k => leftMultiplication.{uR, v} R s ≫ k)
+        (principalQuotientMap_π.{uR, v} R b c t u h')
+    _ = (leftMultiplication.{uR, v} R s ≫ leftMultiplication.{uR, v} R u) ≫
+        cokernel.π (leftMultiplication.{uR, v} R c) := (Category.assoc _ _ _).symm
+    _ = leftMultiplication.{uR, v} R (u * s) ≫
+        cokernel.π (leftMultiplication.{uR, v} R c) :=
+      congrArg (fun k => k ≫ cokernel.π (leftMultiplication.{uR, v} R c))
+        (leftMultiplication_comp.{uR, v} R s u)
+    _ = _ := (principalQuotientMap_π.{uR, v} R a c (t * r) (u * s)
+      (principalPresentation_comp_condition R a b c r s t u h h')).symm
 
 /-- Unit degree maps give the identity of the original short-complex presentation. -/
 @[simp]
 theorem principalPresentationMorphism_id (a : R) :
     principalPresentationMorphism.{uR, v} R a a 1 1 (by simp) = 𝟙 _ := by
-  apply ShortComplex.hom_ext <;>
-    simp only [principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₂,
-      principalPresentationMorphism_τ₃, ShortComplex.id_τ₁, ShortComplex.id_τ₂,
-      ShortComplex.id_τ₃, leftMultiplication_one, principalQuotientMap_id]
+  apply ShortComplex.hom_ext
+  · change leftMultiplication.{uR, v} R 1 = 𝟙 (rightRegular.{uR, v} R)
+    exact leftMultiplication_one.{uR, v} R
+  · change leftMultiplication.{uR, v} R 1 = 𝟙 (rightRegular.{uR, v} R)
+    exact leftMultiplication_one.{uR, v} R
+  · change principalQuotientMap.{uR, v} R a a 1 1 (by simp) = 𝟙 (quotient.{uR, v} R a)
+    exact principalQuotientMap_id.{uR, v} R a
 
 /-- Native presentation morphisms compose with degree maps `(t*r,u*s)`. -/
 @[reassoc]
@@ -155,10 +190,18 @@ theorem principalPresentationMorphism_comp (a b c r s t u : R)
         principalPresentationMorphism.{uR, v} R b c t u h' =
       principalPresentationMorphism.{uR, v} R a c (t * r) (u * s)
         (principalPresentation_comp_condition R a b c r s t u h h') := by
-  apply ShortComplex.hom_ext <;>
-    simp only [ShortComplex.comp_τ₁, ShortComplex.comp_τ₂, ShortComplex.comp_τ₃,
-      principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₂,
-      principalPresentationMorphism_τ₃, leftMultiplication_comp, principalQuotientMap_comp]
+  apply ShortComplex.hom_ext
+  · change leftMultiplication.{uR, v} R r ≫ leftMultiplication.{uR, v} R t =
+      leftMultiplication.{uR, v} R (t * r)
+    exact leftMultiplication_comp.{uR, v} R r t
+  · change leftMultiplication.{uR, v} R s ≫ leftMultiplication.{uR, v} R u =
+      leftMultiplication.{uR, v} R (u * s)
+    exact leftMultiplication_comp.{uR, v} R s u
+  · change principalQuotientMap.{uR, v} R a b r s h ≫
+      principalQuotientMap.{uR, v} R b c t u h' =
+        principalQuotientMap.{uR, v} R a c (t * r) (u * s)
+          (principalPresentation_comp_condition R a b c r s t u h h')
+    exact principalQuotientMap_comp.{uR, v} R a b c r s t u h h'
 
 section Coefficient
 
