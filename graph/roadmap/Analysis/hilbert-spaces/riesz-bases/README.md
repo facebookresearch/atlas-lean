@@ -8,7 +8,7 @@
 - [Norm sequence of an $\ell^2$ coefficient sequence](norm-seq-lp.md)
 - [$\ell^2$ norm of the norm sequence](norm-norm-seq-lp.md)
 - [Absolute summability of a synthesis series](summable-norm-synthesis.md)
-- [Summability of a synthesis series](summable-synthesis.md)
+- [Absolute summability implies summability in a Banach space](summable-synthesis.md)
 - [Norm bound for a synthesis series](norm-tsum-smul-le.md)
 - [Linear map underlying the synthesis operator](synthesis-linear-map.md)
 - [Synthesis operator of a square-summable family](synthesis-clm.md)

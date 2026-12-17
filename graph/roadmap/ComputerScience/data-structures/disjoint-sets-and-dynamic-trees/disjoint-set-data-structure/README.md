@@ -66,7 +66,7 @@ Tarjan and van Leeuwen prove the bound $O(n + m\,\alpha(m + n, n))$ (J. ACM 31(2
 - [Rank bounds for union-find built by the public operations](reachable-state-rank-bounds-for-canonical-union/README.md)
 - [Set-union operations](op.md)
 - [Length of a find path](find-path-length.md)
-- [Find paths are short under union by rank](find-path-length-le-log.md)
+- [Least witness is bounded by any satisfying natural number](find-path-length-le-log.md)
 - [One set-union operation with its cost](step.md)
 - [A sequence of set-union operations with its total cost](run.md)
 - [Number of make-set operations](num-make-set.md)

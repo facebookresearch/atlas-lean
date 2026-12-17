@@ -1,3 +1,5 @@
-# Untilt Root pow
+# Untilt of iterated inverse Frobenius is a $p^n$-th root of the untilt
 
-`x.untiltRoot n` is a `q ^ n`-th root of `x♯`.
+Let $O$ be a commutative ring equipped with a pre-tilt at a prime $p$, let $x$ be an element
+of the pre-tilt, and let $n \in \mathbb{N}$. Raising the untilt of the $n$-fold inverse
+Frobenius image of $x$ to the power $p^n$ equals the untilt of $x$.

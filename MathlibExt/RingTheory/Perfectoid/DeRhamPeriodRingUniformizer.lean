@@ -137,7 +137,7 @@ theorem untilt_eq_of_coeff (z : ℕ → 𝓞_ℂ_[p]) (hz : ∀ n, z (n + 1) ^ p
   have h1 : x.untiltRoot n - z n ∈ span {(p : 𝓞_ℂ_[p])} := by
     rw [← Ideal.Quotient.eq, PreTilt.mk_untiltRoot, hx]
   have h2 := dvd_sub_pow_of_dvd_sub (Ideal.mem_span_singleton.mp h1) n
-  rw [PreTilt.untiltRoot_pow, pow_seq p z hz] at h2
+  rw [PreTilt.untiltRoot, PreTilt.untilt_iterate_frobeniusEquiv_symm_pow, pow_seq p z hz] at h2
   exact (pow_dvd_pow _ n.le_succ).trans h2
 
 private theorem untilt_mkSeq (z : ℕ → 𝓞_ℂ_[p]) (hz : ∀ n, z (n + 1) ^ p = z n) :
@@ -206,8 +206,10 @@ theorem epsilon_ne_one : epsilon p ≠ 1 := by
 satisfy `‖x.untiltRoot n‖ ^ p ^ n = ‖x♯‖`. -/
 private theorem norm_untiltRoot_pow (x : PreTilt 𝓞_ℂ_[p] p) (n : ℕ) :
     ‖((x.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p])‖ ^ p ^ n = ‖((x.untilt : 𝓞_ℂ_[p]) : ℂ_[p])‖ := by
-  have h := congrArg (fun z : 𝓞_ℂ_[p] => ‖(z : ℂ_[p])‖) (PreTilt.untiltRoot_pow x n)
-  simpa [norm_pow] using h
+  have h := congrArg (fun z : 𝓞_ℂ_[p] => ‖(z : ℂ_[p])‖)
+    (PreTilt.untilt_iterate_frobeniusEquiv_symm_pow x n)
+  rw [PreTilt.untiltRoot]
+  simpa [-PreTilt.untilt_iterate_frobeniusEquiv_symm_pow, norm_pow] using h
 
 /-- If `‖c♯‖ ≤ ‖a♯‖` and `a♯ ≠ 0`, then `a` divides `c` in the tilt of `𝓞_ℂ_[p]`. -/
 private theorem dvd_of_norm_le (a c : PreTilt 𝓞_ℂ_[p] p)
