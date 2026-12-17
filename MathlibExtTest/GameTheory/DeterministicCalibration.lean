@@ -84,3 +84,14 @@ example : l1CalibrationError (fun _ : Fin 2 => 1 / 2) ![true, false] = 0 := by
 example (f : Fin 0 → ℝ) (x : Fin 0 → Bool) :
     realCalibrationScore f x = 0 ∧ l1CalibrationError f x = 0 := by
   simp [realCalibrationScore, l1CalibrationError]
+
+/-- An allowed forecast that is never used contributes nothing: with allowed forecasts
+`0, 1/2, 1`, forecasts `1/2, 1/2, 1` and bits `1, 1, 0`, the calibration error is
+`|2 - 1| + |0 - 1| = 2`. -/
+example : (3 : ℝ) * l1CalibrationError (![1 / 2, 1 / 2, 1] : Fin 3 → ℝ) ![true, true, false] =
+    2 := by
+  rw [show (3 : ℝ) = ((3 : ℕ) : ℝ) by norm_num,
+    mul_l1CalibrationError_eq_sum {0, 1 / 2, 1} (by intro t; fin_cases t <;> simp),
+    sum_insert (by norm_num), sum_insert (by norm_num), sum_singleton]
+  simp only [card_filter, Fin.sum_univ_three]
+  norm_num

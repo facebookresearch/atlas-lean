@@ -23,6 +23,10 @@ These are pathwise results, so they also apply when a deterministic forecaster s
 forecast using the past outcomes. They do not describe an adversary that cannot see the current
 realized forecast of a randomized forecaster.
 
+For forecasts in a finite set `P`, `mul_l1CalibrationError_eq_sum` writes `T` times the bucketed
+`ℓ₁` error over `T` rounds as `∑_{p ∈ P} |m_p - p n_p|`, where `n_p` is the number of rounds with
+forecast `p` and `m_p` the number of those with outcome `true`.
+
 ## References
 
 * D. P. Foster and R. V. Vohra, *Asymptotic calibration*, Biometrika 85(2) (1998), 379–390,
@@ -78,6 +82,37 @@ theorem realCalibrationScore_eq_calibrationScore {k t : ℕ} [NeZero k] [NeZero 
   have hempty : (univ.filter fun s => f s = i) = ∅ :=
     filter_eq_empty_iff.mpr fun s hs h => hi (mem_image.mpr ⟨s, hs, h⟩)
   simp [hempty]
+
+/-- **The bucketed $\ell_1$ calibration error over a set of allowed forecasts.** For real
+forecasts $p_t$ in a finite set $P$ and bits $y_t \in \{0, 1\}$ in the rounds $t < T$, $T$ times
+the $\ell_1$ calibration error
+$\frac{1}{T} \sum_{v} \big| \sum_{t < T,\ p_t = v} (y_t - v) \big|$ (the outer sum over the
+distinct forecasts $v$ that occur) equals $\sum_{v \in P} |m_v - v n_v|$, where $n_v$ is the
+number of rounds $t$ with $p_t = v$ and $m_v$ the number of those with $y_t = 1$.
+
+Source: derived here. The right side is the calibration error, with forecasts in a finite set,
+of [M. Qiao, G. Valiant, *Stronger Calibration Lower Bounds via Sidestepping*
+(§1.1)][qiao2021sidestepping]. -/
+theorem mul_l1CalibrationError_eq_sum {T : ℕ} (P : Finset ℝ) {p : Fin T → ℝ}
+    (hp : ∀ t, p t ∈ P) (y : Fin T → Bool) :
+    T * l1CalibrationError p y =
+      ∑ v ∈ P, |(#{t | p t = v ∧ y t = true} : ℝ) - v * #{t | p t = v}| := by
+  classical
+  rcases Nat.eq_zero_or_pos T with rfl | hT
+  · simp
+  have hsum (v : ℝ) : ∑ s ∈ univ with p s = v, ((if y s then (1 : ℝ) else 0) - v) =
+      (#{t | p t = v ∧ y t = true} : ℝ) - v * #{t | p t = v} := by
+    rw [sum_sub_distrib, sum_boole, filter_filter, sum_const, nsmul_eq_mul, mul_comm]
+  rw [l1CalibrationError, mul_div_cancel₀ _ (by positivity)]
+  simp only [hsum]
+  refine sum_subset (fun v hv ↦ ?_) fun v _ hv ↦ ?_
+  · obtain ⟨t, -, rfl⟩ := mem_image.mp hv
+    exact hp t
+  · have hempty (q : Fin T → Prop) [DecidablePred q] (hq : ∀ t, q t → p t = v) :
+        (univ.filter q) = ∅ :=
+      filter_eq_empty_iff.mpr fun t _ ht ↦ hv (mem_image.mpr ⟨t, mem_univ t, hq t ht⟩)
+    rw [hempty _ fun t ht ↦ ht.1, hempty _ fun t ht ↦ ht]
+    simp
 
 private theorem realCalibrationScore_comp {t : ℕ} (f : Fin t → ℝ) (g : ℝ → Bool) :
     realCalibrationScore f (g ∘ f) =
