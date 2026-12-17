@@ -14,14 +14,6 @@ where $y$ is a motion in the field $B$ alone: uniform circular motion with angul
 
 The nonrelativistic law is accurate when $|v_d|$ and the circling speed are small compared with $c$; in the relativistic setting the decomposition holds in the frame moving with $v_d$ when $|E| < c|B|$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Helical motion of a charge in a uniform magnetic field](helical-motion-in-a-uniform-magnetic-field.md)
-
 ## Expansion
 
 Compute $v_d\times B = ((E\cdot B)B - |B|^2 E)/|B|^2 = -E$. Substituting $\dot x = v_d + w$ cancels $E$ exactly, leaving the pure magnetic equation, whose solutions are those of the uniform-field helix at $\gamma = 1$. For the cycloid, $w(0) = -v_d$ is perpendicular to $B$ and the circle has radius $m|v_d|/(|q|\,|B|)$, so the guiding centre moves at $v_d$ and the particle comes to rest once per period. The source argues by transforming to the frame moving with the drift.
