@@ -29,13 +29,14 @@ open Filter Set Topology MeasureTheory intervalIntegral
 namespace Real
 
 /-- **Integrals of an integrand divided by n tend to zero.** For every function
-$f:[0,1]\to\mathbb R$, $\lim_{n\to\infty}\int_0^1 f(x)/n\,dx=0$, the integral being indexed by
-$n\ge1$.
+$f:\mathbb R\to\mathbb R$, the integrals $\int_0^1 f(x)/n\,dx$ tend to zero as the positive
+integer $n$ tends to infinity. Only the values of $f$ on $[0,1]$ matter; the integral is taken
+to be zero if the integrand is not interval integrable.
 
 Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
-6.2.3, p. 243, https://www.jirka.org/ra/; the exercise assumes $f$ Riemann integrable. The
-statement for every $f$ is derived here, using the totalized Lebesgue interval integral, which is
-zero when the integrand is not interval integrable. -/
+6.2.3, p. 243, https://www.jirka.org/ra/; the exercise asks for the limit when $f$ is Riemann
+integrable. The value zero and the extension to arbitrary $f$ under the convention above are
+derived here. -/
 theorem tendsto_integral_div_nat (f : ℝ → ℝ) :
     Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..1, f x / ((n : ℝ) + 1)) atTop (𝓝 0) := by
   simp_rw [intervalIntegral.integral_div]
@@ -43,7 +44,7 @@ theorem tendsto_integral_div_nat (f : ℝ → ℝ) :
     (tendsto_one_div_add_atTop_nhds_zero_nat.const_mul (∫ x in (0 : ℝ)..1, f x))
 
 /-- **Integrals of a damped Gaussian away from the origin tend to zero.**
-$\lim_{n\to\infty}\int_1^2e^{-nx^2}\,dx=0$.
+As the nonnegative integer $n$ tends to infinity, $\int_1^2 e^{-nx^2}\,dx$ tends to zero.
 
 Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
 6.2.4, p. 243, https://www.jirka.org/ra/. -/
@@ -62,8 +63,8 @@ theorem tendsto_integral_exp_neg_mul_sq :
 
 /-- **A pointwise limit that is continuous but not uniform.** There are continuous functions
 $f_n:\mathbb R\to\mathbb R$ with $f_n(x)\to0$ for every $x\in[0,1]$ such that $f_n$ does not
-converge to $0$ uniformly on the open interval $(0,1)$; a fortiori the convergence is not uniform
-on $[0,1]$.
+converge to $0$ uniformly on $(0,1)$. Uniform convergence on $[0,1]$ would imply uniform
+convergence on $(0,1)$ by restriction, so it fails on $[0,1]$ as well.
 
 Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.5
 and the note after it, p. 243, https://www.jirka.org/ra/. The height-one tents, their global

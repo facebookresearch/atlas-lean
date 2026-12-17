@@ -27,8 +27,9 @@ example : ∃ f : ℕ → ℝ → ℝ, Tendsto (fun n ↦ f n 0) atTop (𝓝 0) 
   exact ⟨f, hp 0 ⟨le_rfl, zero_le_one⟩, hp (1 / 2) ⟨by norm_num, by norm_num⟩,
     fun h ↦ hu (h.mono Ioo_subset_Icc_self)⟩
 
--- Exercise 6.2.8 is Mathlib's uniform-to-zero interval-integral theorem applied to absolute values
--- (the totalized integral of `|f n|`); here for constant functions `1 / (n + 1)`.
+-- Jiří Lebl, Basic Analysis I, v6.3, Exercise 6.2.8, p. 243, asks about L¹ norms under
+-- uniform convergence to zero. Here Mathlib’s interval-integral theorem is applied to the
+-- absolute values of the constant functions `1 / (n + 1)`.
 example : Tendsto (fun n : ℕ ↦ ∫ x in (0 : ℝ)..1, |(fun _ : ℝ ↦ 1 / ((n : ℝ) + 1)) x|) atTop
     (𝓝 0) := by
   have hu : TendstoUniformlyOn (fun (n : ℕ) (_ : ℝ) ↦ 1 / ((n : ℝ) + 1)) 0 atTop (Icc 0 1) := by
