@@ -10,8 +10,7 @@ Order means the least exponent of a nonzero coefficient, with order $+\infty$ fo
 
 ## Related results
 
-- [The binomial coefficient operation on a binomial structure](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-coefficient-operation.md)
-- [The terms of a power series at a positive-order Hahn series](https://github.com/facebookresearch/atlas-lean/blob/c6c82ff44fa1846d46700535d4af8f20bbbf8ea3/graph/roadmap/RingTheory/formal-power-series/hahn-series/power-series-evaluation-in-hahn-series/terms-at-positive-order.md)
+- [The binomial coefficient operation on a binomial structure](../../../ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-coefficient-operation.md)
 
 ## Sources
 

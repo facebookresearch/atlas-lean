@@ -1,24 +1,27 @@
 # Binomial powers of principal Hahn units
 
-A Hahn unit that differs from one by a series of positive order can be raised to an exponent from a binomial ring. The binomial sum stays near one, and addition of exponents becomes multiplication of units. For a perturbation consisting of a single monomial, its coefficient at each specified multiple of the exponent has a closed formula.
+Let $R$ be a commutative binomial ring and let $G$ be a linearly ordered additive commutative monoid whose order is preserved and reflected by translation. For a Hahn unit $x$ over $R$ with $x-1$ of positive order and an exponent $s\in R$, its binomial power $x^s$ is the principal unit with underlying Hahn series
 
-## The binomial family and its sum
+$$\sum_{n\geq 0}\binom{s}{n}(x-1)^n.$$
 
-- [The formal binomial family of a Hahn series](binomial-family.md)
-- [Positive-index terms of the binomial family have positive order](positive-order-terms.md)
-- [The binomial sum is again one plus a positive-order series](sum-near-one.md)
+Order here is the least support exponent, with order $+\infty$ for zero. The sum is formal.
 
-## Powers of principal units
+## Idea
+
+Positive order makes the family of terms summable coefficient by coefficient. The term at index zero supplies the unit term; the remaining part has positive order. This gives a power within the subgroup of principal units rather than an exponentiation rule for arbitrary Hahn series.
+
+## Statements
 
 - [Raising a principal Hahn unit to a binomial-ring exponent](raising-a-principal-unit.md)
-- [Adding exponents multiplies powers of a principal Hahn unit](adding-exponents.md)
-- [A coefficient of a binomial power at a multiple of a positive exponent](coefficient-at-a-multiple.md)
+- [The formal binomial family of a Hahn series](binomial-family.md) — constructs the summable family and distinguishes its convention outside the positive-order case.
+- [Positive-index terms of the binomial family have positive order](positive-order-terms.md) — checks the terms with positive index.
+- [The binomial sum is again one plus a positive-order series](sum-near-one.md) — shows that the sum represents a unit in the required subgroup.
+- [Adding exponents multiplies powers of a principal Hahn unit](adding-exponents.md) — describes multiplication of two powers of the same unit.
+- [A coefficient of a binomial power at a multiple of a positive exponent](coefficient-at-a-multiple.md) — evaluates selected coefficients for a perturbation with a single monomial.
 
-## Related results
+## Background
 
-- [The binomial coefficient operation on a binomial structure](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-coefficient-operation.md)
-- [The terms of a power series at a positive-order Hahn series](https://github.com/facebookresearch/atlas-lean/blob/c6c82ff44fa1846d46700535d4af8f20bbbf8ea3/graph/roadmap/RingTheory/formal-power-series/hahn-series/power-series-evaluation-in-hahn-series/terms-at-positive-order.md)
-- [The formal sum from its coefficient slices](https://github.com/facebookresearch/atlas-lean/blob/161e6b24fe3e74b636a9e962153019513a7edcb6/graph/roadmap/RingTheory/formal-power-series/hahn-series/summable-families-of-hahn-series/formal-sum.md)
+- [The binomial coefficient operation on a binomial structure](../../../ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/binomial-coefficient-operation.md)
 
 ## Sources
 

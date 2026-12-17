@@ -8,7 +8,7 @@ Both sides are principal units: order is the least support exponent and is $+\in
 
 ## Related results
 
-- [Vandermonde’s identity for commuting binomial arguments](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/vandermonde-for-commuting-elements.md)
+- [Vandermonde’s identity for commuting binomial arguments](../../../ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/vandermonde-for-commuting-elements.md)
 
 ## Sources
 
