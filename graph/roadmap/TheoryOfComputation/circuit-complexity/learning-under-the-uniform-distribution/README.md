@@ -18,3 +18,7 @@
 - [Rounded Coeff](rounded-coeff.md)
 - [Reconstruction](reconstruction.md)
 - [Fourier Learner](fourier-learner.md)
+- [Leaf Labels](leaf-labels.md)
+- [Queries](queries.md)
+- [Path Queries](path-queries.md)
+- [Learns Queries](learns-queries.md)
