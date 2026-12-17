@@ -4,12 +4,10 @@ A cylindrical surface need not be round. Its defining property here is invarianc
 
 ## Expansion
 
-- For a unit vector $e$ and a set $M\subset\mathbb R^3$, containing $p+\mathbb R e$ for every $p\in M$ is equivalent to $M=\{q+te:q\in M\cap e^\perp,\ t\in\mathbb R\}$. Each generator meets that perpendicular plane exactly once.
-- Suppose $M$ is nonempty, connected, smooth, embedded, noncompact, without boundary, closed as a subset of $\mathbb R^3$, and $K=0$ everywhere. A ruling starting where the shape operator has rank one extends as a whole line of rank-one points. It cannot meet a point of rank zero at finite arclength: the reciprocal nonzero principal curvature is affine along the ruling, so the curvature cannot tend to zero at a finite endpoint. A finite endpoint on the surface must therefore still have rank one. There the smooth kernel line field continues the same straight integral curve; completeness rules out escape in finite arclength.
-- Under the same hypotheses there exists a single unit vector $e$ such that $p+\mathbb R e\subset M$ for **every** $p\in M$. This includes points on the boundary and in the interior of the rank-zero set; extending one rank-one ruling does not by itself settle these cases. An arbitrary open piece of a flat cone need not contain any complete line.
-- For such a direction the section $M\cap e^\perp$ is a properly embedded smooth plane curve without boundary: height along $e$ has derivative one on the tangent vector $e$. Translation gives a diffeomorphism from that section times $\mathbb R$ onto $M$, with inverse given by orthogonal projection and height. The section can be a circle, so the surface need not be diffeomorphic to the plane.
-
-If there is a rank-one point, lift its complete unit-speed ruling to the Euclidean universal cover of the complete flat surface. The lift is a whole straight line because the covering is a local isometry. Compose the covering with the embedding: this map preserves path lengths and takes the lifted line isometrically onto the original line. The two-anchor chord comparison therefore supplies the same direction everywhere in its image, including open planar pieces, without assuming the covering is injective. If the shape operator is zero everywhere, the tangent planes have constant direction; connectedness and properness give an entire affine plane.
+- For a unit vector $e$ and an arbitrary set $M\subset\mathbb R^3$, establish the equivalence between containing $p+\mathbb R e$ for every $p\in M$ and the identity $M=\{q+te:q\in M\cap e^\perp,\ t\in\mathbb R\}$. Each such line meets $e^\perp$ exactly once.
+- Let $M$ be nonempty, connected, smooth, embedded, noncompact, without boundary, closed in $\mathbb R^3$, and of zero Gauss curvature. Show that a ruling through a point where the shape operator has rank one extends to a whole line of rank-one points. Use the [affine reciprocal-curvature law](affine-reciprocal-curvature.md) in arclength along the maximal ruling to exclude curvature tending to zero at a finite endpoint. Use [geodesic completeness](closed-surface-geodesic-completeness.md) to exclude finite-time escape, then use the smooth kernel line field at the rank-one endpoint to continue the same straight curve.
+- Under the same hypotheses, obtain one unit vector $e$ with $p+\mathbb R e\subset M$ for every $p\in M$, including both boundary and interior points of the rank-zero set. When a rank-one point exists, justify completeness for the flat-cover theorem and identify the universal Riemannian cover with the Euclidean plane. Lift the complete unit-speed ruling to a whole straight line via the covering local isometry. The covering followed by the embedding must preserve path lengths and map the lifted line isometrically onto the ruling. Apply the two-anchor chord comparison to this map without assuming it is injective. When the shape operator vanishes everywhere, show that the tangent planes have constant direction and use connectedness and properness to obtain an entire affine plane. An arbitrary open patch of a flat cone need not contain any complete line.
+- For such a direction $e$, show that $M\cap e^\perp$ is a properly embedded smooth plane curve without boundary by checking that height along $e$ has derivative one on the tangent vector $e$. Show that translation is a diffeomorphism from the section times $\mathbb R$ onto $M$, with inverse given by orthogonal projection and height. Account for the circular section, which gives a surface not diffeomorphic to the plane.
 
 ## Depends on
 
@@ -17,9 +15,12 @@ If there is a rank-one point, lift its complete unit-speed ruling to the Euclide
 
 ## Proof depends on
 
+
 - [Straight coordinates on a rank-one patch](principal-rulings.md) (the two smooth principal line fields have distinct eigenvalues here; taking local first integrals of the transverse fields gives the required coordinates)
 - [Bending the plane with one axis kept straight](straight-axis.md) (the chord estimates need preservation of path lengths, not injectivity)
 - [The implicit function theorem for taking a transverse section](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Reciprocal curvature is affine along a rank-one ruling](affine-reciprocal-curvature.md)
+- [Geodesic completeness of closed embedded surfaces](closed-surface-geodesic-completeness.md)
 
 ## Sources
 
