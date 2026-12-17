@@ -20,7 +20,6 @@ Learning policies from pairwise preferences and from groups of sampled responses
 - [Absolute continuity criterion for the KL-regularized reward objective](bot-lt-objective-iff.md)
 - [The KL-regularized reward objective of an absolutely continuous policy](objective-eq-coe-sum.md)
 - [Piecewise form of the terms of the PPO clipped surrogate](clip-term-eq-ite.md)
-- [Clipped surrogate objective of proximal policy optimization](clipped-surrogate.md)
 - [PPO clipped terms are locally constant beyond the clipping range on the advantage's side](eventually-clip-term-ratio-eq-and-has-fd.md)
 - [Sampled PPO actions have positive old-policy mass or density almost surely](ae-forall-pos-of-map-eq-comp-prod.md)
 - [Unnormalized discounted visitation frequency of a stochastic policy](visitation-frequency.md)

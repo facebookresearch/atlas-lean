@@ -4,5 +4,5 @@ Surrogate objectives for policy updates: the local surrogate of the expected ret
 
 - [Local surrogate of the expected return](local-surrogate-of-the-expected-return.md)
 - [Trust-region policy improvement bound](trust-region-policy-improvement-bound.md)
-- [PPO clipped surrogate objective](ppo-clipped-surrogate-objective.md)
+- [Clipped surrogate objective of proximal policy optimization](ppo-clipped-surrogate-objective.md)
 - [Ratio clipping does not bound the KL divergence](ratio-clipping-does-not-bound-kl-divergence.md)
