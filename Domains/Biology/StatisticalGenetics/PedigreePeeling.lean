@@ -52,27 +52,34 @@ probability that a child of a father of genotype $a$ and a mother of genotype $b
 $c$; and a penetrance $\varphi_i(c)$ for each individual $i$ and genotype $c$, the label of the
 probability of the observed phenotype of $i$ given genotype $c$.
 
-Source: the three kinds of parameters follow R. C. Elston and J. Stewart, *A general model for
-the genetic analysis of pedigree data*, Human Heredity 21 (1971), 523–542 (not read;
-unverified); their encoding as labels is derived here. -/
+Source: founder genotype probabilities and transmission probabilities follow S. L. Lauritzen and
+N. A. Sheehan, *Graphical models for genetic analyses*, Statistical Science 18 (2003), 489–514,
+Section 2.4.3, equation (7), p. 496, and penetrances, the distribution of the phenotype of an
+individual given its genotype, their Section 2.4.4, p. 496. They credit peeling, the
+computation of such pedigree likelihoods, to R. C. Elston and J. Stewart (1971) (not read;
+unverified), among others, in Section 3, p. 496. The encoding of the parameters as labels is
+derived here. -/
 inductive PedigreeParam (n : ℕ) (γ : Type*) where
   /-- **Founder prior.** The label $\pi_i(c)$ of the prior probability that individual $i$, as a
   founder, has genotype $c$.
 
-  Source: R. C. Elston and J. Stewart, *A general model for the genetic analysis of pedigree
-  data*, Human Heredity 21 (1971), 523–542 (not read; unverified). -/
+  Source: founder genotype probabilities follow S. L. Lauritzen and N. A. Sheehan, *Graphical
+  models for genetic analyses*, Statistical Science 18 (2003), 489–514, Section 2.4.3,
+  equation (7), p. 496. -/
   | founderPrior (i : Fin n) (g : γ)
   /-- **Transmission probability.** The label $\tau(a, b, c)$ of the probability that a child of
   a father of genotype $a$ and a mother of genotype $b$ has genotype $c$.
 
-  Source: R. C. Elston and J. Stewart, *A general model for the genetic analysis of pedigree
-  data*, Human Heredity 21 (1971), 523–542 (not read; unverified). -/
+  Source: transmission probabilities follow S. L. Lauritzen and N. A. Sheehan, *Graphical models
+  for genetic analyses*, Statistical Science 18 (2003), 489–514, Section 2.4.3, equation (7),
+  p. 496. -/
   | transmission (f m c : γ)
   /-- **Penetrance.** The label $\varphi_i(c)$ of the probability of the observed phenotype of
   individual $i$ given genotype $c$.
 
-  Source: R. C. Elston and J. Stewart, *A general model for the genetic analysis of pedigree
-  data*, Human Heredity 21 (1971), 523–542 (not read; unverified). -/
+  Source: penetrances follow S. L. Lauritzen and N. A. Sheehan, *Graphical models for genetic
+  analyses*, Statistical Science 18 (2003), 489–514, Section 2.4.4, p. 496, where the penetrance
+  is the distribution of the phenotype of an individual given its genotype. -/
   | penetrance (i : Fin n) (g : γ)
 
 /-- **Likelihood factor of one individual.** Take a pedigree on the individuals $0, \dots, n-1$,
@@ -82,9 +89,11 @@ individual $j$ a genotype $g_j$, and an individual $i$. The factor of $i$ is
 $\pi_i(g_i)\,\varphi_i(g_i)$ if $i$ is a founder, and $\tau(g_f, g_m, g_i)\,\varphi_i(g_i)$ if
 $i$ has father $f$ and mother $m$.
 
-Source: the founder, transmission and penetrance factors follow R. C. Elston and J. Stewart,
-*A general model for the genetic analysis of pedigree data*, Human Heredity 21 (1971), 523–542
-(not read; unverified). -/
+Source: the factors follow S. L. Lauritzen and N. A. Sheehan, *Graphical models for genetic
+analyses*, Statistical Science 18 (2003), 489–514: a founder genotype probability for each
+founder and a transmission probability for each other individual, Section 2.4.3, equation (7),
+p. 496, and a penetrance, Section 2.4.4, p. 496. Giving every individual a penetrance factor is
+derived here. -/
 noncomputable def likelihoodFactor {n : ℕ} {γ : Type*} (P : Pedigree n)
     (x : PedigreeParam n γ → ℝ) (g : Fin n → γ) (i : Fin n) : ℝ :=
   (match P.parents i with
@@ -98,8 +107,14 @@ maps $g$ from the individuals to $\Gamma$ and $F_i(g)$ is the likelihood factor 
 $i$ under $g$: $\pi_i(g_i)\,\varphi_i(g_i)$ for a founder, $\tau(g_f, g_m, g_i)\,\varphi_i(g_i)$
 for an individual with father $f$ and mother $m$.
 
-Source: R. C. Elston and J. Stewart, *A general model for the genetic analysis of pedigree
-data*, Human Heredity 21 (1971), 523–542 (not read; unverified). -/
+Source: with probabilities as the parameter values, the product of the factors is the joint
+probability of the genotypes and the phenotypes in the genotype network of S. L. Lauritzen and
+N. A. Sheehan, *Graphical models for genetic analyses*, Statistical Science 18 (2003), 489–514,
+Section 2.4.3, equation (7), p. 496, extended by the phenotype nodes of their Section 2.4.4,
+p. 496, and the sum over all genotype assignments is the likelihood of the phenotypes. They
+credit peeling, the computation of such likelihoods, to R. C. Elston and J. Stewart (1971) (not
+read; unverified) and to C. Cannings, E. A. Thompson and M. H. Skolnick (1978) (not read;
+unverified), among others, in Section 3, p. 496. -/
 noncomputable def pedigreeLikelihood {n : ℕ} {γ : Type*} [Fintype γ] (P : Pedigree n)
     (x : PedigreeParam n γ → ℝ) : ℝ :=
   ∑ g : Fin n → γ, ∏ i, likelihoodFactor P x g i
@@ -176,9 +191,13 @@ $(f, m)$ of individuals. An individual $i$ and a pair $(f, m)$ are adjacent exac
 individual has father $f$ and mother $m$, and $i$ is $f$, is $m$, or has father $f$ and mother
 $m$. No two individuals and no two pairs are adjacent.
 
-Source: the marriage graph follows C. Cannings, E. A. Thompson and M. H. Skolnick, *Probability
-functions on complex pedigrees*, Advances in Applied Probability 10 (1978), 26–61 (not read;
-unverified); this encoding of its vertices is derived here. -/
+Source: the marriage graph follows S. L. Lauritzen and N. A. Sheehan, *Graphical models for
+genetic analyses*, Statistical Science 18 (2003), 489–514, Section 2.1, p. 490, where the nodes
+are the individuals and the marriages, each individual is joined to the marriages it takes part
+in and each marriage to its offspring, and the directions are by convention left out; they
+credit these two kinds of node and of arc to C. Cannings, E. A. Thompson and M. H. Skolnick
+(1978) (not read; unverified), among others. This encoding of its vertices, with a marriage as
+the ordered pair of the parents of a child, is derived here. -/
 def marriageGraph {n : ℕ} (P : Pedigree n) : SimpleGraph (Fin n ⊕ Fin n × Fin n) :=
   SimpleGraph.fromRel fun a b => ∃ i f m, a = .inl i ∧ b = .inr (f, m) ∧
     (∃ c, P.parents c = some ![f, m]) ∧ (i = f ∨ i = m ∨ P.parents i = some ![f, m])
@@ -203,9 +222,12 @@ and an individual $v$: the peeling cutset of $v$ is the set of individuals $u$ w
 $r(v) < r(u)$ for which some walk from $v$ to $u$ in the moral graph has each of its vertices
 equal to $v$, equal to $u$, or equal to an individual $y$ with $r(y) < r(v)$.
 
-Source: cutsets of a peeling order follow C. Cannings, E. A. Thompson and M. H. Skolnick,
-*Probability functions on complex pedigrees*, Advances in Applied Probability 10 (1978), 26–61
-(not read; unverified); this definition through walks in the moral graph is derived here. -/
+Source: cutsets of a peeling order follow S. L. Lauritzen and N. A. Sheehan, *Graphical models
+for genetic analyses*, Statistical Science 18 (2003), 489–514, Section 3.1.1, p. 498, where a
+peeling sequence is an elimination ordering of the moral graph, eliminating a node joins every
+two of its neighbors that are not yet joined, and these fill-in edges make the cutsets of
+C. Cannings, E. A. Thompson and M. H. Skolnick (1978) (not read; unverified) complete sets. This
+definition through walks in the moral graph is derived here. -/
 def peelingCutset {n : ℕ} (P : Pedigree n) (rank : Fin n ≃ Fin n) (v : Fin n) : Set (Fin n) :=
   {u | rank v < rank u ∧ ∃ w : (moralGraph P).Walk v u,
     ∀ y ∈ w.support, y = v ∨ y = u ∨ rank y < rank v}
