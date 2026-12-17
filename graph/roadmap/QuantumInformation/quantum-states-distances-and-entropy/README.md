@@ -16,3 +16,7 @@
 - [Matrix product states and parent Hamiltonians](matrix-product-states-and-parent-hamiltonians/README.md)
 - [Quantum metrology and Fisher information](quantum-metrology-and-fisher-information/README.md)
 - [Quantum learning, tomography and barren plateaus](quantum-learning-tomography-and-barren-plateaus/README.md)
+- [Operator norm bound for a weighted sum of positive operators](positive-operator-sum-norm-bound.md)
+- [Trace distance as optimal equal-prior discrimination bias](trace-distance-operational-form.md)
+- [Russo–Dye formula for the induced trace norm](russo-dye-trace-norm.md)
+- [Trace distance contracts under positive trace-preserving maps](trace-distance-positive-map-contractivity.md)
