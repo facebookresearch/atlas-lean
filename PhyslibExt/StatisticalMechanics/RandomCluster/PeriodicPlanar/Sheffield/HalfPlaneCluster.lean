@@ -430,7 +430,7 @@ lemma PeriodicGraph.setHitsInfiniteWithin_measurableSet
 
 lemma PeriodicGraph.setHitsInfiniteWithin_translate_measureReal_eq
     (P : PeriodicGraph V)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsFiniteMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (hTI : P.IsTranslationInvariant mu) (z : Site 2) (A S : Set V) :
     mu.real (P.setHitsInfiniteWithin (P.shift z '' A) (P.shift z '' S)) =
       mu.real (P.setHitsInfiniteWithin A S) := by

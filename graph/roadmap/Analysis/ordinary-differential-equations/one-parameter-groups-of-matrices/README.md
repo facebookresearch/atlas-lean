@@ -11,6 +11,7 @@
 - [Conserved functionals of a linear flow](apply-linear-flow-eq.md)
 - [Integrated equation of a linear flow](linear-flow-sub.md)
 - [Splitting the exponential series](exp-smul-eq-sum-add.md)
+- [Derivative of the exponential curve in a Banach algebra](derivative-of-the-exponential-curve-in-a-banach-algebra.md)
 
 ## Trajectories of a constant matrix flow
 

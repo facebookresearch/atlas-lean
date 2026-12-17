@@ -59,6 +59,14 @@ private theorem sum_one_apply_eq_one (n : ℕ) (i : Fin n) :
     ∑ j, (1 : Matrix (Fin n) (Fin n) ℝ) i j = 1 := by
   simp [Matrix.one_apply]
 
+/-- For real `n × n` matrices `X`, `Y` and a row index `i : Fin n`, row `i` of `X * Y`
+sums to the row sums of `Y`, weighted by the entries of row `i` of `X`. This is
+`Matrix.mulVec_mulVec` applied to the all-ones vector. -/
+private theorem rowSum_mul {n : ℕ} (X Y : Matrix (Fin n) (Fin n) ℝ) (i : Fin n) :
+    ∑ j, (X * Y) i j = ∑ l, X i l * ∑ j, Y l j := by
+  simpa only [Matrix.mulVec_apply_eq_sum, mul_one] using
+    (congrFun (Matrix.mulVec_mulVec (fun _ : Fin n => (1 : ℝ)) X Y) i).symm
+
 /-- Row sums of the Leontief inverse are bounded by `1 / (1 - θ)`: with `A = (1 - M)⁻¹`,
 from `(1 - M) * A = 1` we get `A = 1 + M * A`, so each row sum of `A` is `1` plus the
 row sums of `A` weighted by the nonnegative entries of row `k` of `M`, which total at
@@ -91,12 +99,7 @@ private theorem rowSum_inv_one_sub_le (n : ℕ) (M : Matrix (Fin n) (Fin n) ℝ)
       _ = ∑ j, (1 : Matrix (Fin n) (Fin n) ℝ) k j + ∑ j, (M * (1 - M)⁻¹) k j :=
           Finset.sum_add_distrib
       _ = 1 + ∑ l, M k l * ∑ j, (1 - M)⁻¹ l j := by
-          rw [sum_one_apply_eq_one]
-          congr 1
-          simp_rw [Matrix.mul_apply]
-          rw [Finset.sum_comm]
-          refine Finset.sum_congr rfl fun l _ => ?_
-          rw [Finset.mul_sum]
+          rw [sum_one_apply_eq_one, rowSum_mul]
   have hr_nonneg : ∀ k, 0 ≤ ∑ j, (1 - M)⁻¹ k j :=
     fun k => Finset.sum_nonneg fun j _ => hN k j
   obtain ⟨kstar, -, hmax⟩ := Finset.exists_max_image Finset.univ
@@ -201,31 +204,21 @@ public theorem leontiefInverseSmaller_rowSum_ge
     have hsub : ∀ j ∈ Finset.univ, ((1 - α)⁻¹ - (1 - β)⁻¹) i j
         = (1 - α)⁻¹ i j - (1 - β)⁻¹ i j := fun j _ => rfl
     rw [Finset.sum_congr rfl hsub, Finset.sum_sub_distrib]
-  have hexpand : ∀ j, ((1 - α)⁻¹ * (α - β) * (1 - β)⁻¹) i j
-      = ∑ l, (∑ k, (1 - α)⁻¹ i k * (α - β) k l) * (1 - β)⁻¹ l j := by
-    intro j
-    rw [Matrix.mul_apply]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    rw [Matrix.mul_apply]
-  have hinner_nonneg : ∀ l, 0 ≤ ∑ k, (1 - α)⁻¹ i k * (α - β) k l := by
+  have hinner_nonneg : ∀ l, 0 ≤ ((1 - α)⁻¹ * (α - β)) i l := by
     intro l
+    rw [Matrix.mul_apply]
     exact Finset.sum_nonneg fun k _ => mul_nonneg (hNα i k) (hD0 k l)
   have hswap : ∑ j, ((1 - α)⁻¹ * (α - β) * (1 - β)⁻¹) i j
-      = ∑ l, (∑ k, (1 - α)⁻¹ i k * (α - β) k l) * ∑ j, (1 - β)⁻¹ l j := by
-    rw [Finset.sum_congr rfl (fun j _ => hexpand j), Finset.sum_comm]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    exact (Finset.mul_sum _ _ _).symm
-  have houter : ∑ l, (∑ k, (1 - α)⁻¹ i k * (α - β) k l) * ∑ j, (1 - β)⁻¹ l j
-      ≤ ∑ l, (∑ k, (1 - α)⁻¹ i k * (α - β) k l) * (1 / (1 - θ)) :=
+      = ∑ l, ((1 - α)⁻¹ * (α - β)) i l * ∑ j, (1 - β)⁻¹ l j :=
+    rowSum_mul ((1 - α)⁻¹ * (α - β)) (1 - β)⁻¹ i
+  have houter : ∑ l, ((1 - α)⁻¹ * (α - β)) i l * ∑ j, (1 - β)⁻¹ l j
+      ≤ ∑ l, ((1 - α)⁻¹ * (α - β)) i l * (1 / (1 - θ)) :=
     Finset.sum_le_sum fun l _ =>
       mul_le_mul_of_nonneg_left (hboundβ l) (hinner_nonneg l)
-  have hrearr : ∑ l, (∑ k, (1 - α)⁻¹ i k * (α - β) k l) * (1 / (1 - θ))
+  have hrearr : ∑ l, ((1 - α)⁻¹ * (α - β)) i l * (1 / (1 - θ))
       = ∑ k, (1 - α)⁻¹ i k * ((∑ l, (α - β) k l) * (1 / (1 - θ))) := by
-    simp_rw [Finset.sum_mul]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [← Finset.sum_mul, rowSum_mul (1 - α)⁻¹ (α - β) i, Finset.sum_mul]
     simp_rw [mul_assoc]
-    rw [← Finset.mul_sum]
   have hmid : ∑ k, (1 - α)⁻¹ i k * ((∑ l, (α - β) k l) * (1 / (1 - θ)))
       ≤ ∑ k, (1 - α)⁻¹ i k * (ε * (1 / (1 - θ))) := by
     refine Finset.sum_le_sum fun k _ => ?_
@@ -246,8 +239,8 @@ public theorem leontiefInverseSmaller_rowSum_ge
     exact hleS
   have hRHS : ∑ j, ((1 - α)⁻¹ * (α - β) * (1 - β)⁻¹) i j ≤ ε / (1 - θ) ^ 2 := by
     calc ∑ j, ((1 - α)⁻¹ * (α - β) * (1 - β)⁻¹) i j
-        = ∑ l, (∑ k, (1 - α)⁻¹ i k * (α - β) k l) * ∑ j, (1 - β)⁻¹ l j := hswap
-      _ ≤ ∑ l, (∑ k, (1 - α)⁻¹ i k * (α - β) k l) * (1 / (1 - θ)) := houter
+        = ∑ l, ((1 - α)⁻¹ * (α - β)) i l * ∑ j, (1 - β)⁻¹ l j := hswap
+      _ ≤ ∑ l, ((1 - α)⁻¹ * (α - β)) i l * (1 / (1 - θ)) := houter
       _ = ∑ k, (1 - α)⁻¹ i k * ((∑ l, (α - β) k l) * (1 / (1 - θ))) := hrearr
       _ ≤ ∑ k, (1 - α)⁻¹ i k * (ε * (1 / (1 - θ))) := hmid
       _ = (∑ k, (1 - α)⁻¹ i k) * (ε * (1 / (1 - θ))) := hfact

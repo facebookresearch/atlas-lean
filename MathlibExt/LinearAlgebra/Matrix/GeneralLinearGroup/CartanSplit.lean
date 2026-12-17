@@ -270,6 +270,23 @@ theorem eq_adjoin_of_finrank_eq_two {A : Subalgebra F (Matrix (Fin 2) (Fin 2) F)
   exact add_mem (Subalgebra.smul_mem _ (Subalgebra.one_mem _) a)
     (Subalgebra.smul_mem _ (Algebra.subset_adjoin rfl) b)
 
+/-- **Cayley–Hamilton inside a subalgebra.** For $x$ in a subalgebra $A$ of $M_2(F)$, the element
+$X = x$ of $A$ satisfies $X^2 = \operatorname{tr}(x) X - \det x$ in $A$. -/
+private theorem mk_mul_self_eq_trace_det {A : Subalgebra F (Matrix (Fin 2) (Fin 2) F)}
+    {x : Matrix (Fin 2) (Fin 2) F} (hxA : x ∈ A) :
+    (⟨x, hxA⟩ : A) * ⟨x, hxA⟩ = algebraMap F A x.trace * ⟨x, hxA⟩ - algebraMap F A x.det := by
+  apply Subtype.ext
+  simp [mul_self_eq_trace_smul_sub_det_smul, Algebra.algebraMap_eq_smul_one]
+
+/-- **Elements of a two-dimensional subalgebra.** If a subalgebra $A$ of $M_2(F)$ has dimension
+$2$ over $F$ and $x \in A$ is not scalar, every $a \in A$ is $u + v x$ for some $u, v \in F$. -/
+private theorem exists_eq_algebraMap_add_mul {A : Subalgebra F (Matrix (Fin 2) (Fin 2) F)}
+    (hA : Module.finrank F A = 2) {x : Matrix (Fin 2) (Fin 2) F} (hxA : x ∈ A)
+    (hx : ∀ c : F, x ≠ algebraMap F _ c) (a : A) :
+    ∃ u v : F, a = algebraMap F A u + algebraMap F A v * ⟨x, hxA⟩ := by
+  obtain ⟨u, v, huv⟩ :=
+    Submodule.mem_span_pair.1 ((toSubmodule_eq_span_pair hA hxA hx).le a.2)
+  exact ⟨u, v, Subtype.ext (by simp [← huv, Algebra.algebraMap_eq_smul_one])⟩
 
 /-- **A criterion for Cartan subalgebras.** Let $A$ be a commutative subalgebra of $M_2(F)$ of
 dimension $2$ containing a matrix $x$ with $\operatorname{tr}(x)^2 - 4 \det(x) \neq 0$. Then $A$ is
@@ -288,26 +305,15 @@ theorem isCartanSubalgebra_of_trace_sq_sub_ne_zero {A : Subalgebra F (Matrix (Fi
     simp
     ring
   refine ⟨hc, ⟨fun a => ?_⟩, hA⟩
-  have hmem : (a : Matrix (Fin 2) (Fin 2) F) ∈ Subalgebra.toSubmodule A := a.2
-  rw [toSubmodule_eq_span_pair hA hxA hx, Submodule.mem_span_pair] at hmem
-  obtain ⟨u, v, huv⟩ := hmem
   set t := x.trace
   set d := x.det
   let _ : CommRing A := { (inferInstance : Ring A) with
     mul_comm := fun a b => Subtype.ext (hc a a.2 b b.2) }
   let X : A := ⟨x, hxA⟩
   let alg := algebraMap F A
-  have hCH : X * X = alg t * X - alg d := by
-    apply Subtype.ext
-    simp only [Subalgebra.coe_mul, Subalgebra.coe_sub, Subalgebra.coe_algebraMap, alg, X]
-    rw [mul_self_eq_trace_smul_sub_det_smul, Algebra.algebraMap_eq_smul_one,
-      Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
-  have ha : a = alg u + alg v * X := by
-    apply Subtype.ext
-    rw [← huv]
-    simp only [alg, X, Subalgebra.coe_add, Algebra.algebraMap_eq_smul_one, smul_mul_assoc,
-      one_mul]
-    rfl
+  have hCH : X * X = alg t * X - alg d := mk_mul_self_eq_trace_det hxA
+  obtain ⟨u, v, ha⟩ : ∃ u v : F, a = alg u + alg v * X :=
+    exists_eq_algebraMap_add_mul hA hxA hx a
   by_cases hv : v = 0
   · rw [ha, hv, map_zero, zero_mul, add_zero]
     exact isSeparable_algebraMap u
@@ -512,11 +518,7 @@ theorem _root_.Matrix.IsCartanSubalgebra.nonempty_algEquiv_prod_or_isField
   set d := x.det
   let X : A := ⟨x, hxA⟩
   let alg := algebraMap F A
-  have hCH : X * X = alg t * X - alg d := by
-    apply Subtype.ext
-    simp only [Subalgebra.coe_mul, Subalgebra.coe_sub, Subalgebra.coe_algebraMap, alg, X]
-    rw [mul_self_eq_trace_smul_sub_det_smul, Algebra.algebraMap_eq_smul_one,
-      Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
+  have hCH : X * X = alg t * X - alg d := mk_mul_self_eq_trace_det hxA
   have hXne : ∀ c : F, X ≠ alg c := fun c h => hx c (congrArg Subtype.val h)
   by_cases hroot : ∃ r : F, r * r - t * r + d = 0
   · obtain ⟨r, hr0⟩ := hroot
@@ -564,14 +566,8 @@ theorem _root_.Matrix.IsCartanSubalgebra.nonempty_algEquiv_prod_or_isField
     right
     push Not at hroot
     refine ⟨⟨0, 1, zero_ne_one⟩, mul_comm, fun {a} ha => ?_⟩
-    have hmem : (a : Matrix (Fin 2) (Fin 2) F) ∈ Subalgebra.toSubmodule A := a.2
-    rw [toSubmodule_eq_span_pair hr hxA hx, Submodule.mem_span_pair] at hmem
-    obtain ⟨u, v, huv⟩ := hmem
-    have ha' : a = alg u + alg v * X := by
-      apply Subtype.ext
-      rw [← huv]
-      simp only [alg, X, Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
-      rfl
+    obtain ⟨u, v, ha'⟩ : ∃ u v : F, a = alg u + alg v * X :=
+      exists_eq_algebraMap_add_mul hr hxA hx a
     set N := u * u + u * v * t + v * v * d
     have hN : N ≠ 0 := by
       by_cases hv : v = 0

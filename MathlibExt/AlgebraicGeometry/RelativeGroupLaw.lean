@@ -107,38 +107,18 @@ theorem mul_inv_cancel {R : Type u} [CommRing R] {A : Scheme.{u}}
     {f : A ⟶ Spec (CommRingCat.of R)} (G : RelativeGroupLaw R f) {T : Scheme.{u}}
     (t : T ⟶ Spec (CommRingCat.of R)) (x : Over.mk t ⟶ Over.mk f) :
     G.mul t x (G.inv t x) = G.one t := by
-  calc G.mul t x (G.inv t x)
-      = G.mul t (G.one t) (G.mul t x (G.inv t x)) := (G.one_mul t _).symm
-    _ = G.mul t (G.mul t (G.inv t (G.inv t x)) (G.inv t x)) (G.mul t x (G.inv t x)) := by
-        rw [G.inv_mul_cancel t (G.inv t x)]
-    _ = G.mul t (G.inv t (G.inv t x)) (G.mul t (G.inv t x) (G.mul t x (G.inv t x))) := by
-        rw [G.mul_assoc]
-    _ = G.mul t (G.inv t (G.inv t x)) (G.mul t (G.mul t (G.inv t x) x) (G.inv t x)) := by
-        rw [G.mul_assoc]
-    _ = G.mul t (G.inv t (G.inv t x)) (G.mul t (G.one t) (G.inv t x)) := by
-        rw [G.inv_mul_cancel]
-    _ = G.mul t (G.inv t (G.inv t x)) (G.inv t x) := by rw [G.one_mul]
-    _ = G.one t := G.inv_mul_cancel t (G.inv t x)
+  let _ := G.pointGroup t
+  exact _root_.mul_inv_cancel x
 
 theorem one_natural {R : Type u} [CommRing R] {A : Scheme.{u}}
     {f : A ⟶ Spec (CommRingCat.of R)} (G : RelativeGroupLaw R f) {T T' : Scheme.{u}}
     (t : T ⟶ Spec (CommRingCat.of R)) (t' : T' ⟶ Spec (CommRingCat.of R))
     (ψ : T' ⟶ T) (hψ : ψ ≫ t = t') :
     Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t = G.one t' := by
-  have h : G.mul t' (Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t) (Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t) =
-      Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t := by
-    rw [← G.mul_natural t t' ψ hψ, G.one_mul]
-  calc Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t
-      = G.mul t' (G.one t') (Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t) := (G.one_mul t' _).symm
-    _ = G.mul t' (G.mul t' (G.inv t' (Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t))
-          (Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t)) (Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t) := by
-        rw [G.inv_mul_cancel]
-    _ = G.mul t' (G.inv t' (Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t))
-          (G.mul t' (Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t) (Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t)) := by
-        rw [G.mul_assoc]
-    _ = G.mul t' (G.inv t' (Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t))
-          (Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ G.one t) := by rw [h]
-    _ = G.one t' := G.inv_mul_cancel t' _
+  let _ := G.pointGroup t
+  let _ := G.pointGroup t'
+  exact (MonoidHom.mk' (fun x => Over.homMk (U := Over.mk t') (V := Over.mk t) ψ hψ ≫ x)
+    (G.mul_natural t t' ψ hψ)).map_one
 
 /-- The presheaf of groups on schemes over the base given by the points
 of a relative group law. -/

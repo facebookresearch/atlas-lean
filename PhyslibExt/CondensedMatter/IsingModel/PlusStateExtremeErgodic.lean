@@ -66,43 +66,46 @@ variable {E : Type*}
 private lemma ne_top_of_add_eq_one {a b : ℝ≥0∞} (hab : a + b = 1) : a ≠ ⊤ ∧ b ≠ ⊤ :=
   ENNReal.add_ne_top.1 (hab ▸ ENNReal.one_ne_top)
 
+/-- If `μ = a • ν₁ + b • ν₂` with `a + b = 1` in `ℝ≥0∞` and `ν₁`, `ν₂` finite, then
+`μ.real A = a.toReal * ν₁.real A + b.toReal * ν₂.real A` for every set `A`. -/
+private lemma real_apply_of_eq_convex {μ ν₁ ν₂ : Measure (ConfigSpace E)} {a b : ℝ≥0∞}
+    [IsFiniteMeasure ν₁] [IsFiniteMeasure ν₂] (hab : a + b = 1)
+    (hconv : μ = a • ν₁ + b • ν₂) (A : Set (ConfigSpace E)) :
+    μ.real A = a.toReal * ν₁.real A + b.toReal * ν₂.real A := by
+  obtain ⟨hat, hbt⟩ := ne_top_of_add_eq_one hab
+  rw [hconv, measureReal_add_apply (ENNReal.mul_ne_top hat (measure_ne_top ν₁ A))
+    (ENNReal.mul_ne_top hbt (measure_ne_top ν₂ A)), measureReal_ennreal_smul_apply,
+    measureReal_ennreal_smul_apply]
+
+/-- If `p = a.toReal * p₁ + b.toReal * p₂` with `0 < a`, `0 < b` and `a + b = 1` in `ℝ≥0∞`, and
+both `p₁ ≤ p` and `p₂ ≤ p`, then `p₁ = p` and `p₂ = p`. -/
+private lemma eq_of_convex_of_le {a b : ℝ≥0∞} (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1)
+    {p p₁ p₂ : ℝ} (hp : p = a.toReal * p₁ + b.toReal * p₂) (h₁ : p₁ ≤ p) (h₂ : p₂ ≤ p) :
+    p₁ = p ∧ p₂ = p := by
+  obtain ⟨hat, hbt⟩ := ne_top_of_add_eq_one hab
+  have hαβ : a.toReal + b.toReal = 1 := by
+    rw [← ENNReal.toReal_add hat hbt, hab, ENNReal.toReal_one]
+  have hαpos : 0 < a.toReal := ENNReal.toReal_pos ha.ne' hat
+  have hβpos : 0 < b.toReal := ENNReal.toReal_pos hb.ne' hbt
+  have hseg : p ∈ openSegment ℝ p₁ p₂ :=
+    ⟨a.toReal, b.toReal, hαpos, hβpos, hαβ, by simp only [smul_eq_mul]; exact hp.symm⟩
+  -- Distinct endpoints would put `p` strictly below `max p₁ p₂ ≤ p`.
+  have heq : p₁ = p₂ := by
+    by_contra hne
+    rw [openSegment_eq_Ioo' hne] at hseg
+    exact lt_irrefl p (hseg.2.trans_le (max_le h₁ h₂))
+  rw [heq, openSegment_same, Set.mem_singleton_iff] at hseg
+  exact ⟨heq.trans hseg.symm, hseg.symm⟩
+
 lemma gec_convexSummand_eq_on_clopen {μ ν₁ ν₂ : Measure (ConfigSpace E)} {a b : ℝ≥0∞}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
     (ha : 0 < a) (hb : 0 < b) (hab : a + b = 1)
     (hconv : μ = a • ν₁ + b • ν₂)
     (h1 : ν₁ ≼c μ) (h2 : ν₂ ≼c μ) :
     μ ≼c ν₁ := by
-  obtain ⟨hat, hbt⟩ := ne_top_of_add_eq_one hab
   intro A hAcl hAu
-  set p := μ.real A with hp
-  set p₁ := ν₁.real A with hp1
-  set p₂ := ν₂.real A with hp2
-  set α := a.toReal with hα
-  set β := b.toReal with hβ
-  have hμA : μ A = a * ν₁ A + b * ν₂ A := by
-    rw [hconv]; simp [add_apply, smul_apply]
-  have hreal : p = α * p₁ + β * p₂ := by
-    rw [hp, hp1, hp2, hα, hβ]
-    unfold Measure.real
-    rw [hμA, ENNReal.toReal_add (ENNReal.mul_ne_top hat (measure_ne_top ν₁ A))
-      (ENNReal.mul_ne_top hbt (measure_ne_top ν₂ A)), ENNReal.toReal_mul, ENNReal.toReal_mul]
-  have hαβ : α + β = 1 := by
-    rw [hα, hβ, ← ENNReal.toReal_add hat hbt, hab, ENNReal.toReal_one]
-  have hαpos : 0 < α := by rw [hα]; exact ENNReal.toReal_pos ha.ne' hat
-  have hβpos : 0 < β := by rw [hβ]; exact ENNReal.toReal_pos hb.ne' hbt
-  have hd1 : p₁ ≤ p := h1 A hAcl hAu
-  have hd2 : p₂ ≤ p := h2 A hAcl hAu
-
-  have hzero : α * (p - p₁) + β * (p - p₂) = 0 := by
-    have : α * (p - p₁) + β * (p - p₂) = (α + β) * p - (α * p₁ + β * p₂) := by ring
-    rw [this, hαβ, ← hreal]; ring
-  have ht1 : 0 ≤ α * (p - p₁) := mul_nonneg hαpos.le (by linarith)
-  have ht2 : 0 ≤ β * (p - p₂) := mul_nonneg hβpos.le (by linarith)
-  have h1eq : α * (p - p₁) = 0 := by linarith
-  have hp1eq : p = p₁ := by
-    have := (mul_eq_zero.mp h1eq).resolve_left hαpos.ne'
-    linarith
-  exact le_of_eq hp1eq
+  exact (eq_of_convex_of_le ha hb hab (real_apply_of_eq_convex hab hconv A)
+    (h1 A hAcl hAu) (h2 A hAcl hAu)).1.ge
 
 lemma gec_max_extreme [Countable E] {μ ν₁ ν₂ : Measure (ConfigSpace E)} {a b : ℝ≥0∞}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]
@@ -122,40 +125,16 @@ lemma gec_min_extreme [Countable E] {μ ν₁ ν₂ : Measure (ConfigSpace E)} {
     (hconv : μ = a • ν₁ + b • ν₂)
     (h1 : μ ≼c ν₁) (h2 : μ ≼c ν₂) :
     ν₁ = μ ∧ ν₂ = μ := by
-  obtain ⟨hat, hbt⟩ := ne_top_of_add_eq_one hab
-  have key : ∀ (w₁ w₂ : Measure (ConfigSpace E)) (s t : ℝ≥0∞),
-      IsProbabilityMeasure w₁ → IsProbabilityMeasure w₂ → 0 < s → 0 < t → s + t = 1 →
-      s ≠ ⊤ → t ≠ ⊤ → μ = s • w₁ + t • w₂ → μ ≼c w₁ → μ ≼c w₂ → w₁ ≼c μ := by
-    intro w₁ w₂ s t hw1 hw2 hs ht hst hsT htT hcv hm1 hm2 A hAcl hAu
-    have hμA : μ A = s * w₁ A + t * w₂ A := by
-      rw [hcv]; simp [add_apply, smul_apply]
-    have hreal : μ.real A = s.toReal * w₁.real A + t.toReal * w₂.real A := by
-      unfold Measure.real
-      rw [hμA, ENNReal.toReal_add (ENNReal.mul_ne_top hsT (measure_ne_top w₁ A))
-        (ENNReal.mul_ne_top htT (measure_ne_top w₂ A)), ENNReal.toReal_mul, ENNReal.toReal_mul]
-    have hst' : s.toReal + t.toReal = 1 := by
-      rw [← ENNReal.toReal_add hsT htT, hst, ENNReal.toReal_one]
-    have hspos : 0 < s.toReal := ENNReal.toReal_pos hs.ne' hsT
-    have htpos : 0 < t.toReal := ENNReal.toReal_pos ht.ne' htT
-    have hd1 : μ.real A ≤ w₁.real A := hm1 A hAcl hAu
-    have hd2 : μ.real A ≤ w₂.real A := hm2 A hAcl hAu
-    have hzero : s.toReal * (w₁.real A - μ.real A) + t.toReal * (w₂.real A - μ.real A) = 0 := by
-      have : s.toReal * (w₁.real A - μ.real A) + t.toReal * (w₂.real A - μ.real A)
-          = (s.toReal * w₁.real A + t.toReal * w₂.real A) - (s.toReal + t.toReal) * μ.real A := by
-        ring
-      rw [this, hst', ← hreal]; ring
-    have ht1 : 0 ≤ s.toReal * (w₁.real A - μ.real A) := mul_nonneg hspos.le (by linarith)
-    have ht2 : 0 ≤ t.toReal * (w₂.real A - μ.real A) := mul_nonneg htpos.le (by linarith)
-    have h1eq : s.toReal * (w₁.real A - μ.real A) = 0 := by linarith
-    have hp1eq : w₁.real A = μ.real A := by
-      have := (mul_eq_zero.mp h1eq).resolve_left hspos.ne'
-      linarith
-    exact le_of_eq hp1eq
-  have hν1 : ν₁ ≼c μ := key ν₁ ν₂ a b ‹_› ‹_› ha hb hab hat hbt hconv h1 h2
-  have hν2 : ν₂ ≼c μ :=
-    key ν₂ ν₁ b a ‹_› ‹_› hb ha (by rw [add_comm]; exact hab) hbt hat
-      (by rw [hconv, add_comm]) h2 h1
-  exact ⟨gsi_clopen_antisymm hν1 h1, gsi_clopen_antisymm hν2 h2⟩
+  -- Negating the reals turns the lower bounds `μ ≼c νᵢ` into upper bounds.
+  have key : ∀ A, IsClopen A → IsUpperSet A → ν₁.real A = μ.real A ∧ ν₂.real A = μ.real A := by
+    intro A hAcl hAu
+    have hneg : -μ.real A = a.toReal * -ν₁.real A + b.toReal * -ν₂.real A := by
+      rw [real_apply_of_eq_convex hab hconv A]; ring
+    have := eq_of_convex_of_le ha hb hab hneg (neg_le_neg (h1 A hAcl hAu))
+      (neg_le_neg (h2 A hAcl hAu))
+    constructor <;> linarith [this.1, this.2]
+  exact ⟨gsi_clopen_antisymm (fun A hAcl hAu => (key A hAcl hAu).1.le) h1,
+    gsi_clopen_antisymm (fun A hAcl hAu => (key A hAcl hAu).2.le) h2⟩
 
 lemma gec_plusState_extreme (β h : ℝ) (hβ : 0 ≤ β) (hh : 0 ≤ h)
     {ν₁ ν₂ : Measure (ConfigSpace (Site d))} [IsProbabilityMeasure ν₁] [IsProbabilityMeasure ν₂]

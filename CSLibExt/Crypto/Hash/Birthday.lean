@@ -148,6 +148,12 @@ private theorem one_sub_sum_le_prod (x : ℕ → ℝ) (n : ℕ) (h0 : ∀ i < n,
       (fun i hi => h1 i (by omega))) (sub_nonneg.mpr (h1 n (by omega)))
     nlinarith [h0 n (by omega)]
 
+omit [Nonempty α] in
+/-- For a finite type of cardinality `N` and `q : ℕ`, `∑_{i < q} i / N = q (q - 1) / (2 N)`. -/
+private theorem sum_range_div_card :
+    ∑ i ∈ range q, (i : ℝ) / Fintype.card α = q * (q - 1) / (2 * Fintype.card α) := by
+  rw [← sum_div, sum_range_cast, div_div]
+
 private theorem collisionProb_le_one : collisionProb α q ≤ 1 := by
   rw [collisionProb_eq, sub_le_self_iff]
   positivity
@@ -166,10 +172,7 @@ theorem collisionProb_le :
       (fun i _ => by positivity) (fun i hi => by
         rw [div_le_one hN]
         exact_mod_cast (hi.trans_le hq).le)
-    have hsum : ∑ i ∈ range q, (i : ℝ) / Fintype.card α = q * (q - 1) / (2 * Fintype.card α) := by
-      rw [← sum_div, sum_range_cast]
-      field_simp
-    rw [hsum] at h
+    rw [sum_range_div_card α q] at h
     linarith
   · refine (collisionProb_le_one α q).trans ?_
     rw [le_div_iff₀ (by positivity), one_mul]
@@ -186,11 +189,7 @@ theorem one_sub_exp_le_collisionProb :
   have hN : (0 : ℝ) < Fintype.card α := by exact_mod_cast Fintype.card_pos
   rcases le_or_gt q (Fintype.card α) with hq | hq
   · rw [collisionProb_eq, descFactorial_div_pow α q hq, sub_le_sub_iff_left]
-    have hsum : -(q * (q - 1) / (2 * Fintype.card α)) =
-        ∑ i ∈ range q, -((i : ℝ) / Fintype.card α) := by
-      rw [sum_neg_distrib, ← sum_div, sum_range_cast]
-      field_simp
-    rw [hsum, Real.exp_sum]
+    rw [← sum_range_div_card α q, ← Finset.sum_neg_distrib, Real.exp_sum]
     refine prod_le_prod₀ (fun i hi => ?_) (fun i _ => ?_)
     · rw [sub_nonneg, div_le_one hN]
       exact_mod_cast (mem_range.mp hi).le.trans hq
@@ -199,6 +198,12 @@ theorem one_sub_exp_le_collisionProb :
     rw [collisionProb_eq, hD, Nat.cast_zero, zero_div, sub_zero]
     linarith [Real.exp_pos (-(q * (q - 1) / (2 * Fintype.card α)))]
 
+omit [Nonempty α] in
+/-- For a finite type of cardinality `N` and `q : ℕ`, `0 ≤ q (q - 1) / (2 N)`. -/
+private theorem quad_div_nonneg : (0 : ℝ) ≤ q * (q - 1) / (2 * Fintype.card α) := by
+  rw [← sum_range_div_card α q]
+  exact sum_nonneg fun i _ => by positivity
+
 /-- **Birthday lower bound, rational form.** Let $\alpha$ be a nonempty finite set with $N$
 elements, $q$ a natural number, and $x = q (q - 1) / (2 N)$. The probability that $q$ independent
 uniform samples from $\alpha$ contain a collision is at least $x / (1 + x)$. -/
@@ -206,12 +211,7 @@ theorem div_one_add_le_collisionProb :
     (q * (q - 1) / (2 * Fintype.card α)) / (1 + q * (q - 1) / (2 * Fintype.card α)) ≤
       collisionProb α q := by
   set x : ℝ := q * (q - 1) / (2 * Fintype.card α)
-  have hx : 0 ≤ x := by
-    rcases Nat.eq_zero_or_pos q with h | h
-    · simp [x, h]
-    · have : (1 : ℝ) ≤ q := by exact_mod_cast h
-      have hN : (0 : ℝ) < Fintype.card α := by exact_mod_cast Fintype.card_pos
-      positivity
+  have hx : 0 ≤ x := quad_div_nonneg α q
   refine le_trans ?_ (one_sub_exp_le_collisionProb α q)
   have hexp : Real.exp (-x) ≤ 1 / (1 + x) := by
     rw [Real.exp_neg, ← one_div]
@@ -230,11 +230,7 @@ theorem collisionProb_ge (h : (q : ℝ) * (q - 1) ≤ 2 * Fintype.card α) :
   have hN : (0 : ℝ) < Fintype.card α := by exact_mod_cast Fintype.card_pos
   refine le_trans ?_ (div_one_add_le_collisionProb α q)
   set x : ℝ := q * (q - 1) / (2 * Fintype.card α)
-  have hx0 : 0 ≤ x := by
-    rcases Nat.eq_zero_or_pos q with h | h
-    · simp [x, h]
-    · have : (1 : ℝ) ≤ q := by exact_mod_cast h
-      positivity
+  have hx0 : 0 ≤ x := quad_div_nonneg α q
   have hx1 : x ≤ 1 := by rw [div_le_one (by positivity)]; exact h
   have h4 : (q : ℝ) * (q - 1) / (4 * Fintype.card α) = x / 2 := by
     simp only [x]

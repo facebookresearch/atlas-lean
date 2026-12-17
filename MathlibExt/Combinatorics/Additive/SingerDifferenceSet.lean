@@ -189,6 +189,23 @@ private lemma sgN4 {q : ℕ} [Finite L]
   exact mul_dvd_mul_iff_left (ne_of_gt hKpos)
 
 omit [Fintype L] in
+/-- Let `K` be a field with `q` elements and `L` a finite field extending `K` with degree 3.
+If `g` generates `Lˣ`, then for each `k : ℕ` there is a unit `c : Kˣ` whose image in `L`
+times `g ^ (k % N)` equals `g ^ k`, where `N = q ^ 2 + q + 1`. -/
+private lemma pow_eq_algebraMap_unit_mul_pow_mod {q : ℕ} [Finite L]
+    (hqK : Fintype.card K = q) (hfr : Module.finrank K L = 3)
+    (g : Lˣ) (hg : ∀ x : Lˣ, x ∈ Subgroup.zpowers g) (k : ℕ) :
+    ∃ c : Kˣ, (g : L) ^ k = algebraMap K L (c : K) * (g : L) ^ (k % (q ^ 2 + q + 1)) := by
+  obtain ⟨c, hc⟩ := (sgN4 hqK hfr g hg ((q ^ 2 + q + 1) * (k / (q ^ 2 + q + 1)))).mpr
+    (dvd_mul_right _ _)
+  have hc0 : c ≠ 0 := by
+    rintro rfl
+    rw [map_zero] at hc
+    exact pow_ne_zero _ (Units.ne_zero g) hc.symm
+  refine ⟨Units.mk0 c hc0, ?_⟩
+  rw [Units.val_mk0, hc, ← pow_add, Nat.div_add_mod]
+
+omit [Fintype L] in
 /-- Membership of `γ ^ k` in `W` depends only on `k % N`. -/
 private lemma sgN5 {q : ℕ} [Finite L]
     (hqK : Fintype.card K = q) (hfr : Module.finrank K L = 3)
@@ -196,24 +213,9 @@ private lemma sgN5 {q : ℕ} [Finite L]
     (W : Submodule K L) (k : ℕ) :
     (g : L) ^ k ∈ W ↔ (g : L) ^ (k % (q ^ 2 + q + 1)) ∈ W := by
   classical
-  have hdvd : (q ^ 2 + q + 1) ∣ (q ^ 2 + q + 1) * (k / (q ^ 2 + q + 1)) :=
-    dvd_mul_right _ _
-  obtain ⟨c, hc⟩ := (sgN4 hqK hfr g hg _).mpr hdvd
-  have hg0 : (g : L) ≠ 0 := Units.ne_zero g
-  have hpow0 : (g : L) ^ ((q ^ 2 + q + 1) * (k / (q ^ 2 + q + 1))) ≠ 0 :=
-    pow_ne_zero _ hg0
-  have hc0 : c ≠ 0 := by
-    intro hz
-    rw [hz, map_zero] at hc
-    exact hpow0 hc.symm
-  have hdecomp : (g : L) ^ k
-      = algebraMap K L c * (g : L) ^ (k % (q ^ 2 + q + 1)) := by
-    conv_lhs => rw [← Nat.div_add_mod k (q ^ 2 + q + 1), pow_add]
-    rw [← hc]
-  have hsmul : algebraMap K L c * (g : L) ^ (k % (q ^ 2 + q + 1))
-      = c • ((g : L) ^ (k % (q ^ 2 + q + 1))) := (Algebra.smul_def c _).symm
-  rw [hdecomp, hsmul]
-  exact Submodule.smul_mem_iff W hc0
+  obtain ⟨c, hdecomp⟩ := pow_eq_algebraMap_unit_mul_pow_mod hqK hfr g hg k
+  rw [hdecomp, ← Algebra.smul_def]
+  exact Submodule.smul_mem_iff W c.ne_zero
 
 omit [Fintype L] in
 /-- Corollary: shifting the exponent by `x.val` matches addition in `ZMod N`. -/
@@ -361,21 +363,11 @@ private lemma sgN6count {q : ℕ} [DecidableEq K] [Finite L]
       have hTW : (k : ZMod (q ^ 2 + q + 1)) ∈ sgT q g W := by
         rw [sgTmem g W _, hmod]
         exact (sgN5 hqK hfr g hg W k).mp hyWk
-      have hdvd : (q ^ 2 + q + 1) ∣ (q ^ 2 + q + 1) * (k / (q ^ 2 + q + 1)) :=
-        dvd_mul_right _ _
-      obtain ⟨cK, hcK⟩ := (sgN4 hqK hfr g hg _).mpr hdvd
-      have hpow0 : (g : L) ^ ((q ^ 2 + q + 1) * (k / (q ^ 2 + q + 1))) ≠ 0 :=
-        pow_ne_zero _ hg0
-      have hcK0 : cK ≠ 0 := by
-        intro hz
-        rw [hz, map_zero] at hcK
-        exact hpow0 hcK.symm
-      refine ⟨⟨(k : ZMod (q ^ 2 + q + 1)), Units.mk0 cK hcK0⟩,
+      obtain ⟨c, hdecomp⟩ := pow_eq_algebraMap_unit_mul_pow_mod hqK hfr g hg k
+      refine ⟨⟨(k : ZMod (q ^ 2 + q + 1)), c⟩,
         Finset.mem_product.mpr ⟨hTW, Finset.mem_univ _⟩, ?_⟩
-      change algebraMap K L ((Units.mk0 cK hcK0 : Kˣ) : K)
-          * (g : L) ^ ((k : ZMod (q ^ 2 + q + 1)).val) = y
-      rw [show ((Units.mk0 cK hcK0 : Kˣ) : K) = cK from rfl, hmod, hcK,
-        ← pow_add, Nat.div_add_mod k (q ^ 2 + q + 1), hk]
+      change algebraMap K L (c : K) * (g : L) ^ ((k : ZMod (q ^ 2 + q + 1)).val) = y
+      rw [hmod, ← hdecomp, hk]
   have hcard_img : (Finset.image
       (fun p : ZMod (q ^ 2 + q + 1) × Kˣ =>
         algebraMap K L (p.2 : K) * (g : L) ^ p.1.val)
