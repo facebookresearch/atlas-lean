@@ -8,6 +8,9 @@ The local bending of a smooth surface can determine the global shape of its encl
 - [Comparing exterior routes with travel along the boundary](exterior-routes.md)
 - [How little space a curvature-controlled boundary can enclose](small-inballs.md)
 - [When a unit ball must fit](guaranteed-inballs.md)
+- [Attaching two orientable tubes to three spheres yields a sphere and a torus](three-spheres-first-tubing.md)
+- [Attaching two orientable tubes to a sphere and a torus yields a genus-two surface](sphere-torus-second-tubing.md)
+- [Vanishing boundary homology forces vanishing first homology inside](boundary-mod-two-homology.md)
 
 ## Sources
 
