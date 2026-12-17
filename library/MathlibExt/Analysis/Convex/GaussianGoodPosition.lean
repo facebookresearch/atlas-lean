@@ -20,23 +20,24 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 # A position of large Gaussian mass for a symmetric convex body
 
 Let `K` be a symmetric convex body of volume one in an `n`-dimensional real inner product space.
-Following Regev and Stephens-Davidowitz, we combine Urysohn's inequality with the `ℓℓ*` theorem
-of Figiel–Tomczak-Jaegermann, Lewis and Pisier to find a determinant-one map `A` such that the
-Gaussian mass of `A K` with parameter `1 / (10 (log n + 2))` is at least `2/3`.
+Following Section 4.1 of Regev and Stephens-Davidowitz, we combine Urysohn's inequality with the
+conclusion of the `ℓℓ*` theorem (their Theorem 4.7, taken here as a hypothesis) to find a
+determinant-one map `A` such that the Gaussian mass of `A K` with parameter `1 / (10 (log n + 2))`
+is at least `2/3`.
 
-* `lt_ellNorm_innerPolar` (Lemma 4.9): `n / (2π√e) < ℓ_{K°}((A⁻¹)ᵀ)` for every determinant-one
+* `lt_ellNorm_innerPolar` (Lemma 4.8): `n / (2π√e) < ℓ_{K°}((A⁻¹)ᵀ)` for every determinant-one
   `A`; it follows from Urysohn's inequality and the bound `Γ(x + 1) > (x / e)^x`.
-* `ellNorm_le_two_sqrt_exp_mul` (Corollary 4.10): an `ℓℓ*` bound
+* `ellNorm_le_two_sqrt_exp_mul` (Corollary 4.9): an `ℓℓ*` bound
   `ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ n (log₂ n + 2) / π` gives `ℓ_K(A) ≤ 2√e (log₂ n + 2)`.
 * `one_sub_ellNorm_sq_div_le_gaussMass` (Markov's inequality):
   `1 - ℓ_K(A)² / t² ≤ γ_{1/t}(A⁻¹ K)`.
-* `exists_position_gaussMass_ge` (Theorem 4.7 at the parameter `10 (log n + 2)`), assuming the
+* `exists_position_gaussMass_ge` (Theorem 4.6 at the parameter `10 (log n + 2)`), assuming the
   conclusion of the `ℓℓ*` theorem.
 
 ## References
 
-* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024, Section 4.1.
+* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Section 4.1.
 -/
 
 @[expose] public section
@@ -68,7 +69,11 @@ private theorem gauge_preimage (B : E →L[ℝ] E) (S : Set E) (x : E) :
   rw [gauge_def', gauge_def']
   simp only [mem_preimage, map_smul]
 
-/-- The polar body of `A⁻¹ K` is the preimage of `K°` under `(A⁻¹)ᵀ`. -/
+/-- **Polar body of a linear image.** Let $E$ be a finite-dimensional real inner product space, $K
+\subseteq E$ any set and $A$ an invertible linear map of $E$. Writing $S^\circ = \{ x : \langle y, x
+\rangle \le 1 \text{ for all } y \in S \}$ for the polar body of a set $S$, we have $(A^{-1}
+K)^\circ = \{ x \in E : (A^{-1})^T x \in K^\circ \}$, where $(A^{-1})^T$ is the adjoint of $A^{-1}$.
+-/
 theorem innerPolar_image_symm (K : Set E) (A : E ≃L[ℝ] E) :
     innerPolar (A.symm '' K) = ((A.symm : E →L[ℝ] E).adjoint) ⁻¹' innerPolar K := by
   ext z
@@ -77,9 +82,21 @@ theorem innerPolar_image_symm (K : Set E) (A : E ≃L[ℝ] E) :
 
 variable [MeasurableSpace E] [BorelSpace E]
 
-/-- **Lemma 4.9 of Regev–Stephens-Davidowitz.** For a compact convex symmetric `K` of volume
-one with `0` in its interior and a determinant-one `A`,
-`n / (2π√e) < ℓ_{K°}((A⁻¹)ᵀ)`, where `n` is the dimension. -/
+/-- **Lower bound for the $\ell$-norm of the polar body.** Let $E$ be a real inner product space of
+finite dimension $n \ge 1$, with its standard Lebesgue measure (the unit cube of every orthonormal
+basis has volume $1$), let $K \subseteq E$ be compact, convex, symmetric about the origin ($-x \in
+K$ whenever $x \in K$), with the origin in its interior and of volume $1$, and let $A$ be a linear
+map of $E$ with $\det A = 1$. Then $n / (2 \pi \sqrt{e}) < \ell_{K^\circ}((A^{-1})^T)$.
+
+Here the gauge of a set $S$ is $g_S(x) = \inf \{ r > 0 : x \in r S \}$, with the convention $\inf
+\emptyset = 0$; the polar body of a set $S$ is $S^\circ = \{ x : \langle y, x \rangle \le 1 \text{
+for all } y \in S \}$; and the $\ell$-norm of a linear map $B$ of $E$ with respect to a set $S$ is
+$\ell_S(B) = \bigl( \int_E g_S(Bx)^2 e^{-\pi \lVert x \rVert^2} \, dx \bigr)^{1/2}$, a square root
+of an integral that is finite when $S$ is bounded and contains a ball about the origin, as all sets
+here do. For an invertible linear map $A$, $(A^{-1})^T$ denotes the adjoint of $A^{-1}$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 4.1, Lemma 4.8. -/
 theorem lt_ellNorm_innerPolar (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K) (hvol : volume K = 1)
     (hn : 1 ≤ finrank ℝ E) (A : E ≃L[ℝ] E) (hA : LinearMap.det (A : E →ₗ[ℝ] E) = 1) :
@@ -135,7 +152,19 @@ theorem lt_ellNorm_innerPolar (K : Set E) (hconv : Convex ℝ K) (hcomp : IsComp
         field_simp
     _ < _ := mul_lt_mul_of_pos_left h2 (by positivity)
 
-/-- From a bound `ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ L` and Lemma 4.9, `ℓ_K(A) ≤ L (2π√e) / n`. -/
+/-- **An $\ell$-norm bound from a product bound.** Let $E$ be a real inner product space of finite
+dimension $n \ge 1$, with its standard Lebesgue measure (the unit cube of every orthonormal basis
+has volume $1$), let $K \subseteq E$ be compact, convex, symmetric about the origin ($-x \in K$
+whenever $x \in K$), with the origin in its interior and of volume $1$, let $A$ be a linear map of
+$E$ with $\det A = 1$, and let $L$ be real. If $\ell_K(A) \, \ell_{K^\circ}((A^{-1})^T) \le L$, then
+$\ell_K(A) \le 2 \pi \sqrt{e} \, L / n$.
+
+Here the gauge of a set $S$ is $g_S(x) = \inf \{ r > 0 : x \in r S \}$, with the convention $\inf
+\emptyset = 0$; the polar body of a set $S$ is $S^\circ = \{ x : \langle y, x \rangle \le 1 \text{
+for all } y \in S \}$; and the $\ell$-norm of a linear map $B$ of $E$ with respect to a set $S$ is
+$\ell_S(B) = \bigl( \int_E g_S(Bx)^2 e^{-\pi \lVert x \rVert^2} \, dx \bigr)^{1/2}$, a square root
+of an integral that is finite when $S$ is bounded and contains a ball about the origin, as all sets
+here do. For an invertible linear map $A$, $(A^{-1})^T$ denotes the adjoint of $A^{-1}$. -/
 theorem ellNorm_le_of_mul_le (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K) (hvol : volume K = 1)
     (hn : 1 ≤ finrank ℝ E) (A : E ≃L[ℝ] E) (hA : LinearMap.det (A : E →ₗ[ℝ] E) = 1) {L : ℝ}
@@ -151,8 +180,23 @@ theorem ellNorm_le_of_mul_le (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompa
   have := mul_le_mul_of_nonneg_right h1 hc.le
   rwa [mul_assoc, div_mul_cancel₀ _ hc.ne'] at this
 
-/-- **Corollary 4.10 of Regev–Stephens-Davidowitz.** If
-`ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ n (log₂ n + 2) / π`, then `ℓ_K(A) ≤ 2√e (log₂ n + 2)`. -/
+/-- **An $\ell$-norm bound from the $\ell\ell^*$ bound.** Let $E$ be a real inner product space of
+finite dimension $n \ge 1$, with its standard Lebesgue measure (the unit cube of every orthonormal
+basis has volume $1$), let $K \subseteq E$ be compact, convex, symmetric about the origin ($-x \in
+K$ whenever $x \in K$), with the origin in its interior and of volume $1$, and let $A$ be a linear
+map of $E$ with $\det A = 1$. If $\ell_K(A) \, \ell_{K^\circ}((A^{-1})^T) \le n (\log_2 n + 2) /
+\pi$, then $\ell_K(A) \le 2 \sqrt{e} \, (\log_2 n + 2)$.
+
+Here the gauge of a set $S$ is $g_S(x) = \inf \{ r > 0 : x \in r S \}$, with the convention $\inf
+\emptyset = 0$; the polar body of a set $S$ is $S^\circ = \{ x : \langle y, x \rangle \le 1 \text{
+for all } y \in S \}$; and the $\ell$-norm of a linear map $B$ of $E$ with respect to a set $S$ is
+$\ell_S(B) = \bigl( \int_E g_S(Bx)^2 e^{-\pi \lVert x \rVert^2} \, dx \bigr)^{1/2}$, a square root
+of an integral that is finite when $S$ is bounded and contains a ball about the origin, as all sets
+here do. For an invertible linear map $A$, $(A^{-1})^T$ denotes the adjoint of $A^{-1}$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 4.1, Corollary 4.9, which derives this bound from Theorem
+4.7 and Lemma 4.8. -/
 theorem ellNorm_le_two_sqrt_exp_mul (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K) (hvol : volume K = 1)
     (hn : 1 ≤ finrank ℝ E) (A : E ≃L[ℝ] E) (hA : LinearMap.det (A : E →ₗ[ℝ] E) = 1)
@@ -166,9 +210,20 @@ theorem ellNorm_le_two_sqrt_exp_mul (K : Set E) (hconv : Convex ℝ K) (hcomp : 
     field_simp
   rwa [heq] at h
 
-/-- **Markov's inequality for the Gaussian mass of a position.** For a compact convex `K` with
-`0` in its interior, a linear equivalence `A` and `t > 0`,
-`1 - ℓ_K(A)² / t² ≤ γ_{1/t}(A⁻¹ K)`. -/
+/-- **Gaussian mass of a position, by Markov's inequality.** Let $E$ be a real inner product space
+of finite dimension $n$, with its standard Lebesgue measure (the unit cube of every orthonormal
+basis has volume $1$). For $s > 0$ and a set $S \subseteq E$, the Gaussian mass of $S$ with
+parameter $s$ is $\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x \rVert^2 / s^2} \, dx$. Let $K
+\subseteq E$ be compact and convex with the origin in its interior, let $A$ be an invertible linear
+map of $E$, and let $t > 0$. Then $1 - \ell_K(A)^2 / t^2 \le \gamma_{1/t}(A^{-1} K)$, where the
+gauge of a set $S$ is $g_S(x) = \inf \{ r > 0 : x \in r S \}$, with the convention $\inf \emptyset =
+0$, and the $\ell$-norm of a linear map $B$ of $E$ with respect to a set $S$ is $\ell_S(B) = \bigl(
+\int_E g_S(Bx)^2 e^{-\pi \lVert x \rVert^2} \, dx \bigr)^{1/2}$, a square root of an integral that
+is finite when $S$ is bounded and contains a ball about the origin, as all sets here do.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 4.1, the proof of Theorem 4.6 (the step that applies
+Markov's inequality). -/
 theorem one_sub_ellNorm_sq_div_le_gaussMass (K : Set E) (hconv : Convex ℝ K)
     (hcomp : IsCompact K) (h0 : (0 : E) ∈ interior K) (A : E ≃L[ℝ] E) {t : ℝ} (ht : 0 < t) :
     1 - ellNorm K A ^ 2 / t ^ 2 ≤ gaussMass (1 / t) (A.symm '' K) := by
@@ -273,11 +328,26 @@ private theorem two_mul_sqrt_three_mul_exp_mul_le (n : ℕ) (hn : 1 ≤ n) :
       ≤ 2 * 2.86 * (1.45 * Real.log n + 2) := by gcongr
     _ ≤ 10 * (Real.log n + 2) := by nlinarith
 
-/-- **Theorem 4.7 of Regev–Stephens-Davidowitz, at the parameter `10 (log n + 2)`.** Let `K` be a
-compact convex symmetric set of volume one with `0` in its interior, in a real inner product space
-of dimension `n ≥ 1`. If some determinant-one `A` satisfies the `ℓℓ*` bound
-`ℓ_K(A) ℓ_{K°}((A⁻¹)ᵀ) ≤ n (log₂ n + 2) / π`, then some determinant-one position `A' K` has
-Gaussian mass `γ_{1/t}(A' K) ≥ 2/3` with `t = revMinkParam n = 10 (log n + 2)`. -/
+/-- **A position of large Gaussian mass, assuming the $\ell\ell^*$ bound.** Let $E$ be a real inner
+product space of finite dimension $n \ge 1$, with its standard Lebesgue measure (the unit cube of
+every orthonormal basis has volume $1$). For $s > 0$ and a set $S \subseteq E$, the Gaussian mass of
+$S$ with parameter $s$ is $\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x \rVert^2 / s^2} \, dx$. Let
+$K \subseteq E$ be compact, convex, symmetric about the origin ($-x \in K$ whenever $x \in K$), with
+the origin in its interior and of volume $1$. Assume that some linear map $A$ of $E$ with $\det A =
+1$ satisfies $\ell_K(A) \, \ell_{K^\circ}((A^{-1})^T) \le n (\log_2 n + 2) / \pi$. Then there is a
+linear map $A'$ of $E$ with $\det A' = 1$ and $\gamma_{1/t}(A' K) \ge 2/3$, where $t = 10 (\log n +
+2)$ with the natural logarithm (the parameter of the reverse Minkowski theorem).
+
+Here the gauge of a set $S$ is $g_S(x) = \inf \{ r > 0 : x \in r S \}$, with the convention $\inf
+\emptyset = 0$; the polar body of a set $S$ is $S^\circ = \{ x : \langle y, x \rangle \le 1 \text{
+for all } y \in S \}$; and the $\ell$-norm of a linear map $B$ of $E$ with respect to a set $S$ is
+$\ell_S(B) = \bigl( \int_E g_S(Bx)^2 e^{-\pi \lVert x \rVert^2} \, dx \bigr)^{1/2}$, a square root
+of an integral that is finite when $S$ is bounded and contains a ball about the origin, as all sets
+here do. For an invertible linear map $A$, $(A^{-1})^T$ denotes the adjoint of $A^{-1}$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 4.1, Theorem 4.6, which proves the conclusion for the
+smaller parameter $2 \sqrt{3e} \, (\log_2 n + 2)$ and obtains the hypothesis from Theorem 4.7. -/
 theorem exists_position_gaussMass_ge (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (h0 : (0 : E) ∈ interior K) (hvol : MeasureTheory.volume K = 1)
     (hn : 1 ≤ finrank ℝ E)

@@ -25,8 +25,8 @@ that `R` satisfies the parallelogram law. Then
 `Z ∫_K Q² ρ - (∫_K Q ρ)² ≤ Z ∫_K R ρ`.
 
 For a diagonal quadratic form `q = Σ aᵢ xᵢ²` and `Q = Σ aᵢ hᵢ xᵢ²`, `R = Σ aᵢ hᵢ² xᵢ²`, this is
-the second-order condition behind the Gaussian (B) theorem of Cordero-Erausquin, Fradelizi and
-Maurey. The proof doubles the variables: `2 (Z ∫ Q² ρ - (∫ Q ρ)²) = ∫∫_{K×K} (Q x - Q y)² ρ ρ`,
+the second-order condition behind the Gaussian (B) theorem. The proof doubles the variables:
+`2 (Z ∫ Q² ρ - (∫ Q ρ)²) = ∫∫_{K×K} (Q x - Q y)² ρ ρ`,
 substitutes `u = x + y`, `w = x - y`, and bounds the inner integral in `w`, which is the second
 moment of a linear function under a log-concave even weight on the symmetric convex set
 `{w | (u + w) / 2 ∈ K, (u - w) / 2 ∈ K}`, by
@@ -35,7 +35,8 @@ moment of a linear function under a log-concave even weight on the symmetric con
 ## References
 
 * D. Cordero-Erausquin, M. Fradelizi, B. Maurey, *The (B) conjecture for the Gaussian measure of
-  dilates of symmetric convex sets and related problems*, J. Funct. Anal. 214 (2004), 410–427.
+  dilates of symmetric convex sets and related problems*, J. Funct. Anal. 214 (2004), 410–427
+  (not read; unverified).
 -/
 
 @[expose] public section
@@ -117,7 +118,12 @@ private theorem fiber_props {K : Set E} (hconv : Convex ℝ K) (hcomp : IsCompac
 
 variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
 
-/-- Over an origin-symmetric measurable set `K`, `∫_K f (-y) dy = ∫_K f y dy`. -/
+/-- **Integrals over symmetric sets.** Let $E$ be a finite-dimensional real inner product space with
+its standard Lebesgue measure (the unit cube of every orthonormal basis has volume $1$), and let $K
+\subseteq E$ be a measurable set that is symmetric about the origin ($-x \in K$ whenever $x \in K$).
+Then for every function $f : E \to \mathbb{R}$, $\int_K f(-y) \, dy = \int_K f(y) \, dy$. Here an
+integral of a function that is not integrable is $0$; the two sides are integrable or not together.
+-/
 theorem setIntegral_comp_neg_of_symm {K : Set E} (hKm : MeasurableSet K)
     (hsymm : ∀ x ∈ K, -x ∈ K) (f : E → ℝ) :
     ∫ y in K, f (-y) = ∫ y in K, f y := by
@@ -131,12 +137,17 @@ theorem setIntegral_comp_neg_of_symm {K : Set E} (hKm : MeasurableSet K)
   rw [h]
   exact integral_neg_eq_self (K.indicator f) volume
 
-/-- **Variance inequality for quadratic functions** (the second-order form of the Gaussian (B)
-theorem). Let `K` be a compact, convex, origin-symmetric set, `q` a continuous convex function
-satisfying the parallelogram law, and `Q`, `R` continuous functions, `R` satisfying the
-parallelogram law. Assume that for every `u` there is `z` with
-`q (w + t • z) = q w + 2 t (Q ((u + w) / 2) - Q ((u - w) / 2)) + t² R u` for all `w`, `t`. Then
-`(∫_K e^{-q}) (∫_K Q² e^{-q}) - (∫_K Q e^{-q})² ≤ (∫_K e^{-q}) (∫_K R e^{-q})`. -/
+/-- **Variance inequality for quadratic weights on symmetric convex sets.** Let $E$ be a
+finite-dimensional real inner product space with its standard Lebesgue measure (the unit cube of
+every orthonormal basis has volume $1$), and let $K \subseteq E$ be compact, convex and symmetric
+about the origin ($-x \in K$ whenever $x \in K$). Let $q : E \to \mathbb{R}$ be continuous and
+convex and satisfy the parallelogram law $q(x + y) + q(x - y) = 2 q(x) + 2 q(y)$ for all $x, y$ (so
+$q$ is a positive semidefinite quadratic form). Let $Q, R : E \to \mathbb{R}$ be continuous, with
+$R$ satisfying the parallelogram law. Assume that for every $u \in E$ there is $z \in E$ with $q(w +
+t z) = q(w) + 2 t \bigl( Q(\tfrac{u + w}{2}) - Q(\tfrac{u - w}{2}) \bigr) + t^2 R(u)$ for all $w \in
+E$ and $t \in \mathbb{R}$. Then, with $Z = \int_K e^{-q}$, $Z \int_K Q^2 e^{-q} - \bigl( \int_K Q
+e^{-q} \bigr)^2 \le Z \int_K R e^{-q}$. This is the second-order inequality behind the Gaussian (B)
+theorem. -/
 theorem variance_le_of_parallelogram {K : Set E} (hconv : Convex ℝ K) (hcomp : IsCompact K)
     (hsymm : ∀ x ∈ K, -x ∈ K) {q Q R : E → ℝ} (hq : ConvexOn ℝ univ q) (hqc : Continuous q)
     (hqpar : ∀ x y, q (x + y) + q (x - y) = 2 * q x + 2 * q y) (hQc : Continuous Q)

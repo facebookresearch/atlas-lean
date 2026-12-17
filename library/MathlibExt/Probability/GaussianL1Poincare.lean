@@ -55,7 +55,7 @@ linear form `ℓ`. Jensen's inequality gives `E |f X - E f| ≤ E |f X - f Y|`.
 ## References
 
 * G. Pisier, *Probabilistic methods in the geometry of Banach spaces*, Probability and Analysis
-  (Varenna, 1985), Lecture Notes in Math. 1206, Springer, 1986, 167–241.
+  (Varenna, 1985), Lecture Notes in Math. 1206, Springer, 1986, 167–241 (not read; unverified).
 -/
 
 @[expose] public section
@@ -71,10 +71,14 @@ section Normed
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- The Gaussian density `exp (-π ‖x‖²)`. -/
+/-- The Gaussian density `exp (-π ‖x‖²)`.
+
+Source: defined here. -/
 private noncomputable def gd (x : E) : ℝ := rexp (-π * ‖x‖ ^ 2)
 
-/-- The product Gaussian density on `E × E`. -/
+/-- The product Gaussian density on `E × E`.
+
+Source: defined here. -/
 private noncomputable def gd2 (p : E × E) : ℝ := gd p.1 * gd p.2
 
 omit [NormedSpace ℝ E] in
@@ -101,7 +105,9 @@ private lemma norm_mul_gd_le (x : E) : ‖x‖ * gd x ≤ rexp (-(π / 2) * ‖x
     _ = rexp (-(π / 2) * ‖x‖ ^ 2) := by
         unfold gd; rw [← exp_add]; congr 1; ring
 
-/-- The rotation `(x, y) ↦ (sin θ • x + cos θ • y, cos θ • x - sin θ • y)` of `E × E`. -/
+/-- The rotation `(x, y) ↦ (sin θ • x + cos θ • y, cos θ • x - sin θ • y)` of `E × E`.
+
+Source: defined here. -/
 private noncomputable def rot (θ : ℝ) (p : E × E) : E × E :=
   (sin θ • p.1 + cos θ • p.2, cos θ • p.1 - sin θ • p.2)
 
@@ -202,7 +208,9 @@ private lemma gd2_rot (θ : ℝ) (p : E × E) : gd2 (rot θ p) = gd2 p := by
   congr 1
   linear_combination -π * norm_rot_sq θ p.1 p.2
 
-/-- The rotation `rot θ` as a linear map of `WithLp 2 (E × E)`. -/
+/-- The rotation `rot θ` as a linear map of `WithLp 2 (E × E)`.
+
+Source: defined here. -/
 private noncomputable def rotLp (θ : ℝ) : WithLp 2 (E × E) →ₗ[ℝ] WithLp 2 (E × E) :=
   (WithLp.linearEquiv 2 ℝ (E × E)).symm.toLinearMap ∘ₗ
     ((sin θ • LinearMap.fst ℝ E E + cos θ • LinearMap.snd ℝ E E).prod
@@ -219,7 +227,9 @@ private lemma norm_rotLp (θ : ℝ) (x : WithLp 2 (E × E)) : ‖rotLp θ x‖ =
 
 variable [FiniteDimensional ℝ E]
 
-/-- The rotation `rot θ` as a linear isometry equivalence of `WithLp 2 (E × E)`. -/
+/-- The rotation `rot θ` as a linear isometry equivalence of `WithLp 2 (E × E)`.
+
+Source: defined here. -/
 private noncomputable def rotLI (θ : ℝ) : WithLp 2 (E × E) ≃ₗᵢ[ℝ] WithLp 2 (E × E) :=
   LinearIsometry.toLinearIsometryEquiv ⟨rotLp θ, norm_rotLp θ⟩ rfl
 
@@ -497,11 +507,14 @@ private lemma integral_abs_clm_mul_gd (ℓ : E →L[ℝ] ℝ) : ∫ w, |ℓ w| *
   rw [hnu]
   ring
 
-/-- **Maurey–Pisier `L¹`-Poincaré inequality.** For the Gaussian measure with density
-`exp (-π ‖x‖²)` on a finite-dimensional real inner product space and a Lipschitz function `f`,
-`∫ |f x - ∫ f| exp (-π ‖x‖²) dx ≤ (1/2) ∫ ‖Df(x)‖ exp (-π ‖x‖²) dx`, where
-`∫ f = ∫ f y exp (-π ‖y‖²) dy` and `Df(x)` is the Fréchet derivative (`0` where `f` is not
-differentiable). -/
+/-- **Gaussian $L^1$ Poincaré inequality.** Let $E$ be a finite-dimensional real inner product space
+with its standard Lebesgue measure (the unit cube of every orthonormal basis has volume $1$), and
+let $d\gamma(x) = e^{-\pi \lVert x \rVert^2} \, dx$, a probability measure on $E$. For every
+Lipschitz function $f : E \to \mathbb{R}$, $\int_E \bigl| f(x) - \int_E f \, d\gamma \bigr| \,
+d\gamma(x) \le \frac{1}{2} \int_E \lVert Df(x) \rVert \, d\gamma(x)$, where $Df(x)$ is the Fréchet
+derivative of $f$ at $x$ and $\lVert Df(x) \rVert$ its operator norm, taken to be $0$ at the points
+where $f$ is not differentiable (a null set, by Rademacher's theorem). The constant $1/2$ does not
+depend on the dimension. -/
 theorem integral_abs_sub_integral_le {f : E → ℝ} {C : ℝ≥0} (hf : LipschitzWith C f) :
     ∫ x, |f x - ∫ y, f y * rexp (-π * ‖y‖ ^ 2)| * rexp (-π * ‖x‖ ^ 2) ≤
       (1 / 2) * ∫ x, ‖fderiv ℝ f x‖ * rexp (-π * ‖x‖ ^ 2) := by

@@ -15,7 +15,7 @@ open MathlibExt.GeometryOfNumbers
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
--- Bobkov: a symmetric convex body in isotropic Gaussian position has the largest Gaussian
+-- A symmetric convex body in isotropic Gaussian position has the largest Gaussian
 -- measure among its images under determinant-one maps.
 example (K : Set E) (hconv : Convex ℝ K) (hcomp : IsCompact K) (hsymm : ∀ x ∈ K, -x ∈ K)
     (hint : (interior K).Nonempty) {s : ℝ} (hs : 0 < s) (hiso : IsGaussIsotropic s K)

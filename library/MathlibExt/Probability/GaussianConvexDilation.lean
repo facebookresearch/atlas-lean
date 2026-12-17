@@ -31,8 +31,9 @@ product space and `K` a closed convex set containing the ball of radius `r > 0` 
 In the notation of the reverse Minkowski theorem, `γ(t K) = gaussMass (1 / t) K`.
 
 This replaces the use of the Gaussian isoperimetric inequality in Lemma 4.11 of Regev and
-Stephens-Davidowitz by a weaker bound that follows from the `L¹`-Poincaré inequality of Maurey
-and Pisier (`MathlibExt.GaussianMeasure.integral_abs_sub_integral_le`).
+Stephens-Davidowitz by a bound whose deficit decays exponentially, rather than like a Gaussian, in
+`τ`; it follows from the Gaussian `L¹`-Poincaré inequality
+(`MathlibExt.GaussianMeasure.integral_abs_sub_integral_le`).
 
 ## Proof
 
@@ -50,10 +51,10 @@ For a closed set `A` with `γ(A) ≥ 1/2` and `δ > 0`, apply the Poincaré ineq
 
 ## References
 
-* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024, Lemma 4.11.
+* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Section 4.1, Theorem 4.10 and Lemma 4.11.
 * G. Pisier, *Probabilistic methods in the geometry of Banach spaces*, Probability and Analysis
-  (Varenna, 1985), Lecture Notes in Math. 1206, Springer, 1986, 167–241.
+  (Varenna, 1985), Lecture Notes in Math. 1206, Springer, 1986, 167–241 (not read; unverified).
 -/
 
 @[expose] public section
@@ -94,7 +95,9 @@ section Measure
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- The Gaussian measure `γ(S) = ∫_S exp (-π ‖x‖²)`. -/
+/-- The Gaussian measure `γ(S) = ∫_S exp (-π ‖x‖²)`.
+
+Source: defined here. -/
 private noncomputable def gm (S : Set E) : ℝ := ∫ x in S, rexp (-π * ‖x‖ ^ 2)
 
 private lemma integrable_g : Integrable (fun x : E ↦ rexp (-π * ‖x‖ ^ 2)) :=
@@ -234,9 +237,14 @@ private lemma one_step {A : Set E} (hA : IsClosed A) {δ : ℝ} (hδ : 0 < δ) (
         mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     _ ≤ 1 - p := by linarith
 
-/-- **Dimension-free Gaussian gain for convex bodies.** Let `K` be a closed convex set containing
-the closed ball of radius `r > 0` about `0`, and let `t > 0`, `τ ≥ 0`. If
-`gaussMass (1 / t) K ≥ 2/3`, then `gaussMass (1 / (t + τ)) K ≥ 1 - exp (-2 r τ) / 3`. -/
+/-- **Gaussian mass of dilates of a convex set.** Let $E$ be a real inner product space of finite
+dimension $n$, with its standard Lebesgue measure (the unit cube of every orthonormal basis has
+volume $1$). For $s > 0$ and a set $S \subseteq E$, the Gaussian mass of $S$ with parameter $s$ is
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x \rVert^2 / s^2} \, dx$; thus $\gamma_{1/t}(K) =
+\int_{tK} e^{-\pi \lVert x \rVert^2} \, dx$ is the standard Gaussian measure of the dilate $tK$. Let
+$K \subseteq E$ be a closed convex set that contains the closed ball of radius $r > 0$ about the
+origin, and let $t > 0$ and $\tau \ge 0$. If $\gamma_{1/t}(K) \ge 2/3$, then $\gamma_{1/(t +
+\tau)}(K) \ge 1 - e^{-2 r \tau} / 3$. The bound does not depend on the dimension $n$. -/
 theorem gaussMass_dilate_ge (K : Set E) (hK : Convex ℝ K) (hKc : IsClosed K)
     {r : ℝ} (hr : 0 < r) (hball : Metric.closedBall 0 r ⊆ K) {t τ : ℝ} (ht : 0 < t)
     (hτ : 0 ≤ τ) (h : 2 / 3 ≤ gaussMass (1 / t) K) :
