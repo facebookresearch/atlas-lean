@@ -24,3 +24,4 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [Exponential separation between model-based and model-free exploration](model-based-versus-model-free-separation.md)
 - [Low-rank MDP](low-rank-mdp.md)
 - [FLAMBE learns low-rank MDP models](flambe-learns-low-rank-mdp-models.md)
+- [Stagewise value gap in the linear mixture MDP lower-bound instance](linear-mixture-mdp-stagewise-value-gap.md)

@@ -28,17 +28,19 @@ Together with the [regret of UCRL-VTR+](regret-of-ucrl-vtr-plus.md), this shows 
 
 ## Proof depends on
 
+
 - [Pinsker's inequality for probability measures](../../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/of-real-two-mul-total-variation-dist-sq.md)
 - [Divergence decomposition for stochastic bandits](../../multi-armed-bandits/divergence-decomposition-for-stochastic-bandits.md)
 - [Comparison hierarchy of total variation, Hellinger, KL and chi-square divergences](../../../../../InformationTheory/information-inequalities/renyi-chi-square-and-hockey-stick-divergences/divergence-comparison-hierarchy.md)
+- [Stagewise value gap in the linear mixture MDP lower-bound instance](linear-mixture-mdp-stagewise-value-gap.md)
 
 ## Expansion
 
-From $x_h$ the optimal action maximizes $\langle \mu_h, a\rangle$, so each of the first $\Omega(H)$ stages is a linear bandit on the hypercube with Bernoulli payoffs of mean $\delta + \langle\mu_h,a\rangle$ and payoff scale $\Omega(H)$. Because $(1-\delta)^{H/2}$ is bounded below, every such stage is reached with constant probability even under the optimal policy. The standard hypercube argument for linear bandits flips one coordinate of $\mu_h$ at a time and compares the two laws. It uses Pinsker's inequality and the divergence decomposition of the history law over rounds (arms $\{-1,1\}^{d-1}$, Bernoulli rewards). Each per-round relative entropy is between Bernoulli laws whose means $a, b$ lie in $[\delta/2, 3\delta/2] \subseteq (0, 1/2]$ and differ by $|a - b| = 2\Delta$. The bound $\mathrm{KL}(\mathrm{B}(a),\mathrm{B}(b)) \le \chi^2(\mathrm{B}(a)\,\|\,\mathrm{B}(b)) = (a-b)^2/(b(1-b)) \le 16\Delta^2/\delta$ then gives the source's total $16K\Delta^2/\delta$ over $K$ rounds (its Eq. (C.30)). It gives regret $\Omega(dH\sqrt{K\delta})$ per stage; summing over $\Omega(H)$ stages and using $\delta = 1/H$ gives $\Omega(dH\sqrt{KH}) = \Omega(dH\sqrt T)$.
+The [stagewise value-gap inequality](linear-mixture-mdp-stagewise-value-gap.md) supplies the single-episode comparison of Lemma C.7. At the first $\lfloor H/2\rfloor$ chain states, an optimal action maximizes $\langle\mu_h,a\rangle$. The inequality accounts for both the constant probability of reaching these stages and the order-$H$ continuation-value advantage of jumping to the rewarding state rather than advancing along the chain. Conditional on reaching $x_h$ and taking action $a$, the indicator of a jump to $x_{H+2}$ is Bernoulli with mean $\delta+\langle\mu_h,a\rangle$.
 
-The source states the per-round step as $\mathrm{KL}(\mathrm{B}(a),\mathrm{B}(b)) \le 2(a-b)^2/a$ whenever $a \le 1/2$ and $a + b \le 1$. That inequality is false in this generality: $a = 1/10$, $b = 1/1000$ give $\mathrm{KL} \approx 0.367 > 0.196$. The $\chi^2$ bound above holds on the range the proof uses ($\delta \le 1/3$, $d\Delta \le \delta/2$).
+The hypercube Bernoulli bandit lower bound of Lemma C.8 remains a separate proof step. Its coordinate-flip comparison uses Pinsker's inequality and divergence decomposition for the joint action–reward history. For a fixed action under two parameters that differ in one coordinate, the Bernoulli means $a,b$ differ by $2\Delta$. They lie in $[\delta/2,3\delta/2]\subseteq(0,1/2]$ when $0<\delta\le 1/3$ and the bandit dimension $m$ satisfies $m\Delta\le\delta/2$. The chi-square comparison gives $\mathrm{KL}(\mathrm{B}(a),\mathrm{B}(b))\le (a-b)^2/[b(1-b)]\le16\Delta^2/\delta$, yielding the history bound $16K\Delta^2/\delta$ of Eq. (C.30) over $K$ rounds. The source's broader inequality $\mathrm{KL}(\mathrm{B}(a),\mathrm{B}(b))\le2(a-b)^2/a$ under only $a\le1/2$ and $a+b\le1$ is false: at $a=1/10$ and $b=1/1000$, its two sides are about $0.367$ and $0.196$.
 
-A complete expansion adds pages for the hypercube linear-bandit lower bound used per stage (the source's Lemma C.8) and for the reduction from the MDP to the stagewise bandit problems (Lemma C.7).
+Passing from the single-episode inequality to $K$ bandit rounds still requires a simulation that reproduces the action law conditional on reaching $x_h$ given the episode-start history. The resulting lower bounds must then hold in aggregate for one common parameter tuple; separate worst-case parameters for individual bandit algorithms do not establish this. These steps are needed to obtain the order-$dH\sqrt{K\delta}$ contribution per early stage and sum over order-$H$ stages to reach $\Omega(dH\sqrt{KH})=\Omega(dH\sqrt T)$ when $\delta=1/H$ and $T=KH$.
 
 ## Sources
 
