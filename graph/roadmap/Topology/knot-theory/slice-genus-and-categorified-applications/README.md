@@ -18,3 +18,7 @@ Smooth four-ball slice genus $g_4(K)$, Rasmussen's slice-genus bound $|s(K)| \le
 - [Worked capstone: exact slice genus and chirality of the right-handed trefoil](trefoil-slice-genus-capstone.md)
 - [Worked companion: Jones polynomial and Khovanov homology of the figure-eight knot 4_1](figure-eight-knot-jones-and-khovanov-computation.md)
 - [Hypothesis-removal check: vanishing of s(4_1) on the amphichiral figure-eight knot](amphichiral-figure-eight-s-invariant-vanishing.md)
+- [Zero-framed trace of a knot](zero-framed-knot-trace.md)
+- [Embedding a zero-framed trace using a slice disk](slice-disk-embeds-knot-trace.md)
+- [Extracting a slice disk from an embedded trace at the cone point](slice-disk-from-trace-embedding.md)
+- [Smooth sliceness is invariant under zero-framed trace diffeomorphism](trace-diffeomorphism-preserves-sliceness.md)
