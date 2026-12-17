@@ -7,3 +7,6 @@ Finitely presented groups whose Dehn function is small, or which are combable or
 - [The conjugacy and power conjugacy problems are independent](conjugacy-versus-power-conjugacy.md)
 - [Some combable group has unsolvable conjugacy problem](combable-group-unsolvable-conjugacy.md)
 - [Some Cayley automatic group has undecidable conjugacy problem](cayley-automatic-undecidable-conjugacy.md)
+- [Double of a group along a subgroup](double-along-subgroup.md)
+- [A subgroup with undecidable membership in a square of a free group](free-square-undecidable-membership.md)
+- [A centralizer condition makes subgroup membership equivalent to conjugacy by a subgroup element](membership-via-subgroup-conjugacy.md)
