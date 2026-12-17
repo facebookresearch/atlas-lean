@@ -31,3 +31,5 @@ Source: Mendel Keller, *Artin’s theorem*, 7 December 2018, §2.4, Definition 8
 Source: Alexander Duncan, [*Induced Representations*](https://duncan.math.sc.edu/s23/math742/notes/induction.pdf), MATH 742, 27 February 2023, §10, proof of Theorem 10.1, pp. 17–18, for this scalar-extension argument in the cyclic-family case.
 
 Source: J.-P. Serre, [*Linear Representations of Finite Groups*, Chapter 9 (publisher’s open preview)](https://page-one.springer.com/pdf/preview/10.1007/978-1-4684-9458-7_9), §9.1, pp. 68–69, for the irreducible-character basis of the virtual character ring and scalar extension of induction.
+
+Source: Alexander Duncan, *Induced Representations*, MATH 742, read in the version last revised 27 February 2023 (PDF SHA-256 `e775b50c36c760dfc0c7efb1ec292ecbc2a5064f87f31c08895c2ef08b8aaa9f`), §10, p. 17, for the steps above.
