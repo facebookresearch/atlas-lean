@@ -167,12 +167,6 @@ theorem mem_complexLattice {σ : K →+* ℂ} {I : FractionalIdeal (𝓞 K)⁰ K
     z ∈ complexLattice σ I ↔ ∃ x ∈ I, σ x = z := by
   simp [complexLattice]
 
-omit [NumberField K] in
-/-- `I ↦ σ(I)` is monotone. -/
-theorem complexLattice_mono (σ : K →+* ℂ) {I J : FractionalIdeal (𝓞 K)⁰ K} (h : I ≤ J) :
-    complexLattice σ I ≤ complexLattice σ J :=
-  Submodule.map_mono (by simpa using h)
-
 /-- The embedding `σ` as an additive isomorphism from a fractional ideal `I` onto `σ(I)`. -/
 noncomputable def complexLatticeEquiv (σ : K →+* ℂ) (I : FractionalIdeal (𝓞 K)⁰ K) :
     (I : Submodule (𝓞 K) K) ≃ₗ[ℤ] complexLattice σ I :=
@@ -244,7 +238,8 @@ theorem heegner_isogeny_isAddCyclic_ker [IsTotallyComplex K] (hK : Module.finran
       Nat.card (LinearMap.ker ((complexLattice σ 1).mapQ
         (complexLattice σ (𝒩 : FractionalIdeal (𝓞 K)⁰ K)⁻¹) LinearMap.id h)) = N := by
   have h𝒩0 : (𝒩 : FractionalIdeal (𝓞 K)⁰ K) ≠ 0 := FractionalIdeal.coeIdeal_eq_zero.not.mpr h𝒩
-  have hle := complexLattice_mono σ (FractionalIdeal.one_le_inv_coeIdeal (L := K) h𝒩)
+  have hle : complexLattice σ 1 ≤ complexLattice σ (𝒩 : FractionalIdeal (𝓞 K)⁰ K)⁻¹ :=
+    Submodule.map_mono (by simpa using FractionalIdeal.one_le_inv_coeIdeal (L := K) h𝒩)
   -- `σ(𝒩⁻¹) / σ(𝓞 K) ≃ 𝒩⁻¹ / 𝓞 K ≃ 𝓞 K ⧸ 𝒩`
   let e := ((quotientEquivComplexLatticeQuotient σ _ 1).symm.toAddEquiv).trans
     (FractionalIdeal.invQuotientEquiv (L := K) 𝒩 h𝒩).toAddEquiv
