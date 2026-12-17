@@ -370,6 +370,29 @@ private theorem norm_sub_le_of_iteratedFDeriv_eq_zero
     (y : E7) (hy : y ∈ Q) :
     ‖g y - g x‖ ≤ B * ‖y - x‖ ^ (k + 1) := by
   have hBnonneg : 0 ≤ B := le_trans (norm_nonneg _) (hB x hx)
+  -- Mean value step: a bound `C` on the `(j+1)`-st derivative along `[x, w]` gives
+  -- `‖D^j g w - D^j g x‖ ≤ C * ‖w - x‖`.
+  have norm_iteratedFDeriv_sub_le_on_segment : ∀ j ≤ k, ∀ w ∈ Q, ∀ C : ℝ,
+      (∀ z ∈ segment ℝ x w, ‖iteratedFDeriv ℝ (j + 1) g z‖ ≤ C) →
+      ‖iteratedFDeriv ℝ j g w - iteratedFDeriv ℝ j g x‖ ≤ C * ‖w - x‖ := by
+    intro j hjk w hw C hC
+    have hsegw : segment ℝ x w ⊆ Q := hQconv.segment_subset hx hw
+    have hC' : ∀ z ∈ segment ℝ x w,
+        ‖fderiv ℝ (iteratedFDeriv ℝ j g) z‖ ≤ C := by
+      intro z hz
+      rw [norm_fderiv_iteratedFDeriv]
+      exact hC z hz
+    have hdiffw : ∀ z ∈ segment ℝ x w,
+        DifferentiableAt ℝ (iteratedFDeriv ℝ j g) z := by
+      intro z hz
+      have hzU : U ∈ 𝓝 z := hU.mem_nhds (hQU (hsegw hz))
+      have hcd := hg.contDiffAt hzU
+      have hlt : (↑j : WithTop ℕ∞) < ↑(k + 1) := by
+        norm_cast
+        omega
+      exact hcd.differentiableAt_iteratedFDeriv hlt
+    exact (convex_segment x w).norm_image_sub_le_of_norm_fderiv_le
+      hdiffw hC' (left_mem_segment ℝ x w) (right_mem_segment ℝ x w)
   have key : ∀ d j, j + d = k → ∀ w ∈ Q,
       ‖iteratedFDeriv ℝ j g w - iteratedFDeriv ℝ j g x‖ ≤
         B * ‖w - x‖ ^ (k + 1 - j) := by
@@ -379,23 +402,8 @@ private theorem norm_sub_le_of_iteratedFDeriv_eq_zero
       intro j hjk w hw
       have hjk' : j = k := by omega
       subst j
-      have hsegw : segment ℝ x w ⊆ Q := hQconv.segment_subset hx hw
-      have hC : ∀ z ∈ segment ℝ x w,
-          ‖fderiv ℝ (iteratedFDeriv ℝ k g) z‖ ≤ B := by
-        intro z hz
-        rw [norm_fderiv_iteratedFDeriv]
-        exact hB z (hsegw hz)
-      have hdiffw : ∀ z ∈ segment ℝ x w,
-          DifferentiableAt ℝ (iteratedFDeriv ℝ k g) z := by
-        intro z hz
-        have hzU : U ∈ 𝓝 z := hU.mem_nhds (hQU (hsegw hz))
-        have hcd := hg.contDiffAt hzU
-        have hlt : (↑k : WithTop ℕ∞) < ↑(k + 1) := by
-          norm_cast
-          omega
-        exact hcd.differentiableAt_iteratedFDeriv hlt
-      have hle := (convex_segment x w).norm_image_sub_le_of_norm_fderiv_le
-        hdiffw hC (left_mem_segment ℝ x w) (right_mem_segment ℝ x w)
+      have hle := norm_iteratedFDeriv_sub_le_on_segment k le_rfl w hw B
+        (fun z hz => hB z (hQconv.segment_subset hx hw hz))
       have hexp0 : k + 1 - k = 1 := by omega
       rw [hexp0, pow_one]
       exact hle
@@ -408,9 +416,8 @@ private theorem norm_sub_le_of_iteratedFDeriv_eq_zero
         hxflat (j + 1) (by omega) hjle
       have hexp : k + 1 - (j + 1) = k - j := by omega
       have hC : ∀ z ∈ segment ℝ x w,
-          ‖fderiv ℝ (iteratedFDeriv ℝ j g) z‖ ≤ B * ‖w - x‖ ^ (k - j) := by
+          ‖iteratedFDeriv ℝ (j + 1) g z‖ ≤ B * ‖w - x‖ ^ (k - j) := by
         intro z hz
-        rw [norm_fderiv_iteratedFDeriv]
         have hzQ : z ∈ Q := hsegw hz
         have hP := ih (j + 1) hj1d z hzQ
         rw [hexp, hxvan, sub_zero] at hP
@@ -420,17 +427,8 @@ private theorem norm_sub_le_of_iteratedFDeriv_eq_zero
         calc ‖iteratedFDeriv ℝ (j + 1) g z‖ ≤ B * ‖z - x‖ ^ (k - j) := hP
           _ ≤ B * ‖w - x‖ ^ (k - j) :=
             mul_le_mul_of_nonneg_left hpow hBnonneg
-      have hdiffw : ∀ z ∈ segment ℝ x w,
-          DifferentiableAt ℝ (iteratedFDeriv ℝ j g) z := by
-        intro z hz
-        have hzU : U ∈ 𝓝 z := hU.mem_nhds (hQU (hsegw hz))
-        have hcd := hg.contDiffAt hzU
-        have hlt : (↑j : WithTop ℕ∞) < ↑(k + 1) := by
-          norm_cast
-          omega
-        exact hcd.differentiableAt_iteratedFDeriv hlt
-      have hle := (convex_segment x w).norm_image_sub_le_of_norm_fderiv_le
-        hdiffw hC (left_mem_segment ℝ x w) (right_mem_segment ℝ x w)
+      have hle := norm_iteratedFDeriv_sub_le_on_segment j (by omega) w hw
+        (B * ‖w - x‖ ^ (k - j)) hC
       have hexp2 : k + 1 - j = (k - j) + 1 := by omega
       rw [hexp2, pow_succ]
       calc ‖iteratedFDeriv ℝ j g w - iteratedFDeriv ℝ j g x‖
@@ -967,6 +965,17 @@ private theorem sard_step_flat_very_flat_null
     fun x hx => sard_step_very_flat μ U hU g hg K hK x hx
   exact MathlibExt.MeasureTheory.measure_image_null_of_locally_null hloc
 
+/-- A map `g` between real normed spaces whose codomain is a subsingleton has no
+critical points on any set `U`, since every continuous linear map into a subsingleton
+is surjective. -/
+private theorem critPtsOn_eq_empty_of_subsingleton {E6 : Type*} [NormedAddCommGroup E6]
+    [NormedSpace ℝ E6] {F6 : Type*} [NormedAddCommGroup F6] [NormedSpace ℝ F6]
+    [Subsingleton F6] (g : E6 → F6) (U : Set E6) : critPtsOn g U = ∅ := by
+  ext x
+  simp only [mem_critPtsOn, Set.mem_empty_iff_false, iff_false]
+  intro hx
+  exact hx.2 (Function.surjective_to_subsingleton _)
+
 -- Step 1 (statement): non-flat critical points have null image, assuming Sard
 -- for all strictly smaller domains.
 private theorem sard_step_one_aux
@@ -983,18 +992,8 @@ private theorem sard_step_one_aux
     μ (g '' (critPtsOn g U \ flatPtsOn g U 1)) = 0 := by
   by_cases hF0 : Module.finrank ℝ F13 = 0
   · have hsub : Subsingleton F13 := Module.finrank_zero_iff.mp hF0
-    have hemptyCrit : critPtsOn g U = ∅ := by
-      ext x
-      simp only [mem_critPtsOn, Set.mem_empty_iff_false, iff_false]
-      intro hx
-      have hsurj : Function.Surjective (fderiv ℝ g x) := by
-        intro y
-        have hy0 : y = 0 := Subsingleton.elim y 0
-        refine ⟨0, ?_⟩
-        simp only [hy0, map_zero]
-      exact hx.2 hsurj
     have hempty : critPtsOn g U \ flatPtsOn g U 1 = ∅ := by
-      rw [hemptyCrit, Set.empty_sdiff]
+      rw [critPtsOn_eq_empty_of_subsingleton g U, Set.empty_sdiff]
     rw [hempty, Set.image_empty]
     exact measure_empty
   · have hloc : ∀ x ∈ critPtsOn g U \ flatPtsOn g U 1, ∃ V ∈ 𝓝 x,
@@ -1322,17 +1321,7 @@ private theorem sard_euclidean_aux : ∀ (m : ℕ)
       exact ih (Module.finrank ℝ K) hlt' K rfl
     by_cases hF0 : Module.finrank ℝ F = 0
     · have _hsub : Subsingleton F := Module.finrank_zero_iff.mp hF0
-      have hempty : critPtsOn g U = ∅ := by
-        ext x
-        simp only [mem_critPtsOn, Set.mem_empty_iff_false, iff_false]
-        intro hx
-        have hsurj : Function.Surjective (fderiv ℝ g x) := by
-          intro y
-          have hy0 : y = 0 := Subsingleton.elim y 0
-          refine ⟨0, ?_⟩
-          simp only [hy0, map_zero]
-        exact hx.2 hsurj
-      rw [hempty, Set.image_empty]
+      rw [critPtsOn_eq_empty_of_subsingleton g U, Set.image_empty]
       exact measure_empty
     · have hpos : 0 < Module.finrank ℝ F := Nat.pos_of_ne_zero hF0
       have hKineq : (Module.finrank ℝ E : ℝ) <
@@ -1378,34 +1367,16 @@ private theorem sard_euclidean_aux : ∀ (m : ℕ)
             have hkd' : (k + 1) + d = Module.finrank ℝ E := by omega
             have hnext := ihd (k + 1) hk1' hkd'
             have hdiff := sard_step_two_aux (E13 := E) IH μ U hU g hg k hk1
-            have hsub : flatPtsOn g U k ⊆
-                (flatPtsOn g U k \ flatPtsOn g U (k + 1)) ∪
-                  flatPtsOn g U (k + 1) :=
-              Set.subset_sdiff_union _ _
-            have himg : g '' flatPtsOn g U k ⊆
-                g '' (flatPtsOn g U k \ flatPtsOn g U (k + 1)) ∪
-                  g '' flatPtsOn g U (k + 1) := by
-              rw [← Set.image_union]
-              exact Set.image_mono hsub
-            have hunion : μ (g '' (flatPtsOn g U k \ flatPtsOn g U (k + 1)) ∪
-                g '' flatPtsOn g U (k + 1)) = 0 :=
-              measure_union_null hdiff hnext
-            exact measure_mono_null himg hunion
+            rw [← measure_sdiff_null (s := g '' flatPtsOn g U k) hnext]
+            exact measure_mono_null
+              (Set.subset_image_sdiff g (flatPtsOn g U k) (flatPtsOn g U (k + 1))) hdiff
         have hflat1 : μ (g '' flatPtsOn g U 1) = 0 := by
           have h : 1 + (Module.finrank ℝ E - 1) = Module.finrank ℝ E := by omega
           exact hdesc (Module.finrank ℝ E - 1) 1 le_rfl h
         have hStep1 := sard_step_one_aux (E13 := E) IH μ U hU g hg
-        have hsub : critPtsOn g U ⊆
-            (critPtsOn g U \ flatPtsOn g U 1) ∪ flatPtsOn g U 1 :=
-          Set.subset_sdiff_union _ _
-        have himg : g '' critPtsOn g U ⊆
-            g '' (critPtsOn g U \ flatPtsOn g U 1) ∪ g '' flatPtsOn g U 1 := by
-          rw [← Set.image_union]
-          exact Set.image_mono hsub
-        have hunion : μ (g '' (critPtsOn g U \ flatPtsOn g U 1) ∪
-            g '' flatPtsOn g U 1) = 0 :=
-          measure_union_null hStep1 hflat1
-        exact measure_mono_null himg hunion
+        rw [← measure_sdiff_null (s := g '' critPtsOn g U) hflat1]
+        exact measure_mono_null
+          (Set.subset_image_sdiff g (critPtsOn g U) (flatPtsOn g U 1)) hStep1
 
 -- Node N13: Euclidean Sard theorem.
 private theorem sard_euclidean

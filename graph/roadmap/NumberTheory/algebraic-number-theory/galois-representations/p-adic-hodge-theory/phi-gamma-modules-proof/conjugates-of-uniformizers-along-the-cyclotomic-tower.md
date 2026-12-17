@@ -6,7 +6,7 @@ $$v(g(\nu_n) - \nu_n) \to 0 \quad (n \to \infty).$$
 
 ## Remarks
 
-Fontaine–Ouyang, proof of Theorem 5.13, p. 122: "replacing $K_0$ by a finite unramified extension, we may assume $L_n/K_{0,n}$ is totally ramified for any $n$." Their proof of Lemma 5.14, p. 123: "This follows immediately from (1.53) and the proof of Proposition 1.95."
+Fontaine–Ouyang, proof of Theorem 5.13, p. 122: after a finite unramified enlargement of $K_0$, one may take $L_n/K_{0,n}$ to be totally ramified for every $n$. Their proof of Lemma 5.14, p. 123: the claim is a direct consequence of (1.53) and of the proof of Proposition 1.95.
 
 ## Depends on
 

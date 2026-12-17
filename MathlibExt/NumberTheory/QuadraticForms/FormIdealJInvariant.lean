@@ -43,9 +43,10 @@ Lecture 15 (Definition 15.4, Theorem 15.5, Definition 15.7), Lecture 17 (proof o
 and Lecture 21, §21.7. The lattice $\mathfrak{a}_f$ follows the convention of the ATLAS page
 "Form classes and proper ideal classes of an imaginary quadratic order".
 
-The explicit-root calculation, the integer-span argument and the generator shift adapt the proofs
-of the private lemmas `root_im_pos`, `rootH_root`, `isHomothetic_of_periods` and
-`isProperIdeal_of_form` of `MathlibExt.NumberTheory.QuadraticForms.FormClassCorrespondence`.
+The explicit root is checked with Mathlib's quadratic formula `quadratic_eq_zero_iff`. The
+integer-span argument and the generator shift adapt the proofs of the private lemmas
+`isHomothetic_of_periods` and `isProperIdeal_of_form` of
+`MathlibExt.NumberTheory.QuadraticForms.FormClassCorrespondence`.
 -/
 
 @[expose] public section
@@ -65,12 +66,9 @@ variable {D : ℤ}
 /-- The number `(-b + i √|D|) / (2a)` lies in the upper half-plane for `a > 0` and `D < 0`. -/
 private theorem explicitRoot_im_pos {a b : ℤ} (ha : 0 < a) (hD : D < 0) :
     0 < ((-b + I * (Real.sqrt |(D : ℝ)| : ℂ)) / (2 * a)).im := by
-  have : ((-b + I * (Real.sqrt |(D : ℝ)| : ℂ)) / (2 * a)) =
-      ((-b / (2 * a) : ℝ) : ℂ) + I * ((Real.sqrt |(D : ℝ)| / (2 * a) : ℝ) : ℂ) := by
-    push_cast; field_simp
-  rw [this]
-  simp only [add_im, ofReal_im, mul_im, I_re, ofReal_re, zero_mul, I_im, one_mul, zero_add]
-  exact div_pos (Real.sqrt_pos.mpr (abs_pos.mpr (by exact_mod_cast hD.ne))) (by positivity)
+  have : 0 < Real.sqrt |(D : ℝ)| := Real.sqrt_pos.mpr (abs_pos.mpr (by exact_mod_cast hD.ne))
+  simp [div_im, normSq]
+  positivity
 
 /-- The number `(-b + i √|D|) / (2a)` is a root of `a τ² + b τ + c` when `a > 0` and
 `b² - 4ac = D < 0`. -/
@@ -82,15 +80,12 @@ private theorem explicitRoot_root {a b c : ℤ} (ha : 0 < a) (hD : D < 0)
     have : (Real.sqrt |(D : ℝ)|) ^ 2 = -(D : ℝ) := by
       rw [Real.sq_sqrt (abs_nonneg _), abs_of_neg (by exact_mod_cast hD)]
     exact_mod_cast this
-  have hd : (D : ℂ) = b ^ 2 - 4 * a * c := by rw [← hdisc]; push_cast [discrim]; ring
+  have hd : (D : ℂ) = discrim (a : ℂ) b c := by rw [← hdisc]; push_cast [discrim]; ring
+  have hds : discrim (a : ℂ) b c =
+      (I * (Real.sqrt |(D : ℝ)| : ℂ)) * (I * (Real.sqrt |(D : ℝ)| : ℂ)) := by
+    linear_combination -hd + hs - (Real.sqrt |(D : ℝ)| : ℂ) ^ 2 * I_sq
   have ha' : (a : ℂ) ≠ 0 := by exact_mod_cast ha.ne'
-  set τ : ℂ := (-b + I * (Real.sqrt |(D : ℝ)| : ℂ)) / (2 * a) with hτ
-  have h2 : 2 * a * τ = -b + I * (Real.sqrt |(D : ℝ)| : ℂ) := by rw [hτ]; field_simp
-  have hI : I ^ 2 = -1 := I_sq
-  have key : (4 * a : ℂ) * ((a : ℂ) * τ ^ 2 + b * τ + c) = 0 := by
-    linear_combination (2 * a * τ + (-b + I * (Real.sqrt |(D : ℝ)| : ℂ)) + 2 * b) * h2 +
-      I ^ 2 * hs - (D : ℂ) * hI + hd
-  exact (mul_eq_zero.mp key).resolve_left (mul_ne_zero (by norm_num : (4 : ℂ) ≠ 0) ha')
+  linear_combination (quadratic_eq_zero_iff ha' hds _).mpr (Or.inl rfl)
 
 /-- A period pair with periods `a` and `aτ` has lattice `a (ℤ + ℤτ)`. -/
 private theorem lattice_eq_smul_of_periods {L : PeriodPair} {a τ : ℂ} (hτ : τ.im ≠ 0)

@@ -50,10 +50,6 @@ open scoped RealInnerProductSpace
 
 variable {q d : ℕ}
 
-theorem continuous_toEuclideanLin (W : Matrix (Fin d) (Fin q) ℝ) :
-    Continuous (toEuclideanLin W) :=
-  LinearMap.continuous_of_finiteDimensional _
-
 /-- **The transpose of a real matrix is its adjoint.** For every real $d \times q$ matrix $W$ and
 all $z \in \mathbb{R}^q$ and $t \in \mathbb{R}^d$, the Euclidean inner products satisfy
 $\langle Wz, t\rangle = \langle z, W^\top t\rangle$. -/
@@ -72,7 +68,7 @@ theorem charFun_map_toEuclideanLin (μ : Measure (EuclideanSpace ℝ (Fin q)))
     (W : Matrix (Fin d) (Fin q) ℝ) (t : EuclideanSpace ℝ (Fin d)) :
     charFun (μ.map (toEuclideanLin W)) t = charFun μ (toEuclideanLin Wᵀ t) := by
   rw [charFun_apply, charFun_apply,
-    integral_map (continuous_toEuclideanLin W).aemeasurable (by fun_prop)]
+    integral_map (LinearMap.continuous_of_finiteDimensional _).aemeasurable (by fun_prop)]
   simp_rw [inner_toEuclideanLin]
 
 theorem norm_sq_toEuclideanLin_transpose (W : Matrix (Fin d) (Fin q) ℝ)
@@ -111,7 +107,7 @@ theorem map_eq_multivariateGaussian {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     charFun_multivariateGaussian hS, hE.map_eq, charFun_multivariateGaussian hΨ]
   have hmap : P.map (fun ω => toEuclideanLin W (Z ω) + μ) =
       ((P.map Z).map (toEuclideanLin W)).map (· + μ) := by
-    rw [Measure.map_map (by fun_prop) (continuous_toEuclideanLin W).measurable,
+    rw [Measure.map_map (by fun_prop) (LinearMap.continuous_of_finiteDimensional _).measurable,
       AEMeasurable.map_map_of_aemeasurable (by fun_prop) hZ.aemeasurable]
     rfl
   rw [hmap, charFun_map_add_const, charFun_map_toEuclideanLin, hZ.map_eq, charFun_stdGaussian,
