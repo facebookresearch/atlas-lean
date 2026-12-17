@@ -16,14 +16,19 @@ Conventions: the field of constants is arbitrary, possibly algebraically closed 
 
 ## Proof depends on
 
+
 - [Function fields of characteristic greater than 2 have undecidable first-order theory](function-fields-of-odd-characteristic-undecidable.md)
 - [Robinson's arithmetic Q](../../../Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/qtheory.md)
+- [A synchronized Frobenius relation interprets addition and divisibility](frobenius-orbit-interprets-divisibility.md)
+- [Removing parameters from undecidability via Robinson's arithmetic](remove-arithmetic-interpretation-parameters.md)
 
 ## Expansion
 
-The earlier paper reduces first-order undecidability of a function field $K$ of characteristic $p$ to the first-order definability of the set $P(K, t) = \{t^{p^s} : s \ge 0\}$ for an element $t \in K$ with simple zeros and poles: definability of $P(K, t)$ gives a model of $(\mathbb{Z}, \mid, +)$ in $K$ with finitely many parameters, and the parameters are then removed using Robinson's arithmetic Q, a step that does not depend on the field. That paper covered every function field except those of characteristic $2$ and transcendence degree at least $2$ over $\mathbb{F}_2$. The new paper defines $p$-th powers existentially over every function field of positive characteristic, so the same argument covers every such $K$.
+The 2009 reduction starts from first-order definability of $P(K,t)=\{t^{p^s}:s\in\mathbb Z_{>0}\}$ for a nonconstant $t$ with at least one simple zero or pole. The [addition lemma](addition-on-frobenius-orbits.md) uses the binary iterated Frobenius relation. The [interpretation lemma](frobenius-orbit-interprets-divisibility.md) takes the synchronized relation as a hypothesis; projection gives the binary relation for addition, while synchronization lets divisibility compare two iterates with the same index. The choice of a suitable $t$ and the passage from a definable orbit to the binary and synchronized relations (Proposition 2.6 and Corollary 2.7 of the 2009 paper) remain separate proof steps.
 
-A good expansion adds and links pages for the existential definition of $p$-th powers over every function field of positive characteristic and the essential undecidability of Robinson's arithmetic Q.
+The 2009 result covers odd characteristic and the characteristic-$2$ case of a one-variable function field over constants algebraic over $\mathbb F_2$. The remaining case is characteristic $2$ and transcendence degree at least $2$ over $\mathbb F_2$. The 2017 paper establishes existential definability, with field parameters, of $P(K)=\{(x,x^{p^s}):x\in K,\ s\in\mathbb Z_{\ge0}\}$ for arbitrary positive-characteristic function fields. This is the relation of all Frobenius iterates, not the image of a single Frobenius map. The general definition still requires the special-element construction, including the valuation argument and height bound of Lemma 5.6, the passage to arbitrary elements, and descent from algebraically closed to arbitrary constants.
+
+After interpreting the positive integers with addition and divisibility, the reduction uses Julia Robinson's definition of multiplication from those relations and passes to arithmetic including zero. The [parameter-removal lemma](remove-arithmetic-interpretation-parameters.md) isolates the logical step: it uses a finite axiomatization of Robinson's arithmetic $Q$ valid in standard arithmetic and the essential undecidability of $Q$, without using any further property of the field. The existing $Q$ page supplies the theory; the theorem that every consistent extension of $Q$ in its arithmetic language is undecidable remains a separate prerequisite.
 
 ## Sources
 
