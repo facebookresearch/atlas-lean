@@ -11,4 +11,3 @@ Weight functions of pluricanonical forms on Berkovich analytifications of variet
 - [Minimal locus of the weight function on a proper sncd-model](minimal-locus-of-the-weight-function-on-a-proper-sncd-model.md)
 - [Dlt-model of a degeneration and its skeleton](dlt-model-of-a-degeneration-and-its-skeleton.md)
 - [The essential skeleton equals the skeleton of a good minimal dlt-model](essential-skeleton-equals-the-skeleton-of-a-good-minimal-dlt-model.md)
-- [The essential skeleton is a strong deformation retract](essential-skeleton-is-a-strong-deformation-retract.md)
