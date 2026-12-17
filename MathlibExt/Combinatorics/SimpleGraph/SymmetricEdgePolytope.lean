@@ -31,8 +31,9 @@ open Set Module Submodule
 open scoped BigOperators Matrix
 variable {V : Type*} [DecidableEq V]
 
-/-- **Oriented edge vector.** Put one at the first endpoint and subtract one at the second.
-Swapping the endpoints negates the vector.
+-- Swapping the endpoints negates the vector.
+/-- **Oriented edge vector.** `edgeVector u v` is the vector with entry one at `u` minus the vector
+with entry one at `v`.
 
 Source: Higashitani, Jochemko and Michałek, [*Arithmetic aspects of symmetric edge polytopes*, §1](https://arxiv.org/pdf/1807.07678v1#page=1), the signed edge generators. -/
 @[expose] public def edgeVector (u v : V) : V → ℝ := Pi.single u 1 - Pi.single v 1
@@ -41,9 +42,9 @@ private lemma flip (a b : V) : edgeVector b a = -edgeVector a b := by simp [edge
 
 private def generators (R : V → V → Prop) : Set (V → ℝ) := {x | ∃ a b, R a b ∧ edgeVector a b = x}
 
-/-- **Symmetric edge polytope.** Take the convex hull in real vertex coordinates of the
-differences along all ordered adjacent pairs. Both signs occur, even though the graph is
-undirected. This is not the sum of the individual edge segments.
+/-- **Symmetric edge polytope.** `polytope G` is the convex hull in real vertex coordinates of the
+vectors `edgeVector a b` over all ordered adjacent pairs `(a, b)`. Both signs occur, even though the
+graph is undirected.
 
 Source: Higashitani, Jochemko and Michałek, [§1](https://arxiv.org/pdf/1807.07678v1#page=1), definition of the symmetric edge polytope. -/
 @[expose] public def polytope (G : SimpleGraph V) : Set (V → ℝ) := convexHull ℝ
@@ -59,8 +60,9 @@ Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.o
   symm := ⟨fun _ _ h => ⟨h.1.symm, (abs_sub_comm ..).trans h.2⟩⟩
   loopless := ⟨fun _ h => h.1.ne rfl⟩
 
-/-- **Unit supporting section.** Intersect the polytope with the level-one hyperplane of
-a potential. The face results assume all edge differences are at most one in absolute value.
+-- The face results assume all edge differences are at most one in absolute value.
+/-- **Unit level-one section.** For a finite vertex set, `face G f` is the set of points `x` of the
+polytope with $\sum_v f(v)\,x(v) = 1$.
 
 Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6), the facet hyperplane. -/
 @[expose] public def face [Fintype V] (G : SimpleGraph V) (f : V → ℝ) : Set (V → ℝ) :=
@@ -208,11 +210,13 @@ private lemma level_rank [Finite V] (S : Set (V → ℝ)) (L : (V → ℝ) →�
   rw [dis.eq_bot, finrank_bot, add_zero, join] at num
   simpa only [K, finrank_span_singleton pn] using num.symm
 
-/-- **Dimension of the symmetric edge polytope.** If the graph has an edge, its affine
-dimension plus its component count is the vertex count. In particular the dimension is
-`|V|−1` for a connected nontrivial graph, not the dimension of the whole coordinate space.
+-- In particular the dimension is |V| - 1 for a connected nontrivial graph.
+/-- **Dimension of the symmetric edge polytope.** If a graph on a finite vertex set has an edge, the
+affine dimension of its symmetric edge polytope plus its number of connected components equals the
+number of vertices.
 
-Source: Higashitani, Jochemko and Michałek, [§3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6); componentwise incidence rank. -/
+Source: Higashitani, Jochemko and Michałek, [§3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6),
+for the sum-zero lattice containing the vertices; the dimension formula is derived here. -/
 public theorem polytope_dimension [Fintype V] (G : SimpleGraph V) {u v : V} (h : G.Adj u v) :
     finrank ℝ (vectorSpan ℝ (polytope G)) + Nat.card G.ConnectedComponent = Fintype.card V := by
   have pos : edgeVector u v ∈ polytope G := subset_convexHull ℝ _ ⟨u, v, h, rfl⟩
@@ -228,11 +232,15 @@ public theorem polytope_dimension [Fintype V] (G : SimpleGraph V) {u v : V} (h :
     ext x; constructor <;> simp [vsub_eq_sub]
   rw [eq, sp]; exact order_rank G.Adj G (fun x y => ⟨Or.inl, fun h => h.elim id Adj.symm⟩)
 
-/-- **Dimension of a supporting face.** For a nonempty unit-level face, affine dimension
-plus one plus the number of connected components of the tight graph equals the number of
-vertices. This counts isolated vertices of the tight graph as components as well.
+-- Isolated vertices of the tight graph count as components as well.
+/-- **Dimension of a supporting face.** Suppose the potential `f` changes by at most one in absolute
+value along every edge of a graph on a finite vertex set, and its level-one section is nonempty.
+Then the affine dimension of the section, plus one, plus the number of connected components of the
+tight graph equals the number of vertices.
 
-Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, pp. 6–7](https://arxiv.org/pdf/1807.07678v1#page=6); dimension form from the incidence rank of the tight edges. -/
+Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p.
+6](https://arxiv.org/pdf/1807.07678v1#page=6); the formula for general nonempty sections is derived
+here. -/
 public theorem face_dimension [Fintype V] (G : SimpleGraph V) (f : V → ℝ) (valid :
     ∀ a b, G.Adj a b → |f a - f b| ≤ 1) (non : (face G f).Nonempty) : finrank ℝ (vectorSpan ℝ
       (face G f)) + 1 + Nat.card (tight G f).ConnectedComponent = Fintype.card V := by
@@ -255,9 +263,8 @@ public theorem face_dimension [Fintype V] (G : SimpleGraph V) (f : V → ℝ) (v
 private lemma edge_mem {G : SimpleGraph V} {a b} (h : G.Adj a b) : edgeVector a b ∈ polytope G :=
     subset_convexHull ℝ _ ⟨a, b, h, rfl⟩
 
-/-- **Membership of an oriented edge in a unit section.** Of the two opposite vectors of
-an edge, only the orientation from the higher endpoint to the lower one belongs to the
-section, and only for a drop of exactly one.
+/-- **Membership of an oriented edge in a unit section.** For an edge `ab` of a graph on a finite
+vertex set, `edgeVector a b` lies in the level-one section of `f` exactly when $f(a) - f(b) = 1$.
 
 Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, proof, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6), tight oriented generators. -/
 public theorem edge_mem_face_iff [Fintype V] {G : SimpleGraph V} {a b} (h : G.Adj a b) (f :
@@ -285,9 +292,9 @@ private lemma nonempty_face_of_tight [Fintype V] [Nontrivial V] {G : SimpleGraph
   · rw [abs_of_neg (sub_neg.mpr (lt_of_not_ge le))] at eq
     exact ⟨_, (edge_mem_face_iff ed.symm f).mpr (by linarith)⟩
 
-/-- **Facet criterion for a real supporting potential.** On a connected graph with at least
-two vertices, a potential with edge differences of absolute value at most one defines a
-facet exactly when its tight edges connect every vertex, not merely the endpoints they meet.
+/-- **Facet criterion for a real supporting potential.** On a connected graph with at least two
+vertices and a finite vertex set, a potential with edge differences of absolute value at most one
+defines a facet exactly when its tight edges connect every vertex.
 
 Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6); real-potential form before root normalization. -/
 public theorem facet_iff_connected [Fintype V] [Nontrivial V] {G : SimpleGraph V} (conn :
@@ -323,9 +330,9 @@ private lemma integral {G : SimpleGraph V} {f : V → ℝ} {o : V} (root : f o =
     · rw [abs_of_neg (sub_neg.mpr (lt_of_not_ge le))] at eq; exact ⟨z + 1, by push_cast; linarith⟩
   choose g hg using vals; refine ⟨g, ?_, hg⟩; exact_mod_cast ((hg o).trans root)
 
-/-- **Rooted integer facet labels.** A label vanishes at the chosen vertex, changes by at
-most one on every edge and has a connected spanning graph of unit differences. The root
-condition removes precisely the freedom of adding a constant.
+-- The root condition removes the freedom of adding a constant.
+/-- **Rooted integer facet labels.** `Label G o g` holds when `g o = 0`, $|g(a) - g(b)| \le 1$ on
+every edge, and the edges with unit difference connect all the vertices.
 
 Source: Higashitani, Jochemko and Michałek, [§3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6), vertex functions modulo constants. -/
 @[expose] public def Label (G : SimpleGraph V) (o : V) (g : V → ℤ) := g o = 0 ∧
@@ -510,11 +517,14 @@ private lemma tree_labels [Finite V] {G : SimpleGraph V} (tree : G.IsTree) (o : 
   rw [Nat.card_fun] at eq
   simpa only [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] using eq
 
-/-- **Number of facets for a tree.** A tree with at least two vertices has two independent
-choices of unit difference per edge: either sign extends uniquely to a rooted labeling.
-Its symmetric edge polytope therefore has exactly `2^(|V|−1)` facets.
+-- Each edge has two independent choices of unit difference, and either sign extends uniquely to a
+-- rooted labeling.
+/-- **Number of facets for a tree.** The symmetric edge polytope of a tree on a finite set of at
+least two vertices has exactly `2^(|V|−1)` facets.
 
-Source: Higashitani, Jochemko and Michałek, [Theorem 3.1 and Corollary 3.2, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6); tree count by independent unit slopes. -/
+Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p.
+6](https://arxiv.org/pdf/1807.07678v1#page=6); the count for trees is derived here (the star case is
+Proposition 3.4, p. 6). -/
 public theorem tree_facet_count [Fintype V] [Nontrivial V] {G : SimpleGraph V} (tree :
     G.IsTree) : Nat.card {F : Set (V → ℝ) // IsFacet G F} = 2 ^ (Fintype.card V - 1) := by
   let o : V := Classical.arbitrary V
@@ -530,9 +540,11 @@ private lemma cast_graph (G : SimpleGraph V) (g : V → ℤ) : tight G g = tight
   change (G.Adj a b ∧ _) ↔ (G.Adj a b ∧ _)
   apply and_congr_right; intro _; change |g a - g b| = 1 ↔ |(g a : ℝ) - g b| = 1; norm_cast
 
-/-- **Finite verifier for an offered facet potential.** Use only integer comparisons and
-connectivity of the retained unit-difference edges; no real-polytope computation is required.
-A constant shift invalidates the certificate unless it remains zero at the chosen root.
+-- It uses only integer comparisons and connectivity of the retained unit-difference edges; no
+-- real-polytope computation is required.
+/-- **Finite verifier for an offered facet potential.** `check G o g` is true exactly when
+`g o = 0`, $|g(a) - g(b)| \le 1$ on every edge, and the edges with $|g(a) - g(b)| = 1$ connect all
+the vertices; that is, it decides `Label G o g` (`check_iff`).
 
 Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6), the two graph tests with normalization. -/
 @[expose] public def check [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (o : V) (g :
@@ -541,8 +553,10 @@ Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.o
     |g a - g b| = 1))
   exact decide (g o = 0 ∧ (∀ a b, G.Adj a b → |g a - g b| ≤ 1) ∧ (tight G g).Connected)
 
-/-- **Correctness of the verifier.** It accepts precisely the rooted facet labels; the
-geometric correspondence applies when the input graph is connected and nontrivial.
+-- The geometric correspondence (`labelEquiv`) applies when the input graph is connected and
+-- nontrivial.
+/-- **Correctness of the verifier.** For a graph on a finite vertex set, `check G o g` is true
+exactly when `Label G o g`.
 
 Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6), finite integer formulation. -/
 public theorem check_iff [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (o : V) (g :
@@ -568,19 +582,22 @@ private lemma height [Finite V] {G : SimpleGraph V} {g : V → ℤ} {o : V} (ok 
   have b := walk_bound (G := tight G (fun v => (g v : ℝ))) (fun a b h => ok.2.1 a b h.1) p
   rw [ok.1, zero_sub, abs_neg] at b; have len := hp.length_lt_natCard; omega
 
-/-- **Finite inventory of rooted facet labels.** Enumerate integer functions with magnitude
-at most `|V|−1`, then run the graph verifier. No valid label is lost: along a simple path
-from the root, each step changes the label by at most one.
+-- No valid label is lost: along a simple path from the root, each step changes the label by at most
+-- one (`mem_labels_iff`).
+/-- **Finite inventory of rooted facet labels.** `labels G o` is the set of integer functions with
+all values in $[1-|V|, |V|-1]$ that pass `check G o`.
 
-Source: Higashitani, Jochemko and Michałek, [§3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6); explicit search bound derived from connectedness. -/
+Source: derived here, a bounded enumeration of the facet labels of Higashitani, Jochemko and
+Michałek, [Theorem 3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6). -/
 @[expose] public def labels [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (o : V) :
     Finset (V → ℤ) := (Fintype.piFinset (fun _ : V => Finset.Icc (1 - (Fintype.card V : ℤ))
       ((Fintype.card V : ℤ) - 1))).filter (fun g => check G o g)
 
-/-- **Exact inventory membership.** Membership requires exactly the facet-label conditions;
-the finite height bounds introduce no extra hypothesis on a proposed labeling.
+/-- **Exact inventory membership.** For a graph on a finite vertex set, `g ∈ labels G o` exactly
+when `Label G o g`.
 
-Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6); completeness of the bounded enumeration. -/
+Source: derived here, completeness of our bounded enumeration of the facet labels of Higashitani,
+Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6). -/
 public theorem mem_labels_iff [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (o : V) (g :
     V → ℤ) : g ∈ labels G o ↔ Label G o g := by
   rw [labels, Finset.mem_filter, check_iff, and_iff_right_iff_imp]
@@ -589,11 +606,13 @@ public theorem mem_labels_iff [Fintype V] (G : SimpleGraph V) [DecidableRel G.Ad
   intro v
   have b := height h v; rw [Nat.card_eq_fintype_card, abs_lt] at b; apply Finset.mem_Icc.mpr; omega
 
-/-- **Counting facets by the finite inventory.** For a connected graph with at least two
-vertices, the size of the computed root-normalized list is the number of geometric facets.
-Nothing is counted twice when a face has several tight spanning trees.
+-- Nothing is counted twice when a face has several tight spanning trees.
+/-- **Counting facets by the finite inventory.** For a connected graph on a finite set of at least
+two vertices, the number of elements of `labels G o` is the number of facets of the symmetric edge
+polytope.
 
-Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6); exact enumeration by root normalization. -/
+Source: derived here, our enumeration of the facet labels of Higashitani, Jochemko and Michałek,
+[Theorem 3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6). -/
 public theorem card_labels [Fintype V] [Nontrivial V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (conn : G.Connected) (o : V) : (labels G o).card = Nat.card {F : Set (V →
       ℝ) // IsFacet G F} := by
