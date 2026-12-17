@@ -18,6 +18,11 @@ Let $Y$ consist of the sites of $B_0$ outside $M$ adjacent to white sites of $M$
 
 State the discrete Cauchy–Riemann equations on the finite dual, their boundary extensions on the two black sublattices, and the corresponding single-valued conjugacy statement with the two-site source.
 
+- Prove that with the signed weights a pair of real functions $f$ on the white-adjacent black class $B_0$ and $g$ on $B_1$ satisfies the discrete Cauchy–Riemann equations exactly when $K(f + ig) = 0$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, §3.3, p. 8).
+- Prove that $C$ is symmetric, that $C(v, w) = 0$ when $v$ and $w$ have the same colour, and that for a white source $v$ the function $C(v, \cdot)$ is discrete analytic in the target with a pole at $v$ (Kenyon, 1999, arXiv:math-ph/9910002v1, Lemma 8 and its proof, p. 10).
+- Prove that for $v \in W_0$ the function $C(v, \cdot)$ satisfies $\Delta C(v, \cdot) = K^* K C(v, \cdot) = K^* \delta_v$ at every site of $B_0 \cap M$ other than the exposed sites (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Lemma 9, p. 11).
+- Prove that $\operatorname{Re} C(v, \cdot)$, extended by zero to $Y$, is harmonic on $(B_0 \cap M) \setminus (V \cup \{v \pm \varepsilon\})$ with Laplacian $\pm 1$ at $v \pm \varepsilon$, and that $\operatorname{Im} C(v, \cdot)$ is its single-valued harmonic conjugate (Kenyon, 1999, arXiv:math-ph/9910002v1, Lemma 9 and its proof, pp. 10–11).
+
 ## Sources
 
 - R. Kenyon, [*Conformal invariance of domino tiling*](https://doi.org/10.1214/aop/1019160260), Ann. Probab. 28 (2000), 759–795, [author version, arXiv:math-ph/9910002v1](https://arxiv.org/pdf/math-ph/9910002v1), §3.1, Eqs. (1)–(2), §4, Lemma 8, and §4.1, Lemma 9 and Fig. 5, pp. 7–8 and 10–11; §5.3 for the mesh convention.
