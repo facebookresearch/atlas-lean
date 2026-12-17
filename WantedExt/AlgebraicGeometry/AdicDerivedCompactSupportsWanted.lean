@@ -53,18 +53,6 @@ public def_wanted openDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpac
     [PreservesFiniteLimits (extensionByZero E j)] [PreservesFiniteLimits (pullback E j)] :
     OpenDerivedAdjunction E j
 
-/-- The derived adjunction between inverse and direct image. -/
-public def_wanted imageDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] {X Y : Scheme} (f : X ⟶ Y) [(pushforward E f).IsRightAdjoint]
-    [PreservesFiniteLimits (pullback E f)] [ModuleInjectives E] :
-    ImageDerivedAdjunction E f
-
-/-- Composition of direct images along a refinement, compatible with the pasting of base
-changes. -/
-public def_wanted ringedRefinementPasting (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] {X S : Scheme} {f : X ⟶ S} {c d : Compactification f}
-    (r : Refinement c d) : RingedRefinementPasting E r
-
 /-- Derived global sections of a derived direct image. -/
 public def_wanted sectionsDerivedNormalization (E : Type) [CommRing E] [TopologicalSpace E]
     [IsTopologicalRing E] {X Y : Scheme} (p : X ⟶ Y) [ModuleInjectives E]
