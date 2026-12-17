@@ -15,7 +15,14 @@ Then $\sigma_{\rm ess}(H_\eta)=[-\gamma^2/4,\infty)$. Here the essential spectru
 
 ## Expansion
 
-Attach the fixed-nucleus HVZ formula (Theorem 11.2, (11.9), p. 278). For the residual one-electron ion, (10.5)–(10.6), p. 258, place the essential spectrum at $[0,\infty)$, and Theorem 10.10, (10.64), p. 268, identifies the lowest eigenvalue as $-\gamma^2/4$. Together they give the bottom of the whole one-electron spectrum required in (11.9). At zero repulsion the same threshold follows from the noninteracting tensor sum. Self-adjointness on the stated domain uses Theorem 11.1, (11.8), p. 277.
+For positive electron repulsion, attach the fixed-nucleus HVZ formula, Theorem 11.2, (11.9), p. 278. The escaping-electron inclusion needs the translated-product estimate (11.10)–(11.11), p. 279, in addition to the singular-sequence criterion. The reverse inclusion uses the far-electron cutoffs and needs the IMS identity (Lemma 11.3), relative compactness of the localization error (Lemma 11.5 and (11.15)), and the lower bound for the decoupled channels ((11.16)–(11.18)). At zero repulsion, separately derive the essential threshold from the self-adjoint tensor sum of the two one-electron operators. The ordinary-spectrum sum formula (4.55), p. 144, does not by itself distinguish essential spectrum from isolated eigenvalues of finite multiplicity.
+
+## Proof depends on
+
+- [Self-adjointness for coordinate-block potentials](coordinate-block-kato-self-adjointness.md)
+- [Spectral minimum of the one-electron Coulomb operator](one-electron-coulomb-spectral-minimum.md)
+- [Smooth cutoffs selecting an electron far from the nucleus](far-electron-cutoffs.md)
+- [Singular sequences and the essential spectrum of a self-adjoint operator](../../../Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/singular-sequences.md)
 
 ## Sources
 
