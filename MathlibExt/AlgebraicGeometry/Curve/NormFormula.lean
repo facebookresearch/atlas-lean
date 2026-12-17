@@ -522,9 +522,7 @@ namespace Place
 variable {v : Place K F}
 
 theorem sub_algebraMap_evalAt_mem_fiberCenter {w : Place K F'} (hw : w.restrict F = v)
-    (hwrat : w.IsRational) {c : integralClosureAt F' v}
-    (_hc : algebraMap (integralClosureAt F' v) F' c ≠ 0)
-    (_hord : w.ord (algebraMap (integralClosureAt F' v) F' c) = 0) :
+    (hwrat : w.IsRational) (c : integralClosureAt F' v) :
     c - algebraMap v.toValuationSubring (integralClosureAt F' v)
         (algebraMap K v.toValuationSubring
           (w.evalAt hwrat (algebraMap (integralClosureAt F' v) F' c)))
@@ -607,9 +605,7 @@ theorem norm_mk_fiberIdeal_eq_norm_mk_fiberCenterPow {w : Place K F'}
     (algebraMap v.toValuationSubring (integralClosureAt F' v) r)).symm
 
 theorem residue_norm_eq_prod_evalAt (hv : v.IsRational)
-    (hrat : ∀ w ∈ v.fiberOver F', Place.IsRational w) {c : integralClosureAt F' v}
-    (hc : algebraMap (integralClosureAt F' v) F' c ≠ 0)
-    (hord : ∀ w ∈ v.fiberOver F', w.ord (algebraMap (integralClosureAt F' v) F' c) = 0) :
+    (hrat : ∀ w ∈ v.fiberOver F', Place.IsRational w) {c : integralClosureAt F' v} :
     IsLocalRing.residue v.toValuationSubring (Algebra.norm v.toValuationSubring c)
       = ∏ w ∈ (v.fiberOver F').attach,
           algebraMap K v.ResidueField
@@ -620,7 +616,7 @@ theorem residue_norm_eq_prod_evalAt (hv : v.IsRational)
   refine (Finset.prod_attach (v.fiberOver F') _).symm.trans
     (Finset.prod_congr rfl fun w _ => ?_)
   have hwv : (w : Place K F').restrict F = v := (mem_fiberOver _).mp w.2
-  have hsub := sub_algebraMap_evalAt_mem_fiberCenter hwv (hrat w w.2) hc (hord w w.2)
+  have hsub := sub_algebraMap_evalAt_mem_fiberCenter hwv (hrat w w.2) c
   rw [norm_mk_fiberIdeal_eq_norm_mk_fiberCenterPow hwv c, norm_mk_fiberCenterPow hwv hsub,
     finrank_fiberCenterPow hwv (hrat w w.2) hv, residue_algebraMap]
 
@@ -647,7 +643,7 @@ theorem AlgebraicCurve.Place.evalAt_norm_eq_prod_fiber {K F F' : Type*} [Field K
     rw [← Algebra.algebraMap_intNorm (A := v.toValuationSubring) (K := F) (L := F')
       (B := integralClosureAt F' v), Algebra.intNorm_eq_norm]
   refine (algebraMap K v.ResidueField).injective ?_
-  rw [hnorm, Place.algebraMap_evalAt_coe hv _, Place.residue_norm_eq_prod_evalAt hv hrat hf hord,
+  rw [hnorm, Place.algebraMap_evalAt_coe hv _, Place.residue_norm_eq_prod_evalAt hv hrat,
     map_prod]
   exact Finset.prod_congr rfl fun w _ => (map_pow _ _ _).symm
 end

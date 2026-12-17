@@ -20,9 +20,9 @@ In particular $\bar H_X > H_A$ iff $s_f > s_m$: X-chromosomal ancestry exceeding
 
 The source's claims beyond the statement above.
 
-- Micheletti et al. (2020), Table 1, caption: "Female to male ($s_f/s_m$) and male to female ($s_m/s_f$) genetic contribution bias based on ancestry inference of the X chromosome and autosomes, assuming a single admixture event during the transatlantic slave trade (15 generations ago). […] Assuming more recent admixture generations yielded near-identical results (Table S9)."
-- Micheletti et al. (2020), Results, "Biases in Contributions of Males and Females to Current Gene Pools": "We observed an African female bias (African $s_f/s_m > 1$) in every region of the Americas with highest levels in northern South America (17.17; Table 1; Tables S9 and S10). We also observed a European male sex bias (European $s_m/s_f > 1$) in all explored regions except the Latin Caribbean and Central America."
-- Micheletti et al. (2020), Discussion, "Sex-Bias Discordance": "However, this African female sex bias is more extreme in Latin America (between 4 and 17 African women for every African man contributing to the gene pool) than in British-colonized Americas (between 1.5 and 2 African women for every African man contributing to the gene pool; Table 1)."
+- Micheletti et al. (2020), Table 1, caption: the table gives female-to-male genetic input as a ratio ($s_f/s_m$), and the inverse ratio ($s_m/s_f$), inferred from X-chromosome and autosomal ancestry under one admixture event at the time of the transatlantic slave trade, 15 generations ago; taking the admixture to be more recent gave almost the same results (Table S9).
+- Micheletti et al. (2020), Results, "Biases in Contributions of Males and Females to Current Gene Pools": all regions of the Americas show an African female bias (African $s_f/s_m > 1$), with its peak, 17.17, in northern South America (Table 1; Tables S9 and S10), and a European male sex bias (European $s_m/s_f > 1$) appears everywhere studied but Central America and the Latin Caribbean.
+- Micheletti et al. (2020), Discussion, "Sex-Bias Discordance": the African female sex bias reaches higher values in Latin America, with 4 to 17 African women per African man among the contributors to the gene pool, than in the British-colonized Americas, with 1.5 to 2 (Table 1).
 
 ## Expansion
 

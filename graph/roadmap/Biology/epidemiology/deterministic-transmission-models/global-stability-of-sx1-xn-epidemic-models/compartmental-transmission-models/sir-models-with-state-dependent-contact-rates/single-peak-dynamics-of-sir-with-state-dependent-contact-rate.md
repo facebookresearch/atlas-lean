@@ -17,7 +17,7 @@ For constant $f = \beta > 0$ this is the classical result, with peak $y^{\max} =
 
 ## Remarks
 
-The source's claims beyond the statement above. Alutto, Como and Fagnani, arXiv:2105.01538, Section I: "as long as the contact rate is a smooth function of the state that is nondecreasing in the fraction of susceptible individuals, we retrieve the same threshold behavior of the SIR model".
+The source's claims beyond the statement above. Alutto, Como and Fagnani, arXiv:2105.01538, Section I: whenever the contact rate depends smoothly on the state and does not decrease as the susceptible fraction grows, the threshold behaviour of the SIR model is recovered.
 
 ## Sources
 

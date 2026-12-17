@@ -43,7 +43,7 @@ open StatMech StatMech.OSSS
 
 variable {E : Type*} [Fintype E] [DecidableEq E]
 
-theorem nhb_var_le_damped_add [Nonempty E] {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+theorem nhb_var_le_damped_add {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (φ : ConfigSpace E → Bool) :
     OSSS.var (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0) ≤
       (∑ S ∈ (univ.erase (∅ : Finset E)),

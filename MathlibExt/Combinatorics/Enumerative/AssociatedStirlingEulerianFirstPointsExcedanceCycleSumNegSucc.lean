@@ -179,42 +179,35 @@ private theorem rotate_symm_zero (n : ℕ) :
   apply (finRotate (n + 1)).injective
   rw [Equiv.apply_symm_apply, finRotate_last]
 
-private theorem rotated_fixed {n : ℕ} (e : Equiv.Perm (Fin n)) :
-    (finRotate (n + 1))⁻¹ * Equiv.Perm.decomposeFin.symm (0, e) * finRotate (n + 1) =
-      liftLast e := by
-  apply Equiv.ext
-  intro j
-  refine Fin.lastCases ?_ (fun i => ?_) j
-  · change (finRotate (n + 1)).symm
-      (Equiv.Perm.decomposeFin.symm (0, e) (finRotate (n + 1) (Fin.last n))) = _
-    rw [finRotate_last, Equiv.Perm.decomposeFin_symm_apply_zero, rotate_symm_zero,
-      liftLast_last]
-  · change (finRotate (n + 1)).symm
-      (Equiv.Perm.decomposeFin.symm (0, e) (finRotate (n + 1) i.castSucc)) = _
-    have hr : finRotate (n + 1) i.castSucc = i.succ := finRotate_of_lt i.isLt
-    rw [hr, Equiv.Perm.decomposeFin_symm_apply_succ]
-    simp only [Equiv.swap_self, Equiv.refl_apply, rotate_symm_succ, liftLast_apply]
-
-private theorem rotated_insert {n : ℕ} (e : Equiv.Perm (Fin n)) (i : Fin n) :
-    (finRotate (n + 1))⁻¹ * Equiv.Perm.decomposeFin.symm ((e i).succ, e) *
-        finRotate (n + 1) = insertLast e i := by
+/-- For `n : ℕ`, `p : Fin (n + 1)` and `e : Equiv.Perm (Fin n)`, conjugating
+`decomposeFin.symm (p, e)` by `finRotate (n + 1)` gives `liftLast e` followed by
+`Equiv.swap (Fin.last n) ((finRotate (n + 1)).symm p)`. -/
+private theorem rotated_decomposeFin {n : ℕ} (p : Fin (n + 1)) (e : Equiv.Perm (Fin n)) :
+    (finRotate (n + 1))⁻¹ * Equiv.Perm.decomposeFin.symm (p, e) * finRotate (n + 1) =
+      Equiv.swap (Fin.last n) ((finRotate (n + 1)).symm p) * liftLast e := by
   apply Equiv.ext
   intro j
   refine Fin.lastCases ?_ (fun k => ?_) j
   · change (finRotate (n + 1)).symm
-      (Equiv.Perm.decomposeFin.symm ((e i).succ, e) (finRotate (n + 1) (Fin.last n))) = _
-    rw [finRotate_last, Equiv.Perm.decomposeFin_symm_apply_zero, rotate_symm_succ,
-      insertLast_last]
+      (Equiv.Perm.decomposeFin.symm (p, e) (finRotate (n + 1) (Fin.last n))) = _
+    rw [finRotate_last, Equiv.Perm.decomposeFin_symm_apply_zero, Equiv.Perm.mul_apply,
+      liftLast_last, Equiv.swap_apply_left]
   · change (finRotate (n + 1)).symm
-      (Equiv.Perm.decomposeFin.symm ((e i).succ, e) (finRotate (n + 1) k.castSucc)) = _
+      (Equiv.Perm.decomposeFin.symm (p, e) (finRotate (n + 1) k.castSucc)) = _
     have hr : finRotate (n + 1) k.castSucc = k.succ := finRotate_of_lt k.isLt
-    rw [hr, Equiv.Perm.decomposeFin_symm_apply_succ]
-    by_cases h : k = i
-    · simp only [h, Equiv.swap_apply_right, rotate_symm_zero, insertLast_apply, ite_true]
-    · have he : (e k).succ ≠ (e i).succ :=
-        fun he => h (e.injective (Fin.succ_injective n he))
-      rw [Equiv.swap_apply_of_ne_of_ne (Fin.succ_ne_zero _) he, rotate_symm_succ,
-        insertLast_apply, ite_eq_right h]
+    rw [hr, Equiv.Perm.decomposeFin_symm_apply_succ, Equiv.Perm.mul_apply, liftLast_apply,
+      ← rotate_symm_zero, ← rotate_symm_succ, (finRotate (n + 1)).symm.injective.swap_apply]
+
+private theorem rotated_fixed {n : ℕ} (e : Equiv.Perm (Fin n)) :
+    (finRotate (n + 1))⁻¹ * Equiv.Perm.decomposeFin.symm (0, e) * finRotate (n + 1) =
+      liftLast e := by
+  rw [rotated_decomposeFin, rotate_symm_zero, Equiv.swap_self]
+  exact one_mul (liftLast e)
+
+private theorem rotated_insert {n : ℕ} (e : Equiv.Perm (Fin n)) (i : Fin n) :
+    (finRotate (n + 1))⁻¹ * Equiv.Perm.decomposeFin.symm ((e i).succ, e) *
+        finRotate (n + 1) = insertLast e i := by
+  rw [rotated_decomposeFin, rotate_symm_succ, insertLast]
 
 private theorem sum_insertLast {R : Type*} [AddCommMonoid R] (n : ℕ)
     (f : Equiv.Perm (Fin (n + 1)) → R) :
@@ -244,6 +237,17 @@ private noncomputable def firstPointsPolynomial {R : Type*} [CommRing R]
   ∑ e : Equiv.Perm (Fin n), if FirstPointsInDistinctCycles s n e then
     C (q ^ cycleQuotientCount e) * X ^ excedanceCount n e else 0
 
+/-- Over a commutative semiring `R`, for `p : R[X]` and `m : ℕ`,
+`p * derivative (p ^ m) = C (m : R) * p ^ m * derivative p`. -/
+private theorem mul_derivative_pow {R : Type*} [CommSemiring R] (p : R[X]) (m : ℕ) :
+    p * derivative (p ^ m) = C (m : R) * p ^ m * derivative p := by
+  cases m with
+  | zero => simp
+  | succ m =>
+    rw [derivative_pow_succ, pow_succ]
+    simp only [Nat.cast_add, Nat.cast_one, map_add, map_one]
+    ring
+
 private theorem insertLast_power_sum {R : Type*} [CommRing R] (n : ℕ)
     (e : Equiv.Perm (Fin n)) :
     ∑ i : Fin n, (X : R[X]) ^ (excedanceCount n e + if i < e i then 0 else 1) =
@@ -252,12 +256,7 @@ private theorem insertLast_power_sum {R : Type*} [CommRing R] (n : ℕ)
   classical
   let k := excedanceCount n e
   have hd : X * derivative (X ^ k : R[X]) = C (k : R) * X ^ k := by
-    cases k with
-    | zero => simp
-    | succ k =>
-      rw [derivative_X_pow_succ, pow_succ]
-      simp only [Nat.cast_add, Nat.cast_one]
-      ring
+    rw [mul_derivative_pow X k, derivative_X, mul_one]
   have hsum : (∑ i : Fin n, (X : R[X]) ^ (k + if i < e i then 0 else 1)) =
       C (k : R) * X ^ k +
         C (((Finset.univ.filter fun i : Fin n => ¬ i < e i).card : ℕ) : R) * X ^ (k + 1) := by
@@ -350,13 +349,8 @@ private theorem firstPointsPolynomial_closed_succ {R : Type*} [CommRing R]
       firstPointsPolynomial_succ ((n + 1) + s) s (by omega), ih]
     have hd : (X - 1) * derivative ((X - 1) ^ n : R[X]) =
         C (n : R) * (X - 1) ^ n := by
-      cases n with
-      | zero => simp
-      | succ k =>
-        rw [derivative_pow_succ, pow_succ]
-        simp only [derivative_sub, derivative_X, derivative_one, sub_zero,
-          Nat.cast_add, Nat.cast_one, map_add, map_one]
-        ring
+      rw [mul_derivative_pow (X - 1) n, derivative_sub, derivative_X, derivative_one, sub_zero,
+        mul_one]
     simp only [derivative_mul, derivative_C, derivative_sub, derivative_X,
       mul_zero, zero_mul, add_zero, sub_zero]
     simp only [Nat.cast_add, Nat.cast_one, C_pow, C_add, C_neg, C_1]

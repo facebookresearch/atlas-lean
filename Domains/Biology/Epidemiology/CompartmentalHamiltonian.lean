@@ -153,6 +153,16 @@ private theorem pderiv_neg_rate {n : ℕ} (f : (Fin n → ℝ) → (Fin (n + 1) 
     = -deriv (fun t : ℝ => f (Fin.init (x + t • Pi.single κ (1 : ℝ))) ν) 0
   rw [heq, deriv.neg]
 
+/-- For `a ≠ Fin.last n`, any `b`, `κ` and `x`, `Π^{aκ}(x) · ∂_κ (y ↦ f^b(y^1, …, y^n))(x) = 0`:
+a nondistinguished row of `Π` vanishes off the last column, and the rate does not depend on the
+last coordinate. -/
+private theorem brack_mul_pderiv_rate_eq_zero {n : ℕ} (f : (Fin n → ℝ) → (Fin (n + 1) → ℝ))
+    (x : Fin (n + 1) → ℝ) {a : Fin (n + 1)} (ha : a ≠ Fin.last n) (b κ : Fin (n + 1)) :
+    poissonMatrix n f x a κ * partialDeriv (fun y => f (Fin.init y) b) κ x = 0 := by
+  by_cases hκ : κ = Fin.last n
+  · rw [hκ, pderiv_rate_last, mul_zero]
+  · rw [brack_val_ne f x a κ ha, ite_eq_right hκ, zero_mul]
+
 private theorem poisson_jacobi {n : ℕ} (f : (Fin n → ℝ) → (Fin (n + 1) → ℝ))
     (x : Fin (n + 1) → ℝ) (μ ν ρ : Fin (n + 1)) :
     ∑ κ : Fin (n + 1), (poissonMatrix n f x μ κ
@@ -178,13 +188,9 @@ private theorem poisson_jacobi {n : ℕ} (f : (Fin n → ℝ) → (Fin (n + 1) �
         refine Finset.sum_eq_zero fun κ _ => ?_
         ring
       · simp only [brack_entry_zero f ν ρ hν hρ, brack_entry_rate f ρ hρ,
-          brack_entry_neg_rate f ν hν, pderiv_const_zero]
-        refine Finset.sum_eq_zero fun κ _ => ?_
-        by_cases hκ : κ = Fin.last n
-        · subst hκ
-          simp only [pderiv_rate_last, pderiv_neg_rate, mul_zero, neg_zero, add_zero]
-        · simp only [brack_val_ne f x ν κ hν, brack_val_ne f x ρ κ hρ, ite_eq_right hκ,
-            mul_zero, zero_mul, add_zero]
+          brack_entry_neg_rate f ν hν, pderiv_const_zero, pderiv_neg_rate, mul_neg,
+          brack_mul_pderiv_rate_eq_zero f x hν ρ, brack_mul_pderiv_rate_eq_zero f x hρ ν]
+        simp
   · by_cases hν : ν = Fin.last n
     · subst hν
       by_cases hρ : ρ = Fin.last n
@@ -194,34 +200,25 @@ private theorem poisson_jacobi {n : ℕ} (f : (Fin n → ℝ) → (Fin (n + 1) �
         refine Finset.sum_eq_zero fun κ _ => ?_
         ring
       · simp only [brack_entry_neg_rate f ρ hρ, brack_entry_zero f ρ μ hρ hμ,
-          brack_entry_rate f μ hμ, pderiv_const_zero]
-        refine Finset.sum_eq_zero fun κ _ => ?_
-        by_cases hκ : κ = Fin.last n
-        · subst hκ
-          simp only [pderiv_rate_last, pderiv_neg_rate, mul_zero, neg_zero, add_zero]
-        · simp only [brack_val_ne f x μ κ hμ, brack_val_ne f x ρ κ hρ, ite_eq_right hκ,
-            mul_zero, zero_mul, add_zero]
+          brack_entry_rate f μ hμ, pderiv_const_zero, pderiv_neg_rate, mul_neg,
+          brack_mul_pderiv_rate_eq_zero f x hμ ρ, brack_mul_pderiv_rate_eq_zero f x hρ μ]
+        simp
     · by_cases hρ : ρ = Fin.last n
       · subst hρ
         simp only [brack_entry_rate f ν hν, brack_entry_neg_rate f μ hμ,
-          brack_entry_zero f μ ν hμ hν, pderiv_const_zero]
-        refine Finset.sum_eq_zero fun κ _ => ?_
-        by_cases hκ : κ = Fin.last n
-        · subst hκ
-          simp only [pderiv_rate_last, pderiv_neg_rate, mul_zero, neg_zero, add_zero]
-        · simp only [brack_val_ne f x μ κ hμ, brack_val_ne f x ν κ hν, ite_eq_right hκ,
-            mul_zero, zero_mul, add_zero]
+          brack_entry_zero f μ ν hμ hν, pderiv_const_zero, pderiv_neg_rate, mul_neg,
+          brack_mul_pderiv_rate_eq_zero f x hμ ν, brack_mul_pderiv_rate_eq_zero f x hν μ]
+        simp
       · simp only [brack_entry_zero f ν ρ hν hρ, brack_entry_zero f ρ μ hρ hμ,
           brack_entry_zero f μ ν hμ hν, pderiv_const_zero]
         simp
 
 private theorem coord_pderiv {M : ℕ} (μ κ : Fin M) (x : Fin M → ℝ) :
     partialDeriv (fun y : Fin M → ℝ => y μ) κ x = (if μ = κ then 1 else 0) := by
-  have h1 : HasFDerivAt (fun y : Fin M → ℝ => y μ)
-      (ContinuousLinearMap.proj μ : (Fin M → ℝ) →L[ℝ] ℝ) x :=
-    ContinuousLinearMap.hasFDerivAt
-      (ContinuousLinearMap.proj μ : (Fin M → ℝ) →L[ℝ] ℝ)
-  rw [MetaMathlibExt.partialDeriv_eq_fderiv_apply _ _ _ h1.differentiableAt, h1.fderiv]
+  rw [show (fun y : Fin M → ℝ => y μ) = ⇑(ContinuousLinearMap.proj μ : (Fin M → ℝ) →L[ℝ] ℝ)
+    from rfl]
+  simp only [MetaMathlibExt.partialDeriv_eq_fderiv_apply, ContinuousLinearMap.differentiableAt,
+    ContinuousLinearMap.fderiv]
   simp [Pi.single_apply]
 
 private theorem hamil_pderiv {M : ℕ} (ν : Fin M) (x : Fin M → ℝ) :
@@ -230,11 +227,9 @@ private theorem hamil_pderiv {M : ℕ} (ν : Fin M) (x : Fin M → ℝ) :
       = ⇑(∑ μ : Fin M, (ContinuousLinearMap.proj μ : (Fin M → ℝ) →L[ℝ] ℝ)) := by
     funext x
     simp [hamiltonian]
-  have h1 : HasFDerivAt (hamiltonian M)
-      (∑ μ : Fin M, (ContinuousLinearMap.proj μ : (Fin M → ℝ) →L[ℝ] ℝ)) x := by
-    rw [heq]
-    exact ContinuousLinearMap.hasFDerivAt _
-  rw [MetaMathlibExt.partialDeriv_eq_fderiv_apply _ _ _ h1.differentiableAt, h1.fderiv]
+  rw [heq]
+  simp only [MetaMathlibExt.partialDeriv_eq_fderiv_apply, ContinuousLinearMap.differentiableAt,
+    ContinuousLinearMap.fderiv]
   simp
 
 private theorem row_sum_ne {n : ℕ} (f : (Fin n → ℝ) → (Fin (n + 1) → ℝ))

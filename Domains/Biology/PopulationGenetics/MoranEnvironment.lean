@@ -430,16 +430,22 @@ private theorem transition_map (σ : Equiv.Perm (Fin N)) (hσ : ∀ x, E.env (σ
   rw [next_map, E.rate_map σ hσ, E.totalRate_map σ hσ]
   simp only [Finset.map_inj]
 
+/-- Let `P` and `Q` be real square matrices indexed by a finite type with decidable equality.
+If `P` relabelled by a permutation `e` of the indices is `Q`, that is
+`P (e S) (e T) = Q S T` for all `S` and `T`, then the same holds for every power: `P ^ n`
+relabelled by `e` is `Q ^ n`. -/
+private theorem pow_apply_equiv {ι : Type*} [Fintype ι] [DecidableEq ι] (e : ι ≃ ι)
+    {P Q : Matrix ι ι ℝ} (h : ∀ S T, P (e S) (e T) = Q S T) (n : ℕ) (S T : ι) :
+    (P ^ n) (e S) (e T) = (Q ^ n) S T := by
+  have hQ : Matrix.reindexAlgEquiv ℝ ℝ e.symm P = Q := by ext S T; exact h S T
+  rw [← hQ, ← map_pow]
+  rfl
+
 private theorem pow_map (σ : Equiv.Perm (Fin N)) (hσ : ∀ x, E.env (σ x) = E.env x) (n : ℕ)
     (S T : Finset (Fin N)) :
     (E.transition ^ n) (S.map σ.toEmbedding) (T.map σ.toEmbedding) = (E.transition ^ n) S T := by
-  induction n generalizing S T with
-  | zero => simp [Matrix.one_apply, Finset.map_inj]
-  | succ n ih =>
-    rw [pow_succ', Matrix.mul_apply, Matrix.mul_apply]
-    rw [← Equiv.sum_comp (Equiv.finsetCongr σ)]
-    refine Finset.sum_congr rfl fun U _ => ?_
-    rw [Equiv.finsetCongr_apply, E.transition_map σ hσ, ih]
+  simpa only [Equiv.finsetCongr_apply] using pow_apply_equiv (Equiv.finsetCongr σ)
+    (fun S T => by simpa only [Equiv.finsetCongr_apply] using E.transition_map σ hσ S T) n S T
 
 private theorem fixationProbFrom_map (σ : Equiv.Perm (Fin N))
     (hσ : ∀ x, E.env (σ x) = E.env x) (S : Finset (Fin N)) :
@@ -515,16 +521,9 @@ private theorem transition_swap (S T : Finset (Fin N)) :
   simp only [compl_inj_iff]
 
 private theorem pow_swap (n : ℕ) (S T : Finset (Fin N)) :
-    (E.swap.transition ^ n) S T = (E.transition ^ n) Sᶜ Tᶜ := by
-  induction n generalizing S T with
-  | zero => simp [Matrix.one_apply, compl_inj_iff]
-  | succ n ih =>
-    rw [pow_succ', pow_succ', Matrix.mul_apply, Matrix.mul_apply]
-    calc ∑ U, E.swap.transition S U * (E.swap.transition ^ n) U T
-        = ∑ U, E.transition Sᶜ Uᶜ * (E.transition ^ n) Uᶜ Tᶜ := by
-          simp only [E.transition_swap, ih]
-      _ = ∑ U, E.transition Sᶜ U * (E.transition ^ n) U Tᶜ :=
-          Fintype.sum_equiv (compl_involutive.toPerm _) _ _ fun _ => rfl
+    (E.swap.transition ^ n) S T = (E.transition ^ n) Sᶜ Tᶜ :=
+  (pow_apply_equiv (compl_involutive.toPerm _) (fun S T => (E.transition_swap S T).symm)
+    n S T).symm
 
 /-- **Fixation probability with the types exchanged.** For the environment $E$ with $N$ sites,
 $\rho_A^N(g_N, f_N)$, the fixation probability `E.swap.fixationProb` of the environment with the
@@ -580,36 +579,30 @@ private theorem rate_of_homogeneous (hA : ∀ i, E.mutantRate i = E.meanMutantRa
   unfold rate
   rw [hA, hB]
 
+/-- For rates `a, b > 0` and `k ≤ N` with `0 < N`, the total reproductive rate `k a + (N - k) b`
+of `k` individuals of rate `a` and `N - k` of rate `b` is positive. -/
+private theorem weighted_total_pos {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {N k : ℕ} (hN : 0 < N)
+    (hk : k ≤ N) : 0 < (k : ℝ) * a + (N - k) * b := by
+  have hkN : (k : ℝ) ≤ N := by exact_mod_cast hk
+  rcases Nat.eq_zero_or_pos k with rfl | hk0
+  · simp only [Nat.cast_zero, zero_mul, sub_zero, zero_add]; positivity
+  · have : (0 : ℝ) < k := by exact_mod_cast hk0
+    nlinarith
+
 private theorem moranUp_div {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {N k : ℕ} (hN : 0 < N)
     (hk : k ≤ N) :
     moranUp (a / b) N k = a * k * (N - k) / ((k * a + (N - k) * b) * N) := by
-  have hkN : (k : ℝ) ≤ N := by exact_mod_cast hk
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
-  have hW : 0 < (k : ℝ) * a + (N - k) * b := by
-    rcases Nat.eq_zero_or_pos k with rfl | hk0
-    · simp only [Nat.cast_zero, zero_mul, sub_zero, zero_add]; positivity
-    · have : (0 : ℝ) < k := by exact_mod_cast hk0
-      nlinarith
+  have hW := weighted_total_pos ha hb hN hk
   unfold moranUp
-  rw [div_mul_div_comm, div_eq_div_iff (by
-      have : a / b * k + (N - k) = ((k : ℝ) * a + (N - k) * b) / b := by field_simp
-      rw [this]; positivity) (by positivity)]
   field_simp
 
 private theorem moranDown_div {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {N k : ℕ} (hN : 0 < N)
     (hk : k ≤ N) :
     moranDown (a / b) N k = b * (N - k) * k / ((k * a + (N - k) * b) * N) := by
-  have hkN : (k : ℝ) ≤ N := by exact_mod_cast hk
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
-  have hW : 0 < (k : ℝ) * a + (N - k) * b := by
-    rcases Nat.eq_zero_or_pos k with rfl | hk0
-    · simp only [Nat.cast_zero, zero_mul, sub_zero, zero_add]; positivity
-    · have : (0 : ℝ) < k := by exact_mod_cast hk0
-      nlinarith
+  have hW := weighted_total_pos ha hb hN hk
   unfold moranDown
-  rw [div_mul_div_comm, div_eq_div_iff (by
-      have : a / b * k + (N - k) = ((k : ℝ) * a + (N - k) * b) / b := by field_simp
-      rw [this]; positivity) (by positivity)]
   field_simp
 
 variable {E} in
@@ -623,7 +616,6 @@ private theorem sum_transition_mul_card (hA : ∀ i, E.mutantRate i = E.meanMuta
   have ha := E.meanMutantRate_pos
   have hb := E.meanResidentRate_pos
   have hNr := E.size_pos_real
-  have hkN : (S.card : ℝ) ≤ N := by exact_mod_cast card_le S
   set a := E.meanMutantRate
   set b := E.meanResidentRate
   rw [E.sum_transition_mul S (fun T => f T.card)]
@@ -650,11 +642,7 @@ private theorem sum_transition_mul_card (hA : ∀ i, E.mutantRate i = E.meanMuta
     · rw [Finset.erase_eq_of_notMem hv]
   rw [hins, hers, sum_ite_mem, sum_ite_mem, moranUp_div ha hb E.size_pos (card_le S),
     moranDown_div ha hb E.size_pos (card_le S)]
-  have hW : 0 < (S.card : ℝ) * a + (N - S.card) * b := by
-    rcases Nat.eq_zero_or_pos S.card with h0 | hk0
-    · rw [h0]; simp only [Nat.cast_zero, zero_mul, sub_zero, zero_add]; positivity
-    · have : (0 : ℝ) < S.card := by exact_mod_cast hk0
-      nlinarith
+  have hW := weighted_total_pos ha hb E.size_pos (card_le S)
   field_simp
   ring
 

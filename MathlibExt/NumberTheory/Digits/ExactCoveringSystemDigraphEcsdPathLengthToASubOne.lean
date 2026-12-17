@@ -43,7 +43,7 @@ private theorem three_pow_ge_three (m : ℕ) (hm : 1 ≤ m) : 3 ≤ 3 ^ m := by
 
 private theorem three_pow_odd (m : ℕ) : Odd (3 ^ m : ℕ) := (by decide : Odd (3 : ℕ)).pow
 
-private theorem neg_two_order_dvd (m k : ℕ) (_hk_ne : k ≠ 0)
+private theorem neg_two_order_dvd (m k : ℕ)
     (h : (3 : ℤ) ^ (m + 1) ∣ 1 - (-2) ^ k) : 3 ^ m ∣ k := by
   have h3 : ((3 : ℕ) : ℤ) = 3 := by norm_cast
   have hLTE := Int.emultiplicity_pow_sub_pow (p := 3) Nat.prime_three (by decide)
@@ -67,7 +67,7 @@ private theorem neg_two_order_dvd (m k : ℕ) (_hk_ne : k ≠ 0)
 
 private theorem neg_two_order_le (m k : ℕ) (hk_ne : k ≠ 0)
     (h : (3 : ℤ) ^ (m + 1) ∣ 1 - (-2) ^ k) : 3 ^ m ≤ k := by
-  have hdvd := neg_two_order_dvd m k hk_ne h
+  have hdvd := neg_two_order_dvd m k h
   have hpos : 0 < k := Nat.pos_of_ne_zero hk_ne
   exact Nat.le_of_dvd hpos hdvd
 

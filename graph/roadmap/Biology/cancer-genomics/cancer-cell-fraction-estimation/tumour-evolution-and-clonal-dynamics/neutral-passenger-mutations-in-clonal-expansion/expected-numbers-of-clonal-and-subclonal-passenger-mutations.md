@@ -18,7 +18,7 @@ a $1/f$ law whose amplitude $u/(1-\delta)$ identifies only the ratio of mutation
 
 ## Remarks
 
-The source's claims beyond the statement above. Bozic, Gerold and Nowak, Results, after Eq. (7): "Interestingly, for $\delta$ close to 1, the number of subclonal mutations with frequency above 50% is approximately equal to the number of clonal passengers collected during tumor progression." On their fits to colorectal tumours (same section): "For MSS cancers, assuming a normal passenger mutation rate in the exome $u = 0.015$ leads to birth-death ratio $\delta = 0.997$."
+The source's claims beyond the statement above. Bozic, Gerold and Nowak, Results, after Eq. (7): for $\delta$ near 1, there are roughly as many subclonal mutations at frequencies above 50% as clonal passengers picked up while the tumour progressed. On their fits to colorectal tumours (same section): for MSS cancers, taking the exome's passenger mutation rate at its normal value, $u = 0.015$, gives the birth-death ratio $\delta = 0.997$.
 
 ## Depends on
 

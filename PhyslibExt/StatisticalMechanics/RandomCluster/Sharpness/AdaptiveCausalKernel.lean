@@ -4836,7 +4836,7 @@ lemma sum_pairedCube_frozenCodeAtom_eq_targetIntegral
   simp [Agree]
 
 lemma condMass_chain_step (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
-    (F : Finset E) (target : ConfigSpace E) (e : E) (_he : e ∉ F) :
+    (F : Finset E) (target : ConfigSpace E) (e : E) :
     condMass μ F target target =
       condProbBit μ F target e (target e) *
         condMass μ (insert e F) target target := by
@@ -4896,7 +4896,7 @@ lemma condObservable_split (μ : ConfigSpace E → ℝ)
       have hq : condProbClosed μ F target e = condProbClosed μ F seed e :=
         condProbClosed_congr μ F target seed e (fun x hx => hag x hx)
       simp only [hA, ite_true]
-      rw [condMass_chain_step μ hpos F target e he]
+      rw [condMass_chain_step μ hpos F target e]
       rw [condProbBit_eq_closed_or_one_sub μ hpos F target e, hbit, hq]
       cases b <;> simp [bitWeight] <;> ring
     · simp [hA]
@@ -4972,7 +4972,7 @@ lemma baseSum_flip_condMass_eq_flipBaseProb
             have hq : condProbClosed μ F base e = condProbClosed μ F seed e :=
               condProbClosed_congr μ F base seed e (fun x hx => hag x hx)
             simp only [hA, ite_true]
-            rw [condMass_chain_step μ hpos F base e heF]
+            rw [condMass_chain_step μ hpos F base e]
             rw [condProbBit_eq_closed_or_one_sub μ hpos F base e, hbit, hq]
             cases b
             · by_cases hm : tripleModeAt closed base z = .flip <;>
@@ -5052,7 +5052,7 @@ lemma targetProb_eq_condMass_core (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0
       rw [← add_mul, splitWeight_sum_base]
       unfold bitWeight
       rw [← condProbBit_eq_closed_or_one_sub μ hpos F target e]
-      exact (condMass_chain_step μ hpos F target e heF).symm
+      exact (condMass_chain_step μ hpos F target e).symm
 
 lemma flipTripleProb_right_marginal_extendDecisionTreeTriple
     (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
@@ -5165,7 +5165,7 @@ lemma flipTripleProb_right_marginal_extendDecisionTreeTriple
               rw [iho (insert q F) (Function.update driver q true)
                 (Function.update rightSeed q true) t (Function.update known q true)
                 (R.erase q) hchild]
-              have hchain := condMass_chain_step μ hpos F left q hqF
+              have hchain := condMass_chain_step μ hpos F left q
               rw [condProbBit_eq_closed_or_one_sub μ hpos F left q] at hchain
               simp only [flipBaseProb, hzq, ite_false, bitWeight]
               rw [← add_mul]
@@ -5225,7 +5225,7 @@ lemma pathProb_eq_condMass (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ �
         rw [condProbBit_eq_closed_or_one_sub μ hpos F target e]
         rfl
       rw [hw]
-      exact (condMass_chain_step μ hpos F target e heF).symm
+      exact (condMass_chain_step μ hpos F target e).symm
 
 lemma pathProb_empty_eq_mass (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω)
     (hμ1 : ∑ ω, μ ω = 1) (driver target : ConfigSpace E)

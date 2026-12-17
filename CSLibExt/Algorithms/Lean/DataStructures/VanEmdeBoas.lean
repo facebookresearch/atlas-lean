@@ -775,6 +775,16 @@ public theorem min?_mem {m : Nat} {t : VanEmdeBoas m} {x : Fin (m * m)}
   simp only [member, high_combine, low_combine]
   exact firstFin?_true hc
 
+/-- Pairs compare lexicographically: `combine hi₁ lo₁ ≤ combine hi₂ lo₂` when `hi₁ ≤ hi₂` and,
+in case `hi₁ = hi₂`, also `lo₁ ≤ lo₂`. -/
+private lemma combine_val_le_of_high_le {m : Nat} {hi₁ hi₂ lo₁ lo₂ : Fin m}
+    (hh : hi₁.val ≤ hi₂.val) (hl : hi₁ = hi₂ → lo₁.val ≤ lo₂.val) :
+    (combine hi₁ lo₁).val ≤ (combine hi₂ lo₂).val := by
+  rcases lt_or_eq_of_le hh with hlt | heq
+  · exact (combine_val_lt_of_high_lt hlt).le
+  · obtain rfl : hi₁ = hi₂ := Fin.ext heq
+    exact combine_val_le_of_low_le (hl rfl)
+
 /-- **The van Emde Boas minimum is a lower bound.** Let $t$ be a valid two-level van Emde Boas
 tree over the universe $\{0, \dots, m^2 - 1\}$. If the minimum query on $t$ returns $x$, then
 $x \le y$ for every $y$ stored in $t$. -/
@@ -784,20 +794,9 @@ public theorem min?_least {m : Nat} {t : VanEmdeBoas m} (hv : t.Valid)
   obtain ⟨hi, lo, hs, hc, rfl⟩ := min?_eq_some_cases h
   have hmem : t.clusters (high y) (low y) = true := hy
   have hsum : t.summary (high y) = true := (hv (high y)).mpr ⟨low y, hmem⟩
-  have hle : hi.val ≤ (high y).val := firstFin?_le hs hsum
-  rcases lt_or_eq_of_le hle with hlt | heq
-  · have hlt' := combine_val_lt_of_high_lt (lo₁ := lo) (lo₂ := low y) hlt
-    rw [combine_high_low] at hlt'
-    exact hlt'.le
-  · have hhieq : hi = high y := Fin.ext heq
-    have hcl : t.clusters hi (low y) = true := hhieq ▸ hmem
-    have hlo : lo.val ≤ (low y).val := firstFin?_le hc hcl
-    have hle' := combine_val_le_of_low_le (hi := hi) hlo
-    have hcy : combine hi (low y) = y := by
-      rw [hhieq]
-      exact combine_high_low y
-    rw [hcy] at hle'
-    exact hle'
+  rw [← combine_high_low y]
+  refine combine_val_le_of_high_le (firstFin?_le hs hsum) fun hhieq => ?_
+  exact firstFin?_le hc (hhieq ▸ hmem)
 
 /-- **Empty minimum query in a van Emde Boas tree.** Let $t$ be a valid two-level van Emde Boas
 tree over the universe $\{0, \dots, m^2 - 1\}$. The minimum query on $t$ returns no element if and
@@ -932,20 +931,9 @@ public theorem max?_greatest {m : Nat} {t : VanEmdeBoas m} (hv : t.Valid)
   obtain ⟨hi, lo, hs, hc, rfl⟩ := max?_eq_some_cases h
   have hmem : t.clusters (high y) (low y) = true := hy
   have hsum : t.summary (high y) = true := (hv (high y)).mpr ⟨low y, hmem⟩
-  have hle : (high y).val ≤ hi.val := lastFin?_ge hs hsum
-  rcases lt_or_eq_of_le hle with hlt | heq
-  · have hlt' := combine_val_lt_of_high_lt (lo₁ := low y) (lo₂ := lo) hlt
-    rw [combine_high_low] at hlt'
-    exact hlt'.le
-  · have hhieq : hi = high y := Fin.ext heq.symm
-    have hcl : t.clusters hi (low y) = true := hhieq ▸ hmem
-    have hlo : (low y).val ≤ lo.val := lastFin?_ge hc hcl
-    have hle' := combine_val_le_of_low_le (hi := hi) hlo
-    have hcy : combine hi (low y) = y := by
-      rw [hhieq]
-      exact combine_high_low y
-    rw [hcy] at hle'
-    exact hle'
+  rw [← combine_high_low y]
+  refine combine_val_le_of_high_le (lastFin?_ge hs hsum) fun hhieq => ?_
+  exact lastFin?_ge hc (hhieq ▸ hmem)
 
 /-- **When the van Emde Boas maximum query returns nothing.** Let $m$ be a natural number and let
 $t$ be a valid van Emde Boas tree over the universe $\{0, 1, \dots, m^2 - 1\}$. The maximum query
@@ -1186,25 +1174,16 @@ public theorem successor_least {m : Nat} {t : VanEmdeBoas m} (hv : t.Valid)
   have hmono : (high x).val ≤ (high z).val := high_mono hxz.le
   rcases successor_eq_some_cases h with ⟨lo, h1, rfl⟩ |
     ⟨h1none, hi, lo, h2, hc, rfl⟩
-  · rcases lt_or_eq_of_le hmono with hlt | heq
-    · have hlt' := combine_val_lt_of_high_lt (lo₁ := lo) (lo₂ := low z) hlt
-      rw [combine_high_low] at hlt'
-      exact hlt'.le
-    · have hh : high x = high z := Fin.ext heq
-      have hlowlt : (low x).val < (low z).val :=
-        low_lt_of_lt_of_high_eq hxz heq
-      have hclx : t.clusters (high x) (low z) = true := by
-        rw [hh]
-        exact hmem
-      have hpred : succClusterPred t x (low z) = true :=
-        succClusterPred_eq_true.mpr ⟨hlowlt, hclx⟩
-      have hlole : lo.val ≤ (low z).val := firstFin?_le h1 hpred
-      have hle' := combine_val_le_of_low_le (hi := high x) hlole
-      have hcy : combine (high x) (low z) = z := by
-        rw [hh]
-        exact combine_high_low z
-      rw [hcy] at hle'
-      exact hle'
+  · rw [← combine_high_low z]
+    refine combine_val_le_of_high_le hmono fun hh => ?_
+    have hlowlt : (low x).val < (low z).val :=
+      low_lt_of_lt_of_high_eq hxz (congrArg Fin.val hh)
+    have hclx : t.clusters (high x) (low z) = true := by
+      rw [hh]
+      exact hmem
+    have hpred : succClusterPred t x (low z) = true :=
+      succClusterPred_eq_true.mpr ⟨hlowlt, hclx⟩
+    exact firstFin?_le h1 hpred
   · have hhighlt : (high x).val < (high z).val := by
       rcases lt_or_eq_of_le hmono with hlt | heq
       · exact hlt
@@ -1222,20 +1201,9 @@ public theorem successor_least {m : Nat} {t : VanEmdeBoas m} (hv : t.Valid)
         simp at hfalse
     have hpredsum : succSummaryPred t x (high z) = true :=
       succSummaryPred_eq_true.mpr ⟨hhighlt, hsum⟩
-    have hile : hi.val ≤ (high z).val := firstFin?_le h2 hpredsum
-    rcases lt_or_eq_of_le hile with hlt | heq
-    · have hlt' := combine_val_lt_of_high_lt (lo₁ := lo) (lo₂ := low z) hlt
-      rw [combine_high_low] at hlt'
-      exact hlt'.le
-    · have hhieq : hi = high z := Fin.ext heq
-      have hcl : t.clusters hi (low z) = true := hhieq ▸ hmem
-      have hlole : lo.val ≤ (low z).val := firstFin?_le hc hcl
-      have hle' := combine_val_le_of_low_le (hi := hi) hlole
-      have hcy : combine hi (low z) = z := by
-        rw [hhieq]
-        exact combine_high_low z
-      rw [hcy] at hle'
-      exact hle'
+    rw [← combine_high_low z]
+    refine combine_val_le_of_high_le (firstFin?_le h2 hpredsum) fun hhieq => ?_
+    exact firstFin?_le hc (hhieq ▸ hmem)
 
 /-- **A van Emde Boas successor is missing exactly when nothing larger is stored.** Let $T$ be a
 valid two-level van Emde Boas tree over the universe $\{0, \dots, m^2 - 1\}$ and let $x$ be an
@@ -1438,25 +1406,16 @@ public theorem predecessor_greatest {m : Nat} {t : VanEmdeBoas m}
   have hmono : (high z).val ≤ (high x).val := high_mono hxz.le
   rcases predecessor_eq_some_cases h with ⟨lo, h1, rfl⟩ |
     ⟨h1none, hi, lo, h2, hc, rfl⟩
-  · rcases lt_or_eq_of_le hmono with hlt | heq
-    · have hlt' := combine_val_lt_of_high_lt (lo₁ := low z) (lo₂ := lo) hlt
-      rw [combine_high_low] at hlt'
-      exact hlt'.le
-    · have hh : high x = high z := Fin.ext heq.symm
-      have hlowlt : (low z).val < (low x).val :=
-        low_lt_of_lt_of_high_eq hxz heq
-      have hclx : t.clusters (high x) (low z) = true := by
-        rw [hh]
-        exact hmem
-      have hpred : predClusterPred t x (low z) = true :=
-        predClusterPred_eq_true.mpr ⟨hlowlt, hclx⟩
-      have hlole : (low z).val ≤ lo.val := lastFin?_ge h1 hpred
-      have hle' := combine_val_le_of_low_le (hi := high x) hlole
-      have hcy : combine (high x) (low z) = z := by
-        rw [hh]
-        exact combine_high_low z
-      rw [hcy] at hle'
-      exact hle'
+  · rw [← combine_high_low z]
+    refine combine_val_le_of_high_le hmono fun hh => ?_
+    have hlowlt : (low z).val < (low x).val :=
+      low_lt_of_lt_of_high_eq hxz (congrArg Fin.val hh)
+    have hclx : t.clusters (high x) (low z) = true := by
+      rw [← hh]
+      exact hmem
+    have hpred : predClusterPred t x (low z) = true :=
+      predClusterPred_eq_true.mpr ⟨hlowlt, hclx⟩
+    exact lastFin?_ge h1 hpred
   · have hhighlt : (high z).val < (high x).val := by
       rcases lt_or_eq_of_le hmono with hlt | heq
       · exact hlt
@@ -1474,20 +1433,9 @@ public theorem predecessor_greatest {m : Nat} {t : VanEmdeBoas m}
         simp at hfalse
     have hpredsum : predSummaryPred t x (high z) = true :=
       predSummaryPred_eq_true.mpr ⟨hhighlt, hsum⟩
-    have hile : (high z).val ≤ hi.val := lastFin?_ge h2 hpredsum
-    rcases lt_or_eq_of_le hile with hlt | heq
-    · have hlt' := combine_val_lt_of_high_lt (lo₁ := low z) (lo₂ := lo) hlt
-      rw [combine_high_low] at hlt'
-      exact hlt'.le
-    · have hhieq : hi = high z := Fin.ext heq.symm
-      have hcl : t.clusters hi (low z) = true := hhieq ▸ hmem
-      have hlole : (low z).val ≤ lo.val := lastFin?_ge hc hcl
-      have hle' := combine_val_le_of_low_le (hi := hi) hlole
-      have hcy : combine hi (low z) = z := by
-        rw [hhieq]
-        exact combine_high_low z
-      rw [hcy] at hle'
-      exact hle'
+    rw [← combine_high_low z]
+    refine combine_val_le_of_high_le (lastFin?_ge h2 hpredsum) fun hhieq => ?_
+    exact lastFin?_ge hc (hhieq ▸ hmem)
 
 /-- **Empty predecessor query in a van Emde Boas tree.** Let $t$ be a valid two-level van Emde Boas
 tree over the universe $\{0, \dots, m^2 - 1\}$, and let $x$ be in the universe. The predecessor

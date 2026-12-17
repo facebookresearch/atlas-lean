@@ -61,8 +61,7 @@ namespace StatMech.FK
 
 noncomputable section
 
-variable {V E : Type*} [Fintype V] [DecidableEq V]
-  [Fintype E] [DecidableEq E]
+variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq E]
 
 /-! ## A. Open graphs and the edge product -/
 
@@ -71,6 +70,7 @@ def indexedOpenGraph (ends : E -> Sym2 V) (omega : E -> Bool) :
     SimpleGraph V :=
   SimpleGraph.fromEdgeSet {e | exists i, ends i = e /\ omega i = true}
 
+omit [DecidableEq E] in
 /-- The open graph of a meet is contained in the meet of the open graphs. -/
 lemma indexedOpenGraph_inf_le
     (ends : E -> Sym2 V) (a b : E -> Bool) :
@@ -86,6 +86,7 @@ lemma indexedOpenGraph_inf_le
   have hb : b i = true := hab'.2
   exact ⟨⟨⟨i, hi, ha⟩, hne⟩, ⟨⟨i, hi, hb⟩, hne⟩⟩
 
+omit [DecidableEq E] in
 /-- The open graph of a join is the join of the open graphs. -/
 lemma indexedOpenGraph_sup
     (ends : E -> Sym2 V) (a b : E -> Bool) :
@@ -109,6 +110,7 @@ lemma indexedOpenGraph_sup
 def indexedEdgeProduct (p : Real) (omega : E -> Bool) : Real :=
   ∏ e, if omega e then p else 1 - p
 
+omit [DecidableEq E] in
 /-- The Bernoulli product weight is positive for `0 < p < 1`. -/
 lemma indexedEdgeProduct_pos {p : Real} (hp : 0 < p) (hp1 : p < 1)
     (omega : E -> Bool) :
@@ -119,6 +121,7 @@ lemma indexedEdgeProduct_pos {p : Real} (hp : 0 < p) (hp1 : p < 1)
   · exact hp
   · linarith
 
+omit [DecidableEq E] in
 /-- The Bernoulli product weight is log-modular. -/
 lemma indexedEdgeProduct_logModular
     (p : Real) (a b : E -> Bool) :
@@ -139,6 +142,7 @@ def indexedNumClustersBC (ends : E -> Sym2 V)
     (C : SimpleGraph V) [DecidableRel C.Adj] (omega : E -> Bool) : Nat :=
   Nat.card (indexedOpenGraph ends omega ⊔ C).ConnectedComponent
 
+omit [DecidableEq E] in
 /-- For wirings `C ≤ C'`, `k_C(a) + k_{C'}(b) ≤ k_C(a ⊓ b) + k_{C'}(a ⊔ b)`. -/
 lemma indexedMixed_supermodular_bc
     (ends : E -> Sym2 V)
@@ -189,6 +193,7 @@ def indexedBcWeight (ends : E -> Sym2 V)
     (p q : Real) (omega : E -> Bool) : Real :=
   indexedEdgeProduct p omega * q ^ indexedNumClustersBC ends C omega
 
+omit [DecidableEq E] in
 /-- The random-cluster weight is positive. -/
 lemma indexedBcWeight_pos
     (ends : E -> Sym2 V) (C : SimpleGraph V) [DecidableRel C.Adj]
@@ -235,6 +240,7 @@ lemma indexedBcProb_sum_eq_one
   rw [← Finset.sum_div]
   exact div_self (indexedBcZ_pos ends C hp hp1 hq).ne'
 
+omit [DecidableEq E] in
 /-- For `C ≤ C'` and `q ≥ 1`, the weights satisfy the Holley lattice condition. -/
 lemma indexedBcWeight_cross
     (ends : E -> Sym2 V)

@@ -485,7 +485,7 @@ namespace SupersingularInertiaAux
 
 open scoped Polynomial.Bivariate in
 private theorem nsmul_some_eq_zero_iff_eval_prePsi {F : Type*} [Field F] [DecidableEq F]
-    (W : WeierstrassCurve F) [W.IsElliptic] {n : ℕ} (hn : Odd n) {x y : F}
+    (W : WeierstrassCurve F) {n : ℕ} (hn : Odd n) {x y : F}
     (h : W.toAffine.Nonsingular x y) :
     n • WeierstrassCurve.Affine.Point.some x y h = 0 ↔ (W.preΨ' n).eval x = 0 := by
   rw [← natCast_zsmul, WeierstrassCurve.Affine.Point.smul_some_eq_zero_iff W h (n : ℤ)]

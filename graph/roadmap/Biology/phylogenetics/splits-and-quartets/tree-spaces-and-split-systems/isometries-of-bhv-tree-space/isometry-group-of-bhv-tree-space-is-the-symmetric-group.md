@@ -8,7 +8,7 @@ In the more common convention, where trees have leaves labeled $0,1,\dots,n$ and
 
 ## Remarks
 
-In the source, Theorem 2.1 prints "For $n \ge 3$, the isometry group of $\text{BHV}_n$ is isomorphic to $S_n$. These isometries correspond to permutation of leaf labels." As printed, it fails for $n = 3$ and $n = 4$: see the Expansion.
+In the source, Theorem 2.1 states that for $n \ge 3$ the isometry group of $\text{BHV}_n$ is isomorphic to $S_n$, its isometries corresponding to permutations of the leaf labels. As printed, it fails for $n = 3$ and $n = 4$: see the Expansion.
 
 ## Depends on
 
