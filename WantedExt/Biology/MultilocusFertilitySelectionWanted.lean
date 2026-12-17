@@ -176,8 +176,8 @@ denominator $0$ is read as $0$.
 Source: for items 1 and 3, M. Pontz, J. Hofbauer and R. Bürger, *Evolutionary dynamics in the
 two-locus two-allele model with weak selection*, J. Math. Biol. 76 (2018), 151–203, Section 1,
 fourth paragraph: for multiplicative fitnesses, which satisfy the hypotheses on $W$ in items 1
-and 3, mean fitness may decrease away from linkage equilibrium, and for intermediate
-recombination rates asymptotically stable equilibria in linkage disequilibrium may exist; the
+and 3, mean fitness may decrease away from linkage equilibrium, and equilibria in linkage
+disequilibrium may be asymptotically stable when the recombination rate is intermediate; the
 paper credits this, among others, to P. A. P. Moran, *On the nonexistence of adaptive
 topographies*, Ann. Human Genet. 27 (1964), 383–393 (not read; unverified). Item 2, and the
 clause of item 3 that the stable equilibrium is not a local maximum of $\bar w$, are computed
@@ -479,12 +479,17 @@ $S_F(x)_k = \sum_{i, j} x_i x_j F_{ij} P_{ij}(k) / \bar F(x)$, a quotient with d
 being read as $0$.
 
 There are fertilities $F_{ij} = F_{ji} > 0$ and a point $x$ in the interior of $\Delta_3$ with
-$\bar F(S_F(x)) < \bar F(x)$: mean fertility can decrease from one generation to the next.
+$\bar F(S_F(x)) < \bar F(x)$: mean fertility can fall in a single generation.
 
 Source: E. Pollak, *With selection for fecundity the mean fitness does not necessarily
-increase*, Genetics 90 (1978), 383–389, Abstract: for two alleles at one locus, with random
-mating of adults and a fecundity that depends on the pair of genotypes mated, the source gives an
-example in which the mean fecundity decreases from one generation to the next. -/
+increase*, Genetics 90 (1978), 383–389, Abstract: for one locus with two alleles, adults that
+mate at random and a fecundity that depends on which pair of genotypes mates, the source
+presents an example in which the mean fecundity falls between consecutive generations. The
+clauses that every $F_{ij}$ is positive, that $F_{ij} = F_{ji}$ and that $x$ is in the interior
+of $\Delta_3$ are added here and are not taken from the source. They lose no generality: $S_F$
+and $\bar F$ depend on $F$ only through $(F + F^{\mathsf T})/2$, and a strict decrease at a point
+with $\bar F(x) > 0$ persists under small changes of $F$ and $x$, so any example with
+nonnegative fertilities, where a decrease forces $\bar F(x) > 0$, gives one of the form stated. -/
 theorem_wanted pollak_mean_fertility_can_decrease :
     let pA : Fin 3 → ℝ := ![1, 1 / 2, 0]
     let P : Fin 3 → Fin 3 → Fin 3 → ℝ := fun i j =>
@@ -527,13 +532,21 @@ dynamics in a single-locus fertility model with genomic imprinting*, J. Math. Bi
 243–264, Abstract, which states that earlier studies showed that fertility selection alone can
 produce stable two-cycles; and E. Pollak, *With selection for fecundity the mean fitness does
 not necessarily increase*, Genetics 90 (1978), 383–389, Abstract, which gives an example with no
-stable equilibrium in which the mean fecundity oscillates. For item 2, M. E. Scott, D. M. Scott
-and E. Pollak, *Conditions under which the mean fertility is maximized when a population is at a
-stable equilibrium*, Genetics 118 (1988), 713–720, Abstract, which finds for one-locus,
-two-allele fertility selection stable equilibria at which the mean fertility is maximal on a
-ridge, alongside another stable equilibrium at which it is not even locally maximal. See also
-K. P. Hadeler and U. Liberman, *Selection models with fertility differences*, J. Math. Biol. 2
-(1975), 19–32 (not read; unverified). -/
+stable equilibrium in which the mean fecundity oscillates. The Van Cleve–Feldman abstract calls
+those two-cycles stable but does not say that they are asymptotically stable or that their points
+lie in the interior of $\Delta_3$; the Pollak abstract describes an oscillation of the mean
+fecundity and does not say that the orbit has period two, that it is attracting or that it lies
+in the interior of $\Delta_3$. The credits do not cover those clauses. For item 2, M. E. Scott,
+D. M. Scott and E. Pollak, *Conditions under which the mean fertility is maximized when a
+population is at a stable equilibrium*, Genetics 118 (1988), 713–720, Abstract, which finds for
+one-locus, two-allele fertility selection stable equilibria at which the mean fertility is
+maximal on a ridge, alongside another stable equilibrium that is not even a local maximum of the
+mean fertility. The abstract does not say that these stable equilibria lie in the interior of
+$\Delta_3$ or that they are asymptotically stable; the credit does not cover those clauses. None
+of the three abstracts says that every $F_{ij}$ is positive, and no credit covers that clause in
+either item; the symmetry clause $F_{ij} = F_{ji}$ loses no generality, since $S_F$ depends on
+$F$ only through $(F + F^{\mathsf T})/2$. See also K. P. Hadeler and U. Liberman, *Selection
+models with fertility differences*, J. Math. Biol. 2 (1975), 19–32 (not read; unverified). -/
 theorem_wanted hadeler_liberman_fertility_selection_dynamics :
     let pA : Fin 3 → ℝ := ![1, 1 / 2, 0]
     let P : Fin 3 → Fin 3 → Fin 3 → ℝ := fun i j =>
