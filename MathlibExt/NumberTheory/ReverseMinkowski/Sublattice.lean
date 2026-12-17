@@ -44,7 +44,7 @@ facts about sublattices and quotient lattices that the reverse Minkowski theorem
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024; arXiv:1611.05979v6, Sections 2.1 and 2.4 (numbering of arXiv v6).
+  2024; arXiv:1611.05979v6, Sections 2.1 and 2.4 (numbering of arXiv v6) (not read; unverified).
 -/
 
 @[expose] public section
@@ -775,7 +775,7 @@ the zero lattice, and $0$ for a $\mathbb{Z}$-submodule that is not discrete).
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.4, Lemma 2.4, the determinant inequality (numbering of
-arXiv v6). -/
+arXiv v6) (not read; unverified). -/
 theorem latticeDet_inf_mul_latticeDet_sup_le {L L₁ L₂ : Submodule ℤ E} [DiscreteTopology L]
     (h₁ : IsPrimitive L L₁) (h₂ : IsPrimitive L L₂) :
     latticeDet (L₁ ⊓ L₂) * latticeDet (L₁ ⊔ L₂) ≤ latticeDet L₁ * latticeDet L₂ := by

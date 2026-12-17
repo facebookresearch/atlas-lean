@@ -39,7 +39,8 @@ not necessarily of full rank) and `s > 0`, this file studies the Gaussian mass
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024; arXiv:1611.05979v6, Section 2.1, Claim 2.2 and Lemma 2.3 (numbering of arXiv v6).
+  2024; arXiv:1611.05979v6, Section 2.1, Claim 2.2 and Lemma 2.3 (numbering of arXiv v6) (not read;
+  unverified).
 -/
 
 @[expose] public section
@@ -245,7 +246,8 @@ $\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$ is the Gaussian mass 
 $0$ when the series is not summable).
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Section 2.1, Claim 2.2, the inequality (numbering of arXiv v6). -/
+199 (2024); arXiv:1611.05979v6, Section 2.1, Claim 2.2, the inequality (numbering of arXiv v6) (not
+read; unverified). -/
 theorem tsum_gaussWeight_sub_le (L : Submodule ℤ E) [DiscreteTopology L] {s : ℝ} (hs : 0 < s)
     (c : E) : ∑' y : L, gaussWeight s ((y : E) - c) ≤ latticeMass s L := by
   rw [← ENNReal.ofReal_le_ofReal_iff (latticeMass_nonneg s L), ofReal_latticeMass L hs,
@@ -356,13 +358,14 @@ theorem latticeMass_orthogonal_sup {L₁ L₂ : Submodule ℤ E} [DiscreteTopolo
 product space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, $L'$ a $\mathbb{Z}$-submodule
 primitive in $L$, where $L'$ is primitive in $L$ when $L' \subseteq L$ and every point of $L$ in the
 real span of $L'$ lies in $L'$, and $s > 0$; let $W = \operatorname{span}_{\mathbb{R}} L'$ and let
-$\pi$ be the orthogonal projection of $E$ onto the orthogonal complement $W^\perp$. Then
-$\rho_s(L) \le \rho_s(L') \rho_s(L/L')$ for the quotient lattice $L/L' = \pi(L)$, where
+$P$ be the orthogonal projection of $E$ onto the orthogonal complement $W^\perp$. Then
+$\rho_s(L) \le \rho_s(L') \rho_s(L/L')$ for the quotient lattice $L/L' = P(L)$, where
 $\rho_s(M) = \sum_{y \in M} e^{-\pi \lVert y\rVert^2/s^2}$ denotes the Gaussian mass of a
 $\mathbb{Z}$-submodule $M$ (taken to be $0$ when the series is not summable).
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Section 2.1, Lemma 2.3, the inequality (numbering of arXiv v6). -/
+199 (2024); arXiv:1611.05979v6, Section 2.1, Lemma 2.3, the inequality (numbering of arXiv v6) (not
+read; unverified). -/
 theorem latticeMass_le_mul_quotLattice {L L' : Submodule ℤ E} [DiscreteTopology L]
     (hp : IsPrimitive L L') {s : ℝ} (hs : 0 < s) :
     latticeMass s L ≤ latticeMass s L' * latticeMass s (quotLattice L L') := by

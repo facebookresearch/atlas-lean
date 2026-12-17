@@ -42,7 +42,7 @@ space and a *lattice* is a discrete `ℤ`-submodule `L` of `E`, not necessarily 
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024; arXiv:1611.05979v6, Sections 2 and 4 (numbering of arXiv v6).
+  2024; arXiv:1611.05979v6, Sections 2 and 4 (numbering of arXiv v6) (not read; unverified).
 -/
 
 @[expose] public section
@@ -66,11 +66,12 @@ $x$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.1, the definition of $\rho_s$ just before Eq. (5), stated
-there for $s > 0$ (numbering of arXiv v6). -/
+there for $s > 0$ (numbering of arXiv v6) (not read; unverified). -/
 noncomputable def gaussWeight (s : ℝ) (x : E) : ℝ :=
   rexp (-π * ‖x‖ ^ 2 / s ^ 2)
 
-/-- **Gaussian mass of a lattice.** Let $E$ be a normed abelian group (for example a real inner
+/-- **Gaussian mass of a subgroup of a normed group.** Let $E$ be a normed abelian group (for
+example a real inner
 product space), $L \subseteq E$ a subgroup (a $\mathbb{Z}$-submodule) and $s$ a real number. The
 Gaussian mass of $L$ with parameter $s$ is the sum of the Gaussian weights of its points,
 
@@ -82,7 +83,7 @@ $L \neq \{0\}$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.1, the definition of the Gaussian mass of a discrete set
-just before Eq. (5), stated there for $s > 0$ (numbering of arXiv v6). -/
+just before Eq. (5), stated there for $s > 0$ (numbering of arXiv v6) (not read; unverified). -/
 noncomputable def latticeMass (s : ℝ) (L : Submodule ℤ E) : ℝ :=
   ∑' y : L, gaussWeight s (y : E)
 
@@ -93,7 +94,8 @@ theorem discreteTopology_of_le {L L' : Submodule ℤ E} (h : L' ≤ L) [hL : Dis
     DiscreteTopology L' :=
   DiscreteTopology.of_subset hL h
 
-/-- **Determinant of a lattice.** Let $E$ be a finite-dimensional real inner product space and
+/-- **Determinant of a discrete subgroup of an inner product space.** Let $E$ be a
+finite-dimensional real inner product space and
 $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, with a fixed $\mathbb{Z}$-basis $b_1, \dots, b_k$
 (chosen once for each $L$). The determinant of $L$ is $\det L = \sqrt{\det G}$, where
 $G = (\langle b_i, b_j\rangle)_{i,j}$ is the Gram matrix of the basis; it is $1$ for $L = \{0\}$,
@@ -101,7 +103,8 @@ whose basis is empty. A $\mathbb{Z}$-submodule that is not discrete is given the
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.1, the definition of the determinant of a lattice; the
-value $1$ for the zero lattice is the convention stated in Lemma 2.4 (numbering of arXiv v6). -/
+value $1$ for the zero lattice is the convention stated in Lemma 2.4 (numbering of arXiv v6) (not
+read; unverified). -/
 noncomputable def latticeDet [FiniteDimensional ℝ E] (L : Submodule ℤ E) : ℝ :=
   open Classical in
   if h : DiscreteTopology L then
@@ -125,7 +128,7 @@ $L' = L \cap \operatorname{span}_{\mathbb{R}} L'$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.1, the definition of a primitive sublattice (numbering of
-arXiv v6). -/
+arXiv v6) (not read; unverified). -/
 def IsPrimitive (L L' : Submodule ℤ E) : Prop :=
   L' ≤ L ∧ ∀ x ∈ L, x ∈ Submodule.span ℝ (L' : Set E) → x ∈ L'
 
@@ -137,7 +140,8 @@ quotient lattice of the source when $L'$ is a primitive sublattice of $L$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.1, the definition of the quotient lattice
-$\mathcal{L}/\mathcal{L}'$ for a primitive sublattice $\mathcal{L}'$ (numbering of arXiv v6). -/
+$\mathcal{L}/\mathcal{L}'$ for a primitive sublattice $\mathcal{L}'$ (numbering of arXiv v6) (not
+read; unverified). -/
 noncomputable def quotLattice [FiniteDimensional ℝ E] (L L' : Submodule ℤ E) : Submodule ℤ E :=
   L.map ((Submodule.span ℝ (L' : Set E))ᗮ.starProjection.toLinearMap.restrictScalars ℤ)
 
@@ -151,7 +155,7 @@ forces $L$ to be discrete.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.4, the definition of a stable lattice (numbering of arXiv
-v6). -/
+v6) (not read; unverified). -/
 def IsStable [FiniteDimensional ℝ E] (L : Submodule ℤ E) : Prop :=
   latticeDet L = 1 ∧ ∀ L' : Submodule ℤ E, L' ≤ L → 1 ≤ latticeDet L'
 
@@ -162,7 +166,7 @@ $$K^\circ = \{x \in E : \langle y, x\rangle \le 1 \text{ for all } y \in K\}.$$
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4.1, the definition of the polar body just before Theorem
-4.7, stated there for symmetric convex bodies (numbering of arXiv v6). -/
+4.7, stated there for symmetric convex bodies (numbering of arXiv v6) (not read; unverified). -/
 def innerPolar (K : Set E) : Set E :=
   {x | ∀ y ∈ K, ⟪y, x⟫ ≤ 1}
 
@@ -258,7 +262,7 @@ the points of $E$ whose distance to $0$ is at most their distance to each point 
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.5, the definition of the Voronoi cell (numbering of arXiv
-v6). -/
+v6) (not read; unverified). -/
 def voronoiCell (L : Submodule ℤ E) : Set E :=
   {x | ∀ y ∈ L, ⟪x, y⟫ ≤ ‖y‖ ^ 2 / 2}
 
@@ -277,7 +281,8 @@ $n \ge 1$, and for $s < 0$ it is $(-1)^n$ times the value for $-s$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4, the definition of $\gamma_s$ just before Lemma 4.1,
-stated there for $s > 0$ and measurable $S$ as the integral over $S/s$ (numbering of arXiv v6). -/
+stated there for $s > 0$ and measurable $S$ as the integral over $S/s$ (numbering of arXiv v6) (not
+read; unverified). -/
 noncomputable def gaussMass (s : ℝ) (S : Set E) : ℝ :=
   ∫ x in S, (s ^ finrank ℝ E)⁻¹ * gaussWeight s x
 
@@ -290,13 +295,14 @@ $$\int_S e^{-\pi \lVert x\rVert^2/s^2} \langle x, u\rangle \langle x, v\rangle\,
 
 for all $u, v \in E$: the second-moment matrix of the Gaussian weight on $S$ is a positive multiple
 of the identity. For $s > 0$ the substitution $x = sy$ turns this into the condition of the source,
-with $\alpha$ multiplied by $s^{n+2}$, where $n = \dim E$. Only $s \neq 0$ is meaningful: for
+where the $\alpha$ of this definition is $s^{n+2}$ times the source's constant and $n = \dim E$.
+Only $s \neq 0$ is meaningful: for
 $s = 0$ the convention $a/0 = 0$ makes the weight equal to $1$, and an integrand that is not
 integrable, which can only occur for $s = 0$, has integral $0$ by convention.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4.1, the definition of isotropic Gaussian position at the
-start of the section (numbering of arXiv v6). -/
+start of the section (numbering of arXiv v6) (not read; unverified). -/
 def IsGaussIsotropic (s : ℝ) (S : Set E) : Prop :=
   ∃ α : ℝ, 0 < α ∧ ∀ u v : E, ∫ x in S, gaussWeight s x * (⟪x, u⟫ * ⟪x, v⟫) = α * ⟪u, v⟫
 
@@ -312,7 +318,8 @@ where the integral is taken to be $0$ when the integrand is not integrable.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4.1, the definitions of $\lVert \cdot \rVert_K$ and $\ell_K$
-just before Theorem 4.7, stated there for symmetric convex bodies $K$ (numbering of arXiv v6). -/
+just before Theorem 4.7, stated there for symmetric convex bodies $K$ (numbering of arXiv v6) (not
+read; unverified). -/
 noncomputable def ellNorm (K : Set E) (A : E →L[ℝ] E) : ℝ :=
   √(∫ x, gauge K (A x) ^ 2 * rexp (-π * ‖x‖ ^ 2))
 

@@ -57,7 +57,7 @@ and Stephens-Davidowitz.
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
   2024; arXiv:1611.05979v6, Section 2.5, Lemma 4.1 and the proof of Proposition 4.14
-  (numbering of arXiv v6).
+  (numbering of arXiv v6) (not read; unverified).
 -/
 
 @[expose] public section
@@ -421,7 +421,7 @@ $\rho_s(L) = 0$ by convention.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4, Lemma 4.1, stated there for lattices in $\mathbb{R}^n$
-(numbering of arXiv v6). -/
+(numbering of arXiv v6) (not read; unverified). -/
 theorem latticeMass_mul_gaussMass_voronoiCell_le (L : Submodule ℤ E) {s : ℝ} (hs : 0 < s) :
     latticeMass s L * gaussMass s (voronoiCell L) ≤ 1 := by
   have hV := measurableSet_voronoiCell L
@@ -503,7 +503,8 @@ for all $z \in L$.
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.5, Corollary 2.9; the source states it for fundamental
 bodies and non-decreasing functions of the norm, and this is a variant for the Gaussian measure in
-which $K$ need only pack under translations by $L$ (numbering of arXiv v6). -/
+which $K$ need only pack under translations by $L$ (numbering of arXiv v6) (not read; unverified).
+-/
 theorem gaussMass_le_gaussMass_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] {K : Set E}
     (hK : NullMeasurableSet K) (hpack : ∀ y ∈ L, y ≠ 0 → volume (K ∩ (y +ᵥ K)) = 0) {s : ℝ}
     (hs : 0 < s) : gaussMass s K ≤ gaussMass s (voronoiCell L) := by
@@ -548,9 +549,9 @@ open Submodule in
 product space, with its volume measure, let $L \subseteq E$ be a discrete $\mathbb{Z}$-submodule,
 $L'$ a $\mathbb{Z}$-submodule primitive in $L$, where $L'$ is primitive in $L$ when $L' \subseteq L$
 and every point of $L$ in the real span of $L'$ lies in $L'$, and $s > 0$; let
-$W = \operatorname{span}_{\mathbb{R}} L'$ and let $\pi$ be the orthogonal projection of $E$ onto the
+$W = \operatorname{span}_{\mathbb{R}} L'$ and let $P$ be the orthogonal projection of $E$ onto the
 orthogonal complement $W^\perp$. Regard $L'$ as a $\mathbb{Z}$-submodule of the inner product space
-$W$ and the quotient lattice $L/L' = \pi(L)$ as a $\mathbb{Z}$-submodule of $W^\perp$, and let
+$W$ and the quotient lattice $L/L' = P(L)$ as a $\mathbb{Z}$-submodule of $W^\perp$, and let
 $V_1 \subseteq W$ and $V_2 \subseteq W^\perp$ be their Voronoi cells there. Then
 $\gamma_s(V_1) \, \gamma_s(V_2) \le \gamma_s(\mathcal{V}(L))$, where $\gamma_s$ is the Gaussian
 measure computed in $W$, in $W^\perp$ and in $E$ respectively,
@@ -561,7 +562,7 @@ $z \in M$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4.2, proof of Proposition 4.14, Eq. (17), which the source
-derives from Corollary 2.9 and Claim 2.6 (numbering of arXiv v6). -/
+derives from Corollary 2.9 and Claim 2.6 (numbering of arXiv v6) (not read; unverified). -/
 theorem gaussMass_voronoiCell_mul_le (L L' : Submodule ℤ E) [DiscreteTopology L]
     (hp : IsPrimitive L L') {s : ℝ} (hs : 0 < s) :
     gaussMass s (voronoiCell (L'.comap ((span ℝ (L' : Set E)).subtype.restrictScalars ℤ))) *

@@ -35,7 +35,7 @@ of Regev and Stephens-Davidowitz uses.
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024; arXiv:1611.05979v6, Sections 2.1 and 4 (numbering of arXiv v6).
+  2024; arXiv:1611.05979v6, Sections 2.1 and 4 (numbering of arXiv v6) (not read; unverified).
 -/
 
 @[expose] public section

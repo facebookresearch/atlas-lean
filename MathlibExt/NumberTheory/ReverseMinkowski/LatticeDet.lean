@@ -41,7 +41,7 @@ computes the Gram determinant of a concatenated family through an orthogonal pro
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024; arXiv:1611.05979v6, Section 2.1 (numbering of arXiv v6).
+  2024; arXiv:1611.05979v6, Section 2.1 (numbering of arXiv v6) (not read; unverified).
 -/
 
 @[expose] public section
