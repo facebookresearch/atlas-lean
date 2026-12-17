@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.Language
 public import Mathlib.Basic.Sign.Defs
 public import Mathlib.Logic.Relation
@@ -15,7 +14,46 @@ public import Mathlib.Logic.Relation
 /-!
 # Checking stack automata with reversal-bounded counters
 
-The operational definitions specify the machine classes and decision problems in `Model`.
+Machines with a finite control, an input word between two end-markers, one checking stack and
+finitely many counters. A checking stack is written first and read afterwards: while writing, the
+machine may push a symbol or leave the stack as it is; once it moves its stack head, it may move
+the head up and down over the written symbols and look at them, but it never writes again. A
+counter holds a natural number that the machine increments, decrements or leaves as it is, and
+tests for zero. Each counter may switch between an increasing and a decreasing phase at most as
+often as the reversal bound in the machine description allows; a computation that would exceed the
+bound has no next step.
+
+## Main definitions
+
+* `CheckingStackCountersWanted.Machine`, `CheckingStackCountersWanted.Configuration` and
+  `CheckingStackCountersWanted.Step`: the machine descriptions, their configurations and one
+  legal step, with the stack and counter steps `Stack.Step` and `Counter.Step`.
+* `CheckingStackCountersWanted.Accepts` and `CheckingStackCountersWanted.language`: acceptance
+  by a finite computation from the initial configuration that ends in a final state.
+* `CheckingStackCountersWanted.NCSACM`, `DCSACM`, `NCSA`, `DCSA` and `TwoDCM`: the one-way
+  nondeterministic and deterministic classes, their counter-free cases and the two-way
+  deterministic counter machines without stack.
+* `CheckingStackCountersWanted.membershipProblem` and `emptinessProblem`: the membership and
+  emptiness problems of a class.
+* `CheckingStackCountersWanted.checkingStackCounterAutomata`: the model `Model` that these
+  definitions specify, each of its fields given by the definition of the same name.
+
+## Implementation notes
+
+* Alphabets, stack alphabets and state sets are `Fin a`, `Fin g` and `Fin q`, so they are finite;
+  the source's store alphabet is infinite, and each machine uses finitely many of its symbols.
+* The source restricts the sequences of store instructions of an accepting computation by an
+  instruction language for each store: pushes and stays followed by head moves for the checking
+  stack, and at most $l$ changes of direction for an $l$-reversal-bounded counter. Here the stack
+  records whether reading has begun, and each counter records its last nonzero direction and its
+  number of reversals, so each step checks these conditions as the computation proceeds.
+* The input head starts on the first letter, at position $1$ of the marked word, as in the
+  source. A machine may accept without ever reading its stack.
+
+## References
+
+* [O. H. Ibarra and I. McQuillan, *Variations of checking stack automata: obtaining unexpected
+  decidability properties* (Section 2)][ibarra2019variations], arXiv:1705.09732v2.
 -/
 
 @[expose] public section
@@ -53,8 +91,12 @@ inductive StackInstruction (γ : Type) where
 head (0 scans the bottom marker, the contents length + 1 the top marker), and whether reading mode
 has begun. As with the source's ↓ marker, the head scans the symbol immediately to its left. -/
 structure Stack (γ : Type) where
+  /-- The written contents, a word over the stack alphabet whose last letter is the top. -/
   contents : List γ
+  /-- The position of the head: `0` scans the bottom marker, the contents length + 1 the top
+  marker. -/
   head : ℕ
+  /-- Whether reading mode has begun. -/
   reading : Bool
   deriving DecidableEq
 
@@ -73,8 +115,11 @@ def Stack.Step {γ : Type} (s : Stack γ) (i : StackInstruction γ) (t : Stack �
 /-- Counter value and the history needed to check the instruction language. Neutral steps
 retain the last nonzero direction and do not count as reversals. -/
 structure Counter where
+  /-- The value of the counter. -/
   value : ℕ
+  /-- The direction of the last step that was not neutral, and `0` before the first such step. -/
   lastDirection : SignType
+  /-- The number of reversals so far. -/
   reversals : ℕ
   deriving DecidableEq
 
@@ -88,30 +133,47 @@ def Counter.Step (l : ℕ) (c : Counter) (d : SignType) (c' : Counter) : Prop :=
 
 /-- A transition observes only finite control, input/stack symbols, and counter zero tests. -/
 structure Rule (a g q k : ℕ) where
+  /-- The state in which the rule applies. -/
   state : Fin q
+  /-- The marked input symbol under the input head. -/
   inputSymbol : Marked (Fin a)
+  /-- The marked stack symbol under the stack head. -/
   stackSymbol : Marked (Fin g)
+  /-- For each counter, whether its value is zero. -/
   zeroTests : Fin k → Bool
+  /-- The state after the step. -/
   nextState : Fin q
+  /-- The instruction for the checking stack. -/
   stackInstruction : StackInstruction (Fin g)
+  /-- The direction for each counter: decrement, neutral or increment. -/
   counterInstructions : Fin k → SignType
+  /-- The movement of the input head: left, stay or right. -/
   inputMove : SignType
   deriving DecidableEq
 
 /-- A finite machine description, including the common reversal bound. Finite alphabets and
 finite control are represented by `Fin`; this supplies the source's finiteness conditions. -/
 structure Machine (a g k : ℕ) where
+  /-- The number of states. -/
   states : ℕ
+  /-- The initial state. -/
   initialState : Fin states
+  /-- The final states. -/
   finalStates : List (Fin states)
+  /-- The bound on the number of reversals of each counter. -/
   reversalBound : ℕ
+  /-- The transition rules. -/
   rules : List (Rule a g states k)
 
 /-- An instantaneous description with one input head, one checking stack, and `k` counters. -/
 structure Configuration (g q k : ℕ) where
+  /-- The current state. -/
   state : Fin q
+  /-- The position of the input head in the marked input word, `0` on the left marker. -/
   inputHead : ℕ
+  /-- The checking stack. -/
   stack : Stack (Fin g)
+  /-- The counters. -/
   counters : Fin k → Counter
   deriving DecidableEq
 
@@ -186,16 +248,26 @@ def emptinessProblem {a g k : ℕ} (C : Set (Machine a g k)) (M : C) : Prop :=
 /-- The checking-stack/counter model and its named machine classes. Each component is
 specified by the operational definitions, including the decision-problem predicates. -/
 structure Model where
+  /-- One step of a machine on an input word, from one configuration to another. -/
   step : {a g k : ℕ} → (M : Machine a g k) → List (Fin a) →
     Configuration g M.states k → Configuration g M.states k → Prop
+  /-- Acceptance of an input word by a machine. -/
   accepts : {a g k : ℕ} → Machine a g k → List (Fin a) → Prop
+  /-- The language of a machine. -/
   acceptedLanguage : {a g k : ℕ} → Machine a g k → Language (Fin a)
+  /-- The machines of the class `NCSACM(k)`. -/
   ncsacm : (a g k : ℕ) → Set (Machine a g k)
+  /-- The machines of the class `DCSACM(k)`. -/
   dcsacm : (a g k : ℕ) → Set (Machine a g k)
+  /-- The machines of the class `NCSA`. -/
   ncsa : (a g : ℕ) → Set (Machine a g 0)
+  /-- The machines of the class `DCSA`. -/
   dcsa : (a g : ℕ) → Set (Machine a g 0)
+  /-- The machines of the class `2DCM(k)`. -/
   twoDCM : (a k : ℕ) → Set (Machine a 0 k)
+  /-- The membership problem of a class, on a machine of the class and an input word. -/
   membership : {a g k : ℕ} → (C : Set (Machine a g k)) → C → List (Fin a) → Prop
+  /-- The emptiness problem of a class, on a machine of the class. -/
   emptiness : {a g k : ℕ} → (C : Set (Machine a g k)) → C → Prop
   step_spec : ∀ {a g k : ℕ} (M : Machine a g k) (w : List (Fin a))
     (c c' : Configuration g M.states k), step M w c c' ↔ Step M w c c'
@@ -226,6 +298,26 @@ Source: O. H. Ibarra and I. McQuillan, "Variations of checking stack automata: o
 unexpected decidability properties", Theoretical Computer Science 738 (2018), 1–12,
 doi:10.1016/j.tcs.2018.04.024; arXiv:1705.09732v2, Section 2. Section 3, Lemma 1 and
 Proposition 2 use these machine classes and decision problems. -/
-def_wanted checkingStackCounterAutomata : Model
+def checkingStackCounterAutomata : Model where
+  step := Step
+  accepts := Accepts
+  acceptedLanguage := language
+  ncsacm := NCSACM
+  dcsacm := DCSACM
+  ncsa := NCSA
+  dcsa := DCSA
+  twoDCM := TwoDCM
+  membership := membershipProblem
+  emptiness := emptinessProblem
+  step_spec _ _ _ _ := Iff.rfl
+  accepts_spec _ _ := Iff.rfl
+  language_spec _ := rfl
+  ncsacm_spec _ _ _ := rfl
+  dcsacm_spec _ _ _ := rfl
+  ncsa_spec _ _ := rfl
+  dcsa_spec _ _ := rfl
+  twoDCM_spec _ _ := rfl
+  membership_spec _ _ _ := Iff.rfl
+  emptiness_spec _ _ := Iff.rfl
 
 end CheckingStackCountersWanted
