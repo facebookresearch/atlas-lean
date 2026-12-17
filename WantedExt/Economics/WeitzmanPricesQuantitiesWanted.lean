@@ -17,92 +17,87 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 The comparative advantage of prices over quantities in Weitzman's quadratic model.
 -/
 
-@[expose] public section
+set_option autoImplicit false
 
 namespace WantedExt.Economics.WeitzmanPricesQuantitiesWanted
 
 open MeasureTheory
 
-/-- Weitzman's quadratic regulation model:
-`B(q) = b₀ + (b₁ + β)(q - q̂) - (b₂/2)(q - q̂)²` and
-`C(q) = a₀ + (c₁ + α)(q - q̂) + (c₂/2)(q - q̂)²`, with random `α, β, a₀, b₀`
-(Weitzman 1974, https://doi.org/10.2307/2296698). -/
-structure QuadraticModel (Ω : Type*) where
-  /-- The reference quantity `q̂`. -/
+-- Weitzman's quadratic regulation model: reference quantity qhat, expected marginal benefit
+-- b₁ and marginal cost c₁ at qhat, curvatures b₂ and c₂, marginal-cost shock α,
+-- marginal-benefit shock β, cost intercept a₀ and benefit intercept b₀.
+private structure QuadraticModel (Ω : Type*) where
   qhat : ℝ
-  /-- Expected marginal benefit `b₁` at `q̂`. -/
   b₁ : ℝ
-  /-- Expected marginal cost `c₁` at `q̂`. -/
   c₁ : ℝ
-  /-- Benefit curvature `b₂`. -/
   b₂ : ℝ
-  /-- Cost curvature `c₂`. -/
   c₂ : ℝ
-  /-- Marginal-cost shock `α`. -/
   α : Ω → ℝ
-  /-- Marginal-benefit shock `β`. -/
   β : Ω → ℝ
-  /-- Cost intercept `a₀`. -/
   a₀ : Ω → ℝ
-  /-- Benefit intercept `b₀`. -/
   b₀ : Ω → ℝ
 
-namespace QuadraticModel
-
-variable {Ω : Type*}
-
-/-- Realized benefit `B(q, θ) = b₀ + (b₁ + β)(q - q̂) - (b₂/2)(q - q̂)²`
-(Weitzman 1974, https://doi.org/10.2307/2296698). -/
-noncomputable def benefit (M : QuadraticModel Ω) (ω : Ω) (q : ℝ) : ℝ :=
+-- Realized benefit B(q) = b₀ + (b₁ + β)(q - qhat) - (b₂/2)(q - qhat)^2.
+private noncomputable def benefit {Ω : Type*} (M : QuadraticModel Ω) (ω : Ω) (q : ℝ) : ℝ :=
   M.b₀ ω + (M.b₁ + M.β ω) * (q - M.qhat) - M.b₂ / 2 * (q - M.qhat) ^ 2
 
-/-- Realized cost `C(q, η) = a₀ + (c₁ + α)(q - q̂) + (c₂/2)(q - q̂)²`
-(Weitzman 1974, https://doi.org/10.2307/2296698). -/
-noncomputable def cost (M : QuadraticModel Ω) (ω : Ω) (q : ℝ) : ℝ :=
+-- Realized cost C(q) = a₀ + (c₁ + α)(q - qhat) + (c₂/2)(q - qhat)^2.
+private noncomputable def cost {Ω : Type*} (M : QuadraticModel Ω) (ω : Ω) (q : ℝ) : ℝ :=
   M.a₀ ω + (M.c₁ + M.α ω) * (q - M.qhat) + M.c₂ / 2 * (q - M.qhat) ^ 2
 
-/-- Firms' response to the price `p`: `h(p, η) = q̂ + (p - c₁ - α) / c₂`, where marginal
-cost equals `p` (Weitzman 1974, https://doi.org/10.2307/2296698). -/
-noncomputable def firmQuantity (M : QuadraticModel Ω) (p : ℝ) (ω : Ω) : ℝ :=
+-- Firms' response to the price p, where marginal cost equals p.
+private noncomputable def firmQuantity {Ω : Type*} (M : QuadraticModel Ω) (p : ℝ) (ω : Ω) :
+    ℝ :=
   M.qhat + (p - M.c₁ - M.α ω) / M.c₂
 
-/-- Expected net benefit `E[B(q) - C(q)]` of the quantity instrument `q`
-(Weitzman 1974, https://doi.org/10.2307/2296698). -/
-noncomputable def quantityValue [MeasurableSpace Ω] (M : QuadraticModel Ω) (P : Measure Ω)
-    (q : ℝ) : ℝ :=
-  ∫ ω, (M.benefit ω q - M.cost ω q) ∂P
+-- Expected net benefit of the quantity instrument q.
+private noncomputable def quantityValue {Ω : Type*} [MeasurableSpace Ω] (M : QuadraticModel Ω)
+    (P : Measure Ω) (q : ℝ) : ℝ :=
+  ∫ ω, (benefit M ω q - cost M ω q) ∂P
 
-/-- Expected net benefit `E[B(h(p)) - C(h(p))]` of the price instrument `p`
-(Weitzman 1974, https://doi.org/10.2307/2296698). -/
-noncomputable def priceValue [MeasurableSpace Ω] (M : QuadraticModel Ω) (P : Measure Ω)
-    (p : ℝ) : ℝ :=
-  ∫ ω, (M.benefit ω (M.firmQuantity p ω) - M.cost ω (M.firmQuantity p ω)) ∂P
+-- Expected net benefit of the price instrument p.
+private noncomputable def priceValue {Ω : Type*} [MeasurableSpace Ω] (M : QuadraticModel Ω)
+    (P : Measure Ω) (p : ℝ) : ℝ :=
+  ∫ ω, (benefit M ω (firmQuantity M p ω) - cost M ω (firmQuantity M p ω)) ∂P
 
-end QuadraticModel
+/-- **Weitzman's prices versus quantities theorem.** Let $(\Omega, P)$ be a probability
+space. In Weitzman's quadratic model, benefit and cost at quantity $q$ are
+$B(q) = b_0 + (b_1 + \beta)(q - \hat q) - \frac{b_2}{2}(q - \hat q)^2$ and
+$C(q) = a_0 + (c_1 + \alpha)(q - \hat q) + \frac{c_2}{2}(q - \hat q)^2$, with real constants
+$\hat q, b_1, c_1, b_2, c_2$ and real random variables $\alpha, \beta, a_0, b_0$ on $\Omega$.
+Under the price $p$ firms produce $h(p) = \hat q + (p - c_1 - \alpha)/c_2$. The quantity
+instrument $q$ has expected net benefit $\mathbb{E}[B(q) - C(q)]$, and the price instrument
+$p$ has expected net benefit $\mathbb{E}[B(h(p)) - C(h(p))]$. Assume $b_2 > 0$, $c_2 > 0$,
+$b_1 = c_1$, that $\alpha, \beta, a_0, b_0$ are square integrable, and that
+$\mathbb{E}[\alpha] = \mathbb{E}[\beta] = 0$. Then:
+(1) for all $p$, $q$ and every outcome, $p q - C(q) \le p\, h(p) - C(h(p))$;
+(2) the expected net benefit of the quantity instrument is largest at $q = \hat q$, and that
+of the price instrument at $p = c_1$;
+(3) the comparative advantage of prices over quantities, the expected net benefit of the
+price $c_1$ minus that of the quantity $\hat q$, is
+$$\Delta = \frac{\mathbb{E}[\alpha^2] (c_2 - b_2)}{2 c_2^2}
+  - \frac{\mathbb{E}[\alpha \beta]}{c_2};$$
+(4) if $\mathbb{E}[\alpha \beta] = 0$ and $\mathbb{E}[\alpha^2] > 0$, the price instrument is
+strictly better if and only if $b_2 < c_2$, and the two are equally good when $b_2 = c_2$.
 
-/-- **Weitzman's prices versus quantities theorem.** In the quadratic model with
-`b₂, c₂ > 0`, `b₁ = c₁`, square-integrable shocks and intercepts with `E α = E β = 0` and
-`σ² = E[α²]`: the firm's quantity maximizes profit `p q - C(q)`; the optimal quantity is
-`q̂` and the optimal price is `c₁`; the comparative advantage of prices is
-`Δ = σ² (c₂ - b₂) / (2 c₂²) - E[α β] / c₂`; and if `E[α β] = 0` and `σ² > 0`, prices are
-strictly better iff `c₂ > b₂`, and equally good when `c₂ = b₂`.
-
-Source: M. L. Weitzman, The Review of Economic Studies 41(4) (1974), 477–491,
-https://doi.org/10.2307/2296698. -/
+Source: M. L. Weitzman, "Prices vs. Quantities", The Review of Economic Studies 41(4)
+(1974), 477–491, https://doi.org/10.2307/2296698; Section III, equations (5)–(20),
+pp. 483–484, and Section IV with its footnote on correlated cost and benefit shocks,
+p. 485. -/
 public theorem_wanted weitzman_prices_vs_quantities
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (M : QuadraticModel Ω) (hb₂ : 0 < M.b₂) (hc₂ : 0 < M.c₂) (hb₁c₁ : M.b₁ = M.c₁)
     (hα : MemLp M.α 2 P) (hβ : MemLp M.β 2 P) (ha₀ : MemLp M.a₀ 2 P) (hb₀ : MemLp M.b₀ 2 P)
     (hEα : ∫ ω, M.α ω ∂P = 0) (hEβ : ∫ ω, M.β ω ∂P = 0) :
-    (∀ p q ω, p * q - M.cost ω q ≤
-      p * M.firmQuantity p ω - M.cost ω (M.firmQuantity p ω)) ∧
-    (∀ q, M.quantityValue P q ≤ M.quantityValue P M.qhat) ∧
-    (∀ p, M.priceValue P p ≤ M.priceValue P M.c₁) ∧
-    M.priceValue P M.c₁ - M.quantityValue P M.qhat =
+    (∀ p q ω, p * q - cost M ω q ≤
+      p * firmQuantity M p ω - cost M ω (firmQuantity M p ω)) ∧
+    (∀ q, quantityValue M P q ≤ quantityValue M P M.qhat) ∧
+    (∀ p, priceValue M P p ≤ priceValue M P M.c₁) ∧
+    priceValue M P M.c₁ - quantityValue M P M.qhat =
       (∫ ω, M.α ω ^ 2 ∂P) * (M.c₂ - M.b₂) / (2 * M.c₂ ^ 2) -
         (∫ ω, M.α ω * M.β ω ∂P) / M.c₂ ∧
     ((∫ ω, M.α ω * M.β ω ∂P) = 0 → 0 < ∫ ω, M.α ω ^ 2 ∂P →
-      (M.quantityValue P M.qhat < M.priceValue P M.c₁ ↔ M.b₂ < M.c₂) ∧
-      (M.b₂ = M.c₂ → M.priceValue P M.c₁ = M.quantityValue P M.qhat))
+      (quantityValue M P M.qhat < priceValue M P M.c₁ ↔ M.b₂ < M.c₂) ∧
+      (M.b₂ = M.c₂ → priceValue M P M.c₁ = quantityValue M P M.qhat))
 
 end WantedExt.Economics.WeitzmanPricesQuantitiesWanted

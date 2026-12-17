@@ -19,68 +19,76 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 Samuelson's biological interest rate theorem and Cass's criterion for dynamic efficiency.
 -/
 
-@[expose] public section
+set_option autoImplicit false
 
 namespace WantedExt.Economics.OverlappingGenerationsOptimalityWanted
 
-/-- Partial derivative in the first argument, `∂u/∂c₁`
-(Samuelson 1958, https://doi.org/10.1086/258100). -/
-noncomputable def partialFst (u : ℝ → ℝ → ℝ) (a b : ℝ) : ℝ :=
+-- Partial derivative of u in its first argument.
+private noncomputable def partialFst (u : ℝ → ℝ → ℝ) (a b : ℝ) : ℝ :=
   deriv (fun a' => u a' b) a
 
-/-- Partial derivative in the second argument, `∂u/∂c₂`
-(Samuelson 1958, https://doi.org/10.1086/258100). -/
-noncomputable def partialSnd (u : ℝ → ℝ → ℝ) (a b : ℝ) : ℝ :=
+-- Partial derivative of u in its second argument.
+private noncomputable def partialSnd (u : ℝ → ℝ → ℝ) (a b : ℝ) : ℝ :=
   deriv (fun b' => u a b') b
 
-/-- Stationary feasibility, initial old included: `c₁, c₂ ≥ 0` and
-`c₁ + c₂ / (1 + n) ≤ e₁ + e₂ / (1 + n)` (Samuelson 1958, https://doi.org/10.1086/258100). -/
-def StationaryFeasible (n e₁ e₂ c₁ c₂ : ℝ) : Prop :=
+-- Stationary feasibility, initial old included.
+private def StationaryFeasible (n e₁ e₂ c₁ c₂ : ℝ) : Prop :=
   0 ≤ c₁ ∧ 0 ≤ c₂ ∧ c₁ + c₂ / (1 + n) ≤ e₁ + e₂ / (1 + n)
 
-/-- `u` is strictly increasing in each argument on the nonnegative quadrant
-(Samuelson 1958, https://doi.org/10.1086/258100). -/
-def StrictlyIncreasingOnOrthant (u : ℝ → ℝ → ℝ) : Prop :=
+-- u is strictly increasing in each argument on the nonnegative quadrant.
+private def StrictlyIncreasingOnOrthant (u : ℝ → ℝ → ℝ) : Prop :=
   (∀ a a' b, 0 ≤ a → a < a' → 0 ≤ b → u a b < u a' b) ∧
   ∀ a b b', 0 ≤ a → 0 ≤ b → b < b' → u a b < u a b'
 
-/-- Strict quasi-concavity of `u` on the nonnegative quadrant: for distinct points and
-`0 < θ < 1`, `min (u a) (u b) < u (θ a + (1 - θ) b)`
-(Samuelson 1958, https://doi.org/10.1086/258100). -/
-def StrictlyQuasiconcaveOnOrthant (u : ℝ → ℝ → ℝ) : Prop :=
+-- Strict quasi-concavity of u on the nonnegative quadrant.
+private def StrictlyQuasiconcaveOnOrthant (u : ℝ → ℝ → ℝ) : Prop :=
   ∀ a b : ℝ × ℝ, 0 ≤ a → 0 ≤ b → a ≠ b → ∀ θ : ℝ, 0 < θ → θ < 1 →
     min (u a.1 a.2) (u b.1 b.2) < u (θ * a.1 + (1 - θ) * b.1) (θ * a.2 + (1 - θ) * b.2)
 
-/-- Cohort size `N_t = (N₁ / (1 + n)) (1 + n)^t`, so `N_0 = N₁ / (1 + n)`
-(Samuelson 1958, https://doi.org/10.1086/258100). -/
-noncomputable def cohortSize (N₁ n : ℝ) (t : ℕ) : ℝ :=
+-- Cohort size, with generation 0 the initial old.
+private noncomputable def cohortSize (N₁ n : ℝ) (t : ℕ) : ℝ :=
   N₁ / (1 + n) * (1 + n) ^ t
 
-/-- Monetary equilibrium with money stock `M`: at every date `t ≥ 1`, `P_t > 0`, the
-young's real balances `m_t ∈ [0, e₁]` maximize `u(e₁ - m, e₂ + m P_t / P_{t+1})`, and
-`N_t m_t P_t = M` (Samuelson 1958, https://doi.org/10.1086/258100). -/
-def IsMonetaryEquilibrium (u : ℝ → ℝ → ℝ) (e₁ e₂ M : ℝ) (N P m : ℕ → ℝ) : Prop :=
+-- Monetary equilibrium with money stock M, at every date from 1 on.
+private def IsMonetaryEquilibrium (u : ℝ → ℝ → ℝ) (e₁ e₂ M : ℝ) (N P m : ℕ → ℝ) : Prop :=
   ∀ t, 1 ≤ t → 0 < P t ∧ 0 ≤ m t ∧ m t ≤ e₁ ∧
     (∀ m', 0 ≤ m' → m' ≤ e₁ →
       u (e₁ - m') (e₂ + m' * (P t / P (t + 1))) ≤
         u (e₁ - m t) (e₂ + m t * (P t / P (t + 1)))) ∧
     N t * m t * P t = M
 
-/-- Golden-rule price level `P_t = M / (N_t (e₁ - c₁*))`
-(Samuelson 1958, https://doi.org/10.1086/258100). -/
-noncomputable def goldenPriceLevel (M N₁ n e₁ c₁ : ℝ) (t : ℕ) : ℝ :=
+-- Golden-rule price level.
+private noncomputable def goldenPriceLevel (M N₁ n e₁ c₁ : ℝ) (t : ℕ) : ℝ :=
   M / (cohortSize N₁ n t * (e₁ - c₁))
 
-/-- **Samuelson's biological interest rate theorem.** With `e₁, e₂ > 0`, `u` continuously
-differentiable with `u₁, u₂ > 0`, strictly increasing and strictly quasi-concave:
-(1) a stationary feasible `c* ≫ 0` maximizes `u` among stationary feasible allocations
-iff feasibility binds and `u₁/u₂ = 1 + n`; (2) if `u₁(e)/u₂(e) < 1 + n` and the golden rule
-`c*` exists, the prices `P_t = M / (N_t (e₁ - c₁*))` form a monetary equilibrium with
-return `1 + n`, every generation consumes `c*`, the initial old consume `c₂*`, and the
-initial old and every later generation are strictly better off than in autarky.
+/-- **Samuelson's biological interest rate theorem.** Let $n > -1$, $e_1 > 0$ and
+$e_2 > 0$. Let $u(c_1, c_2)$ be continuous on the closed quadrant $[0, \infty)^2$ and
+continuously differentiable on $(0, \infty)^2$, with partial derivatives $u_1 > 0$ and
+$u_2 > 0$ on $(0, \infty)^2$, strictly increasing in each argument on $[0, \infty)^2$, and
+strictly quasi-concave on $[0, \infty)^2$: for distinct points $a, b$ of $[0, \infty)^2$ and
+$0 < \theta < 1$, $\min(u(a), u(b)) < u(\theta a + (1 - \theta) b)$. A pair $(c_1, c_2)$ is
+stationary feasible if $c_1, c_2 \ge 0$ and $c_1 + c_2/(1 + n) \le e_1 + e_2/(1 + n)$.
 
-Source: P. A. Samuelson, Journal of Political Economy 66(6) (1958), 467–482,
-https://doi.org/10.1086/258100. -/
+(1) A stationary feasible pair $(c_1, c_2)$ with $c_1, c_2 > 0$ maximizes $u$ among
+stationary feasible pairs if and only if $c_1 + c_2/(1 + n) = e_1 + e_2/(1 + n)$ and
+$u_1(c_1, c_2)/u_2(c_1, c_2) = 1 + n$.
+
+(2) Suppose $u_1(e_1, e_2)/u_2(e_1, e_2) < 1 + n$, and let $(c_1^*, c_2^*)$ with
+$c_1^*, c_2^* > 0$ be stationary feasible and maximize $u$ among stationary feasible pairs.
+Let $M > 0$ and $N_1 > 0$, and for $t \ge 0$ let $N_t = (N_1/(1 + n))(1 + n)^t$ and
+$P_t = M/(N_t (e_1 - c_1^*))$. Then the price levels $P_t$ with real balances
+$m_t = e_1 - c_1^*$ form a monetary equilibrium: for every $t \ge 1$, $P_t > 0$,
+$0 \le m_t \le e_1$, $m_t$ maximizes $u(e_1 - m, e_2 + m P_t/P_{t+1})$ over
+$m \in [0, e_1]$, and $N_t m_t P_t = M$. Moreover, for every $t \ge 1$,
+$P_t/P_{t+1} = 1 + n$ and $e_2 + (e_1 - c_1^*) P_t/P_{t+1} = c_2^*$; the
+$N_1/(1 + n)$ initial old, sharing $M$, consume $e_2 + M/((N_1/(1 + n)) P_1) = c_2^*$; and
+$e_2 < c_2^*$ and $u(e_1, e_2) < u(c_1^*, c_2^*)$.
+
+Source: P. A. Samuelson, "An Exact Consumption-Loan Model of Interest with or without the
+Social Contrivance of Money", Journal of Political Economy 66(6) (1958), 467–482,
+https://doi.org/10.1086/258100; the section "Optimum property of the biological interest
+rate", equations (10)–(13), pp. 472–473, for part (1), and the section "Conclusion: money
+as a social contrivance", pp. 481–482, for part (2). -/
 public theorem_wanted samuelson_biological_interest_rate
     (n e₁ e₂ : ℝ) (hn : -1 < n) (he₁ : 0 < e₁) (he₂ : 0 < e₂)
     (u : ℝ → ℝ → ℝ)
@@ -106,31 +114,39 @@ public theorem_wanted samuelson_biological_interest_rate
       e₂ + M / (N₁ / (1 + n) * goldenPriceLevel M N₁ n e₁ c₁ 1) = c₂ ∧
       e₂ < c₂ ∧ u e₁ e₂ < u c₁ c₂
 
-/-- A feasible path from `k₀`: `k₀ = k 0`, `k_t, c_t ≥ 0` and `k_{t+1} = f(k_t) - c_t`
-(Cass 1972, https://doi.org/10.1016/0022-0531(72)90149-4). -/
-def IsFeasiblePath (f : ℝ → ℝ) (k₀ : ℝ) (k c : ℕ → ℝ) : Prop :=
+-- A feasible path from k₀.
+private def IsFeasiblePath (f : ℝ → ℝ) (k₀ : ℝ) (k c : ℕ → ℝ) : Prop :=
   k 0 = k₀ ∧ ∀ t, 0 ≤ k t ∧ 0 ≤ c t ∧ k (t + 1) = f (k t) - c t
 
-/-- A feasible path is inefficient when another feasible path from `k₀` has `c'_t ≥ c_t`
-for all `t`, strictly for some `t` (Cass 1972,
-https://doi.org/10.1016/0022-0531(72)90149-4). -/
-def IsInefficientPath (f : ℝ → ℝ) (k₀ : ℝ) (k c : ℕ → ℝ) : Prop :=
+-- An inefficient feasible path: another feasible path weakly dominates its consumption,
+-- strictly at some date.
+private def IsInefficientPath (f : ℝ → ℝ) (k₀ : ℝ) (k c : ℕ → ℝ) : Prop :=
   IsFeasiblePath f k₀ k c ∧ ∃ k' c' : ℕ → ℝ, IsFeasiblePath f k₀ k' c' ∧
     (∀ t, c t ≤ c' t) ∧ ∃ t, c t < c' t
 
-/-- Support prices `p_t = 1 / ∏_{s=1}^t f'(k_s)` of a path
-(Cass 1972, https://doi.org/10.1016/0022-0531(72)90149-4). -/
-noncomputable def supportPrice (f : ℝ → ℝ) (k : ℕ → ℝ) (t : ℕ) : ℝ :=
+-- Support prices of a path.
+private noncomputable def supportPrice (f : ℝ → ℝ) (k : ℕ → ℝ) (t : ℕ) : ℝ :=
   1 / ∏ s ∈ Finset.range t, deriv f (k (s + 1))
 
-/-- **Cass's criterion for dynamic efficiency.** With `f` twice continuously
-differentiable, `f(0) = 0`, `f' > 0`, `f'' < 0`, a feasible path whose capital stays in
-`[k̲, k̄] ⊂ (0, ∞)` is inefficient iff `∑_t ∏_{s=1}^t f'(k_s) < ∞`;
-equivalently the path is efficient iff `∑_t 1 / p_t = ∞`; in particular, if
-`f'(k_g) = 1` and eventually `k_t ≥ k_g + ε` with `ε > 0`, the path is inefficient.
+/-- **Cass's criterion for dynamic efficiency.** Let $f$ be twice continuously
+differentiable on $[0, \infty)$, with $f(0) = 0$, and $f'(x) > 0$ and $f''(x) < 0$ for every
+$x > 0$. A feasible path from $k_0$ is a pair of sequences $(k_t, c_t)_{t \ge 0}$ whose first
+capital stock is $k_0$, with $k_t \ge 0$, $c_t \ge 0$ and $k_{t+1} = f(k_t) - c_t$ for every
+$t$; it is inefficient if some feasible path $(k'_t, c'_t)$ from $k_0$ has $c'_t \ge c_t$ for
+every $t$, with strict inequality for some $t$, and efficient otherwise. Let $(k_t, c_t)$ be a
+feasible path from $k_0$ and let $\underline k > 0$ and $\bar k$ be such that
+$\underline k \le k_t \le \bar k$ for every $t$. Then:
+(1) the path is inefficient if and only if $\sum_{t \ge 0} \prod_{s=1}^{t} f'(k_s)$
+converges;
+(2) with the support prices $p_t = 1/\prod_{s=1}^{t} f'(k_s)$, the path is efficient if and
+only if $\sum_{t \ge 0} 1/p_t$ diverges;
+(3) if $k_g > 0$ satisfies $f'(k_g) = 1$, and $\varepsilon > 0$ is such that
+$k_t \ge k_g + \varepsilon$ for all large $t$, then the path is inefficient.
 
-Source: D. Cass, Journal of Economic Theory 4(2) (1972), 200–223,
-https://doi.org/10.1016/0022-0531(72)90149-4. -/
+Source: D. Cass, "On capital overaccumulation in the aggregative, neoclassical model of
+economic growth: A complete characterization", Journal of Economic Theory 4(2) (1972),
+200–223, https://doi.org/10.1016/0022-0531(72)90149-4; Section IV, Theorem 3 (not read;
+unverified). -/
 public theorem_wanted cass_criterion_dynamic_efficiency
     (f : ℝ → ℝ) (hf : ContDiffOn ℝ 2 f (Set.Ici 0)) (hf₀ : f 0 = 0)
     (hf₁ : ∀ x, 0 < x → 0 < deriv f x) (hf₂ : ∀ x, 0 < x → deriv (deriv f) x < 0)

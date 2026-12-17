@@ -13,6 +13,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Data.Matrix.Mul
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
@@ -25,48 +26,74 @@ Uzawa's steady-state growth theorem, the Radner–McKenzie turnpike theorem and 
 Brock–Mirman stochastic optimal growth theorem.
 -/
 
-@[expose] public section
+set_option autoImplicit false
 
 namespace WantedExt.Economics.OptimalGrowthTurnpikeWanted
 
 open MeasureTheory Filter
 
-/-- Marginal product of capital `F_K(K, L, t)`
-(Uzawa 1961, https://doi.org/10.2307/2295709). -/
-noncomputable def partialK (F : ℝ → ℝ → ℝ → ℝ) (K L t : ℝ) : ℝ :=
+-- Marginal product of capital F_K(K, L, t).
+private noncomputable def partialK (F : ℝ → ℝ → ℝ → ℝ) (K L t : ℝ) : ℝ :=
   deriv (fun K' => F K' L t) K
 
-/-- Marginal product of labor `F_L(K, L, t)`
-(Uzawa 1961, https://doi.org/10.2307/2295709). -/
-noncomputable def partialL (F : ℝ → ℝ → ℝ → ℝ) (K L t : ℝ) : ℝ :=
+-- Marginal product of labor F_L(K, L, t).
+private noncomputable def partialL (F : ℝ → ℝ → ℝ → ℝ) (K L t : ℝ) : ℝ :=
   deriv (fun L' => F K L' t) L
 
-/-- Harrod neutrality: `F_K` is the same at all dates and inputs with the same
-capital–output ratio `K / Y` (Uzawa 1961, https://doi.org/10.2307/2295709). -/
-def IsHarrodNeutral (F : ℝ → ℝ → ℝ → ℝ) : Prop :=
+-- Harrod neutrality: F_K is the same at all dates and inputs with the same
+-- capital-output ratio.
+private def IsHarrodNeutral (F : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ K L t K' L' t', 0 < K → 0 < L → 0 < K' → 0 < L' →
     K / F K L t = K' / F K' L' t' → partialK F K L t = partialK F K' L' t'
 
-/-- Labor-augmenting technical change: `F(K, L, t) = G(K, A(t) L)` with `G` homogeneous
-of degree one, `A > 0` and `A(0) = 1` (Uzawa 1961, https://doi.org/10.2307/2295709). -/
-def IsLaborAugmenting (F : ℝ → ℝ → ℝ → ℝ) : Prop :=
+-- Labor-augmenting technical change: F(K, L, t) = G(K, A(t) L) with G homogeneous of
+-- degree one, A positive and A(0) = 1.
+private def IsLaborAugmenting (F : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∃ (G : ℝ → ℝ → ℝ) (A : ℝ → ℝ), (∀ a x y, 0 < a → G (a * x) (a * y) = a * G x y) ∧
     (∀ t, 0 < A t) ∧ A 0 = 1 ∧ ∀ K L t, 0 < K → 0 < L → F K L t = G K (A t * L)
 
-/-- **Uzawa's steady-state growth theorem.** For `F` positive, continuously
-differentiable, homogeneous of degree one in `(K, L)` and strictly concave in `K`:
-(1) (Jones–Scrimgeour) if `L = L₀ e^{nt}`, `K̇ = Y - C - δK`, and `Y, K, C` grow at
-constant rates `g_Y, g_K, g_C` with `0 < C < Y`, then `g_Y = g_K = g_C = g` and
-`Y(t) = F(K(t), e^{(g - n)t} L(t), 0)`, labor-augmenting with `G = F(·, ·, 0)`, `A₀ = 1`;
-(2) under `F_K, F_L > 0` and the boundary conditions on `F_K`, technical change is
-Harrod neutral iff it is labor augmenting; (3) with `A(t) = e^{μt}`, constant saving
-`s ∈ (0, 1)` and `n + μ > 0`, `κ = K / (A L)` converges to the unique `κ* > 0` with
-`s g(κ*) = (n + μ) κ*`, the capital–output ratio tends to `s / (n + μ)` and capital
-and output grow at the rate `n + μ` in the limit.
+/-- **Uzawa's steady-state growth theorem.** Let $F(K, L, t)$ be a real function such
+that, for every $t$: $F(K, L, t) > 0$ for all $K, L > 0$; $F(aK, aL, t) = a F(K, L, t)$ for
+all $K, L, a > 0$; $(K, L) \mapsto F(K, L, t)$ is continuously differentiable on
+$(0, \infty)^2$; and $K \mapsto F(K, L, t)$ is strictly concave on $(0, \infty)$ for every
+$L > 0$. Write $F_K$ and $F_L$ for the partial derivatives of $F$ in $K$ and in $L$.
 
-Sources: H. Uzawa, The Review of Economic Studies 28(2) (1961), 117–124,
-https://doi.org/10.2307/2295709; C. I. Jones and D. Scrimgeour, The Review of Economics
-and Statistics 90(1) (2008), 180–182, https://doi.org/10.1162/rest.90.1.180. -/
+(1) (Jones–Scrimgeour.) Let $L_0 > 0$, $\delta \ge 0$, $K_0 > 0$, $Y_0 > 0$ and let
+$n, g_Y, g_K, g_C, C_0$ be real; put $L(t) = L_0 e^{n t}$ and
+$Y(t) = F(K(t), L(t), t)$. Suppose that, for every $t \ge 0$, $K(t) = K_0 e^{g_K t}$,
+$C(t) = C_0 e^{g_C t}$, $Y(t) = Y_0 e^{g_Y t}$ and $0 < C(t) < Y(t)$, and that, for every
+$t > 0$, $K$ is differentiable at $t$ with $\dot K(t) = Y(t) - C(t) - \delta K(t)$. Then
+$g_Y = g_K = g_C$ and $Y(t) = F(K(t), e^{(g_Y - n) t} L(t), 0)$ for every $t \ge 0$.
+
+(2) Suppose that, for every $L > 0$ and every $t$, $F_K(K, L, t) \to \infty$ as
+$K \to 0^+$ and $F_K(K, L, t) \to 0$ as $K \to \infty$, and that $F_K(K, L, t) > 0$ and
+$F_L(K, L, t) > 0$ for all $K, L > 0$ and every $t$. Then technical change is Harrod
+neutral, meaning $F_K(K, L, t) = F_K(K', L', t')$ whenever $K, L, K', L' > 0$ and
+$K / F(K, L, t) = K' / F(K', L', t')$, if and only if it is labor augmenting, meaning there
+are a function $G$ with $G(ax, ay) = a G(x, y)$ for all $a > 0$ and all real $x, y$, and a
+function $A$ with $A(t) > 0$ for every $t$ and $A(0) = 1$, such that
+$F(K, L, t) = G(K, A(t) L)$ for all $K, L > 0$ and every $t$.
+
+(3) This part concerns a separate function $G$, not $F$. Let $G$ satisfy
+$G(ax, ay) = a G(x, y)$ for all $a > 0$ and all real $x, y$, and let
+$\varphi(\kappa) = G(\kappa, 1)$ be continuous on $[0, \infty)$, continuously
+differentiable on $(0, \infty)$ and strictly concave on $[0, \infty)$, with
+$\varphi(0) = 0$, $\varphi'(\kappa) \to \infty$ as $\kappa \to 0^+$ and
+$\varphi'(\kappa) \to 0$ as $\kappa \to \infty$. Let $0 < s < 1$, $\mu \ge 0$,
+$n + \mu > 0$ and $L_0 > 0$, and put $L(t) = L_0 e^{n t}$ and $A(t) = e^{\mu t}$. Let $K$ be
+continuous on $[0, \infty)$ with $K(0) > 0$, differentiable at every $t > 0$ with
+$\dot K(t) = s\, G(K(t), A(t) L(t))$, and put $Y(t) = G(K(t), A(t) L(t))$. Then there is a
+unique $\kappa^* > 0$ with $s\, \varphi(\kappa^*) = (n + \mu) \kappa^*$, and, as
+$t \to \infty$, $K(t)/(A(t) L(t)) \to \kappa^*$, $K(t)/Y(t) \to s/(n + \mu)$,
+$\dot K(t)/K(t) \to n + \mu$ and $\dot Y(t)/Y(t) \to n + \mu$.
+
+Sources: H. Uzawa, "Neutral Inventions and the Stability of Growth Equilibrium", The Review
+of Economic Studies 28(2) (1961), 117–124, https://doi.org/10.2307/2295709; Section 3,
+Robinson's Theorem, p. 119, for part (2), and the Equilibrium Theorem and the Stability
+Theorem, p. 123, for part (3). C. I. Jones and D. Scrimgeour, "A New Proof of Uzawa's
+Steady-State Growth Theorem", The Review of Economics and Statistics 90(1) (2008), 180–182,
+https://doi.org/10.1162/rest.90.1.180; Section II, Theorem 2.1 and its proof, p. 181, for
+part (1). -/
 public theorem_wanted uzawa_steady_state_growth
     (F : ℝ → ℝ → ℝ → ℝ) (hFpos : ∀ K L t, 0 < K → 0 < L → 0 < F K L t)
     (hFhom : ∀ K L t a, 0 < K → 0 < L → 0 < a → F (a * K) (a * L) t = a * F K L t)
@@ -107,165 +134,196 @@ public theorem_wanted uzawa_steady_state_growth
           (L₀ * Real.exp (n * t')))) t /
           G (K t) (Real.exp (μ * t) * (L₀ * Real.exp (n * t)))) atTop (nhds (n + μ))
 
-/-- Value `∑ i, p i * x i` of the stock `x` at prices `p`
-(Radner 1961, https://doi.org/10.2307/2295707). -/
-noncomputable def stockValue {m : ℕ} (p x : Fin m → ℝ) : ℝ :=
-  ∑ i, p i * x i
-
-/-- A von Neumann technology: a closed convex cone of nonnegative input–output pairs with
-`(0, y) ∈ T → y = 0` (Radner 1961, https://doi.org/10.2307/2295707). -/
-def IsTechnology {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) : Prop :=
+-- A von Neumann technology: a closed convex cone of nonnegative input-output pairs in which
+-- zero input gives zero output.
+private def IsTechnology {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) : Prop :=
   IsClosed T ∧ Convex ℝ T ∧ (∀ z ∈ T, ∀ c : ℝ, 0 ≤ c → c • z ∈ T) ∧
     (∀ z ∈ T, 0 ≤ z.1 ∧ 0 ≤ z.2) ∧ ∀ y, ((0 : Fin m → ℝ), y) ∈ T → y = 0
 
-/-- A von Neumann ray `(x̄, λ, p̄)`: `x̄ ≥ 0`, `x̄ ≠ 0`, `λ > 0`, `(x̄, λ x̄) ∈ T`, `p̄ ≥ 0`,
-`p̄ · y ≤ λ p̄ · x` on `T` and `p̄ · x̄ > 0` (Radner 1961, https://doi.org/10.2307/2295707). -/
-def IsVonNeumannRay {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ)))
+-- A von Neumann ray (xbar, lam, pbar) of T.
+private def IsVonNeumannRay {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ)))
     (xbar : Fin m → ℝ) (lam : ℝ) (pbar : Fin m → ℝ) : Prop :=
   0 ≤ xbar ∧ xbar ≠ 0 ∧ 0 < lam ∧ (xbar, lam • xbar) ∈ T ∧ 0 ≤ pbar ∧
-    (∀ z ∈ T, stockValue pbar z.2 ≤ lam * stockValue pbar z.1) ∧ 0 < stockValue pbar xbar
+    (∀ z ∈ T, dotProduct pbar z.2 ≤ lam * dotProduct pbar z.1) ∧ 0 < dotProduct pbar xbar
 
-/-- The von Neumann facet `{(x, y) ∈ T | p̄ · y = λ p̄ · x}`
-(McKenzie 1963, https://doi.org/10.2307/1910955). -/
-def vonNeumannFacet {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) (lam : ℝ)
+-- The von Neumann facet of T at the ray prices.
+private def vonNeumannFacet {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) (lam : ℝ)
     (pbar : Fin m → ℝ) : Set ((Fin m → ℝ) × (Fin m → ℝ)) :=
-  {z | z ∈ T ∧ stockValue pbar z.2 = lam * stockValue pbar z.1}
+  {z | z ∈ T ∧ dotProduct pbar z.2 = lam * dotProduct pbar z.1}
 
-/-- Strictness: `p̄ · y < λ p̄ · x` for every pair in `T` not a multiple of `(x̄, λ x̄)`
-(Radner 1961, https://doi.org/10.2307/2295707). -/
-def IsStrictRay {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) (xbar : Fin m → ℝ)
+-- Strictness of the ray: strict value loss off the ray.
+private def IsStrictRay {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) (xbar : Fin m → ℝ)
     (lam : ℝ) (pbar : Fin m → ℝ) : Prop :=
   ∀ z ∈ T, (∀ c : ℝ, z ≠ (c • xbar, c • (lam • xbar))) →
-    stockValue pbar z.2 < lam * stockValue pbar z.1
+    dotProduct pbar z.2 < lam * dotProduct pbar z.1
 
-/-- Angular distance `‖x / ‖x‖ - x̄ / ‖x̄‖‖`
-(Radner 1961, https://doi.org/10.2307/2295707). -/
-noncomputable def angularDistance {m : ℕ} (x xbar : Fin m → ℝ) : ℝ :=
+-- Angular distance in the maximum norm.
+private noncomputable def angularDistance {m : ℕ} (x xbar : Fin m → ℝ) : ℝ :=
   ‖(‖x‖)⁻¹ • x - (‖xbar‖)⁻¹ • xbar‖
 
-/-- A program of length `N` from `x₀`: `x 0 = x₀` and `(x_t, x_{t+1}) ∈ T` for `t < N`
-(Radner 1961, https://doi.org/10.2307/2295707). -/
-def IsProgram {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) (x₀ : Fin m → ℝ) (N : ℕ)
-    (x : ℕ → Fin m → ℝ) : Prop :=
+-- A program of length N from x₀.
+private def IsProgram {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) (x₀ : Fin m → ℝ)
+    (N : ℕ) (x : ℕ → Fin m → ℝ) : Prop :=
   x 0 = x₀ ∧ ∀ t, t < N → (x t, x (t + 1)) ∈ T
 
-/-- A program of length `N` maximizing the final valuation `u(x_N)`
-(Radner 1961, https://doi.org/10.2307/2295707). -/
-def IsOptimalProgram {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ)))
+-- A program of length N maximizing the final valuation.
+private def IsOptimalProgram {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ)))
     (u : (Fin m → ℝ) → ℝ) (x₀ : Fin m → ℝ) (N : ℕ) (x : ℕ → Fin m → ℝ) : Prop :=
   IsProgram T x₀ N x ∧ ∀ x', IsProgram T x₀ N x' → u (x' N) ≤ u (x N)
 
 open Classical in
-/-- The turnpike property: for every `ε > 0` there is `N_ε`, independent of the horizon,
-bounding the number of dates `t ≤ N` with `x_t = 0` or `d(x_t, x̄) ≥ ε` on every optimal
-program (Radner 1961, https://doi.org/10.2307/2295707). -/
-def TurnpikeProperty {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ)))
+-- The turnpike property, with a bound independent of the horizon.
+private def TurnpikeProperty {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ)))
     (u : (Fin m → ℝ) → ℝ) (x₀ xbar : Fin m → ℝ) : Prop :=
   ∀ ε > 0, ∃ Nε : ℕ, ∀ (N : ℕ) (x : ℕ → Fin m → ℝ), IsOptimalProgram T u x₀ N x →
     ((Finset.range (N + 1)).filter
       (fun t => x t = 0 ∨ ε ≤ angularDistance (x t) xbar)).card ≤ Nε
 
-/-- A generalized Leontief technology: generated by finitely many processes `j`, each
-using inputs `a_j ≥ 0` and producing `b_j > 0` units of the single good `o_j`, with free
-disposal (McKenzie 1963, https://doi.org/10.2307/1910955). -/
-def IsGeneralizedLeontief {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) : Prop :=
+-- A generalized Leontief technology with free disposal.
+private def IsGeneralizedLeontief {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) : Prop :=
   ∃ (J : ℕ) (a : Fin J → Fin m → ℝ) (b : Fin J → ℝ) (o : Fin J → Fin m),
     (∀ j, 0 ≤ a j ∧ 0 < b j) ∧
     T = {z | ∃ w : Fin J → ℝ, 0 ≤ w ∧ (∀ i, ∑ j, w j * a j i ≤ z.1 i) ∧
       ∀ i, 0 ≤ z.2 i ∧ z.2 i ≤ ∑ j ∈ Finset.univ.filter (fun j => o j = i), w j * b j}
 
-/-- McKenzie's facet stability: every infinite path `(x_{t-1}, x_t)` in the facet with
-all `x_t ≠ 0` converges to the ray, `d(x_t, x̄) → 0`
-(McKenzie 1963, https://doi.org/10.2307/1910955). -/
-def IsFacetStable {m : ℕ} (F : Set ((Fin m → ℝ) × (Fin m → ℝ))) (xbar : Fin m → ℝ) :
-    Prop :=
+-- Facet stability: every infinite nonzero path in the facet converges to the ray.
+private def IsFacetStable {m : ℕ} (F : Set ((Fin m → ℝ) × (Fin m → ℝ)))
+    (xbar : Fin m → ℝ) : Prop :=
   ∀ x : ℕ → Fin m → ℝ, (∀ t, (x t, x (t + 1)) ∈ F) → (∀ t, x t ≠ 0) →
     Tendsto (fun t => angularDistance (x t) xbar) atTop (nhds 0)
 
-/-- **Radner–McKenzie turnpike theorem.** For a technology `T` with von Neumann ray
-`(x̄, λ, p̄)`, a continuous, nonnegative, degree-one homogeneous final valuation `u` with
-`u(x̄) > 0` and `u(x) ≤ K p̄ · x`, and initial stocks from which some program reaches a
-positive multiple of `x̄`: if the ray is strict (Radner), or if `T` is generalized
-Leontief and its von Neumann facet satisfies McKenzie's facet stability condition
-(ruling out cycles in the facet), then the turnpike property holds.
+/-- **Radner–McKenzie turnpike theorem.** Let $T \subseteq \mathbb{R}^m \times \mathbb{R}^m$
+be a technology: a closed convex cone of input–output pairs $(x, y)$ with $x \ge 0$ and
+$y \ge 0$, in which zero input gives zero output, that is, $(0, y) \in T$ implies $y = 0$.
+Let $(\bar x, \lambda, \bar p)$ be a von Neumann ray of $T$: $\bar x \ge 0$, $\bar x \ne 0$,
+$\lambda > 0$, $(\bar x, \lambda \bar x) \in T$, $\bar p \ge 0$,
+$\bar p \cdot y \le \lambda\, \bar p \cdot x$ for every $(x, y) \in T$, and
+$\bar p \cdot \bar x > 0$. Let the final valuation $u : \mathbb{R}^m \to \mathbb{R}$ be
+continuous, with $u(x) \ge 0$ and $u(c x) = c\, u(x)$ for all $x \ge 0$ and $c \ge 0$, with
+$u(\bar x) > 0$, and with $u(x) \le K\, \bar p \cdot x$ for all $x \ge 0$, for some $K > 0$.
+A program of length $N$ from $x_0$ is a sequence $(x_t)$ with first term $x_0$ and
+$(x_t, x_{t+1}) \in T$ for every $t < N$. Suppose some program of some length $N_0$ from
+$x_0$ ends at $x_{N_0} = \gamma \bar x$ with $\gamma > 0$. For nonzero $x$ write
+$d(x, \bar x) = \lVert x / \lVert x \rVert - \bar x / \lVert \bar x \rVert \rVert$, where
+$\lVert x \rVert = \max_i |x_i|$. The turnpike property says: for every $\varepsilon > 0$
+there is $N_\varepsilon$ such that, for every horizon $N$ and every program $(x_t)$ of
+length $N$ from $x_0$ that maximizes $u(x_N)$ among programs of length $N$ from $x_0$, at
+most $N_\varepsilon$ dates $t \in \{0, \dots, N\}$ have $x_t = 0$ or
+$d(x_t, \bar x) \ge \varepsilon$. Then the turnpike property holds in each of two cases.
+(1) (Radner.) The ray is strict: $\bar p \cdot y < \lambda\, \bar p \cdot x$ for every
+$(x, y) \in T$ that is not of the form $(c \bar x, c \lambda \bar x)$ with $c$ real.
+(2) (McKenzie.) $T$ is generalized Leontief, and its von Neumann facet
+$\{(x, y) \in T : \bar p \cdot y = \lambda\, \bar p \cdot x\}$ is stable. Here $T$ is
+generalized Leontief if there are finitely many processes $j$, each with an input vector
+$a_j \ge 0$, an output level $b_j > 0$ and an output good $o_j$, such that $T$ is the set of
+pairs $(x, y)$ for which some intensity vector $w \ge 0$ has $\sum_j w_j a_{j,i} \le x_i$
+and $0 \le y_i \le \sum_{j : o_j = i} w_j b_j$ for every good $i$; and the facet is stable if
+every sequence $(x_t)_{t \ge 0}$ with $(x_t, x_{t+1})$ in the facet and $x_t \ne 0$ for
+every $t$ has $d(x_t, \bar x) \to 0$.
 
-Sources: R. Radner, The Review of Economic Studies 28(2) (1961), 98–104,
-https://doi.org/10.2307/2295707; L. W. McKenzie, Econometrica 31(1/2) (1963), 165–180,
-https://doi.org/10.2307/1910955. -/
+Sources: R. Radner, "Paths of Economic Growth that are Optimal with Regard only to Final
+States: A Turnpike Theorem", The Review of Economic Studies 28(2) (1961), 98–104,
+https://doi.org/10.2307/2295707; Section 5, Theorem, p. 101, with its proof,
+pp. 102–103, for part (1). L. W. McKenzie, "Turnpike Theorems for a Generalized Leontief
+Model", Econometrica 31(1/2) (1963), 165–180, https://doi.org/10.2307/1910955; the turnpike
+theorem for the von Neumann facet, theorem number and page not yet located, for part (2)
+(not read; unverified). -/
 public theorem_wanted radner_mckenzie_turnpike
     {m : ℕ} (T : Set ((Fin m → ℝ) × (Fin m → ℝ))) (hT : IsTechnology T)
     (xbar : Fin m → ℝ) (lam : ℝ) (pbar : Fin m → ℝ) (hray : IsVonNeumannRay T xbar lam pbar)
     (u : (Fin m → ℝ) → ℝ) (hu : Continuous u) (hu₀ : ∀ x, 0 ≤ x → 0 ≤ u x)
     (huhom : ∀ x (c : ℝ), 0 ≤ x → 0 ≤ c → u (c • x) = c * u x) (hux : 0 < u xbar)
-    (K : ℝ) (hK : 0 < K) (huK : ∀ x, 0 ≤ x → u x ≤ K * stockValue pbar x)
+    (K : ℝ) (hK : 0 < K) (huK : ∀ x, 0 ≤ x → u x ≤ K * dotProduct pbar x)
     (x₀ : Fin m → ℝ) (hx₀ : ∃ (N₀ : ℕ) (x : ℕ → Fin m → ℝ) (γ : ℝ), 0 < γ ∧
       IsProgram T x₀ N₀ x ∧ x N₀ = γ • xbar) :
     (IsStrictRay T xbar lam pbar → TurnpikeProperty T u x₀ xbar) ∧
     (IsGeneralizedLeontief T → IsFacetStable (vonNeumannFacet T lam pbar) xbar →
       TurnpikeProperty T u x₀ xbar)
 
-/-- Output under a plan `c`: `x₀` at date `0` and
-`x_{t+1} = f(x_t - c_t, r_t)` on the shock history
-(Brock–Mirman 1972, https://doi.org/10.1016/0022-0531(72)90135-4). -/
-noncomputable def planOutput (f : ℝ → ℝ → ℝ) (x₀ : ℝ) (c : (t : ℕ) → (Fin t → ℝ) → ℝ) :
-    (t : ℕ) → (Fin t → ℝ) → ℝ
+-- Output under a plan c on a shock history.
+private noncomputable def planOutput (f : ℝ → ℝ → ℝ) (x₀ : ℝ)
+    (c : (t : ℕ) → (Fin t → ℝ) → ℝ) : (t : ℕ) → (Fin t → ℝ) → ℝ
   | 0, _ => x₀
   | t + 1, h => f (planOutput f x₀ c t (Fin.init h) - c t (Fin.init h)) (h (Fin.last t))
 
-/-- Feasible plans: `c_t` is a measurable function of past shocks in `[a, b]` with
-`0 ≤ c_t ≤ x_t` on every shock history in `[a, b]`
-(Brock–Mirman 1972, https://doi.org/10.1016/0022-0531(72)90135-4). -/
-def IsFeasiblePlan (a b : ℝ) (f : ℝ → ℝ → ℝ) (x₀ : ℝ) (c : (t : ℕ) → (Fin t → ℝ) → ℝ) :
-    Prop :=
+-- Feasible plans: measurable in past shocks in [a, b], with 0 ≤ c_t ≤ x_t there.
+private def IsFeasiblePlan (a b : ℝ) (f : ℝ → ℝ → ℝ) (x₀ : ℝ)
+    (c : (t : ℕ) → (Fin t → ℝ) → ℝ) : Prop :=
   ∀ t, Measurable (fun r : Fin t → Set.Icc a b => c t (fun i => (r i).1)) ∧
     ∀ h : Fin t → ℝ, (∀ i, h i ∈ Set.Icc a b) →
       0 ≤ c t h ∧ c t h ≤ planOutput f x₀ c t h
 
-/-- Expected discounted utility `∑ β^t E[u(c_t)]` under iid shocks with law `ν`
-(Brock–Mirman 1972, https://doi.org/10.1016/0022-0531(72)90135-4). -/
-noncomputable def expectedUtility (u : ℝ → ℝ) (β : ℝ) (ν : Measure ℝ) [SigmaFinite ν]
+-- Expected discounted utility under iid shocks with law ν.
+private noncomputable def expectedUtility (u : ℝ → ℝ) (β : ℝ) (ν : Measure ℝ) [SigmaFinite ν]
     (c : (t : ℕ) → (Fin t → ℝ) → ℝ) : ℝ :=
   ∑' t, β ^ t * ∫ h, u (c t h) ∂(Measure.pi fun _ : Fin t => ν)
 
-/-- Optimal plans: feasible and maximizing expected discounted utility
-(Brock–Mirman 1972, https://doi.org/10.1016/0022-0531(72)90135-4). -/
-def IsOptimalPlan (u : ℝ → ℝ) (β : ℝ) (ν : Measure ℝ) [SigmaFinite ν] (a b : ℝ)
+-- Optimal plans: feasible and maximizing expected discounted utility.
+private def IsOptimalPlan (u : ℝ → ℝ) (β : ℝ) (ν : Measure ℝ) [SigmaFinite ν] (a b : ℝ)
     (f : ℝ → ℝ → ℝ) (x₀ : ℝ) (c : (t : ℕ) → (Fin t → ℝ) → ℝ) : Prop :=
   IsFeasiblePlan a b f x₀ c ∧
     ∀ c', IsFeasiblePlan a b f x₀ c' → expectedUtility u β ν c' ≤ expectedUtility u β ν c
 
-/-- Output under the stationary policy `g`: `x_{t+1} = f(x_t - g(x_t), r_t)`
-(Brock–Mirman 1972, https://doi.org/10.1016/0022-0531(72)90135-4). -/
-noncomputable def policyOutput (f : ℝ → ℝ → ℝ) (g : ℝ → ℝ) (x₀ : ℝ) :
+-- Output under the stationary policy g.
+private noncomputable def policyOutput (f : ℝ → ℝ → ℝ) (g : ℝ → ℝ) (x₀ : ℝ) :
     (t : ℕ) → (Fin t → ℝ) → ℝ
   | 0, _ => x₀
   | t + 1, h => f (policyOutput f g x₀ t (Fin.init h) -
       g (policyOutput f g x₀ t (Fin.init h))) (h (Fin.last t))
 
-/-- The plan generated by the stationary policy `g`: `c_t = g(x_t)`
-(Brock–Mirman 1972, https://doi.org/10.1016/0022-0531(72)90135-4). -/
-noncomputable def stationaryPlan (f : ℝ → ℝ → ℝ) (g : ℝ → ℝ) (x₀ : ℝ) :
+-- The plan generated by the stationary policy g.
+private noncomputable def stationaryPlan (f : ℝ → ℝ → ℝ) (g : ℝ → ℝ) (x₀ : ℝ) :
     (t : ℕ) → (Fin t → ℝ) → ℝ :=
   fun t h => g (policyOutput f g x₀ t h)
 
-/-- `π` is stationary for `x' = f(x - g(x), r)`: `π(S) = ∫ ν{r | f(x - g x, r) ∈ S} dπ(x)`
-(Stokey–Lucas–Prescott 1989, https://doi.org/10.2307/j.ctvjnrt76). -/
-def IsStationaryLaw (f : ℝ → ℝ → ℝ) (g : ℝ → ℝ) (ν law : Measure ℝ) : Prop :=
+-- A stationary law for the output process under g.
+private def IsStationaryLaw (f : ℝ → ℝ → ℝ) (g : ℝ → ℝ) (ν law : Measure ℝ) : Prop :=
   ∀ S, MeasurableSet S → law S = ∫⁻ x, ν {r | f (x - g x) r ∈ S} ∂law
 
-/-- **Brock–Mirman stochastic optimal growth theorem.** Under the model assumptions
-(iid shocks on `[a, b] ⊂ (0, ∞)` with `a, b` in the support, bounded strictly concave `u`
-with `u'(0+) = ∞`, `f` jointly continuous, nondecreasing in the shock, strictly concave
-with Inada conditions): (1) there is a continuous policy `g` with `0 < g(x) < x`, `g` and
-`x - g(x)` strictly increasing, whose plan is optimal and a.e. the unique optimal plan;
-(2) the Euler equation `u'(g x) = β E[u'(g(f(x - g x, r))) f_k(x - g x, r)]` holds; (3)
-under strict crossing of `h_a, h_b` or the monotone mixing condition, the law of `x_t`
-converges weakly, from every `x₀ > 0`, to the unique stationary law on `(0, ∞)`.
+/-- **Brock–Mirman stochastic optimal growth theorem.** Let $0 < \beta < 1$ and
+$0 < a \le b$. Let $\nu$ be a probability measure on $\mathbb{R}$, the common law of
+independent shocks, with $\nu(\mathbb{R} \setminus [a, b]) = 0$, and
+$\nu((a - \varepsilon, a + \varepsilon)) > 0$ and $\nu((b - \varepsilon, b + \varepsilon)) > 0$
+for every $\varepsilon > 0$. Let the utility $u$ be continuous on $[0, \infty)$, bounded on
+$[0, \infty)$, continuously differentiable on $(0, \infty)$, and strictly increasing and
+strictly concave on $[0, \infty)$, with $u'(c) \to \infty$ as $c \to 0^+$. Let the
+technology $f(k, r)$ be jointly continuous on $[0, \infty) \times [a, b]$ and nondecreasing in
+$r$ on $[a, b]$ for each $k \ge 0$, and, for each $r \in [a, b]$, let $f(\cdot, r)$ be
+continuously differentiable on $(0, \infty)$, strictly increasing and strictly concave on
+$[0, \infty)$, with $f(0, r) = 0$, $f_k(k, r) \to \infty$ as $k \to 0^+$ and
+$f_k(k, r) \to 0$ as $k \to \infty$. A plan gives consumption $c_t$ at each date $t$ as a
+function of the shocks $r_0, \dots, r_{t-1}$, with output $x_{t+1} = f(x_t - c_t, r_t)$ from
+initial output $x_0$; it is feasible if each $c_t$ is measurable on shock histories in
+$[a, b]^t$ and $0 \le c_t \le x_t$ on every such history, and optimal if it is feasible and
+maximizes $\sum_{t \ge 0} \beta^t\, \mathbb{E}[u(c_t)]$ among feasible plans. Then there is a
+function $g$, continuous on $(0, \infty)$, with $0 < g(x) < x$ for every $x > 0$ and with $g$
+and $x \mapsto x - g(x)$ strictly increasing on $(0, \infty)$, such that:
+(1) for every $x_0 > 0$, the stationary plan $c_t = g(x_t)$ is optimal, and every optimal
+plan agrees with it at every date for almost every shock history;
+(2) for every $x > 0$,
+$u'(g(x)) = \beta \int u'(g(f(x - g(x), r)))\, f_k(x - g(x), r)\, d\nu(r)$;
+(3) if $x_a$ is the least positive fixed point of $x \mapsto f(x - g(x), a)$, $x_b$ is the
+greatest positive fixed point of $x \mapsto f(x - g(x), b)$, and either
+(i) $x_a < x_b$, $f(x - g(x), a) < x$ for every $x > x_a$, and $x < f(x - g(x), b)$ for every
+$x$ with $0 < x < x_b$, or
+(ii) there are $\hat x \in [x_a, x_b]$, an integer $N \ge 1$ and $\varepsilon > 0$ such that
+output under $g$ started at $x_a$ lies in $[\hat x, x_b]$ at date $N$ with probability at
+least $\varepsilon$, and output under $g$ started at $x_b$ lies in $[x_a, \hat x]$ at date $N$
+with probability at least $\varepsilon$,
+then there is exactly one probability measure $\pi$ with $\pi((-\infty, 0]) = 0$ that is
+stationary for $x' = f(x - g(x), r)$, that is,
+$\pi(S) = \int \nu(\{r : f(x - g(x), r) \in S\})\, d\pi(x)$ for every measurable $S$, and,
+from every $x_0 > 0$, $\mathbb{E}[\phi(x_t)] \to \int \phi\, d\pi$ for every bounded
+continuous $\phi$, where $x_t$ is output under $g$.
 
-Sources: W. A. Brock and L. J. Mirman, Journal of Economic Theory 4(3) (1972), 479–513,
-https://doi.org/10.1016/0022-0531(72)90135-4; N. L. Stokey, R. E. Lucas, Jr., and
-E. C. Prescott, Recursive Methods in Economic Dynamics (1989),
-https://doi.org/10.2307/j.ctvjnrt76. -/
+Sources: W. A. Brock and L. J. Mirman, "Optimal economic growth and uncertainty: The
+discounted case", Journal of Economic Theory 4(3) (1972), 479–513,
+https://doi.org/10.1016/0022-0531(72)90135-4; Section 1, Lemmas 1.1 and 1.2, for parts (1)
+and (2), and Section 4, Theorem 4.1, for part (3) under alternative (i) (not read;
+unverified). N. L. Stokey, R. E. Lucas, Jr., and E. C. Prescott, Recursive Methods in
+Economic Dynamics, Harvard University Press (1989), https://doi.org/10.2307/j.ctvjnrt76;
+Chapter 9, Theorem 9.8, for stochastic dynamic programming, and Chapter 12, Theorem 12.12,
+for part (3) under alternative (ii) (not read; unverified). -/
 public theorem_wanted brock_mirman_stochastic_optimal_growth
     (β a b : ℝ) (hβ₀ : 0 < β) (hβ₁ : β < 1) (ha : 0 < a) (hab : a ≤ b)
     (ν : Measure ℝ) [IsProbabilityMeasure ν] (hνab : ν ((Set.Icc a b)ᶜ) = 0)
