@@ -131,10 +131,9 @@ private lemma hstep_zero_pos (n : ℝ) (hn_pos : 0 < n) (hd : 0 < n ^ 2 + n - 1)
   linarith [h]
 
 private lemma hgt_of_neg (n1 n2 d1 d2 : ℝ)
-    (hn1 : 0 < n1) (hn2 : 0 < n2) (hd1 : d1 < 0) (hd2 : 0 < d2)
+    (hd1 : d1 < 0) (hd2 : 0 < d2)
     (hD : 0 < d1 * d2 + n1 * n2) :
     1 < (n1 / d1) * (-(n2 / d2)) := by
-  have hA : (0 : ℝ) < n1 * n2 := mul_pos hn1 hn2
   have hPneg : d1 * d2 < 0 := mul_neg_of_neg_of_pos hd1 hd2
   have hneg : (0 : ℝ) < -(d1 * d2) := neg_pos.mpr hPneg
   have hlt : -(d1 * d2) < n1 * n2 := by linarith
@@ -173,7 +172,6 @@ private lemma hstep_zero_neg (n : ℝ) (hn_pos : 0 < n) (hd : n ^ 2 + n - 1 < 0)
   have h1 : n ^ 2 + n - 1 ≠ 0 := ne_of_lt hd
   have halg := halg_of_pos n hn_pos h1
   have hn1 : (0 : ℝ) < 2 * n + 1 := by linarith
-  have hn2 : (0 : ℝ) < 2 * (n + 1) + 1 := by linarith
   have ha_neg : (2 * n + 1) / (n ^ 2 + n - 1) < 0 := div_neg_of_pos_of_neg hn1 hd
   have hD : (0 : ℝ) < (n ^ 2 + n - 1) * ((n + 1) ^ 2 + (n + 1) - 1) + (2 * n + 1) * (2 * (n + 1) + 1) := by
     have hDeq : (n ^ 2 + n - 1) * ((n + 1) ^ 2 + (n + 1) - 1) + (2 * n + 1) * (2 * (n + 1) + 1)
@@ -184,7 +182,7 @@ private lemma hstep_zero_neg (n : ℝ) (hn_pos : 0 < n) (hd : n ^ 2 + n - 1 < 0)
     have hplus : (0 : ℝ) < (n + 1) ^ 2 + 1 := by linarith
     exact mul_pos hsq hplus
   have hgt := hgt_of_neg (2 * n + 1) (2 * (n + 1) + 1) (n ^ 2 + n - 1) ((n + 1) ^ 2 + (n + 1) - 1)
-    hn1 hn2 hd hd2 hD
+    hd hd2 hD
   exact harctan_sub_of_neg n ha_neg hgt halg
 
 private lemma hden0 (n : ℝ) (hn_pos : 0 < n) (hn_ne : n ≠ (Real.sqrt 5 - 1) / 2) :

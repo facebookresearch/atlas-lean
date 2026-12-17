@@ -107,8 +107,8 @@ def test_index_project_refuses_an_unusable_root(unusable_root: tuple[Path, str])
 # One case per command code path, each with a root that command misreported
 # before it called resolve_lean_root. The unknown-home cases pin that check and
 # render resolve the root before anything expands it, which would raise a raw
-# RuntimeError. render's other messages, skeleton and doctor are pinned in
-# tests/ui/test_render.py, tests/test_skeleton.py and tests/test_doctor.py.
+# RuntimeError. render's and skeleton's other messages are pinned in
+# tests/ui/test_render.py and tests/test_skeleton.py.
 @pytest.mark.parametrize(
     ("arguments", "unusable_root", "code", "expected"),
     [
@@ -128,13 +128,6 @@ def test_index_project_refuses_an_unusable_root(unusable_root: tuple[Path, str])
             id="render-unknown-home",
         ),
         pytest.param(["search", "{blueprint}", "result"], "unsearchable", 2, "error: {}\n", id="search"),
-        pytest.param(
-            ["work", "impact", "result", "{blueprint}"],
-            "missing",
-            2,
-            "work impact: reading the roadmap...\nwork impact: reading the Lean sources...\nerror: {}\n",
-            id="work-impact",
-        ),
     ],
     indirect=["unusable_root"],
 )

@@ -16,8 +16,8 @@ that is, the past block and the future block are conditionally independent given
 
 The source's claims beyond the statement above.
 
-- "When we quantify over alternatives to the causal states, we quantify over $\boldsymbol{\mathcal{R}}$." Theorem 1 (Causal States are Maximally Prescient): "For all $\boldsymbol{\mathcal{R}}$ and all $L \in \mathbb{Z}^+$, $H[\overrightarrow{S}^L \mid \mathcal{R}] \ge H[\overrightarrow{S}^L \mid \mathcal{S}]$." (Shalizi and Crutchfield, Section V, Theorem 1, Eq. (21), as numbered in the authors' copy of 4 January 2001.)
-- Corollary 1 (Causal States Are Sufficient Statistics), proof: "for all $L \in \mathbb{Z}^+$, $I[\overrightarrow{S}^L; \mathcal{S}] = I[\overrightarrow{S}^L; \overleftarrow{S}]$" (Shalizi and Crutchfield, Section V, Eq. (23), as numbered in the authors' copy of 4 January 2001).
+- Any competitor to the causal states is taken from $\boldsymbol{\mathcal{R}}$. Theorem 1 (Causal States are Maximally Prescient): $H[\overrightarrow{S}^L \mid \mathcal{R}] \ge H[\overrightarrow{S}^L \mid \mathcal{S}]$ for every $\boldsymbol{\mathcal{R}}$ and every $L \in \mathbb{Z}^+$. (Shalizi and Crutchfield, Section V, Theorem 1, Eq. (21), as numbered in the authors' copy of 4 January 2001.)
+- Corollary 1 (Causal States Are Sufficient Statistics), proof: $I[\overrightarrow{S}^L; \mathcal{S}] = I[\overrightarrow{S}^L; \overleftarrow{S}]$ for every $L \in \mathbb{Z}^+$ (Shalizi and Crutchfield, Section V, Eq. (23), as numbered in the authors' copy of 4 January 2001).
 
 ## Sources
 

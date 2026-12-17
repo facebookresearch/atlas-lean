@@ -16,7 +16,7 @@ for $u c \ne 0$, where $\mathrm{Ei}$ is the real exponential integral (principal
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Gorin et al., *RNA velocity unraveled*, section "Occupation measures provide a theoretical framework for scRNA-seq", after Eq. (16): "Although straightforward to evaluate, it does not appear to belong to any well-known parametric family."
+**The source's claims beyond the statement above.** Gorin et al., *RNA velocity unraveled*, section "Occupation measures provide a theoretical framework for scRNA-seq", after Eq. (16): though easily evaluated, it seems to lie in no familiar parametric family.
 
 ## Sources
 

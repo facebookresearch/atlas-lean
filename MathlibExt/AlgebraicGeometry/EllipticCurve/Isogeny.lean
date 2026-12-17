@@ -154,7 +154,7 @@ def zsmulPoint (W : WeierstrassCurve F) [W.IsElliptic] [DecidableEq F] (n : ℤ)
 /-- `x(n • (x, y)) = Φₙ(x) / Ψₙ²(x)`, with `Ψₙ²(x) ≠ 0`, for the generic point `(x, y)` of an
 elliptic curve over an algebraically closed field and `n ≠ 0` in the field. -/
 private theorem xc_zsmulPoint (W : WeierstrassCurve F) [W.IsElliptic] [DecidableEq F]
-    [IsAlgClosed F] {n : ℤ} (hgood : Affine.MulGood W F n) :
+    {n : ℤ} (hgood : Affine.MulGood W F n) :
     (zsmulPoint W n).xc =
         ((W.Φ n).map (algebraMap F (Affine.baseChange W F).FunctionField)).eval
             (Affine.genericX W F) /

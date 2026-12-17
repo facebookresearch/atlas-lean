@@ -16,7 +16,7 @@ The threshold separates the effect of vaccines on transmission ($\gamma_{\mathrm
 
 ## Remarks
 
-The source's claims beyond the statement above. Frieswijk, Zino and Cao (arXiv:2209.08045v1, Section IV-B, after Proposition 5): "Proposition 5 states that the vaccine effectiveness against transmission always facilitates the eradication of an epidemic outbreak, while its effectiveness against severe illness increases the threshold, hindering the controllability of the disease." (Section IV-B, discussion of Fig. 3): "Our numerical simulations show that high levels of homophily facilitate the spread of epidemic diseases, in particular when combined with lower levels of responsibility for the non-vaccinated individuals."
+The source's claims beyond the statement above. Frieswijk, Zino and Cao (arXiv:2209.08045v1, Section IV-B, after Proposition 5): by Proposition 5, the vaccine's effectiveness against transmission always makes eradicating an outbreak easier, whereas its effectiveness against severe illness raises the threshold and so makes the disease harder to control. (Section IV-B, discussion of Fig. 3): in their simulations, strong homophily helps epidemics spread, in particular together with lower responsibility among the non-vaccinated.
 
 ## Expansion
 
