@@ -1,28 +1,18 @@
 # Relative volatility of a binary mixture
 
-At fixed pressure let $x$ and $y$ be the liquid and equilibrium vapor mole fractions of component A in a binary mixture. For $0<x,y<1$, its relative volatility with respect to component B is the ratio of the two vapor–liquid distribution coefficients:
+Let $x$ and $y$ be the [mole fractions](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md) of component A in a liquid and in a vapor of a binary mixture of components A and B, each given by nonnegative amounts of A and B. For $0<x,y<1$, the relative volatility of A with respect to component B is the ratio of the two vapor–liquid distribution coefficients:
 
 $$
 \alpha=\frac{y/x}{(1-y)/(1-x)}.
 $$
 
-Writing $O(s)=s/(1-s)$ gives $O(y)=\alpha O(x)$. Equivalently,
+Writing $O(s)=s/(1-s)$, $O(y)=\alpha O(x)$, and
 
 $$
 y=\frac{\alpha x}{1+(\alpha-1)x}.
 $$
 
-Thus $\alpha>1$ means enrichment of A in the vapor ($y>x$), while $\alpha=1$ gives $y=x$. The ratio defines a volatility at one equilibrium state; treating it as constant over a range of compositions is an additional model assumption.
-
-## Expansion
-
-Statement prerequisites:
-
-- [Mole fraction of a component](../../amounts-and-stoichiometry/amount-of-substance-and-molar-mass/mole-fraction.md)
-
-Proof prerequisites:
-
-None beyond rearrangement of the defining ratio; all denominators are positive.
+If $\alpha>1$, then $y>x$; if $\alpha=1$, then $y=x$.
 
 ## Sources
 
