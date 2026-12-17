@@ -70,17 +70,17 @@ lemma maxInfl_half_ge_var_mul_log_card_div_card [Nonempty E]
   have hs : 0 < Real.sqrt n := Real.sqrt_pos.2 hn
   have hs0 : 0 ≤ Real.sqrt n := hs.le
   have hs_sq : (Real.sqrt n) ^ 2 = n := Real.sq_sqrt hn0
+  have hw : OSSS.IsProbWeight (OSSS.bernoulliWeight (E := E) (1 / 2 : ℝ)) :=
+    OSSS.bernoulliWeight_isProbWeight (by norm_num) (by norm_num)
   have hV0 : 0 ≤ V := by
     dsimp [V]
-    exact Probability.kkl_var_nonneg
-      (OSSS.bernoulliWeight_isProbWeight (by norm_num) (by norm_num)) f
+    exact Probability.kkl_var_nonneg hw f
   have hV4 : V ≤ 1 / 4 := by
     dsimp [V, f]
     exact Probability.kkl_var_le_quarter _ φ
   have hδ0 : 0 ≤ δ := by
     dsimp [δ]
-    exact Probability.kkl_maxInfl_nonneg
-      (OSSS.bernoulliWeight_isProbWeight (by norm_num) (by norm_num)) f
+    exact Probability.kkl_maxInfl_nonneg hw f
   have hlog0 : 0 ≤ Real.log n := by
     apply Real.log_nonneg
     dsimp [n]
@@ -91,17 +91,17 @@ lemma maxInfl_half_ge_var_mul_log_card_div_card [Nonempty E]
     rw [← Real.sqrt_eq_rpow] at h
     norm_num at h ⊢
     simpa [n, mul_comm] using h
+  have havg : Probability.totalInfl
+      (OSSS.bernoulliWeight (1 / 2 : ℝ)) f ≤ n * δ := by
+    simpa [n, δ] using
+      (Probability.kkl_maxInfl_ge_avg
+        (OSSS.bernoulliWeight (1 / 2 : ℝ)) f)
   have hKKL : 2 * V * Real.log (1 / δ) ≤ n * δ := by
     have htotal : 2 * V * Real.log (1 / δ)
         ≤ Probability.totalInfl (OSSS.bernoulliWeight (1 / 2 : ℝ)) f := by
       have h := Probability.vgp2_kkl_logGain_half φ
       rw [← Probability.kkl_var_indicator_eq] at h
       simpa [V, δ, f] using h
-    have havg : Probability.totalInfl
-        (OSSS.bernoulliWeight (1 / 2 : ℝ)) f ≤ n * δ := by
-      simpa [n, δ] using
-        (Probability.kkl_maxInfl_ge_avg
-          (OSSS.bernoulliWeight (1 / 2 : ℝ)) f)
     exact htotal.trans havg
   by_cases hlarge : 1 / Real.sqrt n ≤ δ
   · have hVL : V * Real.log n ≤ (1 / 4 : ℝ) * (2 * Real.sqrt n) :=
@@ -124,18 +124,12 @@ lemma maxInfl_half_ge_var_mul_log_card_div_card [Nonempty E]
   · have hsmall : δ < 1 / Real.sqrt n := lt_of_not_ge hlarge
     rcases hδ0.eq_or_lt with hδ | hδ
     · have hδz : δ = 0 := hδ.symm
-      have htotal : Probability.totalInfl
-          (OSSS.bernoulliWeight (1 / 2 : ℝ)) f ≤ n * δ := by
-        simpa [n, δ] using
-          (Probability.kkl_maxInfl_ge_avg
-            (OSSS.bernoulliWeight (1 / 2 : ℝ)) f)
       have hpoincare : V ≤ Probability.totalInfl
           (OSSS.bernoulliWeight (1 / 2 : ℝ)) f := by
         dsimp [V]
-        exact OSSS.Poincare.poincare
-          (OSSS.bernoulliWeight_isProbWeight (by norm_num) (by norm_num)) φ
+        exact OSSS.Poincare.poincare hw φ
       have hV : V = 0 := by
-        have : V ≤ 0 := by simpa [hδz] using hpoincare.trans htotal
+        have : V ≤ 0 := by simpa [hδz] using hpoincare.trans havg
         exact le_antisymm this hV0
       simp [hV, hδz]
     · have hs_le_inv : Real.sqrt n ≤ 1 / δ := by

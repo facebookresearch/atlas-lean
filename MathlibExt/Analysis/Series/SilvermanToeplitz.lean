@@ -41,6 +41,17 @@ private theorem aux_bounded_of_tendsto (x : ℕ → ℂ) (L : ℂ)
               Finset.sum_nonneg (fun k _ => norm_nonneg _)
             linarith [hsum]
 
+/-- If `∑ ‖a i‖` converges and `‖y i‖ ≤ c` for every `i`, then `∑ a i * y i` is summable and
+`‖∑' i, a i * y i‖ ≤ c * ∑' i, ‖a i‖`. -/
+private theorem aux_mul_bounded {ι : Type*} (a y : ι → ℂ) (c : ℝ) (hy : ∀ i, ‖y i‖ ≤ c)
+    (ha : Summable fun i => ‖a i‖) :
+    Summable (fun i => a i * y i) ∧ ‖∑' i, a i * y i‖ ≤ c * ∑' i, ‖a i‖ := by
+  have hbound : ∀ i, ‖a i * y i‖ ≤ c * ‖a i‖ := fun i => by
+    rw [norm_mul, mul_comm c (‖a i‖)]
+    exact mul_le_mul_of_nonneg_left (hy i) (norm_nonneg _)
+  exact ⟨Summable.of_norm_bounded (ha.mul_left c) hbound,
+    tsum_of_norm_bounded (ha.hasSum.mul_left c) hbound⟩
+
 /-- The transformed null sequence tends to zero. -/
 private theorem aux_tsum_tendsto_zero (A : ℕ → ℕ → ℂ) (M : ℝ)
     (hM : 0 ≤ M)
@@ -50,7 +61,6 @@ private theorem aux_tsum_tendsto_zero (A : ℕ → ℕ → ℂ) (M : ℝ)
     (y : ℕ → ℂ) (hy : Filter.Tendsto y Filter.atTop (nhds 0))
     (hsy : ∀ n, Summable (fun k => A n k * y k)) :
     Filter.Tendsto (fun n => ∑' k, A n k * y k) Filter.atTop (nhds 0) := by
-  obtain ⟨By, _, hBy⟩ := aux_bounded_of_tendsto y 0 hy
   rw [Metric.tendsto_atTop]
   intro ε hε
   have hM1 : (0 : ℝ) < M + 1 := by linarith
@@ -81,21 +91,6 @@ private theorem aux_tsum_tendsto_zero (A : ℕ → ℕ → ℂ) (M : ℝ)
         A n x.val * y x.val) =
       ∑' x, A n x * y x :=
     Summable.sum_add_tsum_compl (s := Finset.range K₀) (hsy n)
-  have hsubN : Summable
-      (fun x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)} =>
-        ‖A n x.val * y x.val‖) := by
-    apply Summable.of_norm_bounded
-      (((hrow n).subtype (fun k => k ∉ (↑(Finset.range K₀) : Set ℕ))).mul_left
-        By)
-    intro x
-    rw [norm_norm]
-    calc ‖A n x.val * y x.val‖ = ‖A n x.val‖ * ‖y x.val‖ := norm_mul _ _
-      _ ≤ ‖A n x.val‖ * By :=
-          mul_le_mul_of_nonneg_left (hBy _) (norm_nonneg _)
-      _ = By * ‖A n x.val‖ := mul_comm _ _
-  have hsubN' : Summable
-      (fun x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)} => ‖A n x.val‖) :=
-    (hrow n).subtype (fun k => k ∉ (↑(Finset.range K₀) : Set ℕ))
   have hynorm : ∀ x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)},
       ‖y x.val‖ ≤ τ := by
     intro x
@@ -109,21 +104,6 @@ private theorem aux_tsum_tendsto_zero (A : ℕ → ℕ → ℂ) (M : ℝ)
     exact le_of_lt hdist
   have htail_bound : ‖∑' x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)},
       A n x.val * y x.val‖ ≤ ε / 2 := by
-    have hg : Summable
-        (fun x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)} =>
-          τ * ‖A n x.val‖) :=
-      hsubN'.mul_left τ
-    have hle1 :
-        (∑' x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)},
-          ‖A n x.val * y x.val‖) ≤
-        ∑' x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)},
-          τ * ‖A n x.val‖ := by
-      refine Summable.tsum_le_tsum ?_ hsubN hg
-      intro x
-      calc ‖A n x.val * y x.val‖ = ‖A n x.val‖ * ‖y x.val‖ := norm_mul _ _
-        _ ≤ ‖A n x.val‖ * τ :=
-            mul_le_mul_of_nonneg_left (hynorm x) (norm_nonneg _)
-        _ = τ * ‖A n x.val‖ := mul_comm _ _
     have hsplitN : (∑ x ∈ Finset.range K₀, ‖A n x‖) +
         (∑' x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)}, ‖A n x.val‖) =
         ∑' k, ‖A n k‖ :=
@@ -148,14 +128,10 @@ private theorem aux_tsum_tendsto_zero (A : ℕ → ℕ → ℂ) (M : ℝ)
       linarith [h1, h2, h3]
     calc ‖∑' x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)},
           A n x.val * y x.val‖
-        ≤ ∑' x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)},
-            ‖A n x.val * y x.val‖ :=
-          norm_tsum_le_tsum_norm hsubN
-      _ ≤ ∑' x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)},
-            τ * ‖A n x.val‖ := hle1
-      _ = τ * (∑' x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)},
+        ≤ τ * (∑' x : {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)},
             ‖A n x.val‖) :=
-          Summable.tsum_mul_left τ hsubN'
+          (aux_mul_bounded (ι := {x : ℕ // x ∉ (↑(Finset.range K₀) : Set ℕ)})
+            (fun x => A n x.val) (fun x => y x.val) τ hynorm ((hrow n).subtype _)).2
       _ ≤ τ * (∑' k, ‖A n k‖) :=
           mul_le_mul_of_nonneg_left hsub_le (le_of_lt hτpos)
       _ ≤ ε / 2 := hfinal
@@ -198,13 +174,8 @@ theorem silverman_toeplitz (A : ℕ → ℕ → ℂ)
   have hAsum : ∀ n, Summable (fun k => A n k) := fun n => (hrow n).of_norm
   intro x L hx
   obtain ⟨B, _, hB⟩ := aux_bounded_of_tendsto x L hx
-  have hpart1 : ∀ n, Summable (fun k => A n k * x k) := by
-    intro n
-    apply Summable.of_norm_bounded ((hrow n).mul_left B)
-    intro k
-    calc ‖A n k * x k‖ = ‖A n k‖ * ‖x k‖ := norm_mul _ _
-      _ ≤ ‖A n k‖ * B := mul_le_mul_of_nonneg_left (hB k) (norm_nonneg _)
-      _ = B * ‖A n k‖ := mul_comm _ _
+  have hpart1 : ∀ n, Summable (fun k => A n k * x k) :=
+    fun n => (aux_mul_bounded (A n) x B hB (hrow n)).1
   refine ⟨hpart1, ?_⟩
   have hAL : ∀ n, Summable (fun k => A n k * L) :=
     fun n => (hAsum n).mul_right L

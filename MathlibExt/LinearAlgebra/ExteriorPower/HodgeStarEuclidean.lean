@@ -325,6 +325,30 @@ private theorem compl_compl {k l : ℕ}
   simp
 
 omit [FiniteDimensional ℝ V] in
+/-- Let `b` be an orthonormal basis of the real inner product space `V`, indexed by a finite
+linearly ordered type `ι`. For disjoint subsets `s` and `t` of sizes `n` and `m` with
+`n + m = Fintype.card ι`, let `e_s`, `e_t`, and `e_univ` be the corresponding exterior-algebra
+basis elements formed in increasing order. The `e_univ` coefficient of `e_s * e_t` is
+`Set.powersetCard.sign s` cast to `ℝ`. -/
+private theorem coord_univ_basis_mul
+    (b : OrthonormalBasis ι ℝ V)
+    {n m : ℕ} (hnm : n + m = Fintype.card ι)
+    (s : Set.powersetCard ι n) (t : Set.powersetCard ι m)
+    (hst : Disjoint s.val t.val) :
+    (b.toBasis.ExteriorAlgebra).coord Finset.univ
+        (b.toBasis.ExteriorAlgebra s * b.toBasis.ExteriorAlgebra t) =
+      ((Set.powersetCard.sign s : ℤ) : ℝ) := by
+  have hunion : b.toBasis.ExteriorAlgebra (Set.powersetCard.disjUnion hst) =
+      b.toBasis.ExteriorAlgebra Finset.univ := by
+    congr 1
+    rw [Set.powersetCard.coe_disjUnion]
+    apply Finset.eq_univ_of_card
+    rw [Finset.card_disjUnion, s.prop, t.prop, hnm]
+  rw [ExteriorAlgebra.basis_mul_of_disjoint b.toBasis s t hst, hunion,
+    ← Set.powersetCard.sign_eq_permOfDisjoint_sign hnm s t hst, units_smul_eq_real_smul]
+  simp [Module.Basis.coord_apply]
+
+omit [FiniteDimensional ℝ V] in
 private theorem sign_empty
     (b : OrthonormalBasis ι ℝ V)
     (s0 : Set.powersetCard ι 0) :
@@ -335,31 +359,17 @@ private theorem sign_empty
   have hdisj : Disjoint s0.val stop.val := by
     have hs0 : s0.val = ∅ := Finset.card_eq_zero.mp s0.prop
     simp [hs0]
-  have hmul := ExteriorAlgebra.basis_mul_of_disjoint b.toBasis s0 stop hdisj
   have hs0 : b.toBasis.ExteriorAlgebra s0 = 1 := by
     rw [ExteriorAlgebra.basis_apply_powersetCard]
     simp [ExteriorAlgebra.ιMulti_family]
   have htop : b.toBasis.ExteriorAlgebra stop =
       b.toBasis.ExteriorAlgebra Finset.univ := rfl
-  have hunion : b.toBasis.ExteriorAlgebra (Set.powersetCard.disjUnion hdisj) =
-      b.toBasis.ExteriorAlgebra Finset.univ := by
-    congr 1
-    have hs0val : s0.val = ∅ := Finset.card_eq_zero.mp s0.prop
-    have hstopval : stop.val = Finset.univ := rfl
-    simp [Set.powersetCard.coe_disjUnion, hs0val, hstopval]
-  have hsign : Set.powersetCard.sign s0 =
-      (Set.powersetCard.permOfDisjoint hdisj).sign :=
-    Set.powersetCard.sign_eq_permOfDisjoint_sign
+  rw [← coord_univ_basis_mul b
       (by rw [Nat.zero_add, Module.finrank_eq_card_basis b.toBasis] :
         0 + Module.finrank ℝ V = Fintype.card ι)
-      s0 stop hdisj
-  have key : (Set.powersetCard.sign s0) •
-        (b.toBasis.ExteriorAlgebra Finset.univ) =
-      b.toBasis.ExteriorAlgebra Finset.univ := by
-    rw [hsign, ← hunion, ← hmul, hs0, htop, one_mul, hunion]
-  have hcoord := congrArg
-    ((b.toBasis.ExteriorAlgebra).coord Finset.univ) key
-  simpa [units_smul_eq_real_smul, Module.Basis.coord_apply] using hcoord
+      s0 stop hdisj,
+    hs0, one_mul, htop]
+  simp [Module.Basis.coord_apply]
 
 omit [FiniteDimensional ℝ V] in
 private theorem sign_mul_sign_compl
@@ -376,31 +386,6 @@ private theorem sign_mul_sign_compl
     have hCval : C.val = I.valᶜ := rfl
     rw [hCval]
     exact Finset.subset_compl_iff_disjoint_right.mp (by simp)
-  have hdisjCI : Disjoint C.val I.val := hdisjIC.symm
-  have hunionIC : b.toBasis.ExteriorAlgebra (Set.powersetCard.disjUnion hdisjIC) =
-      b.toBasis.ExteriorAlgebra Finset.univ := by
-    congr 1
-    simp [Set.powersetCard.coe_disjUnion, hC, Set.powersetCard.coe_compl]
-  have hunionCI : b.toBasis.ExteriorAlgebra (Set.powersetCard.disjUnion hdisjCI) =
-      b.toBasis.ExteriorAlgebra Finset.univ := by
-    congr 1
-    simp [Set.powersetCard.coe_disjUnion, hC, Set.powersetCard.coe_compl]
-  have hmulIC := ExteriorAlgebra.basis_mul_of_disjoint b.toBasis I C hdisjIC
-  have hmulCI := ExteriorAlgebra.basis_mul_of_disjoint b.toBasis C I hdisjCI
-  have hsignI : Set.powersetCard.sign I =
-      (Set.powersetCard.permOfDisjoint hdisjIC).sign :=
-    Set.powersetCard.sign_eq_permOfDisjoint_sign hkl I C hdisjIC
-  have hsignC : Set.powersetCard.sign C =
-      (Set.powersetCard.permOfDisjoint hdisjCI).sign :=
-    Set.powersetCard.sign_eq_permOfDisjoint_sign hlk C I hdisjCI
-  have keyIC : (Set.powersetCard.sign I) •
-        (b.toBasis.ExteriorAlgebra Finset.univ) =
-      b.toBasis.ExteriorAlgebra I * b.toBasis.ExteriorAlgebra C := by
-    rw [hsignI, ← hunionIC, ← hmulIC]
-  have keyCI : (Set.powersetCard.sign C) •
-        (b.toBasis.ExteriorAlgebra Finset.univ) =
-      b.toBasis.ExteriorAlgebra C * b.toBasis.ExteriorAlgebra I := by
-    rw [hsignC, ← hunionCI, ← hmulCI]
   have hanti : b.toBasis.ExteriorAlgebra I * b.toBasis.ExteriorAlgebra C =
       ((-1 : ℤˣ) ^ (l * k)) •
         (b.toBasis.ExteriorAlgebra C * b.toBasis.ExteriorAlgebra I) := by
@@ -414,20 +399,12 @@ private theorem sign_mul_sign_compl
     exact ExteriorAlgebra.ιMulti_mul_ιMulti_anticomm ℝ
       (⇑b.toBasis ∘ ⇑(Set.powersetCard.ofFinEmbEquiv.symm I))
       (⇑b.toBasis ∘ ⇑(Set.powersetCard.ofFinEmbEquiv.symm C))
-  have key : (Set.powersetCard.sign I) •
-        (b.toBasis.ExteriorAlgebra Finset.univ) =
-      (((-1 : ℤˣ) ^ (l * k)) * Set.powersetCard.sign C) •
-        (b.toBasis.ExteriorAlgebra Finset.univ) := by
-    rw [keyIC, hanti, ← keyCI, smul_smul]
-  have hcoord := congrArg
-    ((b.toBasis.ExteriorAlgebra).coord Finset.univ) key
   have heq : ((Set.powersetCard.sign I : ℤ) : ℝ) =
       (-1 : ℝ) ^ (l * k) *
         ((Set.powersetCard.sign C : ℤ) : ℝ) := by
-    have hcast : ((((-1 : ℤˣ) ^ (l * k)) * Set.powersetCard.sign C : ℤˣ) : ℤ) =
-        (-1 : ℤ) ^ (l * k) * (Set.powersetCard.sign C : ℤ) := by
-      simp [Units.val_mul, Units.val_pow_eq_pow_val]
-    simpa [units_smul_eq_real_smul, Module.Basis.coord_apply, hcast] using hcoord
+    rw [← coord_univ_basis_mul b hkl I C hdisjIC, hanti, units_smul_eq_real_smul, map_smul,
+      coord_univ_basis_mul b hlk C I hdisjIC.symm]
+    simp
   have hsC : ((Set.powersetCard.sign C : ℤ) : ℝ) ^ 2 = 1 := by
     rcases Int.units_eq_one_or (Set.powersetCard.sign C) with hs | hs <;>
       simp [hs]

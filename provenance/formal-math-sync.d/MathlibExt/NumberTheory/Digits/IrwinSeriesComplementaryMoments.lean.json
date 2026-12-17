@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Digits/IrwinSeriesComplementaryMoments.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "156bbc0cfec2febc2ba583262c0b8002860497939067d5e3e259d6f6a2d23927", "rationale": "Move and prove `leadingReciprocal_hasSum_complementaryMoments` from WantedExt/NumberTheory/Digits/IrwinSeriesMeasuresWanted.lean, preserving its name, statement and docstring."}
-  ]
-}
