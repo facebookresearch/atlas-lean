@@ -171,6 +171,17 @@ lemma cylinderCurrent_mul_denominator (a : ℂ) :
       ring
     _ = scaledExp a := by rw [hu, one_pow, mul_one]
 
+/-- For every `a : ℂ`, multiplying `cylinderCurrent a` by `(exp(aX)-1)²` gives
+`a²X² exp(aX)`. This is the formal double-pole normalization of the analytic current kernel. -/
+lemma cylinderCurrent_mul_scaledExp_sub_one_sq (a : ℂ) :
+    cylinderCurrent a * (scaledExp a - 1) ^ 2 = C a ^ 2 * X ^ 2 * scaledExp a := by
+  rw [scaledExp_sub_one, ← cylinderCurrent_mul_denominator a]
+  ring
+
+/-- The zero-scale cylinder-current kernel is the constant series `1`. -/
+lemma cylinderCurrent_zero : cylinderCurrent 0 = 1 := by
+  simp [cylinderCurrent, scaledExp, reducedExp_constantCoeff]
+
 /-! ## B. Short-distance coefficients -/
 
 /-- For every complex scale `a`, the formal kernel `exp(aX)Uₐ⁻²`, where
@@ -254,9 +265,8 @@ When that coefficient is nonzero, `f′` is a unit and the expression represents
 Schwarzian of the coordinate change `f`.
 
 Source: [David Tong, *String Theory* (§4.4, (4.32), p. 84)][tong2009stringcft].
-The formal definition is adapted from `VOA.schwarzian` by Fedor K. Popov in
-[Fedor K. Popov, *LeanVOA: Formal Schwarzian of the exponential coordinate*
-(`VOA.schwarzian`)][popov2026schwarzian]. -/
+The formal definition is adapted from [Fedor K. Popov, *LeanVOA: Formal Schwarzian of the
+exponential coordinate*][popov2026schwarzian], declaration `VOA.schwarzian`. -/
 noncomputable def schwarzian (f : PowerSeries ℂ) : PowerSeries ℂ :=
   derivative (derivative (derivative f)) * (derivative f)⁻¹ -
     (3 / 2 : ℂ) • (derivative (derivative f) * (derivative f)⁻¹) ^ 2
@@ -264,6 +274,14 @@ noncomputable def schwarzian (f : PowerSeries ℂ) : PowerSeries ℂ :=
 /-- The complex formal series `expMinusOne = exp(X)-1`, with zero constant coefficient
 and linear coefficient `1`. It is the unit-scale exponential coordinate in the variable `X`. -/
 noncomputable def expMinusOne : PowerSeries ℂ := exp ℂ - 1
+
+/-- The constant coefficient of the complex formal series `expMinusOne = exp(X)-1` is zero. -/
+lemma constantCoeff_expMinusOne : constantCoeff expMinusOne = 0 := by
+  simp [expMinusOne]
+
+/-- The coefficient of `X` in the complex formal series `expMinusOne = exp(X)-1` is `1`. -/
+lemma coeff_one_expMinusOne : coeff 1 expMinusOne = 1 := by
+  simp [expMinusOne, coeff_exp]
 
 /-- The formal derivative of the complex series `expMinusOne = exp(X)-1` is `exp(X)`. -/
 lemma derivative_expMinusOne : derivative expMinusOne = exp ℂ := by
@@ -275,9 +293,9 @@ The operation is `f‴(f′)⁻¹ - (3/2)(f″(f′)⁻¹)²` with formal deriva
 inverse. Here `f′ = exp(X)` has constant coefficient `1`, so the inverse is a unit inverse.
 
 Source: [Fedor K. Popov, *LeanVOA: Formal Schwarzian of the exponential coordinate*
-(`VOA.schwarzian_expMinusOne`)][popov2026schwarzian]. The definition and computation
-are adapted from Fedor K. Popov's code; credit also to the LeanVOA project of Popov and
-Leonardo Rastelli. -/
+][popov2026schwarzian], declaration `VOA.schwarzian_expMinusOne`. The definition and computation
+are adapted from Fedor K. Popov's code; credit also to the LeanVOA project of Popov and Leonardo
+Rastelli. -/
 theorem schwarzian_expMinusOne : schwarzian expMinusOne =
     (-(1 / 2) : ℂ) • (1 : PowerSeries ℂ) := by
   have hd1 := derivative_expMinusOne
@@ -304,9 +322,9 @@ inverse. This is the plane coordinate as a function of the cylinder coordinate, 
 Source: [David Tong, *String Theory*
 (§4.4, (4.31)–(4.32), p. 84; §4.4.1, (4.33), p. 85)][tong2009stringcft].
 The unit-scale identification of the formal point-splitting constant with the Schwarzian
-is derived here, using the adapted exponential Schwarzian calculation of Fedor K. Popov in
+is derived here, using the adapted exponential Schwarzian calculation in
 [Fedor K. Popov, *LeanVOA: Formal Schwarzian of the exponential coordinate*
-(`VOA.schwarzian_expMinusOne`)][popov2026schwarzian]. -/
+][popov2026schwarzian], declaration `VOA.schwarzian_expMinusOne`. -/
 theorem half_constantCoeff_currentRegularPart_eq_schwarzian :
     (1 / 2 : ℂ) * constantCoeff (currentRegularPart 1) =
       (1 / 12 : ℂ) * constantCoeff (schwarzian expMinusOne) := by

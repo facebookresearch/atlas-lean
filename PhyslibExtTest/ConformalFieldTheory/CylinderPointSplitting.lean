@@ -40,7 +40,7 @@ example : (1 / 2 : ℂ) * constantCoeff (currentRegularPart (-2 * Complex.I)) = 
 
 -- Zero scale is a regular formal extension, not an invertible coordinate change.
 example : cylinderCurrent 0 = 1 := by
-  simp [cylinderCurrent, scaledExp, reducedExp_constantCoeff]
+  exact cylinderCurrent_zero
 
 -- A vanishing linear coefficient forces the power-series inverse to be zero.
 example : schwarzian ((X : PowerSeries ℂ) ^ 2) = 0 := by
@@ -54,9 +54,13 @@ example : schwarzian (exp ℂ) = schwarzian expMinusOne := by
 #print axioms ConformalFieldTheory.currentRegularPart_constantCoeff
 #print axioms ConformalFieldTheory.schwarzian
 #print axioms ConformalFieldTheory.cylinderCurrent_mul_denominator
+#print axioms ConformalFieldTheory.cylinderCurrent_mul_scaledExp_sub_one_sq
+#print axioms ConformalFieldTheory.cylinderCurrent_zero
 #print axioms ConformalFieldTheory.cylinderCurrent_eq
 #print axioms ConformalFieldTheory.half_constantCoeff_currentRegularPart
 #print axioms ConformalFieldTheory.schwarzian_expMinusOne
+#print axioms ConformalFieldTheory.constantCoeff_expMinusOne
+#print axioms ConformalFieldTheory.coeff_one_expMinusOne
 #print axioms ConformalFieldTheory.half_constantCoeff_currentRegularPart_eq_schwarzian
 
 end PhyslibExtTest.ConformalFieldTheory.CylinderPointSplitting
