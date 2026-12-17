@@ -777,7 +777,7 @@ theorem gallopLeft_correct (state : MergeState κ ν)
     leftPartition_to_slice state.key_compare source slice base key n
       result.index hvalid hagrees hpartition⟩
   rw [← gallopLeftFromSource_eq_slice state source slice base key n hint
-    hvalid hagrees hn hhint hnmax]
+    hagrees hn hhint hnmax]
   exact hresult
 
 /-- Correctness of the actual right-biased transcription.  The result is the
@@ -814,7 +814,7 @@ theorem gallopRight_correct (state : MergeState κ ν)
     dualPartition_to_right_slice state.key_compare source slice base key n
       result.index hvalid hagrees (by simpa using hpartition)⟩
   rw [← gallopRightFromSource_eq_slice state source slice base key n hint
-    hvalid hagrees hn hhint hnmax]
+    hagrees hn hhint hnmax]
   exact hrightResult
 
 /-- `gallopLeft_correct` with its sorted-range premise discharged from the

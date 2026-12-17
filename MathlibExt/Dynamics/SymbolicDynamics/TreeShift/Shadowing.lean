@@ -115,7 +115,7 @@ private lemma firstDiffDepth_spec {S A : Type*} (s t : FreeMonoid S → A) (h : 
   exact @Nat.find_spec (fun n => ∃ w : List S, w.length = n ∧ s (ofList w) ≠ t (ofList w))
     (fun _ => Classical.propDecidable _) hex
 
-private lemma firstDiffDepth_min {S A : Type*} (s t : FreeMonoid S → A) (_h : s ≠ t)
+private lemma firstDiffDepth_min {S A : Type*} (s t : FreeMonoid S → A)
     {w : List S} (hw : s (ofList w) ≠ t (ofList w)) : firstDiffDepth s t ≤ w.length := by
   have hex : ∃ n : ℕ, ∃ v : List S, v.length = n ∧ s (ofList v) ≠ t (ofList v) := by
     exact ⟨w.length, w, rfl, hw⟩
@@ -142,7 +142,7 @@ private lemma prefixClose_iff_depth {S A : Type*} (n : ℕ) (s t : FreeMonoid S 
       have hst : s ≠ t := by
         intro heq
         exact hne (congrFun heq (ofList w))
-      have hmin := firstDiffDepth_min s t hst hne
+      have hmin := firstDiffDepth_min s t hne
       omega
 
 /-- Two labeled trees have zero prefix distance exactly when they are equal. -/
@@ -243,9 +243,9 @@ lemma prefixDist_symm {S A : Type*} (s t : FreeMonoid S → A) : prefixDist s t 
     congr 3
     apply le_antisymm
     · obtain ⟨w, hwlen, hw⟩ := firstDiffDepth_spec t s h'
-      simpa [hwlen] using firstDiffDepth_min s t h (Ne.symm hw)
+      simpa [hwlen] using firstDiffDepth_min s t (Ne.symm hw)
     · obtain ⟨w, hwlen, hw⟩ := firstDiffDepth_spec s t h
-      simpa [hwlen] using firstDiffDepth_min t s h' (Ne.symm hw)
+      simpa [hwlen] using firstDiffDepth_min t s (Ne.symm hw)
 
 private lemma PrefixClose.mono {S A : Type*} {n k : ℕ} {s t : FreeMonoid S → A}
     (h : PrefixClose n s t) (hk : k ≤ n) : PrefixClose k s t := by

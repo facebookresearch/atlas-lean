@@ -125,7 +125,7 @@ private def elementaryAutEnd {p : ℕ} {G : Type*} [CommGroup G]
   map_one' := LinearMap.ext fun _ => rfl
   map_mul' _ _ := LinearMap.ext fun _ => rfl
 
-private theorem elementary_aut_bound_aux {G : Type*} [CommGroup G] [Finite G]
+private theorem elementary_aut_bound_aux {G : Type*} [CommGroup G]
     [Nontrivial G] {p d a b : ℕ} [Fact p.Prime] [Module (ZMod p) (Additive G)]
     [Module.Finite (ZMod p) (Additive G)] (hcard : Nat.card G = p ^ d)
     (f : MulAut G) (hf : f ^ p ^ a = 1) (hbd : d ≤ p ^ b) : f ^ p ^ b = 1 := by
@@ -151,7 +151,7 @@ private theorem elementary_aut_bound {G : Type*} [CommGroup G] [Finite G]
   · exact DFunLike.ext _ _ fun _ => Subsingleton.elim _ _
   let addModule : Module (ZMod p) (Additive G) := AddCommGroup.zmodModule hexp
   have finiteModule : Module.Finite (ZMod p) (Additive G) := Module.Finite.of_finite
-  exact @elementary_aut_bound_aux G _ _ hG p d a b _ addModule finiteModule hcard f hf hbd
+  exact @elementary_aut_bound_aux G _ hG p d a b _ addModule finiteModule hcard f hf hbd
 
 private def affinePerm {G : Type*} [Group G] (f : MulAut G) (c : G) : Perm G :=
   Equiv.mulLeft c * MulAut.toPerm G f
@@ -200,7 +200,7 @@ private theorem perm_bound {X : Type*} [Finite X] {p a t : ℕ}
   rw [Nat.card_eq_fintype_card] at hsize
   exact perm_bound_by_support hp s hs (s.sum_cycleType_le.trans_lt hsize)
 
-private theorem affine_pow_frattini {G : Type*} [Group G] [Finite G] {p : ℕ}
+private theorem affine_pow_frattini {G : Type*} [Group G] {p : ℕ}
     (c x : G) {f : MulAut G} (hf : quotientAut (frattini G) f = 1)
     (hc : c ^ p ∈ frattini G) :
     x⁻¹ * (affinePerm f c ^ p) x ∈ frattini G := by
@@ -378,12 +378,12 @@ private theorem cyclic_affine_translation_bound {A : Type*} [Group A] [Finite A]
     rw [pow_succ', pow_mul, affine_pow_eq f x p]
     exact ih hf' hy
 
-private theorem cyclic_aut_comm {A : Type*} [Group A] [Finite A] [IsCyclic A]
+private theorem cyclic_aut_comm {A : Type*} [Group A] [IsCyclic A]
     (f g : MulAut A) : f * g = g * f := by
   apply (IsCyclic.mulAutMulEquiv A).injective
   simp only [map_mul, mul_comm]
 
-private theorem conj_cyclic_invariant {G : Type*} [Group G] [Finite G]
+private theorem conj_cyclic_invariant {G : Type*} [Group G]
     (A : Subgroup G) [A.Characteristic] [IsCyclic A] (f : MulAut G) (x : G) :
     (MulAut.conjNormal (H := A)) (f x) = MulAut.conjNormal x := by
   let F := MulAut.characteristic A f
@@ -563,7 +563,7 @@ private theorem aut_order_ne_group_card {G : Type*} [Group G] [Finite G]
   have hle := (prime_pow_eq_one_iff hp hord).mp hpred
   omega
 
-private theorem exists_cyclic_of_order {G : Type*} [Group G] [Finite G] {p k m : ℕ}
+private theorem exists_cyclic_of_order {G : Type*} [Group G] {p k m : ℕ}
     (hp : p.Prime) (hkm : k ≤ m) (hG : Nat.card G = p ^ m)
     {x : G} (hx : orderOf x = p ^ (m - k)) :
     ∃ C : Subgroup G, IsCyclic C ∧ C.index = p ^ k := by

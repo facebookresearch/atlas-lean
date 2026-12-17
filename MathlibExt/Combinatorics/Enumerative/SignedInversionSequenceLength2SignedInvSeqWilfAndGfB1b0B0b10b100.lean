@@ -228,45 +228,38 @@ private def plainEquiv (n k : ℕ) : PlainLast n k ≃ Σ w : Refined n k, Choic
       rw [drop_append])).mpr
     apply Fin.ext
     simp [lastChoice, append]
+/-- Valid sequences of length `m` form a finite type: entry `i` lies in `Iic i × Bool`. -/
+private instance finite_valid (m : ℕ) : Finite {e : Fin m → Entry // Valid e} := by
+  change Set.Finite {e : Fin m → Entry | Valid e}
+  apply (Set.Finite.pi fun i : Fin m => (Set.finite_Iic i.val).prod
+    (Set.finite_univ : (Set.univ : Set Bool).Finite)).subset
+  intro e h i _
+  exact ⟨h.bound i, Set.mem_univ _⟩
+/-- The number of valid sequences of length `n + 1` with exactly `k` bars is the number of such
+sequences whose last entry is barred plus `(k + 1) * refinedCount n k`, the number whose last
+entry is plain. -/
+private theorem refinedCount_succ (n k : ℕ) :
+    refinedCount (n + 1) k = Nat.card (BarLast n k) + (k + 1) * refinedCount n k := by
+  classical
+  let _ := Fintype.ofFinite (Refined n k)
+  rw [refinedCount, ← Nat.card_congr
+    (Equiv.sumCompl fun w : Refined (n + 1) k => (w.val.val (Fin.last n)).2 = true),
+    Nat.card_sum, Nat.card_congr (plainEquiv n k), Nat.card_sigma]
+  simp_rw [choice_card, show ∀ w : Refined n k, barCount w.val.val = k from fun w => w.property]
+  simp [refinedCount, Nat.card_eq_fintype_card, mul_comm]
 private theorem refined_succ_succ (n k : ℕ) :
     refinedCount (n + 1) (k + 1) =
       refinedCount n k + (k + 2) * refinedCount n (k + 1) := by
-  classical
-  let _ (m : ℕ) : Finite {e : Fin m → Entry // Valid e} := by
-    change Set.Finite {e : Fin m → Entry | Valid e}
-    apply (Set.Finite.pi fun i : Fin m => (Set.finite_Iic i.val).prod
-      (Set.finite_univ : (Set.univ : Set Bool).Finite)).subset
-    intro e h i _
-    exact ⟨h.bound i, Set.mem_univ _⟩
-  let _ := Fintype.ofFinite (Refined n (k + 1))
-  rw [refinedCount, ← Nat.card_congr
-    (Equiv.sumCompl fun w : Refined (n + 1) (k + 1) => (w.val.val (Fin.last n)).2 = true),
-    Nat.card_sum, Nat.card_congr (barEquiv n k), Nat.card_congr (plainEquiv n (k + 1)),
-    Nat.card_sigma]
-  simp only [choice_card]
-  simp_rw [show ∀ w : Refined n (k + 1), barCount w.val.val = k + 1 from fun w => w.property]
-  simp [refinedCount, Nat.card_eq_fintype_card, mul_comm]
+  rw [refinedCount_succ, Nat.card_congr (barEquiv n k)]
+  rfl
 private theorem refined_succ_zero (n : ℕ) : refinedCount (n + 1) 0 = refinedCount n 0 := by
-  classical
-  let _ (m : ℕ) : Finite {e : Fin m → Entry // Valid e} := by
-    change Set.Finite {e : Fin m → Entry | Valid e}
-    apply (Set.Finite.pi fun i : Fin m => (Set.finite_Iic i.val).prod
-      (Set.finite_univ : (Set.univ : Set Bool).Finite)).subset
-    intro e h i _
-    exact ⟨h.bound i, Set.mem_univ _⟩
-  let _ := Fintype.ofFinite (Refined n 0)
   have he : IsEmpty (BarLast n 0) := ⟨fun w => by
     have h := barCount_drop w.val.val
     simp only [w.property, ite_true] at h
     have hc := w.val.property
     omega⟩
   let _ := he
-  rw [refinedCount, ← Nat.card_congr
-    (Equiv.sumCompl fun w : Refined (n + 1) 0 => (w.val.val (Fin.last n)).2 = true),
-    Nat.card_sum, Nat.card_of_isEmpty, zero_add, Nat.card_congr (plainEquiv n 0),
-    Nat.card_sigma]
-  simp_rw [choice_card, show ∀ w : Refined n 0, barCount w.val.val = 0 from fun w => w.property]
-  simp [refinedCount, Nat.card_eq_fintype_card]
+  rw [refinedCount_succ, Nat.card_of_isEmpty, zero_add, zero_add, one_mul]
 private theorem refined_zero_zero : refinedCount 0 0 = 1 := by
   rw [refinedCount, Nat.card_eq_one_iff_unique]
   refine ⟨⟨fun u v => Subtype.ext (Subtype.ext (funext fun i => i.elim0))⟩, ?_⟩
@@ -282,12 +275,6 @@ private theorem refined_zero_succ (k : ℕ) : refinedCount 0 (k + 1) = 0 := by
 private theorem count_sum (n : ℕ) :
     Nat.card {e : Fin n → Entry // Valid e} = ∑ k ∈ Finset.range (n + 1), refinedCount n k := by
   classical
-  let _ (m : ℕ) : Finite {e : Fin m → Entry // Valid e} := by
-    change Set.Finite {e : Fin m → Entry | Valid e}
-    apply (Set.Finite.pi fun i : Fin m => (Set.finite_Iic i.val).prod
-      (Set.finite_univ : (Set.univ : Set Bool).Finite)).subset
-    intro e h i _
-    exact ⟨h.bound i, Set.mem_univ _⟩
   let f (w : {e : Fin n → Entry // Valid e}) : Fin (n + 1) :=
     ⟨barCount w.val, Nat.lt_succ_of_le (barCount_le w.val)⟩
   have hf (k : Fin (n + 1)) :

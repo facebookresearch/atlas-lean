@@ -60,7 +60,7 @@ Source: D. L. Bailey, J. L. Humm, A. Todd-Pokropek and A. van Aswegen (eds.),
 *Nuclear Medicine Physics: A Handbook for Teachers and Students*, IAEA (2014), §10.3.1,
 “Sensitivity”, [handbook](https://www-pub.iaea.org/MTCD/Publications/PDF/Pub1617web-1294055.pdf). -/
 theorem geometric_intrinsic_stopping_fractions {M I K : ℕ}
-    (_hM : 0 < M) (hI : 0 < I) (_hKI : K ≤ I) (_hIM : I ≤ M) :
+    (hI : 0 < I) (_hKI : K ≤ I) (_hIM : I ≤ M) :
     let g : ℝ := (I : ℝ) / (M : ℝ)
     let s : ℝ := (K : ℝ) / (I : ℝ)
     (K : ℝ) / (M : ℝ) = g * s :=

@@ -235,6 +235,12 @@ lemma eq_ouPathSolution_of_physical {c k σ x₀ : ℝ} (hc : 0 < c) {w x : ℝ 
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 
+/-- For real `σ` and nonzero `c` and `k`, the quotient `(σ / c) ^ 2 / (2 * (k / c))` equals
+`σ ^ 2 / (2 * c * k)`. -/
+private lemma ouVariance_div_eq {c k : ℝ} (hc : c ≠ 0) (hk : k ≠ 0) (σ : ℝ) :
+    (σ / c) ^ 2 / (2 * (k / c)) = σ ^ 2 / (2 * c * k) := by
+  field_simp
+
 /-- **Existence of a pathwise stationary response.** For `c, k > 0` and every `σ` there is a
 probability space carrying a Brownian motion `B` and a start `X₀ ~ N(0, σ² / (2 c k))` independent
 of `B` such that the OU path solution `X t ω = ouPathSolution (k / c) (σ / c) (X₀ ω) (B · ω) t`
@@ -254,51 +260,39 @@ lemma exists_stationaryResponse {c k : ℝ} (hc : 0 < c) (hk : 0 < k) (σ : ℝ)
         (fun t ω ↦ ouPathSolution (k / c) (σ / c) (X₀ ω) (fun u ↦ B u.toNNReal ω) t) μ := by
   obtain ⟨μ, B, X₀, hB, hX₀, hind⟩ :=
     exists_isBrownianReal_indepFun_gaussianReal (σ ^ 2 / (2 * c * k)).toNNReal
-  have hc0 : c ≠ 0 := hc.ne'
-  have hk0 : k ≠ 0 := hk.ne'
-  have hv : (σ / c) ^ 2 / (2 * (k / c)) = σ ^ 2 / (2 * c * k) := by field_simp
   refine ⟨μ, B, X₀, hB, hX₀, hind, ?_, ?_⟩
   · filter_upwards [hB.cont] with ω hω t
     have hw : Continuous fun u : ℝ ↦ B u.toNNReal ω := hω.comp continuous_real_toNNReal
     have h := ouPathSolution_solves_physical hc k σ (X₀ ω) hw t
     rwa [Real.toNNReal_zero] at h
   · exact IsBrownianReal.isStationaryOrnsteinUhlenbeck_ouPathSolution hB (div_pos hk hc)
-      (σ / c) (by rwa [hv]) hind
+      (σ / c) (by rwa [ouVariance_div_eq hc.ne' hk.ne' σ]) hind
 
 /-- **Covariance of the stationary response**: for `c > 0` and a stationary OU process `X` with
 rate `k / c` and noise amplitude `σ / c`, `cov(X s, X t) = σ² / (2 c k) · e^{-(k / c)|t - s|}`. -/
 lemma stationaryResponse_covariance {c k σ : ℝ} (hc : 0 < c) {X : ℝ≥0 → Ω → ℝ}
     (hX : IsStationaryOrnsteinUhlenbeck (k / c) (σ / c) X P) (s t : ℝ≥0) :
     cov[X s, X t; P] = σ ^ 2 / (2 * c * k) * Real.exp (-(k / c) * |(t : ℝ) - s|) := by
-  have hk : 0 < k := by
-    have h := hX.rate_pos
-    rwa [div_pos_iff_of_pos_right hc] at h
-  rw [hX.covariance_eval, ouStationaryCovariance]
-  congr 1
-  field_simp
+  have hk : 0 < k := (div_pos_iff_of_pos_right hc).1 hX.rate_pos
+  rw [hX.covariance_eval, ouStationaryCovariance, ouVariance_div_eq hc.ne' hk.ne' σ]
 
 /-- **Stationary variance** of the displacement: for `c > 0` and a stationary OU process `X` with
 rate `k / c` and noise amplitude `σ / c`, `Var (X t) = σ² / (2 c k)`. -/
 lemma stationaryResponse_variance {c k σ : ℝ} (hc : 0 < c) {X : ℝ≥0 → Ω → ℝ}
     (hX : IsStationaryOrnsteinUhlenbeck (k / c) (σ / c) X P) (t : ℝ≥0) :
     Var[X t; P] = σ ^ 2 / (2 * c * k) := by
-  have hk : 0 < k := by
-    have h := hX.rate_pos
-    rwa [div_pos_iff_of_pos_right hc] at h
+  have hk : 0 < k := (div_pos_iff_of_pos_right hc).1 hX.rate_pos
   rw [← covariance_self (hX.isGaussianProcess.aemeasurable t), hX.covariance_eval,
-    ouStationaryCovariance_self]
-  field_simp
+    ouStationaryCovariance_self, ouVariance_div_eq hc.ne' hk.ne' σ]
 
 /-- **Stationary law** of the displacement: for `c > 0` and a stationary OU process `X` with
 rate `k / c` and noise amplitude `σ / c`, `X t ~ N(0, σ² / (2 c k))`. -/
 lemma stationaryResponse_hasLaw {c k σ : ℝ} (hc : 0 < c) {X : ℝ≥0 → Ω → ℝ}
     (hX : IsStationaryOrnsteinUhlenbeck (k / c) (σ / c) X P) (t : ℝ≥0) :
     HasLaw (X t) (gaussianReal 0 (σ ^ 2 / (2 * c * k)).toNNReal) P := by
-  have hk : 0 < k := by
-    have h := hX.rate_pos
-    rwa [div_pos_iff_of_pos_right hc] at h
+  have hk : 0 < k := (div_pos_iff_of_pos_right hc).1 hX.rate_pos
   have h := hX.hasLaw_eval t
-  rwa [show (σ / c) ^ 2 / (2 * (k / c)) = σ ^ 2 / (2 * c * k) by field_simp] at h
+  rwa [ouVariance_div_eq hc.ne' hk.ne' σ] at h
 
 /-! ## D. Nonzero noise and the white-noise boundary -/
 
@@ -308,9 +302,7 @@ vanishes exactly when `σ = 0`. -/
 lemma stationaryResponse_variance_eq_zero_iff {c k σ : ℝ} (hc : 0 < c) {X : ℝ≥0 → Ω → ℝ}
     (hX : IsStationaryOrnsteinUhlenbeck (k / c) (σ / c) X P) (t : ℝ≥0) :
     Var[X t; P] = 0 ↔ σ = 0 := by
-  have hk : 0 < k := by
-    have h := hX.rate_pos
-    rwa [div_pos_iff_of_pos_right hc] at h
+  have hk : 0 < k := (div_pos_iff_of_pos_right hc).1 hX.rate_pos
   rw [stationaryResponse_variance hc hX t]
   simp [hc.ne', hk.ne']
 
