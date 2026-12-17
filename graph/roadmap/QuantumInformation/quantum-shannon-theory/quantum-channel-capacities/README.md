@@ -22,6 +22,9 @@ Diamond norm and channel distinguishability, Holevo capacity and HSW classical c
 - [Factor of two between assisted classical and quantum capacities](entanglement-assisted-capacity-factor-of-two.md)
 - [Bennett–Shor–Smolin–Thapliyal (BSST) entanglement-assisted capacity theorem](bennett-shor-smolin-thapliyal-entanglement-assisted-capacity.md)
 - [Entanglement-breaking channels, measure-and-prepare form and Holevo additivity](entanglement-breaking-channels-and-holevo-additivity.md)
+- [Normalization of the square-root decoding measurement](square-root-decoder-normalization.md)
+- [Expurgation of half the messages in a binary code](binary-code-expurgation.md)
+- [Mutual-information lower bound for decoding a uniform message](uniform-message-information-bound.md)
 
 ## Related topics
 
