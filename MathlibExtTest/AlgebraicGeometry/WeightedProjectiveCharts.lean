@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.AlgebraicGeometry.WeightedProjectiveCharts
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 /-!
 # Weighted projective charts
@@ -18,7 +19,10 @@ Focused checks of the weighted rescaling action and the cyclic chart data:
 * a remaining coordinate is a character vector of its own weight;
 * the weight of a single-coordinate monomial is weight times exponent;
 * the stabilizer of the chart origin is the whole cyclic group, while a point whose only
-  nonzero coordinate has weight one has trivial stabilizer.
+  nonzero coordinate has weight one has trivial stabilizer;
+* the comparison exists for the algebraic closure of `ℚ`; for the weights `(1, 2)` on the chart
+  of `x₁`, the coordinate `x₀` is not invariant but `x₀²` is, the comparison sends `x₀²` to
+  `x₀² / x₁`, and on the character-`1` polynomials it sends `x₀` to `x₀`.
 -/
 
 noncomputable section
@@ -73,5 +77,68 @@ example (j : OtherCoordinate n i) (hj : w j.1 = 1) (z : OtherCoordinate n i → 
   change a.1 ^ w j.1 = 1 at hker
   rw [hj, pow_one] at hker
   exact Subgroup.mem_bot.2 (Subtype.ext hker)
+
+section Comparison
+
+open WantedExt.AlgebraicGeometry.WeightedProjectiveChartsWanted
+
+/-- The comparison exists for the algebraic closure of `ℚ`, here on the chart of `x₁` for the
+weights `(1, 2)`. -/
+example : WeightedChartComparison (AlgebraicClosure ℚ) 1 ![1, 2] 1 :=
+  weighted_chart_comparison _ 1 ![1, 2] (fun j => by fin_cases j <;> simp) 1
+
+variable (K : Type) [Field K] [IsAlgClosed K] [CharZero K]
+
+/-- The remaining coordinate `x₀` of the chart of `x₁`. -/
+def x₀ : OtherCoordinate 1 1 := ⟨0, by decide⟩
+
+theorem weights_pos : ∀ j, 0 < (![1, 2] : Fin 2 → ℕ) j := fun j => by fin_cases j <;> simp
+
+instance instUniqueOtherCoordinate : Unique (OtherCoordinate 1 1) where
+  default := x₀
+  uniq j := by
+    rcases j with ⟨j, hj⟩
+    fin_cases j
+    · rfl
+    · exact absurd rfl hj
+
+theorem default_eq : (default : OtherCoordinate 1 1) = x₀ := rfl
+
+/-- For the weights `(1, 2)`, `x₀` is not invariant under `μ₂` on the chart of `x₁`. -/
+example : (MvPolynomial.X x₀ : cyclicPolynomialRing K 1 1) ∉ invariantChartRing K 1 ![1, 2] 1 := by
+  rw [mem_invariantChartRing_iff K 1 ![1, 2] 1 (weights_pos 1)]
+  intro h
+  have := h (Finsupp.single x₀ 1) (by simp)
+  simp [monomialWeight, x₀] at this
+
+/-- Its square is invariant. -/
+theorem sq_mem : (MvPolynomial.X x₀ ^ 2 : cyclicPolynomialRing K 1 1) ∈
+    invariantChartRing K 1 ![1, 2] 1 := by
+  rw [mem_invariantChartRing_iff K 1 ![1, 2] 1 (weights_pos 1)]
+  intro s hs
+  rw [MvPolynomial.coeff_X_pow] at hs
+  split_ifs at hs with h
+  · subst h
+    simp [monomialWeight, x₀]
+  · exact absurd rfl hs
+
+/-- The comparison sends `x₀²` to `x₀² / x₁`. -/
+example : HomogeneousLocalization.val
+    ((weighted_chart_comparison K 1 ![1, 2] weights_pos 1).invariantIso ⟨_, sq_mem K⟩) =
+      algebraMap (MvPolynomial (Fin 2) K) (ordinaryChart K 1 1) (MvPolynomial.X 0 ^ 2) *
+        ((coordinateUnit K 1 1 ^ (-1 : ℤ) : (ordinaryChart K 1 1)ˣ) : ordinaryChart K 1 1) := by
+  rw [(weighted_chart_comparison K 1 ![1, 2] weights_pos 1).invariant_normalization]
+  simp [chartValue, MvPolynomial.support_X_pow, MvPolynomial.coeff_X_pow, monomialWeight,
+    default_eq, x₀]
+
+/-- On the character-`1` polynomials, the comparison sends `x₀` to `x₀`. -/
+example (h : (MvPolynomial.X x₀ : cyclicPolynomialRing K 1 1) ∈ characterSpace K 1 ![1, 2] 1 1) :
+    ((weighted_chart_comparison K 1 ![1, 2] weights_pos 1).twistingIso 1 ⟨_, h⟩ :
+      ordinaryChart K 1 1) =
+      algebraMap (MvPolynomial (Fin 2) K) (ordinaryChart K 1 1) (MvPolynomial.X 0) := by
+  rw [(weighted_chart_comparison K 1 ![1, 2] weights_pos 1).twisting_normalization]
+  simp [chartValue, MvPolynomial.support_X, MvPolynomial.coeff_X, monomialWeight, default_eq, x₀]
+
+end Comparison
 
 end MathlibExtTest.AlgebraicGeometry.WeightedProjectiveCharts
