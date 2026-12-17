@@ -22,3 +22,5 @@ The two 1939 papers of J. R. Oppenheimer, with G. M. Volkoff and with H. Snyder,
 - [Has Deriv At retarded Time](has-deriv-at-retarded-time.md)
 - [Tendsto surface Redshift crossing](tendsto-surface-redshift-crossing.md)
 - [Tendsto log redshift rate](tendsto-log-redshift-rate.md)
+- [The historical Oppenheimer–Snyder interior time coordinate](oppenheimer-snyder-interior-time.md)
+- [Finite proper-time limit of the historical interior clock](interior-time-proper-time-limit.md)

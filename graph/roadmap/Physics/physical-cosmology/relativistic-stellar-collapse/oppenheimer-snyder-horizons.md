@@ -27,11 +27,9 @@ The last escaping radial ray is defined causally, not by a divergence of any cho
 
 ## Expansion
 
-This node is not ready: the event horizon is a global, teleological object, and stating part 1 needs the following prerequisites as pages. A good expansion adds:
-
-1. **Conformal compactification and $\mathscr I^+$** for the glued spacetime, using the Kruskal–Szekeres extension of the exterior and the conformal flatness of the dust interior, with the Penrose diagram of the collapse.
-2. **Causal pasts and achronal boundaries**, and the definition of the event horizon as $\partial J^-(\mathscr I^+)$, for a metric that is only $C^{1,1}$ across the dust surface (the density jumps there), with the causality theory valid at that regularity.
-3. **The historical coordinate transformation**, as a separate comparison between interior coordinate time, proper time and the causal definition of the event horizon.
+1. Construct the conformal compactification of the glued spacetime and identify future null infinity $\mathscr I^+$ of its asymptotically flat end. Use the Kruskal–Szekeres exterior and conformal flatness of the dust interior to justify the matching in the Penrose diagram; the diagram in Kanai, Siino, and Hosoya, Section III C, Fig. 1, illustrates the result without providing that construction.
+2. Establish the causal-past and achronal-boundary results at the $C^{1,1}$ regularity of the metric across the dust surface, where the density jumps. Define $J^-(\mathscr I^+)$ using the conformal completion and use the causal theory at this regularity to identify its boundary in the physical spacetime with the stated event horizon.
+3. The [historical interior time transformation](oppenheimer-snyder-interior-time.md) and its [finite proper-time endpoint](interior-time-proper-time-limit.md) give the clock comparison. On strictly interior shells, this endpoint differs from the crossing time of the [interior light ray to the surface crossing](oppenheimer-snyder-interior-light-ray-to-the-surface-crossing.md). Identifying that ray with the causal boundary requires the first two steps, not a divergence of the historical time coordinate.
 
 ## Remarks
 
