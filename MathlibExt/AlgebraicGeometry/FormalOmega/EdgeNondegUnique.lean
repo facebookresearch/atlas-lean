@@ -346,7 +346,7 @@ private theorem W_ne (d : DeligneDatum (K := K) π B) (𝔭 : Ideal B) [𝔭.IsP
   exact (Ideal.IsPrime.ne_top ‹𝔭.IsPrime›)
     ((Ideal.eq_top_iff_one _).mpr (by simpa using 𝔭.neg_mem hr1))
 
-private theorem not_W_le_of_not_vertexNondegAt [IsDomain 𝒪] [IsFractionRing 𝒪 K]
+private theorem not_W_le_of_not_vertexNondegAt [IsFractionRing 𝒪 K]
     (hπ : Irreducible π) (d : DeligneDatum (K := K) π B) (𝔭 : Ideal B)
     (A : FullLattice 𝒪 K) (hV : ¬ d.VertexNondegAt π 𝔭 A) :
     ¬ (W d 𝔭 A ≤ latticeMap (scalarGL (unitOfNeZero (K := K) hπ.ne_zero)) A.1) := by
@@ -387,7 +387,7 @@ private theorem W_act_scalarGL (d : DeligneDatum (K := K) π B) (𝔭 : Ideal B)
     have hv : v ∈ (FullLattice.act (scalarGL c) A).1 := mem_latticeMap_scalarGL.mpr ⟨w, hw, hwv⟩
     exact ⟨hv, (one_tmul_mem_line_act_sup_iff π d 𝔭 c A (v := ⟨v, hv⟩) hwv).mpr hmem⟩
 
-private theorem edge_read [IsDomain 𝒪] [IsFractionRing 𝒪 K] (hπ : Irreducible π)
+private theorem edge_read [IsFractionRing 𝒪 K] (hπ : Irreducible π)
     (d : DeligneDatum (K := K) π B) (𝔭 : Ideal B) (M' M : FullLattice 𝒪 K)
     (h : d.EdgeNondegAt π 𝔭 M' M) :
     latticeMap (scalarGL (unitOfNeZero (K := K) hπ.ne_zero)) M.1 ≤ M'.1 ∧ M'.1 ≤ M.1 ∧

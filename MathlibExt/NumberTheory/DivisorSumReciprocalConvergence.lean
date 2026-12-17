@@ -74,12 +74,8 @@ private def sigma (a : ℕ) := ∑ d ∈ a.divisors, d
 private theorem quotient_summands {m : ℕ} {s : Finset ℕ}
     (h : ∀ d ∈ s, m ∣ d) :
     m * (∑ d ∈ s.image (· / m), d) = ∑ d ∈ s, d := by
-  rw [sum_image]
-  · rw [mul_sum]
-    exact sum_congr rfl fun d hd ↦ Nat.mul_div_cancel' (h d hd)
-  · intro x hx y hy hxy
-    simpa only [Nat.mul_div_cancel' (h x hx), Nat.mul_div_cancel' (h y hy)] using
-      congrArg (m * ·) hxy
+  rw [sum_image fun x hx y hy ↦ (Nat.div_left_inj (h x hx) (h y hy)).mp, mul_sum]
+  exact sum_congr rfl fun d hd ↦ Nat.mul_div_cancel' (h d hd)
 
 private theorem extension_prime {a m d : ℕ} (hm : 0 < m) (hd : d ∣ m * a) (h : ¬m ∣ d) :
     ∃ p ∈ m.primeFactors, p * d ∣ m * a := by
@@ -130,18 +126,27 @@ private theorem complementary_sum {a m : ℕ} (hm : 0 < m) (ha : 0 < a) {s : Fin
       exact Nat.cast_le.mpr hle
     _ = _ := (mul_sum ..).symm
 
+private def quotients (p : ℕ) (s : Finset ℕ) := (s.filter (p ∣ ·)).image (· / p)
+
+private theorem mem_quotients {p : ℕ} (hp : 0 < p) {s : Finset ℕ} {d : ℕ} :
+    d ∈ quotients p s ↔ p * d ∈ s := by
+  constructor
+  · intro hd
+    obtain ⟨m, hm, rfl⟩ := mem_image.mp hd
+    obtain ⟨hm, hpm⟩ := mem_filter.mp hm
+    rwa [Nat.mul_div_cancel' hpm]
+  · intro hd
+    exact mem_image.mpr ⟨p * d, mem_filter.mpr ⟨hd, dvd_mul_right ..⟩, Nat.mul_div_cancel_left _ hp⟩
+
 private theorem bound_common {a m : ℕ} (hm : 0 < m) (ha : 0 < a) {s : Finset ℕ}
     (hs : s ⊆ (m * a).divisors) :
     ∑ d ∈ s with m ∣ d, d ≤ m * sigma a := by
   let t := s.filter (fun d ↦ m ∣ d)
   have ht : t.image (· / m) ⊆ a.divisors := by
     intro d hd
-    obtain ⟨e, he, rfl⟩ := mem_image.mp hd
-    obtain ⟨he, hme⟩ := mem_filter.mp he
-    apply Nat.mem_divisors.mpr
-    refine ⟨Nat.dvd_of_mul_dvd_mul_left hm ?_, ha.ne'⟩
-    rw [Nat.mul_div_cancel' hme]
-    exact (Nat.mem_divisors.mp (hs he)).1
+    have hmd := (mem_quotients hm).mp hd
+    exact Nat.mem_divisors.mpr
+      ⟨Nat.dvd_of_mul_dvd_mul_left hm (Nat.mem_divisors.mp (hs hmd)).1, ha.ne'⟩
   change ∑ d ∈ t, d ≤ _
   rw [← quotient_summands (fun d (hd : d ∈ t) ↦ (mem_filter.mp hd).2)]
   exact Nat.mul_le_mul_left _ (sum_le_sum_of_subset ht)
@@ -155,15 +160,9 @@ private theorem cofactor_bound {a m : ℕ} (hn : InA (m * a)) (hm : 1 < m) :
   let t := s.filter (fun d ↦ m ∣ d)
   have ht : t.image (· / m) ⊆ a.properDivisors := by
     intro d hd
-    obtain ⟨e, he, rfl⟩ := mem_image.mp hd
-    obtain ⟨he, hm'⟩ := mem_filter.mp he
-    have ⟨hle, hlt⟩ := Nat.mem_properDivisors.mp (hs he)
-    apply Nat.mem_properDivisors.mpr
-    constructor
-    · apply Nat.dvd_of_mul_dvd_mul_left hm0
-      rwa [Nat.mul_div_cancel' hm']
-    · apply (Nat.mul_lt_mul_left hm0).mp
-      rwa [Nat.mul_div_cancel' hm']
+    have ⟨hle, hlt⟩ := Nat.mem_properDivisors.mp (hs ((mem_quotients hm0).mp hd))
+    exact Nat.mem_properDivisors.mpr
+      ⟨Nat.dvd_of_mul_dvd_mul_left hm0 hle, (Nat.mul_lt_mul_left hm0).mp hlt⟩
   have hne : ∑ d ∈ t.image (· / m), d ≠ a :=
     fun h ↦ hn.2.2 a (dvd_mul_left a m) (lt_mul_of_one_lt_left ha hm) ⟨ha, _, ht, h⟩
   have heq := quotient_summands (fun d (hd : d ∈ t) ↦ (mem_filter.mp hd).2)
@@ -656,18 +655,6 @@ private theorem weighted_skip {A : ℝ} (hA : 0 ≤ A) {a y : ℕ} (ha : 0 < a)
 
 private noncomputable def recipMass (s : Finset ℕ) := ∑ m ∈ s, (m : ℝ)⁻¹
 
-private def quotients (p : ℕ) (s : Finset ℕ) := (s.filter (p ∣ ·)).image (· / p)
-
-private theorem mem_quotients {p : ℕ} (hp : 0 < p) {s : Finset ℕ} {d : ℕ} :
-    d ∈ quotients p s ↔ p * d ∈ s := by
-  constructor
-  · intro hd
-    obtain ⟨m, hm, rfl⟩ := mem_image.mp hd
-    obtain ⟨hm, hpm⟩ := mem_filter.mp hm
-    rwa [Nat.mul_div_cancel' hpm]
-  · intro hd
-    exact mem_image.mpr ⟨p * d, mem_filter.mpr ⟨hd, dvd_mul_right ..⟩, Nat.mul_div_cancel_left _ hp⟩
-
 private theorem recip_quotients {p : ℕ} (hp : 0 < p) (s : Finset ℕ) :
     recipMass (s.filter (p ∣ ·)) = (p : ℝ)⁻¹ * recipMass (quotients p s) := by
   unfold recipMass quotients
@@ -676,9 +663,8 @@ private theorem recip_quotients {p : ℕ} (hp : 0 < p) (s : Finset ℕ) :
     have h := (mem_filter.mp hm).2
     rw [Nat.cast_div h (by positivity)]
     field_simp
-  · intro m hm n hn he
-    simpa only [Nat.mul_div_cancel' (mem_filter.mp hm).2, Nat.mul_div_cancel' (mem_filter.mp hn).2]
-      using congrArg (p * ·) he
+  · intro m hm n hn
+    exact (Nat.div_left_inj (mem_filter.mp hm).2 (mem_filter.mp hn).2).mp
 
 /-- Charge each reciprocal to the primes dividing its cofactor, then remove each charged prime. -/
 private theorem rough_mass_le {a : ℕ} {s : Finset ℕ} (hs : ∀ m ∈ s, InA (m * a)) (hne : 1 ∉ s) :

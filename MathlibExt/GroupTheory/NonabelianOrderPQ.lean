@@ -170,7 +170,7 @@ private theorem prime_card_injective {p : ℕ} (hp : p.Prime) {K H : Type*}
 
 private theorem semidirect_unique {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     {N₁ K₁ N₂ K₂ : Type*} [Group N₁] [Group K₁] [Group N₂] [Group K₂]
-    [Finite N₁] [Finite N₂] [IsCyclic N₁] [IsCyclic N₂]
+    [Finite N₂] [IsCyclic N₁] [IsCyclic N₂]
     (hN₁ : Nat.card N₁ = q) (hK₁ : Nat.card K₁ = p)
     (hN₂ : Nat.card N₂ = q) (hK₂ : Nat.card K₂ = p)
     (θ₁ : K₁ →* MulAut N₁) (θ₂ : K₂ →* MulAut N₂) (hθ₁ : θ₁ ≠ 1) (hθ₂ : θ₂ ≠ 1) :

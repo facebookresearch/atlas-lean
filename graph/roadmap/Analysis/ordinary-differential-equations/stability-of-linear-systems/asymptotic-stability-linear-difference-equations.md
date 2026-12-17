@@ -11,11 +11,7 @@ Moreover, condition 2 holds for one norm on $\mathbb{K}^{n \times n}$ if and onl
 
 ## Remarks
 
-**The source's claims beyond the statement above.**
-
-> The complex matrix $A$ is said to be […] convergent or discrete-time Hurwitz if all of its eigenvalues have magnitude less than 1.
-
-— E. D. Sontag, *Mathematical Control Theory*, 2nd ed. (1998), Definition C.5.2, p. 492.
+**The source's claims beyond the statement above.** E. D. Sontag (*Mathematical Control Theory*, 2nd ed. (1998), Definition C.5.2, p. 492) calls a complex matrix $A$ convergent, or discrete-time Hurwitz, when each of its eigenvalues has modulus below 1.
 
 ## Expansion
 
