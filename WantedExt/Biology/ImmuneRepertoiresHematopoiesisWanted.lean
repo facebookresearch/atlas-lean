@@ -25,54 +25,62 @@ public import Mathlib.Probability.ConditionalProbability
 /-!
 # Immune repertoires and hematopoiesis
 
-Formal target statements for three theorems of mathematical immunology and hematology:
+Six statements to prove from mathematical immunology and hematology, in three groups. The exact
+hypotheses and conclusions are in the docstrings of the statements.
 
-1. **Perelson–Oster shape-space covering (1979).** Receptor shapes are points of a region `S` of
-   finite volume `V` in the Euclidean shape space `ℝ^d`; a clone with receptor shape `x`
-   recognizes every antigen shape in the open cross-reactivity ball `B_ε(x)`, of volume
-   `v_ε = ω_d ε^d`. For `N` clones with independent uniform shapes on `S`, an antigen whose
-   ε-ball lies in `S` escapes the whole repertoire with probability exactly `(1 - v_ε / V)^N`,
-   at most `exp(-N v_ε / V)`; escape probability at most `δ` holds once
-   `N v_ε / V ≥ log (1 / δ)` and forces `N v_ε / V ≥ (1 - v_ε / V) log (1 / δ)`, so the minimal
-   complete repertoire is `N_min ~ (V / v_ε) log (1 / δ)` as `v_ε / V → 0`. With `M` self
-   antigens of independent uniform shapes, a single clone recognizes a given antigen and
-   survives negative selection with probability `q (1 - q)^M`, `q = v_ε / V`, maximal exactly
-   when `v_ε = V / (M + 1)` (the specificity trade-off of De Boer and Perelson 1993).
-2. **Nowak–May antigenic diversity threshold (1991).** In the `n`-strain model
-   `v̇ᵢ = vᵢ (rᵢ - p xᵢ - s z)`, `ẋᵢ = k vᵢ - u v xᵢ`, `ż = k' v - u v z`, `v = ∑ vᵢ`, the total
-   viral load tends to infinity when `∑ᵢ (u rᵢ - s k') > p k` (immune responses starting at most
-   at their saturation levels `∑ xᵢ = k / u`, `z = k' / u`), and tends to zero when
-   `n (u rᵢ - s k') < p k` for every strain. For equal replication rates `rᵢ = r` with
-   `u r > s k'` the two conditions read `n > n_c` and `n < n_c` for the diversity threshold
-   `n_c = p k / (u r - s k')`, which is `p k / (u r)` when `s = 0`.
-3. **Mackey–Glass hematopoiesis (1977).** The delay equation
-   `Ṗ(t) = β θ^n P(t - τ) / (θ^n + P(t - τ)^n) - γ P(t)` with `β > γ > 0`, `θ > 0`, `n > 0` has the
-   unique positive steady state `P* = θ (β / γ - 1)^(1 / n)`, whose linearization has the
-   characteristic equation `λ + γ + B e^(-λ τ) = 0` with `B = γ (n (1 - γ / β) - 1) > -γ`. If
-   `B ≤ γ` every characteristic root has negative real part for every delay; if `B > γ` the
-   roots stay in the open left half-plane exactly up to the critical delay
-   `τ_c = arccos (-γ / B) / √(B² - γ²)`, where the pair `± i √(B² - γ²)` crosses the imaginary
-   axis transversally from left to right, and nonconstant periodic solutions of the nonlinear
-   equation bifurcate from `P*` at `τ_c` (Hopf bifurcation for delay equations). The direction
-   of the bifurcation and the period-doubling route to chaos reported by Mackey and Glass are
-   not stated here.
+1. **Perelson–Oster shape-space covering.** Receptor and antigen shapes are points of the
+   Euclidean space $\mathbb{R}^d$, and a clone recognizes every antigen shape at distance less
+   than $\varepsilon$ from its own shape. For $N$ clones with independent shapes uniformly
+   distributed on a region $S$ of finite volume, an antigen whose $\varepsilon$-ball lies in $S$
+   escapes the whole repertoire with probability exactly $(1 - p)^N$, which is at most
+   $e^{-N p}$, where $p$ is the fraction of the volume of $S$ covered by one $\varepsilon$-ball;
+   two inequalities between $N p$ and $\log(1 / \delta)$ bound the number of clones needed for
+   escape probability at most $\delta$. With $M$ self antigens of independent uniform shapes, a
+   single clone recognizes a given antigen whose $2 \varepsilon$-ball lies in $S$ and survives
+   negative selection with probability $q (1 - q)^M$, where $q$ is that same volume fraction;
+   over the radii with $q \le 1$, this is maximal at the radius with $q = 1 / (M + 1)$ and only
+   there.
+2. **Nowak–May antigenic diversity threshold.** In the $n$-strain model of antigenic variation,
+   with strain replication rates $r_i$, killing rates $p$ and $s$ and stimulation rates $k$ and
+   $k'$ of the specific and cross-reactive immune responses, and impairment rate $u$, the total
+   viral load tends to infinity when $\sum_i (u r_i - s k') > p k$ and, initially, the specific
+   responses sum to at most $k / u$ and the cross-reactive response is at most $k' / u$; it tends
+   to $0$ when $n (u r_i - s k') < p k$ for every strain $i$.
+3. **Mackey–Glass hematopoiesis.** The delay equation
+   $$P'(t) = \frac{\beta \theta^n P(t - \tau)}{\theta^n + P(t - \tau)^n} - \gamma P(t),$$
+   with $\beta > \gamma > 0$, $\theta > 0$ and $n > 0$, has exactly one positive steady state
+   $P^* = \theta (\beta / \gamma - 1)^{1 / n}$. With the feedback gain
+   $B = \gamma (n (1 - \gamma / \beta) - 1)$, the roots of the characteristic function
+   $z + \gamma + B e^{-z \tau}$ have negative real part for every delay $\tau \ge 0$ when
+   $B \le \gamma$; when $B > \gamma$ they do so exactly up to the critical delay
+   $\tau_c = \arccos(-\gamma / B) / \sqrt{B^2 - \gamma^2}$, where a root crosses the imaginary
+   axis from left to right, and nonconstant periodic solutions bifurcate from $P^*$ at $\tau_c$.
+   Neither the direction of the bifurcation nor any route to chaos is stated here.
 
-Sources:
+## References
+
 - A. S. Perelson and G. F. Oster, *Theoretical studies of clonal selection: minimal antibody
   repertoire size and reliability of self–non-self discrimination*, J. Theor. Biol. 81 (1979),
-  645–670.
+  645–670 (not read; unverified). Credited for the escape-probability statement and for the
+  single-clone probability in the self-tolerance statement.
 - R. J. De Boer and A. S. Perelson, *How diverse should the immune system be?*, Proc. R. Soc.
-  Lond. B 252 (1993), 171–175.
+  Lond. B 252 (1993), 171–175 (not read; unverified). Credited for the optimal cross-reactivity
+  radius in the self-tolerance statement.
 - M. A. Nowak and R. M. May, *Mathematical biology of HIV infections: antigenic variation and
-  diversity threshold*, Math. Biosci. 106 (1991), 1–21.
+  diversity threshold*, Math. Biosci. 106 (1991), 1–21 (not read; unverified). Credited for the
+  antigenic variation model and the diversity threshold statement.
 - M. A. Nowak, R. M. Anderson, A. R. McLean, T. F. W. Wolfs, J. Goudsmit and R. M. May,
-  *Antigenic diversity thresholds and the development of AIDS*, Science 254 (1991), 963–969.
+  *Antigenic diversity thresholds and the development of AIDS*, Science 254 (1991), 963–969
+  (not read; unverified). Credited for the diversity threshold statement.
 - M. C. Mackey and L. Glass, *Oscillation and chaos in physiological control systems*, Science
-  197 (1977), 287–289.
+  197 (1977), 287–289 (not read; unverified). Credited for the hematopoiesis equation and the
+  three statements about it.
 - N. D. Hayes, *Roots of the transcendental equation associated with a certain
-  difference-differential equation*, J. London Math. Soc. 25 (1950), 226–232.
+  difference-differential equation*, J. London Math. Soc. 25 (1950), 226–232
+  (not read; unverified). Credited for the characteristic-root statement.
 - J. K. Hale and S. M. Verduyn Lunel, *Introduction to Functional Differential Equations*,
-  Springer (1993), §11.1 (Hopf bifurcation for retarded equations).
+  Springer, 1993, Section 11.1 (not read; unverified). Credited for the Hopf bifurcation theorem
+  for retarded functional differential equations behind the periodic-orbit statement.
 -/
 
 @[expose] public section
@@ -83,40 +91,38 @@ namespace WantedExt.Biology.ImmuneRepertoiresHematopoiesisWanted
 
 /-! ## Perelson–Oster shape-space covering -/
 
-/-- The volume `v_ε` of a cross-reactivity ball of radius `ε` in the `d`-dimensional Euclidean
-shape space: `volume.real (Metric.ball 0 ε)`. By translation invariance it is the volume of every
-ball of radius `ε`; for `d ≥ 1` and `ε ≥ 0` it equals `ω_d ε^d` with
-`ω_d = π^(d / 2) / Γ(d / 2 + 1)` (`EuclideanSpace.volume_ball`). -/
-noncomputable def recognitionVolume (d : ℕ) (ε : ℝ) : ℝ :=
-  volume.real (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) ε)
+/-- **Perelson–Oster escape probability and completeness threshold, as a statement to prove.**
 
-/-- The probability that an antigen of shape `y` escapes recognition by a repertoire of `N`
-clones whose receptor shapes are independent and uniformly distributed on the shape-space region
-`S`: the measure, under the product `Measure.pi` of `N` copies of the uniform law
-`ProbabilityTheory.cond volume S` on `S`, of the configurations `x : Fin N → ℝ^d` in which no
-clone's cross-reactivity ball `Metric.ball (x i) ε` contains `y` (Perelson–Oster 1979). -/
-noncomputable def escapeProbability (d N : ℕ) (S : Set (EuclideanSpace ℝ (Fin d)))
-    (y : EuclideanSpace ℝ (Fin d)) (ε : ℝ) : ℝ :=
-  (Measure.pi fun _ : Fin N => ProbabilityTheory.cond volume S).real
-    {x | ∀ i, y ∉ Metric.ball (x i) ε}
+Let $d$ and $N$ be natural numbers, let $\lambda$ be Lebesgue measure on the Euclidean space
+$\mathbb{R}^d$, and for $a \in \mathbb{R}^d$ and real $r$ let
+$B(a, r) = \{ b \in \mathbb{R}^d : |b - a| < r \}$ be the open ball of center $a$ and radius $r$.
+Let $S \subseteq \mathbb{R}^d$ satisfy $\lambda(S) < \infty$, let $\varepsilon > 0$, and let
+$y \in \mathbb{R}^d$ satisfy $B(y, \varepsilon) \subseteq S$. Put
+$$p = \frac{\lambda(B(0, \varepsilon))}{\lambda(S)},$$
+let $\mu_S(A) = \lambda(A \cap S) / \lambda(S)$ be the uniform probability measure on $S$, and let
+$P$ be the probability, for independent random points $x_1, \dots, x_N$ of $\mathbb{R}^d$ each
+with law $\mu_S$, that $|y - x_i| \ge \varepsilon$ for every $i$. Then:
 
-/-- **Perelson–Oster escape probability and minimal repertoire size** (Perelson–Oster 1979). Let
-`S` be a region of finite volume in the `d`-dimensional Euclidean shape space, let `ε > 0`, and let
-`y` be an antigen shape whose cross-reactivity ball `Metric.ball y ε` lies in `S`. Write
-`p = recognitionVolume d ε / volume.real S` for the fraction `v_ε / V` of shape space recognized by
-one clone and `P = escapeProbability d N S y ε` for the probability that `y` escapes a repertoire
-of `N` independent uniform clones. Then:
+1. $0 < p \le 1$;
+2. $P = (1 - p)^N$;
+3. $P \le e^{-N p}$;
+4. for every real $\delta$ with $0 < \delta \le 1$: if $\log(1 / \delta) \le N p$, then
+   $P \le \delta$; and if $P \le \delta$, then $(1 - p) \log(1 / \delta) \le N p$.
 
-1. `0 < p ≤ 1`;
-2. (exact escape probability) `P = (1 - p) ^ N`;
-3. (exponential bound) `P ≤ Real.exp (-(N * p))`;
-4. (completeness threshold) for every `δ ∈ (0, 1]`: if `Real.log δ⁻¹ ≤ N * p` then `P ≤ δ`; and if
-   `P ≤ δ` then `(1 - p) * Real.log δ⁻¹ ≤ N * p`. -/
+In the model, $x_i$ is the receptor shape of clone $i$ of a repertoire of $N$ clones, a clone
+recognizes the antigen shapes in the open ball of radius $\varepsilon$ around its own shape, and
+$P$ is the probability that an antigen of shape $y$ escapes recognition by every clone.
+
+Source: credited to A. S. Perelson and G. F. Oster, *Theoretical studies of clonal selection:
+minimal antibody repertoire size and reliability of self–non-self discrimination*, J. Theor.
+Biol. 81 (1979), 645–670 (not read; unverified). Which of clauses 1 to 4 that paper states, and
+under which hypotheses, has not been checked; the exact form above is this file's formulation. -/
 theorem_wanted perelson_oster_escape_probability
     (d N : ℕ) (S : Set (EuclideanSpace ℝ (Fin d))) (hS : volume S ≠ ⊤)
     (y : EuclideanSpace ℝ (Fin d)) (ε : ℝ) (hε : 0 < ε) (hyS : Metric.ball y ε ⊆ S) :
-    let p := recognitionVolume d ε / volume.real S
-    let P := escapeProbability d N S y ε
+    let p := volume.real (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) ε) / volume.real S
+    let P := (Measure.pi fun _ : Fin N => ProbabilityTheory.cond volume S).real
+      {x | ∀ i, y ∉ Metric.ball (x i) ε}
     0 < p ∧ p ≤ 1 ∧
     P = (1 - p) ^ N ∧
     P ≤ Real.exp (-((N : ℝ) * p)) ∧
@@ -124,59 +130,75 @@ theorem_wanted perelson_oster_escape_probability
       (Real.log δ⁻¹ ≤ (N : ℝ) * p → P ≤ δ) ∧
       (P ≤ δ → (1 - p) * Real.log δ⁻¹ ≤ (N : ℝ) * p)
 
-/-- The probability that one clone, with receptor shape `x` uniformly distributed on `S`,
-recognizes the antigen shape `y` (`dist x y < ε`) and survives negative selection against `M`
-self antigens whose shapes `s j` are independent and uniformly distributed on `S`, independent of
-`x` (no self antigen in its cross-reactivity ball: `ε ≤ dist x (s j)` for every `j`). It is the
-measure of that event under the product of `ProbabilityTheory.cond volume S` with
-`Measure.pi` of `M` copies of `ProbabilityTheory.cond volume S`. -/
-noncomputable def tolerantRecognitionProbability (d M : ℕ) (S : Set (EuclideanSpace ℝ (Fin d)))
-    (y : EuclideanSpace ℝ (Fin d)) (ε : ℝ) : ℝ :=
-  ((ProbabilityTheory.cond volume S).prod
-      (Measure.pi fun _ : Fin M => ProbabilityTheory.cond volume S)).real
-    {q | dist q.1 y < ε ∧ ∀ j, ε ≤ dist q.1 (q.2 j)}
+/-- **Self-tolerance and the optimal cross-reactivity radius, as a statement to prove.**
 
-/-- The closed form `q * (1 - q) ^ M`, with `q = recognitionVolume d ε / volume.real S`, of the
-probability that one clone of cross-reactivity radius `ε` recognizes a given antigen and survives
-negative selection against `M` self antigens in a shape-space region `S`. -/
-noncomputable def tolerantRecognitionFormula (d M : ℕ) (S : Set (EuclideanSpace ℝ (Fin d)))
-    (ε : ℝ) : ℝ :=
-  recognitionVolume d ε / volume.real S * (1 - recognitionVolume d ε / volume.real S) ^ M
+Let $d \ge 1$ and $M$ be natural numbers, let $\lambda$ be Lebesgue measure on the Euclidean space
+$\mathbb{R}^d$, and for $a \in \mathbb{R}^d$ and real $r$ let
+$B(a, r) = \{ b \in \mathbb{R}^d : |b - a| < r \}$ be the open ball of center $a$ and radius $r$.
+Let $S \subseteq \mathbb{R}^d$ satisfy $0 < \lambda(S) < \infty$, and let
+$\mu_S(A) = \lambda(A \cap S) / \lambda(S)$ be the uniform probability measure on $S$. For real
+$\varepsilon$ put
+$$v(\varepsilon) = \lambda(B(0, \varepsilon)), \qquad
+  f(\varepsilon) = \frac{v(\varepsilon)}{\lambda(S)}
+    \Bigl(1 - \frac{v(\varepsilon)}{\lambda(S)}\Bigr)^M,$$
+and for $y \in \mathbb{R}^d$ let $R(y, \varepsilon)$ be the probability, for independent random
+points $x, s_1, \dots, s_M$ of $\mathbb{R}^d$ each with law $\mu_S$, that $|x - y| < \varepsilon$
+and $|x - s_j| \ge \varepsilon$ for every $j$. Then:
 
-/-- **Self-tolerance and the optimal cross-reactivity radius** (Perelson–Oster 1979; De Boer and
-Perelson 1993). Let `S` be a region of finite positive volume in the `d`-dimensional Euclidean
-shape space, `d ≥ 1`, and let `M` be the number of self antigens. Then:
+1. for every $y \in \mathbb{R}^d$ and every $\varepsilon > 0$ with
+   $B(y, 2 \varepsilon) \subseteq S$, $R(y, \varepsilon) = f(\varepsilon)$;
+2. there is $\varepsilon^* > 0$ with $v(\varepsilon^*) = \lambda(S) / (M + 1)$ such that every
+   $\varepsilon > 0$ with $v(\varepsilon) \le \lambda(S)$ has $f(\varepsilon) \le f(\varepsilon^*)$,
+   with equality only if $\varepsilon = \varepsilon^*$;
+3. $f(\varepsilon^*) = M^M / (M + 1)^{M + 1}$, where $0^0 = 1$.
 
-1. (exact single-clone probability) for every antigen shape `y` and every `ε > 0` with
-   `Metric.ball y (2 * ε) ⊆ S`, `tolerantRecognitionProbability d M S y ε` equals
-   `tolerantRecognitionFormula d M S ε`, that is, `q * (1 - q) ^ M` with
-   `q = recognitionVolume d ε / volume.real S`;
-2. (optimal specificity) there is `εStar > 0` with
-   `recognitionVolume d εStar = volume.real S / (M + 1)` such that, among all radii `ε > 0` with
-   `recognitionVolume d ε ≤ volume.real S`, the formula is maximal at `εStar` and only there;
-3. (optimal value) `tolerantRecognitionFormula d M S εStar = M ^ M / (M + 1) ^ (M + 1)`. -/
+In the model, $x$ is the receptor shape of one clone, $y$ the shape of an antigen and
+$s_1, \dots, s_M$ the shapes of self antigens; $R(y, \varepsilon)$ is the probability that the
+clone recognizes the antigen and survives negative selection, that is, recognizes no self
+antigen.
+
+Source: credited to A. S. Perelson and G. F. Oster, *Theoretical studies of clonal selection:
+minimal antibody repertoire size and reliability of self–non-self discrimination*, J. Theor.
+Biol. 81 (1979), 645–670 (not read; unverified), for clause 1, and to R. J. De Boer and
+A. S. Perelson, *How diverse should the immune system be?*, Proc. R. Soc. Lond. B 252 (1993),
+171–175 (not read; unverified), for clauses 2 and 3. Neither attribution has been checked
+against the papers; the exact form above is this file's formulation. -/
 theorem_wanted self_tolerance_optimal_cross_reactivity
     (d M : ℕ) (hd : 0 < d) (S : Set (EuclideanSpace ℝ (Fin d))) (hS₀ : volume S ≠ 0)
     (hS : volume S ≠ ⊤) :
+    let v : ℝ → ℝ := fun ε => volume.real (Metric.ball (0 : EuclideanSpace ℝ (Fin d)) ε)
+    let R : EuclideanSpace ℝ (Fin d) → ℝ → ℝ := fun y ε =>
+      ((ProbabilityTheory.cond volume S).prod
+          (Measure.pi fun _ : Fin M => ProbabilityTheory.cond volume S)).real
+        {q | dist q.1 y < ε ∧ ∀ j, ε ≤ dist q.1 (q.2 j)}
+    let f : ℝ → ℝ := fun ε => v ε / volume.real S * (1 - v ε / volume.real S) ^ M
     (∀ (y : EuclideanSpace ℝ (Fin d)) (ε : ℝ), 0 < ε → Metric.ball y (2 * ε) ⊆ S →
-      tolerantRecognitionProbability d M S y ε = tolerantRecognitionFormula d M S ε) ∧
-    ∃ εStar : ℝ, 0 < εStar ∧ recognitionVolume d εStar = volume.real S / ((M : ℝ) + 1) ∧
-      (∀ ε : ℝ, 0 < ε → recognitionVolume d ε ≤ volume.real S →
-        tolerantRecognitionFormula d M S ε ≤ tolerantRecognitionFormula d M S εStar ∧
-        (tolerantRecognitionFormula d M S ε = tolerantRecognitionFormula d M S εStar →
-          ε = εStar)) ∧
-      tolerantRecognitionFormula d M S εStar = (M : ℝ) ^ M / ((M : ℝ) + 1) ^ (M + 1)
+      R y ε = f ε) ∧
+    ∃ εStar : ℝ, 0 < εStar ∧ v εStar = volume.real S / ((M : ℝ) + 1) ∧
+      (∀ ε : ℝ, 0 < ε → v ε ≤ volume.real S →
+        f ε ≤ f εStar ∧ (f ε = f εStar → ε = εStar)) ∧
+      f εStar = (M : ℝ) ^ M / ((M : ℝ) + 1) ^ (M + 1)
 
 /-! ## Nowak–May antigenic diversity threshold -/
 
-/-- `(v, x, z)` solves, for `t ≥ 0`, the Nowak–May model of `n` antigenically distinct virus
-strains with densities `v i`, strain-specific immune responses `x i` and a cross-reactive response
-`z`: each component is continuous on `[0, ∞)` and, for every `t > 0`,
-`v̇ᵢ = vᵢ (rᵢ - p xᵢ - s z)`, `ẋᵢ = k vᵢ - u v xᵢ` and `ż = k' v - u v z`, where
-`v = ∑ j, v j` is the total viral load. Here `r i` is the replication rate of strain `i`, `p` and
-`s` the killing rates of the specific and cross-reactive responses, `k` and `k'` their
-stimulation rates, and `u` the rate at which the total viral load impairs immune responses
-(Nowak and May 1991). -/
+/-- **Solutions of the Nowak–May model of antigenic variation.**
+
+Let $n$ be a natural number and let $r_1, \dots, r_n$, $p$, $s$, $k$, $k'$ and $u$ be real
+numbers. Functions $v_1, \dots, v_n$, $x_1, \dots, x_n$ and $z$ from $\mathbb{R}$ to $\mathbb{R}$
+solve the $n$-strain Nowak–May model for $t \ge 0$ when each of them is continuous on
+$[0, \infty)$ and, at every $t > 0$, each of them is differentiable with
+$$v_i'(t) = v_i(t) \bigl(r_i - p x_i(t) - s z(t)\bigr), \qquad
+  x_i'(t) = k v_i(t) - u v(t) x_i(t), \qquad z'(t) = k' v(t) - u v(t) z(t)$$
+for every $i$, where $v(t) = \sum_{j=1}^n v_j(t)$. Here $v_i$ is the density of virus strain
+$i$, $x_i$ the immune response specific to that strain, $z$ the cross-reactive response, $r_i$
+the replication rate of strain $i$, $p$ and $s$ the killing rates of the specific and
+cross-reactive responses, $k$ and $k'$ their stimulation rates, and $u$ the rate at which the
+total viral load $v$ impairs the immune responses.
+
+Source: derived here. The three differential equations are credited to M. A. Nowak and
+R. M. May, *Mathematical biology of HIV infections: antigenic variation and diversity
+threshold*, Math. Biosci. 106 (1991), 1–21 (not read; unverified); the solution concept
+(continuity on $[0, \infty)$, the equations only at $t > 0$) is this file's choice. -/
 def IsAntigenicVariationSolution (n : ℕ) (r : Fin n → ℝ) (p s k k' u : ℝ)
     (v x : Fin n → ℝ → ℝ) (z : ℝ → ℝ) : Prop :=
   (∀ i, ContinuousOn (v i) (Set.Ici 0)) ∧ (∀ i, ContinuousOn (x i) (Set.Ici 0)) ∧
@@ -186,16 +208,36 @@ def IsAntigenicVariationSolution (n : ℕ) (r : Fin n → ℝ) (p s k k' u : ℝ
       (∀ i, HasDerivAt (x i) (k * v i t - u * (∑ j, v j t) * x i t) t) ∧
       HasDerivAt z (k' * (∑ j, v j t) - u * (∑ j, v j t) * z t) t
 
-/-- **Nowak–May antigenic diversity threshold** (Nowak and May 1991; Nowak et al. 1991). Let
-`p, k, u > 0` and `s ≥ 0`, and let `(v, x, z)` solve the `n`-strain model
-(`IsAntigenicVariationSolution`) with every strain present initially, `v i 0 > 0`. Then:
+/-- **Nowak–May antigenic diversity threshold, as a statement to prove.**
 
-1. (escape above the threshold) if `p * k < ∑ i, (u * r i - s * k')`, and the immune responses
-   start at most at their saturation levels, `∑ i, x i 0 ≤ k / u` and `z 0 ≤ k' / u`, then the total
-   viral load `∑ i, v i t` tends to infinity as `t → ∞`;
-2. (control below the threshold) if `n * (u * r i - s * k') < p * k` for every strain `i`, then
-   the total viral load `∑ i, v i t` tends to `0` as `t → ∞`, whatever the initial immune
-   responses. -/
+Let $n$ be a natural number, let $r_1, \dots, r_n$ and $k'$ be real numbers, and let $p > 0$,
+$s \ge 0$, $k > 0$ and $u > 0$. Let $v_1, \dots, v_n$, $x_1, \dots, x_n$ and $z$ be real
+functions on $\mathbb{R}$, each continuous on $[0, \infty)$ and differentiable at every $t > 0$
+with
+$$v_i'(t) = v_i(t) \bigl(r_i - p x_i(t) - s z(t)\bigr), \qquad
+  x_i'(t) = k v_i(t) - u v(t) x_i(t), \qquad z'(t) = k' v(t) - u v(t) z(t)$$
+for every $i$ and every $t > 0$, where $v(t) = \sum_{j=1}^n v_j(t)$ is the total viral load.
+Assume $v_i(0) > 0$ for every $i$. Then:
+
+1. (Escape above the threshold.) If $p k < \sum_{i=1}^n (u r_i - s k')$,
+   $\sum_{i=1}^n x_i(0) \le k / u$ and $z(0) \le k' / u$, then $v(t) \to \infty$ as
+   $t \to \infty$.
+2. (Control below the threshold.) If $n (u r_i - s k') < p k$ for every $i$, then $v(t) \to 0$
+   as $t \to \infty$; this clause has no hypothesis on $x_i(0)$ or $z(0)$.
+
+In the model, $v_i$ is the density of virus strain $i$, $r_i$ its replication rate, $x_i$ the
+immune response specific to strain $i$ and $z$ the cross-reactive response; $p$ and $s$ are the
+killing rates of the specific and cross-reactive responses, $k$ and $k'$ their stimulation
+rates, and $u$ the rate at which the total viral load impairs the immune responses.
+
+Source: credited to M. A. Nowak and R. M. May, *Mathematical biology of HIV infections:
+antigenic variation and diversity threshold*, Math. Biosci. 106 (1991), 1–21
+(not read; unverified), and to M. A. Nowak, R. M. Anderson, A. R. McLean, T. F. W. Wolfs,
+J. Goudsmit and R. M. May, *Antigenic diversity thresholds and the development of AIDS*,
+Science 254 (1991), 963–969 (not read; unverified). Which of clauses 1 and 2 these papers
+state, and under which hypotheses, has not been checked; the solution concept, the hypotheses
+on the initial immune responses in clause 1 and the exact form above are this file's
+formulation. -/
 theorem_wanted antigenic_diversity_threshold
     (n : ℕ) (r : Fin n → ℝ) (p s k k' u : ℝ) (hp : 0 < p) (hs : 0 ≤ s) (hk : 0 < k)
     (hu : 0 < u) (v x : Fin n → ℝ → ℝ) (z : ℝ → ℝ)
@@ -207,108 +249,142 @@ theorem_wanted antigenic_diversity_threshold
 
 /-! ## Mackey–Glass hematopoiesis and its delay-induced Hopf bifurcation -/
 
-/-- The Mackey–Glass production rate `β θ^n P / (θ^n + P^n)` of circulating blood cells as a
-function of the cell density `P` one maturation delay earlier, with maximal rate `β`, threshold
-`θ` and Hill exponent `n` (real powers; Mackey and Glass 1977). -/
-noncomputable def mackeyGlassProduction (β θ n P : ℝ) : ℝ :=
-  β * θ ^ n * P / (θ ^ n + P ^ n)
+/-- **Mackey–Glass steady state and linearization, as a statement to prove.**
 
-/-- The positive steady state `P* = θ (β / γ - 1)^(1 / n)` of the Mackey–Glass equation with
-loss rate `γ`. -/
-noncomputable def mackeyGlassEquilibrium (β γ θ n : ℝ) : ℝ :=
-  θ * (β / γ - 1) ^ (1 / n)
+Let $\beta, \gamma, \theta, n$ be real numbers with $0 < \gamma < \beta$, $\theta > 0$ and
+$n > 0$. For $P > 0$ let
+$$g(P) = \frac{\beta \theta^n P}{\theta^n + P^n},$$
+with real powers, and put
+$$P^* = \theta \Bigl(\frac{\beta}{\gamma} - 1\Bigr)^{1 / n}, \qquad
+  B = \gamma \Bigl(n \Bigl(1 - \frac{\gamma}{\beta}\Bigr) - 1\Bigr).$$
+Then:
 
-/-- The feedback gain `B = γ (n (1 - γ / β) - 1)` of the Mackey–Glass equation at its positive
-steady state: the derivative of the production rate there is `-B`. -/
-noncomputable def mackeyGlassFeedbackGain (β γ n : ℝ) : ℝ :=
-  γ * (n * (1 - γ / β) - 1)
+1. $P^* > 0$;
+2. for every $P > 0$, $g(P) = \gamma P$ if and only if $P = P^*$;
+3. $g$ is differentiable at $P^*$ with derivative $g'(P^*) = -B$;
+4. $-\gamma < B$.
 
-/-- The characteristic function `Δ(z) = z + γ + B e^(-z τ)` of the linear delay equation
-`ẏ(t) = -γ y(t) - B y(t - τ)`, the linearization of the Mackey–Glass equation at its positive
-steady state. -/
-noncomputable def mackeyGlassCharacteristic (γ B τ : ℝ) (z : ℂ) : ℂ :=
-  z + (γ : ℂ) + (B : ℂ) * Complex.exp (-(z * (τ : ℂ)))
+Here $g$ is the production rate of circulating blood cells in the Mackey–Glass equation
+$P'(t) = g(P(t - \tau)) - \gamma P(t)$, with maximal rate $\beta$, threshold $\theta$, Hill
+exponent $n$, loss rate $\gamma$ and maturation delay $\tau$; the positive solutions of
+$g(P) = \gamma P$ in clause 2 are the positive steady states of that equation, and $B$ is called
+its feedback gain at $P^*$.
 
-/-- The critical maturation delay `τ_c = arccos (-γ / B) / √(B² - γ²)`. -/
-noncomputable def mackeyGlassCriticalDelay (γ B : ℝ) : ℝ :=
-  Real.arccos (-γ / B) / Real.sqrt (B ^ 2 - γ ^ 2)
-
-/-- **Mackey–Glass steady state and linearization** (Mackey and Glass 1977). Let `β > γ > 0`,
-`θ > 0` and `n > 0`, and write `P* = mackeyGlassEquilibrium β γ θ n` and
-`B = mackeyGlassFeedbackGain β γ n`. Then:
-
-1. `P* > 0`;
-2. (unique positive steady state) a density `P > 0` is a steady state,
-   `mackeyGlassProduction β θ n P = γ * P`, if and only if `P = P*`;
-3. (linearization) the production rate `mackeyGlassProduction β θ n` has derivative `-B` at `P*`,
-   so the linearization of the delay equation at `P*` is `ẏ(t) = -γ y(t) - B y(t - τ)`;
-4. `-γ < B`. -/
+Source: credited to M. C. Mackey and L. Glass, *Oscillation and chaos in physiological control
+systems*, Science 197 (1977), 287–289 (not read; unverified), for the equation. Which of
+clauses 1 to 4 that paper states has not been checked; the exact form above is this file's
+formulation. -/
 theorem_wanted mackey_glass_equilibrium_and_linearization
     (β γ θ n : ℝ) (hγ : 0 < γ) (hβγ : γ < β) (hθ : 0 < θ) (hn : 0 < n) :
-    let Pstar := mackeyGlassEquilibrium β γ θ n
+    let prodRate : ℝ → ℝ := fun P => β * θ ^ n * P / (θ ^ n + P ^ n)
+    let Pstar := θ * (β / γ - 1) ^ (1 / n)
+    let B := γ * (n * (1 - γ / β) - 1)
     0 < Pstar ∧
-    (∀ P : ℝ, 0 < P → (mackeyGlassProduction β θ n P = γ * P ↔ P = Pstar)) ∧
-    HasDerivAt (mackeyGlassProduction β θ n) (-mackeyGlassFeedbackGain β γ n) Pstar ∧
-    -γ < mackeyGlassFeedbackGain β γ n
+    (∀ P : ℝ, 0 < P → (prodRate P = γ * P ↔ P = Pstar)) ∧
+    HasDerivAt prodRate (-B) Pstar ∧
+    -γ < B
 
-/-- **Characteristic roots of the linearized Mackey–Glass equation** (Hayes 1950, applied to the
-Mackey–Glass linearization). Let `β > γ > 0` and `n > 0`, and write
-`B = mackeyGlassFeedbackGain β γ n` and `Δ = mackeyGlassCharacteristic γ B`. Then:
+/-- **Characteristic roots of the linearized Mackey–Glass equation, as a statement to prove.**
 
-1. (delay-independent stability) if `B ≤ γ`, then for every delay `τ ≥ 0` every root `z` of
-   `Δ τ` has `z.re < 0`;
-2. if `γ < B`, write `ω₀ = √(B² - γ²)` and `τc = mackeyGlassCriticalDelay γ B`; then:
-   - `τc > 0`, and for every `τ ∈ [0, τc)` every root of `Δ τ` has negative real part;
-   - at `τ = τc` every root has nonpositive real part, the only roots on the imaginary axis are
-     `ω₀ i` and `-ω₀ i`, and `ω₀ i` is a root;
-   - for every `τ > τc` some root of `Δ τ` has positive real part;
-   - (transversality) there are `δ > 0` and a function `root : ℝ → ℂ` with `root τc = ω₀ i` such
-     that `root τ` is a root of `Δ τ` whenever `|τ - τc| < δ`, and `root` has derivative
-     `-(ω₀ i) (ω₀ i + γ) / (1 + τc (ω₀ i + γ))` at `τc`, a number with positive real part. -/
+Let $\beta, \gamma, n$ be real numbers with $0 < \gamma < \beta$ and $n > 0$, and put
+$B = \gamma (n (1 - \gamma / \beta) - 1)$. For a real delay $\tau$ and a complex number $z$ let
+$$\Delta_\tau(z) = z + \gamma + B e^{-z \tau},$$
+the characteristic function of the linear delay equation $y'(t) = -\gamma y(t) - B y(t - \tau)$;
+a root of $\Delta_\tau$ is a complex $z$ with $\Delta_\tau(z) = 0$. Then:
+
+1. (Stability for every delay.) If $B \le \gamma$, then for every $\tau \ge 0$ every root of
+   $\Delta_\tau$ has negative real part.
+2. If $\gamma < B$, put $\omega_0 = \sqrt{B^2 - \gamma^2}$ and
+   $\tau_c = \arccos(-\gamma / B) / \omega_0$, with $\arccos$ taking values in $[0, \pi]$, and
+   $$\kappa = -\frac{i \omega_0 (i \omega_0 + \gamma)}{1 + \tau_c (i \omega_0 + \gamma)}.$$
+   Then the following hold.
+   - $\tau_c > 0$, and for every $\tau$ with $0 \le \tau < \tau_c$ every root of $\Delta_\tau$
+     has negative real part.
+   - Every root of $\Delta_{\tau_c}$ has nonpositive real part, every root of $\Delta_{\tau_c}$
+     with real part $0$ is $i \omega_0$ or $-i \omega_0$, and $i \omega_0$ is a root of
+     $\Delta_{\tau_c}$.
+   - For every $\tau > \tau_c$, some root of $\Delta_\tau$ has positive real part.
+   - (Transversality.) There are $\delta > 0$ and a function $\rho$ from $\mathbb{R}$ to
+     $\mathbb{C}$ with $\rho(\tau_c) = i \omega_0$ such that $\rho(\tau)$ is a root of
+     $\Delta_\tau$ whenever $|\tau - \tau_c| < \delta$, and $\rho$ is differentiable at $\tau_c$
+     with derivative $\rho'(\tau_c) = \kappa$.
+   - The real part of $\kappa$ is positive.
+
+Source: credited to N. D. Hayes, *Roots of the transcendental equation associated with a
+certain difference-differential equation*, J. London Math. Soc. 25 (1950), 226–232
+(not read; unverified), for the location of the roots of this kind of transcendental
+equation, and to M. C. Mackey and L. Glass, *Oscillation and chaos in physiological control
+systems*, Science 197 (1977), 287–289 (not read; unverified), for the model whose coefficients
+enter here. Which clauses either work states has not been checked; the explicit critical
+delay, the root derivative and the exact form above are this file's formulation. -/
 theorem_wanted mackey_glass_characteristic_roots
     (β γ n : ℝ) (hγ : 0 < γ) (hβγ : γ < β) (hn : 0 < n) :
-    let B := mackeyGlassFeedbackGain β γ n
-    (B ≤ γ → ∀ τ : ℝ, 0 ≤ τ → ∀ z : ℂ, mackeyGlassCharacteristic γ B τ z = 0 → z.re < 0) ∧
+    let B := γ * (n * (1 - γ / β) - 1)
+    let charFn : ℝ → ℂ → ℂ := fun τ z =>
+      z + (γ : ℂ) + (B : ℂ) * Complex.exp (-(z * (τ : ℂ)))
+    (B ≤ γ → ∀ τ : ℝ, 0 ≤ τ → ∀ z : ℂ, charFn τ z = 0 → z.re < 0) ∧
     (γ < B →
       let ω₀ := Real.sqrt (B ^ 2 - γ ^ 2)
-      let τc := mackeyGlassCriticalDelay γ B
+      let τc := Real.arccos (-γ / B) / ω₀
       let rootSpeed : ℂ := -((ω₀ : ℂ) * Complex.I) * ((ω₀ : ℂ) * Complex.I + (γ : ℂ)) /
         (1 + (τc : ℂ) * ((ω₀ : ℂ) * Complex.I + (γ : ℂ)))
       0 < τc ∧
-      (∀ τ : ℝ, 0 ≤ τ → τ < τc → ∀ z : ℂ, mackeyGlassCharacteristic γ B τ z = 0 → z.re < 0) ∧
-      (∀ z : ℂ, mackeyGlassCharacteristic γ B τc z = 0 →
+      (∀ τ : ℝ, 0 ≤ τ → τ < τc → ∀ z : ℂ, charFn τ z = 0 → z.re < 0) ∧
+      (∀ z : ℂ, charFn τc z = 0 →
         z.re ≤ 0 ∧ (z.re = 0 → z = (ω₀ : ℂ) * Complex.I ∨ z = -((ω₀ : ℂ) * Complex.I))) ∧
-      mackeyGlassCharacteristic γ B τc ((ω₀ : ℂ) * Complex.I) = 0 ∧
-      (∀ τ : ℝ, τc < τ → ∃ z : ℂ, mackeyGlassCharacteristic γ B τ z = 0 ∧ 0 < z.re) ∧
-      (∃ δ : ℝ, 0 < δ ∧ ∃ root : ℝ → ℂ, root τc = (ω₀ : ℂ) * Complex.I ∧
-        (∀ τ : ℝ, |τ - τc| < δ → mackeyGlassCharacteristic γ B τ (root τ) = 0) ∧
-        HasDerivAt root rootSpeed τc) ∧
+      charFn τc ((ω₀ : ℂ) * Complex.I) = 0 ∧
+      (∀ τ : ℝ, τc < τ → ∃ z : ℂ, charFn τ z = 0 ∧ 0 < z.re) ∧
+      (∃ δ : ℝ, 0 < δ ∧ ∃ ρ : ℝ → ℂ, ρ τc = (ω₀ : ℂ) * Complex.I ∧
+        (∀ τ : ℝ, |τ - τc| < δ → charFn τ (ρ τ) = 0) ∧
+        HasDerivAt ρ rootSpeed τc) ∧
       0 < rootSpeed.re)
 
-/-- **Mackey–Glass delay-induced Hopf bifurcation** (Mackey and Glass 1977; the Hopf bifurcation
-theorem for retarded equations, Hale and Verduyn Lunel 1993, §11.1). Let `β > γ > 0` and
-`θ > 0`, with feedback gain `B = mackeyGlassFeedbackGain β γ n` above `γ`, and write
-`P* = mackeyGlassEquilibrium β γ θ n`, `ω₀ = √(B² - γ²)` and
-`τc = mackeyGlassCriticalDelay γ B`. Then periodic oscillations of the blood-cell density bifurcate
-from `P*` at `τc`: there are delays `τs m → τc`, periods `T m → 2π / ω₀` and functions `P m` such
-that, for every `m`, `τs m > 0`, `T m > 0`, `P m` is periodic with least positive period `T m`,
-`P m` is not constant, `P m t > 0` for all `t`, and `P m` solves the Mackey–Glass equation with
-delay `τs m` on all of `ℝ`:
-`HasDerivAt (P m) (mackeyGlassProduction β θ n (P m (t - τs m)) - γ * P m t) t`; moreover
-`P m → P*` uniformly: for every `ε > 0`, eventually `|P m t - P*| < ε` for all `t`. -/
+/-- **Delay-induced Hopf bifurcation in the Mackey–Glass equation, as a statement to prove.**
+
+Let $\beta, \gamma, \theta, n$ be real numbers with $0 < \gamma < \beta$ and $\theta > 0$, put
+$B = \gamma (n (1 - \gamma / \beta) - 1)$, and assume $\gamma < B$. For $P > 0$ let
+$$g(P) = \frac{\beta \theta^n P}{\theta^n + P^n},$$
+with real powers, and put
+$$P^* = \theta \Bigl(\frac{\beta}{\gamma} - 1\Bigr)^{1 / n}, \qquad
+  \omega_0 = \sqrt{B^2 - \gamma^2}, \qquad \tau_c = \frac{\arccos(-\gamma / B)}{\omega_0},$$
+with $\arccos$ taking values in $[0, \pi]$. Then there are real numbers $\tau_m$ and $T_m$ and
+functions $P_m$ from $\mathbb{R}$ to $\mathbb{R}$, for $m = 0, 1, 2, \dots$, such that:
+
+1. $\tau_m \to \tau_c$ and $T_m \to 2 \pi / \omega_0$ as $m \to \infty$;
+2. $P_m \to P^*$ uniformly on $\mathbb{R}$: for every $\varepsilon > 0$ there is $m_0$ with
+   $|P_m(t) - P^*| < \varepsilon$ for all $m \ge m_0$ and all real $t$;
+3. for every $m$: $\tau_m > 0$ and $T_m > 0$; $P_m(t + T_m) = P_m(t)$ for every real $t$, and no
+   number in the open interval $(0, T_m)$ is a period of $P_m$; $P_m$ is not constant;
+   $P_m(t) > 0$ for every real $t$; and $P_m$ is differentiable on $\mathbb{R}$ with
+   $$P_m'(t) = g\bigl(P_m(t - \tau_m)\bigr) - \gamma P_m(t) \quad \text{for every real } t,$$
+   that is, $P_m$ solves the Mackey–Glass equation with maturation delay $\tau_m$.
+
+Here $P_m(t)$ is a density of circulating blood cells, $\beta$ the maximal production rate,
+$\theta$ the threshold, $n$ the Hill exponent and $\gamma$ the loss rate; the conclusion says
+that nonconstant periodic oscillations bifurcate from the steady state $P^*$ at the critical
+delay $\tau_c$. The direction of the bifurcation is not stated.
+
+Source: credited to M. C. Mackey and L. Glass, *Oscillation and chaos in physiological control
+systems*, Science 197 (1977), 287–289 (not read; unverified), for the equation and its periodic
+oscillations, together with the Hopf bifurcation theorem for retarded functional differential
+equations in J. K. Hale and S. M. Verduyn Lunel, *Introduction to Functional Differential
+Equations*, Springer, 1993, Section 11.1 (not read; unverified). Neither attribution has been
+checked; the exact form above is this file's formulation. -/
 theorem_wanted mackey_glass_hopf_periodic_orbits
     (β γ θ n : ℝ) (hγ : 0 < γ) (hβγ : γ < β) (hθ : 0 < θ)
-    (hB : γ < mackeyGlassFeedbackGain β γ n) :
-    let Pstar := mackeyGlassEquilibrium β γ θ n
-    let B := mackeyGlassFeedbackGain β γ n
+    (hB : γ < γ * (n * (1 - γ / β) - 1)) :
+    let prodRate : ℝ → ℝ := fun P => β * θ ^ n * P / (θ ^ n + P ^ n)
+    let Pstar := θ * (β / γ - 1) ^ (1 / n)
+    let B := γ * (n * (1 - γ / β) - 1)
+    let ω₀ := Real.sqrt (B ^ 2 - γ ^ 2)
+    let τc := Real.arccos (-γ / B) / ω₀
     ∃ (τs T : ℕ → ℝ) (P : ℕ → ℝ → ℝ),
-      Tendsto τs atTop (𝓝 (mackeyGlassCriticalDelay γ B)) ∧
-      Tendsto T atTop (𝓝 (2 * Real.pi / Real.sqrt (B ^ 2 - γ ^ 2))) ∧
+      Tendsto τs atTop (𝓝 τc) ∧
+      Tendsto T atTop (𝓝 (2 * Real.pi / ω₀)) ∧
       (∀ ε : ℝ, 0 < ε → ∀ᶠ m in atTop, ∀ t : ℝ, |P m t - Pstar| < ε) ∧
       ∀ m : ℕ, 0 < τs m ∧ 0 < T m ∧ Function.Periodic (P m) (T m) ∧
         (∀ T' : ℝ, 0 < T' → T' < T m → ¬ Function.Periodic (P m) T') ∧
         (∃ t₁ t₂ : ℝ, P m t₁ ≠ P m t₂) ∧ (∀ t : ℝ, 0 < P m t) ∧
-        ∀ t : ℝ, HasDerivAt (P m)
-          (mackeyGlassProduction β θ n (P m (t - τs m)) - γ * P m t) t
+        ∀ t : ℝ, HasDerivAt (P m) (prodRate (P m (t - τs m)) - γ * P m t) t
 
 end WantedExt.Biology.ImmuneRepertoiresHematopoiesisWanted
