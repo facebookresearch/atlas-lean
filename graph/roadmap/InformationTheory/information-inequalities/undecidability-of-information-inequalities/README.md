@@ -15,3 +15,7 @@ Conditional independence implication, conditional linear and affine information 
 - [An entropy criterion for bipartite supports that are unions of cycles](cycle-support-entropy-criterion.md)
 - [Independent cycle-support pairs form torus grids](independent-cycle-pairs-form-tori.md)
 - [The diagonal map preserves neighbors on a checkerboard torus](checkerboard-torus-neighbor-map.md)
+- [The triple recoverability and independence condition](tri-condition.md)
+- [The Fano–non-Fano condition](fano-non-fano-condition.md)
+- [The conditional independence predicate for an endomorphism](endomorphism-encoding-predicate.md)
+- [An encoded variable determines a unique endomorphism](encoded-endomorphism-is-unique.md)
