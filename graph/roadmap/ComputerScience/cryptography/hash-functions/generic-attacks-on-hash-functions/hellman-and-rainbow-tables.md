@@ -4,7 +4,7 @@ Let $f : X \to X$ with $|X| = N$ and let $R_1, \dots, R_t$ be reduction function
 
 ## Remarks
 
-The source's claims beyond the statement above. D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, Section 18.7: "The preprocessing algorithm $A_0$ can easily detect this duplicate end point and discard one of the chains."
+The source's claims beyond the statement above. D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, Section 18.7, point out that the preprocessing algorithm $A_0$ notices when two chains share an end point and simply drops one of them.
 
 ## Proof sketch
 

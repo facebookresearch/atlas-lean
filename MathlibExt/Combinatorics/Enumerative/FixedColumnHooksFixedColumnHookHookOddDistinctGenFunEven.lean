@@ -31,6 +31,17 @@ private def stride (a : ℕ) : ℕ ↪ ℕ where
 
 @[simp] private theorem stride_apply (a i : ℕ) : stride a i = a + 2 * i := rfl
 
+/-- `x` lies in the image of `range n` under `stride a`, that is `x = a + 2 * i` for some
+`i < n`, exactly when `a ≤ x`, `x - a` is even and `(x - a) / 2 < n`. -/
+private theorem mem_map_stride_iff {n a x : ℕ} :
+    x ∈ (range n).map (stride a) ↔ a ≤ x ∧ (x - a) % 2 = 0 ∧ (x - a) / 2 < n := by
+  simp only [mem_map, mem_range, stride_apply]
+  constructor
+  · rintro ⟨i, hi, rfl⟩
+    omega
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨(x - a) / 2, h3, by omega⟩
+
 private theorem weighted_stride (q : ℚ⟦X⟧) (n b a : ℕ) :
     ∑ t ∈ ((range n).map (stride a)).powersetCard b, q ^ (∑ i ∈ t, i) =
       q ^ (b * a + 2 * b.choose 2) * gaussBinom (q ^ 2) n b := by
@@ -46,18 +57,10 @@ private theorem weighted_stride (q : ℚ⟦X⟧) (n b a : ℕ) :
       have hs : (range (n + 1)).map (stride a) =
           insert a ((range n).map (stride (a + 2))) := by
         ext x
-        simp only [mem_map, mem_range, mem_insert]
-        constructor
-        · rintro ⟨i, hi, rfl⟩
-          cases i with
-          | zero => exact Or.inl (by simp only [stride_apply, Nat.mul_zero, Nat.add_zero])
-          | succ i => exact Or.inr ⟨i, by omega, by simp only [stride_apply]; omega⟩
-        · rintro (rfl | ⟨i, hi, rfl⟩)
-          · exact ⟨0, by omega, by simp only [stride_apply, Nat.mul_zero, Nat.add_zero]⟩
-          · exact ⟨i + 1, by omega, by simp only [stride_apply]; omega⟩
+        simp only [mem_insert, mem_map_stride_iff]
+        omega
       have ha : a ∉ (range n).map (stride (a + 2)) := by
-        simp only [mem_map, stride_apply]
-        rintro ⟨i, _, hi⟩
+        rw [mem_map_stride_iff]
         omega
       rw [hs, powersetCard_succ_insert ha, sum_union]
       · rw [sum_image]
@@ -139,6 +142,17 @@ private theorem even_hook_top (k l : ℕ) (hle : Even l) (hlp : 1 ≤ l) :
   rw [Nat.even_iff] at hle
   omega
 
+/-- If `a ≤ N` and, for every `b`, the column `b` of `p` has length at least `r` exactly when
+`b ≤ a`, then the row `r` of `p` has length `a`. -/
+private theorem partitionRowLen_eq_of_forall {N r a : ℕ} (p : N.Partition) (han : a ≤ N)
+    (h : ∀ b, r ≤ partitionColLen p b ↔ b ≤ a) : partitionRowLen p r = a := by
+  have he : (Icc 1 N).filter (fun b => r ≤ partitionColLen p b) = Icc 1 a := by
+    ext b
+    simp only [mem_filter, mem_Icc, h]
+    omega
+  rw [partitionRowLen, he, Nat.card_Icc]
+  omega
+
 private theorem rows_of_distinct (n r : ℕ) (p : n.Partition) (s : Finset ℕ)
     (hp : p.parts = s.val) (hr : 1 ≤ r) (hrs : r ≤ s.card) :
     partitionRowLen p r ∈ s ∧ (s.filter (partitionRowLen p r < ·)).card + 1 = r := by
@@ -168,14 +182,7 @@ private theorem rows_of_distinct (n r : ℕ) (p : n.Partition) (s : Finset ℕ)
       have := ht.mpr h
       omega
   have han : f j ≤ n := p.le_of_mem_parts (by simpa [hp] using ha)
-  have hap : 1 ≤ f j := p.parts_pos (by simpa [hp] using ha)
-  have he : (Icc 1 n).filter (fun b => r ≤ partitionColLen p b) = Icc 1 (f j) := by
-    ext b
-    simp only [mem_filter, mem_Icc, hb]
-    omega
-  have hrow : partitionRowLen p r = f j := by
-    rw [partitionRowLen, he, Nat.card_Icc]
-    omega
+  have hrow : partitionRowLen p r = f j := partitionRowLen_eq_of_forall p han hb
   refine ⟨hrow ▸ ha, ?_⟩
   rw [hrow]
   have hcard := congrArg (fun t : Finset ℕ => (t.filter (f j < ·)).card) hs
@@ -215,21 +222,17 @@ private theorem shape_bounds {n m k d : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k)
   obtain ⟨hll, hle⟩ := mem_filter.mp hl
   obtain ⟨hlo, hhi⟩ := mem_Icc.mp hll
   have hl2 : 2 ≤ l := by have := hle; rw [Nat.even_iff] at this; omega
+  dsimp only
   refine ⟨hl2, hhi, hle, ?_, ?_, ?_⟩
   · intro x hx
-    obtain ⟨i, _, rfl⟩ := mem_map.mp ((mem_powersetCard.mp hu).1 hx)
-    simp only [stride_apply]
+    have := mem_map_stride_iff.mp ((mem_powersetCard.mp hu).1 hx)
     omega
   · intro x hx
-    obtain ⟨i, hi, rfl⟩ := mem_map.mp ((mem_powersetCard.mp hb).1 hx)
-    have hi' := mem_range.mp hi
-    simp only [stride_apply]
-    constructor <;> omega
+    have := mem_map_stride_iff.mp ((mem_powersetCard.mp hb).1 hx)
+    omega
   · intro x hx
-    obtain ⟨i, hi, rfl⟩ := mem_map.mp ((mem_powerset.mp hc) hx)
-    have hi' := mem_range.mp hi
-    simp only [stride_apply]
-    constructor <;> omega
+    have := mem_map_stride_iff.mp ((mem_powerset.mp hc) hx)
+    omega
 
 private theorem shape_parities {n m k d : ℕ} (hm : 1 ≤ m) (hme : Even m)
     (hk : 1 ≤ k) (t : Σ _ : ℕ, Finset ℕ × Finset ℕ × Finset ℕ) (ht : t ∈ shapes n m k d) :
@@ -240,15 +243,15 @@ private theorem shape_parities {n m k d : ℕ} (hm : 1 ≤ m) (hme : Even m)
   intro x hx
   simp only [mem_union, mem_singleton] at hx
   rcases hx with ((hxu | rfl) | hxb) | hxc
-  · obtain ⟨i, _, rfl⟩ := mem_map.mp ((mem_powersetCard.mp htU).1 hxu)
-    rw [stride_apply, Nat.odd_iff] at *
+  · have := mem_map_stride_iff.mp ((mem_powersetCard.mp htU).1 hxu)
+    rw [Nat.odd_iff] at hu ⊢
     omega
   · exact ha
-  · obtain ⟨i, _, rfl⟩ := mem_map.mp ((mem_powersetCard.mp htB).1 hxb)
-    rw [stride_apply, Nat.odd_iff] at *
+  · have := mem_map_stride_iff.mp ((mem_powersetCard.mp htB).1 hxb)
+    rw [Nat.odd_iff] at hb ⊢
     omega
-  · obtain ⟨i, _, rfl⟩ := mem_map.mp ((mem_powerset.mp htC) hxc)
-    rw [stride_apply, Nat.odd_iff]
+  · have := mem_map_stride_iff.mp ((mem_powerset.mp htC) hxc)
+    rw [Nat.odd_iff]
     omega
 
 private theorem shape_separated {n m k d : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k)
@@ -375,7 +378,6 @@ private theorem shape_rows {N n m k d : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k)
   have hdu : t.2.1.card = d := (mem_powersetCard.mp hU).2
   let a := m + t.1 - 1
   have ha : a ∈ (t.2.1 ∪ {m + t.1 - 1} ∪ t.2.2.1 ∪ t.2.2.2) := by simp [a]
-  have hap : 1 ≤ a := by dsimp [a]; omega
   have han : a ≤ N := p.le_of_mem_parts (by simpa [hp] using ha)
   have hcol (j : ℕ) : partitionColLen p j =
       ((t.2.1 ∪ {m + t.1 - 1} ∪ t.2.2.1 ∪ t.2.2.2).filter (j ≤ ·)).card := by
@@ -391,12 +393,10 @@ private theorem shape_rows {N n m k d : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k)
     rcases mem_insert.mp hx with rfl | hx
     · exact Or.inl (Or.inl (Or.inr rfl))
     · exact Or.inl (Or.inl (Or.inl hx))
-  have he : (Icc 1 N).filter (fun j => d + 1 ≤ partitionColLen p j) = Icc 1 a := by
-    ext j
-    simp only [mem_filter, mem_Icc, hcol]
+  have hcolA (j : ℕ) : d + 1 ≤ partitionColLen p j ↔ j ≤ a := by
+    rw [hcol]
     constructor
-    · rintro ⟨⟨hj, _⟩, hcard⟩
-      refine ⟨hj, ?_⟩
+    · intro hcard
       by_contra! haj
       have hsub : (t.2.1 ∪ {m + t.1 - 1} ∪ t.2.2.1 ∪ t.2.2.2).filter (j ≤ ·) ⊆ t.2.1 := by
         intro x hx
@@ -406,8 +406,7 @@ private theorem shape_rows {N n m k d : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k)
       have hbound := card_le_card hsub
       rw [hdu] at hbound
       omega
-    · rintro ⟨hj, hja⟩
-      refine ⟨⟨hj, hja.trans han⟩, ?_⟩
+    · intro hja
       have hsub : insert a t.2.1 ⊆ (t.2.1 ∪ {m + t.1 - 1} ∪ t.2.2.1 ∪ t.2.2.2).filter (j ≤ ·) := by
         intro x hx
         refine mem_filter.mpr ⟨hsubA hx, ?_⟩
@@ -419,10 +418,8 @@ private theorem shape_rows {N n m k d : ℕ} (hm : 1 ≤ m) (hk : 1 ≤ k)
       have hcard := card_le_card hsub
       rw [card_insert_of_notMem hnU, hdu] at hcard
       exact hcard
-  refine ⟨?_, ?_⟩
-  · rw [partitionRowLen, he, Nat.card_Icc]
-    dsimp [a]
-  · simpa only [partitionColLen, hp, ← filter_val, card_val] using parts_col hm hk t ht
+  refine ⟨partitionRowLen_eq_of_forall p han hcolA, ?_⟩
+  simpa only [partitionColLen, hp, ← filter_val, card_val] using parts_col hm hk t ht
 
 private theorem shape_qualifies {n m k d : ℕ} {h : ℤ} (hm : 1 ≤ m)
     (hme : Even m) (hk : 1 ≤ k) (hd : (d : ℤ) = k - h - 1)
@@ -544,30 +541,21 @@ private theorem exists_shape {n m k d : ℕ} {h : ℤ} (hm : 1 ≤ m) (hme : Eve
     have hxn : x ≤ n := p.le_of_mem_parts (by simpa [s] using hxs)
     have hox := ho x hxs
     rw [Nat.odd_iff] at hox hmlOdd
-    refine mem_map.mpr ⟨(x - (m + l + 1)) / 2, mem_range.mpr ?_, ?_⟩
-    · omega
-    · rw [stride_apply]
-      omega
+    exact mem_map_stride_iff.mpr (by omega)
   have hb : b ∈ ((range ((l - 2) / 2)).map (stride (m + 1))).powersetCard (k - l) := by
     refine mem_powersetCard.mpr ⟨?_, hbc⟩
     intro x hx
     obtain ⟨hxs, hxm, hxa⟩ := mem_filter.mp hx
     have hox := ho x hxs
     rw [Nat.odd_iff] at hox hmOdd hoa
-    refine mem_map.mpr ⟨(x - (m + 1)) / 2, mem_range.mpr ?_, ?_⟩
-    · omega
-    · rw [stride_apply]
-      omega
+    exact mem_map_stride_iff.mpr (by omega)
   have hc : c ∈ ((range (m / 2)).map (stride 1)).powerset := by
     apply mem_powerset.mpr
     intro x hx
     obtain ⟨hxs, hxm⟩ := mem_filter.mp hx
     have hox := ho x hxs
     rw [Nat.odd_iff] at hox
-    refine mem_map.mpr ⟨(x - 1) / 2, mem_range.mpr ?_, ?_⟩
-    · omega
-    · rw [stride_apply]
-      omega
+    exact mem_map_stride_iff.mpr (by omega)
   have hlower : (2 * k + 2) / 3 ≤ l := by
     have hcard := card_le_card (mem_powersetCard.mp hb).1
     rw [hbc, card_map, card_range] at hcard

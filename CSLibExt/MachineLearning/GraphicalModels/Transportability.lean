@@ -495,7 +495,7 @@ variable {n : ℕ} {D : SelectionDiagram n}
 
 /-- The factor of node `0` of the selection network. (Adapted from the private lemma
 `switchNet_r3_factor_zero` of `DoCalculus.lean`.) -/
-private theorem tp_aux_selNet_factor_zero [DecidableEq α] [Nonempty α] (M : DomainPair α D)
+private theorem tp_aux_selNet_factor_zero [DecidableEq α] (M : DomainPair α D)
     (a c : α) (v : Fin (n + 1) → α) :
     ((M.selNet a c).cpt 0 ((M.selNet a c).paVal 0 v)).weights (v 0) =
       (selPrior a c).weights (v 0) := by
@@ -505,7 +505,7 @@ private theorem tp_aux_selNet_factor_zero [DecidableEq α] [Nonempty α] (M : Do
 /-- The factor of node `j.succ` of the selection network: the target table of `j` when
 `j ∈ D.sel` and `S = c`, the source table otherwise. (Adapted from the private lemma
 `switchNet_r3_factor_succ` of `DoCalculus.lean`.) -/
-private theorem tp_aux_selNet_factor_succ [DecidableEq α] [Nonempty α] (M : DomainPair α D)
+private theorem tp_aux_selNet_factor_succ [DecidableEq α] (M : DomainPair α D)
     (a c : α) (v : Fin (n + 1) → α) (j : Fin n) :
     ((M.selNet a c).cpt j.succ ((M.selNet a c).paVal j.succ v)).weights (v j.succ) =
       if j ∈ D.sel ∧ v 0 = c then

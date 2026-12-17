@@ -128,6 +128,7 @@ def withLineAut
     TwoModels (R := R) (K := K) :=
   { D with lineIso := D.lineIso ≪≫ e }
 
+omit [IsFractionRing R K] in
 /-- Changing the line comparison by an automorphism `e` changes the degree-`m` comparison by the
 `m`-th power of `e`, transported through the power comparison. -/
 theorem powerIso_withLineAut

@@ -92,81 +92,24 @@ theorem shiftedRiordanArray_constantTerm_and_sumCoefficients
       intro k _
       simp [Nat.choose_zero_right]
     rw [hRHS]
-    have stepA : ∀ k ∈ Finset.range (n + 1),
-        (∑ j ∈ Finset.Icc k n, (Nat.choose j k : R) * A n j * r ^ (j - k))
-        = ∑ j ∈ Finset.range (n + 1),
-          (if k ≤ j then (Nat.choose j k : R) * A n j * r ^ (j - k) else 0) := by
-      intro k _
-      have hsub : Finset.Icc k n ⊆ Finset.range (n + 1) := by
-        intro j hj
-        simp only [Finset.mem_Icc, Finset.mem_range] at hj ⊢
-        omega
-      have hcongr : (∑ j ∈ Finset.Icc k n,
-            (Nat.choose j k : R) * A n j * r ^ (j - k))
-          = ∑ j ∈ Finset.Icc k n,
-            (if k ≤ j then (Nat.choose j k : R) * A n j * r ^ (j - k) else 0) := by
-        apply Finset.sum_congr rfl
-        intro j hj
-        simp only [Finset.mem_Icc] at hj
-        simp [hj.1]
-      rw [hcongr]
-      apply Finset.sum_subset hsub
-      intro j hj1 hj2
-      simp only [Finset.mem_range] at hj1
-      simp only [Finset.mem_Icc] at hj2
-      have hjle : j ≤ n := by omega
-      have hnk : ¬ k ≤ j := fun h => hj2 ⟨h, hjle⟩
-      simp [hnk]
-    have eA : (∑ k ∈ Finset.range (n + 1),
+    have hswap : (∑ k ∈ Finset.range (n + 1),
           ∑ j ∈ Finset.Icc k n, (Nat.choose j k : R) * A n j * r ^ (j - k))
-        = ∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          (if k ≤ j then (Nat.choose j k : R) * A n j * r ^ (j - k) else 0) :=
-      Finset.sum_congr rfl (fun k hk => stepA k hk)
-    have eB : (∑ k ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1),
-          (if k ≤ j then (Nat.choose j k : R) * A n j * r ^ (j - k) else 0))
-        = ∑ j ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (n + 1),
-          (if k ≤ j then (Nat.choose j k : R) * A n j * r ^ (j - k) else 0) :=
-      Finset.sum_comm
-    have eC : (∑ j ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (n + 1),
-          (if k ≤ j then (Nat.choose j k : R) * A n j * r ^ (j - k) else 0))
-        = ∑ j ∈ Finset.range (n + 1), A n j * (r + 1) ^ j := by
+        = ∑ j ∈ Finset.range (n + 1), ∑ k ∈ Finset.range (j + 1),
+          (Nat.choose j k : R) * A n j * r ^ (j - k) := by
+      simpa only [Finset.Ico_add_one_right_eq_Icc, ← Nat.range_succ_eq_Icc_zero] using
+        Finset.sum_Ico_Ico_comm 0 (n + 1)
+          (fun k j => (Nat.choose j k : R) * A n j * r ^ (j - k))
+    rw [hswap]
+    apply Finset.sum_congr rfl
+    intro j _
+    have e2 : (∑ k ∈ Finset.range (j + 1),
+          (Nat.choose j k : R) * A n j * r ^ (j - k))
+        = A n j * (∑ k ∈ Finset.range (j + 1),
+          (Nat.choose j k : R) * r ^ (j - k)) := by
+      rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
-      intro j hj
-      have hsub2 : Finset.range (j + 1) ⊆ Finset.range (n + 1) := by
-        intro k hk
-        simp only [Finset.mem_range] at hk ⊢
-        simp only [Finset.mem_range] at hj
-        omega
-      have e1 : (∑ k ∈ Finset.range (n + 1),
-            (if k ≤ j then (Nat.choose j k : R) * A n j * r ^ (j - k) else 0))
-          = ∑ k ∈ Finset.range (j + 1),
-            (Nat.choose j k : R) * A n j * r ^ (j - k) := by
-        have hcongr2 : (∑ k ∈ Finset.range (j + 1),
-              (Nat.choose j k : R) * A n j * r ^ (j - k))
-            = ∑ k ∈ Finset.range (j + 1),
-              (if k ≤ j then (Nat.choose j k : R) * A n j * r ^ (j - k) else 0) := by
-          apply Finset.sum_congr rfl
-          intro k hk
-          simp only [Finset.mem_range] at hk
-          have hkj : k ≤ j := by omega
-          simp [hkj]
-        rw [hcongr2]
-        symm
-        apply Finset.sum_subset hsub2
-        intro k hk1 hk2
-        simp only [Finset.mem_range] at hk1 hk2
-        have hnk : ¬ k ≤ j := by omega
-        simp [hnk]
-      rw [e1]
-      have e2 : (∑ k ∈ Finset.range (j + 1),
-            (Nat.choose j k : R) * A n j * r ^ (j - k))
-          = A n j * (∑ k ∈ Finset.range (j + 1),
-            (Nat.choose j k : R) * r ^ (j - k)) := by
-        rw [Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro k _
-        ring
-      rw [e2, shiftedRiordan_aux_binom r j]
-    rw [eA, eB, eC]
+      intro k _
+      ring
+    rw [e2, shiftedRiordan_aux_binom r j]
 
 end MetaMathlibExt
