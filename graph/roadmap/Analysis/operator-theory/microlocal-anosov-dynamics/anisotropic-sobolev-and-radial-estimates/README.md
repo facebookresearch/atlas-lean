@@ -11,3 +11,7 @@ Symplectic lift of Anosov flows to the punctured cotangent bundle, Faure–Sjös
 - [Global microlocal propagation estimate along Anosov bicharacteristics](propagation-along-anosov-bicharacteristics.md)
 - [Fredholm property of the Anosov generator on anisotropic Sobolev spaces](fredholm-property-of-anosov-generator.md)
 - [Independence of Pollicott–Ruelle resonances from the escape function](independence-of-resonances-from-escape-function.md)
+- [Local pseudodifferential symbols of order m](local-pseudodifferential-symbol-class.md)
+- [Microsupport of a bundle pseudodifferential operator](pseudodifferential-operator-microsupport.md)
+- [A growing homogeneous fiber weight near a radial sink](radial-sink-growing-fiber-weight.md)
+- [Uniform sign bound for a regularized radial sink commutant symbol](radial-sink-regularized-symbol-sign.md)
