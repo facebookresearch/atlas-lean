@@ -100,7 +100,10 @@ of equilibrium prices is $E(\omega) = \{p \in S : Z_\omega(p) = 0\}$, and the Ja
 $J_\omega(p)$ is the $(\ell - 1) \times (\ell - 1)$ matrix of partial derivatives
 $\partial Z^h_\omega / \partial p^k$ for $h, k \le \ell - 1$. The economy $\omega$ is regular if
 $J_\omega(p)$ is nonsingular at every $p \in E(\omega)$, and critical otherwise; let
-$C \subseteq \Omega$ be the set of critical economies. Then:
+$C \subseteq \Omega$ be the set of critical economies. Debreu (1970, Theorem 1; not read;
+unverified) states that, for continuously differentiable demand functions, almost every
+economy is regular and a regular economy has finitely many equilibria, which depend smoothly
+on the economy near it. The statement to prove here:
 
 1. $\Omega \setminus C$ is open, and $C$ has Lebesgue measure zero;
 2. every regular $\omega$ has finitely many equilibrium prices;
@@ -108,7 +111,7 @@ $C \subseteq \Omega$ be the set of critical economies. Then:
    maps $g_1, \dots, g_k$ on $U$ with pairwise distinct values at each point such that
    $E(\omega) = \{g_1(\omega), \dots, g_k(\omega)\}$ for every $\omega \in U$.
 
-Source: Gerard Debreu, "Economies with a Finite Set of Equilibria", Econometrica 38(3):387–392,
+Source: Gerard Debreu, *Economies with a Finite Set of Equilibria*, Econometrica 38(3):387–392,
 1970, https://doi.org/10.2307/1909545, Theorem 1, the theorem on critical economies for
 continuously differentiable demand functions (not read; unverified). -/
 public theorem_wanted debreu_regular_economies_finite {n m : ℕ} (hm : 0 < m)
@@ -138,12 +141,14 @@ $E(\omega) = \{p \in S : Z_\omega(p) = 0\}$, and Jacobian $J_\omega(p)$, the mat
 $\partial Z^h_\omega / \partial p^k$ for $h, k \le \ell - 1$, and suppose $\omega$ is regular:
 $J_\omega(p)$ is nonsingular at every $p \in E(\omega)$. The index of $p \in E(\omega)$ is
 $\operatorname{sign} \det(-J_\omega(p))$: $1$ if $\det(-J_\omega(p)) > 0$ and $-1$ otherwise.
-Then $E(\omega)$ is finite and
-$\sum_{p \in E(\omega)} \operatorname{sign} \det(-J_\omega(p)) = 1$. Hence $E(\omega)$ has an
-odd number of elements, so it is nonempty, and it is a singleton when $\det(-J_\omega(p)) > 0$
-for every $p \in E(\omega)$.
+Dierker (1972, the first remark; not read; unverified) states that the indices of the
+equilibria of a regular economy sum to $1$, so that their number is odd. The statement to
+prove here: $E(\omega)$ is finite,
+$\sum_{p \in E(\omega)} \operatorname{sign} \det(-J_\omega(p)) = 1$, $E(\omega)$ has an odd
+number of elements and is nonempty, and it is a singleton when $\det(-J_\omega(p)) > 0$ for
+every $p \in E(\omega)$.
 
-Source: Egbert Dierker, "Two Remarks on the Number of Equilibria of an Economy", Econometrica
+Source: Egbert Dierker, *Two Remarks on the Number of Equilibria of an Economy*, Econometrica
 40(5):951–953, 1972, https://doi.org/10.2307/1912091, the first remark, the index formula and
 the odd number of equilibria of a regular economy (not read; unverified). -/
 public theorem_wanted dierker_index_sum_eq_one {n m : ℕ} (hm : 0 < m)
@@ -205,7 +210,10 @@ $B = \{(p, w, \omega_1, \dots, \omega_{m-1}) \in S \times (0, \infty) \times
 $(p, w, \omega_1, \dots, \omega_{m-1}) \in B$ let
 $g(p, w, \omega_1, \dots, \omega_{m-1}) = \sum_i f_i(p, w_i) - \sum_{i < m} \omega_i$, where
 $w_i = p \cdot \omega_i$ for $i < m$ and $w_m = w$. A $C^r$ diffeomorphism from $A$ onto $A'$
-is a $C^r$ map from $A$ into $A'$ with a $C^r$ inverse from $A'$ into $A$. Then:
+is a $C^r$ map from $A$ into $A'$ with a $C^r$ inverse from $A'$ into $A$. Balasko (1975,
+both works below; not read; unverified) states that the equilibrium manifold is parametrized
+through the chart $\varphi$ and is diffeomorphic to $\mathbb{R}^{\ell m}$. The statement to
+prove here:
 
 1. $\mathcal{E}^{+}$ is closed in $\Omega^{+}$;
 2. $\varphi$ is a $C^r$ diffeomorphism from $\mathcal{E}^{+}$ onto $B$;
@@ -216,10 +224,10 @@ is a $C^r$ map from $A$ into $A'$ with a $C^r$ inverse from $A'$ into $A$. Then:
    $\mathcal{E}^{+}$, equal to the set of $(p, \omega) \in S \times (\mathbb{R}^\ell_{++})^m$
    with $\sum_i (f_i(p, p \cdot \omega_i) - \omega_i) = 0$.
 
-Sources: Yves Balasko, "Some results on uniqueness and on stability of equilibrium in general
-equilibrium theory", Journal of Mathematical Economics 2(2):95–118, 1975,
+Sources: Yves Balasko, *Some results on uniqueness and on stability of equilibrium in general
+equilibrium theory*, Journal of Mathematical Economics 2(2):95–118, 1975,
 https://doi.org/10.1016/0304-4068(75)90017-8, Section 2, the equilibrium manifold and its
-parametrization (not read; unverified); Yves Balasko, "The Graph of the Walras Correspondence",
+parametrization (not read; unverified); Yves Balasko, *The Graph of the Walras Correspondence*,
 Econometrica 43(5/6):907–912, 1975, https://doi.org/10.2307/1911333, the main theorem of the
 note, the graph of the Walras correspondence is diffeomorphic to $\mathbb{R}^{\ell m}$
 (not read; unverified). -/
@@ -255,11 +263,12 @@ $P$-matrix if all of its principal minors are positive. Let $n \ge 1$ and let
 $R = \prod_{i=1}^n I_i \subseteq \mathbb{R}^n$ be a closed rectangular region, each $I_i$ a
 closed interval of $\mathbb{R}$ with nonempty interior, possibly unbounded. Let
 $F \colon \mathbb{R}^n \to \mathbb{R}^n$ be differentiable at every point of $R$, with Jacobian
-matrix $DF(x) = (\partial F_i / \partial x_j(x))$ a $P$-matrix for every $x \in R$. Then $F$ is
-injective on $R$.
+matrix $DF(x) = (\partial F_i / \partial x_j(x))$ a $P$-matrix for every $x \in R$. Gale and
+Nikaido (1965, Theorem 4; not read; unverified) state that such an $F$ is injective on $R$.
+The statement to prove here: $F$ is injective on $R$.
 
-Source: David Gale and Hukukane Nikaido, "The Jacobian matrix and global univalence of
-mappings", Mathematische Annalen 159(2):81–93, 1965, https://doi.org/10.1007/bf01360282,
+Source: David Gale and Hukukane Nikaido, *The Jacobian matrix and global univalence of
+mappings*, Mathematische Annalen 159(2):81–93, 1965, https://doi.org/10.1007/bf01360282,
 Theorem 4, univalence on a closed rectangular region under a $P$-matrix Jacobian
 (not read; unverified). -/
 public theorem_wanted gale_nikaido_global_univalence {n : ℕ} (hn : 1 ≤ n) (I : Fin n → Set ℝ)
@@ -287,14 +296,15 @@ $E(\omega) = \{p \in S : Z_\omega(p) = 0\}$, and Jacobian $J_\omega(p)$, the
 $(\ell - 1) \times (\ell - 1)$ matrix of $\partial Z^h_\omega / \partial p^k(p)$ for
 $h, k \le \ell - 1$. Suppose that $-J_\omega(\hat{p}, 1)$ has all of its principal minors
 positive for every $\hat{p} \in \mathbb{R}^{\ell - 1}_{++}$, where $(\hat{p}, 1)$ is the price
-vector with numeraire price $1$. Then $E(\omega)$ has at most one element.
+vector with numeraire price $1$. Gale and Nikaido (1965, Theorem 4; not read; unverified)
+state that a map whose Jacobian matrix is a $P$-matrix at every point of a closed rectangular
+region is injective on it. The statement to prove here, a corollary for exchange economies:
+$E(\omega)$ has at most one element. The source does not prove this corollary.
 
-This is derived here from the global univalence theorem through Walras's law and injectivity on
-the cubes $[1/k, k]^{\ell - 1}$.
-
-Source: David Gale and Hukukane Nikaido, "The Jacobian matrix and global univalence of
-mappings", Mathematische Annalen 159(2):81–93, 1965, https://doi.org/10.1007/bf01360282,
-Theorem 4, applied to the excess demand in numeraire coordinates (not read; unverified). -/
+Source: David Gale and Hukukane Nikaido, *The Jacobian matrix and global univalence of
+mappings*, Mathematische Annalen 159(2):81–93, 1965, https://doi.org/10.1007/bf01360282,
+Theorem 4, the univalence theorem on closed rectangular regions under a $P$-matrix Jacobian
+(not read; unverified). -/
 public theorem_wanted gale_nikaido_uniqueness_of_equilibrium {n m : ℕ} (hm : 0 < m)
     (f : Fin m → (Fin (n + 2) → ℝ) × ℝ → Fin (n + 2) → ℝ) (hf : ∀ i, IsSmoothDemand 1 (f i))
     (ω : Fin m → Fin (n + 2) → ℝ) (hω : ω ∈ endowmentSpace (n + 2) m)
@@ -330,7 +340,10 @@ on it. A feasible allocation is a family $x$ with $x_i \in \mathbb{R}^\ell_+$ an
 $\sum_i x_i \le \omega$; for weights $\alpha$ in the simplex
 $\Delta = \{\alpha \in \mathbb{R}^m_+ : \sum_i \alpha_i = 1\}$, $x$ solves the welfare problem
 $W(\alpha)$ if it is feasible and maximizes $\sum_i \alpha_i u_i(x_i)$ over feasible
-allocations. Then:
+allocations. Negishi (1960, Sections 2–3; not read; unverified) states that competitive
+equilibrium allocations are welfare maxima for suitable weights, with supporting prices, and
+obtains an equilibrium by a fixed-point argument over the welfare weights. The statement to
+prove here:
 
 1. every competitive equilibrium allocation solves $W(\alpha)$ for some $\alpha \in \Delta$;
 2. if $\alpha \in \Delta$, $\alpha \gg 0$, and $x$ solves $W(\alpha)$, then
@@ -344,11 +357,10 @@ allocations. Then:
    differentiable at $x_i$, then $Du_i(x_i) = \lambda_i p$ for some $\lambda_i > 0$, and $x$
    solves $W(\alpha)$ for $\alpha_i = \lambda_i^{-1} / \sum_j \lambda_j^{-1}$.
 
-Parts 1–3 are Negishi's; part 4 is derived here from the first-order conditions of the
-consumers' problems and part 1.
+The source does not prove part 4.
 
-Source: Takashi Negishi, "Welfare Economics and Existence of an Equilibrium for a Competitive
-Economy", Metroeconomica 12(2–3):92–97, 1960,
+Source: Takashi Negishi, *Welfare Economics and Existence of an Equilibrium for a Competitive
+Economy*, Metroeconomica 12(2–3):92–97, 1960,
 https://doi.org/10.1111/j.1467-999x.1960.tb00275.x, Sections 2–3, the welfare maximum with its
 supporting prices (parts 1 and 2) and the fixed-point argument over the welfare weights
 (part 3) (not read; unverified). -/

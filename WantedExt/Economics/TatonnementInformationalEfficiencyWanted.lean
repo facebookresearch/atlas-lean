@@ -59,7 +59,10 @@ consumers, indices taken modulo $3$. Consumer $i$ owns one unit of commodity $i$
 Leontief utility $u_i(x) = \min(x_i, x_{i+1})$, so at prices $p \in \mathbb{R}^3_{++}$ the
 budget set is $\{x \in \mathbb{R}^3_+ : p \cdot x \le p_i\}$. Let $d_i(p)$ be the bundle with
 $p_i / (p_i + p_{i+1})$ units of each of commodities $i$ and $i + 1$ and nothing of the third,
-and let $Z_i(p) = p_i / (p_i + p_{i+1}) + p_{i-1} / (p_{i-1} + p_i) - 1$. Then:
+and let $Z_i(p) = p_i / (p_i + p_{i+1}) + p_{i-1} / (p_{i-1} + p_i) - 1$. Scarf (1960,
+Section 3, the first example; not read; unverified) states that in this economy the
+tâtonnement does not converge to an equilibrium from initial prices off the equilibrium ray.
+The statement to prove here:
 
 1. $d_i(p)$ lies in the budget set and is the unique maximizer of $u_i$ on it, and
    $Z(p) = \sum_i (d_i(p) - e_i)$, where $e_i$ is the $i$-th unit vector;
@@ -72,7 +75,7 @@ and let $Z_i(p) = p_i / (p_i + p_{i+1}) + p_{i-1} / (p_{i-1} + p_i) - 1$. Then:
    least some $\delta > 0$ from every point $(c, c, c)$, and does not converge to an
    equilibrium price.
 
-Source: Herbert Scarf, "Some Examples of Global Instability of the Competitive Equilibrium",
+Source: Herbert Scarf, *Some Examples of Global Instability of the Competitive Equilibrium*,
 International Economic Review 1(3):157–172, 1960, https://doi.org/10.2307/2556215, Section 3,
 the first example, three consumers with Leontief utilities (not read; unverified). -/
 public theorem_wanted scarf_global_instability_tatonnement :
@@ -113,11 +116,13 @@ For $n \ge 1$ let $\Delta = \{p \in \mathbb{R}^n_+ : \sum_i p_i = 1\}$ be the pr
 $(\mathrm{W}_n)$ be the proposition that every continuous $Z \colon \Delta \to \mathbb{R}^n$
 satisfying Walras's law $p \cdot Z(p) = 0$ on $\Delta$ has some $p^* \in \Delta$ with
 $Z(p^*) \le 0$ coordinatewise, and let $(\mathrm{B}_n)$ be the proposition that every
-continuous $f \colon \Delta \to \Delta$ has a fixed point. Then $(\mathrm{W}_n)$ holds if and
-only if $(\mathrm{B}_n)$ holds; moreover, if $Z$ satisfies Walras's law on $\Delta$ and
+continuous $f \colon \Delta \to \Delta$ has a fixed point. Uzawa (1962, the theorem of the
+paper; not read; unverified) states that Walras's existence theorem and Brouwer's fixed point
+theorem are equivalent. The statement to prove here: $(\mathrm{W}_n)$ holds if and only if
+$(\mathrm{B}_n)$ holds; moreover, if $Z$ satisfies Walras's law on $\Delta$ and
 $p^* \in \Delta$ has $Z(p^*) \le 0$, then $Z_i(p^*) = 0$ whenever $p^*_i > 0$.
 
-Source: Hirofumi Uzawa, "Walras's Existence Theorem and Brouwer's Fixed-Point Theorem", The
+Source: Hirofumi Uzawa, *Walras's Existence Theorem and Brouwer's Fixed-Point Theorem*, The
 Economic Studies Quarterly 13(1):59–62, 1962; reprinted in Preference, Production, and Capital,
 Cambridge University Press, 1989, pp. 175–178, https://doi.org/10.1017/cbo9780511664496.013,
 the theorem of the paper and its proof by the two reductions (not read; unverified). -/
@@ -216,7 +221,11 @@ $V(\lambda) = \sigma_\varepsilon^2 + \sigma_\theta^2 k^2 \sigma_x^2 / (\sigma_\t
 \sigma_x^2)$ for $\lambda \in (0, 1]$ and $V(0) = \sigma_\theta^2 + \sigma_\varepsilon^2$, and
 $\gamma(\lambda) = e^{ac} \sqrt{\sigma_\varepsilon^2 / V(\lambda)}$. An overall equilibrium is a
 $\lambda^* \in [0, 1]$ with $\gamma(\lambda^*) = 1$ if $0 < \lambda^* < 1$, $\gamma(0) \ge 1$ if
-$\lambda^* = 0$, and $\gamma(1) \le 1$ if $\lambda^* = 1$. Then:
+$\lambda^* = 0$, and $\gamma(1) \le 1$ if $\lambda^* = 1$. Grossman and Stiglitz
+(1980; not read; unverified) state that in this model a rational expectations equilibrium
+exists for every fraction of informed traders, that without supply noise and with a cheap
+enough signal there is no overall equilibrium, and that with supply noise there is exactly
+one, at which the price does not reveal $\theta$. The statement to prove here:
 
 0. the conditional variances are almost surely constant:
    $\operatorname{Var}(u \mid w_\lambda) = \sigma_\varepsilon^2 + \sigma_\theta^2 k^2
@@ -235,19 +244,15 @@ $\lambda^* = 0$, and $\gamma(1) \le 1$ if $\lambda^* = 1$. Then:
    and $\beta \ne 0$ the variable $\theta$ is not almost surely a measurable function of the
    price $\alpha + \beta w_{\lambda^*}$.
 
-Part 1 is Theorems 1 and 2 of Grossman–Stiglitz, part 2 their Theorem 5(a), and part 3 their
-Theorem 3 and Corollary 1; part 0 is the Gaussian computation of Brunnermeier's Section 3.1.1;
-Grossman's paper supplies the fully revealing equilibrium of the model without noise.
-
-Sources: Sanford J. Grossman and Joseph E. Stiglitz, "On the Impossibility of Informationally
-Efficient Markets", The American Economic Review 70(3):393–408, 1980,
+Sources: Sanford J. Grossman and Joseph E. Stiglitz, *On the Impossibility of Informationally
+Efficient Markets*, The American Economic Review 70(3):393–408, 1980,
 https://www.jstor.org/stable/1805228, Theorem 1 and Theorem 2 (part 1), Theorem 5(a) (part 2),
-Theorem 3 and Corollary 1 (part 3) (not read; unverified); Sanford J. Grossman, "On the
-Efficiency of Competitive Stock Markets Where Trades Have Diverse Information", The Journal of
+Theorem 3 and Corollary 1 (part 3) (not read; unverified); Sanford J. Grossman, *On the
+Efficiency of Competitive Stock Markets Where Trades Have Diverse Information*, The Journal of
 Finance 31(2):573–585, 1976, https://doi.org/10.1111/j.1540-6261.1976.tb01907.x, Section I, the
 fully revealing price of the model without supply noise (not read; unverified); Markus K.
 Brunnermeier, Asset Pricing under Asymmetric Information, Oxford University Press, 2001,
-https://doi.org/10.1093/0198296983.001.0001, Section 3.1.1, "Competitive REE", pp. 65–72, the
+https://doi.org/10.1093/0198296983.001.0001, Section 3.1.1, *Competitive REE*, pp. 65–72, the
 conditional variances of part 0 (not read; unverified). -/
 public theorem_wanted grossman_stiglitz_impossibility {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (θ ε xs : Ω → ℝ) (θbar xbar a c W₀ : ℝ)
@@ -341,17 +346,20 @@ the endowment is ex ante Pareto optimal if no feasible $y$ has $U_i(y_i) \ge U_i
 $i$ with strict inequality for some $i$. Suppose the endowment is ex ante Pareto optimal, let
 $t$ be a trade ($e + t$ is a feasible allocation), and let $s_0$ be a state at which the event
 that $t$ is acceptable to every agent, $U_i(e_i + t_i \mid \mathcal{P}_i(s)) \ge U_i(e_i \mid
-\mathcal{P}_i(s))$, is common knowledge: it holds at every $s \in \mathcal{M}(s_0)$. Then every
-agent is indifferent, $U_i(e_i + t_i \mid \mathcal{P}_i(s)) = U_i(e_i \mid \mathcal{P}_i(s))$
+\mathcal{P}_i(s))$, is common knowledge: it holds at every $s \in \mathcal{M}(s_0)$. Milgrom
+and Stokey (1982, Section 2, Theorem 1; not read; unverified) state that, from an ex ante
+Pareto optimal endowment, a trade whose acceptability to every agent is common knowledge
+leaves every agent indifferent. The statement to prove here: every agent is indifferent,
+$U_i(e_i + t_i \mid \mathcal{P}_i(s)) = U_i(e_i \mid \mathcal{P}_i(s))$
 for every $i$ and every $s \in \mathcal{M}(s_0)$; and if every $v_i(\cdot, s)$ is strictly
 concave on $\mathbb{R}^\ell_+$, then $t_i(s) = 0$ for every $i$ and every
 $s \in \mathcal{M}(s_0)$.
 
-Sources: Paul Milgrom and Nancy Stokey, "Information, trade and common knowledge", Journal of
+Sources: Paul Milgrom and Nancy Stokey, *Information, trade and common knowledge*, Journal of
 Economic Theory 26(1):17–27, 1982, https://doi.org/10.1016/0022-0531(82)90046-1, Section 2,
 Theorem 1 (not read; unverified); Markus K. Brunnermeier, Asset Pricing under Asymmetric
 Information, Oxford University Press, 2001, https://doi.org/10.1093/0198296983.001.0001,
-Section 2.1, "No-Trade Theorems", pp. 30–37 (not read; unverified). -/
+Section 2.1, *No-Trade Theorems*, pp. 30–37 (not read; unverified). -/
 public theorem_wanted milgrom_stokey_no_trade {S : Type*} [Fintype S] {n ℓ : ℕ}
     (E : InformationEconomy S n ℓ) (hE : E.IsValid) (hpo : E.EndowIsParetoOptimal)
     (t : Fin n → S → Fin ℓ → ℝ) (ht : E.IsFeasible fun i s => E.endow i s + t i s) (s₀ : S)

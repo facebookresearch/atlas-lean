@@ -147,14 +147,15 @@ Assume, for every trader $t$:
   $\{w \in \Omega : z \succ_t w\}$ are open in $\Omega$;
 - (A3) *desirability*: $w \succ_t z$ whenever $w, z \in \Omega$, $w \ge z$ and $w \ne z$.
 
-Then $\operatorname{Core}(\mathcal{E})$ is the set of competitive allocations, and every
-competitive equilibrium price satisfies $p \gg 0$. No convexity is assumed. The clause
-$p \gg 0$ is derived here from desirability and $\mu(T) > 0$.
+Aumann (1964, Section 2, the Theorem; not read; unverified) states that, under (A0)–(A3)
+and with no convexity assumed, $\operatorname{Core}(\mathcal{E})$ is the set of competitive
+allocations. The statement to prove here: $\operatorname{Core}(\mathcal{E})$ is the set of
+competitive allocations, and every competitive equilibrium price satisfies $p \gg 0$. The
+source does not prove the clause $p \gg 0$.
 
-Source: Robert J. Aumann, "Markets with a Continuum of Traders", Econometrica 32(1/2):39–50,
-1964, https://doi.org/10.2307/1913732, Section 2, the Theorem ("The core coincides with the set
-of equilibrium allocations") under assumptions (2.1)–(2.4), proved in Section 4
-(not read; unverified). -/
+Source: Robert J. Aumann, *Markets with a Continuum of Traders*, Econometrica 32(1/2):39–50,
+1964, https://doi.org/10.2307/1913732, Section 2, the Theorem under assumptions (2.1)–(2.4),
+proved in Section 4 (not read; unverified). -/
 public theorem_wanted aumann_core_eq_competitive {T : Type*} [MeasurableSpace T] {ℓ : ℕ}
     (E : ContinuumEconomy T ℓ) (hE : IsAtomlessContinuumEconomy E) (h0 : IsOrdered E)
     (h1 : AggregatePositive E) (h2 : IsContinuousPref E) (h3 : IsStrictlyMonotone E) :
@@ -177,12 +178,14 @@ and transitive relation on $\Omega$), (A1) aggregate positivity $\int_T e \, d\m
 $\{w \in \Omega : z \succ_t w\}$ are open in $\Omega$), (A3) desirability ($w \succ_t z$
 whenever $w, z \in \Omega$, $w \ge z$, $w \ne z$), and (A4) joint measurability (the set
 $\{(t, w, z) \in T \times \Omega \times \Omega : w \succ_t z\}$ is measurable for the product
-$\sigma$-algebra). Then $\mathcal{E}$ has a competitive equilibrium $(p, x)$, and every
-competitive equilibrium price satisfies $p \gg 0$. Preferences need not be convex. The clause
-$p \gg 0$ is derived here from desirability and $\mu(T) > 0$.
+$\sigma$-algebra). Aumann (1966, Section 2, the Main Theorem; not read; unverified) states
+that, under (A0)–(A4) and with no convexity assumed, $\mathcal{E}$ has a competitive
+equilibrium. The statement to prove here: $\mathcal{E}$ has a competitive equilibrium
+$(p, x)$, and every competitive equilibrium price satisfies $p \gg 0$. The source does not
+prove the clause $p \gg 0$.
 
-Source: Robert J. Aumann, "Existence of Competitive Equilibria in Markets with a Continuum of
-Traders", Econometrica 34(1):1–17, 1966, https://doi.org/10.2307/1909854, Section 2, the Main
+Source: Robert J. Aumann, *Existence of Competitive Equilibria in Markets with a Continuum of
+Traders*, Econometrica 34(1):1–17, 1966, https://doi.org/10.2307/1909854, Section 2, the Main
 Theorem under assumptions (2.1)–(2.4), deduced in Section 6 from the Auxiliary Theorem of
 Section 3 (not read; unverified). -/
 public theorem_wanted aumann_exists_competitiveEquilibrium {T : Type*} [MeasurableSpace T]
@@ -194,15 +197,13 @@ public theorem_wanted aumann_exists_competitiveEquilibrium {T : Type*} [Measurab
 
 /-- **Shapley–Folkman lemma.** Let $n \ge 1$ and $m \ge 1$, and let $S_1, \dots, S_m$ be
 nonempty compact subsets of $\mathbb{R}^n$. Let $x$ lie in the convex hull of the Minkowski sum
-$S_1 + \dots + S_m = \{s_1 + \dots + s_m : s_i \in S_i\}$. Then there are points
-$y_i \in \operatorname{conv} S_i$ with $y_1 + \dots + y_m = x$ and $y_i \in S_i$ for all but at
-most $n$ indices $i$.
+$S_1 + \dots + S_m = \{s_1 + \dots + s_m : s_i \in S_i\}$. Starr (1969, Appendix 2, Lemma 2
+and its Corollary; not read; unverified), reproducing Shapley and Folkman, states that for
+$m > n$ there are points $y_i \in \operatorname{conv} S_i$ with $y_1 + \dots + y_m = x$ and
+$y_i \in S_i$ for all but at most $n$ indices $i$. The statement to prove here: such points
+exist for every $m \ge 1$. The source states the lemma for $m > n$ only.
 
-The source states the lemma for $m > n$; the case $m \le n$ is derived here from
-$\operatorname{conv}(S_1 + \dots + S_m) = \operatorname{conv} S_1 + \dots$
-$+ \operatorname{conv} S_m$.
-
-Source: Ross M. Starr, "Quasi-Equilibria in Markets with Non-Convex Preferences", Econometrica
+Source: Ross M. Starr, *Quasi-Equilibria in Markets with Non-Convex Preferences*, Econometrica
 37(1):25–38, 1969, https://doi.org/10.2307/1909201, Appendix 2, Lemma 2 and its Corollary, which
 Starr reproduces from Shapley and Folkman (not read; unverified). -/
 public theorem_wanted shapley_folkman_lemma {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m)
@@ -219,17 +220,19 @@ $D_i \subseteq \mathbb{R}^\ell_+$ at a fixed price, not necessarily convex. Supp
 an equilibrium price of the convexified economy,
 $0 \in \sum_i (\operatorname{conv} D_i - \omega_i)$, that is, some $y_i \in \operatorname{conv} D_i$
 have $\sum_i y_i = \sum_i \omega_i$, and that each $D_i$ lies in the closed Euclidean ball of
-radius $L \ge 0$ about some center $c_i$. Then there are $x_i \in D_i$ with
+radius $L \ge 0$ about some center $c_i$. Starr (1969, Appendix 2 and Section 5, Theorem 2;
+not read; unverified) states that some $x_i \in D_i$ satisfy the first bound below, the
+Appendix 2 bound with every radius at most $L$. The statement to prove here: there are
+$x_i \in D_i$ with
 $$\Bigl\lVert \sum_i x_i - \sum_i \omega_i \Bigr\rVert^2 \le \min(\ell, m)\, L^2,$$
 that is $\lVert \sum_i x_i - \sum_i \omega_i \rVert \le \sqrt{\min(\ell, m)}\, L$ for the
 Euclidean norm, and the per-consumer excess demand satisfies
 $\lVert (\sum_i x_i - \sum_i \omega_i) / m \rVert^2 \le \ell L^2 / m^2$, that is
 $\lVert (\sum_i x_i - \sum_i \omega_i) / m \rVert \le \sqrt{\ell}\, L / m$.
 
-The bound is the Appendix 2 form with every radius at most $L$; the per-consumer form is
-derived here from $\min(\ell, m) \le \ell$.
+The source does not state the per-consumer bound.
 
-Source: Ross M. Starr, "Quasi-Equilibria in Markets with Non-Convex Preferences", Econometrica
+Source: Ross M. Starr, *Quasi-Equilibria in Markets with Non-Convex Preferences*, Econometrica
 37(1):25–38, 1969, https://doi.org/10.2307/1909201, Appendix 2 (the Shapley–Folkman theorem
 bounding the squared distance by the sum of the $\min(m, n)$ largest squared radii, and Starr's
 corollary) and Theorem 2 of Section 5, which applies it to excess demand sets
@@ -287,13 +290,15 @@ complete and transitive weak preferences $\succsim_i$ on $L^\infty_+$ such that,
   $z \ne 0$;
 - (B4) there is $\varepsilon > 0$ with $\omega_i \ge \varepsilon$ almost everywhere.
 
-Then there are $p \in L^1$ with $p \ge 0$ almost everywhere and $p \ne 0$, and
+Bewley (1972, Theorem 1; not read; unverified) states that, under these assumptions, the
+economy has a competitive equilibrium. The statement to prove here: there are $p \in L^1$ with
+$p \ge 0$ almost everywhere and $p \ne 0$, and
 $x_1, \dots, x_m \in L^\infty_+$ with $\sum_i x_i = \sum_i \omega_i$, such that each $x_i$ lies
 in the budget set $\{y \in L^\infty_+ : \langle p, y \rangle \le \langle p, \omega_i \rangle\}$
 and $x_i \succsim_i y$ for every $y$ in it.
 
-Source: Truman F. Bewley, "Existence of equilibria in economies with infinitely many
-commodities", Journal of Economic Theory 4(3):514–540, 1972,
+Source: Truman F. Bewley, *Existence of equilibria in economies with infinitely many
+commodities*, Journal of Economic Theory 4(3):514–540, 1972,
 https://doi.org/10.1016/0022-0531(72)90136-6, Theorem 1, the existence theorem for the commodity
 space $L^\infty$ with Mackey-continuous preferences (not read; unverified). -/
 public theorem_wanted bewley_exists_equilibrium {M : Type*} [MeasurableSpace M]
@@ -349,16 +354,18 @@ transitive weak preferences $\succsim_i$ on $L_+$ such that, for every $i$:
 - (M4) $\omega = \sum_i \omega_i$ satisfies $\omega \ge 0$ and $\omega \ne 0$;
 - (M5) the order interval $[0, \omega]$ is $\sigma(L, L')$-compact.
 
-Then there are $p \in L'$ with $p \ne 0$ and $p(x) \ge 0$ for every $x \in L_+$, and
+Mas-Colell (1986, Theorem 1; not read; unverified) states that, under these assumptions,
+the economy has a quasi-equilibrium. The statement to prove here: there are $p \in L'$ with
+$p \ne 0$ and $p(x) \ge 0$ for every $x \in L_+$, and
 $x_1, \dots, x_m \in L_+$ with $\sum_i x_i = \omega$, forming a quasi-equilibrium: for every
 $i$, $p(x_i) = p(\omega_i)$, and $p(y) \ge p(\omega_i)$ for every $y \in L_+$ with
 $y \succsim_i x_i$.
 
-Sources: Andreu Mas-Colell, "The Price Equilibrium Existence Problem in Topological Vector
-Lattices", Econometrica 54(5):1039–1054, 1986, https://www.jstor.org/stable/1912321, Theorem 1,
+Sources: Andreu Mas-Colell, *The Price Equilibrium Existence Problem in Topological Vector
+Lattices*, Econometrica 54(5):1039–1054, 1986, https://www.jstor.org/stable/1912321, Theorem 1,
 the quasi-equilibrium existence theorem under uniform properness (not read; unverified);
-Charalambos D. Aliprantis, Rabee Tourky and Nicholas C. Yannelis, "Cone Conditions in General
-Equilibrium Theory", Journal of Economic Theory 92(1):96–121, 2000,
+Charalambos D. Aliprantis, Rabee Tourky and Nicholas C. Yannelis, *Cone Conditions in General
+Equilibrium Theory*, Journal of Economic Theory 92(1):96–121, 2000,
 https://doi.org/10.1006/jeth.1999.2622, Definition 2.1(1), uniform properness in the form (M3)
 (not read; unverified). -/
 public theorem_wanted masColell_exists_quasiEquilibrium (L : Type*) [AddCommGroup L]
