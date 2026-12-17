@@ -10,12 +10,9 @@ Nečiporuk's method, which gives the corresponding bound for MKTP, does not appl
 
 ## Expansion
 
-The pseudorandom generator of Impagliazzo, Meka and Zuckerman, analyzed for these models, has seed length $s^{2/3+o(1)}$ and fools nondeterministic, co-nondeterministic and parity branching programs of size $s$. Its outputs are truth tables of small circuit complexity, so a small program for MCSP would accept all of them while rejecting most uniformly random truth tables, which have large circuit complexity. Balancing the seed length against $N$ gives the size bound $N^{1.5-o(1)}$.
+The local hitting-set lemma isolates the distinguishing argument. A correct program for the chosen MCSP threshold accepts every generator output if all output truth tables have circuit size within that threshold. By Shannon's counting bound, a threshold of $o(N/\log N)$ makes the program reject all but an $o(1)$ fraction of uniform truth tables. Its complement therefore accepts at least half of all truth tables but misses the generator's entire range, contradicting hitting-set security for the complement class.
 
-
-Known unstated proof prerequisites needed before this node is ready for formalization:
-
-- Impagliazzo–Meka–Zuckerman pseudorandom generator for nondeterministic and parity branching programs (Cheraghchi et al., proof of Theorem 5)
+The generator-specific steps are to prove that the Impagliazzo–Meka–Zuckerman construction used in Theorem 5 fools nondeterministic, co-nondeterministic, and parity branching programs of size $s$ with seed length $s^{2/3+o(1)}$ and error small enough to give the requisite hitting-set guarantee for their complements; to bound the circuit size of every generated truth table by the chosen MCSP threshold; and to choose the parameters relative to $N$ so that this threshold is $o(N/\log N)$ and the resulting lower bound is $N^{1.5-o(1)}$.
 
 ## Depends on
 
@@ -23,7 +20,9 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
+
 - [Shannon: most Boolean functions need exponential circuits](../../shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
+- [Local hitting sets give MCSP lower bounds for the complement class](local-hitting-sets-exclude-mcsp.md)
 
 ## Sources
 

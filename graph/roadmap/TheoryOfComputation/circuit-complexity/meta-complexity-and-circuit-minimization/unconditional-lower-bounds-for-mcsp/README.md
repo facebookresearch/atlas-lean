@@ -11,3 +11,6 @@ Lower bounds for MCSP and MKTP against AC0[p] circuits, De Morgan formulas, one-
 - [MKTP is hard on average for AC0(p)](mktp-is-hard-on-average-for-ac0-p.md)
 - [Nondeterministic branching program lower bound for MCSP](nondeterministic-branching-program-lower-bound-for-mcsp.md)
 - [One-tape Turing machine lower bound for MCSP](one-tape-turing-machine-lower-bound-for-mcsp.md)
+- [Hitting-set generator security](hitting-set-generator-security.md)
+- [Local truth-table generator](local-truth-table-generator.md)
+- [Local hitting sets give MCSP lower bounds for the complement class](local-hitting-sets-exclude-mcsp.md)
