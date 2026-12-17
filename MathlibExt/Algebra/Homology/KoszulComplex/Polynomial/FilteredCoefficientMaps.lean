@@ -80,19 +80,23 @@ theorem polynomialCoefficientQuotientMap_mkQ (f : R →+* S) (n p : ℕ) :
 /-- The coefficient identity is the identity on the actual quotient. -/
 theorem polynomialCoefficientQuotientMap_id (n p : ℕ) :
     polynomialCoefficientQuotientMap (I := I) (RingHom.id R) n p = LinearMap.id := by
-  ext q
-  refine Submodule.Quotient.induction_on _ q ?_
+  apply LinearMap.ext
+  intro q
+  refine Submodule.Quotient.induction_on (F R n p) q ?_
   intro c
   rw [polynomialCoefficientQuotientMap_mk, polynomialCoefficientBaseMap_id]
   rfl
 
 /-- Native quotient maps retain source-first coefficient composition. -/
 theorem polynomialCoefficientQuotientMap_comp (f : R →+* S) (g : S →+* T) (n p : ℕ) :
-    (polynomialCoefficientQuotientMap (I := I) g n p).comp
-        (polynomialCoefficientQuotientMap f n p) =
-      polynomialCoefficientQuotientMap (g.comp f) n p := by
-  ext q
-  refine Submodule.Quotient.induction_on _ q ?_
+    (letI : RingHomCompTriple f g (g.comp f) := ⟨rfl⟩;
+      (polynomialCoefficientQuotientMap (I := I) g n p).comp
+        (polynomialCoefficientQuotientMap (I := I) f n p)) =
+      polynomialCoefficientQuotientMap (I := I) (g.comp f) n p := by
+  letI : RingHomCompTriple f g (g.comp f) := ⟨rfl⟩
+  apply LinearMap.ext
+  intro q
+  refine Submodule.Quotient.induction_on (F R n p) q ?_
   intro c
   simp only [LinearMap.comp_apply, polynomialCoefficientQuotientMap_mk]
   exact congrArg (F T n p).mkQ
@@ -165,8 +169,9 @@ theorem polynomialCoefficientQuotientMap_differential (f : R →+* S) (n p : ℕ
         (polynomialCoefficientQuotientDifferential (R := R) n p) =
       (polynomialCoefficientQuotientDifferential (R := S) n p).comp
         (polynomialCoefficientQuotientMap f (n + 1) p) := by
-  ext q
-  refine Submodule.Quotient.induction_on _ q ?_
+  apply LinearMap.ext
+  intro q
+  refine Submodule.Quotient.induction_on (F R (n + 1) p) q ?_
   intro c
   simp only [LinearMap.comp_apply, polynomialCoefficientQuotientMap_mk,
     polynomialCoefficientQuotientDifferential_mk]
@@ -176,8 +181,9 @@ theorem polynomialCoefficientQuotientMap_differential (f : R →+* S) (n p : ℕ
 theorem polynomialCoefficientQuotientDifferential_comp (n p : ℕ) :
     (polynomialCoefficientQuotientDifferential (R := R) (I := I) n p).comp
         (polynomialCoefficientQuotientDifferential (n + 1) p) = 0 := by
-  ext q
-  refine Submodule.Quotient.induction_on _ q ?_
+  apply LinearMap.ext
+  intro q
+  refine Submodule.Quotient.induction_on (F R (n + 2) p) q ?_
   intro c
   simp only [LinearMap.comp_apply, polynomialCoefficientQuotientDifferential_mk,
     LinearMap.zero_apply]
@@ -212,7 +218,9 @@ theorem polynomialCoefficientQuotientMap_intLinear_mul (f g : R →+* R) (n p : 
     (polynomialCoefficientQuotientMap (I := I) (f.comp g) n p).toAddMonoidHom.toIntLinearMap =
       (polynomialCoefficientQuotientMap f n p).toAddMonoidHom.toIntLinearMap *
         (polynomialCoefficientQuotientMap g n p).toAddMonoidHom.toIntLinearMap := by
-  ext q
-  exact (LinearMap.congr_fun (polynomialCoefficientQuotientMap_comp g f n p) q).symm
+  apply LinearMap.ext
+  intro q
+  exact (LinearMap.congr_fun
+    (polynomialCoefficientQuotientMap_comp (I := I) g f n p) q).symm
 
 end KoszulComplex

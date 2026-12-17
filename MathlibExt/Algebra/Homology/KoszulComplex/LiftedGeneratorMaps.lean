@@ -118,11 +118,16 @@ theorem liftedGeneratorMap_augmentation_reader (x : M →ₗ[R] R) (y : N →ₗ
       (ComplexShape.down ℕ)).obj (complex R M x)).X 0) :
     ((augmentation R N y).f 0).hom ((((liftedGeneratorMap.{u, v, w, h} R x y a hxy).f 0).hom z).down) =
       ULift.up (Ideal.Quotient.mk (ideal R N y) (exteriorPower.zeroEquiv R M z.down)) := by
-  rw [augmentation_f_zero_apply, augmentationLinearLifted_apply, augmentationLinear_apply,
-    liftedGeneratorMap_apply.{u, v, w, h}, ULift.down_up]
-  exact congrArg (fun t : R =>
-    ULift.up.{max u w, u} (Ideal.Quotient.mk (ideal R N y) t))
-      (LinearMap.congr_fun (exteriorPower.zeroEquiv_naturality a) z.down)
+  let m0 : ⋀[R]^0 M := z.down
+  let n0 : ⋀[R]^0 N := exteriorPower.map 0 a m0
+  change ((augmentation R N y).f 0).hom n0 =
+    ULift.up.{max u w, u} (Ideal.Quotient.mk (ideal R N y) (exteriorPower.zeroEquiv R M m0))
+  exact (augmentation_f_zero_apply R N y n0).trans
+    ((augmentationLinearLifted_apply R N y n0).trans
+      ((congrArg (ULift.up.{max u w, u}) (augmentationLinear_apply R N y n0)).trans
+        (congrArg (fun t : R =>
+          ULift.up.{max u w, u} (Ideal.Quotient.mk (ideal R N y) t))
+            (LinearMap.congr_fun (exteriorPower.zeroEquiv_naturality a) m0))))
 
 /-- Native quotient-factor naturality retains both original degree-zero augmentations. -/
 theorem liftedGeneratorMap_augmentation_factor (x : M →ₗ[R] R) (y : N →ₗ[R] R)
@@ -132,11 +137,25 @@ theorem liftedGeneratorMap_augmentation_factor (x : M →ₗ[R] R) (y : N →ₗ
       ULift.up (Ideal.Quotient.factor (ideal_le_of_compatible R x y a hxy)
         (((augmentation R M x).f 0).hom z.down).down) := by
   rw [liftedGeneratorMap_augmentation_reader.{u, v, w, h}]
-  rw [augmentation_f_zero_apply, augmentationLinearLifted_apply, ULift.down_up,
-    augmentationLinear_apply]
-  exact congrArg (ULift.up.{max u w, u})
+  let m0 : ⋀[R]^0 M := z.down
+  change ULift.up.{max u w, u}
+      (Ideal.Quotient.mk (ideal R N y) (exteriorPower.zeroEquiv R M m0)) =
+    ULift.up.{max u w, u} (Ideal.Quotient.factor (ideal_le_of_compatible R x y a hxy)
+      (((augmentation R M x).f 0).hom m0).down)
+  have hAug : ((augmentation R M x).f 0).hom m0 =
+      ULift.up.{max u v, u} (Ideal.Quotient.mk (ideal R M x) (exteriorPower.zeroEquiv R M m0)) :=
+    (augmentation_f_zero_apply R M x m0).trans
+      ((augmentationLinearLifted_apply R M x m0).trans
+        (congrArg (ULift.up.{max u v, u}) (augmentationLinear_apply R M x m0)))
+  have hDown : (((augmentation R M x).f 0).hom m0).down =
+      Ideal.Quotient.mk (ideal R M x) (exteriorPower.zeroEquiv R M m0) :=
+    congrArg (fun t : ULift.{max u v, u} (R ⧸ ideal R M x) => t.down) hAug
+  exact (congrArg (ULift.up.{max u w, u})
     (Ideal.Quotient.factor_mk (ideal_le_of_compatible R x y a hxy)
-      (exteriorPower.zeroEquiv R M z.down)).symm
+      (exteriorPower.zeroEquiv R M m0)).symm).trans
+        (congrArg (fun t : R ⧸ ideal R M x =>
+          ULift.up.{max u w, u} (Ideal.Quotient.factor (ideal_le_of_compatible R x y a hxy) t))
+            hDown.symm)
 
 /-- The compatible identity gives the identity of the actual lifted original complex. -/
 theorem liftedGeneratorMap_id (x : M →ₗ[R] R) :
