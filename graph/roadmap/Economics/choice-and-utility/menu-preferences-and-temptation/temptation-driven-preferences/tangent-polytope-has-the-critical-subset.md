@@ -1,6 +1,6 @@
 # The tangent polytope inherits the finite critical subset
 
-_Setting._ Let $B = \{b_1, \dots, b_K\}$ be a finite set of prizes with $K \ge 2$, and identify $\Delta(B)$ with the probability vectors in $\mathbb R^K$. Let $X$ be the set of closed nonempty subsets of $\Delta(B)$ (menus) with the Hausdorff metric, and let $\succ$ be a binary relation on $X$ satisfying _weak order_ ($\succ$ is asymmetric and negatively transitive), _continuity_ (for every menu $x$ the sets $\{x' : x' \succ x\}$ and $\{x' : x \succ x'\}$ are open in the Hausdorff topology) and _independence_ (if $x \succ x'$, then $\lambda x + (1-\lambda) z \succ \lambda x' + (1-\lambda) z$ for every $\lambda \in (0,1]$ and every menu $z$, where
+_Setting._ Let $K \ge 2$, let the prizes be $B = \{0, \dots, K-1\}$, and identify $\Delta(B)$ with the probability vectors in $\mathbb R^K$. Let $X$ be the set of closed nonempty subsets of $\Delta(B)$ (menus) with the Hausdorff metric, and let $\mathrm{StrictPref}$ be a binary relation on $X$ satisfying _weak order_ ($\mathrm{StrictPref}$ is asymmetric and negatively transitive), _continuity_ (for every menu $x$ the sets $\{x' : x' \mathrel{\mathrm{StrictPref}} x\}$ and $\{x' : x \mathrel{\mathrm{StrictPref}} x'\}$ are open in the Hausdorff topology) and _independence_ (if $x \mathrel{\mathrm{StrictPref}} x'$, then $\lambda x + (1-\lambda) z \mathrel{\mathrm{StrictPref}} \lambda x' + (1-\lambda) z$ for every $\lambda \in (0,1]$ and every menu $z$, where
 
 $$\lambda x + (1-\lambda) z = \{\lambda\beta' + (1-\lambda)\beta'' : \beta' \in x, \beta'' \in z\}$$
 
@@ -15,16 +15,6 @@ the polytope cut out by the hyperplanes tangent to $x^*$ at the points of $x_c$.
 A set $x' \subseteq \operatorname{conv}(z)$ is _critical_ for a set $z$ if $y \sim z$ for every menu $y$ with $x' \subseteq \operatorname{conv}(y) \subseteq \operatorname{conv}(z)$.
 
 **Lemma.** $x_c$ is critical for $x$, and $x \sim x^*$.
-
-## Expansion
-
-Statement prerequisites:
-
-None beyond the definitions on this page.
-
-Proof prerequisites:
-
-None beyond the statement prerequisites.
 
 ## Sources
 
