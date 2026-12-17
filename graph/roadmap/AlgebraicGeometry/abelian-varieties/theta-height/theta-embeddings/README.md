@@ -15,3 +15,4 @@ its Theta Nullwerte.
 - [Theta embedding of level r](theta-embedding.md)
 - [The theta embedding is determined up to a finite group](ambiguity-of-the-theta-embedding.md)
 - [Theta Nullwerte of the theta embedding](theta-nullwerte.md)
+- [Lower bound for theta constants with half-integer characteristics](half-characteristic-theta-bound.md)
