@@ -89,6 +89,7 @@ noncomputable def velocity (U R : ℝ) (x : Space 3) : EuclideanSpace ℝ (Fin 3
 noncomputable def pressure (ρ U P_inf R : ℝ) (x : Space 3) : ℝ :=
   P_inf + ρ * U ^ 2 / 2 - ρ * ‖Space.grad (potential U R) x‖ ^ 2 / 2
 
+/-- The derivative of `(‖y‖ ^ (k + 1))⁻¹` away from the origin. -/
 private lemma hasFDerivAt_inv_norm_pow (k : ℕ) {x : Space 3} (hx : x ≠ 0) :
     HasFDerivAt (fun y : Space 3 => (‖y‖ ^ (k + 1))⁻¹)
       ((-((k + 1 : ℕ) : ℝ) / ‖x‖ ^ (k + 3)) • innerSL ℝ x) x := by
@@ -101,14 +102,17 @@ private lemma hasFDerivAt_inv_norm_pow (k : ℕ) {x : Space 3} (hx : x ≠ 0) :
   field_simp
   ring
 
+/-- The derivative of `(‖y‖ ^ 3)⁻¹` away from the origin. -/
 private lemma hasFDerivAt_inv_norm_cube {x : Space 3} (hx : x ≠ 0) :
     HasFDerivAt (fun y : Space 3 => (‖y‖ ^ 3)⁻¹) ((-3 / ‖x‖ ^ 5) • innerSL ℝ x) x := by
   simpa using hasFDerivAt_inv_norm_pow 2 hx
 
+/-- The derivative of `(‖y‖ ^ 5)⁻¹` away from the origin. -/
 private lemma hasFDerivAt_inv_norm_pow_five {x : Space 3} (hx : x ≠ 0) :
     HasFDerivAt (fun y : Space 3 => (‖y‖ ^ 5)⁻¹) ((-5 / ‖x‖ ^ 7) • innerSL ℝ x) x := by
   simpa using hasFDerivAt_inv_norm_pow 4 hx
 
+/-- The derivative of the coordinate function `y ↦ y i` is `coordCLM i`. -/
 private lemma hasFDerivAt_coord (i : Fin 3) (x : Space 3) :
     HasFDerivAt (fun y : Space 3 => y i) (coordCLM i) x :=
   (coordCLM i).hasFDerivAt.congr_of_eventuallyEq
@@ -183,6 +187,7 @@ noncomputable def velocityDeriv (U R : ℝ) (x : Space 3) :
         (coordCLM 2).smulRight (basis.repr x) + x 2 • basis.repr.toContinuousLinearMap) +
     (15 * U * R ^ 3 * x 2 / (2 * ‖x‖ ^ 7)) • (innerSL ℝ x).smulRight (basis.repr x)
 
+/-- The components of `velocityDeriv U R x h`. -/
 lemma velocityDeriv_apply (U R : ℝ) (x h : Space 3) (i : Fin 3) :
     velocityDeriv U R x h i =
       -(3 * U * R ^ 3 / (2 * ‖x‖ ^ 5)) *
@@ -213,6 +218,7 @@ lemma hasFDerivAt_grad_potential (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     HasFDerivAt (Space.grad (potential U R)) (velocityDeriv U R x) x :=
   (hasFDerivAt_velocity U R hx).congr_of_eventuallyEq (grad_potential_eventuallyEq U R hx)
 
+/-- The derivative of a component is the component of the derivative. -/
 private lemma fderiv_apply_coord {f : Space 3 → EuclideanSpace ℝ (Fin 3)}
     {L : Space 3 →L[ℝ] EuclideanSpace ℝ (Fin 3)} {x : Space 3} (hf : HasFDerivAt f L x)
     (i : Fin 3) (h : Space 3) : fderiv ℝ (fun y => f y i) x h = L h i := by
@@ -275,36 +281,45 @@ noncomputable def polarUnit (θ α : ℝ) : EuclideanSpace ℝ (Fin 3) :=
 noncomputable def sphericalPoint (r θ α : ℝ) : Space 3 :=
   basis.repr.symm (r • radialUnit θ α)
 
+/-- The coordinates of `sphericalPoint r θ α` are those of `r` times the radial unit vector. -/
 lemma repr_sphericalPoint (r θ α : ℝ) :
     basis.repr (sphericalPoint r θ α) = r • radialUnit θ α :=
   basis.repr.apply_symm_apply _
 
+/-- The height of `sphericalPoint r θ α` is `r * cos θ`. -/
 lemma sphericalPoint_apply_two (r θ α : ℝ) : sphericalPoint r θ α 2 = r * Real.cos θ := by
   simp [sphericalPoint, radialUnit]
 
+/-- The radial unit vector has norm one. -/
 lemma norm_radialUnit (θ α : ℝ) : ‖radialUnit θ α‖ = 1 := by
   rw [EuclideanSpace.norm_eq, Real.sqrt_eq_one, Fin.sum_univ_three]
   simp [radialUnit, mul_pow, sq_abs]
   linear_combination Real.sin θ ^ 2 * Real.sin_sq_add_cos_sq α + Real.sin_sq_add_cos_sq θ
 
+/-- For `r ≥ 0`, the point `sphericalPoint r θ α` lies at distance `r` from the origin. -/
 lemma norm_sphericalPoint {r : ℝ} (hr : 0 ≤ r) (θ α : ℝ) : ‖sphericalPoint r θ α‖ = r := by
   rw [sphericalPoint, LinearIsometryEquiv.norm_map, norm_smul, norm_radialUnit, mul_one,
     Real.norm_of_nonneg hr]
 
+/-- For `r > 0`, the point `sphericalPoint r θ α` is not the origin. -/
 lemma sphericalPoint_ne_zero {r : ℝ} (hr : 0 < r) (θ α : ℝ) : sphericalPoint r θ α ≠ 0 :=
   norm_pos_iff.mp ((norm_sphericalPoint hr.le θ α).symm ▸ hr)
 
+/-- The component of the radial unit vector along `e_z` is `cos θ`. -/
 lemma inner_single_radialUnit (θ α : ℝ) :
     ⟪EuclideanSpace.single 2 1, radialUnit θ α⟫_ℝ = Real.cos θ := by
   simp [EuclideanSpace.inner_single_left, radialUnit]
 
+/-- The component of the polar unit vector along `e_z` is `-sin θ`. -/
 lemma inner_single_polarUnit (θ α : ℝ) :
     ⟪EuclideanSpace.single 2 1, polarUnit θ α⟫_ℝ = -Real.sin θ := by
   simp [EuclideanSpace.inner_single_left, polarUnit]
 
+/-- The radial unit vector has inner product one with itself. -/
 lemma inner_radialUnit_self (θ α : ℝ) : ⟪radialUnit θ α, radialUnit θ α⟫_ℝ = 1 := by
   rw [real_inner_self_eq_norm_sq, norm_radialUnit, one_pow]
 
+/-- The radial and polar unit vectors are orthogonal. -/
 lemma inner_radialUnit_polarUnit (θ α : ℝ) : ⟪radialUnit θ α, polarUnit θ α⟫_ℝ = 0 := by
   simp [radialUnit, polarUnit, PiLp.inner_apply, Fin.sum_univ_three]
   linear_combination Real.sin θ * Real.cos θ * Real.sin_sq_add_cos_sq α
@@ -449,6 +464,7 @@ lemma tendsto_pressure (ρ U P_inf R : ℝ) :
 ## E. The pressure force on the sphere
 -/
 
+/-- A function that changes sign under `θ ↦ π - θ` integrates to zero over `[0, π]`. -/
 private lemma integral_eq_zero_of_pi_sub {g : ℝ → ℝ} (hg : ∀ θ, g (Real.pi - θ) = -g θ) :
     ∫ θ in (0 : ℝ)..Real.pi, g θ = 0 := by
   have h := intervalIntegral.integral_comp_sub_left (a := 0) (b := Real.pi) g Real.pi
