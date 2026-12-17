@@ -10,11 +10,10 @@ On $X=(0,\infty)$ with its usual distance, fix $a>1$ and let $F(x)=a x$ and $G(x
 
 ## Proof depends on
 
+
 - [Sensitive dependence for a map of a metric space](sensitive-dependence-for-a-metric-map.md)
-
-## Expansion
-
-Attach the geometric growth of iterates of a dilation used in (11.9), §11.3, p. 296 (see also §10.1, (10.3), p. 279).
+- [Iterate formula for a positive dilation](positive-dilation-iterate-formula.md)
+- [Iterates of an expanding dilation tend to infinity](expanding-dilation-iterates-diverge.md)
 
 ## Sources
 
