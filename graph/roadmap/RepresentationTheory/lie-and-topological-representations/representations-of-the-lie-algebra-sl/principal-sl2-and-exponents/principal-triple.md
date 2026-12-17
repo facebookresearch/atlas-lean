@@ -8,13 +8,19 @@ there are scalars $c_i$ for which $E,H,F$, with $F=\sum_i c_i f_i$, generate a p
 
 ## Depends on
 
+
 - [Simple Lie algebra](../../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Cartan subalgebra](../../../../Algebra/nonassociative-algebras/cartan-subalgebra.md)
+- [The coroot of a Lie algebra root](cartan-coroot.md)
 
 ## Expansion
 
-Still to attach: simple coroots and opposite root vectors with the indicated normalization.
+The opposite-root normalization is supplied by the bracket-normalization result. Still to attach: the choice of a positive root system and its base of simple roots, and the convention identifying their coroots as the simple coroots $\alpha_i^\vee$ and the positive coroots in the sum $2\rho^\vee$.
+
+## Proof depends on
+
+- [Normalizing opposite root vectors to the coroot](opposite-root-vector-normalization.md)
 
 ## Sources
 
