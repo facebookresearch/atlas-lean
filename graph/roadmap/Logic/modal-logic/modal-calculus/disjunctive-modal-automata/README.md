@@ -13,3 +13,5 @@
 - [Guardedness in the modal μ-calculus](guarded-mu-calculus-formula.md)
 - [Tableaux for guarded modal μ-calculus formulas](mu-calculus-tableau.md)
 - [Markings of modal μ-calculus tableaux](mu-calculus-tableau-marking.md)
+- [Monadic second-order logic over transition systems](mso-over-transition-systems.md)
+- [The ω-expansion of a rooted transition model](omega-expansion-of-a-rooted-model.md)
