@@ -78,8 +78,9 @@ theorem leftShiftMap_comp (x : CohomologyClass F G a) (y : CohomologyClass G K b
   obtain ⟨y, rfl⟩ := y.mk_surjective
   simp only [comp_mk, leftShiftMap_mk]
   rw [Cocycle.leftShift_comp x y h s a' c' ha hc]
-  simpa only [Units.smul_def] using
-    mk_smul (↑((s * b).negOnePow) : ℤ) ((x.leftShift s a' ha).comp y (by lia))
+  simpa only [Units.smul_def, int_smul_eq_zsmul] using
+    map_zsmul (mkAddMonoidHom (F⟦s⟧) K c') (↑((s * b).negOnePow) : ℤ)
+      ((x.leftShift s a' ha).comp y (by lia))
 
 /-- A degree-zero coefficient arrow contributes no additional left-shift composition sign. -/
 theorem leftShiftMap_comp_ofHom (x : CohomologyClass F G a) (g : G ⟶ K)

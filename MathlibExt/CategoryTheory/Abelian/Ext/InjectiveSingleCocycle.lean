@@ -106,7 +106,7 @@ theorem extEquivCohomologyClass_extMk_singleCocycle
   obtain ⟨f, hf, rfl⟩ := Cocycle.fromSingleMk_surjective z (n : ℤ) (by simp)
     ((n + 1 : ℕ) : ℤ) (by lia)
   rw [extEquivCohomologyClass_extMk]
-  simp only [singleCocycleArrow_fromSingleMk, Category.assoc, Iso.hom_inv_id_assoc]
+  simp only [singleCocycleArrow_fromSingleMk, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 /-- The existing inverse injective cohomology equivalence is exactly ExtMk of the actual arrow. -/
 theorem extMk_singleCocycle_eq
@@ -143,6 +143,10 @@ theorem extEquivCohomologyClass_symm_hom
     ShiftedHom.mk₀_id_comp, ShiftedHom.comp_mk₀, Functor.map_comp, Functor.map_id,
     Category.comp_id,
     CohomologyClass.toShiftedHom_mk]
+  have hid : (𝟙 ((DerivedCategory.singleFunctor C 0).obj Y))⟦(n : ℤ)⟧' =
+      𝟙 (((DerivedCategory.singleFunctor C 0).obj Y)⟦(n : ℤ)⟧) :=
+    (shiftFunctor (DerivedCategory C) (n : ℤ)).map_id _
+  rw [hid, Category.comp_id]
 
 /-- Every actual injective class retains the original terminal-augmentation reader. -/
 theorem extEquivCohomologyClass_symm_after_augmentation

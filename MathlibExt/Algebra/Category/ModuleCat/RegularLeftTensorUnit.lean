@@ -123,7 +123,7 @@ theorem regularLeftTensorUnitInv_hom :
   intro m
   change (regularLeftTensorUnitHom R M).hom ((regularLeftTensorUnitInv R M).hom m) = m
   rw [regularLeftTensorUnitInv_apply]
-  change op (1 : R) • m = m
+  change (op (1 : R) • (m : M) : M) = (m : M)
   simp only [MulOpposite.op_one, one_smul]
 
 /-- The original balancing equation proves the other inverse identity. -/

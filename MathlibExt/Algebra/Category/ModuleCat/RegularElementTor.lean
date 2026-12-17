@@ -88,20 +88,25 @@ theorem principalRightTorOneIso_hom_inclusion (a : R) (ha : IsLeftRegular a) :
     infer_instance
   dsimp only [principalRightTorOneIso, annihilatorInclusion, Iso.trans]
   simp only [Category.assoc]
+  have hs : (rightTensorGroup.{u, v} R N).map (sequence.{u, v} R a).f ≫
+      (regularRightTensorUnitIso.{u, v} R N).hom =
+      (regularRightTensorUnitIso.{u, v} R N).hom ≫ 
+        AddCommGrpCat.ofHom (coefficientAction R a N) := by
+    change (rightTensorGroup.{u, v} R N).map (leftMultiplication.{u, v} R a) ≫ _ = _
+    exact regularRightTensorUnitIso_leftMultiplication.{u, v} R N a
   change
     (projectivePresentationFirstDerivedKernelIso (rightTensorGroup.{u, v} R N)
         (sequence.{u, v} R a) (sequence_shortExact.{u, v} R a ha)).hom ≫
-      (kernel.mapIso ((rightTensorGroup.{u, v} R N).map (leftMultiplication.{u, v} R a))
+      (kernel.mapIso ((rightTensorGroup.{u, v} R N).map (sequence.{u, v} R a).f)
         (AddCommGrpCat.ofHom (coefficientAction R a N))
-        (regularRightTensorUnitIso.{u, v} R N) (regularRightTensorUnitIso.{u, v} R N)
-        (regularRightTensorUnitIso_leftMultiplication.{u, v} R N a)).hom ≫
+        (regularRightTensorUnitIso.{u, v} R N) (regularRightTensorUnitIso.{u, v} R N) hs).hom ≫
       (AddCommGrpCat.kernelIsoKer (AddCommGrpCat.ofHom (coefficientAction R a N))).hom ≫
         AddCommGrpCat.ofHom ((coefficientAction R a N).ker.subtype) =
     projectivePresentationDelta (rightTensorGroup.{u, v} R N)
       (sequence.{u, v} R a) (sequence_shortExact.{u, v} R a ha) ≫
         (regularRightTensorUnitIso.{u, v} R N).hom
   rw [AddCommGrpCat.kernelIsoKer_hom_comp_subtype,
-    kernel.mapIso_hom, kernel.map, kernel.lift_ι_assoc,
+    kernel.mapIso_hom, kernel.map, kernel.lift_ι,
     projectivePresentationFirstDerivedKernelIso_hom_ι_assoc]
 
 /-- The inverse class retains the same original connecting reader. -/
