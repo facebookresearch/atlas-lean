@@ -20,6 +20,7 @@ Singular homology and cohomology of spaces and pairs, with coefficients: relativ
 - [Graded commutativity of the cup product](cup-product-graded-commutativity.md)
 - [Local cross products of integral cohomology generators](local-cohomology-product-of-generators.md)
 - [The integral cohomology ring of finite complex projective space](projective-space-cohomology.md)
+- [Restriction isomorphisms from infinite to finite complex projective space](infinite-to-finite-projective-space-cohomology.md)
 - [The integral cohomology ring of infinite complex projective space](infinite-projective-space-cohomology.md)
 - [Relative singular cohomology](relative-cohomology.md)
 - [The cohomology long exact sequence of a pair](cohomology-long-exact-sequence-pair.md)
