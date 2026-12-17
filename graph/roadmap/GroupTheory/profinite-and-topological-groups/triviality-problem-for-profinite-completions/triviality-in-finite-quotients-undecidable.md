@@ -14,18 +14,27 @@ The theorem is contained in Slobodskoi's proof that the universal theory of fini
 
 ## Depends on
 
+
 - [Profinite completion](../profinite-rigidity/profinite-completion.md)
 - [Group](../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Finitely presented group](../../presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md)
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Recognizing words with nonidentity image in a finite quotient](finite-quotient-word-recognizability.md)
+- [A universal group sentence detects survival in finite quotients](universal-sentence-finite-quotients.md)
+- [Recursively inseparable sets](recursively-inseparable-sets.md)
+- [Recognizing profinitely trivial words yields a recursive separator](profinite-word-recursive-separator.md)
 
 ## Expansion
 
-Recursive enumerability: enumerate the finite quotients of $G$ (finite groups with images of the generators satisfying $R$) and check $w$ in each. Slobodskoi's finitely presented group $G = \langle a_1, \dots, a_n \mid r_1, \dots, r_m \rangle$ encodes a two-tape Minsky machine $M$ computing a partial recursive function, with recursively inseparable sets $S_0$ (inputs $2^k$ on which $M$ halts) and $S_1$ (inputs on which some tape returns to its leftmost square infinitely often). For each $k$ Slobodskoi gives computable words $w_1^{(k)}, w_2^{(k)}$: if $k \in S_1$ both are trivial in every periodic quotient, in particular in every finite quotient (his Lemma 6, as recounted in the Bridson–Wilton source), and if $k \in S_0$ one of them survives in some finite quotient (his Lemma 7). If triviality in $\widehat{G}$ were decidable, the set $D$ of $k$ with $w_1^{(k)} = w_2^{(k)} = 1$ in $\widehat{G}$ would be recursive, contain $S_1$ and miss $S_0$, contradicting recursive inseparability.
+Slobodskoi’s construction encodes a two-tape Minsky machine $M$ computing a partial recursive function in a finite group presentation. The encoding requires a machine for which the following sets are recursively inseparable: $S_0$ consists of the natural numbers $k$ for which $M$ halts on input $2^k$, and $S_1$ consists of the natural numbers $k$ for which, on input $2^k$, at least one tape visits its leftmost square infinitely often. The construction also requires the total computable rule producing the two words $w_1^{(k)},w_2^{(k)}$ from $k$.
+
+Slobodskoi’s Lemma 6 (cited as [36, Lemma 6] in Bridson–Wilton, Section 2, p. 6) establishes that for $k\in S_1$, every assignment in a periodic group that satisfies the relators sends both words to the identity. A periodic group is one in which every element has finite order, so this covers every finite quotient. Slobodskoi’s Lemma 7 (cited as [36, Lemma 7] in Bridson–Wilton, Section 2, p. 6) establishes that for $k\in S_0$, some assignment in a finite group satisfies the relators and gives at least one of the two words a nonidentity value.
 
 ## Sources
 

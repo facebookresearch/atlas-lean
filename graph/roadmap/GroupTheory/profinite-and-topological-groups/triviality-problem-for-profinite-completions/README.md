@@ -11,3 +11,7 @@ Undecidability of the existence of finite quotients of finitely presented groups
 - [Profinite completions do not detect solvability of the conjugacy problem](profinitely-isomorphic-pair-unsolvable-conjugacy.md)
 - [Triviality is undecidable for super-perfect groups with compact classifying space and no finite quotients](triviality-undecidable-groups-without-finite-quotients.md)
 - [Whether an inclusion of finitely presented residually finite groups induces an isomorphism of profinite completions is undecidable](profinite-isomorphism-of-inclusions-undecidable.md)
+- [Recognizing words with nonidentity image in a finite quotient](finite-quotient-word-recognizability.md)
+- [A universal group sentence detects survival in finite quotients](universal-sentence-finite-quotients.md)
+- [Recursively inseparable sets](recursively-inseparable-sets.md)
+- [Recognizing profinitely trivial words yields a recursive separator](profinite-word-recursive-separator.md)
