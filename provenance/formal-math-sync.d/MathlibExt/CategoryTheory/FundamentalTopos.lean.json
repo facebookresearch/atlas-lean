@@ -1,0 +1,5 @@
+{
+  "rows": [
+    {"path": "MathlibExt/CategoryTheory/FundamentalTopos.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "505bf02a3626916c65feb73ce386b673cb4d570cef7f707e815fd5cbd7435899", "rationale": "Moved `IsTopos` from WantedExt/CategoryTheory/FundamentalToposWanted.lean when `fundamental_topos_theory` was proved, preserving their names, definitions and statements."}
+  ]
+}
