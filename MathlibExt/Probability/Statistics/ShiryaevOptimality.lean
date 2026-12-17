@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Statistics.WaldInequalities
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
+import MathlibExt.Topology.Instances.ENNReal
 
 /-!
 # Shiryaev's theorem: Bayesian optimality of the Shiryaev rule
@@ -116,21 +117,6 @@ private theorem changePointLaw_apply_eq_of_lt (P₀ P₁ : Measure X) [IsProbabi
 
 /-! ### Sums over the geometric prior -/
 
-private theorem tsum_ite_le_eq (g : ℕ → ℝ≥0∞) (k : ℕ) :
-    ∑' n : ℕ, (if k ≤ n then g n else 0) = ∑' j : ℕ, g (j + k) := by
-  rw [← (add_left_injective k).tsum_eq (f := fun n => if k ≤ n then g n else 0)]
-  · exact tsum_congr fun j => ite_eq_left (Nat.le_add_left k j)
-  · intro n hn
-    have hkn : k ≤ n := by
-      by_contra h
-      exact hn (ite_eq_right h)
-    exact ⟨n - k, Nat.sub_add_cancel hkn⟩
-
-private theorem tsum_ite_lt_eq (g : ℕ → ℝ≥0∞) (k : ℕ) :
-    ∑' n : ℕ, (if n < k then g n else 0) = ∑ n ∈ range k, g n := by
-  rw [tsum_eq_sum (s := range k) fun n hn => ite_eq_right (by simpa using hn)]
-  exact sum_congr rfl fun n hn => ite_eq_left (mem_range.1 hn)
-
 /-- The geometric prior puts mass `(1 - ρ)^k` on `{Γ > k}`. -/
 private theorem tsum_ite_le_ofReal_geom {ρ : ℝ} (hρ₀ : 0 < ρ) (hρ₁ : ρ ≤ 1) (k : ℕ) :
     ∑' n : ℕ, (if k ≤ n then ENNReal.ofReal (ρ * (1 - ρ) ^ n) else 0) =
@@ -144,7 +130,7 @@ private theorem tsum_ite_le_ofReal_geom {ρ : ℝ} (hρ₀ : 0 < ρ) (hρ₁ : �
       ← ENNReal.ofReal_mul (pow_nonneg h1 _)]
     congr 1
     ring
-  rw [tsum_ite_le_eq, tsum_congr hterm, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left,
+  rw [ENNReal.tsum_ite_le_eq, tsum_congr hterm, ENNReal.tsum_mul_left, ENNReal.tsum_mul_left,
     ENNReal.tsum_geometric, ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ h1, sub_sub_cancel,
     ENNReal.mul_inv_cancel hρ' ENNReal.ofReal_ne_top, mul_one]
 
@@ -180,7 +166,7 @@ private theorem falseAlarmProb_eq (P₀ P₁ : Measure X) [IsProbabilityMeasure 
         rw [h]
         exact WithTop.coe_le_coe.2 (Nat.le_of_lt_succ hk)
     rw [hU, measure_biUnion_finset]
-    · rw [← tsum_ite_lt_eq]
+    · rw [← ENNReal.tsum_ite_lt_eq]
       exact tsum_congr fun k => by simp only [Nat.lt_add_one_iff]; rfl
     · intro i _ j _ hij
       refine Set.disjoint_left.2 fun ω h1 h2 => hij ?_
@@ -198,14 +184,6 @@ private theorem falseAlarmProb_eq (P₀ P₁ : Measure X) [IsProbabilityMeasure 
 /-- The posterior mass of a change, unnormalised: `S_k = ∑_{n<k} π_{n+1} ∏_{n ≤ i < k} L(ω i)`. -/
 private noncomputable def shirMass (P₀ P₁ : Measure X) (ρ : ℝ) (k : ℕ) (ω : ℕ → X) : ℝ≥0∞ :=
   ∑ n ∈ range k, ENNReal.ofReal (ρ * (1 - ρ) ^ n) * ∏ i ∈ range k, cpDens P₀ P₁ (n + 1) i (ω i)
-
-private theorem enat_lt_sub_iff (t : ℕ∞) (j m : ℕ) :
-    (j : ℕ∞) < t - (m : ℕ∞) ↔ ((j + m : ℕ) : ℕ∞) < t := by
-  induction t using ENat.recTopCoe with
-  | top => simp
-  | coe t =>
-    rw [← ENat.natCast_sub, Nat.cast_lt, Nat.cast_lt]
-    omega
 
 /-- **Average detection delay under `P₀^ℕ`.** `ADD(τ) = ∑_k E₀[S_k; τ > k]`. -/
 private theorem averageDetectionDelay_eq (P₀ P₁ : Measure X) [IsProbabilityMeasure P₀]
@@ -226,12 +204,12 @@ private theorem averageDetectionDelay_eq (P₀ P₁ : Measure X) [IsProbabilityM
     have hsub : ∀ j : ℕ, {ω | (j : WithTop ℕ) <
         (show WithTop ℕ from ((show ℕ∞ from τ ω) - ((n + 1 : ℕ) : ℕ∞) : ℕ∞))} =
         {ω | ((j + (n + 1) : ℕ) : WithTop ℕ) < τ ω} := fun j =>
-      Set.ext fun ω => enat_lt_sub_iff (τ ω) j (n + 1)
+      Set.ext fun ω => ENat.natCast_lt_sub_natCast_iff (τ ω) j (n + 1)
     rw [lintegral_enat_eq_tsum
       (T := fun ω => (show WithTop ℕ from ((show ℕ∞ from τ ω) - ((n + 1 : ℕ) : ℕ∞) : ℕ∞))) _
       (fun j => by rw [hsub j]; exact hSm _)]
     simp_rw [hsub]
-    rw [← tsum_ite_le_eq (fun k => changePointLaw P₀ P₁ (n + 1) {ω | (k : WithTop ℕ) < τ ω})
+    rw [← ENNReal.tsum_ite_le_eq (fun k => changePointLaw P₀ P₁ (n + 1) {ω | (k : WithTop ℕ) < τ ω})
       (n + 1)]
     refine tsum_congr fun k => ?_
     by_cases hk : n + 1 ≤ k
@@ -241,7 +219,7 @@ private theorem averageDetectionDelay_eq (P₀ P₁ : Measure X) [IsProbabilityM
   simp_rw [averageDetectionDelay, hn, ← ENNReal.tsum_mul_left, mul_ite, mul_zero]
   rw [tsum_comm]
   refine tsum_congr fun k => ?_
-  rw [tsum_ite_lt_eq]
+  rw [ENNReal.tsum_ite_lt_eq]
   unfold shirMass
   have hm : ∀ n : ℕ, Measurable fun ω : ℕ → X => ∏ i ∈ range k, cpDens P₀ P₁ (n + 1) i (ω i) :=
     fun n => Finset.measurable_prod _ fun i _ =>
@@ -636,41 +614,26 @@ private theorem shirCont_le_mul_of_le (P₀ P₁ : Measure X) (ρ : ℝ) {lam la
           gcongr; exact shirValue_le_mul_of_le P₀ P₁ ρ ht ht' h _
       _ = t * (ENNReal.ofReal (1 - ρ) * shirValue P₀ P₁ ρ lam (shirStep P₀ P₁ ρ y x)) := by ring
 
-private theorem ofReal_le_ofReal_max_mul {c₀ : ℝ} (hc₀ : 0 < c₀) (c : ℝ) :
-    ENNReal.ofReal c ≤ ENNReal.ofReal (max 1 (c / c₀)) * ENNReal.ofReal c₀ := by
-  rw [← ENNReal.ofReal_mul (le_max_of_le_left zero_le_one)]
-  refine ENNReal.ofReal_le_ofReal ?_
-  calc c = c / c₀ * c₀ := (div_mul_cancel₀ c hc₀.ne').symm
-    _ ≤ max 1 (c / c₀) * c₀ := mul_le_mul_of_nonneg_right (le_max_right _ _) hc₀.le
-
-private theorem tendsto_ofReal_max_mul {c₀ : ℝ} {z : ℝ≥0∞} (hz : z ≠ ∞)
-    {f : ℝ → ℝ} (hf : ContinuousAt f c₀) (hf₀ : f c₀ = 1) :
-    Tendsto (fun c : ℝ => ENNReal.ofReal (max 1 (f c)) * z) (𝓝 c₀) (𝓝 z) := by
-  have h1 : ContinuousAt (fun c : ℝ => max 1 (f c)) c₀ := continuousAt_const.max hf
-  have := ENNReal.Tendsto.mul_const (b := z)
-    (ENNReal.continuous_ofReal.continuousAt.comp h1).tendsto (Or.inr hz)
-  simpa [hf₀] using this
-
 private theorem eventually_shirValue_lt (P₀ P₁ : Measure X) (ρ : ℝ) {c₀ : ℝ} (hc₀ : 0 < c₀)
     {y z : ℝ≥0∞} (h : shirValue P₀ P₁ ρ (ENNReal.ofReal c₀) y < z) :
     ∀ᶠ c in 𝓝 c₀, shirValue P₀ P₁ ρ (ENNReal.ofReal c) y < z := by
   have hv : shirValue P₀ P₁ ρ (ENNReal.ofReal c₀) y ≠ ∞ :=
     ne_top_of_le_ne_top ENNReal.one_ne_top (shirValue_le_one P₀ P₁ ρ _ y)
-  have hT := tendsto_ofReal_max_mul hv (f := fun c => c / c₀)
+  have hT := ENNReal.tendsto_ofReal_max_mul hv (f := fun c => c / c₀)
     (continuousAt_id.div_const c₀) (div_self hc₀.ne')
   filter_upwards [hT.eventually_lt_const h] with c hc
   exact (shirValue_le_mul_of_le P₀ P₁ ρ (ENNReal.one_le_ofReal.2 (le_max_left _ _))
-    ENNReal.ofReal_ne_top (ofReal_le_ofReal_max_mul hc₀ c) y).trans_lt hc
+    ENNReal.ofReal_ne_top (ENNReal.ofReal_le_ofReal_max_mul hc₀ c) y).trans_lt hc
 
 private theorem eventually_lt_shirCont (P₀ P₁ : Measure X) (ρ : ℝ) {c₀ : ℝ} (hc₀ : 0 < c₀)
     {y z : ℝ≥0∞} (hz : z ≠ ∞) (h : z < shirCont P₀ P₁ ρ (ENNReal.ofReal c₀) y) :
     ∀ᶠ c in 𝓝 c₀, z < shirCont P₀ P₁ ρ (ENNReal.ofReal c) y := by
-  have hT := tendsto_ofReal_max_mul hz (f := fun c => c₀ / c)
+  have hT := ENNReal.tendsto_ofReal_max_mul hz (f := fun c => c₀ / c)
     (continuousAt_const.div continuousAt_id hc₀.ne') (div_self hc₀.ne')
   filter_upwards [hT.eventually_lt_const h, eventually_gt_nhds hc₀] with c hc hcpos
   have ht1 : 1 ≤ ENNReal.ofReal (max 1 (c₀ / c)) := ENNReal.one_le_ofReal.2 (le_max_left _ _)
   have hle := shirCont_le_mul_of_le P₀ P₁ ρ ht1 ENNReal.ofReal_ne_top
-    (ofReal_le_ofReal_max_mul hcpos c₀) y
+    (ENNReal.ofReal_le_ofReal_max_mul hcpos c₀) y
   exact (ENNReal.mul_lt_mul_iff_right (zero_lt_one.trans_le ht1).ne' ENNReal.ofReal_ne_top).1
     (hc.trans_le hle)
 
