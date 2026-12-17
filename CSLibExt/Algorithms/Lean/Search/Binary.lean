@@ -35,6 +35,24 @@ private theorem pairwise_getElem_le {α : Type u} [LinearOrder α] {as : Array �
   · exact le_rfl
   · exact Array.pairwise_iff_getElem.mp hs i j hi hj hij
 
+/-- In an array over a linear order, sorted in nondecreasing order, let `i` and `m` be valid
+indices with `i ≤ m`. If the entry at index `m` is less than `k`, then the entry at index `i`
+is not equal to `k`. -/
+private theorem getElem_ne_of_le_of_getElem_lt {α : Type u} [LinearOrder α] {as : Array α}
+    (hs : as.Pairwise (fun a b => a ≤ b)) {i m : Nat} {k : α}
+    (hi : i < as.size) (hm : m < as.size) (him : i ≤ m) (hlt : as[m] < k) : as[i] ≠ k := by
+  have hle := pairwise_getElem_le hs hi hm him
+  exact ne_of_lt (lt_of_le_of_lt hle hlt)
+
+/-- In an array over a linear order, sorted in nondecreasing order, let `i` and `m` be valid
+indices with `m ≤ i`. If `k` is less than the entry at index `m`, then the entry at index `i`
+is not equal to `k`. -/
+private theorem getElem_ne_of_ge_of_lt_getElem {α : Type u} [LinearOrder α] {as : Array α}
+    (hs : as.Pairwise (fun a b => a ≤ b)) {i m : Nat} {k : α}
+    (hi : i < as.size) (hm : m < as.size) (hmi : m ≤ i) (hlt : k < as[m]) : as[i] ≠ k := by
+  have hle := pairwise_getElem_le hs hm hi hmi
+  exact ne_of_gt (lt_of_lt_of_le hlt hle)
+
 private theorem binSearchAux_eq_if_mem {α : Type u} [LinearOrder α]
     (as : Array α) (hs : as.Pairwise (fun a b => a ≤ b)) (k : α)
     (lo : Fin (as.size + 1)) (hi : Fin as.size) (hlohi : lo.1 ≤ hi.1) :
@@ -52,40 +70,22 @@ private theorem binSearchAux_eq_if_mem {α : Type u} [LinearOrder α]
         · rintro ⟨i, hi_size, hlo_i, hi_i, hkey⟩
           have hm_i : m < i := by
             by_contra hnot
-            have hi_m : i ≤ m := Nat.le_of_not_gt hnot
-            have hle := pairwise_getElem_le hs hi_size hm_size hi_m
-            have hka : k ≤ a := by simpa [a, hkey] using hle
-            exact (not_le_of_gt halt') hka
+            exact getElem_ne_of_le_of_getElem_lt hs hi_size hm_size (Nat.le_of_not_gt hnot)
+              halt' hkey
           exact ⟨i, hi_size, by omega, hi_i, hkey⟩
         · rintro ⟨i, hi_size, hm_i, hi_i, hkey⟩
           exact ⟨i, hi_size, by omega, hi_i, hkey⟩
       rw [ih]
-      split
-      · rename_i hnew
-        split
-        · rfl
-        · rename_i hold
-          exact (hold (hiff.mpr hnew)).elim
-      · rename_i hnew
-        split
-        · rename_i hold
-          exact (hnew (hiff.mp hold)).elim
-        · rfl
+      exact ite_congr (propext hiff.symm) (fun _ => rfl) (fun _ => rfl)
   | case2 lo hi _ m a halt hstop _ =>
       have halt' : a < k := by simpa [orderedLt] using halt
       have hm_size : m < as.size := by omega
       have hnone :
           ¬∃ i, ∃ h : i < as.size, lo.1 ≤ i ∧ i ≤ hi.1 ∧ as[i] = k := by
         rintro ⟨i, hi_size, _, hi_i, hkey⟩
-        have hi_m : i ≤ m := by omega
-        have hle := pairwise_getElem_le hs hi_size hm_size hi_m
-        have hka : k ≤ a := by simpa [a, hkey] using hle
-        exact (not_le_of_gt halt') hka
+        exact getElem_ne_of_le_of_getElem_lt hs hi_size hm_size (by omega) halt' hkey
       simp only [id_eq]
-      split
-      · rename_i hmem
-        exact (hnone hmem).elim
-      · rfl
+      exact (ite_eq_right hnone).symm
   | case3 lo hi _ m a _ hlt hstop _ =>
       have hlt' : k < a := by simpa [orderedLt] using hlt
       have hm_size : m < as.size := by omega
@@ -96,14 +96,9 @@ private theorem binSearchAux_eq_if_mem {α : Type u} [LinearOrder α]
           rcases hstop with hzero | hstop
           · omega
           · omega
-        have hle := pairwise_getElem_le hs hm_size hi_size hm_i
-        have hak : a ≤ k := by simpa [a, hkey] using hle
-        exact (not_le_of_gt hlt') hak
+        exact getElem_ne_of_ge_of_lt_getElem hs hi_size hm_size hm_i hlt' hkey
       simp only [id_eq]
-      split
-      · rename_i hmem
-        exact (hnone hmem).elim
-      · rfl
+      exact (ite_eq_right hnone).symm
   | case4 lo hi _ m a _ hlt hgo _ ih =>
       have hlt' : k < a := by simpa [orderedLt] using hlt
       have hm_size : m < as.size := by omega
@@ -114,25 +109,13 @@ private theorem binSearchAux_eq_if_mem {α : Type u} [LinearOrder α]
         · rintro ⟨i, hi_size, hlo_i, hi_i, hkey⟩
           have hi_m : i < m := by
             by_contra hnot
-            have hm_i : m ≤ i := Nat.le_of_not_gt hnot
-            have hle := pairwise_getElem_le hs hm_size hi_size hm_i
-            have hak : a ≤ k := by simpa [a, hkey] using hle
-            exact (not_le_of_gt hlt') hak
+            exact getElem_ne_of_ge_of_lt_getElem hs hi_size hm_size (Nat.le_of_not_gt hnot)
+              hlt' hkey
           exact ⟨i, hi_size, hlo_i, by omega, hkey⟩
         · rintro ⟨i, hi_size, hlo_i, hi_m, hkey⟩
           exact ⟨i, hi_size, hlo_i, by omega, hkey⟩
       rw [ih]
-      split
-      · rename_i hnew
-        split
-        · rfl
-        · rename_i hold
-          exact (hold (hiff.mpr hnew)).elim
-      · rename_i hnew
-        split
-        · rename_i hold
-          exact (hnew (hiff.mp hold)).elim
-        · rfl
+      exact ite_congr (propext hiff.symm) (fun _ => rfl) (fun _ => rfl)
   | case5 lo hi _ m a hnlt₁ hnlt₂ _ =>
       have hnlt₁' : ¬a < k := by simpa [orderedLt] using hnlt₁
       have hnlt₂' : ¬k < a := by simpa [orderedLt] using hnlt₂

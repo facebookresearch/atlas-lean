@@ -53,7 +53,6 @@ open StatMech.Lattice StatMech.IsingFK
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
-set_option linter.unusedDecidableInType false
 
 namespace StatMech
 
@@ -162,9 +161,11 @@ section Wired
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 variable (bdry : V → Prop) [DecidablePred bdry]
 
+omit [DecidablePred bdry] in
 /-- The wired random-cluster measure satisfies the FKG lattice condition when `q ≥ 1`. -/
 lemma wiredFkProb_FKGLatticeCondition {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q) :
     FKGLatticeCondition (fun ω => wiredFkProb G bdry p q ω) := by
+  classical
   intro a b
   simp only [← bcProb_clique_eq_wiredFkProb]
   have hcross := bcProb_cross G (StatMech.Lattice.boundaryCliqueGraph bdry)
@@ -176,6 +177,7 @@ lemma wiredFkProb_FKGLatticeCondition {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq
     _ = bcProb G (StatMech.Lattice.boundaryCliqueGraph bdry) p q (a ⊔ b)
           * bcProb G (StatMech.Lattice.boundaryCliqueGraph bdry) p q (a ⊓ b) := mul_comm _ _
 
+omit [DecidablePred bdry] in
 /-- FKG inequality for the wired random-cluster measure on a finite graph: increasing events are
 positively correlated when `q ≥ 1`. -/
 lemma wiredFkProb_positively_associated_events {p q : ℝ}
@@ -184,6 +186,7 @@ lemma wiredFkProb_positively_associated_events {p q : ℝ}
     (∑ ω, wiredFkProb G bdry p q ω * A.indicator (fun _ => (1 : ℝ)) ω)
         * (∑ ω, wiredFkProb G bdry p q ω * B.indicator (fun _ => (1 : ℝ)) ω)
       ≤ ∑ ω, wiredFkProb G bdry p q ω * (A ∩ B).indicator (fun _ => (1 : ℝ)) ω := by
+  classical
   have hq0 : 0 < q := lt_of_lt_of_le zero_lt_one hq
   exact fkg_inequality_events
     (fun ω => wiredFkProb_nonneg G bdry hp hp1 hq0 ω)

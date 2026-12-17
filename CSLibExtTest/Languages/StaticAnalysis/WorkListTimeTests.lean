@@ -133,9 +133,7 @@ example : 2 * Fintype.card (Fin 1) + 1 + (∑ _i : Fin oneKeep.length, 5) ≤ 15
   have hdep : ∀ i j, j ∉ noDeps i → ∀ x a,
       constantBot (update x i a) j = constantBot x j := fun _ _ _ _ _ => rfl
   have hdeg (i : Fin 1) : (noDeps i).card ≤ 0 := by simp [noDeps]
-  have hindeg (i : Fin 1) : (Finset.univ.filter fun j => i ∈ noDeps j).card ≤ 0 := by
-    simp [noDeps]
   have hhead : oneKeep.head = (⊥, Finset.univ) := by simp [oneKeep, oneStart]
   have h := (run_charge_le (L := Bool) constantBot noDeps 1 0 3
-    (by decide) (by decide) (by decide) bool_coheight hdep hdeg hindeg).2 oneKeep hhead
+    (by decide) (by decide) (by decide) bool_coheight hdep hdeg).2 oneKeep hhead
   exact (h.2.2 (fun _ => 5) oneKeep_charge).1
