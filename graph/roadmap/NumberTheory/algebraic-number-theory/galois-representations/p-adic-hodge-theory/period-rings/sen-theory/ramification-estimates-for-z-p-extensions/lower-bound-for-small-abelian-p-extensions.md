@@ -22,6 +22,10 @@ Fontaine–Ouyang print the right-hand side of (1.60) with $u_{G/G[p]}$; their p
 - [p-th powers of the upper ramification groups of a finite abelian p-extension](p-th-powers-of-upper-ramification-groups.md), for $(G^{p^{-1}v_G + \varepsilon})^p = 1$, so that $G^{p^{-1}v_G + \varepsilon} \subseteq G[p]$
 - [Largest upper ramification break of a finite abelian p-extension](largest-upper-break-of-a-finite-abelian-p-extension.md), for $v_G \ge p^m v_{G/G[p^m]}$ (clause 1)
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by S. Sen, Invent. Math. 17 (1972), 44–50 (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),

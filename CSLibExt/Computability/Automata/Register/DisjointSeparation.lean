@@ -285,39 +285,37 @@ theorem mem_lastColorNRA_rules {c : Label} {t : TransitionRule SepState Label Si
         t = ⟨.track, .query, regEqGuard Sig, none, .done⟩ := by
   simp [lastColorNRA]
 
-/-- The idle state reads every word of red and blue letters. -/
-theorem lastColorNRA_idle_run (c : Label) {u : List (Label × Atom)} (hu : IsColorWord u) :
-    (lastColorNRA M c).Run (Config.init .idle) u (Config.init .idle) := by
+/-- If `A` steps from `d` to `d` on every letter of `u`, then `A` runs from `d` to `d` on `u`. -/
+private theorem run_of_forall_step_self {S Q : Type*} {r : ℕ} {A : RegisterAutomaton M S Q r}
+    {d : Config Q Atom r} {u : List (S × Atom)} (h : ∀ p ∈ u, A.Step d p d) : A.Run d u d := by
   induction u with
   | nil => exact .nil _
   | cons p u ih =>
-    have hp := hu p List.mem_cons_self
-    have hu' : IsColorWord u := fun q hq => hu q (List.mem_cons_of_mem _ hq)
-    refine .cons ?_ (ih hu')
-    rcases Label.eq_red_or_eq_blue hp with h | h
-    · exact ⟨_, mem_lastColorNRA_rules.mpr (Or.inl rfl), rfl, h.symm, rfl,
-        QFFormula.evalPartial_top _ _, rfl⟩
-    · exact ⟨_, mem_lastColorNRA_rules.mpr (Or.inr (Or.inl rfl)), rfl, h.symm, rfl,
-        QFFormula.evalPartial_top _ _, rfl⟩
+    exact .cons (h p List.mem_cons_self) (ih fun q hq => h q (List.mem_cons_of_mem _ hq))
+
+/-- The idle state reads every word of red and blue letters. -/
+theorem lastColorNRA_idle_run (c : Label) {u : List (Label × Atom)} (hu : IsColorWord u) :
+    (lastColorNRA M c).Run (Config.init .idle) u (Config.init .idle) := by
+  refine run_of_forall_step_self fun p hp => ?_
+  rcases Label.eq_red_or_eq_blue (hu p hp) with h | h
+  · exact ⟨_, mem_lastColorNRA_rules.mpr (Or.inl rfl), rfl, h.symm, rfl,
+      QFFormula.evalPartial_top _ _, rfl⟩
+  · exact ⟨_, mem_lastColorNRA_rules.mpr (Or.inr (Or.inl rfl)), rfl, h.symm, rfl,
+      QFFormula.evalPartial_top _ _, rfl⟩
 
 /-- The tracking state with stored atom `b` reads every word of red and blue letters avoiding `b`.
 -/
 theorem lastColorNRA_track_run (c : Label) {b : Atom} {u : List (Label × Atom)}
     (hu : IsColorWord u) (hb : b ∉ u.map Prod.snd) :
     (lastColorNRA M c).Run ⟨.track, fun _ => some b⟩ u ⟨.track, fun _ => some b⟩ := by
-  induction u with
-  | nil => exact .nil _
-  | cons p u ih =>
-    have hp := hu p List.mem_cons_self
-    have hu' : IsColorWord u := fun q hq => hu q (List.mem_cons_of_mem _ hq)
-    simp only [List.map_cons, List.mem_cons, not_or] at hb
-    have hg := evalPartial_regNeGuard (M := M) (Sig := Sig) |>.mpr (Ne.symm hb.1)
-    refine .cons ?_ (ih hu' hb.2)
-    rcases Label.eq_red_or_eq_blue hp with h | h
-    · exact ⟨_, mem_lastColorNRA_rules.mpr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))), rfl,
-        h.symm, rfl, hg, rfl⟩
-    · exact ⟨_, mem_lastColorNRA_rules.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))),
-        rfl, h.symm, rfl, hg, rfl⟩
+  refine run_of_forall_step_self fun p hp => ?_
+  have hg := evalPartial_regNeGuard (M := M) (Sig := Sig) |>.mpr
+    fun h => hb (List.mem_map.mpr ⟨p, hp, h⟩)
+  rcases Label.eq_red_or_eq_blue (hu p hp) with h | h
+  · exact ⟨_, mem_lastColorNRA_rules.mpr (Or.inr (Or.inr (Or.inr (Or.inl rfl)))), rfl,
+      h.symm, rfl, hg, rfl⟩
+  · exact ⟨_, mem_lastColorNRA_rules.mpr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))),
+      rfl, h.symm, rfl, hg, rfl⟩
 
 /-- For a nonquery colour `c`, after reading a word from the initial state: in `idle` the word
 contains only colours and the configuration is initial; in `track` the word contains only colours

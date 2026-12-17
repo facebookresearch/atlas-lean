@@ -36,8 +36,6 @@ open Cslib.Crypto.Framework
 /-- Giant-step count: `⌈√q⌉` realized as `√(q - 1) + 1`. -/
 def bsgsM (q : Nat) : Nat := Nat.sqrt (q - 1) + 1
 
-theorem bsgsM_pos (q : Nat) : 0 < bsgsM q := Nat.succ_pos _
-
 /-- `bsgsM q` covers all of `ZMod q`: every `x.val < q` is `i * m + j` with `i, j < m`. -/
 theorem bsgsM_sq {q : Nat} (h : 1 < q) : q ≤ (bsgsM q) ^ 2 := by
   unfold bsgsM
@@ -382,7 +380,7 @@ theorem bsgs_correct {q : Nat} [Fact (1 < q)] (enc : Equiv.Perm (ZMod q)) (x : Z
     OracleComp.run (oracleOf enc) (bsgs (enc 0) (enc 1) (enc x)) = some x := by
   have h1q : 1 < q := Fact.out
   have hmsq : q ≤ (bsgsM q) ^ 2 := bsgsM_sq h1q
-  have hm : 0 < bsgsM q := bsgsM_pos q
+  have hm : 0 < bsgsM q := Nat.succ_pos _
   have hcur0 : enc 0 = enc (((0 : Nat)) : ZMod q) := by simp
   have hbab := run_babiesAux enc (bsgsM q) 0 (enc 0) (enc 1) [] hcur0 rfl
   simp only [bsgs_eq]
@@ -405,7 +403,7 @@ theorem bsgs_correct {q : Nat} [Fact (1 < q)] (enc : Equiv.Perm (ZMod q)) (x : Z
 /-- `bsgs` makes at most `2 * bsgsM q` queries along every path. -/
 theorem bsgs_isQueryBounded {q : Nat} [Fact (1 < q)] (e g h : Label q) :
     FreeM.IsQueryBounded (2 * bsgsM q) (bsgs e g h) := by
-  have hm : 0 < bsgsM q := bsgsM_pos q
+  have hm : 0 < bsgsM q := Nat.succ_pos _
   have hms : (bsgsM q - 1) + 1 = bsgsM q := by omega
   have hG : ∀ p : List (Label q) × Label q,
       FreeM.IsQueryBounded (bsgsM q)
