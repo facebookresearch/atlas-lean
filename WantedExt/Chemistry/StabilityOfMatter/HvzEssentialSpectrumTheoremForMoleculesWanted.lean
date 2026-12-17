@@ -46,8 +46,8 @@ Methods in Quantum Mechanics, Graduate Studies in Mathematics 99, American Mathe
 Society, 2009, §11.2, Theorem 11.2, p. 242, read in the author's online edition,
 https://doi.org/10.1090/gsm/099, for clause 5 without the antisymmetry and with kinetic energy
 $-\Delta$. The sources do not state clause 3 separately. W. Hunziker, On the spectra of
-Schrödinger multiparticle Hamiltonians, Helv. Phys. Acta 39 (1966), 451–462 (not read;
-unverified). -/
+Schrödinger multiparticle Hamiltonians, Helv. Phys. Acta 39 (1966), 451–462
+(not read; unverified). -/
 public theorem_wanted hvz_essentialSpectrum :
     ∀ (N K : ℕ) (Z : Fin K → ℝ) (R : Fin K → Fin 3 → ℝ), 1 ≤ N → 1 ≤ K →
       (∀ k, 0 < Z k) → Function.Injective R →

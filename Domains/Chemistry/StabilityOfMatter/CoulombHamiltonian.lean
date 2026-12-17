@@ -128,7 +128,11 @@ $$\sum_{1 \le i < j \le n} \frac{e_i e_j}{|y_i - y_j|}
 There is no interaction among the clamped charges beyond $U$, and a term whose two points
 coincide is $0$.
 
-Source: derived here. -/
+Sources: E. H. Lieb, Quantum mechanics, the stability of matter and quantum electrodynamics,
+arXiv:math-ph/0401004v1, §2, equation (4), p. 6, for electrons of charge $-1$ and fixed nuclei;
+C. Hainzl, M. Lewin and J. P. Solovej, The thermodynamic limit of quantum Coulomb systems. Part II.
+Applications, arXiv:0806.1709v2, §2.2, equation (43), pp. 26–27, for mobile nuclei. Charges $e_i$ of
+either sign and the value $0$ at coinciding points are conventions of this module. -/
 noncomputable def coulombPotential {n K : ℕ} (e : Fin n → ℝ) (Z : Fin K → ℝ)
     (R : Fin K → Fin 3 → ℝ) (U : ℝ) (y : ParticlePositions n) : ℝ :=
   (∑ i : Fin n, ∑ j : Fin n, if i < j then e i * e j / euclidDist3 (y i) (y j) else 0) +
@@ -137,7 +141,11 @@ noncomputable def coulombPotential {n K : ℕ} (e : Fin n → ℝ) (Z : Fin K �
 /-- The nuclear repulsion $U = \sum_{1 \le k < l \le K} Z_k Z_l / |R_k - R_l|$ of $K$ clamped
 charges $Z_k$ at $R_k$; a term with $R_k = R_l$ is $0$.
 
-Source: derived here. -/
+Sources: E. H. Lieb, Quantum mechanics, the stability of matter and quantum electrodynamics,
+arXiv:math-ph/0401004v1, §2, the third sum of equation (4), p. 6; S. Fournais, M. Hoffmann-Ostenhof,
+T. Hoffmann-Ostenhof and T. Ø. Sørensen, Sharp regularity results for Coulombic many-electron wave
+functions, Comm. Math. Phys. 255 (2005), 183–227, arXiv:math-ph/0312060v1, §1.1, p. 1, the
+internuclear repulsion $U$. The value $0$ at coinciding positions is a convention of this module. -/
 noncomputable def nuclearRepulsion {K : ℕ} (Z : Fin K → ℝ) (R : Fin K → Fin 3 → ℝ) : ℝ :=
   ∑ k : Fin K, ∑ l : Fin K, if k < l then Z k * Z l / euclidDist3 (R k) (R l) else 0
 
@@ -149,7 +157,14 @@ with $V$ the Coulomb energy of the charges $e_i$, the clamped charges $Z_k$ at $
 constant $U$, applied pointwise to each spin component; the masses $m_i$ are real numbers, and
 $1/(2 m_i) = 0$ when $m_i = 0$.
 
-Source: derived here. -/
+Sources: M. Lewin, Geometric methods for nonlinear many-body quantum systems, J. Funct. Anal. 260
+(2011), 3535–3595, §2.2, equation (2.6), p. 20, and Example 2.7, p. 21 (numbers from
+arXiv:1009.2836v3), for electrons of mass $1$; D. Lundholm, Methods of modern mathematical physics:
+Uncertainty and exclusion principles in quantum mechanics, lecture notes, arXiv:1805.03063v1, §3.1,
+Example 3.4, equation (3.6), p. 17, for the kinetic energy $p^2/(2m)$ of a particle of mass $m$;
+C. Hainzl, M. Lewin and J. P. Solovej, The thermodynamic limit of quantum Coulomb systems. Part II.
+Applications, arXiv:0806.1709v2, §2.2, equation (43), pp. 26–27, for nuclei of finite mass. The
+value $1/(2 m_i) = 0$ for $m_i = 0$ is a convention of this module. -/
 noncomputable def coulombAction {n q K : ℕ} (m e : Fin n → ℝ) (Z : Fin K → ℝ)
     (R : Fin K → Fin 3 → ℝ) (U : ℝ) (φ : SpinWaveFn n q) : SpinWaveFn n q :=
   fun σ x => (∑ i : Fin n, -((1 / (2 * m i) : ℝ) : ℂ) * laplacianAt i (φ σ) x) +
@@ -160,7 +175,11 @@ noncomputable def coulombAction {n q K : ℕ} (m e : Fin n → ℝ) (Z : Fin K �
 $N + 1, \dots, N + K$), all mobile, with every Coulomb pair interacting, no clamped charge
 and no constant term.
 
-Source: derived here. -/
+Sources: C. Hainzl, M. Lewin and J. P. Solovej, The thermodynamic limit of quantum Coulomb systems.
+Part II. Applications, arXiv:0806.1709v2, §2.2, equation (43), pp. 26–27, for electrons and one kind
+of mobile nuclei, with vector potential zero and with electron mass $\frac12$ there; M. Lewin,
+Geometric methods for nonlinear many-body quantum systems, J. Funct. Anal. 260 (2011), 3535–3595,
+Remark 2.6, p. 23 (numbers from arXiv:1009.2836v3), for systems of several kinds of particles. -/
 noncomputable def moleculeAction {q : ℕ} (N K : ℕ) (M Z : Fin K → ℝ)
     (φ : SpinWaveFn (N + K) q) : SpinWaveFn (N + K) q :=
   coulombAction (Fin.append (fun _ : Fin N => (1 : ℝ)) M) (Fin.append (fun _ : Fin N => (-1 : ℝ)) Z)
@@ -173,7 +192,13 @@ $$H_N = \sum_{i=1}^{N} \Big(-\frac12 \Delta_i - \sum_{k=1}^{K} \frac{Z_k}{|x_i -
   + \sum_{1 \le i < j \le N} \frac{1}{|x_i - x_j|}
   + \sum_{1 \le k < l \le K} \frac{Z_k Z_l}{|R_k - R_l|}.$$
 
-Source: derived here. -/
+Sources: M. Lewin, Geometric methods for nonlinear many-body quantum systems, J. Funct. Anal. 260
+(2011), 3535–3595, §2.2, equation (2.6), p. 20, and Example 2.7, p. 21 (numbers from
+arXiv:1009.2836v3), without the nuclear repulsion; E. H. Lieb, Quantum mechanics, the stability of
+matter and quantum electrodynamics, arXiv:math-ph/0401004v1, §2, equation (4), p. 6, for the Coulomb
+energy with the nuclear repulsion; P. T. Nam, The ionization problem in quantum mechanics, in The
+Physics and Mathematics of Elliott Lieb, EMS Press, 2022, 93–120, §1, equation (2), p. 1 (numbers
+from arXiv:2206.15393v1), for an atom, with kinetic energy $-\Delta$ there. -/
 noncomputable def electronicAction {N q K : ℕ} (Z : Fin K → ℝ) (R : Fin K → Fin 3 → ℝ)
     (φ : SpinWaveFn N q) : SpinWaveFn N q :=
   coulombAction (fun _ => 1) (fun _ => -1) Z R (nuclearRepulsion Z R) φ
@@ -190,7 +215,12 @@ for any two distinct particles $i \ne j$ of the same species, exchanging their p
 their spin labels multiplies $\psi$ by $-1$ if the species is fermionic and by $1$ if it is
 bosonic. Particles of different species are not exchanged.
 
-Source: derived here. -/
+Sources: D. Lundholm, Methods of modern mathematical physics: Uncertainty and exclusion principles
+in quantum mechanics, lecture notes, arXiv:1805.03063v1, §3.7, equations (3.44)–(3.47), p. 36, for
+bosons and fermions without spin, and §5.2, p. 73, for spin as an internal degree of freedom with
+$q$ states; M. Lewin, Geometric methods for nonlinear many-body quantum systems, J. Funct. Anal. 260
+(2011), 3535–3595, §1.1, p. 8, and Remark 2.6, p. 23 (numbers from arXiv:1009.2836v3), for several
+kinds of particles. Exchanging positions and spin labels jointly is how this module encodes spin. -/
 def IsExchangeSymmetric {n q : ℕ} {S : Type} (species : Fin n → S) (fermionic : S → Bool)
     (φ : SpinWaveFn n q) : Prop :=
   ∀ i j : Fin n, i ≠ j → species i = species j → ∀ (σ : SpinLabels n q) (x : ParticlePositions n),
@@ -212,7 +242,12 @@ inductive ParticleStatistics where
 particles: none for distinguishable particles, symmetry under every exchange of two particles
 (positions and spin labels jointly) for bosons, and antisymmetry for fermions.
 
-Source: derived here. -/
+Sources: D. Lundholm, Methods of modern mathematical physics: Uncertainty and exclusion principles
+in quantum mechanics, lecture notes, arXiv:1805.03063v1, §3.7, equations (3.46)–(3.47), p. 36;
+M. Lewin, Geometric methods for nonlinear many-body quantum systems, J. Funct. Anal. 260 (2011),
+3535–3595, §1.1, p. 8 (numbers from arXiv:1009.2836v3); P. T. Nam, The ionization problem in quantum
+mechanics, in The Physics and Mathematics of Elliott Lieb, EMS Press, 2022, 93–120, §1, equation
+(1), p. 1 (numbers from arXiv:2206.15393v1). -/
 def ParticleStatistics.SymmetryCondition {n q : ℕ} : ParticleStatistics → SpinWaveFn n q → Prop
   | .distinguishable, _ => True
   | .bosonic, φ => IsExchangeSymmetric (fun _ : Fin n => ()) (fun _ => false) φ
@@ -241,7 +276,10 @@ def InClosureGraph {n q : ℕ} (adm : SpinWaveFn n q → Prop)
 /-- An eigenpair $(f, E)$ of the closure of a Hamiltonian $H$ on admissible test functions:
 $f \ne 0$ in $L^2$, and the pair $(f, Ef)$ lies in the closure of the graph of $H$.
 
-Source: derived here. -/
+Source: G. Teschl, Mathematical Methods in Quantum Mechanics, Graduate Studies in Mathematics 99,
+American Mathematical Society, 2009, read in the author's online edition, §2.2, p. 63, the closure
+of an operator as the closure of its graph, and §2.4, p. 74, eigenvalues and eigenvectors,
+https://doi.org/10.1090/gsm/099. -/
 def IsEigenpair {n q : ℕ} (adm : SpinWaveFn n q → Prop)
     (act : SpinWaveFn n q → SpinWaveFn n q) (f : WaveSpace n q) (E : ℝ) : Prop :=
   f ≠ 0 ∧ InClosureGraph adm act f ((E : ℂ) • f)
@@ -250,7 +288,9 @@ def IsEigenpair {n q : ℕ} (adm : SpinWaveFn n q → Prop)
 admissible test functions: there are admissible test functions $\varphi_k$ with
 $\|\varphi_k\|_2 = 1$ and $\|(H - E)\varphi_k\|_2 \to 0$.
 
-Source: derived here. -/
+Source: G. Teschl, Mathematical Methods in Quantum Mechanics, Graduate Studies in Mathematics 99,
+American Mathematical Society, 2009, read in the author's online edition, §2.4, Lemma 2.16, p. 76,
+Weyl sequences, https://doi.org/10.1090/gsm/099. -/
 def InSpectrum {n q : ℕ} (adm : SpinWaveFn n q → Prop)
     (act : SpinWaveFn n q → SpinWaveFn n q) (E : ℝ) : Prop :=
   ∃ φ : ℕ → SpinWaveFn n q, (∀ k, adm (φ k)) ∧
@@ -263,7 +303,11 @@ Weyl sequence of admissible test functions: there are admissible test functions 
 with $\|\varphi_k\|_2 = 1$, $\langle g, \varphi_k \rangle \to 0$ for every $g$ in $L^2$, and
 $\|(H - E)\varphi_k\|_2 \to 0$.
 
-Source: derived here. -/
+Sources: G. Teschl, Mathematical Methods in Quantum Mechanics, Graduate Studies in Mathematics 99,
+American Mathematical Society, 2009, read in the author's online edition, §6.4, Lemma 6.17 (Weyl
+criterion), p. 145, singular Weyl sequences, https://doi.org/10.1090/gsm/099; M. Lewin, Geometric
+methods for nonlinear many-body quantum systems, J. Funct. Anal. 260 (2011), 3535–3595, §2.2,
+equation (2.9) and the text after it, p. 22 (numbers from arXiv:1009.2836v3). -/
 def InEssentialSpectrum {n q : ℕ} (adm : SpinWaveFn n q → Prop)
     (act : SpinWaveFn n q → SpinWaveFn n q) (E : ℝ) : Prop :=
   ∃ φ : ℕ → SpinWaveFn n q, (∀ k, adm (φ k)) ∧
@@ -293,7 +337,11 @@ noncomputable def energyExpectation {n q : ℕ} (act : SpinWaveFn n q → SpinWa
 greatest lower bound of the energies $\operatorname{Re} \langle \psi, H\psi \rangle$ of the
 admissible test functions $\psi$ with $\|\psi\|^2 = 1$.
 
-Source: derived here. -/
+Sources: P. T. Nam, The ionization problem in quantum mechanics, in The Physics and Mathematics of
+Elliott Lieb, EMS Press, 2022, 93–120, §1, equations (2)–(4), pp. 1–2 (numbers from
+arXiv:2206.15393v1), with smooth compactly supported functions as a core there; M. Lewin, Geometric
+methods for nonlinear many-body quantum systems, J. Funct. Anal. 260 (2011), 3535–3595, §2.2,
+equation (2.9), p. 22 (numbers from arXiv:1009.2836v3). -/
 def IsGroundStateEnergy {n q : ℕ} (adm : SpinWaveFn n q → Prop)
     (act : SpinWaveFn n q → SpinWaveFn n q) (E : ℝ) : Prop :=
   IsGLB {e : ℝ | ∃ φ, adm φ ∧ waveNormSq φ = 1 ∧ energyExpectation act φ = e} E
