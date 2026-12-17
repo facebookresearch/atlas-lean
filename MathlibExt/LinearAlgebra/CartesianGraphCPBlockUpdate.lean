@@ -342,7 +342,8 @@ private lemma cp_loss_deriv (Gp : SimpleGraph (Fin p)) (Gy : SimpleGraph (Fin y)
   simp only [Pi.sub_apply]; ring
 
 open Classical in
-/-- Fix two CP factors and update the remaining factor. The two derivatives are those of the
+/-- **Derivatives and update of one CP factor block.** Fix two CP factors and update the
+remaining factor. The two derivatives are those of the
 actual half-energy and masked regularized objective along a single matrix entry. Their formulas
 use only the individual graphs, the factor matrices, the observed entries and the regularization
 weight $\mu$. The positive term `posPart` is the data term of the current fit plus $\mu$ times the

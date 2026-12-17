@@ -4,7 +4,7 @@ Let $L$ be a set of formulas of the [quantified modal language](../quantified-mo
 
 ## Remarks
 
-The source states: "Theorem 2.6. Let $L$ be a logic such that $\mathbf{QK} \subseteq L \subseteq \mathbf{QGL}$ or $\mathbf{QK} \subseteq L \subseteq \mathbf{QGrz}$. Then, $L$ is undecidable in the language with two individual variables and a single monadic predicate letter." (p. 7). It defines quantified logics by closure under these rules: "Given a propositional normal modal logic $L$, let $\mathbf{Q}L$ be $\mathbf{QCl} \oplus L$ where $\oplus$ is the operation of closure under (predicate) substitution, modus ponens, generalization, and necessitation." (p. 4). The page reads a logic as a set of formulas closed under the same rules.
+Theorem 2.6 of the source (p. 7): any logic $L$ with $\mathbf{QK} \subseteq L \subseteq \mathbf{QGL}$, or with $\mathbf{QK} \subseteq L \subseteq \mathbf{QGrz}$, is undecidable once formulas are limited to two individual variables and one monadic predicate letter. On p. 4 the source sets $\mathbf{Q}L = \mathbf{QCl} \oplus L$ for a propositional normal modal logic $L$, with $\oplus$ meaning closure under (predicate) substitution, modus ponens, generalization and necessitation. The page reads a logic as a set of formulas closed under the same rules.
 
 ## Depends on
 

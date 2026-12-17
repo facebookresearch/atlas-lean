@@ -534,7 +534,7 @@ private theorem rkN_lt [M.Finite] {A B : Set α} (hA : M.IsFlat A) (hAB : A ⊂ 
   rw [← cast_rkN, ← cast_rkN] at h
   exact_mod_cast h
 
-private theorem rkN_closure [M.Finite] (X : Set α) : rkN M (M.closure X) = rkN M X := by
+private theorem rkN_closure (X : Set α) : rkN M (M.closure X) = rkN M X := by
   unfold rkN
   rw [M.eRk_closure_eq]
 

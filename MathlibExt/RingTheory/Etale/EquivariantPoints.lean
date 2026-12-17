@@ -113,7 +113,7 @@ private theorem exists_factor_algHom [Finite J] [IsDomain Ω] (φ : (Π j, A j) 
       Finset.sum_eq_single j₀ hzero (fun h => absurd (Finset.mem_univ j₀) h)
   _ = (factorComponent φ j₀ h1).comp (Pi.evalAlgHom K A j₀) g := rfl
 
-private theorem factor_index_unique [Nontrivial Ω] [∀ j, Nontrivial (A j)] {j j' : J}
+private theorem factor_index_unique [Nontrivial Ω] {j j' : J}
     {φ₀ : A j →ₐ[K] Ω} {φ₁ : A j' →ₐ[K] Ω}
     (h : φ₀.comp (Pi.evalAlgHom K A j) = φ₁.comp (Pi.evalAlgHom K A j')) : j = j' := by
   classical

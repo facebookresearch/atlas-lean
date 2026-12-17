@@ -4,7 +4,7 @@ Let $q \in (0, 1]$ be rational, let $\otimes$ be a t-norm that $q$-starts with t
 
 ## Remarks
 
-The source states: "It is also relevant to point out that $\mathcal{O}^s_{\mathcal{P}}$ has a strongly witnessed model iff it has a finite model. In fact, the condition of strongly witnessed was only used for ensuring finiteness of the model, and hence, that a solution is indeed found." (pp. 14–15). In the proof of Theorem 9 it notes of the model built from a solution: "Since $\mathcal{I}^s_{\mathcal{P}}$ is finite, it follows immediately that it is also strongly witnessed." (p. 14).
+The source points out (pp. 14–15) that $\mathcal{O}^s_{\mathcal{P}}$ has a strongly witnessed model exactly when it has a finite one, the strong-witness condition having served only to make the model finite, and so to make sure a solution is actually reached. In proving Theorem 9 it observes that the model $\mathcal{I}^s_{\mathcal{P}}$ obtained from a solution is finite and therefore at once strongly witnessed (p. 14).
 
 ## Depends on
 
