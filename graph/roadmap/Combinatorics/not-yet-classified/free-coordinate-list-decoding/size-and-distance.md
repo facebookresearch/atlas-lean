@@ -7,4 +7,4 @@ differ in exactly one, so the minimum distance is one regardless of the original
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151, which asks for an $(n+1,k+1,1)_q$ code ($q|C|$ words at distance one) built from a list-decodable $(n,k,d)_q$ code; the statement above, for the free extension of any nonempty code over at least two letters, goes beyond the exercise.
+- [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §7.6, Exercise 7.3(1), p. 151)](<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>). The exercise specifies the dimension parameter and unit distance. The exact cardinality $q|C|$ for an arbitrary nonempty code is derived here.
