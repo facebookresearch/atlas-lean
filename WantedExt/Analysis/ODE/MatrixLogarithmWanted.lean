@@ -35,7 +35,7 @@ namespace WantedExt.Analysis.ODE.MatrixLogarithmWanted
 open Matrix Module
 
 /-- **Existence of matrix logarithms.**
-Let $n \ge 1$. The exponential of a complex $n \times n$ matrix $B$ is
+Let $n$ be a natural number. The exponential of a complex $n \times n$ matrix $B$ is
 $\exp(B) = \sum_{k \ge 0} B^k / k!$. A logarithm of a complex $n \times n$ matrix $A$ is a
 complex $n \times n$ matrix $B$ with $\exp(B) = A$. For a real $n \times n$ matrix $A$, a real
 logarithm is a real $n \times n$ matrix $B$ with $\exp(B) = A$, both read as complex matrices.
@@ -47,14 +47,13 @@ logarithm is a real $n \times n$ matrix $B$ with $\exp(B) = A$, both read as com
    logarithm.
 
 The hypothesis of item 2 constrains only the eigenvalues that are real numbers: the others may
-be arbitrary, and a matrix with no real eigenvalue meets it. The hypothesis $n \ge 1$ is part of
-the setting stated here but is not used: for $n = 0$ the only matrix is the empty one, which is its
-own exponential and has determinant $1$, so the statement holds there as well.
+be arbitrary, and a matrix with no real eigenvalue meets it. The statement holds for every $n$;
+for $n = 0$ the only matrix is the empty one, which is its own exponential and has determinant $1$.
 
 Source: [G. Teschl, *Ordinary Differential Equations and Dynamical Systems* (§3.8, (3.200) and
 Lemma 3.34, p. 108)][teschl2012ode]. Item 3 there is stated for real $A$ under the assumption
 $\det A \ne 0$ made just before the lemma; here that assumption is part of item 3. -/
-theorem_wanted exists_matrix_logarithm (n : ℕ) (_hn : 1 ≤ n) :
+theorem_wanted exists_matrix_logarithm (n : ℕ) :
     (∀ A : Matrix (Fin n) (Fin n) ℂ, (∃ B, NormedSpace.exp B = A) ↔ A.det ≠ 0) ∧
     (∀ A : Matrix (Fin n) (Fin n) ℝ,
       (∀ r : ℝ, Module.End.HasEigenvalue (toLin' (A.map (algebraMap ℝ ℂ))) (r : ℂ) → 0 < r) →
