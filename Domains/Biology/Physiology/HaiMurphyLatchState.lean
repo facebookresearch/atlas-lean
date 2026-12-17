@@ -7,10 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 
-/-! # Hai–Murphy latch-state model -/
+/-! # Hai–Murphy latch-state model
+
+The solution predicate `WantedExt.Biology.HaiMurphyLatchStateWanted.latchStateModel` of the
+Hai–Murphy four-state model of smooth-muscle cross-bridges, bundled with its defining
+characterization. The declaration keeps the full name under which it was stated as a wanted
+definition, so its page stays linked.
+-/
 
 @[expose] public section
 
@@ -32,7 +37,8 @@ https://doi.org/10.1016/j.jmps.2010.09.003; C.-M. Hai and R. A. Murphy,
 "Cross-bridge phosphorylation and regulation of latch state in smooth muscle",
 American Journal of Physiology – Cell Physiology 254 (1988), C99–C106,
 https://doi.org/10.1152/ajpcell.1988.254.1.c99. -/
-public def_wanted latchStateModel (k₁ k₂ k₃ k₄ k₅ k₆ k₇ : ℝ)
+@[nolint unusedArguments]
+def latchStateModel (k₁ k₂ k₃ k₄ k₅ k₆ k₇ : ℝ)
     (hk₆ : k₆ = k₁) (hk₅ : k₅ = k₂) (I : Set ℝ) :
     {isSolution : (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → Prop //
       ∀ nA nB nC nD : ℝ → ℝ,
@@ -43,6 +49,14 @@ public def_wanted latchStateModel (k₁ k₂ k₃ k₄ k₅ k₆ k₇ : ℝ)
             HasDerivWithinAt nA (-k₁ * nA t + k₂ * nB t + k₇ * nD t) I t ∧
             HasDerivWithinAt nB (k₁ * nA t - (k₂ + k₃) * nB t + k₄ * nC t) I t ∧
             HasDerivWithinAt nC (k₃ * nB t - (k₄ + k₅) * nC t + k₆ * nD t) I t ∧
-            HasDerivWithinAt nD (k₅ * nC t - (k₆ + k₇) * nD t) I t}
+            HasDerivWithinAt nD (k₅ * nC t - (k₆ + k₇) * nD t) I t} :=
+  ⟨fun nA nB nC nD => ∀ t ∈ I,
+      0 ≤ nA t ∧ 0 ≤ nB t ∧ 0 ≤ nC t ∧ 0 ≤ nD t ∧
+      nA t + nB t + nC t + nD t = 1 ∧
+      HasDerivWithinAt nA (-k₁ * nA t + k₂ * nB t + k₇ * nD t) I t ∧
+      HasDerivWithinAt nB (k₁ * nA t - (k₂ + k₃) * nB t + k₄ * nC t) I t ∧
+      HasDerivWithinAt nC (k₃ * nB t - (k₄ + k₅) * nC t + k₆ * nD t) I t ∧
+      HasDerivWithinAt nD (k₅ * nC t - (k₆ + k₇) * nD t) I t,
+    fun _ _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.HaiMurphyLatchStateWanted
