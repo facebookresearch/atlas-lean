@@ -24,3 +24,5 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [Exponential separation between model-based and model-free exploration](model-based-versus-model-free-separation.md)
 - [Low-rank MDP](low-rank-mdp.md)
 - [FLAMBE learns low-rank MDP models](flambe-learns-low-rank-mdp-models.md)
+- [Payoff for a sequence of hypercube guesses](hypercube-guessing-payoff.md)
+- [Geometric bounds for the hypercube guessing payoff](hypercube-guessing-payoff-bounds.md)
