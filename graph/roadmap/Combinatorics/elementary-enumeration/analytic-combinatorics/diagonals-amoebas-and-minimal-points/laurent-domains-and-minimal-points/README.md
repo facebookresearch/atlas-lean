@@ -18,4 +18,7 @@ Laurent expansions of multivariate rational functions, their domains of converge
 - [Grace–Walsh–Szegő coincidence theorem on a centred disc](grace-walsh-szego-disc.md)
 - [Logarithmic gradient of a symmetric polynomial on the diagonal](diagonal-log-gradient-of-symmetric-polynomial.md)
 - [Diagonal minimality for symmetric multi-affine denominators](symmetric-multiaffine-diagonal-minimality.md)
-- [Logarithmic gradient at a minimal point](log-gradient-at-a-minimal-point.md)
+- [Tangent spaces at a smooth minimal point](tangent-spaces-at-a-smooth-minimal-point.md)
+- [A real direction for the logarithmic gradient](real-direction-of-the-log-gradient.md)
+- [Supporting hyperplane from a real logarithmic gradient](supporting-hyperplane-at-a-minimal-point.md)
+- [Logarithmic gradient at a minimal point](log-gradient-and-supporting-hyperplane.md)
