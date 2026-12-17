@@ -17,7 +17,13 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Domains.Chemistry.SpectralMolecularGraphTheory.SpectralInvariants
 
-/-! # Coulson's integral formula for total π-electron energy -/
+/-!
+# Coulson's integral formula for total π-electron energy
+
+Coulson's integral formula expresses the energy of a graph, the sum of the absolute values of its
+adjacency eigenvalues, as an integral over the real line of a rational function built from the
+characteristic polynomial, in a complex and in a real form.
+-/
 
 @[expose] public section
 
@@ -25,49 +31,22 @@ open Domains.Chemistry.SpectralMolecularGraphTheory
 
 namespace WantedExt.Chemistry.SpectralMolecularGraphTheory
 
-/-- The Coulson integrand `x ↦ ∑_j λ_j / (λ_j - i x)` on the real line, the adjacency eigenvalues
-`λ_j` taken with multiplicity. A term with `λ_j = 0` is `0` (Lean's `0 / z = 0`, also at `x = 0`),
-matching the source's convention; for `x ≠ 0` it equals `n - i x φ'(G, i x) / φ(G, i x)`.
+/-- **Coulson's integral formula, complex form.** Let $G$ be a finite simple graph with $n$
+vertices, adjacency matrix $A$, adjacency eigenvalues $\lambda_1, \dots, \lambda_n$ (with
+multiplicity), characteristic polynomial $\varphi(G, z) = \det(zI - A)$ over $\mathbb{C}$ and
+energy $E(G) = \sum_j |\lambda_j|$. For real $x$ let $f(x) = \sum_j \lambda_j / (\lambda_j - ix)$,
+where a term with $\lambda_j = 0$ is taken to be $0$, also at $x = 0$. Then:
 
-Source: C. A. Coulson, *On the calculation of the energy in unsaturated hydrocarbon molecules*,
-Math. Proc. Cambridge Philos. Soc. 36 (1940) 201–203, https://doi.org/10.1017/s0305004100017175. -/
-noncomputable def coulsonIntegrand {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (x : ℝ) : ℂ :=
-  ∑ v, (adjEigenvalues G v : ℂ) / ((adjEigenvalues G v : ℂ) - Complex.I * (x : ℂ))
+* for every real $x \ne 0$, $\varphi(G, ix) \ne 0$ and
+  $f(x) = n - ix\,\varphi'(G, ix) / \varphi(G, ix)$;
+* $f$ is continuous on $\mathbb{R}$, and $f(0)$ is the rank of $A$;
+* $f$ is Lebesgue integrable on $\mathbb{R}$;
+* $E(G) = \frac{1}{\pi} \int_{-\infty}^{\infty} f(x)\,dx$.
 
-/-- The real form of the Coulson integrand,
-`x⁻² ln [(∑_{j ≥ 0} (-1)^j a_{2j} x^(2j))² + (∑_{j ≥ 0} (-1)^j a_{2j+1} x^(2j+1))²]` for `x ≠ 0`,
-with `a_k` the coefficients of `φ(G, x) = ∑_k a_k x^(n-k)` (`charpolyCoeff`, zero for `k > n`),
-extended at `x = 0` by the value `2 |E|`, twice the number of edges.
+The graph with no vertices is included.
 
-Source: Coulson, Math. Proc. Cambridge Philos. Soc. 36 (1940) 201–203,
-https://doi.org/10.1017/s0305004100017175. -/
-noncomputable def coulsonRealIntegrand {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (x : ℝ) : ℝ :=
-  if x = 0 then 2 * (G.edgeFinset.card : ℝ) else
-    (x ^ 2)⁻¹ * Real.log
-      ((∑ j ∈ Finset.range (Fintype.card V + 1),
-          (-1 : ℝ) ^ j * charpolyCoeff G (2 * j) * x ^ (2 * j)) ^ 2 +
-        (∑ j ∈ Finset.range (Fintype.card V + 1),
-          (-1 : ℝ) ^ j * charpolyCoeff G (2 * j + 1) * x ^ (2 * j + 1)) ^ 2)
-
-/-- **Coulson's integral formula (complex form).** Let `G` be a finite simple graph with `n`
-vertices, adjacency matrix `A`, characteristic polynomial `φ(G, x) = det (x I - A)` (here over `ℂ`)
-and energy `E(G) = ∑ |λ_j|`. Then:
-
-* for `x ≠ 0`, `φ(G, i x) ≠ 0` and the integrand `∑_j λ_j / (λ_j - i x)` equals
-  `n - i x φ'(G, i x) / φ(G, i x)`;
-* the integrand is continuous on `ℝ`, with value `rank A` at `x = 0` (the removable singularity of
-  `n - i x φ' / φ` at `0`);
-* it is (absolutely) integrable on `ℝ`, which uses `tr A = 0`;
-* `E(G) = (1 / π) ∫_{-∞}^{∞} (n - i x φ'(G, i x) / φ(G, i x)) dx`.
-
-The statement also holds for the empty graph, so the source's `n ≥ 1` is not needed.
-
-Sources: C. A. Coulson, *On the calculation of the energy in unsaturated hydrocarbon molecules*,
-Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 201–203, https://doi.org/10.1017/s0305004100017175;
-Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986,
-https://doi.org/10.1007/978-3-642-70982-1. -/
+Sources: C. A. Coulson, [*On the calculation of the energy in unsaturated hydrocarbon molecules*, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 201–203](https://doi.org/10.1017/s0305004100017175) (not read; unverified);
+I. Gutman and O. E. Polansky, [*Mathematical Concepts in Organic Chemistry*, Springer, 1986 (Ch. 12)](https://doi.org/10.1007/978-3-642-70982-1) (not read; unverified). -/
 public theorem_wanted coulson_integral_complex {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     (∀ x : ℝ, x ≠ 0 →
@@ -80,16 +59,19 @@ public theorem_wanted coulson_integral_complex {V : Type*} [Fintype V] [Decidabl
       MeasureTheory.Integrable (coulsonIntegrand G) ∧
       (graphEnergy G : ℂ) = (1 / (Real.pi : ℂ)) * ∫ x : ℝ, coulsonIntegrand G x
 
-/-- **Coulson's integral formula (real form).** With `a_k` the coefficients of
-`φ(G, x) = ∑_{k=0}^{n} a_k x^(n-k)`, the function
-`x⁻² ln [(∑_j (-1)^j a_{2j} x^(2j))² + (∑_j (-1)^j a_{2j+1} x^(2j+1))²]`, extended at `0` by
-`2 |E|` (`coulsonRealIntegrand`), is continuous on `ℝ` (so the unextended expression tends to
-`2 |E|` as `x → 0`), integrable on `ℝ`, and
-`E(G) = (1 / (2 π)) ∫_{-∞}^{∞} coulsonRealIntegrand G x dx`.
+/-- **Coulson's integral formula, real form.** Let $G$ be a finite simple graph with $n$ vertices,
+$m$ edges and energy $E(G)$, and let $a_k$ be the coefficient of $x^{n-k}$ in $\det(xI - A)$, with
+$a_k = 0$ for $k > n$. Let $g(x)$ be
 
-Sources: Coulson, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 201–203,
-https://doi.org/10.1017/s0305004100017175; Gutman and Polansky, *Mathematical Concepts in Organic
-Chemistry*, Springer, 1986, https://doi.org/10.1007/978-3-642-70982-1. -/
+$$\frac{1}{x^2} \ln \Big[ \Big( \sum_{j=0}^{n} (-1)^j a_{2j} x^{2j} \Big)^2 +
+\Big( \sum_{j=0}^{n} (-1)^j a_{2j+1} x^{2j+1} \Big)^2 \Big]$$
+
+for real $x \ne 0$, and $g(0) = 2m$. Then $g$ is continuous on $\mathbb{R}$, so that the
+expression above tends to $2m$ as $x \to 0$; $g$ is Lebesgue integrable on $\mathbb{R}$; and
+$E(G) = \frac{1}{2\pi} \int_{-\infty}^{\infty} g(x)\,dx$.
+
+Sources: C. A. Coulson, [*On the calculation of the energy in unsaturated hydrocarbon molecules*, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 201–203](https://doi.org/10.1017/s0305004100017175) (not read; unverified);
+I. Gutman and O. E. Polansky, [*Mathematical Concepts in Organic Chemistry*, Springer, 1986 (Ch. 12)](https://doi.org/10.1007/978-3-642-70982-1) (not read; unverified). -/
 public theorem_wanted coulson_integral_real {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     Continuous (coulsonRealIntegrand G) ∧

@@ -11,75 +11,46 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import Domains.Chemistry.SpectralMolecularGraphTheory.HuckelModel
 
-/-! # Heilbronner's Möbius–Hückel `4m` aromaticity theorem -/
+/-!
+# Heilbronner's Möbius–Hückel aromaticity rule
+
+The Hückel matrices of an $N$-membered ring with all bonds of sign $1$ (Hückel) and with one bond
+of sign $-1$ (Möbius) have explicit spectra, and a closed shell of $q$ electrons occurs for
+$q \equiv 2 \pmod 4$ in the Hückel ring and for $q \equiv 0 \pmod 4$ in the Möbius ring.
+-/
 
 @[expose] public section
+
+open Domains.Chemistry.SpectralMolecularGraphTheory
 
 namespace WantedExt.Chemistry.SpectralMolecularGraphTheory
 
 open Polynomial
 
-/-- The signed adjacency matrix of an `N`-membered ring `0 — 1 — ⋯ — (N - 1) — 0` (atoms `1, …, N`
-of the source renumbered `0, …, N - 1`) in which the bond from atom `k` to atom `k + 1 (mod N)`
-carries the overlap sign `σ k`; all non-bonded entries are `0`. For `N ≥ 3` the two cases of the
-definition are exclusive.
+/-- **Closed shell.** For $q$ electrons in orbitals $0, \dots, N - 1$ with energies
+$\varepsilon_i$: $q$ is even and some set $O$ of exactly $q/2$ orbitals has
+$\varepsilon_i < \varepsilon_j$ for all $i \in O$ and $j \notin O$. Filling the orbitals in order
+of increasing energy, two electrons in each, then fills every energy level completely or leaves it
+empty; $O$ is empty for $q = 0$ and contains all orbitals for $q = 2N$.
 
-Source: E. Heilbronner, *Hückel molecular orbitals of Möbius-type conformations of annulenes*,
-Tetrahedron Lett. 5(29) (1964) 1923–1928, https://doi.org/10.1016/s0040-4039(01)89474-0. -/
-def signedRingAdj (N : ℕ) (σ : Fin N → ℝ) : Matrix (Fin N) (Fin N) ℝ :=
-  Matrix.of fun r s =>
-    if s.val = (r.val + 1) % N then σ r else if r.val = (s.val + 1) % N then σ s else 0
-
-/-- The bond signs of the Hückel annulene: every bond has sign `+1`.
-
-Source: Heilbronner, Tetrahedron Lett. 5(29) (1964) 1923–1928,
-https://doi.org/10.1016/s0040-4039(01)89474-0. -/
-def huckelRingSign (N : ℕ) : Fin N → ℝ := fun _ => 1
-
-/-- The bond signs of the Möbius annulene: the bond between atoms `N - 1` and `0` (atoms `N` and
-`1` of the source) has inverted sign `-1`, all others `+1`.
-
-Source: Heilbronner, Tetrahedron Lett. 5(29) (1964) 1923–1928,
-https://doi.org/10.1016/s0040-4039(01)89474-0. -/
-def mobiusRingSign (N : ℕ) : Fin N → ℝ := fun k => if k.val = N - 1 then -1 else 1
-
-/-- The Hückel annulene orbital energies `ε_k^H = α + 2 β cos (2 π k / N)`, `k = 0, …, N - 1`.
-
-Source: Heilbronner, Tetrahedron Lett. 5(29) (1964) 1923–1928,
-https://doi.org/10.1016/s0040-4039(01)89474-0. -/
-noncomputable def huckelRingEnergy (α β : ℝ) (N : ℕ) (k : Fin N) : ℝ :=
-  α + 2 * β * Real.cos (2 * Real.pi * (k.val : ℝ) / (N : ℝ))
-
-/-- The Möbius annulene orbital energies `ε_k^M = α + 2 β cos ((2 k + 1) π / N)`,
-`k = 0, …, N - 1`.
-
-Source: Heilbronner, Tetrahedron Lett. 5(29) (1964) 1923–1928,
-https://doi.org/10.1016/s0040-4039(01)89474-0. -/
-noncomputable def mobiusRingEnergy (α β : ℝ) (N : ℕ) (k : Fin N) : ℝ :=
-  α + 2 * β * Real.cos ((2 * (k.val : ℝ) + 1) * Real.pi / (N : ℝ))
-
-/-- Aufbau closed shell for `q` electrons in orbitals with energies `ε`: filling the orbitals in
-increasing energy, two electrons per orbital, leaves every energy level (set of orbitals of equal
-energy) completely filled or empty. Equivalently `q` is even and some set `O` of `q / 2` orbitals
-lies strictly below all the others (`O = ∅` for `q = 0`, all orbitals for `q = 2 N`).
-
-Source: Heilbronner, Tetrahedron Lett. 5(29) (1964) 1923–1928,
-https://doi.org/10.1016/s0040-4039(01)89474-0. -/
+Source: derived here. -/
 def IsAufbauClosedShell {N : ℕ} (ε : Fin N → ℝ) (q : ℕ) : Prop :=
   Even q ∧ ∃ O : Finset (Fin N), 2 * O.card = q ∧ ∀ i ∈ O, ∀ j ∉ O, ε i < ε j
 
-/-- **Hückel and Möbius annulene spectra and sign switching.** For `N ≥ 3` and real `α`, `β`, the
-Hückel matrix `α I + β A` of the Hückel annulene has characteristic polynomial
-`∏_k (X - ε_k^H)` and that of the Möbius annulene (one sign-inverted bond) `∏_k (X - ε_k^M)`, so
-these are the orbital energies with multiplicity. Any choice of bond signs `±1` is similar, by a
-diagonal `±1` matrix `D` (`D A D`), to the Möbius ring if an odd number of bonds is inverted
-(product of the signs `-1`) and to the Hückel ring otherwise.
+/-- **Spectra of the Hückel and Möbius rings.** Let $N \ge 3$ and let $\alpha$ and $\beta$ be real.
+Number the atoms of an $N$-membered ring $0, \dots, N - 1$, let $A_H$ be its adjacency matrix
+with every bond of sign $1$, and let $A_M$ be the signed adjacency matrix with the bond from atom
+$N - 1$ to atom $0$ of sign $-1$ and every other bond of sign $1$. Then the characteristic
+polynomial of $\alpha I + \beta A_H$ is $\prod_{k=0}^{N-1} (X - \alpha - 2\beta\cos(2\pi k/N))$
+and that of $\alpha I + \beta A_M$ is
+$\prod_{k=0}^{N-1} (X - \alpha - 2\beta\cos((2k + 1)\pi/N))$. Moreover, for any bond signs
+$\sigma_0, \dots, \sigma_{N-1} \in \{1, -1\}$, with signed adjacency matrix $A_\sigma$, there is a
+diagonal matrix $D$ with diagonal entries in $\{1, -1\}$ such that $D A_\sigma D$ equals $A_M$ if
+$\prod_k \sigma_k = -1$ and $A_H$ otherwise.
 
-Sources: E. Heilbronner, *Hückel molecular orbitals of Möbius-type conformations of annulenes*,
-Tetrahedron Lett. 5(29) (1964) 1923–1928, https://doi.org/10.1016/s0040-4039(01)89474-0; Ivan
-Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986,
-https://doi.org/10.1007/978-3-642-70982-1. -/
+Source: E. Heilbronner, [*Hückel molecular orbitals of Möbius-type conformations of annulenes*, Tetrahedron Lett. 5(29) (1964) 1923–1928](https://doi.org/10.1016/s0040-4039(01)89474-0) (not read; unverified). -/
 public theorem_wanted huckel_mobius_spectrum (N : ℕ) (α β : ℝ) :
     3 ≤ N →
       (α • (1 : Matrix (Fin N) (Fin N) ℝ) + β • signedRingAdj N (huckelRingSign N)).charpoly =
@@ -91,21 +62,25 @@ public theorem_wanted huckel_mobius_spectrum (N : ℕ) (α β : ℝ) :
             Matrix.diagonal d * signedRingAdj N σ * Matrix.diagonal d =
               signedRingAdj N (if ∏ k, σ k = -1 then mobiusRingSign N else huckelRingSign N)
 
-/-- **Heilbronner's Möbius–Hückel `4m` rule.** Let `N ≥ 3`, `α` real, `β < 0`, and
-`0 ≤ q ≤ 2 N` electrons filled in increasing energy, two per orbital.
+/-- **Heilbronner's Möbius–Hückel rule.** Let $N \ge 3$, let $\alpha$ be real and $\beta < 0$, and
+let $\varepsilon^H_k = \alpha + 2\beta\cos(2\pi k/N)$ and
+$\varepsilon^M_k = \alpha + 2\beta\cos((2k + 1)\pi/N)$ for $k = 0, \dots, N - 1$ be the orbital
+energies of the Hückel and the Möbius ring. Call energies $\varepsilon$ closed-shell for $q$
+electrons when $q$ is even and some set of exactly $q/2$ orbitals has energies strictly below
+those of all the other orbitals. Then:
 
-* The Hückel ring is closed-shell iff `q ∈ {0, 2 N}` or `q ≡ 2 (mod 4)`; the Möbius ring iff
-  `q ∈ {0, 2 N}` or `q ≡ 0 (mod 4)`.
-* The Hückel ring has a nonbonding level (`ε = α`) iff `N ≡ 0 (mod 4)`, the Möbius ring iff
-  `N ≡ 2 (mod 4)`; such a level is doubly degenerate.
-* For `q = N`: if `N ≡ 2 (mod 4)` the Hückel ring is closed-shell, while the Möbius ring is not,
-  with `N / 2 - 1` orbitals below `α` (doubly occupied) and its last two electrons in the doubly
-  degenerate nonbonding pair; if `N ≡ 0 (mod 4)` the roles are reversed; for odd `N` neither ring
-  is closed-shell.
+* for $0 \le q \le 2N$, the Hückel energies are closed-shell for $q$ electrons if and only if
+  $q = 0$, $q = 2N$ or $q \equiv 2 \pmod 4$, and the Möbius energies if and only if $q = 0$,
+  $q = 2N$ or $q \equiv 0 \pmod 4$;
+* some $\varepsilon^H_k$ equals $\alpha$ (a nonbonding level) if and only if $N \equiv 0 \pmod 4$,
+  and then exactly two do; some $\varepsilon^M_k$ equals $\alpha$ if and only if
+  $N \equiv 2 \pmod 4$, and then exactly two do;
+* if $N \equiv 2 \pmod 4$, the Hückel energies are closed-shell for $N$ electrons, the Möbius
+  energies are not, and exactly $N/2 - 1$ of the Möbius energies are below $\alpha$;
+* if $N \equiv 0 \pmod 4$, the same holds with the Hückel and the Möbius ring exchanged;
+* if $N$ is odd, neither ring is closed-shell for $N$ electrons.
 
-Sources: Heilbronner, Tetrahedron Lett. 5(29) (1964) 1923–1928,
-https://doi.org/10.1016/s0040-4039(01)89474-0; Gutman and Polansky, *Mathematical Concepts in
-Organic Chemistry*, Springer, 1986, https://doi.org/10.1007/978-3-642-70982-1. -/
+Source: E. Heilbronner, [*Hückel molecular orbitals of Möbius-type conformations of annulenes*, Tetrahedron Lett. 5(29) (1964) 1923–1928](https://doi.org/10.1016/s0040-4039(01)89474-0) (not read; unverified). -/
 public theorem_wanted heilbronner_mobius_huckel_rule (N : ℕ) (α β : ℝ) :
     3 ≤ N → β < 0 →
       (∀ q : ℕ, q ≤ 2 * N →

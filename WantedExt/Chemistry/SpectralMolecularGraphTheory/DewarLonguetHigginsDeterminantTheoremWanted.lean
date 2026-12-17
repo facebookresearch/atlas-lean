@@ -12,12 +12,20 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.Combinatorics.SimpleGraph.Matching
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Topology.Connected.Basic
 public import Mathlib.Topology.UnitInterval
-public import Domains.Chemistry.SpectralMolecularGraphTheory.SpectralInvariants
+public import Domains.Chemistry.SpectralMolecularGraphTheory.KekuleStructures
 
-/-! # Dewar–Longuet-Higgins determinant and algebraic structure count theorem -/
+/-!
+# Dewar–Longuet-Higgins determinant and algebraic structure count theorem
+
+For a bipartite graph, the determinant of the adjacency matrix is determined by the numbers of
+Kekulé structures (perfect matchings) of each parity, and for a plane graph whose bounded faces are
+cycles of length $2$ modulo $4$ all Kekulé structures have the same parity.
+-/
 
 @[expose] public section
 
@@ -25,56 +33,12 @@ open Domains.Chemistry.SpectralMolecularGraphTheory
 
 namespace WantedExt.Chemistry.SpectralMolecularGraphTheory
 
-/-- The number `K_s` of permutations `σ` of `{1, …, m}` with sign `s` such that
-`u_i w_{σ(i)}` is an edge for every `i`, for labelings `u = ePos` of `V₊` and `w = eNeg` of `V₋`.
-Such permutations are exactly the permutations `σ_M` of the perfect matchings
-`M = {u_i w_{σ_M(i)}}` (Kekulé structures), so `K₊ = kekuleSignCount G ePos eNeg 1` and
-`K₋ = kekuleSignCount G ePos eNeg (-1)` count the perfect matchings of each sign.
+/-- **Bounded faces of length $2$ modulo $4$.** A plane drawing of a graph $G$ has this property
+when every bounded face (a bounded connected component of the complement of the union of its
+vertex points and edge arcs) has as frontier the union of the drawn arcs of the edges of some
+cycle of $G$ whose length is congruent to $2$ modulo $4$.
 
-Source: M. J. S. Dewar and H. C. Longuet-Higgins, *The correspondence between the resonance and
-molecular orbital theories*, Proc. R. Soc. Lond. A 214 (1952) 482–493,
-https://doi.org/10.1098/rspa.1952.0184. -/
-def kekuleSignCount {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
-    {S : Finset V} {m : ℕ} (ePos : Fin m ≃ {v // v ∈ S}) (eNeg : Fin m ≃ {v // v ∉ S}) (s : ℤˣ) :
-    ℕ :=
-  (Finset.univ.filter fun σ : Equiv.Perm (Fin m) =>
-    Equiv.Perm.sign σ = s ∧ ∀ i : Fin m, G.Adj (ePos i).1 (eNeg (σ i)).1).card
-
-/-- A **plane drawing** of `G` in the plane `ℂ ≅ ℝ²`: distinct points for the vertices, and for each
-edge `uv` an injective continuous arc `[0, 1] → ℂ` from the point of one endpoint to the point of
-the other, such that no arc passes through a vertex point in its interior and two distinct arcs
-meet only at endpoints.
-
-Source: Dewar and Longuet-Higgins, Proc. R. Soc. Lond. A 214 (1952) 482–493,
-https://doi.org/10.1098/rspa.1952.0184. -/
-structure PlaneDrawing {V : Type*} (G : SimpleGraph V) where
-  /-- The point representing each vertex. -/
-  pos : V → ℂ
-  /-- The arc representing each edge. -/
-  arc : G.edgeSet → unitInterval → ℂ
-  pos_injective : Function.Injective pos
-  arc_continuous : ∀ e : G.edgeSet, Continuous (arc e)
-  arc_injective : ∀ e : G.edgeSet, Function.Injective (arc e)
-  arc_endpoints : ∀ e : G.edgeSet, Sym2.map pos (e : Sym2 V) = s(arc e 0, arc e 1)
-  arc_avoids_vertices : ∀ (e : G.edgeSet) (t : unitInterval) (v : V),
-    arc e t = pos v → t = 0 ∨ t = 1
-  arcs_meet_at_ends : ∀ (e e' : G.edgeSet), e ≠ e' → ∀ t t' : unitInterval,
-    arc e t = arc e' t' → t = 0 ∨ t = 1
-
-/-- The point set of a plane drawing: all vertex points and all edge arcs. Its complement's
-connected components are the faces of the drawing.
-
-Source: Dewar and Longuet-Higgins, Proc. R. Soc. Lond. A 214 (1952) 482–493,
-https://doi.org/10.1098/rspa.1952.0184. -/
-def PlaneDrawing.image {V : Type*} {G : SimpleGraph V} (D : PlaneDrawing G) : Set ℂ :=
-  Set.range D.pos ∪ ⋃ e : G.edgeSet, Set.range (D.arc e)
-
-/-- Every bounded face of the drawing `D` (a bounded connected component of the complement of the
-drawing) has as frontier the drawn image of a cycle of `G` of length `≡ 2 (mod 4)`; for a benzenoid
-system all bounded faces are hexagons.
-
-Source: Dewar and Longuet-Higgins, Proc. R. Soc. Lond. A 214 (1952) 482–493,
-https://doi.org/10.1098/rspa.1952.0184. -/
+Source: M. J. S. Dewar and H. C. Longuet-Higgins, [*The correspondence between the resonance and molecular orbital theories*, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493](https://doi.org/10.1098/rspa.1952.0184) (not read; unverified). -/
 def PlaneDrawing.BoundedFacesTwoModFour {V : Type*} {G : SimpleGraph V}
     (D : PlaneDrawing G) : Prop :=
   ∀ x : ℂ, x ∉ D.image → Bornology.IsBounded (connectedComponentIn D.imageᶜ x) →
@@ -82,29 +46,26 @@ def PlaneDrawing.BoundedFacesTwoModFour {V : Type*} {G : SimpleGraph V}
       frontier (connectedComponentIn D.imageᶜ x) =
         {z | ∃ e : G.edgeSet, (e : Sym2 V) ∈ w.edges ∧ z ∈ Set.range (D.arc e)}
 
-/-- **Dewar–Longuet-Higgins, unbalanced case.** If a bipartite graph has parts `V₊ = S`, `V₋ = Sᶜ`
-of different sizes, then `det A = 0` and `G` has no perfect matching. The statement also holds for
-the empty graph, so the source's `n ≥ 1` is not needed.
+/-- **Dewar–Longuet-Higgins theorem, unbalanced parts.** If a finite simple graph $G$ is bipartite
+with parts $S$ and its complement of different sizes, then its adjacency matrix $A$ has
+$\det A = 0$, and $G$ has no perfect matching.
 
-Sources: Michael James Stewart Dewar and Hugh Christopher Longuet-Higgins, *The correspondence
-between the resonance and molecular orbital theories*, Proc. R. Soc. Lond. A 214(1119) (1952)
-482–493, https://doi.org/10.1098/rspa.1952.0184; Ivan Gutman and Oskar E. Polansky, *Mathematical
-Concepts in Organic Chemistry*, Springer, 1986, https://doi.org/10.1007/978-3-642-70982-1. -/
+Source: M. J. S. Dewar and H. C. Longuet-Higgins, [*The correspondence between the resonance and molecular orbital theories*, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493](https://doi.org/10.1098/rspa.1952.0184) (not read; unverified). -/
 public theorem_wanted dewarLonguetHiggins_unbalanced {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) :
     G.IsBipartiteWith (S : Set V) (S : Set V)ᶜ → S.card ≠ Sᶜ.card →
       (G.adjMatrix ℝ).det = 0 ∧ ¬ ∃ M : G.Subgraph, M.IsPerfectMatching
 
-/-- **Dewar–Longuet-Higgins determinant theorem.** Let `G` be bipartite with parts `V₊ = S`,
-`V₋ = Sᶜ` of equal size `m = n / 2`, labeled `V₊ = {u_1, …, u_m}` by `ePos` and
-`V₋ = {w_1, …, w_m}` by `eNeg`. The perfect matchings (Kekulé structures) of `G` are counted by
-`K = K₊ + K₋`, where `K_±` counts those whose permutation `σ_M` has sign `±1`, and with
-`ASC(G) = |K₊ - K₋|`, `det A = (-1)^(n/2) ASC(G)²`. Since this holds for every pair of labelings,
-`ASC(G)` does not depend on them.
+/-- **Dewar–Longuet-Higgins determinant theorem.** Let $G$ be a finite simple graph that is
+bipartite with parts $S$ and its complement, labeled $S = \{u_1, \dots, u_m\}$ and
+$V \setminus S = \{w_1, \dots, w_m\}$ (so both parts have $m$ elements), with adjacency matrix
+$A$, and let $K_+$ and $K_-$ be the numbers of permutations $\sigma$ of $\{1, \dots, m\}$ of sign
+$1$ and of sign $-1$ for which $u_i w_{\sigma(i)}$ is an edge for every $i$. Then the number of
+perfect matchings (Kekulé structures) of $G$ is $K = K_+ + K_-$, and
+$\det A = (-1)^m (K_+ - K_-)^2$. In particular the algebraic structure count $|K_+ - K_-|$ is
+determined by $\det A$ and does not depend on the labelings.
 
-Sources: Dewar and Longuet-Higgins, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493,
-https://doi.org/10.1098/rspa.1952.0184; Gutman and Polansky, *Mathematical Concepts in Organic
-Chemistry*, Springer, 1986, https://doi.org/10.1007/978-3-642-70982-1. -/
+Source: M. J. S. Dewar and H. C. Longuet-Higgins, [*The correspondence between the resonance and molecular orbital theories*, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493](https://doi.org/10.1098/rspa.1952.0184) (not read; unverified). -/
 public theorem_wanted dewarLonguetHiggins_det {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (m : ℕ)
     (ePos : Fin m ≃ {v // v ∈ S}) (eNeg : Fin m ≃ {v // v ∉ S}) :
@@ -115,18 +76,17 @@ public theorem_wanted dewarLonguetHiggins_det {V : Type*} [Fintype V] [Decidable
           (((kekuleSignCount G ePos eNeg 1 : ℤ) -
             (kekuleSignCount G ePos eNeg (-1) : ℤ)).natAbs : ℝ) ^ 2
 
-/-- **Dewar–Longuet-Higgins, plane case.** If moreover `G` has a plane drawing in which every
-bounded face is bounded by a cycle of length `≡ 2 (mod 4)` (for example a benzenoid system), then
-all perfect matchings have the same sign (`K₊ = 0` or `K₋ = 0`), so `ASC(G) = K`,
-`det A = (-1)^(n/2) K²`, and `A` is nonsingular iff `G` has a Kekulé structure.
+/-- **Dewar–Longuet-Higgins theorem for plane graphs.** With $G$, $m$, $A$, $K_+$, $K_-$ and $K$
+as in the determinant theorem, suppose moreover that $G$ has a plane drawing in which every bounded
+face has as frontier the drawn arcs of a cycle of length congruent to $2$ modulo $4$. Then
+$K_+ = 0$ or $K_- = 0$, $\det A = (-1)^m K^2$, and $\det A \ne 0$ if and only if $G$ has a perfect
+matching.
 
-Sources: Dewar and Longuet-Higgins, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493,
-https://doi.org/10.1098/rspa.1952.0184; Gutman and Polansky, *Mathematical Concepts in Organic
-Chemistry*, Springer, 1986, https://doi.org/10.1007/978-3-642-70982-1. -/
+Source: M. J. S. Dewar and H. C. Longuet-Higgins, [*The correspondence between the resonance and molecular orbital theories*, Proc. R. Soc. Lond. A 214(1119) (1952) 482–493](https://doi.org/10.1098/rspa.1952.0184) (not read; unverified). -/
 public theorem_wanted dewarLonguetHiggins_plane {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (m : ℕ)
     (ePos : Fin m ≃ {v // v ∈ S}) (eNeg : Fin m ≃ {v // v ∉ S}) (D : PlaneDrawing G) :
-    G.IsBipartiteWith (S : Set V) (S : Set V)ᶜ → D.BoundedFacesTwoModFour →
+    G.IsBipartiteWith (S : Set V) (S : Set V)ᶜ → PlaneDrawing.BoundedFacesTwoModFour D →
       (kekuleSignCount G ePos eNeg 1 = 0 ∨ kekuleSignCount G ePos eNeg (-1) = 0) ∧
         (G.adjMatrix ℝ).det = (-1 : ℝ) ^ m *
           (Nat.card {M : G.Subgraph // M.IsPerfectMatching} : ℝ) ^ 2 ∧

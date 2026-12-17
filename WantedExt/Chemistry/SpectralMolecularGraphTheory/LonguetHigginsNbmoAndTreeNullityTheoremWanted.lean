@@ -15,7 +15,12 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import Domains.Chemistry.SpectralMolecularGraphTheory.SpectralInvariants
 
-/-! # Longuet-Higgins NBMO and Cvetković–Gutman tree nullity theorem -/
+/-!
+# Longuet-Higgins nonbonding-orbital bound and the nullity of forests
+
+For a bipartite graph, the nullity (the number of nonbonding orbitals in the Hückel model) is at
+least the number of vertices left uncovered by a maximum matching, with equality for forests.
+-/
 
 @[expose] public section
 
@@ -23,45 +28,31 @@ open Domains.Chemistry.SpectralMolecularGraphTheory
 
 namespace WantedExt.Chemistry.SpectralMolecularGraphTheory
 
-/-- The nullity `η(G)`: the multiplicity of `0` as an adjacency eigenvalue of `G`, i.e. the number
-of nonbonding molecular orbitals (eigenvalue `α` of the Hückel matrix `α I + β A`, `β ≠ 0`).
+/-- **Longuet-Higgins nonbonding-orbital bound.** Let $G$ be a finite simple graph with $n$
+vertices that is bipartite with parts $S$ and its complement (either part may be empty), with
+nullity $\eta(G)$ (the multiplicity of the adjacency eigenvalue $0$) and matching number
+$\nu(G)$. Then $\eta(G) \ge n - 2\nu(G) \ge \big| |S| - |V \setminus S| \big|$. The graph with no
+vertices is included.
 
-Source: H. C. Longuet-Higgins, *Some Studies in Molecular Orbital Theory I*, J. Chem. Phys. 18
-(1950) 265–274, https://doi.org/10.1063/1.1747618. -/
-noncomputable def nullity {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] : ℕ :=
-  (Finset.univ.filter fun v => adjEigenvalues G v = 0).card
-
-/-- The matching number `ν(G)`: the maximum number of pairwise disjoint edges, i.e. the largest
-edge count of a matching subgraph of `G` (for a finite graph the set of edge counts is finite and
-contains `0`).
-
-Source: Longuet-Higgins, J. Chem. Phys. 18 (1950) 265–274, https://doi.org/10.1063/1.1747618. -/
-noncomputable def matchingNumber {V : Type*} (G : SimpleGraph V) : ℕ :=
-  sSup {k : ℕ | ∃ M : G.Subgraph, M.IsMatching ∧ M.edgeSet.ncard = k}
-
-/-- **Longuet-Higgins NBMO bound, part (a).** If `G` is bipartite with parts `V₊ = S` and
-`V₋ = Sᶜ` (either may be empty), then `η(G) ≥ n - 2 ν(G) ≥ | |V₊| - |V₋| |`. Integer arithmetic
-avoids truncated subtraction. The statement also holds for the empty graph, so the source's
-`n ≥ 1` is not needed.
-
-Sources: H. C. Longuet-Higgins, *Some Studies in Molecular Orbital Theory I. Resonance Structures
-and Molecular Orbitals in Unsaturated Hydrocarbons*, J. Chem. Phys. 18(3) (1950) 265–274,
-https://doi.org/10.1063/1.1747618; Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in
-Organic Chemistry*, Springer, 1986, https://doi.org/10.1007/978-3-642-70982-1. -/
+Source: H. C. Longuet-Higgins, [*Some studies in molecular orbital theory I. Resonance structures and molecular orbitals in unsaturated hydrocarbons*, J. Chem. Phys. 18(3) (1950) 265–274](https://doi.org/10.1063/1.1747618) (not read; unverified). -/
 public theorem_wanted longuetHiggins_nullity_ge {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) :
     G.IsBipartiteWith (S : Set V) (S : Set V)ᶜ →
       (Fintype.card V : ℤ) - 2 * (matchingNumber G : ℤ) ≤ (nullity G : ℤ) ∧
       |(S.card : ℤ) - (Sᶜ.card : ℤ)| ≤ (Fintype.card V : ℤ) - 2 * (matchingNumber G : ℤ)
 
-/-- **Cvetković–Gutman tree nullity theorem, part (b).** If `G` is a forest then
-`η(G) = n - 2 ν(G)`. In particular, for a tree, the adjacency matrix is nonsingular iff the tree
-has a perfect matching (a Kekulé structure), and then `n` is even.
+/-- **Nullity of forests.** If $G$ is a finite forest with $n$ vertices, nullity $\eta(G)$ and
+matching number $\nu(G)$, then $\eta(G) = n - 2\nu(G)$. If $G$ is a tree with adjacency matrix
+$A$, then $\det A \ne 0$ if and only if $G$ has a perfect matching (a Kekulé structure), and
+$\det A \ne 0$ implies that $n$ is even.
 
-Sources: Longuet-Higgins, J. Chem. Phys. 18(3) (1950) 265–274,
-https://doi.org/10.1063/1.1747618; Gutman and Polansky, *Mathematical Concepts in Organic
-Chemistry*, Springer, 1986, https://doi.org/10.1007/978-3-642-70982-1. -/
+Sources: H. Sachs, [*Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964) 119–134 (§II.4, p. 124)](https://publi.math.unideb.hu/paper/2926/download/10_5486_PMD_1964_11_1-4_15.pdf#page=6):
+for a tree, the number of matchings with $q$ edges is $(-1)^q a_{2q}$, where $a_k$ is the
+coefficient of $x^{n-k}$ in its characteristic polynomial, and the tree has a perfect matching
+exactly when $a_n \ne 0$, which forces $n$ to be even; the nullity formula for forests is derived
+here from these coefficients;
+D. M. Cvetković and I. Gutman, *The algebraic multiplicity of the number zero in the spectrum of
+a bipartite graph*, Mat. Vesnik 9(24) (1972) 141–150 (not read; unverified). -/
 public theorem_wanted forest_nullity_eq {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     (G.IsAcyclic →
@@ -70,14 +61,12 @@ public theorem_wanted forest_nullity_eq {V : Type*} [Fintype V] [DecidableEq V]
       ((G.adjMatrix ℝ).det ≠ 0 ↔ ∃ M : G.Subgraph, M.IsPerfectMatching) ∧
       ((G.adjMatrix ℝ).det ≠ 0 → Even (Fintype.card V)))
 
-/-- **The hypotheses of the nullity theorems are needed.** The even cycle
-`C₄ = SimpleGraph.cycleGraph 4` is bipartite and not
-a forest, with `n - 2 ν = 0` but `η(C₄) = 2`, so part (b) fails for bipartite graphs with cycles;
-the triangle `K₃` has `n - 2 ν = 1` but `η(K₃) = 0`, so part (a) fails without bipartiteness.
+/-- **The hypotheses of the nullity theorems are needed.** The cycle $C_4$ on four vertices is
+bipartite and not a forest, with matching number $2$ and nullity $2$, so the forest formula
+$\eta = n - 2\nu$ fails for it. The triangle $K_3$ has matching number $1$ and nullity $0$, so the
+bound $\eta \ge n - 2\nu$ fails without bipartiteness.
 
-Sources: Longuet-Higgins, J. Chem. Phys. 18(3) (1950) 265–274,
-https://doi.org/10.1063/1.1747618; Gutman and Polansky, *Mathematical Concepts in Organic
-Chemistry*, Springer, 1986, https://doi.org/10.1007/978-3-642-70982-1. -/
+Source: derived here. -/
 public theorem_wanted nullity_hypotheses_needed :
     (∃ S : Set (Fin 4), (SimpleGraph.cycleGraph 4).IsBipartiteWith S Sᶜ) ∧
       ¬ (SimpleGraph.cycleGraph 4).IsAcyclic ∧

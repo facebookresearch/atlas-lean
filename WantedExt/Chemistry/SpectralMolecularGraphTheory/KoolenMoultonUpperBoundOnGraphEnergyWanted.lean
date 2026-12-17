@@ -13,7 +13,12 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.StronglyRegular
 public import Domains.Chemistry.SpectralMolecularGraphTheory.SpectralInvariants
 
-/-! # Koolen–Moulton upper bound on graph energy -/
+/-!
+# Koolen–Moulton upper bounds on graph energy
+
+Upper bounds on the energy of a graph in terms of its numbers of vertices and edges, and in terms
+of its number of vertices alone, with their cases of equality.
+-/
 
 @[expose] public section
 
@@ -21,15 +26,14 @@ open Domains.Chemistry.SpectralMolecularGraphTheory
 
 namespace WantedExt.Chemistry.SpectralMolecularGraphTheory
 
-/-- **Koolen–Moulton bound.** Let `G` be a finite simple graph with `n` vertices, `m` edges,
-average degree `d = 2 m / n` and energy `E(G) = ∑ |λ_i|`. If `2 m ≥ n`, then the radicand
-`(n - 1)(2 m - d²)` is nonnegative and `E(G) ≤ d + √((n - 1)(2 m - d²))`. Equality holds iff
-`G ≅ (n/2) K₂` (every vertex has degree `1`), or `G ≅ K_n` (`G = ⊤`), or `G` is a connected
-non-complete strongly regular graph of degree `d` whose eigenvalues other than the (simple) degree
-eigenvalue all have absolute value `√((2 m - d²)/(n - 1))`.
+/-- **Koolen–Moulton bound.** Let $G$ be a finite simple graph with $n$ vertices, $m$ edges and
+$n \le 2m$, let $d = 2m/n$ be its average degree, read as $0$ when $n = 0$, and let $E(G)$ be its
+energy. Then $(n - 1)(2m - d^2) \ge 0$ and $E(G) \le d + \sqrt{(n - 1)(2m - d^2)}$. Equality
+holds if and only if every vertex of $G$ has degree $1$, or $G$ is complete, or $G$ is connected,
+not complete and strongly regular of degree $d$ with every adjacency eigenvalue other than $d$ of
+absolute value $\sqrt{(2m - d^2)/(n - 1)}$.
 
-Source: Jack H. Koolen and Vincent Moulton, *Maximal Energy Graphs*, Adv. in Appl. Math. 26(1)
-(2001) 47–52, https://doi.org/10.1006/aama.2000.0705. -/
+Source: J. H. Koolen and V. Moulton, [*Maximal energy graphs*, Adv. in Appl. Math. 26(1) (2001) 47–52](https://doi.org/10.1006/aama.2000.0705) (not read; unverified). -/
 public theorem_wanted koolenMoulton_bound {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     Fintype.card V ≤ 2 * G.edgeFinset.card →
@@ -45,13 +49,13 @@ public theorem_wanted koolenMoulton_bound {V : Type*} [Fintype V] [DecidableEq V
               ∀ v : V, adjEigenvalues G v ≠ d →
                 |adjEigenvalues G v| = Real.sqrt ((2 * m - d ^ 2) / (n - 1))))
 
-/-- **Koolen–Moulton absolute bound.** Every graph on `n ≥ 1` vertices satisfies
-`E(G) ≤ (n / 2)(1 + √n)`, with equality iff `G ≅ K₄` (`n = 4`, `G = ⊤`) or `G` is a non-complete
-strongly regular graph with parameters `(n, (n + √n)/2, (n + 2√n)/4, (n + 2√n)/4)`. Such a
-non-complete strongly regular graph requires `n = s²` with `s` even and `s ≥ 4`, so `n ≥ 16`.
+/-- **Koolen–Moulton absolute bound.** Every finite simple graph $G$ on $n \ge 1$ vertices has
+energy $E(G) \le \frac{n}{2}(1 + \sqrt{n})$. Equality holds if and only if $n = 4$ and $G$ is
+complete, or $G$ is not complete and strongly regular with parameters
+$\big(n, \frac{n + \sqrt{n}}{2}, \frac{n + 2\sqrt{n}}{4}, \frac{n + 2\sqrt{n}}{4}\big)$.
+A graph of the latter kind has $n = s^2$ for an even integer $s \ge 4$, so $n \ge 16$.
 
-Source: Jack H. Koolen and Vincent Moulton, *Maximal Energy Graphs*, Adv. in Appl. Math. 26(1)
-(2001) 47–52, https://doi.org/10.1006/aama.2000.0705. -/
+Source: J. H. Koolen and V. Moulton, [*Maximal energy graphs*, Adv. in Appl. Math. 26(1) (2001) 47–52](https://doi.org/10.1006/aama.2000.0705) (not read; unverified). -/
 public theorem_wanted koolenMoulton_absolute_bound {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     0 < Fintype.card V →

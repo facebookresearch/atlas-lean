@@ -8,123 +8,139 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
+public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
-public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
-# Spectral molecular graph theory: shared definitions
+# Spectral invariants of molecular graphs
 
-Definitions shared by the statements in `WantedExt.Chemistry.SpectralMolecularGraphTheory`:
-adjacency eigenvalues and graph energy, the coefficients `a_k` of the characteristic polynomial,
-the parity sign of a bipartition (alternant starring), orthonormal eigendecompositions of
-real symmetric matrices, the spectral calculus they induce, and the Hückel charge–bond-order
-matrix of a neutral molecule.
+Invariants of a finite simple graph $G$ with $n$ vertices and adjacency matrix $A$ that the
+statements of spectral molecular graph theory use: the adjacency eigenvalues and the energy of
+$G$, the coefficients of its characteristic polynomial, its nullity and matching number, the two
+integrands of Coulson's integral formula, and the isomorphism classes of trees on $n$ vertices
+together with those that have a cospectral mate.
 
-Throughout, `G` is a simple graph on a finite vertex type `V` with `n = Fintype.card V` vertices
-and adjacency matrix `A = G.adjMatrix ℝ`. The Hückel matrix is `α • 1 + β • A` with `β < 0`, so an
-adjacency eigenvalue `λ > 0` is a bonding level `α + λ β < α`, `λ = 0` a nonbonding level and
-`λ < 0` an antibonding level.
+## References
 
-Sources: Ivan Gutman and Oskar E. Polansky, *Mathematical Concepts in Organic Chemistry*,
-Springer, 1986, https://doi.org/10.1007/978-3-642-70982-1.
+* [X. Li, Y. Shi and I. Gutman, *Graph Energy*, Springer, 2012 (§1.1, pp. 1–2)](https://doi.org/10.1007/978-1-4614-4220-2)
+* [H. Sachs, *Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964) 119–134 (§I, p. 120)](https://publi.math.unideb.hu/paper/2926/download/10_5486_PMD_1964_11_1-4_15.pdf#page=2)
 -/
 
 @[expose] public section
 
 namespace Domains.Chemistry.SpectralMolecularGraphTheory
 
-open Matrix
+open Matrix Polynomial
 
-/-- The adjacency eigenvalues `λ_v` of `G`, listed with multiplicity and indexed by the vertex
-type, as returned by the spectral theorem for the real symmetric matrix `G.adjMatrix ℝ`.
-Statements using them depend only on the multiset of values, not on the indexing.
+/-- **Adjacency eigenvalues.** The eigenvalues $\lambda_v$ of the adjacency matrix of a finite
+simple graph $G$, listed with multiplicity and indexed by the vertices of $G$. The indexing is the
+one that the spectral theorem for real symmetric matrices returns; statements that use these
+values depend only on their multiset.
 
-Source: Gutman and Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986,
-https://doi.org/10.1007/978-3-642-70982-1. -/
+Source: [X. Li, Y. Shi and I. Gutman, *Graph Energy*, Springer, 2012 (§1.1, p. 1)](https://doi.org/10.1007/978-1-4614-4220-2). -/
 noncomputable def adjEigenvalues {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : V → ℝ :=
   (G.isHermitian_adjMatrix ℝ).eigenvalues
 
-/-- The energy `E(G) = ∑ᵢ |λᵢ|` of a graph: the sum of the absolute values of its adjacency
-eigenvalues, with multiplicity. In Hückel theory the total π-electron energy of a neutral molecule
-whose electrons fill the bonding and nonbonding levels is `n α + β E(G)`.
+/-- **Graph energy.** The energy $E(G) = \sum_v |\lambda_v|$ of a finite simple graph $G$: the sum
+of the absolute values of its adjacency eigenvalues, counted with multiplicity. The graph with no
+vertices has energy $0$.
 
-Source: Gutman and Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986,
-https://doi.org/10.1007/978-3-642-70982-1. -/
+Source: [X. Li, Y. Shi and I. Gutman, *Graph Energy*, Springer, 2012 (§1.1, Eq. (1.2), p. 2)](https://doi.org/10.1007/978-1-4614-4220-2). -/
 noncomputable def graphEnergy {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : ℝ :=
   ∑ v, |adjEigenvalues G v|
 
-/-- The coefficient `a_k` in `φ(G, x) = det (x I - A) = ∑_{k=0}^{n} a_k x^(n-k)`: the coefficient
-of `x ^ (n - k)` in the characteristic polynomial of `G.adjMatrix ℝ` for `k ≤ n`, and `0` for
-`k > n`.
+/-- **Coefficients of the characteristic polynomial.** For a finite simple graph $G$ with $n$
+vertices and adjacency matrix $A$, write
+$\varphi(G, x) = \det(xI - A) = \sum_{k=0}^{n} a_k x^{n-k}$. This is the coefficient $a_k$ of
+$x^{n-k}$ for $k \le n$, and $0$ for $k > n$.
 
-Source: H. Sachs, *Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem
-charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964) 119–134,
-https://doi.org/10.5486/pmd.1964.11.1-4.15. -/
+Source: [H. Sachs, *Beziehungen zwischen den in einem Graphen enthaltenen Kreisen und seinem charakteristischen Polynom*, Publ. Math. Debrecen 11 (1964) 119–134 (§I, p. 120)](https://publi.math.unideb.hu/paper/2926/download/10_5486_PMD_1964_11_1-4_15.pdf#page=2),
+for the numbering of the coefficients; the value $0$ for $k > n$ is a convention chosen here. -/
 noncomputable def charpolyCoeff {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (k : ℕ) : ℝ :=
   if k ≤ Fintype.card V then (G.adjMatrix ℝ).charpoly.coeff (Fintype.card V - k) else 0
 
+/-- **Nullity.** The nullity $\eta(G)$ of a finite simple graph $G$: the multiplicity of $0$ as an
+adjacency eigenvalue. In the Hückel model, where the orbital energies are $\alpha + \lambda\beta$
+for the adjacency eigenvalues $\lambda$, it is the number of nonbonding orbitals.
+
+Source: derived here; the Hückel orbital energies follow
+[X. Li, Y. Shi and I. Gutman, *Graph Energy*, Springer, 2012 (§1.1, p. 1)](https://doi.org/10.1007/978-1-4614-4220-2). -/
+noncomputable def nullity {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] : ℕ :=
+  (Finset.univ.filter fun v => adjEigenvalues G v = 0).card
+
+/-- **Matching number.** The matching number $\nu(G)$: the supremum of the numbers of edges of the
+matchings of $G$ (sets of pairwise disjoint edges). For a finite graph these numbers form a finite
+set containing $0$, so $\nu(G)$ is the largest of them; if they were unbounded the supremum would
+be read as $0$.
+
+Source: derived here. -/
+noncomputable def matchingNumber {V : Type*} (G : SimpleGraph V) : ℕ :=
+  sSup {k : ℕ | ∃ M : G.Subgraph, M.IsMatching ∧ M.edgeSet.ncard = k}
+
+/-- **Coulson integrand, complex form.** For a finite simple graph $G$ with adjacency eigenvalues
+$\lambda_1, \dots, \lambda_n$ (with multiplicity), the complex-valued function
+$x \mapsto \sum_j \lambda_j / (\lambda_j - ix)$ of a real variable $x$. A term with
+$\lambda_j = 0$ is taken to be $0$, also at $x = 0$, where its denominator vanishes.
+
+Source: C. A. Coulson, [*On the calculation of the energy in unsaturated hydrocarbon molecules*, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 201–203](https://doi.org/10.1017/s0305004100017175) (not read; unverified). -/
+noncomputable def coulsonIntegrand {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (x : ℝ) : ℂ :=
+  ∑ v, (adjEigenvalues G v : ℂ) / ((adjEigenvalues G v : ℂ) - Complex.I * (x : ℂ))
+
+/-- **Coulson integrand, real form.** For a finite simple graph $G$ with $n$ vertices and $m$
+edges, and $a_k$ the coefficient of $x^{n-k}$ in $\det(xI - A)$ (with $a_k = 0$ for $k > n$), the
+function of a real variable
+
+$$g(x) = \frac{1}{x^2} \ln \Big[ \Big( \sum_{j=0}^{n} (-1)^j a_{2j} x^{2j} \Big)^2 +
+\Big( \sum_{j=0}^{n} (-1)^j a_{2j+1} x^{2j+1} \Big)^2 \Big]$$
+
+for $x \ne 0$, with the value $g(0) = 2m$.
+
+Source: C. A. Coulson, [*On the calculation of the energy in unsaturated hydrocarbon molecules*, Math. Proc. Cambridge Philos. Soc. 36(2) (1940) 201–203](https://doi.org/10.1017/s0305004100017175) (not read; unverified),
+for the expression; the value at $0$ is chosen here. -/
+noncomputable def coulsonRealIntegrand {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (x : ℝ) : ℝ :=
+  if x = 0 then 2 * (G.edgeFinset.card : ℝ) else
+    (x ^ 2)⁻¹ * Real.log
+      ((∑ j ∈ Finset.range (Fintype.card V + 1),
+          (-1 : ℝ) ^ j * charpolyCoeff G (2 * j) * x ^ (2 * j)) ^ 2 +
+        (∑ j ∈ Finset.range (Fintype.card V + 1),
+          (-1 : ℝ) ^ j * charpolyCoeff G (2 * j + 1) * x ^ (2 * j + 1)) ^ 2)
+
 open Classical in
-/-- The parity sign `ε_r` of a bipartition: `1` on `V₊ = S` and `-1` on `V₋ = Sᶜ`.
+/-- **Characteristic polynomial of a graph on labeled vertices.** For a simple graph $T$ on the
+vertex set $\{0, \dots, n - 1\}$ with adjacency matrix $A(T)$, the integer polynomial
+$\det(xI - A(T))$.
 
-Source: Coulson and Rushbrooke, Math. Proc. Cambridge Philos. Soc. 36 (1940) 193–200,
-https://doi.org/10.1017/s0305004100017163. -/
-noncomputable def partSign {V : Type*} (S : Set V) (v : V) : ℝ :=
-  if v ∈ S then 1 else -1
+Source: [X. Li, Y. Shi and I. Gutman, *Graph Energy*, Springer, 2012 (§1.1, p. 1)](https://doi.org/10.1007/978-1-4614-4220-2). -/
+noncomputable def finAdjCharpoly {n : ℕ} (T : SimpleGraph (Fin n)) : ℤ[X] :=
+  (T.adjMatrix ℤ).charpoly
 
-/-- `A = U * diagonal μ * Uᵀ` with `U` real orthogonal: the columns of `U` are an orthonormal
-eigenbasis of `A` (molecular orbital coefficients `U r i` of orbital `i` on atom `r`) and `μ i` is
-the eigenvalue of column `i`. Every real symmetric matrix has such decompositions; within a
-degenerate eigenvalue the orthonormal basis is arbitrary, and statements quantified over all
-decompositions are therefore basis independent.
+/-- **Isomorphism classes of trees.** The set $\mathcal T_n$ of isomorphism classes of trees on $n$
+vertices, each class represented by the set of all trees on the vertex set $\{0, \dots, n - 1\}$
+isomorphic to a given tree. It is empty for $n = 0$, since a tree has a vertex.
 
-Source: Gutman and Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986,
-https://doi.org/10.1007/978-3-642-70982-1. -/
-def IsOrthonormalEigendecomposition {V : Type*} [Fintype V] [DecidableEq V]
-    (A U : Matrix V V ℝ) (μ : V → ℝ) : Prop :=
-  U ∈ Matrix.orthogonalGroup V ℝ ∧ A = U * Matrix.diagonal μ * Uᵀ
+Source: derived here. -/
+def treeIsoClasses (n : ℕ) : Set (Set (SimpleGraph (Fin n))) :=
+  {C | ∃ T : SimpleGraph (Fin n), T.IsTree ∧ C = {T' | Nonempty (T' ≃g T)}}
 
-/-- The spectral calculus `f(A) = U * diagonal (f ∘ μ) * Uᵀ` for an orthonormal eigendecomposition
-`(U, μ)` of `A`. For an indicator `f` of a set of eigenvalues this is the orthogonal projection
-onto the sum of the corresponding eigenspaces; its value does not depend on the decomposition.
+/-- **Classes of trees with a cospectral mate.** The subset $\mathcal C_n$ of $\mathcal T_n$ of
+the classes containing a tree $T$ for which some tree $T'$ on the vertex set
+$\{0, \dots, n - 1\}$, not isomorphic to $T$, has the same characteristic polynomial.
 
-Source: Gutman and Polansky, *Mathematical Concepts in Organic Chemistry*, Springer, 1986,
-https://doi.org/10.1007/978-3-642-70982-1. -/
-def spectralCalculus {V : Type*} [Fintype V] [DecidableEq V] (U : Matrix V V ℝ) (μ : V → ℝ)
-    (f : ℝ → ℝ) : Matrix V V ℝ :=
-  U * Matrix.diagonal (fun i => f (μ i)) * Uᵀ
-
-/-- The real sign function `sgn t`: `1` for `t > 0`, `0` for `t = 0` and `-1` for `t < 0`; through
-`spectralCalculus` it gives `sgn(A) = P₊ - P₋`.
-
-Source: G. G. Hall, *The bond orders of alternant hydrocarbon molecules*, Proc. R. Soc. Lond. A
-229 (1955) 251–259, https://doi.org/10.1098/rspa.1955.0085. -/
-noncomputable def realSign (t : ℝ) : ℝ :=
-  if 0 < t then 1 else if t < 0 then -1 else 0
-
-/-- The Hückel occupation number of an orbital with adjacency eigenvalue `λ` in the neutral
-molecule (with `β < 0`): `2` for a bonding level `λ > 0`, `1` for a nonbonding level `λ = 0` (one
-electron per orbital of an orthonormal basis of the nonbonding space) and `0` for an antibonding
-level `λ < 0`.
-
-Source: Coulson and Rushbrooke, Math. Proc. Cambridge Philos. Soc. 36 (1940) 193–200,
-https://doi.org/10.1017/s0305004100017163. -/
-noncomputable def huckelOccupation (t : ℝ) : ℝ :=
-  if 0 < t then 2 else if t = 0 then 1 else 0
-
-/-- The Hückel charge–bond-order matrix `P = 2 P₊ + P₀` of the neutral molecule computed from an
-orthonormal eigendecomposition `(U, μ)` of `A`: `P r s = ∑ᵢ nᵢ U r i U s i` with occupation numbers
-`nᵢ = huckelOccupation (μ i)`. Its diagonal entries are the π-electron charge densities `q_r` and
-its off-diagonal entries the Coulson bond orders `p_rs`.
-
-Source: Hall, Proc. R. Soc. Lond. A 229 (1955) 251–259, https://doi.org/10.1098/rspa.1955.0085. -/
-noncomputable def chargeBondOrderMatrix {V : Type*} [Fintype V] [DecidableEq V]
-    (U : Matrix V V ℝ) (μ : V → ℝ) : Matrix V V ℝ :=
-  spectralCalculus U μ huckelOccupation
+Source: derived here. -/
+def cospectralTreeIsoClasses (n : ℕ) : Set (Set (SimpleGraph (Fin n))) :=
+  {C | C ∈ treeIsoClasses n ∧ ∃ T ∈ C, ∃ T' : SimpleGraph (Fin n),
+    T'.IsTree ∧ IsEmpty (T' ≃g T) ∧ finAdjCharpoly T' = finAdjCharpoly T}
 
 end Domains.Chemistry.SpectralMolecularGraphTheory
