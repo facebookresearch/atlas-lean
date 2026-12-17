@@ -18,3 +18,7 @@ Finite-data programs whose recursive handlers post further handler instances int
 - [Configuration reachability and boundedness of asynchronous programs with cancel are undecidable](reachability-and-boundedness-with-cancel.md)
 - [Non-termination of asynchronous programs with cancel is undecidable](nontermination-with-cancel-is-undecidable.md)
 - [Liveness and configuration reachability of order-2 asynchronous programs are undecidable](order-2-asynchronous-programs-liveness.md)
+- [Effective full trio](effective-full-trio.md)
+- [Asynchronous program over an effective full trio](async-program-over-language-class.md)
+- [Language of a word scheme](word-scheme-language.md)
+- [Equal-letter intersection reduces to configuration reachability](equal-letters-to-configuration-reachability.md)

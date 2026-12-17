@@ -13,16 +13,23 @@ For asynchronous programs over the languages of order-2 pushdown automata (the i
 
 ## Depends on
 
+
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Parikh image of a language](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/parikh-image.md)
+- [Effective full trio](effective-full-trio.md)
+- [Asynchronous program over an effective full trio](async-program-over-language-class.md)
+- [Language of a word scheme](word-scheme-language.md)
 
 ## Proof depends on
 
-None.
+
+- [Equal-letter intersection reduces to configuration reachability](equal-letters-to-configuration-reachability.md)
 
 ## Expansion
 
-Clause 1 is proved by mutual reductions between the three problems and a reduction from the equal-letters problem (the $Z$-intersection problem) to configuration reachability. Clause 2 follows because the $Z$-intersection problem is undecidable for indexed languages, which are exactly the languages of order-2 pushdown automata (Zetzsche), and these translate effectively into order-2 OI grammars and then into order-2 word schemes. A good expansion links pages for higher-order recursion schemes and order-2 pushdown automata and their languages, for full trios, for the undecidability of the $Z$-intersection problem for indexed languages and for the mutual reductions of clause 1.
+For clause 1, the equal-letter reduction is separated out. The remaining directions are configuration reachability to fair non-termination, fair non-termination to fair starvation, and fair starvation to configuration reachability.
+
+For clause 2, the remaining prerequisites are the definition of order-2 pushdown automata and their accepted languages, the identification of those languages with the indexed languages, the undecidability of $Z$-intersection for indexed languages, and the two effective translations from order-2 pushdown automata to order-2 OI grammars and from those grammars to order-2 word schemes. Applying clause 1 at order 2 also requires that the language operations used in its reductions preserve order-2 word-scheme languages effectively. The translations are used only in the stated direction.
 
 ## Sources
 
