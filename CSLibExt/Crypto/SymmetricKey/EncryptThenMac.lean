@@ -224,10 +224,6 @@ theorem fairCoin_bind_apply (f : Bool → PMF Bool) :
     Nat.cast_ofNat]
   rw [← mul_add, ENNReal.div_eq_inv_mul]
 
-/-- `winProb` is monotone. -/
-theorem winProb_mono {G H : PMF Bool} (h : G true ≤ H true) : winProb G ≤ winProb H :=
-  ENNReal.toReal_mono (PMF.apply_ne_top _ _) h
-
 end Compare
 
 /-! ### The schemes -/
@@ -455,7 +451,7 @@ theorem ctxtAdvantage_le (gen₁ : PMF K₁) (ρ : PMF Rnd) (encR : K₁ → M �
     (A : CtxtForger M (C × T) R) (hA : A.QueryBounded q) :
     ctxtAdvantage (scheme (coinScheme gen₁ ρ encR dec₁) (detMac gen₂ tagF)) A ≤
       macAdvantage (detMac gen₂ tagF) (ctxtReduction gen₁ ρ encR q A) := by
-  refine winProb_mono ?_
+  refine ENNReal.toReal_mono (PMF.apply_ne_top _ _) ?_
   simp only [ctxtGame, macGame, ctxtReduction, enc_scheme, scheme_gen, coinScheme_gen,
     detMac_gen, detMac_tag, PMF.bind_bind, PMF.bind_map, Function.comp_def, evalLog_pure_comp,
     PMF.pure_map]

@@ -6,7 +6,7 @@
 - [Patch](patch.md)
 - [Coordinate Product](coordinate-product.md)
 - [Product Point](product-point.md)
-- [Polynomial Map continuous](polynomial-map-continuous.md)
+- [Continuity of a map into a product topological space](polynomial-map-continuous.md)
 - [Fiber semialgebraic](fiber-semialgebraic.md)
 - [Patch semialgebraic](patch-semialgebraic.md)
 - [Coordinate Product semialgebraic](coordinate-product-semialgebraic.md)

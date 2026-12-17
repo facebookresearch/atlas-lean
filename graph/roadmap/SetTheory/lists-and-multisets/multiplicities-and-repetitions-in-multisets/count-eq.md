@@ -1,3 +1,3 @@
-# Modes have equal frequencies
+# Antisymmetry of a partial order
 
-Two modes of a multiset occur in it equally often.
+In any partially ordered set $\alpha$, if $a \le b$ and $b \le a$, then $a = b$.

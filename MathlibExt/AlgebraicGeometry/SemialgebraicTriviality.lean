@@ -81,12 +81,6 @@ def productPoint {α β : Type} {s : Set (α → ℝ)} {t : Set (β → ℝ)}
     (x : s) (y : t) : coordinateProduct s t :=
   ⟨Sum.elim x.val y.val, x.property, y.property⟩
 
-/-- A polynomial coordinate map is continuous in the Euclidean topology. -/
-theorem polynomialMap_continuous {m n : ℕ}
-    (p : Fin n → MvPolynomial (Fin m) ℝ) :
-    Continuous (fun x : RealSpace m ↦ fun i ↦ MvPolynomial.eval x (p i)) :=
-  continuous_pi fun i ↦ MvPolynomial.continuous_eval (p i)
-
 /-- The completed projection API proves semialgebraicity of actual fibres. -/
 theorem fiber_semialgebraic [HasSemialgebraicProjections ℝ] {m n : ℕ}
     {s : Set (RealSpace m)} {f : RealSpace m → RealSpace n}
