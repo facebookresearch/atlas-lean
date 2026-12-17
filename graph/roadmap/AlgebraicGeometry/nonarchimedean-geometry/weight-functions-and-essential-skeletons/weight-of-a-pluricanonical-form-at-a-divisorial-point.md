@@ -6,7 +6,7 @@ For a regular $R$-model $\mathcal X$ of $X$, the form $\omega$ is a rational sec
 
 $$\operatorname{wt}_\omega(x)=\frac{\mu}{N}\in\mathbb Q .$$
 
-It does not depend on the choice of $(\mathcal X,E)$, by [the model independence of the divisorial weight](divisorial-weight-does-not-depend-on-the-model.md).
+It does not depend on the choice of $(\mathcal X,E)$, by [the model independence of the divisorial weight](divisorial-weight-does-not-depend-on-the-model.md) (Mustață and Nicaise, 2015, Proposition 4.3.4, p. 383).
 
 ## Depends on
 

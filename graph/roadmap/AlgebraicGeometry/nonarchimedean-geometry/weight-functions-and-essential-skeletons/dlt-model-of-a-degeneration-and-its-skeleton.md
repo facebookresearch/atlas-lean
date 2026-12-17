@@ -6,7 +6,7 @@ A **model** of $X$ over $C$ is a flat separated $C$-scheme of finite type $\math
 
 A **dlt-model** of $X$ is a normal model $\mathcal X$, proper over $C$, such that the pair $(\mathcal X,(\mathcal X_s)_{\mathrm{red}})$ is divisorially log terminal: it is log canonical, and each of its log canonical centers meets $\mathcal X^{\mathrm{snc}}$. Log canonical and dlt pairs and their log canonical centers are taken in the sense of Kollár, which the source follows: the boundary $(\mathcal X_s)_{\mathrm{red}}$ has all coefficients $1$, $K_{\mathcal X}+(\mathcal X_s)_{\mathrm{red}}$ is $\mathbb Q$-Cartier, and semi-ampleness is relative to the structure morphism $\mathcal X\to C$. A dlt-model is a **good minimal dlt-model** if $\mathcal X$ is $\mathbb Q$-factorial and $K_{\mathcal X}+(\mathcal X_s)_{\mathrm{red}}$ is semi-ample over $C$, where $K_{\mathcal X}$ is a relative canonical divisor of $\mathcal X$ over $C$.
 
-Let $\mathcal X^{\mathrm{snc}}_R$ be the base change of $\mathcal X^{\mathrm{snc}}$ to $\operatorname{Spec}R$. The **skeleton** of $\mathcal X$ is $\operatorname{Sk}(\mathcal X)=\operatorname{Sk}(\mathcal X^{\mathrm{snc}}_R)\subseteq X_K^{\mathrm{an}}$. The **dual complex** of the pair $(\mathcal X,(\mathcal X_s)_{\mathrm{red}})$ is the cell complex with one $(c-1)$-cell for each irreducible component of an intersection of $c$ distinct irreducible components of $\mathcal X_s$, glued along the inclusions of these strata.
+Let $\mathcal X^{\mathrm{snc}}_R$ be the base change of $\mathcal X^{\mathrm{snc}}$ to $\operatorname{Spec}R$. Following the source, the **skeleton** of $\mathcal X$ is $\operatorname{Sk}(\mathcal X)=\operatorname{Sk}(\mathcal X^{\mathrm{snc}}_R)\subseteq X_K^{\mathrm{an}}$. The **dual complex** of the pair $(\mathcal X,(\mathcal X_s)_{\mathrm{red}})$ is the cell complex with one $(c-1)$-cell for each irreducible component of an intersection of $c$ distinct irreducible components of $\mathcal X_s$, glued along the inclusions of these strata.
 
 ## Depends on
 
@@ -15,10 +15,6 @@ Let $\mathcal X^{\mathrm{snc}}_R$ be the base change of $\mathcal X^{\mathrm{snc
 ## Proof depends on
 
 None.
-
-## Expansion
-
-- Prove that $\mathcal X^{\mathrm{snc}}_R$ is an [sncd-model](sncd-model-and-its-berkovich-skeleton.md) of $X_K$ (not covered in Nicaise and Xu, 2016, arXiv:1307.4041v2, (3.1.2), p. 7).
 
 ## Sources
 
