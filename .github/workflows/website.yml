@@ -169,6 +169,22 @@ jobs:
                <(cd "$data" && find . -type f ! -path ./manifest.json | sed 's|^\./||' | LC_ALL=C sort)
           echo "DATA=$data" >> "$GITHUB_ENV"
 
+      # The control board at board.html, reading the work data live (docs/infra/work-in-progress.md#the-control-board);
+      # a commit from before it has none. The site's build alone makes that page: a bundle that brings one, in static/
+      # or root/, is refused whatever the commit.
+      - name: Add the control board
+        run: |
+          set -euo pipefail
+          for f in static/board.html root/board.html; do
+            if [[ -e "$DATA/$f" || -L "$DATA/$f" ]]; then
+              echo "::error::The bundle brings $f, which the site's build makes."
+              exit 1
+            fi
+          done
+          if [[ -f scripts/graph/control_board.py ]]; then
+            python3 -I scripts/graph/control_board.py --no-snapshot --out web/static/board.html
+          fi
+
       # The bundle's static/ holds the data the site reads at build time;
       # web/ ships none of it.
       - name: Add the data to the site's sources
