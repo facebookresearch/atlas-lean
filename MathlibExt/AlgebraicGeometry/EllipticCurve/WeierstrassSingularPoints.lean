@@ -59,10 +59,9 @@ For a Weierstrass curve `W` over a field and an affine point `(x₀, y₀)`, fol
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021, author's version
-  <https://www.jmilne.org/math/Books/EC2.pdf>: Chapter I, §1, p. 8 (multiplicity, tangent lines,
-  nodes), pp. 9–10 (intersection numbers, Proposition 1.8, Lemma 1.11), Remark 1.12, p. 11
-  (cusps); Chapter II, Theorem 2.4(a), p. 52, and §3, pp. 57–59.
+* [J. S. Milne, *Elliptic Curves* (Chapter I, §1, p. 8 (multiplicity, tangent lines, nodes),
+  pp. 9–10 (intersection numbers, Proposition 1.8, Lemma 1.11), Remark 1.12, p. 11 (cusps);
+  Chapter II, Theorem 2.4(a), p. 52, and §3, pp. 57–59)][milne2021elliptic].
 * J. Tate, *The arithmetic of elliptic curves*, Invent. Math. 23 (1974), p. 182.
 -/
 
@@ -581,9 +580,9 @@ node if `c₄ ≠ 0` and a cusp if `c₄ = 0`.
 
 Nodes and cusps are in the sense of Milne, *Elliptic Curves*, 2nd ed., Chapter I, §1, p. 8
 (multiplicity, tangent lines, a node is an ordinary double point) and Remark 1.12, p. 11
-(cusps). The statement is Milne, Chapter II, §3, pp. 57–59 (in particular p. 59: "the
-singularity is cusp if `c4 = 0` and a node if `c4 ≠ 0`", citing Tate 1974, p. 182), and
-p. 58 ("the point `(0 : 1 : 0)` is always nonsingular"). -/
+(cusps). The statement is Milne, Chapter II, §3, pp. 57–59 (in particular p. 59, where the
+singular point of a Weierstrass cubic with `Δ = 0` is a cusp if `c4 = 0` and a node if
+`c4 ≠ 0`, citing Tate 1974, p. 182), and p. 58 (the point `(0 : 1 : 0)` is nonsingular). -/
 theorem existsUnique_isSingularPoint_map (hΔ : W.Δ = 0) :
     ∃ S : Fin 3 → K, (W.map (algebraMap F K)).IsSingularPoint S ∧
       (∀ P, (W.map (algebraMap F K)).IsSingularPoint P → P ≈ S) ∧ ¬ S ≈ ![0, 1, 0] ∧
@@ -611,12 +610,12 @@ and the intersection number of `L` and the curve at the point is `3`
 (`WeierstrassCurve.IsCusp`, with the intersection number of a line computed by restriction,
 `WeierstrassCurve.lineIntersectionNumber`).
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021, author's version
-<https://www.jmilne.org/math/Books/EC2.pdf>: Chapter I, §1, p. 8 (multiplicity, tangent lines,
+Source: [J. S. Milne, *Elliptic Curves* (Chapter I, §1, p. 8 (multiplicity, tangent lines,
 nodes) and Remark 1.12, p. 11 (cusps); Chapter II, Theorem 2.4(a), p. 52 (the curve is
-nonsingular if and only if `Δ ≠ 0`); Chapter II, §3, pp. 57–59 (p. 58: "the point `(0 : 1 : 0)`
-is always nonsingular"; p. 59: "the singularity is cusp if `c4 = 0` and a node if `c4 ≠ 0`",
-citing J. Tate, Invent. Math. 23 (1974), p. 182). -/
+nonsingular if and only if Δ ≠ 0); Chapter II, §3, pp. 57–59)][milne2021elliptic]. There, p. 58
+notes that the point `(0 : 1 : 0)` is nonsingular on every such curve, and p. 59 that the singular
+point is a cusp when `c4 = 0` and a node when `c4 ≠ 0`, citing J. Tate, Invent. Math. 23 (1974),
+p. 182. -/
 theorem singular_points_of_weierstrass_cubic :
     ((∀ P : Fin 3 → K, P ≠ 0 → (W.map (algebraMap F K)).toProjective.Equation P →
       (W.map (algebraMap F K)).toProjective.Nonsingular P) ↔ W.Δ ≠ 0) ∧

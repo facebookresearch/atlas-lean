@@ -27,9 +27,8 @@ in `y'` and so vanishes, and its `x'³` coefficient gives `u₂² = u₁³`; the
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-  <https://jmilne.org/math/Books/EC2.pdf>: Chapter II, proof of Theorem 2.1(b), pp. 50–51, and
-  Theorem 2.4(b) and its proof, pp. 52–53.
+* [J. S. Milne, *Elliptic Curves* (Chapter II, proof of Theorem 2.1(b), pp. 50–51, and
+  Theorem 2.4(b) and its proof, pp. 52–53)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -150,11 +149,11 @@ Here `A_{W'}` is `WeierstrassCurve.Affine.CoordinateRing`, `x'` and `y'` are the
 `C • W` is Mathlib's action of `WeierstrassCurve.VariableChange` (`x = u² x' + r`,
 `y = u³ y' + u² s x' + t`).
 
-Source: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
-<https://jmilne.org/math/Books/EC2.pdf>, Chapter II, proof of Theorem 2.1(b), pp. 50–51 ("any
-polynomial satisfied by `x', y'` is a multiple of `Y² - X³ - a' X - b'`, from which it follows that
-`u₂² = u₁³`", in characteristic `≠ 2, 3`), and Theorem 2.4(b) and its proof, pp. 52–53, for
-general Weierstrass equations over an arbitrary field. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter II, proof of Theorem 2.1(b), pp. 50–51, and
+Theorem 2.4(b) and its proof, pp. 52–53)][milne2021elliptic]. In characteristic `≠ 2, 3`, the
+proof of Theorem 2.1(b) deduces `u₂² = u₁³` from the fact that every polynomial relation between
+`x'` and `y'` is a multiple of `Y² - X³ - a' X - b'`; Theorem 2.4(b) and its proof treat general
+Weierstrass equations over an arbitrary field. -/
 theorem eq_variableChange_of_equation (W W' : WeierstrassCurve F) (u₁ u₂ : Fˣ) (r s' t : F)
     (h : (W.baseChange W'.toAffine.CoordinateRing).toAffine.Equation
       (algebraMap F _ (u₁ : F) * mk W'.toAffine (C X) + algebraMap F _ r)
