@@ -4,10 +4,12 @@ There is an algorithm that, given a linear program $\min\{c^\top x : A x = b,\ x
 
 ## Expansion
 
-This page becomes ready once these prerequisites are stated:
-
-- The potential function of Ye's interior-point algorithm and the constant decrease per primal or dual step that gives $O(\sqrt{n}\, L)$ iterations (proof prerequisite)
-- The bound on the bit size of the numbers in Gaussian elimination (Theorem 27 of the notes) used to keep each iteration polynomial (proof prerequisite)
+- Define, for $x\in\mathbb R^n$ with $Ax=b$ and $x>0$ and $s\in\mathbb R^n$ with $s>0$ and $A^\top y+s=c$ for some $y$, the *potential* $G(x,s)=q\ln(x^\top s)-\sum_{j=1}^n\ln(x_js_j)$ with $q=n+\sqrt n$ (Goemans, 1994, Section 13.1, Definition 9 and the choice of $q$, pp. LP-27–LP-28).
+- Prove that if such a pair satisfies $G(x,s)\le-k\sqrt n\,L$ for a constant $k$, then $x^\top s\le e^{-kL}$ (Goemans, 1994, Section 13.1, Lemma 21 and its proof, pp. LP-28–LP-29).
+- Prove that from every such pair $(x,s)$ one can compute, by a primal or a dual step of Ye's algorithm, such a pair $(\tilde x,\tilde s)$ with $G(\tilde x,\tilde s)\le G(x,s)-\tfrac{7}{120}$ (Goemans, 1994, Section 14, Propositions 24 and 25, pp. LP-31–LP-32; Section 15, their proofs with Lemma 26, pp. LP-33–LP-35; and Section 13.1, Equation (3), p. LP-27, with the remark on p. LP-29).
+- Prove that, starting from such a pair with $G(x^0,s^0)=O(\sqrt n\,L)$, $O(\sqrt n\,L)$ of these steps reach such a pair with $x^\top s\le2^{-kL}$ (Goemans, 1994, Section 14, p. LP-32).
+- Prove that in Gaussian elimination on a matrix $A$, every entry $a^{(i)}_{jk}$ with $i\le j,k$ of the $i$-th intermediate matrix is a quotient $\det(B)/\det(C)$ of determinants of square submatrices $B$ and $C$ of $A$ (Goemans, 1994, Section 16, Theorem 27 and its proof, pp. LP-35–LP-36).
+- Prove that all numbers occurring during Gaussian elimination on the data of the linear program require only $O(L)$ bits (stated without proof in Goemans, 1994, Section 16, p. LP-36).
 
 ## Depends on
 
