@@ -5549,7 +5549,7 @@ private lemma limitPair_hasLaw_pairDensity_and_exp :
   have hxi : ∀ k : ℕ, HasLaw (fun u => xi u k) (expMeasure 1) limitMeasure := by
     intro k
     induction k with
-    | zero => exact input_hasLaw (Sum.inl 0)
+    | zero => exact (measurePreserving_eval_infinitePi inputLaw (Sum.inl 0)).hasLaw
     | succ k ih => exact (hstep k ih).2
   exact ⟨hxi, fun j => (hstep j (hxi j)).1⟩
 
@@ -8570,8 +8570,11 @@ private lemma rescale_fin_integral_tendsto (m : ℕ)
         have hnull2 : limitMeasure {u | ¬ (limitPair (k + j.1) u).2 ∈ Ioo (0 : ℝ) 1} = 0 := by
           have heq : {u | ¬ (limitPair (k + j.1) u).2 ∈ Ioo (0 : ℝ) 1} =
               (fun u : (ℕ ⊕ ℕ) → ℝ => u (Sum.inr (k + j.1))) ⁻¹' (Ioo (0 : ℝ) 1)ᶜ := rfl
-          rw [heq, ← Measure.map_apply (measurable_pi_apply _) measurableSet_Ioo.compl,
-            (input_hasLaw (Sum.inr (k + j.1))).map_eq]
+          have hlaw_u :
+              Measure.map (fun u : (ℕ ⊕ ℕ) → ℝ => u (Sum.inr (k + j.1))) limitMeasure =
+                inputLaw (Sum.inr (k + j.1)) :=
+            (measurePreserving_eval_infinitePi inputLaw (Sum.inr (k + j.1))).map_eq
+          rw [heq, ← Measure.map_apply (measurable_pi_apply _) measurableSet_Ioo.compl, hlaw_u]
           simp [inputLaw, Measure.restrict_apply measurableSet_Ioo.compl]
         have htail_xi : limitMeasure {u | M₁ < (limitPair (k + j.1) u).1} =
             ENNReal.ofReal (Real.exp (-M₁)) := by
