@@ -190,19 +190,6 @@ section Lists
 
 variable {α : Type*}
 
-private theorem pair_infix_iff {l : List α} {u v : α} :
-    [u, v] <:+: l ↔ ∃ (i : ℕ) (h : i + 1 < l.length), l[i] = u ∧ l[i + 1] = v := by
-  constructor
-  · rintro ⟨s, t, rfl⟩
-    exact ⟨s.length, by simp, by simp, by simp [List.getElem_append_right]⟩
-  · rintro ⟨i, hi, rfl, rfl⟩
-    rw [List.infix_iff_getElem?]
-    refine ⟨i, by simp; omega, fun t ht => ?_⟩
-    obtain _ | _ | t := t
-    · simp
-    · simp [Nat.add_comm 1 i, List.getElem?_eq_getElem hi]
-    · exact absurd ht (by simp)
-
 private theorem pair_infix_of_triple {l : List α} {a b c : α} (h : [a, b, c] <:+: l) :
     [a, b] <:+: l ∧ [b, c] <:+: l :=
   ⟨List.IsInfix.trans ⟨[], [c], rfl⟩ h, List.IsInfix.trans ⟨[a], [], rfl⟩ h⟩
