@@ -95,7 +95,7 @@ lemma reachOpen_first_incident {E X : Type*}
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedDecidableInType false in
 lemma closedProd_incident_le_cross_complement
-    {E : Type*} [Fintype E] [DecidableEq E]
+    {E : Type*} [Fintype E]
     {edge : E → Sym2 (Site d)} {endU endV : E → Site d}
     (hcoh : ∀ e, edge e = s(endU e, endV e))
     (o : Site d) (B : Set (Site d)) (hoB : o ∉ B)

@@ -76,12 +76,8 @@ private lemma abel_step1 (x : ℂ) (n : ℕ) :
     rw [Finset.sum_range_succ (fun k => (-1 : ℂ) ^ k * Ring.choose (x - 1) k * (2 * ((harmonic k :
       ℚ) : ℂ) / ((k : ℂ) + 1) + 1 / (((k : ℂ) + 1) ^ 2))) n]
     rw [ih]
-    have hpascal : Ring.choose x (n + 1) =
-        Ring.choose (x - 1) n + Ring.choose (x - 1) (n + 1) := by
-      have h := Ring.choose_succ_succ (x - 1) n
-      have hx : (x - 1) + 1 = x := by ring
-      rw [hx] at h
-      exact h
+    have hpascal := Ring.choose_succ_succ (x - 1) n
+    rw [sub_add_cancel] at hpascal
     have h1 := hsucc n
     have e1 : (-1 : ℂ) ^ (n + 1) = -(-1 : ℂ) ^ n := by rw [pow_succ]; ring
     have hn1 : ((n : ℂ) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
@@ -120,10 +116,7 @@ private lemma absorb_key (x : ℂ) (k : ℕ) :
 private lemma ring_pascal_sub (y : ℂ) (k : ℕ) (hk : 1 ≤ k) :
     Ring.choose (y + 1) k = Ring.choose y k + Ring.choose y (k - 1) := by
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-  rw [Nat.add_sub_cancel]
-  have h := Ring.choose_succ_succ y j
-  rw [add_comm (Ring.choose y j) (Ring.choose y (j + 1))] at h
-  exact h
+  rw [Ring.choose_succ_succ y j, Nat.add_sub_cancel, add_comm]
 
 private lemma Lterm (x : ℂ) (n k : ℕ) (hk1 : 1 ≤ k) (hkn : k ≤ n) :
     Ring.choose (((n + 1 : ℕ) : ℂ) - x) k / ((k : ℂ) * (((Nat.choose (n + 1) k : ℕ)) : ℂ))
@@ -226,9 +219,7 @@ private lemma Lrec (x : ℂ) (n : ℕ) :
   have hpascal_top : Ring.choose ((((n + 1 : ℕ)) : ℂ) - x) (n + 1)
       = Ring.choose ((n : ℂ) - x) (n + 1) + Ring.choose ((n : ℂ) - x) n := by
     conv_lhs => rw [← hY]
-    have h := Ring.choose_succ_succ ((n : ℂ) - x) n
-    rw [add_comm (Ring.choose ((n : ℂ) - x) n) (Ring.choose ((n : ℂ) - x) (n + 1))] at h
-    exact h
+    exact ring_pascal_sub ((n : ℂ) - x) (n + 1) (by omega)
   have hCn : (Nat.choose n n : ℂ) = 1 := by simp only [Nat.choose_self, Nat.cast_one]
   rw [hpascal_top, hCn]
   have hcast : ((((n + 1 : ℕ))) : ℂ) = ((n : ℂ) + 1) := by push_cast; ring
@@ -273,11 +264,8 @@ private lemma pointwise_C (x : ℂ) (hx : x ≠ 0) (n : ℕ) :
         + 2 * (((n : ℂ) + 1)) * (((-1 : ℂ) ^ (n + 1) * Ring.choose (x - 1) (n + 1) - (-1 : ℂ) ^ n *
           Ring.choose (x - 1) n)) / x := by
   have hsub := choose_sub_eq x n
-  have hpascal : Ring.choose x (n + 1) = Ring.choose (x - 1) n + Ring.choose (x - 1) (n + 1) := by
-    have h := Ring.choose_succ_succ (x - 1) n
-    have hx : (x - 1) + 1 = x := by ring
-    rw [hx] at h
-    exact h
+  have hpascal := Ring.choose_succ_succ (x - 1) n
+  rw [sub_add_cancel] at hpascal
   have habs := choose_absorb_right x n
   rw [hpascal] at habs
   have e1 : (-1 : ℂ) ^ (n + 1) = -(-1 : ℂ) ^ n := by rw [pow_succ]; ring

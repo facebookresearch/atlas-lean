@@ -14,6 +14,14 @@ on:
   merge_group:
     types: [checks_requested]
   workflow_dispatch:
+    inputs:
+      work_lists_runner:
+        description: The runner of the work-lists job (ubuntu-latest tries the free standard runner)
+        type: choice
+        options:
+          - 16-core-ubuntu
+          - ubuntu-latest
+        default: 16-core-ubuntu
 
 permissions:
   contents: read
@@ -491,6 +499,9 @@ jobs:
     # lake-build- key, or a checkpoint that the next push or dispatch resumes from.
     runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
     timeout-minutes: ${{ github.event_name == 'merge_group' && 120 || 360 }}
+    outputs:
+      # Whether this run makes the work lists: the work-lists job below starts only then.
+      work_lists: ${{ steps.decide.outputs.run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -517,12 +528,6 @@ jobs:
           if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
             echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
           fi
-
-      # When this job started, give or take its checkout, so that the work lists at its end start only when they can
-      # finish within its limit.
-      - name: Note when the job started
-        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
-        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
 
       # A cold build of the libraries and their dependencies peaks at about
       # 40 GB on this disk. Deleting unused SDKs takes one to three minutes, so
@@ -808,16 +813,10 @@ jobs:
           retention-days: 1
           compression-level: 0
 
-      # The work lists of main (docs/contributing/picking-work.md, The job list), for work-data.yml, which downloads
-      # this run's `work-lists` artifact: on a push to main or a dispatch from main whose build passed, from that build.
-      # Readiness depends on the facts the Lean adds to the graph (`sync_wiki.py lean-facts`), so these come first,
-      # from the dependency dump of the v2 libraries built above; AutoformBot is the checkout's own autoform/, whose
-      # Lean files lean-facts leaves out. Pull requests and merge groups skip these steps. A push runs them only when
-      # the last published job list is LIST_AGE_HOURS old and something they read has changed since its commit, or
-      # when that list cannot be read; a dispatch from main always runs them. They can neither fail this job nor hold
-      # it past its limit: they start only when the sum of their limits (148 minutes) and 10 minutes for the end of
-      # the job still fit in the job's 360. When one fails or they are skipped, the run uploads no `work-lists`
-      # artifact and work-data.yml keeps the last job list.
+      # Whether this run makes the work lists of main (docs/contributing/picking-work.md, The job list), in the
+      # work-lists job below: a push to main does when the last published job list is LIST_AGE_HOURS old and something
+      # they read has changed since its commit, or when that list cannot be read; a dispatch from main always does.
+      # Pull requests and merge groups never do.
       - name: Decide whether the work lists run
         id: decide
         if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
@@ -827,11 +826,10 @@ jobs:
           EVENT: ${{ github.event_name }}
           JOB_LIST: https://github.com/facebookresearch/atlas-lean/releases/download/work-data/tasks.json.gz
           LIST_AGE_HOURS: 4
-          NEEDED_MINUTES: 158
         run: |
           set -uo pipefail
           skip() { echo "::notice title=work lists skipped::$1"; exit 0; }
-          # What the steps below read: the graph, with the files of it kept in scripts/ (sync_wiki.py's GRAPH_FILES and
+          # What the work lists read: the graph, with the files of it kept in scripts/ (sync_wiki.py's GRAPH_FILES and
           # GRAPH_FOLDERS), the v2 libraries and their pins, AutoformBot, their scripts and this file.
           inputs=(graph scripts/taxonomy.json scripts/wiki-sync.json scripts/card-moves.jsonl
                   scripts/mathgraph-map.jsonl scripts/card-moves.d MathlibExt CSLibExt PhyslibExt Domains WantedExt
@@ -855,15 +853,91 @@ jobs:
               skip "nothing the work lists read has changed since ${commit:0:12}, the last job list's commit"
             fi
           fi
-          used=$(( ($(date +%s) - ${JOB_STARTED:?the job did not note when it started}) / 60 ))
-          (( 360 - used >= NEEDED_MINUTES )) \
-            || skip "$used of the job's 360 minutes are used; the work lists need $NEEDED_MINUTES"
           echo "run=true" >> "$GITHUB_OUTPUT"
 
+  work-lists:
+    name: make the work lists
+    needs: build
+    # The work lists of main, for work-data.yml, which downloads this run's `work-lists` artifact: from this commit's
+    # build, which the build job saved, completed with the package modules it built but did not save. Readiness depends on the facts the Lean adds to the graph (`sync_wiki.py
+    # lean-facts`), so these come first, from the dependency dump of the v2 libraries; AutoformBot is the checkout's
+    # own autoform/, whose Lean files lean-facts leaves out. The job starts only when the build job's decision says
+    # so, and cannot fail the run: when a step fails, the run uploads no `work-lists` artifact and work-data.yml keeps
+    # the last job list. A dispatch from main may run it on the standard runner (work_lists_runner: ubuntu-latest) to
+    # see whether it fits there; pushes use the 16-core runner. GitHub runs a job whose `if` has no status check only
+    # when every job before it in the chain of needs succeeded, and `changes`, which the build job needs, is always
+    # skipped here: hence !cancelled() and the build job's own result.
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.build.outputs.work_lists == 'true'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    continue-on-error: true
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.work_lists_runner || '16-core-ubuntu' }}
+    timeout-minutes: 230
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The standard runner has 16 GB of memory: swap lets a dump that needs more finish, more slowly.
+      - name: Add swap for the dependency dump
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          sudo fallocate -l 16G /mnt/lean-swap
+          sudo chmod 600 /mnt/lean-swap
+          sudo mkswap /mnt/lean-swap
+          sudo swapon /mnt/lean-swap
+          free -h
+
+      - name: Install elan v4.2.4
+        run: |
+          set -euo pipefail
+          installer_dir="${RUNNER_TEMP}/elan-installer"
+          archive="${installer_dir}/elan-x86_64-unknown-linux-gnu.tar.gz"
+          mkdir -p "$installer_dir"
+          curl --fail --silent --show-error --location \
+            --proto '=https' --tlsv1.2 \
+            --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 \
+            https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz \
+            --output "$archive"
+          echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $archive" \
+            | sha256sum --check --strict
+          tar xzf "$archive" -C "$installer_dir"
+          "$installer_dir/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache
+        timeout-minutes: 15
+        run: lake exe cache get
+
+      # What the build job saved: this commit's own build, and the upstream packages' builds as they were when
+      # lake-manifest.json or the toolchain last changed (its key; it saves them only then).
+      - name: Restore package builds
+        timeout-minutes: 10
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .lake/packages/cslib/.lake/build
+            .lake/packages/Physlib/.lake/build
+          key: lake-deps-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          fail-on-cache-miss: true
+
+      - name: Restore this commit's build
+        timeout-minutes: 10
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/build
+          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          fail-on-cache-miss: true
+
+      # The packages' saved builds lack the modules of theirs that the v2 libraries began to import later: the build
+      # job compiles those on each run but saves them nowhere, and the dump stops at the first one it cannot import.
+      # This commit's own build is complete, so Lake builds only those.
+      - name: Build the package modules the saved builds lack
+        timeout-minutes: 30
+        run: lake build
+
       - name: Install uv
-        id: uv
-        if: success() && steps.decide.outputs.run == 'true'
-        continue-on-error: true
         timeout-minutes: 5
         uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
@@ -873,29 +947,54 @@ jobs:
       # 49673650622 (16-core runner, December 2026), rounded up to the minute: 43 s, 33.6, 10.1, 9.8 and 15.1 minutes,
       # and 1 s for the upload.
       - name: List the Mathlib declarations the graph credits
-        id: mathlib-names
-        if: success() && steps.uv.outcome == 'success'
-        continue-on-error: true
         timeout-minutes: 2
         run: uv run --locked --project autoform python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
 
+      # The dump reads only the v2 libraries' Lean, their pins, its own scripts and the declarations listed just
+      # above, so a dump of the same inputs is reused. Only this job saves one, and it runs on main alone: a cache saved
+      # on main is one that no pull request or merge group can write. The runner is part of the key, so that a dispatch
+      # on another runner makes its own dump, which is what tells whether the dump fits there.
+      - name: Restore the dependency dump
+        id: dump-cache
+        timeout-minutes: 5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: v2-dependencies.jsonl.gz
+          key: work-lists-dump-${{ github.event_name == 'workflow_dispatch' && inputs.work_lists_runner || '16-core-ubuntu'
+            }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml',
+            'scripts/graph/dump_v2_dependencies.lean', 'scripts/checks/list_v2_modules.sh', 'build/mathlib-names.txt',
+            'MathlibExt/**/*.lean', 'CSLibExt/**/*.lean', 'PhyslibExt/**/*.lean', 'Domains/**/*.lean',
+            'WantedExt/**/*.lean') }}
+
+      # Its peak memory and time, as a notice anyone can read: what decides whether the standard runner will do.
       - name: Dump the declarations' dependencies
         id: dump
-        if: success() && steps.mathlib-names.outcome == 'success'
-        continue-on-error: true
+        if: steps.dump-cache.outputs.cache-hit != 'true'
         timeout-minutes: 68
+        env:
+          RUNNER_LABEL: ${{ github.event_name == 'workflow_dispatch' && inputs.work_lists_runner || '16-core-ubuntu' }}
         run: |
           set -euo pipefail
           scripts/checks/list_v2_modules.sh v2-modules.txt
-          lake env lean --run scripts/graph/dump_v2_dependencies.lean v2-modules.txt \
+          timer=()
+          if [[ -x /usr/bin/time ]]; then timer=(/usr/bin/time -o "$RUNNER_TEMP/dump-time" -f "%M %e"); fi
+          "${timer[@]}" lake env lean --run scripts/graph/dump_v2_dependencies.lean v2-modules.txt \
             build/mathlib-names.txt > v2-dependencies.jsonl
+          if [[ -s "$RUNNER_TEMP/dump-time" ]] && read -r kib seconds < "$RUNNER_TEMP/dump-time"; then
+            echo "::notice title=dependency dump::peak memory $(( kib / 1024 )) MiB, ${seconds%.*} s on $RUNNER_LABEL"
+          fi
           test -s v2-dependencies.jsonl
           gzip -9 v2-dependencies.jsonl
 
+      - name: Save the dependency dump
+        if: steps.dump.outcome == 'success'
+        timeout-minutes: 5
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: v2-dependencies.jsonl.gz
+          key: ${{ steps.dump-cache.outputs.cache-primary-key }}
+
       - name: Collapse the dependencies onto the graph's articles
-        id: collapse
-        if: success() && steps.dump.outcome == 'success'
-        continue-on-error: true
         timeout-minutes: 21
         run: >-
           uv run --locked --project autoform python scripts/graph/extract_v2_lean_dependencies.py
@@ -903,9 +1002,6 @@ jobs:
           --registry build/mathlib-registry.json --names build/mathlib-names.txt
 
       - name: Add the Lean-owned facts to the graph
-        id: lean-facts
-        if: success() && steps.collapse.outcome == 'success'
-        continue-on-error: true
         timeout-minutes: 20
         run: >-
           uv run --locked --project autoform python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json
@@ -917,9 +1013,6 @@ jobs:
       # still to write may lack), no node or article id twice; and autoform-work-nodes/v1 nodes, each with an id on
       # one line, none twice and none also a task.
       - name: List the ready tasks and the nodes still to expand
-        id: work-lists
-        if: success() && steps.lean-facts.outcome == 'success'
-        continue-on-error: true
         timeout-minutes: 31
         run: |
           set -euo pipefail
@@ -963,8 +1056,6 @@ jobs:
             build/graph-tasks.json
 
       - name: Upload the work lists
-        if: success() && steps.work-lists.outcome == 'success'
-        continue-on-error: true
         timeout-minutes: 1
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

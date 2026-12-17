@@ -113,11 +113,9 @@ private theorem kalman_le_invariant (n p : ℕ)
     (W : Submodule ℝ (EuclideanSpace ℝ (Fin n)))
     (hB : ∀ u, B u ∈ W) (hA : ∀ x ∈ W, A x ∈ W) : kalmanSubspace A B ≤ W := by
   apply Submodule.span_le.mpr
-  rintro x ⟨k, hk, u, rfl⟩
-  clear hk
-  induction k with
-  | zero => simpa using hB u
-  | succ k ih => simpa [pow_succ', mul_apply_eq_comp] using hA _ ih
+  rintro x ⟨k, -, u, rfl⟩
+  rw [← ContinuousLinearMap.coe_coe, ContinuousLinearMap.toLinearMap_pow]
+  exact Module.End.pow_apply_mem_of_forall_mem k hA (B u) (hB u)
 
 private noncomputable def equivariantEnd (n : ℕ) (G : Subgroup (Equiv.Perm (Fin n)))
     (f : EuclideanSpace ℝ (Fin n) →ₗ[ℝ] EuclideanSpace ℝ (Fin n))
@@ -344,11 +342,8 @@ private theorem block_obstructions (n p q r : ℕ)
       apply (Submodule.mem_iInf _).mpr
       intro k
       apply hC
-      have hp (m : ℕ) : (A ^ m) x ∈ W j := by
-        induction m with
-        | zero => simpa using hx
-        | succ m ih => simpa [pow_succ', mul_apply_eq_comp] using (hinvar j).2 _ ih
-      exact hp k.val
+      rw [ContinuousLinearMap.toLinearMap_pow]
+      exact Module.End.pow_apply_mem_of_forall_mem k.val (hinvar j).2 x hx
     exact ⟨hle, fun hobs => (hinvar j).1 (le_bot_iff.mp (hobs ▸ hle))⟩
 
 /-- For the real system `ẋ = A x + B u`, `y = C x`, a nonidentity node permutation `P`

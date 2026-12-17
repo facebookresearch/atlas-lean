@@ -257,11 +257,6 @@ def empty (isolated : ℕ) : DartDiagram where
   pair_ne_self := fun d => d.1.elim
   isolated := isolated
 
-@[simp]
-theorem crossingCount_empty (k : ℕ) : (empty k).crossingCount = 0 := by
-  unfold DartDiagram.crossingCount DartDiagram.empty
-  exact Fintype.card_pempty
-
 theorem isAlternating_empty (k : ℕ) : (empty k).IsAlternating := by
   intro d
   exact d.1.elim

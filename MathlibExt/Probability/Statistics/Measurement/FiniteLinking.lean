@@ -28,7 +28,6 @@ namespace MathlibExt.Probability.Statistics.Measurement
 open MeasureTheory
 
 private theorem bind_sum_aux {Z Y : Type*} [Fintype Z] [Fintype Y]
-    [MeasurableSpace Y] [MeasurableSingletonClass Y]
     (pi : PMF Z) (κ : Z → PMF Y) (f : Y → ℝ) :
     (∑ y, ((pi.bind κ) y).toReal * f y)
       = ∑ z, (pi z).toReal * (∑ y, (((κ z) y).toReal * f y)) := by

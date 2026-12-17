@@ -357,7 +357,7 @@ private lemma Model.pearson_regression {n : ℕ} {Ω : Type*} [MeasurableSpace �
   exact (Real.mul_self_sqrt h.le).symm
 
 private lemma Model.pearson_smul_pos {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] (M : Model n Ω μ) (b : Fin n → ℝ) {k : ℝ} (hk : 0 < k) :
+    (M : Model n Ω μ) (b : Fin n → ℝ) {k : ℝ} (hk : 0 < k) :
     pearsonRatio μ (M.index (k • b)) M.aggregate =
       pearsonRatio μ (M.index b) M.aggregate := by
   have hi : M.index (k • b) = fun ω => k * M.index b ω := by
@@ -372,7 +372,7 @@ private lemma Model.pearson_smul_pos {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
   field_simp
 
 private lemma Model.pearson_neg {n : ℕ} {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] (M : Model n Ω μ) (b : Fin n → ℝ) :
+    (M : Model n Ω μ) (b : Fin n → ℝ) :
     pearsonRatio μ (M.index (-b)) M.aggregate = -pearsonRatio μ (M.index b) M.aggregate := by
   have hi : M.index (-b) = fun ω => -M.index b ω := by
     funext ω

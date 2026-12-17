@@ -194,6 +194,12 @@ private theorem condIndep_of_fin_zero [Fintype α] (P : (Fin 0 → α) → ℝ) 
   intro x
   simp
 
+/-- For nonempty `α`, the product of the tables of a Bayesian network `b`,
+`x ↦ ∏ k, p_k(x_k | x_{pa k})`, is its joint law `b.joint`. -/
+private theorem BayesNet.prod_cpt_eq_joint [Nonempty α] (b : BayesNet α n) :
+    (fun x => ∏ k : Fin n, (b.cpt k (b.paVal k x)).weights (x k)) = b.joint :=
+  funext fun x => (BayesNet.joint_eq_prod b x).symm
+
 /-- **The product of the tables is a law, for every finite value type.** Let $\alpha$ be a
 finite type, empty or not, and let $b$ be a Bayesian network with values in $\alpha$ on the
 nodes $0, \dots, n - 1$, with table $p_k(\cdot \mid x_{\mathrm{pa}(k)})$ at node $k$. Then
@@ -209,11 +215,7 @@ theorem BayesNet.sum_prod_cpt [Fintype α] (b : BayesNet α n) :
       rw [Fintype.sum_unique]
       simp
     | succ n => exact isEmptyElim b
-  · have hfun : (fun x => ∏ k : Fin n, (b.cpt k (b.paVal k x)).weights (x k)) =
-        b.joint := by
-      funext x
-      exact (BayesNet.joint_eq_prod b x).symm
-    rw [hfun]
+  · rw [BayesNet.prod_cpt_eq_joint b]
     exact BayesNet.sum_joint b
 
 /-- **Factorization implies the ordered Markov property, for every finite value type**
@@ -230,12 +232,16 @@ theorem orderedMarkov_prod_cpt [Fintype α] (b : BayesNet α n) :
   · cases n with
     | zero => exact fun k => k.elim0
     | succ n => exact isEmptyElim b
-  · have hfun : (fun x => ∏ k : Fin n, (b.cpt k (b.paVal k x)).weights (x k)) =
-        b.joint := by
-      funext x
-      exact (BayesNet.joint_eq_prod b x).symm
-    rw [hfun]
+  · rw [BayesNet.prod_cpt_eq_joint b]
     exact orderedMarkov_joint b
+
+/-- For nonempty `α`, a Bayesian network `b` has joint law `P` if and only if
+`P x = ∏ k, p_k(x_k | x_{pa k})` for every `x`, where the `p_k` are the tables of `b`. -/
+private theorem BayesNet.joint_eq_iff_forall_prod [Nonempty α] (b : BayesNet α n)
+    (P : (Fin n → α) → ℝ) :
+    b.joint = P ↔ ∀ x, P x = ∏ k : Fin n, (b.cpt k (b.paVal k x)).weights (x k) := by
+  rw [← BayesNet.prod_cpt_eq_joint b, funext_iff]
+  exact forall_congr' fun x => eq_comm
 
 /-- **Markov laws factorize, for every finite value type** ((O) ⇒ (F)). Let $\alpha$ be a finite
 type, empty or not, let $P$ be a law on $\alpha^n$, that is $P(x) \ge 0$ for every $x$ and
@@ -262,9 +268,7 @@ theorem exists_bayesNet_prod_of_orderedMarkov [Fintype α] (P : (Fin n → α) �
     | succ n =>
       simp at h1
   · obtain ⟨b, hbpa, hbjoint⟩ := exists_bayesNet_of_orderedMarkov P hP h1 pa hO
-    refine ⟨b, hbpa, fun x => ?_⟩
-    rw [← hbjoint]
-    exact BayesNet.joint_eq_prod b x
+    exact ⟨b, hbpa, (BayesNet.joint_eq_iff_forall_prod b P).1 hbjoint⟩
 
 /-- **The ordered Markov property is equivalent to factorization, for every finite value type**
 (Evans, §5.2.1: the factorization property and (5.1)). Let $\alpha$ be a finite type, empty or
@@ -300,11 +304,7 @@ theorem localMarkovFor_prod_cpt [Fintype α] {b b' : BayesNet α n} (h : b'.pa =
   · cases n with
     | zero => exact fun k => k.elim0
     | succ n => exact isEmptyElim b'
-  · have hfun : (fun x => ∏ k : Fin n, (b'.cpt k (b'.paVal k x)).weights (x k)) =
-        b'.joint := by
-      funext x
-      exact (BayesNet.joint_eq_prod b' x).symm
-    rw [hfun]
+  · rw [BayesNet.prod_cpt_eq_joint b']
     exact localMarkovFor_of_globalMarkovFor (globalMarkovFor_of_factorizes h)
 
 /-- **The ordered Markov property implies the local one, for every finite value type**
@@ -358,17 +358,8 @@ theorem directedMarkov_tfae_prod [Fintype α] (P : (Fin n → α) → ℝ) (hP :
       simp at h1
   · have h1equiv : (∃ b' : BayesNet α n, b'.pa = b.pa ∧ b'.joint = P) ↔
         (∃ b' : BayesNet α n, b'.pa = b.pa ∧
-          ∀ x, P x = ∏ k : Fin n, (b'.cpt k (b'.paVal k x)).weights (x k)) := by
-      constructor
-      · rintro ⟨b', hbpa, hbjoint⟩
-        refine ⟨b', hbpa, fun x => ?_⟩
-        rw [← hbjoint]
-        exact BayesNet.joint_eq_prod b' x
-      · rintro ⟨b', hbpa, hprod⟩
-        refine ⟨b', hbpa, ?_⟩
-        funext x
-        rw [BayesNet.joint_eq_prod b' x]
-        exact (hprod x).symm
+          ∀ x, P x = ∏ k : Fin n, (b'.cpt k (b'.paVal k x)).weights (x k)) :=
+      exists_congr fun b' => and_congr_right fun _ => BayesNet.joint_eq_iff_forall_prod b' P
     have htfae := directedMarkov_tfae P hP h1 b
     rw [h1equiv] at htfae
     exact htfae

@@ -64,19 +64,8 @@ private theorem isIntegral_subring_iff (T : Subring K) (y : K) :
 omit [Algebra ℂ K] in
 private theorem isIntegral_subalgebra_iff {R₀ : Type*} [CommRing R₀] [Algebra R₀ K]
     (T : Subalgebra R₀ K) (y : K) :
-    IsIntegral ↥T y ↔ ∃ p : K[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 := by
-  constructor
-  · rintro ⟨p, hm, hp⟩
-    refine ⟨p.map (algebraMap ↥T K), hm.map _, fun n ↦ ?_, ?_⟩
-    · rw [Polynomial.coeff_map]; exact (p.coeff n).2
-    · rwa [Polynomial.eval_map]
-  · rintro ⟨p, hm, hc, hp⟩
-    have hl : p ∈ Polynomial.lifts (algebraMap ↥T K) := by
-      rw [Polynomial.lifts_iff_coeff_lifts]
-      intro n; exact ⟨⟨p.coeff n, hc n⟩, rfl⟩
-    obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hl hm
-    refine ⟨q, hqm, ?_⟩
-    rw [← Polynomial.eval_map, hq, hp]
+    IsIntegral ↥T y ↔ ∃ p : K[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 :=
+  isIntegral_subring_iff T.toSubring y
 
 omit [Algebra ℂ K] in
 private theorem isIntegral_adjoin_iff_closure {R₀ : Type*} [CommRing R₀] [Algebra R₀ K]
@@ -136,30 +125,20 @@ private theorem isIntegral_KFld_algebraMap {a : ℂ} (ha : IsIntegral ↥F a) :
   (ha.algebraMap (B := K)).tower_top
 
 private theorem minpoly_KFld_dvd (c : ℂ) :
-    minpoly ↥(KFld F S) (algebraMap ℂ K c) ∣ (minpoly ↥F c).map (algebraMap ↥F ↥(KFld F S)) := by
-  apply minpoly.dvd
-  rw [Polynomial.aeval_map_algebraMap, Polynomial.aeval_algebraMap_apply, minpoly.aeval, map_zero]
+    minpoly ↥(KFld F S) (algebraMap ℂ K c) ∣ (minpoly ↥F c).map (algebraMap ↥F ↥(KFld F S)) :=
+  minpoly.dvd_map_of_isScalarTower' ↥F ↥(KFld F S) K c
 
 private theorem root_minpoly_KFld_eq_algebraMap {c : ℂ} (hc : IsIntegral ↥F c) {r : K}
     (hr : r ∈ (minpoly ↥(KFld F S) (algebraMap ℂ K c)).aroots K) :
     ∃ a : ℂ, IsIntegral ↥F a ∧ algebraMap ℂ K a = r := by
-  set ι := algebraMap ℂ K
-  set q : ℂ[X] := (minpoly ↥F c).map (algebraMap ↥F ℂ) with hq
-  have hqm : q.Monic := (minpoly.monic hc).map _
-  have hq0 : q.map ι ≠ 0 := (hqm.map ι).ne_zero
-  have hdvd : (minpoly ↥(KFld F S) (ι c)).map (algebraMap ↥(KFld F S) K) ∣ q.map ι := by
-    have := Polynomial.map_dvd (algebraMap ↥(KFld F S) K) (minpoly_KFld_dvd F (S := S) c)
-    rw [Polynomial.map_map, ← IsScalarTower.algebraMap_eq] at this
-    rwa [hq, Polynomial.map_map, ← IsScalarTower.algebraMap_eq ↥F ℂ K]
-  have hroots : (q.map ι).roots = q.roots.map ι :=
-    (IsAlgClosed.splits q).roots_map_of_injective (algebraMap ℂ K).injective
-  have hr' : r ∈ (q.map ι).roots := Multiset.mem_of_le (Polynomial.roots.le_of_dvd hq0 hdvd) hr
-  rw [hroots, Multiset.mem_map] at hr'
+  have h0 : aeval r (minpoly ↥F (algebraMap ℂ K c)) = 0 :=
+    minpoly.aeval_of_isScalarTower ↥F (algebraMap ℂ K c) r (Polynomial.mem_aroots.mp hr).2
+  rw [minpoly.algebraMap_eq (algebraMap ℂ K).injective] at h0
+  have hr' : r ∈ (minpoly ↥F c).aroots K := Polynomial.mem_aroots.mpr ⟨minpoly.ne_zero hc, h0⟩
+  rw [← (IsAlgClosed.splits ((minpoly ↥F c).map (algebraMap ↥F ℂ))).map_aroots_algebraMap,
+    Multiset.mem_map] at hr'
   obtain ⟨a, ha, rfl⟩ := hr'
-  refine ⟨a, ?_, rfl⟩
-  rw [Polynomial.mem_roots hqm.ne_zero, Polynomial.IsRoot.def, hq, Polynomial.eval_map,
-    ← Polynomial.aeval_def] at ha
-  exact ⟨minpoly ↥F c, minpoly.monic hc, by rwa [← Polynomial.aeval_def]⟩
+  exact ⟨a, ⟨minpoly ↥F c, minpoly.monic hc, (Polynomial.mem_aroots.mp ha).2⟩, rfl⟩
 
 attribute [local instance] Classical.propDecidable in
 private theorem card_rootFinset_minpoly_KFld {c : ℂ} (hc : IsIntegral ↥F c) :
@@ -173,14 +152,11 @@ private theorem card_rootFinset_minpoly_KFld {c : ℂ} (hc : IsIntegral ↥F c) 
   have hsep : (m₁.map (algebraMap ↥L₀ K)).Separable :=
     (PerfectField.separable_of_irreducible (minpoly.irreducible hint)).map
   rw [Polynomial.aroots_def, Multiset.toFinset_card_of_nodup (Polynomial.nodup_roots hsep)]
-  set q : ℂ[X] := (minpoly ↥F c).map (algebraMap ↥F ℂ) with hq
-  have hqm : q.Monic := (minpoly.monic hc).map _
-  have hdvd : m₁.map (algebraMap ↥L₀ K) ∣ q.map ι := by
-    have := Polynomial.map_dvd (algebraMap ↥L₀ K) (minpoly_KFld_dvd F (S := S) c)
-    rw [Polynomial.map_map, ← IsScalarTower.algebraMap_eq] at this
-    rwa [hq, Polynomial.map_map, ← IsScalarTower.algebraMap_eq ↥F ℂ K]
+  have hF : ((minpoly ↥F (ι c)).map (algebraMap ↥F K)).Splits := by
+    rw [minpoly.algebraMap_eq (algebraMap ℂ K).injective]
+    exact (IsAlgClosed.splits ((minpoly ↥F c).map (algebraMap ↥F ℂ))).of_isScalarTower K
   have hspl : (m₁.map (algebraMap ↥L₀ K)).Splits :=
-    ((IsAlgClosed.splits q).map ι).of_dvd (hqm.map ι).ne_zero hdvd
+    (hc.algebraMap (B := K)).minpoly_splits_tower_top hF
   rw [← hspl.natDegree_eq_card_roots, Polynomial.natDegree_map]
 
 private theorem algebraMap_adjoinF_mem {c : ℂ} {z : ℂ} (hz : z ∈ IntermediateField.adjoin ↥F {c}) :

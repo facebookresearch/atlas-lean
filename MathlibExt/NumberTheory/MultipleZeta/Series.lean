@@ -112,11 +112,7 @@ noncomputable def strictSummand (index : Index)
 theorem strictSummand_empty (m : StrictDecreasingTuple Index.empty.depth) :
     strictSummand Index.empty m = 1 := by
   unfold strictSummand
-  have hempty : (Finset.univ : Finset (Fin Index.empty.depth)) = ∅ := by
-    ext i
-    exact Fin.elim0 (Index.empty_depth ▸ i)
-  rw [hempty]
-  simp only [Finset.prod_empty, inv_one]
+  erw [Fin.prod_univ_zero, inv_one]
 
 /-- **Admissible or empty index.** A multiple-zeta index is admissible or empty when it is
 admissible (nonempty with first entry at least two) or has depth zero, that is, has no entries.
@@ -141,17 +137,10 @@ noncomputable def strictValue (index : Index) (_h : index.IsAdmissibleOrEmpty) :
 @[simp]
 theorem strictValue_empty (h : Index.empty.IsAdmissibleOrEmpty) :
     strictValue Index.empty h = 1 := by
-  let m : StrictDecreasingTuple Index.empty.depth := by
-    simpa only [Index.empty_depth] using StrictDecreasingTuple.empty
   unfold strictValue
-  rw [tsum_eq_single m]
-  · exact strictSummand_empty m
-  · intro b hb
-    exfalso
-    apply hb
-    apply Subtype.ext
-    funext i
-    exact Fin.elim0 (Index.empty_depth ▸ i)
+  rw [tsum_eq_single (f := strictSummand Index.empty) StrictDecreasingTuple.empty
+    fun m hm => (hm m.eq_empty).elim]
+  exact strictSummand_empty _
 
 /-- **Weakly decreasing tuples.** For a natural number $r$, a weakly decreasing $r$-tuple is a
 tuple $(m_0, \dots, m_{r-1})$ of positive integers with $m_0 \ge m_1 \ge \dots \ge m_{r-1}$.
@@ -227,11 +216,7 @@ theorem starSummand_toWeaklyDecreasing
 theorem starSummand_empty (m : WeaklyDecreasingTuple Index.empty.depth) :
     starSummand Index.empty m = 1 := by
   unfold starSummand
-  have hempty : (Finset.univ : Finset (Fin Index.empty.depth)) = ∅ := by
-    ext i
-    exact Fin.elim0 (Index.empty_depth ▸ i)
-  rw [hempty]
-  simp only [Finset.prod_empty, inv_one]
+  erw [Fin.prod_univ_zero, inv_one]
 
 /-- **Multiple zeta-star value.** Let $\mathbf{k} = (k_0, \dots, k_{r-1})$ be an index of depth
 $r$ that is admissible ($r \ge 1$ and $k_0 \ge 2$) or empty. Its multiple zeta-star value is the
@@ -253,17 +238,10 @@ Source: arXiv:2307.09867, lines 166–167. -/
 @[simp]
 theorem starValue_empty (h : Index.empty.IsAdmissibleOrEmpty) :
     starValue Index.empty h = 1 := by
-  let m : WeaklyDecreasingTuple Index.empty.depth := by
-    simpa only [Index.empty_depth] using WeaklyDecreasingTuple.empty
   unfold starValue
-  rw [tsum_eq_single m]
-  · exact starSummand_empty m
-  · intro b hb
-    exfalso
-    apply hb
-    apply Subtype.ext
-    funext i
-    exact Fin.elim0 (Index.empty_depth ▸ i)
+  rw [tsum_eq_single (f := starSummand Index.empty) WeaklyDecreasingTuple.empty
+    fun m hm => (hm m.eq_empty).elim]
+  exact starSummand_empty _
 
 /-- **Repeated index.** For a natural number $k$ and a positive natural number $e$, the index
 $\{e\}^k = (e, \dots, e)$ consisting of $k$ entries all equal to $e$, so of weight $ke$.
