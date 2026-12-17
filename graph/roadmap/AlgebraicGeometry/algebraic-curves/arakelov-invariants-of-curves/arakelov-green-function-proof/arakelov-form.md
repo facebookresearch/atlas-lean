@@ -23,11 +23,14 @@ Its proof uses the inputs listed under Expansion.
 
 ## Expansion
 
-- Prove that $(\omega, \eta) \mapsto \frac{i}{2} \int_X \omega \wedge \overline{\eta}$ is a hermitian inner product on $H^0(X, \Omega^1_X)$ (stated without proof in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
+This node is still to be broken down. A good expansion states and links:
+
+- the positivity of $\frac{i}{2} \omega \wedge \overline{\omega}$ in a local coordinate, which
+  makes the form an inner product, with $\dim H^0(X, \Omega^1_X) = g$;
+- the positivity of $\mu$ at every point, that is, that the holomorphic differentials of a compact
+  Riemann surface of genus $g \ge 1$ have no common zero.
+
 - Prove that $\dim H^0(X, \Omega^1_X) = g$ (used without proof in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
-- Prove that $\mu$ does not depend on the choice of the orthonormal basis $(\omega_1, \ldots, \omega_g)$ (stated without proof in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
-- Prove that $\mu$ is a smooth positive real-valued $(1,1)$-form on $X$ (stated without proof in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
-- Prove that $\int_X \mu = 1$ (stated without proof in Javanpeykar, 2014, arXiv:1403.6404v1, Section 2.1).
 
 ## Sources
 
