@@ -19,3 +19,4 @@ Symplectic lift of Anosov flows to the punctured cotangent bundle, Faure–Sjös
 - [Global microlocal propagation estimate along Anosov bicharacteristics](global-anisotropic-estimate-for-anosov-lifts.md)
 - [Fredholm property of the Anosov generator on anisotropic Sobolev spaces](fredholm-property-of-anosov-generator.md)
 - [Independence of Pollicott–Ruelle resonances from the escape function](independence-of-resonances-from-escape-function.md)
+- [Scalar variable-order symbol class](variable-order-symbol-class.md)
