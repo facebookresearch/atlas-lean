@@ -9,3 +9,4 @@
 - [Second derivatives of Newtonian potentials](second-derivatives-of-newtonian-potentials/README.md)
 - [Fundamental solution of the Laplacian in dimension three](exists-fundamental-solution-laplacian.md)
 - [The Newton potential is harmonic away from the origin](newton-potential-harmonic.md)
+- [The planar logarithmic kernel by descent from the Coulomb kernel](subtracting-the-reference-line-in-coulomb-descent.md)
