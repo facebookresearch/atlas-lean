@@ -307,6 +307,31 @@ private theorem median_card_gt {n : ℕ} [NeZero n] (x : Fin n → ℝ) :
     rw [Fin.card_Ioi]
   omega
 
+/-- A threshold is at most the lower median exactly when at least `n - (n-1)/2`
+reports are at or above it. For odd sample size this is a strict majority,
+with equality to the threshold counted on the upper side.
+
+Source: Schummer and Vohra, *Mechanism Design without Money*, §10.2.1, Theorem 10.2.
+
+This is derived from the rank bounds of the sorted lower median. -/
+public theorem le_median_iff_card_ge {n : ℕ} [NeZero n] (x : Fin n → ℝ) (z : ℝ) :
+    z ≤ median x ↔ n - (n - 1) / 2 ≤ (Finset.univ.filter fun i => z ≤ x i).card := by
+  constructor
+  · intro h
+    apply (median_card_ge x).trans
+    apply Finset.card_le_card
+    intro i hi
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, h.trans (Finset.mem_filter.mp hi).2⟩
+  · intro h
+    by_contra! hh
+    have hs : (Finset.univ.filter fun i => z ≤ x i) ⊆
+        (Finset.univ.filter fun i => median x < x i) := by
+      intro i hi
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hh.trans_le (Finset.mem_filter.mp hi).2⟩
+    have hb := (h.trans (Finset.card_le_card hs)).trans (median_card_gt x)
+    have hn : n ≠ 0 := NeZero.ne n
+    omega
+
 /-- (C2 median) The median minimizes social cost. -/
 public theorem median_minimizes_socialCost {n : ℕ} [NeZero n]
     (x : Fin n → ℝ) (y : ℝ) : socialCost x (median x) ≤ socialCost x y := by
