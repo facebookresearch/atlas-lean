@@ -1452,7 +1452,7 @@ omit [Countable V] in
 /-- Along merge rows with precision tending to zero, the merge errors tend to zero. -/
 lemma PeriodicPlaneEmbedding.FiniteWidthEndpointMergeRow.merge_tendsto_zero
     (E : PeriodicPlaneEmbedding P)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (template : Nat -> Finset V) (widths : Nat -> Finset Nat)
     (horizontalLeft horizontalRight : Nat -> Int) (y : Real)
     (minimumHeight cutoff : Nat -> Nat)
@@ -2556,7 +2556,7 @@ cluster, a radius sequence such that, for exact aligned extents with connector s
 the padded dual crossing maximum tends to one. -/
 lemma PeriodicPlaneEmbedding.exists_uniformOrbitBoxOutwardMixedRadius_alignedExact_dualLimit
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (muDual : Measure (ConfigSpace (Sym2 W)))
       [IsProbabilityMeasure muDual]
     (hFKGDual : Universality.PositivelyAssociated muDual)
@@ -2853,7 +2853,6 @@ lemma PeriodicPlaneEmbedding.alignedExact_primalMixedAdjacent_limit_of_pairMerge
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
     (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     (muDual : Measure (ConfigSpace (Sym2 W)))
-      [IsProbabilityMeasure muDual]
     (hFKG : Universality.PositivelyAssociated mu) (hTI : P.IsTranslationInvariant mu)
     (hunique : mu {omega | P.HasUniqueInfiniteCluster omega} = 1)
     (p pDual : Nat -> Real)
@@ -3029,7 +3028,6 @@ lemma PairedAdjacentBoundaryBandScheduleData.alignedExact_primalAdjacent_limit
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
     {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
     {muDual : Measure (ConfigSpace (Sym2 W))}
-      [IsProbabilityMeasure muDual]
     {step : Nat -> Int}
     (scheduleData : PairedAdjacentBoundaryBandScheduleData
       E Edual mu muDual step)
@@ -3077,7 +3075,7 @@ data, at a suitable radius. Assumes positive association (FKG), translation inva
 surely exactly one infinite cluster for the dual measure `muDual`. -/
 lemma PairedAdjacentBoundaryBandScheduleData.exists_alignedExact_dualOutwardRadius
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
-    {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
+    {mu : Measure (ConfigSpace (Sym2 V))}
     {muDual : Measure (ConfigSpace (Sym2 W))}
       [IsProbabilityMeasure muDual]
     {step : Nat -> Int}
@@ -3227,7 +3225,6 @@ lemma PairedAdjacentCrossNestedOutwardData.local_limits
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
     {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
     {muDual : Measure (ConfigSpace (Sym2 W))}
-      [IsProbabilityMeasure muDual]
     {step : Nat -> Int}
     {scheduleData : PairedAdjacentBoundaryBandScheduleData
       E Edual mu muDual step}
@@ -4322,7 +4319,6 @@ lemma PairedAdjacentCrossNestedOutwardArrayData.even_odd_local_limits
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
     {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
     {muDual : Measure (ConfigSpace (Sym2 W))}
-      [IsProbabilityMeasure muDual]
     {step : Nat -> Int}
     {scheduleData : PairedAdjacentBoundaryBandScheduleData
       E Edual mu muDual step}

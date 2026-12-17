@@ -1447,7 +1447,6 @@ lemma PeriodicGraph.iUnion_orbitBoxHitsInfinite
 omit [Countable V] in
 lemma PeriodicGraph.orbitBoxHitsInfinite_real_tendsto_one
     (P : PeriodicGraph V) (mu : Measure (ConfigSpace (Sym2 V)))
-    [IsProbabilityMeasure mu]
     (hexists : mu {omega | P.HasInfiniteCluster omega} = 1) :
     Tendsto (fun n => mu.real (P.orbitBoxHitsInfinite n))
       atTop (nhds 1) := by

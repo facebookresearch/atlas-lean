@@ -174,7 +174,7 @@ lemma animalCocycle [IsProbabilityMeasure ρ] (hρ : Integrable (id : ℝ → �
   integrable := integrable_animalValue hρ
   subadditive := fun m n => Filter.Eventually.of_forall (fun ω => animalValue_subadditive ω m n)
 
-lemma animalValue_nonneg_ae [IsProbabilityMeasure ρ] (n : ℕ) :
+lemma animalValue_nonneg_ae (n : ℕ) :
     0 ≤ᵐ[Measure.infinitePi (fun _ : ℤ => ρ)] (fun ω => animalValue ω n) :=
   Filter.Eventually.of_forall (fun ω => animalValue_nonneg ω n)
 
@@ -199,7 +199,7 @@ lemma animalLimit_integrable [IsProbabilityMeasure ρ] (hρ : Integrable (id : �
     Integrable (animalLimit ρ) (Measure.infinitePi (fun _ : ℤ => ρ)) :=
   integrable_kingmanLimit (animalCocycle hρ) (fun n => animalValue_nonneg_ae n)
 
-lemma animalLimit_nonneg_ae [IsProbabilityMeasure ρ] :
+lemma animalLimit_nonneg_ae :
     0 ≤ᵐ[Measure.infinitePi (fun _ : ℤ => ρ)] animalLimit ρ :=
   kingmanLimit_nonneg_ae (T := shiftEnv) (fun n => animalValue_nonneg_ae n)
 

@@ -220,7 +220,7 @@ private lemma allele_product_mean {Ω : Type*} [MeasurableSpace Ω] (μ : Measur
     allele_mean μ X q hXL, allele_mean μ Y r hYL]
 
 private lemma finite_condExp {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
-    [Finite S] [MeasurableSingletonClass S] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (μ : Measure Ω) [IsProbabilityMeasure μ]
     (X : Ω → S) (hX : Measurable X) (Y : Ω → ℝ) (hY : Measurable Y)
     (hXY : IndepFun Y X μ) :
     μ[Y | MeasurableSpace.comap X inferInstance] =ᵐ[μ] (fun _ => ∫ ω, Y ω ∂μ) := by

@@ -6,19 +6,11 @@ Let $\Pi$ be a class of graphs that contains the graph with no vertices and is c
 
 ## Remarks
 
-**The source's claims beyond the statement above.**
+**The source's claims beyond the statement above.** For Vertex Cover, M. Cygan, F. V. Fomin, Ł. Kowalik, D. Lokshtanov, D. Marx, M. Pilipczuk, M. Pilipczuk and S. Saurabh (*Parameterized Algorithms*, Section 4.1, p. 79) work iteratively: given, for some $i > k$, a vertex cover $X_i$ of $G_i$ with at most $k$ vertices, the set $Z_{i+1} := X_i \cup \{v_{i+1}\}$ covers $G_{i+1}$ with at most $k + 1$ vertices. If in fact $|Z_{i+1}| \le k$, one takes $X_{i+1} = Z_{i+1}$ and moves on; otherwise $|Z_{i+1}| = k + 1$ and this oversized solution has to be compressed.
 
-> We proceed iteratively. Suppose that for some $i > k$, we have constructed a vertex cover $X_i$ of $G_i$ of size at most $k$. Then in graph $G_{i+1}$, set $Z_{i+1} := X_i \cup \{v_{i+1}\}$ is a vertex cover of size at most $k + 1$. If actually $|Z_{i+1}| \le k$ then we are done: we can simply put $X_{i+1} = Z_{i+1}$ and proceed to the next iteration. Otherwise we have $|Z_{i+1}| = k + 1$, and we need to compress the too large solution.
+The key step (ibid., Section 4.1, p. 79), called the compression step, is an FPT algorithm that receives a solution with $k + 1$ elements and either returns one with at most $k$ elements or certifies that none with at most $k$ exists.
 
-— M. Cygan, F. V. Fomin, Ł. Kowalik, D. Lokshtanov, D. Marx, M. Pilipczuk, M. Pilipczuk and S. Saurabh, *Parameterized Algorithms*, Section 4.1, p. 79, for Vertex Cover.
-
-> The central idea here is to design an FPT algorithm which for a given $(k + 1)$-sized solution for a problem either compresses it to a solution of size at most $k$ or proves that there is no solution of size at most $k$. This is known as the compression step of the algorithm.
-
-— ibid., Section 4.1, p. 79.
-
-> In order to stop in the case when some intermediate instance turns out to be incompressible, the problem must have the property that the optimum solution size in any intermediate instance is at most the optimum solution size in the whole graph.
-
-— ibid., Section 4.1, pp. 79–80.
+Stopping early, once some intermediate instance cannot be compressed, is sound only if the problem guarantees that an intermediate instance never needs a larger optimum than the whole graph does (ibid., Section 4.1, pp. 79–80).
 
 ## Sources
 

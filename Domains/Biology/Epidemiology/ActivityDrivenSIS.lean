@@ -542,7 +542,7 @@ private theorem dotProduct_pos_of_pos {w x : ι → ℝ} (hw : ∀ d, 0 < w d) (
 -- Under `Hyps`, for nonempty `ι` and `ρ(F) ≤ 1`: some `w > 0` has `w ⬝ f(x) ≤ w ⬝ x` for `x` in
 -- the box and `w ⬝ f(f(x)) < w ⬝ x` for `x ≠ 0` in the box (with no condition on the row sums of
 -- `B`, as `f` maps the box into `x ≥ 0`).
-private theorem Hyps.exists_weight (h : Hyps P) [Nonempty ι]
+private theorem Hyps.exists_weight (h : Hyps P)
     (hρ : spectralRadius ℂ (P.thresholdMatrix.map (algebraMap ℝ ℂ)) ≤ 1) :
     ∃ w : ι → ℝ, (∀ d, 0 < w d) ∧
       (∀ x ∈ Icc (0 : ι → ℝ) 1, w ⬝ᵥ P.dbmfMap x ≤ w ⬝ᵥ x) ∧
@@ -599,7 +599,7 @@ private theorem Hyps.exists_weight (h : Hyps P) [Nonempty ι]
 -- set `K` into itself, and let `V` be continuous with `V (g y) ≤ V y` for `y ∈ K` and
 -- `V (g (g y)) < V y` for `y ∈ K`, `y ≠ p`. Then every orbit of `g` from `K` tends to `p`.
 omit [Fintype ι] [DecidableEq ι] in
-private theorem tendsto_iterate_of_lyapunov {E : Type*} [TopologicalSpace E] [T2Space E]
+private theorem tendsto_iterate_of_lyapunov {E : Type*} [TopologicalSpace E]
     {K : Set E} (hK : IsCompact K) {g : E → E} (hg : Continuous g) (hgK : MapsTo g K K)
     {V : E → ℝ} (hV : Continuous V) {p : E} (hdec : ∀ y ∈ K, V (g y) ≤ V y)
     (hstrict : ∀ y ∈ K, y ≠ p → V (g (g y)) < V y) {x : E} (hx : x ∈ K) :

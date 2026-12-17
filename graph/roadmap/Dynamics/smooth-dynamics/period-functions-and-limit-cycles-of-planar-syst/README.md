@@ -19,6 +19,7 @@
 - [Two limit cycles attained in the quintic Liénard model](quintic-lienard-two-limit-cycles-attained.md)
 - [The number of periodic orbits of planar polynomial vector fields is not computable](number-of-periodic-orbits-not-computable.md)
 - [Hilbert's sixteenth problem: ovals of real algebraic curves and limit cycles](hilbert-s-sixteenth-problem/README.md): the finiteness of the limit cycles of a polynomial vector field, and the open question of a bound by the degree
+- [Melnikov integrals for periodic orbits](melnikov-integrals-for-periodic-orbits/README.md)
 
 ## Divergence and closed trajectories in planar regions
 

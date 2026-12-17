@@ -38,7 +38,7 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.PentagonalNumber
-import MathlibExt.Combinatorics.Enumerative.GaussianBinomial
+import MathlibExt.Combinatorics.Enumerative.QBinomialTheorem
 
 @[expose] public section
 
@@ -83,123 +83,8 @@ private theorem prod_one_add_mul_pow_eq_sum_gaussBinom {R : Type*}
     ∏ j ∈ Finset.range M, (1 + x * Q ^ j)
       = ∑ k ∈ Finset.range (M + 1),
         gaussBinom Q M k * Q ^ (k.choose 2) * x ^ k := by
-  induction M generalizing x with
-  | zero =>
-      have hc0 : (0 : ℕ).choose 2 = 0 := by decide
-      rw [show (0 : ℕ) + 1 = 1 from rfl, Finset.prod_range_zero,
-        Finset.sum_range_one, gaussBinom_zero_right, hc0]
-      simp
-  | succ M ih =>
-      have hchoose : ∀ k : ℕ, k.choose 2 + k = (k + 1).choose 2 := by
-        intro k
-        have h := Nat.choose_succ_succ' k 1
-        rw [Nat.choose_one_right] at h
-        have h2 : (1 : ℕ) + 1 = 2 := rfl
-        rw [h2] at h
-        omega
-      have hterm : ∀ k : ℕ, gaussBinom Q M k * Q ^ (k.choose 2)
-            * (x * Q) ^ k
-          = gaussBinom Q M k * Q ^ ((k + 1).choose 2) * x ^ k := by
-        intro k
-        have hQQ : Q ^ (k.choose 2) * Q ^ k = Q ^ ((k + 1).choose 2) := by
-          rw [← pow_add, hchoose k]
-        calc gaussBinom Q M k * Q ^ (k.choose 2) * (x * Q) ^ k
-            = (Q ^ (k.choose 2) * Q ^ k)
-              * (gaussBinom Q M k * x ^ k) := by
-                rw [mul_pow]
-                ring
-          _ = gaussBinom Q M k * Q ^ ((k + 1).choose 2) * x ^ k := by
-                rw [hQQ]
-                ring
-      have hterm2 : ∀ k : ℕ, gaussBinom Q (M + 1) (k + 1)
-            * Q ^ ((k + 1).choose 2) * x ^ (k + 1)
-          = x * (gaussBinom Q M k * Q ^ ((k + 1).choose 2) * x ^ k)
-            + gaussBinom Q M (k + 1) * Q ^ ((k + 1 + 1).choose 2)
-              * x ^ (k + 1) := by
-        intro k
-        rw [gaussBinom_succ_succ]
-        have hQQ2 : Q ^ (k + 1) * Q ^ ((k + 1).choose 2)
-            = Q ^ ((k + 1 + 1).choose 2) := by
-          rw [← pow_add]
-          congr 1
-          have h := hchoose (k + 1)
-          omega
-        rw [pow_succ' x k, ← hQQ2]
-        ring
-      set S : R := ∑ k ∈ Finset.range (M + 1),
-        gaussBinom Q M k * Q ^ ((k + 1).choose 2) * x ^ k with hS
-      set T : R := ∑ k ∈ Finset.range (M + 1),
-        gaussBinom Q M (k + 1) * Q ^ ((k + 1 + 1).choose 2) * x ^ (k + 1)
-        with hT
-      have hLHS : ∏ j ∈ Finset.range (M + 1), (1 + x * Q ^ j)
-          = S * (1 + x) := by
-        rw [Finset.prod_range_succ']
-        have hprod : (∏ k ∈ Finset.range M, (1 + x * Q ^ (k + 1)))
-            = ∑ k ∈ Finset.range (M + 1),
-              gaussBinom Q M k * Q ^ (k.choose 2) * (x * Q) ^ k := by
-          rw [← ih (x * Q)]
-          apply Finset.prod_congr rfl
-          intro j _
-          rw [pow_succ']
-          ring
-        rw [hprod]
-        have hsum : (∑ k ∈ Finset.range (M + 1),
-            gaussBinom Q M k * Q ^ (k.choose 2) * (x * Q) ^ k) = S :=
-          Finset.sum_congr rfl (fun k _ => hterm k)
-        rw [hsum]
-        simp
-      have hRHS : ∑ k ∈ Finset.range (M + 1 + 1),
-            gaussBinom Q (M + 1) k * Q ^ (k.choose 2) * x ^ k
-          = (x * S + T) + 1 := by
-        rw [Finset.sum_range_succ']
-        have h0 : gaussBinom Q (M + 1) 0 * Q ^ ((0 : ℕ).choose 2)
-            * x ^ (0 : ℕ) = 1 := by
-          have hc0 : (0 : ℕ).choose 2 = 0 := by decide
-          rw [gaussBinom_zero_right, hc0]
-          simp
-        have hrest : (∑ k ∈ Finset.range (M + 1),
-            gaussBinom Q (M + 1) (k + 1) * Q ^ ((k + 1).choose 2)
-              * x ^ (k + 1)) = x * S + T := by
-          have hcongr : (∑ k ∈ Finset.range (M + 1),
-              gaussBinom Q (M + 1) (k + 1) * Q ^ ((k + 1).choose 2)
-                * x ^ (k + 1))
-              = ∑ k ∈ Finset.range (M + 1),
-                (x * (gaussBinom Q M k * Q ^ ((k + 1).choose 2) * x ^ k)
-                  + gaussBinom Q M (k + 1)
-                    * Q ^ ((k + 1 + 1).choose 2) * x ^ (k + 1)) :=
-            Finset.sum_congr rfl (fun k _ => hterm2 k)
-          rw [hcongr, Finset.sum_add_distrib, ← Finset.mul_sum, ← hS,
-            ← hT]
-        rw [hrest, h0]
-      have hTS : T + 1 = S := by
-        have hU1 : (∑ k ∈ Finset.range (M + 1 + 1),
-            gaussBinom Q M k * Q ^ ((k + 1).choose 2) * x ^ k)
-            = S + gaussBinom Q M (M + 1)
-              * Q ^ ((M + 1 + 1).choose 2) * x ^ (M + 1) :=
-          Finset.sum_range_succ _ _
-        have hU2 : (∑ k ∈ Finset.range (M + 1 + 1),
-            gaussBinom Q M k * Q ^ ((k + 1).choose 2) * x ^ k)
-            = T + gaussBinom Q M 0 * Q ^ ((0 + 1).choose 2)
-              * x ^ (0 : ℕ) :=
-          Finset.sum_range_succ' _ _
-        have hM1 : gaussBinom Q M (M + 1) * Q ^ ((M + 1 + 1).choose 2)
-            * x ^ (M + 1) = 0 := by
-          rw [gaussBinom_eq_zero_of_lt Q M (M + 1) (Nat.lt_succ_self M)]
-          simp
-        have h00 : gaussBinom Q M 0 * Q ^ ((0 + 1).choose 2)
-            * x ^ (0 : ℕ) = 1 := by
-          have hc1 : (0 + 1 : ℕ).choose 2 = 0 := by decide
-          rw [gaussBinom_zero_right, hc1]
-          simp
-        rw [hM1] at hU1
-        rw [h00] at hU2
-        linear_combination hU1 - hU2
-      calc ∏ j ∈ Finset.range (M + 1), (1 + x * Q ^ j)
-          = S * (1 + x) := hLHS
-        _ = (x * S + T) + 1 := by linear_combination -hTS
-        _ = ∑ k ∈ Finset.range (M + 1 + 1),
-              gaussBinom Q (M + 1) k * Q ^ (k.choose 2) * x ^ k :=
-            hRHS.symm
+  simpa only [mul_comm, mul_left_comm, mul_assoc] using
+    MathlibExt.prod_one_add_mul_pow_eq_sum_gaussBinom Q x M
 
 /-- **Twice a triangular number.** For every natural number $a$, $2\binom{a+1}{2} = a(a+1)$. -/
 theorem two_mul_choose_two_succ (a : ℕ) : 2 * (a + 1).choose 2 = a * (a + 1) := by

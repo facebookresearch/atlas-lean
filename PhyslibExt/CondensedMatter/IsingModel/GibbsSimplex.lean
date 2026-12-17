@@ -94,7 +94,7 @@ lemma kernel_ae_eq_trim {Ω : Type*}
     (mΩ : MeasurableSpace Ω) [hcg : @CountablyGenerated Ω mΩ]
     (m : MeasurableSpace Ω) (hm : m ≤ mΩ)
     (k₁ k₂ : @Kernel Ω Ω m mΩ)
-    (μ : @Measure Ω mΩ) [IsFiniteMeasure μ]
+    (μ : @Measure Ω mΩ)
     (hp1 : ∀ η, @IsProbabilityMeasure Ω mΩ (k₁ η))
     (hp2 : ∀ η, @IsProbabilityMeasure Ω mΩ (k₂ η))
     (h : k₁ =ᵐ[μ] k₂) :

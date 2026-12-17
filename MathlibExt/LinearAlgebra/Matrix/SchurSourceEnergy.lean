@@ -99,7 +99,7 @@ theorem dotProduct_fromBlocks_mulVec_eq_schur_of_interior_zero {m p : Type*} [Fi
 both terms of the split are nonnegative: the port term `φPᵀ K φP` and the source term
 `jIᵀ D⁻¹ jI`. -/
 theorem schur_dotProduct_nonneg_and_source_nonneg_of_posDef {m p : Type*} [Fintype m]
-    [Fintype p] [DecidableEq m] [DecidableEq p] (A : Matrix m m ℝ) (B : Matrix m p ℝ)
+    [Fintype p] [DecidableEq p] (A : Matrix m m ℝ) (B : Matrix m p ℝ)
     (D : Matrix p p ℝ) (hG : (fromBlocks A B Bᵀ D).PosDef) (φP : m → ℝ) (jI : p → ℝ) :
     0 ≤ φP ⬝ᵥ ((SchurStrictPositivity.schurComplement A B D) *ᵥ φP) ∧ 0 ≤ jI ⬝ᵥ (D⁻¹ *ᵥ jI) := by
   have hDpd : D.PosDef := SchurStrictPositivity.interior_posDef hG
@@ -126,7 +126,7 @@ theorem schur_dotProduct_nonneg_and_source_nonneg_of_posDef {m p : Type*} [Finty
 interior injection `jI = Bᵀ φP + D φI` is nonzero, then `φᵀ G φ ≠ φPᵀ K φP`: the source term is
 strictly positive and cannot be dropped. -/
 theorem dotProduct_fromBlocks_mulVec_ne_schur_of_source_ne_zero {m p : Type*} [Fintype m]
-    [Fintype p] [DecidableEq m] [DecidableEq p] (A : Matrix m m ℝ) (B : Matrix m p ℝ)
+    [Fintype p] [DecidableEq p] (A : Matrix m m ℝ) (B : Matrix m p ℝ)
     (D : Matrix p p ℝ) (hG : (fromBlocks A B Bᵀ D).PosDef) (φP : m → ℝ) (φI : p → ℝ)
     (hj : Bᵀ *ᵥ φP + D *ᵥ φI ≠ 0) :
     (φP ⊕ᵥ φI) ⬝ᵥ (fromBlocks A B Bᵀ D *ᵥ (φP ⊕ᵥ φI)) ≠

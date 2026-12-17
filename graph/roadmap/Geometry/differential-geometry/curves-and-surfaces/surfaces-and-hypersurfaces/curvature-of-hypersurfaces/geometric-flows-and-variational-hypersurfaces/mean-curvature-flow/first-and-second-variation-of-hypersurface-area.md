@@ -19,8 +19,8 @@ where $L_\Sigma \phi = \Delta_\Sigma \phi + \bigl(|A|^2 + \overline{\operatornam
 ## Depends on
 
 - [Area variation with the boundary held fixed](../../minimal-surfaces/area-variation.md)
-- [Second fundamental form of a level set](../../level-set-second-fundamental-form.md)
-- [Mean curvature of a level set](../../level-set-mean-curvature.md)
+- [Second fundamental form of a level set](../../curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
+- [Mean curvature of a level set](../../curvature-of-regular-level-sets/level-set-mean-curvature.md)
 - [Ricci curvature](../../../../../differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/ricci.md)
 - [Laplace–Beltrami operator](../../../../../differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 - [Riemannian volume](../../../../../differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)

@@ -26,7 +26,7 @@ For $K = \mathbb{Q}$ and $n = 2$ this is the law of quadratic reciprocity for th
 
 ## Depends on
 
-- [Local class field theory: the local Artin map](../../../p-adic-numbers/local-class-field-theory.md)
+- [Local class field theory: the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md)
 - [Places of a number field](../places-of-a-number-field/place.md)
 
 ## Proof depends on

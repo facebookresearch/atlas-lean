@@ -298,13 +298,13 @@ theorem memLp_id_step (ν : Measure ℝ) [IsProbabilityMeasure ν] : MemLp id 2 
   exact (hsq.smul_measure (by simp)).add_measure
     ((P.integrable_conv_sq _ h2).smul_measure (by simp))
 
-theorem integral_id_select (ν : Measure ℝ) [IsProbabilityMeasure ν] :
+theorem integral_id_select (ν : Measure ℝ) :
     ∫ x, x ∂(P.select ν) = (∫ x, x * P.fitness x ∂ν) / ∫ x, P.fitness x ∂ν := by
   rw [select, integral_tilted, ← integral_div]
   congr 1; funext x
   simp only [smul_eq_mul, fitness]; ring
 
-theorem integral_sq_select (ν : Measure ℝ) [IsProbabilityMeasure ν] :
+theorem integral_sq_select (ν : Measure ℝ) :
     ∫ x, x ^ 2 ∂(P.select ν) = (∫ x, x ^ 2 * P.fitness x ∂ν) / ∫ x, P.fitness x ∂ν := by
   rw [select, integral_tilted, ← integral_div]
   congr 1; funext x

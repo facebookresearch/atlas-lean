@@ -119,15 +119,22 @@ verify takes a trailing head for neither a batch nor a refresh, and refuses it: 
 landing simulated, re-checks each of its trailing merges as it will once the chain has landed, and a code owner
 certifies it (docs/graph/maintaining.md, "Trailing merges").
 
-base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from.
+base prints the last batch on REV (`HEAD` by default) and the commit the next batch starts from: where the last batch
+ended, or, when newer, the newest state of main's first-parent history the graph was synced through outside a batch, as
+a cut's sync run syncs it with no `Graph-sync-through:` trailer, which a `synced` line of
+scripts/graph-batch-resolved.txt records with a reason (synced_points, next_start), read from the main being checked,
+this clean checkout of upstream main; make starts there by default, and make and verify refuse a batch that starts after
+it.
 
-make and verify read the descriptions of the pull requests merged since the base with `gh`, unless --bodies gives
-them as JSON (see read_bodies), which may withhold a description: its pull request's `Place:` and `Graph:` lines then
-count for nothing. A description is untrusted text: only its `Place:` lines and the article ids of its
-`Graph:` lines are read, those GitHub's rendering shows as lines of plain text (visible_lines), none of a description
-edited after the merge or given with no rendering (see parse_place, graph_claims); a `Place:` line counts only for a
-module that the pull request's own merge changed, that no placement covers and that has no page outside that topic
-yet, under a field or subfield the taxonomy has, and an article id only for a planned page of main's wiki.
+make and verify read the descriptions of the pull requests merged since the base with `gh`, unless --bodies gives them
+as JSON (see read_bodies), which may withhold a description, as a `withhold-pr` line of scripts/graph-batch-resolved.txt
+does for the pull request it names, such as one whose change is reverted, with why (withheld_pulls): its pull request's
+`Place:` and `Graph:` lines then count for nothing. A description is untrusted text: only its `Place:` lines and the
+article ids of its `Graph:` lines are read, those GitHub's rendering shows as lines of plain text (visible_lines), none
+of a description edited after the merge or given with no rendering (see parse_place, graph_claims); a `Place:` line
+counts only for a module that the pull request's own merge changed, that no placement covers and that has no page
+outside that topic yet, under a field or subfield the taxonomy has, and an article id only for a planned page of main's
+wiki.
 
 make and verify find those pull requests from the merge queue's merges on main's first-parent history, whose first line
 is `Merge pull request #N from …` (merged_pull_requests). On a main that merges some otherwise, as a squash of one
@@ -135,7 +142,8 @@ parent or within a merge of integrated trees, --merged gives the list of every p
 each with its commit (read_merged), which adds them: verify needs the list make took. scripts/landing/merged_list.py writes it
 from git's history (merged_list.merged_entries): the first-parent history's merge queue's merges and squashes,
 `Squashes #N at <commit>`, and, for each merge of integrated trees there, those on its second parent's own first-parent
-line, by the same rules; a merge of trees within one stops it. make and verify take the same entries from git and
+line, by the same rules; a merge of trees within one stops it, unless it is a landing onto an older main, cut and carried,
+which gives its own second parent's line. make and verify take the same entries from git and
 refuse a list that is not exactly them, by number, commit and kind (a `fix-squash` may stand for a squash), as well as
 one that names a commit outside the range or twice, a merge that is not that pull request's, a fix-merge whose second
 parent is no review fix, a squash that is not that pull request's squash, or that is not oldest first; a pull request
@@ -168,27 +176,31 @@ from pathlib import Path
 from types import SimpleNamespace
 
 if __package__:
-    from ..website import check_blueprint_site as site_check
     from . import generate_wiki as wiki
     from . import graph_folder
     from ..landing import merged_list as listing
+    from . import page_markup
     from . import sync_wiki as sync
 else:
-    # The site's check and the list of merges live in scripts/website/ and scripts/landing/.
-    for _folder in ("website", "landing"):
+    # The list of merges lives in scripts/landing/.
+    for _folder in ("landing",):
         if str(Path(__file__).resolve().parents[1] / _folder) not in sys.path:
             sys.path.append(str(Path(__file__).resolve().parents[1] / _folder))
-    import check_blueprint_site as site_check
     import generate_wiki as wiki
     import graph_folder
     import merged_list as listing
+    import page_markup
     import sync_wiki as sync
 
 TAXONOMY_PATH = "scripts/taxonomy.json"
 # The code-owned list of the merges of main that base, make and verify pass over though a re-check refuses them
-# (resolved_merges): a line a merge, its full commit name, one space and why it is resolved.
+# (resolved_merges): a line a merge, its full commit name, one space and why it is resolved; of the states of main the
+# graph was synced through outside a batch (synced_points): a line `synced`, a space, the commit and why; and of the
+# merged pull requests whose descriptions a batch applies no line of (withheld_pulls): `withhold-pr`, the number, why.
 RESOLVED_PATH = "scripts/graph-batch-resolved.txt"
-RESOLVED_LINE = re.compile(r"([0-9a-f]{40}) (\S.*)")
+RESOLVED_LINES = {"synced": re.compile(r"synced ([0-9a-f]{40}) (\S.*)"),
+                  "withhold-pr": re.compile(r"withhold-pr ([1-9][0-9]*) (\S.*)"),
+                  "merge": re.compile(r"([0-9a-f]{40}) (\S.*)")}
 # What a refusal of the batch, or of its refresh, asks of whoever runs the tool.
 NEW_BATCH = "make a new batch from a fresh main"
 # Every setting of git's configuration that changes what `git merge-tree` writes, given explicitly as git's own
@@ -721,28 +733,68 @@ def resolved_merges(head: str) -> dict[str, str]:
     return {merge: reason for merge, (_, reason) in listed.items()}
 
 
-def resolved_lines(data: bytes, where: str) -> dict[str, tuple[int, str]]:
-    """The merges scripts/graph-batch-resolved.txt *data* lists, each with its line and reason, in their order: the
-    shape resolved_merges checks before main's history, which a test applies to the committed file. BatchError, naming
-    the line and *where* the file is, unless it is UTF-8 and each line is blank, a comment (`#`), or a merge's full
-    commit name, one space and a reason, no merge twice."""
+def resolved_lines(data: bytes, where: str, kind: str = "merge") -> dict[str, tuple[int, str]]:
+    """The lines of one *kind* (RESOLVED_LINES) scripts/graph-batch-resolved.txt *data* holds, each by what it names,
+    with its line and reason, in their order: the merges it lists, the commits it records as `synced` or the numbers of
+    the pull requests it withholds (`withhold-pr`), the shape resolved_merges, synced_points and withheld_pulls check,
+    which a test applies to the committed file. BatchError, naming the line and *where* the file is, unless it is UTF-8
+    and each line is blank, a comment (`#`), or a line of one of those kinds, a merge's or a commit's full name or a
+    pull request's number, one space and a reason, nothing named twice in one kind."""
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:
         raise BatchError(f"{RESOLVED_PATH} {where} is not UTF-8: fix it in a reviewed pull request") from None
-    found: dict[str, tuple[int, str]] = {}
+    found: dict[tuple[bool, str], tuple[int, str]] = {}
     for number, line in enumerate(text.split("\n"), 1):
         if not line.strip() or line.startswith("#"):
             continue
-        if not (match := RESOLVED_LINE.fullmatch(line)):
-            problem = "is not a merge's full commit name, one space and a reason"
-        elif match.group(1) in found:
+        matches = [(name, match) for name, pattern in RESOLVED_LINES.items() if (match := pattern.fullmatch(line))]
+        if not matches:
+            problem = ("is not a merge's full commit name, `synced` and a commit's or `withhold-pr` and a pull "
+                       "request's number, one space and a reason")
+        elif (key := (matches[0][0], (match := matches[0][1]).group(1))) in found:
             problem = f"lists {match.group(1)} again"
         else:
-            found[match.group(1)] = (number, match.group(2))
+            found[key] = (number, match.group(2))
             continue
         raise BatchError(f"{RESOLVED_PATH}, line {number}, {where}, {problem}: fix it in a reviewed pull request")
-    return found
+    return {name: line for (named, name), line in found.items() if named == kind}
+
+
+def synced_points(head: str) -> dict[str, str]:
+    """The states of *head*'s first-parent history the graph was synced through outside a batch, as a cut's sync run
+    syncs it with no `Graph-sync-through:` trailer, each with why: the `synced` lines of the list
+    scripts/graph-batch-resolved.txt holds at *head* (resolved_lines), the main being checked, read from the checkout
+    the tool runs in, which must be a clean checkout of upstream main, as for resolved_merges. BatchError for one that
+    is no commit of *head*'s first-parent history; no file records none."""
+    data = blob(head, RESOLVED_PATH)
+    if data is None:
+        return {}
+    listed, states = resolved_lines(data, f"at {head}", "synced"), mainline(head)
+    for commit, (number, _) in listed.items():
+        if commit not in states:
+            raise BatchError(f"{RESOLVED_PATH}, line {number}, at {head}, records {commit} as synced, which is no "
+                             "commit of main's first-parent history: fix it in a reviewed pull request")
+    return {commit: reason for commit, (_, reason) in listed.items()}
+
+
+def withheld_pulls(head: str) -> dict[int, str]:
+    """The merged pull requests whose descriptions a batch applies no `Place:` or `Graph:` line of, such as one whose
+    change a later commit reverts, each with why: the `withhold-pr` lines of the list scripts/graph-batch-resolved.txt
+    holds at *head* (resolved_lines), the main being checked, as make and verify read it (bodies_for)."""
+    data = blob(head, RESOLVED_PATH)
+    return {int(number): why for number, (_, why) in resolved_lines(data, f"at {head}", "withhold-pr").items()} \
+        if data is not None else {}
+
+
+def next_start(head: str, last: tuple[str, str, str] | None, checked: str | None = None) -> tuple[str, str] | None:
+    """Where the next batch on *head* starts, and why: the `Graph-sync-through:` commit of *last*, the last batch
+    (last_batch), or the newest state of *head*'s first-parent history that the list of *checked* (*head* by default)
+    records as synced (synced_points), whichever is newer; None for neither."""
+    order = {commit: at for at, commit in enumerate(git("rev-list", "--first-parent", head).decode().split())}
+    ends = [(commit, f"which {RESOLVED_PATH} records as synced") for commit in synced_points(checked or head)
+            if commit in order] + ([(last[2], "where the last batch ended")] if last else [])
+    return min(ends, key=lambda end: order.get(end[0], len(order))) if ends else None
 
 
 def batch_range(commit: str, head: str) -> tuple[str, str] | None:
@@ -927,8 +979,10 @@ def read_merged(path: Path, base: str, head: str) -> MergedList:
     - it lists every entry git's history gives (merged_list.merged_entries: the first-parent history's merges and
       squashes, and those on the line of trees each merge of integrated trees there merges), with its number and its
       kind, a `fix-squash` standing for a squash, as git cannot tell the two apart, and no other commit; a merge of
-      main back into a tree's line (its other parents all on the outer merge's first parent's history) gives nothing, as
-      in merged_list, and any other merge of trees within another stops the check;
+      main back into a tree's line (its other parents all on the outer merge's first parent's history) gives nothing,
+      a landing onto an older main, cut and carried (two parents, the first one of main's states), gives its own second
+      parent's line, as in merged_list, and any other merge of trees within another, or of more than two parents on
+      the first-parent history, stops the check;
     - no commit it lists is an ancestor of one it lists before it."""
     try:
         data = DISTINCT_JSON.decode(path.read_text(encoding="utf-8"))
@@ -1094,6 +1148,7 @@ class Body(str):
     edited: bool = False
     html: str | None = None
     withheld: bool = False
+    why: str = "its description is withheld"
 
 
 def body(text: str, edited: bool = False, rendered: str | None = None, withheld: bool = False) -> Body:
@@ -2004,7 +2059,8 @@ def graph_claims(base: str, head: str, bodies: dict[int, str]) -> tuple[dict[str
             notes.append(f"#{number}: its `Place:` and `Graph:` lines are left out: its description is not known")
             continue
         if getattr(bodies[number], "withheld", False):
-            notes.append(f"#{number}: its `Place:` and `Graph:` lines are left out: its description is withheld")
+            notes.append(f"#{number}: its `Place:` and `Graph:` lines are left out: "
+                         f"{getattr(bodies[number], 'why', Body.why)}")
             continue
         rendered = getattr(bodies[number], "html", None)
         written = {article for value in place_lines(bodies[number], GRAPH) for article in ARTICLE.findall(value)}
@@ -2060,21 +2116,40 @@ class Folder:
     before: int
 
 
-def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
-    """How many articles each article of *commit*'s roadmap that contains any directly contains, with the limit
-    autoform audit sets for it (`overfull-container`), by its path from the roadmap. They are counted as Autoform's
-    graph loader counts them (autoform_cli.graph._discover_nodes and _article_parents): the articles are the roadmap's
-    regular `.md` files, hidden ones aside; an article's parent is the README.md of its own folder or of the nearest
-    folder above it, and a README.md's that of the nearest folder above its own. So a subfolder with a README.md counts
-    once, and the pages of a subfolder without one count in the folder above. The limits are autoform audit's own
-    (autoform_cli.audit): one for the roadmap's own README.md when it contains only folder pages, one for a
-    `navigation: module` page and one for any other. A page's navigation is read as the graph loader reads it: from its
-    annotations only (autoform_cli.annotations.read_links: each key's first value, in the links files' order), since
-    its frontmatter holds no facts, in any case, and none on a page that names a declaration."""
+@dataclass(frozen=True)
+class Level:
+    """A level of the project map wider than it shows at once (map_levels): its folder page, by path from the
+    roadmap, how many parts the map draws directly below it, the most it shows at one level, and how many it drew on
+    the commit the batch was made on."""
+    page: str
+    count: int
+    limit: int
+    before: int
+
+
+#: roadmap_articles' answers, by checkout and tree, the last few: make and verify read the commit and its base twice
+#: each, for the folders' sizes and the map's levels.
+_ARTICLES: dict[tuple[str, str], tuple] = {}
+
+
+def roadmap_articles(commit: str) -> tuple[dict[str, str], dict[str, str | None], dict[str, list[str]],
+                                           dict[str, str | None]]:
+    """The articles of *commit*'s roadmap as Autoform's graph loader finds them (autoform_cli.graph._discover_nodes
+    and _article_parents): each one's page, by path from the roadmap, by its node id; each one's parent; the articles
+    each directly contains; and the navigation of each folder page and of each article that contains any. The
+    articles are the roadmap's regular `.md` files, hidden ones aside; an article's parent is the README.md of its own
+    folder or of the nearest folder above it, and a README.md's that of the nearest folder above its own. So a
+    subfolder with a README.md counts once, and the pages of a subfolder without one count in the folder above. A
+    page's navigation is read as the graph loader reads it: from its annotations only
+    (autoform_cli.annotations.read_links: each key's first value, in the links files' order), since its frontmatter
+    holds no facts, in any case, and none on a page that names a declaration. Each call gets copies of its own, so a
+    caller that changes one leaves the next call's as read."""
     from autoform_cli.annotations import read_links
-    from autoform_cli.audit import _MAX_DIRECT_CHILDREN, _MAX_MODULE_CHILDREN, _MAX_ROOT_CHILDREN
     from autoform_cli.graph import _article_parents, _node_id, _normalize_value
 
+    key = (str(wiki.ROOT), git("rev-parse", "--verify", f"{seen(commit)}^{{tree}}").decode().strip())
+    if key in _ARTICLES:
+        return _copied(_ARTICLES[key])
     root = Path("/roadmap")
     paths: dict[str, str] = {}
     for entry in git("ls-tree", "-r", "-z", "--full-tree", seen(commit), "--", roadmap_path()).split(b"\0"):
@@ -2091,11 +2166,38 @@ def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
     for node, parent in parents.items():
         if parent is not None:
             children.setdefault(parent, []).append(node)
+    read = set(children) | {node for node, path in paths.items() if path == "README.md" or path.endswith("/README.md")}
     with tempfile.TemporaryDirectory(prefix="atlas-batch-folders-") as folder:
         blueprint = Path(folder).resolve() / vault()
         sync.extract_tree(seen(commit), blueprint.parent, lambda path: path.startswith(f"{links_folder()}/"))
-        spots = {node: blueprint / "roadmap" / paths[node] for node in children}
+        spots = {node: blueprint / "roadmap" / paths[node] for node in read}
         links = read_links(blueprint, {spot: node for node, spot in spots.items()})
+    navigation: dict[str, str | None] = {}
+    for node in read:
+        facts = (links.facts.get(spots[node]) if links is not None else None) or {}
+        value, problem = _normalize_value(node, 0, "navigation", facts.get("navigation", "topic"))
+        navigation[node] = None if problem or "declaration" in facts else value
+    _ARTICLES[key] = paths, parents, children, navigation
+    while len(_ARTICLES) > 4:
+        del _ARTICLES[next(iter(_ARTICLES))]
+    return _copied(_ARTICLES[key])
+
+
+def _copied(read: tuple) -> tuple:
+    """roadmap_articles' answer, copied: its mappings and its lists of contained articles."""
+    paths, parents, children, navigation = read
+    return dict(paths), dict(parents), {node: list(contained) for node, contained in children.items()}, dict(navigation)
+
+
+def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
+    """How many articles each article of *commit*'s roadmap that contains any directly contains, with the limit
+    autoform audit sets for it (`overfull-container`), by its path from the roadmap. They are counted as Autoform's
+    graph loader counts them (roadmap_articles). The limits are autoform audit's own (autoform_cli.audit): one for the
+    roadmap's own README.md when it contains only folder pages, one for a `navigation: module` page and one for any
+    other."""
+    from autoform_cli.audit import _MAX_DIRECT_CHILDREN, _MAX_MODULE_CHILDREN, _MAX_ROOT_CHILDREN
+
+    paths, parents, children, navigation = roadmap_articles(commit)
     sizes = {}
     for node, contained in children.items():
         page = paths[node]
@@ -2103,13 +2205,29 @@ def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
                                                                 for child in contained):
             sizes[page] = (len(contained), _MAX_ROOT_CHILDREN)
             continue
-        facts = (links.facts.get(spots[node]) if links is not None else None) or {}
-        navigation, problem = _normalize_value(node, 0, "navigation", facts.get("navigation", "topic"))
-        navigation = None if problem else navigation
-        if "declaration" in facts:
-            navigation = None
-        sizes[page] = (len(contained), _MAX_MODULE_CHILDREN if navigation == "module" else _MAX_DIRECT_CHILDREN)
+        sizes[page] = (len(contained), _MAX_MODULE_CHILDREN if navigation[node] == "module" else _MAX_DIRECT_CHILDREN)
     return sizes
+
+
+def map_levels(commit: str) -> dict[str, int]:
+    """How many parts the project map draws directly below each folder page of *commit*'s roadmap that is a part of
+    it, by its path from the roadmap, counted from the folder pages and their navigation (roadmap_articles) as
+    autoform audit counts them for `map-overwide` (autoform_cli.map_levels.map_widths)."""
+    from autoform_cli.map_levels import map_widths
+
+    paths, parents, _, navigation = roadmap_articles(commit)
+    folders = {node for node, path in paths.items() if path == "README.md" or path.endswith("/README.md")}
+    widths = map_widths({node: parents[node] if parents[node] in folders else None for node in folders},
+                        {node: navigation.get(node) for node in folders})
+    return {paths[node]: count for node, count in widths.items()}
+
+
+def code_span(text: str) -> str:
+    """*text* as a Markdown code span, its fence one backtick longer than any run of backticks in it (CommonMark), and
+    padded when it starts or ends with one, so that a path holding a backtick still shows as written."""
+    fence = "`" * (max((len(run) for run in re.findall(r"`+", text)), default=0) + 1)
+    pad = " " if text.startswith("`") or text.endswith("`") else ""
+    return f"{fence}{pad}{text}{pad}{fence}"
 
 
 def overfull_folders(head: str, commit: str) -> list[Folder]:
@@ -2121,6 +2239,21 @@ def overfull_folders(head: str, commit: str) -> list[Folder]:
         old, old_limit = before.get(page, (0, limit))
         if count > limit and (old <= old_limit or count > old):
             found.append(Folder(page, count, limit, old))
+    return found
+
+
+def overwide_levels(head: str, commit: str) -> list[Level]:
+    """The levels of the project map that the batch *commit*, made on *head*, leaves wider than the map shows at one
+    level (map_levels, autoform_cli.map_levels.GROUP_LIMIT parts): those it takes past it, and those past it already
+    that it adds parts to. The map shows their parts in generated groups, titled as pages of the level."""
+    from autoform_cli.map_levels import GROUP_LIMIT
+
+    before = map_levels(head)
+    found = []
+    for page, count in sorted(map_levels(commit).items()):
+        old = before.get(page, 0)
+        if count > GROUP_LIMIT and (old <= GROUP_LIMIT or count > old):
+            found.append(Level(page, count, GROUP_LIMIT, old))
     return found
 
 
@@ -2773,8 +2906,8 @@ class PlacementMerge:
     both: list[str] = field(default_factory=list)
 
 
-# The keys of a placement as make writes one and the wiki reads it (generate_wiki.topic_folders,
-# extract_mathlib_graph.placement_entry): its topic's field and title, and the optional folder the topic's pages take.
+# The keys of a placement as make writes one and the wiki reads it (generate_wiki.topic_folders): its topic's field
+# and title, and the optional folder the topic's pages take.
 PLACEMENT_KEYS = (frozenset({"to", "title"}), frozenset({"to", "title", "folder"}))
 
 
@@ -3488,8 +3621,16 @@ def status_paths() -> list[str]:
     return sorted(paths)
 
 
-def bodies_for(base: str, head: str, path: Path | None) -> dict[int, str]:
-    return read_bodies(path) if path else fetch_bodies(merged_pull_requests(base, head))
+def bodies_for(base: str, head: str, path: Path | None, checked: str | None = None) -> dict[int, str]:
+    """The descriptions of the pull requests merged after *base* up to *head*, from *path* (read_bodies) or GitHub,
+    each one the list of *checked* withholds (withheld_pulls) withheld, with why: *checked* is the main being checked,
+    *head* by default, which verify gives as its own, so that a pull request withheld after the batch was made counts
+    for nothing in it either."""
+    bodies = read_bodies(path) if path else fetch_bodies(merged_pull_requests(base, head))
+    for number, why in withheld_pulls(checked or head).items():
+        bodies[number] = body("", withheld=True)
+        bodies[number].why = f"{RESOLVED_PATH} withholds it: {why}"
+    return bodies
 
 
 def page_title(text: str) -> str | None:
@@ -3505,7 +3646,7 @@ def page_title(text: str) -> str | None:
 def math_findings(text: str) -> tuple[list[str], list[str]]:
     """What the site shows of math on the page whose Markdown is *text*: the page as Autoform publishes it
     (sync_wiki.published), rendered with the site's Markdown (sync_wiki.renderer) and read as the site's own check reads
-    the built page (check_blueprint_site's PageParser), outside code and math: for each run of text that holds a math
+    the built page (page_markup's PageParser), outside code and math: for each run of text that holds a math
     delimiter that does not pair, as that check finds it (unpaired_delimiters), which fails the site's build, and for
     each other that holds a math span that opens or closes on a space (SPACED_MATH, or SPACED_OPEN when the `$` that
     would close it opens the math that follows), which the site shows as typed, the start of that run, as the check
@@ -3517,7 +3658,7 @@ def math_findings(text: str) -> tuple[list[str], list[str]]:
         title = page_title(text)
         if title is None or "$" not in title or (shown := sync.published(f"# {title}\n")) is None:
             return [], []
-    parser = site_check.PageParser()
+    parser = page_markup.PageParser()
     parser.feed(sync.renderer().reset().convert(shown))
     parser.close()
     unpaired = parser.unpaired_delimiters()
@@ -3529,9 +3670,9 @@ def math_findings(text: str) -> tuple[list[str], list[str]]:
         else:
             runs.append(item)
     spaced = [shown for at, run in enumerate(runs) if isinstance(run, str)
-              and (SPACED_MATH.search(plain := site_check.ESCAPED.sub(site_check.LITERAL_DOLLAR, run))
+              and (SPACED_MATH.search(plain := page_markup.ESCAPED.sub(page_markup.LITERAL_DOLLAR, run))
                    or at + 1 < len(runs) and runs[at + 1] is None and SPACED_OPEN.search(plain))
-              and (shown := " ".join(run.replace(site_check.LITERAL_DOLLAR, "$").split())[:120]) not in unpaired]
+              and (shown := " ".join(run.replace(page_markup.LITERAL_DOLLAR, "$").split())[:120]) not in unpaired]
     return unpaired, spaced
 
 
@@ -3622,14 +3763,14 @@ def make(options) -> int:
     if left := status_paths():
         raise BatchError(f"make needs a clean checkout of main; it has changes: {', '.join(left[:5])}. Commit or "
                          "remove them, or make the batch in a fresh checkout")
-    last = last_batch(head)
+    start = next_start(head, last_batch(head))
     if options.base:
         base = commit_of(options.base)
-        if last is not None and not is_ancestor(base, last[2]):
-            raise BatchError(f"{base} is after {last[2]}, where the last batch ended: a batch from it would skip the "
-                             "Lean merged in between")
-    elif last is not None:
-        base = last[2]
+        if start is not None and not is_ancestor(base, start[0]):
+            raise BatchError(f"{base} is after {start[0]}, {start[1]}: a batch from it would skip the Lean merged in "
+                             "between")
+    elif start is not None:
+        base = start[0]
     else:
         raise BatchError("no batch on this branch yet: give the first batch's base with --base")
     if base == head or base not in mainline(head):
@@ -3719,12 +3860,14 @@ def make(options) -> int:
     commit = commit_of("HEAD")
     print(f"Committed the batch as {commit}.", flush=True)
     folders = overfull_folders(head, commit)
+    levels = overwide_levels(head, commit)
     try:
         rebase = split_conflicts(head, commit, links.released)
     except (BatchError, sync.GitError, subprocess.CalledProcessError) as error:
         raise BatchError(f"trying each split pull request's merge with the batch failed: {error}; `git reset --hard "
                          "HEAD^` takes the commit away") from None
-    text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders, rebase=rebase)
+    text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders, levels=levels,
+                    rebase=rebase)
     if too_long(text) and links.left:
         # Past the bound with every list at its shortest: the pages an earlier batch left the same way are counted.
         try:
@@ -3736,12 +3879,12 @@ def make(options) -> int:
         for note in notes:
             print(f"note: {note}", file=sys.stderr, flush=True)
         text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders,
-                        rebase=rebase)
+                        levels=levels, rebase=rebase)
         if too_long(text):
             # Past the bound even so: every page left for an editor by its id, on a line for each kind of reason.
             links.compact = True
             text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders,
-                            rebase=rebase)
+                            levels=levels, rebase=rebase)
     if problem := body_problem(text):
         raise BatchError(f"{problem}; `git reset --hard HEAD^` takes the commit away")
     try:
@@ -3753,6 +3896,9 @@ def make(options) -> int:
     if folders:
         print(f"The batch takes {len(folders)} folders past autoform audit's size limit, or adds to them while they "
               "are past it already: the description gives them for an editor.")
+    if levels:
+        print(f"The batch leaves {len(levels)} levels of the project map wider than it shows at one level: the "
+              "description gives them for an editor.")
     for item in links.released:
         if item.article in rebase:
             sys.stdout.flush()
@@ -3766,7 +3912,7 @@ def make(options) -> int:
         print(f"The description counts {len(links.earlier)} planned pages that earlier batches left for an editor the "
               "same way under those batches, to stay within GitHub's limit: `verify` prints them.")
     if text != describe(commit, base, head, plan, report, report_sections(output), links, full=True, folders=folders,
-                        rebase=rebase):
+                        levels=levels, rebase=rebase):
         print(f"The description gives its longest lists in short form, to stay within GitHub's limit ({size(text)} "
               "bytes): `verify` prints them in full.")
     return 0
@@ -3792,13 +3938,15 @@ def checked_history(head: str, base: str, through: str) -> None:
     (verify_commit, verify_refresh): every batch or refresh merged since the batch was made, as base and make read them:
     one whose re-check fails stops verify too, unless its merge is listed as resolved (merged_batch), and so does a
     malformed list. The list is this main's for the merges before the batch's through as well, as base and make read
-    it. And the batch starts no later than where the last batch before it ended. BatchError otherwise."""
+    it. And the batch starts no later than where the last batch before it ended, or a newer state of main its list
+    records as synced (next_start). BatchError otherwise."""
     resolved_merges(head)
     for merged in batch_heads(head, through):
         merged_batch(merged, head)
-    if (last := last_batch(through, checked=head)) is not None and not is_ancestor(base, last[2]):
-        raise BatchError(f"the batch starts at {base}, after {last[2]}, where the last batch before it ended: it skips "
-                         "the Lean merged in between")
+    start = next_start(through, last_batch(through, checked=head), checked=head)
+    if start is not None and not is_ancestor(base, start[0]):
+        raise BatchError(f"the batch starts at {base}, after {start[0]}, {start[1]}: it skips the Lean merged in "
+                         "between")
 
 
 def merge_to_check(commit: str, through: str, chain: list[tuple[str, str]],
@@ -4036,7 +4184,7 @@ COMPACT_FORM = ("Past the bound even so, each page is given by its article id an
 
 def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dict,
              sections: dict[str, list[str]], links: LinkPlan | None = None, full: bool = False,
-             folders: list[Folder] = (), rebase: list[str] = ()) -> Description:
+             folders: list[Folder] = (), levels: list[Level] = (), rebase: list[str] = ()) -> Description:
     """A description for the batch's pull request, in Markdown. Every value in it is the repository's, a description's
     line that parse_place checked, an article id of a `Graph:` line, which ARTICLE matched, or a release that
     release_plan applied: a planned page's article id, a pull request's number and declarations the batch withheld.
@@ -4089,6 +4237,9 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
                      f"commit's `{WITHHELD_TRAILER}:` trailers record.")
     if folders:
         lines.append(f"- {len(folders)} folders left past `autoform audit`'s size limit, for an editor to regroup.")
+    if levels:
+        lines.append(f"- {len(levels)} levels of the project map left wider than it shows at one level, for an editor "
+                     "to nest.")
     lines.append("")
     # Each list: its forms, its lines in full and then those that stand for it in a description too long for GitHub,
     # each shorter than the one before, with whether it keeps every entry; and whether it gives way only once no other
@@ -4205,7 +4356,8 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
     if plan.unplaced:
         part("New modules left unplaced", [
             "Nothing placed them: they had no `Place:` line and took no placed module's declarations, or the notes "
-            "below say why not. Placing one is a graph pull request that moves its pages; for one with no pages, in a "
+            "below say why not. Placing one is a graph pull request that moves its pages (`regroup_folder.py place`, "
+            "from a reviewed plan); for one with no pages, in a "
             "folder with no subject, it also runs the whole-project sync, which writes them "
             "([Maintaining the graph](docs/graph/maintaining.md)):", ""],
             [f"- `{module}`: " + (f"in `{subject}/not-yet-classified/`" if subject else
@@ -4230,15 +4382,31 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
             "(`overfull-container`), or adds to them while they are past it already, counted as Autoform counts them. "
             "A batch is exactly what `make` writes, so an editor regroups each in a graph pull request "
             "([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)):", ""],
-            [f"- `{folder.page}`: {folder.count} articles, past its limit of {folder.limit} ({folder.before} before)"
-             for folder in folders],
+            [f"- {code_span(folder.page)}: {folder.count} articles, past its limit of {folder.limit} "
+             f"({folder.before} before)" for folder in folders],
             [f"The batch takes these {len(folders)} folders past the number of articles `autoform audit` allows "
              "directly in one, or adds to them while they are past it already: an editor regroups each in a graph pull "
              "request ([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)). A line a folder gives how many "
              "articles it holds directly, its limit and how many it held before, too many to say in full here: "
-             f"{pointer}", ""] + [f"- `{folder.page}`: {folder.count}, limit {folder.limit}, {folder.before} before"
-                                  for folder in folders],
+             f"{pointer}", ""] + [f"- {code_span(folder.page)}: {folder.count}, limit {folder.limit}, "
+                                  f"{folder.before} before" for folder in folders],
             f"{len(folders)} folders past Autoform's size limit, too many to list here:", keep=1)
+    if levels:
+        part("Map levels wider than the map shows", [
+            "The batch leaves these levels of the project map with more parts directly below them than the map shows "
+            "at one level, or adds parts to them while they are past it already, counted as `autoform audit` counts "
+            "them (`map-overwide`). The map shows their parts in generated groups titled as pages of the level, so an "
+            "editor nests some of them in new folders in a graph pull request "
+            "([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)):", ""],
+            [f"- {code_span(level.page)}: {level.count} parts, past the map's {level.limit} ({level.before} before)"
+             for level in levels],
+            [f"The batch leaves these {len(levels)} levels of the project map wider than the map shows at one level, "
+             "or adds parts to them while they are past it already: an editor nests some of their parts in new folders "
+             "in a graph pull request ([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)). A line a "
+             "level gives how many parts it holds and how many it held before, too many to say in full here: "
+             f"{pointer}", ""] + [f"- {code_span(level.page)}: {level.count}, {level.before} before"
+                                  for level in levels],
+            f"{len(levels)} map levels wider than the map shows, too many to list here:", keep=1)
     if unrecorded:
         part("Pages to check", ["Their declaration's docstring changed, and no pull request recorded the new digest:",
                                 ""], ["```text"] + unrecorded + ["```"],
@@ -4407,7 +4575,7 @@ def run_verify(options) -> int:
     # From a newer main, the batch, or its refresh, must still merge into it as it is.
     onto = head if head not in (tip, found[1]) and not is_ancestor(head, tip) else None
     use_merged(options.merged, *found, options.bodies)
-    bodies = bodies_for(*found, options.bodies)
+    bodies = bodies_for(*found, options.bodies, checked=head)
     merged_bodies(options.bodies, bodies, *found)
     verdict = verify_commit(commit, bodies, onto=onto, recompute=True, chain=chain)
     refused, doubtful = math_issues(verdict.through, commit)
@@ -4419,11 +4587,12 @@ def run_verify(options) -> int:
     # What the reviewer reads: recomputed here, not taken from the pull request's description, which can be edited.
     report, sections = verdict.made
     folders = overfull_folders(verdict.through, commit)
+    levels = overwide_levels(verdict.through, commit)
     rebase = split_conflicts(verdict.through, commit, verdict.links.released)
     whole = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links, full=True,
-                     folders=folders, rebase=rebase)
+                     folders=folders, levels=levels, rebase=rebase)
     text = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links,
-                    folders=folders, rebase=rebase)
+                    folders=folders, levels=levels, rebase=rebase)
     if too_long(text) and verdict.links.left:
         # As make does it: past the bound still, the pages an earlier batch left the same way are counted under it.
         try:
@@ -4439,12 +4608,12 @@ def run_verify(options) -> int:
         for note in notes:
             print(f"note: {note}", file=sys.stderr, flush=True)
         text = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links,
-                        folders=folders, rebase=rebase)
+                        folders=folders, levels=levels, rebase=rebase)
         if too_long(text):
             # As make does it: past the bound even so, every page left for an editor by its id, a line a kind.
             verdict.links.compact = True
             text = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links,
-                            folders=folders, rebase=rebase)
+                            folders=folders, levels=levels, rebase=rebase)
     print("\nWhat the batch does, as verify recomputes it from main, every list in full (read this, not the pull "
           "request's description):\n")
     print(whole)
@@ -4640,7 +4809,10 @@ def run_base(options) -> int:
     if found := last_batch(head):
         commit, base, through = found
         print(f"Last batch: {commit}, from {base} up to {through}.")
-        print(f"The next batch starts from {through}.")
+    if start := next_start(head, found):
+        if not found or start[0] != found[2]:
+            print(f"{RESOLVED_PATH} records {start[0]} as synced, newer than any batch's end.")
+        print(f"The next batch starts from {start[0]}.")
         return 0
     print("No batch on this branch yet: the first batch takes its base from --base.")
     return 1

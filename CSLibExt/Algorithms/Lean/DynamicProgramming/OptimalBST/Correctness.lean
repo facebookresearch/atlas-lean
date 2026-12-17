@@ -136,8 +136,6 @@ private theorem keyCost_eq_weightedKeyDepth_add_sum {n : Nat}
 private theorem expectedSearchCost_eq_one_add_weightedDepth
     (n : Nat) (p : Vector Real n) (q : Vector Real (n + 1))
     (tree : BinaryTree (Fin n)) (complete : inorder tree = List.finRange n)
-    (_pNonnegative : ∀ i : Fin n, 0 ≤ p[i.val])
-    (_qNonnegative : ∀ i : Fin (n + 1), 0 ≤ q[i.val])
     (normalized : (∑ i : Fin n, p[i.val]) + ∑ i : Fin (n + 1), q[i.val] = 1) :
     expectedSearchCost n p q tree complete =
       1 + weightedKeyDepth p 0 tree +

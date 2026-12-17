@@ -2,7 +2,7 @@
 
 Hilbert's fourth problem, "Problem of the straight line as the shortest distance between two points", asks for the construction and systematic treatment of the geometries in which straight lines are the shortest paths. Hilbert describes them by axioms: all the axioms of Euclidean geometry are kept except the axiom on the congruence of triangles, and the statement that in every triangle the sum of two sides is greater than the third is taken as a new axiom. The problem is a programme and has no single statement.
 
-**Hilbert's two examples.** The first is Minkowski's geometry: $\mathbb{R}^n$ with the distance $\|x - y\|$ of a norm. Its segments are shortest paths; see [straight lines are geodesics](../is-geodesic-line-map.md) and [normed spaces are geodesic](../is-geodesic-space-of-normed-space.md). They are the only shortest paths, as Hilbert's axiom on the sides of a triangle requires, when the unit ball of the norm is strictly convex. The parallel axiom holds in it. The second, in which the parallel axiom fails, is the geometry Hilbert had found in 1895 on the interior $\Omega$ of a bounded convex set: for distinct points $x, y \in \Omega$ let the line through them meet the boundary of $\Omega$ in $a$ and $b$, in the order $a, x, y, b$, and put
+**Hilbert's two examples.** The first is Minkowski's geometry: $\mathbb{R}^n$ with the distance $\|x - y\|$ of a norm. Its segments are shortest paths; see [straight lines are geodesics](../local-and-closed-geodesics/is-geodesic-line-map.md) and [normed spaces are geodesic](../is-geodesic-space-of-normed-space.md). They are the only shortest paths, as Hilbert's axiom on the sides of a triangle requires, when the unit ball of the norm is strictly convex. The parallel axiom holds in it. The second, in which the parallel axiom fails, is the geometry Hilbert had found in 1895 on the interior $\Omega$ of a bounded convex set: for distinct points $x, y \in \Omega$ let the line through them meet the boundary of $\Omega$ in $a$ and $b$, in the order $a, x, y, b$, and put
 
 $$d(x, y) = \log \frac{|y - a| \, |x - b|}{|x - a| \, |y - b|} .$$
 
@@ -20,7 +20,7 @@ When $\Omega$ is a disc or an ellipsoid this is, up to a factor, the Klein model
 
 ## Depends on
 
-- [Straight lines are geodesics](../is-geodesic-line-map.md)
+- [Straight lines are geodesics](../local-and-closed-geodesics/is-geodesic-line-map.md)
 - [Normed spaces are geodesic](../is-geodesic-space-of-normed-space.md)
 - [Hilbert Metric](../../../../Biology/population-dynamics/matrix-population-models/hilbert-metric.md)
 - [Finsler metric](../../../differential-geometry/differentiable-manifolds/finsler-metrics/finsler-metric.md)

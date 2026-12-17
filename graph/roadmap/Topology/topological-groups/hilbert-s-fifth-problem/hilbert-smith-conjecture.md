@@ -11,7 +11,7 @@ The conjecture is open. It holds for manifolds of dimension at most $2$, and for
 ## Depends on
 
 - [Topological group](../topological-group.md)
-- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md)
+- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md)
 
 ## Expansion
 

@@ -402,7 +402,7 @@ private lemma preinsert
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
     (h : ProjectionAxioms d t) {x y z w : I}
     (hxy : x ≠ y) (hzy : z ≠ y) (hxw : x ≠ w) (hyw : y ≠ w)
-    (hzw : z ≠ w) (_hxz : x ≠ z)
+    (hzw : z ≠ w)
     (hy : 5 * t < modified d t y x z) (hw : 7 * t < modified d t w y z) :
     modified d t y x z ≤ modified d t y x w := by
   have hy' : 3 * t < d y x z := modified_large h hxy hzy (by norm_num; exact hy)
@@ -716,7 +716,6 @@ private noncomputable def insert
         (p.ne (by omega) (by omega) (by omega))
         (p.ne (by omega) (by omega) (by omega))
         (fresh (i - 1) (by omega)).symm hwi.symm hwi1.symm
-        (p.ne (by omega) (by omega) (by omega))
         ((scale_mono (by omega : 5 ≤ 7)).trans_lt (p.turn i hj hi)) hw
     by_cases hji1 : j = i + 1
     · subst j
@@ -739,7 +738,6 @@ private noncomputable def insert
         (p.ne (by omega) (by omega) (by omega))
         (p.ne (by omega) (by omega) (by omega))
         (fresh (i + 2) (by omega)).symm hwi1.symm hwi.symm
-        (p.ne (by omega) (by omega) (by omega))
         ((scale_mono (by omega : 5 ≤ 7)).trans_lt hold)
       rwa [modified_symmetry h hwi1.symm hwi.symm]
     · rw [after j (by omega), after (j - 1) (by omega), after (j + 1) (by omega)]
@@ -853,7 +851,7 @@ private lemma exists_terminal_last
   omega
 
 private lemma crosses (P : ℕ → Prop) (Q : ℕ → Prop) (n : ℕ)
-    (_h0 : P 0) (hn : Q n) (hd : ∀ i, i ≤ n → P i ∨ Q i) :
+    (hn : Q n) (hd : ∀ i, i ≤ n → P i ∨ Q i) :
     Q 0 ∨ ∃ i, i < n ∧ P i ∧ Q (i + 1) := by
   induction n with
   | zero => exact Or.inl hn
@@ -908,7 +906,7 @@ private lemma bounded_image
       (h.triangle (p.v i) x w z hix.symm (fresh i hi).symm hiz.symm)
       (by simpa [two_mul] using hg2) hs
     exact other_behrstock h hix.symm (fresh i hi).symm hwx.symm hxw
-  rcases crosses P Q p.len h0 hz hd with hh | ⟨i, hi, hpi, hqi⟩
+  rcases crosses P Q p.len hz hd with hh | ⟨i, hi, hpi, hqi⟩
   · have hsmall : d w x z ≤ t := by
       dsimp [Q] at hh
       rw [p.first, h.symmetry w z x hwz.symm hwx.symm] at hh
@@ -962,7 +960,7 @@ private lemma suffix_terminal
 private lemma prepend_fresh
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {y : I} {z : I}
     (h : ProjectionAxioms d t) (p : ForcePath d t y z) (x : I)
-    (hxy : x ≠ y) (_hxz : x ≠ z) (hd : 8 * t < d y x z) :
+    (hxy : x ≠ y) (hd : 8 * t < d y x z) :
     ∀ j, j ≤ p.len → x ≠ p.v j := by
   intro j hj he
   by_cases hj0 : j = 0
@@ -975,12 +973,12 @@ private lemma prepend_fresh
 private noncomputable def prepend
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {y : I} {z : I}
     (h : ProjectionAxioms d t) (p : ForcePath d t y z) (x : I)
-    (hxy : x ≠ y) (hxz : x ≠ z) (hd : 8 * t < d y x z) : ForcePath d t x z := by
+    (hxy : x ≠ y) (hd : 8 * t < d y x z) : ForcePath d t x z := by
   classical
   let f : ℕ → I := fun j => if j = 0 then x else p.v (j - 1)
   have before : f 0 = x := by simp [f]
   have after (j : ℕ) (hj : 0 < j) : f j = p.v (j - 1) := by simp [f, Nat.ne_of_gt hj]
-  have fresh := p.prepend_fresh h x hxy hxz hd
+  have fresh := p.prepend_fresh h x hxy hd
   refine ⟨p.len + 1, by omega, f, before, ?_, ?_, ?_⟩
   · simpa [after (p.len + 1) (by omega)] using p.last
   · intro a b ha hb he
@@ -1049,7 +1047,7 @@ private lemma penultimate_close
 private lemma penultimate_stable
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞}
     (h : ProjectionAxioms d t) {x y z : I}
-    (hxy : x ≠ y) (hzy : z ≠ y) (hxz : x ≠ z) (hd : 9 * t < d y x z) :
+    (hxy : x ≠ y) (hzy : z ≠ y) (hd : 9 * t < d y x z) :
     Penultimate d t z x = Penultimate d t z y := by
   apply Set.Subset.antisymm
   · rintro w ⟨p, hp, hw⟩
@@ -1062,7 +1060,7 @@ private lemma penultimate_stable
       rwa [e]
     exact hy ▸ ⟨q, hq, he⟩
   · rintro w ⟨p, hp, hw⟩
-    let q := p.prepend h x hxy hxz ((scale_mono (by omega : 8 ≤ 9)).trans_lt hd)
+    let q := p.prepend h x hxy ((scale_mono (by omega : 8 ≤ 9)).trans_lt hd)
     have he : q.v (q.len - 1) = w := by
       change (if p.len + 1 - 1 = 0 then x else p.v (p.len + 1 - 1 - 1)) = w
       simp only [Nat.add_sub_cancel, show p.len ≠ 0 from Nat.ne_of_gt p.pos, ↓reduceIte]
@@ -1157,10 +1155,10 @@ private lemma new_strong
         (penultimate_avoids hb) (penultimate_avoids ha)).trans
         (add_le_add (nd_bound (Or.inl hc) (Or.inr hb)) (nd_bound (Or.inl hb) (Or.inr ha)))
     · exact (nd_bound (Or.inr ha) (Or.inr hc)).trans (le_add_left le_rfl)
-  · intro y x z hxy hzy hxz hd w hw
+  · intro y x z hxy hzy _ hd w hw
     have hraw : 9 * t < d y x z := cut_mul (new_bounds h hxy hzy).2 (by norm_num; exact hd)
     unfold newDistance
-    rw [penultimate_stable h hxy hzy hxz hraw]
+    rw [penultimate_stable h hxy hzy hraw]
   · intro y x hxy
     have hh := (new_bounds h hxy hxy).2.trans (add_le_add (h.diagonal y x hxy) le_rfl)
     have he : t + 2 * t = 3 * t := by have he := scale_add (t := t) 1 2; norm_num at he; exact he.symm
@@ -1296,9 +1294,9 @@ private def newProjection
 
 private lemma new_projection_diameter
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {Y : I → Type*} [∀ y, MetricSpace (Y y)]
-    (_h : ProjectionAxioms d t) (π : ∀ y, I → Set (Y y))
+    (π : ∀ y, I → Set (Y y))
     (hπ : ∀ y x z, x ≠ y → z ≠ y → d y x z = Metric.ediam (π y x ∪ π y z))
-    {y x z : I} (_hxy : x ≠ y) (_hzy : z ≠ y) :
+    {y x z : I} :
     newDistance d t y x z = Metric.ediam (newProjection π d t y x ∪ newProjection π d t y z) := by
   have avoid {a : I} (ha : a ∈ Penultimate d t y x ∪ Penultimate d t y z) : a ≠ y := by
     rcases ha with ha | ha <;> exact penultimate_avoids ha
@@ -1352,7 +1350,7 @@ private lemma new_projection_equiv
     (hπ : ∀ y x z, x ≠ y → z ≠ y → d y x z = Metric.ediam (π y x ∪ π y z))
     (e : I ≃ I) (F : ∀ y, Y y ≃ᵢ Y (e y))
     (he : ∀ y x, x ≠ y → F y '' π y x = π (e y) (e x))
-    {y x : I} (_hxy : x ≠ y) :
+    {y x : I} :
     F y '' newProjection π d t y x = newProjection π d t (e y) (e x) := by
   have hd : ∀ y x z, x ≠ y → z ≠ y → d (e y) (e x) (e z) = d y x z := by
     intro y x z hx hz
@@ -1567,8 +1565,8 @@ private lemma end_subset
 
 private lemma middle_before
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {K : ℝ≥0∞}
-    (_h : StrongProjectionAxioms d t) (hK : 2 * t ≤ K)
-    {x z a w : I} (_ha : a ∈ largeProjections d K x z)
+    (hK : 2 * t ≤ K)
+    {x a w : I}
     (hw : w ∈ largeProjections d K x a) : Before d t x w a :=
   ⟨hw.2.1, (threshold hK).trans_lt hw.2.2⟩
 
@@ -1606,7 +1604,7 @@ private lemma connected_length
       apply Set.eq_empty_iff_forall_notMem.mpr
       intro w hw
       let b : s := ⟨w, middle_subset h hK a.property hw⟩
-      have hba : b < a := middle_before h hK a.property hw
+      have hba : b < a := middle_before hK hw
       exact (not_lt_of_ge (hmin b)) hba
     have hadj : (projectionGraph d K).Adj x a := (edge_iff h x a).mpr ⟨a.property.1.symm, hxa⟩
     have hsub : largeProjections d K a z ⊆ s := fun w hw => end_subset h hK a.property hw
@@ -1952,7 +1950,7 @@ private lemma prefix_set
   ext b
   constructor
   · intro hb
-    exact ⟨middle_subset h hK ha hb, middle_before h hK ha hb⟩
+    exact ⟨middle_subset h hK ha hb, middle_before hK hb⟩
   · rintro ⟨hb, hba⟩
     exact before_middle h hK ha hb hba
 
@@ -2748,15 +2746,15 @@ private noncomputable def finalProjection
 
 private lemma final_projection_diameter
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {Y : I → Type*} [∀ y, MetricSpace (Y y)]
-    (h : ProjectionAxioms d t) (π : ∀ y, I → Set (Y y))
+    (π : ∀ y, I → Set (Y y))
     (hπ : ∀ y x z, x ≠ y → z ≠ y → d y x z = Metric.ediam (π y x ∪ π y z))
-    {y x z : I} (hx : x ≠ y) (hz : z ≠ y) :
+    {y x z : I} :
     finalDistance d t y x z = Metric.ediam (finalProjection π d t y x ∪ finalProjection π d t y z) := by
   classical
   unfold finalDistance finalProjection
   split_ifs
   · simp
-  · exact new_projection_diameter h π hπ hx hz
+  · exact new_projection_diameter π hπ
 
 private lemma final_projection_near
     {I : Type*} {d : I → I → I → ℝ≥0∞} {t : ℝ≥0∞} {Y : I → Type*} [∀ y, MetricSpace (Y y)]
@@ -2834,7 +2832,7 @@ private lemma final_projection_equiv
     (hπ : ∀ y x z, x ≠ y → z ≠ y → d y x z = Metric.ediam (π y x ∪ π y z))
     (e : I ≃ I) (F : ∀ y, Y y ≃ᵢ Y (e y))
     (he : ∀ y x, x ≠ y → F y '' π y x = π (e y) (e x))
-    {y x : I} (hx : x ≠ y) :
+    {y x : I} :
     F y '' finalProjection π d t y x = finalProjection π d t (e y) (e x) := by
   classical
   have hd : ∀ y x z, x ≠ y → z ≠ y → d (e y) (e x) (e z) = d y x z := by
@@ -2845,7 +2843,7 @@ private lemma final_projection_equiv
   rw [small_equiv e hd]
   split_ifs
   · simp
-  · exact new_projection_equiv h π hπ e F he hx
+  · exact new_projection_equiv h π hπ e F he
 
 end Reconstruction
 
@@ -2908,13 +2906,13 @@ public theorem exists_strongProjectionDistances_of_projectionAxioms
   intro π hdiam
   let π' := Reconstruction.finalProjection π dπ (θ : ℝ≥0∞)
   have hdiam' : ∀ y x z, x ≠ y → z ≠ y → d y x z = Metric.ediam (π' y x ∪ π' y z) :=
-    fun y x z hx hz => Reconstruction.final_projection_diameter hπ π hdiam hx hz
+    fun _ _ _ _ _ => Reconstruction.final_projection_diameter π hdiam
   refine ⟨π', fun y x hx => Reconstruction.final_projection_near hπ π hdiam hx, hdiam', ?_⟩
   intro G instG instGI A hA
   have hA' : ∀ g y x, x ≠ y → A.fiber g y '' π' y x = π' (g • y) (g • x) := by
-    intro g y x hx
+    intro g y x _
     exact Reconstruction.final_projection_equiv hπ π hdiam (MulAction.toPerm g)
-      (A.fiber g) (hA g) hx
+      (A.fiber g) (hA g)
   refine ⟨hA', ?_⟩
   have hg : ∀ g : G, ∀ y x z, x ≠ y → z ≠ y → d (g • y) (g • x) (g • z) = d y x z := by
     intro g y x z hx hz

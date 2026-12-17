@@ -178,9 +178,9 @@ theorem exists_stationary_lt_of_regressive (hα : ℵ₀ < Order.cof α) {S : Se
   exact hmem
 
 omit [WellFoundedLT α] in
+@[deprecated "Use `_root_.isClub_Ici`." (since := "2026-12-15")]
 theorem isClub_Ici (z : α) : IsClub (Ici z) :=
-  ⟨fun _ ht ht0 _ _ hx => ht0.elim fun _ hy => (ht hy).trans (hx.1 hy),
-    fun y => ⟨max y z, le_max_right _ _, le_max_left _ _⟩⟩
+  _root_.isClub_Ici z
 
 theorem IsStationary.cof_le_mk [NoMaxOrder α] {S : Set α} (hS : IsStationary S) :
     Order.cof α ≤ #S := by
@@ -188,7 +188,7 @@ theorem IsStationary.cof_le_mk [NoMaxOrder α] {S : Set α} (hS : IsStationary S
   have hlt : #S < Order.cof α := lt_of_not_ge hcon
   obtain ⟨b, hb⟩ := exists_isLUB_of_mk_lt_cof hlt
   obtain ⟨z, hz⟩ := exists_gt b
-  obtain ⟨x, hxS, hxz⟩ := hS (isClub_Ici z)
+  obtain ⟨x, hxS, hxz⟩ := hS (_root_.isClub_Ici z)
   have hxb : x ≤ b := hb.1 hxS
   have hzx : z ≤ x := hxz
   exact absurd (le_trans hzx hxb) (not_le_of_gt hz)

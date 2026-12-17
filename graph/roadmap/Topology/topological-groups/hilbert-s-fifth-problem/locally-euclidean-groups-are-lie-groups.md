@@ -9,7 +9,7 @@ More generally, a locally compact topological group with no small subgroups, tha
 ## Depends on
 
 - [Topological group](../topological-group.md)
-- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md)
+- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md)
 
 ## Expansion
 

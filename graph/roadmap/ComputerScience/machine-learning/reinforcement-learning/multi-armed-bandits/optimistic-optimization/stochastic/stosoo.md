@@ -53,26 +53,26 @@ transcription of it, with the constant depth function $h_{\max}(t) = H$ and $\et
 $n^2/\eta = nk/\delta$ and the b-values (4.3) (p. 78), $\hat\mu_{h,j}(t) + (\log(n^2/\eta)/(2T_{h,j}(t)))^{1/2}$,
 are those above.
 
-- The conditions on the parameters are the page's. Figure 4.8 takes "$\eta > 0$, the max number of samples per node
-  $k > 0$, and the maximum depth function $t \mapsto h_{\max}(t)$" (p. 77).
-- Figure 4.8 computes the b-values at the start of each sweep, before its loop over the depths: "For each leaf
-  $(h, j) \in \mathcal L_t$, compute the b-values $b_{h,j}(t)$ according to (4.3)" (p. 77). It does not say whether
+- The conditions on the parameters are the page's. Figure 4.8 (p. 77) fixes $\eta > 0$, a bound $k > 0$ on the samples
+  taken at a node, and a maximum-depth function $t \mapsto h_{\max}(t)$.
+- Figure 4.8 computes the b-values at the start of each sweep, before its loop over the depths: it evaluates $b_{h,j}(t)$
+  by (4.3) for every leaf $(h, j) \in \mathcal L_t$ (p. 77). It does not say whether
   they are computed again after an evaluation within the sweep, which b-values the new leaves get, or how ties are
   broken. Here every b-value is that of the evaluations made so far, a fixed rule breaks the ties, and the range of
-  depths of a sweep is the bound of its loop, "$\min(\operatorname{depth}(\mathcal T_t), h_{\max}(t))$", fixed when the
+  depths of a sweep is the bound of its loop, $\min(\operatorname{depth}(\mathcal T_t), h_{\max}(t))$, fixed when the
   sweep starts.
-- As in Figure 4.8, $T_{h,j}(t)$ is "the number of times the state $x_{h,j}$ has been selected up to time $t$"
-  (p. 78), so that the evaluations are counted at each point; each sweep starts with "Set $v_{\max} = 0$" and sets
-  "$v_{\max} = b_{h,i}(t)$" before it samples or expands; and the returned point is "the state with highest empirical
-  mean whose node has been expanded" (p. 77), among all the expanded nodes.
+- As in Figure 4.8, $T_{h,j}(t)$ counts how often the state $x_{h,j}$ was chosen up to time $t$ (p. 78), so that the
+  evaluations are counted at each point; each sweep begins by resetting $v_{\max}$ to $0$ and assigns
+  $v_{\max} = b_{h,i}(t)$ before it samples or expands; and the point returned is, among the expanded nodes, the state
+  whose empirical mean is highest (p. 77).
 
-*Algorithm 1 of the 2013 paper*, which introduced StoSOO, takes "maximum number of evaluations per node $k > 0$,
-maximum depth $h_{\max}$, and $\delta > 0$" (p. 21) and uses b-values of the same form (4),
-$\hat\mu_{h,i}(t) + (\log(nk/\delta)/(2T_{h,i}(t)))^{1/2}$, where $T_{h,i}(t)$ "is the number of times that
-$\circ[h, i]$ has been sampled up to time $t$" (p. 21), while the count here is the number of evaluations at the center
-$x_{h,i}$. It also starts from "$t \leftarrow 0$", starts each sweep with "$b_{\max} \leftarrow -\infty$", sets
-"$b_{\max} \leftarrow b_{h,i}(t)$" only when it expands a node, and returns "the representative point with the highest
-$\hat\mu_{h,j}(n)$ among the deepest expanded nodes" (p. 21).
+*Algorithm 1 of the 2013 paper*, which introduced StoSOO, has as inputs a bound $k > 0$ on the evaluations per node, a
+maximum depth $h_{\max}$ and $\delta > 0$ (p. 21), and uses b-values of the same form (4),
+$\hat\mu_{h,i}(t) + (\log(nk/\delta)/(2T_{h,i}(t)))^{1/2}$, with $T_{h,i}(t)$ the number of samples of
+$\circ[h, i]$ up to time $t$ (p. 21), while the count here is the number of evaluations at the center
+$x_{h,i}$. It also initialises $t \leftarrow 0$, begins each sweep with $b_{\max} \leftarrow -\infty$, updates
+$b_{\max} \leftarrow b_{h,i}(t)$ only on expanding a node, and outputs, among the deepest expanded nodes, the
+representative point with the largest $\hat\mu_{h,j}(n)$ (p. 21).
 
 ## Sources
 

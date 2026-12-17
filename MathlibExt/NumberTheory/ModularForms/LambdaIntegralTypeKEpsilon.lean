@@ -108,7 +108,7 @@ instance noZeroSMulDivisors_lambdaIntegral : NoZeroSMulDivisors O (lambdaIntegra
     · exact Or.inr (Subtype.ext hf)⟩
 
 -- `lambdaIntegral` is finitely generated over a principal ideal domain `O`.
-theorem finite_lambdaIntegral [NeZero N] [IsDomain O] [IsPrincipalIdealRing O] :
+theorem finite_lambdaIntegral [NeZero N] [IsPrincipalIdealRing O] :
     Module.Finite O (lambdaIntegral O N k ε) :=
   Module.Finite.of_injective (coeffMap O N k ε) coeffMap_injective
 
