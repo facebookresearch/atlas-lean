@@ -25,6 +25,11 @@ $$
 
 Attach the telescoping estimate on the complete graph-norm domain, the right derivative and norm bounds for the lower-semibounded exponentials, and the passage to all vectors in the argument indicated before Theorem 5.12 (Teschl, §5.3, pp. 155–156).
 
+- Prove that for bounded operators $X, Y$ on $H$ and $n \ge 1$, $X^n - Y^n = \sum_{j=0}^{n-1} X^{n-1-j}(X - Y)Y^j$ (stated without proof in Teschl, 2014, §5.3, proof of Theorem 5.11, p. 155).
+- Prove that if $A, B \ge 0$, then for $t > 0$, $n \ge 1$ and $\tau = t/n$, $\bigl\|\bigl((e^{-\tau A}e^{-\tau B})^n - e^{-tC}\bigr)x\bigr\| \le t\,\max_{0 \le s \le t} \tau^{-1}\bigl\|(e^{-\tau A}e^{-\tau B} - e^{-\tau C})e^{-sC}x\bigr\|$ for every $x \in H$ (not covered in Teschl, 2014, §5.3, the sentence before Theorem 5.12 and Problem 5.11, p. 156).
+- Prove that for $x \in D(C) = D(A) \cap D(B)$, $\tau^{-1}(e^{-\tau A}e^{-\tau B} - e^{-\tau C})x \to 0$ as $\tau \downarrow 0$ (not covered in Teschl, 2014, §5.3, the sentence before Theorem 5.12 and Problem 5.11, p. 156).
+- Prove that there are $C_0$ and $\tau_0 > 0$ with $\tau^{-1}\|(e^{-\tau A}e^{-\tau B} - e^{-\tau C})x\| \le C_0\,\|x\|_{\Gamma(C)}$ for all $x \in D(C)$ and $0 < \tau \le \tau_0$, where $\|x\|_{\Gamma(C)}^2 = \|x\|^2 + \|Cx\|^2$ is the graph norm (not covered in Teschl, 2014, §5.3, the sentence before Theorem 5.12 and Problem 5.11, p. 156).
+
 ## Related topics
 
 - [Trotter product formula for unitary groups](trotter-product-for-unitary-groups.md) — the real-time unitary formula.
