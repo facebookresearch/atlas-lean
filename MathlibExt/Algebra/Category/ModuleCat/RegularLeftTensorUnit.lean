@@ -119,8 +119,7 @@ theorem regularLeftTensorUnitInv_hom :
   letI : Module ℤ (leftRegular.{u, v} R) :=
     Module.compHom (leftRegular.{u, v} R) (algebraMap ℤ R)
   apply AddCommGrpCat.hom_ext
-  apply AddMonoidHom.ext
-  intro m
+  refine AddMonoidHom.ext (fun (m : M) => ?_)
   change (regularLeftTensorUnitHom R M).hom ((regularLeftTensorUnitInv R M).hom m) = m
   rw [regularLeftTensorUnitInv_apply]
   change (op (1 : R) • (m : M) : M) = (m : M)
