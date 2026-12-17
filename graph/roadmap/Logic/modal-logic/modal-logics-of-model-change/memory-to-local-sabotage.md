@@ -34,7 +34,7 @@ an already remembered world evaluates the continuation without another deletion.
 - Prove that if $\mathcal M,s\models\mathrm{Tr}(\varphi)\wedge\mathit{Cond}_s$, then for every successor $v$ of $s$, every set $M_0$ of successors of $s$ and every subformula $\psi$ of $\varphi$, $\psi$ holds at $v$ in $\mathcal M'$ with memory $M_0$ if and only if $(\psi)'$ holds at $v$ in $(W,R(M_0),V)$ (Fervari, 2014, proof of Theorem 5.1.4).
 - Define, for a model $(W,R,V)$ and a world $s\notin W$, its spy extension: the worlds $W\cup\{s\}$, the relation $R$ together with the edges in both directions between $s$ and every world of $W$, and $V$ extended by making $s$ true exactly at $s$ (Fervari, 2014, proof of Theorem 5.1.4).
 - Prove that the spy extension satisfies $\mathit{Cond}_s$ at $s$ (stated without proof in Fervari, 2014, proof of Theorem 5.1.4).
-- Prove that $\psi$ holds at a world $w$ of $(W,R,V)$ with memory $M$ if and only if $(\psi)'$ holds at $w$ in the spy extension with the edges between $s$ and the worlds of $M$ removed (Fervari, 2014, proof of Theorem 5.1.4).
+- Prove that $\psi$ holds at a world $w$ of $(W,R,V)$ with memory $M$ if and only if $(\psi)'$ holds at $w$ in the spy extension with the edges between $s$ and the worlds of $M$ removed (stated without proof in Fervari, 2014, proof of Theorem 5.1.4).
 
 ## Sources
 
