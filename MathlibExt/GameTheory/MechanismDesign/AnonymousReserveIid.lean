@@ -113,9 +113,6 @@ noncomputable def witness (N : ℕ) : Fin (N + 1) → Measure ℝ := fun _ => wi
 instance (N : ℕ) (i : Fin (N + 1)) : IsProbabilityMeasure (witness N i) := by
   unfold witness; infer_instance
 
-lemma witnessCDFFun_nonneg (N : ℕ) (x : ℝ) : 0 ≤ witnessCDFFun N x :=
-  Real.rpow_nonneg (witness_base_nonneg x) _
-
 lemma tendsto_inv_succ : Tendsto (fun N : ℕ => (((N + 1 : ℕ) : ℝ)⁻¹)) atTop (𝓝 0) := by
   have h : Tendsto (fun N : ℕ => 1 / ((N : ℝ) + 1)) atTop (𝓝 0) :=
     tendsto_one_div_add_atTop_nhds_zero_nat
@@ -140,7 +137,8 @@ lemma witnessLaw_Iio_zero (N : ℕ) : witnessLaw N (Set.Iio 0) = 0 := by
 lemma prod_witness_Iio (N : ℕ) (x : ℝ) :
     ∏ i, witness N i (Set.Iio x) = ENNReal.ofReal (witnessCDFFun N x ^ (N + 1)) := by
   simp only [witness, witnessLaw_Iio, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-  exact (ENNReal.ofReal_pow (witnessCDFFun_nonneg N x) _).symm
+  exact (ENNReal.ofReal_pow
+    (show 0 ≤ witnessCDFFun N x from Real.rpow_nonneg (witness_base_nonneg x) _) _).symm
 
 lemma ofReal_integral_witness_of_one_lt (N : ℕ) {x : ℝ} (hx : 1 < x) :
     ENNReal.ofReal (∫ v, anonymousReceipt x v ∂Measure.pi (witness N)) = 1 := by
@@ -181,7 +179,9 @@ lemma pi_witness_lt_secondHighestBid (N : ℕ) {t : ℝ} (ht : 0 ≤ t) :
   classical
   rw [pi_lt_secondHighestBid_eq _ ht, witnessTail]
   simp only [witness, witnessLaw_Iic,
-    ENNReal.toReal_ofReal (witnessCDFFun_nonneg N t), Finset.prod_const,
+    ENNReal.toReal_ofReal
+      (show 0 ≤ witnessCDFFun N t from Real.rpow_nonneg (witness_base_nonneg t) _),
+    Finset.prod_const,
     Finset.card_univ, Fintype.card_fin, Finset.sum_const, nsmul_eq_mul,
     Finset.card_erase_of_mem (Finset.mem_univ _)]
   push_cast

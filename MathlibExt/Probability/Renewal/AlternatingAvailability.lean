@@ -159,6 +159,15 @@ private theorem tendsto_average_succ {f : ℕ → ℝ} {m : ℝ}
   push_cast
   field_simp [hp.ne', show (n : ℝ) + 1 ≠ 0 by positivity]
 
+/-- If `f n / n → a` and `g n / n → b` with `b ≠ 0`, then `f n / g n → a / b`. -/
+private theorem tendsto_div_of_tendsto_average {f g : ℕ → ℝ} {a b : ℝ} (hb : b ≠ 0)
+    (hf : Tendsto (fun n : ℕ => f n / (n : ℝ)) atTop (𝓝 a))
+    (hg : Tendsto (fun n : ℕ => g n / (n : ℝ)) atTop (𝓝 b)) :
+    Tendsto (fun n : ℕ => f n / g n) atTop (𝓝 (a / b)) := by
+  apply (hf.div hg hb).congr'
+  filter_upwards [eventually_ne_atTop 0] with n hn
+  exact div_div_div_cancel_right₀ (Nat.cast_ne_zero.mpr hn) (f n) (g n)
+
 /-- For nonnegative up and down durations, suppose the average up duration tends to `mu`
 and the average full cycle duration tends to `mc > 0`. Then the elapsed uptime fraction
 `upTime U D t / t` tends to `mu / mc` as `t` tends to infinity. -/
@@ -178,24 +187,10 @@ theorem tendsto_upTime_div {U D : ℕ → ℝ} (hU : ∀ i, 0 ≤ U i) (hD : ∀
   have h0 : T 0 = 0 := Finset.sum_empty
   let N := completed T
   have hN : Tendsto N atTop atTop := completed_tendsto h0 (cycleEnd_mono hU hD) hT
-  have hlow : Tendsto (fun t => R (N t) / T (N t + 1)) atTop (𝓝 (mu / mc)) := by
-    have h := (havgU.div (tendsto_average_succ havgC) hmc.ne').comp hN
-    apply h.congr'
-    filter_upwards [hN.eventually (eventually_gt_atTop (0 : ℕ))] with t ht
-    have hn : (N t : ℝ) ≠ 0 := by exact_mod_cast ht.ne'
-    change (R (N t) / (N t : ℝ)) / (T (N t + 1) / (N t : ℝ)) = _
-    by_cases hh : T (N t + 1) = 0
-    · simp [hh]
-    · field_simp
-  have hhigh : Tendsto (fun t => R (N t + 1) / T (N t)) atTop (𝓝 (mu / mc)) := by
-    have h := ((tendsto_average_succ havgU).div havgC hmc.ne').comp hN
-    apply h.congr'
-    filter_upwards [hN.eventually (eventually_gt_atTop (0 : ℕ))] with t ht
-    have hn : (N t : ℝ) ≠ 0 := by exact_mod_cast ht.ne'
-    change (R (N t + 1) / (N t : ℝ)) / (T (N t) / (N t : ℝ)) = _
-    by_cases hh : T (N t) = 0
-    · simp [hh]
-    · field_simp
+  have hlow : Tendsto (fun t => R (N t) / T (N t + 1)) atTop (𝓝 (mu / mc)) :=
+    (tendsto_div_of_tendsto_average hmc.ne' havgU (tendsto_average_succ havgC)).comp hN
+  have hhigh : Tendsto (fun t => R (N t + 1) / T (N t)) atTop (𝓝 (mu / mc)) :=
+    (tendsto_div_of_tendsto_average hmc.ne' (tendsto_average_succ havgU) havgC).comp hN
   have hposT : ∀ᶠ t : ℝ in atTop, 0 < T (N t) :=
     (hT.comp hN).eventually (eventually_gt_atTop 0)
   have hb : ∀ᶠ t : ℝ in atTop, R (N t) / T (N t + 1) ≤ upTime U D t / t ∧

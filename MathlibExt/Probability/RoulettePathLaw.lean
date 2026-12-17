@@ -102,6 +102,32 @@ theorem listPathWeight_ofFn {S : Type*} [DecidableEq S] (q : S → ℝ)
         else 0 := rfl
   rw [hmatch, ← hcons, listCompletedWeight_ofFn]
 
+/-- For a finite state type `S` with decidable equality, a starting state
+`i : S` and nonnegative `q` and `Q`, the sum of `listPathWeight q Q i` over all
+lists `List.ofFn x` of length `n + 1` equals
+`ENNReal.ofReal (stoppedMass q Q i n)`. -/
+private theorem tsum_listPathWeight_ofFn_succ {S : Type*} [Fintype S] [DecidableEq S]
+    (q : S → ℝ) (Q : S → S → ℝ) (hq : ∀ a : S, 0 ≤ q a)
+    (hQ : ∀ a b : S, 0 ≤ Q a b) (i : S) (n : ℕ) :
+    ∑' x : Fin (n + 1) → S, listPathWeight q Q i (List.ofFn x)
+      = ENNReal.ofReal (stoppedMass q Q i n) := by
+  have hnn : ∀ x ∈ (Finset.univ : Finset (Fin (n + 1) → S)),
+      0 ≤ (if x 0 = i then completedWeight q Q x else 0) := by
+    intro x _
+    split_ifs
+    · unfold completedWeight survivalWeight
+      exact mul_nonneg (hq _) (Finset.prod_nonneg fun k _ => hQ _ _)
+    · exact le_rfl
+  rw [tsum_fintype]
+  unfold stoppedMass
+  rw [ENNReal.ofReal_sum_of_nonneg hnn]
+  apply Finset.sum_congr rfl
+  intro x _
+  rw [listPathWeight_ofFn]
+  split_ifs
+  · rfl
+  · exact ENNReal.ofReal_zero.symm
+
 theorem tsum_listPathWeight_eq {S : Type*} [Fintype S] [DecidableEq S]
     (q : S → ℝ) (Q : S → S → ℝ) (hq : ∀ a : S, 0 ≤ q a)
     (hQ : ∀ a b : S, 0 ≤ Q a b) (i : S) :
@@ -120,34 +146,11 @@ theorem tsum_listPathWeight_eq {S : Type*} [Fintype S] [DecidableEq S]
     ENNReal.tsum_sigma
       (fun (m : ℕ) (x : Fin m → S) => listPathWeight q Q i (List.ofFn x))
   have hF0 : (∑' x : Fin 0 → S, listPathWeight q Q i (List.ofFn x)) = 0 := by
-    have hz : ∀ x : Fin 0 → S, listPathWeight q Q i (List.ofFn x) = 0 := by
-      intro x
-      rw [List.ofFn_zero]
-      rfl
-    have hfun : (fun x : Fin 0 → S => listPathWeight q Q i (List.ofFn x))
-        = fun _ => 0 := funext hz
-    rw [hfun]
-    exact tsum_zero
+    simp [listPathWeight]
   have hF : ∀ n : ℕ,
       (∑' x : Fin (n + 1) → S, listPathWeight q Q i (List.ofFn x))
-        = ENNReal.ofReal (stoppedMass q Q i n) := by
-    intro n
-    have hnn : ∀ x ∈ (Finset.univ : Finset (Fin (n + 1) → S)),
-        0 ≤ (if x 0 = i then completedWeight q Q x else 0) := by
-      intro x _
-      split_ifs
-      · unfold completedWeight survivalWeight
-        exact mul_nonneg (hq _) (Finset.prod_nonneg fun k _ => hQ _ _)
-      · exact le_rfl
-    rw [tsum_fintype]
-    unfold stoppedMass
-    rw [ENNReal.ofReal_sum_of_nonneg hnn]
-    apply Finset.sum_congr rfl
-    intro x _
-    rw [listPathWeight_ofFn]
-    split_ifs
-    · rfl
-    · exact ENNReal.ofReal_zero.symm
+        = ENNReal.ofReal (stoppedMass q Q i n) :=
+    fun n => tsum_listPathWeight_ofFn_succ q Q hq hQ i n
   rw [h1, hsig]
   have hshift : ∑' m : ℕ, (∑' x : Fin m → S, listPathWeight q Q i (List.ofFn x))
       = (∑' x : Fin 0 → S, listPathWeight q Q i (List.ofFn x))
@@ -257,35 +260,11 @@ theorem tsum_listPathWeight_length_gt {S : Type*} [Fintype S] [DecidableEq S]
     by_cases h : n < l.length <;> simp [h]
   have hF0 : (∑' x : Fin 0 → S,
       listPathWeight q Q i (List.ofFn x)) = 0 := by
-    have hz : ∀ x : Fin 0 → S,
-        listPathWeight q Q i (List.ofFn x) = 0 := by
-      intro x
-      rw [List.ofFn_zero]
-      rfl
-    have hfun : (fun x : Fin 0 → S =>
-        listPathWeight q Q i (List.ofFn x)) = fun _ => 0 := funext hz
-    rw [hfun]
-    exact tsum_zero
+    simp [listPathWeight]
   have hF : ∀ n : ℕ,
       (∑' x : Fin (n + 1) → S, listPathWeight q Q i (List.ofFn x))
-        = ENNReal.ofReal (stoppedMass q Q i n) := by
-    intro n
-    have hnn : ∀ x ∈ (Finset.univ : Finset (Fin (n + 1) → S)),
-        0 ≤ (if x 0 = i then completedWeight q Q x else 0) := by
-      intro x _
-      split_ifs
-      · unfold completedWeight survivalWeight
-        exact mul_nonneg (hq _) (Finset.prod_nonneg fun n _ => hQ _ _)
-      · exact le_rfl
-    rw [tsum_fintype]
-    unfold stoppedMass
-    rw [ENNReal.ofReal_sum_of_nonneg hnn]
-    apply Finset.sum_congr rfl
-    intro x _
-    rw [listPathWeight_ofFn]
-    split_ifs
-    · rfl
-    · exact ENNReal.ofReal_zero.symm
+        = ENNReal.ofReal (stoppedMass q Q i n) :=
+    fun n => tsum_listPathWeight_ofFn_succ q Q hq hQ i n
   have hhead : (∑' l : List S,
       (if n < l.length then (0 : ENNReal)
         else listPathWeight q Q i l))
@@ -379,34 +358,39 @@ theorem tsum_listPathWeight_length_gt {S : Type*} [Fintype S] [DecidableEq S]
     add_comm _ (ENNReal.ofReal (1 - survivalMass Q i n))] at hsplit
   exact WithTop.add_left_cancel ENNReal.ofReal_ne_top hsplit
 
-theorem tsum_listPathWeight_toReal_length_sub_le {S : Type*} [Fintype S]
-    [DecidableEq S] (q : S → ℝ) (Q : S → S → ℝ) (c : ℝ)
+/-- Let `S` be a finite state type with decidable equality and `i : S` the
+starting state. If `Q ≥ 0`, `q j + ∑ k, Q j k = 1` and `∑ b, Q a b ≤ c` for all
+states, with `c < 1`, then for every `k : ℕ` the sum over lists `l` of
+`(listPathWeight q Q i l).toReal * (l.length - k)`, with natural-number
+subtraction, is at most `c ^ k / (1 - c)`. -/
+private theorem tsum_listPathWeight_toReal_mul_length_sub_le {S : Type*}
+    [Fintype S] [DecidableEq S] (q : S → ℝ) (Q : S → S → ℝ) (c : ℝ)
     (hc1 : c < 1) (hQ : ∀ a b : S, 0 ≤ Q a b)
     (hrow : ∀ j : S, q j + ∑ k : S, Q j k = 1)
-    (hsurv : ∀ a : S, ∑ b : S, Q a b ≤ c) (i : S) :
-    ∑' l : List S, (listPathWeight q Q i l).toReal * ((l.length : ℝ) - 1)
-      ≤ c / (1 - c) := by
+    (hsurv : ∀ a : S, ∑ b : S, Q a b ≤ c) (i : S) (k : ℕ) :
+    ∑' l : List S, (listPathWeight q Q i l).toReal * ((l.length - k : ℕ) : ℝ)
+      ≤ c ^ k / (1 - c) := by
   have hc0 : 0 ≤ c := le_trans (Finset.sum_nonneg fun b _ => hQ i b) (hsurv i)
-  have htail : ∀ k : ℕ, (∑' l : List S,
-      (if k < l.length then listPathWeight q Q i l else 0))
-      = ENNReal.ofReal (survivalMass Q i k) :=
-    fun k => tsum_listPathWeight_length_gt q Q c hc1 hQ hrow hsurv i k
+  have htail : ∀ m : ℕ, (∑' l : List S,
+      (if m < l.length then listPathWeight q Q i l else 0))
+      = ENNReal.ofReal (survivalMass Q i m) :=
+    fun m => tsum_listPathWeight_length_gt q Q c hc1 hQ hrow hsurv i m
   have hcount : ∀ l : List S,
-      listPathWeight q Q i l * ((l.length - 1 : ℕ) : ENNReal)
+      listPathWeight q Q i l * ((l.length - k : ℕ) : ENNReal)
       = ∑' n : ℕ,
-        (if n < l.length - 1 then listPathWeight q Q i l else 0) := by
+        (if n < l.length - k then listPathWeight q Q i l else 0) := by
     intro l
     have hts : (∑' n : ℕ,
-        (if n < l.length - 1 then listPathWeight q Q i l else 0))
-        = ∑ n ∈ Finset.range (l.length - 1),
-          (if n < l.length - 1 then listPathWeight q Q i l else 0) := by
+        (if n < l.length - k then listPathWeight q Q i l else 0))
+        = ∑ n ∈ Finset.range (l.length - k),
+          (if n < l.length - k then listPathWeight q Q i l else 0) := by
       apply tsum_eq_sum
       intro n hn
       simp only [Finset.mem_range, not_lt] at hn
-      rw [ite_eq_right (by omega : ¬ n < l.length - 1)]
+      rw [ite_eq_right (by omega : ¬ n < l.length - k)]
     rw [hts]
-    have hpos : ∀ n ∈ Finset.range (l.length - 1),
-        (if n < l.length - 1 then listPathWeight q Q i l else 0)
+    have hpos : ∀ n ∈ Finset.range (l.length - k),
+        (if n < l.length - k then listPathWeight q Q i l else 0)
         = listPathWeight q Q i l := by
       intro n hn
       simp only [Finset.mem_range] at hn
@@ -415,23 +399,23 @@ theorem tsum_listPathWeight_toReal_length_sub_le {S : Type*} [Fintype S]
       nsmul_eq_mul]
     exact mul_comm _ _
   have henn : (∑' l : List S,
-      listPathWeight q Q i l * ((l.length - 1 : ℕ) : ENNReal))
-      = ∑' n : ℕ, ENNReal.ofReal (survivalMass Q i (n + 1)) := by
+      listPathWeight q Q i l * ((l.length - k : ℕ) : ENNReal))
+      = ∑' n : ℕ, ENNReal.ofReal (survivalMass Q i (n + k)) := by
     have hcond : ∀ (n : ℕ) (l : List S),
-        (if n < l.length - 1 then listPathWeight q Q i l else 0)
-        = (if n + 1 < l.length then listPathWeight q Q i l else 0) := by
+        (if n < l.length - k then listPathWeight q Q i l else 0)
+        = (if n + k < l.length then listPathWeight q Q i l else 0) := by
       intro n l
-      have heq : (n < l.length - 1) ↔ (n + 1 < l.length) := by omega
+      have heq : (n < l.length - k) ↔ (n + k < l.length) := by omega
       simp only [heq]
     have hswap : (∑' l : List S, ∑' n : ℕ,
-        (if n < l.length - 1 then listPathWeight q Q i l else 0))
+        (if n < l.length - k then listPathWeight q Q i l else 0))
         = ∑' n : ℕ, ∑' l : List S,
-          (if n < l.length - 1 then listPathWeight q Q i l else 0) :=
+          (if n < l.length - k then listPathWeight q Q i l else 0) :=
       ENNReal.tsum_comm
     have hl : (∑' l : List S,
-        listPathWeight q Q i l * ((l.length - 1 : ℕ) : ENNReal))
+        listPathWeight q Q i l * ((l.length - k : ℕ) : ENNReal))
         = ∑' l : List S, ∑' n : ℕ,
-          (if n < l.length - 1 then listPathWeight q Q i l else 0) := by
+          (if n < l.length - k then listPathWeight q Q i l else 0) := by
       apply tsum_congr
       intro l
       exact hcount l
@@ -439,36 +423,37 @@ theorem tsum_listPathWeight_toReal_length_sub_le {S : Type*} [Fintype S]
     apply tsum_congr
     intro n
     have hcc : (∑' l : List S,
-        (if n < l.length - 1 then listPathWeight q Q i l else 0))
+        (if n < l.length - k then listPathWeight q Q i l else 0))
         = ∑' l : List S,
-          (if n + 1 < l.length then listPathWeight q Q i l else 0) := by
+          (if n + k < l.length then listPathWeight q Q i l else 0) := by
       apply tsum_congr
       intro l
       exact hcond n l
     rw [hcc]
-    exact htail (n + 1)
-  have hle : (∑' n : ℕ, ENNReal.ofReal (survivalMass Q i (n + 1)))
-      ≤ ENNReal.ofReal (c / (1 - c)) := by
-    have hterm : ∀ n : ℕ, ENNReal.ofReal (survivalMass Q i (n + 1))
-        ≤ ENNReal.ofReal (c ^ (n + 1)) :=
+    exact htail (n + k)
+  have hle : (∑' n : ℕ, ENNReal.ofReal (survivalMass Q i (n + k)))
+      ≤ ENNReal.ofReal (c ^ k / (1 - c)) := by
+    have hterm : ∀ n : ℕ, ENNReal.ofReal (survivalMass Q i (n + k))
+        ≤ ENNReal.ofReal (c ^ (n + k)) :=
       fun n => ENNReal.ofReal_le_ofReal
-        (survivalMass_le_pow Q c hQ hsurv i (n + 1))
-    have h1 : (∑' n : ℕ, ENNReal.ofReal (survivalMass Q i (n + 1)))
-        ≤ ∑' n : ℕ, ENNReal.ofReal (c ^ (n + 1)) :=
+        (survivalMass_le_pow Q c hQ hsurv i (n + k))
+    have h1 : (∑' n : ℕ, ENNReal.ofReal (survivalMass Q i (n + k)))
+        ≤ ∑' n : ℕ, ENNReal.ofReal (c ^ (n + k)) :=
       ENNReal.tsum_le_tsum hterm
-    have h2 : (∑' n : ℕ, ENNReal.ofReal (c ^ (n + 1)))
-        = ENNReal.ofReal (c / (1 - c)) := by
-      have hpow : ∀ n : ℕ, ENNReal.ofReal (c ^ (n + 1))
-          = ENNReal.ofReal c * ENNReal.ofReal (c ^ n) := by
+    have h2 : (∑' n : ℕ, ENNReal.ofReal (c ^ (n + k)))
+        = ENNReal.ofReal (c ^ k / (1 - c)) := by
+      have hpow : ∀ n : ℕ, ENNReal.ofReal (c ^ (n + k))
+          = ENNReal.ofReal (c ^ k) * ENNReal.ofReal (c ^ n) := by
         intro n
-        rw [pow_succ', ENNReal.ofReal_mul hc0]
+        rw [pow_add c n k, mul_comm (c ^ n) (c ^ k),
+          ENNReal.ofReal_mul (pow_nonneg hc0 k)]
       rw [tsum_congr hpow, ENNReal.tsum_mul_left]
       have hgeom : (∑' n : ℕ, ENNReal.ofReal (c ^ n))
           = ENNReal.ofReal ((1 - c)⁻¹) := by
         rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => pow_nonneg hc0 n)
           (summable_geometric_of_lt_one hc0 hc1),
           tsum_geometric_of_lt_one hc0 hc1]
-      rw [hgeom, ← ENNReal.ofReal_mul hc0]
+      rw [hgeom, ← ENNReal.ofReal_mul (pow_nonneg hc0 k)]
       congr 1
     exact h1.trans h2.le
   have hwfin : ∀ l : List S, listPathWeight q Q i l ≠ ⊤ := by
@@ -484,41 +469,55 @@ theorem tsum_listPathWeight_toReal_length_sub_le {S : Type*} [Fintype S]
         · exact ENNReal.ofReal_ne_top
         · simp
   have hfin : ∀ l : List S,
-      (listPathWeight q Q i l * ((l.length - 1 : ℕ) : ENNReal)) ≠ ⊤ := by
+      (listPathWeight q Q i l * ((l.length - k : ℕ) : ENNReal)) ≠ ⊤ := by
     intro l
     exact ENNReal.mul_ne_top (hwfin l) (ENNReal.natCast_ne_top _)
   have htoReal : ((∑' l : List S,
-      listPathWeight q Q i l * ((l.length - 1 : ℕ) : ENNReal))).toReal
+      listPathWeight q Q i l * ((l.length - k : ℕ) : ENNReal))).toReal
       = ∑' l : List S,
-        (listPathWeight q Q i l).toReal * ((l.length : ℝ) - 1) := by
+        (listPathWeight q Q i l).toReal * ((l.length - k : ℕ) : ℝ) := by
     rw [ENNReal.tsum_toReal_eq hfin]
     apply tsum_congr
     intro l
     rw [ENNReal.toReal_mul, ENNReal.toReal_natCast]
+  have hle2 : (∑' l : List S,
+      listPathWeight q Q i l * ((l.length - k : ℕ) : ENNReal))
+      ≤ ENNReal.ofReal (c ^ k / (1 - c)) := by
+    rw [henn]
+    exact hle
+  have hfin2 : (∑' l : List S,
+      listPathWeight q Q i l * ((l.length - k : ℕ) : ENNReal)) ≠ ⊤ :=
+    ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle2
+  have hreal : ((∑' l : List S,
+      listPathWeight q Q i l * ((l.length - k : ℕ) : ENNReal))).toReal
+      ≤ c ^ k / (1 - c) := by
+    have h := (ENNReal.toReal_le_toReal hfin2 ENNReal.ofReal_ne_top).mpr hle2
+    rwa [ENNReal.toReal_ofReal
+      (div_nonneg (pow_nonneg hc0 k) (by linarith : (0 : ℝ) ≤ 1 - c))] at h
+  rwa [htoReal] at hreal
+
+theorem tsum_listPathWeight_toReal_length_sub_le {S : Type*} [Fintype S]
+    [DecidableEq S] (q : S → ℝ) (Q : S → S → ℝ) (c : ℝ)
+    (hc1 : c < 1) (hQ : ∀ a b : S, 0 ≤ Q a b)
+    (hrow : ∀ j : S, q j + ∑ k : S, Q j k = 1)
+    (hsurv : ∀ a : S, ∑ b : S, Q a b ≤ c) (i : S) :
+    ∑' l : List S, (listPathWeight q Q i l).toReal * ((l.length : ℝ) - 1)
+      ≤ c / (1 - c) := by
+  have h := tsum_listPathWeight_toReal_mul_length_sub_le q Q c hc1 hQ hrow hsurv i 1
+  rw [pow_one] at h
+  have hsummand : ∀ l : List S,
+      (listPathWeight q Q i l).toReal * ((l.length : ℝ) - 1)
+      = (listPathWeight q Q i l).toReal * ((l.length - 1 : ℕ) : ℝ) := by
+    intro l
     by_cases hlen : l.length = 0
     · have hl : l = [] := List.length_eq_zero_iff.mp hlen
       subst hl
       have hw0 : listPathWeight q Q i [] = 0 := rfl
       rw [hw0, ENNReal.toReal_zero, zero_mul, zero_mul]
     · have h1 : 1 ≤ l.length := by omega
-      have hcast : (((l.length - 1 : ℕ) : ℝ)) = (l.length : ℝ) - 1 := by
-        rw [Nat.cast_sub h1, Nat.cast_one]
-      rw [hcast]
-  have hle2 : (∑' l : List S,
-      listPathWeight q Q i l * ((l.length - 1 : ℕ) : ENNReal))
-      ≤ ENNReal.ofReal (c / (1 - c)) := by
-    rw [henn]
-    exact hle
-  have hfin2 : (∑' l : List S,
-      listPathWeight q Q i l * ((l.length - 1 : ℕ) : ENNReal)) ≠ ⊤ :=
-    ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle2
-  have hreal : ((∑' l : List S,
-      listPathWeight q Q i l * ((l.length - 1 : ℕ) : ENNReal))).toReal
-      ≤ c / (1 - c) := by
-    have h := (ENNReal.toReal_le_toReal hfin2 ENNReal.ofReal_ne_top).mpr hle2
-    rwa [ENNReal.toReal_ofReal
-      (div_nonneg hc0 (by linarith : (0 : ℝ) ≤ 1 - c))] at h
-  rwa [htoReal] at hreal
+      rw [Nat.cast_sub h1, Nat.cast_one]
+  rw [tsum_congr hsummand]
+  exact h
 
 theorem tsum_listPathWeight_toReal_length_le {S : Type*} [Fintype S]
     [DecidableEq S] (q : S → ℝ) (Q : S → S → ℝ) (c : ℝ)
@@ -527,101 +526,9 @@ theorem tsum_listPathWeight_toReal_length_le {S : Type*} [Fintype S]
     (hsurv : ∀ a : S, ∑ b : S, Q a b ≤ c) (i : S) :
     ∑' l : List S, (listPathWeight q Q i l).toReal * (l.length : ℝ)
       ≤ 1 / (1 - c) := by
-  have hc0 : 0 ≤ c := le_trans (Finset.sum_nonneg fun b _ => hQ i b) (hsurv i)
-  have htail : ∀ k : ℕ, (∑' l : List S,
-      (if k < l.length then listPathWeight q Q i l else 0))
-      = ENNReal.ofReal (survivalMass Q i k) :=
-    fun k => tsum_listPathWeight_length_gt q Q c hc1 hQ hrow hsurv i k
-  have hcount : ∀ l : List S, listPathWeight q Q i l * (l.length : ENNReal)
-      = ∑' n : ℕ, (if n < l.length then listPathWeight q Q i l else 0) := by
-    intro l
-    have hts : (∑' n : ℕ,
-        (if n < l.length then listPathWeight q Q i l else 0))
-        = ∑ n ∈ Finset.range l.length,
-          (if n < l.length then listPathWeight q Q i l else 0) := by
-      apply tsum_eq_sum
-      intro n hn
-      simp only [Finset.mem_range, not_lt] at hn
-      rw [ite_eq_right (by omega : ¬ n < l.length)]
-    rw [hts]
-    have hpos : ∀ n ∈ Finset.range l.length,
-        (if n < l.length then listPathWeight q Q i l else 0)
-        = listPathWeight q Q i l := by
-      intro n hn
-      simp only [Finset.mem_range] at hn
-      rw [ite_eq_left hn]
-    rw [Finset.sum_congr rfl hpos, Finset.sum_const, Finset.card_range,
-      nsmul_eq_mul]
-    exact mul_comm _ _
-  have henn : (∑' l : List S, listPathWeight q Q i l * (l.length : ENNReal))
-      = ∑' n : ℕ, ENNReal.ofReal (survivalMass Q i n) := by
-    have hswap : (∑' l : List S, ∑' n : ℕ,
-        (if n < l.length then listPathWeight q Q i l else 0))
-        = ∑' n : ℕ, ∑' l : List S,
-          (if n < l.length then listPathWeight q Q i l else 0) :=
-      ENNReal.tsum_comm
-    have hl : (∑' l : List S, listPathWeight q Q i l * (l.length : ENNReal))
-        = ∑' l : List S, ∑' n : ℕ,
-          (if n < l.length then listPathWeight q Q i l else 0) := by
-      apply tsum_congr
-      intro l
-      exact hcount l
-    rw [hl, hswap]
-    apply tsum_congr
-    intro n
-    exact htail n
-  have hle : (∑' n : ℕ, ENNReal.ofReal (survivalMass Q i n))
-      ≤ ENNReal.ofReal (1 / (1 - c)) := by
-    have hterm : ∀ n : ℕ, ENNReal.ofReal (survivalMass Q i n)
-        ≤ ENNReal.ofReal (c ^ n) :=
-      fun n => ENNReal.ofReal_le_ofReal (survivalMass_le_pow Q c hQ hsurv i n)
-    have h1 : (∑' n : ℕ, ENNReal.ofReal (survivalMass Q i n))
-        ≤ ∑' n : ℕ, ENNReal.ofReal (c ^ n) :=
-      ENNReal.tsum_le_tsum hterm
-    have h2 : (∑' n : ℕ, ENNReal.ofReal (c ^ n))
-        = ENNReal.ofReal (1 / (1 - c)) := by
-      rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => pow_nonneg hc0 n)
-        (summable_geometric_of_lt_one hc0 hc1),
-        tsum_geometric_of_lt_one hc0 hc1]
-      congr 1
-      exact inv_eq_one_div _
-    exact h1.trans h2.le
-  have hwfin : ∀ l : List S, listPathWeight q Q i l ≠ ⊤ := by
-    intro l
-    cases l with
-    | nil =>
-        have h0 : listPathWeight q Q i [] = 0 := rfl
-        rw [h0]
-        simp
-    | cons x t =>
-        simp only [listPathWeight]
-        split_ifs with h
-        · exact ENNReal.ofReal_ne_top
-        · simp
-  have hfin : ∀ l : List S,
-      (listPathWeight q Q i l * (l.length : ENNReal)) ≠ ⊤ := by
-    intro l
-    exact ENNReal.mul_ne_top (hwfin l) (ENNReal.natCast_ne_top _)
-  have htoReal : ((∑' l : List S,
-      listPathWeight q Q i l * (l.length : ENNReal))).toReal
-      = ∑' l : List S, (listPathWeight q Q i l).toReal * (l.length : ℝ) := by
-    rw [ENNReal.tsum_toReal_eq hfin]
-    apply tsum_congr
-    intro l
-    rw [ENNReal.toReal_mul, ENNReal.toReal_natCast]
-  have hle2 : (∑' l : List S, listPathWeight q Q i l * (l.length : ENNReal))
-      ≤ ENNReal.ofReal (1 / (1 - c)) := by
-    rw [henn]
-    exact hle
-  have hfin2 : (∑' l : List S,
-      listPathWeight q Q i l * (l.length : ENNReal)) ≠ ⊤ :=
-    ne_top_of_le_ne_top ENNReal.ofReal_ne_top hle2
-  have hreal : ((∑' l : List S,
-      listPathWeight q Q i l * (l.length : ENNReal))).toReal ≤ 1 / (1 - c) := by
-    have h := (ENNReal.toReal_le_toReal hfin2 ENNReal.ofReal_ne_top).mpr hle2
-    rwa [ENNReal.toReal_ofReal
-      (one_div_nonneg.mpr (by linarith : (0 : ℝ) ≤ 1 - c))] at h
-  rwa [htoReal] at hreal
+  have h := tsum_listPathWeight_toReal_mul_length_sub_le q Q c hc1 hQ hrow hsurv i 0
+  simp only [Nat.sub_zero, pow_zero] at h
+  exact h
 
 end RussianRoulette
 
