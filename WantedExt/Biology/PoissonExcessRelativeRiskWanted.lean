@@ -82,6 +82,30 @@ noncomputable def survivalLikelihood {n : ℕ} (d : ERRDesign n) (θ : Fin 8 →
     (x : Fin n → ℝ) (y : Fin n → ℕ) : ℝ :=
   ∏ i, hazard d θ x i ^ y i * Real.exp (-countMean d θ x i)
 
+/-- **Poisson and piecewise-exponential survival likelihoods of the excess relative risk model.**
+Let the follow-up times $t_i$ of the person-years be positive, and let the count means
+$\mu_i = t_i h_i$ at a dose vector $x$ be nonnegative, where $h_i$ is the excess relative risk
+hazard of person-year $i$ (`hazard`). Then, for every vector $y$ of event counts, the independent
+Poisson counts with means $\mu_i$ (`countLaw`) take the value $y$ with probability
+$\prod_i e^{-\mu_i} \mu_i^{y_i} / y_i!$ (`likelihood`), and the piecewise-exponential survival
+likelihood $\prod_i h_i^{y_i} e^{-t_i h_i}$ (`survivalLikelihood`) equals this Poisson likelihood
+times $\prod_i y_i! / t_i^{y_i}$, a factor that depends only on the counts and the follow-up times.
+The source shows this for event indicators $y_i \in \{0, 1\}$, for which $y_i! = 1$ and the
+factor is $\prod_i t_i^{-y_i}$.
+
+Source: Z. Zhang et al., "Correction of confidence intervals in excess relative risk
+models using Monte Carlo dosimetry systems with shared errors", PLoS ONE 12(4) (2017),
+e0174641, Data and methods, "Poisson ERR model" (the piecewise exponential and Poisson
+likelihoods "only differ by a known constant factor", for the ERR model of Eq (1)), and S1 File,
+"Equivalence of survival analysis with piecewise exponential hazard function and tabulated
+Poisson regression", https://doi.org/10.1371/journal.pone.0174641. -/
+theorem_wanted poisson_err_survival_likelihood {n : ℕ} (d : ERRDesign n) (θ : Fin 8 → ℝ)
+    (x : Fin n → ℝ) (ht : ∀ i, 0 < d.time i) (hμ : ∀ i, 0 ≤ countMean d θ x i)
+    (y : Fin n → ℕ) :
+    (countLaw d θ x).real {y} = likelihood d θ x y ∧
+      survivalLikelihood d θ x y =
+        (∏ i, ((y i).factorial : ℝ) / d.time i ^ y i) * likelihood d θ x y
+
 /-- The SUMA dose-error relations under the law $P$ of the dose errors, given the Monte Carlo
 mean vector $z$: the shared errors $\epsilon_{SM}, \epsilon_{SA}$ and the unshared errors
 $\epsilon_{M,i}, \epsilon_{A,i}$ are integrable, with $E\epsilon_{SM} = E\epsilon_{M,i} = 1$ and
