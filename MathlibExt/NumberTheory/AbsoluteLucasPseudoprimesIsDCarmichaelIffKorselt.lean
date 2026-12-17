@@ -20,11 +20,13 @@ import Mathlib.Tactic.LinearCombination
 An odd composite $n$ coprime to $D$ is a $D$-Carmichael number exactly when it is squarefree and
 $p - \left(\frac{D}{p}\right)$ divides $n - \left(\frac{D}{n}\right)$ for every prime $p \mid n$.
 
-The divisibility at each prime comes from the two-prime module: there the quotient of the
-characteristic roots has order $p - \left(\frac{D}{p}\right)$ modulo $p$. Squarefreeness uses a
-first-order perturbation of the Lucas sequence modulo $p^2$: moving the trace by $2pt$ with the
-discriminant fixed changes $U_{N+1}$ by $pt(N+1)U_N$ modulo $p^2$, and Cassini's identity forbids
-two consecutive terms divisible by $p$.
+The divisibility at each prime comes from the two-prime module. Modulo $p$, the quotient of the
+characteristic roots of every Lucas sequence of discriminant $D$ with $p \nmid Q$ has order
+dividing $p - \left(\frac{D}{p}\right)$, which gives `dvd_lucas_of_local_order_dvd`; for a
+suitable such sequence the order is exactly $p - \left(\frac{D}{p}\right)$, which gives
+`cofactor_dvd`. Squarefreeness uses a first-order perturbation of the Lucas sequence modulo
+$p^2$: moving the trace by $2pt$ with the discriminant fixed changes $U_{N+1}$ by $pt(N+1)U_N$
+modulo $p^2$, and Cassini's identity forbids two consecutive terms divisible by $p$.
 
 Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
 Theorem 1 (`integers-2026-A102-thm-1`); H. C. Williams, *On numbers analogous to the Carmichael
