@@ -10,10 +10,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.NPComplete.MinimumWienerConnectorDefs
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Domains.Chemistry.ChemicalGraphTheory.GraphInvariants
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
-public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Wiener's edge-contribution formula for trees
@@ -25,41 +23,33 @@ remain after deleting the edge.
 
 @[expose] public section
 
+open Domains.Chemistry.ChemicalGraphTheory
+
 namespace WantedExt.Chemistry.ChemicalGraphTheory
 
 open MetaMathlibExt.Complexity.NPComplete.MinimumWienerConnector (wienerIndex)
 
-/-- **Order of the component of an edge end after deleting the edge.** For a simple graph `T`
-on `Fin n` and vertices `u v`, the number of vertices in the connected component containing `u`
-of the graph `T - uv` obtained from `T` by deleting the single edge `s(u, v)` (all vertices are
-kept). When `T` is a tree and `u`, `v` are adjacent, `T - uv` has exactly two components; this
-is the order `n₁(e)` of the one containing `u`, and the other one has order `n₂(e) = n - n₁(e)`.
+/-- **Wiener's edge-contribution formula for trees.** Let $T$ be a finite tree on the vertex set
+$\{0, \dots, n - 1\}$; a tree is connected, hence nonempty, so $n \ge 1$. Let
+$W(T) = \sum_{\{u, v\}} d(u, v)$ be its Wiener index, the sum over unordered pairs of distinct
+vertices of their path distance in $T$. Then:
 
-Sources: Harry Wiener, *Structural Determination of Paraffin Boiling Points*, Journal of the
-American Chemical Society 69(1) (1947) 17–20, https://doi.org/10.1021/ja01193a005. -/
-noncomputable def treeEdgeComponentOrder {n : ℕ} (T : SimpleGraph (Fin n)) (u v : Fin n) :
-    ℕ :=
-  Nat.card ((T.deleteEdges {s(u, v)}).connectedComponentMk u).supp
+* for every edge $e = uv$, the forest $T - e$ obtained by deleting $e$ and keeping every vertex
+  has exactly two connected components, and the order $n_1(e)$ of the component containing $u$
+  satisfies $1 \le n_1(e) \le n - 1$;
+* with $n_2(e) = n - n_1(e)$, the order of the other component,
 
-/-- **Wiener's edge-contribution formula for trees.** Let `T` be a finite tree on the vertex set
-`Fin n`; a tree is connected, hence nonempty, so `n ≥ 1`. Its Wiener index
-`W(T) = ∑_{{u, v} ⊆ V, u ≠ v} d(u, v)` is `wienerIndex T Finset.univ`: the sum, over the
-unordered pairs of distinct vertices (listed as `u < v`), of the path distance in the subgraph
-induced by all vertices, which is `T` itself. Then:
+    $$W(T) = \sum_{e \in E(T)} n_1(e)\, n_2(e),$$
 
-* for every edge `e = uv` the forest `T - e` has exactly two connected components, and the
-  order `n₁(e)` of the component containing `u` (`treeEdgeComponentOrder T u v`) satisfies
-  `1 ≤ n₁(e) ≤ n - 1`, so that every edge contributes at least `n - 1`;
-* `W(T) = ∑_{e ∈ E} n₁(e) n₂(e)` with `n₂(e) = n - n₁(e)` the order of the other component,
-  every edge being listed exactly once as an adjacent pair `u < v` (the summand does not depend
-  on which end is called `u`).
+  each edge being counted once.
 
-For `n = 1` both sides are `0` (no pairs, no edges).
+For $n = 1$ both sides are $0$.
 
-Sources: Harry Wiener, *Structural Determination of Paraffin Boiling Points*, Journal of the
-American Chemical Society 69(1) (1947) 17–20, https://doi.org/10.1021/ja01193a005;
-Roger C. Entringer, D. E. Jackson and D. A. Snyder, *Distance in graphs*, Czechoslovak
-Mathematical Journal 26(2) (1976) 283–296, https://doi.org/10.21136/cmj.1976.101401. -/
+Source: M. Knor, R. Škrekovski and A. Tepeh, *Mathematical aspects of Wiener index*, Ars
+Mathematica Contemporanea 11 (2016) 327–352, https://doi.org/10.26493/1855-3974.795.ebf
+(Theorem 2.1 and the remark after it, p. 329), crediting H. Wiener; H. Wiener, *Structural
+determination of paraffin boiling points*, Journal of the American Chemical Society 69(1)
+(1947) 17–20, https://doi.org/10.1021/ja01193a005 (not read; unverified). -/
 public theorem_wanted wienerIndex_eq_sum_treeEdgeComponentOrder_mul (n : ℕ)
     (T : SimpleGraph (Fin n)) [DecidableRel T.Adj] (hT : T.IsTree) :
     (∀ u v : Fin n, T.Adj u v →
