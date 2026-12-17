@@ -46,15 +46,17 @@ every point of a smooth scheme of finite type over $k$. Items 3 and 4 hold for a
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [Blowing up an effective Cartier divisor is the identity](blow-up-of-an-effective-cartier-divisor.md),
+  for 3
+- [Blowing up commutes with flat base change](blow-up-and-flat-base-change.md), for 4
+
+The proofs of 1, 2, 5 and 6 use the inputs listed under Expansion.
 
 ## Expansion
 
 A good expansion has pages for: the computations in a regular system of parameters behind 1 (Kollár,
 16 and Definition 24); the charts $z_j = z_i u_j$ of the blow-up of a coordinate centre, after étale
-coordinates, for 2 and 6; the Rees algebra of an ideal sheaf, the blow-up of an effective Cartier
-divisor (Stacks Project, Tag 0807) and the compatibility of the Rees algebra with flat base change
-(Tag 0805), for 3 and 4; and the purity of the exceptional set of a birational morphism to a smooth
+coordinates, for 2 and 6; and the purity of the exceptional set of a birational morphism to a smooth
 variety, for 5 (Shafarevich, II.4.4).
 
 ## Sources
