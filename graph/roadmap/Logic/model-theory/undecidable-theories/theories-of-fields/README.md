@@ -11,3 +11,7 @@ Undecidable, existentially undecidable and finitely undecidable theories of fiel
 - [Separably closed fields are finitely undecidable](separably-closed-fields-are-finitely.md)
 - [Robinson's arithmetic Q is interpretable in the compositum of all quadratic fields](theory-of-the-compositum-of-quadratic-fields.md)
 - [Hahn series fields over an infinite field with a total residue map are undecidable](hahn-series-with-total-residue-map-undecidable.md)
+- [Reduction modulo p in a totally ramified extension](totally-ramified-reduction-mod-p.md)
+- [Truncated addition and power-of-p divisibility](truncated-p-divisibility-structure.md)
+- [A polynomial test for bounded power-of-p divisibility](bounded-p-divisibility-polynomial-test.md)
+- [A residue-field guard for totally ramified extensions](residue-field-guard-for-total-ramification.md)
