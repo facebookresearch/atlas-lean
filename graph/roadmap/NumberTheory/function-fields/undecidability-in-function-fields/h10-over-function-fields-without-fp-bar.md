@@ -20,13 +20,24 @@ Conventions: the number of variables $n$ and the field of constants are arbitrar
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [The halting problem is recognizable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Divisibility by a power of a fixed prime](p-primary-divisibility.md)
+- [Encoding p-divisibility by Frobenius and integrality](p-divisibility-via-frobenius.md)
+- [Telescoping identity for iterated Frobenius differences](frobenius-telescoping-identity.md)
+- [The local integrality test has order divisible by q on integral inputs](integrality-test-at-a-simple-zero.md)
 
 ## Expansion
 
-For a prime $p$ and positive integers $n, m$, write $n \mid_p m$ when $m = n p^s$ for some $s \ge 0$. Pheidas proved that the existential theory of $(\mathbb{Z}_{>0}, +, \mid_p)$ is undecidable, by defining multiplication of positive integers existentially from $+$ and $\mid_p$, which reduces Hilbert's original problem to it. The reduction to $K$ needs existential definitions over $K$ of the set $P(K) = \{(x, x^{p^s}) : x \in K,\ s \ge 0\}$ and of a set $\mathrm{INT}(K, \mathfrak{p}, t)$ of elements integral at a prime $\mathfrak{p}$ of $K$, for a nonconstant $t$ with $\operatorname{ord}_{\mathfrak{p}} t > 0$, that contains every element of $k_0(t)$ integral at $\mathfrak{p}$, where $k_0$ is the algebraic closure of a finite field in $K$. A positive integer $n$ is represented by the elements of $\mathrm{INT}(K, \mathfrak{p}, t)$ of order $n$ at $\mathfrak{p}$, so addition of integers becomes multiplication in $K$, and $\mid_p$ is expressed through $P(K)$. The new part of the source is an existential definition of $P(K)$ in every function field of positive characteristic, including those with algebraically closed constant field; the hypothesis that $K$ does not contain $\overline{\mathbb{F}}_p$ is used to define $\mathrm{INT}(K, \mathfrak{p}, t)$. A good expansion adds and links pages for Pheidas's theorem on $(\mathbb{Z}_{>0}, +, \mid_p)$ and for the existential definitions of $P(K)$ and $\mathrm{INT}(K, \mathfrak{p}, t)$.
+The arithmetic input still needed is Pheidas’s existential definition of multiplication on the positive integers from $+$ and $\mid_p$, and the resulting reduction from Hilbert’s tenth problem over the integers. Section 2 cites this result rather than proving it.
+
+The valuation encoding of $\mid_p$ is recorded for a simple zero of $t$. To complete the interpretation, represent $n>0$ by the elements of $\mathrm{INT}(K,\mathfrak p,t)$ of order $n$ at $\mathfrak p$, enforce positive order on nonzero representatives by testing membership of their quotients by $t$, and encode addition by multiplication in $K$. The reduction must work for simultaneous constraints, with the powers $t^n$ giving compatible representatives, and must yield a polynomial solvability problem over a finitely generated coefficient subfield.
+
+The full Diophantine definition of $P(K)=\{(x,x^{p^s}):x\in K,\ s\ge 0\}$ remains a prerequisite. The telescoping identity supplies a witness calculation, not the converse. The remaining construction must rule out extra solutions, pass from powers of a chosen nonconstant element to arbitrary pairs in both odd characteristic and characteristic two, and handle arbitrary constant fields. This definition applies even when the constant field is algebraically closed.
+
+The integrality prerequisite is a Diophantine set $\mathrm{INT}(K,\mathfrak p,t)$ for a nontrivial prime $\mathfrak p$ and a nonconstant $t$ of positive order there. Every member must be integral at $\mathfrak p$, and every element of $k_0(t)$ integral there must be a member, where $k_0$ consists of the elements of $K$ algebraic over $\mathbb F_p$. The local order test alone does not establish this definition. The norm obstruction, norm solvability, and elimination of finite-extension witnesses remain to be represented, as do the passage to a finite extension satisfying the setup and the descent of undecidability to the original field. It is the integrality construction that uses the exclusion of $\overline{\mathbb F}_p$; the Frobenius definition alone does not settle the remaining one-variable case over algebraically closed constants.
 
 ## Sources
 
