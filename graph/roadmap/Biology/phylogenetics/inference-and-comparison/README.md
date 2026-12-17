@@ -1,6 +1,11 @@
 # Phylogenetic inference and comparison
 
 These articles concern inference of evolutionary trees, networks and recorded cell lineages, and comparison of trees by agreement subtrees and forests, distances and dissimilarities. Their observation and sampling models are separate; reading order does not assert a mathematical dependency.
+- [The large-cycle class of galled tree-child networks](large-cycle-galled-tree-child-class.md)
+- [A leaf deletion resolves a bloblet exactly at a linking vertex](bloblet-leaf-deletion-linking-node.md)
+- [A five-taxon tree-of-blobs test for hybrid descendants](c5-bloblet-hybrid-taxon-criterion.md)
+- [Quartet concordance factors identify hybrid descendants in an extended large-cycle bloblet](c5-hybrid-descendants-under-nmsc.md)
+
 ## Dating, clocks and tree priors
 ## Gene trees, species trees and reconciliation
 
