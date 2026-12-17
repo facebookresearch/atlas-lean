@@ -6,21 +6,26 @@ For networks of any number of identical processes communicating by rendez-vous w
 
 ## Depends on
 
+
 - [Rendez-vous protocols with non-blocking semantics](rendez-vous-protocols-non-blocking.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Wait-only rendez-vous protocols](wait-only-rendez-vous-protocol.md)
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [An incorrect zero test prevents synchronization](rendez-vous-zero-test-soundness.md)
+- [At most one witness can finish in a synchronizing execution](rendez-vous-witness-uniqueness.md)
 
 ## Expansion
 
-The proof reduces from the following problem for two-counter (Minsky) machines: given a machine $M$ with initial location $\ell_0$ and a location $\ell_f$, is there an execution from $(\ell_0, 0, 0)$ to $(\ell_f, 0, 0)$? One may assume $\ell_f$ has no outgoing transitions. The protocol built in the source contains a copy of the control of $M$, entered by one process after an initialization handshake, and, for each counter $i$, unit states $0_i$ and $1_i$: a process in $0_i$ answers an increment of counter $i$ and moves to $1_i$, and a process in $1_i$ answers a decrement and moves to the final state. A zero test of counter $i$ is a non-blocking request that any process in $1_i$ would answer by moving to a sink state from which the final state is unreachable, so a reachable configuration with all processes in the final state cannot contain an incorrect zero test, and every unit used for an increment must have been decremented again. The source shows that such a configuration is reachable from some initial configuration exactly when $M$ has an execution from $(\ell_0, 0, 0)$ to $(\ell_f, 0, 0)$; the protocol is wait-only.
+The machine-side prerequisite is undecidability of exact reachability from $(\ell_0,0,0)$ to $(\ell_f,0,0)$ in a two-counter machine with no outgoing transitions at $\ell_f$. The reduction from two-counter universality must show how to empty both counters before entering the terminal location without introducing a spurious accepting execution.
 
-A good expansion links the undecidability of reaching a given location with both counters equal to $0$ for two-counter machines, which follows from the universality of two-counter machines by emptying the counters before halting.
+The zero-test lemma rules out testing a positive counter in a synchronizing execution, and the witness lemma gives a bound of one on the total number of witness completion steps. To complete the protocol reduction, verify that the initialization handshake pairs each entry into the machine's control graph with a witness, so that at most one process can simulate the machine in a synchronizing execution. Verify that the acknowledged increment and decrement gadgets move counter units from $0_i$ to $1_i$ and from $1_i$ to $\ell_f$, respectively, and that synchronization requires every incremented unit to be decremented. Prove both directions: a machine execution reaching $(\ell_f,0,0)$ yields a synchronizing protocol execution for some finite initial population, and every synchronizing protocol execution yields a machine execution reaching $(\ell_f,0,0)$. Check the active and waiting partition for the entire constructed protocol.
 
-In contrast, the source shows that coverability of a configuration under the same semantics is complete for exponential space, and solvable in polynomial time for wait-only protocols.
+The contrasting configuration-coverability bounds are separate results: EXPSPACE-completeness for general non-blocking rendez-vous protocols (Theorem 4.2) and polynomial-time decidability for wait-only protocols (Theorem 5.6).
 
 ## Sources
 
