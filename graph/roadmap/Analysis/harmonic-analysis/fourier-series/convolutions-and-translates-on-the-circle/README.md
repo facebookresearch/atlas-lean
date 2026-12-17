@@ -1,4 +1,5 @@
 # Convolutions and translates on the circle
+- [Irrational Schrödinger evolution and the circle translation algebra](translation-distance-of-irrational-schrodinger-evolution.md)
 
 - [Exact oscillation contraction of heat flow on the circle](exact-oscillation-contraction-of-circle-heat-flow.md)
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](t.md)
