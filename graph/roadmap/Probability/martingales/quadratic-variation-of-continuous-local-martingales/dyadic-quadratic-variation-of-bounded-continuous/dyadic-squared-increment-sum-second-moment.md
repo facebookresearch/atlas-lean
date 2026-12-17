@@ -10,6 +10,8 @@ The sum has only finitely many nonzero terms. If $T$ is not already a grid point
 
 $$\mathbb E[(Q_T^n)^2]\le48K^4.$$
 
+Path continuity and the usual filtration conditions are retained from the continuous-time setting; the estimate on a finite deterministic grid does not require them.
+
 ## Expansion
 
 Proof prerequisites:
