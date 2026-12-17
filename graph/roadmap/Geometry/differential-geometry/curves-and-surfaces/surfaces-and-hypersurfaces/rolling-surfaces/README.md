@@ -12,3 +12,5 @@ As one surface moves against another, the point touching the support changes on 
 - [On a plane, a motion without twist carries parallel fields to constant vectors](parallel-fields-under-a-motion-on-an-affine-subspace.md)
 - [One track and an initial alignment determine a motion without slip, twist or wobble](rolling-along-one-given-track.md)
 - [Following tangent planes along a surface and its Gauss image](moving-planes.md)
+- [The affine isometry of a contact motion](affine-contact-isometry.md)
+- [Velocity of the material point at contact](material-contact-velocity.md)
