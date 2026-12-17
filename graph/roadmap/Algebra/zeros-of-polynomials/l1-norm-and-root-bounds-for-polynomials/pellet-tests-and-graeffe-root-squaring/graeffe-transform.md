@@ -24,4 +24,5 @@ Separate the even and odd index ranges when forming the two coefficient polynomi
 
 ## Sources
 
-- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A simple near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v3), arXiv:1509.06231v3 (published version: J. Symbolic Comput. 86, 51–96); §3.2, Definition 2, p. 12, and Algorithms 1–2, pp. 13–14. Equation (1), p. 4, normalizes the input polynomial, not each intermediate polynomial.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v4), arXiv:1509.06231v4 (8 November 2016), Definition 2 and Algorithm 1, p. 14. The normalization (1), p. 4, is imposed on the input, not on every iterate.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, *A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*, Journal of Symbolic Computation 86 (2018), 51–96 (not read; unverified)

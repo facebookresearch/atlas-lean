@@ -23,4 +23,5 @@ Express the finitely many Taylor coefficients at the disk center and the sum of 
 
 ## Sources
 
-- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A simple near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v3), arXiv:1509.06231v3 (published version: J. Symbolic Comput. 86, 51–96); §3.1, Definition 1, equation (3), p. 11; §2, p. 10, for the disk. Equation (1), p. 4, gives the input normalization.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v4), arXiv:1509.06231v4 (8 November 2016), Definition 1 and (3), p. 12; §2 for the disk and equation (1), p. 4, for the normalization.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, *A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*, Journal of Symbolic Computation 86 (2018), 51–96 (not read; unverified)

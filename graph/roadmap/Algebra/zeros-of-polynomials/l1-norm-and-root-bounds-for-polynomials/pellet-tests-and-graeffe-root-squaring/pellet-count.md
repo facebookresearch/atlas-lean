@@ -24,4 +24,6 @@ The missing step is the strict boundary comparison between the selected monomial
 
 ## Sources
 
-- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A simple near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v3), arXiv:1509.06231v3 (published version: J. Symbolic Comput. 86, 51–96); §3.1, Theorem 1, p. 11. The authors state the root count as a consequence of Pellet’s theorem and refer elsewhere for a proof. Equation (1), p. 4, gives the input normalization.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, [*A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*](https://arxiv.org/pdf/1509.06231v4), arXiv:1509.06231v4 (8 November 2016), Theorem 1, p. 13, with the input convention (1), p. 4. The manuscript invokes Pellet’s theorem for the count; it does not supply its proof there.
+- R. Becker, M. Sagraloff, V. Sharma and C. Yap, *A near-optimal subdivision algorithm for complex root isolation based on the Pellet test and Newton iteration*, Journal of Symbolic Computation 86 (2018), 51–96 (not read; unverified)
+- Q. Rahman and G. Schmeisser, *Analytic Theory of Polynomials*, Clarendon Press, 2002, §9.2, cited through Becker et al., arXiv:1509.06231v4, Theorem 1 p. 13, for Pellet’s theorem (not read; unverified)
