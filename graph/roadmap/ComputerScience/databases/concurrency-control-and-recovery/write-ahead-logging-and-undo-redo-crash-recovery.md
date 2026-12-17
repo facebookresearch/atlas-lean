@@ -4,26 +4,22 @@ This node collects the model and correctness statement of write-ahead-logging re
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **Model.** Volatile buffer pages, stable database pages with page sequence numbers, and a stable log of
-   update records (with before and after images), commit records and compensation records (CLRs) with
-   undo-next links.
-2. **Assumptions.** The write-ahead rule (a page is written to stable storage only after the log records of
-   its updates are stable), force-log-at-commit, and an isolation discipline under which a loser's update is
-   never overwritten by a committed transaction before the loser ends (for example strict two-phase
-   locking).
-3. **Recovery correctness.** Restart that redoes logged updates, including those of losers and compensation
-   records, in log order when the page sequence number shows they are missing (repeating history), then undoes
-   loser updates in reverse order while writing CLRs, restores a state reflecting exactly the committed
-   transactions.
-4. **Repeated crashes.** Recovery remains correct if crashes occur during restart, because page sequence numbers
-   prevent redoing an update twice and CLRs and undo-next links prevent undoing an update twice. Without the
-   isolation assumption, undoing an earlier loser can overwrite a later committed write.
+1. **Model.** Combine volatile buffer pages, stable database page images carrying page sequence numbers, and a stable log into one recovery state. Specify ordinary update records with before and after images, and integrate commit records and compensation records with optional undo-next links.
+2. **Assumptions.** Impose the page-flush write-ahead and force-log-at-commit rules on the integrated model. State the isolation premise that another transaction cannot overwrite an item written by a transaction that has not yet committed or completed its abort, and justify it under strict two-phase locking.
+3. **Recovery correctness.** Specify the complete restart procedure. Identify the transactions with neither a durable commit nor a completed rollback. Scan forward in log order to replay missing page changes, including changes by incomplete transactions and actions recorded by compensation records, using page sequence numbers to skip changes already reflected in a page. Then undo the remaining updates of incomplete transactions in reverse log order, appending compensation records. Prove that the resulting state reflects exactly the committed transactions.
+4. **Repeated crashes.** Prove correctness across crashes during restart by connecting single-record redo idempotence to the page image that actually survives a crash; redo may have to run again if its result did not survive. Show that durable compensation records are replayed and that undo follows their undo-next links rather than undoing an already compensated update, with an absent link ending that transaction's backward traversal. Give the counterexample without isolation in which restoring an earlier incomplete transaction's before image erases a later committed write to the same item.
 
 ## Depends on
 
+
 - [Operation of a schedule](../conflict-serializability/op.md)
+- [The write-ahead rule for page flushing](wal-page-flush-rule.md)
+- [The force-log-at-commit rule](force-log-at-commit.md)
+- [Compensation log records and their undo-next field](compensation-log-record.md)
+
+## Proof depends on
+
+- [Page-sequence-number-guarded redo is idempotent](page-lsn-redo-idempotence.md)
 
 ## Sources
 
