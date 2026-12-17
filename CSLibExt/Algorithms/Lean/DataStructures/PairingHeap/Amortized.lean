@@ -1585,7 +1585,7 @@ theorem deltaPhi_pass1 [LinearOrder α] (hs : List (Hp α)) :
 
 /-! ### Potential change in `pass2` and `delMin` -/
 
-theorem szList_pos_of_ne_nil [LinearOrder α] {hs : List (Hp α)}
+theorem szList_pos_of_ne_nil {hs : List (Hp α)}
     (hne : hs ≠ []) : 0 < szList hs := by
   cases hs with
   | nil => exact absurd rfl hne

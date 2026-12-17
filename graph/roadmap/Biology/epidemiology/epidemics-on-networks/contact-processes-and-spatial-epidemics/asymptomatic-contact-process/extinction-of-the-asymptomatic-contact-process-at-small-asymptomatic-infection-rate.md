@@ -10,7 +10,7 @@ New infections are always asymptomatic. The process goes **extinct** if, from an
 
 ## Remarks
 
-The source's claims beyond the statement above. Lanchier (2026), Abstract: "Belhadji, Lanchier and Mercer proved that, in the nonspatial mean-field approximation, there is survival if and only if $\lambda_1+\gamma\lambda_2>1+\gamma$, showing in particular that, for all $\gamma>0$, there is survival for $\lambda_2$ sufficiently large."
+The source's claims beyond the statement above. Lanchier (2026), Abstract: Belhadji, Lanchier and Mercer showed that the nonspatial mean-field approximation survives exactly when $\lambda_1+\gamma\lambda_2>1+\gamma$, so that for every $\gamma>0$ it survives once $\lambda_2$ is large enough.
 
 ## Sources
 

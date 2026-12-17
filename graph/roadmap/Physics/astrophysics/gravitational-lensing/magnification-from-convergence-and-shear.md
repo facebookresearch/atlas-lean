@@ -20,7 +20,7 @@ with $\mu$ taken to be $0$ where the denominator vanishes. At a regular image ($
 
 The source's claims beyond the statement above.
 
-Narayan and Bartelmann, Section 3.3.2, point 3 after Eq. (64): "The interpretation of a negative µ is that the parity of the image is reversed."
+Narayan and Bartelmann, Section 3.3.2, point 3 after Eq. (64): a negative µ means that the image's parity is reversed.
 
 ## Sources
 

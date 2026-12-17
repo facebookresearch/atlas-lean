@@ -25,6 +25,7 @@ hypothesis, links
 
 ## Depends on
 
+- [Étale algebra over a commutative ring](../etale-unramified-and-quasi-finite-algebras/etale-algebra.md)
 - [Smooth algebra](smooth-algebra.md)
 
 ## Sources
