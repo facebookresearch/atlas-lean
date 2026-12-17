@@ -303,7 +303,9 @@ set_option hygiene false in
 /-- `window_gap lo hi` closes a case of the window reductions in which every digit position from
 `-4` to `3` has been decided: it evaluates `windowSum` in the bounds `hlo` and `hhi` on `z`, derives
 `lo < z < hi` from the bounds `hφlo` and `hφhi` on `φ`, and refutes it by `omega`, since `z` is an
-integer and `hi = lo + 1`. -/
+integer and `hi = lo + 1`. It reads the case hypotheses `h3`, `h2`, `h1`, `h0`, `hm1`, `hm2`,
+`hm3` and `hm4`, the bounds `hlo`, `hhi`, `hφlo` and `hφhi`, and the integer `z` from the context
+under exactly these names. -/
 local macro "window_gap " lo:term:max hi:term:max : tactic => `(tactic| (
   simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
   have hzlo : ($lo : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
