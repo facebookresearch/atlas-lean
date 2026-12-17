@@ -22,6 +22,7 @@ $$
 ## Proof depends on
 
 - [Markov's inequality for polynomial derivatives](../../../../approximation-theory/polynomial-approximation-and-interpolation/markov-inequality-for-polynomial-derivatives.md)
+- [Derivative of a Lagrange basis polynomial at another node](off-diagonal-lagrange-basis-derivative.md)
 
 ## Sources
 
