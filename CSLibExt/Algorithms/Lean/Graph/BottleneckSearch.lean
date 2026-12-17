@@ -187,23 +187,13 @@ private theorem listGraph_reachable_iff {α : Type*} [LinearOrder α] {n : Nat}
       ∃ b, Relation.ReflTransGen (JoinedAtMost edges b) s t := by
   constructor
   · rintro ⟨q⟩
-    have key : ∀ {u v : Fin n} (q : (listGraph n edges).Walk u v), u = v ∨
-        ∃ b, Relation.ReflTransGen (JoinedAtMost edges b) u v := by
-      intro u v q
-      induction q with
-      | nil => exact Or.inl rfl
-      | @cons u u₁ v huv q ih =>
-        obtain ⟨_, e, he, hinc⟩ := huv
-        right
-        rcases ih with rfl | ⟨b, hb⟩
-        · exact ⟨e.key, .single ⟨e, he, le_rfl, hinc⟩⟩
-        · rcases le_total e.key b with hkb | hbk
-          · exact ⟨b, Relation.ReflTransGen.head ⟨e, he, hkb, hinc⟩ hb⟩
-          · exact ⟨e.key, Relation.ReflTransGen.head ⟨e, he, le_rfl, hinc⟩
-              (joinedAtMost_mono hbk hb)⟩
-    rcases key q with h | h
+    -- The bottleneck bound of `walk_key_bound` is not needed here, so take zero weights.
+    rcases walk_key_bound (fun _ ↦ 0) (φ := fun _ ↦ 0)
+        (fun u v huv ↦ huv.2.imp fun _ ⟨he, hinc⟩ ↦ ⟨he, hinc,
+          (edgeWeight_apply (G := listGraph n edges) (fun _ ↦ 0) ⟨s(u, v), huv⟩).ge⟩) q
+      with h | ⟨b, hb, -⟩
     · exact absurd h hne
-    · exact h
+    · exact ⟨b, hb⟩
   · rintro ⟨b, hb⟩
     have key : ∀ y : Nat, Relation.ReflTransGen (JoinedAtMost edges b) s y →
         ∃ hy : y < n, (listGraph n edges).Reachable s ⟨y, hy⟩ := by

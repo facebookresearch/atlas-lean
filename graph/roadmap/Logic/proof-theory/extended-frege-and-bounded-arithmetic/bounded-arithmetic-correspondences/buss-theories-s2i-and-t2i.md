@@ -21,7 +21,7 @@ Facts recorded in the sources:
 - In the standard model, $\Sigma^b_1$-formulas define exactly the NP subsets of $\mathbb N$ and $\Pi^b_1$-formulas the coNP subsets; more generally $\Sigma^b_i$ defines the sets in $\Sigma^p_i$ for $i\ge 1$.
 - $S^1_2$ is equivalently axiomatized by BASIC with $\Sigma^b_1$-LIND, with $\Pi^b_1$-LIND, or with $\Pi^b_1$-PIND; for $i\ge1$, $S^i_2$ is axiomatized by $\Sigma^b_i$-LIND.
 - $T^0_2\subseteq S^1_2\subseteq T^1_2\subseteq S^2_2\subseteq T^2_2\subseteq\cdots$.
-- $S_2$ is finitely axiomatizable if and only if the polynomial hierarchy collapses and the collapse is provable in $S_2$ (Buss; Zambella). For $i\ge 1$, if $T^i_2=S^{i+1}_2$ then $\Sigma^p_{i+2}=\Pi^p_{i+2}$ (Krajíček, Pudlák and Takeuti). Pudlák states this for all $i\ge 0$ under the convention, described below, that enlarges $\Sigma^b_0$ to all polynomial-time sets; with the convention above the case $i=0$ concerns a weaker $T^0_2$, and Buss proves the collapse of the polynomial hierarchy for $i=0$ from $T^0_2(\mathrm{PV})=S^1_2$.
+- $S_2$ is finitely axiomatizable if and only if the polynomial hierarchy collapses and the collapse is provable in $S_2$ (Buss; Zambella). For $i\ge 1$, Krajíček, Pudlák and Takeuti are credited with the statement that $T^i_2=S^{i+1}_2$ implies $\Sigma^p_{i+2}=\Pi^p_{i+2}$ (not read; unverified). Pudlák is reported to state this for all $i\ge0$ under the convention, described below, that enlarges $\Sigma^b_0$ to all polynomial-time sets; with the convention above the case $i=0$ concerns a weaker $T^0_2$, and Buss proves the collapse of the polynomial hierarchy for $i=0$ from $T^0_2(\mathrm{PV})=S^1_2$.
 
 ## Expansion
 

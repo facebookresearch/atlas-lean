@@ -54,11 +54,6 @@ jobs. -/
 def maxLateness (p d : J → R) (σ : List J) : WithBot R :=
   Finset.univ.sup fun j => ((completionTime p σ j - d j : R) : WithBot R)
 
-theorem le_maxLateness (p d : J → R) (σ : List J) (j : J) :
-    ((completionTime p σ j - d j : R) : WithBot R) ≤ maxLateness p d σ :=
-  Finset.le_sup (f := fun j => ((completionTime p σ j - d j : R) : WithBot R))
-    (Finset.mem_univ j)
-
 theorem maxLateness_le_iff {p d : J → R} {σ : List J} {L : WithBot R} :
     maxLateness p d σ ≤ L ↔ ∀ j, ((completionTime p σ j - d j : R) : WithBot R) ≤ L := by
   simp [maxLateness, Finset.sup_le_iff]

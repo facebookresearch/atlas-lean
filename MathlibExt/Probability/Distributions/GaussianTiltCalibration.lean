@@ -59,7 +59,7 @@ noncomputable def populationAUC {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The map of a tilted measure is the tilt of the map. -/
 private theorem map_withDensity {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
-    (μ : Measure Ω) [SFinite μ] (f : Ω → α) (g : α → ℝ≥0∞)
+    (μ : Measure Ω) (f : Ω → α) (g : α → ℝ≥0∞)
     (hf : Measurable f) (hg : Measurable g) :
     (μ.withDensity (g ∘ f)).map f = (μ.map f).withDensity g := by
   ext s hs
@@ -114,7 +114,7 @@ private theorem integrable_exp_hasLaw {Ω : Type*} [MeasurableSpace Ω] (P : Mea
 
 /-- The tilt density integrates to one when `exp X` has mean `exp b`. -/
 private theorem lintegral_ofReal_exp_shift_eq_one {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (X : Ω → ℝ) (b : ℝ)
+    (P : Measure Ω) (X : Ω → ℝ) (b : ℝ)
     (hint : Integrable (fun ω => Real.exp (X ω)) P)
     (hmean : P[fun ω => Real.exp (X ω)] = Real.exp b) :
     ∫⁻ ω, ENNReal.ofReal (Real.exp (X ω - b)) ∂P = 1 := by
@@ -137,7 +137,7 @@ private theorem lintegral_ofReal_exp_shift_eq_one {Ω : Type*} [MeasurableSpace 
 
 /-- The case law is a probability measure. -/
 private theorem isProbabilityMeasure_caseLaw {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (T : Ω → ℝ) (μ : ℝ) (v : ℝ≥0)
+    (P : Measure Ω) (T : Ω → ℝ) (μ : ℝ) (v : ℝ≥0)
     (hint : Integrable (fun ω => Real.exp (T ω)) P)
     (hmean : P[fun ω => Real.exp (T ω)] = Real.exp (μ + (v : ℝ) / 2)) :
     IsProbabilityMeasure
@@ -155,7 +155,7 @@ private theorem isProbabilityMeasure_caseLaw {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The case law of an event as a normalized tilted integral. -/
 private theorem caseLaw_real_eq {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (T : Ω → ℝ) (μ : ℝ) (v : ℝ≥0)
+    (P : Measure Ω) (T : Ω → ℝ) (μ : ℝ) (v : ℝ≥0)
     (hint : Integrable (fun ω => Real.exp (T ω)) P)
     (hmean : P[fun ω => Real.exp (T ω)] = Real.exp (μ + (v : ℝ) / 2))
     (A : Set Ω) (hA : MeasurableSet A) :
@@ -182,7 +182,7 @@ private theorem caseLaw_real_eq {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The true score under the case law is Gaussian with mean shifted by the variance. -/
 private theorem hasLaw_caseLaw {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (T : Ω → ℝ) (μ : ℝ) (v : ℝ≥0)
+    (P : Measure Ω) (T : Ω → ℝ) (μ : ℝ) (v : ℝ≥0)
     (hT : Measurable T) (hTlaw : HasLaw T (gaussianReal μ v) P) :
     HasLaw T (gaussianReal (μ + (v : ℝ)) v)
       (P.withDensity fun ω => ENNReal.ofReal (Real.exp (T ω - μ - (v : ℝ) / 2))) := by

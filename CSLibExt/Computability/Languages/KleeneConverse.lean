@@ -335,40 +335,40 @@ theorem exists_regex_of_system (n : ℕ) :
             (fun j _ => (hA _ _).mul (hDen j))).add (hB _))
 
 /-- The language of a DFA with `Fin n` states is denoted by a regular expression. -/
+@[deprecated "Use `Cslib.Automata.NA.FinAcc.nfa_eq_regex`." (since := "2026-12-15")]
 theorem exists_regex_of_dfa_fin {n : ℕ} [Finite α] (M : DFA α (Fin n)) :
-    ∃ r : RegularExpression α, r.matches' = M.accepts := by
-  classical
-  have := Fintype.ofFinite α
-  have hDen := exists_regex_of_system n (A := coeff M) (B := constTerm M) (X := fromState M)
-    (fun _ _ => denoted_coeff) (fun _ _ => nil_notMem_coeff) (fun _ => denoted_constTerm)
-    (fun _ => fromState_eq)
-  obtain ⟨r, hr⟩ := hDen M.start
-  exact ⟨r, hr⟩
+    ∃ r : RegularExpression α, r.matches' = M.accepts :=
+  let ⟨r, hr⟩ := Automata.NA.FinAcc.nfa_eq_regex (Automata.DA.FinAcc.ofDFA M).toNAFinAcc
+  ⟨r, hr.symm.trans (Automata.DA.FinAcc.toNAFinAcc_language_eq.trans
+    (Automata.DA.FinAcc.accepts_ofDFA M))⟩
 
 /-- The language of a DFA over a finite state type is denoted by a regular expression. -/
+@[deprecated "Use `Cslib.Automata.NA.FinAcc.nfa_eq_regex`." (since := "2026-12-15")]
 theorem exists_regex_of_dfa {σ : Type*} [Finite σ] [Finite α] (M : DFA α σ) :
-    ∃ r : RegularExpression α, r.matches' = M.accepts := by
-  have := Fintype.ofFinite σ
-  have := Fintype.ofFinite α
-  obtain ⟨r, hr⟩ := exists_regex_of_dfa_fin (M.reindex (Fintype.equivFin σ))
-  exact ⟨r, by rw [hr, DFA.accepts_reindex]⟩
+    ∃ r : RegularExpression α, r.matches' = M.accepts :=
+  let ⟨r, hr⟩ := Automata.NA.FinAcc.nfa_eq_regex (Automata.DA.FinAcc.ofDFA M).toNAFinAcc
+  ⟨r, hr.symm.trans (Automata.DA.FinAcc.toNAFinAcc_language_eq.trans
+    (Automata.DA.FinAcc.accepts_ofDFA M))⟩
 
 /-- A pinned CSLib deterministic finite-word automaton has a matching regular expression.
 The existing `toDFA` bridge preserves its accepted language. -/
+@[deprecated "Use `Cslib.Automata.NA.FinAcc.nfa_eq_regex`." (since := "2026-12-15")]
 theorem exists_regex_of_da {State : Type*} [Finite State] [Finite α]
     (M : Automata.DA.FinAcc State α) :
-    ∃ r : RegularExpression α, r.matches' = Automata.Acceptor.language M := by
-  simpa only [Automata.DA.FinAcc.language_toDFA] using exists_regex_of_dfa M.toDFA
+    ∃ r : RegularExpression α, r.matches' = Automata.Acceptor.language M :=
+  let ⟨r, hr⟩ := Automata.NA.FinAcc.nfa_eq_regex M.toNAFinAcc
+  ⟨r, hr.symm.trans Automata.DA.FinAcc.toNAFinAcc_language_eq⟩
 
 /-- **Kleene's theorem: NFA languages are regex-denoted.** Let $\alpha$ be a finite alphabet and
 $M$ a nondeterministic automaton on finite words over $\alpha$ with a finite set of states, a set of
 initial states and a set of accepting states. Then there is a regular expression over $\alpha$ whose
 language is the language accepted by $M$. -/
+@[deprecated "Use `Cslib.Automata.NA.FinAcc.nfa_eq_regex`." (since := "2026-12-15")]
 theorem exists_regex_of_na {State : Type*} [Finite State] [Finite α]
     (M : Automata.NA.FinAcc State α) :
-    ∃ r : RegularExpression α, r.matches' = Automata.Acceptor.language M := by
-  simpa only [Automata.NA.FinAcc.toDAFinAcc_language_eq] using
-    exists_regex_of_da M.toDAFinAcc
+    ∃ r : RegularExpression α, r.matches' = Automata.Acceptor.language M :=
+  let ⟨r, hr⟩ := Automata.NA.FinAcc.nfa_eq_regex M
+  ⟨r, hr.symm⟩
 
 /-- The letters occurring in a regular expression. -/
 def regexLetters [DecidableEq α] : RegularExpression α → Finset α
@@ -473,17 +473,19 @@ end KleeneConverse
 Computation*, 3rd ed., Theorem 1.54): every regular language over a finite alphabet is denoted
 by a regular expression. Source: M. Sipser, *Introduction to the Theory of Computation*, 3rd
 ed., Theorem 1.54. -/
+@[deprecated "Use `Cslib.Language.IsRegular.iff_regex`." (since := "2026-12-15")]
 theorem IsRegular.exists_regex {α : Type*} [Finite α] {L : Language α} (hL : L.IsRegular) :
-    ∃ r : RegularExpression α, r.matches' = L := by
-  obtain ⟨State, _, M, rfl⟩ := IsRegular.iff_dfa.mp hL
-  exact KleeneConverse.exists_regex_of_da M
+    ∃ r : RegularExpression α, r.matches' = L :=
+  let ⟨r, hr⟩ := IsRegular.iff_regex.mp hL
+  ⟨r, hr.symm⟩
 
 /-- **Kleene's theorem** (Sipser, 3rd ed., Theorem 1.54): over a finite alphabet, a language
 is regular if and only if it is denoted by a regular expression. Source: M. Sipser,
 *Introduction to the Theory of Computation*, 3rd ed., Theorem 1.54. -/
+@[deprecated "Use `Cslib.Language.IsRegular.iff_regex`." (since := "2026-12-15")]
 theorem isRegular_iff_exists_regex {α : Type*} [Finite α] {L : Language α} :
     L.IsRegular ↔ ∃ r : RegularExpression α, r.matches' = L :=
-  ⟨IsRegular.exists_regex, fun ⟨r, hr⟩ => by rw [← hr]; exact IsRegular.regex r⟩
+  IsRegular.iff_regex.trans ⟨fun ⟨r, hr⟩ => ⟨r, hr.symm⟩, fun ⟨r, hr⟩ => ⟨r, hr.symm⟩⟩
 
 /-- **Sharpness of the finite-alphabet hypothesis**: over an infinite alphabet, the language
 of one-letter words is regular but is denoted by no regular expression, since a regular

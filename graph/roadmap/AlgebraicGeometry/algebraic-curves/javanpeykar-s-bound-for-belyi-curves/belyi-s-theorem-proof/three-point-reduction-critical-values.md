@@ -6,7 +6,7 @@ $q \in \mathbb{Q}(z)$ such that:
 
 1. $q(T) \subset \{0, 1, \infty\}$;
 2. $q$ is a composite of fractional linear transformations $z \mapsto \frac{az + b}{cz + d}$ with
-   $a, b, c, d \in \mathbb{Q}$ and $ad - bc \ne 0$, and of [polynomials](../belyi-polynomial.md)
+   $a, b, c, d \in \mathbb{Q}$ and $ad - bc \ne 0$, and of [polynomials](../belyi-s-theorem-polynomials-and-projective-line/belyi-polynomial.md)
    $q_1 = c_{m,n} \, z^m (1 - z)^n$ with $m, n \ge 1$ and
    $c_{m,n} = \frac{(m+n)^{m+n}}{m^m n^n}$;
 3. the same $q$ has all its geometric critical values in $\{0, 1, \infty\}$: the finite morphism
@@ -23,12 +23,12 @@ over $\overline{\mathbb{Q}}$. Not every $q$ with clauses 1 and 2 has clause 3: f
 
 ## Depends on
 
-- [The polynomial $c \, z^m (1 - z)^n$ of Köck's Lemma 3.6](../belyi-polynomial.md), for
+- [The polynomial $c \, z^m (1 - z)^n$ of Köck's Lemma 3.6](../belyi-s-theorem-polynomials-and-projective-line/belyi-polynomial.md), for
   the polynomials $q_1$
 
 ## Proof depends on
 
-- [Values and derivative of the polynomial $c \, z^m (1 - z)^n$](../belyi-polynomial-spec.md), for
+- [Values and derivative of the polynomial $c \, z^m (1 - z)^n$](../belyi-s-theorem-polynomials-and-projective-line/belyi-polynomial-spec.md), for
   $q_1(0) = q_1(1) = 0$ and $q_1(\frac{m}{m+n}) = 1$, so that $q_1$ maps $0$, $\frac{m}{m+n}$, $1$
   and $\infty$ onto $\{0, 1, \infty\}$, and for the fact that every zero of $q_1'$ lies in
   $\{0, 1, \frac{m}{m+n}\}$

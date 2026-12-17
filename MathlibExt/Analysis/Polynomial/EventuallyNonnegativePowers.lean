@@ -744,7 +744,6 @@ private lemma positivePredecessor_le_sum (f : ℝ[X]) (c : ℕ → ℝ) (n : ℕ
 
 private lemma predecessor_list_bound {f : ℝ[X]} {c : ℕ → ℝ} {N : ℕ} {B : ℝ}
     (hB : 0 ≤ B)
-    (_hc : ∀ r < N, 0 ≤ c r)
     (hb : ∀ r < N, ∀ i, 0 < i → i ≤ r → 0 < f.coeff i →
       f.coeff i * c (r - i) ≤ B * c r) :
     ∀ (l : List ℕ) (r : ℕ), r < N → l.sum ≤ r →
@@ -820,7 +819,7 @@ private lemma negative_predecessor_bound {f : ℝ[X]} {K B : ℝ} (hK : 0 < K)
   have hr : n - b < n := Nat.sub_lt (by omega) hb0
   have hjs : n - j = n - b - l.sum := by omega
   have hjl : n - j < n := by omega
-  have hlb := predecessor_list_bound hB0 hc hb l (n - b) hr hln hlpos
+  have hlb := predecessor_list_bound hB0 hb l (n - b) hr hln hlpos
   have hlen : 1 ≤ l.length := List.length_pos_iff.mpr hl0
   have hpow : B ^ l.length ≤ B := by
     simpa only [pow_one] using pow_le_pow_of_le_one hB0 hB1 hlen
@@ -1614,7 +1613,7 @@ private lemma holomorphic_quadratic_remainder {F : ℂ → ℂ} {R ε : ℝ} {b 
   simpa only [H, pow_two, mul_assoc] using h
 
 private lemma radialLog_uniform_quadratic {f : ℝ[X]} (hf : StronglyPositiveOnCircles f) {a b : ℝ}
-    (ha : 0 < a) (_hab : a ≤ b) {ε : ℝ} (hε : 0 < ε) :
+    (ha : 0 < a) {ε : ℝ} (hε : 0 < ε) :
     ∃ R : ℝ, 0 < R ∧ ∀ r ∈ Set.Icc a b, ∀ w : ℂ, ‖w‖ < R →
       ‖radialLog f r w - (logVariance f r : ℂ) / 2 * w ^ 2‖ ≤ ε * ‖w‖ ^ 2 ∧
       f.eval₂ Complex.ofRealHom ((r : ℂ) * Complex.exp w) ≠ 0 := by
@@ -1706,7 +1705,7 @@ private lemma saddleIntegrand_exp {f : ℝ[X]} {r t : ℝ} (hp : 0 < f.eval r)
   push_cast
   ring
 
-private lemma saddleIntegrand_coeff {f : ℝ[X]} {r : ℝ} (_hp : 0 < f.eval r)
+private lemma saddleIntegrand_coeff {f : ℝ[X]} {r : ℝ}
     (m n : ℕ) (hmn : (m : ℝ) * logMean f r = n) :
     (∫ t : ℝ in -Real.pi..Real.pi, saddleIntegrand f m r t) =
       (2 * Real.pi : ℂ) * (f ^ m).coeff n * (r : ℂ) ^ n / (f.eval r : ℝ) ^ m := by
@@ -1786,7 +1785,7 @@ private lemma saddle_local_gaussian_bound {f : ℝ[X]} (hf : StronglyPositiveOnC
   obtain ⟨r₀, hr₀, hmin⟩ := isCompact_Icc.exists_isMinOn (Set.nonempty_Icc.mpr hab) hvc
   let v := logVariance f r₀
   have hv : 0 < v := stronglyPositive_logVariance_pos hf (ha.trans_le hr₀.1)
-  obtain ⟨R, hR, hquad⟩ := radialLog_uniform_quadratic hf ha hab (show 0 < v / 4 by positivity)
+  obtain ⟨R, hR, hquad⟩ := radialLog_uniform_quadratic hf ha (b := b) (show 0 < v / 4 by positivity)
   let η := min (R / 2) Real.pi
   have hη : 0 < η := lt_min (by positivity) Real.pi_pos
   refine ⟨η, v / 4, hη, min_le_right _ _, by positivity, ?_⟩
@@ -1826,7 +1825,7 @@ private lemma sqrt_cast_div_tendsto_zero (M : ℕ → ℕ) (hM : Tendsto M atTop
     tendsto_const_nhds.mul (sqrt_cast_tendsto M hM).inv_tendsto_atTop
 
 private lemma scaled_radialLog_tendsto {f : ℝ[X]} (hf : StronglyPositiveOnCircles f) {a b : ℝ}
-    (ha : 0 < a) (hab : a ≤ b) {M : ℕ → ℕ} (hM : Tendsto M atTop atTop)
+    (ha : 0 < a) {M : ℕ → ℕ} (hM : Tendsto M atTop atTop)
     {r : ℕ → ℝ} (hr : ∀ k, r k ∈ Set.Icc a b) {r₀ : ℝ}
     (hr₀ : r₀ ∈ Set.Icc a b) (hrt : Tendsto r atTop (nhds r₀)) (x : ℝ) :
     Tendsto (fun k => (M k : ℂ) * radialLog f (r k)
@@ -1851,7 +1850,7 @@ private lemma scaled_radialLog_tendsto {f : ℝ[X]} (hf : StronglyPositiveOnCirc
     intro ε hε
     let e := ε / (2 * (x ^ 2 + 1))
     have he : 0 < e := div_pos hε (by positivity)
-    obtain ⟨R, hR, hquad⟩ := radialLog_uniform_quadratic hf ha hab he
+    obtain ⟨R, hR, hquad⟩ := radialLog_uniform_quadratic hf ha (b := b) he
     have hwev : ∀ᶠ k in atTop, ‖w k‖ < R :=
       hw.norm.eventually (by simpa only [norm_zero] using (eventually_lt_nhds hR))
     filter_upwards [hwev, hMev, hprod] with k hkw hk hkp
@@ -1888,14 +1887,14 @@ private lemma scaled_radialLog_tendsto {f : ℝ[X]} (hf : StronglyPositiveOnCirc
   · simp only [zero_add]
 
 private lemma saddle_scaled_integrand_tendsto {f : ℝ[X]} (hf : StronglyPositiveOnCircles f) {a b : ℝ}
-    (ha : 0 < a) (hab : a ≤ b) {M : ℕ → ℕ} (hM : Tendsto M atTop atTop)
+    (ha : 0 < a) {M : ℕ → ℕ} (hM : Tendsto M atTop atTop)
     {r : ℕ → ℝ} (hr : ∀ k, r k ∈ Set.Icc a b) {r₀ : ℝ}
     (hr₀ : r₀ ∈ Set.Icc a b) (hrt : Tendsto r atTop (nhds r₀)) (x : ℝ) :
     Tendsto (fun k => saddleIntegrand f (M k) (r k) (x / Real.sqrt (M k : ℝ))) atTop
       (nhds (Complex.exp (-(logVariance f r₀ : ℂ) / 2 * (x : ℂ) ^ 2))) := by
   have hlim := Complex.continuous_exp.continuousAt.tendsto.comp
-    (scaled_radialLog_tendsto hf ha hab hM hr hr₀ hrt x)
-  obtain ⟨R, hR, hquad⟩ := radialLog_uniform_quadratic hf ha hab (show (0 : ℝ) < 1 by norm_num)
+    (scaled_radialLog_tendsto hf ha hM hr hr₀ hrt x)
+  obtain ⟨R, hR, hquad⟩ := radialLog_uniform_quadratic hf ha (b := b) (show (0 : ℝ) < 1 by norm_num)
   have hw : Tendsto (fun k => (x / Real.sqrt (M k : ℝ) : ℝ) * Complex.I) atTop (nhds (0 : ℂ)) := by
     simpa only [Function.comp_def, Complex.ofReal_zero, zero_mul] using
       (Complex.continuous_ofReal.tendsto 0 |>.comp (sqrt_cast_div_tendsto_zero M hM x)).mul_const Complex.I
@@ -1908,7 +1907,7 @@ private lemma saddle_scaled_integrand_tendsto {f : ℝ[X]} (hf : StronglyPositiv
   exact Tendsto.congr' heq hlim
 
 private lemma scaled_gaussian_core_tendsto {f : ℝ[X]} (hf : StronglyPositiveOnCircles f) {a b η c : ℝ}
-    (ha : 0 < a) (hab : a ≤ b) (hη : 0 < η) (hc : 0 < c)
+    (ha : 0 < a) (hη : 0 < η) (hc : 0 < c)
     (hbound : ∀ r ∈ Set.Icc a b, ∀ t : ℝ, |t| ≤ η → ∀ m : ℕ,
       ‖saddleIntegrand f m r t‖ ≤ Real.exp (-c * m * t ^ 2))
     {M : ℕ → ℕ} (hM : Tendsto M atTop atTop)
@@ -1958,7 +1957,7 @@ private lemma scaled_gaussian_core_tendsto {f : ℝ[X]} (hf : StronglyPositiveOn
         (fun k => F k x) := by
       filter_upwards [hmem] with k hk
       simp only [F, Set.indicator_of_mem hk]
-    exact Tendsto.congr' heq (saddle_scaled_integrand_tendsto hf ha hab hM hr hr₀ hrt x)
+    exact Tendsto.congr' heq (saddle_scaled_integrand_tendsto hf ha hM hr hr₀ hrt x)
   have h := MeasureTheory.tendsto_integral_filter_of_dominated_convergence
     (fun x : ℝ => Real.exp (-c * x ^ 2)) (Filter.Eventually.of_forall hFmeas) hFbound
       (integrable_exp_neg_mul_sq hc) hlim
@@ -2002,8 +2001,8 @@ private lemma sqrt_geometric_tendsto_zero {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1
   have hs := Real.sq_sqrt (Nat.cast_nonneg (M k) : (0 : ℝ) ≤ M k)
   nlinarith [Real.sqrt_nonneg (M k : ℝ)]
 
-private lemma saddle_integral_minus_core_bound {f : ℝ[X]} (_hf : StronglyPositiveOnCircles f)
-    {a b η q : ℝ} (_ha : 0 < a) (hη : 0 < η) (hηπ : η ≤ Real.pi)
+private lemma saddle_integral_minus_core_bound {f : ℝ[X]}
+    {a b η q : ℝ} (hη : 0 < η) (hηπ : η ≤ Real.pi)
     (hbound : ∀ r ∈ Set.Icc a b, ∀ t ∈ Set.Icc (-Real.pi) Real.pi,
       η ≤ |t| → ∀ m : ℕ, ‖saddleIntegrand f m r t‖ ≤ q ^ m)
     (m : ℕ) {r : ℝ} (hr : r ∈ Set.Icc a b) :
@@ -2056,7 +2055,7 @@ private lemma saddle_integral_scaled_tendsto {f : ℝ[X]} (hf : StronglyPositive
       (nhds (Real.sqrt (Real.pi / (logVariance f r₀ / 2)) : ℂ)) := by
   obtain ⟨η, c, hη, hηπ, hc, hbound⟩ := saddle_local_gaussian_bound hf ha hab
   obtain ⟨q, hq0, hq1, harc⟩ := saddle_arc_uniform hf ha hab hη hηπ
-  have hcore := scaled_gaussian_core_tendsto hf ha hab hη hc hbound hM hr hr₀ hrt
+  have hcore := scaled_gaussian_core_tendsto hf ha hη hc hbound hM hr hr₀ hrt
   have hMev : ∀ᶠ k in atTop, 0 < M k := hM.eventually (eventually_gt_atTop 0)
   have hc' : Tendsto (fun k => (Real.sqrt (M k : ℝ) : ℂ) *
       ∫ t : ℝ in -η..η, saddleIntegrand f (M k) (r k) t) atTop
@@ -2072,7 +2071,7 @@ private lemma saddle_integral_scaled_tendsto {f : ℝ[X]} (hf : StronglyPositive
     apply squeeze_zero (fun k => norm_nonneg _) _ (by simpa only [mul_zero] using h)
     intro k
     rw [norm_mul, Complex.norm_of_nonneg (Real.sqrt_nonneg _)]
-    have hb := saddle_integral_minus_core_bound hf ha hη hηπ harc (M k) (hr k)
+    have hb := saddle_integral_minus_core_bound hη hηπ harc (M k) (hr k)
     have hmul := mul_le_mul_of_nonneg_left hb (Real.sqrt_nonneg (M k : ℝ))
     nlinarith
   have hsum := htail.add hc'
@@ -2137,7 +2136,7 @@ private lemma interior_coeff_eventually_positive {f : ℝ[X]} (hf : StronglyPosi
   have hr0 : 0 < r := ha.trans_le hr.1
   have hmn : (m : ℝ) * logMean f r = n := by rw [heq]; field_simp
   have hi := hM m (le_trans (le_max_left _ _) hm) r hr
-  rw [saddleIntegrand_coeff (stronglyPositive_eval_pos hf hr0) m n hmn] at hi
+  rw [saddleIntegrand_coeff m n hmn] at hi
   have he : ((2 * Real.pi : ℂ) * (f ^ m).coeff n * (r : ℂ) ^ n / (f.eval r : ℝ) ^ m).re =
       (2 * Real.pi * (f ^ m).coeff n * r ^ n / (f.eval r) ^ m : ℝ) := by
     norm_cast

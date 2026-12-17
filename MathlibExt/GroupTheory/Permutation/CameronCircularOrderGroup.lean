@@ -303,7 +303,7 @@ private theorem cut_noMaxOrder {α : Type*} [CircularOrder α] {p : α}
   change sbtw p x.val c
   exact sbtw_cyclic_left (sbtw_cyclic_left hc)
 
-private theorem cut_nonempty {α : Type*} [CircularOrder α] [Infinite α] {p : α} :
+private theorem cut_nonempty {α : Type*} [Infinite α] {p : α} :
     Nonempty {x : α // x ≠ p} := by
   obtain ⟨a, -, ha⟩ := Set.infinite_univ.exists_notMem_finset ({p} : Finset α)
   exact ⟨⟨a, by simpa using ha⟩⟩

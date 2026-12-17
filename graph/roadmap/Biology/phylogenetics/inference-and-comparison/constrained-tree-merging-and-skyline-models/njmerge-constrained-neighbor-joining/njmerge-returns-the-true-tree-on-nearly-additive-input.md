@@ -18,7 +18,7 @@ Statement prerequisites:
 
 ## Remarks
 
-The source's claims beyond the statement above. Molloy and Warnow, section "NJMerge": "Although the “pairwise compatibility heuristic” can fail, it is easy to see that if NJMerge returns a tree, then it is a compatibility supertree for the input set $\mathcal T$ of constraint trees."
+The source's claims beyond the statement above. Molloy and Warnow, section "NJMerge": the pairwise compatibility heuristic may fail, but whenever NJMerge does return a tree, that tree is plainly a compatibility supertree of the constraint trees in the input set $\mathcal T$.
 
 ## Sources
 

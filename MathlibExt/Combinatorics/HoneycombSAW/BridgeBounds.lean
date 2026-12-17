@@ -137,18 +137,22 @@ private theorem paraB_mono_L (T : ℕ) {L L' : ℕ} (hL : L ≤ L') : paraB T L 
   exact Finset.sum_le_sum_of_subset_of_nonneg (paraFinset_mono le_rfl hL _)
     fun _ _ _ => pow_nonneg criticalActivity_pos.le _
 
-private theorem paraB_le_one {T : ℕ} (hT : 1 ≤ T) (L : ℕ) : paraB T L ≤ 1 := by
+/-- Dropping the two side terms of the boundary identity: for every height `T ≥ 1` and every
+width `L`, $\cos(3\pi/8) A_{T,L} + B_{T,L} \le 1$. -/
+private theorem cos_mul_paraA_add_paraB_le_one {T : ℕ} (hT : 1 ≤ T) (L : ℕ) :
+    Real.cos (3 * Real.pi / 8) * paraA T L + paraB T L ≤ 1 := by
   have hid := boundary_identity hT L
-  nlinarith [mul_nonneg cos_three_pi_div_eight_pos.le (paraA_nonneg T L),
-    mul_nonneg cos_pi_div_eight_pos.le (paraEL_nonneg T L),
+  nlinarith [mul_nonneg cos_pi_div_eight_pos.le (paraEL_nonneg T L),
     mul_nonneg cos_pi_div_four_pos.le (paraER_nonneg T L)]
+
+private theorem paraB_le_one {T : ℕ} (hT : 1 ≤ T) (L : ℕ) : paraB T L ≤ 1 := by
+  linarith [cos_mul_paraA_add_paraB_le_one hT L,
+    mul_nonneg cos_three_pi_div_eight_pos.le (paraA_nonneg T L)]
 
 private theorem paraA_le {T : ℕ} (hT : 1 ≤ T) (L : ℕ) :
     paraA T L ≤ 1 / Real.cos (3 * Real.pi / 8) := by
-  have hid := boundary_identity hT L
   rw [le_div_iff₀ cos_three_pi_div_eight_pos]
-  nlinarith [paraB_nonneg T L, mul_nonneg cos_pi_div_eight_pos.le (paraEL_nonneg T L),
-    mul_nonneg cos_pi_div_four_pos.le (paraER_nonneg T L)]
+  linarith [cos_mul_paraA_add_paraB_le_one hT L, paraB_nonneg T L]
 
 /-! ### The strip bridge bound -/
 
@@ -557,10 +561,7 @@ private theorem supA_supB_le {T : ℕ} (hT : 1 ≤ T) :
     intro L L'
     have h1 := paraA_mono_L T (le_max_left L L')
     have h2 := paraB_mono_L T (le_max_right L L')
-    have hid := boundary_identity hT (max L L')
-    nlinarith [mul_le_mul_of_nonneg_left h1 c3.le,
-      mul_nonneg cos_pi_div_eight_pos.le (paraEL_nonneg T (max L L')),
-      mul_nonneg cos_pi_div_four_pos.le (paraER_nonneg T (max L L'))]
+    linarith [mul_le_mul_of_nonneg_left h1 c3.le, cos_mul_paraA_add_paraB_le_one hT (max L L')]
   have hB : ∀ L, supB T ≤ 1 - Real.cos (3 * Real.pi / 8) * paraA T L := fun L =>
     ciSup_le fun L' => by linarith [key L L']
   have hA : supA T ≤ (1 - supB T) / Real.cos (3 * Real.pi / 8) :=
@@ -622,6 +623,22 @@ private theorem rec_step {m K t bT b' : ℝ} (hm : 0 < m) (hK : 0 < K) (hKm : K 
     nlinarith
   nlinarith
 
+/-- The finsets of walks in the parallelograms of dimensions `(T, L)` and `(T', L')` ending at
+`u a` and `v b`, respectively, are disjoint if `u a ≠ v b` for every `a b : ℤ`. -/
+private theorem disjoint_paraFinset_of_getLast {T L T' L' : ℕ} {u v : ℤ → HoneycombVertex}
+    (huv : ∀ a b, u a ≠ v b) :
+    Disjoint (paraFinset T L fun l => ∃ a, l.getLast? = some (u a))
+      (paraFinset T' L' fun l => ∃ b, l.getLast? = some (v b)) := by
+  classical
+  unfold paraFinset
+  refine Finset.disjoint_filter_filter' _ _ ?_
+  rw [Pi.disjoint_iff]
+  intro l
+  rw [disjoint_iff_inf_le]
+  rintro ⟨⟨a, ha⟩, ⟨b, hb⟩⟩
+  rw [ha, Option.some.injEq] at hb
+  exact huv a b hb
+
 /-- **Divergence at the critical activity.** With $c_n$ = `sawCount n` and
 $x_c = (2\cos(\pi/8))^{-1}$, the series $\sum_n c_n x_c^n$ does not converge. Derived here from
 `boundary_identity`, following Duminil-Copin and Smirnov, Section 3. -/
@@ -637,15 +654,8 @@ theorem not_summable_sawCount_critical :
   · -- some side term stays positive: infinitely many disjoint families of walks
     obtain ⟨T, -, c, hc, hL⟩ := hcase
     obtain ⟨N, hN⟩ := exists_nat_gt (S / c)
-    have hdisjLR : ∀ L, Disjoint (paraFinset T L (leftP L)) (paraFinset T L (rightP L)) := by
-      intro L
-      rw [Finset.disjoint_left]
-      intro l hl hl'
-      rw [mem_paraFinset] at hl hl'
-      obtain ⟨-, j, hj⟩ := hl
-      obtain ⟨-, j', hj'⟩ := hl'
-      rw [hj] at hj'
-      simp at hj'
+    have hdisjLR : ∀ L, Disjoint (paraFinset T L (leftP L)) (paraFinset T L (rightP L)) :=
+      fun L => disjoint_paraFinset_of_getLast fun a b h => by simp at h
     have hle := sum_sum_le_of_summable hs (Finset.range N)
       (fun L => paraFinset T L (leftP L) ∪ paraFinset T L (rightP L))
       (by
@@ -653,15 +663,9 @@ theorem not_summable_sawCount_critical :
         rcases Finset.mem_union.1 hl with hl | hl <;> exact paraFinset_saw hl)
       (by
         intro i _ j _ hij
-        rw [Finset.disjoint_left]
-        intro l hl hl'
-        rcases Finset.mem_union.1 hl with hl | hl <;>
-          rcases Finset.mem_union.1 hl' with hl' | hl' <;>
-          rw [mem_paraFinset] at hl hl' <;>
-          obtain ⟨-, a, ha⟩ := hl <;> obtain ⟨-, b, hb⟩ := hl' <;>
-          rw [ha] at hb <;>
-          simp only [Option.some.injEq, HoneycombVertex.mk.injEq] at hb <;>
-          omega)
+        rw [Finset.disjoint_union_left, Finset.disjoint_union_right, Finset.disjoint_union_right]
+        refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;>
+          exact disjoint_paraFinset_of_getLast fun a b h => by simp_all)
     have hsplit : ∀ L ∈ Finset.range N,
         ∑ l ∈ paraFinset T L (leftP L) ∪ paraFinset T L (rightP L), criticalActivity ^ l.length
           = paraEL T L + paraER T L := by
@@ -735,16 +739,7 @@ theorem not_summable_sawCount_critical :
       (fun i _ l hl => paraFinset_saw hl)
       (by
         intro i _ j _ hij
-        rw [Finset.disjoint_left]
-        intro l hl hl'
-        rw [mem_paraFinset] at hl hl'
-        obtain ⟨-, a, ha⟩ := hl
-        obtain ⟨-, b, hb⟩ := hl'
-        rw [ha] at hb
-        simp only [Option.some.injEq, HoneycombVertex.mk.injEq] at hb
-        obtain ⟨-, hy, -⟩ := hb
-        push_cast at hy
-        omega)
+        exact disjoint_paraFinset_of_getLast fun a b h => by simp at h; omega)
     have hsum : ∀ i ∈ Finset.range N,
         ∑ l ∈ paraFinset (i + 1) (Lf i) (topP (i + 1)), criticalActivity ^ l.length =
           paraB (i + 1) (Lf i) := fun i _ => (paraB_eq _ _).symm

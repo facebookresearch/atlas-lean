@@ -82,12 +82,6 @@ def lowerGroup (i : ℤ) : Subgroup (DecompositionGroup K L) :=
   (IsLocalRing.maximalIdeal (integerRing L) ^ (i + 1).toNat).inertia
     (DecompositionGroup K L)
 
-theorem mem_lowerGroup_iff {i : ℤ} {σ : DecompositionGroup K L} :
-    σ ∈ lowerGroup K L i ↔
-      ∀ a : integerRing L, σ • a - a ∈
-        IsLocalRing.maximalIdeal (integerRing L) ^ (i + 1).toNat :=
-  Ideal.mem_inertia
-
 theorem lowerGroup_zero :
     lowerGroup K L 0 = (IsLocalRing.maximalIdeal (integerRing L)).inertia
       (DecompositionGroup K L) := by
@@ -97,11 +91,11 @@ theorem lowerGroup_eq_top_of_le_neg_one {i : ℤ} (hi : i ≤ -1) :
     lowerGroup K L i = ⊤ := by
   have h : (i + 1).toNat = 0 := by omega
   ext σ
-  simp [mem_lowerGroup_iff, h]
+  simp [lowerGroup, h]
 
 theorem lowerGroup_antitone : Antitone (lowerGroup K L) := by
   intro i j hij σ hσ
-  rw [mem_lowerGroup_iff] at hσ ⊢
+  rw [lowerGroup, Ideal.mem_inertia] at hσ ⊢
   exact fun a ↦ Ideal.pow_le_pow_right (by omega) (hσ a)
 
 theorem lowerGroup_eq_bot_of_bound (N : ℕ) (hN : lowerGroup K L N = ⊥)
