@@ -20,3 +20,6 @@ Fourier series, the Fourier transform on R^n, Fourier analysis on finite groups 
 - [Gabor frames and density theorems](gabor-frames/README.md)
 - [Mathematical phase retrieval and stability](phase-retrieval/README.md)
 - [Phase-retrieval recovery algorithms](phase-retrieval-algorithms/README.md)
+- [Pontryagin dual of a locally compact abelian group](pontryagin-dual.md)
+- [Compactness of the dual of a discrete abelian group](dual-of-discrete-group-is-compact.md)
+- [Discreteness of the dual of a compact abelian group](dual-of-compact-group-is-discrete.md)
