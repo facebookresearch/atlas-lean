@@ -5,3 +5,7 @@ These pages decompose a three-dimensional radial Hamiltonian by angular momentum
 - [Reducing spherical harmonic channels of a radial potential](reducing-spherical-harmonic-channels-of-a-radial-potential.md)
 - [Unitary removal of the three-dimensional radial weight](unitary-removal-of-the-three-dimensional-radial-weight.md)
 - [Origin condition in the full-space radial realization](origin-condition-in-the-full-space-radial-realization.md)
+- [The polar-coordinate unitary in three dimensions](polar-coordinate-unitary.md)
+- [Radial and angular terms of the Laplacian](laplacian-in-polar-coordinates.md)
+- [Completeness of associated Legendre functions at fixed order](fixed-order-legendre-completeness.md)
+- [Closure over an orthogonal family of reducing subspaces](closure-of-reducing-direct-sums.md)
