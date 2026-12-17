@@ -17,7 +17,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -58,6 +58,7 @@ variable (F : Type*) [Field F] [NumberField F] {K : Type*} [Field K] [NumberFiel
 def primeFibre (p : HeightOneSpectrum (𝓞 F)) : Set (HeightOneSpectrum (𝓞 K)) :=
   {𝔓 | 𝔓.under (𝓞 F) = p}
 
+omit [NumberField F] [NumberField K] in
 @[simp] theorem mem_primeFibre (p : HeightOneSpectrum (𝓞 F)) (𝔓 : HeightOneSpectrum (𝓞 K)) :
     𝔓 ∈ primeFibre F p ↔ 𝔓.under (𝓞 F) = p :=
   Iff.rfl

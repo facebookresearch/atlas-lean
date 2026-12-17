@@ -70,14 +70,6 @@ theorem exterior_reachable_in_compl (hd : 2 ≤ d) (F : Set (Site d)) (R : ℕ)
       ⟨x, exterior_subset_compl F R hR hx⟩ ⟨y, exterior_subset_compl F R hR hy⟩ :=
   exterior_reachable_compl F R hd (exterior_subset_compl F R hR) x y hx hy
 
-theorem exterior_connectedComponent_eq (hd : 2 ≤ d) (F : Set (Site d)) (R : ℕ)
-    (hR : F ⊆ box d R) {x y : Site d} (hx : x ∈ exterior d R) (hy : y ∈ exterior d R) :
-    ((hypercubicLattice d).induce Fᶜ).connectedComponentMk
-        ⟨x, exterior_subset_compl F R hR hx⟩
-      = ((hypercubicLattice d).induce Fᶜ).connectedComponentMk
-        ⟨y, exterior_subset_compl F R hR hy⟩ :=
-  ConnectedComponent.sound (exterior_reachable_in_compl hd F R hR hx hy)
-
 variable {ω : ConfigSpace (Sym2 (Site 2))}
 
 theorem clusterComplement_unique_infiniteComponent (hfin : (cluster 2 ω (origin 2)).Finite) :
@@ -109,8 +101,8 @@ theorem axisFar_sameComponent (R : ℕ)
       = ((hypercubicLattice 2).induce (cluster 2 ω (origin 2))ᶜ).connectedComponentMk
         ⟨![-((R : ℤ) + 1), 0],
           exterior_subset_compl _ R hR (axisFarLeft_mem_exterior R)⟩ :=
-  exterior_connectedComponent_eq (by norm_num) (cluster 2 ω (origin 2)) R hR
-    (axisFarRight_mem_exterior R) (axisFarLeft_mem_exterior R)
+  ConnectedComponent.sound (exterior_reachable_in_compl (by norm_num) (cluster 2 ω (origin 2)) R hR
+    (axisFarRight_mem_exterior R) (axisFarLeft_mem_exterior R))
 
 theorem axisFar_reachable_in_clusterComplement (R : ℕ)
     (hR : cluster 2 ω (origin 2) ⊆ box 2 R) :

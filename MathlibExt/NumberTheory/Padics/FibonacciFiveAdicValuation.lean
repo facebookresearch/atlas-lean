@@ -107,6 +107,18 @@ private lemma R_residue5 (r : ℕ) (hr : r < 20) :
       + ((Nat.fib r : ℕ) : ZMod 5) ^ 4 = 1 := by
   interval_cases r <;> decide
 
+/-- Doubling formula for Fibonacci numbers, cast to `ℤ`:
+`F(2n) = 2 F(n) F(n+1) - F(n)^2` for every `n : ℕ`. -/
+private lemma fib_two_mul_int (n : ℕ) :
+    ((Nat.fib (2 * n) : ℕ) : ℤ)
+      = 2 * ((Nat.fib n : ℕ) : ℤ) * ((Nat.fib (n + 1) : ℕ) : ℤ) - ((Nat.fib n : ℕ) : ℤ) ^ 2 := by
+  have hle : Nat.fib n ≤ 2 * Nat.fib (n + 1) := by
+    have h := Nat.fib_le_fib_succ (n := n)
+    omega
+  have h := Nat.fib_two_mul n
+  zify [hle] at h
+  linear_combination h
+
 private lemma fib_five_mul_int (m : ℕ) :
     ((Nat.fib (5 * m) : ℕ) : ℤ) = ((Nat.fib m : ℕ) : ℤ) *
       (5 * ((Nat.fib (m + 1) : ℕ) : ℤ) ^ 4
@@ -114,37 +126,19 @@ private lemma fib_five_mul_int (m : ℕ) :
         + 20 * ((Nat.fib m : ℕ) : ℤ) ^ 2 * ((Nat.fib (m + 1) : ℕ) : ℤ) ^ 2
         - 15 * ((Nat.fib m : ℕ) : ℤ) ^ 3 * ((Nat.fib (m + 1) : ℕ) : ℤ)
         + 5 * ((Nat.fib m : ℕ) : ℤ) ^ 4) := by
-  have hle1 : Nat.fib m ≤ 2 * Nat.fib (m + 1) := by
-    have h := Nat.fib_le_fib_succ (n := m)
-    omega
-  have hle2 : Nat.fib (2 * m) ≤ 2 * Nat.fib (2 * m + 1) := by
-    have h := Nat.fib_le_fib_succ (n := 2 * m)
-    omega
-  have h1 : ((Nat.fib (2 * m) : ℕ) : ℤ)
-      = 2 * ((Nat.fib m : ℕ) : ℤ) * ((Nat.fib (m + 1) : ℕ) : ℤ)
-        - ((Nat.fib m : ℕ) : ℤ) ^ 2 := by
-    have h := Nat.fib_two_mul m
-    zify [hle1] at h
-    linear_combination h
+  have h1 := fib_two_mul_int m
   have h2 : ((Nat.fib (2 * m + 1) : ℕ) : ℤ)
       = ((Nat.fib (m + 1) : ℕ) : ℤ) ^ 2 + ((Nat.fib m : ℕ) : ℤ) ^ 2 := by
-    have h := Nat.fib_two_mul_add_one m
-    exact_mod_cast h
+    exact_mod_cast Nat.fib_two_mul_add_one m
   have e3 : ((Nat.fib (4 * m) : ℕ) : ℤ)
       = 2 * ((Nat.fib (2 * m) : ℕ) : ℤ) * ((Nat.fib (2 * m + 1) : ℕ) : ℤ)
         - ((Nat.fib (2 * m) : ℕ) : ℤ) ^ 2 := by
-    have h := Nat.fib_two_mul (2 * m)
-    zify [hle2] at h
-    rw [show 2 * (2 * m) = 4 * m from by ring] at h
-    linear_combination h
+    rw [show 4 * m = 2 * (2 * m) from by ring]
+    exact fib_two_mul_int (2 * m)
   have e4 : ((Nat.fib (4 * m + 1) : ℕ) : ℤ)
       = ((Nat.fib (2 * m + 1) : ℕ) : ℤ) ^ 2 + ((Nat.fib (2 * m) : ℕ) : ℤ) ^ 2 := by
-    have h := Nat.fib_two_mul_add_one (2 * m)
-    have hc : ((Nat.fib (2 * (2 * m) + 1) : ℕ) : ℤ)
-        = ((Nat.fib (2 * m + 1) : ℕ) : ℤ) ^ 2 + ((Nat.fib (2 * m) : ℕ) : ℤ) ^ 2 := by
-      exact_mod_cast h
-    rw [show 2 * (2 * m) + 1 = 4 * m + 1 from by ring] at hc
-    linear_combination hc
+    rw [show 4 * m + 1 = 2 * (2 * m) + 1 from by ring]
+    exact_mod_cast Nat.fib_two_mul_add_one (2 * m)
   have em2 : ((Nat.fib (m + 2) : ℕ) : ℤ)
       = ((Nat.fib m : ℕ) : ℤ) + ((Nat.fib (m + 1) : ℕ) : ℤ) := by
     exact_mod_cast Nat.fib_add_two (n := m)

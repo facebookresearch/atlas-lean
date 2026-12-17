@@ -190,21 +190,29 @@ private theorem stinespringForm_smul_left {A H : Type u} [CStarAlgebra A] [Parti
   · intro a
     simp
 
+/-- Let `A` be a partially ordered C⋆-algebra with `StarOrderedRing A`, `H` a complex Hilbert
+space and `φ : A →CP (H →L[ℂ] H)`. For `c : A` and `f g : A →₀ H`, the complex conjugate of
+`∑ a ∈ g.support, ∑ b ∈ f.support, ⟪g a, φ (star a * (c * b)) (f b)⟫` equals
+`∑ a ∈ f.support, ∑ b ∈ g.support, ⟪f a, φ (star a * (star c * b)) (g b)⟫`. -/
+private theorem cp_finsuppSum_conj_symm {A H : Type u} [CStarAlgebra A] [PartialOrder A]
+    [StarOrderedRing A] [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    (φ : A →CP (H →L[ℂ] H)) (c : A) (f g : A →₀ H) :
+    (starRingEnd ℂ) (g.sum fun a x => f.sum fun b y => ⟪x, φ (star a * (c * b)) y⟫_ℂ)
+      = f.sum fun a x => g.sum fun b y => ⟪x, φ (star a * (star c * b)) y⟫_ℂ := by
+  have term (a : A) (x : H) (b : A) (y : H) :
+      (starRingEnd ℂ) ⟪x, φ (star a * (c * b)) y⟫_ℂ = ⟪y, φ (star b * (star c * a)) x⟫_ℂ := by
+    rw [inner_conj_symm, ← ContinuousLinearMap.adjoint_inner_left (φ (star b * (star c * a))) x y,
+      ← ContinuousLinearMap.star_eq_adjoint, ← map_star φ]
+    simp only [star_star_mul, mul_assoc]
+  simp only [map_finsuppSum, term]
+  exact (Finsupp.sum_comm f g _).symm
+
 -- N4 (iii)
 private theorem stinespringForm_conj_symm {A H : Type u} [CStarAlgebra A] [PartialOrder A]
     [StarOrderedRing A] [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (φ : A →CP (H →L[ℂ] H)) (f g : A →₀ H) :
     (starRingEnd ℂ) (stinespringForm φ g f) = stinespringForm φ f g := by
-  have hop : ∀ a b : A, φ (star a * b)
-      = ContinuousLinearMap.adjoint (φ (star b * a)) := by
-    intro a b
-    rw [← ContinuousLinearMap.star_eq_adjoint, ← map_star φ, star_mul, star_star]
-  have term : ∀ (a : A) (x : H) (b : A) (y : H),
-      (starRingEnd ℂ) ⟪x, φ (star a * b) y⟫_ℂ = ⟪y, φ (star b * a) x⟫_ℂ := by
-    intro a x b y
-    rw [inner_conj_symm, hop a b, ContinuousLinearMap.adjoint_inner_left]
-  simp only [stinespringForm, map_finsuppSum, term]
-  exact (Finsupp.sum_comm f g _).symm
+  simpa only [stinespringForm, star_one, one_mul] using cp_finsuppSum_conj_symm φ 1 f g
 
 -- N4 (iv)
 private theorem stinespringForm_single {A H : Type u} [CStarAlgebra A] [PartialOrder A]
@@ -437,22 +445,8 @@ private theorem stinespringLeftMul0_adj (A H : Type u) [CStarAlgebra A] [Partial
     (φ : A →CP (H →L[ℂ] H)) (c : A) (f g : StinespringPre A H φ) :
     ⟪stinespringLeftMul0 A H φ c f, g⟫_ℂ
       = ⟪f, stinespringLeftMul0 A H φ (star c) g⟫_ℂ := by
-  have hop : ∀ a b : A, φ (star a * (c * b))
-      = ContinuousLinearMap.adjoint (φ (star b * ((star c) * a))) := by
-    intro a b
-    rw [← ContinuousLinearMap.star_eq_adjoint, ← map_star φ, star_mul, star_star, star_mul,
-      star_star, mul_assoc]
-  have term : ∀ (a : A) (x : H) (b : A) (y : H),
-      (starRingEnd ℂ) ⟪x, φ (star a * (c * b)) y⟫_ℂ
-        = ⟪y, φ (star b * ((star c) * a)) x⟫_ℂ := by
-    intro a x b y
-    rw [inner_conj_symm, hop a b, ContinuousLinearMap.adjoint_inner_left]
-  have hswap : (starRingEnd ℂ) (stinespringPhi A H φ g c f)
-      = stinespringPhi A H φ f (star c) g := by
-    simp only [stinespringPhi, map_finsuppSum, term]
-    exact (Finsupp.sum_comm _ _ _).symm
-  rw [← inner_conj_symm, stinespringLeftMul0_inner, hswap,
-    ← stinespringLeftMul0_inner]
+  rw [← inner_conj_symm, stinespringLeftMul0_inner, stinespringLeftMul0_inner]
+  exact cp_finsuppSum_conj_symm φ c (StinespringPre.ofPre A H φ f) (StinespringPre.ofPre A H φ g)
 
 -- N7 Phi neg / sub helpers
 private theorem stinespringPhi_neg (A H : Type u) [CStarAlgebra A] [PartialOrder A]

@@ -91,13 +91,10 @@ instance pointTopology : TopologicalSpace (Point K X) :=
 /-- The actual underlying topological Berkovich realization. -/
 def space : TopCat := TopCat.of (Point K X)
 
-theorem isOpen_basicSet (U : X.left.Opens) (s : Γ(X.left, U))
-    (V : Set ℝ) (hV : IsOpen V) : IsOpen (basicSet K X U s V) :=
-  TopologicalSpace.isOpen_generateFrom_of_mem ⟨U, s, V, hV, rfl⟩
-
 theorem isOpen_schemePreimage (U : X.left.Opens) :
     IsOpen {p : Point K X | p.schemePoint ∈ U} := by
-  have h := isOpen_basicSet K X U 0 Set.univ isOpen_univ
+  have h : IsOpen (basicSet K X U 0 Set.univ) :=
+    TopologicalSpace.isOpen_generateFrom_of_mem ⟨U, 0, Set.univ, isOpen_univ, rfl⟩
   simpa only [basicSet, Set.mem_ofPred_eq, Set.mem_univ,
     and_true, exists_prop] using h
 
@@ -176,7 +173,7 @@ theorem continuous_mapPoint (f : X ⟶ Y) : Continuous (mapPoint f) := by
   rw [pointTopology, continuous_generateFrom_iff]
   rintro S ⟨U, s, V, hV, rfl⟩
   rw [preimage_basicSet]
-  exact isOpen_basicSet K X _ _ _ hV
+  exact TopologicalSpace.isOpen_generateFrom_of_mem ⟨_, _, V, hV, rfl⟩
 
 def map (f : X ⟶ Y) : space K X ⟶ space K Y :=
   TopCat.ofHom ⟨mapPoint f, continuous_mapPoint f⟩
