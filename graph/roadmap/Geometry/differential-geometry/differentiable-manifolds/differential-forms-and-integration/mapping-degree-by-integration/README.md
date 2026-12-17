@@ -12,3 +12,7 @@
 - [Finite regular fibre with disjoint diffeomorphic sheets](finite-regular-fibre-sheets.md): the sheets over a small neighbourhood of a regular value.
 - [Measuring degree on a regular fibre](signed-fibres-over-regular-values.md): local orientation signs.
 - [What the signed count detects](degree-tests-and-signed-examples.md): fibre sizes, surjectivity and examples on circles and spheres.
+- [Regular values are dense in equal dimensions](regular-values-are-dense.md)
+- [Mapping degree is an integer](mapping-degree-is-integral.md)
+- [A regular fibre has the parity of the degree](regular-fibre-degree-parity.md)
+- [Nonzero degree forces surjectivity](nonzero-degree-forces-surjectivity.md)
