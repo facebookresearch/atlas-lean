@@ -17,7 +17,7 @@ A line search method for minimising a smooth function iterates $x_{k+1} = x_k + 
   condition $s^\top y > 0$ that keeps BFGS positive definite.
 - [Trust-region methods](../trust-region-methods/README.md): the other globalisation strategy, which
   controls the step length through the radius instead of a line search.
-- [Gradient descent](../../convex-analysis-and-variations/gradient-descent/README.md): fixed-step gradient descent on smooth convex functions, the line-search
+- [Gradient descent](../../convex-analysis-and-variations/convex-optimization-algorithms/gradient-descent/README.md): fixed-step gradient descent on smooth convex functions, the line-search
   method with $d_k = -\nabla f(x_k)$ and a constant step.
 
 - [Clarke stationary point](is-clarke-stationary.md)

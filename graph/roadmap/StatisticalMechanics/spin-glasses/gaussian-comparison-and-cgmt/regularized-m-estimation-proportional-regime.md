@@ -58,7 +58,7 @@ The setting of the Thrampoulidis–Abbasi–Hassibi Master Theorem: linear model
 
 ## Depends on
 
-- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md): the conjugate $\omega^*$
+- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/fenchel-moreau-theorem/fenchel-conj.md): the conjugate $\omega^*$
 
 ## Proof depends on
 

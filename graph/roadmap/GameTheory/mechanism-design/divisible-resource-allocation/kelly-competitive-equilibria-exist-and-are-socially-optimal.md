@@ -10,7 +10,7 @@ Here a utility is *admissible* when it satisfies Assumption 1 of Johari's chapte
 
 ## Proof depends on
 
-- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../Analysis/convex-analysis-and-variations/karush-kuhn-tucker-inequality.md)
+- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../Analysis/convex-analysis-and-variations/optimality-conditions/karush-kuhn-tucker-inequality.md)
 
 ## Sources
 

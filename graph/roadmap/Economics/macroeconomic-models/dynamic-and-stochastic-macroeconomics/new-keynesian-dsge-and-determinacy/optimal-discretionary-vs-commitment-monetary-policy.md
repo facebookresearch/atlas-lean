@@ -35,7 +35,7 @@ subject to the NKPC $\pi_t = \beta \mathbb{E}_t[\pi_{t+1}] + \kappa x_t + u_t$ f
 ## Proof depends on
 
 - [Canonical three-equation New Keynesian DSGE system](dynamic-is-curve-and-three-equation-nk-model.md)
-- [Convex KKT conditions are sufficient](../../../../Analysis/convex-analysis-and-variations/is-min-on-of-karush-kuhn-tucker-convex.md)
+- [Convex KKT conditions are sufficient](../../../../Analysis/convex-analysis-and-variations/optimality-conditions/is-min-on-of-karush-kuhn-tucker-convex.md)
 
 ## Sources
 

@@ -13,5 +13,5 @@ The two-point step-size gradient method of Barzilai and Borwein iterates $x_{k+1
 ## Related topics
 
 - [Quasi-Newton methods](../quasi-newton-methods/README.md): the secant equation that the step fits.
-- [Gradient descent](../../convex-analysis-and-variations/gradient-descent/README.md): gradient descent with constant or scheduled steps, which the two-point
+- [Gradient descent](../../convex-analysis-and-variations/convex-optimization-algorithms/gradient-descent/README.md): gradient descent with constant or scheduled steps, which the two-point
   step size replaces.

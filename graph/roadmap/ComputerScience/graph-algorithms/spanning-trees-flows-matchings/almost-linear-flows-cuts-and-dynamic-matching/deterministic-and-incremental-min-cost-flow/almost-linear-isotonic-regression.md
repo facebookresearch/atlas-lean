@@ -19,7 +19,7 @@ By minimax duality, $\min_{\mathbf{B}\mathbf{x} \ge 0}\|\mathbf{x} - \mathbf{y}\
 ## Proof depends on
 
 - [Almost-linear time high-accuracy flows for separable convex costs](../almost-linear-flow-interior-point-method/almost-linear-separable-convex-flows.md)
-- [Self-concordant barrier](../../../../../Analysis/convex-analysis-and-variations/self-concordant-functions-and-barriers/is-self-concordant-barrier.md)
+- [Self-concordant barrier](../../../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/self-concordant-functions-and-barriers/is-self-concordant-barrier.md)
 
 ## Sources
 

@@ -26,16 +26,16 @@ $$
 
 ## Depends on
 
-- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-descent-lemma.md)
+- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/gradient-descent/gradient-descent-descent-lemma.md)
 - [Empirical neural tangent kernel](../../two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/ntk.md)
 - [Square loss of a parametrized map](../../two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/sq-loss.md)
 - [Polyak–Łojasiewicz and quadratic-growth conditions](polyak-lojasiewicz-condition.md)
 
 ## Proof depends on
 
-- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-descent-lemma.md)
-- [Sufficient decrease of a gradient step](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-sufficient-decrease.md)
-- [Linear convergence of gradient descent under the Polyak–Łojasiewicz inequality](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/linear-convergence-under-the-polyak-lojasiewicz-inequality.md)
+- [Descent lemma](../../../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/gradient-descent/gradient-descent-descent-lemma.md)
+- [Sufficient decrease of a gradient step](../../../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/gradient-descent/gradient-descent-sufficient-decrease.md)
+- [Linear convergence of gradient descent under the Polyak–Łojasiewicz inequality](../../../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/gradient-descent/linear-convergence-under-the-polyak-lojasiewicz-inequality.md)
 - [Empirical neural tangent kernel](../../two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/ntk.md)
 - [Square loss of a parametrized map](../../two-layer-neural-networks-and-barron-space/empirical-neural-tangent-kernel/sq-loss.md)
 - [Polyak–Łojasiewicz and quadratic-growth conditions](polyak-lojasiewicz-condition.md)

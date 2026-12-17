@@ -14,7 +14,7 @@ The first inequality holds because every chosen set is tight and each element li
 
 ## Proof depends on
 
-- [Weak duality](../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-le-primal-value.md)
+- [Weak duality](../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/lagrange-duality/dual-value-le-primal-value.md)
 
 ## Background
 

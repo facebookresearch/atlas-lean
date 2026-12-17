@@ -16,12 +16,12 @@ $$
 
 - [Brenier's theorem](../brenier-s-theorem/brenier.md)
 - [Monge optimal transport problem and transport maps](monge-optimal-transport-problem.md)
-- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
+- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/fenchel-moreau-theorem/fenchel-conj.md)
 
 ## Proof depends on
 
 - [Brenier's theorem](../brenier-s-theorem/brenier.md)
-- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-moreau.md)
+- [Fenchel–Moreau theorem](../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/fenchel-moreau-theorem/fenchel-moreau.md)
 
 ## Sources
 

@@ -8,8 +8,8 @@ There is also a unique minimizer of $J$ on $L^2(\Omega)$. For any such minimizer
 
 ## Background
 
-- [Existence and uniqueness of the Tikhonov minimizer](../convex-analysis-and-variations/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
-- [Sufficiency of the KKT conditions for convex problems](../convex-analysis-and-variations/lagrange-duality/kkt-sufficient.md)
+- [Existence and uniqueness of the Tikhonov minimizer](../convex-analysis-and-variations/approximation-and-fitting/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
+- [Sufficiency of the KKT conditions for convex problems](../convex-analysis-and-variations/convex-functions-and-duality/lagrange-duality/kkt-sufficient.md)
 
 ## Sources
 

@@ -32,7 +32,7 @@ None.
 
 ## Background
 
-- [Linear convergence of gradient descent under the Polyak–Łojasiewicz inequality](../../../../../Analysis/convex-analysis-and-variations/gradient-descent/linear-convergence-under-the-polyak-lojasiewicz-inequality.md): linear convergence of gradient descent under the Polyak–Łojasiewicz inequality
+- [Linear convergence of gradient descent under the Polyak–Łojasiewicz inequality](../../../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/gradient-descent/linear-convergence-under-the-polyak-lojasiewicz-inequality.md): linear convergence of gradient descent under the Polyak–Łojasiewicz inequality
 
 ## Sources
 

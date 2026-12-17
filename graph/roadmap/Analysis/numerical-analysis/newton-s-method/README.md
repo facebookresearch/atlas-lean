@@ -6,6 +6,6 @@
 
 ## Related topics
 
-- [Newton's method for minimization](../../convex-analysis-and-variations/newton-s-method-for-minimization/README.md)
+- [Newton's method for minimization](../../convex-analysis-and-variations/convex-optimization-algorithms/newton-s-method-for-minimization/README.md)
 - [Quasi-Newton methods](../quasi-newton-methods/README.md): secant approximations of the
   derivative; in one dimension the secant method.

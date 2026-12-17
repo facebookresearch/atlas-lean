@@ -37,7 +37,7 @@ Strict feasibility of $X = \frac{1}{n} I \succ 0$ for the primal SDP and of $t I
 - [Theta is the maximum of the coordinate sum over the theta body](../../../GraphTheory/graph-invariants-and-labelings/theta-function-of-a-graph/lovasz-theta-eq-s-sup-th.md)
 - [Theta equals the independence number on perfect graphs](../../../GraphTheory/graph-invariants-and-labelings/theta-function-of-a-graph/lovasz-theta-eq-indep-num-of-is-perfect.md)
 - [Semidefinite programming duality under Slater's condition](sdp-duality-and-slater-qualification.md)
-- [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid-run-finds-point.md)
+- [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/ellipsoid-method/ellipsoid-run-finds-point.md)
 
 ## Sources
 

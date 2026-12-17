@@ -11,4 +11,4 @@
 
 ## Related topics
 
-- [Tikhonov regularization](../../../convex-analysis-and-variations/tikhonov-regularization/README.md)
+- [Tikhonov regularization](../../../convex-analysis-and-variations/approximation-and-fitting/tikhonov-regularization/README.md)

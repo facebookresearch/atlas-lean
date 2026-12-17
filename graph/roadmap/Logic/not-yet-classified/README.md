@@ -10,4 +10,3 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Truth Table Synthesis](part-03/truth-table-synthesis/README.md)
 - [Unification](part-03/unification/README.md)
 - [Zermelo](part-03/zermelo/README.md)
-- [Soundness of Farkas certificates](part-03/farkas-infeasible.md)

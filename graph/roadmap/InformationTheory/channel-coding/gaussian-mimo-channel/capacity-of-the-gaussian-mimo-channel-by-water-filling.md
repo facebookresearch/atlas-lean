@@ -17,8 +17,8 @@ $H^{\mathsf T}R^{-1}H$ with entries $(\mu - 1/\sigma_i)^+$.
 - [Channel matrix HᵀR⁻¹H](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/channel-gram.md)
 - [Channel eigenvalues](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/channel-eigenvalues.md)
 - [Orthogonal eigenbasis of the channel Gram matrix](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/input-basis.md)
-- [Water-level sum](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/water-level-sum.md)
-- [Water-filling allocation](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/water-filling.md)
+- [Water-level sum](../../../Analysis/convex-analysis-and-variations/optimality-conditions/water-filling-certificate/water-level-sum.md)
+- [Water-filling allocation](../../../Analysis/convex-analysis-and-variations/optimality-conditions/water-filling-certificate/water-filling.md)
 
 ## Proof depends on
 
@@ -34,10 +34,10 @@ $H^{\mathsf T}R^{-1}H$ with entries $(\mu - 1/\sigma_i)^+$.
 - [Orthogonal diagonalization of the channel Gram matrix](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/channel-gram-eq-spectral.md)
 - [Determinant ratio for a covariance diagonal in the channel eigenbasis](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/det-ratio-eq-prod-of-orthogonal-diagonal.md)
 - [A channel with zero gains has determinant ratio one](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/det-ratio-eq-one-of-channel-eigenvalues.md)
-- [Existence of the water level](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/exists-water-level-sum-eq.md)
-- [A water level with positive power is positive](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/pos-of-water-level-sum-eq.md)
-- [Total water-filling power](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/sum-water-filling.md)
-- [Water-filling is optimal](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/is-max-on-water-filling.md)
+- [Existence of the water level](../../../Analysis/convex-analysis-and-variations/optimality-conditions/water-filling-certificate/exists-water-level-sum-eq.md)
+- [A water level with positive power is positive](../../../Analysis/convex-analysis-and-variations/optimality-conditions/water-filling-certificate/pos-of-water-level-sum-eq.md)
+- [Total water-filling power](../../../Analysis/convex-analysis-and-variations/optimality-conditions/water-filling-certificate/sum-water-filling.md)
+- [Water-filling is optimal](../../../Analysis/convex-analysis-and-variations/optimality-conditions/water-filling-certificate/is-max-on-water-filling.md)
 
 ## Expansion
 

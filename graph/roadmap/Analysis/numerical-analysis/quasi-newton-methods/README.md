@@ -10,7 +10,7 @@ Quasi-Newton methods replace the Hessian in Newton's method by an approximation 
 
 ## Related topics
 
-- [Newton's method for minimization](../../convex-analysis-and-variations/newton-s-method-for-minimization/README.md): the method
+- [Newton's method for minimization](../../convex-analysis-and-variations/convex-optimization-algorithms/newton-s-method-for-minimization/README.md): the method
   whose Hessian quasi-Newton methods approximate.
 - [Newton's method](../newton-s-method/README.md) for root finding: in one dimension the secant
   equation turns it into the secant method.

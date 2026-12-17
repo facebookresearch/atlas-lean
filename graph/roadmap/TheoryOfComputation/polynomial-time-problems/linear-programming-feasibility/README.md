@@ -10,6 +10,6 @@
 
 ## Related topics
 
-- [Ellipsoid method](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/README.md): the central-cut step and its volume reduction $e^{-1/(2(n+1))}$, the geometric engine of Khachiyan's algorithm.
+- [Ellipsoid method](../../../Analysis/convex-analysis-and-variations/convex-optimization-algorithms/ellipsoid-method/README.md): the central-cut step and its volume reduction $e^{-1/(2(n+1))}$, the geometric engine of Khachiyan's algorithm.
 
 - [Rational LP feasibility on a strongly polynomial scalar/address RAM](strongly-polynomial-feasibility-on-a-scalar-address-ram.md)

@@ -4,7 +4,7 @@ For $n\geq2$ let $K\subset\mathbb R^n$ be compact, convex, origin-symmetric, wit
 
 ## Expansion
 
-A good expansion links the [polar set](../../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md) and gives pages for the standard symplectic form $\omega_0$, the open ball $B_c$ of capacity $c$, a symplectic embedding and the Gromov width, and states the two parts of the statement on their own pages: the supremum is at most $4$, and every $0<c<4$ admits an embedding. It gives a page to the Hofer–Zehnder capacity and to Artstein-Avidan, Karasev and Ostrover's Theorem 1.7, $c_{\rm HZ}(K\times K^\circ)=4$.
+A good expansion links the [polar set](../../../../../Analysis/convex-analysis-and-variations/convex-sets/polar-sets/polar-set.md) and gives pages for the standard symplectic form $\omega_0$, the open ball $B_c$ of capacity $c$, a symplectic embedding and the Gromov width, and states the two parts of the statement on their own pages: the supremum is at most $4$, and every $0<c<4$ admits an embedding. It gives a page to the Hofer–Zehnder capacity and to Artstein-Avidan, Karasev and Ostrover's Theorem 1.7, $c_{\rm HZ}(K\times K^\circ)=4$.
 
 ## Remarks
 

@@ -16,7 +16,7 @@ Existence follows by minimizing the convex potential $\sum_i \int_0^{x_i} (\ell_
 ## Proof depends on
 
 - [Wardrop equilibria are the minimizers of the Beckmann potential](../wardrop-equilibria-minimize-the-beckmann-potential.md)
-- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../../Analysis/convex-analysis-and-variations/karush-kuhn-tucker-inequality.md)
+- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../../Analysis/convex-analysis-and-variations/optimality-conditions/karush-kuhn-tucker-inequality.md)
 
 ## Sources
 

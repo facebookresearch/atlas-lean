@@ -18,7 +18,7 @@ Totality: $D$ is compact, so $f$ has a local minimum on $D$, which satisfies the
 
 ## Depends on
 
-- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../../Analysis/convex-analysis-and-variations/karush-kuhn-tucker-inequality.md)
+- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../../Analysis/convex-analysis-and-variations/optimality-conditions/karush-kuhn-tucker-inequality.md)
 - [Well-behaved arithmetic circuits and Lipschitz violation witnesses for continuous total search problems](well-behaved-arithmetic-circuits.md)
 
 ## Sources

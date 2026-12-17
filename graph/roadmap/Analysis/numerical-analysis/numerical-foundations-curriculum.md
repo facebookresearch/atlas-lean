@@ -139,7 +139,7 @@ Project: compute a rank-$k$ approximation of an image or a kernel matrix by the 
 - **Approximation theory**: [approximation theory](../approximation-theory/README.md), including [Bernstein polynomials](../approximation-theory/bernstein-polynomials/README.md), [sparse recovery under the restricted isometry property](../approximation-theory/sparse-recovery-under-the-restricted-isometry-pr/README.md) and [low-rank matrix recovery](../approximation-theory/low-rank-matrix-recovery/README.md).
 - **Fast transforms and algorithms**: the [fast Fourier transform](../../ComputerScience/algebraic-and-numerical-algorithms/fast-fourier-transform/README.md) and [Strassen's algorithm](../../ComputerScience/algebraic-and-numerical-algorithms/strassen-algorithm/README.md).
 - **Mixed precision**: [iterative refinement in mixed precision](../../ComputerScience/algebraic-and-numerical-algorithms/rounding-error-analysis/mixed-precision-iterative-refinement-convergence-contract.md).
-- **Smooth optimization**: [line search methods](line-search-methods/README.md), [quasi-Newton methods](quasi-newton-methods/README.md) and [Newton's method for minimization](../convex-analysis-and-variations/newton-s-method-for-minimization/README.md).
+- **Smooth optimization**: [line search methods](line-search-methods/README.md), [quasi-Newton methods](quasi-newton-methods/README.md) and [Newton's method for minimization](../convex-analysis-and-variations/convex-optimization-algorithms/newton-s-method-for-minimization/README.md).
 - **Statistics and data**: [principal component analysis](../../Probability/linear-models-multivariate/principal-component-analysis/README.md), where the SVD and the Davis–Kahan theorem meet sampling.
 
 ## Sources

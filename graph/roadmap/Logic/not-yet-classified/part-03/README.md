@@ -6,4 +6,3 @@
 - [Truth Table Synthesis](truth-table-synthesis/README.md)
 - [Unification](unification/README.md)
 - [Zermelo](zermelo/README.md)
-- [Soundness of Farkas certificates](farkas-infeasible.md)

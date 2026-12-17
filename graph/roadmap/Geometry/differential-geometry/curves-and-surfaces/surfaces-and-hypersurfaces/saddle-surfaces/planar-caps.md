@@ -13,7 +13,7 @@ A smooth surface is saddle if and only if it contains no planar cap: a disc whos
 ## Depends on
 
 - [Convex hull containment for a compact saddle](boundary-bounds.md)
-- [First-order condition for convexity](../../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [First-order condition for convexity](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 
 ## Sources
 

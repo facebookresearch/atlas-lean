@@ -30,7 +30,7 @@ When $U$ is strictly convex and $C^2$ in $(S, V)$ and $(T, -P)$ lies in the rang
 
 - [Equilibrium postulates for the entropy](../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/fundamental-relation.md)
 - [First law along a differentiable curve of states](../../../Chemistry/chemical-thermodynamics/fundamental-relation-of-thermodynamics/first-law.md)
-- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
+- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/fenchel-moreau-theorem/fenchel-conj.md)
 - [Gibbs Energy Differential](../../../EarthScience/not-yet-classified/gibbs-energy-differential.md)
 
 ## Proof depends on

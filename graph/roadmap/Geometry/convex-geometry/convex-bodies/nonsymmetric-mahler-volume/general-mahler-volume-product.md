@@ -15,7 +15,7 @@ The symmetric case is [the symmetric Mahler conjecture](../symmetric-mahler-volu
 OpenAI's manuscript "The Mahler Conjecture for General Convex Bodies" (September 22, 2026) states: "We resolve the Mahler conjecture for general convex bodies positively. For every convex body $K\subset\mathbb R^n$, $n\ge1$, with Santaló point $s(K)$, $|K|\,|(K-s(K))^\circ|\ge(n+1)^{n+1}/(n!)^2$, with equality exactly for simplices." (abstract). The source is an unrefereed preprint.
 
 ## Depends on
-- [Polar set](../../../../Analysis/convex-analysis-and-variations/polar-sets/polar-set.md), applied to the translated body.
+- [Polar set](../../../../Analysis/convex-analysis-and-variations/convex-sets/polar-sets/polar-set.md), applied to the translated body.
 
 ## Proof depends on
 Control of the translated polar volume as the center varies, the sharp lower estimate for nonsymmetric bodies, and the rigidity implication at equality.

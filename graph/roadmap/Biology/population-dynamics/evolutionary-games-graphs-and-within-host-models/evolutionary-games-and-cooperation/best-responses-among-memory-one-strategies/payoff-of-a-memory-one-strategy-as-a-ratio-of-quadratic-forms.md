@@ -26,7 +26,7 @@ Their Eq. (11) takes $S_q$ within $\mathbb{R}^4$; as a best response lies in $D$
 
 ## Proof depends on
 
-- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../../../Analysis/convex-analysis-and-variations/karush-kuhn-tucker-inequality.md)
+- [Karush–Kuhn–Tucker conditions for inequality constraints](../../../../../Analysis/convex-analysis-and-variations/optimality-conditions/karush-kuhn-tucker-inequality.md)
 
 ## Expansion
 

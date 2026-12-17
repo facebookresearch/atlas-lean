@@ -17,7 +17,7 @@ Home targets each externality with the right instrument and adds the classical o
 
 ## Proof depends on
 
-- [First-order condition for convexity](../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+- [First-order condition for convexity](../../../Analysis/convex-analysis-and-variations/optimality-conditions/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
 
 ## Sources
 

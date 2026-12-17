@@ -17,7 +17,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Optimality criterion for convex problems](../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md), applied to $-\Phi$ on the product and on each coordinate slice.
+- [Optimality criterion for convex problems](../../../Analysis/convex-analysis-and-variations/optimality-conditions/first-order-conditions-for-convexity/is-min-on-iff-forall-fderiv-nonneg.md), applied to $-\Phi$ on the product and on each coordinate slice.
 
 ## Sources
 

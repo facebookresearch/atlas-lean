@@ -6,7 +6,7 @@ Let finitely many facilities $i$ (possibly none) have real opening costs $f_i \g
 
 Proof prerequisites:
 
-- [Weak duality](../../../../Analysis/convex-analysis-and-variations/lagrange-duality/dual-value-le-primal-value.md): weak duality for the linear relaxation.
+- [Weak duality](../../../../Analysis/convex-analysis-and-variations/convex-functions-and-duality/lagrange-duality/dual-value-le-primal-value.md): weak duality for the linear relaxation.
 
 ## Sources
 
