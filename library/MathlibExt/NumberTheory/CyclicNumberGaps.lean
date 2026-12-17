@@ -27,6 +27,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
 import MathlibExt.NumberTheory.ArithmeticFunction.GronwallSigmaLimsup
+import MathlibExt.NumberTheory.PrimeSquareTail
 
 /-!
 # Gaps between cyclic numbers
@@ -356,37 +357,6 @@ private lemma bad_upper {a b z : ℕ} (hab : a ≤ b) (hb : 1 ≤ b) :
   simp only [div_eq_mul_inv] at hsq hl' hr' hpS
   linarith only [hsq, hl', hr', hpS]
 
-/-- The sum of the reciprocal squares of integers strictly above a positive cutoff. -/
-private lemma sum_inv_sq_le {s : Finset ℕ} {y : ℕ} (hy : 0 < y)
-    (hs : ∀ n ∈ s, y < n) : ∑ n ∈ s, (n : ℝ)⁻¹ ^ 2 ≤ (y : ℝ)⁻¹ := by
-  let b := max y (s.sup id)
-  have hyb : y ≤ b := le_max_left ..
-  have htel : ∀ b : ℕ, y ≤ b →
-      ∑ n ∈ Ioc y b, (((n : ℝ) - 1)⁻¹ - (n : ℝ)⁻¹) = (y : ℝ)⁻¹ - (b : ℝ)⁻¹ := by
-    intro b hb
-    induction b, hb using Nat.le_induction with
-    | base => simp
-    | succ b hb ih =>
-      rw [← insert_Ioc_right_eq_Ioc_add_one hb, sum_insert (by simp), ih]
-      push_cast
-      ring
-  calc
-    _ ≤ ∑ n ∈ s, (((n : ℝ) - 1)⁻¹ - (n : ℝ)⁻¹) := by
-      refine sum_le_sum fun n hn ↦ ?_
-      have hn1 : (1 : ℝ) < n := by exact_mod_cast (show 1 < n by linarith [hs n hn])
-      have h : 0 < (n : ℝ) - 1 := by linarith
-      have h' : 0 < (n : ℝ) := by linarith
-      field_simp
-      linarith
-    _ ≤ ∑ n ∈ Ioc y b, (((n : ℝ) - 1)⁻¹ - (n : ℝ)⁻¹) := by
-      refine sum_le_sum_of_subset_of_nonneg (fun n hn ↦ mem_Ioc.mpr
-        ⟨hs n hn, (le_sup (f := id) hn).trans (le_max_right ..)⟩) ?_
-      intro n hn _
-      have hn1 : (1 : ℝ) < n := by
-        exact_mod_cast (show 1 < n by linarith [(mem_Ioc.mp hn).1])
-      exact sub_nonneg.mpr (inv_anti₀ (by linarith) (by linarith))
-    _ ≤ _ := by rw [htel b hyb]; exact sub_le_self _ (by positivity)
-
 /-- The real logarithm of `4` is at most `2`. -/
 private lemma log_four_le_two : Real.log 4 ≤ 2 := by
   linarith [Real.log_four_eq, Real.log_two_lt_d9]
@@ -432,7 +402,7 @@ private lemma prime_tail_small {δ : ℝ} (hδ : 0 < δ) :
     rw [← Nat.primesLE_card_eq_primeCounting]
     exact card_le_card fun p hp ↦ Nat.mem_primesLE.mpr
       ⟨(mem_filter.mp hp).2, (hs p (mem_filter.mp hp).1).1⟩
-  have hv := sum_inv_sq_le (s := v) (Nat.mul_pos hMnat hz)
+  have hv := sum_inv_sq_le_inv (s := v) (Nat.mul_pos hMnat hz)
     (fun p hp ↦ lt_of_not_ge (mem_filter.mp hp).2)
   rw [← sum_filter_add_sum_filter_not s (· ≤ M * z)]
   calc
@@ -469,35 +439,9 @@ private lemma sieveWeight_mul_sigma {z : ℕ} :
     simp [sum_range_succ, add_div, div_self (by exact_mod_cast hp'.ne_zero : (p : ℝ) ≠ 0),
       add_comm, one_div]
   rw [hprod, sieveWeight, ← prod_mul_distrib]
-  let s := z.primesLE
-  have htel : ∀ t : Finset ℕ, (∀ p ∈ t, 2 ≤ p) →
-      1 - ∑ p ∈ t, (p : ℝ)⁻¹ ^ 2 ≤ ∏ p ∈ t, ((1 - (p : ℝ)⁻¹) * (1 + (p : ℝ)⁻¹)) := by
-    intro t
-    induction t using Finset.induction_on with
-    | empty => simp
-    | insert p t hp ih =>
-      intro h
-      have hs : ∀ q ∈ t, 2 ≤ q := fun q hq ↦ h q (mem_insert_of_mem hq)
-      have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast h p (mem_insert_self ..)
-      have hpi : 0 ≤ (p : ℝ)⁻¹ := inv_nonneg.mpr (by linarith)
-      have hpi' : (p : ℝ)⁻¹ ≤ 1 := inv_le_one_of_one_le₀ (by linarith)
-      have hc : 0 ≤ 1 - (p : ℝ)⁻¹ ^ 2 := by nlinarith
-      rw [sum_insert hp, prod_insert hp]
-      have hi := mul_le_mul_of_nonneg_left (ih hs) hc
-      have hn : 0 ≤ ∑ q ∈ t, (q : ℝ)⁻¹ ^ 2 := sum_nonneg fun _ _ ↦ by positivity
-      nlinarith [mul_nonneg (sq_nonneg (p : ℝ)⁻¹) hn]
-  have hsum : ∑ p ∈ s, (p : ℝ)⁻¹ ^ 2 ≤ 3 / 4 := by
-    have hbound := sum_inv_sq_le (s := s.erase 2) (y := 2) (by decide)
-      (fun p hp ↦ lt_of_le_of_ne (Nat.two_le_of_mem_primesLE (mem_erase.mp hp).2)
-        (Ne.symm (mem_erase.mp hp).1))
-    by_cases h : 2 ∈ s
-    · rw [← sum_erase_add _ _ h]
-      norm_num at hbound ⊢
-      linarith
-    · rw [erase_eq_of_notMem h] at hbound
-      exact hbound.trans (by norm_num)
-  exact (by linarith only [hsum] : (1 / 4 : ℝ) ≤ 1 - ∑ p ∈ s, (p : ℝ)⁻¹ ^ 2).trans
-    (htel s fun p hp ↦ Nat.two_le_of_mem_primesLE hp)
+  refine (one_div_four_le_prod_one_sub_inv_sq z.primesLE fun p hp ↦
+    Nat.two_le_of_mem_primesLE hp).trans_eq (prod_congr rfl fun p _ ↦ ?_)
+  ring
 
 /-- Apply Gronwall's bound to primorials to bound the inverse sieve weight. -/
 private lemma inv_sieveWeight_le_log :
