@@ -41,7 +41,7 @@ the set of length-`n` signed inversion sequences avoiding every pattern of `B`, 
 
 namespace MetaMathlibExt
 
-open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 (Seen toggle toggle_bar_of_eq card_eq_of_toggle)
+open SignedInvSeqBarToggle
 
 namespace signedInvSeq_wilf_b0b1_b0b0_b01_0b0
 

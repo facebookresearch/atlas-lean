@@ -190,50 +190,25 @@ theorem signedInvSeqAvoids_iff_pairs {n : ℕ} (e : Fin n → ℕ × Bool)
   · rintro h ⟨ord, s, t⟩ hm ⟨i, j, hij, ho, hs, ht⟩
     exact h i j hij (by simpa only [ho, hs, ht] using hm)
 
-namespace signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0
+/-! ### Toggling the bars of repeated magnitudes -/
+
+namespace SignedInvSeqBarToggle
 
 variable {n : ℕ}
 
-private abbrev patterns (b : Bool) : Finset SignedPattern2 :=
-  {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, b⟩, ⟨.lt, true, false⟩, ⟨.gt, false, true⟩}
-
+/-- For a signed sequence `e : Fin n → ℕ × Bool`, read as a magnitude and a bar at each position,
+`Seen e i` says that some position before `i` is barred and has the same magnitude as `i`. -/
 def Seen (e : Fin n → ℕ × Bool) (i : Fin n) : Prop :=
   ∃ j < i, (e j).2 = true ∧ (e j).1 = (e i).1
 
--- The four common patterns say precisely that every barred entry is a maximum.
--- The fifth prescribes the bar on each later occurrence of its magnitude.
-private theorem avoids_iff (e : Fin n → ℕ × Bool) (b : Bool) :
-    (∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) ↔
-      (∀ i, (e i).2 = true → ∀ j, (e j).1 ≤ (e i).1) ∧
-      (∀ i, Seen e i → (e i).2 ≠ b) := by
-  have pair_iff (i j : Fin n) :
-      (⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩ : SignedPattern2) ∉ patterns b ↔
-      ((e i).2 = true → (e j).1 ≤ (e i).1) ∧
-      ((e j).2 = true → (e i).1 ≤ (e j).1) ∧
-      ((e i).2 = true → (e i).1 = (e j).1 → (e j).2 ≠ b) := by
-    cases hi : (e i).2 <;> cases hj : (e j).2 <;>
-      simp [patterns, SignedPattern2.mk.injEq, compare_lt_iff_lt,
-        compare_gt_iff_gt] <;> grind
-  simp_rw [signedInvSeqAvoids_iff_pairs, pair_iff]
-  constructor
-  · intro h
-    constructor
-    · intro i hi j
-      rcases lt_trichotomy i j with hij | rfl | hji
-      · exact (h i j hij).1 hi
-      · exact le_rfl
-      · exact (h j i hji).2.1 hi
-    · rintro j ⟨i, hij, hi, heq⟩
-      exact (h i j hij).2.2 hi heq
-  · rintro ⟨hmax, hseen⟩ i j hij
-    exact ⟨fun hi => hmax i hi j, fun hj => hmax j hj i,
-      fun hi heq => hseen j ⟨i, hij, hi, heq⟩⟩
-
+/-- **Bar toggle.** Flip the bar at every position `i` with `Seen e i`, that is at every
+occurrence of a magnitude after its first barred occurrence, and keep the other entries. -/
 noncomputable def toggle (e : Fin n → ℕ × Bool) (i : Fin n) : ℕ × Bool := by
   classical
   exact ((e i).1, if Seen e i then !(e i).2 else (e i).2)
 
-private theorem seen_toggle (e : Fin n → ℕ × Bool) (i : Fin n) :
+/-- The bar toggle does not change which positions are `Seen`. -/
+theorem seen_toggle (e : Fin n → ℕ × Bool) (i : Fin n) :
     Seen (toggle e) i ↔ Seen e i := by
   constructor
   · rintro ⟨j, hji, hj, heq⟩
@@ -250,7 +225,8 @@ private theorem seen_toggle (e : Fin n → ℕ × Bool) (i : Fin n) :
       exact hmin k ⟨hkj.trans hji, hk, hval.trans heq⟩ hkj
     exact ⟨j, hji, by simpa [toggle, hfirst] using hj, heq⟩
 
-private theorem toggle_involutive : Function.Involutive (toggle (n := n)) := by
+/-- The bar toggle is an involution. -/
+theorem toggle_involutive : Function.Involutive (toggle (n := n)) := by
   classical
   intro e
   funext i
@@ -281,6 +257,56 @@ theorem toggle_bar_of_eq (e : Fin n → ℕ × Bool) (b : Bool)
   simp only [toggle, hseen, later]
   by_cases hs : Seen e i <;> cases hi : (e i).2 <;> cases b <;> simp_all
 
+theorem card_eq_of_toggle (P : Bool → Finset SignedPattern2)
+    (h : ∀ {n} (e : Fin n → ℕ × Bool) (b : Bool), (∀ p ∈ P b, ¬ SignedInvSeqContains e p) →
+      ∀ p ∈ P (!b), ¬ SignedInvSeqContains (toggle e) p) :
+    signedInvAvoidCount (P false) = signedInvAvoidCount (P true) :=
+  funext fun _ => Nat.card_congr
+    { toFun := fun e => ⟨toggle e.val, e.property.1, h _ false e.property.2⟩
+      invFun := fun e => ⟨toggle e.val, e.property.1, h _ true e.property.2⟩
+      left_inv := fun e => Subtype.ext (toggle_involutive e.val)
+      right_inv := fun e => Subtype.ext (toggle_involutive e.val) }
+
+end SignedInvSeqBarToggle
+
+namespace signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0
+
+variable {n : ℕ}
+
+open SignedInvSeqBarToggle
+
+private abbrev patterns (b : Bool) : Finset SignedPattern2 :=
+  {⟨.gt, true, true⟩, ⟨.lt, true, true⟩, ⟨.eq, true, b⟩, ⟨.lt, true, false⟩, ⟨.gt, false, true⟩}
+
+-- The four common patterns say precisely that every barred entry is a maximum.
+-- The fifth prescribes the bar on each later occurrence of its magnitude.
+private theorem avoids_iff (e : Fin n → ℕ × Bool) (b : Bool) :
+    (∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) ↔
+      (∀ i, (e i).2 = true → ∀ j, (e j).1 ≤ (e i).1) ∧
+      (∀ i, Seen e i → (e i).2 ≠ b) := by
+  have pair_iff (i j : Fin n) :
+      (⟨compare (e i).1 (e j).1, (e i).2, (e j).2⟩ : SignedPattern2) ∉ patterns b ↔
+      ((e i).2 = true → (e j).1 ≤ (e i).1) ∧
+      ((e j).2 = true → (e i).1 ≤ (e j).1) ∧
+      ((e i).2 = true → (e i).1 = (e j).1 → (e j).2 ≠ b) := by
+    cases hi : (e i).2 <;> cases hj : (e j).2 <;>
+      simp [patterns, SignedPattern2.mk.injEq, compare_lt_iff_lt,
+        compare_gt_iff_gt] <;> grind
+  simp_rw [signedInvSeqAvoids_iff_pairs, pair_iff]
+  constructor
+  · intro h
+    constructor
+    · intro i hi j
+      rcases lt_trichotomy i j with hij | rfl | hji
+      · exact (h i j hij).1 hi
+      · exact le_rfl
+      · exact (h j i hji).2.1 hi
+    · rintro j ⟨i, hij, hi, heq⟩
+      exact (h i j hij).2.2 hi heq
+  · rintro ⟨hmax, hseen⟩ i j hij
+    exact ⟨fun hi => hmax i hi j, fun hj => hmax j hj i,
+      fun hi heq => hseen j ⟨i, hij, hi, heq⟩⟩
+
 private theorem toggle_avoids (e : Fin n → ℕ × Bool) (b : Bool)
     (h : ∀ p ∈ patterns b, ¬ SignedInvSeqContains e p) :
     ∀ p ∈ patterns (!b), ¬ SignedInvSeqContains (toggle e) p := by
@@ -296,19 +322,9 @@ private theorem toggle_avoids (e : Fin n → ℕ × Bool) (b : Bool)
     have hseen := (seen_toggle e i).mp hi
     simpa [toggle, hseen] using hbar i hseen
 
-theorem card_eq_of_toggle (P : Bool → Finset SignedPattern2)
-    (h : ∀ {n} (e : Fin n → ℕ × Bool) (b : Bool), (∀ p ∈ P b, ¬ SignedInvSeqContains e p) →
-      ∀ p ∈ P (!b), ¬ SignedInvSeqContains (toggle e) p) :
-    signedInvAvoidCount (P false) = signedInvAvoidCount (P true) :=
-  funext fun _ => Nat.card_congr
-    { toFun := fun e => ⟨toggle e.val, e.property.1, h _ false e.property.2⟩
-      invFun := fun e => ⟨toggle e.val, e.property.1, h _ true e.property.2⟩
-      left_inv := fun e => Subtype.ext (toggle_involutive e.val)
-      right_inv := fun e => Subtype.ext (toggle_involutive e.val) }
-
 end signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0
 
-open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 in
+open SignedInvSeqBarToggle signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 in
 /-- **Mansour–Safadi Theorem 13: a Wilf-equivalence of five-pattern sets.** Length-2 signed
 patterns are written as in the paper, a bar marking a barred letter, and $B \sim C$ means that
 for every $n \ge 0$ the number $|\bar I_n(B)|$ of signed inversion sequences of length $n$
@@ -327,7 +343,7 @@ theorem signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 :
 
 namespace signedInvSeq_wilf_b1b0_b10_b0b1_b00_b01_0b0
 
-open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 (Seen toggle toggle_bar_of_eq)
+open SignedInvSeqBarToggle
 
 private abbrev patterns (b : Bool) : Finset SignedPattern2 :=
   {⟨.gt, true, true⟩, ⟨.gt, true, false⟩, ⟨.lt, true, true⟩, ⟨.eq, true, b⟩,
@@ -363,8 +379,7 @@ private theorem toggle_avoids (e : Fin n → ℕ × Bool) (b : Bool)
 
 end signedInvSeq_wilf_b1b0_b10_b0b1_b00_b01_0b0
 
-open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 (card_eq_of_toggle) in
-open signedInvSeq_wilf_b1b0_b10_b0b1_b00_b01_0b0 in
+open SignedInvSeqBarToggle signedInvSeq_wilf_b1b0_b10_b0b1_b00_b01_0b0 in
 /-- **Mansour–Safadi Theorem 16: a Wilf-equivalence of six-pattern sets.** Length-2 signed
 patterns are written as in the paper, a bar marking a barred letter, and $B \sim C$ means that
 for every $n \ge 0$ the number $|\bar I_n(B)|$ of signed inversion sequences of length $n$

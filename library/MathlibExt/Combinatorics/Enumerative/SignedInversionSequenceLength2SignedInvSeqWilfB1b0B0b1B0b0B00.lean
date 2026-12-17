@@ -42,7 +42,7 @@ namespace MetaMathlibExt
 
 namespace signedInvSeq_wilf_b1b0_b0b1_b0b0_b00
 
-open signedInvSeq_wilf_b1b0_b0b1_b00_b01_1b0 (Seen toggle toggle_bar_of_eq card_eq_of_toggle)
+open SignedInvSeqBarToggle
 
 -- Forward toggle family: `fwdPatterns true` is B₂, `fwdPatterns false` is B₃.
 private abbrev fwdPatterns (b : Bool) : Finset SignedPattern2 :=
