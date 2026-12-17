@@ -20,3 +20,4 @@ Constraints on sequences of variables defined by context-free grammars, automata
 - [MDD consistency](mdd-consistency.md)
 - [MDD consistency for SEQUENCE is NP-hard](sequence-mdd-consistency-np-hard.md)
 - [MDD consistency by intersection with an exact MDD](mdd-consistency-by-intersection.md)
+- [Row differencing turns consecutive signed blocks into an incidence matrix](veinott-wagner-row-differencing.md)
