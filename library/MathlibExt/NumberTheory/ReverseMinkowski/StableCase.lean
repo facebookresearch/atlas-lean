@@ -29,13 +29,13 @@ import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 # The reverse Minkowski bound for stable lattices
 
 This file assembles the proof of the reverse Minkowski theorem of Regev and Stephens-Davidowitz
-from its ingredients, among them the `ℓℓ*` theorem (Theorem 4.8 of the paper,
+from its ingredients, among them the `ℓℓ*` theorem (Theorem 4.7 of arXiv:1611.05979v6,
 `MathlibExt.ConvexGeometry.exists_ellNorm_mul_ellNorm_innerPolar_le`).
 
 * `gaussMass_voronoiCell_ge_of_isStable`: for a stable full-rank lattice `L` of an
   `n`-dimensional space, the Voronoi cell of `L` has Gaussian measure at least `2/3` at the
-  parameter `1 / (10 (log n + 2))` (Proposition 4.14 in its Voronoi form). The proof is by
-  strong induction on `n`: a stable lattice minimizing the Voronoi mass either is a local
+  parameter `1 / (10 (log n + 2))`, the bound that the proof of Proposition 4.14 shows. The proof
+  is by strong induction on `n`: a stable lattice minimizing the Voronoi mass either is a local
   minimum among determinant-one lattices, so that its Voronoi cell is in isotropic Gaussian
   position and Bobkov's theorem and the good position bound apply, or splits along a primitive
   sublattice of determinant one, where the two smaller Voronoi cells are handled by induction and
@@ -44,15 +44,15 @@ from its ingredients, among them the `ℓℓ*` theorem (Theorem 4.8 of the paper
   `ρ_{1/t}(L) ≤ 3/2`, `t = 10 (log n + 2)`, for every full-rank lattice `L` all of whose
   sublattices have determinant at least one.
 
-In the boundary case the paper uses the Gaussian isoperimetric inequality (Lemma 4.11) and a
-numerical claim (Claim 4.13); here the dilation bound `1 - e^{-2 r τ} / 3` of
-`MathlibExt.GaussianMeasure.gaussMass_dilate_ge` suffices, because the two deficits are at most
-`(d/n)¹⁰/3` and `((n-d)/n)¹⁰/3`.
+In the boundary case the paper uses the concentration bound of Lemma 4.11, which rests on the
+Gaussian isoperimetric inequality (Theorem 4.10), and a numerical claim (Claim 4.13); here the
+dilation bound `1 - e^{-2 r τ} / 3` of `MathlibExt.GaussianMeasure.gaussMass_dilate_ge` suffices,
+because the two deficits are at most `(d/n)¹⁰/3` and `((n-d)/n)¹⁰/3`.
 
 ## References
 
-* O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024.
+* O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199
+  (2024); arXiv:1611.05979v6, Theorem 1.2, Proposition 4.14, Lemma 4.11 and Claim 4.13.
 -/
 
 @[expose] public section
@@ -63,22 +63,24 @@ namespace MathlibExt.GeometryOfNumbers
 
 set_option autoImplicit false
 
-/-- The parameter `10 (log n + 2)` is positive. -/
+/-- **Positivity of the parameter.** For every natural number $n$, the number
+$t_n = 10(\log n + 2)$, with the natural logarithm and the convention $\log 0 = 0$, is positive. -/
 theorem revMinkParam_pos (n : ℕ) : 0 < revMinkParam n := by
   unfold revMinkParam
   have : 0 ≤ Real.log n := Real.log_natCast_nonneg n
   positivity
 
-/-- The parameter `10 (log n + 2)` is monotone in `n ≥ 1`. -/
+/-- **Monotonicity of the parameter.** For natural numbers $1 \le m \le n$, $t_m \le t_n$, where
+$t_k = 10(\log k + 2)$ with the natural logarithm. -/
 theorem revMinkParam_le {m n : ℕ} (hm : 0 < m) (hmn : m ≤ n) : revMinkParam m ≤ revMinkParam n := by
   unfold revMinkParam
   have : Real.log m ≤ Real.log n :=
     Real.log_le_log (by exact_mod_cast hm) (by exact_mod_cast hmn)
   linarith
 
-/-- **The boundary case numerics.** For `0 < d < n`, if `a` and `b` exceed `1` minus a third of
-`exp (-(t_n - t_d))` and of `exp (-(t_n - t_{n-d}))`, with `t_k = 10 (log k + 2)`, then
-`a b ≥ 2/3`. -/
+/-- **The estimate for a split lattice.** Let $d$ and $n$ be natural numbers with $0 < d < n$, and
+write $t_k = 10(\log k + 2)$ with the natural logarithm. If real numbers $a$ and $b$ satisfy
+$a \ge 1 - e^{-(t_n - t_d)}/3$ and $b \ge 1 - e^{-(t_n - t_{n-d})}/3$, then $ab \ge 2/3$. -/
 theorem two_thirds_le_mul_of_boundary {n d : ℕ} (hd : 0 < d) (hdn : d < n) {a b : ℝ}
     (ha : 1 - Real.exp (-(revMinkParam n - revMinkParam d)) / 3 ≤ a)
     (hb : 1 - Real.exp (-(revMinkParam n - revMinkParam (n - d))) / 3 ≤ b) :
@@ -109,7 +111,9 @@ theorem two_thirds_le_mul_of_boundary {n d : ℕ} (hd : 0 < d) (hdn : d < n) {a 
       10 * (Real.log ((n - d : ℕ) : ℝ) + 2))) := (Real.exp_pos _).le
   nlinarith
 
-/-- In a zero-dimensional space, every Voronoi cell is the whole space. -/
+/-- **Voronoi cells in dimension zero.** Let $E$ be a real inner product space of dimension $0$ and
+$L$ a $\mathbb{Z}$-submodule of $E$. Then the Voronoi cell
+$V(L) = \{x \in E : \langle x, y \rangle \le \|y\|^2/2 \text{ for all } y \in L\}$ is all of $E$. -/
 theorem voronoiCell_eq_univ_of_finrank_eq_zero {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (h : finrank ℝ E = 0)
     (L : Submodule ℤ E) : voronoiCell L = Set.univ := by
@@ -119,10 +123,23 @@ theorem voronoiCell_eq_univ_of_finrank_eq_zero {E : Type*} [NormedAddCommGroup E
   intro y _
   simp [Subsingleton.elim y 0]
 
-/-- **Voronoi mass of stable lattices** (Proposition 4.14 of Regev and Stephens-Davidowitz, in its
-Voronoi-cell form). For a stable full-rank lattice `L` of an
-`n`-dimensional real inner product space, the Voronoi cell of `L` has Gaussian measure at least
-`2/3` at the parameter `1 / (10 (log n + 2))`. -/
+/-- **Gaussian measure of the Voronoi cell of a stable lattice.** Let $E$ be a real inner product
+space of finite dimension $n$, let $L \subseteq E$ be a full-rank lattice, that is, a discrete
+$\mathbb{Z}$-submodule of $E$ whose real span is $E$, and suppose $L$ is stable: $\det(L) = 1$ and
+$\det(L') \ge 1$ for every subgroup $L' \subseteq L$. Let $t = 10(\log n + 2)$, with the natural
+logarithm and the convention $\log 0 = 0$. Then the Voronoi cell
+$V(L) = \{x \in E : \langle x, y \rangle \le \|y\|^2/2 \text{ for all } y \in L\}$ satisfies
+$\gamma_{1/t}(V(L)) \ge 2/3$.
+
+The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis $b_1, \dots, b_k$ is
+$\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has determinant $1$), and a
+$\mathbb{Z}$-submodule that is not discrete is given determinant $0$. The Gaussian measure of a set
+$S \subseteq E$ with parameter $s > 0$ is $\gamma_s(S) = s^{-n} \int_S e^{-\pi \|x\|^2/s^2}\,dx$,
+for the Lebesgue measure that the inner product of $E$ defines and $n = \dim E$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, proof of Proposition 4.14, which shows this bound for every stable
+lattice. -/
 theorem gaussMass_voronoiCell_ge_of_isStable :
     ∀ (n : ℕ) (E : Type) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
       [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E], finrank ℝ E = n →
@@ -195,10 +212,19 @@ theorem gaussMass_voronoiCell_ge_of_isStable :
     exact (two_thirds_le_mul_of_boundary hd0 hdn' g₁ g₂).trans
       (gaussMass_voronoiCell_mul_le Ls L' hp hs)
 
-/-- **Reverse Minkowski bound** (Theorem 1.2 of Regev and Stephens-Davidowitz). Let `L` be a
-full-rank lattice of an `n`-dimensional real inner product space such that every sublattice of
-`L` has determinant at least one, and `t = 10 (log n + 2)`. Then
-`ρ_{1/t}(L) = ∑_{y ∈ L} exp (-π t² ‖y‖²) ≤ 3/2`. -/
+/-- **Reverse Minkowski theorem.** Let $E$ be a real inner product space of finite dimension $n$ and
+$L \subseteq E$ a full-rank lattice, that is, a discrete $\mathbb{Z}$-submodule of $E$ whose real
+span is $E$, such that every subgroup $L' \subseteq L$ has determinant $\det(L') \ge 1$. Let
+$t = 10(\log n + 2)$, with the natural logarithm and the convention $\log 0 = 0$. Then
+$\rho_{1/t}(L) = \sum_{y \in L} e^{-\pi t^2 \|y\|^2} \le 3/2$, where a sum that does not converge is
+given the value $0$.
+
+The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis $b_1, \dots, b_k$ is
+$\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has determinant $1$), and a
+$\mathbb{Z}$-submodule that is not discrete is given determinant $0$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Theorem 1.2. -/
 theorem latticeMass_le_three_halves (n : ℕ) (E : Type)
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
     [BorelSpace E] (hE : finrank ℝ E = n) (L : Submodule ℤ E) [DiscreteTopology L]

@@ -32,9 +32,8 @@ This file proves a quantitative form of Mahler's compactness theorem for stable 
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024, Proposition 2.5 (ii).
-* K. Mahler, *On lattice points in n-dimensional star bodies I. Existence theorems*, Proc. Roy.
-  Soc. London Ser. A 187 (1946), 151–187.
+  2024; arXiv:1611.05979v6, Proposition 2.5 (ii), which derives the compactness of the set of
+  stable lattices from Mahler's compactness theorem.
 -/
 
 @[expose] public section
@@ -48,8 +47,15 @@ open scoped RealInnerProductSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- The determinant of the `ℤ`-span of a `ℤ`-linearly independent finite family `v` is
-`√(det G)`, where `G` is the Gram matrix of `v`. -/
+/-- **Determinant of a lattice given by generators.** Let $E$ be a finite-dimensional real inner
+product space and $v_1, \dots, v_k$ vectors of $E$, linearly independent over $\mathbb{Z}$, such
+that the subgroup $\Lambda = \mathbb{Z}v_1 + \dots + \mathbb{Z}v_k$ they generate is discrete. Then
+$\det(\Lambda) = \sqrt{\det(\langle v_i, v_j \rangle)_{i,j}}$, the square root of the determinant of
+their Gram matrix.
+
+The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis $b_1, \dots, b_k$ is
+$\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has determinant $1$), and a
+$\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem latticeDet_span_of_linearIndependent {ι : Type*} [Fintype ι] [DecidableEq ι]
     {v : ι → E} (hv : LinearIndependent ℤ v) [DiscreteTopology (span ℤ (Set.range v))] :
     latticeDet (span ℤ (Set.range v)) = √(Matrix.gram ℝ v).det := by
@@ -58,15 +64,18 @@ theorem latticeDet_span_of_linearIndependent {ι : Type*} [Fintype ι] [Decidabl
   ext i
   simp [Basis.span_apply]
 
-/-- The `ℤ`-span of `finrank ℝ E` linearly independent vectors spans `E` over `ℝ`. -/
+/-- **Independent generators span the space.** Let $E$ be a real inner product space of finite
+dimension $n$ and $v_1, \dots, v_n$ vectors of $E$ that are linearly independent over $\mathbb{R}$.
+Then the subgroup $\mathbb{Z}v_1 + \dots + \mathbb{Z}v_n$ spans $E$ over $\mathbb{R}$. -/
 theorem span_span_of_linearIndependent {B : Fin (finrank ℝ E) → E}
     (hB : LinearIndependent ℝ B) : span ℝ (span ℤ (Set.range B) : Set E) = ⊤ := by
   rw [Submodule.span_span_of_tower]
   exact hB.span_eq_top_of_card_eq_finrank' (by simp)
 
-/-- **Short bases from short independent vectors.** If a discrete `ℤ`-submodule `L` of an
-`n`-dimensional real inner product space contains `n` linearly independent vectors of norm at most
-`R`, then `L` has a `ℤ`-basis of vectors of norm at most `n R`. -/
+/-- **Short bases from short independent vectors.** Let $E$ be a real inner product space of finite
+dimension $n$ and $L$ a discrete $\mathbb{Z}$-submodule of $E$ that contains $n$ vectors, linearly
+independent over $\mathbb{R}$, of norm at most $R$. Then $L$ has a $\mathbb{Z}$-basis
+$b_1, \dots, b_n$ with $\|b_i\| \le nR$ for every $i$. -/
 theorem exists_basis_norm_le_of_linearIndependent (L : Submodule ℤ E) [DiscreteTopology L]
     (v : Fin (finrank ℝ E) → E) (hv : LinearIndependent ℝ v) (hvL : ∀ i, v i ∈ L) {R : ℝ}
     (hR : ∀ i, ‖v i‖ ≤ R) :
@@ -260,13 +269,22 @@ theorem exists_basis_norm_le_of_linearIndependent (L : Submodule ℤ E) [Discret
   refine ⟨(Basis.span (hbR.restrict_scalars' ℤ)).map (LinearEquiv.ofEq _ _ hspan), fun i ↦ ?_⟩
   simpa [Basis.span_apply] using hbnorm i
 
-/-- The bound `n (√n ^ n + 1)` on the norms of the vectors of a reduced basis of a stable
-lattice of rank `n`. -/
+/-- **The norm bound for bases of stable lattices.** For a natural number $n$, the bound is
+$C_n = n\,(\sqrt{n}^{\,n} + 1)$, that is, $n(n^{n/2} + 1)$.
+
+Source: defined here. -/
 noncomputable def stableBasisBound (n : ℕ) : ℝ :=
   n * (√(n : ℝ) ^ n + 1)
 
-/-- **Short bases of stable lattices.** Every full-rank stable lattice of an `n`-dimensional real
-inner product space has a `ℤ`-basis of vectors of norm at most `stableBasisBound n`. -/
+/-- **Short bases of stable lattices.** Let $E$ be a real inner product space of finite dimension
+$n$ and $L \subseteq E$ a full-rank lattice, that is, a discrete $\mathbb{Z}$-submodule of $E$ whose
+real span is $E$, that is stable. Then $L$ has a $\mathbb{Z}$-basis $b_1, \dots, b_n$ with
+$\|b_i\| \le C_n = n\,(\sqrt{n}^{\,n} + 1)$ for every $i$.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem exists_basis_norm_le_of_isStable (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] (h : IsStable L) :
     ∃ b : Basis (Fin (finrank ℝ E)) ℤ L, ∀ i, ‖(b i : E)‖ ≤ stableBasisBound (finrank ℝ E) := by
@@ -313,16 +331,30 @@ theorem exists_basis_norm_le_of_isStable (L : Submodule ℤ E) [DiscreteTopology
     (R := √(n : ℝ) ^ n + 1) (fun i ↦ (hωL i).2.trans hr'.le)
   exact ⟨b, fun i ↦ (hb i).trans_eq rfl⟩
 
-/-- The set of linearly independent families `B : Fin n → E` (`n = finrank ℝ E`) of vectors of
-norm at most `stableBasisBound n` whose `ℤ`-span is a stable lattice. -/
+/-- **Short bases of stable lattices, as a set.** Let $E$ be a real inner product space of finite
+dimension $n$. This is the set $\mathcal{B}(E)$ of families $b = (b_1, \dots, b_n) \in E^n$ that are
+linearly independent over $\mathbb{R}$, satisfy $\|b_i\| \le C_n$ for every $i$, where
+$C_n = n\,(\sqrt{n}^{\,n} + 1)$, and generate a stable subgroup
+$\mathbb{Z}b_1 + \dots + \mathbb{Z}b_n$.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$.
+
+Source: defined here. -/
 def stableBases (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] : Set (Fin (finrank ℝ E) → E) :=
   {B | (∀ i, ‖B i‖ ≤ stableBasisBound (finrank ℝ E)) ∧ LinearIndependent ℝ B ∧
     IsStable (span ℤ (Set.range B))}
 
 omit [FiniteDimensional ℝ E] in
-/-- Integer combinations of a linearly independent family along an injective integer matrix are
-`ℤ`-linearly independent. -/
+/-- **Integer combinations of independent vectors.** Let $E$ be a real inner product space,
+$(b_i)_{i \in I}$ a finite family of vectors of $E$ that are linearly independent over $\mathbb{R}$,
+and $(z_{li})_{l \in K,\, i \in I}$ an integer matrix with finite index sets whose rows are linearly
+independent over $\mathbb{Z}$: the only integer vector $c$ with $\sum_l c_l z_{li} = 0$ for every
+$i$ is $c = 0$. Then the vectors $w_l = \sum_i z_{li} b_i$ are linearly independent over
+$\mathbb{Z}$. -/
 theorem linearIndependent_int_comb {ι κ : Type*} [Fintype ι] [Fintype κ] {B : ι → E}
     (hB : LinearIndependent ℝ B) (Z : κ → ι → ℤ)
     (hZ : ∀ c : κ → ℤ, (∀ i, ∑ l, c l * Z l i = 0) → ∀ l, c l = 0) :
@@ -339,7 +371,11 @@ theorem linearIndependent_int_comb {ι κ : Type*} [Fintype ι] [Fintype κ] {B 
   exact_mod_cast this i
 
 omit [FiniteDimensional ℝ E] in
-/-- The continuous function `B ↦ det (gram (∑ i, Z l i • B i))`. -/
+/-- **Gram determinants of integer combinations vary continuously.** Let $E$ be a real inner product
+space and $(z_{li})_{l \in K,\, i \in I}$ an integer matrix with finite index sets. The map that
+sends a family $(b_i)_{i \in I}$ of vectors of $E$ to the Gram determinant
+$\det(\langle w_l, w_{l'} \rangle)_{l,l'}$ of the vectors $w_l = \sum_i z_{li} b_i$ is continuous on
+$E^I$. -/
 theorem continuous_det_gram_int_comb {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
     (Z : κ → ι → ℤ) :
     Continuous fun B : ι → E ↦ (Matrix.gram ℝ (fun l ↦ ∑ i, Z l i • B i)).det := by
@@ -348,7 +384,20 @@ theorem continuous_det_gram_int_comb {ι κ : Type*} [Fintype ι] [Fintype κ] [
   simp only [Matrix.gram, Matrix.of_apply]
   exact Continuous.inner (by fun_prop) (by fun_prop)
 
-/-- **Mahler-type compactness.** The set `stableBases E` is compact. -/
+/-- **Compactness of the short bases of stable lattices.** Let $E$ be a real inner product space of
+finite dimension $n$. Then the set $\mathcal{B}(E)$ of families $b = (b_1, \dots, b_n) \in E^n$ that
+are linearly independent over $\mathbb{R}$, satisfy $\|b_i\| \le C_n$ for every $i$, where
+$C_n = n\,(\sqrt{n}^{\,n} + 1)$, and generate a stable subgroup
+$\mathbb{Z}b_1 + \dots + \mathbb{Z}b_n$ is compact in $E^n$.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Proposition 2.5 (ii), where compactness is stated for the set of
+stable lattices rather than for their bases. -/
 theorem isCompact_stableBases : IsCompact (stableBases E) := by
   classical
   set n := finrank ℝ E
