@@ -22,19 +22,18 @@ open Domains.Chemistry.ElectronicStructure
 /-- Klyachko's theorem, part 1. For $N = n + 1 \le d$, the set $\Sigma_{N, d}$ of decreasingly
 ordered spectra of one-particle reduced density matrices of normalized pure $N$-fermion states
 on $\mathbb C^d$ is convex, and there are finitely many pairs
-$(\kappa, c) \in \mathbb Z^d \times \mathbb Z$ such that a decreasing
+$(\kappa, c) \in \mathbb R^d \times \mathbb R$ such that a decreasing
 $\lambda \in \mathbb R^d$ lies in $\Sigma_{N, d}$ if and only if $\sum_i\lambda_i = N$ and
 $\sum_i\kappa_i\lambda_i \ge c$ for each of them.
 
 Source: M. Altunbulak and A. Klyachko, *The Pauli Principle Revisited*, Communications in
 Mathematical Physics 282 (2008), 287–322, §3.2, Theorem 2 and the paragraph after its proof,
-and §3.2.2; numbers from arXiv:0802.0918v1; https://doi.org/10.1007/s00220-008-0552-z. The
-source does not state that the coefficients can be taken to be integers. -/
+and §3.2.2; numbers from arXiv:0802.0918v1; https://doi.org/10.1007/s00220-008-0552-z. -/
 public theorem_wanted klyachko_polytope (n d : ℕ) (hnd : n + 1 ≤ d) :
     Convex ℝ (pureStateSpectra n d) ∧
-    ∃ F : Finset ((Fin d → ℤ) × ℤ), ∀ lam : Fin d → ℝ, Antitone lam →
+    ∃ F : Finset ((Fin d → ℝ) × ℝ), ∀ lam : Fin d → ℝ, Antitone lam →
       (lam ∈ pureStateSpectra n d ↔
-        ∑ i, lam i = (n + 1 : ℕ) ∧ ∀ p ∈ F, (p.2 : ℝ) ≤ ∑ i, (p.1 i : ℝ) * lam i)
+        ∑ i, lam i = (n + 1 : ℕ) ∧ ∀ p ∈ F, p.2 ≤ ∑ i, p.1 i * lam i)
 
 /-- Klyachko's theorem, part 2. For $N = n + 1 \le d$, a Hermitian complex $d \times d$ matrix
 $\gamma$ is the one-particle reduced density matrix, normalized to trace $N$, of a normalized

@@ -55,14 +55,14 @@ Here an infimum of a set of reals that is empty or not bounded below, an integra
 that is not integrable, and a quotient by $0$ are $0$.
 
 Source: E. H. Lieb and B. Simon, *The Hartree-Fock theory for Coulomb systems*, Communications
-in Mathematical Physics 53 (1977), 185–194, abstract (minimizing solutions of the Hartree–Fock
-equations for neutral atoms and molecules and positive ions);
+in Mathematical Physics 53 (1977), 185–194, §2, Theorem 2.4 and its proof, p. 191 (for
+$N < Z + 1$, a minimizer exists, its orbitals after a unitary change solve the Hartree–Fock
+equations, and all $\varepsilon_i < 0$), with the Hartree–Fock equations (7) and the remark on
+the unitary change, p. 187; the paper takes the kinetic energy $-\Delta$ and two spin states,
+and notes on p. 185 that $q$ spin states need only notational changes;
 https://doi.org/10.1007/bf01609845. Part 1 for one nucleus and two spin values: J. P. Solovej,
 *The ionization conjecture in Hartree–Fock theory*, Annals of Mathematics 158 (2003), 509–576,
-§3, Theorem 3.4; https://doi.org/10.4007/annals.2003.158.509. The read sources do not state the
-negativity of the orbital energies; J. P. Solovej, *The ionization conjecture in Hartree–Fock
-theory*, Annals of Mathematics 158 (2003), 509–576, §3, the paragraph after Eq. (30), states
-$\varepsilon_i \le 0$ for atoms. -/
+§3, Theorem 3.4; https://doi.org/10.4007/annals.2003.158.509. -/
 public theorem_wanted lieb_simon_hartree_fock_existence (q : ℕ) (hq : 1 ≤ q) (N : ℕ)
     (K : ℕ) (hK : 1 ≤ K) (Z : Fin K → ℝ) (hZ : ∀ k, 0 < Z k) (R : Fin K → PhysicalSpace)
     (hR : Function.Injective R) (hN : (N : ℝ) < ∑ k, Z k + 1) :

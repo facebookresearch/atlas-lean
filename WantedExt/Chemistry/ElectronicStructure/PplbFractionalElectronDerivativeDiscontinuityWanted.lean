@@ -31,10 +31,15 @@ infimum of a set of reals that is empty or not bounded below, an integral of a f
 not integrable, the sum of a series that does not converge, and a quotient by $0$ are $0$.
 
 Source: J. P. Perdew, R. G. Parr, M. Levy and J. L. Balduz, *Density-Functional Theory for
-Fractional Particle Number: Derivative Discontinuities of the Energy*, Physical Review Letters
-49 (1982), 1691–1694, abstract (the lowest average energy is a series of straight line segments
-with slope discontinuities at integers); https://doi.org/10.1103/physrevlett.49.1691. The source
-does not state the lower convex envelope. -/
+Fractional Particle Number: Derivative Discontinuities of the Energy*, Physical Review Letters 49
+(1982), 1691–1694, abstract (the lowest average energy is a series of straight line segments with
+slope discontinuities at integers); https://doi.org/10.1103/physrevlett.49.1691. The lower convex
+envelope: M. Lewin, E. H. Lieb and R. Seiringer, *Universal Functionals in Density Functional
+Theory*, in *Density Functional Theory*, Springer (2023), 115–182, §2.3, Eq. (17), second equality
+(the grand-canonical energy at mean particle number $\lambda$ is the infimum of $\sum_n\alpha_nE_n$
+over $\alpha_n \ge 0$ with $\sum_n\alpha_n = 1$ and $\sum_n n\alpha_n = \lambda$), and the paragraph
+on the case where Eq. (18) fails (it is the convex hull of $n \mapsto E_n$); numbers from
+arXiv:1912.10424v4; https://doi.org/10.1007/978-3-031-22340-2_3. -/
 public theorem_wanted ensembleEnergy_eq_lowerConvexEnvelope (q : ℕ) (hq : 1 ≤ q) (K : ℕ)
     (hK : 1 ≤ K) (Z : Fin K → ℝ) (hZ : ∀ k, 0 < Z k) (R : Fin K → PhysicalSpace)
     (hR : Function.Injective R) :
@@ -78,10 +83,14 @@ $E_{n+1} - E_n \le E_{n+2} - E_{n+1}$ for every $n \ge 0$, then $\mathcal E(n) =
 every $n \ge 0$.
 
 Source: J. P. Perdew, R. G. Parr, M. Levy and J. L. Balduz, *Density-Functional Theory for
-Fractional Particle Number: Derivative Discontinuities of the Energy*, Physical Review Letters
-49 (1982), 1691–1694, abstract (the curve of lowest average energy through the integer
-energies); https://doi.org/10.1103/physrevlett.49.1691. The source does not state the convexity
-hypothesis. -/
+Fractional Particle Number: Derivative Discontinuities of the Energy*, Physical Review Letters 49
+(1982), 1691–1694, abstract (the curve of lowest average energy through the integer energies);
+https://doi.org/10.1103/physrevlett.49.1691. The convex case: M. Lewin, E. H. Lieb and R. Seiringer,
+*Universal Functionals in Density Functional Theory*, in *Density Functional Theory*, Springer
+(2023), 115–182, §2.3, Eq. (18) and the sentence after it (if $E_n - E_{n-1} \le E_{n+1} - E_n$ for
+all $n \ge 1$, the grand-canonical energy is $(1 - \theta)E_N + \theta E_{N+1}$ at $N + \theta$, so
+it equals $E_N$ at every integer $N$); numbers from arXiv:1912.10424v4;
+https://doi.org/10.1007/978-3-031-22340-2_3. -/
 public theorem_wanted ensembleEnergy_natCast_of_convex (q : ℕ) (hq : 1 ≤ q) (K : ℕ)
     (hK : 1 ≤ K) (Z : Fin K → ℝ) (hZ : ∀ k, 0 < Z k) (R : Fin K → PhysicalSpace)
     (hR : Function.Injective R)
