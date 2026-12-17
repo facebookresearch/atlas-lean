@@ -43,7 +43,7 @@ Start from a finitely presented group $Q$ with a finite $2$-dimensional classify
 - Prove that the fundamental group of a compact non-positively curved space is torsion-free (used without proof in Baumslag, Bridson, Miller and Short, 2000, paragraph after Theorem 3.1, p. 466, citing M. R. Bridson and A. Haefliger, *Metric spaces of non-positive curvature*, Springer, 1999).
 - Prove that the fundamental group of a compact strictly negatively curved $2$-complex is [word-hyperbolic](../../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) (used without proof in Baumslag, Bridson, Miller and Short, 2000, paragraph after Theorem 3.1, p. 466, and Introduction, item (1), p. 459, citing M. R. Bridson and A. Haefliger, *Metric spaces of non-positive curvature*, Springer, 1999, and M. Gromov, *Hyperbolic groups*, in *Essays on group theory*, MSRI Publ. 8, Springer, 1987).
 - Prove that a torsion-free group containing an infinite cyclic subgroup of finite index is infinite cyclic (used without proof in Baumslag, Bridson, Miller and Short, 2000, paragraph after Theorem 3.1, p. 466).
-- Prove that a word $w$ in the generators $(x_i,1)$ of $\Gamma\times\Gamma$ defines an element of $P$ if and only if the same word in the generators $x_i$ represents $1$ in $Q$ (Baumslag, Bridson, Miller and Short, 2000, proof of Theorem A′, p. 467).
+- Prove that a word $w$ in the generators $(x_i,1)$ of $\Gamma\times\Gamma$ lies in $P$ exactly when the corresponding word in the $x_i$ is trivial in $Q$ (Baumslag, Bridson, Miller and Short, 2000, proof of Theorem A′, p. 467).
 
 ## Sources
 
