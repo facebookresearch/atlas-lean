@@ -17,8 +17,8 @@ import Mathlib.Topology.Order.LiminfLimsup
 # Cauchy's root test with the extended limit superior
 
 Jiří Lebl, *Basic Analysis I*, v6.3, §2.6.1, Proposition 2.6.1, p. 100. The index $n$ starts
-at zero here; the root of the first term is the first root. Neither a root limit nor a bound on
-the sequence of roots is required.
+at zero here: the term $a_n$ is paired with its $(n+1)$st root $|a_n|^{1/(n+1)}$. Neither a root
+limit nor a bound on the sequence of roots is required.
 -/
 
 @[expose] public section
@@ -65,7 +65,7 @@ $\limsup_{n\to\infty}|a_n|^{1/(n+1)}>1$, allowing the value $+\infty$, then the 
 sums $\sum_{n=0}^{N-1}a_n$ have no finite limit as $N\to\infty$.
 
 Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/), §2.6.1,
-Proposition 2.6.1(ii), including the footnote on $L=+\infty$, p. 100. -/
+Proposition 2.6.1(ii), including the footnote on a limit superior equal to $+\infty$, p. 100. -/
 theorem not_orderedHasSum_of_one_lt_rootLimsup {a : ℕ → ℝ} (h : 1 < rootLimsup a) (s : ℝ) :
     ¬ OrderedHasSum a s := by
   intro hs
