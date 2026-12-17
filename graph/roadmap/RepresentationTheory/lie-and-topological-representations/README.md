@@ -23,3 +23,6 @@ Representations of infinite groups and Lie algebras: continuous and unitary repr
 - [Unitary representations of locally compact groups and representations of compact groups](unitary-representations-and-representations-of-compact-groups.md)
 - [Vector-valued integrals and distributions on Lie groups](vector-valued-integrals-and-distributions-on-lie-groups.md)
 - [Lie's theorem: a common eigenvector for a solvable Lie algebra](lie-theorem.md)
+- [The positive Hermitian factor in a real adjoint group](adjoint-positive-factor-logarithm.md)
+- [Polar product homeomorphism for a real adjoint group](adjoint-matrix-polar-product.md)
+- [Maximality of the compact factor in a real adjoint group](adjoint-unitary-subgroup-maximality.md)
