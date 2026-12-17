@@ -9,6 +9,10 @@ Multi-reservoir linear carbon-cycle impulse response functions, cumulative emiss
 - [Friedlingstein linear climate–carbon feedback decomposition and gain](friedlingstein-climate-carbon-feedback-gain.md)
 - [Transient climate response to cumulative emissions (TCRE)](transient-climate-response-to-cumulative-emissions.md)
 - [Nonlinear Earth-system carbon-cycle feedbacks, zero-emissions commitment, and millennial drawdown](earth-system-permafrost-and-carbonate-tipping-frontier.md)
+- [Zero-emissions commitment at an elapsed time](zero-emissions-commitment.md)
+- [Logarithmic radiative forcing from atmospheric carbon dioxide](logarithmic-carbon-dioxide-forcing.md)
+- [Post-cessation temperature tendency from carbon and heat uptake](post-cessation-temperature-tendency.md)
+- [Carbonate-ion dependence of calcium carbonate burial in GEOCYC](geocyc-carbonate-burial-law.md)
 
 ## Related topics
 
