@@ -1,8 +1,9 @@
 # Principal-value integrals of Chebyshev polynomials (Glauert's integrals)
 
-Let $T_n$ and $U_n$ be the Chebyshev polynomials of the first and second kinds, so that
-$T_n(\cos\theta) = \cos n\theta$ and $U_n(\cos\theta) = \sin((n + 1)\theta)/\sin\theta$, with the convention
-$U_{-1} = 0$. For every $x \in (-1, 1)$,
+Let $T_n$ and $U_n$ be the Chebyshev polynomials of the first and second kinds, so that, for every integer
+$n \ge 0$ and every $\theta$ with $0 < \theta < \pi$, $T_n(\cos\theta) = \cos n\theta$ and
+$U_n(\cos\theta) = \sin((n + 1)\theta)/\sin\theta$; separately, $U_{-1} = 0$ by convention. For every
+$x \in (-1, 1)$,
 
 $$
 \mathrm{p.v.}\!\int_{-1}^{1} \frac{T_n(y)}{(y - x)\sqrt{1 - y^2}}\,dy = \pi\,U_{n-1}(x) \qquad (n \ge 0),
