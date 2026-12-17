@@ -25,3 +25,7 @@ Session types for the π-calculus: binary protocols and their duality, linear en
 - [Equality of session types with arithmetic refinements is undecidable](arithmetic-refinement-type-equality-undecidable.md)
 - [Two-counter session types](two-counter-session-types.md)
 - [Formation, equivalence and duality of two-counter session types are undecidable](formation-equivalence-and-duality-of-two-counter.md)
+- [Queue machines](queue-machine.md)
+- [Encoding queue-machine configurations as deconfined global types with queues](queue-machine-global-type-encoding.md)
+- [Diverging queue-machine configurations encode to balanced configurations](divergent-queue-machines-balance.md)
+- [Queue-machine steps preserve balancing of the encoding](queue-steps-preserve-encoded-balance.md)
