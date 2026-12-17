@@ -1,6 +1,6 @@
 # Newton–Cartan spacetime structure
 
-**Definition.** A Newton–Cartan spacetime is a classical spacetime $(M, t_a, h^{ab}, \nabla)$ whose curvature satisfies Trautman's conditions $R^a{}_b{}^c{}_d = R^c{}_d{}^a{}_b$ and $R^{ab}{}_{cd} = 0$; it models gravitating matter of density $\rho$ when its Ricci tensor is $R_{ab} = 4\pi\rho\, t_a t_b$, Cartan's curved form of Newton's theory.
+**Definition (Malament, Chapter 4 (not read; unverified)).** A Newton–Cartan spacetime is a classical spacetime $(M, t_a, h^{ab}, \nabla)$ satisfying $R^a{}_b{}^c{}_d = R^c{}_d{}^a{}_b$ and $R^{ab}{}_{cd} = 0$, and the geometrized Poisson equation $R_{ab} = 4\pi\rho\, t_a t_b$ for mass density $\rho$.
 
 Setting. $(M, t_a, h^{ab}, \nabla)$ is a classical spacetime as on [Aristotelian and Galilean spacetime](aristotelian-and-galilean-spacetime.md): $M$ is a smooth connected four-manifold, $t_a$ a nowhere-vanishing closed one-form, $h^{ab}$ a smooth symmetric tensor field of signature $(0, +, +, +)$ with $h^{ab} t_b = 0$, and $\nabla$ a torsion-free connection with $\nabla_a t_b = 0$ and $\nabla_a h^{bc} = 0$. The connection need not be flat. Its curvature is $R(X, Y)Z = \nabla_X \nabla_Y Z - \nabla_Y \nabla_X Z - \nabla_{[X, Y]} Z$, with components $R^a{}_{bcd}$ defined by $(R(X, Y)Z)^a = R^a{}_{bcd} Z^b X^c Y^d$, and Ricci tensor $R_{bd} = R^a{}_{bad}$. Indices are raised only with $h^{ab}$: $R^a{}_b{}^c{}_d = h^{cm} R^a{}_{bmd}$ and $R^{ab}{}_{cd} = h^{bm} R^a{}_{mcd}$. Both conditions below are unchanged if the curvature is defined with the opposite overall sign.
 
@@ -13,11 +13,7 @@ Setting. $(M, t_a, h^{ab}, \nabla)$ is a classical spacetime as on [Aristotelian
     R_{ab} = 4\pi \rho\, t_a t_b .
     $$
 
-Consequences of the definition:
-
-- The condition $R^{ab}{}_{cd} = 0$ implies $R^{abcd} = h^{cm} h^{dn} R^{ab}{}_{mn} = 0$, that is $R(X, Y)Z = 0$ for all spacelike $X, Y, Z$. Since $\nabla$ preserves $t_a$ and $h^{ab}$, it restricts on each simultaneity slice to the Levi-Civita connection of the induced Riemannian metric, so every slice is flat.
-- Every Galilean spacetime, with its flat connection, is a Newton–Cartan spacetime satisfying the geometrized Poisson equation with $\rho = 0$.
-- Future-directed timelike $\nabla$-geodesics are the worldlines of freely falling test particles; there is no separate gravitational force, and gravity appears only through the curvature of $\nabla$.
+Future-directed timelike $\nabla$-geodesics model the worldlines of freely falling test particles (Malament, Chapter 4 (not read; unverified)).
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # Causal sets and Malament's theorem
 
-**Theorem (Malament 1977).** A bijection between two future- and past-distinguishing spacetimes of dimension at least three that preserves the chronological relation in both directions is a smooth conformal isometry. This is the theorem behind causal set models, which take a locally finite partial order as the fundamental structure of spacetime.
+**Theorem (Penrose, §33.1 (not read; unverified)).** Penrose (§33.1) states that a bijection between future- and past-distinguishing spacetimes of dimension $\ge 3$ preserving the chronological relation in both directions is a smooth conformal isometry, motivating locally finite causal-set models.
 
 Setting. Spacetimes are connected, smooth, time-oriented Lorentzian manifolds of signature $(-, +, \dots, +)$; $p \ll q$ is the chronological relation and $I^\pm(p)$ the chronological future and past ([chronological and causal futures](../causal-hierarchy-and-einstein-cauchy-problem/chronological-and-causal-futures.md)). A spacetime is **future-distinguishing** if $I^+(p) = I^+(q)$ implies $p = q$ and **past-distinguishing** if $I^-(p) = I^-(q)$ implies $p = q$ ([causal hierarchy](../causal-hierarchy-and-einstein-cauchy-problem/lorentzian-causal-hierarchy.md)).
 
@@ -13,7 +13,7 @@ Setting. Spacetimes are connected, smooth, time-oriented Lorentzian manifolds of
 
     then $f$ is a homeomorphism, indeed a smooth diffeomorphism, and there is a smooth function $\Omega > 0$ on $M$ with $f^* g' = \Omega^2 g$.
 
-Thus, on such spacetimes, the chronological order determines the topology, the differentiable structure and the conformal class of the metric, leaving only a volume factor. The causal set programme (Bombelli, Lee, Meyer and Sorkin) models spacetime by a causal set, whose counting measure is proposed to supply that factor; it is a proposal for quantum gravity without experimental confirmation, and the statements above are theorems about spacetimes and definitions of discrete orders, not claims about nature.
+Thus, on such spacetimes, the chronological order determines the topology, the differentiable structure and the conformal class of the metric, leaving only a volume factor. The causal-set programme (Penrose, §33.1 (not read; unverified)) models spacetime by a causal set whose counting measure supplies that volume factor; it is a proposal for quantum gravity without experimental confirmation.
 
 ## Depends on
 
@@ -24,10 +24,6 @@ Thus, on such spacetimes, the chronological order determines the topology, the d
 
 - [Chronological and causal futures and the push-up property](../causal-hierarchy-and-einstein-cauchy-problem/chronological-and-causal-futures.md)
 - [Lorentzian causal hierarchy of spacetimes](../causal-hierarchy-and-einstein-cauchy-problem/lorentzian-causal-hierarchy.md)
-
-## Remarks
-
-Hawking, King and McCarthy proved the conclusion for strongly causal spacetimes under the extra hypothesis that $f$ is a homeomorphism; Malament dropped the continuity hypothesis, weakening strong causality to future and past distinguishability, by showing that the chronological relation determines the class of continuous timelike curves and hence the topology.
 
 ## Sources
 

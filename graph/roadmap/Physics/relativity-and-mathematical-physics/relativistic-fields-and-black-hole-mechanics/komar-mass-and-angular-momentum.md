@@ -1,8 +1,8 @@
 # Komar mass, Komar angular momentum and the Smarr formula
 
-**Definition.** For a Killing field $\xi$ and a closed oriented surface $S$, the Komar integral is $-\frac{1}{8\pi}\oint_S \star d\xi^\flat$. Taken at infinity for the stationary and axial Killing fields it gives the Komar mass $M$ and angular momentum $J$; it depends only on the homology class of $S$ where $R^a{}_b\xi^b = 0$, and for vacuum black holes $M = \kappa A/4\pi + 2\Omega_H J$.
+**Definition (Wald, §11.2 and §12.3 (not read; unverified)).** For a Killing field $\xi$ and closed oriented surface $S$, the Komar integral $-\frac{1}{8\pi}\oint_S \star d\xi^\flat$ defines Komar mass $M$ and angular momentum $J$ at infinity, is homology-invariant where $R^a{}_b\xi^b = 0$, and satisfies $M = \kappa A/4\pi + 2\Omega_H J$ for stationary vacuum black holes.
 
-Setting. $(M, g)$ is a smooth, oriented and time-oriented Lorentzian four-manifold of signature $(-, +, +, +)$ with Levi-Civita connection $\nabla$, Ricci tensor $R_{ab}$ and volume form $\epsilon_{abcd}$; units are $G = c = 1$. For a vector field $\xi$, $\xi^\flat = g(\xi, \cdot)$, and for a two-form $F$, $(\star F)_{ab} = \tfrac12 \epsilon_{abcd} F^{cd}$. Closed surfaces are compact, oriented, embedded and two-dimensional, and are oriented as boundaries of spacelike hypersurfaces with the convention of Wald (§11.2) under which the Schwarzschild solution of mass $M > 0$ has Komar mass $M$.
+Setting. $(M, g)$ is a smooth, oriented and time-oriented Lorentzian four-manifold of signature $(-, +, +, +)$ with Levi-Civita connection $\nabla$, Ricci tensor $R_{ab}$ and volume form $\epsilon_{abcd}$; units are $G = c = 1$. For a vector field $\xi$, $\xi^\flat = g(\xi, \cdot)$, and for a two-form $F$, $(\star F)_{ab} = \tfrac12 \epsilon_{abcd} F^{cd}$. Closed surfaces are compact, oriented, embedded and two-dimensional, and are oriented as boundaries of spacelike hypersurfaces with the convention of Wald (§11.2 (not read; unverified)) under which the Schwarzschild solution of mass $M > 0$ has Komar mass $M$.
 
 1. (Komar integral.) For a Killing field $\xi$, $(d\xi^\flat)_{ab} = 2\nabla_a\xi_b$, so $\star d\xi^\flat = \epsilon_{abcd}\nabla^c\xi^d$, and for a closed surface $S$
 
@@ -37,10 +37,6 @@ Setting. $(M, g)$ is a smooth, oriented and time-oriented Lorentzian four-manifo
 - [Einstein field equation with matter and cosmological constant](../../physical-cosmology/general-relativity-foundations/einstein-equation-with-matter.md)
 - [Kerr metric in Boyer–Lindquist coordinates](../../physical-cosmology/rotating-black-holes/kerr-metric-boyer-lindquist.md)
 - [Surface gravity of a Killing horizon and the zeroth law](killing-horizon-surface-gravity-zeroth-law.md)
-
-## Remarks
-
-In part 4, Stokes's theorem on a spacelike hypersurface between a horizon cross-section and infinity, part 2, and the constancy of $\kappa$ reduce the horizon integral of $\chi$ to $\kappa A/4\pi$. For Kerr, with $\kappa = \sqrt{M^2 - a^2}/(2Mr_+)$, $A = 8\pi M r_+$ ([irreducible mass](../../physical-cosmology/rotating-black-holes/kerr-irreducible-mass.md)) and $\Omega_H = a/(2Mr_+)$ ([frame dragging](../../physical-cosmology/rotating-black-holes/kerr-frame-dragging.md)), the right side of the Smarr formula is $\sqrt{M^2 - a^2} + a^2/r_+ = M$. Outside vacuum, the difference $K_\xi(S_2) - K_\xi(S_1)$ is a volume integral of $R_{ab}$, which Einstein's equation turns into an integral of the matter stress–energy.
 
 ## Sources
 

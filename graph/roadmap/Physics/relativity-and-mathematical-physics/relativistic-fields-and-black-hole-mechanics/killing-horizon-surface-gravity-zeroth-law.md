@@ -1,6 +1,6 @@
 # Surface gravity of a Killing horizon and the zeroth law
 
-**Theorem.** The surface gravity $\kappa$ of a Killing horizon, defined by $\chi^b\nabla_b\chi^a = \kappa\chi^a$, is constant along each null generator; it is constant on each null hypersurface of a bifurcate Killing horizon (Kay–Wald), and, by the zeroth law of black-hole mechanics, on every connected Killing horizon when Einstein's equation holds with matter obeying the dominant energy condition.
+**Theorem.** The surface gravity $\kappa$ of a Killing horizon ($\chi^b\nabla_b\chi^a = \kappa\chi^a$) is constant along each null generator and, under Einstein's equation with the dominant energy condition, on every connected Killing horizon (Wald, *Living Rev. Relativ.*, §2); Wald (*General Relativity*, §12.5 (not read; unverified)) also states constancy on bifurcate Killing horizons.
 
 Setting. $(M, g)$ is a smooth time-oriented Lorentzian manifold of dimension $n \ge 3$ and signature $(-, +, \dots, +)$ with Levi-Civita connection $\nabla$, and $\chi$ is a Killing vector field. A **Killing horizon** of $\chi$ is a smooth embedded null hypersurface $N \subset M$ such that $\chi$ vanishes nowhere on $N$ and is normal to $N$ at every point of $N$; then $\chi$ is null and tangent to $N$, and its integral curves on $N$ are reparametrized null generators of $N$. Since $\chi^b\chi_b = 0$ on $N$, the gradient $\nabla_a(\chi^b\chi_b)$ is normal to $N$, so there is a unique function $\kappa : N \to \mathbb{R}$, the **surface gravity**, with
 
@@ -10,8 +10,8 @@ $$
 
 Rescaling $\chi$ by a constant $c \neq 0$ multiplies $\kappa$ by $c$.
 
-1. (Along generators.) $\chi^a \nabla_a \kappa = 0$ on $N$, and $\kappa^2 = -\tfrac12 (\nabla_a\chi_b)(\nabla^a\chi^b)$ on $N$.
-2. (Bifurcate horizons.) Let $N_1, N_2$ be null hypersurfaces meeting transversally in a smooth spacelike surface $S$ of codimension two, with $\chi = 0$ on $S$, such that $N_i \setminus S$ is a Killing horizon of $\chi$ for $i = 1, 2$. Then $\kappa$ is constant on each connected component of $N_1 \setminus S$ and of $N_2 \setminus S$. No field equation is used.
+1. (Along generators.) $\chi^a \nabla_a \kappa = 0$ on $N$ (Wald, *Living Rev. Relativ.*, §2); Wald (*General Relativity*, §12.5 (not read; unverified)) also states $\kappa^2 = -\tfrac12 (\nabla_a\chi_b)(\nabla^a\chi^b)$ on $N$.
+2. (Bifurcate horizons; Wald, *General Relativity*, §12.5 (not read; unverified).) Let $N_1, N_2$ be null hypersurfaces meeting transversally in a smooth spacelike surface $S$ of codimension two, with $\chi = 0$ on $S$, such that $N_i \setminus S$ is a Killing horizon of $\chi$ for $i = 1, 2$. Then $\kappa$ is constant on each connected component of $N_1 \setminus S$ and of $N_2 \setminus S$. No field equation is used.
 3. (Zeroth law.) Let $n = 4$ and suppose $g$ satisfies Einstein's equation $G_{ab} = 8\pi T_{ab}$ (units $G = c = 1$) with a stress–energy tensor obeying the dominant energy condition: $-T^a{}_b u^b$ is future-directed causal or zero for every future-directed causal $u$. Then $\kappa$ is constant on every connected Killing horizon of $\chi$.
 
 ## Depends on

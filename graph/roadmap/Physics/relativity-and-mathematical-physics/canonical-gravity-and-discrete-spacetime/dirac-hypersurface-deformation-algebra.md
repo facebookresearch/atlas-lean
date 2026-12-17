@@ -1,6 +1,6 @@
 # Dirac's hypersurface-deformation algebra
 
-**Theorem (Dirac 1958).** The smeared ADM constraints close under Poisson brackets: $\{D[\vec N], D[\vec M]\} = D[[\vec N, \vec M]]$, $\{D[\vec N], H[M]\} = H[N^i\partial_i M]$ and $\{H[N], H[M]\} = D[q^{ij}(N\partial_j M - M\partial_j N)]$. The last bracket has structure functions depending on $q_{ij}$, so the constraints form a first-class system but not a Lie algebra.
+**Theorem (Thiemann, Chapter 1 (not read; unverified)).** The smeared ADM constraints close under Poisson brackets: $\{D[\vec N], D[\vec M]\} = D[[\vec N, \vec M]]$, $\{D[\vec N], H[M]\} = H[N^i\partial_i M]$, and $\{H[N], H[M]\} = D[q^{ij}(N\partial_j M - M\partial_j N)]$, forming a first-class system with $q_{ij}$-dependent structure functions.
 
 Setting. Units with $16\pi G = 1$. $\Sigma$ is a closed oriented three-manifold; the phase space consists of pairs $(q_{ij}, \pi^{ij})$ of a smooth Riemannian metric and a smooth symmetric tensor density of weight one on $\Sigma$, with canonical brackets
 
@@ -38,7 +38,7 @@ $$
 
 ## Remarks
 
-The normal–normal bracket comes only from the cross terms between the kinetic and potential parts of $H[N]$ and $H[M]$; after integration by parts it reduces to $2\int_\Sigma \pi^{ij}(N D_iD_jM - M D_iD_jN)\, d^3x$, which equals $D[q^{ij}(N\partial_jM - M\partial_jN)]$. The brackets reproduce the commutators of deformations of a spacelike hypersurface embedded in a Lorentzian spacetime; Hojman, Kuchař and Teitelboim showed that, conversely, this deformation algebra together with some further assumptions characterizes the Hamiltonian of general relativity. Reversing the sign convention of the Poisson bracket reverses the signs on the right-hand sides.
+Reversing the sign convention of the Poisson bracket reverses the signs on the right-hand sides.
 
 ## Sources
 

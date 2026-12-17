@@ -1,6 +1,6 @@
 # Aristotelian and Galilean spacetime
 
-**Definition.** Galilean spacetime is a four-dimensional real affine space with a closed temporal one-form, a degenerate spatial cometric annihilating it and a flat, torsion-free connection compatible with both. Aristotelian spacetime adds a parallel unit timelike vector field, the absolute state of rest.
+**Definition (Malament, Chapter 4 (not read; unverified)).** Galilean spacetime is a four-dimensional real affine space with a closed temporal one-form, a degenerate spatial cometric annihilating it, and a flat torsion-free compatible connection; Aristotelian spacetime adds a parallel unit timelike vector field.
 
 **Classical spacetime.** A classical spacetime is a quadruple $(M, t_a, h^{ab}, \nabla)$ where $M$ is a smooth, connected four-dimensional manifold and:
 

@@ -1,6 +1,6 @@
 # Trautman recovery theorem
 
-**Theorem (Trautman 1965).** If a classical spacetime satisfies Trautman's curvature conditions and $\widetilde R_{ab} = 4\pi\rho\, t_a t_b$, then locally $\widetilde\nabla$ is a flat compatible connection $\nabla$ shifted by $t \otimes t \otimes \operatorname{grad}\varphi$ with $\nabla^a\nabla_a\varphi = 4\pi\rho$, the pair being unique up to a spatially uniform, time-dependent acceleration.
+**Theorem (Malament, Chapter 4 (not read; unverified)).** If a classical spacetime obeys Trautman's curvature conditions and $\widetilde R_{ab} = 4\pi\rho\, t_a t_b$, then locally $\widetilde\nabla$ is a flat compatible $\nabla$ shifted by $t\otimes t\otimes\operatorname{grad}\varphi$ with $\nabla^a\nabla_a\varphi = 4\pi\rho$, unique up to spatially uniform time-dependent acceleration.
 
 Setting. $(M, t_a, h^{ab}, \widetilde\nabla)$ is a classical spacetime ([Aristotelian and Galilean spacetime](aristotelian-and-galilean-spacetime.md)), with curvature, Ricci and index conventions as on [Newton–Cartan spacetime structure](newton-cartan-spacetime-structure.md), units with $G = 1$, and $\rho$ a smooth function on $M$. Assume
 
@@ -40,7 +40,7 @@ The theorem is local: global existence of $(\nabla, \varphi)$ on $M$ needs furth
 
 ## Remarks
 
-The curvature formula of the [geometrization theorem](trautman-geometrization-theorem.md) applied to the difference $-t \otimes t \otimes \operatorname{grad}\psi$ shows that $\widehat\nabla$ is flat exactly when $\nabla_X \operatorname{grad}\psi = 0$ for spacelike $X$; then $h^{ab}\nabla_a\nabla_b\psi = 0$, so both pairs solve the same Poisson equation. Together with the geometrization theorem, the recovery theorem shows that, locally, Newton–Cartan spacetimes satisfying the geometrized Poisson equation are exactly the reformulations of Newtonian gravitation on Galilean spacetime, with the gravitational field absorbed into the connection.
+Together with the [geometrization theorem](trautman-geometrization-theorem.md), Malament (Chapter 4 (not read; unverified)) states that Newton–Cartan spacetimes solving the geometrized Poisson equation are locally equivalent to Newtonian gravitation on Galilean spacetime.
 
 ## Sources
 
