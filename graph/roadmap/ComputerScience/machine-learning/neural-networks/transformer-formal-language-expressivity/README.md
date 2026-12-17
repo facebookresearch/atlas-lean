@@ -8,6 +8,8 @@ Formal-language and circuit-complexity characterizations of fixed-depth transfor
 - [Unique-hard-attention transformers lie in non-uniform $\mathsf{AC}^0$](unique-hard-attention-in-ac0.md)
 - [Masked unique-hard-attention transformers characterize $\mathsf{FO}\[<\]$](unique-hard-attention-and-first-order-logic.md)
 - [Expressive power of log-precision transformers with chain of thought](chain-of-thought-serial-expressivity.md)
+- [Boolean RASP programs on finite words](boolean-rasp-program.md)
+- [Strict linear temporal logic on finite words](strict-finite-word-temporal-logic.md)
 
 ## Related topics
 
