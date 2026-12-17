@@ -7,3 +7,7 @@ Undecidability of the isomorphism problem, and its comparison with the commensur
 - [Isomorphism of finitely generated subgroups is undecidable in groups containing $F_2 \times F_2$](isomorphism-fg-subgroups-products-of-free-groups.md)
 - [The isomorphism problem is unsolvable for combable groups](isomorphism-problem-combable-groups.md)
 - [Isomorphism of finitely presented subgroups of some biautomatic CAT(0) group is undecidable](isomorphism-of-subgroups-of-biautomatic-group-undecidable.md)
+- [Groups of type F₃](group-of-type-f3.md)
+- [Fibre product of a group quotient with itself](fibre-product-of-group-quotient.md)
+- [Generators of the fibre product of a group quotient with itself](generators-of-quotient-fibre-product.md)
+- [A change of stable letter removes an inner twist from an HNN relation](remove-inner-twist-from-hnn-relation.md)
