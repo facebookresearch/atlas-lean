@@ -400,111 +400,73 @@ lemma zfk_rot_connectedWithin_leftSquare_iff
     exact StatMech.Lattice.connectedWithin_mono_set
       (kdi_rotConfig omega) hfrom hr
 
-lemma zfk_rot_leftArmEvent_eq_top (k N : ℕ) :
-    zrs_rot (zfk_LeftArmEvent k N) = zfk_TopArmEvent k N := by
+/-- Let `S` and `T` be subsets of the square `[-N, N]²` such that `rot90Inv` maps `S` into `T` and
+  `rot90Fun` maps `T` into `S`. Then the quarter-turn preimage `zrs_rot` of the event that some site
+  of the box of radius `k` lies in an infinite cluster and is joined to a site of `S` by an open path
+  inside the square is the same event with `T` in place of `S`. -/
+private lemma zfk_rot_sideArmEvent (k N : ℕ) (S T : Set (Site 2))
+    (hS : S ⊆ zfk_leftSquare N) (hT : T ⊆ zfk_leftSquare N)
+    (hST : ∀ a ∈ S, rot90Inv a ∈ T) (hTS : ∀ a ∈ T, rot90Fun a ∈ S) :
+    zrs_rot {omega | ∃ x ∈ box 2 k, (cluster 2 omega x).Infinite ∧
+      ∃ (hx : x ∈ zfk_leftSquare N) (a : S),
+        ConnectedWithin 2 omega (zfk_leftSquare N) ⟨(a : Site 2), hS a.2⟩ ⟨x, hx⟩} =
+      {omega | ∃ x ∈ box 2 k, (cluster 2 omega x).Infinite ∧
+        ∃ (hx : x ∈ zfk_leftSquare N) (a : T),
+          ConnectedWithin 2 omega (zfk_leftSquare N) ⟨(a : Site 2), hT a.2⟩ ⟨x, hx⟩} := by
   ext omega
-  change kdi_rotConfig omega ∈ zfk_LeftArmEvent k N ↔ _
   constructor
   · rintro ⟨x, hxK, hxInf, hxS, a, hax⟩
     let x' : Site 2 := rot90Inv x
-    let a' : StatMech.RSW.Box.topSide
-        (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ) :=
-      ⟨rot90Inv a, zfk_rotInv_leftSide_mem_topSide N a⟩
+    let a' : T := ⟨rot90Inv a, hST a a.2⟩
     refine ⟨x', rot90Inv_mem_box k hxK,
       (zbd_rot_clusterInfinite_iff omega x).mp hxInf,
       zfk_rotInv_mem_leftSquare N hxS, a', ?_⟩
-    exact (zfk_rot_connectedWithin_leftSquare_iff omega N
-      (StatMech.RSW.Box.leftSide_subset a.2) hxS).mp hax
+    exact (zfk_rot_connectedWithin_leftSquare_iff omega N (hS a.2) hxS).mp hax
   · rintro ⟨x, hxK, hxInf, hxS, a, hax⟩
     let x' : Site 2 := rot90Fun x
-    let a' : StatMech.RSW.Box.leftSide
-        (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ) :=
-      ⟨rot90Fun a, zfk_rotFun_topSide_mem_leftSide N a⟩
+    let a' : S := ⟨rot90Fun a, hTS a a.2⟩
+    have hix : rot90Inv x' = x := Equiv.symm_apply_apply rot90Equiv x
     refine ⟨x', rot90Fun_mem_box k hxK, ?_,
       zfk_rotFun_mem_leftSquare N hxS, a', ?_⟩
     · apply (zbd_rot_clusterInfinite_iff omega x').mpr
-      have hix : rot90Inv x' = x := by
-        exact Equiv.symm_apply_apply rot90Equiv x
       rwa [hix]
-    · apply (zfk_rot_connectedWithin_leftSquare_iff omega N
-        (StatMech.RSW.Box.leftSide_subset a'.2)
+    · apply (zfk_rot_connectedWithin_leftSquare_iff omega N (hS a'.2)
         (zfk_rotFun_mem_leftSquare N hxS)).mpr
-      have hix : rot90Inv x' = x := Equiv.symm_apply_apply rot90Equiv x
       have hia : rot90Inv (a' : Site 2) = (a : Site 2) :=
         Equiv.symm_apply_apply rot90Equiv a
       convert hax using 1 <;> apply Subtype.ext
       · exact hia
       · exact hix
+
+lemma zfk_rot_leftArmEvent_eq_top (k N : ℕ) :
+    zrs_rot (zfk_LeftArmEvent k N) = zfk_TopArmEvent k N :=
+  zfk_rot_sideArmEvent k N
+    (StatMech.RSW.Box.leftSide (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ))
+    (StatMech.RSW.Box.topSide (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ))
+    (fun _ ha => StatMech.RSW.Box.leftSide_subset ha)
+    (fun _ ha => StatMech.RSW.Box.topSide_subset ha)
+    (fun a ha => zfk_rotInv_leftSide_mem_topSide N ⟨a, ha⟩)
+    (fun a ha => zfk_rotFun_topSide_mem_leftSide N ⟨a, ha⟩)
 
 lemma zfk_rot_topArmEvent_eq_right (k N : ℕ) :
-    zrs_rot (zfk_TopArmEvent k N) = zfk_CenteredRightArmEvent k N := by
-  ext omega
-  change kdi_rotConfig omega ∈ zfk_TopArmEvent k N ↔ _
-  constructor
-  · rintro ⟨x, hxK, hxInf, hxS, a, hax⟩
-    let x' : Site 2 := rot90Inv x
-    let a' : StatMech.RSW.Box.rightSide
-        (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ) :=
-      ⟨rot90Inv a, zfk_rotInv_topSide_mem_rightSide N a⟩
-    refine ⟨x', rot90Inv_mem_box k hxK,
-      (zbd_rot_clusterInfinite_iff omega x).mp hxInf,
-      zfk_rotInv_mem_leftSquare N hxS, a', ?_⟩
-    exact (zfk_rot_connectedWithin_leftSquare_iff omega N
-      (StatMech.RSW.Box.topSide_subset a.2) hxS).mp hax
-  · rintro ⟨x, hxK, hxInf, hxS, a, hax⟩
-    let x' : Site 2 := rot90Fun x
-    let a' : StatMech.RSW.Box.topSide
-        (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ) :=
-      ⟨rot90Fun a, zfk_rotFun_rightSide_mem_topSide N a⟩
-    refine ⟨x', rot90Fun_mem_box k hxK, ?_,
-      zfk_rotFun_mem_leftSquare N hxS, a', ?_⟩
-    · apply (zbd_rot_clusterInfinite_iff omega x').mpr
-      have hix : rot90Inv x' = x := Equiv.symm_apply_apply rot90Equiv x
-      rwa [hix]
-    · apply (zfk_rot_connectedWithin_leftSquare_iff omega N
-        (StatMech.RSW.Box.topSide_subset a'.2)
-        (zfk_rotFun_mem_leftSquare N hxS)).mpr
-      have hix : rot90Inv x' = x := Equiv.symm_apply_apply rot90Equiv x
-      have hia : rot90Inv (a' : Site 2) = (a : Site 2) :=
-        Equiv.symm_apply_apply rot90Equiv a
-      convert hax using 1 <;> apply Subtype.ext
-      · exact hia
-      · exact hix
+    zrs_rot (zfk_TopArmEvent k N) = zfk_CenteredRightArmEvent k N :=
+  zfk_rot_sideArmEvent k N
+    (StatMech.RSW.Box.topSide (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ))
+    (StatMech.RSW.Box.rightSide (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ))
+    (fun _ ha => StatMech.RSW.Box.topSide_subset ha)
+    (fun _ ha => StatMech.RSW.Box.rightSide_subset ha)
+    (fun a ha => zfk_rotInv_topSide_mem_rightSide N ⟨a, ha⟩)
+    (fun a ha => zfk_rotFun_rightSide_mem_topSide N ⟨a, ha⟩)
 
 lemma zfk_rot_rightArmEvent_eq_bottom (k N : ℕ) :
-    zrs_rot (zfk_CenteredRightArmEvent k N) = zfk_BottomArmEvent k N := by
-  ext omega
-  change kdi_rotConfig omega ∈ zfk_CenteredRightArmEvent k N ↔ _
-  constructor
-  · rintro ⟨x, hxK, hxInf, hxS, a, hax⟩
-    let x' : Site 2 := rot90Inv x
-    let a' : StatMech.RSW.Box.bottomSide
-        (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ) :=
-      ⟨rot90Inv a, zfk_rotInv_rightSide_mem_bottomSide N a⟩
-    refine ⟨x', rot90Inv_mem_box k hxK,
-      (zbd_rot_clusterInfinite_iff omega x).mp hxInf,
-      zfk_rotInv_mem_leftSquare N hxS, a', ?_⟩
-    exact (zfk_rot_connectedWithin_leftSquare_iff omega N
-      (StatMech.RSW.Box.rightSide_subset a.2) hxS).mp hax
-  · rintro ⟨x, hxK, hxInf, hxS, a, hax⟩
-    let x' : Site 2 := rot90Fun x
-    let a' : StatMech.RSW.Box.rightSide
-        (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ) :=
-      ⟨rot90Fun a, zfk_rotFun_bottomSide_mem_rightSide N a⟩
-    refine ⟨x', rot90Fun_mem_box k hxK, ?_,
-      zfk_rotFun_mem_leftSquare N hxS, a', ?_⟩
-    · apply (zbd_rot_clusterInfinite_iff omega x').mpr
-      have hix : rot90Inv x' = x := Equiv.symm_apply_apply rot90Equiv x
-      rwa [hix]
-    · apply (zfk_rot_connectedWithin_leftSquare_iff omega N
-        (StatMech.RSW.Box.rightSide_subset a'.2)
-        (zfk_rotFun_mem_leftSquare N hxS)).mpr
-      have hix : rot90Inv x' = x := Equiv.symm_apply_apply rot90Equiv x
-      have hia : rot90Inv (a' : Site 2) = (a : Site 2) :=
-        Equiv.symm_apply_apply rot90Equiv a
-      convert hax using 1 <;> apply Subtype.ext
-      · exact hia
-      · exact hix
+    zrs_rot (zfk_CenteredRightArmEvent k N) = zfk_BottomArmEvent k N :=
+  zfk_rot_sideArmEvent k N
+    (StatMech.RSW.Box.rightSide (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ))
+    (StatMech.RSW.Box.bottomSide (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ))
+    (fun _ ha => StatMech.RSW.Box.rightSide_subset ha)
+    (fun _ ha => StatMech.RSW.Box.bottomSide_subset ha)
+    (fun a ha => zfk_rotInv_rightSide_mem_bottomSide N ⟨a, ha⟩)
+    (fun a ha => zfk_rotFun_bottomSide_mem_rightSide N ⟨a, ha⟩)
 
 lemma zfk_boxHitsInfinite_subset_armUnion (k N : ℕ) (hkN : k ≤ N) :
     zbd_boxHitsInfinite k ⊆
@@ -634,76 +596,36 @@ lemma zfk_RightArmEvent_isIncreasing (k N : ℕ) :
   refine ⟨y, hy, hyInf.mono (cluster_mono hle y), hyS, b, ?_⟩
   exact StatMech.TwoDim.connectedWithin_mono hle hyb
 
+/-- Let `A`, `R` and `S` be sets of sites and let `E x hx a` be a measurable event for every
+  `x ∈ R` and `a ∈ S`. Then the event that some site `x ∈ A` lies in an infinite cluster, lies in
+  `R`, and satisfies `E x hx a` for some `a ∈ S` is measurable. -/
+private lemma zfk_measurableSet_armEvent (A R S : Set (Site 2))
+    (E : (x : Site 2) → x ∈ R → S → Set (ConfigSpace (Sym2 (Site 2))))
+    (hE : ∀ x hx a, MeasurableSet (E x hx a)) :
+    MeasurableSet {omega | ∃ x ∈ A, (cluster 2 omega x).Infinite ∧
+      ∃ (hx : x ∈ R) (a : S), omega ∈ E x hx a} := by
+  simp only [ofPred_exists, ofPred_and, ofPred_mem_eq]
+  refine MeasurableSet.iUnion fun x => (MeasurableSet.const (x ∈ A)).inter ?_
+  refine (measurableSet_clusterInfinite x).inter ?_
+  exact MeasurableSet.iUnion fun hx => MeasurableSet.iUnion fun a => hE x hx a
+
 lemma zfk_LeftArmEvent_measurableSet (k N : ℕ) :
-    MeasurableSet (zfk_LeftArmEvent k N) := by
-  have heq : zfk_LeftArmEvent k N =
-      ⋃ x : Site 2, ⋃ (_hx : x ∈ box 2 k),
-        {omega | (cluster 2 omega x).Infinite} ∩
-          ⋃ (hxS : x ∈ zfk_leftSquare N),
-            ⋃ a : StatMech.RSW.Box.leftSide
-              (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ),
-              {omega | ConnectedWithin 2 omega (zfk_leftSquare N)
-                ⟨(a : Site 2), StatMech.RSW.Box.leftSide_subset a.2⟩ ⟨x, hxS⟩} := by
-    ext omega
-    constructor
-    · rintro ⟨x, hx, hxInf, hxS, a, hax⟩
-      exact Set.mem_iUnion.mpr ⟨x, Set.mem_iUnion.mpr ⟨hx,
-        ⟨hxInf, Set.mem_iUnion.mpr ⟨hxS, Set.mem_iUnion.mpr ⟨a, hax⟩⟩⟩⟩⟩
-    · intro h
-      obtain ⟨x, hxrest⟩ := Set.mem_iUnion.mp h
-      obtain ⟨hx, hxrest⟩ := Set.mem_iUnion.mp hxrest
-      obtain ⟨hxInf, hxrest⟩ := hxrest
-      obtain ⟨hxS, hxrest⟩ := Set.mem_iUnion.mp hxrest
-      obtain ⟨a, hax⟩ := Set.mem_iUnion.mp hxrest
-      exact ⟨x, hx, hxInf, hxS, a, hax⟩
-  rw [heq]
-  apply MeasurableSet.iUnion
-  intro x
-  apply MeasurableSet.iUnion
-  intro hx
-  apply (measurableSet_clusterInfinite x).inter
-  apply MeasurableSet.iUnion
-  intro hxS
-  apply MeasurableSet.iUnion
-  intro a
-  exact StatMech.RSW.Box.measurableSet_connectedWithin (zfk_leftSquare N)
-    ⟨(a : Site 2), StatMech.RSW.Box.leftSide_subset a.2⟩ ⟨x, hxS⟩
+    MeasurableSet (zfk_LeftArmEvent k N) :=
+  zfk_measurableSet_armEvent (box 2 k) (zfk_leftSquare N)
+    (StatMech.RSW.Box.leftSide (-(N : ℤ)) (N : ℤ) (-(N : ℤ)) (N : ℤ))
+    (fun x hx a => {omega | ConnectedWithin 2 omega (zfk_leftSquare N)
+      ⟨(a : Site 2), StatMech.RSW.Box.leftSide_subset a.2⟩ ⟨x, hx⟩})
+    (fun x hx a => StatMech.RSW.Box.measurableSet_connectedWithin (zfk_leftSquare N)
+      ⟨(a : Site 2), StatMech.RSW.Box.leftSide_subset a.2⟩ ⟨x, hx⟩)
 
 lemma zfk_RightArmEvent_measurableSet (k N : ℕ) :
-    MeasurableSet (zfk_RightArmEvent k N) := by
-  have heq : zfk_RightArmEvent k N =
-      ⋃ y : Site 2, ⋃ (_hy : y ∈ zfk_rightCentralBox k),
-        {omega | (cluster 2 omega y).Infinite} ∩
-          ⋃ (hyS : y ∈ zfk_rightSquare N),
-            ⋃ b : StatMech.RSW.Box.rightSide
-              (-(N : ℤ) + 1) ((N : ℤ) + 1) (-(N : ℤ)) (N : ℤ),
-              {omega | ConnectedWithin 2 omega (zfk_rightSquare N)
-                ⟨y, hyS⟩
-                ⟨(b : Site 2), StatMech.RSW.Box.rightSide_subset b.2⟩} := by
-    ext omega
-    constructor
-    · rintro ⟨y, hy, hyInf, hyS, b, hyb⟩
-      exact Set.mem_iUnion.mpr ⟨y, Set.mem_iUnion.mpr ⟨hy,
-        ⟨hyInf, Set.mem_iUnion.mpr ⟨hyS, Set.mem_iUnion.mpr ⟨b, hyb⟩⟩⟩⟩⟩
-    · intro h
-      obtain ⟨y, hyrest⟩ := Set.mem_iUnion.mp h
-      obtain ⟨hy, hyrest⟩ := Set.mem_iUnion.mp hyrest
-      obtain ⟨hyInf, hyrest⟩ := hyrest
-      obtain ⟨hyS, hyrest⟩ := Set.mem_iUnion.mp hyrest
-      obtain ⟨b, hyb⟩ := Set.mem_iUnion.mp hyrest
-      exact ⟨y, hy, hyInf, hyS, b, hyb⟩
-  rw [heq]
-  apply MeasurableSet.iUnion
-  intro y
-  apply MeasurableSet.iUnion
-  intro hy
-  apply (measurableSet_clusterInfinite y).inter
-  apply MeasurableSet.iUnion
-  intro hyS
-  apply MeasurableSet.iUnion
-  intro b
-  exact StatMech.RSW.Box.measurableSet_connectedWithin (zfk_rightSquare N) ⟨y, hyS⟩
-    ⟨(b : Site 2), StatMech.RSW.Box.rightSide_subset b.2⟩
+    MeasurableSet (zfk_RightArmEvent k N) :=
+  zfk_measurableSet_armEvent (zfk_rightCentralBox k) (zfk_rightSquare N)
+    (StatMech.RSW.Box.rightSide (-(N : ℤ) + 1) ((N : ℤ) + 1) (-(N : ℤ)) (N : ℤ))
+    (fun y hy b => {omega | ConnectedWithin 2 omega (zfk_rightSquare N)
+      ⟨y, hy⟩ ⟨(b : Site 2), StatMech.RSW.Box.rightSide_subset b.2⟩})
+    (fun y hy b => StatMech.RSW.Box.measurableSet_connectedWithin (zfk_rightSquare N)
+      ⟨y, hy⟩ ⟨(b : Site 2), StatMech.RSW.Box.rightSide_subset b.2⟩)
 
 /-- The event that some site `x` of the box of radius `k` and some site `y` of that box shifted one
   step to the right satisfy the conditions of `zfk_ArmPairEvent k N` (both lie in infinite clusters,

@@ -1029,14 +1029,29 @@ class ResolvedList(unittest.TestCase):
         # A malformed line would stop base, make and verify for everyone until another reviewed pull request fixed it:
         # the repository's own list must pass the checks resolved_merges makes before main's history.
         path = ROOT / batch.RESOLVED_PATH
-        listed = batch.resolved_lines(path.read_bytes(), "in this checkout")
-        self.assertTrue(all(len(merge) == 40 and reason.strip() for merge, (_, reason) in listed.items()))
+        for kind in ("merge", "synced"):
+            listed = batch.resolved_lines(path.read_bytes(), "in this checkout", kind)
+            self.assertTrue(all(len(merge) == 40 and reason.strip() for merge, (_, reason) in listed.items()))
+        withheld = batch.resolved_lines(path.read_bytes(), "in this checkout", "withhold-pr")
+        self.assertTrue(all(number.isdigit() and reason.strip() for number, (_, reason) in withheld.items()))
 
     def test_a_malformed_line_or_a_merge_listed_twice_is_named(self) -> None:
         merge = "0123456789abcdef0123456789abcdef01234567"
         self.assertEqual(batch.resolved_lines(f"# Resolved.\n\n{merge} A reason.\n".encode(), "here"),
                          {merge: (3, "A reason.")})
+        # A `synced` line records a state of main, and a `withhold-pr` line a pull request, apart from the merges; the
+        # same commit may be both.
+        both = f"{merge} A reason.\nsynced {merge} Synced through.\nwithhold-pr 12 Reverted.\n".encode()
+        self.assertEqual(batch.resolved_lines(both, "here"), {merge: (1, "A reason.")})
+        self.assertEqual(batch.resolved_lines(both, "here", "synced"), {merge: (2, "Synced through.")})
+        self.assertEqual(batch.resolved_lines(both, "here", "withhold-pr"), {"12": (3, "Reverted.")})
         for text, problem in ((f"{merge}\n", "line 1, here, is not a merge's full commit name"),
+                              (f"synced {merge[:12]} Short.\n", "line 1, here, is not a merge's full commit name"),
+                              (f"synced {merge} Once.\nsynced {merge} Twice.\n", f"line 2, here, lists {merge} again"),
+                              ("withhold-pr #12 Reverted.\n", "line 1, here, is not a merge's full commit name"),
+                              ("withhold-pr 012 Reverted.\n", "line 1, here, is not a merge's full commit name"),
+                              ("withhold-pr 12\n", "line 1, here, is not a merge's full commit name"),
+                              ("withhold-pr 12 Once.\nwithhold-pr 12 Twice.\n", "line 2, here, lists 12 again"),
                               (f"{merge} Once.\n{merge} Twice.\n", f"line 2, here, lists {merge} again"),
                               (b"\xff\n", "here is not UTF-8")):
             with self.subTest(text=text):
@@ -2572,6 +2587,89 @@ class Batches(unittest.TestCase):
                           "graph/roadmap/Algebra/groups/group-basics/cosets.md", "scripts/wiki-sync.json"])
         result = self.tool("verify")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_a_recorded_sync_point_is_where_the_next_batch_starts(self) -> None:
+        # A cut's sync run brings the graph up to a main with no batch, so with no Graph-sync-through: trailer: once a
+        # reviewed pull request records that main as synced, base, make and verify start the next batch there, not
+        # where the last batch ended, and refuse a later base.
+        self.lean_only_merges()
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        through = self.git("rev-parse", "HEAD^")
+        self.land(5, "batch-1")
+        self.merge(6, self.cosets)
+        synced = self.git("rev-parse", "HEAD")
+        self.merge(7, lambda: self.write("README.md", "Docs.\n"))
+        later = self.git("rev-parse", "HEAD")
+        self.assertIn(f"The next batch starts from {through}.", self.tool("base").stdout)
+        self.resolve(8, f"synced {synced} A cut's sync run synced the tree.")
+        self.merge(10, lambda: self.add("MathlibExt/Algebra/Groups.lean", "after_the_sync"))
+        main = self.git("rev-parse", "HEAD")
+        said = self.tool("base")
+        self.assertEqual(said.returncode, 0, said.stderr)
+        self.assertIn(f"{batch.RESOLVED_PATH} records {synced} as synced, newer than any batch's end.", said.stdout)
+        self.assertIn(f"The next batch starts from {synced}.", said.stdout)
+        result = self.tool("make", "--base", later)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"{later} is after {synced}, which {batch.RESOLVED_PATH} records as synced: a batch from it would "
+                      "skip the Lean merged in between", result.stderr)
+        result = self.tool("make")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Batch from {synced} up to {main}.", result.stdout)
+        self.assertIn(f"Graph-sync-base: {synced}", self.git("log", "-1", "--format=%B"))
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # verify refuses a batch that starts after the recorded state, as after a batch's end.
+        message = self.git("log", "-1", "--format=%B")
+        self.git("commit", "-q", "--amend", "-m", message.replace(f"Graph-sync-base: {synced}",
+                                                                  f"Graph-sync-base: {later}"))
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn(f"after {synced}, which {batch.RESOLVED_PATH} records as synced: it skips the Lean merged in "
+                      "between", result.stderr)
+        # A record of a commit that is no state of main stops base and make.
+        self.git("switch", "-q", "main")
+        self.git("reset", "-q", "--hard", main)
+        branch = self.git("rev-parse", f"{synced}^2")
+        self.resolve(9, f"synced {branch} Not a state of main.")
+        for args in (("base",), ("make",)):
+            with self.subTest(args=args):
+                result = self.tool(*args)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertIn(f"records {branch} as synced, which is no commit of main's first-parent history",
+                              result.stderr)
+
+    def test_a_withheld_pull_requests_lines_are_not_applied(self) -> None:
+        # A pull request whose change is reverted: once a reviewed pull request lists it as `withhold-pr`, make and
+        # verify apply none of its description's lines, as for a description the file withholds, and say why.
+        self.lean_only_merges()
+        result = self.tool("make", "--base", self.base)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.placements()["MathlibExt/Algebra/Units"]["to"], "Algebra/rings")
+        self.git("reset", "-q", "--hard", "HEAD^")
+        self.resolve(9, "withhold-pr 4 Its change is reverted.")
+        self.assertIn(f"#4: its `Place:` and `Graph:` lines are left out: {batch.RESOLVED_PATH} withholds it: Its "
+                      "change is reverted.", self.description("--base", self.base))
+        placed = self.placements()
+        self.assertNotEqual(placed.get("MathlibExt/Algebra/Units", {}).get("to"), "Algebra/rings")
+        self.assertEqual(placed["MathlibExt/Algebra/Sylow"]["to"], "Algebra/groups")  # #2's line still applies
+        result = self.tool("verify")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_verify_reads_the_withheld_pull_requests_from_its_own_main(self) -> None:
+        # verify reads the list from the main it runs from, not from the commit the batch was made on: a batch that
+        # applies #4's Place: line passes from a newer main, until main withholds #4.
+        self.lean_only_merges()
+        self.assertEqual(self.tool("make", "--base", self.base).returncode, 0)
+        made = self.git("rev-parse", "HEAD")
+        self.assertEqual(self.placements()["MathlibExt/Algebra/Units"]["to"], "Algebra/rings")
+        self.git("reset", "-q", "--hard", "HEAD^")
+        self.merge(8, lambda: self.write("README.md", "Docs.\n"))
+        result = self.tool("verify", made)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.resolve(9, "withhold-pr 4 Its change is reverted.")
+        result = self.tool("verify", made)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("MathlibExt/Algebra/Units", result.stdout + result.stderr)
 
     def test_make_stops_on_a_folder_that_does_not_exist(self) -> None:
         taxonomy = json.loads((self.root / "scripts/taxonomy.json").read_text())
@@ -5590,7 +5688,8 @@ class Batches(unittest.TestCase):
     def test_a_malformed_resolved_list_stops_base_make_and_verify(self) -> None:
         commit, through = self.batch_on_main()
         bad, merge = self.land_head(10, batch.refresh_subject(commit, through) + "\n")
-        shape = "is not a merge's full commit name, one space and a reason"
+        shape = ("is not a merge's full commit name, `synced` and a commit's or `withhold-pr` and a pull request's "
+                 "number, one space and a reason")
         cases = [
             ([f"{merge[:12]} Short."], 2, shape),
             ([f"{merge.upper()} Upper case."], 2, shape),
@@ -6770,11 +6869,14 @@ class Batches(unittest.TestCase):
         self.assertIn(f"error: --merged {path} {cases[1][2]}", result.stderr)
 
     def test_a_merge_of_trees_within_a_merge_of_trees_stops_the_list(self) -> None:
-        # Main's history since batch 1's base holds no merge of trees on the line another merges: merged_list.py and
-        # the list's check stop on one, naming it, rather than skip its pull requests.
+        # A merge of trees on the line another merges, one that is no landing carried onto an older main (its first
+        # parent is the line's own commit, not a state of main): merged_list.py and the list's check stop on it, naming
+        # it, rather than skip its pull requests.
         self.lean_only_merges()
         start = self.git("rev-parse", "main")
         self.git("switch", "-q", "-c", "trees")
+        self.write("tree.txt", "The tree's own line.\n")
+        self.commit("Start tree 21")
         self.git("switch", "-q", "-c", "inner-trees")
         self.write("inner.txt", "An inner line.\n")
         self.commit("An inner line of trees")
@@ -6787,7 +6889,8 @@ class Batches(unittest.TestCase):
         result = subprocess.run([sys.executable, str(SCRIPTS.parent / "landing" / "merged_list.py"), self.base, "HEAD"], cwd=self.root,
                                 capture_output=True, text=True)
         problem = (f"{nested} (`Merge internal-main tree 20 into tree 21`) merges trees on the line of trees that "
-                   f"{trees} merges: a list reads no merge of trees within another")
+                   f"{trees} merges: a list reads no merge of trees within another, but a landing onto an older main "
+                   "carried")
         self.assertEqual((result.returncode, result.stdout), (1, ""))
         self.assertEqual(result.stderr, f"merged_list.py: {problem}\n")
         merges = self.git("log", "--first-parent", "--reverse", "--format=%H", f"{self.base}..{start}").split()
@@ -6796,6 +6899,87 @@ class Batches(unittest.TestCase):
         result = self.tool("make", "--base", self.base, "--merged", path)
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn(f"error: --merged {path} cannot be checked: {problem}", result.stderr)
+
+    def test_a_landing_carried_onto_an_older_main_gives_its_pull_requests(self) -> None:
+        # C26b's cut, carried: a line of trees landed onto main (a merge of trees whose first parent is main), a sync
+        # commit after it, that landing carried onto a newer main, a revert after it, then the carry merged onto main.
+        # Each landing's first parent is one of main's states, so the list reads its second parent's line by the same
+        # rules, as many levels down as it goes, and lists its pull requests once, where the outer merge lands them.
+        self.lean_only_merges()
+        older = self.git("rev-parse", "main")
+        self.git("switch", "-q", "-c", "trees")
+        landed = {}
+        for number in (31, 32):
+            self.git("switch", "-q", "-c", f"topic-{number}")
+            self.write(f"tree-{number}.txt", f"Pull request {number}.\n")
+            self.commit(f"Pull request {number}")
+            self.git("switch", "-q", "trees")
+            self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/topic-{number}",
+                     f"topic-{number}")
+            landed[number] = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "-c", "cut", older)
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge C1: 2 pull requests on {older[:8]}", "trees")
+        self.write("synced.txt", "The sync's pages.\n")
+        self.commit("Add the generated pages the graph sync writes for this landing")
+        self.git("switch", "-q", "main")
+        self.merge(33, lambda: self.write("thirty-three.txt", "Thirty-three.\n"))
+        newer = self.git("rev-parse", "main")
+        self.git("switch", "-q", "-c", "carry")
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge C1: carry onto main {newer[:8]}", "cut")
+        self.git("revert", "--no-edit", "-m", "1", landed[32])
+        self.git("switch", "-q", "main")
+        self.merge(34, lambda: self.write("thirty-four.txt", "Thirty-four.\n"))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge C1: 2 pull requests and the cut rows", "carry")
+        head = self.git("rev-parse", "HEAD")
+        listed = self.merged_list(self.base)["merged"]
+        self.assertEqual([entry["number"] for entry in listed], [1, 2, 3, 4, 33, 34, 31, 32])
+        self.assertEqual([entry["commit"] for entry in listed[-2:]], [landed[31], landed[32]])
+        path = self.merged_file(self.merged_list(self.base))
+        check = subprocess.run([sys.executable, "-c", "import sys; from pathlib import Path; sys.path.insert(0, 'scripts/graph'); "
+                                "import graph_batch as batch; "
+                                f"print(len(batch.read_merged(Path({path!r}), {self.base!r}, {head!r}).merged))"],
+                               cwd=self.root, capture_output=True, text=True)
+        self.assertEqual((check.returncode, check.stdout), (0, "8\n"), check.stderr)
+        # A merge of trees on a carried landing's own line that is no landing carried still stops the list.
+        self.git("switch", "-q", "-c", "deeper", "trees")
+        self.git("switch", "-q", "-c", "side-trees")
+        self.write("side.txt", "A side line.\n")
+        self.commit("A side line of trees")
+        self.git("switch", "-q", "deeper")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge tree 2 into tree 1", "side-trees")
+        nested = self.git("rev-parse", "HEAD")
+        self.git("switch", "-q", "-c", "cut-2", newer)
+        self.git("merge", "-q", "--no-ff", "-m", f"Merge C2: carry onto main {newer[:8]}", "deeper")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge C2: the cut rows", "cut-2")
+        refused = subprocess.run([sys.executable, str(SCRIPTS.parent / "landing" / "merged_list.py"), self.base, "HEAD"],
+                                 cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(refused.returncode, 1, refused.stdout)
+        self.assertIn(f"{nested} (`Merge tree 2 into tree 1`) merges trees on the line of trees", refused.stderr)
+
+    def test_an_octopus_merge_of_trees_stops_the_list(self) -> None:
+        # A merge of trees on the first-parent history that merges two lines of trees at once: the list reads a merge
+        # of trees' second parent's line alone, so it refuses one of more parents rather than leave out the other
+        # lines' pull requests, though both their files reach main.
+        self.lean_only_merges()
+        start = self.git("rev-parse", "main")
+        for line, number in (("trees-a", 41), ("trees-b", 42)):
+            self.git("switch", "-q", "-c", line, start)
+            self.git("switch", "-q", "-c", f"topic-{number}")
+            self.write(f"line-{number}.txt", f"Pull request {number}.\n")
+            self.commit(f"Pull request {number}")
+            self.git("switch", "-q", line)
+            self.git("merge", "-q", "--no-ff", "-m", f"Merge pull request #{number} from someone/topic-{number}",
+                     f"topic-{number}")
+        self.git("switch", "-q", "main")
+        self.git("merge", "-q", "--no-ff", "-m", "Merge internal-main trees a and b onto main", "trees-a", "trees-b")
+        octopus = self.git("rev-parse", "HEAD")
+        self.assertEqual(len(self.git("rev-list", "--parents", "-n", "1", octopus).split()), 4)
+        refused = subprocess.run([sys.executable, str(SCRIPTS.parent / "landing" / "merged_list.py"), self.base, "HEAD"],
+                                 cwd=self.root, capture_output=True, text=True)
+        self.assertEqual((refused.returncode, refused.stdout), (1, ""))
+        self.assertIn(f"{octopus} (`Merge internal-main trees a and b onto main`) merges 2 lines of trees at once",
+                      refused.stderr)
 
     def test_main_merged_back_into_a_tree_line_gives_nothing(self) -> None:
         # Push 22's tree 40 merged main (push 21) back into its line under a subject that is no `Merge branch`: a merge

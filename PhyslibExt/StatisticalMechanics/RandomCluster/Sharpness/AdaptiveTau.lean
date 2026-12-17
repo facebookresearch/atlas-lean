@@ -84,19 +84,12 @@ lemma grandCoupling_fkg_cross_fiber {μ : ConfigSpace E → ℝ} (hpos : ∀ ω,
         * (∫ V, Lindeberg.coord e (codeMap μ (σ : Fin n → E) (Wt U V s₂)) ∂(Vcube n))
       ≤ ∫ V, f (codeMap μ (σ : Fin n → E) (Wt U V s₁))
             * Lindeberg.coord e (codeMap μ (σ : Fin n → E) (Wt U V s₂)) ∂(Vcube n) := by
-  refine fkg_second_block_fiber
-    (f := fun p : (Fin n → ℝ) × (Fin n → ℝ) => f (codeMap μ (σ : Fin n → E) (Wt p.1 p.2 s₁)))
-    (g := fun p : (Fin n → ℝ) × (Fin n → ℝ) =>
-        Lindeberg.coord e (codeMap μ (σ : Fin n → E) (Wt p.1 p.2 s₂)))
+  exact fkg_second_block_fiber
     (measurable_g_codeMap_Wt_prod μ σ f s₁)
     (measurable_g_codeMap_Wt_prod μ σ (Lindeberg.coord e) s₂)
     (Cf := Cf) (Cg := 1) (fun z => hfC _) (fun z => GrandCoupling.abs_coord_le_one e _)
-    ?_ ?_ U
-  · intro Ufix V V' hVV
-    exact hf ((codeMap_mono_u hpos hmono (σ : Fin n → E)) ((Wt_mono_V Ufix s₁) hVV))
-  · intro Ufix V V' hVV
-    exact Lindeberg.coord_mono e ((codeMap_mono_u hpos hmono (σ : Fin n → E)) ((Wt_mono_V Ufix s₂)
-        hVV))
+    (fun Ufix => GrandCoupling.f_codeMap_mono hpos hmono σ hf Ufix s₁)
+    (fun Ufix => GrandCoupling.coord_codeMap_mono hpos hmono σ e Ufix s₂) U
 
 lemma osss_grand_coupling_fiber {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     (hmono : IsMonotonicMeasure μ) {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ}
@@ -212,19 +205,12 @@ lemma integral_U_cross_le {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω
       ≤ ∫ p, f (codeMap μ (σ : Fin n → E) (Wt p.1 p.2 s₁))
             * Lindeberg.coord e (codeMap μ (σ : Fin n → E) (Wt p.1 p.2 s₂))
           ∂((Vcube n).prod (Vcube n)) := by
-  refine fkg_second_block
-    (f := fun p : (Fin n → ℝ) × (Fin n → ℝ) => f (codeMap μ (σ : Fin n → E) (Wt p.1 p.2 s₁)))
-    (g := fun p : (Fin n → ℝ) × (Fin n → ℝ) =>
-        Lindeberg.coord e (codeMap μ (σ : Fin n → E) (Wt p.1 p.2 s₂)))
+  exact fkg_second_block
     (measurable_g_codeMap_Wt_prod μ σ f s₁)
     (measurable_g_codeMap_Wt_prod μ σ (Lindeberg.coord e) s₂)
     (Cf := Cf) (Cg := 1) (fun z => hfC _) (fun z => GrandCoupling.abs_coord_le_one e _)
-    ?_ ?_
-  · intro Ufix V V' hVV
-    exact hf ((codeMap_mono_u hpos hmono (σ : Fin n → E)) ((Wt_mono_V Ufix s₁) hVV))
-  · intro Ufix V V' hVV
-    exact Lindeberg.coord_mono e ((codeMap_mono_u hpos hmono (σ : Fin n → E)) ((Wt_mono_V Ufix s₂)
-        hVV))
+    (fun Ufix => GrandCoupling.f_codeMap_mono hpos hmono σ hf Ufix s₁)
+    (fun Ufix => GrandCoupling.coord_codeMap_mono hpos hmono σ e Ufix s₂)
 
 /-! ## B. Decision-tree OSSS -/
 

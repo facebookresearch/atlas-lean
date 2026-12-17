@@ -65,15 +65,15 @@ theorem wprob_inter_eq_mul_of_determined [Fintype E] [DecidableEq E]
     (DependsOn.mono (hB : DependsOn B L) hL)
 
 set_option linter.unusedFintypeInType false in
-set_option linter.unusedDecidableInType false in
 /-- Reimer's inequality with equality for events determined by disjoint coordinate sets: under
 the product Bernoulli(`p`) measure, `P_p(A □ B) = P_p(A) * P_p(B)`. -/
-theorem reimer_bernoulli_eq_of_determinedDisjoint [Fintype E] [DecidableEq E] {p : ℝ≥0}
+theorem reimer_bernoulli_eq_of_determinedDisjoint [Fintype E] {p : ℝ≥0}
     (hp : p ≤ 1) {A B : Set (ConfigSpace E)} {K L : Set E} (hKL : Disjoint K L)
     (hA : DeterminedBy A K) (hB : DeterminedBy B L) :
     (bernoulliProductMeasure (E := E) p hp).real (disjointOccurrence A B)
       = (bernoulliProductMeasure (E := E) p hp).real A
         * (bernoulliProductMeasure (E := E) p hp).real B := by
+  classical
   rw [bernoulli_real_eq_wprob hp (disjointOccurrence A B), bernoulli_real_eq_wprob hp A,
     bernoulli_real_eq_wprob hp B]
   exact reimer_wprob_of_disjoint_support _ (fun _ => bernoulliMeasure_real_false_add_true hp)

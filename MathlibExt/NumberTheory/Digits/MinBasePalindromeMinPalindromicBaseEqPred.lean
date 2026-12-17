@@ -75,6 +75,16 @@ private theorem false_of_mem_lt_pred (N b : ℕ) (h : minPalindromicBase N = N -
   unfold minPalindromicBase at h
   omega
 
+/-- If `minPalindromicBase N = N - 1`, then no base `b` with `2 ≤ b` and `b < N - 1` can have
+base-`b` digits `Nat.digits b N = ds` with `ds.reverse = ds`: such a base would be a smaller
+palindromic base, a contradiction. -/
+private theorem false_of_palindromic_digits_lt_pred {N b : ℕ} {ds : List ℕ}
+    (h : minPalindromicBase N = N - 1) (hb : 2 ≤ b) (hdigits : Nat.digits b N = ds)
+    (hpal : ds.reverse = ds) (hlt : b < N - 1) : False := by
+  refine false_of_mem_lt_pred N b h ⟨hb, ?_⟩ hlt
+  rw [hdigits]
+  exact List.Palindrome.of_reverse_eq hpal
+
 /-- **Brown's theorem on minimal palindromic base one less than the number.** Let $N \ge 1$ be a
 natural number and let $b(N)$ be the smallest base $b \ge 2$ in which $N$ is a palindrome. If
 $b(N) = N - 1$, then $N \in \{3, 4, 6\}$, or $N > 6$ and $N$ is prime.
@@ -97,12 +107,8 @@ public theorem minPalindromicBase_eq_pred (N : ℕ) (hN : 1 ≤ N)
     · exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
     · exfalso
-      have hmem2 : 2 ∈ {b | 2 ≤ b ∧ (Nat.digits b 5).Palindrome} := by
-        refine ⟨by norm_num, ?_⟩
-        rw [show Nat.digits 2 5 = [1, 0, 1] by norm_num]
-        exact List.Palindrome.of_reverse_eq rfl
-      have hlt : (2 : ℕ) < 5 - 1 := by norm_num
-      exact false_of_mem_lt_pred 5 2 h hmem2 hlt
+      have hdigits : Nat.digits 2 5 = [1, 0, 1] := by norm_num
+      exact false_of_palindromic_digits_lt_pred h le_rfl hdigits rfl (by norm_num)
     · exact Or.inr (Or.inr (Or.inl rfl))
   · have h6lt : 6 < N := by omega
     by_cases hprime : N.Prime
@@ -129,18 +135,10 @@ public theorem minPalindromicBase_eq_pred (N : ℕ) (hN : 1 ≤ N)
         have hdigits : Nat.digits (q - 1) N = [p, p] := by
           rw [hN_eq, hq1]
           exact digits_two_mul_succ (q - 1) p hb2 hp0 hplt
-        have hmem2 : q - 1 ∈ {b | 2 ≤ b ∧ (Nat.digits b N).Palindrome} := by
-          refine ⟨hb2, ?_⟩
-          rw [hdigits]
-          exact List.Palindrome.of_reverse_eq rfl
         have hlt : q - 1 < N - 1 := by
-          have hq0 : 0 < q := by omega
-          have hp1 : 1 < p := by omega
-          have hlt2 : q < p * q := by
-            have hmul := (Nat.mul_lt_mul_right hq0).mpr hp1
-            simpa using hmul
+          have hlt2 : q < p * q := lt_mul_of_one_lt_left (by omega) (by omega)
           omega
-        exact false_of_mem_lt_pred N (q - 1) h hmem2 hlt
+        exact false_of_palindromic_digits_lt_pred h hb2 hdigits rfl hlt
       · have hqq : q = p ∨ q = p + 1 := by omega
         rcases hqq with hqp | hqp1
         · have hNsq : N = p * p := by
@@ -156,15 +154,10 @@ public theorem minPalindromicBase_eq_pred (N : ℕ) (hN : 1 ≤ N)
               rw [hp3eq] at hNsq
               norm_num at hNsq
               exact hNsq
-            have hmem2 : 2 ∈ {b | 2 ≤ b ∧ (Nat.digits b N).Palindrome} := by
-              refine ⟨by norm_num, ?_⟩
-              have hdig : Nat.digits 2 N = [1, 0, 0, 1] := by
-                rw [hN9]
-                norm_num
-              rw [hdig]
-              exact List.Palindrome.of_reverse_eq rfl
-            have hlt : (2 : ℕ) < N - 1 := by omega
-            exact false_of_mem_lt_pred N 2 h hmem2 hlt
+            have hdigits : Nat.digits 2 N = [1, 0, 0, 1] := by
+              rw [hN9]
+              norm_num
+            exact false_of_palindromic_digits_lt_pred h le_rfl hdigits rfl (by omega)
           · exfalso
             have hb2 : 2 < p - 1 := by omega
             have hpp : p - 1 + 1 = p := Nat.sub_add_cancel (by omega : 1 ≤ p)
@@ -174,18 +167,10 @@ public theorem minPalindromicBase_eq_pred (N : ℕ) (hN : 1 ≤ N)
             have hdigits : Nat.digits (p - 1) N = [1, 2, 1] := by
               rw [hNeq]
               exact digits_sq_succ (p - 1) hb2
-            have hmem3 : p - 1 ∈ {b | 2 ≤ b ∧ (Nat.digits b N).Palindrome} := by
-              refine ⟨by omega, ?_⟩
-              rw [hdigits]
-              exact List.Palindrome.of_reverse_eq rfl
             have hlt : p - 1 < N - 1 := by
-              have hp0 : 0 < p := by omega
-              have hp1 : 1 < p := by omega
-              have hlt2 : p < p * p := by
-                have hmul := (Nat.mul_lt_mul_right hp0).mpr hp1
-                simpa using hmul
+              have hlt2 : p < p * p := lt_mul_of_one_lt_left (by omega) (by omega)
               omega
-            exact false_of_mem_lt_pred N (p - 1) h hmem3 hlt
+            exact false_of_palindromic_digits_lt_pred h (by omega) hdigits rfl hlt
         · exfalso
           have hNp : N = p * (p + 1) := by
             rw [hN_eq, hqp1]

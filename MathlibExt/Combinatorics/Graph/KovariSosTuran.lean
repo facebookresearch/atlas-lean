@@ -123,6 +123,15 @@ private theorem kst_sum_choose_degree_le {m n s t : ℕ}
     _ = (s - 1) * n.choose t := by
       simp [subsets, Finset.card_powersetCard, Nat.mul_comm]
 
+/-- For all natural numbers $x$ and $t$, the product of the truncated differences $x - i$ over
+$0 \le i < t$, cast to `ℝ`, equals $t! \binom{x}{t}$. -/
+private theorem kst_prod_sub_cast_eq (x t : ℕ) :
+    ∏ i ∈ Finset.range t, ((x - i : ℕ) : ℝ) = (t.factorial : ℝ) * (x.choose t : ℝ) := by
+  rw [← Nat.cast_prod, ← Nat.descFactorial_eq_prod_range,
+    Nat.descFactorial_eq_factorial_mul_choose]
+  push_cast
+  rfl
+
 private theorem kst_shift_pow_mul_choose_le {d n t : ℕ} (hdn : d ≤ n) :
     ((d + 1 - t : ℕ) : ℝ) ^ t * (n.choose t : ℝ) ≤
       ((n + 1 - t : ℕ) : ℝ) ^ t * (d.choose t : ℝ) := by
@@ -146,22 +155,9 @@ private theorem kst_shift_pow_mul_choose_le {d n t : ℕ} (hdn : d ≤ n) :
         ∏ i ∈ Finset.range t, ((d + 1 - t : ℕ) : ℝ) * (n - i : ℕ) ≤
           ∏ i ∈ Finset.range t, ((n + 1 - t : ℕ) : ℝ) * (d - i : ℕ) :=
       Finset.prod_le_prod₀ (fun _ _ ↦ by positivity) hfactor
-    have hnprod :
-        ∏ i ∈ Finset.range t, ((n - i : ℕ) : ℝ) =
-          (t.factorial : ℝ) * (n.choose t : ℝ) := by
-      rw [← Nat.cast_prod, ← Nat.descFactorial_eq_prod_range,
-        Nat.descFactorial_eq_factorial_mul_choose]
-      push_cast
-      rfl
-    have hdprod :
-        ∏ i ∈ Finset.range t, ((d - i : ℕ) : ℝ) =
-          (t.factorial : ℝ) * (d.choose t : ℝ) := by
-      rw [← Nat.cast_prod, ← Nat.descFactorial_eq_prod_range,
-        Nat.descFactorial_eq_factorial_mul_choose]
-      push_cast
-      rfl
     rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib] at hprod
-    simp only [Finset.prod_const, Finset.card_range, hnprod, hdprod] at hprod
+    simp only [Finset.prod_const, Finset.card_range, kst_prod_sub_cast_eq n t,
+      kst_prod_sub_cast_eq d t] at hprod
     have hfactorial : (0 : ℝ) < t.factorial := by positivity
     nlinarith
   · have : d + 1 - t = 0 := by omega
@@ -287,6 +283,19 @@ private theorem kst_root_bound {a b c q : ℝ} {t : ℕ}
     _ = Real.rpow a (1 / (t : ℝ)) * b * Real.rpow c (1 - 1 / (t : ℝ)) := by
       rw [one_div]
 
+/-- For natural numbers $m, n, s, t$ with $s \ge 1$ and $t \le n$, the real expression
+$(s - 1)^{1/t} (n - t + 1) m^{1 - 1/t}$ is nonnegative, using Lean's real division convention
+$1/0 = 0$. For $t > 0$, this expression is the main term of the Kővári–Sós–Turán bound. -/
+private theorem kst_main_term_nonneg {n s t : ℕ} (m : ℕ) (hs : 1 ≤ s) (htn : t ≤ n) :
+    0 ≤ Real.rpow ((s : ℝ) - 1) (1 / (t : ℝ)) * ((n : ℝ) - t + 1) *
+      Real.rpow (m : ℝ) (1 - 1 / (t : ℝ)) := by
+  have hsReal : (1 : ℝ) ≤ s := by exact_mod_cast hs
+  have htnReal : (t : ℝ) ≤ n := by exact_mod_cast htn
+  have ha : 0 ≤ (s : ℝ) - 1 := by linarith
+  have hb : 0 ≤ (n : ℝ) - t + 1 := by linarith
+  exact mul_nonneg (mul_nonneg (Real.rpow_nonneg ha _) hb)
+    (Real.rpow_nonneg (by positivity) _)
+
 private theorem kst_fixed_graph_bound {m n s t : ℕ}
     (G : SimpleGraph (Fin m ⊕ Fin n)) [DecidableRel G.Adj]
     (ht : 0 < t) (hs : 1 ≤ s) (htn : t ≤ n)
@@ -295,15 +304,7 @@ private theorem kst_fixed_graph_bound {m n s t : ℕ}
     (#G.edgeFinset : ℝ) ≤
       Real.rpow ((s : ℝ) - 1) (1 / (t : ℝ)) * ((n : ℝ) - (t : ℝ) + 1) *
         Real.rpow (m : ℝ) (1 - 1 / (t : ℝ)) + ((t : ℝ) - 1) * (m : ℝ) := by
-  have hsReal : (1 : ℝ) ≤ s := by exact_mod_cast hs
-  have htnReal : (t : ℝ) ≤ n := by exact_mod_cast htn
-  have ha : 0 ≤ (s : ℝ) - 1 := by linarith
-  have hb : 0 ≤ (n : ℝ) - t + 1 := by linarith
-  have hfirst :
-      0 ≤ Real.rpow ((s : ℝ) - 1) (1 / (t : ℝ)) * ((n : ℝ) - t + 1) *
-        Real.rpow (m : ℝ) (1 - 1 / (t : ℝ)) := by
-    exact mul_nonneg (mul_nonneg (Real.rpow_nonneg ha _) hb)
-      (Real.rpow_nonneg (by positivity) _)
+  have hfirst := kst_main_term_nonneg m hs htn
   by_cases hm : m = 0
   · subst m
     have hedge : #G.edgeFinset = 0 := by
@@ -316,6 +317,8 @@ private theorem kst_fixed_graph_bound {m n s t : ℕ}
     · linarith
     · have hedge' : ((t : ℝ) - 1) * m < (#G.edgeFinset : ℝ) := lt_of_not_ge hedge
       have hpow := kst_excess_pow_le G ht htn hs hG hfree hedge'
+      have ha : 0 ≤ (s : ℝ) - 1 := sub_nonneg.2 (by exact_mod_cast hs)
+      have hb : 0 ≤ (n : ℝ) - t + 1 := by linarith [(Nat.cast_le (α := ℝ)).2 htn]
       have hroot := kst_root_bound ht ha hb hmReal (by linarith) hpow
       linarith
 
@@ -337,22 +340,10 @@ public theorem kovari_sos_turan (m n s t : ℕ) (ht : 0 < t) (hs : 1 ≤ s)
     (SimpleGraph.zarankiewicz m n s t : ℝ) ≤
       Real.rpow ((s : ℝ) - 1) (1 / (t : ℝ)) * ((n : ℝ) - (t : ℝ) + 1) *
         Real.rpow (m : ℝ) (1 - 1 / (t : ℝ)) + ((t : ℝ) - 1) * (m : ℝ) := by
-  have hsReal : (1 : ℝ) ≤ s := by exact_mod_cast hs
   have htReal : (1 : ℝ) ≤ t := by exact_mod_cast ht
-  have htnReal : (t : ℝ) ≤ n := by exact_mod_cast htn
-  have ha : 0 ≤ (s : ℝ) - 1 := by linarith
-  have hb : 0 ≤ (n : ℝ) - t + 1 := by linarith
-  have hfirst :
-      0 ≤ Real.rpow ((s : ℝ) - 1) (1 / (t : ℝ)) * ((n : ℝ) - t + 1) *
-        Real.rpow (m : ℝ) (1 - 1 / (t : ℝ)) := by
-    exact mul_nonneg (mul_nonneg (Real.rpow_nonneg ha _) hb)
-      (Real.rpow_nonneg (by positivity) _)
   have hsecond : 0 ≤ ((t : ℝ) - 1) * (m : ℝ) :=
     mul_nonneg (by linarith) (by positivity)
-  have hrhs :
-      0 ≤ Real.rpow ((s : ℝ) - 1) (1 / (t : ℝ)) * ((n : ℝ) - t + 1) *
-        Real.rpow (m : ℝ) (1 - 1 / (t : ℝ)) + ((t : ℝ) - 1) * (m : ℝ) :=
-    add_nonneg hfirst hsecond
+  have hrhs := add_nonneg (kst_main_term_nonneg m hs htn) hsecond
   apply (SimpleGraph.zarankiewicz_le_iff_of_nonneg
     (V := Fin m) (W := Fin n) (α := Fin s) (β := Fin t)
     (by simp) (by simp) (by simp) (by simp) hrhs).2
