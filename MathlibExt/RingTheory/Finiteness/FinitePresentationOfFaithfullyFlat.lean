@@ -66,8 +66,7 @@ universe u v w
 
 open TensorProduct PrimeSpectrum
 
-open MvPolynomial (exists_map_eq_of_coeff_mem coeff_mem_of_coeffs_subset ker_eq_map_map
-  map_span_range_eq_span)
+open MvPolynomial (ker_eq_map_map map_span_range_eq_span)
 
 namespace Algebra.FinitePresentation.OfFaithfullyFlat
 
@@ -498,12 +497,13 @@ private theorem ker_fg_of_surjective (P : Type*) (A : Type*) (B : Type*) [CommRi
   have : Algebra.FiniteType ℤ R₀ :=
     ⟨(Subalgebra.fg_top R₀).mpr (Subalgebra.fg_adjoin_finset c)⟩
   have : IsNoetherianRing R₀ := Algebra.FiniteType.isNoetherianRing ℤ R₀
-  have hcoef : ∀ g : tk, ∀ m, (gl g).coeff m ∈ R₀ := fun g ↦
-    coeff_mem_of_coeffs_subset R₀ (gl g) fun _ ha ↦ Algebra.subset_adjoin (by
+  have hcoef : ∀ g : tk, ↑(gl g).coeffs ⊆ Set.range (algebraMap R₀ P) := fun g a ha ↦
+    ⟨⟨a, Algebra.subset_adjoin (by
       simp only [c, Finset.coe_biUnion, Finset.coe_univ, Set.mem_univ, Set.iUnion_true,
         Set.mem_iUnion, Finset.mem_coe]
-      exact ⟨g, ha⟩)
-  choose g₀ hg₀ using fun g : tk ↦ exists_map_eq_of_coeff_mem R₀ (gl g) (hcoef g)
+      exact ⟨g, ha⟩)⟩, rfl⟩
+  choose g₀ hg₀ using fun g : tk ↦
+    Set.mem_range.mp (MvPolynomial.mem_range_map_iff_coeffs_subset.mpr (hcoef g))
   have hg₀A : ∀ g : tk, MvPolynomial.map (algebraMap R₀ A) (g₀ g) = g := fun g ↦ by
     rw [IsScalarTower.algebraMap_eq R₀ P A, ← MvPolynomial.map_map, hg₀, hgl]
   exact ker_fg_of_lifts P A B hπ R₀ ψ hψ tk htk' g₀ hg₀A
