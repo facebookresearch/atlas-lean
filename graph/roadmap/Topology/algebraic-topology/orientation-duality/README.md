@@ -24,3 +24,7 @@ The homology of topological manifolds: local homology and R-orientations, fundam
 - [For a compact subset $A$ of a topological $n$-manifold $M$ and a commutative ring $R$: $H_i(M, M - A; R) = 0$ for $i > n$, and a section of $M_R \to M$ determines a unique class in $H_n(M, M - A; R)$ restricting to it at each point of $A$](manifold-homology-relative-compact-set.md)
 - [Local homology of a topological $n$-manifold $M$ at a point: $H_n(M, M - \{x\}; R)$ is a free $R$-module of rank one for every $x \in M$ and every commutative ring $R$ with identity](manifold-local-homology-rank-one.md)
 - [Poincaré duality for noncompact manifolds: H^k_c(M; R) ≅ H_{n−k}(M; R) for an R-oriented n-manifold M](poincare-duality-noncompact.md)
+- [Tensoring abelian groups preserves right exactness](tensor-product-right-exactness.md)
+- [The coefficient comparison is an isomorphism when the preceding homology group vanishes](homology-coefficients-previous-zero.md)
+- [Integral local homology vanishes outside the manifold dimension](integral-local-homology-vanishes.md)
+- [Top-degree local homology is obtained by extending integral coefficients](local-homology-coefficient-isomorphism.md)
