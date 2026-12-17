@@ -419,15 +419,21 @@ lemma reynoldsNumber_dimScale (u1 u2 : UnitScale ISQDimensionBase)
     rw [← dimScale_mul, ← dimScale_mul, hd]
   have hne : (u1.dimScale u2 dynamicViscosityDim : ℝ) ≠ 0 :=
     (NNReal.coe_pos.mpr (dimScale_pos u1 u2 dynamicViscosityDim)).ne'
-  have hU : |(u1.dimScale u2 velocityDim : ℝ) * U.val| =
-      (u1.dimScale u2 velocityDim : ℝ) * |U.val| := by
-    rw [abs_mul, abs_of_pos (NNReal.coe_pos.mpr (dimScale_pos u1 u2 velocityDim))]
-  rw [reynoldsNumber_val, reynoldsNumber_val, hU]
+  rw [reynoldsNumber_val, reynoldsNumber_val, abs_mul, NNReal.abs_eq]
   rw [show (u1.dimScale u2 massDensityDim : ℝ) * ρ.val *
       ((u1.dimScale u2 velocityDim : ℝ) * |U.val|) *
       ((u1.dimScale u2 (single ISQDimensionBase.length) : ℝ) * L.val) =
       (u1.dimScale u2 dynamicViscosityDim : ℝ) * (ρ.val * |U.val| * L.val) by rw [← hs]; ring]
   exact mul_div_mul_left _ _ hne
+
+/-- If `d₁ * d₂ = d₃`, rescaling `x`, `y` and `k` by the unit-change factors of `d₁`, `d₂` and
+`d₃` leaves `x * y / k` unchanged. -/
+private lemma dimScale_mul_div_dimScale (u1 u2 : UnitScale ISQDimensionBase)
+    {d₁ d₂ d₃ : Dimension ISQDimensionBase} (hd : d₁ * d₂ = d₃) (x y k : ℝ) :
+    (u1.dimScale u2 d₁ : ℝ) * x * ((u1.dimScale u2 d₂ : ℝ) * y) /
+        ((u1.dimScale u2 d₃ : ℝ) * k) = x * y / k := by
+  rw [mul_mul_mul_comm, ← dimScale_mul u1 u2 d₁ d₂, hd]
+  exact dimScale_ratio u1 u2 d₃ (x * y) k
 
 /-- The Prandtl number is unchanged by a change of units. -/
 lemma prandtlNumber_dimScale (u1 u2 : UnitScale ISQDimensionBase)
@@ -439,17 +445,8 @@ lemma prandtlNumber_dimScale (u1 u2 : UnitScale ISQDimensionBase)
         (mul_pos (NNReal.coe_pos.mpr (dimScale_pos u1 u2 thermalConductivityDim)) hk) =
       prandtlNumber μ cp k hk := by
   have hd : dynamicViscosityDim * specificHeatCapacityDim = thermalConductivityDim := by decide
-  have hs : (u1.dimScale u2 dynamicViscosityDim : ℝ) *
-      (u1.dimScale u2 specificHeatCapacityDim : ℝ) =
-      (u1.dimScale u2 thermalConductivityDim : ℝ) := by
-    rw [← dimScale_mul, hd]
-  have hne : (u1.dimScale u2 thermalConductivityDim : ℝ) ≠ 0 :=
-    (NNReal.coe_pos.mpr (dimScale_pos u1 u2 thermalConductivityDim)).ne'
   rw [prandtlNumber_val, prandtlNumber_val]
-  rw [show (u1.dimScale u2 dynamicViscosityDim : ℝ) * μ.val *
-      ((u1.dimScale u2 specificHeatCapacityDim : ℝ) * cp.val) =
-      (u1.dimScale u2 thermalConductivityDim : ℝ) * (μ.val * cp.val) by rw [← hs]; ring]
-  exact mul_div_mul_left _ _ hne
+  exact dimScale_mul_div_dimScale u1 u2 hd μ.val cp.val k.val
 
 /-- The Nusselt number is unchanged by a change of units. -/
 lemma nusseltNumber_dimScale (u1 u2 : UnitScale ISQDimensionBase)
@@ -462,17 +459,8 @@ lemma nusseltNumber_dimScale (u1 u2 : UnitScale ISQDimensionBase)
       nusseltNumber h L k hk := by
   have hd : heatTransferCoefficientDim * single ISQDimensionBase.length =
       thermalConductivityDim := by decide
-  have hs : (u1.dimScale u2 heatTransferCoefficientDim : ℝ) *
-      (u1.dimScale u2 (single ISQDimensionBase.length) : ℝ) =
-      (u1.dimScale u2 thermalConductivityDim : ℝ) := by
-    rw [← dimScale_mul, hd]
-  have hne : (u1.dimScale u2 thermalConductivityDim : ℝ) ≠ 0 :=
-    (NNReal.coe_pos.mpr (dimScale_pos u1 u2 thermalConductivityDim)).ne'
   rw [nusseltNumber_val, nusseltNumber_val]
-  rw [show (u1.dimScale u2 heatTransferCoefficientDim : ℝ) * h.val *
-      ((u1.dimScale u2 (single ISQDimensionBase.length) : ℝ) * L.val) =
-      (u1.dimScale u2 thermalConductivityDim : ℝ) * (h.val * L.val) by rw [← hs]; ring]
-  exact mul_div_mul_left _ _ hne
+  exact dimScale_mul_div_dimScale u1 u2 hd h.val L.val k.val
 
 /-- The Rayleigh number is unchanged by a change of units. -/
 lemma rayleighNumber_dimScale (u1 u2 : UnitScale ISQDimensionBase)
@@ -502,10 +490,7 @@ lemma rayleighNumber_dimScale (u1 u2 : UnitScale ISQDimensionBase)
   have hne : (u1.dimScale u2 diffusivityDim : ℝ) * (u1.dimScale u2 diffusivityDim : ℝ) ≠ 0 :=
     (mul_pos (NNReal.coe_pos.mpr (dimScale_pos u1 u2 diffusivityDim))
       (NNReal.coe_pos.mpr (dimScale_pos u1 u2 diffusivityDim))).ne'
-  have hg : |(u1.dimScale u2 accelerationDim : ℝ) * g.val| =
-      (u1.dimScale u2 accelerationDim : ℝ) * |g.val| := by
-    rw [abs_mul, abs_of_pos (NNReal.coe_pos.mpr (dimScale_pos u1 u2 accelerationDim))]
-  rw [rayleighNumber_val, rayleighNumber_val, hg]
+  rw [rayleighNumber_val, rayleighNumber_val, abs_mul, NNReal.abs_eq]
   rw [show (u1.dimScale u2 accelerationDim : ℝ) * |g.val| *
       ((u1.dimScale u2 temperatureDim⁻¹ : ℝ) * β.val) *
       ((u1.dimScale u2 temperatureDim : ℝ) * ΔT.val) *
@@ -527,10 +512,7 @@ lemma machNumber_dimScale (u1 u2 : UnitScale ISQDimensionBase) (U : WithDim velo
       machNumber U a ha := by
   have hne : (u1.dimScale u2 velocityDim : ℝ) ≠ 0 :=
     (NNReal.coe_pos.mpr (dimScale_pos u1 u2 velocityDim)).ne'
-  have hU : |(u1.dimScale u2 velocityDim : ℝ) * U.val| =
-      (u1.dimScale u2 velocityDim : ℝ) * |U.val| := by
-    rw [abs_mul, abs_of_pos (NNReal.coe_pos.mpr (dimScale_pos u1 u2 velocityDim))]
-  rw [machNumber_val, machNumber_val, hU]
+  rw [machNumber_val, machNumber_val, abs_mul, NNReal.abs_eq]
   exact mul_div_mul_left _ _ hne
 
 /-- The Froude number is unchanged by a change of units: `g L` rescales by the square of the
@@ -574,17 +556,8 @@ lemma biotNumber_dimScale (u1 u2 : UnitScale ISQDimensionBase)
       biotNumber h L ks hks := by
   have hd : heatTransferCoefficientDim * single ISQDimensionBase.length =
       thermalConductivityDim := by decide
-  have hs : (u1.dimScale u2 heatTransferCoefficientDim : ℝ) *
-      (u1.dimScale u2 (single ISQDimensionBase.length) : ℝ) =
-      (u1.dimScale u2 thermalConductivityDim : ℝ) := by
-    rw [← dimScale_mul, hd]
-  have hne : (u1.dimScale u2 thermalConductivityDim : ℝ) ≠ 0 :=
-    (NNReal.coe_pos.mpr (dimScale_pos u1 u2 thermalConductivityDim)).ne'
   rw [biotNumber_val, biotNumber_val]
-  rw [show (u1.dimScale u2 heatTransferCoefficientDim : ℝ) * h.val *
-      ((u1.dimScale u2 (single ISQDimensionBase.length) : ℝ) * L.val) =
-      (u1.dimScale u2 thermalConductivityDim : ℝ) * (h.val * L.val) by rw [← hs]; ring]
-  exact mul_div_mul_left _ _ hne
+  exact dimScale_mul_div_dimScale u1 u2 hd h.val L.val ks.val
 
 -- `ΔT` in the Rayleigh number is a temperature difference: Celsius and kelvin differences
 -- agree (reused from `PhyslibExt.Units.QuantityDimensions`), while a Celsius reading is
@@ -858,21 +831,8 @@ lemma iteratedDeriv_two_scaledField_space {chat : ℝ → ℝ → ℝ}
     (hc : ContDiff ℝ 2 (Function.uncurry chat)) (L U C0 t x : ℝ) :
     iteratedDeriv 2 (fun x => scaledField L U C0 chat t x) x
       = C0 / L ^ 2 * iteratedDeriv 2 (fun y => chat (U * t / L) y) (x / L) := by
-  have hg : ContDiff ℝ 2 (chat (U * t / L)) := hc.comp (contDiff_prodMk_right (U * t / L))
-  have hcomp : ContDiff ℝ 2 (fun x => chat (U * t / L) (L⁻¹ * x)) :=
-    hg.comp (contDiff_const.mul contDiff_id)
-  calc iteratedDeriv 2 (fun x => scaledField L U C0 chat t x) x
-      = iteratedDeriv 2 (fun x => C0 * chat (U * t / L) (L⁻¹ * x)) x := by
-        congr 1
-        funext x'
-        rw [scaledField, div_eq_inv_mul x' L]
-    _ = C0 * iteratedDeriv 2 (fun x => chat (U * t / L) (L⁻¹ * x)) x :=
-        iteratedDeriv_const_mul C0 hcomp.contDiffAt
-    _ = C0 * (L⁻¹ ^ 2 * iteratedDeriv 2 (chat (U * t / L)) (L⁻¹ * x)) := by
-        rw [iteratedDeriv_comp_const_mul hg L⁻¹]
-    _ = C0 / L ^ 2 * iteratedDeriv 2 (fun y => chat (U * t / L) y) (x / L) := by
-        rw [div_eq_inv_mul x L]
-        ring
+  rw [iteratedDeriv_succ, iteratedDeriv_one]
+  exact (hasDerivAt_deriv_scaledField_space hc L U C0 t x).deriv
 
 /-! ### The nondimensional equation -/
 
