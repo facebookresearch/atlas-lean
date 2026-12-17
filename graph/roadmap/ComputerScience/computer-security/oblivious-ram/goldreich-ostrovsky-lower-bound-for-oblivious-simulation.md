@@ -12,20 +12,23 @@ The bound on $m$ comes from the first round: the first request may be any ball, 
 
 ## Depends on
 
+
 - [Oblivious RAM and oblivious simulation](oblivious-ram-and-oblivious-simulation.md)
+- [Legal plays and probe traces in the balls-and-bins game](balls-and-bins-plays.md)
 
 ## Proof depends on
 
+
 - [Oblivious RAM and oblivious simulation](oblivious-ram-and-oblivious-simulation.md)
+- [The number of hidden completions of a probe trace](hidden-actions-per-probe-trace.md)
+- [Every positive-probability probe trace has a successful completion for every request](common-probe-trace-support.md)
+- [Serving every possible first request forces every cell to be probed](first-request-forces-all-cells.md)
 
 ## Expansion
 
-- Repaired counting lemma: a fixed sequence of q actions serves at most C(q + t - 1, t) * b^t request sequences in [m]^t (choose the round ends 1 <= j_1 <= ... <= j_t <= q, then for each round one of the at most b balls held just after action j_i).
-- Hidden completions: a sequence of q probed cells is compatible with at most (b + 2)^q sequences of hidden actions (take, nothing, or place one of at most b held balls).
-- Independence step: if the probed cells have the same distribution for every request sequence and every request sequence is served with probability 1, then every probe sequence of positive probability can be completed to serve each of the m^t request sequences.
-- Arithmetic: m^t <= (b + 2)^q * C(q + t - 1, t) * b^t with m >= t gives q = Omega(t log t) for constant b, for example via C(q + t - 1, t) <= 2^(q + t).
-- First round: every cell is probed, so every probe sequence of positive probability has length at least m.
-- Reduction from an oblivious simulation of arbitrary programs that stores and moves virtual words as indivisible balls, with a CPU holding at most b words, to the game, with m = t.
+- Repaired counting lemma: for $q\ge 1$, a fixed legal play of $q$ actions serves at most $\binom{q+t-1}{t}b^t$ request sequences. Count the weakly increasing round-end indices $1\le j_1\le\cdots\le j_t\le q$, then choose one of the at most $b$ held balls at each round end.
+- Arithmetic: combine the repaired count with the hidden-completion bound and common trace support to obtain $m^t\le (b+2)^q\binom{q+t-1}{t}b^t$. Use $\binom{q+t-1}{t}\le 2^{q+t}$ and $m\ge t$ to deduce $q=\Omega(t\log t)$ for fixed $b$.
+- Simulation reduction: justify how an oblivious simulation of arbitrary RAM programs that moves virtual words as indivisible items and holds at most $b$ words in the CPU yields legal game plays for every length-$t$ request sequence with $m=t$, preserving the probe distribution and the access cost. Justify the transfer of the first-round cell bound to the input-length term.
 
 ## Sources
 
