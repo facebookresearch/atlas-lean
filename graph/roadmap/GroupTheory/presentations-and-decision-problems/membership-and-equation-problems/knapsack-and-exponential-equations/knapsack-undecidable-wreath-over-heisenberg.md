@@ -13,11 +13,18 @@ Let $H_3(\mathbb{Z})$ be the discrete Heisenberg group of upper unitriangular $3
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Positive intersection knapsack](positive-intersection-knapsack.md)
+- [Positive Cayley-graph satisfiability is undecidable in the Heisenberg group](heisenberg-positive-sat-undecidable.md)
 
 ## Expansion
 
-The main result of the source characterizes decidability of $\mathrm{KP}(G \wr H)$ in terms of an intersection knapsack problem over $H$. For $H = H_3(\mathbb{Z})$, the source shows that the positive intersection knapsack problem $\mathrm{KP}^+(H_3(\mathbb{Z}))$ is undecidable (in the section on applications), by encoding integer polynomial equations through the quadratic behavior of products of powers in the Heisenberg group, and the characterization transfers undecidability to $G \wr H_3(\mathbb{Z})$. Earlier, Ganardi, König, Lohrey and Zetzsche had shown undecidability for $G \wr (H_3(\mathbb{Z}) \times \mathbb{Z}^\ell)$ for some $\ell$; by König, Lohrey and Zetzsche, $\mathrm{KP}(H_3(\mathbb{Z}))$ is decidable.
+Section 6 encodes finite systems of equations over the nonnegative integers as positive existential sentences over the extended Cayley graph of $H_3(\mathbb Z)$. Powers of the central matrix represent integers, and Lemma D.1 supplies the product of two exponents in the central coordinate. This establishes the undecidability of $\mathrm{SAT}^+(H_3(\mathbb Z))$. The remaining logical bridge is the effective reduction from $\mathrm{SAT}^+(H)$ to $\mathrm{KP}^+(H)$ in Lemma A.4, the direction of Theorem 3.2 that gives undecidability of $\mathrm{KP}^+(H_3(\mathbb Z))$.
+
+The wreath-product step uses the characterization in Theorem 3.1. For finitely generated $G\ne 1$ and infinite finitely generated $H$, it requires decidability of systems of exponent equations over $G$ together with decidability of $\mathrm{KP}^+(H)$ when $G$ is abelian, or of the full intersection problem $\mathrm{KP}^{\pm}(H)$ otherwise. The full problem permits disjointness constraints in addition to loop constraints and contains the positive problem as the restriction with no disjointness constraints. Thus the characterization transfers positive intersection undecidability at $H=H_3(\mathbb Z)$ to ordinary knapsack in the wreath product for either kind of lamp group.
+
+Two separate comparison results remain: Ganardi, König, Lohrey and Zetzsche proved undecidability for $G\wr(H_3(\mathbb Z)\times\mathbb Z^\ell)$ for some $\ell$ (Theorem 5.2 of their STACS 2018 paper), whereas König, Lohrey and Zetzsche proved decidability of ordinary knapsack in $H_3(\mathbb Z)$ itself (Theorem 6.8 of their 2016 paper).
 
 ## Sources
 
