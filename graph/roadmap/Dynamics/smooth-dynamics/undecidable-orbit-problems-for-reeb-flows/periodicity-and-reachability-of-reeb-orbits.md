@@ -21,11 +21,20 @@ Turing complete Reeb flows exist on every contact three-manifold (Theorem 3.3 of
 
 ## Proof depends on
 
+
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Generalized shift on two-sided sequences](generalized-shift.md)
+- [Square Cantor coding of a binary generalized shift](square-cantor-shift-coding.md)
+- [A forward–backward construction restores the input tape](forward-backward-restart-machine.md)
+- [Resetting the halting state turns halting into periodicity](restart-shift-periodicity.md)
 
 ## Expansion
 
-A reversible universal Turing machine is conjugate to a bijective generalized shift (in the sense of Moore), which acts on a square Cantor set in the disk. That action extends to an area-preserving diffeomorphism of the disk that is the identity near the boundary (Proposition 3.2 of the source), and every such diffeomorphism is the first return map of the Reeb flow of some defining contact form, on a Poincaré section (Theorem 3.3). Clause 1 follows because Turing completeness turns the halting problem into a reachability question. For clause 2, the source first builds a universal reversible machine with a "restart" property: when it halts on an input it returns to the initial configuration (Lemma 3.6, formalizing a construction of Kari and Ollinger). Setting its halting transition back to the initial state makes the orbit of the corresponding point periodic exactly when the machine halts. The generalized shift, the disk-map extension, the Reeb realization theorem and the restart lemma are prerequisites still to be added.
+The generalized shift and its binary square Cantor action are defined separately. The symbolic realization still requires a reversible universal machine and a conjugacy of its dynamics to a bijective generalized shift, including for the machine used after resetting the halting state. The Cantor coding gives the action on the square Cantor set; the area-preserving block model and its smooth area-preserving extension to a disk diffeomorphism fixed near the boundary remain separate steps (Section 3.1 and Proposition 3.2). The contact suspension realizing such a diffeomorphism as the first return map of a defining Reeb flow on the given contact three-manifold is a further prerequisite (Theorem 3.3).
+
+For clause 1, the reduction from halting must give the reachability problem in the stated form: effectively specified initial points in one compact set and one explicit open target for positive trajectories (Corollary 3.5).
+
+For clause 2, the forward–backward construction establishes the restart property conditional on the starting machine and its inverse table. Applying it in Lemma 3.6 requires a reversible universal machine with no transition into the initial state, an inverse-machine construction, and an effective encoding of arbitrary machine-input pairs. The reset lemma gives periodicity exactly on halting inputs provided the encoded runs do not stop at an undefined nonhalting transition and the shift agrees with their reset steps. This run-level agreement does not establish a global bijective shift: if the construction uses an everywhere-defined nonhalting transition, it must justify totality or a completion off the initial-state runs that preserves injectivity and still avoids the initial state before reset. The disk and Reeb realization steps must transport the encoding to explicit points on the section and establish that periodicity of the return map at those points is equivalent to periodicity of their Reeb orbits. This completes the reduction from halting in Corollary 3.7.
 
 ## Sources
 
