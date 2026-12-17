@@ -45,7 +45,7 @@ the former, and commutes on them with the action of every permutation $\sigma$ o
 $\{0, \dots, n-1\}$, where $\sigma$ sends $F$ to $f \mapsto F(f \circ \sigma)$.
 
 Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
-Comput. Chem. 61 (2009), 149–216 (6.9, p. 173), for the permutation representation of the symmetric
+Comput. Chem. 61 (2009), 149–216 (6.9, p. 172), for the permutation representation of the symmetric
 group on the maps of a given content; its encoding by linear maps on functions on all maps is
 derived here. -/
 def PermModuleEmbeds (n : ℕ) (lam μ : Fin n → ℕ) : Prop :=
@@ -80,12 +80,13 @@ $\chi(1^n)$. Then, for all partitions $\lambda$ and $\mu$ of $n$:
 4. $\chi(1^n) = n!/|G|$, and this number is positive.
 
 Source: W. Hässelbarth and A. Kerber, *Chirality and permutational isomers*, MATCH Commun. Math.
-Comput. Chem. 61 (2009), 149–216 (Corollary 3.5, p. 158, and Corollary 5.2, p. 164, for (1); 6.9,
-the Ruch–Schönhofer theorem, and 6.10–6.11, p. 173, for the existence part of (3)), crediting E.
+Comput. Chem. 61 (2009), 149–216 (Corollary 3.5, p. 157, and Corollary 5.2, p. 163, for (1); 6.9,
+the Ruch–Schönhofer theorem, and 6.10–6.11, p. 172, for the existence part of (3)), crediting E.
 Ruch and A. Schönhofer, *Theorie der Chiralitätsfunktionen*, Theor. Chim. Acta 19 (1970), 225–287.
-The source states the dominance criterion in (2) for the irreducible constituents of the permutation
-representation, not for embeddings of permutation modules, and does not prove the inequality in (3)
-or (4). -/
+The source states the dominance criterion for the irreducible constituents of the permutation
+representation. The cited sources do not state the form of (2) for embeddings of permutation
+modules, the inequality $\chi(\lambda) \le \chi(\mu)$ in (3) or (4); they are part of the target
+statement to prove here. -/
 public theorem_wanted ruch_chirality_majorization :
     ∀ (n : ℕ) (G Gp : Subgroup (Equiv.Perm (Fin n))), Gp ≤ G → Nat.card G = 2 * Nat.card Gp →
       let cnt : n.Partition → Fin n → ℕ := fun p j => (p.parts.sort (· ≥ ·)).getD j 0

@@ -29,8 +29,9 @@ spatial graphs*, arXiv:1309.2886v2 (2014) (Introduction, p. 1), which states tha
 embedding of a non-planar graph, such as $K_5$ or $K_{3,3}$, in the three-sphere no
 orientation-reversing homeomorphism of the three-sphere maps the graph onto itself while fixing
 every vertex, crediting R. Nikkuni, *Completely distinguishable projections of spatial graphs*, J.
-Knot Theory Ramifications 15 (2006), 11–19. The source does not state the form for homeomorphisms of
-$\mathbb{R}^3$ isotopic to a reflection. -/
+Knot Theory Ramifications 15 (2006), 11–19. The cited source does not state the form for
+homeomorphisms of $\mathbb{R}^3$ isotopic to a reflection; it is part of the target statement to
+prove here. -/
 public theorem_wanted simon_topological_chirality :
     (∀ f : SpatialGraph (⊤ : SimpleGraph (Fin 5)), ¬ f.IsAchiralLabeled) ∧
     ∀ f : SpatialGraph (completeBipartiteGraph (Fin 3) (Fin 3)), ¬ f.IsAchiralLabeled

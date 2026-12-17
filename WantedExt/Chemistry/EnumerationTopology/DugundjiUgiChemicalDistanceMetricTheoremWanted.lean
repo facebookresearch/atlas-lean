@@ -20,7 +20,9 @@ namespace WantedExt.Chemistry.EnumerationTopology
 
 open Domains.Chemistry.EnumerationTopology
 
-/-- **Dugundji–Ugi chemical distance theorem.** Let $n$ and $N$ be natural numbers, let
+/-- **Dugundji–Ugi chemical distance theorem.** As stated by M. Wochner, J. Brandt, A. von
+Scholley and I. Ugi (below), the target statement to prove here: let $n$ and $N$ be natural
+numbers, let
 $\mathcal{B}_N$ be the set of symmetric $n \times n$ matrices with entries in $\mathbb{N}$ and
 entry sum $N$, and let $\mathrm{el}$ assign an element to each of the $n$ atoms. Call an integer
 $n \times n$ matrix a reaction matrix if it is symmetric with entry sum $0$, write
@@ -41,9 +43,16 @@ $d(p \cdot B, E)$ over $p \in \mathfrak{S}$. Then, for all $B, E, C \in \mathcal
    $d_{\min}(B, E) = 0$ exactly when $p \cdot B = E$ for some $p \in \mathfrak{S}$;
    $d_{\min}(B, E) = d_{\min}(E, B)$; and $d_{\min}(B, C) \le d_{\min}(B, E) + d_{\min}(E, C)$.
 
-Source: J. Dugundji and I. Ugi, *An algebraic model of constitutional chemistry as a basis for
-chemical computer programs*, Fortschr. Chem. Forsch. 39 (1973), 19–64, the model of be- and
-r-matrices and the chemical distance, theorem and page not determined (not read; unverified). -/
+Source: M. Wochner, J. Brandt, A. von Scholley and I. Ugi, *Chemical similarity, chemical
+distance, and its exact determination*, Chimia 42 (1988), 217–225 (§4, p. 221), crediting J.
+Dugundji and I. Ugi, *An algebraic model of constitutional chemistry as a basis for chemical
+computer programs*, Fortschr. Chem. Forsch. 39 (1973), 19–64, which writes a reaction of an
+ensemble with BE-matrix $B$ into one with BE-matrix $E$ as $B + R = E$ with a symmetric reaction
+matrix $R$ of entry sum $0$, calls $d(B, E) = \sum_{i,j} |b_{ij} - e_{ij}|$ the chemical distance,
+states that it is a genuine distance, the $\ell^1$ distance of the points representing $B$ and
+$E$, and minimizes it over the renumberings $PBP^{-1}$ of the atoms. The cited sources do not state
+the rest of (1), the evenness in (2), (3) or (4) beyond the definition of $d_{\min}$; they are part
+of the target statement to prove here. -/
 public theorem_wanted dugundji_ugi_chemical_distance :
     ∀ (n N : ℕ) (Elt : Type) (el : Fin n → Elt),
       let ι : Matrix (Fin n) (Fin n) ℕ → Matrix (Fin n) (Fin n) ℤ := fun B =>

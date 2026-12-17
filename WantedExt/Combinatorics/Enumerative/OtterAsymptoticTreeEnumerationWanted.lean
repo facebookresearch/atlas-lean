@@ -58,11 +58,12 @@ Source: P. Flajolet and R. Sedgewick, *Analytic Combinatorics*, Cambridge Univer
 (1948), 583–599, which gives the functional equation of the rooted trees, the square-root
 singularity at $\rho = 1/\alpha$ with value $1$ there,
 $r_n \sim \gamma (4\pi)^{-1/2} \rho^{-n} n^{-3/2}$ with $\rho^{-1} = 2.955765285651\ldots$ and
-$\gamma = 1.559490020374\ldots$ (so $b = \gamma (4\pi)^{-1/2} = 0.439924012571\ldots$), the relation
-in (1), and $t_n \sim 0.5349496061\ldots \alpha^n n^{-5/2}$; the source does not state that this
-last constant is $2\pi b^3$. G. Pólya, *Kombinatorische Anzahlbestimmungen für Gruppen, Graphen und
-chemische Verbindungen*, Acta Math. 68 (1937), 145–254 (p. 149, equation (1′), as an identity of
-formal power series; Nr. 5, p. 153, equation (16), and p. 154, equation (17)). -/
+$\gamma = 1.559490020374\ldots$, the relation in (1), and
+$t_n \sim 0.5349496061\ldots \alpha^n n^{-5/2}$. G. Pólya, *Kombinatorische Anzahlbestimmungen für
+Gruppen, Graphen und chemische Verbindungen*, Acta Math. 68 (1937), 145–254 (p. 149, equation (1′),
+as an identity of formal power series; Nr. 5, p. 153, equation (16), and p. 154, equation (17)). The
+cited sources do not state the decimal bounds on $b$, the constant of $r_n$, or that the constant of
+$t_n$ is $2\pi b^3$; they are part of the target statement to prove here. -/
 public theorem_wanted otter_asymptotic_tree_enumeration :
     let r : ℕ → ℕ := fun n => Nat.card (Quot fun p q : {p : SimpleGraph (Fin n) × Fin n //
       p.1.IsTree} => ∃ e : SimpleGraph.Iso p.1.1 q.1.1, e p.1.2 = q.1.2)
