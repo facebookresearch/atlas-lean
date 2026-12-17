@@ -16,6 +16,7 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 import MathlibExt.Probability.Distributions.Gamma
 import Domains.Biology.PopulationGenetics.Haldane
 import MathlibExt.Probability.Distributions.GammaMoments
+import MathlibExt.Probability.Distributions.PoissonKernel
 
 
 /-!
@@ -241,12 +242,6 @@ private lemma poisson_integrable (r : ℝ≥0) :
   rw [MathlibExt.Biology.PopulationGenetics.Haldane.mean_poissonMeasure]
   simp
 
-private lemma poisson_measurable : Measurable poissonMeasure := by
-  apply Measure.measurable_measure.mpr
-  intro s hs
-  simp only [poissonMeasure, Measure.sum_apply _ hs, smul_apply, smul_eq_mul]
-  fun_prop
-
 private lemma poisson_second_sum (r : ℝ≥0) :
     HasSum (fun k : ℕ => (k : ℝ) * ((k : ℝ) - 1) * (poissonMeasure r).real {k})
       ((r : ℝ) ^ 2) := by
@@ -284,12 +279,13 @@ private lemma poisson_mixture_eq (G : Measure ℝ≥0) [IsProbabilityMeasure G]
     (P : Measure ℕ) [IsProbabilityMeasure P]
     (hP : ∀ k, P.real {k} = poissonMixtureMass G k) :
     P = G.bind poissonMeasure := by
-  let K : Kernel ℝ≥0 ℕ := ⟨poissonMeasure, poisson_measurable⟩
+  let K : Kernel ℝ≥0 ℕ := ⟨poissonMeasure, measurable_poissonMeasure⟩
   have hp : IsProbabilityMeasure (K ∘ₘ G) :=
     isProbabilityMeasure_bind K.measurable.aemeasurable
       (ae_of_all _ fun r => (inferInstance : IsProbabilityMeasure (poissonMeasure r)))
   have hm (k : ℕ) : Measurable (fun r => (poissonMeasure r).real {k}) :=
-    ((Measure.measurable_coe (measurableSet_singleton k)).comp poisson_measurable).ennreal_toReal
+    ((Measure.measurable_coe (measurableSet_singleton k)).comp
+      measurable_poissonMeasure).ennreal_toReal
   have he (k : ℕ) : (K ∘ₘ G).real {k} = poissonMixtureMass G k := by
     rw [poissonMixtureMass, measureReal_def,
       Measure.bind_apply (measurableSet_singleton k) K.measurable.aemeasurable,
@@ -314,7 +310,7 @@ private lemma poisson_mixture_moments (G : Measure ℝ≥0) [IsProbabilityMeasur
       (∫ k, (k : ℝ) ∂P) = (∫ r, (r : ℝ) ∂G) ∧
       variance (fun k : ℕ => (k : ℝ)) P =
         (∫ r, (r : ℝ) ∂G) + variance (fun r : ℝ≥0 => (r : ℝ)) G := by
-  let K : Kernel ℝ≥0 ℕ := ⟨poissonMeasure, poisson_measurable⟩
+  let K : Kernel ℝ≥0 ℕ := ⟨poissonMeasure, measurable_poissonMeasure⟩
   have hgi : Integrable (fun r : ℝ≥0 => (r : ℝ)) G := hG.integrable (by norm_num)
   have hg2 : Integrable (fun r : ℝ≥0 => (r : ℝ) ^ 2) G :=
     (memLp_two_iff_integrable_sq (by fun_prop)).1 hG
