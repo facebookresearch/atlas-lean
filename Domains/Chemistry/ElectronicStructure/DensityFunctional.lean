@@ -185,8 +185,10 @@ $\sum_n np_n$ and $\sum_n p_nE_n$ converge, to $1$, to $M$, and to the value tak
 
 Source: M. Lewin, E. H. Lieb and R. Seiringer, *Universal Functionals in Density Functional
 Theory*, in *Density Functional Theory*, Springer (2023), 115–182, §2.2, first paragraph (the
-lower convex envelope of a functional); numbers from arXiv:1912.10424v4;
-https://doi.org/10.1007/978-3-031-22340-2_3. The source does not state the case of a sequence. -/
+lower convex envelope of a functional), and §2.3, Eq. (17), second equality (the infimum of
+$\sum_n\alpha_nE_n$ over $\alpha_n \ge 0$ with $\sum_n\alpha_n = 1$ and
+$\sum_n n\alpha_n = \lambda$); numbers from arXiv:1912.10424v4;
+https://doi.org/10.1007/978-3-031-22340-2_3. -/
 def lowerConvexEnvelope (E : ℕ → ℝ) (M : ℝ) : ℝ :=
   sInf {S : ℝ | ∃ p : ℕ → ℝ, (∀ n : ℕ, 0 ≤ p n) ∧ HasSum p 1 ∧
     HasSum (fun n : ℕ => (n : ℝ) * p n) M ∧ Summable (fun n : ℕ => p n * E n) ∧

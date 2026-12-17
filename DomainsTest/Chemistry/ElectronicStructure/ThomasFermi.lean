@@ -87,10 +87,18 @@ example (q : ℕ) (A : ℝ) (K : ℕ) (Z : Fin K → ℝ) (R : Fin K → Physica
     tfwFunctional q A Z R 0 0 = nuclearRepulsion Z R :=
   tfwFunctional_zero q A K Z R
 
+-- A minimizer is admissible, and its functional is at most the nuclear repulsion, the
+-- functional of the zero amplitude.
 example (q : ℕ) (A : ℝ) (K : ℕ) (Z : Fin K → ℝ) (R : Fin K → PhysicalSpace)
-    (hb : BddBelow {E : ℝ | ∃ u g, IsTFWAmplitude u g ∧ ∫ x, u x ^ 2 = 0 ∧
-      E = tfwFunctional q A Z R u g}) :
-    tfwEnergy q A Z R 0 ≤ nuclearRepulsion Z R :=
-  csInf_le hb ⟨0, 0, isTFWAmplitude_zero, by simp, (tfwFunctional_zero q A K Z R).symm⟩
+    (u : PhysicalSpace → ℝ) (g : Fin 3 → PhysicalSpace → ℝ) (h : IsTFWMinimizer q A Z R u g) :
+    IsTFWAmplitude u g ∧ tfwFunctional q A Z R u g ≤ nuclearRepulsion Z R :=
+  ⟨h.1, (h.2 0 0 isTFWAmplitude_zero).trans_eq (tfwFunctional_zero q A K Z R)⟩
+
+-- An amplitude whose functional exceeds the nuclear repulsion is not a minimizer.
+example (q : ℕ) (A : ℝ) (K : ℕ) (Z : Fin K → ℝ) (R : Fin K → PhysicalSpace)
+    (u : PhysicalSpace → ℝ) (g : Fin 3 → PhysicalSpace → ℝ)
+    (hlt : nuclearRepulsion Z R < tfwFunctional q A Z R u g) :
+    ¬ IsTFWMinimizer q A Z R u g := fun h =>
+  absurd hlt (not_lt.mpr ((h.2 0 0 isTFWAmplitude_zero).trans_eq (tfwFunctional_zero q A K Z R)))
 
 end Domains.Chemistry.ElectronicStructure

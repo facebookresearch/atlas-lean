@@ -64,12 +64,16 @@ below, and an integral of a function that is not integrable, are $0$.
 
 Source: E. H. Lieb, *Density functionals for coulomb systems*, International Journal of Quantum
 Chemistry 24 (1983), 243–277, as cited in M. Lewin, E. H. Lieb and R. Seiringer, *Universal
-Functionals in Density Functional Theory*, in *Density Functional Theory*, Springer (2023),
-115–182, §2.2, Theorem 3, reference [116] (not read; unverified). Concavity: M. Lewin, E. H.
-Lieb and R. Seiringer, *Universal Functionals in Density Functional Theory*, in *Density
-Functional Theory*, Springer (2023), 115–182, §2.2, first paragraph; numbers from
-arXiv:1912.10424v4; https://doi.org/10.1007/978-3-031-22340-2_3. That source does not state the
-lower bound or the continuity. -/
+Functionals in Density Functional Theory*, in *Density Functional Theory*, Springer (2023), 115–182,
+§2.2, Theorem 3, reference [116] (not read; unverified). Concavity: M. Lewin, E. H. Lieb and R.
+Seiringer, *Universal Functionals in Density Functional Theory*, in *Density Functional Theory*,
+Springer (2023), 115–182, §2.2, first paragraph; numbers from arXiv:1912.10424v4;
+https://doi.org/10.1007/978-3-031-22340-2_3. The lower bound: T. Helgaker and A. M. Teale, *Lieb
+variation principle in density-functional theory*, in *The Physics and Mathematics of Elliott Lieb*,
+Vol. I, EMS Press (2022), §1.1.5, the sentence after Eq. (1.15) ($E(v)$ is finite for each
+$v \in L^{3/2} + L^\infty$); the continuity: §1.1.10, the paragraph after Eq. (1.38) (the
+ground-state energy is concave and everywhere finite, hence continuous); numbers from
+arXiv:2204.12216v1; https://arxiv.org/abs/2204.12216. -/
 public theorem_wanted dftEnergy_concave_continuous (q n : ℕ) (hq : 1 ≤ q) :
     ConcaveOn ℝ {v | IsDualPotential v} (dftEnergy q n) ∧
     (∀ v, IsDualPotential v → BddBelow {E : ℝ | ∃ Ψ G, IsAdmissibleState q (n + 1) Ψ G ∧
@@ -78,9 +82,9 @@ public theorem_wanted dftEnergy_concave_continuous (q n : ℕ) (hq : 1 ≤ q) :
       dualPotentialNorm (w - v) < δ → |dftEnergy q n w - dftEnergy q n v| < ε
 
 /-- Lieb's duality theorem, part 2. For $q \ge 1$ spin states and $N = n + 1$ electrons,
-Lieb's functional $F_{\mathrm L}$ is convex and weakly sequentially lower semicontinuous on
-$X = L^1 \cap L^3$; for $\rho \in X$, $F_{\mathrm L}(\rho)$ is a real number exactly when
-$\rho$ is an $N$-representable density; and for every $v \in L^{3/2} + L^\infty$,
+Lieb's functional $F_{\mathrm L}$ is convex on $X = L^1 \cap L^3$; for $\rho \in X$,
+$F_{\mathrm L}(\rho)$ is a real number exactly when $\rho$ is an $N$-representable density; and
+for every $v \in L^{3/2} + L^\infty$,
 
 $$E(v) = \inf_\rho\Big(F_{\mathrm L}(\rho) + \int v\rho\Big),$$
 
@@ -92,11 +96,15 @@ Functionals in Density Functional Theory*, in *Density Functional Theory*, Sprin
 115–182, §2.2, Theorem 3, reference [116] (not read; unverified). The formula for $E(v)$: M.
 Lewin, E. H. Lieb and R. Seiringer, *Universal Functionals in Density Functional Theory*, in
 *Density Functional Theory*, Springer (2023), 115–182, §2.2, the display after Eq. (10); numbers
-from arXiv:1912.10424v4; https://doi.org/10.1007/978-3-031-22340-2_3. That source does not state
-the weak lower semicontinuity or where $F_{\mathrm L}$ is finite. -/
+from arXiv:1912.10424v4; https://doi.org/10.1007/978-3-031-22340-2_3. Where $F_{\mathrm L}$ is
+finite: M. Penz, E. I. Tellgren, M. A. Csirik, M. Ruggenthaler and A. Laestadius, *The structure
+of the density-potential mapping. Part I: Standard density-functional theory*, ACS Physical
+Chemistry Au 3 (2023), 334–347, §VI, the paragraph after Eq. (13) ($F_{\mathrm L}$ is infinite
+outside the $N$-representable densities and finite on them, so its effective domain is the set of
+$N$-representable densities), with that set defined in §III; numbers from arXiv:2211.16627v3;
+https://doi.org/10.1021/acsphyschemau.2c00069. -/
 public theorem_wanted liebFunctional_duality (q n : ℕ) (hq : 1 ≤ q) :
     IsConvexOnDensitySpace (liebFunctional q n) ∧
-    IsWeakSeqLowerSemicontinuous (liebFunctional q n) ∧
     (∀ ρ, IsDensitySpaceElement ρ →
       ((∃ a : ℝ, liebFunctional q n ρ = a) ↔ IsNRepresentableDensity n ρ)) ∧
     ∀ v, IsDualPotential v →

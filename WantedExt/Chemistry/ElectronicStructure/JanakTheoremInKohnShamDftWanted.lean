@@ -44,10 +44,16 @@ $\mathbb C^d$ for the standard inner product. Then, with $\gamma = \sum_i n_i|\v
    that derivative is $\varepsilon_i$.
 
 Source: J. F. Janak, *Proof that $\partial E/\partial n_i = \varepsilon_i$ in density-functional
-theory*, Physical Review B 18 (1978), 7165–7168, abstract (the derivative of the total energy
-with respect to an orbital occupation is that orbital's eigenvalue);
-https://doi.org/10.1103/physrevb.18.7165. The source does not state the finite-dimensional form
-or part 1. -/
+theory*, Physical Review B 18 (1978), 7165–7168, abstract (the derivative of the total energy with
+respect to an orbital occupation is that orbital's eigenvalue);
+https://doi.org/10.1103/physrevb.18.7165. Total energies that depend on the orbitals and their
+occupations through the one-body density matrix: E. J. Baerends, *On derivatives of the energy with
+respect to total electron number and orbital occupation numbers. A critique of Janak's theorem*,
+Molecular Physics (2019), §I, Eq. (1) and the paragraph after it (Slater's relation $\partial
+E/\partial n_i = \varepsilon_i$, whose derivation relies only on the chain rule for density and
+density-matrix dependent functionals), and §III, Eqs. (18)–(19), p. 7 (part 1: at fixed orbitals the
+derivative is $\langle\varphi_p, h\varphi_p\rangle$ for the effective one-particle Hamiltonian $h$);
+numbers from arXiv:1911.05651v1; https://doi.org/10.1080/00268976.2019.1612955. -/
 public theorem_wanted janak_fixed_orbitals (M d : ℕ) (hM : M ≤ d)
     (h : Matrix (Fin d) (Fin d) ℂ) (hh : h.IsHermitian) (G : (Fin d → Fin d → ℂ) → ℝ)
     (hG : ContDiff ℝ 1 G) (gradG : Matrix (Fin d) (Fin d) ℂ → Matrix (Fin d) (Fin d) ℂ)
@@ -73,9 +79,15 @@ $t \mapsto E(n', \varphi(n'))$, where $n'$ is $n$ with its $i$-th entry replaced
 derivative $\varepsilon_i(n)$ at $t = n_i$.
 
 Source: J. F. Janak, *Proof that $\partial E/\partial n_i = \varepsilon_i$ in density-functional
-theory*, Physical Review B 18 (1978), 7165–7168, abstract (the derivative of the total energy
-with respect to an orbital occupation is that orbital's eigenvalue);
-https://doi.org/10.1103/physrevb.18.7165. The source does not state the finite-dimensional form. -/
+theory*, Physical Review B 18 (1978), 7165–7168, abstract (the derivative of the total energy with
+respect to an orbital occupation is that orbital's eigenvalue);
+https://doi.org/10.1103/physrevb.18.7165. Total energies that depend on the orbitals and their
+occupations through the one-body density matrix: E. J. Baerends, *On derivatives of the energy with
+respect to total electron number and orbital occupation numbers. A critique of Janak's theorem*,
+Molecular Physics (2019), §I, Eq. (1) and the paragraph after it (Slater's relation $\partial
+E/\partial n_i = \varepsilon_i$, whose derivation relies only on the chain rule for density and
+density-matrix dependent functionals); numbers from arXiv:1911.05651v1;
+https://doi.org/10.1080/00268976.2019.1612955. -/
 public theorem_wanted janak_self_consistent (M d : ℕ) (hM : M ≤ d)
     (h : Matrix (Fin d) (Fin d) ℂ) (hh : h.IsHermitian) (G : (Fin d → Fin d → ℂ) → ℝ)
     (hG : ContDiff ℝ 1 G) (gradG : Matrix (Fin d) (Fin d) ℂ → Matrix (Fin d) (Fin d) ℂ)
