@@ -36,7 +36,7 @@ private abbrev M : ModuleCat.{0} Rᵐᵒᵖ := ModuleCat.of Rᵐᵒᵖ Rᵐᵒ�
 private abbrev N : ModuleCat.{0} R := ModuleCat.of R R
 private abbrev Z : ModuleCat.{0} ℤ := ModuleCat.of ℤ ℤ
 
-private def e (i j : Fin 2) : R := Matrix.stdBasisMatrix i j 1
+private def e (i j : Fin 2) : R := Matrix.single i j 1
 private def word : Fin 3 → R := ![e 0 1, e 1 0, e 0 1]
 private def m : M := op (1 : R)
 private def y : N := 1
