@@ -3482,14 +3482,8 @@ lemma baseSum_tripleJointProb_eq_tripleProb (μ : ConfigSpace E → ℝ)
       tripleProb μ F seed left right S := by
   induction S generalizing F seed with
   | done =>
-      have hF : F = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.mpr
-        intro e
-        by_contra he
-        have : e ∈ (∅ : Finset E) := by
-          rw [hR]
-          exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, he⟩
-        simp at this
+      have hF : F = Finset.univ :=
+        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
       subst F
       unfold baseSum tripleJointProb tripleProb
       rw [Finset.sum_eq_single seed]
@@ -3641,14 +3635,8 @@ lemma baseSum_crossTripleJointProb_eq_crossTripleProb (μ : ConfigSpace E → �
       crossTripleProb μ F seed left right S := by
   induction S generalizing F seed with
   | done =>
-      have hF : F = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.mpr
-        intro e
-        by_contra he
-        have : e ∈ (∅ : Finset E) := by
-          rw [hR]
-          exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, he⟩
-        simp at this
+      have hF : F = Finset.univ :=
+        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
       subst F
       unfold baseSum crossTripleJointProb crossTripleProb
       rw [Finset.sum_eq_single seed]
@@ -3893,14 +3881,8 @@ lemma baseSum_jointProb_eq_targetProb (μ : ConfigSpace E → ℝ)
       targetProb μ F seed target S := by
   induction S generalizing F seed with
   | done =>
-      have hF : F = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.mpr
-        intro e
-        by_contra he
-        have : e ∈ (∅ : Finset E) := by
-          rw [hR]
-          exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, he⟩
-        simp at this
+      have hF : F = Finset.univ :=
+        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
       subst F
       unfold baseSum jointProb targetProb
       rw [Finset.sum_eq_single seed]
@@ -3976,14 +3958,8 @@ lemma baseSum_tripleJointProb_right_eq_jointProb
       jointProb μ F base left S.leftOrder := by
   induction S generalizing F seed with
   | done =>
-      have hF : F = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.mpr
-        intro e
-        by_contra he
-        have : e ∈ (∅ : Finset E) := by
-          rw [hR]
-          exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, he⟩
-        simp at this
+      have hF : F = Finset.univ :=
+        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
       subst F
       unfold baseSum tripleJointProb jointProb TripleOrder.leftOrder
       rw [Finset.sum_eq_single seed]
@@ -4076,14 +4052,8 @@ lemma baseSum_tripleJointProb_left_eq_jointProb
       jointProb μ F base right S.rightOrder := by
   induction S generalizing F seed with
   | done =>
-      have hF : F = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.mpr
-        intro e
-        by_contra he
-        have : e ∈ (∅ : Finset E) := by
-          rw [hR]
-          exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, he⟩
-        simp at this
+      have hF : F = Finset.univ :=
+        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
       subst F
       unfold baseSum tripleJointProb jointProb TripleOrder.rightOrder
       rw [Finset.sum_eq_single seed]
@@ -4196,14 +4166,8 @@ lemma baseSum_tripleProb_right_eq_targetProb (μ : ConfigSpace E → ℝ)
       targetProb μ F base left S.leftOrder := by
   induction S generalizing F base seed with
   | done =>
-      have hF : F = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.mpr
-        intro e
-        by_contra he
-        have : e ∈ (∅ : Finset E) := by
-          rw [hR]
-          exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, he⟩
-        simp at this
+      have hF : F = Finset.univ :=
+        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
       subst F
       unfold baseSum tripleProb targetProb TripleOrder.leftOrder
       rw [Finset.sum_eq_single seed]
@@ -4314,14 +4278,8 @@ lemma baseSum_tripleProb_left_eq_targetProb (μ : ConfigSpace E → ℝ)
       targetProb μ F base right S.rightOrder := by
   induction S generalizing F base seed with
   | done =>
-      have hF : F = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.mpr
-        intro e
-        by_contra he
-        have : e ∈ (∅ : Finset E) := by
-          rw [hR]
-          exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, he⟩
-        simp at this
+      have hF : F = Finset.univ :=
+        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
       subst F
       unfold baseSum tripleProb targetProb TripleOrder.rightOrder
       rw [Finset.sum_eq_single seed]
@@ -4434,14 +4392,8 @@ lemma baseSum_crossTripleProb_right_eq_targetProb (μ : ConfigSpace E → ℝ)
       targetProb μ F base left S.leftOrder := by
   induction S generalizing F base seed with
   | done =>
-      have hF : F = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.mpr
-        intro e
-        by_contra he
-        have : e ∈ (∅ : Finset E) := by
-          rw [hR]
-          exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, he⟩
-        simp at this
+      have hF : F = Finset.univ :=
+        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
       subst F
       unfold baseSum crossTripleProb targetProb TripleOrder.leftOrder
       rw [Finset.sum_eq_single seed]
@@ -4552,14 +4504,8 @@ lemma baseSum_crossTripleProb_left_eq_targetProb (μ : ConfigSpace E → ℝ)
       targetProb μ F base right S.rightOrder := by
   induction S generalizing F base seed with
   | done =>
-      have hF : F = Finset.univ := by
-        apply Finset.eq_univ_iff_forall.mpr
-        intro e
-        by_contra he
-        have : e ∈ (∅ : Finset E) := by
-          rw [hR]
-          exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ e, he⟩
-        simp at this
+      have hF : F = Finset.univ :=
+        Finset.univ_subset_iff.mp (Finset.sdiff_eq_empty_iff_subset.mp hR.symm)
       subst F
       unfold baseSum crossTripleProb targetProb TripleOrder.rightOrder
       rw [Finset.sum_eq_single seed]
