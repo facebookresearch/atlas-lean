@@ -4,14 +4,12 @@ Fix a unit tangent $v$ at a point $p$ of a smooth surface in Euclidean three-spa
 
 ## Expansion
 
-- Write $k_n(v)=\langle S_pv,v\rangle$ with $S=-dN$. Every surface curve of unit speed with initial velocity $v$ has $\langle\gamma''(0),N(p)\rangle=k_n(v)$, by differentiation of tangent-normal orthogonality.
-- The plane $p+\operatorname{span}(v,N(p))$ cuts the sheet transversely in a local regular curve. Parametrised at unit speed with initial velocity $v$, this **normal section** has full acceleration $k_n(v)N(p)$ at $p$.
-- In an orthonormal principal basis, $v=(\cos\theta,\sin\theta)$ gives $k_n(v)=k_1\cos^2\theta+k_2\sin^2\theta$. Its extreme values are $k_1,k_2$ and the extremisers are their unit eigenvectors.
-- For orthogonal unit tangents the two normal curvatures sum to $H_\Sigma=\operatorname{tr}S$. The uniform angular average of $k_n(v)^2$ around the unit tangent circle is $3H_\Sigma^2/8-K/2$.
-- **Meusnier's relation:** if a unit-speed surface curve has space curvature $\kappa>0$ at $p$ and Frenet normal $n_F$ there, then $k_n(v)=\kappa\langle n_F,N(p)\rangle$. The projection formula for acceleration needs no Frenet normal when $\kappa=0$.
-- If $K(p)>0$, then $\kappa\ge\min(|k_1|,|k_2|)$ there. Equality requires and suffices that $v$ lie in the eigenspace of smaller absolute curvature (any direction at an umbilic) and that the tangential component of acceleration vanish at $p$.
-- If $k_n(v)\ne0$, the osculating circles at $p$ of surface curves with this initial unit tangent sweep out the sphere of centre $p+N(p)/k_n(v)$ and radius $1/|k_n(v)|$. The sphere is fixed while the osculating plane can vary.
-- On the helicoid $X(u,v)=(u\sin v,u\cos v,v)$ the orthogonal parameter directions both have zero normal curvature. Their sum gives zero trace even though the sheet is not planar.
+- Show that the plane $p+\operatorname{span}\{v,N(p)\}$ meets the surface transversely at $p$ and gives a smooth regular local curve there. For its unit-speed parametrization with initial tangent $v$, show that the full acceleration at $p$ is $k_n(v)N(p)$.
+- Characterize the directions attaining the two extreme values in Euler’s formula: when $k_1<k_2$, each extreme is attained exactly on the unit vectors in its eigenspace; when $k_1=k_2$, every unit tangent attains both.
+- Show that the normal curvatures in two orthogonal unit tangent directions sum to $H_\Sigma=\operatorname{tr}S_p$, and that the mean of $k_n(v)^2$ under uniform angle on the unit tangent circle is $3H_\Sigma^2/8-K/2$, where $K=\det S_p$.
+- Show that $K(p)>0$ implies $\kappa\ge\min(|k_1|,|k_2|)$ for every unit-speed surface curve through $p$. Prove that equality holds exactly when the initial tangent belongs to the eigenspace for the smaller absolute principal curvature and the tangential component of acceleration at $p$ vanishes. At an umbilic, where $k_1=k_2$, there is no restriction on the initial direction.
+- For fixed $v$ with $k_n(v)\ne0$, show that all osculating circles at $p$ of surface curves with initial unit tangent $v$ lie on the sphere of center $p+N(p)/k_n(v)$ and radius $1/|k_n(v)|$. Show that their union is the entire sphere as the osculating plane varies.
+- For the helicoid $X(u,v)=(u\sin v,u\cos v,v)$, with $u,v\in\mathbb R$, verify that the parameter directions are orthogonal and both have zero normal curvature. Deduce that the shape operator has zero trace even though the surface is not planar.
 
 ## Depends on
 
@@ -21,8 +19,12 @@ Fix a unit tangent $v$ at a point $p$ of a smooth surface in Euclidean three-spa
 
 ## Proof depends on
 
+
 - [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
 - [Eigenbasis expansion of the Rayleigh form](../../../../../Analysis/operator-theory/eigenvalue-inequalities/courant-fischer-min-max-theorem/rayleigh-form-eq-expansion.md)
+- [The normal component of a surface curve’s acceleration](normal-acceleration-projection.md)
+- [Euler’s formula for normal curvature](euler-normal-curvature.md)
+- [Meusnier’s relation between space and normal curvature](meusnier-curvature-relation.md)
 
 ## Sources
 
