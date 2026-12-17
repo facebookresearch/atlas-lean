@@ -4,7 +4,7 @@ A graph on $N$ vertices is *$K$-Ramsey* if it contains no clique and no independ
 
 ## Remarks
 
-The source's claims beyond the statement above. Chattopadhyay and Zuckerman, [ECCC TR15-119, revision 5](https://eccc.weizmann.ac.il/report/2015/119/revision/5/download), §1, immediately after Definition 1.1, on deciding adjacency: “the algorithm’s running time is polynomial in log N.” Immediately before Definition 1.1 they credit Erdős with showing that “there exist graphs on N nodes with no clique or independent set of size 2 log₂ N.”
+The source's claims beyond the statement above. Chattopadhyay and Zuckerman, [ECCC TR15-119, revision 5](https://eccc.weizmann.ac.il/report/2015/119/revision/5/download), §1, immediately after Definition 1.1, ask that adjacency be decided in time polynomial in log N. Immediately before Definition 1.1 they credit Erdős with proving that some graphs on N nodes have neither a clique nor an independent set of size 2 log₂ N.
 
 ## Sources
 

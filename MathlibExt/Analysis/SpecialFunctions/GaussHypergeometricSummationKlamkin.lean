@@ -51,7 +51,7 @@ private lemma C_add_ne (a b : ℝ) (hadmissible : ∀ k : ℕ, a - b + 1 ≠ (k 
   push_cast
   linarith
 
-private lemma B_add_ne (_a b : ℝ) (hb : ∀ k : ℕ, -b ≠ (k : ℝ)) (i : ℕ) :
+private lemma B_add_ne (b : ℝ) (hb : ∀ k : ℕ, -b ≠ (k : ℝ)) (i : ℕ) :
     (b + 1) + (i : ℝ) ≠ 0 := by
   intro h
   apply hb (i + 1)
@@ -69,9 +69,9 @@ private lemma pochC_ne (a b : ℝ) (hadmissible : ∀ k : ℕ, a - b + 1 ≠ (k 
     Polynomial.eval (b - a) (ascPochhammer ℝ k) ≠ 0 :=
   poch_eval_ne_zero (b - a) (C_add_ne a b hadmissible) k
 
-private lemma pochB_ne (a b : ℝ) (hb : ∀ k : ℕ, -b ≠ (k : ℝ)) (k : ℕ) :
+private lemma pochB_ne (b : ℝ) (hb : ∀ k : ℕ, -b ≠ (k : ℝ)) (k : ℕ) :
     Polynomial.eval (b + 1) (ascPochhammer ℝ k) ≠ 0 :=
-  poch_eval_ne_zero (b + 1) (B_add_ne a b hb) k
+  poch_eval_ne_zero (b + 1) (B_add_ne b hb) k
 
 private lemma pochNat_ne (m K : ℕ) (hm : 1 ≤ m) :
     Polynomial.eval ((m : ℕ) : ℝ) (ascPochhammer ℝ K) ≠ 0 :=
@@ -215,7 +215,7 @@ private lemma klamCoeff_eq_gammaSeq (a b : ℝ)
   have hPj : Polynomial.eval ((j : ℕ) : ℝ) (ascPochhammer ℝ (k + 1)) ≠ 0 :=
     pochNat_ne j (k + 1) (by omega)
   have hPB : Polynomial.eval (b + 1) (ascPochhammer ℝ (k + 1)) ≠ 0 :=
-    pochB_ne a b hb (k + 1)
+    pochB_ne b hb (k + 1)
   have hPC : Polynomial.eval (b - a) (ascPochhammer ℝ (k + 1)) ≠ 0 :=
     pochC_ne a b hadmissible (k + 1)
   have hK1 : ((k : ℝ) + 1) ≠ 0 := by positivity
@@ -262,7 +262,7 @@ private lemma klamCoeff_eq_gammaSeq (a b : ℝ)
   rw [qJ, qB, qC, fK, rp]
   field_simp
 
-private lemma klam_GammaB_ne (_a b : ℝ) (hb : ∀ k : ℕ, -b ≠ (k : ℝ)) :
+private lemma klam_GammaB_ne (b : ℝ) (hb : ∀ k : ℕ, -b ≠ (k : ℝ)) :
     Real.Gamma (b + 1) ≠ 0 := by
   apply Real.Gamma_ne_zero
   intro m hm
@@ -299,7 +299,7 @@ private lemma klam_coeff_norm_bound (a b : ℝ)
     Filter.Tendsto.div
       (Real.GammaSeq_tendsto_Gamma (b - a))
       ((Real.GammaSeq_tendsto_Gamma _).mul (Real.GammaSeq_tendsto_Gamma _))
-      (mul_ne_zero hGj (klam_GammaB_ne a b hb))
+      (mul_ne_zero hGj (klam_GammaB_ne b hb))
   refine ⟨‖Real.Gamma (b - a) /
       (Real.Gamma ((j : ℕ) : ℝ) * Real.Gamma (b + 1))‖ + 1, ?_⟩
   have hM : ∀ᶠ k in Filter.atTop,
@@ -569,8 +569,7 @@ private lemma klam_G_rec (n : ℕ) (a b : ℝ) (hconv : a + 1 + n < 0)
 private lemma klam_FG_eq (n : ℕ) (a b : ℝ)
     (hadmissible : ∀ k : ℕ, a - b + 1 ≠ (k : ℝ))
     (hb : ∀ k : ℕ, -b ≠ (k : ℝ))
-    (hconv : a + 1 + n < 0)
-    (_hn : 1 ≤ n) :
+    (hconv : a + 1 + n < 0) :
     ∀ j : ℕ, j ≤ n → klamF b a j = klamG a b j := by
   intro j
   induction j with
@@ -653,7 +652,7 @@ theorem gauss_hypergeometric_summation_klamkin (n : ℕ) (a b : ℝ)
       klamF b a n :=
     ordinaryHypergeometric_one_eq_tsum (n : ℝ) (b + 1) (b - a)
   rw [hLHS]
-  have hFG := klam_FG_eq n a b hadmissible hb hconv hn n le_rfl
+  have hFG := klam_FG_eq n a b hadmissible hb hconv n le_rfl
   rw [hFG]
   unfold klamG
   have e : (-a - 1 - (((n : ℕ)) : ℝ)) = (-a - ((n : ℕ)) - 1) := by ring

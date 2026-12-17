@@ -215,8 +215,8 @@ lemma ons_walkOriginalEdges_even {L : ℕ} [Fact (2 < L)]
   simpa only [ons_walkOriginalEdges, ons_walkExternalEdges, D] using h
 
 lemma ons_decoratedExternalEdges_card_biUnion
-    {L : ℕ} [Fact (2 < L)]
-    {iota : Type} [Fintype iota] [DecidableEq iota]
+    {L : ℕ}
+    {iota : Type} [Fintype iota]
     (D : Finset (Sym2 (ons_Dart L)))
     (piece : iota → Finset (Sym2 (ons_Dart L)))
     (hcover : D = Finset.univ.biUnion piece)
@@ -230,8 +230,8 @@ lemma ons_decoratedExternalEdges_card_biUnion
       (Finset.filter_subset _ _) (Finset.filter_subset _ _))
 
 lemma ons_decoratedExternal_pow_factor
-    {L : ℕ} [Fact (2 < L)]
-    {iota : Type} [Fintype iota] [DecidableEq iota]
+    {L : ℕ}
+    {iota : Type} [Fintype iota]
     (x : ℝ) (D : Finset (Sym2 (ons_Dart L)))
     (piece : iota → Finset (Sym2 (ons_Dart L)))
     (hcover : D = Finset.univ.biUnion piece)

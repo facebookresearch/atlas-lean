@@ -124,7 +124,7 @@ lemma ons_finsuppTotalDegree_add
   · simp
 
 @[simp] lemma ons_finsuppTotalDegree_single
-    {E : Type*} [DecidableEq E] (edge : E) (n : ℕ) :
+    {E : Type*} (edge : E) (n : ℕ) :
     ons_finsuppTotalDegree (Finsupp.single edge n) = n := by
   unfold ons_finsuppTotalDegree
   rw [Finsupp.sum_single_index]
@@ -249,7 +249,7 @@ lemma ons_finsetExponent_insert
   simp [ons_finsetExponent, Finset.sum_insert hedge]
 
 lemma ons_finsetExponent_image
-    {E F : Type*} [DecidableEq E] [DecidableEq F]
+    {E F : Type*} [DecidableEq F]
     (S : Finset E) (f : E → F) (hf : Set.InjOn f S) :
     ons_finsetExponent (S.image f) =
       ∑ edge ∈ S, Finsupp.single (f edge) 1 := by

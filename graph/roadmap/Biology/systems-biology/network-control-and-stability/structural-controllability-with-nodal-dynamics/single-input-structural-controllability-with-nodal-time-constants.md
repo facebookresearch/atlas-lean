@@ -14,7 +14,7 @@ $$\dot{\mathbf x}(t) = \hat A \mathbf x(t) + B\mathbf u(t), \qquad \hat A = A - 
 
 ## Remarks
 
-The source's claims beyond the statement above. Cowan et al., proof of Proposition 1 (citing Lin): "if the system is controllable for one choice of the nonzero system parameters, then it will be controllable for all parameters except a set of measure zero." Cowan et al., trace paragraph following Proposition 1, on pure integrators without self-links: "such a network of integrators must be purely oscillatory or unstable, and cannot be asymptotically stable."
+The source's claims beyond the statement above. Cowan et al., proof of Proposition 1 (citing Lin). Cowan et al., trace paragraph following Proposition 1, on pure integrators without self-links.
 
 ## Expansion
 

@@ -8,7 +8,7 @@ The statement here has been claimed in a preprint, "MIP* = RE" by Ji, Natarajan,
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Ji, Natarajan, Vidick, Wright and Yuen, arXiv:2001.04383v4 (dated 16 October 2026), abstract: "Following work of (Fritz, Rev. Math. Phys. 2012) and (Junge et al., J. Math. Phys. 2011) our results provide a refutation of Connes' embedding conjecture from the theory of von Neumann algebras." The arXiv listing states the paper was accepted to Annals of Mathematics (arXiv:2001.04383v4, listing read 8 December 2026).
+**The source's claims beyond the statement above.** Ji, Natarajan, Vidick, Wright and Yuen, arXiv:2001.04383v4 (dated 16 October 2026), abstract: building on (Fritz, Rev. Math. Phys. 2012) and (Junge et al., J. Math. Phys. 2011), their results disprove Connes' embedding conjecture, a conjecture of von Neumann algebra theory. The arXiv listing states the paper was accepted to Annals of Mathematics (arXiv:2001.04383v4, listing read 8 December 2026).
 
 ## Depends on
 

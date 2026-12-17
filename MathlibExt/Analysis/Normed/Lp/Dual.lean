@@ -62,8 +62,9 @@ private theorem holderConjugate_inv_add_inv : p⁻¹ + q⁻¹ = 1 := by
   rwa [inv_one] at h
 
 -- The Hölder conjugate of `p ≥ 1` is at least `1`.
+include p in
 omit [Fact (1 ≤ p)] in
-theorem one_le_of_holderConjugate (_hp : 1 ≤ p) : 1 ≤ q := by
+theorem one_le_of_holderConjugate : 1 ≤ q := by
   have hq : q⁻¹ ≤ 1 := by
     rw [← holderConjugate_inv_add_inv (p := p) (q := q)]
     exact le_add_of_nonneg_left zero_le
@@ -84,7 +85,7 @@ private theorem holderConjugate_real (hp_top : p ≠ ⊤) (hq_top : q ≠ ⊤) (
       p.toReal * q.toReal = p.toReal + q.toReal := by
   have hp0 : p ≠ 0 := (zero_lt_one.trans_le (Fact.out : 1 ≤ p)).ne'
   have hq0 : q ≠ 0 :=
-    (zero_lt_one.trans_le (one_le_of_holderConjugate (Fact.out : 1 ≤ p))).ne'
+    (zero_lt_one.trans_le (one_le_of_holderConjugate (p := p))).ne'
   have hreal : (p.toReal)⁻¹ + (q.toReal)⁻¹ = 1 := by
     have h2 := congrArg ENNReal.toReal (holderConjugate_inv_add_inv (p := p) (q := q))
     rw [ENNReal.toReal_add (ENNReal.inv_ne_top.mpr hp0) (ENNReal.inv_ne_top.mpr hq0),

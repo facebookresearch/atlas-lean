@@ -50,7 +50,7 @@ example : |outputPerturbed 2 ![1, 2] ![1 / 2, 0] ![3, 4] ![1 / 4, 0]
       + (2 : ℝ) * (1 / 2) * (1 / 4) + (2 : ℝ) * 0 + (2 : ℝ) * 0 :=
   orderedDotProduct_error_bound 2 ![1, 2] ![1 / 2, 0] ![3, 4] ![1 / 4, 0]
     ![0, 0] ![0, 0] (1 / 4) (1 / 2) 0 0
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num)
     (by intro k; fin_cases k <;> norm_num)
     (by intro k; fin_cases k <;> norm_num)
     (by intro k; fin_cases k <;> norm_num)
