@@ -23,11 +23,12 @@ where $\mathbf{1}_S$ denotes the indicator of $S$.
 ## Expansion
 
 - Prove that for $a\geq 0$ the Laplace transform of the delayed unit step $\mathbf{1}_{[a,\infty)}$ is $e^{-as}/s$ for $s>0$ (Lebl, 2026, §6.1.1, Example 6.1.4, pp. 294–295).
-- Prove that the Laplace transform is [linear](../../../../Algebra/modules/linear-map.md): if $f$ and $g$ have Laplace transforms at $s$ and $A,B$ are constants, then $\mathcal L\{Af+Bg\}(s)=A\,\mathcal L\{f\}(s)+B\,\mathcal L\{g\}(s)$ (stated without proof in Lebl, 2026, §6.1.1, Theorem 6.1.1, p. 295).
+- Prove that the Laplace transform is linear: if $f$ and $g$ have Laplace transforms at $s$ and $A,B$ are constants, then $\mathcal L\{Af+Bg\}(s)=A\,\mathcal L\{f\}(s)+B\,\mathcal L\{g\}(s)$ (stated without proof in Lebl, 2026, §6.1.1, Theorem 6.1.1, p. 295).
 - Prove that if $g$ is continuous on $[0,\infty)$ with $g'$ continuous and $g''$ piecewise continuous, and $g$ and $g'$ are of exponential order, then $\mathcal L\{g''\}(s)=s^2\mathcal L\{g\}(s)-s\,g(0)-g'(0)$ for all sufficiently large $s$ (stated without proof in Lebl, 2026, §6.2.1, Table 6.2 and the preceding paragraph, p. 300).
 - Prove that for $a\geq 0$ and $f$ of exponential order on $[0,\infty)$, the function $t\mapsto f(t-a)\mathbf{1}_{[a,\infty)}(t)$ has Laplace transform $e^{-as}\mathcal L\{f\}(s)$ for all sufficiently large $s$ (stated without proof in Lebl, 2026, §6.2.3, (6.1), p. 302).
 - Prove that the Laplace transform of $1-\cos t$ is $\dfrac{1}{s(s^2+1)}$ for $s>0$ (stated without proof in Lebl, 2026, §6.2.3, Example 6.2.2, p. 303).
 - Prove that if $f$ and $g$ are continuous functions of exponential order on $[0,\infty)$ and $\mathcal L\{f\}(s)=\mathcal L\{g\}(s)$ for all $s$ greater than some constant, then $f(t)=g(t)$ for all $t\geq 0$ (stated without proof in Lebl, 2026, §6.1.2, Theorem 6.1.3, p. 297).
+- Prove that the inverse Laplace transform is linear on continuous functions of exponential order: if $\mathcal L\{f\}=F$ and $\mathcal L\{g\}=G$ for such $f,g$ and $A,B$ are constants, then $\mathcal L^{-1}\{AF+BG\}=A\,\mathcal L^{-1}\{F\}+B\,\mathcal L^{-1}\{G\}$ (stated without proof in Lebl, 2026, §6.1.3, p. 297).
 
 ## Sources
 
