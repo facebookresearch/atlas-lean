@@ -48,7 +48,7 @@ particular).
 
 * J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
   <https://jmilne.org/math/Books/EC2.pdf>, Chapter V, §6, p. 211.
-* The Stacks project, Lemma 10.131.8, <https://stacks.math.columbia.edu/tag/00RT>.
+* [The Stacks project authors, *The Stacks Project* (Tag 00RT)][stacks-project].
 -/
 
 @[expose] public section
@@ -381,8 +381,8 @@ that the invariant differential is holomorphic at the point at infinity.
 
 Source: J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021, author's version
 <https://jmilne.org/math/Books/EC2.pdf>, Chapter V, §6, p. 211 ("One can check that it also
-holomorphic at the point at infinity"); the Stacks project, Lemma 10.131.8,
-<https://stacks.math.columbia.edu/tag/00RT>. -/
+holomorphic at the point at infinity"); [The Stacks project authors, *The Stacks Project*
+(Tag 00RT)][stacks-project]. -/
 noncomputable def basisAwayPartialW :
     Module.Basis (Fin 1) W.AwayPartialW (KaehlerDifferential R W.AwayPartialW) :=
   Module.Basis.mk (v := fun _ ↦ D R _ (algebraMap _ W.AwayPartialW W.zAtInfinity))

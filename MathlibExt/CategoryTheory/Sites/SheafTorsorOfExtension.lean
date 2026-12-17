@@ -29,9 +29,9 @@ Its class, and the comparison of a torsor with the torsor of its own extension, 
 
 ## References
 
-* The Stacks Project, Lemma 21.4.3 (Tag 03AJ), its proof: the converse construction of a torsor from
-  a short exact sequence and a global section of its quotient,
-  <https://stacks.math.columbia.edu/tag/03AJ>.
+* [The Stacks project authors, *The Stacks Project* (Tag 03AJ)][stacks-project], its proof: the
+  converse construction of a torsor from a short exact sequence and a global section of its
+  quotient.
 -/
 
 @[expose] public section
@@ -100,7 +100,8 @@ lemma fibre_isSheaf [J.HasSheafCompose (forget (ModuleCat.{max u v} R))]
 global section of `S.X₃`. The sheaf of the sections of `S.X₂` that map to `q`, on which `S.X₁` acts
 by `e ↦ e + S.f m`, is an `S.X₁`-torsor.
 
-Source: the Stacks Project, the proof of Lemma 21.4.3 (Tag 03AJ). -/
+Source: the proof of [The Stacks project authors, *The Stacks Project* (Tag 03AJ)][stacks-project].
+-/
 noncomputable def ofShortExact [HasSheafify J (ModuleCat.{max u v} R)]
     [J.HasSheafCompose (forget (ModuleCat.{max u v} R))]
     [J.PreservesSheafification (forget (ModuleCat.{max u v} R))] (hS : S.ShortExact)

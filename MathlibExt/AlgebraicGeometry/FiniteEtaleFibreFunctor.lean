@@ -26,10 +26,11 @@ topological group (`autFintypeFibreFunctorContinuousMulEquiv`), by an isomorphis
 automorphisms along the inclusion of finite sets into types
 (`exists_continuousMulEquiv_autFintypeFibreFunctor`).
 
-Source: The Stacks Project, Section 58.5 ([Tag 0BL6](https://stacks.math.columbia.edu/tag/0BL6)),
-the functor `F_x̄ : U ↦ |U_x̄|` and its description by lifts of `x̄`, and the proof of Lemma 58.5.5
-([Tag 0BNB](https://stacks.math.columbia.edu/tag/0BNB)), where `F_x̄` is the base change along
-`x̄`; Definition 58.6.1 ([Tag 0BNC](https://stacks.math.columbia.edu/tag/0BNC)).
+Source: [The Stacks project authors, *The Stacks Project* (Tag 0BL6)][stacks-project], the
+functor `F_x̄ : U ↦ |U_x̄|` and its description by lifts of `x̄`, and the proof of
+[The Stacks project authors, *The Stacks Project* (Tag 0BNB)][stacks-project], where `F_x̄` is the
+base change along `x̄`;
+[The Stacks project authors, *The Stacks Project* (Tag 0BNC)][stacks-project].
 -/
 
 @[expose] public noncomputable section

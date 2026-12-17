@@ -46,9 +46,9 @@ with base change (`isPushout_coordinateRingAtInfinity`, `isPushout_affineCoordin
 
 ## References
 
-* Stacks Project, Tag 01N2 (Lemma 27.11.6), <https://stacks.math.columbia.edu/tag/01N2>:
+* [The Stacks project authors, *The Stacks Project* (Tag 01N2)][stacks-project]:
   `Proj` commutes with base change; EGA II, Proposition 2.8.10, as cited there.
-* Stacks Project, Tag 020H (Definition 33.9.1), <https://stacks.math.columbia.edu/tag/020H>:
+* [The Stacks project authors, *The Stacks Project* (Tag 020H)][stacks-project]:
   geometrically integral schemes over a field.
 -/
 
@@ -485,7 +485,7 @@ formed by `projectiveSchemeMap`, the two structure morphisms and `Spec (R → S)
 square of schemes. It is checked on the cover of `Proj S_W` by the charts `D₊(Y)` and `D₊(Z)`,
 where it reduces to `S ⊗[R] B_W ≅ B_{W_S}` and `S ⊗[R] A_W ≅ A_{W_S}`.
 
-Source: Stacks Project, Tag 01N2 (Lemma 27.11.6), <https://stacks.math.columbia.edu/tag/01N2>
+Source: [The Stacks project authors, *The Stacks Project* (Tag 01N2)][stacks-project]
 (`Proj` commutes with base change `R → R'` for `B = R' ⊗_R A`, checked over the standard opens
 `D₊(f)`) motivates the argument. This theorem does not identify `S ⊗[R] S_W` with `S_{W_S}` as
 graded rings: it proves the square of schemes from the pushouts on the charts `D₊(Y)` and `D₊(Z)`
@@ -560,7 +560,7 @@ structure morphism of `W_S` (`isPullback_projectiveSchemeMap`). Its components a
 For a discrete valuation ring `R` with fraction field `K`, the case `S = K` identifies the generic
 fibre of `Proj S_W → Spec R` with `Proj S_{W_K}`.
 
-Source: Stacks Project, Tag 01N2 (Lemma 27.11.6), <https://stacks.math.columbia.edu/tag/01N2>. -/
+Source: [The Stacks project authors, *The Stacks Project* (Tag 01N2)][stacks-project]. -/
 noncomputable def baseChangeIso :
     (W.baseChange S).ProjectiveScheme ≅
       pullback W.projectiveSchemeToSpec (Spec.map (CommRingCat.ofHom (algebraMap R S))) :=
