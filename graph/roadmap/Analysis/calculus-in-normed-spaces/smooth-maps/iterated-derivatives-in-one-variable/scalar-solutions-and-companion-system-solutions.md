@@ -25,11 +25,7 @@ is a bijection with inverse $X\mapsto X_0$. This includes $I=\varnothing$.
 
 None.
 
-## Expansion
-
-- Prove that for every $u\in\mathcal S$ the vector $\bigl(u,u',\ldots,u^{(n-1)}\bigr)^{\mathsf T}$ is continuously differentiable and solves the companion system (stated without proof in Teschl, 2012, §3.5, p. 87).
-- Prove that every $X\in\mathcal V$ satisfies $X_0\in C^n(I;\mathbb R)$, $X_0^{(i)}=X_i$ for $0\le i<n$, and $X_0\in\mathcal S$ (stated without proof in Teschl, 2012, §3.3, p. 75, proof of Theorem 3.7).
-
 ## Sources
 
 - Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=98), AMS Graduate Studies in Mathematics 140, §3.5, p. 87, (3.102)–(3.104); §3.3, pp. 74–75, (3.49)–(3.51) and the proof of Theorem 3.7.
+- Author's preliminary version of Teschl (2012), `ode.pdf`, SHA-256 362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e, read; the step locators follow its printed pages.
