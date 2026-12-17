@@ -18,16 +18,23 @@ The bounded problem is the following: given the instance and a system size $n$, 
 ## Proof depends on
 
 - [The Post correspondence problem is undecidable](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [A Post correspondence instance as a morphism into 6×6 matrices](pcp-as-a-six-by-six-matrix-morphism.md)
+- [Diagonal local matrices give a diagonal open-boundary MPO](open-boundary-mpo-eq-diagonal.md)
 
 ## Expansion
 
-A good expansion links Lemma 11 of the source as its own result. The proof reduces the Post correspondence problem: given pairs $(u_\alpha, v_\alpha)_{\alpha \in [d]}$ of words over an alphabet $\Sigma$ of size $b$ and the threshold $\lambda$, write $\sigma(w) = \sum_{j=1}^{\lvert w\rvert} \sigma_\Sigma(w_j)\, b^{\lvert w\rvert - j}$ for the numeric value of a word, with digits $\sigma_\Sigma(a) \in [b]$, so that $\sigma$ is injective. Lemma 11 gives nonnegative integer $6 \times 6$ matrices $A^{(1)}, \dots, A^{(d)}$ and boundary vectors $\lvert L\rangle = \lvert 6\rangle$, $\lvert R\rangle = \lvert 1\rangle - \lvert 2\rangle + \lvert 3\rangle - (\lambda + 1)\lvert 6\rangle$, all real, so that $\langle L \rvert$ is the transpose of $\lvert L\rangle$, with
+The proof reduces the Post correspondence problem: given pairs $(u_\alpha, v_\alpha)_{\alpha \in [d]}$ of words over an alphabet $\Sigma$ of size $b$ and the threshold $\lambda$, write $\sigma(w) = \sum_{j=1}^{\lvert w\rvert} \sigma_\Sigma(w_j)\, b^{\lvert w\rvert - j}$ for the numeric value of a word, with digits $\sigma_\Sigma(a) \in [b]$, so that $\sigma$ is injective. Lemma 11 gives nonnegative integer $6 \times 6$ matrices $A^{(1)}, \dots, A^{(d)}$ and boundary vectors $\lvert L\rangle = \lvert 6\rangle$, $\lvert R\rangle = \lvert 1\rangle - \lvert 2\rangle + \lvert 3\rangle - (\lambda + 1)\lvert 6\rangle$, all real, so that $\langle L \rvert$ is the transpose of $\lvert L\rangle$, with
 
 $$
 \langle L \rvert A^{(w_1)} \cdots A^{(w_n)} \lvert R\rangle = \bigl(\sigma(U(w)) - \sigma(V(w))\bigr)^2 - (\lambda + 1)
 $$
 
 for every word $w$ over $[d]$, where $U(w) = u_{w_1} \cdots u_{w_n}$ and $V(w) = v_{w_1} \cdots v_{w_n}$ (Equation (C5) of the source). Placing these matrices on the diagonal of the MPO tensor, $M^{(\alpha,\beta)} = \delta_{\alpha\beta} A^{(\alpha)}$, makes $\rho(L, M, R, n)$ diagonal with entry $\langle L \rvert A^{(w)} \lvert R\rangle$ at the basis vector $\lvert w_1 \cdots w_n\rangle$. Every word over $[d]$ is a basis label, so the diagonal entries of $\rho(L, M, R, n) + \lambda\mathbb{1}$ are $(\sigma(U(w)) - \sigma(V(w)))^2 - 1$: equal to $-1$ when $w$ solves the instance and nonnegative otherwise, for every rational $\lambda$. The instance is rational when $\lambda$ is. Hence some $n \geq 1$ makes the operator fail to be positive exactly when the instance has a solution.
+
+1. Take the matrices and boundary vectors of [a Post correspondence instance as a morphism into 6×6 matrices](pcp-as-a-six-by-six-matrix-morphism.md) for the instance and the threshold $\lambda$; they are rational when $\lambda$ is.
+2. Place them on the diagonal of the MPO tensor, $M^{(\alpha,\beta)} = \delta_{\alpha\beta} A^{(\alpha)}$, with physical dimension $d$ and bond dimension $6$. Then $\rho(L, M, R, n)$ is diagonal in the product basis, with entry $\langle L \rvert A^{(w_1)} \cdots A^{(w_n)} \lvert R\rangle$ at $\lvert w_1 \cdots w_n\rangle$, as in [diagonal local matrices give a diagonal open-boundary MPO](open-boundary-mpo-eq-diagonal.md).
+3. Every word over $[d]$ of length $n$ labels a basis vector, so the diagonal entries of $\rho(L, M, R, n) + \lambda\mathbb{1}$ are $(\sigma(U(w)) - \sigma(V(w)))^2 - 1$: equal to $-1$ when $w$ solves the instance and nonnegative otherwise (not covered in Kliesch, Gross and Eisert, 2014, arXiv:1404.4466v2, proof of Theorems 4 and 5, p. 4, which places the matrices of Lemma 12 on the diagonal instead).
+4. Some $n \geq 1$ makes $\rho(L, M, R, n) + \lambda\mathbb{1}$ fail to be positive semidefinite exactly when the instance has a solution (not covered in Kliesch, Gross and Eisert, 2014, arXiv:1404.4466v2, proof of Theorems 4 and 5, p. 4).
 
 ## Sources
 
