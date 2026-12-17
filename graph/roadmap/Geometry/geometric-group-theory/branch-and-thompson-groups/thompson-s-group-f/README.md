@@ -16,3 +16,7 @@ The pages treat the presentation, abelianization and subgroups of Thompson’s g
 - [The Diophantine problem in Thompson's groups F and T is undecidable](diophantine-problem-thompson-f-undecidable.md)
 - [Thompson's group F has a subgroup with undecidable conjugacy problem and decidable membership](thompson-f-subgroup-undecidable-conjugacy.md)
 - [Some extensions of Thompson's group F by free groups have unsolvable conjugacy problem](thompson-f-free-extensions-unsolvable-conjugacy.md)
+- [Eventually periodic dyadic piecewise-linear homeomorphisms of the line](eventually-periodic-dyadic-pl.md)
+- [Circle homomorphisms induced by the two tails of dyadic piecewise-linear maps](thompson-periodic-tail-maps.md)
+- [Each circle tail map is surjective on a prescribed half-line](thompson-tail-lifts.md)
+- [A free square of positive automorphisms of Thompson's group F with trivial conjugacy-class stabilizer](thompson-f-free-square-trivial-stabilizer.md)
