@@ -103,6 +103,35 @@ private theorem exists_price {V C : Type*} [Fintype V] [DecidableEq C]
     (isClosed_eq hf continuous_const)
   exact ⟨sInf S, hS.isLeast_csInf ⟨r, hr.1, hfr⟩ ⟨0, fun _ h => h.1⟩⟩
 
+/-- If the supporters can raise at least one unit at a nonnegative trial cap,
+then their unique least exact cap exists and is no greater than the trial.
+Equality is allowed, in particular at a plateau of the capped sum.
+
+Derived here by locating an exact cap between zero and the trial cap and
+using the existing least-price witness.
+
+Source: Peters and Skowron, <https://arxiv.org/abs/1911.11747v3>, §2.2, Eq. (1). -/
+theorem exists_mesPrice_le {V C : Type*} [Fintype V] [DecidableEq C]
+    (A : V → Finset C) (b : V → ℝ) (hb : ∀ i, 0 ≤ b i) (c : C) {r : ℝ} (hr : 0 ≤ r)
+    (h : 1 ≤ ∑ i, if c ∈ A i then min (b i) r else 0) :
+    IsMESAffordable A b c ∧ ∃ ρ, IsMESPrice A b c ρ ∧ ρ ≤ r := by
+  let f : ℝ → ℝ := fun u => ∑ i, if c ∈ A i then min (b i) u else 0
+  have ha : IsMESAffordable A b c := h.trans (Finset.sum_le_sum fun i _ => by
+    split_ifs <;> first | exact min_le_left _ _ | exact le_rfl)
+  obtain ⟨ρ, hρ⟩ := exists_price A b hb c ha
+  have hf : Continuous f := by
+    apply continuous_finsetSum
+    intro i _
+    by_cases hi : c ∈ A i
+    · simpa only [hi, ite_true] using
+        (continuous_const.min continuous_id : Continuous (fun u : ℝ => min (b i) u))
+    · simp only [hi, ite_false]
+      exact continuous_const
+  have hf0 : f 0 = 0 := by simp [f, min_eq_right (hb _)]
+  obtain ⟨u, hu, hu'⟩ := intermediate_value_Icc hr hf.continuousOn
+    (show 1 ∈ Set.Icc (f 0) (f r) from ⟨by rw [hf0]; norm_num, h⟩)
+  exact ⟨ha, ρ, hρ, (hρ.2 ⟨hu.1, hu'⟩).trans hu.2⟩
+
 private theorem exists_step {V C : Type*} [Fintype V] [Finite C] [DecidableEq C]
     (A : V → Finset C) (W : Finset C) (b : V → ℝ) (hb : ∀ i, 0 ≤ b i)
     (h : ∃ c, c ∉ W ∧ IsMESAffordable A b c) : ∃ c ρ, IsMESStep A W b c ρ := by
@@ -132,6 +161,28 @@ private theorem run_nonneg {V C : Type*} [Fintype V] [DecidableEq C]
     · simp only [hi, ite_true]
       exact sub_nonneg.mpr (min_le_left _ _)
     · simpa [hi] using ih i
+
+/-- Every reachable balance is nonnegative: a voter cannot be charged
+more than their remaining budget.
+
+Source: Peters and Skowron, <https://arxiv.org/abs/1911.11747v3>, §2.2, payment update. -/
+theorem IsMESRun.balance_nonneg {V C : Type*} [Fintype V] [DecidableEq C]
+    {A : V → Finset C} {k : ℕ} {W : Finset C} {b : V → ℝ}
+    (h : IsMESRun A k W b) : ∀ i, 0 ≤ b i := run_nonneg A k h
+
+/-- The selected candidate's cap is bounded by any nonnegative trial cap at
+which an unselected alternative can raise one unit. The bound is weak,
+so it does not assume uniqueness of the minimizing candidate.
+
+Derived here from least-price existence and the step's minimization.
+
+Source: Peters and Skowron, <https://arxiv.org/abs/1911.11747v3>, §2.2, Eq. (1). -/
+theorem IsMESStep.price_le_of_capped_sum_ge {V C : Type*} [Fintype V] [DecidableEq C]
+    {A : V → Finset C} {W : Finset C} {b : V → ℝ} {c d : C} {ρ r : ℝ}
+    (h : IsMESStep A W b c ρ) (hb : ∀ i, 0 ≤ b i) (hd : d ∉ W) (hr : 0 ≤ r)
+    (hcap : 1 ≤ ∑ i, if d ∈ A i then min (b i) r else 0) : ρ ≤ r := by
+  obtain ⟨ha, u, hu, hur⟩ := exists_mesPrice_le A b hb d hr hcap
+  exact (h.2.2.2 d hd ha u hu).trans hur
 
 private theorem exists_output {V C : Type*} [Fintype V] [Finite C] [DecidableEq C]
     (A : V → Finset C) (k : ℕ) : ∃ W, IsMESOutput A k W := by
@@ -207,6 +258,38 @@ private theorem run_payments {V C : Type*} [Fintype V] [Nonempty V]
           zero_add, Finset.mem_insert_self]
         exact hpay
       · simpa [q', hdc, Ne.symm hdc, Finset.mem_insert] using hcol d
+
+/-- The number of selected candidates plus the total leftover budget is
+exactly the initial budget `k`, at every reachable state.
+
+Source: Peters and Skowron, <https://arxiv.org/abs/1911.11747v3>, §2.2, footnote 8. -/
+theorem IsMESRun.budget_conservation {V C : Type*} [Fintype V] [Nonempty V]
+    [Finite C] [DecidableEq C] {A : V → Finset C} {k : ℕ} {W : Finset C} {b : V → ℝ}
+    (h : IsMESRun A k W b) : (W.card : ℝ) + ∑ i, b i = k := by
+  let := Fintype.ofFinite C
+  exact (run_payments A k h).1
+
+/-- Direct price system using the MES money units. Each voter starts with
+`k / |V|` and each elected candidate costs one. At termination the supporters
+of an unelected candidate have strictly less than one in total. Rescaling
+all money by `|V| / k` for positive `k` gives the unit-voter-budget convention.
+
+Source: Peters and Skowron, <https://arxiv.org/abs/1911.11747v3>, §2.2 and Proposition 2. -/
+theorem IsMESOutput.raw_payments {V C : Type*} [Fintype V] [Nonempty V]
+    [Fintype C] [DecidableEq C] {A : V → Finset C} {k : ℕ} {W : Finset C}
+    (h : IsMESOutput A k W) : ∃ q : V → C → ℝ,
+    (∀ i c, 0 ≤ q i c) ∧
+    (∀ i, ∑ c, q i c ≤ (k : ℝ) / Fintype.card V) ∧
+    (∀ i c, c ∉ A i → q i c = 0) ∧
+    (∀ c, ∑ i, q i c = if c ∈ W then 1 else 0) ∧
+    (∀ c, c ∉ W → ∑ i, (if c ∈ A i then (k : ℝ) / Fintype.card V - ∑ d, q i d else 0) < 1) := by
+  obtain ⟨b, hrun, hstop⟩ := h
+  obtain ⟨_, q, hnon, hrow, happ, hcol⟩ := run_payments A k hrun
+  refine ⟨q, hnon, fun i => by linarith [hrow i, hrun.balance_nonneg i], happ, hcol, ?_⟩
+  intro c hc
+  have hbal (i : V) : (k : ℝ) / Fintype.card V - ∑ d, q i d = b i := by linarith [hrow i]
+  simp only [hbal]
+  exact lt_of_not_ge (hstop c hc)
 
 private theorem run_empty {V C : Type*} [Fintype V] [DecidableEq C]
     (A : V → Finset C) (k : ℕ) (hA : ∀ i, A i = ∅)
