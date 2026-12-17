@@ -22,6 +22,10 @@ Undecidability of Hilbert's tenth problem with few unknowns and bounded degree o
 - [An interval representation of recursively enumerable sets](interval-representation-of-enumerable-sets.md)
 - [Bounded-universal Diophantine inputs over the natural numbers](bounded-universal-diophantine-inputs.md)
 - [Undecidability with one bounded universal and two final witnesses](undecidability-with-one-bounded-universal-and-two-final-witnesses.md)
+- [An interval test for sparse base expansions](sparse-base-digits-interval-test.md)
+- [A product sign test for integer points in short intervals](short-intervals-product-sign-test.md)
+- [An interval test for a polynomial zero using base encoding](polynomial-zero-base-interval-test.md)
+- [Bounded polynomial solvability as a universal sign condition](bounded-polynomial-zeros-via-sign.md)
 
 ## Counting the variables
 
