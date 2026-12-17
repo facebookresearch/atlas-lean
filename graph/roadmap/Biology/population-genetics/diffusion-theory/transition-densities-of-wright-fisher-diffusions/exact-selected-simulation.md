@@ -11,6 +11,10 @@ $$\frac{dWF_{\gamma,x_0}}{dWF_{\alpha,x_0}}(X) = \exp\Bigl\{\int_0^T\frac{\gamma
 - [Exact simulation of the Wright–Fisher diffusion](exact-simulation-of-the-wright-fisher-diffusion.md)
 - [Girsanov's theorem for a constant drift](../../../../Probability/stochastic-calculus/has-law-sub-drift-with-density.md)
 
+## Proof depends on
+
+- [Exact simulation of the Wright–Fisher diffusion](exact-simulation-of-the-wright-fisher-diffusion.md)
+
 ## Expansion
 
 - Prove that the candidate with drift $\alpha$ can be sampled exactly at any finite set of times by sampling its successive transitions with the neutral sampler of [Exact simulation of the Wright–Fisher diffusion](exact-simulation-of-the-wright-fisher-diffusion.md) (stated without proof in Jenkins and Spanò, 2023, arXiv:1506.06998v4, Section 5.2, the paragraph after equation (24)).
