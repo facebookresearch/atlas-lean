@@ -149,7 +149,7 @@ private theorem exists_winProb_le_branchPMF {KH R T S : Type*} [Fintype KH] [Non
     (fun s => (uniformOfFintype (Fin Q → R)).bind fun ρ => branchPMF Q E s ρ) true
   obtain ⟨ρ, _, hρ⟩ := Cslib.Probability.PMF.exists_mem_support_bind_apply_le
     (uniformOfFintype (Fin Q → R)) (fun ρ => branchPMF Q E s ρ) true
-  exact ⟨s, ρ, Cslib.Crypto.EncryptThenMac.winProb_mono (hs.trans hρ)⟩
+  exact ⟨s, ρ, ENNReal.toReal_mono (PMF.apply_ne_top _ _) (hs.trans hρ)⟩
 
 /-- A branch wins on the fraction of hash keys and functions at which its event holds. -/
 private theorem winProb_branchPMF_eq {KH R T S : Type*} [Fintype KH] [Nonempty KH] [Fintype R]

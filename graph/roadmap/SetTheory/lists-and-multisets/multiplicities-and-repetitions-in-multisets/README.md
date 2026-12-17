@@ -2,7 +2,7 @@
 
 - [Mode of a multiset](is-mode.md)
 - [Nonempty multisets have modes](exists-is-mode.md)
-- [Modes have equal frequencies](count-eq.md)
+- [Antisymmetry of a partial order](count-eq.md)
 
 - [Turning a multiset into a finite set](turning-a-multiset-into-a-finite-set/README.md)
 - [Addition of finite multisets](addition-of-finite-multisets/README.md)

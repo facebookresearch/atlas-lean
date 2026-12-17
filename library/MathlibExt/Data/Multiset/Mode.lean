@@ -26,7 +26,6 @@ function.
 ## Main results
 
 * `Multiset.exists_isMode`: every nonempty multiset has a mode.
-* `Multiset.IsMode.count_eq`: two modes of a multiset occur in it equally often.
 -/
 
 @[expose] public section
@@ -48,10 +47,5 @@ theorem exists_isMode {s : Multiset α} (hs : s ≠ 0) : ∃ m, s.IsMode m := by
   · exact hmax y (mem_toFinset.2 hy)
   · rw [count_eq_zero.2 hy]
     exact Nat.zero_le _
-
-/-- **Modes have equal frequencies.** Two modes of a multiset occur in it equally often. -/
-theorem IsMode.count_eq {s : Multiset α} {m m' : α} (h : s.IsMode m) (h' : s.IsMode m') :
-    s.count m = s.count m' :=
-  le_antisymm (h'.2 m) (h.2 m')
 
 end Multiset
