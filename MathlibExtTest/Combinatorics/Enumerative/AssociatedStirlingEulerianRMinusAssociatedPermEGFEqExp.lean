@@ -20,13 +20,24 @@ polynomials, retaining both fixed points and nontrivial cycles.
 
 * Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
   Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-  (2025), Article 25.5.7, Theorem 11.
+  (2025), Article 25.5.7, Theorems 11 and 15.
 -/
 
 namespace MathlibExtTest.Combinatorics.Enumerative
 namespace AssociatedStirlingEulerianRMinusAssociatedPermEGFEqExp
 
 open MetaMathlibExt
+
+/-- With cycle weight `q = 3`, cycle lengths at most two and `x = 2`, the series is
+`exp (3 (u + u ^ 2))`. -/
+example : permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm 2) (2 : ℚ) 3 =
+    PowerSeries.subst (PowerSeries.C (3 : ℚ) * (PowerSeries.X + PowerSeries.X ^ 2))
+      (PowerSeries.exp ℚ) := by
+  have h := rMinusAssociatedPermEGF_q_eq_exp (2 : ℚ) 3 2 (by decide)
+  norm_num [excedanceCount, Nat.factorial, smul_eq_mul] at h
+  simp only [← map_mul] at h
+  norm_num at h
+  exact h
 
 example : permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm 2) (2 : ℚ) 1 =
     PowerSeries.subst (PowerSeries.X + PowerSeries.X ^ 2) (PowerSeries.exp ℚ) := by

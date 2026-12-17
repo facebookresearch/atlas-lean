@@ -33,8 +33,10 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- Cycle-length characterization of `IsRMinusAssociatedCyclePerm`. -/
-private theorem isRMinus_iff {r n : ℕ} (σ : Equiv.Perm (Fin n)) :
+/-- **Cycle lengths at most $r$, by orbits.** A permutation $\sigma$ of $\{0, \dots, n-1\}$ has
+all its cycles, fixed points counted as cycles of length one, of length at most $r$ exactly when,
+for every point $i$, the number of points in the same cycle as $i$ is at most $r$. -/
+theorem isRMinusAssociatedCyclePerm_iff_card_sameCycle_le {r n : ℕ} (σ : Equiv.Perm (Fin n)) :
     IsRMinusAssociatedCyclePerm r n σ ↔
       ∀ i : Fin n, (Finset.univ.filter (σ.SameCycle i)).card ≤ r := by
   have key : ∀ i, σ i ≠ i →
@@ -489,7 +491,8 @@ private theorem isRMinus_combine {n j r : ℕ} (S : Finset (Fin (n + 1)))
     (hle : j + 1 ≤ r) :
     IsRMinusAssociatedCyclePerm r (n + 1) (combine S hS hT τ π) ↔
       IsRMinusAssociatedCyclePerm r (n - j) π := by
-  rw [isRMinus_iff, isRMinus_iff]
+  rw [isRMinusAssociatedCyclePerm_iff_card_sameCycle_le,
+    isRMinusAssociatedCyclePerm_iff_card_sameCycle_le]
   constructor
   · intro h b
     rw [← card_class_combine_T S hS hT τ π b]
@@ -964,7 +967,8 @@ private theorem image_subset_Idx {r n m : ℕ} :
   obtain ⟨σ, hσL, rfl⟩ := ht
   simp only [Lfin, Finset.mem_filter, Finset.mem_univ, true_and] at hσL
   obtain ⟨hIsR, hexc⟩ := hσL
-  have hcard_le : (classFin σ).card ≤ r := (isRMinus_iff σ).mp hIsR 0
+  have hcard_le : (classFin σ).card ≤ r :=
+    (isRMinusAssociatedCyclePerm_iff_card_sameCycle_le σ).mp hIsR 0
   have hj : classIdx σ ∈ Finset.Icc 0 (r - 1) := by
     rw [Finset.mem_Icc]
     unfold classIdx

@@ -12,20 +12,22 @@ public import Mathlib.RingTheory.PowerSeries.Exp
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
 import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedStirlingEulerianSucc
 import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRMinusPermEGFEq
+import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
 
 /-!
 # Exponential generating function of permutations with bounded cycle lengths
 
-The excedance-weighted generating function of permutations with cycle lengths at most
-`r`, for `2 ≤ r`, is the exponential of the bounded circular-permutation generating
-function. The proof converts the counting recurrence to a differential equation and
-uses uniqueness with a prescribed constant coefficient.
+The generating function of permutations with cycle lengths at most `r`, for `2 ≤ r`, weighted
+by `x` per excedance and `q` per cycle, is the exponential of `q` times the bounded
+circular-permutation generating function. Pointing at the cycle through the largest point
+(`sum_cycleLengths_succ_weight`) gives a differential equation, and uniqueness with a prescribed
+constant coefficient identifies the series. The case `q = 1` is Theorem 11 of the source.
 
 ## References
 
 * Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
   Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-  (2025), Article 25.5.7, Theorem 11.
+  (2025), Article 25.5.7, Theorems 11 and 15.
 -/
 
 namespace MetaMathlibExt
@@ -71,138 +73,55 @@ private theorem eq_subst_exp_of_derivative {R : Type*} [CommRing R] [Algebra ℚ
     exact (PowerSeries.constantCoeff_subst_of_constantCoeff_zero hF
       (PowerSeries.exp R)).trans (by simp)
 
-private theorem weighted_convolution {R α β : Type*} [CommRing R]
-    (s : Finset α) (t : Finset β) (e : α → ℕ) (f : β → ℕ)
-    (x : R) (n : ℕ) (hbound : ∀ a ∈ s, ∀ b ∈ t, e a + f b ≤ n) :
-    ∑ m ∈ Finset.range (n + 1),
-      (∑ i ∈ Finset.range (m + 1),
-        ((s.filter (fun a => e a = i)).card : R) *
-        ((t.filter (fun b => f b = m - i)).card : R)) * x ^ m =
-      (∑ a ∈ s, x ^ e a) * ∑ b ∈ t, x ^ f b := by
-  classical
-  have hcard (m : ℕ) :
-      ∑ i ∈ Finset.range (m + 1),
-        (s.filter (fun a => e a = i)).card *
-        (t.filter (fun b => f b = m - i)).card =
-      ((s ×ˢ t).filter (fun p => e p.1 + f p.2 = m)).card := by
-    let u := (s ×ˢ t).filter (fun p => e p.1 + f p.2 = m)
-    have hu : (u : Set (α × β)).MapsTo (fun p => e p.1) (Finset.range (m + 1)) := by
-      intro p hp
-      simp only [u, Finset.mem_coe, Finset.mem_filter] at hp
-      apply Finset.mem_range.mpr
-      change e p.1 < m + 1
-      omega
-    rw [Finset.card_eq_sum_card_fiberwise hu]
-    apply Finset.sum_congr rfl
-    intro i hi
-    have him := Finset.mem_range.mp hi
-    rw [← Finset.card_product]
-    congr 1
-    ext p
-    simp only [u, Finset.mem_filter, Finset.mem_product]
-    grind
-  calc
-    _ = ∑ m ∈ Finset.range (n + 1),
-        (((s ×ˢ t).filter (fun p => e p.1 + f p.2 = m)).card : R) * x ^ m := by
-      apply Finset.sum_congr rfl
-      intro m _
-      rw [← hcard m, Nat.cast_sum]
-      simp only [Nat.cast_mul]
-    _ = ∑ p ∈ s ×ˢ t, x ^ (e p.1 + f p.2) := by
-      simpa only [Finset.sum_const, nsmul_eq_mul] using
-        Finset.sum_fiberwise_of_maps_to'
-          (s := s ×ˢ t) (t := Finset.range (n + 1))
-          (g := fun p => e p.1 + f p.2)
-          (fun p hp => Finset.mem_range.mpr
-            (Nat.lt_succ_of_le (hbound p.1 (Finset.mem_product.mp hp).1
-              p.2 (Finset.mem_product.mp hp).2))) (fun m => x ^ m)
-    _ = _ := by
-      simp only [pow_add, Finset.sum_product, Finset.mul_sum, Finset.sum_mul]
-      exact Finset.sum_comm
-
-private theorem rMinus_weight_succ {R : Type*} [CommRing R]
-    (x : R) (r n : ℕ) (hr : 2 ≤ r) :
+/-- The weight `x ^ e(σ) * q ^ c(σ)` of permutations with cycle lengths at most `r`, pointing at
+the cycle through the largest point. -/
+private theorem rMinus_weight_succ_q {R : Type*} [CommRing R]
+    (x q : R) (r n : ℕ) (hr : 2 ≤ r) :
     ∑ σ ∈ Finset.univ.filter (IsRMinusAssociatedCyclePerm r (n + 1)),
-        x ^ excedanceCount (n + 1) σ =
-      ∑ j ∈ Finset.Icc 1 (r - 1), (n.choose j : R) *
-        (∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin (j + 1)) =>
+        x ^ excedanceCount (n + 1) σ * q ^ cycleQuotientCount σ =
+      q * ((∑ j ∈ Finset.Icc 1 (r - 1), if j ≤ n then (n.choose j : R) *
+        ((∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin (j + 1)) =>
           0 < j + 1 ∧ ∀ i k, σ.SameCycle i k), x ^ excedanceCount (j + 1) σ) *
         (∑ σ ∈ Finset.univ.filter (IsRMinusAssociatedCyclePerm r (n - j)),
-          x ^ excedanceCount (n - j) σ) +
+          x ^ excedanceCount (n - j) σ * q ^ cycleQuotientCount σ)) else 0) +
       ∑ σ ∈ Finset.univ.filter (IsRMinusAssociatedCyclePerm r n),
-        x ^ excedanceCount n σ := by
+        x ^ excedanceCount n σ * q ^ cycleQuotientCount σ) := by
   classical
-  let S (k : ℕ) := Finset.univ.filter (IsRMinusAssociatedCyclePerm r k)
-  let C (k : ℕ) := Finset.univ.filter (fun σ : Equiv.Perm (Fin k) =>
-    0 < k ∧ ∀ i l, σ.SameCycle i l)
-  have hfit (k : ℕ) (σ : Equiv.Perm (Fin (k + 1))) :
-      excedanceCount (k + 1) σ ≤ k := by
-    have hs : Finset.univ.filter (fun i : Fin (k + 1) => i < σ i) ⊆
-        Finset.univ.erase (Fin.last k) := by
-      intro i hi
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-      simp only [Finset.mem_erase, Finset.mem_univ, and_true]
-      intro he
-      subst i
-      exact (not_lt_of_ge (Fin.le_last _)) hi
-    simpa only [excedanceCount, Finset.card_erase_of_mem (Finset.mem_univ _),
-      Finset.card_univ, Fintype.card_fin, Nat.add_sub_cancel] using Finset.card_le_card hs
-  have hw (k N : ℕ) (s : Finset (Equiv.Perm (Fin k)))
-      (hs : ∀ σ ∈ s, excedanceCount k σ ≤ N) :
-      ∑ m ∈ Finset.range (N + 1),
-        ((s.filter (fun σ => excedanceCount k σ = m)).card : R) * x ^ m =
-      ∑ σ ∈ s, x ^ excedanceCount k σ := by
-    simpa only [Finset.sum_const, nsmul_eq_mul] using
-      Finset.sum_fiberwise_of_maps_to'
-        (fun σ hσ => Finset.mem_range.mpr (Nat.lt_succ_of_le (hs σ hσ)))
-        (fun m => x ^ m)
-  have hnfit (σ : Equiv.Perm (Fin n)) : excedanceCount n σ ≤ n := by
-    simpa only [excedanceCount, Finset.card_univ, Fintype.card_fin] using
-      Finset.card_filter_le Finset.univ (fun i : Fin n => i < σ i)
-  calc
-    _ = ∑ m ∈ Finset.range (n + 1),
-        (rMinusAssociatedStirlingEulerian r (n + 1) m : R) * x ^ m :=
-      (hw (n + 1) n (S (n + 1)) (fun σ _ => hfit n σ)).symm
-    _ = ∑ m ∈ Finset.range (n + 1),
-        ((∑ j ∈ Finset.Icc 1 (r - 1), (n.choose j : R) *
-          ∑ i ∈ Finset.range (m + 1), (circularEulerian (j + 1) i : R) *
-            (rMinusAssociatedStirlingEulerian r (n - j) (m - i) : R)) +
-          (rMinusAssociatedStirlingEulerian r n m : R)) * x ^ m := by
-      apply Finset.sum_congr rfl
-      intro m hm
-      rw [rMinusAssociatedStirlingEulerian_succ r n m hr
-        (Nat.le_of_lt_succ (Finset.mem_range.mp hm))]
-      simp only [Nat.cast_add, Nat.cast_sum, Nat.cast_mul]
-    _ = (∑ j ∈ Finset.Icc 1 (r - 1), (n.choose j : R) *
-          ∑ m ∈ Finset.range (n + 1),
-            (∑ i ∈ Finset.range (m + 1), (circularEulerian (j + 1) i : R) *
-              (rMinusAssociatedStirlingEulerian r (n - j) (m - i) : R)) * x ^ m) +
-        ∑ σ ∈ S n, x ^ excedanceCount n σ := by
-      rw [← hw n n (S n) (fun σ _ => hnfit σ)]
-      simp only [S, rMinusAssociatedStirlingEulerian, add_mul, Finset.sum_add_distrib,
-        Finset.sum_mul, Finset.mul_sum, mul_assoc]
-      congr 1
-      exact Finset.sum_comm
-    _ = _ := by
-      congr 1
-      apply Finset.sum_congr rfl
-      intro j hj
-      by_cases hjn : j ≤ n
-      · have hb : ∀ σ ∈ C (j + 1), ∀ τ ∈ S (n - j),
-            excedanceCount (j + 1) σ + excedanceCount (n - j) τ ≤ n := by
-          intro σ _ τ _
-          have hσ := hfit j σ
-          have hτ : excedanceCount (n - j) τ ≤ n - j := by
-            simpa only [excedanceCount, Finset.card_univ, Fintype.card_fin] using
-              Finset.card_filter_le Finset.univ (fun i : Fin (n - j) => i < τ i)
-          omega
-        have hc := weighted_convolution (C (j + 1)) (S (n - j))
-          (excedanceCount (j + 1)) (excedanceCount (n - j)) x n hb
-        simpa only [C, S, Finset.filter_filter, circularEulerian,
-          rMinusAssociatedStirlingEulerian, mul_assoc] using
-          congrArg (fun a : R => (n.choose j : R) * a) hc
-      · rw [Nat.choose_eq_zero_of_lt (by omega : n < j)]
-        simp
+  have hfilter (m : ℕ) : Finset.univ.filter (IsRMinusAssociatedCyclePerm r m) =
+      Finset.univ.filter (fun σ : Equiv.Perm (Fin m) =>
+        ∀ i, (Finset.univ.filter (σ.SameCycle i)).card ≤ r) :=
+    Finset.filter_congr fun σ _ => isRMinusAssociatedCyclePerm_iff_card_sameCycle_le σ
+  simp only [hfilter]
+  rw [sum_cycleLengths_succ_weight (· ≤ r) x q n]
+  congr 1
+  set g : ℕ → R := fun j => (n.choose j : R) *
+    ((∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin (j + 1)) =>
+      0 < j + 1 ∧ ∀ a b, σ.SameCycle a b), x ^ excedanceCount (j + 1) σ) *
+    ∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin (n - j)) =>
+      ∀ i, (Finset.univ.filter (σ.SameCycle i)).card ≤ r),
+      x ^ excedanceCount (n - j) σ * q ^ cycleQuotientCount σ) with hg
+  have hswap : (∑ j ∈ Finset.range (n + 1), if j + 1 ≤ r then g j else 0) =
+      ∑ j ∈ Finset.range r, if j ≤ n then g j else 0 := by
+    rw [← Finset.sum_filter, ← Finset.sum_filter]
+    apply Finset.sum_congr _ (fun _ _ => rfl)
+    ext j
+    simp only [Finset.mem_filter, Finset.mem_range]
+    omega
+  have hsplit : (∑ j ∈ Finset.range r, if j ≤ n then g j else 0) =
+      (if 0 ≤ n then g 0 else 0) + ∑ j ∈ Finset.Icc 1 (r - 1), if j ≤ n then g j else 0 := by
+    rw [Finset.range_eq_Ico, Finset.sum_eq_sum_Ico_succ_bot (by omega : 0 < r),
+      show Finset.Ico (0 + 1) r = Finset.Icc 1 (r - 1) by
+        ext j
+        simp only [Finset.mem_Ico, Finset.mem_Icc]
+        omega]
+  have hcirc1 : (∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin (0 + 1)) =>
+      0 < 0 + 1 ∧ ∀ a b, σ.SameCycle a b), x ^ excedanceCount (0 + 1) σ) = 1 := by
+    have hp (σ : Equiv.Perm (Fin 1)) : σ = 1 := Subsingleton.elim _ _
+    simp [hp, excedanceCount, Finset.filter_true_of_mem]
+  simp only [Nat.zero_le, ↓reduceIte] at hsplit
+  rw [hswap, hsplit, add_comm]
+  congr 1
+  simp only [hg, Nat.choose_zero_right, Nat.cast_one, one_mul, hcirc1, Nat.sub_zero]
 
 private theorem factorial_succ_weight {R : Type*} [CommRing R] [Algebra ℚ R]
     (n : ℕ) (a : R) :
@@ -274,31 +193,76 @@ private theorem derivative_circular_bounded {R : Type*} [CommRing R] [Algebra �
       symm
       exact Finset.sum_eq_zero (fun j hj => ite_eq_right (he j hj))
 
-private theorem derivative_rMinus {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x : R) (r : ℕ) (hr : 2 ≤ r) :
-    PowerSeries.derivative (permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x 1) =
-      PowerSeries.derivative
-        (permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1) *
-      permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x 1 := by
+private theorem derivative_rMinus_q {R : Type*} [CommRing R] [Algebra ℚ R]
+    (x q : R) (r : ℕ) (hr : 2 ≤ r) :
+    PowerSeries.derivative (permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x q) =
+      (PowerSeries.C q * PowerSeries.derivative
+        (permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1)) *
+      permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x q := by
   classical
-  rw [derivative_circular_bounded x r (by omega), add_mul, one_mul, Finset.sum_mul]
+  rw [derivative_circular_bounded x r (by omega), mul_add, mul_one, add_mul, Finset.mul_sum,
+    Finset.sum_mul]
   apply PowerSeries.ext
   intro n
-  simp only [PowerSeries.coeff_derivative, coeff_permExcedanceCycleEGF,
-    one_pow, mul_one, map_add, map_sum, mul_assoc, PowerSeries.coeff_C_mul,
-    PowerSeries.coeff_X_pow_mul']
-  rw [factorial_succ_weight, rMinus_weight_succ x r n hr, smul_add, Finset.smul_sum]
-  rw [add_comm]
+  simp only [PowerSeries.coeff_derivative, coeff_permExcedanceCycleEGF, map_add, map_sum,
+    mul_assoc, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul']
+  rw [factorial_succ_weight, rMinus_weight_succ_q x q r n hr, mul_add, smul_add, add_comm]
   congr 1
-  apply Finset.sum_congr rfl
-  intro j hj
-  by_cases hjn : j ≤ n
-  · simp only [hjn, ite_true]
-    exact (factorial_choose_weight n j hjn _ _).symm
-  · rw [Nat.choose_eq_zero_of_lt (by omega : n < j)]
-    simp only [hjn, ite_false, Nat.cast_zero, zero_mul, smul_zero, mul_zero]
+  · exact (mul_smul_comm _ _ _).symm
+  · rw [Finset.mul_sum, Finset.smul_sum]
+    apply Finset.sum_congr rfl
+    intro j _
+    by_cases hjn : j ≤ n
+    · simp only [hjn, ↓reduceIte]
+      rw [factorial_choose_weight n j hjn, mul_smul_comm, mul_assoc]
+    · simp only [hjn, ↓reduceIte, mul_zero, smul_zero]
 
 @[expose] public section
+
+/-- **Cycle-counting generating function for cycle lengths at most r.** Let $R$ be a commutative
+$\mathbb{Q}$-algebra, let $x, q \in R$ and let $r \ge 2$. For a permutation $\sigma$ write
+$e(\sigma)$ for its number of excedances (the $i$ with $\sigma(i) > i$) and $c(\sigma)$ for its
+number of cycles, fixed points included, and for $j \ge 1$ let
+$A_j(x) = \sum_{\sigma} x^{e(\sigma)}$, summed over the permutations $\sigma$ of
+$\{1, \dots, j\}$. Then, as formal power series in $u$ over $R$,
+$$\sum_{n \ge 0} \frac{u^n}{n!} \sum_{\sigma} x^{e(\sigma)} q^{c(\sigma)} =
+\exp\Bigl(q\Bigl(u + x \sum_{j=1}^{r-1} A_j(x) \frac{u^{j+1}}{(j+1)!}\Bigr)\Bigr),$$
+where the inner sum on the left runs over the permutations $\sigma$ of $\{1, \dots, n\}$ all of
+whose cycles have length at most $r$.
+
+Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
+Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
+(2025), Article 25.5.7, Theorem 15 (`jis-2025-25.5.7-thm-15`). -/
+public theorem rMinusAssociatedPermEGF_q_eq_exp {R : Type*} [CommRing R]
+    [Algebra ℚ R] (x q : R) (r : ℕ) (hr : 2 ≤ r) :
+    permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x q =
+      PowerSeries.subst
+        (PowerSeries.C q * (PowerSeries.X + ∑ j ∈ Finset.Icc 1 (r - 1),
+          PowerSeries.C ((((j + 1).factorial : ℚ)⁻¹) •
+            (x * ∑ σ : Equiv.Perm (Fin j), x ^ excedanceCount j σ)) *
+            PowerSeries.X ^ (j + 1)))
+        (PowerSeries.exp R) := by
+  have hc : cycleQuotientCount (1 : Equiv.Perm (Fin 0)) = 0 := by
+    rw [cycleQuotientCount_eq]
+    simp
+  have hp : IsRMinusAssociatedCyclePerm r 0 (1 : Equiv.Perm (Fin 0)) := by
+    simp [IsRMinusAssociatedCyclePerm]
+  have hd : PowerSeries.derivative (PowerSeries.C q *
+      permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1) =
+      PowerSeries.C q * PowerSeries.derivative
+        (permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1) := by
+    rw [Derivation.leibniz, PowerSeries.derivative_C, smul_zero, add_zero, smul_eq_mul]
+  rw [← circularRMinusPermEGF_eq x r (by omega)]
+  apply eq_subst_exp_of_derivative
+  · have h0 : PowerSeries.constantCoeff (permExcedanceCycleEGF
+        (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1) = 0 := by
+      rw [← PowerSeries.coeff_zero_eq_constantCoeff]
+      simp [coeff_permExcedanceCycleEGF]
+    rw [map_mul, h0, mul_zero]
+  · rw [← PowerSeries.coeff_zero_eq_constantCoeff]
+    simp [coeff_permExcedanceCycleEGF, Finset.filter_singleton, hp, hc, excedanceCount]
+  · rw [hd]
+    exact derivative_rMinus_q x q r hr
 
 /-- **Exponential generating function of permutations with cycle lengths at most $r$.** Let $R$
 be a commutative $\mathbb{Q}$-algebra, $x \in R$, and let $r \ge 2$ be a natural number. For a
@@ -323,15 +287,7 @@ public theorem rMinusAssociatedPermEGF_eq_exp {R : Type*} [CommRing R] [Algebra 
             PowerSeries.X ^ (j + 1))
         (PowerSeries.exp R)
     := by
-  rw [← circularRMinusPermEGF_eq x r (by omega)]
-  apply eq_subst_exp_of_derivative
-  · rw [← PowerSeries.coeff_zero_eq_constantCoeff]
-    simp [coeff_permExcedanceCycleEGF]
-  · have hp : IsRMinusAssociatedCyclePerm r 0 (1 : Equiv.Perm (Fin 0)) := by
-      simp [IsRMinusAssociatedCyclePerm]
-    rw [← PowerSeries.coeff_zero_eq_constantCoeff]
-    simp [coeff_permExcedanceCycleEGF, Finset.filter_singleton, hp, excedanceCount]
-  · exact derivative_rMinus x r hr
+  simpa only [map_one, one_mul] using rMinusAssociatedPermEGF_q_eq_exp x 1 r hr
 
 end
 
