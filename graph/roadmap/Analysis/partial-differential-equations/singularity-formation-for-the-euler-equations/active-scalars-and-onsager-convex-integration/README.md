@@ -9,3 +9,7 @@ Active-scalar fluid models and weak Euler solutions: the $\alpha$-SQG family, vo
 - [De Lellis–Székelyhidi Euler–Reynolds system and convex-integration subsolutions](de-lellis-szekelyhidi-reynolds-stress-subsolutions.md)
 - [Convex-integration Reynolds-stress reduction step and 1/3 regularity scaling](convex-integration-reynolds-stress-reduction-step.md)
 - [Isett's convex-integration proof of Onsager's 1/3 conjecture](isett-proof-of-onsager-one-third-conjecture.md)
+- [Hölder bound on the mollified Euler–Reynolds stress](mollified-reynolds-stress-bound.md)
+- [Momentum residual on an Euler gluing interval](euler-gluing-transition-residual.md)
+- [Phase cancellation in the transported Mikado stress](transported-mikado-phase-cancellation.md)
+- [Parameter inequality for the next Reynolds-stress scale](onsager-stress-scale-inequality.md)

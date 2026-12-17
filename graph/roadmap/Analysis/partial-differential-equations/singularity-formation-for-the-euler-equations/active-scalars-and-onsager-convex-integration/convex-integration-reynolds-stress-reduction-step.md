@@ -30,11 +30,20 @@ $$
 
 ## Proof depends on
 
+
 - [De Lellis–Székelyhidi Euler–Reynolds system and convex-integration subsolutions](de-lellis-szekelyhidi-reynolds-stress-subsolutions.md)
+- [Hölder bound on the mollified Euler–Reynolds stress](mollified-reynolds-stress-bound.md)
+- [Momentum residual on an Euler gluing interval](euler-gluing-transition-residual.md)
+- [Phase cancellation in the transported Mikado stress](transported-mikado-phase-cancellation.md)
+- [Parameter inequality for the next Reynolds-stress scale](onsager-stress-scale-inequality.md)
 
 ## Expansion
 
-A complete expansion splits Proposition 2.1 into: (1) mollification of $(v_q, \mathring{R}_q)$ to scale $\ell$ eliminating derivative loss; (2) glueing exact local Euler solutions on time intervals of length $\tau_q$ so the glued Reynolds stress $\mathring{\bar{R}}_q$ has pairwise disjoint time supports; (3) geometric decomposition of symmetric matrices into Mikado flow pipes transported along the coarse flow; (4) divergence-free correction $w_c$ and antidivergence estimates for the transport, oscillation, and Nash errors; and (5) verification of the $q+1$ bounds (2.7)–(2.10) and increment bound (2.12).
+1. **Mollification.** The mollified-stress Hölder bound is isolated. The mollified Euler–Reynolds equation and pressure adjustment, the scale comparisons for $\ell$, the quadratic commutator estimate used to bound the stress, and the velocity approximation, higher-derivative, and energy estimates in (2.22), (2.23), and (2.25) remain to be accounted for.
+2. **Gluing.** The transition residual for two exact Euler solutions is isolated. The construction and stability of the exact local solutions on the $\tau_q$ scale, the vector-potential estimates, the time partition of unity, and the construction and estimates of a smooth trace-free glued stress supported in pairwise disjoint time intervals remain to be accounted for, including the glued velocity and energy bounds.
+3. **Mikado perturbation.** The principal quadratic stress has a transported Fourier cancellation conditional on the Mikado family. The geometric construction of the pipes for positive-definite matrices, the spacetime cutoffs and normalization of the localized stresses, and the backward-flow transport and amplitude estimates remain to be accounted for.
+4. **Correction and errors.** The phase cancellation is only the algebraic part of the principal oscillation estimate. The curl construction of the divergence-free correction $w_c$, the final stress and pressure identities, and the antidivergence estimates for the transport, oscillation (including corrector interactions), and Nash errors remain to be accounted for.
+5. **Inductive closure.** The scale inequality (2.38) is isolated. The quantitative perturbation and energy estimates and their use to verify all four bounds (2.7)–(2.10) at level $q+1$ and the increment bound (2.12) remain to be accounted for.
 
 ## Sources
 
