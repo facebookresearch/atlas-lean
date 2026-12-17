@@ -69,10 +69,15 @@ predicates and the ten wanted statements.
 
 - M. E. Gurtin and R. C. MacCamy, *Non-linear age-dependent population dynamics*, Arch. Rational
   Mech. Anal. 54 (1974), 281–300 (not read; unverified).
+- M. El-doma, *Stability analysis for the Gurtin-MacCamy's age-structured population dynamics
+  model*, Appl. Appl. Math. 2 (2007), 144–151, Sections 1–2, pp. 145–146.
 - G. F. Webb, *Theory of Nonlinear Age-Dependent Population Dynamics*, Marcel Dekker, New York,
   1985 (not read; unverified).
 - G. F. Webb, *An operator-theoretic formulation of asynchronous exponential growth*, Trans.
-  Amer. Math. Soc. 303 (1987), 751–763 (not read; unverified).
+  Amer. Math. Soc. 303 (1987), 751–763, Definition 2.2 and Proposition 2.3, p. 753, and
+  Remark 2.1, p. 754.
+- P. Michel, S. Mischler and B. Perthame, *General relative entropy inequality: an illustration on
+  growth models*, preprint of 3 March 2005, Theorems 2.1 and 2.2 and Example 5 of Section 2.
 - P. Michel, S. Mischler and B. Perthame, *General relative entropy inequality: an illustration on
   growth models*, J. Math. Pures Appl. 84 (2005), 1235–1260 (not read; unverified).
 - B. Perthame, *Transport Equations in Biology*, Frontiers in Mathematics, Birkhäuser, Basel,
@@ -98,6 +103,9 @@ predicates and the ten wanted statements.
   variance*, Theory Probab. Appl. 11 (1966), 513–540 (not read; unverified).
 - K. B. Athreya and P. E. Ney, *Branching Processes*, Springer-Verlag, Berlin, 1972, Chapter I,
   Section 9 (not read; unverified).
+- R. Lyons and Y. Peres, *Probability on Trees and Networks*, Cambridge University Press, New
+  York, 2016, Section 12.4, Theorem 12.7, p. 420 (authors' corrected online version of
+  19 August 2026).
 -/
 
 @[expose] public section
@@ -162,11 +170,12 @@ $-\mu(a, P(t))\,u(t, a)$ is integrable along each characteristic, and along each
 $u$ equals its starting value (from the initial profile or the inflow) plus the integral of the
 balance term. The birth law is not imposed at $t = 0$.
 
-Source: M. E. Gurtin and R. C. MacCamy, *Non-linear age-dependent population dynamics*, Arch.
-Rational Mech. Anal. 54 (1974), 281–300 (not read; unverified); G. F. Webb, *Theory of Nonlinear
-Age-Dependent Population Dynamics*, Marcel Dekker, New York, 1985, Chapter 2
-(not read; unverified). The hypotheses on $\mu$, $\beta$ and $\varphi$ and the solution notion
-are chosen here and have not been compared with these sources. -/
+Source: G. F. Webb, *Theory of Nonlinear Age-Dependent Population Dynamics*, Marcel Dekker, New
+York, 1985, Chapter 2 (not read; unverified). Existence and uniqueness for this problem go back to
+Gurtin and MacCamy (1974), as reported by M. El-doma, *Stability analysis for the Gurtin-MacCamy's
+age-structured population dynamics model*, Appl. Appl. Math. 2 (2007), 144–151, Section 1,
+p. 145. The hypotheses on $\mu$, $\beta$ and $\varphi$ and the solution notion are chosen here and
+have not been compared with those of either work. -/
 theorem_wanted gurtinMacCamy_existsUnique (μ β : ℝ → ℝ → ℝ) (φ : ℝ → ℝ)
     (hμc : ContinuousOn (Function.uncurry μ) (Set.Ici 0 ×ˢ Set.Ici 0))
     (hβc : ContinuousOn (Function.uncurry β) (Set.Ici 0 ×ˢ Set.Ici 0))
@@ -201,9 +210,12 @@ $-\mu(a, P(t))\,u(t, a)$ is integrable along each characteristic, and along each
 $u$ equals its starting value (from the initial profile or the inflow) plus the integral of the
 balance term. The birth law is not imposed at $t = 0$.
 
-Source: M. E. Gurtin and R. C. MacCamy, *Non-linear age-dependent population dynamics*, Arch.
-Rational Mech. Anal. 54 (1974), 281–300 (not read; unverified). The characterization is stated
-here for the solution notion chosen here and has not been compared with the source. -/
+Source: M. El-doma, *Stability analysis for the Gurtin-MacCamy's age-structured population
+dynamics model*, Appl. Appl. Math. 2 (2007), 144–151, Section 2, equations (3)–(7) and
+Theorem 2.1, pp. 145–146, for steady states that solve $\psi'(a) = -\mu(a, P^*)\,\psi(a)$ and
+$\psi(0) = \int_0^\infty \beta(a, P^*)\,\psi(a)\,da$. The solution notion along characteristics
+and the integrability condition on $\Pi$ are chosen here and have not been compared with that
+source. -/
 theorem_wanted gurtinMacCamy_equilibrium_iff (μ β : ℝ → ℝ → ℝ)
     (hμc : ContinuousOn (Function.uncurry μ) (Set.Ici 0 ×ˢ Set.Ici 0))
     (Pstar : ℝ) (hP : 0 < Pstar) (ψ : ℝ → ℝ) :
@@ -226,9 +238,10 @@ growth with intrinsic growth constant $\lambda_0 \in \mathbb{R}$ if there is a b
 $P_0$ on $X$ whose range is one-dimensional such that $e^{-\lambda_0 t}\,T(t) \to P_0$ in the
 operator norm as $t \to \infty$.
 
-Source: Defined here. Asynchronous exponential growth is the subject of G. F. Webb, *An
+Source: Defined here. Asynchronous exponential growth is defined in G. F. Webb, *An
 operator-theoretic formulation of asynchronous exponential growth*, Trans. Amer. Math. Soc. 303
-(1987), 751–763 (not read; unverified); the rank-one form is chosen here. -/
+(1987), 751–763, Definition 2.2, p. 753, with a nonzero finite-rank limit; the rank-one form is
+chosen here. -/
 def HasAsyncExpGrowth (T : ℝ≥0 → X →L[ℂ] X) (lam₀ : ℝ) : Prop :=
   ∃ P₀ : X →L[ℂ] X, Module.finrank ℂ (LinearMap.range P₀.toLinearMap) = 1 ∧
     Tendsto (fun t : ℝ≥0 => ((Real.exp (-(lam₀ * t)) : ℝ) : ℂ) • T t) atTop (𝓝 P₀)
@@ -256,8 +269,12 @@ $e^{-\lambda_0 t}\,T(t) \to P_0$ as $t \to \infty$ if and only if:
 Convergence is taken in the operator norm.
 
 Source: G. F. Webb, *An operator-theoretic formulation of asynchronous exponential growth*,
-Trans. Amer. Math. Soc. 303 (1987), 751–763 (not read; unverified). The rank-one form and the
-four conditions as written are chosen here and have not been compared with the source. -/
+Trans. Amer. Math. Soc. 303 (1987), 751–763, Proposition 2.3, p. 753, with the rank-one case in
+Remark 2.1(iv), p. 754. There the limit in Definition 2.2, p. 753, is a nonzero finite-rank
+operator, the essential growth bound is defined through the measure of noncompactness, and the
+spectral conditions are that $\lambda_0$ is the only point of $\sigma(A)$ with real part
+$\sup \operatorname{Re} \sigma(A)$ and is a simple pole of the resolvent of $A$. The rank-one form
+and the four conditions as written are chosen here. -/
 theorem_wanted webb_hasAsyncExpGrowth_iff (T : ℝ≥0 → X →L[ℂ] X)
     (hT : MathlibExt.Analysis.PDE.SemilinearFlow.IsC0Semigroup
       (fun t => (T t).restrictScalars ℝ))
@@ -286,10 +303,11 @@ differentiable on $\mathbb{R}^2$; $\partial_t n(t, x) + \partial_x n(t, x) + d(x
 for $t, x > 0$; $n(t, 0) = \int_0^\infty B(x)\,n(t, x)\,dx$ for $t \ge 0$; and there is $R$ with
 $n(t, x) = 0$ whenever $t \ge 0$ and $x \ge t + R$.
 
-Source: Defined here. The renewal equation is the setting of P. Michel, S. Mischler and
-B. Perthame, *General relative entropy inequality: an illustration on growth models*, J. Math.
-Pures Appl. 84 (2005), 1235–1260 (not read; unverified); the classical solution class is chosen
-here. -/
+Source: Defined here. The renewal equation, with time-periodic rates, is equation (2.19) of
+Example 5 in Section 2 of P. Michel, S. Mischler and B. Perthame, *General relative entropy
+inequality: an illustration on growth models*, preprint of 3 March 2005; the journal version is
+J. Math. Pures Appl. 84 (2005), 1235–1260 (not read; unverified). The classical solution class is
+chosen here. -/
 structure IsClassicalRenewalSolution (d B : ℝ → ℝ) (n : ℝ → ℝ → ℝ) : Prop where
   contDiff : ContDiff ℝ 1 (Function.uncurry n)
   transport : ∀ t x, 0 < t → 0 < x → ∃ nt nx : ℝ,
@@ -319,8 +337,10 @@ $t \ge 0$ and $x \ge t + R$. Write $\tilde n(t, x) = e^{-\lambda t}\,n(t, x)$. T
    $-D_H(t)$ at $s = t$, and $D_H(t) \ge 0$.
 
 Source: P. Michel, S. Mischler and B. Perthame, *General relative entropy inequality: an
-illustration on growth models*, J. Math. Pures Appl. 84 (2005), 1235–1260
-(not read; unverified); B. Perthame, *Transport Equations in Biology*, Frontiers in Mathematics,
+illustration on growth models*, preprint of 3 March 2005, Theorem 2.1 with (2.9)–(2.10) and the
+conservation law (2.21) of Theorem 2.2, applied to the renewal equation (2.19) through the
+choice (2.20) of Example 5; the journal version is J. Math. Pures Appl. 84 (2005), 1235–1260
+(not read; unverified). B. Perthame, *Transport Equations in Biology*, Frontiers in Mathematics,
 Birkhäuser, Basel, 2007, Chapter 3 (not read; unverified). The hypotheses on the eigenelements
 and the classical solution class are chosen here and have not been compared with these
 sources. -/
@@ -379,9 +399,10 @@ theorem_wanted wright_conjecture (α : ℝ) (hα : 0 < α) (hαπ : α ≤ Real.
 /-- **Global attractivity for Hutchinson's delayed logistic equation, as a statement to prove.**
 Let $r > 0$, $K > 0$ and $\tau \ge 0$ with $r \tau \le \pi / 2$. Let $x$ solve
 Hutchinson's delayed logistic equation $x'(t) = r\,x(t)\,\bigl(1 - x(t - \tau) / K\bigr)$ for
-$t \ge 0$ with initial history $\varphi$ on $[-\tau, 0]$, that is, $x$ agrees with $\varphi$ on
-$[-\tau, 0]$ and satisfies the equation for $t \ge 0$, and suppose $\varphi(0) > 0$. Then
-$x(t) \to K$ as $t \to \infty$.
+$t \ge 0$ with initial history $\varphi$ on $[-\tau, 0]$, that is, $x = \varphi$ on $[-\tau, 0]$,
+$x$ is continuous on $[-\tau, \infty)$, and at every $t \ge 0$ the right derivative of $x$ is
+$r\,x(t)\,\bigl(1 - x(t - \tau)/K\bigr)$, and suppose $\varphi(0) > 0$. Then $x(t) \to K$ as
+$t \to \infty$.
 
 Source: J. B. van den Berg and J. Jaquette, *A proof of Wright's conjecture*, arXiv:1704.00029v1
 (2017), Theorem 1.5, p. 3, for Wright's equation. The source states the result for Wright's
@@ -424,10 +445,8 @@ that of the sustained-yield policy, the constant harvest $h \equiv F(x^*)$ with 
 $x \equiv x^*$, then $F'(x^*) - \frac{c'(x^*)\,F(x^*)}{p - c(x^*)} = \delta$.
 
 Source: C. W. Clark, *Mathematical Bioeconomics: The Optimal Management of Renewable Resources*,
-2nd ed., Wiley, New York, 1990, Chapter 2 (not read; unverified); C. W. Clark, *Profit
-maximization and the extinction of animal species*, J. Political Economy 81 (1973), 950–961
-(not read; unverified). The hypotheses and the admissible class are chosen here and have not
-been compared with these sources. -/
+2nd ed., Wiley, New York, 1990, Chapter 2 (not read; unverified). The hypotheses and the
+admissible class are chosen here and have not been compared with this source. -/
 theorem_wanted clark_fundamental_equation (F c : ℝ → ℝ) (K p δ hmax xs dF dc : ℝ)
     (hFconc : ConcaveOn ℝ (Set.Ici 0) F) (hF0 : F 0 = 0) (hFK : F K = 0)
     (hc : ContinuousOn c (Set.Icc 0 K)) (hδ : 0 < δ) (hxs : xs ∈ Set.Ioo 0 K)
@@ -486,11 +505,9 @@ $x(t) = x_0 + \int_0^t \bigl(F(x(s)) - h(s)\bigr)\,ds$ for $t \ge 0$. Then:
 2. every admissible pair from $x_0$ with the largest payoff drives the stock extinct in finite
    time: there is $T \ge 0$ with $x(t) = 0$ for every $t \ge T$.
 
-Source: C. W. Clark, *Profit maximization and the extinction of animal species*, J. Political
-Economy 81 (1973), 950–961 (not read; unverified); C. W. Clark, *Mathematical Bioeconomics: The
-Optimal Management of Renewable Resources*, 2nd ed., Wiley, New York, 1990, Chapter 2
-(not read; unverified). The hypotheses and the admissible class are chosen here and have not
-been compared with these sources. -/
+Source: C. W. Clark, *Mathematical Bioeconomics: The Optimal Management of Renewable Resources*,
+2nd ed., Wiley, New York, 1990, Chapter 2 (not read; unverified). The hypotheses and the
+admissible class are chosen here and have not been compared with this source. -/
 theorem_wanted clark_bioeconomic_extinction (F : ℝ → ℝ) (K r p c₀ δ hmax x₀ : ℝ)
     (hFconc : ConcaveOn ℝ (Set.Ici 0) F) (hF0 : F 0 = 0) (hFK : F K = 0)
     (hr : HasDerivWithinAt F r (Set.Ici 0) 0) (hc : c₀ < p) (hδ : r < δ)
@@ -518,13 +535,13 @@ distributed as the sum of $z$ independent random variables with law $\nu$. Then:
 2. (Yaglom) for every $x \ge 0$,
    $P\bigl(2 Z_n / (n \sigma^2) > x \bigm| Z_n > 0\bigr) \to e^{-x}$ as $n \to \infty$.
 
-Source: A. N. Kolmogorov, *Zur Lösung einer biologischen Aufgabe*, Izv. NII Mat. Mekh. Tomsk.
-Univ. 2 (1938), 1–6 (not read; unverified); A. M. Yaglom, *Certain limit theorems of the theory
-of branching random processes*, Doklady Akad. Nauk SSSR 56 (1947), 795–798
-(not read; unverified); for finite variance, H. Kesten, P. Ney and F. Spitzer, *The
-Galton–Watson process with mean one and finite variance*, Theory Probab. Appl. 11 (1966),
-513–540 (not read; unverified); K. B. Athreya and P. E. Ney, *Branching Processes*,
-Springer-Verlag, Berlin, 1972, Chapter I, Section 9 (not read; unverified). -/
+Source: R. Lyons and Y. Peres, *Probability on Trees and Networks*, Cambridge University Press,
+New York, 2016, Section 12.4, Theorem 12.7, p. 420, read in the authors' corrected online version
+of 19 August 2026, where part 2 is the convergence of the law of $Z_n / n$ given $Z_n > 0$ to the
+exponential law with mean $\sigma^2 / 2$. There the theorem is credited to Kesten, Ney and
+Spitzer (1966), and its two parts, under a finite third moment, to Kolmogorov (1938) and Yaglom
+(1947) respectively. K. B. Athreya and P. E. Ney, *Branching Processes*, Springer-Verlag, Berlin,
+1972, Chapter I, Section 9 (not read; unverified). -/
 theorem_wanted kolmogorov_yaglom_critical_galtonWatson (ν : Measure ℕ) [IsProbabilityMeasure ν]
     (hmean : MathlibExt.Probability.GaltonWatson.mean ν = 1)
     (hvar : 0 < variance (fun k : ℕ => (k : ℝ)) ν) :
