@@ -30,12 +30,18 @@ None.
 
 ## Proof depends on
 
+
 - [Plancherel formula on a finite abelian group](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-plancherel.md)
 - [Fourier inversion on a finite abelian group](../../../Analysis/harmonic-analysis/discrete-fourier-analysis/fourier-transform-on-finite-abelian-groups/dft-inversion.md)
+- [Coprime pitch and position residues index the exponents bijectively](coprime-pitch-exponent-bijection.md)
+- [Consecutive roots of unity maximize an odd-cardinality sum](consecutive-roots-maximize-odd-sums.md)
+- [Balanced clockwise distances characterize floor-spaced sets](floor-spaced-circle-characterization.md)
 
 ## Expansion
 
-First separate the analytic and combinatorial steps. Use Parseval and Fourier inversion to show that attaining modulus one at index $1$ forces a regular polygon. For the coprime case, use the bijection $(k,j)\mapsto nk-mj\pmod{nm}$ to represent the $n$ summands as distinct $nm$-th roots of unity. Amiot’s Lemma 2, applied with root order $nm$, maximizes the sum’s modulus at consecutive roots. Reduce those consecutive exponents modulo $m$ and multiply by the inverse of $n$ to recover the generating interval. The circle-distance characterization is a separate combinatorial step (Demaine et al., Theorem 4.1, in the journal article and the open version cited below).
+Use Plancherel to show that if $|\mathcal F_A(1)|=1$, all other coefficients vanish. Apply Fourier inversion to recover $e^{2\pi i a_k}=\mathcal F_A(1)e^{2\pi i k/n}$ and deduce the regular-polygon spacing.
+
+For coprime $m$ and $n$, apply the exponent bijection to the ordered pitch and position residues to obtain $n$ distinct $nm$th roots. The odd-cardinality root-sum lemma supplies the upper bound and its equality condition. Verify that a consecutive block is realized by a scale in increasing pitch order. To recover the equality cases, reduce the consecutive exponents modulo $m$ and multiply by the inverse of $n$ to obtain the progression of pitch residues. Check that its transpositions are distinct and all attain the bound, and identify them with the rotations of the floor-spaced set. The clockwise-distance characterization identifies those rotations as exactly the maximally even scales.
 
 ## Sources
 
