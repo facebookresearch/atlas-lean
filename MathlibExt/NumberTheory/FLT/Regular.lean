@@ -380,7 +380,7 @@ theorem one_sub_zeta_prime {η : R} (hη : η ∈ nthRootsFinset p (1 : R)) (hne
 
 variable [Fact p.Prime] in
 
-theorem diff_of_roots (_ph : 5 ≤ p) {η₁ η₂ : R} (hη₁ : η₁ ∈ nthRootsFinset p (1 : R))
+theorem diff_of_roots {η₁ η₂ : R} (hη₁ : η₁ ∈ nthRootsFinset p (1 : R))
     (hη₂ : η₂ ∈ nthRootsFinset p (1 : R)) (hdiff : η₁ ≠ η₂) (hwlog : η₁ ≠ 1) :
     ∃ u : Rˣ, η₁ - η₂ = u * (1 - η₁) := by
   have h : IsPrimitiveRoot η₁ p := isPrimitiveRoot_of_mem_nthRootsFinset' hη₁ hwlog
@@ -393,15 +393,15 @@ theorem diff_of_roots (_ph : 5 ≤ p) {η₁ η₂ : R} (hη₁ : η₁ ∈ nthR
 
 variable [Fact p.Prime] in
 
-theorem diff_of_roots2 (ph : 5 ≤ p) {η₁ η₂ : R} (hη₁ : η₁ ∈ nthRootsFinset p (1 : R))
+theorem diff_of_roots2 {η₁ η₂ : R} (hη₁ : η₁ ∈ nthRootsFinset p (1 : R))
     (hη₂ : η₂ ∈ nthRootsFinset p (1 : R)) (hdiff : η₁ ≠ η₂) (hwlog : η₁ ≠ 1) :
     ∃ u : Rˣ, η₂ - η₁ = u * (1 - η₁) := by
-  obtain ⟨u, hu⟩ := diff_of_roots ph hη₁ hη₂ hdiff hwlog
+  obtain ⟨u, hu⟩ := diff_of_roots hη₁ hη₂ hdiff hwlog
   exact ⟨-u, by simp [← hu]⟩
 
 variable [Fact p.Prime] in
 
-theorem fltIdeals_coprime2_lemma (ph : 5 ≤ p) {x y : ℤ} {η₁ η₂ : R}
+theorem fltIdeals_coprime2_lemma {x y : ℤ} {η₁ η₂ : R}
     (hη₁ : η₁ ∈ nthRootsFinset p (1 : R)) (hη₂ : η₂ ∈ nthRootsFinset p (1 : R))
     (hdiff : η₁ ≠ η₂) (hp : IsCoprime x y) (hp2 : ¬(p : ℤ) ∣ (x + y : ℤ))
     (hwlog : η₁ ≠ 1) :
@@ -412,13 +412,13 @@ theorem fltIdeals_coprime2_lemma (ph : 5 ≤ p) {x y : ℤ} {η₁ η₂ : R}
   obtain ⟨P, hP1, hP2⟩ := Ideal.exists_le_maximal I h
   have hiP : fltIdeals x y hη₁ ≤ P := le_trans le_sup_left hP2
   have hel1 : ∃ v : Rˣ, (v : R) * y * (1 - η₁) ∈ I := by
-    obtain ⟨v, hv⟩ := diff_of_roots ph hη₁ hη₂ hdiff hwlog
+    obtain ⟨v, hv⟩ := diff_of_roots hη₁ hη₂ hdiff hwlog
     refine ⟨v, ?_⟩
     have := Ideal.sub_mem _
       (mem_sup_left (mem_fltIdeals x y hη₁)) (mem_sup_right (mem_fltIdeals x y hη₂))
     rwa [add_sub_add_left_eq_sub, ← sub_mul, hv, mul_right_comm] at this
   have hel2 : ∃ v : Rˣ, (v : R) * x * (1 - η₁) ∈ I := by
-    obtain ⟨v, hv⟩ := diff_of_roots2 ph hη₁ hη₂ hdiff hwlog
+    obtain ⟨v, hv⟩ := diff_of_roots2 hη₁ hη₂ hdiff hwlog
     refine ⟨v, ?_⟩
     have := Ideal.add_mem _ (mul_mem_left _ η₂ (mem_sup_left (mem_fltIdeals x y hη₁)))
         (mul_mem_left _ (-η₁) (mem_sup_right (mem_fltIdeals x y hη₂)))
@@ -509,28 +509,28 @@ theorem fltIdeals_coprime2_lemma (ph : 5 ≤ p) {x y : ℤ} {η₁ η₂ : R}
 
 variable [Fact p.Prime] in
 
-theorem fltIdeals_coprime2 (ph : 5 ≤ p) {x y : ℤ} {η₁ η₂ : R}
+theorem fltIdeals_coprime2 {x y : ℤ} {η₁ η₂ : R}
     (hη₁ : η₁ ∈ nthRootsFinset p (1 : R)) (hη₂ : η₂ ∈ nthRootsFinset p (1 : R))
     (hdiff : η₁ ≠ η₂) (hp : IsCoprime x y) (hp2 : ¬(p : ℤ) ∣ (x + y : ℤ))
     (hwlog : η₁ ≠ 1) :
     IsCoprime (fltIdeals x y hη₁) (fltIdeals x y hη₂) := by
   rw [Ideal.isCoprime_iff_add]
-  simpa using fltIdeals_coprime2_lemma ph hη₁ hη₂ hdiff hp hp2 hwlog
+  simpa using fltIdeals_coprime2_lemma hη₁ hη₂ hdiff hp hp2 hwlog
 
 variable [Fact p.Prime] in
 
-theorem fltIdeals_coprime (p5 : 5 ≤ p) {x y z : ℤ} (H : x ^ p + y ^ p = z ^ p)
+theorem fltIdeals_coprime {x y z : ℤ} (H : x ^ p + y ^ p = z ^ p)
     {η₁ η₂ : R} (hxy : IsCoprime x y) (hη₁ : η₁ ∈ nthRootsFinset p (1 : R))
     (hη₂ : η₂ ∈ nthRootsFinset p (1 : R)) (hdiff : η₁ ≠ η₂)
     (caseI : ¬↑p ∣ x * y * z) :
     IsCoprime (fltIdeals x y hη₁) (fltIdeals x y hη₂) := by
   by_cases h : η₁ ≠ 1
-  · exact fltIdeals_coprime2 p5 hη₁ hη₂ hdiff hxy (aux_lem_flt H caseI) h
+  · exact fltIdeals_coprime2 hη₁ hη₂ hdiff hxy (aux_lem_flt H caseI) h
   · have h2 : η₂ ≠ 1 := by
       simp only [ne_eq, not_not] at h
       rw [h] at hdiff
       exact hdiff.symm
-    exact (fltIdeals_coprime2 p5 hη₂ hη₁ hdiff.symm hxy (aux_lem_flt H caseI) h2).symm
+    exact (fltIdeals_coprime2 hη₂ hη₁ hdiff.symm hxy (aux_lem_flt H caseI) h2).symm
 
 end FltIdeals
 
@@ -724,7 +724,7 @@ theorem roots_of_unity_in_cyclo (hpo : Odd p) (x : K)
 variable [Fact p.Prime] [NumberField.IsCMField K]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem unit_inv_conj_not_neg_zeta_runity_aux (u : (𝓞 K)ˣ) (_hp : 2 < p) :
+private theorem unit_inv_conj_not_neg_zeta_runity_aux (u : (𝓞 K)ˣ) :
     algebraMap (𝓞 K) (𝓞 K ⧸ Iη) (unitsMulComplexConjInv K u).1 = 1 := by
   have := Units.coe_map_inv (N := 𝓞 K ⧸ Iη) (algebraMap (𝓞 K) (𝓞 K ⧸ Iη))
     (unitsComplexConj K u)
@@ -780,7 +780,7 @@ private theorem unit_inv_conj_not_neg_zeta_runity (u : (𝓞 K)ˣ) (n : ℕ) (hp
     rw [eq_one_mod_one_sub, one_pow]
   have hμ' : algebraMap (𝓞 K) (𝓞 K ⧸ Iη) ((ηu : 𝓞 K) ^ n) = -1 := by
     rw [← neg_eq_iff_eq_neg, ← map_neg, ← Units.val_pow_eq_pow_val, ← Units.val_neg, ← H]
-    apply unit_inv_conj_not_neg_zeta_runity_aux hζ u hp
+    apply unit_inv_conj_not_neg_zeta_runity_aux hζ u
   have h2 : (2 : 𝓞 K) ∉ Iη := by
     intro hmem
     rw [Ideal.mem_span_singleton] at hmem
@@ -1148,7 +1148,7 @@ theorem exists_ideal {a b c : ℤ} (h5p : 5 ≤ p) (H : a ^ p + b ^ p = c ^ p)
   simp only [← prod_span_singleton, ← span_singleton_pow] at H₁
   refine exists_eq_pow_of_mul_eq_pow_of_coprime (fun η₁ hη₁ η₂ hη₂ hη => ?_) H₁ ζ
     hζ
-  exact fltIdeals_coprime h5p H (ab_coprime H hpri.out.ne_zero hgcd) hη₁ hη₂ hη caseI
+  exact fltIdeals_coprime H (ab_coprime H hpri.out.ne_zero hgcd) hη₁ hη₂ hη caseI
 
 set_option backward.isDefEq.respectTransparency false in
 

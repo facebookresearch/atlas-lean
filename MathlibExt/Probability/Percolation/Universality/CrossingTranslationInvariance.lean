@@ -239,7 +239,7 @@ theorem cti_verticalCrossing_translation_invariant (a b c d : ℤ) (t : Site 2)
 theorem cti_h2box_discharge {n : ℤ} {γ : ℝ}
     (hmeas : MeasurableSet (horizontalCrossingEvent 0 (2 * n) 0 n))
     (h2box0 : γ ≤ halfMeasure.real (horizontalCrossingEvent 0 (2 * n) 0 n))
-    (k : ℕ) (_hk : 1 ≤ k) :
+    (k : ℕ) :
     γ ≤ halfMeasure.real
         (horizontalCrossingEvent (((k : ℤ) - 1) * n) (((k : ℤ) + 1) * n) 0 n) := by
   have hright : 2 * n + ((k : ℤ) - 1) * n = ((k : ℤ) + 1) * n := by ring
@@ -252,7 +252,7 @@ theorem cti_h2box_discharge {n : ℤ} {γ : ℝ}
 theorem cti_hband_discharge {n : ℤ}
     (hmeas : MeasurableSet (verticalCrossingEvent 0 n 0 n))
     (hband0 : (1 : ℝ) / 2 ≤ halfMeasure.real (verticalCrossingEvent 0 n 0 n))
-    (k : ℕ) (_hk : 1 ≤ k) :
+    (k : ℕ) :
     (1 : ℝ) / 2 ≤ halfMeasure.real
         (verticalCrossingEvent (((k : ℤ) - 1) * n) ((k : ℤ) * n) 0 n) := by
   have hright : n + ((k : ℤ) - 1) * n = (k : ℤ) * n := by ring
@@ -274,8 +274,8 @@ theorem cti_rai_cross_pos_selfDual
     (hband0 : (1 : ℝ) / 2 ≤ halfMeasure.real (verticalCrossingEvent 0 n 0 n)) :
     ∀ k : ℕ, 1 ≤ k → ∃ c : ℝ, 0 < c ∧ c ≤ rai_cross halfMeasure n k :=
   rai_cross_pos halfMeasure hpa hn hβ hγ hseed
-    (cti_h2box_discharge hmeas2box h2box0)
-    (cti_hband_discharge hmeasband hband0)
+    (fun k _ => cti_h2box_discharge hmeas2box h2box0 k)
+    (fun k _ => cti_hband_discharge hmeasband hband0 k)
 
 end Universality
 

@@ -392,14 +392,13 @@ theorem draRecognizable_of_orbitFinite_nerodeClass_of_supportIntersection
     fun y k => by
       rw [hsupp_permOf y]
       exact Finset.mem_image_of_mem _ (enum (orbOf y) k).2
+  -- The translated support atoms `σ • vec o k` are pairwise distinct.
+  have hvec_inj : ∀ (o : ↥reps) (σ : RelAut M), Function.Injective fun k => σ • vec o k :=
+    fun o σ _ _ h => (enum o).injective (Subtype.ext (MulAction.injective σ h))
   let embedOfSubset {o : ↥reps} {y : DataNerodeClass L hL}
       (hsub : ls.supp y ⊆ ls.supp o.1) : Fin (d (orbOf y)) ↪ Fin (d o) :=
     ⟨fun k => (enum o).symm ⟨permOf y • vec (orbOf y) k, hsub (hvec_mem y k)⟩,
-     by
-      intro k₁ k₂ hEq
-      have h1 := congrArg (fun idx => (enum o idx).1) hEq
-      simp only [Equiv.apply_symm_apply] at h1
-      exact (enum (orbOf y)).injective (Subtype.ext (MulAction.injective (permOf y) h1))⟩
+     fun _ _ hEq => hvec_inj (orbOf y) (permOf y) (Subtype.mk.inj ((enum o).symm.injective hEq))⟩
   -- Register data for the transition from state `q` on `(s, b)`.
   have hstepData : ∀ (q : Q) (s : S) (b : Atom),
       ∃ (st : Option (Fin r)) (ρ' : Fin (d (orbOf (q.1.1.step (s, b)))) ↪ Fin r),
@@ -416,6 +415,16 @@ theorem draRecognizable_of_orbitFinite_nerodeClass_of_supportIntersection
     let τ := permOf y
     have hysub : ls.supp y ⊆ insert b (ls.supp q.1.1) :=
       ls.least _ _ (DataNerodeClass.supports_step (ls.supports q.1.1) s b)
+    -- If `regs` stores the `π`-translated support of `q` in the slots assigned by `q.2`,
+    -- and `πt` agrees with `π` on that support, then for any atom `z` in the support the
+    -- register assigned to `z` contains `some (πt • z)`.
+    have hkeep : ∀ (regs : Fin r → Option Atom) (π πt : RelAut M),
+        (∀ j : Fin (d q.1), regs (q.2 j) = some (π • vec q.1 j)) →
+        (∀ z ∈ ls.supp q.1.1, πt • z = π • z) →
+        ∀ z (hz : z ∈ ls.supp q.1.1), regs (q.2 ((enum q.1).symm ⟨z, hz⟩)) = some (πt • z) := by
+      intro regs π πt hregs hagree z hz
+      rw [hregs, hagree z hz]
+      simp [vec]
     by_cases hcase : b ∈ ls.supp y ∧ b ∉ ls.supp q.1.1
     · have hexK : ∃ k : Fin (d o'), τ • vec o' k = b := by
         have ha := hcase.1
@@ -428,8 +437,7 @@ theorem draRecognizable_of_orbitFinite_nerodeClass_of_supportIntersection
         intro k hk
         rcases Finset.mem_insert.mp (hysub (hvec_mem y k)) with hEq | hIn
         · exfalso
-          exact hk ((enum o').injective (Subtype.ext
-            (MulAction.injective τ (hEq.trans hkStar.symm))))
+          exact hk (hvec_inj o' τ (hEq.trans hkStar.symm))
         · exact hIn
       let kept : Finset (Fin r) :=
         (Finset.univ.erase kStar).attach.image fun k =>
@@ -467,10 +475,7 @@ theorem draRecognizable_of_orbitFinite_nerodeClass_of_supportIntersection
             simp only [h₁, h₂, ↓reduceDIte] at hEq
             exact hiStar (hEq.symm ▸ hkept_mem k₁ h₁)
           · simp only [h₁, h₂, ↓reduceDIte] at hEq
-            have hidx := q.2.injective hEq
-            have hval := congrArg (fun idx => (enum q.1 idx).1) hidx
-            simp only [Equiv.apply_symm_apply] at hval
-            exact (enum o').injective (Subtype.ext (MulAction.injective τ hval))⟩
+            exact hvec_inj o' τ (Subtype.mk.inj ((enum q.1).symm.injective (q.2.injective hEq)))⟩
       refine ⟨some iStar, ρ', fun regs π πt a hregs hagree hb k => ?_⟩
       by_cases hk : k = kStar
       · subst hk
@@ -489,12 +494,8 @@ theorem draRecognizable_of_orbitFinite_nerodeClass_of_supportIntersection
         have hne : q.2 ((enum q.1).symm ⟨τ • vec o' k, hother k hk⟩) ≠ iStar := by
           intro hEq
           exact hiStar (hEq ▸ hkept_mem k hk)
-        rw [Function.update_of_ne hne, hregs]
-        congr 1
-        change π • (enum q.1 ((enum q.1).symm ⟨τ • vec o' k, hother k hk⟩)).1 =
-          πt • (τ • vec o' k)
-        rw [Equiv.apply_symm_apply]
-        exact (hagree _ (hother k hk)).symm
+        rw [Function.update_of_ne hne]
+        exact hkeep regs π πt hregs hagree (τ • vec o' k) (hother k hk)
     · have hsub : ls.supp y ⊆ ls.supp q.1.1 := by
         intro e he
         rcases Finset.mem_insert.mp (hysub he) with rfl | hIn
@@ -504,13 +505,7 @@ theorem draRecognizable_of_orbitFinite_nerodeClass_of_supportIntersection
       refine ⟨none, (embedOfSubset hsub).trans q.2,
         fun regs π πt a hregs hagree _ k => ?_⟩
       have hmem : τ • vec o' k ∈ ls.supp q.1.1 := hsub (hvec_mem y k)
-      change regs (q.2 ((enum q.1).symm ⟨τ • vec o' k, hmem⟩)) =
-        some (πt • (τ • vec o' k))
-      rw [hregs]
-      congr 1
-      change π • (enum q.1 ((enum q.1).symm ⟨τ • vec o' k, hmem⟩)).1 = πt • (τ • vec o' k)
-      rw [Equiv.apply_symm_apply]
-      exact (hagree _ hmem).symm
+      exact hkeep regs π πt hregs hagree (τ • vec o' k) hmem
   let stOf (q : Q) (s : S) (b : Atom) : Option (Fin r) := Classical.choose (hstepData q s b)
   let embOf (q : Q) (s : S) (b : Atom) : Fin (d (orbOf (q.1.1.step (s, b)))) ↪ Fin r :=
     Classical.choose (Classical.choose_spec (hstepData q s b))

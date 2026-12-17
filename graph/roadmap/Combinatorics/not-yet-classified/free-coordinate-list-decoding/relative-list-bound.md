@@ -8,4 +8,4 @@ whole symbol errors.
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151. The exercise asks for the extension at 0<ρ<1 with ρn integral. Here the closed-ball floor at length n+1 is checked and the result includes ρ=0.
+- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(1), p. 151, which asks for a $(\rho,qL)$-list-decodable code of length $n+1$ when $0<\rho<1$ and $\rho n$ is an integer; the statement above, which also covers $\rho=0$, goes beyond the exercise.
