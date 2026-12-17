@@ -77,7 +77,7 @@ instance globalSections_preservesFiniteLimits : PreservesFiniteLimits (globalSec
 /-- K-injective resolutions exist for every complex of the original sheaf category. -/
 theorem exists_quasiIso_isKInjective (K : CochainComplex (Sheaf J A) ℤ) :
     ∃ (I : CochainComplex (Sheaf J A) ℤ) (q : K ⟶ I), I.IsKInjective ∧ QuasiIso q :=
-  CochainComplex.exists_quasiIso_isKInjective_of_isGrothendieckAbelian K
+  CochainComplex.exists_quasiIso_isKInjective_of_isGrothendieckAbelian (Sheaf J A) K
 
 variable [HasDerivedCategory.{wS} (Sheaf J A)] [HasDerivedCategory.{wA} A]
 

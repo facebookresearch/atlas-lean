@@ -92,16 +92,11 @@ theorem mapHomotopyCategoryExtendIso_hom_app (K : HomologicalComplex C c) :
         ((F.mapHomologicalComplexExtendIso e).hom.app K) :=
     whiskerRight_app (F.mapHomologicalComplexExtendIso e).hom
       (HomotopyCategory.quotient D c') K
-  calc
-    (F.mapHomotopyCategoryExtendIso e).hom.app
-        ((HomotopyCategory.quotient C c).obj K) =
-      (Quotient.natTransLift (homotopic C c) τ).app
-        ((HomotopyCategory.quotient C c).obj K) := by rfl
-    _ = (Quotient.natTransLift (homotopic C c) σ).app
-          ((HomotopyCategory.quotient C c).obj K) := hLift
-    _ = σ.app K := hGetter
-    _ = (HomotopyCategory.quotient D c').map
-          ((F.mapHomologicalComplexExtendIso e).hom.app K) := hComponent
+  have hStart : (F.mapHomotopyCategoryExtendIso e).hom.app
+      ((HomotopyCategory.quotient C c).obj K) =
+    (Quotient.natTransLift (homotopic C c) τ).app
+      ((HomotopyCategory.quotient C c).obj K) := by rfl
+  exact hStart.trans (hLift.trans (hGetter.trans hComponent))
 
 end CategoryTheory.Functor
 

@@ -53,17 +53,21 @@ theorem constantSheafGammaUnit_has_retraction (Φ : Point.{w} J) (M : A) :
   let adj := constantSheafAdj J A hT
   let a : (constantSheaf J A).obj M ⟶ K := (adj.homEquiv M K).symm d
   let e := Sheaf.ΓNatIsoSheafSections J A hT
+  let p : ((sheafSections J A).obj (op T)).obj K ⟶ M :=
+    Pi.π (fun (_ : Φ.fiber.obj T) => M) x
   let r := e.hom.app ((constantSheaf J A).obj M) ≫
-    ((sheafSections J A).obj (op T)).map a ≫ Pi.π (fun (_ : Φ.fiber.obj T) => M) x
+    ((sheafSections J A).obj (op T)).map a ≫ p
   have hu : (constantSheafΓAdj J A).unit.app M ≫
       e.hom.app ((constantSheaf J A).obj M) = adj.unit.app M :=
     (constantSheafΓAdj J A).unit_rightAdjointUniq_hom_app adj M
   have ha : adj.unit.app M ≫ ((sheafSections J A).obj (op T)).map a = d :=
     (adj.homEquiv M K).apply_symm_apply d
+  have hp : d ≫ p = 𝟙 M :=
+    Pi.lift_comp_π (fun (_ : Φ.fiber.obj T) => 𝟙 M) x
   refine ⟨r, ?_⟩
   dsimp only [r]
   rw [reassoc_of% hu, reassoc_of% ha]
-  exact Pi.lift_comp_π (fun (_ : Φ.fiber.obj T) => 𝟙 M) x
+  exact hp
 
 /-- Let $\Phi$ be a point of a locally small site $(C,J)$ with a terminal object, and let
 $A$ admit weak sheafification and products indexed in the point universe. For every $M\in A$,

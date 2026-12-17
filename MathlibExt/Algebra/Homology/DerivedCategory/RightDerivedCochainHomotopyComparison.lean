@@ -92,7 +92,9 @@ theorem isRightDerivedFunctor_cochainUnitOfHomotopy
   haveI hFactor : G.IsLeftKanExtension F.mapHomotopyDerivedCategoryFactors.hom := by
     have h : G.IsLeftKanExtension
         (F.mapHomotopyDerivedCategoryFactors.hom ≫ 𝟙 (q ⋙ G)) := inferInstance
-    simpa only [Category.comp_id] using h
+    have hη : F.mapHomotopyDerivedCategoryFactors.hom ≫ 𝟙 (q ⋙ G) =
+        F.mapHomotopyDerivedCategoryFactors.hom := Category.comp_id _
+    exact hη ▸ h
   haveI hDerived : R.IsLeftKanExtension α :=
     IsRightDerivedFunctor.isLeftKanExtension R α (HomotopyCategory.quasiIso C (.up ℤ))
   rw [isRightDerivedFunctor_iff_isLeftKanExtension]
