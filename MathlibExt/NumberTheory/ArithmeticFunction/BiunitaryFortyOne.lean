@@ -11,8 +11,8 @@ module
 public import Mathlib.Data.Rat.Defs
 public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryDivisor
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Data.Rat.Cast.Order
-import MathlibExt.NumberTheory.ArithmeticFunction.UnitaryConvolution
 import MathlibExt.NumberTheory.PrimitivePrimeDivisorPowAddOne
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.IntervalCases
