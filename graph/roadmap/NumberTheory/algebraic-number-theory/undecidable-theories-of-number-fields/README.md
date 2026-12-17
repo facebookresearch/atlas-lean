@@ -14,3 +14,7 @@ Undecidability of the first-order theory, or of a fragment of it, of the rationa
 - [The field of constructible numbers has undecidable first-order theory](constructible-numbers-field-is-undecidable.md)
 - [Totally imaginary quadratic extensions of certain abelian totally real fields have undecidable first-order theory](imaginary-quadratic-over-abelian-totally-real.md)
 - [The non-integers are Diophantine over the rationals with 32 unknowns, so ∀⁹∃³² sentences over the rationals are undecidable](q-minus-z-diophantine-with-32-unknowns.md)
+- [The congruence set associated to a multiplicative monoid](monoid-unit-congruence-set.md)
+- [Multiplying congruence witnesses adds their coefficients](products-add-congruence-coefficients.md)
+- [A unit subgroup gives a congruence subring](unit-subgroup-congruence-subring.md)
+- [The field norm descends a unit congruence](unit-congruence-descends-by-norm.md)
