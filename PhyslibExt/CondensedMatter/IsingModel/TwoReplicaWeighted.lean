@@ -113,7 +113,7 @@ theorem ising_switching_weighted (β : ℝ) (J : Sym2 V → ℝ) (m : Current V)
     (F : ℝ) (A : Finset V) :
     splitWeightedSum G β J m F (A ∆ {u, v}) = splitWeightedSum G β J m F A := by
   obtain ⟨P, hPodd, hPsrc⟩ := exists_conn_set (oddEdges G.edgeFinset m) hconn huv
-  have hPE : P ⊆ G.edgeFinset := hPodd.trans (oddEdges_subset G.edgeFinset m)
+  have hPE : P ⊆ G.edgeFinset := hPodd.trans (Finset.filter_subset _ _)
   have hPoddE : ∀ e ∈ P, Odd (m e) := by
     intro e he
     have := hPodd he; rw [oddEdges, Finset.mem_filter] at this; exact this.2

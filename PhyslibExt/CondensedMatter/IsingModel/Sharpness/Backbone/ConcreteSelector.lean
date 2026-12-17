@@ -101,6 +101,7 @@ variable {D : Type*}
 
 /-! ## A. Suffix events and selector fibers -/
 
+omit [LinearOrder V] in
 @[simp] lemma bondwiseSuffixEvent_nil
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (X : shb_DynamicEdgeExploration D (Sym2 V)) (x : D)
@@ -108,6 +109,7 @@ variable {D : Type*}
     BondwiseSuffixEvent G X x [] bit m := by
   simp [BondwiseSuffixEvent]
 
+omit [LinearOrder V] in
 /-- For a current with sources, the fiber of the empty word is not the (always true) empty suffix
 event. -/
 lemma no_nilFiber_iff_bondwiseSuffixEvent_of_sources_ne_empty
@@ -121,6 +123,7 @@ lemma no_nilFiber_iff_bondwiseSuffixEvent_of_sources_ne_empty
   have hfiber : S.Fiber d [] m := hbridge.mpr (bondwiseSuffixEvent_nil _ _ _ _ _)
   exact hsrc ((S.select?_eq_some_nil_iff d m).mp hfiber)
 
+omit [LinearOrder V] in
 /-- No decoding of bond lists into words makes every fiber equal to the corresponding suffix event,
 if a satisfied event decodes to a word different from the decoding of the empty list. -/
 lemma no_functional_fiber_bridge_of_nonempty_event
