@@ -19,7 +19,7 @@ There is an algorithm that decides, given a [Petri net](place-transition-petri-n
 - Prove that for a finite set $A \subseteq \mathbb Z^k$ and Presburger-definable sets $S, S' \subseteq \mathbb N^k$ such that no vector of $S'$ is reachable in $(s, A)$ for any $s \in S$, there are Presburger-definable sets $T \supseteq S$ and $T' \supseteq S'$ that partition $\mathbb N^k$ such that no vector of $T'$ is reachable in $(t, A)$ for any $t \in T$ (Leroux, 2010, Section 8, Theorem 8.3).
 - Prove that for a finite set $A \subseteq \mathbb Z^k$ and vectors $s, s' \in \mathbb N^k$, the vector $s'$ is not reachable in the vector addition system $(s, A)$ if and only if some Presburger formula denotes a set $I \subseteq \mathbb N^k$ with $s \in I$, $s' \notin I$, and $x + a \in I$ whenever $x \in I$, $a \in A$ and $x + a \in \mathbb N^k$ (Leroux, 2010, Corollary 8.4).
 - Prove that, given a finite set $A \subseteq \mathbb Z^k$, vectors $s, s' \in \mathbb N^k$ and a Presburger formula, it is decidable whether the set $I$ it denotes satisfies $s \in I$, $s' \notin I$, and $x + a \in I$ whenever $x \in I$, $a \in A$ and $x + a \in \mathbb N^k$ (used without proof in Leroux, 2010, Section 9).
-- Prove that, given $s, s' \in \mathbb N^k$, a finite $A \subseteq \mathbb Z^k$ and a word $\sigma \in A^*$, it is decidable whether $\sigma$ labels a run of $(s, A)$ from $s$ to $s'$ (Leroux, 2010, Section 9, algorithm, lines 4–6).
+- Prove that, given $s, s' \in \mathbb N^k$, a finite $A \subseteq \mathbb Z^k$ and a word $\sigma \in A^*$, it is decidable whether $\sigma$ labels a run of $(s, A)$ from $s$ to $s'$ (used without proof in Leroux, 2010, Section 9, algorithm, lines 4–6).
 
 ## Sources
 
