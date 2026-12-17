@@ -24,7 +24,10 @@ For a fixed Riemann-integrable integrand of finite Hardy–Krause variation, app
 
 ## Expansion
 
-A good expansion has the following pages. (1) The Vitali and Hardy–Krause definitions, including $V_{\mathrm{Vit}}(g)=\int_{[0,1]^k}|\partial^k g/\partial u_1\cdots\partial u_k|\,du$ when the indicated mixed derivative is continuous (Niederreiter, (2.5)). (2) The one-dimensional identity $\int_0^1 f-\frac1n\sum_i f(x_i)=\int_0^1\Delta(y)f'(y)\,dy$, where $\Delta(y)=n^{-1}\#\{i:x_i\le y\}-y$, for $f$ satisfying $f(x)=f(1)-\int_x^1 f'(y)\,dy$ (Dick, Kuo and Sloan, §3.1). (3) The Hlawka–Zaremba identity for functions with continuous mixed first partial derivatives, expressing integration error by integrals of local discrepancy against derivatives of the anchored restrictions (their §3.5), and the extension to bounded Hardy–Krause variation. A proof of that extension needs the proof source identified by Niederreiter, p. 22, checked for its precise hypotheses and locators. (4) The sharpness statement, with the proof of Niederreiter's Theorem 2.12.
+1. State classical Vitali variation and Hardy–Krause variation anchored at $\mathbf 1$ on separate pages. Establish the continuous mixed-derivative formula for Vitali variation (Niederreiter, §2.2, p. 19, (2.5)). The [box-increment formula](box-increment-mixed-derivative.md) treats one box; the variation formula also needs the argument passing to the supremum over partitions.
+2. The [one-dimensional error identity](one-dimensional-qmc-error-identity.md) uses the closed counting convention $x_i\le y$ and the integral representation of $f$.
+3. The [Hlawka–Zaremba identity](hlawka-zaremba-identity.md) treats continuous mixed first partial derivatives. Extend the bound to Riemann-integrable functions of bounded Hardy–Krause variation using the proof source cited by Niederreiter on p. 22, with its precise hypotheses and locators. Account for the half-open star-discrepancy convention for points in $[0,1)^d$.
+4. State and prove the sharpness assertion of Niederreiter’s Theorem 2.12, p. 20: smooth integrands of unit Hardy–Krause variation can have absolute error within any positive tolerance of the star discrepancy.
 
 ## Depends on
 
@@ -32,7 +35,9 @@ A good expansion has the following pages. (1) The Vitali and Hardy–Krause defi
 
 ## Proof depends on
 
+
 - [Star discrepancy](star-discrepancy.md)
+- [Hlawka–Zaremba identity](hlawka-zaremba-identity.md)
 
 ## Sources
 
