@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriples
+public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicEightModSixteen
 public import MathlibExt.Combinatorics.Enumerative.Partition.ReciprocalEulerDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesTwoModFourArgs
 public import MathlibExt.Combinatorics.Enumerative.Partition.OvercubicPartitionTriplesOvercubicTripleCountCongruencesFourMulArgs
@@ -94,20 +95,6 @@ Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Th
 eq. (25), case `α = 0` (`integers-2024-A80-thm-6`). -/
 public theorem_wanted overcubicTripleCount_fiveHundredSeventySix_mul_add_twentyFour (n : ℕ) :
     overcubicTripleCount (576 * n + 24) ≡ 4 * coeff n (𝔣 1) [ZMOD 8]
-
-/-- **Congruences for overcubic partition triples at arguments congruent to 8 modulo 16.** Let
-$\mathrm{bt}(n)$ be the number of overcubic partition triples of $n$. For all natural numbers $n$
-and $\alpha$, each of $\mathrm{bt}(64n+40)$, $\mathrm{bt}(576n+264)$, $\mathrm{bt}(576n+456)$ and
-$\mathrm{bt}(64 \cdot 9^{\alpha+2} n + 264 \cdot 9^{\alpha+1})$ is divisible by $8$.
-
-Source: S. Shivaprasada Nayaka, B. N. Dharmendra, and M. C. Mahesh Kumar, *Divisibility
-Properties for Overcubic Partition Triples*, INTEGERS 24 (2024), Article A80, Theorem 8,
-eqs. (27)-(30) (`integers-2024-A80-thm-8`). -/
-public theorem_wanted overcubicTripleCount_congruences_eight_mod_sixteen_args (n α : ℕ) :
-    overcubicTripleCount (64 * n + 40) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (576 * n + 264) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (576 * n + 456) ≡ 0 [ZMOD 8] ∧
-      overcubicTripleCount (64 * 9 ^ (α + 2) * n + 264 * 9 ^ (α + 1)) ≡ 0 [ZMOD 8]
 
 end
 
