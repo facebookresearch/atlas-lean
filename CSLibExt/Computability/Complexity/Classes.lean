@@ -909,20 +909,6 @@ Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009
 Definition 7.2. -/
 theorem zpp_eq : ZPP = RP ∩ coRP := rfl
 
-/-- **ZPP is contained in RP.** Every decision problem in $\mathsf{ZPP}$ lies in
-$\mathsf{RP}$, that is, $\mathsf{ZPP} \subseteq \mathsf{RP}$.
-
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009,
-Definition 7.2. -/
-theorem zpp_subset_rp : ZPP ⊆ RP := Set.inter_subset_left
-
-/-- **ZPP is contained in coRP.** Every decision problem in $\mathsf{ZPP}$ lies in
-$\mathsf{coRP}$, that is, $\mathsf{ZPP} \subseteq \mathsf{coRP}$.
-
-Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 2009,
-Definition 7.2. -/
-theorem zpp_subset_corp : ZPP ⊆ coRP := Set.inter_subset_right
-
 /-! ### Merlin-Arthur: `MA` -/
 
 /-- **The class MA (Merlin–Arthur).** A decision problem $L$ is in $\mathsf{MA}$ when there are

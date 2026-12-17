@@ -318,11 +318,6 @@ noncomputable def topAxesSpan (C : Matrix (Fin N) (Fin M) ℝ) (K : ℕ) :
     Submodule ℝ (EuclideanSpace ℝ (Fin N)) :=
   Submodule.span ℝ (axes C '' {i | i.val < K})
 
-/-- Each of the top `K` axes lies in their span. -/
-theorem axes_mem_topAxesSpan (C : Matrix (Fin N) (Fin M) ℝ) {K : ℕ} {i : Fin N} (hi : i.val < K) :
-    axes C i ∈ topAxesSpan C K :=
-  Submodule.subset_span ⟨i, hi, rfl⟩
-
 /-- The top `K` axes span a `K`-dimensional subspace. -/
 theorem finrank_topAxesSpan (C : Matrix (Fin N) (Fin M) ℝ) {K : ℕ} (hK : K ≤ N) :
     Module.finrank ℝ (topAxesSpan C K) = K := by

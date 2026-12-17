@@ -29,7 +29,7 @@
 - [Axes of variation](axes.md)
 - [Eigenvalues of the axes of variation](axis-eigenvalues.md)
 - [Span of the top axes of variation](top-axes-span.md)
-- [Each top axis lies in the span of the top axes](axes-mem-top-axes-span.md)
+- [A subset is contained in the submodule it spans](axes-mem-top-axes-span.md)
 - [Dimension of the span of the top axes](finrank-top-axes-span.md)
 
 ## Number of significant axes

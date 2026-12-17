@@ -1,3 +1,3 @@
-# Each top axis lies in the span of the top axes
+# A subset is contained in the submodule it spans
 
-For every real $N \times M$ genotype matrix $C$, natural number $K$ and index $i < K$, the [axis of variation](axes.md) $a_i$ lies in the [span of the top $K$ axes](top-axes-span.md).
+For any semiring $R$, $R$-module $M$, and subset $s \subseteq M$, every element of $s$ belongs to the $R$-submodule spanned by $s$.
