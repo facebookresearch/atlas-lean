@@ -21,9 +21,9 @@ Let $k$ be an algebraically closed field, $p$ a prime, and $P$ a finite $p$-grou
 
 ## Expansion
 
-- Prove that every simple $k[P]$-module is finite-dimensional (used without proof in Webb, 2016, §5.3, proof of Corollary 5.3.4, p. 80).
+- Prove that every simple $k[P]$-module is finite-dimensional (Webb, 2016, §1.2, p. 7).
 - Prove that if the kernel $N$ of the representation on $S$ is nontrivial, then $S$ is a simple $k[P/N]$-module (Webb, 2016, §5.3, proof of Corollary 5.3.4, p. 80).
-- Prove that if $N\trianglelefteq P$, $N\le H\le P$ and $L$ is a $k[H/N]$-module, then $k[P/N]\otimes_{k[H/N]}L$, made into a $k[P]$-module through $P\to P/N$, is isomorphic to $k[P]\otimes_{k[H]}L$ with $L$ made into a $k[H]$-module through $H\to H/N$ (stated without proof in Webb, 2016, §5.3, proof of Corollary 5.3.4, p. 80).
+- Prove that if $N\trianglelefteq P$, $N\le H\le P$ and $L$ is a $k[H/N]$-module, then $k[P/N]\otimes_{k[H/N]}L$, made into a $k[P]$-module through $P\to P/N$, is isomorphic to $k[P]\otimes_{k[H]}L$ with $L$ made into a $k[H]$-module through $H\to H/N$ (used without proof in Webb, 2016, §5.3, proof of Corollary 5.3.4, p. 80).
 - Prove that a nontrivial finite $p$-group has nontrivial centre ([A nontrivial finite p-group has nontrivial center](../../../../GroupTheory/finite-p-groups/basic-structure-of-finite-p-groups/a-nontrivial-finite-p-group-has-nontrivial-center.md)).
 - Prove that a nonabelian finite $p$-group $P$ has a normal abelian subgroup $A$ not contained in $Z(P)$, namely $A=\langle Z(P),x\rangle$ for any $x$ in the preimage of $Z(P/Z(P))$ outside $Z(P)$ (stated without proof in Webb, 2016, §5.3, proof of Corollary 5.3.4, p. 80).
 - Prove that if $A\trianglelefteq P$, $C$ is a homogeneous component of the restriction of $S$ to $k[A]$ and $K$ its [stabilizer](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md) for the action of $P$ on the components, then $C$ is a simple $k[K]$-module and $S\cong k[P]\otimes_{k[K]}C$ ([Recovering a simple module by induction from its inertia group](clifford-induction-from-a-component.md)).
