@@ -12,3 +12,7 @@ Statistical minimax theory under local and central differential privacy: Duchi�
 - [Central differential privacy minimax risk for low-dimensional mean estimation](central-dp-score-attack-and-minimax-mean-bounds.md)
 - [Privacy–accuracy–sample-size minimax trade-offs for linear regression and logistic models](private-linear-regression-minimax-tradeoffs.md)
 - [Differentially private Kaplan–Meier and discrete-time survival estimation mechanisms](differentially-private-survival-estimation.md)
+- [Tracing-score bounds for Gaussian linear regression](gaussian-regression-tracing-score.md)
+- [Clipped split-sample noisy gradient descent for linear regression](split-sample-noisy-regression-update.md)
+- [Distribution-free privacy of the clipped split-sample regression algorithm](split-sample-noisy-regression-privacy.md)
+- [One-step contraction for split-sample regression when clipping is inactive](split-sample-regression-contraction.md)
