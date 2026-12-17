@@ -13,8 +13,8 @@ Let $R$ be a commutative ring with identity and let $M$ be a closed connected $n
 - Prove that each $M_r$ is open and closed in $M_R$ (not covered in Hatcher, 2002, §3.3, structure of $M_R$, p. 235).
 - Prove that if $2r=0$ then $x\mapsto\mu_x\otimes r$ does not depend on the choice of generator $\mu_x$ and is a section of $M_R\to M$ (stated without proof in Hatcher, 2002, §3.3, structure of $M_R$, p. 235).
 - Prove that $M$ is not orientable ([An orientable manifold is R-orientable for every commutative ring R](orientable-manifold-r-orientable.md)).
-- Prove that $\widetilde M$ does not have two components, since $M$ is connected, nonempty (it is not $R$-orientable) and not orientable ([A nonempty connected manifold is orientable iff its orientation cover has two components](orientation-cover/orientable-iff-orientation-cover-two-components.md)).
-- Prove that $\widetilde M$ has one or two components, being a two-sheeted covering space of the connected manifold $M$ (stated without proof in Hatcher, 2002, §3.3, proof of Proposition 3.25, p. 235).
+- Prove that $\widetilde M$ does not have exactly two components ([A nonempty connected manifold is orientable iff its orientation cover has two components](orientation-cover/orientable-iff-orientation-cover-two-components.md)).
+- Prove that $\widetilde M$ has one or two components (stated without proof in Hatcher, 2002, §3.3, proof of Proposition 3.25, p. 235).
 - Prove that if $2r\ne0$ then $M_r\to M$ is isomorphic to the orientation cover $\widetilde M\to M$ (stated without proof in Hatcher, 2002, §3.3, structure of $M_R$, p. 235).
 - Prove that a section of $M_R\to M$ takes all its values in a single $M_r$ (not covered in Hatcher, 2002, §3.3, p. 236).
 - Prove that a connected two-sheeted covering space of $M$ has no section (not covered in Hatcher, 2002, §3.3, p. 236).
