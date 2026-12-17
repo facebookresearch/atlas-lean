@@ -18,3 +18,7 @@ Undecidability of the isomorphism problem, and its comparison with the commensur
 - [Cyclic HNN presentation identifying two elements of equal finite order](cyclic-hnn-presentation.md)
 - [A Dehn upper bound for HNN extensions over finite subgroups](finite-hnn-dehn-upper-bound.md)
 - [Centralizers of nonidentity base elements in a malnormal HNN extension](malnormal-hnn-centralizers.md)
+- [Groups with no nontrivial finite quotients](nfq-group.md)
+- [The mapping torus of a group automorphism](automorphism-mapping-torus.md)
+- [An isomorphism criterion for mapping tori over the same group](mapping-torus-isomorphism-criterion.md)
+- [Finite-index subgroups of mapping tori with NFQ base](finite-index-subgroups-of-nfq-tori.md)
