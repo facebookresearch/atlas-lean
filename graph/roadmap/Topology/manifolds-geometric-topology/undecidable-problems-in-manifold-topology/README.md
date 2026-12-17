@@ -14,3 +14,7 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Isomorphism problems for simply connected Liouville domains and contact manifolds are algorithmically unsolvable](liouville-and-contact-isomorphism-undecidable.md)
 - [Triangulations of an unrecognizable manifold are not connected within a computable number of moves](no-computably-ergodic-moves-for-triangulations.md)
 - [The number of triangulations of an algorithmically unrecognizable 4-manifold is not computable](number-of-triangulations-is-not-computable.md)
+- [Mod-two homology cover of a closed orientable surface](mod-two-homology-cover.md)
+- [Squares of simple nonseparating curves normally generate the mod-two kernel](simple-squares-generate-mod-two-kernel.md)
+- [Intersecting conjugates gives a regular cover of the base surface](regular-core-of-mod-two-tower.md)
+- [An essential simple closed curve lifts to the mod-two homology cover](essential-curve-in-mod-two-cover.md)
