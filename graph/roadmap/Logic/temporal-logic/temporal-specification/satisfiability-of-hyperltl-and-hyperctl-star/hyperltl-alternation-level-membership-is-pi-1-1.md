@@ -11,13 +11,23 @@ For each fixed $n > 0$, deciding whether a HyperLTL sentence is equivalent to so
 
 ## Proof depends on
 
-None.
+
+- [HyperLTL alternation-level membership lies in Π¹₁](hyperltl-alternation-upper-bound.md)
+- [The translation from finite-word first-order logic to HyperLTL preserves truth](finite-word-to-hyperltl-translation.md)
+- [Split trace sets for HyperLTL](split-hyperltl-trace-sets.md)
+- [HyperLTL combines specifications on the two parts of a split trace set](hyperltl-composition-on-split-sets.md)
 
 ## Expansion
 
-*Upper bound.* By the $\Sigma^1_1$-completeness of satisfiability, equivalence of two sentences is $\Pi^1_1$ (non-equivalence is satisfiability of a Boolean combination, which HyperLTL expresses after prenexing). A sentence is equivalent to a $\Sigma_n$-sentence iff it is equivalent to one of the countably many, effectively enumerable $\Sigma_n$-sentences, and $\Pi^1_1$ is closed under this number quantifier.
+*Upper bound.* Test non-equivalence by satisfiability of the prenex form of the symmetric difference. Then quantify existentially over the effectively enumerable codes of $\Sigma_n$ sentences, using closure of $\Pi^1_1$ under existential number quantification. The upper-bound lemma records the resulting membership in $\Pi^1_1$; a general account of the analytical hierarchy should state the closure property separately.
 
-*Lower bound.* The proof reduces HyperLTL unsatisfiability, which is $\Pi^1_1$-complete. Theorem 4.2 provides, for each $n$, a $\Sigma_{n+1}$-sentence $\varphi_{n+1}$ not equivalent to any $\Sigma_n$-sentence whose models are finite sets of traces in $(2^{AP})^* \emptyset^\omega$. From a sentence $\varphi$ one builds a sentence $\psi$ whose models are "disjoint unions", splitting both the traces and the time line, of a model of $\varphi_{n+1}$ and a model of $\varphi$; then $\psi$ is equivalent to a $\Sigma_n$-sentence (namely to an unsatisfiable one) iff $\varphi$ is unsatisfiable. A good expansion adds a page for the analytical hierarchy, its levels $\Sigma^1_n$ and $\Pi^1_n$ and completeness under many-one reductions, which this statement uses.
+*Strictness witness.* The forward translation of Lemma 4.4 is one ingredient of Theorem 4.2. The remaining argument uses strictness of the finite-word first-order hierarchy, the prefix-preserving translation back on stretched encodings, and the restriction to finite trace sets whose traces are eventually empty. The hardness proof for $n>1$ also needs the version of this witness whose traces all switch to the marker at a common time.
+
+*Lower bound for $n>1$.* Reduce HyperLTL unsatisfiability, the $\Pi^1_1$-complete complement of satisfiability. Lemma 4.12 combines the witness and the input sentence on split sets, but does not by itself exclude nonsplit models. The reduction still needs the split-model restriction, the boundedness test of Lemma 4.11, and the level-preserving decomposition of Lemma 4.13. Check both directions: an unsatisfiable input gives an unsatisfiable output, which has a $\Sigma_n$ representative; for a satisfiable input, fixing a right-hand model in the decomposition would turn any $\Sigma_n$ representative of the output into one for the strictness witness.
+
+*Lower bound for $n=1$.* This case uses a separate construction. It needs the finite-model property for satisfiable $\Sigma_1$ sentences and a construction that forces traces carrying a fresh marker exactly once, with one such trace for each possible marker position, while testing the input on the unmarked traces. This makes the output unsatisfiable exactly when the input is, and otherwise excludes a $\Sigma_1$ representative because every output model is infinite.
+
+*Analytical hierarchy.* A general definition should state the levels $\Sigma^1_j$ and $\Pi^1_j$ by alternating blocks of type-1 quantifiers and define completeness under computable many-one reductions. Section 2.3 and the introduction to Section 4 describe the first analytical level and its dual, not the full family.
 
 ## Sources
 
