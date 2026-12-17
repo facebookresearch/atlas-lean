@@ -65,8 +65,9 @@ contribute little to the sums, which is how the discreteness is exploited.
   `α`** for independent p-values (Döhler–Durand–Roquain, Corollary 3.3).
 
 Both FDR bounds are stated with an explicit bound (`b i`, resp. `B`) dominating the maximum. The
-adaptive refinement of the second bound (maximum over subsets of size `m - k + 1`) and the adaptive
-procedure [A-DBH-SU] are in `MultipleTesting.DiscreteBHAdaptive`. The step-down half of Theorem 3.1
+second is derived from its adaptive refinement (maximum over subsets of size `m - k + 1`),
+`integral_falseDiscoveryProportion_stepUp_le_adaptive`, which is proved here as well; the adaptive
+procedure [A-DBH-SU] is in `MultipleTesting.DiscreteBHAdaptive`. The step-down half of Theorem 3.1
 and the comparison of [DBH-SU] with BH at level `α / (1 + α)` (Lemma 2.3) are not formalized.
 Döhler–Durand–Roquain assume independence throughout; no PRDS or arbitrary-dependence version is
 claimed.
@@ -360,25 +361,27 @@ theorem sum_indicator_eq_ite {Ω : Type*} (P : Ω → Prop) [DecidablePred P] (K
   · intro h
     exact (h hK).elim
 
-/-- **Step-up false discovery rate bound with the discrete correction.** Let $p_1, \dots, p_m$ be
-measurable, mutually independent real-valued random variables on a probability space, $H_0$ the set
-of true nulls, and nondecreasing nonnegative critical values $c_0 \le c_1 \le \dots$; the step-up
-procedure rejects $\{j : p_j \le c_{k^*}\}$ with $k^*$ the step-up index. If each true-null p-value
-satisfies $P(p_i \le t) \le F_i(t)$ with $F_i(c_m) < 1$, and $B \ge 0$ dominates
-$\frac1k\sum_{i \in H_0}F_i(c_k)/(1 - F_i(c_m))$ for $1 \le k \le m$, then the false discovery rate
-of the step-up procedure is at most $B$.
+/-- **Adaptive step-up false discovery rate bound with the discrete correction.** Let
+$p_1, \dots, p_m$ be measurable, mutually independent real random variables on a probability space,
+$H_0$ the set of true nulls, and nondecreasing nonnegative critical values $c_0 \le c_1 \le \dots$;
+the step-up procedure rejects $\{j : p_j \le c_{k^*}\}$ with $k^*$ the step-up index. If each
+true-null p-value satisfies $P(p_i \le t) \le F_i(t)$ with $F_i(c_m) < 1$, and $B \ge 0$ dominates
+$\frac1k\sum_{i \in S}F_i(c_k)/(1 - F_i(c_m))$ for $1 \le k \le m$ and every set $S \subseteq H_0$
+of at most $m - k + 1$ true nulls, then the false discovery rate of the step-up procedure is at most
+$B$.
 
 Source: S. Döhler, G. Durand and E. Roquain, "New FDR bounds for discrete and heterogeneous tests",
-*Electronic Journal of Statistics* 12 (2018), 1867–1900; compare §4.2, (19), p. 1878, the
-non-adaptive form of §4.1, Theorem 1, (14); their bound sums over all indices, and this statement
-sums over $H_0$. -/
-theorem integral_falseDiscoveryProportion_stepUp_le {Ω : Type*} [MeasurableSpace Ω]
+*Electronic Journal of Statistics* 12 (2018), 1867–1900; compare §4.1, Theorem 1, (14), second
+bound, p. 1877; their maximum uses subsets of all indices of size $m - k + 1$, and here $S$ ranges
+over subsets of $H_0$ of size at most $m - k + 1$. -/
+theorem integral_falseDiscoveryProportion_stepUp_le_adaptive {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i))
     (hindep : iIndepFun p μ) (H0 : Finset (Fin m)) (c : ℕ → ℝ) (hc : Monotone c)
     (hc0 : ∀ k, 0 ≤ c k) (F : Fin m → ℝ → ℝ)
     (hnull : ∀ i ∈ H0, ∀ t, μ.real {ω | p i ω ≤ t} ≤ F i t)
     (hFm : ∀ i ∈ H0, F i (c m) < 1) (B : ℝ) (hB0 : 0 ≤ B)
-    (hB : ∀ k ∈ Finset.Icc 1 m, (∑ i ∈ H0, F i (c k) / (1 - F i (c m))) / k ≤ B) :
+    (hB : ∀ k ∈ Finset.Icc 1 m, ∀ S ⊆ H0, S.card ≤ m - k + 1 →
+      (∑ i ∈ S, F i (c k) / (1 - F i (c m))) / k ≤ B) :
     ∫ ω, falseDiscoveryProportion H0
         (Finset.univ.filter fun j => p j ω ≤ c (stepUpIndex c fun j => p j ω)) ∂μ ≤ B := by
   classical
@@ -425,7 +428,7 @@ theorem integral_falseDiscoveryProportion_stepUp_le {Ω : Type*} [MeasurableSpac
       _ = μ.real {ω | c m < p i ω} * μ.real {ω | K i ω = k} * b i k := by
         simp only [b]
         field_simp
-  -- pointwise bound on the sum over the true nulls
+  -- pointwise bound on the sum over the true nulls, using the count `m - k + 1`
   have hpt (ω : Ω) : ∑ i ∈ H0, g i ω ≤ B := by
     have hgi (i : Fin m) : g i ω = if c m < p i ω then b i (K i ω) else 0 :=
       sum_indicator_eq_ite (fun ω => c m < p i ω) (K i) (b i) ω (hKmem i ω)
@@ -436,15 +439,35 @@ theorem integral_falseDiscoveryProportion_stepUp_le {Ω : Type*} [MeasurableSpac
       have hshift (i : Fin m) (hi : c m < p i ω) : K i ω = L + 1 :=
         stepUpIndex_update_eq_shift hc hc0 (fun j => p j ω) i hi
       have hLm : L + 1 ∈ Finset.Icc 1 m := hshift j hj ▸ hKmem j ω
+      set S := H0.filter fun i => c m < p i ω with hS
+      have hcard : S.card ≤ m - (L + 1) + 1 := by
+        have h1 : S.card ≤ (Finset.univ.filter fun i => c m < p i ω).card :=
+          Finset.card_le_card fun i hi => by
+            simp only [hS, Finset.mem_filter] at hi
+            simp [hi.2]
+        have h2 : (Finset.univ.filter fun i => c m < p i ω).card +
+            numBelow (fun j => p j ω) (c m) = m := by
+          rw [numBelow]
+          have h := Finset.card_filter_add_card_filter_not (s := Finset.univ)
+            (fun i : Fin m => c m < p i ω)
+          simpa [not_lt] using h
+        have h3 : L ≤ numBelow (fun j => p j ω) (c m) := by
+          have hLle : L ≤ numBelow (fun j => p j ω) (c (min (L + 1) m)) :=
+            stepUpIndex_le_numBelow (fun k => c (min (k + 1) m)) (fun j => p j ω)
+          exact hLle.trans (numBelow_mono _ (hc (min_le_right _ _)))
+        have h4 : L + 1 ≤ m := (Finset.mem_Icc.mp hLm).2
+        omega
       calc ∑ i ∈ H0, (if c m < p i ω then b i (K i ω) else 0)
-          ≤ ∑ i ∈ H0, b i (L + 1) := Finset.sum_le_sum fun i hi => by
-            split_ifs with h
-            · rw [hshift i h]
-            · exact hb0 i hi _
-        _ = (∑ i ∈ H0, F i (c (L + 1)) / (1 - F i (c m))) / ((L + 1 : ℕ) : ℝ) := by
+          = ∑ i ∈ S, b i (L + 1) := by
+            rw [hS, Finset.sum_filter]
+            refine Finset.sum_congr rfl fun i _ => ?_
+            by_cases h : c m < p i ω
+            · simp [h, hshift i h]
+            · simp [h]
+        _ = (∑ i ∈ S, F i (c (L + 1)) / (1 - F i (c m))) / ((L + 1 : ℕ) : ℝ) := by
             simp only [b]
             rw [Finset.sum_div]
-        _ ≤ B := hB _ hLm
+        _ ≤ B := hB _ hLm S (Finset.filter_subset _ _) hcard
     · push Not at hex
       calc ∑ i ∈ H0, (if c m < p i ω then b i (K i ω) else 0) = 0 :=
             Finset.sum_eq_zero fun i hi => by simp [not_lt.mpr (hex i hi)]
@@ -460,6 +483,33 @@ theorem integral_falseDiscoveryProportion_stepUp_le {Ω : Type*} [MeasurableSpac
     _ ≤ ∫ _ω, B ∂μ := integral_mono (integrable_finsetSum H0 fun i _ => hgint i)
         (integrable_const B) hpt
     _ = B := by simp
+
+/-- **Step-up false discovery rate bound with the discrete correction.** Let $p_1, \dots, p_m$ be
+measurable, mutually independent real-valued random variables on a probability space, $H_0$ the set
+of true nulls, and nondecreasing nonnegative critical values $c_0 \le c_1 \le \dots$; the step-up
+procedure rejects $\{j : p_j \le c_{k^*}\}$ with $k^*$ the step-up index. If each true-null p-value
+satisfies $P(p_i \le t) \le F_i(t)$ with $F_i(c_m) < 1$, and $B \ge 0$ dominates
+$\frac1k\sum_{i \in H_0}F_i(c_k)/(1 - F_i(c_m))$ for $1 \le k \le m$, then the false discovery rate
+of the step-up procedure is at most $B$.
+
+Source: S. Döhler, G. Durand and E. Roquain, "New FDR bounds for discrete and heterogeneous tests",
+*Electronic Journal of Statistics* 12 (2018), 1867–1900; compare §4.2, (19), p. 1878, the
+non-adaptive form of §4.1, Theorem 1, (14); their bound sums over all indices, and this statement
+sums over $H_0$. -/
+theorem integral_falseDiscoveryProportion_stepUp_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (p : Fin m → Ω → ℝ) (hp : ∀ i, Measurable (p i))
+    (hindep : iIndepFun p μ) (H0 : Finset (Fin m)) (c : ℕ → ℝ) (hc : Monotone c)
+    (hc0 : ∀ k, 0 ≤ c k) (F : Fin m → ℝ → ℝ)
+    (hnull : ∀ i ∈ H0, ∀ t, μ.real {ω | p i ω ≤ t} ≤ F i t)
+    (hFm : ∀ i ∈ H0, F i (c m) < 1) (B : ℝ) (hB0 : 0 ≤ B)
+    (hB : ∀ k ∈ Finset.Icc 1 m, (∑ i ∈ H0, F i (c k) / (1 - F i (c m))) / k ≤ B) :
+    ∫ ω, falseDiscoveryProportion H0
+        (Finset.univ.filter fun j => p j ω ≤ c (stepUpIndex c fun j => p j ω)) ∂μ ≤ B := by
+  refine integral_falseDiscoveryProportion_stepUp_le_adaptive μ p hp hindep H0 c hc hc0 F hnull
+    hFm B hB0 fun k hk S hS _ => le_trans ?_ (hB k hk)
+  exact div_le_div_of_nonneg_right (Finset.sum_le_sum_of_subset_of_nonneg hS fun i hi _ =>
+    div_nonneg (measureReal_nonneg.trans (hnull i hi _)) (sub_nonneg.mpr (hFm i hi).le))
+    (Nat.cast_nonneg k)
 
 /-! ### The [DBH-SU] procedure -/
 
