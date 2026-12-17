@@ -16,8 +16,8 @@ Let $R$ be a commutative ring with identity and let $a=(a_0,a_1,\ldots)\in H(R)$
 
 ## Expansion
 
-- Prove that $a\star b=(1,0,0,\ldots)$ holds exactly when $a_0b_0=1$ and $\sum_{h=0}^{n}\binom nh a_hb_{n-h}=0$ for every $n\geq1$ (stated without proof in Barbero, Cerruti and Murru, 2018, §1, Proposition 1, arXiv p. 2).
-- Prove that, when $a_0$ is a unit, $b_0=a_0^{-1}$ and $b_n=-a_0^{-1}\sum_{h=1}^{n}\binom nh a_hb_{n-h}$ for $n\geq1$ define a sequence $b$ with $a\star b=(1,0,0,\ldots)$ (stated without proof in Barbero, Cerruti and Murru, 2018, §1, Proposition 1, arXiv p. 2).
+- Prove that $a\star b=(1,0,0,\ldots)$ holds exactly when $a_0b_0=1$ and $\sum_{h=0}^{n}\binom nh a_hb_{n-h}=0$ for every $n\geq1$ (stated without proof in Barbero, Cerruti and Murru, 2018, arXiv:1710.05665v1, §1, Proposition 1, p. 2).
+- Prove that, when $a_0$ is a unit, $b_0=a_0^{-1}$ and $b_n=-a_0^{-1}\sum_{h=1}^{n}\binom nh a_hb_{n-h}$ for $n\geq1$ define a sequence $b$ with $a\star b=(1,0,0,\ldots)$ (stated without proof in Barbero, Cerruti and Murru, 2018, arXiv:1710.05665v1, §1, Proposition 1, p. 2).
 
 ## Sources
 
