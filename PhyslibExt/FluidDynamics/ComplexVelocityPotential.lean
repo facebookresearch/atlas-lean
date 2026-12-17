@@ -198,7 +198,7 @@ private lemma potential_properties {S : Set ℂ} (hS : IsOpen S) {u v : ℂ → 
     (∀ z ∈ S, (u z : ℂ) - I * (v z : ℂ) ≠ 0 → ∀ a b : ℂ,
       fderiv ℝ (fun z => (w z).re) z a = 0 → fderiv ℝ (fun z => (w z).im) z b = 0 →
         inner ℝ a b = 0) ∧
-    (∀ (γ : ℝ → ℂ) (a b k : ℝ), a < b → ContDiffOn ℝ 1 γ (Ioo a b) →
+    (∀ (γ : ℝ → ℂ) (a b k : ℝ), ContDiffOn ℝ 1 γ (Ioo a b) →
       (∀ t ∈ Ioo a b, γ t ∈ S) → (∀ t ∈ Ioo a b, (w (γ t)).im = k) →
       ∀ t ∈ Ioo a b, (u (γ t) : ℂ) - I * (v (γ t) : ℂ) ≠ 0 →
         ∃ speed : ℝ, deriv γ t = speed • ((u (γ t) : ℂ) + I * (v (γ t) : ℂ))) := by
@@ -210,7 +210,7 @@ private lemma potential_properties {S : Set ℂ} (hS : IsOpen S) {u v : ℂ → 
   have hψ : InnerProductSpace.HarmonicOnNhd (fun z => (w z).im) S := fun z hz =>
     (hwa z hz).harmonicAt_im
   refine ⟨fun z hz => (hw z hz).differentiableAt.differentiableWithinAt, hφ, hψ,
-    fun z hz => ?_, fun z hz hWz a b ha hb => ?_, fun γ a b k _ hγ hγS hk t ht hWt => ?_⟩
+    fun z hz => ?_, fun z hz hWz a b ha hb => ?_, fun γ a b k hγ hγS hk t ht hWt => ?_⟩
   · have hre := (fderiv_re_apply (hw z hz)).2
     have him := (fderiv_im_apply (hw z hz)).2
     refine ⟨?_, ?_, ?_, ?_, by simpa using (hφ z hz).2.eq_of_nhds,
@@ -367,11 +367,13 @@ private lemma integral_eq_circulation_add_flux {D : Set ℂ} {u v : ℂ → ℝ}
 
 /-- A steady `C¹` incompressible irrotational planar velocity on an open set `D` has holomorphic
 complex velocity `W = u - i v`. It has a holomorphic primitive on `D` when `D` is simply connected
-and on every disk of positive radius contained in `D`, unique up to an additive complex constant
-on each open connected subdomain. Every primitive has harmonic real and imaginary parts with the
-velocity and stream-function derivative identities. At nonstagnation points, their level-curve
-tangent directions are orthogonal, and a `C¹` curve with constant stream function is tangent to
-the velocity.
+and on every disk `ball c r` contained in `D`, of any radius (the disk is empty when `r ≤ 0`).
+On every open connected set `S`, which need not lie in `D`, two primitives of `W` differ by an
+additive complex constant, adding a constant to a primitive gives a primitive, and every
+primitive has harmonic real and imaginary parts with the velocity and stream-function derivative
+identities. At nonstagnation points, their level-curve tangent directions are orthogonal, and a
+curve that is `C¹` on an open parameter interval `(a, b)`, lies in `S` and has constant stream
+function there is tangent to the velocity; the interval may be empty.
 
 For a `C¹` loop parametrized on `[0, 1]` and lying in `D`, continuation is represented by a
 function `F` agreeing locally along the loop with holomorphic primitives on disks contained in
@@ -389,9 +391,10 @@ constant, the continuations along loops with their increment, and the flux claus
 here.
 
 Sources:
-- [D. Tong, *Fluid Mechanics* (§1.1.4, pp. 10–11)][tong2026fluids]: a planar incompressible flow
-  has a stream function `ψ` with `∂ψ/∂y = u` and `∂ψ/∂x = -v`, whose level curves are the
-  streamlines.
+- [D. Tong, *Fluid Mechanics* (§1.1.4, pp. 10–11)][tong2026fluids]: locally, a planar
+  incompressible flow has a stream function `ψ` with `∂ψ/∂y = u` and `∂ψ/∂x = -v`, whose level
+  curves are the streamlines (a single-valued stream function on the whole domain needs more than
+  incompressibility).
 - [D. Tong, *Fluid Mechanics* (§2.3, p. 32; §2.4, p. 42)][tong2026fluids]: an irrotational
   incompressible flow on a simply connected domain has a harmonic velocity potential, and in the
   plane a circulation round a closed curve rules out a single-valued potential.
@@ -401,11 +404,7 @@ Sources:
   the stream function `ψ` satisfy the Cauchy–Riemann relations, so `φ + i ψ`
   is a function of `x + i y`, and the level curves of `φ` cross those of `ψ` at right angles.
   Lamb takes the velocity to be `-∇φ` and counts the stream function with the opposite sign, so
-  his complex potential is the negative of a primitive here.
-- [G. K. Batchelor, *An Introduction to Fluid Dynamics*
-  (Chapter 6, pp. 378–420)][batchelor1967fluid] (not read; unverified).
-- [L. D. Landau and E. M. Lifshitz, *Fluid Mechanics* (§10, pp. 26–30)][landau1987fluid] (not
-  read; unverified). -/
+  his complex potential is the negative of a primitive here. -/
 public theorem complex_velocity_potential
     (D : Set ℂ) (hD : IsOpen D)
     (u v : ℂ → ℝ) (hu : ContDiffOn ℝ 1 u D) (hv : ContDiffOn ℝ 1 v D)
@@ -418,9 +417,8 @@ public theorem complex_velocity_potential
     (∀ z ∈ D, fderiv ℝ W z I = I * fderiv ℝ W z 1) ∧
     DifferentiableOn ℂ W D ∧
     (IsSimplyConnected D → Complex.IsExactOn W D) ∧
-    (∀ (c : ℂ) (r : ℝ), 0 < r → Metric.ball c r ⊆ D →
-      Complex.IsExactOn W (Metric.ball c r)) ∧
-    (∀ (S : Set ℂ), IsOpen S → IsConnected S → S ⊆ D →
+    (∀ (c : ℂ) (r : ℝ), Metric.ball c r ⊆ D → Complex.IsExactOn W (Metric.ball c r)) ∧
+    (∀ (S : Set ℂ), IsOpen S → IsConnected S →
       (∀ w₁ w₂ : ℂ → ℂ, Potential S w₁ → Potential S w₂ →
         ∃ C : ℂ, ∀ z ∈ S, w₁ z = w₂ z + C) ∧
       (∀ (w : ℂ → ℂ) (C : ℂ), Potential S w →
@@ -437,7 +435,7 @@ public theorem complex_velocity_potential
           Laplacian.laplacian φ z = 0 ∧ Laplacian.laplacian ψ z = 0) ∧
         (∀ z ∈ S, W z ≠ 0 → ∀ a b : ℂ,
           fderiv ℝ φ z a = 0 → fderiv ℝ ψ z b = 0 → inner ℝ a b = 0) ∧
-        (∀ (γ : ℝ → ℂ) (a b k : ℝ), a < b → ContDiffOn ℝ 1 γ (Ioo a b) →
+        (∀ (γ : ℝ → ℂ) (a b k : ℝ), ContDiffOn ℝ 1 γ (Ioo a b) →
           (∀ t ∈ Ioo a b, γ t ∈ S) → (∀ t ∈ Ioo a b, ψ (γ t) = k) →
           ∀ t ∈ Ioo a b, W (γ t) ≠ 0 →
             ∃ speed : ℝ, deriv γ t = speed • V (γ t))) ∧
@@ -473,7 +471,7 @@ public theorem complex_velocity_potential
     fun c r hcr => (hWd.mono hcr).isExactOn_ball
   refine ⟨fun z hz => fderiv_sub_I_mul_I (hud z hz) (hvd z hz) (hIncompressible z hz)
       (hIrrotational z hz), hWd, fun hsc => hWd.isExactOn_of_isSimplyConnected hD hsc,
-    fun c r _ hcr => hball c r hcr, fun S hS hSc hSD => ⟨fun w₁ w₂ h₁ h₂ => ?_,
+    hball, fun S hS hSc => ⟨fun w₁ w₂ h₁ h₂ => ?_,
       fun w C hw z hz => (hw z hz).add_const C, fun w hw => potential_properties hS hw⟩,
     fun γ hγ hγD hγ01 => ?_⟩
   · -- Two primitives on a connected open set differ by a constant.
@@ -592,8 +590,15 @@ public theorem complex_velocity_potential
       (P ≠ 0 → ¬Complex.IsExactOn W D) ∧
       (Q = 0 → P = (Γ : ℂ)) ∧
       ((∀ t ∈ Icc (0 : ℝ) 1,
-        u (γ t) * (γ' t).im - v (γ t) * (γ' t).re = 0) → Q = 0)) :=
-  FluidDynamics.PlanarPotentialFlow.complex_velocity_potential D hD u v hu hv hIncompressible
-    hIrrotational
+        u (γ t) * (γ' t).im - v (γ t) * (γ' t).re = 0) → Q = 0)) := by
+  intro W V Potential
+  obtain ⟨hCR, hW, hsc, hball, hS, hloop⟩ :=
+    FluidDynamics.PlanarPotentialFlow.complex_velocity_potential D hD u v hu hv hIncompressible
+      hIrrotational
+  refine ⟨hCR, hW, hsc, fun c r _ hcr => hball c r hcr, fun S hS' hSc _ => ?_, hloop⟩
+  obtain ⟨huniq, hconst, hpot⟩ := hS S hS' hSc
+  refine ⟨huniq, hconst, fun w hw => ?_⟩
+  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ := hpot w hw
+  exact ⟨h₁, h₂, h₃, h₄, h₅, fun γ a b k _ => h₆ γ a b k⟩
 
 end WantedExt.Physics
