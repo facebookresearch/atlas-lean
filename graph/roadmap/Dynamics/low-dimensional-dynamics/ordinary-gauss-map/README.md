@@ -5,6 +5,10 @@ The first continued-fraction digit selects an interval on which the Gauss map re
 - [Inverse intervals and distortion for the Gauss map](inverse-intervals.md)
 - [A spectral gap for weighted Gauss branches](weighted-spectrum.md)
 - [Correlations and the absolutely continuous Gauss law](gauss-correlations.md)
+- [The real weighted Gauss transfer series](weighted-gauss-transfer.md)
+- [The log-Hölder cone](log-holder-cone.md)
+- [Projective diameter in a wider log-Hölder cone](log-holder-cone-diameter.md)
+- [A positive transfer series narrows the log-Hölder cone](transfer-narrows-log-holder-cone.md)
 
 ## Related topics
 
