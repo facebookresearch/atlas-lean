@@ -9,7 +9,7 @@ Let $\mathsf A$ be a class of $\mathrm{FL}_{ew}$-algebras and let $K_{\mathsf A}
 
 ## Proof depends on
 
-None.
+- [Safe many-valued Kripke model](safe-kripke-model.md)
 
 ## Expansion
 
