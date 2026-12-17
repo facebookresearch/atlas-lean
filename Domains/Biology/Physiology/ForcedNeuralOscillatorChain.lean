@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Trigonometric
@@ -24,6 +23,7 @@ def predecessor {N : ℕ} (x : Fin N → ℝ → ℝ) (i : Fin N) (t : ℝ) : �
     x ⟨i.val - 1, lt_of_le_of_lt (Nat.sub_le i.val 1) i.isLt⟩ t
   else 0
 
+set_option linter.unusedVariables false in
 /-- **Forced neural oscillator chain.** Construct the solution predicate of the
 initial-value problem on `[0,T]` for `N ≥ 1` rostrally ordered oscillators, with
 supplied continuous excitatory and inhibitory inputs. The time constants are
@@ -48,7 +48,7 @@ dysfunction in esophageal motility disorders", PLOS Computational Biology
 Eqs. (4)–(6), Eq. (8) and the following activation response; "Initial and
 boundary conditions", Eq. (17) and the rostral `b = d = 0` convention.
 https://doi.org/10.1371/journal.pcbi.1013778 -/
-def_wanted forcedNeuralOscillatorChain (N : ℕ) (hN : 1 ≤ N)
+def forcedNeuralOscillatorChain (N : ℕ) (hN : 1 ≤ N)
     (T : ℝ) (hT : 0 < T) (τE τI τθ : ℝ)
     (hτE : 0 < τE) (hτI : 0 < τI) (hτθ : 0 < τθ)
     (θo : ℝ) (hθo : 0 < θo ∧ θo < 1)
@@ -73,6 +73,7 @@ def_wanted forcedNeuralOscillatorChain (N : ℕ) (hN : 1 ≤ N)
             -I i t + (1 - I i t) * σI (c * E i t - f * I i t + SI i t) ∧
           τθ * derivWithin (θ i) (Set.Icc 0 T) t =
             1 - θ i t - σθ (E i t - Ehat)) ∧
-        (∀ i, E i 0 = 0 ∧ I i 0 = 0 ∧ θ i 0 = 1)}
+        (∀ i, E i 0 = 0 ∧ I i 0 = 0 ∧ θ i 0 = 1)} :=
+  ⟨_, fun _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.ForcedNeuralOscillatorChainWanted
