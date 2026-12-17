@@ -16,7 +16,7 @@
 - [Membership in the four-digit state space](mem-four-digit-states.md)
 - [Coordinates of periodic states in odd bases](kaprekar-periodic-state-strict-odd.md)
 - [Projective order of 2](projective-order-two.md)
-- [Upper bound on the projective order of 2](projective-order-two-le-of-pow.md)
+- [Infimum of a set of natural numbers lies below every member](projective-order-two-le-of-pow.md)
 - [Characterization of the projective order of 2](projective-order-two-eq-of.md)
 - [Values of the projective order of 2](projective-order-two-examples.md)
 - [Positive projective order in odd bases](projective-order-two-pos-and-pow.md)
