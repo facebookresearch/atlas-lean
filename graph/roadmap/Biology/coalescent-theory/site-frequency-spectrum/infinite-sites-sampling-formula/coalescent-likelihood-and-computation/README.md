@@ -18,3 +18,5 @@
 - [Integrating over genealogies versus plug-in inference](genealogy-uncertainty-versus-plug-in-inference.md)
 - [Multiple sequentially Markov coalescent: first-coalescence hidden state](msmc-and-cross-coalescence-rates.md)
 - [SMC++: a distinguished pair with the conditioned site-frequency spectrum](smc-plus-plus-conditioned-site-frequency-spectrum.md)
+- [ClonalOrigin graphs as clonal frames with conversions](clonalorigin-graph-state.md)
+- [Conditional conversion-count law in ClonalOrigin](clonalorigin-conversion-count.md)

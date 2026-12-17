@@ -8,11 +8,21 @@ $$\alpha_w(x' \mid x) = 1 \wedge \frac{\pi(x')}{\pi(x)}\, h_w(x' \mid x)$$
 
 ## Expansion
 
-1. State spaces of graphs with varying numbers of events, and reference measures on each dimension.
-2. The Hastings–Green acceptance rule (A1) for a proposal between dimensions, with dimension matching and the Jacobian of the change of variables.
-3. The Add/Remove operators of Vaughan et al.'s sampler for the ClonalOrigin model and their factors, and reversibility of each with respect to the posterior.
-4. The subtree re-threading step of ARGweaver as a Metropolis–Hastings step, with its Hastings ratio.
-5. The role of the approximations in the target (time discretization, sequentially Markov prior, clonal-frame restriction).
+1. Specify a reference measure on each event-count stratum, including how the measure treats unordered conversions and discrete and continuous graph coordinates.
+2. Derive the Hastings–Green acceptance rule (A1) for moves between strata, stating the dimension-matching condition and the absolute Jacobian determinant of the change of variables.
+3. Specify both ClonalOrigin Add/Remove variants (a conversion mirroring a clonal-frame edge and a pair forming a detour), compute their Hastings–Green factors, and establish reversibility of each paired move with respect to the posterior.
+4. Specify the ARGweaver internal-subtree removal and re-threading proposal and derive its Metropolis–Hastings ratio from the forward and reverse removal probabilities.
+5. Explain how time discretization and the sequentially Markov prior delimit the ARGweaver posterior relative to the full coalescent with recombination, and how the clonal-frame restriction delimits the ClonalOrigin posterior relative to the full coalescent with gene conversion.
+
+## Depends on
+
+- [ClonalOrigin graphs as clonal frames with conversions](clonalorigin-graph-state.md)
+- [Conditional conversion-count law in ClonalOrigin](clonalorigin-conversion-count.md)
+- [Discretized sequentially Markov coalescent and ARG threading](../../../genomic-inference-of-genealogies-and-demography/genome-wide-genealogy-inference/discretized-sequentially-markov-coalescent-and-arg-threading.md)
+
+## Proof depends on
+
+- [Metropolis–Hastings samplers over genealogies](mcmc-invariance.md)
 
 ## Sources
 
