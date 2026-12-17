@@ -32,7 +32,7 @@ is an orthogonal direct sum. For $j\in\{\mathrm{ac},\mathrm{sc},\mathrm{pp}\}$ t
 
 ## Expansion
 
-- Prove that for a self-adjoint operator $A$ on a separable complex [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) $H$ there are at most countably many unit vectors $\psi_n$ such that $H$ is the orthogonal direct sum of the closed cyclic subspaces $H_{\psi_n}=\overline{\{f(A)\psi_n: f \text{ bounded Borel}\}}$ (Teschl, 2014, Lemma 3.4, (3.39), p. 106).
+- Prove that for a self-adjoint operator $A$ on a separable complex Hilbert space $H$ there are at most countably many unit vectors $\psi_n$ such that $H$ is the orthogonal direct sum of the closed cyclic subspaces $H_{\psi_n}=\overline{\{f(A)\psi_n: f \text{ bounded Borel}\}}$ (Teschl, 2014, Lemma 3.4, (3.39), p. 106).
 - Prove that there is a unitary $U:H\to\bigoplus_n L^2(\mathbb R,\mu_{\psi_n})$ with $U\,f(A)=f\,U$ for every bounded Borel function $f$ (Teschl, 2014, Lemma 3.4, (3.40)–(3.41), p. 106).
 - Prove that for $u=\sum_n u_n$ with $u_n\in H_{\psi_n}$ and $f_n=Uu_n$, $\mu_u=\sum_n|f_n|^2\mu_{\psi_n}$ (Teschl, 2014, proof of Lemma 3.18, p. 119).
 - Prove that the $j$-part of $\mu_u$ is $\sum_n|f_n|^2\mu_{\psi_n,j}$ for $j\in\{\mathrm{ac},\mathrm{sc},\mathrm{pp}\}$ (Teschl, 2014, proof of Lemma 3.18, p. 119).
