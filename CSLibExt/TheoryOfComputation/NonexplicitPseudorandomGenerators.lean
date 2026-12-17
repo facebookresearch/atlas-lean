@@ -41,9 +41,10 @@ generator is asserted.
 `Cslib.Complexity.circuitCode` and `Cslib.Complexity.circuitCode_injective` encode bounded circuits;
 `Cslib.Complexity.boundedCircuitFintype` makes bounded circuits a finite type through
 `Cslib.Complexity.circuitCode`, and `Cslib.Complexity.circuit_count` bounds their number by
-`(2 * T) ^ (2 * T + 2)`.
-`Cslib.Complexity.seed_sample_bound` and `Cslib.Complexity.union_bound_lt_one` show that the stated
-seed bound makes the probability of any failed test strictly less than one.
+`(2 * T) ^ (2 * T + 2)` when `0 < T` and `m ≤ T`.
+`Cslib.Complexity.seed_sample_bound` and `Cslib.Complexity.union_bound_lt_one` show that, for
+`2 ≤ T`, `0 < ε ≤ 1`, and the seed bound with `C = 16`, the probability that some test fails is
+strictly less than one (the main proof handles `ε > 1` and `m ≤ ℓ` separately before using them).
 
 ## References
 
