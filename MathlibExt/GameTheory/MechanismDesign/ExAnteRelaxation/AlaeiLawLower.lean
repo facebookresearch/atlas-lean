@@ -42,7 +42,7 @@ namespace MathlibExt.GameTheory.MechanismDesign.ExAnteRelaxation
 
 open Real Set MeasureTheory Finset
 open MathlibExt.GameTheory.MechanismDesign.AnonymousPricingConstant
-  (R strictAntiOn_R hasDerivAt_R' tendsto_R_atTop R_pos)
+  (R strictAntiOn_R)
 open MathlibExt.GameTheory.MechanismDesign.SingleItemPricing
   (TriParam triLaw acceptProb_triLaw revenueCurve_triLaw isRegular_triLaw triLaw_Iio_zero
     acceptProb revenueCurve IsRegular anonymousReceipt acceptProb_le_one acceptProb_nonneg)
