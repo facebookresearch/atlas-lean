@@ -6,10 +6,6 @@ Let $n \ge 1$ and let $X$ be an $(n-1)$-connected CW complex: $X$ is nonempty an
 
 Choose a $0$-cell $x_0$ of $X$. Since $X$ is path-connected, the long exact sequence of homotopy groups of the pair $(X, x_0)$ identifies $\pi_i(X, x_0, x_0)$ with $\pi_i(X, x_0) = 0$ for $1 \le i \le n-1$, so the CW pair $(X, x_0)$ is $(n-1)$-connected. Replacing an $(n-1)$-connected CW pair by one with high relative cells gives a CW pair $(Z, x_0)$, homotopy equivalent to $(X, x_0)$ rel $x_0$, in which every cell other than $x_0$ has dimension at least $n$. In particular $Z \simeq X$, $x_0$ is the only $0$-cell of $Z$, and $Z$ has no cells of dimensions $1, \dots, n-1$.
 
-## Expansion
-
-A good expansion of this node links each result it uses: Homotopy equivalence: a continuous map $\varphi\colon X \to Y$ between topological spaces with a continuous map $\psi\colon Y \to X$ (a homotopy inverse) such that $\psi \circ \varphi \simeq \mathrm{id}_X$ and $\varphi \circ \psi \simeq \mathrm{id}_Y$; An $n$-connected CW pair $(X, A)$ with $A$ nonempty and path-connected is homotopy equivalent rel $A$ to a CW pair $(Z, A)$ whose relative cells all have dimension greater than $n$.
-
 ## Depends on
 
 - [CW complexes](../cw-complex.md)
@@ -19,6 +15,11 @@ A good expansion of this node links each result it uses: Homotopy equivalence: a
 
 - [Long exact sequence of homotopy groups of a pair](homotopy-les-pair.md)
 - [n-connected pair of spaces](n-connected-pair.md)
+- [Replacing an $n$-connected CW pair by high-dimensional relative cells](cw-cell-reduction/n-connected-cw-pair-high-cells-replacement.md)
+
+## Expansion
+
+- Define homotopy equivalence of topological spaces (used without definition in Hatcher, *Algebraic Topology*, Section 4.1, Proposition 4.15, pp. 353–354).
 
 ## Sources
 
