@@ -59,7 +59,8 @@ $n$, the $n$-th cosine coefficient of $h$ is
 
 $$a_n = \frac{1}{L}\int_{-L}^{L} h(t)\cos(q_n t)\,dt,$$
 
-an oriented interval integral for Lebesgue measure, with division by $0$ read as $0$, so that
+an oriented interval integral for Lebesgue measure, taken to be $0$ when $t \mapsto h(t)\cos(q_n t)$
+is not integrable on the interval between $-L$ and $L$, with division by $0$ read as $0$, so that
 every coefficient is $0$ when $L = 0$. When $L > 0$ and $h$ has period $2L$ and is integrable on
 $[-L, L]$, these are the cosine coefficients of $h$ for the period $2L$; the formula needs none of
 these conditions.
@@ -77,11 +78,12 @@ $n$, the $n$-th sine coefficient of $h$ is
 
 $$b_n = \frac{1}{L}\int_{-L}^{L} h(t)\sin(q_n t)\,dt,$$
 
-an oriented interval integral for Lebesgue measure, with division by $0$ read as $0$, so that
-every coefficient is $0$ when $L = 0$. The Fourier series uses $b_n$ for $n \ge 1$; for $n = 0$
-the formula gives $b_0 = 0$, since $\sin 0 = 0$. When $L > 0$ and $h$ has period $2L$ and is
-integrable on $[-L, L]$, these are the sine coefficients of $h$ for the period $2L$; the formula
-needs none of these conditions.
+an oriented interval integral for Lebesgue measure, taken to be $0$ when $t \mapsto h(t)\sin(q_n t)$
+is not integrable on the interval between $-L$ and $L$, with division by $0$ read as $0$, so that
+every coefficient is $0$ when $L = 0$. The Fourier series uses $b_n$ for $n \ge 1$; for $n = 0$ the
+formula gives $b_0 = 0$, since $\sin 0 = 0$. When $L > 0$ and $h$ has period $2L$ and is integrable
+on $[-L, L]$, these are the sine coefficients of $h$ for the period $2L$; the formula needs none of
+these conditions.
 
 Source: introduced here, for the coefficients of a $2L$-periodic function in
 [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
@@ -94,8 +96,9 @@ noncomputable def sinCoeff (L : ℝ) (h : ℝ → ℝ) (n : ℕ) : ℝ :=
 /-- **Terms of the real Fourier series on a symmetric period.** Let $L$ be a real number, let
 $h : \mathbb{R} \to \mathbb{R}$ be a function, put $q_n = n\pi/L$, and let $a_n$ and $b_n$ be the
 cosine and sine coefficients of $h$, $a_n = \frac{1}{L}\int_{-L}^{L} h(t)\cos(q_n t)\,dt$ and
-$b_n = \frac{1}{L}\int_{-L}^{L} h(t)\sin(q_n t)\,dt$, with division by $0$ read as $0$. At a point
-$t \in \mathbb{R}$, the Fourier series of $h$,
+$b_n = \frac{1}{L}\int_{-L}^{L} h(t)\sin(q_n t)\,dt$, with each integral taken to be $0$ when its
+integrand is not integrable on the interval between $-L$ and $L$, and division by $0$ read as $0$.
+At a point $t \in \mathbb{R}$, the Fourier series of $h$,
 
 $$\frac{a_0}{2} + \sum_{n=1}^{\infty}\bigl(a_n\cos(q_n t) + b_n\sin(q_n t)\bigr),$$
 
@@ -118,9 +121,10 @@ noncomputable def fourierSeriesTerm (L : ℝ) (h : ℝ → ℝ) (t : ℝ) (n : �
 /-- **Partial sums of the real Fourier series on a symmetric period.** Let $L$ be a real number,
 let $h : \mathbb{R} \to \mathbb{R}$ be a function, put $q_n = n\pi/L$, and let $a_n$ and $b_n$ be
 the cosine and sine coefficients of $h$, $a_n = \frac{1}{L}\int_{-L}^{L} h(t)\cos(q_n t)\,dt$ and
-$b_n = \frac{1}{L}\int_{-L}^{L} h(t)\sin(q_n t)\,dt$, with division by $0$ read as $0$. For a
-natural number $N$ and a point $t \in \mathbb{R}$, the $N$-th partial sum of the Fourier series of
-$h$ truncates its cosine and sine terms at the common index $N$:
+$b_n = \frac{1}{L}\int_{-L}^{L} h(t)\sin(q_n t)\,dt$, with each integral taken to be $0$ when its
+integrand is not integrable on the interval between $-L$ and $L$, and division by $0$ read as $0$.
+For a natural number $N$ and a point $t \in \mathbb{R}$, the $N$-th partial sum of the Fourier
+series of $h$ truncates its cosine and sine terms at the common index $N$:
 
 $$S_N(t) = \frac{a_0}{2} + \sum_{n=1}^{N}\bigl(a_n\cos(q_n t) + b_n\sin(q_n t)\bigr).$$
 
