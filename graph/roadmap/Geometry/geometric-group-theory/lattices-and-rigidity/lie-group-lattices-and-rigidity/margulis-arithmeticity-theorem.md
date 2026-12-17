@@ -6,13 +6,21 @@ Every irreducible lattice in a connected center-free semisimple real Lie group o
 
 ## Depends on
 
+
 - [Arithmetic lattice](arithmetic-lattice.md)
+- [Lattices in locally compact and Lie groups](lattices-in-locally-compact-and-lie-groups.md)
 
 ## Proof depends on
+
 
 - [Margulis superrigidity theorem](margulis-superrigidity-theorem.md)
 - [Margulis superrigidity over p-adic fields](p-adic-superrigidity.md)
 - [Borel density theorem](borel-density-theorem.md)
+- [Primewise denominator bounds give a common denominator](common-denominator-for-matrix-groups.md)
+
+## Expansion
+
+Justify finite generation of the lattice and the reduction to an algebraically simply connected finite cover where needed. Use real superrigidity and Borel density to obtain algebraic traces and construct a matrix model over a number field. Derive the finite-place bounds from nonarchimedean superrigidity. Explain how restriction of scalars gives a rational model and how the archimedean factors yield a quotient with compact kernel, including for cocompact lattices. Once the common-denominator lemma applies, pass to a finite-index subgroup represented by integral matrices and prove commensurability with the image of the integral points in the ambient Lie group.
 
 ## Sources
 
