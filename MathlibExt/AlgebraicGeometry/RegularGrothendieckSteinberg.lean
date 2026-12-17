@@ -12,6 +12,7 @@ public import MathlibExt.AlgebraicGeometry.BettiFunctoriality
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
 import Mathlib.LinearAlgebra.Matrix.PosDef
+import MathlibExt.LinearAlgebra.Matrix.IdempotentDet
 /-!
 # Actual regular type A1 Grothendieck--Steinberg geometry
 
@@ -282,14 +283,6 @@ private theorem two_root_ne (s : SpectralCover) : 2 * s.val.2 - s.val.1.val.trac
   rw [this]
   ring
 
-private theorem mul_self_fin_two (M : Mat 2) : M * M = M.trace • M - M.det • (1 : Mat 2) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.trace_fin_two, Matrix.det_fin_two,
-      Matrix.sub_apply, Matrix.smul_apply, Matrix.one_apply_eq, Matrix.one_apply_ne, ne_eq,
-      Fin.zero_eta, Fin.mk_one, Fin.isValue, zero_ne_one, one_ne_zero, not_false_eq_true,
-      smul_eq_mul, mul_one, mul_zero, sub_zero] <;> ring
-
 private theorem det_eq_root_mul (s : SpectralCover) :
     s.val.1.val.det = s.val.2 * (s.val.1.val.trace - s.val.2) := by
   have hq := s.property
@@ -301,16 +294,8 @@ private theorem mul_spectralIdempotent (s : SpectralCover) :
   unfold spectralIdempotent
   rw [Matrix.mul_smul, smul_comm s.val.2 (2 * s.val.2 - s.val.1.val.trace)⁻¹]
   congr 1
-  rw [Matrix.mul_sub, mul_self_fin_two, Matrix.mul_smul, Matrix.mul_one, det_eq_root_mul,
-    smul_sub, smul_smul, sub_right_comm, ← sub_smul,
-    show s.val.1.val.trace - (s.val.1.val.trace - s.val.2) = s.val.2 by ring]
-
-private theorem spectralIdempotent_mul (s : SpectralCover) :
-    spectralIdempotent s * s.val.1.val = s.val.2 • spectralIdempotent s := by
-  unfold spectralIdempotent
-  rw [Matrix.smul_mul, smul_comm s.val.2 (2 * s.val.2 - s.val.1.val.trace)⁻¹]
-  congr 1
-  rw [Matrix.sub_mul, mul_self_fin_two, Matrix.smul_mul, Matrix.one_mul, det_eq_root_mul,
+  rw [Matrix.mul_sub, Matrix.mul_self_eq_trace_smul_sub_det_smul_one, Matrix.mul_smul,
+    Matrix.mul_one, det_eq_root_mul,
     smul_sub, smul_smul, sub_right_comm, ← sub_smul,
     show s.val.1.val.trace - (s.val.1.val.trace - s.val.2) = s.val.2 by ring]
 
@@ -334,15 +319,6 @@ private theorem spectralIdempotent_mul_self (s : SpectralCover) :
   field_simp
   ring
 
-private theorem det_spectralIdempotent (s : SpectralCover) : (spectralIdempotent s).det = 0 := by
-  have h := mul_self_fin_two (spectralIdempotent s)
-  rw [spectralIdempotent_mul_self, trace_spectralIdempotent, one_smul] at h
-  have h1 : (spectralIdempotent s).det • (1 : Mat 2) = 0 := by
-    have := congrArg (fun M => spectralIdempotent s - M) h
-    simpa using this.symm
-  have := congrFun (congrFun h1 0) 0
-  simpa using this
-
 private theorem spectralIdempotent_ne_zero (s : SpectralCover) : spectralIdempotent s ≠ 0 := by
   intro h
   have := trace_spectralIdempotent s
@@ -350,26 +326,20 @@ private theorem spectralIdempotent_ne_zero (s : SpectralCover) : spectralIdempot
   exact zero_ne_one this
 
 private theorem gram_trace_ne (s : SpectralCover) :
-    (spectralIdempotent s * (spectralIdempotent s)ᴴ).trace ≠ 0 := by
-  intro h
-  apply spectralIdempotent_ne_zero s
-  have h' : ((spectralIdempotent s)ᴴᴴ * (spectralIdempotent s)ᴴ).trace = 0 := by
-    rwa [Matrix.conjTranspose_conjTranspose]
-  have := Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp h'
-  simpa using congrArg Matrix.conjTranspose this
-
-private theorem gram_conjTranspose (Q : Mat 2) : (Q * Qᴴ)ᴴ = Q * Qᴴ := by
-  rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+    (spectralIdempotent s * (spectralIdempotent s)ᴴ).trace ≠ 0 := fun h =>
+  spectralIdempotent_ne_zero s (Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp h)
 
 private theorem gram_trace_star (Q : Mat 2) : star (Q * Qᴴ).trace = (Q * Qᴴ).trace := by
-  rw [← Matrix.trace_conjTranspose, gram_conjTranspose]
+  rw [← Matrix.trace_conjTranspose, (Matrix.isHermitian_mul_conjTranspose_self Q).eq]
 
 private theorem gram_mul_self (s : SpectralCover) :
     (spectralIdempotent s * (spectralIdempotent s)ᴴ) *
         (spectralIdempotent s * (spectralIdempotent s)ᴴ) =
       (spectralIdempotent s * (spectralIdempotent s)ᴴ).trace •
         (spectralIdempotent s * (spectralIdempotent s)ᴴ) := by
-  rw [mul_self_fin_two, Matrix.det_mul, Matrix.det_conjTranspose, det_spectralIdempotent]
+  rw [Matrix.mul_self_eq_trace_smul_sub_det_smul_one, Matrix.det_mul, Matrix.det_conjTranspose,
+    Matrix.det_eq_zero_of_isIdempotentElem_of_trace_eq_one (spectralIdempotent_mul_self s)
+      (trace_spectralIdempotent s)]
   simp
 
 private theorem gram_mul_spectralIdempotent (s : SpectralCover) :
@@ -397,16 +367,16 @@ private theorem gram_mul_spectralIdempotent (s : SpectralCover) :
     simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, h3, h2, h2',
       smul_sub, smul_smul]
     abel
-  have := Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp
-    (show (Nᴴᴴ * Nᴴ).trace = 0 by rw [Matrix.conjTranspose_conjTranspose, hNN, Matrix.trace_zero])
-  have hN0 : N = 0 := by simpa using congrArg Matrix.conjTranspose this
+  have hN0 : N = 0 :=
+    Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp (by rw [hNN, Matrix.trace_zero])
   exact sub_eq_zero.mp hN0
 
 -- The projector Q Q* / tr(Q Q*) and its properties.
 private theorem orthogonalProjector_conjTranspose (s : SpectralCover) :
     (orthogonalProjector s)ᴴ = orthogonalProjector s := by
   unfold orthogonalProjector
-  rw [Matrix.conjTranspose_smul, gram_conjTranspose, star_inv₀, gram_trace_star]
+  rw [Matrix.conjTranspose_smul, (Matrix.isHermitian_mul_conjTranspose_self _).eq, star_inv₀,
+    gram_trace_star]
 
 private theorem orthogonalProjector_mul_self (s : SpectralCover) :
     orthogonalProjector s * orthogonalProjector s = orthogonalProjector s := by
@@ -483,10 +453,8 @@ private theorem eq_orthogonalProjector (s : SpectralCover) {P : Mat 2} (hh : P�
     abel
   have hDt : (orthogonalProjector s - P).trace = 0 := by
     rw [Matrix.trace_sub, trace_orthogonalProjector, ht, sub_self]
-  have h0 : ((orthogonalProjector s - P)ᴴᴴ * (orthogonalProjector s - P)ᴴ).trace = 0 := by
-    rw [Matrix.conjTranspose_conjTranspose, hDh, hDD, hDt]
-  have hD := Matrix.trace_conjTranspose_mul_self_eq_zero_iff.mp h0
-  rw [hDh] at hD
+  have hD : orthogonalProjector s - P = 0 :=
+    Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp (by rw [hDh, hDD, hDt])
   exact (sub_eq_zero.mp hD).symm
 
 private theorem flag_eq_two (F : Flag 2) : F.val = ![0, F.val 1, 1] := by
