@@ -198,6 +198,6 @@ theorem sequentialRoosConnecting_eq {U : C}
         (sequentialRoosCokernelLeftIso S).hom := h
     _ = x₁ ≫ ((cokernel.π (sequentialProductDifferenceMap S)).τ₁ ≫
         (sequentialRoosCokernelLeftIso S).hom) := Category.assoc _ _ _
-    _ = _ := by rw [sequentialRoosCokernelLeftIso_π]
+    _ = _ := congrArg (fun f => x₁ ≫ f) (sequentialRoosCokernelLeftIso_π S)
 
 end CategoryTheory.Limits

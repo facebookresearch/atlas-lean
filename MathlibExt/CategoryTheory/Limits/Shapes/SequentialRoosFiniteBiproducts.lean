@@ -96,10 +96,15 @@ theorem sequentialLimOne_biproduct_coefficient {B : J → ℕᵒᵖ ⥤ C}
       (biproduct.map (fun j => F.map (α j))) (biproduct.π (fun j => F.obj (B j)) j),
     biproduct.map_π,
     Category.assoc (F.map (biproduct.map α)) (F.mapBiproduct B).hom
-      (biproduct.π (fun j => F.obj (B j)) j), hB,
-    ← Category.assoc (F.mapBiproduct A).hom (biproduct.π (fun j => F.obj (A j)) j)
-      (F.map (α j)), hA]
-  rw [← F.map_comp, biproduct.map_π, F.map_comp]
+      (biproduct.π (fun j => F.obj (B j)) j), hB]
+  calc
+    F.map (biproduct.map α) ≫ F.map (biproduct.π B j) =
+        F.map (biproduct.π A j) ≫ F.map (α j) := by
+      rw [← F.map_comp, biproduct.map_π, F.map_comp]
+    _ = (F.mapBiproduct A).hom ≫
+        biproduct.π (fun j => F.obj (A j)) j ≫ F.map (α j) := by
+      simpa only [Category.assoc] using
+        (congrArg (fun f => f ≫ F.map (α j)) hA).symm
 
 /-- A finite direct sum has zero original Roos cokernel exactly when every summand does. -/
 theorem sequentialLimOne_biproduct_isZero_iff :
