@@ -20,3 +20,4 @@
 - [Homothetic lattices have the same endomorphism ring](endomorphism-ring-eq.md)
 - [Every lattice is homothetic to the lattice of a point of the upper half-plane](exists-is-homothetic-of-tau.md)
 - [Proper ideals are homothetic to lattices of roots of forms](exists-root-of-is-proper-ideal.md)
+- [The index of `𝔭𝔟` in `𝔟` for an ideal `𝔭` of prime norm](lattice-mul-le-and-rel-index-eq-of-rel-i.md)
