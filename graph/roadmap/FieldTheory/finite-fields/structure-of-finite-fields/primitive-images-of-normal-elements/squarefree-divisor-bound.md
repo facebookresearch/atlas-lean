@@ -39,17 +39,16 @@ In particular, if $q^{n/2-k}\ge W(m)W(H)$, then $E$ contains a primitive element
 
 ## Expansion
 
-- Prove that if $\beta\in E$ is normal over $\mathbb F_q$, then $L_f(\beta)$ is $k$-normal over $\mathbb F_q$ (Reis, 2019, Lemma 3.1, p. 8).
-- Define the $\mathbb F_q$-order of $\alpha\in E$ as the monic generator of the ideal of $g=\sum_i g_iX^i\in\mathbb F_q[X]$ with $\sum_i g_i\alpha^{q^i}=0$, and, for a monic divisor $D$ of $H$, $\Delta_D$ as the set of $\delta\in E$ of $\mathbb F_q$-order $D$ (Reis, 2019, Definition 2.9 and §2.3.1, pp. 4 and 6).
-- Define, with $\chi$ the canonical additive character of $E$, $\chi_\delta(x)=\chi(\delta x)$, and $\eta_d$ ranging over the $\varphi(d)$ multiplicative characters of $E^\times$ of order $d$, extended by $\eta_1(0)=1$ and $\eta_d(0)=0$ for $d>1$, the sum $G_f(\eta_d,\chi_\delta)=\sum_{w\in E}\eta_d(L_f(w))\chi_\delta(w)$ (Reis, 2019, §2.3.1 and §3.1, pp. 6 and 9).
-- Prove that $N_f/(\theta(m)\Theta(H))=\sum_{d\mid m}\sum_{D\mid H}\frac{\mu(d)\,\mu_q(D)}{\varphi(d)\,\Phi_q(D)}\sum_{\eta_d}\sum_{\delta\in\Delta_D}G_f(\eta_d,\chi_\delta)$, where $d$ runs over positive divisors of $m$, $D$ over monic divisors of $H$, $\mu_q$ is the Möbius function and $\Phi_q(D)=|(\mathbb F_q[X]/(D))^\times|$ (stated without proof in Reis, 2019, Proposition 3.2, pp. 8–9).
-- Prove that the term with $d=1$ and $D=1$ equals $q^n$ (Reis, 2019, §3.1, p. 9).
-- Prove that the terms with $d=1$ and $D\ne1$ sum to $0$ (Reis, 2019, §3.1, p. 9).
-- Prove that $|G_f(\eta_d,\chi_0)|<q^{n/2+k}$ for every divisor $d\ne1$ of $m$ (Reis, 2019, §3.1, p. 10).
-- Prove that $|G_f(\eta_d,\chi_\delta)|\le q^{n/2+k}$ for every divisor $d\ne1$ of $m$ and every $\delta\in\Delta_D$ with $D\ne1$ (Reis, 2019, §3.1, p. 10).
-- Prove that the terms with $d\ne1$ and $D=1$ have total absolute value at most $q^{n/2+k}(W(m)-1)$ (Reis, 2019, (2), p. 10).
-- Prove that the terms with $d\ne1$ and $D\ne1$ have total absolute value at most $q^{n/2+k}(W(m)-1)(W(H)-1)$ (Reis, 2019, (2), p. 10).
-- Prove that $N_f/(\theta(m)\Theta(H))>q^n-q^{n/2+k}W(m)W(H)$ (Reis, 2019, proof of Theorem 3.3, p. 10).
+- Prove that if $\beta\in E$ is normal over $\mathbb F_q$, then $L_f(\beta)$ is $k$-normal over $\mathbb F_q$ (Reis, 2019, arXiv:1612.05931v3, Lemma 3.1, p. 8).
+- Define the $\mathbb F_q$-order of $\alpha\in E$ as the monic generator of the ideal of $g=\sum_i g_iX^i\in\mathbb F_q[X]$ with $\sum_i g_i\alpha^{q^i}=0$, and, for a monic divisor $D$ of $H$, $\Delta_D$ as the set of $\delta\in E$ of $\mathbb F_q$-order $D$ (Reis, 2019, arXiv:1612.05931v3, Definition 2.9 and §2.3.1, pp. 4 and 6).
+- Define, with $\chi$ the canonical additive character of $E$, $\chi_\delta(x)=\chi(\delta x)$, and $\eta_d$ ranging over the $\varphi(d)$ multiplicative characters of $E^\times$ of order $d$, extended by $\eta_1(0)=1$ and $\eta_d(0)=0$ for $d>1$, the sum $G_f(\eta_d,\chi_\delta)=\sum_{w\in E}\eta_d(L_f(w))\chi_\delta(w)$ (Reis, 2019, arXiv:1612.05931v3, §2.3.1 and §3.1, pp. 6 and 9).
+- Prove that $N_f/(\theta(m)\Theta(H))=\sum_{d\mid m}\sum_{D\mid H}\frac{\mu(d)\,\mu_q(D)}{\varphi(d)\,\Phi_q(D)}\sum_{\eta_d}\sum_{\delta\in\Delta_D}G_f(\eta_d,\chi_\delta)$, where $d$ runs over positive divisors of $m$, $D$ over monic divisors of $H$, $\mu_q$ is the Möbius function and $\Phi_q(D)=|(\mathbb F_q[X]/(D))^\times|$ (stated without proof in Reis, 2019, arXiv:1612.05931v3, Proposition 3.2, pp. 8–9).
+- Prove that the term with $d=1$ and $D=1$ equals $q^n$ (Reis, 2019, arXiv:1612.05931v3, §3.1, p. 9).
+- Prove that the terms with $d=1$ and $D\ne1$ sum to $0$ (Reis, 2019, arXiv:1612.05931v3, §3.1, p. 9).
+- Prove that $|G_f(\eta_d,\chi_0)|<q^{n/2+k}$ for every divisor $d\ne1$ of $m$ (Reis, 2019, arXiv:1612.05931v3, §3.1, p. 10).
+- Prove that $|G_f(\eta_d,\chi_\delta)|\le q^{n/2+k}$ for every divisor $d\ne1$ of $m$ and every $\delta\in\Delta_D$ with $D\ne1$ (Reis, 2019, arXiv:1612.05931v3, §3.1, p. 10).
+- Prove that the terms with $d\ne1$ and $D=1$ have total absolute value at most $q^{n/2+k}(W(m)-1)$ (Reis, 2019, arXiv:1612.05931v3, (2), p. 10).
+- Prove that the terms with $d\ne1$ and $D\ne1$ have total absolute value at most $q^{n/2+k}(W(m)-1)(W(H)-1)$ (Reis, 2019, arXiv:1612.05931v3, (2), p. 10).
 
 ## Related results
 
