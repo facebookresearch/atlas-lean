@@ -39,3 +39,4 @@ Tiling a region by translated copies of finitely many tiles is undecidable alrea
 - [Whether polyominoes tile some rectangle is undecidable](rectangular-tileability-is-undecidable.md)
 - [Bordered domino systems](bordered-domino-system.md)
 - [The bordered finite-rectangle domino problem is undecidable](bordered-domino-problem-is-undecidable.md)
+- [Generalized Wang tiles](generalized-wang-tile.md)
