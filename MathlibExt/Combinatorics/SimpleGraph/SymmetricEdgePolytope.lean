@@ -404,10 +404,11 @@ private lemma same_label [Fintype V] {G : SimpleGraph V} {o : V} {g h : V → �
   · rw [abs_of_neg (sub_neg.mpr (lt_of_not_ge le))] at sl
     linarith [transfer _ _ e.symm (by linarith)]
 
-/-- **Geometric facets are exactly the uniquely labeled sections.** Fix a root in a finite
-connected graph with at least two vertices. Each nonempty codimension-one exposed face
-arises from exactly one root-normalized integer label, and every such label cuts out a facet.
-The exposing functional need not be given by integer coefficients.
+-- The exposing functional need not be given by integer coefficients.
+/-- **Geometric facets are exactly the uniquely labeled sections.** Fix a root `o` in a finite
+connected graph with at least two vertices. A set `F` is a facet exactly when exactly one label `g`
+(`Label G o g`) has `F` as its level-one section: each facet arises from exactly one such label, and
+a set cut out by exactly one such label is a facet.
 
 Source: Higashitani, Jochemko and Michałek, [Theorem 3.1, p. 6](https://arxiv.org/pdf/1807.07678v1#page=6), with explicit recovery and root normalization. -/
 public theorem facet_iff_unique [Fintype V] [Nontrivial V] {G : SimpleGraph V} (conn :
