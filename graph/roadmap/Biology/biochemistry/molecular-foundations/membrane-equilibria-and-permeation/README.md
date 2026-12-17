@@ -11,3 +11,6 @@ Equilibrium and transport across semipermeable membranes: osmotic pressure, the 
 - [Goldman–Hodgkin–Katz voltage equation](goldman-hodgkin-katz-voltage-equation.md)
 - [Solubility–diffusion permeation of small nonelectrolytes across lipid bilayers](solubility-diffusion-permeation-of-nonelectrolytes.md)
 - [Is Slab Solution](is-slab-solution.md)
+- [Factored total current for potassium, sodium, and chloride](ghk-factored-total-current.md)
+- [Unique reversal potential for potassium, sodium, and chloride](ghk-unique-reversal-potential.md)
+- [Bi-ionic reversal potential for two monovalent cations](ghk-bi-ionic-cation-potential.md)
