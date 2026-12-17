@@ -46,9 +46,9 @@ private theorem segment (f : α → β) (groups : List (List β)) (l : List α)
     obtain ⟨front,back,rfl,eq,rest⟩ := map_eq_append_iff.mp h
     obtain ⟨out,flat,groups⟩ := ih back rest; exact ⟨front::out,by simp [flat],by simp [eq,groups]⟩
 
-/-- **Regrouped values can be relabeled by the original occurrences.** The lifted groups
-have the same sizes and order inside every group after applying the value map, and all
-original labels are conserved with multiplicity.
+/-- **Regrouped values can be relabeled by the original occurrences.** If `groups.flatten` is a
+permutation of `ids.map f`, then some `out : List (List α)` satisfies
+`out.map (List.map f) = groups`, and `out.flatten` is a permutation of `ids`.
 
 Source: lifting permutations and splitting a list at prescribed group lengths, proved here. -/
 theorem lift_grouped_perm (f : α → β) (ids : List α) (groups : List (List β))
