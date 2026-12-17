@@ -14,3 +14,7 @@
 - [Fibres of entire functions are unbounded in dimension `≥ 2`](exists-eq-and-lt-norm.md)
 - [Not is Bounded preimage singleton](not-is-bounded-preimage-singleton.md)
 - [A nonempty zero set of one holomorphic function is not compact in complex dimension at least two](nonempty-zero-sets-on-domains-are-not-compact.md)
+
+## Number of local defining equations
+
+- [The two-by-three rank-at-most-one cone needs three local holomorphic equations at zero](the-two-by-three-rank-one-cone-needs-three-local-equations.md)
