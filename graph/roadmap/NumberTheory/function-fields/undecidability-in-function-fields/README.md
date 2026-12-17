@@ -12,3 +12,7 @@ Undecidability of Hilbert's tenth problem and of the first-order theory for func
 - [The existential theory of the rational function field over a p-adic field is undecidable](existential-theory-of-p-adic-rational-function-field.md)
 - [Hilbert's tenth problem is undecidable for function fields of varieties of dimension at least two over algebraically closed fields of characteristic zero](h10-for-function-fields-of-varieties-over-c.md)
 - [Hilbert's tenth problem is undecidable over holomorphy rings of one-variable function fields of characteristic zero](h10-over-holomorphy-rings-of-char-zero-function-fields.md)
+- [Divisibility by a power of a fixed prime](p-primary-divisibility.md)
+- [Encoding p-divisibility by Frobenius and integrality](p-divisibility-via-frobenius.md)
+- [Telescoping identity for iterated Frobenius differences](frobenius-telescoping-identity.md)
+- [The local integrality test has order divisible by q on integral inputs](integrality-test-at-a-simple-zero.md)
