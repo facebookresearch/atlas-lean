@@ -30,3 +30,6 @@ Precise high-dimensional asymptotics for random-features ridge regression and ke
 - [Polynomial-scale risk for spherical kernels and random features](spherical-regression-risk-cutoffs.md)
 - [Dimension-free effective regularization in ridge and kernel ridge regression](krr-effective-regularization-equivalent-ridge.md)
 - [Anisotropic deterministic equivalent for proportional-limit ridge regression](anisotropic-ridge-deterministic-equivalent.md)
+- [Exact prediction-risk identity for spherical random-features ridge regression](spherical-ridge-exact-risk-identity.md)
+- [Covariance of the nonlinear Gaussian target on the sphere](spherical-nonlinear-gp-covariance.md)
+- [Mei–Montanari proportional ridge bias–variance pair](mei-montanari-ridge-bias-variance.md)
