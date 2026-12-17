@@ -22,7 +22,8 @@ State the continuum Cauchy–Riemann identities in the source variable and the u
 - Prove that in the scaling limit $-\partial_{x_1} F_0(z_1, z_2) - i \partial_{y_1} F_1(z_1, z_2) = 0$ (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 17).
 - Prove that $-\partial_{x_1} F_1(z_1, z_2) - i \partial_{y_1} F_0(z_1, z_2) = 0$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 17).
 - Prove that for each marked domain the kernels $F_0$ and $F_1$ are the unique functions with their pole, boundary and normalization properties (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Theorem 13, p. 16).
-- Prove that, as a function of $z_2$, $F_0^V(f(z_1), f(z_2))$ has all the properties of $F_0^U(z_1, \cdot)$ except that its residue at $z_2 = z_1$ is $1/(\pi f'(z_1))$, and likewise for $F_1^V$ (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 18).
+- Prove that, as a function of $z_2$, $F_0^V(f(z_1), f(z_2))$ has all the properties of $F_0^U(z_1, \cdot)$ except that its residue at $z_2 = z_1$ is $1/(\pi f'(z_1))$ (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 18).
+- Prove that, as a function of $z_2$, $F_1^V(f(z_1), f(z_2))$ has all the properties of $F_1^U(z_1, \cdot)$ except that its residue at $z_2 = z_1$ is $1/(\pi f'(z_1))$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 18).
 - Prove that, with $\alpha + i\beta = f'(z_1)$, $\alpha F_0^V(f(z_1), f(z_2)) + i\beta F_1^V(f(z_1), f(z_2)) = F_0^U(z_1, z_2)$ (Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 18).
 - Prove that $i\beta F_0^V(f(z_1), f(z_2)) + \alpha F_1^V(f(z_1), f(z_2)) = F_1^U(z_1, z_2)$ (stated without proof in Kenyon, 1999, arXiv:math-ph/9910002v1, proof of Proposition 15, p. 18).
 
