@@ -9,3 +9,6 @@ Binary Hopfield Lyapunov energy, asynchronous and synchronous convergence, worke
 - [Hypothesis-removal counterexamples for finite binary Hopfield networks](hopfield-hypothesis-removal-counterexamples.md)
 - [Cover–Gardner optimal storage capacity of a spherical perceptron storing binary patterns](gardner-perceptron-storage-capacity.md)
 - [Amit–Gutfreund–Sompolinsky thermodynamic storage capacity of the Hopfield network](amit-gutfreund-sompolinsky-hopfield-capacity.md)
+- [Lower-truncated logarithm for Gardner volume](gardner-truncated-logarithm.md)
+- [Gaussian-smoothed Gardner Hamiltonian](gardner-smoothed-hamiltonian.md)
+- [Partition-function increment for inserting one pattern](gardner-cavity-partition-increment.md)
