@@ -16,24 +16,28 @@ $$
 
 ## Expansion
 
-A complete expansion of these theorems should break down into:
-
-- **Pollicott–Ruelle de Rham complex at $\lambda = 0$:** construct the finite-dimensional subcomplex of twisted resonant $k$-forms with wavefront set in $E_u^*$ and verify its quasi-isomorphism to twisted de Rham cohomology $H^*(N; E_\rho)$ via the resolvent homotopy at $0$.
-- **First-variation formula for regularized flat traces:** differentiate the regularized flat trace of $(X_\tau + s)^{-1}$ with respect to $\tau$ and express the variation of the leading zeta coefficient and resonant-complex torsion via the Schwartz kernel of the $0$-resolvent.
-- **Contact cancellation and topological ratio:** exploit the contact structure ($\iota_{X_\tau} d\alpha_\tau = 0$, $\alpha_\tau \wedge (d\alpha_\tau)^m \neq 0$) to prove exact vanishing of the $\tau$-derivative of $\tau_{\mathrm{dyn}}(X_\tau, \rho)$ and local constancy of its ratio with the Turaev torsion in $\rho$.
+- **Zero-resonant cohomology.** Prove that the spectral projector at zero has finite rank and that its range consists exactly of the distributional twisted forms with wavefront set in $E_u^*$ annihilated by some positive power of the twisted Lie derivative. Construct the resolvent homotopy on the complementary complex and prove that the zero-resonant complex computes twisted de Rham cohomology, including acyclicity when the flat bundle is acyclic.
+- **Regularized first variation at zero.** Continue the convergence-half-plane variation to the regularized flat-trace expression for the twisted resolvent and justify differentiation with respect to the flow parameter. Justify the spectral cutoff and its finite-dimensional correction when resonances move through zero. Use the Schwartz kernel of the reduced resolvent at zero to obtain the variations of the leading zeta coefficient and the resonant-complex torsion. In the dimension-three nonresonant case, justify regularity and nonvanishing at zero and evaluate the continued variation there.
+- **Contact cancellation and topological ratio.** Use the Reeb identities $\iota_{X_\tau}d\alpha_\tau=0$ and $\alpha_\tau\wedge(d\alpha_\tau)^m\ne 0$ to show that the flow variation of dynamical torsion vanishes. For variation of the acyclic representation, establish the comparison of logarithmic derivatives with Turaev torsion for the appropriate Euler structure, and deduce local constancy of the absolute ratio on the acyclic unitary locus.
 
 ## Depends on
+
 
 - [Contact Anosov flow](../anosov-and-contact-flows/contact-anosov-flow.md)
 - [Meromorphic continuation of the Ruelle zeta function](meromorphic-continuation-of-ruelle-zeta-function.md)
 - [Ray–Singer analytic torsion](ray-singer-analytic-torsion.md)
 - [Fried's theorem on Ruelle zeta values and analytic torsion](fried-theorem-hyperbolic-manifolds-and-surfaces.md)
+- [Zero-resonant twisted de Rham complex](zero-resonant-de-rham-complex.md)
+- [Ruelle dynamical zeta function](ruelle-dynamical-zeta-function.md)
 
 ## Proof depends on
+
 
 - [Meromorphic continuation of the Ruelle zeta function](meromorphic-continuation-of-ruelle-zeta-function.md)
 - [Wavefront set of the meromorphic Anosov resolvent kernel](../pollicott-ruelle-resonances-and-mixing/wavefront-set-of-meromorphic-resolvent.md)
 - [Fried's theorem on Ruelle zeta values and analytic torsion](fried-theorem-hyperbolic-manifolds-and-surfaces.md)
+- [Super flat trace of a degree-preserving operator on forms](super-flat-trace.md)
+- [First variation of twisted Ruelle zeta in the convergence half-plane](ruelle-zeta-half-plane-variation.md)
 
 ## Sources
 
