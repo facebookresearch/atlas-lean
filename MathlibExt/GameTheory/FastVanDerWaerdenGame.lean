@@ -346,34 +346,44 @@ private theorem zeroGeometricSet_eq_image_of_steps (S : Finset ℚ) (x : ℕ →
     | zero => exact Or.inl h0
     | succ t => exact Or.inr ⟨t, by omega, (hpow t hr).symm⟩
 
+/-- Let `x` enumerate the elements of `S` by rank `r < S.card`, with `3 ≤ S.card`. Suppose the
+offsets from `x 0` satisfy `x (r + 1) - x 0 = k * (x r - x 0)` for `1 ≤ r` with `r + 1 < S.card`,
+and the gaps `x 2 - x 1` and `x 1 - x 0` have the same sign. Then `1 < k`, and the affine map
+sending `x 0` to `0` and `x 1` to `1` carries `S` onto `zeroGeometricSet S.card k`. -/
+private theorem zeroGeometricSet_eq_image_of_gaps (S : Finset ℚ) (x : ℕ → ℚ) (k : ℚ)
+    (hn : 3 ≤ S.card) (hx : ∀ y, y ∈ S ↔ ∃ r < S.card, x r = y)
+    (hgap : ∀ r, 1 ≤ r → r + 1 < S.card → x (r + 1) - x 0 = k * (x r - x 0))
+    (hsign : 0 < (x 2 - x 1) * (x 1 - x 0)) :
+    1 < k ∧ zeroGeometricSet S.card k =
+      S.image fun y => (x 1 - x 0)⁻¹ * y + -((x 1 - x 0)⁻¹ * x 0) := by
+  refine ⟨?_, zeroGeometricSet_eq_image_of_steps S x _ k (by omega) hx (by ring) ?_ ?_⟩
+  · by_contra! hle
+    have hsq : (x 2 - x 1) * (x 1 - x 0) = (k - 1) * (x 1 - x 0) ^ 2 := by
+      linear_combination (x 1 - x 0) * hgap 1 le_rfl (by omega)
+    have hnonpos := mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hle) (sq_nonneg (x 1 - x 0))
+    linarith only [hsign, hsq, hnonpos]
+  · calc
+      _ = (x 1 - x 0)⁻¹ * (x 1 - x 0) := by ring
+      _ = 1 := inv_mul_cancel₀ (right_ne_zero_of_mul hsign.ne')
+  · intro r hr hrn
+    calc
+      _ = (x 1 - x 0)⁻¹ * (x (r + 1) - x 0) := by ring
+      _ = _ := by rw [hgap r hr hrn]; ring
+
 private theorem zeroGeometricSet_copy_of_rankMatch {S : Finset ℚ} {a b : ℚ}
     (hn : 3 ≤ S.card) (h : RankMatch S 1 (S.card - 1) a b) :
     ∃ k : ℚ, 1 < k ∧ IsRatCopy S (zeroGeometricSet S.card k) := by
-  let d := entry S 1 - entry S 0
-  have hd : 0 < d := sub_pos.mpr (entry_lt (by omega) (by omega))
+  have h01 : 0 < entry S 1 - entry S 0 := sub_pos.mpr (entry_lt (by omega) (by omega))
+  have h12 : 0 < entry S 2 - entry S 1 := sub_pos.mpr (entry_lt (by omega) (by omega))
   have hfix := h.before (k := 0) (by omega) (by omega) (by omega)
   have hgap (r : ℕ) (hr : 1 ≤ r) (hrn : r + 1 < S.card) :
       entry S (r + 1) - entry S 0 = a * (entry S r - entry S 0) := by
     have hs := h.shift (k := r) (by omega) hr (by omega)
     linear_combination hfix - hs
-  have ha : 1 < a := by
-    by_contra! hle
-    have hmul : a * d ≤ d := by simpa using mul_le_mul_of_nonneg_right hle hd.le
-    have hstep : entry S 2 - entry S 0 = a * d := hgap 1 (by omega) (by omega)
-    have hlt : entry S 1 < entry S 2 := entry_lt (by omega) (by omega)
-    dsimp [d] at hmul hstep
-    linarith only [hlt, hmul, hstep]
-  refine ⟨a, ha, d⁻¹, -(d⁻¹ * entry S 0), inv_pos.mpr hd, ?_⟩
-  apply zeroGeometricSet_eq_image_of_steps S (entry S) _ a (by omega)
-    (mem_iff_exists_entry S)
-  · ring
-  · calc
-      _ = d⁻¹ * d := by dsimp [d]; ring
-      _ = 1 := inv_mul_cancel₀ hd.ne'
-  · intro r hr hrn
-    calc
-      _ = d⁻¹ * (entry S (r + 1) - entry S 0) := by ring
-      _ = _ := by rw [hgap r hr hrn]; ring
+  obtain ⟨ha, himage⟩ := zeroGeometricSet_eq_image_of_gaps S (entry S) a hn
+    (mem_iff_exists_entry S) hgap (mul_pos h12 h01)
+  exact ⟨a, ha, (entry S 1 - entry S 0)⁻¹, -((entry S 1 - entry S 0)⁻¹ * entry S 0),
+    inv_pos.mpr h01, himage⟩
 
 private theorem zeroGeometricSet_reflection_of_rankMatch {S : Finset ℚ} {a b : ℚ}
     (hn : 3 ≤ S.card) (ha : 0 < a) (h : RankMatch S 0 (S.card - 2) a b) :
@@ -381,8 +391,8 @@ private theorem zeroGeometricSet_reflection_of_rankMatch {S : Finset ℚ} {a b :
   let x (r : ℕ) := entry S (S.card - 1 - r)
   have hlt (r s : ℕ) (hrs : r < s) (hs : s < S.card) : x s < x r :=
     entry_lt (by omega) (by omega)
-  let d := x 0 - x 1
-  have hd : 0 < d := sub_pos.mpr (hlt 0 1 (by omega) (by omega))
+  have h01 : x 1 - x 0 < 0 := sub_neg.mpr (hlt 0 1 (by omega) (by omega))
+  have h12 : x 2 - x 1 < 0 := sub_neg.mpr (hlt 1 2 (by omega) (by omega))
   have hx (y : ℚ) : y ∈ S ↔ ∃ r < S.card, x r = y := by
     rw [mem_iff_exists_entry]
     constructor
@@ -395,30 +405,15 @@ private theorem zeroGeometricSet_reflection_of_rankMatch {S : Finset ℚ} {a b :
     simpa only [x, Nat.sub_zero, show S.card - 2 + 1 = S.card - 1 by omega] using
       h.after (k := S.card - 2) (by omega) (by omega) le_rfl
   have hgap (r : ℕ) (hr : 1 ≤ r) (hrn : r + 1 < S.card) :
-      x 0 - x r = a * (x 0 - x (r + 1)) := by
+      x (r + 1) - x 0 = a⁻¹ * (x r - x 0) := by
     have hs : a * x (r + 1) + b = x r := by
       simpa only [x, show S.card - 1 - (r + 1) + 1 = S.card - 1 - r by omega] using
         h.shift (k := S.card - 1 - (r + 1)) (by omega) (by omega) (by omega)
+    rw [eq_inv_mul_iff_mul_eq₀ ha.ne']
     linear_combination hs - hfix
-  have hrev (r : ℕ) (hr : 1 ≤ r) (hrn : r + 1 < S.card) :
-      a⁻¹ * (x 0 - x r) = x 0 - x (r + 1) := by
-    rw [hgap r hr hrn, ← mul_assoc, inv_mul_cancel₀ ha.ne', one_mul]
-  have hk : 1 < a⁻¹ := by
-    by_contra! hle
-    have hmul : a⁻¹ * d ≤ d := by simpa using mul_le_mul_of_nonneg_right hle hd.le
-    have hstep : a⁻¹ * d = x 0 - x 2 := hrev 1 (by omega) (by omega)
-    dsimp [d] at hmul hstep
-    linarith only [hlt 1 2 (by omega) (by omega), hmul, hstep]
-  refine ⟨a⁻¹, hk, -d⁻¹, d⁻¹ * x 0, neg_neg_of_pos (inv_pos.mpr hd), ?_⟩
-  apply zeroGeometricSet_eq_image_of_steps S x _ a⁻¹ (by omega) hx
-  · ring
-  · calc
-      _ = d⁻¹ * d := by dsimp [d]; ring
-      _ = 1 := inv_mul_cancel₀ hd.ne'
-  · intro r hr hrn
-    calc
-      _ = d⁻¹ * (x 0 - x (r + 1)) := by ring
-      _ = _ := by rw [← hrev r hr hrn]; ring
+  obtain ⟨hk, himage⟩ := zeroGeometricSet_eq_image_of_gaps S x a⁻¹ hn hx hgap
+    (mul_pos_of_neg_of_neg h12 h01)
+  exact ⟨a⁻¹, hk, (x 1 - x 0)⁻¹, -((x 1 - x 0)⁻¹ * x 0), inv_lt_zero.mpr h01, himage⟩
 
 /-- **Zero-geometric copies of symmetric sets.** Let $S = \{s_0 < s_1 < \dots < s_{n-1}\}$ be a
 finite set of $n$ rational numbers, and let $i, j < n$ be such that $S$ is symmetric of type

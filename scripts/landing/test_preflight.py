@@ -2291,6 +2291,179 @@ class GitTests(unittest.TestCase):
         self.assertEqual(self.git.rev_parse(ahead), ahead)
         self.assertIn("GitHub has no refs/pull/390/head", err.getvalue())
 
+    def merge_ref(self, number: int, head: str) -> str:
+        """refs/pull/N/merge as GitHub writes it: a merge of main and `head`, its second parent."""
+        r = self.remote
+        merge = git(r.path, "commit-tree", f"{head}^{{tree}}", "-p", r.main, "-p", head, "-m", f"Merge {head}")
+        git(r.path, "update-ref", f"refs/pull/{number}/merge", merge)
+        return merge
+
+    def heads(self, number: int, head: str, entries: list[dict], only: frozenset) -> tuple[dict, list[str]]:
+        """compute's facts, and every refspec or commit it fetched."""
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        facts = {"base": "main", "queue": {"entries": entries}}
+        fetch = preflight.Git.fetch
+        with mock.patch.object(preflight.Git, "fetch", autospec=True, side_effect=fetch) as spy, \
+                mock.patch("sys.stderr", new_callable=io.StringIO):
+            preflight.compute(self.git, facts, number, head, self.git.rev_parse("refs/preflight/main"), only)
+        return facts, [spec for call in spy.call_args_list for spec in call.args[1]]
+
+    def test_a_head_without_its_pull_ref_that_its_merge_ref_confirms(self):
+        """A queued pull request without refs/pull/N/head: ls-remote finds it missing, so no fetch asks for it (and no
+        error text is read), and its head, fetched by its commit, is refs/pull/N/merge's second parent."""
+        r = self.remote
+        ahead = r.pull(392, {"notes.txt": "ahead\n"})
+        git(r.path, "update-ref", "-d", "refs/pull/392/head")
+        self.merge_ref(392, ahead)
+        head = r.pull(393, {"MathlibExt/A.lean": "namespace Foo\ndef a := 393\nend Foo\n"})
+        facts, asked = self.heads(393, head, [{"number": 392, "position": 1, "head": ahead}], frozenset({"conflicts"}))
+        self.assertNotIn("+refs/pull/392/head:refs/preflight/pr/392", asked)
+        self.assertIn("+refs/pull/393/head:refs/preflight/pr/393", asked)
+        self.assertIn(ahead, asked)
+        self.assertNotIn("unread_heads", facts)
+        self.assertEqual([e["number"] for e in facts["simulation"]["entries"]], [392])
+
+    def test_a_head_that_its_merge_ref_contradicts(self):
+        """refs/pull/N/merge merging another commit than the head GitHub reports: the run fails on it, closed, for a
+        queued pull request and for this one, with --only imports too."""
+        r = self.remote
+        ahead = r.pull(394, {"notes.txt": "ahead\n"})
+        other = r.pull(395, {"notes.txt": "other\n"})
+        git(r.path, "update-ref", "-d", "refs/pull/394/head")
+        merge = self.merge_ref(394, other)
+        head = r.pull(396, {"MathlibExt/A.lean": "namespace Foo\ndef a := 396\nend Foo\n"})
+        facts, _ = self.heads(396, head, [{"number": 394, "position": 1, "head": ahead}], frozenset({"conflicts"}))
+        self.assertEqual(facts["unread_heads"], [f"#394: its head {ahead[:10]}, fetched by its commit, is not the "
+                                                 f"second parent of refs/pull/394/merge ({other[:10]})"])
+        self.assertNotIn("simulation", facts)
+        result = preflight.evaluate(ready_facts(unread_heads=facts["unread_heads"]), NOW)
+        failed = [c["name"] for c in result["checks"] if not c["ok"]]
+        self.assertEqual((result["verdict"], failed), ("NOT READY", ["heads"]))
+        git(r.path, "update-ref", "-d", "refs/pull/396/head")
+        git(r.path, "update-ref", "refs/pull/396/merge", merge)  # merges #395's head, not #396's
+        facts, _ = self.heads(396, head, [], frozenset({"imports"}))
+        self.assertIn("is not the second parent of refs/pull/396/merge", facts["unread_heads"][0])
+        self.assertNotIn("imports", facts)
+
+    def test_a_head_that_cannot_be_fetched(self):
+        """A head GitHub reports that the remote does not have, by any ref or commit, or that is no commit: the run
+        fails on it, closed, and does not stop (exit status 2)."""
+        r = self.remote
+        head = r.pull(398, {"MathlibExt/A.lean": "namespace Foo\ndef a := 398\nend Foo\n"})
+        facts, _ = self.heads(398, head, [{"number": 399, "position": 1, "head": "e" * 40}], frozenset({"conflicts"}))
+        self.assertEqual(len(facts["unread_heads"]), 1)
+        self.assertTrue(facts["unread_heads"][0].startswith("#399: its head eeeeeeeeee could not be fetched by its "
+                                                            "commit ("))
+        self.assertNotIn("simulation", facts)
+        tree = git(r.path, "rev-parse", f"{head}^{{tree}}")  # in the clone, with the head fetched above
+        facts, _ = self.heads(398, head, [{"number": 400, "position": 1, "head": tree}], frozenset({"conflicts"}))
+        self.assertEqual(facts["unread_heads"], [f"#400: its head {tree[:10]} is not a commit"])
+
+    def cli(self, number: int, head: str, entries: list[dict], *args: str) -> tuple[int, str]:
+        """preflight's exit status and output for this pull request, its other facts ready, compute run here."""
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        main = self.git.rev_parse("refs/preflight/main")
+
+        def gather(gh, git_, pr, now, only, task):
+            facts = {key: value for key, value in ready_facts(pr=number, head=head).items()
+                     if key not in ("simulation", "files", "duplicates", "imports", "copy_differs", "main")}
+            facts.update(queue={"entries": entries, "own": None}, only=None if only is None else sorted(only))
+            preflight.compute(self.git, facts, number, head, main, only)
+            return facts
+
+        out = io.StringIO()
+        with mock.patch.object(preflight, "read_token", return_value="t"), \
+                mock.patch.object(preflight, "GitHub", return_value=FakeGitHub({})), \
+                mock.patch.object(preflight, "gather", side_effect=gather), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            status = preflight.main([str(number), "--git-dir", str(Path(self.tmp.name, "cli", "repo.git")), *args],
+                                    now=NOW)
+        return status, out.getvalue()
+
+    def test_a_pull_ref_that_vanishes_after_the_listing(self):
+        """refs/pull/N/head listed, then gone before the fetch: preflight lists the refs again and fetches that head by
+        its commit, checked as any other, so the run ends with a verdict (exit status 0 or 1), never 2, for a queued
+        pull request and for this one, with --only imports too."""
+        r = self.remote
+        ahead = r.pull(406, {"notes.txt": "ahead\n"})
+        head = r.pull(407, {"MathlibExt/A.lean": "namespace Foo\ndef a := 407\nend Foo\n"})
+        r.pull(408, {"notes.txt": "408\n"})
+        listing = preflight.Git.pull_refs
+
+        def run(vanished: int, *call) -> tuple[int, str]:
+            first = []
+
+            def listed_then_gone(git_, numbers):
+                refs = listing(git_, numbers)
+                if not first:
+                    first.append(True)
+                    git(r.path, "update-ref", "-d", f"refs/pull/{vanished}/head")
+                return refs
+
+            with mock.patch.object(preflight.Git, "pull_refs", autospec=True, side_effect=listed_then_gone):
+                return self.cli(*call)
+
+        status, out = run(406, 407, head, [{"number": 406, "position": 1, "head": ahead}])
+        self.assertIn(status, (0, 1))
+        self.assertNotIn("FAIL  heads", out)
+        status, out = run(408, 408, "e" * 40, [], "--only", "imports")  # gone, and its head cannot be fetched
+        self.assertEqual(status, 1)
+        self.assertIn("FAIL  heads", out)
+        self.assertIn("#408: its head eeeeeeeeee could not be fetched by its commit", out)
+
+    def test_a_merge_ref_that_appears_before_the_last_failed_fetch(self):
+        """A first fetch that fails, then, between the second listing and the second fetch, refs/pull/N/head gone and
+        a refs/pull/N/merge that contradicts the head: a fresh listing's merge ref still decides (exit status 1, NOT
+        READY), with --only imports and in a full run."""
+        r = self.remote
+        other = r.pull(410, {"notes.txt": "other\n"})
+        listing, fetch = preflight.Git.pull_refs, preflight.Git.fetch
+
+        def run(number: int, *args: str) -> tuple[int, str]:
+            head = r.pull(number, {"MathlibExt/A.lean": f"namespace Foo\ndef a := {number}\nend Foo\n"})
+            listings, ref_fetches = [], []
+
+            def listed(git_, numbers):
+                refs = listing(git_, numbers)
+                listings.append(numbers)
+                if len(listings) == 2:  # its head ref gone, and a merge ref that merges another head
+                    git(r.path, "update-ref", "-d", f"refs/pull/{number}/head")
+                    self.merge_ref(number, other)
+                return refs
+
+            def fetched(git_, refspecs):
+                if refspecs[0].startswith("+refs/pull/"):
+                    ref_fetches.append(refspecs)
+                    if len(ref_fetches) == 1:
+                        raise preflight.Failure("git fetch: a failure that passes")
+                return fetch(git_, refspecs)
+
+            with mock.patch.object(preflight.Git, "pull_refs", autospec=True, side_effect=listed), \
+                    mock.patch.object(preflight.Git, "fetch", autospec=True, side_effect=fetched):
+                status, out = self.cli(number, head, [], *args)
+            self.assertEqual((len(listings), len(ref_fetches)), (3, 2))  # no third fetch by a pull ref
+            return status, out
+
+        for number, args in ((411, ["--only", "imports"]), (412, [])):
+            status, out = run(number, *args)
+            self.assertEqual(status, 1, out)
+            self.assertIn("FAIL  heads", out)
+            self.assertIn(f"is not the second parent of refs/pull/{number}/merge", out)
+
+    def test_its_own_head_without_its_pull_ref(self):
+        """This pull request without refs/pull/N/head: its head is fetched by its commit, checked against
+        refs/pull/N/merge, or alone when GitHub has no such ref (it drops it while a pull request conflicts)."""
+        r = self.remote
+        head = r.pull(404, {"MathlibExt/A.lean": "namespace Foo\ndef a := 404\nend Foo\n"})
+        git(r.path, "update-ref", "-d", "refs/pull/404/head")
+        self.merge_ref(404, head)
+        facts, asked = self.heads(404, head, [], frozenset({"conflicts"}))
+        self.assertEqual((asked[-2:], "unread_heads" in facts, facts["simulation"]["main"]["clean"]),
+                         ([head, git(r.path, "rev-parse", "refs/pull/404/merge")], False, True))
+        git(r.path, "update-ref", "-d", "refs/pull/404/merge")
+        facts, _ = self.heads(404, head, [], frozenset({"imports"}))
+        self.assertEqual((facts.get("unread_heads"), facts["imports"]["found"]), (None, []))
+
     def test_its_own_change_to_code_that_main_changed_too(self):
         r = self.remote
         r.write({"scripts/x.py": "lo = 0\nmid = 1\nhi = 12\n"})
@@ -4233,6 +4406,20 @@ class EvaluateTests(unittest.TestCase):
         passed = next(c for c in preflight.evaluate(ready_facts(), NOW)["checks"] if c["name"] == "imports")
         self.assertEqual((passed["ok"], passed["detail"]), (True, "the 1 Lean file(s) of the libraries that it adds or "
                                                                   "changes import only what main's import policy allows"))
+
+    def test_heads_it_could_not_read(self):
+        """A head the clone could not read fails the run, closed, and leaves unchecked what the clone computes, in a
+        partial verdict too; the checks read from GitHub alone still run."""
+        unread = ["#6999: its head 2222222222 could not be fetched by its commit (fatal: not our ref)"]
+        result = preflight.evaluate(ready_facts(unread_heads=unread), NOW)
+        heads = next(c for c in result["checks"] if c["name"] == "heads")
+        self.assertEqual((result["verdict"], heads["ok"], heads["items"], heads["hand_check"]),
+                         ("NOT READY", False, unread, False))
+        self.assertEqual([c["name"] for c in result["checks"]], ["state", "reviews", "required checks", "heads"])
+        self.assertTrue(result["next"].startswith("run preflight again in a few minutes"))
+        partial = preflight.evaluate(ready_facts(only=["imports"], unread_heads=unread), NOW)
+        self.assertEqual(([c["name"] for c in partial["checks"]], partial["verdict"]),
+                         (["state", "heads"], "NOT READY"))
 
     def test_duplicates_it_could_not_read(self):
         """The duplicate check never passes on input it did not have: no merged tree, or no result at all."""
