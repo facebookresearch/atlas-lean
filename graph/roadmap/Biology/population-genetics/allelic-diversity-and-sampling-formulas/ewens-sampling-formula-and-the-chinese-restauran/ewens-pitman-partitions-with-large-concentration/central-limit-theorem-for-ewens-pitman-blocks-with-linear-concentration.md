@@ -14,6 +14,12 @@ $$\frac{K_n}{n} \xrightarrow{p} \mathfrak m_{\alpha,\lambda}, \qquad \frac{K_n -
 
 and the $\alpha = 0$ constants are the limits of the $\alpha > 0$ ones as $\alpha \to 0^+$.
 
+## Proof
+
+Within a row, write $K$ for the present block count and $p(K)=(\lambda n+\alpha K)/(\lambda n+k)$ for the probability of opening a block at step $k+1$. Removing the last label is inverse to seating it, so the induced count either stays at $K$ or moves to $K+1$. Its mean and variance therefore obey scalar recursions. On the time scale $k/n$, the smooth mean and variance profiles solve the corresponding differential equations. Each one-step discretization error on the unscaled count is $O(1/n)$; a uniform bound on their accumulation gives the two bounded remainders, not merely limits of the ratios.
+
+For the Gaussian limit, center each count by its own mean. At frequency $z$, the next characteristic function involves the preceding one at $(1+\alpha/(\lambda n+k))z$ and a centered Bernoulli increment. The Bernoulli variance varies with $K$, but its mean absolute deviation is $O(n^{-1/2})$ by the variance bound. At frequencies of order $n^{-1/2}$ the one-step error in the Gaussian approximation is $O(n^{-3/2})$; summing over a row makes it vanish. This proof uses only the marginal seating laws within each row. In particular it imposes no common probability space on different sample sizes.
+
 ## Sources
 
 - Claudia Contardi, Emanuele Dolera and Stefano Favaro, "Laws of large numbers and central limit theorem for Ewens-Pitman model", Electron. J. Probab. 30 (2025), 1–51, <https://doi.org/10.1214/25-EJP1457>. Numbering follows the arXiv version, arXiv:2412.11493 (2024): Theorem 1.2 and Propositions 2.1–2.3, <https://doi.org/10.48550/arXiv.2412.11493>.
