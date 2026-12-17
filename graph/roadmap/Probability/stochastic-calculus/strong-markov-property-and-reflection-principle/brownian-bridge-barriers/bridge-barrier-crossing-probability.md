@@ -10,7 +10,7 @@ $$
 x<b, \qquad y<b.
 $$
 
-Let $W$ be a standard real Brownian motion whose paths are all continuous, and let $X_t = x + \tfrac{t}{T}(y-x) + W_t - \tfrac{t}{T}W_T$ for $0\le t\le T$, the Brownian bridge from $x$ to $y$ on $[0,T]$ with unit variance rate built from $W$. Then
+Let $W$ be a standard real Brownian motion whose paths are all continuous, and let $X_t = x + \tfrac{t}{T}(y-x) + W_t - \tfrac{t}{T}W_T$ for $0\le t\le T$, the [Brownian bridge](brownian-bridge.md) from $x$ to $y$ on $[0,T]$ with unit variance rate built from $W$. Then
 
 $$
 P\Big(\max_{0\le t\le T} X_t \ge b\Big) = \exp\!\Big(-\frac{2(b-x)(b-y)}{T}\Big).
@@ -24,16 +24,7 @@ The same value holds for the strict event $\{\max_{0\le t\le T} X_t > b\}$, and 
 
 **Lower barrier.** For $a<x$ and $a<y$, $P(\min_{0\le t\le T} X_t \le a) = \exp(-2(x-a)(y-a)/T)$.
 
-## Depends on
-
-- [Brownian bridge from x to y](brownian-bridge.md)
-
-## Proof depends on
-
-- [Brownian bridge from x to y](brownian-bridge.md)
-- [Brownian density killed at a barrier](brownian-density-killed-at-a-barrier.md)
-
 ## Sources
 
 - M. Giles, [*Module 4: Monte Carlo path simulation*, slide 34, “Barrier crossing”](https://people.maths.ox.ac.uk/gilesm/mc/module_4/module_4_1.pdf#page=34), first display: with upper barrier $B$ and both endpoints below it, the exponent is $-2(B-S_n)(B-S_{n+1})/(b^2 h)$. His $b$ is volatility, $h$ the time increment.
-- P. V. Shevchenko, [“Addressing the bias in Monte Carlo pricing of multi-asset options with multiple barriers through discrete sampling,” §2.3, equations (10)–(11)](https://arxiv.org/pdf/0904.1157#page=6), *Journal of Computational Finance* 6(3) (2003), 1–20. For one asset take log-price endpoints $x,y$ and log barrier $b$. Then the two logarithmic ratios in (11) are $b-x$ and $b-y$. On that interval pinning the endpoints removes the constant drift.
+- P. V. Shevchenko, [“Addressing the bias in Monte Carlo pricing of multi-asset options with multiple barriers through discrete sampling,” §2.3, equations (10)–(11)](https://arxiv.org/pdf/0904.1157#page=6), *Journal of Computational Finance* 6(3) (2003), 1–20. For one asset take log-price endpoints $x,y$ and log barrier $b$. Then the two logarithmic ratios in (11) are $b-x$ and $b-y$. On that interval pinning the endpoints removes the constant drift. Derived here: the strict crossing, the bounds $0 < P < 1$, the boundary cases and the limits as $T \to \infty$ and $T \downarrow 0$.
