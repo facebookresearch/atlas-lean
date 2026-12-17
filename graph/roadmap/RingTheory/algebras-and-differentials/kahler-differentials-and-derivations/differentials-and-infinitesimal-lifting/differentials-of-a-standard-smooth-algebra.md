@@ -6,11 +6,15 @@ Writing $\bar x_i$ for the image of $x_i$ in $A$, the elements $\mathrm d\bar x_
 
 ## Depends on
 
+- [Standard smooth algebra](standard-smooth-algebra.md)
 - [Module of Kähler differentials](module-of-kahler-differentials.md)
+- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Proof depends on
 
 - [Exactness at the middle of the conormal sequence](../k-hler-differentials/conormal-sequence-exact-at-the-middle.md)
+- [Differentials of a quotient are reached by extending scalars](../k-hler-differentials/quotient-differentials-surjectivity.md), for the surjective map at the right-hand end of that sequence
+- [The variable differentials form a basis of a polynomial algebra’s differentials](../k-hler-differentials/basis-of-polynomial-differentials.md)
 
 ## Proof
 

@@ -24,7 +24,10 @@ When these conditions hold, $S_{\mathfrak q}$ is a regular local ring. The prime
 - [Smooth algebras are locally standard smooth](smooth-algebras-are-locally-standard-smooth.md)
 - [Kähler differentials of a standard smooth algebra](differentials-of-a-standard-smooth-algebra.md)
 - [Dimension of a relative global complete intersection over a field](relative-global-complete-intersection-dimension.md)
+- [Relative global complete intersection](relative-global-complete-intersection.md)
 - [Exactness at the middle of the conormal sequence](../k-hler-differentials/conormal-sequence-exact-at-the-middle.md) (for the matrix formulation)
+- [Nakayama's lemma for finitely generated submodules](../../../local-rings/nakayama-lemma.md)
+- [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md)
 
 ## Proof
 
@@ -35,6 +38,18 @@ Assume (2). The module $\Omega_{S/k}$ is finitely generated (Stacks Lemma 10.131
 Let $K$ be an algebraic closure of $\kappa$, with the induced embedding of $k$, and put $S_K=K\otimes_k S$. The map $S_K\to K$ sends $a\otimes s$ to $a$ times the image of $s$ under $S\to\kappa\hookrightarrow K$. It is surjective, so its kernel $\mathfrak m$ is maximal, contracts to $\mathfrak q$, and has residue field $K$. Let $y$ be its point in $\operatorname{Spec}S_K$. Pointwise dimension is invariant under field base change (Stacks Lemma 10.116.6), and at a closed point of a finite type algebra over a field it equals the dimension of the local ring (Stacks Lemma 10.114.6). Thus $\dim((S_K)_{\mathfrak m})=\dim_y(\operatorname{Spec}S_K)=d$. The identification $\Omega_{S_K/K}\cong K\otimes_k\Omega_{S/k}$ (Stacks Lemma 10.131.12) gives at most $d$ generators after base change and hence dimension at most $d$ for the fiber at $\mathfrak m$.
 
 The closed-point criterion over the algebraically closed field $K$ (Stacks Lemma 10.140.2) now makes $S_K$ smooth at $\mathfrak m$ and $(S_K)_{\mathfrak m}$ regular. Smoothness descends along the field extension at the point below $\mathfrak m$ (Stacks Lemma 10.137.17), giving (1). Moreover, $S_{\mathfrak q}\to(S_K)_{\mathfrak m}$ is a flat local map of Noetherian local rings, since it is induced by field base change and localization. Regularity descends along this map (Stacks Lemma 10.110.9).
+
+## Expansion
+
+The proof uses the facts below. The first has a page of its own, [Dimension of a relative global complete intersection over a field](relative-global-complete-intersection-dimension.md); the others are cited from the Stacks Project and need pages.
+
+- Prove that if the presentation $A = k[x_1, \ldots, x_n]/(f_1, \ldots, f_c)$ itself witnesses that $A$ is a relative global complete intersection over the field $k$, that is, if $\operatorname{Spec}(A)$ is empty or has dimension $n - c$, then $\dim_x(\operatorname{Spec}(A)) = n - c$ at every point $x$ of $\operatorname{Spec}(A)$ (used without proof in The Stacks project authors, 2026, proof of Lemma 10.140.3).
+- Prove that for a finite type algebra $S$ over a field $k$, a field extension $K/k$ and a prime of $S_K = K \otimes_k S$ lying over the prime $\mathfrak q$ of $S$, the dimension of $\operatorname{Spec}(S_K)$ at that prime equals the dimension of $\operatorname{Spec}(S)$ at $\mathfrak q$ (The Stacks project authors, 2026, Tag 00P4).
+- Prove that for a finite type algebra $S$ over a field and a maximal ideal $\mathfrak m$ of $S$, the dimension of $\operatorname{Spec}(S)$ at $\mathfrak m$ equals $\dim(S_{\mathfrak m})$ (The Stacks project authors, 2026, Tag 00OU).
+- Prove that for ring maps $R \to R'$ and $R \to S$, the canonical map $\Omega_{S/R} \otimes_R R' \to \Omega_{S \otimes_R R'/R'}$ is an isomorphism (The Stacks project authors, 2026, Tag 00RV).
+- Prove that for a finite type algebra $S$ over an algebraically closed field $k$ and a maximal ideal $\mathfrak m$ of $S$, the following are equivalent: $S_{\mathfrak m}$ is a regular local ring; $\dim_{\kappa(\mathfrak m)} \Omega_{S/k} \otimes_S \kappa(\mathfrak m) \leq \dim(S_{\mathfrak m})$; equality holds; $S$ is smooth over $k$ at $\mathfrak m$ (The Stacks project authors, 2026, Tag 00TS).
+- Prove that for a ring map $R \to S$ of finite presentation and a flat ring map $R \to R'$, the set of primes of $R' \otimes_R S$ at which $R' \to R' \otimes_R S$ is smooth is the inverse image of the set of primes of $S$ at which $R \to S$ is smooth (The Stacks project authors, 2026, Tag 00TG).
+- Prove that if $R \to S$ is a flat local homomorphism of Noetherian [local rings](../../../local-rings/local-rings-and-residue-fields/local-ring.md) and $S$ is regular, then $R$ is regular (The Stacks project authors, 2026, Tag 00OF).
 
 ## Remarks
 

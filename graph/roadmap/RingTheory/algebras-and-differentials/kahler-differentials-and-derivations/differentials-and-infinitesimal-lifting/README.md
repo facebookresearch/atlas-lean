@@ -17,6 +17,7 @@ fields in [Étale algebras and the trace form](../../norms-traces-and-discrimina
 - [Prime spectrum and residue fields of a ring](prime-spectrum-of-a-ring.md) — the Zariski topology, principal opens, and residue fields at primes.
 - [Krull dimension of a scheme at a point](krull-dimension-at-a-point.md) — the minimum Krull dimension of an open neighborhood.
 - [Kähler differentials of a standard smooth algebra](differentials-of-a-standard-smooth-algebra.md) — the variables outside an invertible Jacobian block give a basis.
+- [Relative global complete intersection](relative-global-complete-intersection.md)
 - [Dimension of a relative global complete intersection over a field](relative-global-complete-intersection-dimension.md) — a witnessing presentation gives dimension equal to the number of variables minus the number of equations at every point.
 
 ## Cotangent complexes and deformation obstructions
