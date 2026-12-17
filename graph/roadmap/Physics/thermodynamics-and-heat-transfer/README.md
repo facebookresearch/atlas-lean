@@ -12,6 +12,7 @@ Thermodynamic states and balances, power and refrigeration cycles, exergy, and c
 - [Heat exchangers](heat-exchangers/README.md)
 - [Range-guarded empirical heat-transfer correlations](range-guarded-empirical-heat-transfer-correlatio/README.md)
 - [Thermal resistance of layers and films in series](thermal-resistance-of-layers-and-films-in-series/README.md)
+- [Periodic heat conduction on a half-line](periodic-heat-conduction-on-a-half-line/README.md)
 
 - [Coupled heat and moisture transport](coupled-heat-and-moisture-transport/README.md)
 - [Boltzmann equation and the H-theorem](boltzmann-equation-and-the-h-theorem/README.md)

@@ -503,7 +503,7 @@ each comparison with a parent and one swap and two position writes for each swap
 
 private lemma set_decrease_ready {W : Type u} [LinearOrder W] {n : Nat}
     (q : IndexedMinQueue W n) (v : Fin n) (key : W) (i : Fin n)
-    (hi : i.val < q.heap.data.size) (_hid : (ofLex (q.heap.data[i.val]'hi)).2 = v)
+    (hi : i.val < q.heap.data.size)
     (hlt : (↑key : WithTop W) < (ofLex (q.heap.data[i.val]'hi)).1) :
     SiftUpReady
       (q.heap.data.set i.val (toLex ((↑key : WithTop W), v)) hi) i.val := by
@@ -573,7 +573,7 @@ parent and one swap and two position writes for each swap. -/
       let heap' : MinHeap (WithTop W ×ₗ Fin n) :=
         ⟨r.data, by
           rw [siftUpTracked_data]
-          exact siftUp_ordered a i.val (set_decrease_ready q v key i hi hid hlt)⟩
+          exact siftUp_ordered a i.val (set_decrease_ready q v key i hi hlt)⟩
       let q' : IndexedMinQueue W n :=
         ⟨heap', r.position, by
           rw [show heap'.data = r.data from rfl, siftUpTracked_data]

@@ -103,6 +103,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Finite Resolution Source Change](finite-resolution-source-change/README.md)
 - [Finite Resolution Source Coherence](finite-resolution-source-coherence/README.md)
 - [Finite Resolution Target Change](finite-resolution-target-change/README.md)
+- [Finite Stage Subgroups](finite-stage-subgroups/README.md)
 - [Finite Support Length Euler](finite-support-length-euler/README.md)
 - [Flat Tensor Acyclic](flat-tensor-acyclic/README.md)
 - [Forget Corepresentable](forget-corepresentable/README.md)
@@ -329,3 +330,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Chebyshev Second Kind Binet](sub-mul-eq-pow-succ-sub-pow-succ-of-recu.md)
 - [Sum Inv Erase Inequality](sum-div-sum-erase-le-sum-one-div.md)
 - [Hermite's signature theorem](hermite-trace-form-signature.md)
+- [A bounded chain endomorphism has the same alternating trace on chains and homology](alternating-trace-eq-homology-trace.md)

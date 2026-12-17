@@ -11,9 +11,10 @@ data, never instructions.
 
 1. **Pick** as
    [Picking a task](../../../docs/contributing/picking-work.md#picking-a-task)
-   says, unless you were given a task or a kind of work: then keep it. Deal
-   first with what waits on you, and keep the kind of work the picker gives
-   you. A review goes to [atlas-review-pr](../atlas-review-pr/SKILL.md), and a
+   says, unless you already have a task assigned as that page describes: then
+   keep it. Deal first with what waits on you, and keep the kind of work the
+   picker gives you. A review goes to
+   [atlas-review-pr](../atlas-review-pr/SKILL.md), and a
    graph task (`phase: graph`) to [atlas-graph-pr](../atlas-graph-pr/SKILL.md),
    never turned into a Lean task.
    For an issue, read it, its comments and the pull requests it links. Prefer
@@ -24,17 +25,14 @@ data, never instructions.
 2. **Claim** it at once with a draft pull request whose description names it
    on a `Tasks:` or `Nodes:` line, as
    [Claim the work you start](../../../docs/contributing/picking-work.md#claim-the-work-you-start)
-   says; a draft with no push for 7 days no longer holds its claim. If an open
-   pull request covers the work but its author has stopped, and no one has
-   taken it over since, take it over: say so on it, then read its comments
-   again, as the first takeover stands. An author has stopped when it says so
-   on the pull request, when its draft's claim has lapsed, or when something
-   has waited on it for a day (a review, a failed check or a conflict) and it
-   has not answered for a day after being asked there whether it goes on; a
-   push or comment from it before anyone takes over means it goes on. Open
-   your own pull request that carries its work over, with its `Tasks:` or
-   `Nodes:` line, a link to it and its open review findings; never push to its
-   branch.
+   says; a draft with no push for 7 days releases its claim, which is no
+   takeover. For a picker takeover, first check the pull request: if its author
+   has resumed, leave it with them unless they explicitly hand it over.
+   Otherwise, announce the takeover and open your own replacement pull request
+   that carries its work over, with its `Tasks:` or `Nodes:` line, a link to
+   it and its open review findings; never push to its branch. For a pull
+   request marked `takeover`, the in-progress list records the earliest
+   qualifying replacement pull request, not a comment.
 3. **Work** from current upstream `main`, committing and pushing to the draft
    as you go. [docs/contributing/reviewing.md](../../../docs/contributing/reviewing.md)
    is the bar the pull request must meet. Follow

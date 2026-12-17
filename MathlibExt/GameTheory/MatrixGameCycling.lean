@@ -170,7 +170,7 @@ theorem payoff_avg_sub_le {m n T : ℕ} (hT : 0 < T) (A : Matrix (Fin m) (Fin n)
 /-- **The row regret in the canonical regret vocabulary.** With the row player's played weights
 `p t` and its losses `-(A *ᵥ q t)`, the negated payoffs since the row player maximizes, the regret
 against the pure row `i` is the expected loss minus the cumulative loss of `i`. -/
-theorem rowRegret_eq_expectedLoss_sub_cumulativeLoss {m n T : ℕ} [NeZero m]
+theorem rowRegret_eq_expectedLoss_sub_cumulativeLoss {m n T : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (p : Fin T → StdSimplex ℝ (Fin m))
     (q : Fin T → StdSimplex ℝ (Fin n)) (i : Fin m) :
     rowRegret A p q i =
@@ -184,7 +184,7 @@ theorem rowRegret_eq_expectedLoss_sub_cumulativeLoss {m n T : ℕ} [NeZero m]
 /-- **The column regret in the canonical regret vocabulary.** With the column player's played
 weights `q t` and its losses `p t ᵥ* A`, the payoffs it pays since it minimizes, the regret against
 the pure column `j` is the expected loss minus the cumulative loss of `j`. -/
-theorem colRegret_eq_expectedLoss_sub_cumulativeLoss {m n T : ℕ} [NeZero n]
+theorem colRegret_eq_expectedLoss_sub_cumulativeLoss {m n T : ℕ}
     (A : Matrix (Fin m) (Fin n) ℝ) (p : Fin T → StdSimplex ℝ (Fin m))
     (q : Fin T → StdSimplex ℝ (Fin n)) (j : Fin n) :
     colRegret A p q j =

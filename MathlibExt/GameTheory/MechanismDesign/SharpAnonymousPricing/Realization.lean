@@ -279,7 +279,7 @@ end Curve
 /-! ## JQ Lemma 2 for laws -/
 
 /-- Anonymous pricing is antitone in CDFs: raising every CDF lowers every `AP(p)`, `p ≥ 0`. -/
-theorem apRevenueAt_anti {n : ℕ} {μ ν : Fin n → Measure ℝ} [∀ i, IsProbabilityMeasure (μ i)]
+theorem apRevenueAt_anti {n : ℕ} {μ ν : Fin n → Measure ℝ}
     (hle : ∀ i p, leftCDF (μ i) p ≤ leftCDF (ν i) p) {p : ℝ} (hp : 0 ≤ p) :
     apRevenueAt ν p ≤ apRevenueAt μ p := by
   unfold apRevenueAt

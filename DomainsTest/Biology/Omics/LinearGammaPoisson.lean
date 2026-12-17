@@ -87,13 +87,13 @@ private theorem fixed_depth : (model W θ 0 0).fst =
     (Measure.pi (fun _ : Fin 1 => gaussianReal 0 1)).prod (Measure.dirac 1) := by
   calc
     _ = (Measure.pi (fun _ : Fin 1 => gaussianReal 0 1)).prod (logNormalMeasure 0 0) :=
-      model_prior W θ 0 0 _
+      Measure.fst_compProd ..
     _ = _ := by rw [logNormalMeasure_zero_var, Real.exp_zero]
 
 -- The simplex prior is optional: with one coordinate it gives a unit score in the joint law.
 private theorem optional_score_prior :
     (model W θ 0 0 (softmaxLaw (iidGaussianScores (Fin 1)))).fst =
       (softmaxLaw (iidGaussianScores (Fin 1)) : Measure (Fin 1 → ℝ)).prod (Measure.dirac 1) := by
-  rw [model_prior, logNormalMeasure_zero_var, Real.exp_zero]
+  rw [model, Measure.fst_compProd, logNormalMeasure_zero_var, Real.exp_zero]
 
 end Domains.Biology.Omics.LinearGammaPoisson.Tests

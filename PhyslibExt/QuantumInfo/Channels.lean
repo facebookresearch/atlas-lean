@@ -58,7 +58,7 @@ namespace PhyslibExt.QuantumInfo.Channels
 set_option autoImplicit false
 
 /-- Watrous Def. 2.13(1) with Section 1.1.2, Eq. (1.124) CP definition (arbitrary finite ancilla Z) -/
-lemma kron_id_isPositive {dIn dOut : Type*} [Fintype dIn] [Fintype dOut] [DecidableEq dIn] [Nonempty dIn] [Nonempty dOut] (Λ : CPTPMap dIn dOut) (Z : Type*) [Fintype Z] [DecidableEq Z] : (Λ.map.kron (LinearMap.id : MatrixMap Z Z ℂ)).IsPositive := by
+lemma kron_id_isPositive {dIn dOut : Type*} [Fintype dIn] [Fintype dOut] [DecidableEq dIn] (Λ : CPTPMap dIn dOut) (Z : Type*) [Fintype Z] [DecidableEq Z] : (Λ.map.kron (LinearMap.id : MatrixMap Z Z ℂ)).IsPositive := by
   exact Λ.cp.of_Fintype Z
 
 /-- Watrous Def. 2.13 (channel = CP and TP linear map) <-> Physlib CPTPMap -/
