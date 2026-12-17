@@ -24,7 +24,7 @@ Prerequisites:
 
 - [Kingman's coalescent on the natural numbers](kingman-coalescent-on-n-as-a-time-indexed-cadlag.md)
 - [From the paintbox to the partitions of the coalescent](bridge-from-the-shared-paintbox-to-the-coalescen.md)
-- [Kingman's paintbox representation of exchangeable random partitions](../../../Probability/foundations/exchangeable-random-partitions/kingman-paintbox-representation-of-exchangeable.md)
+- [Kingman paintbox representation of exchangeable random partitions](../../../Probability/foundations/exchangeable-random-partitions/kingman-paintbox-representation-of-exchangeable.md)
 
 ## Sources
 
