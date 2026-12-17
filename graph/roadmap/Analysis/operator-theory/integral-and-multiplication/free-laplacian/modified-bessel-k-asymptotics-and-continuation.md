@@ -21,4 +21,4 @@ None.
 
 ## Sources
 
-- F. W. J. Olver, D. W. Lozier, R. F. Boisvert, and C. W. Clark, *NIST Digital Library of Mathematical Functions*, Release 1.2.9, 2026-12-15, <https://dlmf.nist.gov/>: Equations 10.27.3, 10.30.2, 10.30.3, 10.32.9, 10.39.2 and 10.40.2.
+- F. W. J. Olver, D. W. Lozier, R. F. Boisvert, and C. W. Clark, *NIST Digital Library of Mathematical Functions*, Release 1.2.9, 2026-12-15, <https://dlmf.nist.gov/>: §10.27, Equation 10.27.3; §10.30, Equations 10.30.2 and 10.30.3; §10.32, Equation 10.32.9; §10.39, Equation 10.39.2; §10.40, Equation 10.40.2.
