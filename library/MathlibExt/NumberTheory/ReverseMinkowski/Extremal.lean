@@ -34,7 +34,7 @@ intermediate rank and determinant `1`.
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024, Proposition 2.5 and the proof of Proposition 4.14.
+  2024; arXiv:1611.05979v6, Proposition 2.5 and the proof of Proposition 4.14.
 -/
 
 @[expose] public section
@@ -51,8 +51,10 @@ section Gram
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- If `c ‖x‖ ≤ ‖A x‖` for all `x`, then `c ^ (2 j) det G(v) ≤ det G(A ∘ v)` for every family `v`
-of `j` vectors, where `G` denotes the Gram matrix. -/
+/-- **Gram determinants under a map that does not shrink much.** Let $E$ be a real inner product
+space, $A : E \to E$ a linear map and $c \ge 0$ with $c\|x\| \le \|Ax\|$ for every $x \in E$. For
+every family $v_1, \dots, v_j$ of vectors of $E$, $c^{2j} \det G(v) \le \det G(Av)$, where
+$G(v) = (\langle v_i, v_k \rangle)_{i,k}$ is the Gram matrix and $Av = (Av_1, \dots, Av_j)$. -/
 theorem le_det_gram_comp {j : ℕ} (A : E →ₗ[ℝ] E) {c : ℝ} (hc : 0 ≤ c)
     (hA : ∀ x, c * ‖x‖ ≤ ‖A x‖) (v : Fin j → E) :
     c ^ (2 * j) * (Matrix.gram ℝ v).det ≤ (Matrix.gram ℝ (A ∘ v)).det := by
@@ -125,8 +127,10 @@ theorem le_det_gram_comp {j : ℕ} (A : E →ₗ[ℝ] E) {c : ℝ} (hc : 0 ≤ c
   calc c ^ (2 * j) * R.det ^ 2 = R.det ^ 2 * c ^ (2 * j) := by ring
     _ ≤ R.det ^ 2 * ∏ k, hG.eigenvalues k := mul_le_mul_of_nonneg_left hprod (sq_nonneg _)
 
-/-- For a family `v` of `finrank ℝ E` vectors and a linear map `A`,
-`det G(A ∘ v) = (det A) ^ 2 det G(v)`, where `G` denotes the Gram matrix. -/
+/-- **Gram determinants of a basis under a linear map.** Let $E$ be a real inner product space of
+finite dimension $n$, $A : E \to E$ a linear map and $(v_i)_{i \in I}$ a family of vectors of $E$
+indexed by a finite set with $n$ elements. Then $\det G(Av) = (\det A)^2 \det G(v)$, where
+$G(v) = (\langle v_i, v_k \rangle)_{i,k}$ is the Gram matrix and $Av = (Av_i)_{i \in I}$. -/
 theorem det_gram_comp_of_card_eq [FiniteDimensional ℝ E] {ι : Type*} [Fintype ι] [DecidableEq ι]
     (A : E →ₗ[ℝ] E) (v : ι → E) (hcard : Fintype.card ι = finrank ℝ E) :
     (Matrix.gram ℝ (A ∘ v)).det = (LinearMap.det A) ^ 2 * (Matrix.gram ℝ v).det := by
@@ -158,8 +162,14 @@ section Voronoi
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 omit [FiniteDimensional ℝ E] in
-/-- If `x` satisfies the inequalities defining the Voronoi cell of `ℤ B` strictly, then `x` lies
-in the Voronoi cell of `ℤ B'` for every `B'` close enough to `B`. -/
+/-- **Interior points of a Voronoi cell stay inside under small changes of the lattice.** Let $E$ be
+a real inner product space and $n$ its dimension ($n = 0$ when $E$ is infinite-dimensional). For a
+family $b = (b_1, \dots, b_n)$ of vectors of $E$, write
+$\Lambda(b) = \mathbb{Z}b_1 + \dots + \mathbb{Z}b_n$ for the subgroup it generates. Let $b \in E^n$
+be linearly independent over $\mathbb{R}$ and $x \in E$ with $\langle x, y \rangle < \|y\|^2/2$ for
+every nonzero $y \in \Lambda(b)$. Then every $b'$ in some neighborhood of $b$ in $E^n$ has $x$ in
+the Voronoi cell $V(\Lambda(b')) = \{z \in E : \langle z, y \rangle \le \|y\|^2/2 \text{ for all } y
+\in \Lambda(b')\}$. -/
 theorem eventually_mem_voronoiCell {B : Fin (finrank ℝ E) → E} (hB : LinearIndependent ℝ B)
     {x : E} (hx : ∀ y ∈ span ℤ (Set.range B), y ≠ 0 → ⟪x, y⟫ < ‖y‖ ^ 2 / 2) :
     ∀ᶠ B' in 𝓝 B, x ∈ voronoiCell (span ℤ (Set.range B')) := by
@@ -263,8 +273,13 @@ theorem eventually_mem_voronoiCell {B : Fin (finrank ℝ E) → E} (hB : LinearI
 
 variable [MeasurableSpace E] [BorelSpace E]
 
-/-- Almost every point of the Voronoi cell of `ℤ B` satisfies its defining inequalities
-strictly: the other points lie on countably many hyperplanes. -/
+/-- **The defining inequalities of a Voronoi cell are almost everywhere strict.** Let $E$ be a real
+inner product space of finite dimension $n$, with the Lebesgue measure that its inner product
+defines. For a family $b = (b_1, \dots, b_n)$ of vectors of $E$, write
+$\Lambda(b) = \mathbb{Z}b_1 + \dots + \mathbb{Z}b_n$ for the subgroup it generates. For every
+$b \in E^n$ and almost every $x \in E$: if $x$ lies in the Voronoi cell $V(\Lambda(b)) = \{z \in E :
+\langle z, y \rangle \le \|y\|^2/2 \text{ for all } y \in \Lambda(b)\}$, then
+$\langle x, y \rangle < \|y\|^2/2$ for every nonzero $y \in \Lambda(b)$. -/
 theorem ae_mem_strict_of_mem_voronoiCell (B : Fin (finrank ℝ E) → E) :
     ∀ᵐ x, x ∈ voronoiCell (span ℤ (Set.range B)) →
       ∀ y ∈ span ℤ (Set.range B), y ≠ 0 → ⟪x, y⟫ < ‖y‖ ^ 2 / 2 := by
@@ -303,9 +318,16 @@ theorem ae_mem_strict_of_mem_voronoiCell (B : Fin (finrank ℝ E) → E) :
   · exact absurd (Set.mem_biUnion
       (show y ∈ (span ℤ (Set.range B) : Set E) \ {0} from ⟨hy, hy0⟩) h) hx
 
-/-- **Lower semicontinuity of the Voronoi mass.** For `s > 0`, the function
-`B ↦ γ_s(V(ℤ B))` is lower semicontinuous at every linearly independent family `B` of
-`finrank ℝ E` vectors. -/
+/-- **Lower semicontinuity of the Gaussian measure of the Voronoi cell.** Let $E$ be a real inner
+product space of finite dimension $n$ and $s > 0$. For a family $b = (b_1, \dots, b_n)$ of vectors
+of $E$, write $\Lambda(b) = \mathbb{Z}b_1 + \dots + \mathbb{Z}b_n$ for the subgroup it generates. At
+every $b \in E^n$ that is linearly independent over $\mathbb{R}$, the function
+$b' \mapsto \gamma_s(V(\Lambda(b')))$ on $E^n$ is lower semicontinuous, where $V(\Lambda) = \{x \in
+E : \langle x, y \rangle \le \|y\|^2/2 \text{ for all } y \in \Lambda\}$ is the Voronoi cell.
+
+The Gaussian measure of a set $S \subseteq E$ with parameter $s > 0$ is
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \|x\|^2/s^2}\,dx$, for the Lebesgue measure that the inner
+product of $E$ defines and $n = \dim E$. -/
 theorem gaussMass_voronoiCell_lowerSemicontinuousAt {s : ℝ} (hs : 0 < s)
     {B : Fin (finrank ℝ E) → E} (hB : LinearIndependent ℝ B) :
     LowerSemicontinuousAt
@@ -368,8 +390,16 @@ section Nonempty
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- **A stable lattice.** The `ℤ`-span of an orthonormal basis is stable, so `stableBases E` is
-nonempty when `finrank ℝ E ≥ 1`. -/
+/-- **Short bases of stable lattices exist.** Let $E$ be a real inner product space of finite
+dimension $n \ge 1$. Then the set $\mathcal{B}(E)$ of families $b = (b_1, \dots, b_n) \in E^n$ that
+are linearly independent over $\mathbb{R}$, satisfy $\|b_i\| \le C_n$ for every $i$, where
+$C_n = n\,(\sqrt{n}^{\,n} + 1)$, and generate a stable subgroup
+$\mathbb{Z}b_1 + \dots + \mathbb{Z}b_n$ is nonempty.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem exists_mem_stableBases (hn : 1 ≤ finrank ℝ E) : (stableBases E).Nonempty := by
   classical
   set o := stdOrthonormalBasis ℝ E
@@ -410,12 +440,26 @@ theorem exists_mem_stableBases (hn : 1 ≤ finrank ℝ E) : (stableBases E).None
 
 end Nonempty
 
-/-- **The extremal stable lattice.** Let `E` be a real inner product space of dimension at least
-`1` and let `s > 0`. There is a full-rank stable lattice `Ls` of `E` whose Voronoi cell has the
-least Gaussian mass `γ_s` among the Voronoi cells of all full-rank stable lattices of `E`, and
-either `Ls` is a local minimum of `A ↦ γ_s(V(A Ls))` over the continuous linear maps `A` of
-determinant `1` near the identity, or `Ls` has a primitive sublattice `L'` with
-`0 < rank L' < dim E` and `det L' = 1`. -/
+/-- **An extremal stable lattice.** Let $E$ be a real inner product space of finite dimension
+$n \ge 1$ and $s > 0$. There is a full-rank lattice $L^* \subseteq E$ (a discrete
+$\mathbb{Z}$-submodule whose real span is $E$) that is stable and has the following two properties.
+
+1. $\gamma_s(V(L^*)) \le \gamma_s(V(L))$ for every stable full-rank lattice $L \subseteq E$, where
+   $V(L) = \{x \in E : \langle x, y \rangle \le \|y\|^2/2 \text{ for all } y \in L\}$ is the Voronoi
+   cell.
+2. Either some neighborhood $U$ of the identity $I$ among the continuous linear maps $E \to E$, with
+   the operator norm, satisfies $\gamma_s(V(L^*)) \le \gamma_s(V(AL^*))$ for every $A \in U$ with
+   $\det A = 1$, where $AL^* = \{Ay : y \in L^*\}$; or $L^*$ has a primitive sublattice $L'$ (that
+   is, $L' \subseteq L^*$ and every point of $L^*$ in the real span of $L'$ lies in $L'$) with
+   $0 < \operatorname{rank} L' < n$ and $\det(L') = 1$.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$. The
+Gaussian measure of a set $S \subseteq E$ with parameter $s > 0$ is
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \|x\|^2/s^2}\,dx$, for the Lebesgue measure that the inner
+product of $E$ defines and $n = \dim E$. -/
 theorem exists_isStable_gaussMass_voronoiCell_min {E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E]
     [BorelSpace E] {s : ℝ} (hs : 0 < s) (hn : 1 ≤ finrank ℝ E) :

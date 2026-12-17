@@ -28,7 +28,8 @@ annals_reverse_minkowski (manifest `manifests/problems/annals_reverse_minkowski.
 submitter Katerina Hristova, status active) — distributed under the Apache License, Version 2.0.
 lean-eval ships no `NOTICE` file. Changes made: placed the declarations in the
 `MathlibExt.NumberTheory.ReverseMinkowskiWanted` namespace, turned the evaluation problem into a
-theorem and proved it. Mathematical statements are unchanged. Source: O. Regev,
+theorem, proved it, and added source citations to the docstrings. Mathematical statements are
+unchanged. Source: O. Regev,
 N. Stephens-Davidowitz, `A reverse Minkowski theorem`, Annals of Math, 199 (1) 2024. Statement
 taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
 AnnalsChallenge/AnnalsOfMathematics/2024-199-1-ReverseMinkowski.lean
@@ -73,13 +74,21 @@ $\mathcal{L} \subseteq \mathbb{R}^n$, the Gaussian mass of $\mathcal{L}$ at para
 $\rho_s(\mathcal{L}) = \sum_{y \in \mathcal{L}} e^{-\pi \|y\|^2 / s^2}$, where $\|y\|$ is the
 Euclidean norm.
 
-The sum is taken to be $0$ when the series is not summable. -/
+The sum is taken to be $0$ when the series is not summable.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 1, the definition of the Gaussian mass after Theorem 1.2,
+and Section 2.1 (numbering of arXiv v6); there $s > 0$. -/
 noncomputable def ρ (s : ℝ) (ℒ : Submodule ℤ ℝⁿ) : ℝ := ∑' y : ℒ, rexp (- π * ‖y‖ ^ 2 / s ^ 2)
 
 /-- **Basis matrix of a lattice.** Let $\mathcal{L} \subseteq \mathbb{R}^n$ be a discrete
 $\mathbb{Z}$-submodule of rank $m$. Its basis matrix $B(\mathcal{L})$ is the real
 $n \times m$ matrix whose $j$-th column is the $j$-th vector of a fixed, arbitrarily chosen
 $\mathbb{Z}$-basis of $\mathcal{L}$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 2.1, the basis of a lattice of rank $d$ (numbering of arXiv
+v6).
 -/
 noncomputable def B (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] :
     Matrix (Fin n) (Fin (finrank ℤ ℒ)) ℝ := (of fun i ↦ (finBasis ℤ ℒ) i).transpose
@@ -87,7 +96,11 @@ noncomputable def B (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] :
 /-- **Determinant of a lattice.** For a discrete $\mathbb{Z}$-submodule
 $\mathcal{L} \subseteq \mathbb{R}^n$ with basis matrix $B = B(\mathcal{L})$ (the real matrix whose
 columns form a fixed $\mathbb{Z}$-basis of $\mathcal{L}$), the determinant of $\mathcal{L}$ is
-$\det(\mathcal{L}) = \sqrt{\det(B^{T} B)}$. -/
+$\det(\mathcal{L}) = \sqrt{\det(B^{T} B)}$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 2.1, the determinant of a lattice (numbering of arXiv v6).
+-/
 noncomputable def determinant (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] : ℝ :=
   √ ((B ℒ).transpose * B ℒ).det
 
@@ -100,7 +113,11 @@ the Gaussian mass of $\mathcal{L}$ at parameter $1/t$ satisfies
 $\rho_{1/t}(\mathcal{L}) = \sum_{y \in \mathcal{L}} e^{-\pi t^2 \|y\|^2} \le 3/2$, where
 $\|y\|$ is the Euclidean norm.
 
-Source: O. Regev, N. Stephens-Davidowitz, `A reverse Minkowski theorem`, Annals of Math, 199 (1) 2024. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2024-199-1-ReverseMinkowski.lean Via leanprover/lean-eval@38361be, problem `annals_reverse_minkowski`.
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Theorem 1.2 (numbering of arXiv v6). The Lean statement is taken
+from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), file
+AnnalsChallenge/AnnalsOfMathematics/2024-199-1-ReverseMinkowski.lean, via leanprover/lean-eval at
+commit 38361be, problem annals_reverse_minkowski.
 -/
 public theorem theorem_1_2 (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] (hℒ : IsZLattice ℝ ℒ)
     (h : ∀ ℒ' (_hℒℒ' : ℒ' ≤ ℒ) [DiscreteTopology ℒ'], determinant ℒ' ≥ 1) :

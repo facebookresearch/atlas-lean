@@ -54,7 +54,7 @@ Gaussian weight on `V(L)` to be a positive multiple of the inner product.
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024 (arXiv:1611.05979), Section 3 and Theorem 4.12.
+  2024 (arXiv:1611.05979v6), Section 3 and Theorem 4.12.
 -/
 
 @[expose] public section
@@ -423,10 +423,19 @@ private lemma voronoiCell_inclusions_aux (L : Submodule ℤ E) [DiscreteTopology
         _ ≤ _ := mul_le_mul_of_nonneg_right h7 (by positivity)
     nlinarith
 
-/-- **Claim 3.3** (Regev–Stephens-Davidowitz). For a full-rank lattice `L` there is `ν > 1`
-such that for every linear map `A` with `‖A - 1‖ < 1 / ν`,
-`(1 - ν ‖A - 1‖) V(L) ⊆ A V(L) ⊆ (1 + ν ‖A - 1‖) V(L)` and
-`(1 - ν ‖A - 1‖) V(L) ⊆ V(A L) ⊆ (1 + ν ‖A - 1‖) V(L)`. -/
+/-- **Voronoi cells of nearby lattices.** Let $E$ be a finite-dimensional real inner product space
+and $L \subseteq E$ a full-rank lattice, that is, a discrete $\mathbb{Z}$-submodule of $E$ whose
+real span is $E$. There is $\nu > 1$ such that for every continuous linear map $A : E \to E$ with
+$\|A - I\| < 1/\nu$, writing $\varepsilon = \nu \|A - I\|$, both $A\,V(L)$ and $V(AL)$ contain
+$(1 - \varepsilon)V(L)$ and are contained in $(1 + \varepsilon)V(L)$.
+
+Continuous linear maps $A : E \to E$ carry the operator norm, $I$ is the identity map, and
+$AL = \{Ay : y \in L\}$. The Voronoi cell of a $\mathbb{Z}$-submodule $\Lambda$ is $V(\Lambda) = \{x
+\in E : \langle x, y \rangle \le \|y\|^2/2 \text{ for all } y \in \Lambda\}$, and
+$aS = \{ax : x \in S\}$ for a real $a$ and a set $S$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Claim 3.3. -/
 theorem exists_voronoiCell_inclusions (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] :
     ∃ ν : ℝ, 1 < ν ∧ ∀ A : E →L[ℝ] E, ‖A - ContinuousLinearMap.id ℝ E‖ < 1 / ν →
@@ -505,8 +514,17 @@ private lemma setIntegral_sub_setIntegral_le {f : E → ℝ} {c : ℝ} (hf0 : �
 
 /-! ### Continuity at the identity -/
 
-/-- The Gaussian mass of the Voronoi cell of `A L` is continuous in `A` at `A = 1` (a
-consequence of Claim 3.3). -/
+/-- **Continuity of the Gaussian measure of the Voronoi cell.** Let $E$ be a finite-dimensional real
+inner product space, $L \subseteq E$ a full-rank lattice, that is, a discrete $\mathbb{Z}$-submodule
+of $E$ whose real span is $E$, and $s > 0$. The function $A \mapsto \gamma_s(V(AL))$ on the
+continuous linear maps $A : E \to E$ is continuous at the identity.
+
+Continuous linear maps $A : E \to E$ carry the operator norm, $I$ is the identity map, and
+$AL = \{Ay : y \in L\}$. The Voronoi cell of a $\mathbb{Z}$-submodule $\Lambda$ is $V(\Lambda) = \{x
+\in E : \langle x, y \rangle \le \|y\|^2/2 \text{ for all } y \in \Lambda\}$. The Gaussian measure
+of a set $S \subseteq E$ with parameter $s > 0$ is
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \|x\|^2/s^2}\,dx$, for the Lebesgue measure that the inner
+product of $E$ defines and $n = \dim E$. -/
 theorem continuousAt_gaussMass_voronoiCell_map (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {s : ℝ} (hs : 0 < s) :
     ContinuousAt (fun A : E →L[ℝ] E =>
@@ -586,8 +604,18 @@ theorem continuousAt_gaussMass_voronoiCell_map (L : Submodule ℤ E) [DiscreteTo
 
 /-! ### The second-order comparison of `V(A L)` and `A V(L)` -/
 
-/-- For maps `A` near the identity with `|det A| = 1`, the Gaussian mass of the Voronoi cell of
-`A L` exceeds that of the image `A V(L)` by at most `C ‖A - 1‖²` (proof of Theorem 3.1). -/
+/-- **Comparing the Gaussian measures of $V(AL)$ and $A\,V(L)$.** Let $E$ be a finite-dimensional
+real inner product space, $L \subseteq E$ a full-rank lattice, that is, a discrete
+$\mathbb{Z}$-submodule of $E$ whose real span is $E$, and $s > 0$. There are real numbers $C$ and
+$m_0 > 0$ such that every continuous linear map $A : E \to E$ with $\|A - I\| < m_0$ and
+$|\det A| = 1$ satisfies $\gamma_s(V(AL)) \le \gamma_s(A\,V(L)) + C\|A - I\|^2$.
+
+Continuous linear maps $A : E \to E$ carry the operator norm, $I$ is the identity map, and
+$AL = \{Ay : y \in L\}$. The Voronoi cell of a $\mathbb{Z}$-submodule $\Lambda$ is $V(\Lambda) = \{x
+\in E : \langle x, y \rangle \le \|y\|^2/2 \text{ for all } y \in \Lambda\}$. The Gaussian measure
+of a set $S \subseteq E$ with parameter $s > 0$ is
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \|x\|^2/s^2}\,dx$, for the Lebesgue measure that the inner
+product of $E$ defines and $n = \dim E$. -/
 theorem gaussMass_voronoiCell_map_le (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {s : ℝ} (hs : 0 < s) :
     ∃ C m₀ : ℝ, 0 < m₀ ∧ ∀ A : E →L[ℝ] E, ‖A - ContinuousLinearMap.id ℝ E‖ < m₀ →
@@ -1013,10 +1041,25 @@ private lemma isGaussIsotropic_of_forall_orthogonal (L : Submodule ℤ E) [Discr
       div_mul_cancel₀ _ (pow_ne_zero 2 (norm_ne_zero_iff.2 hu))]
     exact mul_comm _ _
 
-/-- **Local minima of the Voronoi mass are isotropic** (Theorem 3.1 with the first half of
-Theorem 4.12 of Regev–Stephens-Davidowitz). If a full-rank lattice `L` minimizes
-`A ↦ gaussMass s (voronoiCell (A L))` among determinant-one linear maps `A` near the identity,
-then the Voronoi cell of `L` is in isotropic Gaussian position with parameter `s`. -/
+/-- **Local minima of the Gaussian measure of the Voronoi cell are isotropic.** Let $E$ be a
+finite-dimensional real inner product space, $L \subseteq E$ a full-rank lattice, that is, a
+discrete $\mathbb{Z}$-submodule of $E$ whose real span is $E$, and $s > 0$. Suppose some
+neighborhood $U$ of the identity among the continuous linear maps $E \to E$ satisfies
+$\gamma_s(V(L)) \le \gamma_s(V(AL))$ for every $A \in U$ with $\det A = 1$. Then the Voronoi cell
+$V(L)$ is in isotropic Gaussian position for the parameter $s$: there is $\alpha > 0$ with
+$\int_{V(L)} e^{-\pi \|x\|^2/s^2} \langle x, u \rangle \langle x, v \rangle\,dx = \alpha \langle u,
+v \rangle$ for all $u, v \in E$.
+
+Continuous linear maps $A : E \to E$ carry the operator norm, $I$ is the identity map, and
+$AL = \{Ay : y \in L\}$. The Voronoi cell of a $\mathbb{Z}$-submodule $\Lambda$ is $V(\Lambda) = \{x
+\in E : \langle x, y \rangle \le \|y\|^2/2 \text{ for all } y \in \Lambda\}$. The Gaussian measure
+of a set $S \subseteq E$ with parameter $s > 0$ is
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \|x\|^2/s^2}\,dx$, for the Lebesgue measure that the inner
+product of $E$ defines and $n = \dim E$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Theorem 4.12, its first assertion, stated there for the parameter
+$1/t$ with $t = 10(\log n + 2)$. -/
 theorem isGaussIsotropic_of_isLocalMin (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] {s : ℝ} (hs : 0 < s)
     (hmin : ∀ᶠ A : E →L[ℝ] E in 𝓝 (ContinuousLinearMap.id ℝ E),

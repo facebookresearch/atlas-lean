@@ -36,7 +36,7 @@ theorem of Regev and Stephens-Davidowitz uses.
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024, Section 2.4 (Lemma 2.4 and Proposition 2.5) and Section 4.
+  2024; arXiv:1611.05979v6, Section 2.4 (Lemma 2.4 and Proposition 2.5) and Section 4.
 -/
 
 @[expose] public section
@@ -54,14 +54,24 @@ section Basic
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- A `ℤ`-submodule with nonzero determinant is discrete (non-discrete ones get the junk value
-`0`). -/
+/-- **A nonzero determinant forces discreteness.** Let $E$ be a finite-dimensional real inner
+product space and $L$ a $\mathbb{Z}$-submodule of $E$ with $\det(L) \neq 0$. Then $L$ is discrete.
+
+The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis $b_1, \dots, b_k$ is
+$\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has determinant $1$), and a
+$\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem discreteTopology_of_latticeDet_ne_zero {L : Submodule ℤ E} (h : latticeDet L ≠ 0) :
     DiscreteTopology L := by
   by_contra hL
   exact h (by simp [latticeDet, hL])
 
-/-- A discrete `ℤ`-submodule of rank `0` has determinant `1`. -/
+/-- **Lattices of rank zero.** Let $E$ be a finite-dimensional real inner product space and $L$ a
+discrete $\mathbb{Z}$-submodule of $E$ of rank $0$. Then $\det(L) = 1$, the Gram determinant of the
+empty basis.
+
+The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis $b_1, \dots, b_k$ is
+$\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has determinant $1$), and a
+$\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem latticeDet_eq_one_of_finrank_eq_zero (L : Submodule ℤ E) [DiscreteTopology L]
     (h : finrank ℤ L = 0) : latticeDet L = 1 := by
   rw [latticeDet_eq_sqrt_det_gram]
@@ -89,8 +99,10 @@ private theorem mk_mem_of_mem_map_subtype {N : Submodule ℤ W} {x : E}
   exact hz
 
 omit [FiniteDimensional ℝ E] in
-/-- Moving a discrete `ℤ`-submodule of a subspace `W` into the ambient space keeps it
-discrete. -/
+/-- **Discreteness passes from a subspace to the whole space.** Let $W$ be a real subspace of a real
+inner product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of
+$E$ through the inclusion of $W$ in $E$. If a $\mathbb{Z}$-submodule $N$ of $W$ is discrete, then
+$N$ is discrete as a $\mathbb{Z}$-submodule of $E$. -/
 theorem discreteTopology_map_subtype (N : Submodule ℤ W) [DiscreteTopology N] :
     DiscreteTopology (N.map (W.subtype.restrictScalars ℤ)) := by
   refine DiscreteTopology.of_continuous_injective
@@ -101,8 +113,10 @@ theorem discreteTopology_map_subtype (N : Submodule ℤ W) [DiscreteTopology N] 
     exact Subtype.ext (congrArg (fun z : N ↦ ((z : W) : E)) h)
 
 omit [FiniteDimensional ℝ E] in
-/-- A `ℤ`-submodule of a subspace `W` whose image in the ambient space is discrete is
-discrete. -/
+/-- **Discreteness passes from the whole space to a subspace.** Let $W$ be a real subspace of a real
+inner product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of
+$E$ through the inclusion of $W$ in $E$. If a $\mathbb{Z}$-submodule $N$ of $W$ is discrete as a
+$\mathbb{Z}$-submodule of $E$, then it is discrete as a $\mathbb{Z}$-submodule of $W$. -/
 theorem discreteTopology_of_map_subtype (N : Submodule ℤ W)
     [DiscreteTopology (N.map (W.subtype.restrictScalars ℤ))] : DiscreteTopology N := by
   refine DiscreteTopology.of_continuous_injective
@@ -115,7 +129,11 @@ theorem discreteTopology_of_map_subtype (N : Submodule ℤ W)
     exact Subtype.ext (Subtype.ext h')
 
 omit [FiniteDimensional ℝ E] in
-/-- A `ℤ`-submodule `L ≤ W` of the ambient space is the image of its preimage in `W`. -/
+/-- **Submodules contained in a subspace.** Let $W$ be a real subspace of a real inner product space
+$E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of $E$ through the
+inclusion of $W$ in $E$. A $\mathbb{Z}$-submodule $L$ of $E$ contained in $W$ is a
+$\mathbb{Z}$-submodule of $W$, and regarding it again as a $\mathbb{Z}$-submodule of $E$ gives back
+$L$. -/
 theorem map_comap_subtype {L : Submodule ℤ E} (hL : L ≤ W.restrictScalars ℤ) :
     (L.comap (W.subtype.restrictScalars ℤ)).map (W.subtype.restrictScalars ℤ) = L := by
   ext x
@@ -126,19 +144,32 @@ theorem map_comap_subtype {L : Submodule ℤ E} (hL : L ≤ W.restrictScalars �
     exact ⟨⟨x, hL hx⟩, hx, rfl⟩
 
 omit [FiniteDimensional ℝ E] in
-/-- The image in the ambient space of a `ℤ`-submodule of `W` lies in `W`. -/
+/-- **Submodules of a subspace stay in it.** Let $W$ be a real subspace of a real inner product
+space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of $E$ through
+the inclusion of $W$ in $E$. Every $\mathbb{Z}$-submodule of $W$, regarded as a
+$\mathbb{Z}$-submodule of $E$, is contained in $W$. -/
 theorem map_subtype_le (N : Submodule ℤ W) :
     N.map (W.subtype.restrictScalars ℤ) ≤ W.restrictScalars ℤ :=
   fun _ hx ↦ mem_of_mem_map_subtype W hx
 
 omit [FiniteDimensional ℝ E] in
-/-- The preimage in `W` of the image of a `ℤ`-submodule of `W` is the submodule itself. -/
+/-- **Back from the whole space to the subspace.** Let $W$ be a real subspace of a real inner
+product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of $E$
+through the inclusion of $W$ in $E$. For a $\mathbb{Z}$-submodule $N$ of $W$, the points of $W$ that
+lie in $N$ regarded as a subset of $E$ are exactly the points of $N$. -/
 theorem comap_map_subtype (N : Submodule ℤ W) :
     (N.map (W.subtype.restrictScalars ℤ)).comap (W.subtype.restrictScalars ℤ) = N :=
   Submodule.comap_map_eq_of_injective Subtype.val_injective N
 
-/-- Moving a lattice of a subspace `W` into the ambient space does not change its
-determinant. -/
+/-- **The determinant does not depend on the ambient space.** Let $W$ be a real subspace of a
+finite-dimensional real inner product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a
+$\mathbb{Z}$-submodule of $E$ through the inclusion of $W$ in $E$. For a discrete
+$\mathbb{Z}$-submodule $N$ of $W$, the determinant of $N$ as a $\mathbb{Z}$-submodule of $E$ equals
+its determinant as a $\mathbb{Z}$-submodule of $W$.
+
+The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis $b_1, \dots, b_k$ is
+$\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has determinant $1$), and a
+$\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem latticeDet_map_subtype (N : Submodule ℤ W) [DiscreteTopology N] :
     latticeDet (N.map (W.subtype.restrictScalars ℤ)) = latticeDet N := by
   classical
@@ -149,15 +180,23 @@ theorem latticeDet_map_subtype (N : Submodule ℤ W) [DiscreteTopology N] :
   congr 2
 
 omit [FiniteDimensional ℝ E] in
-/-- Moving a lattice of a subspace `W` into the ambient space does not change its rank. -/
+/-- **The rank does not depend on the ambient space.** Let $W$ be a real subspace of a real inner
+product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of $E$
+through the inclusion of $W$ in $E$. A $\mathbb{Z}$-submodule $N$ of $W$ has the same rank as a
+$\mathbb{Z}$-submodule of $W$ and of $E$ (the rank of a $\mathbb{Z}$-module that is not free of
+finite rank is taken to be $0$). -/
 theorem finrank_map_subtype (N : Submodule ℤ W) :
     finrank ℤ (N.map (W.subtype.restrictScalars ℤ)) = finrank ℤ N :=
   (Submodule.equivMapOfInjective (W.subtype.restrictScalars ℤ) Subtype.val_injective
     N).finrank_eq.symm
 
 omit [FiniteDimensional ℝ E] in
-/-- Moving a lattice of a subspace `W` into the ambient space does not change its Gaussian
-mass. -/
+/-- **The Gaussian mass does not depend on the ambient space.** Let $W$ be a real subspace of a real
+inner product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of
+$E$ through the inclusion of $W$ in $E$. For every real number $s$ and every $\mathbb{Z}$-submodule
+$N$ of $W$, the Gaussian mass $\rho_s(N) = \sum_{y \in N} e^{-\pi \|y\|^2/s^2}$ is the same whether
+$N$ is regarded in $W$ or in $E$. A sum that does not converge is given the value $0$, and for
+$s = 0$ the convention $x/0 = 0$ makes every term equal to $1$. -/
 theorem latticeMass_map_subtype (s : ℝ) (N : Submodule ℤ W) :
     latticeMass s (N.map (W.subtype.restrictScalars ℤ)) = latticeMass s N := by
   unfold latticeMass
@@ -166,7 +205,16 @@ theorem latticeMass_map_subtype (s : ℝ) (N : Submodule ℤ W) :
   rw [← e.tsum_eq]
   congr 1
 
-/-- A `ℤ`-submodule of `W` is stable if and only if its image in the ambient space is. -/
+/-- **Stability does not depend on the ambient space.** Let $W$ be a real subspace of a
+finite-dimensional real inner product space $E$. A $\mathbb{Z}$-submodule of $W$ is regarded as a
+$\mathbb{Z}$-submodule of $E$ through the inclusion of $W$ in $E$. A $\mathbb{Z}$-submodule $N$ of
+$W$ is stable as a $\mathbb{Z}$-submodule of $E$ if and only if it is stable as a
+$\mathbb{Z}$-submodule of $W$.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem isStable_map_subtype_iff (N : Submodule ℤ W) :
     IsStable (N.map (W.subtype.restrictScalars ℤ)) ↔ IsStable N := by
   constructor
@@ -190,15 +238,20 @@ theorem isStable_map_subtype_iff (N : Submodule ℤ W) :
     exact h.2 _ hc
 
 omit [FiniteDimensional ℝ E] in
-/-- The real span of the image in the ambient space of a `ℤ`-submodule of `W` is the image of
-its real span in `W`. -/
+/-- **Real spans in a subspace.** Let $W$ be a real subspace of a real inner product space $E$. A
+$\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of $E$ through the inclusion
+of $W$ in $E$. For a $\mathbb{Z}$-submodule $N$ of $W$, the real span of $N$ in $E$ is the real span
+of $N$ in $W$, regarded as a subspace of $E$. -/
 theorem span_map_subtype (N : Submodule ℤ W) :
     span ℝ (N.map (W.subtype.restrictScalars ℤ) : Set E) = (span ℝ (N : Set W)).map W.subtype := by
   rw [Submodule.map_span]
   congr 1
 
 omit [FiniteDimensional ℝ E] in
-/-- If `L ≤ W` has real span `W`, then its preimage in `W` spans `W`. -/
+/-- **Full rank in a subspace.** Let $W$ be a real subspace of a real inner product space $E$. A
+$\mathbb{Z}$-submodule of $W$ is regarded as a $\mathbb{Z}$-submodule of $E$ through the inclusion
+of $W$ in $E$. If a $\mathbb{Z}$-submodule $L$ of $E$ is contained in $W$ and its real span is $W$,
+then $L$, regarded as a $\mathbb{Z}$-submodule of $W$, spans $W$ over $\mathbb{R}$. -/
 theorem span_comap_subtype_eq_top {L : Submodule ℤ E} (hL : L ≤ W.restrictScalars ℤ)
     (hspan : span ℝ (L : Set E) = W) :
     span ℝ ((L.comap (W.subtype.restrictScalars ℤ) : Submodule ℤ W) : Set W) = ⊤ := by
@@ -211,12 +264,18 @@ section Scale
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- The lattice `c • L`. -/
+/-- **Scaled lattice.** Let $E$ be a real inner product space, $c$ a real number and $L$ a
+$\mathbb{Z}$-submodule of $E$. The scaled lattice is $cL = \{cx : x \in L\}$, a
+$\mathbb{Z}$-submodule of $E$; for $c = 0$ it is $\{0\}$.
+
+Source: defined here. -/
 noncomputable abbrev scaleLattice (c : ℝ) (L : Submodule ℤ E) : Submodule ℤ E :=
   L.map ((c • LinearMap.id : E →ₗ[ℝ] E).restrictScalars ℤ)
 
 omit [FiniteDimensional ℝ E] in
-/-- For `c ≠ 0`, `x ∈ c • L` if and only if `c⁻¹ • x ∈ L`. -/
+/-- **Membership in a scaled lattice.** Let $E$ be a real inner product space. For a real number $c$
+and a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For $c \neq 0$, a vector $x \in E$
+lies in $cL$ if and only if $c^{-1}x \in L$. -/
 theorem mem_scaleLattice {c : ℝ} (hc : c ≠ 0) {L : Submodule ℤ E} {x : E} :
     x ∈ scaleLattice c L ↔ c⁻¹ • x ∈ L := by
   constructor
@@ -226,7 +285,9 @@ theorem mem_scaleLattice {c : ℝ} (hc : c ≠ 0) {L : Submodule ℤ E} {x : E} 
     exact ⟨c⁻¹ • x, hx, by simp [smul_smul, mul_inv_cancel₀ hc]⟩
 
 omit [FiniteDimensional ℝ E] in
-/-- For `c, c' ≠ 0`, `c • (c' • L) = (c c') • L`. -/
+/-- **Scaling twice.** Let $E$ be a real inner product space. For a real number $c$ and a
+$\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For nonzero real numbers $c$ and $c'$,
+$c(c'L) = (cc')L$. -/
 theorem scaleLattice_scaleLattice {c c' : ℝ} (hc : c ≠ 0) (hc' : c' ≠ 0) (L : Submodule ℤ E) :
     scaleLattice c (scaleLattice c' L) = scaleLattice (c * c') L := by
   ext x
@@ -234,26 +295,34 @@ theorem scaleLattice_scaleLattice {c c' : ℝ} (hc : c ≠ 0) (hc' : c' ≠ 0) (
     mul_inv, mul_comm c'⁻¹]
 
 omit [FiniteDimensional ℝ E] in
-/-- `1 • L = L`. -/
+/-- **Scaling by one.** Let $E$ be a real inner product space. For a real number $c$ and a
+$\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. Then $1 \cdot L = L$. -/
 theorem scaleLattice_one (L : Submodule ℤ E) : scaleLattice 1 L = L := by
   ext x
   rw [mem_scaleLattice one_ne_zero, inv_one, one_smul]
 
 omit [FiniteDimensional ℝ E] in
-/-- Scaling is monotone: `L ≤ L'` implies `c • L ≤ c • L'`. -/
+/-- **Scaling preserves inclusions.** Let $E$ be a real inner product space. For a real number $c$
+and a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For $\mathbb{Z}$-submodules
+$L \subseteq L'$ of $E$, $cL \subseteq cL'$ for every real number $c$. -/
 theorem scaleLattice_mono {c : ℝ} {L L' : Submodule ℤ E} (h : L ≤ L') :
     scaleLattice c L ≤ scaleLattice c L' :=
   Submodule.map_mono h
 
 omit [FiniteDimensional ℝ E] in
-/-- If `L` lies in a real subspace `W`, so does `c • L`. -/
+/-- **Scaling stays in a subspace.** Let $E$ be a real inner product space. For a real number $c$
+and a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. If $L$ is contained in a real
+subspace $W$ of $E$, then so is $cL$, for every real number $c$. -/
 theorem scaleLattice_le_restrictScalars {c : ℝ} {L : Submodule ℤ E} {W : Submodule ℝ E}
     (h : L ≤ W.restrictScalars ℤ) : scaleLattice c L ≤ W.restrictScalars ℤ := by
   rintro _ ⟨y, hy, rfl⟩
   exact W.smul_mem c (h hy)
 
 omit [FiniteDimensional ℝ E] in
-/-- A sublattice of `c • L` is `c • N` for the sublattice `N = c⁻¹ • (·)` of `L`. -/
+/-- **Subgroups of a scaled lattice.** Let $E$ be a real inner product space. For a real number $c$
+and a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For $c \neq 0$ and
+$\mathbb{Z}$-submodules $L$ and $N$ of $E$, $N \subseteq cL$ if and only if $c^{-1}N \subseteq L$.
+-/
 theorem le_scaleLattice_iff {c : ℝ} (hc : c ≠ 0) {L N : Submodule ℤ E} :
     N ≤ scaleLattice c L ↔ scaleLattice c⁻¹ N ≤ L := by
   constructor
@@ -268,13 +337,17 @@ theorem le_scaleLattice_iff {c : ℝ} (hc : c ≠ 0) {L N : Submodule ℤ E} :
     exact hx
 
 omit [FiniteDimensional ℝ E] in
-/-- For `c ≠ 0`, `c • (c⁻¹ • N) = N`. -/
+/-- **Undoing a scaling.** Let $E$ be a real inner product space. For a real number $c$ and a
+$\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For $c \neq 0$ and every
+$\mathbb{Z}$-submodule $N$ of $E$, $c(c^{-1}N) = N$. -/
 theorem scaleLattice_inv_scaleLattice {c : ℝ} (hc : c ≠ 0) (N : Submodule ℤ E) :
     scaleLattice c (scaleLattice c⁻¹ N) = N := by
   rw [scaleLattice_scaleLattice hc (inv_ne_zero hc), mul_inv_cancel₀ hc, scaleLattice_one]
 
 omit [FiniteDimensional ℝ E] in
-/-- Scaling by a nonzero real keeps a lattice discrete. -/
+/-- **Scaling preserves discreteness.** Let $E$ be a real inner product space. For a real number $c$
+and a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. If $c \neq 0$ and $L$ is discrete,
+then $cL$ is discrete. -/
 theorem discreteTopology_scaleLattice {c : ℝ} (hc : c ≠ 0) (L : Submodule ℤ E)
     [DiscreteTopology L] : DiscreteTopology (scaleLattice c L) := by
   refine DiscreteTopology.of_continuous_injective
@@ -286,19 +359,24 @@ theorem discreteTopology_scaleLattice {c : ℝ} (hc : c ≠ 0) (L : Submodule �
     exact Subtype.ext this
 
 omit [FiniteDimensional ℝ E] in
-/-- For `c ≠ 0`, the map `x ↦ c • x`, as a `ℤ`-linear map, is injective. -/
+/-- **Scaling is injective.** Let $E$ be a real inner product space and $c \neq 0$ a real number.
+The map $x \mapsto cx$ of $E$ to itself is injective. -/
 theorem injective_smul_restrictScalars {c : ℝ} (hc : c ≠ 0) :
     Function.Injective ((c • LinearMap.id : E →ₗ[ℝ] E).restrictScalars ℤ) :=
   fun x y hxy ↦ smul_right_injective E hc (by simpa using hxy)
 
 omit [FiniteDimensional ℝ E] in
-/-- Scaling by `c ≠ 0` does not change the rank. -/
+/-- **Scaling preserves the rank.** Let $E$ be a real inner product space. For a real number $c$ and
+a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For $c \neq 0$, $cL$ and $L$ have the
+same rank (the rank of a $\mathbb{Z}$-module that is not free of finite rank is taken to be $0$). -/
 theorem finrank_scaleLattice {c : ℝ} (hc : c ≠ 0) (L : Submodule ℤ E) :
     finrank ℤ (scaleLattice c L) = finrank ℤ L :=
   (Submodule.equivMapOfInjective _ (injective_smul_restrictScalars hc) L).finrank_eq.symm
 
 omit [FiniteDimensional ℝ E] in
-/-- Scaling by a nonzero real does not change the real span. -/
+/-- **Scaling preserves the real span.** Let $E$ be a real inner product space. For a real number
+$c$ and a $\mathbb{Z}$-submodule $L$ of $E$, $cL = \{cx : x \in L\}$. For $c \neq 0$, $cL$ and $L$
+have the same real span. -/
 theorem span_scaleLattice {c : ℝ} (hc : c ≠ 0) (L : Submodule ℤ E) :
     span ℝ (scaleLattice c L : Set E) = span ℝ (L : Set E) := by
   apply le_antisymm
@@ -322,23 +400,51 @@ section Stable
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- A stable lattice is discrete. -/
+/-- **Stable lattices are discrete.** Let $E$ be a finite-dimensional real inner product space.
+Every stable $\mathbb{Z}$-submodule of $E$ is discrete.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem IsStable.discreteTopology {L : Submodule ℤ E} (h : IsStable L) : DiscreteTopology L :=
   discreteTopology_of_latticeDet_ne_zero (by rw [h.1]; norm_num)
 
-/-- The Voronoi cell of a stable lattice contains the closed ball of radius `1/2` around `0`. -/
+/-- **The Voronoi cell of a stable lattice contains a ball.** Let $E$ be a finite-dimensional real
+inner product space and $L$ a stable $\mathbb{Z}$-submodule of $E$. Then the Voronoi cell
+$V(L) = \{x \in E : \langle x, y \rangle \le \|y\|^2/2 \text{ for all } y \in L\}$ contains the
+closed ball of radius $1/2$ about $0$.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem IsStable.closedBall_subset_voronoiCell {L : Submodule ℤ E} (h : IsStable L) :
     Metric.closedBall (0 : E) (1 / 2) ⊆ voronoiCell L :=
   MathlibExt.GeometryOfNumbers.closedBall_subset_voronoiCell fun _ hy hy0 ↦
     one_le_norm_of_isStable h hy hy0
 
-/-- A sublattice `L'` of a stable lattice with `det L' = 1` is stable. -/
+/-- **Sublattices of determinant one.** Let $E$ be a finite-dimensional real inner product space,
+$L$ a stable $\mathbb{Z}$-submodule of $E$ and $L' \subseteq L$ a subgroup with $\det(L') = 1$. Then
+$L'$ is stable.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem IsStable.of_le {L L' : Submodule ℤ E} (h : IsStable L) (hle : L' ≤ L)
     (hdet : latticeDet L' = 1) : IsStable L' :=
   ⟨hdet, fun M hM ↦ h.2 M (hM.trans hle)⟩
 
-/-- **Sublattice of a stable lattice.** For a stable lattice `L` and a sublattice `L'` with
-`det L' = 1`, the lattice `L'` moved into its real span `W` is a stable lattice of `W`. -/
+/-- **A sublattice of a stable lattice in its own span.** Let $E$ be a finite-dimensional real inner
+product space, $L$ a stable $\mathbb{Z}$-submodule of $E$ and $L' \subseteq L$ a subgroup with
+$\det(L') = 1$. Let $W$ be the real span of $L'$. Then $L'$, regarded as a $\mathbb{Z}$-submodule of
+the inner product space $W$, is stable.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem IsStable.comap_span {L L' : Submodule ℤ E} (h : IsStable L) (hle : L' ≤ L)
     (hdet : latticeDet L' = 1) :
     IsStable (L'.comap ((span ℝ (L' : Set E)).subtype.restrictScalars ℤ)) := by
@@ -347,14 +453,19 @@ theorem IsStable.comap_span {L L' : Submodule ℤ E} (h : IsStable L) (hle : L' 
   exact h.of_le hle hdet
 
 omit [FiniteDimensional ℝ E] in
-/-- The lattice `L'` moved into its real span `W` has full rank there. -/
+/-- **A lattice has full rank in its own span.** Let $E$ be a real inner product space, $L'$ a
+$\mathbb{Z}$-submodule of $E$ and $W$ its real span. Then $L'$, regarded as a $\mathbb{Z}$-submodule
+of $W$, spans $W$ over $\mathbb{R}$. -/
 theorem span_comap_span_eq_top (L' : Submodule ℤ E) :
     span ℝ ((L'.comap ((span ℝ (L' : Set E)).subtype.restrictScalars ℤ) :
       Submodule ℤ (span ℝ (L' : Set E))) : Set (span ℝ (L' : Set E))) = ⊤ :=
   span_comap_subtype_eq_top _ (fun _ hx ↦ Submodule.subset_span hx) rfl
 
-/-- For a full-rank lattice `L`, the real span of `quotLattice L L'` is the orthogonal complement
-of the real span of `L'`. -/
+/-- **The span of a quotient lattice.** Let $E$ be a finite-dimensional real inner product space.
+For $\mathbb{Z}$-submodules $L$ and $L'$ of $E$, let $W$ be the real span of $L'$ and $W^\perp$ its
+orthogonal complement; the projection $\pi_{W^\perp}(L)$ of $L$ onto $W^\perp$ is the quotient
+lattice $L/L'$ when $L'$ is primitive in $L$. If $L$ spans $E$ over $\mathbb{R}$, then the real span
+of $\pi_{W^\perp}(L)$ is $W^\perp$. -/
 theorem span_quotLattice (L L' : Submodule ℤ E) (hL : span ℝ (L : Set E) = ⊤) :
     span ℝ (quotLattice L L' : Set E) = (span ℝ (L' : Set E))ᗮ := by
   set W := span ℝ (L' : Set E)
@@ -367,9 +478,17 @@ theorem span_quotLattice (L L' : Submodule ℤ E) (hL : span ℝ (L : Set E) = �
   · intro x hx
     exact ⟨x, (Submodule.starProjection_eq_self_iff).2 hx⟩
 
-/-- **Quotient of a stable lattice.** For a stable lattice `L` and a primitive sublattice `L'`
-with `det L' = 1`, the quotient `quotLattice L L'` moved into the orthogonal complement `Wᗮ` of
-the real span `W` of `L'` is a stable lattice of `Wᗮ`. -/
+/-- **The quotient of a stable lattice.** Let $E$ be a finite-dimensional real inner product space,
+$L$ a stable $\mathbb{Z}$-submodule of $E$ and $L'$ a primitive sublattice of $L$ (that is,
+$L' \subseteq L$ and every point of $L$ in the real span of $L'$ lies in $L'$) with $\det(L') = 1$.
+Let $W$ be the real span of $L'$. Then the quotient lattice $L/L' = \pi_{W^\perp}(L)$, the
+orthogonal projection of $L$ onto the orthogonal complement $W^\perp$, is stable as a
+$\mathbb{Z}$-submodule of the inner product space $W^\perp$.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem IsStable.comap_quotLattice {L L' : Submodule ℤ E} (h : IsStable L)
     (hp : IsPrimitive L L') (hdet : latticeDet L' = 1) :
     IsStable ((quotLattice L L').comap ((span ℝ (L' : Set E))ᗮ.subtype.restrictScalars ℤ)) := by
@@ -382,14 +501,28 @@ theorem IsStable.comap_quotLattice {L L' : Submodule ℤ E} (h : IsStable L)
   · have := h.2 _ (liftLattice_le L L' M)
     rwa [latticeDet_liftLattice hp hM, hdet, one_mul] at this
 
-/-- The quotient of a full-rank lattice moved into `Wᗮ` has full rank there. -/
+/-- **A quotient lattice has full rank in its space.** Let $E$ be a finite-dimensional real inner
+product space. For $\mathbb{Z}$-submodules $L$ and $L'$ of $E$, let $W$ be the real span of $L'$ and
+$W^\perp$ its orthogonal complement; the projection $\pi_{W^\perp}(L)$ of $L$ onto $W^\perp$ is the
+quotient lattice $L/L'$ when $L'$ is primitive in $L$. If $L$ spans $E$ over $\mathbb{R}$, then
+$\pi_{W^\perp}(L)$, regarded as a $\mathbb{Z}$-submodule of $W^\perp$, spans $W^\perp$ over
+$\mathbb{R}$. -/
 theorem span_comap_quotLattice_eq_top (L L' : Submodule ℤ E) (hL : span ℝ (L : Set E) = ⊤) :
     span ℝ (((quotLattice L L').comap ((span ℝ (L' : Set E))ᗮ.subtype.restrictScalars ℤ) :
       Submodule ℤ (span ℝ (L' : Set E))ᗮ) : Set (span ℝ (L' : Set E))ᗮ) = ⊤ :=
   span_comap_subtype_eq_top _ (quotLattice_le_orthogonal L L') (span_quotLattice L L' hL)
 
-/-- **Direct sums of stable lattices.** If `L₁ ≤ W` and `L₂ ≤ Wᗮ` are stable, then `L₁ ⊔ L₂` is
-stable (Proposition 2.5 (iii) of the paper). -/
+/-- **Orthogonal sums of stable lattices.** Let $E$ be a finite-dimensional real inner product space
+and $W$ a real subspace of $E$. If $L_1 \subseteq W$ and $L_2 \subseteq W^\perp$ are stable
+$\mathbb{Z}$-submodules of $E$, then $L_1 + L_2 = \{x + y : x \in L_1,\ y \in L_2\}$ is stable.
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Proposition 2.5 (iii), stated there for direct sums. -/
 theorem IsStable.sup {W : Submodule ℝ E} {L₁ L₂ : Submodule ℤ E}
     (h₁ : L₁ ≤ W.restrictScalars ℤ) (h₂ : L₂ ≤ Wᗮ.restrictScalars ℤ) (hs₁ : IsStable L₁)
     (hs₂ : IsStable L₂) : IsStable (L₁ ⊔ L₂) := by
@@ -636,9 +769,17 @@ private theorem exists_isStable_latticeMass_le_aux {s : ℝ} (hs : 0 < s) :
       _ ≤ latticeMass s L₁ * latticeMass s M₂ :=
           mul_le_mul_of_nonneg_left hM₂mass (latticeMass_nonneg _ _)
 
-/-- **Reduction to stable lattices.** Let `L` be a full-rank lattice of a finite-dimensional real
-inner product space `E` all of whose sublattices have determinant at least `1`, and let `s > 0`.
-Then there is a full-rank stable lattice `M` of `E` with `ρ_s(L) ≤ ρ_s(M)`. -/
+/-- **Reduction to stable lattices.** Let $E$ be a finite-dimensional real inner product space,
+$L \subseteq E$ a full-rank lattice, that is, a discrete $\mathbb{Z}$-submodule of $E$ whose real
+span is $E$, such that $\det(L') \ge 1$ for every subgroup $L' \subseteq L$, and $s > 0$. Then there
+is a full-rank lattice $M \subseteq E$ that is stable and satisfies $\rho_s(L) \le \rho_s(M)$, where
+$\rho_s(L) = \sum_{y \in L} e^{-\pi \|y\|^2/s^2}$ is the Gaussian mass of $L$ at parameter $s$ (a
+sum that does not converge is given the value $0$).
+
+A $\mathbb{Z}$-submodule $L$ is stable when $\det(L) = 1$ and $\det(L') \ge 1$ for every subgroup
+$L' \subseteq L$. The determinant of a discrete $\mathbb{Z}$-submodule with $\mathbb{Z}$-basis
+$b_1, \dots, b_k$ is $\sqrt{\det(\langle b_i, b_j \rangle)_{i,j}}$ (so the zero lattice has
+determinant $1$), and a $\mathbb{Z}$-submodule that is not discrete is given determinant $0$. -/
 theorem exists_isStable_latticeMass_le {E : Type u}
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] (L : Submodule ℤ E)
     [DiscreteTopology L] [IsZLattice ℝ L]
