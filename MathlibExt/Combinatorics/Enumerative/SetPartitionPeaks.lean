@@ -158,21 +158,11 @@ private lemma tp_N4 (n k : ℕ) (f : Fin (n + 1) → Fin (k + 1))
       · intro hq
         exact hne (hlast.symm.trans hq)
       · intro i hq
-        have hlt : v.val < (f i.castSucc).val := by rw [hq, Fin.val_last]; exact hmem
-        obtain ⟨j, hjlt, hj⟩ := hfgrow i.castSucc v hlt
-        have hjlt2 : j.val < i.val := by
-          have h : j.val < (i.castSucc).val := hjlt
-          rw [Fin.val_castSucc] at h
-          exact h
-        have hne2 : j ≠ Fin.last n := by
-          intro heq
-          have hi := i.isLt
-          rw [heq, Fin.val_last] at hjlt2
-          omega
-        obtain ⟨j', hj'⟩ := (Fin.exists_castSucc_eq).mpr hne2
-        apply hv j'
-        change f j'.castSucc = v
-        rw [hj']; exact hj
+        have hlt : v.val < (Fin.init f i).val := by
+          change v.val < (f i.castSucc).val
+          rw [hq, Fin.val_last]; exact hmem
+        obtain ⟨j, _, hj⟩ := hinit_grow i v hlt
+        exact hv j hj
     have hne_all : ∀ i : Fin n, Fin.init f i ≠ Fin.last k := by
       intro i hi
       exact hv i (by rw [hvk]; exact hi)

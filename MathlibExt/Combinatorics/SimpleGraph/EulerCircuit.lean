@@ -20,6 +20,26 @@ This file proves the existence direction of Euler's theorem for finite simple gr
 
 namespace SimpleGraph
 
+/-- **Edges at a vertex of a trail.** Let $G$ be a finite simple graph with decidable vertex
+equality and adjacency, let $p$ be a trail in $G$ and let $x$ be a vertex such that every edge of
+$G$ at $x$ is an edge of $p$. Then the number of edges of $p$ that contain $x$ equals the degree
+of $x$ in $G$. -/
+private theorem Walk.IsTrail.countP_edges_eq_degree_of_forall_adj {V : Type*} [Fintype V]
+    [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj] {u v : V}
+    {p : G.Walk u v} (hp : p.IsTrail) (x : V) (h : ∀ w, G.Adj x w → s(x, w) ∈ p.edges) :
+    p.edges.countP (x ∈ ·) = G.degree x := by
+  calc
+    p.edges.countP (x ∈ ·) = (p.edges.toFinset.filter (x ∈ ·)).card :=
+      (List.Nodup.card_eq_countP (P := fun e => x ∈ e) hp.edges_nodup).symm
+    _ = (G.incidenceFinset x).card := by
+      congr 1
+      ext e
+      simp only [Finset.mem_filter, List.mem_toFinset, mem_incidenceFinset]
+      refine ⟨fun ⟨he, hxe⟩ => ⟨p.edges_subset_edgeSet he, hxe⟩, fun ⟨he, hxe⟩ => ⟨?_, hxe⟩⟩
+      obtain ⟨w, rfl⟩ := Sym2.mem_iff_exists.mp hxe
+      exact h w he
+    _ = G.degree x := G.card_incidenceFinset_eq_degree x
+
 /-- **Edges at a vertex of an Eulerian trail.** Let $G$ be a finite simple graph and let $p$ be an
 Eulerian trail in $G$, that is, a walk between any two vertices that uses every edge of $G$
 exactly once. Then for every vertex $x$, the number of edges of $p$ that contain $x$, counted
@@ -27,16 +47,9 @@ with multiplicity along $p$, equals the degree of $x$ in $G$. -/
 public theorem Walk.IsEulerian.countP_edges_eq_degree {V : Type*} [Fintype V]
     [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj] {u v : V}
     {p : G.Walk u v} (hp : p.IsEulerian) (x : V) :
-    p.edges.countP (x ∈ ·) = G.degree x := by
-  calc
-    p.edges.countP (x ∈ ·) =
-        (hp.isTrail.edgesFinset.filter (x ∈ ·)).card := by
-      rw [← Multiset.coe_countP, Multiset.countP_eq_card_filter]
-      change Multiset.card _ = Multiset.card _
-      rw [Finset.filter_val]
-    _ = (G.incidenceFinset x).card := by
-      rw [hp.edgesFinset_eq, G.incidenceFinset_eq_filter]
-    _ = G.degree x := G.card_incidenceFinset_eq_degree x
+    p.edges.countP (x ∈ ·) = G.degree x :=
+  hp.isTrail.countP_edges_eq_degree_of_forall_adj x fun _ hxw =>
+    hp.mem_edges_iff.mpr (G.mem_edgeSet.mpr hxw)
 
 /-- **Euler circuits in connected even graphs.** Every finite connected simple graph in which every
 vertex has even degree has a closed Eulerian trail, that is, a closed walk that uses every edge of
@@ -58,27 +71,8 @@ public theorem Connected.exists_isEulerian {V : Type*} [Fintype V] [DecidableEq 
     omega
   have huv : u = v := by
     by_contra huv
-    have hinc : hp.edgesFinset.filter (v ∈ ·) = G.incidenceFinset v := by
-      ext ⟨a, b⟩
-      simp only [Finset.mem_filter, mem_incidenceFinset,
-        mk'_mem_incidenceSet_iff, Sym2.mem_iff]
-      constructor
-      · rintro ⟨he, hve⟩
-        exact ⟨p.edges_subset_edgeSet he, hve⟩
-      · rintro ⟨hab, rfl | rfl⟩
-        · exact ⟨hend b hab, Or.inl rfl⟩
-        · refine ⟨?_, Or.inr rfl⟩
-          change s(a, v) ∈ p.edges
-          rw [Sym2.eq_swap]
-          exact hend a hab.symm
-    have hcount : p.edges.countP (v ∈ ·) = G.degree v := by
-      calc
-        p.edges.countP (v ∈ ·) = (hp.edgesFinset.filter (v ∈ ·)).card := by
-          rw [← Multiset.coe_countP, Multiset.countP_eq_card_filter]
-          change Multiset.card _ = Multiset.card _
-          rw [Finset.filter_val]
-        _ = (G.incidenceFinset v).card := congrArg Finset.card hinc
-        _ = G.degree v := G.card_incidenceFinset_eq_degree v
+    have hcount : p.edges.countP (v ∈ ·) = G.degree v :=
+      hp.countP_edges_eq_degree_of_forall_adj v hend
     have hp_even : Even (p.edges.countP (v ∈ ·)) := by
       rw [hcount]
       exact heven v

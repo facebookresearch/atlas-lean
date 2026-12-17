@@ -183,16 +183,21 @@ private theorem diff_mem_forms {i j : α} (hi : i ∈ M.E) (hj : j ∈ M.E) :
     indicator i - indicator j ∈ Forms M :=
   Submodule.subset_span ⟨i, hi, j, hj, rfl⟩
 
+/-- A linear map on `Set α → ℝ` that vanishes on `indicator i - indicator j` for all
+`i j ∈ M.E` vanishes on every element of `Forms M`. -/
+private theorem map_forms_eq_zero {V : Type*} [AddCommMonoid V] [Module ℝ V]
+    (L : (Set α → ℝ) →ₗ[ℝ] V)
+    (hL : ∀ i ∈ M.E, ∀ j ∈ M.E, L (indicator i - indicator j) = 0) (f : Forms M) :
+    L f.1 = 0 := by
+  refine LinearMap.eqOn_span (f := L) (g := 0) ?_ f.2
+  rintro _ ⟨i, hi, j, hj, rfl⟩
+  exact hL i hi j hj
+
 private theorem forms_endpoints (f : Forms M) : f.1 ∅ = 0 ∧ f.1 M.E = 0 := by
-  obtain ⟨f, hf⟩ := f
-  change f ∅ = 0 ∧ f M.E = 0
-  induction hf using Submodule.span_induction with
-  | mem f hf =>
-    obtain ⟨i, hi, j, hj, rfl⟩ := hf
+  refine ⟨map_forms_eq_zero M (LinearMap.proj ∅) ?_ f,
+    map_forms_eq_zero M (LinearMap.proj M.E) ?_ f⟩ <;>
+  · intro i hi j hj
     simp [indicator, hi, hj]
-  | zero => simp
-  | add f g _ _ hf hg => simp [hf, hg]
-  | smul a f _ hf => simp [hf]
 
 section Interpolation
 
@@ -571,20 +576,13 @@ private theorem gap_sum {P Q : Set α} (hP : M.IsFlat P) (hQ : M.IsFlat Q)
         simp [indicator, hn]
       rw [Finset.sum_congr rfl h]
       simp [indicator, hiP, hiQ]
-  obtain ⟨f, hf⟩ := f
-  change (∑ G ∈ T, f G.1) + f P = (T.card : ℝ) * f P + f Q
-  induction hf using Submodule.span_induction with
-  | mem f hf =>
-    obtain ⟨i, _, j, _, rfl⟩ := hf
-    simp only [Pi.sub_apply, Finset.sum_sub_distrib]
-    linear_combination incidence i - incidence j
-  | zero => simp
-  | add f g _ _ hf hg =>
-    simp only [Pi.add_apply, Finset.sum_add_distrib]
-    linear_combination hf + hg
-  | smul a f _ hf =>
-    simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
-    linear_combination a * hf
+  let L : (Set α → ℝ) →ₗ[ℝ] ℝ := ∑ G ∈ T, LinearMap.proj G.1 + LinearMap.proj P -
+    (T.card : ℝ) • LinearMap.proj P - LinearMap.proj Q
+  have h := map_forms_eq_zero M L (fun i _ j _ => by
+    simp [L, Finset.sum_sub_distrib]
+    linear_combination incidence i - incidence j) f
+  simp [L] at h
+  linear_combination h
 
 private theorem top_balanced {r : ℕ} (hr : M.eRank = r + 1)
     (S : Finset (ProperFlat M)) (f : Forms M)
@@ -899,20 +897,10 @@ private theorem weightedVars_onFlats (f : Forms M) : weightedVars M (onFlats M f
   have alpha (i : α) : weightedVars M (fun F => indicator i F.1) = alphaClass M i := by
     simp [weightedVars, indicator, alphaClass, x, finsum_eq_if, finsum_eq_sum_of_fintype,
       apply_ite, ite_smul]
-  obtain ⟨f, hf⟩ := f
-  change weightedVars M (fun F => f F.1) = 0
-  induction hf using Submodule.span_induction with
-  | mem f hf =>
-    obtain ⟨i, hi, j, hj, rfl⟩ := hf
-    change weightedVars M ((fun F => indicator i F.1) - (fun F => indicator j F.1)) = 0
-    rw [map_sub, alpha, alpha, alphaClass_eq M hi hj, sub_self]
-  | zero => exact map_zero _
-  | add f g _ _ hf hg =>
-    change weightedVars M ((fun F => f F.1) + (fun F => g F.1)) = 0
-    rw [map_add, hf, hg, add_zero]
-  | smul a f _ hf =>
-    change weightedVars M (a • fun F => f F.1) = 0
-    rw [map_smul, hf, smul_zero]
+  exact map_forms_eq_zero M ((weightedVars M).comp (LinearMap.funLeft ℝ ℝ Subtype.val))
+    (fun i hi j hj => by
+      change weightedVars M ((fun F => indicator i F.1) - (fun F => indicator j F.1)) = 0
+      rw [map_sub, alpha, alpha, alphaClass_eq M hi hj, sub_self]) f
 
 omit [M.Finite] in
 private theorem squarefree_eq_zero {S : Finset (ProperFlat M)} (hS : ¬ Chain M S) :
