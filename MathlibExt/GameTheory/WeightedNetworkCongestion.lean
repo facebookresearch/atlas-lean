@@ -145,8 +145,9 @@ private theorem cost_eq (q : Fin 2 → Path) (i : Fin 2) :
   rfl
 
 set_option hygiene false in
-/-- In `not_isPureNash`, player `i` gains by moving to the path `p`: unfold both costs at the
-profile fixed by `h0` and `h1` and compare them numerically. -/
+/-- In `not_isPureNash`, player `i` gains by moving to the path `p`: apply the equilibrium
+hypothesis `h` to that deviation, unfold both costs at the profile fixed by `h0` and `h1`, and
+compare them numerically. The macro reads the names `h`, `h0` and `h1` from the proof. -/
 local macro "deviate " i:term:max ppSpace p:term:max : tactic =>
   `(tactic| (
     have hd := h $i $p
