@@ -19,19 +19,25 @@ $$
 
 ## Depends on
 
+
 - [Temperleyan polyominos and the marked boundary approximation](kenyon-temperleyan-polyomino-and-approximation.md)
 - [Discrete analyticity and boundary data of Kenyon’s coupling function](kenyon-discrete-coupling-boundary-data.md)
 - [Fourier formula for the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-function.md)
+- [The square-lattice Kasteleyn Laplacian on the black parity classes](kenyon-square-grid-kasteleyn-laplacian.md)
 
 ## Proof depends on
+
 
 - [Discrete Dirichlet Green-function formula for Kenyon’s coupling function](kenyon-discrete-dirichlet-green-dipole.md)
 - [Large-distance asymptotics of the whole-plane domino coupling function](kenyon-whole-plane-domino-coupling-asymptotics.md)
 - [Planar Dirichlet inner product and Green's function](../gaussian-free-field/continuum-dirichlet-inner-product-and-green-function.md)
+- [Local convergence of Kenyon’s discrete harmonic conjugate modulo constants](kenyon-local-conjugate-convergence.md)
 
 ## Expansion
 
-State the convergence of scaled lattice Dirichlet Green-function differences, and the corresponding local convergence and boundary normalization of their discrete harmonic conjugates. Track the Dirichlet Green-function normalization separately from the normalization of the analytic coupling kernel. For the remaining smooth marked Jordan-domain case, state the shrinking-flat regime of §5.3: the lattice boundary must be horizontal or vertical in a neighborhood of the removed mark of radius $\delta(\varepsilon)$ tending to zero sufficiently slowly. The proof at the end of Theorem 13 uses limiting domains that coincide with $U$ outside the $2\delta$ neighborhood and are flat within the $\delta$ neighborhood. State and link the normalized-map convergence to the identity and the kernel comparison via Proposition 15, Eqs. (7)–(8). This extension is a separate prerequisite from the fixed-flat estimate, not an assertion for arbitrary Temperleyan discretizations.
+State the scaled lattice Dirichlet Green-function difference limits of Lemma 17, including the whole-plane-subtracted comparison for pairs approaching the same interior point. Use a unit point source for the unaveraged positive lattice Laplacian. Keep the continuum Dirichlet normalization separate: for the operator $-(\partial_x^2+\partial_y^2)$, the Green function has logarithmic singularity $-(2\pi)^{-1}\log|w-z|$, while the analytic coupling kernel has principal part $1/[\pi(w-z)]$. Track the sign and factor of the source difference for each white parity. The local conjugate lemma controls differences relative to an interior reference site; justify how vanishing at the removed lattice root fixes the limiting additive constant and gives the continuum boundary normalization.
+
+For the remaining smooth marked Jordan domains, state the shrinking-flat regime of §5.3 separately from the fixed-flat estimate: apart from the removed root square, the lattice boundary must be horizontal or vertical near the mark on a scale $\delta(\varepsilon)$ tending to zero sufficiently slowly. Use domains $U_\delta$ that agree with $U$ outside distance $2\delta$ of the mark and are flat within distance $\delta$. Specify the marked normalization of the maps $U_\delta\to U$, establish their convergence to the identity, and link the resulting kernel comparison via Proposition 15, Eqs. (7)–(8). This argument does not cover arbitrary Temperleyan discretizations.
 
 ## Sources
 

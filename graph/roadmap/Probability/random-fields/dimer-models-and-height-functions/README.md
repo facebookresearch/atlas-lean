@@ -30,3 +30,4 @@ Planar dimer models and Kasteleyn orientations, Pfaffian and determinant partiti
 - [Horizontal potential-kernel difference for the real domino coupling function](kenyon-plane-real-coupling-dipole.md)
 - [Vertical potential-kernel difference for the imaginary domino coupling function](kenyon-plane-imaginary-coupling-dipole.md)
 - [Kenyon’s finite Dirichlet Green function with unit-current normalization](kenyon-dirichlet-green-unit-current.md)
+- [Local convergence of Kenyon’s discrete harmonic conjugate modulo constants](kenyon-local-conjugate-convergence.md)
