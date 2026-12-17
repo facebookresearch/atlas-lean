@@ -148,7 +148,7 @@ theorem esa_PBiasedHC_of_hard {q : ℝ} (hq : q ≤ 1) (H : esa_DampingHard q) :
   pen_PBiasedHC_of_damping hq (esa_dampingWitness_of_hard H)
 
 theorem esa_dampingHard_c0 {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
-    {E : Type} [Fintype E] [DecidableEq E] [Nonempty E] (φ : ConfigSpace E → Bool) :
+    {E : Type} [Fintype E] [DecidableEq E] (φ : ConfigSpace E → Bool) :
     ∃ r : ℝ, 0 < r ∧ r < 1 ∧
       pen_dampedMass p r (fun ω => if φ ω then (1 : ℝ) else 0)
         ≤ (1 : ℝ) * OSSS.var (OSSS.bernoulliWeight p) (fun ω => if φ ω then (1 : ℝ) else 0)

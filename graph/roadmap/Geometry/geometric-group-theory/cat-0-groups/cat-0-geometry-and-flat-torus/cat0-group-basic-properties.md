@@ -29,7 +29,7 @@ Decompose into modular results following Bridson–Haefliger:
 
 - [Cartan fixed-point theorem in complete CAT(0) spaces](cartan-fixed-point-theorem-cat0.md)
 - [Metric convexity, uniqueness of geodesics, and CN inequality in CAT(0) spaces](cat-0-comparison-and-metric-convexity.md)
-- [Švarc–Milnor as a quasi-isometry](../../word-metrics-and-quasi-isometries/is-quasi-isometry.md)
+- [Švarc–Milnor as a quasi-isometry](../../actions-and-coarse-geometry/orbit-maps/is-quasi-isometry.md)
 
 ## Sources
 

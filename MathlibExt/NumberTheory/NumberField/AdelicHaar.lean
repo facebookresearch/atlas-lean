@@ -72,6 +72,7 @@ def adelicAddHaar [NumberField K] [LocallyCompactSpace (AdeleRing R K)] :
   haveI := borelSpace_adeleBorel R K
   exact Measure.addHaar
 
+omit [Module.Free ℤ R] [Module.Finite ℤ R] in
 theorem isAddHaarMeasure_adelicAddHaar [NumberField K]
     [LocallyCompactSpace (AdeleRing R K)] :
     @Measure.IsAddHaarMeasure (AdeleRing R K) _ _ (adeleBorel R K) (adelicAddHaar R K) := by
@@ -118,6 +119,7 @@ def adelicGLHaar
   haveI := borelSpace_glBorel n R K
   exact Measure.haar
 
+omit [Module.Free ℤ R] [Module.Finite ℤ R] [NumberField K] in
 theorem isHaarMeasure_adelicGLHaar
     [LocallyCompactSpace (Matrix.GeneralLinearGroup n (AdeleRing R K))] :
     @Measure.IsHaarMeasure (Matrix.GeneralLinearGroup n (AdeleRing R K)) _ _

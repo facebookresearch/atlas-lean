@@ -25,7 +25,7 @@ where $\nu_2(p)$ and $\nu_3(p)$ are the numbers of roots of $x^2+1$ and of $x^2+
 ## Proof depends on
 
 - [The Eichler–Deuring mass formula for supersingular elliptic curves](eichler-deuring-mass-formula.md)
-- [Automorphism groups of elliptic curves](../automorphism-group-of-an-elliptic-curve.md)
+- [Automorphism groups of elliptic curves](../endomorphism-rings-and-complex-multiplication/automorphism-group-of-an-elliptic-curve.md)
 - [The Deuring correspondence between supersingular curves and maximal orders](../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/deuring-correspondence.md)
 
 ## Expansion

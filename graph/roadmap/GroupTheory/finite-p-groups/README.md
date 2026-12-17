@@ -22,4 +22,8 @@ Groups of prime-power order: composition series, Frattini subgroups and Φ-exten
 - [Schur multipliers of p-groups](schur-multipliers-of-p-groups/README.md)
 - [Φ-extensions of p-groups](extensions-of-p-groups/README.md)
 - [Generalized quaternion group](is-generalized-quaternion.md)
+- [Structure and recognition of generalized quaternion groups](generalized-quaternion-groups/README.md)
 - [Frattini quotients and generators of finite p-groups](frattini-quotients-of-p-groups/README.md)
+- [Kourovka 13.19: regular p-group quotients of subdirect products](kourovka13-problem19/README.md)
+- [Kourovka 17.113: finite p-groups of deficiency zero](kourovka17-problem113/README.md)
+- [p-primary modules over finite p-groups without invariants or coinvariants](pprimary-modules-finite-pgroup/README.md)

@@ -19,8 +19,10 @@ import Mathlib.Tactic.FinCases
 /-!
 # Invariant planes for linear operators
 
-A real linear operator need not have an invariant line, but in dimension at least two it always
-has an invariant plane. The proof uses only the degree bound on irreducible real polynomials.
+Every linear operator on a finite-dimensional real vector space of dimension at least two has an
+invariant plane. This follows from
+`Module.End.exists_invariant_plane_of_irreducible_natDegree_le_two` together with Mathlib's
+`Irreducible.natDegree_le_two`, the degree bound on irreducible real polynomials.
 
 ## Main results
 

@@ -73,10 +73,10 @@ theorem ae_eq_iff_setIntegral_eq_initial_rectangles {μ : Measure (I × I)} {f g
   · rintro h _ ⟨_, ⟨a, rfl⟩, _, ⟨b, rfl⟩, rfl⟩
     exact h a b
 
-/-- **An integrable real function with zero integrals on all initial rectangles vanishes a.e.**
-Let $f$ be Lebesgue integrable on $[0,1]^2$. If its iterated integral over every rectangle
-$[0,a]\times[0,b]$ is zero, integrating first in the second coordinate, then $f$ is zero
-almost everywhere for planar Lebesgue measure.
+/-- **An integrable function with zero iterated initial-rectangle integrals vanishes a.e.**
+Let $f:[0,1]^2\to\mathbb R$ be Lebesgue integrable. If its iterated integral over
+$[0,a]\times[0,b]$ is zero for all $a,b\in[0,1]$, integrating first in the second coordinate,
+then $f$ is zero almost everywhere for planar Lebesgue measure.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
 Exercise 11.8, p. 98. -/
