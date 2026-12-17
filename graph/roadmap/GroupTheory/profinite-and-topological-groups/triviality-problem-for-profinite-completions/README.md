@@ -11,3 +11,7 @@ Undecidability of the existence of finite quotients of finitely presented groups
 - [Profinite completions do not detect solvability of the conjugacy problem](profinitely-isomorphic-pair-unsolvable-conjugacy.md)
 - [Triviality is undecidable for super-perfect groups with compact classifying space and no finite quotients](triviality-undecidable-groups-without-finite-quotients.md)
 - [Whether an inclusion of finitely presented residually finite groups induces an isomorphism of profinite completions is undecidable](profinite-isomorphism-of-inclusions-undecidable.md)
+- [Presentation obtained by attaching a copy along each generator](attach-copies-along-generators.md)
+- [Attaching copies along generators preserves and reflects triviality](attachment-preserves-triviality.md)
+- [The attachment group has no nontrivial finite quotient](attachment-excludes-finite-quotients.md)
+- [Universal central extensions preserve the absence of finite quotients](uce-preserves-no-finite-quotients.md)
