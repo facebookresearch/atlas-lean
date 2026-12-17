@@ -79,8 +79,9 @@ which also assumes `D` connected, follows from it (`WantedExt.Physics.complex_ve
   `w` here.
 - [G. K. Batchelor, *An Introduction to Fluid Dynamics*
   (Chapter 6, pp. 378–420)][batchelor1967fluid] (not read; unverified).
-- [L. D. Landau and E. M. Lifshitz, *Fluid Mechanics* (§10, pp. 26–30)][landau1987fluid] (not read;
-  unverified).
+- [L. D. Landau and E. M. Lifshitz, *Fluid Mechanics* (§10)][landau1987fluid] (not read;
+  unverified). The roadmap page and the source's form cite §10 at pp. 26–30, but the second
+  edition's table of contents puts §10 on pp. 17–25 and §11 on pp. 26–30.
 -/
 
 open Set Complex Metric Filter Topology MeasureTheory
@@ -387,8 +388,8 @@ ambient real derivatives in the directions `1` and `I`. Loop orientation is that
 parameter.
 
 The existence of primitives on disks and on simply connected domains, their uniqueness up to a
-constant, the continuations along loops with their increment, and the flux clauses are derived
-here.
+constant, the subdomain clauses on open connected sets not contained in `D`, the continuations
+along loops with their increment, and the flux clauses are derived here.
 
 Sources:
 - [D. Tong, *Fluid Mechanics* (§1.1.4, pp. 10–11)][tong2026fluids]: locally, a planar
