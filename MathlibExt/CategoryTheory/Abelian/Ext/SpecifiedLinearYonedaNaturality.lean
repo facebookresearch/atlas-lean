@@ -41,10 +41,16 @@ variable (R : Type r) [CommRing R]
 
 /-- The actual degreewise source map of the original linear Yoneda complexes. -/
 def linearYonedaSourceMap : Q.linearYonedaComplex R Y ⟶ P.linearYonedaComplex R Y where
-  f n := ModuleCat.ofHom
+  f n := ModuleCat.ofHom (R := R)
+    (X := (Q.complex.X n ⟶ Y)) (Y := (P.complex.X n ⟶ Y))
     { toFun := fun k => φ.hom.f n ≫ k
-      map_add' := by intro k k'; exact Preadditive.comp_add _ _ _
-      map_smul' := by intro c k; exact Linear.comp_smul _ _ _ }
+      map_add' := by
+        intro k k'
+        exact Preadditive.comp_add (P.complex.X n) (Q.complex.X n) Y (φ.hom.f n) k k'
+      map_smul' := by
+        intro c k
+        change φ.hom.f n ≫ (c • k) = c • (φ.hom.f n ≫ k)
+        exact Linear.comp_smul (P.complex.X n) (Q.complex.X n) Y (φ.hom.f n) c k }
   comm' i j _ := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
@@ -83,7 +89,7 @@ def linearYonedaSourceHomologyMapData (n : ℕ) :
         (linearYonedaSourceMap R P Q φ Y))
       (Q.linearYonedaHomologyDataExt R Y n) (P.linearYonedaHomologyDataExt R Y n) where
   φK := linearYonedaSourceCyclesMap R P Q φ Y n
-  φH := ((Abelian.linearExtFunctor R n).map f.op).app Y
+  φH := ((Abelian.linearExtFunctor R C n).map f.op).app Y
   commi := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
@@ -109,7 +115,7 @@ theorem linearYonedaHomologyIsoExt_source (n : ℕ) :
     HomologicalComplex.homologyMap (linearYonedaSourceMap R P Q φ Y) n ≫
         (P.linearYonedaHomologyIsoExt R Y n).hom =
       (Q.linearYonedaHomologyIsoExt R Y n).hom ≫
-        ((Abelian.linearExtFunctor R n).map f.op).app Y :=
+        ((Abelian.linearExtFunctor R C n).map f.op).app Y :=
   (linearYonedaSourceHomologyMapData R P Q φ Y n).homologyMap_comm
 
 end CategoryTheory.ProjectiveResolution
