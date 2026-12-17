@@ -38,7 +38,7 @@ example (k : ℕ) :
     (DartDiagram.empty k).crossingCount = 0 ∧
       (DartDiagram.empty k).IsAlternating ∧
         (DartDiagram.empty k).componentCount = k :=
-  ⟨DartDiagram.crossingCount_empty k, DartDiagram.isAlternating_empty k,
+  ⟨Fintype.card_pempty, DartDiagram.isAlternating_empty k,
     DartDiagram.componentCount_empty k⟩
 
 /-- One dart crossing whose adjacent darts are paired. Its two strand

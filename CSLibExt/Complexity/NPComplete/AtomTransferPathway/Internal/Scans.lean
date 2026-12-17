@@ -282,6 +282,20 @@ private theorem run_reset (b v : Bool) (w : List Bool) (l u : ℕ) (o : List Boo
   rw [hst] at h
   exact h
 
+/-- On input `a :: s :: w` with `(!a && !s) = false` (not the terminator), a run from the `first`
+state reached after the pair and slot, within `(reset + 3) * w.length + 1` steps, to `c` extends
+to a run from `first b h` to the same `c` within `(reset + 3) * (w.length + 2) + 1` steps. -/
+private theorem run_data_pair {b h a s : Bool} (hn : (!a && !s) = false) (v : Bool)
+    (w : List Bool) (reset l u : ℕ) (o : List Bool) :
+    ∃ v', ∀ {c}, RunLe prog ((reset + 3) * w.length + 1)
+          ⟨some (.first b (h || ((l == 1) && (a && b == !s)))), v',
+            st w (l - 1) (u + min l 1) o⟩ c →
+        RunLe prog ((reset + 3) * (w.length + 2) + 1)
+          ⟨some (.first b h), v, st (a :: s :: w) l u o⟩ c := by
+  obtain ⟨v', hs⟩ := run_slot b h (a && b == !s) s w l u o
+  exact ⟨v', fun hr => (((run_first.trans (run_data hn)).trans hs).le le_rfl |>.trans hr).mono
+    (by simp only [Nat.mul_add]; omega)⟩
+
 /- From a split countdown, the column scan appends closed-clause bits in reverse onto `o`.
 It runs in at most `(reset + 3) * w.length + 1` steps. -/
 theorem run (w : List Bool) (sign hit v : Bool) (reset l u : ℕ) (o : List Bool)
@@ -304,33 +318,16 @@ theorem run (w : List Bool) (sign hit v : Bool) (reset l u : ℕ) (o : List Bool
       hseq.mono (B' := (reset + 3) * (false :: false :: w).length + 1)
         (by simp only [List.length_cons, Nat.mul_add, Nat.mul_one]; omega)
   | case2 w l hit ih =>
-    obtain ⟨v', hs⟩ := run_slot sign hit false true w l u o
-    have hskip : l - 1 + (u + min l 1) = reset := by omega
-    obtain ⟨lf, us, hfinal, hr⟩ := ih v' (u + min l 1) o hskip
-    simp only [Bool.and_false, Bool.or_false] at hs
-    have hp := run_first (b := sign) (h := hit) (a := false) (v := v)
-      (w := true :: w) (l := l) (u := u) (o := o)
-    have hq := run_data (b := sign) (h := hit) (a := false) (s := true) (v := false)
-      (w := w) (l := l) (u := u) (o := o) rfl
-    have he : (false && sign == !true) = false := rfl
-    rw [he] at hq
-    refine ⟨lf, us, hfinal, ?_⟩
-    simpa only [column] using (((hp.trans hq).trans hs).le le_rfl |>.trans hr).mono
-      (B' := (reset + 3) * (false :: true :: w).length + 1)
-      (by simp only [List.length_cons, Nat.mul_add, Nat.mul_one]; omega)
+    obtain ⟨v', hp⟩ := run_data_pair (b := sign) (h := hit) (a := false) (s := true) rfl v w
+      reset l u o
+    simp only [Bool.false_and, Bool.and_false, Bool.or_false] at hp
+    obtain ⟨lf, us, hfinal, hr⟩ := ih v' (u + min l 1) o (by omega)
+    exact ⟨lf, us, hfinal, by simpa only [column, List.length_cons] using hp hr⟩
   | case3 s w l hit ih =>
-    obtain ⟨v', hs⟩ := run_slot sign hit (sign == !s) s w l u o
-    have hskip : l - 1 + (u + min l 1) = reset := by omega
-    obtain ⟨lf, us, hfinal, hr⟩ := ih v' (u + min l 1) o hskip
-    have hp := run_first (b := sign) (h := hit) (a := true) (v := v)
-      (w := s :: w) (l := l) (u := u) (o := o)
-    have hq := run_data (b := sign) (h := hit) (a := true) (s := s) (v := true)
-      (w := w) (l := l) (u := u) (o := o) rfl
-    simp only [Bool.true_and] at hq
-    refine ⟨lf, us, hfinal, ?_⟩
-    simpa only [column] using (((hp.trans hq).trans hs).le le_rfl |>.trans hr).mono
-      (B' := (reset + 3) * (true :: s :: w).length + 1)
-      (by simp only [List.length_cons, Nat.mul_add, Nat.mul_one]; omega)
+    obtain ⟨v', hp⟩ := run_data_pair (b := sign) (h := hit) (a := true) (s := s) rfl v w
+      reset l u o
+    obtain ⟨lf, us, hfinal, hr⟩ := ih v' (u + min l 1) o (by omega)
+    exact ⟨lf, us, hfinal, by simpa only [column, List.length_cons] using hp hr⟩
   | case4 w l hit h1 h2 h3 =>
     rcases w with _ | ⟨a, _ | ⟨b, w⟩⟩
     · refine ⟨l,u,hlu, ?_⟩

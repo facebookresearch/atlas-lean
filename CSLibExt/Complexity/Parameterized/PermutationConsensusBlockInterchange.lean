@@ -325,6 +325,15 @@ private lemma within_blockInterchange_succ (x y : List ℕ) (t : ℕ) :
         within (.moves .blockInterchange) z y t = true := by
   simp [within]
 
+/-- A permutation `x` of `1, …, n` other than the identity has a block-interchange
+neighbor `y`, itself a permutation of `x`, with word deficiency smaller by exactly two. -/
+private lemma exists_improving_neighbor {n : ℕ} {x : List ℕ} (hx : x.Perm (List.range' 1 n))
+    (hne : x ≠ List.range' 1 n) : ∃ y ∈ neighbors .blockInterchange x,
+      y.Perm x ∧ wordDeficiency n x = wordDeficiency n y + 2 :=
+  word_improving_neighbor n x (word_nodup hx) (mem_word_of_perm hx)
+    (word_formPerm_isFullCycle hx) (word_formPerm_isFullCycle (List.Perm.refl _))
+    fun he => hne ((word_formPerm_eq_iff hx (List.Perm.refl _)).mp he)
+
 private lemma within_identity_iff_deficiency {n : ℕ} {x : List ℕ}
     (hx : x.Perm (List.range' 1 n)) (t : ℕ) :
     within (.moves .blockInterchange) x (List.range' 1 n) t = true ↔
@@ -345,30 +354,18 @@ private lemma within_identity_iff_deficiency {n : ℕ} {x : List ℕ}
     · intro h
       by_cases hi : x = List.range' 1 n
       · exact Or.inl hi
-      · have hne : (word n x).formPerm ≠ (word n (List.range' 1 n)).formPerm :=
-          fun he => hi ((word_formPerm_eq_iff hx (List.Perm.refl _)).mp he)
-        obtain ⟨y, hy, hp, he⟩ := word_improving_neighbor n x (word_nodup hx)
-          (mem_word_of_perm hx) (word_formPerm_isFullCycle hx)
-          (word_formPerm_isFullCycle (List.Perm.refl _)) hne
+      · obtain ⟨y, hy, hp, he⟩ := exists_improving_neighbor hx hi
         exact Or.inr ⟨y,hy,(ih (hp.trans hx)).2 (by omega)⟩
 
 private lemma even_wordDeficiency {n : ℕ} {x : List ℕ} (hx : x.Perm (List.range' 1 n)) :
     ∃ k : ℕ, wordDeficiency n x = 2 * k := by
-  have step (b : ℕ) : ∀ z : List ℕ, z.Perm (List.range' 1 n) → wordDeficiency n z = b →
-      ∃ k : ℕ, b = 2 * k := by
-    induction b using Nat.strongRecOn with
-    | ind b ih =>
-      intro z hz hw
-      by_cases he : z = List.range' 1 n
-      · exact ⟨0, by simpa using hw.symm.trans ((wordDeficiency_eq_zero_iff hz).mpr he)⟩
-      · have hne : (word n z).formPerm ≠ (word n (List.range' 1 n)).formPerm :=
-          fun h => he ((word_formPerm_eq_iff hz (List.Perm.refl _)).mp h)
-        obtain ⟨y, _, hy, hdrop⟩ := word_improving_neighbor n z (word_nodup hz)
-          (mem_word_of_perm hz) (word_formPerm_isFullCycle hz)
-          (word_formPerm_isFullCycle (List.Perm.refl _)) hne
-        obtain ⟨k, hk⟩ := ih (wordDeficiency n y) (by omega) y (hy.trans hz) rfl
-        exact ⟨k + 1, by omega⟩
-  exact step _ _ hx rfl
+  by_cases he : x = List.range' 1 n
+  · exact ⟨0, by simpa using (wordDeficiency_eq_zero_iff hx).mpr he⟩
+  · obtain ⟨y, _, hy, hdrop⟩ := exists_improving_neighbor hx he
+    obtain ⟨k, hk⟩ := even_wordDeficiency (hy.trans hx)
+    exact ⟨k + 1, by omega⟩
+termination_by wordDeficiency n x
+decreasing_by omega
 
 /-- Block-interchange distance to the identity adds across a separated union. In
 sublevel-set notation a budget is feasible precisely when it can be split between the
