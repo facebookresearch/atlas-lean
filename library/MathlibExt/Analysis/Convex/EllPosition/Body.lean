@@ -44,7 +44,7 @@ convex bodies in the usual sense.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2 (Preliminaries), paragraph before Section 2.1: definition
-of a convex body and of a symmetric one. -/
+of a convex body and of a symmetric one (not read; unverified). -/
 structure IsSymmBody (K : Set E) : Prop where
   convex : Convex ℝ K
   isCompact : IsCompact K
