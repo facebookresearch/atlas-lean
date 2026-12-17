@@ -36,20 +36,23 @@ For every $\delta \in (0, 1)$, if the width satisfies $m = \Omega\bigl(n^6 / (\l
 
 ## Proof depends on
 
+
 - [Empirical neural tangent kernel](../ntk.md)
 - [Gradient-flow identity for the neural tangent kernel](../gradient-flow-identity.md)
 - [One gradient-descent step: NTK prediction with remainder](../one-step-gd-remainder.md)
 - [Square loss of a parametrized map](../sq-loss.md)
 - [Local PL condition for overparameterized nonlinear systems](../../../regularized-loss-minimization-and-sgd/nonconvex-optimization-and-landscapes/overparameterized-nonlinear-least-squares-pl.md)
 - [Infinite-width limit of the neural tangent kernel](infinite-width-ntk-limit.md)
+- [Concentration of one ReLU Gram entry at initialization](relu-gram-entry-concentration.md)
+- [Uniform perturbation bound for the ReLU Gram matrix](relu-gram-uniform-perturbation.md)
+- [Residual decay under a uniform spectral gap](ntk-residual-decay-under-gap.md)
+- [Hidden-weight displacement under a ReLU Gram spectral gap](relu-weight-displacement-under-gap.md)
 
 ## Expansion
 
-A complete expansion formalizes the bootstrap stability loop of Du et al. (2019):
-
-1. **Initialization concentration.** Apply Hoeffding's inequality and a union bound over $n^2$ pairs to show $\|H(0) - H^\infty\|_F \le \lambda_0 / 4$ with probability $1 - \delta/2$ when $m = \Omega(n^2 \lambda_0^{-2} \log(n/\delta))$.
-2. **Weight-perturbation sensitivity of the ReLU Gram matrix.** Show that if every hidden weight satisfies $\|w_r(t) - w_r(0)\|_2 \le R$, with $R \le c \delta \lambda_0 / n^2$ for a small absolute constant $c$, then with probability at least $1 - \delta$ the Gram perturbation is at most a constant times $n^2 R / \delta$, giving $\|H(t) - H(0)\|_2 < \lambda_0 / 4$ and $\lambda_{\min}(H(t)) > \lambda_0 / 2$.
-3. **Closed bootstrap via exponential residual decay.** Combine the empirical NTK residual decay $\frac{d}{dt} \|r(t)\|_2^2 \le -\lambda_0 \|r(t)\|_2^2$ (for $r(t) = f(\theta(t)) - y$) with the per-neuron displacement bound $\|w_r(t) - w_r(0)\|_2 < R$ (of order $\sqrt{n/m}/\lambda_0$) to prove the ball is never exited.
+1. **Initialization concentration.** Apply the fixed-entry Hoeffding estimate with failure probability $\delta/(2n^2)$, take a union bound over all $n^2$ entries, and pass to the Frobenius norm. This must give $\|H(0)-H^\infty\|_F\le\lambda_0/4$ with probability at least $1-\delta/2$ at width of order $n^2\lambda_0^{-2}\log(n/\delta)$, and hence $\lambda_{\min}(H(0))\ge 3\lambda_0/4$.
+2. **Spectral gap throughout the weight ball.** The uniform perturbation estimate bounds the operator-norm change by a constant times $n^2R/\eta$ at failure probability $\eta$. Combine it with initialization concentration and choose $R\le c\delta\lambda_0/n^2$ with a sufficiently small absolute constant $c$ and an allocated failure probability proportional to $\delta$. This must give $\|H(W)-H(0)\|_{\mathrm{op}}<\lambda_0/4$ and $\lambda_{\min}(H(W))>\lambda_0/2$ simultaneously for all weights in the ball.
+3. **All-time bootstrap.** The finite-interval decay and displacement estimates apply while the spectral gap holds. Bound the initial squared residual by a constant times $n/\delta$ on a high-probability event, and combine the failure probabilities and width estimates so that $2\sqrt{n/m}\,\|r(0)\|_2/\lambda_0<R$. Use continuity of the hidden weights and the uniform spectral gap on the closed ball to rule out a first time at which a weight reaches radius $R$. This extends the Gram bound and exponential residual decay to every $t\ge 0$.
 
 ## Sources
 
