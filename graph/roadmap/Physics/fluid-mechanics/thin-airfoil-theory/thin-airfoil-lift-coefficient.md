@@ -23,8 +23,8 @@ camber line. For a symmetric airfoil, $Z = 0$, the zero-lift angle is $0$ and $c
 
 ## Context
 
-For the flat plate, the exact potential-flow lift coefficient $2\pi\sin\alpha$, which differs from $2\pi\alpha$ by at
-most $\pi\lvert\alpha\rvert^3/3$, is on the page
+For the flat plate given by the Joukowski map, with the Kutta circulation, the exact potential-flow lift coefficient
+is on the page
 [Kutta–Joukowski lift and thin-airfoil lift coefficient](../../not-yet-classified/part-04/ideal-airfoil-models/signed-lift-lift-coefficient-kutta.md).
 
 ## Depends on
