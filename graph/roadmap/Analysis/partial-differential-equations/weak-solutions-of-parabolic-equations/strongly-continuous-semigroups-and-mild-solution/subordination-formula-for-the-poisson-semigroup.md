@@ -28,9 +28,12 @@ The integral is taken in $H$.
 
 ## Expansion
 
-Attach the composition rule for the spectral calculus of a possibly unbounded self-adjoint operator needed for the square-root substitution (for the change of variable in the multiplication-operator model, see Teschl, §3.2, (3.67)–(3.69), p. 113). Driver, §47.6.2, immediately after (47.10), p. 986 (not read; unverified).
+- Prove that for every real $x$, $e^{-|x|}=\int_0^\infty(2\pi s)^{-1/2}e^{-s/2}e^{-x^2/(2s)}\,ds$ (Driver, 2003, Chapter 47, §47.6.2, derivation of (47.10), p. 986).
+- Prove that if $A$ is a nonpositive self-adjoint operator and $B=\sqrt{-A}$, then $g(B)=h(A)$ for every bounded Borel function $g$ on $[0,\infty)$, where $h(\lambda)=g(\sqrt{-\lambda})$ for $\lambda\le0$ (used without proof in Driver, 2003, Chapter 47, §47.6.2, p. 986).
+- Prove that if $A$ is self-adjoint, $(s,\lambda)\mapsto f(s,\lambda)$ is jointly measurable and bounded, and $\varphi\in L^1(0,\infty)$, then $\bigl(\int_0^\infty\varphi(s)f(s,\cdot)\,ds\bigr)(A)v=\int_0^\infty\varphi(s)f(s,A)v\,ds$ for every $v\in H$, the right side a Bochner integral in $H$ (used without proof in Driver, 2003, Chapter 47, §47.6.2, p. 986).
 
 ## Sources
 
 - Bruce K. Driver, *Analysis Tools with Applications*, UC San Diego lecture notes, June 9, 2003, Chapter 47, §47.6.2, (47.10) and the following display, p. 986. (not read; unverified)
 - Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=114), §3.1, (3.17) and Theorem 3.1, p. 102, and Theorem 3.6, p. 109 (spectral integrals); §3.2, (3.67)–(3.69), p. 113 (change of spectral variable). The scalar specialization and the resulting Poisson semigroup identity on vectors are proved here.
+- Read in the June 9, 2003 copy of part 2 of Driver's notes, https://mathweb.ucsd.edu/~bdriver/231-02-03/Lecture_Notes/PDE-Anal-Book/analpde2.pdf (SHA-256 99bf5426d8f7f1fa7913a062295e01431260f6a4fd9c82e66bb15911ca439d48); the derivation of (47.10) and the spectral substitution are on p. 986.
