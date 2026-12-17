@@ -6,6 +6,10 @@ Watching an orbit only when it visits a chosen set changes its clock. In a finit
 - [Which part of a system can wander?](wandering-and-conservative-parts.md)
 - [Recovering the original clock from a tower](reconstructing-time-by-towers.md)
 - [Comparing orbit sums by counting excursions](excursion-sums-and-ratio-limits.md)
+- [Wandering sets](wandering-set.md)
+- [Points with no positive return form a wandering set](no-return-set-wandering.md)
+- [Points with finitely many forward visits have a last visit](finite-visits-last-visit.md)
+- [Conservativity gives infinitely many positive returns](conservative-positive-returns.md)
 
 ## Sources
 
