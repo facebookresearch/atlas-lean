@@ -24,4 +24,4 @@ Lyons and Peres obtain this identity in two moves, inside their proof of Kirchho
 
 ## Sources
 
-- R. Lyons and Y. Peres, [*Probability on Trees and Networks*](https://rdlyons.pages.iu.edu/prbtree/book_corr.pdf), version of 8 November 2020, read; published by Cambridge University Press, 2016; §4.2, p. 105, Kirchhoff's Effective Resistance Formula and its proof, with §4.1, p. 97, Theorem 4.1 and the loop erasure of a multigraph path, and §2.2, pp. 25–26, Proposition 2.2 and its multigraph form.
+- R. Lyons and Y. Peres, [*Probability on Trees and Networks*](https://rdlyons.pages.iu.edu/prbtree/book_corr.pdf), version of 8 November 2020 (SHA-256 3ba07bc0fb0397dc256610b328c869983d7ab4f709c78952d86646e25a15d043), read; published by Cambridge University Press, 2016; §4.2, p. 105, Kirchhoff's Effective Resistance Formula and its proof, with §4.1, p. 97, Theorem 4.1 and the loop erasure of a multigraph path, and §2.2, pp. 25–26, Proposition 2.2 and its multigraph form.
