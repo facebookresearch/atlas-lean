@@ -28,7 +28,7 @@ Two facts the sources record with the definition, and which the other pages of t
 ## Expansion
 
 - Prove that a nonconstant rational map $\varphi\colon C_1\to C_2$ of smooth projective curves over $k$ is a morphism whose image is Zariski dense in $C_2$ (Galbraith, 2012, Lemma 8.1.3).
-- Prove that for a nonconstant rational map $\varphi\colon C_1\to C_2$ of curves over $k$, the pull-back $\varphi^*\colon k(C_2)\to k(C_1)$, $f\mapsto f\circ\varphi$, is an injective homomorphism of fields (Galbraith, 2012, Theorem 5.5.24).
+- Prove that for a nonconstant rational map $\varphi\colon C_1\to C_2$ of curves over $k$, the pull-back $\varphi^*\colon k(C_2)\to k(C_1)$, $f\mapsto f\circ\varphi$, is an injective homomorphism of fields (Galbraith, 2012, Lemma 8.1.3 and Theorem 5.5.24).
 - Prove that for a nonconstant rational map $\varphi\colon C_1\to C_2$ of curves over $k$, the function field $k(C_1)$ is a finite extension of its subfield $\varphi^*k(C_2)$ (Galbraith, 2012, Theorem 8.1.5).
 
 A definition, stated in vocabulary that does not yet have pages of its own: morphisms of pointed elliptic curves viewed as smooth projective curves (rather than Weierstrass coefficients and point maps), the injection of function fields $\varphi^*$ that a nonconstant morphism induces, and the finiteness of that extension. Separability of the extension is the notion of the linked page on separable extensions, and the kernel is the kernel of the induced map on geometric points, a group homomorphism written additively.
