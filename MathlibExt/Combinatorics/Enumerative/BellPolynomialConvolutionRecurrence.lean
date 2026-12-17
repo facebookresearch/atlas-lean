@@ -78,9 +78,9 @@ private lemma bell_coeff_pow (c : ℕ → K) (n k : ℕ) :
     rw [hp, ← nsmul_eq_mul, map_nsmul, PowerSeries.coeff_monomial, nsmul_eq_mul]
   rw [hA, hB]
   simp_rw [mul_ite, mul_zero]
-  rw [← Finset.sum_filter, filter_piAntidiag_eq_filter_piFinset n k, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro κ hκ
+  rw [← Finset.sum_filter, ← partialBellPolynomial_indexSet_eq_filter_piAntidiag n k,
+    Finset.mul_sum]
+  refine Finset.sum_congr (Finset.filter_congr fun _ _ => and_comm) fun κ hκ => ?_
   rw [Finset.mem_filter, Fintype.mem_piFinset] at hκ
   have hsum : ∑ i, κ i = k := hκ.2.1
   have hspec := Nat.multinomial_spec (Finset.univ : Finset (Fin (n + 1))) κ
