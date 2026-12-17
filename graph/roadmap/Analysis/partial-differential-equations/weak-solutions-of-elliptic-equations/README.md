@@ -42,7 +42,7 @@ $H^1_0(U)$ for Poisson's equation; and interior $H^2$ regularity.
 
 ## Related topics
 
-- [Céa's lemma](../../numerical-analysis/c-a-s-lemma/README.md): the Lax–Milgram solution of a
+- [Céa's lemma](../../numerical-analysis/finite-element-and-spectral-methods/c-a-s-lemma/README.md): the Lax–Milgram solution of a
   coercive variational problem and its Galerkin approximation in subspaces, the basis of the finite
   element method for these weak formulations.
 - [Stampacchia's theorem](../../convex-analysis-and-variations/stampacchia-s-theorem/README.md):

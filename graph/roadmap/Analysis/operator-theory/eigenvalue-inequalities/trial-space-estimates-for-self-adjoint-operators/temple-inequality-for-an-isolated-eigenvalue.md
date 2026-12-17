@@ -23,7 +23,7 @@ Attach the concentration of the spectral measure on the spectrum (Teschl, §3.1,
 
 ## Related topics
 
-- [Kato–Temple inequality](../../../numerical-analysis/eigenvalue-error-bounds/kato-temple-inequality.md) — the Hermitian matrix case.
+- [Kato–Temple inequality](../../../numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/kato-temple-inequality.md) — the Hermitian matrix case.
 - [Rayleigh form of an operator](../courant-fischer-min-max-theorem/rayleigh-form.md) — the corresponding expectation for an everywhere-defined operator.
 
 ## Sources

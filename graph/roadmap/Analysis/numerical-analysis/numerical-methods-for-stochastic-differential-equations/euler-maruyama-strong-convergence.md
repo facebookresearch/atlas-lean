@@ -28,7 +28,7 @@ and, in particular,
 
 $$\mathbb{E}|\widehat X_T - X_T| \le \sqrt{C}\,\Delta^{1/2}.$$
 
-Thus the scheme has [strong order of convergence](strong-and-weak-order-of-convergence.md) $1/2$. With exact initial values, the deterministic [Euler method](../euler-method/README.md) has order $1$. Markov's inequality gives $\mathbb{P}(|\widehat X_T - X_T| > \epsilon) \le \sqrt{C}\,\Delta^{1/2}/\epsilon$ for $\epsilon > 0$.
+Thus the scheme has [strong order of convergence](strong-and-weak-order-of-convergence.md) $1/2$. With exact initial values, the deterministic [Euler method](../numerical-odes/euler-method/README.md) has order $1$. Markov's inequality gives $\mathbb{P}(|\widehat X_T - X_T| > \epsilon) \le \sqrt{C}\,\Delta^{1/2}/\epsilon$ for $\epsilon > 0$.
 
 ## Expansion
 

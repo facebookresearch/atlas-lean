@@ -44,9 +44,9 @@ How far the gradient update $G(w) = w - \alpha \nabla f(w)$ can move two points 
 - [First-order conditions for convexity and optimality](../first-order-conditions-for-convexity/README.md)
 - [Least squares, ridge and lasso regression](../../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/README.md): the convex objectives of linear prediction to which these rates apply; for least squares the smoothness constant is the largest eigenvalue of the empirical covariance.
 - [Generalization bounds and concentration](../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/README.md): the $1/\sqrt{n}$ estimation error that the $1/\sqrt{t}$ rate of stochastic gradient descent matches.
-- [Line search methods](../../numerical-analysis/line-search-methods/README.md): step lengths chosen
+- [Line search methods](../../numerical-analysis/optimization-methods/line-search-methods/README.md): step lengths chosen
   by the Armijo and Wolfe conditions instead of a fixed schedule, and the Zoutendijk condition.
-- [Barzilai–Borwein step size](../../numerical-analysis/barzilai-borwein-step-size/README.md):
+- [Barzilai–Borwein step size](../../numerical-analysis/optimization-methods/barzilai-borwein-step-size/README.md):
   gradient descent with the two-point step size, a scalar fit of the secant equation.
 - [Algorithmic stability](../../../ComputerScience/machine-learning/generalization-bounds-and-concentration/algorithmic-stability/README.md): the expansiveness properties of the gradient step make stochastic gradient descent on convex, smooth, Lipschitz losses uniformly stable, which bounds its generalization gap by $2L^2/n$ times its total step length for a loss bounded at the starting point.
 - [Mirror descent](../mirror-descent/README.md): the subgradient method with a non-Euclidean proximal setup (a norm and a strongly convex distance-generating function), of which the Euclidean subgradient method and stochastic gradient descent are special cases.

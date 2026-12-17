@@ -56,7 +56,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 
 - [Linear programming](../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/README.md)
 - [Least squares, ridge and lasso regression](../../ComputerScience/machine-learning/supervised-learning/least-squares-ridge-and-lasso-regression/README.md)
-- [Newton's method](../numerical-analysis/newton-s-method/README.md)
+- [Newton's method](../numerical-analysis/root-finding/newton-s-method/README.md)
 - [Conjugate gradient method](../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/README.md)
 
 ## Research directions

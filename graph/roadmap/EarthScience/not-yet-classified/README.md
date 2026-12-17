@@ -2,7 +2,6 @@
 
 Topics added since this subject's fields were last revised, listed here until an editor places them.
 
-- [Shallow Water Lake At Rest Update](shallow-water-lake-at-rest-update/README.md)
 - [Conductive dissipation is nonnegative](conductive-dissipation-nonneg.md)
 - [Gibbs Energy Differential](gibbs-energy-differential.md)
 - [Instrument Bias Bound](instrument-bias-output-bound.md)
@@ -18,7 +17,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Phase Rule](phase-rule/README.md)
 - [Point Release](point-release/README.md)
 - [Scalar Potentials](scalar-potentials/README.md)
-- [Shallow Water Hydrostatic Reconstruction](shallow-water-hydrostatic-reconstruction/README.md)
 - [Thermodynamics State](thermodynamics-state/README.md)
 - [Units Or Scaling](units-or-scaling/README.md)
 - [Weak Parabolic](weak-parabolic/README.md)

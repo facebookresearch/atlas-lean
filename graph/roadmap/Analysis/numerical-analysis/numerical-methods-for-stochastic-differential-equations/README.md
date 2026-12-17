@@ -10,7 +10,7 @@ Time-stepping schemes for an Itô stochastic differential equation $dX_t = a(t, 
 ## Related topics
 
 - [Strong solutions of SDEs with Lipschitz coefficients](../../../Probability/stochastic-calculus/sde-lipschitz-exists-unique.md): the solutions these schemes approximate.
-- [Euler method](../euler-method/README.md): the deterministic scheme that Euler–Maruyama extends, of order one.
+- [Euler method](../numerical-odes/euler-method/README.md): the deterministic scheme that Euler–Maruyama extends, of order one.
 - [Langevin Monte Carlo](../../../ComputerScience/machine-learning/bayesian-inference-and-sampling/langevin-monte-carlo/README.md): the Euler–Maruyama discretization of the Langevin diffusion, used as a sampler.
 - [Ornstein–Uhlenbeck process](../../../Probability/stochastic-calculus/ornstein-uhlenbeck-process/README.md): a linear SDE with explicit Gaussian transitions, a standard test case for schemes.
 

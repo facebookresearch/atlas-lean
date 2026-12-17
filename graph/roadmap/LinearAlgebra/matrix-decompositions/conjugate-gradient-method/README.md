@@ -32,7 +32,7 @@ The conjugate gradient method solves $Ax = b$ for positive definite $A$ using on
 - [GMRES iterate](../gmres/is-gmresiterate.md): the Krylov method for general invertible systems, which minimizes the residual; its bound is also a polynomial approximation problem.
 - [Minimax property of the Chebyshev polynomials](../../../Analysis/approximation-theory/minimax-property-of-the-chebyshev-polynomials/README.md)
 - [Effective resistance and electrical networks](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/README.md): Laplacian systems $Lv = b$ compute electrical potentials; fast Laplacian solvers precondition such iterative methods.
-- [Nonlinear conjugate gradient methods](../../../Analysis/numerical-analysis/nonlinear-conjugate-gradient-methods/README.md):
+- [Nonlinear conjugate gradient methods](../../../Analysis/numerical-analysis/optimization-methods/nonlinear-conjugate-gradient-methods/README.md):
   the extension to smooth unconstrained minimisation, which reduces to this method on strictly
   convex quadratics with exact line searches.
 - [Condition number bound for linear systems](../perturbation-theory-for-linear-systems/condition-number-bound/norm-sub-div-norm-le.md): the condition number $\kappa(A) = \|A\|\,\|A^{-1}\|$, which for a positive definite $A$ in the 2-norm is the ratio $\kappa$ of extreme eigenvalues in the Chebyshev bound.

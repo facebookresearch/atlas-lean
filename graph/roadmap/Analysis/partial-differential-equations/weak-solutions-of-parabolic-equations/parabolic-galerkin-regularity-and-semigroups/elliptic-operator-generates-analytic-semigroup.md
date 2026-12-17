@@ -21,7 +21,7 @@ $$
 
 ## Proof depends on
 
-- [Solution of a coercive variational problem](../../../numerical-analysis/c-a-s-lemma/variational-solution.md)
+- [Solution of a coercive variational problem](../../../numerical-analysis/finite-element-and-spectral-methods/c-a-s-lemma/variational-solution.md)
 - [Strongly continuous contraction semigroups, generators and cores](../../../operator-theory/strongly-continuous-contraction-semigroups.md)
 
 ## Expansion

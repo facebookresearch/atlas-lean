@@ -8,11 +8,11 @@ Newton's method minimizes a twice differentiable convex function $f$ by stepping
 
 ## Related topics
 
-- [Newton's method (root finding)](../../numerical-analysis/newton-s-method/README.md)
+- [Newton's method (root finding)](../../numerical-analysis/root-finding/newton-s-method/README.md)
 - [Gradient descent](../gradient-descent/README.md)
 - [Lagrange duality](../lagrange-duality/README.md)
-- [Quasi-Newton methods](../../numerical-analysis/quasi-newton-methods/README.md): Newton-type
+- [Quasi-Newton methods](../../numerical-analysis/optimization-methods/quasi-newton-methods/README.md): Newton-type
   methods that replace the Hessian by secant approximations such as BFGS.
-- [Trust-region methods](../../numerical-analysis/trust-region-methods/README.md): globalisation of
+- [Trust-region methods](../../numerical-analysis/optimization-methods/trust-region-methods/README.md): globalisation of
   Newton's method by minimising its quadratic model over a ball.
 - [Self-concordant functions and barriers](../self-concordant-functions-and-barriers/README.md): the affine-invariant condition under which Newton's method has a global complexity bound, the basis of interior-point methods.

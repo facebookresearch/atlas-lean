@@ -31,7 +31,7 @@ Attach the form and spectral projection identities for the shifted square used i
 
 ## Related topics
 
-- [Residual bound on an eigenvalue-free interval around a Rayleigh quotient](../../../numerical-analysis/eigenvalue-error-bounds/rayleigh-quotient-residual-lemma.md): the one-vector Hermitian matrix case, expressed as a residual bound for a gap in the spectrum.
+- [Residual bound on an eigenvalue-free interval around a Rayleigh quotient](../../../numerical-analysis/numerical-linear-algebra/eigenvalue-error-bounds/rayleigh-quotient-residual-lemma.md): the one-vector Hermitian matrix case, expressed as a residual bound for a gap in the spectrum.
 
 ## Sources
 
