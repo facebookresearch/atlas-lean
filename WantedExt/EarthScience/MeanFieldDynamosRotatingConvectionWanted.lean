@@ -37,105 +37,97 @@ real Fréchet derivatives, so the same operators act on real and complex fields.
 
 set_option autoImplicit false
 
-@[expose] public section
-
 open Filter Set MeasureTheory
 
 namespace WantedExt.EarthScience.MeanFieldDynamosRotatingConvectionWanted
 
 noncomputable section
 
-/-- **Euclidean space.** Points and vectors of $\mathbb{R}^3$, represented as coordinate triples
-$(x_0, x_1, x_2)$ of real numbers. -/
-abbrev R3 : Type := Fin 3 → ℝ
+-- Euclidean space. Points and vectors of $\mathbb{R}^3$, represented as coordinate triples $(x_0,
+-- x_1, x_2)$ of real numbers.
+private abbrev R3 : Type := Fin 3 → ℝ
 
-/-- **Euclidean squared length.** $|x|^2 = x_0^2 + x_1^2 + x_2^2$. -/
-def normSq (x : R3) : ℝ := ∑ i : Fin 3, x i ^ 2
+-- Euclidean squared length. $|x|^2 = x_0^2 + x_1^2 + x_2^2$.
+private def normSq (x : R3) : ℝ := ∑ i : Fin 3, x i ^ 2
 
-/-- **Euclidean length.** $|x| = \sqrt{x_0^2 + x_1^2 + x_2^2}$. -/
-def eNorm (x : R3) : ℝ := Real.sqrt (normSq x)
+-- Euclidean length. $|x| = \sqrt{x_0^2 + x_1^2 + x_2^2}$.
+private def eNorm (x : R3) : ℝ := Real.sqrt (normSq x)
 
-/-- **Bilinear dot product.** $u \cdot v = u_0 v_0 + u_1 v_1 + u_2 v_2$ (no complex
-conjugation). -/
-def dotK {K : Type*} [CommRing K] (u v : Fin 3 → K) : K := ∑ i : Fin 3, u i * v i
+-- Bilinear dot product. $u \cdot v = u_0 v_0 + u_1 v_1 + u_2 v_2$ (no complex conjugation).
+private def dotK {K : Type*} [CommRing K] (u v : Fin 3 → K) : K := ∑ i : Fin 3, u i * v i
 
-/-- **Cross product.**
-$u \times v = (u_1 v_2 - u_2 v_1, u_2 v_0 - u_0 v_2, u_0 v_1 - u_1 v_0)$. -/
-def cross {K : Type*} [CommRing K] (u v : Fin 3 → K) : Fin 3 → K :=
+-- Cross product. $u \times v = (u_1 v_2 - u_2 v_1, u_2 v_0 - u_0 v_2, u_0 v_1 - u_1 v_0)$.
+private def cross {K : Type*} [CommRing K] (u v : Fin 3 → K) : Fin 3 → K :=
   ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
 
-/-- **Partial derivative.** $\partial_j f(x) = Df(x)\, e_j$ along the $j$-th coordinate vector
-$e_j$ (componentwise for vector-valued $f$). -/
-def pd {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+-- Partial derivative. $\partial_j f(x) = Df(x)\, e_j$ along the $j$-th coordinate vector $e_j$
+-- (componentwise for vector-valued $f$).
+private def pd {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : R3 → E) (j : Fin 3) (x : R3) : E :=
   fderiv ℝ f x (Pi.single j (1 : ℝ))
 
-/-- **Gradient.** $\nabla f(x) = (\partial_0 f(x), \partial_1 f(x), \partial_2 f(x))$. -/
-def gradK {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+-- Gradient. $\nabla f(x) = (\partial_0 f(x), \partial_1 f(x), \partial_2 f(x))$.
+private def gradK {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : R3 → E) (x : R3) : Fin 3 → E := fun j => pd f j x
 
-/-- **Divergence.** $\nabla \cdot F(x) = \partial_0 F_0 + \partial_1 F_1 + \partial_2 F_2$. -/
-def divK {K : Type*} [NormedAddCommGroup K] [NormedSpace ℝ K]
+-- Divergence. $\nabla \cdot F(x) = \partial_0 F_0 + \partial_1 F_1 + \partial_2 F_2$.
+private def divK {K : Type*} [NormedAddCommGroup K] [NormedSpace ℝ K]
     (F : R3 → Fin 3 → K) (x : R3) : K := ∑ i : Fin 3, pd F i x i
 
-/-- **Curl.** $\nabla \times F = (G_0, G_1, G_2)$ with $G_0 = \partial_1 F_2 - \partial_2 F_1$,
-$G_1 = \partial_2 F_0 - \partial_0 F_2$ and $G_2 = \partial_0 F_1 - \partial_1 F_0$. -/
-def curlK {K : Type*} [NormedAddCommGroup K] [NormedSpace ℝ K]
+-- Curl. $\nabla \times F = (G_0, G_1, G_2)$ with $G_0 = \partial_1 F_2 - \partial_2 F_1$, $G_1 =
+-- \partial_2 F_0 - \partial_0 F_2$ and $G_2 = \partial_0 F_1 - \partial_1 F_0$.
+private def curlK {K : Type*} [NormedAddCommGroup K] [NormedSpace ℝ K]
     (F : R3 → Fin 3 → K) (x : R3) : Fin 3 → K :=
   ![pd F 1 x 2 - pd F 2 x 1, pd F 2 x 0 - pd F 0 x 2, pd F 0 x 1 - pd F 1 x 0]
 
-/-- **Laplacian.** $\nabla^2 F(x) = \sum_j \partial_j \partial_j F(x)$ (componentwise for
-vector fields). -/
-def lap {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+-- Laplacian. $\nabla^2 F(x) = \sum_j \partial_j \partial_j F(x)$ (componentwise for vector fields).
+private def lap {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : R3 → E) (x : R3) : E :=
   ∑ j : Fin 3, pd (fun y => pd F j y) j x
 
-/-- **Open Euclidean ball.** $\{x : |x| < a\}$. -/
-def ballE (a : ℝ) : Set R3 := {x | normSq x < a ^ 2}
+-- Open Euclidean ball. $\{x : |x| < a\}$.
+private def ballE (a : ℝ) : Set R3 := {x | normSq x < a ^ 2}
 
-/-- **Closed Euclidean ball.** $\{x : |x| \le a\}$. -/
-def closedBallE (a : ℝ) : Set R3 := {x | normSq x ≤ a ^ 2}
+-- Closed Euclidean ball. $\{x : |x| \le a\}$.
+private def closedBallE (a : ℝ) : Set R3 := {x | normSq x ≤ a ^ 2}
 
 /-! ### Steenbeck–Krause–Rädler -/
 
-/-- **First-order-smoothing mean electromotive force.**
-The mean EMF at $(x, t)$ in the perfectly conducting limit. With
-$b'(x, t) = \int_0^\infty \nabla \times (u'(\cdot, t - \tau) \times \bar{B})(x)\, d\tau$ (the
-solution of $\partial_t b' = \nabla \times (u' \times \bar{B})$ once
-$\nabla \times (u' \times b' - \langle u' \times b' \rangle)$ is dropped), the expectation is
-taken inside the $\tau$-integral: $\mathcal{E}(x, t) = \int_0^\infty \mathbb{E}[c(\tau)]\, d\tau$
-with $c(\tau) = u'(x, t) \times \nabla \times (u'(\cdot, t - \tau) \times \bar{B})(x)$. -/
-def fosaEMF {Ωs : Type*} [MeasurableSpace Ωs] (P : Measure Ωs) (u : Ωs → ℝ → R3 → R3)
+-- First-order-smoothing mean electromotive force. The mean EMF at $(x, t)$ in the perfectly
+-- conducting limit. With $b'(x, t) = \int_0^\infty \nabla \times (u'(\cdot, t - \tau) \times
+-- \bar{B})(x)\, d\tau$ (the solution of $\partial_t b' = \nabla \times (u' \times \bar{B})$ once
+-- $\nabla \times (u' \times b' - \langle u' \times b' \rangle)$ is dropped), the expectation is
+-- taken inside the $\tau$-integral: $\mathcal{E}(x, t) = \int_0^\infty \mathbb{E}[c(\tau)]\, d\tau$
+-- with $c(\tau) = u'(x, t) \times \nabla \times (u'(\cdot, t - \tau) \times \bar{B})(x)$.
+private def fosaEMF {Ωs : Type*} [MeasurableSpace Ωs] (P : Measure Ωs) (u : Ωs → ℝ → R3 → R3)
     (Bbar : R3 → R3) (t : ℝ) (x : R3) : R3 :=
   ∫ τ in Ioi (0 : ℝ),
     ∫ ω, cross (u ω t x) (curlK (fun y => cross (u ω (t - τ) y) (Bbar y)) x) ∂P
 
-/-- **Alpha coefficient.**
-$\alpha = -\frac{1}{3} \int_0^\infty \mathbb{E}[u'(x, t) \cdot \omega'(x, t - \tau)]\, d\tau$,
-where $\omega' = \nabla \times u'$. -/
-def alphaCoef {Ωs : Type*} [MeasurableSpace Ωs] (P : Measure Ωs) (u : Ωs → ℝ → R3 → R3)
+-- Alpha coefficient. $\alpha = -\frac{1}{3} \int_0^\infty \mathbb{E}[u'(x, t) \cdot \omega'(x, t -
+-- \tau)]\, d\tau$, where $\omega' = \nabla \times u'$.
+private def alphaCoef {Ωs : Type*} [MeasurableSpace Ωs] (P : Measure Ωs) (u : Ωs → ℝ → R3 → R3)
     (t : ℝ) (x : R3) : ℝ :=
   -(1 / 3 : ℝ) * ∫ τ in Ioi (0 : ℝ), ∫ ω, dotK (u ω t x) (curlK (u ω (t - τ)) x) ∂P
 
-/-- **Turbulent diffusivity.**
-$\beta = \frac{1}{3} \int_0^\infty \mathbb{E}[u'(x, t) \cdot u'(x, t - \tau)]\, d\tau$. -/
-def betaCoef {Ωs : Type*} [MeasurableSpace Ωs] (P : Measure Ωs) (u : Ωs → ℝ → R3 → R3)
+-- Turbulent diffusivity. $\beta = \frac{1}{3} \int_0^\infty \mathbb{E}[u'(x, t) \cdot u'(x, t -
+-- \tau)]\, d\tau$.
+private def betaCoef {Ωs : Type*} [MeasurableSpace Ωs] (P : Measure Ωs) (u : Ωs → ℝ → R3 → R3)
     (t : ℝ) (x : R3) : ℝ :=
   (1 / 3 : ℝ) * ∫ τ in Ioi (0 : ℝ), ∫ ω, dotK (u ω t x) (u ω (t - τ) x) ∂P
 
-/-- **Affine mean field.** Slowly varying mean field, taken to first order in the scale
-separation: the affine field $\bar{B}(x) = B_0 + G x$. -/
-def affineField (B₀ : R3) (G : Matrix (Fin 3) (Fin 3) ℝ) (x : R3) : R3 :=
+-- Affine mean field. Slowly varying mean field, taken to first order in the scale separation: the
+-- affine field $\bar{B}(x) = B_0 + G x$.
+private def affineField (B₀ : R3) (G : Matrix (Fin 3) (Fin 3) ℝ) (x : R3) : R3 :=
   B₀ + G.mulVec x
 
-/-- **Real helical Fourier mode.** $\bar{B}(x, t) = \mathrm{Re}[\hat{B} e^{i k \cdot x + p t}]$
-with real growth rate $p$. -/
-def helicalMode (Bh : Fin 3 → ℂ) (k : R3) (p t : ℝ) (x : R3) : R3 :=
+-- Real helical Fourier mode. $\bar{B}(x, t) = \mathrm{Re}[\hat{B} e^{i k \cdot x + p t}]$ with real
+-- growth rate $p$.
+private def helicalMode (Bh : Fin 3 → ℂ) (k : R3) (p t : ℝ) (x : R3) : R3 :=
   fun j => (Bh j * Complex.exp (Complex.I * ((dotK k x : ℝ) : ℂ) + ((p * t : ℝ) : ℂ))).re
 
-/-- **Alpha-squared growth rate.** $p = |\alpha| k - \eta_T k^2$ of a helical mode of
-wavenumber $k$. -/
-def alphaSquaredGrowth (α ηT k : ℝ) : ℝ := |α| * k - ηT * k ^ 2
+-- Alpha-squared growth rate. $p = |\alpha| k - \eta_T k^2$ of a helical mode of wavenumber $k$.
+private def alphaSquaredGrowth (α ηT k : ℝ) : ℝ := |α| * k - ηT * k ^ 2
 
 /-- **Steenbeck–Krause–Rädler mean-field alpha-effect dynamo theorem.**
 Let $u'$ be a zero-mean random velocity field on a probability space, smooth and
@@ -162,12 +154,18 @@ square-integrable values and gradients and correlations integrable in the time l
    $\mathrm{Re}[\hat{B} e^{i k \cdot x + p t}]$ with $p = |\alpha| |k| - \eta_T |k|^2$ is an
    exact solution, and $p > 0$ whenever $0 < |k| < |\alpha| / \eta_T$.
 
-Sources: M. Steenbeck, F. Krause and K.-H. Rädler, *Berechnung der mittleren
-Lorentz-Feldstärke für ein elektrisch leitendes Medium in turbulenter, durch
-Coriolis-Kräfte beeinflußter Bewegung*, Zeitschrift für Naturforschung A 21 (1966);
-H. K. Moffatt, *Magnetic Field Generation in Electrically Conducting Fluids*, Cambridge
-University Press (1978); F. Krause and K.-H. Rädler, *Mean-Field Magnetohydrodynamics and
-Dynamo Theory*, Pergamon (1980). -/
+The conclusions do not use the hypothesis that the law is not mirror-symmetric; it only ensures
+that $\alpha$ can be nonzero.
+
+Sources:
+- Steenbeck, M., Krause, F. and Rädler, K.-H. (1966). Berechnung der mittleren
+  Lorentz-Feldstärke für ein elektrisch leitendes Medium in turbulenter, durch Coriolis-Kräfte
+  beeinflußter Bewegung. *Zeitschrift für Naturforschung A* 21(4), pp. 369-376,
+  https://doi.org/10.1515/zna-1966-0401 (not read; unverified).
+- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*, 1st edition. Cambridge
+  University Press, Ch. 7, §7.5 "First-order smoothing" (pp. 195-196) and §7.10 "Lagrangian
+  approach to the weak diffusion limit" (pp. 206-209), and Ch. 9, §9.2 "Free modes of the
+  α²-dynamo" (pp. 233-236), https://doi.org/10.1017/9781107588691 (not read; unverified). -/
 public theorem_wanted steenbeck_krause_radler_mean_field_alpha
     {Ωs : Type*} [MeasurableSpace Ωs] (P : Measure Ωs) [IsProbabilityMeasure P]
     (u : Ωs → ℝ → R3 → R3)
@@ -212,24 +210,24 @@ public theorem_wanted steenbeck_krause_radler_mean_field_alpha
 
 /-! ### Taylor's constraint -/
 
-/-- **Cylindrical point.** The point $(s \cos\varphi, s \sin\varphi, z)$ with cylindrical
-coordinates $(s, \varphi, z)$. -/
-def cylPoint (s φ z : ℝ) : R3 := ![s * Real.cos φ, s * Real.sin φ, z]
+-- Cylindrical point. The point $(s \cos\varphi, s \sin\varphi, z)$ with cylindrical coordinates
+-- $(s, \varphi, z)$.
+private def cylPoint (s φ z : ℝ) : R3 := ![s * Real.cos φ, s * Real.sin φ, z]
 
-/-- **Azimuthal component.** $v_\varphi = -v_0 \sin\varphi + v_1 \cos\varphi$ of $v$ at
-azimuth $\varphi$. -/
-def azimuthal (v : R3) (φ : ℝ) : ℝ := -(Real.sin φ * v 0) + Real.cos φ * v 1
+-- Azimuthal component. $v_\varphi = -v_0 \sin\varphi + v_1 \cos\varphi$ of $v$ at azimuth
+-- $\varphi$.
+private def azimuthal (v : R3) (φ : ℝ) : ℝ := -(Real.sin φ * v 0) + Real.cos φ * v 1
 
-/-- **Geostrophic cylinder integral.** Integral of the azimuthal component of $F$ over the
-geostrophic cylinder $C(s) = \{s' = s,\ 0 \le \varphi < 2\pi,\ |z| < \sqrt{a^2 - s^2}\}$ with
-area element $dS = s\, d\varphi\, dz$. -/
-def geostrophicCylinderIntegral (a s : ℝ) (F : R3 → R3) : ℝ :=
+-- Geostrophic cylinder integral. Integral of the azimuthal component of $F$ over the geostrophic
+-- cylinder $C(s) = \{s' = s,\ 0 \le \varphi < 2\pi,\ |z| < \sqrt{a^2 - s^2}\}$ with area element
+-- $dS = s\, d\varphi\, dz$.
+private def geostrophicCylinderIntegral (a s : ℝ) (F : R3 → R3) : ℝ :=
   ∫ φ in (0 : ℝ)..(2 * Real.pi),
     ∫ z in (-Real.sqrt (a ^ 2 - s ^ 2))..(Real.sqrt (a ^ 2 - s ^ 2)),
       azimuthal (F (cylPoint s φ z)) φ * s
 
-/-- **Lorentz force density.** $J \times B$ with current $J = \mu_0^{-1} \nabla \times B$. -/
-def lorentzForce (μ₀ : ℝ) (B : R3 → R3) (x : R3) : R3 :=
+-- Lorentz force density. $J \times B$ with current $J = \mu_0^{-1} \nabla \times B$.
+private def lorentzForce (μ₀ : ℝ) (B : R3 → R3) (x : R3) : R3 :=
   cross (μ₀⁻¹ • curlK B x) (B x)
 
 /-- **Taylor's constraint for magnetostrophic dynamos.**
@@ -242,9 +240,16 @@ $2 \rho_0 \Omega \hat{z} \times u = -\nabla p + J \times B + \rho_0 \Theta g(r) 
 the ball (away from the origin, where $\hat{r}$ is undefined), then
 $\int_{C(s)} (J \times B)_\varphi \, dS = 0$ for every $0 < s < a$ and every time.
 
-Sources: J. B. Taylor, *The magneto-hydrodynamics of a rotating fluid and the earth's
-dynamo problem*, Proceedings of the Royal Society of London A 274 (1963); H. K. Moffatt and
-E. Dormy, *Self-Exciting Fluid Dynamos*, Cambridge University Press (2019). -/
+Sources:
+- Taylor, J. B. (1963). The magneto-hydrodynamics of a rotating fluid and the earth's dynamo
+  problem. *Proceedings of the Royal Society of London A* 274(1357), pp. 274-283,
+  https://doi.org/10.1098/rspa.1963.0130 (not read; unverified).
+- Backus, G., Parker, R. and Constable, C. (1996). *Foundations of Geomagnetism*, 1st edition.
+  Cambridge University Press, Ch. 6, §6.6.1 "The Taylor Theorem", pp. 285-286 (not read;
+  unverified).
+- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*, 1st edition. Cambridge
+  University Press, Ch. 13, §13.6.1 "Necessary condition for a steady solution U(x)", pp.
+  384-385, https://doi.org/10.1017/9781107588691 (not read; unverified). -/
 public theorem_wanted taylor_constraint_geostrophic_dynamos
     (a ρ₀ Ω μ₀ : ℝ) (g : ℝ → ℝ) (u B : ℝ → R3 → R3) (p Θ : ℝ → R3 → ℝ)
     (ha : 0 < a) (hρ₀ : 0 < ρ₀) (hμ₀ : 0 < μ₀)
@@ -262,46 +267,45 @@ public theorem_wanted taylor_constraint_geostrophic_dynamos
 
 /-! ### Busse's columnar convection -/
 
-/-- **Rotation about the vertical axis.** Rotation by angle $\alpha$ about the $z$-axis
-acting on points of $\mathbb{R}^3$. -/
-def rotZ (α : ℝ) (x : R3) : R3 :=
+-- Rotation about the vertical axis. Rotation by angle $\alpha$ about the $z$-axis acting on points
+-- of $\mathbb{R}^3$.
+private def rotZ (α : ℝ) (x : R3) : R3 :=
   ![Real.cos α * x 0 - Real.sin α * x 1, Real.sin α * x 0 + Real.cos α * x 1, x 2]
 
-/-- **Complex rotation about the vertical axis.** Rotation by angle $\alpha$ about the
-$z$-axis acting on complex vectors in $\mathbb{C}^3$. -/
-def rotZC (α : ℝ) (v : Fin 3 → ℂ) : Fin 3 → ℂ :=
+-- Complex rotation about the vertical axis. Rotation by angle $\alpha$ about the $z$-axis acting on
+-- complex vectors in $\mathbb{C}^3$.
+private def rotZC (α : ℝ) (v : Fin 3 → ℂ) : Fin 3 → ℂ :=
   ![(Real.cos α : ℂ) * v 0 - (Real.sin α : ℂ) * v 1,
     (Real.sin α : ℂ) * v 0 + (Real.cos α : ℂ) * v 1, v 2]
 
-/-- **Azimuthal phase factor.** $e^{i m \alpha}$. -/
-def azPhase (m : ℤ) (α : ℝ) : ℂ := Complex.exp (Complex.I * (((m : ℝ) * α : ℝ) : ℂ))
+-- Azimuthal phase factor. $e^{i m \alpha}$.
+private def azPhase (m : ℤ) (α : ℝ) : ℂ := Complex.exp (Complex.I * (((m : ℝ) * α : ℝ) : ℂ))
 
-/-- **Complexification of a point.** A real point $x \in \mathbb{R}^3$ viewed as a complex
-vector in $\mathbb{C}^3$. -/
-def toC3 (x : R3) : Fin 3 → ℂ := fun i => (x i : ℂ)
+-- Complexification of a point. A real point $x \in \mathbb{R}^3$ viewed as a complex vector in
+-- $\mathbb{C}^3$.
+private def toC3 (x : R3) : Fin 3 → ℂ := fun i => (x i : ℂ)
 
-/-- **Vertical unit vector.** The unit vector $\hat{z}$ in $\mathbb{C}^3$. -/
-def ezC : Fin 3 → ℂ := ![0, 0, 1]
+-- Vertical unit vector. The unit vector $\hat{z}$ in $\mathbb{C}^3$.
+private def ezC : Fin 3 → ℂ := ![0, 0, 1]
 
-/-- **Tangential traction.** $S x - (x \cdot S x)\, x$ for a velocity field $U$ at a point
-$x$ of the unit sphere, with strain $S_{ij} = (\partial_j U_i + \partial_i U_j)/2$; it vanishes
-on a stress-free boundary. -/
-def tangentialTraction (U : R3 → Fin 3 → ℂ) (x : R3) : Fin 3 → ℂ :=
+-- Tangential traction. $S x - (x \cdot S x)\, x$ for a velocity field $U$ at a point $x$ of the
+-- unit sphere, with strain $S_{ij} = (\partial_j U_i + \partial_i U_j)/2$; it vanishes on a
+-- stress-free boundary.
+private def tangentialTraction (U : R3 → Fin 3 → ℂ) (x : R3) : Fin 3 → ℂ :=
   let Sx : Fin 3 → ℂ := fun i => ∑ j : Fin 3, (1 / 2 : ℂ) * (pd U j x i + pd U i x j) * (x j : ℂ)
   Sx - dotK (toC3 x) Sx • toC3 x
 
-/-- **Busse marginal mode.** Marginal normal mode of rotating internally heated convection in
-the unit sphere, in units of length $r_o$ and time $r_o^2 / \nu$ (temperature scaled by
-$\beta r_o^2$): smooth fields $(U, \Theta, P) \propto e^{i m \varphi}$ (that is,
-$F(R_\alpha x) = e^{i m \alpha} R_\alpha F(x)$) with nonzero temperature perturbation $\Theta$
-and growth rate $\sigma = i \omega$ ($\mathrm{Re}\, \sigma = 0$) solving, in $|x| < 1$,
-$\sigma U + (2/E)\, \hat{z} \times U = -\nabla P + \nabla^2 U + (\mathrm{Ra}/\mathrm{Pr})\,
-\Theta x$, $\nabla \cdot U = 0$, $\sigma \Theta - x \cdot U = \mathrm{Pr}^{-1} \nabla^2 \Theta$
-(the linearization about $T_0 = -\beta r^2/2$ with gravity $-g_0 (r/r_o) \hat{r}$), and on
-$|x| = 1$ the impermeable isothermal conditions $x \cdot U = 0$, $\Theta = 0$ together with
-no-slip $U = 0$ (in the no-slip case) or zero tangential traction (in the stress-free
-case). -/
-def IsBusseMarginalMode (noSlip : Bool) (E Pr Ra : ℝ) (m : ℤ) (ω : ℝ) : Prop :=
+-- Busse marginal mode. Marginal normal mode of rotating internally heated convection in the unit
+-- sphere, in units of length $r_o$ and time $r_o^2 / \nu$ (temperature scaled by $\beta r_o^2$):
+-- smooth fields $(U, \Theta, P) \propto e^{i m \varphi}$ (that is, $F(R_\alpha x) = e^{i m \alpha}
+-- R_\alpha F(x)$) with nonzero temperature perturbation $\Theta$ and growth rate $\sigma = i
+-- \omega$ ($\mathrm{Re}\, \sigma = 0$) solving, in $|x| < 1$, $\sigma U + (2/E)\, \hat{z} \times U
+-- = -\nabla P + \nabla^2 U + (\mathrm{Ra}/\mathrm{Pr})\, \Theta x$, $\nabla \cdot U = 0$, $\sigma
+-- \Theta - x \cdot U = \mathrm{Pr}^{-1} \nabla^2 \Theta$ (the linearization about $T_0 = -\beta
+-- r^2/2$ with gravity $-g_0 (r/r_o) \hat{r}$), and on $|x| = 1$ the impermeable isothermal
+-- conditions $x \cdot U = 0$, $\Theta = 0$ together with no-slip $U = 0$ (in the no-slip case) or
+-- zero tangential traction (in the stress-free case).
+private def IsBusseMarginalMode (noSlip : Bool) (E Pr Ra : ℝ) (m : ℤ) (ω : ℝ) : Prop :=
   ∃ (U : R3 → Fin 3 → ℂ) (Θ Pp : R3 → ℂ),
     (∀ n : ℕ, ContDiff ℝ n U) ∧ (∀ n : ℕ, ContDiff ℝ n Θ) ∧ (∀ n : ℕ, ContDiff ℝ n Pp) ∧
     (∃ x ∈ ballE 1, Θ x ≠ 0) ∧
@@ -316,10 +320,10 @@ def IsBusseMarginalMode (noSlip : Bool) (E Pr Ra : ℝ) (m : ℤ) (ω : ℝ) : P
       dotK (toC3 x) (U x) = 0 ∧ Θ x = 0 ∧
       (noSlip = true → U x = 0) ∧ (noSlip = false → tangentialTraction U x = 0))
 
-/-- **Busse critical Rayleigh number.** $\mathrm{Ra}_c(E, \mathrm{Pr})$, the smallest
-positive $\mathrm{Ra}$ at which some normal mode $e^{i m \varphi + \sigma t}$ has
-$\mathrm{Re}\, \sigma = 0$. -/
-def busseCriticalRayleigh (noSlip : Bool) (E Pr : ℝ) : ℝ :=
+-- Busse critical Rayleigh number. $\mathrm{Ra}_c(E, \mathrm{Pr})$, the smallest positive
+-- $\mathrm{Ra}$ at which some normal mode $e^{i m \varphi + \sigma t}$ has $\mathrm{Re}\, \sigma =
+-- 0$.
+private def busseCriticalRayleigh (noSlip : Bool) (E Pr : ℝ) : ℝ :=
   sInf {Ra : ℝ | 0 < Ra ∧ ∃ (m : ℤ) (ω : ℝ), IsBusseMarginalMode noSlip E Pr Ra m ω}
 
 /-- **Busse's columnar convection onset in a rapidly rotating sphere.**
@@ -334,11 +338,18 @@ $|\mathrm{Im}\, \sigma_c| \sim C_\omega (\nu/r_o^2) E^{-2/3}$, and the critical 
 prograde (phase speed $-\omega/m > 0$). The $E^{-1/3}$ azimuthal wavenumber is the
 $E^{1/3} r_o$ column width.
 
-Sources: F. H. Busse, *Thermal instabilities in rapidly rotating systems*, Journal of
-Fluid Mechanics 44 (1970); C. A. Jones, A. M. Soward and A. I. Mussa, *The onset of
-thermal convection in a rapidly rotating sphere*, Journal of Fluid Mechanics 405 (2000);
-E. Dormy, A. M. Soward, C. A. Jones, D. Jault and P. Cardin, *The onset of thermal
-convection in rotating spherical shells*, Journal of Fluid Mechanics 501 (2004). -/
+Sources:
+- Busse, F. H. (1970). Thermal instabilities in rapidly rotating systems. *Journal of Fluid
+  Mechanics* 44(3), pp. 441-460, https://doi.org/10.1017/s0022112070001921 (not read;
+  unverified).
+- Jones, C. A., Soward, A. M. and Mussa, A. I. (2000). The onset of thermal convection in a
+  rapidly rotating sphere. *Journal of Fluid Mechanics* 405, pp. 157-179,
+  https://doi.org/10.1017/s0022112099007235 (not read; unverified).
+- Moffatt, H. K. and Dormy, E. (2019). *Self-Exciting Fluid Dynamos*, 1st edition. Cambridge
+  University Press, Ch. 13, §13.2 "Onset of thermal convection in a rotating spherical shell"
+  (§13.2.1 "The Roberts–Busse localised asymptotic theory for small E" and §13.2.2 "The
+  Soward–Jones global theory for the onset of spherical convection"), pp. 357-363,
+  https://doi.org/10.1017/9781107588691 (not read; unverified). -/
 public theorem_wanted busse_columnar_rotating_sphere_convection
     (noSlip : Bool) (Pr : ℝ) (hPr : 0 < Pr) :
     ∃ CR Cm Cω : ℝ, 0 < CR ∧ 0 < Cm ∧ 0 < Cω ∧
@@ -356,18 +367,17 @@ public theorem_wanted busse_columnar_rotating_sphere_convection
 
 /-! ### Chandrasekhar's onset theorems -/
 
-/-- **Horizontal layer mode.** The normal mode $F(z)\, e^{i(k_x x + k_y y)}$ on the
-layer. -/
-def layerMode {E : Type*} [AddCommGroup E] [Module ℂ E] (F : ℝ → E) (kx ky : ℝ)
+-- Horizontal layer mode. The normal mode $F(z)\, e^{i(k_x x + k_y y)}$ on the layer.
+private def layerMode {E : Type*} [AddCommGroup E] [Module ℂ E] (F : ℝ → E) (kx ky : ℝ)
     (x : R3) : E :=
   Complex.exp (Complex.I * ((kx * x 0 + ky * x 1 : ℝ) : ℂ)) • F (x 2)
 
-/-- **Stationary rotating normal mode.** A mode of horizontal wavenumber $a$, in units of
-depth $d$, velocity $\kappa/d$ and temperature $\Delta T$: smooth nonzero profiles with
-$\mathrm{Ta}^{1/2} \hat{z} \times u = -\nabla p + \nabla^2 u + \mathrm{Ra}\, \theta \hat{z}$,
-$\nabla \cdot u = 0$, $\nabla^2 \theta + w = 0$ in $0 < z < 1$, and stress-free isothermal
-boundaries $w = \partial_z u_x = \partial_z u_y = \theta = 0$ at $z = 0, 1$. -/
-def RotatingStationaryMode (Ta a Ra : ℝ) : Prop :=
+-- Stationary rotating normal mode. A mode of horizontal wavenumber $a$, in units of depth $d$,
+-- velocity $\kappa/d$ and temperature $\Delta T$: smooth nonzero profiles with $\mathrm{Ta}^{1/2}
+-- \hat{z} \times u = -\nabla p + \nabla^2 u + \mathrm{Ra}\, \theta \hat{z}$, $\nabla \cdot u = 0$,
+-- $\nabla^2 \theta + w = 0$ in $0 < z < 1$, and stress-free isothermal boundaries $w = \partial_z
+-- u_x = \partial_z u_y = \theta = 0$ at $z = 0, 1$.
+private def RotatingStationaryMode (Ta a Ra : ℝ) : Prop :=
   ∃ kx ky : ℝ, kx ^ 2 + ky ^ 2 = a ^ 2 ∧
   ∃ (Uh : ℝ → Fin 3 → ℂ) (Th Ph : ℝ → ℂ),
     (∀ n : ℕ, ContDiff ℝ n Uh) ∧ (∀ n : ℕ, ContDiff ℝ n Th) ∧ (∀ n : ℕ, ContDiff ℝ n Ph) ∧
@@ -382,13 +392,12 @@ def RotatingStationaryMode (Ta a Ra : ℝ) : Prop :=
       Uh z 2 = 0 ∧ deriv (fun w => Uh w 0) z = 0 ∧ deriv (fun w => Uh w 1) z = 0 ∧
       Th z = 0)
 
-/-- **Stationary hydromagnetic normal mode.** A mode of horizontal wavenumber $a$ (field
-perturbation scaled by $B_0 \kappa/\eta$): smooth profiles with nonzero vertical velocity and
-$0 = -\nabla p + \nabla^2 u + \mathrm{Ra}\, \theta \hat{z} + Q \partial_z b$,
-$\nabla^2 b + \partial_z u = 0$, $\nabla \cdot u = \nabla \cdot b = 0$,
-$\nabla^2 \theta + w = 0$ in $0 < z < 1$; stress-free isothermal boundaries and the idealized
-condition $\partial_z b_z = 0$ at $z = 0, 1$. -/
-def HydromagneticStationaryMode (Q a Ra : ℝ) : Prop :=
+-- Stationary hydromagnetic normal mode. A mode of horizontal wavenumber $a$ (field perturbation
+-- scaled by $B_0 \kappa/\eta$): smooth profiles with nonzero vertical velocity and $0 = -\nabla p +
+-- \nabla^2 u + \mathrm{Ra}\, \theta \hat{z} + Q \partial_z b$, $\nabla^2 b + \partial_z u = 0$,
+-- $\nabla \cdot u = \nabla \cdot b = 0$, $\nabla^2 \theta + w = 0$ in $0 < z < 1$; stress-free
+-- isothermal boundaries and the idealized condition $\partial_z b_z = 0$ at $z = 0, 1$.
+private def HydromagneticStationaryMode (Q a Ra : ℝ) : Prop :=
   ∃ kx ky : ℝ, kx ^ 2 + ky ^ 2 = a ^ 2 ∧
   ∃ (Uh Bh : ℝ → Fin 3 → ℂ) (Th Ph : ℝ → ℂ),
     (∀ n : ℕ, ContDiff ℝ n Uh) ∧ (∀ n : ℕ, ContDiff ℝ n Bh) ∧
@@ -405,22 +414,19 @@ def HydromagneticStationaryMode (Q a Ra : ℝ) : Prop :=
       Uh z 2 = 0 ∧ deriv (fun w => Uh w 0) z = 0 ∧ deriv (fun w => Uh w 1) z = 0 ∧
       Th z = 0 ∧ deriv (fun w => Bh w 2) z = 0)
 
-/-- **Rotating marginal curve.**
-$\mathrm{Ra}(a) = ((\pi^2 + a^2)^3 + \pi^2 \mathrm{Ta}) / a^2$. -/
-def rotatingMarginal (Ta a : ℝ) : ℝ :=
+-- Rotating marginal curve. $\mathrm{Ra}(a) = ((\pi^2 + a^2)^3 + \pi^2 \mathrm{Ta}) / a^2$.
+private def rotatingMarginal (Ta a : ℝ) : ℝ :=
   ((Real.pi ^ 2 + a ^ 2) ^ 3 + Real.pi ^ 2 * Ta) / a ^ 2
 
-/-- **Hydromagnetic marginal curve.**
-$\mathrm{Ra}(a) = (\pi^2 + a^2)((\pi^2 + a^2)^2 + \pi^2 Q) / a^2$. -/
-def hydromagneticMarginal (Q a : ℝ) : ℝ :=
+-- Hydromagnetic marginal curve. $\mathrm{Ra}(a) = (\pi^2 + a^2)((\pi^2 + a^2)^2 + \pi^2 Q) / a^2$.
+private def hydromagneticMarginal (Q a : ℝ) : ℝ :=
   (Real.pi ^ 2 + a ^ 2) * ((Real.pi ^ 2 + a ^ 2) ^ 2 + Real.pi ^ 2 * Q) / a ^ 2
 
-/-- **Rotating critical Rayleigh number.**
-$\mathrm{Ra}_c(\mathrm{Ta}) = \inf_{a > 0} \mathrm{Ra}(a)$. -/
-def rotatingCritical (Ta : ℝ) : ℝ := sInf (rotatingMarginal Ta '' Ioi 0)
+-- Rotating critical Rayleigh number. $\mathrm{Ra}_c(\mathrm{Ta}) = \inf_{a > 0} \mathrm{Ra}(a)$.
+private def rotatingCritical (Ta : ℝ) : ℝ := sInf (rotatingMarginal Ta '' Ioi 0)
 
-/-- **Hydromagnetic critical Rayleigh number.** $\mathrm{Ra}_c(Q) = \inf_{a > 0} \mathrm{Ra}(a)$. -/
-def hydromagneticCritical (Q : ℝ) : ℝ := sInf (hydromagneticMarginal Q '' Ioi 0)
+-- Hydromagnetic critical Rayleigh number. $\mathrm{Ra}_c(Q) = \inf_{a > 0} \mathrm{Ra}(a)$.
+private def hydromagneticCritical (Q : ℝ) : ℝ := sInf (hydromagneticMarginal Q '' Ioi 0)
 
 /-- **Chandrasekhar's onset theorems for rotating and hydromagnetic convection.**
 For a horizontally unbounded Boussinesq layer heated from below with stress-free isothermal
@@ -437,11 +443,10 @@ onset (exchange of stabilities; only stationary modes are considered):
    $\mathrm{Ra}_c / (\pi^2 Q) \to 1$ and $a_c \sim (\pi^4 Q / 2)^{1/6}$ as $Q \to \infty$.
 3. $\mathrm{Ta} = Q = 0$ gives $\mathrm{Ra}_c = 27 \pi^4 / 4$.
 
-Sources: S. Chandrasekhar, *The instability of a layer of fluid heated below and subject to
-Coriolis forces*, Proceedings of the Royal Society of London A 217 (1953); S. Chandrasekhar,
-*On the inhibition of convection by a magnetic field*, Philosophical Magazine 43 (1952);
-S. Chandrasekhar, *Hydrodynamic and Hydromagnetic Stability*, Oxford University Press
-(1961). -/
+Sources:
+- Chandrasekhar, S. (1961). *Hydrodynamic and Hydromagnetic Stability*, 1st edition. Clarendon
+  Press, Oxford, Ch. III (Bénard convection in a rotating layer; large-Taylor-number onset on
+  p. 97) and Ch. IV (Bénard convection in a vertical magnetic field) (not read; unverified). -/
 public theorem_wanted chandrasekhar_rotating_hydromagnetic_convection :
     (∀ Ta : ℝ, 0 ≤ Ta → ∀ a : ℝ, 0 < a →
       IsLeast {Ra : ℝ | RotatingStationaryMode Ta a Ra} (rotatingMarginal Ta a)) ∧
@@ -463,26 +468,26 @@ public theorem_wanted chandrasekhar_rotating_hydromagnetic_convection :
 
 /-! ### Nusselt-number upper bound -/
 
-/-- **Periodicity cell.** $\mathcal{D} = [0, L_x] \times [0, L_y] \times [0, 1]$. -/
-def periodicCell (Lx Ly : ℝ) : Set R3 :=
+-- Periodicity cell. $\mathcal{D} = [0, L_x] \times [0, L_y] \times [0, 1]$.
+private def periodicCell (Lx Ly : ℝ) : Set R3 :=
   {x | x 0 ∈ Icc 0 Lx ∧ x 1 ∈ Icc 0 Ly ∧ x 2 ∈ Icc (0 : ℝ) 1}
 
-/-- **Horizontally periodic slab.** $\mathbb{R}^2 \times [0, 1]$. -/
-def slab : Set R3 := {x | x 2 ∈ Icc (0 : ℝ) 1}
+-- Horizontally periodic slab. $\mathbb{R}^2 \times [0, 1]$.
+private def slab : Set R3 := {x | x 2 ∈ Icc (0 : ℝ) 1}
 
-/-- **Volume average.** $\langle f \rangle = (L_x L_y)^{-1} \int_{\mathcal{D}} f$. -/
-def cellAverage (Lx Ly : ℝ) (f : R3 → ℝ) : ℝ :=
+-- Volume average. $\langle f \rangle = (L_x L_y)^{-1} \int_{\mathcal{D}} f$.
+private def cellAverage (Lx Ly : ℝ) (f : R3 → ℝ) : ℝ :=
   (Lx * Ly)⁻¹ * ∫ x in periodicCell Lx Ly, f x
 
-/-- **Nusselt number.**
-$\mathrm{Nu} = 1 + \limsup_{\tau \to \infty} \tau^{-1} \int_0^\tau \langle w T \rangle \, dt$. -/
-def nusselt (Lx Ly : ℝ) (u : ℝ → R3 → R3) (T : ℝ → R3 → ℝ) : ℝ :=
+-- Nusselt number. $\mathrm{Nu} = 1 + \limsup_{\tau \to \infty} \tau^{-1} \int_0^\tau \langle w T
+-- \rangle \, dt$.
+private def nusselt (Lx Ly : ℝ) (u : ℝ → R3 → R3) (T : ℝ → R3 → ℝ) : ℝ :=
   1 + limsup
     (fun τ : ℝ => τ⁻¹ * ∫ t in (0 : ℝ)..τ, cellAverage Lx Ly (fun x => u t x 2 * T t x))
     atTop
 
-/-- **Vertical unit vector.** The unit vector $\hat{z}$. -/
-def ez : R3 := ![0, 0, 1]
+-- Vertical unit vector. The unit vector $\hat{z}$.
+private def ez : R3 := ![0, 0, 1]
 
 /-- **Howard–Busse and Doering–Constantin Nusselt-number upper bound.**
 For nondimensional Boussinesq convection on $[0, L_x] \times [0, L_y] \times [0, 1]$, periodic
@@ -491,15 +496,22 @@ in $x$ and $y$, governed by $\mathrm{Pr}^{-1} (\partial_t u + u \cdot \nabla u) 
 $\nabla \cdot u = 0$ and $\partial_t T + u \cdot \nabla T = \nabla^2 T$, with $u = 0$ at
 $z = 0, 1$, $T = 1$ at $z = 0$, $T = 0$ at $z = 1$, there is an absolute constant $c$
 (independent of $\mathrm{Pr}$, $L_x$, $L_y$ and the initial data) with
-$\mathrm{Nu} \le c\, \mathrm{Ra}^{1/2}$ for every $\mathrm{Ra} \ge 1$. This target covers the
+$\mathrm{Nu} \le c\, \mathrm{Ra}^{1/2}$ for every $\mathrm{Ra} \ge 1$, where
+$\mathrm{Nu} = 1 + \limsup_{\tau \to \infty} \tau^{-1} \int_0^\tau \langle w T \rangle \, dt$ and
+$\langle \cdot \rangle$ is the average over the cell. By Lean's convention this $\limsup$ is $0$
+when the time averages are unbounded, which can only weaken the target. This target covers the
 smooth (classical) global solutions, which are in particular Leray–Hopf weak solutions
 satisfying the energy inequalities.
 
-Sources: L. N. Howard, *Heat transport by turbulent convection*, Journal of Fluid Mechanics
-17 (1963); F. H. Busse, *On Howard's upper bound for heat transport by turbulent
-convection*, Journal of Fluid Mechanics 37 (1969); C. R. Doering and P. Constantin,
-*Variational bounds on energy dissipation in incompressible flows. III. Convection*,
-Physical Review E 53 (1996). -/
+Sources:
+- Howard, L. N. (1963). Heat transport by turbulent convection. *Journal of Fluid Mechanics*
+  17(3), pp. 405-432, https://doi.org/10.1017/s0022112063001427 (not read; unverified).
+- Busse, F. H. (1969). On Howard's upper bound for heat transport by turbulent convection.
+  *Journal of Fluid Mechanics* 37(3), pp. 457-477, https://doi.org/10.1017/s0022112069000668
+  (not read; unverified).
+- Doering, C. R. and Constantin, P. (1996). Variational bounds on energy dissipation in
+  incompressible flows. III. Convection. *Physical Review E* 53(6), pp. 5957-5981,
+  https://doi.org/10.1103/physreve.53.5957 (not read; unverified). -/
 public theorem_wanted howard_busse_constantin_doering_nusselt_bound :
     ∃ c : ℝ, ∀ (Pr Lx Ly Ra : ℝ) (u : ℝ → R3 → R3) (p T : ℝ → R3 → ℝ),
       0 < Pr → 0 < Lx → 0 < Ly → 1 ≤ Ra →
