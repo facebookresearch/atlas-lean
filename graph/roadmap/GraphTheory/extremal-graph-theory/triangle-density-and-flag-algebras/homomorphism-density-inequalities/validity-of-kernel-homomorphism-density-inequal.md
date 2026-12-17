@@ -21,7 +21,7 @@ The case $\mathcal{W}^* = \mathcal{W}_0$ is the graphon form of the [theorem of 
 
 ## Depends on
 
-- [Finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../../../planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 - [Graphon](../../../random-graphs/finitely-forcible-graphons/is-graphon.md)
 - [Homomorphism density in a graphon](../../../random-graphs/graph-limits/graphon-hom-density.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)

@@ -4,7 +4,7 @@ There exist triangulations that admit no crossing-free straight-line drawing in 
 
 ## Depends on
 
-- [Straight-line planar embedding](../../../../../GraphTheory/planar-graphs-and-minors/universal-point-sets-for-planar-graphs/is-straight-line-planar-embedding.md).
+- [Straight-line planar embedding](../../../../../GraphTheory/planar-graphs-and-minors/graph-drawing-and-crossing-numbers/universal-point-sets-for-planar-graphs/is-straight-line-planar-embedding.md).
 - An isosceles triangle has two equal-length sides.
 
 ## Proof depends on

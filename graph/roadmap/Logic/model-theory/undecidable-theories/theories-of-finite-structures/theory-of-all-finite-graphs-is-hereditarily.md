@@ -9,7 +9,7 @@ According to the source, in all results known to its author, hereditary undecida
 ## Depends on
 
 - [Hereditarily undecidable theories of classes of structures](interpretability-and-hereditary-undecidability.md)
-- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

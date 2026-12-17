@@ -8,13 +8,13 @@ A cut of rank at most $w$ has at most $2^w$ different rows in its adjacency matr
 
 ## Depends on
 
-- [Rank-width at most $k$](../../../planar-graphs-and-minors/rank-width-and-vertex-minors/has-rank-width-at-most.md)
+- [Rank-width at most $k$](../../../planar-graphs-and-minors/graph-minors-and-width-parameters/rank-width-and-vertex-minors/has-rank-width-at-most.md)
 - [Flip-width](../flip-width.md)
 
 ## Proof depends on
 
-- [Cut-rank](../../../planar-graphs-and-minors/rank-width-and-vertex-minors/cut-rank.md)
-- [Rank-decomposition](../../../planar-graphs-and-minors/rank-width-and-vertex-minors/rank-decomposition.md)
+- [Cut-rank](../../../planar-graphs-and-minors/graph-minors-and-width-parameters/rank-width-and-vertex-minors/cut-rank.md)
+- [Rank-decomposition](../../../planar-graphs-and-minors/graph-minors-and-width-parameters/rank-width-and-vertex-minors/rank-decomposition.md)
 
 ## Expansion
 

@@ -12,8 +12,8 @@ The source's Proposition 1 prints the second claim as an equality, "a tree $\Gam
 
 ## Depends on
 
-- [Tree-decomposition](../../../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
-- [Tree-width at most $k$](../../../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
+- [Tree-decomposition](../../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/tree-decomposition.md)
+- [Tree-width at most $k$](../../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/has-treewidth-at-most.md)
 
 ## Proof depends on
 

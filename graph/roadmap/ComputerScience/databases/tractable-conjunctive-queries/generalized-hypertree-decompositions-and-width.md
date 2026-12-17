@@ -16,7 +16,7 @@ contained in $\mathrm{GHW}(k+1)$.
 ## Depends on
 
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
+- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/tree-decomposition.md)
 
 ## Sources
 

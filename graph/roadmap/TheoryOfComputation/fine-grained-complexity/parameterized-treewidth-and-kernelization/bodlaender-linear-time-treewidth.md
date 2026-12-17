@@ -17,14 +17,14 @@ Factor Bodlaender's linear-time algorithm into four modular components:
 
 ## Depends on
 
-- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
-- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
+- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/tree-decomposition.md)
+- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/has-treewidth-at-most.md)
 - [Fixed-parameter tractable problems](../../complexity-classes/parameterized-complexity/fpt.md)
 
 ## Proof depends on
 
-- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
-- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
+- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/tree-decomposition.md)
+- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/has-treewidth-at-most.md)
 - [Fixed-parameter tractable problems](../../complexity-classes/parameterized-complexity/fpt.md)
 
 ## Background

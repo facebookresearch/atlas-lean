@@ -8,14 +8,14 @@ If clique-width is bounded by $c$, then rank-width is at most $c$, so the rank-w
 
 ## Depends on
 
-- [Clique-width at most $k$](../../../planar-graphs-and-minors/rank-width-and-vertex-minors/has-clique-width-at-most.md)
+- [Clique-width at most $k$](../../../planar-graphs-and-minors/graph-minors-and-width-parameters/rank-width-and-vertex-minors/has-clique-width-at-most.md)
 - [Flip-width](../flip-width.md)
 
 ## Proof depends on
 
 - [Infinite-radius flip-width and rank-width](infinite-radius-and-rank-width.md)
-- [Rank-width is at most clique-width](../../../planar-graphs-and-minors/rank-width-and-vertex-minors/has-rank-width-at-most-2.md)
-- [Clique-width is bounded by an exponential in rank-width](../../../planar-graphs-and-minors/rank-width-and-vertex-minors/has-clique-width-at-most-2.md)
+- [Rank-width is at most clique-width](../../../planar-graphs-and-minors/graph-minors-and-width-parameters/rank-width-and-vertex-minors/has-rank-width-at-most-2.md)
+- [Clique-width is bounded by an exponential in rank-width](../../../planar-graphs-and-minors/graph-minors-and-width-parameters/rank-width-and-vertex-minors/has-clique-width-at-most-2.md)
 
 ## Sources
 

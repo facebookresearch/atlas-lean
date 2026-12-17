@@ -4,7 +4,7 @@ Let $G$ be a maximal planar graph with $n \ge 4$ vertices, a simple planar graph
 
 ## Depends on
 
-- [Straight-line planar graph](straight-line-planar-drawings/is-planar.md)
+- [Straight-line planar graph](graph-drawing-and-crossing-numbers/straight-line-planar-drawings/is-planar.md)
 
 ## Proof depends on
 

@@ -6,7 +6,7 @@ For example, if $K$ is a single vertex without a loop, its image can be any vert
 
 ## Depends on
 
-- [Finite simple graph](../../planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../../planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 
 ## Background
 

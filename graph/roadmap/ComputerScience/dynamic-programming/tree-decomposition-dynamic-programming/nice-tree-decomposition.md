@@ -4,7 +4,7 @@ A **nice tree decomposition** of a graph $G$ is a rooted tree decomposition $(T,
 
 ## Depends on
 
-- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
+- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/tree-decomposition.md)
 
 ## Sources
 

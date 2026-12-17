@@ -14,7 +14,7 @@ has the same value for every polygonal path $\eta$ in $G$ from $z_0$ to $z$.
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md)
 - [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Polygonal Line](../../../../Combinatorics/not-yet-classified/polygonal-drawing/polygonal-line.md): the ordered chain of straight segments, identifying the complex plane with the real plane.
+- [Polygonal Line](../../../../GraphTheory/planar-graphs-and-minors/graph-drawing-and-crossing-numbers/crossing-numbers-of-graphs/polygonal-drawing/polygonal-line.md): the ordered chain of straight segments, identifying the complex plane with the real plane.
 - [Complex integral along a piecewise smooth path](integral-on-a-piecewise-smooth-plane-path.md)
 - [Primitive of a function on a plane region](primitive-on-a-plane-region.md)
 

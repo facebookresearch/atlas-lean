@@ -4,7 +4,7 @@ Let $G$ be a maximal planar graph (every face of a plane drawing, the outer one 
 
 ## Depends on
 
-- [Straight-line planar graph](../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/is-planar.md)
+- [Straight-line planar graph](../../../GraphTheory/planar-graphs-and-minors/graph-drawing-and-crossing-numbers/straight-line-planar-drawings/is-planar.md)
 
 ## Proof depends on
 

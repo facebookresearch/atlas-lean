@@ -14,7 +14,7 @@ The equality between the minimum induced width and the tree-width is a theorem, 
 
 ## Related topics
 
-- [Tree-width](../../../GraphTheory/planar-graphs-and-minors/tree-width/README.md)
+- [Tree-width](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/README.md)
 
 ## Sources
 

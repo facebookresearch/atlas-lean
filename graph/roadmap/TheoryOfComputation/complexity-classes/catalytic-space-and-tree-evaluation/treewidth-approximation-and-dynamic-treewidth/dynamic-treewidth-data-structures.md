@@ -4,7 +4,7 @@ Fix an integer $k$. A **dynamic treewidth data structure** maintains an $n$-vert
 
 ## Depends on
 
-- [Tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
+- [Tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/tree-decomposition.md)
 - [Dynamic graph problems](../../../fine-grained-complexity/fine-grained-hypotheses/dynamic-graph-problems.md)
 
 ## Sources

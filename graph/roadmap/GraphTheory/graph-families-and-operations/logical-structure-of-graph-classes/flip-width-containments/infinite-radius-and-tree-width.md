@@ -8,7 +8,7 @@ Bounded tree-width gives both bounded degeneracy and bounded clique-width. The f
 
 ## Depends on
 
-- [Tree-width at most $k$](../../../planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
+- [Tree-width at most $k$](../../../planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/has-treewidth-at-most.md)
 - [Weak sparsity](weak-sparsity.md)
 - [Flip-width](../flip-width.md)
 

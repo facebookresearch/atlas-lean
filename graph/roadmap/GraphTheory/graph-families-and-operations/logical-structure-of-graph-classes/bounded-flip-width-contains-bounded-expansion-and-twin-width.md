@@ -9,7 +9,7 @@ Toruńczyk obtains the bounded-expansion case from Theorem 5.6 (the forward dire
 ## Depends on
 
 - [Bounded expansion via shallow topological minors](flip-width-containments/shallow-topological-density.md)
-- [Clique-width at most $k$](../../planar-graphs-and-minors/rank-width-and-vertex-minors/has-clique-width-at-most.md)
+- [Clique-width at most $k$](../../planar-graphs-and-minors/graph-minors-and-width-parameters/rank-width-and-vertex-minors/has-clique-width-at-most.md)
 - [Twin-width via red graphs](flip-width-containments/twin-width.md)
 - [Flip-width](flip-width.md)
 

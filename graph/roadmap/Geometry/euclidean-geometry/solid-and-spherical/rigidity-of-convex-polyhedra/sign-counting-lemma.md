@@ -6,7 +6,7 @@ For a component $H$ of the graph formed by the nonzero edges, counting sign chan
 
 ## Depends on
 
-- [Straight-line planar graph](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/is-planar.md): straight-line plane drawings of a simple graph.
+- [Straight-line planar graph](../../../../GraphTheory/planar-graphs-and-minors/graph-drawing-and-crossing-numbers/straight-line-planar-drawings/is-planar.md): straight-line plane drawings of a simple graph.
 
 ## Proof depends on
 
