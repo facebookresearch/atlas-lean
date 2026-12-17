@@ -15,6 +15,10 @@ Let $K$ be a complete discretely valued field with uniformizer $\pi$ and perfect
 
 The equality $\mathcal{O}_{L'} = \mathcal{O}_{K'}[x]$ follows as for Eisenstein polynomials over $\mathbb{Z}_{(p)}$: some power $\pi^n$ times each integral element lies in $\mathcal{O}_{K'}[x]$ (the discriminant of $f$), and the Eisenstein property at the prime $\pi$ of the integrally closed domain $\mathcal{O}_{K'}$ removes the power; $x$ is then a uniformizer of $L'$, as $x^{[L : K]}$ is $\pi$ times a unit. No source cited here states this Eisenstein argument.
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Serre, *Local Fields* (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
