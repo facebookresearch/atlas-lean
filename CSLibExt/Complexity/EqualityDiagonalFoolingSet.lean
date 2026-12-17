@@ -34,7 +34,8 @@ lies in the `1`-fiber.
 * E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press,
   1997, Section 1.3.
 * S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge
-  University Press, 2009, Section 13.2.1.
+  University Press, 2009, Section 13.2.1 (read as the authors' online version of 8 January
+  2007, §12.2.1).
 -/
 
 @[expose] public section
@@ -51,7 +52,10 @@ monochromatic-$1$ rectangles has at least $2^n$ entries.
 Sources: E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University
 Press, 1997, Section 1.3, https://doi.org/10.1017/CBO9780511574948; S. Arora and B. Barak,
 *Computational Complexity: A Modern Approach*, Cambridge University Press, 2009, Section
-13.2.1, https://doi.org/10.1017/CBO9780511804090. -/
+13.2.1, https://doi.org/10.1017/CBO9780511804090 (read as the authors' online version of 8
+January 2007, §12.2.1). Arora and Barak use the diagonal pairs to bound deterministic
+communication for equality. The list-cover statement, including the zero-bit case, is proved
+here. -/
 theorem eq_diagonal_fooling_set (n : ℕ) :
     Protocol.IsFoolingSet (eqFn n) (Finset.univ : Finset (Fin n → Bool)).diag true ∧
     ((Finset.univ : Finset (Fin n → Bool)).diag).card = 2 ^ n ∧

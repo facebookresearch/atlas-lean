@@ -16,7 +16,7 @@ $$
 \sigma = -\operatorname{sgn}\!\left(\frac{f_{xx}(0, 0)}{f_\mu(0, 0)}\right) \in \{-1, +1\}.
 $$
 
-Restricting $\delta$ and $\varepsilon$ if necessary:
+Restricting $\delta$ if necessary, there is $\varepsilon_1\in(0,\varepsilon]$ such that, for $|\mu|<\varepsilon_1$:
 
 1. For $\sigma \mu < 0$, the equation $f(x, \mu) = 0$ has no solution in $(-\delta, \delta)$.
 2. For $\mu = 0$, the unique equilibrium in $(-\delta, \delta)$ is $x = 0$, which is semistable (attracting on one side and repelling on the other).

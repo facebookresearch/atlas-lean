@@ -12,8 +12,7 @@ does not apply. But disjunction abbreviates $\neg A\to A$: here $A$ is positive 
 is a negative antecedent, so the implication rule admits the same formula.
 
 Conradie, Goranko and Vakarelov note that the definition in Blackburn, de Rijke and Venema's
-*Modal Logic* applies disjunction only to formulas not sharing variables, and that "apparently,
-this requirement is unnecessary". Their Lemma 5.1 covers every formula $\varphi$ built from
+*Modal Logic* applies disjunction only to formulas not sharing variables, and that this restriction seems not to be needed. Their Lemma 5.1 covers every formula $\varphi$ built from
 Sahlqvist implications by $\wedge$, $\vee$ and $\Box$, with no condition on shared atoms: the
 formula $\varphi'$ obtained from $\neg\varphi$ by importing the negation over all connectives is a
 Sahlqvist antecedent. Since $\varphi'$ is equivalent to $\neg\varphi$, the formula $\varphi$ is

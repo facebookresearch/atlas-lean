@@ -111,8 +111,6 @@ private theorem gradedProjection_transport (k : Type) [CommRing k] [Algebra ℚ 
 private theorem inclusion_transport (k : Type) [CommRing k] [Algebra ℚ k]
     (M : Type) [TopologicalSpace M] (O : (Opens M)ᵒᵖ ⥤ CommAlgCat.{0} k)
     [HasSheafify (Opens.grothendieckTopology M) RingCat.{0}]
-    [HasSheafify (Opens.grothendieckTopology M) AddCommGrpCat.{0}]
-    [(Opens.grothendieckTopology M).WEqualsLocallyBijective AddCommGrpCat.{0}]
     (C : CoordinateDerivation k M O) (N : RightModule k M O)
     (V : RationalVFiltration k M O C N) (a b : ℚ) (h : a = b) (W : Opens M)
     (t : (V.term a).toSheafOfModules.val.obj (op W)) :

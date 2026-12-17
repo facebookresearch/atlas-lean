@@ -301,7 +301,7 @@ private theorem hasSum_binary_subseries {w : ℕ → ℝ} (hs : Summable w)
 
 /-- Binary choices between two summable nonnegative sequences with positive gaps that
 shrink by at most a factor of two attain every value between the two distinct endpoint sums. -/
-private theorem binaryChoice_covers_Icc {a b : ℕ → ℝ} (_ha : ∀ k, 0 ≤ a k) (_hb : ∀ k, 0 ≤ b k)
+private theorem binaryChoice_covers_Icc {a b : ℕ → ℝ}
     (hsa : Summable a) (hsb : Summable b) (hpos : ∀ k, 0 < b k - a k)
     (hstep : ∀ k, b k - a k ≤ 2 * (b (k + 1) - a (k + 1))) :
     (∑' k, a k) < (∑' k, b k) ∧ ∀ x ∈ Set.Icc (∑' k, a k) (∑' k, b k),
@@ -617,8 +617,7 @@ private lemma rational_blocks : ∃ D : ℕ × ℕ → List ℕ,
     (fun d k t ht => hfix d _ t ht) (by
       intro d
       have hst k := hstep d (k + N d) ((hN d).trans (Nat.le_add_left ..))
-      obtain ⟨hlt, hi⟩ := binaryChoice_covers_Icc (fun k => (hdom d k false d).1)
-        (fun k => (hdom d k true d).1) (hrow ..) (hrow ..) (fun k => (hst k).1)
+      obtain ⟨hlt, hi⟩ := binaryChoice_covers_Icc (hrow ..) (hrow ..) (fun k => (hst k).1)
         (fun k => by simpa only [V, Nat.add_right_comm k 1 (N d)] using (hst k).2)
       refine ⟨_, _, hlt, fun y hy => ?_⟩
       obtain ⟨c, hc⟩ := hi y ⟨hy.1.le, hy.2.le⟩

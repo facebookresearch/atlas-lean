@@ -216,14 +216,12 @@ class GraphFolder(Fixture):
 
 
 class NoCleanPassOnAWrongRoot(unittest.TestCase):
-    """check_pages, sync_wiki and graph_batch, run by their paths in scripts/graph/ and through the shims at the old
-    paths, refuse a tree with no roadmap, or a checkout whose layout is not the data's (scripts of one layout laid
-    over data of the other), loudly, rather than report "0 pages" or "in step"."""
+    """check_pages, sync_wiki and graph_batch refuse a tree with no roadmap, or a checkout whose layout is not the
+    data's (scripts of one layout laid over data of the other), loudly, rather than report "0 pages" or "in step"."""
 
     MODULES = ("graph/check_pages.py", "graph/card_moves.py", "graph/generate_wiki.py", "graph/graph_batch.py",
                "graph/sync_wiki.py", "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py",
-               "website/check_blueprint_site.py", "landing/merged_list.py",
-               "check_pages.py", "sync_wiki.py", "graph_batch.py")
+               "graph/page_markup.py", "graph/site_markdown.yml", "landing/merged_list.py")
 
     def setUp(self) -> None:
         self.root = Path(tempfile.mkdtemp(prefix="wrong-root-test-")).resolve()
@@ -232,9 +230,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
         for name in self.MODULES:
             (self.root / "scripts" / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(scripts / name, self.root / "scripts" / name)
-        (self.root / "website").mkdir()
-        shutil.copyfile(scripts.parent / "website" / "mkdocs.yml", self.root / "website" / "mkdocs.yml")
-        (self.root / ".gitignore").write_text("__pycache__/\nscripts/\nwebsite/\n")
+        (self.root / ".gitignore").write_text("__pycache__/\nscripts/\n")
         self.git("init", "-q", "-b", "main")
 
     def git(self, *args: str) -> str:
@@ -254,23 +250,17 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
                               env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
 
     def refused(self, base: str, message: str) -> None:
-        for path in ("scripts/graph/check_pages.py", "scripts/check_pages.py"):
-            with self.subTest(path=path):
-                ran = self.run_tool(path, "--base", base, "--head", "HEAD")
-                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
-                self.assertIn(message, ran.stderr)
-                self.assertNotIn("0 pages", ran.stdout)
-        for path in ("scripts/graph/sync_wiki.py", "scripts/sync_wiki.py"):
-            with self.subTest(path=path):
-                ran = self.run_tool(path, "declarations", "--base", base, "--check")
-                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
-                self.assertIn(message, ran.stderr)
-                self.assertNotIn("In step: yes", ran.stdout)
-        for path in ("scripts/graph/graph_batch.py", "scripts/graph_batch.py"):
-            with self.subTest(path=path):
-                ran = self.run_tool(path, "base")
-                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
-                self.assertIn(message, ran.stderr)
+        ran = self.run_tool("scripts/graph/check_pages.py", "--base", base, "--head", "HEAD")
+        self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+        self.assertIn(message, ran.stderr)
+        self.assertNotIn("0 pages", ran.stdout)
+        ran = self.run_tool("scripts/graph/sync_wiki.py", "declarations", "--base", base, "--check")
+        self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+        self.assertIn(message, ran.stderr)
+        self.assertNotIn("In step: yes", ran.stdout)
+        ran = self.run_tool("scripts/graph/graph_batch.py", "base")
+        self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+        self.assertIn(message, ran.stderr)
 
     def test_a_head_with_a_file_left_under_blueprint_after_the_move_is_refused(self) -> None:
         # A pull request made before the move adds a links file under blueprint/ and merges after it: the head has both
@@ -293,9 +283,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
         self.commit({"blueprint/roadmap/README.md": "# Roadmap\n", "blueprint/links/roadmap.jsonl": ""})
         message = f"the commit {base} has neither graph/roadmap nor blueprint/roadmap"
         for argv in (("scripts/graph/check_pages.py", "--base", base, "--head", "HEAD"),
-                     ("scripts/check_pages.py", "--base", base, "--head", "HEAD"),
-                     ("scripts/graph/sync_wiki.py", "declarations", "--base", base, "--check"),
-                     ("scripts/sync_wiki.py", "declarations", "--base", base, "--check")):
+                     ("scripts/graph/sync_wiki.py", "declarations", "--base", base, "--check")):
             with self.subTest(argv=argv):
                 ran = self.run_tool(*argv)
                 self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
@@ -1120,6 +1108,22 @@ class Folders(Fixture):
                                  "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
         self.assertFound(self.check(head), "listing", "does not list it", "warning")
 
+    def test_a_part_its_folder_page_links_by_a_heading_is_listed(self) -> None:
+        # A folder split into parts lists each part by the heading the sync writes for it (sync_wiki.PART_HEADING), not
+        # by an item; such a heading in a code block lists nothing.
+        def listing(readme: str) -> list[str]:
+            lines = BASE["graph/links/Algebra.jsonl"].splitlines() + [row("Algebra/part-01/README.md", af(8))]
+            return self.warnings(self.check(self.repo.commit({
+                "graph/roadmap/Algebra/part-01/README.md": "# Algebra, part 1 of 1\n",
+                "graph/roadmap/Algebra/README.md": readme,
+                "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})), "listing")
+
+        base = BASE["graph/roadmap/Algebra/README.md"]
+        self.assertEqual(listing(base + "\n## [Part 1 of 1](part-01/README.md)\n"), [])
+        unlisted = listing(base + "\n```\n## [Part 1 of 1](part-01/README.md)\n```\n")
+        self.assertEqual(len(unlisted), 1)
+        self.assertIn("graph/roadmap/Algebra/README.md does not list it", unlisted[0])
+
     def add_folder(self, name: str, title: str) -> list:
         lines = BASE["graph/links/Algebra.jsonl"].splitlines() + [row(f"Algebra/{name}/README.md", af(8))]
         head = self.repo.commit({
@@ -1155,6 +1159,36 @@ class Folders(Fixture):
         self.assertEqual(self.warnings(self.check(head), "cards"), [
             "warning: graph/roadmap/Algebra/groups/README.md: the card's `## Statements` does not list g.md "
             "[cards]"])
+
+    def test_a_card_statement_whose_label_holds_an_escaped_bracket_is_listed(self) -> None:
+        # As the sync reads a folder item (OWN_ITEM): an escaped "\\]" ends no link's text.
+        card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
+        head = self.repo.commit({
+            "graph/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
+                                                          "## Statements\n\n- [On \\[a, b\\]](g.md)\n",
+            "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        self.assertEqual(self.warnings(self.check(head), "cards"), [])
+
+    def test_a_card_statement_whose_label_holds_matched_brackets_is_listed(self) -> None:
+        # As the sync reads a folder item (ITEM_LABEL): brackets written in matched pairs are the link's text.
+        card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
+        head = self.repo.commit({
+            "graph/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
+                                                          "## Statements\n\n- [The modulus on [-1, 1]](g.md)\n",
+            "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        self.assertEqual(self.warnings(self.check(head), "cards"), [])
+
+    def test_a_card_statement_whose_label_holds_a_bracket_in_a_formula_is_listed(self) -> None:
+        # The check reads each item as the sync does (sync_wiki.masked_item): "]" in "$(0,1]$" ends no link's text.
+        card = {"kind": "concept", "main_article_id": af(6), "importance": "key", "level": "graduate"}
+        lines = rows_with(groups__README_md=row("Algebra/groups/README.md", af(5), card=card))
+        head = self.repo.commit({
+            "graph/roadmap/Algebra/groups/README.md": "# Groups\n\nA group.\n\n## Idea\n\nWhy.\n\n"
+                                                          "## Statements\n\n- [On $(0,1]$ and `[1]`](g.md)\n",
+            "graph/links/Algebra.jsonl": "\n".join(lines) + "\n"})
+        self.assertEqual(self.warnings(self.check(head), "cards"), [])
 
 
 class CardsAgainstTheBase(Fixture):

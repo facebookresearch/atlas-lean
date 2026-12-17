@@ -16,8 +16,8 @@ Choose a unit normal $N$ to a smooth surface in Euclidean three-space, and put $
 ## Depends on
 
 - [The signed operator and normal-valued form](normal-derivative.md)
-- [Mean curvature of a level set](level-set-mean-curvature.md)
-- [Outward unit-sphere trace](level-set-mean-curvature-sphere.md)
+- [Mean curvature of a level set](curvature-of-regular-level-sets/level-set-mean-curvature.md)
+- [Outward unit-sphere trace](curvature-of-regular-level-sets/level-set-mean-curvature-sphere.md)
 - [Riemannian volume](../../../differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 
 ## Sources

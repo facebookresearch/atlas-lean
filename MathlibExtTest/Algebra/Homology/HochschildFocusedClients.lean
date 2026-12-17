@@ -61,7 +61,7 @@ lemma commutator_E₁₁_E₁₂ : E₁₁ • E₁₂ - MulOpposite.op E₁₁ 
 example : E₁₂ ≠ 0 ∧ zeroClassMap ℚ A A E₁₂ = 0 := by
   refine ⟨E₁₂_ne_zero, (zeroClassMap_eq_zero_iff ℚ A A E₁₂).2 ?_⟩
   rw [← commutator_E₁₁_E₁₂]
-  exact commutator_mem ℚ A A E₁₁ E₁₂
+  exact Submodule.subset_span ⟨(E₁₁, E₁₂), rfl⟩
 
 /-- The trace kills every commutator `a • m - m • a`. -/
 lemma trace_commutator (a m : A) :
