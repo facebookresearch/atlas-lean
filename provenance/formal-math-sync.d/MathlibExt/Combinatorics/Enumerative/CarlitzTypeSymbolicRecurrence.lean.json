@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/CarlitzTypeSymbolicRecurrence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6d97ca7d8ee326551106c8cda0acc2398e4109ba1c21f3451593b7f54574dc0b", "rationale": "Move the wanted symbolic recurrence and its docstring from WantedExt/Combinatorics/Enumerative/CarlitzTypeQPolynomialsWanted.lean unchanged and prove it. Also: Prove Farhi, Theorem 2.4, by cancellation in the weighted difference and telescoping, preserving the wanted statement and docstring."}
-  ]
-}

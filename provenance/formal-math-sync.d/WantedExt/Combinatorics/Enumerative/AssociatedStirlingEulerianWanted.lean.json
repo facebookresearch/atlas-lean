@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/Enumerative/AssociatedStirlingEulerianWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7a51b578b61e0554240ec2e26baa7d0173cf76aac43b33fb49c71854be1d9bcb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #976) Also: Prove the weighted sum for fixed-point-free involutions and retain its legacy re-export. Also: Prove the uniform cycle length generating function and retain the legacy import.", "upstream_sha256": "33c4766762ddbbd568af0e74e2701270aed0a8a0ee05d4ad7cc6d9f91c4da877"}
-  ]
-}

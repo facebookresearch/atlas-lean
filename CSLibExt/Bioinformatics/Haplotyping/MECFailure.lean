@@ -79,17 +79,22 @@ theorem exists_isMEC_iff (h : Fin m → Bool) :
     obtain ⟨s, hs⟩ := D.exists_flips_eq_profiledMEC h
     exact ⟨s, fun g t => hs.le.trans ((hh g).trans (D.profiledMEC_le_flips g t))⟩
 
+/-- If `a` is never `none` on `S`, each `x ∈ S` mismatches exactly one of `some (!f x)` and
+`some (f x)`, so the two mismatch counts add up to `#S`. -/
+private lemma card_ne_some_not_add_card_ne_some {ι : Type*} (S : Finset ι)
+    (a : ι → Option Bool) (f : ι → Bool) (ha : ∀ x ∈ S, a x ≠ none) :
+    #{x ∈ S | a x ≠ some (!f x)} + #{x ∈ S | a x ≠ some (f x)} = #S := by
+  rw [← S.card_filter_add_card_filter_not (fun x : ι => a x ≠ some (!f x))]
+  congr 2
+  refine filter_congr fun x hx => ?_
+  obtain ⟨b, hb⟩ := Option.ne_none_iff_exists'.1 (ha x hx)
+  cases b <;> cases f x <;> simp [hb]
+
 /-- Opposite copies partition the observed cells into mismatches and matches. -/
 theorem rowFlips_add_not (h : Fin m → Bool) (i : Fin n) (b : Bool) :
     D.rowFlips h i b + D.rowFlips h i (!b) = (D.covered i).card := by
-  unfold rowFlips
-  convert (D.covered i).card_filter_add_card_filter_not
-    (fun j => D.allele i j ≠ some (xor (h j) b)) using 2
-  congr 1
-  apply filter_congr
-  intro j hj
-  obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.1 (D.mem_covered.1 hj)
-  cases a <;> cases b <;> cases h j <;> simp [ha]
+  simpa [rowFlips] using card_ne_some_not_add_card_ne_some (D.covered i) (D.allele i)
+    (fun j => xor (h j) (!b)) fun j hj => D.mem_covered.1 hj
 
 /-- The true origins attain the profile precisely when at most half of each read is wrong.
 Equality is allowed: either assignment of a tied row gives the same score. -/
@@ -126,16 +131,9 @@ theorem flips_eq_sum_siteErrors (h : Fin m → Bool) (s : Fin n → Bool) :
 private lemma siteErrors_flip_add (h : Fin m → Bool) (s : Fin n → Bool) (k : Fin m) :
     D.siteErrors (Function.update h k (!h k)) s k + D.siteErrors h s k =
       (D.observedReads k).card := by
-  unfold siteErrors
-  rw [add_comm]
-  convert (D.observedReads k).card_filter_add_card_filter_not
-    (fun i => D.allele i k ≠ some (xor (h k) (s i))) using 2
-  congr 1
-  apply filter_congr
-  intro i hi
-  have hc : k ∈ D.covered i := (mem_filter.mp hi).2
-  obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.1 (D.mem_covered.1 hc)
-  cases a <;> cases h k <;> cases s i <;> simp [ha]
+  simpa [siteErrors] using card_ne_some_not_add_card_ne_some (D.observedReads k)
+    (fun i => D.allele i k) (fun i => xor (h k) (s i))
+    fun i hi => D.mem_covered.1 (mem_filter.mp hi).2
 
 /-- Exact comparison at *fixed* origins: mismatches in the flipped column become matches
 and matches become mismatches. -/

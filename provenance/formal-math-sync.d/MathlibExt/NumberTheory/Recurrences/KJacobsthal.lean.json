@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/KJacobsthal.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c835a16c2c8f8b3b5d43347de6aae1cfeac018a988831771fd5eb5ea2d079a28", "rationale": "Moved the k-Jacobsthal definitions, elementary lemmas, and ratio limit from WantedExt/NumberTheory/Recurrences/KJacobsthalIntegralWanted.lean when the limit was proved, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/Recurrences/KJacobsthalIntegralWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Expose the coefficients of the k-Jacobsthal recurrence."}
-  ]
-}
