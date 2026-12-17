@@ -27,12 +27,20 @@ Key geometric mechanisms are the Dafermos–Rodnianski red-shift vector field ne
 
 ## Proof depends on
 
+
 - [Kerr metric in Boyer–Lindquist coordinates](../../physical-cosmology/rotating-black-holes/kerr-metric-boyer-lindquist.md)
 - [Kerr horizons and extremality](../../physical-cosmology/rotating-black-holes/kerr-horizons-and-extremality.md)
+- [Absorption of the Schwarzschild red-shift cross term](schwarzschild-redshift-cross-term.md)
+- [Sign of the Schwarzschild Morawetz angular weight](schwarzschild-morawetz-angular-weight.md)
+- [Virial identity for the separated radial wave equation](separated-radial-virial-identity.md)
+- [Balance law for the separated Kerr horizon-generator current](kerr-corotating-current-balance.md)
 
 ## Expansion
 
-Break this frontier theorem into: (1) construction of the local red-shift vector field multiplier $N$ from positive surface gravity $\kappa > 0$ on $\mathcal{H}^+$ (Dafermos–Rodnianski 2009); (2) Schwarzschild ($a = 0$) Morawetz multiplier with photon-sphere degeneration at $r = 3M$ and $r^p$-weighted energy hierarchy near future null infinity $\mathcal{I}^+$; (3) Carter separability of $\Box_{g_{M,a}}$ and Shlapentokh-Rothman / Whiting mode stability excluding growing or real-axis resonances for $|a| < M$; and (4) frequency-localized Morawetz and superradiant energy estimates closing boundedness and decay for all $|a| < M$.
+1. Construct the local red-shift multiplier $N$ from positive surface gravity $\kappa>0$ on $\mathcal H^+$ and establish its horizon coercivity. The Schwarzschild cross-term bound gives the absorption step once the coefficient inequalities hold.
+2. Establish the Schwarzschild Morawetz bulk and boundary estimates, with degeneration at the photon sphere $r=3M$, and the $r^p$-weighted energy hierarchy near future null infinity $\mathcal I^+$. The angular-weight lemma gives only the sign and zero set of one bulk coefficient.
+3. Establish Carter separation of $\Box_{g_{M,a}}$ and the Whiting and Shlapentokh-Rothman mode-stability results that exclude growing modes and real-axis resonances for $|a|<M$.
+4. Use the separated current identities to construct coercive frequency-localized Morawetz estimates, control the superradiant boundary terms, and combine the frequency estimates to obtain uniform energy boundedness and decay for the full range $|a|<M$.
 
 ## Sources
 
