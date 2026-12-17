@@ -1,5 +1,11 @@
 # Initial ideals of determinantal ideals
 
+## Secant ideals
+
+- [Diagonal initial ideals of determinantal secants](diagonal-initial-ideals-of-determinantal-secants/README.md)
+
+## Minors and initial ideals
+
 - [Row-graded matrix of linear forms](conca-matrix.md)
 - [Ideal of 2-minors of a matrix](two-minors-ideal.md)
 - [When the edge minors form a quadratic Gröbner basis](when-edge-minors-form-a-groebner-basis.md)
