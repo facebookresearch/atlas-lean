@@ -23,6 +23,8 @@ mixing examples.
 - [Bernoulli shifts are ergodic](ergodic-shift.md)
 - [Correlations under factors and products](correlation-transfer/README.md)
 - [Toral endomorphisms](toral-endomorphisms/README.md)
+- [Inverse of the Koopman isometry](inverse-of-koopman-isometry.md)
+- [Strong mixing via mixed L² correlations](strong-mixing-mixed-l2-correlations.md)
 
 ## Related topics
 
