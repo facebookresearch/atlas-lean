@@ -9,10 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
-public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
-public import Mathlib.Topology.MetricSpace.Pseudo.Basic
 import MathlibExt.Analysis.InnerProductSpace.CompactFiniteRankApprox
 
 @[expose] public section
