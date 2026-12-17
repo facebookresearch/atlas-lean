@@ -21,4 +21,5 @@ Choose a nonzero zero divisor $x$. Every nonzero subideal of either $(x)$ or $\o
 
 ## Sources
 
-- M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/pdf/0808.3187v2), arXiv:0808.3187v2 (23 February 2011), §1, Theorem 1.1 and its proof, pp. 3–4, ascending case. Published in *Journal of Algebra and Its Applications* 10 (2011), 727–739.
+- M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/pdf/0808.3187v2), arXiv:0808.3187v2 (23 February 2011), §1, Theorem 1.1 and its proof, pp. 3–4, ascending case.
+- Behboodi and Rakeei, *The Annihilating-Ideal Graph of Commutative Rings I*, *Journal of Algebra and Its Applications* 10 (2011), 727–739 (not read; unverified)

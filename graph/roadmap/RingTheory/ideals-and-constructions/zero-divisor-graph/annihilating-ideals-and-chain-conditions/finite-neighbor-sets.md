@@ -12,7 +12,6 @@ The third condition is finiteness of each neighbor **set**, not a common numeric
 
 - [The graph of ideals with nonzero annihilator](ideal-vertices.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [Degree of a vertex](../../../../GraphTheory/random-graphs/random-walks-on-infinite-graphs/vertex-degree.md), for the neighbor set counted by degree in the finite case.
 
 ## Proof depends on
 
@@ -28,4 +27,5 @@ The annihilator of a principal vertex and the principal ideal itself each have f
 
 ## Sources
 
-- M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/pdf/0808.3187v2), arXiv:0808.3187v2 (23 February 2011), §1, Theorem 1.4, pp. 4–5; the proof on p. 5 starts the finite-graph implication with a positive number of vertices. Published in *Journal of Algebra and Its Applications* 10 (2011), 727–739.
+- M. Behboodi and Z. Rakeei, [*The Annihilating-Ideal Graph of Commutative Rings I*](https://arxiv.org/pdf/0808.3187v2), arXiv:0808.3187v2 (23 February 2011), §1, Theorem 1.4, pp. 4–5; the proof on p. 5 starts the finite-graph implication with a positive number of vertices.
+- Behboodi and Rakeei, *The Annihilating-Ideal Graph of Commutative Rings I*, *Journal of Algebra and Its Applications* 10 (2011), 727–739 (not read; unverified)
