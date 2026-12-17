@@ -246,6 +246,14 @@ private lemma phase_cert (I : InstanceNormalize.K → Bits) (w : Bits) (v : Bool
   · intro seed paths he
     rw [post_cert ha hf, hout seed paths he]
 
+/-- A stack `k` with `seqBack k = none` is not the port `seqPort q` of any stack `q`. -/
+private lemma seqPort_ne_of_seqBack_eq_none {k : K} (h : seqBack k = none) (q : PathSequence.K) :
+    seqPort q ≠ k := by
+  intro hq
+  have := seqBack_port q
+  rw [hq, h] at this
+  cases this
+
 private lemma phase_seq (a b c seed : List ℕ) (t : ℕ) (p : CertificatePrepare.PathBits) (v : Bool) :
     let P := PathSequence.verify (bitEncode seed) (traces p) (targets a b c)
     let C := PathSequence.budget (PathSequence.inputSize (bitEncode seed) (traces p) (targets a b
@@ -271,26 +279,12 @@ private lemma phase_seq (a b c seed : List ℕ) (t : ℕ) (p : CertificatePrepar
       rw [hout k hk] at he
       exact he
     | threshold =>
-      have he : T (.inst .thresholdOut) = encodeNat t := by
-        refine (hf (.inst .thresholdOut) ?_).trans rfl
-        intro q
-        cases q with
-        | trace j => cases j <;> intro h <;> cases h
-        | cell j => cases j with
-          | move j => cases j <;> intro h <;> cases h
-          | _ => intro h; cases h
-        | _ => intro h; cases h
+      have he : T (.inst .thresholdOut) = encodeNat t :=
+        (hf (.inst .thresholdOut) (seqPort_ne_of_seqBack_eq_none rfl)).trans rfl
       exact he.trans (List.map_id _).symm
     | emit j =>
-      have he : T (.budget (.emit j)) = [] := by
-        apply hf
-        intro q
-        cases q with
-        | trace x => cases x <;> intro h <;> cases h
-        | cell x => cases x with
-          | move x => cases x <;> intro h <;> cases h
-          | _ => intro h; cases h
-        | _ => intro h; cases h
+      have he : T (.budget (.emit j)) = [] :=
+        hf (.budget (.emit j)) (seqPort_ne_of_seqBack_eq_none rfl)
       cases j <;> exact he
 
 lemma run (x w : Bits) (v : Bool) :

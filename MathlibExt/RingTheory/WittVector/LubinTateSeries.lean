@@ -158,6 +158,7 @@ private theorem card_ne_zero : Fintype.card k ≠ 0 := by
 private theorem constantCoeff_natCast_p : WittVector.constantCoeff (p : WittVector p k) = 0 := by
   rw [WittVector.constantCoeff_apply, WittVector.coeff_p_zero]
 
+omit [Fintype k] in
 private theorem p_ne_zero' : (p : WittVector p k) ≠ 0 := WittVector.p_nonzero p k
 
 private theorem isUnit_one_sub_pow (r : ℕ) : IsUnit (1 - (p : WittVector p k) ^ (r + 1)) := by
@@ -360,6 +361,7 @@ open scoped Classical in
 private def pdiv (x : WittVector p k) : WittVector p k :=
   if h : ∃ y : WittVector p k, x = (p : WittVector p k) * y then h.choose else 0
 
+omit [Fintype k] [CharP k p] in
 private theorem pdiv_spec {x : WittVector p k} (h : ∃ y : WittVector p k, x = (p : WittVector p k)
   * y) :
     x = (p : WittVector p k) * pdiv x := by
@@ -385,6 +387,7 @@ private def approx (c : τ → WittVector p k) : ℕ → MvPowerSeries τ (WittV
   | 0 => ∑ s, C (c s) * X s
   | n + 1 => approx c n + corr (approx c n) n
 
+omit [DecidableEq τ] in
 private theorem approx_succ (c : τ → WittVector p k) (n : ℕ) :
     approx c (n + 1) = approx c n + corr (approx c n) n := rfl
 
@@ -494,6 +497,7 @@ private theorem coeff_defect_approx (c : τ → WittVector p k) (n : ℕ) {e : �
 private def ltSeries (c : τ → WittVector p k) : MvPowerSeries τ (WittVector p k) :=
   fun d => coeff d (approx c d.degree)
 
+omit [DecidableEq τ] in
 private theorem coeff_ltSeries (c : τ → WittVector p k) (d : τ →₀ ℕ) :
     coeff d (ltSeries c) = coeff d (approx c d.degree) := rfl
 
@@ -519,6 +523,7 @@ private theorem coeff_single_ltSeries (c : τ → WittVector p k) (t : τ) :
     coeff (Finsupp.single t 1) (ltSeries c) = c t := by
   rw [coeff_ltSeries_of_le c (n := 0) (by rw [Finsupp.degree_single]), coeff_single_approx]
 
+omit [DecidableEq τ] in
 private theorem coeff_defect_congr {θ θ' : MvPowerSeries τ (WittVector p k)} {n : ℕ}
     (h : ∀ e : τ →₀ ℕ, e.degree ≤ n → coeff e θ = coeff e θ') {d : τ →₀ ℕ} (hd : d.degree ≤ n) :
     coeff d (defect p k θ) = coeff d (defect p k θ') := by

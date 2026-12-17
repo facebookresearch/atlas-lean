@@ -178,13 +178,17 @@ theorem gradientFun_smul (c : ℝ) (f : ℝ → ℝ) : gradientFun (c • f) = c
   simp only [gradientFun, Pi.smul_apply, he, smul_eq_mul, intervalIntegral.integral_const_mul]
   ring
 
--- `∇E(f)` is in `L^p[0, 1]`.
-theorem memLp_gradientFun (f : Lp ℝ p unitMeasure) : MemLp (gradientFun f) p unitMeasure := by
-  refine MemLp.of_bound (continuous_gradientFun (integrable_extend f)).aestronglyMeasurable
-    (∫ y, |f y| ∂unitMeasure) ?_
-  rw [ae_restrict_iff' measurableSet_Icc]
-  exact Eventually.of_forall fun x hx => by
+/-- For `1 ≤ p` and `f ∈ L^p[0, 1]`, `‖∇E(f)(x)‖ ≤ ∫₀¹ |f|` for almost every `x` in
+`[0, 1]`. -/
+private theorem ae_norm_gradientFun_le (f : Lp ℝ p unitMeasure) :
+    ∀ᵐ x ∂unitMeasure, ‖gradientFun f x‖ ≤ ∫ y, |f y| ∂unitMeasure :=
+  ae_restrict_of_forall_mem measurableSet_Icc fun x hx => by
     rw [Real.norm_eq_abs]; exact abs_gradientFun_le (integrable_extend f) hx
+
+-- `∇E(f)` is in `L^p[0, 1]`.
+theorem memLp_gradientFun (f : Lp ℝ p unitMeasure) : MemLp (gradientFun f) p unitMeasure :=
+  MemLp.of_bound (continuous_gradientFun (integrable_extend f)).aestronglyMeasurable
+    (∫ y, |f y| ∂unitMeasure) (ae_norm_gradientFun_le f)
 
 /-- **Selection gradient of the team game as an operator on Lᵖ of the unit interval.** For
 `1 ≤ p ≤ ∞`, the selection gradient `f ↦ ∇E(f)`, `∇E(f)(x) = ∫₀ˣ f - ∫ₓ¹ f`, as a bounded linear
@@ -208,26 +212,25 @@ noncomputable def gradient : Lp ℝ p unitMeasure →L[ℝ] Lp ℝ p unitMeasure
         rw [gradientFun_congr (Lp.coeFn_smul c f), gradientFun_smul] }
     1 fun f => by
       simp only [LinearMap.coe_mk, AddHom.coe_mk, one_mul]
-      rw [Lp.norm_toLp]
-      have hbound : ∀ᵐ x ∂unitMeasure, ‖gradientFun f x‖ ≤ ∫ y, |f y| ∂unitMeasure := by
-        rw [ae_restrict_iff' measurableSet_Icc]
-        exact Eventually.of_forall fun x hx => by
-          rw [Real.norm_eq_abs]; exact abs_gradientFun_le (integrable_extend f) hx
-      have h1 := eLpNorm_le_of_ae_bound (p := p)
-        (continuous_gradientFun (integrable_extend f)).aestronglyMeasurable hbound
-      simp only [measure_univ, ENNReal.one_rpow, one_mul] at h1
-      calc (eLpNorm (gradientFun f) p unitMeasure).toReal
-          ≤ (ENNReal.ofReal (∫ y, |f y| ∂unitMeasure)).toReal :=
-            ENNReal.toReal_mono ENNReal.ofReal_ne_top h1
-        _ = ∫ y, |f y| ∂unitMeasure :=
-            ENNReal.toReal_ofReal (integral_nonneg fun _ => abs_nonneg _)
-        _ ≤ ‖f‖ := integral_abs_le_norm f
+      have hbound : ∀ᵐ x ∂unitMeasure,
+          ‖(memLp_gradientFun f).toLp (gradientFun f) x‖ ≤ ∫ y, |f y| ∂unitMeasure := by
+        filter_upwards [(memLp_gradientFun f).coeFn_toLp, ae_norm_gradientFun_le f] with x hx h
+        rwa [hx]
+      have h1 := Lp.norm_le_of_ae_bound (integral_nonneg fun _ => abs_nonneg (f _)) hbound
+      simp only [measureUnivNNReal, measure_univ, ENNReal.toNNReal_one, NNReal.coe_one,
+        Real.one_rpow, one_mul] at h1
+      exact h1.trans (integral_abs_le_norm f)
 
 -- `∇E(f)` represents `gradient f`.
 theorem coeFn_gradient (f : Lp ℝ p unitMeasure) : gradient f =ᵐ[unitMeasure] gradientFun f :=
   (memLp_gradientFun f).coeFn_toLp
 
 /-! ### Linear functionals -/
+
+/-- `‖x - 1/2‖ ≤ 1` for almost every `x` in `[0, 1]`. -/
+private theorem ae_norm_centered_le : ∀ᵐ x ∂unitMeasure, ‖x - 1 / 2‖ ≤ 1 :=
+  ae_restrict_of_forall_mem measurableSet_Icc fun x hx => by
+    rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [hx.1, hx.2]
 
 /-- **Excess of the mean competitive ability of the team game on Lᵖ of the unit interval.** The
 bounded linear functional `f ↦ w(f) = ∫₀¹ (x - 1/2) f(x) dx` on `L^p[0, 1]`.
@@ -238,9 +241,7 @@ numbering of arXiv:2401.17090v1 (the version read), §3.1, Eq. (10), which is st
 functions of `L^p[0, 1]` (§2.4.1). -/
 noncomputable def mcaFunctional : Lp ℝ p unitMeasure →L[ℝ] ℝ :=
   weightedIntegral (fun x => x - 1 / 2) (continuous_id.sub continuous_const).aestronglyMeasurable
-    (C := 1) ((ae_restrict_iff' measurableSet_Icc).2
-      (Eventually.of_forall fun x hx => by
-        rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [hx.1, hx.2]))
+    (C := 1) (by exact ae_norm_centered_le)
 
 -- The mass `∫₀¹ f` as a bounded linear functional on `L^p[0, 1]`.
 noncomputable def massFunctional : Lp ℝ p unitMeasure →L[ℝ] ℝ :=
@@ -263,11 +264,8 @@ theorem massFunctional_apply (f : Lp ℝ p unitMeasure) :
 
 -- `x - 1/2` is in `L^p[0, 1]`.
 omit hp in
-theorem memLp_centered : MemLp (fun x : ℝ => x - 1 / 2) p unitMeasure := by
-  refine MemLp.of_bound (continuous_id.sub continuous_const).aestronglyMeasurable 1 ?_
-  rw [ae_restrict_iff' measurableSet_Icc]
-  exact Eventually.of_forall fun x hx => by
-    rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [hx.1, hx.2]
+theorem memLp_centered : MemLp (fun x : ℝ => x - 1 / 2) p unitMeasure :=
+  MemLp.of_bound (continuous_id.sub continuous_const).aestronglyMeasurable 1 ae_norm_centered_le
 
 -- The function `x - 1/2` in `L^p[0, 1]`.
 noncomputable def centered : Lp ℝ p unitMeasure := memLp_centered.toLp _

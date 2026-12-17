@@ -126,22 +126,22 @@ theorem rightBracketContraction_app (d : CofibrantReplacementData (C := C))
   dsimp [rightBracketContraction, rightOuterContraction, replacedTensor]
   simp
 
+/-- In a monoidal model category satisfying `TensorCriteria C`, for functorial cofibrant
+replacement data `d` and objects `A B : C`, the tensor `d.Q.obj A ⊗ d.Q.obj B` is cofibrant. -/
+private lemma isCofibrant_replacement_tensorObj (d : CofibrantReplacementData (C := C))
+    (A B : C) : IsCofibrant (d.Q.obj A ⊗ d.Q.obj B) :=
+  TensorCriteria.tensor_cofibrant _ _ (d.q_cofibrant A) (d.q_cofibrant B)
+
 /-- Tensor criteria imply that every left contraction component is invertible in `Ho`, for
 arbitrary `X,Y,Z`, since the replacement objects are cofibrant. -/
 theorem leftBracketContraction_isIso (d : CofibrantReplacementData (C := C))
     (X Y Z : C) :
     IsIso ((((leftBracketContraction d).app X).app Y).app Z) := by
   rw [leftBracketContraction_app]
-  let _ : IsCofibrant (d.Q.obj X) := d.q_cofibrant X
-  let _ : IsCofibrant (d.Q.obj Y) := d.q_cofibrant Y
-  let _ : IsCofibrant (d.Q.obj Z) := d.q_cofibrant Z
-  let pp := (inferInstance : TensorCriteria C)
-  let _ : IsCofibrant (d.Q.obj X ⊗ d.Q.obj Y) := pp.isCofibrant_tensorObj _ _
-  let _ : IsCofibrant (d.Q.obj (d.Q.obj X ⊗ d.Q.obj Y)) := d.q_cofibrant _
-  let q : d.Q.obj (d.Q.obj X ⊗ d.Q.obj Y) ⟶ d.Q.obj X ⊗ d.Q.obj Y := d.q.app _
-  let _ : WeakEquivalence q := (weakEquivalence_iff _).mpr (d.q_trivialFibration _).2
-  let _ : WeakEquivalence (q ▷ d.Q.obj Z) := pp.whiskerRight_weakEquivalence_of_cofibrant q _
-  exact Localization.inverts π (weakEquivalences C) _ WeakEquivalence.mem
+  apply Localization.inverts π (weakEquivalences C)
+  exact TensorCriteria.right_weak (d.q.app (d.Q.obj X ⊗ d.Q.obj Y)) (d.Q.obj Z)
+    (d.q_cofibrant Z) (d.q_cofibrant (d.Q.obj X ⊗ d.Q.obj Y))
+    (isCofibrant_replacement_tensorObj d X Y) (d.q_trivialFibration (d.Q.obj X ⊗ d.Q.obj Y)).2
 
 /-- Tensor criteria imply that every right contraction component is invertible in `Ho`, for
 arbitrary `X,Y,Z`, since the replacement objects are cofibrant. -/
@@ -149,16 +149,10 @@ theorem rightBracketContraction_isIso (d : CofibrantReplacementData (C := C))
     (X Y Z : C) :
     IsIso ((((rightBracketContraction d).app X).app Y).app Z) := by
   rw [rightBracketContraction_app]
-  let _ : IsCofibrant (d.Q.obj X) := d.q_cofibrant X
-  let _ : IsCofibrant (d.Q.obj Y) := d.q_cofibrant Y
-  let _ : IsCofibrant (d.Q.obj Z) := d.q_cofibrant Z
-  let pp := (inferInstance : TensorCriteria C)
-  let _ : IsCofibrant (d.Q.obj Y ⊗ d.Q.obj Z) := pp.isCofibrant_tensorObj _ _
-  let _ : IsCofibrant (d.Q.obj (d.Q.obj Y ⊗ d.Q.obj Z)) := d.q_cofibrant _
-  let q : d.Q.obj (d.Q.obj Y ⊗ d.Q.obj Z) ⟶ d.Q.obj Y ⊗ d.Q.obj Z := d.q.app _
-  let _ : WeakEquivalence q := (weakEquivalence_iff _).mpr (d.q_trivialFibration _).2
-  let _ : WeakEquivalence (d.Q.obj X ◁ q) := pp.whiskerLeft_weakEquivalence_of_cofibrant _ q
-  exact Localization.inverts π (weakEquivalences C) _ WeakEquivalence.mem
+  apply Localization.inverts π (weakEquivalences C)
+  exact TensorCriteria.left_weak (d.Q.obj X) (d.q_cofibrant X)
+    (d.q.app (d.Q.obj Y ⊗ d.Q.obj Z)) (d.q_cofibrant (d.Q.obj Y ⊗ d.Q.obj Z))
+    (isCofibrant_replacement_tensorObj d Y Z) (d.q_trivialFibration (d.Q.obj Y ⊗ d.Q.obj Z)).2
 
 /-- The natural isomorphism obtained by localizing the left counit contractions. -/
 def leftBracketContractionIso (d : CofibrantReplacementData (C := C)) :

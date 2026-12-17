@@ -563,8 +563,7 @@ private lemma inward_small {Ω : Set ℂ} (hΩ : Convex ℝ Ω) {p : ℂ} (hp : 
 private lemma re_strip_endpoints {Ω : Set ℂ} (hΩ : IsCompact Ω) (hc : Convex ℝ Ω)
     (hΩi : (interior Ω).Nonempty) (hhalf : ∀ x ∈ Ω, 0 ≤ x.re)
     {a b : ℂ} (ha : a ∈ Ω) (hb : b ∈ Ω) (ha0 : a.re = 0) (hb0 : b.re = 0)
-    (hra : HasUniqueUnitSupportNormal Ω a) (hrb : HasUniqueUnitSupportNormal Ω b)
-    (_hface : ∀ x ∈ Ω, x.re = 0 → a.im ≤ x.im ∧ x.im ≤ b.im) :
+    (hra : HasUniqueUnitSupportNormal Ω a) (hrb : HasUniqueUnitSupportNormal Ω b) :
     ∃ τ : ℝ, 0 < τ ∧
       ∀ t : ℝ, 0 < t → t ≤ τ →
         (⟨t, a.im⟩ : ℂ) ∈ interior Ω ∧ (⟨t, b.im⟩ : ℂ) ∈ interior Ω ∧
@@ -613,8 +612,8 @@ private lemma re_strip_endpoints {Ω : Set ℂ} (hΩ : IsCompact Ω) (hc : Conve
     exact ⟨hxmin ⟨hz, hzt⟩, hymax ⟨hz, hzt⟩⟩
 
 private lemma gradient_box_estimate {g x : ℂ} {U z M t T θ A B : ℝ}
-    (_hM : 0 ≤ M) (ht : 0 < t) (hθ : 0 < θ) (hθh : θ ≤ 1 / 2)
-    (_hT : 0 < T) (hA : A < 0) (hB : 0 < B)
+    (ht : 0 < t) (hθ : 0 < θ) (hθh : θ ≤ 1 / 2)
+    (hA : A < 0) (hB : 0 < B)
     (hx1 : t ≤ x.re) (hx2 : x.re ≤ T / 2)
     (hxy1 : θ * A ≤ x.im) (hxy2 : x.im ≤ θ * B)
     (htA : t ≤ θ * (-A)) (htB : t ≤ θ * B) (htT : t ≤ θ * T) (htt : t ≤ θ)
@@ -678,7 +677,7 @@ private lemma slice_strip_bound {Ω : Set ℂ} (hc : Convex ℝ Ω) {t T Q A B A
     (hfarA : (⟨T, A₀⟩ : ℂ) ∈ Ω) (hfarB : (⟨T, B₀⟩ : ℂ) ∈ Ω)
     (h0 : (0 : ℂ) ∈ Ω)
     (hslice : ∀ x ∈ Ω, x.re = t → A ≤ x.im ∧ x.im ≤ B)
-    {x : ℂ} (hx : x ∈ Ω) (_hx0 : 0 ≤ x.re) (hxQ : x.re ≤ Q * t)
+    {x : ℂ} (hx : x ∈ Ω) (hxQ : x.re ≤ Q * t)
     (hxA : A₀ ≤ x.im) (hxB : x.im ≤ B₀) : Q * A ≤ x.im ∧ x.im ≤ Q * B := by
   by_cases hxt : t ≤ x.re
   · have hxpos : 0 < x.re := ht.trans_le hxt
@@ -729,7 +728,7 @@ private lemma planarBox_interior {l r a b : ℝ} {x : ℂ}
 
 private lemma scaled_box_height {Ω : Set ℂ} {M : ℝ} {u : ℂ → ℝ}
     (hu : IsNewtonResistanceAdmissible Ω M u) (hΩ : IsClosed Ω) {z t T θ A B : ℝ}
-    (_hz : 0 < z) (h0 : ((0 : ℂ), z) ∈ graphBody Ω u)
+    (h0 : ((0 : ℂ), z) ∈ graphBody Ω u)
     (ht : 0 < t) (hT : 8 * t < T) (hθ : 0 < θ) (hθ1 : θ ≤ 1 / 8)
     (hA : A < 0) (hB : 0 < B)
     (hrect : planarBox t T A B ⊆ Ω) {x : ℂ}
@@ -762,7 +761,7 @@ private lemma scaled_box_height {Ω : Set ℂ} {M : ℝ} {u : ℂ → ℝ}
 
 private lemma gradient_on_box {Ω : Set ℂ} {M : ℝ} {u : ℂ → ℝ}
     (hu : IsNewtonResistanceAdmissible Ω M u) (hM : 0 < M) (hΩ : IsClosed Ω) {z t T θ A B : ℝ}
-    (hz : 0 < z) (h0 : ((0 : ℂ), z) ∈ graphBody Ω u)
+    (h0 : ((0 : ℂ), z) ∈ graphBody Ω u)
     (ht : 0 < t) (hT : 8 * t < T) (hθ : 0 < θ) (hθ1 : θ ≤ 1 / 8)
     (hA : A < 0) (hB : 0 < B)
     (htA : t ≤ θ * (-A)) (htB : t ≤ θ * B) (htT : t ≤ θ * T) (htt : t ≤ θ)
@@ -771,7 +770,7 @@ private lemma gradient_on_box {Ω : Set ℂ} {M : ℝ} {u : ℂ → ℝ}
     (hx : x ∈ planarBox t (2 * t) (θ * A) (θ * B)) :
     t * (1 + ‖gradient u x‖) ≤ (2 + 4 * M) * θ := by
   by_cases hd : DifferentiableAt ℝ u x
-  · have hxi := (scaled_box_height hu hΩ hz h0 ht hT hθ hθ1 hA hB hrect hx).1
+  · have hxi := (scaled_box_height hu hΩ h0 ht hT hθ hθ1 hA hB hrect hx).1
     have hxm := interior_subset hxi
     have hxy : A ≤ x.im ∧ x.im ≤ B := by
       constructor <;> nlinarith [hx.2.2.1, hx.2.2.2]
@@ -785,7 +784,7 @@ private lemma gradient_on_box {Ω : Set ℂ} {M : ℝ} {u : ℂ → ℝ}
     have H0 := graphBody_support hu.1 hxm hd h0
     simp only [plane_inner, Complex.sub_re, Complex.sub_im, sub_self, mul_zero, zero_add,
       add_zero, zero_sub, Complex.neg_re, Complex.neg_im, mul_neg] at HA HB HT H0
-    apply gradient_box_estimate hM.le ht hθ (by linarith) (by linarith) hA hB
+    apply gradient_box_estimate ht hθ (by linarith) hA hB
       hx.1 (by linarith [hx.2.1]) hx.2.2.1 hx.2.2.2 htA htB htT htt
       (hu.2 _ hxm).2 (hupper _ hxm hx.2.1) HA HB HT
     linarith
@@ -795,7 +794,7 @@ private lemma gradient_on_box {Ω : Set ℂ} {M : ℝ} {u : ℂ → ℝ}
       _ ≤ (2 + 4 * M) * θ := by nlinarith
 
 private lemma conditionA_box_lower {f : ℂ → ℝ} (hp : ∀ x, 0 < f x)
-    {δ N C Q z θ t k : ℝ} (hδ : 0 < δ) (hC : 0 < C) (_hQ : 0 < Q)
+    {δ N C Q z θ t k : ℝ} (hδ : 0 < δ) (hC : 0 < C)
     (hz : 0 < z) (hθ : 0 < θ) (ht : 0 < t) (hk : 0 < k)
     (hkt : k * t = z / 8) (hN : N * z = 16 * C * Q ^ 2)
     (hsmall : 16 * C * θ < δ * z)
@@ -851,7 +850,7 @@ private lemma box_improves_resistance {Ω : Set ℂ} (hΩ : IsCompact Ω) {M z Q
       ∫ x in S, f (gradient u x) := by
     apply setIntegral_ge_of_const_le_real hS.measurableSet hS.measure_lt_top.ne _ hintS
     intro x hx
-    exact conditionA_box_lower hp hδ hC hQ hz hθ ht hk hkt hN hsmall hδA (hgrad x hx)
+    exact conditionA_box_lower hp hδ hC hz hθ ht hk hkt hN hsmall hδA (hgrad x hx)
   have Hmono : (∫ x in S, f (gradient u x)) ≤ ∫ x in K, f (gradient u x) :=
     setIntegral_mono_set hintK (Eventually.of_forall (fun x => (hp _).le))
       (Eventually.of_forall (fun x hx => hbox hx))
@@ -902,7 +901,7 @@ private lemma geometric_rectangle {Ω : Set ℂ} (hΩ : IsCompact Ω) (hc : Conv
         ∀ x ∈ Ω, x.re ≤ Q * t → Q * A ≤ x.im ∧ x.im ≤ Q * B := by
   have haim : a.im ≤ 0 := by simpa using (hface 0 h0 rfl).1
   have hbim : 0 ≤ b.im := by simpa using (hface 0 h0 rfl).2
-  obtain ⟨τ, hτ, hslice⟩ := re_strip_endpoints hΩ hc hi hhalf ha hb ha0 hb0 hra hrb hface
+  obtain ⟨τ, hτ, hslice⟩ := re_strip_endpoints hΩ hc hi hhalf ha hb ha0 hb0 hra hrb
   let T : ℝ := τ / 2
   have hT : 0 < T := half_pos hτ
   obtain ⟨haT, hbT, A₀, B₀, hA₀a, hbB₀, hA₀, hB₀, hbds⟩ :=
@@ -964,7 +963,7 @@ private lemma geometric_rectangle {Ω : Set ℂ} (hΩ : IsCompact Ω) (hc : Conv
     hbounds.2.2.2.2.2.2.2, box_mem_of_corners hc hAm hBm hTA hTB, ?_⟩
   intro x hx hxQt
   exact slice_strip_bound hc ht (by linarith) hQ hA.le hB.le hA₀ hB₀ h0 hAB hx
-    (hhalf x hx) hxQt (hxAB x hx hxQt).1 (hxAB x hx hxQt).2
+    hxQt (hxAB x hx hxQt).1 (hxAB x hx hxQt).2
 
 private lemma normalized_no_positive {Ω : Set ℂ} (hΩ : IsCompact Ω) (hc : Convex ℝ Ω)
     (hi : (interior Ω).Nonempty) (hhalf : ∀ x ∈ Ω, 0 ≤ x.re)
@@ -1053,13 +1052,13 @@ private lemma normalized_no_positive {Ω : Set ℂ} (hΩ : IsCompact Ω) (hc : C
     exact ⟨hhalf x hxΩ, hxQ, (hstrip x hxΩ hxQ).1, (hstrip x hxΩ hxQ).2⟩
   have hbox : planarBox t (2 * t) (θ * A) (θ * B) ⊆ cutSet Ω u k := by
     intro x hx
-    have H := scaled_box_height hu.1 hΩ.isClosed hz h0 ht htT hθ hθ1 hAa hBb hrect hx
+    have H := scaled_box_height hu.1 hΩ.isClosed h0 ht htT hθ hθ1 hAa hBb hrect hx
     refine ⟨H.1, ?_⟩
     have Hx := mul_le_mul_of_nonneg_left hx.2.1 hk.le
     nlinarith [H.2, hkt]
   have Himp := box_improves_resistance hΩ hu.1 hf hp hA hδ hC hQ hz hθ ht hk
     (hAa.trans hBb) hkt (by dsimp [N]; field_simp) hsmall hδA hbox hcut
-    (fun x hx => gradient_on_box hu.1 hM hΩ.isClosed hz h0 ht htT hθ hθ1 hAa hBb
+    (fun x hx => gradient_on_box hu.1 hM hΩ.isClosed h0 ht htT hθ hθ1 hAa hBb
       htA htB httT htt hrect hupper hx)
   exact Himp.not_ge ((minimizesNewtonResistance_iff.mp hu).2 _ (truncate_admissible hu.1 hhalf hk.le))
 
@@ -1185,7 +1184,7 @@ private lemma affine_compact (e : ℂ ≃ᵃⁱ[ℝ] ℂ) {Ω : Set ℂ} (hΩ : 
   exact hΩ.image e.symm.continuous
 
 private lemma maximal_face_point {Ω : Set ℂ} (hΩ : IsCompact Ω) {M : ℝ} {u : ℂ → ℝ}
-    (hu : IsNewtonResistanceAdmissible Ω M u) {p n : ℂ} (hp : p ∈ Ω) (_hn : IsUnitSupportNormal Ω p n)
+    (hu : IsNewtonResistanceAdmissible Ω M u) {p n : ℂ} (hp : p ∈ Ω)
     (hup : 0 < u p) : ∃ q : ℂ × ℝ,
       q ∈ graphBody Ω u ∧ ⟪n, q.1 - p⟫ = 0 ∧ 0 < q.2 ∧
       ∀ r ∈ graphBody Ω u, ⟪n, r.1 - p⟫ = 0 → r.2 ≤ q.2 := by
@@ -1264,7 +1263,7 @@ theorem MinimizesNewtonResistance.eq_zero_of_mem_frontier
   apply le_antisymm _ (hu.1.2 x₀ hxΩ).1
   by_contra! hpos
   obtain ⟨_, n, a, b, hn, hface, hra, hrb⟩ := hx₀B
-  obtain ⟨q, hq, hqn, hqpos, hqmax⟩ := maximal_face_point hΩcompact hu.1 hxΩ hn hpos
+  obtain ⟨q, hq, hqn, hqpos, hqmax⟩ := maximal_face_point hΩcompact hu.1 hxΩ (n := n) hpos
   have hqΩ : q.1 ∈ Ω := (graphBody_subset hΩcompact.isClosed hu.1 hq).1
   have hqr : HasUniqueUnitSupportNormal Ω q.1 := regular_on_face hn hface hra hrb hqΩ hqn
   have hnq : IsUnitSupportNormal Ω q.1 n := supports_shift hn hqn

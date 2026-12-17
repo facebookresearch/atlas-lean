@@ -762,9 +762,8 @@ private theorem windowA_general (m : ℕ) (u u' : Fin (m + 1) → Bool)
     exact hpar
 
 -- Two parses with distinct alignments force a run of three equal values.
-private theorem dblless (m tA tB rA rB : ℕ) (uA uB : Fin (m + 1) → Bool)
+private theorem dblless (m tB rA rB : ℕ) (uA uB : Fin (m + 1) → Bool)
     (w : Fin (8 * m) → Bool)
-    (_huA : InfiniteWord.factor metaAutomaticTwo (m + 1) tA = uA)
     (huB : InfiniteWord.factor metaAutomaticTwo (m + 1) tB = uB)
     (hwA : desub m (8 * m) rA uA = w) (hwB : desub m (8 * m) rB uB = w)
     (hrA : rA < 8) (hrB : rB < 8) (hlt : rA < rB) (hm : 3 ≤ m) : False := by
@@ -830,9 +829,9 @@ private theorem disjA_general (m : ℕ) (hm : 3 ≤ m) (r₁ r₂ : Fin 8)
   obtain ⟨t', ht'⟩ := hu'
   have hne' : (r₁ : ℕ) ≠ (r₂ : ℕ) := fun h => hne (Fin.ext h)
   rcases lt_or_gt_of_ne hne' with hlt | hlt
-  · exact dblless m t t' ↑r₁ ↑r₂ u u' _ ht ht' rfl hw'
+  · exact dblless m t' ↑r₁ ↑r₂ u u' _ ht' rfl hw'
       r₁.isLt r₂.isLt hlt hm
-  · exact dblless m t' t ↑r₂ ↑r₁ u' u _ ht' ht hw' rfl
+  · exact dblless m t ↑r₂ ↑r₁ u' u _ ht hw' rfl
       r₂.isLt r₁.isLt hlt hm
 
 private theorem m2_p32 : wordFactorComplexity metaAutomaticTwo 32 = 94 := by
