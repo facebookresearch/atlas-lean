@@ -11,21 +11,31 @@ In the proportional asymptotic limit $n, d, N \to \infty$ with $N / d \to \psi_1
 
 ## Depends on
 
+
 - [Ridge estimate](../../least-squares-ridge-and-lasso-regression/ridge-estimate.md)
 - [Proportional-asymptotic double descent for isotropic ridgeless regression](asymptotic-double-descent-isotropic-linear.md)
+- [Random-features ridge regression model in the proportional regime](../proportional-random-features-and-kernel-asymptotics/random-features-ridge-model.md)
+- [Gaussian Hermite activation parameters for random features](../proportional-random-features-and-kernel-asymptotics/hermite-activation-decomposition-parameters.md)
+- [Coupled Stieltjes fixed-point equations for random-features ridge regression](../proportional-random-features-and-kernel-asymptotics/stieltjes-self-consistent-equations-rf.md)
+- [Ridgeless random-features bias and variance coefficients](ridgeless-rf-risk-coefficients.md)
 
 ## Proof depends on
 
+
 - [Ridge estimate](../../least-squares-ridge-and-lasso-regression/ridge-estimate.md)
 - [Proportional-asymptotic double descent for isotropic ridgeless regression](asymptotic-double-descent-isotropic-linear.md)
+- [Block-matrix linearization of the random-features ridge resolvent](../proportional-random-features-and-kernel-asymptotics/block-matrix-linearization-rf-resolvent.md)
+- [Nuclear-norm stability of normalized resolvent traces](normalized-resolvent-trace-stability.md)
+- [Scalar equation for the product of the random-features Stieltjes transforms](rf-block-trace-product-equation.md)
+- [Denominator cancellation at the random-features interpolation threshold](rf-interpolation-pole-algebra.md)
 
 ## Expansion
 
-A complete expansion formalizes the Gaussian-equivalence and resolvent steps of Mei and Montanari (2022):
+1. **Block linearization and risk traces.** Use the linked block linearization for the symmetric $(N+n)\times(N+n)$ embedding. Establish the risk decomposition into the ridge traces, their identification with derivatives of the block log determinant at zero perturbation, and the passage to the limiting derivatives needed for prediction risk (Section 8, Propositions 8.1–8.4).
 
-1. **Block-matrix linearization.** Embed the ridge bias and variance traces into the resolvent of a symmetric $(N + n) \times (N + n)$ block matrix.
-2. **Gaussian equivalence of random feature matrices.** Show that the empirical spectral distribution and quadratic forms of $\sigma(X \Theta^\top / \sqrt{d})$ match those of the linearized Gaussian model $\mu_0 \mathbf{1}\mathbf{1}^\top + \mu_1 \tilde{X} + \mu_* Z$ (where $\tilde{X} = d^{-1/2} X \Theta^\top$) with independent Gaussian $Z$.
-3. **Self-consistent fixed-point equations.** Solve the coupled polynomial equations for the block traces and take the $\lambda \downarrow 0$ limit to verify Proposition 5.1.
+2. **Gaussian equivalence of random feature matrices.** Specify the spectral normalization and the ridge quadratic forms, and establish their asymptotic comparison for the spherical feature matrix and the surrogate $\mu_0\mathbf{1}_n\mathbf{1}_N^\top+\mu_1 X\Theta^\top/\sqrt d+\mu_*W$, where $\mathbf{1}_k$ is the length-$k$ vector of ones and $W$ is an independent $n\times N$ matrix of independent standard Gaussian entries. The trace bound is one ingredient in Lemma 10.14, which compares spherical and Gaussian rows while retaining the nonlinear activation. It does not justify replacing the nonlinear residual by independent Gaussian entries; Section 7 states a risk equivalence without presenting its proof.
+
+3. **Fixed-point convergence and the ridgeless limit.** Prove convergence of the two partial traces to the selected analytic solution. Use the scalar product equation to select the nonpositive limiting root in Lemma 12.1, including at equal aspect ratios, and pass to the bias and variance ratios away from interpolation. At interpolation, turn the denominator zero and numerator noncancellation into positive divergence as regularization vanishes after the proportional limit. Above interpolation, establish strict decrease of both coefficients, including the comparison to the infinite endpoint value, as in Proposition 5.1.
 
 ## Sources
 
