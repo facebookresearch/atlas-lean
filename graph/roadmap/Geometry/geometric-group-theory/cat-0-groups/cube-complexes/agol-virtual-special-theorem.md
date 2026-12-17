@@ -10,12 +10,10 @@ Every word-hyperbolic group $G$ that acts properly and cocompactly by cubical is
 
 ## Expansion
 
-Decompose Agol's proof (2013) into four major components:
-
-1. **Wise's Malnormal Special Quotient Theorem (Wise 2021, Theorem 12.3)**: if $G$ is hyperbolic and virtually special and $\{H_1, \dots, H_k\}$ is an almost malnormal family of quasiconvex subgroups, then sufficiently deep Dehn fillings $G / \langle\!\langle \dot{H}_1, \dots, \dot{H}_k \rangle\!\rangle$ remain hyperbolic and virtually special.
-2. **Groves–Manning hyperbolic Dehn filling for cubulated groups (Agol 2013, Appendix A, Theorem A.1)**: filling along deep finite-index subgroups of hyperplane stabilizers preserves hyperbolicity and produces cubulated quotients.
-3. **Weak separation and finite cubical colorings (Agol 2013, Sections 4–7)**: establishing weak separability of hyperplane stabilizers via wallspace / polyhedral gluing decompositions of $X$ and finite-index covers separating crossing and osculating hyperplanes.
-4. **Induction on maximal cube dimension $\dim X$**: applying the inductive hypothesis to lower-dimensional hyperplane stabilizers $H$, passing to a finite cover where hyperplane carriers embed with almost malnormal stabilizers, and invoking the Malnormal Special Quotient Theorem to obtain a finite special cover of $X$.
+1. **Wise’s Malnormal Special Quotient Theorem.** Give the precise sufficiently deep filling hypotheses for an almost malnormal family of quasiconvex subgroups of a hyperbolic virtually special group, and prove hyperbolicity and virtual specialness of the resulting quotients (Wise, Theorem 12.3, cited as Theorem A.8 by Agol).
+2. **Appendix A filling and weak separation.** Expand the proof of Theorem A.1, including the use of Wise’s filling theorem. Its conclusion is a homomorphism to a hyperbolic group that gives a quasiconvex virtually special subgroup finite image and keeps a specified element outside that image. A claim that fillings along hyperplane stabilizers produce cubulated quotients requires a separate statement and proof; it is not a conclusion of Theorem A.1.
+3. **Wall separation, colorings, and gluing.** The wall proximity graph and zero-defect criterion give the setup for the coloring argument. Expand Lemma 4.1 and the construction of the possibly infinite-sheeted quotient with compact, embedded, two-sided walls and embedded wall neighborhoods. Then construct the invariant measure on proper colorings, refine the colors, and solve the cubical polyhedron gluing equations to obtain the hierarchy base case. Distinguish genuine crossings from unwanted wall identifications and osculations, and account for what is separated in the finite-sheeted covers.
+4. **Dimension induction and the special cover.** The hierarchy class and its finite-kernel lemma support the reduction to a faithful action. Justify the lower-dimensional action of each hyperplane stabilizer and the application of the dimension induction. Account for carrier embedding and almost malnormality, specifying which cover and which family of subgroups have these properties rather than assuming they occur together in an initial finite cover. Trace the malnormal special quotient theorem through Appendix A, then expand the separate induction that glues the colored pieces and the passage from the resulting quasiconvex hierarchy to a finite special cover in Section 8.
 
 ## Depends on
 
@@ -26,9 +24,14 @@ Decompose Agol's proof (2013) into four major components:
 
 ## Proof depends on
 
+
 - [Hyperplanes and halfspaces in CAT(0) cube complexes](hyperplanes-and-halfspaces-in-cat0-cube-complexes.md)
 - [Local isometries of special cube complexes into RAAG Salvetti complexes](haglund-wise-special-embedding-into-raags.md)
 - [Linearity and quasiconvex subgroup separability of virtually special groups](virtually-special-groups-and-separability.md)
+- [The quasiconvex virtual hierarchy class](quasiconvex-virtual-hierarchy-class.md)
+- [Quasiconvex virtual hierarchies lift across finite kernels](qvh-closure-under-finite-kernels.md)
+- [The proximity graph of cubical walls](cubical-wall-proximity-graph.md)
+- [Zero edge defect characterizes proper coloring measures](zero-defect-coloring-measures.md)
 
 ## Sources
 

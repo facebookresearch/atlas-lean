@@ -9,3 +9,7 @@ These articles introduce cubical links, hyperplanes and special cube complexes. 
 - [Local isometries of special cube complexes into RAAG Salvetti complexes](haglund-wise-special-embedding-into-raags.md)
 - [Linearity and quasiconvex subgroup separability of virtually special groups](virtually-special-groups-and-separability.md)
 - [Agol's Virtual Special Theorem](agol-virtual-special-theorem.md)
+- [The quasiconvex virtual hierarchy class](quasiconvex-virtual-hierarchy-class.md)
+- [Quasiconvex virtual hierarchies lift across finite kernels](qvh-closure-under-finite-kernels.md)
+- [The proximity graph of cubical walls](cubical-wall-proximity-graph.md)
+- [Zero edge defect characterizes proper coloring measures](zero-defect-coloring-measures.md)
