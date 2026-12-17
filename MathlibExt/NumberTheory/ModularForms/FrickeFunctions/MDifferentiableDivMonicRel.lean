@@ -52,7 +52,7 @@ open Real
 open UpperHalfPlane
 open Polynomial
 open Real.Polynomial
-open scoped Topology Manifold MatrixGroups
+open scoped Manifold MatrixGroups
 
 namespace Aux
 open Aux
