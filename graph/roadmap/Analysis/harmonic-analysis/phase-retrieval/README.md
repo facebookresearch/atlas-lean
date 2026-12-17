@@ -20,3 +20,7 @@ Finite-dimensional phase retrieval injectivity ($2n - 1$ real complement propert
 - [Stable Gabor phase retrieval in Gaussian shift-invariant spaces](shift-invariant-space-gabor-phase-retrieval.md)
 - [Banach-lattice characterization of phase retrieval via disjoint supports](banach-lattice-phase-retrieval-and-disjoint-support.md)
 - [Infinite-dimensional stable phase retrieval in function spaces](infinite-dimensional-stable-phase-retrieval-in-function-spaces.md)
+- [Gaussian lag products lie in the half-step shift-invariant space](gaussian-lag-product-half-step.md)
+- [The frequency Fourier transform of a spectrogram is a lag correlation](spectrogram-frequency-lag-identity.md)
+- [Biorthogonal recovery of a Gaussian lag product from vertical lines](gaussian-lag-biorthogonal-expansion.md)
+- [Local Gabor stability at a single nonzero anchor](gaussian-single-anchor-stability.md)

@@ -26,7 +26,13 @@ where $C = \sum_{n \in \mathbb{Z}} \left(\int_{\mathbb{R}} |V_\varphi f(\frac{\b
 
 ## Expansion
 
-Decomposing this theorem into elementary results requires: (i) proving that $\{T_{\frac{\beta}{2} n} \varphi_\omega\}_{n \in \mathbb{Z}}$ is a Riesz basis of its span with explicit exponentially decaying dual generator $\widetilde{\varphi}_\omega$; (ii) showing that the frequency Fourier transform of $|V_\varphi f(x, t)|^2$ lies in the half-step shift-invariant space spanned by $\{T_{\frac{\beta}{2} n} \varphi_\omega\}$, deriving the biorthogonal identity $f(x + \omega)\overline{f(x)} = \sum_n (\mathcal{F}_2^{-1} |V_\varphi f|^2)(\frac{\beta}{2} n, \omega) T_{\frac{\beta}{2} n} \widetilde{\varphi}_\omega(x + \omega)$; (iii) propagating the phase across overlapping intervals centered at $p_1 < \dots < p_J$ with $|f(p_j)| \ge \gamma$; and (iv) bounding quadrature and truncation errors for finitely many lattice spectrogram samples.
+1. Prove that the half-step translates of $\varphi_\omega$ form a Riesz basis of their closed $L^2$ span. Give an explicit formula for the canonical dual generator and establish its exponential decay and the resulting bounds on sums of its translates.
+
+2. The half-step membership is for $f_\omega(t)=f(t-\omega)\overline{f(t)}$. The frequency Fourier transform of the spectrogram is a correlation as a function of the window position; it need not belong to that same space. Its half-step samples give the analysis coefficients of $f_\omega$, and biorthogonal synthesis gives the stated lag identity. Justify the extension of synthesis to bounded defining sequences with locally uniform convergence, and use the lag-zero value at a nonzero anchor to normalize the signal reconstruction.
+
+3. Use a global squared-modulus estimate to keep the comparison signal nonzero at the anchors in the small-error case, and handle the complementary large-error case. Bound phase differences between consecutive anchors using the overlap of their local intervals, and propagate a single phase over $[p_1-r,p_J+r]$ with explicit accumulation of the errors.
+
+4. Bound the frequency quadrature error and the errors from truncating the frequency lattice and the half-step spatial sum. Control these errors uniformly for the anchor positions and lags used in the finite-sample reconstruction.
 
 ## Depends on
 
@@ -36,10 +42,13 @@ Decomposing this theorem into elementary results requires: (i) proving that $\{T
 
 ## Proof depends on
 
+
 - [Short-Time Fourier Transform](../time-frequency-representations/short-time-fourier-transform.md)
 - [Ambiguity function and symplectic Fourier duality](../time-frequency-representations/ambiguity-function-and-symplectic-fourier-transform.md)
 - [Equivalence of Riesz bases and exact frames](../gabor-frames/riesz-basis-exact-frame-equivalence.md)
 - [Gaussian-window STFT of time-frequency shifted Gaussians](../modulation-spaces-and-uncertainty/gaussian-stft-phase-space-localization.md)
+- [Biorthogonal recovery of a Gaussian lag product from vertical lines](gaussian-lag-biorthogonal-expansion.md)
+- [Local Gabor stability at a single nonzero anchor](gaussian-single-anchor-stability.md)
 
 ## Sources
 
