@@ -32,3 +32,4 @@
 - [Borda independence with preference strengths](borda-comparison-of-rank-gaps-eq.md)
 - [Cancellation of a ranking cycle for positional scoring](positional-scoring-cancel-cycle.md)
 - [Last-place withdrawal can reverse an entire Borda ranking](exists-reversal-after-last-withdraws.md)
+- [Voter Participation](voter-participation/README.md)

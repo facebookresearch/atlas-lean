@@ -158,6 +158,14 @@ A game has an exact potential when one function on strategy profiles tracks ever
 
 - [The best Nash equilibrium need not minimize the potential](best-nash-not-potential-minimizer.md)
 
+## Deletion Potential
+
+- [Deletion Potential](deletion-potential/README.md)
+
+## Four Corner Driver Routings
+
+- [Four Corner Driver Routings](four-corner-driver-routings/README.md)
+
 ## Related topics
 
 - [Selfish routing and the price of anarchy](../selfish-routing-and-the-price-of-anarchy/README.md): the nonatomic version of congestion games, where Beckmann's potential plays the role of Rosenthal's.

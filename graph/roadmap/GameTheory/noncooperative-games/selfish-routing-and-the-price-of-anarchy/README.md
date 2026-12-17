@@ -96,6 +96,8 @@ Nonatomic routing games: infinitely many users each control a negligible amount 
 - [Affine Road Augmentation](affine-road-augmentation/README.md)
 - [Scaled Latency Efficiency](scaled-latency-efficiency/README.md)
 - [Light traffic makes every equilibrium efficient for delays of a common degree](exists-light-traffic-efficiency.md)
+- [Average Routing Regret](average-routing-regret/README.md)
+- [Local Connection Equilibria](local-connection-equilibria/README.md)
 
 ## Related topics
 

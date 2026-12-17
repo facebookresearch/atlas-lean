@@ -14,6 +14,7 @@ Selfish agents each place one task on one of $m$ identical machines and want the
 - [Price of anarchy for pure equilibria on identical machines](makespan-le-of-is-pure-nash.md)
 - [Load Balancing: Mixed Equilibria](load-balancing-mixed-equilibria/README.md)
 - [Load Balancing: Pure Equilibria](load-balancing-pure-equilibria/README.md)
+- [Identical Machine Tight Schedules](identical-machine-tight-schedules/README.md)
 
 ## Related topics
 
