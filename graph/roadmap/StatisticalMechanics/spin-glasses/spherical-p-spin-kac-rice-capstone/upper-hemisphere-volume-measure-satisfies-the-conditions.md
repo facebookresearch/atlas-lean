@@ -11,6 +11,8 @@ The normalized volume measure on the upper hemisphere $\{x_1 > 0\}$ of $\mathcal
 
 ## Expansion
 
+Break into, following §6.1 of the source: (1) the Poincaré lemma, concentration and anti-concentration of $m_N$ under the volume measure (Lemma 6.1), which give Condition 2; (2) the estimate $\mathrm{vol}^+\bigl(\sup_{t \le T} |e^{tL_{0,\beta}} L_{0,\beta} m_N(X)| \ge N^{-1/2 + \delta}\bigr) \le C e^{-N^\delta/C}$ eventually $\mathbb P$-almost surely (Theorem 6.2), proved in the rest of §6.1 (Lemmas 6.3 and 6.5) from the rotational invariance of the volume measure, which gives the weak Condition 1 at level $\infty$.
+
 - Prove that if $X$ is drawn from the normalized volume measure on $\mathcal S^N$, then $\sqrt N\,m_N(X)$ converges in distribution to a standard Gaussian random variable as $N\to\infty$ (used without proof in Ben Arous, Gheissari and Jagannath, 2019, arXiv:1808.00921v2, Section 6.1, Lemma 6.1, citing Vershynin, 2018).
 - Prove that there is a universal constant $C>0$ such that the normalized volume measure of $\{x\in\mathcal S^N:|m_N(x)|>t\}$ is at most $Ce^{-t^2N/C}$ for every $t>0$ (stated without proof in Ben Arous, Gheissari and Jagannath, 2019, arXiv:1808.00921v2, Section 6.1, Lemma 6.1).
 - Prove that there are $c,\Lambda>0$ such that, with $\mathbb P$-probability $1-O(e^{-cN})$, the operator norm of the spherical Hessian $\nabla^2H_0(x)$ is less than $\Lambda$ for every $x\in\mathcal S^N$ (used without proof in Ben Arous, Gheissari and Jagannath, 2019, arXiv:1808.00921v2, Section 6.1, proof of Lemma 6.3, citing Ben Arous, Gheissari and Jagannath, 2018).
