@@ -9,7 +9,7 @@ Let $\Omega\subseteq\mathbb R^n$ be bounded and open, with $n\ge 1$. Suppose tha
 - [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md)
 - [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
 
 ## Expansion

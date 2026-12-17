@@ -11,7 +11,7 @@ In particular the pointwise exponent at the tip is exactly $1/2$: $|u(r,\theta)-
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): the Laplacian vanishes on the open slit disk; no differentiability at the boundary tip is assumed.
+- [Is Harmonic On](../decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md): the Laplacian vanishes on the open slit disk; no differentiability at the boundary tip is assumed.
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): use planar area $r\,dr\,d\theta$ and the Euclidean magnitude of the gradient.
 
 ## Proof depends on

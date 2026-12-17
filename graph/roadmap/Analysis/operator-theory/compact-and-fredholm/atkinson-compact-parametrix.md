@@ -37,9 +37,9 @@ finite-rank perturbations to compact perturbations of this index.
 
 ## Depends on
 
-- [Compact endomorphism ideal](../../not-yet-classified/calkin/compact-endomorphism-ideal.md).
-- [Calkin quotient](../../not-yet-classified/calkin/calkin-algebra.md).
-- [Canonical quotient map](../../not-yet-classified/calkin/class-map.md).
+- [Compact endomorphism ideal](calkin-algebra-and-essential-spectrum/calkin/compact-endomorphism-ideal.md).
+- [Calkin quotient](calkin-algebra-and-essential-spectrum/calkin/calkin-algebra.md).
+- [Canonical quotient map](calkin-algebra-and-essential-spectrum/calkin/class-map.md).
 
 ## Proof depends on
 

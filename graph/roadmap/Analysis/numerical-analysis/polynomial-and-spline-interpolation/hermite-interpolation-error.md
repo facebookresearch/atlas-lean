@@ -18,7 +18,7 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Rolle's theorem](../../real-functions/differential-calculus/rolle-theorem.md)
+- [Rolle's theorem](../../real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/rolle-theorem.md)
 - [Error of polynomial interpolation](interpolation-error-formula.md)
 
 ## Sources

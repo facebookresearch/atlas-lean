@@ -22,6 +22,7 @@ Harmonic and subharmonic functions in the plane and in R^n, the maximum principl
 - [Existence of a holomorphic function with prescribed harmonic real part](exists-analytic-on-nhd-re-eq-of-is-simpl.md)
 - [Harmonic functions on simply connected domains are real parts](exists-differentiable-on-re-eq-of-harmon.md)
 - [Nonnegative harmonic functions on the upper half-plane integrable along the imaginary axis vanish](eq-zero-of-harmonic-on-nhd-upper-half-pl.md)
+- [Decay of harmonic functions in unbounded domains](decay-of-harmonic-functions-in-unbounded-domains/README.md)
 
 ## Related topics
 

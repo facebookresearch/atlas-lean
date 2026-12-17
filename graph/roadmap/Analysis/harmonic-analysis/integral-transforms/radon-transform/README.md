@@ -8,6 +8,7 @@
 - [Two-dimensional Fourier transform](fourier2.md)
 - [Fourier slice theorem and injectivity of the Radon transform on Schwartz functions](radon-can-be-diagonalized-and-pseudo-inv.md)
 - [Radon slices and sharp gains for velocity averaging](radon-slices-and-sharp-gains-for-velocity-averaging.md)
+- [Lipschitz Radon](exists-set-lipschitz-radon.md)
 
 ## Related topics
 

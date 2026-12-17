@@ -113,7 +113,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Rank Submatrix Of Rows Cols](rank-submatrix-eq-of-rank-submatrix-rows.md)
 - [Saddle Point Quadratic Form](saddle-quadratic-form-neg.md)
 - [Stein Equation Diagonalizable](stein-equation-of-diagonalizable.md)
-- [Block Tridiagonal Christoffel Darboux](sub-mul-sum-dot-product-eq-of-block-trid.md)
 - [Sum Comp Family](exists-eq-sum-comp-iff.md)
 - [Involution Commutant](mul-mul-eq-self-iff-of-mul-self-eq-one.md)
 - [Transvection Sign](forall-add-smul-eq-iff-eq-or-eq-neg.md)

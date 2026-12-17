@@ -21,7 +21,7 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), write $\
 
 - [Constant mobile expenditure in the core–periphery model](constant-mobile-expenditure.md)
 - [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
-- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

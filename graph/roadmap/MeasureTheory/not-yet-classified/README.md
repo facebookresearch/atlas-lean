@@ -39,4 +39,3 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Modular Character Continuity](continuous-modular-character.md)
 - [Modulus Of Continuity Null Image](null-image-iff-lintegral-inverse-power-e.md)
 - [Null Set Translate Overlap](ae-measure-inter-preimage-sub-eq-zero.md)
-- [Schur test](lintegral-lintegral-mul-sq-le-of-kernel.md)

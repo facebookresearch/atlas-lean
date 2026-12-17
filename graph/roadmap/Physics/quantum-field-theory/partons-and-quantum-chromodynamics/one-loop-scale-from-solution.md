@@ -19,7 +19,7 @@ The pole coordinate $c$ can equal an *excluded* left endpoint of $I$; it need no
 
 - [One-loop beta coefficient for three colors](one-loop-beta-coefficient.md)
 - [Leading-order effective strong coupling](leading-order-strong-coupling.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 - [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Sources

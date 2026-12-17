@@ -19,6 +19,7 @@ Hausdorff measures and dimension, dimension functions and codimension, fractal s
 - [Dimension of self-similar attractors without exact overlaps](no-exact-overlap-attractor-dimension.md)
 - [Sharp integral fillings](sharp-integral-fillings/README.md)
 - [Decision problems for self-affine sets](decision-problems-for-self-affine-sets/README.md)
+- [Riesz transforms and uniform rectifiability](riesz-transforms-and-uniform-rectifiability/README.md)
 
 ## Related topics
 

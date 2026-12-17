@@ -14,7 +14,7 @@ In particular Simpson's rule, although built from the quadratic interpolant at t
 
 - [Error of polynomial interpolation](../polynomial-and-spline-interpolation/interpolation-error-formula.md)
 - [Error of Hermite interpolation](../polynomial-and-spline-interpolation/hermite-interpolation-error.md)
-- [Rolle's theorem](../../real-functions/differential-calculus/rolle-theorem.md)
+- [Rolle's theorem](../../real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/rolle-theorem.md)
 
 ## Sources
 

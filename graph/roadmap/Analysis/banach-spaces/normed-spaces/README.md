@@ -9,3 +9,4 @@ Seminormed and normed vector spaces, balls and spheres, finite-dimensional norm 
 - [The operator norm is approached on the open unit ball](operator-norm-is-approached-on-the-open-unit-ball.md)
 - [Differentiation under two domain norms](differentiation-under-two-domain-norms.md)
 - [Two norms on continuous functions](two-norms-on-continuous-functions/README.md)
+- [Lipschitz Directional Growth](exists-unit-direction-growth-of-lt-norm.md)

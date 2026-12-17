@@ -28,3 +28,4 @@
 - [The space $L^2((1,2))$](l2-on-one-two.md)
 - [Multiplication by $x$ on $L^2((1,2))$ is bounded, bijective and self-adjoint](continuous-bijective-self-adjoint-of-mul.md)
 - [Multiplication by $t$ is bounded on $L^2((0,1))$](exists-continuous-linear-map-mul-id-l2-i.md)
+- [Pointwise Operator](pointwise-operator/README.md)

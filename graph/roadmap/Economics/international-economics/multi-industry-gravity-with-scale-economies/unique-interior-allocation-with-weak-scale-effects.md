@@ -11,7 +11,7 @@ In the [multi-industry gravity model with industry-level economies of scale](mul
 
 ## Proof depends on
 
-- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 - [Heine–Borel theorem](../../../Topology/metric-spaces/heine-borel.md)
 - [Extreme value theorem](../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md)
 

@@ -1,5 +1,4 @@
-# AMR22 Problem3027
+# Littlewood's L¹ conjecture
 
-- [Is Harmonic On](is-harmonic-on.md)
 - [Conjecture](conjecture.md)
 - [Conjecture holds](conjecture-holds.md)

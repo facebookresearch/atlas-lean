@@ -1,4 +1,4 @@
-# Manifold Distribution Models
+# Distributions on manifolds
 
 - [Chart Open Source](chart-open-source.md)
 - [Test Density Transfer Source](test-density-transfer-source.md)

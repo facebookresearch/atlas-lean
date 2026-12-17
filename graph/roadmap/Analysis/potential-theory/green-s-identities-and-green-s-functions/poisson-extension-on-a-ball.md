@@ -15,7 +15,7 @@ is harmonic in $B$ and satisfies $\lim_{x\to\xi,\,x\in B}u(x)=f(\xi)$ at every $
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md)
 
 ## Proof depends on
 

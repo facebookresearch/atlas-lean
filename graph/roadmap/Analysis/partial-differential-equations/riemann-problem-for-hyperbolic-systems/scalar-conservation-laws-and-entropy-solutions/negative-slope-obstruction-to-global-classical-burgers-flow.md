@@ -15,7 +15,7 @@ Let $g\in C^1(\mathbb R)$ be not nondecreasing. There is no $u\in C^1([0,\infty)
 - [Chain rule for Jacobian matrices](../../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
 - [Initial-label map for the inviscid Burgers equation](initial-label-map-for-inviscid-burgers.md): the straight characteristic through each initial position.
 - [Reconstruction along classical Burgers characteristics](reconstruction-along-classical-burgers-characteristics.md)
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): decreasing values give a negative derivative somewhere. At such a label $a$, $1+t g'(a)$ vanishes at a positive time. Differentiating the characteristic identity in the label would then give $0=g'(a)$ for a classical solution.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md): decreasing values give a negative derivative somewhere. At such a label $a$, $1+t g'(a)$ vanishes at a positive time. Differentiating the characteristic identity in the label would then give $0=g'(a)$ for a classical solution.
 
 ## Sources
 

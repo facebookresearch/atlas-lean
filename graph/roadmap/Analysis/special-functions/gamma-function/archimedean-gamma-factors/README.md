@@ -1,4 +1,4 @@
-# Mellin Hermite Sum Nonvanishing
+# Archimedean gamma factors
 
 - [Admissible Hermite indices](hermite-admissible.md)
 - [Hermite coefficient](hermite-coeff.md)

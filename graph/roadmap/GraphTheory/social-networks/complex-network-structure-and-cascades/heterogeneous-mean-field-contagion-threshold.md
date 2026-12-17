@@ -51,7 +51,7 @@ with equality on $[0, 1]^D$ only at $\rho = 0$, so LaSalle's invariance principl
 
 - [Heterogeneous mean-field network SIS model](heterogeneous-mean-field-network-sis-model.md)
 - [LaSalle's invariance principle](../../../Dynamics/smooth-dynamics/lasalle-s-invariance-principle/lasalle.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

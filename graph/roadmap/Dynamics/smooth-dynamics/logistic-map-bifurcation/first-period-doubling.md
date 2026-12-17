@@ -32,7 +32,7 @@ A perturbation near $x_-$ sees both slopes before it comes back. The chain rule 
 ## Proof depends on
 
 - [Fixed points and multipliers of the logistic map](fixed-points.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

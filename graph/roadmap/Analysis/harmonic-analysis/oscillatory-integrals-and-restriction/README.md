@@ -13,3 +13,4 @@ Frequency-localized real-variable tools, oscillatory integral decay, Fourier res
 - [Dvir's polynomial-method bound for finite-field Kakeya sets](dvir-finite-field-kakeya-polynomial-method.md)
 - [Transversal hypersurfaces and the multilinear extension operator](transversal-multilinear-restriction-setup.md)
 - [Bennett–Carbery–Tao multilinear Fourier restriction theorem](bennett-carbery-tao-multilinear-restriction.md)
+- [Sphere Extension](sphere-extension/README.md)

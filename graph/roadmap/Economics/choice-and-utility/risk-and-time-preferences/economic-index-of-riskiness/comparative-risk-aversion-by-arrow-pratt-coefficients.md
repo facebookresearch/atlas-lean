@@ -15,7 +15,7 @@ The proof normalizes $u_i(0) = u_j(0) = 0$ and $u_i'(0) = u_j'(0) = 1$. If $\rho
 
 Beyond the statement prerequisites, the source proof integrates the Arrow–Pratt coefficients, which uses that a function with a positive derivative is increasing, and compares the two utilities on a small half-half gamble, as described above.
 
-- [Mean value theorem](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem](../../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

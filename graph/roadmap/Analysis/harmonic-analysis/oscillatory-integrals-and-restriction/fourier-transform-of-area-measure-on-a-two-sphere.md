@@ -10,7 +10,7 @@ $$
 
 - [Euclidean three-space](../../potential-theory/harmonic-extension-to-a-half-space/r3.md)
 - [Dot product on $\mathbb{R}^3$](../../../Biology/bioinformatics/rna-secondary-structure/rna-branching-polytope-and-parametric-folding/dot.md)
-- [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md): $S_R$ is the sphere of radius $R$ about the same centre.
+- [Unit Sphere](../fourier-transform/restriction-and-smoothing/sphere-restriction-exponent/unit-sphere.md): $S_R$ is the sphere of radius $R$ about the same centre.
 - [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): here the boundary is that of the ball of radius $R$.
 
 ## Proof depends on

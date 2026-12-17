@@ -17,7 +17,7 @@ In [Krugman's core–periphery model](krugman-core-periphery-model.md), with $\p
 - [Closed form of the footloose-entrepreneur real-wage ratio](closed-form-of-the-natural-system.md)
 - [Interior steady states in the natural state space](interior-steady-states-in-the-natural-state-space.md)
 - [The mobile-expenditure ratio is an increasing bijection](mobile-expenditure-ratio-is-increasing.md)
-- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

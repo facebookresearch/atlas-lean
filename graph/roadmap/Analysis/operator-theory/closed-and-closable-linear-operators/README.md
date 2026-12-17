@@ -1,4 +1,4 @@
-# Closed Graph Transform
+# Closed and closable linear operators
 
 ## Normed
 

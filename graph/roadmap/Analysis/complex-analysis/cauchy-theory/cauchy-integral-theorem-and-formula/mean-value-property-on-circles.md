@@ -11,7 +11,7 @@ $$
 ## Depends on
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md)
+- [Closed Disc](../../../potential-theory/perron-method-and-harmonic-measure/amr22-problem7040/closed-disc.md)
 - [Circle in the plane](../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md): open sets.
 

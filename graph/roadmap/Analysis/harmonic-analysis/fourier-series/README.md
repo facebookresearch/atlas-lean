@@ -23,3 +23,4 @@ Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise 
 - [Exponential characters are continuous](exp-char-continuous.md)
 - [Poisson summation formula in Euclidean space](tsum-eq-tsum-fourier-euclidean-space.md)
 - [Fourier basis of the circle](fourier-basis-of-the-circle/README.md)
+- [Littlewood's L¹ conjecture](littlewood-s-l-conjecture/README.md)

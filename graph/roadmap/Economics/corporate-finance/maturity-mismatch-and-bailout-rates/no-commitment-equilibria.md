@@ -8,7 +8,7 @@ In the [interest-rate policy model](interest-rate-policy-and-welfare.md), assume
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 Fixed points are equilibria by construction. Rewriting $W^{\text{ex post}}(R^{nc}; R^{nc}) \ge W^{\text{ex post}}(R; R^{nc})$ gives condition (4) of the source; its left side is at least a positive multiple of $R - R^{nc}$ for $R^{nc}$ near $1$, while by the mean value theorem and continuity of $L'$ with $L'(1) = 0$ its right side is at most a vanishing multiple of $R - R^{nc}$.
 

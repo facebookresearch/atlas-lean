@@ -21,3 +21,7 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Semiclassical analysis, Weyl law, quantum ergodicity, and scattering resonances](semiclassical-analysis/README.md)
 
 - [Microlocal Anosov dynamics](microlocal-anosov-dynamics/README.md)
+- [Complex Structure Commute](inner-comp-eq-zero-iff-commute-of-comple.md)
+- [Closed and closable linear operators](closed-and-closable-linear-operators/README.md)
+- [Permuted Orthogonal Summands](exists-rat-eq-div-of-permute-orthogonal.md)
+- [Power Bounded Eigenvector Range](eq-zero-of-mem-range-sub-smul-of-bounded.md)

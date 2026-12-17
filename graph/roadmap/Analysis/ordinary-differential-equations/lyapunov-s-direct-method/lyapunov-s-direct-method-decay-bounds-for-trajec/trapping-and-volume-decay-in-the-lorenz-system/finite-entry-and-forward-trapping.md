@@ -12,7 +12,7 @@ For the Lorenz system with $\sigma,r,b>0$, the open ellipsoid $E_1$ is forward i
 
 - [Uniform decrease outside the Lorenz ellipsoid](uniform-decrease-outside-the-ellipsoid.md)
 - [Forward existence for all Lorenz initial data](forward-existence-for-all-lorenz-data.md)
-- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Expansion
 

@@ -598,7 +598,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Logarithmic Map Derivations](logarithmic-map-derivations/README.md)
 - [Manifold Component Module Maps](manifold-component-module-maps/README.md)
 - [Manifold Differential Forms](manifold-differential-forms/README.md)
-- [Manifold Distribution Models](manifold-distribution-models/README.md)
 - [Manifold Rational Chern Models](manifold-rational-chern-models/README.md)
 - [Manifold Singular Cohomology Models](manifold-singular-cohomology-models/README.md)
 - [Map Family Deformation Complexes](map-family-deformation-complexes/README.md)

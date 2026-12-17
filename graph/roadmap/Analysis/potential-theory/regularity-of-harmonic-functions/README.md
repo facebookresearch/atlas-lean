@@ -22,7 +22,7 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 
 ## Related topics
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): classical harmonicity on the open sets considered here.
+- [Is Harmonic On](../decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md): classical harmonicity on the open sets considered here.
 - [Maximum principle for harmonic functions](../maximum-principle-for-harmonic-functions/README.md): the
   mean-value property used here, as well as the maximum principles and Harnack's inequality.
 - [Liouville-type theorems](../../complex-analysis/entire-functions/liouville-type-theorems/README.md): the

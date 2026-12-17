@@ -41,7 +41,7 @@ Since $f(0, 0) = 0$ and $f_\mu(0, 0) \ne 0$, the implicit function theorem solve
 - [Lyapunov stability of an equilibrium of real solutions](../stability-of-equilibria/is-lyapunov-stable.md)
 - [Stability from the sign of `F` on both sides of a zero](../stability-of-equilibria/is-lyapunov-stable-of-pos-of-neg.md)
 - [Instability from the sign of `F` below a zero](../stability-of-equilibria/not-is-lyapunov-stable-of-neg.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

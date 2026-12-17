@@ -1,4 +1,6 @@
-# Littlewood L1 Conjecture
+# Polynomials with zeros on the unit circle
 
+- [P](p.md)
+- [M](m.md)
 - [Conjecture](conjecture.md)
 - [Conjecture holds](conjecture-holds.md)

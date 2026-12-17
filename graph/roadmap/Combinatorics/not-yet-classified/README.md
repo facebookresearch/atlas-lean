@@ -29,7 +29,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Erdos Problem921](erdos-problem921/README.md)
 - [Erdos Problem948](erdos-problem948/README.md)
 - [Erdos Problem960 Question2](erdos-problem960-question2/README.md)
-- [Erdos Problem990](erdos-problem990/README.md)
 - [Eulerian Cyclic Average](eulerian-cyclic-average/README.md)
 - [Eulerian Polynomial Coefficients](eulerian-polynomial-coefficients/README.md)
 - [Exit Darts Orbit](exit-darts-orbit/README.md)

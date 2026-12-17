@@ -10,7 +10,7 @@ For $k = 1$ this reads $|\partial_i u(x)| \le \frac{n}{r} \max_{\overline{B}_r(x
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md)
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md): the partial derivatives $\partial^\alpha u$ of every order exist and are continuous.
 - [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md): the coordinate derivatives iterated in $\partial^\alpha$.
 

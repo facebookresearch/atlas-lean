@@ -4,7 +4,7 @@ Let $n \ge 1$ and let $u \in C^2(\mathbb{R}^n)$ be harmonic on $\mathbb{R}^n$ an
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md)
 - [Bounded functions](../../partial-differential-equations/singularity-formation-for-the-euler-equations/is-bounded-fun.md)
 
 ## Proof depends on

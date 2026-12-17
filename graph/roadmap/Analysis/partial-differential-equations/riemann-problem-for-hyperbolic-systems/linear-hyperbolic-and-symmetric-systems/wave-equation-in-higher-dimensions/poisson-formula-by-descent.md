@@ -23,7 +23,7 @@ This function belongs to $C^2(\mathbb R\times\mathbb R^2)$ and solves $u_{tt}=\D
 
 - [Kirchhoff’s formula for the three-dimensional wave equation](kirchhoff-formula.md)
 - [Appending a third coordinate](../../../../potential-theory/harmonic-extension-to-a-half-space/point3.md)
-- [Surface Measure](../../../../not-yet-classified/sphere-restriction-exponent/surface-measure.md)
+- [Surface Measure](../../../../harmonic-analysis/fourier-transform/restriction-and-smoothing/sphere-restriction-exponent/surface-measure.md)
 
 ## Expansion
 

@@ -9,3 +9,5 @@
 - [Fourier Inv eq integral](fourier-inv-eq-integral.md)
 - [Upper Bound Infinity](upper-bound-infinity.md)
 - [Upper Bound Infinity holds](upper-bound-infinity-holds.md)
+- [Bochner Riesz Critical Exponent3 D](bochner-riesz-critical-exponent3-d/README.md)
+- [Sphere Restriction Exponent](sphere-restriction-exponent/README.md)

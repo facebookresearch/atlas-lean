@@ -1,4 +1,4 @@
-# Higher Dimensional Riesz Transforms And Uniform Rectifiability
+# Riesz transforms and uniform rectifiability
 
 - [Ambient](ambient.md)
 - [Hausdorff On](hausdorff-on.md)

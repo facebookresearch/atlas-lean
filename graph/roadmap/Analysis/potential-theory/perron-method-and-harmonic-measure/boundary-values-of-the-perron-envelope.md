@@ -18,7 +18,7 @@ If there is a barrier at every point of $\partial\Omega$, there is exactly one $
 - [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
 - [Harmonicity of the lower Perron envelope](harmonicity-of-the-lower-perron-envelope.md)
 - [Subharmonic barrier at a boundary point](subharmonic-barrier-at-a-boundary-point.md)
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md)
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on

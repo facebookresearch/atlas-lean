@@ -33,7 +33,7 @@ $$L(\bar p)\,\varepsilon_w(\bar p) > 1 > L(\bar p)\,\varepsilon_s(\bar p).$$
 ## Proof depends on
 
 - [Fermat's theorem at a local maximum](../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-rule.md)
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

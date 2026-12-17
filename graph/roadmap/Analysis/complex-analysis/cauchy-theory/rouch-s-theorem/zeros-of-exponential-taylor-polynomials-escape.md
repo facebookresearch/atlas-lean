@@ -11,7 +11,7 @@ where $0!=1$ and $k!=1\cdot2\cdots k$ for $k\ge1$. For every real radius $R\ge0$
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the truncation includes the term of degree $n$.
-- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md): the excluded disc is centered at zero and includes its boundary.
+- [Closed Disc](../../../potential-theory/perron-method-and-harmonic-measure/amr22-problem7040/closed-disc.md): the excluded disc is centered at zero and includes its boundary.
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the norm of a complex number is its modulus.
 
 ## Proof depends on
