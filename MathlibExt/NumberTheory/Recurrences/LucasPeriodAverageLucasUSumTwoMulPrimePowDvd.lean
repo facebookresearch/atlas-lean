@@ -60,7 +60,9 @@ private theorem lucasCompanion_pow_apply (params : LucasSequenceParams) (n : ℕ
       ih.2, lucasU_add_two]
     simp [lucasCompanion, sub_eq_add_neg]
 
--- Reduction of integer matrices modulo `c`.
+-- Reduction of integer matrices modulo `c`. This helper and the next two are adapted, for
+-- `2 × 2` matrices, from the private `reduceMatrix`, `reduceMatrix_eq_iff` and
+-- `reduceMatrix_pow_eq_one_lift` of `LucasPeriodAverageThree.lean`.
 private abbrev reduceMod (c : ℕ) : Matrix (Fin 2) (Fin 2) ℤ →+* Matrix (Fin 2) (Fin 2) (ZMod c) :=
   (Int.castRingHom (ZMod c)).mapMatrix
 
