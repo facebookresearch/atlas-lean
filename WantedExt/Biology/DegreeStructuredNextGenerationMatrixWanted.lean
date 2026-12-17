@@ -13,6 +13,7 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.MeasureTheory.Constructions.Pi
+public import Domains.Biology.Epidemiology.ContactOffspring
 
 /-! # Degree-structured next-generation matrix on a contact network -/
 
@@ -22,36 +23,6 @@ namespace WantedExt.Biology.DegreeStructuredNextGenerationMatrixWanted
 
 open MeasureTheory ProbabilityTheory Matrix
 open MathlibExt.Biology.Epidemiology.NextGenerationMatrix
-
-/-- For rates $\tau$ and $\gamma$, the probability that an exponential transmission clock of rate
-$\tau$ rings before an independent exponential recovery clock of rate $\gamma$. At zero
-transmission rate, transmission never occurs. -/
-noncomputable def edgeTransmissionProbability (τ γ : ℝ) : ℝ :=
-  if 0 < τ then
-    ((expMeasure τ).prod (expMeasure γ)).real {t | t.1 < t.2}
-  else 0
-
-/-- Mean degree-specific offspring of a newly infected node in the locally tree-like
-early-epidemic branching approximation. Its `d - 1` available edges have independent
-neighbour degrees with law `q` and exponential transmission clocks, all sharing one
-exponential recovery clock. The edge through which it was infected is excluded. -/
-noncomputable def expectedOffspring {ι : Type*} [Fintype ι] [DecidableEq ι]
-    [MeasurableSpace ι] [MeasurableSingletonClass ι]
-    (d : ℕ) (q : PMF ι) (τ γ : ℝ) (k : ι) : ℝ := by
-  classical
-  exact if hτ : 0 < τ then
-    letI := isProbabilityMeasure_expMeasure hτ
-    let μ := (expMeasure γ).prod
-      (Measure.pi fun _ : Fin (d - 1) => q.toMeasure.prod (expMeasure τ))
-    ∫ x, (∑ j : Fin (d - 1), if (x.2 j).1 = k ∧ (x.2 j).2 < x.1 then 1 else 0 : ℝ) ∂μ
-  else 0
-
-/-- The next-generation matrix, with offspring degree indexing rows and parent degree
-indexing columns, defined by the branching model's expected offspring counts. -/
-noncomputable def nextGenerationMatrix {ι : Type*} [Fintype ι] [DecidableEq ι]
-    [MeasurableSpace ι] [MeasurableSingletonClass ι]
-    (degree : ι → ℕ) (q : ι → PMF ι) (τ γ : ℝ) : Matrix ι ι ℝ :=
-  fun k m => expectedOffspring (degree m) (q m) τ γ k
 
 /-- Degree-structured SIR next-generation matrix and reproduction threshold in the
 early-epidemic branching approximation for a static undirected, locally tree-like network.
