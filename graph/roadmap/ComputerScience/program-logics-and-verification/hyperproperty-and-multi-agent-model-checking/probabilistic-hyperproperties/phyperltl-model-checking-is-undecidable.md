@@ -23,11 +23,14 @@ The proof uses a formula with a single probability constraint; the authors note 
 
 ## Proof depends on
 
+
 - [The emptiness problem for probabilistic automata is undecidable](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/emptiness-problem-for-probabilistic-automata.md)
+- [Strict-cutpoint emptiness for probabilistic automata with an absorbing accepting state](absorbing-pfa-strict-cutpoint-emptiness.md)
+- [One PHyperLTL constraint captures strict-cutpoint nonemptiness](pfa-single-constraint-encoding.md)
 
 ## Expansion
 
-The reduction is from emptiness of probabilistic finite automata: given an automaton with an absorbing accepting state and a threshold $\lambda \in (0, 1)$, whether some word is accepted with probability greater than $\lambda$. The constructed MDP is the disjoint union of a part that mimics runs of the automaton, with its input letters as actions and states recording the last letter read, and a deterministic part that only records the letters chosen; a formula with a single probability constraint, over agents started in the two parts, holds exactly when some word is accepted with probability greater than $\lambda$. A good expansion links a page for the emptiness problem of probabilistic finite automata restricted to automata with an absorbing accepting state, the variant the reduction starts from.
+The [two-component last-letter MDP](pfa-last-letter-mdp.md) simulates the automaton in one component and records chosen letters deterministically in the other. The [single-constraint equivalence](pfa-single-constraint-encoding.md) links existence of a word accepted above the cutpoint to satisfaction of the formula by two copies started in those components. The remaining prerequisite is undecidability of [strict-cutpoint emptiness for probabilistic finite automata with one absorbing accepting state distinct from the initial state](absorbing-pfa-strict-cutpoint-emptiness.md), for rational transition probabilities and rational $0<\lambda<1$. The linked general undecidability theorem does not by itself establish this restriction; the restricted variant needs a proof or a source that proves it.
 
 ## Sources
 
