@@ -130,7 +130,8 @@ theorem liftPeriodicContinuousMap_coe_two_pi (x : ℝ) :
   have hcoe : ((toIocMod Real.two_pi_pos 0 x : ℝ) : AddCircle (2 * Real.pi)) = x := by
     rw [← self_sub_toIocDiv_zsmul, AddCircle.coe_sub, AddCircle.coe_zsmul, AddCircle.coe_period,
       smul_zero, sub_zero]
-  rw [← hcoe, liftPeriodicContinuousMap_apply hper hcont hmem, ← self_sub_toIocDiv_zsmul]
+  rw [← hcoe, liftPeriodicContinuousMap, ContinuousMap.coe_mk,
+    AddCircle.liftIoc_zero_coe_apply hmem, ← self_sub_toIocDiv_zsmul]
   exact hper.sub_zsmul_eq _
 
 set_option linter.dupNamespace false in

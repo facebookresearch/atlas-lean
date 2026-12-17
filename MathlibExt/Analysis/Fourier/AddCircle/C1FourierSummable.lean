@@ -59,14 +59,6 @@ noncomputable def liftPeriodicContinuousMap {T : ℝ} [hT' : Fact (0 < T)]
   ⟨AddCircle.liftIoc T 0 f,
     AddCircle.liftIoc_continuous (hper 0).symm hfcont.continuousOn⟩
 
-/-- The descended function agrees with `f` on the period `(0, T]`. -/
-theorem liftPeriodicContinuousMap_apply {T : ℝ} [hT' : Fact (0 < T)]
-    {f : ℝ → ℂ}
-    (hper : Function.Periodic f T) (hfcont : Continuous f) {x : ℝ}
-    (hx : x ∈ Set.Ioc 0 T) :
-    liftPeriodicContinuousMap hper hfcont (x : AddCircle T) = f x :=
-  AddCircle.liftIoc_zero_coe_apply hx
-
 /-- The interval coefficients on `(0, 0 + T]` agree with those on `(0, T]`; this
 bridges Mathlib's `fourierCoeff_liftIoc_eq`, which is stated on `(a, a + T]`. -/
 theorem fourierCoeffOn_zero_add {T : ℝ} [hT' : Fact (0 < T)] {f : ℝ → ℂ} (hT : 0 < T) :
@@ -291,7 +283,7 @@ theorem hasSum_fourier_series_of_hasDerivAt_apply {T : ℝ} (hT : 0 < T)
   have h := hasSum_fourier_series_of_hasDerivAt hT hper hfcont hderiv hf'cont
   have h2 := (ContinuousMap.evalCLM ℂ (x : AddCircle T)).hasSum h
   simp only [ContinuousMap.evalCLM_apply, ContinuousMap.smul_apply, smul_eq_mul,
-    liftPeriodicContinuousMap_apply hper hfcont hx] at h2
+    liftPeriodicContinuousMap, ContinuousMap.coe_mk, AddCircle.liftIoc_zero_coe_apply hx] at h2
   exact h2
 
 end MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable

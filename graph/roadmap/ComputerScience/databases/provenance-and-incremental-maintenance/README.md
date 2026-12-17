@@ -24,7 +24,7 @@
 - [Join apply](join-apply.md)
 - [Rename apply](rename-apply.md)
 - [Support union subset](support-union-subset.md)
-- [Support project subset](support-project-subset.md)
+- [Support of a pushforward of a finitely supported function](support-project-subset.md)
 - [Support select](support-select.md)
 - [Restrictions mem of mem join](restrictions-mem-of-mem-join.md)
 - [Support rename](support-rename.md)
