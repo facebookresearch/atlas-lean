@@ -9,3 +9,7 @@ Transformer encoder and decoder models with explicit numeric regimes, their expr
 - [Emptiness of two-layer transformers without positional encodings is undecidable](emptiness-of-two-layer-nope-transformers.md)
 - [Satisfiability of transformer encoders with hardmax attention is undecidable](satisfiability-of-hardmax-transformer-encoders.md)
 - [Mechanistic interpretability](mechanistic-interpretability/README.md)
+- [Valid octant tiling words](valid-octant-tiling-word.md)
+- [A ReLU network computes clipped absolute difference](relu-clipped-equality-test.md)
+- [A hardmax attention head selects an affine target position](hardmax-affine-position-selection.md)
+- [A hardmax attention head selects a whole prefix](hardmax-prefix-attention.md)

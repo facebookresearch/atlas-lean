@@ -15,11 +15,19 @@ By contrast, the same paper proves satisfiability decidable for TE working in a 
 
 ## Proof depends on
 
-None.
+
+- [Valid octant tiling words](valid-octant-tiling-word.md)
+- [A ReLU network computes clipped absolute difference](relu-clipped-equality-test.md)
+- [A hardmax attention head selects an affine target position](hardmax-affine-position-selection.md)
+- [A hardmax attention head selects a whole prefix](hardmax-prefix-attention.md)
 
 ## Expansion
 
-The proof reduces the unbounded octant tiling-word problem: given tiles $S$, horizontal and vertical relations $H, V \subseteq S^2$ and tiles $t_I, t_F$, decide whether some word $t_{0,0} t_{1,0} t_{1,1} t_{2,0} \cdots t_{k,k}$ encodes a tiling of a triangular region that starts with $t_I$, ends with $t_F$ and respects $H$ and $V$; this problem is $\Sigma^0_1$-complete. Two encoder layers recover, from the positional embedding, the row and column of each symbol, and attention heads can attend to positions given by linear functions of the current vector, which lets a third layer compare each symbol with its horizontal and vertical neighbors and a fourth layer collect the results at the last position. So the encoder built from a tiling system accepts exactly the valid encoded tilings. The magnitude and the precision of all values stay polynomial in the input length (proof sketch of Theorem 2), so a representation of size linear in the logarithm of the input length suffices. A good expansion links a page for the undecidability of the octant tiling-word problem.
+The reduction starts from the unbounded octant tiling-word problem: given a finite tiling system, decide whether it has any valid octant tiling word. The word definition is linked, but the $\Sigma^0_1$-completeness result (Theorem 6(a)), and hence undecidability, still needs its geometric octant tiling hardness prerequisite; enumerating candidate words gives only the upper bound.
+
+The encoder proof still needs the two-layer recovery of each letter's row and column from its positional embedding (Lemma 1). Affine position selection supplies the addressing rule, and the ReLU equality test supplies one local check. The third-layer argument must show that the checks detect an incomplete final row, wrong initial or final tiles, and every horizontal or vertical mismatch, with the correct behavior at row boundaries and when there is no next row. Prefix attention supplies the fourth layer's access to all positions at the final query. The aggregation and output argument must show that the constructed encoder accepts exactly the valid tiling words.
+
+For the logarithmic-precision result, the same construction also needs polynomial bounds on the magnitude and precision of its intermediate values and a justification that rounding preserves the reciprocal-based position selection, the local checks, and the final zero test with $O(\log\max(|\Sigma|,|w|))$ bits.
 
 ## Sources
 
