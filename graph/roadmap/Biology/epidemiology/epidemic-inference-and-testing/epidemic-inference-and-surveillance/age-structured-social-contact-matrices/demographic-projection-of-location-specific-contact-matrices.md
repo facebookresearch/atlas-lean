@@ -1,46 +1,22 @@
 # Demographic projection of location-specific contact matrices
 
-Let $\lambda^L_{a,\alpha}$ ($L \in \{H, W, S, O\}$) be location-specific contact rates estimated in a set of reference countries with contact-survey data, let $P^{\mathrm{ref}}_\alpha$ be the proportion of the pooled reference population in age group $\alpha$, and let $P^c_a$ be the proportion of the population of a target country $c$ in age group $a$. The location-specific contact matrices of $c$ are projected as follows.
+Let the age groups form a finite set. Let $\lambda^H$, $\lambda^W$, $\lambda^S$ and $\lambda^O$ be real matrices indexed by pairs of age groups (location-specific contact rates estimated in reference countries with contact-survey data), and let $P^{\mathrm{ref}}$ and $P$ be the age distributions of the pooled reference population and of the target country: $P^{\mathrm{ref}}_a > 0$, $P_a > 0$ and $\sum_a P^{\mathrm{ref}}_a = \sum_a P_a = 1$. The target's household age matrix is either observed or missing. Finitely many donor countries $d$ have age distributions $P^d$ (positive, summing to $1$) and household age matrices $h^d$. The target and the donors have profiles of socio-demographic indicators, a real-valued distance between profiles is nonnegative between the target and every donor, and the donor weights $\mathrm{weights}_d$, given by a rule applied to these distances, are nonnegative and sum to $1$. The labour-force participation rates $w_a$ and enrolment rates $e_a$ lie in $[0, 1]$, the factor $C$ derived from the pupil–teacher ratio is positive, and $\sum_a P_a e_a > 0$ and $\sum_a P_a w_a > 0$.
 
-**Home.** Let $h^c_{a,\alpha}$ (the household age matrix) be the mean number of household members of age $\alpha$ of an individual aged $a$, and define the population ratio matrix
+A household age matrix $h$ is exact for $P$ when there are $N \ge 1$ individuals, each with an age group and a household, such that $P_a$ is the fraction of individuals in age group $a$ and $h_{a,\alpha}$ is the number of ordered pairs of distinct individuals of the same household with ages $a$ and $\alpha$, divided by the number of individuals of age $a$.
 
-$$\Pi^c_{a,\alpha} = \frac{h^c_{a,\alpha}}{P^c_a}. \tag{2}$$
+With real division, the projection consists of the following matrices and vectors.
 
-For a country without household data, $h^c$ is projected from a weighted mean of the matrices $\Pi$ of countries with household data, the weights coming from distances between standardized socio-demographic indicators. Then
+- **Home**. The household age matrix $h$ is the observed one if present, and otherwise $h_{a,\alpha} = P_a \sum_d \mathrm{weights}_d\, h^d_{a,\alpha} / P^d_a$. The population ratio matrix is $\Pi_{a,\alpha} = h_{a,\alpha}/P_a$; without household data it equals $\sum_d \mathrm{weights}_d\, h^d_{a,\alpha} / P^d_a$. The home matrix is $\mu^H_{a,\alpha} = \lambda^H_{a,\alpha}\, h_{a,\alpha}$.
+- **Work**. $W_{a,\alpha} = w_a w_\alpha$ and $\mu^W_{a,\alpha} = \lambda^W_{a,\alpha}\, W_{a,\alpha}\, P_\alpha / P^{\mathrm{ref}}_\alpha$.
+- **School**. The students of age $a$ are $s_a = P_a e_a$, the number of teachers is $n_t = C \sum_a s_a$, and the teachers of age $a$ are $t_a = P_a\, n_t\, w_a$; then $\sum_a s_a > 0$ and $\sum_a t_a > 0$. With $q_a = s_a / \sum_i s_i + t_a / \sum_i t_i$, the school mixing matrix is $S_{a,\alpha} = q_a q_\alpha$ and $\mu^S_{a,\alpha} = \lambda^S_{a,\alpha}\, (P_\alpha / P^{\mathrm{ref}}_\alpha)\, S_{a,\alpha}$.
+- **Other locations**. $\mu^O_{a,\alpha} = \lambda^O_{a,\alpha}\, P_\alpha / P^{\mathrm{ref}}_\alpha$.
+- **All locations.** $\mu = \mu^H + \mu^W + \mu^S + \mu^O$.
 
-$$\mu^{H,c}_{a,\alpha} = \lambda^H_{a,\alpha}\, h^c_{a,\alpha}. \tag{3}$$
+Moreover:
 
-**Work.** With $w^c_a$ the labour-force participation rate of age group $a$, set $W^c_{a,\alpha} = w^c_a w^c_\alpha$ and
-
-$$\mu^{W,c}_{a,\alpha} = \lambda^W_{a,\alpha}\, W^c_{a,\alpha}\, \frac{P^c_\alpha}{P^{\mathrm{ref}}_\alpha}. \tag{4}$$
-
-**School.** With enrolment rates $e^c_a$, the students of age $a$ are $s^c_a = P^c_a e^c_a$; the number of teachers is $n^c_t = C^c \sum_a s^c_a$ with $C^c$ the factor derived from the pupil–teacher ratio (Eq. 5), and the teachers of age $a$ are $t^c_a = P^c_a\, n^c_t\, w^c_a$ (Eq. 6). The school mixing matrix is
-
-$$S^c_{a,\alpha} = \left(\frac{s^c_a}{\sum_i s^c_i} + \frac{t^c_a}{\sum_i t^c_i}\right)\left(\frac{s^c_\alpha}{\sum_i s^c_i} + \frac{t^c_\alpha}{\sum_i t^c_i}\right), \tag{7}$$
-
-and
-
-$$\mu^{S,c}_{a,\alpha} = \lambda^S_{a,\alpha}\, \frac{P^c_\alpha}{P^{\mathrm{ref}}_\alpha}\, S^c_{a,\alpha}. \tag{8}$$
-
-**Other locations.**
-
-$$\mu^{O,c}_{a,\alpha} = \lambda^O_{a,\alpha}\, \frac{P^c_\alpha}{P^{\mathrm{ref}}_\alpha}. \tag{9}$$
-
-The all-location matrix is $\mu^c = \mu^{H,c} + \mu^{W,c} + \mu^{S,c} + \mu^{O,c}$.
-
-Properties:
-
-- $W^c$ and $S^c$ are symmetric rank-one matrices (outer products of a vector with itself), so all age structure of work and school mixing beyond the reference rates enters through one age profile each;
-- if $c$ has the reference age distribution ($P^c = P^{\mathrm{ref}}$), then $\mu^{O,c} = \lambda^O$: the other-location projection only reweights contacts by the relative abundance of contactable ages;
-- an exact household age matrix satisfies the reciprocity identity $P^c_a\, h^c_{a,\alpha} = P^c_\alpha\, h^c_{\alpha,a}$, because both sides count, per head of total population, the ordered cohabiting pairs (individual of age $a$, cohabitant of age $\alpha$) from either end; summing over $\alpha$ gives $\sum_\alpha P^c_\alpha h^c_{\alpha,a} = P^c_a \sum_\alpha h^c_{a,\alpha}$, which is proportional to $P^c_a$ whenever the mean number of cohabitants does not depend on age. The projection uses this proportionality to select among bootstrap weightings.
-
-## Expansion
-
-The construction keeps the age-and-location contact propensities $\lambda^L$ learned from survey countries and replaces only the demographic ingredients (household composition, workforce, school population, age pyramid) by those of the target country. Leave-one-out reconstruction of empirical household age matrices gave a median correlation of 0.93, and the projected matrices were checked against independent contact surveys in five low- and middle-income countries. Scaled to a target basic reproduction number through the dominant eigenvalue of the [next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md), the matrices drive an age-structured SIR model in which the benefit of school closure or workplace distancing depends on the country's age structure.
-
-Statement prerequisites:
-
-- [Basic reproduction number of the next-generation matrix](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+- $W$ and $S$ are the outer products of $w$ with itself and of $q$ with itself; both are symmetric with rank at most $1$, and the rank is exactly $1$ when $w \ne 0$, respectively $q \ne 0$;
+- if $P = P^{\mathrm{ref}}$, then $\mu^O = \lambda^O$;
+- if $h$ is exact for $P$, then $P_a h_{a,\alpha} = P_\alpha h_{\alpha,a}$ for all $a$ and $\alpha$, $\sum_\alpha P_\alpha h_{\alpha,a} = P_a \sum_\alpha h_{a,\alpha}$ for every $a$, and if every row sum $\sum_\alpha h_{a,\alpha}$ equals one number $k$, then $\sum_\alpha P_\alpha h_{\alpha,a} = k P_a$ for every $a$.
 
 ## Sources
 

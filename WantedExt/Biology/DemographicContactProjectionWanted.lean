@@ -20,19 +20,25 @@ namespace WantedExt.Biology.DemographicContactProjectionWanted
 
 open scoped BigOperators
 
-/-- Household population ratios, with the population of the individual's age in the denominator. -/
+/-- Household population ratios $h_{a,\alpha} / P_a$, with the population of the individual's age in
+the denominator (real division, $x / 0 = 0$). -/
 noncomputable def populationRatio {Age : Type*} (P : Age → ℝ)
     (h : Matrix Age Age ℝ) : Matrix Age Age ℝ :=
   fun a α => h a α / P a
 
-/-- Recover household means from a normalized weighted mean of donor population ratios. -/
+/-- The imputed household age matrix: $P_a \sum_d w_d\, h^d_{a,\alpha} / P^d_a$, the target's age
+proportion $P_a$ times the weighted sum, with donor weights $w_d$, of the donors' population ratios
+$h^d_{a,\alpha} / P^d_a$ (real division, $x / 0 = 0$: a donor term with $P^d_a = 0$ is $0$). -/
 noncomputable def imputedHousehold {Age Donor : Type*} [Fintype Donor]
     (P : Age → ℝ) (PDonor : Donor → Age → ℝ)
     (hDonor : Donor → Matrix Age Age ℝ) (weights : Donor → ℝ) : Matrix Age Age ℝ :=
   fun a α => P a * ∑ d, weights d * populationRatio (PDonor d) (hDonor d) a α
 
-/-- An exact household age matrix comes from a finite population with recorded ages and
-households. Cohabitants exclude the individual itself; each row is a mean over that age group. -/
+/-- A household age matrix $h$ is exact for age proportions $P$ when some finite population of
+$N \ge 1$ individuals, each with an age group and a household, has $P_a$ equal to the fraction of
+individuals of age $a$ and $h_{a,\alpha}$ equal to the number of ordered pairs of distinct
+individuals of the same household with ages $a$ and $\alpha$, divided by the number of individuals
+of age $a$ (real division, $x / 0 = 0$: $h_{a,\alpha} = 0$ when no individual has age $a$). -/
 def ExactHousehold {Age : Type*} [DecidableEq Age]
     (P : Age → ℝ) (h : Matrix Age Age ℝ) : Prop :=
   ∃ (N : ℕ) (age : Fin N → Age) (household : Fin N → ℕ), 0 < N ∧
