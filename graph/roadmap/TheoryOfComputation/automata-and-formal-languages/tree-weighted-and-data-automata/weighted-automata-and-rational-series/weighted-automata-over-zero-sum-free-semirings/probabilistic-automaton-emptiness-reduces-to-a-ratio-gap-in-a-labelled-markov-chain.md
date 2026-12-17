@@ -13,11 +13,12 @@ None.
 
 ## Expansion
 
-- Prove that for every word $w'$, $f_s(\vdash w') / f_{s'}(\vdash w') = \frac12 + \frac12 f_{q_s}(w') / f_{s_0}(w')$ whenever $f_{s_0}(w') > 0$ (Chistikov, Kiefer, Murawski and Purser, 2022, proof of Lemma 4.6).
-- Prove that if $P_{\mathcal A}(w) > \frac12$, then the words $w'_i = (w\,\mathrm{acc})^i\,\mathrm{rej}$ satisfy $f_{q_s}(w'_i) / f_{s_0}(w'_i) = 2\,(2 P_{\mathcal A}(w))^i$ (Chistikov, Kiefer, Murawski and Purser, 2022, proof of Lemma 4.6).
-- Prove that if $P_{\mathcal A}(w) \le \frac12$ for every word $w$ over $\{a, b\}$, then $f_{q_s}(w') \le 2 f_{s_0}(w')$ for every word $w' = (w_1\,\mathrm{acc}) \cdots (w_n\,\mathrm{acc})(w_{n+1}\,\mathrm{rej})$ with $w_1, \ldots, w_{n+1} \in \{a, b\}^*$ (Chistikov, Kiefer, Murawski and Purser, 2022, proof of Lemma 4.6).
-- Prove that $f_{s'}(w) \le 2 f_s(w)$ for every word $w$ (stated without proof in Chistikov, Kiefer, Murawski and Purser, 2022, Lemma 4.6).
+- Prove that for every word $w'$, $f_s(\vdash w') / f_{s'}(\vdash w') = \frac12 + \frac12 f_{q_s}(w') / f_{s_0}(w')$ whenever $f_{s_0}(w') > 0$ (Chistikov, Kiefer, Murawski and Purser, 2022, arXiv:2007.07694v6, proof of Lemma 4.6).
+- Prove that if $P_{\mathcal A}(w) > \frac12$, then the words $w'_i = (w\,\mathrm{acc})^i\,\mathrm{rej}$ satisfy $f_{q_s}(w'_i) / f_{s_0}(w'_i) = 2\,(2 P_{\mathcal A}(w))^i$ (Chistikov, Kiefer, Murawski and Purser, 2022, arXiv:2007.07694v6, proof of Lemma 4.6).
+- Prove that if $P_{\mathcal A}(w) \le \frac12$ for every word $w$ over $\{a, b\}$, then $f_{q_s}(w') \le 2 f_{s_0}(w')$ for every word $w' = (w_1\,\mathrm{acc}) \cdots (w_n\,\mathrm{acc})(w_{n+1}\,\mathrm{rej})$ with $w_1, \ldots, w_{n+1} \in \{a, b\}^*$ (Chistikov, Kiefer, Murawski and Purser, 2022, arXiv:2007.07694v6, proof of Lemma 4.6).
+- Prove that $f_{s'}(w) \le 2 f_s(w)$ for every word $w$ (stated without proof in Chistikov, Kiefer, Murawski and Purser, 2022, arXiv:2007.07694v6, Lemma 4.6).
 
 ## Sources
 
 - D. Chistikov, S. Kiefer, A. S. Murawski and D. Purser, "The Big-O Problem", *Logical Methods in Computer Science* 18(1):40, 2022, doi:10.46298/lmcs-18(1:40)2022; read as arXiv:2007.07694v6, <https://arxiv.org/abs/2007.07694v6>: Section 2, Construction 4.5 and Lemma 4.6 with its proof.
+- arXiv:2007.07694v6 (2022), read; published as D. Chistikov, S. Kiefer, A. S. Murawski and D. Purser, *The Big-O Problem*, Logical Methods in Computer Science 18(1) (2022), paper 40. The step locators follow the arXiv version.
