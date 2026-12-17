@@ -10,3 +10,6 @@ height.
 - [Moret-Bailly models](moret-bailly-models/README.md)
 - [Proof of Pazuki's comparison](pazuki-comparison/README.md)
 - [Pazuki's comparison of the theta height and the Faltings height](pazuki-height-comparison.md)
+- [Analytic polarization of a complex torus](analytic-polarization-of-a-torus.md)
+- [Symplectic normal form of a principal period lattice](symplectic-period-normal-form.md)
+- [Symplectic orbit criterion for normalized polarized tori](symplectic-orbit-criterion.md)
