@@ -22,8 +22,10 @@ import Mathlib.Tactic.Simproc.Factors
   $\left(\frac{5}{377}\right) = -1$ and $29 - \left(\frac{5}{29}\right) = 28$ does not divide
   $378$.
 
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 1 (`integers-2026-A102-thm-1`) and the example `n = 377` after it.
+## References
+
+* [C. Ballot, *On Absolute Lucas Pseudoprimes* (Theorem 1 and the example $n = 377$ after it,
+  p. 3)][ballot2026absolute]
 -/
 
 namespace MathlibExtTest.NumberTheory.AbsoluteLucasPseudoprimesIsDCarmichaelIffKorselt
