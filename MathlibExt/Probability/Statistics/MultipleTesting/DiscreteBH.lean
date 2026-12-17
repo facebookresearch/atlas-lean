@@ -57,6 +57,10 @@ contribute little to the sums, which is how the discreteness is exploited.
 * `integral_falseDiscoveryProportion_stepUp_le_sum`: for independent p-values and any
   nondecreasing nonnegative critical values `c`, `E[FDP] ≤ ∑_{i ∈ H0} max_{1 ≤ k ≤ m} F_i(c k) / k`
   (Döhler–Durand–Roquain, Theorem 3.1, first bound in (3.1)).
+* `integral_falseDiscoveryProportion_stepUp_le_adaptive`: for independent p-values and any
+  nondecreasing nonnegative critical values `c` with `F_i(c m) < 1` on the true nulls,
+  `E[FDP] ≤ max_{1 ≤ k ≤ m} max_{S ⊆ H0, |S| ≤ m - k + 1} (1/k) ∑_{i ∈ S} F_i(c k) / (1 - F_i(c m))`
+  (Döhler–Durand–Roquain, Theorem 3.1, adaptive form of the second bound).
 * `integral_falseDiscoveryProportion_stepUp_le`: for the same procedures,
   `E[FDP] ≤ max_{1 ≤ k ≤ m} (1/k) ∑_{i ∈ H0} F_i(c k) / (1 - F_i(c m))`
   (Döhler–Durand–Roquain, (3.6), the non-adaptive form of the second bound of Theorem 3.1; the sum
@@ -64,9 +68,9 @@ contribute little to the sums, which is how the discreteness is exploited.
 * `integral_falseDiscoveryProportion_dbhSURejections_le`: **[DBH-SU] controls the FDR at level
   `α`** for independent p-values (Döhler–Durand–Roquain, Corollary 3.3).
 
-Both FDR bounds are stated with an explicit bound (`b i`, resp. `B`) dominating the maximum. The
-second is derived from its adaptive refinement (maximum over subsets of size `m - k + 1`),
-`integral_falseDiscoveryProportion_stepUp_le_adaptive`, which is proved here as well; the adaptive
+The FDR bounds are stated with an explicit bound (`b i` for the first, `B` for the others)
+dominating the maximum, and `integral_falseDiscoveryProportion_stepUp_le` is derived from the
+adaptive bound (maximum over subsets of `H0` of at most `m - k + 1` true nulls). The adaptive
 procedure [A-DBH-SU] is in `MultipleTesting.DiscreteBHAdaptive`. The step-down half of Theorem 3.1
 and the comparison of [DBH-SU] with BH at level `α / (1 + α)` (Lemma 2.3) are not formalized.
 Döhler–Durand–Roquain assume independence throughout; no PRDS or arbitrary-dependence version is
