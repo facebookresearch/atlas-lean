@@ -28,7 +28,7 @@ Here $u_B$ is the average of $u$ on $B$. The witnesses $g$ in the two conditions
 
 ## Expansion
 
-- Prove that for $1<p<\infty$ there is a constant $c=c(n,p)$ with $\|Mf\|_{L^p(\mathbb R^n)}\le c\,\|f\|_{L^p(\mathbb R^n)}$ for every $f\in L^p(\mathbb R^n)$, where $Mf(x)=\sup_{r>0}|B(x,r)|^{-1}\int_{B(x,r)}|f|\,dy$ is the centered Hardy–Littlewood maximal function (Kinnunen, 2026, Section 5.1, Definition 5.1 and Theorem 5.3(2), pp. 121–122).
+- Prove that for $1<p<\infty$ there is a constant $c=c(n,p)$ with $\|Mf\|_{L^p(\mathbb R^n)}\le c\,\|f\|_{L^p(\mathbb R^n)}$ for every $f\in L^p(\mathbb R^n)$, where $Mf(x)=\sup_{r>0}|B(x,r)|^{-1}\int_{B(x,r)}|f|\,dy$ is the centered Hardy–Littlewood maximal function (stated without proof in Kinnunen, 2026, Section 5.1, Definition 5.1 and Theorem 5.3(2), pp. 121–122).
 - Prove that for $1<p<\infty$, every $u\in L^p(\mathbb R^n)$ for which there is a constant $c$ with $\|u(\cdot+he_j)-u\|_{L^p(\mathbb R^n)}\le c\,|h|$ for every real $h\ne0$ and every $j=1,\dots,n$ belongs to $W^{1,p}(\mathbb R^n)$ (Kinnunen, 2026, Section 2.5, Definition 2.31 and Theorem 2.32(3), pp. 51–52).
 
 ## Sources
