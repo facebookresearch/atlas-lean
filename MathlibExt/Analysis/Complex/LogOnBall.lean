@@ -30,9 +30,9 @@ prescribed value of the logarithm at the center: integrate the logarithmic deriv
 
 namespace MathlibExt.Analysis.Complex
 
-/-- **Holomorphic logarithm on a ball.** If `g` is holomorphic and nowhere zero on the ball
-`B(c, R)` and `exp a = g c`, then `g = exp ∘ L` on the ball for some holomorphic `L` with
-`L c = a`. -/
+/-- **Holomorphic logarithm on a ball.** If the ball `B(c, R)` contains its center (that is,
+`0 < R`), `g` is holomorphic and nowhere zero on it, and `exp a = g c`, then `g = exp ∘ L` on
+the ball for some holomorphic `L` with `L c = a`. -/
 theorem exists_log_of_ne_zero_on_ball
     (c : ℂ) (R : ℝ) (g : ℂ → ℂ)
     (hg : DifferentiableOn ℂ g (Metric.ball c R))
