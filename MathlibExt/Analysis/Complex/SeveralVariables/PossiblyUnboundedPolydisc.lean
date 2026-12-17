@@ -31,8 +31,9 @@ and copies of the whole complex plane.
 
 The radii are extended nonnegative reals, and the factor in coordinate `j` is Mathlib's
 `Metric.eball (w j) (r j)`, which is the whole plane when `r j = ∞`. With finite radii the set is
-`Set.univ.pi fun j => Metric.ball (w j) (r j)`, the form in which other modules of
-`MathlibExt.SeveralComplexVariables` write polydiscs.
+`Set.univ.pi fun j => Metric.ball (w j) (r j)`. Other modules of
+`MathlibExt.SeveralComplexVariables` write closed polydiscs as products of `Metric.closedBall`,
+and open polydiscs of equal radii as balls of the sup norm on `Fin n → ℂ`.
 
 ## References
 
