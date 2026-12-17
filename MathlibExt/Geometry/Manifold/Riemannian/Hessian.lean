@@ -93,18 +93,7 @@ theorem riemannianGradient_eq_iff (f : M → ℝ) (x : M) (w : TangentSpace I x)
     rw [← h]
     exact inner_riemannianGradient I f x v
   · intro h
-    have heq : ∀ v, inner ℝ (riemannianGradient I f x) v = inner ℝ w v := by
-      intro v
-      exact (inner_riemannianGradient I f x v).trans (h v).symm
-    have hsub : ∀ v, inner ℝ (riemannianGradient I f x - w) v = 0 := by
-      intro v
-      rw [inner_sub_left, heq v, sub_self]
-    have h0 : inner ℝ (riemannianGradient I f x - w)
-        (riemannianGradient I f x - w) = 0 :=
-      hsub _
-    have h_eq_zero : riemannianGradient I f x - w = 0 :=
-      inner_self_eq_zero.mp h0
-    exact sub_eq_zero.mp h_eq_zero
+    exact ext_inner_right ℝ fun v => (inner_riemannianGradient I f x v).trans (h v).symm
 
 /-- **Norm of the Riemannian gradient.** Let $M$ be a $C^1$ manifold modelled on a complete real
 normed space, with a Riemannian metric, and let $f : M \to \mathbb{R}$ and $x \in M$. With $T_xM$
@@ -151,48 +140,10 @@ derivative of $f$ at $x$. -/
 theorem riemannianGradient_vectorSpace {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] [CompleteSpace F] (f : F → ℝ) (x : F) :
     riemannianGradient 𝓘(ℝ, F) f x = gradient f x := by
-  have hgrad : (InnerProductSpace.toDual ℝ F) (gradient f x) = fderiv ℝ f x :=
-    toDual_gradient
-  let g₀ : F :=
-    (NormedSpace.fromTangentSpace x) (riemannianGradient 𝓘(ℝ, F) f x)
-  have h_inner_t : ∀ v : TangentSpace 𝓘(ℝ, F) x,
-      inner ℝ (riemannianGradient 𝓘(ℝ, F) f x) v = (mvfderiv 𝓘(ℝ, F) f x) v :=
-    fun v => inner_riemannianGradient 𝓘(ℝ, F) f x v
-  have h_mvfderiv : ∀ v : TangentSpace 𝓘(ℝ, F) x,
-      (mvfderiv 𝓘(ℝ, F) f x) v = (fderiv ℝ f x)
-        ((NormedSpace.fromTangentSpace x) v) := by
-    intro v
-    rw [mvfderiv_eq_fderiv]
-    rfl
-  have h_inner_f : ∀ v : TangentSpace 𝓘(ℝ, F) x,
-      inner ℝ (riemannianGradient 𝓘(ℝ, F) f x) v =
-        inner ℝ g₀ ((NormedSpace.fromTangentSpace x) v) :=
-    fun v => rfl
-  have h_dual : ∀ w : F, inner ℝ g₀ w = (fderiv ℝ f x) w := by
-    intro w
-    let v : TangentSpace 𝓘(ℝ, F) x := (w : TangentSpace 𝓘(ℝ, F) x)
-    have h1 : inner ℝ g₀ ((NormedSpace.fromTangentSpace x) v) =
-        (fderiv ℝ f x) ((NormedSpace.fromTangentSpace x) v) := by
-      calc inner ℝ g₀ ((NormedSpace.fromTangentSpace x) v)
-          = inner ℝ (riemannianGradient 𝓘(ℝ, F) f x) v := (h_inner_f v).symm
-        _ = (mvfderiv 𝓘(ℝ, F) f x) v := h_inner_t v
-        _ = (fderiv ℝ f x) ((NormedSpace.fromTangentSpace x) v) := h_mvfderiv v
-    exact h1
-  have h_grad : ∀ w : F, inner ℝ (gradient f x) w = (fderiv ℝ f x) w := by
-    intro w
-    rw [← InnerProductSpace.toDual_apply_apply, hgrad]
-  have heq : ∀ w : F, inner ℝ g₀ w = inner ℝ (gradient f x) w :=
-    fun w => (h_dual w).trans (h_grad w).symm
-  have hsub : ∀ w : F, inner ℝ (g₀ - gradient f x) w = 0 := by
-    intro w
-    rw [inner_sub_left, heq w, sub_self]
-  have h0 : inner ℝ (g₀ - gradient f x) (g₀ - gradient f x) = 0 := hsub _
-  have h_eq_zero : g₀ - gradient f x = 0 := inner_self_eq_zero.mp h0
-  have h_eq : g₀ = gradient f x := sub_eq_zero.mp h_eq_zero
-  -- `NormedSpace.fromTangentSpace x` is the identity up to definitional unfolding of
-  -- `TangentSpace 𝓘(ℝ, F) x` to `F`, so `g₀` is definitionally
-  -- `riemannianGradient 𝓘(ℝ, F) f x` and `h_eq` closes the goal.
-  exact h_eq
+  apply (riemannianGradient_eq_iff 𝓘(ℝ, F) f x (gradient f x)).2
+  intro v
+  rw [mvfderiv_eq_fderiv]
+  exact inner_gradient_left (𝕜 := ℝ) (f := f) (x := x) (y := (v : F))
 
 /-- **The Hessian on Euclidean space as an iterated directional derivative.** Let $F$ be a
 finite-dimensional real inner product space, viewed as a Riemannian manifold with the metric

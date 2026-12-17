@@ -8,7 +8,7 @@ the [law](../../../../../Probability/foundations/probability-measures/probabilit
 
 ## Remarks
 
-*The source.* Bellemare, Dabney and Munos write: "We view the reward function as a random vector $R \in \mathcal{Z}$, and define the transition operator $P^\pi : \mathcal{Z} \to \mathcal{Z}$, $P^\pi Z(x, a) :\overset{D}{=} Z(X', A')$, $X' \sim P(\cdot \mid x, a)$, $A' \sim \pi(\cdot \mid X')$, (4) where we use capital letters to emphasize the random nature of the next state-action pair $(X', A')$." (Section 3.3, p. 451).
+*The source.* Bellemare, Dabney and Munos (Section 3.3, p. 451) treat the reward function as a random vector $R \in \mathcal{Z}$ and introduce the transition operator $P^\pi : \mathcal{Z} \to \mathcal{Z}$ by their equation (4), $P^\pi Z(x, a) :\overset{D}{=} Z(X', A')$, $X' \sim P(\cdot \mid x, a)$, $A' \sim \pi(\cdot \mid X')$; the capital letters mark the next state-action pair $(X', A')$ as random.
 
 ## Depends on
 

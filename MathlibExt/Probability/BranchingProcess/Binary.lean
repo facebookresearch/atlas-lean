@@ -148,7 +148,7 @@ theorem mean_binaryOffspring :
     have h2p : 2 * p ≤ 0 := by linarith
     rw [ENNReal.ofReal_eq_zero.mpr h2p, zero_mul]
 
-theorem mean_binaryOffspring_le_one_iff (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+theorem mean_binaryOffspring_le_one_iff :
     mean (binaryOffspring p) ≤ 1 ↔ p ≤ 1 / 2 := by
   rw [mean_binaryOffspring, ← ENNReal.ofReal_one,
     ENNReal.ofReal_le_ofReal_iff (show (0 : ℝ) ≤ 1 by norm_num)]
@@ -272,7 +272,7 @@ theorem extinctionProb_binaryOffspring_eq_one_iff (hp0 : 0 ≤ p) (hp1 : p ≤ 1
   exact (@extinctionProb_eq_one_iff (binaryOffspring p)
     (binaryOffspring_isProbabilityMeasure hp0 hp1)
     binaryOffspring_one_ne_one).trans
-    (mean_binaryOffspring_le_one_iff hp0 hp1)
+    mean_binaryOffspring_le_one_iff
 
 /-- Explicit extinction probability, subcritical/critical case.
 Follows from `isLeast_extinctionProb_binaryOffspring'` +

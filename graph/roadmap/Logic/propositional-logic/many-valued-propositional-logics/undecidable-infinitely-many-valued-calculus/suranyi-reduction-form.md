@@ -10,7 +10,7 @@ where $M_1$ and $M_2$ are quantifier-free and contain only monadic and dyadic pr
 
 ## Remarks
 
-The source states: "THEOREM. For every wff $\mathfrak{A}$ in $K$, we can construct a wff $\mathfrak{B}$ of the following form: (I) $(\exists x)(\exists y)(\exists z) M_1 \vee (\exists x)(\exists y)(z) M_2$ where $M_1$ and $M_2$ are quantifier-free and contain non but monadic and duadic predicates. And, in this case, $\mathfrak{A}$ is equivalent to $\mathfrak{B}$ in regard to the universal validity." and "From now on, we shall denote Surányi Reduction Form (I) of an arbitrary wff $\mathfrak{A}$ in $K$ as $\mathfrak{A}^*$." (p. 147). Its proof of Theorem 2 states: "Let us notice that $\widetilde{\mathfrak{A}}^*$ is of a form $\exists_x\exists_y\exists_z \widetilde{M}_1^* \vee \exists_x\exists_y \neg\exists_z\neg \widetilde{M}_2^*$ where $\widetilde{M}_1^*$ and $\widetilde{M}_2^*$ correspond to $M_1$ and $M_2$ respectively." (p. 151).
+The source (p. 147). Its proof of Theorem 2 (p. 151).
 
 The page adds the description of the language of $K$, which the source does not give, the reading of $(z)$ as $\neg(\exists z)\neg$, which the source's proof of Theorem 2 uses, and the restriction of $M_1$ and $M_2$ to the variables $x$, $y$ and $z$, the only ones for which the source defines its translation into $L$.
 

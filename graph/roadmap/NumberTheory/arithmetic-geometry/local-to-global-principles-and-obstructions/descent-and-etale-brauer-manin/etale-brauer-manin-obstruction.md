@@ -22,7 +22,7 @@ $$
 
 ## Remarks
 
-Poonen (2010, abstract): "Let $k$ be any global field of characteristic not 2. We construct a $k$-variety $X$ such that $X(k)$ is empty, but for which the emptiness cannot be explained by the Brauer-Manin obstruction or even by the Brauer-Manin obstruction applied to finite étale covers."
+Poonen (2010, abstract): for every global field $k$ whose characteristic is not 2, he builds a $k$-variety $X$ with no $k$-points, $X(k)$ empty, whose lack of points the Brauer-Manin obstruction does not account for, even with the obstruction taken over finite étale covers.
 
 ## Depends on
 

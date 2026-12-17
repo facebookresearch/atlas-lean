@@ -70,7 +70,7 @@ class BlueprintTaxonomyTests(unittest.TestCase):
         json.dumps(wiki.load_taxonomy(), ensure_ascii=False).encode("utf-8")
 
     def test_the_committed_docstring_baseline_reads_as_the_sync_reads_it(self):
-        # The declarations sync, which Graph sync runs on every PR, reads json.loads(STATE.read_text())["docstrings"]:
+        # The declarations sync (sync_wiki.py declarations) reads json.loads(STATE.read_text())["docstrings"]:
         # declaration names mapped to strings.
         state = json.loads(sync_wiki.STATE.read_text())["docstrings"]
         self.assertIsInstance(state, dict)

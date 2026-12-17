@@ -154,7 +154,7 @@ where $x \le a$ means $x_i \le a_i$ for every $i$, then $\mu = \nu$.
 This is the multivariate analogue of a CDF determining a probability measure. -/
 theorem Measure.ext_of_Iic_pi (d : ℕ)
     (μ ν : Measure (Fin d → ℝ))
-    [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    [IsFiniteMeasure μ]
     (h : ∀ a : Fin d → ℝ, μ (Iic a) = ν (Iic a)) :
     μ = ν := by
   apply Measure.ext_of_generateFrom_of_iUnion

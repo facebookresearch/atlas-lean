@@ -34,7 +34,7 @@ The stars are homologous: $r_2(x)/r_1(x) = R_2/R_1$ for every $x \in (0, 1]$. Th
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Pols, Section 7.4.1, after Eq. (7.32), with the display numbered (7.33): "Note, however, that the simple mass-luminosity relation (7.32) depends on the assumption of constant opacity. If we assume a Kramers opacity law, the mass-luminosity also depends (weakly) on the radius. It is left as an exercise to show that, in this case $L \propto \mu^{7.5} M^{5.5} / R^{0.5}$." (display set inline)
+**The source's claims beyond the statement above.** Pols, Section 7.4.1, after Eq. (7.32), with the display numbered (7.33): the mass-luminosity relation (7.32), in its simple form, rests on a constant opacity; with a Kramers opacity law the relation also depends, weakly, on the radius, and the source leaves it to the reader, as an exercise, to prove that then $L \propto \mu^{7.5} M^{5.5} / R^{0.5}$ (display set inline).
 
 ## Sources
 

@@ -4,7 +4,7 @@ This is the statement that the following holds. Let $r\ge0$, let $a=(a_0,\ldots,
 
 $$ s<2\Gamma(A,B),\qquad \Phi(A,B)<\Phi(a,b). $$
 
-The input may have equality in the spectral constraint. The conclusion is strict in both the spectral constraint and the objective, and the level may change. It has been claimed in OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`), as `exists_strict_hierarchy_refinement_of_closed`; Chapter 2 of OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science* states that the non-strict constraint $2\Gamma_r\ge s$ follows by approximating its equality boundary with parameters satisfying $2\Gamma_r>s$ (p. 31; version of 6 August 2026). The source is a preprint; no published version is listed.
+The input may have equality in the spectral constraint. The conclusion is strict in both the spectral constraint and the objective, and the level may change. It has been claimed in OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`), as `exists_strict_hierarchy_refinement_of_closed`; Chapter 2 of OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science* states that the non-strict constraint $2\Gamma_r\ge s$ follows by approximating its equality boundary with parameters satisfying $2\Gamma_r>s$ (p. 31 (not read; unverified); version of 6 August 2026). The source is a preprint; no published version is listed.
 
 ## Depends on
 
@@ -16,5 +16,5 @@ Separate the next-level construction for positive final coordinate from the same
 
 ## Sources
 
-- OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 2 (version of 6 August 2026; a preprint): the remark after Theorem 1.2, p. 31.
-- [Claimed statement: `exists_strict_hierarchy_refinement_of_closed`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L42925-L42931)
+- OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 2 (version of 6 August 2026; a preprint): the remark after Theorem 1.2, p. 31 (not read; unverified).
+- [Claimed statement: `exists_strict_hierarchy_refinement_of_closed`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean#L42925-L42931) (not read; unverified)

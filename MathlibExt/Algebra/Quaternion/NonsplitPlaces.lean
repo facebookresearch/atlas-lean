@@ -622,9 +622,7 @@ private theorem sym_two_mul_sq_mul {a x : ℚ} {m : ℤ} (ha : a ≠ 0) (hx : x 
     rw [← Int.cast_one, ZMod.intCast_eq_intCast_iff]; exact hm
   obtain ⟨r, hr⟩ := PadicInt.isSquare_of_toZModPow_three_eq_one (w := (m : ℤ_[2]))
     (by rw [map_intCast]; exact hm8)
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact absurd hm (by decide)
+  have hm0 : m ≠ 0 := by have hrem := hm.eq; omega
   have hr0 : (r : ℚ_[2]) ≠ 0 := by
     rintro h
     have h' : ((m : ℤ_[2]) : ℚ_[2]) = 0 := by rw [hr, PadicInt.coe_mul, h, zero_mul]
@@ -783,6 +781,16 @@ private theorem sym_table {a₀ b₀ : ℚ} (h : (a₀, b₀) ∈ quaternionTwoN
     norm_num at this
     exact this
 
+/-- For nonzero rationals $a, b, x, y$ and integers $m, n \equiv 1 \pmod 8$, the $2$-adic Hilbert
+symbol satisfies $(a x^2 m, b y^2 n)_2 = (a, b)_2$. -/
+private theorem sym_two_mul_sq_mul_both {a b x y : ℚ} {m n : ℤ} (ha : a ≠ 0) (hb : b ≠ 0)
+    (hx : x ≠ 0) (hy : y ≠ 0) (hm : m ≡ 1 [ZMOD 8]) (hn : n ≡ 1 [ZMOD 8]) :
+    sym 2 (a * x ^ 2 * m) (b * y ^ 2 * n) = sym 2 a b := by
+  have hn0 : n ≠ 0 := by have hrem := hn.eq; omega
+  have hby : b * y ^ 2 * n ≠ 0 :=
+    mul_ne_zero (mul_ne_zero hb (pow_ne_zero _ hy)) (Int.cast_ne_zero.2 hn0)
+  rw [sym_two_mul_sq_mul ha hx hm hby, sym_comm a, sym_two_mul_sq_mul hb hy hn ha, sym_comm]
+
 /-- **Koenigsmann's Observation 5 at $p = 2$.** For $a, b \in \mathbb{Q}^\times$, the prime $2$
 lies in $\Delta_{a,b}$ if and only if there are a pair $(a_0, b_0)$ in
 `Rat.quaternionTwoNonsplitPairs`, nonzero rationals $x, y$ and integers $m, n \equiv 1 \pmod 8$
@@ -811,22 +819,12 @@ theorem two_mem_quaternionRamifiedPrimes_iff {a b : ℚ} (ha : a ≠ 0) (hb : b 
     obtain ⟨e, he, c, hc, x, hx, m, hm, hax⟩ := exists_two_rep ha
     obtain ⟨f, hf, d, hd, y, hy, n, hn, hby⟩ := exists_two_rep hb
     have hs' : sym 2 (2 ^ e * c) (2 ^ f * d) = -1 := by
-      rw [← hax, ← hby, sym_two_mul_sq_mul ha hx hm (mul_ne_zero (mul_ne_zero hb
-        (pow_ne_zero _ hy)) (Int.cast_ne_zero.2 (by rintro rfl; exact absurd hn (by decide)))),
-        sym_comm, sym_two_mul_sq_mul hb hy hn ha, sym_comm, hs]
+      rw [← hax, ← hby, sym_two_mul_sq_mul_both ha hb hx hy hm hn, hs]
     rcases table_of_sym_eq_neg_one he hf hc hd hs' with hmem | hmem
     · exact ⟨_, _, hmem, x, y, hx, hy, m, n, hm, hn, Or.inl ⟨hax, hby⟩⟩
     · exact ⟨_, _, hmem, x, y, hx, hy, m, n, hm, hn, Or.inr ⟨hax, hby⟩⟩
   · rintro ⟨a₀, b₀, hmem, x, y, hx, hy, m, n, hm, hn, h⟩
-    have hm0 : m ≠ 0 := by rintro rfl; exact absurd hm (by decide)
-    have hn0 : n ≠ 0 := by rintro rfl; exact absurd hn (by decide)
-    have hax : a * x ^ 2 * m ≠ 0 :=
-      mul_ne_zero (mul_ne_zero ha (pow_ne_zero _ hx)) (Int.cast_ne_zero.2 hm0)
-    have hby : b * y ^ 2 * n ≠ 0 :=
-      mul_ne_zero (mul_ne_zero hb (pow_ne_zero _ hy)) (Int.cast_ne_zero.2 hn0)
-    have hinv : sym 2 (a * x ^ 2 * m) (b * y ^ 2 * n) = sym 2 a b := by
-      rw [sym_two_mul_sq_mul ha hx hm hby, sym_comm a, sym_two_mul_sq_mul hb hy hn ha, sym_comm]
-    rw [← hinv]
+    rw [← sym_two_mul_sq_mul_both ha hb hx hy hm hn]
     rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [h1, h2]; exact sym_table hmem
     · rw [h1, h2, sym_comm]; exact sym_table hmem

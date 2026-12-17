@@ -148,6 +148,16 @@ theorem PosSemidef.det_re_le_prod_diag_re (hA : A.PosSemidef) :
   rw [← hA_re, hprod] at hsq
   exact hsq
 
+/-- **AM–GM for a nonnegative real family.** For a nonempty finite index type `ι` and
+`f : ι → ℝ` with `0 ≤ f i` for all `i`, the geometric mean `(∏ i, f i) ^ (1 / |ι|)` is at most
+the arithmetic mean `(∑ i, f i) / |ι|`. -/
+private theorem geom_mean_le_arith_mean_of_nonneg {ι : Type*} [Fintype ι] (f : ι → ℝ)
+    (hf : ∀ i, 0 ≤ f i) (hd : 0 < Fintype.card ι) :
+    (∏ i, f i) ^ ((Fintype.card ι : ℝ)⁻¹) ≤ (∑ i, f i) / (Fintype.card ι : ℝ) := by
+  have h := Real.geom_mean_le_arith_mean Finset.univ (fun _ => (1 : ℝ)) f
+    (fun _ _ => zero_le_one) (by simpa using hd) (fun i _ => hf i)
+  simpa using h
+
 /-- **AM–GM inequality for the determinant of a positive semidefinite matrix.** Let $n \ge 1$
 and let $A$ be a positive semidefinite complex $n \times n$ matrix. Then
 $(\operatorname{Re} \det A)^{1/n} \le \operatorname{Re}(\operatorname{tr} A)/n$.
@@ -155,29 +165,28 @@ $(\operatorname{Re} \det A)^{1/n} \le \operatorname{Re}(\operatorname{tr} A)/n$.
 This is the arithmetic–geometric mean inequality for the eigenvalues of $A$. -/
 theorem PosSemidef.geomMean_det_le_trace_div (hA : A.PosSemidef) (hn : 0 < n) :
     (A.det).re ^ ((n : ℝ)⁻¹) ≤ (A.trace).re / (n : ℝ) := by
-  have hsum_pos : (0 : ℝ) < ∑ _i : Fin n, (1 : ℝ) := by
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
-    exact_mod_cast hn
-  have h := Real.geom_mean_le_arith_mean (Finset.univ : Finset (Fin n))
-    (fun _ => (1 : ℝ)) (fun i => hA.isHermitian.eigenvalues i)
-    (fun _ _ => zero_le_one) hsum_pos (fun i _ => hA.eigenvalues_nonneg i)
-  simp only [Real.rpow_one, one_mul] at h
   rw [hA.det_re_eq_prod_eigenvalues, hA.trace_re_eq_sum_eigenvalues]
-  have hsum : ∑ _i ∈ (Finset.univ : Finset (Fin n)), (1 : ℝ) = (n : ℝ) := by
-    simp
-  rw [hsum] at h
-  exact h
+  simpa using geom_mean_le_arith_mean_of_nonneg hA.isHermitian.eigenvalues
+    hA.eigenvalues_nonneg (by simpa using hn)
+
+/-- **AM–GM for a nonnegative real family, power form.** For a nonempty finite index type `ι`
+and `f : ι → ℝ` with `0 ≤ f i` for all `i`, `∏ i, f i ≤ ((∑ i, f i) / |ι|) ^ |ι|`. -/
+private theorem prod_le_pow_sum_div_card {ι : Type*} [Fintype ι] (f : ι → ℝ)
+    (hf : ∀ i, 0 ≤ f i) (hd : 0 < Fintype.card ι) :
+    ∏ i, f i ≤ ((∑ i, f i) / (Fintype.card ι : ℝ)) ^ Fintype.card ι := by
+  have hprod : 0 ≤ ∏ i, f i := Finset.prod_nonneg fun i _ => hf i
+  have hpow := pow_le_pow_left₀ (Real.rpow_nonneg hprod _)
+    (geom_mean_le_arith_mean_of_nonneg f hf hd) (Fintype.card ι)
+  rwa [Real.rpow_inv_natCast_pow hprod hd.ne'] at hpow
 
 /-- **AM–GM inequality for the determinant of a positive semidefinite matrix, power form.**
 Let $n \ge 1$ and let $A$ be a positive semidefinite complex $n \times n$ matrix. Then
 $\operatorname{Re} \det A \le (\operatorname{Re}(\operatorname{tr} A)/n)^n$. -/
 theorem PosSemidef.det_re_le_pow_trace_div (hA : A.PosSemidef) (hn : 0 < n) :
     (A.det).re ≤ ((A.trace).re / (n : ℝ)) ^ n := by
-  have h := hA.geomMean_det_le_trace_div hn
-  have hpow := pow_le_pow_left₀ (Real.rpow_nonneg hA.det_re_nonneg _)
-    h n
-  rwa [Real.rpow_inv_natCast_pow hA.det_re_nonneg
-    (Nat.pos_iff_ne_zero.mp hn)] at hpow
+  rw [hA.det_re_eq_prod_eigenvalues, hA.trace_re_eq_sum_eigenvalues]
+  simpa using prod_le_pow_sum_div_card hA.isHermitian.eigenvalues
+    hA.eigenvalues_nonneg (by simpa using hn)
 
 /-- **Equality in the AM–GM bound for the determinant.** Let $n \ge 1$ and let $A$ be a positive
 semidefinite complex $n \times n$ matrix. Then $(\operatorname{Re} \det A)^{1/n} =
@@ -366,29 +375,6 @@ theorem PosSemidef.det_le_pow_trace_div_card {ι : Type*} [Fintype ι] [Decidabl
     A.det ≤ (A.trace / (Fintype.card ι : ℝ)) ^ Fintype.card ι := by
   have hH := hA.isHermitian
   rw [hH.det_eq_prod_eigenvalues, hH.trace_eq_sum_eigenvalues]
-  change ∏ i, hH.eigenvalues i ≤
-    ((∑ i, hH.eigenvalues i) / (Fintype.card ι : ℝ)) ^ Fintype.card ι
-  have hnn : ∀ i ∈ (Finset.univ : Finset ι), 0 ≤ hH.eigenvalues i :=
-    fun i _ => hA.eigenvalues_nonneg i
-  have hsum1 : 0 < ∑ i ∈ (Finset.univ : Finset ι), (1 : ℝ) := by
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
-    exact_mod_cast hd
-  have hgeom := Real.geom_mean_le_arith_mean (Finset.univ : Finset ι)
-    (fun _ => (1 : ℝ)) hH.eigenvalues (fun i _ => zero_le_one) hsum1 hnn
-  simp only [Real.rpow_one, one_mul, Finset.sum_const, Finset.card_univ,
-    nsmul_eq_mul, mul_one] at hgeom
-  have hprod_nn : 0 ≤ ∏ i, hH.eigenvalues i :=
-    Finset.prod_nonneg (fun i _ => hA.eigenvalues_nonneg i)
-  have hcard_ne : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast ne_of_gt hd
-  have hround :
-      ((∏ i, hH.eigenvalues i) ^ ((Fintype.card ι : ℝ))⁻¹) ^ Fintype.card ι =
-        ∏ i, hH.eigenvalues i := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hprod_nn, inv_mul_cancel₀ hcard_ne,
-      Real.rpow_one]
-  calc ∏ i, hH.eigenvalues i
-      = (((∏ i, hH.eigenvalues i) ^ ((Fintype.card ι : ℝ))⁻¹)) ^ Fintype.card ι :=
-        hround.symm
-    _ ≤ ((∑ i, hH.eigenvalues i) / (Fintype.card ι : ℝ)) ^ Fintype.card ι :=
-        pow_le_pow_left₀ (Real.rpow_nonneg hprod_nn _) hgeom _
+  exact prod_le_pow_sum_div_card hH.eigenvalues hA.eigenvalues_nonneg hd
 
 end Matrix

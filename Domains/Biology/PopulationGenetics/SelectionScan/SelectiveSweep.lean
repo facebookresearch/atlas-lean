@@ -198,8 +198,6 @@ theorem sweepEhh_eq_poisson_sq (r T d : ℝ≥0) :
   push_cast
   ring
 
-theorem sweepEhh_pos (r T d : ℝ) : 0 < sweepEhh r T d := exp_pos _
-
 theorem sweepEhh_le_one {r T d : ℝ} (hr : 0 ≤ r) (hT : 0 ≤ T) (hd : 0 ≤ d) :
     sweepEhh r T d ≤ 1 := by
   rw [sweepEhh, exp_le_one_iff]
