@@ -1240,12 +1240,13 @@ noncomputable def freq {V : Type} [Fintype V] [DecidableEq V] (w : Finset V → 
 
 /-- The **weighted union-set conjecture** is the statement that there is a constant $c > 0$ such
 that every admissible weight on the subsets of a finite ground set has some element carrying at
-least a $c$ fraction of its total weight. The bound $1/2$ is Gowers's proposal.
+least a $c$ fraction of its total weight.
 
-This is Question 1.2 in Y. Wang, *The weighted union-set conjecture is false*
-(arXiv:2609.25101v1, 19 September 2026). Gowers proposed the bound $1/2$ in
-“Another weighted version”, *FUNC1 — strengthenings, variants, potential counterexamples*,
-Gowers’s Weblog, 29 January 2016. -/
+Sources:
+- Y. Wang, *The weighted union-set conjecture is false*, arXiv:2609.25101v1, 19 September 2026,
+  Question 1.2, p. 2.
+- W. T. Gowers, *FUNC1 — strengthenings, variants, potential counterexamples*, Gowers’s Weblog,
+  29 January 2016, section “Another weighted version”, which proposes the bound $1/2$. -/
 def WeightedUnionSetConjecture : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ (V : Type) [Fintype V] [DecidableEq V] (w : Finset V → ℝ),
     Admissible w → ∃ x : V, c ≤ freq w x
