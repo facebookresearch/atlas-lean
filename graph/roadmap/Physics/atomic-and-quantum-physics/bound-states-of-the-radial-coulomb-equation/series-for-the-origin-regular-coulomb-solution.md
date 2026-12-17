@@ -19,11 +19,12 @@ The reduced radial function $u(r)=x^{\ell+1}e^{-x/2}v(x)$, $x=2\sqrt{-\lambda}\,
 
 ## Proof depends on
 
+
 - [Kummer reduction at negative radial energy](negative-energy-kummer-reduction.md)
-
-## Expansion
-
-Attach substitution and comparison of coefficients in (10.67), together with the regular branch behavior at zero used in the proof of Theorem 10.10, §10.4, pp. 268–269.
+- [Coefficient comparison in the radial Kummer equation](kummer-series-coefficient-comparison.md)
+- [Finite product for the normalized Kummer recurrence](kummer-recurrence-finite-product.md)
+- [Square integrability of the regular Coulomb branch at zero](regular-coulomb-local-square-integrability.md)
+- [Origin boundary condition for the regular Coulomb branch at zero orbital index](regular-coulomb-origin-boundary.md)
 
 ## Sources
 
