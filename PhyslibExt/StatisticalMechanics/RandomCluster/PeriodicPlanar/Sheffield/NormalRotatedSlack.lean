@@ -399,7 +399,7 @@ grids with connector slack, the larger of a horizontal and a vertical dual cross
 tends to one. -/
 lemma PeriodicPlaneEmbedding.exists_uniformOrbitBoxMixedRadius_alignedExact_dualLimit
     (E : PeriodicPlaneEmbedding P) (Edual : PeriodicPlaneEmbedding Pdual)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (muDual : Measure (ConfigSpace (Sym2 W)))
       [IsProbabilityMeasure muDual]
     (hFKGDual : Universality.PositivelyAssociated muDual)

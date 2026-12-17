@@ -37,13 +37,11 @@ def snellRat (q R : Rat) (g : List Bool -> Rat) : Nat -> List Bool -> Rat
       ((q * snellRat q R g k (true :: s)
         + (1 - q) * snellRat q R g k (false :: s)) / R)
 
-theorem snellRat_cast_eq_snell (q R : Rat) (hq0 : 0 <= q) (hq1 : q <= 1)
+theorem snellRat_cast_eq_snell (q R : Rat)
     (hR : 0 < R) (g : List Bool -> Rat) (k : Nat) (s : List Bool) :
     ((snellRat q R g k s : Rat) : Real)
       = MathlibExt.Economics.Finance.BinomialOptimalStopping.snell
           (q : Real) (1 / (R : Real)) (fun t => ((g t : Rat) : Real)) k s := by
-  have _ := hq0
-  have _ := hq1
   have _ := hR
   induction k generalizing s with
   | zero => rfl

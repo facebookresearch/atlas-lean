@@ -123,6 +123,21 @@ theorem PowerValid.nodePower_lt_logb
     listLength leafLength hinput hleaf
   simpa only [hleftExact, hrightExact] using hleafSpan
 
+/-- At a valid internal node whose label is at least `depth`, a positive leaf
+length `leafLength` bounded by the node's span satisfies the per-leaf depth bound
+at depth `depth`. -/
+private theorem PowerValid.depth_le_logb_of_leaf
+    {listBase base : Nat} {listLength : PySSize}
+    {power : Nat} {left right : MergeTree} {depth : Nat}
+    (hvalid : PowerValid listBase listLength base (.merge power left right))
+    (hdepth : depth ≤ power)
+    {leafLength : Nat} (hleaf : 0 < leafLength)
+    (hleafSpan : leafLength ≤ left.totalLength + right.totalLength) :
+    ((depth : Nat) : Real) ≤
+      Real.logb 2 ((listLength.toNat : Real) / (leafLength : Real)) + 2 := by
+  have hlog := hvalid.nodePower_lt_logb hleaf hleafSpan
+  exact le_trans (by exact_mod_cast hdepth) hlog.le
+
 /-- A valid internal tree whose root is at ambient depth `depth` satisfies the
 Munro--Wild per-leaf depth bound, provided the root label is at least
 `depth + 1`.  Strictly increasing child labels preserve that premise down the
@@ -140,54 +155,35 @@ private theorem PowerValid.internal_leaf_depth_bound
   induction tree generalizing base depth with
   | leaf length => simp [rootPower] at hinternal
   | merge power left right ihLeft ihRight =>
-      rcases hvalid with
-        ⟨hbase, hwithin, hleftValid, hrightValid, hinput, hpower,
-          hleftHeap, hrightHeap⟩
+      have ⟨_, _, hleftValid, hrightValid, _, _, hleftHeap, hrightHeap⟩ :=
+        hvalid
       have hrootDepth : depth + 1 ≤ power :=
         hdepth power (by simp [rootPower])
       intro leaf hleaf
       simp only [leavesWithDepth, List.mem_append] at hleaf
       rcases hleaf with hleaf | hleaf
-      · by_cases hleftLeaf : left.rootPower = none
-        · cases left with
-          | leaf length =>
-              simp only [leavesWithDepth, List.mem_singleton] at hleaf
-              subst leaf
-              have hlog := PowerValid.nodePower_lt_logb
-                ⟨hbase, hwithin, hleftValid, hrightValid, hinput, hpower,
-                  hleftHeap, hrightHeap⟩
-                hleftValid.2.2
-                (show length ≤ length + right.totalLength by omega)
-              norm_num only [Prod.fst, Prod.snd]
-              exact le_trans (by exact_mod_cast hrootDepth) hlog.le
-          | merge childPower childLeft childRight =>
-              simp [rootPower] at hleftLeaf
-        · exact ihLeft (depth := depth + 1) hleftValid hleftLeaf
-            (fun childPower hchildPower => by
-              have hheap : power < childPower :=
-                hleftHeap childPower hchildPower
-              omega)
-            leaf hleaf
-      · by_cases hrightLeaf : right.rootPower = none
-        · cases right with
-          | leaf length =>
-              simp only [leavesWithDepth, List.mem_singleton] at hleaf
-              subst leaf
-              have hlog := PowerValid.nodePower_lt_logb
-                ⟨hbase, hwithin, hleftValid, hrightValid, hinput, hpower,
-                  hleftHeap, hrightHeap⟩
-                hrightValid.2.2
-                (show length ≤ left.totalLength + length by omega)
-              norm_num only [Prod.fst, Prod.snd]
-              exact le_trans (by exact_mod_cast hrootDepth) hlog.le
-          | merge childPower childLeft childRight =>
-              simp [rootPower] at hrightLeaf
-        · exact ihRight (depth := depth + 1) hrightValid hrightLeaf
-            (fun childPower hchildPower => by
-              have hheap : power < childPower :=
-                hrightHeap childPower hchildPower
-              omega)
-            leaf hleaf
+      · cases left with
+        | leaf length =>
+            simp only [leavesWithDepth, List.mem_singleton] at hleaf
+            subst leaf
+            exact hvalid.depth_le_logb_of_leaf hrootDepth hleftValid.2.2
+              (show length ≤ length + right.totalLength by omega)
+        | merge childPower childLeft childRight =>
+            exact ihLeft (depth := depth + 1) hleftValid (by simp [rootPower])
+              (fun childPower hchildPower =>
+                hrootDepth.trans_lt (hleftHeap childPower hchildPower))
+              leaf hleaf
+      · cases right with
+        | leaf length =>
+            simp only [leavesWithDepth, List.mem_singleton] at hleaf
+            subst leaf
+            exact hvalid.depth_le_logb_of_leaf hrootDepth hrightValid.2.2
+              (show length ≤ left.totalLength + length by omega)
+        | merge childPower childLeft childRight =>
+            exact ihRight (depth := depth + 1) hrightValid (by simp [rootPower])
+              (fun childPower hchildPower =>
+                hrootDepth.trans_lt (hrightHeap childPower hchildPower))
+              leaf hleaf
 
 /-- Every leaf of a complete valid PowerSort tree satisfies the exact
 per-leaf depth estimate used in the entropy summation.  The singleton case is
@@ -306,12 +302,9 @@ theorem PowerMergePlanValid.mergeCost_le_entropy_add_two_of_profile
     (plan.mergeCost : Real) ≤
       (listLength.toNat : Real) * profile.entropy +
         2 * (listLength.toNat : Real) := by
-  apply plan.mergeCost_le_entropy_add_two profile hlengths
-  cases plan with
-  | empty => simp [MergePlan.leavesWithDepth]
-  | tree root =>
-      simpa [MergePlan.leavesWithDepth] using
-        hvalid.1.leaf_depth_bound hvalid.2
+  obtain ⟨lengths, sum_eq, positive⟩ := profile
+  subst hlengths
+  exact hvalid.mergeCost_le_entropy_add_two
 
 /-- Source-order form of the same bound, `M ≤ H₂ · n + 2n`. -/
 theorem PowerMergePlanValid.mergeCost_le_entropy_mul_add_two

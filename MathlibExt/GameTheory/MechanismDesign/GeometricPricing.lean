@@ -49,9 +49,6 @@ lemma one_lt_geometricHigh (i : ℕ) : 1 < geometricHigh i := by
 lemma geometricMass_pos (i : ℕ) : 0 < geometricMass i :=
   inv_pos.mpr ((zero_lt_one : (0 : ℝ) < 1).trans (one_lt_geometricHigh i))
 
-lemma geometricMass_lt_one (i : ℕ) : geometricMass i < 1 := by
-  exact inv_lt_one_of_one_lt₀ (one_lt_geometricHigh i)
-
 lemma geometricHigh_mul_geometricMass (i : ℕ) : geometricHigh i * geometricMass i = 1 := by
   rw [geometricMass, mul_inv_cancel₀ (ne_of_gt (zero_lt_one.trans (one_lt_geometricHigh i)))]
 
