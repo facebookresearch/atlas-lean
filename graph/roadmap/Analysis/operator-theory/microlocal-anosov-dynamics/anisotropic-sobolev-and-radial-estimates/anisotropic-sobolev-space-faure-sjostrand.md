@@ -22,15 +22,15 @@ $$
 
 ## Expansion
 
-This definition relies on variable-order pseudodifferential calculus not yet in the base graph:
-
-- **Variable-order symbol classes $S^{m(x,\xi)}_{1-\delta,\delta}(M)$:** define variable-order symbols and quantizations $\Psi^{m(x,\xi)}_{1-\delta,\delta}(M; \mathcal{E})$ ($0 < \delta < \frac{1}{2}$) and establish composition, formal adjoints, and $L^2$-boundedness of order-$0$ operators.
-- **Elliptic parametrices and invertible weights:** prove existence of a variable-order elliptic parametrix for $A_G$, index-$0$ homotopy invariance along $t m$, and invertibility after finite-rank smoothing perturbation, yielding norm equivalence independent of the choice of $A_G$.
+- **Variable-order operator calculus:** Extend the scalar symbol class to endomorphism-valued symbols and define the quantized classes $\Psi^{m(x,\xi)}_{1-\delta,\delta}(M;\mathcal E)$ for $0<\delta<1/2$. Establish composition, formal adjoints, and $L^2$-boundedness for operators of order zero.
+- **Elliptic parametrices and invertible weights:** Construct a two-sided variable-order parametrix for $A_G$ modulo smoothing operators. Justify index invariance along $t\mapsto tm$ for $0\le t\le 1$ to obtain index zero, prove that a finite-rank smoothing perturbation makes the weight invertible, and show that different choices of invertible weight for the same $G$ give equivalent norms on the same space.
 
 ## Depends on
 
+
 - [Existence of a Faure–Sjöstrand escape function on the cotangent bundle](anosov-escape-function-on-cotangent-bundle.md)
 - [Hörmander's wavefront set](../../../distributions/wavefront-sets/hormander-wavefront-set.md)
+- [Scalar variable-order symbol class](variable-order-symbol-class.md)
 
 ## Proof depends on
 
