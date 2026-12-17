@@ -8,4 +8,4 @@ configuration in dimension $n$.
 
 ## Sources
 
-- OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, an unrefereed preprint. https://cdn.openai.com/pdf/ten-proofs-oai.pdf
+- OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*, an unrefereed preprint (not read; unverified). https://cdn.openai.com/pdf/ten-proofs-oai.pdf

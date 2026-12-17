@@ -14,7 +14,7 @@ In a sufficiently small neighbourhood of an interior point of negative Gaussian 
 
 ## Depends on
 
-- [Second fundamental form on tangent vectors to a regular level](../curvature-of-hypersurfaces/level-set-second-fundamental-form.md)
+- [Second fundamental form on tangent vectors to a regular level](../curvature-of-hypersurfaces/curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
 - [A whole straight line in the graph case](../../../../affine-and-projective-geometry/doubly-ruled-surfaces/line-in-graph.md)
 
 ## Proof depends on

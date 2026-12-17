@@ -474,6 +474,10 @@ leaf $v$, the spine vertices other than the root above $v$. -/
 private def spineAbove (n : ℕ) (v : Fin (2 * n - 1)) : Finset (Fin (2 * n - 1)) :=
   Finset.univ.filter (fun w => 1 ≤ w.val ∧ w.val < n - 1 ∧ n - 1 + w.val ≤ v.val)
 
+/-- Every vertex $w$ of `spineAbove n v` is a spine vertex: $w < n - 1$. -/
+private theorem lt_of_mem_spineAbove {v w : Fin (2 * n - 1)} (hw : w ∈ spineAbove n v) :
+    w.val < n - 1 := (Finset.mem_filter.1 hw).2.2.1
+
 private theorem card_spineAbove (hn : 2 ≤ n) {v : Fin (2 * n - 1)} (hv1 : n - 1 ≤ v.val)
     (hv2 : v.val ≠ 2 * n - 2) : (spineAbove n v).card = v.val - (n - 1) := by
   have hvl := v.isLt
@@ -541,9 +545,7 @@ private theorem cat_fairProportion_eq [Fintype Y] (hn : 2 ≤ n) {lab : Y → Fi
   · refine Finset.sum_congr rfl fun w _ => ?_
     by_cases hw : w = lab a
     · subst hw
-      have hnot : lab a ∉ spineAbove n (lab a) := by
-        simp only [spineAbove, Finset.mem_filter, Finset.mem_univ, true_and]
-        omega
+      have hnot : lab a ∉ spineAbove n (lab a) := mt lt_of_mem_spineAbove (not_lt_of_ge ha)
       have hne0 : lab a ≠ ⟨0, by omega⟩ := fun h => by
         have := congrArg Fin.val h
         dsimp only at this
@@ -558,9 +560,7 @@ private theorem cat_fairProportion_eq [Fintype Y] (hn : 2 ≤ n) {lab : Y → Fi
         have hnr : ¬ ReflTransGen (Digraph.caterpillar n).Adj w (lab a) := by
           rw [reflTransGen_iff_of_sink hwsink]
           exact fun h => hw h.symm
-        have hnot : w ∉ spineAbove n (lab a) := by
-          simp only [spineAbove, Finset.mem_filter, Finset.mem_univ, true_and]
-          omega
+        have hnot : w ∉ spineAbove n (lab a) := mt lt_of_mem_spineAbove (not_lt_of_ge hwl)
         rw [ite_eq_right (fun h => hnr h.2), ite_eq_right hw, ite_eq_right hnot, add_zero]
       · rw [not_le] at hwl
         have hiff : (w ≠ ⟨0, by omega⟩ ∧ ReflTransGen (Digraph.caterpillar n).Adj w (lab a)) ↔
@@ -574,6 +574,15 @@ private theorem cat_fairProportion_eq [Fintype Y] (hn : 2 ≤ n) {lab : Y → Fi
         · rw [ite_eq_right (fun h => hc (hiff.1 h)), ite_eq_right hc, ite_eq_right hw, zero_add]
   · rw [Finset.sum_add_distrib, Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ _),
       Finset.sum_ite_mem, Finset.univ_inter]
+
+/-- For a spine vertex $w < n - 1$ of the caterpillar and natural numbers $D, k$ with $k \le 1$
+and $D + k = n - w$ in `ℕ`, we have `catLength n w` $/ D = (n - w - 1) + k$ in `ℝ`. -/
+private theorem catLength_div_eq {w : Fin (2 * n - 1)} (hw : w.val < n - 1) {D k : ℕ} (hk : k ≤ 1)
+    (hD : D + k = n - w.val) : catLength n w / (D : ℝ) = ((n : ℝ) - w.val - 1) + k := by
+  have hn : (n : ℝ) = w.val + D + k := by exact_mod_cast (by omega : n = w.val + D + k)
+  rw [div_eq_iff (Nat.cast_ne_zero.2 (by omega)), catLength, ite_eq_left hw, hn]
+  obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
+  all_goals push_cast; ring
 
 /-- **On a caterpillar, the extinction of the taxon with the lowest index can reverse the ranking.**
 Let $n \ge 2$ and let $T$ be the caterpillar with $n$ leaves (`Digraph.caterpillar`), on the
@@ -621,15 +630,9 @@ theorem exists_caterpillar_rank_reversed [Fintype X] [DecidableEq X] (n : ℕ) (
         ((descendantTaxa (Digraph.caterpillar n) (fun x => (label x).val) w).card : ℝ) =
         ∑ w ∈ spineAbove n (label x).val, ((n : ℝ) - w.val - 1) := by
       refine Finset.sum_congr rfl fun w hw => ?_
-      have hw' : w.val < n - 1 := by
-        simp only [spineAbove, Finset.mem_filter, Finset.mem_univ, true_and] at hw
-        exact hw.2.1
-      rw [card_descendantTaxa hlab _ hR w, cat_filter_reach hn hw', catLength, ite_eq_left hw',
-        Nat.cast_sub (by omega)]
-      have : (n : ℝ) - w.val ≠ 0 := by
-        have : (w.val : ℝ) + 1 ≤ n := by exact_mod_cast (by omega : w.val + 1 ≤ n)
-        linarith
-      field_simp
+      have hw' := lt_of_mem_spineAbove hw
+      rw [card_descendantTaxa hlab _ hR w, cat_filter_reach hn hw',
+        catLength_div_eq hw' zero_le_one (add_zero (n - w.val)), Nat.cast_zero, add_zero]
     rw [hsum, catLength, ite_eq_right (by have := hleaf x; omega)]
     ring
   have hℓlt : 2 * n - 2 < 2 * n - 1 := by omega
@@ -663,22 +666,14 @@ theorem exists_caterpillar_rank_reversed [Fintype X] [DecidableEq X] (n : ℕ) (
           (fun x : {x // x ≠ x₀} => (label x.1).val) w).card : ℝ) =
         ∑ w ∈ spineAbove n (label y.1).val, (((n : ℝ) - w.val - 1) + 1) := by
       refine Finset.sum_congr rfl fun w hw => ?_
-      have hw' : w.val < n - 1 := by
-        simp only [spineAbove, Finset.mem_filter, Finset.mem_univ, true_and] at hw
-        exact hw.2.1
+      have hw' := lt_of_mem_spineAbove hw
       have hmem : (label x₀).val ∈ (Digraph.caterpillar n).leaves.filter
           (ReflTransGen (Digraph.caterpillar n).Adj w) := by
         rw [Finset.mem_filter]
         exact ⟨(label x₀).2, (cat_reach_iff hn hw' (by omega)).2 (by omega)⟩
       rw [card_descendantTaxa hlab' _ hR' w, Finset.filter_erase, Finset.card_erase_of_mem hmem,
-        cat_filter_reach hn hw', catLength, ite_eq_left hw', Nat.cast_sub (by omega),
-        Nat.cast_sub (by omega)]
-      have : (n : ℝ) - w.val - 1 ≠ 0 := by
-        have : (w.val : ℝ) + 2 ≤ n := by exact_mod_cast (by omega : w.val + 2 ≤ n)
-        linarith
-      push_cast
-      field_simp
-      ring
+        cat_filter_reach hn hw',
+        catLength_div_eq hw' le_rfl (Nat.sub_add_cancel (by omega : 1 ≤ n - w.val)), Nat.cast_one]
     rw [hsum, Finset.sum_add_distrib, catLength, ite_eq_right (by have := hleaf y.1; omega)]
     simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
     ring

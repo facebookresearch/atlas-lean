@@ -192,8 +192,10 @@ private def delta : A →ₗ[R] (G → A) where
   map_add' a b := by ext g; simp [smul_add]; abel
   map_smul' r a := by ext g; simp [smul_sub, smul_comm]
 
+omit [Fintype G] in
 private theorem delta_apply (a : A) (g : G) : delta (R := R) G a g = g • a - a := rfl
 
+omit [Fintype G] in
 private theorem delta_eq_zero_iff (a : A) : delta (R := R) G a = 0 ↔ ∀ g : G, g • a = a := by
   constructor
   · intro h g
@@ -204,6 +206,7 @@ private theorem delta_eq_zero_iff (a : A) : delta (R := R) G a = 0 ↔ ∀ g : G
     ext g
     rw [delta_apply, h g, sub_self, Pi.zero_apply]
 
+omit [Fintype G] [SMulCommClass G R A] in
 private theorem pi_mem_smul_top (π : R) (m : ℕ) (f : G → A)
     (h : ∀ g : G, f g ∈ ((Ideal.span {π}) ^ m • ⊤ : Submodule R A)) :
     f ∈ ((Ideal.span {π}) ^ m • ⊤ : Submodule R (G → A)) := by
@@ -546,6 +549,7 @@ private theorem toHom_specMap_comp {B B' : Type} [CommRing B] [CommRing B'] (φ 
   conv_lhs => rw [← ofHom_toHom x, specMap_comp_ofHom]
   rw [toHom_ofHom]
 
+omit [IsAffine M] in
 private theorem toHom_comp {Y : Scheme.{0}} {B : Type} [CommRing B] (x : Spec (CommRingCat.of B) ⟶ M) (h : M ⟶ Y) :
     toHom (x ≫ h) = (toHom x).comp h.appTop.hom := by
   unfold toHom
@@ -555,7 +559,7 @@ end Points
 
 section Ev
 
-variable {X T : Scheme.{0}} [IsAffine T] (f : X ⟶ Spec (CommRingCat.of 𝒪)) (t : T ⟶ Spec (CommRingCat.of 𝒪))
+variable {X T : Scheme.{0}} (f : X ⟶ Spec (CommRingCat.of 𝒪)) (t : T ⟶ Spec (CommRingCat.of 𝒪))
   {ϖ : Γ(X, ⊤)} (d : ∀ n : ℕ, Γ(T, ⊤) →+* Γ(X, ⊤) ⧸ Ideal.span {ϖ ^ n})
 
 private noncomputable def evHom {B : Type} [CommRing B] (η : Γ(X, ⊤) →+* B) (N : ℕ)

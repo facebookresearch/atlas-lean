@@ -68,13 +68,21 @@ noncomputable def linearizedFeedback {Ω : Type*} [MeasurableSpace Ω] {n m : �
   let cross := fun i ↦ ∫ ω, ((B ω)ᵀ *ᵥ (f ω - G ω)) i ∂P
   Neg.neg ((γ • 1 + gram)⁻¹ *ᵥ cross)
 
+private theorem dot_moment {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {m : ℕ}
+    (v : Fin m → ℝ) {z : Ω → Fin m → ℝ} (hz : ∀ i, Integrable (fun ω ↦ z ω i) P) :
+    Integrable (fun ω ↦ v ⬝ᵥ z ω) P ∧
+      (∫ ω, v ⬝ᵥ z ω ∂P) = v ⬝ᵥ (fun i ↦ ∫ ω, z ω i ∂P) := by
+  constructor
+  · exact integrable_finsetSum Finset.univ fun i _ ↦ (hz i).const_mul (v i)
+  · unfold dotProduct
+    rw [integral_finsetSum _ fun i _ ↦ (hz i).const_mul (v i)]
+    simp only [integral_const_mul]
+
 private theorem mean_row {Ω : Type*} [MeasurableSpace Ω] {n k : ℕ} {P : Measure Ω}
     {X : Ω → Fin n → ℝ} (D : Matrix (Fin k) (Fin n) ℝ)
     (hX : ∀ j, Integrable (fun ω ↦ X ω j) P) (i : Fin k) :
-    (∫ ω, (D *ᵥ X ω) i ∂P) = (D *ᵥ CDIS.meanVector (fun j ω ↦ X ω j) P) i := by
-  change (∫ ω, ∑ j, D i j * X ω j ∂P) = ∑ j, D i j * ∫ ω, X ω j ∂P
-  rw [integral_finsetSum _ fun j _ ↦ (hX j).const_mul (D i j)]
-  simp only [integral_const_mul]
+    (∫ ω, (D *ᵥ X ω) i ∂P) = (D *ᵥ CDIS.meanVector (fun j ω ↦ X ω j) P) i :=
+  (dot_moment (D i) hX).2
 
 /-- **Linear cost decomposition.** Let $P$ be a probability measure on $\Omega$ and let
 $X : \Omega \to \mathbb{R}^n$ be a random state each of whose coordinates lies in $L^2(P)$. Let
@@ -174,16 +182,6 @@ theorem isMinOn_linear_cost_iff {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ} {P
   · rintro rfl v
     exact ridge_le_ridgeEstimate B (-d) hγ v
 
-private theorem dot_moment {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {m : ℕ}
-    (v : Fin m → ℝ) {z : Ω → Fin m → ℝ} (hz : ∀ i, Integrable (fun ω ↦ z ω i) P) :
-    Integrable (fun ω ↦ v ⬝ᵥ z ω) P ∧
-      (∫ ω, v ⬝ᵥ z ω ∂P) = v ⬝ᵥ (fun i ↦ ∫ ω, z ω i ∂P) := by
-  constructor
-  · exact integrable_finsetSum Finset.univ fun i _ ↦ (hz i).const_mul (v i)
-  · unfold dotProduct
-    rw [integral_finsetSum _ fun i _ ↦ (hz i).const_mul (v i)]
-    simp only [integral_const_mul]
-
 /-- **Optimality with a state-dependent control Jacobian.** Let $P$ be a measure on $\Omega$, let
 $f, G : \Omega \to \mathbb{R}^n$ be the null-control and target increments, let
 $B : \Omega \to \mathbb{R}^{n \times m}$ be a possibly state-dependent control Jacobian, and let
@@ -224,14 +222,13 @@ theorem isMinOn_linearized_cost_iff {Ω : Type*} [MeasurableSpace Ω] {n m : ℕ
     integrable_finsetSum Finset.univ fun i _ ↦ (hr i).integrable_mul (hr i)
   have hq (v : Fin m → ℝ) : Integrable (fun ω ↦ v ⬝ᵥ (C ω *ᵥ v)) P ∧
       (∫ ω, v ⬝ᵥ (C ω *ᵥ v) ∂P) = v ⬝ᵥ (M *ᵥ v) := by
-    have hi (i) : Integrable (fun ω ↦ (C ω *ᵥ v) i) P :=
-      integrable_finsetSum Finset.univ fun j _ ↦ (hC i j).mul_const (v j)
-    refine ⟨(dot_moment v hi).1, (dot_moment v hi).2.trans ?_⟩
-    congr 1
-    funext i
-    change (∫ ω, ∑ j, C ω i j * v j ∂P) = ∑ j, (∫ ω, C ω i j ∂P) * v j
-    rw [integral_finsetSum _ fun j _ ↦ (hC i j).mul_const (v j)]
-    simp only [integral_mul_const]
+    have hrow (i) : Integrable (fun ω ↦ (C ω *ᵥ v) i) P ∧
+        (∫ ω, (C ω *ᵥ v) i ∂P) = (M *ᵥ v) i := by
+      simp only [mulVec, dotProduct_comm _ v]
+      exact dot_moment v (hC i)
+    obtain ⟨hint, hval⟩ := dot_moment v fun i ↦ (hrow i).1
+    rw [funext fun i ↦ (hrow i).2] at hval
+    exact ⟨hint, hval⟩
   have hpC (ω) : (C ω).PosSemidef := by
     simpa only [C, conjTranspose_eq_transpose_of_trivial] using
       posSemidef_conjTranspose_mul_self (B ω)

@@ -146,7 +146,7 @@ private theorem dacStep_of_ne {dom : X → Finset D} {x v : X} (h : parent x ≠
 omit [DecidableEq D] in
 theorem dacStep_subset (dom : X → Finset D) (x v : X) : dacStep P parent dom x v ⊆ dom v := by
   by_cases hv : parent x = some v
-  · rw [dacStep_parent hv]; exact revise_subset P dom v x
+  · rw [dacStep_parent hv]; exact Finset.filter_subset _ _
   · rw [dacStep_of_ne hv]
 
 omit [DecidableEq D] in
