@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Betts et al., *Anatomy and Physiology 2e*, Section 20.2, "Mean Arterial Pressure": "Although complicated to measure directly and complicated to calculate, MAP can be approximated by adding the diastolic pressure to one-third of the pulse pressure or systolic pressure minus the diastolic pressure" and "In Figure 20.10, this value is approximately 80 + (120 − 80) / 3, or 93.33."
+**The source's claims beyond the statement above.** Betts et al., *Anatomy and Physiology 2e*, Section 20.2, "Mean Arterial Pressure": MAP is difficult to compute and to obtain by direct measurement, but it is roughly the diastolic pressure plus the pulse pressure divided by three, the pulse pressure being the difference between systolic and diastolic pressure; in Figure 20.10 it comes to about 80 + (120 − 80) / 3, that is 93.33.
 
 ## Expansion
 

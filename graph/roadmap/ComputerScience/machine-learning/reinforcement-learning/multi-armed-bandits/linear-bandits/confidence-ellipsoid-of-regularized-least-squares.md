@@ -21,7 +21,7 @@ and $\sqrt{\cdot}$ the
 
 ## Remarks
 
-The source's claims beyond the statement above. Lattimore and Szepesvári, the second claim of Theorem 20.5 (p. 260): "if $\lVert \theta^* \rVert_2 \le m_2$, then $\mathbb{P}(\text{exists } t \in \mathbb{N}^+ : \theta^* \notin C_t) \le \delta$ with $C_t = \{\theta \in \mathbb{R}^d : \lVert \hat\theta_{t-1} - \theta \rVert_{V_{t-1}(\lambda)} < m_2 \sqrt{\lambda} + (2 \log(1/\delta) + \log(\det V_{t-1}(\lambda) / \lambda^d))^{1/2}\}$". Section 20.1 (p. 256): "We have now dropped the assumption that $(A_t)_{t=1}^\infty$ are fixed in advance". Eq. (20.9), Note 1 of Section 20.2 (p. 261): "When $\lVert A_t \rVert_2 \le L$ is assumed, then $\det V_t(\lambda) / \lambda^d \le (\operatorname{trace} V_t(\lambda) / (\lambda d))^d \le (1 + n L^2 / (\lambda d))^d$".
+The source's claims beyond the statement above. Lattimore and Szepesvári, the second claim of Theorem 20.5 (p. 260): when $\lVert \theta^* \rVert_2 \le m_2$, the probability that $\theta^* \notin C_t$ for some $t \in \mathbb{N}^+$ is at most $\delta$, where $C_t = \{\theta \in \mathbb{R}^d : \lVert \hat\theta_{t-1} - \theta \rVert_{V_{t-1}(\lambda)} < m_2 \sqrt{\lambda} + (2 \log(1/\delta) + \log(\det V_{t-1}(\lambda) / \lambda^d))^{1/2}\}$. Section 20.1 (p. 256) no longer requires the actions $(A_t)_{t=1}^\infty$ to be chosen in advance. Note 1 of Section 20.2 (Eq. (20.9), p. 261) bounds the log-determinant term under the assumption $\lVert A_t \rVert_2 \le L$: $\det V_t(\lambda) / \lambda^d \le (\operatorname{trace} V_t(\lambda) / (\lambda d))^d \le (1 + n L^2 / (\lambda d))^d$.
 
 ## Sources
 
