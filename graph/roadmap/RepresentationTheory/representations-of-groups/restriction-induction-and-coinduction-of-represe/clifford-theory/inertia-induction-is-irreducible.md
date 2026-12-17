@@ -17,8 +17,22 @@ Let $N\trianglelefteq G$, let $k$ be a field, and fix a simple $k[N]$-module $W$
 
 ## Expansion
 
+- Prove that if $N \trianglelefteq G$ and $W, U$ are isomorphic $k[N]$-modules, then the twisted $k[N]$-modules $W^g$ and $U^g$ (with action $x \cdot w = (g x g^{-1}) w$) are isomorphic for every $g \in G$ (Szechtman, 2015, arXiv:1504.07319v3, Section 3, Lemma 3.1, p. 4).
+- Prove that if $N \trianglelefteq G$ and $S$ is a simple $k[T]$-module admitting a simple $k[N]$-submodule $W$, then $S = \sum_{t \in T} t W$ is a completely reducible $k[N]$-module (Szechtman, 2015, arXiv:1504.07319v3, Section 3, Theorem 3.2(a), p. 5).
+- Prove that as a $k[N]$-module, $V = k[G] \otimes_{k[T]} S$ decomposes as the direct sum $\bigoplus_{gT \in G/T} g S$ over left cosets of $T$ in $G$ (used without proof in Szechtman, 2015, arXiv:1504.07319v3, Section 2, proof of Theorem 2.2, p. 4, and Section 3, proof of Theorem 3.3, p. 5).
+- Prove that for every $g \in G$, the translate $g S$ is isomorphic to $S^{g^{-1}}$ as a $k[N]$-module (used without proof in Szechtman, 2015, arXiv:1504.07319v3, Section 2, proof of Theorem 2.2, p. 4, and Section 3, proof of Theorem 3.2(c), p. 5).
+- Prove that if $S$ is a completely reducible $k[N]$-module, then the induced module $V = k[G] \otimes_{k[T]} S$ is a completely reducible $k[N]$-module (stated without proof in Szechtman, 2015, arXiv:1504.07319v3, Section 3, proof of Theorem 3.3, p. 5).
+- Prove that every $k[N]$-submodule $U$ of a completely reducible $k[N]$-module $V$ is completely reducible (used without proof in Szechtman, 2015, arXiv:1504.07319v3, Section 3, proof of Theorem 3.3, p. 5).
+- Prove that every simple $k[N]$-submodule of $V = \bigoplus_{gT \in G/T} g S$ is isomorphic to $g W$ for some $g \in G$ (stated without proof in Szechtman, 2015, arXiv:1504.07319v3, Section 3, proof of Theorem 3.3, p. 5).
+- Prove that if $U$ is a nonzero $k[G]$-submodule of $V$ containing a simple $k[N]$-submodule isomorphic to $g W$, then $g^{-1} U = U$ contains a $k[N]$-submodule isomorphic to $W$ (stated without proof in Szechtman, 2015, arXiv:1504.07319v3, Section 3, proof of Theorem 3.3, p. 5).
+- Prove that the $W$-homogeneous component of the completely reducible $k[N]$-module $V = k[G] \otimes_{k[T]} S$ is $S$ (stated without proof in Szechtman, 2015, arXiv:1504.07319v3, Section 3, proof of Theorem 3.3, p. 5).
+- Prove that if $U$ is a nonzero $k[G]$-submodule of $V$ containing a $k[N]$-submodule isomorphic to $W$ and $S$ is the $W$-homogeneous component of $V$, then $U \cap S \ne 0$ (Szechtman, 2015, arXiv:1504.07319v3, Section 3, proof of Theorem 3.3, p. 5).
+- Prove that if $U$ is a $k[G]$-submodule of $V$ with $U \cap S \ne 0$ and $S$ is $k[T]$-simple, then $S \subseteq U$ (Szechtman, 2015, arXiv:1504.07319v3, Section 3, proof of Theorem 3.3, p. 5).
+- Prove that every $k[G]$-submodule $U$ of $V = k[G] \otimes_{k[T]} S$ containing $S$ satisfies $U = V$ (Szechtman, 2015, arXiv:1504.07319v3, Section 3, proof of Theorem 3.3, p. 5).
+
 Proof inputs to attach: complete reducibility upon restriction in Theorem 3.2(a), the translate decomposition of induction, invariance of isomorphism under twisting in Lemma 3.1, and complete reducibility of submodules (Szechtman, proof of Theorem 3.3, p. 5).
 
 ## Sources
 
 - Fernando Szechtman, [*Clifford theory for infinite dimensional modules*](https://arxiv.org/pdf/1504.07319v3), [Communications in Algebra 45 (2017), 943–953](https://doi.org/10.1080/00927872.2016.1172604), author’s version arXiv:1504.07319v3, §3, Theorem 3.3 and proof, p. 5.
+- arXiv:1504.07319v3 (2015), read; published as F. Szechtman, "Clifford theory for infinite dimensional modules", *Communications in Algebra* 45 (2017), 943–953, doi:10.1080/00927872.2016.1172604.
