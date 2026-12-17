@@ -22,6 +22,11 @@ come down from infinity. The condition $t > 0$ is needed for the dormant count, 
 - [Infinitely many deactivations occur before any positive time](infinitely-many-deactivations-before-any-positive-time.md)
 - [Independent dormant-block survival and all-time infinity of the seed bank](dormant-block-survival-and-all-time-infinity.md)
 
+## Remarks
+
+The source's theorem is displayed for every starting configuration $(n, m)$ with $n + m$
+infinite; its proof as written treats the start $(\infty, 0)$.
+
 ## Sources
 
 - J. Blath, A. González Casanova, N. Kurt and M. Wilke-Berenguer, "A new coalescent for seed-bank models", Annals of Applied Probability 26 (2016), 857–891, <https://doi.org/10.1214/15-AAP1106>, preprint <https://arxiv.org/abs/1411.4747>, Section 4.1, Theorem 4.1 and its proof; Definitions 3.1 and 3.2 for the model and its rates.
