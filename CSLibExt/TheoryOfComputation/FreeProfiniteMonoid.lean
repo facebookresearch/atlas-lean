@@ -11,6 +11,8 @@ module
 public import CSLibExt.Computability.Languages.Congruences.ProfiniteDistance
 public import Mathlib.Algebra.FreeMonoid.Basic
 public import Mathlib.Topology.Defs.Filter
+public import Mathlib.Topology.Algebra.ContinuousMonoidHom
+public import Mathlib.Topology.MetricSpace.Completion
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import Mathlib.Topology.MetricSpace.Ultra.Basic
 public import Mathlib.Topology.UniformSpace.Cauchy
@@ -20,7 +22,7 @@ public import Mathlib.Topology.UniformSpace.Defs
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Algebra.Group.Ext
 import Mathlib.Data.Set.Finite.List
-import Mathlib.Topology.UniformSpace.OfCompactT2
+public import Mathlib.Topology.UniformSpace.OfCompactT2
 
 /-!
 # The profinite metric and the free profinite monoid
@@ -42,11 +44,15 @@ unique extension of a map on the alphabet, Proposition X.2.11).
 
 @[expose] public section
 
-namespace Cslib.FreeProfiniteMonoidWanted
+namespace Cslib.ProfiniteWord
 
 open Cslib.Language
 open UniformSpace (Completion)
 
+/-- Truncate the left concatenation action on words to their first `n` letters.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), Prop. X.2.2;
+the bounded-prefix action is a separating witness constructed here. -/
 private def prefixHom (A : Type*) (n : ℕ) :
     FreeMonoid A →* Function.End {l : List A // l.length ≤ n} where
   toFun u x := ⟨(u.toList ++ x.val).take n, List.length_take_le _ _⟩
@@ -153,12 +159,19 @@ private theorem distance_triangle_max (A : Type*) (u v w : FreeMonoid A) :
         (le_max_right _ _)
     · exact (distance_card_bound A u v _ ⟨m, φ, hφ, huv⟩).trans (le_max_left _ _)
 
-private noncomputable abbrev wordMetric (A : Type*) : PseudoMetricSpace (FreeMonoid A) where
+/-- On words over any alphabet, use the distance `2⁻ʳ` given by the least separating quotient
+size, and zero when no finite quotient separates the pair. No finite alphabet is needed for the
+pseudometric laws.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), §X.2.1,
+Proposition X.2.3 (finite alphabets); the pseudometric generalization is derived here. -/
+noncomputable abbrev pseudoMetricSpace (A : Type*) : PseudoMetricSpace (FreeMonoid A) where
   dist := profiniteDist A
-  dist_self := distance_self A
-  dist_comm := distance_symm A
-  dist_triangle u v w := (distance_triangle_max A u v w).trans
-    (max_le_add_of_nonneg (distance_nonneg A u v) (distance_nonneg A v w))
+  dist_self := by exact distance_self A
+  dist_comm := by exact distance_symm A
+  dist_triangle u v w := by
+    exact (distance_triangle_max A u v w).trans
+      (max_le_add_of_nonneg (distance_nonneg A u v) (distance_nonneg A v w))
 
 private theorem distance_mul_right (A : Type*) (u v w : FreeMonoid A) :
     profiniteDist A (u * w) (v * w) ≤ profiniteDist A u v := by
@@ -190,10 +203,10 @@ private instance finiteMonoidStructures (n : ℕ) : Finite (Monoid (Fin n)) :=
   Finite.of_injective (fun m : Monoid (Fin n) => m.mul) (fun _ _ h => Monoid.ext h)
 
 private theorem word_totallyBounded (A : Type*) [Finite A] :
-    let _ := wordMetric A
+    let _ := pseudoMetricSpace A
     TotallyBounded (Set.univ : Set (FreeMonoid A)) := by
   classical
-  let := wordMetric A
+  let := pseudoMetricSpace A
   apply Metric.totallyBounded_of_finite_discretization
   intro ε hε
   have ht := tendsto_pow_atTop_nhds_zero_of_lt_one
@@ -225,9 +238,9 @@ private theorem word_totallyBounded (A : Type*) [Finite A] :
   exact hd.trans_lt hn
 
 private theorem word_mul_uniform (A : Type*) :
-    let _ := wordMetric A
+    let _ := pseudoMetricSpace A
     UniformContinuous (fun p : FreeMonoid A × FreeMonoid A => p.1 * p.2) := by
-  let := wordMetric A
+  let := pseudoMetricSpace A
   apply Metric.uniformContinuous_iff.mpr
   intro ε hε
   refine ⟨ε, hε, ?_⟩
@@ -238,12 +251,17 @@ private theorem word_mul_uniform (A : Type*) :
     (max_lt ((distance_mul_right A p.1 q.1 p.2).trans_lt hp)
       ((distance_mul_left A p.2 q.2 q.1).trans_lt hq))
 
-private theorem hom_uniform (A M : Type*) [Monoid M] [Finite M]
+/-- Every homomorphism to a finite discrete monoid is uniformly continuous for the profinite
+pseudometric on words: different images force a separating quotient of at most the target size.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), Prop. X.2.10
+(finite alphabet); the same bound for arbitrary alphabets is derived here. -/
+theorem uniformContinuous_hom (A M : Type*) [Monoid M] [Finite M]
     [UniformSpace M] [DiscreteUniformity M] (φ : FreeMonoid A →* M) :
-    let _ := wordMetric A
+    let _ := pseudoMetricSpace A
     UniformContinuous φ := by
   let : Fintype M := Fintype.ofFinite M
-  let := wordMetric A
+  let := pseudoMetricSpace A
   change Filter.Tendsto (fun p : FreeMonoid A × FreeMonoid A => (φ p.1, φ p.2))
     (uniformity (FreeMonoid A)) (uniformity M)
   rw [DiscreteUniformity.eq_principal_setRelId M, Filter.tendsto_principal]
@@ -257,6 +275,218 @@ private theorem hom_uniform (A M : Type*) [Monoid M] [Finite M]
     (by norm_num : (1 / 2 : ℝ) ≤ 1) hcard).trans (distance_card_bound A u v n hn)
   exact (not_lt_of_ge hd) huv
 
+end Cslib.ProfiniteWord
+
+namespace Cslib
+
+open Language ProfiniteWord
+open UniformSpace (Completion)
+
+noncomputable section
+
+namespace ProfiniteWord
+
+/-- The metric on words over a finite alphabet has distance `2⁻ʳ`, where `r` is the
+least size of a separating finite quotient, and distance zero on the diagonal.
+Open the `Cslib.ProfiniteWord` scope to use this metric on `FreeMonoid A`.
+
+Sources: J.-É. Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025),
+§X.2.1, Propositions 2.2 and 2.3. -/
+scoped instance instMetricSpace (A : Type*) [Finite A] : MetricSpace (FreeMonoid A) where
+  toPseudoMetricSpace := pseudoMetricSpace A
+  eq_of_dist_eq_zero {u v} h := by
+    by_contra hne
+    obtain ⟨M, m, fM, φ, _, hφ⟩ := finite_separation A u v hne
+    obtain ⟨n, hn, _⟩ := card_mem_of_hom A M φ u v hφ
+    exact ((pow_pos (by norm_num : (0 : ℝ) < 1 / 2) n).trans_le
+      (distance_card_bound A u v n hn)).ne' h
+
+/-- Word distance in the profinite metric is the least-separating-quotient distance.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), §X.2.1. -/
+theorem dist_eq {A : Type*} [Finite A] (u v : FreeMonoid A) : dist u v = profiniteDist A u v :=
+  rfl
+
+/-- The profinite distance from `u` to `w` is at most the larger of the distances from
+`u` to `v` and from `v` to `w`.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), Prop. X.2.3(3). -/
+scoped instance instIsUltrametricDist (A : Type*) [Finite A] : IsUltrametricDist (FreeMonoid A) :=
+  ⟨distance_triangle_max A⟩
+
+/-- Concatenation does not increase the maximum of the distances between corresponding factors.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025),
+proof of Proposition X.2.9. -/
+theorem dist_mul_mul_le {A : Type*} [Finite A] (u v x y : FreeMonoid A) :
+    dist (u * v) (x * y) ≤ max (dist u x) (dist v y) :=
+  (distance_triangle_max A _ (x * v) _).trans
+    (max_le_max (distance_mul_right A u x v) (distance_mul_left A v y x))
+
+/-- Words over a finite alphabet are totally bounded for the profinite metric.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), Prop. X.2.6. -/
+theorem totallyBounded (A : Type*) [Finite A] : TotallyBounded (Set.univ : Set (FreeMonoid A)) :=
+  word_totallyBounded A
+
+/-- Concatenation is jointly uniformly continuous for the profinite metric on finite words.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), Prop. X.2.9. -/
+theorem uniformContinuous_mul (A : Type*) [Finite A] :
+    UniformContinuous (fun p : FreeMonoid A × FreeMonoid A ↦ p.1 * p.2) := word_mul_uniform A
+
+end ProfiniteWord
+
+open scoped ProfiniteWord
+
+/-- The free profinite monoid on a finite alphabet `A` is the metric completion of the finite
+words with distance `2⁻ʳ`, where `r` is the least cardinality of a separating finite quotient
+(`r = ∞` and distance zero for equal words).
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), §X.2.2. -/
+def FreeProfiniteMonoid (A : Type*) [Finite A] := Completion (FreeMonoid A)
+
+namespace FreeProfiniteMonoid
+
+variable {A : Type*} [Finite A]
+
+/-- Profinite words carry the completion metric of the profinite metric on finite words.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), §X.2.2. -/
+instance instMetricSpace : MetricSpace (FreeProfiniteMonoid A) :=
+  inferInstanceAs (MetricSpace (Completion (FreeMonoid A)))
+
+/-- The metric completion of the totally bounded space of finite words is compact.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), Theorem X.2.8. -/
+instance instCompactSpace : CompactSpace (FreeProfiniteMonoid A) := by
+  change CompactSpace (Completion (FreeMonoid A))
+  constructor
+  have h := (ProfiniteWord.totallyBounded A).image (Completion.uniformContinuous_coe _)
+  simpa only [Set.image_univ, Completion.denseRange_coe.closure_range] using
+    h.closure.isCompact_of_isClosed isClosed_closure
+
+/-- Profinite multiplication extends concatenation jointly by continuity; the empty word is its
+identity. The unit and associativity laws extend from the dense submonoid of finite words.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), §X.2.2,
+paragraph following Proposition X.2.9. -/
+instance instMonoid : Monoid (FreeProfiniteMonoid A) := by
+  change Monoid (Completion (FreeMonoid A))
+  let mul := Completion.map₂ (fun u v : FreeMonoid A ↦ u * v)
+  have hmul : Continuous (fun p : Completion (FreeMonoid A) × Completion (FreeMonoid A) ↦
+      mul p.1 p.2) := (Completion.uniformContinuous_map₂ _).continuous
+  have hcoe (u v : FreeMonoid A) : mul ↑u ↑v = ↑(u * v) :=
+    Completion.map₂_coe_coe u v _ (ProfiniteWord.uniformContinuous_mul A)
+  refine { one := ((1 : FreeMonoid A) : Completion (FreeMonoid A)), mul := mul,
+           mul_assoc := ?_, one_mul := ?_, mul_one := ?_ }
+  · intro x y z
+    change mul (mul x y) z = mul x (mul y z)
+    refine Completion.induction_on₃ x y z ?_ ?_
+    · apply isClosed_eq <;> fun_prop
+    · intro u v w
+      rw [hcoe, hcoe, hcoe, hcoe, mul_assoc]
+  · intro x
+    change mul ↑(1 : FreeMonoid A) x = x
+    refine Completion.induction_on x ?_ ?_
+    · apply isClosed_eq <;> fun_prop
+    · intro u
+      rw [hcoe, one_mul]
+  · intro x
+    change mul x ↑(1 : FreeMonoid A) = x
+    refine Completion.induction_on x ?_ ?_
+    · apply isClosed_eq <;> fun_prop
+    · intro u
+      rw [hcoe, mul_one]
+
+/-- Multiplication of profinite words is continuous for the product topology.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), §X.2.2,
+paragraph following Proposition X.2.9. -/
+instance instContinuousMul : ContinuousMul (FreeProfiniteMonoid A) :=
+  ⟨(Completion.uniformContinuous_map₂ (fun u v : FreeMonoid A ↦ u * v)).continuous⟩
+
+/-- Send each finite word to its image in the completion; concatenation becomes multiplication.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), §X.2.2. -/
+def ofWord : FreeMonoid A →* FreeProfiniteMonoid A where
+  toFun u := (u : Completion (FreeMonoid A))
+  map_one' := rfl
+  map_mul' u v := (Completion.map₂_coe_coe u v _ (ProfiniteWord.uniformContinuous_mul A)).symm
+
+/-- The canonical map from finite words to profinite words preserves their distance.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), §X.2.2. -/
+theorem isometry_ofWord : Isometry (ofWord (A := A)) := Completion.coe_isometry
+
+/-- The image of the finite words is dense in the free profinite monoid.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), §X.2.2. -/
+theorem denseRange_ofWord : DenseRange (ofWord (A := A)) := Completion.denseRange_coe
+
+/-- A homomorphism from finite words to a finite discrete monoid extends to profinite words
+by taking its continuous extension along the canonical embedding of finite words.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), Prop. X.2.10. -/
+def extend {M : Type*} [Monoid M] [Finite M] [TopologicalSpace M] [DiscreteTopology M]
+    (φ : FreeMonoid A →* M) : FreeProfiniteMonoid A →ₜ* M := by
+  let := uniformSpaceOfCompactR1 (γ := M)
+  let F : FreeProfiniteMonoid A → M := Completion.extension φ
+  have hF : Continuous F := Completion.continuous_extension
+  have hw (u : FreeMonoid A) : F (ofWord u) = φ u := by
+    exact Completion.extension_coe (uniformContinuous_hom A M φ) u
+  refine { toFun := F, continuous_toFun := hF, map_one' := (hw 1).trans φ.map_one,
+           map_mul' := fun x y ↦ ?_ }
+  refine Completion.induction_on₂ x y ?_ ?_
+  · apply isClosed_eq <;> fun_prop
+  · intro u v
+    change F (ofWord u * ofWord v) = F (ofWord u) * F (ofWord v)
+    rw [← map_mul, hw, hw, hw, map_mul]
+
+/-- The continuous extension of a finite-valued homomorphism agrees with it on every finite word.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), Prop. X.2.10. -/
+@[simp] theorem extend_ofWord {M : Type*} [Monoid M] [Finite M] [TopologicalSpace M]
+    [DiscreteTopology M] (φ : FreeMonoid A →* M) (u : FreeMonoid A) :
+    extend φ (ofWord u) = φ u := by
+  let := uniformSpaceOfCompactR1 (γ := M)
+  exact Completion.extension_coe (uniformContinuous_hom A M φ) u
+
+/-- Continuous homomorphisms from the free profinite monoid to a Hausdorff monoid are determined
+by their values on the letters. The Hausdorff-target formulation follows by density.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), §X.2.3,
+uniqueness in Proposition X.2.11 (finite discrete targets); general case derived here. -/
+@[ext] theorem hom_ext {M : Type*} [Monoid M] [TopologicalSpace M] [T2Space M]
+    {F G : FreeProfiniteMonoid A →ₜ* M}
+    (h : ∀ a, F (ofWord (FreeMonoid.of a)) = G (ofWord (FreeMonoid.of a))) : F = G := by
+  have he : F.toMonoidHom.comp ofWord = G.toMonoidHom.comp ofWord := FreeMonoid.hom_eq h
+  exact DFunLike.coe_injective (Completion.ext F.continuous_toFun G.continuous_toFun
+    (fun u ↦ DFunLike.congr_fun he u))
+
+/-- For a finite discrete monoid, restriction to the alphabet and continuous extension give
+inverse bijections between maps on letters and continuous homomorphisms on profinite words.
+
+Sources: Pin, *Mathematical Foundations of Automata Theory* (March 24, 2025), Prop. X.2.11
+(existence and uniqueness). -/
+def lift {M : Type*} [Monoid M] [Finite M] [TopologicalSpace M] [DiscreteTopology M] :
+    (A → M) ≃ (FreeProfiniteMonoid A →ₜ* M) where
+  toFun f := extend (FreeMonoid.lift f)
+  invFun F a := F (ofWord (FreeMonoid.of a))
+  left_inv f := funext fun a ↦ (extend_ofWord _ _).trans (FreeMonoid.lift_eval_of f a)
+  right_inv F := hom_ext (G := F) fun a ↦ (extend_ofWord _ _).trans (FreeMonoid.lift_eval_of _ a)
+
+end FreeProfiniteMonoid
+
+end
+
+end Cslib
+
+namespace Cslib.FreeProfiniteMonoidWanted
+
+open Cslib.Language Cslib.ProfiniteWord
+open UniformSpace (Completion)
+
 /-- **Existence and properties of the free profinite monoid.** Let `A` be a finite alphabet. Any
 two distinct words over `A` are separated by some finite monoid; there is a pseudometric on
 `A^*` whose distance is the profinite distance `d`, and for it `d` is an ultrametric with
@@ -265,13 +495,14 @@ of `(A^*, d)`, the profinite words, is compact; the product of `A^*` is uniforml
 and extends to a continuous product on the completion; and the completion with this product
 is the free profinite monoid on `A`, in that every map from `A` into a finite discrete monoid
 extends uniquely to a continuous monoid morphism.
-Source: J.-É. Pin, _Mathematical Foundations of Automata Theory_, lecture notes,
+
+Sources: J.-É. Pin, _Mathematical Foundations of Automata Theory_, lecture notes,
 version of March 24, 2025, Section X.2.1 (separation, Proposition X.2.2, the
 definitions of `r` and `d`, Propositions X.2.3 and X.2.6), Section X.2.2
 (the completion, Theorem X.2.8 and Proposition X.2.9) and Section X.2.3 (the
 unique extension of a map on the alphabet, Proposition X.2.11). -/
 public theorem profinite_metric_free_profinite_monoid
-    (A : Type*) [Fintype A] :
+    (A : Type*) [Finite A] :
     (∀ u v : FreeMonoid A, u ≠ v →
       ∃ (M : Type) (_ : Monoid M) (_ : Fintype M), Separates A M u v) ∧
     ∃ (_ps : PseudoMetricSpace (FreeMonoid A)),
@@ -300,63 +531,25 @@ public theorem profinite_metric_free_profinite_monoid
               (∀ x y, F (mul x y) = F x * F y) ∧
               ∀ a : A, F ↑(FreeMonoid.of a) = f a
     := by
-  classical
-  refine ⟨finite_separation A, wordMetric A, ?_⟩
-  let := wordMetric A
-  have htb := word_totallyBounded A
-  have huc := word_mul_uniform A
-  have hc : CompactSpace (Completion (FreeMonoid A)) := by
-    constructor
-    have himg := htb.image (Completion.uniformContinuous_coe (FreeMonoid A))
-    have hcl := himg.closure.isCompact_of_isClosed isClosed_closure
-    simpa only [Set.image_univ, Completion.denseRange_coe.closure_range] using hcl
-  refine ⟨fun _ _ => rfl, ⟨distance_triangle_max A⟩,
-    distance_mul_right A, distance_mul_left A, htb, hc, huc, ?_⟩
-  let mul := Completion.map₂ (fun u v : FreeMonoid A => u * v)
-  have hmul : Continuous (fun p : Completion (FreeMonoid A) ×
-      Completion (FreeMonoid A) => mul p.1 p.2) :=
-    (Completion.uniformContinuous_map₂ _).continuous
-  have hcoe (u v : FreeMonoid A) : mul ↑u ↑v = ↑(u * v) :=
-    Completion.map₂_coe_coe u v _ huc
-  refine ⟨↑(1 : FreeMonoid A), mul, hmul, rfl, hcoe, ?_, ?_, ?_, ?_⟩
-  · intro x y z
-    refine Completion.induction_on₃ x y z ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro u v w
-      rw [hcoe, hcoe, hcoe, hcoe, mul_assoc]
-  · intro x
-    refine Completion.induction_on x ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro u
-      rw [hcoe, one_mul]
-  · intro x
-    refine Completion.induction_on x ?_ ?_
-    · apply isClosed_eq <;> fun_prop
-    · intro u
-      rw [hcoe, mul_one]
-  · intro M _ _ _ _ f
-    let := uniformSpaceOfCompactR1 (γ := M)
-    let φ := FreeMonoid.lift f
-    have hφ : UniformContinuous φ := hom_uniform A M φ
-    let F := Completion.extension φ
-    have hF : Continuous F := Completion.continuous_extension
-    have hFcoe (u : FreeMonoid A) : F ↑u = φ u := Completion.extension_coe hφ u
-    have hFmul (x y : Completion (FreeMonoid A)) : F (mul x y) = F x * F y := by
-      refine Completion.induction_on₂ x y ?_ ?_
-      · apply isClosed_eq <;> fun_prop
-      · intro u v
-        rw [hcoe, hFcoe, hFcoe, hFcoe, map_mul]
-    refine ⟨F, ⟨hF, ?_, hFmul, ?_⟩, ?_⟩
-    · rw [hFcoe, map_one]
-    · intro a
-      rw [hFcoe, FreeMonoid.lift_eval_of]
-    · rintro G ⟨hG, hGone, hGmul, hGof⟩
-      apply Completion.ext hG hF
-      intro u
-      rw [hFcoe]
-      induction u using FreeMonoid.inductionOn' with
-      | one => exact hGone.trans φ.map_one.symm
-      | of_mul a u ih =>
-        rw [← hcoe, hGmul, hGof, ih, map_mul, FreeMonoid.lift_eval_of]
+  let := ProfiniteWord.instMetricSpace A
+  refine ⟨finite_separation A, (ProfiniteWord.instMetricSpace A).toPseudoMetricSpace,
+    fun _ _ ↦ rfl, ⟨distance_triangle_max A⟩, distance_mul_right A, distance_mul_left A,
+    ProfiniteWord.totallyBounded A, FreeProfiniteMonoid.instCompactSpace,
+    ProfiniteWord.uniformContinuous_mul A, (1 : FreeProfiniteMonoid A),
+    (· * · : FreeProfiniteMonoid A → FreeProfiniteMonoid A → FreeProfiniteMonoid A),
+    (continuous_mul : Continuous (fun p : FreeProfiniteMonoid A × FreeProfiniteMonoid A ↦
+      p.1 * p.2)), rfl, fun u v ↦ (FreeProfiniteMonoid.ofWord.map_mul u v).symm,
+    (fun (x y z : FreeProfiniteMonoid A) ↦ mul_assoc x y z),
+    (fun x : FreeProfiniteMonoid A ↦ one_mul x), (fun x : FreeProfiniteMonoid A ↦ mul_one x), ?_⟩
+  intro M _ _ _ _ f
+  let F := FreeProfiniteMonoid.lift f
+  have hf (a : A) : F (FreeProfiniteMonoid.ofWord (FreeMonoid.of a)) = f a :=
+    congrFun (FreeProfiniteMonoid.lift.symm_apply_apply f) a
+  refine ⟨F, ⟨F.continuous_toFun, map_one F, map_mul F, hf⟩, ?_⟩
+  rintro G ⟨hc, h1, hm, ha⟩
+  let G' : FreeProfiniteMonoid A →ₜ* M :=
+    { toFun := G, continuous_toFun := hc, map_one' := h1, map_mul' := hm }
+  exact congrArg (fun g : FreeProfiniteMonoid A →ₜ* M ↦ (g : FreeProfiniteMonoid A → M))
+    (FreeProfiniteMonoid.hom_ext (F := G') (G := F) (fun a ↦ (ha a).trans (hf a).symm))
 
 end Cslib.FreeProfiniteMonoidWanted
