@@ -16,11 +16,13 @@ public import Mathlib.Order.Filter.AtTopBot.Defs
 # Virulence and seasonal epidemic dynamics
 
 Two statements to prove about directly transmitted infections. The exact hypotheses and
-conclusions are in the docstrings of the two statements.
+conclusions are in the docstrings of the two statements, whose Source paragraphs say which parts
+of them the cited works state.
 
-1. **Anderson–May optimal virulence.** Let $N > 0$, $\mu > 0$ and $\gamma \ge 0$, and let the
-   transmission rate $\beta$ be a function of the virulence with $\beta(0) = 0$, $\beta' > 0$ on
-   $[0, \infty)$, $\beta'' < 0$ on $(0, \infty)$ and $\beta'(\alpha) \to 0$ as $\alpha \to \infty$.
+1. **Optimal virulence under a transmission–virulence trade-off.** Let $N > 0$, $\mu > 0$ and
+   $\gamma \ge 0$, and let the transmission rate $\beta$ be a function of the virulence with
+   $\beta(0) = 0$, $\beta' > 0$ on $[0, \infty)$, $\beta'' < 0$ on $(0, \infty)$ and
+   $\beta'(\alpha) \to 0$ as $\alpha \to \infty$.
    Then the equation $\beta'(\alpha) = \beta(\alpha) / (\mu + \gamma + \alpha)$ has exactly one
    positive root $\alpha^*$; this root strictly maximizes the basic reproduction number
    $\beta(\alpha) N / (\mu + \gamma + \alpha)$ over $\alpha \ge 0$, and every rare mutant of
@@ -37,16 +39,25 @@ conclusions are in the docstrings of the two statements.
 ## References
 
 - R. M. Anderson and R. M. May, *Coevolution of hosts and parasites*, Parasitology 85 (1982),
-  411–426 (not read; unverified). Credited for the Anderson–May statement.
-- M. A. Nowak and R. M. May, *Superinfection and the evolution of parasite virulence*,
-  Proc. R. Soc. Lond. B 255 (1994), 81–89 (not read; unverified). Credited for the Anderson–May
-  statement.
+  411–426 (p. 416; equations (9) to (11), p. 417; equation (12), p. 418; pp. 420–421). Credited
+  for the model and the basic reproduction number of the first statement.
+- J. J. Bull and A. S. Lauring, *Theory and empiricism in virulence evolution*, PLoS Pathog. 10
+  (2014), e1004387 (p. 1; Figure 1, p. 2). Credited for the form of that basic reproduction
+  number, for part 1 of the first statement, which it describes graphically, and for the
+  maximum of the basic reproduction number in part 2.
+- M. A. Nowak and K. Sigmund, *Super- and coinfection: the two extremes*, in U. Dieckmann,
+  J. A. J. Metz, M. W. Sabelis and K. Sigmund (eds.), *Adaptive Dynamics of Infectious Diseases:
+  In Pursuit of Virulence Management*, Cambridge Univ. Press, 2002, 124–137 (Box 9.1,
+  pp. 126–127). Credited for the invasion clauses of parts 2 and 3 of the first statement when
+  $\gamma = 0$.
+- C. E. Cressler, D. V. McLeod, C. Rozins, J. van den Hoogen and T. Day, *The adaptive evolution
+  of virulence: a review of theoretical predictions and empirical tests*, Parasitology 143
+  (2016), 915–930 (section Host mortality). Credited for part 4 of the first statement when only
+  $\mu$ changes.
 - D. J. D. Earn, P. Rohani, B. M. Bolker and B. T. Grenfell, *A simple model for complex dynamical
-  transitions in epidemics*, Science 287 (2000), 667–670, notes 5 and 9 (not read; unverified).
-  Credited for the seasonally forced SEIR system and the recruitment scaling statement.
-- I. B. Schwartz and H. L. Smith, *Infinite subharmonic bifurcation in an SEIR epidemic model*,
-  J. Math. Biol. 18 (1983), 233–253 (not read; unverified). Background on the seasonally forced
-  SEIR model; neither statement is attributed to it.
+  transitions in epidemics*, Science 287 (2000), 667–670 (p. 667; note 5, p. 669; note 9,
+  pp. 669–670). Credited for the seasonally forced SEIR system and for the special cases of the
+  recruitment scaling statement that its Source paragraph names.
 -/
 
 @[expose] public section
@@ -55,9 +66,9 @@ open Filter Topology
 
 namespace WantedExt.Biology.VirulenceSeasonalEpidemicsWanted
 
-/-! ## Anderson–May evolution of virulence -/
+/-! ## Evolution of virulence under a transmission–virulence trade-off -/
 
-/-- **Anderson–May optimal virulence, as a statement to prove.**
+/-- **Optimal virulence under a transmission–virulence trade-off, as a statement to prove.**
 
 Let $N > 0$ be a real number (the disease-free host density) and let $\beta$, $\beta'$ and
 $\beta''$ be real functions on $\mathbb{R}$. Here $\beta(\alpha)$ is the transmission rate of a
@@ -78,7 +89,7 @@ $\mu$ and recovery rate $\gamma$, and
 $$\rho(\mu, \gamma, \alpha, \alpha') =
 \beta(\alpha') \cdot \frac{\mu + \gamma + \alpha}{\beta(\alpha)} - (\mu + \gamma + \alpha'),$$
 the invasion exponent of a rare mutant strain of virulence $\alpha'$ against a resident strain of
-virulence $\alpha$. Then the following four statements hold.
+virulence $\alpha$. Then the following four parts hold.
 
 1. (Tangency.) For all $\mu > 0$ and $\gamma \ge 0$ there is exactly one $\alpha^* > 0$ with
    $\beta'(\alpha^*) = \beta(\alpha^*) / (\mu + \gamma + \alpha^*)$.
@@ -93,12 +104,45 @@ virulence $\alpha$. Then the following four statements hold.
    $\mu_1 + \gamma_1 < \mu_2 + \gamma_2$, and if $a_1, a_2 > 0$ satisfy
    $\beta'(a_i) = \beta(a_i) / (\mu_i + \gamma_i + a_i)$ for $i = 1, 2$, then $a_1 < a_2$.
 
-Source: credited to R. M. Anderson and R. M. May, *Coevolution of hosts and parasites*,
-Parasitology 85 (1982), 411–426 (not read; unverified), and to M. A. Nowak and R. M. May,
-*Superinfection and the evolution of parasite virulence*, Proc. R. Soc. Lond. B 255 (1994),
-81–89 (not read; unverified). Which of statements 1 to 4 each work contains, and under which
-hypotheses, has not been checked; the hypotheses on $\beta$ and the exact form of statements 1
-to 4 are this file's formulation. -/
+Source: the model is that of R. M. Anderson and R. M. May, *Coevolution of hosts and parasites*,
+Parasitology 85 (1982), 411–426. $R_0$ is their basic reproductive rate (equation (12), p. 418)
+of the host–parasite model of their equations (9) to (11) (p. 417), with their $b$ and $v$
+written $\mu$ and $\gamma$, in the form that J. J. Bull and A. S. Lauring, *Theory and empiricism
+in virulence evolution*, PLoS Pathog. 10 (2014), e1004387 (p. 1), give for it. Anderson and May
+do not prove parts 1 to 4. For two strains of an always lethal infection they state that the
+strain with the smaller $(\alpha + b) / \beta$ wins (p. 416), and for a trade-off between
+virulence and recovery rate, with $\beta$ held constant, they place the maximum of $R_0$ where
+the recovery rate has derivative $-1$ as a function of the virulence (pp. 420–421).
+
+Part 1 is, written as an equation, the tangency that Bull and Lauring describe graphically in
+the caption of their Figure 1, panel B (p. 2). There $R_0$ is proportional to the transmission
+rate divided by the sum of the recovery and mortality rates; once the trade-off curve is moved
+along the mortality axis by the recovery rate, $R_0$ at each of its points is proportional to the
+slope of the segment joining that point to the origin, so $R_0$ is largest where a line through
+the origin touches the curve. That maximum is the $R_0$ clause of part 2. In part 1 the curve is
+moved by $\mu + \gamma$, as the denominator of $R_0$ above requires.
+
+For $\gamma = 0$, the invasion clauses of parts 2 and 3 rest on M. A. Nowak and
+K. Sigmund, *Super- and coinfection: the two extremes*, in U. Dieckmann, J. A. J. Metz,
+M. W. Sabelis and K. Sigmund (eds.), *Adaptive Dynamics of Infectious Diseases: In Pursuit of
+Virulence Management*, Cambridge Univ. Press, 2002, 124–137 (Box 9.1, pp. 126–127), for a model
+with background mortality and no recovery. There a strain can invade the endemic equilibrium of
+another exactly when its transmission rate divided by the sum of background mortality and
+virulence is the larger one (condition (f), which they identify with the sign of a transversal
+eigenvalue), so that in the end only one strain, the one of maximal $R_0$, persists; and when
+transmission is tied to virulence, an intermediate virulence that maximizes $R_0$ can be the one
+selected. With $\gamma = 0$, $\rho$ is that eigenvalue, computed from their equations (c) and
+(d).
+
+Part 4 when only $\mu$ changes is the prediction that C. E. Cressler, D. V. McLeod, C. Rozins,
+J. van den Hoogen and T. Day, *The adaptive evolution of virulence: a review of theoretical
+predictions and empirical tests*, Parasitology 143 (2016), 915–930 (section Host mortality),
+report as standard in trade-off theory: under a trade-off between transmission and virulence, a
+higher background mortality of the host selects for a higher virulence.
+
+The sources do not prove the existence or uniqueness of $\alpha^*$ under the hypotheses above,
+the invasion clauses of parts 2 and 3 for $\gamma > 0$, or part 4 when $\gamma$ changes. The
+hypotheses on $\beta$ and the exact form of parts 1 to 4 are this file's formulation. -/
 theorem_wanted anderson_may_optimal_virulence
     (β β' β'' : ℝ → ℝ) (N : ℝ) (hN : 0 < N)
     (hβ : ∀ a : ℝ, 0 ≤ a → HasDerivWithinAt β (β' a) (Set.Ici 0) a)
@@ -138,10 +182,12 @@ classes; $\nu$ is the birth rate, $p$ the vaccinated fraction of newborns, $\mu$
 death rate, $\sigma$ the rate of leaving the latent class, $\gamma$ the recovery rate, and
 $\beta_0 \varphi(t)$ the transmission rate at time $t$, with $\varphi$ the forcing profile.
 
-Source: derived here. The equations encode the seasonally forced SEIR model with vaccination
-credited to D. J. D. Earn, P. Rohani, B. M. Bolker and B. T. Grenfell, *A simple model for
-complex dynamical transitions in epidemics*, Science 287 (2000), 667–670, notes 5 and 9
-(not read; unverified); agreement with that source has not been checked. -/
+Source: D. J. D. Earn, P. Rohani, B. M. Bolker and B. T. Grenfell, *A simple model for complex
+dynamical transitions in epidemics*, Science 287 (2000), 667–670. The equations for $E$ and $I$
+are their equations (1b) and (1c) (note 5, p. 669), and those for $S$ and $R$ are their (1a) and
+(1d) in the form they take under vaccination of a fraction $p$ of newborns (note 9, p. 669), with
+their seasonally varying transmission rate written as $\beta_0 \varphi(t)$. The solution notion,
+with derivatives relative to $D$, is chosen here. -/
 def IsSeasonalSEIRSolution (μ σ γ ν p β₀ : ℝ) (φ : ℝ → ℝ) (D : Set ℝ) (S E I R : ℝ → ℝ) :
     Prop :=
   ∀ t ∈ D,
@@ -173,11 +219,19 @@ $R$ solve the system with parameters $(\nu_1, p_1, \beta_1)$ if and only if the 
 $t \mapsto S(t) / \kappa$, $t \mapsto E(t) / \kappa$, $t \mapsto I(t) / \kappa$ and
 $t \mapsto (R(t) - c) / \kappa$, in this order, solve it with parameters $(\nu_2, p_2, \beta_2)$.
 
-Source: credited to D. J. D. Earn, P. Rohani, B. M. Bolker and B. T. Grenfell, *A simple model
-for complex dynamical transitions in epidemics*, Science 287 (2000), 667–670, notes 5 and 9
-(not read; unverified). Whether those notes state this rescaling, in particular the shift $c$ of
-the recovered class and the arbitrary set $D$ of times, has not been checked; the exact form
-above is this file's formulation. -/
+Source: D. J. D. Earn, P. Rohani, B. M. Bolker and B. T. Grenfell, *A simple model for complex
+dynamical transitions in epidemics*, Science 287 (2000), 667–670. In note 9 (pp. 669–670) they
+give this change of variables when $\nu_2 = \nu_1$, $p_2 = 0$ and $\beta_2 = \beta_1 (1 - p_1)$:
+once $\nu_1 p_1 / \mu$ is subtracted from the recovered class and all four classes of the
+vaccinated system are divided by $1 - p_1$, the new variables satisfy the equations without
+vaccination, with the transmission rate multiplied by $1 - p_1$. The same note says, without a
+separate change of variables, that multiplying the birth rate by a factor has the same effect on
+the dynamics as multiplying the mean transmission rate by that factor; and the main text (p. 667)
+says that a change in the recruitment rate $\nu (1 - p)$ acts as a change in the mean
+transmission rate, whatever the form of the forcing profile. The source does not state
+the case of two arbitrary triples or the converse direction separately, and does not treat
+derivatives relative to an arbitrary set $D$ of times; the exact form above, including $\kappa$
+and $c$, is this file's formulation. -/
 theorem_wanted earn_rohani_bolker_grenfell_recruitment_scaling
     (μ σ γ : ℝ) (hμ : 0 < μ) (φ : ℝ → ℝ) (D : Set ℝ)
     (ν₁ p₁ β₁ ν₂ p₂ β₂ : ℝ) (hν₁ : 0 < ν₁) (hp₁ : p₁ < 1) (hν₂ : 0 < ν₂) (hp₂ : p₂ < 1)
