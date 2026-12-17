@@ -5,6 +5,7 @@ Every real or complex matrix factors as $A = U\Sigma V^*$ with $U, V$ unitary an
 - [Singular value decomposition](singular-value-decomposition-theorem/README.md)
 - [Weyl's inequality for singular values](weyl-s-inequality-for-singular-values/README.md)
 - [Duality of the spectral and nuclear norms](duality-of-the-spectral-and-nuclear-norms/README.md)
+- [Pseudoinverse from a singular value expansion](pseudoinverse-singular-expansion-iff.md)
 
 ## Related topics
 
