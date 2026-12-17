@@ -912,14 +912,6 @@ theorem drawLaw_newFitness_eq_one (L : ℕ) (i : Fin 2) {s : ℝ} (hs : s ≠ 0)
   rw [← Measure.map_apply hmeas (measurableSet_singleton 1), drawLaw_map_newFitness]
   exact gaussianReal_map_max_min_singleton_left_of_eq hv (by norm_num)
 
-/-- **Draws of successive updates.** Under `drawSeqLaw L`, the draw of update `n` has law
-`drawLaw L`.
-
-Source: A. Sottoriva et al., Nature Genetics 47 (2015), 209–216, Online Methods, "Computational
-framework", second paragraph, doi:10.1038/ng.3214. -/
-theorem drawSeqLaw_map_eval (L n : ℕ) : (drawSeqLaw L).map (fun ω => ω n) = drawLaw L :=
-  Measure.infinitePi_map_eval _ n
-
 /-! ### Samples -/
 
 /-- **Sites of the ordered lattice list.** `x ∈ latticeList L` if and only if `InLattice L x`.

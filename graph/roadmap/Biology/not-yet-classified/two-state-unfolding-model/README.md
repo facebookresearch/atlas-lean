@@ -8,7 +8,7 @@
 
 - [Free Energy](free-energy.md)
 - [Equilibrium Constant](equilibrium-constant.md)
-- [Equilibrium Constant pos](equilibrium-constant-pos.md)
+- [The real exponential function is strictly positive](equilibrium-constant-pos.md)
 - [Unfolded Fraction](unfolded-fraction.md)
 - [Native Fraction](native-fraction.md)
 - [Unfolded Fraction mem Ioo](unfolded-fraction-mem-ioo.md)

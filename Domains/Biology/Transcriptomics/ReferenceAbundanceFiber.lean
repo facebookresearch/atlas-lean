@@ -173,13 +173,6 @@ theorem weights_mem_fiber [DecidableEq E] (P : Panel V E J I) (c : StdSimplex �
     (c.weights : J → ℝ) ∈ fiber P c :=
   ⟨⟨c, rfl⟩, rfl⟩
 
-/-- In the iid likelihood from normalized conditional emissions and nonnegative unit-sum
-transcript sampling probabilities, the exponent of each distinct observation is its multiplicity. -/
-theorem likelihood_eq_prod_counts [DecidableEq Z] (K : J → PMF Z) (reads : List Z)
-    (c : StdSimplex ℝ J) : likelihood K reads c =
-      ∏ z ∈ reads.toFinset, ((fragmentLaw K c) z).toReal ^ reads.count z :=
-  Finset.prod_list_map_count _ _
-
 /-- For finite reference transcripts, the nonnegative unit-sum weights with the same phasing
 incidence totals as a feasible anchor form a compact set in real coordinate space. -/
 theorem isCompact_fiber [DecidableEq E] (P : Panel V E J I) (c : StdSimplex ℝ J) :

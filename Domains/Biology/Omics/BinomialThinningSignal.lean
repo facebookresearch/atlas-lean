@@ -157,10 +157,6 @@ theorem rowMax_eq_of_le [Finite N] {Λ : Matrix G N ℝ} {g : G} {c : ℝ} (n₀
   haveI : Nonempty N := ⟨n₀⟩
   le_antisymm (rowMax_le_of_forall_le h) (h₀ ▸ le_rowMax Λ g n₀)
 
-/-- With no samples, the row maximum is `0` by convention. -/
-theorem rowMax_of_isEmpty [IsEmpty N] (Λ : Matrix G N ℝ) (g : G) : rowMax Λ g = 0 :=
-  Real.iSup_of_isEmpty _
-
 /-- **Thinning exponents** (Gerard 2020, Procedure 1, step 4). `Q = Λ - e 1_Nᵀ` with the row
 maxima `e = rowMax Λ`, so `Q g n = Λ g n - e g`: each row of `Λ` minus its row maximum, with the
 conventions of `rowMax`. -/

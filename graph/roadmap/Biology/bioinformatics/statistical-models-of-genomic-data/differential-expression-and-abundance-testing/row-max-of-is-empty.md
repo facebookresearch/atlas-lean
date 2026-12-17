@@ -1,3 +1,4 @@
-# Row Max of is Empty
+# Real supremum over an empty index type is zero
 
-With no samples, the row maximum is `0` by convention.
+Let $\iota$ be an empty index type and $f \colon \iota \to \mathbb{R}$ any real-valued function.
+Then the real supremum $\sup_{i \in \iota} f(i)$ equals $0$.
