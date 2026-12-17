@@ -10,7 +10,7 @@ $$\bar a_{\bar t}(\omega') = \{\bar a_{\bar t+1}\} \cup (a_{\bar t}(\omega') \se
 
 for $\omega' \in \mathcal F_{\bar t+1}(\omega)$ and $\bar a_{\bar t}(\omega') = a_{\bar t}(\omega')$ for other $\omega' \in \mathcal F_{\bar t}(\omega)$; then $g_h f = \{\bar a_t\} \cup (f \setminus \{a_t\})$.
 
-_Preferences._ A _conditional preference system_ (CPS) is a family $(\succsim_{t,\omega})_{0 \le t < T, \omega \in \Omega}$ of binary relations, $\succsim_{t,\omega}$ on $F_t(\omega)$, with $\succsim_{t,\omega} = \succsim_{t,\omega'}$ whenever $\omega' \in \mathcal F_t(\omega)$. Relations are therefore indexed equivalently by information cells. A single action $a$ is identified with the tree $\{a\}$. Indifference means both weak comparisons hold, and strict preference means the forward weak comparison holds and the reverse comparison does not. A weak order on a specified domain means completeness and transitivity on that domain.
+_Preferences._ A _conditional preference system_ (CPS) is a family $(\succsim_{t,\omega})_{0 \le t < T, \omega \in \Omega}$ of binary relations, $\succsim_{t,\omega}$ on $F_t(\omega)$, with $\succsim_{t,\omega} = \succsim_{t,\omega'}$ whenever $\omega' \in \mathcal F_t(\omega)$. A single action $a$ is identified with the tree $\{a\}$. Indifference means both weak comparisons hold, and strict preference means the forward weak comparison holds and the reverse comparison does not. A weak order on a specified domain means completeness and transitivity on that domain.
 
 _Consistent planning._ For $f \in F_t(\omega)$: for terminal consistent $h$, $\mathrm{CP}_f(h) = \{f(h)\}$; inductively, if $h = [t, \omega, \mathbf a]$ is consistent with $f$ and $\mathrm{CP}_f([t, \omega', \mathbf a \cup a])$ is defined for every $\omega' \in \mathcal F_{t+|\mathbf a|}(\omega)$ and $a \in f(h)$, let
 
@@ -20,27 +20,19 @@ and
 
 $$\mathrm{CP}_f(h) = \{b \in \mathrm{CP}^0_f(h) : \{b\} \succsim_{t+|\mathbf a|,\omega} \{a\} \text{ for all } a \in \mathrm{CP}^0_f(h)\}.$$
 
-Here $\iota_s(c)=\{c\}$ for $s<T$, while $\iota_T(x)=x$ for a terminal outcome $x\in X$. Thus terminal continuations are outcomes and commitment to an outcome leaves it unchanged. In cell notation, the recursion is applied to the continuation $f(h)$ at the last cell.
+Here $\iota_s(c)=\{c\}$ for $s<T$, while $\iota_T(x)=x$ for a terminal outcome $x\in X$. In cell notation, the recursion is applied to the continuation $f(h)$ at the last cell.
 
 Write $\operatorname{Av}_s(k)=k$ for a nonterminal tree at $s<T$, and $\operatorname{Av}_T(x)=\{x\}$ for a terminal outcome. The _next-period commitment version_ of $f \in F_t(\omega)$ is
 
 $$\{b \in A_t(\omega) : \exists a \in f\ \forall \omega' \in \mathcal F_t(\omega)\ \exists a_{+1,\omega'} \in \operatorname{Av}_{t+1}(a(\omega')),\ b(\omega') = \iota_{t+1}(a_{+1,\omega'})\}.$$
 
-At $t=T-1$, this version is $f$.
-
 The axioms, for all $t<T$, all $f \in F_t$ and histories $h = [t, \omega, \mathbf a]$ consistent with $f$ whose continuations are nonterminal:
 
 - Axiom 10, Sophistication: if $\mathbf a \ne \emptyset$, $g \in F_{t+|\mathbf a|}(\omega)$, $g$ is a proper subset of $f(h)$, and $\{b\} \succ_{t+|\mathbf a|,\omega} \{w\}$ for all $b \in g$ and $w \in f(h) \setminus g$, then $f \sim_{t,\omega} g_h f$.
-- Axiom 11, Weak commitment: when $t+|\mathbf a|+1<T$, if for all $a \in f(h)$, all $\omega' \in \mathcal F_{t+|\mathbf a|}(\omega)$ and all $a_{+1}, b_{+1} \in a(\omega')$, $\{a_{+1}\} \sim_{t+|\mathbf a|+1,\omega'} \{b_{+1}\}$, then $f \sim_{t,\omega} g_h f$, where $g$ is the next-period commitment version of $f(h)$. At the last decision period this replacement is the original continuation, so no terminal-period preference is required.
+- Axiom 11, Weak commitment: when $t+|\mathbf a|+1<T$, if for all $a \in f(h)$, all $\omega' \in \mathcal F_{t+|\mathbf a|}(\omega)$ and all $a_{+1}, b_{+1} \in a(\omega')$, $\{a_{+1}\} \sim_{t+|\mathbf a|+1,\omega'} \{b_{+1}\}$, then $f \sim_{t,\omega} g_h f$, where $g$ is the next-period commitment version of $f(h)$.
 - Axiom 12, Strategic rationality: for $f, g \in F_t(\omega)$ with $f \subseteq g$, if $\{b\} \succsim_{t,\omega} \{w\}$ for all $b \in f$ and $w \in g$, then $f \sim_{t,\omega} g$.
 
 **Theorem.** Let $(\succsim_{t,\omega})$ be a CPS such that every $\succsim_{t,\omega}$ is a weak order on $F^p_t(\omega)$. The following are equivalent: (i) every $\succsim_{t,\omega}$ is a weak order on all of $F_t(\omega)$, and Axioms 10–12 hold; (ii) for every node $(t, \omega)$ with $t<T$, every tree $f \in F_t(\omega)$ and every $a \in \mathrm{CP}_f([t, \omega, \emptyset])$, $f \sim_{t,\omega} \{a\}$. No nonemptiness hypothesis is imposed on $\mathrm{CP}_f([t,\omega,\emptyset])$.
-
-## Expansion
-
-Proof prerequisites:
-
-None: the proof uses only the definitions on this page.
 
 ## Sources
 
