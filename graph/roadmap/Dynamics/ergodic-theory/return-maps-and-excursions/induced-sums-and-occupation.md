@@ -17,7 +17,6 @@ $$
 
 - Prove that the orbit segment with indices $0,\ldots,\varphi_m(y)-1$ partitions into $m$ excursions of lengths $\varphi(T_Y^jy)$, $0\le j<m$, for almost every $y\in Y$ (Zweimüller, 2009, Section 3, proof of Lemma 2(i), p. 14).
 - Prove that $\int_Y(1_B)_Y\,d\mu=\sum_{n=0}^{\infty}\int_Y1_{\{\varphi>n\}}(y)1_B(T^ny)\,d\mu(y)$ for every measurable $B\subseteq X$ (Zweimüller, 2009, Section 3, proof of Lemma 2(ii), p. 15).
-- Prove that the integral identity for indicators extends to every nonnegative measurable $f:X\to[0,\infty]$ (stated without proof in Zweimüller, 2009, Section 3, proof of Lemma 2, p. 15).
 
 ## Depends on
 
@@ -34,4 +33,4 @@ $$
 
 ## Sources
 
-- R. Zweimüller, [*Surrey Notes on Infinite Ergodic Theory*](https://mat.univie.ac.at/~zweimueller/MyPub/SurreyNotes.pdf#page=14), author-hosted lecture notes: Section 3, Lemma 2, (3.9)–(3.10), and its proof, pp. 14–15; Section 2, Proposition 3, (2.5).
+- R. Zweimüller, [*Surrey Notes on Infinite Ergodic Theory*](https://mat.univie.ac.at/~zweimueller/MyPub/SurreyNotes.pdf#page=14), author-hosted lecture notes, slightly revised version of 8 April 2009, read with SHA-256 556ab5c69121177034884e03262ffb8cf47bb31384ad28ffd18bc8e9eabacfb9: Section 3, Lemma 2, (3.9)–(3.10), and its proof, pp. 14–15; Section 2, Proposition 3, (2.5).

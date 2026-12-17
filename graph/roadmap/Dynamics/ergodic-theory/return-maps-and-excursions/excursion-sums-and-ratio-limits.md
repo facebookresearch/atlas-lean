@@ -5,7 +5,6 @@ Let $T$ preserve a $\sigma$-finite measure $\mu$ and be conservative and ergodic
 ## Expansion
 
 - Prove that the successive return times to $A$ satisfy $r_0=0$ and $r_{k+1}-r_k=r\circ I^k$ on $A$ for every $k\ge0$, where $I$ is the induced map and $r$ the first return time (Zweimüller, 2009, Section 3, (3.6), p. 14).
-- Prove that if $a\in A$ and $r_k(a)<n\le r_{k+1}(a)$ for some $k\ge0$, then $N_n(a)=k+1$ (Zweimüller, 2009, Section 3, proof of Theorem 3(iii), p. 15).
 - Prove that for nonnegative $f\in L^1(\mu)$, with $r_m$ the time of the $m$th return to $A$, $S_{r_m}f/m\to(\int_X f\,d\mu)/\mu(A)$ for almost every point of $A$ (Zweimüller, 2009, Section 3, proof of Theorem 3(ii), (3.13), p. 15).
 - Prove that for nonnegative $f\in L^1(\mu)$, $S_nf/N_n\to(\int_X f\,d\mu)/\mu(A)$ for almost every point of $A$ (Zweimüller, 2009, Section 3, proof of Theorem 3(iii), pp. 15–16).
 - Prove that for nonnegative $f\in L^1(\mu)$ the convergence $S_nf/N_n\to(\int_X f\,d\mu)/\mu(A)$ holds for almost every point of $X$ (Zweimüller, 2009, Section 3, proof of Theorem 3(i), p. 15).

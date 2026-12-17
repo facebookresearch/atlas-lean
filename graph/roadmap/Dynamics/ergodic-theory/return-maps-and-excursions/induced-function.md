@@ -19,4 +19,4 @@ None.
 
 ## Sources
 
-R. Zweimüller, [*Surrey Notes on Infinite Ergodic Theory*](https://mat.univie.ac.at/~zweimueller/MyPub/SurreyNotes.pdf#page=14), author-hosted lecture notes: Section 3, (3.8), p. 14.
+R. Zweimüller, [*Surrey Notes on Infinite Ergodic Theory*](https://mat.univie.ac.at/~zweimueller/MyPub/SurreyNotes.pdf#page=14), author-hosted lecture notes, slightly revised version of 8 April 2009, read with SHA-256 556ab5c69121177034884e03262ffb8cf47bb31384ad28ffd18bc8e9eabacfb9: Section 3, (3.8), p. 14.
