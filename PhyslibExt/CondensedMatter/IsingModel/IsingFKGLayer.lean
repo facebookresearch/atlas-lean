@@ -84,6 +84,27 @@ lemma ifk_spin_mono {a b : ConfigSpace V} (hab : a ≤ b) (x : V) : spin a x ≤
   · simp [ha, hb]
   · simp [ha, hb]
 
+/-- The energy `-∑ e ∈ E, bond s e - h * ∑ x ∈ S, spin s x` with bonds over any finite edge set `E`
+and field term over any finite site set `S` is submodular in the configuration `s`, for any real
+field `h`. -/
+private lemma ifk_bondField_submodular (E : Finset (Sym2 V)) (S : Finset V) (h : ℝ)
+    (a b : ConfigSpace V) :
+    (-(∑ e ∈ E, bond (a ⊔ b) e) - h * ∑ x ∈ S, spin (a ⊔ b) x)
+        + (-(∑ e ∈ E, bond (a ⊓ b) e) - h * ∑ x ∈ S, spin (a ⊓ b) x)
+      ≤ (-(∑ e ∈ E, bond a e) - h * ∑ x ∈ S, spin a x)
+        + (-(∑ e ∈ E, bond b e) - h * ∑ x ∈ S, spin b x) := by
+  have hbond : ∑ e ∈ E, bond a e + ∑ e ∈ E, bond b e
+      ≤ ∑ e ∈ E, bond (a ⊔ b) e + ∑ e ∈ E, bond (a ⊓ b) e := by
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    exact Finset.sum_le_sum (fun e _ => ifk_bond_supermodular a b e)
+  have hfield : ∑ x ∈ S, spin (a ⊔ b) x + ∑ x ∈ S, spin (a ⊓ b) x
+      = ∑ x ∈ S, spin a x + ∑ x ∈ S, spin b x := by
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    exact Finset.sum_congr rfl (fun x _ => (ifk_spin_modular a b x).symm)
+  have hfieldh : h * (∑ x ∈ S, spin (a ⊔ b) x) + h * (∑ x ∈ S, spin (a ⊓ b) x)
+      = h * (∑ x ∈ S, spin a x) + h * (∑ x ∈ S, spin b x) := by rw [← mul_add, ← mul_add, hfield]
+  linarith [hbond, hfieldh]
+
 variable [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
 omit [DecidableEq V] in
@@ -91,26 +112,23 @@ lemma ifk_hamiltonian_submodular (h : ℝ) (a b : ConfigSpace V) :
     hamiltonian G h (a ⊔ b) + hamiltonian G h (a ⊓ b)
       ≤ hamiltonian G h a + hamiltonian G h b := by
   unfold hamiltonian
-  have hbond : ∑ e ∈ G.edgeFinset, bond a e + ∑ e ∈ G.edgeFinset, bond b e
-      ≤ ∑ e ∈ G.edgeFinset, bond (a ⊔ b) e + ∑ e ∈ G.edgeFinset, bond (a ⊓ b) e := by
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_le_sum (fun e _ => ifk_bond_supermodular a b e)
-  have hfield : ∑ x, spin (a ⊔ b) x + ∑ x, spin (a ⊓ b) x = ∑ x, spin a x + ∑ x, spin b x := by
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun x _ => (ifk_spin_modular a b x).symm)
-  have hfieldh : h * (∑ x, spin (a ⊔ b) x) + h * (∑ x, spin (a ⊓ b) x)
-      = h * (∑ x, spin a x) + h * (∑ x, spin b x) := by rw [← mul_add, ← mul_add, hfield]
-  linarith [hbond, hfieldh]
+  exact ifk_bondField_submodular G.edgeFinset Finset.univ h a b
+
+/-- For `0 ≤ β`, if the energies satisfy `E₃ + E₄ ≤ E₁ + E₂`, then the Boltzmann factors satisfy
+`exp (-β * E₁) * exp (-β * E₂) ≤ exp (-β * E₃) * exp (-β * E₄)`. -/
+private lemma ifk_exp_mul_le_of_energy_le {β : ℝ} (hβ : 0 ≤ β) {E₁ E₂ E₃ E₄ : ℝ}
+    (hE : E₃ + E₄ ≤ E₁ + E₂) :
+    Real.exp (-β * E₁) * Real.exp (-β * E₂) ≤ Real.exp (-β * E₃) * Real.exp (-β * E₄) := by
+  rw [← Real.exp_add, ← Real.exp_add]
+  apply Real.exp_le_exp.mpr
+  nlinarith [mul_nonneg hβ (sub_nonneg.mpr hE)]
 
 omit [DecidableEq V] in
 lemma ifk_isingWeight_logSupermodular {β : ℝ} (hβ : 0 ≤ β) (h : ℝ) (a b : ConfigSpace V) :
     isingWeight G β h a * isingWeight G β h b
       ≤ isingWeight G β h (a ⊔ b) * isingWeight G β h (a ⊓ b) := by
   unfold isingWeight
-  rw [← Real.exp_add, ← Real.exp_add]
-  apply Real.exp_le_exp.mpr
-  have hsub := ifk_hamiltonian_submodular G h a b
-  nlinarith [mul_nonneg hβ (sub_nonneg.mpr hsub)]
+  exact ifk_exp_mul_le_of_energy_le hβ (ifk_hamiltonian_submodular G h a b)
 
 lemma ifk_isingProb_FKGLatticeCondition {β : ℝ} (hβ : 0 ≤ β) (h : ℝ) :
     FKGLatticeCondition (fun s => isingProb G β h s) := by
@@ -166,21 +184,7 @@ lemma ifk_fvEnergy_submodular (η : ConfigSpace (Site d)) (n : ℕ)
       ≤ fvEnergy η n B h τ + fvEnergy η n B h τ' := by
   unfold fvEnergy
   rw [ifk_glue_sup, ifk_glue_inf]
-  have hbond : ∑ e ∈ B, bond (glue η τ) e + ∑ e ∈ B, bond (glue η τ') e
-      ≤ ∑ e ∈ B, bond (glue η τ ⊔ glue η τ') e + ∑ e ∈ B, bond (glue η τ ⊓ glue η τ') e := by
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_le_sum (fun e _ => ifk_bond_supermodular (glue η τ) (glue η τ') e)
-  have hfield : ∑ x ∈ boxFinset d n, spin (glue η τ ⊔ glue η τ') x
-      + ∑ x ∈ boxFinset d n, spin (glue η τ ⊓ glue η τ') x
-      = ∑ x ∈ boxFinset d n, spin (glue η τ) x + ∑ x ∈ boxFinset d n, spin (glue η τ') x := by
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun x _ => (ifk_spin_modular (glue η τ) (glue η τ') x).symm)
-  have hfieldh : h * (∑ x ∈ boxFinset d n, spin (glue η τ ⊔ glue η τ') x)
-      + h * (∑ x ∈ boxFinset d n, spin (glue η τ ⊓ glue η τ') x)
-      = h * (∑ x ∈ boxFinset d n, spin (glue η τ) x)
-        + h * (∑ x ∈ boxFinset d n, spin (glue η τ') x) := by
-    rw [← mul_add, ← mul_add, hfield]
-  linarith [hbond, hfieldh]
+  exact ifk_bondField_submodular B (boxFinset d n) h (glue η τ) (glue η τ')
 
 lemma ifk_fvWeight_logSupermodular (η : ConfigSpace (Site d)) (n : ℕ)
     (B : Finset (Sym2 (Site d))) {β : ℝ} (hβ : 0 ≤ β) (h : ℝ)
@@ -188,10 +192,7 @@ lemma ifk_fvWeight_logSupermodular (η : ConfigSpace (Site d)) (n : ℕ)
     fvWeight η n B β h τ * fvWeight η n B β h τ'
       ≤ fvWeight η n B β h (τ ⊔ τ') * fvWeight η n B β h (τ ⊓ τ') := by
   unfold fvWeight
-  rw [← Real.exp_add, ← Real.exp_add]
-  apply Real.exp_le_exp.mpr
-  have hsub := ifk_fvEnergy_submodular η n B h τ τ'
-  nlinarith [mul_nonneg hβ (sub_nonneg.mpr hsub)]
+  exact ifk_exp_mul_le_of_energy_le hβ (ifk_fvEnergy_submodular η n B h τ τ')
 
 lemma ifk_fvProb_FKGLatticeCondition (η : ConfigSpace (Site d)) (n : ℕ)
     (B : Finset (Sym2 (Site d))) {β : ℝ} (hβ : 0 ≤ β) (h : ℝ) :
@@ -246,22 +247,7 @@ lemma ifk_fvEnergy_cross {η₁ η₂ : ConfigSpace (Site d)} (hη : η₁ ≤ �
       ≤ fvEnergy η₁ n B h a + fvEnergy η₂ n B h b := by
   unfold fvEnergy
   rw [ifk_glue_cross_inf hη, ifk_glue_cross_sup hη]
-  set a' := glue η₁ a
-  set b' := glue η₂ b
-  have hbond : ∑ e ∈ B, bond a' e + ∑ e ∈ B, bond b' e
-      ≤ ∑ e ∈ B, bond (a' ⊔ b') e + ∑ e ∈ B, bond (a' ⊓ b') e := by
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_le_sum (fun e _ => ifk_bond_supermodular a' b' e)
-  have hfield : ∑ x ∈ boxFinset d n, spin (a' ⊔ b') x
-      + ∑ x ∈ boxFinset d n, spin (a' ⊓ b') x
-      = ∑ x ∈ boxFinset d n, spin a' x + ∑ x ∈ boxFinset d n, spin b' x := by
-    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun x _ => (ifk_spin_modular a' b' x).symm)
-  have hfieldh : h * (∑ x ∈ boxFinset d n, spin (a' ⊔ b') x)
-      + h * (∑ x ∈ boxFinset d n, spin (a' ⊓ b') x)
-      = h * (∑ x ∈ boxFinset d n, spin a' x) + h * (∑ x ∈ boxFinset d n, spin b' x) := by
-    rw [← mul_add, ← mul_add, hfield]
-  linarith [hbond, hfieldh]
+  linarith [ifk_bondField_submodular B (boxFinset d n) h (glue η₁ a) (glue η₂ b)]
 
 lemma ifk_fvWeight_cross {η₁ η₂ : ConfigSpace (Site d)} (hη : η₁ ≤ η₂) (n : ℕ)
     (B : Finset (Sym2 (Site d))) {β : ℝ} (hβ : 0 ≤ β) (h : ℝ)
@@ -269,10 +255,7 @@ lemma ifk_fvWeight_cross {η₁ η₂ : ConfigSpace (Site d)} (hη : η₁ ≤ �
     fvWeight η₁ n B β h a * fvWeight η₂ n B β h b
       ≤ fvWeight η₁ n B β h (a ⊓ b) * fvWeight η₂ n B β h (a ⊔ b) := by
   unfold fvWeight
-  rw [← Real.exp_add, ← Real.exp_add]
-  apply Real.exp_le_exp.mpr
-  have hc := ifk_fvEnergy_cross hη n B h a b
-  nlinarith [mul_nonneg hβ (sub_nonneg.mpr hc)]
+  exact ifk_exp_mul_le_of_energy_le hβ (ifk_fvEnergy_cross hη n B h a b)
 
 lemma ifk_fvProb_cross {η₁ η₂ : ConfigSpace (Site d)} (hη : η₁ ≤ η₂) (n : ℕ)
     (B : Finset (Sym2 (Site d))) {β : ℝ} (hβ : 0 ≤ β) (h : ℝ)

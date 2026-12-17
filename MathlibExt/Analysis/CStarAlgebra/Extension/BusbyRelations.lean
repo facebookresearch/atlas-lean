@@ -90,6 +90,19 @@ theorem strongly_unitary_equivalent_refl
     star (outerQuotientMap (1 : 𝓜(ℂ, B)))
   rw [map_one, star_one, one_mul, mul_one]
 
+/-- Let `A` be a nonunital, possibly nonassociative semiring with a distributive complex scalar
+action and an additive star operation, and let `B` be a nonunital complex C*-algebra. Let `tau₁`
+and `tau₂` be Busby homomorphisms from `A` to `M(B)/B`. Strong unitary equivalence, restated with
+conjugation by the outer unitary as the star algebra automorphism `Unitary.conjStarAlgAut`:
+`tau₁` and `tau₂` are strongly unitarily equivalent iff, for some unitary `u` of `M(B)`, `tau₂`
+is `tau₁` followed by conjugation by the image of `u` in `M(B)/B`. -/
+private lemma stronglyUnitaryEquivalent_iff_conjStarAlgAut {tau₁ tau₂ : BusbyHom A B} :
+    StronglyUnitaryEquivalent tau₁ tau₂ ↔ ∃ u : unitary 𝓜(ℂ, B), ∀ a : A,
+      tau₂ a = Unitary.conjStarAlgAut ℂ (OuterMultiplier B)
+        (Unitary.map (StarMonoidHom.ofClass (outerQuotientMap (A := B))) u) (tau₁ a) := by
+  simp only [StronglyUnitaryEquivalent, Unitary.conjStarAlgAut_apply, Unitary.coe_map,
+    StarMonoidHom.ofClass_coe]
+
 /-- **Symmetry of strong Busby equivalence.** Let `A` be a nonunital, possibly nonassociative semiring
 with a distributive complex scalar action and an additive star operation, and let `B` be a nonunital
 complex C*-algebra. A Busby homomorphism is a complex nonunital star homomorphism `A → M(B)/B`,
@@ -99,29 +112,10 @@ theorem strongly_unitary_equivalent_symm
     {tau₁ tau₂ : BusbyHom A B}
     (h : StronglyUnitaryEquivalent tau₁ tau₂) :
     StronglyUnitaryEquivalent tau₂ tau₁ := by
-  let _ : CStarAlgebra (OuterMultiplier B) := outerMultiplierCStarAlgebra B
+  rw [stronglyUnitaryEquivalent_iff_conjStarAlgAut] at h ⊢
   obtain ⟨u, hu⟩ := h
-  let q := outerQuotientMap (A := B)
-  let qU : unitary (OuterMultiplier B) :=
-    Unitary.map (StarMonoidHom.ofClass q) u
-  refine ⟨star u, ?_⟩
-  intro a
-  have hua : tau₂ a =
-      Unitary.conjStarAlgAut ℂ (OuterMultiplier B) qU (tau₁ a) := by
-    simpa only [Unitary.conjStarAlgAut_apply, qU, Unitary.coe_map,
-      StarMonoidHom.ofClass_coe, q] using hu a
-  calc
-    tau₁ a =
-        (Unitary.conjStarAlgAut ℂ (OuterMultiplier B) qU).symm (tau₂ a) := by
-      rw [hua]
-      exact ((Unitary.conjStarAlgAut ℂ
-        (OuterMultiplier B) qU).symm_apply_apply (tau₁ a)).symm
-    _ = Unitary.conjStarAlgAut ℂ (OuterMultiplier B) (star qU) (tau₂ a) := by
-      rw [Unitary.conjStarAlgAut_symm]
-    _ = q ((star u : unitary 𝓜(ℂ, B)) : 𝓜(ℂ, B)) * tau₂ a *
-        star (q ((star u : unitary 𝓜(ℂ, B)) : 𝓜(ℂ, B))) := by
-      simp only [Unitary.conjStarAlgAut_apply, qU, Unitary.coe_star,
-        Unitary.coe_map, StarMonoidHom.ofClass_coe, map_star]
+  refine ⟨star u, fun a => ?_⟩
+  rw [hu a, map_star, ← Unitary.conjStarAlgAut_symm, StarAlgEquiv.symm_apply_apply]
 
 /-- **Transitivity of strong Busby equivalence.** Let `A` be a nonunital, possibly nonassociative
 semiring with a distributive complex scalar action and an additive star operation, and let `B` be a
@@ -134,37 +128,11 @@ theorem strongly_unitary_equivalent_trans
     (h₁₂ : StronglyUnitaryEquivalent tau₁ tau₂)
     (h₂₃ : StronglyUnitaryEquivalent tau₂ tau₃) :
     StronglyUnitaryEquivalent tau₁ tau₃ := by
-  let _ : CStarAlgebra (OuterMultiplier B) := outerMultiplierCStarAlgebra B
+  rw [stronglyUnitaryEquivalent_iff_conjStarAlgAut] at h₁₂ h₂₃ ⊢
   obtain ⟨u, hu⟩ := h₁₂
   obtain ⟨v, hv⟩ := h₂₃
-  let q := outerQuotientMap (A := B)
-  let qU : unitary (OuterMultiplier B) :=
-    Unitary.map (StarMonoidHom.ofClass q) u
-  let qV : unitary (OuterMultiplier B) :=
-    Unitary.map (StarMonoidHom.ofClass q) v
-  refine ⟨v * u, ?_⟩
-  intro a
-  have hua : tau₂ a =
-      Unitary.conjStarAlgAut ℂ (OuterMultiplier B) qU (tau₁ a) := by
-    simpa only [Unitary.conjStarAlgAut_apply, qU, Unitary.coe_map,
-      StarMonoidHom.ofClass_coe, q] using hu a
-  have hva : tau₃ a =
-      Unitary.conjStarAlgAut ℂ (OuterMultiplier B) qV (tau₂ a) := by
-    simpa only [Unitary.conjStarAlgAut_apply, qV, Unitary.coe_map,
-      StarMonoidHom.ofClass_coe, q] using hv a
-  calc
-    tau₃ a = Unitary.conjStarAlgAut ℂ (OuterMultiplier B) qV (tau₂ a) := hva
-    _ = Unitary.conjStarAlgAut ℂ (OuterMultiplier B) qV
-        (Unitary.conjStarAlgAut ℂ (OuterMultiplier B) qU (tau₁ a)) := by rw [hua]
-    _ = Unitary.conjStarAlgAut ℂ (OuterMultiplier B) (qV * qU) (tau₁ a) :=
-      (Unitary.conjStarAlgAut_mul_apply qV qU (tau₁ a)).symm
-    _ = q ((v * u : unitary 𝓜(ℂ, B)) : 𝓜(ℂ, B)) * tau₁ a *
-        star (q ((v * u : unitary 𝓜(ℂ, B)) : 𝓜(ℂ, B))) := by
-      have hProduct : ((qV * qU : unitary (OuterMultiplier B)) : OuterMultiplier B) =
-          q ((v * u : unitary 𝓜(ℂ, B)) : 𝓜(ℂ, B)) := by
-        simp only [qV, qU, Submonoid.coe_mul, Unitary.coe_map,
-          StarMonoidHom.ofClass_coe, map_mul q]
-      rw [Unitary.conjStarAlgAut_apply, hProduct]
+  refine ⟨v * u, fun a => ?_⟩
+  rw [hv a, hu a, map_mul, Unitary.conjStarAlgAut_mul_apply]
 
 /-- **Zero Busby homomorphism is trivial.** Let `A` be a nonunital, possibly nonassociative semiring
 with a distributive complex scalar action and an additive star operation, and let `B` be a nonunital

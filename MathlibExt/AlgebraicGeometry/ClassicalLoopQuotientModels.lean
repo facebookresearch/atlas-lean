@@ -76,17 +76,20 @@ def pairs (A₁ A₂ : AffinePresheaf B) : AffinePresheaf B where
   map_id R := by ext x <;> simp
   map_comp f g := by ext x <;> simp
 
+/-- For a commutative ring `B`, a group object `G` over `Spec B` and a morphism
+`f : R ⟶ S` of commutative `B`-algebras, the map `(loopSets B G).map f` sends the
+product of two lifted loop points `a b` over `R` to the product of their images. -/
+private lemma loopSets_map_mul {R S : CommAlgCat.{0} B} (f : R ⟶ S)
+    (a b : (loopSets B G).obj R) :
+    (loopSets B G).map f (a * b) = (loopSets B G).map f a * (loopSets B G).map f b :=
+  map_mul (GrpCat.uliftFunctor.{1, 0}.map ((loops B G).map f)).hom a b
+
 /-- The actual right action used to define the Grassmannian. -/
 def rightAction : pairs B (loopSets B G) (positiveSets B G) ⟶ loopSets B G where
   app R := TypeCat.ofHom fun x ↦ x.1 * (inclusion B G).app R x.2
   naturality {R S} f := by
     ext x
-    symm
-    change ULift.up ((loops B G).map f
-      (x.1.down * (positiveToLoop B G).app R x.2.down)) = _
-    rw [map_mul]
-    exact congrArg ULift.up (congrArg (fun y ↦ (loops B G).map f x.1.down * y)
-      (congrArg (fun h ↦ h x.2.down) ((positiveToLoop B G).naturality f).symm))
+    simp [pairs, loopSets_map_mul]
 
 /-- Forget the positive-loop factor in the actual action domain. -/
 def rightProjection : pairs B (loopSets B G) (positiveSets B G) ⟶
@@ -114,6 +117,14 @@ def convolutionActionDomain : AffinePresheaf B :=
   pairs B (pairs B (loopSets B G) (loopSets B G))
     (pairs B (positiveSets B G) (positiveSets B G))
 
+/-- For a commutative ring `B`, a group object `G` over `Spec B` and a morphism
+`f : R ⟶ S` of commutative `B`-algebras, the map `(loopSets B G).map f` sends the
+inverse of a lifted loop point `a` over `R` to the inverse of its image. -/
+private lemma loopSets_map_inv {R S : CommAlgCat.{0} B} (f : R ⟶ S)
+    (a : (loopSets B G).obj R) :
+    (loopSets B G).map f a⁻¹ = ((loopSets B G).map f a)⁻¹ :=
+  map_inv (GrpCat.uliftFunctor.{1, 0}.map ((loops B G).map f)).hom a
+
 /-- The middle and right positive-loop changes of trivialization. -/
 def convolutionAction : convolutionActionDomain B G ⟶
     pairs B (loopSets B G) (loopSets B G) where
@@ -122,27 +133,7 @@ def convolutionAction : convolutionActionDomain B G ⟶
       ((inclusion B G).app R x.2.1)⁻¹ * x.1.2 * (inclusion B G).app R x.2.2)
   naturality {R S} f := by
     ext x
-    symm
-    have h₁ := congrArg (fun h ↦ h x.2.1.down)
-      ((positiveToLoop B G).naturality f).symm
-    have h₂ := congrArg (fun h ↦ h x.2.2.down)
-      ((positiveToLoop B G).naturality f).symm
-    change (loops B G).map f ((positiveToLoop B G).app R x.2.1.down) =
-      (positiveToLoop B G).app S ((positiveLoops B G).map f x.2.1.down) at h₁
-    change (loops B G).map f ((positiveToLoop B G).app R x.2.2.down) =
-      (positiveToLoop B G).app S ((positiveLoops B G).map f x.2.2.down) at h₂
-    change (ULift.up ((loops B G).map f
-        (x.1.1.down * (positiveToLoop B G).app R x.2.1.down)),
-      ULift.up ((loops B G).map f
-        (((positiveToLoop B G).app R x.2.1.down)⁻¹ * x.1.2.down *
-          (positiveToLoop B G).app R x.2.2.down))) =
-      (ULift.up ((loops B G).map f x.1.1.down *
-        (positiveToLoop B G).app S ((positiveLoops B G).map f x.2.1.down)),
-      ULift.up (((positiveToLoop B G).app S
-        ((positiveLoops B G).map f x.2.1.down))⁻¹ *
-          (loops B G).map f x.1.2.down * (positiveToLoop B G).app S
-            ((positiveLoops B G).map f x.2.2.down)))
-    simp only [map_mul, map_inv, h₁, h₂]
+    simp [pairs, convolutionActionDomain, loopSets_map_mul, loopSets_map_inv]
 
 /-- Forget the actual changes of trivialization. -/
 def convolutionProjection : convolutionActionDomain B G ⟶
@@ -159,16 +150,7 @@ def productToGrassmannian : pairs B (loopSets B G) (loopSets B G) ⟶
   app R := TypeCat.ofHom fun x ↦ (quotient B G).app R (x.1 * x.2)
   naturality {R S} f := by
     ext x
-    have h := congrArg (fun t ↦ t (x.1 * x.2)) ((quotient B G).naturality f)
-    change (quotient B G).app S
-      ((loopSets B G).map f x.1 * (loopSets B G).map f x.2) =
-          (grassmannianPresheaf B G).map f ((quotient B G).app R (x.1 * x.2))
-    have hm : (loopSets B G).map f (x.1 * x.2) =
-        (loopSets B G).map f x.1 * (loopSets B G).map f x.2 := by
-      apply ULift.ext
-      exact map_mul ((loops B G).map f).hom _ _
-    rw [← hm]
-    exact h
+    simp [pairs, ← loopSets_map_mul]
 
 /-- Multiplication is invariant under both actual changes of trivialization. -/
 theorem multiplication_invariant :

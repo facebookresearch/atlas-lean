@@ -69,6 +69,19 @@ global minimizer on the feasible set, with no constraint qualification (Boyd and
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- Let `ι` be a finite type with decidable equality and `ℓ i` (`i : ι`) continuous linear
+functionals on the real normed space `E`. If a linear functional `φ` on `ι → ℝ` vanishes at
+`(ℓ i d)ᵢ` for every `d : E`, then its values `φ (Pi.single i 1)` on the standard basis are the
+coefficients of a vanishing combination of the functionals `ℓ i`. -/
+private lemma sum_smul_eq_zero_of_vanishing {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ℓ : ι → E →L[ℝ] ℝ) (φ : (ι → ℝ) →ₗ[ℝ] ℝ) (hφ : ∀ d, φ (fun i => ℓ i d) = 0) :
+    ∑ i, φ (Pi.single i 1) • ℓ i = 0 := by
+  ext d
+  have hexpand := LinearMap.congr_fun
+    ((Pi.basisFun ℝ ι).sum_dual_apply_smul_coord φ) (fun i => ℓ i d)
+  simp only [Pi.basisFun_apply] at hexpand
+  simpa [hφ d] using hexpand
+
 /-- Gordan alternative for continuous linear functionals: either they are
 jointly strictly negative somewhere, or some nontrivial nonnegative
 combination vanishes. Proved by strictly separating the negative orthant
@@ -194,49 +207,45 @@ private lemma gordan {ι : Type*} [Fintype ι] (ℓ : ι → E →L[ℝ] ℝ) :
         rw [div_mul_cancel₀ _ (ne_of_lt hneg)] at h2
         exact h2
       exact not_lt_of_ge hle hlt
-    have hexpand : ∀ v : ι → ℝ, v = ∑ j, v j • Pi.single j (1 : ℝ) := by
-      intro v
-      funext k
-      rw [Finset.sum_apply, Finset.sum_eq_single k _ (fun h => absurd (Finset.mem_univ k) h)]
-      · rw [Pi.smul_apply, Pi.single_eq_same, smul_eq_mul, mul_one]
-      · intro b _ hb
-        rw [Pi.smul_apply, Pi.single_eq_of_ne]
-        · exact smul_zero _
-        · exact Ne.symm hb
-    have hf_expand : ∀ v : ι → ℝ, f v = ∑ i, v i * p i := by
-      intro v
-      conv_lhs => rw [hexpand v, map_sum]
-      apply Finset.sum_congr rfl
-      intro i _
-      show f (v i • Pi.single i 1) = v i * p i
-      rw [map_smul, smul_eq_mul, ← hp_apply]
-    have hfun : ∑ i, p i • ℓ i = 0 := by
-      ext d
-      change (∑ i, p i • ℓ i) d = 0
-      have e1 : (∑ i, p i • ℓ i) d = ∑ i, p i * (ℓ i) d := by
-        rw [sum_apply]
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [smul_apply, smul_eq_mul]
-      have e2 : ∑ i, p i * (ℓ i) d = 0 := by
-        have hmem : Lmap d ∈ (L : Set (ι → ℝ)) := Lmap.mem_range_self d
-        have hz := hLker _ hmem
-        rw [hf_expand] at hz
-        rw [← hz]
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [hLmap, mul_comm]
-      rw [e1]
-      exact e2
+    have hfun : ∑ i, p i • ℓ i = 0 :=
+      sum_smul_eq_zero_of_vanishing ℓ f.toLinearMap fun d => hLker _ (Lmap.mem_range_self d)
     have hnz : p ≠ 0 := by
       intro hz
-      have h1' : ∑ i, (-1 : ℝ) * p i < u := by
-        have h1 := hUlt (fun _ => (-1 : ℝ)) (fun i => by simp)
-        rwa [hf_expand] at h1
-      rw [hz] at h1'
-      simp at h1'
+      have hf0 : f.toLinearMap = 0 :=
+        (Pi.basisFun ℝ ι).ext fun i => by simpa [hp_apply] using congrFun hz i
+      have h1 := hUlt (fun _ => (-1 : ℝ)) (fun i => by simp)
+      have h0 : f (fun _ => (-1 : ℝ)) = 0 := LinearMap.congr_fun hf0 _
       linarith [hu0]
     exact ⟨p, hpi, hnz, hfun⟩
+
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
+/-- Let `V` be an additive commutative monoid and an `ℝ`-module, and `v : Fin m → V` a family.
+Extending multipliers `c a ≥ 0` on the active constraints `{i // g i x = 0}` by zero to all
+of `Fin m` gives multipliers `lam i ≥ 0` with complementary slackness `lam i * g i x = 0` and
+`∑ i, lam i • v i = ∑ a, c a • v a`. -/
+private lemma exists_extend_active {m : ℕ} {g : Fin m → E → ℝ} {x : E}
+    (c : {i : Fin m // g i x = 0} → ℝ) (hc : ∀ a, 0 ≤ c a)
+    {V : Type*} [AddCommMonoid V] [Module ℝ V] (v : Fin m → V) :
+    ∃ lam : Fin m → ℝ, (∀ i, 0 ≤ lam i) ∧ (∀ i, lam i * g i x = 0) ∧
+      ∑ i, lam i • v i = ∑ a, c a • v a.val := by
+  classical
+  refine ⟨fun i => if h : g i x = 0 then c ⟨i, h⟩ else 0, fun i => ?_, fun i => ?_, ?_⟩
+  · dsimp only
+    split_ifs
+    · exact hc _
+    · exact le_refl 0
+  · dsimp only
+    split_ifs with h
+    · rw [h, mul_zero]
+    · exact zero_mul _
+  · have hact : ∀ a : {i // g i x = 0},
+        (if h : g a x = 0 then c ⟨a, h⟩ else 0) • v a = c a • v a := fun a => by
+      simp [a.property]
+    have hinact : ∀ a : {i // ¬ g i x = 0},
+        (if h : g a x = 0 then c ⟨a, h⟩ else 0) • v a = 0 := fun a => by
+      simp [a.property]
+    rw [← Fintype.sum_subtype_add_sum_subtype (fun i => g i x = 0)]
+    simp only [hact, hinact, Finset.sum_const_zero, add_zero]
 
 /--
 **Karush–Kuhn–Tucker conditions for inequality constraints.** Let $E$ be a finite-dimensional
@@ -409,73 +418,30 @@ theorem karush_kuhn_tucker_inequality
       exact hact_ne (funext hall0)
     · have hμpos : 0 < μ := lt_of_le_of_ne (hp_nonneg Option.none) (Ne.symm hμ0)
       have hμne : μ ≠ 0 := ne_of_gt hμpos
-      set lam : Fin m → ℝ := fun i =>
-        if h : g i x = 0 then p (Option.some ⟨i, h⟩) / μ else 0 with hlam
-      have hlam_val : ∀ a : A, lam a.val = p (Option.some a) / μ := by
-        intro a
-        simp only [hlam]
-        split_ifs with h
-        · show p (Option.some ⟨a.val, h⟩) / μ = p (Option.some a) / μ
-          rw [show (⟨a.val, h⟩ : A) = a from Subtype.ext rfl]
-        · exact absurd a.property h
-      refine ⟨lam, ?_, ?_, ?_⟩
-      · intro i
-        simp only [hlam]
-        split_ifs with h
-        · exact div_nonneg (hp_nonneg _) hμpos.le
-        · exact le_refl 0
-      · intro i
-        simp only [hlam]
-        split_ifs with h
-        · rw [h, mul_zero]
-        · exact zero_mul _
-      · rw [Fintype.sum_option] at hsum
-        have hdiv : μ⁻¹ • (p Option.none • ℓ Option.none +
-            ∑ j : A, p (Option.some j) • ℓ (some j)) = 0 := by
-          rw [hsum, smul_zero]
-        rw [smul_add, Finset.smul_sum] at hdiv
-        have e_none : μ⁻¹ • (p Option.none • ℓ Option.none) = fderiv ℝ f x := by
-          have h2 : μ⁻¹ • (p Option.none • ℓ Option.none) = ℓ Option.none := by
-            rw [hμ.symm, smul_smul, inv_mul_cancel₀ hμne, one_smul]
-          exact h2
-        have e_bridge : (∑ j : A, μ⁻¹ • (p (Option.some j) • ℓ (some j))) =
-            ∑ i, lam i • fderiv ℝ (g i) x := by
-          have e_term : ∀ j : A, μ⁻¹ • (p (Option.some j) • ℓ (some j)) =
-              (p (Option.some j) / μ) • fderiv ℝ (g j.val) x := by
-            intro j
-            calc μ⁻¹ • (p (Option.some j) • ℓ (some j))
-                = (μ⁻¹ * p (Option.some j)) • ℓ (some j) := by rw [smul_smul]
-              _ = (p (Option.some j) / μ) • ℓ (some j) := by
-                  rw [div_eq_mul_inv, mul_comm]
-              _ = (p (Option.some j) / μ) • fderiv ℝ (g j.val) x := by rfl
-          have e_reidx : (∑ j : A, (p (Option.some j) / μ) • fderiv ℝ (g j.val) x) =
-              ∑ i ∈ Finset.univ.filter (fun i => g i x = 0),
-                lam i • fderiv ℝ (g i) x := by
-            apply Finset.sum_nbij Subtype.val
-            · intro j _
-              rw [Finset.mem_filter]
-              exact ⟨Finset.mem_univ _, j.property⟩
-            · intro a₁ _ a₂ _ hij
-              exact Subtype.ext hij
-            · intro b hb
-              rw [Finset.mem_coe, Finset.mem_filter] at hb
-              exact ⟨⟨b, hb.2⟩, Finset.mem_coe.mpr (Finset.mem_univ _), rfl⟩
-            · intro j _
-              rw [hlam_val]
-          have e_filter : (∑ i ∈ Finset.univ.filter (fun i => g i x = 0),
-                lam i • fderiv ℝ (g i) x) = ∑ i, lam i • fderiv ℝ (g i) x := by
-            apply Finset.sum_subset (Finset.filter_subset _ _)
-            intro i _ hi
-            have hneg : ¬ g i x = 0 := fun h =>
-              hi (Finset.mem_filter.mpr ⟨Finset.mem_univ i, h⟩)
-            have hlam0 : lam i = 0 := by
-              simp only [hlam, dite_eq_right hneg]
-            rw [hlam0, zero_smul]
-          trans ∑ j : A, (p (Option.some j) / μ) • fderiv ℝ (g j.val) x
-          · exact Finset.sum_congr rfl (fun j _ => e_term j)
-          · rw [e_reidx, e_filter]
-        rw [e_none, e_bridge] at hdiv
-        exact hdiv
+      obtain ⟨lam, hlam_nonneg, hlam_slack, hlam_sum⟩ :=
+        exists_extend_active (fun a : A => p (Option.some a) / μ)
+          (fun a => div_nonneg (hp_nonneg _) hμpos.le) (fun i => fderiv ℝ (g i) x)
+      refine ⟨lam, hlam_nonneg, hlam_slack, ?_⟩
+      rw [hlam_sum]
+      rw [Fintype.sum_option] at hsum
+      have hdiv : μ⁻¹ • (p Option.none • ℓ Option.none +
+          ∑ j : A, p (Option.some j) • ℓ (some j)) = 0 := by
+        rw [hsum, smul_zero]
+      rw [smul_add, Finset.smul_sum] at hdiv
+      have e_none : μ⁻¹ • (p Option.none • ℓ Option.none) = fderiv ℝ f x := by
+        have h2 : μ⁻¹ • (p Option.none • ℓ Option.none) = ℓ Option.none := by
+          rw [hμ.symm, smul_smul, inv_mul_cancel₀ hμne, one_smul]
+        exact h2
+      have e_term : ∀ j : A, μ⁻¹ • (p (Option.some j) • ℓ (some j)) =
+          (p (Option.some j) / μ) • fderiv ℝ (g j.val) x := by
+        intro j
+        calc μ⁻¹ • (p (Option.some j) • ℓ (some j))
+            = (μ⁻¹ * p (Option.some j)) • ℓ (some j) := by rw [smul_smul]
+          _ = (p (Option.some j) / μ) • ℓ (some j) := by
+              rw [div_eq_mul_inv, mul_comm]
+          _ = (p (Option.some j) / μ) • fderiv ℝ (g j.val) x := by rfl
+      rw [e_none, Finset.sum_congr rfl (fun j _ => e_term j)] at hdiv
+      exact hdiv
 
 end MathlibExt.Analysis.Convex.KarushKuhnTucker
 
@@ -639,45 +605,10 @@ theorem karush_kuhn_tucker_mixed {E : Type*} [NormedAddCommGroup E] [NormedSpace
     have hφ_vanish : ∀ v : E, φ ((↑H : E →ₗ[ℝ] (Fin p → ℝ)) v) = 0 := by
       intro v
       exact (Submodule.mem_dualAnnihilator _).mp hφ_mem _ (LinearMap.mem_range_self _ _)
-    -- Expand `φ` on the standard basis to get coefficients.
+    -- The values of `φ` on the standard basis give a relation among the equality derivatives.
     set θ : Fin p → ℝ := fun j => φ (Pi.single j (1 : ℝ)) with hθ_def
-    have hexpand : ∀ v : Fin p → ℝ, v = ∑ j, v j • Pi.single j (1 : ℝ) := by
-      intro v
-      symm
-      trans ∑ j, Pi.single j (v j)
-      · apply Finset.sum_congr rfl
-        intro j _
-        rw [← Pi.single_smul, smul_eq_mul, mul_one]
-      · exact Finset.univ_sum_single v
-    have hφ_expand : ∀ v : Fin p → ℝ, φ v = ∑ j, v j * θ j := by
-      intro v
-      conv_lhs => rw [hexpand v, map_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [map_smul, smul_eq_mul, hθ_def]
-    have hθ_relation : ∑ j, θ j • (fderiv ℝ (h j) x) = 0 := by
-      ext v
-      have e1 : (∑ j, θ j • (fderiv ℝ (h j) x)) v
-          = ∑ j, θ j * (fderiv ℝ (h j) x) v := by
-        rw [sum_apply]
-        apply Finset.sum_congr rfl
-        intro j _
-        rw [smul_apply, smul_eq_mul]
-      have e2 : (∑ j, θ j * (fderiv ℝ (h j) x) v) = 0 := by
-        have hz := hφ_vanish v
-        rw [hφ_expand] at hz
-        rw [← hz]
-        apply Finset.sum_congr rfl
-        intro j _
-        have hj : ((↑H : E →ₗ[ℝ] (Fin p → ℝ)) v) j = (fderiv ℝ (h j) x) v := by
-          change H v j = _
-          rw [hH_apply]
-        rw [hj, mul_comm]
-      change (∑ j, θ j • fderiv ℝ (h j) x) v = (0 : E →L[ℝ] ℝ) v
-      rw [e1]
-      have hzero : (0 : E →L[ℝ] ℝ) v = 0 := rfl
-      rw [hzero]
-      exact e2
+    have hθ_relation : ∑ j, θ j • (fderiv ℝ (h j) x) = 0 :=
+      sum_smul_eq_zero_of_vanishing (fun j => fderiv ℝ (h j) x) φ hφ_vanish
     -- The relation forces `θ = 0` by independence.
     have hθ_zero : θ = 0 := by
       have hiff := Fintype.linearIndependent_iff (R := ℝ) (v := fun j : Fin p => fderiv ℝ (h j) x)
@@ -685,12 +616,8 @@ theorem karush_kuhn_tucker_mixed {E : Type*} [NormedAddCommGroup E] [NormedSpace
       funext j
       exact h0 j
     -- `θ = 0` forces `φ = 0`, contradiction.
-    have hφ_zero : φ = 0 := by
-      apply LinearMap.ext
-      intro v
-      have h := hφ_expand v
-      rw [hθ_zero] at h
-      simpa using h
+    have hφ_zero : φ = 0 :=
+      (Pi.basisFun ℝ (Fin p)).ext fun j => by simpa [hθ_def] using congrFun hθ_zero j
     exact hφ_ne hφ_zero
   -- Kernel of `H` and the family of restricted functionals for Gordan.
   set K : Submodule ℝ E := LinearMap.ker (↑H : E →ₗ[ℝ] (Fin p → ℝ)) with hK_def
@@ -1005,73 +932,14 @@ theorem karush_kuhn_tucker_mixed {E : Type*} [NormedAddCommGroup E] [NormedSpace
       rw [← hassoc]
       exact hsmul
     -- Extend the inequality multipliers by zero to inactive constraints.
-    set lam : Fin m → ℝ := fun i => if hi : g i x = 0 then (q (some ⟨i, hi⟩) / q none) else 0
-      with hlam_def
+    obtain ⟨lam, hlam_nonneg, hlam_slack, hlam_sum⟩ :=
+      exists_extend_active (fun a : A => q (some a) / q none)
+        (fun a => div_nonneg (hq_nonneg _) (le_of_lt hq_pos)) (fun i => fderiv ℝ (g i) x)
     set muF : Fin p → ℝ := fun j => mu' j / q none with hmuF_def
-    refine ⟨lam, muF, ?_, ?_, ?_⟩
-    · -- Nonnegativity.
-      intro i
-      by_cases hi : g i x = 0
-      · have hlam_i : lam i = q (some ⟨i, hi⟩) / q none := by simp [hlam_def, hi]
-        rw [hlam_i]
-        exact div_nonneg (hq_nonneg _) (le_of_lt hq_pos)
-      · have hlam_i : lam i = 0 := by simp [hlam_def, hi]
-        rw [hlam_i]
-    · -- Complementary slackness.
-      intro i
-      by_cases hi : g i x = 0
-      · have hlam_i : lam i = q (some ⟨i, hi⟩) / q none := by simp [hlam_def, hi]
-        rw [hlam_i, hi, mul_zero]
-      · have hlam_i : lam i = 0 := by simp [hlam_def, hi]
-        rw [hlam_i, zero_mul]
-    · -- Stationarity: the `Fin m` sum reduces to the active sum.
-      have hsum_eq : (∑ i : Fin m, lam i • (fderiv ℝ (g i) x))
-          = ∑ a : A, (q (some a) / q none) • (fderiv ℝ (g a.val) x) := by
-        -- First reduce `univ` to the active filter, then biject with `A`.
-        set s : Finset (Fin m) := Finset.filter (fun i => g i x = 0) Finset.univ with hs_def
-        have hsub : s ⊆ Finset.univ := Finset.filter_subset _ _
-        have hvanish : ∀ i ∈ Finset.univ, i ∉ s → lam i • (fderiv ℝ (g i) x) = 0 := by
-          intro i _ hi
-          have hne : ¬ g i x = 0 := by
-            intro hcon
-            apply hi
-            rw [hs_def, Finset.mem_filter]
-            exact ⟨Finset.mem_univ i, hcon⟩
-          have hlam0 : lam i = 0 := by simp [hlam_def, hne]
-          rw [hlam0, zero_smul]
-        have hsub_eq : (∑ i ∈ s, lam i • (fderiv ℝ (g i) x))
-            = ∑ i ∈ Finset.univ, lam i • (fderiv ℝ (g i) x) :=
-          Finset.sum_subset hsub hvanish
-        have hbij : (∑ a ∈ Finset.univ, (q (some a) / q none) • (fderiv ℝ (g a.val) x))
-            = ∑ i ∈ s, lam i • (fderiv ℝ (g i) x) := by
-          apply Finset.sum_bij (fun a _ => (a.val : Fin m))
-          · -- lands in `s`
-            intro a _
-            rw [hs_def, Finset.mem_filter]
-            exact ⟨Finset.mem_univ _, a.property⟩
-          · -- injective
-            intro a₁ _ a₂ _ h12
-            exact Subtype.ext h12
-          · -- surjective onto `s`
-            intro b hb
-            rw [hs_def, Finset.mem_filter] at hb
-            exact ⟨⟨b, hb.2⟩, Finset.mem_univ _, rfl⟩
-          · -- values agree
-            intro a _
-            have hlam_a : lam a.val = q (some a) / q none := by
-              have ha : g a.val x = 0 := a.property
-              simp [hlam_def, ha]
-            rw [hlam_a]
-        -- Combine: `univ Fin m = s = univ A` (as sums).
-        have huniv_eq : (∑ i : Fin m, lam i • (fderiv ℝ (g i) x))
-            = ∑ i ∈ s, lam i • (fderiv ℝ (g i) x) := by
-          rw [← hsub_eq]
-        have hA_eq : (∑ i ∈ s, lam i • (fderiv ℝ (g i) x))
-            = ∑ a : A, (q (some a) / q none) • (fderiv ℝ (g a.val) x) := by
-          rw [← hbij]
-        rw [huniv_eq, hA_eq]
-      rw [hsum_eq]
-      -- Goal now matches `hstatA` up to `muF` unfolding (definitional).
-      simpa [hmuF_def] using hstatA
+    refine ⟨lam, muF, hlam_nonneg, hlam_slack, ?_⟩
+    -- Stationarity: the `Fin m` sum reduces to the active sum.
+    rw [hlam_sum]
+    -- Goal now matches `hstatA` up to `muF` unfolding (definitional).
+    simpa [hmuF_def] using hstatA
 
 end MathlibExt.Analysis.Convex.KarushKuhnTucker
