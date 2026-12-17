@@ -32,7 +32,7 @@ The source's Section 4.2 states that $\pi'(P)(1-P)$ vanishes only for $P>p^\ast$
 
 The source's Observation 4.1 and Lemma 4.4 state that the only bifurcations are saddle-node bifurcations, in which a degenerate equilibrium appears and turns into a stable–unstable pair, or such a pair merges into a degenerate equilibrium and disappears, with no condition at the degenerate equilibrium; this can fail, see the Expansion.
 
-The source calls the unique equilibrium a Nash equilibrium: "When an equilibrium is unique, it is stable and therefore Nash; deviating from it would result in a loss to the individual" (after Lemma 3.4), the individual's payoff being (2.3), with a fraction $\epsilon$ of the population playing $P$ and the rest playing $P_0$; in the game $E(P,p)$ at the fixed uptake $p=P_0$ it is not one for $\epsilon>0$, see the Expansion.
+The source calls the unique equilibrium a Nash equilibrium, arguing that a unique equilibrium is stable, hence Nash, since an individual who departs from it loses (after Lemma 3.4), the individual's payoff being (2.3), with a fraction $\epsilon$ of the population playing $P$ and the rest playing $P_0$; in the game $E(P,p)$ at the fixed uptake $p=P_0$ it is not one for $\epsilon>0$, see the Expansion.
 
 Theorem 3.1 (ii) also bounds $P_0$ by $(\pi')^{-1}\bigl(\frac{1-r}{\epsilon}\bigr)$, which is undefined, see the Expansion.
 

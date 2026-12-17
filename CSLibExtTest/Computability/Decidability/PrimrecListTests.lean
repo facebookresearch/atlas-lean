@@ -45,8 +45,8 @@ example : addSucc (addSucc^[[0, 1, 2, 3, 4].length] []) ⊆ addSucc^[[0, 1, 2, 3
       · simp only [List.mem_cons, List.not_mem_nil, or_false]; omega
 
 example : Primrec fun p : ℕ × List ℕ => p.2.all (fun x => decide (x < p.1)) :=
-  primrec_list_all (Primrec.nat_lt.decide.comp₂ Primrec₂.right (Primrec.fst.comp₂ Primrec₂.left))
-    Primrec.snd
+  Primrec.list_all Primrec.snd
+    (Primrec.nat_lt.decide.comp₂ Primrec₂.right (Primrec.fst.comp₂ Primrec₂.left))
 
 example : ComputablePred fun l : List ℕ => 3 ∈ l :=
   computablePred_of_primrec_bool (primrec_memB.comp Primrec.id (Primrec.const 3))

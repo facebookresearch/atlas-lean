@@ -743,7 +743,7 @@ private theorem angle_exists (T K φ₀ φBar fStress fMem : ℝ) (m : ℝ → �
   exact scaled_exists g m Kg hg hg0 hgtop hm hmpos
 private theorem equilibrium_dynamics (T K φ₀ φBar fStress fMem : ℝ)
     (m : ℝ → ℝ) (hT : 0 < T) (hK : 0 < K) (hφ₀ : 0 < φ₀)
-    (hφ₀Bar : φ₀ < φBar) (hφBar : φBar < Real.pi)
+    (hφ₀Bar : φ₀ < φBar)
     (hm : ContinuousOn m angleDomain) (hmpos : ∀ x ∈ angleDomain, 0 < m x)
     (a b c : ℝ) (haeq : a = (Real.pi - φ₀) / 2 + (fStress - fMem) / (8 * T))
     (hatop : a < Real.pi / 2) (haBar : (Real.pi - φBar) / 2 < a)
@@ -758,7 +758,6 @@ private theorem equilibrium_dynamics (T K φ₀ φBar fStress fMem : ℝ)
       ¬ IsLyapunovStable (IsAngleSolution F) b angleDomain := by
   let F := angleField m T K φ₀ φBar fStress fMem
   have hφBar0 : 0 < φBar := hφ₀.trans hφ₀Bar
-  have hB0 : 0 < (Real.pi - φBar) / 2 := half_pos (sub_pos.mpr hφBar)
   have hBtop : (Real.pi - φBar) / 2 < Real.pi / 2 := by linarith
   have ha : a ∈ angleDomain := ⟨by linarith, hatop.le⟩
   have hb : b ∈ angleDomain := ⟨hc0.le.trans hcb.le, (hbBar.trans hBtop).le⟩
@@ -919,7 +918,7 @@ public theorem filament_angle_bistability (μT μTM φ₀ φBar v μA L : ℝ)
         IsAngleSolution (angleField m μT μTM φ₀ φBar fStress fMem) p ∧ p 0 = x := by
       exact angle_exists μT μTM φ₀ φBar fStress fMem m hK hφBar hm hmpos b c hcb hc0 hfac
     obtain ⟨hsa, hsc, hu, hub⟩ := equilibrium_dynamics μT μTM φ₀ φBar fStress fMem m
-      hμT hK hφ₀ hφ₀Bar hφBar hm hmpos a b c haeq hatop haBar hbBar hcb hc0 hfac hexists
+      hμT hK hφ₀ hφ₀Bar hm hmpos a b c haeq hatop haBar hbBar hcb hc0 hfac hexists
     exact ⟨a, b, c, haeq, hatop, haBar, hbBar, hcb, hc0, hzeros, hexists, hsa, hsc,
       hu, hub, fun x _ => edge_motion v μA L fStress fMem x hμA hL⟩
 

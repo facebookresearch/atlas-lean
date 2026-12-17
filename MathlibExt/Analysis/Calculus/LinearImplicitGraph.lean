@@ -55,8 +55,8 @@ a linear isomorphism, then its kernel, as a submodule of $E\times F$, is the gra
 map $x\mapsto-B^{-1}(A(x,0))$.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Proposition
-8.5.5, p. 55. The submodule identity for general modules is derived here from the source's
-existence and uniqueness of the Euclidean zero-level solution. -/
+8.5.5, p. 55, treats the Euclidean zero-level equation. The submodule identity for general
+modules follows here by solving the general block equation at right-hand side zero. -/
 theorem ker_eq_graph_of_snd_block_equiv (A : E × F →ₗ[R] G) (B : F ≃ₗ[R] G)
     (hB : A.comp (LinearMap.inr R E F) = B.toLinearMap) :
     A.ker = (-(B.symm.toLinearMap.comp (A.comp (LinearMap.inl R E F)))).graph := by
