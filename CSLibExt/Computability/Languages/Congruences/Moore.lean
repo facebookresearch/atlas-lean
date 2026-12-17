@@ -39,6 +39,7 @@ minimal automaton has the classes of reachable states as states.
 * `DFA.reindex_mooreDFA`: renaming the classes along `DFA.mooreEquiv` gives exactly
   `Cslib.Language.minimizedDFA M`, the semantic minimal automaton of
   `Congruences/Minimization.lean`.
+* `DFA.card_mooreState`: the quotient has one state per Nerode class of the language.
 -/
 
 @[expose] public section
@@ -324,5 +325,12 @@ theorem reindex_mooreDFA : DFA.reindex M.mooreEquiv M.mooreDFA = minimizedDFA M 
       leftQuotientEquivReachableResiduals_symm_val]
     change _ ↔ [] ∈ M.acceptsFrom p.1
     rw [mem_acceptsFrom, evalFrom_nil]
+
+/-- **Moore's automaton has one state per Nerode class.** For a DFA $M$ over a finite alphabet
+with finitely many states, Moore's minimal automaton of $M$ has exactly as many states as there
+are Nerode classes of the language accepted by $M$. -/
+theorem card_mooreState [Fintype (NerodeClass M.accepts)] :
+    Fintype.card M.MooreState = Fintype.card (NerodeClass M.accepts) :=
+  Fintype.card_congr (M.mooreEquiv.trans (nerodeClassEquivMinimizedState M).symm)
 
 end DFA
