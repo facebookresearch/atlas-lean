@@ -28,11 +28,12 @@ vanishing pressure force.
 A uniform stream of speed `U` along `e_z` past a sphere of radius `R` centred at the origin has
 the velocity potential `potential U R x = U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2`: the potential
 of the stream plus that of an axial dipole. Away from the origin its gradient is the closed form
-`velocity`, whose derivative `velocityDeriv` is symmetric and has zero trace. The flow is
-therefore incompressible and irrotational, and with the Bernoulli pressure `pressure` it solves
-the steady Euler equations. On the sphere the pressure depends on the inclination `θ` only
-through `sin θ ^ 2`, so the front and rear halves push equally and the pressure force vanishes:
-this is d'Alembert's paradox, `WantedExt.Physics.dAlembert_sphere`.
+`velocity`, whose derivative is symmetric and has zero trace. The flow is therefore
+incompressible and irrotational, and with the Bernoulli pressure `pressure` it solves the steady
+Euler equations. On the sphere the pressure depends on the inclination `θ` only through
+`sin θ ^ 2`, so the front and rear halves push equally and the pressure force vanishes: this is
+d'Alembert's paradox, which `FluidDynamics.SpherePotentialFlow.dAlembert_sphere_general` proves
+for every real density and `WantedExt.Physics.dAlembert_sphere` states for a positive one.
 
 ## ii. Key results
 
@@ -43,9 +44,10 @@ this is d'Alembert's paradox, `WantedExt.Physics.dAlembert_sphere`.
 - `FluidDynamics.SpherePotentialFlow.euler`: the velocity and the Bernoulli pressure solve the
   steady Euler equations without body force.
 - `FluidDynamics.SpherePotentialFlow.pressure_sphericalPoint`: the pressure on the sphere.
-- `FluidDynamics.SpherePotentialFlow.integral_pressure_force`: the pressure force on the sphere
-  vanishes.
-- `WantedExt.Physics.dAlembert_sphere`: d'Alembert's paradox for a sphere.
+- `FluidDynamics.SpherePotentialFlow.dAlembert_sphere_general`: d'Alembert's paradox for a
+  sphere, for every real density.
+- `WantedExt.Physics.dAlembert_sphere`: d'Alembert's paradox for a sphere, for a positive
+  density.
 
 ## iii. Table of contents
 
@@ -58,9 +60,8 @@ this is d'Alembert's paradox, `WantedExt.Physics.dAlembert_sphere`.
 
 ## iv. References
 
-- D. Tong, *Fluid Mechanics*, University of Cambridge lecture notes, §2.3.2 "Flow Around a
-  Sphere", Eqs. (2.27)–(2.30), and §2.3.3 "D'Alembert's Paradox", Eq. (2.31), pp. 34–39,
-  https://www.damtp.cam.ac.uk/user/tong/fluids/fluids.pdf.
+- [D. Tong, *Fluid Mechanics* (§2.3, p. 32; §2.3.2, Eqs. (2.27)–(2.30), pp. 34–36; §2.3.3,
+  Eq. (2.31), pp. 38–39)][tong2026fluids]
 -/
 
 @[expose] public section
@@ -74,18 +75,29 @@ namespace FluidDynamics.SpherePotentialFlow
 ## A. The potential and its velocity
 -/
 
-/-- The velocity potential `U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2` of a uniform stream of speed
-`U` along `e_z` past a sphere of radius `R` centred at the origin. -/
+/-- The function `U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2` on space, the velocity potential of a
+uniform stream of speed `U` along `e_z` past a sphere of radius `R` centred at the origin. At
+`x = 0` it is `0`. Tong writes it as `U * (r + R ^ 3 / (2 * r ^ 2)) * cos θ` in spherical
+coordinates `r > 0`, `θ` with polar axis `e_z`; the Cartesian form is derived here.
+
+Source: [D. Tong, *Fluid Mechanics* (§2.3.2, Eq. (2.30), p. 36)][tong2026fluids]. -/
 noncomputable def potential (U R : ℝ) (x : Space 3) : ℝ :=
   U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2
 
-/-- The closed form of the velocity `Space.grad (potential U R)` away from the origin. -/
+/-- The vector `U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) • e_z - (3 * U * R ^ 3 * x 2 / (2 * ‖x‖ ^ 5)) • x`,
+where `e_z = EuclideanSpace.single 2 1` and the point `x` is read as a vector through
+`Space.basis.repr`. At `x = 0`, where division by zero gives zero, it is `U • e_z`. Away from
+the origin, `grad_potential` shows that it is the gradient of `potential U R`; this closed form is
+derived here. -/
 noncomputable def velocity (U R : ℝ) (x : Space 3) : EuclideanSpace ℝ (Fin 3) :=
   (U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3))) • EuclideanSpace.single 2 1 -
     (3 * U * R ^ 3 * x 2 / (2 * ‖x‖ ^ 5)) • basis.repr x
 
-/-- The Bernoulli pressure `P_inf + ρ * U ^ 2 / 2 - ρ * ‖v‖ ^ 2 / 2` of the flow of velocity
-`v = Space.grad (potential U R)` and density `ρ`. -/
+/-- The function `P_inf + ρ * U ^ 2 / 2 - ρ * ‖Space.grad (potential U R) x‖ ^ 2 / 2` on space:
+the Bernoulli pressure of the flow of velocity `Space.grad (potential U R)` and density `ρ`, with
+one Bernoulli constant `ρ * U ^ 2 / 2 + P_inf` throughout the flow, as Tong takes it.
+
+Source: [D. Tong, *Fluid Mechanics* (§2.3.3, p. 38)][tong2026fluids]. -/
 noncomputable def pressure (ρ U P_inf R : ℝ) (x : Space 3) : ℝ :=
   P_inf + ρ * U ^ 2 / 2 - ρ * ‖Space.grad (potential U R) x‖ ^ 2 / 2
 
@@ -118,7 +130,13 @@ private lemma hasFDerivAt_coord (i : Fin 3) (x : Space 3) :
   (coordCLM i).hasFDerivAt.congr_of_eventuallyEq
     (Eventually.of_forall fun y => by rw [coordCLM_apply, coord_apply])
 
-/-- Away from the origin, the gradient of the potential is `velocity`. -/
+/-- For all real `U` and `R` and every point `x ≠ 0`, the gradient of `potential U R` at `x` is
+`velocity U R x`, that is
+`U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) • e_z - (3 * U * R ^ 3 * x 2 / (2 * ‖x‖ ^ 5)) • x`, with
+`e_z = EuclideanSpace.single 2 1` and `x` read as a vector through `Space.basis.repr`. Tong gives
+this velocity in spherical components; the Cartesian form is derived here.
+
+Source: [D. Tong, *Fluid Mechanics* (§2.3.2, Eqs. (2.29)–(2.30), p. 36)][tong2026fluids]. -/
 lemma grad_potential (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     Space.grad (potential U R) x = velocity U R x := by
   have hφ : HasFDerivAt (potential U R)
@@ -138,11 +156,11 @@ lemma grad_potential (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
   field_simp
   ring
 
-lemma grad_potential_eventuallyEq (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
+private lemma grad_potential_eventuallyEq (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     Space.grad (potential U R) =ᶠ[𝓝 x] velocity U R :=
   eventually_of_mem (isOpen_ne.mem_nhds hx) fun _ hy => grad_potential U R hy
 
-lemma contDiffOn_velocity (U R : ℝ) : ContDiffOn ℝ ∞ (velocity U R) {x | x ≠ 0} := by
+private lemma contDiffOn_velocity (U R : ℝ) : ContDiffOn ℝ ∞ (velocity U R) {x | x ≠ 0} := by
   have hn : ContDiffOn ℝ ∞ (fun y : Space 3 => ‖y‖) {x | x ≠ 0} :=
     contDiffOn_id.norm ℝ fun y hy => hy
   have hn0 : ∀ y ∈ {x : Space 3 | x ≠ 0}, ‖y‖ ≠ 0 := fun y hy => norm_ne_zero_iff.mpr hy
@@ -156,18 +174,18 @@ lemma contDiffOn_velocity (U R : ℝ) : ContDiffOn ℝ ∞ (velocity U R) {x | x
     exact mul_ne_zero two_ne_zero (pow_ne_zero 5 (hn0 y hy))
 
 /-- The velocity `Space.grad (potential U R)` is smooth away from the origin. -/
-lemma contDiffOn_grad_potential (U R : ℝ) :
+private lemma contDiffOn_grad_potential (U R : ℝ) :
     ContDiffOn ℝ ∞ (Space.grad (potential U R)) {x | x ≠ 0} :=
   (contDiffOn_velocity U R).congr fun _ hy => grad_potential U R hy
 
 /-- The Bernoulli pressure is smooth away from the origin. -/
-lemma contDiffOn_pressure (ρ U P_inf R : ℝ) :
+private lemma contDiffOn_pressure (ρ U P_inf R : ℝ) :
     ContDiffOn ℝ ∞ (pressure ρ U P_inf R) {x | x ≠ 0} := by
   unfold pressure
   exact contDiffOn_const.sub
     ((contDiffOn_const.mul ((contDiffOn_grad_potential U R).norm_sq ℝ)).div_const 2)
 
-lemma closure_exterior_subset {R : ℝ} (hR : 0 < R) :
+private lemma closure_exterior_subset {R : ℝ} (hR : 0 < R) :
     closure {x : Space 3 | R < ‖x‖} ⊆ {x | x ≠ 0} := fun _ hx =>
   norm_pos_iff.mp (hR.trans_le (closure_lt_subset_le continuous_const continuous_norm hx))
 
@@ -175,16 +193,17 @@ lemma closure_exterior_subset {R : ℝ} (hR : 0 < R) :
 ## B. The derivative of the velocity
 -/
 
-/-- The derivative of `velocity U R` at a point `x` other than the origin: the Hessian of the
-potential. -/
-noncomputable def velocityDeriv (U R : ℝ) (x : Space 3) :
+/-- The linear map `h ↦ c • (⟪x, h⟫ • e_z + h 2 • x + x 2 • h) + b • ⟪x, h⟫ • x` with
+`c = -(3 * U * R ^ 3 / (2 * ‖x‖ ^ 5))` and `b = 15 * U * R ^ 3 * x 2 / (2 * ‖x‖ ^ 7)`: the
+derivative of `velocity U R` at `x ≠ 0`. -/
+private noncomputable def velocityDeriv (U R : ℝ) (x : Space 3) :
     Space 3 →L[ℝ] EuclideanSpace ℝ (Fin 3) :=
   (-(3 * U * R ^ 3 / (2 * ‖x‖ ^ 5))) •
       ((innerSL ℝ x).smulRight (EuclideanSpace.single 2 1) +
         (coordCLM 2).smulRight (basis.repr x) + x 2 • basis.repr.toContinuousLinearMap) +
     (15 * U * R ^ 3 * x 2 / (2 * ‖x‖ ^ 7)) • (innerSL ℝ x).smulRight (basis.repr x)
 
-lemma velocityDeriv_apply (U R : ℝ) (x h : Space 3) (i : Fin 3) :
+private lemma velocityDeriv_apply (U R : ℝ) (x h : Space 3) (i : Fin 3) :
     velocityDeriv U R x h i =
       -(3 * U * R ^ 3 / (2 * ‖x‖ ^ 5)) *
           (⟪x, h⟫_ℝ * (if i = 2 then 1 else 0) + h 2 * x i + x 2 * h i) +
@@ -193,7 +212,7 @@ lemma velocityDeriv_apply (U R : ℝ) (x h : Space 3) (i : Fin 3) :
   split_ifs <;> ring
 
 /-- Away from the origin, the derivative of `velocity U R` is `velocityDeriv U R`. -/
-lemma hasFDerivAt_velocity (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
+private lemma hasFDerivAt_velocity (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     HasFDerivAt (velocity U R) (velocityDeriv U R x) x := by
   have ha := (((hasFDerivAt_inv_norm_cube hx).const_mul (U * R ^ 3 / 2)).const_add U).smul_const
     (EuclideanSpace.single (2 : Fin 3) (1 : ℝ))
@@ -208,7 +227,7 @@ lemma hasFDerivAt_velocity (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     rw [velocityDeriv_apply]
     fin_cases i <;> simp [coordCLM_apply, coord_apply] <;> field_simp <;> ring
 
-lemma hasFDerivAt_grad_potential (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
+private lemma hasFDerivAt_grad_potential (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     HasFDerivAt (Space.grad (potential U R)) (velocityDeriv U R x) x :=
   (hasFDerivAt_velocity U R hx).congr_of_eventuallyEq (grad_potential_eventuallyEq U R hx)
 
@@ -220,7 +239,11 @@ private lemma fderiv_apply_coord {f : Space 3 → EuclideanSpace ℝ (Fin 3)}
   rw [show (fun y => f y i) = ⇑(EuclideanSpace.proj (𝕜 := ℝ) i) ∘ f from rfl, hi.fderiv]
   rfl
 
-/-- Away from the origin, the velocity has zero divergence. -/
+/-- For all real `U` and `R` and every point `x ≠ 0`, the velocity `Space.grad (potential U R)`
+has zero divergence at `x`. Tong obtains the potential as a solution of the Laplace equation;
+the computation is derived here.
+
+Source: [D. Tong, *Fluid Mechanics* (§2.3, p. 32; §2.3.2, Eq. (2.27), p. 35)][tong2026fluids]. -/
 lemma div_grad_potential (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     Space.div (Space.grad (potential U R)) x = 0 := by
   have hf := hasFDerivAt_grad_potential U R hx
@@ -233,7 +256,10 @@ lemma div_grad_potential (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
   field_simp
   linear_combination (-15 * U * R ^ 3 * x 2) * hn
 
-/-- Away from the origin, the velocity has zero curl. -/
+/-- For all real `U` and `R` and every point `x ≠ 0`, the velocity `Space.grad (potential U R)`
+has zero curl at `x`. Tong's potential flows are irrotational; the computation is derived here.
+
+Source: [D. Tong, *Fluid Mechanics* (§2.3, p. 32)][tong2026fluids]. -/
 lemma curl_grad_potential (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     Space.curl (Space.grad (potential U R)) x = 0 := by
   have hf := hasFDerivAt_grad_potential U R hx
@@ -242,8 +268,13 @@ lemma curl_grad_potential (U R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     simp [Space.curl, Space.deriv_eq, fderiv_apply_coord hf, velocityDeriv_apply, basis_apply] <;>
     ring
 
-/-- Away from the origin, the velocity and the Bernoulli pressure solve the steady Euler
-equations `ρ (v · ∇) v = -∇p` without body force. -/
+/-- For all real `ρ`, `U`, `P_inf` and `R` and every point `x ≠ 0`, the velocity
+`v = Space.grad (potential U R)` and the pressure `p = pressure ρ U P_inf R` satisfy the steady
+Euler equations without body force at `x`: `ρ • fderiv ℝ v x (v x) = -Space.grad p x`, with the
+vector `v x` read as a point of space through `Space.basis.repr.symm`. Tong obtains this
+pressure from Bernoulli's principle; the Euler equations are derived here.
+
+Source: [D. Tong, *Fluid Mechanics* (§2.3.3, p. 38)][tong2026fluids]. -/
 lemma euler (ρ U P_inf R : ℝ) {x : Space 3} (hx : x ≠ 0) :
     ρ • fderiv ℝ (Space.grad (potential U R)) x
         (basis.repr.symm (Space.grad (potential U R) x)) =
@@ -263,53 +294,62 @@ lemma euler (ρ U P_inf R : ℝ) {x : Space 3} (hx : x ≠ 0) :
 ## C. Spherical coordinates
 -/
 
-/-- The unit radial vector at inclination `θ` and azimuth `α`. -/
+/-- The vector `(sin θ * cos α, sin θ * sin α, cos θ)`, the radial unit vector of spherical
+coordinates with polar axis `e_z`, inclination `θ` and azimuth `α`.
+
+Source: [D. Tong, *Fluid Mechanics* (§2.3.2, pp. 34–35)][tong2026fluids]. -/
 noncomputable def radialUnit (θ α : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![Real.sin θ * Real.cos α, Real.sin θ * Real.sin α, Real.cos θ]
 
-/-- The unit polar vector at inclination `θ` and azimuth `α`. -/
-noncomputable def polarUnit (θ α : ℝ) : EuclideanSpace ℝ (Fin 3) :=
+/-- The vector `(cos θ * cos α, cos θ * sin α, -sin θ)`, the polar unit vector at inclination `θ`
+and azimuth `α`. -/
+private noncomputable def polarUnit (θ α : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 ![Real.cos θ * Real.cos α, Real.cos θ * Real.sin α, -Real.sin θ]
 
-/-- The point of space with radius `r`, inclination `θ` and azimuth `α`. -/
+/-- The point of space with coordinates `r • radialUnit θ α`, that is
+`(r * sin θ * cos α, r * sin θ * sin α, r * cos θ)`. The radius is signed: for `r ≥ 0` this is
+the point at distance `r` from the origin with inclination `θ` from `e_z` and azimuth `α`, and for
+`r < 0` it is the reflection through the origin of the point at distance `-r`.
+
+Source: [D. Tong, *Fluid Mechanics* (§2.3.2, pp. 34–35)][tong2026fluids]. -/
 noncomputable def sphericalPoint (r θ α : ℝ) : Space 3 :=
   basis.repr.symm (r • radialUnit θ α)
 
-lemma repr_sphericalPoint (r θ α : ℝ) :
+private lemma repr_sphericalPoint (r θ α : ℝ) :
     basis.repr (sphericalPoint r θ α) = r • radialUnit θ α :=
   basis.repr.apply_symm_apply _
 
-lemma sphericalPoint_apply_two (r θ α : ℝ) : sphericalPoint r θ α 2 = r * Real.cos θ := by
+private lemma sphericalPoint_apply_two (r θ α : ℝ) : sphericalPoint r θ α 2 = r * Real.cos θ := by
   simp [sphericalPoint, radialUnit]
 
-lemma norm_radialUnit (θ α : ℝ) : ‖radialUnit θ α‖ = 1 := by
+private lemma norm_radialUnit (θ α : ℝ) : ‖radialUnit θ α‖ = 1 := by
   rw [EuclideanSpace.norm_eq, Real.sqrt_eq_one, Fin.sum_univ_three]
   simp [radialUnit, mul_pow, sq_abs]
   linear_combination Real.sin θ ^ 2 * Real.sin_sq_add_cos_sq α + Real.sin_sq_add_cos_sq θ
 
-lemma norm_sphericalPoint {r : ℝ} (hr : 0 ≤ r) (θ α : ℝ) : ‖sphericalPoint r θ α‖ = r := by
+private lemma norm_sphericalPoint {r : ℝ} (hr : 0 ≤ r) (θ α : ℝ) : ‖sphericalPoint r θ α‖ = r := by
   rw [sphericalPoint, LinearIsometryEquiv.norm_map, norm_smul, norm_radialUnit, mul_one,
     Real.norm_of_nonneg hr]
 
-lemma sphericalPoint_ne_zero {r : ℝ} (hr : 0 < r) (θ α : ℝ) : sphericalPoint r θ α ≠ 0 :=
+private lemma sphericalPoint_ne_zero {r : ℝ} (hr : 0 < r) (θ α : ℝ) : sphericalPoint r θ α ≠ 0 :=
   norm_pos_iff.mp ((norm_sphericalPoint hr.le θ α).symm ▸ hr)
 
-lemma inner_single_radialUnit (θ α : ℝ) :
+private lemma inner_single_radialUnit (θ α : ℝ) :
     ⟪EuclideanSpace.single 2 1, radialUnit θ α⟫_ℝ = Real.cos θ := by
   simp [EuclideanSpace.inner_single_left, radialUnit]
 
-lemma inner_single_polarUnit (θ α : ℝ) :
+private lemma inner_single_polarUnit (θ α : ℝ) :
     ⟪EuclideanSpace.single 2 1, polarUnit θ α⟫_ℝ = -Real.sin θ := by
   simp [EuclideanSpace.inner_single_left, polarUnit]
 
-lemma inner_radialUnit_self (θ α : ℝ) : ⟪radialUnit θ α, radialUnit θ α⟫_ℝ = 1 := by
+private lemma inner_radialUnit_self (θ α : ℝ) : ⟪radialUnit θ α, radialUnit θ α⟫_ℝ = 1 := by
   rw [real_inner_self_eq_norm_sq, norm_radialUnit, one_pow]
 
-lemma inner_radialUnit_polarUnit (θ α : ℝ) : ⟪radialUnit θ α, polarUnit θ α⟫_ℝ = 0 := by
+private lemma inner_radialUnit_polarUnit (θ α : ℝ) : ⟪radialUnit θ α, polarUnit θ α⟫_ℝ = 0 := by
   simp [radialUnit, polarUnit, PiLp.inner_apply, Fin.sum_univ_three]
   linear_combination Real.sin θ * Real.cos θ * Real.sin_sq_add_cos_sq α
 
-lemma velocity_sphericalPoint (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α : ℝ) :
+private lemma velocity_sphericalPoint (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α : ℝ) :
     velocity U R (sphericalPoint r θ α) =
       (U * (1 + R ^ 3 / (2 * r ^ 3))) • EuclideanSpace.single 2 1 -
         (3 * U * R ^ 3 * Real.cos θ / (2 * r ^ 3)) • radialUnit θ α := by
@@ -319,13 +359,13 @@ lemma velocity_sphericalPoint (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α : ℝ) :
   field_simp
 
 /-- The potential in spherical coordinates is `U * (r + R ^ 3 / (2 * r ^ 2)) * cos θ`. -/
-lemma potential_sphericalPoint (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α : ℝ) :
+private lemma potential_sphericalPoint (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α : ℝ) :
     potential U R (sphericalPoint r θ α) = U * (r + R ^ 3 / (2 * r ^ 2)) * Real.cos θ := by
   rw [potential, norm_sphericalPoint hr.le, sphericalPoint_apply_two]
   field_simp
 
 /-- The radial velocity is `U * (1 - R ^ 3 / r ^ 3) * cos θ`. -/
-lemma inner_grad_potential_radialUnit (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α : ℝ) :
+private lemma inner_grad_potential_radialUnit (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α : ℝ) :
     ⟪Space.grad (potential U R) (sphericalPoint r θ α), radialUnit θ α⟫_ℝ =
       U * (1 - R ^ 3 / r ^ 3) * Real.cos θ := by
   rw [grad_potential U R (sphericalPoint_ne_zero hr θ α), velocity_sphericalPoint U R hr,
@@ -335,7 +375,7 @@ lemma inner_grad_potential_radialUnit (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α 
   ring
 
 /-- The polar velocity is `-U * (1 + R ^ 3 / (2 * r ^ 3)) * sin θ`. -/
-lemma inner_grad_potential_polarUnit (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α : ℝ) :
+private lemma inner_grad_potential_polarUnit (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α : ℝ) :
     ⟪Space.grad (potential U R) (sphericalPoint r θ α), polarUnit θ α⟫_ℝ =
       -U * (1 + R ^ 3 / (2 * r ^ 3)) * Real.sin θ := by
   rw [grad_potential U R (sphericalPoint_ne_zero hr θ α), velocity_sphericalPoint U R hr,
@@ -344,7 +384,8 @@ lemma inner_grad_potential_polarUnit (U R : ℝ) {r : ℝ} (hr : 0 < r) (θ α :
   ring
 
 /-- On the sphere `‖x‖ = R`, the normal velocity vanishes. -/
-lemma inner_grad_potential_normal (U : ℝ) {R : ℝ} (hR : 0 < R) {x : Space 3} (hx : ‖x‖ = R) :
+private lemma inner_grad_potential_normal (U : ℝ) {R : ℝ} (hR : 0 < R) {x : Space 3}
+    (hx : ‖x‖ = R) :
     ⟪Space.grad (potential U R) x, R⁻¹ • basis.repr x⟫_ℝ = 0 := by
   have hx0 : x ≠ 0 := norm_pos_iff.mp (hx ▸ hR)
   rw [grad_potential U R hx0, velocity, real_inner_smul_right, inner_sub_left,
@@ -355,7 +396,7 @@ lemma inner_grad_potential_normal (U : ℝ) {R : ℝ} (hR : 0 < R) {x : Space 3}
   field_simp
   ring
 
-lemma norm_sq_grad_potential_sphericalPoint (U : ℝ) {R : ℝ} (hR : 0 < R) (θ α : ℝ) :
+private lemma norm_sq_grad_potential_sphericalPoint (U : ℝ) {R : ℝ} (hR : 0 < R) (θ α : ℝ) :
     ‖Space.grad (potential U R) (sphericalPoint R θ α)‖ ^ 2 =
       (3 * U * Real.sin θ / 2) ^ 2 := by
   have ha : U * (1 + R ^ 3 / (2 * R ^ 3)) = 3 * U / 2 := by
@@ -370,13 +411,18 @@ lemma norm_sq_grad_potential_sphericalPoint (U : ℝ) {R : ℝ} (hR : 0 < R) (θ
   linear_combination (-(9 / 4 : ℝ) * U ^ 2) * Real.sin_sq_add_cos_sq θ
 
 /-- On the sphere, the speed is `3 * U * |sin θ| / 2`. -/
-lemma norm_grad_potential_sphericalPoint {U R : ℝ} (hU : 0 < U) (hR : 0 < R) (θ α : ℝ) :
+private lemma norm_grad_potential_sphericalPoint {U R : ℝ} (hU : 0 < U) (hR : 0 < R) (θ α : ℝ) :
     ‖Space.grad (potential U R) (sphericalPoint R θ α)‖ = 3 * U * |Real.sin θ| / 2 := by
   rw [← Real.sqrt_sq (norm_nonneg _), norm_sq_grad_potential_sphericalPoint U hR,
     Real.sqrt_sq_eq_abs, abs_div, abs_mul, abs_mul, abs_of_pos hU, abs_two,
     abs_of_pos (by norm_num : (0 : ℝ) < 3)]
 
-/-- On the sphere, the pressure is `P_inf + ρ * U ^ 2 / 2 * (1 - 9 / 4 * sin θ ^ 2)`. -/
+/-- For `R > 0` and all real `ρ`, `U`, `P_inf`, `θ` and `α`, the pressure at the point
+`sphericalPoint R θ α` of the sphere of radius `R` centred at the origin, at inclination `θ` from
+`e_z` and azimuth `α`, is `P_inf + ρ * U ^ 2 / 2 * (1 - 9 / 4 * sin θ ^ 2)`. Tong states it for a
+positive density and speed; the other cases are derived here.
+
+Source: [D. Tong, *Fluid Mechanics* (§2.3.3, Eq. (2.31), p. 38)][tong2026fluids]. -/
 lemma pressure_sphericalPoint (ρ U P_inf : ℝ) {R : ℝ} (hR : 0 < R) (θ α : ℝ) :
     pressure ρ U P_inf R (sphericalPoint R θ α) =
       P_inf + ρ * U ^ 2 / 2 * (1 - (9 : ℝ) / 4 * Real.sin θ ^ 2) := by
@@ -384,7 +430,7 @@ lemma pressure_sphericalPoint (ρ U P_inf : ℝ) {R : ℝ} (hR : 0 < R) (θ α :
   ring
 
 /-- The pressure on the sphere takes the same value at `θ` and `π - θ`. -/
-lemma pressure_sphericalPoint_pi_sub (ρ U P_inf : ℝ) {R : ℝ} (hR : 0 < R) (θ α : ℝ) :
+private lemma pressure_sphericalPoint_pi_sub (ρ U P_inf : ℝ) {R : ℝ} (hR : 0 < R) (θ α : ℝ) :
     pressure ρ U P_inf R (sphericalPoint R θ α) =
       pressure ρ U P_inf R (sphericalPoint R (Real.pi - θ) α) := by
   rw [pressure_sphericalPoint ρ U P_inf hR, pressure_sphericalPoint ρ U P_inf hR, Real.sin_pi_sub]
@@ -394,7 +440,7 @@ lemma pressure_sphericalPoint_pi_sub (ρ U P_inf : ℝ) {R : ℝ} (hR : 0 < R) (
 -/
 
 /-- The velocity tends to `U e_z` as `‖x‖ → ∞`. -/
-lemma tendsto_grad_potential (U R : ℝ) :
+private lemma tendsto_grad_potential (U R : ℝ) :
     Tendsto (Space.grad (potential U R)) (comap (fun x : Space 3 => ‖x‖) atTop)
       (𝓝 (U • EuclideanSpace.single 2 1)) := by
   have hn : Tendsto (fun x : Space 3 => ‖x‖) (comap (fun x : Space 3 => ‖x‖) atTop) atTop :=
@@ -435,7 +481,7 @@ lemma tendsto_grad_potential (U R : ℝ) :
       ring
 
 /-- The pressure tends to `P_inf` as `‖x‖ → ∞`. -/
-lemma tendsto_pressure (ρ U P_inf R : ℝ) :
+private lemma tendsto_pressure (ρ U P_inf R : ℝ) :
     Tendsto (pressure ρ U P_inf R) (comap (fun x : Space 3 => ‖x‖) atTop) (𝓝 P_inf) := by
   have h := tendsto_const_nhds (x := P_inf + ρ * U ^ 2 / 2) |>.sub
     ((((tendsto_grad_potential U R).norm.pow 2).const_mul ρ).div_const 2)
@@ -454,7 +500,7 @@ private lemma integral_eq_zero_of_pi_sub {g : ℝ → ℝ} (hg : ∀ θ, g (Real
   simp only [hg, intervalIntegral.integral_neg, sub_self, sub_zero] at h
   linarith
 
-lemma integral_radialUnit (θ : ℝ) :
+private lemma integral_radialUnit (θ : ℝ) :
     ∫ α in (0 : ℝ)..(2 * Real.pi), radialUnit θ α =
       (2 * Real.pi * Real.cos θ) • EuclideanSpace.single 2 1 := by
   have h : ∀ α, radialUnit θ α =
@@ -471,7 +517,7 @@ lemma integral_radialUnit (θ : ℝ) :
   all_goals exact Continuous.intervalIntegrable (by fun_prop) _ _
 
 /-- The pressure force on the sphere vanishes. -/
-lemma integral_pressure_force (ρ U P_inf : ℝ) {R : ℝ} (hR : 0 < R) :
+private lemma integral_pressure_force (ρ U P_inf : ℝ) {R : ℝ} (hR : 0 < R) :
     ∫ θ in (0 : ℝ)..Real.pi, ∫ α in (0 : ℝ)..(2 * Real.pi),
       (pressure ρ U P_inf R (sphericalPoint R θ α) * R ^ 2 * Real.sin θ) •
         (R⁻¹ • basis.repr (sphericalPoint R θ α)) = 0 := by
@@ -483,19 +529,9 @@ lemma integral_pressure_force (ρ U P_inf : ℝ) {R : ℝ} (hR : 0 < R) :
   simp only [Real.sin_pi_sub, Real.cos_pi_sub]
   ring
 
-end FluidDynamics.SpherePotentialFlow
-
-/-!
-## F. D'Alembert's paradox
--/
-
-namespace WantedExt.Physics
-
-open FluidDynamics.SpherePotentialFlow
-
-/-- For `R, U, ρ > 0` and arbitrary `P_inf`, the potential flow past a sphere of radius `R`
-has zero total pressure force. The Cartesian potential
-`φ x = U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2` is
+/-- **D'Alembert's paradox for a sphere, for every density.** For `R, U > 0` and arbitrary real
+`ρ` and `P_inf`, the potential flow past a sphere of radius `R` has zero total pressure force. The
+Cartesian potential `φ x = U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2` is
 `U * (r + R ^ 3 / (2 * r ^ 2)) * cos θ` in spherical coordinates with polar axis `e_z`.
 The same gradient velocity and Bernoulli pressure are used in the exterior and on the sphere.
 
@@ -509,13 +545,14 @@ The same gradient velocity and Bernoulli pressure are used in the exterior and o
    `n = x / R`, inclination `θ ∈ [0, π]`, azimuth `α ∈ [0, 2π]`, and area element
    `R ^ 2 * sin θ dα dθ`.
 
-The positivity of `ρ` belongs to the physical setting; the proof does not use it.
+Tong takes a positive density. The case `ρ ≤ 0`, the smoothness on an open neighbourhood of the
+closed exterior, the Euler equations, the surface speed at every inclination and the explicit
+vector integral of the force are derived here. `WantedExt.Physics.dAlembert_sphere` is the
+source-shaped form, for `ρ > 0`.
 
-Source: D. Tong, *Fluid Mechanics*, University of Cambridge lecture notes, §§2.3.2–2.3.3,
-Eqs. (2.27)–(2.31), pp. 34–39; Cambridge University Press, Lectures on Theoretical Physics,
-Volume 4. -/
-theorem dAlembert_sphere {R U ρ P_inf : ℝ}
-    (hR : 0 < R) (hU : 0 < U) (_hρ : 0 < ρ) :
+Source: [D. Tong, *Fluid Mechanics* (§2.3.2, Eqs. (2.27)–(2.30), pp. 34–36; §2.3.3, Eq. (2.31),
+pp. 38–39)][tong2026fluids]. -/
+theorem dAlembert_sphere_general {R U ρ P_inf : ℝ} (hR : 0 < R) (hU : 0 < U) :
     let D : Set (Space 3) := {x | R < ‖x‖}
     let φ : Space 3 → ℝ := fun x => U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2
     let v : Space 3 → EuclideanSpace ℝ (Fin 3) := Space.grad φ
@@ -557,5 +594,69 @@ theorem dAlembert_sphere {R U ρ P_inf : ℝ}
     fun θ α _ => ⟨norm_grad_potential_sphericalPoint hU hR θ α,
       pressure_sphericalPoint ρ U P_inf hR θ α, pressure_sphericalPoint_pi_sub ρ U P_inf hR θ α⟩,
     neg_eq_zero.mpr (integral_pressure_force ρ U P_inf hR)⟩
+
+end FluidDynamics.SpherePotentialFlow
+
+/-!
+## F. D'Alembert's paradox
+-/
+
+namespace WantedExt.Physics
+
+open FluidDynamics.SpherePotentialFlow
+
+/-- For `R, U, ρ > 0` and arbitrary `P_inf`, the potential flow past a sphere of radius `R`
+has zero total pressure force. The Cartesian potential
+`φ x = U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2` is
+`U * (r + R ^ 3 / (2 * r ^ 2)) * cos θ` in spherical coordinates with polar axis `e_z`.
+The same gradient velocity and Bernoulli pressure are used in the exterior and on the sphere.
+
+1. The fields are smooth on an open neighbourhood of the closed exterior, the velocity has zero
+   divergence and curl there, and `ρ * (v · ∇) v = -∇p` holds in the exterior without body force.
+2. The radial and polar velocity components have the stated potential-flow formulas, the boundary
+   normal velocity is zero, and the velocity and pressure tend to `U e_z` and `P_inf` as `‖x‖ → ∞`.
+3. The surface speed is `3 * U * |sin θ| / 2`, the surface pressure is
+   `P_inf + ρ * U ^ 2 / 2 * (1 - 9 / 4 * sin θ ^ 2)`, and it is invariant under `θ ↦ π - θ`.
+4. The complete vector pressure force vanishes. Its spherical parametrization uses outward normal
+   `n = x / R`, inclination `θ ∈ [0, π]`, azimuth `α ∈ [0, 2π]`, and area element
+   `R ^ 2 * sin θ dα dθ`.
+
+Follows from `FluidDynamics.SpherePotentialFlow.dAlembert_sphere_general`, which holds for every
+real `ρ`; the hypothesis `0 < ρ` is unused and keeps the source's shape.
+
+Source: D. Tong, *Fluid Mechanics*, University of Cambridge lecture notes, §§2.3.2–2.3.3,
+Eqs. (2.27)–(2.31), pp. 34–39; Cambridge University Press, Lectures on Theoretical Physics,
+Volume 4. -/
+theorem dAlembert_sphere {R U ρ P_inf : ℝ}
+    (hR : 0 < R) (hU : 0 < U) (_hρ : 0 < ρ) :
+    let D : Set (Space 3) := {x | R < ‖x‖}
+    let φ : Space 3 → ℝ := fun x => U * (1 + R ^ 3 / (2 * ‖x‖ ^ 3)) * x 2
+    let v : Space 3 → EuclideanSpace ℝ (Fin 3) := Space.grad φ
+    let p : Space 3 → ℝ := fun x => P_inf + ρ * U ^ 2 / 2 - ρ * ‖v x‖ ^ 2 / 2
+    let e_z : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 2 1
+    let e_r : ℝ → ℝ → EuclideanSpace ℝ (Fin 3) := fun θ α =>
+      WithLp.toLp 2 ![Real.sin θ * Real.cos α, Real.sin θ * Real.sin α, Real.cos θ]
+    let e_θ : ℝ → ℝ → EuclideanSpace ℝ (Fin 3) := fun θ α =>
+      WithLp.toLp 2 ![Real.cos θ * Real.cos α, Real.cos θ * Real.sin α, -Real.sin θ]
+    let σ : ℝ → ℝ → ℝ → Space 3 := fun r θ α => Space.basis.repr.symm (r • e_r θ α)
+    (∃ N : Set (Space 3), IsOpen N ∧ closure D ⊆ N ∧
+      ContDiffOn ℝ ∞ v N ∧ ContDiffOn ℝ ∞ p N ∧
+      ∀ x ∈ N, Space.div v x = 0 ∧ Space.curl v x = 0) ∧
+    (∀ x ∈ D, ρ • (fderiv ℝ v x (Space.basis.repr.symm (v x))) = -Space.grad p x) ∧
+    (∀ (r θ α : ℝ), R ≤ r → θ ∈ Icc 0 Real.pi →
+      φ (σ r θ α) = U * (r + R ^ 3 / (2 * r ^ 2)) * Real.cos θ ∧
+      ⟪v (σ r θ α), e_r θ α⟫_ℝ = U * (1 - R ^ 3 / r ^ 3) * Real.cos θ ∧
+      ⟪v (σ r θ α), e_θ θ α⟫_ℝ = -U * (1 + R ^ 3 / (2 * r ^ 3)) * Real.sin θ) ∧
+    (∀ x : Space 3, ‖x‖ = R → ⟪v x, R⁻¹ • Space.basis.repr x⟫_ℝ = 0) ∧
+    Tendsto v (comap (fun x : Space 3 => ‖x‖) atTop) (𝓝 (U • e_z)) ∧
+    Tendsto p (comap (fun x : Space 3 => ‖x‖) atTop) (𝓝 P_inf) ∧
+    (∀ (θ α : ℝ), θ ∈ Icc 0 Real.pi →
+      ‖v (σ R θ α)‖ = 3 * U * |Real.sin θ| / 2 ∧
+      p (σ R θ α) = P_inf + ρ * U ^ 2 / 2 * (1 - (9 : ℝ) / 4 * Real.sin θ ^ 2) ∧
+      p (σ R θ α) = p (σ R (Real.pi - θ) α)) ∧
+    -(∫ θ in (0 : ℝ)..Real.pi, ∫ α in (0 : ℝ)..(2 * Real.pi),
+      (p (σ R θ α) * R ^ 2 * Real.sin θ) •
+        (R⁻¹ • Space.basis.repr (σ R θ α))) = 0 :=
+  dAlembert_sphere_general hR hU
 
 end WantedExt.Physics
