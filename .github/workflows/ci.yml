@@ -14,6 +14,14 @@ on:
   merge_group:
     types: [checks_requested]
   workflow_dispatch:
+    inputs:
+      work_lists_runner:
+        description: The runner of the work-lists job (ubuntu-latest tries the free standard runner)
+        type: choice
+        options:
+          - 16-core-ubuntu
+          - ubuntu-latest
+        default: 16-core-ubuntu
 
 permissions:
   contents: read
@@ -126,17 +134,16 @@ jobs:
           tar xzf "$RUNNER_TEMP/mathjax.tgz" -C "$RUNNER_TEMP/mathjax"
           echo "AUTOFORM_MATHJAX_DIR=$RUNNER_TEMP/mathjax/package" >> "$GITHUB_ENV"
 
-      - name: Typeset the read-back cards, titles and the site check's formulas with MathJax
+      - name: Typeset the read-back cards and titles with MathJax
         if: steps.scope.outputs.autoform_tests != 'false'
         working-directory: autoform
         env:
           AUTOFORM_REQUIRE_MATHJAX_TESTS: "1"
         run: >-
           uv run --frozen pytest -q
-          tests/ui/test_site_mathjax_node.py tests/ui/test_explorer_title_math.py tests/ui/test_site_check.py
+          tests/ui/test_site_mathjax_node.py tests/ui/test_explorer_title_math.py
 
-  # The graph as committed, with no Lean build. The wiki build's own check runs
-  # after `lean-facts` has unlinked any stale link, so it cannot catch one.
+  # The graph as committed, with no Lean build, and the graph scripts' tests.
   graph:
     name: check the graph
     # Pull requests skip this job (see `preflight`).
@@ -146,8 +153,13 @@ jobs:
     # about 1.7 times the longest. Merge groups ran it on the 16-core runner
     # until December 2026, in 7.3 minutes. A push to main and a manual dispatch
     # from main run it on the 16-core runner, as `build` (see `preflight`).
+    # The steps moved here from blueprint-pages.yml and graph-sync.yml add
+    # about 2 minutes off GitHub (December 2026, one core: the page check and
+    # the fast tests 1 each), 11 more when the slow tests run, and in a merge
+    # group the graph-sync check's 14 (on a real pair of main); 60 keeps a
+    # margin for a merge group that runs them all.
     runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       # Two commits deep: a pull request's merge commit and its first parent,
       # the base the move ledger is checked against.
@@ -200,8 +212,7 @@ jobs:
       # pull request and merge group: fragments have distinct names, so Git
       # merges them without the shared end-of-file conflict of one file, and
       # only this step checks them together before they merge. It runs
-      # scripts/card_moves.py (scripts/graph/card_moves.py, through its temporary
-      # shim), which needs no package and reads the ledger's
+      # scripts/graph/card_moves.py, which needs no package and reads the ledger's
       # files and, of the rest of the tree, only Git tree-entry metadata (names,
       # modes and types) for regular roadmap README.md files, not page contents:
       # its rows are checked as one logical ledger, by the
@@ -210,7 +221,7 @@ jobs:
       # independent of each other and of the base's fragments that sort after
       # them. What needs the rest of the tree, whether each move ends at a live
       # page of its article and whether every move since the base has its row,
-      # is the card script's, in the site build and `check the cards`. The base
+      # is scripts/graph/check_pages.py's, in `Check the pages the change touches`. The base
       # is the commit this checkout was made from: a pull request's merge
       # commit's first parent, and a merge group's base commit; one that cannot
       # be read stops the step. A push to main and a manual run check the
@@ -244,7 +255,169 @@ jobs:
               base=(--base "$GROUP_BASE")
               ;;
           esac
-          python3 scripts/card_moves.py check "${base[@]}"
+          python3 scripts/graph/card_moves.py check "${base[@]}"
+
+      # scripts/mathgraph-map.jsonl (docs/graph/maintaining.md#the-map), as blueprint-pages.yml checked it until its
+      # retirement: each line valid and, in a merge group, the map at the group's base commit the start of this one,
+      # unchanged, with each line appended since recording a page the change adds. A push to main and a manual run
+      # check the lines alone. It writes nothing.
+      - name: Check that the import map only grows
+        timeout-minutes: 5
+        env:
+          GROUP_BASE: ${{ github.event.merge_group.base_sha || '' }}
+        run: |
+          set -euo pipefail
+          base=()
+          if [[ -n "$GROUP_BASE" ]]; then
+            git cat-file -e "$GROUP_BASE^{commit}" 2> /dev/null || git fetch --no-tags --depth=1 origin "$GROUP_BASE"
+            base=(--base "$GROUP_BASE")
+          fi
+          uv run --locked --project "$AUTOFORM" python scripts/graph/check_mathgraph_map.py "${base[@]}"
+
+      # The commit the two report-only checks below compare with: a merge group's base commit, the commit a push moved
+      # main from, or a manual run's first parent, fetched when the checkout lacks it. Without one, they are skipped.
+      - name: Find the base commit
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GIVEN_BASE: ${{ github.event.merge_group.base_sha || github.event.before || '' }}
+        run: |
+          set -euo pipefail
+          base="${GIVEN_BASE:-$(git rev-parse --verify 'HEAD^1')}"
+          [[ "$base" =~ ^[0-9a-f]{40}$ ]] || { echo "No base commit for this run" >&2; exit 1; }
+          git cat-file -e "$base^{commit}" 2> /dev/null || git fetch --no-tags --depth=1 origin "$base"
+          echo "GRAPH_BASE=$base" >> "$GITHUB_ENV"
+
+      # Report-only, as the retired graph-sync.yml ran them: whether the graph is in step with the Lean (exit 1 when it
+      # is not, mostly for pages the next graph-sync batch writes), and the pages, annotation rows and ledger fragments
+      # the change touches (exit 1 on findings, 2 when the check cannot run). Their output names the change's files, so
+      # it is replayed with workflow commands stopped. Neither can fail this job. The Markdown packages both scripts
+      # import, markdown, pymdown-extensions and PyYAML (pymdown-extensions' dependency), are AutoformBot's, at
+      # autoform/uv.lock's versions and hashes.
+      # The graph sync runs in merge groups only, the backstop: it took 14 minutes on one core off GitHub on a real
+      # pair of main (December 2026), and the maintainers' batches run it off GitHub before every push.
+      - name: Check that the graph is in step with the Lean
+        if: env.GRAPH_BASE != '' && github.event_name == 'merge_group'
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          status=0
+          uv run --locked --project "$AUTOFORM" \
+            python scripts/graph/sync_wiki.py declarations --base "$GRAPH_BASE" --check \
+            --report build/graph-sync.json > build/graph-sync.txt 2>&1 || status=$?
+          token="graph-sync-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+          echo "::stop-commands::$token"
+          cat build/graph-sync.txt
+          printf '\n::%s::\n' "$token"
+          exit "$status"
+
+      # check_pages.py reads both commits from Git objects alone and refuses a partial clone, which this job's sparse
+      # checkout is: it runs from a clone of the two commits fetched whole, with only scripts/, the graph's roadmap
+      # README and its links' defaults checked out (the check compares the head's defaults with this checkout's).
+      - name: Check the pages the change touches
+        if: env.GRAPH_BASE != ''
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          pages="$RUNNER_TEMP/pages"
+          git init -q "$pages"
+          git -C "$pages" sparse-checkout set --no-cone /scripts/ "/$GRAPH_DIR/roadmap/README.md" \
+            "/$GRAPH_DIR/links/_defaults.json"
+          git -C "$pages" fetch -q --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            "$GITHUB_SHA" "$GRAPH_BASE"
+          git -C "$pages" -c advice.detachedHead=false checkout -q "$GITHUB_SHA"
+          status=0
+          uv run --locked --project "$AUTOFORM" \
+            python "$pages/scripts/graph/check_pages.py" --base "$GRAPH_BASE" --head HEAD \
+            --report build/check-pages.json > build/check-pages.txt 2>&1 || status=$?
+          token="check-pages-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+          echo "::stop-commands::$token"
+          cat build/check-pages.txt
+          printf '\n::%s::\n' "$token"
+          exit "$status"
+
+      - name: Keep the graph reports
+        if: always() && env.GRAPH_BASE != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: graph-sync
+          path: |
+            build/graph-sync.json
+            build/graph-sync.txt
+            build/check-pages.json
+            build/check-pages.txt
+          if-no-files-found: warn
+          retention-days: 3
+
+      # The graph scripts' unit tests, which blueprint-pages.yml ran until its retirement, with AutoformBot's locked
+      # packages and nothing else. These read the committed graph data, so they run every time.
+      - name: Test the graph scripts
+        timeout-minutes: 10
+        run: >-
+          uv run --locked --project "$AUTOFORM"
+          python -m unittest
+          scripts.graph.test_generate_wiki_navigation
+          scripts.graph.test_generate_wiki_docstrings
+          scripts.graph.test_check_mathgraph_map
+          scripts.graph.test_extract_v2_lean_dependencies
+          scripts.graph.test_blueprint_taxonomy
+          scripts.graph.test_check_pages
+          scripts.graph.test_graph_workflows
+
+      # The slow ones, minutes each, run only when what they test or read changed since the base, the merge group's
+      # base commit or the commit a push moved main from: scripts/, website/, AutoformBot, this workflow or the
+      # graph's annotations (graph/links/), which some of them check as committed. A manual run, or a base that cannot
+      # be read, runs them.
+      - name: Decide whether to run the slow graph script tests
+        id: slow
+        timeout-minutes: 5
+        env:
+          BASE: ${{ github.event.merge_group.base_sha || github.event.before || '' }}
+        run: |
+          set -euo pipefail
+          run=true
+          if [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] \
+              && { git cat-file -e "$BASE^{commit}" 2> /dev/null || git fetch --no-tags --depth=1 origin "$BASE"; } \
+              && git diff --quiet "$BASE" HEAD -- scripts website autoform .github/workflows/ci.yml graph/links; then
+            run=false
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+      # One process a suite, side by side, so that the step takes about as long as test_graph_batch alone; each log
+      # is printed whole once all have ended. bash starts a background command with SIGINT ignored, and
+      # test_regroup_folder interrupts its tool with SIGINT: `env --default-signal=INT` gives the signal back.
+      - name: Test the slow graph scripts
+        if: steps.slow.outputs.run != 'false'
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          suites=(scripts.graph.test_sync_wiki scripts.graph.test_cards scripts.graph.test_regroup_folder
+                  scripts.graph.test_graph_batch)
+          pids=()
+          for suite in "${suites[@]}"; do
+            env --default-signal=INT uv run --locked --project "$AUTOFORM" python -m unittest "$suite" \
+              > "$RUNNER_TEMP/$suite.log" 2>&1 &
+            pids+=("$!")
+          done
+          status=0
+          for i in "${!suites[@]}"; do
+            wait "${pids[$i]}" || { status=1; echo "::error title=${suites[$i]}::failed (its log follows)"; }
+          done
+          for suite in "${suites[@]}"; do
+            echo "::group::${suite}"
+            cat "$RUNNER_TEMP/$suite.log"
+            echo "::endgroup::"
+          done
+          exit "$status"
 
   # On a pull request, whether it needs `build` (scripts/ci_scope.py): one that
   # changes only graph data and documentation does not. Other runs skip this
@@ -326,6 +499,9 @@ jobs:
     # lake-build- key, or a checkpoint that the next push or dispatch resumes from.
     runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
     timeout-minutes: ${{ github.event_name == 'merge_group' && 120 || 360 }}
+    outputs:
+      # Whether this run makes the work lists: the work-lists job below starts only then.
+      work_lists: ${{ steps.decide.outputs.run }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -637,51 +813,207 @@ jobs:
           retention-days: 1
           compression-level: 0
 
-      # The work lists of main (docs/contributing/picking-work.md, Computing the lists), for work-data.yml, which
-      # downloads this run's `work-lists` artifact: on a push to main or a dispatch from main whose build passed, from
-      # that build, with blueprint-pages.yml's commands and checks (its `build the wiki` job). Readiness depends on the
-      # facts the Lean adds to the graph (`sync_wiki.py lean-facts`), so these come first, from the dependency dump of
-      # the v2 libraries built above; AutoformBot is the checkout's own autoform/, whose Lean files lean-facts leaves
-      # out. Pull requests and merge groups skip these steps. They can neither fail this job nor hold it past their
-      # timeouts: when one fails, the run has no `work-lists` artifact.
-      - name: Install uv
-        id: uv
+      # Whether this run makes the work lists of main (docs/contributing/picking-work.md, The job list), in the
+      # work-lists job below: a push to main does when the last published job list is LIST_AGE_HOURS old and something
+      # they read has changed since its commit, or when that list cannot be read; a dispatch from main always does.
+      # Pull requests and merge groups never do.
+      - name: Decide whether the work lists run
+        id: decide
         if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         continue-on-error: true
+        timeout-minutes: 5
+        env:
+          EVENT: ${{ github.event_name }}
+          JOB_LIST: https://github.com/facebookresearch/atlas-lean/releases/download/work-data/tasks.json.gz
+          LIST_AGE_HOURS: 4
+        run: |
+          set -uo pipefail
+          skip() { echo "::notice title=work lists skipped::$1"; exit 0; }
+          # What the work lists read: the graph, with the files of it kept in scripts/ (sync_wiki.py's GRAPH_FILES and
+          # GRAPH_FOLDERS), the v2 libraries and their pins, AutoformBot, their scripts and this file.
+          inputs=(graph scripts/taxonomy.json scripts/wiki-sync.json scripts/card-moves.jsonl
+                  scripts/mathgraph-map.jsonl scripts/card-moves.d MathlibExt CSLibExt PhyslibExt Domains WantedExt
+                  lakefile.toml lake-manifest.json lean-toolchain autoform scripts/graph
+                  scripts/checks/list_v2_modules.sh .github/workflows/ci.yml)
+          # The last published job list's commit and that commit's date, read without a token.
+          if [[ "$EVENT" != workflow_dispatch ]] \
+              && curl -fsSL --retry 1 --max-time 30 -o "$RUNNER_TEMP/tasks.json.gz" "$JOB_LIST" \
+              && last="$(gunzip -c "$RUNNER_TEMP/tasks.json.gz" | jq -r '"\(.commit) \(.commit_date)"')" \
+              && commit="${last%% *}" && made="${last#* }" \
+              && [[ "$commit" =~ ^[0-9a-f]{40}$ ]] \
+              && [[ "$made" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] \
+              && made_at="$(date -d "$made" +%s)" && age=$(( ($(date +%s) - made_at) / 3600 )) \
+              && (( age >= 0 ))  # a date that does not parse, or one in the future, runs them
+          then
+            (( age >= LIST_AGE_HOURS )) \
+              || skip "the last job list, from ${commit:0:12}, is $age h old; the next is due at $LIST_AGE_HOURS h"
+            # A failed fetch or diff runs them.
+            if timeout 60 git fetch --quiet --depth=1 --no-tags origin "$commit" \
+                && git diff --quiet "$commit" HEAD -- "${inputs[@]}"; then
+              skip "nothing the work lists read has changed since ${commit:0:12}, the last job list's commit"
+            fi
+          fi
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+  work-lists:
+    name: make the work lists
+    needs: build
+    # The work lists of main, for work-data.yml, which downloads this run's `work-lists` artifact: from this commit's
+    # build, which the build job saved, completed with the package modules it built but did not save. Readiness depends on the facts the Lean adds to the graph (`sync_wiki.py
+    # lean-facts`), so these come first, from the dependency dump of the v2 libraries; AutoformBot is the checkout's
+    # own autoform/, whose Lean files lean-facts leaves out. The job starts only when the build job's decision says
+    # so, and cannot fail the run: when a step fails, the run uploads no `work-lists` artifact and work-data.yml keeps
+    # the last job list. A dispatch from main may run it on the standard runner (work_lists_runner: ubuntu-latest) to
+    # see whether it fits there; pushes use the 16-core runner. GitHub runs a job whose `if` has no status check only
+    # when every job before it in the chain of needs succeeded, and `changes`, which the build job needs, is always
+    # skipped here: hence !cancelled() and the build job's own result.
+    if: >-
+      !cancelled() && needs.build.result == 'success' && needs.build.outputs.work_lists == 'true'
+      && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    continue-on-error: true
+    runs-on: ${{ github.event_name == 'workflow_dispatch' && inputs.work_lists_runner || '16-core-ubuntu' }}
+    timeout-minutes: 230
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The standard runner has 16 GB of memory: swap lets a dump that needs more finish, more slowly.
+      - name: Add swap for the dependency dump
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          sudo fallocate -l 16G /mnt/lean-swap
+          sudo chmod 600 /mnt/lean-swap
+          sudo mkswap /mnt/lean-swap
+          sudo swapon /mnt/lean-swap
+          free -h
+
+      - name: Install elan v4.2.4
+        run: |
+          set -euo pipefail
+          installer_dir="${RUNNER_TEMP}/elan-installer"
+          archive="${installer_dir}/elan-x86_64-unknown-linux-gnu.tar.gz"
+          mkdir -p "$installer_dir"
+          curl --fail --silent --show-error --location \
+            --proto '=https' --tlsv1.2 \
+            --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 \
+            https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz \
+            --output "$archive"
+          echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $archive" \
+            | sha256sum --check --strict
+          tar xzf "$archive" -C "$installer_dir"
+          "$installer_dir/elan-init" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch Mathlib cache
+        timeout-minutes: 15
+        run: lake exe cache get
+
+      # What the build job saved: this commit's own build, and the upstream packages' builds as they were when
+      # lake-manifest.json or the toolchain last changed (its key; it saves them only then).
+      - name: Restore package builds
+        timeout-minutes: 10
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .lake/packages/cslib/.lake/build
+            .lake/packages/Physlib/.lake/build
+          key: lake-deps-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}
+          fail-on-cache-miss: true
+
+      - name: Restore this commit's build
+        timeout-minutes: 10
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lake/build
+          key: lake-build-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}
+          fail-on-cache-miss: true
+
+      # The packages' saved builds lack the modules of theirs that the v2 libraries began to import later: the build
+      # job compiles those on each run but saves them nowhere, and the dump stops at the first one it cannot import.
+      # This commit's own build is complete, so Lake builds only those.
+      - name: Build the package modules the saved builds lack
+        timeout-minutes: 30
+        run: lake build
+
+      - name: Install uv
         timeout-minutes: 5
         uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           version: "0.12.1"
 
-      - name: Add the Lean-owned facts to the graph
-        id: lean-facts
-        if: success() && steps.uv.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 20
+      # One step each, so that a slow part shows by its name. Each limit is twice the step's time on main's push run
+      # 49673650622 (16-core runner, December 2026), rounded up to the minute: 43 s, 33.6, 10.1, 9.8 and 15.1 minutes,
+      # and 1 s for the upload.
+      - name: List the Mathlib declarations the graph credits
+        timeout-minutes: 2
+        run: uv run --locked --project autoform python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
+
+      # The dump reads only the v2 libraries' Lean, their pins, its own scripts and the declarations listed just
+      # above, so a dump of the same inputs is reused. Only this job saves one, and it runs on main alone: a cache saved
+      # on main is one that no pull request or merge group can write. The runner is part of the key, so that a dispatch
+      # on another runner makes its own dump, which is what tells whether the dump fits there.
+      - name: Restore the dependency dump
+        id: dump-cache
+        timeout-minutes: 5
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: v2-dependencies.jsonl.gz
+          key: work-lists-dump-${{ github.event_name == 'workflow_dispatch' && inputs.work_lists_runner || '16-core-ubuntu'
+            }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml',
+            'scripts/graph/dump_v2_dependencies.lean', 'scripts/checks/list_v2_modules.sh', 'build/mathlib-names.txt',
+            'MathlibExt/**/*.lean', 'CSLibExt/**/*.lean', 'PhyslibExt/**/*.lean', 'Domains/**/*.lean',
+            'WantedExt/**/*.lean') }}
+
+      # Its peak memory and time, as a notice anyone can read: what decides whether the standard runner will do.
+      - name: Dump the declarations' dependencies
+        id: dump
+        if: steps.dump-cache.outputs.cache-hit != 'true'
+        timeout-minutes: 68
+        env:
+          RUNNER_LABEL: ${{ github.event_name == 'workflow_dispatch' && inputs.work_lists_runner || '16-core-ubuntu' }}
         run: |
           set -euo pipefail
-          uv run --locked --project autoform python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
           scripts/checks/list_v2_modules.sh v2-modules.txt
-          lake env lean --run scripts/graph/dump_v2_dependencies.lean v2-modules.txt \
+          timer=()
+          if [[ -x /usr/bin/time ]]; then timer=(/usr/bin/time -o "$RUNNER_TEMP/dump-time" -f "%M %e"); fi
+          "${timer[@]}" lake env lean --run scripts/graph/dump_v2_dependencies.lean v2-modules.txt \
             build/mathlib-names.txt > v2-dependencies.jsonl
+          if [[ -s "$RUNNER_TEMP/dump-time" ]] && read -r kib seconds < "$RUNNER_TEMP/dump-time"; then
+            echo "::notice title=dependency dump::peak memory $(( kib / 1024 )) MiB, ${seconds%.*} s on $RUNNER_LABEL"
+          fi
           test -s v2-dependencies.jsonl
           gzip -9 v2-dependencies.jsonl
-          uv run --locked --project autoform python scripts/graph/extract_v2_lean_dependencies.py \
-            v2-dependencies.jsonl.gz build/lean-dependencies.json \
-            --registry build/mathlib-registry.json --names build/mathlib-names.txt
-          uv run --locked --project autoform python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json \
-            --registry build/mathlib-registry.json
+
+      - name: Save the dependency dump
+        if: steps.dump.outcome == 'success'
+        timeout-minutes: 5
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: v2-dependencies.jsonl.gz
+          key: ${{ steps.dump-cache.outputs.cache-primary-key }}
+
+      - name: Collapse the dependencies onto the graph's articles
+        timeout-minutes: 21
+        run: >-
+          uv run --locked --project autoform python scripts/graph/extract_v2_lean_dependencies.py
+          v2-dependencies.jsonl.gz build/lean-dependencies.json
+          --registry build/mathlib-registry.json --names build/mathlib-names.txt
+
+      - name: Add the Lean-owned facts to the graph
+        timeout-minutes: 20
+        run: >-
+          uv run --locked --project autoform python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json
+          --registry build/mathlib-registry.json
 
       # `autoform work list --json` and `autoform work nodes --json` as they print them, each one JSON object, checked
-      # as blueprint-pages.yml checks the ready tasks and the nodes still to expand: an autoform-work/v2 list with at
+      # as scripts/graph/work_tasks.py reads them: an autoform-work/v2 list with at
       # least one task, each with its node, article id, ready phase and Lean declarations (which only a statement
       # still to write may lack), no node or article id twice; and autoform-work-nodes/v1 nodes, each with an id on
       # one line, none twice and none also a task.
       - name: List the ready tasks and the nodes still to expand
-        id: work-lists
-        if: success() && steps.lean-facts.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 31
         run: |
           set -euo pipefail
           # The vault by name: a directory roadmap/ at the root would make `.` ambiguous.
@@ -724,9 +1056,7 @@ jobs:
             build/graph-tasks.json
 
       - name: Upload the work lists
-        if: success() && steps.work-lists.outcome == 'success'
-        continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 1
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: work-lists

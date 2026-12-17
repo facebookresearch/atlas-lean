@@ -51,6 +51,13 @@ private theorem isOpen_rightRoom {S : Set (ℝ × ℝ)} {c n : ℝ}
   filter_upwards [hS.mem_nhds hp.1, hnear] with q hq hKq
   exact ⟨hq, hvol.trans_le (measure_mono hKq)⟩
 
+/-- If `(x₀, y₀) ∈ P`, every point of `P ∪ Icc x₀ (x₀ + c) ×ˢ {y₀}` with `p.1 ≤ x₀` is in `P`. -/
+private theorem mem_of_mem_union_segment_of_le {P : Set (ℝ × ℝ)} {x₀ y₀ c : ℝ} {p : ℝ × ℝ}
+    (hmem : (x₀, y₀) ∈ P) (hp : p ∈ P ∪ Icc x₀ (x₀ + c) ×ˢ {y₀}) (hpx : p.1 ≤ x₀) : p ∈ P :=
+  hp.elim id fun hs => by
+    have he : p = (x₀, y₀) := Prod.ext (le_antisymm hpx hs.1.1) hs.2
+    exact he.symm ▸ hmem
+
 private theorem rightRoom_avoids {S P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ}
     (hmem : (x₀, y₀) ∈ P) (hright : ∀ p ∈ P, p.1 ≤ x₀) (hc : 0 ≤ c) (hn : 0 < n)
     (hS : IsOpen S) (hSn : S ⊆ Icc 0 n ×ˢ Icc 0 n)
@@ -89,21 +96,15 @@ private theorem rightRoom_avoids {S P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ}
   refine ⟨F, g, ?_, ?_, ?_⟩
   · intro p hp q hq hqp
     by_cases hpx : p.1 ≤ x₀
-    · have hpP : p ∈ P := hp.elim id fun hs => by
-        have he : p = (x₀, y₀) := Prod.ext (le_antisymm hpx hs.1.1) hs.2
-        exact he.symm ▸ hmem
+    · have hpP : p ∈ P := mem_of_mem_union_segment_of_le hmem hp hpx
       have hqx : q.1 ≤ x₀ := hqp.le.trans hpx
-      have hqP : q ∈ P := hq.elim id fun hs => by
-        have he : q = (x₀, y₀) := Prod.ext (le_antisymm hqx hs.1.1) hs.2
-        exact he.symm ▸ hmem
+      have hqP : q ∈ P := mem_of_mem_union_segment_of_le hmem hq hqx
       rw [hF _ hpx, hF _ hqx]
       exact hf p hpP q hqP hqp
     · have hpx' : x₀ < p.1 := lt_of_not_ge hpx
       have hpseg := hp.resolve_left fun hpP => hpx (hright p hpP)
       by_cases hqx : q.1 ≤ x₀
-      · have hqP : q ∈ P := hq.elim id fun hs => by
-          have he : q = (x₀, y₀) := Prod.ext (le_antisymm hqx hs.1.1) hs.2
-          exact he.symm ▸ hmem
+      · have hqP : q ∈ P := mem_of_mem_union_segment_of_le hmem hq hqx
         have hqf : x₀ - q.1 ≤ f x₀ - f q.1 := by
           rcases hqx.eq_or_lt with he | hlt
           · simp [he]
@@ -139,16 +140,12 @@ private theorem rightRoom_avoids {S P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ}
       · exact (hq.resolve_left h).2.symm
     simpa only [hpy, hqy] using hg _ hp' _ hq' (by simpa only [hpy, hqy] using hqp)
   · intro p hp
-    rcases hp with hp | hp
-    · rw [hF _ (hright p hp)]
-      exact (hfg p hp).1
-    · have hpy : p.2 = y₀ := hp.2
-      rw [hpy]
-      rcases hp.1.1.eq_or_lt with hpx | hpx
-      · rw [← hpx, hF _ le_rfl]
-        exact (hfg (x₀, y₀) hmem).1
-      · rw [hF' _ hpx]
-        exact (huU _ (hshift _ hp.1)).1
+    by_cases hpx : p.1 ≤ x₀
+    · rw [hF _ hpx]
+      exact (hfg p (mem_of_mem_union_segment_of_le hmem hp hpx)).1
+    · have hpseg := hp.resolve_left fun hpP => hpx (hright p hpP)
+      rw [hF' _ (lt_of_not_ge hpx), mem_singleton_iff.1 hpseg.2]
+      exact (huU _ (hshift _ hpseg.1)).1
 
 private theorem volume_rightRoom_loss_le {S : Set (ℝ × ℝ)} {c n : ℝ}
     (hS : IsOpen S) (hSn : S ⊆ Icc 0 n ×ˢ Icc 0 n) (hc : 0 ≤ c) (hn : 0 ≤ n) :

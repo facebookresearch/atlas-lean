@@ -336,7 +336,7 @@ theorem euler_tree {G : SimpleGraph V} (hG : G.IsTree) :
     (Nat.card V : ℤ) - G.edgeSet.ncard + faceCount G = 2 ∧ faceCount G = 1 := by
   refine ⟨euler_connected hG.connected, faceCount_eq_one_of_isAcyclic hG.isAcyclic⟩
 
-omit [DecidableEq V] in
+omit [DecidableEq V] [Finite V] in
 theorem nullity_eq_cyclomaticNumber {G : SimpleGraph V} [Fintype V] [Fintype G.edgeSet]
     (hG : G.Connected) :
     nullity G = cyclomaticNumber G := by
@@ -345,7 +345,7 @@ theorem nullity_eq_cyclomaticNumber {G : SimpleGraph V} [Fintype V] [Fintype G.e
   congr 1
   rw [Set.ncard_eq_toFinset_card', edgeFinset]
 
-omit [DecidableEq V] in
+omit [Finite V] [DecidableEq V] in
 theorem faceCount_eq_cyclomaticNumber_add_one {G : SimpleGraph V} [Fintype V]
     [Fintype G.edgeSet] (hG : G.Connected) :
     faceCount G = cyclomaticNumber G + 1 := by

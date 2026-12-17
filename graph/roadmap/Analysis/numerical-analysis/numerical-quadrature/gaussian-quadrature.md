@@ -1,6 +1,6 @@
 # Gaussian quadrature
 
-Let $w$ be a weight function on $[a, b]$ and $n \ge 0$. The *Gaussian quadrature* with $n + 1$ nodes for the weight $w$ is the [quadrature rule](quadrature-rule.md)
+Let $w$ be a [weight function](weight-functions-and-exactness/weight-function.md) on $[a, b]$ and $n \ge 0$. The *Gaussian quadrature* with $n + 1$ nodes for the weight $w$ is the [quadrature rule](quadrature-rule.md)
 
 $$\int_a^b f(x)\, w(x)\, dx \approx \sum_{i=0}^{n} A_i f(x_i)$$
 
@@ -9,6 +9,7 @@ whose nodes $x_0, \dots, x_n$ are the zeros of a nonzero polynomial of degree $n
 ## Depends on
 
 - [Quadrature rule](quadrature-rule.md)
+- [Weight function](weight-functions-and-exactness/weight-function.md)
 - [Orthogonal polynomial for a weight](orthogonal-polynomial-for-a-weight.md)
 - [Interpolatory quadrature rules](interpolatory-quadrature.md)
 - [Zeros of orthogonal polynomials](zeros-of-orthogonal-polynomials.md)

@@ -13,8 +13,7 @@ exits 2, as it needs a clone that has the blobs of both commits; it runs git wit
 --files keeps only the changed paths it lists, by their path from the repository's root, and the findings about them;
 `--files -` reads the list from standard input, one path a line.
 
-Errors are what the site's build (Blueprint Pages: `build the wiki` and `check the cards`) fails on or publishes
-broken, on what the change touches:
+Errors are what the site's build fails on or publishes broken, on what the change touches:
 
 - a changed page that Autoform's check of what the site may publish refuses (sync_wiki.published), which the site
   shows as typed, with no link or heading; a changed page that is a symbolic link or in a folder that is one;
@@ -70,7 +69,7 @@ prints or reports has its control characters and bytes that are not UTF-8 escape
 
 It reads the rows with this checkout's tools and the site's Markdown with the extensions this checkout's
 scripts/graph/site_markdown.yml lists, as the graph-sync check does. Run it with a Python that has Autoform installed
-from autoform/ and those Markdown extensions (see blueprint-pages.yml).
+from autoform/ and those Markdown extensions (AutoformBot's locked environment has them).
 """
 
 from __future__ import annotations
@@ -1055,7 +1054,7 @@ class Check:
 
     def left_anchors(self, side: Side) -> dict[str, set[str]]:
         """By folder address, the anchors of the statements the move ledger moves or retires out of it, which
-        website/hooks/card_pages.py keeps on its page."""
+        the site keeps on its page."""
         if side.commit not in self._left:
             found: dict[str, set[str]] = {}
             try:

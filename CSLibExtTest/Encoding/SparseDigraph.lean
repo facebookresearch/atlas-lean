@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Encoding.SparseDigraph
+import Mathlib.Data.Fintype.Perm
 
 open Digraph.SparseEncoding
 
@@ -36,5 +37,8 @@ example {m n : ℕ} (h : 2 * m ≤ n) (π : Equiv.Perm (Fin m)) (u v : Fin n)
 -- Four bits cannot encode even the degree-one class on nine vertices.
 example : ¬Nonempty (Bounded 9 1 ↪ (Fin 4 → Bool)) := by
   rintro ⟨E⟩
-  have h := factorial_le_pow_of_embedding (m := 4) (by decide) (le_refl 1) E
+  have h : Nat.factorial 4 ≤ 2 ^ 4 := by
+    simpa [Fintype.card_perm] using
+      Fintype.card_le_of_embedding
+        ((permutationMatching (m := 4) (by decide) (le_refl 1)).trans E)
   exact (by decide : ¬(Nat.factorial 4 ≤ 2 ^ 4)) h

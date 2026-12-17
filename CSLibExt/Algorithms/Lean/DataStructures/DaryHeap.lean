@@ -389,38 +389,52 @@ def darySmallestChild {α : Type u} [LinearOrder α]
     (a : Array α) (d i : Nat) : Option Nat :=
   darySmallestChildFrom a d i 0
 
+/-- One step of the smallest-child scan. Let `a` be an array over a linearly ordered type. If
+scanning the offsets from `start` selects `c`, then `start < d`, the child `daryChild d i start`
+of `i` at offset `start` is a valid index of `a`, and either `c` is that child and its entry is
+at most the entry at any valid index selected by scanning the offsets from `start + 1`, or `c` is
+the index selected by scanning the offsets from `start + 1` and, if `c` is a valid index of `a`,
+its entry is at most the entry at that child. -/
+private theorem darySmallestChildFrom_cases {α : Type u} [LinearOrder α]
+    {a : Array α} {d i start c : Nat}
+    (h : darySmallestChildFrom a d i start = some c) :
+    start < d ∧ ∃ hc : daryChild d i start < a.size,
+      (c = daryChild d i start ∧ ∀ best (hbest : best < a.size),
+          darySmallestChildFrom a d i (start + 1) = some best →
+            a[daryChild d i start] ≤ a[best]) ∨
+      (darySmallestChildFrom a d i (start + 1) = some c ∧
+          ∀ hcv : c < a.size, a[c] ≤ a[daryChild d i start]) := by
+  unfold darySmallestChildFrom at h
+  split at h
+  · dsimp only at h
+    split at h
+    · refine ⟨‹_›, ‹_›, ?_⟩
+      cases hrest : darySmallestChildFrom a d i (start + 1) with
+      | none =>
+          simp only [hrest, Option.some.injEq] at h
+          exact .inl ⟨h.symm, fun _ _ hsome => by cases hsome⟩
+      | some best =>
+          simp only [hrest] at h
+          split_ifs at h with hbest hcmp <;> simp only [Option.some.injEq] at h <;> subst h
+          · exact .inr ⟨rfl, fun _ => le_of_lt hcmp⟩
+          · refine .inl ⟨rfl, fun b _ hb => ?_⟩
+            cases hb
+            exact le_of_not_gt hcmp
+          · refine .inl ⟨rfl, fun b hbv hb => ?_⟩
+            cases hb
+            exact absurd hbv hbest
+    · contradiction
+  · contradiction
+
 /-- A selected child index is a valid array index. -/
 private theorem darySmallestChildFrom_valid {α : Type u} [LinearOrder α]
     {a : Array α} {d i start c : Nat}
     (h : darySmallestChildFrom a d i start = some c) : c < a.size := by
   induction hn : d - start using Nat.strong_induction_on generalizing start c with
   | _ n ih =>
-    unfold darySmallestChildFrom at h
-    split at h
-    · cases hrest : darySmallestChildFrom a d i (start + 1) with
-      | none =>
-          simp only [hrest] at h
-          split at h
-          · simp only [Option.some.injEq] at h
-            subst h
-            assumption
-          · contradiction
-      | some best =>
-          simp only [hrest] at h
-          split at h
-          · split at h
-            · split at h
-              · simp only [Option.some.injEq] at h
-                subst h
-                exact ih _ (by omega) hrest rfl
-              · simp only [Option.some.injEq] at h
-                subst h
-                assumption
-            · simp only [Option.some.injEq] at h
-              subst h
-              assumption
-          · contradiction
-    · contradiction
+    obtain ⟨hstart, hc, ⟨rfl, -⟩ | ⟨hrest, -⟩⟩ := darySmallestChildFrom_cases h
+    · exact hc
+    · exact ih _ (by omega) hrest rfl
 
 /-- **The smallest child is a valid index.** Let $a$ be an array of length $|a|$ over a linearly
 ordered type and let $d$, $i$ and $c$ be natural numbers. If the smallest valid child of $i$ in
@@ -437,33 +451,10 @@ private theorem darySmallestChildFrom_offset {α : Type u} [LinearOrder α]
     ∃ k, start ≤ k ∧ k < d ∧ c = daryChild d i k := by
   induction hn : d - start using Nat.strong_induction_on generalizing start c with
   | _ n ih =>
-    unfold darySmallestChildFrom at h
-    split at h
-    · cases hrest : darySmallestChildFrom a d i (start + 1) with
-      | none =>
-          simp only [hrest] at h
-          split at h
-          · simp only [Option.some.injEq] at h
-            subst h
-            exact ⟨start, le_rfl, ‹start < d›, rfl⟩
-          · contradiction
-      | some best =>
-          simp only [hrest] at h
-          split at h
-          · split at h
-            · split at h
-              · simp only [Option.some.injEq] at h
-                subst h
-                obtain ⟨k, hk1, hk2, hk3⟩ := ih _ (by omega) hrest rfl
-                exact ⟨k, by omega, hk2, hk3⟩
-              · simp only [Option.some.injEq] at h
-                subst h
-                exact ⟨start, le_rfl, ‹start < d›, rfl⟩
-            · simp only [Option.some.injEq] at h
-              subst h
-              exact ⟨start, le_rfl, ‹start < d›, rfl⟩
-          · contradiction
-    · contradiction
+    obtain ⟨hstart, -, ⟨rfl, -⟩ | ⟨hrest, -⟩⟩ := darySmallestChildFrom_cases h
+    · exact ⟨start, le_rfl, hstart, rfl⟩
+    · obtain ⟨k, hk1, hk2, hk3⟩ := ih _ (by omega) hrest rfl
+      exact ⟨k, by omega, hk2, hk3⟩
 
 /-- A selected child's parent is `i`. -/
 private theorem darySmallestChild_parent {α : Type u} [LinearOrder α]
@@ -529,59 +520,20 @@ private theorem darySmallestChildFrom_le {α : Type u} [LinearOrder α]
   induction hn : d - start using Nat.strong_induction_on generalizing start c with
   | _ n ih =>
     intro k hk hkd hc hcv
-    unfold darySmallestChildFrom at h
-    split at h
-    · cases hrest : darySmallestChildFrom a d i (start + 1) with
-      | none =>
-          simp only [hrest] at h
-          split at h
-          · simp only [Option.some.injEq] at h
-            subst h
-            by_cases hcase : k = start
-            · subst k
-              exact le_rfl
-            · exfalso
-              obtain ⟨c', hc'⟩ :=
-                darySmallestChildFrom_isSome (a := a) (d := d) (i := i)
-                  (start := start + 1) (k := k) (by omega) hkd hc
-              rw [hc'] at hrest
-              contradiction
-          · contradiction
-      | some best =>
-          simp only [hrest] at h
-          have hbestv : best < a.size := darySmallestChildFrom_valid hrest
-          have ihle := ih _ (by omega) hrest rfl
-          by_cases hc0 : daryChild d i start < a.size
-          · rw [dite_eq_left hc0] at h
-            by_cases hbest0 : best < a.size
-            · rw [dite_eq_left hbest0] at h
-              by_cases hcmp : a[best]'hbest0 < a[daryChild d i start]'hc0
-              · rw [ite_eq_left hcmp] at h
-                simp only [Option.some.injEq] at h
-                subst h
-                by_cases hcase : k = start
-                · subst k
-                  exact le_of_lt hcmp
-                · exact ihle k (by omega) hkd hc hbestv
-              · rw [ite_eq_right hcmp] at h
-                simp only [Option.some.injEq] at h
-                subst h
-                by_cases hcase : k = start
-                · subst k
-                  exact le_rfl
-                · exact (le_of_not_gt hcmp).trans
-                    (ihle k (by omega) hkd hc hbestv)
-            · rw [dite_eq_right hbest0] at h
-              simp only [Option.some.injEq] at h
-              subst h
-              by_cases hcase : k = start
-              · subst k
-                exact le_rfl
-              · exfalso
-                exact hbest0 hbestv
-          · rw [dite_eq_right hc0] at h
-            contradiction
-    · contradiction
+    obtain ⟨hstart, _, ⟨rfl, hfirst⟩ | ⟨hrest, hle⟩⟩ := darySmallestChildFrom_cases h
+    · by_cases hcase : k = start
+      · subst k
+        exact le_rfl
+      · obtain ⟨best, hrest⟩ :=
+          darySmallestChildFrom_isSome (a := a) (d := d) (i := i)
+            (start := start + 1) (k := k) (by omega) hkd hc
+        have hbestv : best < a.size := darySmallestChildFrom_valid hrest
+        exact (hfirst best hbestv hrest).trans
+          (ih _ (by omega) hrest rfl k (by omega) hkd hc hbestv)
+    · by_cases hcase : k = start
+      · subst k
+        exact hle hcv
+      · exact ih _ (by omega) hrest rfl k (by omega) hkd hc hcv
 
 /-- The smallest child is no greater than every valid child of `i`. -/
 private theorem darySmallestChild_le {α : Type u} [LinearOrder α]
@@ -992,46 +944,6 @@ def DaryMinHeap.extractTail {α : Type u} [LinearOrder α]
       darySiftDown_ordered h.arity moved 0 h.arity_valid
         (daryMoveLastToRoot_siftDownReady h.arity h.data h.ordered htwo)⟩
 
-/-- **Removing the root of a $d$-ary heap preserves its arity.** For a $d$-ary min-heap $h$
-with nonempty storage array, the heap obtained from $h$ by removing its root has the same
-arity $d$ as $h$. -/
-theorem DaryMinHeap.extractTail_arity {α : Type u} [LinearOrder α]
-    (h : DaryMinHeap α) (hne : 0 < h.data.size) :
-    (h.extractTail hne).arity = h.arity := by
-  unfold DaryMinHeap.extractTail
-  split <;> rfl
-
-private theorem DaryMinHeap.extractTail_elements {α : Type u} [LinearOrder α]
-    (h : DaryMinHeap α) (hne : 0 < h.data.size) :
-    (h.extractTail hne).elements = h.elements.erase (h.data[0]'hne) := by
-  unfold DaryMinHeap.extractTail
-  split
-  · have hlist : h.data.toList = [h.data[0]'hne] := by
-      apply List.ext_get
-      · simp
-        omega
-      · intro i hi₁ hi₂
-        have hi : i = 0 := by
-          simp at hi₂
-          omega
-        subst i
-        simp [Array.getElem_toList]
-    change ((#[] : Array α).toList : Multiset α) =
-      (↑h.data.toList : Multiset α).erase (h.data[0]'hne)
-    rw [hlist]
-    simp
-  · have hp := (darySiftDown_perm (daryMoveLastToRoot h.data hne) 0
-      h.arity h.arity_valid).toList
-    have hm :
-        (↑(darySiftDown (daryMoveLastToRoot h.data hne) 0 h.arity
-          h.arity_valid).toList : Multiset α) =
-        (↑(daryMoveLastToRoot h.data hne).toList : Multiset α) :=
-      Multiset.coe_eq_coe.mpr hp
-    change (↑(darySiftDown (daryMoveLastToRoot h.data hne) 0 h.arity
-        h.arity_valid).toList : Multiset α) =
-      (↑h.data.toList : Multiset α).erase (h.data[0]'hne)
-    exact hm.trans (daryMoveLastToRoot_elements h.data hne)
-
 private theorem DaryMinHeap.extractTail_cons_elements {α : Type u}
     [LinearOrder α] (h : DaryMinHeap α) (hne : 0 < h.data.size) :
     h.data[0]'hne ::ₘ (h.extractTail hne).elements = h.elements := by
@@ -1056,6 +968,20 @@ private theorem DaryMinHeap.extractTail_cons_elements {α : Type u}
     have hmove := daryMoveLastToRoot_cons_perm h.data hne
     apply Multiset.coe_eq_coe.mpr
     exact (List.Perm.cons _ hsift).trans hmove
+
+/-- **Removing the root of a $d$-ary heap preserves its arity.** For a $d$-ary min-heap $h$
+with nonempty storage array, the heap obtained from $h$ by removing its root has the same
+arity $d$ as $h$. -/
+theorem DaryMinHeap.extractTail_arity {α : Type u} [LinearOrder α]
+    (h : DaryMinHeap α) (hne : 0 < h.data.size) :
+    (h.extractTail hne).arity = h.arity := by
+  unfold DaryMinHeap.extractTail
+  split <;> rfl
+
+private theorem DaryMinHeap.extractTail_elements {α : Type u} [LinearOrder α]
+    (h : DaryMinHeap α) (hne : 0 < h.data.size) :
+    (h.extractTail hne).elements = h.elements.erase (h.data[0]'hne) := by
+  rw [← h.extractTail_cons_elements hne, Multiset.erase_cons_head]
 
 /-- **Building a $d$-ary min-heap from a list.** Let $\alpha$ be a linearly ordered type, let
 $r \in \mathbb{N}$ be a requested arity, and let $d = \max(2, r)$. The min-heap built from the
@@ -1167,9 +1093,7 @@ theorem DaryMinHeap.extractMin_le {α : Type u} [LinearOrder α]
   split at hx
   · simp only [Option.some.injEq, Prod.mk.injEq] at hx
     rcases hx with ⟨rfl, rfl⟩
-    change y ∈ h.data.toList at hy
-    rcases List.mem_iff_getElem.mp hy with ⟨i, hi, rfl⟩
-    simpa using h.ordered.root_le h.arity_valid i (by simpa using hi)
+    exact h.min?_le (getElem?_pos h.data 0 ‹_›) hy
   · contradiction
 
 /-- **Extracting the minimum preserves the arity of a d-ary heap.** Let $h$ be a $d$-ary min-heap
