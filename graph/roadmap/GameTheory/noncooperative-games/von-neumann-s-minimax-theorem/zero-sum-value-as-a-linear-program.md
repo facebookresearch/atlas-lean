@@ -14,7 +14,7 @@ This node states a precise result. A good expansion adds a page for the pending 
 
 - Prove that $\max_{p \in \Delta_m} \min_{q \in \Delta_n} p^{\mathsf T} A q = \max_{p \in \Delta_m} \min_{1 \le j \le n} (A^{\mathsf T} p)_j$ (Roughgarden, 2016, §1.4, p. 3).
 - Prove that the row player's linear program has optimum $v$, and that the $p$ of an optimal solution is an optimal mixed strategy for the row player (Roughgarden, 2016, §1.4, pp. 3–4).
-- Prove that the column player's linear program has optimum $\min_{q \in \Delta_n} \max_{p \in \Delta_m} p^{\mathsf T} A q$, and that the $q$ of an optimal solution is an optimal mixed strategy for the column player (stated without proof in Roughgarden, 2016, §1.4, p. 4).
+- Prove that the column player's linear program has optimum $\min_{q \in \Delta_n} \max_{p \in \Delta_m} p^{\mathsf T} A q$, and that the $q$ of an optimal solution is an optimal mixed strategy for the column player (stated without proof in Roughgarden, 2016, §1.4, pp. 4–5).
 - Prove that the column player's linear program is the dual of the row player's (stated without proof in Roughgarden, 2016, §1.4, p. 5).
 - Prove that linear programs can be solved in polynomial time in the worst case (stated without proof in Roughgarden, 2016, §2.1, p. 5).
 
