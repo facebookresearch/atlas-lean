@@ -2611,6 +2611,7 @@
   "WantedExt/GroupTheory/OddOrderNonabelianClassRatioWanted": {"to": "GroupTheory/conjugacy-classes", "title": "Kourovka 21.88: odd-order groups with class ratio 1/17", "folder": "odd-order-nonabelian-class-ratio"},
   "WantedExt/GroupTheory/PeriodicCentralizerLocalFinitenessWanted": {"to": "GroupTheory/periodic-and-locally-finite-groups", "title": "Kourovka 21.96: locally finite centralizers of elements of even order", "folder": "periodic-centralizer-local-finiteness"},
   "WantedExt/GroupTheory/SumOfElementOrdersRatioWanted": {"to": "GroupTheory/orders-and-spectra", "title": "Sums of element orders"},
+  "WantedExt/GroupTheory/SumOfElementOrdersSubmultiplicativityWanted": {"to": "GroupTheory/orders-and-spectra", "title": "Sums of element orders"},
   "WantedExt/GroupTheory/UniversalTheorySolubleGroupsKourovka1Problem30Wanted": {"to": "GroupTheory/varieties-and-equations", "title": "Universal theories of classes of groups"},
   "WantedExt/Combinatorics/SimpleGraph/SecondKahnKalaiWanted": {"to": "Combinatorics/probabilistic-combinatorics", "title": "Thresholds and expectation thresholds"},
   "WantedExt/LinearAlgebra/TwoSidedPavingQuadraticOWR13674Problem020Wanted": {"to": "LinearAlgebra/matrix-algebra", "title": "Paving of zero-diagonal Hermitian matrices"},
