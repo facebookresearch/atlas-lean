@@ -243,7 +243,7 @@ private lemma permutes (g : Equiv.Perm Pt) :
     inject ((shift g).injective ((h i).trans ((congrArg pats e).trans (h j).symm)))
   exact ⟨Equiv.ofBijective q ((Finite.injective_iff_bijective).mp inj), h⟩
 
-private lemma zMon (R : Type*) [CommRing R] [Nontrivial R] : (ZF R).Monic := by
+private lemma zMon (R : Type*) [CommRing R] : (ZF R).Monic := by
   dsimp [ZF];
   monicity!
 
@@ -961,7 +961,7 @@ private lemma rpFormula (R : Type*) [CommRing R] :
     Polynomial.map_zero, Polynomial.map_neg, Polynomial.map_ofNat, Polynomial.map_one];
   ring
 
-private lemma RPmon (R : Type*) [CommRing R] [Nontrivial R] : (RP R).Monic := by
+private lemma RPmon (R : Type*) [CommRing R] : (RP R).Monic := by
   rw [rpFormula]; monicity!
 
 private lemma RPdeg (R : Type*) [CommRing R] [Nontrivial R] : (RP R).natDegree = 30 := by

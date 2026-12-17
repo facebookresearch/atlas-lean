@@ -905,6 +905,55 @@ noncomputable def univFundULift
     (((SSet.chainComplexFunctor C).obj R).map
       (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))).f n
 
+/-- Let `D` be a preadditive category with `w`-small coproducts, `a : R ⟶ S` a morphism in `D`,
+and `n p : ℕ`. In chain degree `p`, the composite of `liftIn` into `liftedStdSimplex n`,
+`realizeInChain`, and the chain map induced by `liftedStdSimplexTopHom n` commutes with the
+change of coefficients along `a`. -/
+private lemma liftedTail_naturality_coefficient
+    {D : Type u} [Category.{v} D] [Preadditive D] [HasCoproducts.{w} D]
+    {R S : D} (a : R ⟶ S) (n p : ℕ) :
+    liftIn (C := D) R (liftedStdSimplex.{w} n) p ≫
+        (realizeInChain (C := D) R (liftedStdSimplex.{w} n)
+          (convex_liftedStdSimplex.{w} n)).f p ≫
+        (((SSet.chainComplexFunctor D).obj R).map
+          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))).f p ≫
+        (((SSet.chainComplexFunctor D).map a).app
+          (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n⦌))).f p =
+      (((SSet.chainComplexFunctor D).map a).app
+          (linSSet (ULift.{w} (Fin (n + 1) → ℝ)))).f p ≫
+        liftIn (C := D) S (liftedStdSimplex.{w} n) p ≫
+        (realizeInChain (C := D) S (liftedStdSimplex.{w} n)
+          (convex_liftedStdSimplex.{w} n)).f p ≫
+        (((SSet.chainComplexFunctor D).obj S).map
+          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))).f p := by
+  have hReal :
+      (realizeInChain (C := D) R (liftedStdSimplex.{w} n)
+          (convex_liftedStdSimplex.{w} n)).f p ≫
+        (((SSet.chainComplexFunctor D).map a).app
+          (TopCat.toSSet.obj (TopCat.of (liftedStdSimplex.{w} n)))).f p =
+      (((SSet.chainComplexFunctor D).map a).app
+          (linSSetIn (ULift.{w} (Fin (n + 1) → ℝ))
+            (liftedStdSimplex.{w} n))).f p ≫
+        (realizeInChain (C := D) S (liftedStdSimplex.{w} n)
+          (convex_liftedStdSimplex.{w} n)).f p := by
+    have h := realizeInChain_naturality_coefficient (C := D) (a := a)
+      (V := ULift.{w} (Fin (n + 1) → ℝ))
+      (K := liftedStdSimplex.{w} n)
+      (hK := convex_liftedStdSimplex.{w} n)
+    have h2 := congrArg (fun φ => φ.f p) h
+    simpa using h2
+  have hLift := liftIn_naturality_coefficient (C := D) (a := a)
+    (V := ULift.{w} (Fin (n + 1) → ℝ))
+    (K := liftedStdSimplex.{w} n) (n := p)
+  have hTop := ((SSet.chainComplexFunctor D).map a).naturality
+    (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))
+  have hTop' := congrArg (fun φ => φ.f p) hTop
+  simp only [HomologicalComplex.comp_f] at hTop'
+  slice_lhs 3 4 => rw [hTop']
+  slice_lhs 2 3 => rw [hReal]
+  slice_lhs 1 2 => rw [hLift]
+  simp only [Category.assoc]
+
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency.types false in
 set_option backward.isDefEq.respectTransparency false in
@@ -916,62 +965,11 @@ lemma univSubdivULift_naturality_coefficient
         (((SSet.chainComplexFunctor D).map a).app
           (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n⦌))).f n =
       a ≫ univSubdivULift (C := D) S n := by
-  have hReal :
-      (realizeInChain (C := D) R (liftedStdSimplex.{w} n)
-          (convex_liftedStdSimplex.{w} n)).f n ≫
-        (((SSet.chainComplexFunctor D).map a).app
-          (TopCat.toSSet.obj (TopCat.of (liftedStdSimplex.{w} n)))).f n =
-      (((SSet.chainComplexFunctor D).map a).app
-          (linSSetIn (ULift.{w} (Fin (n + 1) → ℝ))
-            (liftedStdSimplex.{w} n))).f n ≫
-        (realizeInChain (C := D) S (liftedStdSimplex.{w} n)
-          (convex_liftedStdSimplex.{w} n)).f n := by
-    have h := realizeInChain_naturality_coefficient (C := D) (a := a)
-      (V := ULift.{w} (Fin (n + 1) → ℝ))
-      (K := liftedStdSimplex.{w} n)
-      (hK := convex_liftedStdSimplex.{w} n)
-    have h2 := congrArg (fun φ => φ.f n) h
-    simpa using h2
-  have hLift := liftIn_naturality_coefficient (C := D) (a := a)
-    (V := ULift.{w} (Fin (n + 1) → ℝ))
-    (K := liftedStdSimplex.{w} n) (n := n)
-  have hSub := subdivision_naturality_coefficient (C := D) (a := a)
-    (V := ULift.{w} (Fin (n + 1) → ℝ)) (n := n)
-  have hTop := ((SSet.chainComplexFunctor D).map a).naturality
-    (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))
-  have hTop' := congrArg (fun φ => φ.f n) hTop
-  simp only [HomologicalComplex.comp_f] at hTop'
-  let tR := subdivision (C := D) R (ULift.{w} (Fin (n + 1) → ℝ)) n ≫
-    liftIn (C := D) R (liftedStdSimplex.{w} n) n ≫
-    (realizeInChain (C := D) R (liftedStdSimplex.{w} n)
-      (convex_liftedStdSimplex.{w} n)).f n ≫
-    (((SSet.chainComplexFunctor D).obj R).map
-      (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))).f n
-  let tS := subdivision (C := D) S (ULift.{w} (Fin (n + 1) → ℝ)) n ≫
-    liftIn (C := D) S (liftedStdSimplex.{w} n) n ≫
-    (realizeInChain (C := D) S (liftedStdSimplex.{w} n)
-      (convex_liftedStdSimplex.{w} n)).f n ≫
-    (((SSet.chainComplexFunctor D).obj S).map
-      (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))).f n
-  have hT : tR ≫
-      (((SSet.chainComplexFunctor D).map a).app
-        (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n⦌))).f n =
-    (((SSet.chainComplexFunctor D).map a).app
-      (linSSet (ULift.{w} (Fin (n + 1) → ℝ)))).f n ≫ tS := by
-    dsimp only [tR, tS]
-    slice_lhs 4 5 => rw [hTop']
-    slice_lhs 3 4 => rw [hReal]
-    slice_lhs 2 3 => rw [hLift]
-    slice_lhs 1 2 => rw [hSub]
-    simp only [Category.assoc]
-  change (SSet.ιChainComplex
-      (X := linSSet (ULift.{w} (Fin (n + 1) → ℝ))) (R := R)
-      (liftedStdAffine.{w} n) ≫ tR) ≫ _ =
-    a ≫ SSet.ιChainComplex
-      (X := linSSet (ULift.{w} (Fin (n + 1) → ℝ))) (R := S)
-      (liftedStdAffine.{w} n) ≫ tS
-  rw [Category.assoc, hT, ← Category.assoc,
-    SSet.ιChainComplex_coefficientMap_f, Category.assoc]
+  simp only [univSubdivULift, Category.assoc]
+  rw [liftedTail_naturality_coefficient a n n,
+    reassoc_of% (subdivision_naturality_coefficient (C := D) a
+      (ULift.{w} (Fin (n + 1) → ℝ)) n),
+    ← Category.assoc, SSet.ιChainComplex_coefficientMap_f, Category.assoc]
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -984,62 +982,11 @@ lemma univHomotopyULift_naturality_coefficient
         (((SSet.chainComplexFunctor D).map a).app
           (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n⦌))).f (n + 1) =
       a ≫ univHomotopyULift (C := D) S n := by
-  have hReal :
-      (realizeInChain (C := D) R (liftedStdSimplex.{w} n)
-          (convex_liftedStdSimplex.{w} n)).f (n + 1) ≫
-        (((SSet.chainComplexFunctor D).map a).app
-          (TopCat.toSSet.obj (TopCat.of (liftedStdSimplex.{w} n)))).f (n + 1) =
-      (((SSet.chainComplexFunctor D).map a).app
-          (linSSetIn (ULift.{w} (Fin (n + 1) → ℝ))
-            (liftedStdSimplex.{w} n))).f (n + 1) ≫
-        (realizeInChain (C := D) S (liftedStdSimplex.{w} n)
-          (convex_liftedStdSimplex.{w} n)).f (n + 1) := by
-    have h := realizeInChain_naturality_coefficient (C := D) (a := a)
-      (V := ULift.{w} (Fin (n + 1) → ℝ))
-      (K := liftedStdSimplex.{w} n)
-      (hK := convex_liftedStdSimplex.{w} n)
-    have h2 := congrArg (fun φ => φ.f (n + 1)) h
-    simpa using h2
-  have hLift := liftIn_naturality_coefficient (C := D) (a := a)
-    (V := ULift.{w} (Fin (n + 1) → ℝ))
-    (K := liftedStdSimplex.{w} n) (n := n + 1)
-  have hHom := homotopyOp_naturality_coefficient (C := D) (a := a)
-    (V := ULift.{w} (Fin (n + 1) → ℝ)) (n := n)
-  have hTop := ((SSet.chainComplexFunctor D).map a).naturality
-    (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))
-  have hTop' := congrArg (fun φ => φ.f (n + 1)) hTop
-  simp only [HomologicalComplex.comp_f] at hTop'
-  let tR := homotopyOp (C := D) R (ULift.{w} (Fin (n + 1) → ℝ)) n ≫
-    liftIn (C := D) R (liftedStdSimplex.{w} n) (n + 1) ≫
-    (realizeInChain (C := D) R (liftedStdSimplex.{w} n)
-      (convex_liftedStdSimplex.{w} n)).f (n + 1) ≫
-    (((SSet.chainComplexFunctor D).obj R).map
-      (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))).f (n + 1)
-  let tS := homotopyOp (C := D) S (ULift.{w} (Fin (n + 1) → ℝ)) n ≫
-    liftIn (C := D) S (liftedStdSimplex.{w} n) (n + 1) ≫
-    (realizeInChain (C := D) S (liftedStdSimplex.{w} n)
-      (convex_liftedStdSimplex.{w} n)).f (n + 1) ≫
-    (((SSet.chainComplexFunctor D).obj S).map
-      (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))).f (n + 1)
-  have hT : tR ≫
-      (((SSet.chainComplexFunctor D).map a).app
-        (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n⦌))).f (n + 1) =
-    (((SSet.chainComplexFunctor D).map a).app
-      (linSSet (ULift.{w} (Fin (n + 1) → ℝ)))).f n ≫ tS := by
-    dsimp only [tR, tS]
-    slice_lhs 4 5 => rw [hTop']
-    slice_lhs 3 4 => rw [hReal]
-    slice_lhs 2 3 => rw [hLift]
-    slice_lhs 1 2 => rw [hHom]
-    simp only [Category.assoc]
-  change (SSet.ιChainComplex
-      (X := linSSet (ULift.{w} (Fin (n + 1) → ℝ))) (R := R)
-      (liftedStdAffine.{w} n) ≫ tR) ≫ _ =
-    a ≫ SSet.ιChainComplex
-      (X := linSSet (ULift.{w} (Fin (n + 1) → ℝ))) (R := S)
-      (liftedStdAffine.{w} n) ≫ tS
-  rw [Category.assoc, hT, ← Category.assoc,
-    SSet.ιChainComplex_coefficientMap_f, Category.assoc]
+  simp only [univHomotopyULift, Category.assoc]
+  rw [liftedTail_naturality_coefficient a n (n + 1),
+    reassoc_of% (homotopyOp_naturality_coefficient (C := D) a
+      (ULift.{w} (Fin (n + 1) → ℝ)) n),
+    ← Category.assoc, SSet.ιChainComplex_coefficientMap_f, Category.assoc]
 
 set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency.types false in
@@ -1052,57 +999,9 @@ lemma univFundULift_naturality_coefficient
         (((SSet.chainComplexFunctor D).map a).app
           (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n⦌))).f n =
       a ≫ univFundULift (C := D) S n := by
-  have hReal :
-      (realizeInChain (C := D) R (liftedStdSimplex.{w} n)
-          (convex_liftedStdSimplex.{w} n)).f n ≫
-        (((SSet.chainComplexFunctor D).map a).app
-          (TopCat.toSSet.obj (TopCat.of (liftedStdSimplex.{w} n)))).f n =
-      (((SSet.chainComplexFunctor D).map a).app
-          (linSSetIn (ULift.{w} (Fin (n + 1) → ℝ))
-            (liftedStdSimplex.{w} n))).f n ≫
-        (realizeInChain (C := D) S (liftedStdSimplex.{w} n)
-          (convex_liftedStdSimplex.{w} n)).f n := by
-    have h := realizeInChain_naturality_coefficient (C := D) (a := a)
-      (V := ULift.{w} (Fin (n + 1) → ℝ))
-      (K := liftedStdSimplex.{w} n)
-      (hK := convex_liftedStdSimplex.{w} n)
-    have h2 := congrArg (fun φ => φ.f n) h
-    simpa using h2
-  have hLift := liftIn_naturality_coefficient (C := D) (a := a)
-    (V := ULift.{w} (Fin (n + 1) → ℝ))
-    (K := liftedStdSimplex.{w} n) (n := n)
-  have hTop := ((SSet.chainComplexFunctor D).map a).naturality
-    (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))
-  have hTop' := congrArg (fun φ => φ.f n) hTop
-  simp only [HomologicalComplex.comp_f] at hTop'
-  let tR := liftIn (C := D) R (liftedStdSimplex.{w} n) n ≫
-    (realizeInChain (C := D) R (liftedStdSimplex.{w} n)
-      (convex_liftedStdSimplex.{w} n)).f n ≫
-    (((SSet.chainComplexFunctor D).obj R).map
-      (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))).f n
-  let tS := liftIn (C := D) S (liftedStdSimplex.{w} n) n ≫
-    (realizeInChain (C := D) S (liftedStdSimplex.{w} n)
-      (convex_liftedStdSimplex.{w} n)).f n ≫
-    (((SSet.chainComplexFunctor D).obj S).map
-      (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} n))).f n
-  have hT : tR ≫
-      (((SSet.chainComplexFunctor D).map a).app
-        (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n⦌))).f n =
-    (((SSet.chainComplexFunctor D).map a).app
-      (linSSet (ULift.{w} (Fin (n + 1) → ℝ)))).f n ≫ tS := by
-    dsimp only [tR, tS]
-    slice_lhs 3 4 => rw [hTop']
-    slice_lhs 2 3 => rw [hReal]
-    slice_lhs 1 2 => rw [hLift]
-    simp only [Category.assoc]
-  change (SSet.ιChainComplex
-      (X := linSSet (ULift.{w} (Fin (n + 1) → ℝ))) (R := R)
-      (liftedStdAffine.{w} n) ≫ tR) ≫ _ =
-    a ≫ SSet.ιChainComplex
-      (X := linSSet (ULift.{w} (Fin (n + 1) → ℝ))) (R := S)
-      (liftedStdAffine.{w} n) ≫ tS
-  rw [Category.assoc, hT, ← Category.assoc,
-    SSet.ιChainComplex_coefficientMap_f, Category.assoc]
+  simp only [univFundULift, Category.assoc]
+  rw [liftedTail_naturality_coefficient a n n,
+    ← Category.assoc, SSet.ιChainComplex_coefficientMap_f, Category.assoc]
 
 end LiftedStdSimplex
 
@@ -1482,6 +1381,28 @@ lemma univHomotopyULift_face_term
   rw [← reassoc_of% hnat]
   simpa only [Category.assoc] using hbridge
 
+/-- Let `C` be a preadditive category with `w`-small coproducts, `R` an object of `C`, and
+`k p q : ℕ`. With coefficients in `R`, the composite of `realizeInChain` on `liftedStdSimplex k`
+with the chain map induced by `liftedStdSimplexTopHom k` commutes with the differentials
+`d p q`. -/
+private lemma liftedRealizeMap_comm_d
+    {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C]
+    (R : C) (k p q : ℕ) :
+    (realizeInChain R (liftedStdSimplex.{w} k)
+        (convex_liftedStdSimplex.{w} k)).f p ≫
+      (((SSet.chainComplexFunctor C).obj R).map
+        (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} k))).f p ≫
+      (((SSet.chainComplexFunctor C).obj R).obj
+        (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋k⦌))).d p q =
+    ((linSSetIn (ULift.{w} (Fin (k + 1) → ℝ))
+        (liftedStdSimplex.{w} k)).chainComplex R).d p q ≫
+      (realizeInChain R (liftedStdSimplex.{w} k)
+        (convex_liftedStdSimplex.{w} k)).f q ≫
+      (((SSet.chainComplexFunctor C).obj R).map
+        (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} k))).f q := by
+  rw [← Category.assoc, ← HomologicalComplex.comp_f, HomologicalComplex.Hom.comm,
+    HomologicalComplex.comp_f]
+
 private lemma liftedRealizeMap_comp_d
     {C : Type u} [Category.{v} C] [Preadditive C] [HasCoproducts.{w} C]
     (R : C) (n : ℕ) :
@@ -1497,51 +1418,7 @@ private lemma liftedRealizeMap_comp_d
         (convex_liftedStdSimplex.{w} (n + 1))).f n ≫
       (((SSet.chainComplexFunctor C).obj R).map
         (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f n := by
-  have hReal := (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-      (convex_liftedStdSimplex.{w} (n + 1))).comm (n + 1) n
-  have hMap := (((SSet.chainComplexFunctor C).obj R).map
-      (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).comm (n + 1) n
-  calc (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-          (convex_liftedStdSimplex.{w} (n + 1))).f (n + 1) ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f (n + 1) ≫
-        (((SSet.chainComplexFunctor C).obj R).obj
-          (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n + 1⦌))).d (n + 1) n
-      = (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-          (convex_liftedStdSimplex.{w} (n + 1))).f (n + 1) ≫
-        ((((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f (n + 1) ≫
-          (((SSet.chainComplexFunctor C).obj R).obj
-            (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n + 1⦌))).d (n + 1) n) := by
-        rfl
-    _ = (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-          (convex_liftedStdSimplex.{w} (n + 1))).f (n + 1) ≫
-        ((((SSet.chainComplexFunctor C).obj R).obj
-            (TopCat.toSSet.obj (TopCat.of (liftedStdSimplex.{w} (n + 1))))).d (n + 1) n ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f n) := by
-        rw [hMap]
-    _ = ((realizeInChain R (liftedStdSimplex.{w} (n + 1))
-          (convex_liftedStdSimplex.{w} (n + 1))).f (n + 1) ≫
-          (((SSet.chainComplexFunctor C).obj R).obj
-            (TopCat.toSSet.obj (TopCat.of (liftedStdSimplex.{w} (n + 1))))).d (n + 1) n) ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f n := by
-        simp only [Category.assoc]
-    _ = ((((linSSetIn (ULift.{w} (Fin (n + 2) → ℝ))
-          (liftedStdSimplex.{w} (n + 1))).chainComplex R).d (n + 1) n ≫
-        (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-          (convex_liftedStdSimplex.{w} (n + 1))).f n) ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f n) := by
-        rw [hReal]
-    _ = ((linSSetIn (ULift.{w} (Fin (n + 2) → ℝ))
-          (liftedStdSimplex.{w} (n + 1))).chainComplex R).d (n + 1) n ≫
-        (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-          (convex_liftedStdSimplex.{w} (n + 1))).f n ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f n := by
-        simp only [Category.assoc]
+  exact liftedRealizeMap_comm_d (C := C) R (n + 1) (n + 1) n
 
 private lemma linSSet_delta_liftedStdAffine {n : ℕ} (i : Fin (n + 2)) :
     (linSSet (ULift.{w} (Fin (n + 2) → ℝ))).δ i
@@ -1666,67 +1543,9 @@ theorem univHomotopyULift_boundary
     rw [linSSet_delta_liftedStdAffine (n := n) i]
     simpa only [univHomotopyULift, Category.assoc] using
       (univHomotopyULift_face_term (C := C) (R := R) n i)
-  have hRealMap :
-      (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-          (convex_liftedStdSimplex.{w} (n + 1))).f (n + 2) ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f (n + 2) ≫
-        (((SSet.chainComplexFunctor C).obj R).obj
-          (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n + 1⦌))).d (n + 2) (n + 1) =
-      ((linSSetIn (ULift.{w} (Fin (n + 2) → ℝ))
-          (liftedStdSimplex.{w} (n + 1))).chainComplex R).d (n + 2) (n + 1) ≫
-        (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-          (convex_liftedStdSimplex.{w} (n + 1))).f (n + 1) ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f (n + 1) := by
-    have hReal := (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-        (convex_liftedStdSimplex.{w} (n + 1))).comm (n + 2) (n + 1)
-    have hMap := (((SSet.chainComplexFunctor C).obj R).map
-        (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).comm (n + 2) (n + 1)
-    calc (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-            (convex_liftedStdSimplex.{w} (n + 1))).f (n + 2) ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f (n + 2) ≫
-          (((SSet.chainComplexFunctor C).obj R).obj
-            (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n + 1⦌))).d (n + 2) (n + 1)
-        = (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-            (convex_liftedStdSimplex.{w} (n + 1))).f (n + 2) ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f (n + 2) ≫
-            (((SSet.chainComplexFunctor C).obj R).obj
-              (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋n + 1⦌))).d (n + 2) (n + 1) := by
-          rfl
-      _ = (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-            (convex_liftedStdSimplex.{w} (n + 1))).f (n + 2) ≫
-          ((((SSet.chainComplexFunctor C).obj R).obj
-              (TopCat.toSSet.obj (TopCat.of (liftedStdSimplex.{w} (n + 1))))).d (n + 2) (n + 1) ≫
-            (((SSet.chainComplexFunctor C).obj R).map
-              (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f (n + 1)) := by
-          rw [hMap]
-      _ = ((realizeInChain R (liftedStdSimplex.{w} (n + 1))
-            (convex_liftedStdSimplex.{w} (n + 1))).f (n + 2) ≫
-            (((SSet.chainComplexFunctor C).obj R).obj
-              (TopCat.toSSet.obj (TopCat.of (liftedStdSimplex.{w} (n + 1))))).d (n + 2) (n + 1)) ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f (n + 1) := by
-          simp only [Category.assoc]
-      _ = ((((linSSetIn (ULift.{w} (Fin (n + 2) → ℝ))
-            (liftedStdSimplex.{w} (n + 1))).chainComplex R).d (n + 2) (n + 1) ≫
-          (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-            (convex_liftedStdSimplex.{w} (n + 1))).f (n + 1)) ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f (n + 1)) := by
-          rw [hReal]
-      _ = ((linSSetIn (ULift.{w} (Fin (n + 2) → ℝ))
-            (liftedStdSimplex.{w} (n + 1))).chainComplex R).d (n + 2) (n + 1) ≫
-          (realizeInChain R (liftedStdSimplex.{w} (n + 1))
-            (convex_liftedStdSimplex.{w} (n + 1))).f (n + 1) ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} (n + 1)))).f (n + 1) := by
-          simp only [Category.assoc]
   conv_lhs => rw [univHomotopyULift]
   simp only [Category.assoc]
-  rw [hRealMap]
+  rw [liftedRealizeMap_comm_d (C := C) R (n + 1) (n + 2) (n + 1)]
   rw [reassoc_of% hlift]
   erw [← freeBoundary_eq_d (C := C) R (ULift.{w} (Fin (n + 2) → ℝ)) (n + 1)]
   rw [reassoc_of% hHT]
@@ -1763,67 +1582,9 @@ theorem univHomotopyULift_boundary_zero
         𝟙 _ - subdivision R (ULift.{w} (Fin 1 → ℝ)) 0 := by
     rw [freeBoundary_eq_d (C := C)]
     exact homotopyOp_zero_comp_d_local (C := C) R (ULift.{w} (Fin 1 → ℝ))
-  have hRealMap :
-      (realizeInChain R (liftedStdSimplex.{w} 0)
-          (convex_liftedStdSimplex.{w} 0)).f 1 ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} 0))).f 1 ≫
-        (((SSet.chainComplexFunctor C).obj R).obj
-          (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋0⦌))).d 1 0 =
-      ((linSSetIn (ULift.{w} (Fin 1 → ℝ))
-          (liftedStdSimplex.{w} 0)).chainComplex R).d 1 0 ≫
-        (realizeInChain R (liftedStdSimplex.{w} 0)
-          (convex_liftedStdSimplex.{w} 0)).f 0 ≫
-        (((SSet.chainComplexFunctor C).obj R).map
-          (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} 0))).f 0 := by
-    have hReal := (realizeInChain R (liftedStdSimplex.{w} 0)
-        (convex_liftedStdSimplex.{w} 0)).comm 1 0
-    have hMap := (((SSet.chainComplexFunctor C).obj R).map
-        (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} 0))).comm 1 0
-    calc (realizeInChain R (liftedStdSimplex.{w} 0)
-            (convex_liftedStdSimplex.{w} 0)).f 1 ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} 0))).f 1 ≫
-          (((SSet.chainComplexFunctor C).obj R).obj
-            (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋0⦌))).d 1 0
-        = (realizeInChain R (liftedStdSimplex.{w} 0)
-            (convex_liftedStdSimplex.{w} 0)).f 1 ≫
-          ((((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} 0))).f 1 ≫
-          (((SSet.chainComplexFunctor C).obj R).obj
-            (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj ⦋0⦌))).d 1 0) := by
-          rfl
-      _ = (realizeInChain R (liftedStdSimplex.{w} 0)
-            (convex_liftedStdSimplex.{w} 0)).f 1 ≫
-          ((((SSet.chainComplexFunctor C).obj R).obj
-              (TopCat.toSSet.obj (TopCat.of (liftedStdSimplex.{w} 0)))).d 1 0 ≫
-            (((SSet.chainComplexFunctor C).obj R).map
-              (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} 0))).f 0) := by
-          rw [hMap]
-      _ = ((realizeInChain R (liftedStdSimplex.{w} 0)
-            (convex_liftedStdSimplex.{w} 0)).f 1 ≫
-            (((SSet.chainComplexFunctor C).obj R).obj
-              (TopCat.toSSet.obj (TopCat.of (liftedStdSimplex.{w} 0)))).d 1 0) ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} 0))).f 0 := by
-          simp only [Category.assoc]
-      _ = ((((linSSetIn (ULift.{w} (Fin 1 → ℝ))
-            (liftedStdSimplex.{w} 0)).chainComplex R).d 1 0 ≫
-          (realizeInChain R (liftedStdSimplex.{w} 0)
-            (convex_liftedStdSimplex.{w} 0)).f 0) ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} 0))).f 0) := by
-          rw [hReal]
-      _ = ((linSSetIn (ULift.{w} (Fin 1 → ℝ))
-            (liftedStdSimplex.{w} 0)).chainComplex R).d 1 0 ≫
-          (realizeInChain R (liftedStdSimplex.{w} 0)
-            (convex_liftedStdSimplex.{w} 0)).f 0 ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-            (TopCat.toSSet.map (liftedStdSimplexTopHom.{w} 0))).f 0 := by
-          simp only [Category.assoc]
   conv_lhs => rw [univHomotopyULift]
   simp only [Category.assoc]
-  rw [hRealMap]
+  rw [liftedRealizeMap_comm_d (C := C) R 0 1 0]
   rw [reassoc_of% hlift]
   erw [← freeBoundary_eq_d (C := C) R (ULift.{w} (Fin 1 → ℝ)) 0]
   rw [reassoc_of% hHT0]

@@ -142,12 +142,11 @@ lemma tic_restrict_compProd_trim_eq (β h : ℝ)
     dlr_compProd_trim_eq β h μ hμ n]
   exact tic_map_diag_restrict μ s hsn hf
 
-lemma tic_smul_compProd_trim_eq (β h : ℝ) (c : ℝ≥0∞) (hc : c ≠ ⊤)
+lemma tic_smul_compProd_trim_eq (β h : ℝ) (c : ℝ≥0∞)
     (μ : Measure (ConfigSpace (Site d))) [IsFiniteMeasure μ]
     (hμ : ∀ n, (μ.trim (outsideSigma_le (box d n))) ⊗ₘ (isingSpec n (bondFinsetTouch d n) β h)
       = @Measure.map (ConfigSpace (Site d)) (ConfigSpace (Site d) × ConfigSpace (Site d)) _
           ((outsideSigma (box d n)).prod inferInstance) (fun ω ↦ (id ω, id ω)) μ) (n : ℕ) :
-    haveI : IsFiniteMeasure (c • μ) := μ.smul_finite hc
     ((c • μ).trim (outsideSigma_le (box d n))) ⊗ₘ (isingSpec n (bondFinsetTouch d n) β h)
       = @Measure.map (ConfigSpace (Site d)) (ConfigSpace (Site d) × ConfigSpace (Site d)) _
           ((outsideSigma (box d n)).prod inferInstance) (fun ω ↦ (id ω, id ω)) (c • μ) := by
@@ -172,7 +171,7 @@ lemma tic_isDLRState_cond_of_tail (β h : ℝ)
     simp only [ne_eq, ENNReal.inv_eq_top]; exact hs0
   have : IsFiniteMeasure ((μ s)⁻¹ • μ.restrict s) := (μ.restrict s).smul_finite hcne
   have hrestr := tic_restrict_compProd_trim_eq β h μ hμ hs
-  have hscaled := tic_smul_compProd_trim_eq β h (μ s)⁻¹ hcne (μ.restrict s) hrestr
+  have hscaled := tic_smul_compProd_trim_eq β h (μ s)⁻¹ (μ.restrict s) hrestr
   have key : IsDLRState d β h ((μ s)⁻¹ • μ.restrict s) :=
     isDLRState_of_compProd_trim β h ((μ s)⁻¹ • μ.restrict s) hscaled
   exact key

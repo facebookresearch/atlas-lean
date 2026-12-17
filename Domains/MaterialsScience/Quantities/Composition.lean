@@ -84,7 +84,6 @@ open Units.QuantityDimensions
 
 /-- The raw-real algebra behind `arrhenius_log`. -/
 private lemma arrhenius_log_real {y y_ref A T R E : ℝ} (hy_ref : 0 < y_ref) (hA : 0 < A)
-    (_hy : 0 < y) (_hT : 0 < T) (_hR : 0 < R)
     (h : y = A * Real.exp (-E / (R * T))) :
     Real.log (y / y_ref) = Real.log (A / y_ref) - E / (R * T) := by
   have hexp : Real.exp (-E / (R * T)) ≠ 0 := Real.exp_ne_zero _
@@ -110,7 +109,7 @@ lemma arrhenius_log {d : Dimension ISQDimensionBase} {y y_ref A : WithDim d ℝ}
     logRatio y y_ref hy hy_ref = logRatio A y_ref hA hy_ref - E.val / (R.val * T.val) := by
   rw [expScaledEnergy_val, ← neg_div] at h
   rw [logRatio_val, logRatio_val]
-  exact arrhenius_log_real hy_ref hA hy hT hR h
+  exact arrhenius_log_real hy_ref hA h
 
 /-- Arrhenius log identity (base 10): the same statement as `arrhenius_log` divided by
 `Real.log 10`. On coordinates, `logRatio y y_ref hy hy_ref / Real.log 10` is

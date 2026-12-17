@@ -20,13 +20,7 @@ $D$ is zero if all molecules are identical and $D$ is maximal when molecules are
 
 **The source's claims beyond the statement above.**
 
-> $C_k(s)$ measures the heterogeneity of strings of length $k$ within sequence $s$.
->
-> First, high $C_k$ characterizes the vast majority of sequence space, because the number of different sequences corresponding to a particular composition is greater if the composition is more uniform (43).
->
-> Most of sequence space is of high compositional diversity. […] The complete histogram for all possible sequences of shorter length is computable and is similar to that of the random sample of 50-mers
-
-— J. Derr et al., *Nucleic Acids Research* 40 (2012), "Definitions and model", "Measuring compositional bias for a given sequence", and Figure 1a.
+J. Derr et al., *Nucleic Acids Research* 40 (2012), "Definitions and model", "Measuring compositional bias for a given sequence", and Figure 1a: $C_k(s)$ measures how heterogeneous the length-$k$ strings within the sequence $s$ are. High $C_k$ is typical of almost all of sequence space, since a composition admits more distinct sequences the more uniform it is (43). Compositional diversity is high across the greater part of sequence space, and for shorter lengths the full histogram over every possible sequence can be computed and resembles the histogram of the 50-mers sampled at random.
 
 ## Depends on
 

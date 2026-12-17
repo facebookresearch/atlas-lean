@@ -528,7 +528,6 @@ private theorem alh_primitiveIntMinpoly_map_roots_nodup
 -- Finite part at the generator equals the absolute leading coefficient.
 private theorem alh_finprod_max_gen_eq_abs_leadingCoeff
     {K : Type*} [Field K] [CharZero K] {x : K} (hx : IsIntegral ℚ x)
-    [FiniteDimensional ℚ ↥(IntermediateField.adjoin ℚ {x})]
     [NumberField ↥(IntermediateField.adjoin ℚ {x})] :
     ∏ᶠ v : NumberField.FinitePlace ↥(IntermediateField.adjoin ℚ {x}),
       max (v (IntermediateField.AdjoinSimple.gen ℚ x)) 1
@@ -640,7 +639,6 @@ private theorem alh_prod_infinitePlace_pow_mult_eq_prod_embeddings
 -- Multiplicative height at the generator is the Mahler measure.
 private theorem alh_mulHeight₁_gen_eq_mahlerMeasure
     {K : Type*} [Field K] [CharZero K] {x : K} (hx : IsIntegral ℚ x)
-    [FiniteDimensional ℚ ↥(IntermediateField.adjoin ℚ {x})]
     [NumberField ↥(IntermediateField.adjoin ℚ {x})] :
     Height.mulHeight₁ (IntermediateField.AdjoinSimple.gen ℚ x)
       = Polynomial.mahlerMeasure

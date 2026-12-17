@@ -14,7 +14,7 @@ where $\exp(M)=\sum_{j\ge0}M^j/j!$ and the product is taken in the order of the 
 
 ## Remarks
 
-The source's claims beyond the statement above. The [commutative case](../matrix-exponential-commutative-iff-of-de.md) restricts the instances to those whose decoded matrices $R_1,\dots,R_k$ pairwise commute, and the source shows "that this problem is undecidable in general, but decidable under the assumption that the matrices $A_1, \dots, A_k$ commute" (Abstract; Theorems 12–14 of Section 4). The undecidability is [stated on its own page](the-matrix-exponential-problem-is-undecidable.md).
+The source's claims beyond the statement above. The [commutative case](../matrix-exponential-commutative-iff-of-de.md) restricts the instances to those whose decoded matrices $R_1,\dots,R_k$ pairwise commute, and the source proves this problem undecidable in general but decidable when the matrices $A_1, \dots, A_k$ commute (Abstract; Theorems 12–14 of Section 4). The undecidability is [stated on its own page](the-matrix-exponential-problem-is-undecidable.md).
 
 [Background and the generalised commutative case](README.md#context).
 

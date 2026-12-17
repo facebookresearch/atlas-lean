@@ -3,8 +3,7 @@
 Each claim is stored under ``refs/autoform-claims/`` and points to an orphan
 commit whose message is the lease JSON. Mutations use an exact observed object
 ID as a compare-and-swap precondition, so concurrent claimants cannot silently
-overwrite one another. The user-facing contract is the claim contract in
-``autoform_cli/reference/claims-and-revisions.md``.
+overwrite one another.
 
 ``claim list`` copies the whole board with one fetch and reads every lease at
 once, so its cost hardly grows with the number of claims. Git can read the refs
@@ -694,10 +693,13 @@ class ClaimBoard:
         return None
 
     def _remote_oids(self, keys: Sequence[str], git: _Git | None = None) -> dict[str, str]:
-        """Read every present key's object ID with one ``ls-remote``."""
+        """Read every present key's object ID with one ``ls-remote`` of the claim namespace."""
         git = self._git if git is None else git
         keys_by_ref = {self._ref(key): key for key in keys}
-        proc = git(["ls-remote", self.repo_url, *keys_by_ref], step="naming the claim refs")
+        # One pattern for all the keys: ls-remote matches every ref the board
+        # advertises against every pattern, so a pattern per key made naming
+        # thousands of keys on a board with many refs take minutes.
+        proc = git(["ls-remote", "--refs", self.repo_url, f"{CLAIM_REF_PREFIX}*"], step="naming the claim refs")
         oids: dict[str, str] = {}
         for line in _lines(proc.stdout):
             oid, separator, ref = line.partition("\t")

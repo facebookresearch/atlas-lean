@@ -7,6 +7,7 @@ The partition calculus for colourings of the finite subsets of infinite cardinal
 - [The two-colour arrow for pairs is the symmetric pair relation](partition-relation-two-two-iff-arrows-pa.md)
 - [Dushnik–Miller theorem](dushnik-miller-theorem.md)
 - [Erdős–Rado theorem](erdos-rado-theorem.md)
+- [Erdős–Rado closure set](erdos-rado-closure-set.md)
 - [No homogeneous set of size $\kappa^+$ for a colouring of pairs from $2^\kappa$](negative-partition-relation-at-two-to-the-kappa.md)
 
 ## Related topics

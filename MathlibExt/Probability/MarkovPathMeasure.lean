@@ -204,7 +204,7 @@ private theorem snoc_strictMono {n : ℕ} (τ : Fin (n + 1) → NNReal)
 private theorem past_cylinder_integral {E : Type*} [MeasurableSpace E]
     (K : NNReal → Kernel E E) [∀ u, IsMarkovKernel (K u)]
     (ν : Measure E) [IsProbabilityMeasure ν]
-    (P : Measure (NNReal → E)) [IsProbabilityMeasure P]
+    (P : Measure (NNReal → E))
     (hP : ∀ (n : ℕ) (τ : Fin n → NNReal), StrictMono τ →
       P.map (fun ω i => ω (τ i)) = finiteChainKernel K 0 τ ∘ₘ ν)
     (t s : NNReal) (hs : 0 < s) (f : E → ℝ) (hf : Measurable f)
@@ -276,7 +276,7 @@ private theorem past_cylinder_integral {E : Type*} [MeasurableSpace E]
 private theorem lifted_cylinder_integral {E : Type*} [MeasurableSpace E]
     (K : NNReal → Kernel E E) [∀ u, IsMarkovKernel (K u)]
     (ν : Measure E) [IsProbabilityMeasure ν]
-    (P : Measure (NNReal → E)) [IsProbabilityMeasure P]
+    (P : Measure (NNReal → E))
     (hP : ∀ (n : ℕ) (τ : Fin n → NNReal), StrictMono τ →
       P.map (fun ω i => ω (τ i)) = finiteChainKernel K 0 τ ∘ₘ ν)
     (t s : NNReal) (hs : 0 < s) (f : E → ℝ) (hf : Measurable f)

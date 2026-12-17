@@ -102,7 +102,7 @@ private theorem schwartz_sq_div_bound (f : 𝓢(ℝ, ℝ)) :
     (div_le_div_of_nonneg_left (by positivity) (by positivity) hden)
 
 /-- Integrability from a bound by a multiple of `1 / (1 + x²)`. -/
-private theorem integrable_of_le_div {g : ℝ → ℝ} (C : ℝ) (_hC : 0 ≤ C) (hg : Continuous g)
+private theorem integrable_of_le_div {g : ℝ → ℝ} (C : ℝ) (hg : Continuous g)
     (h : ∀ x, ‖g x‖ ≤ C / (1 + x ^ 2)) : Integrable g volume := by
   apply Integrable.mono' (integrable_inv_one_add_sq.const_mul C) hg.aestronglyMeasurable
   filter_upwards with x
@@ -126,7 +126,7 @@ private theorem abs_mul_schwartz_le (f g : 𝓢(ℝ, ℝ)) :
 private theorem integrable_mul_schwartz (f g : 𝓢(ℝ, ℝ)) :
     Integrable (fun x => f x * g x) := by
   obtain ⟨C, hC, hbound⟩ := abs_mul_schwartz_le f g
-  apply integrable_of_le_div C hC (f.continuous.mul g.continuous)
+  apply integrable_of_le_div C (f.continuous.mul g.continuous)
   intro x
   rw [Real.norm_eq_abs]
   simp only [Pi.mul_apply]
@@ -138,7 +138,7 @@ private theorem integrable_mul_schwartz (f g : 𝓢(ℝ, ℝ)) :
 private theorem integrable_x_mul_schwartz (f g : 𝓢(ℝ, ℝ)) :
     Integrable (fun x => x * (f x * g x)) := by
   obtain ⟨C, hC, hbound⟩ := abs_mul_schwartz_le f g
-  apply integrable_of_le_div C hC (continuous_id.mul (f.continuous.mul g.continuous))
+  apply integrable_of_le_div C (continuous_id.mul (f.continuous.mul g.continuous))
   intro x
   rw [Real.norm_eq_abs]
   simp only [Pi.mul_apply, id_eq]
@@ -160,7 +160,7 @@ private theorem integrable_sq_schwartz (f : 𝓢(ℝ, ℝ)) :
 private theorem integrable_x_sq_mul_schwartz (f : 𝓢(ℝ, ℝ)) :
     Integrable (fun x => x ^ 2 * (f x) ^ 2) := by
   obtain ⟨C, hC, hbound⟩ := schwartz_sq_div_bound f
-  apply integrable_of_le_div C hC
+  apply integrable_of_le_div C
     ((continuous_pow 2).mul ((f.continuous).pow 2))
   intro x
   rw [Real.norm_eq_abs]
@@ -183,7 +183,7 @@ private theorem integrable_x_sq_mul_schwartz (f : 𝓢(ℝ, ℝ)) :
 private theorem integrable_x_mul_sq_schwartz (f : 𝓢(ℝ, ℝ)) :
     Integrable (fun x => x * (f x) ^ 2) := by
   obtain ⟨C, hC, hbound⟩ := schwartz_sq_div_bound f
-  apply integrable_of_le_div C hC (continuous_id.mul ((f.continuous).pow 2))
+  apply integrable_of_le_div C (continuous_id.mul ((f.continuous).pow 2))
   intro x
   rw [Real.norm_eq_abs]
   simp only [Pi.mul_apply, Pi.pow_apply, id_eq]
