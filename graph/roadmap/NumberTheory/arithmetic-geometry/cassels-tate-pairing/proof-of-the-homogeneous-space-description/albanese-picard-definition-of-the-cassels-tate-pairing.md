@@ -28,15 +28,11 @@ The value is defined and does not depend on the choices; the independence of $\b
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+The [global 3-cocycle](albanese-picard-global-cocycle.md) and [local 2-cocycle](albanese-picard-local-cocycle.md) use the cup-product differential rule and the agreement of the two pairings on principal divisors paired with cycles in the Albanese kernel. The remaining steps are:
 
-- that the choices with the required supports exist (Poonen and Stoll, §12, p. 1142: "It is not difficult to see that this
-  is always possible");
-- the cocycle conditions, from $d(x \cup y) = dx \cup y + (-1)^{\deg x} x \cup dy$ and the agreement of the two pairings on
-  $Y^0 \times \bar K(V)^\times/\bar K^\times$;
-- the vanishing of $c_v$ for all but finitely many $v$, and the independence of all choices, the choice of $\beta_v$ through the
-  local triviality of $a'$, and the choice of $\epsilon$ through
-  [the vanishing of the sum of the local invariants of a global class](../../../algebraic-number-theory/adeles-class-field-theory/reciprocity-law/sum-of-local-invariants.md).
+- Prove that the global cochain lifts and the local zero-cycle lifts can be chosen with the required disjointness of all indicated Galois conjugates (Poonen and Stoll, §12, p. 1142).
+- Prove that $c_v=0$ for all but finitely many places $v$.
+- Prove independence of all choices, including the two cocycle representatives, their global cochain lifts, and the local lifts $b_v$. For changing $\beta_v$, show how local triviality of $a'$ removes the change in the local class. For changing $\epsilon$, compare the primitives by a global $2$-cocycle and apply the [vanishing of the sum of its local invariants](../../../algebraic-number-theory/adeles-class-field-theory/reciprocity-law/sum-of-local-invariants.md).
 
 ## Depends on
 
@@ -48,7 +44,10 @@ This node is still to be broken down. A good expansion states and links:
 
 ## Proof depends on
 
+
 - [The local invariants of a global class in H² sum to zero](../../../algebraic-number-theory/adeles-class-field-theory/reciprocity-law/sum-of-local-invariants.md)
+- [The global Albanese–Picard cochain is a 3-cocycle](albanese-picard-global-cocycle.md)
+- [The corrected local Albanese–Picard cochain is a 2-cocycle](albanese-picard-local-cocycle.md)
 
 ## Sources
 
