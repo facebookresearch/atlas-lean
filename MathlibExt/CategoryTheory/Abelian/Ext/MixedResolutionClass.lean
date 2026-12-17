@@ -77,10 +77,16 @@ private theorem originalProjectiveClass_add
 /-- The original additive Ext reader of a class in the actual supplied mixed complex. -/
 def mixedExtClass :
     CohomologyClass P.cochainComplex I.cochainComplex (n : ℤ) →+ Ext.{w} X Y n where
-  toFun z := P.extEquivCohomologyClass.symm (originalProjectiveClass P I n z)
+  toFun z := P.extEquivCohomologyClass.symm
+    (Classical.choose ((CohomologyClass.postcompMap_bijective_of_isKProjective
+      (F := P.cochainComplex) (n : ℤ) I.ι').surjective z))
   map_zero' := by
+    change P.extEquivCohomologyClass.symm (originalProjectiveClass P I n 0) = 0
     rw [originalProjectiveClass_zero, extEquivCohomologyClass_symm_zero]
   map_add' z z' := by
+    change P.extEquivCohomologyClass.symm (originalProjectiveClass P I n (z + z')) =
+      P.extEquivCohomologyClass.symm (originalProjectiveClass P I n z) +
+        P.extEquivCohomologyClass.symm (originalProjectiveClass P I n z')
     rw [originalProjectiveClass_add, extEquivCohomologyClass_symm_add]
 
 /-- The actual injective augmentation retains the original native projective Ext reader. -/
