@@ -27,7 +27,7 @@ None.
 
 ## Expansion
 
-Implement the Pramanik–Seeger multiscale induction reducing $\Gamma^{d-1}$ decoupling to decoupling for the $(d-2)$-dimensional paraboloid $\mathbb{P}^{d-2} \subset \mathbb{R}^{d-1}$: (1) flat-cylinder approximation of a thin slab of $\Gamma^{d-1}$ of radial thickness $\sigma$ by a cylinder over $\mathbb{P}^{d-2}$, (2) cylindrical decoupling lifted via Minkowski's integral inequality, and (3) Lorentz-rescaling iteration over scales $\delta \mapsto \delta^{1/2}$.
+Complete the Pramanik–Seeger reduction to decoupling for the $(d-2)$-dimensional paraboloid. (1) Establish the flat-cylinder approximation for cone slabs of radial thickness $\sigma$ in general dimension, with a uniform neighborhood error and an explicit angular range. The [projected-parabola estimate](cone-sector-parabola-approximation.md) treats a normalized sector in ambient dimension three. (2) Establish the general cylindrical decoupling lift via Minkowski’s integral inequality. The [one-step sector estimate](cone-sector-one-step-decoupling.md) gives the three-dimensional application of planar decoupling, not a general cylinder lemma. (3) Establish the Lorentz-rescaling comparison and the iteration $\delta\mapsto\delta^{1/2}$, or give a source-backed replacement for that part of the reduction. The [three-dimensional iteration](cone-sector-angular-iteration.md) instead refines the aperture at fixed radial thickness; recombining the radial slices yields the [critical local extension estimate in dimension three](cone-3d-critical-local-decoupling.md). To use this route for the stated theorem, account for the passage to the Fourier-neighborhood formulation, the other exponents, and the extension to higher dimensions.
 
 ## Sources
 
