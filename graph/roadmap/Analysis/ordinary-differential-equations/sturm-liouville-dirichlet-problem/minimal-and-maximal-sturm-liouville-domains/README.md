@@ -4,3 +4,5 @@ These pages describe the adjoint and graph closure of a Sturm–Liouville operat
 
 - [Maximal adjoint of the compactly supported realization](maximal-adjoint-of-the-compactly-supported-realization.md)
 - [Separate endpoint tests for the minimal operator domain](separate-endpoint-tests-for-the-minimal-operator-domain.md)
+- [Interior Lagrange identity for a Sturm–Liouville expression](interior-lagrange-identity.md)
+- [Endpoint Lagrange identity on the maximal Sturm–Liouville domain](endpoint-lagrange-identity.md)

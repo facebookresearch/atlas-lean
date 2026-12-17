@@ -16,13 +16,15 @@ At a regular left endpoint, meaning $a$ is finite and $1/p,q,r$ are integrable u
 
 ## Proof depends on
 
+
 - [Closedness of the adjoint, and the closure as the double adjoint](../../../operator-theory/symmetric-and-closed-unbounded-operators/adjoint-is-closed-and-closure-is-double-adjoint.md)
 - [Maximal adjoint of the compactly supported realization](maximal-adjoint-of-the-compactly-supported-realization.md): the double adjoint tests against the whole maximal domain. The integrated identity first gives equality of the endpoint pairings. To isolate the left one, replace a maximal-domain test by one agreeing with it near $a$ and vanishing near $b$; then isolate the right one. At a regular left end the two traces of the test can be prescribed independently, so both coefficients in the determinant must vanish.
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): the weighted products in the Lagrange identity are integrable since $f,g,\tau f,\tau g$ belong to $H$. Starting at a fixed interior point lets the bracket have a finite one-sided limit at each end, including an infinite end.
+- [Endpoint Lagrange identity on the maximal Sturm–Liouville domain](endpoint-lagrange-identity.md)
 
 ## Expansion
 
-Attach the endpoint Lagrange identity (9.7), p. 218, and the one-end localization of maximal-domain tests used on p. 221; that localization is posed as an exercise in Problem 9.1, p. 222.
+Attach the one-end localization used in the proof of Lemma 9.4, p. 221: for each maximal-domain test and either choice of endpoint, construct a maximal-domain test that agrees with it near the chosen endpoint and vanishes near the opposite endpoint. This is needed for finite and infinite endpoints alike. The proof points to the interior trace-interpolation exercise in Problem 9.1, p. 222.
 
 ## Sources
 
