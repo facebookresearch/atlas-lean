@@ -5,3 +5,7 @@ Undecidability of positive existential theories of rings of complex entire and m
 - [Hilbert's tenth problem is undecidable for rings of lacunary entire functions of finite order](h10-for-lacunary-entire-functions.md)
 - [Hilbert's tenth problem is undecidable for meromorphic and entire functions of two complex variables with an evaluation predicate](h10-for-meromorphic-functions-in-several-variables.md)
 - [Hilbert's tenth problem is undecidable for rings of exponential polynomials](h10-for-exponential-polynomials.md)
+- [A real-part bound for the exponent on the Pell curve](pell-exponential-growth-bound.md)
+- [Rational relations among Pell-curve exponents come from the base polynomials](pell-exponent-rational-relations.md)
+- [Functions congruent to integer polynomials form a subring](integer-polynomial-representative-ring.md)
+- [Evaluation at one agrees with congruence on integer-polynomial representatives](representative-evaluation-congruence.md)
