@@ -8,3 +8,5 @@ A partition records what an observer can distinguish at one time. Its orbit reco
 - [Counting information between successive visits](entropy-at-successive-visits.md)
 - [Stationary laws on finite Markov paths](stationary-laws-on-markov-paths.md)
 - [Entropy-maximising transitions on allowed paths](entropy-maximising-transition-laws.md)
+- [Positive-measure sets sweep an ergodic system](ergodic-sections-sweep.md)
+- [Mean return time in an invertible ergodic system](kac-mean-return-invertible-ergodic.md)
