@@ -73,9 +73,11 @@ private theorem read_built {M : Catalog} (ks : List (Finset (Id M))) (f) (K) (e 
     · have no : (K == a) = false := beq_eq_false_iff_ne.mpr (Ne.symm same)
       simpa [List.lookup_cons,no] using ih ((List.mem_cons.mp m).resolve_left (Ne.symm same))
 
-/-- **Tabulate service sets in increasing cardinality.** The empty state goes straight
-back to the fixed first move's tail. Every positive-cardinality row combines a directed
-connector, one service traversal and a lookup from the preceding layer.
+/-- **Tabulate service sets in increasing cardinality.** `layer M conn a U 0` has the single key
+`∅`, whose row maps each move `j` to `conn j a`. For `k ≥ 1`, `layer M conn a U k` has one row for
+each `K` in `keys U k` (the sets of entries of the length-`k` sublists of the sorted list of `U`),
+in that order, mapping each move `last` to `advance M conn prior K last`, where `prior L i` is the
+entry for `L` and `i` in `layer M conn a U (k - 1)`, or `none` if `L` is not a key there.
 
 Source: subset service-order dynamic program developed here. -/
 def layer (M : Catalog) (conn : Id M → Id M → Option (List (Id M))) (a : Id M)
@@ -109,8 +111,8 @@ private theorem layer_ok {M : Catalog} {conn : Id M → Id M → Option (List (I
 
 -- Even a competitor which repeats services, uses them in deadheading, or revisits vertices is
 -- covered; it is not restricted to a Hamiltonian path on the physical vertices.
-/-- **Continuations attain least traversal charge against all residual walks.** If each `conn a b`
-is a cheapest walk from the head of `a` to the tail of `b` (or `none` when there is none), then
+/-- **Continuations attain least traversal charge against all residual walks.** If each `conn x y`
+is a cheapest walk from the head of `x` to the tail of `y` (or `none` when there is none), then
 `continuation M conn a K last` is a cheapest walk from the head of `last` to the tail of `a`
 traversing every move of `K`, or `none` when there is none.
 

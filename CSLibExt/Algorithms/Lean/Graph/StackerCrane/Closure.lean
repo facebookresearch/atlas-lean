@@ -32,13 +32,15 @@ Source: attaining optimum convention used here. -/
 @[expose] def Best {M : Catalog} (ok : List (Id M) → Prop) (ret : Option (List (Id M))) :=
   (∀ r, ret = some r → ok r) ∧ ∀ c, ok c → ∃ r, ret = some r ∧ charge M r ≤ charge M c
 
-/-- **Pick a cheapest present route from a finite list.** Missing alternatives are
-omitted, and a list with no candidate gives `none` rather than zero cost.
+/-- **Pick a cheapest present route from a finite list.** `pick M choices` is the first route of
+least charge in `choices`, or `none` if `choices` is empty.
 
 Source: Mathlib list minimum with the original move-charge function. -/
 @[expose] def pick (M : Catalog) (choices : List (List (Id M))) := choices.minOn? (charge M)
 
-/-- **A selected route occurs among the candidates and is no dearer than any of them.**
+/-- **A selected route occurs among the candidates and is no dearer than any of them.** Every route
+returned by `pick M choices` belongs to `choices`, and for every `c ∈ choices`, `pick M choices`
+returns a route of charge at most that of `c`.
 
 Source: `List.minOn_mem` and `List.apply_minOn_le_of_mem`. -/
 theorem pick_spec (M : Catalog) (choices : List (List (Id M))) :
