@@ -15,3 +15,7 @@ The first-order theory of a group is the set of first-order sentences in the lan
 - [A definable copy of the integer ring implies undecidability](definable-integer-ring-implies-undecidability.md) — the deduction works even when the defining formulas use group parameters.
 
 - [Equations over groups and algebraically closed groups](equations-over-groups-and-algebraically-closed-g/README.md)
+- [A twisted fixed-point subgroup of a free-group involution](twisted-fixed-subgroup-of-involution.md)
+- [Every element of an infinite-rank free group is a product of two primitive elements](two-primitive-elements-factorization.md)
+- [Sign changes in the centralizer of a paired-basis involution](paired-basis-centralizer-sign-changes.md)
+- [Automorphisms encode all self-maps of half a free basis](self-map-coding-by-free-automorphisms.md)
