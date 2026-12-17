@@ -48,8 +48,10 @@ theorem cokernelComparison_eq_of_π (A : ℕᵒᵖ ⥤ C)
 theorem cokernelComparison_id (A : ℕᵒᵖ ⥤ C) :
     cokernelComparison (𝟭 C) A = 𝟙 (sequentialLimOne A) := by
   apply (cancel_epi (sequentialLimOneπ A)).1
-  simpa only [Functor.id_map, productComparison_id, Category.id_comp, Category.comp_id] using
-    (cokernelComparison_π (𝟭 C) A)
+  have h := cokernelComparison_π (𝟭 C) A
+  change sequentialLimOneπ A ≫ cokernelComparison (𝟭 C) A =
+    productComparison (𝟭 C) A ≫ sequentialLimOneπ A at h
+  simpa only [Functor.id_map, productComparison_id, Category.id_comp, Category.comp_id] using h
 
 section Composition
 
@@ -70,12 +72,12 @@ theorem cokernelComparison_comp (A : ℕᵒᵖ ⥤ C) :
       (H ⋙ J).map (sequentialLimOneπ A) ≫
           (J.map (cokernelComparison H A) ≫ cokernelComparison J (A ⋙ H)) =
         J.map (H.map (sequentialLimOneπ A) ≫ cokernelComparison H A) ≫
-          cokernelComparison J (A ⋙ H) := by rw [J.map_comp, Category.assoc]
+          cokernelComparison J (A ⋙ H) := by rw [J.map_comp, Category.assoc] <;> rfl
       _ = J.map (productComparison H A ≫ sequentialLimOneπ (A ⋙ H)) ≫
           cokernelComparison J (A ⋙ H) := by rw [cokernelComparison_π]
       _ = J.map (productComparison H A) ≫ productComparison J (A ⋙ H) ≫
           sequentialLimOneπ (A ⋙ H ⋙ J) := by
-        rw [J.map_comp, Category.assoc, cokernelComparison_π]
+        rw [J.map_comp, Category.assoc, cokernelComparison_π] <;> rfl
       _ = productComparison (H ⋙ J) A ≫ sequentialLimOneπ (A ⋙ H ⋙ J) := by
         rw [← Category.assoc, ← productComparison_comp]
   exact (cokernelComparison_π (H ⋙ J) A).trans hR.symm
@@ -91,8 +93,13 @@ theorem cokernelComparison_inv_π (A : ℕᵒᵖ ⥤ C)
   let e := asIso (cokernelComparison H A)
   let p := asIso (productComparison H A)
   change sequentialLimOneπ (A ⋙ H) ≫ e.inv = p.inv ≫ H.map (sequentialLimOneπ A)
+  have h := congrArg (fun f => p.inv ≫ f) (cokernelComparison_π H A)
+  change p.inv ≫ (H.map (sequentialLimOneπ A) ≫ e.hom) =
+    p.inv ≫ (p.hom ≫ sequentialLimOneπ (A ⋙ H)) at h
+  have hπ : p.inv ≫ H.map (sequentialLimOneπ A) ≫ e.hom =
+      sequentialLimOneπ (A ⋙ H) := by
+    simpa only [Category.assoc, Iso.inv_hom_id_assoc] using h
   apply (cancel_mono e.hom).1
-  simp only [Category.assoc, cokernelComparison_π, Iso.inv_hom_id_assoc,
-    Iso.inv_hom_id, Category.comp_id]
+  simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using hπ.symm
 
 end CategoryTheory.Limits.SequentialRoos
