@@ -38,6 +38,8 @@ Order $k$ means that this tends to zero on indicators of measurable sets as the 
 - [The shift preserves the product probability](../measure-preserving-shift.md) in the one-sided model; on either index set the translated finite-coordinate marginals have the same law and determine the measure.
 - [Independent π-systems generate independent sigma-algebras](../../../../Probability/foundations/independent-events-and-random-variables/pi-systems-and-independence/i-indep.md) for the disjoint coordinate blocks. The [one-sided cylinder and far-future identity](../measure-cylinder-inter-preimage-iterate.md) is its two-block shift application.
 - [Bernoulli shifts are mixing](../is-mixing-shift.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Sources
 
