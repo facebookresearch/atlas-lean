@@ -12,15 +12,20 @@ that is, every command has the three properties of [safety monotonicity and the 
 
 ## Depends on
 
+
 - [Safety monotonicity and the frame property](safety-monotonicity-and-the-frame-property.md)
+- [Small-step semantics of Yang and O’Hearn’s RAM language](yang-ohearn-ram-small-step.md)
 
 ## Proof depends on
 
+
 - [Safety monotonicity and the frame property](safety-monotonicity-and-the-frame-property.md)
+- [Allocation can keep the same base after removing a disjoint heap](fresh-allocation-preserves-frame.md)
+- [A safe primitive heap access addresses an allocated cell](safe-heap-access-is-allocated.md)
 
 ## Expansion
 
-Missing prerequisite of a proof page: the small-step operational semantics of this heap language, with configurations, the fault configuration and nondeterministic allocation, has no page. The proof is by induction on the derivation of executions, stated simultaneously for terminal and non-terminal configurations. For allocation, an address segment fresh for $h_0 \ast h_1$ is also fresh for $h_0$; for mutation, lookup and disposal, safety on $h_0$ places the accessed address in $h_0$ and hence outside $h_1$; sequencing, conditionals and loops follow from the induction hypothesis. The source relies on nondeterministic allocation in an essential way: if the smallest free address were always chosen, adding memory would change the newly allocated address, the difference could be detected with address arithmetic, and the frame rule would be invalidated.
+The small-step semantics specifies the configurations, fault steps, and nondeterministic allocation. The allocation lemma handles the primitive allocation case by reusing the base selected on the larger heap. The safe-access lemma supplies the address-membership premise for lookup, mutation, and disposal: an address in the smaller heap is outside the disjoint frame. The remaining framing argument uses that premise to replay the lookup, update, or deletion without changing the frame. It also needs the simultaneous induction on executions ending in a terminal state or a residual command, including the sequencing, conditional, and loop cases. Safety monotonicity and termination monotonicity remain separate proof obligations. The allocation argument also needs the Section 4.1 distinction: requiring the least admissible base would allow added cells to change the returned address; arithmetic can observe that change, so the frame rule need not hold.
 
 ## Sources
 
