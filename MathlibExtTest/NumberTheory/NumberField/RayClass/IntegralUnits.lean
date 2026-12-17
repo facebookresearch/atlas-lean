@@ -31,7 +31,8 @@ example (m : Modulus K) :
 -- Injectivity of the integral-unit maps.
 example (m : Modulus K) :
     Function.Injective (integralUnitsToRayElements m) :=
-  integralUnitsToRayElements_injective m
+  (MonoidHom.injective_codRestrict _ _ _).mpr
+    integralUnitsToFieldUnits_injective
 
 example :
     Function.Injective (integralUnitsToFieldUnits (K := K)) :=

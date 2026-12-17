@@ -129,17 +129,6 @@ theorem forall_tendsto_of_tendsto_weakSpace {u : ℕ → E} {x : E}
   (WeakBilin.tendsto_iff_forall_eval_tendsto (topDualPairing 𝕜 E).flip
     (separatingDual_iff_injective.mp (inferInstance : SeparatingDual 𝕜 E))).mp h
 
-/-- **Convergence under every functional gives weak convergence.** Let $E$ be a normed space
-over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, let $(u_n)_{n \in \mathbb{N}}$ be a sequence in
-$E$ and let $x \in E$. If $f(u_n) \to f(x)$ as $n \to \infty$ for every continuous linear
-functional $f \colon E \to \mathbb{K}$, then $u_n \to x$ in the weak topology of $E$ (the
-topology induced by all continuous linear functionals $E \to \mathbb{K}$). -/
-theorem tendsto_weakSpace_of_forall_tendsto {u : ℕ → E} {x : E}
-    (h : ∀ f : StrongDual 𝕜 E, Tendsto (fun n => f (u n)) atTop (𝓝 (f x))) :
-    Tendsto (fun n => toWeakSpace 𝕜 E (u n)) atTop (𝓝 (toWeakSpace 𝕜 E x)) :=
-  (WeakBilin.tendsto_iff_forall_eval_tendsto (topDualPairing 𝕜 E).flip
-    (separatingDual_iff_injective.mp (inferInstance : SeparatingDual 𝕜 E))).mpr h
-
 /-- **Weakly convergent sequences are norm-bounded (weak topology form).** Let $E$ be a
 normed space over $\mathbb{K} = \mathbb{R}$ or $\mathbb{C}$, let $(u_n)_{n \in \mathbb{N}}$ be
 a sequence in $E$ and let $x \in E$. If $u_n \to x$ in the weak topology of $E$ (the topology
@@ -169,7 +158,8 @@ theorem tendsto_weakSpace_apply_of_tendsto_weakSpace {F : Type*}
     [NormedAddCommGroup F] [NormedSpace 𝕜 F] {u : ℕ → E} {x : E} (T : E →L[𝕜] F)
     (h : Tendsto (fun n => toWeakSpace 𝕜 E (u n)) atTop (𝓝 (toWeakSpace 𝕜 E x))) :
     Tendsto (fun n => toWeakSpace 𝕜 F (T (u n))) atTop (𝓝 (toWeakSpace 𝕜 F (T x))) :=
-  tendsto_weakSpace_of_forall_tendsto
+  (WeakBilin.tendsto_iff_forall_eval_tendsto (topDualPairing 𝕜 F).flip
+    (separatingDual_iff_injective.mp (inferInstance : SeparatingDual 𝕜 F))).mpr
     (tendsto_apply_of_forall_tendsto T (forall_tendsto_of_tendsto_weakSpace h))
 
 end MathlibExt.Analysis.Normed.Module.WeakConvergence

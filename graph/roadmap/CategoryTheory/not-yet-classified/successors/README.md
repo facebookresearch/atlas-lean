@@ -2,7 +2,7 @@
 
 ## Succ Struct
 
-- [Extend To Succ restrict eq](extend-to-succ-restrict-eq.md)
+- [Equality of naturally isomorphic functors with equal object action](extend-to-succ-restrict-eq.md)
 - [Extend To Succ comp](extend-to-succ-comp.md)
 - [Extend To Succ precompose eq](extend-to-succ-precompose-eq.md)
 - [Extend To Succ original eq](extend-to-succ-original-eq.md)

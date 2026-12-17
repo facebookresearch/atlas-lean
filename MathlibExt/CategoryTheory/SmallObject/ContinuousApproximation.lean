@@ -184,7 +184,8 @@ omit [WellFoundedLT J] in
 /-- The entire predecessor is retained exactly in the successor Arrow diagram. -/
 theorem successorDiagram_restrict {j : J} (S : Prefix F q0 factor j) (hj : ¬IsMax j) :
     SmallObject.restrictionLE (S.successorDiagram hj) (Order.le_succ j) = S.D :=
-  extendToSucc_restrict_eq hj S.D S.nextMap
+  Functor.ext_of_iso (extendToSuccRestrictionLEIso hj S.D S.nextMap)
+    (fun i => extendToSucc_obj_eq hj S.D S.nextMap i.1 i.2) (by intro i; rfl)
 
 omit [WellFoundedLT J] in
 /-- The entire original target F is retained by the complete next prefix. -/

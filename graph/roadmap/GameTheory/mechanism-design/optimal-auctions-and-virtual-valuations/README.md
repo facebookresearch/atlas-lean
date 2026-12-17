@@ -311,7 +311,7 @@ For a value with continuous positive density $f$ and distribution function $F$ o
 - [Bdd Above sell Set](bdd-above-sell-set.md)
 - [Sell Quantile](sell-quantile.md)
 - [Sell Quantile mem](sell-quantile-mem.md)
-- [Aemeasurable price](aemeasurable-price.md)
+- [Continuous functions on a measurable set are almost-everywhere measurable on its restriction](aemeasurable-price.md)
 - [Value Law real Ici](value-law-real-ici.md)
 - [Value Law real Iio](value-law-real-iio.md)
 - [Mul sell Quantile eq](mul-sell-quantile-eq.md)
