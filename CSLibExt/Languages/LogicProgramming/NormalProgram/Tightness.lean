@@ -8,11 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Languages.LogicProgramming.NormalProgram.Basic
 
 /-!
 # Tight finite ground normal programs
+
+A finite ground normal program is tight when one natural-valued level mapping puts every positive
+body atom of every rule strictly below the rule's head.
 -/
 
 @[expose] public section
@@ -30,8 +32,9 @@ Sources: V. Lifschitz, "Foundations of logic programming", in G. Brewka (ed.),
 *Principles of Knowledge Representation*, CSLI Publications, 1996, Section 3.2,
 p. 26, before Proposition 3.5; E. Erdem and V. Lifschitz, "Tight logic programs",
 arXiv:cs/0302038, 2003, Section 5, pp. 7–8. -/
-public def_wanted tightness (α : Type*) :
+def tightness (α : Type*) :
     { isTight : NormalProgram α → Prop // ∀ P : NormalProgram α,
-      isTight P ↔ ∃ level : α → ℕ, ∀ r ∈ P, ∀ a ∈ r.pos, level a < level r.head }
+      isTight P ↔ ∃ level : α → ℕ, ∀ r ∈ P, ∀ a ∈ r.pos, level a < level r.head } :=
+  ⟨fun P => ∃ level : α → ℕ, ∀ r ∈ P, ∀ a ∈ r.pos, level a < level r.head, fun _ => Iff.rfl⟩
 
 end Cslib.LogicProgramming.NormalProgram.Wanted
