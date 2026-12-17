@@ -160,8 +160,13 @@ private noncomputable def pathUtilityFin (γ δ ε T : ℝ) (c X : ℝ → ℝ) 
   timeInt 0 T (fun t => Real.exp (-δ * t) * crra γ (c t)) + Real.exp (-δ * T) *
     (if γ = 1 then ε * Real.log (X T) else ε ^ γ * crra γ (X T))
 
-/-- **Merton optimal consumption and portfolio rules.** Let $(\Omega,\mathcal{F},P)$ be a
-probability space with a filtration $(\mathcal{F}_t)_{t\in\mathbb{R}}$ and an $\mathbb{R}^d$-valued
+/-- **Merton optimal consumption and portfolio rules.** Merton (1969, Sections IV and VI; not read;
+unverified) states the optimal consumption and portfolio rules for one risky asset under constant
+relative risk aversion, over a finite horizon with a bequest and over an infinite horizon, and
+Merton (1971, Sections 5 and 6; not read; unverified) states the separation theorem for several
+log-normal assets and explicit rules for utility in the HARA family. The statement to prove here:
+let $(\Omega,\mathcal{F},P)$ be a probability space with a filtration
+$(\mathcal{F}_t)_{t\in\mathbb{R}}$ and an $\mathbb{R}^d$-valued
 process $W$ that is a standard Brownian motion for $(\mathcal{F}_t)$: $W_0=0$, every path
 $t\mapsto W_t(\omega)$ is continuous, every $W_t$ is $\mathcal{F}_t$-measurable, and for
 $0\le s\le t$ and $u\in\mathbb{R}^d$ the variable $u\cdot(W_t-W_s)$ has the normal law
@@ -228,13 +233,16 @@ $\Sigma^{-1}(\mu-r\mathbf{1})/\gamma$ of wealth, in the same direction for every
 the fraction is $(\mu-r)/(\gamma\sigma^2)$.
 
 Sources:
-- Robert C. Merton, "Lifetime portfolio selection under uncertainty: the continuous-time case",
+- Robert C. Merton, *Lifetime portfolio selection under uncertainty: the continuous-time case*,
   The Review of Economics and Statistics 51(3):247–257, 1969, https://doi.org/10.2307/1926560,
-  for the rules with one risky asset (not read; unverified).
-- Robert C. Merton, "Optimum consumption and portfolio rules in a continuous-time model",
-  Journal of Economic Theory 3(4):373–413, 1971, https://doi.org/10.1016/0022-0531(71)90038-x,
-  for the rules with several risky assets and constant relative risk aversion
+  with one risky asset: Section VI (Infinite Time Horizon), eqs. (42) and (43), for part 1, and
+  Section IV (Constant Relative Risk Aversion), eqs. (28) and (29), for part 2
   (not read; unverified).
+- Robert C. Merton, *Optimum consumption and portfolio rules in a continuous-time model*,
+  Journal of Economic Theory 3(4):373–413, 1971, https://doi.org/10.1016/0022-0531(71)90038-x,
+  Section 5, eq. (30) and Theorem II, for several log-normal risky assets, and Section 6,
+  eqs. (48) and (49), for the explicit rules under HARA utility, which includes constant
+  relative risk aversion (not read; unverified).
 -/
 public theorem_wanted merton_continuous_time_portfolio_optimization {Ω : Type*}
     [MeasurableSpace Ω] {d : ℕ} (B : ItoSetup Ω d) (M : MertonMarket d) (γ δ x : ℝ)
@@ -296,8 +304,11 @@ private noncomputable def girsanovMeasure {Ω : Type*} [MeasurableSpace Ω] {d :
   B.P.withDensity fun ω => ENNReal.ofReal (Real.exp
     (B.stochInt φ tau ω - timeInt 0 tau (fun u => ∑ i, φ u ω i ^ 2) / 2))
 
-/-- **Heath–Jarrow–Morton drift condition.** Let $(\Omega,\mathcal{F},P)$, the filtration
-$(\mathcal{F}_t)_{t\in\mathbb{R}}$, the $\mathbb{R}^d$-valued standard Brownian motion $W$ and the
+/-- **Heath–Jarrow–Morton drift condition.** Heath, Jarrow and Morton (1992, Proposition 1; not
+read; unverified) state that, under an equivalent martingale measure, the drifts of the forward
+rates are determined by their volatilities. The statement to prove here: let
+$(\Omega,\mathcal{F},P)$, the filtration $(\mathcal{F}_t)_{t\in\mathbb{R}}$, the
+$\mathbb{R}^d$-valued standard Brownian motion $W$ and the
 stochastic integral $H\mapsto\int_0^t H\cdot dW$ be as follows. $W_0=0$, every path of $W$ is
 continuous, every $W_t$ is $\mathcal{F}_t$-measurable, and for $0\le s\le t$ and
 $u\in\mathbb{R}^d$ the variable $u\cdot(W_t-W_s)$ has law $N\bigl(0,(t-s)|u|^2\bigr)$ and
@@ -348,10 +359,10 @@ $dQ/dP=\exp\bigl(\int_0^\tau\varphi\cdot dW-\frac{1}{2}\int_0^\tau|\varphi_u|^2\
    $f(t,T)=f_0(T)+\int_0^t\sigma_f(s,T)\cdot\sigma^*(s,T)\,ds+\int_0^t\sigma_f(s,T)\cdot dW_s
    -\int_0^t\sigma_f(s,T)\cdot\varphi_s\,ds$.
 
-Source: David Heath, Robert Jarrow and Andrew Morton, "Bond pricing and the term structure of
-interest rates: a new methodology for contingent claims valuation", Econometrica 60(1):77–105,
-1992, https://doi.org/10.2307/2951677, for the whole statement
-(not read; unverified).
+Source: David Heath, Robert Jarrow and Andrew Morton, *Bond pricing and the term structure of
+interest rates: a new methodology for contingent claims valuation*, Econometrica 60(1):77–105,
+1992, https://doi.org/10.2307/2951677, Proposition 1, for the drift condition and the dynamics
+under $Q$ in clauses 2 and 3 (not read; unverified).
 -/
 public theorem_wanted heathJarrowMorton_drift {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     (B : ItoSetup Ω d) (m : ForwardRateModel B) (φ : ℝ → Ω → Fin d → ℝ)
@@ -395,13 +406,15 @@ private def IsKyleEquilibrium (p0 S0 su2 : ℝ) (X P : ℝ → ℝ) : Prop :=
     ∫ v, ∫ z, (v - P (X v + z)) * h (X v + z) ∂ProbabilityTheory.gaussianReal 0 su2.toNNReal
       ∂ProbabilityTheory.gaussianReal p0 S0.toNNReal = 0
 
-/-- **Linear equilibrium of the Kyle single-auction model.** Let $p_0\in\mathbb{R}$,
-$\Sigma_0\gt 0$ and $\sigma_u^2\gt 0$. Let the liquidation value $v$ have law
-$N(p_0,\Sigma_0)$ and the noise order $z$ have law $N(0,\sigma_u^2)$, independent of $v$. For
-functions $X,P\colon\mathbb{R}\to\mathbb{R}$ (the insider's order as a function of $v$ and the
-price as a function of the total order flow $y$), let
-$\pi(v,x)=\int(v-P(x+z))\,x\,N(0,\sigma_u^2)(dz)$ be the insider's expected profit from the order
-$x$ given $v$. Call $(X,P)$ an equilibrium if $X$ and $P$ are measurable; $z\mapsto P(x+z)$ is
+/-- **Linear equilibrium of the Kyle single-auction model.** Kyle (1985, Section 2; not read;
+unverified) states the linear equilibrium of the single-auction model with an insider, noise traders
+and competitive market makers, with its price impact, the insider's expected profit and the residual
+variance of the value. The statement to prove here: let $p_0\in\mathbb{R}$, $\Sigma_0\gt 0$ and
+$\sigma_u^2\gt 0$. Let the liquidation value $v$ have law $N(p_0,\Sigma_0)$ and the noise order $z$
+have law $N(0,\sigma_u^2)$, independent of $v$. For functions $X,P\colon\mathbb{R}\to\mathbb{R}$
+(the insider's order as a function of $v$ and the price as a function of the total order flow $y$),
+let $\pi(v,x)=\int(v-P(x+z))\,x\,N(0,\sigma_u^2)(dz)$ be the insider's expected profit from the
+order $x$ given $v$. Call $(X,P)$ an equilibrium if $X$ and $P$ are measurable; $z\mapsto P(x+z)$ is
 integrable under $N(0,\sigma_u^2)$ for every $x$;
 $v\mapsto\int|v-P(X(v)+z)|\,N(0,\sigma_u^2)(dz)$ is integrable under $N(p_0,\Sigma_0)$;
 $\pi(v,x)\le\pi(v,X(v))$ for all $v$ and $x$ (profit maximization); and
@@ -424,7 +437,7 @@ $\lambda=\frac{1}{2}(\Sigma_0/\sigma_u^2)^{1/2}$. Then:
    that is, $\operatorname{var}(v\mid y)=\Sigma_0/2$;
 4. the market depth is $1/\lambda=2(\sigma_u^2/\Sigma_0)^{1/2}$.
 
-Source: Albert S. Kyle, "Continuous auctions and insider trading", Econometrica
+Source: Albert S. Kyle, *Continuous auctions and insider trading*, Econometrica
 53(6):1315–1335, 1985, https://doi.org/10.2307/1913210, Section 2, for the whole statement
 (not read; unverified).
 -/

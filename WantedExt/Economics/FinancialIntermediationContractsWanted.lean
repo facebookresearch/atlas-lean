@@ -114,8 +114,14 @@ private def IsInsuredNE (E : DDEconomy) (t : ℝ) (v1 : ℝ → ℝ) (a1 a2 : �
   (a2 < 1 → utilE E (v1 (t * a1 + (1 - t) * a2)) ≤
     utilE E (insuredWait E v1 (t * a1 + (1 - t) * a2)))
 
-/-- **Diamond–Dybvig bank runs and demand-deposit contracts.** Let $R\gt 1$ and
-$R^{-1}\lt\rho\le 1$, and let $u\colon\mathbb{R}\to\mathbb{R}$ be differentiable at every $c\gt 0$
+/-- **Diamond–Dybvig bank runs and demand-deposit contracts.** Diamond and Dybvig (1983, the
+sections and Propositions 1 and 2 named for each part under Source; not read; unverified) state that
+a demand-deposit contract can provide optimal risk sharing but also admits a bank-run equilibrium,
+that suspension of convertibility removes the run when the fraction of early consumers is known,
+that no contract obeying sequential service attains optimal risk sharing when that fraction is
+random, and that deposit insurance financed by an optimal tax attains it as the unique equilibrium.
+The statement to prove here: let $R\gt 1$ and $R^{-1}\lt\rho\le 1$, and let
+$u\colon\mathbb{R}\to\mathbb{R}$ be differentiable at every $c\gt 0$
 with derivative $u'$ differentiable at every $c\gt 0$, $u''$ continuous on $(0,\infty)$, $u$
 strictly increasing and strictly concave on $(0,\infty)$, $u'(c)\to\infty$ as $c\downarrow 0$,
 $u'(c)\to 0$ as $c\to\infty$, and relative risk aversion above one, $u'(c)\lt -c\,u''(c)$ for every
@@ -155,9 +161,9 @@ and pays at date 2 $S(f)=R(1-r_1m)/(1-m)$ with $m=\min\{f,\hat f\}$.
    with $\mu((0,1))=1$ and $\mu(\{s\})\lt 1$ for every $s$, and let $c^{1*},c^{2*}$ be functions
    such that $(c^{1*}(t),c^{2*}(t))$ is an optimal pair for $t$ for every $t\in(0,1)$. Then, for
    all functions $p_1,p_2\colon\mathbb{R}\to\mathbb{R}$, it is not the case that for
-   $\mu$-almost every $t$ both $p_1(x)=c^{1*}(t)$ for Lebesgue-almost every place in line
-   $x\in[0,t)$ and $p_2(t)=c^{2*}(t)$. Moreover there are $r_1\in\mathbb{R}$ and a tax
-   $\tau\colon\mathbb{R}\to\mathbb{R}$ such that, with date-1 payment
+   $\mu$-almost every $t$ both $p_1(x)=c^{1*}(t)$ for Lebesgue-almost every $x\in[0,t)$
+   (the depositor's place in line) and $p_2(t)=c^{2*}(t)$. Moreover there are
+   $r_1\in\mathbb{R}$ and a tax $\tau\colon\mathbb{R}\to\mathbb{R}$ such that, with date-1 payment
    $v_1(f)=r_1(1-\tau(f))$ and date-2 payment $v_2(f)=R(1-f\,v_1(f))/(1-f)$ for $f\lt 1$:
    $f\,v_1(f)\le 1$ for every $f\in[0,1]$; $v_2(g)$ has a limit $L$ as $g\uparrow 1$, and
    $v_2(1)$ is defined as $L$; $0\lt v_1(f)\lt v_2(f)$ for every $f\in[0,1]$; and for every
@@ -166,9 +172,14 @@ and pays at date 2 $S(f)=R(1-r_1m)/(1-m)$ with $m=\min\{f,\hat f\}$.
    implies $\hat u(v_2(f))\le\hat u(v_1(f))$; $a_2\lt 1$ implies
    $\hat u(v_1(f))\le\hat u(v_2(f))$] if and only if $(a_1,a_2)=(1,0)$.
 
-Source: Douglas W. Diamond and Philip H. Dybvig, "Bank runs, deposit insurance, and
-liquidity", Journal of Political Economy 91(3):401–419, 1983, https://doi.org/10.1086/261155,
-for all three parts (not read; unverified).
+Source: Douglas W. Diamond and Philip H. Dybvig, *Bank runs, deposit insurance, and
+liquidity*, Journal of Political Economy 91(3):401–419, 1983, https://doi.org/10.1086/261155:
+for part 1, the section *The Bank's Role in Providing Liquidity*; for part 2, the same section
+(the demand-deposit contract, its good equilibrium and the bank run) and the section *Improving
+on Demand Deposits: Suspension of Convertibility*; for part 3, Proposition 1 (in the subsection
+*Optimal Contracts With Stochastic Withdrawals*) for the impossibility under random withdrawals
+and Proposition 2 (in the section *Government Deposit Insurance*) for deposit insurance
+(not read; unverified).
 -/
 public theorem_wanted diamondDybvig_bank_run_theorem (E : DDEconomy) :
     (∀ t ∈ Set.Ioo (0 : ℝ) 1,
@@ -242,44 +253,64 @@ private def IsOptimalContract (M : CSVModel) (S : Set ℝ) (Rp : ℝ → ℝ) : 
     ∫ x, M.u (x - Rp' x) ∂((volume : Measure ℝ).withDensity M.g) ≤
       ∫ x, M.u (x - Rp x) ∂((volume : Measure ℝ).withDensity M.g)
 
-/-- **Optimality of standard debt under costly state verification.** Let
-$\underline{x}\lt\overline{x}$ and $X=[\underline{x},\overline{x}]$, and let the project return $x$
-have the probability law $\nu$ with Lebesgue density $g$, where $g$ is measurable, positive on
-$X$ and zero off $X$. Let $c\gt 0$ be the verification cost, $K\in\mathbb{R}$ the lender's
-required expected return, and $u\colon\mathbb{R}\to\mathbb{R}$ the borrower's utility, strictly
-increasing and concave. For a set $S\subseteq\mathbb{R}$ and a function
-$R\colon\mathbb{R}\to\mathbb{R}$, the contract $(S,R)$ is incentive compatible if, for every
-$x\in X$ and every $y\in X\setminus S$ with $R(y)\le x$, one has $R(x)\le R(y)$. It is admissible
-if $S\subseteq X$ is measurable, $R$ is measurable and $\nu$-integrable, $R(x)\le x$ for every
-$x\in X$ (limited liability), $(S,R)$ is incentive compatible, and
-$\int\bigl(R(x)-c\,\mathbf{1}_S(x)\bigr)\,\nu(dx)\ge K$ (the lender's participation). It is optimal
-if it is admissible and $\int u(x-R'(x))\,\nu(dx)\le\int u(x-R(x))\,\nu(dx)$ for every admissible
-$(S',R')$.
+-- Lender's expected net return from standard debt with face value `D`:
+-- `E[min x D] - c P(x < D)` under the law `ν = M.g · Lebesgue` of the return.
+private noncomputable def lenderNetReturn (M : CSVModel) (D : ℝ) : ℝ :=
+  (∫ x, min x D ∂((volume : Measure ℝ).withDensity M.g)) -
+    M.c * (((volume : Measure ℝ).withDensity M.g) (Set.Iio D)).toReal
+
+/-- **Optimality of standard debt under costly state verification.** Townsend (1979, Section 2,
+Lemma 2.1; not read; unverified) states that a contract is consistent, that is, incentive
+compatible, if and only if its payment is a constant off the verification region and the payment
+plus the verification cost is bounded by that constant on that region; Gale and Hellwig (1985,
+Proposition 3; not read; unverified) state that every contract is weakly dominated by a standard
+debt contract. The statement to prove here: let $\underline{x}\lt\overline{x}$ and
+$X=[\underline{x},\overline{x}]$, and let the project return $x$ have the probability law $\nu$ with
+Lebesgue density $f$, where $f$ is measurable, positive on $X$ and zero off $X$. Let $c\gt 0$ be the
+verification cost, $K\in\mathbb{R}$ the lender's required expected return, and
+$u\colon\mathbb{R}\to\mathbb{R}$ the borrower's utility, strictly increasing and concave. For a set
+$S\subseteq\mathbb{R}$ and a function $R\colon\mathbb{R}\to\mathbb{R}$, the contract $(S,R)$ is
+incentive compatible if, for every $x\in X$ and every $y\in X\setminus S$ with $R(y)\le x$, one has
+$R(x)\le R(y)$. It is admissible if $S\subseteq X$ is measurable, $R$ is measurable and
+$\nu$-integrable, $R(x)\le x$ for every $x\in X$ (limited liability), $(S,R)$ is incentive
+compatible, and $\int\bigl(R(x)-c\,\mathbf{1}_S(x)\bigr)\,\nu(dx)\ge K$ (the lender's
+participation). It is optimal if it is admissible and
+$\int u(x-R'(x))\,\nu(dx)\le\int u(x-R(x))\,\nu(dx)$ for every admissible $(S',R')$.
 
 1. For every $S\subseteq X$ with $X\setminus S$ nonempty and every $R$ with $R(x)\le x$ for all
    $x\in X$, the contract $(S,R)$ is incentive compatible if and only if there is a number $D$
    such that $R(x)=D$ for every $x\in X\setminus S$ and $R(x)\le D$ for every $x\in S$ with
    $x\ge D$.
-2. If some admissible contract exists and the borrower is risk neutral, $u(y)=ay+b$ for some
-   $a\gt 0$ and $b\in\mathbb{R}$, then for some $D\in\mathbb{R}$ the standard debt contract with
-   face value $D$, verification set $\{x\in X:x\lt D\}$ and repayment $R(x)=x$ for $x\lt D$ and
-   $R(x)=D$ for $x\ge D$, is optimal.
+2. Let $g(D)=\int\min(x,D)\,\nu(dx)-c\,\nu\bigl((-\infty,D)\bigr)$, the lender's expected net
+   return $\mathbb{E}[\min(x,D)]-c\,P(x\lt D)$ from standard debt with face value $D$, and
+   suppose the borrower is risk neutral, $u(y)=ay+b$ for some $a\gt 0$ and $b\in\mathbb{R}$.
+   If $g(D)\lt K$ for every $D\in\mathbb{R}$, then no admissible contract exists. If some
+   admissible contract exists, then there is a least face value $D^*$ meeting the participation
+   constraint, that is, $g(D^*)\ge K$ and $D^*\le D$ for every $D\in\mathbb{R}$ with
+   $g(D)\ge K$, and the standard debt contract with face value $D^*$, verification set
+   $\{x\in X:x\lt D^*\}$ and repayment $R(x)=x$ for $x\lt D^*$ and $R(x)=D^*$ for $x\ge D^*$, is
+   optimal.
 
 Sources:
-- Robert M. Townsend, "Optimal contracts and competitive markets with costly state
-  verification", Journal of Economic Theory 21(2):265–293, 1979,
-  https://doi.org/10.1016/0022-0531(79)90031-0, for part 1 (not read; unverified).
-- Douglas Gale and Martin Hellwig, "Incentive-compatible debt contracts: the one-period
-  problem", The Review of Economic Studies 52(4):647–663, 1985,
-  https://doi.org/10.2307/2297737, for part 2 (not read; unverified).
+- Robert M. Townsend, *Optimal contracts and competitive markets with costly state
+  verification*, Journal of Economic Theory 21(2):265–293, 1979,
+  https://doi.org/10.1016/0022-0531(79)90031-0, Section 2, Lemma 2.1 (p. 270), for part 1
+  (not read; unverified).
+- Douglas Gale and Martin Hellwig, *Incentive-compatible debt contracts: the one-period
+  problem*, The Review of Economic Studies 52(4):647–663, 1985,
+  https://doi.org/10.2307/2297737, Proposition 3, for part 2 (not read; unverified).
 -/
 public theorem_wanted townsend_galeHellwig_debt (M : CSVModel) :
     (∀ (S : Set ℝ) (Rp : ℝ → ℝ), S ⊆ Set.Icc M.xlo M.xhi →
       (∃ x ∈ Set.Icc M.xlo M.xhi, x ∉ S) → (∀ x ∈ Set.Icc M.xlo M.xhi, Rp x ≤ x) →
       (IsIC M S Rp ↔ ∃ D : ℝ, (∀ x ∈ Set.Icc M.xlo M.xhi \ S, Rp x = D) ∧
         ∀ x ∈ S, D ≤ x → Rp x ≤ D)) ∧
-    ((∃ S Rp, IsAdmissible M S Rp) → (∃ a b : ℝ, 0 < a ∧ ∀ y, M.u y = a * y + b) →
-      ∃ D : ℝ, IsOptimalContract M (Set.Icc M.xlo M.xhi ∩ Set.Iio D)
-        (fun x => if x < D then x else D))
+    ((∃ a b : ℝ, 0 < a ∧ ∀ y, M.u y = a * y + b) →
+      ((∀ D : ℝ, lenderNetReturn M D < M.K) → ¬ ∃ S Rp, IsAdmissible M S Rp) ∧
+      ((∃ S Rp, IsAdmissible M S Rp) →
+        ∃ D : ℝ, M.K ≤ lenderNetReturn M D ∧
+          (∀ D' : ℝ, M.K ≤ lenderNetReturn M D' → D ≤ D') ∧
+          IsOptimalContract M (Set.Icc M.xlo M.xhi ∩ Set.Iio D)
+            (fun x => if x < D then x else D)))
 
 end WantedExt.Economics.FinancialIntermediationContractsWanted

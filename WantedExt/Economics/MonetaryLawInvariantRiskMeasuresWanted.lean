@@ -55,12 +55,15 @@ private noncomputable def faIntegral {Ω : Type*} [MeasurableSpace Ω] (Q : FinA
     Pairwise (fun i j => Disjoint (A i) (A j)) ∧ (⋃ i, A i) = Set.univ ∧
     s = ∑ i, sInf (X '' A i) * Q.toFun (A i)}
 
-/-- **Finitely additive representation of convex risk measures.** Let $(\Omega,\mathcal{F})$
-be a measurable space and let $\mathcal{X}$ be the set of measurable functions
-$X\colon\Omega\to\mathbb{R}$ with $\sup_{\omega}|X(\omega)|\lt\infty$. Let $\rho$ be a real-valued
-function on real functions on $\Omega$ that is a convex risk measure on $\mathcal{X}$: for all
-$X,Y\in\mathcal{X}$, $X\le Y$ pointwise implies $\rho(Y)\le\rho(X)$;
-$\rho(X+m)=\rho(X)-m$ for every $m\in\mathbb{R}$; and
+/-- **Finitely additive representation of convex risk measures.** Föllmer and Schied (*Stochastic
+Finance*, 3rd ed., 2011, Section 4.2, Theorem 4.16; not read; unverified) state that every convex
+risk measure on bounded measurable functions is the maximum, over finitely additive probabilities
+$Q$, of $E_Q[-X]-\alpha_{\min}(Q)$, and that $\alpha_{\min}$ is the least penalty function
+representing it. The statement to prove here: let $(\Omega,\mathcal{F})$ be a measurable space and
+let $\mathcal{X}$ be the set of measurable functions $X\colon\Omega\to\mathbb{R}$ with
+$\sup_{\omega}|X(\omega)|\lt\infty$. Let $\rho$ be a real-valued function on real functions on
+$\Omega$ that is a convex risk measure on $\mathcal{X}$: for all $X,Y\in\mathcal{X}$, $X\le Y$
+pointwise implies $\rho(Y)\le\rho(X)$; $\rho(X+m)=\rho(X)-m$ for every $m\in\mathbb{R}$; and
 $\rho(\lambda X+(1-\lambda)Y)\le\lambda\rho(X)+(1-\lambda)\rho(Y)$ for every
 $\lambda\in[0,1]$. Let $\mathcal{M}_{1,f}$ be the set of functions $Q$ from subsets of $\Omega$
 to $\mathbb{R}$ with $Q\ge 0$, $Q(\Omega)=1$ and $Q(A\cup B)=Q(A)+Q(B)$ for disjoint
@@ -81,14 +84,10 @@ $\mathcal{A}_\rho=\{Y\in\mathcal{X}:\rho(Y)\le 0\}$ for the acceptance set. Then
    $\rho(X)=\sup_{Q}\bigl(E_Q[-X]-\alpha(Q)\bigr)$), then $E_Q[-Y]\le\alpha(Q)$ for every
    $Q\in\mathcal{M}_{1,f}$ and every $Y\in\mathcal{A}_\rho$, that is, $\alpha\ge\alpha_{\min}$.
 
-Sources:
-- Hans Föllmer and Alexander Schied, "Convex measures of risk and trading constraints",
-  Finance and Stochastics 6(4):429–447, 2002, https://doi.org/10.1007/s007800200072, for
-  the representation and the minimality of the penalty
-  (not read; unverified).
-- Hans Föllmer and Alexander Schied, Stochastic Finance: An Introduction in Discrete Time,
-  3rd revised and extended ed., de Gruyter, 2011, Section 4.2 (Robust representation of convex
-  risk measures, pp. 186–198), for the same two clauses (not read; unverified).
+Source: Hans Föllmer and Alexander Schied, *Stochastic Finance: An Introduction in Discrete
+Time*, 3rd revised and extended ed., de Gruyter, 2011, Section 4.2 (Robust representation of
+convex risk measures, pp. 186–198): Theorem 4.16 for the representation in clause 1, and
+Section 4.2 for the minimality of the penalty in clause 2 (not read; unverified).
 -/
 public theorem_wanted follmerSchied_finitelyAdditive_representation {Ω : Type*}
     [MeasurableSpace Ω] (ρ : (Ω → ℝ) → ℝ) (hρ : IsConvexRiskMeasure ρ) :
@@ -157,14 +156,17 @@ private def IsRepresentedByAbsCont {Ω : Type*} [MeasurableSpace Ω] (P : Measur
     ∀ ε : ℝ, 0 < ε → ∃ Q : Measure Ω, IsProbabilityMeasure Q ∧ Q.AbsolutelyContinuous P ∧
       ∀ Y, IsEssBounded P Y → ρ Y ≤ 0 → ∫ ω, -Y ω ∂Q ≤ ∫ ω, -X ω ∂Q - ρ X + ε
 
-/-- **Robust representation of convex risk measures under the Fatou property.** Let
-$(\Omega,\mathcal{F},P)$ be a probability space and let $L^\infty$ be the set of measurable
-functions $X\colon\Omega\to\mathbb{R}$ with $|X|\le C$ $P$-almost surely for some constant $C$.
-Let $\rho$ be a real-valued function on real functions on $\Omega$ that is a convex risk measure
-on $L^\infty$: for all $X,Y\in L^\infty$, $X=Y$ almost surely implies $\rho(X)=\rho(Y)$;
-$X\le Y$ almost surely implies $\rho(Y)\le\rho(X)$; $\rho(X+m)=\rho(X)-m$ for every
-$m\in\mathbb{R}$; and $\rho(\lambda X+(1-\lambda)Y)\le\lambda\rho(X)+(1-\lambda)\rho(Y)$ for every
-$\lambda\in[0,1]$. Then the following are equivalent:
+/-- **Robust representation of convex risk measures under the Fatou property.** Föllmer and Schied
+(*Stochastic Finance*, 3rd ed., 2011, Section 4.3; not read; unverified) state that, for a convex
+risk measure on $L^\infty$, the Fatou property, continuity from above, weak* closedness of the
+acceptance set and a representation by probability measures absolutely continuous with respect to
+$P$ are equivalent. The statement to prove here: let $(\Omega,\mathcal{F},P)$ be a probability space
+and let $L^\infty$ be the set of measurable functions $X\colon\Omega\to\mathbb{R}$ with $|X|\le C$
+$P$-almost surely for some constant $C$. Let $\rho$ be a real-valued function on real functions on
+$\Omega$ that is a convex risk measure on $L^\infty$: for all $X,Y\in L^\infty$, $X=Y$ almost surely
+implies $\rho(X)=\rho(Y)$; $X\le Y$ almost surely implies $\rho(Y)\le\rho(X)$; $\rho(X+m)=\rho(X)-m$
+for every $m\in\mathbb{R}$; and $\rho(\lambda X+(1-\lambda)Y)\le\lambda\rho(X)+(1-\lambda)\rho(Y)$
+for every $\lambda\in[0,1]$. Then the following are equivalent:
 
 1. (Fatou property) whenever $X_1,X_2,\dots$ and $X$ lie in $L^\infty$, $|X_n|\le C$ almost surely
    for every $n$ with one constant $C$, and $X_n\to X$ almost surely, every real $c\lt\rho(X)$
@@ -184,17 +186,9 @@ $\lambda\in[0,1]$. Then the following are equivalent:
    $\rho(X)=\sup_{Q\ll P}\bigl(E_Q[-X]-\alpha_{\min}(Q)\bigr)$ with
    $\alpha_{\min}(Q)=\sup\{E_Q[-Y]:Y\in L^\infty,\ \rho(Y)\le 0\}$.
 
-Sources:
-- Hans Föllmer and Alexander Schied, "Convex measures of risk and trading constraints",
-  Finance and Stochastics 6(4):429–447, 2002, https://doi.org/10.1007/s007800200072, for
-  the representation in condition 4 (not read; unverified).
-- Marco Frittelli and Emanuela Rosazza Gianin, "Putting order in risk measures", Journal of
-  Banking and Finance 26(7):1473–1486, 2002, https://doi.org/10.1016/s0378-4266(02)00270-4,
-  for the same dual form for lower semicontinuous convex risk measures
-  (not read; unverified).
-- Hans Föllmer and Alexander Schied, Stochastic Finance: An Introduction in Discrete Time,
-  3rd revised and extended ed., de Gruyter, 2011, Section 4.3 (Convex risk measures on
-  $L^\infty$, pp. 199–206), for the equivalence of conditions 1 to 4 (not read; unverified).
+Source: Hans Föllmer and Alexander Schied, *Stochastic Finance: An Introduction in Discrete
+Time*, 3rd revised and extended ed., de Gruyter, 2011, Section 4.3 (Convex risk measures on
+$L^\infty$, pp. 199–206), for the equivalence of conditions 1 to 4 (not read; unverified).
 -/
 public theorem_wanted follmerSchied_linfty_representation {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (ρ : (Ω → ℝ) → ℝ)
@@ -240,12 +234,14 @@ private def IsComonotonic {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 private def IsAtomlessMeasure {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) : Prop :=
   ∀ s, MeasurableSet s → 0 < P s → ∃ t ⊆ s, MeasurableSet t ∧ 0 < P t ∧ P t < P s
 
-/-- **Kusuoka representation of law-invariant coherent risk measures.** Let
-$(\Omega,\mathcal{F},P)$ be an atomless probability space: every $A\in\mathcal{F}$ with
-$P(A)\gt 0$ contains some $B\in\mathcal{F}$ with $0\lt P(B)\lt P(A)$. Let $L^\infty$ be the set of
-measurable functions $X\colon\Omega\to\mathbb{R}$ with $|X|\le C$ $P$-almost surely for some
-constant $C$. For a real-valued function $\rho$ on real functions on $\Omega$ consider the
-following properties, each required for all $X,Y\in L^\infty$:
+/-- **Kusuoka representation of law-invariant coherent risk measures.** Kusuoka (2001, Theorem 4;
+not read; unverified) states that the law-invariant coherent risk measures with the Fatou property
+are exactly the suprema, over a set of mixing probability measures, of mixtures of average value at
+risk. The statement to prove here: let $(\Omega,\mathcal{F},P)$ be an atomless probability space:
+every $A\in\mathcal{F}$ with $P(A)\gt 0$ contains some $B\in\mathcal{F}$ with $0\lt P(B)\lt P(A)$.
+Let $L^\infty$ be the set of measurable functions $X\colon\Omega\to\mathbb{R}$ with $|X|\le C$
+$P$-almost surely for some constant $C$. For a real-valued function $\rho$ on real functions on
+$\Omega$ consider the following properties, each required for all $X,Y\in L^\infty$:
 
 - convex risk measure: $X=Y$ almost surely implies $\rho(X)=\rho(Y)$; $X\le Y$ almost surely
   implies $\rho(Y)\le\rho(X)$; $\rho(X+m)=\rho(X)-m$ for $m\in\mathbb{R}$; and
@@ -271,13 +267,13 @@ $\rho(X)=\sup_{\mu\in\mathcal{M}}\int\mathrm{AVaR}_\lambda(X)\,\mu(d\lambda)$ fo
 $X\in L^\infty$.
 
 Sources:
-- Shigeo Kusuoka, "On law invariant coherent risk measures", in Advances in Mathematical
+- Shigeo Kusuoka, *On law invariant coherent risk measures*, in Advances in Mathematical
   Economics, Vol. 3, Springer, 2001, pp. 83–95, https://doi.org/10.1007/978-4-431-67891-5_4,
-  for the representation (not read; unverified).
-- Hans Föllmer and Alexander Schied, Stochastic Finance: An Introduction in Discrete Time,
-  4th ed., de Gruyter, 2016, https://doi.org/10.1515/9783110463453, Theorem 4.62, for the
-  representation of law-invariant convex risk measures that are continuous from above, whose
-  coherent case is this statement (not read; unverified).
+  Theorem 4, for the representation (not read; unverified).
+- Hans Föllmer and Alexander Schied, *Stochastic Finance: An Introduction in Discrete Time*,
+  3rd revised and extended ed., de Gruyter, 2011, Theorem 4.62, for the representation of
+  law-invariant convex risk measures that are continuous from above, whose coherent case is this
+  statement (not read; unverified).
 -/
 public theorem_wanted kusuoka_representation {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (hP : IsAtomlessMeasure P) (ρ : (Ω → ℝ) → ℝ) :
@@ -287,12 +283,15 @@ public theorem_wanted kusuoka_representation {Ω : Type*} [MeasurableSpace Ω] (
         (∀ μ ∈ M, IsProbabilityMeasure μ ∧ μ (Set.Ioc 0 1) = 1) ∧
         ∀ X, IsEssBounded P X → ρ X = sSup ((fun μ => ∫ l, avar P l X ∂μ) '' M)
 
-/-- **Comonotonic law-invariant risk measures as mixtures of average value at risk.** Let
-$(\Omega,\mathcal{F},P)$ be an atomless probability space: every $A\in\mathcal{F}$ with
-$P(A)\gt 0$ contains some $B\in\mathcal{F}$ with $0\lt P(B)\lt P(A)$. Let $L^\infty$ be the set of
-measurable functions $X\colon\Omega\to\mathbb{R}$ with $|X|\le C$ $P$-almost surely for some
-constant $C$. Let $\rho$ be a real-valued function on real functions on $\Omega$ with the
-following properties, each required for all $X,Y\in L^\infty$:
+/-- **Comonotonic law-invariant risk measures as mixtures of average value at risk.** Föllmer and
+Schied (*Stochastic Finance*, 3rd ed., 2011, Section 4.7; not read; unverified) state that, on an
+atomless probability space, the comonotonic law-invariant coherent risk measures are exactly the
+mixtures of average value at risk. The statement to prove here: let $(\Omega,\mathcal{F},P)$ be an
+atomless probability space: every $A\in\mathcal{F}$ with $P(A)\gt 0$ contains some $B\in\mathcal{F}$
+with $0\lt P(B)\lt P(A)$. Let $L^\infty$ be the set of measurable functions
+$X\colon\Omega\to\mathbb{R}$ with $|X|\le C$ $P$-almost surely for some constant $C$. Let $\rho$ be
+a real-valued function on real functions on $\Omega$ with the following properties, each required
+for all $X,Y\in L^\infty$:
 
 - convex risk measure: $X=Y$ almost surely implies $\rho(X)=\rho(Y)$; $X\le Y$ almost surely
   implies $\rho(Y)\le\rho(X)$; $\rho(X+m)=\rho(X)-m$ for $m\in\mathbb{R}$; and
@@ -316,8 +315,8 @@ Then $\rho$ is comonotonic if and only if there is a probability measure $\mu$ o
 with $\mu([0,1])=1$ such that $\rho(X)=\int\mathrm{AVaR}_\lambda(X)\,\mu(d\lambda)$ for every
 $X\in L^\infty$.
 
-Source: Hans Föllmer and Alexander Schied, Stochastic Finance: An Introduction in Discrete
-Time, 3rd revised and extended ed., de Gruyter, 2011, Section 4.7 (Comonotonic risk measures,
+Source: Hans Föllmer and Alexander Schied, *Stochastic Finance: An Introduction in Discrete
+Time*, 3rd revised and extended ed., de Gruyter, 2011, Section 4.7 (Comonotonic risk measures,
 pp. 228–235), for the whole statement (not read; unverified).
 -/
 public theorem_wanted comonotonic_law_invariant_risk_measure_representation {Ω : Type*}
@@ -327,26 +326,32 @@ public theorem_wanted comonotonic_law_invariant_risk_measure_representation {Ω 
     IsComonotonic P ρ ↔ ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ μ (Set.Icc 0 1) = 1 ∧
       ∀ X, IsEssBounded P X → ρ X = ∫ l, avar P l X ∂μ
 
-/-- **Automatic Fatou property of law-invariant convex risk measures.** Let
-$(\Omega,\mathcal{F},P)$ be an atomless probability space: every $A\in\mathcal{F}$ with
-$P(A)\gt 0$ contains some $B\in\mathcal{F}$ with $0\lt P(B)\lt P(A)$. Let $L^\infty$ be the set of
-measurable functions $X\colon\Omega\to\mathbb{R}$ with $|X|\le C$ $P$-almost surely for some
-constant $C$. Let $\rho$ be a real-valued function on real functions on $\Omega$ that is a convex
-risk measure on $L^\infty$ (for all $X,Y\in L^\infty$: $X=Y$ almost surely implies
-$\rho(X)=\rho(Y)$; $X\le Y$ almost surely implies $\rho(Y)\le\rho(X)$; $\rho(X+m)=\rho(X)-m$ for
-$m\in\mathbb{R}$; and $\rho(\lambda X+(1-\lambda)Y)\le\lambda\rho(X)+(1-\lambda)\rho(Y)$ for
-$\lambda\in[0,1]$) and is law invariant ($\rho(X)=\rho(Y)$ whenever $X,Y\in L^\infty$ have the same
-distribution under $P$). Then $\rho$ has the Fatou property: whenever $X_1,X_2,\dots$ and $X$ lie
-in $L^\infty$, $|X_n|\le C$ almost surely for every $n$ with one constant $C$, and $X_n\to X$
-almost surely, every real $c\lt\rho(X)$ satisfies $c\lt\rho(X_n)$ for all sufficiently large $n$.
+/-- **Automatic Fatou property of law-invariant convex risk measures.** Jouini, Schachermayer and
+Touzi (2006, Theorem 2.1; not read; unverified) state that law-invariant convex risk measures on
+$L^\infty$ of an atomless probability space with separable $L^2$ have the Fatou property, and
+Svindland (2010, Proposition 1.2; not read; unverified) states that, on any atomless probability
+space, every norm-closed convex law-invariant subset of $L^\infty$ is $\sigma(L^\infty,L^1)$-closed,
+which yields the Fatou property through the acceptance set. The statement to prove here: let
+$(\Omega,\mathcal{F},P)$ be an atomless probability space: every $A\in\mathcal{F}$ with $P(A)\gt 0$
+contains some $B\in\mathcal{F}$ with $0\lt P(B)\lt P(A)$. Let $L^\infty$ be the set of measurable
+functions $X\colon\Omega\to\mathbb{R}$ with $|X|\le C$ $P$-almost surely for some constant $C$. Let
+$\rho$ be a real-valued function on real functions on $\Omega$ that is a convex risk measure on
+$L^\infty$ (for all $X,Y\in L^\infty$: $X=Y$ almost surely implies $\rho(X)=\rho(Y)$; $X\le Y$
+almost surely implies $\rho(Y)\le\rho(X)$; $\rho(X+m)=\rho(X)-m$ for $m\in\mathbb{R}$; and
+$\rho(\lambda X+(1-\lambda)Y)\le\lambda\rho(X)+(1-\lambda)\rho(Y)$ for $\lambda\in[0,1]$) and is law
+invariant ($\rho(X)=\rho(Y)$ whenever $X,Y\in L^\infty$ have the same distribution under $P$). Then
+$\rho$ has the Fatou property: whenever $X_1,X_2,\dots$ and $X$ lie in $L^\infty$, $|X_n|\le C$
+almost surely for every $n$ with one constant $C$, and $X_n\to X$ almost surely, every real
+$c\lt\rho(X)$ satisfies $c\lt\rho(X_n)$ for all sufficiently large $n$.
 
 Sources:
-- Elyès Jouini, Walter Schachermayer and Nizar Touzi, "Law invariant risk measures have the
-  Fatou property", in Advances in Mathematical Economics, Vol. 9, Springer, 2006, pp. 49–71,
-  for atomless probability spaces whose $L^2$ is separable (not read; unverified).
-- Gregor Svindland, "Continuity properties of law-invariant (quasi-)convex risk functions on
-  $L^\infty$", Mathematics and Financial Economics 3:39–43, 2010, for arbitrary
-  atomless probability spaces (not read; unverified).
+- Elyès Jouini, Walter Schachermayer and Nizar Touzi, *Law invariant risk measures have the
+  Fatou property*, in Advances in Mathematical Economics, Vol. 9, Springer, 2006, pp. 49–71,
+  Theorem 2.1 (with Theorem 2.2, proved in Section 4), for atomless probability spaces whose
+  $L^2$ is separable (not read; unverified).
+- Gregor Svindland, *Continuity properties of law-invariant (quasi-)convex risk functions on
+  $L^\infty$*, Mathematics and Financial Economics 3:39–43, 2010, Proposition 1.2, for
+  arbitrary atomless probability spaces (not read; unverified).
 -/
 public theorem_wanted automatic_fatou_property_law_invariant_risk_measures {Ω : Type*}
     [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (hP : IsAtomlessMeasure P)
