@@ -30,9 +30,9 @@ equivalently the LMIs above with $-I$ replaced by $-V$ and $-\ell^{-2} I$ by $-W
 
 ## Remarks
 
-The source writes "The Lipschitz property (2) results in $\|\tilde{f}\|\leq\ell\|(H-KC)e\|$" (13), where $\tilde{f}=f(Hx)-f(H\hat{x}+K(y-C\hat{x}))$ (Section IV-B), its property (2) being the Lipschitz bound on $\mathcal X$ (Section II-A), and its Theorem 1 holds "Subject to the Lipschitz property (13)" (Section V-A); the first claim fails, see the Expansion. Its Theorems 1 and 3 conclude "then the error dynamics (16) is asymptotically stable", (16) being the equation for $\dot e$ above (Section V).
+The source derives from the Lipschitz property (2) the bound $\|\tilde{f}\|\leq\ell\|(H-KC)e\|$ (13), where $\tilde{f}=f(Hx)-f(H\hat{x}+K(y-C\hat{x}))$ (Section IV-B), its property (2) being the Lipschitz bound on $\mathcal X$ (Section II-A), and its Theorem 1 holds under the Lipschitz bound (13) (Section V-A); the first claim fails, see the Expansion. Its Theorems 1 and 3 conclude that (16), the error dynamics, is asymptotically stable, (16) being the equation for $\dot e$ above (Section V).
 
-Its proof of Theorem 3 reads "By using Lemma 2 in (18), it is straightforward to see that $\dot{V}<0$ if (22) holds", where its Lemma 2 states $2\xi^{\top}\Gamma^{\top}\tilde{f}\leq\|\Gamma\xi\|_{V^{-1}}^{2}+\|\xi\|_{W}^{2}$ for $\xi=H(x-\hat{x})$, $\tilde{f}=f(Hx)-f(H\hat{x})$ and $x,\hat{x}\in\mathcal{X}$, and (18) is $\dot V=e^{\top}(M^{\top}P+PM)e+2e^{\top}PNG\tilde{f}$ with $\tilde{f}=f(Hx)-f(H\hat{x}+K(y-C\hat{x}))$ (Section V).
+Its proof of Theorem 3 argues that applying Lemma 2 to (18) readily gives $\dot{V}<0$ whenever (22) holds, where its Lemma 2 states $2\xi^{\top}\Gamma^{\top}\tilde{f}\leq\|\Gamma\xi\|_{V^{-1}}^{2}+\|\xi\|_{W}^{2}$ for $\xi=H(x-\hat{x})$, $\tilde{f}=f(Hx)-f(H\hat{x})$ and $x,\hat{x}\in\mathcal{X}$, and (18) is $\dot V=e^{\top}(M^{\top}P+PM)e+2e^{\top}PNG\tilde{f}$ with $\tilde{f}=f(Hx)-f(H\hat{x}+K(y-C\hat{x}))$ (Section V).
 
 ## Expansion
 

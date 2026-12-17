@@ -51,7 +51,7 @@ is assumed by the definition; if they have no eventual real upper bound (for exa
 $a_n=2^{n^2}$), the real `limsup` falls back to $0$ rather than $+\infty$.
 
 Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*,
-an unrefereed preprint.
+an unrefereed preprint (not read; unverified).
 https://cdn.openai.com/pdf/ten-proofs-oai.pdf -/
 noncomputable def logCardinalityRate (a : ℕ → ℕ) : ℝ :=
   limsup (fun n : ℕ ↦ Real.logb 2 (a n : ℝ) / (n : ℝ)) atTop

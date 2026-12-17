@@ -6,6 +6,4 @@ Let `(h², β, ε)` be an [LD-score model](../../ld-score-regression-and-summary
 `R`, and let `β̂` be the [normalized marginal scores](../../ld-score-regression-and-summary-statistics/ld-score-regression/beta-hat.md). With
 target LD matrix `R`, the [squared accuracy](accuracy-sq-2.md) of the score `xᵀ β̂` equals the
 [squared accuracy](accuracy-sq.md) of the
-[effect-estimate model derived from the LD-score model](of-ldscore.md). By
-[polygenic-score accuracy in the LD-score model](accuracy-sq-of-ldscore.md), both are
-`N h² / (N h² + M (1 - h²))`.
+[effect-estimate model derived from the LD-score model](of-ldscore.md).

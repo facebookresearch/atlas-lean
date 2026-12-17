@@ -19,21 +19,15 @@ $p(x^{a-1} - d^{a-1})/(x/d - 1) - (x^{a-1} - 1)/(x - 1)$.
 
 ## Remarks
 
-**The source's claims beyond the statement above.**
+**The source's claims beyond the statement above.** W. Asakly and N. Kezil (2026), Theorem 3, Equation (7), give, as the generating function counting compositions of $n$ with exactly $k$ parts by the number of symmetric valleys and by the total depth of those valleys,
 
-> The generating function for the number of compositions of $n$ with exactly $k$ parts, according to the number of symmetric valleys and the sum of depths of symmetric valleys, is given by
->
-> $$\mathrm{DSV}(x,y,p,d)=\frac{1}{1-\sum_{a\geq 1}\frac{x^{a}y}{1-y^{2}x^{a+1}\left(\frac{px^{a-1}-d^{a-1}}{\frac{x}{d}-1}-\frac{x^{a-1}-1}{x-1}\right)}}.$$
-
-— W. Asakly and N. Kezil (2026), Theorem 3, Equation (7).
+$$\mathrm{DSV}(x,y,p,d)=\frac{1}{1-\sum_{a\geq 1}\frac{x^{a}y}{1-y^{2}x^{a+1}\left(\frac{px^{a-1}-d^{a-1}}{\frac{x}{d}-1}-\frac{x^{a-1}-1}{x-1}\right)}}.$$
 
 This claim does not hold; see the description.
 
-> Thus, by Equation (9) and by summing over all $b\geq a$, we get
->
-> $$\begin{aligned} \mathrm{DSV}(x,y,p,d|a)={}&x^{a}y+\sum_{j=1}^{a-1}x^{a+j}y^{2}\mathrm{DSV}(x,y,p,d|a)(pd^{a-j}-1)\\ &+x^{a}y\sum_{j=1}^{a-1}\mathrm{DSV}(x,y,p,d|j)+x^{a}y\sum_{j\geq a}\mathrm{DSV}(x,y,p,d|j)\\ ={}&x^{a}y\mathrm{DSV}(x,y,p,d)+x^{a}y^{2}pd^{a}\mathrm{DSV}(x,y,p,d|a)\left(\frac{\left(\frac{x}{d}\right)^{a}-\frac{x}{d}}{\frac{x}{d}-1}\right)\\ &-x^{a}y^{2}\mathrm{DSV}(x,y,p,d|a)\left(\frac{x^{a}-x}{x-1}\right). \end{aligned}$$
+In the proof of Theorem 3 they derive, from Equation (9) and a sum over all $b\geq a$,
 
-— W. Asakly and N. Kezil (2026), proof of Theorem 3.
+$$\begin{aligned} \mathrm{DSV}(x,y,p,d|a)={}&x^{a}y+\sum_{j=1}^{a-1}x^{a+j}y^{2}\mathrm{DSV}(x,y,p,d|a)(pd^{a-j}-1)\\ &+x^{a}y\sum_{j=1}^{a-1}\mathrm{DSV}(x,y,p,d|j)+x^{a}y\sum_{j\geq a}\mathrm{DSV}(x,y,p,d|j)\\ ={}&x^{a}y\mathrm{DSV}(x,y,p,d)+x^{a}y^{2}pd^{a}\mathrm{DSV}(x,y,p,d|a)\left(\frac{\left(\frac{x}{d}\right)^{a}-\frac{x}{d}}{\frac{x}{d}-1}\right)\\ &-x^{a}y^{2}\mathrm{DSV}(x,y,p,d|a)\left(\frac{x^{a}-x}{x-1}\right). \end{aligned}$$
 
 ## Sources
 
