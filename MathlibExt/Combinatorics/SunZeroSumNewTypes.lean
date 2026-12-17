@@ -22,8 +22,9 @@ public import Mathlib.Tactic.Ring
 /-!
 # Sun's conjecture `s₂(n) = 4n + 1` on zero-sum problems of new types is false
 
-For `r ≥ 1` and `n ≥ 2`, Z.-W. Sun defined `s_r(n)` as the smallest `N` for which any `N` vectors
-in `ℤ^r`, none divisible by `n`, include `n` vectors whose sum is divisible by `n` but not by `n²`.
+For `r ≥ 1` and `n ≥ 2`, the invariant `s_r(n)` measures how long a sequence of vectors in `ℤ^r`
+must be, when no term is divisible by `n`, before it is forced to contain `n` terms whose sum is
+divisible by `n` in every coordinate but not by `n²` in some coordinate.
 In *On zero-sum problems of new types* (arXiv:2606.18234, Conjecture 1.2), Sun conjectured `s₂(n) = 4n + 1` for every `n > 2`.
 
 This file formalizes the two-dimensional construction of Y. Li, S. Ling, Z. Sun and S. Zhu,
@@ -212,7 +213,9 @@ theorem exists_free_sequence {n : ℕ} (hn : 2 ≤ n) :
 /-- **$4n + 1$ is not the least length for $n \ge 4$.** For every integer $n \ge 4$, $4n + 1$ is
 not the least $N$ such that among any $N$ vectors in $\mathbb{Z}^2$, none congruent to $0$
 modulo $n$, some $n$ (at distinct indices) have a sum whose coordinates are all divisible by
-$n$ and not all divisible by $n^2$. -/
+$n$ and not all divisible by $n^2$.
+
+Source: Y. Li, S. Ling, Z. Sun and S. Zhu, arXiv:2610.19965v1, Remark 1.1, p. 3. -/
 theorem not_isLeast_four_mul_add_one {n : ℕ} (hn : 4 ≤ n) :
     ¬ IsLeast {N : ℕ | ∀ v : Fin N → Fin 2 → ℤ, (∀ j, ∃ i, ¬ (n : ℤ) ∣ v j i) →
       HasNewZeroSum n v} (4 * n + 1) := by
@@ -223,7 +226,7 @@ theorem not_isLeast_four_mul_add_one {n : ℕ} (hn : 4 ≤ n) :
 /-- **Refutation of Sun's conjecture $s_2(n) = 4n + 1$.** The equality fails at $n = 4$.
 
 Source: Y. Li, S. Ling, Z. Sun and S. Zhu, *Proofs and disproofs of some conjectures on zero-sum
-problems of new types*, arXiv:2610.19965v1, Remark 1.1. -/
+problems of new types*, arXiv:2610.19965v1, Remark 1.1, p. 3. -/
 theorem sunConjecture_false : ¬ SunConjecture :=
   fun h => not_isLeast_four_mul_add_one (n := 4) le_rfl (h 4 (by norm_num))
 
