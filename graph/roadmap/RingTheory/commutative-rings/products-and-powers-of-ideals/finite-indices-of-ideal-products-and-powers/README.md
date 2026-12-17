@@ -1,19 +1,20 @@
 # Finite indices of ideal products and powers
 
-A quotient of finite index has only finitely many residue classes. For an ideal $I$ with finite quotient, a generating set for a submodule $N$ bounds how much multiplying by $I$ can increase its index. Applying this idea to ordinary ideal products and powers gives finite quotients and an explicit bound on their sizes. The bound counts residue classes, not composition factors or prime divisors.
+Let $I$ be a finitely generated ideal of a commutative ring $R$ with identity. If $R/I$ has finitely many elements, then so does $R/I^n$ for every nonnegative integer $n$. Here the powers are ordinary products of ideals; at $n=0$ the ideal is $R$ and the quotient has one element. The ring need not be Noetherian.
 
-## Multiplying a submodule by an ideal
+## Idea
 
-- [Multiplying a finite-index submodule by an ideal](finite-index-after-ideal-multiplication.md)
-- [A generator bound for the index of an ideal times a submodule](a-generator-bound-for-the-index.md)
+Going from $I^n$ to $I^{n+1}$ introduces one more layer of residue classes. A finite generating set for $I$ gives finitely many products generating $I^n$, and the layer $I^n/I^{n+1}$ is spanned by their images over the finite ring $R/I$. This explains why finiteness survives each step, without implying an exact formula for the index.
 
-## Products and powers of ideals
+## Statements
 
-- [A product of finitely generated finite-index ideals has finite quotient](finite-quotient-by-a-product.md)
 - [All powers of a finitely generated finite-index ideal have finite quotient](finite-quotients-by-all-powers.md)
-- [Bounding the number of residue classes modulo an ideal power](a-bound-for-the-size-of-a-power-quotient.md)
+- [Multiplying a finite-index submodule by an ideal](finite-index-after-ideal-multiplication.md) — gives the module form of the finite-layer argument.
+- [A generator bound for the index of an ideal times a submodule](a-generator-bound-for-the-index.md) — bounds the growth of the additive index in terms of a chosen generating set.
+- [A product of finitely generated finite-index ideals has finite quotient](finite-quotient-by-a-product.md) — allows different finite-index ideals as factors instead of repeated copies of one ideal.
+- [Bounding the number of residue classes modulo an ideal power](a-bound-for-the-size-of-a-power-quotient.md) — turns the successive generator bounds into a bound for the whole quotient.
 
-## Related results
+## Background
 
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
