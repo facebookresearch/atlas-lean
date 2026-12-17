@@ -319,7 +319,7 @@ theorem IsPairwiseUnpredictable.macAdvantage_prfMac_le {Key Msg Digest R : Type*
   rw [PMF.bind_comm]
   obtain ⟨r, _hr, hle⟩ :=
     Cslib.Probability.PMF.exists_mem_support_bind_apply_le A.coins _ true
-  refine (Cslib.Crypto.EncryptThenMac.winProb_mono hle).trans ?_
+  refine (ENNReal.toReal_mono (PMF.apply_ne_top _ _) hle).trans ?_
   obtain (⟨p, hp⟩ | ⟨m₀, cont, hlm, hk⟩) := queryBounded_one_cases (A.forge r) (hA r)
   · -- The forger asks no query: predict its constant output.
     rw [hp]

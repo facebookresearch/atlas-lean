@@ -13,11 +13,11 @@ public import MathlibExt.Data.Multiset.Mode
 /-!
 # Modes of a multiset: tests
 
-Checks of `Multiset.IsMode`, `Multiset.exists_isMode` and `Multiset.IsMode.count_eq`:
+Checks of `Multiset.IsMode` and `Multiset.exists_isMode`:
 
 * a unique mode: `2` is the mode of `{1, 2, 2, 3}`, while `1` and `3`, which occur once, and `5`,
   which does not occur, are not modes;
-* ties: `4` and `8` are both modes of `{4, 4, 8, 8}`, and `IsMode.count_eq` gives them the same
+* ties: `4` and `8` are both modes of `{4, 4, 8, 8}`, so `le_antisymm` gives them the same
   count `2`, while in `{4, 4, 8}` only `4` is a mode;
 * a singleton: `7` is the mode of `{7}`, and `3` is not;
 * the empty multiset: no value is a mode of it, so `exists_isMode` needs its nonemptiness
@@ -57,7 +57,7 @@ theorem isMode_eight : IsMode ({4, 4, 8, 8} : Multiset ℤ) 8 := by
   · rw [count_eq_zero.2 h]; exact Nat.zero_le _
 
 example : ({4, 4, 8, 8} : Multiset ℤ).count 4 = ({4, 4, 8, 8} : Multiset ℤ).count 8 :=
-  isMode_four.count_eq isMode_eight
+  le_antisymm (isMode_eight.2 4) (isMode_four.2 8)
 example : ({4, 4, 8, 8} : Multiset ℤ).count 4 = 2 := by decide
 example : IsMode ({4, 4, 8} : Multiset ℤ) 4 := by
   refine ⟨by decide, fun y => ?_⟩

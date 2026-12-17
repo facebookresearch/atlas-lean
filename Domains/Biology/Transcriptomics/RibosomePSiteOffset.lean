@@ -599,7 +599,7 @@ theorem optimalExtremity_congr {s5 s3 : Multiset ℤ} {m5 m5' m3 m3' : ℤ} (h5 
     (h5' : s5.IsMode m5') (h3 : s3.IsMode m3) (h3' : s3.IsMode m3') :
     optimalExtremity s5 s3 m5 m3 = optimalExtremity s5 s3 m5' m3' := by
   unfold optimalExtremity
-  rw [h5.count_eq h5', h3.count_eq h3']
+  rw [le_antisymm (h5'.2 m5) (h5.2 m5'), le_antisymm (h3'.2 m3) (h3.2 m3')]
 
 /-! ### Local maxima and corrected offsets -/
 

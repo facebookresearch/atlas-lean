@@ -1,4 +1,3 @@
-# Winning probability is monotone
+# Monotonicity of coercion from extended nonnegative reals to reals
 
-If a game $G$ outputs $1$ with probability at most that of a game $H$, then the winning probability
-of $G$ is at most that of $H$.
+For any $a, b \in [0, \infty]$, if $b \neq \infty$ and $a \le b$, then the real value of $a$ is at most the real value of $b$.
