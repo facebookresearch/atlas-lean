@@ -80,7 +80,8 @@ theorem rightDerivedExactSourceMap_toRightDerivedZero_app (X : A) :
         F.rightDerivedZeroIsoSelf.hom.app (S.obj X) = α.app X := by
       change (α.app X ≫ F.rightDerivedZeroIsoSelf.inv.app (S.obj X)) ≫
         F.rightDerivedZeroIsoSelf.hom.app (S.obj X) = α.app X
-      simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
+      simp only [Category.assoc, Iso.inv_hom_id_app]
+      simpa only using! Category.comp_id (α.app X)
     _ = (P.toRightDerivedZero.app X ≫
         (rightDerivedExactSourceMap S P F α 0).app X) ≫
         F.rightDerivedZeroIsoSelf.hom.app (S.obj X) := by

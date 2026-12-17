@@ -48,7 +48,7 @@ theorem Functor.mapHomotopyCategoryExtendIso_inv_app
     apply Iso.ext
     simpa only [Functor.mapIso_hom] using!
       F.mapHomotopyCategoryExtendIso_hom_app ComplexShape.embeddingUpNat K
-  simpa only [Functor.mapIso_inv] using congrArg Iso.inv h
+  simpa only [Functor.mapIso_inv, Iso.app_inv] using! congrArg Iso.inv h
 
 /-- The inverse homotopy extension homology comparison agrees with the inverse cochain extension
 homology isomorphism. -/
@@ -60,16 +60,16 @@ theorem HomotopyCategory.extendHomologyFunctorIso_inv_factor
           (K.extend ComplexShape.embeddingUpNat) =
       (HomotopyCategory.homologyFunctorFactors D (.up ℕ) p).hom.app K ≫
         (K.extendHomologyIso ComplexShape.embeddingUpNat rfl).inv := by
-  simp only [HomotopyCategory.extendHomologyFunctorIso, HomotopyCategory.quotient,
-    Quotient.natIsoLift_inv,
-    Quotient.natTransLift_app, Iso.trans_inv, Iso.symm_inv, Iso.symm_hom, NatTrans.comp_app,
+  dsimp only [HomotopyCategory.extendHomologyFunctorIso, HomotopyCategory.quotient,
+    Quotient.natIsoLift, Quotient.natTransLift]
+  simp only [Iso.trans_inv, Iso.symm_inv, Iso.symm_hom, NatTrans.comp_app,
     Functor.isoWhiskerLeft_inv, Functor.isoWhiskerRight_inv,
     Functor.whiskerLeft_app, Functor.whiskerRight_app]
   simp only [ComplexShape.Embedding.extendHomotopyFunctorFactors, Iso.refl_inv,
     NatTrans.id_app, Functor.map_id, Functor.associator_hom_app,
     Functor.associator_inv_app, Category.id_comp, Category.comp_id,
     HomologicalComplex.extendHomologyFunctorIso_inv_app, Category.assoc,
-    Iso.inv_hom_id_app_assoc]
+    Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app]
 
 /-- The forward homotopy extension homology comparison agrees with the cochain extension homology
 isomorphism. -/
@@ -86,12 +86,14 @@ theorem HomotopyCategory.extendHomologyFunctorIso_hom_factor
   let z := (HomotopyCategory.homologyFunctorFactors D (.up ℤ) (p : ℤ)).app
     (K.extend ComplexShape.embeddingUpNat)
   let n := (HomotopyCategory.homologyFunctorFactors D (.up ℕ) p).app K
-  let h := K.extendHomologyIso ComplexShape.embeddingUpNat rfl
+  let h := K.extendHomologyIso ComplexShape.embeddingUpNat
+    (j := p) (j' := (p : ℤ)) rfl
   have hi := HomotopyCategory.extendHomologyFunctorIso_inv_factor K p
   have he : e.symm ≪≫ z = n ≪≫ h.symm := by
     apply Iso.ext
     exact hi
-  simpa only [Iso.trans_inv, Iso.symm_inv] using congrArg Iso.inv he
+  simpa only [Iso.trans_inv, Iso.symm_inv, Iso.app_inv, Iso.app_hom] using!
+    congrArg Iso.inv he
 
 variable [HasDerivedCategory.{w} D]
 
@@ -100,9 +102,13 @@ integer degree. -/
 theorem DerivedCategory.singleFunctorIsoCompQh_hom_quotient_factor (n : ℤ) (X : D) :
     (DerivedCategory.singleFunctorIsoCompQh D n).hom.app X =
       (DerivedCategory.quotientCompQhIso D).inv.app ((CochainComplex.singleFunctor D n).obj X) := by
-  simp only [DerivedCategory.singleFunctorIsoCompQh, DerivedCategory.singleFunctorsPostcompQhIso,
-    Functor.mapIso_hom, SingleFunctors.evaluation_map, Iso.trans_hom, SingleFunctors.comp_hom,
-    SingleFunctors.postcompIsoOfIso_hom_hom_app, SingleFunctors.postcompPostcompIso_inv_hom_app,
-    NatTrans.comp_app, Functor.whiskerLeft_app, Functor.associator_inv_app, Category.comp_id]
+  change (((CochainComplex.singleFunctors D).postcompIsoOfIso
+      (DerivedCategory.quotientCompQhIso D).symm).hom.hom n).app X ≫
+    (((CochainComplex.singleFunctors D).postcompPostcompIso
+      (HomotopyCategory.quotient D (.up ℤ)) DerivedCategory.Qh).inv.hom n).app X = _
+  simpa only [SingleFunctors.postcompIsoOfIso_hom_hom_app,
+    SingleFunctors.postcompPostcompIso_inv_hom_app, Iso.symm_hom] using!
+    Category.comp_id ((DerivedCategory.quotientCompQhIso D).inv.app
+      ((CochainComplex.singleFunctor D n).obj X))
 
 end CategoryTheory

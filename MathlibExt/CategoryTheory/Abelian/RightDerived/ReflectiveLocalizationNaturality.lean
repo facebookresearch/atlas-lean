@@ -32,7 +32,7 @@ have independent universes.
 
 @[expose] public noncomputable section
 
-open CategoryTheory.Limits
+open CategoryTheory.Limits CategoryTheory.Functor
 
 universe uJ vJ uC vC uE vE uD vD
 
@@ -57,9 +57,17 @@ coefficient diagrams, including the original derived coefficient maps. -/
 def rightDerivedMappedDiagramPostcompositionIso (Φ : J ⥤ (C ⥤ E))
     [∀ j, (Φ.obj j).Additive] (L : E ⥤ D) [L.Additive] [L.PreservesHomology]
     (n : ℕ) :
-    (Φ ⋙ (whiskeringRight C E D).obj L).rightDerivedMappedDiagram (𝟭 D) n ≅
-      Φ.rightDerivedMappedDiagram L n :=
-  NatIso.ofComponents (fun j => (Φ.obj j).rightDerivedCompIso L n) (by
+  letI : ∀ j : J, ((Φ ⋙ (whiskeringRight C E D).obj L).obj j).Additive := by
+    intro j
+    change (Φ.obj j ⋙ L).Additive
+    infer_instance
+  (Φ ⋙ (whiskeringRight C E D).obj L).rightDerivedMappedDiagram (𝟭 D) n ≅
+    Φ.rightDerivedMappedDiagram L n := by
+  letI : ∀ j : J, ((Φ ⋙ (whiskeringRight C E D).obj L).obj j).Additive := by
+    intro j
+    change (Φ.obj j ⋙ L).Additive
+    infer_instance
+  exact NatIso.ofComponents (fun j => (Φ.obj j).rightDerivedCompIso L n) (by
     intro j j' f
     exact rightDerivedCompIso_hom_naturality_coefficient
       (Φ.obj j) (Φ.obj j') (Φ.map f) L n)
@@ -142,9 +150,19 @@ theorem rightDerived_localized_coefficient_property_iff
 derived coefficient diagrams, with the computed coefficient maps. -/
 def rightDerivedLocalizedUnitDiagramIso (Φ : J ⥤ (C ⥤ E))
     [∀ j, (Φ.obj j).Additive] (n : ℕ) :
-    Φ.rightDerivedMappedDiagram L n ≅
-      (Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).rightDerivedMappedDiagram L n :=
-  NatIso.ofComponents (fun j => adj.rightDerivedLocalizedUnitIso (Φ.obj j) n) (by
+  letI : ∀ j : J,
+      ((Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).obj j).Additive := by
+    intro j
+    change (Φ.obj j ⋙ (L ⋙ R)).Additive
+    infer_instance
+  Φ.rightDerivedMappedDiagram L n ≅
+    (Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).rightDerivedMappedDiagram L n := by
+  letI : ∀ j : J,
+      ((Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).obj j).Additive := by
+    intro j
+    change (Φ.obj j ⋙ (L ⋙ R)).Additive
+    infer_instance
+  exact NatIso.ofComponents (fun j => adj.rightDerivedLocalizedUnitIso (Φ.obj j) n) (by
     intro j j' f
     exact (adj.rightDerivedLocalizedUnitIso_hom_naturality
       (Φ.obj j) (Φ.obj j') (Φ.map f) n).symm)
@@ -154,19 +172,29 @@ isomorphism of coefficient diagrams. A nonzero witness is a nonzero functor
 at an actual coefficient node, so the entire coefficient diagram is retained. -/
 theorem rightDerivedLocalizedDiagram_support_dimension_transport
     (Φ : J ⥤ (C ⥤ E)) [∀ j, (Φ.obj j).Additive] :
-    FunctorFamily.support (fun n => Φ.rightDerivedMappedDiagram L n) =
-        FunctorFamily.support
+  letI : ∀ j : J,
+      ((Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).obj j).Additive := by
+    intro j
+    change (Φ.obj j ⋙ (L ⋙ R)).Additive
+    infer_instance
+  FunctorFamily.support (fun n => Φ.rightDerivedMappedDiagram L n) =
+      FunctorFamily.support
+        (fun n =>
+          (Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).rightDerivedMappedDiagram L n) ∧
+    ∀ d : ℕ,
+      (FunctorFamily.VanishesAbove (fun n => Φ.rightDerivedMappedDiagram L n) d ↔
+        FunctorFamily.VanishesAbove
           (fun n =>
-            (Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).rightDerivedMappedDiagram L n) ∧
-      ∀ d : ℕ,
-        (FunctorFamily.VanishesAbove (fun n => Φ.rightDerivedMappedDiagram L n) d ↔
-          FunctorFamily.VanishesAbove
-            (fun n =>
-              (Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).rightDerivedMappedDiagram L n) d) ∧
-        (FunctorFamily.HasDimension (fun n => Φ.rightDerivedMappedDiagram L n) d ↔
-          FunctorFamily.HasDimension
-            (fun n =>
-              (Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).rightDerivedMappedDiagram L n) d) := by
+            (Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).rightDerivedMappedDiagram L n) d) ∧
+      (FunctorFamily.HasDimension (fun n => Φ.rightDerivedMappedDiagram L n) d ↔
+        FunctorFamily.HasDimension
+          (fun n =>
+            (Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).rightDerivedMappedDiagram L n) d) := by
+  letI : ∀ j : J,
+      ((Φ ⋙ (whiskeringRight C E E).obj (L ⋙ R)).obj j).Additive := by
+    intro j
+    change (Φ.obj j ⋙ (L ⋙ R)).Additive
+    infer_instance
   refine ⟨FunctorFamily.support_natIso
     (fun n => adj.rightDerivedLocalizedUnitDiagramIso Φ n), ?_⟩
   intro d
