@@ -62,6 +62,7 @@ theorem toRightDerivedZero_comp_rightDerivedCompIso_hom_app (X : C) :
     rw [Category.assoc, ShortComplex.mapCyclesIso_hom_iCycles, hnative, ← G.map_comp]
     change G.map (F.map (I.ι.f 0)) = G.map (I.toRightDerivedZero' F ≫ K.iCycles 0)
     rw [I.toRightDerivedZero'_comp_iCycles F]
+    rfl
   have hclass : I.toRightDerivedZero' (F ⋙ G) ≫
       (((F ⋙ G).mapHomologicalComplex (.up ℕ)).obj I.cocomplex).homologyπ 0 ≫ B.hom =
         G.map (I.toRightDerivedZero' F ≫ K.homologyπ 0) := by
