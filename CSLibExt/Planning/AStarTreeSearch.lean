@@ -516,9 +516,10 @@ whose plan extends the node's plan by that action. Then:
 
 Source: [P. E. Hart, N. J. Nilsson and B. Raphael, *A formal basis for the heuristic determination
 of minimum cost paths* (Lemma 1, its corollary, and Theorem 1 with its proof,
-pp. 102–103)][hart1968formal], which prove that the graph search algorithm A\* returns an optimal
-path on graphs whose arc costs are at least a positive constant; the statement for tree search
-with a bound on the number of removals is derived here. -/
+pp. 102–103)][hart1968formal], which prove that the graph search algorithm A\*, with an estimate
+that never exceeds the optimal remaining cost, finds an optimal path on graphs whose arc costs are
+at least a positive constant; the statement for tree search with a bound on the number of removals
+is derived here. -/
 theorem aStarTree_optimal [DecidableEq State] [∀ s, FinEnum (P.Action s)] {ε : ℝ≥0} (hε : 0 < ε)
     (hcost : ∀ s (a : P.Action s), ε ≤ P.stepCost s a) (hsol : Nonempty (P.Solution P.initial))
     (h : State → ℝ≥0) (hadm : ∀ s, (h s : ℝ≥0∞) ≤ P.optimalCost s) :
