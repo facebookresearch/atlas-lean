@@ -32,3 +32,7 @@ Linear and branching-time temporal logics interpreted over infinite words and tr
 - [Temporal logics with atoms](temporal-logics-with-atoms/README.md)
 - [Extensions of LTL with counting and data](extensions-of-ltl-with-counting-and-data/README.md)
 - [Indexed pushdown predecessor saturation](indexed-pushdown-predecessor-saturation/README.md)
+- [Syntax of CSL with disjoint time windows](csl-absolute-time-syntax.md)
+- [Absolute-time satisfaction for CSL](csl-absolute-time-satisfaction.md)
+- [Lindemann–Weierstrass nonvanishing for exponential sums](lindemann-weierstrass-exponential-sums.md)
+- [Exact threshold comparison for algebraic exponential sums](csl-exponential-threshold-comparison.md)
