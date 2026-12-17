@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.Partition.FiveCoreAnalogs
+import MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 public import MathlibExt.Data.Set.Density
 import all MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
 import all MathlibExt.Combinatorics.Enumerative.Partition.FiveCoreAnalogs
@@ -49,7 +50,7 @@ namespace FiveCoreAnalogsComplete
 
 open UpperHalfPlane Function
 open Analysis.SpecialFunctions.JacobiTripleProduct
-open one_div_f1_pow_four_eight_twelve_two_dissection
+open QSeriesTransfer
   (Represents represents_euler represents_X represents_const)
 open one_div_f1_cube_f5_two_dissection
   (E E_ne E_pow U U_plus theta_factors factors factors_prod all_minus all_plus odd_minus odd_plus
@@ -312,7 +313,7 @@ private lemma analytic_9f {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
 end FiveCoreAnalogsComplete
 
 open FiveCoreAnalogsComplete
-open one_div_f1_pow_four_eight_twelve_two_dissection
+open QSeriesTransfer
   (Represents represents_euler represents_X represents_const)
 open one_div_f1_cube_f5_two_dissection
   (E E_ne E_pow U U_plus level_five dual_level_five represents_sub)
@@ -489,7 +490,7 @@ end
 namespace FiveCoreAnalogsComplete
 
 open UpperHalfPlane Function
-open one_div_f1_pow_four_eight_twelve_two_dissection
+open QSeriesTransfer
   (Represents represents_euler represents_X represents_const)
 open one_div_f1_cube_f5_two_dissection (E E_ne U theta_factors)
 open oddDistincts_pentagonal_recurrence (norm_pow_lt)

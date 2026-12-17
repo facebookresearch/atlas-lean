@@ -13,6 +13,7 @@ public import Mathlib.Combinatorics.Enumerative.Pentagonal.EulerFunction
 public import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProduct
 import all MathlibExt.Combinatorics.Enumerative.Partition.OddDistinctsPentagonalRecurrence
 import MathlibExt.Analysis.SpecialFunctions.JacobiTripleProduct
+import MathlibExt.Combinatorics.Enumerative.Partition.QSeriesTransfer
 
 /-!
 # A three-dissection of the Euler quotient
@@ -36,6 +37,7 @@ open PowerSeries
 namespace MetaMathlibExt
 
 open oddDistincts_pentagonal_recurrence
+open QSeriesTransfer
 
 namespace qEulerProduct_sq_div_three_dissection
 
@@ -56,7 +58,7 @@ private lemma square_sum {q : ℂ} (h : ‖q‖ < 1) :
   · funext n
     rw [← zpow_natCast, Int.toNat_of_nonneg (mul_self_nonneg n)]
   · rw [hj]
-    field_simp [euler_ne (norm_pow_lt h two_ne_zero)]
+    field_simp [eulerFunction_ne_zero (norm_pow_lt h two_ne_zero)]
 
 /-- Group the odd factors in blocks with exponents `6n+1, 6n+3, 6n+5`. -/
 private lemma grouped_odd_prod {q : ℂ} (h : ‖q‖ < 1) :
@@ -104,9 +106,9 @@ private lemma shifted_sum {q : ℂ} (hq : q ≠ 0) (h : ‖q‖ < 1) :
       ring_nf
   rw [hj] at hterms
   convert hterms using 1
-  have h2ne := euler_ne (norm_pow_lt h two_ne_zero)
-  have h3ne := euler_ne h3
-  have h6ne := euler_ne (norm_pow_lt h (by decide : (6 : ℕ) ≠ 0))
+  have h2ne := eulerFunction_ne_zero (norm_pow_lt h two_ne_zero)
+  have h3ne := eulerFunction_ne_zero h3
+  have h6ne := eulerFunction_ne_zero (norm_pow_lt h (by decide : (6 : ℕ) ≠ 0))
   norm_num at hgroup
   field_simp at hgroup ⊢
   exact hgroup.symm
@@ -159,7 +161,7 @@ public theorem eulerFunction_sq_mul_three_dissection {q : ℂ} (hq : q ≠ 0) (h
   have he := (square_sum h).unique (threeClasses.hasSum_iff.mp hsum)
   simp only [← pow_mul] at he
   norm_num at he
-  have ne (k : ℕ) (hk : k ≠ 0) := euler_ne (norm_pow_lt h hk)
+  have ne (k : ℕ) (hk : k ≠ 0) := eulerFunction_ne_zero (norm_pow_lt h hk)
   field_simp [ne 2 (by decide), ne 6 (by decide), ne 9 (by decide), ne 18 (by decide)] at he
   linear_combination he
 
