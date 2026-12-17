@@ -26,7 +26,7 @@ For the logarithmic moments, justify parameter differentiation on the infinite H
 
 ## Proof depends on
 
-- [Hankel integral for the reciprocal gamma function](hankel-reciprocal-gamma.md)
+- [Hankel integral for the reciprocal gamma function](hankel-reciprocal-gamma-representation.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 - [Change of variables in a complex line integral](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/curve-integral-map-eq-comp-mul-deriv.md)

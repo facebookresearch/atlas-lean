@@ -32,7 +32,7 @@ Evaluate each expanded term by the reciprocal gamma integral and recurrence. In 
 
 ## Proof depends on
 
-- [Hankel integral for the reciprocal gamma function](hankel-reciprocal-gamma.md)
+- [Hankel integral for the reciprocal gamma function](hankel-reciprocal-gamma-representation.md)
 - [Recurrence of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
