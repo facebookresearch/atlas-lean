@@ -22,3 +22,7 @@ Finite-data programs whose recursive handlers post further handler instances int
 - [Clocked resetting converts reachability to bounded infinite computation](clocked-reset-bounded-computation.md)
 - [Weak counter-machine simulation by a program with cancel](cancel-weak-simulation-program.md)
 - [Dispatch correspondence for the weak simulation with cancel](cancel-weak-simulation-step.md)
+- [Effective full trio](effective-full-trio.md)
+- [Asynchronous program over an effective full trio](async-program-over-language-class.md)
+- [Language of a word scheme](word-scheme-language.md)
+- [Equal-letter intersection reduces to configuration reachability](equal-letters-to-configuration-reachability.md)
