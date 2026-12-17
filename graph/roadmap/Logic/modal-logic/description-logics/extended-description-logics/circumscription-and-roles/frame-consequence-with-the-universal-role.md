@@ -17,7 +17,7 @@ Then $C\models_{\mathrm{fr}}D$ if and only if $a$ is an instance of $(\neg\foral
 
 ## Proof depends on
 
-None.
+- [Interpretation](../../../alc-description-logic/interpretation.md)
 
 ## Proof sketch
 
