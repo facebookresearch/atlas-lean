@@ -68,4 +68,27 @@ private theorem bazant_conversion_example : reductionCurrent 2 1 2 1 1 (Real.log
     norm_num
   norm_num [netCurrentDensity, reductionCurrent, h₂, h₄]
 
+-- Symmetric inverse with F = R = T = 1 and n = 2: the overpotential arsinh (-5 / 6) carries the
+-- signed current density -5, and the inverse recovers the overpotential -3.
+private theorem symmetric_inverse_example :
+    netCurrentDensity 3 (1 / 2) (1 / 2) 2 (1 / (1 * 1))
+        (2 * 1 * 1 / (2 * 1) * Real.arsinh (-5 / (2 * 3))) = -5 ∧
+      2 * 1 * 1 / (2 * 1) *
+        Real.arsinh (netCurrentDensity 3 (1 / 2) (1 / 2) 2 (1 / (1 * 1)) (-3) / (2 * 3)) = -3 :=
+  ⟨netCurrentDensity_half_half_arsinh (by norm_num) one_pos one_pos one_pos two_pos _,
+    arsinh_netCurrentDensity_half_half (by norm_num) one_pos one_pos one_pos two_pos _⟩
+
+-- Unequal coefficients 3/4 and 1/4: a negative current density is reached at exactly one
+-- overpotential, and that overpotential is negative.
+private theorem unequal_inverse_example :
+    ∃! η : ℝ, netCurrentDensity 2 (3 / 4) (1 / 4) 1 1 η = -7 := by
+  exact (bijective_netCurrentDensity (by norm_num) (by norm_num) (by norm_num) one_pos
+    one_pos).existsUnique _
+
+private theorem unequal_inverse_sign_example {η : ℝ}
+    (h : netCurrentDensity 2 (3 / 4) (1 / 4) 1 1 η = -7) : η < 0 := by
+  rw [← netCurrentDensity_neg_iff (j₀ := 2) (αₐ := 3 / 4) (α_c := 1 / 4) (n := 1) (f := 1)
+    (by norm_num) (by norm_num) (by norm_num) one_pos one_pos, h]
+  norm_num
+
 end Domains.Chemistry.Kinetics.ButlerVolmer
