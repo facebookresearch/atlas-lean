@@ -40,6 +40,7 @@ $$\langle \tau_{d_1, a_1} \cdots \tau_{d_n, a_n} \rangle_g^{1/r} := \frac{1}{r^g
 - Prove that a monomial in $\psi$- and $\kappa$-classes on $\overline{\mathcal{M}}_{g,n}$ of degree at least $g$ for $g\ge1$, or at least $1$ for $g=0$, is a linear combination of push-forwards $q_*[(\mathrm{DR})_1\times\dots\times(\mathrm{DR})_k]$ of products of double ramification cycles along gluing maps to boundary strata (used without proof in Faber, Shadrin and Zvonkine, 2009, arXiv:math/0612510v3, Section 4.2, proof of Theorem 5, p. 30, citing E.-N. Ionel, *Topological recursive relations in $H^{2g}(\overline{\mathcal{M}}_{g,n})$*, Invent. Math. 148 (2002), 627–658).
 - Prove that $\int_{\overline{\mathcal{M}}_{g,n}}\beta\,W(a_1,\dots,a_n)$ vanishes unless the class $\beta$ has complex degree at least $g$ (Faber, Shadrin and Zvonkine, 2009, arXiv:math/0612510v3, Section 4.2, proof of Theorem 5, pp. 30–31).
 - Prove that every correlator $\langle\tau_{d_1,a_1}\cdots\tau_{d_n,a_n}\rangle_g^{1/r}$ can be expressed through genus-$0$ correlators using only tautological relations (Faber, Shadrin and Zvonkine, 2009, arXiv:math/0612510v3, Section 4.2, Theorem 5, p. 29, proved on pp. 30–31).
+- Givental–Teleman reconstruction at a semisimple deformation point and proof of invariance of the $r$-KdV $\tau$-function property under Givental's $R$-matrix action (Faber–Shadrin–Zvonkine 2010, Theorem 1.1).
 
 ## Sources
 
