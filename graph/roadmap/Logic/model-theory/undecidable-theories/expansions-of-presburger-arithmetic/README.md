@@ -19,3 +19,7 @@ Expansions of Presburger arithmetic by scalar multiplications, rounded Hardy fie
 - [Presburger arithmetic with the generalized polynomial ⌊βn⌊αn⌉⌉ is undecidable](presburger-arithmetic-with-a-generalized-polynomial.md)
 - [Sine-Presburger arithmetic is undecidable with four quantifier blocks](sine-presburger-arithmetic-is-undecidable.md)
 - [The one-alternation fragment of Presburger arithmetic with divisibility is undecidable](one-alternation-presburger-arithmetic-with.md)
+- [Forward difference of a sequence indexed by the integers](forward-difference-on-integers.md)
+- [A nonzero forward step lowers polynomial degree by one](forward-difference-polynomial-degree.md)
+- [Mixed differences of a polynomial recover a scaled product](mixed-differences-of-a-polynomial.md)
+- [Iterated forward differences of a bounded sequence](iterated-difference-error-bound.md)
