@@ -27,6 +27,8 @@ The following are equivalent (Lemma 31):
 ## Proof depends on
 
 - [Frame validity of axiom 4 characterizes transitivity](../../../unification-and-admissibility/frame-valid-box-four-atom-iff.md)
+- [Interpretation](../../../alc-description-logic/interpretation.md)
+- [Concept](../../../alc-description-logic/concept.md)
 
 ## Proof sketch
 
