@@ -4,6 +4,9 @@ Sampling a single trajectory every $k$ steps changes the unit of time. Running t
 
 ## Expansion
 
+- For a probability-preserving $T$ and integer $k\ge1$, prove $h(T^k)=k h(T)$. Under $T^k$ the partition recording the first $k$ symbols of a $P$-name reads consecutive blocks of length $k$; the single-symbol partition reads a coarsening. Take suprema to get both bounds. For an automorphism, backward blocks have the same entropy as forward blocks by translation of the time interval, giving $h(T^{-k})=k h(T)$. The zeroth power is the identity even when $h(T)=\infty$.
+- For two probability systems on their product σ-algebra with the product law, prove $h(T\times S)=h(T)+h(S)$. On a rectangular partition the two block laws are independent at each block length; independence of successive times within either coordinate is not required. For the upper bound approximate arbitrary finite observations by coarsenings of rectangular partitions, using the algebra of finite unions of rectangles.
+- For invariant probabilities $\mu,\nu$ on the same system and $0<t<1$, prove $h_{t\mu+(1-t)\nu}(T)=t h_\mu(T)+(1-t)h_\nu(T)$. Revealing the single choice of law changes an entire block's entropy by at most the binary entropy of $t$. Divide by block length and take limits, then join two test partitions to approximate both suprema at once. The argument allows infinite system entropy.
 - Prove that $h_\mu(\varphi^k,\bigvee_{i=0}^{k-1}\varphi^{-i}\alpha)=k\,h_\mu(\varphi,\alpha)$ for every integer $k\ge1$ and every finite measurable [partition](../../../SetTheory/sets-functions-relations/set-partition.md) $\alpha$ (Paulin, 2026–27, proof of Proposition 5.3).
 - Prove that $h_\mu(\varphi^k,\alpha)\le h_\mu(\varphi^k,\bigvee_{i=0}^{k-1}\varphi^{-i}\alpha)$ (Paulin, 2026–27, proof of Proposition 5.3).
 - Prove that $h_\mu(\varphi^{-1},\alpha)=h_\mu(\varphi,\alpha)$ for an invertible system and every finite measurable partition $\alpha$ (Paulin, 2026–27, solution of Exercise E.35).
@@ -26,6 +29,7 @@ Sampling a single trajectory every $k$ steps changes the unit of time. Running t
 - [Observation distance and exhaustion](information-in-orbit-names.md)
 - [Finite joint-law chain rule](../../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/shannon-entropy-eq-add-finite-conditiona.md)
 - [Zero entropy of the identity](../kolmogorov-sinai-entropy/ks-entropy-id.md)
+- [Partition of a set into nonempty pairwise disjoint blocks](../../../SetTheory/sets-functions-relations/set-partition.md)
 
 ## Sources
 
