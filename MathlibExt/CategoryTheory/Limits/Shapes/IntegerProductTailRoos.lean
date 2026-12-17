@@ -66,7 +66,8 @@ def integerProductTailRoosInverseRow (N : ℕ) : P ⟶ (T).obj (op N) :=
 def integerProductTailRoosInverse : P ⟶ P :=
   Pi.lift (integerProductTailRoosInverseRow A p)
 
-local notation:max "U" N:max => integerProductTailRoosInverseRow A p N
+local notation:max "U" N:max =>
+  @id (P ⟶ integerProductTail A (cut N)) (integerProductTailRoosInverseRow A p N)
 local notation "I" => integerProductTailRoosInverse A p
 
 /-- Each constructed row retains its ORIGINAL finite-factor sum. -/
@@ -74,21 +75,22 @@ local notation "I" => integerProductTailRoosInverse A p
 theorem integerProductTailRoosInverseRow_coordinate (N m : ℕ) :
     U N ≫ μ N (cut N + (m : ℤ)) =
       ∑ l ∈ Finset.range (m + 1), z (N + l) (cut N + (m : ℤ)) := by
-  rw [integerProductTailCoordinate_nat, integerProductTailRoosInverseRow, Pi.lift_π]
+  erw [integerProductTailCoordinate_nat, integerProductTailRoosInverseRow,
+    Pi.lift_comp_π]
 
 /-- Every product-inverse coordinate is the same original finite sum. -/
 @[reassoc]
 theorem integerProductTailRoosInverse_coordinate (N m : ℕ) :
     I ≫ π N ≫ μ N (cut N + (m : ℤ)) =
       ∑ l ∈ Finset.range (m + 1), z (N + l) (cut N + (m : ℤ)) := by
-  rw [← Category.assoc, integerProductTailRoosInverse, Pi.lift_π,
+  erw [← Category.assoc, integerProductTailRoosInverse, Pi.lift_comp_π,
     integerProductTailRoosInverseRow_coordinate]
 
 /-- The ORIGINAL Roos difference retains its subtraction sign at every integer factor. -/
 @[reassoc]
 theorem integerProductTailDifference_coordinate (N : ℕ) (s : ℤ) :
     D ≫ π N ≫ μ N s = z N s - z (N + 1) s := by
-  rw [← Category.assoc, sequentialDifference_π, Preadditive.sub_comp, Category.assoc]
+  erw [← Category.assoc, sequentialDifference_π, Preadditive.sub_comp, Category.assoc]
   change z N s - π (N + 1) ≫
     integerProductTailMap A (cut N) (cut (N + 1)) (by omega) ≫ μ N s = _
   rw [integerProductTailMap_coordinate]
@@ -140,7 +142,7 @@ theorem integerProductTailRoosInverse_difference : I ≫ D = 𝟙 P := by
   apply Pi.hom_ext
   intro N
   simp only [integerProductTailRoosInverse, Category.assoc, sequentialDifference_π,
-    Preadditive.comp_sub, Pi.lift_π, Pi.lift_π_assoc, Category.id_comp]
+    Preadditive.comp_sub, Pi.lift_comp_π, Pi.lift_comp_π_assoc, Category.id_comp]
   exact integerProductTailRoosInverseRow_transition A p N
 
 /-- The ORIGINAL difference followed by the finite inverse is the identity. -/
@@ -151,17 +153,28 @@ theorem integerProductTailDifference_inverse : D ≫ I = 𝟙 P := by
   intro s
   by_cases hs : s < cut N
   · rw [integerProductTailCoordinate_below A (cut N) s hs]
-    exact (CategoryTheory.Limits.comp_zero _).trans
-      (CategoryTheory.Limits.comp_zero _).symm
+    exact CategoryTheory.Limits.comp_zero.trans
+      CategoryTheory.Limits.comp_zero.symm
   · obtain ⟨m, rfl⟩ := Int.le.dest (le_of_not_gt hs)
     erw [Category.id_comp, Category.assoc, Category.assoc]
     erw [integerProductTailRoosInverse_coordinate, Preadditive.comp_sum]
-    erw [integerProductTailDifference_coordinate]
+    have hdiff :
+        (∑ j ∈ Finset.range (m + 1), D ≫ z (N + j) (cut N + (m : ℤ))) =
+          ∑ j ∈ Finset.range (m + 1),
+            (z (N + j) (cut N + (m : ℤ)) - z (N + j + 1) (cut N + (m : ℤ))) := by
+      apply Finset.sum_congr rfl
+      intro j hj
+      exact integerProductTailDifference_coordinate A p (N + j) _
     have hz : z (N + (m + 1)) (cut N + (m : ℤ)) = 0 := by
-      rw [integerProductTailCoordinate_below A (cut (N + (m + 1))) _ (by omega), comp_zero]
+      erw [integerProductTailCoordinate_below A (cut (N + (m + 1))) _ (by omega),
+        comp_zero]
     have hsum := integerTailCellSum_difference
       (fun l => z (N + l) (cut N + (m : ℤ))) m
-    simpa only [Nat.add_assoc, Nat.add_zero, hz, sub_zero] using hsum
+    have htel : (∑ j ∈ Finset.range (m + 1),
+        (z (N + j) (cut N + (m : ℤ)) - z (N + j + 1) (cut N + (m : ℤ)))) =
+          z N (cut N + (m : ℤ)) := by
+      simpa only [Nat.add_assoc, Nat.add_zero, hz, sub_zero] using hsum
+    exact hdiff.trans htel
 
 /-- The ORIGINAL arbitrary-family Roos difference is the actual finite-cell Iso. -/
 def integerProductTailDifferenceIso : P ≅ P where

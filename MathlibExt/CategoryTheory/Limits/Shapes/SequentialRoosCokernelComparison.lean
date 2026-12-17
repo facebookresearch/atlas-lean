@@ -52,6 +52,7 @@ theorem cokernelComparison_π :
       productComparison H A ≫ sequentialLimOneπ (A ⋙ H) := by
   dsimp only [cokernelComparison, sequentialLimOneπ]
   erw [← Category.assoc, PreservesCokernel.π_iso_hom, cokernel.map, cokernel.π_desc]
+  rfl
 
 /-- Native cokernel preservation makes the image of the original quotient map epic. -/
 instance mapped_limOneπ_epi : Epi (H.map (sequentialLimOneπ A)) := by
