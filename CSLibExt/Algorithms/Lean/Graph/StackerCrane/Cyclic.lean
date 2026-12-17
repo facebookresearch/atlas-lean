@@ -35,9 +35,11 @@ This includes the empty tour when no service is required.
 Source: endpoint form of the cyclic move-list predicate in `StackerCraneDefs`. -/
 def Tour (M : Catalog) (S : Finset (Id M)) (c : List (Id M)) := (∃ v, Walk M v v c) ∧ Covers S c
 
-/-- **Closed endpoint traces coincide with cyclic successor tests on the original list.**
-The last-to-first join is checked even for a singleton; the empty list needs no
-modulus and satisfies both specifications.
+-- The last-to-first join is checked even for a singleton; the empty list satisfies both
+-- specifications.
+/-- **Closed endpoint traces coincide with cyclic successor tests on the original list.** A list `c`
+of moves is a closed walk exactly when, for every position `j`, the head of `c[j]` is the tail of
+`c[(j + 1) mod |c|]`.
 
 Source: equivalence to the literal indices used by `StackerCraneFeasible`, proved here. -/
 theorem closed_iff_mod (M : Catalog) (c : List (Id M)) : (∃ s, Walk M s s c) ↔
@@ -69,9 +71,10 @@ theorem closed_iff_mod (M : Catalog) (c : List (Id M)) : (∃ s, Walk M s s c) �
       exact (show (List.map (dst M) (e::l))[j] = _ by
         simpa only [List.getElem_map] using links j hj).trans (readRight j hj).symm
 
-/-- **Begin with any designated required ID at no cost.** After the first traversal the
-residual path starts at its head, returns to its tail and visits all other services.
-The prefix cut off from the original tour becomes its suffix, not discarded mileage.
+-- The prefix cut off from the original tour becomes its suffix, not discarded mileage.
+/-- **Begin with any designated required ID at no cost.** If `c` is a closed walk traversing every
+move of `S` and `a ∈ S`, then some walk `q` from the head of `a` to the tail of `a` traverses every
+move of `S.erase a`, and `charge M (a :: q) = charge M c`.
 
 Source: cyclic rotation and additive charge proved here. -/
 theorem cut_at_service {M S c} (ok : Tour M S c) {a : Id M} (marked : a ∈ S) :

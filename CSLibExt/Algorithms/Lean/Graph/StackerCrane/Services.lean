@@ -37,8 +37,8 @@ Source: service-order reduction for the repository's at-least-once specification
 -- No fabricated connector replaces an unreachable pair of endpoints.
 /-- **One service-order update with route reconstruction.** `advance M connect prior K last`
 collects, for each `i ∈ K` in increasing order for which `connect last i = some p` and
-`prior (K.erase i) i = some q`, the list `p ++ i :: q`, and returns the one of least total charge
-(via `pick`), or `none` if there is none.
+`prior (K.erase i) i = some q`, the list `p ++ i :: q`, and returns the first one of least total
+charge (via `pick`), or `none` if there is none.
 
 Source: witness-carrying recurrence developed here. -/
 @[expose] def advance (M : Catalog) (connect : Id M → Id M → Option (List (Id M)))
