@@ -12,5 +12,7 @@ Faltings height (*Theta height and Faltings height*, §3), following Bost.
 - [The determinant line in the key formula under descent](determinant-line-under-descent.md)
 - [Arakelov slope of a Moret-Bailly model](arakelov-slope-of-moret-bailly-models.md)
 - [Base points of Moret-Bailly models](base-points-of-moret-bailly-models.md)
+- [Isometric triviality at the zero section](cubist-zero-section.md)
+- [Translation invariance of the cubist first Chern form](cubist-chern-translation-invariance.md)
 - [Global generation on an open subgroup over a discrete valuation ring](global-generation-over-a-discrete-valuation-ring.md)
 - [Restriction of the direct image of a symmetric cubist line bundle](restriction-of-the-direct-image-of-a-symmetric-cubist-line-bundle.md)
