@@ -57,10 +57,10 @@ $A_0'' \tan\tfrac\theta2$, which is unbounded at the trailing edge, and the Kutt
 ## Sources
 
 - MIT OpenCourseWare, *16.01 Unified Engineering I, II, III & IV*, Fall 2005–Spring 2006, Fluids (16.03–16.04),
-  [Lecture 3 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/62b032d7387bde66aae5d69be14acd8f_f03_sp.pdf):
+  [Lecture 3 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/62b032d7387bde66aae5d69be14acd8f_f03_sp.pdf) (PDF of 24 July 2006):
   the cosine series of $\alpha - Z'$ and its coefficients (pp. 1–2) and the sheet strength $\gamma(\theta)$
   solving the thin-airfoil equation (p. 2); the case $Z = 0$, with $\gamma = 2\alpha U (1 + \cos\theta)/\sin\theta$,
-  is in the [Lecture 2 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/8526c02c3425c38a434d5c77172c9a6d_f02_sp.pdf), p. 3.
+  is in the [Lecture 2 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/8526c02c3425c38a434d5c77172c9a6d_f02_sp.pdf) (PDF of 24 July 2006), p. 3.
 - H. J. Allen, [*General theory of airfoil sections having arbitrary shape or pressure distribution*](https://ntrs.nasa.gov/citations/19930091910),
   NACA Report 833 (1945), pp. 1–2: the change of variable, eq. (3), the series for the vorticity, eq. (4), its
   substitution into the tangency condition with Glauert's integral, eqs. (5)–(8), and the coefficients under the

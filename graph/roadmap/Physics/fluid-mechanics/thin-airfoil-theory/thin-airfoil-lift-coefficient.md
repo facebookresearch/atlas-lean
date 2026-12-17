@@ -57,12 +57,12 @@ $c_l = 2\pi(\alpha + 2\varepsilon)$ and $\alpha_{L=0} = -2\varepsilon$ (Lecture 
 ## Sources
 
 - MIT OpenCourseWare, *16.01 Unified Engineering I, II, III & IV*, Fall 2005–Spring 2006, Fluids (16.03–16.04),
-  [Lecture 3 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/62b032d7387bde66aae5d69be14acd8f_f03_sp.pdf):
+  [Lecture 3 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/62b032d7387bde66aae5d69be14acd8f_f03_sp.pdf) (PDF of 24 July 2006):
   the circulation, lift per unit span and lift coefficient $\pi(2A_0 + A_1)$, the zero-lift angle and the lift
   slope $2\pi$ (pp. 2–3); the symmetric case $c_l = 2\pi\alpha$, with the lift obtained from the pressure jump, is
-  in the [Lecture 2 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/8526c02c3425c38a434d5c77172c9a6d_f02_sp.pdf),
+  in the [Lecture 2 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/8526c02c3425c38a434d5c77172c9a6d_f02_sp.pdf) (PDF of 24 July 2006),
   p. 4, and the parabolic camber line in the
-  [Lecture 4 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/8d40a37bb73f450ae132d53dc4bc8cf7_f04_sp.pdf), pp. 1–2.
+  [Lecture 4 notes](https://ocw.mit.edu/courses/16-01-unified-engineering-i-ii-iii-iv-fall-2005-spring-2006/8d40a37bb73f450ae132d53dc4bc8cf7_f04_sp.pdf) (PDF of 24 July 2006), pp. 1–2.
 - H. J. Allen, [*General theory of airfoil sections having arbitrary shape or pressure distribution*](https://ntrs.nasa.gov/citations/19930091910),
   NACA Report 833 (1945): the lift from the vorticity and the lift coefficient, eq. (10), p. 2, with the Kutta
   condition, eq. (13), p. 2; the Kutta–Joukowski theorem applied to the chordwise load, eq. (14), p. 3.
