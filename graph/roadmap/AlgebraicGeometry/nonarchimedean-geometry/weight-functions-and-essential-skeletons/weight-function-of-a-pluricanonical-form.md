@@ -26,10 +26,6 @@ None.
 - Prove that, when $k$ has characteristic $0$, $X$ has a smooth compactification $\overline X$ such that every proper $R$-model $\mathcal Y$ of $\overline X$ is dominated by a proper sncd-model $\mathcal Y'$ of $\overline X$ through a morphism that is an isomorphism over the open subscheme of $\mathcal Y$ where $\mathcal Y$ is regular and $\mathcal Y_k$ is a divisor with strict normal crossings (stated without proof in Mustață and Nicaise, 2015, §4.5.1, p. 388).
 - Prove that, when $k$ has characteristic $0$, for every $x\in X^{\mathrm{an}}$ there is an sncd-model $\mathcal X$ of $X$ with $x\in\widehat{\mathcal X}_\eta$ (Mustață and Nicaise, 2015, Proposition 4.5.2 and its proof, p. 388, under the property above).
 
-## Remarks
-
-The value $\operatorname{wt}_{\mathcal X,\omega}(y)$ depends only on the monomial point $y$, not on the sncd-model with $y\in\operatorname{Sk}(\mathcal X)$ (Mustață and Nicaise, 2015, Proposition 4.5.3, p. 388, under the property above); the source writes the supremum with that model-free function.
-
 ## Sources
 
 - Mircea Mustață and Johannes Nicaise, *Weight functions on non-Archimedean analytic spaces and the Kontsevich–Soibelman skeleton*, Algebraic Geometry 2 (2015), no. 3, 365–404 ([doi:10.14231/AG-2015-016](https://doi.org/10.14231/AG-2015-016)), §§4.4.1–4.4.2, p. 386, and §§4.5.1–4.5.4, pp. 388–389.

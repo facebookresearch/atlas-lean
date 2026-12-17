@@ -15,6 +15,7 @@ An **$R$-model** of $X$ is a normal flat separated $R$-scheme of finite type $\m
 ## Depends on
 
 - [Berkovich analytification of a scheme of locally finite type](../berkovich-spaces/berkovich-analytification-of-schemes.md)
+- [Admissible formal model and Raynaud generic fiber](../skeletons-and-semistable-models/admissible-formal-model-and-generic-fiber.md)
 - [Reduction map to the special fiber](../skeletons-and-semistable-models/reduction-map-to-special-fiber.md)
 
 ## Proof depends on
@@ -23,6 +24,7 @@ None.
 
 ## Expansion
 
+- Prove that the generic fiber $\widehat{\mathcal X}_\eta$ of the $\mathfrak m$-adic completion of $\mathcal X$ is canonically a compact analytic domain of $X^{\mathrm{an}}$ (stated without proof in Mustață and Nicaise, 2015, §2.2.2, p. 369).
 - Prove that every element of $\widehat{\mathcal O}_{\mathcal X,\xi}$ has such an expansion (Mustață and Nicaise, 2015, Proposition 2.4.4(i) and Lemma 2.4.3 with their proofs, pp. 372–373).
 - Prove that the associated graded ring of $\widehat{\mathcal O}_{\mathcal X,\xi}$ is the polynomial ring over its residue field in the classes of $z_1,\dots,z_r$ (used without proof in Mustață and Nicaise, 2015, proof of Proposition 2.4.4, p. 373, citing Grothendieck, 1964, *Éléments de géométrie algébrique IV (première partie)*, 17.1.1).
 - Prove that $\min\{\alpha\cdot\beta:c_\beta\ne0\}$ does not depend on the expansion of $f$, so that it determines at most one function $v_\alpha$ on $K(X)^\times$, and that $v_\alpha(\pi)=1$ for a uniformizer $\pi$ of $R$ (Mustață and Nicaise, 2015, proof of Proposition 2.4.4, pp. 373–374).
