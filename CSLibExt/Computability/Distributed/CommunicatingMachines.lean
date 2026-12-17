@@ -258,7 +258,7 @@ end MessageSet
 /-- **System of communicating machines.** For a message set $M$ with $n$ peers, a system over $M$
 gives each peer $i$ a machine: a type $Q_i$ of states, an initial state $q_{0,i} \in Q_i$ and a
 transition relation on $Q_i$ labelled by the actions of peer $i$ (the sends $!a$ with sender $i$
-and the receives $?a$ with receiver $i$). Every state counts as accepting.
+and the receives $?a$ with receiver $i$).
 
 Source: introduced here, for the systems of communicating machines of [A. Finkel and E. Lozes,
 *Synchronizability of Communicating Finite State Machines is not Decidable*
@@ -309,13 +309,14 @@ def Config.IsStable {S : System.{u, v} M} (γ : S.Config) : Prop :=
 
 /-- **Step of communicating machines.** For a system $S$ of communicating machines over a message
 set with sender and receiver maps $\mathrm{src}$ and $\mathrm{dst}$, a step from a configuration
-$\gamma$ to a configuration $\gamma'$ labelled by an action. Let $a$ be a message, $i =
-\mathrm{src}(a)$ and $j = \mathrm{dst}(a)$. For the send $!a$, the machine of $i$ moves from its
-state in $\gamma$ along a transition labelled $!a$, and $a$ is appended at the end of the channel
-from $i$ to $j$. For the receive $?a$, the channel from $i$ to $j$ in $\gamma$ is $a$ followed by
-a sequence $w$, the machine of $j$ moves from its state in $\gamma$ along a transition labelled
-$?a$, and the channel becomes $w$. In both cases the other states and channels of $\gamma'$ are
-those of $\gamma$.
+$\gamma$ to a configuration $\gamma'$ labelled by an action. Let $a$ be a message, with sender
+$i = \mathrm{src}(a)$ and receiver $j = \mathrm{dst}(a)$. A step labelled by the send $!a$ is
+one where the machine of $i$ has a transition labelled $!a$ from its state in $\gamma$ to its
+state in $\gamma'$, and the channel from $i$ to $j$ in $\gamma'$ is the one in $\gamma$ followed
+by $a$. A step labelled by the receive $?a$ is one where the channel from $i$ to $j$ in $\gamma$
+is $a$ followed by the one in $\gamma'$, and the machine of $j$ has a transition labelled $?a$
+from its state in $\gamma$ to its state in $\gamma'$. In both cases every other peer has the same
+state, and every other channel the same content, in $\gamma$ and in $\gamma'$.
 
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
 Decidable* (§2.3)][finkel2023synchronizability]. -/
@@ -365,8 +366,9 @@ def boundedTraces : ℕ → Set (List (Action Msg))
 
 /-- **Traces of communicating machines as a union.** For a system $S$ of communicating machines,
 the set $\mathit{Tr}(S) = \bigcup_{k \ge 0} \mathit{Tr}_k(S)$, where $\mathit{Tr}_0(S)$ is the
-set of synchronous traces of $S$ and, for $k \ge 1$, $\mathit{Tr}_k(S)$ is the set of
-$k$-bounded FIFO traces of $S$.
+set of traces of $S$ that are synchronous (of the form $!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$)
+and, for $k \ge 1$, $\mathit{Tr}_k(S)$ is the set of traces of $S$ that are $k$-bounded FIFO (at
+most $k$ messages pending in each channel after each prefix).
 
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
 Decidable* (§2.3)][finkel2023synchronizability]. -/
@@ -377,7 +379,8 @@ message set and a set $T$ of finite sequences of actions, the observations of $T
 $\tau{\upharpoonright}!$ of messages sent in $\tau$, for each $\tau \in T$, and the pair
 $(\tau{\upharpoonright}!, \gamma)$, for each $\tau \in T$ and each stable configuration $\gamma$
 (every channel empty) that a sequence of steps of $S$ labelled by $\tau$ leads to from the initial
-configuration. Sequences are the left elements and pairs the right elements of a sum type.
+configuration. The sequences and the pairs are kept apart as the left and the right elements of
+a sum type.
 
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
 Decidable* (§2.4)][finkel2023synchronizability]. -/
@@ -387,15 +390,16 @@ def observations (T : Set (List (Action Msg))) : Set (List Msg ⊕ List Msg × S
       o = Sum.inr (sends τ, γ)}
 
 /-- **Synchronizable system of communicating machines.** A system $S$ of communicating machines
-is synchronizable when $\mathit{sTr}_0(S) = \mathit{sTr}(S)$. Here $\mathit{sTr}_0(S)$ and
-$\mathit{sTr}(S)$ hold the sequence $\tau{\upharpoonright}!$ of messages sent in $\tau$, and the
-pair $(\tau{\upharpoonright}!, \gamma)$ for each stable configuration $\gamma$ (every channel
-empty) that a sequence of steps of $S$ labelled by $\tau$ leads to from the initial
-configuration, for $\tau$ ranging over the synchronous traces of $S$ (of the form
-$!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$) and over
-$\mathit{Tr}(S) = \bigcup_{k \ge 0} \mathit{Tr}_k(S)$ respectively, where $\mathit{Tr}_0(S)$ is
-the set of synchronous traces of $S$ and, for $k \ge 1$, $\mathit{Tr}_k(S)$ is the set of
-$k$-bounded FIFO traces of $S$.
+is synchronizable when $\mathit{sTr}_0(S) = \mathit{sTr}(S)$. For a set $T$ of traces of $S$,
+the observations of $T$ are the sequence $\tau{\upharpoonright}!$ of messages sent in each
+$\tau \in T$ and the pair $(\tau{\upharpoonright}!, \gamma)$ for each $\tau \in T$ and each
+stable configuration $\gamma$ (every channel empty) that a sequence of steps of $S$ labelled by
+$\tau$ leads to from the initial configuration. $\mathit{sTr}_0(S)$ is the set of observations of
+the traces of $S$ that are synchronous (of the form $!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$), and
+$\mathit{sTr}(S)$ is the set of observations of
+$\mathit{Tr}(S) = \bigcup_{k \ge 0} \mathit{Tr}_k(S)$, where $\mathit{Tr}_0(S)$ is the set of
+synchronous traces of $S$ and, for $k \ge 1$, $\mathit{Tr}_k(S)$ is the set of traces of $S$ that
+are $k$-bounded FIFO (at most $k$ messages pending in each channel after each prefix).
 
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
 Decidable* (Definition 2.3)][finkel2023synchronizability]. -/
@@ -403,13 +407,14 @@ def Synchronizable : Prop :=
   S.observations (S.boundedTraces 0) = S.observations S.traces
 
 /-- **Language-synchronizable system of communicating machines.** A system $S$ of communicating
-machines is language synchronizable when $\mathit{sTr}^{w}_0(S) = \mathit{sTr}^{w}(S)$, where
-$\mathit{sTr}^{w}_0(S)$ and $\mathit{sTr}^{w}(S)$ are the sets of the sequences
-$\tau{\upharpoonright}!$ of messages sent in $\tau$, for $\tau$ ranging over the synchronous
-traces of $S$ (of the form $!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$) and over
-$\mathit{Tr}(S) = \bigcup_{k \ge 0} \mathit{Tr}_k(S)$ respectively, where $\mathit{Tr}_0(S)$ is
-the set of synchronous traces of $S$ and, for $k \ge 1$, $\mathit{Tr}_k(S)$ is the set of
-$k$-bounded FIFO traces of $S$.
+machines is language synchronizable when $\mathit{sTr}^{w}_0(S) = \mathit{sTr}^{w}(S)$.
+$\mathit{sTr}^{w}_0(S)$ is the set of the sequences $\tau{\upharpoonright}!$ of messages sent in
+$\tau$, for $\tau$ a trace of $S$ that is synchronous (of the form
+$!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$), and $\mathit{sTr}^{w}(S)$ is the set of the sequences
+$\tau{\upharpoonright}!$ for $\tau \in \mathit{Tr}(S) = \bigcup_{k \ge 0} \mathit{Tr}_k(S)$,
+where $\mathit{Tr}_0(S)$ is the set of synchronous traces of $S$ and, for $k \ge 1$,
+$\mathit{Tr}_k(S)$ is the set of traces of $S$ that are $k$-bounded FIFO (at most $k$ messages
+pending in each channel after each prefix).
 
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
 Decidable* (Definition 2.3)][finkel2023synchronizability]. -/
