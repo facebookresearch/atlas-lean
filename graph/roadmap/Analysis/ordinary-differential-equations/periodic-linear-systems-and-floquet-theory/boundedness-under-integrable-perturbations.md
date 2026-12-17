@@ -25,7 +25,7 @@ $$\|\Pi_{A + B}(t, 0)\| \le D \qquad \text{for every } t \ge 0.$$
 - Prove that for every $t \ge t_0$, every solution $x$ of $\dot x = (A(t) + B(t)) x$ satisfies $x(t) = \Pi_A(t, t_0) x(t_0) + \int_{t_0}^t \Pi_A(t, s) B(s) x(s)\, ds$ (Teschl, 2012, Section 3.7, proof of Theorem 3.23, p. 100).
 - Prove that for every $t \ge t_0$, $|x(t)| \le C |x(t_0)| + \int_{t_0}^t C \|B(s)\| |x(s)|\, ds$ (Teschl, 2012, Section 3.7, proof of Theorem 3.23, p. 100).
 - Prove that for every $t \ge t_0$, $|x(t)| \le C |x(t_0)| \exp\bigl(C \int_{t_0}^\infty \|B(s)\|\, ds\bigr)$ (Teschl, 2012, Section 3.7, proof of Theorem 3.23, p. 100).
-- Prove that $\|\Pi_{A + B}(t, 0)\|$ is bounded on the [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) interval $[0, t_0]$ (Teschl, 2012, Section 3.4, Equation (3.87), p. 82).
+- Prove that $\|\Pi_{A + B}(t, 0)\|$ is bounded on the compact interval $[0, t_0]$ (Teschl, 2012, Section 3.4, Equation (3.87), p. 82).
 
 ## Sources
 
