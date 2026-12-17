@@ -14,3 +14,7 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Isomorphism problems for simply connected Liouville domains and contact manifolds are algorithmically unsolvable](liouville-and-contact-isomorphism-undecidable.md)
 - [Triangulations of an unrecognizable manifold are not connected within a computable number of moves](no-computably-ergodic-moves-for-triangulations.md)
 - [The number of triangulations of an algorithmically unrecognizable 4-manifold is not computable](number-of-triangulations-is-not-computable.md)
+- [A unit conormal lift of an embedded loop is contact isotropic](conormal-lift-is-contact-isotropic.md)
+- [Symplectic framing of a contact-isotropic sphere](symplectic-framing-of-isotropic-sphere.md)
+- [Conjugacy classes index a basis of degree-zero free-loop homology](free-loop-h0-conjugacy-class-basis.md)
+- [A Liouville isomorphism induces a contact isomorphism at infinity](liouville-isomorphism-at-infinity.md)
