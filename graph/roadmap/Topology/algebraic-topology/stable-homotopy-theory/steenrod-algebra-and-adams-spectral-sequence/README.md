@@ -12,6 +12,7 @@ This chapter develops the mod-$p$ Steenrod algebra $\mathcal{A}_p$, Milnor's dua
 - [Serre–Cartan admissible basis of the Steenrod algebra](serre-cartan-admissible-basis.md)
 - [Milnor dual Steenrod algebra](milnor-dual-steenrod-algebra.md)
 - [Mod-p Adams resolution of a spectrum](adams-resolution.md)
+- [E2-term and differentials of the mod-$p$ Adams spectral sequence for homotopy groups](adams-e2-term-homotopy-groups.md)
 - [Classical mod-p Adams spectral sequence](classical-adams-spectral-sequence.md)
 - [Convergence and vanishing line of the Adams spectral sequence](adams-spectral-sequence-convergence.md)
 - [Low-degree Adams E2 relations from Adem identities](adams-h0-h1-vanishing-adem-relation.md)

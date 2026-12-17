@@ -26,10 +26,6 @@ $$
 
 carries a graded-commutative associative pairing agreeing on $E_2$ with the Yoneda product on $\operatorname{Ext}_{\mathcal{A}_p}(\mathbb{F}_p, \mathbb{F}_p)$ (equivalently the cobar product on $C^*(\mathcal{A}_*)$), such that every differential $d_r$ obeys the Leibniz rule $d_r(ab) = d_r(a) b + (-1)^{t-s} a \, d_r(b)$ for $a \in E_r^{s,t}$.
 
-## Expansion
-
-Break the construction into: (1) exact couple of the Adams tower $Y_{s+1} \to Y_s \to K_s$ under $[X, -]_*$; (2) identification of $E_1^{s,t} = [\Sigma^{t-s} X, K_s] \cong \operatorname{Hom}_{\mathcal{A}_p}^t(H^*(\Sigma^s K_s; \mathbb{F}_p), H^*(X; \mathbb{F}_p))$ using $H^*(H\mathbb{F}_p; \mathbb{F}_p) \cong \mathcal{A}_p$ and hence $E_2^{s,t} \cong \operatorname{Ext}_{\mathcal{A}_p}^{s,t}(H^*(Y; \mathbb{F}_p), H^*(X; \mathbb{F}_p))$; (3) dual equivalence with comodule $\operatorname{Ext}_{\mathcal{A}_*}$ via the cobar complex of $\mathcal{A}_*$; and (4) pairing of Adams resolutions constructing the multiplicative structure and Leibniz rule.
-
 ## Depends on
 
 - [Mod-p Adams resolution of a spectrum](adams-resolution.md)
@@ -40,6 +36,7 @@ Break the construction into: (1) exact couple of the Adams tower $Y_{s+1} \to Y_
 
 ## Proof depends on
 
+- [E2-term and differentials of the mod-$p$ Adams spectral sequence for homotopy groups](adams-e2-term-homotopy-groups.md)
 - [Mod-p Adams resolution of a spectrum](adams-resolution.md)
 - [Serre–Cartan admissible basis of the Steenrod algebra](serre-cartan-admissible-basis.md)
 - [Milnor dual Steenrod algebra](milnor-dual-steenrod-algebra.md)
