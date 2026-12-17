@@ -18,7 +18,7 @@ sys.path.insert(0, str(HERE))
 import next_task  # noqa: E402
 import work_in_progress  # noqa: E402
 import work_tasks  # noqa: E402
-from test_work_in_progress import COMMA_NODE, NODE, NOW, T1, T2, T3, T4, FakeGitHub, pr  # noqa: E402
+from test_work_in_progress import COMMA_NODE, NODE, NOW, REQUIRED, T1, T2, T3, T4, FakeGitHub, pr  # noqa: E402
 
 
 def setUpModule():
@@ -55,7 +55,7 @@ def tasks_json():
 
 def progress_json(*prs, now=NOW, entries=None):
     return work_in_progress.index(FakeGitHub(list(prs)), tasks_json(), None, None, None, {"viviencabannes", "akiezun"},
-                                  now, entries=entries)
+                                  now, entries=entries, required=REQUIRED)
 
 
 class Picker(unittest.TestCase):
