@@ -59,21 +59,27 @@ the supremum over $\varphi \in C^\infty_c(\mathbb{R})$ with $\mathbb{E}[\bar{D}(
 
 ## Depends on
 
+
 - [Large deviation principle for weakly interacting multiscale particle systems](multiscale-ldp-for-weakly-interacting-particle-systems.md)
 - [Large deviation principle at speed $a_N$](../../large-deviation-principle/satisfies-ldpat-speed.md)
+- [Weighted dual Sobolev spaces on the real line](weighted-dual-sobolev-spaces.md)
+- [The doubled-corrector Poisson problem](doubled-corrector-poisson-problem.md)
+- [Dawson–Gärtner absolute continuity of distribution paths](dawson-gartner-path-absolute-continuity.md)
 
 ## Proof depends on
 
+
 - [Large deviation principle for weakly interacting multiscale particle systems](multiscale-ldp-for-weakly-interacting-particle-systems.md)
 - [Large deviation principle at speed $a_N$](../../large-deviation-principle/satisfies-ldpat-speed.md)
+- [Bryc–Varadhan equivalence of Laplace principle and large deviation principle](../freidlin-wentzell-small-noise-ldp/laplace-principle-equivalence-with-large-deviations.md)
+- [Auxiliary i.i.d. slow–fast McKean–Vlasov system](auxiliary-iid-slow-fast-system.md)
 
 ## Expansion
 
-Decompose the Bezemek–Spiliopoulos multiscale MDP into four concrete modules:
-1. **Weighted dual Sobolev topology $\mathcal{S}_{-r}$:** formalize the Hilbert–Schmidt embeddings $\mathcal{S}_{-7} \hookrightarrow \mathcal{S}_{-m} \hookrightarrow \mathcal{S}_{-w} \hookrightarrow \mathcal{S}_{-r}$ needed because signed measures are not completely metrizable in weak convergence (Section 2).
-2. **Doubled-corrector Poisson equations with Lions measure derivatives:** establish existence, polynomial growth in $y$, and regularity in $(x, \mu)$ of the auxiliary Poisson equations including $\partial_\mu \Phi$ (Section 6 and Appendix 3).
-3. **Controlled coupling to auxiliary i.i.d. slow–fast McKean–Vlasov SDEs:** prove tightness of $Z^N$ in $C([0, T], \mathcal{S}_{-r})$ under $a(N)\sqrt{N}\delta(N)^\rho \to \lambda \in (0, \infty]$ via coupling to an intermediate i.i.d. slow–fast McKean–Vlasov system (Section 7).
-4. **Laplace lower/upper bounds and negative-Sobolev equivalence:** prove Theorems 3.1–3.2 via the weak-convergence method and establish the Dawson–Gärtner negative-Sobolev representation in Section 4, Proposition 4.3.
+1. **Weighted dual Sobolev topology.** The weighted spaces are defined in the linked page. Establish the existence of indices for which the canonical embeddings $\mathcal S_{-7}\hookrightarrow\mathcal S_{-m}$, $\mathcal S_{-(m+2)}\hookrightarrow\mathcal S_{-w}$, and $\mathcal S_{-(w+2)}\hookrightarrow\mathcal S_{-r}$ are Hilbert–Schmidt (Section 2, equations (5)–(7)). These embeddings support the use of distribution-valued paths in place of the weak topology on signed measures, which is not completely metrizable.
+2. **Poisson correctors.** The linked page specifies the doubled equation with its Lions-derivative forcing and product-law normalization. Establish existence and uniqueness in the required solution classes, polynomial growth in the fast variables, and regularity in the slow and measure arguments for the auxiliary Poisson equations and the corrector derivatives used in the estimates (Section 6 and Appendix C).
+3. **Controlled coupling and tightness.** The linked page defines the intermediate i.i.d. slow–fast system. Couple each auxiliary copy to the controlled particle of the same index through their common Brownian drivers. Prove the averaging and controlled coupling estimates, and deduce tightness of the controlled fluctuations and occupation measures, including tightness of $Z^N$ in $C([0,T],\mathcal S_{-r})$ at zero control (Sections 5 and 7). Account for both scale conditions: Remark 6.2 uses $a(N)\sqrt N\,\delta(N)^\rho\to\lambda\in(0,\infty]$ in the moment estimate and separately needs $a(N)\sqrt N\,\delta(N)\to0$ to eliminate a singular-drift term for general $b$. The first condition does not imply the second when $\lambda=+\infty$.
+4. **Laplace bounds and negative-Sobolev equivalence.** Identify the controlled limit and establish both Laplace bounds and compactness of the rate sublevels (Sections 8–10); then apply the linked Laplace-to-large-deviation equivalence for Theorems 3.1–3.2. The linked Dawson–Gärtner definition specifies the path regularity condition only. Establish the distributional time derivative and the adjoint bounds, the space-time dual formula of Lemma 4.5, and its equivalence to the pointwise-in-time formula of Proposition 4.3, including the infinite-value cases. Equation (39) has prefactor $1/4$ when its denominator uses $\bar D$; a prefactor of $1/2$ requires the denominator to use $2\bar D$.
 
 ## Sources
 
