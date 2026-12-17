@@ -13,3 +13,7 @@ A rotation number measures orbit displacement; it does not specify the regularit
 - [Comparison of return displacements at consecutive convergents](return-displacement-consecutive-convergents.md)
 - [Bounds on return displacements at consecutive convergents](return-displacement-bounds-consecutive-convergents.md)
 - [Small divisors in the rotation coordinate](yoccoz-regularity-of-the-rotation-coordinate.md)
+- [Total variation on the circle](circle-arc-variation.md)
+- [Derivative distortion on disjoint arc iterates](distortion-on-disjoint-iterates.md)
+- [Two-sided derivative distortion on a gap](two-sided-distortion-on-a-gap.md)
+- [A wandering interval by orbit insertion](wandering-interval-by-orbit-insertion.md)
