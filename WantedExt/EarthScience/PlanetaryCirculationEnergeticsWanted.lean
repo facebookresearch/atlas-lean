@@ -35,8 +35,6 @@ atmospheric circulations:
 
 set_option autoImplicit false
 
-@[expose] public section
-
 open Filter Set MeasureTheory
 
 namespace WantedExt.EarthScience.PlanetaryCirculationEnergeticsWanted
@@ -45,57 +43,58 @@ noncomputable section
 
 /-! ## Hide's non-superrotation theorem -/
 
-/-- **Absolute angular momentum.** The absolute angular momentum per unit mass
-$M(s, z) = s (\Omega s + u(s, z))$ on the meridional half-plane, where $s$ is the distance
-from the rotation axis and $z$ is the height. -/
-def hideM (Ω : ℝ) (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+-- Absolute angular momentum per unit mass $M(s, z) = s (\Omega s + u(s, z))$ on the meridional
+-- half-plane, with $s$ the distance from the rotation axis and $z$ the height.
+private def hideM (Ω : ℝ) (u : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   p.1 * (Ω * p.1 + u p)
 
-/-- **Radial partial derivative.** $\partial_s g(s, z)$. -/
-def dS (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ := deriv (fun s => g (s, p.2)) p.1
+-- Radial partial derivative $\partial_s g(s, z)$.
+private def dS (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ := deriv (fun s => g (s, p.2)) p.1
 
-/-- **Vertical partial derivative.** $\partial_z g(s, z)$. -/
-def dZ (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ := deriv (fun z => g (p.1, z)) p.2
+-- Vertical partial derivative $\partial_z g(s, z)$.
+private def dZ (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ := deriv (fun z => g (p.1, z)) p.2
 
-/-- **Second radial partial derivative.** $\partial_s^2 g(s, z)$. -/
-def dSS (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+-- Second radial partial derivative $\partial_s^2 g(s, z)$.
+private def dSS (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun s => deriv (fun s' => g (s', p.2)) s) p.1
 
-/-- **Second vertical partial derivative.** $\partial_z^2 g(s, z)$. -/
-def dZZ (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+-- Second vertical partial derivative $\partial_z^2 g(s, z)$.
+private def dZZ (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun z => deriv (fun z' => g (p.1, z')) z) p.2
 
-/-- **Mixed partial derivative.** $\partial_z \partial_s g(s, z)$. -/
-def dSZ (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+-- Mixed partial derivative $\partial_z \partial_s g(s, z)$.
+private def dSZ (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   deriv (fun z => deriv (fun s => g (s, z)) p.1) p.2
 
-/-- **Axisymmetric viscous angular-momentum operator.** The operator
-$\partial_s^2 M - s^{-1} \partial_s M + \partial_z^2 M$, the Navier–Stokes torque divided by
-$\nu$. -/
-def hideViscousOp (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
+-- Axisymmetric viscous operator $\partial_s^2 M - s^{-1} \partial_s M + \partial_z^2 M$.
+private def hideViscousOp (g : ℝ × ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   dSS g p - dS g p / p.1 + dZZ g p
 
 /-- **Hide's non-superrotation theorem.**
-Let $\nu > 0$, $\Omega > 0$, planetary radius $a > 0$, and let $D$ be a connected open subset
-of the meridional half-plane $\{s > 0\}$. Let $u$ be the relative zonal velocity, with
-$M = s (\Omega s + u) \in C^2(D) \cap C(\overline{D})$, let the meridional velocity $v_m$ be
-locally bounded on $D$, and let the steady balance
-$v_m \cdot \nabla M = \nu (\partial_s^2 M - s^{-1} \partial_s M + \partial_z^2 M) + \mathcal{S}$
-hold in $D$, where $\mathcal{S}$ is the eddy torque per unit mass. Then:
-1. If $\mathcal{S} \equiv 0$: $M$ has no strict local maximum in $D$; an interior local
-   maximum forces $M$ to be locally constant; and on every bounded open nonempty
-   subdomain the maximum of $M$ over the closure is attained on the boundary.
-2. At a strict local maximum with negative-definite Hessian, $\mathcal{S} > 0$.
-3. If $\mathcal{S} \equiv 0$, $D$ is bounded, and $M \le \Omega a^2$ on $\partial D$, then
-   either $M < \Omega a^2$ throughout $D$ or $M$ is constant on $D$; in particular at every
-   point with $s > a$ (such as an equatorial point above the surface)
-   $u \le \Omega (a^2 - s^2) / s < 0$: no superrotation.
+Let $\nu, \Omega, a > 0$ and let $D$ be a nonempty connected open subset of
+$\{(s, z) \in \mathbb{R}^2 : s > 0\}$. Let $u, \mathcal{S} : \mathbb{R}^2 \to \mathbb{R}$ and
+$v = (v_s, v_z) : \mathbb{R}^2 \to \mathbb{R}^2$, with $v$ locally bounded on $D$. Let
+$M(s, z) = s (\Omega s + u(s, z))$ be $C^2$ on $D$ and continuous on $\overline{D}$, let
+$\mathcal{V} M = \partial_s^2 M - s^{-1} \partial_s M + \partial_z^2 M$, and assume
+$v_s \partial_s M + v_z \partial_z M = \nu\, \mathcal{V} M + \mathcal{S}$ on $D$. Then:
+1. If $\mathcal{S} = 0$ on $D$: no point of $D$ is a strict local maximum point of $M$; $M$ is
+   constant on a neighborhood of every local maximum point of $M$ in $D$; and for every
+   bounded nonempty open $D' \subseteq D$ there is a point $q$ of the boundary of $D'$ with
+   $M \le M(q)$ on $\overline{D'}$.
+2. If $p \in D$ is a strict local maximum point of $M$ with $\partial_s^2 M(p) < 0$ and
+   $\partial_s^2 M(p)\, \partial_z^2 M(p) - (\partial_z \partial_s M(p))^2 > 0$, then
+   $\mathcal{S}(p) > 0$.
+3. If $\mathcal{S} = 0$ on $D$, $D$ is bounded and $M \le \Omega a^2$ on the boundary of $D$,
+   then either $M < \Omega a^2$ on $D$ or $M$ is constant on $D$; and
+   $u(s, z) \le \Omega (a^2 - s^2) / s < 0$ at every $(s, z) \in D$ with $s > a$.
 
-Sources: R. Hide, *Dynamics of the atmospheres of the major planets with an appendix on
-the viscous boundary layer at the rigid bounding surface of an electrically-conducting
-rotating fluid in the presence of a magnetic field*, Journal of the Atmospheric
-Sciences 26 (1969); G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed.,
-Cambridge University Press (2017). -/
+Sources:
+- R. Hide, Dynamics of the atmospheres of the major planets with an appendix on the viscous boundary
+  layer at the rigid bounding surface of an electrically-conducting rotating fluid in the presence
+  of a magnetic field, *Journal of the Atmospheric Sciences* 26 (1969), no. 5, pp. 841-853,
+  https://doi.org/10.1175/1520-0469(1969)026<0841:dotaot>2.0.co;2, at the section of the main text
+  (not the appendix) on the angular-momentum theorem for axisymmetric viscous flow, for items 1-3
+  (not read; unverified). -/
 public theorem_wanted hide_non_superrotation_theorem
     (ν Ω a : ℝ) (D : Set (ℝ × ℝ)) (u S : ℝ × ℝ → ℝ) (v : ℝ × ℝ → ℝ × ℝ)
     (hν : 0 < ν) (hΩ : 0 < Ω) (ha : 0 < a)
@@ -124,47 +123,46 @@ public theorem_wanted hide_non_superrotation_theorem
 
 /-! ## Lorenz available potential energy -/
 
-/-- **Isentropic mean pressure.**
-$\bar{p}(\theta) = |\mathcal{A}|^{-1} \int_{\mathcal{A}} p(x, \theta) \, dA$. -/
-def lorenzMeanPressure {X : Type*} [MeasurableSpace X] (μ : Measure X)
+-- Isentropic mean pressure $\bar{p}(\theta) = \mu(X)^{-1} \int_X p(x, \theta)\, d\mu(x)$.
+private def lorenzMeanPressure {X : Type*} [MeasurableSpace X] (μ : Measure X)
     (p : X → ℝ → ℝ) (θ : ℝ) : ℝ :=
   (μ univ).toReal⁻¹ * ∫ x, p x θ ∂μ
 
-/-- **Total potential energy in isentropic coordinates.** The internal plus gravitational
-potential energy
-$\Pi[p] = c_\Pi \int_{\mathcal{A}} \int_0^\infty p(x, \theta)^{1+\kappa} \, d\theta \, dA$, where
-$c_\Pi = c_p / (g (1 + \kappa) p_0^\kappa)$. -/
-def lorenzTotalPE {X : Type*} [MeasurableSpace X] (cp g κ p0 : ℝ) (μ : Measure X)
+-- Total potential energy in isentropic coordinates,
+-- $\Pi[p] = c_\Pi \int_X \int_0^\infty p(x, \theta)^{1+\kappa}\, d\theta\, d\mu(x)$ with
+-- $c_\Pi = c_p / (g (1 + \kappa) p_0^\kappa)$.
+private def lorenzTotalPE {X : Type*} [MeasurableSpace X] (cp g κ p0 : ℝ) (μ : Measure X)
     (p : X → ℝ → ℝ) : ℝ :=
   cp / (g * (1 + κ) * p0 ^ κ) * ∫ x, (∫ θ in Ioi (0 : ℝ), p x θ ^ (1 + κ)) ∂μ
 
 /-- **Lorenz available potential energy.**
-For a dry hydrostatic ideal-gas atmosphere with $\kappa = R / c_p > 0$, $g > 0$, $p_0 > 0$,
-write $c_\Pi = c_p / (g (1 + \kappa) p_0^\kappa)$.
-1. (Column identity.) For a column with surface pressure $p_s > 0$ and potential
-   temperature $\theta(p)$ strictly decreasing in pressure (increasing with height),
-   $\theta \to \infty$ and $\theta p^{1+\kappa} \to 0$ as $p \to 0^+$, and isentropic
-   pressure $p(\theta)$ given by the inverse of $\theta(p)$ above the surface and by
-   Lorenz's convention $p(\theta) = p_s$ below the surface potential temperature,
-   $(c_p / g) \int_0^{p_s} T \, dp = c_\Pi \int_0^\infty p(\theta)^{1+\kappa} \, d\theta$
-   with $T = \theta (p / p_0)^\kappa$; integrating over the surface $\mathcal{A}$ gives
-   $\Pi[p]$.
-2. (Variational characterization.) For every admissible field $p(x, \theta) \ge 0$,
-   nonincreasing in $\theta$, the horizontally uniform reference state
-   $p_r(\theta) = \bar{p}(\theta)$ (which has the same isentropic mean pressure and is
-   therefore reachable by adiabatic rearrangement) satisfies $\Pi[p_r] \le \Pi[p]$; the
-   available potential energy is $\mathcal{E}_A = \Pi[p] - \Pi[p_r] \ge 0$, given by
-   $\mathcal{E}_A = c_\Pi \iint (p^{1+\kappa} - \bar{p}^{1+\kappa}) \, dA \, d\theta$ over
-   $\mathcal{A} \times (0, \infty)$, with equality iff $p$ is independent of $x$ on almost
-   every isentrope.
+Let $c_p, g, \kappa, p_0 > 0$ and $c_\Pi = c_p / (g (1 + \kappa) p_0^\kappa)$.
+1. (Column identity.) Let $p_s > 0$, let $\theta_c$ be continuous and strictly decreasing on
+   $(0, p_s]$ with $\theta_c(p_s) > 0$, $\theta_c(p) \to \infty$ and
+   $\theta_c(p)\, p^{1+\kappa} \to 0$ as $p \to 0^+$, and let $p_c$ satisfy $p_c(\theta) = p_s$
+   for $\theta \le \theta_c(p_s)$ and $p_c(\theta) \in (0, p_s]$ with
+   $\theta_c(p_c(\theta)) = \theta$ for $\theta \ge \theta_c(p_s)$, with $p_c^{1+\kappa}$
+   integrable on $(0, \infty)$. Then
+   $(c_p / g) \int_0^{p_s} \theta_c(p)\, (p / p_0)^\kappa\, dp$ equals
+   $c_\Pi \int_0^\infty p_c(\theta)^{1+\kappa}\, d\theta$.
+2. (Variational characterization.) Let $(X, \mu)$ be a finite measure space with
+   $\mu(X) \ne 0$. For $p : X \times \mathbb{R} \to \mathbb{R}$ let
+   $\bar{p}(\theta) = \mu(X)^{-1} \int_X p(x, \theta)\, d\mu(x)$ and
+   $\Pi[p] = c_\Pi \int_X \int_0^\infty p(x, \theta)^{1+\kappa}\, d\theta\, d\mu(x)$, and let
+   $\Pi[\bar{p}]$ be $\Pi$ of the field $(x, \theta) \mapsto \bar{p}(\theta)$. Let $p \ge 0$ be
+   jointly measurable and nonincreasing in $\theta$ for each $x$, with $p^{1+\kappa}$ integrable
+   on $X \times (0, \infty)$ and $p(\cdot, \theta)$ $\mu$-integrable for every $\theta$. Then
+   $\Pi[\bar{p}] \le \Pi[p]$;
+   $\Pi[p] - \Pi[\bar{p}]$ equals
+   $c_\Pi \int_0^\infty \int_X (p^{1+\kappa} - \bar{p}^{1+\kappa})\, d\mu\, d\theta$;
+   and $\Pi[p] = \Pi[\bar{p}]$ iff, for almost every $\theta > 0$,
+   $p(x, \theta) = \bar{p}(\theta)$ for $\mu$-almost every $x$.
 
-The Lorenz energy cycle ($dK/dt = \mathcal{C} - \mathcal{D}$,
-$d\mathcal{E}_A/dt = \mathcal{G} - \mathcal{C}$) for the hydrostatic primitive equations is
-described in the roadmap page and is not part of this target statement.
-
-Sources: E. N. Lorenz, *Available potential energy and the maintenance of the general
-circulation*, Tellus 7 (1955); G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*,
-2nd ed., Cambridge University Press (2017). -/
+Sources:
+- E. N. Lorenz, Available potential energy and the maintenance of the general circulation, *Tellus*
+  7 (1955), no. 2, pp. 157-167, https://doi.org/10.1111/j.2153-3490.1955.tb01148.x, at the abstract
+  and the sections that define available potential energy, express it in isentropic coordinates, and
+  derive its generation and conversion, for items 1-3 (not read; unverified). -/
 public theorem_wanted lorenz_available_potential_energy
     {X : Type*} [MeasurableSpace X] (μ : Measure X) [IsFiniteMeasure μ]
     (cp g κ p0 : ℝ) (hcp : 0 < cp) (hg : 0 < g) (hκ : 0 < κ) (hp0 : 0 < p0) :
@@ -197,27 +195,27 @@ public theorem_wanted lorenz_available_potential_energy
 /-! ## Emanuel maximum potential intensity -/
 
 /-- **Emanuel maximum potential intensity of tropical cyclones.**
-At the radius of maximum wind $r_m > 0$, with gradient wind $v_m = V_{\max} > 0$ and
-absolute angular momentum $M = r_m v_m$ (the scale assumption $f r_m \ll v$), let $s^*(M)$
-be the saturation moist entropy of the $M$-surface, $s_b(M) = s^*(M)$ the well-mixed
-boundary-layer entropy, $T_b = T_s$ the boundary-layer temperature, $0 < T_o < T_s$ the
-outflow temperature, $C_k, C_D > 0$ the exchange coefficients, and $s_0^*$, $k_0^*$ the
-sea-surface saturation entropy and enthalpy, with $T_s (s_0^* - s_b) = k_0^* - k_b$.
-Assume the slantwise-neutral free-troposphere relation
-$M / r_m^2 = -(T_s - T_o) \, ds^*/dM$. Then:
-1. If the boundary-layer budgets give $ds_b/dM = -C_k (s_0^* - s_b) / (C_D r_m v_m)$,
-   then $V_{\max}^2 = (C_k / C_D)(T_s - T_o)(s_0^* - s_b)$, which equals
-   $(C_k / C_D)((T_s - T_o) / T_s)(k_0^* - k_b)$.
-2. (Bister–Emanuel.) If frictional dissipative heating $C_D |V|^3$ is returned to the
-   inflow as an enthalpy source, so that
-   $ds_b/dM = -(C_k (s_0^* - s_b) + C_D v_m^2 / T_s) / (C_D r_m v_m)$, then
-   $V_{\max}^2 = (C_k / C_D)((T_s - T_o) / T_o)(k_0^* - k_b)$.
+Let $C_k, C_D, r_m, v_m > 0$, $0 < T_o < T_s$ and $s_0^*, k_0^*, k_b \in \mathbb{R}$, and let
+$M = r_m v_m$. Let $s^*, s_b : \mathbb{R} \to \mathbb{R}$ with $s_b = s^*$, differentiable at
+$M$, and assume $M / r_m^2 = -(T_s - T_o)\, s^{*\prime}(M)$ and
+$T_s (s_0^* - s_b(M)) = k_0^* - k_b$. Then:
+1. If $s_b'(M) = -C_k (s_0^* - s_b(M)) / (C_D r_m v_m)$, then
+   $v_m^2 = (C_k / C_D)(T_s - T_o)(s_0^* - s_b(M))$ and
+   $v_m^2 = (C_k / C_D)((T_s - T_o) / T_s)(k_0^* - k_b)$.
+2. (Bister–Emanuel.) If
+   $s_b'(M) = -(C_k (s_0^* - s_b(M)) + C_D v_m^2 / T_s) / (C_D r_m v_m)$, then
+   $v_m^2 = (C_k / C_D)((T_s - T_o) / T_o)(k_0^* - k_b)$.
 
-Sources: K. A. Emanuel, *An air–sea interaction theory for tropical cyclones. Part I:
-Steady-state maintenance*, Journal of the Atmospheric Sciences 43 (1986); M. Bister and
-K. A. Emanuel, *Dissipative heating and hurricane intensity*, Meteorology and
-Atmospheric Physics 65 (1998); G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*,
-2nd ed., Cambridge University Press (2017). -/
+Sources:
+- K. A. Emanuel, An air–sea interaction theory for tropical cyclones. Part I: Steady-state
+  maintenance, *Journal of the Atmospheric Sciences* 43 (1986), no. 6, pp. 585-605,
+  https://doi.org/10.1175/1520-0469(1986)043<0585:aasitf>2.0.co;2, at the section that derives the
+  maximum wind of the steady model from the boundary-layer and free-tropospheric balances, for
+  assumptions 1-3 and the first formula for $V_{\max}^2$ (not read; unverified).
+- M. Bister and K. A. Emanuel, Dissipative heating and hurricane intensity, *Meteorology and
+  Atmospheric Physics* 65 (1998), no. 3-4, pp. 233-240, https://doi.org/10.1007/bf01030791, at the
+  section that adds dissipative heating to the potential-intensity derivation, for the second
+  formula for $V_{\max}^2$ (not read; unverified). -/
 public theorem_wanted emanuel_hurricane_maximum_potential_intensity
     (Ck CD Ts To rm vm s0 k0 kb dsStar dsB : ℝ) (sStar sB : ℝ → ℝ)
     (hCk : 0 < Ck) (hCD : 0 < CD) (hTo : 0 < To) (hToTs : To < Ts)
@@ -235,53 +233,54 @@ public theorem_wanted emanuel_hurricane_maximum_potential_intensity
 
 /-! ## Charney–DeVore multiple equilibria -/
 
-/-- **Charney–DeVore steady-state cubic.**
-$F(U) = (U^* - U)(\kappa^2 + k^2 (U - U_R)^2) - \gamma h_0^2 U$. -/
-def cdvCubic (Ustar UR κ k γ h0 U : ℝ) : ℝ :=
+-- Charney–DeVore steady-state cubic
+-- $F(U) = (U^* - U)(\kappa^2 + k^2 (U - U_R)^2) - \gamma h_0^2 U$.
+private def cdvCubic (Ustar UR κ k γ h0 U : ℝ) : ℝ :=
   (Ustar - U) * (κ ^ 2 + k ^ 2 * (U - UR) ^ 2) - γ * h0 ^ 2 * U
 
-/-- **Three-mode Charney–DeVore truncation.** The Galerkin truncation with zonal wind $U$
-and wave amplitudes $A$, $B$ of $\cos(kx) \sin(\pi y / L)$ and $\sin(kx) \sin(\pi y / L)$,
-Ekman damping $\kappa$, and topographic coupling constants $c, d > 0$ fixed by the
-retained modes: $\dot{U} = \kappa (U^* - U) + c h_0 B$, $\dot{A} = -\kappa A + k (U - U_R) B$,
-$\dot{B} = -\kappa B - k (U - U_R) A - d h_0 U$. -/
-def cdvVectorField (Ustar UR κ k h0 c d : ℝ) (y : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+-- Three-mode truncation vector field: $\dot{U} = \kappa (U^* - U) + c h_0 B$,
+-- $\dot{A} = -\kappa A + k (U - U_R) B$, $\dot{B} = -\kappa B - k (U - U_R) A - d h_0 U$.
+private def cdvVectorField (Ustar UR κ k h0 c d : ℝ) (y : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (κ * (Ustar - y.1) + c * h0 * y.2.2,
    -κ * y.2.1 + k * (y.1 - UR) * y.2.2,
    -κ * y.2.2 - k * (y.1 - UR) * y.2.1 - d * h0 * y.1)
 
-/-- **Slaved zonal-flow dynamics.** The equation
-$\dot{U} = \kappa F(U) / (\kappa^2 + k^2 (U - U_R)^2)$, obtained by replacing the wave by
-its steady damped topographic response. -/
-def cdvSlaved (Ustar UR κ k γ h0 U : ℝ) : ℝ :=
+-- Slaved zonal-flow field $G(U) = \kappa F(U) / (\kappa^2 + k^2 (U - U_R)^2)$.
+private def cdvSlaved (Ustar UR κ k γ h0 U : ℝ) : ℝ :=
   κ * cdvCubic Ustar UR κ k γ h0 U / (κ ^ 2 + k ^ 2 * (U - UR) ^ 2)
 
-/-- **Three-root region.** The region of $(\kappa, h_0)$-parameter space with
-$\kappa, h_0 > 0$ in which $F$ has three distinct real roots. -/
-def cdvThreeRootRegion (Ustar UR k γ : ℝ) : Set (ℝ × ℝ) :=
+-- Region of $(\kappa, h_0)$ with $\kappa, h_0 > 0$ in which $F$ has three distinct real roots.
+private def cdvThreeRootRegion (Ustar UR k γ : ℝ) : Set (ℝ × ℝ) :=
   {q | 0 < q.1 ∧ 0 < q.2 ∧ ∃ U1 U2 U3 : ℝ, U1 < U2 ∧ U2 < U3 ∧
     cdvCubic Ustar UR q.1 k γ q.2 U1 = 0 ∧ cdvCubic Ustar UR q.1 k γ q.2 U2 = 0 ∧
     cdvCubic Ustar UR q.1 k γ q.2 U3 = 0}
 
 /-- **Charney–DeVore multiple blocking equilibria.**
-For the three-mode truncation with $k > 0$, $0 < U_R < U^*$, couplings $c, d > 0$, and
-$\gamma = c d$:
-1. For $\kappa > 0$, steady states correspond exactly to real roots of
-   $F(U) = (U^* - U)(\kappa^2 + k^2 (U - U_R)^2) - \gamma h_0^2 U$.
-2. For fixed $\kappa > 0$ and $|h_0|$ small, or fixed $h_0$ and $\kappa$ large, $F$ has
-   exactly one real root. For every $\varepsilon > 0$, for all sufficiently small
-   $h_0 > 0$ there is $\kappa_0(h_0) > 0$ such that for $0 < \kappa < \kappa_0$ the roots
-   are exactly three, $U_1 < U_R < U_2 < U_3 < U^*$, with $(U_R - U_1) / h_0$ and
-   $(U_2 - U_R) / h_0$ within $\varepsilon$ of $\sqrt{\gamma U_R / (k^2 (U^* - U_R))}$.
-3. $F'(U_1) < 0$, $F'(U_2) > 0$, $F'(U_3) < 0$, so under the slaved dynamics
-   $\dot{U} = \kappa F(U) / (\kappa^2 + k^2 (U - U_R)^2)$ the states $U_1$ (blocked) and
-   $U_3$ (zonal) are linearly stable and $U_2$ unstable; and on the boundary of the
-   three-root region in the open $(\kappa, h_0)$ quadrant, $F$ has a double root
-   ($F = F' = 0$), the saddle-node set.
+Let $k, c, d > 0$, $0 < U_R < U^*$ and $\gamma = c d$. For $\kappa, h_0 \in \mathbb{R}$ let
+$F(U) = (U^* - U)(\kappa^2 + k^2 (U - U_R)^2) - \gamma h_0^2 U$ and
+$G(U) = \kappa F(U) / (\kappa^2 + k^2 (U - U_R)^2)$, and let $V(U, A, B)$ have components
+$\kappa (U^* - U) + c h_0 B$, $-\kappa A + k (U - U_R) B$ and
+$-\kappa B - k (U - U_R) A - d h_0 U$. Let $\mathcal{R}$ be the set of $(\kappa, h_0)$ with
+$\kappa, h_0 > 0$ for which $F$ has three distinct real roots. Then:
+1. For $\kappa > 0$ and every $h_0$ and $U$: $V(U, A, B) = 0$ for some $A, B$ iff $F(U) = 0$.
+2. For every $\kappa > 0$ there is $h_1 > 0$ such that $F$ has exactly one real root whenever
+   $|h_0| < h_1$; and for every $h_0$ there is $\kappa_1 > 0$ such that $F$ has exactly one
+   real root whenever $\kappa > \kappa_1$.
+3. For every $\varepsilon > 0$ there is $h_1 > 0$ such that for each $h_0 \in (0, h_1)$ there
+   is $\kappa_0 > 0$ such that for each $\kappa \in (0, \kappa_0)$ the real roots of $F$ are
+   exactly three numbers $U_1 < U_R < U_2 < U_3 < U^*$; $(U_R - U_1) / h_0$ and
+   $(U_2 - U_R) / h_0$ are within $\varepsilon$ of $\sqrt{\gamma U_R / (k^2 (U^* - U_R))}$;
+   $F'(U_1) < 0$, $F'(U_2) > 0$ and $F'(U_3) < 0$; and $G'(U_1) < 0$, $G'(U_2) > 0$ and
+   $G'(U_3) < 0$.
+4. At every boundary point $(\kappa, h_0)$ of $\mathcal{R}$ with $\kappa, h_0 > 0$, $F$ has a
+   root $U$ with $F'(U) = 0$.
 
-Sources: J. G. Charney and J. G. DeVore, *Multiple flow equilibria in the atmosphere
-and blocking*, Journal of the Atmospheric Sciences 36 (1979); G. K. Vallis,
-*Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017). -/
+Sources:
+- J. G. Charney and J. G. DeVore, Multiple flow equilibria in the atmosphere and blocking, *Journal
+  of the Atmospheric Sciences* 36 (1979), no. 7, pp. 1205-1216,
+  https://doi.org/10.1175/1520-0469(1979)036<1205:mfeita>2.0.co;2, at the abstract and the section
+  on the highly truncated spectral barotropic channel model with topographic forcing, its equilibria
+  and their stability, for items 1-3 (not read; unverified). -/
 public theorem_wanted charney_devore_multiple_blocking_equilibria
     (Ustar UR k c d : ℝ) (hUR : 0 < UR) (hURU : UR < Ustar) (hk : 0 < k)
     (hc : 0 < c) (hd : 0 < d) :
@@ -308,61 +307,65 @@ public theorem_wanted charney_devore_multiple_blocking_equilibria
 
 /-! ## Plumb two-wave QBO instability -/
 
-/-- **Wave momentum flux.** The momentum flux of the wave with phase speed $\pm c$,
-$F_\pm(z) = \pm F_0 \exp(-\int_0^z \alpha N / (k (c \mp \bar{u}(z'))^2) \, dz')$. -/
-def plumbFlux (sgn F0 α N k c : ℝ) (ubar : ℝ → ℝ) (z : ℝ) : ℝ :=
+-- Momentum flux of the wave with phase speed $\pm c$,
+-- $F_\pm(z) = \pm F_0 \exp(-\int_0^z \alpha N / (k (c \mp \bar{u}(z'))^2)\, dz')$.
+private def plumbFlux (sgn F0 α N k c : ℝ) (ubar : ℝ → ℝ) (z : ℝ) : ℝ :=
   sgn * F0 * Real.exp (-∫ z' in (0 : ℝ)..z, α * N / (k * (c - sgn * ubar z') ^ 2))
 
-/-- **Wave drag on the mean flow.** $-\rho_0^{-1} \partial_z (F_+ + F_-)$. -/
-def plumbWaveDrag (ρ0 F0 α N k c : ℝ) (ubar : ℝ → ℝ) (z : ℝ) : ℝ :=
+-- Wave drag on the mean flow, $-\rho_0^{-1} \partial_z (F_+ + F_-)$.
+private def plumbWaveDrag (ρ0 F0 α N k c : ℝ) (ubar : ℝ → ℝ) (z : ℝ) : ℝ :=
   -(1 / ρ0) *
     deriv (fun z' => plumbFlux 1 F0 α N k c ubar z' + plumbFlux (-1) F0 α N k c ubar z') z
 
-/-- **Damping scale.** $\lambda = \alpha N / (k c^2)$. -/
-def plumbLambda (α N k c : ℝ) : ℝ := α * N / (k * c ^ 2)
+-- Damping scale $\lambda = \alpha N / (k c^2)$.
+private def plumbLambda (α N k c : ℝ) : ℝ := α * N / (k * c ^ 2)
 
-/-- **Forcing strength.** $\mu = 4 \alpha N F_0 / (\rho_0 k c^3)$. -/
-def plumbMu (ρ0 F0 α N k c : ℝ) : ℝ := 4 * α * N * F0 / (ρ0 * k * c ^ 3)
+-- Forcing strength $\mu = 4 \alpha N F_0 / (\rho_0 k c^3)$.
+private def plumbMu (ρ0 F0 α N k c : ℝ) : ℝ := 4 * α * N * F0 / (ρ0 * k * c ^ 3)
 
-/-- **Linearized mean-flow operator.**
-$\mathcal{L}_\mu w = \nu w'' + \mu (e^{-\lambda z} \int_0^z w)'$ on real profiles. -/
-def plumbLinearRHS (ν lam μ : ℝ) (w : ℝ → ℝ) (z : ℝ) : ℝ :=
+-- Linearized mean-flow operator $\mathcal{L}_\mu w = \nu w'' + \mu (e^{-\lambda z} \int_0^z w)'$
+-- on real profiles.
+private def plumbLinearRHS (ν lam μ : ℝ) (w : ℝ → ℝ) (z : ℝ) : ℝ :=
   ν * deriv (deriv w) z +
     μ * deriv (fun z' => Real.exp (-lam * z') * ∫ y in (0 : ℝ)..z', w y) z
 
-/-- **Linearized mean-flow operator on complex profiles.** The same operator
-$\mathcal{L}_\mu w = \nu w'' + \mu (e^{-\lambda z} \int_0^z w)'$, acting on complex-valued
-profiles. -/
-def plumbLinearRHSC (ν lam μ : ℝ) (w : ℝ → ℂ) (z : ℝ) : ℂ :=
+-- The same operator $\mathcal{L}_\mu$ on complex-valued profiles.
+private def plumbLinearRHSC (ν lam μ : ℝ) (w : ℝ → ℂ) (z : ℝ) : ℂ :=
   (ν : ℂ) * deriv (deriv w) z +
     (μ : ℂ) * deriv (fun z' => (Real.exp (-lam * z') : ℂ) * ∫ y in (0 : ℝ)..z', w y) z
 
 /-- **Plumb two-wave instability of the resting stratosphere.**
-In the Holton–Lindzen–Plumb model of the quasi-biennial oscillation on $0 < z < D$ with
-$\rho_0, \nu, k, c, F_0, \alpha, N > 0$,
-$\partial_t \bar{u} = \nu \partial_z^2 \bar{u} - \rho_0^{-1} \partial_z (F_+ + F_-)$,
-$\bar{u}(0) = \bar{u}(D) = 0$:
-0. The resting state $\bar{u} \equiv 0$ is steady (the fluxes cancel).
-1. (Linearization.) The derivative at $\varepsilon = 0$ of the wave drag of
-   $\varepsilon u$ is $\mu \partial_z (e^{-\lambda z} \int_0^z u)$, with
-   $\lambda = \alpha N / (k c^2)$ and $\mu = 4 \alpha N F_0 / (\rho_0 k c^3)$.
-2. (Weak forcing.) If $0 < \mu < \sqrt{2} \pi \nu / D^2$, every classical solution of
-   $\partial_t u = \mathcal{L}_\mu u$, $u(t, 0) = u(t, D) = 0$, decays exponentially in
-   $L^2(0, D)$ at a uniform rate.
-3. (Strong forcing.) There is a finite $\mu_c$ such that for $\mu > \mu_c$ the operator
-   $\mathcal{L}_\mu$ with Dirichlet conditions has an eigenvalue with positive real part,
-   so the resting atmosphere is unstable to a growing mean-flow shear.
+Let $\rho_0, \nu, D, k, c, F_0, \alpha, N > 0$. For $\bar{u} : \mathbb{R} \to \mathbb{R}$ let
+$F_\pm(z) = \pm F_0 \exp(-\int_0^z \alpha N / (k (c \mp \bar{u}(z'))^2)\, dz')$ and
+$\mathcal{D}[\bar{u}](z) = -\rho_0^{-1} \partial_z (F_+ + F_-)(z)$. Let
+$\lambda = \alpha N / (k c^2)$ and $\mu_0 = 4 \alpha N F_0 / (\rho_0 k c^3)$, and for
+$\mu \in \mathbb{R}$ and a real- or complex-valued $w$ on $\mathbb{R}$ let
+$\mathcal{L}_\mu w(z) = \nu w''(z) + \mu\, \partial_z (e^{-\lambda z} \int_0^z w)$. Then:
+1. $\mathcal{D}[0](z) = 0$ for every $z$.
+2. For every $C^1$ function $u$ and $z \in (0, D)$, the map
+   $\varepsilon \mapsto \mathcal{D}[\varepsilon u](z)$ has derivative
+   $\mu_0\, \partial_z (e^{-\lambda z} \int_0^z u)$ at $\varepsilon = 0$.
+3. For every $\mu$ with $0 < \mu < \sqrt{2} \pi \nu / D^2$ there are $C, \gamma > 0$ such that
+   every $u(t, z)$ that is $C^2$ on $\mathbb{R}^2$, satisfies
+   $\partial_t u(t, z) = \mathcal{L}_\mu u(t, \cdot)(z)$ for $t > 0$ and $0 < z < D$, and
+   satisfies $u(t, 0) = u(t, D) = 0$ for $t \ge 0$, obeys
+   $\int_0^D u(t, z)^2\, dz \le C e^{-\gamma t} \int_0^D u(0, z)^2\, dz$ for every $t \ge 0$.
+4. There is $\mu_c$ such that for every $\mu > \mu_c$ there are $\sigma \in \mathbb{C}$ with
+   $\operatorname{Re} \sigma > 0$ and a $C^2$ function $\varphi : \mathbb{R} \to \mathbb{C}$,
+   nonzero at some point of $(0, D)$, with $\varphi(0) = \varphi(D) = 0$ and
+   $\sigma \varphi(z) = \mathcal{L}_\mu \varphi(z)$ for every $z \in (0, D)$.
 
-The compact-resolvent property and the finite-amplitude periodic oscillation seen in
-Plumb's numerical solutions are described in the roadmap page and are not part of this
-target statement.
-
-Sources: J. R. Holton and R. S. Lindzen, *An updated theory for the quasi-biennial
-cycle of the tropical stratosphere*, Journal of the Atmospheric Sciences 29 (1972);
-R. A. Plumb, *The interaction of two internal waves with the mean flow: implications
-for the theory of the quasi-biennial oscillation*, Journal of the Atmospheric Sciences
-34 (1977); G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge
-University Press (2017). -/
+Sources:
+- J. R. Holton and R. S. Lindzen, An updated theory for the quasi-biennial cycle of the tropical
+  stratosphere, *Journal of the Atmospheric Sciences* 29 (1972), no. 6, pp. 1076-1080,
+  https://doi.org/10.1175/1520-0469(1972)029<1076:autftq>2.0.co;2, at the abstract and the section
+  that sets up the mean-flow equation forced by two thermally damped waves, for the model equations
+  (not read; unverified).
+- R. A. Plumb, The interaction of two internal waves with the mean flow: implications for the theory
+  of the quasi-biennial oscillation, *Journal of the Atmospheric Sciences* 34 (1977), no. 12, pp.
+  1847-1858, https://doi.org/10.1175/1520-0469(1977)034<1847:tiotiw>2.0.co;2, at the abstract and
+  the sections on the instability of the steady two-wave solution and on the numerical solutions
+  with small viscosity, for items 1-3 (not read; unverified). -/
 public theorem_wanted plumb_two_wave_qbo_reversal
     (ρ0 ν D k c F0 α N : ℝ) (hρ0 : 0 < ρ0) (hν : 0 < ν) (hD : 0 < D) (hk : 0 < k)
     (hc : 0 < c) (hF0 : 0 < F0) (hα : 0 < α) (hN : 0 < N) :
