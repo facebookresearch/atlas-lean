@@ -6,3 +6,7 @@ First-order theories of free lattices and of lattices of open subsets of Euclide
 - [The first-order theory of free lattices is undecidable](first-order-theory-of-free-lattices-is.md)
 - [The lattice of effectively open subsets of ℝⁿ has the theory of arithmetic](lattice-of-effectively-open-subsets-of-real-space.md)
 - [The lattice of open subsets of ℝⁿ has the theory of second-order arithmetic](lattice-of-open-subsets-of-real-space-has-the.md)
+- [Analytically locally compact spaces](analytically-locally-compact-space.md)
+- [Inclusion of open sets is definable on their arithmetic codes](open-set-code-inclusion.md)
+- [The open-set lattice theory reduces to second-order arithmetic](open-set-theory-upper-bound.md)
+- [Punctured components realize every set of natural numbers](punctured-components-realize-number-sets.md)
