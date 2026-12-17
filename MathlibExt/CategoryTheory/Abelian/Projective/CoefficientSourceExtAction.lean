@@ -28,6 +28,7 @@ Source: derived here.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
+open CategoryTheory.Abelian
 
 universe w u v u' v'
 
