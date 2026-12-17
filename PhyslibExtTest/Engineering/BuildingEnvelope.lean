@@ -42,7 +42,7 @@ example :
 expected affine values. -/
 example : affineProfile 280 300 (1 / 2 : ℝ) = 290
     ∧ affineProfile 279 280 (1 / 2 : ℝ) = 559 / 2 := by
-  constructor <;> norm_num [affineProfile_apply]
+  constructor <;> norm_num [affineProfile, AffineMap.lineMap_apply_ring]
 
 /-- The EarthScience saturation-pressure specialization applies
 to a one-layer wall with zero face vapor pressures. -/

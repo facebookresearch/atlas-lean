@@ -5,7 +5,7 @@
 - [Per-locus f3 form](f3-form.md)
 - [Per-locus f2 form as a special f4 form](f2-form-eq-f4-form.md)
 - [Space spanned by the per-locus f-statistics](f-space.md)
-- [Every f4 form lies in the f-statistic space](f4-form-mem-f-space.md)
+- [A generating set is contained in the submodule it spans](f4-form-mem-f-space.md)
 - [Every f2 form lies in the f-statistic space](f2-form-mem-f-space.md)
 - [Every f3 form lies in the f-statistic space](f3-form-mem-f-space.md)
 - [f4 statistic as the integral of the f4 form](f4-eq-integral-f4-form.md)

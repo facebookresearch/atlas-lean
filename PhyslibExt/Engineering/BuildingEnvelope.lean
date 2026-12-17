@@ -64,12 +64,6 @@ homogeneous layer, not a field equation. -/
 noncomputable abbrev affineProfile (a b θ : ℝ) : ℝ :=
   AffineMap.lineMap a b θ
 
-/-- The affine profile in coordinates:
-`affineProfile a b θ = (1 - θ) * a + θ * b`. -/
-@[simp] lemma affineProfile_apply (a b θ : ℝ) :
-    affineProfile a b θ = (1 - θ) * a + θ * b :=
-  AffineMap.lineMap_apply_ring a b θ
-
 /-- For `θ ∈ [0, 1]`, the affine profile lies between its endpoint
 values: `affineProfile a b θ ∈ Set.uIcc a b`, i.e.
 `min a b ≤ affineProfile a b θ ≤ max a b`. -/
