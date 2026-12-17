@@ -83,6 +83,8 @@ Brownian motion with respect to a filtration `F` is spelled out by hypotheses:
 open MeasureTheory Filter Topology Real
 open scoped NNReal ENNReal ProbabilityTheory
 
+open MathlibExt.Probability.WienerIntegralGaussianWanted
+
 namespace ProbabilityTheory
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -269,9 +271,8 @@ theorem abs_toProcess_le (H : ElementaryIntegrand F) (u : ℝ≥0) (ω : Ω) :
   · rw [Set.indicator_of_notMem h, abs_zero]
     exact (abs_nonneg _).trans (H.abs_coeff_le i ω)
 
-/-- The elementary Itô integral against a pre-Brownian motion is square integrable. -/
-theorem memLp_itoIntegral (H : ElementaryIntegrand F) {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsPreBrownianReal B P) (t : ℝ≥0) :
+private theorem memLp_itoIntegral_aux (H : ElementaryIntegrand F) {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    (t : ℝ≥0) (hL : ∀ r v : ℝ≥0, r ≤ v → v ≤ t → MemLp (fun ω ↦ B v ω - B r ω) 2 P) :
     MemLp (H.itoIntegral B t) 2 P := by
   have hfun : H.itoIntegral B t = ∑ i, (H.coeff i * fun ω ↦
       B (min (H.time i.succ) t) ω - B (min (H.time i.castSucc) t) ω) := by
@@ -282,7 +283,14 @@ theorem memLp_itoIntegral (H : ElementaryIntegrand F) {P : Measure Ω} {B : ℝ�
   have hc : MemLp (H.coeff i) ∞ P := memLp_top_of_bound
     ((H.measurable_coeff i).mono (F.le _) le_rfl).aestronglyMeasurable H.bound
     (Filter.Eventually.of_forall fun ω ↦ by rw [Real.norm_eq_abs]; exact H.abs_coeff_le i ω)
-  exact hc.mul hB.isGaussianProcess.hasGaussianLaw_fun_sub.memLp_two
+  exact hc.mul (hL _ _ (min_le_min_right _ (H.monotone_time (Fin.castSucc_le_succ i)))
+    (min_le_right ..))
+
+/-- The elementary Itô integral against a pre-Brownian motion is square integrable. -/
+theorem memLp_itoIntegral (H : ElementaryIntegrand F) {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsPreBrownianReal B P) (t : ℝ≥0) :
+    MemLp (H.itoIntegral B t) 2 P :=
+  H.memLp_itoIntegral_aux t fun _ _ _ _ ↦ hB.isGaussianProcess.hasGaussianLaw_fun_sub.memLp_two
 
 /-- For elementary integrands `H` and `K` for the same filtration, a finite measure `P`,
 and `t : ℝ≥0`, `integrandDist P H.toProcess K.toProcess t` equals `ENNReal.ofReal`
@@ -306,14 +314,12 @@ private theorem integrandDist_eq_ofReal_integral (H K : ElementaryIntegrand F) {
   rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
 
 private theorem norm_toL2_sub_sq (H K : ElementaryIntegrand F) {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
-    (hInd : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
-      (F s) P) (t : ℝ≥0) :
+    [IsProbabilityMeasure P] (t : ℝ≥0) (hH : MemLp (H.itoIntegral B t) 2 P)
+    (hK : MemLp (K.itoIntegral B t) 2 P)
+    (prod : ∀ A C : ElementaryIntegrand F, P[fun ω ↦ A.itoIntegral B t ω * C.itoIntegral B t ω] =
+      P[fun ω ↦ ∫ u in (0 : ℝ)..t, A.toProcess u.toNNReal ω * C.toProcess u.toNNReal ω]) :
     ‖toL2 P (H.itoIntegral B t) - toL2 P (K.itoIntegral B t)‖ ^ 2 =
       (integrandDist P H.toProcess K.toProcess t).toReal := by
-  have := hB.isGaussianProcess.isProbabilityMeasure
-  have hH := H.memLp_itoIntegral hB t
-  have hK := K.memLp_itoIntegral hB t
   simp only [toL2, hH, hK, ↓reduceDIte]
   rw [← MemLp.toLp_sub hH hK, norm_toLp_sq (hH.sub hK)]
   -- the integrand side
@@ -355,8 +361,8 @@ private theorem norm_toL2_sub_sq (H K : ElementaryIntegrand F) {P : Measure Ω} 
   have j2' : Integrable (fun ω ↦ 2 * ∫ u in (0 : ℝ)..t,
         H.toProcess (Real.toNNReal u) ω * K.toProcess (Real.toNNReal u) ω) P := j2.const_mul 2
   rw [integral_add j12 j3, integral_sub j1 j2', integral_const_mul,
-    ← integral_itoIntegral_mul H H hB hBF hInd t,
-    ← integral_itoIntegral_mul H K hB hBF hInd t, ← integral_itoIntegral_mul K K hB hBF hInd t]
+    ← prod H H,
+    ← prod H K, ← prod K K]
   have k1 : Integrable (fun ω ↦ H.itoIntegral B t ω * H.itoIntegral B t ω) P :=
     hH.integrable_mul hH
   have k2 : Integrable (fun ω ↦ H.itoIntegral B t ω * K.itoIntegral B t ω) P :=
@@ -388,7 +394,8 @@ theorem integrandDist_eq_dist_sq (H K : ElementaryIntegrand F) {P : Measure Ω}
     integrandDist P H.toProcess K.toProcess t =
       ENNReal.ofReal (dist (toL2 P (H.itoIntegral B t)) (toL2 P (K.itoIntegral B t)) ^ 2) := by
   have := hB.isGaussianProcess.isProbabilityMeasure
-  rw [dist_eq_norm, norm_toL2_sub_sq H K hB hBF hInd t,
+  rw [dist_eq_norm, norm_toL2_sub_sq H K t (H.memLp_itoIntegral hB t) (K.memLp_itoIntegral hB t)
+    (fun A C ↦ A.integral_itoIntegral_mul C hB hBF hInd t),
     ENNReal.ofReal_toReal (integrandDist_ne_top H K t)]
 
 end ElementaryIntegrand
@@ -441,9 +448,9 @@ private theorem tendsto_of_ofReal_sq {ι : Type*} {l : Filter ι} {f : ι → �
   simpa [Function.comp_def, Real.sqrt_sq (hf _)] using this
 
 private theorem tendsto_dist_toL2 {F : Filtration ℝ≥0 mΩ} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsPreBrownianReal B P) (hBF : Adapted F B)
-    (hInd : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap (fun ω ↦ B t ω - B s ω) inferInstance)
-      (F s) P) {H : ℝ≥0 → Ω → ℝ} {t : ℝ≥0}
+    {H : ℝ≥0 → Ω → ℝ} {t : ℝ≥0}
+    (iso : ∀ A C : ElementaryIntegrand F, integrandDist P A.toProcess C.toProcess t =
+      ENNReal.ofReal (dist (toL2 P (A.itoIntegral B t)) (toL2 P (C.itoIntegral B t)) ^ 2))
     (hH : Measurable fun p : ℝ × Ω ↦ restrictIoc H t p.1.toNNReal p.2) {ι : Type*} {l : Filter ι}
     {A C : ι → ElementaryIntegrand F}
     (hA : Tendsto (fun i ↦ integrandDist P (A i).toProcess H t) l (𝓝 0))
@@ -457,11 +464,31 @@ private theorem tendsto_dist_toL2 {F : Filtration ℝ≥0 mΩ} {P : Measure Ω} 
       (ENNReal.Tendsto.const_mul hC (Or.inr ENNReal.ofNat_ne_top))
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hup (fun _ ↦ bot_le)
     fun i ↦ ?_
-  rw [← ElementaryIntegrand.integrandDist_eq_dist_sq _ _ hB hBF hInd t,
+  rw [← iso _ _,
     ← integrandDist_restrictIoc, ← integrandDist_restrictIoc P (A i).toProcess,
     ← integrandDist_restrictIoc P (C i).toProcess]
   exact integrandDist_le (measurable_restrictIoc (A i).measurable_toProcess t)
     (measurable_restrictIoc (C i).measurable_toProcess t) hH t
+
+private theorem tendsto_toL2_of_isometry {F : Filtration ℝ≥0 mΩ} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    {H : ℝ≥0 → Ω → ℝ} {t : ℝ≥0}
+    (iso : ∀ A C : ElementaryIntegrand F, integrandDist P A.toProcess C.toProcess t =
+      ENNReal.ofReal (dist (toL2 P (A.itoIntegral B t)) (toL2 P (C.itoIntegral B t)) ^ 2))
+    (hH : Measurable fun p : ℝ × Ω ↦ restrictIoc H t p.1.toNNReal p.2)
+    {Kn : ℕ → ElementaryIntegrand F}
+    (hK : Tendsto (fun n ↦ integrandDist P (Kn n).toProcess H t) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ toL2 P ((Kn n).itoIntegral B t)) atTop (𝓝 (itoIntegralL2 P F B H t)) := by
+  have happ : IsItoApproximable P F H t := ⟨hH, Kn, hK⟩
+  have hHn := happ.2.choose_spec
+  have hc : CauchySeq fun n ↦ toL2 P ((happ.2.choose n).itoIntegral B t) := by
+    rw [cauchySeq_iff_tendsto_dist_atTop_0, ← prod_atTop_atTop_eq]
+    exact tendsto_dist_toL2 iso hH (hHn.comp tendsto_fst) (hHn.comp tendsto_snd)
+  have hlim := tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete hc)
+  have heq : itoIntegralL2 P F B H t =
+      limUnder atTop fun n ↦ toL2 P ((happ.2.choose n).itoIntegral B t) := by
+    simp only [itoIntegralL2, happ, ↓reduceDIte]
+  rw [heq]
+  exact hlim.congr_dist (tendsto_dist_toL2 iso hH hHn hK)
 
 /-- **The Itô integral is well defined.** For a pre-Brownian motion `B` adapted to `F` with
 increments independent of the past, an `H` jointly measurable on `(0, t] × Ω`, and *any*
@@ -474,18 +501,37 @@ theorem tendsto_toL2_itoIntegral {F : Filtration ℝ≥0 mΩ} {P : Measure Ω} {
     (hH : Measurable fun p : ℝ × Ω ↦ restrictIoc H t p.1.toNNReal p.2)
     {Kn : ℕ → ElementaryIntegrand F}
     (hK : Tendsto (fun n ↦ integrandDist P (Kn n).toProcess H t) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ toL2 P ((Kn n).itoIntegral B t)) atTop (𝓝 (itoIntegralL2 P F B H t)) :=
+  tendsto_toL2_of_isometry (fun A C ↦ A.integrandDist_eq_dist_sq C hB hBF hInd t) hH hK
+
+/-- **Finite-horizon well-definedness of the Itô integral.** Let the driver start at zero
+almost surely, be adapted through $t$, and have centered Gaussian increments of variance
+$v-u$ independent of the past at $u$, for $u\le v\le t$. Suppose the integrand restricted
+to $(0,t]$ is jointly measurable and elementary integrands converge to it in the squared
+time-and-probability $L^2$ distance. Their integrals at $t$ then converge in $L^2(P)$
+to the chosen Itô integral. No hypothesis on the driver after $t$ is required.
+
+Source: the completion argument of `tendsto_toL2_itoIntegral`, localized to the observation time.
+For deterministic integrands see J. van Neerven, *Stochastic Evolution Equations*,
+[Lecture 6](https://ocw.tudelft.nl/wp-content/uploads/Lecture06.pdf), Definition 6.15 and the
+remarks following it, pp. 79–80. Here the approximants may have bounded adapted coefficients. -/
+theorem tendsto_toL2_itoIntegral_on {F : Filtration ℝ≥0 mΩ} {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
+    {t : ℝ≥0} (hB : IsPreBrownianRealOn B P t) (hBF : ∀ u ≤ t, Measurable[F u] (B u))
+    (hInd : ∀ u v, u ≤ v → v ≤ t → Indep
+      (MeasurableSpace.comap (fun ω ↦ B v ω - B u ω) inferInstance) (F u) P)
+    {H : ℝ≥0 → Ω → ℝ}
+    (hH : Measurable fun p : ℝ × Ω ↦ restrictIoc H t p.1.toNNReal p.2)
+    {Kn : ℕ → ElementaryIntegrand F}
+    (hK : Tendsto (fun n ↦ integrandDist P (Kn n).toProcess H t) atTop (𝓝 0)) :
     Tendsto (fun n ↦ toL2 P ((Kn n).itoIntegral B t)) atTop (𝓝 (itoIntegralL2 P F B H t)) := by
-  have happ : IsItoApproximable P F H t := ⟨hH, Kn, hK⟩
-  have hHn := happ.2.choose_spec
-  have hc : CauchySeq fun n ↦ toL2 P ((happ.2.choose n).itoIntegral B t) := by
-    rw [cauchySeq_iff_tendsto_dist_atTop_0, ← prod_atTop_atTop_eq]
-    exact tendsto_dist_toL2 hB hBF hInd hH (hHn.comp tendsto_fst) (hHn.comp tendsto_snd)
-  have hlim := tendsto_nhds_limUnder (cauchySeq_tendsto_of_complete hc)
-  have heq : itoIntegralL2 P F B H t =
-      limUnder atTop fun n ↦ toL2 P ((happ.2.choose n).itoIntegral B t) := by
-    simp only [itoIntegralL2, happ, ↓reduceDIte]
-  rw [heq]
-  exact hlim.congr_dist (tendsto_dist_toL2 hB hBF hInd hH hHn hK)
+  have := (hB.2 0 t zero_le le_rfl).isProbabilityMeasure
+  apply tendsto_toL2_of_isometry _ hH hK
+  intro A C
+  have hmem (D : ElementaryIntegrand F) := D.memLp_itoIntegral_aux (B := B) t
+    (fun r v h₁ h₂ ↦ (hB.2 r v h₁ h₂).hasGaussianLaw.memLp_two)
+  rw [dist_eq_norm, ElementaryIntegrand.norm_toL2_sub_sq A C t (hmem A) (hmem C)
+    (fun U V ↦ U.integral_itoIntegral_mul_on V hB hBF hInd),
+    ENNReal.ofReal_toReal (A.integrandDist_ne_top C t)]
 
 /-- **Locality of the Itô integral.** The Itô integral at time `t` only depends on the integrand
 at times in `(0, t]`. -/
