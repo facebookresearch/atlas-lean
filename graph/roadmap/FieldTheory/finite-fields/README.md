@@ -1,11 +1,12 @@
 # Finite fields
 
-Finite fields and polynomials over them: irreducible and primitive polynomials, permutation polynomials, and the arithmetic of squares.
+Finite fields and polynomials over them: irreducible and primitive polynomials, permutation polynomials, and the arithmetic of squares; and quasi-finite fields, the perfect fields whose absolute Galois group is Ẑ.
 
 - [Berlekamp factorization over finite fields](berlekamp-algebra-and-factorization/README.md)
 - [Fingerprinting with irreducible polynomials](fingerprinting-with-irreducible-polynomials/README.md)
 - [Permutation polynomials](permutation-polynomials/README.md)
 - [Primitive polynomials over finite fields](primitive-polynomials-over-finite-fields/README.md)
+- [Quasi-finite fields](quasi-finite-fields/README.md)
 - [Searching for irreducible polynomials over GF(2)](searching-for-irreducible-polynomials-over-gf-2/README.md)
 - [Structure of finite fields](structure-of-finite-fields/README.md)
 - [Sums of traces of irreducible quadratics](sums-of-traces-of-irreducible-quadratics/README.md)
