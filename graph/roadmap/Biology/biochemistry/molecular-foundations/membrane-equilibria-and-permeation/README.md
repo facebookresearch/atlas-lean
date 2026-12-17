@@ -14,5 +14,6 @@ Equilibrium and transport across semipermeable membranes: osmotic pressure, the 
 - [Multi-ion Gibbs–Donnan ratio law](donnan-multi-ion-ratio-law.md)
 - [Ideal-solution solvent chemical potential](ideal-solution-solvent-chemical-potential.md)
 - [Isothermal chemical-potential increment at constant molar volume](isothermal-chemical-potential-increment-at-constant-molar-volume.md)
+- [Goldman current at nonzero voltage](goldman-current-at-nonzero-voltage.md)
 - [Donnan product rule and salt transfer between equal volumes](donnan-product-rule-and-salt-transfer.md)
 - [Donnan membrane potential between equal volumes](donnan-equal-volume-membrane-potential.md)
