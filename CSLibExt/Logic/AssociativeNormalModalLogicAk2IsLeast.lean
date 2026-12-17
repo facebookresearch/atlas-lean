@@ -16,15 +16,23 @@ import Mathlib.Tactic.Tauto
 /-!
 # Associative normal modal logic
 
-Syntactic normality and the least associative normal logic in the binary-diamond language.
+Syntactic normality and the least associative normal logic in the binary-diamond language, and
+the algebraic semantics of the language in Boolean semigroups with its completeness theorem.
 Normality uses the powerset operation of an associative frame. Minimality follows by
 constructing a Lindenbaum Boolean semigroup and its associative frame of prime filters,
 then applying the truth lemma and prime-ideal separation.
 
+The algebraic completeness theorem `mem_iff_varietyValid` uses the same Lindenbaum Boolean
+semigroup: it lies in the variety of the logic because the logic is closed under substitution,
+and under the valuation of each variable by its class a formula evaluates to its own class, which
+is top exactly when the formula is in the logic. The source states the theorem without proof; this
+proof is derived here.
+
 Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
 logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
-https://doi.org/10.1017/jsl.2026.10256; Definition 2.1 and the remark after Definition 2.6 that
-`AK₂ = Log(A)`, numbered as in
+https://doi.org/10.1017/jsl.2026.10256; Definition 2.1, the remark after Definition 2.6 that
+`AK₂ = Log(A)`, and the first item of Proposition 2.3 with the paragraph before it (p. 4),
+numbered as in
 https://arxiv.org/abs/2506.16366v2.
 -/
 
@@ -732,5 +740,123 @@ public theorem ak2_isLeast :
   refine ⟨⟨ak2_normal, ak2_associativity⟩, ?_⟩
   intro L hL φ hφ
   exact ak2_subset hL hφ
+
+
+/-! ### Algebraic semantics and algebraic completeness -/
+
+/-- **Term evaluation in a Boolean semigroup.** Interpret a formula as a term in an associative
+Boolean algebra with a normal operator. -/
+def algebraEval {A : Type} [BooleanAlgebra A] (B : BooleanSemigroup A) (v : ℕ → A) :
+    Formula ℕ → A
+  | .atom n => v n
+  | .false => ⊥
+  | .not φ => (algebraEval B v φ)ᶜ
+  | .or φ ψ => algebraEval B v φ ⊔ algebraEval B v ψ
+  | .triangle _ args => B.product (algebraEval B v (args false))
+      (algebraEval B v (args true))
+
+/-- **Validity in a Boolean semigroup.** An algebra validates a formula when its term interpretation
+is top under every valuation. -/
+def AlgebraValid {A : Type} [BooleanAlgebra A] (B : BooleanSemigroup A)
+    (φ : Formula ℕ) : Prop :=
+  ∀ v : ℕ → A, algebraEval B v φ = ⊤
+
+/-- **The variety of a logic.** The variety `V_L`: associative Boolean algebras with operators
+validating every formula of `L`. Its carriers, like the carriers in `K2` and `AK2`, range over
+universe zero. -/
+def InVariety (L : Set (Formula ℕ)) {A : Type} [BooleanAlgebra A]
+    (B : BooleanSemigroup A) : Prop :=
+  ∀ φ ∈ L, AlgebraValid B φ
+
+/-- **Validity in the variety of a logic.** Validity of a formula throughout the variety of
+associative BAOs validating `L`. -/
+def VarietyValid (L : Set (Formula ℕ)) (φ : Formula ℕ) : Prop :=
+  ∀ (A : Type) [BooleanAlgebra A] (B : BooleanSemigroup A),
+    InVariety L B → AlgebraValid B φ
+
+-- In the Lindenbaum semigroup, evaluating a formula under the classes of the formulas `σ n`
+-- gives the class of the formula with `σ` substituted.
+private theorem algebraEval_lindenbaum {L : Set (Formula ℕ)} (hA : IsAssociativeNormal L)
+    (σ : ℕ → Formula ℕ) (φ : Formula ℕ) :
+    algebraEval (lindenbaumSemigroup hA) (fun n => formulaClass (σ n)) φ =
+      formulaClass (substitute σ φ) := by
+  induction φ with
+  | atom n => rfl
+  | false => rfl
+  | not φ ih =>
+    change (algebraEval (lindenbaumSemigroup hA) (fun n => formulaClass (σ n)) φ)ᶜ = _
+    rw [ih]
+    rfl
+  | or φ ψ ihφ ihψ =>
+    change algebraEval (lindenbaumSemigroup hA) (fun n => formulaClass (σ n)) φ ⊔
+      algebraEval (lindenbaumSemigroup hA) (fun n => formulaClass (σ n)) ψ = _
+    rw [ihφ, ihψ]
+    rfl
+  | triangle op args ih =>
+    cases op
+    change (lindenbaumSemigroup hA).product
+      (algebraEval (lindenbaumSemigroup hA) (fun n => formulaClass (σ n)) (args false))
+      (algebraEval (lindenbaumSemigroup hA) (fun n => formulaClass (σ n)) (args true)) = _
+    rw [ih false, ih true]
+    have he : (substitute σ (Proposition.triangle () args) : Formula ℕ) =
+        binaryDiamond (substitute σ (args false)) (substitute σ (args true)) := by
+      unfold binaryDiamond
+      change Proposition.triangle () (fun i => substitute σ (args i)) = _
+      congr 1
+      funext i
+      cases i <;> simp [inputs]
+    rw [he]
+    rfl
+
+-- Substituting each variable for itself changes nothing.
+private theorem substitute_atom (φ : Formula ℕ) : substitute Proposition.atom φ = φ := by
+  induction φ with
+  | atom n => rfl
+  | false => rfl
+  | not φ ih => exact congrArg Proposition.not ih
+  | or φ ψ ihφ ihψ => exact congrArg₂ Proposition.or ihφ ihψ
+  | triangle op args ih => exact congrArg (Proposition.triangle op) (funext ih)
+
+-- A class is the top of the Lindenbaum algebra exactly when its formulas lie in the logic.
+private theorem formulaClass_eq_top_iff {L : Set (Formula ℕ)} (hN : IsNormal L)
+    (φ : Formula ℕ) : (formulaClass φ : Lindenbaum L hN) = ⊤ ↔ φ ∈ L := by
+  rw [eq_top_iff]
+  change Proposition.imp (.not .false) φ ∈ L ↔ φ ∈ L
+  constructor
+  · intro h
+    apply prop_consequence hN h
+    intro v
+    simp only [propositionalEval_imp, propositionalEval]
+    exact fun hh => hh id
+  · intro h
+    apply prop_consequence hN h
+    intro v
+    simp only [propositionalEval_imp, propositionalEval]
+    exact fun hφ _ => hφ
+
+/-- **Algebraic completeness of associative normal modal logics.** Every associative normal
+modal logic `L` is sound and complete for the variety `V_L` of associative Boolean algebras with
+operators validating it: `φ ∈ L` exactly when every such algebra (with carrier in universe zero)
+interprets `φ` as top under every valuation. No nontriviality condition is imposed on the
+algebras, so inconsistent logics are included.
+
+Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
+logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
+https://doi.org/10.1017/jsl.2026.10256; the paragraph before Proposition 2.3 and the first item of
+Proposition 2.3, numbered as in
+https://arxiv.org/abs/2506.16366v2. -/
+public theorem mem_iff_varietyValid (L : Set (Formula ℕ)) (hL : IsAssociativeNormal L)
+    (φ : Formula ℕ) : φ ∈ L ↔ VarietyValid L φ := by
+  refine ⟨fun hφ _ _ _ hB => hB φ hφ, fun h => ?_⟩
+  -- The Lindenbaum semigroup lies in the variety: the logic is closed under substitution.
+  have hV : InVariety L (lindenbaumSemigroup hL) := by
+    intro ψ hψ v
+    have hv : v = fun n => formulaClass (Quotient.out (v n)) :=
+      funext fun n => (Quotient.out_eq (v n)).symm
+    rw [hv, algebraEval_lindenbaum, formulaClass_eq_top_iff]
+    exact hL.1.2.2.2.2.2.2.1 _ ψ hψ
+  -- Under the valuation of each variable by its class, `φ` evaluates to its own class.
+  have hφ := h _ (lindenbaumSemigroup hL) hV fun n => formulaClass (Proposition.atom n)
+  rwa [algebraEval_lindenbaum, substitute_atom, formulaClass_eq_top_iff] at hφ
 
 end AssociativeModalLogic.Wanted
