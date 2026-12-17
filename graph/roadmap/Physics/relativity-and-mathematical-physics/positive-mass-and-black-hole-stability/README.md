@@ -20,3 +20,7 @@ Asymptotically flat initial data and ADM energy-momentum, Bartnik's coordinate i
 - [The spherically symmetric Schwarzschild mass mode](schwarzschild-linearized-mass-mode.md)
 - [The weighted tensor Regge–Wheeler equation](schwarzschild-tensor-regge-wheeler.md)
 - [The spin +2 physical-space Chandrasekhar operator](spin-plus-two-chandrasekhar-map.md)
+- [Cutoff Schwarzschild mass tail](cutoff-schwarzschild-mass-tail.md)
+- [Divergence of the trace-reversed mass tail](mass-tail-trace-reversed-divergence.md)
+- [No squared incoming null component in the Einstein quadratic form](einstein-quadratic-null-cancellation.md)
+- [Weighted energy inequality for the reduced wave operator](weighted-reduced-wave-energy.md)
