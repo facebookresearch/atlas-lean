@@ -12,3 +12,7 @@ Finitely axiomatized propositional calculi with modus ponens and substitution, a
 - [Monadicity of finite non-deterministic logical matrices is undecidable](monadicity-of-non-deterministic-logical-matrices.md)
 - [Weak soundness for a finite-valued logic is undecidable](weak-soundness-for-a-finite-valued-logic-is.md)
 - [Some superintuitionistic propositional calculus with three-variable axioms is undecidable](three-variable-superintuitionistic-calculus.md)
+- [Implicational codes of nonempty words](implicational-word-codes.md)
+- [Word codes follow from the weakening axiom](word-codes-follow-from-weakening.md)
+- [Bokov’s calculus for a tag-system input](tag-system-input-calculus.md)
+- [The tag-system simulation axioms follow from weakening](tag-simulation-axioms-follow-from-weakening.md)

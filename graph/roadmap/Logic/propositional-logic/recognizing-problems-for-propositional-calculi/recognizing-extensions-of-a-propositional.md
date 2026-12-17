@@ -16,11 +16,19 @@ The source states clause 1 for every fixed calculus; for the calculus with no ax
 
 ## Proof depends on
 
+
 - [Tag systems emulate Turing machines](../../../TheoryOfComputation/equivalence-of-models/tag-systems/tag-systems-emulate-turing-machines.md)
+- [Bokov’s calculus for a tag-system input](tag-system-input-calculus.md)
+- [Word codes follow from the weakening axiom](word-codes-follow-from-weakening.md)
+- [The tag-system simulation axioms follow from weakening](tag-simulation-axioms-follow-from-weakening.md)
 
 ## Expansion
 
-As in the 2015 paper, the proof simulates Post tag systems: for a tag system $T$ with undecidable halting problem (Minsky) and a word $\xi$ one builds a calculus $P_{T,P_0,\xi}$ such that $P_0 \leq P_{T,P_0,\xi}$ iff $T$ halts on $\xi$, which gives clause 1 for every $P_0$ with an axiom. If $\{x \to (y \to x)\} \leq P_0$, then $P_{T,P_0,\xi} \leq P_0$, so the same instances witness clause 2. Clause 2 strengthens the earlier result for $P_0 \geq \mathbf{Int}_{\{\to\}}$, and clause 1 strengthens Marcinkowski's theorem for one-axiom calculi. The source also states, with proof left to the reader, that Axm and Cmpl remain undecidable for $P_0 \geq \{x \to (F \to x)\}$ whenever $F$ does not contain $x$ (Theorem 5.1).
+As in Bokov’s 2015 construction, the reduction uses a fixed Post tag system $T$ with an undecidable halting problem, as in Theorem 3.2 and the restriction to nonempty appended words discussed there. The input calculus $P_{T,P_0,\xi}$ is defined. To obtain clause 1, establish the equivalence in Lemma 3.17: for each nonempty input $\xi$ and each $P_0$ with at least one axiom, $T$ halts on $\xi$ if and only if $P_0\le P_{T,P_0,\xi}$. This requires proving that tag productions yield derivations of word codes and that derivations cannot trigger the halting axioms before a halting word is reached. The converse also requires choosing the coding formula so that a nonhalting derivation cannot yield an axiom of $P_0$. Applying the equivalence to fixed-system halting gives the extension reduction in Section 4.1.
+
+For clause 2, the word-code and simulation lemmas cover the input axioms and the production and rebracketing axioms. The remaining step in Section 4.2 is to account for the halting axioms and conclude $P_{T,P_0,\xi}\le P_0$ whenever $P_0$ derives $x\to(y\to x)$, so the same instances satisfy the completeness promise.
+
+Clause 2 weakens the hypothesis of the earlier completeness result for extensions of intuitionistic implicational logic (Theorem 2.7). Clause 1 goes beyond Marcinkowski’s result for single-axiom calculi whose axiom is an implicational tautology not of the form $B\to B$ (Theorem 2.4). Theorem 5.1 separately states that recognizing axiomatizations and recognizing completeness are undecidable if $P_0$ derives $x\to(F\to x)$ and $x$ does not occur in $F$. Bokov describes a modified encoding but leaves the proof of this variant to the reader.
 
 ## Sources
 
