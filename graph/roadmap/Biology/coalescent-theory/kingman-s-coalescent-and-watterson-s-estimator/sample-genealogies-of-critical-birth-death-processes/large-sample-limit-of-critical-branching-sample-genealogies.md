@@ -32,15 +32,24 @@ So in the large-sample limit, the genealogy with prior $x^{-i}$ on the origin is
 
 ## Proof depends on
 
+
 - [Node depths with an infinite time of origin](node-depth-law-with-infinite-time-of-origin.md)
 - [Posterior law of the time of origin](posterior-law-of-critical-branching-origin.md)
 - [Expected site frequency spectrum](expected-site-frequency-spectrum-of-a-critical-branching-sample.md)
+- [Vague convergence of infinite-origin mean measures](infinite-origin-mean-measure-limit.md)
+- [Poisson limit of infinite-origin sample genealogies](infinite-origin-poisson-limit.md)
+- [Density of the reciprocal of an exponential sum](reciprocal-exponential-sum-density.md)
+- [Inverse-gamma limit of the posterior origin time](posterior-origin-limit.md)
 
 ## Expansion
 
-An expansion separates the point-measure convergence, the joint order-statistic laws, the largest-atom removal law, and the spectrum limits into atomic results.
+In the infinite-origin model the one-depth tail is $1/(1+nx/\alpha)$ for $x>0$. The corresponding rare exceedances are described by the mean-measure and Poisson limits: in a horizontal interval of length $l$, the number of depths above $x$ has limiting Poisson mean $l\alpha/x$. The inverse-gamma density and posterior convergence concern the origin time alone.
 
-Under $P^{(\infty)}_n$, with $p = n/\alpha$, each $H_k$ satisfies $P(H_k > x) = 1/(1+nx/\alpha) \approx \alpha/(nx)$, so among the $n-1$ i.i.d. depths placed at spacing $1/n$ the number exceeding $x$ in a horizontal window of length $l$ is approximately Poisson with mean $l\alpha/x$, which is the intensity $\alpha\, dl\, x^{-2} dx$. The map $x \mapsto 1/x$ sends the depths of $\pi$ to a homogeneous Poisson process of rate $\alpha$ on $(0,\infty)$, so the ordered largest depths are reciprocals of partial sums of exponentials, the inverse-gamma laws $e_j$. Conditioning a critical tree on its origin with prior $x^{-i}$ is, in the limit, the same as declaring the $(i+1)$-th oldest split to be the origin, which explains Theorem 4.4.
+The remaining point-measure results are convergence at each fixed origin $t>0$ to the Poisson law truncated at depth $t$, and joint convergence under each prior $t^{-i}\,dt$ of the genealogy and its origin time, including the conditional Poisson law below that origin.
+
+The order-statistic results require the reciprocal-depth map $x\mapsto 1/x$, which turns the limiting depths into a rate-$\alpha$ Poisson process. This representation gives the joint laws of the largest depths, including the origin coordinate in the random-origin case. The joint convergence of the corresponding finite-sample statistics under both the infinite-origin and random-origin laws also remains separate.
+
+The removal law identifies the random-origin limiting genealogy with the Poisson genealogy after deletion of its $i+1$ deepest atoms, with the origin at the depth of the last deleted atom. The equivalent one-atom recursion for $i\ge1$ is part of this law. The expected site frequency spectrum limits are $\alpha\theta/k$ for fixed $k\ge1$ and mutation rate $\theta\ge0$, both at fixed positive origin and under the uniform and log-uniform origin priors.
 
 ## Source convention
 
