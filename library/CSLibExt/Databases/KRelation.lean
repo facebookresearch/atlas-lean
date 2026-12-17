@@ -175,13 +175,6 @@ theorem support_union_subset (r s : KRelation D K S) :
   Finsupp.support_add
 
 open scoped Classical in
-/-- Every supported projection is the restriction of a supported input. The reverse inclusion
-need not hold: a finite nonempty fibre can have total coefficient zero. -/
-theorem support_project_subset (h : T ⊆ S) (r : KRelation D K S) :
-    ((positiveAlgebra A D K).project h r).support ⊆ r.support.image (onSubheading h) :=
-  Finsupp.mapDomain_support
-
-open scoped Classical in
 /-- Selection filters the actual input support exactly, for every commutative semiring. -/
 theorem support_select (p : Rows(D, S) → Prop) (r : KRelation D K S) :
     ((positiveAlgebra A D K).select p r).support = r.support.filter p := rfl

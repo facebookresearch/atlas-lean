@@ -2,7 +2,7 @@
 
 - [Continuous functions are square-integrable on one period](mem-lp-of-continuous-on-ioc.md)
 - [Lift of a periodic continuous function to the circle](lift-periodic-continuous-map.md)
-- [Lifted periodic function agrees with the original on a period](lift-periodic-continuous-map-apply.md)
+- [Evaluating a lifted function on $(0, p]$ in the additive circle](lift-periodic-continuous-map-apply.md)
 - [Fourier coefficients on $(0, 0+T)$ equal those on $(0, T)$](fourier-coeff-on-zero-add.md)
 - [Fourier coefficients of the lifted periodic function](fourier-coeff-lift-periodic-continuous-m.md)
 - [Fourier coefficient bounded by the sup norm on a period](norm-fourier-coeff-on-le-of-bound.md)

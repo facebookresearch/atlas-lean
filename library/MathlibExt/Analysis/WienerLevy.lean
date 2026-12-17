@@ -183,7 +183,8 @@ private theorem liftPeriodicContinuousMap_coe {F : ℝ → ℂ} (hper : Function
   have hcoe : ((toIocMod hT 0 y : ℝ) : AddCircle T) = (y : AddCircle T) := by
     rw [hy, AddCircle.coe_sub, sub_eq_self]
     exact (AddCircle.coe_eq_zero_iff T).mpr ⟨_, rfl⟩
-  rw [← hcoe, liftPeriodicContinuousMap_apply hper hcont hm, hy, hper.sub_zsmul_eq]
+  rw [← hcoe, liftPeriodicContinuousMap, ContinuousMap.coe_mk,
+    AddCircle.liftIoc_zero_coe_apply hm, hy, hper.sub_zsmul_eq]
 
 open MathlibExt.Analysis.Fourier.AddCircle.C1FourierSummable in
 /-- Smooth bumps lie in the Wiener algebra. -/
