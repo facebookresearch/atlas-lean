@@ -283,6 +283,31 @@ public theorem isLunarPrime_of_nonmonomial_indecomposable_candidate {n b : ℕ} 
   intro he
   exact hnot (he.symm ▸ isMaxMinMonomial_lunarUnit hb)
 
+/-- **Monotone digit maps are lunar homomorphisms.** Let $d : \mathbb{N} \to \mathbb{N}$ be
+nondecreasing, and for a coefficient sequence $f : \mathbb{N} \to \mathbb{N}$ write $d(f)$ for the
+sequence $k \mapsto d(f_k)$. Write $f \oplus g$ for the pointwise maximum and $f \otimes g$ for the
+max-min product of coefficient sequences $f$ and $g$. Then for all $f$ and $g$,
+$d(f) \oplus d(g) = d(f \oplus g)$ and $d(f) \otimes d(g) = d(f \otimes g)$.
+
+Baily et al., Theorem 15 attribute the base-$b$ case — zero-preserving digit maps on lunar
+numbers — to Applegate, LeBrun and Sloane, *Dismal Arithmetic*, Theorem 3 (prime promotion); the
+statement here is the broader form, for arbitrary nondecreasing maps on $\mathbb{N}$ and all
+coefficient sequences, which the paragraph preceding Theorem 15 notes.
+
+Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
+Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Theorem 15
+(`jis-2025-25.2.7-thm-15`). -/
+public theorem digitMap_lunar_hom {d : ℕ → ℕ} (hd : Monotone d) (f g : ℕ → ℕ) :
+    (d ∘ f) ⊔ (d ∘ g) = d ∘ (f ⊔ g) ∧ maxMinMul (d ∘ f) (d ∘ g) = d ∘ maxMinMul f g := by
+  constructor
+  · funext k
+    exact (hd.map_sup (f k) (g k)).symm
+  · funext k
+    have hk : (Finset.antidiagonal k).Nonempty := ⟨(0, k), by simp⟩
+    simpa only [maxMinMul, Function.comp_def, hd.map_min] using
+      (Finset.apply_sup_eq_sup_comp_of_nonempty hd hk
+        (f := fun p : ℕ × ℕ => min (f p.1) (g p.2))).symm
+
 end
 
 end MetaMathlibExt
