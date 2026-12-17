@@ -187,8 +187,8 @@ Source: derived here. -/
 theorem rightDerivedOpIso_coefficient (τ : F ⟶ G) (n : ℕ) :
     NatTrans.rightDerived τ n ≫ (G.rightDerivedOpIso n).hom =
       (F.rightDerivedOpIso n).hom ≫ (NatTrans.leftDerived τ.op n).unop := by
-  apply NatTrans.ext
-  intro X
+  apply NatTrans.ext'
+  funext X
   exact rightDerivedOpIsoApp_coefficient τ n X
 
 end CategoryTheory.InjectiveResolution.Selected.Dual
