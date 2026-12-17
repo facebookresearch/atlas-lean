@@ -102,7 +102,7 @@ private lemma inner_ne_zero_of_not_collinear
     rw [hn'def, inner_smul_right, real_inner_comm _ n, hperp, mul_zero]
   have hnv : inner (𝕜 := ℝ) n (P -ᵥ Q) = 0 := by
     rw [real_inner_comm]; exact h0
-  have hdep := eq_inner_smul_of_inner_eq_zero n n' hn0 hn'_unit hnn' (P -ᵥ Q) hnv
+  have hdep := eq_inner_smul_of_inner_eq_zero_of_finrank_eq_two n n' hn0 hn'_unit hnn' (P -ᵥ Q) hnv
   obtain ⟨r, hr⟩ : ∃ r : ℝ, r • (R -ᵥ Q) = P -ᵥ Q := by
     refine ⟨inner (𝕜 := ℝ) (P -ᵥ Q) n' * ‖R -ᵥ Q‖⁻¹, ?_⟩
     conv_rhs => rw [hdep, hn'def]
