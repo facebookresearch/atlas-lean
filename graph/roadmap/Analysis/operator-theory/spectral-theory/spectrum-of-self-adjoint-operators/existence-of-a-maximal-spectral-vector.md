@@ -20,7 +20,7 @@ $$
 
 ## Expansion
 
-- Prove that for a self-adjoint operator $A$ on a separable complex [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) $H$ there are at most countably many unit vectors $\psi_n$ such that $H$ is the orthogonal direct sum of the closed cyclic subspaces $H_{\psi_n}=\overline{\{f(A)\psi_n: f \text{ bounded Borel}\}}$ (Teschl, 2014, Lemma 3.4, (3.39), p. 106).
+- Prove that for a self-adjoint operator $A$ on a separable complex Hilbert space $H$ there are at most countably many unit vectors $\psi_n$ such that $H$ is the orthogonal direct sum of the closed cyclic subspaces $H_{\psi_n}=\overline{\{f(A)\psi_n: f \text{ bounded Borel}\}}$ (Teschl, 2014, Lemma 3.4, (3.39), p. 106).
 - Prove that there is a unitary $U:H\to\bigoplus_n L^2(\mathbb R,\mu_{\psi_n})$ with $U\,f(A)=f\,U$ for every bounded Borel function $f$ (Teschl, 2014, Lemma 3.4, (3.40)–(3.41), p. 106).
 - Prove that every $u\in H$ is $\sum_n f_n(A)\psi_n$ with $f_n\in L^2(\mathbb R,\mu_{\psi_n})$ and $\mu_u=\sum_n|f_n|^2\mu_{\psi_n}$ (Teschl, 2014, proof of Lemma 3.15, p. 118).
 - Prove that for nonzero $\varepsilon_n$ with $\sum_n|\varepsilon_n|^2=1$ the vector $v=\sum_n\varepsilon_n\psi_n$ has $\mu_v=\sum_n|\varepsilon_n|^2\mu_{\psi_n}$ (Teschl, 2014, proof of Lemma 3.15, p. 118).
