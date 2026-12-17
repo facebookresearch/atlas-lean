@@ -20,3 +20,7 @@
 - [Perfect correlations for a homogeneous binary linear system](perfect-homogeneous-system-correlations.md)
 - [Finite intersection is decidable exactly when single-correlation membership is decidable](finite-intersection-membership-equivalence.md)
 - [Padding preserves quantum-approximate and commuting-operator membership](padding-preserves-correlation-membership.md)
+- [Solution group of a labelled hypergraph](labelled-hypergraph-solution-group.md)
+- [Presentation by involutions with a distinguished central element](presentation-by-involutions.md)
+- [Embedding a finitely presented group via pairs of involutions](embedding-via-pairs-of-involutions.md)
+- [A commutator presentation detecting triviality by a central involution](central-involution-commutator.md)
