@@ -28,9 +28,9 @@ absolutely convergent integral.
 
 ## Main result
 
-* `heatPolynomial_unique_eq_heatSolution`: the sum has finitely many nonzero terms; a polynomial
-  in $(x, t)$ solves the heat equation with initial values $q$ exactly when it is $u$; and for
-  $t > 0$ the Gaussian integral of $q$ converges and equals $u(x, t)$.
+* `heatPolynomial_unique_eq_heatSolution`: only finitely many of the $q^{(2k)}$ are nonzero; a
+  polynomial in $(x, t)$ solves the heat equation with initial values $q$ exactly when it is $u$;
+  and for $t > 0$ the Gaussian integral of $q$ converges and equals $u(x, t)$.
 
 ## Implementation notes
 
@@ -50,7 +50,7 @@ all $t$. The source instead matches the coefficients of the powers of $t$.
 
 @[expose] public section
 
-open Polynomial MeasureTheory Set
+open Polynomial MeasureTheory
 open scoped Polynomial.Bivariate Nat
 
 namespace MathlibExt.Analysis.PDE.HeatPolynomial
@@ -103,15 +103,6 @@ private theorem hasDerivAt_evalEval_outer (P : ℝ[X][Y]) (x t : ℝ) :
   simp_rw [← map_evalRingHom_eval]
   exact (P.map (evalRingHom x)).hasDerivAt t
 
-/-- A bivariate polynomial is smooth in its inner variable. -/
-private theorem contDiff_evalEval_inner (P : ℝ[X][Y]) (t : ℝ) (n : WithTop ℕ∞) :
-    ContDiff ℝ n fun y => P.evalEval y t := by
-  have h : (fun y : ℝ => P.evalEval y t) = fun y => aeval y (P.eval (C t)) := by
-    funext y
-    exact (congrFun (coe_aeval_eq_eval y) (P.eval (C t))).symm
-  rw [h]
-  exact (P.eval (C t)).contDiff_aeval n
-
 /-- A bivariate polynomial `P(x, t)` grows at most like `exp |x|`, uniformly for `t ∈ [0, T]`. -/
 private theorem hasExpGrowthOnStrip_evalEval (P : ℝ[X][Y]) (T : ℝ) :
     HeatWholeLine.HasExpGrowthOnStrip (fun t x => P.evalEval x t) T := by
@@ -146,7 +137,7 @@ private theorem eq_heatSolution_of_evalEval {v : ℝ → ℝ → ℝ} {q : ℝ[X
     (T := t) one_pos q.continuous
     ⟨M, 1, hM0, zero_le_one, fun y => by simpa only [one_mul] using hM y⟩
     (continuous_evalEval P).continuousOn
-    (fun s _ y => (contDiff_evalEval_inner P s 2).contDiffAt)
+    (fun s _ y => ((P.eval (C s)).contDiff_aeval 2).contDiffAt)
     (fun s _ y => (hasDerivAt_evalEval_outer P y s).differentiableAt.hasDerivAt.hasDerivWithinAt)
     (fun s _ y => by rw [one_mul]; exact hpde y s)
     (hasExpGrowthOnStrip_evalEval P t) h0 t ⟨ht, le_rfl⟩ x
@@ -229,13 +220,17 @@ $q^{(0)} = q$, and let
 
 $$u(x, t) = \sum_{k \ge 0} \frac{t^k}{k!}\, q^{(2k)}(x), \qquad x, t \in \mathbb{R}.$$
 
-Only finitely many of the polynomials $q^{(2k)}$ are nonzero, so the sum has finitely many nonzero
-terms. A function $v \colon \mathbb{R}^2 \to \mathbb{R}$ is a polynomial in $(x, t)$, that is
-$v(x, t) = P(x, t)$ for a real polynomial $P$ in two variables, with
-$\partial_t v(x, t) = \partial_x^2 v(x, t)$ at every point $(x, t) \in \mathbb{R}^2$ and
-$v(x, 0) = q(x)$ for every $x \in \mathbb{R}$, if and only if $v = u$. For every $x \in \mathbb{R}$
-and every $t > 0$, the function $y \mapsto e^{-(x - y)^2/(4t)}\, q(y)$ is Lebesgue integrable on
-$\mathbb{R}$, and $u(x, t)$ equals the heat-kernel solution of $q$ at time $t$ and position $x$:
+Only finitely many of the polynomials $q^{(2k)}$ are nonzero. A function
+$v \colon \mathbb{R}^2 \to \mathbb{R}$ equals $u$ if and only if it satisfies all of the following:
+
+- $v$ is a polynomial in $(x, t)$, that is, $v(x, t) = P(x, t)$ for every $(x, t)$, for some real
+  polynomial $P$ in two variables;
+- $\partial_t v(x, t) = \partial_x^2 v(x, t)$ at every point $(x, t) \in \mathbb{R}^2$;
+- $v(x, 0) = q(x)$ for every $x \in \mathbb{R}$.
+
+For every $x \in \mathbb{R}$ and every $t > 0$, the function
+$y \mapsto e^{-(x - y)^2/(4t)}\, q(y)$ is Lebesgue integrable on $\mathbb{R}$, and $u(x, t)$ equals
+the heat-kernel solution of $q$ at time $t$ and position $x$:
 
 $$u(x, t) = \frac{1}{\sqrt{4 \pi t}} \int_{\mathbb{R}} e^{-(x - y)^2/(4t)}\, q(y)\, dy.$$
 
