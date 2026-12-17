@@ -454,7 +454,7 @@ theorem stageDrift_le {C Y Database : Type*} [Fintype C] [Fintype Y]
     (hK i h) hadj hadj_symm
 
 /-- On support, the stage loss is bounded by `ε` in absolute value. -/
-theorem abs_stageLoss_le {C Y Database : Type*} [Fintype C] [Fintype Y]
+theorem abs_stageLoss_le {C Y Database : Type*}
     (K : (n : ℕ) → Hist C Y n → Database → PMF Y)
     (adj : Database → Database → Prop) (ε : ℝ) (i : ℕ)
     (h : Hist C Y i) (d d' : Database) (y : Y)
