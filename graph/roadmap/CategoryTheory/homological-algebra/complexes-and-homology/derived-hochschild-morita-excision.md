@@ -110,7 +110,7 @@ homology sequence, including maps of ideals and of ambient algebras.
 - [The coefficient Hochschild chain complex](the-canonical-coefficient-hochschild-bar/chain-complex.md)
 - [Coefficient and algebra maps of the Hochschild complex](coefficient-and-algebra-maps-of-the-actual-hochs/map.md)
 - [Mixed complexes](mixed-complexes/mixed-complex.md)
-- [DG cyclic bar models](../../../Algebra/not-yet-classified/dgcyclic-bar-models/cyclic-bar-model.md)
+- [DG cyclic bar models](../../../AlgebraicGeometry/derived-algebraic-geometry/calabi-yau-structures-and-cyclic-homology-of-dg/dgcyclic-bar-models/cyclic-bar-model.md)
 
 ## Proof depends on
 
