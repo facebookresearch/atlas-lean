@@ -35,8 +35,8 @@ full name matches its page.
 ## References
 
 * [J. Michaliszyn and J. Otop, *Non-deterministic weighted automata evaluated over Markov
-  chains* (Section 2.1)][michaliszyn2020nondeterministic]: weighted automata evaluated over
-  Markov chains.
+  chains* (Section 2.1)][michaliszyn2020nondeterministic]: the probabilistic semantics of
+  weighted automata.
 -/
 
 @[expose] public section
