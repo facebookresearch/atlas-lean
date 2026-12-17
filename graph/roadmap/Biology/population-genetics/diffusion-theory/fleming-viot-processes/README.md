@@ -27,3 +27,5 @@
 - [Smoothing distributions of measure-valued population diffusions](smoothing-distributions-of-measure-valued-population-diffusions/README.md)
 - [Lambda/Xi Fleming–Viot and Poisson–Dirichlet models](lambda-xi-fleming-viot-and-poisson-dirichlet-models/README.md)
 - [Fleming–Viot duality and lookdown construction](fleming-viot-duality-and-lookdown/README.md)
+- [Fleming–Viot transition kernel on a finite partition](fleming-viot-partition-transition.md)
+- [Convergence of the Fleming–Viot transition law to the Dirichlet process](fleming-viot-transition-convergence.md)

@@ -11,14 +11,20 @@ $\theta\nu_0(A_1), \dots, \theta\nu_0(A_K)$.
 
 ## Depends on
 
+
 - [Dirichlet process](../../../../Probability/bayesian-statistics/dirichlet-process/dirichlet-process.md)
+- [Fleming–Viot diffusion with parent-independent mutation](fleming-viot-diffusion-with-parent-independent-m.md)
+- [Finite-type Fleming–Viot and Wright–Fisher martingale problems](finite-type-fleming-viot-k-allele-wright-fisher.md)
 
 ## Expansion
 
-A sound expansion fixes the type space (a compact metric space), states the Fleming–Viot martingale
-problem with parent-independent mutation and its well-posedness, states stationarity of the Dirichlet
-process through its finite-partition Dirichlet marginals and the $K$-allele case, and proves convergence
-of the transition law to it.
+On the compact metric type space, identify the finite-partition transition kernel with the semigroup of the $K$-allele Wright–Fisher martingale problem with mutation parameters $\theta\nu_0(A_i)$. Establish stationarity and detailed balance for that semigroup with respect to the Dirichlet law. Use the Dirichlet process's finite-partition marginals and these finite-type identities to prove stationarity and reversibility on the space of probability measures. Justify that the partition tests determine the one-time and two-time laws, and account for cells of zero baseline mass if the determining partitions include them.
+
+## Proof depends on
+
+- [Fleming–Viot well-posedness on a compact type space](fleming-viot-well-posedness-on-a-compact-type-sp.md)
+- [Fleming–Viot transition kernel on a finite partition](fleming-viot-partition-transition.md)
+- [Convergence of the Fleming–Viot transition law to the Dirichlet process](fleming-viot-transition-convergence.md)
 
 ## Sources
 
