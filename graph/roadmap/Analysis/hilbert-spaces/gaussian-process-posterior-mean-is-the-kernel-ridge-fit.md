@@ -6,20 +6,16 @@ $y_i = f(x_i) + \varepsilon_i$ with $\varepsilon_1, \dots, \varepsilon_n$ indepe
 $\bar f(x) = \sum_{i=1}^n c_i\, k(x_i, x)$ with $c = (K + \sigma^2 I)^{-1} y$. This is the kernel ridge fit with regularization parameter $\lambda = \sigma^2$, so the
 posterior mean is the unique minimizer over $H$ of $\sum_{i=1}^n (y_i - g(x_i))^2 + \sigma^2 \lVert g \rVert_H^2$.
 
-## Expansion
-
-This page becomes ready once this prerequisite is stated:
-
-- Proof prerequisite: the posterior mean of Gaussian-process regression with independent Gaussian noise, $\bar f(x) = k_x^{\mathsf T}(K + \sigma^2 I)^{-1} y$ with $k_x = (k(x_i, x))_i$, from conditioning of jointly Gaussian vectors (statement prerequisite; not yet stated)
-
 ## Depends on
 
 - [Kernel ridge regression fit](representer-theorem/kernel-ridge-fit.md)
 
 ## Proof depends on
 
+
 - [Kernel ridge regression](representer-theorem/kernel-ridge-risk-kernel-ridge-fit-le.md)
 - [Kernel ridge fit is the unique minimizer](representer-theorem/eq-kernel-ridge-fit-of-le.md)
+- [Gaussian-process posterior mean with independent observation noise](gaussian-process-noisy-posterior-mean.md)
 
 ## Sources
 

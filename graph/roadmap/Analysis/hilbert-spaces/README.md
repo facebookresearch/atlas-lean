@@ -27,3 +27,4 @@ Geometry of inner product spaces: nearest-point projections, orthonormal and Hil
 - [Gaussian-process posterior mean is the kernel ridge fit](gaussian-process-posterior-mean-is-the-kernel-ridge-fit.md)
 
 - [Hilbert tensor products](hilbert-tensor-products/README.md)
+- [Gaussian-process posterior mean with independent observation noise](gaussian-process-noisy-posterior-mean.md)
