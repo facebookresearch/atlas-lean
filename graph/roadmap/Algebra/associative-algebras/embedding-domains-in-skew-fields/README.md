@@ -6,3 +6,4 @@
 - [Inversion height of free fields](inversion-height-of-free-fields/README.md)
 - [Free group algebras in Malcev–Neumann fields](free-group-algebras-in-malcev-neumann-fields/README.md)
 - [Skew polynomial division and central fractions](skew-polynomial-arithmetic-and-fractions/README.md)
+- [Division subalgebra chains and growth](division-subalgebra-chains-and-growth/README.md)
