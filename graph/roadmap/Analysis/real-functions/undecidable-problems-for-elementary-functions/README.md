@@ -7,3 +7,6 @@ Sign, zero, equality, integration and convergence questions for real functions b
 - [Equality of one-variable sine expressions with absolute value is undecidable](equality-of-sine-terms-with-absolute-value.md)
 - [Elementary integrability with absolute value is undecidable](elementary-integrability-with-absolute-value.md)
 - [Convergence of improper integrals of sine expressions is undecidable](convergence-of-improper-integrals-of-sine-terms.md)
+- [A fixed integer polynomial has an undecidable integer-root predicate](fixed-polynomial-undecidable-fibers.md)
+- [Sine-penalty function for an integer polynomial](diophantine-sine-penalty.md)
+- [The sine-penalty function equals minus two at integer roots](sine-penalty-at-integer-roots.md)
