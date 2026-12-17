@@ -53,9 +53,6 @@ Nisnevich topology is
 * `MathlibExt.NisSource.AlgebraicGeometry.Scheme.ofArrows_mem_nisnevichPrecoverage_iff`: a family
   generates a
   covering presieve of the Nisnevich precoverage if and only if it is a Nisnevich covering.
-* `MathlibExt.NisSource.AlgebraicGeometry.Scheme.mem_nisnevichTopology_iff`: a sieve is a
-  Nisnevich covering
-  sieve if and only if it contains a Nisnevich covering family.
 * `AlgebraicGeometry.Scheme.ofArrows_mem_smallNisnevichTopology_iff` and
   `AlgebraicGeometry.Scheme.mem_smallNisnevichTopology_iff`: a family in `X.Etale` generates a
   covering sieve of the small Nisnevich site if and only if its underlying morphisms of schemes
@@ -228,12 +225,6 @@ precoverage. -/
 abbrev nisnevichTopology : GrothendieckTopology Scheme.{u} :=
   nisnevichPrecoverage.toGrothendieck
 
-/-- A sieve is a Nisnevich covering sieve exactly when it contains a Nisnevich covering
-presieve. -/
-theorem mem_nisnevichTopology_iff {S : Scheme.{u}} {R : Sieve S} :
-    R ∈ nisnevichTopology S ↔ ∃ T ∈ nisnevichPrecoverage S, T ≤ R :=
-  Precoverage.mem_toGrothendieck_iff_of_isStableUnderComposition
-
 /-- The Nisnevich topology is finer than the Zariski topology. -/
 theorem zariskiTopology_le_nisnevichTopology :
     AlgebraicGeometry.Scheme.zariskiTopology.{u} ≤ nisnevichTopology :=
@@ -287,7 +278,8 @@ theorem ofArrows_mem_smallNisnevichTopology_iff {X : Scheme.{u}} {W : X.Etale} {
         (nisnevichPrecoverage_le_etalePrecoverage.trans inf_le_right)
     have h' := hcp.cover_preserve h
     rw [Sieve.functorPushforward_ofArrows, GrothendieckTopology.mem_over_iff,
-      Sieve.overEquiv_ofArrows, mem_nisnevichTopology_iff] at h'
+      Sieve.overEquiv_ofArrows,
+      Precoverage.mem_toGrothendieck_iff_of_isStableUnderComposition] at h'
     obtain ⟨T, hT, hle⟩ := h'
     refine ⟨fun i ↦ inferInstance, fun s ↦ ?_⟩
     obtain ⟨Y, g, hg, y, rfl, hiso⟩ := (mem_nisnevichPrecoverage_iff.mp hT).2 s

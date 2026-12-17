@@ -89,7 +89,7 @@ theorem completionGalois_apply_eq_smul (σ : Galois p) (x : ℂ_[p]) :
     completionGalois p σ x = σ • x := by
   induction x using UniformSpace.Completion.induction_on with
   | hp =>
-    exact isClosed_eq (continuous_completionGalois p σ) (PadicComplex.continuous_smul_left p σ)
+    exact isClosed_eq UniformSpace.Completion.continuous_map (PadicComplex.continuous_smul_left p σ)
   | ih a => exact (completionGalois_coe p σ a).trans (PadicComplex.smul_coe p σ a).symm
 
 /-- `cyclotomicScalar p σ` is the image in `ℚ_p` of the `p`-adic cyclotomic character of `σ`. -/
