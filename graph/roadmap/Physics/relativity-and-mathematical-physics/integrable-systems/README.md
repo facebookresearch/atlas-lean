@@ -13,6 +13,10 @@ Lax pairs and isospectral flows, the Korteweg–de Vries bi-Hamiltonian hierarch
 - [Coordinate Bethe ansatz for the XXX Heisenberg spin chain](coordinate-bethe-ansatz-for-xxx-heisenberg-chain.md)
 - [Algebraic Bethe ansatz and Baxter's T–Q relation](algebraic-bethe-ansatz-and-baxter-tq-relation.md)
 - [Yang–Yang thermodynamic Bethe ansatz for the Lieb–Liniger Bose gas](thermodynamic-bethe-ansatz-and-yang-yang-equation.md)
+- [Tail coefficient matrix in the comparison-wave basis](comparison-wave-tail-matrix.md)
+- [Variation of coefficients in the comparison-wave basis](comparison-wave-coefficient-system.md)
+- [Integrability of the comparison-wave coefficient matrix](integrability-of-wave-coefficient-matrix.md)
+- [Prescribed limits for the comparison-wave coefficients](normalized-wave-tail-coefficients.md)
 
 ## Related half-line Schrödinger asymptotics
 
