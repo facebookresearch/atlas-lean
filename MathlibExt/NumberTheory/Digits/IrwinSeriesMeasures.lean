@@ -12,7 +12,6 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Measure.Dirac.Def
 public import Mathlib.Data.Nat.Digits.Defs
 public import MathlibExt.NumberTheory.Digits.OrdinaryMomentRecurrence
-import Mathlib.Tactic.Ring
 
 /-!
 # Irwin measures and digit strings
@@ -354,8 +353,9 @@ private theorem foldl_stringValue (b : ℕ) :
     ring
 
 /-- **Value of a concatenated digit string.** For a natural number $b$ and strings $A$ and $Z$
-of base-$b$ digits, the integer value of the string $A Z$ is the integer value of $A$ times
-$b^{|Z|}$ plus the integer value of $Z$. -/
+of base-$b$ digits, the integer value of the string $A Z$, which is $A$ followed by $Z$, is the
+integer value of $A$ times $b^{|Z|}$ plus the integer value of $Z$, where $|Z|$ is the length of
+$Z$. -/
 public theorem stringValue_append (b : ℕ) (A Z : List (Fin b)) :
     stringValue b (A ++ Z) = stringValue b A * b ^ Z.length + stringValue b Z := by
   unfold stringValue
@@ -375,7 +375,7 @@ public theorem stringValue_cons (b : ℕ) (a : Fin b) (X : List (Fin b)) :
   simp
 
 /-- **Value bound of a digit string.** For a natural number $b$ and a string $X$ of base-$b$
-digits, the integer value of $X$ is less than $b^{|X|}$. -/
+digits, the integer value of $X$ is less than $b^{|X|}$, where $|X|$ is the length of $X$. -/
 public theorem stringValue_lt (b : ℕ) (X : List (Fin b)) :
     stringValue b X < b ^ X.length := by
   induction X with

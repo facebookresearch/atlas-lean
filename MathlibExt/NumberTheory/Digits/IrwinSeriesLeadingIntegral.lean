@@ -422,11 +422,9 @@ private theorem prefixedValue_digitCount (b d n : ℕ) (hb : 1 < b) (hd : d < b)
         simp [ha]
     rw [hstep, hdig, ih, hcount, add_assoc]
 
-private theorem prefixedValue_div (b n : ℕ) (hb : 1 < b)
-    (X : List (Fin b)) :
+private theorem prefixedValue_div (b n : ℕ) (X : List (Fin b)) :
     prefixedValue b n X / b ^ X.length = n := by
   have hv : stringValue b X < b ^ X.length := stringValue_lt b X
-  have hB : 0 < b ^ X.length := pow_pos (Nat.zero_lt_of_lt hb) _
   apply Nat.div_eq_of_lt_le
   · unfold prefixedValue
     exact Nat.le_add_right _ _
@@ -584,7 +582,7 @@ private noncomputable def stringEquiv (b d n k : ℕ) (hb : 1 < b) (hd : d < b) 
       by
         unfold leadingDigits
         rw [prefixedValue_length b n hb hn X.1, Nat.add_sub_cancel_left,
-          prefixedValue_div b n hb X.1],
+          prefixedValue_div b n X.1],
       by rw [prefixedValue_digitCount b d n hb hd hn X.1, X.2]⟩
   invFun m :=
     ⟨inverseString b n m.1 hb,
@@ -638,7 +636,6 @@ private noncomputable def stringEquiv (b d n k : ℕ) (hb : 1 < b) (hd : d < b) 
 
 end integral_eq_leadingReciprocal_hasSum
 
-open integral_eq_leadingReciprocal_hasSum in
 /-- **Normalized digit-string values lie in $[0, 1)$.** For a natural number $b > 1$ and a
 string $X$ of base-$b$ digits, the normalized value of $X$ is a real number in $[0, 1)$.
 
@@ -766,7 +763,7 @@ public theorem integral_eq_leadingReciprocal_hasSum
       · unfold leadingDigits
         rw [integral_eq_leadingReciprocal_hasSum.prefixedValue_length b n hb hn X.1,
           Nat.add_sub_cancel_left,
-          integral_eq_leadingReciprocal_hasSum.prefixedValue_div b n hb X.1]
+          integral_eq_leadingReciprocal_hasSum.prefixedValue_div b n X.1]
       · rw [integral_eq_leadingReciprocal_hasSum.prefixedValue_digitCount b d n hb hd hn X.1,
           X.2]
     unfold leadingReciprocalTerm
