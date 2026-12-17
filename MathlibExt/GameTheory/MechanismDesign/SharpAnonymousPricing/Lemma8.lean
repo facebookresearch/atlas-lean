@@ -144,6 +144,21 @@ lemma sellQuantile_peak (hv : a < r a) : sellQuantile r (r a / a) = a := by
 
 end Lemma2Shape
 
+/-! ## Products of numbers in `[0, 1]` -/
+
+/-- For `x, y : Fin n → ℝ` with `0 ≤ y i ≤ x i ≤ 1` for all `i`, `∏ i, x i - ∏ i, y i ≤ ∑ i, (x
+i - y i)`. -/
+theorem prod_sub_prod_le_sum : ∀ {n : ℕ} (x y : Fin n → ℝ), (∀ i, 0 ≤ y i) →
+    (∀ i, y i ≤ x i) → (∀ i, x i ≤ 1) → ∏ i, x i - ∏ i, y i ≤ ∑ i, (x i - y i) :=
+  RevenueCurveLaw.prod_sub_prod_le_sum
+
+/-- For measurable `[0, 1]`-valued functions `G i : ℝ → ℝ` integrable on `(0, ∞)`, `x ↦ 1 - ∏ i,
+(1 - G i x)` is integrable on `(0, ∞)`. -/
+lemma integrableOn_one_sub_prod {n : ℕ} {G : Fin n → ℝ → ℝ} (hm : ∀ i, Measurable (G i))
+    (hG : ∀ i x, G i x ∈ Icc (0 : ℝ) 1) (hi : ∀ i, IntegrableOn (G i) (Ioi 0)) :
+    IntegrableOn (fun x => 1 - ∏ i, (1 - G i x)) (Ioi 0) :=
+  RevenueCurveLaw.integrableOn_one_sub_prod hm hG hi
+
 /-! ## Analysis II: the objective -/
 
 /-- **Virtual objective monotonicity under quantile-cut shifts.** For `n` curves with
