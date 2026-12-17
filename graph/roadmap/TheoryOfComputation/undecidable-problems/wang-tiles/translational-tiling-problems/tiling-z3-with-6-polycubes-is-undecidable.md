@@ -16,7 +16,10 @@ The number of tiles is fixed at six and their shapes are the input, and the tile
 
 ## Proof depends on
 
+
 - [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
+- [Matched vertical connector blocks stack eight layers apart](vertical-dent-and-bump-block.md)
+- [A straight link fills an outer channel exactly at matching color heights](color-link-end-matching.md)
 
 ## Remarks
 
@@ -24,7 +27,11 @@ The source's claims beyond the statement above. Remark 2 of arXiv:2408.02196v1 d
 
 ## Expansion
 
-The proof reduces Wang's domino problem, following Ollinger's framework for tiling with a fixed number of tiles and the authors' earlier polyomino constructions. From a set $W$ of Wang tiles, Sections 2 and 3 build six polycubes out of $8 \times 8 \times 8$ functional cubes and half cubes carrying bumps and dents: a *meat* that encodes all the tiles of $W$ at once, with the colors encoded by half cubes above and below its main part, and a jaw, a filler, a tooth and two links that force the copies of the meat into an arrangement where adjacent colors match; the third dimension removes the need for rotated copies. Section 3 then shows that the six polycubes tile $\mathbb{Z}^3$ if and only if $W$ tiles the plane. A good expansion gives the construction — the meat, jaw, filler, tooth and two links of Section 3, Figures 10 to 16 — a page, and the equivalence a page.
+The reduction follows Ollinger's framework and the authors' earlier polyomino constructions. The functional-cube bisection and complementary color-block pages describe the basic cell sets relative to a prescribed dent. The exact profiles of the color pair, the other three half-cube pairs, and the three vertical connectors still require specification from Section 2, Figures 5–9.
+
+The construction in Section 3.1, Figures 10–14, requires all six shapes for an arbitrary Wang tile set $W$: one meat with one segment per Wang tile and binary color words encoded by lower and upper half-cube attachments; the two-mouthed jaw, each mouth gripping at most all but one segment; the filler for unoccupied mouth positions; the tooth made from the bumped color block; and the two fixed-orientation links, whose spans are determined by the jaw. The construction must specify the interfaces of both oriented links with the actual color-block profiles.
+
+For Section 3.2, the proof still needs to force the use of meat and derive the horizontal pattern with one exposed Wang tile per meat from the placements of jaws and fillers (Figure 15). The vertical stacking lemma treats blocks confined to a common connector column; the global argument must show that every tiling has these aligned connector columns and that they force a two-way infinite stack of identical floors. The gap argument must show that teeth fill the inner gaps and that the actual outer gaps are the link channels of the local lemma, with the required spans and no alternative fillings. Within such a channel the lemma handles both floor-aligned and floor-straddling links (Figure 16), without rotating placed tiles; the reduction must identify the simultaneous phase tests across each pair of adjacent exposed sides with equality of their encoded colors. The equivalence requires both decoding a Wang plane tiling from a tiling by the six polycubes and assembling a tiling of $\mathbb Z^3$ from any Wang plane tiling.
 
 ## Sources
 

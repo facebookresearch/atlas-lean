@@ -22,3 +22,7 @@ Tiling a region by translated copies of finitely many tiles is undecidable alrea
 - [Whether polyominoes tile some rectangle is undecidable](rectangular-tileability-is-undecidable.md)
 - [Bordered domino systems](bordered-domino-system.md)
 - [The bordered finite-rectangle domino problem is undecidable](bordered-domino-problem-is-undecidable.md)
+- [Horizontal halves of a functional cube](functional-cube-halves.md)
+- [Complementary dented and bumped color half-cubes](complementary-color-half-cubes.md)
+- [Matched vertical connector blocks stack eight layers apart](vertical-dent-and-bump-block.md)
+- [A straight link fills an outer channel exactly at matching color heights](color-link-end-matching.md)
