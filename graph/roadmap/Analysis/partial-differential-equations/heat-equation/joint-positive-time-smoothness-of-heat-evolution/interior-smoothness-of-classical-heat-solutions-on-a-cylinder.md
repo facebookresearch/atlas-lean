@@ -18,13 +18,16 @@ Then $u$ is jointly $C^\infty$ in the interior $U\times(0,T)$. This is an interi
 
 ## Proof depends on
 
+
 - [The heat kernel solves the heat equation](../heat-kernel-has-deriv-at-time-eq-laplaci.md)
 - [Fundamental solution of the heat equation](../heat-kernel.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md): localization keeps the derivatives of the cutoff away from the point where the kernel is singular, allowing differentiation of the resulting integral.
+- [The forcing term produced by a space-time cutoff](heat-cutoff-forcing.md)
+- [Localized heat-kernel representation before integration by parts](cutoff-heat-potential-smooth.md)
 
 ## Expansion
 
-Attach the localized heat-kernel representation after multiplication by the space-time cutoff, including the integration by parts that moves derivatives onto the kernel, as in the proof of Theorem 1.6.1, p. 23.
+Justify the localized heat-kernel representation when the solution has only continuous spatial derivatives through order two and a continuous first time derivative. Establish the spatial integration by parts that removes the derivative of the solution, using the cutoff support to eliminate spatial boundary terms and keep the differentiated integrand away from the kernel singularity. With the kernel gradient taken in the integration variable $y$, the product rule in this step gives $\partial_s\eta+\Delta_y\eta$ as the coefficient multiplying the undifferentiated kernel, rather than $\partial_s\eta-\Delta_y\eta$ as printed on p. 23.
 
 ## Sources
 
