@@ -11,16 +11,16 @@ import Domains.Biology.StatisticalGenetics.AssociationTests.OddsRatioCollapsibil
 import Mathlib.Tactic.NormNum
 
 open Domains.Biology.StatisticalGenetics.OddsRatioCollapsibility
-  (odds odds_eq_iff marginalOddsRatio_eq_of_no_assoc)
+  (odds marginalOddsRatio_eq_of_no_assoc)
 
 private noncomputable def risks (x _z : Bool) : ℝ :=
   if x then 1 / 2 else 1 / 4
 
 private theorem odds_half : odds (1 / 2) = 1 :=
-  (odds_eq_iff (by norm_num)).2 (by norm_num)
+  (div_eq_iff (by norm_num)).2 (by norm_num)
 
 private theorem odds_quarter : odds (1 / 4) = 1 / 3 :=
-  (odds_eq_iff (by norm_num)).2 (by norm_num)
+  (div_eq_iff (by norm_num)).2 (by norm_num)
 
 -- Independently compute the two mixtures, then their odds ratio.
 example :

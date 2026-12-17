@@ -52,7 +52,7 @@ example : sedimentDepth 2 (sedimentAge 2 5) = 5 :=
 
 /-- Boundary case: the surface, depth `0`, has age `0`; buried sediment has nonnegative age. -/
 example : sedimentAge 2 0 = 0 ∧ 0 ≤ sedimentAge 2 7 :=
-  ⟨sedimentAge_zero 2, sedimentAge_nonneg (by norm_num) (by norm_num)⟩
+  ⟨zero_div 2, sedimentAge_nonneg (by norm_num) (by norm_num)⟩
 
 /-- Horizons at depths `4` and `10`, with `v = 2`, differ in age by `(10 - 4) / 2 = 3`. -/
 example : sedimentAge 2 10 - sedimentAge 2 4 = 3 := by

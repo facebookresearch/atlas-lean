@@ -30,8 +30,7 @@ accumulation speed.
 ## ii. Key results
 
 - `EarthScience.sedimentAge`, `EarthScience.sedimentDepth`: the age-depth model.
-- `EarthScience.sedimentAge_zero`, `EarthScience.sedimentAge_nonneg`: the surface has age
-  zero and sediment at depth `d ≥ 0` has nonnegative age.
+- `EarthScience.sedimentAge_nonneg`: sediment at depth `d ≥ 0` has nonnegative age.
 - `EarthScience.sediment_age_strictMonoOn`: age is strictly increasing in depth on `d ≥ 0`.
 - `EarthScience.sediment_depth_age_inverse`, `EarthScience.sedimentDepth_sedimentAge`: age
   and depth invert each other.
@@ -57,11 +56,6 @@ noncomputable def sedimentAge (v d : ℝ) : ℝ := d / v
 /-- Depth (positive downward) of the sediment of age `t` under constant accumulation speed
 `v`, with no compaction and no hiatus: `v * t`. -/
 noncomputable def sedimentDepth (v t : ℝ) : ℝ := v * t
-
-/-- The present surface, at depth `0`, has age `0` (at `v = 0` by the convention
-`x / 0 = 0`). -/
-theorem sedimentAge_zero (v : ℝ) : sedimentAge v 0 = 0 :=
-  zero_div v
 
 /-- With accumulation speed `v > 0`, sediment at depth `d ≥ 0` has nonnegative age. -/
 theorem sedimentAge_nonneg {v d : ℝ} (hv : 0 < v) (hd : 0 ≤ d) : 0 ≤ sedimentAge v d :=

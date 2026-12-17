@@ -23,5 +23,5 @@
 - [Arrhenius Conductance strict Anti On](arrhenius-conductance-strict-anti-on.md)
 - [Strict Mono On of eq On](strict-mono-on-of-eq-on.md)
 - [Tendsto arrhenius Conductance](tendsto-arrhenius-conductance.md)
-- [Scale arrhenius Conductance](scale-arrhenius-conductance.md)
+- [Associativity of multiplication in a semigroup](scale-arrhenius-conductance.md)
 - [Sum ne single on window](sum-ne-single-on-window.md)

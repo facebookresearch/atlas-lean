@@ -190,13 +190,6 @@ theorem tendsto_arrheniusConductance (G₀ Eₐ k_B : ℝ) :
   simpa only [Function.comp_def, exponent_eq, one_div, Real.exp_zero, mul_one] using
     (((Real.continuous_exp.tendsto 0).comp h).const_mul G₀)
 
-/-- A fixed geometric factor multiplies the prefactor and leaves the activation energy unchanged.
-This identity holds for all real inputs; a positive factor converts positive physical conductance
-into positive conductivity when the sample geometry is fixed. -/
-theorem scale_arrheniusConductance (c G₀ Eₐ k_B T : ℝ) :
-    c * arrheniusConductance G₀ Eₐ k_B T = arrheniusConductance (c * G₀) Eₐ k_B T :=
-  (mul_assoc _ _ _).symm
-
 private theorem conductance_shift (A E k x d : ℝ) :
     arrheniusConductance A E k (1 / (x + d)) =
       arrheniusConductance A E k (1 / x) * Real.exp (-(E / k) * d) := by
