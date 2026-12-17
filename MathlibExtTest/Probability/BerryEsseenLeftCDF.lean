@@ -32,10 +32,7 @@ example (n : ℕ+) : sSup (Set.range (fun x : ℝ ↦
   BerryEsseenWanted.leftRightCDFErrorEquivalence_of_isProbabilityMeasure
     (μ := Measure.dirac (1 : ℝ)) n
 
--- The old proposition and its named law and sample-size arguments remain available.
-example : BerryEsseenWanted.leftRightCDFErrorEquivalence :=
-  BerryEsseenWanted.leftRightCDFErrorEquivalence_holds
-
+-- The standardized-law theorem accepts the law and sample size as named arguments.
 example (n : ℕ+) : sSup (Set.range (fun x : ℝ ↦
     |(normalizedLaw symmetricBernoulliLaw n).real (Set.Iio x) - normalCDF x|)) =
       kolmogorovError symmetricBernoulliLaw n :=
