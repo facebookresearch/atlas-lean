@@ -82,7 +82,7 @@ theorem rightDerivedCompIso_hom_connecting_app (n : ℕ)
     simpa only [← Category.assoc, Iso.inv_hom_id, Category.id_comp] using h.symm
   have hb : b₃.hom ≫ dG = δG ≫ b₁.hom := by
     apply (Iso.comp_inv_eq b₁).mp
-    simpa only [Category.assoc] using! hδG.symm
+    exact (Category.assoc b₃.hom dG b₁.inv).trans hδG.symm
   have ha : G.map a₃.inv ≫ G.map δ = G.map d ≫ G.map a₁.inv := by
     have h : a₃.inv ≫ δ = d ≫ a₁.inv := by
       rw [hδ]
