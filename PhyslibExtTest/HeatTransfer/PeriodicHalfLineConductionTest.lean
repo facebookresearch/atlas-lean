@@ -33,7 +33,7 @@ These are elaboration and non-vacuity checks, not new results.
   $\beta = \sqrt{\omega / (2k)}$ is a bounded steady periodic response.
 - The growing wave $A_0 e^{\beta x} \cos(\omega t + \beta x)$ solves the heat equation and has the
   right surface temperature, but its complex depth amplitude is unbounded, so it is not one.
-- The zero field is not one, and nor is any field once $k \le 0$.
+- For a nonzero amplitude the zero field is not one; for the amplitude $0$ it is.
 -/
 
 namespace PhyslibExtTest.HeatTransfer.PeriodicHalfLineConductionTest
@@ -105,7 +105,7 @@ lemma heat_mode {k β ω A₀ : ℝ} (h : 2 * k * (β * β) = ω) (p : Fin 2 →
 
 /-- The attenuated and delayed wave $A_0 e^{-\beta x} \cos(\omega t - \beta x)$, with
 $\omega = 2\pi\nu$ and $\beta = \sqrt{\omega / (2k)}$, is a bounded steady periodic response. -/
-example {k ν A₀ : ℝ} (hk : 0 < k) (hν : 0 < ν) (hA : 0 < A₀) :
+example {k ν A₀ : ℝ} (hk : 0 < k) (hν : 0 < ν) :
     IsBoundedSteadyPeriodicResponse k ν A₀
       (mode (Real.sqrt (angularFrequency ν / (2 * k))) (angularFrequency ν) A₀ 0) := by
   set ω := angularFrequency ν with hω
@@ -117,18 +117,18 @@ example {k ν A₀ : ℝ} (hk : 0 < k) (hν : 0 < ν) (hA : 0 < A₀) :
   have hββ : 2 * k * (β * β) = ω := by
     rw [hβ, Real.mul_self_sqrt (by positivity)]
     field_simp
-  refine ⟨hk, hν, hA, (contDiff_mode β ω A₀ 0).contDiffOn,
+  refine ⟨(contDiff_mode β ω A₀ 0).contDiffOn,
     (contDiff_mode β ω A₀ 0).continuous.continuousOn, ?_, ?_, ?_⟩
   · exact fun p _ => heat_mode hββ p
   · intro t
     simp [mode, hω]
-  · refine ⟨fun x => (A₀ : ℂ) * Complex.exp (-(1 + Complex.I) * β * x), by simp, ⟨A₀, ?_⟩, ?_⟩
+  · refine ⟨fun x => (A₀ : ℂ) * Complex.exp (-(1 + Complex.I) * β * x), by simp, ⟨|A₀|, ?_⟩, ?_⟩
     · filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with x hx
-      rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg hA.le, Complex.norm_exp]
+      rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, Complex.norm_exp]
       have hre : (-(1 + Complex.I) * (β : ℂ) * (x : ℂ)).re = -(β * x) := by simp
       rw [hre]
       have : Real.exp (-(β * x)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
-      nlinarith
+      nlinarith [abs_nonneg A₀]
     · intro x _ t
       have hz : (A₀ : ℂ) * Complex.exp (-(1 + Complex.I) * β * x) *
           Complex.exp (((ω * t : ℝ) : ℂ) * Complex.I) =
@@ -169,7 +169,7 @@ example {k ν A₀ : ℝ} (hk : 0 < k) (hν : 0 < ν) (hA : 0 < A₀) :
     rw [neg_mul_neg, hβ, Real.mul_self_sqrt (by positivity)]
     field_simp
   refine ⟨fun p => heat_mode hββ p, fun t => by simp [mode], ?_⟩
-  rintro ⟨-, -, -, -, -, -, -, X, -, ⟨C, hC⟩, hform⟩
+  rintro ⟨-, -, -, -, X, -, ⟨C, hC⟩, hform⟩
   have hnorm : ∀ x : ℝ, 0 ≤ x → ‖X x‖ = A₀ * Real.exp (β * x) := by
     intro x hx
     have h0 := hform x hx 0
@@ -201,17 +201,17 @@ example {k ν A₀ : ℝ} (hk : 0 < k) (hν : 0 < ν) (hA : 0 < A₀) :
   rw [hnorm x hx0] at hxC
   linarith
 
-/-- The zero field is not a response: its surface temperature is not $A_0 \cos(\omega t)$. -/
-example (k ν A₀ : ℝ) : ¬ IsBoundedSteadyPeriodicResponse k ν A₀ fun _ => 0 := by
-  rintro ⟨-, -, hA, -, -, -, hsurf, -⟩
+/-- For a nonzero amplitude the zero field is not a response: its surface temperature is not
+$A_0 \cos(\omega t)$. -/
+example (k ν A₀ : ℝ) (hA : A₀ ≠ 0) : ¬ IsBoundedSteadyPeriodicResponse k ν A₀ fun _ => 0 := by
+  rintro ⟨-, -, -, hsurf, -⟩
   have h := hsurf 0
-  simp at h
-  linarith
+  simp only [mul_zero, Real.cos_zero, mul_one] at h
+  exact hA h.symm
 
-/-- No field is a response when the diffusivity is not positive. -/
-example (k ν A₀ : ℝ) (hk : k ≤ 0) (u : (Fin 2 → ℝ) → ℝ) :
-    ¬ IsBoundedSteadyPeriodicResponse k ν A₀ u := by
-  rintro ⟨hk', -⟩
-  linarith
+/-- For the amplitude $A_0 = 0$ the zero field is a response, whatever $k$ and $\nu$. -/
+example (k ν : ℝ) : IsBoundedSteadyPeriodicResponse k ν 0 fun _ => 0 := by
+  refine ⟨contDiffOn_const, continuousOn_const, fun p _ => by simp [partialDeriv],
+    fun t => by simp, fun _ => 0, rfl, ⟨0, by simp⟩, fun x _ t => by simp [peakWaveform]⟩
 
 end PhyslibExtTest.HeatTransfer.PeriodicHalfLineConductionTest
