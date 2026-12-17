@@ -46,44 +46,6 @@ open MeasureTheory
 local notation "J[" k ", " n "]" => (lucasU (kJacobsthalParams k) n : ℝ)
 local notation "jL[" k ", " n "]" => (lucasV (kJacobsthalParams k) n : ℝ)
 
--- The primitive is (d / 3 + c * x) * (b + 3 * a * x) ^ n.
-private theorem jacobsthal_mul_add_eq_integral.integral_kernel (a b c d : ℝ)
-    (h : b + 3 * a ≠ 0) (n : ℕ) :
-    (∫ x in (-1 : ℝ)..1, (n * a * d + c * b + 3 * (n + 1) * a * c * x) *
-      (b + 3 * a * x) ^ ((n : ℤ) - 1)) =
-      (d / 3 + c) * (b + 3 * a) ^ n - (d / 3 - c) * (b - 3 * a) ^ n := by
-  cases n with
-  | zero =>
-    -- The affine denominator can vanish at a single point in the interval.
-    have hne : ∀ᵐ x : ℝ, b + 3 * a * x ≠ 0 := by
-      by_cases ha : 3 * a = 0
-      · simpa [ha] using h
-      · filter_upwards [volume.ae_ne (-b / (3 * a))] with x hx
-        exact fun hz => hx ((eq_div_iff ha).2 (by linarith))
-    calc
-      _ = ∫ _ in (-1 : ℝ)..1, c := by
-        apply intervalIntegral.integral_congr_ae
-        filter_upwards [hne] with x hx
-        intro _
-        simp only [Nat.cast_zero, zero_mul, zero_add, zero_sub, zpow_neg_one]
-        field_simp
-      _ = _ := by simp [intervalIntegral.integral_const]; ring
-  | succ n =>
-    simp only [Nat.cast_succ, add_sub_cancel_right, zpow_natCast]
-    let F := fun x : ℝ => (d / 3 + c * x) * (b + 3 * a * x) ^ (n + 1)
-    calc
-      _ = F 1 - F (-1) := by
-        apply intervalIntegral.integral_eq_sub_of_hasDerivAt
-        · intro x _
-          have hlin (u v : ℝ) : HasDerivAt (fun y => u + v * y) v x := by
-            simpa using ((hasDerivAt_id x).const_mul v).const_add u
-          convert (hlin (d / 3) c).fun_mul ((hlin b (3 * a)).fun_pow (n + 1)) using 1
-          simp only [Nat.add_sub_cancel, Nat.cast_succ, pow_succ]
-          ring
-        · apply Continuous.intervalIntegrable
-          fun_prop
-      _ = _ := by simp [F, sub_eq_add_neg]
-
 /-- **Integral representation of Jacobsthal numbers with an offset.** Let $\ell$, $n$ and $r$ be
 natural numbers and let $J_n = U_n(1, -2)$ and $j_n = V_n(1, -2)$ be the Jacobsthal and
 Jacobsthal–Lucas numbers (the case $k = 1$). Then
@@ -108,7 +70,7 @@ public theorem jacobsthal_mul_add_eq_integral (ℓ n r : ℕ) :
   have hminus (m : ℕ) : jL[1, m] - 3 * J[1, m] = 2 * (-1) ^ m := by
     rw [(hbinet m).1, (hbinet m).2]
     ring
-  rw [jacobsthal_mul_add_eq_integral.integral_kernel _ _ _ _ (by rw [hplus]; positivity),
+  rw [integral_affine_mul_affine_zpow_sub_one _ _ _ _ 3 (by norm_num) (by rw [hplus]; positivity),
     hplus ℓ, hminus ℓ, (hbinet (ℓ * n + r)).1]
   have hr₁ := hplus r
   have hr₂ := hminus r
