@@ -10,7 +10,7 @@ $$
 
 where $f : D \to \mathbb{R}^n$ and $g : D \to \mathbb{R}^{n \times m}$ are locally Lipschitz and the **actuator saturation set** $\mathcal{U} \subset \mathbb{R}^m$ is nonempty, compact, and convex. Let $h : D \to \mathbb{R}$ be continuously differentiable with closed safe superlevel set $\mathcal{C} = \{x \in D : h(x) \ge 0\} \subset D$ and regular boundary ($\nabla h(x) \neq 0$ for all $x \in \partial\mathcal{C}$), and denote the **support function** of $\mathcal{U}$ by $\sigma_{\mathcal{U}}(v) = \max_{u \in \mathcal{U}} v^\top u$ ($v \in \mathbb{R}^m$).
 
-The function $h$ is a **control barrier function for $(\mathcal{C}, \mathcal{U})$** on $D$ if there exists a locally Lipschitz extended class-$\mathcal{K}_\infty$ function $\alpha : \mathbb{R} \to \mathbb{R}$ ($\alpha(0) = 0$, strictly increasing, $\lim_{r \to \pm\infty} \alpha(r) = \pm\infty$) such that for all $x \in D$:
+The function $h$ is a **control barrier function for $(\mathcal{C}, \mathcal{U})$** on $D$ if there exists an extended class-$\mathcal{K}$ function $\alpha : \mathbb{R} \to \mathbb{R}$ ($\alpha(0) = 0$, strictly increasing; Ames et al. 2019, Definition 2; Choi et al. 2021, Definition 1 restricts the inequality to $\mathcal{C}$) such that for all $x \in D$:
 
 $$
 \sup_{u \in \mathcal{U}} \bigl[L_f h(x) + L_g h(x)\,u\bigr] = L_f h(x) + \sigma_{\mathcal{U}}\bigl(L_g h(x)^\top\bigr) \ge -\alpha\bigl(h(x)\bigr),

@@ -4,10 +4,10 @@ For the closed keep-out target $\mathcal{K} = \{\ell \le 0\}$, the backward reac
 
 Consider the two-player zero-sum proximity-safety differential game on $\mathbb{R}^n \times [-T, 0]$ ($T > 0$) with bounded uniformly Lipschitz dynamics $f(x, u, d)$, compact sets $\mathcal{U}, \mathcal{D}$, bounded Lipschitz target function $\ell : \mathbb{R}^n \to \mathbb{R}$, Isaacs Hamiltonian $H(x, p) = \max_{u \in \mathcal{U}} \min_{d \in \mathcal{D}} p^\top f(x, u, d)$, and avoid-game lower value function $V(x, t)$ solving the Hamilton–Jacobi–Isaacs variational inequality of [Hamilton–Jacobi–Isaacs reachability value function and least-restrictive safety filter](../../../../ComputerScience/machine-learning/neural-network-control-systems/safe-models-and-runtime-assurance/hamilton-jacobi-reachability-safety-value-function.md) with terminal condition $V(x, 0) = \ell(x)$.
 
-Define the **backward reachable tube (BRT)** (capture basin) of the closed keep-out target $\mathcal{K} = \{x \in \mathbb{R}^n : \ell(x) \le 0\}$ over horizon $T > 0$ (Fisac et al. 2015, Proposition 2; Mitchell–Bayen–Tomlin 2005, Assumption 3 and Remark 1) as
+Define the **backward reachable tube (BRT)** (capture basin) of the closed keep-out target $\mathcal{K} = \{x \in \mathbb{R}^n : \ell(x) \le 0\}$ over horizon $T > 0$ (Fisac et al. 2015, Section 2.3, Eq. (8b) and Proposition 2; Mitchell–Bayen–Tomlin 2005, Assumption 3 and Remark 1) as
 
 $$
-\operatorname{BRT}(T) = \Bigl\{x \in \mathbb{R}^n : \forall\varepsilon > 0,\;\exists\,\beta \in \mathcal{B}(-T),\;\forall u \in \mathfrak{U}(-T),\;\exists s \in [-T, 0],\;\ell\bigl(\xi_{x,-T}^{u,\beta[u]}(s)\bigr) \le \varepsilon\Bigr\}.
+\operatorname{BRT}(T) = \Bigl\{x \in \mathbb{R}^n : \exists\,\beta \in \mathcal{B}(-T),\;\forall u \in \mathfrak{U}(-T),\;\exists s \in [-T, 0],\;\ell\bigl(\xi_{x,-T}^{u,\beta[u]}(s)\bigr) \le 0\Bigr\}.
 $$
 
 **Theorem (Backward reachable tube level-set characterization).**
@@ -30,7 +30,7 @@ $$
 
 Breaking this result into modular ready pages (building on the existing HJI-VI value-function page) requires:
 
-1. **Level-set capture-basin proof.** Prove directly from the Elliott–Kalton inf-sup definition of $V(x, -T)$ that $V(x, -T) \le 0$ holds if and only if for every $\varepsilon > 0$ there exists $\beta \in \mathcal{B}(-T)$ forcing $\min_{s \in [-T, 0]} \ell(\xi(s)) \le \varepsilon$ for all $u \in \mathfrak{U}(-T)$ (Fisac et al. 2015, Proposition 2).
+1. **Level-set capture-basin proof.** Prove directly from the Elliott–Kalton inf-sup definition of $V(x, -T)$ and closedness of $\mathcal{K} = \{\ell \le 0\}$ that $V(x, -T) \le 0$ holds if and only if there exists $\beta \in \mathcal{B}(-T)$ forcing $\min_{s \in [-T, 0]} \ell(\xi(s)) \le 0$ for all $u \in \mathfrak{U}(-T)$ (Fisac et al. 2015, Section 2.3, Eq. (8b) and Proposition 2).
 2. **Frozen-target PDE sublevel-set coincidence.** Prove by viscosity comparison that the zero sublevel set of $\tilde V$ solving $\tilde V_t + \min\{0, H(x, \nabla \tilde V)\} = 0$ coincides with $\{V(\cdot, -T) \le 0\}$ (Mitchell–Bayen–Tomlin 2005, Section III, Theorem 2).
 
 ## Depends on

@@ -8,9 +8,9 @@ Consider minimizing total impulsive velocity change $\Delta v_{\mathrm{tot}} = \
 
 1. **Existence and impulse-count bound (Neustadt 1964, Theorem 2; Prussing 1970).** For every transfer duration $T > 0$ and any $(X_0, X_f) \in \mathbb{R}^{12}$, there exists a globally fuel-optimal impulsive trajectory using at most $M \le 6$ impulses in three dimensions (and at most $M \le 4$ impulses for coplanar in-plane rendezvous).
 2. **Lawden necessary and sufficient conditions (Prussing 1970, Section 2).** An admissible impulsive schedule $\{(t_j, \Delta v_j)\}_{j=1}^M$ is **globally optimal** if and only if there exists a primer vector $p(t) = B^\top \Phi(T - t)^\top \lambda_f$ such that:
-   - $\|p(t)\|_2 \le 1$ for all $t \in [0, T]$;
-   - at every impulse time $t_j$ with $\Delta v_j \neq 0$, $\|p(t_j)\|_2 = 1$ and $\Delta v_j = \|\Delta v_j\|_2\,p(t_j)$;
-   - at every interior impulse time $t_j \in (0, T)$, $\frac{d}{dt}\|p(t)\|_2\big|_{t = t_j} = p(t_j)^\top \dot p(t_j) = 0$.
+    - $\|p(t)\|_2 \le 1$ for all $t \in [0, T]$;
+    - at every impulse time $t_j$ with $\Delta v_j \neq 0$, $\|p(t_j)\|_2 = 1$ and $\Delta v_j = \|\Delta v_j\|_2\,p(t_j)$;
+    - at every interior impulse time $t_j \in (0, T)$, $\frac{d}{dt}\|p(t)\|_2\big|_{t = t_j} = p(t_j)^\top \dot p(t_j) = 0$.
 3. **Suboptimality of two-impulse transfers.** Whenever the primer vector of a two-impulse transfer exceeds $\|p(t)\|_2 > 1$ at an interior time $t_m \in (0, T)$, inserting a small midcourse impulse aligned with $p(t_m)$ strictly reduces total $\Delta v$; likewise, a positive initial slope $\frac{d}{dt}\|p\|_2\big|_{t=0} > 0$ (or negative terminal slope $\frac{d}{dt}\|p\|_2\big|_{t=T} < 0$) shows that introducing an initial (or terminal) coast arc strictly reduces total $\Delta v$.
 
 ## Expansion

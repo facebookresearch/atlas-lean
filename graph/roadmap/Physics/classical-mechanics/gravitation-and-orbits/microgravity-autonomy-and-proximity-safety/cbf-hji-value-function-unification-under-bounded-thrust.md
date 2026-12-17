@@ -12,7 +12,7 @@ $$
 
 **Theorem (Choi–Lee–Sreenath–Tomlin–Herbert CBVF unification).**
 
-1. **Discounted HJI variational inequality (Choi et al. 2021, Theorem 3).** $B_\gamma(x, t)$ is the unique bounded uniformly continuous viscosity solution of the terminal-value discounted HJI-VI
+1. **Discounted HJI variational inequality (Choi et al. 2021, Theorem 3).** $B_\gamma(x, t)$ is Lipschitz continuous and is the unique viscosity solution of the terminal-value discounted HJI-VI
 
     $$
     \min\!\Bigl\{h_s(x) - B_\gamma(x, t),\;\frac{\partial B_\gamma}{\partial t}(x, t) + \max_{u \in \mathcal{U}} \min_{d \in \mathcal{D}} \nabla_x B_\gamma(x, t)^\top \bigl(f(x) + g(x)u + p(x)d\bigr) + \gamma B_\gamma(x, t)\Bigr\} = 0,
@@ -25,7 +25,7 @@ $$
 
 Breaking this unification theorem into ready pages requires:
 
-1. **Discounted dynamic programming principle.** Prove the time-discounted DPP $B_\gamma(x, t) = \inf_\beta \sup_u \min\{\min_{s \in [t, t+\tau]} e^{\gamma(s-t)} h_s(\xi(s)),\; e^{\gamma\tau} B_\gamma(\xi(t+\tau), t+\tau)\}$ and verify that $B_\gamma$ is the unique bounded uniformly continuous viscosity solution of the discounted HJI-VI.
+1. **Discounted dynamic programming principle.** Prove the time-discounted DPP $B_\gamma(x, t) = \inf_\beta \sup_u \min\{\min_{s \in [t, t+\tau]} e^{\gamma(s-t)} h_s(\xi(s)),\; e^{\gamma\tau} B_\gamma(\xi(t+\tau), t+\tau)\}$ and verify that $B_\gamma$ is Lipschitz continuous and is the unique viscosity solution of the discounted HJI-VI with $B_\gamma(x, 0) = h_s(x)$ (Choi et al. 2021, Theorem 3).
 2. **Sign invariance of exponential discounting.** Prove that because $e^{\gamma(s - t)} > 0$ for all $\gamma \ge 0$ and $s \in [t, 0]$, the nonnegativity condition $\min_{s \in [t, 0]} e^{\gamma(s - t)} h_s(\xi(s)) \ge 0$ coincides with $\min_{s \in [t, 0]} h_s(\xi(s)) \ge 0$, establishing $\{B_\gamma(\cdot, t) \ge 0\} = \mathcal{V}_{|t|}$ (Choi et al. 2021, Proposition 2).
 3. **Control-barrier inequality at differentiable points.** Show that at differentiable points of $B_\gamma$, the discounted HJI-VI reduces to the robust control-barrier inequality $\partial_t B_\gamma + \max_{u \in \mathcal{U}} \min_{d \in \mathcal{D}} \nabla_x B_\gamma^\top (f + gu + pd) + \gamma B_\gamma \ge 0$.
 
