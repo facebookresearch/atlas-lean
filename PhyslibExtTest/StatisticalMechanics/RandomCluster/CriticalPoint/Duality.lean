@@ -54,7 +54,7 @@ example : 1 / (1 + 1 / 3 : ℝ) ≤ 3 / 4 :=
 example (A : Finset (Fin 2)) :
     (∑ _ω ∈ A, (1 : ℝ)) / (∑ _ω : Fin 2, (1 : ℝ))
       ≤ 1 ^ (2 * 0) * ((∑ _ω ∈ A, (1 : ℝ)) / (∑ _ω : Fin 2, (1 : ℝ))) :=
-  dlt_rn_sandwich (fun _ => 1) (fun _ => 1) 1 le_rfl 0 (fun _ => one_pos) (fun _ => one_pos)
+  dlt_rn_sandwich (fun _ => 1) (fun _ => 1) 1 le_rfl 0 (fun _ => one_pos)
     (fun _ => by simp) (fun _ => by simp) A
 
 end PhyslibExtTest.StatisticalMechanics.RandomCluster.CriticalPoint.Duality

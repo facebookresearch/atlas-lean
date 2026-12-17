@@ -55,7 +55,7 @@ $\mathbb{Q}(\alpha + n\beta)$ and $\mathbb{Q}(\alpha, \beta)$ of $K$ are equal.
 
 Source: Saettone, Zaharescu and Zhang, *On a Special Metric in Cyclotomic Fields*,
 INTEGERS 25 (2025), Article A10, Corollary 1 (`integers-2025-A10-cor-1`). -/
-public theorem eventually_adjoin_add_nsmul_eq {p : ℕ} [NeZero p] {K : Type*}
+public theorem eventually_adjoin_add_nsmul_eq {p : ℕ} {K : Type*}
     [Field K] [CharZero K] [IsCyclotomicExtension {p} ℚ K] (hp : p.Prime) (α β : K) :
     ∃ n₀ : ℕ, ∀ n ≥ n₀,
       IntermediateField.adjoin ℚ {α + (n : K) * β} =

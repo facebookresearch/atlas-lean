@@ -25,8 +25,10 @@ The proof is adapted from `Groundwork.Colouring.exists_colouring_core` and
 `eth/proof/networks/Groundwork/Net/Colouring.lean` at
 https://github.com/anthropics/formal-math/tree/16a5ce41304fcdaea4e0be7c132e1c361dc26da5.
 
-Attribution notice: eth: a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT".
-Copyright 2026 Anthropic, PBC. Licensed under Apache 2.0 (see LICENSE).
+Attribution notice:
+eth: a Lean 4 formalization of "A 2^o(n) Time Algorithm for 3-SAT"
+Copyright 2026 Anthropic, PBC
+Licensed under Apache 2.0 (see LICENSE).
 -/
 
 @[expose] public section
@@ -442,6 +444,7 @@ private theorem exists_balanced_coloring_aux (c : Matrix ι ι ℕ) (hd : ∀ a,
     exact h6
   exact absurd (Nat.le_of_mul_le_mul_left hle hN) (not_le.2 hg)
 
+omit [DecidableEq ι] in
 /-- A finite symmetric natural-valued matrix with zero diagonal and bounded row sums has a
 coloring with balanced fibers and bounded weight in every ordered color block. -/
 theorem exists_balanced_coloring (c : Matrix ι ι ℕ) (hd : ∀ a, c a a = 0)
@@ -450,6 +453,7 @@ theorem exists_balanced_coloring (c : Matrix ι ι ℕ) (hd : ∀ a, c a a = 0)
     ∃ χ : ι → κ, (∀ γ, K * #{a | χ a = γ} < 2 * g) ∧
       ∀ γ γ', K ^ 3 * (∑ a with χ a = γ, ∑ b with χ b = γ', c a b) ≤
         K * (∑ a, ∑ b, c a b) + g * P := by
+  classical
   obtain ⟨χ, hclass, hblock⟩ := exists_balanced_coloring_aux c hd
     (fun a b => (hs.apply a b).symm) P hP hK hg
   refine ⟨χ, fun γ => by simpa only [classSize_eq] using hclass γ, fun γ γ' => ?_⟩

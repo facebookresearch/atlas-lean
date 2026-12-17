@@ -178,6 +178,7 @@ noncomputable def program : BondwiseSegmentProgram V where
   rw [BackboneConcreteBondProgram.sources_boolCurrent_oddBit]
   simp
 
+omit [LinearOrder V] in
 lemma scan_firstAdmissible_ne_diagonal
     (d : shb_ExplorationDomain V) (omega : Sym2 V -> Bool) (x : V) :
     scan.firstAdmissible (fun _ e => omega e) ⟨d, []⟩ ≠ some s(x, x) := by
@@ -189,6 +190,22 @@ lemma scan_firstAdmissible_ne_diagonal
   have hadj : d.graph.Adj x x := by
     simp [SimpleGraph.mem_edgeFinset] at hedge
   exact d.graph.loopless.irrefl x hadj
+
+omit [LinearOrder V] in
+/-- A complete run of the two-edge program cannot carry a word whose encoding is the loop
+`[s(x, x)]`, since the scan only admits edges of the (loopless) domain graph. -/
+private lemma program_complete_encode_loop_false
+    (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
+    (word : List (shb_ExplorationSegment V)) (x : V)
+    (hencode : encode d word = [s(x, x)])
+    (h : program.CompleteEvent d word m) : False := by
+  have hfirst : scan.firstAdmissible
+      (fun _ b => fluxBitConfig d.graph
+        BackboneConcreteBondProgram.oddBit m b)
+      ⟨d, []⟩ = some s(x, x) := by
+    simpa [program, hencode, BondwiseSuffixEvent] using h.1
+  exact scan_firstAdmissible_ne_diagonal d
+    (fluxBitConfig d.graph BackboneConcreteBondProgram.oddBit m) x hfirst
 
 lemma program_complete_singleton_data
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
@@ -211,14 +228,8 @@ lemma program_complete_singleton_data
   unfold BondwiseSegmentProgram.CompleteEvent at h
   cases hedge : edgeOfSegment? d s with
   | none =>
-      have hfirst : scan.firstAdmissible
-          (fun _ b => fluxBitConfig d.graph
-            BackboneConcreteBondProgram.oddBit m b)
-          ⟨d, []⟩ = some s(s.1, s.1) := by
-        simpa [program, encode, hedge, BondwiseSuffixEvent] using h.1
-      exact (scan_firstAdmissible_ne_diagonal d
-        (fluxBitConfig d.graph BackboneConcreteBondProgram.oddBit m)
-        s.1 hfirst).elim
+      exact (program_complete_encode_loop_false d m [s] s.1
+        (by simp [encode, hedge]) h).elim
   | some e =>
       have hfirst : scan.firstAdmissible
           (fun _ b => fluxBitConfig d.graph
@@ -275,26 +286,13 @@ lemma program_complete_pair_data
   unfold BondwiseSegmentProgram.CompleteEvent at h
   cases hedgeS : edgeOfSegment? d s with
   | none =>
-      have hfirst : scan.firstAdmissible
-          (fun _ b => fluxBitConfig d.graph
-            BackboneConcreteBondProgram.oddBit m b)
-          ⟨d, []⟩ = some s(s.1, s.1) := by
-        simpa [program, encode, hedgeS, BondwiseSuffixEvent] using h.1
-      exact (scan_firstAdmissible_ne_diagonal d
-        (fluxBitConfig d.graph BackboneConcreteBondProgram.oddBit m)
-        s.1 hfirst).elim
+      exact (program_complete_encode_loop_false d m [s, t] s.1
+        (by simp [encode, hedgeS]) h).elim
   | some e =>
       cases hedgeT : edgeOfSegment? d t with
       | none =>
-          have hfirst : scan.firstAdmissible
-              (fun _ b => fluxBitConfig d.graph
-                BackboneConcreteBondProgram.oddBit m b)
-              ⟨d, []⟩ = some s(s.1, s.1) := by
-            simpa [program, encode, hedgeS, hedgeT, BondwiseSuffixEvent]
-              using h.1
-          exact (scan_firstAdmissible_ne_diagonal d
-            (fluxBitConfig d.graph BackboneConcreteBondProgram.oddBit m)
-            s.1 hfirst).elim
+          exact (program_complete_encode_loop_false d m [s, t] s.1
+            (by simp [encode, hedgeS, hedgeT]) h).elim
       | some f =>
           have hselect : scan.Selects
               (fun _ b => fluxBitConfig d.graph
@@ -330,22 +328,17 @@ lemma program_complete_pair_data
             d.graph m]
           exact hterminal.2.2.2.2
 
+omit [LinearOrder V] in
 lemma program_complete_three_cons_false
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
     (s t u : shb_ExplorationSegment V)
     (rest : List (shb_ExplorationSegment V)) :
     ¬program.CompleteEvent d (s :: t :: u :: rest) m := by
   intro h
-  unfold BondwiseSegmentProgram.CompleteEvent at h
-  have hfirst : scan.firstAdmissible
-      (fun _ b => fluxBitConfig d.graph
-        BackboneConcreteBondProgram.oddBit m b)
-      ⟨d, []⟩ = some s(s.1, s.1) := by
-    simpa [program, encode, BondwiseSuffixEvent] using h.1
-  exact scan_firstAdmissible_ne_diagonal d
-    (fluxBitConfig d.graph BackboneConcreteBondProgram.oddBit m)
-    s.1 hfirst
+  exact program_complete_encode_loop_false d m (s :: t :: u :: rest) s.1
+    (by simp [encode]) h
 
+omit [LinearOrder V] in
 lemma program_complete_word_shape
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat)
     (word : List (shb_ExplorationSegment V))
@@ -362,6 +355,7 @@ lemma program_complete_word_shape
           | cons u rest => exact (program_complete_three_cons_false
               d m s t u rest h).elim
 
+omit [LinearOrder V] in
 lemma canonicalEdgeSegment_start_ne_end
     (G : SimpleGraph V) (e : G.edgeFinset) :
     (canonicalEdgeSegment G e).1 ≠ (canonicalEdgeSegment G e).2.1 := by
@@ -372,6 +366,7 @@ lemma canonicalEdgeSegment_start_ne_end
   rw [← e.1.out_eq, Sym2.mk_isDiag_iff]
   exact h
 
+omit [LinearOrder V] in
 lemma canonicalPair_boundary_ne_empty
     (G : SimpleGraph V) (e f : G.edgeFinset)
     (hpath : FormsTwoEdgePath (canonicalEdgeSegment G e)
@@ -422,6 +417,7 @@ noncomputable def canonicalPairPath
   refine ⟨w, ?_⟩
   simp [w, hab, hbc, houter]
 
+omit [LinearOrder V] in
 lemma canonicalPairPath_edges
     (G : SimpleGraph V) (e f : G.edgeFinset)
     (hpath : FormsTwoEdgePath (canonicalEdgeSegment G e)
@@ -538,6 +534,7 @@ def sourceClass (_d : shb_ExplorationDomain V) :
   | [s, t] => {s.1, s.2.1} ∆ {t.1, t.2.1}
   | _ => ∅
 
+omit [LinearOrder V] in
 @[simp] lemma sourceClass_nil (d : shb_ExplorationDomain V) :
     sourceClass d [] = ∅ := rfl
 
@@ -711,6 +708,7 @@ lemma find?_eq_some_of_unique_true_mem
             exact ih hnodup.2 ha' (fun y hy => hp y (by simp [hy]))
         | true => exact (hxa ((hp x (by simp)).mp hpx)).elim
 
+omit [LinearOrder V] in
 lemma scan_secondAdmissible_twoUnitFlux
     (d : shb_ExplorationDomain V) (e f : d.graph.edgeFinset)
     (hne : e ≠ f) :
@@ -796,6 +794,38 @@ lemma selectorSpec_fiber_canonical_pair_twoUnitFlux
   rw [(selectorSpec (V := V)).fiber_iff_completeEvent]
   exact program_complete_canonical_pair_twoUnitFlux d e f hne hfirst
     hactiveE hactiveF hpath
+
+/-- For distinct edges `e ≠ f` with active canonical segments, the two-unit flux on `e` and `f`
+lies in the fiber of the canonical pair `[e, f]` iff the scan admits `e` first and the canonical
+segments of `e` and `f` form a two-edge path. -/
+private lemma selectorSpec_fiber_canonical_pair_twoUnitFlux_iff
+    (d : shb_ExplorationDomain V) (e f : d.graph.edgeFinset)
+    (hne : e ≠ f)
+    (hactiveE : canonicalEdgeSegment d.graph e ∈ d.active)
+    (hactiveF : canonicalEdgeSegment d.graph f ∈ d.active) :
+    (selectorSpec (V := V)).toPartialSelector.Fiber d
+        [canonicalEdgeSegment d.graph e, canonicalEdgeSegment d.graph f]
+        (twoUnitFlux d.graph e f) <->
+      scan.firstAdmissible
+          (fun _ b => fluxBitConfig d.graph
+            BackboneConcreteBondProgram.oddBit (twoUnitFlux d.graph e f) b)
+          ⟨d, []⟩ = some e.1 /\
+        FormsTwoEdgePath (canonicalEdgeSegment d.graph e)
+          (canonicalEdgeSegment d.graph f) := by
+  constructor
+  · intro hfiber
+    rw [(selectorSpec (V := V)).fiber_iff_completeEvent] at hfiber
+    obtain ⟨e', f', he, hf, hfirst, _, _, _, _, hpath, _⟩ :=
+      program_complete_pair_data d (twoUnitFlux d.graph e f)
+        (canonicalEdgeSegment d.graph e) (canonicalEdgeSegment d.graph f)
+        hfiber
+    have heq : e' = e := canonicalEdgeSegment_injective d.graph he
+    have hfeq : f' = f := canonicalEdgeSegment_injective d.graph hf
+    subst e' f'
+    exact ⟨hfirst, hpath⟩
+  · rintro ⟨hfirst, hpath⟩
+    exact selectorSpec_fiber_canonical_pair_twoUnitFlux d e f hne hfirst
+      hactiveE hactiveF hpath
 
 /-! ## E. The path graph on three vertices -/
 
@@ -1001,26 +1031,10 @@ lemma fin3_forward_fiber_iff :
       fin3LeftFirst /\
         FormsTwoEdgePath
           (canonicalEdgeSegment fin3PathGraph fin3LeftEdge)
-          (canonicalEdgeSegment fin3PathGraph fin3RightEdge) := by
-  constructor
-  · intro hfiber
-    rw [(selectorSpec (V := Fin 3)).fiber_iff_completeEvent] at hfiber
-    obtain ⟨e, f, he, hf, hfirst, _, _, _, _, hpath, _⟩ :=
-      program_complete_pair_data fin3PathDomain fin3PathFlux
-        (canonicalEdgeSegment fin3PathGraph fin3LeftEdge)
-        (canonicalEdgeSegment fin3PathGraph fin3RightEdge) hfiber
-    have heq : e = fin3LeftEdge :=
-      canonicalEdgeSegment_injective fin3PathGraph he
-    have hfeq : f = fin3RightEdge :=
-      canonicalEdgeSegment_injective fin3PathGraph hf
-    subst e
-    subst f
-    exact ⟨hfirst, hpath⟩
-  · rintro ⟨hfirst, hpath⟩
-    exact selectorSpec_fiber_canonical_pair_twoUnitFlux
-      fin3PathDomain fin3LeftEdge fin3RightEdge
-      fin3LeftEdge_ne_rightEdge hfirst fin3LeftEdge_active
-      fin3RightEdge_active hpath
+          (canonicalEdgeSegment fin3PathGraph fin3RightEdge) :=
+  selectorSpec_fiber_canonical_pair_twoUnitFlux_iff fin3PathDomain
+    fin3LeftEdge fin3RightEdge fin3LeftEdge_ne_rightEdge
+    fin3LeftEdge_active fin3RightEdge_active
 
 lemma fin3_reverse_fiber_iff :
     (selectorSpec (V := Fin 3)).toPartialSelector.Fiber fin3PathDomain
@@ -1031,42 +1045,16 @@ lemma fin3_reverse_fiber_iff :
         FormsTwoEdgePath
           (canonicalEdgeSegment fin3PathGraph fin3RightEdge)
           (canonicalEdgeSegment fin3PathGraph fin3LeftEdge) := by
-  constructor
-  · intro hfiber
-    rw [(selectorSpec (V := Fin 3)).fiber_iff_completeEvent] at hfiber
-    obtain ⟨e, f, he, hf, hfirst, _, _, _, _, hpath, _⟩ :=
-      program_complete_pair_data fin3PathDomain fin3PathFlux
-        (canonicalEdgeSegment fin3PathGraph fin3RightEdge)
-        (canonicalEdgeSegment fin3PathGraph fin3LeftEdge) hfiber
-    have heq : e = fin3RightEdge :=
-      canonicalEdgeSegment_injective fin3PathGraph he
-    have hfeq : f = fin3LeftEdge :=
-      canonicalEdgeSegment_injective fin3PathGraph hf
-    subst e
-    subst f
-    exact ⟨hfirst, hpath⟩
-  · rintro ⟨hfirst, hpath⟩
-    have hfluxSwap :
-        twoUnitFlux fin3PathDomain.graph fin3RightEdge fin3LeftEdge =
-          fin3PathFlux := by
-      funext g
-      simp [fin3PathFlux, twoUnitFlux, Nat.add_comm]
-    have hfirst' :
-        scan.firstAdmissible
-            (fun _ b => fluxBitConfig fin3PathDomain.graph
-              BackboneConcreteBondProgram.oddBit
-                (twoUnitFlux fin3PathDomain.graph
-                  fin3RightEdge fin3LeftEdge) b)
-            ⟨fin3PathDomain, []⟩ = some fin3RightEdge.1 := by
-      rw [hfluxSwap]
-      exact hfirst
-    have hfiber := selectorSpec_fiber_canonical_pair_twoUnitFlux
-      fin3PathDomain fin3RightEdge fin3LeftEdge
-      fin3LeftEdge_ne_rightEdge.symm
-      hfirst'
-      fin3RightEdge_active fin3LeftEdge_active hpath
-    rw [hfluxSwap] at hfiber
-    exact hfiber
+  have hfluxSwap :
+      twoUnitFlux fin3PathDomain.graph fin3RightEdge fin3LeftEdge =
+        fin3PathFlux := by
+    funext g
+    simp [fin3PathFlux, twoUnitFlux, Nat.add_comm]
+  unfold fin3RightFirst
+  rw [← hfluxSwap]
+  exact selectorSpec_fiber_canonical_pair_twoUnitFlux_iff fin3PathDomain
+    fin3RightEdge fin3LeftEdge fin3LeftEdge_ne_rightEdge.symm
+    fin3RightEdge_active fin3LeftEdge_active
 
 /-- On the three-vertex path, the path current lies in a two-segment fiber exactly when the scan
 order and the edge orientations agree. -/

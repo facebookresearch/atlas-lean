@@ -60,8 +60,7 @@ Theorem 1, Lemmas 1–3 and the remark that follows the proof of Theorem 1.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
-import all WantedExt.Biology.ComputationalBiology.DCJDistanceWanted
+public import CSLibExt.Bioinformatics.Rearrangement.DCJDistance
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Exp
@@ -333,8 +332,7 @@ DCJs, and `p_ℓ = e^{-γℓ} (γℓ)^{ℓ-1} / ℓ!` (`borelWeight`). Then:
   for every `ℓ ≥ 1` the probability `E[ℓ c_ℓ / n]` that a uniformly random adjacency of `P_n` lies
   in an `ℓ`-cycle tends to `p_ℓ`; `1 - ∑_{ℓ ≥ 1} p_ℓ / ℓ = γ / 2`; and the DCJ distance `d` of
   `P_n` and `Q_n` is `k_n (1 + o_p(1))`: for every `ε > 0`, `P(|d - k_n| > ε k_n) → 0`. Here `d`
-  is the distance that the DCJ distance formula (`DCJDistanceWanted.dcj_distance`), which the
-  statement takes as a hypothesis, provides.
+  is the distance that the DCJ distance formula (`DCJDistanceWanted.dcj_distance`) provides.
 
 Source: N. Alexeev and M. A. Alekseyev, "Estimation of the true evolutionary distance under the
 fragile breakage model", BMC Genomics 18 (Suppl 4) (2017), 356, Theorem 1, Lemmas 1–3 and the
@@ -375,7 +373,7 @@ theorem_wanted borel_law_random_dcj (γ : ℝ) (hγ : 0 < γ)
             ∂randomDCJs (P n) ⌊γ * n / 2⌋₊) atTop (𝓝 (borelWeight γ ℓ))) ∧
       HasSum (fun ℓ : ℕ => borelWeight γ (ℓ + 1) / (ℓ + 1)) (1 - γ / 2) ∧
       ∀ ε : ℝ, 0 < ε → Tendsto (fun n : ℕ => randomDCJs (P n) ⌊γ * n / 2⌋₊
-        {ω | ε * ⌊γ * n / 2⌋₊ < |((Classical.choose (❰dcj_distance❱ (P n)
+        {ω | ε * ⌊γ * n / 2⌋₊ < |((Classical.choose (dcj_distance (P n)
           (ω.genome (Fin.last _)) (hP n).1 (ω.isCircularGenome _).1) : ℕ) : ℝ) -
             ⌊γ * n / 2⌋₊|})
         atTop (𝓝 0))
