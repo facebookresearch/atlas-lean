@@ -36,8 +36,7 @@ here either.
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, second edition, World Scientific, 2021; author's version
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter II, Theorem 2.4(b), pp. 52–53 (the
+* [J. S. Milne, *Elliptic Curves* (Chapter II, Theorem 2.4(b), pp. 52–53)][milne2021elliptic] (the
   transformation formulas for `u, r, s, t`).
 * S. D. Galbraith, *Mathematics of Public Key Cryptography*, version 2.0, Chapter 9,
   <https://www.math.auckland.ac.nz/~sgal018/crypto-book/ch9.pdf>, Example 9.4.2 (`P ↦ -P` is an

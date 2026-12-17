@@ -27,8 +27,7 @@ homothety scales the discriminant by a nonzero factor
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, 2nd ed., author's version,
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter III, Lemma 3.6, p. 95.
+* [J. S. Milne, *Elliptic Curves* (Chapter III, Lemma 3.6, p. 95)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -67,8 +66,7 @@ theorem discriminant_ofTau_eq_eta (τ : ℍ) :
 /-- **The discriminant of a lattice is nonzero.** For every period pair `L`,
 `g₂(L)³ - 27 g₃(L)² ≠ 0`.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version, Chapter III, Lemma 3.6,
-p. 95. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, Lemma 3.6, p. 95)][milne2021elliptic]. -/
 theorem discriminant_ne_zero (L : PeriodPair) : L.g₂ ^ 3 - 27 * L.g₃ ^ 2 ≠ 0 := by
   obtain ⟨τ, c, hc, h⟩ := L.exists_isHomothetic_ofTau
   rw [discriminant_eq_of_lattice_eq_smul hc h, discriminant_ofTau_eq_eta]

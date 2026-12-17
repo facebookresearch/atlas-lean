@@ -30,8 +30,8 @@ $(\wp(z), \wp'(z))$ and $z \in \Lambda$ to the point at infinity. This module pr
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021; author's version at
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter III, §3, Proposition 3.7 and its proof, p. 95.
+* [J. S. Milne, *Elliptic Curves* (Chapter III, §3, Proposition 3.7 and its proof,
+  p. 95)][milne2021elliptic].
 -/
 
 @[expose] public section
@@ -68,8 +68,9 @@ at $z$ and $w$ if and only if $z - w \in \Lambda$.
 The "if" direction says that the parametrization is well defined on $\mathbb{C}/\Lambda$; the
 "only if" direction is its injectivity there.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Proposition 3.7 and its proof, p. 95
-(this states the injectivity part of the isomorphism $\mathbb{C}/\Lambda \to E(\Lambda)$). -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, Proposition 3.7 and its proof,
+p. 95)][milne2021elliptic] (this states the injectivity part of the isomorphism
+$\mathbb{C}/\Lambda \to E(\Lambda)$). -/
 theorem weierstrassParam_eq_weierstrassParam_iff {z w : ℂ} :
     L.weierstrassParam z = L.weierstrassParam w ↔ z - w ∈ L.lattice := by
   by_cases hz : z ∈ L.lattice <;> by_cases hw : w ∈ L.lattice
@@ -113,8 +114,9 @@ theorem weierstrassParam_add_coe (z : ℂ) (l : L.lattice) :
 $g_2, g_3$, every complex point of $Y^2 = 4X^3 - g_2X - g_3$, affine or at infinity, is a value
 of the Weierstrass parametrization.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Proposition 3.7 and its proof, p. 95
-(this states the surjectivity part of the isomorphism $\mathbb{C}/\Lambda \to E(\Lambda)$). -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, Proposition 3.7 and its proof,
+p. 95)][milne2021elliptic] (this states the surjectivity part of the isomorphism
+$\mathbb{C}/\Lambda \to E(\Lambda)$). -/
 theorem weierstrassParam_surjective : Function.Surjective L.weierstrassParam := by
   rintro (_ | ⟨⟨x, y⟩, hxy⟩)
   · exact ⟨0, L.weierstrassParam_of_mem L.lattice.zero_mem⟩
@@ -151,8 +153,9 @@ $\mathbb{C}/\Lambda \to E_L(\mathbb{C})$, $z \mapsto (\wp(z), \wp'(z))$ for $z \
 $z \mapsto \infty$ for $z \in \Lambda$, onto the complex points of $Y^2 = 4X^3 - g_2X - g_3$
 together with the point at infinity, is a bijection.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Proposition 3.7, p. 95, which states
-that this map is an isomorphism of Riemann surfaces; the Lean statement is only its bijectivity. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, Proposition 3.7,
+p. 95)][milne2021elliptic], which states that this map is an isomorphism of Riemann surfaces; the
+Lean statement is only its bijectivity. -/
 theorem bijective_weierstrassParamQuot : Function.Bijective L.weierstrassParamQuot := by
   refine ⟨fun a b h ↦ ?_, fun p ↦ ?_⟩
   · induction a using Submodule.Quotient.induction_on with | _ z => ?_

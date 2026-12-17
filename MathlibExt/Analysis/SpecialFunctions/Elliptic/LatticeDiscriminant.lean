@@ -33,9 +33,8 @@ periods, roots of $4X^3 - g_2X - g_3$ (`PeriodPair.half_period_values`). This mo
 
 ## References
 
-* J. S. Milne, *Elliptic Curves*, 2nd ed., World Scientific, 2021; author's version at
-  <https://jmilne.org/math/Books/EC2.pdf>, Chapter III, §3, Lemma 3.6, p. 95, and the proof of
-  Theorem 3.10, p. 96 (Milne writes $g_4, g_6$ for $g_2, g_3$).
+* [J. S. Milne, *Elliptic Curves* (Chapter III, §3, Lemma 3.6, p. 95, and the proof of
+  Theorem 3.10, p. 96)][milne2021elliptic] (Milne writes $g_4, g_6$ for $g_2, g_3$).
 * NIST Digital Library of Mathematical Functions, §23.3(i), equation 23.3.4,
   <https://dlmf.nist.gov/23.3.E4>: $g_2^3 - 27g_3^2 = 16(e_2 - e_3)^2(e_3 - e_1)^2(e_1 - e_2)^2$,
   with the factor $16$.
@@ -70,7 +69,8 @@ The proof uses `PeriodPair.weierstrassP_eq_weierstrassP_iff`: the sums and diffe
 distinct half periods have a coefficient $\pm\frac12$ in the basis $\omega_1, \omega_2$, so they
 are not lattice points.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Lemma 3.6 and its proof, p. 95. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, Lemma 3.6 and its proof,
+p. 95)][milne2021elliptic]. -/
 theorem weierstrassP_half_periods_ne :
     L.weierstrassP (L.ω₁ / 2) ≠ L.weierstrassP (L.ω₂ / 2) ∧
       L.weierstrassP (L.ω₁ / 2) ≠ L.weierstrassP ((L.ω₁ + L.ω₂) / 2) ∧
@@ -118,7 +118,8 @@ pair with periods $\omega_1, \omega_2$, invariants $g_2, g_3$ and Weierstrass fu
 let $e_1 = \wp(\omega_1/2)$, $e_2 = \wp(\omega_2/2)$ and $e_3 = \wp((\omega_1 + \omega_2)/2)$.
 Then $4X^3 - g_2X - g_3 = 4(X - e_1)(X - e_2)(X - e_3)$ in $\mathbb{C}[X]$.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Lemma 3.6 and its proof, p. 95. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, Lemma 3.6 and its proof,
+p. 95)][milne2021elliptic]. -/
 theorem cubic_eq_mul_half_periods :
     (4 * X ^ 3 - C L.g₂ * X - C L.g₃ : ℂ[X]) =
       4 * (X - C (L.weierstrassP (L.ω₁ / 2))) * (X - C (L.weierstrassP (L.ω₂ / 2))) *
@@ -135,9 +136,9 @@ $\wp$, and let $e_1 = \wp(\omega_1/2)$, $e_2 = \wp(\omega_2/2)$ and
 $e_3 = \wp((\omega_1 + \omega_2)/2)$. Then
 $g_2^3 - 27g_3^2 = 16\bigl((e_1 - e_2)(e_1 - e_3)(e_2 - e_3)\bigr)^2$.
 
-Source: Milne, *Elliptic Curves*, 2nd ed., Chapter III, §3, Lemma 3.6, p. 95 (the three roots),
-and the proof of Theorem 3.10, p. 96 (the discriminant); the identity with the factor $16$ is
-DLMF, equation 23.3.4. -/
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, Lemma 3.6, p. 95)][milne2021elliptic]
+(the three roots), and the proof of Theorem 3.10, p. 96 (the discriminant); the identity with the
+factor $16$ is DLMF, equation 23.3.4. -/
 theorem g₂_cube_sub_g₃_sq_eq :
     L.g₂ ^ 3 - 27 * L.g₃ ^ 2 =
       16 * ((L.weierstrassP (L.ω₁ / 2) - L.weierstrassP (L.ω₂ / 2)) *
@@ -159,8 +160,8 @@ $g_2^3 - 27g_3^2 = 16\bigl((e_1 - e_2)(e_1 - e_3)(e_2 - e_3)\bigr)^2 \ne 0$.
 This bundles `PeriodPair.weierstrassP_half_periods_ne`, `PeriodPair.cubic_eq_mul_half_periods`,
 `PeriodPair.g₂_cube_sub_g₃_sq_eq` and `PeriodPair.discriminant_ne_zero`.
 
-Source: J. S. Milne, *Elliptic Curves*, 2nd ed., author's version, Chapter III, §3, Lemma 3.6,
-p. 95, and the proof of Theorem 3.10, p. 96; the identity with the factor $16$ is DLMF,
+Source: [J. S. Milne, *Elliptic Curves* (Chapter III, §3, Lemma 3.6, p. 95, and the proof of
+Theorem 3.10, p. 96)][milne2021elliptic]; the identity with the factor $16$ is DLMF,
 equation 23.3.4. -/
 theorem weierstrassP_half_periods_discriminant :
     (L.weierstrassP (L.ω₁ / 2) ≠ L.weierstrassP (L.ω₂ / 2) ∧
