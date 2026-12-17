@@ -23,7 +23,7 @@ The promise problem $\rho\text{-}\mathrm{GAP}\,q\mathrm{CSP}$ is *$\mathrm{NP}$-
 
 ## Remarks
 
-The source's claims beyond the statement above. Arora and Barak (Chapter 11, Section 11.3, Note 1, p. 209) state: "We define the size of a $q\mathrm{CSP}$ instance $\varphi$ to be $m$, the number of constraints it has. Because variables not used by any constraints are redundant, we always assume $n \le qm$. Note that a $q\mathrm{CSP}$ instance over $n$ variables with $m$ constraints can be described using $O(mnq2^q)$ bits."
+The source's claims beyond the statement above. In Chapter 11, Section 11.3, Note 1 (p. 209), Arora and Barak take the constraint count $m$ as the size of a $q\mathrm{CSP}$ instance, note that unused variables can be removed so that $n \le qm$ without loss of generality, and observe that an $m$-constraint instance on $n$ variables can be encoded in $O(m n q 2^q)$ bits.
 
 ## Depends on
 

@@ -14,7 +14,7 @@ Reduce membership in an $\mathrm{NP}$ language $L$ via Cook–Levin to Oracle 3-
 
 ## Remarks
 
-The source's claims beyond the statement above. For $\mathrm{NEXP}$, Theorem 1 (Section 1, p. 3) states: "There exist PCPs for NEXP of exponential length with a non-adaptive verifier that reads $O(1)$ bits of the proof, which are perfect zero-knowledge against any efficient adversary." Formally, Theorem 7.1(ii) (Section 7, p. 30) states: "$\mathrm{NEXP} \subseteq \mathrm{PZK\text{-}PCP}[\mathrm{poly}(n), 1]$."
+The source's claims beyond the statement above. For $\mathrm{NEXP}$, Theorem 1 (Section 1, p. 3) and Theorem 7.1(ii) (Section 7, p. 30) of arXiv:2411.07972v1 state that $\mathrm{NEXP} \subseteq \mathrm{PZK\text{-}PCP}[\mathrm{poly}(n), 1]$: every language in $\mathrm{NEXP}$ admits exponential-size, non-adaptive binary PCPs with $O(1)$ query complexity that are black-box perfect zero knowledge against arbitrary adaptive adversaries with query bound $q^*(n) \le 2^{\mathrm{poly}(n)}$.
 
 ## Depends on
 
@@ -28,4 +28,4 @@ The source's claims beyond the statement above. For $\mathrm{NEXP}$, Theorem 1 (
 
 ## Sources
 
-- Tom Gur, Jack O'Connor and Nicholas Spooner, "A Zero-Knowledge PCP Theorem", *Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025)*, ACM, 2025, pp. 986–994, doi:[10.1145/3717823.3718128](https://doi.org/10.1145/3717823.3718128); read in arXiv:2411.07972v1 ([arXiv](https://arxiv.org/abs/2411.07972)), whose numbering is used: Theorem 2 (Section 1), Section 2.3 (p. 11, black-box zero knowledge), Lemma 3.2 and Lemma 3.5 (Section 3.1–3.2), Theorem 3.7, Theorem 3.10 and Corollary 3.11 (Section 3.3), Lemma 5.1 (Section 5), Theorem 6.2, Theorem 6.3(i) and Lemma 6.8 (Section 6), and Theorem 7.1 (Section 7).
+- Tom Gur, Jack O'Connor and Nicholas Spooner, "A Zero-Knowledge PCP Theorem", *Proceedings of the 57th Annual ACM Symposium on Theory of Computing (STOC 2025)*, ACM, 2025, pp. 986–994, doi:[10.1145/3717823.3718128](https://doi.org/10.1145/3717823.3718128); read in arXiv:2411.07972v1 ([arXiv](https://arxiv.org/abs/2411.07972)), whose numbering is used: Theorem 1 and Theorem 2 (Section 1), Section 2.3 (p. 11, black-box zero knowledge), Lemma 3.2 and Lemma 3.5 (Section 3.1–3.2), Theorem 3.7, Theorem 3.10 and Corollary 3.11 (Section 3.3), Lemma 5.1 (Section 5), Theorem 6.2, Theorem 6.3(i) and Lemma 6.8 (Section 6), and Theorem 7.1 (Section 7).
