@@ -19,6 +19,8 @@ The prerequisites to separate are described under Expansion.
 
 ## Expansion
 
+Separate the stability of quasi-geodesics in hyperbolic geodesic spaces (Löh, Theorem 6.2.11), the quasi-isometry invariance of quasi-hyperbolicity (Löh, Proposition 6.2.9), the equivalence of quasi-hyperbolicity of a Cayley graph with hyperbolicity of its geometric realisation (Löh, Corollary 6.2.16), and the comparison with the word-metric definition of word-hyperbolicity used here; the metric-space steps belong with Gromov-hyperbolic spaces in Geometry.
+
 - Define, for $c>0$ and $b\ge0$, a $(c,b)$-quasi-geodesic in a metric space $X$ as a $(c,b)$-quasi-isometric embedding of a closed interval into $X$ (Löh, 2022, Definition 4.3.4).
 - Define $X$ to be a $(c,b)$-quasi-geodesic space if any two of its points are the start and end points of some $(c,b)$-quasi-geodesic (Löh, 2022, Definition 4.3.4).
 - Define a triangle of three $(c,b)$-quasi-geodesics $\gamma_0,\gamma_1,\gamma_2$, each ending where the next one starts and $\gamma_2$ ending where $\gamma_0$ starts, to be $\delta$-slim if the image of each $\gamma_j$ lies within distance $\delta$ of the union of the images of the other two (Löh, 2022, Definition 6.2.5).
