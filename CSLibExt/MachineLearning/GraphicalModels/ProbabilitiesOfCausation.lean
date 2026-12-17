@@ -649,6 +649,20 @@ private theorem poc_aux_if_congr (w : ℝ) (A B : Prop) [Decidable A] [Decidable
       exact absurd (h.mpr hB) hA
     · simp only [hA, hB, ite_false]
 
+/-- Consistency at one unit: when the factual treatment is `X t = x`, the intervened outcome
+`X_{t ← x}(u) o` is the factual `X o`, so `X_{t ← x}(u) o = y ∧ X t = x` holds exactly when
+`X t = x ∧ X o = y`. -/
+private theorem counterfactual_outcome_and_treatment_iff_factual (u : (k : Fin n) → U k)
+    (x y : Bool) :
+    (M.counterfactual t x u o = y ∧ M.solve u t = x) ↔ (M.solve u t = x ∧ M.solve u o = y) := by
+  constructor
+  · rintro ⟨h1, h2⟩
+    rw [M.counterfactual_eq_solve h2] at h1
+    exact ⟨h2, h1⟩
+  · rintro ⟨h2, h3⟩
+    rw [M.counterfactual_eq_solve h2]
+    exact ⟨h3, h2⟩
+
 /-- `P(X = x, Y = y)` is the probability of the factual evidence `X t = x ∧ X o = y`. -/
 theorem pxy_cfLaw (x y : Bool) :
     pxy (M.cfLaw μ t o) x y = M.evidenceProb μ (fun v => v t = x ∧ v o = y) := by
@@ -663,18 +677,9 @@ theorem pxy_cfLaw (x y : Bool) :
         (if M.counterfactual t false u o = y ∧ M.solve u t = false then noiseWeight μ u
           else 0) :=
       poc_aux_sum_single_i _ _ _ _
-    have hcons : M.solve u t = false → M.counterfactual t false u o = M.solve u o := by
-      intro h
-      rw [M.counterfactual_eq_solve h]
-    have hiff : (M.counterfactual t false u o = y ∧ M.solve u t = false) ↔
-        (M.solve u t = false ∧ M.solve u o = y) := by
-      constructor
-      · rintro ⟨h1, h2⟩
-        exact ⟨h2, (hcons h2).symm.trans h1⟩
-      · rintro ⟨h2, h3⟩
-        exact ⟨(hcons h2).trans h3, h2⟩
     rw [hcollapse]
-    exact poc_aux_if_congr _ _ _ hiff
+    exact poc_aux_if_congr _ _ _
+      (counterfactual_outcome_and_treatment_iff_factual M t o u false y)
   · show (∑ j, M.cfLaw μ t o y j true) = M.evidenceProb μ (fun v => v t = true ∧ v o = y)
     simp only [cfLaw, evidenceProb, Finset.sum_filter]
     rw [Finset.sum_comm]
@@ -685,18 +690,9 @@ theorem pxy_cfLaw (x y : Bool) :
         (if M.counterfactual t true u o = y ∧ M.solve u t = true then noiseWeight μ u
           else 0) :=
       poc_aux_sum_single_j _ _ _ _
-    have hcons : M.solve u t = true → M.counterfactual t true u o = M.solve u o := by
-      intro h
-      rw [M.counterfactual_eq_solve h]
-    have hiff : (M.counterfactual t true u o = y ∧ M.solve u t = true) ↔
-        (M.solve u t = true ∧ M.solve u o = y) := by
-      constructor
-      · rintro ⟨h1, h2⟩
-        exact ⟨h2, (hcons h2).symm.trans h1⟩
-      · rintro ⟨h2, h3⟩
-        exact ⟨(hcons h2).trans h3, h2⟩
     rw [hcollapse]
-    exact poc_aux_if_congr _ _ _ hiff
+    exact poc_aux_if_congr _ _ _
+      (counterfactual_outcome_and_treatment_iff_factual M t o u true y)
 
 /-- Definition 7 at the `FiniteSCM` level: PN is the conditional counterfactual probability
 `P(X_{t ← false} o = false | X t = true, X o = true)`, both sides with totalized division. -/
@@ -706,17 +702,11 @@ theorem pn_cfLaw : pn (M.cfLaw μ t o) =
   congr 1
   apply Finset.sum_congr rfl
   intro u _
-  have hcons : M.solve u t = true → M.counterfactual t true u o = M.solve u o := by
-    intro h
-    rw [M.counterfactual_eq_solve h]
   have hiff : (M.counterfactual t true u o = true ∧ M.counterfactual t false u o = false ∧
       M.solve u t = true) ↔
       ((M.solve u t = true ∧ M.solve u o = true) ∧ M.counterfactual t false u o = false) := by
-    constructor
-    · rintro ⟨h1, h2, h3⟩
-      exact ⟨⟨h3, (hcons h3).symm.trans h1⟩, h2⟩
-    · rintro ⟨⟨h3, h4⟩, h2⟩
-      exact ⟨(hcons h3).trans h4, h2, h3⟩
+    rw [← counterfactual_outcome_and_treatment_iff_factual M t o u true true, and_right_comm,
+      and_assoc]
   exact poc_aux_if_congr _ _ _ hiff
 
 /-- Definition 8 at the `FiniteSCM` level: PS is the conditional counterfactual probability
@@ -727,17 +717,11 @@ theorem ps_cfLaw : ps (M.cfLaw μ t o) =
   congr 1
   apply Finset.sum_congr rfl
   intro u _
-  have hcons : M.solve u t = false → M.counterfactual t false u o = M.solve u o := by
-    intro h
-    rw [M.counterfactual_eq_solve h]
   have hiff : (M.counterfactual t true u o = true ∧ M.counterfactual t false u o = false ∧
       M.solve u t = false) ↔
       ((M.solve u t = false ∧ M.solve u o = false) ∧ M.counterfactual t true u o = true) := by
-    constructor
-    · rintro ⟨h1, h2, h3⟩
-      exact ⟨⟨h3, (hcons h3).symm.trans h2⟩, h1⟩
-    · rintro ⟨⟨h3, h4⟩, h1⟩
-      exact ⟨h1, (hcons h3).trans h4, h3⟩
+    rw [← counterfactual_outcome_and_treatment_iff_factual M t o u false false]
+    exact and_comm
   exact poc_aux_if_congr _ _ _ hiff
 
 /-- A finite SCM that is monotone in every unit induces a monotone law: eq. (37) implies
@@ -917,32 +901,17 @@ private theorem poc_aux_cf_false (u : (k : Fin 3) → poc_aux_U k) :
 
 private theorem poc_aux_w0 (p : CfLaw) (hp : IsCfLaw p) (b : Bool) :
     ((poc_aux_mu p hp) ⟨0, by decide⟩).weights b = poc_aux_margX p b :=
-  StdSimplex.ofWeights_weights (poc_aux_margX p)
-    (poc_aux_margX_nonneg p hp) (poc_aux_margX_sum p hp) b
+  rfl
 
 private theorem poc_aux_w1 (p : CfLaw) (hp : IsCfLaw p) (x : Unit) :
     ((poc_aux_mu p hp) ⟨1, by decide⟩).weights x = 1 :=
-  StdSimplex.ofWeights_weights (fun _ : Unit => (1 : ℝ))
-    (fun _ => zero_le_one) (by show ∑ _ : Unit, (1 : ℝ) = 1; simp) x
+  rfl
 
 private theorem poc_aux_w2 (p : CfLaw) (hp : IsCfLaw p)
     (a : (Bool × Bool) × (Bool × Bool)) :
     ((poc_aux_mu p hp) ⟨2, by decide⟩).weights a =
       poc_aux_cond p true a.1 * poc_aux_cond p false a.2 :=
-  StdSimplex.ofWeights_weights
-    (fun a : (Bool × Bool) × (Bool × Bool) =>
-      poc_aux_cond p true a.1 * poc_aux_cond p false a.2)
-    (fun a : (Bool × Bool) × (Bool × Bool) => mul_nonneg
-      (poc_aux_cond_nonneg p hp true a.1)
-      (poc_aux_cond_nonneg p hp false a.2))
-    (by
-      show ∑ a : (Bool × Bool) × (Bool × Bool),
-        poc_aux_cond p true a.1 * poc_aux_cond p false a.2 = 1
-      rw [Fintype.sum_prod_type]
-      have hF := poc_aux_cond_sum p hp false
-      have hT := poc_aux_cond_sum p hp true
-      simp only [← Finset.mul_sum, hF, mul_one]
-      exact hT) a
+  rfl
 
 private theorem poc_aux_fin0_eq : (0 : Fin 3) = ⟨0, by decide⟩ := by rfl
 

@@ -265,19 +265,29 @@ private theorem take_drop_eq_of_getElem?_eq {u v : List α} {a ℓ : ℕ}
   · exact h i hi
   · rfl
 
+/-- For lists `u ≡_k v` over a type with decidable equality and a monotone `b : ℕ → ℕ`, there is
+some `j ≤ k` for which dropping `b j` entries and then taking `b (j + 1) - b j` entries gives
+equal lists. -/
+private theorem exists_take_drop_eq_of_hammingLE [DecidableEq α] {k : ℕ} {u v : List α}
+    (h : HammingLE k u v) {b : ℕ → ℕ} (hb : Monotone b) :
+    ∃ j < k + 1, (u.drop (b j)).take (b (j + 1) - b j) = (v.drop (b j)).take (b (j + 1) - b j) := by
+  obtain ⟨huv, hd⟩ := h
+  rw [hammingDist_get_eq_card] at hd
+  obtain ⟨j, hj, hfree⟩ := exists_forall_notMem_Ico hb hd
+  refine ⟨j, hj, take_drop_eq_of_getElem?_eq fun i hi => getElem?_eq_of_notMem huv fun hmem => ?_⟩
+  exact hfree _ hmem (Set.mem_Ico.2 ⟨by omega, by omega⟩)
+
 -- **Lemma 2** (pigeonhole): if `y = y₀ y₁ ⋯ y_k` and `z ≡_k y`, some block `y_i` occurs in `z` at
 -- the position `|y₀ ⋯ y_{i-1}|` where it starts in `y`. (The blocks may be empty.)
 theorem exists_matchAt_of_hammingLE [DecidableEq α] {k : ℕ} {z : List α} {ys : List (List α)}
     (hlen : ys.length = k + 1) (h : HammingLE k z ys.flatten) :
     ∃ i, ∃ hi : i < ys.length, MatchAt ys[i] z (ys.take i).flatten.length := by
-  obtain ⟨hzy, hd⟩ := h
-  rw [hammingDist_get_eq_card] at hd
   have hb : Monotone fun i => (ys.take i).flatten.length := by
     intro i j hij
     dsimp only
     rw [← Nat.add_sub_cancel' hij, List.take_add, List.flatten_append, List.length_append]
     exact Nat.le_add_right _ _
-  obtain ⟨j, hj, hfree⟩ := exists_forall_notMem_Ico hb hd
+  obtain ⟨j, hj, heq⟩ := exists_take_drop_eq_of_hammingLE h hb
   have hj' : j < ys.length := by omega
   have hsucc : (ys.take (j + 1)).flatten.length = (ys.take j).flatten.length + ys[j].length := by
     rw [List.take_add_one, List.getElem?_eq_getElem hj', Option.toList_some, List.flatten_append,
@@ -285,15 +295,11 @@ theorem exists_matchAt_of_hammingLE [DecidableEq α] {k : ℕ} {z : List α} {ys
   have hsplit : ys.flatten = (ys.take j).flatten ++ (ys[j] ++ (ys.drop (j + 1)).flatten) := by
     rw [← List.flatten_cons, ← List.drop_eq_getElem_cons hj', ← List.flatten_append,
       List.take_append_drop]
-  have hblock : (ys.flatten.drop (ys.take j).flatten.length).take ys[j].length = ys[j] := by
-    rw [hsplit, List.drop_left, List.take_left]
   refine ⟨j, hj', ?_, ?_⟩
-  · rw [hzy, hsplit, List.length_append]
+  · rw [h.1, hsplit, List.length_append]
     exact Nat.le_add_right _ _
-  · rw [List.prefix_iff_eq_take]
-    conv_lhs => rw [← hblock]
-    refine take_drop_eq_of_getElem?_eq fun i hi => (getElem?_eq_of_notMem hzy fun hmem => ?_).symm
-    exact hfree _ hmem (Set.mem_Ico.2 ⟨by omega, by rw [hsucc]; omega⟩)
+  · rw [hsucc, Nat.add_sub_cancel_left, hsplit, List.drop_left, List.take_left] at heq
+    rw [List.prefix_iff_eq_take, heq]
 
 /-! ### Evenly spread cut points (Lemma 3) -/
 
@@ -456,11 +462,9 @@ theorem exists_fragment_matchAt [DecidableEq α] {x : List α} (hx : x ≠ []) (
   have hm : 0 < x.length := List.length_pos_iff.2 hx
   obtain ⟨a, ha, hwin⟩ := exists_consecutive_cutPoint (k := k) hm
     (show s + x.length ≤ 2 * x.length - 1 by omega)
-  obtain ⟨huv, hd⟩ := h
-  rw [hammingDist_get_eq_card] at hd
   have hb : Monotone fun j => cutPoint x.length k (a + j) - s := fun _ _ hij =>
     Nat.sub_le_sub_right (monotone_cutPoint x.length k (by omega)) s
-  obtain ⟨j, hj, hfree⟩ := exists_forall_notMem_Ico hb hd
+  obtain ⟨j, hj, heq⟩ := exists_take_drop_eq_of_hammingLE h hb
   obtain ⟨hsi, hi1⟩ := hwin (a + j) (by omega) (by omega)
   refine ⟨a + j, by omega, hsi, hi1, ?_, ?_⟩
   · have := monotone_cutPoint x.length k (show a + j ≤ a + j + 1 by omega)
@@ -470,14 +474,10 @@ theorem exists_fragment_matchAt [DecidableEq α] {x : List α} (hx : x ≠ []) (
     rw [take_drop_doubledPattern hs] at hfrag
     have htext := take_drop_eq_take_drop_window (t.drop p) (Nat.zero_le (cutPoint x.length k
       (a + j) - s)) (show cutPoint x.length k (a + j + 1) - s ≤ 0 + x.length by omega)
-    rw [List.drop_zero, List.drop_drop,
-      show cutPoint x.length k (a + j + 1) - s - (cutPoint x.length k (a + j) - s) =
-        cutPoint x.length k (a + j + 1) - cutPoint x.length k (a + j) by omega,
-      Nat.sub_zero] at htext
+    rw [List.drop_zero, List.drop_drop, Nat.sub_sub_sub_cancel_right hsi, Nat.sub_zero] at htext
+    rw [Nat.sub_sub_sub_cancel_right hsi] at heq
     rw [fragment, hfrag, htext]
-    refine take_drop_eq_of_getElem?_eq fun i hi => (getElem?_eq_of_notMem huv fun hmem => ?_).symm
-    exact hfree _ hmem
-      (Set.mem_Ico.2 ⟨by omega, show _ < cutPoint x.length k (a + j + 1) - s by omega⟩)
+    exact heq.symm
 
 -- Every fragment is at least `⌊(2m-1)/(2k+4)⌋` long.
 theorem div_le_length_fragment (x : List α) {k i : ℕ} (hi : i < 2 * k + 4) :

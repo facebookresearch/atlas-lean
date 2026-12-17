@@ -450,14 +450,14 @@ private lemma hasDerivAt_Ffun {x0 R : ℝ} (hR0 : 0 < R) (hR1 : R < 1) (hx0 : |x
   rw [efun] at hmain
   exact hmain
 
-private lemma hasDerivAt_Dfun {x0 R : ℝ} (_hR0 : 0 < R) (hR1 : R < 1)
+private lemma hasDerivAt_Dfun {x0 R : ℝ} (hR1 : R < 1)
     (hx0 : |x0| < R) :
     HasDerivAt (fun x => chapter9Entry8Dilog x)
       (∑' n, x0 ^ n / (((n + 1 : ℕ)) : ℝ)) x0 := by
   have hx01 : |x0| < 1 := lt_trans hx0 hR1
   simpa only [chapter9Entry8Dilog] using Real.hasDerivAt_li2PowerSeries_tsum hx01
 
-private lemma hasDerivAt_Gfun {x0 R : ℝ} (hR0 : 0 < R) (hR1 : R < 1) (hx0 : |x0| < R) :
+private lemma hasDerivAt_Gfun {x0 R : ℝ} (hR1 : R < 1) (hx0 : |x0| < R) :
     HasDerivAt (fun x => (1 / 8 : ℝ) * (Real.log (1 - x)) ^ 2
         + (1 / 2 : ℝ) * chapter9Entry8Dilog x)
       ((1 / 8 : ℝ) * ((-1 / (1 - x0)) * Real.log (1 - x0)
@@ -480,7 +480,7 @@ private lemma hasDerivAt_Gfun {x0 R : ℝ} (hR0 : 0 < R) (hR1 : R < 1) (hx0 : |x
     exact h
   have hL2 := hL'.mul hL'
   have hG1 := hL2.const_mul (1 / 8 : ℝ)
-  have hD := (hasDerivAt_Dfun hR0 hR1 hx0).const_mul (1 / 2 : ℝ)
+  have hD := (hasDerivAt_Dfun hR1 hx0).const_mul (1 / 2 : ℝ)
   have hG := hG1.add hD
   have efunG : ((fun y : ℝ => (1 / 8 : ℝ)
           * (((fun x => Real.log (1 - x)) * (fun x => Real.log (1 - x))) y))
@@ -701,7 +701,7 @@ theorem ramanujan_part1_ch9_entry8_arcsin (x : ℝ) (hx : |x| < 1) :
     have hR1 : (|t| + 1) / 2 < 1 := by linarith
     have htR : |t| < (|t| + 1) / 2 := by linarith
     have hF := hasDerivAt_Ffun hR0 hR1 htR
-    have hG := hasDerivAt_Gfun hR0 hR1 htR
+    have hG := hasDerivAt_Gfun hR1 htR
     have hsub := hF.sub hG
     have hFG : (∑' n, chapter9OddHarmonic (n + 1) * (t / (2 - t)) ^ (2 * n)
           * (2 / (2 - t) ^ 2))

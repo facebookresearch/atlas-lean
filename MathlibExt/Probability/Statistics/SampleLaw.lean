@@ -68,7 +68,7 @@ is the population integral `∫ g dν`. Independence is unnecessary (linearity o
 (`integral_sample_mean`) only). Proved directly; `hasLaw_statistic` is not used. -/
 theorem integral_empiricalMean_of_common_marginals
     {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {ν : Measure S} [IsProbabilityMeasure ν]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {ν : Measure S}
     {n : ℕ} (hn : 0 < n) {g : S → ℝ} (hg : Integrable g ν)
     {X : Fin n → Ω → S} (hlaw : ∀ i, HasLaw (X i) ν μ) :
     ∫ ω, (∑ i, g (X i ω)) / n ∂μ = ∫ s, g s ∂ν := by

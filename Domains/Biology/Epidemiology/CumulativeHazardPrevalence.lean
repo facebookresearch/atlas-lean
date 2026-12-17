@@ -140,17 +140,22 @@ theorem continuous_probEverInfected (hloc : LocallyIntegrable hazard) (T : ℝ) 
   rw [h']
   exact continuous_const.sub (Real.continuous_exp.comp h)
 
+/-- The survival factor is multiplicative over adjacent intervals: for a locally integrable
+hazard and all real `a`, `b`, `c`, `exp (-H(a, c)) = exp (-H(a, b)) * exp (-H(b, c))`, with
+`H(s, t) = ∫ u in s..t, hazard u`. -/
+private theorem exp_neg_integral_add (hloc : LocallyIntegrable hazard) (a b c : ℝ) :
+    Real.exp (-∫ u in a..c, hazard u) =
+      Real.exp (-∫ u in a..b, hazard u) * Real.exp (-∫ u in b..c, hazard u) := by
+  rw [← intervalIntegral.integral_add_adjacent_intervals
+    (intervalIntegrable_of_locallyIntegrable hloc a b)
+    (intervalIntegrable_of_locallyIntegrable hloc b c), neg_add, Real.exp_add]
+
 -- The increment of `P(·, T)` between the ages `a` and `a'`: the cohort of age `a'` is exposed
 -- over `[T - a', T - a]` as well.
 theorem probEverInfected_sub (hloc : LocallyIntegrable hazard) (a a' T : ℝ) :
     probEverInfected hazard a' T - probEverInfected hazard a T =
       Real.exp (-∫ u in T - a..T, hazard u) * (1 - Real.exp (-∫ u in T - a'..T - a, hazard u)) := by
-  have hsplit : ∫ u in T - a'..T, hazard u =
-      (∫ u in T - a'..T - a, hazard u) + ∫ u in T - a..T, hazard u :=
-    (intervalIntegral.integral_add_adjacent_intervals
-      (intervalIntegrable_of_locallyIntegrable hloc _ _)
-      (intervalIntegrable_of_locallyIntegrable hloc _ _)).symm
-  rw [probEverInfected, probEverInfected, hsplit, neg_add, Real.exp_add]
+  rw [probEverInfected, probEverInfected, exp_neg_integral_add hloc (T - a') (T - a) T]
   ring
 
 theorem probEverInfected_lt_iff (hloc : LocallyIntegrable hazard) (a a' T : ℝ) :
@@ -210,6 +215,16 @@ theorem age_monotonicity (hnonneg : ∀ u, 0 ≤ hazard u) (hloc : LocallyIntegr
         (ae_of_all _ hnonneg) (intervalIntegrable_of_locallyIntegrable hloc _ _)]
   · simp only [StrictMonoOn, probEverInfected_lt_iff hloc]
 
+/-- If `hazard = c` on `[s, t]` and `s ≤ t`, then `∫ u in s..t, hazard u = c * (t - s)`. -/
+private theorem integral_eq_mul_of_eq_const {s t c : ℝ} (hst : s ≤ t)
+    (hc : ∀ u ∈ Icc s t, hazard u = c) : ∫ u in s..t, hazard u = c * (t - s) := by
+  rw [intervalIntegral.integral_congr (g := fun _ => c), intervalIntegral.integral_const,
+    smul_eq_mul]
+  · ring
+  · intro u hu
+    rw [uIcc_of_le hst] at hu
+    exact hc u hu
+
 /-- **Constant hazard and its inversion.** If the hazard is constant, `λ u = c`, on the calendar
 interval `[T - a, T]` of the life of a person of age `a ≥ 0` at time `T` (in particular if
 `λ ≡ c`), then `P(a, T) = probEverInfected λ a T = 1 - e^{-c a}`, and, if `a > 0`,
@@ -223,15 +238,8 @@ force of infection `λ` is `1 - e^{-λ a}`. -/
 theorem constant_hazard {c a T : ℝ} (ha : 0 ≤ a) (hc : ∀ u ∈ Icc (T - a) T, hazard u = c) :
     probEverInfected hazard a T = 1 - Real.exp (-(c * a)) ∧
       (0 < a → c = -Real.log (1 - probEverInfected hazard a T) / a) := by
-  have hint : ∫ u in T - a..T, hazard u = c * a := by
-    rw [intervalIntegral.integral_congr (g := fun _ => c), intervalIntegral.integral_const,
-      smul_eq_mul]
-    · ring
-    · intro u hu
-      rw [uIcc_of_le (by linarith)] at hu
-      exact hc u hu
   have hP : probEverInfected hazard a T = 1 - Real.exp (-(c * a)) := by
-    rw [probEverInfected, hint]
+    rw [probEverInfected, integral_eq_mul_of_eq_const (by linarith) hc, sub_sub_cancel]
   refine ⟨hP, fun ha' => ?_⟩
   rw [hP, sub_sub_cancel, Real.log_exp, neg_neg, mul_div_assoc, div_self ha'.ne', mul_one]
 
@@ -282,21 +290,12 @@ theorem annual_risk (hloc : LocallyIntegrable hazard) (u : ℝ) :
       (∀ c, 0 ≤ c → c - c ^ 2 / 2 ≤ 1 - Real.exp (-c) ∧ 1 - Real.exp (-c) ≤ c) ∧
       (fun c => 1 - Real.exp (-c)) ~[𝓝 0] id := by
   refine ⟨fun x => ?_, fun c hc => ?_, fun c hc => ⟨sub_sq_div_two_le_one_sub_exp_neg hc, ?_⟩, ?_⟩
-  · have hsplit : ∫ v in u - x..u + 1, hazard v =
-        (∫ v in u - x..u, hazard v) + ∫ v in u..u + 1, hazard v :=
-      (intervalIntegral.integral_add_adjacent_intervals
-        (intervalIntegrable_of_locallyIntegrable hloc _ _)
-        (intervalIntegrable_of_locallyIntegrable hloc _ _)).symm
-    have he : u + 1 - (x + 1) = u - x := by ring
-    rw [one_sub_probEverInfected, probEverInfected, probEverInfected, he, hsplit, neg_add,
-      Real.exp_add]
+  · have he : u + 1 - (x + 1) = u - x := by ring
+    rw [one_sub_probEverInfected, probEverInfected, probEverInfected, he,
+      exp_neg_integral_add hloc (u - x) u (u + 1)]
     field_simp
     ring
-  · rw [intervalIntegral.integral_congr (g := fun _ => c), intervalIntegral.integral_const,
-      smul_eq_mul, add_sub_cancel_left, one_mul]
-    intro v hv
-    rw [uIcc_of_le (by linarith)] at hv
-    exact hc v hv
+  · rw [integral_eq_mul_of_eq_const (by linarith) hc, add_sub_cancel_left, mul_one]
   · linarith [Real.one_sub_le_exp_neg c]
   · -- `1 - e^{-c}` has derivative `1` at `0` and vanishes there.
     have h : HasDerivAt (fun c => 1 - Real.exp (-c)) 1 0 := by
@@ -443,18 +442,13 @@ theorem prob_infected {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsPro
     have hset : {ω | u < τ ω} ∩ {ω | τ ω ≤ u + 1} = {ω | u < τ ω} \ {ω | u + 1 < τ ω} := by
       ext ω
       simp
-    have hsplit : ∫ v in T - a..u + 1, hazard v =
-        (∫ v in T - a..u, hazard v) + ∫ v in u..u + 1, hazard v :=
-      (intervalIntegral.integral_add_adjacent_intervals
-        (intervalIntegrable_of_locallyIntegrable hloc _ _)
-        (intervalIntegrable_of_locallyIntegrable hloc _ _)).symm
     rw [measureReal_def, cond_apply hmeas, ENNReal.toReal_mul, ENNReal.toReal_inv, hset,
       ← measureReal_def, ← measureReal_def,
       measureReal_sdiff (s₁ := {ω | u < τ ω}) (s₂ := {ω | u + 1 < τ ω})
         (fun ω (hω : u + 1 < τ ω) => (show u < τ ω by linarith)) (hτ measurableSet_Ioi)
         (measure_ne_top _ _)]
     change (S u)⁻¹ * (S u - S (u + 1)) = _
-    rw [hSu, hSu1, hsplit, neg_add, Real.exp_add]
+    rw [hSu, hSu1, exp_neg_integral_add hloc (T - a) u (u + 1)]
     field_simp
 
 end Domains.Biology.Epidemiology.CumulativeHazardPrevalence

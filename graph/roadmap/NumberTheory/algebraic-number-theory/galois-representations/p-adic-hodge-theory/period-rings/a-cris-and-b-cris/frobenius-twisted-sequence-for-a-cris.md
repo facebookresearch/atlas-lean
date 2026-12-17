@@ -19,6 +19,8 @@ A good expansion states and links:
 - the solvability in $W(R)$ of $\varphi(y) - q'^j y = b$ for $b \in W(R)$ and $j \ge 1$, used without proof: reduce mod $p$ to $y^p - \bar q'^j y = \bar b$ in $R$, solvable since $\operatorname{Frac} R$ is algebraically closed ([The fraction field of R is algebraically closed](../ring-r-and-b-dr/frac-r-is-algebraically-closed.md)) and $R$ is integrally closed, then lift by $p$-adic successive approximation in $W(R)$;
 - the reduction of surjectivity to a congruence mod $p$, using $p$-adic completeness.
 
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §7.2.3, Propositions 7.24 and 7.25 with proofs (pp. 168–169); item (3) of Proposition 7.25 is printed with "(q − 1)m < r", read here as $(p-1)m < r$, the condition of Proposition 7.24.

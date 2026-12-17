@@ -214,13 +214,12 @@ theorem isDominating_iff_forall_vertexDominationState_ne_uncovered (G : SimpleGr
   refine forall_congr' fun v => ?_
   split_ifs with h₁ h₂ <;> simp_all
 
-set_option linter.unusedDecidableInType false in
 /-- **The domination polynomial at one counts dominating sets.** For every finite graph $G$, the
 value at $1$ of the domination polynomial of $G$ equals the number of dominating sets of $G$.
 
 Source: Stephan Mertens, *Domination Polynomials of the Grid, the Cylinder, the Torus, and the
 King Graph*, Journal of Integer Sequences 27 (2024), Article 24.7.6, Section 1. -/
-theorem dominationPolynomial_eval_one [Fintype W] [DecidableEq W] (G : SimpleGraph W)
+theorem dominationPolynomial_eval_one [Fintype W] (G : SimpleGraph W)
     [DecidablePred fun S : Finset W => G.IsDominating (S : Set W)] :
     (dominationPolynomial G).eval 1 =
       (((Finset.univ : Finset (Finset W)).filter

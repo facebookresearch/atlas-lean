@@ -97,7 +97,7 @@ def shb_pathMapLe {H G : SimpleGraph V} (hHG : H ≤ G) {x y : V} :
     H.Path x y → G.Path x y := fun p =>
   ⟨p.1.mapLe hHG, p.2.mapLe hHG⟩
 
-omit [Fintype V] [DecidableEq V] in
+omit [Fintype V] [DecidableEq V] [LinearOrder V] in
 lemma shb_pathMapLe_injective {H G : SimpleGraph V} (hHG : H ≤ G)
     {x y : V} : Function.Injective (shb_pathMapLe hHG : H.Path x y → G.Path x y) := by
   intro p q hpq
@@ -123,7 +123,7 @@ noncomputable def shb_restrictBackbonePath
     exact hSupp e (Nat.ne_of_gt (hp e he).pos)
   exact ⟨p.1.transfer H he, p.2.transfer he⟩
 
-omit [Fintype V] [DecidableEq V] in
+omit [Fintype V] [DecidableEq V] [LinearOrder V] in
 lemma shb_mapLe_restrictBackbonePath
     {H G : SimpleGraph V} [DecidableRel G.Adj]
     (hHG : H ≤ G) (n : Current V) (hSupp : shb_CurrentSupportedOn H n)
@@ -136,7 +136,7 @@ lemma shb_mapLe_restrictBackbonePath
   rw [SimpleGraph.Walk.support_mapLe_eq_support]
   exact SimpleGraph.Walk.support_transfer _ _
 
-omit [Fintype V] [DecidableEq V] in
+omit [Fintype V] [DecidableEq V] [LinearOrder V] in
 lemma shb_restrictBackbonePath_isBackbone
     {H G : SimpleGraph V} [DecidableRel G.Adj]
     (hHG : H ≤ G) (n : Current V) (hSupp : shb_CurrentSupportedOn H n)
@@ -146,7 +146,7 @@ lemma shb_restrictBackbonePath_isBackbone
   apply hp e
   simpa [shb_restrictBackbonePath, SimpleGraph.Walk.edges_transfer] using he
 
-omit [Fintype V] [DecidableEq V] in
+omit [Fintype V] [DecidableEq V] [LinearOrder V] in
 lemma shb_mapLe_isBackboneOf
     {H G : SimpleGraph V} (hHG : H ≤ G) (n : Current V) {x y : V}
     (p : H.Path x y) (hp : shb_IsBackboneOf H n x y p) :
@@ -157,6 +157,7 @@ lemma shb_mapLe_isBackboneOf
   simpa only [SimpleGraph.Walk.edges_mapLe_eq_edges] using he
 
 /-! ## C. Compatibility of the selector with subgraphs -/
+omit [LinearOrder V] in
 lemma shb_backboneSet_nonempty_iff_of_supported
     {H G : SimpleGraph V} [DecidableRel H.Adj] [DecidableRel G.Adj]
     (hHG : H ≤ G) (n : Current V) (hSupp : shb_CurrentSupportedOn H n)
@@ -217,6 +218,7 @@ lemma shb_backboneSelectSupport_mapLe
       fun hg => hH (hne.mpr hg)
     rw [dite_eq_right hH, dite_eq_right hG, Option.map_none]
 
+omit [LinearOrder V] in
 lemma shb_ofEdgeFun_supportedOn
     (H : SimpleGraph V) [DecidableRel H.Adj]
     (m : H.edgeFinset → ℕ) :
