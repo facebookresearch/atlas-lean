@@ -25,6 +25,13 @@ Here $I_p(X)$ consists of all holomorphic germs vanishing on $X$ near $p$, and p
 
 Attach the local holomorphic labeling off the discriminant (Theorem 6.3.3 and its preceding local-root results), bounded extension of the symmetric component coefficients across it, the regular-locus density step, and the divisibility step of Theorem 6.6.1 left as Exercise 6.6.3 (pp. 188–190).
 
+- Prove that if $X$ is a pure codimension-one subvariety of a polydisc $U'\times D$ on which a Weierstrass polynomial $P$ vanishes, $E\subset U'$ is the discriminant set of $P$, and $X'$ is a topological component of $X\setminus(E\times D)$, then near each of its points $X'$ is the graph over $U'\setminus E$ of a holomorphic function (stated without proof in Lebl, 2026, §6.6, proof of Theorem 6.6.1, with Theorem 6.3.3, p. 188).
+- Prove that $X'$ consists of regular points of $X$ of dimension $n-1$ (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 188).
+- Prove that if $\alpha_1(z'),\dots,\alpha_k(z')$ are the distinct zeros above $z'\in U'\setminus E$ that lie in $X'$, then the coefficients $g_\ell$ of $F(z',z_n)=\prod_{\ell=1}^k\bigl(z_n-\alpha_\ell(z')\bigr)=z_n^k+\sum_{\ell=0}^{k-1}g_\ell(z')z_n^\ell$ are well defined and holomorphic on $U'\setminus E$ (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 188).
+- Prove that these coefficients are bounded on $U'\setminus E$ (stated without proof in Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 188).
+- Prove that these coefficients extend to holomorphic functions on $U'$ (Lebl, 2026, §6.6, proof of Theorem 6.6.1, p. 188, with Theorem 1.6.1, pp. 40–41).
+- Prove that no nonempty open subset of $X_{\mathrm{reg}}$ lies entirely in $E\times D$ (stated without proof in Lebl, 2026, §6.6, proof of Theorem 6.6.1 and Exercise 6.6.4, pp. 189–190).
+
 ## Related topics
 
 - [The analytic Nullstellensatz](../../analytic-nullstellensatz/vanishing-ideal-zero-set-eq-radical.md): the analytic Nullstellensatz identifies the radical of an ideal; it does not itself assert a principal generator for all pure codimension-one germs.
