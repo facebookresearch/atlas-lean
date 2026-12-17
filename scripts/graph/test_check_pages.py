@@ -216,14 +216,12 @@ class GraphFolder(Fixture):
 
 
 class NoCleanPassOnAWrongRoot(unittest.TestCase):
-    """check_pages, sync_wiki and graph_batch, run by their paths in scripts/graph/ and through the shims at the old
-    paths, refuse a tree with no roadmap, or a checkout whose layout is not the data's (scripts of one layout laid
-    over data of the other), loudly, rather than report "0 pages" or "in step"."""
+    """check_pages, sync_wiki and graph_batch refuse a tree with no roadmap, or a checkout whose layout is not the
+    data's (scripts of one layout laid over data of the other), loudly, rather than report "0 pages" or "in step"."""
 
     MODULES = ("graph/check_pages.py", "graph/card_moves.py", "graph/generate_wiki.py", "graph/graph_batch.py",
                "graph/sync_wiki.py", "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py",
-               "website/check_blueprint_site.py", "landing/merged_list.py",
-               "check_pages.py", "sync_wiki.py", "graph_batch.py")
+               "graph/page_markup.py", "graph/site_markdown.yml", "landing/merged_list.py")
 
     def setUp(self) -> None:
         self.root = Path(tempfile.mkdtemp(prefix="wrong-root-test-")).resolve()
@@ -232,9 +230,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
         for name in self.MODULES:
             (self.root / "scripts" / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(scripts / name, self.root / "scripts" / name)
-        (self.root / "website").mkdir()
-        shutil.copyfile(scripts.parent / "website" / "mkdocs.yml", self.root / "website" / "mkdocs.yml")
-        (self.root / ".gitignore").write_text("__pycache__/\nscripts/\nwebsite/\n")
+        (self.root / ".gitignore").write_text("__pycache__/\nscripts/\n")
         self.git("init", "-q", "-b", "main")
 
     def git(self, *args: str) -> str:
@@ -254,23 +250,17 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
                               env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
 
     def refused(self, base: str, message: str) -> None:
-        for path in ("scripts/graph/check_pages.py", "scripts/check_pages.py"):
-            with self.subTest(path=path):
-                ran = self.run_tool(path, "--base", base, "--head", "HEAD")
-                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
-                self.assertIn(message, ran.stderr)
-                self.assertNotIn("0 pages", ran.stdout)
-        for path in ("scripts/graph/sync_wiki.py", "scripts/sync_wiki.py"):
-            with self.subTest(path=path):
-                ran = self.run_tool(path, "declarations", "--base", base, "--check")
-                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
-                self.assertIn(message, ran.stderr)
-                self.assertNotIn("In step: yes", ran.stdout)
-        for path in ("scripts/graph/graph_batch.py", "scripts/graph_batch.py"):
-            with self.subTest(path=path):
-                ran = self.run_tool(path, "base")
-                self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
-                self.assertIn(message, ran.stderr)
+        ran = self.run_tool("scripts/graph/check_pages.py", "--base", base, "--head", "HEAD")
+        self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+        self.assertIn(message, ran.stderr)
+        self.assertNotIn("0 pages", ran.stdout)
+        ran = self.run_tool("scripts/graph/sync_wiki.py", "declarations", "--base", base, "--check")
+        self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+        self.assertIn(message, ran.stderr)
+        self.assertNotIn("In step: yes", ran.stdout)
+        ran = self.run_tool("scripts/graph/graph_batch.py", "base")
+        self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)
+        self.assertIn(message, ran.stderr)
 
     def test_a_head_with_a_file_left_under_blueprint_after_the_move_is_refused(self) -> None:
         # A pull request made before the move adds a links file under blueprint/ and merges after it: the head has both
@@ -293,9 +283,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
         self.commit({"blueprint/roadmap/README.md": "# Roadmap\n", "blueprint/links/roadmap.jsonl": ""})
         message = f"the commit {base} has neither graph/roadmap nor blueprint/roadmap"
         for argv in (("scripts/graph/check_pages.py", "--base", base, "--head", "HEAD"),
-                     ("scripts/check_pages.py", "--base", base, "--head", "HEAD"),
-                     ("scripts/graph/sync_wiki.py", "declarations", "--base", base, "--check"),
-                     ("scripts/sync_wiki.py", "declarations", "--base", base, "--check")):
+                     ("scripts/graph/sync_wiki.py", "declarations", "--base", base, "--check")):
             with self.subTest(argv=argv):
                 ran = self.run_tool(*argv)
                 self.assertEqual(ran.returncode, 2, ran.stdout + ran.stderr)

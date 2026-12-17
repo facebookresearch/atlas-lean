@@ -32,22 +32,22 @@ $C \varepsilon^{-d}$, the pair $(d, C)$ witnessing that bound.
 
 *The value of $\log 0$.* That any value of $\log 0$ in $[-\infty, 0]$ gives the same $d$ is shown in the Expansion.
 
-*The source.* Bubeck, Munos, Stoltz and Szepesvári define the packing number by "$N(\mathcal X, \ell, \varepsilon)$ is
-the largest integer $k$ such that there exists $k$ disjoint $\ell$-open balls with radius $\varepsilon$ contained in
-$\mathcal X$" (Definition 4, p. 1669), which presupposes such a largest integer. They state Definition 5 as "For $c > 0$
-the $c$–near-optimality dimension of $f$ w.r.t. $\ell$ equals"
-$\max\{0, \limsup_{\varepsilon \to 0} \ln N(\mathcal X_{c\varepsilon}, \ell, \varepsilon)/\ln(\varepsilon^{-1})\}$
-(Section 4.2, p. 1669), and do not say how $\ln 0$ is read. Of their Example 3, $f(x) = 1 - \|x\|^a$ on
+*The source.* In Bubeck, Munos, Stoltz and Szepesvári's Definition 4 (p. 1669), $N(\mathcal X, \ell, \varepsilon)$ is the
+greatest integer $k$ for which $\mathcal X$ contains $k$ pairwise disjoint open $\ell$-balls of radius $\varepsilon$, which
+takes for granted that such a greatest integer exists. Their Definition 5 (Section 4.2, p. 1669) sets the
+$c$–near-optimality dimension of $f$ relative to $\ell$, for $c > 0$, equal to
+$\max\{0, \limsup_{\varepsilon \to 0} \ln N(\mathcal X_{c\varepsilon}, \ell, \varepsilon)/\ln(\varepsilon^{-1})\}$, and they
+do not say how $\ln 0$ is read. Their Example 3 takes $f(x) = 1 - \|x\|^a$ on
 $\mathcal X = [0, 1]^D$ for some $a \ge 1$ and some norm $\|\cdot\|$ on $\mathbb R^D$, with $\ell(x, y) = \|x - y\|^a$,
-they write: "Here we claim that the $c$–near-optimality dimension (for any $c > 0$) of $f$ w.r.t. $\ell$ is $0$." Its
-proof sketch reads: "The set $\mathcal X_{c\varepsilon}$ is the $\|\cdot\|$-ball with center $0$ and radius
-$(c\varepsilon)^{1/a}$, that is, the $\ell$-ball with center $0$ and radius $c\varepsilon$. Its $\varepsilon$-packing
-number w.r.t. $\ell$ is bounded by a constant depending only on $D$, $c$ and $a$; hence, the value $0$ for the
-near-optimality dimension w.r.t. the dissimilarity $\ell$" (Example 3, Section 4.2, p. 1669).
+and asserts that the $c$–near-optimality dimension of $f$ relative to $\ell$ is $0$ whatever $c > 0$ is. The sketch they
+give (Example 3, Section 4.2, p. 1669) observes that $\mathcal X_{c\varepsilon}$ is the $\|\cdot\|$-ball about $0$ of
+radius $(c\varepsilon)^{1/a}$, which is also the $\ell$-ball about $0$ of radius $c\varepsilon$, and that its
+$\varepsilon$-packing number for $\ell$ stays below a constant that depends on $D$, $c$ and $a$ alone, so the dimension
+relative to the dissimilarity $\ell$ is $0$.
 
 *The setting.* The source defines the dimension for the mean-payoff function of its reward laws, probability laws
-supported in $[0, 1]$ at the arms of a measurable space (Section 2, p. 1659), and for $c > 0$: "For $c > 0$ the
-$c$–near-optimality dimension of $f$ w.r.t. $\ell$ equals" (Definition 5, p. 1669). This page takes any family of
+supported in $[0, 1]$ at the arms of a measurable space (Section 2, p. 1659), and only for $c > 0$ (Definition 5,
+p. 1669). This page takes any family of
 measures on $[0, 1]$ indexed by a set, and every real $c$. For the [noisy evaluations](noisy-evaluations.md) of the
 interaction pages, a Markov kernel, the family is $x \mapsto \nu_x$.
 

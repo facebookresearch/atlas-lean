@@ -19,7 +19,7 @@ The page adds the assumption that $p \le 1$ and the assumption that the $t$ runs
 
 ## Depends on
 
-- [Las Vegas and Monte Carlo algorithms](../las-vegas-and-monte-carlo-algorithms.md)
+- [Las Vegas and Monte Carlo algorithms](../las-vegas-and-monte-carlo-algorithms-in-machine-models.md)
 - [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
