@@ -82,6 +82,16 @@ private theorem sum_eq_and_mem [DecidableEq A] (labels : Finset A) (x y : A) :
     simp
   · simp [hxy]
 
+/-- For a finite index type `ι` with decidable equality and values in a commutative semiring,
+summing `(∏ i, f i (θ i)) * ∏ i, g i (θ i)` over all choice functions `θ ∈ Fintype.piFinset t`
+gives `∏ i, ∑ x ∈ t i, f i x * g i x`. -/
+private theorem sum_piFinset_prod_mul_prod {ι κ M : Type*} [Fintype ι] [DecidableEq ι]
+    [CommSemiring M] (t : ι → Finset κ) (f g : ι → κ → M) :
+    (∑ θ ∈ Fintype.piFinset t, (∏ i, f i (θ i)) * ∏ i, g i (θ i)) =
+      ∏ i, ∑ x ∈ t i, f i x * g i x := by
+  simp_rw [← Finset.prod_mul_distrib]
+  exact (Finset.prod_univ_sum t fun i x => f i x * g i x).symm
+
 /-- The interaction between increasing rows is the rectangle-kernel product times vertical
 equality indicators. For finite alphabets, an equal vertical value contributes only when it is
 in `labels`. -/
@@ -107,16 +117,9 @@ theorem gridRowNetwork_interaction [Fintype ρ] [LinearOrder ρ]
       (∑ θ ∈ Fintype.piFinset (fun _ : γ => labels),
           (∏ i, if z i (b, i) = θ i then (1 : ℤ) else 0) *
             ∏ i, if z' i (a, i) = θ i then 1 else 0) =
-        ∏ i, if z i (b, i) = z' i (a, i) ∧ z i (b, i) ∈ labels then 1 else 0 := by
-    simp_rw [← Finset.prod_mul_distrib]
-    calc
-      _ = ∏ i, ∑ θ ∈ labels,
-          (if z i (b, i) = θ then (1 : ℤ) else 0) *
-            if z' i (a, i) = θ then 1 else 0 :=
-        (Finset.prod_univ_sum (fun _ : γ => labels) fun i θ =>
-          (if z i (b, i) = θ then (1 : ℤ) else 0) *
-            if z' i (a, i) = θ then 1 else 0).symm
-      _ = _ := Fintype.prod_congr _ _ fun i => sum_eq_and_mem labels _ _
+        ∏ i, if z i (b, i) = z' i (a, i) ∧ z i (b, i) ∈ labels then 1 else 0 :=
+    (sum_piFinset_prod_mul_prod _ _ _).trans
+      (Fintype.prod_congr _ _ fun i => sum_eq_and_mem labels _ _)
   have hcut :
       (∑ θ ∈ Fintype.piFinset
           (fun k : {k : γ × γ // k ∈ orderedPairs γ} => cutLabels ((a, b), k)),
@@ -129,42 +132,14 @@ theorem gridRowNetwork_interaction [Fintype ρ] [LinearOrder ρ]
         ∏ k : {k : γ × γ // k ∈ orderedPairs γ},
           G ((a, b), k)
             (z k.1.1 (b, k.1.2)) (z k.1.2 (b, k.1.1))
-            (z' k.1.1 (a, k.1.2)) (z' k.1.2 (a, k.1.1)) := by
-    simp_rw [← Finset.prod_mul_distrib]
-    calc
-      _ = ∏ k : {k : γ × γ // k ∈ orderedPairs γ},
-          ∑ θ ∈ cutLabels ((a, b), k),
-            top ((a, b), k) (z k.1.1 (b, k.1.2))
-                (z k.1.2 (b, k.1.1)) θ *
-              bottom ((a, b), k) (z' k.1.1 (a, k.1.2))
-                (z' k.1.2 (a, k.1.1)) θ :=
-        (Finset.prod_univ_sum
-          (fun k : {k : γ × γ // k ∈ orderedPairs γ} => cutLabels ((a, b), k))
-          fun k θ =>
-            top ((a, b), k) (z k.1.1 (b, k.1.2))
-                (z k.1.2 (b, k.1.1)) θ *
-              bottom ((a, b), k) (z' k.1.1 (a, k.1.2))
-                (z' k.1.2 (a, k.1.1)) θ).symm
-      _ = _ := Fintype.prod_congr _ _ fun k => (hG ((a, b), k) _ _ _ _).symm
+            (z' k.1.1 (a, k.1.2)) (z' k.1.2 (a, k.1.1)) :=
+    (sum_piFinset_prod_mul_prod _ _ _).trans
+      (Fintype.prod_congr _ _ fun k => (hG ((a, b), k) _ _ _ _).symm)
   unfold Factored.interaction Factored.labelSet
   simp only [gridRowNetwork, min_eq_left hab.le, max_eq_right hab.le, hab,
     ↓reduceIte, not_lt.mpr hab.le]
-  rw [Finset.sum_product]
-  calc
-    _ = (∑ θ ∈ Fintype.piFinset (fun _ : γ => labels),
-          (∏ i, if z i (b, i) = θ i then (1 : ℤ) else 0) *
-            ∏ i, if z' i (a, i) = θ i then 1 else 0) *
-        ∑ θ ∈ Fintype.piFinset
-          (fun k : {k : γ × γ // k ∈ orderedPairs γ} => cutLabels ((a, b), k)),
-          (∏ k : {k : γ × γ // k ∈ orderedPairs γ},
-              top ((a, b), k) (z k.1.1 (b, k.1.2))
-                (z k.1.2 (b, k.1.1)) (θ k)) *
-            ∏ k : {k : γ × γ // k ∈ orderedPairs γ},
-              bottom ((a, b), k) (z' k.1.1 (a, k.1.2))
-                (z' k.1.2 (a, k.1.1)) (θ k) := by
-      rw [Finset.sum_mul_sum]
-      exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
-    _ = _ := by rw [hvertical, hcut]
+  rw [Finset.sum_product, ← hvertical, ← hcut, Finset.sum_mul_sum]
+  exact sum_congr rfl fun _ _ => sum_congr rfl fun _ _ => by ring
 
 /-- When the left state is enumerated by the row network, the alphabet-membership condition is
 automatic, so the interaction recovers the source vertical-equality formula. The right state may

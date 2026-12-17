@@ -411,7 +411,7 @@ permutation of $1, \dots, n$ whose total distance to the rows under the chosen m
 
 Source: L. Cunha, I. Sau and U. Souza, "On the parameterized complexity of the median and closest
 problems under some permutation metrics", Algorithms Mol. Biol. 19 (2024),
-doi:10.1186/s13015-024-00269-z, Lemma 4.1. -/
+doi:10.1186/s13015-024-00269-z, Lemma 4.1 (not read; unverified). -/
 public theorem exists_median_preserving_adjacency (m : Move)
     (hm : m = .blockInterchange ∨ m = .transposition) (rows : List (List ℕ))
     (hrows : wellFormed rows = true) (e : ℕ × ℕ)

@@ -16,8 +16,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, independent and prefix-dependent bit probabilities, pp. 170–171. Vadhan bounds conditional
-bit biases and contrasts them with independence. The one-use timing constraint, gain recursion and
-strict example are proved here.
+bit biases and contrasts them with independence. The intervention rule and gain recursion are
+defined here; optimality of the recursion and the strict timing example are proved here.
 -/
 
 @[expose] public section

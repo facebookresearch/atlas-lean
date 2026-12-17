@@ -453,6 +453,56 @@ private theorem take_block_eq {q H r : ℕ} {B : List ℕ} (hB : Block q B H)
     (hr : r ≤ B.length) : B.take r = gijswijtPrefix q r :=
   (congrArg (List.take r) hB.prefix_eq).trans (prefix_take q hr)
 
+/-- For `hB : Block q B H`, `L <+: B`, `0 < a` and `W = copies a B ++ L`, let
+`i = a * B.length - H - 1` (the last `q` of the copies). Suppose `0 < d`, `s ≤ i` and
+`W[j]? = W[j + d]?` for every `j` with `s ≤ j` and `j + d < W.length`. If `d ≤ L.length` (the
+gap after `i` can be shifted forward by `d`) or `s + d ≤ i` (it can be shifted backward by `d`),
+then `B.length ≤ d`. -/
+private theorem period_gap_bound {q a H d s : ℕ} {B L : List ℕ} (hB : Block q B H)
+    (hpre : L <+: B) (ha : 0 < a) (hd : 0 < d) (hs : s ≤ a * B.length - H - 1)
+    (hper : ∀ j, s ≤ j → j + d < (copies a B ++ L).length →
+      (copies a B ++ L)[j]? = (copies a B ++ L)[j + d]?)
+    (hshift : d ≤ L.length ∨ s + d ≤ a * B.length - H - 1) :
+    B.length ≤ d := by
+  set W := copies a B ++ L
+  set p := a * B.length
+  set i := p - H - 1
+  have hW : W.length = p + L.length := by simp [W, p, copies_length]
+  have hL := hpre.length_le
+  have hp : B.length ≤ p := by
+    simpa [p] using Nat.mul_le_mul_right B.length (show 1 ≤ a by omega)
+  have hg := hB.gap_lt
+  have hgap (j : ℕ) (hj : i < j) (hjp : j < p) : W[j]? ≠ some q :=
+    copies_tail_get (n := a) hB hj hjp
+  -- A `q` followed by `H` letters other than `q` sits at the last `q` of a copy of `B`.
+  have hmod (j : ℕ) (hj : j + H < W.length) (hjq : W[j]? = some q)
+      (hjH : ∀ x, j < x → x ≤ j + H → W[x]? ≠ some q) :
+      j % B.length = B.length - H - 1 := by
+    have hfull : W <+: copies (a + 1) B ++ [] := by
+      rw [List.append_nil, copies_add (b := 1), copies_succ 0, copies_zero, List.append_nil]
+      exact (List.prefix_append_right_inj _).mpr hpre
+    apply gap_position (T := []) hB (n := a + 1) (by rw [Nat.add_mul, one_mul]; omega)
+    · rwa [← get_of_prefix hfull (by omega)]
+    · intro x hx hx'
+      rw [← get_of_prefix hfull (by omega)]
+      exact hjH x hx hx'
+  have hlast : W[i]? = some q := copies_last_get hB ha
+  have hi := hmod i (by omega) hlast (fun j hj _ => hgap j hj (by omega))
+  rcases hshift with hdr | hsd
+  · have hj := hmod (i + d) (by omega) ((hper i hs (by omega)).symm.trans hlast) (by
+      intro j hj hj'
+      have he := hper (j - d) (by omega) (by omega)
+      rw [show j - d + d = j by omega] at he
+      exact fun Hq => hgap (j - d) (by omega) (by omega) (he.trans Hq))
+    have hh := length_le_of_mod_eq (by omega : i < i + d) (hi.trans hj.symm)
+    omega
+  · have hj := hmod (i - d) (by omega)
+      ((hper (i - d) (by omega) (by omega)).trans (by rwa [show i - d + d = i by omega])) (by
+        intro j hj hj' Hq
+        exact hgap (j + d) (by omega) (by omega) ((hper j (by omega) (by omega)).symm.trans Hq))
+    have hh := length_le_of_mod_eq (by omega : i - d < i) (hj.trans hi.symm)
+    omega
+
 -- In a later copy, the only new repeated suffixes with exponent above the order
 -- must cross a full terminal gap, or start partway through that gap.
 private theorem curling_partial_le {q a H r : ℕ} {B : List ℕ} (hq : 2 ≤ q)
@@ -494,7 +544,6 @@ private theorem curling_partial_le {q a H r : ℕ} {B : List ℕ} (hq : 2 ≤ q)
     simpa [p] using Nat.mul_le_mul_right B.length (show 1 ≤ a by omega)
   let i := p - H - 1
   have hg := hB.gap_lt
-  have hlast : W[i]? = some q := copies_last_get hB hpos
   have hgap (j : ℕ) (hj : i < j) (hjp : j < p) : W[j]? ≠ some q :=
     copies_tail_get (n := a) hB hj hjp
   have hboundary : W[p]? = some q := by
@@ -508,52 +557,21 @@ private theorem curling_partial_le {q a H r : ℕ} {B : List ℕ} (hq : 2 ≤ q)
     have hh := hper (p - d) hleft (by omega)
     rw [show p - d + d = p by omega, hboundary] at hh
     exact hgap _ (by omega) (by omega) hh
-  have hgap_mod (j : ℕ) (hj : j + H < W.length) (hjq : W[j]? = some q)
-      (hjH : ∀ x, j < x → x ≤ j + H → W[x]? ≠ some q) :
-      j % B.length = B.length - H - 1 := by
-    let C := copies (a + 1) B ++ []
-    have hpre : W <+: C := by
-      dsimp only [W, C]
-      rw [List.append_nil, copies_add (b := 1), copies_succ 0, copies_zero, List.append_nil]
-      obtain ⟨T, hT⟩ := List.take_prefix r B
-      exact ⟨T, by rw [List.append_assoc, show L ++ T = B from hT]⟩
-    apply gap_position (T := []) hB (n := a + 1) (by rw [Nat.add_mul, one_mul]; omega)
-    · rwa [← get_of_prefix hpre (by omega)]
-    · intro x hx hx'
-      rw [← get_of_prefix hpre (by omega)]
-      exact hjH x hx hx'
   by_cases hsi : s ≤ i
-  · have hi := hgap_mod i (by omega) hlast (fun j hj h' => hgap j hj (by omega))
-    by_cases hdr : d < r
-    · have hj := hgap_mod (i + d) (by omega) ((hper i hsi (by omega)).symm.trans hlast) (by
-        intro j hj hj'
-        have he := hper (j - d) (by omega) (by omega)
-        rw [show j - d + d = j by omega] at he
-        exact fun Hq => hgap (j - d) (by omega) (by omega) (he.trans Hq))
-      have hh := length_le_of_mod_eq (by omega) (hi.trans hj.symm)
+  · have hshift : d ≤ L.length ∨ s + d ≤ i := by
+      by_contra! hdr
+      have hHd := hnot_before (by omega) (by omega)
       omega
-    · have hHd := hnot_before (by omega) (by omega)
-      have hshift (j : ℕ) (hj : i ≤ j) (hj' : j ≤ i + H) : W[j - d]? = W[j]? := by
-        have hh := hper (j - d) (by omega) (by omega)
-        rwa [show j - d + d = j by omega] at hh
-      have hj := hgap_mod (i - d) (by omega) ((hshift i le_rfl (by omega)).trans hlast) (by
-        intro j hj hj'
-        have he := hshift (j + d) (by omega) (by omega)
-        rw [Nat.add_sub_cancel] at he
-        exact fun Hq => hgap (j + d) (by omega) (by omega) (he.symm.trans Hq))
-      have hh := length_le_of_mod_eq (by omega) (hj.trans hi.symm)
-      omega
+    have hh := period_gap_bound hB (List.take_prefix r B) hpos hd hsi hper hshift
+    omega
   · have hjp : p < s + d := by
       by_contra! hc
-      exact hgap (p - d) (by omega) (by omega) (by
-        have hh := hper (p - d) (by omega) (by omega)
-        rwa [show p - d + d = p by omega, hboundary] at hh)
+      have hHd := hnot_before (by omega) (by omega)
+      omega
     have hdr : d < r := by
       by_contra! hc
-      have hs' : s ≤ p - d := by omega
-      have hh := hper (p - d) hs' (by omega)
-      rw [show p - d + d = p by omega, hboundary] at hh
-      exact hgap _ (by omega) (by omega) hh
+      have hHd := hnot_before (by omega) (by omega)
+      omega
     have hj : s + d < W.length := by omega
     let t := max q (curlingNumber (gijswijtPrefix q s))
     have ht : W[s]? = some t := by
@@ -1300,22 +1318,8 @@ private theorem repeat_cannot_cross {q a H k : ℕ} {B L Y : List ℕ} (hB : Blo
     simpa [p] using Nat.mul_le_mul_right B.length (show 1 ≤ a by omega)
   have hH := hB.gap_lt
   let i := p - H - 1
-  have hlast : W[i]? = some q := copies_last_get hB ha0
   have hgap (j : ℕ) (hj : i < j) (hjp : j < p) : W[j]? ≠ some q :=
     copies_tail_get (n := a) hB hj hjp
-  have hmod (j : ℕ) (hj : j + H < W.length) (hjq : W[j]? = some q)
-      (hjH : ∀ x, j < x → x ≤ j + H → W[x]? ≠ some q) :
-      j % B.length = B.length - H - 1 := by
-    have hfull : W <+: copies (a + 1) B ++ [] := by
-      rw [List.append_nil, copies_add (b := 1), copies_succ 0, copies_zero, List.append_nil]
-      obtain ⟨T, hT⟩ := hpre
-      exact ⟨T, by simp only [W, List.append_assoc, hT]⟩
-    apply gap_position (T := []) hB (n := a + 1) (by rw [Nat.add_mul, one_mul]; omega)
-    · rwa [← get_of_prefix hfull (by omega)]
-    · intro x hx hx'
-      rw [← get_of_prefix hfull (by omega)]
-      exact hjH x hx hx'
-  have hi := hmod i (by omega) hlast (fun j hj h' => hgap j hj (by omega))
   have hstart (j : ℕ) (hj : j < k) : W[s + j * d]? = some q := by
     have he : W.drop s = copies k Y := by
       simpa only [copies_length, s, d] using (List.suffix_iff_eq_drop.mp hs).symm
@@ -1327,12 +1331,7 @@ private theorem repeat_cannot_cross {q a H k : ℕ} {B L Y : List ℕ} (hB : Blo
   have hper (j : ℕ) (hleft : s ≤ j) (hright : j + d < W.length) :
       W[j]? = W[j + d]? := period_index hs hleft hright
   by_cases hdr : d ≤ r
-  · have hj := hmod (i + d) (by omega) ((hper i hs_le (by omega)).symm.trans hlast) (by
-      intro j hj hj'
-      have he := hper (j - d) (by omega) (by omega)
-      rw [show j - d + d = j by omega] at he
-      exact fun Hq => hgap (j - d) (by omega) (by omega) (he.trans Hq))
-    have hh := length_le_of_mod_eq (by omega : i < i + d) (hi.trans hj.symm)
+  · have hh := period_gap_bound hB hpre ha0 hd hs_le hper (Or.inl hdr)
     omega
   · have hmul : (k - 1) * d + d = k * d := by
       rw [← Nat.succ_mul, show (k - 1).succ = k by omega]
@@ -1344,15 +1343,8 @@ private theorem repeat_cannot_cross {q a H k : ℕ} {B L Y : List ℕ} (hB : Blo
     have hlastStart_le : W.length - d ≤ i := by
       by_contra! hn
       exact hgap _ hn (by omega) hlastStart
-    have hshift (j : ℕ) (hj : i ≤ j) (hj' : j ≤ i + H) : W[j - d]? = W[j]? := by
-      have he := hper (j - d) (by dsimp only [s]; omega) (by omega)
-      rwa [show j - d + d = j by omega] at he
-    have hj := hmod (i - d) (by omega) ((hshift i le_rfl (by omega)).trans hlast) (by
-      intro j hj hj'
-      have he := hshift (j + d) (by omega) (by omega)
-      rw [Nat.add_sub_cancel] at he
-      exact fun Hq => hgap (j + d) (by omega) (by omega) (he.symm.trans Hq))
-    have hh := length_le_of_mod_eq (by omega : i - d < i) (hj.trans hi.symm)
+    have hh := period_gap_bound hB hpre ha0 hd hs_le hper
+      (Or.inr (by dsimp only [s]; omega))
     omega
 
 private theorem curling_small_blockWord {q u : ℕ} (hq : 2 ≤ q) (hu : 2 ≤ u)

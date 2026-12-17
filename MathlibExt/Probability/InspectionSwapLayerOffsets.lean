@@ -17,8 +17,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.3, ordered first-witness events, pp. 29–30; §2.3.1, sampling, p. 24. Vadhan uses ordered
-first witnesses and finite expectations. The inspection experiment and its complete layer-offset
-ambiguity are proved here.
+first witnesses and finite expectations. This file defines the inspection bill and characterizes
+the differences between tables with the same swap contrasts.
 -/
 
 @[expose] public section

@@ -72,6 +72,25 @@ private theorem mc_finite_of_zmod_periodic (s : ℕ → ℤ) (m : ℕ)
     (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hcast
   exact Int.emod_eq_zero_of_dvd hdvd
 
+/-- Let $m > 0$, let $\sigma$ be a finite type, $F : \sigma \to \mathbb{Z}/m \to \sigma$ and
+$x : \mathbb{N} \to \sigma$ with $x(n+1) = F(x(n), n)$ for every $n \ge 0$, where the counter $n$
+is cast into $\mathbb{Z}/m$. Let $s : \mathbb{N} \to \mathbb{Z}$ and $g : \sigma \to \mathbb{Z}/m$
+be such that the reduction of $s(n)$ modulo $m$ equals $g(x(n))$ for every $n \ge 0$. Then $s$
+satisfies the MC-finiteness recurrence modulo $m$. -/
+private theorem mc_finite_of_zmod_finite_recursion {σ : Type*} [Finite σ] (s : ℕ → ℤ) (m : ℕ)
+    [NeZero m] (F : σ → ZMod m → σ) (x : ℕ → σ) (g : σ → ZMod m)
+    (hx : ∀ n : ℕ, x (n + 1) = F (x n) (n : ZMod m))
+    (hg : ∀ n : ℕ, ((s n : ℤ) : ZMod m) = g (x n)) :
+    ∃ p q : ℕ, 0 < p ∧ 0 < q ∧ ∃ c : Fin p → ℤ, ∀ n : ℕ, q ≤ n →
+      (s (n + p) - ∑ i : Fin p, c i * s (n + i.val)) % (↑m : ℤ) = 0 := by
+  obtain ⟨p, q, hp, hper⟩ :=
+    IsEventuallyPeriodic.of_finite_orbit (fun a : σ × ZMod m => (F a.1 a.2, a.2 + 1))
+      (fun n : ℕ => (x n, (n : ZMod m))) (fun n => Prod.ext (hx n) (Nat.cast_succ n))
+  refine mc_finite_of_zmod_periodic s m ⟨p, q, hp, fun n hn => ?_⟩
+  show ((s (n + p) : ℤ) : ZMod m) = s n
+  rw [hg, hg]
+  exact congrArg (fun a => g a.1) (hper n hn)
+
 /-- **Polynomial recursions give MC-finite sequences.** Let $u_0, \dots, u_k$ be integer sequences
 and let $P_0, \dots, P_k$ be polynomials with integer coefficients in $k + 2$ variables such that
 $u_i(n+1) = P_i(u_0(n), \dots, u_k(n), n)$ for every $i \le k$ and every $n \ge 0$. Then the
@@ -85,32 +104,19 @@ theorem isMCFinite_of_mvPolynomial_recursion {k : ℕ} (u : Fin (k + 1) → ℕ 
   intro m hm
   have : NeZero m := ⟨by omega⟩
   set φ : ℤ →+* ZMod m := Int.castRingHom (ZMod m)
-  obtain ⟨p, q0, hp, hper0⟩ :=
-    IsEventuallyPeriodic.of_finite_orbit
-      (fun a : (Fin (k + 1) → ZMod m) × ZMod m =>
-        ((fun i => MvPolynomial.eval (Sum.elim a.1 (fun _ => a.2)) ((P i).map φ)),
-          a.2 + 1))
-      (fun n : ℕ => ((fun j => φ (u j n)), φ (↑n : ℤ)))
-      (by
-        intro n
-        refine Prod.ext ?_ ?_
-        · funext i
-          simp only []
-          rw [hrec i n, MvPolynomial.map_eval]
-          have hfun : (φ ∘ Sum.elim (fun j => u j n) (fun _ : Unit => (↑n : ℤ)))
-              = Sum.elim (fun j => φ (u j n)) (fun _ : Unit => φ (↑n : ℤ)) := by
-            funext x
-            cases x with
-            | inl j => rfl
-            | inr _ => rfl
-          rw [hfun]
-        · simp only []
-          rw [map_natCast, Nat.cast_add_one, map_natCast])
-  refine mc_finite_of_zmod_periodic (u 0) m ⟨p, q0, hp, fun n hn => ?_⟩
-  have h2 := hper0 n hn
-  have h3 : φ (u (0 : Fin (k + 1)) (n + p)) = φ (u (0 : Fin (k + 1)) n) :=
-    congrFun (congrArg Prod.fst h2) 0
-  exact h3
+  refine mc_finite_of_zmod_finite_recursion (u 0) m
+    (fun (a : Fin (k + 1) → ZMod m) (c : ZMod m) i =>
+      MvPolynomial.eval (Sum.elim a (fun _ => c)) ((P i).map φ))
+    (fun n j => φ (u j n)) (fun a => a 0) (fun n => ?_) (fun n => rfl)
+  funext i
+  rw [hrec i n, MvPolynomial.map_eval]
+  have hfun : (φ ∘ Sum.elim (fun j => u j n) (fun _ : Unit => (↑n : ℤ)))
+      = Sum.elim (fun j => φ (u j n)) (fun _ : Unit => (↑n : ZMod m)) := by
+    funext x
+    cases x with
+    | inl j => rfl
+    | inr _ => exact map_natCast φ n
+  rw [hfun]
 
 /-- **P-recursive sequences with leading coefficient 1 are MC-finite.** Let $s$ be an integer
 sequence that is P-recursive of order $k$ with coefficient polynomials $Q_0, \dots, Q_k$ with
@@ -129,72 +135,58 @@ theorem IsPRecursiveSequence.isMCFinite {k : ℕ} {Q : Fin (k + 1) → Polynomia
     exact mc_finite_of_zmod_periodic s m (.of_periodic one_pos fun n => by rw [h0, h0])
   have : NeZero m := ⟨by omega⟩
   set φ : ℤ →+* ZMod m := Int.castRingHom (ZMod m)
-  obtain ⟨p, q0, hp, hper0⟩ :=
-    IsEventuallyPeriodic.of_finite_orbit
-      (fun a : (Fin k → ZMod m) × ZMod m =>
-        ((fun i : Fin k =>
-          if h : i.val + 1 < k then a.1 ⟨i.val + 1, h⟩
-          else ∑ j : Fin k, ((Q j.succ).map φ).eval (a.2 + φ (↑k : ℤ))
-            * a.1 ⟨k - 1 - j.val, by have hj := j.isLt; omega⟩),
-        a.2 + 1))
-      (fun n : ℕ => ((fun i : Fin k => φ (s (n + i.val))), φ (↑n : ℤ)))
-      (by
-        intro n
-        have hceφ : ∀ j : Fin k, φ ((Q j.succ).eval (↑(n + k) : ℤ))
-            = ((Q j.succ).map φ).eval (φ (↑n : ℤ) + φ (↑k : ℤ)) := by
-          intro j
-          have h1 := Polynomial.hom_eval₂ (Q j.succ) (RingHom.id ℤ) φ
-            (↑(n + k) : ℤ)
-          rw [RingHom.comp_id, Polynomial.eval₂_eq_eval_map φ] at h1
-          have eφ : φ ((↑(n + k) : ℕ) : ℤ) = φ (↑n : ℤ) + φ (↑k : ℤ) := by
-            rw [Nat.cast_add, map_add]
-          rw [eφ] at h1
-          exact h1
-        have hce : ∀ j : Fin k, (↑((Q j.succ).eval (↑(n + k) : ℤ)) : ZMod m)
-            = ((Q j.succ).map φ).eval (φ (↑n : ℤ) + φ (↑k : ℤ)) :=
-          fun j => hceφ j
-        have hse : ∀ j : Fin k, (↑(s (n + k - (j.val + 1))) : ZMod m)
-            = φ (s (n + (k - 1 - j.val))) := by
-          intro j
-          have hj := j.isLt
-          have e : n + k - (j.val + 1) = n + (k - 1 - j.val) := by omega
-          have hcast : ∀ a : ℤ, (↑a : ZMod m) = φ a := fun a => rfl
-          rw [e, hcast]
-        have hterm : ∀ j : Fin k,
-            (↑((Q j.succ).eval (↑(n + k) : ℤ)) : ZMod m)
-              * (↑(s (n + k - (j.val + 1))) : ZMod m)
-            = ((Q j.succ).map φ).eval (φ (↑n : ℤ) + φ (↑k : ℤ))
-              * φ (s (n + (k - 1 - j.val))) := by
-          intro j
-          rw [hce j, hse j]
-        have hsum : (↑(∑ i : Fin k, (Q i.succ).eval (↑(n + k) : ℤ)
-            * s (n + k - (i.val + 1))) : ZMod m)
-            = ∑ j : Fin k, ((Q j.succ).map φ).eval (φ (↑n : ℤ) + φ (↑k : ℤ))
-              * φ (s (n + (k - 1 - j.val))) := by
-          rw [Int.cast_sum]
-          refine Finset.sum_congr rfl (fun j _ => ?_)
-          rw [Int.cast_mul]
-          exact hterm j
-        refine Prod.ext ?_ ?_
-        · funext i
-          simp only []
-          by_cases hi : i.val + 1 < k
-          · rw [dite_eq_left hi]
-            show φ (s (n + 1 + i.val)) = φ (s (n + (i.val + 1)))
-            rw [show n + 1 + i.val = n + (i.val + 1) from by omega]
-          · rw [dite_eq_right hi]
-            have hi2 := i.isLt
-            have eN : n + 1 + i.val = n + k := by omega
-            have hkn : k ≤ n + k := by omega
-            rw [eN, hrec (n + k) hkn]
-            exact hsum
-        · simp only []
-          rw [map_natCast, Nat.cast_add_one, map_natCast])
-  refine mc_finite_of_zmod_periodic s m ⟨p, q0, hp, fun n hn => ?_⟩
-  have h2 := hper0 n hn
-  have h3 : φ (s (n + p)) = φ (s n) :=
-    congrFun (congrArg Prod.fst h2) ⟨0, hk⟩
-  exact h3
+  refine mc_finite_of_zmod_finite_recursion s m
+    (fun (a : Fin k → ZMod m) (c : ZMod m) (i : Fin k) =>
+      if h : i.val + 1 < k then a ⟨i.val + 1, h⟩
+      else ∑ j : Fin k, ((Q j.succ).map φ).eval (c + φ (↑k : ℤ))
+        * a ⟨k - 1 - j.val, by have hj := j.isLt; omega⟩)
+    (fun n i => φ (s (n + i.val))) (fun a => a ⟨0, hk⟩) (fun n => ?_) (fun n => rfl)
+  have hceφ : ∀ j : Fin k, φ ((Q j.succ).eval (↑(n + k) : ℤ))
+      = ((Q j.succ).map φ).eval ((↑n : ZMod m) + φ (↑k : ℤ)) := by
+    intro j
+    have h1 := Polynomial.hom_eval₂ (Q j.succ) (RingHom.id ℤ) φ
+      (↑(n + k) : ℤ)
+    rw [RingHom.comp_id, Polynomial.eval₂_eq_eval_map φ] at h1
+    have eφ : φ ((↑(n + k) : ℕ) : ℤ) = (↑n : ZMod m) + φ (↑k : ℤ) := by
+      rw [Nat.cast_add, map_add, map_natCast]
+    rw [eφ] at h1
+    exact h1
+  have hce : ∀ j : Fin k, (↑((Q j.succ).eval (↑(n + k) : ℤ)) : ZMod m)
+      = ((Q j.succ).map φ).eval ((↑n : ZMod m) + φ (↑k : ℤ)) :=
+    fun j => hceφ j
+  have hse : ∀ j : Fin k, (↑(s (n + k - (j.val + 1))) : ZMod m)
+      = φ (s (n + (k - 1 - j.val))) := by
+    intro j
+    have hj := j.isLt
+    have e : n + k - (j.val + 1) = n + (k - 1 - j.val) := by omega
+    have hcast : ∀ a : ℤ, (↑a : ZMod m) = φ a := fun a => rfl
+    rw [e, hcast]
+  have hterm : ∀ j : Fin k,
+      (↑((Q j.succ).eval (↑(n + k) : ℤ)) : ZMod m)
+        * (↑(s (n + k - (j.val + 1))) : ZMod m)
+      = ((Q j.succ).map φ).eval ((↑n : ZMod m) + φ (↑k : ℤ))
+        * φ (s (n + (k - 1 - j.val))) := by
+    intro j
+    rw [hce j, hse j]
+  have hsum : (↑(∑ i : Fin k, (Q i.succ).eval (↑(n + k) : ℤ)
+      * s (n + k - (i.val + 1))) : ZMod m)
+      = ∑ j : Fin k, ((Q j.succ).map φ).eval ((↑n : ZMod m) + φ (↑k : ℤ))
+        * φ (s (n + (k - 1 - j.val))) := by
+    rw [Int.cast_sum]
+    refine Finset.sum_congr rfl (fun j _ => ?_)
+    rw [Int.cast_mul]
+    exact hterm j
+  funext i
+  by_cases hi : i.val + 1 < k
+  · rw [dite_eq_left hi]
+    show φ (s (n + 1 + i.val)) = φ (s (n + (i.val + 1)))
+    rw [show n + 1 + i.val = n + (i.val + 1) from by omega]
+  · rw [dite_eq_right hi]
+    have hi2 := i.isLt
+    have eN : n + 1 + i.val = n + k := by omega
+    have hkn : k ≤ n + k := by omega
+    rw [eN, hrec (n + k) hkn]
+    exact hsum
 
 /--
 **Polynomially recursive integer sequences are MC-finite.** Call an integer sequence $s$
