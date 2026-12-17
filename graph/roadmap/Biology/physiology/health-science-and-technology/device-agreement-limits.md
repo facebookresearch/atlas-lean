@@ -12,14 +12,6 @@ $$
 
 In Bland and Altman's 17 first-reading pairs, Wright minus mini-Wright has mean −2.12 and sample standard deviation 38.77 L/min. The 1.96 limits are approximately −78.10 and 73.86 L/min. One observed difference (−81 L/min) falls below the lower limit. The published worked example rounds the multiplier to 2; its limits therefore differ. Whether the discrepancies matter requires a tolerance justified for the intended use, not a correlation coefficient or a test of zero bias.
 
-## Depends on
-
-- [A difference-versus-mean plot for two clinical devices](paired-device-differences.md)
-
-## Proof depends on
-
-None; these are estimators, not a finite-sample coverage theorem.
-
 ## Sources
 
 - J. M. Bland and D. G. Altman, [Statistical methods for assessing agreement between two methods of clinical measurement](https://www-users.york.ac.uk/~mb55/meas/ba.pdf), *The Lancet* (1986), Table 1, “Measuring agreement” and “Precision of estimated limits of agreement.”
