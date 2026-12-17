@@ -23,3 +23,5 @@ The homology of topological manifolds: local homology and R-orientations, fundam
 - [For a compact subset $A$ of a topological $n$-manifold $M$ and a commutative ring $R$: $H_i(M, M - A; R) = 0$ for $i > n$, and a section of $M_R \to M$ determines a unique class in $H_n(M, M - A; R)$ restricting to it at each point of $A$](manifold-homology-relative-compact-set.md)
 - [Local homology of a topological $n$-manifold $M$ at a point: $H_n(M, M - \{x\}; R)$ is a free $R$-module of rank one for every $x \in M$ and every commutative ring $R$ with identity](manifold-local-homology-rank-one.md)
 - [Poincaré duality for noncompact manifolds: H^k_c(M; R) ≅ H_{n−k}(M; R) for an R-oriented n-manifold M](poincare-duality-noncompact.md)
+- [The boundary of a compact topological manifold admits a collar](compact-manifold-boundary-collar.md)
+- [A class transported from a collar core retains its local values on that core](collar-transport-local-restriction.md)

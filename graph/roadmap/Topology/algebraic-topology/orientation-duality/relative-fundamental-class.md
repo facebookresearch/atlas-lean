@@ -14,14 +14,12 @@ $\partial M=\varnothing$, this is the ordinary fundamental class.
 
 ## Proof depends on
 
+
 - [Excision](../homology-cohomology/excision.md): compare relative groups near the boundary and on a compact subset of the interior.
-
-## Expansion
-
-Separate the boundary collar theorem, the relative homology comparison
-using the collar, and the existence and uniqueness of the orientation
-class on a compact subset of an oriented manifold. Show that the class
-transported from the interior restricts to every specified local generator.
+- [The boundary of a compact topological manifold admits a collar](compact-manifold-boundary-collar.md)
+- [Relative homology comparison for a supplied collar](../../not-yet-classified/collar/comparison.md)
+- [For a compact subset $A$ of a topological $n$-manifold $M$ and a commutative ring $R$: $H_i(M, M - A; R) = 0$ for $i > n$, and a section of $M_R \to M$ determines a unique class in $H_n(M, M - A; R)$ restricting to it at each point of $A$](manifold-homology-relative-compact-set.md)
+- [A class transported from a collar core retains its local values on that core](collar-transport-local-restriction.md)
 
 ## Sources
 
