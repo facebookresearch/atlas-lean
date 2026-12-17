@@ -14,19 +14,29 @@ where $\mathscr{B}$ and $\mathscr{V}$ are the deterministic bias and variance fu
 
 ## Depends on
 
+
 - [Precise high-dimensional asymptotics of random-features ridge regression](../double-descent-and-overparameterized-regression/random-features-double-descent.md)
 - [Coupled Stieltjes fixed-point equations for random-features ridge regression](stieltjes-self-consistent-equations-rf.md)
 - [Block-matrix linearization of the random-features ridge resolvent](block-matrix-linearization-rf-resolvent.md)
+- [Random-features ridge regression model in the proportional regime](random-features-ridge-model.md)
+- [Gaussian Hermite activation parameters for random features](hermite-activation-decomposition-parameters.md)
+- [Mei–Montanari activation hypothesis](mei-montanari-activation-hypothesis.md)
+- [Covariance of the nonlinear Gaussian target on the sphere](spherical-nonlinear-gp-covariance.md)
+- [Mei–Montanari proportional ridge bias–variance pair](mei-montanari-ridge-bias-variance.md)
 
 ## Proof depends on
+
 
 - [Block-matrix linearization of the random-features ridge resolvent](block-matrix-linearization-rf-resolvent.md)
 - [Asymptotic spectrum of nonlinear random-feature Gram matrices](nonlinear-random-feature-gram-spectrum.md)
 - [Universality of the Gaussian equivalence principle for random features](gaussian-equivalence-principle-universality.md)
+- [Exact prediction-risk identity for spherical random-features ridge regression](spherical-ridge-exact-risk-identity.md)
 
 ## Expansion
 
-Task brief. To formalize this statement, define on $\mathbb{S}^{d-1}(\sqrt{d})$ the random-features ridge regression estimator and its prediction risk $R_{\mathrm{RF}}(f_d, X, \Theta, \lambda)$, the bias and variance functions $\mathscr{B}$ and $\mathscr{V}$ of Mei and Montanari's Definition 1, and the Gaussian-process component $f_d^{\mathrm{NL}}$ of their Assumption 3 through its covariance function; state their Assumption 1 on the activation and the proportional limit of their Assumption 2, along which $o_d(1)$ is read. Sources to read: Mei and Montanari (2022), Assumptions 1–3, Definition 1, Theorem 2 with Equation (21), and Remark 4.
+The spherical model prerequisite is the estimator of Equations (1)–(2), with an unscaled feature predictor and penalty $(N\lambda/d)\|a\|_2^2$ added to the mean squared training loss, and the prediction risk of Equation (3), which averages squared error against $f_d$ over a fresh uniform point while holding the target, training covariates, feature directions, and realized training noise fixed. The finite-sample identity states these conventions explicitly, but is a proof dependency rather than a standalone definition of the estimator or risk.
+
+The limit prerequisite is Assumption 2, Equation (10): positive-integer sequences $N=N(d)$ and $n=n(d)$ satisfy $N(d)/d\to\psi_1$ and $n(d)/d\to\psi_2$ in $(0,\infty)$ as the positive integer $d\to\infty$. In Equation (21), $o_d(1)$ means a quantity tending to zero along those sequences with $\lambda>0$ fixed. Remark 4 identifies the zero nonlinear-component case with the linear-target result; it does not establish the limit for arbitrary deterministic nonlinear targets or uniform convergence over compact sets of ridge parameters.
 
 ## Sources
 
