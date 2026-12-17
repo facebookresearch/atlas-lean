@@ -117,38 +117,6 @@ public theorem_wanted arndtCompositionCount_holonomic_recurrence (n m : ℕ) :
         ((m : ℤ) - (m / 2 : ℕ)) * arndtCompositionCount (fun _ => True) (n + 1) m +
           (n : ℤ) * arndtCompositionCount (fun _ => True) n m = 0
 
-/-- **Generating function of $k$-Arndt compositions for $k \ge 0$.** Let $k \ge 0$ be an
-integer, let $a_k(n, m)$ be the number of $k$-Arndt compositions of $n$ with $m$ parts, and let
-$A_k(x, y) = \sum_{n \ge 0} \sum_{m=0}^{n} a_k(n, m)\, x^n y^m \in \mathbb{Z}[y][[x]]$. Then
-$A_k(x, y)\,(1 - x - x^2 + x^3 - x^{3+k}y^2) = (1 - x^2)(1 - x(1 - y))$, that is,
-$A_k(x, y) = (1 - x^2)(1 - x(1 - y))/(1 - x - x^2 + x^3 - x^{3+k}y^2)$.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Theorem 11, case `k ≥ 0`
-(`integers-2024-A35-thm-11`). -/
-public theorem_wanted bivariateCountGF_kArndt_nonneg (k : ℕ) :
-    bivariateCountGF (kArndtCompositionCount k) *
-        (1 - PowerSeries.X - PowerSeries.X ^ 2 + PowerSeries.X ^ 3 -
-          PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ (3 + k)) =
-      (1 - PowerSeries.X ^ 2) * (1 - PowerSeries.X + PowerSeries.C Polynomial.X * PowerSeries.X)
-
-/-- **Generating function of $k$-Arndt compositions for negative $k$.** Let $k' \ge 1$ and
-$k = -k'$, let $a_k(n, m)$ be the number of $k$-Arndt compositions of $n$ with $m$ parts, and
-let $A_k(x, y) = \sum_{n \ge 0} \sum_{m=0}^{n} a_k(n, m)\, x^n y^m \in \mathbb{Z}[y][[x]]$. Then
-$A_k(x, y)\,(1 - x - x^2(1 + y^2) + x^3(1 - y^2) + y^2x^{2+k'}) = (1 - x^2)(1 - x(1 - y))$,
-that is,
-$A_k(x, y) = (1 - x^2)(1 - x(1 - y))/(1 - x - x^2(1 + y^2) + x^3(1 - y^2) + y^2x^{2-k})$.
-
-Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
-Approach*, INTEGERS 24 (2024), Article A35, Theorem 11, case `k < 0`
-(`integers-2024-A35-thm-11`). -/
-public theorem_wanted bivariateCountGF_kArndt_neg (k' : ℕ) (hk' : 0 < k') :
-    bivariateCountGF (kArndtCompositionCount (-(k' : ℤ))) *
-        (1 - PowerSeries.X - PowerSeries.C (1 + Polynomial.X ^ 2) * PowerSeries.X ^ 2 +
-          PowerSeries.C (1 - Polynomial.X ^ 2) * PowerSeries.X ^ 3 +
-            PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ (2 + k')) =
-      (1 - PowerSeries.X ^ 2) * (1 - PowerSeries.X + PowerSeries.C Polynomial.X * PowerSeries.X)
-
 end
 
 end MetaMathlibExt
