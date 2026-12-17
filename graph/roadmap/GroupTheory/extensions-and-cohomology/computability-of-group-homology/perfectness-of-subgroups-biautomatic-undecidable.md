@@ -19,11 +19,18 @@ More precisely, the proof constructs a recursive sequence of pairs $(G_n, H_n)$,
 
 ## Proof depends on
 
-None.
+
+- [Fiber product of a group surjection with itself](fiber-product-of-surjection.md)
+- [First homology of a fiber product over a superperfect source](fiber-product-first-homology.md)
+- [Second homology rank of an aspherical perfect presentation](second-homology-of-perfect-presentation.md)
 
 ## Expansion
 
-The seed is a construction of Collins and Miller: a recursive sequence of finite presentations $Q_n = \langle X \mid R_n \rangle$ of perfect groups, with $|R_n| = k > |X|$, whose triviality is undecidable and which are aspherical when non-trivial. A modified Rips construction gives hyperbolic perfect groups $\Gamma_n$ with finitely generated normal subgroups $N_n$ and $\Gamma_n / N_n \cong Q_n$; passing to universal central extensions $\widetilde{\Gamma}_n$ gives biautomatic groups (Neumann and Reeves), and $G_n = \widetilde{\Gamma}_n \times \widetilde{\Gamma}_n$. The fiber product $H_n < G_n$ of $\widetilde{\Gamma}_n \to Q_n$ is finitely presentable by the 1-2-3 theorem, and a spectral sequence computation gives $H_1(H_n, \mathbb{Z}) \cong H_2(Q_n, \mathbb{Z})$. If $Q_n = 1$ then $H_n = G_n$ is perfect; if $Q_n \neq 1$ then $Q_n$ is aspherical with more relators than generators, so $H_2(Q_n, \mathbb{Z}) \neq 0$ and $H_n$ is not perfect. A complete expansion links pages for biautomatic groups (used in the statement), the Collins–Miller construction, the Rips construction, the 1-2-3 theorem, the biautomaticity of central extensions of hyperbolic groups and the residual finiteness of the groups involved, none of which has a page.
+The undecidability input is the Collins–Miller construction: a computable sequence of finite presentations $Q_n=\langle X\mid R_n\rangle$ of perfect groups, with $|R_n|=k>|X|$ fixed, for which triviality is undecidable and the presentation complex is aspherical whenever $Q_n\ne 1$. The modified Rips construction supplies perfect hyperbolic groups $\Gamma_n$ and finitely generated normal subgroups $N_n$ with $\Gamma_n/N_n\cong Q_n$. The proof takes the universal central extension $\widetilde\Gamma_n\to\Gamma_n$, uses its vanishing first and second integral homology and its finitely generated kernel, and forms $G_n=\widetilde\Gamma_n\times\widetilde\Gamma_n$. The composite $\widetilde\Gamma_n\to Q_n$ has finitely generated kernel. The proof uses the effective presentations and fiber-product generating sets for these pairs, and the 1-2-3 theorem gives finite presentability of the fiber product $H_n$ because $Q_n$ has a classifying space with finite 3-skeleton, including when $Q_n=1$.
+
+The [fiber-product homology comparison](fiber-product-first-homology.md) gives $H_1(H_n;\mathbb Z)\cong H_2(Q_n;\mathbb Z)$. Its proof uses the low-degree Lyndon–Hochschild–Serre exact sequence, the split projection of the fiber product, and the agreement of the two conjugation coinvariant groups. If $Q_n=1$, the fiber product is all of the perfect group $G_n$. If $Q_n\ne 1$, the [rank calculation for aspherical perfect presentations](second-homology-of-perfect-presentation.md) gives $H_2(Q_n;\mathbb Z)$ positive rank, so $H_n$ is not perfect.
+
+The statement uses the definition of biautomaticity. The ambient-group argument uses the Neumann–Reeves theorem on finitely generated central extensions of hyperbolic groups and closure of biautomaticity under direct products. For residual finiteness it uses virtual compact specialness and Serre goodness for the Rips groups, the residual-finiteness criterion for central extensions by finitely generated abelian groups, and closure of residual finiteness under direct products.
 
 ## Sources
 
