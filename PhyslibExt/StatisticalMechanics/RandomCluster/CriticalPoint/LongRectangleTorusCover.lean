@@ -58,12 +58,12 @@ open StatMech.Universality
 /-! ## A. Periodicity of the planar pullback -/
 
 @[simp] lemma torusReduceSite_add_period_x
-    (L : ℕ) [Fact (2 < L)] (z : Site 2) :
+    (L : ℕ) (z : Site 2) :
     torusReduceSite L (z + ![(L : ℤ), 0]) = torusReduceSite L z := by
   apply Prod.ext <;> simp [torusReduceSite]
 
 @[simp] lemma torusReduceSite_add_period_y
-    (L : ℕ) [Fact (2 < L)] (z : Site 2) :
+    (L : ℕ) (z : Site 2) :
     torusReduceSite L (z + ![0, (L : ℤ)]) = torusReduceSite L z := by
   apply Prod.ext <;> simp [torusReduceSite]
 

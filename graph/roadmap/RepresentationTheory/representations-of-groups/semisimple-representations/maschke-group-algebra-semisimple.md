@@ -26,4 +26,4 @@ For complex representations, see also [Maschke's theorem](../../finite-group-rep
 ## Sources
 
 - P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), version of 23 February 2016, §1.1, pp. 4–5 (group algebra); §1.2, Theorem 1.2.1, pp. 6–7, and Corollary 1.2.5, p. 9; §2.1, p. 15 (regular module criterion); §6.3, Proposition 6.3.2(1), (3)(b), p. 91 (annihilation of simple modules and the zero-radical criterion).
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §1.2 and Example 1.6(5), p. 7; Definitions 2.9 and 2.15, pp. 26–27; Proposition 2.16; Theorem 3.1(i), p. 33.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §1.2 and Example 1.6(5), p. 7; Definitions 2.9 and 2.15, pp. 26–27; Proposition 2.16; Theorem 3.1(i), p. 33. (not read; unverified)

@@ -22,4 +22,4 @@ $k[G]$-submodule
 ## Sources
 
 - P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), version of 23 February 2016, §1.1, Proposition 1.1.5 and the discussion following it, p. 5 (invariant subspaces); §1.2, Theorem 1.2.1 and its proof, pp. 6–7.
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §1.2, p. 7; Definition 1.11, p. 8; proof of Theorem 3.1, p. 33.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §1.2, p. 7; Definition 1.11, p. 8; proof of Theorem 3.1, p. 33. (not read; unverified)

@@ -17,4 +17,4 @@ Uniqueness for irreducible representations is
 ## Sources
 
 - E. Kowalski, [*Representation theory*](https://people.math.ethz.ch/~kowalski/representation-theory.pdf), version of 17 February 2017, §1.3(14), p. 8; §4.1, Proposition 4.1.4 and its proof, p. 125.
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §3.6, Theorem 3.11, first sentence, p. 39.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §3.6, Theorem 3.11, first sentence, p. 39. (not read; unverified)

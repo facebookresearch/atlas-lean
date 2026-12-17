@@ -25,7 +25,7 @@ The source's simplified model takes $D$ and $K$ constant, and the source takes $
 
 ## Remarks
 
-The source's claims beyond the statement above. Theorem 1 of Atsou, Anjuère, Braud and Goudon (2021): "Let $\Phi$ be the solution of $\nabla_x\cdot(K\nabla_x\Phi)=\sigma$, endowed with the homogeneous Neumann boundary condition. There exists $\ell^\star>0$ such that for any $0<\ell<\ell^\star$, there exists a unique $\bar\mu_1(\ell)>0$ and $(C_{\bar\mu_1(\ell)},C_{r,\bar\mu_1(\ell)},I_{\bar\mu_1(\ell)})$, solution of the stationary equations [(23a)–(23d)] satisfying $\int_\Omega\delta C\,dx=\ell$" (display set inline; italics not reproduced; upright d set italic).
+The source's claims beyond the statement above. Theorem 1 of Atsou, Anjuère, Braud and Goudon (2021): with $\Phi$ the solution of $\nabla_x\cdot(K\nabla_x\Phi)=\sigma$ under the homogeneous Neumann boundary condition, some $\ell^\star>0$ is such that for each $0<\ell<\ell^\star$ there are a unique $\bar\mu_1(\ell)>0$ and $(C_{\bar\mu_1(\ell)},C_{r,\bar\mu_1(\ell)},I_{\bar\mu_1(\ell)})$ solving the stationary equations [(23a)–(23d)] with $\int_\Omega\delta C\,dx=\ell$ (display set inline; upright d set italic).
 
 ## Sources
 

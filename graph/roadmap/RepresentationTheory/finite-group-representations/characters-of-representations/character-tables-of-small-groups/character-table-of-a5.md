@@ -27,4 +27,4 @@ Let $A_5$ be the alternating group on $\{1, 2, 3, 4, 5\}$. Then $A_5$ has exactl
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>, Example 3.15, pp. 41–42.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Example 3.15, pp. 41–42.

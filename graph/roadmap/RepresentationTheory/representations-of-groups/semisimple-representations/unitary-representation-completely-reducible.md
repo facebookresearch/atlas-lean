@@ -22,4 +22,4 @@ gives a second proof of Maschke's theorem over $\mathbb{C}$; see
 ## Sources
 
 - E. Kowalski, [*Representation theory*](https://people.math.ethz.ch/~kowalski/representation-theory.pdf), version of 17 February 2017, Definition 3.4.1 and Remark 3.4.2(1), p. 112; Proposition 3.4.14 and its proof, p. 118; Remark 4.1.3 and Proposition 4.1.4, p. 125.
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Definition 2.1, p. 23; Theorem 3.12, p. 39.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Definition 2.1, p. 23; Theorem 3.12, p. 39. (not read; unverified)

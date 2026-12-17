@@ -148,7 +148,8 @@ private theorem integrable_dividedDifference_of_locally_zero {f : AddCircle T �
   · simp [hy, hv y hy, hv x hx]
   · simp [hy, hv x hx, D, div_eq_mul_inv]
 
-/-- **Fourier sums vanish where the input vanishes locally.** Let $f$ be a Haar-integrable
+/-- **Fourier sums tend to zero where the input vanishes locally.**
+Let $f$ be a Haar-integrable
 complex function on a circle of positive period. If $f$ vanishes on a neighborhood of $x$,
 the symmetric Fourier partial sums of $f$ evaluated at $x$ tend to zero; no regularity away
 from that neighborhood is assumed beyond integrability.

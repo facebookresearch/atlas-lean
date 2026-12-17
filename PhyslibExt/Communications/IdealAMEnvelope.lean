@@ -100,7 +100,7 @@ lemma norm_quadratureObservation (N : ℕ) [NeZero N] (A μ : ℝ) (m : ZMod N �
   rw [norm_mul, Complex.norm_exp_ofReal_mul_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
 
 /-- Under `0 ≤ μ`, `|m_j| ≤ M` and `μ M ≤ A` the envelope `A + μ m_j` is nonnegative. -/
-lemma envelope_nonneg (N : ℕ) [NeZero N] (A μ M : ℝ) (m : ZMod N → ℝ) (hμ : 0 ≤ μ)
+lemma envelope_nonneg (N : ℕ) (A μ M : ℝ) (m : ZMod N → ℝ) (hμ : 0 ≤ μ)
     (hm : ∀ j, |m j| ≤ M) (hA : μ * M ≤ A) (j : ZMod N) :
     0 ≤ A + μ * m j := by
   have h1 : -M ≤ m j := (abs_le.mp (hm j)).1
