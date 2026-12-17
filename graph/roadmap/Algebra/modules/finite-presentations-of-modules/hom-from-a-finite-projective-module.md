@@ -16,6 +16,7 @@ Let $R$ be a commutative ring with identity, and let $P$ and $N$ be finitely gen
 - [Lifting a map from a projective semimodule through a surjection](projective-lifting.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Finite presentation of the kernel in a split sequence](finite-presentation-for-split-kernels.md)
+- [Quotient module](../quotient-module.md)
 
 ## Expansion
 
