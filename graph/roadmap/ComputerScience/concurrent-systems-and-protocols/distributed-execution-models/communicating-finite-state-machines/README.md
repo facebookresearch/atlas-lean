@@ -27,3 +27,6 @@ Finite-state machines that communicate through unbounded FIFO channels, in peer-
 - [Reachability of communicating timed processes over most topologies is undecidable](reachability-of-communicating-timed-processes.md)
 - [Mailbox systems of communicating automata](mailbox-systems-of-communicating-automata/README.md)
 - [Synchronizability of mailbox systems with accepting states is undecidable](synchronizability-of-mailbox-systems.md)
+- [Unidirectional channel systems with regular tests](unidirectional-channel-system-semantics.md)
+- [Sender parity tests simulate a queue automaton](parity-tests-simulate-queue-automata.md)
+- [Opposite-color head tests acknowledge a read with a successor](head-test-read-acknowledgment.md)
