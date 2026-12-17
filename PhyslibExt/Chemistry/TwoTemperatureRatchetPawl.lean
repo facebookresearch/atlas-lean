@@ -29,7 +29,7 @@ and the stall work and Carnot ratio.
 Its hypotheses are positive real attempt frequency, barrier energy, step angle, bath temperatures
 and Boltzmann constant,
 and nonnegative real load. The stall conclusions assume the second bath is colder.
-The nonnegative-load hypothesis follows the source; the conclusions do not need it.
+The conclusions do not need the nonnegative-load hypothesis.
 The ratio concerns per-step bookkeeping; conduction through the coupling is outside the model.
 
 ## ii. Main results
