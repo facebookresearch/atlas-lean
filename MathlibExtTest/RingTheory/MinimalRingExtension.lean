@@ -11,6 +11,8 @@ module
 import MathlibExt.RingTheory.MinimalRingExtension
 import Mathlib.Analysis.Complex.Basic
 import Mathlib.Data.Rat.Lemmas
+import Mathlib.NumberTheory.Padics.PadicNumbers
+import Mathlib.RingTheory.Valuation.Integers
 
 /-! # Tests for minimal ring extensions -/
 
@@ -50,37 +52,23 @@ example : Complex.ofRealHom.range.IsMinimalRingExtension := by
 
 /-! ### The integers inside the rationals -/
 
--- The rationals whose reduced denominator is prime to `3`: a subring of `ℚ` that contains `2⁻¹`
--- but not `3⁻¹`.
-private def denPrimeToThree : Subring ℚ where
-  carrier := {q | ¬ 3 ∣ q.den}
-  mul_mem' {a b} ha hb h :=
-    ((Nat.prime_three.dvd_mul).1 (h.trans (Rat.mul_den_dvd a b))).elim ha hb
-  one_mem' := by simp
-  add_mem' {a b} ha hb h :=
-    ((Nat.prime_three.dvd_mul).1 (h.trans (Rat.add_den_dvd a b))).elim ha hb
-  zero_mem' := by simp
-  neg_mem' {a} ha := by simpa [Rat.neg_den] using ha
-
--- `ℤ ⊂ ℚ` is not a minimal ring extension: the ring of rationals with denominator prime to `3`
--- lies strictly between them.
+-- `ℤ ⊂ ℚ` is not a minimal ring extension: the rationals whose reduced denominator is prime to
+-- `3`, the ring of integers of the `3`-adic valuation on `ℚ`, lie strictly between them.
 example : ¬ (Int.castRingHom ℚ).range.IsMinimalRingExtension := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [isMinimalRingExtension_iff]
   rintro ⟨-, h⟩
-  have hle : (Int.castRingHom ℚ).range ≤ denPrimeToThree := by
+  have hle : (Int.castRingHom ℚ).range ≤ (Rat.padicValuation 3).integer := by
     rintro _ ⟨n, rfl⟩
-    show ¬ 3 ∣ ((n : ℚ)).den
-    simp
-  rcases h denPrimeToThree hle with h | h
-  · have h2 : (2⁻¹ : ℚ) ∈ denPrimeToThree := by
-      show ¬ 3 ∣ (2⁻¹ : ℚ).den
-      rw [Rat.inv_ofNat_den]
-      decide
+    exact Rat.padicValuation_le_one_iff.2 (by simp)
+  rcases h _ hle with h | h
+  · have h2 : (2⁻¹ : ℚ) ∈ (Rat.padicValuation 3).integer :=
+      Rat.padicValuation_le_one_iff.2 (by rw [Rat.inv_ofNat_den]; decide)
     rw [h] at h2
     obtain ⟨n, hn⟩ := RingHom.mem_range.1 h2
     have := congrArg Rat.den hn
     simp at this
-  · have h3 : (3⁻¹ : ℚ) ∈ denPrimeToThree := h ▸ Subring.mem_top _
-    exact h3 (by rw [Rat.inv_ofNat_den])
+  · have h3 : (3⁻¹ : ℚ) ∈ (Rat.padicValuation 3).integer := h ▸ Subring.mem_top _
+    exact Rat.padicValuation_le_one_iff.1 h3 (by rw [Rat.inv_ofNat_den])
 
 end MathlibExtTest.RingTheory.MinimalRingExtension
