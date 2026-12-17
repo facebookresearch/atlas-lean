@@ -114,7 +114,7 @@ theorem transpose_eq_of_posSemidef {ι : Type*}
   exact h2.symm
 
 /-- For a symmetric real matrix `A`, the bilinear form `v ⬝ᵥ A w` is symmetric. -/
-theorem dot_mulVec_symm {ι : Type*} [Fintype ι]
+private theorem dot_mulVec_symm {ι : Type*} [Fintype ι]
     (A : Matrix ι ι ℝ) (hT : Aᵀ = A)
     (v w : EuclideanSpace ℝ ι) :
     WithLp.ofLp v ⬝ᵥ (A *ᵥ WithLp.ofLp w) =
