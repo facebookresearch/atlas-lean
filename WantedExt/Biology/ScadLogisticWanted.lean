@@ -29,7 +29,9 @@ open scoped BigOperators
 abbrev CoefficientIndex (m : ℕ) :=
   Fin m ⊕ {jk : Fin m × Fin m // jk.1 < jk.2}
 
-/-- The main-effect and pairwise-interaction columns, excluding the intercept. -/
+/-- The interaction design matrix of the genotypes $X_{ij}$ of $n$ subjects at $m$ SNPs: row $i$ has
+entry $X_{ij}$ in the main-effect column $j$ and entry $X_{ij} X_{ik}$ in the interaction column
+$(j, k)$ with $j < k$; there is no intercept column. -/
 def interactionDesign (n m : ℕ) (X : Fin n → Fin m → ℝ) :
     Matrix (Fin n) (CoefficientIndex m) ℝ :=
   fun i j => match j with
@@ -45,7 +47,10 @@ noncomputable def diseaseProbability (n m : ℕ) (X : Fin n → Fin m → ℝ)
   ⟨Real.sigmoid (linearPredictor n m X b θ i),
     Real.sigmoid_nonneg _, Real.sigmoid_le_one _⟩
 
-/-- The product Bernoulli law for independent subjects, conditional on their genotypes. -/
+/-- The disease law: the product over subjects $i$ of the Bernoulli laws on $\{true, false\}$ that
+give true probability $\pi_i = 1 / (1 + e^{-\eta_i})$, where $\eta_i = b + \sum_j \theta_j X_{ij} +
+\sum_{j<k} \theta_{jk} X_{ij} X_{ik}$ is the linear predictor of subject $i$ for the intercept $b$
+and the coefficients $\theta$. -/
 noncomputable def diseaseLaw (n m : ℕ) (X : Fin n → Fin m → ℝ)
     (b : ℝ) (θ : CoefficientIndex m → ℝ) : Measure (Fin n → Bool) :=
   Measure.pi fun i => bernoulliMeasure true false (diseaseProbability n m X b θ i)
@@ -60,22 +65,27 @@ noncomputable def deviance (n m : ℕ) (X : Fin n → Fin m → ℝ)
   2 * ∑ i, (Real.log (1 + Real.exp (linearPredictor n m X b θ i)) -
     (if y i then 1 else 0) * linearPredictor n m X b θ i)
 
-/-- Only main-effect and interaction coefficients are penalized. -/
+/-- The penalized deviance $D(b, \theta) + \sum_c P(|\theta_c|)$ for a penalty function $P$, where
+$c$ runs over the main-effect and interaction indices (the intercept $b$ is not penalized) and $D(b,
+\theta) = 2 \sum_i (\log(1 + e^{\eta_i}) - y_i \eta_i)$ is the logistic deviance, with $y_i = 1$ for
+true, $y_i = 0$ for false and $\eta_i$ the linear predictor of subject $i$. -/
 noncomputable def penalizedDeviance (P : ℝ → ℝ) (n m : ℕ)
     (X : Fin n → Fin m → ℝ) (y : Fin n → Bool) (b : ℝ)
     (θ : CoefficientIndex m → ℝ) : ℝ :=
   deviance n m X y b θ + ∑ j, P |θ j|
 
-/-- The SCAD derivative specification; the positive part is `max (a * lam - t) 0`. -/
+/-- The SCAD slope: $s(t) = \lambda$ for $t \le \lambda$, and $s(t) = \max(a\lambda - t, 0) / (a -
+1)$ for $t > \lambda$, for all real $\lambda$, $a$ and $t$, with real division ($x / 0 = 0$). -/
 noncomputable def scadSlope (lam a t : ℝ) : ℝ :=
   lam * ((if t ≤ lam then 1 else 0) +
     max (a * lam - t) 0 / ((a - 1) * lam) * (if lam < t then 1 else 0))
 
-/-- Integrating the derivative normalizes the penalty to zero at zero. -/
+/-- The SCAD penalty $p(t) = \int_0^t s(u)\,du$, the oriented integral of the SCAD slope $s$ from
+$0$ to $t$, for every real $t$; in particular $p(0) = 0$. -/
 noncomputable def scadPenalty (lam a t : ℝ) : ℝ :=
   ∫ s in 0..t, scadSlope lam a s
 
-/-- The scalar penalized least-squares criterion used to exhibit SCAD thresholding. -/
+/-- The scalar SCAD criterion $Q_z(t) = (z - t)^2 / 2 + p(|t|)$, with $p$ the SCAD penalty. -/
 noncomputable def thresholdObjective (lam a z t : ℝ) : ℝ :=
   (z - t) ^ 2 / 2 + scadPenalty lam a |t|
 
