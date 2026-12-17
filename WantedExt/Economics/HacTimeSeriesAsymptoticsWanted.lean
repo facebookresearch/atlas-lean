@@ -101,7 +101,13 @@ private def IsCenteredGaussian {ι : Type*} [Fintype ι] (μ : Measure (ι → �
     (V : Matrix ι ι ℝ) : Prop :=
   V.PosSemidef ∧ ∀ t : ι → ℝ, μ.map (fun x => t ⬝ᵥ x) = gaussianReal 0 (t ⬝ᵥ (V *ᵥ t)).toNNReal
 
-/-- **Newey–West HAC covariance matrix estimator consistency theorem.** Let
+/-- **Newey–West HAC covariance matrix estimator consistency theorem.** Newey and West (1987,
+Theorems 1 and 2; not read; unverified) state that the Bartlett-weighted autocovariance estimator of
+a long-run covariance matrix is positive semidefinite in every sample, and that under mixing and
+moment conditions, with estimated parameters and a lag truncation that grows suitably slowly with
+the sample size, it is consistent.
+
+The statement to prove here: let
 $(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space, $Z$ a measurable space,
 $z_0, z_1, \dots$ random elements of $Z$, $h : Z \times \mathbb{R}^p \to \mathbb{R}^k$ a moment
 function, $\theta_0 \in \mathbb{R}^p$, $\hat\theta_1, \hat\theta_2, \dots$ random vectors in
@@ -141,8 +147,8 @@ $\sup_t \mathbb{E}[D(z_t)^2] < \infty$; and that $m(n) \to \infty$ and
 $m(n) / n^{1/4} \to 0$. Then every entry of $\hat S_{n, m(n)}$ computed from
 $\hat h_0, \dots, \hat h_{n-1}$ converges in probability to the corresponding entry of $S$.
 
-Source: Whitney K. Newey and Kenneth D. West, "A Simple, Positive Semi-Definite,
-Heteroskedasticity and Autocorrelation Consistent Covariance Matrix", Econometrica
+Source: Whitney K. Newey and Kenneth D. West, *A Simple, Positive Semi-Definite,
+Heteroskedasticity and Autocorrelation Consistent Covariance Matrix*, Econometrica
 55(3):703–708, 1987, https://doi.org/10.2307/1913610, Theorem 1 (item 1) and Theorem 2
 (item 2) (not read; unverified). -/
 public theorem_wanted newey_west_hac_consistency_psd {Ω Z : Type*} [MeasurableSpace Ω]
@@ -241,7 +247,16 @@ private def unitRootLimits (σsq σusq : ℝ) (x : ℝ → ℝ) : Fin 4 → ℝ 
 private def dickeyFullerLimits (x : ℝ → ℝ) : Fin 2 → ℝ :=
   ![(x 1 ^ 2 - 1) / 2 / integralSqUnit x, (x 1 ^ 2 - 1) / 2 / Real.sqrt (integralSqUnit x)]
 
-/-- **Dickey–Fuller and Phillips unit-root functional limit theorem.** Let
+/-- **Dickey–Fuller and Phillips unit-root functional limit theorem.** Dickey and Fuller (1979,
+Theorem 1; not read; unverified) state the limit laws of the least-squares estimator and its
+$t$-statistic in a first-order autoregression with a unit root and independent identically
+distributed errors, and Phillips (1987, Theorem 3.1 and Sections 4 and 5; not read; unverified)
+states that for weakly dependent, heterogeneously distributed errors these statistics converge in
+distribution to functionals of a Brownian motion that involve two variance parameters, that these
+parameters can be estimated consistently, and that a corrected statistic has the Dickey–Fuller
+limit.
+
+The statement to prove here: let
 $(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space carrying real innovations
 $u_0, u_1, u_2, \dots$, and let $(\Omega_2, \mathcal{F}_2, Q)$ be a measure space carrying a
 standard Brownian motion $W$ on $[0,1]$: every $W(r)$ is measurable, every path is continuous
@@ -301,11 +316,11 @@ $\sup_t \mathbb{E}\lvert u_t \rvert^{2\beta} < \infty$, then for every lag seque
 $l(n) \to \infty$ with $l(n)/n^{1/4} \to 0$, $s^2_{n\,l(n)} \to \sigma^2$ in probability, so
 $\hat\sigma^2 = s^2_{n\,l(n)}$ and $\hat\sigma_u^2 = s^2$ are admissible in (5).
 
-Sources: David A. Dickey and Wayne A. Fuller, "Distribution of the Estimators for
-Autoregressive Time Series with a Unit Root", Journal of the American Statistical
+Sources: David A. Dickey and Wayne A. Fuller, *Distribution of the Estimators for
+Autoregressive Time Series with a Unit Root*, Journal of the American Statistical
 Association 74(366a):427–431, 1979, https://doi.org/10.1080/01621459.1979.10482531,
-Theorem 1 (item 4) (not read; unverified). P. C. B. Phillips, "Time Series Regression with a
-Unit Root", Econometrica 55(2):277–301, 1987, https://doi.org/10.2307/1913237,
+Theorem 1 (item 4) (not read; unverified). P. C. B. Phillips, *Time Series Regression with a
+Unit Root*, Econometrica 55(2):277–301, 1987, https://doi.org/10.2307/1913237,
 Assumption 2.1 and Section 3, Theorem 3.1 (items 1 to 3), Section 4 (items 3 and 6) and
 Section 5 (item 5) (not read; unverified). -/
 public theorem_wanted dickey_fuller_phillips_unit_root_limits {Ω Ω2 : Type*}
@@ -410,7 +425,15 @@ private def garchMomentIndex (a1 b1 : ℝ) (m : ℕ) : ℝ :=
 private def kurtosis {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (X : Ω → ℝ) : ℝ :=
   (∫ ω, X ω ^ 4 ∂P) / (∫ ω, X ω ^ 2 ∂P) ^ 2
 
-/-- **Engle ARCH and Bollerslev GARCH stationarity and moment existence theorem.** Let
+/-- **Engle ARCH and Bollerslev GARCH stationarity and moment existence theorem.** Engle (1982,
+Theorem 1 and Section 2) and Bollerslev (1986, Theorems 1 and 2; both not read; unverified) state
+that an ARCH or GARCH process with nonnegative coefficients is covariance stationary exactly when
+the sum of its coefficients is less than one, with the resulting unconditional variance and zero
+autocovariances, and give conditions for the existence of its even moments and its kurtosis under
+normal innovations; Nelson (1990, Theorem 2) and Bougerol and Picard (1992, Theorem 1.3; both not
+read; unverified) state conditions for strict stationarity and ergodicity.
+
+The statement to prove here: let
 $(\Omega, \mathcal{F}, \mathbb{P})$ be a probability space and let $(z_t)_{t \in \mathbb{Z}}$
 be measurable, independent and identically distributed real innovations, integrable with
 $z_0^2$ integrable, $\mathbb{E}[z_t] = 0$ and $\mathbb{E}[z_t^2] = 1$. For $p, q \ge 0$,
@@ -455,18 +478,18 @@ and if $3\alpha_1^2 < 1$ then for every $t$,
 $\kappa(\varepsilon_t) = 3(1 - \alpha_1^2)/(1 - 3\alpha_1^2)$, $\kappa(\varepsilon_t) \ge 3$,
 and $\kappa(\varepsilon_t) = 3$ if and only if $\alpha_1 = 0$.
 
-Sources: Robert F. Engle, "Autoregressive Conditional Heteroscedasticity with Estimates of the
-Variance of United Kingdom Inflation", Econometrica 50(4):987–1007, 1982,
+Sources: Robert F. Engle, *Autoregressive Conditional Heteroscedasticity with Estimates of the
+Variance of United Kingdom Inflation*, Econometrica 50(4):987–1007, 1982,
 https://doi.org/10.2307/1912773, Theorem 1 and the fourth-moment formula of Section 2
-(item 5) (not read; unverified). Tim Bollerslev, "Generalized autoregressive conditional
-heteroskedasticity", Journal of Econometrics 31(3):307–327, 1986,
+(item 5) (not read; unverified). Tim Bollerslev, *Generalized autoregressive conditional
+heteroskedasticity*, Journal of Econometrics 31(3):307–327, 1986,
 https://doi.org/10.1016/0304-4076(86)90063-1, Theorem 1 (items 1 and 2), Theorem 2 (item 3)
 and the fourth-moment condition after Theorem 2 (item 4) (not read; unverified).
-Daniel B. Nelson, "Stationarity and Persistence in the GARCH(1,1) Model", Econometric Theory
+Daniel B. Nelson, *Stationarity and Persistence in the GARCH(1,1) Model*, Econometric Theory
 6(3):318–334, 1990, https://doi.org/10.1017/s0266466600005296, Theorem 2 (strict
 stationarity and ergodicity for $\mathrm{GARCH}(1,1)$) (not read; unverified).
-Philippe Bougerol and Nico Picard, "Stationarity of GARCH processes and of some nonnegative
-time series", Journal of Econometrics 52(1–2):115–127, 1992,
+Philippe Bougerol and Nico Picard, *Stationarity of GARCH processes and of some nonnegative
+time series*, Journal of Econometrics 52(1–2):115–127, 1992,
 https://doi.org/10.1016/0304-4076(92)90067-2, Theorem 1.3 (strict stationarity and ergodicity
 for $\mathrm{GARCH}(p,q)$) (not read; unverified). -/
 public theorem_wanted engle_bollerslev_garch_stationarity_moments {Ω : Type*}
