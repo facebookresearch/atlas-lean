@@ -18,11 +18,14 @@ Whether the players attain common knowledge of the state at a given history is P
 
 ## Proof depends on
 
-None.
+
+- [Pair states encode vertically compatible rows](pair-states-encode-adjacent-rows.md)
+- [A stack of matching rows gives an indistinguishability chain](tiling-stacks-give-observation-chains.md)
+- [Unmerged endpoints in a doubled graph are not common knowledge](doubled-game-indistinguishable-histories.md)
 
 ## Expansion
 
-The proof reduces the corridor universality problem for domino systems, undecidable by results of van Emde Boas and of Latteux and Simplot: from a domino system with a designated set of dominoes one builds a game graph and a set $S$ of states such that the players attain common knowledge of the state at some nontrivial history within $S$ if and only if some frontier constraint admits no corridor tiling, the observations along the history spelling such a constraint.
+The reduction uses Corridor Universality, whose undecidability is stated in Theorem 2.2(ii). Specify its exact corridor boundaries, admissible frontier words, and designated-alphabet input. Specify the full base graph, including the moves at the initial state and the two sinks, how the boundary checks govern those moves, and the observations at the endpoints. The pair-state lemma covers the local matching test, and the stack lemma gives the chain between row encodings. To obtain failure of common knowledge, verify that the chain extends to a history of the same length ending at a different state; in the converse direction, show how an arbitrary chain reaching a different endpoint yields a legal corridor tiling. In the doubled graph, take $S$ to consist of the shared initial state, the shared sinks, and both copies of the singleton states for the designated dominoes. The doubling lemma excludes histories ending at an unmerged vertex. The remaining argument must classify the nontrivial histories within $S$ that end at shared vertices, including continuations after reaching a sink, and verify both directions of the equivalence: some such history attains common knowledge of the state exactly when some admissible frontier word over the designated dominoes has no corridor tiling, with the witnessing history's observations spelling that word.
 
 ## Sources
 
