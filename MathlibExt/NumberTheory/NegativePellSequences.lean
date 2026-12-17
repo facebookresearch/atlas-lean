@@ -30,10 +30,10 @@ $x^2 - d y^2 = -1$ over the integers; they also hold at $d = 1$.
   https://math.colgate.edu/~integers/y111/y111.pdf
 - Thomas Koshy, *Pell and Pell–Lucas Numbers with Applications*, Springer, 2014, §2.4,
   cited by Hirotsu for Proposition 5.
-- The proof of growth via the recurrence follows `negPellG_strictMono` in
+- The growth of the second coordinate is `negPellG_strictMono` from
   `MathlibExt.NumberTheory.GeneralPellBisectors`. Here the positivity of the fundamental
-  coordinates, also used in that module's `negPellFund_pos_spec`, follows from the public
-  norm identity at index one.
+  coordinates that it needs, also proved in that module's `negPellFund_pos_spec`, follows
+  from the public norm identity at index one.
 -/
 
 namespace MetaMathlibExt

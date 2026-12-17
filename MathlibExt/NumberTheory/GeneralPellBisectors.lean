@@ -524,6 +524,20 @@ theorem negPellG_strictMono {d : ℕ} (hX : 0 < negPellFundX d)
   rw [mul_one] at hmul
   exact hmul.trans_lt (lt_add_of_pos_left _ (mul_pos (hpos n).1 (by exact_mod_cast hY)))
 
+/-- **The negative Pell sequences are nonnegative.** For all natural numbers `d` and `n`,
+`0 ≤ negPellF d n` and `0 ≤ negPellG d n`. -/
+theorem negPell_nonneg (d n : ℕ) : 0 ≤ negPellF d n ∧ 0 ≤ negPellG d n := by
+  induction n with
+  | zero => simp [negPellF_zero_negPellG_zero]
+  | succ n ih =>
+    obtain ⟨hF, hG⟩ := negPell_succ d n
+    rw [hF, hG]
+    refine ⟨?_, ?_⟩
+    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
+        (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) ih.2) (Nat.cast_nonneg _))
+    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
+        (mul_nonneg ih.2 (Nat.cast_nonneg _))
+
 namespace negPellG_le_negPellF
 
 private theorem fund_spec {d : ℕ} (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
@@ -549,18 +563,6 @@ private theorem fund {d : ℕ} (hd : 1 < d)
   let h := negPellFund_pos_spec hd hneg
   ⟨h.2.1, h.1, h.2.2⟩
 
-/-- The negative Pell sequences are nonnegative. -/
-private theorem nonneg (d n : ℕ) : 0 ≤ negPellF d n ∧ 0 ≤ negPellG d n := by
-  induction n with
-  | zero => simp [negPellF_zero_negPellG_zero]
-  | succ n ih =>
-    obtain ⟨hF, hG⟩ := negPell_succ d n
-    rw [hF, hG]
-    refine ⟨?_, ?_⟩
-    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
-        (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) ih.2) (Nat.cast_nonneg _))
-    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
-        (mul_nonneg ih.2 (Nat.cast_nonneg _))
 
 /-- The norm identity for the negative Pell sequences. -/
 private theorem norm {d : ℕ}
@@ -613,11 +615,11 @@ private theorem growth {d : ℕ} (hd : 1 < d)
     rw [hrec]
     have hX1 : (1 : ℤ) ≤ (negPellFundX d : ℤ) := by exact_mod_cast hX
     have hterm : 0 ≤ (d : ℤ) * negPellG d m * negPellFundY d :=
-      mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (nonneg d m).2) (Nat.cast_nonneg _)
+      mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (negPell_nonneg d m).2) (Nat.cast_nonneg _)
     calc (3 : ℤ) ≤ negPellF d m := ih
     _ = negPellF d m * 1 := (mul_one _).symm
     _ ≤ negPellF d m * negPellFundX d :=
-        mul_le_mul_of_nonneg_left hX1 (nonneg d m).1
+        mul_le_mul_of_nonneg_left hX1 (negPell_nonneg d m).1
     _ ≤ negPellF d m * negPellFundX d + (d : ℤ) * negPellG d m * negPellFundY d := by
         linarith [hterm]
 
@@ -655,7 +657,7 @@ theorem negPellG_le_negPellF (d : ℕ) (hd : 1 < d)
     (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (n : ℕ) :
     negPellG d n ≤ negPellF d n ∧ (negPellF d n = negPellG d n ↔ d = 2 ∧ n = 1) := by
   have hfund := negPellG_le_negPellF.fund hd hneg
-  have hnonneg := fun m => negPellG_le_negPellF.nonneg d m
+  have hnonneg := fun m => negPell_nonneg d m
   have hnorm := negPellG_le_negPellF.norm hfund.2.2
   have hd2 : (2 : ℤ) ≤ (d : ℤ) := by exact_mod_cast hd
   have hpow : (-1 : ℤ) ^ n = 1 ∨ (-1 : ℤ) ^ n = -1 := by

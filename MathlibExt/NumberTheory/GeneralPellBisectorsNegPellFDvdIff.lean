@@ -35,18 +35,6 @@ namespace MetaMathlibExt
 
 namespace negPellF_dvd_iff
 
-/-- Both negative Pell sequences are nonnegative. -/
-private theorem nonneg (d n : ℕ) : 0 ≤ negPellF d n ∧ 0 ≤ negPellG d n := by
-  induction n with
-  | zero => simp [negPellF_zero_negPellG_zero]
-  | succ n ih =>
-    obtain ⟨hF, hG⟩ := negPell_succ d n
-    rw [hF, hG]
-    refine ⟨?_, ?_⟩
-    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
-        (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) ih.2) (Nat.cast_nonneg _))
-    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
-        (mul_nonneg ih.2 (Nat.cast_nonneg _))
 
 /-- The second coordinates are positive past index zero. -/
 private theorem G_ge_one {d : ℕ} (hd : 1 < d)
@@ -60,7 +48,7 @@ private theorem G_ge_one {d : ℕ} (hd : 1 < d)
 /-- The first coordinates are positive. -/
 private theorem F_ge_one {d : ℕ} (hd : 1 < d)
     (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (n : ℕ) : 1 ≤ negPellF d n := by
-  have hnn := (nonneg d n).1
+  have hnn := (negPell_nonneg d n).1
   have hnorm := negPell_norm_of_solvable d hneg n
   have hne : negPellF d n ≠ 0 := by
     intro hz
