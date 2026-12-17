@@ -7,6 +7,8 @@ The Lichnerowicz–Weitzenböck formula and $\hat A$-genus obstruction, Gromov�
 - [Schoen–Yau minimal hypersurface descent and positive scalar curvature obstruction on tori](schoen-yau-torus-psc-obstruction.md)
 - [Jang equation and the Schoen–Yau spacetime positive mass theorem](jang-equation-and-spacetime-pmt.md)
 - [Spacetime harmonic functions and the harmonic-level-set positive mass theorem](spacetime-harmonic-functions-and-pmt.md)
+- [A complex vector bundle over an even-dimensional sphere with nonzero top-degree Chern character](even-sphere-complex-bundle-chern-character.md)
+- [A squared contraction bound for pullbacks of two-forms](two-form-pullback-comass-bound.md)
 
 ## Sources
 
