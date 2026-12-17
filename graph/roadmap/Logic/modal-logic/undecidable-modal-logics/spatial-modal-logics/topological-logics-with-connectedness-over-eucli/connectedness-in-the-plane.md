@@ -6,7 +6,7 @@ The page assumes that formulas are coded by natural numbers through a coding com
 
 ## Remarks
 
-The source states: "**Theorem 5.10.** *The problems $\mathit{Sat}(\mathcal{B}c, \mathsf{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{B}c, \mathsf{RCP}(\mathbb{R}^2))$ are r.e.-hard.*" (p. A:38), and its proof ends: "We have thus shown that if $\psi^c_{\mathsf{W}}$ is satisfiable over $\mathsf{RC}(\mathbb{R}^2)$ then $\mathsf{W}$ is positive, and, conversely, if $\mathsf{W}$ is positive then $\psi^c_{\mathsf{W}}$ is satisfiable over $\mathsf{RCP}(\mathbb{R}^2)$." (p. A:39). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
+The source's Theorem 5.10 says that $\mathit{Sat}(\mathcal{B}c, \mathsf{RC}(\mathbb{R}^2))$ and $\mathit{Sat}(\mathcal{B}c, \mathsf{RCP}(\mathbb{R}^2))$ are r.e.-hard (p. A:38). Its proof concludes that $\mathsf{W}$ is positive whenever $\psi^c_{\mathsf{W}}$ is satisfiable over $\mathsf{RC}(\mathbb{R}^2)$, and that $\psi^c_{\mathsf{W}}$ is satisfiable over $\mathsf{RCP}(\mathbb{R}^2)$ whenever $\mathsf{W}$ is positive (p. A:39). The source defines neither a coding of formulas nor r.e.-hardness; the page adds the coding and the reading of r.e.-hardness above.
 
 ## Depends on
 

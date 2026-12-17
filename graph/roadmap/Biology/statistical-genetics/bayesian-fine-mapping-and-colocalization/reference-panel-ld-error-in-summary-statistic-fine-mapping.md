@@ -22,9 +22,9 @@ Hence, within this regime: if $\lambda_C \ne 0$ and $(n/d)/\log n \to \infty$, t
 
 ## Remarks
 
-The source's claims beyond the statement above. Benner et al. write in their abstract that "a reference panel of 1,000 individuals from the target population is adequate for a GWAS cohort of up to 10,000 individuals, whereas smaller panels, such as those from the 1000 Genomes Project, should be avoided." They also write that "the size of the reference panel needs to scale with the GWAS sample size".
+The source's claims beyond the statement above. Benner et al. write in their abstract that, for GWAS cohorts with at most 10,000 individuals, a 1,000-person reference panel from the population being studied is enough, while smaller panels, for example those of the 1000 Genomes Project, are to be avoided. They also write that the reference panel must grow in step with the size of the GWAS sample.
 
-Benner et al. state the step from Equation A3 to Equation A4 as "For a large GWAS sample size *n* and reference-panel size *d*, we drop those terms in Equation A3 that remain bounded by a constant independent of *n* and *d* as *n* and *d* grow".
+Benner et al. describe the step from Equation A3 to Equation A4 as dropping, for large *n* (the GWAS sample size) and large *d* (the reference-panel size), the terms of Equation A3 that stay bounded, as *n* and *d* grow, by a constant that does not depend on *n* or *d*.
 
 ## Sources
 

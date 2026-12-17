@@ -22,4 +22,4 @@ $$
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §2.6.2, equation (2.8) and parameters on p. 113, amplitude on p. 114 and the displayed frequency derivative below Figure 2.8 on p. 115 and the zero at the boundary frequency on p. 116.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §2.6.2, equation (2.8) and parameters on p. 113, amplitude on p. 114 and the frequency derivative and its zero at the boundary frequency on p. 116, following Figure 2.8 on p. 115.
