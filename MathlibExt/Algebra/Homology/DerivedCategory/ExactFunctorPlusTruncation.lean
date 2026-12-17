@@ -76,7 +76,8 @@ def mapDerivedCategoryPlusTruncGEComparison (n : ℤ) (K : DerivedCategory.Plus 
   haveI : (F.mapDerivedCategoryPlus.obj ((tC.truncGE n).obj K)).IsGE n :=
     F.mapDerivedCategoryPlus_obj_isGE _ n
   exact (tD.truncGE n).map (F.mapDerivedCategoryPlus.map ((tC.truncGEπ n).app K)) ≫
-    inv ((tD.truncGEπ n).app (F.mapDerivedCategoryPlus.obj ((tC.truncGE n).obj K)))
+    CategoryTheory.inv
+      ((tD.truncGEπ n).app (F.mapDerivedCategoryPlus.obj ((tC.truncGE n).obj K)))
 
 /-- Both comparison factors are invertible by the actual truncation triangle and bounds. -/
 instance mapDerivedCategoryPlusTruncGEComparison_isIso (n : ℤ)
@@ -113,19 +114,54 @@ def mapDerivedCategoryPlusTruncGE (n : ℤ) :
   naturality {K L} f := by
     let tC := DerivedCategory.Plus.TStructure.t (C := C)
     let tD := DerivedCategory.Plus.TStructure.t (C := D)
-    haveI : (F.mapDerivedCategoryPlus.obj ((tC.truncGE n).obj L)).IsGE n :=
-      F.mapDerivedCategoryPlus_obj_isGE _ n
+    haveI : tD.IsGE ((tC.truncGE n ⋙ F.mapDerivedCategoryPlus).obj L) n := by
+      change (F.mapDerivedCategoryPlus.obj ((tC.truncGE n).obj L)).IsGE n
+      exact F.mapDerivedCategoryPlus_obj_isGE _ n
     apply tD.from_truncGE_obj_ext
-    rw [← Category.assoc, ← (tD.truncGEπ n).naturality, Category.assoc,
-      mapDerivedCategoryPlusTruncGEComparison_projection,
-      ← Category.assoc, mapDerivedCategoryPlusTruncGEComparison_projection,
-      ← F.mapDerivedCategoryPlus.map_comp, ← F.mapDerivedCategoryPlus.map_comp]
-    exact F.mapDerivedCategoryPlus.congr_map ((tC.truncGEπ n).naturality f)
+    change (tD.truncGEπ n).app (F.mapDerivedCategoryPlus.obj K) ≫
+        ((tD.truncGE n).map (F.mapDerivedCategoryPlus.map f) ≫
+          F.mapDerivedCategoryPlusTruncGEComparison n L) =
+      (tD.truncGEπ n).app (F.mapDerivedCategoryPlus.obj K) ≫
+        (F.mapDerivedCategoryPlusTruncGEComparison n K ≫
+          F.mapDerivedCategoryPlus.map ((tC.truncGE n).map f))
+    calc
+      _ = ((tD.truncGEπ n).app (F.mapDerivedCategoryPlus.obj K) ≫
+          (tD.truncGE n).map (F.mapDerivedCategoryPlus.map f)) ≫
+          F.mapDerivedCategoryPlusTruncGEComparison n L := (Category.assoc _ _ _).symm
+      _ = (F.mapDerivedCategoryPlus.map f ≫
+          (tD.truncGEπ n).app (F.mapDerivedCategoryPlus.obj L)) ≫
+          F.mapDerivedCategoryPlusTruncGEComparison n L :=
+        congrArg (fun g => g ≫ F.mapDerivedCategoryPlusTruncGEComparison n L)
+          ((tD.truncGEπ n).naturality (F.mapDerivedCategoryPlus.map f)).symm
+      _ = F.mapDerivedCategoryPlus.map f ≫
+          ((tD.truncGEπ n).app (F.mapDerivedCategoryPlus.obj L) ≫
+            F.mapDerivedCategoryPlusTruncGEComparison n L) := Category.assoc _ _ _
+      _ = F.mapDerivedCategoryPlus.map f ≫
+          F.mapDerivedCategoryPlus.map ((tC.truncGEπ n).app L) :=
+        congrArg (fun g => F.mapDerivedCategoryPlus.map f ≫ g)
+          (F.mapDerivedCategoryPlusTruncGEComparison_projection n L)
+      _ = F.mapDerivedCategoryPlus.map (f ≫ (tC.truncGEπ n).app L) :=
+        (F.mapDerivedCategoryPlus.map_comp _ _).symm
+      _ = F.mapDerivedCategoryPlus.map
+          ((tC.truncGEπ n).app K ≫ (tC.truncGE n).map f) :=
+        F.mapDerivedCategoryPlus.congr_map ((tC.truncGEπ n).naturality f)
+      _ = F.mapDerivedCategoryPlus.map ((tC.truncGEπ n).app K) ≫
+          F.mapDerivedCategoryPlus.map ((tC.truncGE n).map f) :=
+        F.mapDerivedCategoryPlus.map_comp _ _
+      _ = ((tD.truncGEπ n).app (F.mapDerivedCategoryPlus.obj K) ≫
+          F.mapDerivedCategoryPlusTruncGEComparison n K) ≫
+          F.mapDerivedCategoryPlus.map ((tC.truncGE n).map f) :=
+        congrArg (fun g => g ≫ F.mapDerivedCategoryPlus.map ((tC.truncGE n).map f))
+          (F.mapDerivedCategoryPlusTruncGEComparison_projection n K).symm
+      _ = _ := Category.assoc _ _ _
 
 /-- Lower truncation commutes naturally with the bounded-below derived functor of `F`. -/
 def mapDerivedCategoryPlusTruncGEIso (n : ℤ) :
     F.mapDerivedCategoryPlus ⋙ (DerivedCategory.Plus.TStructure.t (C := D)).truncGE n ≅
       (DerivedCategory.Plus.TStructure.t (C := C)).truncGE n ⋙ F.mapDerivedCategoryPlus := by
+  letI : ∀ K, IsIso ((F.mapDerivedCategoryPlusTruncGE n).app K) := fun K => by
+    change IsIso (F.mapDerivedCategoryPlusTruncGEComparison n K)
+    exact F.mapDerivedCategoryPlusTruncGEComparison_isIso n K
   haveI : IsIso (F.mapDerivedCategoryPlusTruncGE n) :=
     NatIso.isIso_of_isIso_app (F.mapDerivedCategoryPlusTruncGE n)
   exact asIso (F.mapDerivedCategoryPlusTruncGE n)
@@ -157,7 +193,8 @@ def mapDerivedCategoryPlusTruncLTComparison (n : ℤ) (K : DerivedCategory.Plus 
   let tD := DerivedCategory.Plus.TStructure.t (C := D)
   haveI : (F.mapDerivedCategoryPlus.obj ((tC.truncLT n).obj K)).IsLE (n - 1) :=
     F.mapDerivedCategoryPlus_obj_isLE _ (n - 1)
-  exact inv ((tD.truncLTι n).app (F.mapDerivedCategoryPlus.obj ((tC.truncLT n).obj K))) ≫
+  exact CategoryTheory.inv
+    ((tD.truncLTι n).app (F.mapDerivedCategoryPlus.obj ((tC.truncLT n).obj K))) ≫
     (tD.truncLT n).map (F.mapDerivedCategoryPlus.map ((tC.truncLTι n).app K))
 
 instance mapDerivedCategoryPlusTruncLTComparison_isIso (n : ℤ)
@@ -195,19 +232,53 @@ def mapDerivedCategoryPlusTruncLT (n : ℤ) :
   naturality {K L} f := by
     let tC := DerivedCategory.Plus.TStructure.t (C := C)
     let tD := DerivedCategory.Plus.TStructure.t (C := D)
-    haveI : (F.mapDerivedCategoryPlus.obj ((tC.truncLT n).obj K)).IsLE (n - 1) :=
-      F.mapDerivedCategoryPlus_obj_isLE _ (n - 1)
+    haveI : tD.IsLE ((tC.truncLT n ⋙ F.mapDerivedCategoryPlus).obj K) (n - 1) := by
+      change (F.mapDerivedCategoryPlus.obj ((tC.truncLT n).obj K)).IsLE (n - 1)
+      exact F.mapDerivedCategoryPlus_obj_isLE _ (n - 1)
     apply tD.to_truncLT_obj_ext
-    rw [Category.assoc, mapDerivedCategoryPlusTruncLTComparison_inclusion,
-      Category.assoc, ← (tD.truncLTι n).naturality,
-      ← Category.assoc, mapDerivedCategoryPlusTruncLTComparison_inclusion,
-      ← F.mapDerivedCategoryPlus.map_comp, ← F.mapDerivedCategoryPlus.map_comp]
-    exact F.mapDerivedCategoryPlus.congr_map ((tC.truncLTι n).naturality f)
+    change (F.mapDerivedCategoryPlus.map ((tC.truncLT n).map f) ≫
+        F.mapDerivedCategoryPlusTruncLTComparison n L) ≫
+        (tD.truncLTι n).app (F.mapDerivedCategoryPlus.obj L) =
+      (F.mapDerivedCategoryPlusTruncLTComparison n K ≫
+        (tD.truncLT n).map (F.mapDerivedCategoryPlus.map f)) ≫
+        (tD.truncLTι n).app (F.mapDerivedCategoryPlus.obj L)
+    calc
+      _ = F.mapDerivedCategoryPlus.map ((tC.truncLT n).map f) ≫
+          (F.mapDerivedCategoryPlusTruncLTComparison n L ≫
+            (tD.truncLTι n).app (F.mapDerivedCategoryPlus.obj L)) := Category.assoc _ _ _
+      _ = F.mapDerivedCategoryPlus.map ((tC.truncLT n).map f) ≫
+          F.mapDerivedCategoryPlus.map ((tC.truncLTι n).app L) :=
+        congrArg (fun g => F.mapDerivedCategoryPlus.map ((tC.truncLT n).map f) ≫ g)
+          (F.mapDerivedCategoryPlusTruncLTComparison_inclusion n L)
+      _ = F.mapDerivedCategoryPlus.map
+          ((tC.truncLT n).map f ≫ (tC.truncLTι n).app L) :=
+        (F.mapDerivedCategoryPlus.map_comp _ _).symm
+      _ = F.mapDerivedCategoryPlus.map ((tC.truncLTι n).app K ≫ f) :=
+        F.mapDerivedCategoryPlus.congr_map ((tC.truncLTι n).naturality f)
+      _ = F.mapDerivedCategoryPlus.map ((tC.truncLTι n).app K) ≫
+          F.mapDerivedCategoryPlus.map f := F.mapDerivedCategoryPlus.map_comp _ _
+      _ = (F.mapDerivedCategoryPlusTruncLTComparison n K ≫
+          (tD.truncLTι n).app (F.mapDerivedCategoryPlus.obj K)) ≫
+          F.mapDerivedCategoryPlus.map f :=
+        congrArg (fun g => g ≫ F.mapDerivedCategoryPlus.map f)
+          (F.mapDerivedCategoryPlusTruncLTComparison_inclusion n K).symm
+      _ = F.mapDerivedCategoryPlusTruncLTComparison n K ≫
+          ((tD.truncLTι n).app (F.mapDerivedCategoryPlus.obj K) ≫
+            F.mapDerivedCategoryPlus.map f) := Category.assoc _ _ _
+      _ = F.mapDerivedCategoryPlusTruncLTComparison n K ≫
+          ((tD.truncLT n).map (F.mapDerivedCategoryPlus.map f) ≫
+            (tD.truncLTι n).app (F.mapDerivedCategoryPlus.obj L)) :=
+        congrArg (fun g => F.mapDerivedCategoryPlusTruncLTComparison n K ≫ g)
+          ((tD.truncLTι n).naturality (F.mapDerivedCategoryPlus.map f)).symm
+      _ = _ := (Category.assoc _ _ _).symm
 
 /-- Upper truncation commutes naturally with the bounded-below derived functor of `F`. -/
 def mapDerivedCategoryPlusTruncLTIso (n : ℤ) :
     (DerivedCategory.Plus.TStructure.t (C := C)).truncLT n ⋙ F.mapDerivedCategoryPlus ≅
       F.mapDerivedCategoryPlus ⋙ (DerivedCategory.Plus.TStructure.t (C := D)).truncLT n := by
+  letI : ∀ K, IsIso ((F.mapDerivedCategoryPlusTruncLT n).app K) := fun K => by
+    change IsIso (F.mapDerivedCategoryPlusTruncLTComparison n K)
+    exact F.mapDerivedCategoryPlusTruncLTComparison_isIso n K
   haveI : IsIso (F.mapDerivedCategoryPlusTruncLT n) :=
     NatIso.isIso_of_isIso_app (F.mapDerivedCategoryPlusTruncLT n)
   exact asIso (F.mapDerivedCategoryPlusTruncLT n)
@@ -232,10 +303,26 @@ theorem mapDerivedCategoryPlusTruncGEIso_inv_projection (n : ℤ)
       (F.mapDerivedCategoryPlusTruncGEIso n).inv.app K =
         ((DerivedCategory.Plus.TStructure.t (C := D)).truncGEπ n).app
           (F.mapDerivedCategoryPlus.obj K) := by
-  rw [← F.mapDerivedCategoryPlusTruncGEComparison_projection, Category.assoc]
-  change _ ≫ (F.mapDerivedCategoryPlusTruncGEIso n).hom.app K ≫
-      (F.mapDerivedCategoryPlusTruncGEIso n).inv.app K = _
-  rw [Iso.hom_inv_id_app, Category.comp_id]
+  have hh : (F.mapDerivedCategoryPlusTruncGEIso n).hom.app K =
+      F.mapDerivedCategoryPlusTruncGEComparison n K := rfl
+  have hc : F.mapDerivedCategoryPlusTruncGEComparison n K ≫
+      (F.mapDerivedCategoryPlusTruncGEIso n).inv.app K = 𝟙 _ :=
+    (congrArg (fun f => f ≫ (F.mapDerivedCategoryPlusTruncGEIso n).inv.app K)
+      hh.symm).trans (Iso.hom_inv_id_app _ _)
+  calc
+    _ = (((DerivedCategory.Plus.TStructure.t (C := D)).truncGEπ n).app
+          (F.mapDerivedCategoryPlus.obj K) ≫
+          F.mapDerivedCategoryPlusTruncGEComparison n K) ≫
+        (F.mapDerivedCategoryPlusTruncGEIso n).inv.app K :=
+      congrArg (fun f => f ≫ (F.mapDerivedCategoryPlusTruncGEIso n).inv.app K)
+        (F.mapDerivedCategoryPlusTruncGEComparison_projection n K).symm
+    _ = ((DerivedCategory.Plus.TStructure.t (C := D)).truncGEπ n).app
+          (F.mapDerivedCategoryPlus.obj K) ≫
+        (F.mapDerivedCategoryPlusTruncGEComparison n K ≫
+          (F.mapDerivedCategoryPlusTruncGEIso n).inv.app K) := Category.assoc _ _ _
+    _ = _ := (congrArg (fun f =>
+      ((DerivedCategory.Plus.TStructure.t (C := D)).truncGEπ n).app
+        (F.mapDerivedCategoryPlus.obj K) ≫ f) hc).trans (Category.comp_id _)
 
 /-- The interval comparison preserves the original middle projection. -/
 @[reassoc]
@@ -251,8 +338,35 @@ theorem mapDerivedCategoryPlusTruncGELTIso_projection (a b : ℤ)
               (F.mapDerivedCategoryPlus.obj K)) := by
   simp only [mapDerivedCategoryPlusTruncGELTIso, Iso.trans_hom, Iso.symm_hom,
     Functor.mapIso_hom]
-  rw [← Category.assoc, mapDerivedCategoryPlusTruncGEIso_inv_projection]
-  exact ((DerivedCategory.Plus.TStructure.t (C := D)).truncGEπ a).naturality _ |>.symm
+  have hi : ((F.mapDerivedCategoryPlusTruncGEIso a).app
+      (((DerivedCategory.Plus.TStructure.t (C := C)).truncLT b).obj K)).inv =
+      (F.mapDerivedCategoryPlusTruncGEIso a).inv.app
+        (((DerivedCategory.Plus.TStructure.t (C := C)).truncLT b).obj K) := rfl
+  have hh : ((F.mapDerivedCategoryPlusTruncLTIso b).app K).hom =
+      (F.mapDerivedCategoryPlusTruncLTIso b).hom.app K := rfl
+  rw [hi, hh]
+  calc
+    _ = (F.mapDerivedCategoryPlus.map
+        (((DerivedCategory.Plus.TStructure.t (C := C)).truncGEπ a).app
+          (((DerivedCategory.Plus.TStructure.t (C := C)).truncLT b).obj K)) ≫
+        (F.mapDerivedCategoryPlusTruncGEIso a).inv.app
+          (((DerivedCategory.Plus.TStructure.t (C := C)).truncLT b).obj K)) ≫
+        ((DerivedCategory.Plus.TStructure.t (C := D)).truncGE a).map
+          ((F.mapDerivedCategoryPlusTruncLTIso b).hom.app K) :=
+      (Category.assoc _ _ _).symm
+    _ = ((DerivedCategory.Plus.TStructure.t (C := D)).truncGEπ a).app
+          (F.mapDerivedCategoryPlus.obj
+            (((DerivedCategory.Plus.TStructure.t (C := C)).truncLT b).obj K)) ≫
+        ((DerivedCategory.Plus.TStructure.t (C := D)).truncGE a).map
+          ((F.mapDerivedCategoryPlusTruncLTIso b).hom.app K) :=
+      congrArg (fun f => f ≫
+        ((DerivedCategory.Plus.TStructure.t (C := D)).truncGE a).map
+          ((F.mapDerivedCategoryPlusTruncLTIso b).hom.app K))
+        (F.mapDerivedCategoryPlusTruncGEIso_inv_projection a
+          (((DerivedCategory.Plus.TStructure.t (C := C)).truncLT b).obj K))
+    _ = _ :=
+      ((DerivedCategory.Plus.TStructure.t (C := D)).truncGEπ a).naturality
+        ((F.mapDerivedCategoryPlusTruncLTIso b).hom.app K) |>.symm
 
 @[reassoc]
 private theorem intervalCohomologyProjection (n : ℤ) (K : DerivedCategory.Plus C) :
@@ -265,7 +379,7 @@ private theorem intervalCohomologyProjection (n : ℤ) (K : DerivedCategory.Plus
   let t := DerivedCategory.Plus.TStructure.t (C := C)
   let H := DerivedCategory.Plus.homologyFunctor C n
   let L := t.truncLT (n + 1)
-  let e := DerivedCategory.Plus.truncGECompHomologyFunctorIso n n le_rfl
+  let e := DerivedCategory.Plus.truncGECompHomologyFunctorIso (C := C) n n le_rfl
   have he : e.hom.app (L.obj K) = H.map ((t.truncGEπ n).app (L.obj K)) := by
     change 𝟙 _ ≫ H.map ((t.truncGEπ n).app (L.obj K)) = _
     exact Category.id_comp _
@@ -301,24 +415,79 @@ theorem mapDerivedCategoryPlusTruncGELTIso_homology (n : ℤ)
   let b := (F.mapDerivedCategoryPlusTruncLTIso (n + 1)).hom.app K
   haveI : IsIso (HC.map π) :=
     DerivedCategory.Plus.isIso_homologyMap_truncGEπ_app n n le_rfl (L.obj K)
-  haveI : IsIso (HD.map (F.mapDerivedCategoryPlus.map π)) :=
-    (NatIso.isIso_map_iff χ π).2 (by infer_instance)
+  haveI : IsIso ((HC ⋙ F).map π) := by
+    change IsIso (F.map (HC.map π))
+    infer_instance
+  haveI : IsIso (HD.map (F.mapDerivedCategoryPlus.map π)) := by
+    change IsIso ((F.mapDerivedCategoryPlus ⋙ HD).map π)
+    exact (NatIso.isIso_map_iff χ π).2 (by infer_instance)
+  have hπm : F.mapDerivedCategoryPlus.map π ≫ m =
+      b ≫ (tD.truncGEπ n).app
+        ((tD.truncLT (n + 1)).obj (F.mapDerivedCategoryPlus.obj K)) := by
+    exact F.mapDerivedCategoryPlusTruncGELTIso_projection n (n + 1) K
+  have hb₀ : b = F.mapDerivedCategoryPlusTruncLTComparison (n + 1) K := rfl
+  have hb : b ≫ (tD.truncLTι (n + 1)).app (F.mapDerivedCategoryPlus.obj K) =
+      F.mapDerivedCategoryPlus.map u :=
+    (congrArg (fun f => f ≫
+      (tD.truncLTι (n + 1)).app (F.mapDerivedCategoryPlus.obj K)) hb₀).trans
+      (F.mapDerivedCategoryPlusTruncLTComparison_inclusion (n + 1) K)
+  have hθC : HC.map π ≫
+      (DerivedCategory.Plus.truncGELTCompHomologyFunctorIso (C := C) n).hom.app K =
+      HC.map u := intervalCohomologyProjection (C := C) n K
+  have hθD := intervalCohomologyProjection (C := D) n
+    (F.mapDerivedCategoryPlus.obj K)
+  have hnπ := χ.hom.naturality π
+  change HD.map (F.mapDerivedCategoryPlus.map π) ≫
+      χ.hom.app ((tC.truncGE n).obj (L.obj K)) =
+    χ.hom.app (L.obj K) ≫ F.map (HC.map π) at hnπ
+  have hnu := χ.hom.naturality u
+  change HD.map (F.mapDerivedCategoryPlus.map u) ≫ χ.hom.app K =
+    χ.hom.app (L.obj K) ≫ F.map (HC.map u) at hnu
   apply (cancel_epi (HD.map (F.mapDerivedCategoryPlus.map π))).mp
   calc
+    _ = HD.map (F.mapDerivedCategoryPlus.map π ≫ m) ≫
+        (DerivedCategory.Plus.truncGELTCompHomologyFunctorIso (C := D) n).hom.app
+          (F.mapDerivedCategoryPlus.obj K) ≫ χ.hom.app K :=
+      (HD.map_comp_assoc _ _ _).symm
+    _ = HD.map (b ≫
+        (tD.truncGEπ n).app ((tD.truncLT (n + 1)).obj
+          (F.mapDerivedCategoryPlus.obj K))) ≫
+        (DerivedCategory.Plus.truncGELTCompHomologyFunctorIso (C := D) n).hom.app
+          (F.mapDerivedCategoryPlus.obj K) ≫ χ.hom.app K :=
+      congrArg (fun f => HD.map f ≫
+        (DerivedCategory.Plus.truncGELTCompHomologyFunctorIso (C := D) n).hom.app
+          (F.mapDerivedCategoryPlus.obj K) ≫ χ.hom.app K) hπm
     _ = HD.map b ≫ HD.map
         ((tD.truncGEπ n).app ((tD.truncLT (n + 1)).obj
           (F.mapDerivedCategoryPlus.obj K))) ≫
-        (DerivedCategory.Plus.truncGELTCompHomologyFunctorIso n).hom.app
-          (F.mapDerivedCategoryPlus.obj K) ≫ χ.hom.app K := by
-      rw [← HD.map_comp_assoc, mapDerivedCategoryPlusTruncGELTIso_projection, HD.map_comp]
-    _ = HD.map (F.mapDerivedCategoryPlus.map u) ≫ χ.hom.app K := by
-      rw [Category.assoc, intervalCohomologyProjection_assoc, ← HD.map_comp_assoc]
-      change HD.map (b ≫ (tD.truncLTι (n + 1)).app
-        (F.mapDerivedCategoryPlus.obj K)) ≫ _ = _
-      rw [mapDerivedCategoryPlusTruncLTComparison_inclusion]
-    _ = χ.hom.app (L.obj K) ≫ F.map (HC.map u) := χ.hom.naturality u
+        (DerivedCategory.Plus.truncGELTCompHomologyFunctorIso (C := D) n).hom.app
+          (F.mapDerivedCategoryPlus.obj K) ≫ χ.hom.app K := HD.map_comp_assoc _ _ _
+    _ = HD.map b ≫
+        HD.map ((tD.truncLTι (n + 1)).app (F.mapDerivedCategoryPlus.obj K)) ≫
+        χ.hom.app K := by
+      simpa only [Category.assoc] using
+        congrArg (fun f => HD.map b ≫ f ≫ χ.hom.app K) hθD
+    _ = HD.map (b ≫ (tD.truncLTι (n + 1)).app
+        (F.mapDerivedCategoryPlus.obj K)) ≫ χ.hom.app K :=
+      (HD.map_comp_assoc _ _ _).symm
+    _ = HD.map (F.mapDerivedCategoryPlus.map u) ≫ χ.hom.app K :=
+      congrArg (fun f => HD.map f ≫ χ.hom.app K) hb
+    _ = χ.hom.app (L.obj K) ≫ F.map (HC.map u) := hnu
+    _ = χ.hom.app (L.obj K) ≫ F.map
+        (HC.map π ≫
+          (DerivedCategory.Plus.truncGELTCompHomologyFunctorIso (C := C) n).hom.app K) :=
+      congrArg (fun f => χ.hom.app (L.obj K) ≫ F.map f) hθC.symm
+    _ = (χ.hom.app (L.obj K) ≫ F.map (HC.map π)) ≫
+        F.map ((DerivedCategory.Plus.truncGELTCompHomologyFunctorIso (C := C) n).hom.app K) :=
+      (congrArg (fun f => χ.hom.app (L.obj K) ≫ f) (F.map_comp _ _)).trans
+        (Category.assoc _ _ _).symm
+    _ = (HD.map (F.mapDerivedCategoryPlus.map π) ≫
+        χ.hom.app ((tC.truncGE n).obj (L.obj K))) ≫
+        F.map ((DerivedCategory.Plus.truncGELTCompHomologyFunctorIso (C := C) n).hom.app K) :=
+      congrArg (fun f => f ≫
+        F.map ((DerivedCategory.Plus.truncGELTCompHomologyFunctorIso (C := C) n).hom.app K))
+        hnπ.symm
     _ = _ := by
-      rw [← Category.assoc, χ.hom.naturality π, Category.assoc,
-        ← F.map_comp, intervalCohomologyProjection]
+      exact Category.assoc _ _ _
 
 end CategoryTheory.Functor
