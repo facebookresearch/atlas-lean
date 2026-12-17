@@ -18,7 +18,6 @@ The Halpern–Shoham logic of Allen's interval relations and its Horn fragments,
 - [Is Proper Subinterval iff](is-proper-subinterval-iff.md)
 - [Formula](formula-2.md)
 - [Model](model.md)
-- [Satisfies](satisfies.md)
 - [Satisfies atom](satisfies-atom.md)
 - [Satisfies neg](satisfies-neg.md)
 - [Satisfies and](satisfies-and.md)
