@@ -16,6 +16,7 @@ How the radius of convergence, the positions of poles, and the support of a coef
 - [Factorisation on a single residue class](span-factorisation.md)
 - [Equality in the radial bound for a nonnegative series](radial-equality-nonnegative-series.md)
 - [Supercritical sequence generating function](supercritical-sequence.md)
+- [Crossing point of a supercritical sequence](supercritical-sequence-crossing.md)
 - [Location and order of the first poles of a supercritical sequence](supercritical-sequence-poles.md)
 - [Coefficients of a strongly aperiodic supercritical sequence](supercritical-sequence-coefficients.md)
 - [Asymptotic number of representations by coprime generators](coprime-generator-representation-count.md)
