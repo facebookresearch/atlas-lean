@@ -50,9 +50,9 @@ $\mu(D_0 \triangle D_1) > 0$ for all $D_1 \in \mathcal G^D$, where $\triangle$ i
 difference and the measure of a set outside $\mathcal F$ is its outer measure. No property of
 $\mu$ is assumed.
 
-Source: [W. He, X. Sun and Y. Sun, *Modeling infinitely many agents* (§3.1, Definition 1, p.
-779)][he2017modeling], stated there for a complete atomless probability measure and a
-sub-σ-algebra. -/
+Source: introduced here, for the nowhere equivalence of [W. He, X. Sun and Y. Sun, *Modeling
+infinitely many agents* (§3.1, Definition 1, p. 779)][he2017modeling], which is defined there for
+a complete atomless probability measure and a sub-σ-algebra. -/
 def IsNowhereEquivalent {Ω : Type*} {F : MeasurableSpace Ω} (μ : Measure[F] Ω)
     (m : MeasurableSpace Ω) : Prop :=
   ∀ D : Set Ω, MeasurableSet[F] D → 0 < μ D →
