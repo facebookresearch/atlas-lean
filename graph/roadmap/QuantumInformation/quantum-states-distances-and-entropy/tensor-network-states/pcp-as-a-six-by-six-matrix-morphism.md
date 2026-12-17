@@ -22,7 +22,6 @@ In particular the value is $-(\lambda + 1)$ when $U(w) = V(w)$ and at least $-\l
 - Prove that $A(u_1, v_1)\, A(u_2, v_2) = A(u_1 u_2, v_1 v_2)$ for all words $u_1, u_2, v_1, v_2$ over $\Sigma$ (stated without proof in Kliesch, Gross and Eisert, 2014, arXiv:1404.4466v2, Appendix C, Equation (C4), p. 6).
 - Prove that $\langle L \rvert A(u, v) \lvert R\rangle = (\sigma(u) - \sigma(v))^2 - (\lambda + 1)$ for all words $u, v$ over $\Sigma$ (stated without proof in Kliesch, Gross and Eisert, 2014, arXiv:1404.4466v2, Appendix C, Equation (C5), p. 6).
 - Prove that $\sigma(x) = \sigma(y)$ only when $x = y$ (stated without proof in Kliesch, Gross and Eisert, 2014, arXiv:1404.4466v2, Appendix C, proof of Lemma 11, p. 6).
-- Prove that $(\sigma(x) - \sigma(y))^2 \geq 1$ for distinct words $x, y$ over $\Sigma$ (used without proof in Kliesch, Gross and Eisert, 2014, arXiv:1404.4466v2, Appendix C, proof of Lemma 11, p. 6).
 
 ## Depends on
 
