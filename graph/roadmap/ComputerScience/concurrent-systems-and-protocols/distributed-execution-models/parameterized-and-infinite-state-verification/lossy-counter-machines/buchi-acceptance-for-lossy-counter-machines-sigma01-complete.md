@@ -19,12 +19,14 @@ The two problems coincide: by Dickson's lemma an infinite run visiting $\ell$ in
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Reliable Minsky acceptance reduces to lossy Büchi acceptance](minsky-acceptance-to-lossy-buchi.md)
 
 ## Expansion
 
-For hardness, take a Minsky machine $M$ with a start location $\ell_{\mathrm{init}}$ and an accepting location $\ell_{\mathrm{end}}$, and put it on a budget: an extra counter $B$ balances every increment and decrement, so the total of the counters is constant along reliable runs and lossy runs cannot increase it. The new machine $M'$ first loops at a location $\ell_0$ to give $B$ any value, then moves to $\ell_1$ and runs the budgeted machine from $\ell_{\mathrm{init}}$; from $\ell_{\mathrm{end}}$ it moves the total of all counters back into $B$, resets the others to $0$ and returns to $\ell_1$. Then $M$ has an accepting run from $\langle \ell_{\mathrm{init}}, \vec{0} \rangle$ if and only if $M'$ has a lossy run from $\langle \ell_0, \vec{0} \rangle$ visiting $\ell_1$ infinitely often: such a run cannot increase the total after leaving $\ell_0$, so eventually it makes only reliable steps, which simulate an accepting run of $M$. Existence of an accepting run of a Minsky machine is $\Sigma^0_1$-complete.
+The remaining prerequisite is that reliable Minsky acceptance from zero counters is $\Sigma^0_1$-complete under computable many-one reductions. More precisely, the input consists of a finite Minsky machine and two designated locations $\ell_{\mathrm{init}}$ and $\ell_{\mathrm{end}}$; acceptance means that a finite reliable run from $\ell_{\mathrm{init}}$ with all counters zero reaches $\ell_{\mathrm{end}}$, with no constraint on the final counter values. Finite runs give an effective enumeration of positive instances. For hardness, establish an effective transformation from halting instances to this zero-initialized acceptance problem that preserves both positive and negative answers.
 
 ## Sources
 
