@@ -14,7 +14,10 @@ Let $\Omega\subseteq\mathbb R^n$ be bounded and open, with $n\ge 1$. Suppose tha
 
 ## Expansion
 
-Attach the closure of continuous subharmonic functions under addition and their boundary maximum principle in arbitrary positive dimension (Driver, Remark 43.20 and Corollary 43.24).
+- Prove that the sum of two continuous functions that are subharmonic on $\Omega$ is subharmonic on $\Omega$ (Driver, 2003, §43.1, Remark 43.20, p. 911).
+- Prove that if $h$ is harmonic on $\Omega$, then $-h$ is subharmonic on $\Omega$ (stated without proof in Driver, 2003, §43.1, proof of Corollary 43.26, p. 913).
+- Prove that a continuous subharmonic function on a connected open set that attains its supremum there is constant (Driver, 2003, §43.1, Theorem 43.23 and its proof, p. 913).
+- Prove that if $\Omega$ is bounded and open and $v$ is continuous on $\overline\Omega$ and subharmonic on $\Omega$, then $\max_{\overline\Omega}v=\max_{\partial\Omega}v$ (Driver, 2003, §43.1, Corollary 43.24 and its proof, p. 913).
 
 ## Sources
 

@@ -12,7 +12,8 @@ Let $\Omega$ be open in $\mathbb{R}^n$, with $n\ge 1$, and let $u:\Omega\to\math
 
 ## Expansion
 
-Attach the surface measure used in the sphere averages, with the unit-sphere normalization of Driver’s Definition 9.34.
+- Define the surface measure $\sigma$ on the Borel sets of the unit sphere $S^{n-1}$ by $\sigma(E)=n\,m(\{r\omega:0<r\le1,\ \omega\in E\})$, where $m$ is Lebesgue measure on $\mathbb R^n$ (Driver, 2003, part 1, §9.4, Definition 9.34, p. 217).
+- Define the average of $u$ on the sphere $\partial B(x,r)$ as $\sigma(S^{n-1})^{-1}\int_{S^{n-1}}u(x+r\omega)\,d\sigma(\omega)$, the integral of $u$ against the surface measure of $\partial B(x,r)$ divided by its total mass $r^{n-1}\sigma(S^{n-1})$ (used without proof in Driver, 2003, Chapter 43, proof of Theorem 43.5, p. 901).
 
 ## Sources
 

@@ -21,7 +21,9 @@ $$
 
 ## Expansion
 
-Attach the vanishing of the first derivatives off the support, used to eliminate the boundary terms on the enclosing sphere in Driver, Corollary 43.7 (p. 902).
+- Prove that the support of $u$, being compact, is bounded, so that it lies in an open ball $B(0,R)$ ([Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md)).
+- Prove that $u(0)=\int_{\partial B(0,R)}\bigl(\Phi\,\partial_\nu u-u\,\partial_\nu\Phi\bigr)\,dS-\int_{B(0,R)}\Phi(y)\,\Delta u(y)\,dy$ ([Green's representation formula with the free-space kernel](representation-by-the-free-space-kernel.md)).
+- Prove that if the support of $u$ lies in the open ball $B(0,R)$, then $u$ and its first partial derivatives vanish on $\partial B(0,R)$ (not covered in Driver, 2003, Chapter 43, proof of Corollary 43.7, p. 902).
 
 ## Related topics
 
