@@ -25,8 +25,10 @@ and splits $0\le x\le r$. The zero-cost convention is that comparing two zero co
 ratio one.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §8.1.4, Definition 8.1.13 and Theorem 8.1.15, p. 155,
-for the positive-cost ratios; the zero-cost convention is part of the formalization. -/
+authors' version of December 13, 2016, §8.1.4, (8.8) and Theorem 8.1.15, p. 155. The book
+minimizes split cost at fixed load and takes the demand-capped bound over latencies and loads.
+The nested extended-real suprema over individual splits and the value one for two zero costs are
+the conventions here. -/
 noncomputable def demandBound (C : Set Latency) (R : ℝ≥0) : ℝ≥0∞ :=
   ⨆ (c : C) (r : Set.Iic R) (x : Set.Iic r.val), ratio c.val r.val x.val
 
