@@ -12,13 +12,13 @@ The arrow on the right asks for one assignment $f\mapsto\xi(f)$ on all arities: 
 
 A good expansion adds pages for the steps of the proofs in the cited works of Barto, Bulín, Krokhin and Opršal (AIP and BLP) and of Brakensiek, Guruswami, Wrochna and Živný (BLP+AIP), each citing its locator.
 
-- Prove that for every minion $\mathscr M$ and promise template $(\mathbb A, \mathbb B)$, homomorphisms from the free structure $\mathbb F_{\mathscr M}(\mathbb A)$ to $\mathbb B$ correspond one-to-one to minion homomorphisms $\mathscr M \to \mathrm{Pol}(\mathbb A, \mathbb B)$ (Barto, Bulín, Krokhin and Opršal, 2019, arXiv:1811.00970v3, Lemma 4.4 and its proof, pp. 24–25).
+- Prove that for every minion $\mathscr M$ and promise template $(\mathbb A, \mathbb B)$, homomorphisms from the free structure $\mathbb F_{\mathscr M}(\mathbb A)$ to $\mathbb B$ correspond one-to-one to minion homomorphisms $\mathscr M \to \mathrm{Pol}(\mathbb A, \mathbb B)$ (stated without proof in Barto, Bulín, Krokhin and Opršal, 2019, arXiv:1811.00970v3, Lemma 4.4, pp. 24–25).
 - Prove that a countable relational structure all of whose finite substructures map homomorphically to a finite structure $\mathbb B$ itself maps homomorphically to $\mathbb B$ (Barto, Bulín, Krokhin and Opršal, 2019, arXiv:1811.00970v3, Remark 7.13, pp. 47–48).
 - Prove that the basic linear programming relaxation of an instance $\mathbb X$ is feasible exactly when $\mathbb X \to \mathbb F_{\mathscr M_{\mathrm{BLP}}}(\mathbb A)$ (Brakensiek, Guruswami, Wrochna and Živný, 2020, arXiv:1907.04383v3, Appendix A, Observation 13, p. 14).
 - Prove that if the affine integer relaxation of an instance $\mathbb X$ has a solution $\mu$, then $v \mapsto \sum_{a} \mu_v(a) x_a$ is a homomorphism from $\mathbb X$ to the structure of integer affine combinations on $\mathbb A$ (Barto, Bulín, Krokhin and Opršal, 2019, arXiv:1811.00970v3, proof of Theorem 7.19, p. 51).
 - Prove that, conversely, every homomorphism from $\mathbb X$ to that structure gives a solution of the affine integer relaxation of $\mathbb X$ (stated without proof in Barto, Bulín, Krokhin and Opršal, 2019, arXiv:1811.00970v3, proof of Theorem 7.19, p. 51).
 - Prove that this structure is isomorphic to the free structure $\mathbb F_{\mathscr M_{\mathrm{AIP}}}(\mathbb A)$ (stated without proof in Barto, Bulín, Krokhin and Opršal, 2019, arXiv:1811.00970v3, Remark 7.21, p. 51).
-- Prove that the combined BLP+AIP relaxation of an instance $\mathbb X$ is feasible exactly when $\mathbb X \to \mathbb F_{\mathscr M_{\mathrm{BLP+AIP}}}(\mathbb A)$ (stated without proof in Brakensiek, Guruswami, Wrochna and Živný, 2020, arXiv:1907.04383v3, Appendix A, Observation 15, pp. 14–15).
+- Prove that the combined BLP+AIP relaxation of an instance $\mathbb X$ is feasible exactly when $\mathbb X \to \mathbb F_{\mathscr M_{\mathrm{BLP+AIP}}}(\mathbb A)$ (stated without proof in Brakensiek, Guruswami, Wrochna and Živný, 2020, arXiv:1907.04383v3, Appendix A, Observations 13 and 15, pp. 14–15).
 
 ## Depends on
 
