@@ -19,3 +19,4 @@
 
 - [Heat evolution on an insulated interval](insulated-interval/README.md)
 - [Fourier series for ramp forcing on an interval](fourier-series-for-ramp-forcing-on-an-interval/README.md)
+- [Circle Fourier sums in Sobolev spaces](circle-fourier-sums-in-sobolev-spaces/README.md)
