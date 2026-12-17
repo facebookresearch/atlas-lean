@@ -14,6 +14,7 @@ public import MathlibExt.Probability.Martingale.FunctionalCLT
 public import MathlibExt.Probability.Statistics.FunctionalDelta
 public import MathlibExt.Probability.Statistics.Survival.StochasticIntegral
 public import MathlibExt.Probability.Statistics.Survival.CompetingRisks
+import MathlibExt.Probability.Moments.CovarianceIntegral
 
 /-!
 # Process-level limits of the Nelson–Aalen, Kaplan–Meier and Aalen–Johansen estimators
@@ -348,13 +349,6 @@ open MathlibExt.Probability.Statistics.CountingProcess
 
 variable {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure Ω}
   {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P']
-
-omit [IsProbabilityMeasure P] [IsProbabilityMeasure P'] in
-private lemma covariance_congr_ae {X X' Y Y' : Ω' → ℝ} (hX : X =ᵐ[P'] X') (hY : Y =ᵐ[P'] Y') :
-    cov[X, Y; P'] = cov[X', Y'; P'] := by
-  unfold covariance
-  rw [integral_congr_ae hX, integral_congr_ae hY]
-  exact integral_congr_ae (by filter_upwards [hX, hY] with ω h1 h2; rw [h1, h2])
 
 omit [IsProbabilityMeasure P] [IsProbabilityMeasure P'] in
 /-- **Covariance of the Gaussian-martingale limit.** Let `B` have the finite-dimensional laws of

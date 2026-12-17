@@ -31,6 +31,8 @@ is the variance of the time integral of a process in terms of its covariance fun
 
 * `ProbabilityTheory.covariance_integral_integral`: the covariance of two integrals.
 * `ProbabilityTheory.variance_integral`: the variance of one integral.
+* `ProbabilityTheory.covariance_congr_ae`: the covariance depends only on the almost everywhere
+  classes of the two random variables.
 -/
 
 @[expose] public section
@@ -150,5 +152,16 @@ theorem variance_integral [IsProbabilityMeasure μ] {ν : Measure α} [IsFiniteM
     Var[fun ω => ∫ a, X a ω ∂ν; μ] = ∫ a, ∫ b, cov[X a, X b; μ] ∂ν ∂ν := by
   rw [← covariance_self (memLp_integral_of_abs_le (ν := ν) hX hXC).aemeasurable,
     covariance_integral_integral hX hX hXC hXC]
+
+/-- **Covariance respects almost everywhere equality.** For a measure `μ` and real random
+variables `X`, `X'`, `Y`, `Y'` with `X = X'` and `Y = Y'` `μ`-almost everywhere,
+`cov[X, Y; μ] = cov[X', Y'; μ]`.
+
+Source: derived here. -/
+theorem covariance_congr_ae {X X' Y Y' : Ω → ℝ} (hX : X =ᵐ[μ] X') (hY : Y =ᵐ[μ] Y') :
+    cov[X, Y; μ] = cov[X', Y'; μ] := by
+  unfold covariance
+  rw [integral_congr_ae hX, integral_congr_ae hY]
+  exact integral_congr_ae (by filter_upwards [hX, hY] with ω h1 h2; rw [h1, h2])
 
 end ProbabilityTheory
