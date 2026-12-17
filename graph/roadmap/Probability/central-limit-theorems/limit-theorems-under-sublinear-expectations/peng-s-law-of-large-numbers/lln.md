@@ -27,3 +27,5 @@ sense for sublinear expectations.
 - S. Peng, *Nonlinear Expectations and Stochastic Calculus under Uncertainty*,
   arXiv:1002.4546v1, 2010 (published by Springer, 2019), Chapter II, Theorem 3.1 with $d = 1$, in
   the form of Remark 3.2.
+  See [equation (3.17) and Remark 3.2, pp. 25–26](https://arxiv.org/pdf/1002.4546v1#page=33).
+  Peng allows continuous tests with linear growth; the statement here is for Lipschitz tests.
