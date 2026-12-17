@@ -1,6 +1,10 @@
 # The principal sl₂ and the exponents of a simple Lie algebra
 
 Root heights describe the eigenvalues of the principal Cartan element on the adjoint module. The exponents specify its irreducible summands upon restriction to the principal three-dimensional subalgebra.
+- [The bracket of vectors in opposite root spaces](opposite-root-bracket.md)
+- [Nonvanishing of the squared Killing length of a root dual](cartan-root-dual-nonvanishing.md)
+- [The coroot of a Lie algebra root](cartan-coroot.md)
+- [Normalizing opposite root vectors to the coroot](opposite-root-vector-normalization.md)
 
 ## The subalgebra and its grading
 
