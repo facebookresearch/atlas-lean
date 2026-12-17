@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.List.GetD
 public import MathlibExt.NumberTheory.Recurrences.ThreeTermHofstadter
 import Mathlib.Tactic.IntervalCases
 
@@ -33,14 +32,14 @@ $K + \lfloor (5\mu - 15)/2 \rfloor$.
 
 ## Implementation notes
 
-To compute the term at an index $n = K + 5k + r \ge K + 6$, the recurrence reads $B(n - 1)$,
-$B(n - 2)$, $B(n - 3)$ and then values among the three fixed terms $B(1) = 1$, $B(2) = 2$,
-$B(3) = 3$, the terms of the pattern at most five places back, and padded zeros; it never reads
-$a_4, \dots, a_K$. Under $2k + \min(r + 2, 4) \le \mu$, every index $n - B(n - i)$ at which
-$B(n - i)$ is a term $K + 3j + \mu$ or $K + 3j + \mu + 1$ of the pattern is nonpositive, and the
-same bound holds at every smaller index. The prefix invariant, seed check and backward-shift
-argument adapt `Pattern`, `pattern_seed`, `next` and `pattern_push` in
-`ThreeTermHofstadterSixteenCycleOne`.
+Let $n = K + 5k + r \ge K + 6$ with $2k + \min(r + 2, 4) \le \mu$, and suppose the terms before
+index $n$ follow the pattern. The recurrence then reads $B(n - 1)$, $B(n - 2)$, $B(n - 3)$, and
+after them only the three fixed terms $B(1) = 1$, $B(2) = 2$, $B(3) = 3$, terms of the pattern at
+most five places back, and padded zeros: whenever $B(n - i)$ is a term $K + 3j + \mu$ or
+$K + 3j + \mu + 1$ of the pattern, the bound makes $n - B(n - i)$ nonpositive. So the term at
+index $n$ follows the pattern and never depends on $a_4, \dots, a_K$, and the bound at $n$ implies
+the bound at every smaller index. The prefix invariant, seed check and backward-shift argument
+adapt `Pattern`, `pattern_seed`, `next` and `pattern_push` in `ThreeTermHofstadterSixteenCycleOne`.
 
 ## References
 
