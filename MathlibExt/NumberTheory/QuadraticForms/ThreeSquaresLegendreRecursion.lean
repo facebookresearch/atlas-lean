@@ -2242,34 +2242,34 @@ private lemma r3leg_alpha_one {p n : ℕ} [Fact (Nat.Prime p)] (hp3 : 3 ≤ p) :
 private def r3legG (p k : ℕ) : ℤ :=
   ((p : ℤ) ^ k - 1) / ((p : ℤ) - 1)
 
-private lemma r3leg_g_eq_sum {p k : ℕ} [Fact (Nat.Prime p)] (hp3 : 3 ≤ p) :
+private lemma r3leg_g_eq_sum {p k : ℕ} (hp3 : 3 ≤ p) :
     r3legG p k = ∑ i ∈ Finset.range k, (p : ℤ) ^ i := by
   apply Int.ediv_eq_of_eq_mul_left
   · have : (1 : ℤ) < p := by exact_mod_cast (show 1 < p by omega)
     omega
   · exact (geom_sum_mul (p : ℤ) k).symm
 
-private lemma r3leg_g_zero {p : ℕ} [Fact (Nat.Prime p)] (hp3 : 3 ≤ p) :
+private lemma r3leg_g_zero {p : ℕ} (hp3 : 3 ≤ p) :
     r3legG p 0 = 0 := by
   rw [r3leg_g_eq_sum hp3]
   simp
 
-private lemma r3leg_g_one {p : ℕ} [Fact (Nat.Prime p)] (hp3 : 3 ≤ p) :
+private lemma r3leg_g_one {p : ℕ} (hp3 : 3 ≤ p) :
     r3legG p 1 = 1 := by
   rw [r3leg_g_eq_sum hp3]
   simp
 
-private lemma r3leg_g_two {p : ℕ} [Fact (Nat.Prime p)] (hp3 : 3 ≤ p) :
+private lemma r3leg_g_two {p : ℕ} (hp3 : 3 ≤ p) :
     r3legG p 2 = (p : ℤ) + 1 := by
   rw [r3leg_g_eq_sum hp3]
   norm_num [Finset.sum_range_succ]
   ring
 
-private lemma r3leg_g_succ {p k : ℕ} [Fact (Nat.Prime p)] (hp3 : 3 ≤ p) :
+private lemma r3leg_g_succ {p k : ℕ} (hp3 : 3 ≤ p) :
     r3legG p (k + 1) = r3legG p k + (p : ℤ) ^ k := by
   rw [r3leg_g_eq_sum hp3, r3leg_g_eq_sum hp3, Finset.sum_range_succ]
 
-private lemma r3leg_g_rec {p k : ℕ} [Fact (Nat.Prime p)] (hp3 : 3 ≤ p) :
+private lemma r3leg_g_rec {p k : ℕ} (hp3 : 3 ≤ p) :
     r3legG p (k + 2) = ((p : ℤ) + 1) * r3legG p (k + 1) -
       (p : ℤ) * r3legG p k := by
   rw [show k + 2 = (k + 1) + 1 by omega, r3leg_g_succ hp3,

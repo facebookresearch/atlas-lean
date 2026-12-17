@@ -12,7 +12,7 @@ import MathlibExt.Analysis.RealNumbers.PeriodicRangeSampling
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.Linarith
 
-/-! # Exact and approximate range capture at the one-period boundary -/
+/-! # Exact and approximate range capture for continuous periodic functions -/
 
 open Set Function Real
 

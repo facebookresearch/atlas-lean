@@ -297,7 +297,7 @@ private lemma mwabs_finprod_finitePlace [Algebra K L] {ι : Type*} [Finite ι] {
   exact mul_left_cancel₀ hPne hint
 
 open scoped Classical in
-private lemma mwabs_arch [Algebra K L] {ι : Type*} [Finite ι] (x : ι → K) :
+private lemma mwabs_arch [Algebra K L] {ι : Type*} (x : ι → K) :
     (∏ w : InfinitePlace L, (⨆ i, w (algebraMap K L (x i))) ^ w.mult)
       = (∏ v : InfinitePlace K, (⨆ i, v (x i)) ^ v.mult) ^ Module.finrank K L := by
   rw [← Finset.prod_fiberwise Finset.univ

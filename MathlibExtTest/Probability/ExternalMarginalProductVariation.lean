@@ -13,7 +13,11 @@ import Mathlib.Tactic
 
 /-! # Binary independence repair under an external marginal
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §6.1.1, variation distance and the absolute-difference formula, p. 169. Vadhan gives the half-norm formula on a finite alphabet. The external-marginal product fit and its complete optimality test are proved here. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §6.1.1, variation distance and the absolute-difference formula,
+p. 169. Vadhan gives the half-norm formula on a finite alphabet. This example computes the loss
+for a one-row table. -/
 
 open MathlibExt.Probability.ExternalMarginalProductVariation
 namespace ExternalMarginalProductVariationTest

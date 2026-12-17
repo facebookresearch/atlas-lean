@@ -20,9 +20,9 @@ All birth and death rates are thus absorbed into the remaining parameters, and t
 
 ## Remarks
 
-**The source's claims beyond the statement above.** In arXiv:2302.04223v4, Sect. 3, the source writes of its master model: "All parameters are assumed nonnegative. Also $p_{I}\leq 1$, $q_{1}+q_{2}=1$, $\beta_{1}+\beta_{2}>0$ and $\gamma_{1}+\gamma_{2}>0$."
+**The source's claims beyond the statement above.** In arXiv:2302.04223v4, Sect. 3, the source takes every parameter of its master model to be nonnegative, with $p_{I}\leq 1$, $q_{1}+q_{2}=1$, $\beta_{1}+\beta_{2}>0$ and $\gamma_{1}+\gamma_{2}>0$.
 
-In arXiv:2302.04223v4, Sect. 4, Corollary 4.1 reads: "Consider the dynamics of fractional variables in the models of Table 4, for BuDr and AABH under the restriction $\mu_{1}=\mu_{2}$. Disregarding boundary configurations $\tilde{\gamma}_{i}=0$ in parameter space ${\mathcal{A}}$, the following relations hold. i) The model of AABH [1] is isomorphic to the master model (3.8) and covers all other models. ii) The SIS-type model of LiMa [10] with time dependent population size coincides with the subcase $\min\{\beta_{1},\beta_{2}\}<\Delta\mu_{I}$ of AABH [1]. iii) The constant population model of KZVH [9] coincides with the subcase $\min\{\beta_{1},\beta_{2}\}>\Delta\mu_{I}$ of AABH [1]. iv) The subcase $\min\{\beta_{1},\beta_{2}\}=\Delta\mu_{I}$ of AABH [1] reduces to the SI(R)S model (4.1). v) The models of HaCa [4] and KZVH [9] are isomorphic." (its list items set inline)
+In arXiv:2302.04223v4, Sect. 4, Corollary 4.1: for the fractional variables of the Table 4 models, with $\mu_{1}=\mu_{2}$ imposed for BuDr and AABH, and leaving aside the boundary cases $\tilde{\gamma}_{i}=0$ of the parameter space ${\mathcal{A}}$, (i) AABH [1] is isomorphic to (3.8), the master model, and contains all the others; (ii) LiMa's SIS-type model [10], whose population size varies in time, is the subcase $\min\{\beta_{1},\beta_{2}\}<\Delta\mu_{I}$ of AABH [1]; (iii) KZVH's model [9], with constant population, is the subcase $\min\{\beta_{1},\beta_{2}\}>\Delta\mu_{I}$ of AABH [1]; (iv) the subcase $\min\{\beta_{1},\beta_{2}\}=\Delta\mu_{I}$ of AABH [1] becomes (4.1), the SI(R)S model; and (v) HaCa's model [4] is isomorphic to KZVH's [9].
 
 ## Proof sketch
 
