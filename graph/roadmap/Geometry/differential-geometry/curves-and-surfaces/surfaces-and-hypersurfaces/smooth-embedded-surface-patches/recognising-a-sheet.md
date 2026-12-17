@@ -4,23 +4,27 @@ A subset of three-space is a smooth embedded surface near a point precisely when
 
 ## Expansion
 
-- A smooth map $X:U\to\mathbb R^3$ on an open plane set has rank two at a parameter exactly when some pair of its coordinate functions has nonsingular Jacobian there. This pair gives smooth coordinates on a small parameter disc and writes that branch as a graph.
-- A subset is a smooth embedded surface near $p$ precisely when some ambient neighbourhood cuts out a smooth graph after permuting Cartesian axes; equivalently that neighbourhood cuts out the image of a rank-two chart with continuous inverse. The projection from a graph gives the inverse explicitly.
-- The same local test can use a smooth equation $h=c$ with $\nabla h(p)\ne0$: solve for a coordinate with nonzero partial derivative. Conversely, a graph $z=g(x,y)$ has defining equation $z-g(x,y)=0$. A regular level can be empty or disconnected; its nonempty connected components are surfaces in the connected-surface convention.
-- An injective immersion need not pass the neighbourhood test. On $-\pi/2<t<\pi$ the ruled patch $(t,s)\mapsto(\sin t,\sin(2t),s)$ has rank two and is injective, but points with $t\to\pi$ accumulate on the line $t=0$ from a different tangent direction. The image is not an embedded surface there.
-- For an embedded surface with its subspace topology, properness of the inclusion (compact sets have compact inverse images) is equivalent to closedness of the image in space. An entire smooth graph is proper, while an open disc in a plane is not. For a connected surface without boundary, compactness is stronger than properness: a plane is proper and noncompact.
+- For a smooth $X:U\to\mathbb R^3$ on an open set $U\subset\mathbb R^2$, show that rank two at a parameter is equivalent to a nonzero Jacobian determinant for some pair of coordinate functions. Use that pair as smooth coordinates on a sufficiently small parameter disc to put the branch in graph form.
+- Prove the converse to the graph-chart construction: if a smooth rank-two parametrization with continuous inverse maps onto the intersection of the subset with an ambient open neighborhood of $p$, show that a smaller ambient neighborhood cuts out exactly a smooth graph after permuting Cartesian axes. Explain why shrinking the parameter domain still gives a neighborhood in the subset.
+- For the implicit description, use a nonzero partial derivative of $h$ at $p$ to solve $h=c$ for the corresponding coordinate. In the opposite direction, exhibit $h(x,y,z)=z-g(x,y)$ as a defining function for the graph, with level $c=0$ and nonvanishing gradient. Account for empty and disconnected regular levels, and show that each nonempty connected component is a surface under the connected-surface convention.
+- Verify that $(t,s)\mapsto(\sin t,\sin(2t),s)$ for $-\pi/2<t<\pi$ and $s\in\mathbb R$ is injective and has rank two everywhere. Show that the branch with $t\to\pi$ approaches the line parametrized by $t=0$ in a different tangent direction, so the image is not an embedded surface there.
+- For a surface with the subspace topology, prove that the inclusion is proper, meaning that inverse images of compact sets are compact, exactly when the surface is closed in $\mathbb R^3$. An entire smooth graph is proper, whereas an open disc in a plane is not. For a connected surface without boundary, show that compactness implies properness and that the converse fails for a plane.
 
 ## Depends on
+
 
 - [Local defining function](../curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md)
 - [Injective differential gives an immersion](../../../differentiable-manifolds/differential-topology/immersions/immersion-at-of-injective-mfderiv.md)
 - [Regular level sets are locally graphs](../../../differentiable-manifolds/differential-topology/regular-level-sets/regular-level-set-local-graph.md)
 - [Regular level sets are locally parametrized by immersions](../../../differentiable-manifolds/differential-topology/regular-level-sets/regular-level-set-local-parametrization.md)
+- [Smooth regular surface chart](is-surface-chart.md)
 
 ## Proof depends on
 
+
 - [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
 - [Inverse function theorem](../../../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md)
+- [Coordinate projection is the inverse chart on a smooth graph](smooth-graph-projection-chart.md)
 
 ## Sources
 
