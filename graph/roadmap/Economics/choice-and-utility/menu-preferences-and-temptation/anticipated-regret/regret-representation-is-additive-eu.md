@@ -8,28 +8,11 @@ and a regret representation $(\mu, K)$ is a Borel probability measure $\mu$ on $
 
 $$V(A) = \max_{p \in A} \int_{\mathcal U} [u(p) - K(\max_{q \in A} u(q) - u(p))]\, \mu(du)$$
 
-represents the preference.
+for every menu $A$, where $u(p) = \sum_z u_z\, p_z$ for $u \in \mathcal U$ and $p \in \Delta(Z)$.
 
 An *additive EU representation* of a preference $\succsim$ on menus is a finite, countably additive signed Borel measure $\nu$ on $\mathcal U$ such that $V(A) = \int_{\mathcal U} \max_{p \in A} u(p)\, \nu(du)$ represents $\succsim$.
 
 **Lemma.** If $(\mu, K)$ is a regret representation with value function $V$, then there is a finite signed Borel measure $\nu$ on $\mathcal U$ with $V(A) = \int_{\mathcal U} \max_{p \in A} u(p)\, \nu(du)$ for every menu $A$.
-
-## Expansion
-
-Statement prerequisites:
-
-None beyond the definitions on this page.
-
-Proof prerequisites:
-
-None beyond the statement prerequisites. The source's argument:
-
-- Write
-
-    $$V(A) = \max_{p \in A} (1+K)\int u(p)\,\mu(du) - K \int \max_{q \in A} u(q)\, \mu(du).$$
-
-- The expected-utility function $(1+K)\int u\,\mu(du)$ has coordinates summing to $0$, so it equals $\alpha \bar u$ for some $\bar u \in \mathcal U$ and $\alpha \ge 0$.
-- Set $\nu = \alpha \delta_{\bar u} - K \mu$.
 
 ## Sources
 
