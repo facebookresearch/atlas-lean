@@ -11,7 +11,10 @@
 
 ## Depends on
 
-None.
+
+- [Extrinsic curvature of a spacelike hypersurface](spacelike-slice-extrinsic-curvature.md)
+- [Densitized triad of an orthonormal coframe](densitized-triad.md)
+- [Spin connection compatible with a spatial coframe](triad-spin-connection.md)
 
 ## Proof depends on
 
@@ -19,9 +22,11 @@ None.
 
 ## Expansion
 
-This node is to be broken down. Its definition needs pages for: spacelike hypersurfaces with their induced metric and extrinsic curvature; triads and the spin connection of a Riemannian three-metric; and the canonical (ADM) phase space of general relativity with its Poisson bracket and constraints.
+The geometric prerequisites are the [induced metric and extrinsic curvature](spacelike-slice-extrinsic-curvature.md), the [densitized triad](densitized-triad.md), and the [compatible spin connection](triad-spin-connection.md). The remaining canonical prerequisites are the ADM phase space, its Poisson bracket and constraints, and the passage to the connection Gauss constraint $\mathcal D_a\tilde E^a_i=0$ and vector constraint.
 
-In these variables the constraints of vacuum general relativity are the Gauss constraint $\mathcal{D}_a \tilde E^a_i = 0$, the vector constraint and the scalar constraint; for the self-dual connection the scalar constraint becomes the polynomial $\epsilon^{ijk} \tilde E^a_i \tilde E^b_j F_{ab\,k} = 0$ (with zero cosmological constant), where $F$ is the curvature of $A$. The price is that Lorentzian gravity needs reality conditions on the complex variables, which is why loop quantum gravity uses the real Barbero–Immirzi form, in which the scalar constraint contains an additional term. For nondegenerate triads Barbero shows that multiplying the constraint by $(\det\tilde E)^2$ gives a polynomial form; it is not the simple self-dual polynomial above. Sign conventions for $K$ and for the self-dual projection differ between sources (some write $-i$ for $i$); this page fixes the factor $8\pi G\beta$, on which the [area spectrum](loop-quantum-gravity-area-spectrum.md) depends. Holonomies of $A$ around loops give the loop variables of the [trace identity](sl2-trace-identity.md), and the fluxes of $\tilde E$ through surfaces give the [area operator](loop-quantum-gravity-area-spectrum.md).
+The [scalar constraint identity](ashtekar-scalar-constraint-identity.md) gives the vacuum scalar constraint at zero cosmological constant, including the self-dual curvature polynomial and the extra term for the real Barbero–Immirzi connection. Separate steps are the Lorentzian reality conditions on the complex variables and their role in the choice of a real connection, and Barbero's polynomial reformulation for nondegenerate triads: the real scalar constraint is first rewritten in triad variables and then multiplied by $(\det\tilde E)^2$. That polynomial is not the self-dual curvature polynomial.
+
+The convention comparison must track the sign of $K$, the choice of self-dual projection (including the use of $-\mathrm i$ in place of $+\mathrm i$), and the derivation of the $8\pi G\beta$ bracket factor used in the [area spectrum](loop-quantum-gravity-area-spectrum.md). The observable constructions are loop holonomies of $A$ and their traces as used in the [trace identity](sl2-trace-identity.md), and surface fluxes of $\tilde E$ and their use in constructing the [area operator](loop-quantum-gravity-area-spectrum.md).
 
 ## Sources
 
