@@ -41,6 +41,9 @@ of `(U_n / S_n) / n`.
 * `S m n`: their number `S_n`.
 * `total m n f`: the sum `∑_P f(P)` of a statistic `f` over them.
 * `unpaired n P`: `n - 2 |P|`, read as `0` when `2 |P| > n`.
+* `WantedExt.Biology.ComputationalBiology.RNASecondaryStructureAsymptoticsWanted.alpha m`: the
+  smallest positive root `α` of `∑_{k=0}^{m+1} x^k - 4x = 0` (Corollary 4.12), on which the
+  asymptotic statements depend; it keeps the namespace of those statements.
 
 ## Main results
 
@@ -200,3 +203,11 @@ theorem tendsto_card_of_tendsto_unpaired (m : ℕ) {c : ℝ}
   ring
 
 end Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics
+
+namespace WantedExt.Biology.ComputationalBiology.RNASecondaryStructureAsymptoticsWanted
+
+/-- `α`: the smallest positive root of `∑_{k=0}^{m+1} x^k - 4x = 0` (Corollary 4.12). -/
+noncomputable def alpha (m : ℕ) : ℝ :=
+  sInf {x : ℝ | 0 < x ∧ ∑ k ∈ Finset.range (m + 2), x ^ k - 4 * x = 0}
+
+end WantedExt.Biology.ComputationalBiology.RNASecondaryStructureAsymptoticsWanted

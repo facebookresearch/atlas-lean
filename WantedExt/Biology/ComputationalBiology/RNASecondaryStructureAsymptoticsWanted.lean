@@ -30,15 +30,17 @@ and over all structures on `n` points (sums over structures, so `X_n / S_n` is t
   `P_n / S_n ~ (1 - c_U) / 2 · n`, with `c_U` the constant of Theorem 4.17, a limit the source does
   not display;
 * stacks (maximal runs of stacked pairs `(p, q), (p + 1, q - 1), …`), Theorem 4.19:
-  `N_n / S_n ~ (1 - α)²(1 + α) / (2 + m - 2mα) · n`.
+  `N_n / S_n ~ (1 - α)²(1 + α) / (2 + m - 2mα) · n`, proved as `tendsto_stacks` in
+  `Domains.Biology.ComputationalBiology.RNASecondaryStructureStacks`.
 
 The structures (`structs`), their number `S_n` (`S`), the sums over structures (`total`) and the
 unpaired points (`unpaired`) are defined in
 `Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics`, which proves the identity
-of Remark 4.18. The structures are the native ones of
-`Cslib.Bioinformatics.RNA.PartitionFunction.structures` on `n` identical points with every pair
-allowed (0-based positions; `i + m < j` for each pair), whose number is `watermanNumber m n` by
-`card_structures_eq_watermanNumber`. Here `F_x` and `F_yy` are
+of Remark 4.18 and also defines `alpha`; the stack count `stackCount` is defined in
+`Domains.Biology.ComputationalBiology.RNASecondaryStructureStacks`. The structures are the native
+ones of `Cslib.Bioinformatics.RNA.PartitionFunction.structures` on `n` identical points with every
+pair allowed (0-based positions; `i + m < j` for each pair), whose number is `watermanNumber m n`
+by `card_structures_eq_watermanNumber`. Here `F_x` and `F_yy` are
 written out: `F_x(x, y) = (2 - ∑_{k=1}^{m+1} k x^{k-1}) y + 2 x y²` and `F_yy(x, y) = 2 x²`. Not
 recorded here: minimum stack length `l > 1` (Corollary 4.9, equations (45), (48), (49)), and the
 counts with given numbers of pairs, stacks, hairpins or components and the loop and stack-length
@@ -75,16 +77,6 @@ open Classical in
 noncomputable def externals (n : ℕ) (P : Finset (ℕ × ℕ)) : ℕ :=
   ((Finset.range n).filter fun i =>
     (∀ p ∈ P, p.1 ≠ i ∧ p.2 ≠ i) ∧ ¬ ∃ p ∈ P, p.1 < i ∧ i < p.2).card
-
-open Classical in
-/-- The number of **stacks** of `P`: base pairs `(p, q)` such that `(p - 1, q + 1)` is not a pair
-of `P` (the outermost pair of each maximal run of stacked pairs). -/
-noncomputable def stackCount (P : Finset (ℕ × ℕ)) : ℕ :=
-  (P.filter fun p => ¬ (1 ≤ p.1 ∧ (p.1 - 1, p.2 + 1) ∈ P)).card
-
-/-- `α`: the smallest positive root of `∑_{k=0}^{m+1} x^k - 4x = 0` (Corollary 4.12). -/
-noncomputable def alpha (m : ℕ) : ℝ :=
-  sInf {x : ℝ | 0 < x ∧ ∑ k ∈ Finset.range (m + 2), x ^ k - 4 * x = 0}
 
 /-- `F_x(x, y) = (2 - ∑_{k=1}^{m+1} k x^{k-1}) y + 2 x y²` for
 `F(x, y) = 1 + (2x - ∑_{k=0}^{m+1} x^k) y + x² y²`. -/
@@ -128,13 +120,5 @@ Source: Hofacker, Schuster and Stadler (1998), Theorem 4.17. -/
 public theorem_wanted tendsto_unpaired (m : ℕ) :
     Tendsto (fun n : ℕ => total m n (unpaired n) / S m n / n) atTop
       (𝓝 ((2 * alpha m + m * (1 - 2 * alpha m)) / (2 + m * (1 - 2 * alpha m))))
-
-/-- **Average number of stacks** (Hofacker, Schuster and Stadler 1998, Theorem 4.19): for every
-minimum hairpin size `m`, `(N_n / S_n) / n → (1 - α)²(1 + α) / (2 + m - 2mα)`.
-
-Source: Hofacker, Schuster and Stadler (1998), Theorem 4.19. -/
-public theorem_wanted tendsto_stacks (m : ℕ) :
-    Tendsto (fun n : ℕ => total m n stackCount / S m n / n) atTop
-      (𝓝 ((1 - alpha m) ^ 2 * (1 + alpha m) / (2 + m - 2 * m * alpha m)))
 
 end WantedExt.Biology.ComputationalBiology.RNASecondaryStructureAsymptoticsWanted
