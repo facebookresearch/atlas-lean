@@ -7,3 +7,7 @@
 - [At most one positive steady state of the n-site futile cycle when the enzymes are in excess](at-most-one-steady-state-of-the-futile-cycle-when-enzymes-are-in-excess.md)
 - [Hill coefficients of multisite binding](hill-coefficients-of-multisite-binding/README.md)
 - [Futile Cycle Steady States](futile-cycle-steady-states/README.md)
+- [Reaction networks for multisite post-translational modification](multisite-ptm-reaction-network.md)
+- [Principal minors of a directed Laplacian](directed-laplacian-principal-minor.md)
+- [Eliminating the complexes of a modification subnetwork](ptm-enzyme-complex-elimination.md)
+- [Solving reduced modform balances by tree-weight ratios](ptm-modform-balance-elimination.md)
