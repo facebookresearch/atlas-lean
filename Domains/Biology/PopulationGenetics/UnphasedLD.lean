@@ -128,12 +128,14 @@ theorem genotypeProb_nonneg {f : Bool × Bool → ℝ} (hf : ∀ h, 0 ≤ f h) (
   refine sum_nonneg fun h _ => sum_nonneg fun k _ => ?_
   exact ite_nonneg (mul_nonneg (hf h) (hf k)) le_rfl
 
-/-- For a nonnegative haplotype law `f` of total mass one, let `g = genotypeProb f` be the nine
-unphased probabilities under random union of gametes. For `n ≥ 4` independent diploids, the
-expectation of `squaredLDEstimator n N` over the multinomial counts `N` equals `(linkageDiseq f)²`,
-including when some cell probabilities vanish. -/
+/-- For real haplotype weights `f` with `∑ h, f h = 1`, not necessarily nonnegative, let
+`g = genotypeProb f` be the nine unphased cell weights under random union of gametes. For
+`n ≥ 4`, `∑_{N : ∑_s N_s = n} squaredLDEstimator n N * multinomialReal n g N = (linkageDiseq f)²`.
+For nonnegative `f`, `g` is the unphased genotype law and this sum is the expectation of
+`squaredLDEstimator n N` over the multinomial counts `N` of `n` independent diploids, including
+when some cell probabilities vanish. -/
 theorem unbiased_squaredLD {n : ℕ} (hn : 4 ≤ n) {f : Bool × Bool → ℝ}
-    (_hpos : ∀ h, 0 ≤ f h) (hf : ∑ h, f h = 1) :
+    (hf : ∑ h, f h = 1) :
     ∑ N ∈ piAntidiag univ n, squaredLDEstimator n N * multinomialReal n (genotypeProb f) N =
       linkageDiseq f ^ 2 := by
   have hg := sum_genotypeProb hf
@@ -184,7 +186,7 @@ theorem integral_squaredLDEstimator {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     _ = ∫ N in ↑(piAntidiag univ n : Finset (Genotype → ℕ)),
         squaredLDEstimator n N ∂M.toMeasure := by rw [hrest]
     _ = _ := by
-      rw [setIntegral_finset _ IntegrableOn.finset, ← unbiased_squaredLD hn hpos hf]
+      rw [setIntegral_finset _ IntegrableOn.finset, ← unbiased_squaredLD hn hf]
       refine sum_congr rfl fun N _ => ?_
       rw [measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _)]
       simp [M, g, multinomial_apply, ENNReal.toReal_ofReal

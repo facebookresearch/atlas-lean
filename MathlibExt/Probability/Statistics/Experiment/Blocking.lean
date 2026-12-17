@@ -63,11 +63,10 @@ theorem isProbabilityMeasure_blockRandomization {ι : Type*} [Fintype ι] [Decid
   unfold blockRandomization
   infer_instance
 
-set_option linter.unusedDecidableInType false in
 /-- Marginalization helper: integrating a function of one product coordinate
 against a product measure is the integral against that coordinate, by
 `MeasureTheory.integral_comp_eval`. Private. -/
-private theorem integral_pi_coordinate {B : Type*} [Fintype B] [DecidableEq B]
+private theorem integral_pi_coordinate {B : Type*} [Fintype B]
     {E : B → Type*} [(b : B) → MeasurableSpace (E b)]
     (μs : (b : B) → Measure (E b)) [∀ b, IsProbabilityMeasure (μs b)]
     (b₀ : B) {g : E b₀ → ℝ} (hg : Measurable g) :

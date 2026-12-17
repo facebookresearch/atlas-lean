@@ -6,7 +6,7 @@ $$\prod_{s} A_s = I, \qquad \prod_{p} B_p = I .$$
 
 ## Remarks
 
-The source's claims beyond the statement above. Dennis, Kitaev, Landahl and Preskill write that "Site operators commute with plaquette operators because a site operator and a plaquette operator act either on disjoint sets of links, or on sets whose intersection contains two links" (Section III.A, p. 4 of arXiv:quant-ph/0110143), and that "the product of all $L^2$ site operators or all $L^2$ plaquette operators is the identity, since each link operator occurs twice in the product, and $X^2 = Z^2 = I$" (Section III.A, p. 5).
+The source's claims beyond the statement above. Dennis, Kitaev, Landahl and Preskill explain that site and plaquette operators commute since any site operator and any plaquette operator act on link sets that are disjoint or share two links (Section III.A, p. 4 of arXiv:quant-ph/0110143), and that multiplying all $L^2$ site operators, or all $L^2$ plaquette operators, gives the identity, each link operator appearing twice in the product and $X^2 = Z^2 = I$ (Section III.A, p. 5).
 
 ## Sources
 
