@@ -11,12 +11,13 @@ Let $n\ge1$ be an integer, let $s\ge0$ be real, and let $\mu_s$ be the [measure]
 ## Proof depends on
 
 - [Smooth compactly supported functions are dense in $L^p$](../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
+- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Expansion
 
-- Prove that $\mu_s(K)<\infty$ for every [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) set $K\subseteq\mathbb R^n$ (not covered in Teschl, §7.2, p. 195).
-- Prove that every smooth compactly supported function on $\mathbb R^n$ is a Schwartz function (stated without proof in Teschl, §7.1, p. 187).
-- Prove that every Schwartz function on $\mathbb R^n$ lies in $L^2(\mathbb R^n,\mu_s)$ (stated without proof in Teschl, §7.2, p. 195).
+- Prove that $\mu_s(K)<\infty$ for every [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) set $K\subseteq\mathbb R^n$ (not covered in Teschl, 2014, §7.2, p. 195).
+- Prove that every smooth compactly supported function on $\mathbb R^n$ is a Schwartz function (stated without proof in Teschl, 2014, §7.1, p. 187).
+- Prove that every Schwartz function on $\mathbb R^n$ lies in $L^2(\mathbb R^n,\mu_s)$ (stated without proof in Teschl, 2014, §7.2, p. 195).
 
 ## Sources
 
