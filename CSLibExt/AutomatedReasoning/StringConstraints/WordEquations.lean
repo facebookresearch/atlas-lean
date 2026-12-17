@@ -94,12 +94,18 @@ def normalizeWordSubst [DecidableEq V] (σ : V → List α) (w : List (α ⊕ V)
     V → List α :=
   fun i => if i ∈ w.filterMap (Sum.elim (fun _ => none) some) then σ i else []
 
+/-- A variable is among those extracted from a word by `filterMap` exactly when
+it occurs in the word. -/
+private theorem mem_filterMap_inr_iff {w : List (α ⊕ V)} {i : V} :
+    i ∈ w.filterMap (Sum.elim (fun _ => none) some) ↔ Sum.inr i ∈ w := by
+  simp [List.mem_filterMap]
+
 /-- Normalization preserves the image of every occurring variable. -/
 theorem normalizeWordSubst_of_mem [DecidableEq V] (σ : V → List α)
     {w : List (α ⊕ V)} {i : V} (hi : Sum.inr i ∈ w) :
     normalizeWordSubst σ w i = σ i := by
   apply ite_eq_left
-  exact List.mem_filterMap.mpr ⟨Sum.inr i, hi, rfl⟩
+  exact mem_filterMap_inr_iff.mpr hi
 
 /-- Every variable absent from the word has empty normalized image. -/
 theorem normalizeWordSubst_of_not_mem [DecidableEq V] (σ : V → List α)
@@ -107,12 +113,7 @@ theorem normalizeWordSubst_of_not_mem [DecidableEq V] (σ : V → List α)
     normalizeWordSubst σ w i = [] := by
   apply ite_eq_right
   intro h
-  obtain ⟨a, ha, hai⟩ := List.mem_filterMap.mp h
-  cases a with
-  | inl a => cases hai
-  | inr j =>
-    cases Option.some.inj hai
-    exact hi ha
+  exact hi (mem_filterMap_inr_iff.mp h)
 
 /-- Removing unused images does not change the evaluated word. -/
 @[simp] theorem evalWord_normalizeWordSubst [DecidableEq V] (σ : V → List α)
@@ -126,13 +127,7 @@ theorem length_normalizeWordSubst_le [DecidableEq V] (σ : V → List α)
     (normalizeWordSubst σ w i).length ≤ (evalWord σ w).length := by
   unfold normalizeWordSubst
   split
-  next h =>
-    obtain ⟨a, ha, hai⟩ := List.mem_filterMap.mp h
-    cases a with
-    | inl a => cases hai
-    | inr j =>
-      cases Option.some.inj hai
-      exact length_le_evalWord_of_mem σ ha
+  next h => exact length_le_evalWord_of_mem σ (mem_filterMap_inr_iff.mp h)
   next => exact Nat.zero_le _
 
 /-- Matching a pattern against a fixed target loses no solutions by bounding

@@ -28,8 +28,8 @@ set `S` of `n = |S|` rearrangement events, the reference genome being the identi
 here needs `S` to generate `G`). Evolution
 is a random walk on the Cayley digraph of `(G, S)` (`MetaMathlibExt.directedCayleyGraph`): events
 occur as a Poisson process with `λ = rT` expected events, each a uniformly chosen generator. The
-walk count `α_i(g)` (`walkCount`) is the number of walks of length `i` from `e` to `g`
-(`walkCount_eq_card_walks`), the likelihood of `λ` given `g` is
+walk count `α_i(g)` (`walkCount`) is the number of walks of length `i` from `e` to `g`, the
+likelihood of `λ` given `g` is
 `L(λ | g) = ∑_{i ≥ 0} e^{-λ} λ^i / i! · α_i(g) / n^i` (`likelihood`), and the maximum likelihood
 estimates `λ̂_g` are its maximisers (`mleSet`). For a finite group and a nonempty `S` the
 likelihoods of all arrangements sum to one (`sum_likelihood`). The minimal distance `d_min(g)` is
@@ -183,13 +183,6 @@ private def walksEquiv (S : Finset G) : ∀ (i : ℕ) (g : G),
       ((Equiv.sigmaCongrRight fun s : S => walksEquiv S i (g * (s : G)⁻¹)).trans
         (walksSuccEquiv S i g).symm)
 
--- `α_i(g)` counts the walks of length `i` from the identity to `g` in the Cayley digraph, given
--- by their vertices.
-theorem walkCount_eq_card_walks (S : Finset G) (i : ℕ) (g : G) :
-    walkCount S i g = Nat.card {v : Fin (i + 1) → G // v 0 = 1 ∧ v (Fin.last i) = g ∧
-      ∀ j : Fin i, (directedCayleyGraph (S : Set G)).Adj (v j.castSucc) (v j.succ)} :=
-  Nat.card_congr (walksEquiv S i g)
-
 theorem walkCount_le (S : Finset G) (i : ℕ) (g : G) : walkCount S i g ≤ S.card ^ i := by
   classical
   calc walkCount S i g ≤ Nat.card (Fin i → S) := Finite.card_subtype_le _
@@ -337,45 +330,53 @@ def setLikelihood (S : Finset G) (a : G) (X : Set G) (μ : ℝ≥0) : ℝ :=
   ∑' i : ℕ, exp (-(μ : ℝ)) * (μ : ℝ) ^ i / i ! *
     ((Nat.card {w : Fin i → S // a * wordProd w ∈ X} : ℝ) / (S.card : ℝ) ^ i)
 
+/-- For a group `G`, a finite set `S ⊆ G`, a finite type `ι` and a bijection `e : ι ≃ X` onto a
+set `X ⊆ G`, the number of words `w ∈ Sⁱ` with `a * wordProd w ∈ X` is
+`∑_{d : ι} walkCount S i (a⁻¹ * e d)`: the walks of length `i` from `a` that end in `X`, counted
+by their endpoint. -/
+private theorem card_walks_of_equiv (S : Finset G) {ι : Type*} [Fintype ι] {X : Set G}
+    (e : ι ≃ X) (a : G) (i : ℕ) :
+    Nat.card {w : Fin i → S // a * wordProd w ∈ X} = ∑ d : ι, walkCount S i (a⁻¹ * e d) := by
+  rw [← Nat.card_congr ((sigmaCongrLeft e).trans
+      (sigmaSubtypeFiberEquivSubtype (fun w : Fin i → S => a * wordProd w) fun _ => Iff.rfl)),
+    Nat.card_sigma]
+  simp only [walkCount, eq_inv_mul_iff_mul_eq]
+
 -- The walks from a representative `a` of `D` to the coset `g D`, counted by their endpoint.
 private theorem card_walks_coset (S : Finset G) (D : Subgroup G) [Fintype D]
     (hD : D ≤ Subgroup.normalizer (S : Set G)) (g : G) {a : G} (ha : a ∈ D) (i : ℕ) :
     Nat.card {w : Fin i → S // a * wordProd w ∈ g • (D : Set G)} =
       ∑ d : D, walkCount S i (g * d) := by
-  have e : {w : Fin i → S // a * wordProd w ∈ g • (D : Set G)} ≃
-      Σ d : D, {w : Fin i → S // wordProd w = a⁻¹ * (g * d)} :=
-    { toFun := fun w =>
-        ⟨⟨g⁻¹ * (a * wordProd w.1), (mem_leftCoset_iff g).1 w.2⟩, ⟨w.1, by group⟩⟩
-      invFun := fun p => ⟨p.2.1, by
-        rw [p.2.2, mul_inv_cancel_left]
-        exact (mem_leftCoset_iff g).2 (by simp)⟩
-      left_inv := fun w => rfl
-      right_inv := fun p => by
-        rcases p with ⟨d, w, hw⟩
-        refine Sigma.subtype_ext ?_ rfl
-        ext
-        simp [hw] }
-  rw [Nat.card_congr e, Nat.card_sigma]
-  calc ∑ d : D, Nat.card {w : Fin i → S // wordProd w = a⁻¹ * (g * d)}
+  rw [card_walks_of_equiv S (Subgroup.leftCosetEquivSubgroup g).symm a i]
+  calc ∑ d : D, walkCount S i (a⁻¹ * (g * d))
       = ∑ d : D, walkCount S i (g * ↑(d * ⟨a, ha⟩⁻¹)) := by
         refine Fintype.sum_congr _ _ fun d => ?_
         have hc : (g * ↑(d * ⟨a, ha⟩⁻¹) : G) = g * (d * a⁻¹) := by simp
-        change walkCount S i (a⁻¹ * (g * d)) = _
         rw [hc, ← walkCount_conj S (hD ha) i (g * (d * a⁻¹))]
         congr 1
         group
     _ = ∑ d : D, walkCount S i (g * d) :=
         Fintype.sum_equiv (Equiv.mulRight (⟨a, ha⟩⁻¹ : D)) _ _ fun d => rfl
 
-theorem setLikelihood_coset (S : Finset G) (D : Subgroup G) [Fintype D]
-    (hD : D ≤ Subgroup.normalizer (S : Set G)) (g : G) {a : G} (ha : a ∈ D) (μ : ℝ≥0) :
-    setLikelihood S a (g • (D : Set G)) μ = ∑ d : D, likelihood S (g * d) μ := by
+/-- For a group `G`, a finite set `S ⊆ G`, a finite subgroup `D`, a set `X ⊆ G` and `μ ≥ 0`: if
+for every `i` the number of words `w ∈ Sⁱ` with `a * wordProd w ∈ X` is
+`∑_{d ∈ D} walkCount S i (g * d)`, then
+`setLikelihood S a X μ = ∑_{d ∈ D} likelihood S (g * d) μ`. -/
+private theorem setLikelihood_eq_sum (S : Finset G) (D : Subgroup G) [Fintype D] (a g : G)
+    (X : Set G)
+    (hX : ∀ i, Nat.card {w : Fin i → S // a * wordProd w ∈ X} = ∑ d : D, walkCount S i (g * d))
+    (μ : ℝ≥0) : setLikelihood S a X μ = ∑ d : D, likelihood S (g * d) μ := by
   have h := hasSum_sum (s := (Finset.univ : Finset D))
     fun d _ => hasSum_likelihood S (g * d) μ
   refine HasSum.tsum_eq ?_
   convert h using 1
   funext i
-  rw [card_walks_coset S D hD g ha i, Nat.cast_sum, Finset.sum_div, Finset.mul_sum]
+  rw [hX i, Nat.cast_sum, Finset.sum_div, Finset.mul_sum]
+
+theorem setLikelihood_coset (S : Finset G) (D : Subgroup G) [Fintype D]
+    (hD : D ≤ Subgroup.normalizer (S : Set G)) (g : G) {a : G} (ha : a ∈ D) (μ : ℝ≥0) :
+    setLikelihood S a (g • (D : Set G)) μ = ∑ d : D, likelihood S (g * d) μ :=
+  setLikelihood_eq_sum S D a g _ (card_walks_coset S D hD g ha) μ
 
 -- The walks from a representative `a` of `D` to the right coset `D g` (`a⁻¹ D g = D g`), counted
 -- by their endpoint; conjugation by an element of `D` then turns `d g` into `g d`.
@@ -383,27 +384,10 @@ private theorem card_walks_rightCoset (S : Finset G) (D : Subgroup G) [Fintype D
     (hD : D ≤ Subgroup.normalizer (S : Set G)) (g : G) {a : G} (ha : a ∈ D) (i : ℕ) :
     Nat.card {w : Fin i → S // a * wordProd w ∈ MulOpposite.op g • (D : Set G)} =
       ∑ d : D, walkCount S i (g * d) := by
-  have e : {w : Fin i → S // a * wordProd w ∈ MulOpposite.op g • (D : Set G)} ≃
-      Σ d : D, {w : Fin i → S // wordProd w = a⁻¹ * (d * g)} :=
-    { toFun := fun w => ⟨⟨a * wordProd w.1 * g⁻¹, by
-          obtain ⟨d, hd, hdw⟩ := w.2
-          simp only [MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op] at hdw
-          rw [← hdw, mul_inv_cancel_right]
-          exact hd⟩, ⟨w.1, by group⟩⟩
-      invFun := fun p => ⟨p.2.1, by
-        rw [p.2.2, mul_inv_cancel_left]
-        exact ⟨p.1, p.1.2, by simp⟩⟩
-      left_inv := fun w => rfl
-      right_inv := fun p => by
-        rcases p with ⟨d, w, hw⟩
-        refine Sigma.subtype_ext ?_ rfl
-        ext
-        simp [hw] }
-  rw [Nat.card_congr e, Nat.card_sigma]
-  calc ∑ d : D, Nat.card {w : Fin i → S // wordProd w = a⁻¹ * (d * g)}
+  rw [card_walks_of_equiv S (Subgroup.rightCosetEquivSubgroup g).symm a i]
+  calc ∑ d : D, walkCount S i (a⁻¹ * (d * g))
       = ∑ d : D, walkCount S i (g * ↑(⟨a, ha⟩⁻¹ * d)) := by
         refine Fintype.sum_congr _ _ fun d => ?_
-        change walkCount S i (a⁻¹ * (d * g)) = _
         have hc : (g * ↑(⟨a, ha⟩⁻¹ * d) : G) = (a⁻¹ * d)⁻¹ * (a⁻¹ * (d * g)) * (a⁻¹ * d) := by
           simp only [Subgroup.coe_mul, Subgroup.coe_inv]
           group
@@ -415,13 +399,8 @@ private theorem card_walks_rightCoset (S : Finset G) (D : Subgroup G) [Fintype D
 -- left-to-right products of permutations.
 theorem setLikelihood_rightCoset (S : Finset G) (D : Subgroup G) [Fintype D]
     (hD : D ≤ Subgroup.normalizer (S : Set G)) (g : G) {a : G} (ha : a ∈ D) (μ : ℝ≥0) :
-    setLikelihood S a (MulOpposite.op g • (D : Set G)) μ = ∑ d : D, likelihood S (g * d) μ := by
-  have h := hasSum_sum (s := (Finset.univ : Finset D))
-    fun d _ => hasSum_likelihood S (g * d) μ
-  refine HasSum.tsum_eq ?_
-  convert h using 1
-  funext i
-  rw [card_walks_rightCoset S D hD g ha i, Nat.cast_sum, Finset.sum_div, Finset.mul_sum]
+    setLikelihood S a (MulOpposite.op g • (D : Set G)) μ = ∑ d : D, likelihood S (g * d) μ :=
+  setLikelihood_eq_sum S D a g _ (card_walks_rightCoset S D hD g ha) μ
 
 end Coset
 
@@ -1019,7 +998,7 @@ theorem maximum_likelihood_rearrangement_distance [DecidableEq G] (S : Finset G)
       (∀ μ, likelihood S g₁ μ = likelihood S g₂ μ) ∧ mleSet S g₁ = mleSet S g₂) ∧
     minDistance (circularSwaps 9) c[2, 7, 6, 5, 3] = 6 ∧
     minDistance (circularSwaps 9) (swap 2 3 * swap 4 6 * swap 7 9) = 7 := by
-  refine ⟨walkCount_eq_card_walks S, walkCount_zero S, walkCount_succ S,
+  refine ⟨fun i g => Nat.card_congr (walksEquiv S i g), walkCount_zero S, walkCount_succ S,
     fun i g => ⟨walkCount_div_nonneg S i g, walkCount_div_le_one S i g⟩, hasSum_likelihood S,
     fun D _ hD g a ha μ =>
     setLikelihood_coset S D hD g ha μ, fun N _ => ⟨card_dihedralSubgroup N,

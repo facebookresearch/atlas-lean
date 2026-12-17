@@ -94,28 +94,24 @@ theorem douglasFactorFun_spec (h : A.range ≤ B.range) (x : E) :
     douglasFactorFun A B h x ∈ B.kerᗮ ∧ B (douglasFactorFun A B h x) = A x :=
   Classical.choose_spec (exists_mem_orthogonal_apply A B h x)
 
+/-- Uniqueness of the chosen preimage: if `A.range ≤ B.range`, any `z ∈ (ker B)ᗮ`
+with `B z = A x` equals `douglasFactorFun A B h x`. -/
+private theorem douglasFactorFun_eq (h : A.range ≤ B.range) {x z : E} (hz : z ∈ B.kerᗮ)
+    (hBz : B z = A x) : z = douglasFactorFun A B h x :=
+  eq_of_mem_orthogonal_and_apply B hz (douglasFactorFun_spec A B h x).1
+    (hBz.trans (douglasFactorFun_spec A B h x).2.symm)
+
 /-- The canonical factor as a linear map. -/
 noncomputable def douglasFactorLin (h : A.range ≤ B.range) : E →ₗ[𝕜] E where
   toFun := douglasFactorFun A B h
   map_add' x y := by
-    apply eq_of_mem_orthogonal_and_apply B (douglasFactorFun_spec A B h (x + y)).1
-    · exact B.kerᗮ.add_mem (douglasFactorFun_spec A B h x).1
-        (douglasFactorFun_spec A B h y).1
-    · calc B (douglasFactorFun A B h (x + y)) = A (x + y) :=
-          (douglasFactorFun_spec A B h (x + y)).2
-        _ = A x + A y := map_add _ _ _
-        _ = B (douglasFactorFun A B h x) + B (douglasFactorFun A B h y) := by
-          rw [← (douglasFactorFun_spec A B h x).2, ← (douglasFactorFun_spec A B h y).2]
-        _ = B (douglasFactorFun A B h x + douglasFactorFun A B h y) := (map_add _ _ _).symm
+    refine (douglasFactorFun_eq A B h (B.kerᗮ.add_mem (douglasFactorFun_spec A B h x).1
+      (douglasFactorFun_spec A B h y).1) ?_).symm
+    rw [map_add, (douglasFactorFun_spec A B h x).2, (douglasFactorFun_spec A B h y).2, map_add]
   map_smul' c x := by
-    apply eq_of_mem_orthogonal_and_apply B (douglasFactorFun_spec A B h (c • x)).1
-    · exact B.kerᗮ.smul_mem c (douglasFactorFun_spec A B h x).1
-    · calc B (douglasFactorFun A B h (c • x)) = A (c • x) :=
-          (douglasFactorFun_spec A B h (c • x)).2
-        _ = c • A x := map_smul _ _ _
-        _ = c • B (douglasFactorFun A B h x) := by
-          rw [← (douglasFactorFun_spec A B h x).2]
-        _ = B (c • douglasFactorFun A B h x) := (map_smul _ _ _).symm
+    refine (douglasFactorFun_eq A B h
+      (B.kerᗮ.smul_mem c (douglasFactorFun_spec A B h x).1) ?_).symm
+    rw [map_smul, (douglasFactorFun_spec A B h x).2, map_smul]
 
 /-- The canonical factor is continuous, by the (sequential) closed graph theorem:
 if `u n → x` and `C (u n) → y`, then `y ∈ (ker B)ᗮ` (the orthogonal complement
@@ -136,8 +132,7 @@ theorem continuous_douglasFactorLin (h : A.range ≤ B.range) :
       funext fun n => (douglasFactorFun_spec A B h (u n)).2
     rw [hEq] at h1
     exact tendsto_nhds_unique h1 h2
-  exact eq_of_mem_orthogonal_and_apply B hyMem (douglasFactorFun_spec A B h x).1
-    (by rw [hB]; exact (douglasFactorFun_spec A B h x).2.symm)
+  exact douglasFactorFun_eq A B h hyMem hB
 
 /-- The canonical factor in Douglas' lemma: for `x : E`, the unique element of
 `(ker B)ᗮ` mapped by `B` to `A x`. -/
@@ -165,8 +160,7 @@ theorem douglasFactor_eq_of_mem_orthogonal_and_apply {C : E →L[𝕜] E}
     (hC : ∀ x, C x ∈ B.kerᗮ ∧ B (C x) = A x) (h : A.range ≤ B.range) :
     C = douglasFactor A B h := by
   ext x
-  exact eq_of_mem_orthogonal_and_apply B (hC x).1 (douglasFactorFun_spec A B h x).1
-    (by rw [(hC x).2, apply_douglasFactor A B h x])
+  exact douglasFactorFun_eq A B h (hC x).1 (hC x).2
 
 /-- Douglas' lemma, range form: `A.range ≤ B.range` iff `A = B ∘L C` for some
 bounded `C`. -/
