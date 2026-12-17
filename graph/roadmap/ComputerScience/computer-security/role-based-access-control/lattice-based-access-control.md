@@ -1,21 +1,18 @@
 # Lattice-based access control
 
-In *lattice-based access control* (LBAC) each subject $s$ and each object $o$ has a security label $l(s)$, $l(o)$ drawn from a finite lattice $SC$ of security labels
-with a partially ordered dominance relation $\ge$ and a least upper bound operator, and labels do not change (tranquillity). A user is cleared to a label and
-may run subjects at any label dominated by the clearance. The mandatory rules are:
+Let $U$ be a set of users, $S$ a set of subjects, $O$ a set of objects and $\alpha$ a set of values, and let $SC$ be a finite lattice of security labels, ordered by dominance $\le$, with joins as least upper bounds. Let $\mathrm{label}$ assign a label to each subject and to each object, let $\mathrm{clearance}$ assign a label to each user, let $\mathrm{canRun}$ be a relation between users and subjects, and let $\mathrm{canRead}$ and $\mathrm{canWrite}$ be relations between subjects and objects. Labels do not change (tranquillity). Let $\mathrm{strict}$ be a Boolean that selects the write rule. Assume:
 
-- *simple security property:* $s$ can read $o$ only if $l(s) \ge l(o)$;
-- *liberal $*$-property:* $s$ can write $o$ only if $l(s) \le l(o)$;
-- *strict $*$-property:* $s$ can write $o$ only if $l(s) = l(o)$.
+- a user $u$ can run a subject $s$ if and only if $\mathrm{label}(s) \le \mathrm{clearance}(u)$;
+- *simple security property:* $s$ can read $o$ only if $\mathrm{label}(o) \le \mathrm{label}(s)$;
+- *liberal $*$-property* (when $\mathrm{strict}$ is false): $s$ can write $o$ only if $\mathrm{label}(s) \le \mathrm{label}(o)$;
+- *strict $*$-property* (when $\mathrm{strict}$ is true): $s$ can write $o$ only if $\mathrm{label}(s) = \mathrm{label}(o)$.
 
-Information therefore flows only upward in the lattice; the lattice of labels is that of
-[security levels](../information-flow/security-levels-policies-and-low-equivalence.md).
+A store assigns a value in $\alpha$ to each subject and to each object. For a label $\ell$, two stores $\sigma_1$ and $\sigma_2$ are [low equivalent at $\ell$](../information-flow/security-levels-policies-and-low-equivalence.md) when $\sigma_1(x) = \sigma_2(x)$ for every subject or object $x$ with $\mathrm{label}(x) \le \ell$.
 
-## Expansion
+Then for every subject $s$, object $o$, label $\ell$ and stores $\sigma_1$ and $\sigma_2$ that are low equivalent at $\ell$:
 
-Statement prerequisites:
-
-- [Security levels, policies and low equivalence](../information-flow/security-levels-policies-and-low-equivalence.md)
+- if $s$ can read $o$, the stores obtained from $\sigma_1$ and from $\sigma_2$ by giving $s$ the value of $o$ in that store are low equivalent at $\ell$; and
+- if $s$ can write $o$, the stores obtained from $\sigma_1$ and from $\sigma_2$ by giving $o$ the value of $s$ in that store are low equivalent at $\ell$.
 
 ## Sources
 
