@@ -218,57 +218,47 @@ private theorem binomPmf_deriv_mul {n a : ℕ} (ha : a ≤ n) (x : ℝ) :
   generalize n - a = b
   cases a <;> cases b <;> simp [pow_succ, Nat.cast_add, Nat.cast_one] <;> ring
 
+/-- For `a ≤ n` and `0 < x < 1`, the derivative of `p ↦ Binom(a | n, p)` at `x` has the same
+sign as `a - n x`. -/
+private theorem sign_deriv_binomPmf {n a : ℕ} (ha : a ≤ n) {x : ℝ} (hx0 : 0 < x) (hx1 : x < 1) :
+    SignType.sign (deriv (fun p => binomPmf n p a) x) = SignType.sign ((a : ℝ) - n * x) := by
+  have h := congrArg SignType.sign (binomPmf_deriv_mul ha x)
+  rwa [sign_mul (x * (1 - x)), sign_mul (binomPmf n x a),
+    sign_pos (mul_pos hx0 (sub_pos.mpr hx1)), sign_pos (binomPmf_pos hx0 hx1 ha), one_mul,
+    one_mul] at h
+
 /-- **The binomial likelihood is unimodal in `p`, increasing part**: for `a ≤ n` and
 `0 ≤ p ≤ p' ≤ a / n`, `Binom(a | n, p) ≤ Binom(a | n, p')`. -/
 theorem binomPmf_le_binomPmf_of_le_div {n a : ℕ} {p p' : ℝ} (ha : a ≤ n) (hp0 : 0 ≤ p)
     (hpp' : p ≤ p') (hp' : p' ≤ a / n) : binomPmf n p a ≤ binomPmf n p' a := by
-  by_cases hn : n = 0
-  · subst n
-    have : a = 0 := by omega
-    subst a
-    simp [binomPmf]
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
-  have har : (a : ℝ) / n ≤ 1 := (div_le_one hn0).mpr (by exact_mod_cast ha)
+  have har : (a : ℝ) / n ≤ 1 := div_le_one_of_le₀ (by exact_mod_cast ha) (Nat.cast_nonneg n)
   have hmono : MonotoneOn (fun p => binomPmf n p a) (Set.Icc 0 ((a : ℝ) / n)) := by
     apply monotoneOn_of_deriv_nonneg (convex_Icc _ _)
       (fun x _ => (binomPmf_hasDerivAt n a x).continuousAt.continuousWithinAt)
       (fun x _ => (binomPmf_hasDerivAt n a x).differentiableAt.differentiableWithinAt)
     intro x hx
     have hx' : x ∈ Set.Ioo 0 ((a : ℝ) / n) := by simpa using hx
-    have hx1 : x < 1 := hx'.2.trans_le har
-    have hs : 0 ≤ (a : ℝ) - (n : ℝ) * x := by
-      have := (le_div_iff₀ hn0).mp hx'.2.le
-      nlinarith
-    have h := mul_nonneg (binomPmf_nonneg (n := n) hx'.1.le hx1.le a) hs
-    rw [← binomPmf_deriv_mul ha x] at h
-    exact nonneg_of_mul_nonneg_right h (mul_pos hx'.1 (sub_pos.mpr hx1))
+    rw [← sign_nonneg_iff, sign_deriv_binomPmf ha hx'.1 (hx'.2.trans_le har), sign_nonneg_iff,
+      sub_nonneg, mul_comm (n : ℝ) x]
+    exact mul_le_of_le_div₀ (Nat.cast_nonneg a) (Nat.cast_nonneg n) hx'.2.le
   exact hmono ⟨hp0, hpp'.trans hp'⟩ ⟨hp0.trans hpp', hp'⟩ hpp'
 
 /-- **The binomial likelihood is unimodal in `p`, decreasing part**: for `a ≤ n` and
 `a / n ≤ p ≤ p' ≤ 1`, `Binom(a | n, p') ≤ Binom(a | n, p)`. -/
 theorem binomPmf_le_binomPmf_of_div_le {n a : ℕ} {p p' : ℝ} (ha : a ≤ n) (hp : a / n ≤ p)
     (hpp' : p ≤ p') (hp1 : p' ≤ 1) : binomPmf n p' a ≤ binomPmf n p a := by
-  by_cases hn : n = 0
-  · subst n
-    have : a = 0 := by omega
-    subst a
-    simp [binomPmf]
-  have hn0 : (0 : ℝ) < n := by exact_mod_cast Nat.pos_of_ne_zero hn
-  have har : (0 : ℝ) ≤ (a : ℝ) / n := div_nonneg (Nat.cast_nonneg _) hn0.le
+  have har : (0 : ℝ) ≤ (a : ℝ) / n := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
   have hanti : AntitoneOn (fun p => binomPmf n p a) (Set.Icc ((a : ℝ) / n) 1) := by
     apply antitoneOn_of_deriv_nonpos (convex_Icc _ _)
       (fun x _ => (binomPmf_hasDerivAt n a x).continuousAt.continuousWithinAt)
       (fun x _ => (binomPmf_hasDerivAt n a x).differentiableAt.differentiableWithinAt)
     intro x hx
     have hx' : x ∈ Set.Ioo ((a : ℝ) / n) 1 := by simpa using hx
-    have hx0 : 0 < x := har.trans_lt hx'.1
-    have hs : (a : ℝ) - (n : ℝ) * x ≤ 0 := by
-      have := (div_le_iff₀ hn0).mp hx'.1.le
-      nlinarith
-    have h := mul_nonpos_of_nonneg_of_nonpos
-      (binomPmf_nonneg (n := n) hx0.le hx'.2.le a) hs
-    rw [← binomPmf_deriv_mul ha x] at h
-    exact nonpos_of_mul_nonpos_right h (mul_pos hx0 (sub_pos.mpr hx'.2))
+    rw [← sign_nonpos_iff, sign_deriv_binomPmf ha (har.trans_lt hx'.1) hx'.2, sign_nonpos_iff,
+      sub_nonpos]
+    obtain rfl | hn := Nat.eq_zero_or_pos n
+    · simp [Nat.le_zero.mp ha]
+    · exact (div_le_iff₀' (by exact_mod_cast hn)).mp hx'.1.le
   exact hanti ⟨hp, hpp'.trans hp1⟩ ⟨hp.trans hpp', hp1⟩ hpp'
 
 

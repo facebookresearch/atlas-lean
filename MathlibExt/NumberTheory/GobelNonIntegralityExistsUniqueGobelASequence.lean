@@ -230,34 +230,37 @@ private theorem symm_all (p l : ℕ) (hp : p.Prime) (hmod : p % 4 = 1)
     rw [hback] at h
     exact h.symm
 
+/-- Every integer `n` is congruent modulo `l + 1` to some natural number `m`
+with `1 ≤ m ≤ l + 1`. -/
+private theorem exists_modEq_Icc (l : ℕ) (n : ℤ) :
+    ∃ m : ℕ, 1 ≤ m ∧ m ≤ l + 1 ∧ (m : ℤ) ≡ n [ZMOD (l + 1)] := by
+  obtain ⟨z, hz, hzn⟩ := Int.existsUnique_equiv_nat (n - 1) (by omega : (0 : ℤ) < l + 1)
+  refine ⟨z + 1, by omega, by omega, ?_⟩
+  push_cast
+  simpa using hzn.add_right 1
+
+/-- If `1 ≤ m ≤ l + 1` and `m ≡ n [ZMOD l + 1]`, then `extendA l a n = a m`. -/
+private theorem extendA_eq_of_modEq (l : ℕ) (a : ℕ → ℤ) {n : ℤ} {m : ℕ} (hm1 : 1 ≤ m)
+    (hm : m ≤ l + 1) (hmn : (m : ℤ) ≡ n [ZMOD (l + 1)]) : extendA l a n = a m := by
+  unfold extendA
+  rcases (show m = l + 1 ∨ m < l + 1 by omega) with rfl | hlt
+  · have h0 : n % (l + 1 : ℤ) = 0 := by
+      rw [← hmn.eq]; push_cast; exact Int.emod_self
+    simp [h0]
+  · have hmm : (m : ℤ) % (l + 1) = m := Int.emod_eq_of_lt (by omega) (by omega)
+    have hm0 : m ≠ 0 := by omega
+    rw [← hmn.eq, hmm]
+    simp [hm0]
+
 private theorem extendA_mem_pm1_periodic (p l : ℕ) (hp : p.Prime) (hmod : p % 4 = 1)
     (hl : l ≤ p - 3) (a : ℕ → ℤ) (ha : IsGobelASequence p l a) (n : ℤ) :
     (extendA l a n = 1 ∨ extendA l a n = -1) ∧
     (extendA l a (n + (l + 1 : ℤ)) = extendA l a n) := by
   have hp2 := hp.two_le
-  have h5 : 5 ≤ p := by omega
-  have hlnn : (0 : ℤ) ≤ (l : ℤ) := Int.natCast_nonneg l
-  have hMpos : (0 : ℤ) < (l + 1 : ℤ) := by omega
-  have hMne : (l + 1 : ℤ) ≠ 0 := ne_of_gt hMpos
-  have hl1D : 1 ≤ l + 1 ∧ l + 1 ≤ p - 1 := by omega
   constructor
-  · unfold extendA
-    simp only
-    split
-    · exact ha.1 (l + 1) hl1D.1 hl1D.2
-    · rename_i hr
-      have hrnn : 0 ≤ n % (l + 1 : ℤ) := Int.emod_nonneg n hMne
-      have hrlt : n % (l + 1 : ℤ) < (l + 1 : ℤ) := Int.emod_lt_of_pos n hMpos
-      have hrpos : 0 < n % (l + 1 : ℤ) := lt_of_le_of_ne hrnn (Ne.symm hr)
-      have hcast : (((n % (l + 1 : ℤ)).toNat : ℕ) : ℤ) = n % (l + 1 : ℤ) :=
-        Int.toNat_of_nonneg hrnn
-      have h1 : 1 ≤ (n % (l + 1 : ℤ)).toNat := by omega
-      have hle : (n % (l + 1 : ℤ)).toNat ≤ p - 1 := by
-        have hlt : (((n % (l + 1 : ℤ)).toNat : ℕ) : ℤ) < (l + 1 : ℤ) := by
-          rw [hcast]; exact hrlt
-        have hle2 : (n % (l + 1 : ℤ)).toNat < l + 1 := by exact_mod_cast hlt
-        omega
-      exact ha.1 _ h1 hle
+  · obtain ⟨m, hm1, hm, hmn⟩ := exists_modEq_Icc l n
+    rw [extendA_eq_of_modEq l a hm1 hm hmn]
+    exact ha.1 m hm1 (by omega)
   · unfold extendA
     simp only
     have hper : (n + (l + 1 : ℤ)) % (l + 1 : ℤ) = n % (l + 1 : ℤ) := by
@@ -268,100 +271,28 @@ private theorem extendA_mem_pm1_periodic (p l : ℕ) (hp : p.Prime) (hmod : p % 
 private theorem extendA_one (p l : ℕ) (hp : p.Prime) (a : ℕ → ℤ) (ha : IsGobelASequence p l a) :
     extendA l a 1 = 1 := by
   have hp2 := hp.two_le
-  have hlnn : (0 : ℤ) ≤ (l : ℤ) := Int.natCast_nonneg l
-  have hMpos : (0 : ℤ) < (l + 1 : ℤ) := by omega
-  unfold extendA
-  simp only
-  by_cases h1 : (1 : ℤ) % (l + 1 : ℤ) = 0
-  · simp only [h1, ↓reduceIte]
-    -- M ∣ 1, so M = 1, so l = 0, so a (l+1) = a 1 = 1
-    have hdvd : (l + 1 : ℤ) ∣ 1 := Int.dvd_iff_emod_eq_zero.mpr h1
-    have hM1 : (l + 1 : ℤ) = 1 := by
-      have hle : (l + 1 : ℤ) ≤ 1 := Int.le_of_dvd (by omega : (0 : ℤ) < 1) hdvd
-      omega
-    have hl0 : l = 0 := by
-      have : ((l : ℕ) : ℤ) = 0 := by omega
-      exact_mod_cast this
-    rw [hl0]
-    exact ha.2.2.1
-  · simp only [h1, ↓reduceIte]
-    have hM1 : (1 : ℤ) < (l + 1 : ℤ) := by
-      by_contra hle
-      have hle2 : (l + 1 : ℤ) ≤ 1 := by omega
-      have hge : (1 : ℤ) ≤ (l + 1 : ℤ) := by omega
-      have hMeq : (l + 1 : ℤ) = 1 := by omega
-      have : (1 : ℤ) % (l + 1 : ℤ) = 0 := by
-        rw [hMeq]
-        exact Int.emod_one 1
-      exact h1 this
-    have heq : (1 : ℤ) % (l + 1 : ℤ) = 1 := Int.emod_eq_of_lt (by omega) hM1
-    have hcast : ((((1 : ℤ) % (l + 1 : ℤ)).toNat : ℕ) : ℤ) = 1 := by
-      rw [Int.toNat_of_nonneg (Int.emod_nonneg 1 (ne_of_gt hMpos)), heq]
-    have htoNat : ((1 : ℤ) % (l + 1 : ℤ)).toNat = 1 := by
-      have h1c : (((1 : ℕ)) : ℤ) = 1 := by simp
-      rw [← h1c] at hcast
-      exact Nat.cast_inj.mp hcast
-    rw [htoNat]
-    exact ha.2.2.1
+  have h1 : extendA l a 1 = a 1 :=
+    extendA_eq_of_modEq l a le_rfl (by omega) (Int.ModEq.refl 1)
+  exact h1.trans ha.2.2.1
 
 private theorem extendA_neg (p l : ℕ) (hp : p.Prime) (hleven : Even l)
     (a : ℕ → ℤ) (ha : IsGobelASequence p l a)
     (n : ℤ) (hn : Int.emod n (l + 1 : ℤ) ≠ 0) :
     extendA l a n = -extendA l a ((l + 1 : ℤ) - n) := by
   have hp2 := hp.two_le
-  have hlnn : (0 : ℤ) ≤ (l : ℤ) := Int.natCast_nonneg l
-  have hMpos : (0 : ℤ) < (l + 1 : ℤ) := by omega
-  have hMne : (l + 1 : ℤ) ≠ 0 := ne_of_gt hMpos
-  have hrnn : 0 ≤ n % (l + 1 : ℤ) := Int.emod_nonneg n hMne
-  have hrlt : n % (l + 1 : ℤ) < (l + 1 : ℤ) := Int.emod_lt_of_pos n hMpos
-  have hrpos : 0 < n % (l + 1 : ℤ) := by
-    have hem : n % (l + 1 : ℤ) = Int.emod n (l + 1 : ℤ) := rfl
-    omega
-  have hres : ((l + 1 : ℤ) - n) % (l + 1 : ℤ) = (l + 1 : ℤ) - n % (l + 1 : ℤ) := by
-    have h1 : ((l + 1 : ℤ) - n) % (l + 1 : ℤ)
-        = ((l + 1 : ℤ) % (l + 1 : ℤ) - n % (l + 1 : ℤ)) % (l + 1 : ℤ) := by
-      rw [Int.sub_emod]
-    rw [Int.emod_self] at h1
-    have h2 : (0 : ℤ) - n % (l + 1 : ℤ)
-        = ((l + 1 : ℤ) - n % (l + 1 : ℤ)) + (-1) * (l + 1 : ℤ) := by ring
-    have h3 : ((0 : ℤ) - n % (l + 1 : ℤ)) % (l + 1 : ℤ)
-        = ((l + 1 : ℤ) - n % (l + 1 : ℤ)) % (l + 1 : ℤ) := by
-      rw [h2, Int.add_mul_emod_self_right]
-    rw [h1, h3]
-    apply Int.emod_eq_of_lt <;> omega
-  have hn0 : n % (l + 1 : ℤ) ≠ 0 := by
-    have hem : n % (l + 1 : ℤ) = Int.emod n (l + 1 : ℤ) := rfl
-    rw [hem]; exact hn
-  have hm0 : ((l + 1 : ℤ) - n) % (l + 1 : ℤ) ≠ 0 := by
-    rw [hres]
-    omega
-  unfold extendA
-  simp only [hn0, hm0, ↓reduceIte]
-  rw [hres]
-  have hcast1 : ((((n % (l + 1 : ℤ)).toNat : ℕ)) : ℤ) = n % (l + 1 : ℤ) :=
-    Int.toNat_of_nonneg hrnn
-  have hr1 : 1 ≤ (n % (l + 1 : ℤ)).toNat := by omega
-  have htoNat : (((l + 1 : ℤ) - n % (l + 1 : ℤ)).toNat) = l + 1 - (n % (l + 1 : ℤ)).toNat := by
-    have h1 : ((((((l + 1 : ℤ) - n % (l + 1 : ℤ)).toNat : ℕ))) : ℤ)
-        = (l + 1 : ℤ) - n % (l + 1 : ℤ) :=
-      Int.toNat_of_nonneg (by omega : (0 : ℤ) ≤ (l + 1 : ℤ) - n % (l + 1 : ℤ))
-    have h2 : ((((l + 1 - (n % (l + 1 : ℤ)).toNat : ℕ))) : ℤ)
-        = (l + 1 : ℤ) - n % (l + 1 : ℤ) := by
-      rw [Nat.cast_sub (by
-        have hlt : ((((n % (l + 1 : ℤ)).toNat : ℕ)) : ℤ) < (l + 1 : ℤ) := by
-          rw [hcast1]; exact hrlt
-        have : (n % (l + 1 : ℤ)).toNat < l + 1 := by exact_mod_cast hlt
-        omega : (n % (l + 1 : ℤ)).toNat ≤ l + 1)]
-      push_cast
-      rw [hcast1]
-    have h3 : ((((((l + 1 : ℤ) - n % (l + 1 : ℤ)).toNat : ℕ))) : ℤ)
-        = ((((l + 1 - (n % (l + 1 : ℤ)).toNat : ℕ))) : ℤ) := h1.trans h2.symm
-    exact Nat.cast_inj.mp h3
-  rw [htoNat]
-  by_cases hle : (n % (l + 1 : ℤ)).toNat ≤ l / 2
+  obtain ⟨r, hr1, hrM, hrn⟩ := exists_modEq_Icc l n
+  have hrl : r ≠ l + 1 := by
+    rintro rfl
+    apply hn
+    show n % (l + 1 : ℤ) = 0
+    rw [← hrn.eq]; push_cast; exact Int.emod_self
+  have hsub : ((l + 1 - r : ℕ) : ℤ) ≡ (l + 1 : ℤ) - n [ZMOD (l + 1)] := by
+    rw [Nat.cast_sub hrM]; push_cast
+    exact (Int.ModEq.refl _).sub hrn
+  rw [extendA_eq_of_modEq l a hr1 hrM hrn, extendA_eq_of_modEq l a (by omega) (by omega) hsub]
+  by_cases hle : r ≤ l / 2
   · exact ha.2.2.2.2.1 _ hr1 hle
-  · set r := (n % (l + 1 : ℤ)).toNat with hrdef
-    have hm1 : 1 ≤ l + 1 - r := by omega
+  · have hm1 : 1 ≤ l + 1 - r := by omega
     have hm2 : l + 1 - r ≤ l / 2 := by
       obtain ⟨k, hk⟩ := hleven
       omega
@@ -377,162 +308,45 @@ private theorem extendA_reflect (p l s : ℕ) (hp : p.Prime) (hmod : p % 4 = 1)
     (symm_all : ∀ m, 1 ≤ m → m ≤ p - 1 → a m = a (p - m))
     (t : ℤ) : extendA l a ((s : ℤ) - t) = extendA l a ((s : ℤ) + 1 + t) := by
   have hp2 := hp.two_le
-  have h5 : 5 ≤ p := by omega
-  have hlnn : (0 : ℤ) ≤ (l : ℤ) := Int.natCast_nonneg l
-  have hMpos : (0 : ℤ) < (l + 1 : ℤ) := by omega
-  have hMne : (l + 1 : ℤ) ≠ 0 := ne_of_gt hMpos
-  have hM_eq : (l + 1 : ℤ) = ((((l + 1 : ℕ))) : ℤ) := by push_cast; ring
-  set mY : ℕ := if ((s : ℤ) + 1 + t) % (l + 1 : ℤ) = 0 then l + 1
-    else (((s : ℤ) + 1 + t) % (l + 1 : ℤ)).toNat with hmYdef
-  set mX : ℕ := if ((s : ℤ) - t) % (l + 1 : ℤ) = 0 then l + 1
-    else (((s : ℤ) - t) % (l + 1 : ℤ)).toNat with hmXdef
-  have hmY1 : 1 ≤ mY := by
-    rw [hmYdef]
-    split
-    · omega
-    · rename_i hy0
-      have hrnn : 0 ≤ ((s : ℤ) + 1 + t) % (l + 1 : ℤ) := Int.emod_nonneg ((s : ℤ) + 1 + t) hMne
-      have hpos : 0 < ((s : ℤ) + 1 + t) % (l + 1 : ℤ) := lt_of_le_of_ne hrnn (Ne.symm hy0)
-      have hcast : ((((((s : ℤ) + 1 + t) % (l + 1 : ℤ)).toNat : ℕ)) : ℤ)
-          = ((s : ℤ) + 1 + t) % (l + 1 : ℤ) :=
-        Int.toNat_of_nonneg hrnn
-      omega
-  have hmYM : mY ≤ l + 1 := by
-    rw [hmYdef]
-    split
-    · omega
-    · rename_i hy0
-      have hrnn : 0 ≤ ((s : ℤ) + 1 + t) % (l + 1 : ℤ) := Int.emod_nonneg ((s : ℤ) + 1 + t) hMne
-      have hrlt : ((s : ℤ) + 1 + t) % (l + 1 : ℤ) < (l + 1 : ℤ) :=
-        Int.emod_lt_of_pos ((s : ℤ) + 1 + t) hMpos
-      have hcast : ((((((s : ℤ) + 1 + t) % (l + 1 : ℤ)).toNat : ℕ)) : ℤ)
-          = ((s : ℤ) + 1 + t) % (l + 1 : ℤ) :=
-        Int.toNat_of_nonneg hrnn
-      have hlt : ((((((s : ℤ) + 1 + t) % (l + 1 : ℤ)).toNat : ℕ)) : ℤ) < (l + 1 : ℤ) := by
-        rw [hcast]; exact hrlt
-      have : (((s : ℤ) + 1 + t) % (l + 1 : ℤ)).toNat < l + 1 := by exact_mod_cast hlt
-      omega
+  obtain ⟨mY, hmY1, hmYM, hmY⟩ := exists_modEq_Icc l ((s : ℤ) + 1 + t)
   have hmYD : mY ≤ p - 1 := by omega
-  have hYa : extendA l a ((s : ℤ) + 1 + t) = a mY := by
-    unfold extendA
-    simp only
-    rw [hmYdef]
-    split <;> rfl
-  have hXa : extendA l a ((s : ℤ) - t) = a mX := by
-    unfold extendA
-    simp only
-    rw [hmXdef]
-    split <;> rfl
-  have hsym := symm_all mY hmY1 hmYD
-  have hmY_le : mY ≤ p := by omega
-  have hpm1 : 1 ≤ p - mY := by omega
-  have hpmle : p - mY ≤ p - 1 := by omega
-  have hred := red (p - mY) hpm1 hpmle
-  -- hmY_mod
-  have hmY_mod : ((mY : ℕ) : ℤ) % (l + 1 : ℤ) = ((s : ℤ) + 1 + t) % (l + 1 : ℤ) := by
-    rw [hmYdef]
+  -- `p - mY ≡ (2 * s + 1) - (s + 1 + t) = s - t`
+  have hpmY : ((p - mY : ℕ) : ℤ) ≡ (s : ℤ) - t [ZMOD (l + 1)] := by
+    have hcongZ : (2 * (s : ℤ) + 1) ≡ p [ZMOD (l + 1)] := by
+      exact_mod_cast Int.natCast_modEq_iff.mpr hcong
+    have e : 2 * (s : ℤ) + 1 - ((s : ℤ) + 1 + t) = (s : ℤ) - t := by ring
+    rw [Nat.cast_sub (by omega : mY ≤ p), ← e]
+    exact hcongZ.symm.sub hmY
+  -- the residue of `q = p - mY` selected by `red` represents `s - t`
+  set q := p - mY with hq
+  have hlt := Nat.mod_lt q (by omega : 0 < l + 1)
+  have hr : (if q % (l + 1) = 0 then l + 1 else q % (l + 1)) ≡ q [MOD l + 1] := by
     split
-    · rename_i hy0
-      have hcast : ((((l + 1 : ℕ))) : ℤ) = (l + 1 : ℤ) := by push_cast; ring
-      rw [hcast, Int.emod_self, hy0]
-    · rename_i hy0
-      have hrnn : 0 ≤ ((s : ℤ) + 1 + t) % (l + 1 : ℤ) := Int.emod_nonneg ((s : ℤ) + 1 + t) hMne
-      have hcast : ((((((s : ℤ) + 1 + t) % (l + 1 : ℤ)).toNat : ℕ)) : ℤ)
-          = ((s : ℤ) + 1 + t) % (l + 1 : ℤ) :=
-        Int.toNat_of_nonneg hrnn
-      rw [hcast, Int.emod_emod]
-  -- ZMod equalities
-  have hmY_Z : ((((mY : ℕ)) : ℤ) : ZMod (l + 1)) = ((((s : ℤ) + 1 + t) : ℤ) : ZMod (l + 1)) := by
-    rw [hM_eq] at hmY_mod
-    have hModEq : ((mY : ℕ) : ℤ) ≡ ((s : ℤ) + 1 + t) [ZMOD ((((l + 1 : ℕ))) : ℤ)] := hmY_mod
-    exact (ZMod.intCast_eq_intCast_iff _ _ _).mpr hModEq
-  have hcong_Z : ((((2 * s + 1 : ℕ))) : ZMod (l + 1)) = (((p : ℕ)) : ZMod (l + 1)) := by
-    have hModEq : (2 * s + 1) ≡ p [MOD l + 1] := hcong
-    exact (ZMod.natCast_eq_natCast_iff _ _ _).mpr hModEq
-  have hZ : ((((p - mY : ℕ))) : ZMod (l + 1)) = ((((s : ℤ) - t) : ℤ) : ZMod (l + 1)) := by
-    have hpm : ((((p - mY : ℕ))) : ZMod (l + 1))
-        = (((p : ℕ)) : ZMod (l + 1)) - (((mY : ℕ)) : ZMod (l + 1)) := Nat.cast_sub hmY_le
-    rw [hpm]
-    push_cast at hmY_Z hcong_Z ⊢
-    linear_combination -hcong_Z - hmY_Z
-  -- Back to emod
-  have hIntEq : ((((p - mY : ℕ))) : ℤ) % (l + 1 : ℤ) = ((s : ℤ) - t) % (l + 1 : ℤ) := by
-    have hZ' : ((((((p - mY : ℕ))) : ℤ)) : ZMod (l + 1))
-        = ((((s : ℤ) - t) : ℤ) : ZMod (l + 1)) := by
-      rw [Int.cast_natCast]
-      exact hZ
-    have hModEq : ((((p - mY : ℕ))) : ℤ) ≡ ((s : ℤ) - t) [ZMOD ((((l + 1 : ℕ))) : ℤ)] :=
-      (ZMod.intCast_eq_intCast_iff _ _ _).mp hZ'
-    have hEq : ((((p - mY : ℕ))) : ℤ) % ((((l + 1 : ℕ))) : ℤ)
-        = ((s : ℤ) - t) % ((((l + 1 : ℕ))) : ℤ) := hModEq
-    rw [← hM_eq] at hEq
-    exact hEq
-  -- Residue equality
-  have hResEq : (if (p - mY) % (l + 1) = 0 then l + 1 else (p - mY) % (l + 1)) = mX := by
-    have hNat : (((((p - mY) % (l + 1) : ℕ))) : ℤ) = ((((p - mY : ℕ))) : ℤ) % (l + 1 : ℤ) := by
-      rw [hM_eq, ← Int.natCast_emod]
-    have hEq : (((((p - mY) % (l + 1) : ℕ))) : ℤ) = ((s : ℤ) - t) % (l + 1 : ℤ) := by
-      rw [hNat, hIntEq]
-    rw [hmXdef]
-    by_cases hx0 : ((s : ℤ) - t) % (l + 1 : ℤ) = 0
-    · have hN0 : (p - mY) % (l + 1) = 0 := by
-        have h0 : (((((p - mY) % (l + 1) : ℕ))) : ℤ) = 0 := by rw [hEq, hx0]
-        exact Nat.cast_eq_zero.mp h0
-      simp only [hN0, hx0, ↓reduceIte]
-    · have hN0 : (p - mY) % (l + 1) ≠ 0 := by
-        intro h
-        apply hx0
-        rw [← hEq, h]
-        simp
-      simp only [hN0, hx0, ↓reduceIte]
-      have hrnn : 0 ≤ ((s : ℤ) - t) % (l + 1 : ℤ) := Int.emod_nonneg ((s : ℤ) - t) hMne
-      have hcast : (((((((s : ℤ) - t) % (l + 1 : ℤ)).toNat : ℕ))) : ℤ)
-          = ((s : ℤ) - t) % (l + 1 : ℤ) :=
-        Int.toNat_of_nonneg hrnn
-      have h3 : (((((p - mY) % (l + 1) : ℕ))) : ℤ)
-          = (((((((s : ℤ) - t) % (l + 1 : ℤ)).toNat : ℕ))) : ℤ) := by
-        rw [hEq, hcast]
-      exact Nat.cast_inj.mp h3
-  rw [hResEq] at hred
-  exact hXa.trans (hred.symm.trans (hsym.symm.trans hYa.symm))
+    · rename_i hq0
+      rw [Nat.ModEq, Nat.mod_self, hq0]
+    · exact Nat.mod_modEq q (l + 1)
+  have hrZ : ((if q % (l + 1) = 0 then l + 1 else q % (l + 1) : ℕ) : ℤ) ≡ q [ZMOD (l + 1)] := by
+    exact_mod_cast Int.natCast_modEq_iff.mpr hr
+  calc extendA l a ((s : ℤ) - t)
+      = a (if q % (l + 1) = 0 then l + 1 else q % (l + 1)) :=
+        extendA_eq_of_modEq l a (by split <;> omega) (by split <;> omega) (hrZ.trans hpmY)
+    _ = a q := (red q (by omega) (by omega)).symm
+    _ = a mY := (symm_all mY hmY1 hmYD).symm
+    _ = extendA l a ((s : ℤ) + 1 + t) := (extendA_eq_of_modEq l a hmY1 hmYM hmY).symm
 
 private theorem extendA_agree (p l : ℕ) (a : ℕ → ℤ)
     (red : ∀ n, 1 ≤ n → n ≤ p - 1 → a n = a (if n % (l + 1) = 0 then l + 1 else n % (l + 1)))
     (n : ℕ) (h1 : 1 ≤ n) (hle : n ≤ p - 1) :
     extendA l a (n : ℤ) = a n := by
-  have hM_eq : (l + 1 : ℤ) = (((l + 1 : ℕ)) : ℤ) := by push_cast; ring
-  have hNat : (((n % (l + 1) : ℕ)) : ℤ) = (n : ℤ) % (l + 1 : ℤ) := by
-    rw [hM_eq, ← Int.natCast_emod]
-  unfold extendA
-  simp only
-  by_cases hn0 : n % (l + 1) = 0
-  · have hInt0 : (n : ℤ) % (l + 1 : ℤ) = 0 := by
-      rw [← hNat, hn0]
-      simp
-    simp only [hInt0, ↓reduceIte]
-    have hred := red n h1 hle
-    simp only [hn0, ↓reduceIte] at hred
-    exact hred.symm
-  · have hInt0 : (n : ℤ) % (l + 1 : ℤ) ≠ 0 := by
-      intro h
-      apply hn0
-      have hEq : (((n % (l + 1) : ℕ)) : ℤ) = 0 := by rw [hNat, h]
-      exact Nat.cast_eq_zero.mp hEq
-    simp only [hInt0, ↓reduceIte]
-    have hrnn : 0 ≤ (n : ℤ) % (l + 1 : ℤ) := by
-      have hlnn : (0 : ℤ) ≤ (l : ℤ) := Int.natCast_nonneg l
-      have hMpos : (0 : ℤ) < (l + 1 : ℤ) := by omega
-      exact Int.emod_nonneg _ (ne_of_gt hMpos)
-    have hcast : ((((n : ℤ) % (l + 1 : ℤ)).toNat : ℕ) : ℤ) = (n : ℤ) % (l + 1 : ℤ) :=
-      Int.toNat_of_nonneg hrnn
-    have hEq : n % (l + 1) = ((n : ℤ) % (l + 1 : ℤ)).toNat := by
-      have h3 : (((n % (l + 1) : ℕ)) : ℤ) = ((((n : ℤ) % (l + 1 : ℤ)).toNat : ℕ) : ℤ) := by
-        rw [hNat, hcast]
-      exact Nat.cast_inj.mp h3
-    rw [← hEq]
-    have hred := red n h1 hle
-    simp only [hn0, ↓reduceIte] at hred
-    exact hred.symm
+  have hlt := Nat.mod_lt n (by omega : 0 < l + 1)
+  have hr : (if n % (l + 1) = 0 then l + 1 else n % (l + 1)) ≡ n [MOD l + 1] := by
+    split
+    · rename_i hn0
+      rw [Nat.ModEq, Nat.mod_self, hn0]
+    · exact Nat.mod_modEq n (l + 1)
+  rw [red n h1 hle]
+  refine extendA_eq_of_modEq l a (by split <;> omega) (by split <;> omega) ?_
+  exact_mod_cast Int.natCast_modEq_iff.mpr hr
 
 end existsUnique_gobelASequence
 

@@ -157,62 +157,35 @@ private theorem inner_sum_subset_pow' {α : Type*} [DecidableEq α] {d c : Finse
     simp
   · simp [h]
 
+/-- Interchange of a double sum over nested subsets `S ⊆ b ⊆ c` of a finite set `c` in a type
+`α` with decidable equality, for a real-valued summand `H S b`, where the inner variable `S` is
+restricted to a decidable predicate `p`: summing first over `b ⊆ c` and then over `S ⊆ b` with
+`p S` equals summing first over `S ⊆ c` with `p S` and then over `b` with `S ⊆ b ⊆ c`. -/
+private theorem sum_powerset_swap_pred {α : Type*} [DecidableEq α] (c : Finset α)
+    (p : Finset α → Prop) [DecidablePred p] (H : Finset α → Finset α → ℝ) :
+    (∑ b ∈ c.powerset, ∑ S ∈ b.powerset.filter p, H S b)
+      = ∑ S ∈ c.powerset.filter p, ∑ b ∈ c.powerset.filter (fun b => S ⊆ b), H S b := by
+  apply Finset.sum_comm'
+  intro b S
+  simp only [Finset.mem_filter, Finset.mem_powerset]
+  constructor
+  · rintro ⟨hbc, hSb, hp⟩
+    exact ⟨⟨hbc, hSb⟩, Finset.Subset.trans hSb hbc, hp⟩
+  · rintro ⟨⟨hbc, hSb⟩, _, hp⟩
+    exact ⟨hbc, hSb, hp⟩
+
 private theorem sum_powerset_swap {α : Type*} [DecidableEq α] (s : Finset α)
     (F : Finset α → Finset α → ℝ) :
     (∑ c ∈ s.powerset, ∑ b ∈ c.powerset, F b c)
       = ∑ b ∈ s.powerset, ∑ c ∈ s.powerset.filter (fun c => b ⊆ c), F b c := by
-  have h1 : ∀ c ∈ s.powerset, (∑ b ∈ c.powerset, F b c)
-      = ∑ b ∈ s.powerset, (if b ⊆ c then F b c else 0) := by
-    intro c hc
-    have heq : s.powerset.filter (fun b => b ⊆ c) = c.powerset := by
-      ext b
-      simp only [Finset.mem_filter, Finset.mem_powerset]
-      constructor
-      · intro h
-        exact h.2
-      · intro h
-        exact ⟨Finset.Subset.trans h (Finset.mem_powerset.mp hc), h⟩
-    rw [← heq, Finset.sum_filter]
-  calc (∑ c ∈ s.powerset, ∑ b ∈ c.powerset, F b c)
-      = ∑ c ∈ s.powerset, ∑ b ∈ s.powerset, (if b ⊆ c then F b c else 0) :=
-        Finset.sum_congr rfl h1
-    _ = ∑ b ∈ s.powerset, ∑ c ∈ s.powerset, (if b ⊆ c then F b c else 0) :=
-        Finset.sum_comm
-    _ = ∑ b ∈ s.powerset, ∑ c ∈ s.powerset.filter (fun c => b ⊆ c), F b c := by
-        apply Finset.sum_congr rfl
-        intro b _
-        rw [Finset.sum_filter]
+  simpa using sum_powerset_swap_pred s (fun _ => True) F
 
 private theorem sum_powerset_swap_filter {α : Type*} [DecidableEq α] (c : Finset α)
     (K : ℕ) (H : Finset α → Finset α → ℝ) :
     (∑ b ∈ c.powerset, ∑ S ∈ b.powerset.filter (fun S => S.card ≤ K), H S b)
       = ∑ S ∈ c.powerset.filter (fun S => S.card ≤ K),
-          ∑ b ∈ c.powerset.filter (fun b => S ⊆ b), H S b := by
-  have h1 : ∀ b ∈ c.powerset, (∑ S ∈ b.powerset.filter (fun S => S.card ≤ K), H S b)
-      = ∑ S ∈ c.powerset.filter (fun S => S.card ≤ K), (if S ⊆ b then H S b else 0) := by
-    intro b hb
-    have heq : (c.powerset.filter (fun S => S.card ≤ K)).filter (fun S => S ⊆ b)
-        = b.powerset.filter (fun S => S.card ≤ K) := by
-      ext S
-      simp only [Finset.mem_filter, Finset.mem_powerset]
-      constructor
-      · intro h
-        exact ⟨h.2, h.1.2⟩
-      · intro h
-        exact ⟨⟨Finset.Subset.trans h.1 (Finset.mem_powerset.mp hb), h.2⟩, h.1⟩
-    rw [← heq, Finset.sum_filter]
-  calc (∑ b ∈ c.powerset, ∑ S ∈ b.powerset.filter (fun S => S.card ≤ K), H S b)
-      = ∑ b ∈ c.powerset, ∑ S ∈ c.powerset.filter (fun S => S.card ≤ K),
-          (if S ⊆ b then H S b else 0) :=
-        Finset.sum_congr rfl h1
-    _ = ∑ S ∈ c.powerset.filter (fun S => S.card ≤ K),
-          ∑ b ∈ c.powerset, (if S ⊆ b then H S b else 0) :=
-        Finset.sum_comm
-    _ = ∑ S ∈ c.powerset.filter (fun S => S.card ≤ K),
-          ∑ b ∈ c.powerset.filter (fun b => S ⊆ b), H S b := by
-        apply Finset.sum_congr rfl
-        intro S _
-        rw [Finset.sum_filter]
+          ∑ b ∈ c.powerset.filter (fun b => S ⊆ b), H S b :=
+  sum_powerset_swap_pred c (fun S => S.card ≤ K) H
 
 private theorem powerset_filter_card_le_full (L : ℕ) (s : Variant L) :
     s.powerset.filter (fun S => S.card ≤ L) = s.powerset := by
@@ -234,6 +207,30 @@ private theorem sum_powerset_ite_self {α : Type*} [DecidableEq α] (s : Finset 
     by_cases hb : b = s <;> simp [hb]
   rw [Finset.sum_congr rfl h, Finset.sum_ite_eq']
   simp [Finset.mem_powerset]
+
+/-- The Möbius transform of an order-`K` truncated zeta transform: for a cutoff `K : ℕ`, a type
+`α`, `β : Finset α → ℝ` and a finite set `c : Finset α`,
+`∑_{b ⊆ c} (-1)^{|c|-|b|} ∑_{S ⊆ b, |S| ≤ K} β S` equals `β c` if `|c| ≤ K` and `0`
+otherwise. -/
+private theorem mobius_truncated_zeta {α : Type*} (K : ℕ)
+    (β : Finset α → ℝ) (c : Finset α) :
+    (∑ b ∈ c.powerset, (-1 : ℝ) ^ (c.card - b.card)
+        * ∑ S ∈ b.powerset.filter (fun S => S.card ≤ K), β S)
+      = if c.card ≤ K then β c else 0 := by
+  classical
+  simp_rw [Finset.mul_sum]
+  rw [sum_powerset_swap_filter c K]
+  calc (∑ S ∈ c.powerset.filter (fun S => S.card ≤ K),
+          ∑ b ∈ c.powerset.filter (fun b => S ⊆ b), (-1 : ℝ) ^ (c.card - b.card) * β S)
+      = ∑ S ∈ c.powerset.filter (fun S => S.card ≤ K), (if S = c then β S else 0) := by
+        apply Finset.sum_congr rfl
+        intro S hS
+        rw [← Finset.sum_mul,
+          inner_sum_subset_pow' (Finset.mem_powerset.mp (Finset.mem_filter.mp hS).1)]
+        by_cases h : S = c <;> simp [h]
+    _ = if c.card ≤ K then β c else 0 := by
+        rw [Finset.sum_ite_eq']
+        simp
 
 /-- **Möbius inversion for biochemical epistasis coefficients** (Moulana et al. 2022, Eqs. (8)–(9)).
 Let `L` be the number of mutations and `y : Variant L → ℝ` any phenotype on the `2^L` genotypes
@@ -279,23 +276,11 @@ public theorem biochemicalEpistasis_mobiusInversion (L : ℕ) (y : Variant L →
   refine ⟨hfit, ?uniq, ?pair, ?trunc⟩
   · intro β hβ
     funext c
-    have hy : ∀ s : Variant L, y s = ∑ S ∈ s.powerset, β S := by
-      intro s
-      rw [hβ s, interactionValue_full]
+    have hy : ∀ b : Variant L, y b
+        = ∑ S ∈ b.powerset.filter (fun S => S.card ≤ L), β S := fun b => hβ b
     rw [hexpand c]
-    calc β c = ∑ d ∈ c.powerset, (if d = c then (1 : ℝ) else 0) * β d :=
-          (sum_powerset_ite_self c β).symm
-      _ = ∑ d ∈ c.powerset, ∑ b ∈ c.powerset.filter (fun b => d ⊆ b),
-            (-1 : ℝ) ^ (c.card - b.card) * β d := by
-          apply Finset.sum_congr rfl
-          intro d hd
-          rw [← Finset.sum_mul, inner_sum_subset_pow' (Finset.mem_powerset.mp hd)]
-      _ = ∑ b ∈ c.powerset, ∑ d ∈ b.powerset, (-1 : ℝ) ^ (c.card - b.card) * β d :=
-          (sum_powerset_swap c _).symm
-      _ = ∑ b ∈ c.powerset, (-1 : ℝ) ^ (c.card - b.card) * y b := by
-          apply Finset.sum_congr rfl
-          intro b _
-          rw [hy b, Finset.mul_sum]
+    simp_rw [hy]
+    rw [mobius_truncated_zeta, ite_eq_left (card_finset_fin_le c)]
   · intro i j hij
     have hpow : ({i, j} : Finset (Fin L)).powerset
         = ({∅, {i}, {j}, {i, j}} : Finset (Finset (Fin L))) := by
@@ -420,36 +405,11 @@ public theorem biochemicalEpistasis_mobiusInversion (L : ℕ) (y : Variant L →
   · intro K _
     constructor
     · rintro ⟨β, hβ⟩ c hc
-      rw [hexpand c]
-      have hyRfl : ∀ b : Variant L, interactionValue L K β b
-          = ∑ S ∈ b.powerset.filter (fun S => S.card ≤ K), β S := fun b => rfl
       have hy : ∀ b : Variant L, y b
-          = ∑ S ∈ b.powerset.filter (fun S => S.card ≤ K), β S := by
-        intro b
-        rw [hβ b]
-        exact hyRfl b
-      calc (∑ b ∈ c.powerset, (-1 : ℝ) ^ (c.card - b.card) * y b)
-          = ∑ b ∈ c.powerset, ∑ S ∈ b.powerset.filter (fun S => S.card ≤ K),
-              (-1 : ℝ) ^ (c.card - b.card) * β S := by
-            apply Finset.sum_congr rfl
-            intro b _
-            rw [hy b, Finset.mul_sum]
-        _ = ∑ S ∈ c.powerset.filter (fun S => S.card ≤ K),
-              ∑ b ∈ c.powerset.filter (fun b => S ⊆ b),
-                (-1 : ℝ) ^ (c.card - b.card) * β S :=
-            sum_powerset_swap_filter c K _
-        _ = ∑ S ∈ c.powerset.filter (fun S => S.card ≤ K), 0 := by
-            apply Finset.sum_congr rfl
-            intro S hS
-            simp only [Finset.mem_filter, Finset.mem_powerset] at hS
-            have hle := hS.2
-            have hne : S ≠ c := by
-              intro heq
-              subst heq
-              omega
-            rw [← Finset.sum_mul, inner_sum_subset_pow' hS.1]
-            simp [hne]
-        _ = 0 := Finset.sum_const_zero
+          = ∑ S ∈ b.powerset.filter (fun S => S.card ≤ K), β S := fun b => hβ b
+      rw [hexpand c]
+      simp_rw [hy]
+      rw [mobius_truncated_zeta, ite_eq_right (not_le.mpr hc)]
     · intro hvan
       refine ⟨epistasisCoefficients L y, fun s => ?_⟩
       have hfull : y s = ∑ S ∈ s.powerset, epistasisCoefficients L y S := by
