@@ -57,9 +57,10 @@ most $\pi\lvert\alpha\rvert^3/3$, is on the page
 ## Remarks
 
 The source's claims beyond the statement above. The lecture notes cited below compute the pitching moment per unit
-span about the leading edge and find the moment coefficient about the quarter-chord point
-$c_{m,c/4} = \tfrac\pi4 (A_2 - A_1)$, which does not depend on $\alpha$, so that the quarter chord is the
-aerodynamic centre of every thin airfoil (Lecture 3 notes, pp. 3–4); for a symmetric airfoil it is $0$
+span about the leading edge and find, with $A_n = 0$ for $n > N$, the moment coefficient about the quarter-chord
+point $c_{m,c/4} = \tfrac\pi4 (A_2 - A_1)$, which does not depend on $\alpha$, so that in this linearized theory
+the quarter chord is the aerodynamic centre of every thin airfoil (Lecture 3 notes, pp. 3–4); for a symmetric
+airfoil it is $0$
 (Lecture 2 notes, p. 5). For the parabolic camber line $Z(x) = 4\varepsilon x (1 - x/c)$ of maximum height
 $\varepsilon c$, they find $A_0 = \alpha$, $A_1 = 4\varepsilon$, $A_n = 0$ for $n \ge 2$, hence
 $c_l = 2\pi(\alpha + 2\varepsilon)$ and $\alpha_{L=0} = -2\varepsilon$ (Lecture 4 notes, pp. 1–2).
