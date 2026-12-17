@@ -78,13 +78,13 @@ Decompose the Bezemek–Spiliopoulos multiscale MDP into four concrete modules:
 - Prove that a Laplace principle with speed $a(N)^{-2}$ and a good rate function implies the large deviation principle with the same speed and rate function (used without proof in Bezemek and Spiliopoulos, 2024, §5, p. 1297, citing Dupuis and Ellis, 1997).
 - Prove that for every bounded continuous $F$ on $C([0, T]; \mathcal S_{-\tau})$, $\tau \ge w$, the quantity $-a(N)^2 \log \mathbb E \exp(-a(N)^{-2} F(Z^N))$ equals the infimum over progressively measurable controls $\tilde u^N$ of $\mathbb E[\frac{1}{2N} \sum_i \int_0^T (|\tilde u_i^{N,1}(s)|^2 + |\tilde u_i^{N,2}(s)|^2)\, ds + F(\tilde Z^N)]$, where $\tilde Z^N$ is the fluctuation process of the controlled particle system (stated without proof in Bezemek and Spiliopoulos, 2024, §5, Eq. (51), p. 1297).
 - Prove that the controlled fluctuation processes $\tilde Z^N$ are tight in $C([0, T]; \mathcal S_{-m})$ (Bezemek and Spiliopoulos, 2024, Proposition 7.8 and its proof, pp. 1326–1328).
-- Prove that the controlled occupation measures $Q^N$ are tight (Bezemek and Spiliopoulos, 2024, Proposition 7.10 and its proof, p. 1330).
-- Prove that every limit point $(Z, Q)$ satisfies the controlled limit equation (32) with probability one (Bezemek and Spiliopoulos, 2024, Proposition 8.3 and its proof, p. 1333).
-- Prove that every such limit has $Q \in \mathcal P^*(Z)$ with probability one (Bezemek and Spiliopoulos, 2024, Proposition 8.4 and its proof, p. 1334).
-- Prove that if $Q \in \mathcal P^*(Z)$ and $Q \in \mathcal P^*(\tilde Z)$ then $Z = \tilde Z$ in $C([0, T]; \mathcal S_{-r})$ (Bezemek and Spiliopoulos, 2024, Proposition 8.8 and its proof, p. 1339).
-- Prove the Laplace principle lower bound (30) (Bezemek and Spiliopoulos, 2024, Proposition 9.1 and its proof, p. 1340).
+- Prove that the controlled occupation measures $Q^N$ are tight (Bezemek and Spiliopoulos, 2024, Proposition 7.10 and its proof, pp. 1330–1331).
+- Prove that for every $p \ge 1$ the auxiliary i.i.d. slow–fast McKean–Vlasov particles $\bar X^\epsilon$ satisfy $\sup_{\epsilon > 0} \sup_{t \in [0, T]} \mathbb E|\bar X^\epsilon_t|^p \le |\eta^x|^p + C(T, p)[1 + |\eta^y|^p]$ (stated without proof in Bezemek and Spiliopoulos, 2024, Lemma 8.1, p. 1332).
+- Prove that every limit point $(Z, Q)$ satisfies the controlled limit equation (32) with probability one (Bezemek and Spiliopoulos, 2024, Proposition 8.3 and its proof, pp. 1333–1334).
+- Prove that every such limit has $Q \in \mathcal P^*(Z)$ with probability one (Bezemek and Spiliopoulos, 2024, Proposition 8.4 and its proof, pp. 1334–1337).
+- Prove that if $Q \in \mathcal P^*(Z)$ and $Q \in \mathcal P^*(\tilde Z)$ then $Z = \tilde Z$ in $C([0, T]; \mathcal S_{-r})$ (Bezemek and Spiliopoulos, 2024, Proposition 8.8 and its proof, pp. 1339–1340).
+- Prove the Laplace principle lower bound (30) (Bezemek and Spiliopoulos, 2024, Proposition 9.1 and its proof, pp. 1340–1341).
 - Prove the Laplace principle upper bound (31) (Bezemek and Spiliopoulos, 2024, Proposition 10.1 and its proof, pp. 1341–1347).
-- Prove that the rate function of Theorems 3.1 and 3.2 has compact level sets in $C([0, T]; \mathcal S_{-r})$ (Bezemek and Spiliopoulos, 2024, Proposition 10.2 and its proof, p. 1347).
 
 ## Sources
 
