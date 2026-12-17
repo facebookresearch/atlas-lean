@@ -7,3 +7,4 @@
 - [Horn–Schunck optical flow](horn-schunck-optical-flow.md)
 - [Rank-one convexity and quasiconvexity](rank-one-convexity-and-quasiconvexity/README.md)
 - [Surface energy on the free boundary](surface-energy-on-the-free-boundary/README.md)
+- [Horn–Schunck flow as an energy minimizer](horn-schunck-energy-minimizer.md)
