@@ -34,7 +34,6 @@ public import Mathlib.RingTheory.TensorProduct.Quotient
 public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.IntegralClosure.IntegrallyClosed
 import Mathlib.RingTheory.Polynomial.RationalRoot
-import Mathlib.RingTheory.Polynomial.ScaleRoots
 import MathlibExt.RingTheory.IntegralClosure.IsIntegrallyClosedInAway
 
 @[expose] public section
