@@ -11,3 +11,6 @@ Gelation, rubber elasticity and Flory–Rehner swelling of the polymer networks 
 - [Shear modulus of a swollen network](shear-modulus-of-a-swollen-network.md)
 - [Equilibrium swelling of a weak-polyacid gel](equilibrium-swelling-of-a-weak-polyacid-gel.md)
 - [Coupled solvent diffusion and large deformation of a gel](coupled-diffusion-and-large-deformation-of-a-gel.md)
+- [Formation-relative stretches in uniaxial deformation of a swollen network](formation-reference-uniaxial-stretches.md)
+- [Preparation-state strand number density](preparation-state-strand-number-density.md)
+- [Gaussian uniaxial true-stress difference after isotropic swelling](gaussian-uniaxial-true-stress-difference.md)

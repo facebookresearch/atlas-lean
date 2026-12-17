@@ -18,11 +18,19 @@ Graduate. The displayed form is taken from the Hydrogel Design model page (which
 
 ## Proof depends on
 
-None.
+
+- [Formation-relative stretches in uniaxial deformation of a swollen network](formation-reference-uniaxial-stretches.md)
+- [Gaussian uniaxial true-stress difference after isotropic swelling](gaussian-uniaxial-true-stress-difference.md)
 
 ## Expansion
 
-Derivation route: relative to the formation state the swollen gel is isotropically stretched by $\lambda_0 = (\phi_r/\phi_s)^{1/3}$; the molar density of strands per unit swollen volume is $(\rho_d/(M_rN_j))\phi_s$ (times the chain-end factor), so that multiplying by $RT$ gives a pressure; an affine Gaussian network then gives true stress $\propto \lambda_0^2$ per swollen volume, i.e. $G \propto \phi_s\,(\phi_r/\phi_s)^{2/3} = \phi_r^{2/3}\phi_s^{1/3}$, and uniaxial incompressible extension by $\alpha$ gives the factor $\alpha - \alpha^{-2}$ in engineering stress. Each step, and the separate chain-end correction, needs its own page; the formation-state stretch must not be confused with the dry-to-swollen stretch $\phi_s^{-1/3}$.
+The formation-relative kinematics give $\lambda_0=(\phi_r/\phi_s)^{1/3}$ and distinguish it from the dry-to-swollen stretch $\phi_s^{-1/3}$. The Gaussian true-stress identity gives the coefficient $k_BT\nu_s\lambda_0^2$ per unit swollen volume, before any chain-end correction. Thus a strand density proportional to $\phi_s$ gives the concentration factor $\phi_s\lambda_0^2=\phi_r^{2/3}\phi_s^{1/3}$.
+
+The strand mass and volume conversion must establish $(\rho_d/(M_rN_j))\phi_s$ as the molar strand density per unit swollen volume and show that multiplication by $RT$ gives the corresponding pressure scale. Preparation-state strand number density alone does not establish this identification.
+
+The stress-measure conversion must use the current-to-unstretched swollen cross-sectional area ratio $\alpha^{-1}$ to obtain the engineering-stress factor $\alpha-\alpha^{-2}$ from the axial true stress relative to the transverse traction.
+
+The factor $1-2M_c/M_n$ requires a separate effective-strand count for tetrafunctional networks made by crosslinking long precursor chains. It does not follow from the affine stress law and does not apply to end-linked networks or when $M_n\le 2M_c$.
 
 ## Sources
 
