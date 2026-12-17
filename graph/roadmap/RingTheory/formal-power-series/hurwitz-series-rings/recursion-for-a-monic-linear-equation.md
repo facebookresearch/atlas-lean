@@ -28,8 +28,11 @@ Here $(h_i)_j$ is the $j$th entry of $h_i$.
 
 ## Expansion
 
-The proof builds the sequence from its initial segment by recursion on the coefficient index, then checks the equation at each index (Keigher–Srinivasan, proof of Proposition 2.2, pp. 207–208).
+- Prove that the initial values $y_i=c_i$ for $i<n$ and the displayed formula for $y_{n+m}$ determine exactly one sequence $y\in H(A)$ (stated without proof in Keigher and Srinivasan, 2011, arXiv:1103.0170v1, proof of Proposition 2.2, p. 3).
+- Prove that, for every $r\geq0$, the entry of index $r$ of $D^ny+\sum_{i<n}h_i\star D^iy$ is $y_{r+n}+\sum_{i=0}^{n-1}\sum_{j=0}^{r}\binom rj(h_i)_j\,y_{r-j+i}$ (Keigher and Srinivasan, 2011, arXiv:1103.0170v1, proof of Proposition 2.2, p. 4).
+- Prove that this entry is $0$ for every $r\geq0$ when $y$ satisfies the displayed formula (Keigher and Srinivasan, 2011, arXiv:1103.0170v1, proof of Proposition 2.2, p. 4).
 
 ## Sources
 
 - W. F. Keigher and V. R. Srinivasan, [*Linear Differential Equations and Hurwitz Series*](https://arxiv.org/pdf/1103.0170v1), *Banach Center Publications* **94** (2011), 205–213, DOI `10.4064/bc94-0-13`, §2, Proposition 2.2 and its proof, pp. 207–208.
+- arXiv:1103.0170v1 (2011), read; published as W. F. Keigher and V. R. Srinivasan, *Banach Center Publications* **94** (2011), 205–213.
