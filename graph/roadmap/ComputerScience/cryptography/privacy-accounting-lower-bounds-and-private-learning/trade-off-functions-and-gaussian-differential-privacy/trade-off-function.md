@@ -1,17 +1,19 @@
 # Trade-off functions of pairs of distributions
 
-Let $P$ and $Q$ be probability distributions on a common measurable space. For a rejection rule $\phi$ (a measurable function with values in $[0,1]$ giving the probability of rejecting the null hypothesis $P$), the type I error is $\alpha_\phi = \mathbb{E}_P[\phi]$ and the type II error is $\beta_\phi = 1 - \mathbb{E}_Q[\phi]$. The **trade-off function** of $P$ and $Q$ is
+Let $\Omega$ be a measurable space and $P$ and $Q$ measures on $\Omega$. For a test $\phi$ (a measurable function with values in $[0,1]$), the type I error is $\alpha_\phi = \int \phi \, dP$ and the type II error is $\beta_\phi = 1 - \int \phi \, dQ$. The **trade-off function** of $P$ and $Q$ is the real infimum
 
 $$
-T(P, Q)(\alpha) = \inf\{\beta_\phi : \alpha_\phi \le \alpha\}, \qquad \alpha \in [0,1],
+T(P, Q)(\alpha) = \inf\{\beta_\phi : \alpha_\phi \le \alpha\}, \qquad \alpha \in [0,1].
 $$
 
-the smallest type II error achievable at type I error at most $\alpha$. The infimum is attained by likelihood ratio tests: dominate $P$ and $Q$ by $\mu = P + Q$ and take densities $p, q$. For $\alpha \in (0,1]$ choose a finite threshold $k \ge 0$ and a randomization on $\{q = kp\}$ giving a test $\varphi^\star$ that rejects on $\{q > kp\}$ and has $\mathbb{E}_P[\varphi^\star] = \alpha$ (at $\alpha = 1$, $k = 0$ with full randomization, so the test always rejects); it is most powerful by the Neyman–Pearson lemma. At $\alpha = 0$ no finite threshold need work (for two normal distributions with different means every finite $k$ gives positive size); the optimal test has threshold $k = +\infty$ and rejects exactly on $\{p = 0 < q\}$, a $P$-null set, since a test of size $0$ vanishes $\mu$-almost everywhere on $\{p > 0\}$. For functions $f, g$ on $[0,1]$ write $f \ge g$ if $f(\alpha) \ge g(\alpha)$ for all $\alpha$; larger trade-off functions mean the two distributions are harder to distinguish, and $T(P, P)(\alpha) = 1 - \alpha$.
+An integral of a function that is not integrable is taken to be $0$, and the infimum of a set of reals that is not bounded below is taken to be $0$. Neither case arises when $P$ and $Q$ are finite: every measurable test is then integrable, and every type II error is at least $1 - Q(\Omega)$.
 
-## Proof depends on
+For probability distributions $P$ and $Q$, where $\phi$ gives the probability of rejecting the null hypothesis $P$, this is the trade-off function of the source.
 
-- [Neyman–Pearson lemma](../../../../Probability/hypothesis-testing/neyman-pearson-dominated-two-simple.md)
+## Remarks
+
+The source's claims beyond the statement above. For probability distributions, the remark after Definition 2.1: "the minimal β_φ can be achieved by the likelihood ratio test" ([Likelihood-ratio attainment of the trade-off function](tradeoff-likelihood-ratio-attainment.md)).
 
 ## Sources
 
-- J. Dong, A. Roth, W. J. Su, "Gaussian Differential Privacy", Journal of the Royal Statistical Society Series B 84 (2022), arXiv:1905.02383.
+- J. Dong, A. Roth, W. J. Su, "Gaussian Differential Privacy", Journal of the Royal Statistical Society Series B 84 (2022), arXiv:1905.02383, Definition 2.1.
