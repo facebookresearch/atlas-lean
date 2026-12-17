@@ -16,7 +16,6 @@ public import MathlibExt.Data.Set.Density
 public import MathlibExt.NumberTheory.ConstantTermLinearRepresentation
 public import MathlibExt.NumberTheory.ConstantTermLinearRepresentationStep
 public import MathlibExt.NumberTheory.ConstantTermZeroDensity
-public import MathlibExt.NumberTheory.LaurentCartierCongruence
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.CharP.Lemmas
 import Mathlib.Data.Nat.Log
