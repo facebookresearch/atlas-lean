@@ -17,6 +17,8 @@ invariant under this scaling.
 
 ## Depends on
 
+- [Grey's condition](grey-condition.md)
+- [The Laplace exponent of a Λ-coalescent](psi.md)
 - [The speed of coming down from infinity](speed.md)
 - [Lambda-coalescent on N as a time-indexed cadlag partition process](lambda-coalescent-on-n-as-a-time-indexed-cadlag.md)
 
