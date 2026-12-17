@@ -46,8 +46,9 @@ State Machines is not Decidable*][finkel2023synchronizability].
 - The source asks for finitely many messages, at least one peer, and finitely many states for each
   peer. None of the definitions needs these assumptions, so they are left out.
 - A step changes only the state of the peer that acts and the channel of its message.
-- The set `sTr_k(S)` of the source joins a set of message sequences and a set of pairs. Here it is
-  a set of elements of a sum type, message sequences on the left and pairs on the right.
+- The source's sets of observations (`I_k(S)`, Section 2.4) join a set of message sequences and a
+  set of pairs. Here such a set is a set of elements of a sum type, message sequences on the left
+  and pairs on the right.
 
 ## References
 
@@ -84,9 +85,9 @@ $!a$ or the receive $?a$ of a message $a \in \Sigma$.
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
 Decidable* (§2.2)][finkel2023synchronizability]. -/
 inductive Action (Msg : Type u) where
-  /-- The send `!a` of the message `a`. -/
+  /-- The send $!a$ of the message $a$. -/
   | send (a : Msg)
-  /-- The receive `?a` of the message `a`. -/
+  /-- The receive $?a$ of the message $a$. -/
   | recv (a : Msg)
 
 /-- **Sent messages of a sequence of actions of communicating machines.** For a finite sequence
@@ -265,11 +266,11 @@ Source: introduced here, for the systems of communicating machines of [A. Finkel
 (§2.3)][finkel2023synchronizability], which are defined there with a finite automaton for each
 peer, all its states accepting. -/
 structure System {Msg : Type u} {n : ℕ} (M : MessageSet Msg n) : Type (max u (v + 1)) where
-  /-- The states of peer `i`. -/
+  /-- The type $Q_i$ of states of each peer $i$. -/
   State : Fin n → Type v
-  /-- The initial state of peer `i`. -/
+  /-- The initial state $q_{0,i} \in Q_i$ of each peer $i$. -/
   init : (i : Fin n) → State i
-  /-- The transitions of peer `i`, labelled by its actions. -/
+  /-- The transition relation of each peer $i$ on $Q_i$, labelled by the actions of $i$. -/
   machine : (i : Fin n) → LTS (State i) (M.Act i)
 
 namespace System
@@ -285,9 +286,10 @@ Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite Stat
 Decidable* (§2.3)][finkel2023synchronizability]. -/
 @[ext]
 structure Config where
-  /-- The state of each peer. -/
+  /-- The state $q_i$ of each peer $i$. -/
   state : (i : Fin n) → S.State i
-  /-- The content of the channel from `i` to `j`, oldest message first. -/
+  /-- The content $w_{i,j}$ of the channel from each peer $i$ to each peer $j \ne i$, oldest
+  message first. -/
   chan : (i j : Fin n) → i ≠ j → List Msg
 
 /-- **Initial configuration of communicating machines.** For a system $S$ of communicating
@@ -321,13 +323,13 @@ state, and every other channel the same content, in $\gamma$ and in $\gamma'$.
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
 Decidable* (§2.3)][finkel2023synchronizability]. -/
 inductive Step : S.Config → Action Msg → S.Config → Prop
-  /-- The send of `a` by its sender. -/
+  /-- The send $!a$ of a message $a$ by its sender. -/
   | send (γ : S.Config) (a : Msg) (q : S.State (M.src a))
       (h : (S.machine (M.src a)).Tr (γ.state (M.src a)) ⟨.send a, rfl⟩ q) :
       Step γ (.send a)
         ⟨Function.update γ.state (M.src a) q, fun i j hij =>
           if M.src a = i ∧ M.dst a = j then γ.chan i j hij ++ [a] else γ.chan i j hij⟩
-  /-- The receive of `a` by its receiver. -/
+  /-- The receive $?a$ of a message $a$ by its receiver. -/
   | recv (γ : S.Config) (a : Msg) (q : S.State (M.dst a)) (w : List Msg)
       (h : (S.machine (M.dst a)).Tr (γ.state (M.dst a)) ⟨.recv a, rfl⟩ q)
       (hw : γ.chan (M.src a) (M.dst a) (M.src_ne_dst a) = a :: w) :
