@@ -13,7 +13,6 @@ public import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.OrderedP
 public import MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum.OrderedHybridObjective
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
 
 @[expose] public section
 
@@ -30,7 +29,6 @@ open Real Set Filter Topology MeasureTheory
 namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 
 open RevenueCurveLaw AnonymousPricingConstant
-open OddsCurve (odds)
 
 /-- Given `h : TopState r lam v u`, `sellQuantile r v = 1 / (1 + v / lam)`. -/
 theorem TopState.monopoly_quantile_eq {r : ℝ → ℝ} {lam v u : ℝ}
