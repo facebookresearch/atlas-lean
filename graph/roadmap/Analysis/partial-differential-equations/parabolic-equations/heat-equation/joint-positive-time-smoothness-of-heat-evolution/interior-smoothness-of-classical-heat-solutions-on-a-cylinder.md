@@ -33,3 +33,4 @@ Then $u$ is jointly $C^\infty$ in the interior $U\times(0,T)$. This is an interi
 ## Related topics
 
 - [The heat convolution is smooth at positive time](../heat-convolution-smooth.md): smoothness for a whole-space convolution of bounded data rather than an arbitrary solution on the cylinder.
+- [The heat potential solves the forced equation with zero initial data](heat-potential-zero-initial-data.md) and [bounded whole-space heat solutions with zero initial data vanish](bounded-heat-cauchy-uniqueness.md): the two whole-space facts for diffusivity one.

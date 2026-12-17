@@ -13,6 +13,8 @@
 - [Localized heat-kernel representation of a classical solution](localized-heat-kernel-representation.md)
 - [Interior smoothness of a classical heat solution on a cylinder](interior-smoothness-of-classical-heat-solutions-on-a-cylinder.md)
 - [Uniform bounds for the differentiated localized heat kernel](uniform-bounds-for-the-differentiated-localized-heat-kernel.md)
+- [The heat potential solves the forced equation with zero initial data](heat-potential-zero-initial-data.md)
+- [Bounded whole-space heat solutions with zero initial data vanish](bounded-heat-cauchy-uniqueness.md)
 
 ## Spatial analyticity at positive time
 
