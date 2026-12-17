@@ -15,12 +15,17 @@ In the reduction the matrix is not diagonalizable. The same paper proves that in
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Positive integer zeros reduce to distinct positive integer zeros by partitioning variables](positive-zero-partition-reduction.md)
+- [Distinct positive Diophantine coordinates correspond to hyperplane hitting times](diophantine-roots-as-hyperplane-hits.md)
 
 ## Expansion
 
-The proof reduces from a variant of Hilbert's tenth problem: given $P \in \mathbb Z[x_1, \ldots, x_k]$, are there distinct positive integers $n_1, \ldots, n_k$ with $P(n_1, \ldots, n_k) = 0$? This variant is undecidable because Hilbert's tenth problem over the positive integers is (Proposition III.2 of the source, by the Davis–Putnam–Robinson–Matiyasevich theorem together with the undecidability of halting): $Q(x_1, \ldots, x_n)$ has a zero in positive integers iff, for some partition of the variables, the polynomial obtained by identifying the variables in each block has a zero in distinct positive integers. It stays undecidable for fixed $k = 9$ (Proposition III.3) by Jones's theorem that Hilbert's tenth problem is undecidable with $9$ unknowns. A good expansion links a page for Jones's nine-unknown theorem, which the fixed dimension $10$ uses. Every univariate polynomial of degree $d$ satisfies the same linear recurrence, which turns into a matrix; from $P$ one builds an algebraic source set whose points' orbits hit a fixed hyperplane at times forming a root of $P$ in distinct positive integers. A decision procedure in dimension $2n + 1$ (algebraic source) or $n + 1$ (semialgebraic source, after projecting away auxiliary coordinates) would therefore solve Diophantine equations in $n$ unknowns.
+For Proposition III.2, combine the variable-partition equivalence with undecidability of Hilbert's tenth problem over the positive integers, using the Davis–Putnam–Robinson–Matiyasevich theorem and undecidability of halting. The fixed-arity argument in Proposition III.3 also requires Jones's theorem that Hilbert's tenth problem over the positive integers is undecidable with nine unknowns. A partition may leave fewer than nine variables; the fixed-arity reduction must pad those polynomials with unused variables, assigning fresh positive integers to the new coordinates to preserve pairwise distinctness.
+
+The algebraic-source lemma counts distinct positive hitting times. To obtain a decision reduction for multiplicity $n$ in dimension $2n+1$, justify that the hits counted by the construction occur at distinct orbit points. For dimension $n+1$, use effective real quantifier elimination to project away the last $n$ coordinates of the source and justify that this projection preserves the target-hit count for positive times. These steps yield the reductions from distinct positive integer solvability in $n$ variables; taking $n=9$ gives the two dimensions in Theorem III.6.
 
 ## Sources
 
