@@ -25,3 +25,4 @@ Rewriting of finite labeled graphs and hypergraphs in the double-pushout approac
 - [Termination of graph rewriting is undecidable](termination-of-graph-rewriting-is-undecidable.md)
 - [Cyclicity of graph rewriting is undecidable](cyclicity-of-graph-rewriting-is-undecidable.md)
 - [Confluence of finite terminating hypergraph rewriting systems is undecidable](confluence-of-terminating-hypergraph-rewriting.md)
+- [Connected witnesses for graph rewriting nontermination](connected-witness-for-nontermination.md)
