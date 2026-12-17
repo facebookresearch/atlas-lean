@@ -20,11 +20,11 @@ For $\mathbf r = x_0\cos(\omega t)\,\mathbf e_x$ the time average is $\bar P = q
 
 This node is to be broken down. A good expansion adds: (1) retarded potentials of a moving point charge in vacuum and their far-field, low-velocity limit, giving the field above; (2) the Poynting theorem with the energy flux $\varepsilon_0c^2\,\mathbf E\times\mathbf B$; (3) the angular integral $\int_{S^2}\sin^2\vartheta\,d\Omega = 8\pi/3$, giving $P$; (4) the time average of $\cos^2$; (5) the energy-balance definition of the damping rate for a weakly damped oscillator, valid when $\gamma_{\mathrm{rad}}\ll\omega$.
 
-- Prove that $\int_{S^2}\sin^2\vartheta\,d\Omega=\int_0^{2\pi}\!\int_0^\pi\sin^3\vartheta\,d\vartheta\,d\varphi=\frac{8\pi}{3}$ (stated without proof in Feynman, Leighton and Sands, Vol. I, §32-2).
-- Prove that for $x(t)=x_0\cos(\omega t)$ the average of $\ddot x(t)^2$ over one period is $\tfrac12\omega^4x_0^2$ (Feynman, Leighton and Sands, Vol. I, §32-2).
-- Prove that for $x(t)=x_0\cos(\omega t)$ with $\ddot x=-\omega^2x$, the averages over one period of $\tfrac12m\dot x^2$ and of $\tfrac12m\omega^2x^2$ are equal (stated without proof in Feynman, Leighton and Sands, Vol. I, §32-3).
-- Prove that for $x(t)=x_0\cos(\omega t)$, twice the average over one period of $\tfrac12m\dot x^2$ is $\tfrac12m\omega^2x_0^2$ (Feynman, Leighton and Sands, Vol. I, §32-3).
-- Prove that if an energy $\mathcal E(t)>0$ satisfies $d\mathcal E/dt=-\gamma\,\mathcal E$ with a constant $\gamma$, then $\mathcal E(t)=\mathcal E(0)\,e^{-\gamma t}$ (Feynman, Leighton and Sands, Vol. I, §32-3).
+- Prove that $\int_{S^2}\sin^2\vartheta\,d\Omega=\int_0^{2\pi}\!\int_0^\pi\sin^3\vartheta\,d\vartheta\,d\varphi=\frac{8\pi}{3}$ (stated without proof in Feynman, Leighton and Sands, 2010, Vol. I, §32-2).
+- Prove that for $x(t)=x_0\cos(\omega t)$ the average of $\ddot x(t)^2$ over one period is $\tfrac12\omega^4x_0^2$ (Feynman, Leighton and Sands, 2010, Vol. I, §32-2).
+- Prove that for $x(t)=x_0\cos(\omega t)$ with $\ddot x=-\omega^2x$, the averages over one period of $\tfrac12m\dot x^2$ and of $\tfrac12m\omega^2x^2$ are equal (stated without proof in Feynman, Leighton and Sands, 2010, Vol. I, §32-3).
+- Prove that for $x(t)=x_0\cos(\omega t)$, twice the average over one period of $\tfrac12m\dot x^2$ is $\tfrac12m\omega^2x_0^2$ (Feynman, Leighton and Sands, 2010, Vol. I, §32-3).
+- Prove that if an energy $\mathcal E(t)>0$ satisfies $d\mathcal E/dt=-\gamma\,\mathcal E$ with a constant $\gamma$, then $\mathcal E(t)=\mathcal E(0)\,e^{-\gamma t}$ (Feynman, Leighton and Sands, 2010, Vol. I, §32-3).
 
 ## Sources
 
