@@ -12,7 +12,7 @@ $$
 P := \{(\gamma_1,\gamma_2) \in \Gamma \times \Gamma : p(\gamma_1)=p(\gamma_2)\}.
 $$
 
-Whenever $N$ is [finitely generated](../../finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md), $\Gamma$ is [finitely presented](../../finite-generation-and-presentation/finitely-presented-group.md) and $Q$ has type $F_3$, the fibre product $P$ has a finite presentation too.
+The fibre product $P$ has a finite presentation provided $Q$ has type $F_3$, $\Gamma$ is [finitely presented](../../finite-generation-and-presentation/finitely-presented-group.md) and $N$ is [finitely generated](../../finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md).
 
 For a natural number $n$, we say that a group $G$ has type $F_n$ when some [Eilenberg–MacLane space](../../../../Topology/algebraic-topology/homotopy-theory/is-eilenberg-maclane-space.md) $K(G,1)$, with a suitable [CW structure](../../../../Topology/algebraic-topology/homotopy-theory/cw-complex.md), has finitely many cells in each dimension $k \le n$.
 
