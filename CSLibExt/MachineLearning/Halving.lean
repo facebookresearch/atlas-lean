@@ -132,7 +132,7 @@ def halvingMistakes (C : Finset (X → Bool)) :
         halvingMistakes C (seen ++ [(x, b)]) rest
 
 private theorem halving_aux {X : Type*}
-    (C : Finset (X → Bool)) (c₀ : X → Bool) (_hc₀ : c₀ ∈ C)
+    (C : Finset (X → Bool)) (c₀ : X → Bool)
     (seen rest : List (X × Bool))
     (hseen : ∀ e ∈ seen, c₀ e.1 = e.2)
     (hrest : ∀ e ∈ rest, c₀ e.1 = e.2) :
@@ -187,7 +187,7 @@ theorem halving_mistakes_bound (C : Finset (X → Bool))
     rw [List.all_eq_true]
     intro e he
     simp [hcon e he]
-  have hmain := halving_aux C c₀ hc₀ [] S (by simp) hcon
+  have hmain := halving_aux C c₀ [] S (by simp) hcon
   rw [List.nil_append, hnil] at hmain
   have hpos : 1 ≤ (versionSpace C S).card := Finset.card_pos.mpr ⟨c₀, hmem⟩
   calc 2 ^ halvingMistakes C [] S

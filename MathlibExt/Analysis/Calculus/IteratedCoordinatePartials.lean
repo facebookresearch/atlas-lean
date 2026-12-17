@@ -20,7 +20,9 @@ import Mathlib.Analysis.Calculus.FDeriv.Congr
 # Finite lists of coordinate derivatives
 
 A list is read from the inside out, starting at its rightmost entry. Regularity drops by one at
-each differentiation; adjacent swaps then give permutation invariance on an open set.
+each differentiation; adjacent swaps then give permutation invariance on an open set. For a
+function of class $C^{m+1}$ on that set, the derivative at zero along a coordinate line through
+a point of the set, after $m$ differentiations, is the partial with that coordinate prepended.
 -/
 
 @[expose] public section

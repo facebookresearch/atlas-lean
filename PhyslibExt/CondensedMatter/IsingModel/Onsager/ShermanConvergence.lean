@@ -276,7 +276,7 @@ lemma ons_KW_firstReturnWeight_small (L : ℕ) [NeZero L]
 /-! ## C. Loop series -/
 
 lemma norm_ons_loopWeight_le_pow (Lambda : Matrix E E ℂ) (q : ℝ)
-    (_hq : 0 ≤ q) (hentry : ∀ i j, ‖Lambda i j‖ ≤ q)
+    (hentry : ∀ i j, ‖Lambda i j‖ ≤ q)
     {n : ℕ} [NeZero n] (v : Fin n → E) :
     ‖ons_loopWeight Lambda v‖ ≤ q ^ n := by
   unfold ons_loopWeight
@@ -303,7 +303,7 @@ lemma norm_filtered_loopSum_le (Lambda : Matrix E E ℂ) (q : ℝ)
     _ ≤ ∑ _v ∈ Finset.univ.filter P, q ^ (n + 1) := by
       apply Finset.sum_le_sum
       intro v _
-      exact norm_ons_loopWeight_le_pow Lambda q hq hentry v
+      exact norm_ons_loopWeight_le_pow Lambda q hentry v
     _ ≤ ∑ _v : Fin (n + 1) → E, q ^ (n + 1) := by
       apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
       intro v _ _
@@ -373,7 +373,7 @@ lemma ons_KWmat_spectral_Sherman_small (L : ℕ) [NeZero L]
   exact ons_Sherman_card_mul_small L hx
 
 lemma ons_summable_bucketN_Sherman_small
-    (L : ℕ) [NeZero L] [Fact (2 < L)]
+    (L : ℕ) [NeZero L]
     {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) (ons_ShermanRadius L))
     (e : ons_Dart L) :
     Summable fun n : ℕ =>

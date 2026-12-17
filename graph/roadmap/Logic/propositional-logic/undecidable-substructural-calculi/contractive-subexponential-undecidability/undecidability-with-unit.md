@@ -6,7 +6,7 @@ The page assumes that sequents of $\mathrm{SLC}^{\mathbf{1}}_\Sigma$ are coded b
 
 ## Remarks
 
-The source states: "Theorem 8. If $\mathcal{C} \ne \varnothing$ (i.e., at least one subexponential allows the non-local contraction rule), then the derivability problem in $\mathrm{SLC}^{\mathbf{1}}_\Sigma$ is undecidable." (p. 21). The page adds the coding of sequents; the source does not fix one.
+Theorem 8 of the source (p. 21): once $\mathcal{C} \ne \varnothing$, that is, once some subexponential permits the non-local contraction rule, derivability in $\mathrm{SLC}^{\mathbf{1}}_\Sigma$ is undecidable. The page adds the coding of sequents; the source does not fix one.
 
 ## Depends on
 
