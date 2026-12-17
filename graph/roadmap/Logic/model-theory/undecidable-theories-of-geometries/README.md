@@ -22,3 +22,7 @@ Ziegler's theorem on finite subtheories of the theory of the real field and its 
 - [Unary Expansion Theory](unary-expansion-theory.md)
 - [Finite Unary Expansion Theory](finite-unary-expansion-theory.md)
 - [Unary Expansion Theory subset finite](unary-expansion-theory-subset-finite.md)
+- [Axis coordinate structure of an ordered metric Wu plane](wu-axis-coordinate-structure.md)
+- [Betweenness induces a field order on Wu coordinates](wu-coordinate-field-order.md)
+- [Wu coordinates identify the point sets of lines](wu-coordinates-preserve-collinearity.md)
+- [Wu coordinates preserve strict betweenness](wu-coordinates-preserve-betweenness.md)
