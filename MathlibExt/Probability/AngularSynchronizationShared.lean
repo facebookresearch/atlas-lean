@@ -6,24 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Angular synchronization: the Gaussian noise model and the least-squares problem
-
-Shared helper for the UnsolvedMath entries on Bandeira's Open Problems 10.1 and 10.2
-(`WantedExt/Probability/AngularSynchronizationPowerMethodAMR27Problem1001Wanted.lean` and
-`WantedExt/Probability/AngularSynchronizationSDPTightnessAMR27Problem1002Wanted.lean`), so both
-speak about the same noise model and the same problem (P).
--/
-
 module
 
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
-@[expose] public section
-
-namespace MathlibExt.Probability.AngularSynchronizationShared
-
 /-!
+# Angular synchronization: the Gaussian noise model and the least-squares problem
+
+This model is shared by the UnsolvedMath records UM-02801001 and UM-02801002 for Bandeira’s
+Open Problems 10.1 and 10.2 (dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0).
+
 The model is that of Y. Zhong and N. Boumal, Near-optimal bounds for phase synchronization, SIAM J.
 Optim. 28 (2018), 989-1016, arXiv:1703.06605, Section 1, equations (1)-(2) and problem (P): the
 signal is `z ∈ ℂⁿ` with `|z_k| = 1`, the measurements are `C = z z* + σ W` with `σ ≥ 0`, where `W`
@@ -36,6 +28,10 @@ imaginary parts, which covers this choice. The noise is sampled from independent
 Problem (P) is `max x* C x` subject to `|x_k| = 1` for all `k`. Since `C` is unchanged in law when
 `z` is replaced by `e^{iθ} z`, solutions are compared up to a global phase.
 -/
+
+@[expose] public section
+
+namespace MathlibExt.Probability.AngularSynchronizationShared
 
 open MeasureTheory ProbabilityTheory Matrix Complex
 
