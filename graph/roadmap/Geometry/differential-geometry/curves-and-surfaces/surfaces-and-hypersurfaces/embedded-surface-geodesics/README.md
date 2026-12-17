@@ -7,3 +7,7 @@ A path can bend in space without turning within its surface. Projecting accelera
 - [Paths on graphs and in mirrors](graph-and-mirror-paths.md)
 - [How much a geodesic bends on a convex graph](bending-on-a-graph.md)
 - [Curvature from the lengths of distance circles](distance-circles.md)
+- [The height of a geodesic on a locally convex graph is convex](convex-graph-geodesic-height.md)
+- [A locally convex graph has no nonconstant periodic geodesics](no-periodic-convex-graph-geodesics.md)
+- [The normal curve bounds the total curvature of a geodesic](geodesic-normal-length-bound.md)
+- [A slope bound controls vertical speed on a graph](vertical-speed-under-slope-bound.md)

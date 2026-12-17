@@ -4,15 +4,22 @@ Think of the graph of a smooth function $f$ over a plane. If $D^2f$ is positive 
 
 ## Expansion
 
-- For $c=(u,z)$ on a locally convex graph, $z''=D^2f(u)[u',u']/(1+|\nabla f|^2)\ge0$. There is no nonconstant smooth periodic geodesic on such a graph: a periodic convex height is constant, forcing $u''=-z''\nabla f=0$ and then $u$ constant by periodicity.
-- On *any* smooth surface carrying a unit normal $N$ along a unit-speed geodesic segment, $\Phi\le L(N\circ c)$. In fact $c''$ is normal and $\langle c'',N\rangle=-\langle c',(N\circ c)'\rangle$, giving the pointwise speed comparison. Convexity is not needed for this bound.
-- If $|\nabla f|\le m$ on the convex graph patch, then $|z'|\le m/\sqrt{1+m^2}$ by unit speed, and $|c''|=z''\sqrt{1+|\nabla f|^2}$. Integrating over a segment gives $\Phi\le\sqrt{1+m^2}\,(z'(b)-z'(a))\le2m$.
-- The constant $2m$ is attained over a whole two-sided geodesic on the punctured cone $z=m|u|$, $m>0$. Develop its angular cover into the plane and lift a straight line missing the developed apex. Its developed distance from the apex is $\sqrt{s^2+d^2}$ in a suitable unit-speed clock, with $d>0$. Thus $z=m\sqrt{s^2+d^2}/\sqrt{1+m^2}$, so on $[-S,S]$ the bending is $2mS/\sqrt{S^2+d^2}$: here $|c''|=\sqrt{1+m^2}\,z''$ because the cone has constant slope. These compact-segment values increase to $2m$ as $S\to\infty$, giving the whole-line equality and showing that no smaller compact-segment bound works. This example does not require extending a geodesic through the cone point.
+- On a unit-speed geodesic segment $c=(u,z)$ in a locally convex graph with $\|\nabla f\|\le m$, combine the graph acceleration equation $u''=-z''\nabla f(u)$ with $z''\ge 0$ to obtain $\|c''\|=z''\sqrt{1+\|\nabla f(u)\|^2}$. Integrate on $[a,b]$ to obtain $\Phi\le\sqrt{1+m^2}\,(z'(b)-z'(a))\le 2m$, using the vertical-speed bound at both endpoints.
+- For sharpness on the punctured cone $z=m\|u\|$ with $m>0$, develop its angular cover into the plane and lift a straight line at distance $d>0$ from the developed apex. With unit-speed parameter $s$ measured from the closest point, the developed radial distance is $\sqrt{s^2+d^2}$ and the height is $z(s)=m\sqrt{s^2+d^2}/\sqrt{1+m^2}$. The cone has constant slope, so $\|c''\|=\sqrt{1+m^2}\,z''$ and the bending on $[-S,S]$ is $2mS/\sqrt{S^2+d^2}$. These compact-segment values increase to $2m$ as $S\to\infty$, giving whole-line equality and ruling out any smaller uniform compact-segment bound. The lifted geodesic never passes through the cone point.
 
 ## Depends on
 
+
 - [The acceleration equation on a height graph](graph-and-mirror-paths.md)
 - [Length by integration of speed](../../../../../Analysis/real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md) (applied to the normal path and the space tangent on compact segments)
+- [Testing acceleration in the tangent plane](tangent-acceleration.md)
+
+## Proof depends on
+
+- [The height of a geodesic on a locally convex graph is convex](convex-graph-geodesic-height.md)
+- [A locally convex graph has no nonconstant periodic geodesics](no-periodic-convex-graph-geodesics.md)
+- [The normal curve bounds the total curvature of a geodesic](geodesic-normal-length-bound.md)
+- [A slope bound controls vertical speed on a graph](vertical-speed-under-slope-bound.md)
 
 ## Sources
 
