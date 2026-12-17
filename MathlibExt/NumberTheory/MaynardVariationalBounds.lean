@@ -936,6 +936,159 @@ theorem two_lt_maynardM_five : 2 < maynardM 5 := by
   rw [hratio] at hM
   exact lt_of_lt_of_le (by norm_num) hM
 
+/-! ### `M₆ > 2 / 0.971`
+
+For `k = 6` the profile `F(t) = (1 - ∑ tᵢ) + (∑ tᵢ²) / 4` on the simplex, a polynomial of the
+shape of Maynard's (8.16), has `I₆(F) = 19/268800` and `J₆^{(m)}(F) = 13/532224` for every `m`, by
+the same factorial moments of the simplex, so its ratio is `1300/627 = 2.0733…`. This exceeds
+`2 / 0.971 = 2.0597…`, the threshold for detecting two primes in admissible `6`-tuples at level of
+distribution `0.971` (D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I*,
+arXiv:math/0508185v1, Theorem 1, second sentence; J. Maynard, *Small gaps between primes*,
+arXiv:1311.4600v3, Proposition 4.2). -/
+
+/-- The polynomial `w + q / 4` in the slack `w = 1 - P₁` and second power sum `q = P₂`. -/
+private noncomputable def sixPolynomial (w q : ℝ) : ℝ :=
+  w + q / 4
+
+/-- The `k = 6` profile extended by zero off the open simplex. -/
+private noncomputable def sixProfile {n : ℕ} : (Fin n → ℝ) → ℝ :=
+  (openSimplex n).indicator fun x => sixPolynomial (slack x) (sumSq x)
+
+/-- The polynomial obtained by integrating one coordinate of `sixPolynomial`. -/
+private noncomputable def sixMarginalPolynomial (w q : ℝ) : ℝ :=
+  w ^ 2 / 2 + q * w / 4 + w ^ 3 / 12
+
+/-- The marginal of the `k = 6` profile, zero off the open simplex. -/
+private noncomputable def sixMarginal {n : ℕ} : (Fin n → ℝ) → ℝ :=
+  (openSimplex n).indicator fun x => sixMarginalPolynomial (slack x) (sumSq x)
+
+private theorem integral_sixPolynomial (w q : ℝ) :
+    (∫ t in (0 : ℝ)..w, sixPolynomial (w - t) (q + t ^ 2)) = sixMarginalPolynomial w q := by
+  have he (t : ℝ) : sixPolynomial (w - t) (q + t ^ 2) =
+      (1 / 4) * t ^ 2 + (-1) * t + sixPolynomial w q := by
+    unfold sixPolynomial
+    ring
+  simp_rw [he]
+  have hi {f : ℝ → ℝ} (hf : Continuous f) : IntervalIntegrable f volume 0 w :=
+    hf.intervalIntegrable _ _
+  repeat rw [intervalIntegral.integral_add (hi (by fun_prop)) (hi (by fun_prop))]
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+  simp only [integral_pow, integral_id, intervalIntegral.integral_const, smul_eq_mul,
+    sixPolynomial, sixMarginalPolynomial]
+  ring
+
+private theorem integral_sixProfile_insertNth {n : ℕ} (m : Fin (n + 1)) (y : Fin n → ℝ) :
+    (∫ t in (0 : ℝ)..1, sixProfile (Fin.insertNth m t y)) = sixMarginal y := by
+  by_cases hy : y ∈ openSimplex n
+  · have hy' : (∀ i, 0 < y i) ∧ ∑ i, y i < 1 := hy
+    have hw₀ : 0 ≤ slack y := sub_nonneg.mpr hy'.2.le
+    have hw₁ : slack y ≤ 1 := sub_le_self _ (Finset.sum_nonneg fun i _ => (hy'.1 i).le)
+    let P (t : ℝ) := sixPolynomial (slack y - t) (sumSq y + t ^ 2)
+    have he (t : ℝ) : sixProfile (Fin.insertNth m t y) = (Ioo 0 (slack y)).indicator P t := by
+      by_cases ht : t ∈ Ioo 0 (slack y)
+      · rw [sixProfile, indicator_of_mem ((openSimplex_insertNth m t y).mpr ⟨ht, hy⟩),
+          indicator_of_mem ht]
+        simp only [P, slack, sumSq, Fin.sum_univ_succAbove _ m, Fin.insertNth_apply_same,
+          Fin.insertNth_apply_succAbove]
+        congr 1 <;> ring
+      · rw [sixProfile, indicator_of_notMem (fun h => ht ((openSimplex_insertNth m t y).mp h).1),
+          indicator_of_notMem ht]
+    have hs : Function.support (fun t => sixProfile (Fin.insertNth m t y)) ⊆ Ioc (0 : ℝ) 1 := by
+      intro t ht
+      by_contra ht'
+      apply ht
+      change sixProfile (Fin.insertNth m t y) = 0
+      rw [he, indicator_of_notMem]
+      exact fun h => ht' ⟨h.1, h.2.le.trans hw₁⟩
+    rw [intervalIntegral.integral_eq_integral_of_support_subset hs]
+    simp_rw [he]
+    rw [integral_indicator measurableSet_Ioo, ← integral_Ioc_eq_integral_Ioo,
+      ← intervalIntegral.integral_of_le hw₀, sixMarginal, indicator_of_mem hy]
+    exact integral_sixPolynomial (slack y) (sumSq y)
+  · have he (t : ℝ) : sixProfile (Fin.insertNth m t y) = 0 := by
+      rw [sixProfile, indicator_of_notMem (fun h => hy ((openSimplex_insertNth m t y).mp h).2)]
+    simp [he, sixMarginal, indicator_of_notMem hy]
+
+private theorem maynardI_sixProfile : maynardI 6 sixProfile = 19 / 268800 := by
+  let terms : Fin 2 → ℝ × ℕ × Fin 2 := ![(1, 1, 0), (1 / 4, 0, 1)]
+  have hp (w q : ℝ) : sixPolynomial w q = slackPolynomial terms w q := by
+    norm_num [sixPolynomial, slackPolynomial, terms, Fin.sum_univ_succ]
+    ring
+  change (∫ x in Icc (0 : Fin 6 → ℝ) 1, sixProfile x ^ 2) = _
+  rw [sixProfile, setIntegral_openSimplex_sq]
+  simp_rw [hp]
+  rw [integral_sq_slackPolynomial]
+  norm_num [terms, Fin.sum_univ_succ, momentValue, momentCoeff, Nat.factorial]
+
+private theorem maynardJ_sixProfile (m : Fin 6) :
+    maynardJ 6 m sixProfile = 13 / 532224 := by
+  have hline (x : Fin 6 → ℝ) :
+      ∫ t, sixProfile (Function.update x m t) ∂μ₁ = sixMarginal (Fin.removeNth m x) := by
+    simpa only [Fin.insertNth_removeNth, intervalIntegral_eq_μ₁] using
+      integral_sixProfile_insertNth m (Fin.removeNth m x)
+  rw [maynardJ_eq (n := 5)]
+  simp_rw [hline]
+  have hm : Measurable (sixMarginal (n := 5)) := by
+    refine Measurable.indicator ?_ (measurableSet_cornerSimplex _)
+    unfold sixMarginalPolynomial slack sumSq
+    fun_prop
+  rw [integral_comp_removeNth m (K := fun y => sixMarginal y ^ 2)
+    (hm.pow_const 2).aestronglyMeasurable, ← restrict_Icc_eq_pi, sixMarginal,
+    setIntegral_openSimplex_sq]
+  let terms : Fin 3 → ℝ × ℕ × Fin 2 := ![(1 / 2, 2, 0), (1 / 4, 1, 1), (1 / 12, 3, 0)]
+  have hp (w q : ℝ) : sixMarginalPolynomial w q = slackPolynomial terms w q := by
+    norm_num [sixMarginalPolynomial, slackPolynomial, terms, Fin.sum_univ_succ]
+    ring
+  simp_rw [hp]
+  rw [integral_sq_slackPolynomial]
+  norm_num [terms, Fin.sum_univ_succ, momentValue, momentCoeff, Nat.factorial]
+
+private theorem isMaynardProfile_sixProfile : IsMaynardProfile 6 sixProfile := by
+  have hc : Continuous (fun x : Fin 6 → ℝ => sixPolynomial (slack x) (sumSq x)) := by
+    unfold sixPolynomial slack sumSq
+    fun_prop
+  refine ⟨hc.measurable.indicator (measurableSet_cornerSimplex _), ?_, ?_, ?_, ?_⟩
+  · have hcompact : IsCompact (Icc (0 : Fin 6 → ℝ) 1) := isCompact_Icc
+    obtain ⟨C, hC⟩ := hcompact.exists_bound_of_continuousOn hc.continuousOn
+    refine ⟨max C 0, fun x => ?_⟩
+    by_cases hx : x ∈ openSimplex 6
+    · rw [sixProfile, indicator_of_mem hx, ← Real.norm_eq_abs]
+      exact (hC x (mem_Icc_of_simplex hx)).trans (le_max_left _ _)
+    · rw [sixProfile, indicator_of_notMem hx, abs_zero]
+      exact le_max_right _ _
+  · intro x hx
+    rw [sixProfile, indicator_of_notMem]
+    intro h
+    have hs : (∀ i, 0 < x i) ∧ ∑ i, x i < 1 := h
+    exact hx ⟨fun i => (hs.1 i).le, hs.2.le⟩
+  · rw [maynardI_sixProfile]
+    norm_num
+  · intro m
+    rw [maynardJ_sixProfile]
+    norm_num
+
+/-- **`M₆ ≥ 1300/627`.** Maynard's variational quantity for `k = 6` is at least `1300/627`, the
+ratio `(∑ₘ J₆^{(m)}(F)) / I₆(F)` of the profile `F(t) = (1 - ∑ tᵢ) + (∑ tᵢ²) / 4` on the simplex
+(computed as in J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Section 8, from the
+factorial moments of the simplex). -/
+theorem div_le_maynardM_six : (1300 : ℝ) / 627 ≤ maynardM 6 := by
+  have hratio : maynardRatio 6 sixProfile = 1300 / 627 := by
+    change (∑ m : Fin 6, maynardJ 6 m sixProfile) / maynardI 6 sixProfile = _
+    simp only [maynardI_sixProfile, maynardJ_sixProfile, Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    norm_num
+  have hM : maynardRatio 6 sixProfile ≤ maynardM 6 :=
+    le_csSup (bddAbove_maynardRatio 5) ⟨sixProfile, isMaynardProfile_sixProfile, rfl⟩
+  rwa [hratio] at hM
+
+/-- **`M₆ > 2 / 0.971`.** Maynard's variational quantity for `k = 6` exceeds `2000/971`, which is
+what level of distribution `0.971` needs to give two primes in every admissible `6`-tuple
+(D. A. Goldston, J. Pintz and C. Y. Yıldırım, *Primes in tuples I*, arXiv:math/0508185v1,
+Theorem 1, second sentence; J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3,
+Proposition 4.2). -/
+theorem two_thousand_div_971_lt_maynardM_six : (2000 : ℝ) / 971 < maynardM 6 :=
+  lt_of_lt_of_le (by norm_num) div_le_maynardM_six
+
 private theorem pi_density (N : ℕ) {w : ℝ → ℝ} (hw0 : ∀ t, 0 ≤ w t) (hwi : Integrable w μ₁)
     [IsProbabilityMeasure (μ₁.withDensity (fun t => ENNReal.ofReal (w t)))] :
     Measure.pi (fun _ : Fin N => μ₁.withDensity (fun t => ENNReal.ofReal (w t))) =

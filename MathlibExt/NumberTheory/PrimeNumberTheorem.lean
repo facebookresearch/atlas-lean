@@ -189,4 +189,16 @@ public theorem prime_number_theorem :
       (fun n : ℕ => (n : ℝ) / Real.log (n : ℝ)) :=
   pnt_nat_transfer pnt_primeCounting_floor_isEquivalent
 
+/-- **Prime number theorem for real arguments.** Let $\pi(n)$ be the number of primes $p \le n$.
+Then $\pi(\lfloor x \rfloor) \sim x / \log x$ as $x \to \infty$ through the real numbers, where
+$\lfloor x \rfloor$ is the integer part of $x$ and $\log$ is the natural logarithm.
+
+Source: J. Hadamard and C. de la Vallée Poussin, 1896 independent proofs of the prime number
+theorem (see `prime_number_theorem`); the proof here follows D. Zagier, "Newman's short proof of
+the prime number theorem", Amer. Math. Monthly 104 (1997) 705–708. -/
+public theorem primeCounting_floor_isEquivalent :
+    (fun x : ℝ => (Nat.primeCounting ⌊x⌋₊ : ℝ)) ~[Filter.atTop]
+      (fun x => x / Real.log x) :=
+  pnt_primeCounting_floor_isEquivalent
+
 end MathlibExt.NumberTheory.PrimeNumberTheoremWanted
