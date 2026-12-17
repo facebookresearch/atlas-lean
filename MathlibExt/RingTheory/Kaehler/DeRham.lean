@@ -53,6 +53,7 @@ namespace ExteriorAlgebra
 variable {A M : Type*} [CommRing A] [AddCommGroup M] [Module A M]
 
 /-- The grade involution negates the degree-one generators. -/
+@[deprecated "Use `CliffordAlgebra.involute_ι`." (since := "2026-12-15")]
 theorem involute_ι (m : M) : CliffordAlgebra.involute (ι A m) = -ι A m :=
   CliffordAlgebra.involute_ι m
 
@@ -61,7 +62,7 @@ theorem ι_mul_eq_involute_mul (v : M) (x : ExteriorAlgebra A M) :
     ι A v * x = CliffordAlgebra.involute x * ι A v := by
   induction x using ExteriorAlgebra.induction with
   | algebraMap r => rw [AlgHom.commutes]; exact (Algebra.commutes r _).symm
-  | ι m => rw [involute_ι, neg_mul, eq_neg_iff_add_eq_zero, ι_add_mul_swap]
+  | ι m => rw [CliffordAlgebra.involute_ι, neg_mul, eq_neg_iff_add_eq_zero, ι_add_mul_swap]
   | mul x y hx hy => rw [← mul_assoc, hx, mul_assoc, hy, ← mul_assoc, map_mul]
   | add x y hx hy => rw [mul_add, hx, hy, map_add, add_mul]
 
@@ -317,7 +318,7 @@ theorem lift_snd_mem (ω : Ω[A⁄R]) : (lift R A ω).snd.out ∈ ⋀[A]^2 Ω[A�
 theorem lift_mul_self (ω : Ω[A⁄R]) : lift R A ω * lift R A ω = 0 := by
   refine TrivSqZeroExt.ext ?_ (Twisted.out_injective ?_)
   · rw [TrivSqZeroExt.fst_mul, lift_fst, ι_sq_zero, TrivSqZeroExt.fst_zero]
-  · rw [Ext.out_snd_mul, lift_fst, involute_ι, neg_mul,
+  · rw [Ext.out_snd_mul, lift_fst, CliffordAlgebra.involute_ι, neg_mul,
       ← ι_mul_comm_of_mem_exteriorPower_two ω (lift_snd_mem R A ω), neg_add_cancel,
       TrivSqZeroExt.snd_zero, Twisted.out_zero]
 
@@ -411,7 +412,7 @@ theorem deRham_mem_exteriorPower {n : ℕ} {x : ExteriorAlgebra A Ω[A⁄R]}
   | add x y i _ _ hx hy => rw [map_add]; exact Submodule.add_mem _ hx hy
   | mem_mul m hm i x hx ih =>
       obtain ⟨ω, rfl⟩ := hm
-      rw [deRham_mul, involute_ι, neg_mul]
+      rw [deRham_mul, CliffordAlgebra.involute_ι, neg_mul]
       refine Submodule.add_mem _ ?_ (Submodule.neg_mem _ ?_)
       · have := mul_mem_exteriorPower (deRham_ι_mem (R := R) ω) hx
         rwa [show 2 + i = i + 1 + 1 by omega] at this
@@ -422,9 +423,11 @@ theorem deRham_mem_exteriorPower {n : ℕ} {x : ExteriorAlgebra A Ω[A⁄R]}
 theorem involute_deRham (x : ExteriorAlgebra A Ω[A⁄R]) :
     CliffordAlgebra.involute (deRham R A x) = -deRham R A (CliffordAlgebra.involute x) := by
   induction x using ExteriorAlgebra.induction with
-  | algebraMap a => rw [deRham_algebraMap, involute_ι, AlgHom.commutes, deRham_algebraMap]
+  | algebraMap a =>
+      rw [deRham_algebraMap, CliffordAlgebra.involute_ι, AlgHom.commutes, deRham_algebraMap]
   | ι ω =>
-      rw [involute_of_mem_exteriorPower_two (deRham_ι_mem ω), involute_ι, map_neg, neg_neg]
+      rw [involute_of_mem_exteriorPower_two (deRham_ι_mem ω), CliffordAlgebra.involute_ι,
+        map_neg, neg_neg]
   | mul x y hx hy =>
       rw [deRham_mul, map_add, map_mul, map_mul, hx, map_mul, hy, CliffordAlgebra.involute_involute,
         deRham_mul, CliffordAlgebra.involute_involute, neg_add, neg_mul, mul_neg]

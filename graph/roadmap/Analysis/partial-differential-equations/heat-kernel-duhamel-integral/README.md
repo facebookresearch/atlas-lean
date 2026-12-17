@@ -19,4 +19,5 @@ Reference: Stanford Math 220B, [Heat Equation, §2.7.2](https://web.stanford.edu
 - [Heat Duhamel has Exp Growth On Strip](heat-duhamel-has-exp-growth-on-strip.md)
 - [Heat Solution add of exp growth](heat-solution-add-of-exp-growth.md)
 - [Heat Duhamel add](heat-duhamel-add.md)
+- [Periodic heating and low-frequency moment thresholds](periodic-heating-and-low-frequency-moment-thresholds.md)
 - [Heat Duhamel mono](heat-duhamel-mono.md)

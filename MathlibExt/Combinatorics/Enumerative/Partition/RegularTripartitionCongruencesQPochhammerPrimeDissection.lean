@@ -527,7 +527,7 @@ private theorem theta_exp_sum_int (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (k : 
 
 private theorem fiber_eq_theta (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (k : ℤ)
     (hk : k ∈ Finset.Icc ((1 - (p : ℤ)) / 2) (((p : ℤ) - 1) / 2))
-    (q : ℂ) (_hq : ‖q‖ < 1) :
+    (q : ℂ) :
     (∑' m : ℤ, (-1 : ℂ) ^ ((p : ℤ) * m + k)
         * q ^ (((p : ℤ) * m + k) * (3 * ((p : ℤ) * m + k) + 1) / 2).toNat)
       = (-1 : ℂ) ^ k * q ^ (k * (3 * k + 1) / 2).toNat
@@ -815,7 +815,7 @@ public theorem qPochhammer_prime_dissection (p : ℕ) (hp : p.Prime) (hp5 : 5 �
         ramanujanThetaRaw (-q ^ ((3 * (p : ℤ) ^ 2 + (6 * k + 1) * p) / 2).toNat)
           (-q ^ ((3 * (p : ℤ) ^ 2 - (6 * k + 1) * p) / 2).toNat) := by
     intro k hk
-    exact fiber_eq_theta p hp hp5 k hk q hq
+    exact fiber_eq_theta p hp hp5 k hk q
   have hsum_erase : (∑ k ∈ Finset.Icc ((1 - (p : ℤ)) / 2) (((p : ℤ) - 1) / 2),
         ∑' m : ℤ, (-1 : ℂ) ^ ((p : ℤ) * m + k)
           * q ^ (((p : ℤ) * m + k) * (3 * ((p : ℤ) * m + k) + 1) / 2).toNat)

@@ -22,6 +22,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 
 /-!
 # Two-phase reduction and sharp-interface conditions of the multiphase tumour model
@@ -186,16 +187,6 @@ theorem chemSpecies_twoPhaseChemicalEnergy (χσ χφ : ℝ) (u : Fin 2 → ℝ)
 
 /-! ### The interface profile and the surface tension -/
 
-private theorem hasDerivAt_tanh' (x : ℝ) : HasDerivAt Real.tanh (1 - Real.tanh x ^ 2) x := by
-  have hc : Real.cosh x ≠ 0 := (Real.cosh_pos x).ne'
-  have h := (Real.hasDerivAt_sinh x).div (Real.hasDerivAt_cosh x) hc
-  have heq : Real.sinh / Real.cosh = Real.tanh := by
-    funext y; rw [Pi.div_apply, Real.tanh_eq_sinh_div_cosh]
-  rw [heq] at h
-  convert h using 1
-  rw [Real.tanh_eq_sinh_div_cosh]
-  field_simp
-
 private theorem tanh_eq_one_sub (x : ℝ) : Real.tanh x = 1 - 2 / (Real.exp (2 * x) + 1) := by
   rw [Real.tanh_eq_sinh_div_cosh, Real.sinh_eq, Real.cosh_eq]
   have h1 : Real.exp (2 * x) = Real.exp x * Real.exp x := by rw [← Real.exp_add]; ring_nf
@@ -218,7 +209,7 @@ Source: H. Garcke, K. F. Lam, R. Nürnberg, E. Sitka, Math. Models Methods Appl.
 arXiv:1701.06656v1, Section 3.3. -/
 theorem hasDerivAt_interfaceProfile (z : ℝ) :
     HasDerivAt interfaceProfile ((1 - interfaceProfile z ^ 2) / √2) z := by
-  have h := (hasDerivAt_tanh' (z / √2)).comp z ((hasDerivAt_id z).div_const √2)
+  have h := (hasDerivAt_tanh (z / √2)).comp z ((hasDerivAt_id z).div_const √2)
   convert h using 1
   · funext y
     simp [interfaceProfile, div_eq_mul_inv]

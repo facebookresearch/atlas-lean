@@ -38,9 +38,9 @@ formula with the same slope, reflected so that $p(-x) = 1 - p(x)$ (pp. 205–206
 
 For the slope, Felsenstein writes the equation on the right half as $d^2p/dx^2 = -\frac{2s}{m}p(1 - p)$, (IV-64), puts
 $y = dp/dx$ and $a = 2s/m$, and separates the variables, $y\,dy = -a\,p(1 - p)\,dp$, (IV-65)–(IV-68). Integrating
-gives $\frac{y^2}{2} + C = -\frac{ap^2}{2} + \frac{ap^3}{3}$, (IV-69), and requiring that the slope $y$ be $0$ "at"
+gives $\frac{y^2}{2} + C = -\frac{ap^2}{2} + \frac{ap^3}{3}$, (IV-69), and requiring that the slope $y$ be $0$ at
 $p = 1$ gives $C = -a/6$ and $y = \bigl[\frac a3 - ap^2 + \frac{2a}{3}p^3\bigr]^{1/2}$, (IV-70). The solution of
-interest runs through $p = \frac12$ at $x = 0$, "which is not to say that there might not be other solutions as well",
+interest runs through $p = \frac12$ at $x = 0$, though other solutions may exist too,
 and substituting $p = \frac12$ gives the slope $(s/3m)^{1/2}$ in the center of the cline, (IV-71); the slope depends
 on $s$ and $m$ only through their ratio (pp. 206–207).
 

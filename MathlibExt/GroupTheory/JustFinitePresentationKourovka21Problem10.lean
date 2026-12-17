@@ -249,7 +249,7 @@ private theorem exists_irredundant [Finite G] : ∃ (n : ℕ) (R : Finset (FreeG
   have hlt := Finset.card_erase_lt_of_mem i.property
   exact hlt.not_ge (hminimal hdel hlt.le)
 
-private theorem cyclic_presentation [Finite G] [IsCyclic G] :
+private theorem cyclic_presentation [IsCyclic G] :
     ∃ R : Finset (FreeGroup (Fin 1)), Nonempty (PresentedGroup (R : Set (FreeGroup (Fin 1))) ≃* G) ∧
       ∀ r ∈ R, Infinite (PresentedGroup (R.erase r : Set (FreeGroup (Fin 1)))) := by
   obtain ⟨g, hg⟩ := isCyclic_iff_exists_zpowers_eq_top.mp (inferInstance : IsCyclic G)
