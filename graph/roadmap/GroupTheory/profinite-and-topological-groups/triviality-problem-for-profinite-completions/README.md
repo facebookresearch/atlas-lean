@@ -27,3 +27,6 @@ Undecidability of the existence of finite quotients of finitely presented groups
 - [Presentation of the direct square of a finitely presented group](presentation-of-a-direct-square.md)
 - [Generators for a fibre product with a three-generated kernel](fibre-product-generators.md)
 - [A fibre product is the full direct square exactly for a trivial quotient](full-fibre-product-iff-trivial-quotient.md)
+- [A diagonal kernel element has its centralizer in the fibre product](diagonal-kernel-centralizer.md)
+- [A fibre-product conjugacy test for quotient triviality](fibre-product-conjugacy-test.md)
+- [An undecidable quotient word problem forces undecidable fibre-product conjugacy](quotient-word-to-fibre-conjugacy.md)
