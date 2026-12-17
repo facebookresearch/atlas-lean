@@ -27,10 +27,25 @@ cardinal is preserved; this uses a measurable cardinal in the ground model, not 
 
 - [The forcing theorem](generic-extensions/forcing-theorem.md)
 - [Diagonal intersections in a normal measure](../large-cardinals/measures-and-ultrapowers/normal-measure-diagonal-intersection.md)
+- [Finite set](../finite-sets/finite-set.md)
 
 Also needed: homogeneity for colourings of finite subsets of a measure-one set into fewer than $\kappa$ colours (Sinapova, Lemma 1, stated there without proof; [Rowbottom's theorem](../large-cardinals/measures-and-ultrapowers/rowbottom-theorem.md) is the two-colour case), and the $\kappa^+$-chain condition with the preservation of cardinals $\ge \kappa^+$ (Sinapova, Lemma 3 and Corollary 4); an argument for ccc forcing alone does not suffice.
 
 ## Expansion
+
+A sound expansion uses that every measurable cardinal carries a normal measure
+([measurable iff normal ultrafilter](../large-cardinals/measures-and-ultrapowers/measurable-iff-normal-ultrafilter.md)),
+that normal measures are closed under diagonal intersections
+([diagonal intersections in a normal measure](../large-cardinals/measures-and-ultrapowers/normal-measure-diagonal-intersection.md)),
+and adds pages for: the homogeneity lemma for colourings $F\colon A^{<\omega} \to \tau$ with
+$\tau < \kappa$ and $A \in U$ (Sinapova, Lemma 1), which extends
+[Rowbottom's theorem](../large-cardinals/measures-and-ultrapowers/rowbottom-theorem.md) from two
+colours to fewer than $\kappa$ colours; the
+$\kappa^+$-chain condition of $P$ and the preservation of cardinals at least $\kappa^+$ (Lemma 3 and
+Corollary 4); the Prikry property, that every condition $(s, A)$ has a direct extension $(s, B)$
+deciding a given statement of the forcing language (Lemma 5); and the deductions of items 1–3
+(Lemma 2, Lemma 6 and Corollaries 7–8). The source states these over the universe $V$; the
+expansion reads them over a countable transitive ground model as above.
 
 - Prove that for $A \in U$ and a colouring $F\colon A^{<\omega} \to \tau$ with $\tau < \kappa$ there is $B \subseteq A$ with $B \in U$ such that $F$ is constant on $[B]^n$ for every $n$ (stated without proof in Sinapova, 2014, Lemma 1).
 - Prove that for each $\alpha < \kappa$ the set of conditions $(s, A)$ with $\alpha \le \max(s)$ is dense in $P$ (Sinapova, 2014, proof of Lemma 2).
