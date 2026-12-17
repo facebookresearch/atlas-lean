@@ -23,9 +23,9 @@ Here $DM(a)[n]$ is the derivative in the direction $n$, without normalization.
 
 ## Expansion
 
-- Prove that, with $x_v=a+vn$, there is a continuously differentiable function $c$ of $v$ near $0$ such that $\partial_\varepsilon\bigl(\Phi_\varepsilon(\tau(v,\varepsilon),x_v)-x_v\bigr)\big|_{\varepsilon=0}=c(v)f(x_v)+M(x_v)Jf(x_v)$ (stated without proof in Teschl, 2012, §12.4, (12.56) and (12.59), p. 326).
+- Prove that for $f$ and $g$ of class $C^2$, with $x_v=a+vn$, there is a continuously differentiable function $c$ of $v$ near $0$ such that $\partial_\varepsilon\bigl(\Phi_\varepsilon(\tau(v,\varepsilon),x_v)-x_v\bigr)\big|_{\varepsilon=0}=c(v)f(x_v)+M(x_v)Jf(x_v)$ (stated without proof in Teschl, 2012, §12.4, (12.56) and (12.59), p. 326).
 - Prove that $c(0)=0$ (stated without proof in Teschl, 2012, §12.4, (12.62), p. 327).
-- Prove that $\partial_\varepsilon\partial_v\Delta(0,0)=\partial_v\partial_\varepsilon\Delta(0,0)$ (used without proof in Teschl, 2012, §12.4, (12.63), p. 327).
+- Prove that for $f$ and $g$ of class $C^2$, $\Delta$ is $C^2$ near $(0,0)$ and $\partial_\varepsilon\partial_v\Delta(0,0)=\partial_v\partial_\varepsilon\Delta(0,0)$ (used without proof in Teschl, 2012, §12.4, (12.63), p. 327).
 
 ## Sources
 
