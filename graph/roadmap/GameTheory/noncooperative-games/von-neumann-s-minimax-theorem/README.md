@@ -63,6 +63,30 @@ For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, an
 
 - [Pure-opponent test for terminal histories](pure-opponent-test-iff.md)
 
+## Expanding Tree Search
+
+- [Expanding Tree Search](expanding-tree-search/README.md)
+
+## Number Picking
+
+- [Number Picking](number-picking/README.md)
+
+## Parity Product
+
+- [Parity Product](parity-product/README.md)
+
+## Single Peaked Skew Saddles
+
+- [Single Peaked Skew Saddles](single-peaked-skew-saddles/README.md)
+
+## Weighted Polymatroid Game
+
+- [Weighted Polymatroid Game](weighted-polymatroid-game/README.md)
+
+## Matrix Recognition
+
+- [Cyclic comparisons certify complete mixing](completely-mixed-of-cyclic-comparisons.md)
+
 ## Related topics
 
 - [Nash's theorem](../nash-s-theorem/README.md): the generalisation to finite games with any number of players.
