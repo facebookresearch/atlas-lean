@@ -16,7 +16,6 @@ public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Probability.Distributions.Exponential
-public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.Basic
@@ -25,57 +24,91 @@ public import Mathlib.Probability.Moments.Variance
 /-!
 # Mutation, selection and adaptive walks
 
-Seven statements to prove about the balance of mutation and selection, in six groups. The
-exact hypotheses and conclusions are in the docstrings of the statements.
+Six statements to prove about the balance of mutation and selection and about adaptive walks.
+The exact hypotheses and conclusions are in the docstrings of the statements.
 
-1. **Kingman's house-of-cards equilibrium.** The house-of-cards recursion, with mutation
-   probability $u$ and a mutant fitness distribution $q$ on $[0, 1]$ whose essential supremum
-   is $1$, has exactly one equilibrium. When $u$ is below the critical value
-   $u_c = \bigl(\int q(dx) / (1 - x)\bigr)^{-1}$, the equilibrium has an atom of mass
-   $1 - u / u_c$ at the maximal fitness $1$.
-2. **Orr's snowball theorem.** Two lineages that have diverged by $K$ substitutions have
-   exactly $\binom{K}{m} (2^m - m - 1)$ untested $m$-locus allelic combinations. If the
-   untested pairs are incompatibilities independently, each with probability $p$, the number
-   of pairwise incompatibilities is binomial with mean $p K (K - 1) / 2$.
-3. **Gillespie–Orr extreme-value theory.** For fitnesses in the Gumbel domain of attraction,
-   the normalized spacings between the top fitnesses converge to independent exponentials,
-   and Orr's transition probabilities of an adaptive walk converge to a limit that does not
-   depend on the fitness law.
-4. **Gillespie's within-generation variance.** The expected allele frequency among the
-   offspring has a correction of order $1 / N$ that involves the offspring-number variances.
-5. **Gillespie's episodic molecular clock.** The index of dispersion of a compound renewal
-   substitution process converges to $v_B / m_B + m_B v_\tau / m_\tau^2$.
-6. **Deterministic mutation hypothesis.** The asexual equilibrium mean fitness is $e^{-U}$
-   times the fitness of the least-loaded class. Under truncation selection with threshold
-   $k_c$, the sexual mean fitness tends to $1$ as $k_c \to \infty$, and it exceeds $2 e^{-U}$
-   for all large $k_c$ when $U > \log 2$.
+1. **Kingman's house-of-cards theorem.** In the house-of-cards recursion with mutation
+   probability $u$ and a mutant fitness distribution $q$ on $[0, 1]$, the fitness distributions
+   started from a distribution on $[0, 1]$ whose largest fitness value is $1$ converge. When $u$
+   is below the critical value $u_c = \bigl(\int q(dx) / (1 - x)\bigr)^{-1}$, the limit has an
+   atom of mass $1 - u / u_c$ at the maximal fitness $1$.
+2. **Orr's snowball theorem.** Two lineages that have diverged by $K$ substitutions have exactly
+   $\binom{K}{2}$ untested two-locus allelic combinations, and if each of them is an
+   incompatibility with probability $p$, the expected number of pairwise incompatibilities is
+   $p K (K - 1) / 2$.
+3. **Gillespie–Orr extreme-value theory.** For fitnesses in the Gumbel domain of attraction, the
+   normalized spacings between the top fitnesses converge to independent exponentials with means
+   proportional to $1, 1/2, 1/3, \dots$, and for such spacings Orr's mean probability of a step
+   from fitness rank $i$ to rank $j$ is $\frac{1}{i - 1} \sum_{k=j}^{i-1} \frac{1}{k}$.
+4. **Gillespie's within-generation variance.** The expected allele frequency among the offspring
+   has a correction of order $1 / N$ that involves the offspring-number variances.
+5. **Index of dispersion of an episodic substitution process.** For substitutions in bursts at
+   the epochs of a renewal process, the variance-to-mean ratio of the number of substitutions
+   converges to $v_B / m_B + m_B v_\tau / m_\tau^2$.
+6. **Kimura–Maruyama asexual mutation load.** In an infinite asexual population at equilibrium
+   between selection and Poisson mutation with mean $U$, the mean fitness is $e^{-U}$ times the
+   fitness of the mutation-free class.
 
 ## References
 
-- J. F. C. Kingman, *A simple model for the balance between selection and mutation*,
-  J. Appl. Probab. 15 (1978), 1–12 (not read; unverified). Credited for the house-of-cards
+Works read first-hand, each in the version named: the arXiv version where one is given,
+otherwise the published article.
+
+- L. Yuan, *Kingman's House-of-Cards model: random mutation probabilities and random matrices*,
+  arXiv:1903.10993v2 (2019), Section 1.1, display (1) and Theorem 1. Credited for the
+  house-of-cards statement.
+- L. Yuan, *Kingman's model with random mutation probabilities: convergence and condensation
+  II*, arXiv:2001.07878v1 (2020), Section 2.1, Theorem 1. Credited for the house-of-cards
   statement.
-- R. Bürger, *The Mathematical Theory of Selection, Recombination, and Mutation*, Wiley, 2000,
-  Chapter IV (not read; unverified). Credited for the house-of-cards statement.
-- H. A. Orr, *The population genetics of speciation: the evolution of hybrid
-  incompatibilities*, Genetics 139 (1995), 1805–1813 (not read; unverified). Credited for the
-  snowball statement.
-- J. H. Gillespie, *Molecular evolution over the mutational landscape*, Evolution 38 (1984),
-  1116–1129 (not read; unverified). Credited for the spacing part of the extreme-value
+- S. Dereich and P. Mörters, *Emergence of condensation in Kingman's model of selection and
+  mutation*, arXiv:1207.6203v1 (2012), Section 1, pp. 1–2. Credited for the house-of-cards
   statement.
-- H. A. Orr, *The population genetics of adaptation: the adaptation of DNA sequences*,
-  Evolution 56 (2002), 1317–1330 (not read; unverified). Credited for the transition part of
-  the extreme-value statement.
+- A. Kalirad and R. B. R. Azevedo, *Spiraling complexity: a test of the snowball effect in a
+  computational model of RNA folding*, Genetics 206 (2017), 377–388, Introduction, Eqs. (1) and
+  (2). Credited for the snowball statement.
+- D. R. Rokyta, P. Joyce, S. B. Caudle and H. A. Wichman, *An empirical test of the mutational
+  landscape model of adaptation using a single-stranded DNA virus*, Nat. Genet. 37 (2005),
+  441–444, p. 441. Credited for the extreme-value statement.
+- P. Joyce, D. R. Rokyta, C. J. Beisel and H. A. Orr, *A general extreme value theory model for
+  the adaptation of DNA sequences under strong selection and weak mutation*, Genetics 180
+  (2008), 1627–1643, section The Model and Eqs. (7) and (8). Credited for the extreme-value
+  statement.
+- J. H. Gillespie, *Natural selection for within-generation variance in offspring number II.
+  Discrete haploid models*, Genetics 81 (1975), 403–413, pp. 404–407 and Appendix II,
+  pp. 412–413. Credited for the variance statement.
+- B. Patch, Y. Nazarathy and T. Taimre, *A correction term for the covariance of renewal-reward
+  processes with multivariate rewards*, Statist. Probab. Lett. 102 (2015), 1–7, Section 1 and
+  Theorems 1 and 2. Credited for the episodic clock statement.
+- T. Bedford and D. L. Hartl, *Overdispersion of the molecular clock: temporal variation of
+  gene-specific substitution rates in Drosophila*, Mol. Biol. Evol. 25 (2008), 1631–1638,
+  Discussion. Credited for the episodic model.
+- T. Ohta and J. H. Gillespie, *Development of neutral and nearly neutral theories*, Theor.
+  Popul. Biol. 49 (1996), 128–142, p. 134. Credited for the episodic model.
+- M. Kimura and T. Maruyama, *The mutational load with epistatic gene interactions in fitness*,
+  Genetics 54 (1966), 1337–1351, Section 3, p. 1343. Credited for the asexual mean fitness
+  statement.
+
+Works named as the works above cite them:
+
+- J. F. C. Kingman, *A simple model for the balance between selection and mutation*, J. Appl.
+  Probab. 15 (1978), 1–12 (not read; unverified), as cited in Yuan (2019), Section 1.1; only its
+  abstract was read.
+- H. A. Orr, *The population genetics of speciation: the evolution of hybrid incompatibilities*,
+  Genetics 139 (1995), 1805–1813 (not read; unverified), as cited in Kalirad and Azevedo,
+  Introduction.
+- J. H. Gillespie, *A simple stochastic gene substitution model*, Theor. Popul. Biol. 23 (1983),
+  202–215 (not read; unverified), and *Molecular evolution over the mutational landscape*,
+  Evolution 38 (1984), 1116–1129 (not read; unverified), as cited in Joyce et al., section The
+  Model.
+- H. A. Orr, *The population genetics of adaptation: the adaptation of DNA sequences*, Evolution
+  56 (2002), 1317–1330 (not read; unverified), as cited in Joyce et al., Eq. (8), and in
+  Rokyta et al., p. 441.
 - J. H. Gillespie, *Natural selection for within-generation variance in offspring number*,
-  Genetics 76 (1974), 601–606 (not read; unverified). Credited for the variance statement.
-- J. H. Gillespie, *The molecular clock may be an episodic clock*, Proc. Natl. Acad. Sci. USA
-  81 (1984), 8009–8013 (not read; unverified). Credited for the episodic clock statement.
-- M. Kimura and T. Maruyama, *The mutational load with epistatic gene interactions in
-  fitness*, Genetics 54 (1966), 1337–1351 (not read; unverified). Credited for the asexual
-  mean fitness statement.
-- A. S. Kondrashov, *Deleterious mutations and the evolution of sexual reproduction*, Nature
-  336 (1988), 435–440 (not read; unverified). Credited for the asexual mean fitness statement,
-  the truncation-selection model and the sexual threshold statement.
+  Genetics 76 (1974), 601–606 (not read; unverified), as cited in Gillespie (1975), pp. 403
+  and 411.
+- J. H. Gillespie, *The molecular clock may be an episodic clock*, Proc. Natl. Acad. Sci. USA 81
+  (1984), 8009–8013 (not read; unverified), as cited in Bedford and Hartl, Discussion, and in
+  Ohta and Gillespie, p. 134.
 -/
 
 @[expose] public section
@@ -87,59 +120,71 @@ namespace WantedExt.Biology.MutationSelectionAdaptiveWalksWanted
 
 /-! ## Kingman's house-of-cards model -/
 
-/-- **Kingman's house-of-cards equilibrium and condensation, as a statement to prove.**
+/-- **Kingman's house-of-cards convergence theorem, as a statement to prove.**
 
 Let $0 < u < 1$ be the mutation probability, and let $q$, the fitness distribution of new
-mutants, be a probability measure on $\mathbb{R}$ with $q(\mathbb{R} \setminus [0, 1]) = 0$
-and $q((1 - \varepsilon, \infty)) > 0$ for every $\varepsilon > 0$; so $q$ lives on $[0, 1]$
-and has essential supremum $1$. For a probability measure $p$ on $\mathbb{R}$ with
+mutants, be a probability measure on $\mathbb{R}$ with $q(\mathbb{R} \setminus [0, 1]) = 0$ and
+$q \ne \delta_0$. For a probability measure $p$ on $\mathbb{R}$ with
 $p(\mathbb{R} \setminus [0, 1]) = 0$ and mean fitness $\bar w_p = \int y \, p(dy)$, one
 generation of the house-of-cards recursion gives the measure
 $$T(p)(dx) = \frac{1 - u}{\bar w_p} \, x \, p(dx) + u \, q(dx).$$
-Call such a $p$ an equilibrium when $T(p) = p$. Put
+Let $p_0$ be a probability measure on $\mathbb{R}$ with $p_0(\mathbb{R} \setminus [0, 1]) = 0$
+and $p_0((1 - \varepsilon, \infty)) > 0$ for every $\varepsilon > 0$, so that the largest fitness
+value of $p_0$ is $1$, and put $p_n = T^n(p_0)$. Say that $p_n$ converges weakly to a finite
+measure $\kappa$ when $\int f \, dp_n \to \int f \, d\kappa$ for every bounded continuous function
+$f \colon \mathbb{R} \to \mathbb{R}$. Put
 $$I = \int \frac{q(dx)}{1 - x} \in [0, \infty],$$
-where the integrand is $+\infty$ for $x \ge 1$, so that an atom of $q$ at $1$ makes $I$
-infinite; the critical mutation probability is $u_c = 1 / I$, and the product $u I$ is taken
-in $[0, \infty]$. Then the following four statements hold.
+where the integrand is $+\infty$ for $x \ge 1$, and take the product $u I$ in $[0, \infty]$.
+Then the following two statements hold.
 
-1. (Uniqueness.) There is exactly one equilibrium.
-2. (Mean fitness bound.) Every equilibrium $p$ has $\bar w_p \ge 1 - u$.
-3. (Above the threshold.) If $u I \ge 1$, then every equilibrium $p$ has density
-   $x \mapsto u \bar w_p / (\bar w_p - (1 - u) x)$ with respect to $q$, and
-   $$\int \frac{u \bar w_p}{\bar w_p - (1 - u) x} \, q(dx) = 1.$$
-4. (Condensation.) If $u I < 1$, then every equilibrium $p$ has $\bar w_p = 1 - u$ and
-   $$p(dx) = \frac{u}{1 - x} \, q(dx) + (1 - u I) \, \delta_1(dx),$$
-   where $\delta_1$ is the unit point mass at $1$; moreover $p(\{1\}) = 1 - u I > 0$, and $p$
-   is not absolutely continuous with respect to $q$.
+1. (Mutation prevails.) If $u I \ge 1$, there is a real number $s \ge 1 - u$ with
+   $$\int \frac{u s}{s - (1 - u) x} \, q(dx) = 1$$
+   such that $p_n$ converges weakly to the measure with density
+   $x \mapsto u s / (s - (1 - u) x)$ with respect to $q$.
+2. (Condensation.) If $u I < 1$, then $p_n$ converges weakly to
+   $$\frac{u}{1 - x} \, q(dx) + (1 - u I) \, \delta_1(dx),$$
+   where $\delta_1$ is the unit point mass at $1$.
 
-Throughout, a density is replaced by $0$ where it is negative, and a quotient whose
-denominator vanishes is read as $0$.
+Throughout, a density is replaced by $0$ where it is negative, and a quotient whose denominator
+vanishes is read as $0$.
 
-Source: credited to J. F. C. Kingman, *A simple model for the balance between selection and
-mutation*, J. Appl. Probab. 15 (1978), 1–12 (not read; unverified), and to R. Bürger, *The
-Mathematical Theory of Selection, Recombination, and Mutation*, Wiley, 2000, Chapter IV
-(not read; unverified). Which of statements 1 to 4 each work contains, and under which
-hypotheses, has not been checked; the exact form above is this file's formulation. -/
+Source: L. Yuan, *Kingman's House-of-Cards model: random mutation probabilities and random
+matrices*, arXiv:1903.10993v2 (2019), Section 1.1, Theorem 1, states both cases for the
+recursion (1) there, started from any distribution whose largest fitness value is a given $h$;
+with $h = 1$ the two case conditions there are $u I \ge 1$ and $u I < 1$. In the first case the
+convergence there is in total variation and $s$ is the unique solution of (3) there; in the
+second case it is weak convergence to the measure of statement 2. Yuan writes there that Kingman
+proved the convergence for $h = 1$, the case stated here. L. Yuan, *Kingman's model with random
+mutation probabilities: convergence and condensation II*, arXiv:2001.07878v1 (2020),
+Section 2.1, Theorem 1, states the same two cases and sets aside the mutant distribution
+$\delta_0$. S. Dereich and P. Mörters, *Emergence of condensation in Kingman's model of
+selection and mutation*, arXiv:1207.6203v1 (2012), Section 1, pp. 1–2, report the same
+recursion, the same dichotomy, and the limit with the atom whose mass is their (1.1). The
+theorem is credited to J. F. C. Kingman, *A simple model for the balance between selection and
+mutation*, J. Appl. Probab. 15 (1978), 1–12 (not read; unverified), as cited in Yuan (2019),
+Section 1.1; the abstract of that paper, which was read, describes the same threshold between a
+limit that reweights the mutant distribution and a limit with an atom at the top fitness. This
+formalization asks only for weak convergence in statement 1 and leaves out the uniqueness of
+$s$. -/
 theorem_wanted kingman_house_of_cards_equilibrium
     (u : ℝ) (hu₀ : 0 < u) (hu₁ : u < 1) (q : Measure ℝ) [IsProbabilityMeasure q]
-    (hq : q (Set.Icc 0 1)ᶜ = 0) (hsup : ∀ ε : ℝ, 0 < ε → 0 < q (Set.Ioi (1 - ε))) :
+    (hq : q (Set.Icc 0 1)ᶜ = 0) (hq₀ : q ≠ Measure.dirac (0 : ℝ))
+    (p₀ : Measure ℝ) [IsProbabilityMeasure p₀] (hp₀ : p₀ (Set.Icc 0 1)ᶜ = 0)
+    (hsup : ∀ ε : ℝ, 0 < ε → 0 < p₀ (Set.Ioi (1 - ε))) :
     let I : ℝ≥0∞ := ∫⁻ x, (ENNReal.ofReal (1 - x))⁻¹ ∂q
     let hocStep : Measure ℝ → Measure ℝ := fun p =>
       ENNReal.ofReal ((1 - u) / ∫ y, y ∂p) • p.withDensity (fun x => ENNReal.ofReal x) +
         ENNReal.ofReal u • q
-    let IsEq : Measure ℝ → Prop := fun p =>
-      IsProbabilityMeasure p ∧ p (Set.Icc 0 1)ᶜ = 0 ∧ hocStep p = p
-    (∃! p : Measure ℝ, IsEq p) ∧
-    (∀ p, IsEq p → 1 - u ≤ ∫ x, x ∂p) ∧
-    (1 ≤ ENNReal.ofReal u * I → ∀ p, IsEq p →
-      p = q.withDensity (fun x =>
-        ENNReal.ofReal (u * (∫ y, y ∂p) / ((∫ y, y ∂p) - (1 - u) * x))) ∧
-      ∫ x, u * (∫ y, y ∂p) / ((∫ y, y ∂p) - (1 - u) * x) ∂q = 1) ∧
-    (ENNReal.ofReal u * I < 1 → ∀ p, IsEq p →
-      ∫ x, x ∂p = 1 - u ∧
-      p = q.withDensity (fun x => ENNReal.ofReal (u / (1 - x))) +
-        (1 - ENNReal.ofReal u * I) • Measure.dirac (1 : ℝ) ∧
-      p {1} = 1 - ENNReal.ofReal u * I ∧ 0 < p {1} ∧ ¬ p ≪ q)
+    let pSeq : ℕ → Measure ℝ := fun n => hocStep^[n] p₀
+    let ConvergesWeakly : Measure ℝ → Prop := fun κ =>
+      ∀ f : BoundedContinuousFunction ℝ ℝ,
+        Tendsto (fun n => ∫ x, f x ∂(pSeq n)) atTop (𝓝 (∫ x, f x ∂κ))
+    (1 ≤ ENNReal.ofReal u * I → ∃ s : ℝ, 1 - u ≤ s ∧
+      ∫ x, u * s / (s - (1 - u) * x) ∂q = 1 ∧
+      ConvergesWeakly (q.withDensity (fun x => ENNReal.ofReal (u * s / (s - (1 - u) * x))))) ∧
+    (ENNReal.ofReal u * I < 1 →
+      ConvergesWeakly (q.withDensity (fun x => ENNReal.ofReal (u / (1 - x))) +
+        (1 - ENNReal.ofReal u * I) • Measure.dirac (1 : ℝ)))
 
 /-! ## Orr's snowball theorem -/
 
@@ -148,57 +193,50 @@ prove.**
 
 Two lineages, labeled $1$ and $2$, descend from a common ancestor. Let $K \ge 0$, and let $K$
 substitutions occur at the distinct loci $0, 1, \dots, K - 1$, in this order, substitution $i$
-in lineage $\ell(i) \in \{1, 2\}$; let $k_1$ and $k_2$ be the numbers of substitutions in
-lineages $1$ and $2$. For $0 \le t \le K$, after the first $t$ substitutions the genome of
-lineage $c$ carries the derived allele at the loci $i < t$ with $\ell(i) = c$, and the
-ancestral allele at every other locus. An $m$-locus allelic combination is a pair $(S, D)$ of
-a set $S$ of $m$ loci and a subset $D \subseteq S$, the loci of $S$ that carry the derived
-allele. The combination is untested if there are no lineage $c$ and time $0 \le t \le K$ such
-that $D$ is exactly the set of loci of $S$ at which the genome of lineage $c$ after $t$
-substitutions carries the derived allele. Let $\mathcal{U}_m$ be the set of untested
-$m$-locus combinations.
+in lineage $\ell(i) \in \{1, 2\}$. For $0 \le t \le K$, after the first $t$ substitutions the
+genome of lineage $c$ carries the derived allele at the loci $i < t$ with $\ell(i) = c$, and the
+ancestral allele at every other locus. A two-locus allelic combination is a pair $(S, D)$ of a
+set $S$ of two loci and a subset $D \subseteq S$, the loci of $S$ that carry the derived allele.
+The combination is untested if there are no lineage $c$ and time $0 \le t \le K$ such that $D$
+is exactly the set of loci of $S$ at which the genome of lineage $c$ after $t$ substitutions
+carries the derived allele. Let $\mathcal{U}_2$ be the set of untested two-locus combinations.
 
 Let $(\Omega, P)$ be a probability space and $p$ a real number, and for every pair $c$ of sets
 of loci let $A_c \subseteq \Omega$ be a set, the event that $c$ is an incompatibility. Assume
-that the sets $A_c$ with $c \in \mathcal{U}_2$ are measurable, mutually independent events,
-each of probability $p$, and let $X(\omega)$ be the number of $c \in \mathcal{U}_2$ with
-$\omega \in A_c$. Then the following four statements hold.
+that the sets $A_c$ with $c \in \mathcal{U}_2$ are measurable and that each has probability
+$p$, and let $X(\omega)$ be the number of $c \in \mathcal{U}_2$ with $\omega \in A_c$. Then the
+following two statements hold.
 
-1. (Untested combinations.) For every $m \ge 0$,
-   $|\mathcal{U}_m| = \binom{K}{m} (2^m - m - 1)$.
-2. (Kinds of untested pairs.) Exactly $k_1 k_2$ pairs $(S, D) \in \mathcal{U}_2$ have
-   $D = S$, and exactly $\binom{k_1}{2} + \binom{k_2}{2}$ have $D \ne S$.
-3. (Binomial law.) For every integer $j \ge 0$,
-   $$P(X = j) = \binom{\binom{K}{2}}{j} p^j (1 - p)^{\binom{K}{2} - j},$$
-   where the exponent $\binom{K}{2} - j$ is replaced by $0$ when it is negative.
-4. (Mean.) $\mathbb{E}[X] = p K (K - 1) / 2$.
+1. (Untested pairs.) $|\mathcal{U}_2| = \binom{K}{2}$.
+2. (Snowball.) $\mathbb{E}[X] = p K (K - 1) / 2$.
 
-Source: credited to H. A. Orr, *The population genetics of speciation: the evolution of hybrid
-incompatibilities*, Genetics 139 (1995), 1805–1813 (not read; unverified). Which of
-statements 1 to 4 that work contains, and under which hypotheses, has not been checked; the
-encoding of combinations as pairs $(S, D)$, the test through the genomes of both lineages at
-all times, and the exact form above are this file's formulation. -/
+Source: A. Kalirad and R. B. R. Azevedo, *Spiraling complexity: a test of the snowball effect in
+a computational model of RNA folding*, Genetics 206 (2017), 377–388, Introduction, Eqs. (1) and
+(2), present Orr's model of the accumulation of simple incompatibilities: when two populations
+that differ at $k$ loci undergo one more substitution, the new derived allele can form an
+incompatibility with the allele that the other population carries at each of the $k$ loci
+substituted before, with probability $p$, so the expected number grows by $p k$ (their Eq. (1));
+starting from none after the first substitution, it equals $p k (k - 1) / 2$ (their Eq. (2)).
+Statement 2 is their Eq. (2) with $k = K$. Statement 1 counts the candidate pairs of that model:
+the untested combination on two loci is the later derived allele together with the allele of
+the other lineage at the earlier locus, and the substitution that makes $k + 1$ loci differ adds
+$k$ of them. The model is credited to H. A. Orr, *The population genetics of speciation: the
+evolution of hybrid incompatibilities*, Genetics 139 (1995), 1805–1813 (not read; unverified),
+as cited in Kalirad and Azevedo, Introduction. This formalization adds the encoding of
+combinations as pairs $(S, D)$ tested through the genomes of both lineages at all times. -/
 theorem_wanted orr_snowball_theorem
     (K : ℕ) (ℓ : Fin K → Bool) {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (p : ℝ) (A : Finset (Fin K) × Finset (Fin K) → Set Ω) :
-    let untestedSet : ℕ → Finset (Finset (Fin K) × Finset (Fin K)) := fun m =>
+    let untestedPairs : Finset (Finset (Fin K) × Finset (Fin K)) :=
       Finset.univ.filter fun SD =>
-        SD.1.card = m ∧ SD.2 ⊆ SD.1 ∧
+        SD.1.card = 2 ∧ SD.2 ⊆ SD.1 ∧
           ∀ c : Bool, ∀ t : Fin (K + 1),
             SD.2 ≠ SD.1.filter fun (i : Fin K) => i.1 < t.1 ∧ ℓ i = c
-    let k₁ := (Finset.univ.filter fun i => ℓ i = true).card
-    let k₂ := (Finset.univ.filter fun i => ℓ i = false).card
     let numIncompat : Ω → ℕ := fun ω =>
-      ∑ c ∈ untestedSet 2, (A c).indicator (fun _ => (1 : ℕ)) ω
-    (∀ c ∈ untestedSet 2, MeasurableSet (A c)) →
-    iIndepSet (fun c : {c // c ∈ untestedSet 2} => A c.1) P →
-    (∀ c ∈ untestedSet 2, (P (A c)).toReal = p) →
-    (∀ m : ℕ, (untestedSet m).card = K.choose m * (2 ^ m - m - 1)) ∧
-    ((untestedSet 2).filter fun SD => SD.2 = SD.1).card = k₁ * k₂ ∧
-    ((untestedSet 2).filter fun SD => SD.2 ≠ SD.1).card =
-      k₁.choose 2 + k₂.choose 2 ∧
-    (∀ j : ℕ, P {ω | numIncompat ω = j} =
-      ENNReal.ofReal (((K.choose 2).choose j : ℝ) * p ^ j * (1 - p) ^ (K.choose 2 - j))) ∧
+      ∑ c ∈ untestedPairs, (A c).indicator (fun _ => (1 : ℕ)) ω
+    (∀ c ∈ untestedPairs, MeasurableSet (A c)) →
+    (∀ c ∈ untestedPairs, (P (A c)).toReal = p) →
+    untestedPairs.card = K.choose 2 ∧
     ∫ ω, (numIncompat ω : ℝ) ∂P = p * ((K : ℝ) * ((K : ℝ) - 1) / 2)
 
 /-! ## Gillespie–Orr extreme-value theory of the mutational landscape -/
@@ -215,25 +253,41 @@ $W_0, \dots, W_{n-1}$, counted with multiplicity, and $0$ when $k > n$. Let $E_0
 be independent random variables on a probability space $(\Omega', Q)$, each exponential with
 mean $1$. Then the following two statements hold.
 
-1. (Exponential spacings.) For every $r \ge 0$, the random vector
+1. (Exponential spacings.) There is a constant $C > 0$ such that, for every $r \ge 0$, the
+   random vector
    $$\left( \frac{W^{(n)}_{k+1} - W^{(n)}_{k+2}}{a_n} \right)_{0 \le k < r}$$
    converges in distribution, as $n \to \infty$, to the random vector
-   $(E_k / (k + 1))_{0 \le k < r}$.
-2. (Transition probabilities.) For all integers $1 \le j < i$, as $n \to \infty$,
-   $$\mathbb{E}\left[ \frac{W^{(n)}_j - W^{(n)}_i}
-     {\sum_{l=1}^{i-1} (W^{(n)}_l - W^{(n)}_i)} \right]
-   \to \frac{1}{i - 1} \sum_{k=j}^{i-1} \frac{1}{k}.$$
+   $(C E_k / (k + 1))_{0 \le k < r}$.
+2. (Mean transition probability.) Let $1 \le j < i$ be integers, and for $1 \le l < i$ put
+   $S_l = \sum_{k=l}^{i-1} E_{k-1} / k$. When the spacing between the fitnesses of ranks $k$
+   and $k + 1$ is $E_{k-1} / k$, the limit in statement 1 with $C = 1$, the number $S_l$ is the
+   fitness of rank $l$ minus the fitness of rank $i$. Then
+   $$\mathbb{E}\left[ \frac{S_j}{S_1 + \dots + S_{i-1}} \right]
+     = \frac{1}{i - 1} \sum_{k=j}^{i-1} \frac{1}{k}.$$
 
 A quotient whose denominator vanishes is read as $0$.
 
-Source: credited to J. H. Gillespie, *Molecular evolution over the mutational landscape*,
-Evolution 38 (1984), 1116–1129 (not read; unverified), for statement 1, and to H. A. Orr,
-*The population genetics of adaptation: the adaptation of DNA sequences*, Evolution 56 (2002),
-1317–1330 (not read; unverified), for statement 2. In statement 2 the expected quotient stands
-for Orr's probability that an adaptive walk moves from the allele of fitness rank $i$ to the
-allele of rank $j$ when fixation probabilities are proportional to selection coefficients;
-that modeling step is not part of the statement. Which hypotheses the two works use has not
-been checked; the exact form above is this file's formulation. -/
+Source: D. R. Rokyta, P. Joyce, S. B. Caudle and H. A. Wichman, *An empirical test of the
+mutational landscape model of adaptation using a single-stranded DNA virus*, Nat. Genet. 37
+(2005), 441–444, p. 441, state that for a fitness law whose tail is exponential, the gaps
+between the fitnesses of alleles of consecutive ranks are, by extreme value theory,
+asymptotically independent exponentials with means $C, C/2, C/3, \dots$ for a constant $C$,
+which is statement 1. On the same page they give Orr's mean transition probability: with
+fixation probabilities proportional to selection coefficients, the chance that a walk at rank
+$i$ next fixes the allele of rank $j$ is $S_j / (S_1 + \dots + S_{i-1})$, and its average over
+the random selection coefficients is the right side of statement 2. P. Joyce, D. R. Rokyta,
+C. J. Beisel and H. A. Orr, *A general extreme value theory model for the adaptation of DNA
+sequences under strong selection and weak mutation*, Genetics 180 (2008), 1627–1643, section
+The Model, state that in the Gumbel domain the spacings between the upper order statistics are
+independent exponentials, the property that Gillespie and Orr use; in the Results, at Eqs. (7)
+and (8), they credit the transition rule to Gillespie and its mean under the Gumbel domain to
+Orr. Statement 1 is credited to J. H. Gillespie, *A simple stochastic gene substitution model*,
+Theor. Popul. Biol. 23 (1983), 202–215 (not read; unverified), and *Molecular evolution over the
+mutational landscape*, Evolution 38 (1984), 1116–1129 (not read; unverified), as cited in Joyce
+et al., section The Model, and statement 2 to H. A. Orr, *The population genetics of
+adaptation: the adaptation of DNA sequences*, Evolution 56 (2002), 1317–1330
+(not read; unverified), as cited in Joyce et al., Eq. (8). The quotient in statement 2 does not
+depend on the scale $C$, so the statement takes $C = 1$. -/
 theorem_wanted gillespie_orr_extreme_value_landscape
     {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
     (P : Measure Ω) [IsProbabilityMeasure P] (Q : Measure Ω') [IsProbabilityMeasure Q]
@@ -245,15 +299,15 @@ theorem_wanted gillespie_orr_extreme_value_landscape
     let rankedW : ℕ → ℕ → Ω → ℝ := fun n k ω =>
       (((List.range n).map (fun i => W i ω)).mergeSort (fun x y => decide (y ≤ x))).getD
         (k - 1) 0
-    (∀ r : ℕ, TendstoInDistribution
+    let excess : ℕ → ℕ → Ω' → ℝ := fun i l ω =>
+      ∑ k ∈ Finset.Ico l i, E (k - 1) ω / (k : ℝ)
+    (∃ C : ℝ, 0 < C ∧ ∀ r : ℕ, TendstoInDistribution
       (fun n ω => fun k : Fin r =>
         (rankedW n ((k : ℕ) + 1) ω - rankedW n ((k : ℕ) + 2) ω) / a n)
-      atTop (fun ω => fun k : Fin r => E (k : ℕ) ω / ((k : ℝ) + 1)) (fun _ => P) Q) ∧
+      atTop (fun ω => fun k : Fin r => C * E (k : ℕ) ω / ((k : ℝ) + 1)) (fun _ => P) Q) ∧
     ∀ i j : ℕ, 1 ≤ j → j < i →
-      Tendsto (fun n : ℕ => ∫ ω,
-          (rankedW n j ω - rankedW n i ω) /
-            ∑ l ∈ Finset.Ico 1 i, (rankedW n l ω - rankedW n i ω) ∂P)
-        atTop (𝓝 (1 / ((i : ℝ) - 1) * ∑ k ∈ Finset.Ico j i, 1 / (k : ℝ)))
+      ∫ ω, excess i j ω / ∑ l ∈ Finset.Ico 1 i, excess i l ω ∂Q =
+        1 / ((i : ℝ) - 1) * ∑ k ∈ Finset.Ico j i, 1 / (k : ℝ)
 
 /-! ## Gillespie's within-generation variance penalty -/
 
@@ -262,11 +316,10 @@ theorem_wanted gillespie_orr_extreme_value_landscape
 A haploid population of size $N$ has $n_N$ carriers of allele $0$ and $N - n_N$ carriers of
 allele $1$, where $n_N \le N$ for every $N \ge 0$ and $n_N / N \to x$ as $N \to \infty$; put
 $x_N = n_N / N$. On a probability space $(\Omega, P)$, let $\xi_{i,k}$, for $i \in \{0, 1\}$
-and $k \ge 0$, be mutually independent, nonnegative, square integrable random variables such
-that $\xi_{i,k}$ has the law of $\xi_{i,0}$ for every $k$; $\xi_{i,k}$ is the offspring number
-of the $k$-th carrier of allele $i$. Let $\mu_i$ and $\sigma_i^2$ be the mean and the variance
-of $\xi_{i,0}$, assume $\mu_0 > 0$ and $\mu_1 > 0$, and put
-$\bar w(y) = y \mu_0 + (1 - y) \mu_1$. Let
+and $k \ge 0$, be mutually independent, square integrable random variables with values in the
+positive integers, such that $\xi_{i,k}$ has the law of $\xi_{i,0}$ for every $k$; $\xi_{i,k}$
+is the offspring number of the $k$-th carrier of allele $i$. Let $\mu_i$ and $\sigma_i^2$ be the
+mean and the variance of $\xi_{i,0}$, and put $\bar w(y) = y \mu_0 + (1 - y) \mu_1$. Let
 $$F_N = \frac{\sum_{k < n_N} \xi_{0,k}}
   {\sum_{k < n_N} \xi_{0,k} + \sum_{k < N - n_N} \xi_{1,k}}$$
 be the frequency of allele $0$ among the offspring. Then the following two statements hold as
@@ -278,20 +331,33 @@ $N \to \infty$.
 2. (Equal means.) If $\mu_0 = \mu_1$, then
    $$N (\mathbb{E}[F_N] - x_N) \to -\frac{x (1 - x) (\sigma_0^2 - \sigma_1^2)}{\mu_0^2}.$$
 
-A quotient whose denominator vanishes is read as $0$; in particular $x_0 = 0$, and $F_N = 0$
-when there are no offspring.
+A quotient whose denominator vanishes is read as $0$; this happens only for $N = 0$, where
+$x_0 = 0$ and $F_0 = 0$.
 
-Source: credited to J. H. Gillespie, *Natural selection for within-generation variance in
-offspring number*, Genetics 76 (1974), 601–606 (not read; unverified). The statement concerns
-the allele frequency among the offspring, before any sampling of the next generation; whether
-that work states it in this form, and under which hypotheses, has not been checked, and the
-exact form above is this file's formulation. -/
+Source: J. H. Gillespie, *Natural selection for within-generation variance in offspring number
+II. Discrete haploid models*, Genetics 81 (1975), 403–413. On pp. 404–405 the offspring numbers
+of the carriers of the two alleles are mutually independent nonnegative integer random
+variables, identically distributed within each allele, and by (7a) and (7b), p. 405, and the
+remark after them on p. 406, the expected allele frequency after culling equals the expected
+frequency $F_N$ among the offspring. Appendix II, pp. 412–413, expands this expectation by a
+geometric series: the leading term is $x_N \mu_0 / \bar w(x_N)$, which gives the first term of
+statement 1, and the term of order $1 / n$ is the second term of statement 1, with the frequency
+$p = i / n$ in place of $x$. With means that differ by order $1 / n$, the same appendix and
+(11a), p. 406, give the drift coefficient, whose case of equal means is statement 2. Offspring
+numbers that are never $0$ are Gillespie's assumption for culling without replacement, p. 407,
+where he states that the drift coefficient is unchanged. Gillespie keeps $p$ fixed as $n$ grows
+and writes the remainder as of order $1 / n^2$ without listing moment conditions; this
+formalization lets $x_N$ converge to $x$, evaluates the correction at $x$, and asks for a
+remainder $o(1 / N)$ under finite variances. Gillespie (1975), pp. 403 and 411, says that the
+main properties of this selection were given in J. H. Gillespie, *Natural selection for
+within-generation variance in offspring number*, Genetics 76 (1974), 601–606
+(not read; unverified). -/
 theorem_wanted gillespie_within_generation_variance_penalty
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (ξ : Fin 2 → ℕ → Ω → ℝ) (hindep : iIndepFun (fun ik : Fin 2 × ℕ => ξ ik.1 ik.2) P)
     (hident : ∀ i k, IdentDistrib (ξ i k) (ξ i 0) P P)
-    (hnonneg : ∀ i k ω, 0 ≤ ξ i k ω) (hL2 : ∀ i, MemLp (ξ i 0) 2 P)
-    (hμ : ∀ i, 0 < ∫ ω, ξ i 0 ω ∂P) (x : ℝ) (n : ℕ → ℕ) (hn : ∀ N, n N ≤ N)
+    (hpos : ∀ i k ω, ∃ m : ℕ, 0 < m ∧ ξ i k ω = (m : ℝ)) (hL2 : ∀ i, MemLp (ξ i 0) 2 P)
+    (x : ℝ) (n : ℕ → ℕ) (hn : ∀ N, n N ≤ N)
     (hnx : Tendsto (fun N : ℕ => (n N : ℝ) / N) atTop (𝓝 x)) :
     let μ : Fin 2 → ℝ := fun i => ∫ ω, ξ i 0 ω ∂P
     let σ2 : Fin 2 → ℝ := fun i => variance (ξ i 0) P
@@ -308,42 +374,57 @@ theorem_wanted gillespie_within_generation_variance_penalty
 
 /-! ## Gillespie's overdispersed molecular clock -/
 
-/-- **Gillespie's episodic molecular clock theorem, as a statement to prove.**
+/-- **Index of dispersion of Gillespie's episodic substitution process, as a statement to
+prove.**
 
 On a probability space $(\Omega, P)$, let $(\tau_k, B_k)$, for $k \ge 0$, be independent,
-identically distributed pairs of random variables, with $\tau_k$ real and $B_k$ a nonnegative
-integer: selective episode $k$ occurs at time $\tau_0 + \dots + \tau_k$ and produces a burst of
-$B_k$ substitutions. Assume that $\tau_k > 0$ at every sample point for every $k$, that
-$\tau_0$ and $B_0$ are independent and square integrable, and that $m_B = \mathbb{E}[B_0] > 0$;
-let $m_\tau$ and $v_\tau$ be the mean and the variance of $\tau_0$, and $v_B$ the variance of
-$B_0$. For real $t$ let $M_t$ be the largest integer $k \ge 0$ with
-$\tau_0 + \dots + \tau_{k-1} \le t$, and $M_t = 0$ when there is no largest such $k$; let
-$N_t = B_0 + \dots + B_{M_t - 1}$ be the number of substitutions by time $t$. Then the
-following three statements hold.
+identically distributed pairs of random variables, with $\tau_k$ real and $B_k$ a natural
+number: selective episode $k$ occurs at time $\tau_0 + \dots + \tau_k$ and produces a burst of
+$B_k$ substitutions. Assume that $\tau_k > 0$ and $B_k \ge 1$ at every sample point for every
+$k$, that $\tau_0$ and $B_0$ are independent, that the law of $\tau_0$ is absolutely continuous
+with respect to Lebesgue measure, and that $\tau_0$ has a finite third moment and $B_0$ a finite
+second moment; let $m_\tau$ and $v_\tau$ be the mean and the variance of $\tau_0$, and $m_B$ and
+$v_B$ the mean and the variance of $B_0$. For real $t$ let $M_t$ be the largest integer $k \ge 0$
+with $\tau_0 + \dots + \tau_{k-1} \le t$, and $M_t = 0$ when there is no largest such $k$; let
+$N_t = B_0 + \dots + B_{M_t - 1}$ be the number of substitutions by time $t$. Then, as
+$t \to \infty$,
+$$\frac{\operatorname{Var}(N_t)}{\mathbb{E}[N_t]} \to \frac{v_B}{m_B}
+  + m_B \frac{v_\tau}{m_\tau^2}.$$
 
-1. (Index of dispersion.) As $t \to \infty$,
-   $$\frac{\operatorname{Var}(N_t)}{\mathbb{E}[N_t]} \to \frac{v_B}{m_B}
-     + m_B \frac{v_\tau}{m_\tau^2}.$$
-2. (Strict neutrality.) If $B_k = 1$ at every sample point for every $k$, and $\tau_0$ is
-   exponential with rate $r > 0$, then for every $t > 0$ the law of $N_t$ is Poisson with mean
-   $r t$, and $\operatorname{Var}(N_t) / \mathbb{E}[N_t] = 1$.
-3. (Poisson episodes.) If $\tau_0$ is exponential with rate $r > 0$, then
-   $$\frac{v_B}{m_B} + m_B \frac{v_\tau}{m_\tau^2} = \frac{\mathbb{E}[B_0^2]}{m_B} \ge 1,$$
-   with strict inequality if and only if $P(B_0 \ge 2) > 0$.
-
-Source: credited to J. H. Gillespie, *The molecular clock may be an episodic clock*,
-Proc. Natl. Acad. Sci. USA 81 (1984), 8009–8013 (not read; unverified), for the episodic model
-and statement 1. Statements 2 and 3 are the cases with exponential waiting times; whether that
-work states them, and under which hypotheses, has not been checked, and the exact form above
-is this file's formulation. -/
+Source: B. Patch, Y. Nazarathy and T. Taimre, *A correction term for the covariance of
+renewal-reward processes with multivariate rewards*, Statist. Probab. Lett. 102 (2015), 1–7,
+Section 1, (1), pp. 1–2, define the renewal-reward process of independent, identically
+distributed pairs of a period length and a reward, whose value at time $t$ adds up the rewards
+of the periods completed by $t$; with periods $\tau_k$ and rewards $B_k$ this is $N_t$. Their
+standing assumption on p. 1 that periods and rewards are almost surely nonzero holds here, and
+an absolutely continuous law is spread out in the sense defined on their p. 2. Their Theorem 1,
+p. 2, which they present as a restatement of Lemma 1 of M. Brown and H. Solomon (1975)
+(not read; unverified), gives $\mathbb{E}[N_t] = (m_B / m_\tau) t + b + o(1)$ for a
+non-lattice period law with the moments assumed here. Their Theorem 2, p. 3, with the two
+rewards equal, which by their remark (ii) on p. 3 is Brown and Solomon's variance result, gives
+$\operatorname{Var}(N_t) = c t + d + o(1)$ with
+$c = \operatorname{Var}(B_0 - (m_B / m_\tau) \tau_0) / m_\tau$ for a spread-out period law with
+these moments. The statement is the quotient of the two expansions, with $c$ written out by the
+independence of $\tau_0$ and $B_0$. The model is the episodic clock as T. Bedford and
+D. L. Hartl, *Overdispersion of the molecular clock: temporal variation of gene-specific
+substitution rates in Drosophila*, Mol. Biol. Evol. 25 (2008), 1631–1638, Discussion, second
+paragraph of the part on temporal variation in substitution rate, describe it: bursts of
+substitutions driven by adaptive evolution, a Poisson number of events each producing a random
+number of substitutions. T. Ohta and J. H. Gillespie, *Development of neutral and nearly neutral
+theories*, Theor. Popul. Biol. 49 (1996), 128–142, p. 134, likewise describe episodic evolution
+as bursts of substitutions between quiet periods. Both credit the model to J. H. Gillespie, *The
+molecular clock may be an episodic clock*, Proc. Natl. Acad. Sci. USA 81 (1984), 8009–8013
+(not read; unverified). The read renewal-reward theorems allow renewal waiting times between
+episodes, so this formalization states the limit for them rather than only for Poisson
+episodes. -/
 theorem_wanted gillespie_overdispersed_molecular_clock
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (τ : ℕ → Ω → ℝ) (B : ℕ → Ω → ℕ)
     (hindep : iIndepFun (fun k ω => (τ k ω, B k ω)) P)
     (hident : ∀ k, IdentDistrib (fun ω => (τ k ω, B k ω)) (fun ω => (τ 0 ω, B 0 ω)) P P)
-    (hτB : IndepFun (τ 0) (B 0) P) (hτpos : ∀ k ω, 0 < τ k ω)
-    (hτL2 : MemLp (τ 0) 2 P) (hBL2 : MemLp (fun ω => (B 0 ω : ℝ)) 2 P)
-    (hBpos : 0 < ∫ ω, (B 0 ω : ℝ) ∂P) :
+    (hτB : IndepFun (τ 0) (B 0) P) (hτpos : ∀ k ω, 0 < τ k ω) (hBpos : ∀ k ω, 1 ≤ B k ω)
+    (hτac : P.map (τ 0) ≪ volume)
+    (hτL3 : MemLp (τ 0) 3 P) (hBL2 : MemLp (fun ω => (B 0 ω : ℝ)) 2 P) :
     let nEpisodes : ℝ → Ω → ℕ := fun t ω => sSup {k : ℕ | ∑ j ∈ Finset.range k, τ j ω ≤ t}
     let nSubs : ℝ → Ω → ℕ := fun t ω => ∑ k ∈ Finset.range (nEpisodes t ω), B k ω
     let N : ℝ → Ω → ℝ := fun t ω => (nSubs t ω : ℝ)
@@ -352,104 +433,35 @@ theorem_wanted gillespie_overdispersed_molecular_clock
     let mB := ∫ ω, (B 0 ω : ℝ) ∂P
     let vB := variance (fun ω => (B 0 ω : ℝ)) P
     Tendsto (fun t => variance (N t) P / ∫ ω, N t ω ∂P) atTop
-      (𝓝 (vB / mB + mB * (vτ / mτ ^ 2))) ∧
-    ((∀ k ω, B k ω = 1) → ∀ r : ℝ, 0 < r → HasLaw (τ 0) (expMeasure r) P →
-      ∀ t : ℝ, 0 < t →
-        HasLaw (fun ω => nSubs t ω) (poissonMeasure (r * t).toNNReal) P ∧
-        variance (N t) P / ∫ ω, N t ω ∂P = 1) ∧
-    (∀ r : ℝ, 0 < r → HasLaw (τ 0) (expMeasure r) P →
-      vB / mB + mB * (vτ / mτ ^ 2) = (∫ ω, (B 0 ω : ℝ) ^ 2 ∂P) / mB ∧
-      1 ≤ vB / mB + mB * (vτ / mτ ^ 2) ∧
-      (1 < vB / mB + mB * (vτ / mτ ^ 2) ↔ 0 < P {ω | 2 ≤ B 0 ω}))
+      (𝓝 (vB / mB + mB * (vτ / mτ ^ 2)))
 
-/-! ## Kondrashov's deterministic mutation hypothesis -/
+/-! ## Kimura–Maruyama asexual mutation load -/
 
 /-- **Kimura–Maruyama asexual equilibrium mean fitness, as a statement to prove.**
 
-Let $U$ be a real number, the mean number of new deleterious mutations per genome and
-generation, and let $(w_k)_{k \ge 0}$ and $(p_k)_{k \ge 0}$ be real sequences: $w_k$ is the
+Let $U \ge 0$ be the mean number of new deleterious mutations per genome and generation, and let
+$(w_k)_{k \ge 0}$ and $(p_k)_{k \ge 0}$ be sequences of nonnegative real numbers: $w_k$ is the
 fitness of a genome carrying $k$ deleterious mutations, and $p_k$ is the frequency of such
-genomes in an infinite asexual population. Assume that the series
-$\bar w = \sum_{k \ge 0} w_k p_k$ converges absolutely and that $\bar w > 0$. One generation
-of selection followed by Poisson mutation with mean $U$ turns $p$ into
+genomes in an infinite asexual population, so that $\sum_{k \ge 0} p_k = 1$. Assume that the
+series $\bar w = \sum_{k \ge 0} w_k p_k$ converges and that $\bar w > 0$. One generation of
+selection followed by Poisson mutation with mean $U$ turns $p$ into
 $$p'_k = \sum_{j=0}^{k} \frac{w_j p_j}{\bar w} \, e^{-U} \frac{U^{k-j}}{(k-j)!}.$$
-If $p'_k = p_k$ for every $k$, and $m$ is such that $p_m > 0$ and $p_j = 0$ for every $j < m$,
-then $\bar w = w_m e^{-U}$.
+If $p'_k = p_k$ for every $k$ and $p_0 > 0$, then $\bar w = w_0 e^{-U}$.
 
-Source: credited to M. Kimura and T. Maruyama, *The mutational load with epistatic gene
-interactions in fitness*, Genetics 54 (1966), 1337–1351 (not read; unverified), and to
-A. S. Kondrashov, *Deleterious mutations and the evolution of sexual reproduction*, Nature 336
-(1988), 435–440 (not read; unverified). Whether these works state the result in this form,
-and under which hypotheses, has not been checked; the statement for arbitrary real sequences,
-with no sign or normalization condition, is this file's formulation. -/
+Source: M. Kimura and T. Maruyama, *The mutational load with epistatic gene interactions in
+fitness*, Genetics 54 (1966), 1337–1351, Section 3, p. 1343. For an asexual population in which
+individuals with $i$ mutant genes have fitness $w_i$ and new mutations are Poisson with mean
+$2M$ per individual, their (3.1) is the recursion above, for fitnesses of any form; their (3.2)
+gives the frequency of the mutation-free class in the next generation, and at equilibrium their
+(3.3) gives $\bar w = w_0 e^{-2M}$, which is the statement with $U = 2M$. They conclude on the
+same page that epistasis does not lower the mutation load of an asexual population. -/
 theorem_wanted asexual_equilibrium_mean_fitness
-    (U : ℝ) (w p : ℕ → ℝ) (hw : 0 < ∑' i, w i * p i) (m : ℕ) (hm : 0 < p m)
-    (hbelow : ∀ j < m, p j = 0) :
+    (U : ℝ) (hU : 0 ≤ U) (w p : ℕ → ℝ) (hw₀ : ∀ k, 0 ≤ w k) (hp₀ : ∀ k, 0 ≤ p k)
+    (hp₁ : HasSum p 1) (hw : 0 < ∑' i, w i * p i) (h0 : 0 < p 0) :
     let pois : ℕ → ℝ := fun j => Real.exp (-U) * U ^ j / (j.factorial : ℝ)
     let loadStep : ℕ → ℝ := fun k =>
       ∑ j ∈ Finset.range (k + 1), w j * p j / (∑' i, w i * p i) * pois (k - j)
     (∀ k, loadStep k = p k) →
-    ∑' i, w i * p i = w m * Real.exp (-U)
-
-/-- **Kondrashov's sexual equilibrium under truncation selection.**
-
-Let $U$ and $\nu$ be real numbers and $k_c$ a natural number, and write
-$\pi_j(\nu) = e^{-\nu} \nu^j / j!$ for the Poisson weights with mean $\nu$. The number $\nu$ is
-a sexual equilibrium for mutation rate $U$ and truncation threshold $k_c$ when $\nu > 0$ and
-$$\nu = \frac{\sum_{j < k_c} j \, \pi_j(\nu)}{\sum_{j < k_c} \pi_j(\nu)} + U,$$
-where the quotient is read as $0$ when $k_c = 0$. This is the fixed-point condition of the
-following model: zygote loads are Poisson with mean $\nu$, the zygotes with fewer than $k_c$
-mutations survive, and their offspring inherit a Poisson load whose mean is the mean load of
-the survivors, then receive Poisson new mutations with mean $U$.
-
-Source: derived here. The condition encodes the Poisson approximation, for free
-recombination, of the truncation-selection model credited to A. S. Kondrashov, *Deleterious
-mutations and the evolution of sexual reproduction*, Nature 336 (1988), 435–440
-(not read; unverified); agreement with that source has not been checked. -/
-def IsKondrashovSexualEquilibrium (U : ℝ) (kc : ℕ) (ν : ℝ) : Prop :=
-  let pois : ℕ → ℝ := fun j => Real.exp (-ν) * ν ^ j / (j.factorial : ℝ)
-  0 < ν ∧
-    ν = (∑ j ∈ Finset.range kc, (j : ℝ) * pois j) / (∑ j ∈ Finset.range kc, pois j) + U
-
-/-- **Kondrashov's deterministic mutation theorem, as a statement to prove.**
-
-Let $U > 0$ be the genomic deleterious mutation rate and write
-$\pi_j(\nu) = e^{-\nu} \nu^j / j!$. For a natural number $k_c$, the truncation threshold, call
-a real number $\nu$ a sexual equilibrium for $k_c$ when $\nu > 0$ and
-$$\nu = \frac{\sum_{j < k_c} j \, \pi_j(\nu)}{\sum_{j < k_c} \pi_j(\nu)} + U,$$
-and put $\bar w_{\mathrm{sex}}(k_c, \nu) = \sum_{j < k_c} \pi_j(\nu)$, the sexual mean fitness,
-which is the probability that a Poisson load with mean $\nu$ is below $k_c$. Then the
-following four statements hold.
-
-1. (Existence.) For every $k_c \ge 1$ there is a sexual equilibrium for $k_c$.
-2. (Mean fitness at equilibrium.) For every $k_c \ge 1$ and every sexual equilibrium $\nu$ for
-   $k_c$, $\bar w_{\mathrm{sex}}(k_c, \nu) < 1$ and
-   $\bar w_{\mathrm{sex}}(k_c, \nu) = \nu \, \pi_{k_c - 1}(\nu) / U$.
-3. (Large thresholds.) For every sequence $(\nu_{k_c})$ such that $\nu_{k_c}$ is a sexual
-   equilibrium for $k_c$ for every $k_c \ge 1$, $\bar w_{\mathrm{sex}}(k_c, \nu_{k_c}) \to 1$
-   as $k_c \to \infty$; if moreover $U > \log 2$, then
-   $\bar w_{\mathrm{sex}}(k_c, \nu_{k_c}) > 2 e^{-U}$ for all sufficiently large $k_c$.
-4. (Small mutation rates.) If $U \le \log 2$, then $\bar w_{\mathrm{sex}}(k_c, \nu) < 2 e^{-U}$
-   for every $k_c \ge 1$ and every sexual equilibrium $\nu$ for $k_c$.
-
-Source: credited to A. S. Kondrashov, *Deleterious mutations and the evolution of sexual
-reproduction*, Nature 336 (1988), 435–440 (not read; unverified). The comparison with
-$2 e^{-U}$, twice the asexual equilibrium mean fitness when the least-loaded class has fitness
-$1$, is credited to that work as its test of whether sex overcomes its two-fold cost; that
-reading, which of statements 1 to 4 the work contains, and under which hypotheses, have not
-been checked, and the exact form above is this file's formulation. -/
-theorem_wanted kondrashov_deterministic_mutation_threshold (U : ℝ) (hU : 0 < U) :
-    let pois : ℝ → ℕ → ℝ := fun ν j => Real.exp (-ν) * ν ^ j / (j.factorial : ℝ)
-    let wsex : ℕ → ℝ → ℝ := fun kc ν => ∑ j ∈ Finset.range kc, pois ν j
-    (∀ kc : ℕ, 1 ≤ kc → ∃ ν, IsKondrashovSexualEquilibrium U kc ν) ∧
-    (∀ kc : ℕ, 1 ≤ kc → ∀ ν, IsKondrashovSexualEquilibrium U kc ν →
-      wsex kc ν < 1 ∧
-      wsex kc ν = ν * pois ν (kc - 1) / U) ∧
-    (∀ ν : ℕ → ℝ, (∀ kc, 1 ≤ kc → IsKondrashovSexualEquilibrium U kc (ν kc)) →
-      Tendsto (fun kc => wsex kc (ν kc)) atTop (𝓝 1) ∧
-      (Real.log 2 < U →
-        ∀ᶠ kc in atTop, 2 * Real.exp (-U) < wsex kc (ν kc))) ∧
-    (U ≤ Real.log 2 → ∀ kc : ℕ, 1 ≤ kc → ∀ ν, IsKondrashovSexualEquilibrium U kc ν →
-      wsex kc ν < 2 * Real.exp (-U))
+    ∑' i, w i * p i = w 0 * Real.exp (-U)
 
 end WantedExt.Biology.MutationSelectionAdaptiveWalksWanted
