@@ -20,6 +20,10 @@ A player *ensures* a bound if some strategy of theirs guarantees it against ever
 - [Halting of two-counter machines reduces to values of integer matrix games](two-counter-machines-reduce-to-matrix-game-values.md)
 - [The value of matrix multiplication games is not computable](matrix-game-values-are-not-computable.md)
 - [Whether the payoff Eve can ensure is below 2 in non-negative matrix multiplication games is undecidable](eve-ensuring-payoff-2-in-matrix-games-is.md)
+- [Paired exponential encoding of a counter](paired-counter-encoding.md)
+- [Reset matrices for the non-negative counter simulation](nonnegative-simulation-resets.md)
+- [An invalid counter branch reduces the next reset scale](false-counter-branch-loses-growth.md)
+- [A state reset annihilates a product with zero state columns](state-reset-zero-state-columns.md)
 
 ## Remarks
 
@@ -27,7 +31,7 @@ The source's claims beyond the statement above.
 
 The payoff uses the $1$-norm (any other norm gives the same growth rate).
 
-When Adam's set is $\{I\}$, the value is the joint spectral radius $\hat\rho(\mathcal{E}) = \lim_{n \to \infty} \sup \{ \lVert E_1 \cdots E_n \rVert^{1/n} : E_i \in \mathcal{E} \}$. MMGs whose sets are compact sets of non-negative matrices with independent row uncertainty are determined, with optimal strategies that always play the same matrix (Theorem 13 of the source), and each entropy game of the same source takes its value and optimal positional strategies from the MMG of its arena (Section 3.4, Lemma 15 and Theorem 16).
+When Adam's set is $\{I\}$ and Eve's set $\mathcal{E}$ is nonempty and compact, the value is the joint spectral radius $\hat\rho(\mathcal{E}) = \lim_{n \to \infty} \sup \{ \lVert E_1 \cdots E_n \rVert^{1/n} : E_i \in \mathcal{E} \}$. MMGs whose sets are compact sets of non-negative matrices with independent row uncertainty are determined, with optimal strategies that always play the same matrix (Theorem 13 of the source), and each entropy game of the same source takes its value and optimal positional strategies from the MMG of its arena (Section 3.4, Lemma 15 and Theorem 16).
 
 ## Sources
 
