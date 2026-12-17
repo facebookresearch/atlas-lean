@@ -29,3 +29,7 @@ Termination of the oblivious, semi-oblivious and restricted chase for existentia
 - [Well-foundedness of computable ω-trees is Π¹₁-complete](computable-omega-tree-well-foundedness.md) — provides the hardness source for non-recurrence on the empty word.
 - [Non-recurrence of computable marked b-trees is Π¹₁-complete](computable-marked-b-tree-nonrecurrence.md) — classifies the absence of a branch with infinitely many marked prefixes.
 - [Non-recurrence of a Turing machine on the empty word is Π¹₁-complete](empty-word-machine-nonrecurrence.md) — links universal restricted chase termination to computable trees.
+- [Relational signature for the chase computation grid](chase-grid-signature.md)
+- [The chase grid initialization rule fires exactly once](chase-grid-seed-fires-once.md)
+- [The observer rule for a designated machine transition](chase-transition-observer-rule.md)
+- [Tape-copy rules for the chase computation grid](chase-grid-tape-copy-rules.md)
