@@ -8,6 +8,8 @@ In Euclidean three-space, let $c$ be a point, let $D>0$, and let $S$ be the sphe
 - every edge of $P$ has length $a$, where an edge is a pair of distinct vertices $x,y$ whose segment $[x,y]$ is a one-dimensional exposed face of $P$;
 - $D^2=2a^2$.
 
+Here a convex polytope is given by its vertex set, a finite nonempty set equal to the set of extreme points of its convex hull, and the polytope is that convex hull; a face of $P$ is a nonempty exposed face of the convex hull; and a flag of $P$ is a sequence $F_0\subsetneq F_1\subsetneq F_2$ of faces of $P$ with $F_k$ of affine dimension $k$.
+
 ## Sources
 
 - Euclid, *Elements*, in D. E. Joyce's online edition (Clark University), [Book XIII, Proposition 14](https://mathcs.clarku.edu/~djoyce/elements/bookXIII/propXIII14.html).
