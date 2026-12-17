@@ -4,13 +4,14 @@ A row-stochastic matrix $P$ gives transition probabilities, not the probability 
 
 ## Expansion
 
-- Construct the unique stationary law with interval-cylinder weights $s_{i_0}\prod_{k=1}^{m}P_{i_{k-1}i_k}$. Summing out the right endpoint uses row sums; summing out the left uses stationarity. Thus forgetting negative coordinates sends the bilateral law to the unilateral law and commutes with shift. Its support in each model consists exactly of paths in $\{i:s_i>0\}$ using positive-probability edges.
-- Characterise ergodicity by irreducibility **on the support of $s$**. Stationary edge flow balances at every vertex, so on the finite support there is no flow between distinct communicating classes (apply balance to a source class and remove it). Two supported classes give a nontrivial invariant event modulo zero. When there is one supported class, restrict $P$ to it. For each starting state $i$ in that class the Cesàro means of row $i$ of $P^n$ tend to $s$: take expectations of the bounded empirical state frequencies in the irreducible-chain strong law. This imposes no convergence requirement on rows starting outside the support. For two separated cylinders the gap contributes one matrix-power entry; Cesàro convergence gives the ergodic correlation test, first on cylinders and then by approximation. The identity matrix with two positive initial weights is not ergodic; a point mass on one of those same states is.
-- On one supported irreducible class the shift mixes exactly when the period is one. Then a common power of the restricted matrix is strictly positive and ordinary convergence of powers factors the two cylinder probabilities. For period $d>1$ the cyclic classes give a periodic observable. In particular the stationary alternation of two symbols is ergodic, but not mixing.
-- In the ergodic case the time frequency of edge $ij$ tends almost surely to $s_iP_{ij}$ by Birkhoff on its cylinder. The edge law determines $s$ and all rows it sees, so distinct ergodic stationary Markov path laws are mutually singular; changing only a row of zero stationary weight leaves the law unchanged.
-- For any stationary $s$, the length-$n$ word entropy is $H(s)+(n-1)\sum_i s_i H(P_{i\cdot})$, by conditioning successively on the current symbol. The system entropy on either space is therefore $-\sum_{i,j}s_iP_{ij}\ln P_{ij}$ (zero-weight terms omitted). The time-zero partition generates by nonnegative-time observations on unilateral paths, by **integer** times on bilateral paths; equal rates do not make the projection an isomorphism.
+- For the bilateral cylinder weights, right-endpoint consistency follows from the row sums and left-endpoint consistency from $sP=s$. Identify the pushforward that forgets negative coordinates as the unique unilateral law with the same interval-cylinder weights, and verify that the projection commutes with the shifts. In each product topology, identify the support as precisely the paths whose symbols all lie in $S=\{i:s_i>0\}$ and whose consecutive transitions have positive probability.
+- Characterize ergodicity by irreducibility on $S$. Show that the stationary edge weights $s_iP_{ij}$ balance at every vertex, that $S$ is closed under positive transitions, and that distinct communicating classes in $S$ exchange no flow by successively removing source classes. With two supported classes, use class membership to give an invariant event modulo null sets of probability strictly between zero and one. With one supported class, apply the occupation strong law to the restricted chain and take expectations of the bounded empirical frequencies to obtain Cesàro convergence of the rows started in $S$ to $s$. No convergence is required for rows started outside $S$. Use the gap identity and the generating-cylinder Cesàro correlation criterion to pass from cylinder correlations to ergodicity. Contrast the identity matrix with two positive stationary weights and the same matrix with a point-mass stationary law.
+- On a single supported class, relate period one to a strictly positive power of the restricted transition matrix. Apply primitive mixing to the restricted bilateral law and transfer it to the unilateral projection; ordinary convergence of the restricted matrix powers factors the cylinder probabilities. For period $d>1$, use the cyclic classes to obtain a periodic observable that obstructs mixing. The stationary two-symbol alternation is ergodic but not mixing.
+- For an ergodic stationary law, apply Birkhoff to the time-zero edge cylinder to get almost-sure edge frequencies $s_iP_{ij}$. Recover $s$ by taking row sums of the edge law, and recover the transition row at precisely those states with $s_i>0$ by dividing by $s_i$. Use the resulting disjoint frequency events to prove mutual singularity of distinct ergodic stationary Markov path laws. Changes confined to rows of zero stationary weight do not change the path law.
+- For arbitrary stationary $s$ and every integer $n\ge 1$, use successive conditioning to obtain the length-$n$ word entropy $H(s)+(n-1)\sum_i s_iH(P_{i\cdot})$, where $H$ is Shannon entropy with natural logarithms. Deduce the system entropy $-\sum_{(i,j):\,s_iP_{ij}>0}s_iP_{ij}\ln P_{ij}$ without a primitivity assumption, in both models. Verify that the time-zero partition generates by observations at nonnegative times in the unilateral model and at integer times in the bilateral model, and apply the respective generator theorems. Equality of entropy rates does not imply that the projection is an isomorphism.
 
 ## Depends on
+
 
 - [Kolmogorov–Sinai entropy](../kolmogorov-sinai-entropy/ks-entropy.md)
 - [Finite transition matrices and kernels](../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/bridge-between-finite-chain-encodings.md)
@@ -18,8 +19,10 @@ A row-stochastic matrix $P$ gives transition probabilities, not the probability 
 - [One-sided shift](../mixing/shift.md)
 - [Bilateral shift](../mixing/two-sided-shift.md)
 - [Mixing of a measured system](../mixing/is-mixing.md)
+- [The bilateral stationary Markov law](bilateral-stationary-markov-law.md)
 
 ## Proof depends on
+
 
 - [Ergodicity from Cesàro correlations on a generating class](../orbit-averages-in-discrete-and-continuous-time/ergodicity-from-visit-frequencies.md)
 - [Consistent finite-dimensional laws](../../../Probability/foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
@@ -29,6 +32,8 @@ A row-stochastic matrix $P$ gives transition probabilities, not the probability 
 - [One-sided generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-strong-g.md)
 - [Bilateral generator theorem](../kolmogorov-sinai-entropy/ks-entropy-eq-entropy-rel-of-is-generato.md)
 - [Information in finite observations](information-in-orbit-names.md)
+- [A matrix power gives the gap between two Markov cylinders](markov-cylinder-gap-formula.md)
+- [A primitive bilateral Markov shift is mixing](primitive-bilateral-markov-mixing.md)
 
 ## Sources
 
