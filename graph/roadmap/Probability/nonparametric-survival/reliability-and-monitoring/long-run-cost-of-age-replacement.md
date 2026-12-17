@@ -4,9 +4,9 @@ Components with i.i.d. lifetimes $L > 0$ are replaced at failure or at age $T > 
 
 ## Expansion
 
-A sound expansion specifies the following prerequisites and links their statements.
-
-- The renewal–reward theorem for i.i.d. cycles with finite positive mean length and integrable reward.
+- Prove that for a renewal process whose interarrival times have finite positive mean $E(X)$, the counting process satisfies $N(t)/t \to 1/E(X)$ almost surely (Sigman, 2009, Theorem 1.1 and its proof, p. 1).
+- Prove that for i.i.d. cycles $(X_j, R_j)$ with non-negative rewards, $\frac1t \sum_{j \le N(t)} R_j \le R(t)/t \le \frac1t \sum_{j \le N(t)+1} R_j$ and both bounds converge almost surely to $E(R)/E(X)$ (Sigman, 2009, proof of Theorem 2.1, p. 12).
+- Prove that for i.i.d. cycles with $E|R| < \infty$, splitting $R_j = R_j^+ - R_j^-$ gives $R(t)/t \to E(R)/E(X)$ almost surely (Sigman, 2009, proof of Theorem 2.1, p. 12).
 
 ## Sources
 
