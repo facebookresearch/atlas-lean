@@ -4,3 +4,4 @@ Existence of analytic solutions of algebraic differential equations and boundedn
 
 - [Existence of analytic solutions of algebraic differential equations is undecidable](analytic-solutions-of-algebraic-odes.md)
 - [Boundedness of the maximal interval of polynomial ODEs is undecidable](boundedness-of-maximal-interval-of-polynomial.md)
+- [A reciprocal coupling forces a finite right endpoint under positive drift](reciprocal-coupling-right-endpoint.md)
