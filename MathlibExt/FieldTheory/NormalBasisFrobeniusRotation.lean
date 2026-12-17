@@ -86,14 +86,15 @@ field that is an algebra over a finite field $F$, let $q = |F|$ and $n = [K : F]
 $\beta \in K$ be such that $\beta, \beta^q, \dots, \beta^{q^{n-1}}$ are linearly independent over
 $F$. Define $\Phi : F^n \to K$ by $\Phi(a_0, \dots, a_{n-1}) = \sum_{i=0}^{n-1} a_i \beta^{q^i}$.
 Then for every $a \in F^n$, $\Phi$ maps the rotation orbit of $a$ onto the orbit
-$\{\tau(\Phi(a)) : \tau \in \mathrm{Aut}_F(K)\}$: rotating the coordinates forward is the inverse
-of Frobenius, which also generates the Galois group. -/
+$\{\tau(\Phi(a)) : \tau \in \mathrm{Aut}_F(K)\}$. -/
 public theorem normalBasisMap_image_tupleRotationOrbit (F K : Type*) [Field F] [Fintype F] [Field K]
     [Algebra F K] [Finite K] (n : ℕ) (hn : Module.finrank F K = n)
     (β : K) (hβ : LinearIndependent F (fun i : Fin n => β ^ (Fintype.card F ^ (i : ℕ))))
     (a : Fin n → F) :
     let e : (Fin n → F) → K := fun b => ∑ i, b i • β ^ (Fintype.card F ^ (i : ℕ))
     e '' tupleRotationOrbit a = Set.range (fun τ : K ≃ₐ[F] K => τ (e a)) := by
+  -- Rotating the coordinates forward is the inverse of Frobenius, which also generates the
+  -- Galois group.
   classical
   let := Fintype.ofFinite K
   let σ := FiniteField.frobeniusAlgEquivOfAlgebraic F K
