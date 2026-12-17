@@ -20,6 +20,12 @@ Let $A$ be a densely defined operator on a separable complex Hilbert space $\mat
 
 Attach the adjoint-graph identity and the closedness, double-complement and unitary-transport facts about orthogonal complements used in Teschl, §2.2, proof of Lemma 2.4(i)–(ii).
 
+- Prove that for every subset $M$ of a Hilbert space $\mathcal H$ the orthogonal complement $M^\perp = \{\psi \in \mathcal H : \langle \varphi, \psi \rangle = 0 \text{ for all } \varphi \in M\}$ is a closed linear subspace (Teschl, 2014, §1.3, p. 49).
+- Prove that every closed linear subspace $M$ of a Hilbert space satisfies $M^{\perp\perp} = M$ (Teschl, 2014, §1.3, after (1.29), p. 50).
+- Prove that every subset $M$ of a Hilbert space satisfies $M^{\perp\perp} = \overline{\operatorname{span}(M)}$ (stated without proof in Teschl, 2014, §1.3, equation (1.30), p. 50).
+- Prove that for a unitary operator $U$ on a Hilbert space $\mathcal H$ and a subset $M \subseteq \mathcal H$, $U(M^\perp) = (UM)^\perp$ (stated without proof in Teschl, 2014, §1.3, Problem 1.4, p. 51).
+- Prove that for a densely defined operator $A$ on $\mathcal H$, with the unitary operator $U(\varphi, \psi) = (\psi, -\varphi)$ on $\mathcal H \oplus \mathcal H$, the graph of the adjoint satisfies $\Gamma(A^*) = (U\Gamma(A))^\perp$ (Teschl, 2014, §2.2, proof of Lemma 2.4(i), equation (2.44), p. 74).
+- Prove that for a densely defined operator $A$ on $\mathcal H$, with $U$ as in the previous step, $\overline{\Gamma(A)} = (U^{-1}\Gamma(A^*))^\perp = \{(\psi, \tilde\psi) : \langle \psi, A^*\varphi \rangle - \langle \tilde\psi, \varphi \rangle = 0 \text{ for all } \varphi \in D(A^*)\}$ (Teschl, 2014, §2.2, proof of Lemma 2.4(ii), equation (2.45), p. 74).
 ## Sources
 
 - G. Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed. (AMS, 2014), [§2.2, Lemma 2.4(i)–(ii), p. 73, and its proof, (2.44)–(2.45), p. 74](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=85). For the unitary transport of orthogonal complements used in the proof, see [§1.3, Problem 1.4, p. 51](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=63).
