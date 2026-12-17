@@ -12,6 +12,7 @@ import MathlibExt.NumberTheory.ReverseMinkowski.DetFinite
 import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 import MathlibExt.NumberTheory.ReverseMinkowski.LatticeDet
 import MathlibExt.NumberTheory.ReverseMinkowski.LatticeMass
+import MathlibExt.NumberTheory.ReverseMinkowski.Sublattice
 import MathlibExt.NumberTheory.ReverseMinkowski.Voronoi
 
 open MathlibExt.GeometryOfNumbers Module
@@ -40,9 +41,22 @@ example (L : Submodule ℤ E) [DiscreteTopology L] (D : ℝ) :
   finite_latticeDet_le L D
 
 -- The lattice spanned by one nonzero vector has determinant its norm.
-example {y : E} (hy : y ≠ 0) [DiscreteTopology (Submodule.span ℤ {y})] :
-    latticeDet (Submodule.span ℤ {y}) = ‖y‖ :=
+example {y : E} (hy : y ≠ 0) : latticeDet (Submodule.span ℤ {y}) = ‖y‖ :=
   latticeDet_span_singleton hy
+
+-- A lattice has full rank in its real span, and a quotient lattice has full rank in the
+-- orthogonal complement, whichever discreteness instances are in scope.
+example (L' : Submodule ℤ E) [DiscreteTopology L']
+    [DiscreteTopology (L'.comap ((Submodule.span ℝ (L' : Set E)).subtype.restrictScalars ℤ))] :
+    IsZLattice ℝ (L'.comap ((Submodule.span ℝ (L' : Set E)).subtype.restrictScalars ℤ)) :=
+  isZLattice_comap_span L'
+
+example {L L' : Submodule ℤ E} [DiscreteTopology L] [IsZLattice ℝ L] (hp : IsPrimitive L L')
+    [DiscreteTopology ((quotLattice L L').comap
+      ((Submodule.span ℝ (L' : Set E))ᗮ.subtype.restrictScalars ℤ))] :
+    IsZLattice ℝ ((quotLattice L L').comap
+      ((Submodule.span ℝ (L' : Set E))ᗮ.subtype.restrictScalars ℤ)) :=
+  isZLattice_comap_quotLattice hp
 
 -- The polar body of a set in a ball contains a ball.
 example {K : Set E} (hK : K ⊆ Metric.closedBall 0 2) : Metric.ball (0 : E) 2⁻¹ ⊆ innerPolar K :=
@@ -66,7 +80,7 @@ example {s : ℝ} (hs : 0 < s) (S : Set E) : 0 ≤ gaussMass s S ∧ gaussMass s
 example {s : ℝ} (hs : 0 < s) : ∫ x : E, gaussWeight s x = s ^ finrank ℝ E :=
   integral_gaussWeight hs
 
--- The Chung–Dadush–Liu–Peikert bound.
+-- The Gaussian mass of a lattice times the Gaussian mass of its Voronoi cell is at most one.
 example (L : Submodule ℤ E) {s : ℝ} (hs : 0 < s) :
     latticeMass s L * gaussMass s (voronoiCell L) ≤ 1 :=
   latticeMass_mul_gaussMass_voronoiCell_le L hs

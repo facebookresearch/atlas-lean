@@ -35,7 +35,7 @@ of Regev and Stephens-Davidowitz uses.
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024, Section 2.1.
+  2024; arXiv:1611.05979v6, Sections 2.1 and 4 (numbering of arXiv v6).
 -/
 
 @[expose] public section
@@ -51,15 +51,21 @@ section Norm
 
 variable {E : Type*} [NormedAddCommGroup E]
 
-/-- The Gaussian weight is positive. -/
+/-- Let $E$ be a normed abelian group (for example a real inner product space), $s$ a real number
+and $x \in E$. Then $\rho_s(x) > 0$, where $\rho_s(x) = e^{-\pi \lVert x\rVert^2/s^2}$ is the
+Gaussian weight (equal to $1$ for $s = 0$, by the convention $a/0 = 0$). -/
 theorem gaussWeight_pos (s : ℝ) (x : E) : 0 < gaussWeight s x :=
   Real.exp_pos _
 
-/-- The Gaussian weight is nonnegative. -/
+/-- Let $E$ be a normed abelian group (for example a real inner product space), $s$ a real number
+and $x \in E$. Then $\rho_s(x) \ge 0$, where $\rho_s(x) = e^{-\pi \lVert x\rVert^2/s^2}$ is the
+Gaussian weight (equal to $1$ for $s = 0$, by the convention $a/0 = 0$). -/
 theorem gaussWeight_nonneg (s : ℝ) (x : E) : 0 ≤ gaussWeight s x :=
   (gaussWeight_pos s x).le
 
-/-- The Gaussian weight is at most `1`. -/
+/-- Let $E$ be a normed abelian group (for example a real inner product space), $s$ a real number
+and $x \in E$. Then $\rho_s(x) \le 1$, where $\rho_s(x) = e^{-\pi \lVert x\rVert^2/s^2}$ is the
+Gaussian weight (equal to $1$ for $s = 0$, by the convention $a/0 = 0$). -/
 theorem gaussWeight_le_one (s : ℝ) (x : E) : gaussWeight s x ≤ 1 := by
   unfold gaussWeight
   rw [Real.exp_le_one_iff]
@@ -67,13 +73,16 @@ theorem gaussWeight_le_one (s : ℝ) (x : E) : gaussWeight s x ≤ 1 := by
   have e : -π * ‖x‖ ^ 2 / s ^ 2 = -(π * ‖x‖ ^ 2 / s ^ 2) := by ring
   linarith
 
-/-- The Gaussian weight of the origin is `1`. -/
+/-- Let $E$ be a normed abelian group (for example a real inner product space) and $s$ a real
+number. Then $\rho_s(0) = 1$, where $\rho_s(x) = e^{-\pi \lVert x\rVert^2/s^2}$ is the Gaussian
+weight (equal to $1$ for $s = 0$, by the convention $a/0 = 0$). -/
 @[simp]
 theorem gaussWeight_zero (s : ℝ) : gaussWeight s (0 : E) = 1 := by
   simp [gaussWeight]
 
-/-- The Gaussian weight is monotone in the parameter: if `0 < s ≤ s'`, then
-`gaussWeight s x ≤ gaussWeight s' x`. -/
+/-- Let $E$ be a normed abelian group (for example a real inner product space), $x \in E$ and
+$0 < s \le s'$. Then $\rho_s(x) \le \rho_{s'}(x)$, where $\rho_s(x) = e^{-\pi \lVert x\rVert^2/s^2}$
+is the Gaussian weight. -/
 theorem gaussWeight_le_gaussWeight_of_le {s s' : ℝ} (hs : 0 < s) (hss' : s ≤ s') (x : E) :
     gaussWeight s x ≤ gaussWeight s' x := by
   unfold gaussWeight
@@ -86,8 +95,10 @@ theorem gaussWeight_le_gaussWeight_of_le {s s' : ℝ} (hs : 0 < s) (hss' : s ≤
   rw [h4, h4]
   exact neg_le_neg h3
 
-/-- The Gaussian weight decreases with the norm: if `‖x‖ ≤ ‖y‖`, then
-`gaussWeight s y ≤ gaussWeight s x`. -/
+/-- Let $E$ be a normed abelian group (for example a real inner product space), $s$ a real number
+and $x, y \in E$ with $\lVert x\rVert \le \lVert y\rVert$. Then $\rho_s(y) \le \rho_s(x)$, where
+$\rho_s(x) = e^{-\pi \lVert x\rVert^2/s^2}$ is the Gaussian weight (equal to $1$ for $s = 0$, by the
+convention $a/0 = 0$). -/
 theorem gaussWeight_le_of_norm_le (s : ℝ) {x y : E} (h : ‖x‖ ≤ ‖y‖) :
     gaussWeight s y ≤ gaussWeight s x := by
   unfold gaussWeight
@@ -95,7 +106,10 @@ theorem gaussWeight_le_of_norm_le (s : ℝ) {x y : E} (h : ‖x‖ ≤ ‖y‖) 
   have hsq : ‖x‖ ^ 2 ≤ ‖y‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h 2
   nlinarith [Real.pi_pos]
 
-/-- The Gaussian weight is continuous. -/
+/-- Let $E$ be a normed abelian group (for example a real inner product space) and $s$ a real
+number. Then $x \mapsto \rho_s(x)$ is continuous on $E$, where
+$\rho_s(x) = e^{-\pi \lVert x\rVert^2/s^2}$ is the Gaussian weight (equal to $1$ for $s = 0$, by the
+convention $a/0 = 0$). -/
 theorem continuous_gaussWeight (s : ℝ) : Continuous (gaussWeight s : E → ℝ) := by
   unfold gaussWeight
   fun_prop
@@ -107,19 +121,21 @@ section Integral
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- The Gaussian `x ↦ exp (-b ‖x‖²)` is integrable for `b > 0`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, with its volume measure, and let
+$b > 0$. Then $x \mapsto e^{-b \lVert x\rVert^2}$ is integrable on $E$. -/
 theorem integrable_exp_neg_mul_sq_norm {b : ℝ} (hb : 0 < b) :
     Integrable (fun x : E => rexp (-b * ‖x‖ ^ 2)) :=
   Integrable.of_integral_ne_zero (by
     rw [GaussianFourier.integral_rexp_neg_mul_sq_norm hb]
     exact (rpow_pos_of_pos (div_pos pi_pos hb) _).ne')
 
-/-- The Gaussian `x ↦ exp (-π ‖x‖²)` has integral `1`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, with its volume measure. Then
+$\int_E e^{-\pi \lVert x\rVert^2}\,dx = 1$. -/
 theorem integral_exp_neg_pi_mul_sq_norm : ∫ x : E, rexp (-π * ‖x‖ ^ 2) = 1 := by
   rw [GaussianFourier.integral_rexp_neg_mul_sq_norm pi_pos, div_self pi_ne_zero, one_rpow]
 
-/-- For `s > 0`, the Gaussian weight has integral `∫ gaussWeight s x dx = sⁿ`, where `n` is the
-dimension. -/
+/-- Let $E$ be a real inner product space of finite dimension $n$, with its volume measure, and let
+$s > 0$. Then $\int_E e^{-\pi \lVert x\rVert^2/s^2}\,dx = s^n$. -/
 theorem integral_gaussWeight {s : ℝ} (hs : 0 < s) :
     ∫ x : E, gaussWeight s x = s ^ finrank ℝ E := by
   have hb : 0 < π / s ^ 2 := by positivity
@@ -137,13 +153,17 @@ theorem integral_gaussWeight {s : ℝ} (hs : 0 < s) :
   congr 1
   ring
 
-/-- For `s > 0`, the Gaussian weight `gaussWeight s` is integrable. -/
+/-- Let $E$ be a finite-dimensional real inner product space, with its volume measure, and let
+$s > 0$. Then $x \mapsto e^{-\pi \lVert x\rVert^2/s^2}$ is integrable on $E$. -/
 theorem integrable_gaussWeight {s : ℝ} (hs : 0 < s) :
     Integrable (fun x : E => gaussWeight s x) :=
   Integrable.of_integral_ne_zero (by rw [integral_gaussWeight hs]; positivity)
 
-/-- **Gaussian mass by change of variables.** For `s > 0`,
-`gaussMass s S = ∫_{s⁻¹ • S} exp (-π ‖x‖²) dx`. -/
+/-- **Gaussian measure by change of variables.** Let $E$ be a finite-dimensional real inner product
+space, with its volume measure, let $S \subseteq E$ be any subset and $s > 0$. Then
+$\gamma_s(S) = \int_{S/s} e^{-\pi \lVert x\rVert^2}\,dx$, where $S/s = \{x/s : x \in S\}$ and
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x\rVert^2/s^2}\,dx$ is the Gaussian measure of $S$, with
+$n = \dim E$. -/
 theorem gaussMass_eq_setIntegral {s : ℝ} (hs : 0 < s) (S : Set E) :
     gaussMass s S = ∫ x in s⁻¹ • S, rexp (-π * ‖x‖ ^ 2) := by
   have hs0 : s⁻¹ ≠ 0 := inv_ne_zero hs.ne'
@@ -166,17 +186,26 @@ theorem gaussMass_eq_setIntegral {s : ℝ} (hs : 0 < s) (S : Set E) :
     abs_of_pos (pow_pos hs _), smul_eq_mul, ← mul_assoc, inv_mul_cancel₀ (pow_pos hs _).ne',
     one_mul]
 
-/-- The Gaussian mass of the whole space is `1`: `gaussMass s univ = 1` for `s > 0`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, with its volume measure, and let
+$s > 0$. Then $\gamma_s(E) = 1$, where
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x\rVert^2/s^2}\,dx$ is the Gaussian measure of a set
+$S \subseteq E$, with $n = \dim E$ and $dx$ the volume measure of $E$. -/
 theorem gaussMass_univ {s : ℝ} (hs : 0 < s) : gaussMass s (univ : Set E) = 1 := by
   rw [gaussMass_eq_setIntegral hs, Set.smul_set_univ₀ (inv_ne_zero hs.ne'), Measure.restrict_univ,
     integral_exp_neg_pi_mul_sq_norm]
 
-/-- The Gaussian mass is nonnegative: `0 ≤ gaussMass s S` for `s > 0` and every set `S`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, with its volume measure, let $s > 0$
+and let $S \subseteq E$ be any subset. Then $\gamma_s(S) \ge 0$, where
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x\rVert^2/s^2}\,dx$ is the Gaussian measure of a set
+$S \subseteq E$, with $n = \dim E$ and $dx$ the volume measure of $E$. -/
 theorem gaussMass_nonneg {s : ℝ} (hs : 0 < s) (S : Set E) : 0 ≤ gaussMass s S := by
   rw [gaussMass_eq_setIntegral hs]
   exact integral_nonneg fun _ ↦ (exp_pos _).le
 
-/-- The Gaussian mass is at most `1`: `gaussMass s S ≤ 1` for `s > 0` and every set `S`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, with its volume measure, let $s > 0$
+and let $S \subseteq E$ be any subset. Then $\gamma_s(S) \le 1$, where
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x\rVert^2/s^2}\,dx$ is the Gaussian measure of a set
+$S \subseteq E$, with $n = \dim E$ and $dx$ the volume measure of $E$. -/
 theorem gaussMass_le_one {s : ℝ} (hs : 0 < s) (S : Set E) : gaussMass s S ≤ 1 := by
   rw [gaussMass_eq_setIntegral hs]
   exact (setIntegral_le_integral (integrable_exp_neg_mul_sq_norm pi_pos)
@@ -194,8 +223,12 @@ private lemma smul_subset_smul_of_le [NormedSpace ℝ E] {K : Set E} (hK : Conve
   congr 1
   field_simp
 
-/-- **Monotonicity in the parameter.** For a convex set `K` containing `0`, the Gaussian mass
-`s ↦ gaussMass s K` is antitone on `(0, ∞)`. -/
+/-- **Monotonicity in the parameter.** Let $E$ be a finite-dimensional real inner product space,
+with its volume measure, and let $K \subseteq E$ be a convex set with $0 \in K$. Then
+$s \mapsto \gamma_s(K)$ is non-increasing on $(0, \infty)$: $\gamma_{s'}(K) \le \gamma_s(K)$
+whenever $0 < s \le s'$, where $\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x\rVert^2/s^2}\,dx$ is
+the Gaussian measure of a set $S \subseteq E$, with $n = \dim E$ and $dx$ the volume measure of $E$.
+-/
 theorem gaussMass_antitone {K : Set E} (hK : Convex ℝ K) (h0 : (0 : E) ∈ K) :
     AntitoneOn (fun s ↦ gaussMass s K) (Ioi 0) := by
   intro s hs s' hs' hss'

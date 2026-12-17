@@ -42,7 +42,8 @@ and Stephens-Davidowitz.
   `MathlibExt.GeometryOfNumbers.volume_voronoiCell_eq_latticeDet` restates this volume as the
   determinant of the lattice.
 * `MathlibExt.GeometryOfNumbers.latticeMass_mul_gaussMass_voronoiCell_le`: the inequality
-  `ρ_s(L) γ_s(V(L)) ≤ 1` of Chung, Dadush, Liu and Peikert.
+  `ρ_s(L) γ_s(V(L)) ≤ 1` (Lemma 4.1 of Regev and Stephens-Davidowitz), here for every
+  `ℤ`-submodule.
 * `MathlibExt.GeometryOfNumbers.gaussMass_le_gaussMass_voronoiCell`: among null-measurable sets
   whose nonzero lattice translates meet them in null sets, the Voronoi cell has the largest
   Gaussian mass ("Voronoi wins").
@@ -55,9 +56,8 @@ and Stephens-Davidowitz.
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024 (Section 2.5 and Lemma 4.1).
-* K.-M. Chung, D. Dadush, F.-H. Liu, C. Peikert, *On the lattice smoothing parameter problem*,
-  IEEE Conference on Computational Complexity, 2013.
+  2024; arXiv:1611.05979v6, Section 2.5, Lemma 4.1 and the proof of Proposition 4.14
+  (numbering of arXiv v6).
 -/
 
 @[expose] public section
@@ -73,8 +73,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-! ### Basic properties -/
 
-/-- A point lies in the Voronoi cell of `L` iff it is at least as close to `0` as to every point
-of `L`. -/
+/-- Let $E$ be a real inner product space, $L \subseteq E$ a $\mathbb{Z}$-submodule, and $x \in E$.
+Then $x \in \mathcal{V}(L)$ if and only if $\lVert x\rVert \le \lVert x - y\rVert$ for every
+$y \in L$, where the Voronoi cell $\mathcal{V}(L)$ of $L$ is the set of $u \in E$ with
+$\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem mem_voronoiCell_iff_norm_le {L : Submodule ℤ E} {x : E} :
     x ∈ voronoiCell L ↔ ∀ y ∈ L, ‖x‖ ≤ ‖x - y‖ := by
   simp only [voronoiCell, Set.mem_ofPred_eq]
@@ -82,13 +84,17 @@ theorem mem_voronoiCell_iff_norm_le {L : Submodule ℤ E} {x : E} :
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sub_sq_real]
   constructor <;> intro h <;> linarith
 
-/-- The origin lies in the Voronoi cell. -/
+/-- Let $E$ be a real inner product space and $L \subseteq E$ a $\mathbb{Z}$-submodule. Then
+$0 \in \mathcal{V}(L)$, where the Voronoi cell $\mathcal{V}(L)$ of $L$ is the set of $u \in E$ with
+$\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem zero_mem_voronoiCell (L : Submodule ℤ E) : (0 : E) ∈ voronoiCell L := by
   intro y _
   rw [inner_zero_left]
   positivity
 
-/-- The Voronoi cell is convex. -/
+/-- Let $E$ be a real inner product space and $L \subseteq E$ a $\mathbb{Z}$-submodule. Then
+$\mathcal{V}(L)$ is convex, where the Voronoi cell $\mathcal{V}(L)$ of $L$ is the set of $u \in E$
+with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem convex_voronoiCell (L : Submodule ℤ E) : Convex ℝ (voronoiCell L) := by
   intro x hx z hz a b ha hb hab y hy
   have h1 := mul_le_mul_of_nonneg_left (hx y hy) ha
@@ -97,7 +103,9 @@ theorem convex_voronoiCell (L : Submodule ℤ E) : Convex ℝ (voronoiCell L) :=
   rw [inner_add_left, real_inner_smul_left, real_inner_smul_left]
   linarith
 
-/-- The Voronoi cell is closed. -/
+/-- Let $E$ be a real inner product space and $L \subseteq E$ a $\mathbb{Z}$-submodule. Then
+$\mathcal{V}(L)$ is closed, where the Voronoi cell $\mathcal{V}(L)$ of $L$ is the set of $u \in E$
+with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem isClosed_voronoiCell (L : Submodule ℤ E) : IsClosed (voronoiCell L) := by
   have : voronoiCell L = ⋂ y : L, {x : E | ⟪x, (y : E)⟫ ≤ ‖(y : E)‖ ^ 2 / 2} := by
     ext x
@@ -106,7 +114,9 @@ theorem isClosed_voronoiCell (L : Submodule ℤ E) : IsClosed (voronoiCell L) :=
   exact isClosed_iInter fun y => isClosed_le (continuous_id.inner continuous_const)
     continuous_const
 
-/-- The Voronoi cell is symmetric. -/
+/-- Let $E$ be a real inner product space, $L \subseteq E$ a $\mathbb{Z}$-submodule, and
+$x \in \mathcal{V}(L)$. Then $-x \in \mathcal{V}(L)$, where the Voronoi cell $\mathcal{V}(L)$ of $L$
+is the set of $u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem neg_mem_voronoiCell {L : Submodule ℤ E} {x : E} (hx : x ∈ voronoiCell L) :
     -x ∈ voronoiCell L := by
   intro y hy
@@ -115,7 +125,9 @@ theorem neg_mem_voronoiCell {L : Submodule ℤ E} {x : E} (hx : x ∈ voronoiCel
   rw [inner_neg_left]
   linarith
 
-/-- The image of the Voronoi cell under `x ↦ -x` is the Voronoi cell. -/
+/-- Let $E$ be a real inner product space and $L \subseteq E$ a $\mathbb{Z}$-submodule. Then
+$\{-x : x \in \mathcal{V}(L)\} = \mathcal{V}(L)$, where the Voronoi cell $\mathcal{V}(L)$ of $L$ is
+the set of $u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem neg_image_voronoiCell (L : Submodule ℤ E) :
     Neg.neg '' voronoiCell L = voronoiCell L := by
   ext x
@@ -125,8 +137,11 @@ theorem neg_image_voronoiCell (L : Submodule ℤ E) :
   · intro hx
     exact ⟨-x, neg_mem_voronoiCell hx, neg_neg x⟩
 
-/-- If every nonzero vector of `L` has norm at least `r`, the Voronoi cell of `L` contains the
-closed ball of radius `r / 2` about the origin. -/
+/-- Let $E$ be a real inner product space, $L \subseteq E$ a $\mathbb{Z}$-submodule, and $r$ a real
+number with $\lVert y\rVert \ge r$ for every nonzero $y \in L$. Then the closed ball
+$\{x : \lVert x\rVert \le r/2\}$ is contained in $\mathcal{V}(L)$, where the Voronoi cell
+$\mathcal{V}(L)$ of $L$ is the set of $u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$
+for all $z \in L$. -/
 theorem closedBall_subset_voronoiCell {L : Submodule ℤ E} {r : ℝ}
     (h : ∀ y ∈ L, y ≠ 0 → r ≤ ‖y‖) : Metric.closedBall (0 : E) (r / 2) ⊆ voronoiCell L := by
   intro x hx y hy
@@ -144,8 +159,10 @@ private lemma vadd_set_eq_preimage (y : E) (S : Set E) :
   ext x
   simp [Set.mem_vadd_set_iff_neg_vadd_mem]
 
-/-- If `x` lies in the Voronoi cell and in its translate by a nonzero lattice vector `y`, then
-`x` lies on the frontier of the Voronoi cell. -/
+/-- Let $E$ be a real inner product space, $L \subseteq E$ a $\mathbb{Z}$-submodule, and $y \in L$
+with $y \neq 0$. Then every point of $\mathcal{V}(L) \cap (y + \mathcal{V}(L))$ lies on the frontier
+(topological boundary) of $\mathcal{V}(L)$, where the Voronoi cell $\mathcal{V}(L)$ of $L$ is the
+set of $u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem voronoiCell_inter_vadd_subset_frontier {L : Submodule ℤ E} {y : E} (hy : y ∈ L)
     (hy0 : y ≠ 0) : voronoiCell L ∩ (y +ᵥ voronoiCell L) ⊆ frontier (voronoiCell L) := by
   rintro x ⟨hx, hxy⟩
@@ -179,8 +196,10 @@ private lemma finite_closedBall_inter (L : Submodule ℤ E) [DiscreteTopology L]
   rw [← Submodule.coe_toAddSubgroup]
   exact AddSubgroup.isClosed_of_discreteTopology
 
-/-- **Covering.** Every point lies in a translate of the Voronoi cell of a discrete lattice by a
-lattice vector: for every `x` there is `y ∈ L` with `x - y ∈ voronoiCell L`. -/
+/-- **Covering.** Let $E$ be a finite-dimensional real inner product space, $L \subseteq E$ a
+discrete $\mathbb{Z}$-submodule, and $x \in E$. Then there is $y \in L$ with
+$x - y \in \mathcal{V}(L)$, where the Voronoi cell $\mathcal{V}(L)$ of $L$ is the set of $u \in E$
+with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem exists_sub_mem_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] (x : E) :
     ∃ y ∈ L, x - y ∈ voronoiCell L := by
   set S := Metric.closedBall x ‖x‖ ∩ (L : Set E)
@@ -195,7 +214,10 @@ theorem exists_sub_mem_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] (x
     rw [Metric.mem_closedBall, dist_eq_norm, norm_sub_rev, not_le] at hz'
     linarith
 
-/-- The Voronoi cell of a full-rank lattice is bounded. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $L \subseteq E$ a discrete
+$\mathbb{Z}$-submodule of full rank (its real span is $E$). Then $\mathcal{V}(L)$ is bounded, where
+the Voronoi cell $\mathcal{V}(L)$ of $L$ is the set of $u \in E$ with
+$\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem isBounded_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     Bornology.IsBounded (voronoiCell L) := by
   obtain ⟨b, hb⟩ : ∃ b : Basis (Module.Free.ChooseBasisIndex ℤ L) ℝ E,
@@ -209,7 +231,10 @@ theorem isBounded_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] [IsZLat
     _ = ‖ZSpan.fract b x‖ := by rw [ZSpan.fract_apply]
     _ ≤ ∑ i, ‖b i‖ := ZSpan.norm_fract_le b x
 
-/-- The Voronoi cell of a full-rank lattice is compact. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $L \subseteq E$ a discrete
+$\mathbb{Z}$-submodule of full rank (its real span is $E$). Then $\mathcal{V}(L)$ is compact, where
+the Voronoi cell $\mathcal{V}(L)$ of $L$ is the set of $u \in E$ with
+$\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem isCompact_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     IsCompact (voronoiCell L) :=
   Metric.isCompact_of_isClosed_isBounded (isClosed_voronoiCell L) (isBounded_voronoiCell L)
@@ -217,11 +242,17 @@ theorem isCompact_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] [IsZLat
 variable [MeasurableSpace E] [BorelSpace E]
 
 omit [FiniteDimensional ℝ E] in
-/-- The Voronoi cell is measurable. -/
+/-- Let $E$ be a real inner product space, with its Borel sets, and $L \subseteq E$ a
+$\mathbb{Z}$-submodule. Then $\mathcal{V}(L)$ is a Borel set, where the Voronoi cell
+$\mathcal{V}(L)$ of $L$ is the set of $u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$
+for all $z \in L$. -/
 theorem measurableSet_voronoiCell (L : Submodule ℤ E) : MeasurableSet (voronoiCell L) :=
   (isClosed_voronoiCell L).measurableSet
 
-/-- The frontier of the Voronoi cell is a null set. -/
+/-- Let $E$ be a finite-dimensional real inner product space, with its volume measure, and
+$L \subseteq E$ a $\mathbb{Z}$-submodule. Then the frontier (topological boundary) of
+$\mathcal{V}(L)$ has volume $0$, where the Voronoi cell $\mathcal{V}(L)$ of $L$ is the set of
+$u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem volume_frontier_voronoiCell (L : Submodule ℤ E) :
     volume (frontier (voronoiCell L)) = 0 :=
   (convex_voronoiCell L).addHaar_frontier volume
@@ -235,15 +266,20 @@ private lemma nullMeasurableSet_vadd {T : Set E} (hT : NullMeasurableSet T) (y :
   rw [vadd_set_eq_preimage]
   exact hT.preimage (measurePreserving_add_left volume (-y)).quasiMeasurePreserving
 
-/-- **Packing.** The Voronoi cell meets its translate by a nonzero lattice vector in a null
-set. -/
+/-- **Packing.** Let $E$ be a finite-dimensional real inner product space, with its volume measure,
+$L \subseteq E$ a $\mathbb{Z}$-submodule, and $y \in L$ with $y \neq 0$. Then
+$\mathcal{V}(L) \cap (y + \mathcal{V}(L))$ has volume $0$, where the Voronoi cell $\mathcal{V}(L)$
+of $L$ is the set of $u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$.
+-/
 theorem volume_voronoiCell_inter_vadd {L : Submodule ℤ E} {y : E} (hy : y ∈ L) (hy0 : y ≠ 0) :
     volume (voronoiCell L ∩ (y +ᵥ voronoiCell L)) = 0 :=
   measure_mono_null (voronoiCell_inter_vadd_subset_frontier hy hy0)
     (volume_frontier_voronoiCell L)
 
-/-- If a set meets its translates by nonzero vectors of `L` in null sets, then its translates by
-two distinct vectors of `L` meet in a null set. -/
+/-- Let $E$ be a finite-dimensional real inner product space, with its volume measure (the volume of
+an arbitrary set being its outer measure), $L \subseteq E$ a $\mathbb{Z}$-submodule, and
+$S \subseteq E$ a set such that $S \cap (y + S)$ has volume $0$ for every nonzero $y \in L$. Then
+$(y + S) \cap (z + S)$ has volume $0$ for all distinct $y, z \in L$. -/
 theorem volume_vadd_inter_vadd {L : Submodule ℤ E} {S : Set E}
     (hS : ∀ y ∈ L, y ≠ 0 → volume (S ∩ (y +ᵥ S)) = 0) {y z : E} (hy : y ∈ L) (hz : z ∈ L)
     (hyz : y ≠ z) : volume ((y +ᵥ S) ∩ (z +ᵥ S)) = 0 := by
@@ -252,8 +288,12 @@ theorem volume_vadd_inter_vadd {L : Submodule ℤ E} {S : Set E}
   rw [h, volume_vadd]
   exact hS _ (L.add_mem (L.neg_mem hy) hz) fun h => hyz (neg_add_eq_zero.1 h)
 
-/-- The Voronoi cell of a discrete lattice is a fundamental domain for its action by
-translations. -/
+/-- Let $E$ be a finite-dimensional real inner product space, with its volume measure, and
+$L \subseteq E$ a discrete $\mathbb{Z}$-submodule, not necessarily of full rank. Then
+$\mathcal{V}(L)$ is a fundamental domain for the action of $L$ on $E$ by translations: it is
+measurable, almost every point of $E$ lies in some translate $y + \mathcal{V}(L)$ with $y \in L$,
+and two distinct translates meet in a set of volume $0$, where the Voronoi cell $\mathcal{V}(L)$ of
+$L$ is the set of $u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem isAddFundamentalDomain_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] :
     IsAddFundamentalDomain L (voronoiCell L) volume where
   nullMeasurableSet := (measurableSet_voronoiCell L).nullMeasurableSet
@@ -267,15 +307,24 @@ theorem isAddFundamentalDomain_voronoiCell (L : Submodule ℤ E) [DiscreteTopolo
     exact volume_vadd_inter_vadd (fun y hy hy0 => volume_voronoiCell_inter_vadd hy hy0)
       g.2 h.2 hne
 
-/-- The Voronoi cell of a full-rank lattice has volume equal to the covolume of the lattice. -/
+/-- Let $E$ be a finite-dimensional real inner product space, with its volume measure, and
+$L \subseteq E$ a discrete $\mathbb{Z}$-submodule of full rank (its real span is $E$). Then the
+volume of $\mathcal{V}(L)$ is the covolume of $L$, the volume of a fundamental domain for the action
+of $L$ on $E$ by translations, where the Voronoi cell $\mathcal{V}(L)$ of $L$ is the set of
+$u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem volume_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L] :
     volume (voronoiCell L) = ENNReal.ofReal (ZLattice.covolume L) := by
   rw [ZLattice.covolume_eq_measure_fundamentalDomain L volume
     (isAddFundamentalDomain_voronoiCell L), measureReal_def,
     ENNReal.ofReal_toReal (isBounded_voronoiCell L).measure_lt_top.ne]
 
-/-- The Voronoi cell of a full-rank lattice has volume equal to the determinant of the lattice:
-`volume (voronoiCell L) = ENNReal.ofReal (latticeDet L)`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, with its volume measure, and
+$L \subseteq E$ a discrete $\mathbb{Z}$-submodule of full rank (its real span is $E$). Then the
+volume of $\mathcal{V}(L)$ is $\det L$, where the Voronoi cell $\mathcal{V}(L)$ of $L$ is the set of
+$u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$, and $\det$ denotes
+the determinant of a lattice (the square root of the determinant of the Gram matrix of a
+$\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a $\mathbb{Z}$-submodule that is not
+discrete). -/
 theorem volume_voronoiCell_eq_latticeDet (L : Submodule ℤ E) [DiscreteTopology L]
     [IsZLattice ℝ L] : volume (voronoiCell L) = ENNReal.ofReal (latticeDet L) := by
   rw [latticeDet_eq_covolume L, volume_voronoiCell L]
@@ -357,10 +406,22 @@ private lemma gDens_vadd_le {L : Submodule ℤ E} {s : ℝ} (hs : 0 < s) {y t : 
   have := mem_voronoiCell_iff_norm_le.1 ht (-y) (L.neg_mem hy)
   rwa [sub_neg_eq_add, add_comm] at this
 
-/-! ### The inequality of Chung, Dadush, Liu and Peikert -/
+/-! ### The Gaussian mass of a lattice and of its Voronoi cell -/
 
-/-- **Lemma of Chung, Dadush, Liu and Peikert.** For a lattice `L` and `s > 0`,
-`latticeMass s L * gaussMass s (voronoiCell L) ≤ 1`, that is, `ρ_s(L) γ_s(V(L)) ≤ 1`. -/
+/-- **Gaussian mass of a lattice and of its Voronoi cell.** Let $E$ be a finite-dimensional real
+inner product space, with its volume measure, let $L \subseteq E$ be any $\mathbb{Z}$-submodule and
+$s > 0$. Then $\rho_s(L) \, \gamma_s(\mathcal{V}(L)) \le 1$, where
+$\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$ is the Gaussian mass of $L$ (taken to be
+$0$ when the series is not summable);
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x\rVert^2/s^2}\,dx$ is the Gaussian measure of a set
+$S \subseteq E$, with $n = \dim E$ and $dx$ the volume measure of $E$; and the Voronoi cell
+$\mathcal{V}(L)$ of $L$ is the set of $u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$
+for all $z \in L$. No discreteness is assumed: when the series defining $\rho_s(L)$ is not summable,
+$\rho_s(L) = 0$ by convention.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 4, Lemma 4.1, stated there for lattices in $\mathbb{R}^n$
+(numbering of arXiv v6). -/
 theorem latticeMass_mul_gaussMass_voronoiCell_le (L : Submodule ℤ E) {s : ℝ} (hs : 0 < s) :
     latticeMass s L * gaussMass s (voronoiCell L) ≤ 1 := by
   have hV := measurableSet_voronoiCell L
@@ -429,9 +490,20 @@ theorem latticeMass_mul_gaussMass_voronoiCell_le (L : Submodule ℤ E) {s : ℝ}
 
 /-! ### Voronoi wins -/
 
-/-- **Voronoi wins** (packing form of Corollary 2.9 of Regev and Stephens-Davidowitz). Let `L`
-be a discrete lattice and `K` a null-measurable set whose translates by nonzero vectors of `L`
-meet `K` in null sets. Then for `s > 0`, `gaussMass s K ≤ gaussMass s (voronoiCell L)`. -/
+/-- **Voronoi wins.** Let $E$ be a finite-dimensional real inner product space, with its volume
+measure (the volume of an arbitrary set being its outer measure), let $L \subseteq E$ be a discrete
+$\mathbb{Z}$-submodule, $K \subseteq E$ a null-measurable set (one that differs from a measurable
+set by a set of volume $0$) such that $K \cap (y + K)$ has volume $0$ for every nonzero $y \in L$,
+and $s > 0$. Then $\gamma_s(K) \le \gamma_s(\mathcal{V}(L))$, where
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x\rVert^2/s^2}\,dx$ is the Gaussian measure of a set
+$S \subseteq E$, with $n = \dim E$ and $dx$ the volume measure of $E$, and the Voronoi cell
+$\mathcal{V}(L)$ of $L$ is the set of $u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$
+for all $z \in L$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 2.5, Corollary 2.9; the source states it for fundamental
+bodies and non-decreasing functions of the norm, and this is a variant for the Gaussian measure in
+which $K$ need only pack under translations by $L$ (numbering of arXiv v6). -/
 theorem gaussMass_le_gaussMass_voronoiCell (L : Submodule ℤ E) [DiscreteTopology L] {K : Set E}
     (hK : NullMeasurableSet K) (hpack : ∀ y ∈ L, y ≠ 0 → volume (K ∩ (y +ᵥ K)) = 0) {s : ℝ}
     (hs : 0 < s) : gaussMass s K ≤ gaussMass s (voronoiCell L) := by
@@ -472,12 +544,24 @@ theorem gaussMass_le_gaussMass_voronoiCell (L : Submodule ℤ E) [DiscreteTopolo
 /-! ### The boundary inequality -/
 
 open Submodule in
-/-- **Product inequality for a primitive sublattice** (the inequality used in the boundary case
-of the proof of Proposition 4.14 of Regev and Stephens-Davidowitz, via Claim 2.6). Let `L` be a
-discrete lattice, `L'` a primitive sublattice of `L` and `W` the real span of `L'`. View `L'` as a
-lattice in `W` and the quotient lattice `quotLattice L L'` as a lattice in `Wᗮ`. Then for `s > 0`
-the product of the Gaussian masses of their Voronoi cells (in `W` and in `Wᗮ`) is at most the
-Gaussian mass of the Voronoi cell of `L`. -/
+/-- **Product inequality for a primitive sublattice.** Let $E$ be a finite-dimensional real inner
+product space, with its volume measure, let $L \subseteq E$ be a discrete $\mathbb{Z}$-submodule,
+$L'$ a $\mathbb{Z}$-submodule primitive in $L$, where $L'$ is primitive in $L$ when $L' \subseteq L$
+and every point of $L$ in the real span of $L'$ lies in $L'$, and $s > 0$; let
+$W = \operatorname{span}_{\mathbb{R}} L'$ and let $\pi$ be the orthogonal projection of $E$ onto the
+orthogonal complement $W^\perp$. Regard $L'$ as a $\mathbb{Z}$-submodule of the inner product space
+$W$ and the quotient lattice $L/L' = \pi(L)$ as a $\mathbb{Z}$-submodule of $W^\perp$, and let
+$V_1 \subseteq W$ and $V_2 \subseteq W^\perp$ be their Voronoi cells there. Then
+$\gamma_s(V_1) \, \gamma_s(V_2) \le \gamma_s(\mathcal{V}(L))$, where $\gamma_s$ is the Gaussian
+measure computed in $W$, in $W^\perp$ and in $E$ respectively,
+$\gamma_s(S) = s^{-m} \int_S e^{-\pi \lVert x\rVert^2/s^2}\,dx$ for a subset $S$ of a space of
+dimension $m$ with its volume measure, and the Voronoi cell of a $\mathbb{Z}$-submodule $M$ of a
+space $U$ is the set of $u \in U$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all
+$z \in M$.
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 4.2, proof of Proposition 4.14, Eq. (17), which the source
+derives from Corollary 2.9 and Claim 2.6 (numbering of arXiv v6). -/
 theorem gaussMass_voronoiCell_mul_le (L L' : Submodule ℤ E) [DiscreteTopology L]
     (hp : IsPrimitive L L') {s : ℝ} (hs : 0 < s) :
     gaussMass s (voronoiCell (L'.comap ((span ℝ (L' : Set E)).subtype.restrictScalars ℤ))) *
@@ -581,8 +665,10 @@ section Transport
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- The Voronoi cell of the image of a lattice under a linear isometry equivalence `e` is the
-image of the Voronoi cell under `e`. -/
+/-- Let $E$ and $F$ be real inner product spaces, $e : E \to F$ a linear isometry onto $F$, and
+$L \subseteq E$ a $\mathbb{Z}$-submodule. Then $\mathcal{V}(e(L)) = e(\mathcal{V}(L))$, where the
+Voronoi cell of a $\mathbb{Z}$-submodule $M$ of a space $U$ is the set $\mathcal{V}(M)$ of $u \in U$
+with $\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in M$. -/
 theorem voronoiCell_map (e : E ≃ₗᵢ[ℝ] F) (L : Submodule ℤ E) :
     voronoiCell (L.map (e.toLinearMap.restrictScalars ℤ)) = e '' voronoiCell L := by
   ext x
@@ -597,8 +683,11 @@ theorem voronoiCell_map (e : E ≃ₗᵢ[ℝ] F) (L : Submodule ℤ E) :
     rw [e.inner_map_map, e.norm_map]
     exact hz w hw
 
-/-- A linear isometry equivalence preserves the Gaussian mass: `gaussMass s (e '' S) =
-gaussMass s S`. -/
+/-- Let $E$ and $F$ be finite-dimensional real inner product spaces with their volume measures,
+$e : E \to F$ a linear isometry onto $F$, $s$ a real number, and $S \subseteq E$ any subset. Then
+$\gamma_s(e(S)) = \gamma_s(S)$, where $\gamma_s$ is computed in $F$ and in $E$ respectively and
+$\gamma_s(T) = s^{-n} \int_T e^{-\pi \lVert x\rVert^2/s^2}\,dx$ is the Gaussian measure of a subset
+$T$ of a space of dimension $n$. -/
 theorem gaussMass_image [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F]
     (e : E ≃ₗᵢ[ℝ] F) (s : ℝ) (S : Set E) : gaussMass s (e '' S) = gaussMass s S := by
   have hf : finrank ℝ F = finrank ℝ E := e.toLinearEquiv.finrank_eq.symm
@@ -609,8 +698,11 @@ theorem gaussMass_image [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpac
 end Transport
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- For a lattice `L` contained in a subspace `W`, the Voronoi cell of `L` viewed as a lattice
-in `W` is the preimage in `W` of the Voronoi cell of `L`. -/
+/-- Let $E$ be a real inner product space, $W \subseteq E$ a real subspace, and $L \subseteq W$ a
+$\mathbb{Z}$-submodule. Then the Voronoi cell of $L$, regarded as a $\mathbb{Z}$-submodule of the
+inner product space $W$, is the set of points of $W$ that lie in $\mathcal{V}(L)$, where the Voronoi
+cell $\mathcal{V}(L)$ of $L$ is the set of $u \in E$ with
+$\langle u, z\rangle \le \lVert z\rVert^2/2$ for all $z \in L$. -/
 theorem voronoiCell_comap (W : Submodule ℝ E) {L : Submodule ℤ E}
     (hL : L ≤ W.restrictScalars ℤ) :
     voronoiCell (L.comap (W.subtype.restrictScalars ℤ)) = ((↑) : W → E) ⁻¹' voronoiCell L := by

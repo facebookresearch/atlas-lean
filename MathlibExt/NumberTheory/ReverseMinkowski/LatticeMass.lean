@@ -32,15 +32,14 @@ not necessarily of full rank) and `s > 0`, this file studies the Gaussian mass
   dividing the parameter by `c`; scaling by `0 < c ≤ 1` increases the mass.
 * `latticeMass_map_linearIsometryEquiv`, `latticeMass_comap_subtype`: the mass is invariant under
   linear isometry equivalences and under moving a lattice into a subspace containing it.
-* `latticeMass_eq_tsum`, `latticeMass_euclideanSpace_eq`: `latticeMass` unfolds to the sum
-  `∑' y : L, exp (-π ‖y‖² / s²)`.
+* `latticeMass_eq_tsum`: `latticeMass` unfolds to the sum `∑' y : L, exp (-π ‖y‖² / s²)`;
+  `latticeMass_euclideanSpace_eq` is this unfolding on `ℝⁿ`, whose right side has the shape of
+  the Gaussian mass in the statement of the reverse Minkowski theorem.
 
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024 (arXiv:1611.05979), Section 2.1, Claim 2.2 and Lemma 2.3.
-* W. Banaszczyk, *New bounds in some transference theorems in the geometry of numbers*,
-  Mathematische Annalen 296, 1993.
+  2024; arXiv:1611.05979v6, Section 2.1, Claim 2.2 and Lemma 2.3 (numbering of arXiv v6).
 -/
 
 @[expose] public section
@@ -58,17 +57,25 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-! ### Basic properties of the lattice mass -/
 
-/-- The lattice mass is nonnegative. -/
+/-- Let $E$ be a normed abelian group (for example a real inner product space), $L \subseteq E$ a
+subgroup and $s$ a real number. Then $\rho_s(L) \ge 0$, where
+$\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$ is the Gaussian mass of $L$ (taken to be
+$0$ when the series is not summable). -/
 theorem latticeMass_nonneg (s : ℝ) (L : Submodule ℤ E) : 0 ≤ latticeMass s L :=
   tsum_nonneg fun _ => gaussWeight_nonneg _ _
 
-/-- **Unfolding the lattice mass.** `latticeMass s L = ∑' y : L, exp (-π ‖y‖² / s²)`, where `‖y‖`
-is the norm of `y` as an element of `L`. -/
+/-- **Unfolding the Gaussian mass.** Let $E$ be a normed abelian group (for example a real inner
+product space), $L \subseteq E$ a subgroup and $s$ a real number. Then the Gaussian mass of $L$ is
+$\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$, where the sum is taken to be $0$ when
+the series is not summable, and every term is $1$ when $s = 0$, by the convention $a/0 = 0$. -/
 theorem latticeMass_eq_tsum (s : ℝ) (L : Submodule ℤ E) :
     latticeMass s L = ∑' y : L, rexp (-π * ‖y‖ ^ 2 / s ^ 2) :=
   rfl
 
-/-- The trivial lattice has mass `1`. -/
+/-- Let $E$ be a normed abelian group (for example a real inner product space) and $s$ a real
+number. Then the zero subgroup has Gaussian mass $\rho_s(\{0\}) = 1$, where
+$\rho_s(M) = \sum_{y \in M} e^{-\pi \lVert y\rVert^2/s^2}$ denotes the Gaussian mass of a
+$\mathbb{Z}$-submodule $M$ (taken to be $0$ when the series is not summable). -/
 theorem latticeMass_bot (s : ℝ) : latticeMass s (⊥ : Submodule ℤ E) = 1 := by
   unfold latticeMass
   rw [tsum_eq_single 0 fun b hb => absurd (Subsingleton.elim b 0) hb]
@@ -78,8 +85,10 @@ end Norm
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- **Pythagorean factorization.** If `x` and `y` are orthogonal, then
-`gaussWeight s (x + y) = gaussWeight s x * gaussWeight s y`. -/
+/-- **Pythagorean factorization.** Let $E$ be a real inner product space, $s$ a real number, and
+$x, y \in E$ with $\langle x, y\rangle = 0$. Then $\rho_s(x + y) = \rho_s(x) \rho_s(y)$, where
+$\rho_s(x) = e^{-\pi \lVert x\rVert^2/s^2}$ is the Gaussian weight (equal to $1$ for $s = 0$, by the
+convention $a/0 = 0$). -/
 theorem gaussWeight_add_of_inner_eq_zero (s : ℝ) {x y : E} (h : ⟪x, y⟫ = 0) :
     gaussWeight s (x + y) = gaussWeight s x * gaussWeight s y := by
   simp only [gaussWeight, ← Real.exp_add]
@@ -87,23 +96,33 @@ theorem gaussWeight_add_of_inner_eq_zero (s : ℝ) {x y : E} (h : ⟪x, y⟫ = 0
   congr 1
   ring
 
-/-- Scaling a vector by `c` is the same as dividing the parameter by `c`:
-`gaussWeight s (c • x) = gaussWeight (s / c) x`. -/
+/-- Let $E$ be a real inner product space, $s$ and $c$ real numbers, and $x \in E$. Then
+$\rho_s(cx) = \rho_{s/c}(x)$, where $\rho_s(x) = e^{-\pi \lVert x\rVert^2/s^2}$ is the Gaussian
+weight (equal to $1$ for $s = 0$, by the convention $a/0 = 0$); with this convention the identity
+also holds for $c = 0$. -/
 theorem gaussWeight_smul (s c : ℝ) (x : E) : gaussWeight s (c • x) = gaussWeight (s / c) x := by
   simp only [gaussWeight, norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, div_pow]
   rw [div_div_eq_mul_div]
   congr 1
   ring
 
-/-- **Agreement with the Gaussian mass of the reverse Minkowski statement.** For a
-`ℤ`-submodule `ℒ` of `ℝⁿ`, `latticeMass s ℒ` is the sum `∑' y : ℒ, exp (-π ‖y‖² / s²)`. -/
+/-- **Unfolding on $\mathbb{R}^n$.** Let $n$ be a natural number, $\mathcal{L}$ a
+$\mathbb{Z}$-submodule of the Euclidean space $\mathbb{R}^n$, and $s$ a real number. Then the
+Gaussian mass of $\mathcal{L}$ is
+$\rho_s(\mathcal{L}) = \sum_{y \in \mathcal{L}} e^{-\pi \lVert y\rVert^2/s^2}$, where the sum is
+taken to be $0$ when the series is not summable, and every term is $1$ when $s = 0$, by the
+convention $a/0 = 0$. The right side has the shape of the Gaussian mass in the statement of the
+reverse Minkowski theorem. -/
 theorem latticeMass_euclideanSpace_eq {n : ℕ} (s : ℝ)
     (ℒ : Submodule ℤ (EuclideanSpace ℝ (Fin n))) :
     latticeMass s ℒ = ∑' y : ℒ, rexp (- π * ‖y‖ ^ 2 / s ^ 2) :=
   latticeMass_eq_tsum s ℒ
 
-/-- **Invariance under linear isometries.** For a linear isometry equivalence `e : E ≃ₗᵢ[ℝ] F`,
-the image of `L` under `e` has the same mass as `L`. -/
+/-- **Invariance under linear isometries.** Let $E$ and $F$ be real inner product spaces,
+$e : E \to F$ a linear isometry onto $F$, $L \subseteq E$ a $\mathbb{Z}$-submodule, and $s$ a real
+number. Then $\rho_s(e(L)) = \rho_s(L)$, where
+$\rho_s(M) = \sum_{y \in M} e^{-\pi \lVert y\rVert^2/s^2}$ denotes the Gaussian mass of a
+$\mathbb{Z}$-submodule $M$ (taken to be $0$ when the series is not summable). -/
 theorem latticeMass_map_linearIsometryEquiv {F : Type*} [NormedAddCommGroup F]
     [InnerProductSpace ℝ F] (e : E ≃ₗᵢ[ℝ] F) (s : ℝ) (L : Submodule ℤ E) :
     latticeMass s (L.map (e.toLinearMap.restrictScalars ℤ)) = latticeMass s L := by
@@ -114,8 +133,11 @@ theorem latticeMass_map_linearIsometryEquiv {F : Type*} [NormedAddCommGroup F]
   change gaussWeight s (e (y : E)) = gaussWeight s (y : E)
   simp only [gaussWeight, LinearIsometryEquiv.norm_map]
 
-/-- **Invariance under restriction to a subspace.** If `L` lies in the subspace `W`, then `L`
-viewed as a `ℤ`-submodule of `W` has the same mass as `L`. -/
+/-- **Invariance under restriction to a subspace.** Let $E$ be a real inner product space,
+$W \subseteq E$ a real subspace, $L \subseteq W$ a $\mathbb{Z}$-submodule, and $s$ a real number.
+Then $L$, regarded as a $\mathbb{Z}$-submodule of $W$, has the same Gaussian mass $\rho_s(L)$ as in
+$E$, where $\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$ is the Gaussian mass of $L$
+(taken to be $0$ when the series is not summable). -/
 theorem latticeMass_comap_subtype (s : ℝ) {L : Submodule ℤ E} {W : Submodule ℝ E}
     (hL : L ≤ W.restrictScalars ℤ) :
     latticeMass s (L.comap (W.subtype.restrictScalars ℤ)) = latticeMass s L := by
@@ -123,8 +145,10 @@ theorem latticeMass_comap_subtype (s : ℝ) {L : Submodule ℤ E} {W : Submodule
   rw [← (Submodule.comapSubtypeEquivOfLe (p := L) (q := W.restrictScalars ℤ) hL).toEquiv.tsum_eq]
   rfl
 
-/-- **Scaling a lattice.** For `c ≠ 0`, the mass of `c • L` with parameter `s` equals the mass of
-`L` with parameter `s / c`. -/
+/-- **Scaling a lattice.** Let $E$ be a real inner product space, $L \subseteq E$ a
+$\mathbb{Z}$-submodule, $s$ a real number, and $c \neq 0$. Then $\rho_s(cL) = \rho_{s/c}(L)$, where
+$cL = \{cy : y \in L\}$ and $\rho_s(M) = \sum_{y \in M} e^{-\pi \lVert y\rVert^2/s^2}$ denotes the
+Gaussian mass of a $\mathbb{Z}$-submodule $M$ (taken to be $0$ when the series is not summable). -/
 theorem latticeMass_map_smul (s : ℝ) {c : ℝ} (hc : c ≠ 0) (L : Submodule ℤ E) :
     latticeMass s (L.map ((c • LinearMap.id : E →ₗ[ℝ] E).restrictScalars ℤ)) =
       latticeMass (s / c) L := by
@@ -146,9 +170,9 @@ private lemma summable_of_tsum_ofReal_ne_top {ι : Type*} {f : ι → ℝ} (hf :
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Summability of the Gaussian weights.** For every discrete `ℤ`-submodule `L` of a
-finite-dimensional real inner product space (of any rank) and every `s > 0`, the family
-`y ↦ exp (-π ‖y‖² / s²)` over `L` is summable. -/
+/-- **Summability of the Gaussian weights.** Let $E$ be a finite-dimensional real inner product
+space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule of any rank, and $s > 0$. Then the series
+$\sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$ is summable. -/
 theorem summable_gaussWeight (L : Submodule ℤ E) [DiscreteTopology L] {s : ℝ} (hs : 0 < s) :
     Summable fun y : L ↦ gaussWeight s (y : E) := by
   let V := Submodule.span ℝ (L : Set E)
@@ -168,7 +192,10 @@ theorem summable_gaussWeight (L : Submodule ℤ E) [DiscreteTopology L] {s : ℝ
     summable_of_tsum_ofReal_ne_top (fun _ => gaussWeight_nonneg _ _) hM
   exact (e.toEquiv.summable_iff (f := fun y : L ↦ gaussWeight s (y : E))).mp hsM
 
-/-- The lattice mass is at least `1`: `1 ≤ latticeMass s L` for discrete `L` and `s > 0`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $L \subseteq E$ a discrete
+$\mathbb{Z}$-submodule, and $s > 0$. Then $\rho_s(L) \ge 1$, where
+$\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$ is the Gaussian mass of $L$ (taken to be
+$0$ when the series is not summable). -/
 theorem one_le_latticeMass (L : Submodule ℤ E) [DiscreteTopology L] {s : ℝ} (hs : 0 < s) :
     1 ≤ latticeMass s L := by
   have h := (summable_gaussWeight L hs).le_tsum (0 : L) fun j _ => gaussWeight_nonneg s _
@@ -177,7 +204,10 @@ theorem one_le_latticeMass (L : Submodule ℤ E) [DiscreteTopology L] {s : ℝ} 
   rw [← h0]
   exact h
 
-/-- The lattice mass is positive for discrete `L` and `s > 0`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $L \subseteq E$ a discrete
+$\mathbb{Z}$-submodule, and $s > 0$. Then $\rho_s(L) > 0$, where
+$\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$ is the Gaussian mass of $L$ (taken to be
+$0$ when the series is not summable). -/
 theorem latticeMass_pos (L : Submodule ℤ E) [DiscreteTopology L] {s : ℝ} (hs : 0 < s) :
     0 < latticeMass s L :=
   one_pos.trans_le (one_le_latticeMass L hs)
@@ -198,7 +228,9 @@ private lemma tsum_ofReal_gaussWeight_sub_le (L : Submodule ℤ E) [DiscreteTopo
   simp only [h0] at h
   exact h
 
-/-- The shifted Gaussian weights `y ↦ exp (-π ‖y - c‖² / s²)` over a discrete `L` are summable. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $L \subseteq E$ a discrete
+$\mathbb{Z}$-submodule, $s > 0$, and $c \in E$. Then the series
+$\sum_{y \in L} e^{-\pi \lVert y - c\rVert^2/s^2}$ is summable. -/
 theorem summable_gaussWeight_sub (L : Submodule ℤ E) [DiscreteTopology L] {s : ℝ} (hs : 0 < s)
     (c : E) : Summable fun y : L ↦ gaussWeight s ((y : E) - c) := by
   refine summable_of_tsum_ofReal_ne_top (fun _ => gaussWeight_nonneg _ _)
@@ -206,8 +238,14 @@ theorem summable_gaussWeight_sub (L : Submodule ℤ E) [DiscreteTopology L] {s :
   rw [← ofReal_latticeMass L hs]
   exact ENNReal.ofReal_ne_top
 
-/-- **Shifted mass bound** (Banaszczyk; paper, Claim 2.2). For a discrete `L`, `s > 0` and any
-`c`, `∑' y : L, exp (-π ‖y - c‖² / s²) ≤ latticeMass s L`. -/
+/-- **Shifted mass bound.** Let $E$ be a finite-dimensional real inner product space,
+$L \subseteq E$ a discrete $\mathbb{Z}$-submodule, $s > 0$, and $c \in E$. Then
+$\sum_{y \in L} e^{-\pi \lVert y - c\rVert^2/s^2} \le \rho_s(L)$, where
+$\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$ is the Gaussian mass of $L$ (taken to be
+$0$ when the series is not summable).
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 2.1, Claim 2.2, the inequality (numbering of arXiv v6). -/
 theorem tsum_gaussWeight_sub_le (L : Submodule ℤ E) [DiscreteTopology L] {s : ℝ} (hs : 0 < s)
     (c : E) : ∑' y : L, gaussWeight s ((y : E) - c) ≤ latticeMass s L := by
   rw [← ENNReal.ofReal_le_ofReal_iff (latticeMass_nonneg s L), ofReal_latticeMass L hs,
@@ -215,23 +253,31 @@ theorem tsum_gaussWeight_sub_le (L : Submodule ℤ E) [DiscreteTopology L] {s : 
       (summable_gaussWeight_sub L hs c)]
   exact tsum_ofReal_gaussWeight_sub_le L hs c
 
-/-- **Monotonicity in the parameter.** For discrete `L` and `0 < s ≤ s'`,
-`latticeMass s L ≤ latticeMass s' L`. -/
+/-- **Monotonicity in the parameter.** Let $E$ be a finite-dimensional real inner product space,
+$L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $0 < s \le s'$. Then
+$\rho_s(L) \le \rho_{s'}(L)$, where $\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$ is
+the Gaussian mass of $L$. -/
 theorem latticeMass_mono (L : Submodule ℤ E) [DiscreteTopology L] {s s' : ℝ} (hs : 0 < s)
     (hss' : s ≤ s') : latticeMass s L ≤ latticeMass s' L :=
   Summable.tsum_le_tsum (fun _ => gaussWeight_le_gaussWeight_of_le hs hss' _)
     (summable_gaussWeight L hs) (summable_gaussWeight L (hs.trans_le hss'))
 
-/-- **Scaling down increases the mass.** For discrete `L`, `s > 0` and `0 < c ≤ 1`,
-`latticeMass s L ≤ latticeMass s (c • L)`. -/
+/-- **Scaling down increases the mass.** Let $E$ be a finite-dimensional real inner product space,
+$L \subseteq E$ a discrete $\mathbb{Z}$-submodule, $s > 0$, and $0 < c \le 1$. Then
+$\rho_s(L) \le \rho_s(cL)$, where $cL = \{cy : y \in L\}$ and
+$\rho_s(M) = \sum_{y \in M} e^{-\pi \lVert y\rVert^2/s^2}$ denotes the Gaussian mass of a
+$\mathbb{Z}$-submodule $M$ (taken to be $0$ when the series is not summable). -/
 theorem latticeMass_le_map_smul (L : Submodule ℤ E) [DiscreteTopology L] {s c : ℝ} (hs : 0 < s)
     (hc : 0 < c) (hc1 : c ≤ 1) :
     latticeMass s L ≤ latticeMass s (L.map ((c • LinearMap.id : E →ₗ[ℝ] E).restrictScalars ℤ)) := by
   rw [latticeMass_map_smul s hc.ne' L]
   exact latticeMass_mono L hs (le_div_self hs.le hc hc1)
 
-/-- **Sublattices have smaller mass.** If `L'` is a `ℤ`-submodule of a discrete `L` and `s > 0`,
-then `latticeMass s L' ≤ latticeMass s L`. -/
+/-- **Sublattices have smaller mass.** Let $E$ be a finite-dimensional real inner product space,
+$L \subseteq E$ a discrete $\mathbb{Z}$-submodule, $L' \subseteq L$ a $\mathbb{Z}$-submodule, and
+$s > 0$. Then $\rho_s(L') \le \rho_s(L)$, where
+$\rho_s(M) = \sum_{y \in M} e^{-\pi \lVert y\rVert^2/s^2}$ denotes the Gaussian mass of a
+$\mathbb{Z}$-submodule $M$ (taken to be $0$ when the series is not summable). -/
 theorem latticeMass_le_of_le {L L' : Submodule ℤ E} [DiscreteTopology L] (h : L' ≤ L) {s : ℝ}
     (hs : 0 < s) : latticeMass s L' ≤ latticeMass s L := by
   have := discreteTopology_of_le h
@@ -242,9 +288,11 @@ theorem latticeMass_le_of_le {L L' : Submodule ℤ E} [DiscreteTopology L] (h : 
 
 /-! ### Orthogonal sums -/
 
-/-- **Mass of an orthogonal sum.** If `L₁` lies in a subspace `W` and `L₂` in its orthogonal
-complement, both discrete, and `s > 0`, then
-`latticeMass s (L₁ ⊔ L₂) = latticeMass s L₁ * latticeMass s L₂`. -/
+/-- **Mass of an orthogonal sum.** Let $E$ be a finite-dimensional real inner product space,
+$W \subseteq E$ a real subspace, $L_1 \subseteq W$ and $L_2 \subseteq W^\perp$ two discrete
+$\mathbb{Z}$-submodules, and $s > 0$. Then $\rho_s(L_1 + L_2) = \rho_s(L_1) \rho_s(L_2)$, where
+$\rho_s(M) = \sum_{y \in M} e^{-\pi \lVert y\rVert^2/s^2}$ denotes the Gaussian mass of a
+$\mathbb{Z}$-submodule $M$ (taken to be $0$ when the series is not summable). -/
 theorem latticeMass_orthogonal_sup {L₁ L₂ : Submodule ℤ E} [DiscreteTopology L₁]
     [DiscreteTopology L₂] {W : Submodule ℝ E} (h₁ : L₁ ≤ W.restrictScalars ℤ)
     (h₂ : L₂ ≤ Wᗮ.restrictScalars ℤ) {s : ℝ} (hs : 0 < s) :
@@ -304,9 +352,17 @@ theorem latticeMass_orthogonal_sup {L₁ L₂ : Submodule ℤ E} [DiscreteTopolo
 
 /-! ### Primitive sublattices and quotient lattices -/
 
-/-- **Gaussian mass of a lattice and its quotient** (paper, Lemma 2.3). If `L'` is a primitive
-sublattice of a discrete `L` and `s > 0`, then
-`latticeMass s L ≤ latticeMass s L' * latticeMass s (quotLattice L L')`. -/
+/-- **Gaussian mass of a lattice and its quotient.** Let $E$ be a finite-dimensional real inner
+product space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, $L'$ a $\mathbb{Z}$-submodule
+primitive in $L$, where $L'$ is primitive in $L$ when $L' \subseteq L$ and every point of $L$ in the
+real span of $L'$ lies in $L'$, and $s > 0$; let $W = \operatorname{span}_{\mathbb{R}} L'$ and let
+$\pi$ be the orthogonal projection of $E$ onto the orthogonal complement $W^\perp$. Then
+$\rho_s(L) \le \rho_s(L') \rho_s(L/L')$ for the quotient lattice $L/L' = \pi(L)$, where
+$\rho_s(M) = \sum_{y \in M} e^{-\pi \lVert y\rVert^2/s^2}$ denotes the Gaussian mass of a
+$\mathbb{Z}$-submodule $M$ (taken to be $0$ when the series is not summable).
+
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, Section 2.1, Lemma 2.3, the inequality (numbering of arXiv v6). -/
 theorem latticeMass_le_mul_quotLattice {L L' : Submodule ℤ E} [DiscreteTopology L]
     (hp : IsPrimitive L L') {s : ℝ} (hs : 0 < s) :
     latticeMass s L ≤ latticeMass s L' * latticeMass s (quotLattice L L') := by

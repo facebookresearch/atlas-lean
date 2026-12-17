@@ -27,7 +27,7 @@ import Mathlib.Tactic.LinearCombination
 
 Let `L` be a lattice (a discrete `ℤ`-submodule) of a finite-dimensional real inner product space
 `E`. The determinants of the sublattices of `L` take only finitely many values below any bound.
-This is the fact behind the remark of Regev and Stephens-Davidowitz (Section 2.3) that for every
+This is the fact behind the remark of Regev and Stephens-Davidowitz (Section 2.4) that for every
 rank `k` some sublattice of rank `k` has minimal determinant among the sublattices of that rank.
 
 The proof is the Plücker (Cauchy–Binet) argument. Fix a `ℤ`-basis `e₁, …, eₙ` of `L` and an
@@ -51,7 +51,7 @@ vectors give a value at most `D²`.
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024, Section 2.3.
+  2024; arXiv:1611.05979v6, Section 2.4 (numbering of arXiv v6).
 -/
 
 @[expose] public section
@@ -67,8 +67,9 @@ section Norm
 
 variable {E : Type*} [NormedAddCommGroup E]
 
-/-- **Discrete submodules have a positive first minimum.** For a discrete `ℤ`-submodule `L` of a
-normed group, there is `r > 0` with `r ≤ ‖y‖` for every nonzero `y ∈ L`. -/
+/-- **Discrete subgroups have a positive first minimum.** Let $E$ be a normed abelian group and
+$L \subseteq E$ a discrete subgroup. Then there is $r > 0$ with $\lVert y\rVert \ge r$ for every
+nonzero $y \in L$. -/
 theorem exists_norm_ge (L : Submodule ℤ E) [DiscreteTopology L] :
     ∃ r > 0, ∀ y ∈ L, y ≠ 0 → r ≤ ‖y‖ := by
   have h0 : IsOpen ({0} : Set L) := isOpen_discrete _
@@ -231,10 +232,12 @@ private theorem finite_det_gram_le (L : Submodule ℤ E) [DiscreteTopology L] (k
     exact_mod_cast h2
   exact ⟨Pi.le_def.mpr fun s ↦ (abs_le.mp (hcs s)).1, Pi.le_def.mpr fun s ↦ (abs_le.mp (hcs s)).2⟩
 
-/-- **Determinants of sublattices form a discrete set.** For a discrete `ℤ`-submodule `L` of a
-finite-dimensional real inner product space and a real `D`, the set of determinants
-`latticeDet L'` of the `ℤ`-submodules `L' ≤ L` with `latticeDet L' ≤ D` is finite (all ranks
-together). -/
+/-- **Determinants of sublattices form a discrete set.** Let $E$ be a finite-dimensional real inner
+product space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $D$ a real number. Then the
+set of values $\det L'$, over all $\mathbb{Z}$-submodules $L' \subseteq L$ (of every rank) with
+$\det L' \le D$, is finite, where $\det$ denotes the determinant of a lattice (the square root of
+the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a
+$\mathbb{Z}$-submodule that is not discrete). -/
 theorem finite_latticeDet_le (L : Submodule ℤ E) [DiscreteTopology L] (D : ℝ) :
     ((fun L' : Submodule ℤ E ↦ latticeDet L') '' {L' | L' ≤ L ∧ latticeDet L' ≤ D}).Finite := by
   refine ((Set.finite_Iic (finrank ℤ L)).biUnion fun k _ ↦
@@ -247,9 +250,13 @@ theorem finite_latticeDet_le (L : Submodule ℤ E) [DiscreteTopology L] (D : ℝ
   exact ⟨_, ⟨fun i ↦ ⟨(finBasis ℤ L' i : E), hle (finBasis ℤ L' i).2⟩, rfl,
     (Real.sqrt_le_iff.mp hD).2⟩, rfl⟩
 
-/-- **Densest sublattices exist.** For a discrete `ℤ`-submodule `L` and `k ≤ finrank ℤ L`, some
-`ℤ`-submodule `L' ≤ L` of rank `k` has the least determinant among the `ℤ`-submodules of `L` of
-rank `k`. -/
+/-- **Densest sublattices exist.** Let $E$ be a finite-dimensional real inner product space,
+$L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $k$ a natural number at most the rank of $L$.
+Then there is a $\mathbb{Z}$-submodule $L' \subseteq L$ of rank $k$ with $\det L' \le \det L''$ for
+every $\mathbb{Z}$-submodule $L'' \subseteq L$ of rank $k$, where ranks are taken as
+$\mathbb{Z}$-modules and $\det$ denotes the determinant of a lattice (the square root of the
+determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a
+$\mathbb{Z}$-submodule that is not discrete). -/
 theorem exists_latticeDet_min (L : Submodule ℤ E) [DiscreteTopology L] (k : ℕ)
     (hk : k ≤ finrank ℤ L) :
     ∃ L' ≤ L, finrank ℤ L' = k ∧
@@ -272,16 +279,16 @@ theorem exists_latticeDet_min (L : Submodule ℤ E) [DiscreteTopology L] (k : �
   · exact hmin _ ⟨L'', ⟨⟨hL'', hrk''⟩, h⟩, rfl⟩
   · exact hle₁.trans (not_le.mp h).le
 
-/-- **Stable lattices have first minimum at least `1`.** If `L` is stable, then every nonzero
-`y ∈ L` has `1 ≤ ‖y‖`: the rank-one sublattice `ℤ y` has determinant `‖y‖`. -/
+/-- **Stable lattices have first minimum at least $1$.** Let $E$ be a finite-dimensional real inner
+product space and $L \subseteq E$ a stable $\mathbb{Z}$-submodule: $\det L = 1$ and $\det L' \ge 1$
+for every $\mathbb{Z}$-submodule $L' \subseteq L$, where $\det$ denotes the determinant of a lattice
+(the square root of the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero
+lattice, and $0$ for a $\mathbb{Z}$-submodule that is not discrete). Then every nonzero $y \in L$
+has $\lVert y\rVert \ge 1$ (apply the definition to $L' = \mathbb{Z} y$, whose determinant is
+$\lVert y\rVert$). -/
 theorem one_le_norm_of_isStable {L : Submodule ℤ E} (hL : IsStable L) {y : E} (hyL : y ∈ L)
     (hy : y ≠ 0) : 1 ≤ ‖y‖ := by
-  have hd : DiscreteTopology L := by
-    by_contra h
-    have h0 : latticeDet L = 0 := by simp [latticeDet, h]
-    exact zero_ne_one (h0.symm.trans hL.1)
   have hle : Submodule.span ℤ {y} ≤ L := (Submodule.span_singleton_le_iff_mem y L).2 hyL
-  have := discreteTopology_of_le hle
   have h := hL.2 _ hle
   rwa [latticeDet_span_singleton hy] at h
 

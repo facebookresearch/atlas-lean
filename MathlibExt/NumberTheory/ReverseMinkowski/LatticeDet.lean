@@ -41,7 +41,7 @@ computes the Gram determinant of a concatenated family through an orthogonal pro
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024, Section 2.1.
+  2024; arXiv:1611.05979v6, Section 2.1 (numbering of arXiv v6).
 -/
 
 @[expose] public section
@@ -57,13 +57,20 @@ section Gram
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- The Gram determinant does not change when the family is reindexed by an equivalence. -/
+/-- Let $E$ be a real inner product space, $v = (v_i)_{i \in I}$ a family of vectors indexed by a
+finite set $I$, and $e : J \to I$ a bijection from a finite set $J$. Then
+$\det G(v \circ e) = \det G(v)$, where $G(v) = (\langle v_i, v_j\rangle)_{i,j}$ denotes the Gram
+matrix of a family $v$. -/
 theorem det_gram_comp_equiv {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] (v : ι → E) (e : κ ≃ ι) :
     (Matrix.gram ℝ (v ∘ e)).det = (Matrix.gram ℝ v).det := by
   rw [← Matrix.submatrix_gram, Matrix.det_submatrix_equiv_self]
 
-/-- **Change of family.** If `w j = ∑ i, M i j • v i`, then `Gram w = Mᵀ * Gram v * M`. -/
+/-- **Change of family.** Let $E$ be a real inner product space, $v = (v_i)_{i \in I}$ a family
+indexed by a finite set $I$, $M = (M_{ij})$ a real matrix with rows indexed by $I$ and columns by a
+set $J$, and $w = (w_j)_{j \in J}$ a family with $w_j = \sum_i M_{ij} v_i$ for every $j$. Then
+$G(w) = M^T G(v) M$, where $G(v) = (\langle v_i, v_j\rangle)_{i,j}$ denotes the Gram matrix of a
+family $v$. -/
 theorem gram_eq_transpose_mul_mul {ι κ : Type*} [Fintype ι] (v : ι → E) (M : Matrix ι κ ℝ)
     (w : κ → E) (hw : ∀ j, w j = ∑ i, M i j • v i) :
     Matrix.gram ℝ w = M.transpose * Matrix.gram ℝ v * M := by
@@ -72,8 +79,11 @@ theorem gram_eq_transpose_mul_mul {ι κ : Type*} [Fintype ι] (v : ι → E) (M
     real_inner_smul_right, Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
   exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
 
-/-- **Integral change of family.** If `w j = ∑ i, M i j • v i` for a square integer matrix `M`,
-then `det (Gram w) = (det M)² * det (Gram v)`. -/
+/-- **Integral change of family.** Let $E$ be a real inner product space, $v = (v_i)_{i \in I}$ and
+$w = (w_i)_{i \in I}$ two families indexed by a finite set $I$, and $M = (M_{ij})$ a square integer
+matrix indexed by $I$ with $w_j = \sum_i M_{ij} v_i$ for every $j$. Then
+$\det G(w) = (\det M)^2 \det G(v)$, where $G(v) = (\langle v_i, v_j\rangle)_{i,j}$ denotes the Gram
+matrix of a family $v$. -/
 theorem det_gram_eq_of_int_matrix {ι : Type*} [Fintype ι] [DecidableEq ι] (v w : ι → E)
     (M : Matrix ι ι ℤ) (hw : ∀ j, w j = ∑ i, M i j • v i) :
     (Matrix.gram ℝ w).det = ((M.det : ℤ) : ℝ) ^ 2 * (Matrix.gram ℝ v).det := by
@@ -83,9 +93,11 @@ theorem det_gram_eq_of_int_matrix {ι : Type*} [Fintype ι] [DecidableEq ι] (v 
   rw [h, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, ← Int.cast_det]
   ring
 
-/-- **Block formula, orthogonal case.** If every vector of `a` is orthogonal to every vector of
-`c`, then the Gram determinant of the concatenated family is the product of the two Gram
-determinants. -/
+/-- **Block formula, orthogonal case.** Let $E$ be a real inner product space and
+$a = (a_i)_{i \in I}$, $c = (c_j)_{j \in J}$ two families indexed by finite sets with
+$\langle a_i, c_j\rangle = 0$ for all $i$ and $j$. Then the concatenated family $(a, c)$ has
+$\det G(a, c) = \det G(a) \det G(c)$, where $G(v) = (\langle v_i, v_j\rangle)_{i,j}$ denotes the
+Gram matrix of a family $v$. -/
 theorem det_gram_sum_elim_of_orthogonal {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] (a : ι → E) (c : κ → E) (h : ∀ i j, ⟪a i, c j⟫ = 0) :
     (Matrix.gram ℝ (Sum.elim a c)).det = (Matrix.gram ℝ a).det * (Matrix.gram ℝ c).det := by
@@ -98,8 +110,11 @@ theorem det_gram_sum_elim_of_orthogonal {ι κ : Type*} [Fintype ι] [DecidableE
     · simp [Matrix.gram_apply]
   rw [this, Matrix.det_fromBlocks_zero₂₁]
 
-/-- The Gram determinant of the family `v` is the square of the determinant of `v` in an
-orthonormal basis indexed by the same type. -/
+/-- Let $E$ be a real inner product space with an orthonormal basis $(o_i)_{i \in I}$ indexed by a
+finite set $I$, and let $v = (v_i)_{i \in I}$ be a family indexed by the same set. Then
+$\det G(v) = (\det V)^2$, where $V$ is the square matrix whose $j$-th column holds the coordinates
+of $v_j$ in the basis $o$, and $G(v) = (\langle v_i, v_j\rangle)_{i,j}$ denotes the Gram matrix of a
+family $v$. -/
 theorem det_gram_eq_det_sq {ι : Type*} [Fintype ι] [DecidableEq ι] (o : OrthonormalBasis ι ℝ E)
     (v : ι → E) : (Matrix.gram ℝ v).det = (o.toBasis.det v) ^ 2 := by
   have h := Matrix.gram_eq_conjTranspose_mul o v
@@ -112,9 +127,12 @@ theorem det_gram_eq_det_sq {ι : Type*} [Fintype ι] [DecidableEq ι] (o : Ortho
 
 variable [FiniteDimensional ℝ E]
 
-/-- **Block formula.** The Gram determinant of the concatenation of `a` and `c` is the Gram
-determinant of `a` times the Gram determinant of the projections of the vectors of `c` onto the
-orthogonal complement of the span of `a`. -/
+/-- **Block formula.** Let $E$ be a finite-dimensional real inner product space,
+$a = (a_i)_{i \in I}$ and $c = (c_j)_{j \in J}$ two families indexed by finite sets, $U$ the real
+span of the $a_i$, and $\pi$ the orthogonal projection of $E$ onto $U^\perp$. Then
+$\det G(a, c) = \det G(a) \det G(\pi c)$, where $(a, c)$ is the concatenated family,
+$\pi c = (\pi(c_j))_{j \in J}$, and $G(v) = (\langle v_i, v_j\rangle)_{i,j}$ denotes the Gram matrix
+of a family $v$. -/
 theorem det_gram_sum_elim {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (a : ι → E) (c : κ → E) :
     (Matrix.gram ℝ (Sum.elim a c)).det = (Matrix.gram ℝ a).det *
@@ -148,14 +166,17 @@ section Span
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 
 omit [NormedSpace ℝ V] in
-/-- A `ℤ`-submodule is the `ℤ`-span of the vectors of any of its `ℤ`-bases. -/
+/-- Let $V$ be a normed abelian group and $L \subseteq V$ a subgroup with a $\mathbb{Z}$-basis
+$(b_i)_{i \in I}$. Then $L$ is the subgroup of $V$ generated by the vectors $b_i$. -/
 theorem span_range_basis_coe (L : Submodule ℤ V) {ι : Type*} (b : Basis ι ℤ L) :
     span ℤ (Set.range fun i ↦ (b i : V)) = L := by
   have h := congrArg (Submodule.map L.subtype) b.span_eq
   rw [Submodule.map_span, Submodule.map_subtype_top, ← Set.range_comp] at h
   exact h
 
-/-- The `ℤ`-span of a finite `ℝ`-linearly independent family is discrete. -/
+/-- Let $V$ be a real normed space and $v = (v_i)_{i \in I}$ a family indexed by a finite set and
+linearly independent over $\mathbb{R}$. Then the subgroup $\{\sum_i a_i v_i : a_i \in \mathbb{Z}\}$
+generated by the $v_i$ is discrete. -/
 theorem discreteTopology_span_of_linearIndependent {ι : Type*} [Finite ι] {v : ι → V}
     (hv : LinearIndependent ℝ v) : DiscreteTopology (span ℤ (Set.range v)) := by
   set U := span ℝ (Set.range v)
@@ -183,14 +204,18 @@ end Span
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- The rank of a lattice is the dimension of its real span. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $L \subseteq E$ a discrete
+$\mathbb{Z}$-submodule. Then the rank of $L$ as a $\mathbb{Z}$-module equals the dimension of its
+real span $\operatorname{span}_{\mathbb{R}} L$. -/
 theorem finrank_eq_finrank_span (L : Submodule ℤ E) [DiscreteTopology L] :
     finrank ℤ L = finrank ℝ (span ℝ (L : Set E)) := by
   have h := Real.finrank_eq_int_finrank_of_discrete (s := (L : Set E)) (by rwa [span_eq])
   rw [Set.finrank, Set.finrank, span_eq] at h
   exact h.symm
 
-/-- The vectors of a `ℤ`-basis of a lattice are linearly independent over `ℝ`. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $L \subseteq E$ a discrete
+$\mathbb{Z}$-submodule, and $(b_i)_{i \in I}$ a $\mathbb{Z}$-basis of $L$ indexed by a finite set.
+Then the vectors $b_i$ are linearly independent over $\mathbb{R}$. -/
 theorem linearIndependent_real_of_basis (L : Submodule ℤ E) [DiscreteTopology L] {ι : Type*}
     [Finite ι] (b : Basis ι ℤ L) : LinearIndependent ℝ (fun i ↦ (b i : E)) := by
   have := Fintype.ofFinite ι
@@ -199,13 +224,18 @@ theorem linearIndependent_real_of_basis (L : Submodule ℤ E) [DiscreteTopology 
     rw [← span_span_of_tower ℤ, span_range_basis_coe L b]
   rw [Set.finrank, h1, ← finrank_eq_finrank_span, finrank_eq_card_basis b]
 
-/-- The Gram determinant of a `ℤ`-basis of a lattice is positive. -/
+/-- Let $E$ be a finite-dimensional real inner product space, $L \subseteq E$ a discrete
+$\mathbb{Z}$-submodule, and $(b_i)_{i \in I}$ a $\mathbb{Z}$-basis of $L$ indexed by a finite set.
+Then the Gram matrix $(\langle b_i, b_j\rangle)_{i,j}$ has positive determinant. -/
 theorem det_gram_pos_of_basis (L : Submodule ℤ E) [DiscreteTopology L] {ι : Type*} [Fintype ι]
     [DecidableEq ι] (b : Basis ι ℤ L) : 0 < (Matrix.gram ℝ (fun i ↦ (b i : E))).det :=
   (Matrix.posDef_gram_of_linearIndependent (linearIndependent_real_of_basis L b)).det_pos
 
-/-- **Basis independence of the determinant.** For every `ℤ`-basis `b` of a lattice `L`,
-`latticeDet L = √(det (Gram b))`. -/
+/-- **Basis independence of the determinant.** Let $E$ be a finite-dimensional real inner product
+space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $(b_i)_{i \in I}$ any
+$\mathbb{Z}$-basis of $L$ indexed by a finite set. Then
+$\det L = \sqrt{\det (\langle b_i, b_j\rangle)_{i,j}}$, where $\det L$ is the determinant of $L$,
+defined with one fixed $\mathbb{Z}$-basis of $L$. -/
 theorem latticeDet_eq_of_basis (L : Submodule ℤ E) [DiscreteTopology L] {ι : Type*} [Fintype ι]
     [DecidableEq ι] (b : Basis ι ℤ L) :
     latticeDet L = √(Matrix.gram ℝ (fun i ↦ (b i : E))).det := by
@@ -233,29 +263,43 @@ theorem latticeDet_eq_of_basis (L : Submodule ℤ E) [DiscreteTopology L] {ι : 
   rw [det_gram_eq_of_int_matrix _ _ M hM]
   rcases Int.isUnit_iff.1 hdet with h | h <;> simp [h]
 
-/-- The determinant of a lattice is positive. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $L \subseteq E$ a discrete
+$\mathbb{Z}$-submodule. Then $\det L > 0$, where $\det$ denotes the determinant of a lattice (the
+square root of the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice,
+and $0$ for a $\mathbb{Z}$-submodule that is not discrete). -/
 theorem latticeDet_pos (L : Submodule ℤ E) [DiscreteTopology L] : 0 < latticeDet L := by
   rw [latticeDet_eq_sqrt_det_gram]
   exact Real.sqrt_pos.2 (det_gram_pos_of_basis L _)
 
-/-- The determinant is nonnegative; a `ℤ`-submodule that is not discrete has the junk value `0`.
--/
+/-- Let $E$ be a finite-dimensional real inner product space and $L \subseteq E$ any
+$\mathbb{Z}$-submodule. Then $\det L \ge 0$, where $\det$ denotes the determinant of a lattice (the
+square root of the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice,
+and $0$ for a $\mathbb{Z}$-submodule that is not discrete). -/
 theorem latticeDet_nonneg (L : Submodule ℤ E) : 0 ≤ latticeDet L := by
   unfold latticeDet
   split_ifs <;> positivity
 
-/-- A `ℤ`-submodule that is not discrete has the junk determinant `0`. -/
+/-- Let $E$ be a finite-dimensional real inner product space and $L \subseteq E$ a
+$\mathbb{Z}$-submodule that is not discrete. Then $\det L = 0$, by the convention in the definition
+of the determinant of a lattice. -/
 theorem latticeDet_of_not_discreteTopology {L : Submodule ℤ E} (h : ¬ DiscreteTopology L) :
     latticeDet L = 0 := by
   simp [latticeDet, h]
 
-/-- The trivial lattice has determinant `1`. -/
+/-- Let $E$ be a finite-dimensional real inner product space. Then the zero lattice has determinant
+$\det \{0\} = 1$, where $\det$ denotes the determinant of a lattice (the square root of the
+determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a
+$\mathbb{Z}$-submodule that is not discrete). -/
 theorem latticeDet_bot : latticeDet (⊥ : Submodule ℤ E) = 1 := by
   rw [latticeDet_eq_of_basis ⊥ (Basis.empty (⊥ : Submodule ℤ E) : Basis (Fin 0) ℤ _)]
   simp
 
-/-- **Determinant of a span.** The `ℤ`-span of a finite `ℝ`-linearly independent family `v`
-is a lattice of determinant `√(det (Gram v))`. -/
+/-- **Determinant of a span.** Let $E$ be a finite-dimensional real inner product space and
+$v = (v_i)_{i \in I}$ a family indexed by a finite set and linearly independent over $\mathbb{R}$,
+and let $L = \{\sum_i a_i v_i : a_i \in \mathbb{Z}\}$ be the subgroup it generates. Then
+$\det L = \sqrt{\det (\langle v_i, v_j\rangle)_{i,j}}$, where $\det$ denotes the determinant of a
+lattice (the square root of the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the
+zero lattice, and $0$ for a $\mathbb{Z}$-submodule that is not discrete). -/
 theorem latticeDet_span {ι : Type*} [Fintype ι] [DecidableEq ι] {v : ι → E}
     (hv : LinearIndependent ℝ v) :
     latticeDet (span ℤ (Set.range v)) = √(Matrix.gram ℝ v).det := by
@@ -264,15 +308,21 @@ theorem latticeDet_span {ι : Type*} [Fintype ι] [DecidableEq ι] {v : ι → E
   rw [latticeDet_eq_of_basis _ (Basis.span hvZ)]
   simp [Basis.span_apply]
 
-/-- The lattice `ℤ y` spanned by a nonzero vector `y` has determinant `‖y‖`. -/
-theorem latticeDet_span_singleton {y : E} (hy : y ≠ 0) [DiscreteTopology (span ℤ {y})] :
+/-- Let $E$ be a finite-dimensional real inner product space and $y \in E$ with $y \neq 0$. Then the
+lattice $\mathbb{Z} y = \{ay : a \in \mathbb{Z}\}$ has determinant
+$\det \mathbb{Z} y = \lVert y\rVert$, where $\det$ denotes the determinant of a lattice (the square
+root of the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice, and
+$0$ for a $\mathbb{Z}$-submodule that is not discrete). -/
+theorem latticeDet_span_singleton {y : E} (hy : y ≠ 0) :
     latticeDet (span ℤ {y}) = ‖y‖ := by
   classical
-  have hli : LinearIndependent ℤ (fun _ : Fin 1 ↦ y) :=
-    (linearIndependent_unique_iff.2 hy : LinearIndependent ℝ (fun _ : Fin 1 ↦ y)).restrict_scalars'
-      ℤ
+  have hliR : LinearIndependent ℝ (fun _ : Fin 1 ↦ y) := linearIndependent_unique_iff.2 hy
+  have hli : LinearIndependent ℤ (fun _ : Fin 1 ↦ y) := hliR.restrict_scalars' ℤ
   have hrange : span ℤ (Set.range fun _ : Fin 1 ↦ y) = span ℤ {y} := by
     rw [Set.range_const]
+  have : DiscreteTopology (span ℤ {y}) := by
+    have h := discreteTopology_span_of_linearIndependent hliR
+    rwa [hrange] at h
   let b : Basis (Fin 1) ℤ (span ℤ {y}) := (Basis.span hli).map (LinearEquiv.ofEq _ _ hrange)
   have hb : ∀ i, (b i : E) = y := fun i ↦ by
     simp [b, Basis.span_apply]
@@ -284,8 +334,9 @@ section Map
 variable {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
 omit [FiniteDimensional ℝ E] [FiniteDimensional ℝ F] in
-/-- The image of a `ℤ`-submodule under a real linear map is the `ℤ`-span of the images of the
-vectors of a basis. -/
+/-- Let $E$ and $F$ be real inner product spaces, $f : E \to F$ a real linear map, and
+$L \subseteq E$ a $\mathbb{Z}$-submodule with a $\mathbb{Z}$-basis $(b_i)_{i \in I}$. Then the image
+$f(L)$ is the subgroup of $F$ generated by the vectors $f(b_i)$. -/
 theorem map_eq_span_range (L : Submodule ℤ E) (f : E →ₗ[ℝ] F) {ι : Type*} (b : Basis ι ℤ L) :
     L.map (f.restrictScalars ℤ) = span ℤ (Set.range fun i ↦ f (b i)) := by
   conv_lhs => rw [← span_range_basis_coe L b]
@@ -293,7 +344,8 @@ theorem map_eq_span_range (L : Submodule ℤ E) (f : E →ₗ[ℝ] F) {ι : Type
   rfl
 
 omit [FiniteDimensional ℝ F] in
-/-- The image of a lattice under an injective real linear map is a lattice. -/
+/-- Let $E$ be a finite-dimensional and $F$ any real inner product space, $L \subseteq E$ a discrete
+$\mathbb{Z}$-submodule, and $f : E \to F$ an injective real linear map. Then $f(L)$ is discrete. -/
 theorem discreteTopology_map (L : Submodule ℤ E) [DiscreteTopology L] (f : E →ₗ[ℝ] F)
     (hf : Function.Injective f) : DiscreteTopology (L.map (f.restrictScalars ℤ)) := by
   rw [map_eq_span_range L f (finBasis ℤ L)]
@@ -301,7 +353,9 @@ theorem discreteTopology_map (L : Submodule ℤ E) [DiscreteTopology L] (f : E �
     ((linearIndependent_real_of_basis L _).map' f (LinearMap.ker_eq_bot.2 hf))
 
 omit [FiniteDimensional ℝ F] in
-/-- A `ℤ`-submodule whose image under an injective real linear map is discrete is discrete. -/
+/-- Let $E$ be a finite-dimensional and $F$ any real inner product space, $L \subseteq E$ a
+$\mathbb{Z}$-submodule, and $f : E \to F$ an injective real linear map such that $f(L)$ is discrete.
+Then $L$ is discrete. -/
 theorem discreteTopology_of_map (L : Submodule ℤ E) (f : E →ₗ[ℝ] F) (hf : Function.Injective f)
     [DiscreteTopology (L.map (f.restrictScalars ℤ))] : DiscreteTopology L := by
   have h : (L.map (f.restrictScalars ℤ)).comap (f.restrictScalars ℤ) = L :=
@@ -311,16 +365,24 @@ theorem discreteTopology_of_map (L : Submodule ℤ E) (f : E →ₗ[ℝ] F) (hf 
   rw [← h]
   exact this
 
-/-- The determinant of the image of a lattice under an injective real linear map `f`, computed
-from a `ℤ`-basis `b` of the lattice: `√(det (Gram (f ∘ b)))`. -/
+/-- Let $E$ and $F$ be finite-dimensional real inner product spaces, $L \subseteq E$ a discrete
+$\mathbb{Z}$-submodule with a $\mathbb{Z}$-basis $(b_i)_{i \in I}$ indexed by a finite set, and
+$f : E \to F$ an injective real linear map. Then
+$\det f(L) = \sqrt{\det (\langle f(b_i), f(b_j)\rangle)_{i,j}}$, where $\det$ denotes the
+determinant of a lattice (the square root of the determinant of the Gram matrix of a
+$\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a $\mathbb{Z}$-submodule that is not
+discrete). -/
 theorem latticeDet_map_of_injective (L : Submodule ℤ E) [DiscreteTopology L] (f : E →ₗ[ℝ] F)
     (hf : Function.Injective f) {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Basis ι ℤ L) :
     latticeDet (L.map (f.restrictScalars ℤ)) = √(Matrix.gram ℝ (fun i ↦ f (b i))).det := by
   rw [map_eq_span_range L f b]
   exact latticeDet_span ((linearIndependent_real_of_basis L b).map' f (LinearMap.ker_eq_bot.2 hf))
 
-/-- **Isometry invariance.** A linear isometry (not necessarily onto) preserves the determinant
-of every `ℤ`-submodule. -/
+/-- **Isometry invariance.** Let $E$ and $F$ be finite-dimensional real inner product spaces and
+$f : E \to F$ a linear isometry, not necessarily onto. Then $\det f(L) = \det L$ for every
+$\mathbb{Z}$-submodule $L \subseteq E$, where $\det$ denotes the determinant of a lattice (the
+square root of the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice,
+and $0$ for a $\mathbb{Z}$-submodule that is not discrete). -/
 theorem latticeDet_map_linearIsometry (L : Submodule ℤ E) (f : E →ₗᵢ[ℝ] F) :
     latticeDet (L.map (f.toLinearMap.restrictScalars ℤ)) = latticeDet L := by
   by_cases h : DiscreteTopology L
@@ -333,16 +395,23 @@ theorem latticeDet_map_linearIsometry (L : Submodule ℤ E) (f : E →ₗᵢ[ℝ
       h (discreteTopology_of_map L f.toLinearMap f.injective)
     rw [latticeDet_of_not_discreteTopology h, latticeDet_of_not_discreteTopology h']
 
-/-- **Isometry invariance.** A linear isometry equivalence `e : E ≃ₗᵢ[ℝ] F` preserves the
-determinant of every `ℤ`-submodule. -/
+/-- **Isometry invariance.** Let $E$ and $F$ be finite-dimensional real inner product spaces and
+$e : E \to F$ a linear isometry onto $F$. Then $\det e(L) = \det L$ for every $\mathbb{Z}$-submodule
+$L \subseteq E$, where $\det$ denotes the determinant of a lattice (the square root of the
+determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a
+$\mathbb{Z}$-submodule that is not discrete). -/
 theorem latticeDet_map_linearIsometryEquiv (L : Submodule ℤ E) (e : E ≃ₗᵢ[ℝ] F) :
     latticeDet (L.map (e.toLinearMap.restrictScalars ℤ)) = latticeDet L :=
   latticeDet_map_linearIsometry L e.toLinearIsometry
 
 end Map
 
-/-- **Moving a lattice into a subspace.** If `L ≤ W`, then the lattice `L` seen inside `W`
-(the comap of `L` along the inclusion `W → E`) has the same determinant as `L`. -/
+/-- **Moving a lattice into a subspace.** Let $E$ be a finite-dimensional real inner product space,
+$W \subseteq E$ a real subspace, and $L \subseteq W$ a $\mathbb{Z}$-submodule. Then $L$, regarded as
+a $\mathbb{Z}$-submodule of the inner product space $W$, has the same determinant as $L$ in $E$,
+where $\det$ denotes the determinant of a lattice (the square root of the determinant of the Gram
+matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a $\mathbb{Z}$-submodule that
+is not discrete). -/
 theorem latticeDet_comap_subtype (W : Submodule ℝ E) (L : Submodule ℤ E)
     (hL : L ≤ W.restrictScalars ℤ) :
     latticeDet (L.comap (W.subtype.restrictScalars ℤ)) = latticeDet L := by
@@ -351,7 +420,11 @@ theorem latticeDet_comap_subtype (W : Submodule ℝ E) (L : Submodule ℤ E)
   conv_rhs => rw [← h]
   exact (latticeDet_map_linearIsometry _ W.subtypeₗᵢ).symm
 
-/-- **Scaling.** For `c ≠ 0`, `latticeDet (c • L) = |c| ^ rank L * latticeDet L`. -/
+/-- **Scaling.** Let $E$ be a finite-dimensional real inner product space, $L \subseteq E$ a
+$\mathbb{Z}$-submodule, and $c \neq 0$ a real number. Then $\det (cL) = |c|^k \det L$, where
+$cL = \{cy : y \in L\}$, $k$ is the rank of $L$ as a $\mathbb{Z}$-module, and $\det$ denotes the
+determinant of a lattice (the square root of the determinant of the Gram matrix of a
+$\mathbb{Z}$-basis); both sides are $0$ when $L$ is not discrete. -/
 theorem latticeDet_map_smul (L : Submodule ℤ E) {c : ℝ} (hc : c ≠ 0) :
     latticeDet (L.map ((c • LinearMap.id : E →ₗ[ℝ] E).restrictScalars ℤ)) =
       |c| ^ finrank ℤ L * latticeDet L := by
@@ -372,8 +445,12 @@ theorem latticeDet_map_smul (L : Submodule ℤ E) {c : ℝ} (hc : c ≠ 0) :
       h (discreteTopology_of_map L _ hinj)
     rw [latticeDet_of_not_discreteTopology h, latticeDet_of_not_discreteTopology h', mul_zero]
 
-/-- **Linear images of full-rank lattices.** For a full-rank lattice `L` and a linear map `A`
-with `det A ≠ 0`, `latticeDet (A L) = |det A| * latticeDet L`. -/
+/-- **Linear images of full-rank lattices.** Let $E$ be a finite-dimensional real inner product
+space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule of full rank (its real span is $E$), and
+$A : E \to E$ a linear map with $\det A \neq 0$. Then $\det A(L) = |\det A| \det L$, where $\det$
+denotes the determinant of a lattice (the square root of the determinant of the Gram matrix of a
+$\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a $\mathbb{Z}$-submodule that is not
+discrete). -/
 theorem latticeDet_map_linearMap (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     (A : E →ₗ[ℝ] E) (hA : LinearMap.det A ≠ 0) :
     latticeDet (L.map (A.restrictScalars ℤ)) = |LinearMap.det A| * latticeDet L := by
@@ -392,16 +469,24 @@ theorem latticeDet_map_linearMap (L : Submodule ℤ E) [DiscreteTopology L] [IsZ
       LinearMap.det A ^ 2 * (Matrix.gram ℝ fun i ↦ (b i : E)).det by ring,
     Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs]
 
-/-- **Linear images of full-rank lattices.** For a full-rank lattice `L` and a linear
-equivalence `A`, `latticeDet (A L) = |det A| * latticeDet L`. -/
+/-- **Linear images of full-rank lattices.** Let $E$ be a finite-dimensional real inner product
+space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule of full rank (its real span is $E$), and
+$A : E \to E$ an invertible linear map. Then $\det A(L) = |\det A| \det L$, where $\det$ denotes the
+determinant of a lattice (the square root of the determinant of the Gram matrix of a
+$\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a $\mathbb{Z}$-submodule that is not
+discrete). -/
 theorem latticeDet_map_linearEquiv (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     (A : E ≃ₗ[ℝ] E) :
     latticeDet (L.map ((A : E →ₗ[ℝ] E).restrictScalars ℤ)) =
       |LinearMap.det (A : E →ₗ[ℝ] E)| * latticeDet L :=
   latticeDet_map_linearMap L _ A.isUnit_det'.ne_zero
 
-/-- **Determinant and covolume.** For a full-rank lattice `L`, `latticeDet L` is the covolume
-of `L` for the volume of the inner product space `E`. -/
+/-- **Determinant and covolume.** Let $E$ be a finite-dimensional real inner product space, with its
+volume measure, and $L \subseteq E$ a discrete $\mathbb{Z}$-submodule of full rank (its real span is
+$E$). Then $\det L$ is the covolume of $L$, the volume of a fundamental domain for the action of $L$
+on $E$ by translations, where $\det$ denotes the determinant of a lattice (the square root of the
+determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a
+$\mathbb{Z}$-submodule that is not discrete). -/
 theorem latticeDet_eq_covolume [MeasurableSpace E] [BorelSpace E] (L : Submodule ℤ E)
     [DiscreteTopology L] [IsZLattice ℝ L] : latticeDet L = ZLattice.covolume L := by
   set b := finBasis ℤ L
