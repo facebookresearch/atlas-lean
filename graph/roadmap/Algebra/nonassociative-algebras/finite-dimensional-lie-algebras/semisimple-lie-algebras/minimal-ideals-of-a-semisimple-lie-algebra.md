@@ -18,15 +18,13 @@ This is an internal direct product of Lie ideals. Each ideal $I$ of $\mathfrak g
 
 ## Proof depends on
 
+
 - [Invariance of trace forms and of the Killing form](../../killing-form-associative.md)
 - [The Killing form of an ideal is the restriction of the Killing form](killing-form-of-an-ideal.md)
 - [Cartan's criterion for solvability](cartan-criterion-for-solvability.md)
 - [Simple Lie algebra](../../simple-lie-algebra.md)
 - [Cartan's criterion for a zero solvable radical in characteristic zero](../../semisimplicity-criterion-killing.md)
-
-## Expansion
-
-Attach the ideal property of the orthogonal complement for an invariant form (Milne, Lemma 4.6, p. 41) as a proof prerequisite.
+- [Orthogonal complements of Lie ideals for invariant forms](ideal-orthogonal-complement.md)
 
 ## Sources
 
