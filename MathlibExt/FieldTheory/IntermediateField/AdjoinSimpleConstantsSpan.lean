@@ -35,6 +35,7 @@ public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Basic
 import Mathlib.FieldTheory.AlgebraicClosure
 import Mathlib.FieldTheory.Perfect
 import Mathlib.LinearAlgebra.Lagrange
+import MathlibExt.RingTheory.IntegralClosure.IsIntegralSubring
 
 @[expose] public section
 
@@ -44,55 +45,6 @@ open scoped IntermediateField
 namespace AdjoinSimpleConstantsAux
 
 variable {K : Type*} [Field K] [Algebra ℂ K]
-
-omit [Algebra ℂ K] in
-private theorem isIntegral_subring_iff (T : Subring K) (y : K) :
-    IsIntegral ↥T y ↔ ∃ p : K[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 := by
-  constructor
-  · rintro ⟨p, hm, hp⟩
-    refine ⟨p.map (algebraMap ↥T K), hm.map _, fun n ↦ ?_, ?_⟩
-    · rw [Polynomial.coeff_map]; exact (p.coeff n).2
-    · rwa [Polynomial.eval_map]
-  · rintro ⟨p, hm, hc, hp⟩
-    have hl : p ∈ Polynomial.lifts (algebraMap ↥T K) := by
-      rw [Polynomial.lifts_iff_coeff_lifts]
-      intro n; exact ⟨⟨p.coeff n, hc n⟩, rfl⟩
-    obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hl hm
-    refine ⟨q, hqm, ?_⟩
-    rw [← Polynomial.eval_map, hq, hp]
-
-omit [Algebra ℂ K] in
-private theorem isIntegral_subalgebra_iff {R₀ : Type*} [CommRing R₀] [Algebra R₀ K]
-    (T : Subalgebra R₀ K) (y : K) :
-    IsIntegral ↥T y ↔ ∃ p : K[X], p.Monic ∧ (∀ n, p.coeff n ∈ T) ∧ p.eval y = 0 := by
-  constructor
-  · rintro ⟨p, hm, hp⟩
-    refine ⟨p.map (algebraMap ↥T K), hm.map _, fun n ↦ ?_, ?_⟩
-    · rw [Polynomial.coeff_map]; exact (p.coeff n).2
-    · rwa [Polynomial.eval_map]
-  · rintro ⟨p, hm, hc, hp⟩
-    have hl : p ∈ Polynomial.lifts (algebraMap ↥T K) := by
-      rw [Polynomial.lifts_iff_coeff_lifts]
-      intro n; exact ⟨⟨p.coeff n, hc n⟩, rfl⟩
-    obtain ⟨q, hq, -, hqm⟩ := Polynomial.lifts_and_degree_eq_and_monic hl hm
-    refine ⟨q, hqm, ?_⟩
-    rw [← Polynomial.eval_map, hq, hp]
-
-omit [Algebra ℂ K] in
-private theorem isIntegral_adjoin_iff_closure {R₀ : Type*} [CommRing R₀] [Algebra R₀ K]
-    (B : Set K) (y : K) :
-    IsIntegral ↥(Algebra.adjoin R₀ B) y ↔
-      IsIntegral ↥(Subring.closure (Set.range (algebraMap R₀ K) ∪ B)) y := by
-  rw [isIntegral_subalgebra_iff, isIntegral_subring_iff]
-  simp only [Algebra.mem_adjoin_iff]
-
-omit [Algebra ℂ K] in
-private theorem isIntegral_of_isIntegral_adjoin_singleton {A : Type*} [CommRing A]
-    [Algebra A K] {r z : K}
-    (hr : IsIntegral A r) (hz : IsIntegral ↥(Algebra.adjoin A {r}) z) : IsIntegral A z := by
-  haveI : Algebra.IsIntegral A ↥(Algebra.adjoin A {r}) :=
-    Algebra.IsIntegral.adjoin fun _ h ↦ by rw [Set.mem_singleton_iff] at h; rw [h]; exact hr
-  exact isIntegral_trans z hz
 
 private theorem range_algebraMap_subfield (F : IntermediateField ℚ ℂ) :
     Set.range (algebraMap ↥F K) = ⇑(algebraMap ℂ K) '' (F : Set ℂ) := by
@@ -308,7 +260,7 @@ private theorem mem_span_RSet_of_adjoin_simple (hBS : B ⊆ S) {c : ℂ} (hc : I
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [pb.coe_basis, hpbg]
 
-  obtain ⟨P, hPm, hPc, hPx⟩ := (isIntegral_subalgebra_iff _ x).mp hxint
+  obtain ⟨P, hPm, hPc, hPx⟩ := (Subalgebra.isIntegral_iff_exists_monic _ x).mp hxint
   set d := P.natDegree
   choose pc hpc hpcφ using fun n ↦ exists_lift_of_mem_adjoin F B hBS hc (hPc n)
   have hw : x' ^ d + ∑ n ∈ Finset.range d, pc n * x' ^ n = 0 := by
@@ -346,7 +298,7 @@ private theorem mem_span_RSet_of_adjoin_simple (hBS : B ⊆ S) {c : ℂ} (hc : I
       have := hpcφ n (φ r hr)
       rwa [hφg] at this
     have hT : IsIntegral ↥T (φ r hr x') := by
-      rw [isIntegral_subalgebra_iff]
+      rw [Subalgebra.isIntegral_iff_exists_monic]
       refine ⟨X ^ d + ∑ n ∈ Finset.range d, C (φ r hr (pc n)) * X ^ n, ?_, ?_, ?_⟩
       · apply Polynomial.monic_X_pow_add
         refine (Polynomial.degree_sum_le _ _).trans_lt ?_
@@ -368,7 +320,7 @@ private theorem mem_span_RSet_of_adjoin_simple (hBS : B ⊆ S) {c : ℂ} (hc : I
         rw [← map_pow]
         simp_rw [← map_pow, ← map_mul]
         rw [← map_sum, ← map_add, hw, map_zero]
-    exact isIntegral_of_isIntegral_adjoin_singleton hrint hT
+    exact IsIntegral.of_isIntegral_adjoin_singleton hrint hT
 
   have hZ2 : ∀ r hr, φ r hr x' = ∑ i, (y i : K) * r ^ (i : ℕ) := by
     intro r hr
@@ -432,12 +384,12 @@ private theorem mem_KFld_iff_closure (z : K) :
 private theorem isIntegral_TRng_iff_closure (z : K) :
     IsIntegral ↥(TRng F B) z ↔
       IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ K) '' (F : Set ℂ) ∪ B)) z := by
-  rw [isIntegral_adjoin_iff_closure, range_algebraMap_subfield]
+  rw [Algebra.isIntegral_adjoin_iff_closure, range_algebraMap_subfield]
 
 private theorem isIntegral_adjoin_iff_closure' (E₀ : IntermediateField ↥F ℂ) (z : K) :
     IsIntegral ↥(Algebra.adjoin ↥E₀ B) z ↔
       IsIntegral ↥(Subring.closure (⇑(algebraMap ℂ K) '' (E₀ : Set ℂ) ∪ B)) z := by
-  rw [isIntegral_adjoin_iff_closure, range_algebraMap_subfield']
+  rw [Algebra.isIntegral_adjoin_iff_closure, range_algebraMap_subfield']
 
 end AdjoinSimpleConstantsAux
 
