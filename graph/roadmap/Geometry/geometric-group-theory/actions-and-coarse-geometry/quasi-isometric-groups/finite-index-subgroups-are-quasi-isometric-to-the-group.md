@@ -13,10 +13,13 @@ Let $G$ be a group and let $H\le G$ be a subgroup of finite index. Then $H$ is f
 
 - [The Švarc–Milnor lemma](../orbit-maps/exists-generators.md)
 - [Schreier's lemma: finite-index subgroups of finitely generated groups are finitely generated](../../../../GroupTheory/free-groups/free-groups-and-actions-on-trees/schreier-lemma.md)
+- [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md)
 
 Further prerequisites to separate are described under Expansion.
 
 ## Expansion
+
+The linked Švarc–Milnor lemma needs a proper geodesic space, and $(G,d_S)$ is only $(1,1)$-quasi-geodesic. Separate the geometric realisation of the Cayley graph of a finite generating set (Löh, Definition 4.3.6): a proper geodesic metric space in which the vertex inclusion $(G,d_S)\to|\operatorname{Cay}(G,S)|$ is an isometric embedding and a quasi-isometry (Löh, Proposition 4.3.8); the proper discontinuity and cocompactness of the action of a finite-index subgroup $H$ on it; and the composition of the resulting quasi-isometries. Löh instead applies her quasi-geodesic Švarc–Milnor lemma (Proposition 4.4.1) to $(G,d_S)$ directly.
 
 - Prove that if a group $\Gamma$ acts by isometries on a non-empty $(c,b)$-quasi-geodesic space $X$, with $c,b>0$, and some $B\subseteq X$ of finite diameter has $\Gamma\cdot B=X$ and finite set $T=\{\gamma\in\Gamma : \gamma B'\cap B'\ne\emptyset\}$, where $B'$ is the set of points within distance $2b$ of $B$, then $T$ generates $\Gamma$ (Löh, 2022, Proposition 4.4.1).
 - Prove that under the same hypotheses every [orbit](../../../../GroupTheory/permutation-groups/group-actions/orbit.md) map $\gamma\mapsto\gamma x$ is a quasi-isometry for any word metric of a finite generating set of $\Gamma$ (Löh, 2022, Proposition 4.4.1).
