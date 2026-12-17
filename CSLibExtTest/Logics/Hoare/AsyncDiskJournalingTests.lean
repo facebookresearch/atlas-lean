@@ -41,8 +41,9 @@ private def journaled : Disk 4 (Record ℕ) := fun i =>
 
 -- Recovery replays the committed update at its home address and keeps the journal records.
 example : ((writeAheadDataJournaling 4 ℕ).recover [0, 1, 2] journaled).map
-    (fun disk => (read disk 0, read disk 3)) =
-      some (some (.begin 1), some (.contents .data 7)) := by
+    (fun disk => (read disk 0, read disk 1, read disk 2, read disk 3)) =
+      some (some (.begin 1), some (.payload 1 update), some (.commit 1),
+        some (.contents .data 7)) := by
   have hok : [0, 1, 2].Nodup ∧ ∀ transaction ∈ [((1 : ℕ), [update])],
       ∀ u ∈ transaction.2, u.home ∉ [0, 1, 2] := by
     decide
