@@ -27,7 +27,7 @@ also gives the unique minimiser $p$ of $d(p, \cdot)$.
 
 ## Depends on
 
-- [Binary relative entropy](binary-relative-entropy.md)
+- [Binary Relative Entropy](binary-relative-entropy-2.md)
 
 ## Proof depends on
 

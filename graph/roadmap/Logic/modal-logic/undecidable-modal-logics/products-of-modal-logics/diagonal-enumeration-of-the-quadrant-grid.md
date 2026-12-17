@@ -12,11 +12,11 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. “$\mathrm{pair}$ is one-one and onto.” “Let $\# : \omega \times \omega \to \omega$ denote the inverse of the function $\mathrm{pair}$.” — Gabelaia et al., §5.1, p. 14, authors’ copy.
+The source's claims beyond the statement above. Gabelaia et al. note that $\mathrm{pair}$ is a bijection and write $\# : \omega \times \omega \to \omega$ for its inverse (§5.1, p. 14, authors’ copy).
 
-Wall: “the pairs of the form $\langle 0,n\rangle$”; $\mathrm{left}_n$, “when $\mathrm{pair}(n)$ is not on the wall”: “the $\#$ of the left neighbour of $\mathrm{pair}(n)$”. — Kurucz, §3.4, p. 38, author’s copy.
+Kurucz calls the pairs $\langle 0,n\rangle$ the wall and, for $\mathrm{pair}(n)$ off the wall, takes $\mathrm{left}_n$ to be the $\#$ of the left neighbour of $\mathrm{pair}(n)$ (§3.4, p. 38, author’s copy).
 
-“For every $n < \omega$, let $\mathrm{plane}_n = \{\langle i,j\rangle \mid \#(i,j) \leq n\}$.” — Kurucz, §3.4, p. 40, author’s copy.
+Kurucz sets $\mathrm{plane}_n = \{\langle i,j\rangle \mid \#(i,j) \leq n\}$ for each $n < \omega$ (§3.4, p. 40, author’s copy).
 
 ## Sources
 

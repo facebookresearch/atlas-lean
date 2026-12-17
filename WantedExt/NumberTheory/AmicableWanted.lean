@@ -36,14 +36,4 @@ set_option autoImplicit false
 
 namespace MathlibExt.NumberTheory.AmicableWanted
 
-/-- **Theorem 5**: for positive integers `α, β`,
-`M(x) = o(x)` as `x → ∞`.
-
-Source: Stoyan Dimitrov, "Generalizations of Amicable
-Numbers", Journal of Integer Sequences 28 (2025), Article
-25.4.2, Theorem 5. -/
-theorem_wanted multiamicablePairCount_isLittleO (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) :
-    (fun x : ℕ => (multiamicablePairCount α β x : ℝ)) =o[Filter.atTop]
-      fun x : ℕ => (x : ℝ)
-
 end MathlibExt.NumberTheory.AmicableWanted

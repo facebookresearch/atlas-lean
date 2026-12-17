@@ -232,6 +232,7 @@ theorem qFactor_eq_sum_prod (S : Finset {i : Fin n // i ∉ L}) (v : {i : Fin n 
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hy
     exact hval y hy
 
+omit [DecidableEq α] in
 theorem qFactor_univ : b.qFactor L univ = b.observedLaw L := by  -- TR p. 19
   funext v
   unfold qFactor observedLaw
@@ -244,6 +245,7 @@ theorem qFactor_univ : b.qFactor L univ = b.observedLaw L := by  -- TR p. 19
     exact a.2
   · intro h
     exact ⟨⟨i, h⟩, rfl⟩
+omit [DecidableEq α] in
 theorem qFactor_empty (v : {i : Fin n // i ∉ L} → α) : b.qFactor L ∅ v = 1 := by  -- TR p. 19
   have h : ∀ (p : (Fin n → α) → ℝ) (x : Fin n → α), marginal p ∅ x = ∑ y, p y := by
     intro p x
@@ -252,6 +254,7 @@ theorem qFactor_empty (v : {i : Fin n // i ∉ L} → α) : b.qFactor L ∅ v = 
   unfold qFactor
   rw [Finset.map_empty, Finset.coe_empty, h]
   exact (b.mutilateSet _ _).sum_joint
+omit [DecidableEq α] in
 theorem qFactor_nonneg (S : Finset {i : Fin n // i ∉ L}) (v : {i : Fin n // i ∉ L} → α) :
     0 ≤ b.qFactor L S v := by
   unfold qFactor
