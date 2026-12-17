@@ -15,7 +15,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.WithDensity
 
-/-! # The Lifshitz–Slyozov–Wagner theory of Ostwald ripening and its non-self-similar behavior -/
+/-! # Self-similar and non-self-similar Ostwald ripening in the Lifshitz–Slyozov–Wagner model -/
 
 @[expose] public section
 
@@ -46,11 +46,11 @@ $0$ gives $0$, and an integral of a function that is not integrable is taken to 
 Source: B. Niethammer and R. L. Pego, *Non-self-similar behavior in the LSW theory of Ostwald
 ripening*, Journal of Statistical Physics 95 (1999), no. 5–6, 867–902,
 https://doi.org/10.1023/a:1004546215920, read in the version arXiv:cond-mat/9808036v2, Sec. 1,
-eqs. (1)–(3) (the equations in the volume variable); I. M. Lifshitz and V. V. Slyozov, *The
-kinetics of precipitation from supersaturated solid solutions*, Journal of Physics and Chemistry
-of Solids 19 (1961), no. 1–2, 35–50, https://doi.org/10.1016/0022-3697(61)90054-3
-(not read; unverified), for the radius form. The cited sources do not state the measure-valued
-weak formulation; it is a choice of this definition. -/
+eqs. (1)–(3) (the equations in the volume variable); I. M. Lifshitz and V. V. Slyozov, *The kinetics
+of precipitation from supersaturated solid solutions*, Journal of Physics and Chemistry of Solids 19
+(1961), no. 1–2, 35–50, https://doi.org/10.1016/0022-3697(61)90054-3 (not read; unverified),
+credited in Sec. 1 of Niethammer and Pego for the radius form. The cited sources do not state the
+measure-valued weak formulation; it is a choice of this definition. -/
 def IsLSWWeakSolution (α : ℝ) (μ : ℝ → Measure ℝ) : Prop :=
   let Rbar : Measure ℝ → ℝ := fun ν => (∫ R, R ∂ν) / (ν univ).toReal
   let vel : ℝ → ℝ → ℝ := fun Rb R => α / R * (1 / Rb - 1 / R)
@@ -87,13 +87,13 @@ https://doi.org/10.1023/a:1004546215920, read in the version arXiv:cond-mat/9808
 eqs. (11)–(20) and Lemma 4.2, in the volume variable rescaled by the largest volume. The cited
 sources do not state the family in the radius variable rescaled by the mean radius, its
 parametrization by $\gamma$, or the edge exponent $p(\gamma)$; they are part of the statement to
-prove. I. M. Lifshitz and V. V. Slyozov, *The kinetics of precipitation from
-supersaturated solid solutions*, Journal of Physics and Chemistry of Solids 19 (1961), no. 1–2,
-35–50, https://doi.org/10.1016/0022-3697(61)90054-3 (not read; unverified), and C. Wagner,
-*Theorie der Alterung von Niederschlägen durch Umlösen (Ostwald-Reifung)*, Zeitschrift für
-Elektrochemie, Berichte der Bunsengesellschaft für physikalische Chemie 65 (1961), no. 7–8,
-581–591, https://doi.org/10.1002/bbpc.19610650704 (not read; unverified), are credited there
-with the classical profile. -/
+prove. I. M. Lifshitz and V. V. Slyozov, *The kinetics of precipitation from supersaturated solid
+solutions*, Journal of Physics and Chemistry of Solids 19 (1961), no. 1–2, 35–50,
+https://doi.org/10.1016/0022-3697(61)90054-3 (not read; unverified), and C. Wagner, *Theorie der
+Alterung von Niederschlägen durch Umlösen (Ostwald-Reifung)*, Zeitschrift für Elektrochemie,
+Berichte der Bunsengesellschaft für physikalische Chemie 65 (1961), no. 7–8, 581–591,
+https://doi.org/10.1002/bbpc.19610650704 (not read; unverified), are credited with the classical
+profile in Secs. 1 and 4 of Niethammer and Pego. -/
 public theorem_wanted lsw_self_similar_family (α : ℝ) (hα : 0 < α) (γ : ℝ) (hγ : 0 < γ)
     (hγ' : γ ≤ 4 / 9) (zγ : ℝ) (hzγ : 0 < zγ) (hroot : γ * zγ ^ 3 - 3 * zγ + 3 = 0)
     (hfirst : ∀ z ∈ Ioo 0 zγ, 0 < γ * z ^ 3 - 3 * z + 3) :
@@ -210,7 +210,7 @@ public theorem_wanted niethammerPego_no_classical_limit (v : ℝ → ℝ → ℝ
 solution of the LSW equations as volume rankings with no atom at the largest initial volume, let
 $\psi$ be its rescaled distribution, let $p > 0$, and let $\Psi_p$ be the stationary rescaled
 profile with $\kappa = 1 + 1/p$. If $\psi(t, u) \to \Psi_p(u)$ as $t \to \infty$ for every
-$u \in [0, 1]$, then $\psi(0, \cdot)$ is regularly varying at $0$ with exponent $p$:
+$u \in [0, 1]$, then $\psi(0, \cdot)$ varies regularly at $0$, with exponent $p$:
 $\psi(0, \lambda x) / (\lambda^p \psi(0, x)) \to 1$ as $x \to 0^+$ for every $\lambda > 0$. This is
 written here, equivalently, as: $x \mapsto \psi(0, 1/x)$ is regularly varying at infinity with
 index $-p$, that is, $\psi(0, 1/x) = x^{-p} L(x)$ for all large $x$ with $L$ eventually positive
@@ -239,9 +239,9 @@ $$I(t) = \frac{1}{\psi(t, 1)} \int_0^1 \frac13 (1 - u)^{-2/3} \psi(t, u)\, du ,$
 which equals $1 - 1/(3\kappa)$ for the source's mean-field parameter $\kappa$ (eq. (24)), and
 assume $I(t) \to c$ as $t \to \infty$ with $c \in (\tfrac23, 1]$, that is,
 $\kappa \to \kappa^* \in (1, \infty]$. Put $p = 3(1 - c) / (3c - 2)$, which is $1/(\kappa^* - 1)$.
-Then $\psi(t, u)$ converges as $t \to \infty$ for every $u \in [0, 1]$ if and only if
-$x \mapsto \psi(0, 1/x)$ is regularly varying at infinity with index $-p$, that is, if and only if
-$\psi(0, \cdot)$ is regularly varying at $0$ with exponent $p$.
+Then $\psi(t, u)$ converges as $t \to \infty$ for every $u \in [0, 1]$ exactly when
+$x \mapsto \psi(0, 1/x)$ is regularly varying at infinity with index $-p$, that is, exactly when
+$\psi(0, \cdot)$ varies regularly at $0$, with exponent $p$.
 
 The powers are real powers, division by $0$ gives $0$, and the source states convergence in the
 time $\tau = \ln(\bar v(t) / \bar v(0))$, which increases to $\infty$ with $t$
@@ -272,8 +272,8 @@ $\tau = \ln(\bar v(t) / \bar v(0))$, which increases to $\infty$ with $t$ (Propo
 
 Source: B. Niethammer and R. L. Pego, *Non-self-similar behavior in the LSW theory of Ostwald
 ripening*, Journal of Statistical Physics 95 (1999), no. 5–6, 867–902,
-https://doi.org/10.1023/a:1004546215920, read in the version arXiv:cond-mat/9808036v2, Sec. 6,
-p. 29 (a bounded function $h_0$ that is not locally flat at infinity), from Corollary 5.3 and
+https://doi.org/10.1023/a:1004546215920, read in the version arXiv:cond-mat/9808036v2, Sec. 6, p. 29
+(a bounded function $h_0$ that is not locally flat at infinity), from Corollary 5.3 and
 Theorem 5.10. -/
 public theorem_wanted niethammerPego_no_limit (v : ℝ → ℝ → ℝ) (θ : ℝ → ℝ)
     (hv : IsLSWVolumeRankingSolution v θ) (htip : ∀ φ ∈ Ioc (0 : ℝ) 1, v 0 φ < v 0 0)

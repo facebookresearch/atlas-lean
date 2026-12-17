@@ -42,9 +42,10 @@ condition only, and the value of $h$ at $y$ is that of the real functions ($|0|^
 
 Source: D. C. Brydges and P. A. Martin, *Coulomb systems at low density: a review*, Journal of
 Statistical Physics 96 (1999), no. 5–6, 1163–1330, https://doi.org/10.1023/a:1004600603161,
-arXiv:cond-mat/9904122v1, Sec. II.B, p. II–3 (the walls of the container are grounded, so that
-electrostatic potentials vanish on the boundary). The cited source does not state the encoding
-through a harmonic correction; it is a choice of this definition. -/
+arXiv:cond-mat/9904122v1, Sec. II.B, p. II–3, which describes the boundary condition behind
+Theorem II.1 as a conducting box held at zero potential: every Coulomb potential is required to be
+$0$ on the boundary of the box. The cited source does not state the encoding through a harmonic
+correction; it is a choice of this definition. -/
 def IsGroundedCubeCoulombKernel (L : ℝ)
     (V : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ) : Prop :=
   let Λ : Set (EuclideanSpace ℝ (Fin 3)) := {x | ∀ i, -L < x i ∧ x i < L}
@@ -92,14 +93,16 @@ of grounded Coulomb kernels $V_L$, $L > 0$:
 
 Source: D. C. Brydges and P. A. Martin, *Coulomb systems at low density: a review*, Journal of
 Statistical Physics 96 (1999), no. 5–6, 1163–1330, https://doi.org/10.1023/a:1004600603161,
-arXiv:cond-mat/9904122v1, Sec. II.B, Theorem II.1 with (2.10)–(2.13), crediting D. C. Brydges and
-P. Federbush, *Debye screening*, Communications in Mathematical Physics 73 (1980), no. 3,
-197–246, https://doi.org/10.1007/bf01197700, p. 199 for the boundary conditions
-(not read; unverified), together with work of Brydges, Imbrie and Brydges–Kennedy. The cited
-sources do not state the Debye sphere assumptions through one constant $\delta$ (they write
-$z \lambda^3 \ll 1$ and $z \ell_D^3 e^{-\beta / (2\lambda)} \gg 1$), the lower bound
-$m \ell_D \ge c$ on the decay rate (they state decay on a length scale comparable to $\ell_D$),
-or the energy without self-energy terms; they are part of the statement to prove. -/
+arXiv:cond-mat/9904122v1, Sec. II.B, Theorem II.1 with (2.10)–(2.13), pp. II–3 and II–4. The survey
+refers to D. C. Brydges and P. Federbush, *Debye screening*, Communications in Mathematical Physics
+73 (1980), no. 3, 197–246, https://doi.org/10.1007/bf01197700, p. 199, for the boundary conditions
+(not read; unverified), and on p. II–4 it attributes Theorem II.1 to a combination of results of
+Brydges (1978), Brydges–Federbush (1980), Imbrie (1983) and Brydges–Kennedy (1987) (none read;
+unverified). The statement below is the claim of Theorem II.1 as reported there, to be proved here.
+The cited sources do not state the Debye sphere assumptions through one constant $\delta$ (they
+write $z \lambda^3 \ll 1$ and $z \ell_D^3 e^{-\beta / (2\lambda)} \gg 1$), the lower bound
+$m \ell_D \ge c$ on the decay rate (they state decay on a length scale comparable to $\ell_D$), or
+the energy without self-energy terms; they are part of the statement to prove. -/
 public theorem_wanted brydgesFederbush_debye_screening :
     ∃ δ c : ℝ, 0 < δ ∧ 0 < c ∧
       ∀ β lam z : ℝ, 0 < β → 0 < lam → 0 < z →
