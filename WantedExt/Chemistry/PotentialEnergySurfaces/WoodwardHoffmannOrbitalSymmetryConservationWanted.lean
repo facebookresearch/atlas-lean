@@ -25,65 +25,72 @@ public import Mathlib.Topology.Instances.Matrix
 
 namespace WantedExt.Chemistry.PotentialEnergySurfaces
 
-/-- The aufbau closed shell with `M` doubly occupied orbitals of the one-electron matrix `A` is
-gapped, `ε_M < ε_{M+1}` (eigenvalues `ε₁ ≤ ⋯ ≤ εₙ` listed with multiplicity as roots of the
-characteristic polynomial): some energy `c`, not itself an eigenvalue, has exactly `M`
-eigenvalues below it. -/
+/-- **Gapped closed shell.** For a real $n\times n$ matrix $A$ (a one-electron matrix) and a
+natural number $M$ of doubly occupied orbitals: some real $c$ that is not a root of the
+characteristic polynomial of $A$ has exactly $M$ roots, counted with multiplicity, below it.
+
+Source: R. B. Woodward and R. Hoffmann, *The Conservation of Orbital Symmetry*, Angewandte Chemie
+International Edition in English 8 (1969) (abstract, p. 781), <https://doi.org/10.1002/anie.196907811>;
+the closed-shell gap condition is credited to the body of the same article
+(not read; unverified). -/
 def HasClosedShellGap {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (M : ℕ) : Prop :=
   ∃ c : ℝ, (A.charpoly.roots.filter (· < c)).card = M ∧ c ∉ A.charpoly.roots
 
-/-- The occupied orbital space of `A` for `M` doubly occupied orbitals: the sum of the
-eigenspaces of the eigenvalues `μ` with at most `M` eigenvalues (with multiplicity) `≤ μ`. Under
-the gap condition `HasClosedShellGap A M` and for symmetric `A` this is the span of the
-eigenvectors of the `M` lowest eigenvalues, the range of the occupied spectral projector. -/
-noncomputable def occupiedSpace {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (M : ℕ) :
-    Submodule ℝ (Fin n → ℝ) :=
-  ⨆ (μ : ℝ) (_ : (A.charpoly.roots.filter (· ≤ μ)).card ≤ M),
-    Module.End.eigenspace (Matrix.toLin' A) μ
+/-- **Equal symmetry content of the occupied spaces.** Let a group $C$ act on $\mathbb R^n$
+through orthogonal matrices $\rho(g)$. For a real $n\times n$ matrix $B$ and $M\in\mathbb N$, let
+the occupied space $O_M(B)$ be the sum of the eigenspaces of $B$ for the reals $\mu$ with at most
+$M$ roots (counted with multiplicity) of the characteristic polynomial at most $\mu$. The real
+matrices $A$ and $A'$ have occupied spaces of equal symmetry content for $M$ when, for every
+finite-dimensional real representation $\sigma$ of $C$ on a space $X$, the span of the linear maps
+$T:X\to\mathbb R^n$ with $T\sigma(g)=\rho(g)T$ for all $g$ and range inside $O_M(A)$ has the same
+dimension as the corresponding span for $O_M(A')$.
 
-/-- For a finite-dimensional real representation `σ` of `C` on `X` and an orthogonal
-representation `ρ` of `C` on `ℝⁿ`, the dimension of the space of `C`-equivariant linear maps
-`X → ℝⁿ` with range inside the subspace `S`. When `S` is `ρ`-invariant and `σ` is irreducible,
-this is the multiplicity of `σ` in `S` times `dim End_C(σ)`; so these numbers, for all `σ`,
-determine the multiplicities of all irreducible representations in `S`. -/
-noncomputable def equivariantHomDim {n : ℕ} {C : Type*} [Group C]
-    (ρ : C →* Matrix.orthogonalGroup (Fin n) ℝ) {X : Type*} [AddCommGroup X] [Module ℝ X]
-    (σ : Representation ℝ C X) (S : Submodule ℝ (Fin n → ℝ)) : ℕ :=
-  Module.finrank ℝ (Submodule.span ℝ {T : X →ₗ[ℝ] (Fin n → ℝ) |
-    (∀ g : C, T ∘ₗ σ g = Matrix.toLin' (ρ g : Matrix (Fin n) (Fin n) ℝ) ∘ₗ T) ∧
-      LinearMap.range T ≤ S})
-
-/-- Part 1 (orbital symmetry conservation). Let `C` be a finite group with an orthogonal
-representation `ρ` on `ℝⁿ`, and `s ↦ h(s)` a continuous family on `[0, 1]` of real symmetric
-one-electron matrices commuting with every `ρ(g)`. Fix `1 ≤ M < n` and assume the gap condition
-`ε_M(s) < ε_{M+1}(s)` for all `s ∈ [0, 1]`. Then the representation of `C` on the occupied space
-`ran P(s)` has `s`-independent irreducible content: for every finite-dimensional real
-representation `σ` of `C` (in particular every irreducible one) the dimension of
-`Hom_C(σ, ran P(s))` is independent of `s`, equivalently the multiplicity of every irreducible
-representation in `ran P(s)` is constant.
-
-Sources: R. B. Woodward and Roald Hoffmann, *The Conservation of Orbital Symmetry*, Angewandte
-Chemie International Edition in English 8 (1969) 781–853,
+Source: R. B. Woodward and R. Hoffmann, *The Conservation of Orbital Symmetry*, Angewandte Chemie
+International Edition in English 8 (1969) (abstract, p. 781), which states that concerted
+reactions proceed easily when reactant and product orbitals match in symmetry,
 <https://doi.org/10.1002/anie.196907811>. -/
+def HaveSameOccupiedSymmetry {n : ℕ} {C : Type*} [Group C]
+    (ρ : C →* Matrix.orthogonalGroup (Fin n) ℝ) (A A' : Matrix (Fin n) (Fin n) ℝ) (M : ℕ) :
+    Prop :=
+  let occ : Matrix (Fin n) (Fin n) ℝ → Submodule ℝ (Fin n → ℝ) := fun B =>
+    ⨆ (μ : ℝ) (_ : (B.charpoly.roots.filter (· ≤ μ)).card ≤ M),
+      Module.End.eigenspace (Matrix.toLin' B) μ
+  ∀ (X : Type) [AddCommGroup X] [Module ℝ X] [FiniteDimensional ℝ X]
+    (σ : Representation ℝ C X),
+    let homDim : Submodule ℝ (Fin n → ℝ) → ℕ := fun S =>
+      Module.finrank ℝ (Submodule.span ℝ {T : X →ₗ[ℝ] (Fin n → ℝ) |
+        (∀ g : C, T ∘ₗ σ g = Matrix.toLin' (ρ g : Matrix (Fin n) (Fin n) ℝ) ∘ₗ T) ∧
+          LinearMap.range T ≤ S})
+    homDim (occ A) = homDim (occ A')
+
+/-- **Woodward–Hoffmann orbital symmetry conservation.** Let $C$ be a finite group acting on
+$\mathbb R^n$ through orthogonal matrices $\rho(g)$, and let $s\mapsto h(s)$ be a family of real
+symmetric $n\times n$ matrices, continuous on $[0,1]$, commuting with every $\rho(g)$. Let
+$1\le M<n$ and assume that $h(s)$ has a gapped closed shell for $M$ for every $s\in[0,1]$. Then for
+all $s,s'\in[0,1]$ the occupied spaces of $h(s)$ and $h(s')$ have equal symmetry content for $M$.
+
+Source: R. B. Woodward and R. Hoffmann, *The Conservation of Orbital Symmetry*, Angewandte Chemie
+International Edition in English 8 (1969) (abstract, p. 781), which states that orbital symmetry
+is conserved in concerted reactions, <https://doi.org/10.1002/anie.196907811>; the one-electron
+model with a gap along a symmetric path is credited to the body of the same article
+(not read; unverified). -/
 public theorem_wanted orbitalSymmetry_conserved {n : ℕ} {C : Type*} [Group C] [Fintype C]
     (ρ : C →* Matrix.orthogonalGroup (Fin n) ℝ) (h : ℝ → Matrix (Fin n) (Fin n) ℝ)
     (hcont : ContinuousOn h (Set.Icc 0 1)) (hsymm : ∀ s, (h s).IsSymm)
     (hcomm : ∀ (g : C) (s : ℝ), (ρ g : Matrix (Fin n) (Fin n) ℝ) * h s = h s * ρ g)
     (M : ℕ) (hM : 1 ≤ M) (hMn : M < n)
-    (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasClosedShellGap (h s) M)
-    (X : Type) [AddCommGroup X] [Module ℝ X] [FiniteDimensional ℝ X]
-    (σ : Representation ℝ C X) :
-    ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ s' ∈ Set.Icc (0 : ℝ) 1,
-      equivariantHomDim ρ σ (occupiedSpace (h s) M) =
-        equivariantHomDim ρ σ (occupiedSpace (h s') M)
+    (hgap : ∀ s ∈ Set.Icc (0 : ℝ) 1, HasClosedShellGap (h s) M) :
+    ∀ s ∈ Set.Icc (0 : ℝ) 1, ∀ s' ∈ Set.Icc (0 : ℝ) 1, HaveSameOccupiedSymmetry ρ (h s) (h s') M
 
-/-- Part 1, corollary (symmetry-forbidden reactions). In the setting of
-`orbitalSymmetry_conserved`, but assuming the gap only at the reactant `s = 0` and the product
-`s = 1`: if the occupied spaces at `s = 0` and `s = 1` differ in the irreducible content seen by
-some representation `σ`, then the gap closes at some `s ∈ [0, 1]`.
+/-- **Symmetry-forbidden reactions.** With $C$, $\rho$, $h$ and $M$ as in the conservation
+statement (the family symmetric for every $s$ and commuting with every $\rho(g)$), assume gapped
+closed shells for $M$ only at $s=0$ and $s=1$. If the occupied spaces of $h(0)$ and $h(1)$ do not
+have equal symmetry content for $M$, then $h(s)$ has no gapped closed shell for $M$ for some
+$s\in[0,1]$.
 
-Sources: R. B. Woodward and Roald Hoffmann, *The Conservation of Orbital Symmetry*, Angewandte
-Chemie International Edition in English 8 (1969) 781–853,
+Source: R. B. Woodward and R. Hoffmann, *The Conservation of Orbital Symmetry*, Angewandte Chemie
+International Edition in English 8 (1969) (abstract, p. 781), which states that concerted
+reactions proceed with difficulty when reactant and product orbitals do not match in symmetry,
 <https://doi.org/10.1002/anie.196907811>. -/
 public theorem_wanted gap_closes_of_symmetry_mismatch {n : ℕ} {C : Type*} [Group C]
     [Fintype C] (ρ : C →* Matrix.orthogonalGroup (Fin n) ℝ) (h : ℝ → Matrix (Fin n) (Fin n) ℝ)
@@ -91,54 +98,51 @@ public theorem_wanted gap_closes_of_symmetry_mismatch {n : ℕ} {C : Type*} [Gro
     (hcomm : ∀ (g : C) (s : ℝ), (ρ g : Matrix (Fin n) (Fin n) ℝ) * h s = h s * ρ g)
     (M : ℕ) (hM : 1 ≤ M) (hMn : M < n)
     (hgap₀ : HasClosedShellGap (h 0) M) (hgap₁ : HasClosedShellGap (h 1) M)
-    (X : Type) [AddCommGroup X] [Module ℝ X] [FiniteDimensional ℝ X]
-    (σ : Representation ℝ C X)
-    (hdiff : equivariantHomDim ρ σ (occupiedSpace (h 0) M) ≠
-      equivariantHomDim ρ σ (occupiedSpace (h 1) M)) :
+    (hdiff : ¬ HaveSameOccupiedSymmetry ρ (h 0) (h 1) M) :
     ∃ s ∈ Set.Icc (0 : ℝ) 1, ¬ HasClosedShellGap (h s) M
 
-/-- The cyclic Hückel matrix `h = α I + β A` of a ring of `n` orbitals with resonance signs
-`σ_i ∈ {±1}`: `A_{i,i+1} = A_{i+1,i} = σ_i` (indices modulo `n`, via `finRotate`) and all other
-entries `0`. For `n ≥ 3` neighbouring indices are adjacent in only one way. -/
-noncomputable def cyclicHuckelMatrix (n : ℕ) (α β : ℝ) (σ : Fin n → ℤˣ) :
-    Matrix (Fin n) (Fin n) ℝ :=
-  α • (1 : Matrix (Fin n) (Fin n) ℝ) + β • Matrix.of fun i j =>
-    if j = finRotate n i then ((σ i : ℤ) : ℝ)
-    else if i = finRotate n j then ((σ j : ℤ) : ℝ) else 0
+/-- **Dewar–Zimmerman rule.** Let $n\ge3$, $\alpha\in\mathbb R$, $\beta<0$ and signs
+$\sigma_0,\dots,\sigma_{n-1}\in\{\pm1\}$, and let $h(\sigma)=\alpha I+\beta A(\sigma)$ be the cyclic
+Hückel matrix, where $A(\sigma)_{i,i+1}=A(\sigma)_{i+1,i}=\sigma_i$ with indices modulo $n$ and all
+other entries are $0$. The array is of Hückel type if $\prod_i\sigma_i=1$ and of Möbius type if
+$\prod_i\sigma_i=-1$. Then:
 
-/-- Part 2 (Dewar–Zimmerman rule). Let `n ≥ 3`, `α ∈ ℝ`, `β < 0` and signs `σ_i ∈ {±1}`; the
-array is of Hückel type if `∏ σ_i = 1` and of Möbius type if `∏ σ_i = -1`.
-* The type is invariant under sign changes `d_i ∈ {±1}` of the basis orbitals:
-  `D h D = h'` with signs `σ'_i = d_i σ_i d_{i+1}` and `∏ σ'_i = ∏ σ_i`.
-* The eigenvalues (with multiplicity) are `α + 2β cos(2πk/n)` (Hückel) and
-  `α + 2β cos((2k+1)π/n)` (Möbius), `k = 0, …, n-1`.
-* For even `N` with `2 ≤ N ≤ 2n - 2`, the aufbau configuration of `N` electrons is a gapped
-  closed shell, `ε_{N/2} < ε_{N/2+1}`, iff `N ≡ 2 (mod 4)` for Hückel type or `N ≡ 0 (mod 4)`
-  for Möbius type; otherwise the highest occupied level `μ` is a degenerate pair (multiplicity
-  exactly `2`, with `N/2 - 1` levels below it) holding two electrons.
+* for signs $d_i\in\{\pm1\}$ and $D=\operatorname{diag}(d_i)$, $D\,h(\sigma)\,D=h(\sigma')$ with
+  $\sigma'_i=d_i\sigma_id_{i+1}$, and $\prod_i\sigma'_i=\prod_i\sigma_i$;
+* the roots of the characteristic polynomial, with multiplicity, are $\alpha+2\beta\cos(2\pi k/n)$
+  for Hückel type and $\alpha+2\beta\cos((2k+1)\pi/n)$ for Möbius type, $k=0,\dots,n-1$;
+* for even $N$ with $2\le N\le2n-2$, $h(\sigma)$ has a gapped closed shell for $N/2$ if and only if
+  $N\equiv2\pmod4$ for Hückel type or $N\equiv0\pmod4$ for Möbius type; and otherwise some root
+  $\mu$ has multiplicity exactly $2$ with exactly $N/2-1$ roots, counted with multiplicity, below
+  it.
 
-Sources: M. J. S. Dewar, *A molecular orbital theory of organic chemistry—VIII*, Tetrahedron 22
-(1966) 75–92, <https://doi.org/10.1016/s0040-4020(01)82171-2>; Howard E. Zimmerman, *On
-Molecular Orbital Correlation Diagrams, the Occurrence of Möbius Systems in Cyclization
-Reactions, and Factors Controlling Ground- and Excited-State Reactions. I*, Journal of the
-American Chemical Society 88 (1966) 1564–1565, <https://doi.org/10.1021/ja00959a052>. -/
+Source: M. J. S. Dewar, *A molecular orbital theory of organic chemistry—VIII: Aromaticity and
+electrocyclic reactions*, Tetrahedron 22, Supplement 8 (1966), p. 75 (not read; unverified),
+<https://doi.org/10.1016/s0040-4020(01)82171-2>; H. E. Zimmerman, *On Molecular Orbital
+Correlation Diagrams, the Occurrence of Möbius Systems in Cyclization Reactions, and Factors
+Controlling Ground- and Excited-State Reactions. I*, Journal of the American Chemical Society 88
+(1966), p. 1564 (not read; unverified), <https://doi.org/10.1021/ja00959a052>. -/
 public theorem_wanted dewarZimmerman_rule (n : ℕ) (hn : 3 ≤ n) (α β : ℝ) (hβ : β < 0)
     (σ : Fin n → ℤˣ) :
+    let huckel : (Fin n → ℤˣ) → Matrix (Fin n) (Fin n) ℝ := fun τ =>
+      α • (1 : Matrix (Fin n) (Fin n) ℝ) + β • Matrix.of fun i j =>
+        if j = finRotate n i then ((τ i : ℤ) : ℝ)
+        else if i = finRotate n j then ((τ j : ℤ) : ℝ) else 0
     (∀ d : Fin n → ℤˣ,
-      Matrix.diagonal (fun i => ((d i : ℤ) : ℝ)) * cyclicHuckelMatrix n α β σ *
+      Matrix.diagonal (fun i => ((d i : ℤ) : ℝ)) * huckel σ *
           Matrix.diagonal (fun i => ((d i : ℤ) : ℝ)) =
-        cyclicHuckelMatrix n α β (fun i => d i * σ i * d (finRotate n i)) ∧
+        huckel (fun i => d i * σ i * d (finRotate n i)) ∧
       ∏ i, (d i * σ i * d (finRotate n i)) = ∏ i, σ i) ∧
-    (∏ i, σ i = 1 → (cyclicHuckelMatrix n α β σ).charpoly.roots =
+    (∏ i, σ i = 1 → (huckel σ).charpoly.roots =
       (Multiset.range n).map fun k : ℕ => α + 2 * β * Real.cos (2 * Real.pi * k / n)) ∧
-    (∏ i, σ i = -1 → (cyclicHuckelMatrix n α β σ).charpoly.roots =
+    (∏ i, σ i = -1 → (huckel σ).charpoly.roots =
       (Multiset.range n).map fun k : ℕ => α + 2 * β * Real.cos ((2 * k + 1) * Real.pi / n)) ∧
     ∀ N : ℕ, Even N → 2 ≤ N → N ≤ 2 * n - 2 →
-      (HasClosedShellGap (cyclicHuckelMatrix n α β σ) (N / 2) ↔
+      (HasClosedShellGap (huckel σ) (N / 2) ↔
         (∏ i, σ i = 1 ∧ N % 4 = 2) ∨ (∏ i, σ i = -1 ∧ N % 4 = 0)) ∧
-      (¬ HasClosedShellGap (cyclicHuckelMatrix n α β σ) (N / 2) →
+      (¬ HasClosedShellGap (huckel σ) (N / 2) →
         ∃ μ : ℝ,
-          Polynomial.rootMultiplicity μ (cyclicHuckelMatrix n α β σ).charpoly = 2 ∧
-          ((cyclicHuckelMatrix n α β σ).charpoly.roots.filter (· < μ)).card = N / 2 - 1)
+          Polynomial.rootMultiplicity μ (huckel σ).charpoly = 2 ∧
+          ((huckel σ).charpoly.roots.filter (· < μ)).card = N / 2 - 1)
 
 end WantedExt.Chemistry.PotentialEnergySurfaces

@@ -23,18 +23,20 @@ namespace WantedExt.Chemistry.PotentialEnergySurfaces
 
 open Filter Topology
 
-/-- Part 1 (conservation of symmetry along steepest descent). Let a finite group `G` act on
-mass-weighted coordinates `ℝ^m` by linear isometries (orthogonal maps: the action is additive,
-commutes with real scalars and is isometric), let `U ⊆ ℝ^m` be open and `G`-invariant, and let
-`V` be of class `C²` on `U` with `V (g • x) = V x`. If `x` solves `x' = -∇V(x)` in `U` on an open
-interval `I ∋ 0`, then the stabilizer `G_{x(t)} = {g | g • x(t) = x(t)}` equals `G_{x(0)}` for
-every `t ∈ I`. If moreover `[0, ∞) ⊆ I` and `x(t) → x∞ ∈ U` as `t → ∞`, then `x∞` is a critical
-point and `G_{x(0)} ⊆ G_{x∞}` (the inclusion may be strict). The conservation statement is
-stated for every solution on an open interval; maximal solutions are a special case.
+/-- **Pechukas theorem, conservation of symmetry.** Let a finite group $G$ act on $\mathbb R^m$ by
+additive isometries commuting with real scalars (orthogonal maps), let $U\subseteq\mathbb R^m$ be
+open and $G$-invariant, and let $V$ be of class $C^2$ on $U$ with $V(gy)=V(y)$ for $g\in G$,
+$y\in U$. Let $I\ni0$ be an open interval (an open preconnected subset of $\mathbb R$) and
+$x:\mathbb R\to\mathbb R^m$ a steepest-descent curve of $V$ in $U$ on $I$. Then the stabilizer
+$G_{x(t)}=\{g : gx(t)=x(t)\}$ equals $G_{x(0)}$ for every $t\in I$; and if $[0,\infty)\subseteq I$
+and $x(t)\to x_\infty\in U$ as $t\to\infty$, then $\nabla V(x_\infty)=0$ and
+$G_{x(0)}\subseteq G_{x_\infty}$.
 
-Sources: Philip Pechukas, *On simple saddle points of a potential surface, the conservation of
+Source: P. Pechukas, *On simple saddle points of a potential surface, the conservation of
 nuclear symmetry along paths of steepest descent, and the symmetry of transition states*, The
-Journal of Chemical Physics 64 (1976) 1516–1521, <https://doi.org/10.1063/1.432370>. -/
+Journal of Chemical Physics 64 (1976) (abstract, p. 1516), <https://doi.org/10.1063/1.432370>; the
+conservation of the stabilizer along a path, named in the title, is credited to the body of the
+same article (not read; unverified). -/
 public theorem_wanted pechukas_stabilizer_conserved {m : ℕ} {G : Type*} [Group G] [Finite G]
     [DistribMulAction G (EuclideanSpace ℝ (Fin m))]
     [SMulCommClass ℝ G (EuclideanSpace ℝ (Fin m))]
@@ -49,20 +51,29 @@ public theorem_wanted pechukas_stabilizer_conserved {m : ℕ} {G : Type*} [Group
         xinf ∈ U → gradient V xinf = 0 ∧
           MulAction.stabilizer G (x 0) ≤ MulAction.stabilizer G xinf
 
-/-- Part 2 (branches from a transition state). In the setting of
-`pechukas_stabilizer_conserved`, let `xstar ∈ U` be a transition state (nondegenerate critical
-point of index `1`) and `v` a unit eigenvector of the negative eigenvalue of `∇²V(xstar)`. Then
-there is a homomorphism `χ : G_{xstar} → {±1}` with `g • v = χ(g) v`, and:
-* the unstable set of `xstar` is `xstar` together with the two disjoint branches leaving along
-  `+v` and `-v`, each of which is a single steepest-descent trajectory, defined on an open
-  half-line `(-∞, b)` or on all of `ℝ`;
-* near `xstar` the unstable set is a `C¹` curve through `xstar` tangent to `v`;
-* each `g ∈ G_{xstar}` maps the `+v` branch onto the `χ(g) v` branch;
-* every point `x ≠ xstar` of either branch has stabilizer `G_x = ker χ`.
+/-- **Pechukas theorem, branches from a transition state.** With $G$, $U$ and $V$ as in the
+conservation statement, let $x^\ast\in U$ be a transition state of $V$ with transition vector $v$.
+For a vector $w$, let the branch $B_w$ be the set of points $\gamma(t)$, $t<b$, of steepest-descent
+curves $\gamma$ of $V$ in $U$ on a half-line $(-\infty,b)$ that leave $x^\ast$ along $w$ there; and
+let the unstable set be $x^\ast$ together with the points $\gamma(t)$, $t<b$, of steepest-descent
+curves in $U$ on a half-line $(-\infty,b)$ with $\gamma(t)\to x^\ast$ as $t\to-\infty$. Then there
+is a homomorphism $\chi$ from the stabilizer $G_{x^\ast}$ to $\{\pm1\}$ with $gv=\chi(g)v$, and:
 
-Sources: Philip Pechukas, *On simple saddle points of a potential surface, the conservation of
+* the unstable set is $\{x^\ast\}\cup B_v\cup B_{-v}$, the branches $B_v$ and $B_{-v}$ are disjoint
+  and neither contains $x^\ast$;
+* each of $B_v$ and $B_{-v}$ is the image $\gamma(I)$ of one steepest-descent curve on an open
+  interval $I$ that is nonempty and unbounded below;
+* near $x^\ast$ the unstable set coincides with the image of $(-\delta,\delta)$ under a $C^1$ curve
+  $c:\mathbb R\to\mathbb R^m$ with $c(0)=x^\ast$ and $c'(0)=v$;
+* every $g\in G_{x^\ast}$ maps $B_v$ onto $B_{\chi(g)v}$;
+* every point of $B_v\cup B_{-v}$ has stabilizer equal to the kernel of $\chi$.
+
+Source: P. Pechukas, *On simple saddle points of a potential surface, the conservation of
 nuclear symmetry along paths of steepest descent, and the symmetry of transition states*, The
-Journal of Chemical Physics 64 (1976) 1516–1521, <https://doi.org/10.1063/1.432370>. -/
+Journal of Chemical Physics 64 (1976) (abstract, p. 1516), which considers a transition state that
+is a simple saddle point joined to reactant and product by steepest-descent paths,
+<https://doi.org/10.1063/1.432370>; the description of the two branches and of their stabilizers
+is credited to the body of the same article (not read; unverified). -/
 public theorem_wanted pechukas_transitionState_branches {m : ℕ} {G : Type*} [Group G]
     [Finite G] [DistribMulAction G (EuclideanSpace ℝ (Fin m))]
     [SMulCommClass ℝ G (EuclideanSpace ℝ (Fin m))]
@@ -72,24 +83,27 @@ public theorem_wanted pechukas_transitionState_branches {m : ℕ} {G : Type*} [G
     (hVG : ∀ g : G, ∀ y ∈ U, V (g • y) = V y)
     (xstar v : EuclideanSpace ℝ (Fin m)) (hxU : xstar ∈ U) (hts : IsTransitionState V xstar)
     (hv : IsTransitionVector V xstar v) :
+    let branch : EuclideanSpace ℝ (Fin m) → Set (EuclideanSpace ℝ (Fin m)) := fun w =>
+      {y | ∃ (b : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin m)) (t : ℝ), t < b ∧
+        IsSteepestDescentOn V U (Set.Iio b) γ ∧ LeavesAlong xstar w (Set.Iio b) γ ∧ γ t = y}
+    let unstable : Set (EuclideanSpace ℝ (Fin m)) :=
+      insert xstar {y | ∃ (b : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin m)) (t : ℝ), t < b ∧
+        IsSteepestDescentOn V U (Set.Iio b) γ ∧ Tendsto γ atBot (𝓝 xstar) ∧ γ t = y}
     ∃ χ : MulAction.stabilizer G xstar →* ℤˣ,
       (∀ g : MulAction.stabilizer G xstar, (g : G) • v = ((χ g : ℤ) : ℝ) • v) ∧
-      unstableSet V U xstar =
-        insert xstar (descentBranch V U xstar v ∪ descentBranch V U xstar (-v)) ∧
-      Disjoint (descentBranch V U xstar v) (descentBranch V U xstar (-v)) ∧
-      xstar ∉ descentBranch V U xstar v ∪ descentBranch V U xstar (-v) ∧
+      unstable = insert xstar (branch v ∪ branch (-v)) ∧
+      Disjoint (branch v) (branch (-v)) ∧
+      xstar ∉ branch v ∪ branch (-v) ∧
       (∀ w ∈ ({v, -v} : Set (EuclideanSpace ℝ (Fin m))),
         ∃ (I : Set ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin m)), IsOpen I ∧ IsPreconnected I ∧
           I.Nonempty ∧ (∀ t ∈ I, ∀ s ≤ t, s ∈ I) ∧ IsSteepestDescentOn V U I γ ∧
-          descentBranch V U xstar w = γ '' I) ∧
+          branch w = γ '' I) ∧
       (∃ c : ℝ → EuclideanSpace ℝ (Fin m), ContDiff ℝ 1 c ∧ c 0 = xstar ∧ HasDerivAt c v 0 ∧
         ∃ δ : ℝ, 0 < δ ∧ ∃ ε : ℝ, 0 < ε ∧
-          Metric.ball xstar ε ∩ unstableSet V U xstar =
-            Metric.ball xstar ε ∩ c '' Set.Ioo (-δ) δ) ∧
+          Metric.ball xstar ε ∩ unstable = Metric.ball xstar ε ∩ c '' Set.Ioo (-δ) δ) ∧
       (∀ g : MulAction.stabilizer G xstar,
-        (fun y => (g : G) • y) '' descentBranch V U xstar v =
-          descentBranch V U xstar (((χ g : ℤ) : ℝ) • v)) ∧
-      ∀ x ∈ descentBranch V U xstar v ∪ descentBranch V U xstar (-v),
-        MulAction.stabilizer G x = χ.ker.map (MulAction.stabilizer G xstar).subtype
+        (fun y => (g : G) • y) '' branch v = branch (((χ g : ℤ) : ℝ) • v)) ∧
+      ∀ y ∈ branch v ∪ branch (-v),
+        MulAction.stabilizer G y = χ.ker.map (MulAction.stabilizer G xstar).subtype
 
 end WantedExt.Chemistry.PotentialEnergySurfaces
