@@ -1,19 +1,10 @@
 # Strictly competitive planar systems
 
-Consider $\dot x=f(x,y)$, $\dot y=g(x,y)$ for a $C^1$ vector field on an open set $M\subseteq\mathbb R^2$. It is *strictly competitive* on $M$ if the rate of each coordinate has a strictly negative partial derivative with respect to the other coordinate:
+Consider $\dot x=f(x,y)$, $\dot y=g(x,y)$ for a $C^1$ vector field $F=(f,g)$ on an open set $M\subseteq\mathbb R^2$. It is *strictly competitive* on $M$ if the rate of each coordinate has a strictly negative partial derivative with respect to the other coordinate:
 
 $$
-\partial_y f(x,y)<0,\qquad \partial_x g(x,y)<0\qquad ((x,y)\in M).
+\partial_y f(x,y)<0,\qquad \partial_x g(x,y)<0\qquad (p=(x,y)\in M).
 $$
-
-## Expansion
-
-Statement prerequisites:
-
-- [The Euclidean plane](../poincar-bendixson-theorem/plane.md)
-- [Topological space](../../../Topology/topological-spaces/topological-space.md)
-- [Continuous differentiability on a set](../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Jacobian matrix](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
 
 ## Sources
 
