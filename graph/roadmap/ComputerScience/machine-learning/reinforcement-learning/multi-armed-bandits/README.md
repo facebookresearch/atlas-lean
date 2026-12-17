@@ -19,7 +19,7 @@
 - [Regret of Exp3 for adversarial bandits](regret-of-exp3-for-adversarial-bandits.md)
 - [Divergence decomposition for stochastic bandits](divergence-decomposition-for-stochastic-bandits.md)
 - [Equality in law of the reward-stack and canonical bandit models](equality-in-law-of-the-reward-stack-and-canonical-bandit-models.md)
-- [Gittins index theorem](gittins-index-theorem.md)
+- [Rested Markov bandits](rested-markov-bandits/README.md)
 - [Lai-Robbins asymptotic lower bound](lai-robbins-asymptotic-lower-bound.md)
 - [Stochastic k-armed bandits: canonical history law](stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
 - [Canonical bandit model](canonical-bandit-model/README.md)
