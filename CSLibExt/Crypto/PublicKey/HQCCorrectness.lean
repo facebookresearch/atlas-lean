@@ -44,11 +44,11 @@ variable (R : CyclicModel n)
 
 -- Multiplication in a cyclic model is the ring multiplication of `CyclicRing n` carried over by
 -- `R.coordinates`, so it is additive in its first argument and its last two factors commute.
-theorem add_mul (a b c : Word n) : R.mul (a + b) c = R.mul a c + R.mul b c := by
-  simp only [mul, map_add, _root_.add_mul]
+protected theorem add_mul (a b c : Word n) : R.mul (a + b) c = R.mul a c + R.mul b c := by
+  simp only [mul, map_add, add_mul]
 
-theorem mul_right_comm (a b c : Word n) : R.mul (R.mul a b) c = R.mul (R.mul a c) b := by
-  simp only [mul, AddEquiv.symm_apply_apply, _root_.mul_right_comm]
+protected theorem mul_right_comm (a b c : Word n) : R.mul (R.mul a b) c = R.mul (R.mul a c) b := by
+  simp only [mul, AddEquiv.symm_apply_apply, mul_right_comm]
 
 end CyclicModel
 
@@ -68,17 +68,17 @@ theorem encryptionCoins_sub_truncate_mul (R : CyclicModel n) (hln : l ≤ n) (en
 of length $n$ over $\mathbb{F}_2$ as coordinates. Let $\mathbf{G}$ be the generator matrix of the
 public code, of length $n_1 n_2 \le n$, whose decoder corrects every error of Hamming weight at most
 $\Delta$, and let $\mathrm{trunc}$ keep the first $n_1 n_2$ coordinates of a word. Take an HQC-PKE
-scheme over these data, a message $m$, a key pair with public key $(h, s)$, where $s = x + h y$, and
-secret key $y$, and the ciphertext $(u, v)$ of $m$ with coins $r_1, r_2, e$, where $u = r_1 + h r_2$
-and $v = \mathrm{trunc}(m\mathbf{G} + s r_2 + e)$. Then the word $v - \mathrm{trunc}(u y)$ that
+scheme over these data with weights $w$, $w_r$ and $w_e$, a message $m$, a key pair with public key
+$(h, s)$, where $s = x + h y$, and secret key $y$, and the ciphertext $(u, v)$ of $m$ with coins
+$r_1, r_2, e$, where $u = r_1 + h r_2$ and $v = \mathrm{trunc}(m\mathbf{G} + s r_2 + e)$, with
+$m\mathbf{G}$ padded with zeros to length $n$. Then the word $v - \mathrm{trunc}(u y)$ that
 decryption passes to the decoder is $m\mathbf{G} + \mathrm{trunc}(e')$ with
 $e' = x r_2 - r_1 y + e$, and if $\mathrm{trunc}(e')$ has Hamming weight at most $\Delta$,
 decryption returns $m$. Consequently, the probability that decrypting an encryption of $m$ under a
-freshly generated key pair does not return $m$ is at most the probability that the decoder does
-not return $m$ on
-$m\mathbf{G} + \mathrm{trunc}(e')$, where $x$ and $y$ are drawn uniformly among the words of weight
-$w$, $r_1$ and $r_2$ among those of weight $w_r$, and $e$ among those of weight $w_e$, all
-independently.
+freshly generated key pair does not return $m$ is at most the probability that the decoder does not
+return $m$ on $m\mathbf{G} + \mathrm{trunc}(e')$, where $x$ and $y$ are drawn uniformly among the
+words of weight $w$, $r_1$ and $r_2$ among those of weight $w_r$, and $e$ among those of weight
+$w_e$, all independently.
 
 Source: [P. Gaborit et al., *Hamming Quasi-Cyclic (HQC)*, version 5.1 (§3.6, the correctness
 paragraph, p. 40; §6.2.2, Definition 6.2.1 and the discussion after it, p. 64)][gaborit2026hqc]. -/

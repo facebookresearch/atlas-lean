@@ -25,17 +25,13 @@ open Cslib.Crypto.HQC CodingTheory
 variable {F : Type*} [Field F] [Fintype F] {n n₁ n₂ k d : ℕ} {R : CyclicModel n}
   {P : Parameters n} {C : PublicCode F n₁ n₂ k d} {hln : n₁ * n₂ ≤ n}
 
--- Multiplying by the zero word gives zero in a cyclic model.
-theorem zero_mul (a : Word n) : R.mul 0 a = 0 := by
-  simp [CyclicModel.mul]
-
 -- With `x = r₁ = r₂ = e = 0`, decryption returns the message for every `h` and `y`.
 example (S : Specification R P C hln) (m : Word k) (h y : Word n) :
     S.scheme.dec y (encryptionCoins R hln (LinearCode.encode C.generator m)
       (h, 0 + R.mul h y) 0 0 0) = some m := by
   refine (S.decryption_correctness m).2.1 h 0 y 0 0 0 ?_
   have h0 : truncate hln (0 : Word n) = 0 := rfl
-  simp [zero_mul, h0]
+  simp [CyclicModel.mul, h0]
 
 -- With `x = r₁ = r₂ = 0`, the decoder input is the codeword plus the truncated error `e`.
 example (S : Specification R P C hln) (m : Word k) (h y e : Word n) :
@@ -44,7 +40,7 @@ example (S : Specification R P C hln) (m : Word k) (h y e : Word n) :
           (h, 0 + R.mul h y) 0 0 e).1 y) =
       LinearCode.encode C.generator m + truncate hln e := by
   rw [(S.decryption_correctness m).1 h 0 y 0 0 e]
-  simp [zero_mul]
+  simp [CyclicModel.mul]
 
 -- When the decoding radius is at least the code length `n₁ n₂`, every truncated error is within
 -- it, so the probability of a decryption failure is zero.
