@@ -20,6 +20,9 @@ Let $f:U\to\mathbb C$ be holomorphic on the open set $U\subseteq\mathbb C$, and 
 
 Attach holomorphy of the shifted power series and uniqueness of its coefficients (Lebl, Proposition 2.4.2 and Corollary 2.4.3, pp. 46–47), together with the differentiation and continuity rules used for the factor (Lebl, Propositions 2.2.4–2.2.5, p. 31, and 2.1.3, p. 27).
 
+- Prove that if $f(z)=\sum_{n=0}^\infty c_n(z-p)^n$ converges in the disc $\Delta_R(p)$, then $f$ is complex differentiable at every point of $\Delta_R(p)$ with $f'(z)=\sum_{n=1}^\infty nc_n(z-p)^{n-1}$, converging in $\Delta_R(p)$ (Lebl, 2026, §2.4, Proposition 2.4.2 and its proof, pp. 46–47).
+- Prove that such an $f$ is infinitely complex differentiable in $\Delta_R(p)$, with $c_n=f^{(n)}(p)/n!$ for every $n\ge0$ (stated without proof in Lebl, 2026, §2.4, Corollary 2.4.3 and Exercise 2.4.4, p. 47).
+
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, Theorem 8.2.1, pp. 125–126; §8.1, Theorem 8.1.1, p. 120, and Corollary 8.1.6, p. 122; §2.2, Proposition 2.2.5(c)–(e), p. 27.
