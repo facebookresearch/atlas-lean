@@ -198,14 +198,13 @@ private lemma augment_in_component {V : Type*} [Finite V] [DecidableEq V]
       (Finset.card_union_le A B)
   · simpa only [Walk.edges_mapLe_eq_edges] using (fun e he => hedges (e := e) he)
 
-set_option linter.unusedDecidableInType false in
 set_option linter.unusedFintypeInType false in
 /-- **A short augmenting path exists (Hopcroft–Karp, Corollary 2).** Let `M` and `N` be matchings
 of a finite simple graph `G` with `|M| = r < |N|`. Then some `M`-augmenting walk has length at
 most `2 ⌊r / (|N| - r)⌋ + 1` (Hopcroft and Karp, SIAM J. Comput. 2 (1973), §2, Corollary 2,
 stated there with `|N| = s` the maximum matching size; taking `N` maximum recovers it, and the
 proof there works for any larger matching `N`). -/
-theorem exists_isAugmentingWalk_length_le {V : Type*} [Fintype V] [DecidableEq V]
+theorem exists_isAugmentingWalk_length_le {V : Type*} [Fintype V]
     (G : SimpleGraph V) (M N : Finset (Sym2 V))
     (hMG : ∀ e ∈ M, e ∈ G.edgeSet)
     (hM : ∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁ ≠ e₂ → ∀ v : V, v ∈ e₁ → v ∉ e₂)

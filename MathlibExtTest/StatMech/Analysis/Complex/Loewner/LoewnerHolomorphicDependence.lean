@@ -29,7 +29,7 @@ namespace MathlibExtTest.StatMech.Analysis.Complex.Loewner.LoewnerHolomorphicDep
 example (z : ℂ) : loewnerInitialJacobian (fun _ => 0) 0 z = 1 := loewnerInitialJacobian_zero _ _
 
 example (t : ℝ) (z : ℂ) : loewnerInitialJacobian (fun _ => 0) t z ≠ 0 :=
-  loewnerInitialJacobian_ne_zero _ _ _
+  Complex.exp_ne_zero _
 
 lemma I_mem_unswallowed : I ∈ loewnerUnswallowedDomain (fun _ => 0) (1 / 16) :=
   mem_loewnerUnswallowedDomain_of_lt_im_sq_div_eight continuous_const (by norm_num)

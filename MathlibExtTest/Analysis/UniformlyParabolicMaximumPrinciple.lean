@@ -114,7 +114,7 @@ example {f g : ℝ → ℝ} {T : ℝ} (hT : 0 < T) (hf : ContinuousOn f (Icc 0 T
     ext
     simp [iteratedFDeriv_two_apply, hzero]
   have hp := strong_maximum_principle (U := U) (u := fun t _ ↦ f t) (ut := fun t _ ↦ g t)
-    (a := fun _ _ ↦ 1) (b := fun _ _ _ ↦ 0) (c := fun _ _ ↦ 0) hT finite_univ.isBounded
+    (a := fun _ _ ↦ 1) (b := fun _ _ _ ↦ 0) (c := fun _ _ ↦ 0) finite_univ.isBounded
     isOpen_univ isConnected_univ (hf.comp continuous_fst.continuousOn (fun _ hp ↦ hp.1))
     (fun _ _ _ _ ↦ contDiffAt_const) (fun t ht _ _ ↦ hder t ht)
     (by simpa only [hzero, Pi.zero_apply] using (continuousOn_const (c := (0 :
