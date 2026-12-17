@@ -8,117 +8,117 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Economics.Consumer.BudgetSet
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Quasiconvex
+public import Mathlib.Data.Matrix.Mul
 public import Mathlib.Topology.Semicontinuity.Defs
 
 /-!
 # Integrability of demand and Gorman aggregation
 
-Statements of the Hurwicz–Uzawa integrability theorem and of Gorman's polar form exact linear
-aggregation theorem, with the demand-function and Slutsky-matrix vocabulary they use.
-Commodity bundles and prices are vectors `Fin n → ℝ`; a demand function is a curried map
-`h : (Fin n → ℝ) → ℝ → Fin n → ℝ`, read only on `Ω = ℝⁿ₊₊ × ℝ₊₊`.
+Statements of the Hurwicz–Uzawa integrability theorem and of Gorman's aggregation theorem
+(exact aggregation, parallel linear Engel curves and the Gorman form). Commodity bundles and
+prices are real vectors with one coordinate per commodity, and a demand function assigns a
+bundle to every price vector and income.
 -/
 
-@[expose] public section
+set_option autoImplicit false
 
 namespace WantedExt.Economics.IntegrabilityAggregationWanted
 
-/-- The nonnegative orthant `ℝⁿ₊ = {x | ∀ i, 0 ≤ x i}` of commodity bundles.
+open Matrix
 
-Source: L. Hurwicz and H. Uzawa, On the integrability of demand functions (1971),
-[doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004). -/
-def nonnegOrthant (n : ℕ) : Set (Fin n → ℝ) := {x | ∀ i, 0 ≤ x i}
+-- The nonnegative orthant of commodity bundles: every coordinate is nonnegative.
+private def nonnegOrthant (n : ℕ) : Set (Fin n → ℝ) := {x | ∀ i, 0 ≤ x i}
 
-/-- The strictly positive orthant `ℝⁿ₊₊ = {p | ∀ i, 0 < p i}` of prices.
+-- The strictly positive orthant of prices: every coordinate is positive.
+private def positiveOrthant (n : ℕ) : Set (Fin n → ℝ) := {p | ∀ i, 0 < p i}
 
-Source: L. Hurwicz and H. Uzawa (1971),
-[doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004). -/
-def positiveOrthant (n : ℕ) : Set (Fin n → ℝ) := {p | ∀ i, 0 < p i}
-
-/-- The price–income domain `Ω = ℝⁿ₊₊ × ℝ₊₊ = {(p, m) | p ∈ ℝⁿ₊₊, 0 < m}`.
-
-Source: L. Hurwicz and H. Uzawa (1971),
-[doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004). -/
-def priceIncomeDomain (n : ℕ) : Set ((Fin n → ℝ) × ℝ) :=
+-- The price–income domain: positive prices and positive income.
+private def priceIncomeDomain (n : ℕ) : Set ((Fin n → ℝ) × ℝ) :=
   {q | q.1 ∈ positiveOrthant n ∧ 0 < q.2}
 
-/-- The budget set `B(p, m) = {x ∈ ℝⁿ₊ | ∑ i, p i * x i ≤ m}`.
+-- The budget set: nonnegative bundles costing at most the income at the given prices,
+-- reusing the shared consumer budget-set definition.
+private def budgetSet {n : ℕ} (p : Fin n → ℝ) (m : ℝ) : Set (Fin n → ℝ) :=
+  MathlibExt.Economics.Consumer.budgetSet (nonnegOrthant n) p m
 
-Source: L. Hurwicz and H. Uzawa (1971),
-[doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004). -/
-def budgetSet {n : ℕ} (p : Fin n → ℝ) (m : ℝ) : Set (Fin n → ℝ) :=
-  {x | x ∈ nonnegOrthant n ∧ ∑ i, p i * x i ≤ m}
+-- Budget balance (Walras' law) on the price–income domain.
+private def SatisfiesBudgetBalance {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ) : Prop :=
+  ∀ p m, (p, m) ∈ priceIncomeDomain n → p ⬝ᵥ h p m = m
 
-/-- Budget balance (Walras' law): `∑ i, p i * h p m i = m` for every `(p, m) ∈ Ω`.
-
-Source: L. Hurwicz and H. Uzawa (1971),
-[doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004). -/
-def SatisfiesBudgetBalance {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ) : Prop :=
-  ∀ p m, (p, m) ∈ priceIncomeDomain n → ∑ i, p i * h p m i = m
-
-/-- Homogeneity of degree zero: `h (c • p) (c * m) = h p m` for every `(p, m) ∈ Ω` and
-every `c > 0`.
-
-Source: L. Hurwicz and H. Uzawa (1971),
-[doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004). -/
-def IsHomogeneousOfDegreeZero {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ) : Prop :=
+-- Homogeneity of degree zero on the price–income domain.
+private def IsHomogeneousOfDegreeZero {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ) : Prop :=
   ∀ p m, (p, m) ∈ priceIncomeDomain n → ∀ c : ℝ, 0 < c →
     h (fun i => c * p i) (c * m) = h p m
 
-/-- `h` is rationalized by the utility function `u`: for every `(p, m) ∈ Ω`, the bundle
-`h p m` is the unique maximizer of `u` over `B(p, m)`, that is, `h p m ∈ B(p, m)` and
-`u x < u (h p m)` for every other `x ∈ B(p, m)`.
-
-Source: L. Hurwicz and H. Uzawa (1971),
-[doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004). -/
-def IsRationalizedBy {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ)
+-- The demand function is rationalized by the utility function: at every point of the
+-- price–income domain its value is the unique maximizer of the utility over the budget set.
+private def IsRationalizedBy {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ)
     (u : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ p m, (p, m) ∈ priceIncomeDomain n →
     h p m ∈ budgetSet p m ∧ ∀ x ∈ budgetSet p m, x ≠ h p m → u x < u (h p m)
 
-/-- The price partial derivative `∂hᵢ/∂pⱼ (p, m)`: the derivative at `t = p j` of
-`t ↦ hᵢ (Function.update p j t) m`.
-
-Source: L. Hurwicz and H. Uzawa (1971),
-[doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004). -/
-noncomputable def priceDeriv {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ)
+-- The price partial derivative of the i-th demand in the j-th price, as a one-variable
+-- derivative (zero where it does not exist).
+private noncomputable def priceDeriv {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ)
     (p : Fin n → ℝ) (m : ℝ) (i j : Fin n) : ℝ :=
   deriv (fun t => h (Function.update p j t) m i) (p j)
 
-/-- The income partial derivative `∂hᵢ/∂m (p, m)`: the derivative at `m` of `t ↦ hᵢ p t`.
-
-Source: L. Hurwicz and H. Uzawa (1971),
-[doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004). -/
-noncomputable def incomeDeriv {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ)
+-- The income partial derivative of the i-th demand, as a one-variable derivative (zero
+-- where it does not exist).
+private noncomputable def incomeDeriv {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ)
     (p : Fin n → ℝ) (m : ℝ) (i : Fin n) : ℝ :=
   deriv (fun t => h p t i) m
 
-/-- The Slutsky matrix entry
-`S i j (p, m) = ∂hᵢ/∂pⱼ (p, m) + hⱼ (p, m) * ∂hᵢ/∂m (p, m)`.
-
-Source: L. Hurwicz and H. Uzawa (1971),
-[doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004). -/
-noncomputable def slutskyEntry {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ)
+-- The Slutsky matrix entry: price derivative plus the j-th demand times the income derivative.
+private noncomputable def slutskyEntry {n : ℕ} (h : (Fin n → ℝ) → ℝ → Fin n → ℝ)
     (p : Fin n → ℝ) (m : ℝ) (i j : Fin n) : ℝ :=
   priceDeriv h p m i j + h p m j * incomeDeriv h p m i
 
-/-- **Hurwicz–Uzawa integrability theorem.** Let `n ≥ 2` and let `h : Ω → ℝⁿ₊` be a
-continuously differentiable demand function with budget balance `p · h(p, m) = m`,
-homogeneity of degree zero, symmetric Slutsky matrix `S i j = S j i`, negative semidefinite
-Slutsky matrix `∑ i, ∑ j, v i * S i j * v j ≤ 0`, and bounded income effects: every
-`p̄ ∈ ℝⁿ₊₊` has a neighborhood `U` and a constant `M` with `|∂hᵢ/∂m (p, m)| ≤ M` for all
-`i`, all `p ∈ U` and all `m > 0`. Then some upper semicontinuous, nondecreasing,
-quasiconcave utility `u` on `ℝⁿ₊` rationalizes `h`: for every `(p, m) ∈ Ω`, `h(p, m)` is the
-unique maximizer of `u` over `B(p, m)`.
+/-- **Hurwicz–Uzawa integrability theorem.** Let $n$ be a natural number, let
+$\mathbb{R}^n_{+}$ and $\mathbb{R}^n_{++}$ be the sets of vectors in $\mathbb{R}^n$ with all
+coordinates nonnegative and positive, let $\Omega = \mathbb{R}^n_{++} \times (0, \infty)$, and
+for $(p, m) \in \Omega$ let $B(p, m) = \lbrace x \in \mathbb{R}^n_{+} : p \cdot x \le m \rbrace$.
+Let $h : \mathbb{R}^n \times \mathbb{R} \to \mathbb{R}^n$, write $h_i$ for its coordinates,
+let $\partial h_i / \partial p_j \,(p, m)$ be the derivative of $t \mapsto h_i(p', m)$ at
+$t = p_j$, where $p'$ is $p$ with its $j$-th coordinate replaced by $t$, and let
+$\partial h_i / \partial m \,(p, m)$ be the derivative of $t \mapsto h_i(p, t)$ at $t = m$
+(each taken to be $0$ where the derivative does not exist). Let
+$S_{ij}(p, m) = \partial h_i / \partial p_j \,(p, m)$
+$+ h_j(p, m)\, \partial h_i / \partial m \,(p, m)$.
+Assume that:
 
-Source: L. Hurwicz and H. Uzawa, On the integrability of demand functions, in Preferences,
-Utility, and Demand (1971), pp. 114–148,
-[doi:10.1017/cbo9780511664496.004](https://doi.org/10.1017/cbo9780511664496.004). -/
-theorem_wanted hurwicz_uzawa_integrability {n : ℕ} (hn : 2 ≤ n)
+1. $h_i(p, m) \ge 0$ for all $i$ and all $(p, m) \in \Omega$;
+2. $(p, m) \mapsto h(p, m)$ is continuously differentiable on $\Omega$;
+3. (budget balance) $p \cdot h(p, m) = m$ for all $(p, m) \in \Omega$;
+4. (homogeneity) $h(c p, c m) = h(p, m)$ for all $(p, m) \in \Omega$ and all $c > 0$;
+5. (symmetry) $S_{ij}(p, m) = S_{ji}(p, m)$ for all $i, j$ and all $(p, m) \in \Omega$;
+6. (negative semidefiniteness) $\sum_{i} \sum_{j} v_i\, S_{ij}(p, m)\, v_j \le 0$ for all
+   $v \in \mathbb{R}^n$ and all $(p, m) \in \Omega$;
+7. (bounded income effects) for every $\bar p \in \mathbb{R}^n_{++}$ there are a neighborhood
+   $U$ of $\bar p$ in $\mathbb{R}^n$ and a constant $M$ such that
+   $\lvert \partial h_i / \partial m \,(p, m) \rvert \le M$ for all $i$, all $p \in U$ and all
+   $m > 0$.
+
+Then there is a function $u : \mathbb{R}^n \to \mathbb{R}$ that is upper semicontinuous on
+$\mathbb{R}^n_{+}$, nondecreasing on $\mathbb{R}^n_{+}$ for the coordinatewise order, and
+quasiconcave on $\mathbb{R}^n_{+}$ (its upper level sets within $\mathbb{R}^n_{+}$ are
+convex), such that for every $(p, m) \in \Omega$ the bundle $h(p, m)$ lies in $B(p, m)$ and
+$u(x) < u(h(p, m))$ for every other $x \in B(p, m)$.
+
+Sources: G. A. Jehle and P. J. Reny, *Advanced Microeconomic Theory*, 3rd ed., Pearson, 2011,
+Section 2.2, Theorem 2.6 (the integrability theorem and its proof, pp. 87–90) and Theorem 2.5
+(budget balancedness and symmetry imply homogeneity, p. 85); L. Hurwicz and H. Uzawa,
+"On the integrability of demand functions", in J. S. Chipman, L. Hurwicz, M. K. Richter and
+H. F. Sonnenschein (eds.), *Preferences, Utility, and Demand*, Harcourt Brace Jovanovich, 1971,
+Ch. 6, the integrability theorem with bounded income effects (not read; unverified);
+A. Mas-Colell, M. D. Whinston and J. R. Green, *Microeconomic Theory*, Oxford University Press,
+1995, Section 3.H (not read; unverified). -/
+public theorem_wanted hurwicz_uzawa_integrability {n : ℕ}
     (h : (Fin n → ℝ) → ℝ → Fin n → ℝ)
     (h_nonneg : ∀ p m, (p, m) ∈ priceIncomeDomain n → ∀ i, 0 ≤ h p m i)
     (h_C1 : ContDiffOn ℝ 1 (fun q : (Fin n → ℝ) × ℝ => h q.1 q.2)
@@ -135,119 +135,92 @@ theorem_wanted hurwicz_uzawa_integrability {n : ℕ} (hn : 2 ≤ n)
       MonotoneOn u (nonnegOrthant n) ∧ QuasiconcaveOn ℝ (nonnegOrthant n) u ∧
       IsRationalizedBy h u
 
-/-- Local nonsatiation on `ℝⁿ₊`: for every `x ∈ ℝⁿ₊` and `ε > 0` there is `y ∈ ℝⁿ₊` with
-`dist y x < ε` and `u x < u y`.
-
-Source: W. M. Gorman, Community Preference Fields (1953),
-[doi:10.2307/1906943](https://doi.org/10.2307/1906943). -/
-def IsLocallyNonsatiated {n : ℕ} (u : (Fin n → ℝ) → ℝ) : Prop :=
+-- Local nonsatiation on the nonnegative orthant: arbitrarily close to every nonnegative
+-- bundle there is a nonnegative bundle with strictly higher utility.
+private def IsLocallyNonsatiated {n : ℕ} (u : (Fin n → ℝ) → ℝ) : Prop :=
   ∀ x ∈ nonnegOrthant n, ∀ ε : ℝ, 0 < ε →
     ∃ y ∈ nonnegOrthant n, dist y x < ε ∧ u x < u y
 
-/-- The expenditure function `e(p, w) = inf {∑ i, p i * x i | x ∈ ℝⁿ₊, w ≤ u x}`, a minimum
-when `u` is continuous, `p ∈ ℝⁿ₊₊` and the level `w` is attained.
-
-Source: W. M. Gorman, On a Class of Preference Fields (1961),
-[doi:10.1111/j.1467-999x.1961.tb00819.x](https://doi.org/10.1111/j.1467-999x.1961.tb00819.x).
--/
-noncomputable def expenditure {n : ℕ} (u : (Fin n → ℝ) → ℝ) (p : Fin n → ℝ) (w : ℝ) : ℝ :=
-  sInf ((fun x => ∑ i, p i * x i) '' {x | x ∈ nonnegOrthant n ∧ w ≤ u x})
-
-/-- The price–wealth region of one consumer with utility `u`, demand `x` and income interval
-`J`: `R = {(p, m) ∈ ℝⁿ₊₊ × J | ∀ p' ∈ ℝⁿ₊₊, e(p', u (x p m)) ∈ J}`, where
-`u (x p m) = v(p, m)` is the indirect utility.
-
-Source: W. M. Gorman (1961),
-[doi:10.1111/j.1467-999x.1961.tb00819.x](https://doi.org/10.1111/j.1467-999x.1961.tb00819.x).
--/
-def gormanRegion {n : ℕ} (u : (Fin n → ℝ) → ℝ) (x : (Fin n → ℝ) → ℝ → Fin n → ℝ)
-    (J : Set ℝ) : Set ((Fin n → ℝ) × ℝ) :=
-  {q | q.1 ∈ positiveOrthant n ∧ q.2 ∈ J ∧
-    ∀ p' ∈ positiveOrthant n, expenditure u p' (u (x q.1 q.2)) ∈ J}
-
-/-- Positive homogeneity of degree one on `ℝⁿ₊₊`: `f (c • p) = c * f p` for every
-`p ∈ ℝⁿ₊₊` and `c > 0`.
-
-Source: W. M. Gorman (1961),
-[doi:10.1111/j.1467-999x.1961.tb00819.x](https://doi.org/10.1111/j.1467-999x.1961.tb00819.x).
--/
-def IsPosHomogeneousOfDegreeOne {n : ℕ} (f : (Fin n → ℝ) → ℝ) : Prop :=
-  ∀ p ∈ positiveOrthant n, ∀ c : ℝ, 0 < c → f (fun i => c * p i) = c * f p
-
-/-- Exact aggregation: some `X` satisfies `∑ k, x k p (m k) = X p (∑ k, m k)` for every
-`p ∈ ℝⁿ₊₊` and every income profile with `m k ∈ J k` for all `k`.
-
-Source: W. M. Gorman, Community Preference Fields (1953),
-[doi:10.2307/1906943](https://doi.org/10.2307/1906943). -/
-def HasExactAggregation {n I : ℕ} (x : Fin I → (Fin n → ℝ) → ℝ → Fin n → ℝ)
-    (J : Fin I → Set ℝ) : Prop :=
-  ∃ X : (Fin n → ℝ) → ℝ → Fin n → ℝ, ∀ p ∈ positiveOrthant n, ∀ ms : Fin I → ℝ,
+-- Exact aggregation on P × ∏ J_k: the sum of individual demands depends on incomes only
+-- through their sum.
+private def HasExactAggregationOn {n I : ℕ} (P : Set (Fin n → ℝ)) (J : Fin I → Set ℝ)
+    (x : Fin I → (Fin n → ℝ) → ℝ → Fin n → ℝ) : Prop :=
+  ∃ X : (Fin n → ℝ) → ℝ → Fin n → ℝ, ∀ p ∈ P, ∀ ms : Fin I → ℝ,
     (∀ k, ms k ∈ J k) → ∑ k, x k p (ms k) = X p (∑ k, ms k)
 
-/-- Parallel linear Engel curves: there are `a k` and a common `b` with
-`x k p m = a k p + m • b p` for every `k`, every `p ∈ ℝⁿ₊₊` and every `m ∈ J k`.
-
-Source: W. M. Gorman, Community Preference Fields (1953),
-[doi:10.2307/1906943](https://doi.org/10.2307/1906943). -/
-def HasParallelLinearEngelCurves {n I : ℕ} (x : Fin I → (Fin n → ℝ) → ℝ → Fin n → ℝ)
-    (J : Fin I → Set ℝ) : Prop :=
+-- Parallel linear Engel curves on P × J_k: each demand is affine in income with a slope
+-- common to all consumers.
+private def HasParallelLinearEngelCurvesOn {n I : ℕ} (P : Set (Fin n → ℝ)) (J : Fin I → Set ℝ)
+    (x : Fin I → (Fin n → ℝ) → ℝ → Fin n → ℝ) : Prop :=
   ∃ a : Fin I → (Fin n → ℝ) → Fin n → ℝ, ∃ b : (Fin n → ℝ) → Fin n → ℝ,
-    ∀ k, ∀ p ∈ positiveOrthant n, ∀ m ∈ J k, x k p m = a k p + m • b p
+    ∀ k, ∀ p ∈ P, ∀ m ∈ J k, x k p m = a k p + m • b p
 
-/-- Gorman polar form on regions `R k`: there are functions `α k` and a common `β > 0`,
-differentiable and positively homogeneous of degree one on `ℝⁿ₊₊`, and functions `F k`,
-strictly increasing and differentiable with `0 < deriv (F k)` on an open set `D k` containing
-every argument below, such that `u k (x k p m) = F k ((m - α k p) / β p)` for every
-`(p, m) ∈ R k`.
-
-Source: W. M. Gorman, On a Class of Preference Fields (1961),
-[doi:10.1111/j.1467-999x.1961.tb00819.x](https://doi.org/10.1111/j.1467-999x.1961.tb00819.x).
--/
-def HasGormanPolarFormOn {n I : ℕ} (u : Fin I → (Fin n → ℝ) → ℝ)
-    (x : Fin I → (Fin n → ℝ) → ℝ → Fin n → ℝ) (R : Fin I → Set ((Fin n → ℝ) × ℝ)) :
-    Prop :=
-  ∃ α : Fin I → (Fin n → ℝ) → ℝ, ∃ β : (Fin n → ℝ) → ℝ, ∃ F : Fin I → ℝ → ℝ,
+-- Gorman polar form with a common wealth coefficient on P × J_k.
+private def HasCommonGormanFormOn {n I : ℕ} (P : Set (Fin n → ℝ)) (J : Fin I → Set ℝ)
+    (u : Fin I → (Fin n → ℝ) → ℝ) (x : Fin I → (Fin n → ℝ) → ℝ → Fin n → ℝ) : Prop :=
+  ∃ c : Fin I → (Fin n → ℝ) → ℝ, ∃ d : (Fin n → ℝ) → ℝ, ∃ F : Fin I → ℝ → ℝ,
     ∃ D : Fin I → Set ℝ,
-    (∀ k, DifferentiableOn ℝ (α k) (positiveOrthant n) ∧
-      IsPosHomogeneousOfDegreeOne (α k)) ∧
-    DifferentiableOn ℝ β (positiveOrthant n) ∧ (∀ p ∈ positiveOrthant n, 0 < β p) ∧
-    IsPosHomogeneousOfDegreeOne β ∧
-    (∀ k, IsOpen (D k) ∧ StrictMonoOn (F k) (D k) ∧ DifferentiableOn ℝ (F k) (D k) ∧
+    (∀ k, DifferentiableOn ℝ (c k) P) ∧
+    DifferentiableOn ℝ d P ∧ (∀ p ∈ P, 0 < d p) ∧
+    (∀ k, IsOpen (D k) ∧ (D k).OrdConnected ∧ DifferentiableOn ℝ (F k) (D k) ∧
       ∀ t ∈ D k, 0 < deriv (F k) t) ∧
-    ∀ k, ∀ q ∈ R k, (q.2 - α k q.1) / β q.1 ∈ D k ∧
-      u k (x k q.1 q.2) = F k ((q.2 - α k q.1) / β q.1)
+    ∀ k, ∀ p ∈ P, ∀ m ∈ J k,
+      c k p + d p * m ∈ D k ∧ u k (x k p m) = F k (c k p + d p * m)
 
-/-- **Gorman's polar form exact linear aggregation theorem.** Let `I ≥ 2` consumers have
-continuous, locally nonsatiated utilities `u k` on `ℝⁿ₊` whose unique maximizers `x k p m`
-over `B(p, m)` are continuously differentiable demand functions on `Ω`. Let each `J k ⊆ ℝ₊₊`
-be a nonempty open interval, and let each indirect utility `v k (p, m) = u k (x k p m)` be
-differentiable on `ℝⁿ₊₊ × J k` with `∂v k/∂m > 0` there. Then exact aggregation holds if and
-only if the Engel curves are parallel and linear, these imply the Gorman polar form
-`v k (p, m) = F k ((m - α k p) / β p)` on the region `R k` (`gormanRegion`), and the polar
-form on all of `ℝⁿ₊₊ × J k` implies parallel linear Engel curves. There are `n ≥ 2` goods.
+/-- **Gorman's aggregation theorem.** Let $n$ and $I \ge 2$ be natural numbers, let
+$\mathbb{R}^n_{+}$ and $\mathbb{R}^n_{++}$ be the sets of vectors in $\mathbb{R}^n$ with all
+coordinates nonnegative and positive, let $\Omega = \mathbb{R}^n_{++} \times (0, \infty)$, and
+for $(p, m) \in \Omega$ let $B(p, m) = \lbrace z \in \mathbb{R}^n_{+} : p \cdot z \le m \rbrace$.
+Let $P \subseteq \mathbb{R}^n_{++}$ be a nonempty open set of prices, and for each consumer
+$k = 1, \dots, I$ let $J_k \subseteq (0, \infty)$ be a nonempty open income interval and let
+$x^k : \mathbb{R}^n \times \mathbb{R} \to \mathbb{R}^n$ be continuously differentiable on
+$\Omega$ with nonnegative coordinates on $\Omega$. Consider the following conditions on
+$P \times \prod_{k=1}^{I} J_k$:
 
-Sources: W. M. Gorman, Community Preference Fields, Econometrica 21(1):63–80 (1953),
-[doi:10.2307/1906943](https://doi.org/10.2307/1906943); W. M. Gorman, On a Class of
-Preference Fields, Metroeconomica 13(2):53–56 (1961),
-[doi:10.1111/j.1467-999x.1961.tb00819.x](https://doi.org/10.1111/j.1467-999x.1961.tb00819.x).
--/
-theorem_wanted gorman_polar_form_aggregation {n I : ℕ} (hn : 2 ≤ n) (hI : 2 ≤ I)
-    (u : Fin I → (Fin n → ℝ) → ℝ) (x : Fin I → (Fin n → ℝ) → ℝ → Fin n → ℝ)
-    (J : Fin I → Set ℝ)
-    (hu_cont : ∀ k, ContinuousOn (u k) (nonnegOrthant n))
-    (hu_lns : ∀ k, IsLocallyNonsatiated (u k))
-    (hx_max : ∀ k, IsRationalizedBy (x k) (u k))
+(1) (exact aggregation) there is $X : \mathbb{R}^n \times \mathbb{R} \to \mathbb{R}^n$ such
+that $\sum_{k} x^k(p, m_k) = X(p, \sum_{k} m_k)$ for every $p \in P$ and every
+$(m_1, \dots, m_I) \in \prod_{k=1}^{I} J_k$;
+
+(2) (parallel linear Engel curves) there are functions $a^1, \dots, a^I$ and $b$ from
+$\mathbb{R}^n$ to $\mathbb{R}^n$ such that $x^k(p, m) = a^k(p) + m\, b(p)$ for every $k$,
+every $p \in P$ and every $m \in J_k$.
+
+Then:
+
+(a) conditions (1) and (2) are equivalent;
+
+(b) if each consumer $k$ has a utility function $u_k : \mathbb{R}^n \to \mathbb{R}$ that is
+continuous and locally nonsatiated on $\mathbb{R}^n_{+}$ (arbitrarily close to every
+$z \in \mathbb{R}^n_{+}$ in the maximum norm there is $z' \in \mathbb{R}^n_{+}$ with
+$u_k(z) < u_k(z')$), such that for every $(p, m) \in \Omega$ the bundle $x^k(p, m)$ is the
+unique maximizer of $u_k$ over $B(p, m)$, and such that the indirect utility
+$v_k(p, m) = u_k(x^k(p, m))$ has the Gorman polar form on $P \times J_k$ with a common
+wealth coefficient: there are functions $c_1, \dots, c_I, d : \mathbb{R}^n \to \mathbb{R}$
+differentiable on $P$ with $d > 0$ on $P$, and for each $k$ an open interval $D_k \subseteq
+\mathbb{R}$ and a function $F_k : \mathbb{R} \to \mathbb{R}$ differentiable on $D_k$ with
+positive derivative there, such that $c_k(p) + d(p)\, m \in D_k$ and
+$v_k(p, m) = F_k(c_k(p) + d(p)\, m)$ for all $p \in P$ and $m \in J_k$, then condition (2)
+(and hence condition (1)) holds on $P \times \prod_{k=1}^{I} J_k$.
+
+Source: A. Mas-Colell, M. D. Whinston and J. R. Green, *Microeconomic Theory*, Oxford
+University Press, 1995, Chapter 4, Section 4.B: the wealth-redistribution argument leading to
+condition (4.B.1) (pp. 106–107, equivalence of (1) and (2)) and Proposition 4.B.1 with
+Exercise 4.B.1 (p. 107, sufficiency of the Gorman polar form via Roy's identity). -/
+public theorem_wanted gorman_polar_form_aggregation {n I : ℕ} (hI : 2 ≤ I)
+    (P : Set (Fin n → ℝ)) (hP_open : IsOpen P) (hP_ne : P.Nonempty)
+    (hP_sub : P ⊆ positiveOrthant n)
+    (J : Fin I → Set ℝ) (hJ_open : ∀ k, IsOpen (J k)) (hJ_ne : ∀ k, (J k).Nonempty)
+    (hJ_conn : ∀ k, (J k).OrdConnected) (hJ_pos : ∀ k, ∀ m ∈ J k, 0 < m)
+    (x : Fin I → (Fin n → ℝ) → ℝ → Fin n → ℝ)
+    (hx_nonneg : ∀ k, ∀ p m, (p, m) ∈ priceIncomeDomain n → ∀ i, 0 ≤ x k p m i)
     (hx_C1 : ∀ k, ContDiffOn ℝ 1 (fun q : (Fin n → ℝ) × ℝ => x k q.1 q.2)
-      (priceIncomeDomain n))
-    (hJ : ∀ k, (J k).Nonempty ∧ IsOpen (J k) ∧ (J k).OrdConnected ∧ J k ⊆ Set.Ioi 0)
-    (hv_diff : ∀ k, DifferentiableOn ℝ (fun q : (Fin n → ℝ) × ℝ => u k (x k q.1 q.2))
-      (positiveOrthant n ×ˢ J k))
-    (hv_income : ∀ k, ∀ p ∈ positiveOrthant n, ∀ m ∈ J k,
-      0 < deriv (fun t => u k (x k p t)) m) :
-    (HasExactAggregation x J ↔ HasParallelLinearEngelCurves x J) ∧
-    (HasParallelLinearEngelCurves x J →
-      HasGormanPolarFormOn u x (fun k => gormanRegion (u k) (x k) (J k))) ∧
-    (HasGormanPolarFormOn u x (fun k => positiveOrthant n ×ˢ J k) →
-      HasParallelLinearEngelCurves x J)
+      (priceIncomeDomain n)) :
+    (HasExactAggregationOn P J x ↔ HasParallelLinearEngelCurvesOn P J x) ∧
+      (∀ u : Fin I → (Fin n → ℝ) → ℝ,
+        (∀ k, ContinuousOn (u k) (nonnegOrthant n)) →
+        (∀ k, IsLocallyNonsatiated (u k)) →
+        (∀ k, IsRationalizedBy (x k) (u k)) →
+        HasCommonGormanFormOn P J u x →
+        HasParallelLinearEngelCurvesOn P J x)
 
 end WantedExt.Economics.IntegrabilityAggregationWanted

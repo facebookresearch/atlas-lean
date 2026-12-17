@@ -16,193 +16,154 @@ public import Mathlib.Analysis.Convex.Quasiconvex
 # Monotone comparative statics and quasiconcave programming
 
 Statements of Topkis's monotonicity theorem, the Milgrom–Shannon monotone comparative statics
-theorem and the Arrow–Enthoven quasiconcave programming theorem, with the lattice-theoretic
-vocabulary (sublattices, strong set order, supermodularity, quasisupermodularity, single
-crossing, increasing differences) they use.
+theorem and the Arrow–Enthoven quasiconcave programming theorem.
 -/
 
-@[expose] public section
+set_option autoImplicit false
 
 namespace WantedExt.Economics.MonotoneComparativeStaticsWanted
 
-/-- A subset `S` of a lattice is a sublattice: `x ⊔ y ∈ S` and `x ⊓ y ∈ S` for all
-`x, y ∈ S`.
-
-Source: D. M. Topkis, Minimizing a Submodular Function on a Lattice (1978),
-[doi:10.1287/opre.26.2.305](https://doi.org/10.1287/opre.26.2.305). -/
-def IsSublatticeSet {α : Type*} [Lattice α] (S : Set α) : Prop :=
-  ∀ x ∈ S, ∀ y ∈ S, x ⊔ y ∈ S ∧ x ⊓ y ∈ S
-
-/-- The strong set order `S ⊑ S'`: `x ⊓ x' ∈ S` and `x ⊔ x' ∈ S'` for all `x ∈ S` and
-`x' ∈ S'`.
-
-Source: P. Milgrom and C. Shannon, Monotone Comparative Statics (1994),
-[doi:10.2307/2951479](https://doi.org/10.2307/2951479). -/
-def StrongSetLE {X : Type*} [Lattice X] (S S' : Set X) : Prop :=
+-- The strong set order between two subsets of a lattice: the meet of a point of the first
+-- and a point of the second lies in the first, and their join lies in the second.
+private def StrongSetLE {X : Type*} [Lattice X] (S S' : Set X) : Prop :=
   ∀ x ∈ S, ∀ x' ∈ S', x ⊓ x' ∈ S ∧ x ⊔ x' ∈ S'
 
-/-- A set-valued map `F` is ascending: `t ≤ t'` implies `F t ⊑ F t'` in the strong set order.
-
-Source: D. M. Topkis (1978),
-[doi:10.1287/opre.26.2.305](https://doi.org/10.1287/opre.26.2.305). -/
-def IsAscending {X T : Type*} [Lattice X] [Preorder T] (F : T → Set X) : Prop :=
+-- A set-valued map is ascending: a larger parameter gives a larger set in the strong set
+-- order.
+private def IsAscending {X T : Type*} [Lattice X] [Preorder T] (F : T → Set X) : Prop :=
   ∀ t t' : T, t ≤ t' → StrongSetLE (F t) (F t')
 
-/-- `f` is supermodular on `S`: `f x + f y ≤ f (x ⊔ y) + f (x ⊓ y)` for all `x, y ∈ S`.
+-- Supermodularity on the whole lattice.
+private def IsSupermodular {X : Type*} [Lattice X] (g : X → ℝ) : Prop :=
+  ∀ x y : X, g x + g y ≤ g (x ⊔ y) + g (x ⊓ y)
 
-Source: D. M. Topkis (1978),
-[doi:10.1287/opre.26.2.305](https://doi.org/10.1287/opre.26.2.305). -/
-def IsSupermodularOn {α : Type*} [Lattice α] (f : α → ℝ) (S : Set α) : Prop :=
-  ∀ x ∈ S, ∀ y ∈ S, f x + f y ≤ f (x ⊔ y) + f (x ⊓ y)
+-- Increasing differences in the choice and the parameter.
+private def HasIncreasingDifferences {X T : Type*} [Preorder X] [Preorder T]
+    (f : X → T → ℝ) : Prop :=
+  ∀ x x' : X, ∀ t t' : T, x ≤ x' → t ≤ t' → f x' t - f x t ≤ f x' t' - f x t'
 
-/-- `f` is submodular on `S`: `-f` is supermodular on `S`.
-
-Source: D. M. Topkis (1978),
-[doi:10.1287/opre.26.2.305](https://doi.org/10.1287/opre.26.2.305). -/
-def IsSubmodularOn {α : Type*} [Lattice α] (f : α → ℝ) (S : Set α) : Prop :=
-  IsSupermodularOn (fun z => -f z) S
-
-/-- The minimizers of `f (·, t)` over the section `S_t = {x | (x, t) ∈ S}`:
-`{x | (x, t) ∈ S ∧ ∀ y, (y, t) ∈ S → f (x, t) ≤ f (y, t)}`.
-
-Source: D. M. Topkis (1978),
-[doi:10.1287/opre.26.2.305](https://doi.org/10.1287/opre.26.2.305). -/
-def argminSection {X T : Type*} (f : X × T → ℝ) (S : Set (X × T)) (t : T) : Set X :=
-  {x | (x, t) ∈ S ∧ ∀ y, (y, t) ∈ S → f (x, t) ≤ f (y, t)}
-
-/-- The maximizers of `f (·, t)` over the section `S_t = {x | (x, t) ∈ S}`:
-`{x | (x, t) ∈ S ∧ ∀ y, (y, t) ∈ S → f (y, t) ≤ f (x, t)}`.
-
-Source: D. M. Topkis (1978),
-[doi:10.1287/opre.26.2.305](https://doi.org/10.1287/opre.26.2.305). -/
-def argmaxSection {X T : Type*} (f : X × T → ℝ) (S : Set (X × T)) (t : T) : Set X :=
-  {x | (x, t) ∈ S ∧ ∀ y, (y, t) ∈ S → f (y, t) ≤ f (x, t)}
-
-/-- **Topkis's monotonicity theorem.** Let `X` and `T` be lattices, `S ⊆ X × T` a
-sublattice and `f : S → ℝ`. If `f` is submodular on `S`, then
-`t ↦ argmin_{x ∈ S_t} f (x, t)` is ascending on `T`; if `f` is supermodular on `S`, then
-`t ↦ argmax_{x ∈ S_t} f (x, t)` is ascending on `T`.
-
-Source: D. M. Topkis, Minimizing a Submodular Function on a Lattice, Operations Research
-26(2):305–321 (1978), [doi:10.1287/opre.26.2.305](https://doi.org/10.1287/opre.26.2.305). -/
-theorem_wanted topkis_monotonicity {X T : Type*} [Lattice X] [Lattice T]
-    (S : Set (X × T)) (hS : IsSublatticeSet S) (f : X × T → ℝ) :
-    (IsSubmodularOn f S → IsAscending (argminSection f S)) ∧
-      (IsSupermodularOn f S → IsAscending (argmaxSection f S))
-
-/-- The maximizers `M(g, S) = {x ∈ S | ∀ y ∈ S, g y ≤ g x}` of `g` over `S`.
-
-Source: P. Milgrom and C. Shannon (1994),
-[doi:10.2307/2951479](https://doi.org/10.2307/2951479). -/
-def argmaxOn {X : Type*} (g : X → ℝ) (S : Set X) : Set X :=
+-- The set of maximizers of a function over a set.
+private def argmaxOn {X : Type*} (g : X → ℝ) (S : Set X) : Set X :=
   {x | x ∈ S ∧ ∀ y ∈ S, g y ≤ g x}
 
-/-- `g` is quasisupermodular: for all `x, y`, `g (x ⊓ y) ≤ g x` implies `g y ≤ g (x ⊔ y)`,
-and `g (x ⊓ y) < g x` implies `g y < g (x ⊔ y)`.
-
-Source: P. Milgrom and C. Shannon (1994),
-[doi:10.2307/2951479](https://doi.org/10.2307/2951479). -/
-def IsQuasisupermodular {X : Type*} [Lattice X] (g : X → ℝ) : Prop :=
+-- Quasisupermodularity: the weak and the strict ordinal forms of supermodularity.
+private def IsQuasisupermodular {X : Type*} [Lattice X] (g : X → ℝ) : Prop :=
   ∀ x y : X, (g (x ⊓ y) ≤ g x → g y ≤ g (x ⊔ y)) ∧ (g (x ⊓ y) < g x → g y < g (x ⊔ y))
 
-/-- `f` has the single crossing property in `(x; t)`: for `x ≤ x'` and `t ≤ t'`,
-`f x t ≤ f x' t` implies `f x t' ≤ f x' t'`, and `f x t < f x' t` implies
-`f x t' < f x' t'`.
-
-Source: P. Milgrom and C. Shannon (1994),
-[doi:10.2307/2951479](https://doi.org/10.2307/2951479). -/
-def HasSingleCrossing {X T : Type*} [Preorder X] [Preorder T] (f : X → T → ℝ) : Prop :=
+-- The single crossing property in the choice and the parameter, weak and strict forms.
+private def HasSingleCrossing {X T : Type*} [Preorder X] [Preorder T] (f : X → T → ℝ) :
+    Prop :=
   ∀ x x' : X, ∀ t t' : T, x ≤ x' → t ≤ t' →
     (f x t ≤ f x' t → f x t' ≤ f x' t') ∧ (f x t < f x' t → f x t' < f x' t')
 
-/-- `f` has increasing differences in `(x, t)`: for `x ≤ x'` and `t ≤ t'`,
-`f x' t - f x t ≤ f x' t' - f x t'`.
+/-- **Topkis's monotonicity theorem.** Let $X$ be a lattice with join $\vee$ and meet $\wedge$,
+and let $T$ be a partially ordered set. For subsets $A, A'$ of $X$ write $A \sqsubseteq A'$
+(the strong set order) if $x \wedge x' \in A$ and $x \vee x' \in A'$ for all $x \in A$ and
+$x' \in A'$, and call a map $G$ from $T$ to subsets of $X$ ascending if $t \le t'$ implies
+$G(t) \sqsubseteq G(t')$. Let $t \mapsto S_t$ be an ascending map from $T$ to subsets of $X$,
+and let $f : X \times T \to \mathbb{R}$ be such that, for every $t \in T$, the function
+$f(\cdot, t)$ is supermodular on $X$, that is,
+$f(x, t) + f(y, t) \le f(x \vee y, t) + f(x \wedge y, t)$ for all $x, y \in X$, and $f$ has
+increasing differences, that is,
+$f(x', t) - f(x, t) \le f(x', t') - f(x, t')$ for all $x \le x'$ in $X$ and $t \le t'$ in $T$.
+Then the map sending $t$ to the set
+$\lbrace x \in S_t : f(y, t) \le f(x, t) \text{ for all } y \in S_t \rbrace$ of maximizers of
+$f(\cdot, t)$ over $S_t$ is ascending.
 
-Source: P. Milgrom and C. Shannon (1994),
-[doi:10.2307/2951479](https://doi.org/10.2307/2951479). -/
-def HasIncreasingDifferences {X T : Type*} [Preorder X] [Preorder T] (f : X → T → ℝ) :
-    Prop :=
-  ∀ x x' : X, ∀ t t' : T, x ≤ x' → t ≤ t' → f x' t - f x t ≤ f x' t' - f x t'
+Sources: D. M. Topkis, "Minimizing a Submodular Function on a Lattice", *Operations Research*
+26(2), 1978, [doi:10.1287/opre.26.2.305](https://doi.org/10.1287/opre.26.2.305), Theorem 6.1
+(not read; unverified); P. Milgrom and C. Shannon, "Monotone Comparative Statics",
+*Econometrica* 62(1), 1994, [doi:10.2307/2951479](https://doi.org/10.2307/2951479),
+Theorem 5 (p. 164) (not read; unverified). -/
+public theorem_wanted topkis_monotonicity {X T : Type*} [Lattice X] [PartialOrder T]
+    (S : T → Set X) (hS : IsAscending S) (f : X → T → ℝ)
+    (hf_super : ∀ t, IsSupermodular (fun x => f x t))
+    (hf_diff : HasIncreasingDifferences f) :
+    IsAscending (fun t => argmaxOn (fun x => f x t) (S t))
 
-/-- **Milgrom–Shannon monotone comparative statics theorem.** Let `X` be a lattice, `T` a
-partially ordered set and `f : X × T → ℝ`. Then `M(f (·, t), S) ⊑ M(f (·, t'), S')` for all
-`t ≤ t'` and all `S ⊑ S'` if and only if every `f (·, t)` is quasisupermodular and `f`
-satisfies the single crossing property in `(x; t)`. These conditions hold whenever every
-`f (·, t)` is supermodular and `f` has increasing differences, and they are ordinal: they
-hold for `φ ∘ f` exactly when they hold for `f`, for every strictly increasing `φ : ℝ → ℝ`.
+/-- **Milgrom–Shannon monotone comparative statics theorem.** Let $X$ be a lattice with join
+$\vee$ and meet $\wedge$, let $T$ be a partially ordered set, and let
+$f : X \times T \to \mathbb{R}$. For subsets $A, A'$ of $X$ write $A \sqsubseteq A'$ (the strong
+set order) if $x \wedge x' \in A$ and $x \vee x' \in A'$ for all $x \in A$ and $x' \in A'$, and
+for $t \in T$ and $S \subseteq X$ let
+$M(t, S) = \lbrace x \in S : f(y, t) \le f(x, t) \text{ for all } y \in S \rbrace$ be the set of
+maximizers of $f(\cdot, t)$ over $S$. Then the following are equivalent:
 
-Source: P. Milgrom and C. Shannon, Monotone Comparative Statics, Econometrica 62(1):157–180
-(1994), [doi:10.2307/2951479](https://doi.org/10.2307/2951479). -/
-theorem_wanted milgrom_shannon_monotone_comparative_statics {X T : Type*} [Lattice X]
+1. $M(t, S) \sqsubseteq M(t', S')$ for all $t \le t'$ in $T$ and all subsets $S, S'$ of $X$
+   with $S \sqsubseteq S'$;
+2. for every $t \in T$ the function $f(\cdot, t)$ is quasisupermodular, that is, for all
+   $x, y \in X$, $f(x \wedge y, t) \le f(x, t)$ implies $f(y, t) \le f(x \vee y, t)$ and
+   $f(x \wedge y, t) < f(x, t)$ implies $f(y, t) < f(x \vee y, t)$; and $f$ has the single
+   crossing property, that is, for all $x \le x'$ in $X$ and $t \le t'$ in $T$,
+   $f(x, t) \le f(x', t)$ implies $f(x, t') \le f(x', t')$ and $f(x, t) < f(x', t)$ implies
+   $f(x, t') < f(x', t')$.
+
+Source: P. Milgrom and C. Shannon, "Monotone Comparative Statics", *Econometrica* 62(1), 1994,
+[doi:10.2307/2951479](https://doi.org/10.2307/2951479), Theorem 4 (p. 162)
+(not read; unverified). -/
+public theorem_wanted milgrom_shannon_monotone_comparative_statics {X T : Type*} [Lattice X]
     [PartialOrder T] (f : X → T → ℝ) :
-    ((∀ t t' : T, ∀ S S' : Set X, t ≤ t' → StrongSetLE S S' →
+    (∀ t t' : T, ∀ S S' : Set X, t ≤ t' → StrongSetLE S S' →
         StrongSetLE (argmaxOn (fun x => f x t) S) (argmaxOn (fun x => f x t') S')) ↔
-      ((∀ t, IsQuasisupermodular (fun x => f x t)) ∧ HasSingleCrossing f)) ∧
-    ((∀ t, IsSupermodularOn (fun x => f x t) Set.univ) → HasIncreasingDifferences f →
-      (∀ t, IsQuasisupermodular (fun x => f x t)) ∧ HasSingleCrossing f) ∧
-    ∀ φ : ℝ → ℝ, StrictMono φ →
-      (((∀ t, IsQuasisupermodular (fun x => φ (f x t))) ∧
-          HasSingleCrossing (fun x t => φ (f x t))) ↔
-        ((∀ t, IsQuasisupermodular (fun x => f x t)) ∧ HasSingleCrossing f))
+      ((∀ t, IsQuasisupermodular (fun x => f x t)) ∧ HasSingleCrossing f)
 
-/-- The nonnegative orthant `ℝⁿ₊ = {x | ∀ i, 0 ≤ x i}`.
+-- The nonnegative orthant: every coordinate is nonnegative.
+private def nonnegOrthant (n : ℕ) : Set (Fin n → ℝ) := {x | ∀ i, 0 ≤ x i}
 
-Source: K. J. Arrow and A. C. Enthoven, Quasi-Concave Programming (1961),
-[doi:10.2307/1911819](https://doi.org/10.2307/1911819). -/
-def nonnegOrthant (n : ℕ) : Set (Fin n → ℝ) := {x | ∀ i, 0 ≤ x i}
-
-/-- The partial derivative `∂f/∂xⱼ (x) = Df(x) eⱼ`, the Fréchet derivative of `f` at `x`
-applied to the `j`-th standard basis vector.
-
-Source: K. J. Arrow and A. C. Enthoven (1961),
-[doi:10.2307/1911819](https://doi.org/10.2307/1911819). -/
-noncomputable def partialDeriv {n : ℕ} (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) (j : Fin n) :
-    ℝ :=
+-- The partial derivative in the j-th coordinate: the Fréchet derivative applied to the j-th
+-- standard basis vector (zero where the function is not differentiable).
+private noncomputable def partialDeriv {n : ℕ} (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ)
+    (j : Fin n) : ℝ :=
   fderiv ℝ f x (Pi.single j 1)
 
-/-- The feasible set `{x ∈ ℝⁿ₊ | ∀ k, 0 ≤ g k x}` of the program.
-
-Source: K. J. Arrow and A. C. Enthoven (1961),
-[doi:10.2307/1911819](https://doi.org/10.2307/1911819). -/
-def feasibleSet {n m : ℕ} (g : Fin m → (Fin n → ℝ) → ℝ) : Set (Fin n → ℝ) :=
+-- The feasible set: nonnegative points at which every constraint function is nonnegative.
+private def feasibleSet {n m : ℕ} (g : Fin m → (Fin n → ℝ) → ℝ) : Set (Fin n → ℝ) :=
   {x | x ∈ nonnegOrthant n ∧ ∀ k, 0 ≤ g k x}
 
-/-- The partial derivative of the Lagrangian `L(x, μ) = f x + ∑ k, μ k * g k x` in `xⱼ`:
-`∂L/∂xⱼ (x, μ) = ∂f/∂xⱼ (x) + ∑ k, μ k * ∂g k/∂xⱼ (x)`.
-It is the partial derivative of `L` only where `f` and every `g k` are differentiable at `x`;
-elsewhere `fderiv` is `0` by convention.
-
-Source: K. J. Arrow and A. C. Enthoven (1961),
-[doi:10.2307/1911819](https://doi.org/10.2307/1911819). -/
-noncomputable def lagrangianPartial {n m : ℕ} (f : (Fin n → ℝ) → ℝ)
+-- The j-th partial derivative of the Lagrangian: the objective's partial derivative plus
+-- the multiplier-weighted partial derivatives of the constraint functions.
+private noncomputable def lagrangianPartial {n m : ℕ} (f : (Fin n → ℝ) → ℝ)
     (g : Fin m → (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) (μ : Fin m → ℝ) (j : Fin n) : ℝ :=
   partialDeriv f x j + ∑ k, μ k * partialDeriv (g k) x j
 
-/-- `(x₀, μ)` satisfies the Karush–Kuhn–Tucker conditions: `x₀ ∈ ℝⁿ₊`, `μ ∈ ℝᵐ₊`,
-`∂L/∂xⱼ (x₀, μ) ≤ 0` and `x₀ j * ∂L/∂xⱼ (x₀, μ) = 0` for all `j`, and `0 ≤ g k x₀` and
-`μ k * g k x₀ = 0` for all `k`.
-
-Source: K. J. Arrow and A. C. Enthoven (1961),
-[doi:10.2307/1911819](https://doi.org/10.2307/1911819). -/
-def IsKKTPoint {n m : ℕ} (f : (Fin n → ℝ) → ℝ) (g : Fin m → (Fin n → ℝ) → ℝ)
+-- The Karush–Kuhn–Tucker conditions at a point and a multiplier vector.
+private def IsKKTPoint {n m : ℕ} (f : (Fin n → ℝ) → ℝ) (g : Fin m → (Fin n → ℝ) → ℝ)
     (x₀ : Fin n → ℝ) (μ : Fin m → ℝ) : Prop :=
   x₀ ∈ nonnegOrthant n ∧ (∀ k, 0 ≤ μ k) ∧
     (∀ j, lagrangianPartial f g x₀ μ j ≤ 0) ∧
     (∀ j, x₀ j * lagrangianPartial f g x₀ μ j = 0) ∧
     (∀ k, 0 ≤ g k x₀) ∧ ∀ k, μ k * g k x₀ = 0
 
-/-- **Arrow–Enthoven quasiconcave programming theorem.** Let `f, g 1, …, g m` be
-quasiconcave on `ℝⁿ₊` and differentiable on an open set containing `ℝⁿ₊`, and let
-`(x₀, μ)` satisfy the Karush–Kuhn–Tucker conditions for maximizing `f` subject to
-`g k x ≥ 0` and `x ≥ 0`. Then `x₀` maximizes `f` over the feasible set provided one of:
-(1) `∂f/∂xⱼ (x₀) < 0` for some `j`; (2) `∂f/∂xⱼ (x₀) > 0` for some `j` with `x j > 0` at some
-feasible `x`; (3) `Df(x₀) ≠ 0` and `f` is twice differentiable on a neighborhood of `x₀`;
-(4) `f` is concave on `ℝⁿ₊`.
+/-- **Arrow–Enthoven quasiconcave programming theorem.** Let $n$ and $m$ be natural numbers,
+let $\mathbb{R}^n_{+}$ be the set of vectors in $\mathbb{R}^n$ with all coordinates
+nonnegative, and let $f, g_1, \dots, g_m : \mathbb{R}^n \to \mathbb{R}$ be quasiconcave on
+$\mathbb{R}^n_{+}$ (their upper level sets within $\mathbb{R}^n_{+}$ are convex). Assume that
+there is an open set $U \supseteq \mathbb{R}^n_{+}$ on which $f$ and every $g_k$ are
+differentiable. Write $\partial \varphi / \partial x_j \,(x)$ for the derivative of $\varphi$
+at $x$ applied to the $j$-th standard basis vector (taken to be $0$ where $\varphi$ is not
+differentiable at $x$), let
+$\partial L / \partial x_j \,(x, \mu) = \partial f / \partial x_j \,(x)$
+$+ \sum_{k} \mu_k\, \partial g_k / \partial x_j \,(x)$,
+and let $F = \lbrace x \in \mathbb{R}^n_{+} : g_k(x) \ge 0 \text{ for all } k \rbrace$. Let
+$x^0 \in \mathbb{R}^n$ and $\mu \in \mathbb{R}^m$ satisfy the Karush–Kuhn–Tucker conditions:
+$x^0 \in \mathbb{R}^n_{+}$; $\mu_k \ge 0$, $g_k(x^0) \ge 0$ and $\mu_k\, g_k(x^0) = 0$ for all
+$k$; and $\partial L / \partial x_j \,(x^0, \mu) \le 0$ and
+$x^0_j\, \partial L / \partial x_j \,(x^0, \mu) = 0$ for all $j$. Assume moreover that at least
+one of the following holds:
 
-Source: K. J. Arrow and A. C. Enthoven, Quasi-Concave Programming, Econometrica
-29(4):779–800 (1961), [doi:10.2307/1911819](https://doi.org/10.2307/1911819). -/
-theorem_wanted arrow_enthoven_quasiconcave_programming {n m : ℕ} (f : (Fin n → ℝ) → ℝ)
-    (g : Fin m → (Fin n → ℝ) → ℝ)
+1. $\partial f / \partial x_j \,(x^0) < 0$ for some $j$;
+2. $\partial f / \partial x_j \,(x^0) > 0$ for some $j$ such that $x_j > 0$ for some $x \in F$;
+3. the derivative of $f$ at $x^0$ is nonzero, and on some neighborhood $V$ of $x^0$ the
+   function $f$ is differentiable and its derivative is differentiable;
+4. $f$ is concave on $\mathbb{R}^n_{+}$.
+
+Then $f(x) \le f(x^0)$ for every $x \in F$.
+
+Source: K. J. Arrow and A. C. Enthoven, "Quasi-Concave Programming", *Econometrica* 29(4),
+1961, [doi:10.2307/1911819](https://doi.org/10.2307/1911819), Theorem 1
+(not read; unverified). -/
+public theorem_wanted arrow_enthoven_quasiconcave_programming {n m : ℕ}
+    (f : (Fin n → ℝ) → ℝ) (g : Fin m → (Fin n → ℝ) → ℝ)
     (hf_qc : QuasiconcaveOn ℝ (nonnegOrthant n) f)
     (hg_qc : ∀ k, QuasiconcaveOn ℝ (nonnegOrthant n) (g k))
     (h_diff : ∃ U : Set (Fin n → ℝ), IsOpen U ∧ nonnegOrthant n ⊆ U ∧
