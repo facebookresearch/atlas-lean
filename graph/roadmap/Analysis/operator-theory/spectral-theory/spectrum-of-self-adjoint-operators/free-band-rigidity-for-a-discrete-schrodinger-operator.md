@@ -1,21 +1,10 @@
 # Free-band rigidity for a whole-line discrete Schrödinger operator
 
-Let $(b_n)_{n\in\mathbb Z}$ be a bounded sequence of real numbers, and let $W$ be the operator on $\ell^2(\mathbb Z)$ defined by
+Let $(b_n)_{n\in\mathbb Z}$ be a bounded sequence of real numbers, and let $W$ be the bounded operator on the complex Hilbert space $\ell^2(\mathbb Z)$ of square-summable complex sequences defined by
 
 $$(Wu)_n=u_{n-1}+b_nu_n+u_{n+1}.$$
 
 Let $W_0$ be the free operator, the case $b_n=0$ for every $n$. If the **entire spectrum** of $W$ lies in $[-2,2]$, that is, $\sigma(W)\subset[-2,2]$, then $W=W_0$: $b_n=0$ for every $n$.
-
-## Expansion
-
-Statement prerequisites:
-
-- [The sequence space $\ell^2(\mathbb Z)$](../almost-mathieu-operator/ell-two.md)
-
-Proof prerequisites:
-
-- [Positivity iff spectrum nonnegative](positive-iff-spectrum-nonneg.md)
-- [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Sources
 
