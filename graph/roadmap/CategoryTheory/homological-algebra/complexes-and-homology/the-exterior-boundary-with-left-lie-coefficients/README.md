@@ -11,7 +11,7 @@
 - [Coefficient Diagonal Action commutator](coefficient-diagonal-action-commutator.md)
 - [Coefficient Diagonal Action commutator apply](coefficient-diagonal-action-commutator-a.md)
 - [Coefficient Diagonal Action comp insertion](coefficient-diagonal-action-comp-inserti.md)
-- [Coefficient Diagonal Action insertion](coefficient-diagonal-action-insertion.md)
+- [Equal semilinear maps agree pointwise](coefficient-diagonal-action-insertion.md)
 - [Coefficient Diagonal Action comp insertion self](coefficient-diagonal-action-comp-inserti-2.md)
 - [Coefficient Diagonal Action insertion self](coefficient-diagonal-action-insertion-se.md)
 - [Coefficient Boundary](coefficient-boundary.md)

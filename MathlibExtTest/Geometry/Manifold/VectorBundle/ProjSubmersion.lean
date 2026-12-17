@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import MathlibExt.Geometry.Manifold.VectorBundle.ProjSubmersion
+import Mathlib.Geometry.Manifold.MFDeriv.Basic
 
 /-!
 # Tests for the projection of a vector bundle as a submersion
@@ -54,7 +55,10 @@ example [IsManifold I 1 M] (v : TangentBundle I M) :
 -- sends a tangent vector `(a, b)` to `a`.
 example (z : TotalSpace ℝ (Trivial ℝ ℝ)) (a b : ℝ) :
     mfderiv (𝓘(ℝ).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ) (π ℝ (Trivial ℝ ℝ)) z (a, b) = a := by
-  rw [mfderiv_proj]
+  have h : mfderiv (𝓘(ℝ).prod 𝓘(ℝ, ℝ)) 𝓘(ℝ) (π ℝ (Trivial ℝ ℝ)) z =
+      ContinuousLinearMap.fst ℝ ℝ ℝ :=
+    HasMFDerivAt.mfderiv (hasMFDerivAt_proj z)
+  rw [h]
   rfl
 
 end MathlibExtTest.Geometry.Manifold.VectorBundle.ProjSubmersion

@@ -115,12 +115,6 @@ theorem objectAdjustmentWeight_obj (H : C ⥤ D) (w : C → G)
     objectAdjustmentWeight H w (H.obj c) = (w c)⁻¹ :=
   hH.extend_apply (fun c => (w c)⁻¹) (fun _ => 1) c
 
-/-- Every object outside the original image has identity adjustment weight. -/
-theorem objectAdjustmentWeight_of_not_mem_range (H : C ⥤ D) (w : C → G)
-    (d : D) (hd : d ∉ Set.range H.obj) :
-    objectAdjustmentWeight H w d = 1 :=
-  Function.extend_apply' (fun c => (w c)⁻¹) (fun _ => 1) d hd
-
 /-- The extended weight is the actual morphism representing the object
 isomorphism used by the stock copy construction. -/
 def objectAdjustmentIso (H : C ⥤ D) (F : D ⥤ SingleObj G) (w : C → G) (d : D) :
@@ -215,8 +209,9 @@ theorem objectAdjustment_map_of_not_mem_range
     (H : C ⥤ D) (F : D ⥤ SingleObj G) (w : C → G)
     {d d' : D} (f : d ⟶ d') (hd : d ∉ Set.range H.obj) (hd' : d' ∉ Set.range H.obj) :
     ((objectAdjustment H F w).map f : G) = (F.map f : G) := by
-  rw [objectAdjustment_map, objectAdjustmentWeight_of_not_mem_range H w d' hd',
-    objectAdjustmentWeight_of_not_mem_range H w d hd]
+  rw [objectAdjustment_map, objectAdjustmentWeight,
+    Function.extend_apply' (fun c => (w c)⁻¹) (fun _ => 1) d' hd',
+    Function.extend_apply' (fun c => (w c)⁻¹) (fun _ => 1) d hd]
   simp only [inv_one, one_mul, mul_one]
 
 /-- At every original outside object, the original based End map has the same

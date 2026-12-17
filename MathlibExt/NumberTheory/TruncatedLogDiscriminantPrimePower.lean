@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.TruncatedLogResultantPrimePower
 import MathlibExt.NumberTheory.TruncatedLogResultantPos
+import Mathlib.NumberTheory.Chebyshev
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 /-!
@@ -65,7 +66,7 @@ public theorem discr_truncatedLog_prime_power {p e : ℕ} (hp : p.Prime)
     rw [Nat.pow_mod, hp4, one_pow]
     decide
   have hL : (truncatedLogLcm (p ^ e) : ℚ) ^ (p ^ e - 1) ≠ 0 :=
-    pow_ne_zero _ (by exact_mod_cast truncatedLogLcm_ne_zero (p ^ e))
+    pow_ne_zero _ (by exact_mod_cast Nat.lcmUpto_ne_zero (p ^ e))
   have hEven : Even (p ^ e - 1) := ⟨(p ^ e - 1) / 2, by omega⟩
   have hpQ : (p : ℚ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hdiscr := discr_mul_lcm_of_mod_four hmod

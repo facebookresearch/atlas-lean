@@ -230,23 +230,20 @@ theorem mem_unitary_cayleyTransform (hA : IsSelfAdjoint A) :
   (IsUnit.mem_unitary_iff_star_mul_self (isUnit_cayleyTransform A hA)).mpr
     (star_mul_self_cayleyTransform A hA)
 
-/-- The Cayley transform of a self-adjoint operator is an isometry. -/
-theorem norm_cayleyTransform_apply (hA : IsSelfAdjoint A) (x : H) :
-    ‖cayleyTransform A x‖ = ‖x‖ :=
-  ContinuousLinearMap.norm_map_of_mem_unitary (mem_unitary_cayleyTransform A hA) x
-
 /-- On a nontrivial space, the Cayley transform has operator norm `1`. -/
 theorem norm_cayleyTransform (hA : IsSelfAdjoint A) [Nontrivial H] :
     ‖cayleyTransform A‖ = 1 := by
   apply le_antisymm
   · exact ContinuousLinearMap.opNorm_le_bound _ zero_le_one (fun x => by
-      rw [norm_cayleyTransform_apply A hA x, one_mul])
+      rw [ContinuousLinearMap.norm_map_of_mem_unitary (mem_unitary_cayleyTransform A hA) x,
+        one_mul])
   · obtain ⟨x, hx⟩ : ∃ x : H, ‖x‖ = 1 := by
       obtain ⟨x, hx0⟩ := exists_ne (0 : H)
       exact ⟨‖x‖⁻¹ • x, by
         rw [norm_smul, norm_inv, Real.norm_of_nonneg (norm_nonneg x),
           inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx0)]⟩
-    calc 1 = ‖cayleyTransform A x‖ := by rw [norm_cayleyTransform_apply A hA x, hx]
+    calc 1 = ‖cayleyTransform A x‖ := by
+          rw [ContinuousLinearMap.norm_map_of_mem_unitary (mem_unitary_cayleyTransform A hA) x, hx]
       _ ≤ ‖cayleyTransform A‖ * ‖x‖ := ContinuousLinearMap.le_opNorm _ _
       _ = ‖cayleyTransform A‖ := by rw [hx, mul_one]
 

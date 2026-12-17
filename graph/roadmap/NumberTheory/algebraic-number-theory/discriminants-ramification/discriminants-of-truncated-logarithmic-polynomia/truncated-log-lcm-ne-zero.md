@@ -1,4 +1,4 @@
-# Nonvanishing of the truncated-log least common multiple
+# Least common multiple of positive integers up to $n$ is nonzero
 
-For every natural number $n$,
-the least common multiple of the integers from $1$ through $n$ is nonzero.
+For every natural number $n$, the least common multiple of the positive integers at most $n$
+is nonzero.

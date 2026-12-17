@@ -1,4 +1,4 @@
-# Mfderiv proj
+# Manifold derivative agrees with a witnessed derivative at a point
 
-At each point `z` of the total space of a fiber bundle, the tangent map of the projection is
-`ContinuousLinearMap.fst 𝕜 EB F`, which forgets the fiber coordinate.
+Let $f$ be a map between manifolds with corners and suppose $f$ has continuous linear
+derivative $f'$ at a point $x$. Then the manifold derivative of $f$ at $x$ equals $f'$.

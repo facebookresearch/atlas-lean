@@ -126,11 +126,6 @@ public lemma coeff_truncatedLogPolynomial (n j : ℕ) :
       finsetSum_coeff, coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
       Finset.sum_ite_eq, Finset.mem_Icc, hj, true_and]
 
-/-- **Nonvanishing of the truncated-log least common multiple.** For every natural number $n$,
-the least common multiple of the integers from $1$ through $n$ is nonzero. -/
-public lemma truncatedLogLcm_ne_zero (n : ℕ) : truncatedLogLcm n ≠ 0 :=
-  Nat.lcmUpto_ne_zero n
-
 namespace not_isSquare_discr_truncatedLog_three_five_seven_mul
 
 private noncomputable def geomPoly {R : Type*} [Semiring R] (n : ℕ) : R[X] :=
@@ -173,7 +168,7 @@ private lemma scaled_degree {n : ℕ} (hn : 0 < n) :
   have hinj : Function.Injective (Int.castRingHom ℚ) := Int.cast_injective
   rw [← natDegree_map_eq_of_injective hinj,
     map_scaledTruncatedLogPolynomial, natDegree_C_mul, trunc_degree hn]
-  exact_mod_cast truncatedLogLcm_ne_zero n
+  exact_mod_cast Nat.lcmUpto_ne_zero n
 
 private noncomputable def signedProduct (n : ℕ) : ℤ :=
   (-1) ^ (n * (n - 1) / 2) * n * truncatedLogResultantProduct n
@@ -265,10 +260,10 @@ private lemma lcm_quotient_ne_zero {p e n : ℕ} [Fact p.Prime]
   have hdpos : 0 < p ^ e := pow_pos hp.pos _
   have hd : p ^ e ∣ truncatedLogLcm n := lcm_dvd hdpos hlo
   have hn : n ≠ 0 := (hdpos.trans_le hlo).ne' 
-  rw [ne_eq, ZMod.natCast_eq_zero_iff, Nat.dvd_div_iff_mul_dvd hd, ← pow_succ,
-    hp.pow_dvd_iff_le_factorization (truncatedLogLcm_ne_zero n)]
-  change ¬e + 1 ≤ (Nat.lcmUpto n).factorization p
-  rw [Nat.factorization_lcmUpto n hp, (Nat.log_eq_iff (Or.inr ⟨hp.one_lt, hn⟩)).2 ⟨hlo, hhi⟩]
+  rw [ne_eq, ZMod.natCast_eq_zero_iff, Nat.dvd_div_iff_mul_dvd hd, ← pow_succ]
+  change ¬p ^ (e + 1) ∣ Nat.lcmUpto n
+  rw [hp.pow_dvd_iff_le_factorization (Nat.lcmUpto_ne_zero n),
+    Nat.factorization_lcmUpto n hp, (Nat.log_eq_iff (Or.inr ⟨hp.one_lt, hn⟩)).2 ⟨hlo, hhi⟩]
   omega
 
 private lemma expand_prime_pow {p : ℕ} [Fact p.Prime] (e : ℕ) (f : (ZMod p)[X]) :

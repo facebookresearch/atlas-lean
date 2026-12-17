@@ -12,6 +12,7 @@ public import MathlibExt.NumberTheory.TruncatedLogDiscriminant
 import Mathlib.Algebra.GCDMonoid.Finset
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.NumberTheory.Bertrand
+import Mathlib.NumberTheory.Chebyshev
 import Mathlib.RingTheory.Polynomial.Basic
 
 /-!
@@ -173,7 +174,7 @@ public theorem truncatedLogResultantProduct_pos {n : ℕ} (hn : 1 ≤ n) :
     have hpos : 0 < ((1 - z) * g.eval z).re := by
       rw [hscaled, mul_left_comm, ← Complex.ofReal_natCast, re_ofReal_mul]
       have hlcm : 0 < (truncatedLogLcm n : ℝ) := by
-        exact_mod_cast Nat.pos_of_ne_zero (truncatedLogLcm_ne_zero n)
+        exact_mod_cast Nat.pos_of_ne_zero (Nat.lcmUpto_ne_zero n)
       exact mul_pos hlcm ((mul_pos (by positivity) hdiff).trans_le hbound)
     refine ⟨?_, fun him => ?_⟩
     · intro heq
@@ -235,7 +236,7 @@ public theorem not_isSquare_discr_truncatedLog_of_mod_four {n : ℕ} (hn : 1 ≤
       exact_mod_cast truncatedLogResultantProduct_pos hn
     have hnQ : (0 : ℚ) < (n : ℚ) := by exact_mod_cast (show 0 < n by omega)
     have hL : (0 : ℚ) < (truncatedLogLcm n : ℚ) := by
-      exact_mod_cast Nat.pos_of_ne_zero (truncatedLogLcm_ne_zero n)
+      exact_mod_cast Nat.pos_of_ne_zero (Nat.lcmUpto_ne_zero n)
     have hprod : (truncatedLogPolynomial n).discr * (truncatedLogLcm n : ℚ) ^ (n - 1) < 0 := by
       rw [discr_truncatedLog_mul_lcm (by omega), hsign.neg_one_pow]
       exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by norm_num) hnQ) hP

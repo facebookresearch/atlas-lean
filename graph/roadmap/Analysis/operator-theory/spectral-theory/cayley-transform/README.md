@@ -18,7 +18,7 @@
 - [Adjoint of the Cayley transform is a right inverse](mul-star-self-cayley-transform.md)
 - [Cayley transform of a self-adjoint operator is invertible](is-unit-cayley-transform.md)
 - [Cayley transform of a self-adjoint operator is unitary](mem-unitary-cayley-transform.md)
-- [Cayley transform preserves norms of vectors](norm-cayley-transform-apply.md)
+- [Unitary continuous linear operators preserve vector norms](norm-cayley-transform-apply.md)
 - [Operator norm of the Cayley transform is one](norm-cayley-transform.md)
 - [Formula for one plus the Cayley transform](one-add-cayley-transform.md)
 - [Formula for one minus the Cayley transform](one-sub-cayley-transform.md)
