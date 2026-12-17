@@ -31,20 +31,28 @@ where $\mathrm{II}_u$ is the second fundamental form of the isometric immersion 
 
 ## Proof depends on
 
+
 - [Target metric and non-Euclidean elastic energy](target-metric-and-non-euclidean-elasticity.md)
 - [Non-Euclidean Koiter stretching-and-bending plate functional](non-euclidean-plate-stretching-bending-functional.md)
 - [Gauss Theorema Egregium obstruction to flat stress-free embeddings](gauss-theorema-egregium-obstruction-to-stress-free-embedding.md)
+- [Reduction of metric rigidity to Euclidean rigidity on a transformed domain](frozen-metric-rigidity-reduction.md)
+- [Sobolev matrix-field approximation of thin-plate gradients](thin-plate-gradient-approximation.md)
+- [Affine thickness dependence of the tangential strain columns](affine-tangential-plate-strain.md)
+- [Linear last-column minimizer for the reduced bending form](one-column-bending-relaxation.md)
 
 ## Expansion
 
-Expand this frontier $\Gamma$-convergence theorem into modular analytical components:
+1. **Quantitative geometric rigidity.** Supply the Friesecke–James–Müller Euclidean estimate on bounded connected Lipschitz domains and justify a uniform constant on the transformed plate cylinders after rescaling, or use a patch covering for which that uniformity can be established. The frozen-metric reduction assumes the Euclidean estimate; the thin-plate approximation assumes the uniform version on its patches.
+2. **Thin-plate approximation and compactness.** Under the uniform rigidity hypothesis, the matrix-field lemma gives an $H^1$ approximant on the midsurface using cylinders, not cubes. Derive the distance estimate to the metric well, project to obtain measurable rotations, and prove the strong rescaled convergence and the isometric-immersion property. A rotation-valued approximant with controlled $H^1$ norm is a stronger statement not supplied by this construction.
+3. **Lower bound.** Derive the convergence hypotheses of the affine strain identity from the bending-scale energy bound. Use the first two strain columns, whose slope is determined by the derivative of the unit normal, to identify the tangential bending block; no affine formula for the third column is asserted. Justify the truncated Taylor expansion, weak lower semicontinuity, transverse minimization, and thickness integration giving the factor $1/24$ and the full liminf inequality.
+4. **Recovery sequence.** Use the last-column minimizer to choose the quadratic through-thickness corrector. Establish the Sobolev truncation of the immersion and its normal, control the energy on the exceptional midsurface set of area $o(h^2)$, and show that the resulting Kirchhoff–Love lifts converge strongly and attain the bending energy. The source does not require density of smooth isometric immersions.
 
-1. **Quantitative geometric rigidity (Friesecke–James–Müller):** For any Lipschitz domain $U \subset \mathbb{R}^3$ and $v \in W^{1,2}(U; \mathbb{R}^3)$, there exists $R \in \mathrm{SO}(3)$ with $\|\nabla v - R\|_{L^2(U)} \le C(U) \|\operatorname{dist}(\nabla v, \mathrm{SO}(3))\|_{L^2(U)}$.
-2. **Rotation-field approximation on thin plates:** Apply rigidity on $h$-cubes inside $\Omega_h$ to construct a piecewise-smooth rotation field $R^h \colon \omega \to \mathrm{SO}(3)$ approximating $\nabla y^h \bar g^{-1/2}$ with controlled $H^1$ norm.
-3. **Lower-bound ($\Gamma$-liminf) inequality:** Identify the weak limit of the rescaled strain $h^{-1}((R^h)^{\mathsf{T}} \nabla y^h \bar g^{-1/2} - I)$ as linear in the through-thickness variable $x_3$ with slope determined by $\mathrm{II}_u$, yielding $\liminf_{h\downarrow 0} h^{-2}\mathcal{E}^h[y^h] \ge \mathcal{I}_{\bar a}[u]$.
-4. **Recovery sequence ($\Gamma$-limsup):** Approximate any $u \in \mathcal{A}_{\bar a}$ by smooth isometric immersions (or dense Kirchhoff–Love lifts with optimal through-thickness relaxation) to attain $\limsup_{h\downarrow 0} h^{-2}\mathcal{E}^h[y^h] \le \mathcal{I}_{\bar a}[u]$.
+For both energy bounds, reconcile the target's hypotheses with the source: the source requires frame indifference and zero energy on the metric well, neither of which follows from the target's stated coercivity and $C^2$ regularity. For the weighted energy, identify the corresponding inhomogeneous density $W_{x'}(F)=\sqrt{\det\bar g(x')}\,W(F\bar g(x')^{-1/2})$ and verify the induced reduced quadratic form.
 
 ## Sources
 
+
 - M. Lewicka and M. R. Pakzad, "Scaling laws for non-Euclidean plates and the $W^{2,2}$ isometric immersions of Riemannian metrics", *ESAIM: Control, Optimisation and Calculus of Variations* 17 (2011), 1158–1173, Theorem 1.1 and Section 3, [doi:10.1051/cocv/2010039](https://doi.org/10.1051/cocv/2010039).
 - G. Friesecke, R. D. James, and S. Müller, "A theorem on geometric rigidity and the derivation of nonlinear plate theory from three-dimensional elasticity", *Communications on Pure and Applied Mathematics* 55 (2002), 1461–1506, Theorem 3.1 and Theorem 6.1, [doi:10.1002/cpa.10048](https://doi.org/10.1002/cpa.10048).
+- M. Lewicka and M. R. Pakzad, "Scaling laws for non-Euclidean plates and the $W^{2,2}$ isometric immersions of Riemannian metrics", ESAIM: Control, Optimisation and Calculus of Variations 17 (2011), 1158–1173, doi:10.1051/cocv/2010039; arXiv:0907.1857v1, Sections 4–7.
+
