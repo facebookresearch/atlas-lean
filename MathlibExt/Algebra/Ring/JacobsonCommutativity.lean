@@ -538,7 +538,7 @@ finite division ring containing it. Powers reduce mod the torsion order, so
 lemmas can use `adjoin_induction`. -/
 private lemma exists_finite_subfield {D : Type*} [DivisionRing D]
     (htors : ∀ x : D, x ≠ 0 → ∃ k : ℕ, 1 ≤ k ∧ x ^ k = 1)
-    {p : ℕ} [Fact p.Prime] [CharP D p] [Algebra (ZMod p) D]
+    {p : ℕ} [Fact p.Prime] [Algebra (ZMod p) D]
     {a : D} (ha : a ≠ 0) :
     ∃ (_ : DivisionRing (Algebra.adjoin (ZMod p) {a}))
       (_ : Finite (Algebra.adjoin (ZMod p) {a})),
@@ -582,7 +582,7 @@ private lemma orderOf_pos_of_torsion {D : Type*} [DivisionRing D]
 
 /-- A period strictly below the order is impossible. -/
 private lemma pow_period_contra {D : Type*} [DivisionRing D]
-    {a : D} (ha : a ≠ 0) {n' : ℕ} (hn' : orderOf a = n') (_hpos : 0 < n')
+    {a : D} (ha : a ≠ 0) {n' : ℕ} (hn' : orderOf a = n')
     {i d : ℕ} (hbd : i + d < n') (hd : 0 < d) (hij : a ^ i = a ^ (i + d)) :
     False := by
   have h1 : a ^ d = 1 := by
@@ -597,16 +597,16 @@ private lemma pow_period_contra {D : Type*} [DivisionRing D]
 
 /-- Powers below the order are distinct. -/
 private lemma pow_distinct_of_orderOf {D : Type*} [DivisionRing D]
-    {a : D} (ha : a ≠ 0) {n' : ℕ} (hn' : orderOf a = n') (hpos : 0 < n')
+    {a : D} (ha : a ≠ 0) {n' : ℕ} (hn' : orderOf a = n')
     {i j : ℕ} (hi : i < n') (hj : j < n') (hij : a ^ i = a ^ j) : i = j := by
   rcases lt_trichotomy i j with hlt | rfl | hgt
   · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (le_of_lt hlt)
     exfalso
-    exact pow_period_contra ha hn' hpos hj (by omega) hij
+    exact pow_period_contra ha hn' hj (by omega) hij
   · rfl
   · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le (le_of_lt hgt)
     exfalso
-    exact pow_period_contra ha hn' hpos hi (by omega) hij.symm
+    exact pow_period_contra ha hn' hi (by omega) hij.symm
 
 /-- Periodicity implies torsion in a division ring. -/
 private lemma torsion_of_periodic_div {D : Type*} [DivisionRing D]
@@ -1259,7 +1259,7 @@ private lemma herstein_of_torsion {D : Type*} [DivisionRing D] {p : ℕ}
   by_cases ha : a = 0
   · intro b
     rw [ha, zero_mul, mul_zero]
-  · obtain ⟨_, hfinKa, haKa⟩ := exists_finite_subfield htors ha
+  · obtain ⟨_, hfinKa, haKa⟩ := exists_finite_subfield (p := p) htors ha
     -- The `DivisionRing` from `exists_finite_subfield` is opaque, so rebuild
     -- it transparently; keep `Field`/`DivisionRing` OUT of TC to avoid
     -- diamonds against the subalgebra ring (cf. chunk 4d).

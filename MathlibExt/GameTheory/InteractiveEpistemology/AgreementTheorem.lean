@@ -79,15 +79,11 @@ noncomputable def dialogue {ι : Type*} (A : Set Ω) (r₀ : ι → Setoid Ω) (
     ι → Setoid Ω :=
   (dialogueStep μ A)^[n] r₀
 
-theorem dialogue_succ {ι : Type*} (A : Set Ω) (r₀ : ι → Setoid Ω) (n : ℕ) :
-    dialogue μ A r₀ (n + 1) = dialogueStep μ A (dialogue μ A r₀ n) :=
-  Function.iterate_succ_apply' _ _ _
-
 /-- **Partitions only get finer during a dialogue.** -/
 theorem dialogue_antitone {ι : Type*} (A : Set Ω) (r₀ : ι → Setoid Ω) :
     Antitone (dialogue μ A r₀) :=
   antitone_nat_of_succ_le fun n i => by
-    rw [dialogue_succ]
+    rw [dialogue, Function.iterate_succ_apply']
     exact inf_le_left
 
 section Finite
@@ -213,9 +209,9 @@ theorem geanakoplos_polemarchakis [IsFiniteMeasure μ] {ι : Type*} [Finite ι] 
       fun r s h => Setoid.ext fun a b => iff_of_eq (congrFun (congrFun h a) b)
   obtain ⟨T, hT⟩ := WellFoundedLT.antitone_chain_condition (dialogue_antitone μ A r₀)
   refine ⟨T, fun n hn => (hT n hn).symm, fun ω hM i j => ?_⟩
-  have hfix : dialogueStep μ A (dialogue μ A r₀ T) = dialogue μ A r₀ T := by
-    rw [← dialogue_succ]
-    exact (hT (T + 1) (Nat.le_succ T)).symm
+  have hfix : dialogueStep μ A (dialogue μ A r₀ T) = dialogue μ A r₀ T :=
+    (Function.iterate_succ_apply' (dialogueStep μ A) T r₀).symm.trans
+      (hT (T + 1) (Nat.le_succ T)).symm
   exact posterior_eq_of_dialogueStep_eq μ A _ hfix ω hM i j
 
 end Finite

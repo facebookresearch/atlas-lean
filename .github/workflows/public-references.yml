@@ -28,7 +28,8 @@ jobs:
       group: public-references-${{ github.event_name }}-${{ github.event.merge_group.head_sha || github.event.pull_request.number }}
       cancel-in-progress: ${{ github.event_name == 'pull_request_target' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Full-history checkout: 11 to 12 minutes, over 15 under merge-queue load (December 2026); free runner.
+    timeout-minutes: 30
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       GIT_TERMINAL_PROMPT: "0"

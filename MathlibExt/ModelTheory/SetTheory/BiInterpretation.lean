@@ -3995,8 +3995,7 @@ private theorem good_child (M : MembershipStructure.{u}) (δ ε : MembershipForm
 
 private theorem good_next_iso (M : MembershipStructure.{u}) (δ ε : MembershipFormula Unit)
     (R S : MembershipFormula (Fin 2))
-    (hM : GoodInterpretation M δ ε R S)
-    (_hN : GoodInterpretation (DomainModel δ M) ε δ S R) :
+    (hM : GoodInterpretation M δ ε R S) :
     IsGraphIso (DomainModel ε (DomainModel δ M))
       (DomainSet (NestedFormula δ ε) (DomainModel ε (DomainModel δ M)))
       (Bridge R (DomainModel ε (DomainModel δ M))) :=
@@ -4012,7 +4011,7 @@ private theorem good_child_pair (M : MembershipStructure.{u}) (δ ε : Membershi
       (DomainSet (NestedFormula δ ε) (DomainModel ε (DomainModel δ M)))
       (Bridge R (DomainModel ε (DomainModel δ M))) := by
   have hN := good_child M δ ε R S hM hNiso
-  exact ⟨hN, good_next_iso M δ ε R S hM hN⟩
+  exact ⟨hN, good_next_iso M δ ε R S hM⟩
 
 private def theoryFromPair (T U : MembershipTheory) (δ ε : MembershipFormula Unit)
     (R S : MembershipFormula (Fin 2)) : MembershipTheory :=
@@ -4163,9 +4162,7 @@ private theorem roundTrip_formula_realize (M : MembershipStructure.{u}) (R : Mem
   rfl
 
 private theorem good_uniform_forward (M : MembershipStructure.{u}) (δ ε : MembershipFormula Unit)
-    (R S : MembershipFormula (Fin 2)) (h : GoodInterpretation M δ ε R S)
-    (_hc : IsGraphIso (DomainModel δ M) (DomainSet (NestedFormula ε δ) (DomainModel δ M))
-      (Bridge S (DomainModel δ M))) :
+    (R S : MembershipFormula (Fin 2)) (h : GoodInterpretation M δ ε R S) :
     ∃ (I : ModelCoding M (DomainModel δ M)) (J : ModelCoding (DomainModel δ M) M),
       Function.Surjective I.decode ∧ Function.Surjective J.decode ∧
         (domainScheme δ).Realizes I ∧ (domainScheme ε).Realizes J ∧
@@ -4245,14 +4242,14 @@ private theorem theoryFromPair_biInterpretable (T U : MembershipTheory)
   · intro M hM
     have hM := (models_iff M _).mpr hM
     have hN := theoryFromPair_child M T U δ ε R S hM
-    obtain ⟨_, _, hg, hc⟩ := (theoryFromPair_models M T U δ ε R S).mp hM
-    obtain ⟨I, J, hI, hJ, hSi, hTj, hR, hS⟩ := good_uniform_forward M δ ε R S hg hc
+    obtain ⟨_, _, hg, _⟩ := (theoryFromPair_models M T U δ ε R S).mp hM
+    obtain ⟨I, J, hI, hJ, hSi, hTj, hR, hS⟩ := good_uniform_forward M δ ε R S hg
     exact ⟨DomainModel δ M, I, J, (models_iff _ _).mp hN, hI, hJ, hSi, hTj, hR, hS⟩
   · intro N hN
     have hN := (models_iff N _).mpr hN
     have hM := theoryFromPair_child N U T ε δ S R hN
-    obtain ⟨_, _, hg, hc⟩ := (theoryFromPair_models N U T ε δ S R).mp hN
-    obtain ⟨J, I, hJ, hI, hTj, hSi, hS, hR⟩ := good_uniform_forward N ε δ S R hg hc
+    obtain ⟨_, _, hg, _⟩ := (theoryFromPair_models N U T ε δ S R).mp hN
+    obtain ⟨J, I, hJ, hI, hTj, hSi, hS, hR⟩ := good_uniform_forward N ε δ S R hg
     exact ⟨DomainModel ε N, I, J, (models_iff _ _).mp hM, hI, hJ, hSi, hTj, hR, hS⟩
 
 private theorem pure_encode (M : MembershipStructure.{u}) (hM : M.Models zfTheory) :

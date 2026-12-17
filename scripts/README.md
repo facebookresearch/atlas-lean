@@ -9,7 +9,7 @@ pass, which workflow runs each, and what a pull request skips: [GitHub CI](../do
 | `test_scripts.sh` | the script tests that need only the standard library | `bash scripts/test_scripts.sh` |
 | [`checks/`](checks/) | what `check.sh` runs, and the Source diagnostics and Public references checks | `check_health.sh`, `check_diagnostics.sh`, `check_declaration_collisions.sh`, `check_axioms.sh`, `check_public_references.py` |
 | [`graph/`](graph/) | the graph's tools: sync with the Lean, graph-sync batches, page, card and map checks, the task picker | `sync_wiki.py`, `graph_batch.py`, `check_pages.py`, `cards.py`, `card_moves.py`, `regroup_folder.py`, `next_task.py` |
-| [`landing/`](landing/) | landing pull requests | `preflight.py`, `merged_list.py` |
+| [`landing/`](landing/) | landing pull requests: the queue's preflight, merge areas | `preflight.py`, `merge_areas.py`, `merged_list.py` |
 | [`bump/`](bump/) | Lean and Mathlib bumps | |
 | `ci_scope.py` | which of CI's checks a pull request needs | run by the workflows |
 | `check_copyright.py`, `check_lake_surface.py` | the copyright headers; the Lake surface and its pins | run by `check.sh` |

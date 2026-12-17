@@ -821,7 +821,7 @@ private lemma mms_macaulay_le_self (r n : ℕ) : mms_macaulay r n ≤ n := by
 private lemma mms_top_comparison (k n a b : ℕ) (hadd : a + b = n)
     (hlt : a < mms_macaulay (k + 2) n)
     (da : Fin (k + 1) → ℕ) (dn db : Fin (k + 2) → ℕ)
-    (_hda : StrictMono da) (hdn : StrictMono dn) (hdb : StrictMono db)
+    (hdn : StrictMono dn) (hdb : StrictMono db)
     (hasum : a = ∑ i, Nat.choose (da i) (i.1 + 1))
     (hnsum : n = ∑ i, Nat.choose (dn i) (i.1 + 1))
     (hbsum : b = ∑ i, Nat.choose (db i) (i.1 + 1)) :
@@ -1059,7 +1059,7 @@ private lemma mms_split_ineq (r n a b : ℕ) (hr : 0 < r) (hadd : a + b = n)
       change a = ∑ i, Nat.choose (da i) (i.1 + 1) at hasum
       change b = ∑ i, Nat.choose (db i) (i.1 + 1) at hbsum
       change n = ∑ i, Nat.choose (dn i) (i.1 + 1) at hnsum
-      have hcomp := mms_top_comparison s n a b hadd hlt da dn db hda hdn hdb
+      have hcomp := mms_top_comparison s n a b hadd hlt da dn db hdn hdb
         hasum hnsum hbsum
       by_cases hcase : da (Fin.last s) < db (Fin.last (s + 1))
       · rcases mms_extended_or_step (s + 1) a (by omega) ha with hext | hstep
