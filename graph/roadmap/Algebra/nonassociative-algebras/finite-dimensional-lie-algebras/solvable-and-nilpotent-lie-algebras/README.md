@@ -24,3 +24,7 @@ The start of the theory of Lie algebras: subalgebras, quotients, the center and 
 ## Cards
 
 - [The Engel subalgebra of an element](the-engel-subalgebra-of-an-element/README.md)
+- [The derived series commutes with extension of the base field](derived-series-base-change.md)
+- [Field extension preserves and reflects solvability of Lie algebras](solvability-base-change.md)
+- [Field extension preserves and reflects nilpotence of Lie algebras](nilpotence-base-change.md)
+- [The strictly upper triangular Lie algebra is nilpotent](strictly-upper-triangular-nilpotent.md)
