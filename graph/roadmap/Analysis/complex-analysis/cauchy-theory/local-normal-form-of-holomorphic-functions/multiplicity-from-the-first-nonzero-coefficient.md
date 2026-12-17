@@ -24,6 +24,9 @@ The multiplicity of $a$ is the least index $j$ for which $b_j\ne 0$.
 
 Attach the holomorphy and coefficient uniqueness used for the shifted series (Lebl, Proposition 2.4.2 and Corollary 2.4.3, pp. 46–47).
 
+- Prove that if $f(z)=\sum_{n=0}^\infty c_n(z-p)^n$ converges in the disc $\Delta_R(p)$, then $f$ is complex differentiable at every point of $\Delta_R(p)$ with $f'(z)=\sum_{n=1}^\infty nc_n(z-p)^{n-1}$, converging in $\Delta_R(p)$ (Lebl, 2026, §2.4, Proposition 2.4.2 and its proof, pp. 46–47).
+- Prove that such an $f$ is infinitely complex differentiable in $\Delta_R(p)$, with $c_n=f^{(n)}(p)/n!$ for every $n\ge0$ (stated without proof in Lebl, 2026, §2.4, Corollary 2.4.3 and Exercise 2.4.4, p. 47).
+
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, proof of Theorem 8.2.1, p. 126; §8.1, Theorem 8.1.1, p. 120, and Corollary 8.1.6, p. 122.
