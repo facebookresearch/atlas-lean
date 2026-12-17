@@ -15,7 +15,11 @@ public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.Hasse
 public import Domains.Chemistry.SpectralMolecularGraphTheory.SpectralInvariants
 
-/-! # Gutman's tree energy extremality theorem -/
+/-!
+# Gutman's tree energy extremality theorem
+
+Among the trees on $n$ vertices, the star has the smallest and the path the largest energy.
+-/
 
 @[expose] public section
 
@@ -23,22 +27,21 @@ open Domains.Chemistry.SpectralMolecularGraphTheory
 
 namespace WantedExt.Chemistry.SpectralMolecularGraphTheory
 
-/-- **Gutman's tree energy extremality theorem.** Write `K_{1,n-1}` for the star
-`completeBipartiteGraph (Fin 1) (Fin (n - 1))` and `P_n` for the path `SimpleGraph.pathGraph n`,
-and `E(G) = ∑ |λ_i|` for the energy. For `n ≥ 1`:
+/-- **Gutman's tree energy extremality theorem.** Let $n \ge 1$, let $K_{1,n-1}$ be the star on
+$n$ vertices (the complete bipartite graph with parts of sizes $1$ and $n - 1$) and $P_n$ the path
+on $n$ vertices, and write $E(\cdot)$ for graph energy. Then:
 
-* `E(K_{1,n-1}) = 2 √(n - 1)` and `E(P_n) = ∑_{j=1}^{n} |2 cos (π j / (n + 1))|`;
-* every tree `T` on `n` vertices satisfies `E(K_{1,n-1}) ≤ E(T) ≤ E(P_n)`;
-* for `n ≥ 4`, `E(T) = E(K_{1,n-1})` iff `T ≅ K_{1,n-1}`, and `E(T) = E(P_n)` iff `T ≅ P_n`;
-* for `n ≤ 3` the star and the path coincide (are isomorphic).
+* $E(K_{1,n-1}) = 2\sqrt{n - 1}$ and $E(P_n) = \sum_{j=1}^{n} |2\cos(\pi j / (n + 1))|$;
+* every tree $T$ on $n$ vertices satisfies $E(K_{1,n-1}) \le E(T) \le E(P_n)$;
+* if $n \ge 4$, such a tree has $E(T) = E(K_{1,n-1})$ if and only if $T$ is isomorphic to
+  $K_{1,n-1}$, and $E(T) = E(P_n)$ if and only if $T$ is isomorphic to $P_n$;
+* if $n \le 3$, the star $K_{1,n-1}$ and the path $P_n$ are isomorphic.
 
-The adjacency decidability instances of the star and the path are taken as arguments; the energy
-does not depend on them.
-
-Sources: Ivan Gutman, *Acyclic systems with extremal Hückel π-electron energy*, Theor. Chim. Acta
-45(2) (1977) 79–87, https://doi.org/10.1007/bf00552542; Ivan Gutman and Oskar E. Polansky,
-*Mathematical Concepts in Organic Chemistry*, Springer, 1986,
-https://doi.org/10.1007/978-3-642-70982-1. -/
+Sources: I. Gutman, [*Acyclic systems with extremal Hückel π-electron energy*, Theor. Chim. Acta 45(2) (1977) 79–87 (abstract, p. 79; §1, p. 80)](https://doi.org/10.1007/bf00552542),
+for the minimum at the star and the maximum at the path among all trees;
+I. Gutman, [*Acyclic systems with extremal Hückel π-electron energy*, Theor. Chim. Acta 45(2) (1977) 79–87](https://doi.org/10.1007/bf00552542) (not read; unverified), for the
+equality cases and the two energies;
+I. Gutman and O. E. Polansky, [*Mathematical Concepts in Organic Chemistry*, Springer, 1986 (Ch. 12)](https://doi.org/10.1007/978-3-642-70982-1) (not read; unverified). -/
 public theorem_wanted gutman_tree_energy_extremality (n : ℕ)
     [DecidableRel (completeBipartiteGraph (Fin 1) (Fin (n - 1))).Adj]
     [DecidableRel (SimpleGraph.pathGraph n).Adj] :
