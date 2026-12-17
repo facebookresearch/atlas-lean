@@ -13,11 +13,17 @@ With unary function symbols but only one of them, the class $[\mathrm{all}, (\om
 
 ## Proof depends on
 
+
 - [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [Quadrant tilings and models of the domino sentence](domino-tiling-satisfiability.md)
+- [Encoding finitely many unary functions by two](unary-functions-to-two.md)
+- [Encoding two unary functions by one binary function](two-unary-functions-to-one-binary.md)
 
 ## Expansion
 
-Gurevich encodes the domino (tiling) problem: from a sentence one computes a set of domino types that tiles the quadrant exactly when the sentence is satisfiable, and periodically exactly when it is finitely satisfiable. A tiling is described by a sentence $\forall x\, P(x)$ with two unary functions moving right and up and one unary function per domino type, so the class with one universal quantifier and unary functions is conservative. The unary functions are then coded by two of them, and the two unary functions by one binary function, each step preserving satisfiability and finite satisfiability.
+The first step is to prove the effective translation in Proposition 3.1 of Gurevich: from an arbitrary first-order sentence, construct a finite domino set that tiles $\mathbb N^2$ exactly when the sentence is satisfiable and admits a tiling with a common positive period in both coordinate directions exactly when the sentence has a finite model. Proposition 3.1 refers to Gurevich and Koriakov for this proof.
+
+The [domino-sentence construction](domino-tiling-sentence.md) uses commuting coordinate shifts and one unary function per tile type. The [tiling equivalence](domino-tiling-satisfiability.md) converts quadrant tilings to models and periodic tilings to finite models, in both directions. The [two-unary-function encoding](unary-functions-to-two.md) and the [one-binary-function encoding](two-unary-functions-to-one-binary.md) then each preserve satisfiability and finite satisfiability.
 
 ## Sources
 
