@@ -26,7 +26,7 @@ follows by induction on the block index, as in van de Pol's Lemma 11.
 
 open MetaMathlibExt.Gijswijt (copies copies_zero copies_succ copies_add copies_length copies_get
   copies_tail prefix_length prefix_mono prefix_take eq_prefix get_of_prefix prefix_get
-  next_eq_order mem_copies le_curling_of_suffix exists_copies_suffix exponent_le copies_cut
+  next_eq_order mem_of_mem_copies le_curling_of_suffix exists_copies_suffix exponent_le copies_cut
   get_copies_append period_index rep_in_tail drop_copies_tail length_le_of_mod_eq order_after_first
   blockWord_succ)
 
@@ -364,7 +364,7 @@ private theorem curling_partial_le {q a H r : ℕ} {B : List ℕ} (hq : 2 ≤ q)
       have hEq : W.drop s = copies k Y := by
         simpa only [copies_length, s, d] using (List.suffix_iff_eq_drop.mp hs).symm
       rw [hEq] at hsub
-      exact mem_copies (List.mem_of_getElem? hsub)
+      exact mem_of_mem_copies (List.mem_of_getElem? hsub)
     have hkcap := exponent_le hw hs hYq
     have hlocal : B.take v <:+ Y := by
       obtain ⟨X, hx⟩ := hs
@@ -971,7 +971,7 @@ private theorem repeat_starts_min {q c k x : ℕ} {B W Y : List ℕ}
     obtain ⟨V, hV⟩ := hYrun
     have hm' : x ∈ List.replicate c q := by
       rw [← hV]
-      exact List.mem_append.mpr (Or.inr (mem_copies hm))
+      exact List.mem_append.mpr (Or.inr (mem_of_mem_copies hm))
     exact hx (List.eq_of_mem_replicate hm')
   obtain ⟨Z, hZ⟩ := List.suffix_of_suffix_length_le ht hy (by simp; omega)
   obtain ⟨X, hX⟩ := hs

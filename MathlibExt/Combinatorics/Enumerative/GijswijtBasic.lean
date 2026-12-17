@@ -114,7 +114,7 @@ theorem next_eq_order {q n : ℕ} :
   simp [gijswijtTerm, gijswijtPrefix]
 
 /-- Every element of `copies n W` is an element of `W`. -/
-theorem mem_copies {n q : ℕ} {W : List ℕ} (h : q ∈ copies n W) : q ∈ W := by
+theorem mem_of_mem_copies {n q : ℕ} {W : List ℕ} (h : q ∈ copies n W) : q ∈ W := by
   obtain ⟨V, hV, hq⟩ := List.mem_flatten.mp h
   exact (List.eq_of_mem_replicate hV) ▸ hq
 
@@ -160,7 +160,7 @@ theorem exists_copies_suffix {W : List ℕ} {b : ℕ} (hb : 1 ≤ b)
     exact List.drop_suffix _ _
 
 /-- `n` copies of `U ++ V` followed by `U` are `U` followed by `n` copies of `V ++ U`. -/
-theorem can_rotate (n : ℕ) (U V : List ℕ) :
+theorem copies_rotate (n : ℕ) (U V : List ℕ) :
     copies n (U ++ V) ++ U = U ++ copies n (V ++ U) := by
   induction n with
   | zero => simp [copies_zero]
@@ -193,7 +193,7 @@ theorem exponent_le {q n k : ℕ} {W Y : List ℕ}
     exact Option.some.inj hh
   have hrep : copies k ((q :: V) ++ U) <:+ P := by
     dsimp only [P]
-    rw [List.append_assoc, can_rotate k U (q :: V), ← List.append_assoc]
+    rw [List.append_assoc, copies_rotate k U (q :: V), ← List.append_assoc]
     exact List.suffix_append _ _
   have := le_curling_of_suffix (by omega : 0 < k) (by simp) hrep
   omega
@@ -252,7 +252,7 @@ theorem rep_in_tail {q k i : ℕ} {Y W : List ℕ} (h : copies k Y <:+ W)
   have hi' : i < X.length := by
     by_contra! hle
     rw [List.getElem?_append_right hle] at hi
-    exact hY (mem_copies (List.mem_of_getElem? hi))
+    exact hY (mem_of_mem_copies (List.mem_of_getElem? hi))
   rw [List.drop_append_of_le_length (by omega)]
   exact List.suffix_append _ _
 

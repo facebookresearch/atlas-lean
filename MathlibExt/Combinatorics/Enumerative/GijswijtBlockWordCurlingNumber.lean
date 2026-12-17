@@ -19,7 +19,7 @@ which equals $m + 1$ has curling number exactly $m + 1$, following van de Pol's
 Lemma 12.
 -/
 
-open MetaMathlibExt.Gijswijt (copies le_curling_of_suffix can_rotate blockWord_succ)
+open MetaMathlibExt.Gijswijt (copies le_curling_of_suffix copies_rotate blockWord_succ)
 
 namespace MetaMathlibExt.curlingNumber_blockWord_of_max
 
@@ -89,7 +89,7 @@ public theorem curlingNumber_blockWord_of_max {m u : ℕ} (hm : 1 ≤ m) (hu : 1
           copies (m + 1) (gijswijtBlock (m + 1) i) ++ Q =
             Q ++ copies (m + 1) (R ++ Q) := by
         rw [← hR]
-        exact can_rotate _ Q R
+        exact copies_rotate _ Q R
       rw [hrot] at hmid
       exact (List.suffix_append Q _).trans hmid
     exact le_curling_of_suffix (by omega) hYne hsuffix

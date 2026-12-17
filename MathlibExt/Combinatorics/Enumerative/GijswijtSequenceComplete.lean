@@ -30,7 +30,7 @@ growth rate of first occurrences in Gijswijt's sequence.
 
 open MetaMathlibExt.Gijswijt (copies copies_zero copies_succ copies_add copies_length copies_get
   copies_tail prefix_length prefix_mono prefix_take eq_prefix get_of_prefix prefix_get
-  next_eq_order mem_copies le_curling_of_suffix exists_copies_suffix exponent_le copies_cut
+  next_eq_order mem_of_mem_copies le_curling_of_suffix exists_copies_suffix exponent_le copies_cut
   get_copies_append period_index rep_in_tail drop_copies_tail length_le_of_mod_eq order_after_first
   blockWord_succ)
 
@@ -668,7 +668,7 @@ private theorem curling_partial_le {q a H r : ℕ} {B : List ℕ} (hq : 1 ≤ q)
       have hEq : W.drop s = copies k Y := by
         simpa only [copies_length, s, d] using (List.suffix_iff_eq_drop.mp hs).symm
       rw [hEq] at hsub
-      exact mem_copies (List.mem_of_getElem? hsub)
+      exact mem_of_mem_copies (List.mem_of_getElem? hsub)
     have hkcap := exponent_le hw hs hYq
     have hlocal : B.take v <:+ Y := by
       obtain ⟨X, hx⟩ := hs
@@ -2557,7 +2557,7 @@ private theorem blockIndex_add_two {m : ℕ} (hm : 1 ≤ m) :
           intro x hx
           rw [hEqj, List.mem_append] at hx
           rcases hx with hx | hx
-          · exact ih (by omega) (by omega) x (mem_copies hx)
+          · exact ih (by omega) (by omega) x (mem_of_mem_copies hx)
           · have hx' := hS_sub.subset hx
             rw [hgc_j] at hx'
             have := List.eq_of_mem_replicate hx'; omega
