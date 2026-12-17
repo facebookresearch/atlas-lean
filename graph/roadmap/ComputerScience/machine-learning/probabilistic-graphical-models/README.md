@@ -29,3 +29,7 @@ Bayesian networks and their Markov properties, structure scores and Markov equiv
 - [Bucket elimination over a commutative semiring](bucket-elimination-over-a-commutative-semiring.md)
 - [Transportability via S-admissible sets](transportability-via-s-admissible-sets.md)
 - [Variable elimination computes BN marginals](variable-elimination-computes-bn-marginals.md)
+- [Finite recursive structural causal model](finite-recursive-structural-causal-model.md)
+- [Factual–counterfactual consistency](factual-counterfactual-consistency.md)
+- [Probability of necessity](probability-of-necessity.md)
+- [Probability of necessity and sufficiency](probability-of-necessity-and-sufficiency.md)
