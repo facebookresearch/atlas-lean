@@ -37,19 +37,21 @@ local field $F$ of characteristic different from $2$ and a symplectic space $W$ 
 
 ## Expansion
 
-A good expansion has pages for Rao's cocycle and the explicit formulas, for the twofold cover and its
-non-splitting, for the real Fock model, for Kudla's splittings of unitary dual pairs and their global
-compatibility, for the doubling intertwiner, and for the product formula for Weil indices, each with a
-precise statement and the sources below.
+The [normalized Schrödinger operator theorem](schrodinger-operator-formula.md) gives the quotient-integral formula at every rank of the off-diagonal block, with absolute convergence, preservation of Schwartz space, Heisenberg intertwining, and unique unitary normalization. The remaining steps are:
 
-A good expansion also writes out these steps of its own proof:
-
-- the specialization of Weil's theorems on characters of the second degree to $G = X_{\mathbb{A}}$, $\Gamma = X_F$ and $f = \psi \circ q$: Théorème 5 gives $\gamma(q) = 1$, and Corollaire 2 of Théorème 2, applied to a factorizable Schwartz–Bruhat function and to its local factors, almost all the characteristic functions of the unit lattices, gives $\gamma(q) = \prod_v \gamma_{\psi_v}(q_v)$ (§30, the proof of Proposition 5, p. 179), for the product formula for Weil indices.
+- Define the Leray invariant and Rao's normalized cocycle relative to a symplectic basis, and give the formula for the genuine Weil representation of the twofold cover in terms of that cocycle.
+- Describe the reduction of the $\mathbb C^\times$-extension to a twofold cover and its independence of $\psi$ over non-archimedean fields. Prove non-splitting over non-archimedean fields and over $\mathbb R$ when $\dim_F W\ge 2$, by restriction to a symplectic plane. Treat separately the trivial cocycle and splitting over $\mathbb C$, and the splitting of the $\mathbb C^\times$-extension over the stabilizer $P_Y$ of a maximal isotropic subspace.
+- Describe the real Fock model, its $\widetilde{\mathrm U}(n)$-finite vectors, and the operators giving the action of $\mathfrak{sp}_{\mathbb C}$.
+- Describe the splittings over both unitary factors for a quadratic field extension and for the split quadratic algebra, using the unit-circle pushout of the twofold cover and its relation to the $\mathbb C^\times$-extension. Give Kudla's restriction formulas on the Levi factors of the doubled diagonal stabilizers and explain the character twists via Hilbert's Theorem 90 in the field case and $(a,b)\mapsto(a/b,b/a)$ in the split case. Establish compatibility at almost all places and the global splitting product formula, treating the split skew-Hermitian case and the passage to nonsplit spaces by doubling.
+- Construct the doubling intertwiner between the Schrödinger models for the original and doubled polarizations, and show that evaluation at zero gives the inner product.
+- Prove that for a nondegenerate quadratic form $q$ over a number field and one nontrivial additive character $\psi=\prod_v\psi_v$ of $\mathbb A_F/F$, the local Weil indices are almost all $1$ and their product is $1$. In Weil's §30, Proposition 5, specialize the second-degree character results to $G=X_{\mathbb A}$, $\Gamma=X_F$, and $f=\psi\circ q$. Identify $X_F$ with its annihilator under the pairing furnished by $q$ and $\psi$, and apply Théorème 5 to obtain $\gamma(q)=1$. Apply Corollaire 2 of Théorème 2 to a factorizable Schwartz–Bruhat function and its local factors, using characteristic functions of unit lattices at almost all places, to obtain $\gamma(q)=\prod_v\gamma_{\psi_v}(q_v)$. Explain why inverting only the real character for $q=x^2$ over $\mathbb Q$ changes the product by $-i$ for the initial character $t\mapsto e^{2\pi i t}$ and by $+i$ for its inverse. Derive Hilbert reciprocity using a quaternion norm form and explain the lift of the rational symplectic group to the adelic twofold cover.
 
 ## Depends on
 
+
 - [Stone–von Neumann theorem for Heisenberg groups over local fields](stone-von-neumann-theorem.md), for the Heisenberg representation whose normalizer defines the Weil representation
 - [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/additive-duality-of-adeles.md), for the global additive characters of $\mathbb{A}_F/F$ and their local components, used in the product formula for Weil indices
+- [The normalized Schrödinger operator for a symplectic automorphism](schrodinger-operator-formula.md)
 
 ## Proof depends on
 
