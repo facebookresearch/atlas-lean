@@ -11,3 +11,4 @@ Dynamic systems whose state is a relational database evolved by actions that inj
 - [The unary DMS encoding preserves and reflects control-state reachability](dms-unary-counter-reachability.md)
 - [MSO-FO model checking on infinite DMS runs](dms-mso-fo-model-checking.md)
 - [An MSO-FO test for nonreachability on infinite DMS runs](dms-infinite-run-nonreachability.md)
+- [Tape-boundedness of deterministic Turing machines is undecidable](tape-boundedness-is-undecidable.md)
