@@ -19,3 +19,7 @@ Functorial and continuous bounded cohomology of locally compact groups, Banach a
 - [Restriction isomorphism in bounded cohomology for higher-rank lattices](bounded-cohomology-isomorphism-for-higher-rank-lattices.md)
 - [Monod's CAT(0) superrigidity theorem for irreducible lattices in products](geometric-superrigidity-for-lattices-in-products.md)
 - [Monod-Shalom orbit equivalence superrigidity via bounded cohomology](orbit-equivalence-superrigidity-via-bounded-cohomology.md)
+- [Topology and sufficient orientation of the spherical Tits building](topologized-spherical-tits-building.md)
+- [Closed range of the final measurable building coboundary](closed-range-of-building-coboundary.md)
+- [Semi-separable coefficient module](semi-separable-coefficient-module.md)
+- [Finite exact-sequence criterion for bounded-cohomology vanishing](exact-sequence-vanishing-criterion.md)
