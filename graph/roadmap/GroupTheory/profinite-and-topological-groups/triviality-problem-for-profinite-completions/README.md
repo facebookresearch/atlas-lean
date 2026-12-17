@@ -20,3 +20,7 @@ Undecidability of the existence of finite quotients of finitely presented groups
 - [The quotient completion detects surjectivity for fiber products](profinite-surjectivity-fiber-product.md)
 - [Counting maps onto a nonabelian finite simple group via commuting normal subgroups](simple-quotient-epimorphism-count.md)
 - [When a finitely generated fiber product and its ambient product have equal epimorphism counts](fiber-product-simple-quotient-count.md)
+- [Fibre product of a group surjection with itself](fibre-product-of-a-surjection.md)
+- [Presentation of the direct square of a finitely presented group](presentation-of-a-direct-square.md)
+- [Generators for a fibre product with a three-generated kernel](fibre-product-generators.md)
+- [A fibre product is the full direct square exactly for a trivial quotient](full-fibre-product-iff-trivial-quotient.md)
