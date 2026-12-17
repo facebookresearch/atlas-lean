@@ -10,9 +10,14 @@ In diffusion methods for demographic inference, a history made of epochs with co
 
 ## Expansion
 
-1. Piecewise evolution families and their composition across epochs.
-2. Splits and admixture as pushforwards under linear maps on frequency vectors, producing densities singular with respect to Lebesgue measure.
-3. The coalescent counterparts of admixture pulses.
+1. Piecewise affine evolution families with mutation influx, including composition on consecutive subintervals within an epoch and across demographic epochs.
+2. Population splits as pushforwards under linear frequency maps and the Lebesgue singularity of the resulting measures; extension of the two-to-three population admixture construction to arbitrary dimension, including singularity before marginalization.
+3. Backward-time coalescent counterparts of admixture pulses.
+
+## Proof depends on
+
+- [Pushforward measure for a two-source admixture pulse](graph-supported-admixture-measure.md)
+- [Lebesgue singularity of the two-source admixture measure](admixture-measure-singularity.md)
 
 ## Sources
 
