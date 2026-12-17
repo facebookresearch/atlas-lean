@@ -30,8 +30,7 @@ Tribonacci Sequences*, INTEGERS 26 (2026), Article A122, Proposition 7
 
 namespace MetaMathlibExt
 
-/-- An integer lies in `[-B, B]` exactly when its absolute value is at most `B`. -/
-theorem mem_Icc_neg_iff_natAbs_le (a : ℤ) (B : ℕ) :
+private theorem mem_Icc_iff_natAbs_le (a : ℤ) (B : ℕ) :
     a ∈ Finset.Icc (-(B : ℤ)) B ↔ a.natAbs ≤ B := by
   simp only [Finset.mem_Icc]
   omega
@@ -55,12 +54,12 @@ theorem card_filter_dvd_Icc_neg (B : ℕ) (x : ℤ) (hx : x ≠ 0) :
     · intro a ha
       simp only [Finset.mem_filter] at ha
       obtain ⟨haI, hdvd⟩ := ha
-      rw [mem_Icc_neg_iff_natAbs_le, Int.natAbs_ediv_of_dvd hdvd]
-      exact Nat.div_le_div_right ((mem_Icc_neg_iff_natAbs_le a B).mp haI)
+      rw [mem_Icc_iff_natAbs_le, Int.natAbs_ediv_of_dvd hdvd]
+      exact Nat.div_le_div_right ((mem_Icc_iff_natAbs_le a B).mp haI)
     · intro k hk
       simp only [Finset.mem_filter]
-      have hkle : k.natAbs ≤ B / x.natAbs := (mem_Icc_neg_iff_natAbs_le k _).mp hk
-      refine ⟨(mem_Icc_neg_iff_natAbs_le _ _).mpr ?_, dvd_mul_right x k⟩
+      have hkle : k.natAbs ≤ B / x.natAbs := (mem_Icc_iff_natAbs_le k _).mp hk
+      refine ⟨(mem_Icc_iff_natAbs_le _ _).mpr ?_, dvd_mul_right x k⟩
       rw [Int.natAbs_mul]
       calc x.natAbs * k.natAbs ≤ x.natAbs * (B / x.natAbs) := Nat.mul_le_mul le_rfl hkle
         _ = B / x.natAbs * x.natAbs := by rw [mul_comm]
@@ -169,17 +168,17 @@ private theorem sum_triple (B : ℕ) (x y : ℤ) :
 private theorem div_mem_Icc_of_dvd (B : ℕ) (d a : ℤ) (h : d ∣ a)
     (ha : a ∈ Finset.Icc (-(B : ℤ)) B) :
     a / d ∈ Finset.Icc (-((B / d.natAbs : ℕ) : ℤ)) (B / d.natAbs : ℕ) := by
-  rw [mem_Icc_neg_iff_natAbs_le, Int.natAbs_ediv_of_dvd h]
-  exact Nat.div_le_div_right ((mem_Icc_neg_iff_natAbs_le a B).mp ha)
+  rw [mem_Icc_iff_natAbs_le, Int.natAbs_ediv_of_dvd h]
+  exact Nat.div_le_div_right ((mem_Icc_iff_natAbs_le a B).mp ha)
 
 /-- Let `q = B / d.natAbs` in `ℕ`, so `q = 0` when `d = 0`. If `b ∈ [-q, q]`,
 then `d * b ∈ [-B, B]`. -/
 private theorem mul_mem_Icc_of_mem_Icc_div (B : ℕ) (d b : ℤ)
     (hb : b ∈ Finset.Icc (-((B / d.natAbs : ℕ) : ℤ)) (B / d.natAbs : ℕ)) :
     d * b ∈ Finset.Icc (-(B : ℤ)) B := by
-  rw [mem_Icc_neg_iff_natAbs_le, Int.natAbs_mul]
+  rw [mem_Icc_iff_natAbs_le, Int.natAbs_mul]
   calc d.natAbs * b.natAbs ≤ d.natAbs * (B / d.natAbs) :=
-        Nat.mul_le_mul le_rfl ((mem_Icc_neg_iff_natAbs_le b (B / d.natAbs)).mp hb)
+        Nat.mul_le_mul le_rfl ((mem_Icc_iff_natAbs_le b (B / d.natAbs)).mp hb)
     _ ≤ B := Nat.mul_div_le B d.natAbs
 
 private theorem card_filter_scaled (B : ℕ) (x y : ℤ) (hx : x ≠ 0) (hy : y ≠ 0)
