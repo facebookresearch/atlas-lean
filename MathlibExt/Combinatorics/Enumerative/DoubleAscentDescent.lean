@@ -218,23 +218,20 @@ private theorem total_insert {n : ℕ} (f : Perm (n + 2) → R) :
       _ = _ := by simp [Finset.sum_add_distrib]
   · simp [h]
 
+/-- For `p : Fin (n + 2)`, a permutation `σ` of `Fin (n + 1)`, and a natural number `k` with
+`k + 1 < n + 2`, the value of `insert p σ` at position $k + 1$ is `p.succAbove` applied to the
+value of `σ` at position $k$. -/
+private theorem insert_mk_succ {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) (k : ℕ)
+    (hk : k + 1 < n + 2) : insert p σ ⟨k + 1, hk⟩ = p.succAbove (σ ⟨k, by omega⟩) :=
+  decomposeFin'Symm_succ p σ ⟨k, _⟩
+
 private theorem ascent_succ {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) (i : Fin (n + 1)) :
     IsDoubleAscentAt (insert p σ) i.succ ↔ IsDoubleAscentAt σ i := by
-  unfold IsDoubleAscentAt
-  constructor <;> rintro ⟨h, h₁, h₂⟩ <;>
-    refine ⟨by simp only [Fin.val_succ] at h ⊢; omega, ?_⟩
-  · change p.succAbove _ < p.succAbove _ at h₁ h₂
-    exact ⟨Fin.succAbove_lt_succAbove_iff.mp h₁, Fin.succAbove_lt_succAbove_iff.mp h₂⟩
-  · exact ⟨(Fin.strictMono_succAbove p) h₁, (Fin.strictMono_succAbove p) h₂⟩
+  simp [IsDoubleAscentAt, insert_mk_succ, Nat.add_one_le_iff]
 
 private theorem descent_succ {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) (i : Fin (n + 1)) :
     IsDoubleDescentAt (insert p σ) i.succ ↔ IsDoubleDescentAt σ i := by
-  unfold IsDoubleDescentAt
-  constructor <;> rintro ⟨h, h₁, h₂⟩ <;>
-    refine ⟨by simp only [Fin.val_succ] at h ⊢; omega, ?_⟩
-  · change p.succAbove _ < p.succAbove _ at h₁ h₂
-    exact ⟨Fin.succAbove_lt_succAbove_iff.mp h₁, Fin.succAbove_lt_succAbove_iff.mp h₂⟩
-  · exact ⟨(Fin.strictMono_succAbove p) h₁, (Fin.strictMono_succAbove p) h₂⟩
+  simp [IsDoubleDescentAt, insert_mk_succ, Nat.add_one_le_iff]
 
 private theorem weight_insert {n : ℕ} (p : Fin (n + 2)) (σ : Perm (n + 1)) :
     weight (insert p σ) =

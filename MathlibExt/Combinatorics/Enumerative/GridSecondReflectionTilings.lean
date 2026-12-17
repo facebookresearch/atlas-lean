@@ -36,6 +36,23 @@ Source: Peter Kagey, William Keehn, *Counting Tilings of the n × m Grid, Cylind
 @[expose] public def cellR2F (n m : ℕ) (c : ZMod n × ZMod m) : ZMod n × ZMod m :=
   (c.1, -1 - c.2)
 
+/-- Transposing the grid: for positive integers $n$ and $m$ and a permutation $\sigma$ of a finite
+set $T$ of tiles with decidable equality, the tilings of $\mathbb{Z}/n \times \mathbb{Z}/m$ fixed by
+$r^2 f$ and $\sigma$ are as many as the tilings of $\mathbb{Z}/m \times \mathbb{Z}/n$ fixed by $f$
+and $\sigma$. -/
+private theorem fixedTilingCount_cellR2F_eq_cellF {T : Type*} [Fintype T] [DecidableEq T]
+    (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) :
+    fixedTilingCount (cellR2F n m) σ = fixedTilingCount (cellF m n) σ := by
+  refine fixedTilingCount_congr ((Equiv.arrowCongr (Equiv.prodComm (ZMod n) (ZMod m))
+    (Equiv.refl T)).subtypeEquiv ?_)
+  -- Swapping the coordinates swaps which coordinate the reflection reverses.
+  intro F
+  constructor
+  · rintro h ⟨y, x⟩
+    exact h (x, y)
+  · rintro h ⟨x, y⟩
+    exact h (y, x)
+
 /-- **Rectangular-grid tilings fixed by the reflection $r^2 f$, $m$ even.** Let $n$ and $m$ be
 positive integers with $m$ even, let $T$ be a finite set of tiles and let $\sigma$ be a
 permutation of $T$ with $\sigma^2 = 1$. Let $g$ be the reflection $r^2 f$ of
@@ -49,20 +66,8 @@ public theorem rectangularGrid_r2f_even {T : Type*} [Fintype T] [DecidableEq T]
     (n m : ℕ) [NeZero n] [NeZero m] (σ : Equiv.Perm T) (hσ : σ ^ 2 = 1)
     (heven : Even m) :
     fixedTilingCount (cellR2F n m) σ = Fintype.card T ^ (n * m / 2) := by
-  calc
-    fixedTilingCount (cellR2F n m) σ = fixedTilingCount (cellF m n) σ := by
-      unfold fixedTilingCount
-      refine Fintype.card_congr ((Equiv.arrowCongr (Equiv.prodComm (ZMod n) (ZMod m))
-        (Equiv.refl T)).subtypeEquiv ?_)
-      -- Swapping the coordinates swaps which coordinate the reflection reverses.
-      intro F
-      constructor
-      · rintro h ⟨y, x⟩
-        exact h (x, y)
-      · rintro h ⟨x, y⟩
-        exact h (y, x)
-    _ = Fintype.card T ^ (n * m / 2) := by
-      simpa only [Nat.mul_comm m n] using rectangularGrid_f_even m n σ hσ heven
+  rw [fixedTilingCount_cellR2F_eq_cellF]
+  simpa only [Nat.mul_comm m n] using rectangularGrid_f_even m n σ hσ heven
 
 /-- **Rectangular-grid tilings fixed by the reflection $r^2 f$, $m$ odd.** Let $n$ and $m$ be
 positive integers with $m$ odd, let $T$ be a finite set of tiles, let $\sigma$ be a permutation of
@@ -78,18 +83,7 @@ public theorem rectangularGrid_r2f_odd {T : Type*} [Fintype T] [DecidableEq T]
     (hodd : Odd m) :
     fixedTilingCount (cellR2F n m) σ =
       Fintype.card T ^ (n * (m - 1) / 2) * tileFixedCount σ 1 ^ n := by
-  calc
-    fixedTilingCount (cellR2F n m) σ = fixedTilingCount (cellF m n) σ := by
-      unfold fixedTilingCount
-      refine Fintype.card_congr ((Equiv.arrowCongr (Equiv.prodComm (ZMod n) (ZMod m))
-        (Equiv.refl T)).subtypeEquiv ?_)
-      -- Swapping the coordinates swaps which coordinate the reflection reverses.
-      intro F
-      constructor
-      · rintro h ⟨y, x⟩
-        exact h (x, y)
-      · rintro h ⟨x, y⟩
-        exact h (y, x)
-    _ = _ := rectangularGrid_f_odd m n σ hσ hodd
+  rw [fixedTilingCount_cellR2F_eq_cellF]
+  exact rectangularGrid_f_odd m n σ hσ hodd
 
 end MetaMathlibExt
