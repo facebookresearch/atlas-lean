@@ -39,20 +39,21 @@ $E(t) = e^{tA} = \sum_{k \ge 0} (tA)^k / k!$. Call a pair of functions
 $x, y : \mathbb{R} \to \mathbb{R}$ a solution when both are differentiable at every
 $t \in \mathbb{R}$ with $x'(t) = x(t) + 2 y(t)$ and $y'(t) = 2 x(t) + y(t)$. Then:
 
-1. for every $t \in \mathbb{R}$,
-   $$E(t) = \frac12 \begin{pmatrix} e^{3t} + e^{-t} & e^{3t} - e^{-t} \\
-   e^{3t} - e^{-t} & e^{3t} + e^{-t} \end{pmatrix};$$
+1. for every $t \in \mathbb{R}$, $E(t) = \frac12 \begin{pmatrix} e^{3t} + e^{-t} & e^{3t} - e^{-t}
+   \\ e^{3t} - e^{-t} & e^{3t} + e^{-t} \end{pmatrix}$;
 2. a pair $(x, y)$ is a solution exactly when the column $(x(t), y(t))^{\mathsf T}$ equals
    $E(t)$ applied to the column $(x(0), y(0))^{\mathsf T}$ for every $t \in \mathbb{R}$;
 3. a pair $(x, y)$ is a solution with $x(0) = 4$ and $y(0) = 2$ exactly when
    $x(t) = 3 e^{3t} + e^{-t}$ and $y(t) = 3 e^{3t} - e^{-t}$ for every $t \in \mathbb{R}$.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers* (§3.8.3,
-Example 3.8.1, pp. 172–173, and §3.8.1, Theorem 3.8.1, p. 169)][lebl2026diffyqs]. -/
+Example 3.8.1, pp. 172–173, and §3.8.1, Theorem 3.8.1, p. 169)][lebl2026diffyqs], where
+Theorem 3.8.1 is stated for any square coefficient matrix. -/
 theorem_wanted exact_evolution_of_symmetric_two_state_system :
     let A : Matrix (Fin 2) (Fin 2) ℝ := !![1, 2; 2, 1]
     let IsSolution : (ℝ → ℝ) → (ℝ → ℝ) → Prop := fun x y =>
-      ∀ t, HasDerivAt x (x t + 2 * y t) t ∧ HasDerivAt y (2 * x t + y t) t
+      ∀ t, HasFDerivAt x (ContinuousLinearMap.toSpanSingleton ℝ (x t + 2 * y t)) t ∧
+        HasFDerivAt y (ContinuousLinearMap.toSpanSingleton ℝ (2 * x t + y t)) t
     (∀ t : ℝ, ctmcTransition A t =
       (1 / 2 : ℝ) • !![Real.exp (3 * t) + Real.exp (-t), Real.exp (3 * t) - Real.exp (-t);
         Real.exp (3 * t) - Real.exp (-t), Real.exp (3 * t) + Real.exp (-t)]) ∧
@@ -75,18 +76,22 @@ example : 3 * Real.exp (3 * 0) + Real.exp (-0) = 4 ∧ 3 * Real.exp (3 * 0) - Re
 
 /-- The particular solution of item 3 solves the system at every time. -/
 example (t : ℝ) :
-    HasDerivAt (fun s => 3 * Real.exp (3 * s) + Real.exp (-s))
-      ((3 * Real.exp (3 * t) + Real.exp (-t)) + 2 * (3 * Real.exp (3 * t) - Real.exp (-t))) t ∧
-    HasDerivAt (fun s => 3 * Real.exp (3 * s) - Real.exp (-s))
-      (2 * (3 * Real.exp (3 * t) + Real.exp (-t)) + (3 * Real.exp (3 * t) - Real.exp (-t))) t := by
+    HasFDerivAt (fun s => 3 * Real.exp (3 * s) + Real.exp (-s))
+      (ContinuousLinearMap.toSpanSingleton ℝ ((3 * Real.exp (3 * t) + Real.exp (-t)) +
+        2 * (3 * Real.exp (3 * t) - Real.exp (-t)))) t ∧
+    HasFDerivAt (fun s => 3 * Real.exp (3 * s) - Real.exp (-s))
+      (ContinuousLinearMap.toSpanSingleton ℝ (2 * (3 * Real.exp (3 * t) + Real.exp (-t)) +
+        (3 * Real.exp (3 * t) - Real.exp (-t)))) t := by
   have h3 : HasDerivAt (fun s => Real.exp (3 * s)) (Real.exp (3 * t) * 3) t := by
     simpa using ((hasDerivAt_id t).const_mul 3).exp
   have hm : HasDerivAt (fun s => Real.exp (-s)) (Real.exp (-t) * -1) t := by
     simpa using (hasDerivAt_neg t).exp
   constructor
-  · convert (h3.const_mul 3).add hm using 1
+  · refine HasDerivAt.hasFDerivAt ?_
+    convert (h3.const_mul 3).add hm using 1
     ring
-  · convert (h3.const_mul 3).sub hm using 1
+  · refine HasDerivAt.hasFDerivAt ?_
+    convert (h3.const_mul 3).sub hm using 1
     ring
 
 end WantedExt.Analysis.ODE.SymmetricTwoStateEvolutionWanted
