@@ -1,5 +1,5 @@
-# Point masses of the Wiman coefficient measure
+# Sum of weighted Dirac measures on a singleton
 
-Let $f : \mathbb{C} \to \mathbb{C}$ and
-$a_n = f^{(n)}(0)/n!$. For every $n \in \mathbb{N}$, the Wiman coefficient measure $\mu_f$ of $f$
-gives the singleton $\{n\}$ mass $\mu_f(\{n\}) = |a_n|$.
+Let $\alpha$ be a measurable space in which every singleton is measurable,
+$f \colon \alpha \to [0, \infty]$ a weight function, and $a \in \alpha$. Then the measure
+$\sum_{b \in \alpha} f(b)\,\delta_b$ assigns mass $f(a)$ to the singleton $\{a\}$.

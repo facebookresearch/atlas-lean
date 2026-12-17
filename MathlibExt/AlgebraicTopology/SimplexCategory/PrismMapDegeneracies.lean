@@ -31,22 +31,6 @@ namespace SimplexCategory.PrismMap
 
 variable {n : ℕ}
 
-/-- Degeneracy value on a vertex to the right of its collapsed edge.
-
-For i,j ∈ Fin(n+1) with i ≤ j, the map σ_i : [n+1] → [n] sends j.succ to j. -/
-theorem sigma_vertex_of_le (i j : Fin (n + 1)) (hij : i ≤ j) :
-    (SimplexCategory.σ i).toOrderHom j.succ = j := by
-  change i.predAbove j.succ = j
-  exact Fin.predAbove_succ_of_le i j hij
-
-/-- Degeneracy value on a vertex to the left of its collapsed edge.
-
-For i,j ∈ Fin(n+1) with j ≤ i, the map σ_i : [n+1] → [n] sends j.castSucc to j. -/
-theorem sigma_vertex_of_ge (i j : Fin (n + 1)) (hji : j ≤ i) :
-    (SimplexCategory.σ i).toOrderHom j.castSucc = j := by
-  change i.predAbove j.castSucc = j
-  exact Fin.predAbove_castSucc_of_le i j hji
-
 /-- Prism lift of a degeneracy at a right-hand duplicated vertex.
 
 For i ≤ j, the prism map Φ(σ_i,j.succ) : [n+2] → [n+1] is σ_{i.castSucc}. The duplicated

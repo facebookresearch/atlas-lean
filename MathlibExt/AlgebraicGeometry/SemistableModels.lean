@@ -164,18 +164,11 @@ def stratumToBase
     stratum R X s ⟶ specialBase R :=
   (stratumIdeal R X s).subschemeι ≫ ((specialFunctor R).obj X).hom
 
-/-- Adding components enlarges the actual intersection ideal. -/
-theorem stratumIdeal_mono
-    {s t : Finset (irreducibleComponents ((specialFunctor R).obj X).left)}
-    (h : s ⊆ t) : stratumIdeal R X s ≤ stratumIdeal R X t := by
-  classical
-  exact Finset.sup_mono h
-
 /-- The actual inclusion from a deeper intersection to a shallower one. -/
 def stratumMap
     {s t : Finset (irreducibleComponents ((specialFunctor R).obj X).left)}
     (h : s ⊆ t) : stratum R X t ⟶ stratum R X s :=
-  Scheme.IdealSheafData.inclusion (stratumIdeal_mono R X h)
+  Scheme.IdealSheafData.inclusion (by classical exact Finset.sup_mono h)
 
 /-- The inclusion has its fixed structural comparison square. -/
 @[reassoc (attr := simp)]
@@ -184,21 +177,6 @@ theorem stratumMap_toBase
     (h : s ⊆ t) :
     stratumMap R X h ≫ stratumToBase R X s = stratumToBase R X t := by
   simp [stratumMap, stratumToBase]
-
-/-- These are the native identity inclusions. -/
-@[simp]
-theorem stratumMap_id
-    (s : Finset (irreducibleComponents ((specialFunctor R).obj X).left)) :
-    stratumMap R X (show s ⊆ s from fun _ h ↦ h) = 𝟙 (stratum R X s) := by
-  exact Scheme.IdealSheafData.inclusion_id _
-
-/-- These are the native compositions of intersection inclusions. -/
-@[reassoc (attr := simp)]
-theorem stratumMap_comp
-    {s t v : Finset (irreducibleComponents ((specialFunctor R).obj X).left)}
-    (h₁ : s ⊆ t) (h₂ : t ⊆ v) :
-    stratumMap R X h₂ ≫ stratumMap R X h₁ = stratumMap R X (h₁.trans h₂) := by
-  exact Scheme.IdealSheafData.inclusion_comp _ _
 
 end LocalBase
 

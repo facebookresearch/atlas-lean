@@ -41,14 +41,6 @@ to $\mu_f$. -/
 def wimanTiltedMeasure (f : ℂ → ℂ) (x : ℝ) : Measure ℕ :=
   (wimanCoefficientMeasure f).tilted fun n : ℕ => x * (n : ℝ)
 
-/-- **Point masses of the Wiman coefficient measure.** Let $f : \mathbb{C} \to \mathbb{C}$ and
-$a_n = f^{(n)}(0)/n!$. For every $n \in \mathbb{N}$, the Wiman coefficient measure $\mu_f$ of $f$
-gives the singleton $\{n\}$ mass $\mu_f(\{n\}) = |a_n|$. -/
-@[simp]
-theorem wimanCoefficientMeasure_singleton (f : ℂ → ℂ) (n : ℕ) :
-    wimanCoefficientMeasure f {n} = ENNReal.ofReal ‖wimanTaylorCoefficient f n‖ := by
-  exact Measure.sum_smul_dirac_singleton
-
 /-- The Taylor term at radius $e^x$ is $T_n(e^x) = |a_n|\,e^{xn}$, where
 $a_n = f^{(n)}(0)/n!$. -/
 private theorem wimanTerm_exp_eq (f : ℂ → ℂ) (x : ℝ) (n : ℕ) :
@@ -100,8 +92,8 @@ theorem integral_exp_mul_wimanCoefficientMeasure
   rw [integral_countable (integrable_exp_mul_wimanCoefficientMeasure f hf x), wimanMajorant]
   apply tsum_congr
   intro n
-  rw [measureReal_def, wimanCoefficientMeasure_singleton, ENNReal.toReal_ofReal (norm_nonneg _),
-    smul_eq_mul, wimanTerm_exp_eq]
+  rw [measureReal_def, wimanCoefficientMeasure, Measure.sum_smul_dirac_singleton,
+    ENNReal.toReal_ofReal (norm_nonneg _), smul_eq_mul, wimanTerm_exp_eq]
 
 /-- **Moment generating function of the coefficient measure.** Let $f$ be an entire function with
 Taylor coefficients $a_n = f^{(n)}(0)/n!$, and let $\mu_f$ be its coefficient measure on
@@ -136,7 +128,9 @@ theorem wimanCoefficientMeasure_ne_zero
     ne_of_gt (ENNReal.ofReal_pos.mpr (norm_pos_iff.mpr hn))
   intro hzero
   apply hmass
-  rw [← wimanCoefficientMeasure_singleton f n, hzero]
+  have hpt : wimanCoefficientMeasure f {n} = ENNReal.ofReal ‖wimanTaylorCoefficient f n‖ :=
+    Measure.sum_smul_dirac_singleton
+  rw [← hpt, hzero]
   simp
 
 /-- **The Wiman tilted measure is a probability measure.** Let $f$ be an entire function such that
@@ -166,8 +160,8 @@ theorem wimanTiltedMeasure_singleton
     ProbabilityTheory.tilted_mul_apply_mgf'
       (μ := wimanCoefficientMeasure f) (X := fun n : ℕ => (n : ℝ))
       (t := x) (measurableSet_singleton n),
-    lintegral_singleton, wiman_mgf_eq_majorant f hf x,
-    wimanCoefficientMeasure_singleton]
+    lintegral_singleton, wiman_mgf_eq_majorant f hf x]
+  rw [wimanCoefficientMeasure, Measure.sum_smul_dirac_singleton]
   have hratio :
       0 ≤ Real.exp (x * (n : ℝ)) / wimanMajorant f (Real.exp x) :=
     div_nonneg (Real.exp_pos _).le (wimanMajorant_nonneg f (Real.exp x))
