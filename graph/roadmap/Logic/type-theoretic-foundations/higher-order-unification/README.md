@@ -23,3 +23,6 @@ Unification of simply typed λ-terms up to β-conversion, graded by the order of
 - [The two equations of the machine-acceptance encoding](machine-acceptance-equation-pair.md)
 - [The shared function variable uses only the word and train constructors](machine-unifier-signature-restriction.md)
 - [Undecidability for a fixed pair of second-order equations with one ground parameter](fixed-machine-equations-undecidable.md)
+- [Second-order interpolation equations](second-order-interpolation-equation.md)
+- [Packing an interpolation system into one function variable](one-variable-interpolation-packing.md)
+- [One-variable interpolation packing preserves solvability](interpolation-packing-preserves-solvability.md)
