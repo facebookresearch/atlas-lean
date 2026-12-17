@@ -1,6 +1,7 @@
 # Primitive polynomials over finite fields
 
 - [Primitive polynomial over a finite field](is-primitive-polynomial.md)
+- [Avoiding affine hyperplanes](affine-hyperplane-avoidance/README.md)
 - [Primitive polynomials are monic](monic.md)
 - [Primitive polynomials are irreducible](irreducible.md)
 - [Order of the root of a primitive polynomial](root-order-of.md)
