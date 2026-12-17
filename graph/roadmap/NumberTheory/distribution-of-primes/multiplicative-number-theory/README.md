@@ -14,3 +14,7 @@ Erdős primitive-set sums, Behrend's logarithmic-density bound, Lichtman's odd-p
 - [Smooth-number counting function $\Psi(x, y)$](smooth-number-counting-function.md)
 - [Dickman–de Bruijn–Hildebrand asymptotic for smooth numbers](dickman-asymptotic-for-smooth-numbers.md)
 - [De Bruijn's asymptotic for the Dickman function](de-bruijn-asymptotic-for-dickman-function.md)
+- [Lichtman’s set of rough multiples](lichtman-rough-multiples.md)
+- [Intersecting rough-multiple sets are nested](rough-multiples-intersection.md)
+- [Disjointness of shifted rough-multiple sets](lichtman-shifted-multiples-disjoint.md)
+- [Relative rough-multiple density for large largest prime factors](lichtman-rough-multiple-density-bound.md)

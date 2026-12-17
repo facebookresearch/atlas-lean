@@ -17,14 +17,21 @@ where $p(a)$ denotes the least prime factor of $a$. Together with a dedicated an
 
 ## Proof depends on
 
+
 - [Primitive set in a commutative monoid](../../additive-number-theory/primitive-sets/is-primitive.md)
 - [Erdős primitive-set sum $f(A)$ and prime-factor partition](erdos-primitive-set-sum.md)
 - [Erdős and Lichtman–Pomerance universal upper bound on $f(A)$](erdos-universal-primitive-set-bound.md)
 - [Explicit bounds for the Mertens product $\prod_{p \le x} (1 - 1/p)$](../prime-number-theorem/explicit-bounds-for-the-prime-counting-function/prod-one-sub-inv-prime-bounds.md)
+- [Disjointness of shifted rough-multiple sets](lichtman-shifted-multiples-disjoint.md)
+- [Relative rough-multiple density for large largest prime factors](lichtman-rough-multiple-density-bound.md)
 
 ## Expansion
 
-Break the proof into: (1) proving the self-similar disjointness lemma (Lichtman 2023, Lemma 3.1): for a primitive set $A$ and composite $a \in A$, the shifted rough-multiple sets $L_{ac}$ remain pairwise disjoint for all integers $c$ whose prime factors lie between $P_2(a)$ (the second-largest prime factor of $a$) and $P_2(a)^{1/\sqrt{v}}$; (2) deducing Proposition 3.3 of Lichtman (2023), showing that if $P^+(a)^{1 + v} > a$ uniformly on a subset of $A$ with $0 < v < 1$, then the rough-multiple density sum is bounded by $\sqrt{v}$ (rather than $1$); (3) integrating by parts against the weight $\frac{\log P^+(a)}{\log a} \ge \frac{1}{1 + v}$ to save the factor $\int_0^1 \frac{dv}{2\sqrt{v}(1 + v)} = \frac{\pi}{4}$ on composite elements of $A_p$; and (4) verifying the explicit Mertens product inequalities for small odd primes so that $e^\gamma \frac{\pi}{4} \prod_{q < p}(1 - 1/q) \log p < 1$ holds for every odd prime $p > 2$.
+Lemma 3.1 gives shifted disjointness under the uniform largest-factor hypothesis. Proposition 3.3 gives the relative bound $\sqrt v\,r_q\,d(L_n)$ for the finite slice $A\cap L_n$. To derive the density estimate, use the natural-density product formula for each $L_a$, sum the disjoint shifted densities, and evaluate the reciprocal sum over the allowed multipliers by the Euler product in equation (16). Supply the Mertens envelope comparison from Lemma 2.4, including the case $q=2$ with $P(a/P(a))=2$, where the upper envelope at $2$ equals $\mu_2$.
+
+For the weighted estimate, use Lemma 2.5 to pass from rough-multiple densities to Erdős sums on intervals of the largest-factor exponent. Apply the summation-by-parts inequality of Lemma 4.1 to the cumulative density bounds and pass to the integral $\int_0^1 \frac{dv}{2\sqrt v(1+v)}=\pi/4$. This gives Proposition 4.2 with coefficient $(\pi/4)e^\gamma M_q/m_q^2$; extend the finite-slice estimate by monotone limits.
+
+For an odd prime $p\notin A$, verify the coefficient $b_p=(\pi/4)(M_p/m_p^2)\mu_p<1$ used in Corollary 4.3, checking $p=3,5,7$ separately and applying the uniform envelope bound for $p>7$. This also gives the weaker product comparison $(\pi/4)\mu_p<1$, since Mertens’ limit gives $m_p\le1\le M_p$. If $p\in A$, primitivity gives $A_p=\{p\}$; the argument makes no claim that $2$ is Erdős strong.
 
 ## Sources
 
