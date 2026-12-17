@@ -57,4 +57,11 @@ example : ctmcInputMeasure isRateMatrix_zero {ω | ctmcJumpPrefix 0 ω 1 = [0, 0
   simp [ctmcJumpPath, IsRateMatrix.ctmcJumpPMF, ctmcJumpMatrix, PMF.bind_apply,
     PMF.map_apply, tsum_fintype]
 
+/-- The alternating chain never stays put, so the list `[0, 0, 1]`, whose first step stays at `0`,
+gets no mass from the law of the first two jumps. -/
+example : ctmcJumpPath isRateMatrix_q2 2 0 [0, 0, 1] = 0 := by
+  by_contra h
+  have := (chain'_of_ctmcJumpPath_ne_zero isRateMatrix_q2 h).2.2
+  simp [ctmcJumpMatrix, q2] at this
+
 end MathlibExtTest.Probability.Process.ContinuousTimeMarkovChain.JumpChainLaw

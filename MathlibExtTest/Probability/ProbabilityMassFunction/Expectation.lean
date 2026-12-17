@@ -105,4 +105,9 @@ example : ((PMF.uniformFinset ({0, 2} : Finset ℕ) (by simp)).map
     show (4 : ℝ≥0∞) = 2 * 2 by norm_num, ← mul_assoc,
     ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_mul]
 
+/-- Under the point mass at `2` on `Fin 3`, the value function `i ↦ i` has expectation `2`. -/
+example : (PMF.pure (2 : Fin 3)).expect (fun i => (i.val : ℝ)) = 2 := by
+  rw [PMF.expect_pure]
+  norm_num
+
 #print axioms PMF.expect_eq_sum

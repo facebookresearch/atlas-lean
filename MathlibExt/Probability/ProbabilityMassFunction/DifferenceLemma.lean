@@ -41,8 +41,12 @@ measurable structure:
 
 namespace PMF
 
-/-- Every `PMF` outer measure is finite, since it is bounded by `1`. -/
-private theorem toOuterMeasure_ne_top {Ω : Type*} (μ : PMF Ω) (s : Set Ω) :
+/-- **Outer measures of a probability mass function are finite.** For a probability mass
+function `μ` on a type `Ω` and every set `s ⊆ Ω`, the outer measure of `s` under `μ` is finite: it
+is at most `1`.
+
+Source: derived here: the outer measure of `s` is `∑_{x ∈ s} μ(x) ≤ ∑_x μ(x) = 1`. -/
+theorem toOuterMeasure_ne_top {Ω : Type*} (μ : PMF Ω) (s : Set Ω) :
     μ.toOuterMeasure s ≠ ⊤ := by
   have hpt : s.indicator ⇑μ ≤ ⇑μ := by
     intro x

@@ -359,4 +359,33 @@ private theorem rawTotalRate_zero_not_pos :
   rw [h_total]
   norm_num
 
+/-! Events charged by the event and jump distributions. -/
+
+/-- Two events, the first of rate `0` and the second of rate `1`. -/
+private def halfRate : Fin 2 → Nat → ℝ := fun e _ => if e = 0 then 0 else 1
+private theorem halfNN : ∀ e x, 0 ≤ halfRate e x := fun e _ => by
+  unfold halfRate; split_ifs <;> norm_num
+private theorem halfTotal : totalRate halfRate (0 : Nat) ≠ 0 := by
+  unfold totalRate; simp [halfRate, Fin.sum_univ_two]
+
+/-- The event of rate `0` is not charged by the event distribution. -/
+example : (0 : Fin 2) ∉ (eventPMF halfRate halfNN (0 : Nat) halfTotal).support := fun h =>
+  rate_ne_zero_of_mem_support_eventPMF h (by simp [halfRate])
+
+/-- The event of rate `1` has mass `1 / 1 = 1`. -/
+example : eventPMF halfRate halfNN (0 : Nat) halfTotal 1 = ENNReal.ofReal (1 / 1) := by
+  rw [eventPMF_apply]
+  unfold totalRate
+  simp [halfRate, Fin.sum_univ_two]
+
+/-- In the duplicate-successor fixture, the jump distribution from `0` charges only the
+successors `1` and `2`. -/
+example {y : Nat} (hy : y ∈ (jumpPMF dupRate dupSucc dupNN (0 : Nat)).support) :
+    y = 1 ∨ y = 2 := by
+  have h : totalRate dupRate (0 : Nat) ≠ 0 := by
+    unfold totalRate; simp [dupRate, Fin.sum_univ_three]; norm_num
+  obtain ⟨e, -, rfl⟩ := mem_support_jumpPMF h hy
+  unfold dupSucc
+  split_ifs <;> simp
+
 end MathlibExtTest.Probability.Process.EventJumpHold

@@ -172,6 +172,9 @@ example : |(unif01.toOuterMeasure {1}).toReal - (unif02.toOuterMeasure {1}).toRe
   · rw [toOuterMeasure_unif01_bad]
     norm_num
 
+/-- The outer measure of `{0, 1}` under `unif4` is finite, as for every set and every `PMF`. -/
+example : unif4.toOuterMeasure {0, 1} ≠ ⊤ := PMF.toOuterMeasure_ne_top _ _
+
 #print axioms PMF.toOuterMeasure_le_add_of_sdiff_eq
 #print axioms PMF.abs_toReal_toOuterMeasure_sub_le_of_sdiff_eq
 #print axioms PMF.abs_toReal_toOuterMeasure_map_sub_le_of_eqOn_compl
