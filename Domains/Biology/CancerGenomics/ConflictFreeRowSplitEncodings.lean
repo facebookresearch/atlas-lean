@@ -5,21 +5,31 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Machines.RealExpRAM
 public import MathlibExt.Combinatorics.ConflictFreeRowSplit
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.Matrix.Mul
 
 /-!
-# Running times of the conflict-free row split and uncovering branching correspondence
+# Encodings for the running times of conflict-free row splits
 
-`Matrix.conflictFreeRowSplit_branching_correspondence` proves Theorem 2.1 of Hujdurović, Husić,
-Milanič, Rizzi and Tomescu (2018) without its running times. The wanted statement here adds them,
-for the unit-cost real RAM of `Cslib.Computability.RealExpRAM` without its `exp` instruction,
-with matrices, row splits and branchings encoded in its memory.
+The unit-cost real RAM programs, bounded runs and memory encodings of binary matrices, row
+splits and branchings, and the binary matrix multiplication exponent, in which
+`WantedExt.Biology.ConflictFreeRowSplitsWanted.conflictFreeRowSplits_eq_minimumUncoveringBranchings`
+states the running times of the correspondence
+`Matrix.conflictFreeRowSplit_branching_correspondence` between conflict-free row splits and
+branchings of Hujdurović, Husić, Milanič, Rizzi and Tomescu (2018). The statement is proved in
+`Domains.Biology.CancerGenomics.ConflictFreeRowSplitRunningTimes`.
+
+Three properties of the encodings matter for programs:
+
+* only the encoded input is given: every other memory cell holds an arbitrary real number, so a
+  program writes every work cell before reading it;
+* the outputs start at cell `0`, so they overlap the work registers below `64`;
+* indirect reads and writes go through cells holding natural numbers.
 -/
 
 @[expose] public section
@@ -94,50 +104,5 @@ def BinaryMatrixMultiplicationExponent (ω : ℝ) : Prop :=
       RunsWithin code input (C * (1 + (d : ℝ) ^ ω)) fun output =>
         ∀ i j, output (i.val * d + j.val) =
           ((A.map fun b => (b.toNat : ℝ)) * (B.map fun b => (b.toNat : ℝ))) i j
-
-/-- **Running times of the conflict-free row split and uncovering branching correspondence.**
-Let `ω` be a binary matrix multiplication exponent. For binary `m × n` matrices `M` with `k`
-distinct column supports, one arithmetic program turns every branching `B` of the containment
-digraph of `M` into a conflict-free row split of `M` with exactly `|U(B)|` rows and `|I(B)|`
-distinct rows in `O(kmn)` executed instructions; and one arithmetic program turns every
-conflict-free row split of `M` with `m'` rows into a branching `B` whose numbers of uncovered
-pairs and of irreducible vertices are at most its numbers of rows and of distinct rows, in
-`O(mn + m'k² + k^ω)` executed instructions. The constants are uniform in all dimensions and
-inputs, and the additive `1` accommodates empty instances. Branching vertices are encoded by
-representative columns, in any order. Consequently `γ(M) = β(M)` and `η(M) = ζ(M)`. This last
-clause, and both constructions without their running times, are proved as
-`Matrix.conflictFreeRowSplit_branching_correspondence`.
-
-Source: Hujdurović, Husić, Milanič, Rizzi and Tomescu, "Perfect phylogenies via branchings in
-acyclic digraphs and a generalization of Dilworth's theorem", ACM Transactions on Algorithms 14
-(2018), https://doi.org/10.1145/3182178; arXiv:1701.05492, Sections 1–2, Theorem 2.1 and
-Definition 2.2. -/
-public theorem_wanted conflictFreeRowSplits_eq_minimumUncoveringBranchings
-    (ω : ℝ) (hω : BinaryMatrixMultiplicationExponent ω) :
-    (∃ (code : List Instruction) (C : ℝ), ArithmeticProgram code ∧ 0 < C ∧
-      ∀ (m n k : ℕ) (M : Matrix (Fin m) (Fin n) Bool)
-        (hk : M.colSupports.card = k) (B : Digraph M.colSupports)
-        (hB : M.containmentDigraph.IsBranching B) (input : ℕ → ℝ),
-        EncodesOriginal input M → EncodesBranching (66 + m * n) input M B →
-        RunsWithin code input (C * (1 + (k * m * n : ℕ))) fun output =>
-          ∃ (m' : ℕ) (M' : Matrix (Fin m') (Fin n) Bool) (p : Fin m' → Fin m),
-            EncodesSplit 0 output m' M' p ∧ M'.IsRowSplit M p ∧ M'.IsConflictFree ∧
-            m' = (M.uncoveredPairs B).card ∧
-            M'.numDistinctRows = (M.irreducibleVertices B).card) ∧
-    (∃ (code : List Instruction) (C : ℝ), ArithmeticProgram code ∧ 0 < C ∧
-      ∀ (m n k : ℕ) (M : Matrix (Fin m) (Fin n) Bool)
-        (hk : M.colSupports.card = k) (m' : ℕ) (M' : Matrix (Fin m') (Fin n) Bool)
-        (p : Fin m' → Fin m) (hS : M'.IsRowSplit M p) (hcf : M'.IsConflictFree)
-        (input : ℕ → ℝ),
-        EncodesOriginal input M → EncodesSplit (66 + m * n) input m' M' p →
-        RunsWithin code input (C * (1 + (m * n + m' * k ^ 2 : ℕ) +
-          (k : ℝ) ^ ω)) fun output =>
-          ∃ B : Digraph M.colSupports,
-            EncodesBranching 0 output M B ∧ M.containmentDigraph.IsBranching B ∧
-            (M.uncoveredPairs B).card ≤ m' ∧
-            (M.irreducibleVertices B).card ≤ M'.numDistinctRows) ∧
-    (∀ (m n : ℕ) (M : Matrix (Fin m) (Fin n) Bool),
-      M.minConflictFreeSplitRows = M.minUncoveredPairs ∧
-        M.minConflictFreeSplitDistinctRows = M.minIrreducibleVertices)
 
 end WantedExt.Biology.ConflictFreeRowSplitsWanted
