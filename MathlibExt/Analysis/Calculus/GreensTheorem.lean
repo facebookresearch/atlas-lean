@@ -79,6 +79,21 @@ private theorem exists_open_trace_subset {a b t : ℝ} {γ : ℝ → ℝ × ℝ}
     by_contra h
     exact hp ⟨t', ⟨ht', h⟩, rfl⟩⟩, rfl⟩
 
+/-- If `g` is `C¹` on an open set `V` and `deriv g t ≠ 0` at some `t ∈ V`, then some ball
+around `t` lies in `V`, the derivative of `g` is nonzero on it, and `g` is injective on it. -/
+private theorem exists_ball_injOn_of_deriv_ne_zero {V : Set ℝ} {g : ℝ → ℝ}
+    (hV : IsOpen V) (hg : ContDiffOn ℝ 1 g V) {t : ℝ} (ht : t ∈ V) (hne : deriv g t ≠ 0) :
+    ∃ ε > 0, Metric.ball t ε ⊆ {x ∈ V | deriv g x ≠ 0} ∧ InjOn g (Metric.ball t ε) := by
+  have hc := (hg.continuousOn_deriv_of_isOpen hV le_rfl t ht).continuousAt (hV.mem_nhds ht)
+  have hn : ∀ᶠ y in 𝓝 t, y ∈ V := hV.mem_nhds ht
+  have hs := (hg.contDiffAt (hV.mem_nhds ht)).hasStrictDerivAt_deriv one_ne_zero
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp
+    ((hn.and (hc.eventually_ne hne)).and (hs.eventually_left_inverse hne))
+  refine ⟨ε, hε, fun y hy => (hball hy).1, ?_⟩
+  have hinv : LeftInvOn (HasStrictDerivAt.localInverse g (deriv g t) t hs hne) g
+      (Metric.ball t ε) := fun y hy => (hball hy).2
+  exact hinv.injOn
+
 /-- A regular fiber that misses the exceptional times is compact and discrete, hence finite. -/
 private theorem finite_regular_fiber {a b z : ℝ} {g : ℝ → ℝ} {V : Set ℝ}
     (hV : IsOpen V) (hgc : ContinuousOn g (Icc a b)) (hg : ContDiffOn ℝ 1 g V)
@@ -87,29 +102,12 @@ private theorem finite_regular_fiber {a b z : ℝ} {g : ℝ → ℝ} {V : Set �
   let K : Set ℝ := {t ∈ Icc a b | g t = z}
   have hclosed : IsClosed K := hgc.preimage_isClosed_of_isClosed isClosed_Icc isClosed_singleton
   have hc : IsCompact K := isCompact_Icc.of_isClosed_subset hclosed fun _ ht => ht.1
-  have hd : ContinuousOn (deriv g) V := hg.continuousOn_deriv_of_isOpen hV le_rfl
   have hisol : ∀ t ∈ K, ∀ᶠ v in 𝓝 t, v ∈ K → v = t := by
     intro t ht
     obtain ⟨htV, hne⟩ := hreg t ht.1 ht.2
-    have hc' := (hd t htV).continuousAt (hV.mem_nhds htV)
-    have hv : ∀ᶠ v in 𝓝 t, v ∈ V := hV.mem_nhds htV
-    rcases lt_or_gt_of_ne hne with hneg | hpos
-    · have hev : ∀ᶠ v in 𝓝 t, v ∈ V ∩ {v | deriv g v < 0} :=
-        hv.and (hc'.eventually_lt continuousAt_const hneg)
-      obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhds_iff.mp hev
-      have hsub' : Metric.ball t ε ⊆ V := hsub.trans inter_subset_left
-      have hmono := strictAntiOn_of_deriv_neg (convex_ball t ε)
-        (hg.continuousOn.mono hsub') (fun x hx => (hsub (interior_subset hx)).2)
-      filter_upwards [Metric.ball_mem_nhds t hε] with v hv' hvK
-      exact hmono.injOn hv' (Metric.mem_ball_self hε) (hvK.2.trans ht.2.symm)
-    · have hev : ∀ᶠ v in 𝓝 t, v ∈ V ∩ {v | 0 < deriv g v} :=
-        hv.and (continuousAt_const.eventually_lt hc' hpos)
-      obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhds_iff.mp hev
-      have hsub' : Metric.ball t ε ⊆ V := hsub.trans inter_subset_left
-      have hmono := strictMonoOn_of_deriv_pos (convex_ball t ε)
-        (hg.continuousOn.mono hsub') (fun x hx => (hsub (interior_subset hx)).2)
-      filter_upwards [Metric.ball_mem_nhds t hε] with v hv' hvK
-      exact hmono.injOn hv' (Metric.mem_ball_self hε) (hvK.2.trans ht.2.symm)
+    obtain ⟨ε, hε, -, hinj⟩ := exists_ball_injOn_of_deriv_ne_zero hV hg htV hne
+    filter_upwards [Metric.ball_mem_nhds t hε] with v hv' hvK
+    exact hinj hv' (Metric.mem_ball_self hε) (hvK.2.trans ht.2.symm)
   refine hc.finite (isDiscrete_iff_discreteTopology.mpr
     (discreteTopology_iff_isOpen_singleton.mpr fun t => isOpen_iff_mem_nhds.mpr ?_))
   intro v hv
@@ -448,26 +446,8 @@ private theorem exists_injective_partition {V : Set ℝ} {g : ℝ → ℝ}
   let W : Set ℝ := {x ∈ V | deriv g x ≠ 0}
   by_cases hW : W.Nonempty
   · have : Nonempty W := hW.to_subtype
-    have hd : ContinuousOn (deriv g) V := hg.continuousOn_deriv_of_isOpen hV le_rfl
-    have hr (x : W) : ∃ ε : ℝ, 0 < ε ∧ Metric.ball (x : ℝ) ε ⊆ W ∧
-        InjOn g (Metric.ball (x : ℝ) ε) := by
-      have hxV : (x : ℝ) ∈ V := x.property.1
-      have hxne : deriv g (x : ℝ) ≠ 0 := x.property.2
-      have hc := (hd x hxV).continuousAt (hV.mem_nhds hxV)
-      have hn : ∀ᶠ y in 𝓝 (x : ℝ), y ∈ V := hV.mem_nhds hxV
-      rcases lt_or_gt_of_ne hxne with hneg | hpos
-      · obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp
-          (hn.and (hc.eventually_lt continuousAt_const hneg))
-        refine ⟨ε, hε, fun y hy => ⟨(hball hy).1, (hball hy).2.ne⟩, ?_⟩
-        exact (strictAntiOn_of_deriv_neg (convex_ball _ _)
-          (hg.continuousOn.mono fun _ hy => (hball hy).1)
-          (fun y hy => (hball (interior_subset hy)).2)).injOn
-      · obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp
-          (hn.and (continuousAt_const.eventually_lt hc hpos))
-        refine ⟨ε, hε, fun y hy => ⟨(hball hy).1, (hball hy).2.ne'⟩, ?_⟩
-        exact (strictMonoOn_of_deriv_pos (convex_ball _ _)
-          (hg.continuousOn.mono fun _ hy => (hball hy).1)
-          (fun y hy => (hball (interior_subset hy)).2)).injOn
+    have hr (x : W) : ∃ ε > 0, Metric.ball (x : ℝ) ε ⊆ W ∧ InjOn g (Metric.ball (x : ℝ) ε) :=
+      exists_ball_injOn_of_deriv_ne_zero hV hg x.property.1 x.property.2
     choose ε hε hsub hinj using hr
     let B (x : W) := Metric.ball (x : ℝ) (ε x)
     have hcover : W ⊆ ⋃ x : W, B x := fun x hx =>
@@ -1401,28 +1381,17 @@ private theorem exists_right_weight {a b c : ℝ} {S : Finset ℝ} {w : ℝ → 
     (hw : ∀ x ∈ Ioo a b \ (↑S : Set ℝ), ∀ᶠ y in 𝓝 x, w y = w x) :
     ∃ k : ℝ, ∀ᶠ t in 𝓝[>] c, w t = k := by
   classical
-  have hn : (↑(S.erase c) : Set ℝ)ᶜ ∈ 𝓝 c :=
-    (S.erase c).finite_toSet.isClosed.isOpen_compl.mem_nhds (S.notMem_erase c)
-  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp hn
-  let δ := min r (b - c)
-  have hδ : 0 < δ := lt_min hr (sub_pos.mpr hcb)
-  let T := Ioo c (c + δ)
-  have hT : T ⊆ Ioo a b \ (↑S : Set ℝ) := by
-    intro t ht
-    have htr : t ∈ Metric.ball c r := by
-      rw [Real.ball_eq_Ioo]
-      have hδr : δ ≤ r := min_le_left _ _
-      exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
-    refine ⟨⟨hac.trans_lt ht.1, ?_⟩, fun hs =>
-      hball htr (Finset.mem_erase.mpr ⟨ht.1.ne', hs⟩)⟩
-    have hδb : δ ≤ b - c := min_le_right _ _
-    linarith [ht.2]
-  let t₀ := c + δ / 2
-  have ht₀ : t₀ ∈ T := ⟨by dsimp [t₀]; linarith, by dsimp [t₀]; linarith⟩
-  refine ⟨w t₀, ?_⟩
-  filter_upwards [Ioo_mem_nhdsGT (lt_add_of_pos_right c hδ)] with t ht
-  exact eq_of_eventually_eq_const_on_preconnected isPreconnected_Ioo
-    (fun x hx => hw x (hT hx)) ht₀ ht
+  have hw' : ∀ x ∈ Ioo (-b) (-a) \ (↑(S.image Neg.neg) : Set ℝ),
+      ∀ᶠ y in 𝓝 x, w (-y) = w (-x) := by
+    intro x hx
+    have hx' : -x ∈ Ioo a b \ (↑S : Set ℝ) :=
+      ⟨⟨by linarith [hx.1.2], by linarith [hx.1.1]⟩,
+        fun hs => hx.2 (Finset.mem_image.mpr ⟨-x, hs, neg_neg x⟩)⟩
+    exact continuous_neg.continuousAt.eventually (hw (-x) hx')
+  obtain ⟨k, hk⟩ := exists_left_weight (neg_lt_neg hcb) (neg_le_neg hac) hw'
+  refine ⟨k, ?_⟩
+  filter_upwards [tendsto_neg_nhdsGT.eventually hk] with t ht
+  simpa only [neg_neg] using ht
 
 /-- A polynomial potential can assign value one to one exceptional point and zero to all
 other exceptional points. -/

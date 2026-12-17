@@ -1,13 +1,19 @@
 # KMS states on C*-algebras and quantum lattice models
 
-C*-dynamical systems, the Kubo–Martin–Schwinger equilibrium condition, equivalence with Gibbs states in finite dimensions, KMS simplex structure, quantum Heisenberg and Hubbard Hamiltonians, and quantum reflection positivity.
+C*-dynamical systems, the Kubo–Martin–Schwinger equilibrium condition, equivalence with Gibbs states in finite dimensions, KMS simplex structure, quantum correlations and infrared bounds, quantum Heisenberg and Hubbard Hamiltonians, reflection positivity, and rigorous Néel order.
 
 - [C*-dynamical system and analytic elements](cstar-dynamical-system.md)
 - [Kubo–Martin–Schwinger (KMS) state on a C*-dynamical system](kms-state-condition.md)
 - [Finite-dimensional KMS states coincide with Gibbs states](finite-dimensional-kms-equals-gibbs.md)
+- [Duhamel two-point function for finite quantum systems](duhamel-two-point-function.md)
 - [Stationarity of KMS states](kms-stationarity.md)
 - [Choquet simplex structure and factor extremal KMS states](kms-simplex-and-factor-states.md)
 - [Quantum Heisenberg and Fermi–Hubbard lattice Hamiltonians](quantum-spin-and-hubbard-lattice-hamiltonians.md)
+- [Odd-sublattice $\pi$-rotation of the Heisenberg antiferromagnet](odd-sublattice-pi-rotation-for-heisenberg-antiferromagnet.md)
 - [Quantum reflection positivity and Gaussian domination](quantum-reflection-positivity-and-gaussian-domination.md)
-- [Dyson–Lieb–Simon infrared bound and Néel order in the quantum Heisenberg antiferromagnet](dyson-lieb-simon-quantum-infrared-bound.md)
+- [Duhamel infrared bound for the Heisenberg antiferromagnet](heisenberg-antiferromagnet-duhamel-infrared-bound.md)
+- [Thermal correlation bound from the Falk–Bruch inequality](falk-bruch-duhamel-thermal-correlation-bound.md)
+- [Momentum-sum criterion for Néel order in the Heisenberg antiferromagnet](heisenberg-antiferromagnet-neel-order-criterion.md)
+- [Low-temperature Néel order in the Heisenberg antiferromagnet](low-temperature-neel-order-in-the-heisenberg-antiferromagnet.md)
+- [Ground-state Néel order in spin-$1/2$ cubic Heisenberg antiferromagnets](spin-half-cubic-heisenberg-antiferromagnet-ground-state-neel-order.md)
 - [Lieb's theorems for the Hubbard model via spin-reflection positivity](lieb-hubbard-ferromagnetism-and-spin-reflection-positivity.md)

@@ -1,5 +1,6 @@
 # Hahn series
 
+- [Summable families of Hahn series](summable-families-of-hahn-series/README.md)
 - [Coefficientwise derivations of Hahn series](coefficientwise-derivations-of-hahn-series/README.md)
 - [Diagonal Laurent-coefficient Hahn series](diagonal-laurent-coefficient-hahn-series/README.md)
 - [Exponent-indexed coefficient maps on Hahn series](exponent-indexed-coefficient-maps-on-hahn-series/README.md)
