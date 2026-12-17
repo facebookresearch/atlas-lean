@@ -16,7 +16,8 @@ The set of $\Sigma_2$ sentences, of the form $\exists\forall$, true in all finit
 
 ## Proof depends on
 
-None.
+- [Recursively Inseparable](../recursively-inseparable.md)
+- [Relation Symbol](../relation-symbol.md)
 
 ## Expansion
 
