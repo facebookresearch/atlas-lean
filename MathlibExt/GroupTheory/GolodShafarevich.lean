@@ -20,10 +20,15 @@ for the specific language governing permissions and limitations under the Licens
 ships no `NOTICE` file.
 
 The adapted portions are `generatorRank`, `trivialZModpRep`, `relationRank` and the statement of
-`golod_shafarevich_inequality`; the definitions there follow `ErdosUnitDistance.Defs.ProPGroups`
-of https://github.com/logical-intelligence/erdos-unit-distance. ATLAS placed these declarations
-in the namespace below, recorded the theorem as a wanted statement, and subsequently moved the
-declarations to this module and supplied the proof. Mathematical statements are unchanged.
+`golod_shafarevich_inequality`. Neither that file nor lean-eval's `LICENSE` names a copyright
+holder. The three definitions there are in turn adapted from
+`ErdosUnitDistance/Defs/ProPGroups.lean` (logical-intelligence/erdos-unit-distance, commit
+97da38b199f84013a0300bfc8204aa4fdc9344d5):
+Copyright 2026 The Erdős unit-distance formalization contributors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+ATLAS placed these declarations in the namespace below, recorded the theorem as a wanted
+statement, and subsequently moved the declarations to this module and supplied the proof.
+Mathematical statements are unchanged.
 -/
 module
 

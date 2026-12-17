@@ -157,7 +157,7 @@ theorem mul_mem_augPow_succ' {n : ℕ} {x y : MonoidAlgebra k G} (hx : x ∈ aug
 
 end Filtration
 
-section RelMap
+section RelationMap
 
 variable {ι : Type*}
 
@@ -274,8 +274,8 @@ theorem smul_mem_relKer (g : ι → G) (a : MonoidAlgebra k G) {x : ι → Monoi
   rw [LinearMap.mem_ker] at hx ⊢
   rw [relMap_smul, hx, mul_zero]
 
-/-- **The submodule $IK$ of relations.** Let $k$ be a commutative ring, $G$ a group,
-$(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$, and
+/-- **The span of the differences $hx - x$ of relations.** Let $k$ be a commutative ring, $G$ a
+group, $(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$, and
 $K \subseteq k[G]^\iota$ the $k$-submodule of the families $x = (x_i)_{i \in \iota}$ of elements of
 the group algebra $k[G]$ with $\sum_{i \in \iota} x_i \, (g_i - 1) = 0$. This is the $k$-span of
 the families $hx - x$ with $h \in G$ and $x \in K$, where $hx = (h x_i)_{i \in \iota}$ multiplies
@@ -288,7 +288,7 @@ theorem relKerGen_le (g : ι → G) : relKerGen (k := k) g ≤ relKer g := by
   rintro _ ⟨h, x, hx, rfl⟩
   exact sub_mem (smul_mem_relKer g _ hx) hx
 
-/-- **The submodule $IK$ of relations is spanned by products.** Let $k$ be a commutative ring,
+/-- **The differences $hx - x$ of relations span $IK$.** Let $k$ be a commutative ring,
 $G$ a group, $(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$, $I$
 the augmentation ideal of the group algebra $k[G]$, the kernel of the $k$-algebra homomorphism
 $k[G] \to k$ that sends every element of $G$ to $1$, and $K \subseteq k[G]^\iota$ the
@@ -316,6 +316,6 @@ theorem relKerGen_eq_span_smul (g : ι → G) :
     | add b c _ _ hb hc => rw [add_smul]; exact add_mem hb hc
     | smul c b _ hb => rw [smul_assoc]; exact smul_mem _ c hb
 
-end RelMap
+end RelationMap
 
 end MathlibExt.GroupTheory.GolodShafarevich
