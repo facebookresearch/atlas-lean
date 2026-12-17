@@ -10,3 +10,6 @@ A partition records what an observer can distinguish at one time. Its orbit reco
 - [Entropy-maximising transitions on allowed paths](entropy-maximising-transition-laws.md)
 - [Positive-measure sets sweep an ergodic system](ergodic-sections-sweep.md)
 - [Mean return time in an invertible ergodic system](kac-mean-return-invertible-ergodic.md)
+- [The bilateral stationary Markov law](bilateral-stationary-markov-law.md)
+- [A matrix power gives the gap between two Markov cylinders](markov-cylinder-gap-formula.md)
+- [A primitive bilateral Markov shift is mixing](primitive-bilateral-markov-mixing.md)
