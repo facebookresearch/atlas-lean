@@ -48,9 +48,6 @@ variable (p : ℕ) [Fact p.Prime]
 /-- Realize the original field, integers, topology and all-rank Spa points. -/
 public def_wanted baseRealization (K : BaseField p) : BaseRealization p K
 
-/-- The actual finite restricted-series Tate algebra and its coefficient-uniform topology. -/
-public def_wanted tatePowerSeries (P : TatePair p) (n : ℕ) : TatePowerSeries p P n
-
 section AnalyticSpace
 
 variable (X : AnalyticAdicSpace p) (hX : AnalyticProObjectSites.IsLocallyNoetherian p X)
