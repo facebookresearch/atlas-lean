@@ -162,9 +162,9 @@ number (the statement does not need `M > 0`) and `γ(s) = M^s Γ(s)²`, and let
   reduced forms (`reducedFormsCoeffs`), and their number is `h(-d)`; and for an entire `F` with a
   zero of order at least `3` at `s = 1` (C3), `F = (s - 1)³ F₁` with `F₁` entire.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3, conditions (C1)–(C4) (p. 314), and their use
-in §§3.1–3.4 (pp. 314–318), with (1.3.2) (p. 312). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3, conditions
+(C1)–(C4) (p. 314), and their use in §§3.1–3.4 (pp. 314–318), with (1.3.2)
+(p. 312))][oesterle1985nombres]. -/
 theorem oesterle_conditions_give_hypotheses {M : ℝ} {ψ : ℕ → ℂ}
     (hC1ψ : ∀ n : ℕ, n ≠ 0 → ‖ψ n‖ ≤ √(n : ℝ) * zetaTwoSqCoeffs n)
     (hC4 : ∃ (V : Set ℂ) (Ψ' : ℂ → ℂ), IsOpen V ∧ {s : ℂ | 1 ≤ s.re} ⊆ V ∧

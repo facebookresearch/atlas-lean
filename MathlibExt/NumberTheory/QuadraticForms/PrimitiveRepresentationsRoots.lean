@@ -323,8 +323,8 @@ open PrimitiveRepresentationsRoots
 $$\sum_{q} \#\{(x, y) : \gcd(x, y) = 1,\ q(x, y) = n\} =
   2 \cdot \#\{\beta \in [0, 2n) : \beta^2 \equiv D \pmod{4n}\}.$$
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312), for the reduced forms and (1.3.2). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3
+(p. 312))][oesterle1985nombres], for the reduced forms and (1.3.2). -/
 theorem sum_natCard_primitiveRepresentations {D : ℤ} (hD : IsFundamentalDiscriminant D)
     (h4 : D < -4) {n : ℕ} (hn : 0 < n) :
     ∑ q ∈ reducedFormsOfDiscriminant D,

@@ -30,8 +30,8 @@ measures of Oesterlé's second example after Lemme 3 of §3.3.
 
 ## Source
 
-J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Exemples 2) (p. 316).
+[J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.3, Exemples 2)
+(p. 316))][oesterle1985nombres].
 -/
 
 @[expose] public section
@@ -199,8 +199,8 @@ Here `ν` is `Measure.sum fun n : ℕ => Measure.dirac ((n : ℝ) + 1)`, `ν'` i
 integrals of the distribution functions are lower Lebesgue integrals over `Ioc 0 x`, and `ζ` is
 Mathlib's `riemannZeta`. Oesterlé states the integrability and the transforms for `σ > 1`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.3, Exemples 2) (p. 316). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.3, Exemples 2)
+(p. 316))][oesterle1985nombres]. -/
 theorem squares_measure_comparison :
     (∀ t : ℝ, 0 < t →
       (Measure.sum fun n : ℕ => Measure.dirac ((n : ℝ) + 1)) (Ioc 0 t) ≤

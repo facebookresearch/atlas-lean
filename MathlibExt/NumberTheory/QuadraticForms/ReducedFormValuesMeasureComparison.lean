@@ -91,8 +91,8 @@ transforms are `μ̂(s) = ∑ q(m, n)^{-s}` and `μ̂'(s) = (π/2) (s/(s - 1)) (
 part of this statement.
 
 Source: recomputed; Oesterlé states the inequality and refers to the announced article [Oe] for it:
-J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312) and §3.3, Exemples 1) (p. 316). -/
+[J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3 (p. 312) and §3.3,
+Exemples 1) (p. 316))][oesterle1985nombres]. -/
 theorem lintegral_reducedForm_values_le {a b c : ℤ} (ha : 0 < a) (hba : |b| ≤ a) (hac : a ≤ c)
     {x : ℝ} (hx : 0 ≤ x) :
     ∫⁻ t in Ioc 0 x, (Measure.sum fun p : ℕ × ℤ =>

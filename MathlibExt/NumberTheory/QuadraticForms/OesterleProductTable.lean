@@ -203,9 +203,9 @@ The factor is $\tfrac14$ at $p = 3$ and at least $\tfrac13$ at every other prime
 $\tfrac13$, $\tfrac38$ at $p = 2, 5, 7$ and at least $\tfrac12$ from $11$ on). For $|P| = 1, 2, 3$
 this is Oesterlé's $\tfrac14$, $\tfrac1{12}$, $\tfrac1{36}$.
 
-Source: Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire
-Bourbaki exp. 631, Astérisque 121–122 (1985), 309–323, pp. 310–311, for the values of the factors
-at $p = 2, 3, 5, 7$ and the bound $\tfrac12$ for $p \ge 11$. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*
+(pp. 310–311)][oesterle1985nombres], for the values of the factors at $p = 2, 3, 5, 7$ and the
+bound $\tfrac12$ for $p \ge 11$. -/
 theorem three_quarters_mul_third_pow_card_le_prod_floor_sqrt (P : Finset ℕ)
     (hP : ∀ p ∈ P, p.Prime) :
     (3 / 4 : ℝ) * (1 / 3) ^ P.card ≤
@@ -254,10 +254,10 @@ where $\mathrm{tableBound}(k)$ is $1, \tfrac14, \tfrac1{12}, \tfrac1{36}$ for $k
 $\tfrac16 \left(\tfrac12\right)^k$ for $k \ge 4$, obtained from the four exceptional factor values
 and the lower bound $\tfrac12$ at every remaining prime.
 
-Source: Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire
-Bourbaki exp. 631, Astérisque 121–122 (1985), 309–323, pp. 310–311, whose factors at
-$p = 2, 3, 5, 7$ and bound for $p \ge 11$ give the constants $1, 4, 12, 36$ of his implications;
-for $k \ge 4$, Guy Fowler, arXiv:2405.06456v2, proof of Proposition 2.6, p. 8. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*
+(pp. 310–311)][oesterle1985nombres], whose factors at $p = 2, 3, 5, 7$ and bound for $p \ge 11$
+give the constants $1, 4, 12, 36$ of his implications; for $k \ge 4$, Guy Fowler,
+arXiv:2405.06456v2, proof of Proposition 2.6, p. 8. -/
 theorem tableBound_le_prod_factor (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) {k : ℕ}
     (hk : P.card ≤ k) :
     tableBound k ≤ ∏ p ∈ P, (1 - (⌊2 * Real.sqrt p⌋ : ℝ) / ((p : ℝ) + 1)) := by

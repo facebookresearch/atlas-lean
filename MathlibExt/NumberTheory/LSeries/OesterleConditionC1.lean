@@ -102,8 +102,8 @@ is dominated, coefficient by coefficient, by
 $\zeta(2s - 1)^2 = \bigl(\sum_m m \cdot m^{-2s}\bigr)^2$: for every $n$, the absolute value of the
 $n$-th coefficient of $\Psi$ is at most the $n$-th coefficient of $\zeta(2s - 1)^2$.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2 (states
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (condition (C1) of
+§3 and §4.1, Proposition 2)][oesterle1985nombres] (states
 that (C1), including $\Psi(s) \ll \zeta(2s - 1)^2$, holds for
 $\Psi(s) = L(f, s) L(f \otimes \lambda, s)$, with $f$ a normalized newform of weight $2$ and
 $\lambda(p) = -1$ at every prime, under its hypothesis on the order of the zero of $L(f, s)$ at
@@ -133,8 +133,8 @@ the coefficient at $n$ of a product of two Dirichlet series is the Dirichlet con
 $\sum_{kl = n} a_k b_l$ of their coefficients. The inequality is stated for every
 $n \in \mathbb{N}$.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2.
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (condition (C1) of
+§3 and §4.1, Proposition 2)][oesterle1985nombres].
 Proposition 2 states that conditions (C1) to (C4) of §3, (C1) including
 $\Psi(s) \ll \zeta(2s - 1)^2$, hold for $\Psi(s) = L(f, s) L(f \otimes \lambda, s)$, with $f$ a
 normalized newform of weight $2$ and $\lambda$ the multiplicative function with $\lambda(p) = -1$
@@ -212,8 +212,8 @@ his form of Goldfeld's criterion. For `D ≠ 1` and `K = ℚ(√D)`, `ζ_K(s) = 
 there for imaginary `K`); this declaration does not prove that identification, the Euler product
 of `G`, or its identification with `L(f ⊗ χ, s)/L(f ⊗ λ, s)`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, condition (C1) of §3 and §4.1, Proposition 2. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (condition (C1) of
+§3 and §4.1, Proposition 2)][oesterle1985nombres]. -/
 theorem norm_coeff_le_dedekindZeta_div_zeta_sq {D : ℤ} (hD : IsFundamentalDiscriminant D)
     (γ η : ℕ →*₀ ℂ) (hγ : ∀ p, p.Prime → ‖γ p‖ ≤ 1) (hη : ∀ p, p.Prime → ‖η p‖ ≤ 1) (n : ℕ) :
     ‖(twistedFactorCoeff D γ ⍟ twistedFactorCoeff D η) n‖ ≤

@@ -170,9 +170,9 @@ $\tfrac16\, 2^{-v}$.
 
 Source: Guy Fowler, *Some uniform effective results on André–Oort for sums of powers in*
 $\mathbb{C}^n$, Math. Proc. Cambridge Philos. Soc. 180 (2026), 607–641, proof of Proposition 2.6,
-p. 615, for the bound and the use of genus theory; Joseph Oesterlé, *Nombres de classes des corps
-quadratiques imaginaires*, Séminaire Bourbaki exp. 631, Astérisque 121–122 (1985), 309–323,
-pp. 310–311, for the product and its factors at $p = 2, 3, 5, 7$ and $p \ge 11$. -/
+p. 615, for the bound and the use of genus theory; [J. Oesterlé, *Nombres de classes des corps
+quadratiques imaginaires* (pp. 310–311)][oesterle1985nombres], for the product and its factors at
+$p = 2, 3, 5, 7$ and $p \ge 11$. -/
 theorem oesterle_product_lower_bound {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D) :
     (1 / 6 : ℝ) * (1 / 2) ^ padicValNat 2 (gaussClassNumber D) ≤
