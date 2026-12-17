@@ -89235,6 +89235,7 @@
 "InformationTheory.bsc_finiteMutualInformation_max": "034b99d6f28be6cc",
 "InformationTheory.bsc_finiteMutualInformation_uniform": "e65ddd1a5e6cc9ab",
 "InformationTheory.bsc_kl_contraction": "cc6580c247e9fbda",
+"InformationTheory.c3LocallyTestableFamily_iff_parityCheck": "a5d1ad2838bda2b8",
 "InformationTheory.case_mix_reversal_energy": "25fe0cee0a7c576f",
 "InformationTheory.categorical_fisher_matrix": "54afb056953e50d7",
 "InformationTheory.channelSimulationConstant": "c43f9040c2ac29ea",
