@@ -22,18 +22,19 @@ théorème 3.5.2 of Shimura's book, and bring weight $1$ to weight $13$ by multi
 
 ## Proof depends on
 
+
 - [Cusp forms on Γ₁(N) with rational q-expansions span all cusp forms](rational-structure-on-cusp-forms.md), for the rationality of the coefficients of each $f|R_d$
+- [Normalized evaluation on the Tate curve](normalized-tate-evaluation.md)
+- [Common denominators in rationalized integral Laurent series](rationalized-series-common-denominator.md)
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
+Normalized evaluation gives membership in $\mathbb{Z}((q))\otimes_{\mathbb{Z}}R$ once the Tate datum is supplied. For $R=\mathbb{Q}$, the Laurent-series lemma clears denominators directly in the image in $\mathbb{Q}((q))$. Once the evaluation is identified with the analytic expansion of a cusp form, there are no negative powers of $q$, so the cleared series is in $\mathbb{Z}[[q]]$. The remaining steps are:
 
-- the Tate curve $\mathbf{G}_m/q^{\mathbb{Z}}$ over $\mathbb{Z}((q)) = \mathbb{Z}[[q]][q^{-1}]$, with its invariant differential $dt/t$
-  and its embedding $\mathrm{Id}$ of $\mu_N$ ([7], VII, §1, as cited in §2.5);
-- the membership $f_\infty(q) \in \mathbb{Z}((q)) \otimes R$ for a form defined over a ring $R$ (§2.5), and the agreement of
-  $f_\infty$ with the analytic $q$-expansion ([7], VII, §4, as cited in §2.5);
-- or, for $k \ge 2$, théorème 3.5.2 of Shimura [24] (as cited in Remarque 2.8), with the passage from weight $1$ to weight
-  $13$ by multiplication by $\Delta$.
+- Construct the Tate curve $\mathbf{G}_m/q^{\mathbb{Z}}$ over $\mathbb{Z}((q))=\mathbb{Z}[[q]][q^{-1}]$, including the invariant differential $dt/t$ and the natural embedding $\mathrm{Id}$ of $\mu_N$ (Deligne–Rapoport, VII, §1, cited in Deligne–Serre §2.5).
+- Identify the formal Tate evaluation with the analytic expansion in $q=e^{2\pi iz}$ for forms holomorphic at infinity, in particular cusp forms (Deligne–Rapoport, VII, §4, cited in Deligne–Serre §2.5).
+- Identify analytic cusp forms on $\Gamma_1(N)$ with geometric cusp forms over $\mathbb{C}$ (Deligne–Serre §2.4, p. 511), and use the coefficient criterion of §2.6, p. 512, to show that a form with rational expansion coefficients is defined over $\mathbb{Q}$. Apply this to each $f|R_d$ before evaluating over $\mathbb{Q}$.
+- Alternatively, use Shimura’s Theorem 3.5.2 for $k\ge 2$ and justify the weight-one reduction by multiplication by the weight-$12$ discriminant form $\Delta$, including why bounded denominators for $\Delta f$ give bounded denominators for $f$ (Deligne–Serre, Remarque 2.8).
 
 ## Sources
 
