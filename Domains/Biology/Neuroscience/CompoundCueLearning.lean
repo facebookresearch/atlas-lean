@@ -8,10 +8,39 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Interval.Set.Defs
+import Mathlib.Tactic.FinCases
+
+/-!
+# Learning the value of a compound cue
+
+The elemental Rescorla–Wagner model updates the associative strength $V_i$ of each cue $i$ on a
+trial by $\alpha_i \beta x_i \delta$, where $x_i$ is the cue's presence, $\alpha_i$ its salience,
+$\beta$ the learning rate of the outcome, and $\delta = \lambda - \sum_j x_j V_j$ the prediction
+error that all cues share, for an outcome of magnitude $\lambda$ (`predictionError`,
+`simultaneousUpdate`).
+`rescorlaWagner_update_properties` shows that an absent cue keeps its strength, that a zero
+prediction error changes no strength, and that two present cues of strengths $(0, 0)$ and an
+outcome of magnitude $1$ with $\alpha_i \beta = 1/4$ give $(1/4, 1/4)$, while strengths $(1, 0)$
+stay unchanged: the first cue blocks learning about the second.
+
+## Implementation notes
+
+* The three properties are derived here, directly from the rule: the update of cue $i$ carries the
+  factors $x_i$ and $\delta$, and in the two-cue example the prediction error is $1$ from
+  $(0, 0)$ and $0$ from $(1, 0)$. The hypotheses that the presences are $0$ or $1$ and that the
+  rates lie in $[0, 1]$ are the setting of the rule; the proof does not use them.
+
+## References
+
+* D. S. Touretzky, "The Rescorla-Wagner Learning Model", lecture 5.1, slides 8–10 and 14,
+  https://www.cs.cmu.edu/afs/cs/academic/class/15883-f23/slides/conditioning-rw.pdf.
+* R. A. Rescorla and A. R. Wagner, "A theory of Pavlovian conditioning: variations in the
+  effectiveness of reinforcement and nonreinforcement", in Classical Conditioning II: Current
+  Research and Theory (1972), pp. 64–99 (not read).
+-/
 
 @[expose] public section
 
@@ -29,7 +58,8 @@ noncomputable def predictionError {ι : Type*} [Fintype ι]
 `δ = λ - ∑ⱼ xⱼ Vⱼ` is the shared prediction error, with cue salience `α` and outcome learning
 rate `β`.
 
-Touretzky (lecture 5.1, slide 9) writes the rule with "Xi = presence of CS i".
+Touretzky (lecture 5.1, slide 9) writes the rule with an indicator $X_i$ of the presence of
+conditioned stimulus $i$.
 
 Source: D. S. Touretzky, "The Rescorla-Wagner Learning Model", lecture 5.1, slide 9,
 https://www.cs.cmu.edu/afs/cs/academic/class/15883-f23/slides/conditioning-rw.pdf. -/
@@ -52,7 +82,7 @@ in the effectiveness of reinforcement and nonreinforcement", in Classical Condit
 Current Research and Theory (1972), pp. 64–99; D. S. Touretzky, "The Rescorla-Wagner Learning
 Model", lecture 5.1, slides 8–10 and 14,
 https://www.cs.cmu.edu/afs/cs/academic/class/15883-f23/slides/conditioning-rw.pdf. -/
-theorem_wanted rescorlaWagner_update_properties {ι : Type*} [Fintype ι]
+theorem rescorlaWagner_update_properties {ι : Type*} [Fintype ι]
     (x V α : ι → ℝ) (β lam : ℝ)
     (hx : ∀ i, x i = 0 ∨ x i = 1)
     (hα : ∀ i, α i ∈ Set.Icc (0 : ℝ) 1) (hβ : β ∈ Set.Icc (0 : ℝ) 1) :
@@ -63,6 +93,13 @@ theorem_wanted rescorlaWagner_update_properties {ι : Type*} [Fintype ι]
       (∀ i, α₂ i * β₂ = 1 / 4) →
       simultaneousUpdate (fun _ => 1) (fun _ => 0) α₂ β₂ 1 = (fun _ => 1 / 4) ∧
       simultaneousUpdate (fun _ => 1) (fun i => if i = 0 then 1 else 0) α₂ β₂ 1 =
-        (fun i => if i = 0 then 1 else 0))
+        (fun i => if i = 0 then 1 else 0)) := by
+  have _ := hx
+  have _ := hα
+  have _ := hβ
+  refine ⟨fun i hi => by simp [simultaneousUpdate, hi], fun h => funext fun i => by
+    simp [simultaneousUpdate, h], fun α₂ β₂ _ _ h => ⟨funext fun i => ?_, funext fun i => ?_⟩⟩
+  · simp [simultaneousUpdate, predictionError, h i]
+  · fin_cases i <;> simp [simultaneousUpdate, predictionError]
 
 end WantedExt.Biology.CompoundCueLearningWanted
