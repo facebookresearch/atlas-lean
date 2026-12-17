@@ -844,7 +844,7 @@ private theorem kmc_aux_invert [BoundedOrder α] (k d : ℕ) (p : Bool) (t : Gam
     cases hpo with
     | node hfirst hchildren => exact ⟨_, _, rfl, hlen, hts, hfirst, hchildren⟩
 
-private theorem kmc_aux_leaf [BoundedOrder α] (k : ℕ) (p : Bool) (a b : α) (pos : List ℕ) (x : α)
+private theorem kmc_aux_leaf (k : ℕ) (p : Bool) (a b : α) (pos : List ℕ) (x : α)
     (P : List ℕ → Prop) (hP : P []) :
     kmc_aux_VisitsProp p a b pos (.leaf x) 0 k P := by
   unfold kmc_aux_VisitsProp

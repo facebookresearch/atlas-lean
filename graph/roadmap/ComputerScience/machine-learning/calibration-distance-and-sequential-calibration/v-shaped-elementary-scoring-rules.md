@@ -13,7 +13,8 @@ The univariate form $G$ of a proper scoring rule is concave and $S(p,y) = G(p) +
 ## Depends on
 
 - [U-calibration error](u-calibration-error.md)
-- [Scoring rules and properness for finite outcomes](../../../GameTheory/mechanism-design/remaining-clauses-of-scoring-rules-and-properness.md)
+- [Scoring Rule](../../../GameTheory/mechanism-design/proper-scoring-rules-quadratic-logarithmic-and-l/scoring-rule.md)
+- [Is Proper](../../../GameTheory/mechanism-design/proper-scoring-rules-quadratic-logarithmic-and-l/is-proper.md)
 
 ## Proof depends on
 

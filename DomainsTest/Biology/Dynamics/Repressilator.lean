@@ -112,6 +112,15 @@ example (hH : HopfBifurcationTheorem 3) :
   have h := exists_periodicOrbit hH (n := 4) one_pos (by norm_num [gain])
   rwa [show eqRate 4 1 = 2 by norm_num [eqRate]] at h
 
+/-- **Periodic orbits near the Hopf point, unconditionally.** With the Hopf theorem on `ℝ³`
+proved (`hopfBifurcationTheorem_three`), the same conclusion holds without a hypothesis. -/
+example : ∀ ε > 0, ∃ α T : ℝ, ∃ γ : ℝ → Fin 3 → ℝ, |α - 2| < ε ∧ 0 < T ∧
+      |T - 2 * π / √3| < ε ∧ IsIntegralCurve γ (fun _ x => vectorField 4 α x) ∧
+      (∀ t, γ (t + T) = γ t) ∧ (∃ t, γ t ≠ γ 0) ∧ ∀ t, dist (γ t) (fun _ => 1) < ε := by
+  have h := exists_periodicOrbit hopfBifurcationTheorem_three (n := 4) one_pos
+    (by norm_num [gain])
+  rwa [show eqRate 4 1 = 2 by norm_num [eqRate]] at h
+
 /-! ### Below the Hopf point: `n = 4`, `p = 1/2`, `α = 17/32` (stable) -/
 
 /-- `eqRate 4 (1/2) = (1/2)(1 + 1/16) = 17/32`. -/
