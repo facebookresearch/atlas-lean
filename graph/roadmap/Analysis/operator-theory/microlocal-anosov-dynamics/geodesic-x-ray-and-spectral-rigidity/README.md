@@ -18,3 +18,7 @@ Simple Riemannian manifolds, solenoidal-potential decomposition of symmetric ten
 - [Guillemin–Kazhdan and Croke–Sharafutdinov deformational spectral rigidity](guillemin-kazhdan-spectral-rigidity-surfaces.md)
 - [Guillarmou–Lefeuvre local marked-length-spectrum rigidity for Anosov manifolds](guillarmou-lefeuvre-local-mls-rigidity.md)
 - [Otal–Croke global marked-length-spectrum rigidity for negatively curved surfaces](otal-croke-global-mls-rigidity-surfaces.md)
+- [Regularized resolvent sum of a mixing Anosov flow](anosov-regularized-resolvent-sum.md)
+- [Smooth kernel of the Anosov resolvent sum](anosov-resolvent-smooth-kernel.md)
+- [Finite-time splitting of the forward resolvent finite part](anosov-forward-finite-part-splitting.md)
+- [Tensor normal kernel as a weighted pushforward](xray-tensor-kernel-weighted-pushforward.md)
