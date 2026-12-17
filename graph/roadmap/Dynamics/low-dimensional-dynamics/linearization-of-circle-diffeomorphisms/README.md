@@ -10,3 +10,7 @@ A rotation number measures orbit displacement; it does not specify the regularit
 - [Herman's analytic linearization problem](conjecture.md)
 - [Herman's analytic linearization problem, as a statement to prove](conjecture-holds.md)
 - [Small divisors in the rotation coordinate](yoccoz-regularity-of-the-rotation-coordinate.md)
+- [Total variation on the circle](circle-arc-variation.md)
+- [Derivative distortion on disjoint arc iterates](distortion-on-disjoint-iterates.md)
+- [Two-sided derivative distortion on a gap](two-sided-distortion-on-a-gap.md)
+- [A wandering interval by orbit insertion](wandering-interval-by-orbit-insertion.md)
