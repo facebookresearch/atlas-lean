@@ -14,7 +14,7 @@
 - [Continuous realization of the raw Wright–Fisher process](continuous-realization.md)
 - [Continuous modification selected by Kolmogorov's theorem](continuous-realization-2.md)
 - [Continuous modified Wright–Fisher process](modified-process.md)
-- [Modified process has the raw finite-dimensional laws](map-restrict-modified-eq-raw.md)
+- [Pointwise almost-everywhere equality preserves finite-dimensional distributions](map-restrict-modified-eq-raw.md)
 - [Modified process has the canonical coordinate laws](map-restrict-modified-eq-coordinate.md)
 
 - [Fourth-moment increment bound and continuous modification for the mutation diffusion](fourth-moment-increment-bound-and-continuous-mod.md)

@@ -12,7 +12,7 @@
 - [Eventual Ranges Inclusion](eventual-ranges-inclusion.md)
 - [Eventual Ranges Inclusion naturality](eventual-ranges-inclusion-naturality.md)
 - [Eventual Rangesι](eventual-ranges-2.md)
-- [Epi eventual Ranges map](epi-eventual-ranges-map.md)
+- [Epimorphisms of modules are surjective maps](epi-eventual-ranges-map.md)
 - [Limit π mem eventual Range](limit-mem-eventual-range.md)
 - [Eventual Ranges Limit Cone](eventual-ranges-limit-cone.md)
 - [Eventual Ranges Limit Cone π inclusion](eventual-ranges-limit-cone-inclusion.md)

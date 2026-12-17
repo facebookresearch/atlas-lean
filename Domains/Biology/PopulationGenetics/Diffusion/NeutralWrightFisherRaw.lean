@@ -477,16 +477,6 @@ theorem modifiedProcess_mem_Icc (x : I) (t : NNReal) (ω : SamplePath) :
     modifiedProcess x t ω ∈ Set.Icc (0 : ℝ) 1 :=
   (continuousRealization x).mem_Icc t ω
 
-/-- The modified process has the raw finite-dimensional laws, proved on each
-finite set by intersecting its fixed-time modification events. -/
-theorem map_restrict_modified_eq_raw (x : I) (J : Finset NNReal) :
-    (rawMeasure x).map
-        (fun ω => J.restrict (fun t => modifiedProcess x t ω)) =
-      (rawMeasure x).map
-        (fun ω => J.restrict (fun t => rawProcess x t ω)) :=
-  ProbabilityTheory.map_restrict_eq_of_forall_ae_eq
-    (modifiedProcess_ae_eq_raw x) J
-
 /-- The modified finite-dimensional laws also equal the original canonical
 coordinate laws after coercion from `I` to `ℝ`. -/
 theorem map_restrict_modified_eq_coordinate (x : I) (J : Finset NNReal) :

@@ -67,7 +67,8 @@ example (x : I) (J : Finset NNReal) :
         (fun ω => J.restrict (fun t => modifiedProcess x t ω)) =
       (rawMeasure x).map
         (fun ω => J.restrict (fun t => rawProcess x t ω)) :=
-  map_restrict_modified_eq_raw x J
+  ProbabilityTheory.map_restrict_eq_of_forall_ae_eq
+    (modifiedProcess_ae_eq_raw x) J
 
 example (x : I) (J : Finset NNReal) :
     (rawMeasure x).map

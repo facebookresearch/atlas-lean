@@ -1,3 +1,7 @@
-# Modified process has the raw finite-dimensional laws
+# Pointwise almost-everywhere equality preserves finite-dimensional distributions
 
-For every $x \in [0, 1]$ and every finite set $J$ of times, the law of $(Y_t)_{t \in J}$ under the [canonical path measure](raw-measure.md) $P_x$, where $Y$ is the [continuous modified process](modified-process.md), equals the law of $(X_t)_{t \in J}$ for the [raw process](raw-process.md) $X$.
+Let $P$ be a measure on a measurable space $\Omega$, let $T$ be an index type, and let
+$(X_t)_{t \in T}$ and $(Y_t)_{t \in T}$ be two processes on $\Omega$ such that $X_t = Y_t$
+almost everywhere with respect to $P$ for every $t \in T$. Then for every finite subset
+$I \subseteq T$, the pushforward laws of $(X_t)_{t \in I}$ and $(Y_t)_{t \in I}$ under $P$
+coincide.

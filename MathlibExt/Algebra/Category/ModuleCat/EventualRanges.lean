@@ -243,16 +243,6 @@ def eventualRangesι : eventualRangesFunctor (R := R) (J := J) ⟶ 𝟭 _ where
   app := eventualRangesInclusion
   naturality _ _ α := eventualRangesInclusion_naturality α
 
-/-- Mittag–Leffler eventual-image transitions are epimorphisms.
-
-If the underlying-set diagram of A is Mittag–Leffler, every transition in eventualRanges A is
-surjective and hence an epimorphism of R-modules. -/
-theorem epi_eventualRanges_map (A : J ⥤ ModuleCat.{w} R)
-    (hA : (A ⋙ forget (ModuleCat.{w} R)).IsMittagLeffler)
-    {i j : J} (f : i ⟶ j) : Epi ((eventualRanges A).map f) :=
-  (ModuleCat.epi_iff_surjective _).mpr
-    ((A ⋙ forget (ModuleCat.{w} R)).surjective_toEventualRanges hA f)
-
 section Limit
 
 variable (A : J ⥤ ModuleCat.{w} R) [HasLimit A]

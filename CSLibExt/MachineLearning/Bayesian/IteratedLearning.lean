@@ -33,10 +33,8 @@ hypothesis from the posterior. Hypotheses `H` and data `D` are finite; a datum
 * `transmission_detailedBalance`: detailed balance
   `π h * K(h,h') = ∑ d, P(d) * P(h|d) * P(h'|d) = π h' * K(h',h)`.
 * `transmission_stationary`: `π` is stationary, equation (2) with `p = π`,
-  through `bind_eq_of_detailedBalance`; `invariant_transmissionKernel` is the
-  kernel form through `IsReversible.invariant`, and
-  `invariant_posterior_kernel_comp` is the abstract form through Mathlib's
-  `posterior_comp_self`.
+  through `bind_eq_of_detailedBalance`, and `invariant_posterior_kernel_comp`
+  is the abstract form through Mathlib's `posterior_comp_self`.
 * Detailed balance, stationarity, reversibility and invariance hold for every
   prior, including sparse priors such as `PMF.pure h₀`: at a datum with
   `P(d) = 0` every term `π h * L h d` vanishes.
@@ -194,15 +192,6 @@ theorem isReversible_transmissionKernel (H : Type*) [Fintype H]
       (transmissionKernel H D π L)).IsReversible π.toMeasure :=
   Cslib.MachineLearning.Sampling.isReversible_pmfKernel
     (transmission_detailedBalance H D π L)
-
-/-- Kernel form of stationarity, through Mathlib's `IsReversible.invariant`. -/
-theorem invariant_transmissionKernel (H : Type*) [Fintype H]
-    [MeasurableSpace H] [MeasurableSingletonClass H] (D : Type*) [Fintype D]
-    (π : PMF H) (L : H → PMF D) :
-    (Cslib.MachineLearning.Sampling.pmfKernel
-      (transmissionKernel H D π L)).Invariant π.toMeasure :=
-  Kernel.IsReversible.invariant
-    (isReversible_transmissionKernel H D π L)
 
 /-- **The prior is invariant under posterior sampling.** Let $\Omega$ be a nonempty standard Borel
 space with a finite measure $\mu$, and $\kappa$ a Markov kernel from $\Omega$ to a measurable space

@@ -232,15 +232,6 @@ theorem coefficientComplex_d_succ (n : ℕ) :
       ModuleCat.ofHom (coefficientDifferential R L M n) := by
   simp only [coefficientComplex, ChainComplex.of_d]
 
-/-- Let R be commutative, L an R-Lie algebra and M a left
-L-module whose Lie action is compatible with its R-module structure.
-Every differential between degrees i,j with i≠j+1 is zero;
-only consecutive descending degrees carry the coefficient boundary. -/
-theorem coefficientComplex_d_eq_zero (i j : ℕ) (h : i ≠ j + 1) :
-    (coefficientComplex R L M).d i j = 0 :=
-  ChainComplex.of_d_ne (coefficientChainObject R L M)
-    (fun n => ModuleCat.ofHom (coefficientDifferential R L M n)) h
-
 section Naturality
 
 variable {N : Type w'} [AddCommGroup N] [Module R N]

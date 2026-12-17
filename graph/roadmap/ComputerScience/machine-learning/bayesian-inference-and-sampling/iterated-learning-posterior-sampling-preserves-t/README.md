@@ -12,7 +12,7 @@
 - [Detailed balance of the transmission kernel](transmission-detailed-balance-middle.md)
 - [Detailed balance](transmission-detailed-balance.md)
 - [The transmission kernel is reversible](is-reversible-transmission-kernel.md)
-- [The prior is invariant under the transmission kernel](invariant-transmission-kernel.md)
+- [A reversible Markov kernel leaves its measure invariant](invariant-transmission-kernel.md)
 - [The prior is invariant under posterior sampling](invariant-posterior-kernel-comp.md)
 - [Positivity of the transmission kernel](transmission-kernel-pos.md)
 - [Uninformative data](transmission-kernel-eq-prior.md)
