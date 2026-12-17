@@ -13,3 +13,7 @@ Localization methods that sharpen slow $O(1/\sqrt{n})$ uniform-convergence exces
 - [Data-dependent empirical localized Rademacher complexity bound](data-dependent-empirical-localized-rademacher-bound.md)
 - [Fast excess-risk rates for Lipschitz and low-noise losses](fast-excess-risk-rates-under-bernstein-condition.md)
 - [Localized Gaussian complexity fixed-point bound for Gaussian least-squares regression](gaussian-complexity-fixed-point-least-squares.md)
+- [Concentration for variance-weighted empirical suprema](concentration-for-variance-weighted-classes.md)
+- [The maximum-weighted class lies in the localized star hull](max-weighted-class-in-local-star-hull.md)
+- [Casewise inversion of a one-sided weighted deviation](weighted-deviation-casewise-inversion.md)
+- [Radius selection for a square-root deviation bound](square-root-envelope-radius.md)
