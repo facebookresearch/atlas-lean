@@ -34,7 +34,7 @@ The law of the leaf values and the pruning recursion are defined in
 ## References
 
 * J. Felsenstein, *Phylogenies and the comparative method*, Amer. Nat. 125 (1985), 1–15,
-  https://doi.org/10.1086/284325 (not read; unverified).
+  https://doi.org/10.1086/284325.
 -/
 
 @[expose] public section
@@ -83,9 +83,19 @@ independent normal random variables with mean $0$ and variance $\sigma^2$: their
 product, over the internal nodes of $T$, of the normal law with mean $0$ and variance $\sigma^2$.
 
 Source: J. Felsenstein, *Phylogenies and the comparative method*, Amer. Nat. 125 (1985), 1–15,
-pp. 8–10, steps (1)–(4) and equation (3), https://doi.org/10.1086/284325
-(not read; unverified), credited for $\sigma^2 > 0$ only. The case $\sigma^2 = 0$, in which all
-the normal laws above are point masses, is not credited to the source. -/
+https://doi.org/10.1086/284325, credited for $\sigma^2 > 0$ only. On p. 8 the character undergoes
+Brownian motion independently along each lineage, its change over a time $v$ being normal with
+mean $0$ and variance proportional to $v$. Steps (1)–(4) and equation (3) on p. 10 give the
+pruning algorithm, and Table 1 on p. 11 writes its weighted average in the form used above. The
+paper states that on a tree of any shape the algorithm yields $n - 1$ contrasts, each with
+expectation $0$ and variance proportional to $v_1 + v_2$, and that dividing every contrast by the
+square root of that variance, which Table 1 on p. 11 writes as $v_1 + v_2$, gives them all one
+common variance (p. 10). It states that these contrasts are independent (p. 10, at the start of
+the section on difficulties; the caption of Fig. 9 on p. 11; the summary on pp. 14–15). For the
+symmetric tree of Fig. 8 it states that the contrasts are independent and normal with mean $0$
+(pp. 8–9), and the variances it gives for them on p. 8 are the rate times the sums $v_1 + v_2$
+of the algorithm. The case $\sigma^2 = 0$, in which all the normal laws above are point masses,
+is not credited to the source. -/
 theorem_wanted map_contrasts_leafLaw (T : BranchLengthTree Lf) (hT : T.LengthsPos)
     (σ2 : ℝ≥0) (μ : ℝ) :
     let leafLaw : Measure (Fin (leafCount T) → ℝ) :=

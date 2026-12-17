@@ -36,7 +36,7 @@ from left to right: at every internal node, the leaves below its left child come
 ## References
 
 * J. Felsenstein, *Phylogenies and the comparative method*, Amer. Nat. 125 (1985), 1–15,
-  https://doi.org/10.1086/284325 (not read; unverified).
+  https://doi.org/10.1086/284325.
 -/
 
 @[expose] public section
@@ -52,18 +52,14 @@ variable {Lf : Type*}
 
 /-- **Number of leaves.** The number $n(T)$ of leaves of a rooted binary tree $T$ with branch
 lengths: $n(T) = 1$ when $T$ is a single leaf, and $n(T) = n(T_1) + n(T_2)$ when the root of $T$
-has a left subtree $T_1$ and a right subtree $T_2$.
-
-Source: derived here. -/
+has a left subtree $T_1$ and a right subtree $T_2$. -/
 def leafCount : BranchLengthTree Lf → ℕ
   | .leaf _ => 1
   | .node _ l _ r => leafCount l + leafCount r
 
 /-- **Number of internal nodes.** The number $m(T)$ of internal nodes of a rooted binary tree $T$
 with branch lengths: $m(T) = 0$ when $T$ is a single leaf, and $m(T) = m(T_1) + m(T_2) + 1$ when
-the root of $T$ has a left subtree $T_1$ and a right subtree $T_2$.
-
-Source: derived here. -/
+the root of $T$ has a left subtree $T_1$ and a right subtree $T_2$. -/
 def internalCount : BranchLengthTree Lf → ℕ
   | .leaf _ => 0
   | .node _ l _ r => internalCount l + internalCount r + 1
@@ -83,11 +79,12 @@ $Z_1$ and $Z_2$ are normal with mean $0$ and variances $\sigma^2 \max(a, 0)$ and
 $\sigma^2 \max(b, 0)$, $Y$ has law $P_{T_1}$ and $W$ has law $P_{T_2}$. A normal law with
 variance $0$ is the point mass at its mean.
 
-Source: Brownian motion along the branches of a tree is the model of J. Felsenstein,
-*Phylogenies and the comparative method*, Amer. Nat. 125 (1985), 1–15,
-https://doi.org/10.1086/284325 (not read; unverified). The recursive construction of the law,
-its centering at the value at the root, the numbering of the leaves and the reading of a
-negative length as $0$ are derived here. -/
+Source: the model of J. Felsenstein, *Phylogenies and the comparative method*, Amer. Nat. 125
+(1985), 1–15, p. 8, https://doi.org/10.1086/284325, in which the character undergoes Brownian
+motion independently along each lineage, so that its change along a branch of length $v$ is
+normal with mean $0$ and variance the rate times $v$. The recursion above builds this
+model one branch at a time. Centering the law at the value at the root, numbering the leaves
+from left to right and reading a negative length as $0$ are conventions of this formalization. -/
 noncomputable def centeredLeafLaw (σ2 : ℝ≥0) :
     (T : BranchLengthTree Lf) → Measure (Fin (leafCount T) → ℝ)
   | .leaf _ => Measure.dirac 0
@@ -106,9 +103,12 @@ v_2 = b + \delta(T_2),$$
 
 where a quotient with denominator $0$ is read as $0$.
 
-Source: step (4) of the algorithm in J. Felsenstein, *Phylogenies and the comparative method*,
-Amer. Nat. 125 (1985), 1–15, pp. 8–10, https://doi.org/10.1086/284325 (not read; unverified).
-The value $0$ at a single leaf and the reading of a quotient by $0$ are derived here. -/
+Source: step (4) of the algorithm on p. 10 of J. Felsenstein, *Phylogenies and the comparative
+method*, Amer. Nat. 125 (1985), 1–15, https://doi.org/10.1086/284325: once two adjacent tips on
+branches of lengths $v_1$ and $v_2$ are pruned, the branch leading to their common ancestor is
+made longer by $v_1 v_2 / (v_1 + v_2)$. The algorithm lengthens no branch that ends at a leaf,
+hence $\delta(T) = 0$ for a single leaf. Reading a quotient by $0$ as $0$ is a convention of this
+formalization. -/
 noncomputable def extraLength : BranchLengthTree Lf → ℝ
   | .leaf _ => 0
   | .node a l b r =>
@@ -131,9 +131,12 @@ $u_2 = d + \delta(S_2)$ when the root of $S$ has a left subtree $S_1$ on a branc
 and a right subtree $S_2$ on a branch of length $d$. A quotient with denominator $0$ is read
 as $0$.
 
-Source: step (3) and equation (3) of the algorithm in J. Felsenstein, *Phylogenies and the
-comparative method*, Amer. Nat. 125 (1985), 1–15, pp. 8–10, https://doi.org/10.1086/284325
-(not read; unverified). The reading of a quotient by $0$ is derived here. -/
+Source: step (3) and equation (3) on p. 10 of J. Felsenstein, *Phylogenies and the comparative
+method*, Amer. Nat. 125 (1985), 1–15, https://doi.org/10.1086/284325, where the common ancestor
+of two pruned tips is given the average of their values with weights $1/v_1$ and $1/v_2$, the
+branch lengths after the lengthening of step (4). For positive $v_1$ and $v_2$ this average is
+the quotient above, the form that Table 1 on p. 11 uses. Reading a quotient by $0$ as $0$ is a
+convention of this formalization. -/
 noncomputable def rootEstimate : (T : BranchLengthTree Lf) → (Fin (leafCount T) → ℝ) → ℝ
   | .leaf _, x => x ⟨0, Nat.zero_lt_one⟩
   | .node a l b r, x =>
@@ -167,10 +170,14 @@ $$\delta(S) = \frac{u_1 u_2}{u_1 + u_2}, \qquad
 
 A quotient with denominator $0$ is read as $0$, and so is the square root of a negative number.
 
-Source: steps (1)–(4) of the algorithm in J. Felsenstein, *Phylogenies and the comparative
-method*, Amer. Nat. 125 (1985), 1–15, pp. 8–10, https://doi.org/10.1086/284325
-(not read; unverified). The order of the coordinates and the readings of a quotient by $0$ and
-of the square root of a negative number are derived here. -/
+Source: steps (1)–(4) on p. 10 of J. Felsenstein, *Phylogenies and the comparative method*,
+Amer. Nat. 125 (1985), 1–15, https://doi.org/10.1086/284325. Step (2) takes the difference of
+the values at two adjacent tips, whose variance is proportional to $v_1 + v_2$, and the paragraph
+after step (4) divides each contrast by the square root of the variance, which Table 1 on p. 11
+writes as the sum $v_1 + v_2$ for each contrast of a tree with five leaves. The paper leaves free
+which of the two tips comes first in a difference and in which order pairs of tips are pruned.
+Taking the left subtree first, listing the coordinates in the order above, and reading a quotient
+by $0$ and the square root of a negative number as $0$ are conventions of this formalization. -/
 noncomputable def contrasts :
     (T : BranchLengthTree Lf) → (Fin (leafCount T) → ℝ) → Fin (internalCount T) → ℝ
   | .leaf _, _ => fun _ => 0
