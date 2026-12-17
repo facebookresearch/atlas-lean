@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/heuristic-search-and-planning/value-iteration/abs-q-value-sub-le.md"}], "id": "af_ca120be9b191a1ba7d357bf5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.MarkovDecision.abs_qValue_sub_le"}}]}

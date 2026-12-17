@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/nonparametric-survival/fine-gray-subdistribution-hazards/part-05/measure-real-subdist-risk-set.md"}], "id": "af_88cabbd0adc69aff843b0c48", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Probability.Statistics.FineGray.measureReal_subdistRiskSet"}}]}

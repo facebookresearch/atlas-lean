@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/sigma-component/fully-faithful.md"}], "id": "af_8fd6c551a72bae2fb7dacddd", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "FundamentalGroupoid.SigmaComponent.fullyFaithful"}}]}

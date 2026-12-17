@@ -16,7 +16,7 @@ flat over $\mathcal{O}_{Y_s, y}$.
 
 ## Depends on
 
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md), for flatness
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md), for flatness
 
 ## Proof depends on
 

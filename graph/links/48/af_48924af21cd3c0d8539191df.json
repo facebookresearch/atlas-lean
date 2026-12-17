@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/CategoryTheory/morphism-and-object-properties/reedy-categories/lifting/lower-latching-map-left.md"}], "id": "af_48924af21cd3c0d8539191df", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.ReedyStructure.Lifting.lowerLatchingMap_left"}}]}

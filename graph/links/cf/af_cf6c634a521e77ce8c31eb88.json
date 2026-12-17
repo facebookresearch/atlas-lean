@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/np-completeness/set-systems-and-location/generalized-0-1-assignment/well-formed.md"}], "id": "af_cf6c634a521e77ce8c31eb88", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.Complexity.NPComplete.GeneralizedZeroOneAssignment.WellFormed"}}]}

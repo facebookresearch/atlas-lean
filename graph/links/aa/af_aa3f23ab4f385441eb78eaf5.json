@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/programming-language-semantics/static-analysis/monotone-frameworks-and-the-worklist-algorithm.md"}], "id": "af_aa3f23ab4f385441eb78eaf5", "object": [{"location": {"declaration": "Cslib.StaticAnalysis.WorkList.sn_and_isLeast_fixedPoints"}}]}

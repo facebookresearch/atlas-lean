@@ -1,0 +1,28 @@
+# Exponential laws, hypoexponential sums and competing clocks
+
+Exponential laws, memorylessness, maxima and competing exponential clocks, sums of independent exponentials with distinct rates (hypoexponential laws), their densities, occupancy bounds and Armitage-Doll occupancy, the Euler integral and series of ₂F₁(1, s; 1 + s; z), and survival functions.
+
+- [Moments of the exponential distribution](exponential-distribution/README.md)
+- [Exponential clock race and characteristic function](exponential-clock-race-and-characteristic-function/README.md)
+- [Measure Real le of has Law exp Measure](measure-real-le-of-has-law-exp-measure.md)
+- [Strict survival probability](survival-eq-one-sub-cdf.md)
+- [Euler integral of `₂F₁(1, s; 1 + s; z)`](euler2-f1-one.md)
+- [The hypergeometric series of `₂F₁(1, s; 1 + s; z)`](has-sum-euler2-f1-one.md)
+- [The Euler integral is Mathlib's hypergeometric function inside the unit disc](euler2-f1-one-eq-ordinary-hypergeometric.md)
+- [Laplace transform of an exponential variable damped at a hypoexponential time](integral-exp-neg-mul-mul-exp-neg-mul.md)
+- [Partial-fraction coefficient of the hypoexponential law](hypoexp-coeff.md)
+- [The hypoexponential density](hypoexp-pdfreal.md)
+- [The hypoexponential density as an extended nonnegative real function](hypoexp-pdf.md)
+- [The hypoexponential law](hypoexp-measure.md)
+- [Occupancy probability of a phase](hypoexp-occupancy.md)
+- [The occupancy probability is the density of the next arrival divided by its rate](hypoexp-pdfreal-succ-eq-mul-hypoexp-occu.md)
+- [The occupancy probability is nonnegative](hypoexp-occupancy-nonneg.md)
+- [Small-rate bounds for the occupancy probability](hypoexp-occupancy-bounds.md)
+- [The Armitage–Doll power law, with an explicit remainder](hypoexp-occupancy-armitage-doll.md)
+- [The Armitage–Doll power law as a small-rate asymptotic](is-big-o-hypoexp-occupancy-sub.md)
+- [The hypoexponential density is nonnegative](hypoexp-pdfreal-nonneg.md)
+- [Integrals against the hypoexponential law](integral-hypoexp-measure-eq.md)
+- [Sums of independent exponential variables with distinct rates are hypoexponential](has-law-sum-hypoexp-measure.md)
+- [Occupancy probability of a phase](measure-sum-le-lt-sum-eq-hypoexp-occupan.md)
+- [Distribution function of a maximum of independent random variables](measure-real-i-sup-le.md)
+- [Expected maximum of independent exponential random variables](integral-i-sup-of-has-law-exp-measure.md)

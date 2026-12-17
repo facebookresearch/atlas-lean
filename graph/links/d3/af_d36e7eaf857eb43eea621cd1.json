@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/finite-simple-groups/composition-series-and-the-holder-program/is-indecomposable-group-iff-normal-compl.md"}], "id": "af_d36e7eaf857eb43eea621cd1", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MetaMathlibExt.isIndecomposableGroup_iff_normal_complements"}}]}

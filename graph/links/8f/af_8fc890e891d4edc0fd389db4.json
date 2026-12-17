@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/special-numbers/bernoulli-numbers/bernoulli-thirty-seven-unique-even-index.md"}], "id": "af_8fc890e891d4edc0fd389db4", "extensions": {"org.atlas-wiki": {"from": "docstring"}, "org.autoform": {"origin": "cited"}}, "object": [{"location": {"declaration": "MetaMathlibExt.bernoulli_thirty_seven_unique_even_index"}}]}

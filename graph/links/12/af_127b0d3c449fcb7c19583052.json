@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/simplicial-homotopy-limits/homotopy-pullback.md"}], "id": "af_127b0d3c449fcb7c19583052", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.SimplicialHomotopyLimits.homotopyPullback"}}]}

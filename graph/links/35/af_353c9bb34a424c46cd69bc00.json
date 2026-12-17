@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/biophysics/bead-models-of-chromosome-conformation/posterior-density-smul-linear-isometry-a.md"}], "id": "af_353c9bb34a424c46cd69bc00", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.HiCBeadsOnString.posteriorDensity_smul_linearIsometry_add"}}]}

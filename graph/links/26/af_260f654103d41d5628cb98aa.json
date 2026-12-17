@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/not-yet-classified/face-split/vertical-face-split.md"}], "id": "af_260f654103d41d5628cb98aa", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicTopology.BisimplicialAlexanderWhitney.vertical_face_split"}}]}

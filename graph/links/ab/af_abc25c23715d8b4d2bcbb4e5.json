@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/join-processing/coe-sort-merge-join-of-is-over.md"}], "id": "af_abc25c23715d8b4d2bcbb4e5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.coe_sortMergeJoin_of_isOver"}}]}

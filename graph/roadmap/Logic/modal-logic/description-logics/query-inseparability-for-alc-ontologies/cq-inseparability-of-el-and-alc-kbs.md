@@ -4,7 +4,7 @@ There is no algorithm that [decides](../../../../TheoryOfComputation/computabili
 
 ## Remarks
 
-The source states: "Theorem 21. $\Sigma$-CQ inseparability between $\mathcal{EL}$ and $\mathcal{ALC}$ KBs is undecidable." (p. 15). Its proof begins: "We set $\mathcal{K}_2 = \mathcal{K}^2_{\mathrm{CQ}} \cup \mathcal{K}^1_{\mathrm{CQ}}$ and show that the following conditions are equivalent: (1) $\mathcal{K}^1_{\mathrm{CQ}}$ $\Sigma_{\mathrm{CQ}}$-CQ entails $\mathcal{K}^2_{\mathrm{CQ}}$; (2) $\mathcal{K}^1_{\mathrm{CQ}}$ and $\mathcal{K}_2$ are $\Sigma_{\mathrm{CQ}}$-CQ inseparable." (p. 15).
+Theorem 21 of the source (p. 15): $\Sigma$-CQ inseparability of an $\mathcal{EL}$ and an $\mathcal{ALC}$ KB cannot be decided. The proof (p. 15) puts $\mathcal{K}_2 = \mathcal{K}^2_{\mathrm{CQ}} \cup \mathcal{K}^1_{\mathrm{CQ}}$ and establishes that $\mathcal{K}^1_{\mathrm{CQ}}$ $\Sigma_{\mathrm{CQ}}$-CQ entails $\mathcal{K}^2_{\mathrm{CQ}}$ (1) exactly when $\mathcal{K}^1_{\mathrm{CQ}}$ and $\mathcal{K}_2$ are $\Sigma_{\mathrm{CQ}}$-CQ inseparable (2).
 
 ## Depends on
 
@@ -18,7 +18,7 @@ The source states: "Theorem 21. $\Sigma$-CQ inseparability between $\mathcal{EL}
 
 - [Σ-CQ entailment of an ALC KB by an EL KB is undecidable](cq-entailment-of-alc-kbs-by-el-kbs.md)
 - [The rectangle tiling problem](rectangle-tiling-problem.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

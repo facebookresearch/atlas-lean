@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/disjoint-sets-and-dynamic-trees/euler-tour-tree/arc-tour-eq-zip.md"}], "id": "af_6508b6a28f0ce066dc41435f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.EulerTourTree.Tree.arcTour_eq_zip"}}]}

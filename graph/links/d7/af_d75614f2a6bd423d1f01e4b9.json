@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/mem-layers-snd-of-mate.md"}], "id": "af_d75614f2a6bd423d1f01e4b9", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.BipartiteMatching.mem_layers_snd_of_mate"}}]}
