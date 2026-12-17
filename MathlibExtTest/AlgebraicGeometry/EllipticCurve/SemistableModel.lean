@@ -51,10 +51,10 @@ example : ¬ (⟨0, 0, 0, 0, 1⟩ : WeierstrassCurve ℤ).IsSemistableModel := b
   exact h 2 Nat.prime_two (by decide) (by decide)
 
 example (W : WeierstrassCurve ℤ) : 0 < W.conductorLevel :=
-  conductorLevel_pos W
+  Nat.radical_pos _
 
 example (W : WeierstrassCurve ℤ) : Squarefree W.conductorLevel :=
-  squarefree_conductorLevel W
+  UniqueFactorizationMonoid.squarefree_radical
 
 example (W : WeierstrassCurve ℤ) (E : WeierstrassCurve ℚ)
     (h : W.IsIntegralModelOf E) :

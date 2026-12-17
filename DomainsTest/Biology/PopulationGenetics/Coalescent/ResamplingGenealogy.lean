@@ -89,11 +89,11 @@ example : timeChange (fun _ => allZero) (5 / 2) = 3 := by
   have hsum : ∀ s, ∑ r ∈ range s, pairMergerProb ((fun _ => allZero) r) = s := by
     simp [pairMergerProb_allZero]
   have h3 : timeChange (fun _ => allZero) (5 / 2) ≤ (3 : ℕ) :=
-    (timeChange_le_iff _ _ 3).2 ⟨3, ⟨by norm_num, le_rfl⟩, by rw [hsum]; norm_num⟩
+    MeasureTheory.hittingAfter_le_iff.2 ⟨3, ⟨by norm_num, le_rfl⟩, by rw [hsum]; norm_num⟩
   have h2 : ¬timeChange (fun _ => allZero) (5 / 2) ≤ (2 : ℕ) := by
-    rw [timeChange_le_iff]
-    rintro ⟨j, hj, hle⟩
-    rw [hsum] at hle
+    intro h
+    obtain ⟨j, hj, hle⟩ := MeasureTheory.hittingAfter_le_iff.1 h
+    rw [hsum, Set.mem_Ici] at hle
     have : (j : ℝ) ≤ 2 := by exact_mod_cast hj.2
     linarith
   refine le_antisymm (by exact_mod_cast h3) ?_

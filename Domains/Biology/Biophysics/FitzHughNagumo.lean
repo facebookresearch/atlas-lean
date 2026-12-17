@@ -221,9 +221,6 @@ theorem decayRate_pos (hb : 0 < b) (hε : 0 < ε) : 0 < decayRate b ε :=
 theorem absorbConst_pos (hb : 0 < b) : 0 < absorbConst a b I := by
   unfold absorbConst; positivity
 
-theorem trapRadius_pos (hb : 0 < b) (hε : 0 < ε) : 0 < trapRadius a b ε I :=
-  div_pos (absorbConst_pos hb) (decayRate_pos hb hε)
-
 /-- **Dissipation inequality.** For `b, ε > 0`, `energyFlux ≤ 2 (C - κ · energy)`. -/
 theorem energyFlux_le (hb : 0 < b) (hε : 0 < ε) (v w : ℝ) :
     energyFlux a b ε I v w ≤ 2 * (absorbConst a b I - decayRate b ε * energy ε v w) := by
