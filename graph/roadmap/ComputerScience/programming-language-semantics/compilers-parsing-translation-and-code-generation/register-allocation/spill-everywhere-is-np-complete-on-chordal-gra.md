@@ -15,6 +15,7 @@ For hardness, reduce from EXACT COVER BY 3-SETS. For a ground set of size $3n>0$
 
 ## Proof depends on
 
+- [Perfect elimination orders and chordal graphs](perfect-elimination-orders-and-chordal-graphs.md)
 - [EXACT COVER BY 3-SETS is NP-complete](../../../../TheoryOfComputation/np-completeness/set-systems-and-location/covering-packing-and-exact-cover-of-set-systems/exact-cover-by-3-sets/exact-cover-by3-sets-np-complete.md)
 - [Chordal graphs are subtree intersection graphs](chordal-graphs-are-subtree-intersection-graphs.md)
 - [A padded star encodes exact cover by triples](a-padded-star-encodes-exact-cover-by-triples.md)
@@ -26,3 +27,4 @@ The [dominance elimination order](dominance-order-gives-a-perfect-elimination-or
 ## Sources
 
 - F. Bouchez, A. Darte, and F. Rastello, “On the Complexity of Spill Everywhere under SSA Form,” *Proceedings of LCTES 2007*, 2007, pp. 103–112; [open author version](https://arxiv.org/html/0710.3642v1), §3, the two decision-problem statements, Theorem 3.5 (Yannakakis), and Theorem 3.10 (From 3-exact cover) with Proof 3.11. The theorem and proof numbers are those in the linked HTML rendering.
+- F. Gavril, *The intersection graphs of subtrees in trees are exactly the chordal graphs*, Journal of Combinatorial Theory, Series B 16(1):47–56, 1974 (used without proof in Bouchez, Darte and Rastello, 2007, arXiv:0710.3642v1, Section 1.1 and the proof of Theorem 6, citing M. C. Golumbic, *Algorithmic Graph Theory and Perfect Graphs*, 1980, Theorem 4.8 and p. 92).
