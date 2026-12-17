@@ -4,14 +4,13 @@ A line projection of a filled Jordan region is an interval. Its width records on
 
 ## Expansion
 
-- For a nonempty compact plane set $K$ and $u\in S^1$, the maximum and minimum of $u\cdot x$ do not change on passing from $K$ to its convex hull. Thus the two sets have the same directional width $w_K(u)$.
-- For a continuous closed traversal $c$, the variation of $u\cdot c$ is at least $2w_{c([a,b])}(u)$: the two portions between a maximum and a minimum each account for at least one width.
-- For a rectifiable Jordan boundary traversed once, enclosing the compact region $F$, its length is at least $\pi\mathbb E_u w_F(u)$, with equality precisely when $F$ is convex. The average uses uniform angular probability. A convex boundary sweeps the projection interval monotonically once each way; a nonconvex indentation gives extra variation for an open set of directions.
-- A convex polygon contained in a compact Jordan region has perimeter no greater than the length of the enclosing Jordan boundary. The comparison extends to any compact convex body contained there, by inscribing polygons in its boundary; in particular an enclosing square gives finiteness of the convex perimeter.
-- For compact convex plane bodies (compact convex sets with interior), perimeter equals $\pi$ times mean width. Inclusion therefore orders their perimeters; the same implication fails for Jordan regions. For example, take a polygon with sixteen vertices alternating in radius between $1$ and $1/4$ at equally spaced angles (a simple star-shaped polygon, not convex). Its region is in the unit disc, but its perimeter is at least $16(1-1/4)>2\pi$.
-- For a simple closed plane curve, the perimeter of its convex hull is no greater than the length of the curve (Exercise 2.16).
-
-The follow-up to that exercise asks what happens without simplicity. Here is a deduction from the projection formulas. Let $c$ be any continuous closed plane traversal whose trace has convex hull $H$ with **nonempty interior**. Then $H$ is a compact convex body and $w_H=w_{c([a,b])}$. Hence $\operatorname{per}(H)=\pi\mathbb E_u w_H(u)\le (\pi/2)\mathbb E_u L(u\cdot c)=L(c)$. This uses the variation of the traversal, including repeated visits; it does not assume that the path visits extreme points in boundary order.
+- Prove that for every nonempty compact plane set $K$ and unit vector $u$, both extrema of $x\mapsto u\cdot x$ are unchanged when $K$ is replaced by its convex hull. In particular, their directional widths agree.
+- For a continuous traversal $c:[a,b]\to\mathbb R^2$ with $a<b$ and $c(a)=c(b)$, prove that the total variation of $t\mapsto u\cdot c(t)$ is at least $2w_{c([a,b])}(u)$. Each of the two portions of the loop between a minimum and a maximum contributes at least one width.
+- For a rectifiable Jordan boundary traversed once around its filled compact region $F$, identify the projection of $F$ as the interval between the extreme boundary heights. Prove that the boundary length is at least $\pi\mathbb E_u w_F(u)$, where $u$ has uniform angular probability on the unit circle, with equality exactly when $F$ is convex. Establish the two monotone sweeps of the projection interval in the convex case and strict excess variation on an open set of directions in the nonconvex case.
+- Justify the passage from the single-cut perimeter estimate to the general polygon comparison, including when an inscribed polygon meets the enclosing Jordan boundary. The comparison for convex bodies uses inscribed polygons; an enclosing square then gives finiteness.
+- Establish that a compact convex plane body, meaning a compact convex set with nonempty interior, has perimeter $\pi$ times its mean width. Deduce perimeter monotonicity under inclusion for these bodies. In contrast, the simple star-shaped polygon with sixteen equally spaced vertex directions and alternating radii $1$ and $1/4$ lies in the unit disc, but each side has length at least $1-1/4$, so its perimeter is at least $12>2\pi$.
+- Prove the convex-hull perimeter bound for a simple closed plane curve (Exercise 2.16).
+- For any continuous closed plane traversal $c:[a,b]\to\mathbb R^2$ whose trace has a convex hull $H$ with nonempty interior, deduce $\operatorname{per}(H)\le L(c)$ from compactness of the hull, unchanged directional width, the convex perimeter formula, and the lower bound on projected variation together with the directional length identity. Here $L(c)$ is the traversal length, possibly infinite. The projected variation counts repeated visits and requires no boundary order for visits to extreme points.
 
 ## Depends on
 
@@ -19,6 +18,12 @@ The follow-up to that exercise asks what happens without simplicity. Here is a d
 - [Directional width](../../../../discrete-geometry/packings-and-coverings/universal-planar-covers/lebesgue-s-universal-covering-problem/width-and-minimal-covers/directional-width.md)
 - [Length seen from a random direction](directional-variation.md)
 - [Convex hull of a compact set is compact](../../../../convex-geometry/exposed-and-extreme-faces/straszewicz-s-theorem/convex-hull-of-compact.md)
+
+## Proof depends on
+
+- [Perimeter of a convex polygon inside a Jordan region](enclosed-convex-polygon-perimeter.md)
+- [Perimeter of a convex body inside a Jordan region](enclosed-convex-body-perimeter.md)
+- [A compact convex plane body has rectifiable boundary](convex-boundary-rectifiable.md)
 
 ## Sources
 
