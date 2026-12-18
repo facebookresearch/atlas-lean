@@ -16,6 +16,7 @@ $$
 $$
 
 ## Depends on
+
 - [Linear map](../../Algebra/modules/linear-map.md)
 
 ## Proof depends on
