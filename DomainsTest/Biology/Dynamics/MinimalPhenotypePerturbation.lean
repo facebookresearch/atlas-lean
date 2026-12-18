@@ -134,7 +134,7 @@ private theorem zero_size (P : Perturbation 1) (h : perturbationSize P = 0) : P 
     have hj : j = 0 := Subsingleton.elim _ _
     subst j
     exact h0
-  | some b =>
+  | some _ =>
     have hi : (0 : Fin 1) ∈ Finset.univ.filter (fun i => (P i).isSome) := by simp [h0]
     have hc : 0 < perturbationSize P := Finset.card_pos.mpr ⟨0, hi⟩
     omega

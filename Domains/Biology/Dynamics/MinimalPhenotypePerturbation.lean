@@ -434,7 +434,7 @@ private theorem regulation_agrees {n : ℕ} (f : Regulation n) (i : Fin n)
   classical
   induction s using Finset.induction_on generalizing a with
   | empty => exact congrArg (f i) (funext fun j => hout j (by simp))
-  | @insert j s hj ih =>
+  | @insert j s _ ih =>
     have hstep : f i a = f i (Function.update a j (b j)) := by
       by_cases hr : j ∈ regulators f i
       · simp [← hreg j hr]
@@ -528,7 +528,7 @@ private theorem candidates_nodup (n i : ℕ) : (candidates n i).Nodup := by
       refine ⟨hmap none (i + 1), ?_, ?_⟩
       · apply List.nodup_flatMap.mpr
         refine ⟨?_, ?_⟩
-        · intro P hP
+        · intro P _
           simp [perturbation_cons_injective]
         · exact (List.nodup_iff_pairwise_ne.mp (ih i)).imp
             (fun h => fixed_embeddings_disjoint _ _ h)
@@ -551,7 +551,7 @@ private theorem orderedCandidates_pairwise (n k : ℕ) :
     (orderedCandidates n k).Pairwise (fun P Q => perturbationSize P ≤ perturbationSize Q) := by
   apply List.pairwise_flatMap.mpr
   constructor
-  · intro i hi
+  · intro i _
     apply List.pairwise_of_forall_mem_list
     intro P hP Q hQ
     rw [(mem_candidates n i P).mp hP, (mem_candidates n i Q).mp hQ]
@@ -619,7 +619,7 @@ private theorem searchAux_minimal {n : ℕ} (f : Regulation n)
       have hfalse : (testPerturbation L P A B goal).1 = false := by
         cases h : (testPerturbation L P A B goal).1 <;> simp_all
       refine ⟨⟨Ps, rfl⟩, by simp, (htest P).mp hfalse, ?_⟩
-      intro Q hQ hsuccess
+      intro Q hQ _
       rcases List.mem_cons.mp hQ with rfl | hQ
       · exact Nat.le_refl _
       · exact (List.pairwise_cons.mp horder).1 Q hQ
@@ -961,7 +961,8 @@ private theorem geometric_bound (r k : ℕ) (hr : 2 ≤ r) :
         rw [Nat.mul_comm r] at h
         omega
       _ = r ^ k - 1 := by
-        simpa using Finset.sum_range_tsub ((fun _ _ h => Nat.pow_le_pow_right (by omega : 0 < r) h)) k
+        simpa using Finset.sum_range_tsub
+          (fun _ _ h => Nat.pow_le_pow_right (by omega : 0 < r) h) k
   omega
 
 private theorem candidate_count_bound (n k r : ℕ) (hr : 1 ≤ r) (hn : n ≤ r) :
@@ -971,7 +972,7 @@ private theorem candidate_count_bound (n k r : ℕ) (hr : 1 ≤ r) (hn : n ≤ r
     (∑ i ∈ Finset.range (min k n + 1), n.choose i * 2 ^ i) ≤
         ∑ i ∈ Finset.range (min k n + 1), (2 * r) ^ i := by
       apply Finset.sum_le_sum
-      intro i hi
+      intro i _
       calc
         n.choose i * 2 ^ i ≤ r ^ i * 2 ^ i :=
           Nat.mul_le_mul_right _ ((Nat.choose_le_pow n i).trans (Nat.pow_le_pow_left hn i))
