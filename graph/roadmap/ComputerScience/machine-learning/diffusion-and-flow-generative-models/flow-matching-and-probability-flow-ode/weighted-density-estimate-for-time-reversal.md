@@ -16,6 +16,11 @@ The spatial derivatives are distributional. Each $\sigma^i\cdot\nabla_x p$ is re
 - [The full derivative of a distribution](../../../../Analysis/distributions/distributional-derivatives/exists-fderiv-distribution.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
+## Expansion
+
+1. Establish that the law of $X_t$ has a density for almost every $t$ under (H1) and (H2).
+2. Prove the weighted square-integrability bound for the density and its distributional derivatives along the diffusion columns with one common exponent $m$.
+
 ## Sources
 
 - Étienne Pardoux, [*Grossissement d’une filtration et retournement du temps d’une diffusion*](https://www.numdam.org/item/SPS_1986__20__48_0.pdf), Séminaire de Probabilités XX (1986), §2, Lemma 2.1 and the paragraph following it, p. 49.

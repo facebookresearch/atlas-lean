@@ -18,6 +18,10 @@ Here the dot product with the distributional spatial gradient denotes its locall
 - [The full derivative of a distribution](../../../../Analysis/distributions/distributional-derivatives/exists-fderiv-distribution.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
+## Expansion
+
+Prove that each locally square-integrable representative of $\sigma^i\cdot\nabla_x p$ vanishes almost everywhere on $\{p=0\}$ under (H1) and (H2), without assuming a classical gradient for $p$.
+
 ## Sources
 
 - Étienne Pardoux, [*Grossissement d’une filtration et retournement du temps d’une diffusion*](https://www.numdam.org/item/SPS_1986__20__48_0.pdf), Séminaire de Probabilités XX (1986), §2, Lemma 2.1, p. 49, and §3, Lemma 3.1, p. 51.

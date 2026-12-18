@@ -24,11 +24,21 @@ Then $\widehat W$ is a standard backward Brownian motion for the filtration $\ma
 
 ## Proof depends on
 
+- [Weighted density estimate along the diffusion columns](weighted-density-estimate-for-time-reversal.md)
+- [Change of variables formula for expected values](../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md)
+- [Local martingales and localization](../../../../Probability/martingales/quadratic-variation-of-continuous-local-martingales/local-martingales-and-localization.md)
+- [Quadratic variation of continuous local martingales](../../../../Probability/martingales/quadratic-variation-of-continuous-local-martingales/quadratic-variation-process-m-for-continuous-loc.md)
 - [Diffusion derivatives on the zero set of the density](diffusion-derivatives-on-the-density-zero-set.md)
 - [Weighted square integral of a diffusion transition expectation](weighted-transition-estimate-for-time-reversal.md)
 - [A Brownian increment tested against a later diffusion value](brownian-increment-against-a-diffusion-observable.md)
 - [Lévy's characterization of multidimensional Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md)
 
+## Expansion
+
+1. For each $t\in[0,1]$, show that adjoining $X_t$ to the completed $\sigma$-field of future noise increments gives the same $\mathcal H^t$ as adjoining $X_1$.
+2. For $0\le s<t\le1$, justify conditioning $W_t-W_s$ on $X_t$ in place of $\mathcal H^t$ and establish the stopped martingale identity (2) for $\widehat W$.
+3. In increasing time $r=1-t$, verify that the continuous local martingale $\widehat W_{1-r}$ has quadratic covariation matrix $rI_\ell$ for $0\le r\le 1$.
+
 ## Sources
 
-- Étienne Pardoux, [*Grossissement d’une filtration et retournement du temps d’une diffusion*](https://www.numdam.org/item/SPS_1986__20__48_0.pdf), Séminaire de Probabilités XX (1986), §2, definition of backward Brownian motion and Theorem 2.2, pp. 49–50, and §4, pp. 52–54.
+- Étienne Pardoux, [*Grossissement d’une filtration et retournement du temps d’une diffusion*](https://www.numdam.org/item/SPS_1986__20__48_0.pdf), Séminaire de Probabilités XX (1986), §2, filtration identity, definition of backward Brownian motion and Theorem 2.2, pp. 49–50, and §4, equations (2)–(4) and the proof of Lemma 4.1, pp. 52–54.
