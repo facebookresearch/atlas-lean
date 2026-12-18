@@ -52,17 +52,21 @@ private theorem pmf_toReal_support {α : Type*} [Fintype α] (p q : PMF α)
   · exact Or.inl (hsupp a h)
   · exact absurd h (PMF.apply_ne_top q a)
 
+/-- If `v` is nonnegative on `s` and `u` vanishes wherever `v` does on `s`, then
+`∑ a ∈ s, v a = 0` implies `∑ a ∈ s, u a = 0`. -/
+private theorem sum_eq_zero_of_support {ι : Type*} (s : Finset ι) (u v : ι → ℝ)
+    (hv : ∀ a ∈ s, 0 ≤ v a) (hsupp : ∀ a ∈ s, v a = 0 → u a = 0) :
+    ∑ a ∈ s, v a = 0 → ∑ a ∈ s, u a = 0 := by
+  intro hV0
+  apply Finset.sum_eq_zero
+  intro a ha
+  exact hsupp a ha ((Finset.sum_eq_zero_iff_of_nonneg hv).mp hV0 a ha)
+
 private theorem log_sum_ineq {ι : Type*} (s : Finset ι) (u v : ι → ℝ)
     (hu : ∀ a ∈ s, 0 ≤ u a) (hv : ∀ a ∈ s, 0 ≤ v a)
     (hsupp : ∀ a ∈ s, v a = 0 → u a = 0) :
     (∑ a ∈ s, u a) * Real.log ((∑ a ∈ s, u a) / (∑ a ∈ s, v a)) ≤
       ∑ a ∈ s, u a * Real.log (u a / v a) := by
-  have hU0_of : ∑ a ∈ s, v a = 0 → ∑ a ∈ s, u a = 0 := by
-    intro hV0
-    apply Finset.sum_eq_zero
-    intro a ha
-    apply hsupp a ha
-    exact (Finset.sum_eq_zero_iff_of_nonneg hv).mp hV0 a ha
   by_cases hU0 : ∑ a ∈ s, u a = 0
   · have hUa : ∀ a ∈ s, u a = 0 :=
       (Finset.sum_eq_zero_iff_of_nonneg hu).mp hU0
@@ -72,7 +76,7 @@ private theorem log_sum_ineq {ι : Type*} (s : Finset ι) (u v : ι → ℝ)
       rw [hUa a ha, zero_mul]
     simp [hU0, hRHS]
   · by_cases hV0 : ∑ a ∈ s, v a = 0
-    · exact absurd (hU0_of hV0) hU0
+    · exact absurd (sum_eq_zero_of_support s u v hv hsupp hV0) hU0
     · have hUpos : 0 < ∑ a ∈ s, u a :=
         lt_of_le_of_ne (Finset.sum_nonneg (fun a ha => hu a ha))
           (fun h => hU0 h.symm)
@@ -150,136 +154,15 @@ private theorem log_sum_ineq {ι : Type*} (s : Finset ι) (u v : ι → ℝ)
 
 private theorem binary_pinsker_r0 (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
     2 * (0 - s) ^ 2 ≤
-      0 * Real.log (0 / s) + (1 - 0) * Real.log ((1 - 0) / (1 - s)) := by
-  have hRHS : 0 * Real.log (0 / s) + (1 - 0) * Real.log ((1 - 0) / (1 - s)) =
-      Real.log (1 / (1 - s)) := by simp
-  have hLHS : 2 * (0 - s) ^ 2 = 2 * s ^ 2 := by ring
-  rw [hLHS, hRHS]
-  have hHD : ∀ q : ℝ, q < 1 →
-      HasDerivAt (fun q : ℝ => Real.log (1 / (1 - q)) - 2 * q ^ 2)
-        (1 / (1 - q) - 4 * q) q := by
-    intro q hq
-    have hne : (1:ℝ) - q ≠ 0 := ne_of_gt (sub_pos.mpr hq)
-    have hne2 : (1:ℝ) / (1 - q) ≠ 0 := div_ne_zero one_ne_zero hne
-    have hsub : HasDerivAt (fun q : ℝ => 1 - q) (0 - 1) q :=
-      (hasDerivAt_const q 1).sub (hasDerivAt_id q)
-    have hdiv : HasDerivAt (fun q : ℝ => 1 / (1 - q))
-        ((0 * (1 - q) - 1 * (0 - 1)) / (1 - q) ^ 2) q :=
-      (hasDerivAt_const q (1:ℝ)).div hsub hne
-    have hlog : HasDerivAt (fun y : ℝ => Real.log (1 / (1 - y)))
-        (((0 * (1 - q) - 1 * (0 - 1)) / (1 - q) ^ 2) / (1 / (1 - q))) q :=
-      hdiv.log hne2
-    have hsq : HasDerivAt (fun q : ℝ => q ^ 2) (2 * q ^ (2 - 1) * 1) q :=
-      (hasDerivAt_id q).pow 2
-    have h2sq : HasDerivAt (fun y : ℝ => 2 * y ^ 2) (2 * (2 * q ^ (2 - 1) * 1)) q :=
-      HasDerivAt.const_mul 2 hsq
-    have hG : HasDerivAt (fun q : ℝ => Real.log (1 / (1 - q)) - 2 * q ^ 2)
-        ((((0 * (1 - q) - 1 * (0 - 1)) / (1 - q) ^ 2) / (1 / (1 - q))) -
-          2 * (2 * q ^ (2 - 1) * 1)) q :=
-      hlog.sub h2sq
-    have hval : ((((0 * (1 - q) - 1 * (0 - 1)) / (1 - q) ^ 2) / (1 / (1 - q))) -
-        2 * (2 * q ^ (2 - 1) * 1)) = 1 / (1 - q) - 4 * q := by
-      field_simp
-      ring
-    rwa [hval] at hG
-  have hdiff : DifferentiableOn ℝ
-      (fun q : ℝ => Real.log (1 / (1 - q)) - 2 * q ^ 2) (Set.Icc 0 s) :=
-    fun x hx => (hHD x (lt_of_le_of_lt hx.2 hs1)).differentiableAt.differentiableWithinAt
-  have hcont := hdiff.continuousOn
-  have hdiff_int : DifferentiableOn ℝ
-      (fun q : ℝ => Real.log (1 / (1 - q)) - 2 * q ^ 2)
-      (interior (Set.Icc 0 s)) := by
-    rw [interior_Icc]
-    intro x hx
-    exact (hHD x (lt_trans hx.2 hs1)).differentiableAt.differentiableWithinAt
-  have hsign : ∀ x ∈ interior (Set.Icc (0:ℝ) s),
-      0 ≤ deriv (fun q : ℝ => Real.log (1 / (1 - q)) - 2 * q ^ 2) x := by
-    intro x hx
-    rw [interior_Icc] at hx
-    have hx1 : x < 1 := lt_trans hx.2 hs1
-    rw [(hHD x hx1).deriv]
-    have hpos : (0:ℝ) < 1 - x := sub_pos.mpr hx1
-    have hne : (1:ℝ) - x ≠ 0 := ne_of_gt hpos
-    have heq : 1 / (1 - x) - 4 * x = (1 - 2 * x) ^ 2 / (1 - x) := by
-      field_simp
-      ring
-    rw [heq]
-    exact div_nonneg (sq_nonneg _) (le_of_lt hpos)
-  have hmono := monotoneOn_of_deriv_nonneg (convex_Icc 0 s) hcont hdiff_int hsign
-  have hmem0 : (0:ℝ) ∈ Set.Icc 0 s := ⟨le_rfl, le_of_lt hs0⟩
-  have hmems : s ∈ Set.Icc 0 s := ⟨le_of_lt hs0, le_rfl⟩
-  have hle := hmono hmem0 hmems (le_of_lt hs0)
-  have hG0 : (fun q : ℝ => Real.log (1 / (1 - q)) - 2 * q ^ 2) 0 = 0 := by simp
-  have hGs : (fun q : ℝ => Real.log (1 / (1 - q)) - 2 * q ^ 2) s =
-      Real.log (1 / (1 - s)) - 2 * s ^ 2 := rfl
-  rw [hG0, hGs] at hle
-  linarith [hle]
+      0 * Real.log (0 / s) + (1 - 0) * Real.log ((1 - 0) / (1 - s)) :=
+  MathlibExt.InformationTheory.Pinsker.binary_pinsker_of_mem_Icc (u := 0) (v := s)
+    (by norm_num) (by norm_num) hs0 hs1
 
 private theorem binary_pinsker_r1 (s : ℝ) (hs0 : 0 < s) (hs1 : s < 1) :
     2 * (1 - s) ^ 2 ≤
-      1 * Real.log (1 / s) + (1 - 1) * Real.log ((1 - 1) / (1 - s)) := by
-  have hRHS : 1 * Real.log (1 / s) + (1 - 1) * Real.log ((1 - 1) / (1 - s)) =
-      Real.log (1 / s) := by simp
-  rw [hRHS]
-  have hHD : ∀ q : ℝ, 0 < q →
-      HasDerivAt (fun q : ℝ => Real.log (1 / q) - 2 * (1 - q) ^ 2)
-        (4 * (1 - q) - 1 / q) q := by
-    intro q hq
-    have hne : q ≠ 0 := hq.ne'
-    have hne2 : (1:ℝ) / q ≠ 0 := div_ne_zero one_ne_zero hne
-    have hdiv : HasDerivAt (fun q : ℝ => 1 / q) ((0 * q - 1 * 1) / q ^ 2) q :=
-      (hasDerivAt_const q (1:ℝ)).div (hasDerivAt_id q) hne
-    have hlog : HasDerivAt (fun y : ℝ => Real.log (1 / y))
-        (((0 * q - 1 * 1) / q ^ 2) / (1 / q)) q :=
-      hdiv.log hne2
-    have hsub : HasDerivAt (fun q : ℝ => 1 - q) (0 - 1) q :=
-      (hasDerivAt_const q 1).sub (hasDerivAt_id q)
-    have hpow : HasDerivAt (fun q : ℝ => (1 - q) ^ 2)
-        (2 * (1 - q) ^ (2 - 1) * (0 - 1)) q :=
-      hsub.pow 2
-    have h2 : HasDerivAt (fun y : ℝ => 2 * (1 - y) ^ 2)
-        (2 * (2 * (1 - q) ^ (2 - 1) * (0 - 1))) q :=
-      HasDerivAt.const_mul 2 hpow
-    have hH : HasDerivAt (fun q : ℝ => Real.log (1 / q) - 2 * (1 - q) ^ 2)
-        ((((0 * q - 1 * 1) / q ^ 2) / (1 / q)) -
-          2 * (2 * (1 - q) ^ (2 - 1) * (0 - 1))) q :=
-      hlog.sub h2
-    have hval : ((((0 * q - 1 * 1) / q ^ 2) / (1 / q)) -
-        2 * (2 * (1 - q) ^ (2 - 1) * (0 - 1))) = 4 * (1 - q) - 1 / q := by
-      field_simp
-      ring
-    rwa [hval] at hH
-  have hdiff : DifferentiableOn ℝ
-      (fun q : ℝ => Real.log (1 / q) - 2 * (1 - q) ^ 2) (Set.Icc s 1) :=
-    fun x hx => (hHD x (lt_of_lt_of_le hs0 hx.1)).differentiableAt.differentiableWithinAt
-  have hcont := hdiff.continuousOn
-  have hdiff_int : DifferentiableOn ℝ
-      (fun q : ℝ => Real.log (1 / q) - 2 * (1 - q) ^ 2)
-      (interior (Set.Icc s 1)) := by
-    rw [interior_Icc]
-    intro x hx
-    exact (hHD x (lt_trans hs0 hx.1)).differentiableAt.differentiableWithinAt
-  have hsign : ∀ x ∈ interior (Set.Icc s (1:ℝ)),
-      deriv (fun q : ℝ => Real.log (1 / q) - 2 * (1 - q) ^ 2) x ≤ 0 := by
-    intro x hx
-    rw [interior_Icc] at hx
-    have hx0 : 0 < x := lt_trans hs0 hx.1
-    rw [(hHD x hx0).deriv]
-    have hne : x ≠ 0 := hx0.ne'
-    have heq : 4 * (1 - x) - 1 / x = -(((1 - 2 * x) ^ 2) / x) := by
-      field_simp
-      ring
-    rw [heq]
-    exact neg_nonpos.mpr (div_nonneg (sq_nonneg _) (le_of_lt hx0))
-  have hanti := antitoneOn_of_deriv_nonpos (convex_Icc s 1) hcont hdiff_int hsign
-  have hmems : s ∈ Set.Icc s (1:ℝ) := ⟨le_rfl, le_of_lt hs1⟩
-  have hmem1 : (1:ℝ) ∈ Set.Icc s 1 := ⟨le_of_lt hs1, le_rfl⟩
-  have hle := hanti hmems hmem1 (le_of_lt hs1)
-  have hH1 : (fun q : ℝ => Real.log (1 / q) - 2 * (1 - q) ^ 2) 1 = 0 := by simp
-  have hHs : (fun q : ℝ => Real.log (1 / q) - 2 * (1 - q) ^ 2) s =
-      Real.log (1 / s) - 2 * (1 - s) ^ 2 := rfl
-  rw [hH1, hHs] at hle
-  linarith [hle]
+      1 * Real.log (1 / s) + (1 - 1) * Real.log ((1 - 1) / (1 - s)) :=
+  MathlibExt.InformationTheory.Pinsker.binary_pinsker_of_mem_Icc (u := 1) (v := s)
+    (by norm_num) (by norm_num) hs0 hs1
 
 /-- Binary Pinsker in the strictly interior case, from the Csiszar-Kullback-Pinsker
 inequality applied to the two-point vectors `(r, 1 - r)` and `(s, 1 - s)`. -/
@@ -359,53 +242,30 @@ theorem lecam_kl {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingl
       InformationTheory.toReal_klDiv_toMeasure hsupp
     rw [hkl]
     exact h
-  have hp_split : (∑ a ∈ A, (p a).toReal) + (∑ a ∈ B, (p a).toReal) = 1 := by
+  have hsplit : ∀ r : PMF α, (∑ a ∈ A, (r a).toReal) + (∑ a ∈ B, (r a).toReal) = 1 := by
+    intro r
     have h := Finset.sum_filter_add_sum_filter_not Finset.univ (fun a => δ a = true)
-      (fun a => (p a).toReal)
-    rw [hBA, ← hA, pmf_toReal_sum_one p] at h
-    exact h
-  have hq_split : (∑ a ∈ A, (q a).toReal) + (∑ a ∈ B, (q a).toReal) = 1 := by
-    have h := Finset.sum_filter_add_sum_filter_not Finset.univ (fun a => δ a = true)
-      (fun a => (q a).toReal)
-    rw [hBA, ← hA, pmf_toReal_sum_one q] at h
+      (fun a => (r a).toReal)
+    rw [hBA, ← hA, pmf_toReal_sum_one r] at h
     exact h
   have hrC_eq : (∑ a ∈ B, (p a).toReal) = 1 - (∑ a ∈ A, (p a).toReal) := by
-    linarith [hp_split]
+    linarith [hsplit p]
   have hsC_eq : (∑ a ∈ B, (q a).toReal) = 1 - (∑ a ∈ A, (q a).toReal) := by
-    linarith [hq_split]
-  have hr0 : (0:ℝ) ≤ ∑ a ∈ A, (p a).toReal :=
-    Finset.sum_nonneg (fun a _ => ENNReal.toReal_nonneg)
-  have hs0 : (0:ℝ) ≤ ∑ a ∈ A, (q a).toReal :=
-    Finset.sum_nonneg (fun a _ => ENNReal.toReal_nonneg)
-  have hr1 : (∑ a ∈ A, (p a).toReal) ≤ 1 := by
-    have hsub : A ⊆ Finset.univ := by rw [hA]; exact Finset.filter_subset _ _
-    have hle : (∑ a ∈ A, (p a).toReal) ≤ ∑ a ∈ Finset.univ, (p a).toReal :=
-      Finset.sum_le_sum_of_subset_of_nonneg hsub
-        (fun a _ _ => ENNReal.toReal_nonneg)
-    rwa [pmf_toReal_sum_one p] at hle
-  have hs1 : (∑ a ∈ A, (q a).toReal) ≤ 1 := by
-    have hsub : A ⊆ Finset.univ := by rw [hA]; exact Finset.filter_subset _ _
-    have hle : (∑ a ∈ A, (q a).toReal) ≤ ∑ a ∈ Finset.univ, (q a).toReal :=
-      Finset.sum_le_sum_of_subset_of_nonneg hsub
-        (fun a _ _ => ENNReal.toReal_nonneg)
-    rwa [pmf_toReal_sum_one q] at hle
-  have hsupp0 : (∑ a ∈ A, (q a).toReal) = 0 → (∑ a ∈ A, (p a).toReal) = 0 := by
-    intro hs
-    apply Finset.sum_eq_zero
-    intro a ha
-    apply hsuppR a
-    exact (Finset.sum_eq_zero_iff_of_nonneg
-      (fun a _ => ENNReal.toReal_nonneg)).mp hs a ha
+    linarith [hsplit q]
+  have hnonneg : ∀ (r : PMF α) (S : Finset α), (0:ℝ) ≤ ∑ a ∈ S, (r a).toReal :=
+    fun r S => Finset.sum_nonneg (fun a _ => ENNReal.toReal_nonneg)
+  have hr1 : (∑ a ∈ A, (p a).toReal) ≤ 1 := by linarith [hsplit p, hnonneg p B]
+  have hs1 : (∑ a ∈ A, (q a).toReal) ≤ 1 := by linarith [hsplit q, hnonneg q B]
+  have hsupp0 : (∑ a ∈ A, (q a).toReal) = 0 → (∑ a ∈ A, (p a).toReal) = 0 :=
+    sum_eq_zero_of_support A (fun a => (p a).toReal) (fun a => (q a).toReal)
+      (fun a _ => ENNReal.toReal_nonneg) (fun a _ h => hsuppR a h)
   have hsupp1 : (∑ a ∈ A, (q a).toReal) = 1 → (∑ a ∈ A, (p a).toReal) = 1 := by
     intro hs
-    have hsC : (∑ a ∈ B, (q a).toReal) = 0 := by linarith [hq_split, hs]
-    have hrC : (∑ a ∈ B, (p a).toReal) = 0 := by
-      apply Finset.sum_eq_zero
-      intro a ha
-      apply hsuppR a
-      exact (Finset.sum_eq_zero_iff_of_nonneg
-        (fun a _ => ENNReal.toReal_nonneg)).mp hsC a ha
-    linarith [hp_split, hrC]
+    have hsC : (∑ a ∈ B, (q a).toReal) = 0 := by linarith [hsplit q, hs]
+    have hrC : (∑ a ∈ B, (p a).toReal) = 0 :=
+      sum_eq_zero_of_support B (fun a => (p a).toReal) (fun a => (q a).toReal)
+        (fun a _ => ENNReal.toReal_nonneg) (fun a _ h => hsuppR a h) hsC
+    linarith [hsplit p, hrC]
   have hlogA := log_sum_ineq A (fun a => (p a).toReal) (fun a => (q a).toReal)
     (fun a _ => ENNReal.toReal_nonneg) (fun a _ => ENNReal.toReal_nonneg)
     (fun a _ h => hsuppR a h)
@@ -421,7 +281,7 @@ theorem lecam_kl {α : Type*} [Fintype α] [MeasurableSpace α] [MeasurableSingl
     have hadd := add_le_add hlogA hlogB
     rwa [hsplit_kl] at hadd
   have hpin := binary_pinsker (∑ a ∈ A, (p a).toReal) (∑ a ∈ A, (q a).toReal)
-    hr0 hr1 hs0 hs1 hsupp0 hsupp1
+    (hnonneg p A) hr1 (hnonneg q A) hs1 hsupp0 hsupp1
   have h2 : 2 * ((∑ a ∈ A, (p a).toReal) - (∑ a ∈ A, (q a).toReal)) ^ 2 ≤
       (InformationTheory.klDiv p.toMeasure q.toMeasure).toReal := le_trans hpin hdp
   have hsq : ((∑ a ∈ A, (p a).toReal) - (∑ a ∈ A, (q a).toReal)) ^ 2 ≤
