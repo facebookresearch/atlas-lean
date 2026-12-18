@@ -66,12 +66,12 @@ variable {d : ℕ}
 ## A. Collapse on growing boxes
 -/
 
-set_option linter.unusedVariables false in
-/-- If the non-bulk edges of `Λ_n` number at most `C` times the boundary of `Λ_n`, their fraction
-is at most `C` times the boundary-to-edge ratio. -/
-lemma spc_boundaryFraction_le_surfaceVolume (n : ℕ) (C : ℝ) (hC : 0 ≤ C)
+/-- Normalized cardinality-difference bound: for any real `C`, any finite set `In` of unordered
+pairs of sites in `Λ_n`, and positive edge count `|E_n| > 0`, if `|E_n| - |In| ≤ C * |∂Λ_n|`
+then `(|E_n| - |In|) / |E_n| ≤ C * (|∂Λ_n| / |E_n|)` (measuring the non-bulk edge fraction in
+the special case `In ⊆ E_n`). -/
+lemma spc_boundaryFraction_le_surfaceVolume (n : ℕ) (C : ℝ)
     (In : Finset (Sym2 (boxVerts d n)))
-    (hIE : In ⊆ (boxGraph d n).edgeFinset)
     (hbd : ((boxGraph d n).edgeFinset.card - In.card : ℝ)
       ≤ C * (Finset.univ.filter (boxBoundary d n)).card)
     (hEpos : 0 < (boxGraph d n).edgeFinset.card) :
