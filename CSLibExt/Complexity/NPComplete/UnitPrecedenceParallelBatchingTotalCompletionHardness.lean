@@ -19,18 +19,19 @@ import Mathlib.Data.Finset.Powerset
 /-!
 # SAT reduces to PARALLEL BATCHING `1|prec;p_i=1;p-batch;b<n|ΣC_i`
 
-CLIQUE reduces to `1|prec;p_i=1;p-batch;b<n|ΣC_i` in polynomial time using a three-slot
-unit-time precedence construction: given an `n`-vertex, `e`-edge graph `G` and target clique size
-`k` (with `k ≤ n` and `k.choose 2 ≤ e`), choose batch capacity `b = n + e + 3`, total job count
-`N = 3 * b`, and total-completion bound `K = 6 * b`. Any schedule of `3 * b` unit jobs with
-capacity `b` has total completion time at least `6 * b`, with equality iff all jobs start in
-`{0, 1, 2}` and each slot holds exactly `b` jobs. Three disjoint length-3 anchor gadgets pin
-`b - k`, `b - (n - k + k.choose 2)` and `b - (e - k.choose 2)` jobs to slots `0`, `1` and `2`,
-leaving `k` free slots at time `0` for clique vertices and forcing at least `k.choose 2` edge jobs
-into time `1`. Composing with `Cslib.Complexity.Karp.satDec_polyManyOneRed_cliqueDec` gives the
-reduction from SAT. The three-slot construction and its correctness proof are derived here; the
-sources below are cited only for the classification of the problem as NP-hard by a reduction from
-`P|prec;p_i=1|ΣC_i`, a route this module does not follow.
+CLIQUE reduces to `1|prec;p_i=1;p-batch;b<n|ΣC_i` in polynomial time by adapting the three-slot
+unit-time precedence reduction from CLIQUE due to Lenstra and Rinnooy Kan (1978) (not read;
+unverified), as presented for `P|prec;p_j=1|C_max` in Lawler and Lenstra (1981), Section 5,
+pp. 13-15, Figure 4: given an `n`-vertex, `e`-edge graph `G` and target clique size `k` (with
+`k ≤ n` and `k.choose 2 ≤ e`), choose batch capacity `b = n + e + 3`, total job count `N = 3 * b`,
+and total-completion bound `K = 6 * b`. Any schedule of `3 * b` unit jobs with capacity `b` has
+total completion time at least `6 * b`, with equality iff all jobs start in `{0, 1, 2}` and each
+slot holds exactly `b` jobs. Three disjoint length-3 anchor gadgets pin `b - k`,
+`b - (n - k + k.choose 2)` and `b - (e - k.choose 2)` jobs to slots `0`, `1` and `2`, leaving `k`
+free slots at time `0` for clique vertices and forcing at least `k.choose 2` edge jobs into time
+`1`. Composing with `Cslib.Complexity.Karp.satDec_polyManyOneRed_cliqueDec` gives the reduction
+from SAT. Derived here are the anchor gadgets that pin the dummy jobs, the choice `b = n + e + 3`,
+and the total-completion form of the bound.
 
 The `TM2` reduction reuses `CliquePrepare`, `CliqueWalk.revPairsPrefix`, `EmitEdge`, and
 `UnaryNat` from `CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness` and
@@ -42,9 +43,10 @@ the `Host.isPolyTime_reduction` assembly pattern adapt the corresponding private
 `CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Reduction`.
 
 Source:
-J. K. Lenstra and A. H. G. Rinnooy Kan, "Complexity of scheduling under precedence
-constraints", Operations Research 26 (1978), 22-35, doi:10.1287/opre.26.1.22
-(not read; unverified);
+E. L. Lawler and J. K. Lenstra, "Machine scheduling with precedence constraints", Report BW 148/81,
+Mathematisch Centrum, Amsterdam, September 1981, Section 5, pp. 13-15, Figure 4;
+J. K. Lenstra and A. H. G. Rinnooy Kan, "Complexity of scheduling under precedence constraints",
+Operations Research 26 (1978), 22-35, doi:10.1287/opre.26.1.22 (not read; unverified);
 P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universität Osnabrück,
 class "Parallel batching problems" (`1|prec;p_i=1;p-batch;b<n|ΣC_i`) (not read; unverified).
 -/
@@ -62,6 +64,7 @@ open MetaMathlibExt.Complexity.NPComplete.UnitPrecedenceParallelBatchingMakespan
 open Cslib.Complexity.Karp
 open Cslib.Complexity.DensestKSubgraph.Internal (markedEdges)
 open Cslib.Complexity.DensestKSubgraph.Internal.CliqueCorrect (edgesOfBits)
+open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons)
 
 /-! ### Pure reduction from CLIQUE and combinatorial correctness -/
 
@@ -1971,7 +1974,7 @@ private theorem cmpLeSub_run {ka kb kd : MK} {uA : MΓ ka} {uB : MΓ kb} {uD : M
     rw [ite_eq_right hnle]
     exact ⟨v₁, S₁, r₁.le (by omega), fun h => absurd h hnle, fun _ => hf₁⟩
 
-private theorem setupCounters_run (k n e kp : ℕ) (hk : k ≤ n) (hkp : kp ≤ e) (v : Bool)
+private theorem setupCounters_run (k n e kp : ℕ) (v : Bool)
     (S : (k : MK) → List (MΓ k))
     (hN : S (.prep .n) = cnt EmitSS.U n) (hE : S .cntE = cnt EmitSS.U e)
     (hK : S (.prep .sizeK) = cnt EmitSS.U k) (hKP : S (.prep .threshold) = cnt EmitSS.U kp)
@@ -2054,9 +2057,6 @@ private theorem setupCounters_run (k n e kp : ℕ) (hk : k ≤ n) (hkp : kp ≤ 
   · intro j h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13
     simp [T, S8, S7, S6, S5, S4, S3, S2, S1, addU,
       h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13]
-
-private theorem bitEncode_list_cons (p : ℕ × ℕ) (ps : List (ℕ × ℕ)) :
-    bitEncode (p :: ps) = delimit (bitEncode p) ++ bitEncode ps := rfl
 
 private theorem edgePrecList_append (c : ℕ) (es₁ es₂ acc : List (ℕ × ℕ)) :
     edgePrecList c (es₁ ++ es₂) acc =
@@ -2175,7 +2175,7 @@ private theorem edgeRow_run (i j c : ℕ) (bs rest : List Bool) (acc : List (ℕ
         (bitEncode ((6 + i, c) :: acc)) (Flag.tag false) V3 (by simp [V3, hV2A]) (by simp [V3])
         (by simp [V3, V2, V1, hH4]) (by simp [V3, V2, V1, hT4]) (by simp [V3, V2, V1, hX4])
         (by simp [V3, V2, V1, hO4]) (by simp [V3, V2, V1, hB4])
-        (by simpa [V3, V2, V1, bitEncode_list_cons] using hU4Out)
+        (by simpa [V3, V2, V1, bitEncode_cons] using hU4Out)
       have hV4F' : ∀ k, (∀ e, MK.edge e ≠ k) → V4 k = S2 k := fun k hk => by
         rw [hV4F k hk]
         have hkA : k ≠ .edge (.local .A) := (hk _).symm
@@ -2208,7 +2208,7 @@ private theorem edgeRow_run (i j c : ℕ) (bs rest : List Bool) (acc : List (ℕ
           (by simp [V6, V5])
           (by simp only [V6, V5, update_of_ne, ne_eq, reduceCtorEq, not_false_eq_true]
               rw [hV4F' _ (by intro; simp)]; simp [S2, S1, hT1])
-          hV6Scr (by simpa [V6, V5, bitEncode_list_cons] using hV4Out)
+          hV6Scr (by simpa [V6, V5, bitEncode_cons] using hV4Out)
       have hes : markedEdges ((List.range' j (true :: bs).length).map (i, ·)) (true :: bs) =
           (i, j) :: markedEdges ((List.range' (j + 1) bs.length).map (i, ·)) bs := by
         rw [List.length_cons, List.range'_succ, List.map_cons, markedEdges_cons_true]
@@ -2381,7 +2381,7 @@ private theorem dum0_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (
       (bitEncode ((c, 0) :: acc)) (Flag.tag false) B2 (by simp [B2, B1]) (by simp [B2])
       (by simp [B2, B1, hH2]) (by simp [B2, B1, hT2]) (by simp [B2, B1, hX2])
       (by simp [B2, B1, hO2]) (by simp [B2, B1, hB2])
-      (by simpa [B2, B1, bitEncode_list_cons] using hA2Out)
+      (by simpa [B2, B1, bitEncode_cons] using hA2Out)
     have hB3F' : ∀ k, (∀ e, MK.edge e ≠ k) → B3 k = S1 k := fun k hk => by
       rw [hB3F k hk]
       simp only [B2, B1, update_of_ne (hk _).symm]
@@ -2401,7 +2401,7 @@ private theorem dum0_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (
         (by simp [B4])
         (by simp only [B4, update_of_ne, ne_eq, reduceCtorEq, not_false_eq_true]
             rw [hB3F' _ (by intro; simp)]; simp [S1, hT1])
-        hB4Scr (by simpa [B4, bitEncode_list_cons] using hB3Out)
+        hB4Scr (by simpa [B4, bitEncode_cons] using hB3Out)
     have hrun :=
       ((((r1.trans ra1).le le_rfl |>.trans ra2).trans ((rb1.trans rb2).le le_rfl)).trans rb3).trans
         ((rinc.le le_rfl).trans rrest)
@@ -2460,7 +2460,7 @@ private theorem dum1_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (
       (bitEncode ((2, c) :: acc)) (Flag.tag false) B2 (by simp [B2, B1]) hB2S
       (by simp [B2, B1, hH3]) (by simp [B2, B1, hT3]) (by simp [B2, B1, hX3])
       (by simp [B2, B1, hO3]) (by simp [B2, B1, hB3])
-      (by simpa [B2, B1, bitEncode_list_cons] using hA3Out)
+      (by simpa [B2, B1, bitEncode_cons] using hA3Out)
     have hB3F' : ∀ k, (∀ e, MK.edge e ≠ k) → B3 k = S1 k := fun k hk => by
       rw [hB3F k hk]
       simp only [B2, B1, update_of_ne (hk _).symm]
@@ -2480,7 +2480,7 @@ private theorem dum1_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (
         (by simp [B4])
         (by simp only [B4, update_of_ne, ne_eq, reduceCtorEq, not_false_eq_true]
             rw [hB3F' _ (by intro; simp)]; simp [S1, hT1])
-        hB4Scr (by simpa [B4, bitEncode_list_cons] using hB3Out)
+        hB4Scr (by simpa [B4, bitEncode_cons] using hB3Out)
     have hrun :=
       (((((r1.trans ra1).trans ra2).le le_rfl |>.trans ra3).trans
         ((rb1.trans rb2).le le_rfl)).trans rb3).trans ((rinc.le le_rfl).trans rrest)
@@ -2542,7 +2542,7 @@ private theorem dum2_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (
       (bitEncode ((4, c) :: acc)) (Flag.tag false) B2 (by simp [B2, hB1A]) (by simp [B2])
       (by simp [B2, B1, hH3]) (by simp [B2, B1, hT3]) (by simp [B2, B1, hX3])
       (by simp [B2, B1, hO3]) (by simp [B2, B1, hB3])
-      (by simpa [B2, B1, bitEncode_list_cons] using hA3Out)
+      (by simpa [B2, B1, bitEncode_cons] using hA3Out)
     have hB3F' : ∀ k, (∀ e, MK.edge e ≠ k) → B3 k = S1 k := fun k hk => by
       rw [hB3F k hk]
       simp only [B2, B1, update_of_ne (hk _).symm]
@@ -2562,7 +2562,7 @@ private theorem dum2_run (m c : ℕ) (acc : List (ℕ × ℕ)) (v : Bool) (S : (
         (by simp [B4])
         (by simp only [B4, update_of_ne, ne_eq, reduceCtorEq, not_false_eq_true]
             rw [hB3F' _ (by intro; simp)]; simp [S1, hT1])
-        hB4Scr (by simpa [B4, bitEncode_list_cons] using hB3Out)
+        hB4Scr (by simpa [B4, bitEncode_cons] using hB3Out)
     have hrun :=
       (((((r1.trans ra1).trans ra2).le le_rfl |>.trans ra3).trans
         ((rb1.trans rb2).le le_rfl)).trans rb3).trans ((rinc.le le_rfl).trans rrest)
@@ -2889,7 +2889,7 @@ private theorem bounded_total (x : List Bool) (v : Bool) :
             h2F j (hj _).symm h6 h1, hf j hj]
         -- Phase 2d: setup counters and anchor pairs
         obtain ⟨w₅, S₅, r₅, h5N, h5Cur, h5B, h5L0, h5L1, h5L2, h5T1, h5Out, h5F⟩ :=
-          setupCounters_run k n e (k.choose 2) hkn hkpe w₄ S₄
+          setupCounters_run k n e (k.choose 2) w₄ S₄
             ((h4F _ (by decide) (by decide) (by decide) (by decide) (by decide)).trans h3N) h4E
             ((h4F _ (by decide) (by decide) (by decide) (by decide) (by decide)).trans h3K) h4KP
             ((h4F _ (by decide) (by decide) (by decide) (by decide) (by decide)).trans h3DNK) h4DEK
