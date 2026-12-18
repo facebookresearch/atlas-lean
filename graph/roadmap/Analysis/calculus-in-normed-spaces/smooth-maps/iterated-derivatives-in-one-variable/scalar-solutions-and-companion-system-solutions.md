@@ -24,11 +24,7 @@ maps $\mathcal S$ into $\mathcal V$.
 
 None.
 
-## Expansion
-
-- Find a source for a proof that $u\mapsto(u,u',\ldots,u^{(n-1)})^{\mathsf T}$ maps $\mathcal S$ into $\mathcal V$ (stated without proof in Teschl, 2012, §1.2, p. 7, (1.18); for this equation that system is (3.104), §3.5, p. 87).
-
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=98), AMS Graduate Studies in Mathematics 140, §1.2, p. 7, (1.16)–(1.18), for the substitution reducing the equation to a first-order system; §3.5, p. 87, (3.102)–(3.104), for the equation and its system.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=98), AMS Graduate Studies in Mathematics 140, §1.2, p. 7, (1.16)–(1.18), for the substitution reducing the equation to a first-order system, stated there without proof; §3.5, p. 87, (3.102)–(3.104), for the equation and its system.
 - Author's preliminary version of Teschl (2012), `ode.pdf`, SHA-256 362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e, read; the step locators follow its printed pages.
