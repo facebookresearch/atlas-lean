@@ -16,6 +16,7 @@ The substitution $t=0$ is made in $U$ alone: it selects the constant coefficient
 
 - [Hadamard products of rational series](hadamard-product-rational.md), for the definitions of the coefficientwise product and of a proper rational power series, not for the partial fraction assertion.
 - [Polynomials in one variable over a semiring](../univariate-polynomial-arithmetic/polynomial-ring.md), here over $F(x)$ with polynomial variable $t$.
+- [Formal Laurent series](../../../RingTheory/formal-power-series/hahn-series/formal-laurent-series-basics/bounded-below-coefficients.md), applied twice: first in $t$ over $F$, then in $x$ over $F((t))$.
 
 ## Proof depends on
 
@@ -31,7 +32,6 @@ Supply coprimality of $D_A(t)$ and $t^{\deg D_B}D_B(x/t)$ for denominators $D_A,
 - [Resultant identity for pairwise products](prod-one-sub-mul-eq-resultant.md) gives the denominator calculation in Theorem 14, rather than the extraction of the product from $U$.
 - [Hadamard product as a paired diagonal](https://github.com/facebookresearch/atlas-lean/blob/edca7e1075053685d554df9b2367d30b71ecaa25/graph/roadmap/Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/formal-diagonals/hadamard-product-as-paired-diagonal.md) explains the matching of indices without the partial fraction decomposition.
 - [Partial fractions for two coprime monic denominators](https://github.com/facebookresearch/atlas-lean/blob/3add838d4497a5f4cf157e4dbb5f1496dfafbe25/graph/roadmap/Algebra/polynomials/partial-fraction-decomposition/two-coprime-denominators.md) gives the algebraic decomposition after making the denominators monic; it does not assert the Laurent support bounds.
-- [Formal Laurent series](https://github.com/facebookresearch/atlas-lean/blob/50f5a611b6f9e4034bc8baf61219a0a4347c5a05/graph/roadmap/RingTheory/formal-power-series/hahn-series/formal-laurent-series-basics/bounded-below-coefficients.md) describes the one-variable coefficient field used before expanding in $x$.
 
 ## Sources
 
