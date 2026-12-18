@@ -22,3 +22,7 @@ Ziegler's theorem on finite subtheories of the theory of the real field and its 
 - [Unary Expansion Theory](unary-expansion-theory.md)
 - [Finite Unary Expansion Theory](finite-unary-expansion-theory.md)
 - [Unary Expansion Theory subset finite](unary-expansion-theory-subset-finite.md)
+- [The Cartesian incidence–orthogonality plane over a field](cartesian-incidence-orthogonality-plane.md)
+- [A definable bijection between coordinate axes](definable-coordinate-axis-bijection.md)
+- [Coordinate arithmetic from a framed incidence plane](coordinate-arithmetic-from-incidence.md)
+- [Truth under the Cartesian plane sentence translation](cartesian-plane-sentence-translation.md)

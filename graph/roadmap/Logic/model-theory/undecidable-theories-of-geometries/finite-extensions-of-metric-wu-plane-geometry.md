@@ -8,16 +8,29 @@ A geometric form of Ziegler's theorem: adding to the axioms of metric Wu planes 
 
 ## Depends on
 
+
 - [Metric Wu planes and ordered origami planes](metric-wu-planes-and-ordered-origami-planes.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The Cartesian incidence–orthogonality plane over a field](cartesian-incidence-orthogonality-plane.md)
 
 ## Proof depends on
 
+
 - [Finite subtheories of the theory of the real field are undecidable](finite-subtheories-of-the-real-field-are.md)
+- [Coordinate arithmetic from a framed incidence plane](coordinate-arithmetic-from-incidence.md)
+- [Truth under the Cartesian plane sentence translation](cartesian-plane-sentence-translation.md)
 
 ## Expansion
 
-Metric Wu planes and Pythagorean fields of characteristic $0$ are bi-interpretable: every such field $F$ gives the coordinate plane $PP^*_{wu}(F)$, a metric Wu plane, and every metric Wu plane $\Pi$ gives a coordinate field $RF^*_{field}(\Pi)$ defined from two intersecting lines and a unit point, with definable isomorphisms $RF^*_{field}(PP^*_{wu}(F)) \cong F$ and $PP^*_{wu}(RF^*_{field}(\Pi)) \cong \Pi$. Translating $T$ into the language of fields gives a finite set $T'$ true in $\mathbb{R}$, and the bi-interpretation shows that $T' \cup \mathrm{PF} \models \varphi$ iff $T \cup \mathrm{WU} \models \forall \ell_0, m_0, Z_0\,(\mathit{Par}(\ell_0, m_0, Z_0) \to \varphi^{wu})$, where $\mathrm{PF}$ is the theory of Pythagorean fields of characteristic $0$ and $\mathit{Par}$ says the parameters form a coordinate frame. By Ziegler's theorem $T' \cup \mathrm{PF}$ is undecidable, and the translation is computable. A good expansion links a page for the bi-interpretation of metric Wu planes with Pythagorean fields of characteristic $0$ (Theorem 1 of the source) and the equivalence (3) it yields.
+The Cartesian plane construction and the framed incidence construction specify the structures $PP^*_{wu}(F)$ and $RF^*_{field}(\Pi)$. Theorem 1 still supplies the class-preservation claims: the former is a metric Wu plane when $F$ is a characteristic-zero Pythagorean field (a field in which each sum of two squares is a square), and the latter is a characteristic-zero Pythagorean field when $\Pi$ is a metric Wu plane. The definable round-trip isomorphisms $RF^*_{field}(PP^*_{wu}(F))\cong F$ and $PP^*_{wu}(RF^*_{field}(\Pi))\cong\Pi$ also remain to be accounted for, including changes of frame and preservation of orthogonality in the plane reconstruction.
+
+Equation (2) gives the finite translated set $T'=\{\theta^{field}:\theta\in T\}$ and shows that it holds in $\mathbb R$, since $\Pi_{\mathbb R}=PP^*_{wu}(\mathbb R)$ satisfies $T$. The reverse direction of interpretation requires the computable field-to-plane translation $\varphi\mapsto\varphi^{wu}$ and its truth condition (1), with a universal guard over the frames. Here $\mathit{Par}(\ell_0,m_0,Z_0)$ means that the two lines meet in exactly one point and $Z_0$ is on neither. The remaining entailment step is equation (3): for every field sentence $\varphi$,
+
+$$
+T'\cup\mathrm{PF}\models\varphi \quad\Longleftrightarrow\quad T\cup\mathrm{WU}\models\forall \ell_0,m_0,Z_0\,\bigl(\mathit{Par}(\ell_0,m_0,Z_0)\to\varphi^{wu}\bigr),
+$$
+
+where $\mathrm{PF}$ is the first-order theory of characteristic-zero Pythagorean fields. Ziegler's theorem applies on the field side by including the finite field and Pythagorean axioms among the real-field truths and using the characteristic-zero clause. The computable guarded translation in (3) transfers that undecidability to the geometric theory.
 
 ## Sources
 
