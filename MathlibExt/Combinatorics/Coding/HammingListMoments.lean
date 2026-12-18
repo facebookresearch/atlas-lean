@@ -41,8 +41,8 @@ finite alphabet, take all centers whose radius-$e$ closed Hamming balls contain 
 For the empty set this gives every center.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§8.1, proof of Lemma 8.1.2, p. 161, counts centers for one codeword; the simultaneous covering
-set for an arbitrary sublist is defined here. -/
+§8.1, proof of Lemma 8.1.2, pp. 161–162, uses the mean number of codewords in the closed ball
+around a uniform center; the simultaneous covering set for an arbitrary sublist is defined here. -/
 def covering (T : Finset (I → F)) (e : ℕ) : Finset (I → F) :=
   univ.filter fun y ↦ ∀ c ∈ T, hammingDist c y ≤ e
 
