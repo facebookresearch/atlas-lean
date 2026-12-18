@@ -9,7 +9,7 @@ Work in the $\mathrm{TC}^0$-Frege and $\mathrm{AC}^0$-Frege sequent calculi of B
 The source's claims beyond the statement above.
 
 - If a $\mathrm{TC}^0$ formula $A$ has size polynomial in $n$ and all of its threshold and parity connectives have fan-in $\operatorname{polylog} n$, then every $\mathrm{AC}^0$ translation $A'$ of $A$ has size polynomial in $n$ (Bonet et al. 2004, Section 6, p. 59).
-- Because Lemma 6.2 is the only place in the proof of Theorem 6.1 that uses the particular definitions of $\mathrm{TH}_t$ and $\mathrm{PARITY}_b$, the simulation holds for any $\mathrm{AC}^0$ translation that replaces every threshold and parity connective with $\mathrm{AC}^0$ formulas satisfying the permutation-invariance property of Lemma 6.2 (Bonet et al. 2004, Section 6, p. 62).
+- The argument for Theorem 6.1 inspects the concrete circuits defining $\mathrm{TH}_t$ and $\mathrm{PARITY}_b$ solely while establishing Lemma 6.2; consequently, any alternative constant-depth substitution for threshold and parity gates whose permutation invariance can be proved as in Lemma 6.2 yields the same simulation (Bonet et al. 2004, Section 6, p. 62).
 
 ## Expansion
 
