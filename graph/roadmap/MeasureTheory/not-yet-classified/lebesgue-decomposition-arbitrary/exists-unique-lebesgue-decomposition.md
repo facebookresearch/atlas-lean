@@ -2,7 +2,8 @@
 
 **Lebesgue decomposition of a vector measure of finite total variation with respect to an
 arbitrary positive measure.** Let $(X, \mathcal{S})$ be a measurable space, let $V$ be a normed
-additive commutative group, and let $\nu$ be a countably additive set function on $\mathcal{S}$ with
+additive commutative group, and let $\nu$ be a countably additive set function on $\mathcal{S}$,
+vanishing at $\varnothing$, with
 values in $V$ (for every disjoint sequence in $\mathcal{S}$ the series of values converges
 unconditionally to the value on the union) whose total variation measure $|\nu|$ is finite, where
 for $E\in\mathcal{S}$, $|\nu|(E) = \sup \sum_{k=1}^n \|\nu(E_k)\|$ over all finite families
@@ -18,4 +19,4 @@ countably additive set functions on $\mathcal{S}$ with values in $V$ such that
 
 ## Sources
 
-- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
