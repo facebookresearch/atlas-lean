@@ -235,7 +235,7 @@ public theorem convergentVec_triangle_latticePoints {a n m : ℕ} (ha : 1 ≤ a)
   have hcols : latticeParallelogram v' w ∩ latticePoints = {0, v', w, v' + w} ∧
       ∀ p ∈ latticePoints, ∃ s t : ℤ, p = (s : ℝ) • v' + (t : ℝ) • w := by
     simpa only [v', w, x, show (i : ℤ) - 2 + 1 = (i : ℤ) - 1 by omega] using
-      (convergentVec_parallelogram_latticePoints ha han hm (i := (i : ℤ) - 2) (by omega) (by omega))
+      (convergentVec_parallelogram_latticePoints ha hm (i := (i : ℤ) - 2) (by omega) (by omega))
   have hlattice : f '' latticePoints = latticePoints := by
     have hu : v' ∈ latticeParallelogram v' w ∩ latticePoints := by rw [hcols.1]; simp
     have hw : w ∈ latticeParallelogram v' w ∩ latticePoints := by rw [hcols.1]; simp

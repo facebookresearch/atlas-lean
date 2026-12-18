@@ -124,9 +124,8 @@ private theorem latticePoints_of_unit_det (a b c d e : ℤ) (h : e * (a * d - b 
 
 end convergentVec_parallelogram_latticePoints
 
-set_option linter.unusedVariables false in
-/-- **Lattice points of the parallelogram of two consecutive convergent vectors.** Let
-$1 \le a < n$ be integers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction
+/-- **Lattice points of the parallelogram of two consecutive convergent vectors.** Let $a \ge 1$
+and $n$ be natural numbers, let $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction
 of $n / a$, where $m$ is the least index at which it terminates, and let $v_i$ be its convergent
 vectors. For every integer $i$ with $-2 \le i < m$, the lattice points of the parallelogram
 spanned by $v_i$ and $v_{i+1}$ are exactly $0$, $v_i$, $v_{i+1}$ and $v_i + v_{i+1}$, and every
@@ -134,9 +133,11 @@ point of $\mathbb{Z}^2$ equals $s v_i + t v_{i+1}$ for some integers $s$ and $t$
 
 Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
 between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Theorem 4 (`integers-2026-A10-thm-4`). -/
-public theorem convergentVec_parallelogram_latticePoints {a n m : ℕ} (ha : 1 ≤ a)
-    (han : a < n) (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m)
+Theorem 4 (`integers-2026-A10-thm-4`).
+The source assumes $a < n$; the general case for any $a \ge 1$ and $n \in \mathbb{N}$ is derived
+here (`_ha` is retained to guard the rational denominator `a`). -/
+public theorem convergentVec_parallelogram_latticePoints {a n m : ℕ} (_ha : 1 ≤ a)
+    (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m)
     {i : ℤ} (hi : -2 ≤ i) (him : i < m) :
     latticeParallelogram (convergentVec ((n : ℚ) / a) i) (convergentVec ((n : ℚ) / a) (i + 1)) ∩
         latticePoints =
