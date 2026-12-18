@@ -15,7 +15,7 @@ Let $n\ge1$. On complex $L^2(\mathbb R^n)$, give the negative Laplacian $H_0=-\s
 
 ## Expansion
 
-- Prove that an operator unitarily equivalent to a [self-adjoint](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md) operator is self-adjoint (stated without proof in Teschl, 2014, §3.1, after (3.34), p. 105).
+- Prove that if $U$ is unitary with $UA=\tilde AU$ and $U\mathfrak D(A)=\mathfrak D(\tilde A)$, and $A$ is [self-adjoint](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md), then $\tilde A$ is self-adjoint (stated without proof in Teschl, 2014, §3.1, (3.34) and the sentence after it, p. 105).
 
 ## Sources
 
