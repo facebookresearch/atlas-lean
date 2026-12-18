@@ -16,11 +16,11 @@ Both algorithms are stochastic gradient methods for $\mathrm{MSPBE}(\theta) = (b
 
 ## Depends on
 
-- [Tabular Q-learning and TD(0) converge](../tabular-q-learning-and-td-converge.md)
+- [Discounted TD(0) with sampled rewards and transitions converges](../sampled-discounted-td0-converges.md)
 
 ## Proof depends on
 
-- [Tabular Q-learning and TD(0) converge](../tabular-q-learning-and-td-converge.md)
+- [Discounted TD(0) with sampled rewards and transitions converges](../sampled-discounted-td0-converges.md)
 
 ## Sources
 
