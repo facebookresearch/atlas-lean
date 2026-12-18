@@ -23,6 +23,7 @@ $K$, so $H_{\mathcal{O}}$ is irreducible over $\mathbb{Q}$ too.
 
 - [Integer coefficients of the class equation of an imaginary quadratic order](class-equation-integer-coefficients.md)
 - [Lattices that are proper ideals](../../../../Analysis/special-functions/elliptic-functions/complex-multiplication-of-period-lattices/is-proper-ideal.md)
+- [Ring Class Field](ring-class-field.md)
 
 ## Proof depends on
 
