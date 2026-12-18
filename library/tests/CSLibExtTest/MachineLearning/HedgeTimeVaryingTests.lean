@@ -12,9 +12,9 @@ import CSLibExt.MachineLearning.HedgeTimeVarying
 /-!
 # Tests for exponential weights with time-varying learning rates
 
-* **Basic values:** the cumulative loss of a constant loss, the weights of the first round, and the
-  potential of the zero vector.
-* **Lemma 2.3** on equal distances, where both sides are `0`.
+* **Basic values:** the cumulative loss of a constant loss (the cumulative loss of Follow the
+  Leader's module), the weights of the first round, and the potential of the zero vector.
+* **Lemma 2.3** at zero distances, where the left side is `0`.
 * **Theorem 2.3** for two experts and one round, and for the absolute loss on `[0, 1]`.
 * **Theorem 2.4** for the absolute loss, and **Corollary 2.4** for the absolute loss and a positive
   loss of the chosen expert.
@@ -31,6 +31,7 @@ import CSLibExt.MachineLearning.HedgeTimeVarying
 namespace CSLibExtTest.MachineLearning.HedgeTimeVarying
 
 open Finset Real Cslib.MachineLearning.Hedge Cslib.MachineLearning.ExponentialWeights
+open Cslib.MachineLearning.FollowTheLeader (cumLoss)
 
 /-- A constant loss `c` accumulates to `t c` before round `t`. -/
 example (c : ℝ) (t : ℕ) (i : Fin 3) : cumLoss (fun _ _ ↦ c) t i = t * c := by
@@ -38,7 +39,7 @@ example (c : ℝ) (t : ℕ) (i : Fin 3) : cumLoss (fun _ _ ↦ c) t i = t * c :=
 
 /-- In the first round all weights are `1`. -/
 example (η : ℕ → ℝ) (ℓ : ℕ → Fin 3 → ℝ) (i : Fin 3) : tvWeights η ℓ 0 i = 1 := by
-  simp [tvWeights, cumLoss_zero]
+  simp [tvWeights, cumLoss]
 
 /-- The potential of the zero vector is `0`. -/
 example (x : ℝ) : potential (0 : Fin 4 → ℝ) x = 0 := potential_zero x

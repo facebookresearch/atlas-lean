@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import CSLibExt.MachineLearning.FollowTheLeader
 public import CSLibExt.MachineLearning.HedgeHoeffding
 public import Mathlib.Analysis.Convex.Combination
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -32,8 +33,8 @@ expert's loss.
 
 ## Main definitions
 
-* The cumulative losses of the experts, the weights of each round, and the sum over the rounds of
-  the weighted mean of the experts' losses.
+* The weights of each round, computed from the experts' cumulative losses, and the sum over the
+  rounds of the weighted mean of the experts' losses.
 * The potential $\Phi(S, x) = (\ln \sum_i e^{-x S_i} - \ln N) / x$ of a vector $S$ of cumulative
   losses.
 * The forecaster's prediction and its cumulative loss.
@@ -65,8 +66,7 @@ source's rates $\sqrt{8 \ln N / t}$ are $\sqrt{8 \ln N / (t + 1)}$ here.
 
 The definitions are total, with $x / 0 = 0$ and $\ln 0 = 0$. The potential is $0$ at the rate $0$
 and when there are no experts. With no experts, the weighted mean of the losses is $0$ and the
-forecaster predicts the zero vector, so its loss is $\sum_{t < T} \ell(0, y_t)$, which need not be
-$0$.
+forecaster predicts the zero vector, so its loss is $\sum_{t < T} \ell(0, y_t)$.
 
 ## References
 
@@ -80,6 +80,7 @@ $0$.
 @[expose] public section
 
 open Finset Real Cslib.MachineLearning.Hedge
+open Cslib.MachineLearning.FollowTheLeader (cumLoss cumLoss_succ)
 
 namespace Cslib.MachineLearning.ExponentialWeights
 
@@ -90,8 +91,8 @@ variable {n : ℕ}
 /-- **Potential of exponential weights.** For cumulative losses $S_1, \dots, S_N$ of $N$ experts and
 a rate $x$, the potential is
 $$\Phi(S, x) = \frac{1}{x} \Big(\ln \sum_{i=1}^{N} e^{-x S_i} - \ln N\Big),$$
-with the conventions $x / 0 = 0$ and $\ln 0 = 0$: it is $0$ at the rate $x = 0$, whatever $S$
-(a convention, not the limit as $x \to 0$), and it is $0$ when $N = 0$. -/
+with the conventions $x / 0 = 0$ and $\ln 0 = 0$, so that it is $0$ at the rate $x = 0$ and when
+$N = 0$. -/
 noncomputable def potential (S : Fin n → ℝ) (x : ℝ) : ℝ :=
   (Real.log (∑ i, Real.exp (-x * S i)) - Real.log n) / x
 
@@ -111,8 +112,10 @@ private theorem log_sum_exp_zero (S : Fin n → ℝ) :
     Real.log (∑ i, Real.exp (-(0 : ℝ) * S i)) = Real.log n := by
   simp
 
-/-- **The potential of exponential weights is nondecreasing in the rate.** For $N \ge 1$,
-cumulative losses $S_1, \dots, S_N$ and rates $0 < x \le y$, $\Phi(S, x) \le \Phi(S, y)$. -/
+/-- **The potential of exponential weights is nondecreasing in a positive rate.** Let $N \ge 1$, let
+$S_1, \dots, S_N$ be cumulative losses, and for a rate $x > 0$ let
+$\Phi(S, x) = \frac{1}{x} \big(\ln \sum_{i=1}^{N} e^{-x S_i} - \ln N\big)$. Then
+$\Phi(S, x) \le \Phi(S, y)$ for all positive rates $0 < x \le y$. -/
 theorem potential_mono (hn : 0 < n) (S : Fin n → ℝ) {x y : ℝ} (hx : 0 < x) (hxy : x ≤ y) :
     potential S x ≤ potential S y := by
   have h := (convexOn_log_sum_exp_neg_mul hn S).secant_mono (a := 0) (Set.mem_univ _)
@@ -122,8 +125,10 @@ theorem potential_mono (hn : 0 < n) (S : Fin n → ℝ) {x y : ℝ} (hx : 0 < x)
 theorem potential_zero (x : ℝ) : potential (0 : Fin n → ℝ) x = 0 := by
   simp [potential]
 
-/-- **The potential of exponential weights bounds the loss of every expert.** For cumulative
-losses $S_1, \dots, S_N$, a rate $x > 0$ and every expert $i$, $-\Phi(S, x) \le \ln N / x + S_i$. -/
+/-- **The potential of exponential weights bounds the loss of every expert.** Let
+$S_1, \dots, S_N$ be cumulative losses, $x > 0$ a rate and
+$\Phi(S, x) = \frac{1}{x} \big(\ln \sum_{i=1}^{N} e^{-x S_i} - \ln N\big)$. Then
+$-\Phi(S, x) \le \ln N / x + S_i$ for every expert $i$. -/
 theorem neg_potential_le (S : Fin n → ℝ) {x : ℝ} (hx : 0 < x) (i : Fin n) :
     -potential S x ≤ Real.log n / x + S i := by
   have hle : Real.exp (-x * S i) ≤ ∑ j, Real.exp (-x * S j) :=
@@ -134,10 +139,12 @@ theorem neg_potential_le (S : Fin n → ℝ) {x : ℝ} (hx : 0 < x) (i : Fin n) 
   rw [potential, ← neg_div, div_add' _ _ _ hx.ne', div_le_div_iff_of_pos_right hx]
   linarith
 
-/-- **One round of exponential weights lowers the potential.** Let $N \ge 1$, let $S_1, \dots, S_N$
-be cumulative losses, $\ell_1, \dots, \ell_N$ the losses of a round, $x > 0$ a rate and $r$, $c$
-reals. Write $W = \sum_i e^{-x S_i}$ and $W' = \sum_i e^{-x (S_i + \ell_i)}$ for the total weights
-before and after the round. If $W' \le W e^{-x r + x^2 c}$, then
+/-- **A one-round bound on the potential difference of exponential weights.** Let $N \ge 1$, let
+$S_1, \dots, S_N$ be cumulative losses, $\ell_1, \dots, \ell_N$ the losses of a round, $x > 0$ a
+rate and $r$, $c$ reals, and let
+$\Phi(T, x) = \frac{1}{x} \big(\ln \sum_{i=1}^{N} e^{-x T_i} - \ln N\big)$ for $T \in \mathbb{R}^N$.
+Write $W = \sum_i e^{-x S_i}$ and $W' = \sum_i e^{-x (S_i + \ell_i)}$ for the total weights before
+and after the round. If $W' \le W e^{-x r + x^2 c}$, then
 $r \le \Phi(S, x) - \Phi(S + \ell, x) + x c$. -/
 theorem potential_round_le {S ℓ : Fin n → ℝ} {x r c : ℝ} (hn : 0 < n) (hx : 0 < x)
     (hstep : total (update x (fun i ↦ Real.exp (-x * S i)) ℓ) ≤
@@ -203,11 +210,6 @@ theorem log_sum_exp_div_le (hn : 0 < n) {α β : ℝ} (hα : 0 < α) (hαβ : α
 
 /-! ### Exponential weights with time-varying learning rates -/
 
-/-- **Cumulative loss of an expert.** For losses $\ell_{s,i}$ of $N$ experts in rounds
-$s = 0, 1, \dots$, expert $i$ accumulates before round $t$ the loss
-$\sum_{s=0}^{t-1} \ell_{s,i}$. -/
-def cumLoss (ℓ : ℕ → Fin n → ℝ) (t : ℕ) (i : Fin n) : ℝ := ∑ s ∈ range t, ℓ s i
-
 /-- **Weights of exponential weights with time-varying rates.** For losses $\ell_{s,i}$ of $N$
 experts in rounds $s = 0, 1, \dots$ and rates $\eta_0, \eta_1, \dots$, the weight of expert $i$ in
 round $t$ is $\exp\big(-\eta_t \sum_{s=0}^{t-1} \ell_{s,i}\big)$, a positive number: round $t$
@@ -215,22 +217,23 @@ reweights all earlier losses with its own rate $\eta_t$. -/
 noncomputable def tvWeights (η : ℕ → ℝ) (ℓ : ℕ → Fin n → ℝ) (t : ℕ) : Fin n → ℝ :=
   fun i ↦ Real.exp (-η t * cumLoss ℓ t i)
 
-/-- **Loss of exponential weights with time-varying rates.** For losses $\ell_{s,i}$ of $N$ experts
-in rounds $s = 0, 1, \dots$ and rates $\eta_0, \eta_1, \dots$, let $w_{t,i}$ be the weights of round
-$t$. The loss over the rounds $0, \dots, T - 1$ is
+/-- **Sum of the weighted mean losses of exponential weights with time-varying rates.** For losses
+$\ell_{s,i}$ of $N$ experts in rounds $s = 0, 1, \dots$ and rates $\eta_0, \eta_1, \dots$, let
+$w_{t,i} = \exp\big(-\eta_t \sum_{s=0}^{t-1} \ell_{s,i}\big)$ be the weights of round $t$. The sum
+of the weighted mean losses over the rounds $0, \dots, T - 1$ is
 $$\sum_{t=0}^{T-1} \frac{\sum_{i=1}^{N} w_{t,i} \ell_{t,i}}{\sum_{j=1}^{N} w_{t,j}}.$$
 For $N \ge 1$ the weights have a positive total, so each term is the mean of the round's losses
-under the weights. For $N = 0$ each term is $0 / 0 = 0$, and the loss is $0$. -/
+under the weights. For $N = 0$ each term is $0 / 0 = 0$, and the sum is $0$. -/
 noncomputable def tvAlgLoss (η : ℕ → ℝ) (ℓ : ℕ → Fin n → ℝ) (T : ℕ) : ℝ :=
   ∑ t ∈ range T, roundLoss (tvWeights η ℓ t) (ℓ t)
 
-theorem cumLoss_zero (ℓ : ℕ → Fin n → ℝ) : cumLoss ℓ 0 = 0 := by
+private theorem cumLoss_zero_eq (ℓ : ℕ → Fin n → ℝ) : cumLoss ℓ 0 = 0 := by
   funext i
   simp [cumLoss]
 
-theorem cumLoss_succ (ℓ : ℕ → Fin n → ℝ) (t : ℕ) : cumLoss ℓ (t + 1) = cumLoss ℓ t + ℓ t := by
-  funext i
-  simp [cumLoss, sum_range_succ]
+private theorem cumLoss_succ_eq (ℓ : ℕ → Fin n → ℝ) (t : ℕ) :
+    cumLoss ℓ (t + 1) = cumLoss ℓ t + ℓ t :=
+  funext (cumLoss_succ ℓ t)
 
 theorem tvWeights_pos (η : ℕ → ℝ) (ℓ : ℕ → Fin n → ℝ) (t : ℕ) (i : Fin n) :
     0 < tvWeights η ℓ t i :=
@@ -252,24 +255,27 @@ theorem tvAlgLoss_le_of_step (hn : 0 < n) {η : ℕ → ℝ} (hη : ∀ t, 0 < �
     induction T with
     | zero =>
       intro x _ _
-      simp [tvAlgLoss, cumLoss_zero, potential_zero]
+      simp [tvAlgLoss, cumLoss_zero_eq, potential_zero]
     | succ T ih =>
       intro x hx hxle
       have ih' := ih (η T) (hη T) fun t ht ↦ hanti ht.le
       have hround := potential_round_le hn (hη T) (hstep T)
       have hmono := potential_mono hn (cumLoss ℓ (T + 1)) hx (hxle T (Nat.lt_succ_self T))
-      rw [cumLoss_succ] at hmono ⊢
+      rw [cumLoss_succ_eq] at hmono ⊢
       simp only [tvAlgLoss, sum_range_succ] at ih' ⊢
       linarith
   have h := claim T (η (T - 1)) (hη _) fun t ht ↦ hanti (by omega)
   have hfin := neg_potential_le (cumLoss ℓ T) (hη (T - 1)) i
   linarith
 
-/-- **Loss bound of exponential weights with non-increasing rates.** Let $N \ge 1$, let the losses
-$\ell_{t,i}$ of $N$ experts in rounds $t = 0, 1, \dots$ lie in $[0, 1]$, and let the rates
-$\eta_0 \ge \eta_1 \ge \dots$ be positive. Then for every $T \ge 1$ and every expert $i$, the loss
-of exponential weights run with these rates over the rounds $0, \dots, T - 1$ is at most
-$$\sum_{t=0}^{T-1} \ell_{t,i} + \frac{\ln N}{\eta_{T-1}} + \frac{1}{8} \sum_{t=0}^{T-1} \eta_t.$$ -/
+/-- **Bound on the weighted mean losses of exponential weights with non-increasing rates.** Let
+$N \ge 1$, let the losses $\ell_{t,i}$ of $N$ experts in rounds $t = 0, 1, \dots$ lie in $[0, 1]$,
+let the rates $\eta_0 \ge \eta_1 \ge \dots$ be positive, and let
+$w_{t,i} = \exp\big(-\eta_t \sum_{s=0}^{t-1} \ell_{s,i}\big)$. Then for every $T \ge 1$ and every
+expert $i$,
+$$\sum_{t=0}^{T-1} \frac{\sum_{j=1}^{N} w_{t,j} \ell_{t,j}}{\sum_{j=1}^{N} w_{t,j}} \le
+  \sum_{t=0}^{T-1} \ell_{t,i} + \frac{\ln N}{\eta_{T-1}} + \frac{1}{8} \sum_{t=0}^{T-1} \eta_t.$$
+The left side is a sum of weighted mean losses, not a loss at weighted mean predictions. -/
 theorem tvAlgLoss_le (hn : 0 < n) {η : ℕ → ℝ} (hη : ∀ t, 0 < η t) (hanti : Antitone η)
     (ℓ : ℕ → Fin n → ℝ) (hℓ : ∀ t i, ℓ t i ∈ Set.Icc (0 : ℝ) 1) {T : ℕ} (hT : 0 < T)
     (i : Fin n) :
@@ -317,11 +323,14 @@ private theorem tuned_bound {L T : ℝ} (hL : 0 < L) (hT : 0 < T) :
   have hpos : 0 ≤ Real.sqrt T * Real.sqrt L / Real.sqrt 2 := by positivity
   linarith
 
-/-- **Loss bound of exponential weights for the rates $\sqrt{8 \ln N / (t + 1)}$.** Let $N \ge 2$
-and let the losses $\ell_{t,i}$ of $N$ experts in rounds $t = 0, 1, \dots$ lie in $[0, 1]$. With the
-rates $\eta_t = \sqrt{8 \ln N / (t + 1)}$, for every $T \ge 1$ and every expert $i$, the loss of
-exponential weights over the rounds $0, \dots, T - 1$ is at most
-$$\sum_{t=0}^{T-1} \ell_{t,i} + 2 \sqrt{\frac{T}{2} \ln N} + \sqrt{\frac{\ln N}{8}}.$$ -/
+/-- **Bound on the weighted mean losses of exponential weights for the rates
+$\sqrt{8 \ln N / (t + 1)}$.** Let $N \ge 2$, let the losses $\ell_{t,i}$ of $N$ experts in rounds
+$t = 0, 1, \dots$ lie in $[0, 1]$, and let
+$w_{t,i} = \exp\big(-\eta_t \sum_{s=0}^{t-1} \ell_{s,i}\big)$ with the rates
+$\eta_t = \sqrt{8 \ln N / (t + 1)}$. Then for every $T \ge 1$ and every expert $i$,
+$$\sum_{t=0}^{T-1} \frac{\sum_{j=1}^{N} w_{t,j} \ell_{t,j}}{\sum_{j=1}^{N} w_{t,j}} \le
+  \sum_{t=0}^{T-1} \ell_{t,i} + 2 \sqrt{\frac{T}{2} \ln N} + \sqrt{\frac{\ln N}{8}}.$$
+The left side is a sum of weighted mean losses, not a loss at weighted mean predictions. -/
 theorem tvAlgLoss_le_sqrt (hn : 2 ≤ n) (ℓ : ℕ → Fin n → ℝ)
     (hℓ : ∀ t i, ℓ t i ∈ Set.Icc (0 : ℝ) 1) {T : ℕ} (hT : 0 < T) (i : Fin n) :
     tvAlgLoss (fun t ↦ Real.sqrt (8 * Real.log n / (t + 1))) ℓ T ≤
@@ -380,21 +389,22 @@ noncomputable def prediction (η : ℕ → ℝ) (loss : E → Y → ℝ) (f : �
     (t : ℕ) : E :=
   univ.centerMass (tvWeights η (fun s i ↦ loss (f s i) (y s)) t) (f t)
 
-/-- **Loss of the exponentially weighted average forecaster.** For a loss
-$\ell : E \times \mathcal{Y} \to \mathbb{R}$ on a real vector space $E$, predictions $f_{t,i} \in E$
-of $N$ experts, outcomes $y_t$ and rates $\eta_t$ in rounds $t = 0, 1, \dots$, the loss of the
+/-- **Loss of the exponentially weighted average forecaster.** For a real vector space $E$, a set
+$\mathcal{Y}$ of outcomes, a loss $\ell : E \times \mathcal{Y} \to \mathbb{R}$, predictions
+$f_{t,i} \in E$ of $N$ experts, outcomes $y_t \in \mathcal{Y}$ and rates $\eta_t$ in rounds
+$t = 0, 1, \dots$, the loss of the
 exponentially weighted average forecaster over the rounds $0, \dots, T - 1$ is
 $\sum_{t=0}^{T-1} \ell(\hat p_t, y_t)$, where $\hat p_t$ is its prediction in round $t$. For $N = 0$
-the prediction is the zero vector, so this loss is $\sum_{t=0}^{T-1} \ell(0, y_t)$, which need not
-be
-$0$. -/
+the prediction is the zero vector, so this loss is $\sum_{t=0}^{T-1} \ell(0, y_t)$. -/
 noncomputable def forecasterLoss (η : ℕ → ℝ) (loss : E → Y → ℝ) (f : ℕ → Fin n → E)
     (y : ℕ → Y) (T : ℕ) : ℝ :=
   ∑ t ∈ range T, loss (prediction η loss f y t) (y t)
 
 /-- **The forecaster's prediction lies in every convex set containing the experts' predictions.**
-Let $N \ge 1$ and let $\mathcal{D}$ be a convex set in a real vector space that contains every
-expert prediction $f_{t,i}$. Then for every loss and all rates, each prediction $\hat p_t$ of the
+Let $N \ge 1$, let $\mathcal{D}$ be a convex set in a real vector space $E$, let $\mathcal{Y}$ be a
+set of outcomes, and let $f_{t,i} \in \mathcal{D}$ be the predictions of $N$ experts and
+$y_t \in \mathcal{Y}$ the outcomes in rounds $t = 0, 1, \dots$. Then for every loss
+$\ell : E \times \mathcal{Y} \to \mathbb{R}$ and all rates, each prediction $\hat p_t$ of the
 exponentially weighted average forecaster lies in $\mathcal{D}$. -/
 theorem prediction_mem (hn : 0 < n) {D : Set E} (hD : Convex ℝ D) (η : ℕ → ℝ)
     (loss : E → Y → ℝ) (f : ℕ → Fin n → E) (hf : ∀ t i, f t i ∈ D) (y : ℕ → Y) (t : ℕ) :
@@ -403,12 +413,16 @@ theorem prediction_mem (hn : 0 < n) {D : Set E} (hD : Convex ℝ D) (η : ℕ �
     (sum_pos (fun i _ ↦ tvWeights_pos _ _ _ i) ⟨⟨0, hn⟩, mem_univ _⟩) fun i _ ↦ hf t i
 
 /-- **The forecaster loses at most the weighted mean of the experts' losses.** Let $N \ge 1$, let
-$\mathcal{D}$ be a convex set in a real vector space that contains every expert prediction
-$f_{t,i}$, and let the loss $p \mapsto \ell(p, y)$ be convex on $\mathcal{D}$ for every outcome $y$.
-Then for all rates and every $T$, the loss of the exponentially weighted average forecaster over the
-rounds $0, \dots, T - 1$ is at most
-$$\sum_{t=0}^{T-1} \frac{\sum_{i=1}^{N} w_{t,i} \ell(f_{t,i}, y_t)}{\sum_{j=1}^{N} w_{t,j}},$$
-where $w_{t,i}$ are the forecaster's weights in round $t$. -/
+$\mathcal{D}$ be a convex set in a real vector space $E$, let $\mathcal{Y}$ be a set of outcomes,
+and let $\ell : E \times \mathcal{Y} \to \mathbb{R}$ be a loss such that $p \mapsto \ell(p, y)$ is
+convex on $\mathcal{D}$ for every $y \in \mathcal{Y}$. Let $f_{t,i} \in \mathcal{D}$ be the
+predictions of $N$ experts, $y_t \in \mathcal{Y}$ the outcomes and $\eta_t$ the rates in rounds
+$t = 0, 1, \dots$, and let $w_{t,i} = \exp\big(-\eta_t \sum_{s=0}^{t-1} \ell(f_{s,i}, y_s)\big)$.
+Then for every $T$,
+$$\sum_{t=0}^{T-1} \ell(\hat p_t, y_t) \le
+  \sum_{t=0}^{T-1} \frac{\sum_{i=1}^{N} w_{t,i} \ell(f_{t,i}, y_t)}{\sum_{j=1}^{N} w_{t,j}},$$
+where $\hat p_t$ is the prediction of the exponentially weighted average forecaster in round $t$:
+its loss is at most the sum of the weighted mean losses of the experts. -/
 theorem forecasterLoss_le_tvAlgLoss (hn : 0 < n) {D : Set E} (η : ℕ → ℝ) (loss : E → Y → ℝ)
     (hconv : ∀ y, ConvexOn ℝ D fun p ↦ loss p y) (f : ℕ → Fin n → E) (hf : ∀ t i, f t i ∈ D)
     (y : ℕ → Y) (T : ℕ) :
@@ -422,15 +436,17 @@ theorem forecasterLoss_le_tvAlgLoss (hn : 0 < n) {D : Set E} (η : ℕ → ℝ) 
   simp only [centerMass, roundLoss, total, Function.comp_apply, smul_eq_mul]
   rw [inv_mul_eq_div]
 
-/-- **Regret of the exponentially weighted average forecaster with rates $\sqrt{8 \ln N / t}$.**
-Let $N \ge 2$ be a number of experts, let $\mathcal{D}$ be a convex set in a real vector space,
-and let $\ell$ be a loss with values in $[0, 1]$ on $\mathcal{D} \times \mathcal{Y}$ that is convex
-in its first argument on $\mathcal{D}$. Run the exponentially weighted average forecaster with the
-rates $\eta_t = \sqrt{8 \ln N / (t + 1)}$ in rounds $t = 0, 1, \dots$. Then for every $n \ge 1$, all
-expert predictions in $\mathcal{D}$, all outcomes and every expert $i$,
+/-- **Regret of the exponentially weighted average forecaster with rates
+$\sqrt{8 \ln N / (t + 1)}$.** Let $N \ge 2$ be a number of experts, let $\mathcal{D}$ be a convex
+set in a real vector space $E$, let $\mathcal{Y}$ be a set of outcomes, and let
+$\ell : E \times \mathcal{Y} \to \mathbb{R}$ be a loss with values in $[0, 1]$ on
+$\mathcal{D} \times \mathcal{Y}$ that is convex in its first argument on $\mathcal{D}$. Run the
+exponentially weighted average forecaster with the rates $\eta_t = \sqrt{8 \ln N / (t + 1)}$ in
+rounds $t = 0, 1, \dots$. Then for every $n \ge 1$, all expert predictions
+$f_{t,i} \in \mathcal{D}$, all outcomes $y_t \in \mathcal{Y}$ and every expert $i$,
 $$\hat L_n - L_{i,n} \le 2 \sqrt{\frac{n}{2} \ln N} + \sqrt{\frac{\ln N}{8}},$$
-where $\hat L_n$ and $L_{i,n}$ are the forecaster's loss and expert $i$'s loss over the rounds
-$0, \dots, n - 1$.
+where $\hat L_n = \sum_{t=0}^{n-1} \ell(\hat p_t, y_t)$ with $\hat p_t$ the forecaster's prediction
+in round $t$, and $L_{i,n} = \sum_{t=0}^{n-1} \ell(f_{t,i}, y_t)$ is the loss of expert $i$.
 
 Source: [N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (Section 2.3,
 Theorem 2.3, p. 17)][cesabianchi2006prediction], which numbers the rounds from $1$, with the rates
@@ -448,13 +464,15 @@ theorem forecasterLoss_le (hn : 2 ≤ n) {D : Set E} (loss : E → Y → ℝ)
 
 /-- **Loss bound of the exponentially weighted average forecaster in terms of the best expert's
 loss.** Let $N \ge 1$ be a number of experts, let $\mathcal{D}$ be a convex set in a real vector
-space, let $\ell$ be a loss with values in $[0, 1]$ on $\mathcal{D} \times \mathcal{Y}$ that is
-convex in its first argument on $\mathcal{D}$, and let $\eta > 0$. Run the exponentially weighted
-average forecaster with the constant rate $\eta$. Then for every $n$, all expert predictions in
-$\mathcal{D}$, all outcomes and every expert $i$,
+space $E$, let $\mathcal{Y}$ be a set of outcomes, and let
+$\ell : E \times \mathcal{Y} \to \mathbb{R}$ be a loss with values in $[0, 1]$ on
+$\mathcal{D} \times \mathcal{Y}$ that is convex in its first argument on $\mathcal{D}$. Let
+$\eta > 0$ and run the exponentially weighted average forecaster with the constant rate $\eta$. Then
+for every $n$, all expert predictions $f_{t,i} \in \mathcal{D}$, all outcomes $y_t \in \mathcal{Y}$
+and every expert $i$,
 $$\hat L_n \le \frac{\eta L_{i,n} + \ln N}{1 - e^{-\eta}},$$
-where $\hat L_n$ and $L_{i,n}$ are the forecaster's loss and expert $i$'s loss over the first $n$
-rounds.
+where $\hat L_n = \sum_{t=0}^{n-1} \ell(\hat p_t, y_t)$ with $\hat p_t$ the forecaster's prediction
+in round $t$, and $L_{i,n} = \sum_{t=0}^{n-1} \ell(f_{t,i}, y_t)$ is the loss of expert $i$.
 
 Source: [N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (Section 2.4,
 Theorem 2.4, p. 21)][cesabianchi2006prediction], which states the bound for the best expert. -/
@@ -476,13 +494,13 @@ theorem forecasterLoss_le_of_const (hn : 0 < n) {D : Set E} (loss : E → Y → 
       n * Real.exp (-(1 - Real.exp (-η)) * tvAlgLoss (fun _ ↦ η) ℓ T) := by
     intro T
     induction T with
-    | zero => simp [total, tvWeights, cumLoss_zero, tvAlgLoss]
+    | zero => simp [total, tvWeights, cumLoss_zero_eq, tvAlgLoss]
     | succ T ih =>
       have hstep := total_update_le (η := η) (tvWeights_pos (fun _ ↦ η) ℓ T) hn
         (fun j ↦ (hℓ T j).1) (fun j ↦ (hℓ T j).2)
       have hupd : update η (tvWeights (fun _ ↦ η) ℓ T) (ℓ T) = tvWeights (fun _ ↦ η) ℓ (T + 1) := by
         funext j
-        simp only [update, tvWeights, cumLoss_succ, Pi.add_apply]
+        simp only [update, tvWeights, cumLoss_succ_eq, Pi.add_apply]
         rw [← Real.exp_add]
         ring_nf
       rw [hupd] at hstep
@@ -509,12 +527,15 @@ theorem forecasterLoss_le_of_const (hn : 0 < n) {D : Set E} (loss : E → Y → 
   nlinarith
 
 /-- **Regret of the exponentially weighted average forecaster tuned to the best expert's loss.**
-Let $N \ge 2$ be a number of experts, let $\mathcal{D}$ be a convex set in a real vector space,
-and let $\ell$ be a loss with values in $[0, 1]$ on $\mathcal{D} \times \mathcal{Y}$ that is convex
-in its first argument on $\mathcal{D}$. Fix $n$ rounds of expert predictions in $\mathcal{D}$ and
-outcomes, and an expert $i$ whose loss $L = L_{i,n}$ over these rounds is positive. Run the
-exponentially weighted average forecaster with the constant rate
-$\eta = \ln\big(1 + \sqrt{2 \ln N / L}\big)$. Then its loss over the $n$ rounds satisfies
+Let $N \ge 2$ be a number of experts, let $\mathcal{D}$ be a convex set in a real vector space $E$,
+let $\mathcal{Y}$ be a set of outcomes, and let $\ell : E \times \mathcal{Y} \to \mathbb{R}$ be a
+loss with values in $[0, 1]$ on $\mathcal{D} \times \mathcal{Y}$ that is convex in its first
+argument on $\mathcal{D}$. Fix $n$ rounds of expert predictions $f_{t,i} \in \mathcal{D}$ and
+outcomes $y_t \in \mathcal{Y}$, and an expert $i$ whose loss
+$L = \sum_{t=0}^{n-1} \ell(f_{t,i}, y_t)$ over these rounds is positive. Run the exponentially
+weighted average forecaster with the constant rate $\eta = \ln\big(1 + \sqrt{2 \ln N / L}\big)$.
+Then the loss $\hat L_n = \sum_{t=0}^{n-1} \ell(\hat p_t, y_t)$ of its predictions $\hat p_t$
+satisfies
 $$\hat L_n \le L + \sqrt{2 L \ln N} + \ln N.$$
 
 Source: [N. Cesa-Bianchi and G. Lugosi, *Prediction, Learning, and Games* (Section 2.4,
