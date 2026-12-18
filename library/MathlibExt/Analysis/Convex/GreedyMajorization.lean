@@ -45,8 +45,8 @@ and bounds `∑ i ∈ s, max (x i - r) 0` by `q * (M - r)`. For `r = 0` and `r =
 * `ConvexOn.sum_le_mul_add_of_sum_eq`: the bound `∑ i ∈ s, f (x i) ≤ q * f M + f r`.
 * `StrictConvexOn.sum_eq_mul_add_iff_of_sum_eq`: its equality case.
 * `MathlibExt.GreedyMajorization.eq_greedy_of_card`: an antitone nonnegative sequence that
-  vanishes from `N` on, sums to `q * p 0 + r` below `N`, and takes only the values `0`, `r` and
-  `p 0 > 0`, `q` times the last, is the greedy vector `(p 0, …, p 0, r, 0, …)`.
+  vanishes from `N` on, sums to `q * p 0 + r` below `N` with `0 ≤ r`, and takes only the values
+  `0`, `r` and `p 0 > 0`, `q` times the last, is the greedy vector `(p 0, …, p 0, r, 0, …)`.
 
 ## References
 
@@ -376,7 +376,8 @@ theorem StrictConvexOn.sum_eq_mul_add_iff_of_sum_eq {f : ℝ → ℝ} {M r : ℝ
 namespace MathlibExt.GreedyMajorization
 
 /-- A sum over a sequence that vanishes from `N` on, of a function that vanishes at `0`, is
-its sum over `range N`. -/
+its sum over `range N`. This is Mathlib's `finsum_eq_sum_of_support_subset` for the finset
+`range N`, which contains the support of `g ∘ p`. -/
 theorem finsum_comp_eq_sum_range {p : ℕ → ℝ} {N : ℕ} (hN : ∀ i, N ≤ i → p i = 0)
     (g : ℝ → ℝ) (hg : g 0 = 0) : ∑ᶠ i, g (p i) = ∑ i ∈ range N, g (p i) := by
   apply finsum_eq_sum_of_support_subset
@@ -386,12 +387,16 @@ theorem finsum_comp_eq_sum_range {p : ℕ → ℝ} {N : ℕ} (hN : ∀ i, N ≤ 
   by_contra h
   exact hi (by rw [hN i (not_lt.1 h), hg])
 
-/-- A sum over a sequence that vanishes from `N` on is its sum over `range N`. -/
+/-- A sum over a sequence that vanishes from `N` on is its sum over `range N`. This is
+Mathlib's `finsum_eq_sum_of_support_subset` for the finset `range N`, which contains the support
+of `p`; the proof takes `g = id` in `finsum_comp_eq_sum_range`. -/
 theorem finsum_eq_sum_range {p : ℕ → ℝ} {N : ℕ} (hN : ∀ i, N ≤ i → p i = 0) :
     ∑ᶠ i, p i = ∑ i ∈ range N, p i :=
   finsum_comp_eq_sum_range hN id rfl
 
-/-- A sequence with finite support vanishes from some index on. -/
+/-- A sequence with finite support vanishes from some index on. This is Mathlib's
+`Set.Finite.bddAbove` for `Function.support p`: an upper bound `B` of the support gives the index
+`B + 1`, also when the support is empty. -/
 theorem exists_forall_le_eq_zero_of_support_finite {p : ℕ → ℝ}
     (hfin : (Function.support p).Finite) :
     ∃ N, ∀ i, N ≤ i → p i = 0 := by
@@ -402,8 +407,8 @@ theorem exists_forall_le_eq_zero_of_support_finite {p : ℕ → ℝ}
   omega
 
 /-- An antitone nonnegative vector, vanishing from `N` on and with sum `q * p 0 + r` over
-`range N`, whose terms below `N` are `0`, `r` or `p 0` with exactly `q` of them equal to
-`p 0 > 0`, is the greedy vector `(p 0, …, p 0, r, 0, …)`. -/
+`range N`, where `0 ≤ r`, whose terms below `N` are `0`, `r` or `p 0` with exactly `q` of them
+equal to `p 0 > 0`, is the greedy vector `(p 0, …, p 0, r, 0, …)`. -/
 theorem eq_greedy_of_card {p : ℕ → ℝ} {N q : ℕ} {r : ℝ} (hp : ∀ i, 0 ≤ p i)
     (hanti : Antitone p) (hN : ∀ i, N ≤ i → p i = 0) (hsum : ∑ i ∈ range N, p i = q * p 0 + r)
     (hM : 0 < p 0) (hr0 : 0 ≤ r)
