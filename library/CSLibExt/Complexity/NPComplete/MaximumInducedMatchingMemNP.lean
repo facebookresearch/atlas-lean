@@ -1,0 +1,575 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# MAXIMUM INDUCED MATCHING belongs to NP
+
+Source:
+L. J. Stockmeyer and V. V. Vazirani, "NP-completeness of some generalizations of the maximum
+matching problem", Information Processing Letters 15 (1982), 14-19; K. Cameron, "Induced
+matchings", Discrete Applied Mathematics 24 (1989), 97-102 (NP-completeness for bipartite
+graphs, polynomial for chordal graphs).
+-/
+module
+
+public import CSLibExt.Complexity.NPComplete.MaximumInducedMatchingDefs
+public import CSLibExt.Computability.Complexity.Defs
+import CSLibExt.Complexity.KeyTheorems.PHCollapse
+import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNatPair
+import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import MathlibExt.Computability.TuringMachine.Iteration
+
+/-!
+# MAXIMUM INDUCED MATCHING belongs to NP
+
+A certificate is a list `M` of edges, the matching. The check `check i M` asks that the instance
+`(n, E, K)` is well formed, that `M` has no repeated entries and lists only edges of `E`, that
+`K ≤ |M|`, and that no edge of `E` joins an endpoint of one edge of `M` to an endpoint of a
+different edge of `M`. Applied to an edge of `M` itself, the last condition also says that two
+different edges of `M` share no endpoint, so the check does not test that separately.
+
+* `check_sound`, `check_complete`: a passing certificate gives a well-formed instance and an
+  induced matching of at least `K` edges, the edges of `E` that `M` lists, in the order of `E`;
+  and a well-formed instance with such a matching passes the certificate of the matching, which
+  has at most `8 |x|` bits on an encoding `x` of the instance (`length_certificate_le`).
+* `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
+  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
+  it to `check`. The test that a list has no repeated entries compares each entry with the entries
+  after it, a loop of this module (`nodupStep`) that is the bounded iteration
+  (`MetaMathlibExt.ComplexityTheory.IsPolyTime.iterate`) of a step built from the maps of
+  `FrameLoop`.
+* `maximumInducedMatching_mem_NP`: MAXIMUM INDUCED MATCHING belongs to NP.
+-/
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.MaximumInducedMatching
+
+open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
+open Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding.StreamScan (polyAppend)
+open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
+open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
+
+/-! ### The check on decoded instances -/
+
+/-- The certificate: the edges of an induced matching. -/
+private abbrev Certificate := List (ℕ × ℕ)
+
+-- The edge `e` joins an endpoint of `e₁` to an endpoint of `e₂`.
+private def joins (e e₁ e₂ : ℕ × ℕ) : Bool :=
+  (decide (e.1 = e₁.1) || decide (e.1 = e₁.2)) && (decide (e.2 = e₂.1) || decide (e.2 = e₂.2)) ||
+    (decide (e.2 = e₁.1) || decide (e.2 = e₁.2)) && (decide (e.1 = e₂.1) || decide (e.1 = e₂.2))
+
+/-- The check of a certificate against a decoded instance `(n, E, K)`: every edge of `E` has
+endpoints below `n` that differ and does not occur reversed in `E`, neither `E` nor `M` has
+repeated entries, every edge of `M` is an edge of `E`, `K ≤ |M|`, and no edge of `E` joins an
+endpoint of one edge of `M` to an endpoint of a different edge of `M`. -/
+private def check (i : MaximumInducedMatchingInstance) (M : Certificate) : Bool :=
+  (i.2.1.all fun e => decide (e.1 < i.1) && decide (e.2 < i.1) && !decide (e.1 = e.2) &&
+      !decide ((e.2, e.1) ∈ i.2.1)) &&
+    decide i.2.1.Nodup && decide M.Nodup && (M.all fun e => decide (e ∈ i.2.1)) &&
+    decide (i.2.2 ≤ M.length) &&
+    i.2.1.all fun e => M.all fun e₁ => M.all fun e₂ => decide (e₁ = e₂) || !joins e e₁ e₂
+
+private theorem joins_iff {e e₁ e₂ : ℕ × ℕ} : joins e e₁ e₂ = true ↔
+    ((e.1 = e₁.1 ∨ e.1 = e₁.2) ∧ (e.2 = e₂.1 ∨ e.2 = e₂.2) ∨
+      (e.2 = e₁.1 ∨ e.2 = e₁.2) ∧ (e.1 = e₂.1 ∨ e.1 = e₂.2)) := by
+  simp [joins]
+
+/-- **Soundness.** A passing certificate gives a well-formed instance with an induced matching of
+at least `K` edges: the edges of `E` that `M` lists, in the order of `E`. -/
+private theorem check_sound {i : MaximumInducedMatchingInstance} {M : Certificate}
+    (h : check i M = true) : WellFormed i ∧ MaximumInducedMatchingFeasible i := by
+  classical
+  obtain ⟨n, E, K⟩ := i
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true,
+    Bool.not_eq_true', decide_eq_false_iff_not] at h
+  obtain ⟨⟨⟨⟨⟨hedge, hE⟩, hM⟩, hsub⟩, hK⟩, hind⟩ := h
+  refine ⟨⟨hE, fun e he => ?_⟩, E.filter (fun f => decide (f ∈ M)), List.filter_sublist, ?_, ?_,
+    ?_⟩
+  · obtain ⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩ := hedge e he
+    exact ⟨h₁, h₂, h₃, h₄⟩
+  · -- the filtered list has the elements of `M`, without repetitions, so its length is `|M|`
+    have hperm : (E.filter fun f => decide (f ∈ M)).Perm M := by
+      refine (List.perm_ext_iff_of_nodup (hE.sublist List.filter_sublist) hM).mpr fun a => ?_
+      simp only [List.mem_filter, decide_eq_true_eq]
+      exact ⟨fun h => h.2, fun h => ⟨hsub a h, h⟩⟩
+    rw [hperm.length_eq]
+    exact hK
+  · -- the induced condition at the edge `e₁` itself: `e₁` meets `e₂` in no endpoint
+    intro e₁ he₁ e₂ he₂ hne
+    simp only [List.mem_filter, decide_eq_true_eq] at he₁ he₂
+    rcases hind e₁ he₁.1 e₁ he₁.2 e₂ he₂.2 with h | h
+    · exact absurd h hne
+    · have hj : ¬ ((e₁.1 = e₁.1 ∨ e₁.1 = e₁.2) ∧ (e₁.2 = e₂.1 ∨ e₁.2 = e₂.2) ∨
+          (e₁.2 = e₁.1 ∨ e₁.2 = e₁.2) ∧ (e₁.1 = e₂.1 ∨ e₁.1 = e₂.2)) := fun hj =>
+        absurd (joins_iff.mpr hj) (by simp [h])
+      refine ⟨?_, ?_, ?_, ?_⟩ <;> intro heq <;> exact hj (by tauto)
+  · intro e he e₁ he₁ e₂ he₂ hne
+    simp only [List.mem_filter, decide_eq_true_eq] at he₁ he₂
+    rcases hind e he e₁ he₁.2 e₂ he₂.2 with h | h
+    · exact absurd h hne
+    · exact fun hj => absurd (joins_iff.mpr hj) (by simp [h])
+
+/-- **Completeness.** A well-formed instance with an induced matching of at least `K` edges passes
+the certificate of the matching. -/
+private theorem check_complete {i : MaximumInducedMatchingInstance} (hw : WellFormed i)
+    {M : List (ℕ × ℕ)} (hsub : M.Sublist i.2.1) (hK : i.2.2 ≤ M.length)
+    (hind : ∀ e ∈ i.2.1, ∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁ ≠ e₂ →
+      ¬ ((e.1 = e₁.1 ∨ e.1 = e₁.2) ∧ (e.2 = e₂.1 ∨ e.2 = e₂.2) ∨
+        (e.2 = e₁.1 ∨ e.2 = e₁.2) ∧ (e.1 = e₂.1 ∨ e.1 = e₂.2))) :
+    check i M = true := by
+  obtain ⟨n, E, K⟩ := i
+  obtain ⟨hE, hedge⟩ := hw
+  simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true,
+    Bool.not_eq_true', decide_eq_false_iff_not]
+  refine ⟨⟨⟨⟨⟨fun e he => ?_, hE⟩, hE.sublist hsub⟩, fun e he => hsub.subset he⟩, hK⟩,
+    fun e he e₁ he₁ e₂ he₂ => ?_⟩
+  · obtain ⟨h₁, h₂, h₃, h₄⟩ := hedge e he
+    exact ⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩
+  · by_cases hne : e₁ = e₂
+    · exact Or.inl hne
+    · right
+      cases hj : joins e e₁ e₂
+      · rfl
+      · exact absurd (joins_iff.mp hj) (hind e he e₁ he₁ e₂ he₂ hne)
+
+/-! ### The check on raw bit strings -/
+
+-- A raw pair `delimit u ++ v` is read through its two fields, the payloads `u` and `v`.
+
+-- The raw pairs `a` and `b` are equal.
+private def pairEqRaw (a b : List Bool) : Bool :=
+  decide (decodeNat (firstFrame a) = decodeNat (firstFrame b)) &&
+    decide (decodeNat (afterFrame a) = decodeNat (afterFrame b))
+
+-- The raw pair `f` is the reverse of the raw pair `e`.
+private def revEqRaw (e f : List Bool) : Bool :=
+  decide (decodeNat (afterFrame e) = decodeNat (firstFrame f)) &&
+    decide (decodeNat (firstFrame e) = decodeNat (afterFrame f))
+
+-- An edge `e`, read on `delimit N ++ E`: its endpoints are below `n`, they differ, and its reverse
+-- is not in `E`.
+private def edgeOkRaw (c e : List Bool) : Bool :=
+  decide (decodeNat (firstFrame e) < decodeNat (firstFrame c)) &&
+    decide (decodeNat (afterFrame e) < decodeNat (firstFrame c)) &&
+    !decide (decodeNat (firstFrame e) = decodeNat (afterFrame e)) &&
+    !anyF revEqRaw e (afterFrame c)
+
+-- The raw edge `e` joins an endpoint of `e₁` to an endpoint of `e₂`.
+private def joinsRaw (e e₁ e₂ : List Bool) : Bool :=
+  (decide (decodeNat (firstFrame e) = decodeNat (firstFrame e₁)) ||
+      decide (decodeNat (firstFrame e) = decodeNat (afterFrame e₁))) &&
+    (decide (decodeNat (afterFrame e) = decodeNat (firstFrame e₂)) ||
+      decide (decodeNat (afterFrame e) = decodeNat (afterFrame e₂))) ||
+  (decide (decodeNat (afterFrame e) = decodeNat (firstFrame e₁)) ||
+      decide (decodeNat (afterFrame e) = decodeNat (afterFrame e₁))) &&
+    (decide (decodeNat (firstFrame e) = decodeNat (firstFrame e₂)) ||
+      decide (decodeNat (firstFrame e) = decodeNat (afterFrame e₂)))
+
+-- An edge `m` of the certificate is an edge of `E`, read on `delimit E ++ m`.
+private def memRaw (E m : List Bool) : Bool := anyF pairEqRaw m E
+
+-- The innermost test of the induced condition, on `delimit (delimit e ++ e₁) ++ e₂`.
+private def ind₃ (c e₂ : List Bool) : Bool :=
+  pairEqRaw (afterFrame c) e₂ || !joinsRaw (firstFrame c) (afterFrame c) e₂
+
+-- The induced condition for `e` and `e₁` and every edge of the certificate `M`, on
+-- `delimit (delimit e ++ M) ++ e₁`.
+private def ind₂ (c e₁ : List Bool) : Bool :=
+  allF ind₃ (delimit (firstFrame c) ++ e₁) (afterFrame c)
+
+-- The induced condition for `e` and every two edges of `M`, on `delimit M ++ e`.
+private def ind₁ (M e : List Bool) : Bool := allF ind₂ (delimit e ++ M) M
+
+/-! ### Testing a raw list for repeated entries -/
+
+-- One step of the repetition test, on the state `delimit [v] ++ S`: the verdict so far and the
+-- raw list still to read. It clears the verdict when the first entry of `S` occurs again later in
+-- `S`, and drops that entry; once `S` is used up it stays put.
+private def nodupStep (s : List Bool) : List Bool :=
+  delimit [(firstFrame s).headD false &&
+      !anyF pairEqRaw (firstFrame (afterFrame s)) (afterFrame (afterFrame s))] ++
+    afterFrame (afterFrame s)
+
+-- The repetition test on the frames of a raw list, one frame against the frames after it.
+private def nodupFrames : List (List Bool) → Bool
+  | [] => true
+  | b :: bs => !bs.any (pairEqRaw b) && nodupFrames bs
+
+private theorem anyF_frames (P : List Bool → List Bool → Bool) (c : List Bool)
+    (bs : List (List Bool)) : anyF P c (bs.map delimit).flatten = bs.any (P c) := by
+  simp [anyF, undelimitBlocks_flatten_delimit]
+
+-- The frame of a lone self-delimiting form, with nothing after it.
+@[simp] private theorem firstFrame_delimit_only (p : List Bool) : firstFrame (delimit p) = p := by
+  simpa using firstFrame_delimit p []
+
+@[simp] private theorem afterFrame_delimit_only (p : List Bool) : afterFrame (delimit p) = [] := by
+  simpa using afterFrame_delimit p []
+
+private theorem nodupStep_iterate : ∀ (bs : List (List Bool)) (v : Bool) (k : ℕ), bs.length ≤ k →
+    nodupStep^[k] (delimit [v] ++ (bs.map delimit).flatten) = delimit [v && nodupFrames bs]
+  | [], v, k, _ => by
+    simp only [List.map_nil, List.flatten_nil, List.append_nil, nodupFrames, Bool.and_true]
+    induction k with
+    | zero => rfl
+    | succ k ih =>
+      rw [Function.iterate_succ_apply]
+      have hs : nodupStep (delimit [v]) = delimit [v] := by
+        have h0 : anyF pairEqRaw [] [] = false := rfl
+        simp [nodupStep, h0]
+      rw [hs, ih (by simp)]
+  | b :: bs, v, k, hk => by
+    obtain ⟨k, rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by simp at hk; omega⟩
+    rw [Function.iterate_succ_apply]
+    have hs : nodupStep (delimit [v] ++ ((b :: bs).map delimit).flatten) =
+        delimit [v && !bs.any (pairEqRaw b)] ++ (bs.map delimit).flatten := by
+      simp [nodupStep, anyF_frames]
+    rw [hs, nodupStep_iterate bs _ k (by simpa using hk)]
+    simp only [nodupFrames, Bool.and_assoc]
+
+-- The repetition test on a raw list `S`.
+private def nodupRaw (S : List Bool) : Bool :=
+  (firstFrame (nodupStep^[(bitEncode (delimit [true] ++ S)).length + 1]
+    (delimit [true] ++ S))).headD false
+
+private theorem nodupRaw_frames (bs : List (List Bool)) :
+    nodupRaw (bs.map delimit).flatten = nodupFrames bs := by
+  rw [nodupRaw, nodupStep_iterate]
+  · simp
+  · have := length_le_length_flatten_delimit bs
+    rw [length_bitEncode_bits]
+    simp only [List.length_append, length_delimit]
+    omega
+
+private theorem length_nodupStep (s : List Bool) : (nodupStep s).length ≤ s.length + 3 := by
+  have h₁ := length_frames s
+  have h₂ := length_frames (afterFrame s)
+  simp only [nodupStep, List.length_append, length_delimit, List.length_cons, List.length_nil]
+  omega
+
+/-! ### The raw check reads the decoded instance -/
+
+private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ} (h : bitDecode (α := ℕ) p = some n) :
+    decodeNat p = n :=
+  Option.some.inj h
+
+-- Testing a pair against each entry of a list tests membership.
+private theorem any_decide_eq_eq (a : ℕ × ℕ) (l : List (ℕ × ℕ)) :
+    (l.any fun f => decide (a = f)) = decide (a ∈ l) := by
+  induction l with
+  | nil => rfl
+  | cons b l ih => simp [ih]
+
+-- A list without repetitions: its head does not occur in its tail, which has no repetitions.
+private theorem decide_nodup_cons (a : ℕ × ℕ) (l : List (ℕ × ℕ)) :
+    decide ((a :: l).Nodup) = (!decide (a ∈ l) && decide l.Nodup) := by
+  simp [List.nodup_cons]
+
+-- A raw list that decodes is the list of the frames of its entries.
+private theorem frames_of_decodeList {α : Type} [BitstringEncoding α] {x : List Bool}
+    {as : List α} (h : bitDecode (α := List α) x = some as) :
+    ∃ bs : List (List Bool), x = (bs.map delimit).flatten ∧
+      List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs as := by
+  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
+  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
+  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
+    List.mapM_eq_some_iff_forall₂.mp hm⟩
+
+private theorem pairEqRaw_eq {a b : List Bool} {x y : ℕ × ℕ} (ha : bitDecode a = some x)
+    (hb : bitDecode b = some y) : pairEqRaw a b = decide (x = y) := by
+  obtain ⟨ha₁, ha₂⟩ := decode_pair_fields ha
+  obtain ⟨hb₁, hb₂⟩ := decode_pair_fields hb
+  simp only [pairEqRaw, decodeNat_eq_of_decode ha₁, decodeNat_eq_of_decode ha₂,
+    decodeNat_eq_of_decode hb₁, decodeNat_eq_of_decode hb₂, Prod.ext_iff, Bool.decide_and]
+
+private theorem nodupRaw_eq {S : List Bool} {l : List (ℕ × ℕ)} (h : bitDecode S = some l) :
+    nodupRaw S = decide l.Nodup := by
+  obtain ⟨bs, rfl, hf⟩ := frames_of_decodeList h
+  rw [nodupRaw_frames]
+  clear h
+  induction hf with
+  | nil => simp [nodupFrames]
+  | @cons b a bs l hba hrest ih =>
+    rw [nodupFrames, ih, decide_nodup_cons, ← any_decide_eq_eq]
+    congr 2
+    clear ih
+    induction hrest with
+    | nil => rfl
+    | cons hb' _ ih' => simp only [List.any_cons, pairEqRaw_eq hba hb', ih']
+
+private theorem edgeOkRaw_eq {N Er b : List Bool} {n : ℕ} {E : List (ℕ × ℕ)} {e : ℕ × ℕ}
+    (hN : bitDecode (α := ℕ) N = some n) (hE : bitDecode Er = some E) (hb : bitDecode b = some e) :
+    edgeOkRaw (delimit N ++ Er) b = (decide (e.1 < n) && decide (e.2 < n) && !decide (e.1 = e.2) &&
+      !decide ((e.2, e.1) ∈ E)) := by
+  obtain ⟨hb₁, hb₂⟩ := decode_pair_fields hb
+  simp only [edgeOkRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode hN,
+    decodeNat_eq_of_decode hb₁, decodeNat_eq_of_decode hb₂]
+  rw [anyF_decode (Q := fun f => decide ((e.2, e.1) = f)) hE, any_decide_eq_eq]
+  intro f y hf
+  obtain ⟨hf₁, hf₂⟩ := decode_pair_fields hf
+  simp only [revEqRaw, decodeNat_eq_of_decode hf₁, decodeNat_eq_of_decode hf₂,
+    decodeNat_eq_of_decode hb₁, decodeNat_eq_of_decode hb₂, Prod.ext_iff, Bool.decide_and]
+
+private theorem joinsRaw_eq {a b c : List Bool} {e e₁ e₂ : ℕ × ℕ} (ha : bitDecode a = some e)
+    (hb : bitDecode b = some e₁) (hc : bitDecode c = some e₂) : joinsRaw a b c = joins e e₁ e₂ := by
+  obtain ⟨ha₁, ha₂⟩ := decode_pair_fields ha
+  obtain ⟨hb₁, hb₂⟩ := decode_pair_fields hb
+  obtain ⟨hc₁, hc₂⟩ := decode_pair_fields hc
+  simp only [joinsRaw, joins, decodeNat_eq_of_decode ha₁, decodeNat_eq_of_decode ha₂,
+    decodeNat_eq_of_decode hb₁, decodeNat_eq_of_decode hb₂, decodeNat_eq_of_decode hc₁,
+    decodeNat_eq_of_decode hc₂]
+
+private theorem ind₂_eq {a Mr b : List Bool} {e e₁ : ℕ × ℕ} {M : List (ℕ × ℕ)}
+    (ha : bitDecode a = some e) (hM : bitDecode Mr = some M) (hb : bitDecode b = some e₁) :
+    ind₂ (delimit a ++ Mr) b = M.all fun e₂ => decide (e₁ = e₂) || !joins e e₁ e₂ := by
+  rw [ind₂, firstFrame_delimit, afterFrame_delimit, allF_decode hM]
+  intro c e₂ hc
+  rw [ind₃, firstFrame_delimit, afterFrame_delimit, pairEqRaw_eq hb hc, joinsRaw_eq ha hb hc]
+
+private theorem ind₁_eq {Mr a : List Bool} {e : ℕ × ℕ} {M : List (ℕ × ℕ)}
+    (hM : bitDecode Mr = some M) (ha : bitDecode a = some e) :
+    ind₁ Mr a = M.all fun e₁ => M.all fun e₂ => decide (e₁ = e₂) || !joins e e₁ e₂ := by
+  rw [ind₁, allF_decode hM]
+  intro b e₁ hb
+  exact ind₂_eq ha hM hb
+
+-- The check on a raw instance `x = delimit N ++ delimit E ++ K` and a raw certificate `w`. The
+-- frame `delimit [false]` put in front of `w` encodes the pair `(0, 0)`, so that `K` is compared
+-- with the number of edges of `w` plus one.
+private def checkRaw (x w : List Bool) : Bool :=
+  allF edgeOkRaw (delimit (firstFrame x) ++ firstFrame (afterFrame x))
+      (firstFrame (afterFrame x)) &&
+    nodupRaw (firstFrame (afterFrame x)) && nodupRaw w &&
+    allF memRaw (firstFrame (afterFrame x)) w &&
+    frameLt (afterFrame (afterFrame x)) (delimit [false] ++ w) &&
+    allF ind₁ w (firstFrame (afterFrame x))
+
+/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
+private def verify (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := MaximumInducedMatchingInstance) q.1).isSome &&
+    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
+
+/-- On a decoded instance and certificate, the raw check is the check. -/
+private theorem checkRaw_eq {x w : List Bool} {i : MaximumInducedMatchingInstance}
+    {M : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some M) :
+    checkRaw x w = check i M := by
+  obtain ⟨n, E, K⟩ := i
+  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
+  obtain ⟨hE, hK⟩ := decode_pair_fields hx₁
+  have h₁ : allF edgeOkRaw (delimit (firstFrame x) ++ firstFrame (afterFrame x))
+      (firstFrame (afterFrame x)) = E.all fun e => decide (e.1 < n) && decide (e.2 < n) &&
+        !decide (e.1 = e.2) && !decide ((e.2, e.1) ∈ E) := by
+    rw [allF_decode hE]
+    intro b e hb
+    exact edgeOkRaw_eq hN hE hb
+  have h₄ : allF memRaw (firstFrame (afterFrame x)) w = M.all fun e => decide (e ∈ E) := by
+    rw [allF_decode hw]
+    intro b e hb
+    rw [memRaw, anyF_decode hE (Q := fun f => decide (e = f)), any_decide_eq_eq]
+    intro c f hc
+    exact pairEqRaw_eq hb hc
+  have h₅ : frameLt (afterFrame (afterFrame x)) (delimit [false] ++ w) = decide (K ≤ M.length) := by
+    obtain ⟨bs, hbs, hf⟩ := frames_of_decodeList hw
+    have he : delimit [false] ++ w = (([false] :: bs).map delimit).flatten := by
+      rw [hbs]
+      rfl
+    rw [he]
+    simp only [frameLt, undelimitBlocks_flatten_delimit, decodeNat_eq_of_decode hK,
+      List.length_cons, hf.length_eq]
+    simp
+  have h₆ : allF ind₁ w (firstFrame (afterFrame x)) =
+      E.all fun e => M.all fun e₁ => M.all fun e₂ => decide (e₁ = e₂) || !joins e e₁ e₂ := by
+    rw [allF_decode hE]
+    intro b e hb
+    exact ind₁_eq hw hb
+  simp only [checkRaw, check, h₁, nodupRaw_eq hE, nodupRaw_eq hw, h₄, h₅, h₆]
+
+private theorem verify_of_decode {x w : List Bool} {i : MaximumInducedMatchingInstance}
+    {M : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some M) :
+    verify (x, w) = check i M := by
+  simp [verify, hx, hw, checkRaw_eq hx hw]
+
+private theorem verify_of_decode_none_left {x : List Bool}
+    (hx : bitDecode (α := MaximumInducedMatchingInstance) x = none) (w : List Bool) :
+    verify (x, w) = false := by
+  simp [verify, hx]
+
+private theorem verify_of_decode_none_right {w : List Bool}
+    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
+  simp [verify, hw]
+
+/-! ### The verifier is polynomial-time -/
+
+private theorem polyRawId : IsPolyTime (fun x : List Bool => x) :=
+  ⟨Turing.idComputableInPolyTime bitEncode⟩
+
+-- A Boolean written as a one-bit string.
+private theorem polyBitOf {g : List Bool → Bool} (hg : IsPolyTime g) :
+    IsPolyTime fun x => [g x] := by
+  have h := polyIte hg (polyConst [true]) (polyConst [false])
+  convert h using 2 with x
+  cases g x <;> rfl
+
+private theorem polyPairEqRaw {a b : List Bool → List Bool} (ha : IsPolyTime a)
+    (hb : IsPolyTime b) : IsPolyTime fun s => pairEqRaw (a s) (b s) :=
+  combine Bool.and (polyNatEq (ha.comp polyFirstFrame) (hb.comp polyFirstFrame))
+    (polyNatEq (ha.comp polyAfterFrame) (hb.comp polyAfterFrame))
+
+private theorem polyNodupStep : IsPolyTime nodupStep := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  have hany : IsPolyTime fun s => anyF pairEqRaw (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) :=
+    polyAnyF (polyPairEqRaw hF hA) (hA.comp hF) (hA.comp hA)
+  exact polyPack (polyBitOf (combine Bool.and (polyHead hF) (polyNotB hany))) (hA.comp hA)
+
+private theorem polyNodupRaw : IsPolyTime nodupRaw := by
+  have h := IsPolyTime.iterate polyNodupStep 9 (fun s => by
+    rw [length_bitEncode_bits, length_bitEncode_bits]
+    have := length_nodupStep s
+    omega)
+  exact polyHead (((polyPack (polyConst [true]) polyRawId).comp h).comp polyFirstFrame)
+
+private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
+    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  have hRev : IsPolyTime fun s => revEqRaw (firstFrame s) (afterFrame s) :=
+    combine Bool.and (polyNatEq (hF.comp hA) (hA.comp hF)) (polyNatEq (hF.comp hF) (hA.comp hA))
+  have hEdge : IsPolyTime fun s => edgeOkRaw (firstFrame s) (afterFrame s) :=
+    combine Bool.and (combine Bool.and (combine Bool.and
+      (polyNatLt (hA.comp hF) (hF.comp hF)) (polyNatLt (hA.comp hA) (hF.comp hF)))
+      (polyNotB (polyNatEq (hA.comp hF) (hA.comp hA))))
+      (polyNotB (polyAnyF hRev hA (hF.comp hA)))
+  have hMem : IsPolyTime fun s => memRaw (firstFrame s) (afterFrame s) :=
+    polyAnyF (polyPairEqRaw hF hA) hA hF
+  have hJoins {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
+      (hc : IsPolyTime c) : IsPolyTime fun s => joinsRaw (a s) (b s) (c s) :=
+    combine Bool.or
+      (combine Bool.and
+        (combine Bool.or (polyNatEq (ha.comp hF) (hb.comp hF))
+          (polyNatEq (ha.comp hF) (hb.comp hA)))
+        (combine Bool.or (polyNatEq (ha.comp hA) (hc.comp hF))
+          (polyNatEq (ha.comp hA) (hc.comp hA))))
+      (combine Bool.and
+        (combine Bool.or (polyNatEq (ha.comp hA) (hb.comp hF))
+          (polyNatEq (ha.comp hA) (hb.comp hA)))
+        (combine Bool.or (polyNatEq (ha.comp hF) (hc.comp hF))
+          (polyNatEq (ha.comp hF) (hc.comp hA))))
+  have hInd₃ : IsPolyTime fun s => ind₃ (firstFrame s) (afterFrame s) :=
+    combine Bool.or (polyPairEqRaw (hF.comp hA) hA)
+      (polyNotB (hJoins (hF.comp hF) (hF.comp hA) hA))
+  have hInd₂ : IsPolyTime fun s => ind₂ (firstFrame s) (afterFrame s) :=
+    polyAllF hInd₃ (polyPack (hF.comp hF) hA) (hF.comp hA)
+  have hInd₁ : IsPolyTime fun s => ind₁ (firstFrame s) (afterFrame s) :=
+    polyAllF hInd₂ (polyPack hA hF) hF
+  have hN := hX.comp hF
+  have hE := (hX.comp hA).comp hF
+  have hK := (hX.comp hA).comp hA
+  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
+    (polyAllF hEdge (polyPack hN hE) hE) (hE.comp polyNodupRaw)) (hW.comp polyNodupRaw))
+    (polyAllF hMem hE hW)) (polyFrameLt hK (polyAppend (polyConst (delimit [false])) hW)))
+    (polyAllF hInd₁ hW hE)
+
+private theorem polyVerify : IsPolyTime verify := by
+  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
+    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
+  have hX := polyFirstFrame.comp hu
+  have hW := polyAfterFrame.comp hu
+  have hinst : PolyDecodable MaximumInducedMatchingInstance :=
+    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
+      polyDecodable_nat)
+  have hcert : PolyDecodable Certificate :=
+    polyDecodable_list (polyDecodable_prod polyDecodable_nat polyDecodable_nat)
+  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
+  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
+  obtain ⟨x, w⟩ := q
+  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
+  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
+    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+
+/-! ### The certificate is short -/
+
+-- A list of pairs is encoded in twice as many bits as its first components and once as many as
+-- its second components.
+private theorem length_encode_pairs (l : List (ℕ × ℕ)) :
+    (bitEncode l).length =
+      2 * (bitEncode (l.map Prod.fst)).length + (bitEncode (l.map Prod.snd)).length := by
+  induction l with
+  | nil => rfl
+  | cons a l ih =>
+    change (delimit (delimit (bitEncode a.1) ++ bitEncode a.2) ++ bitEncode l).length =
+      2 * (delimit (bitEncode a.1) ++ bitEncode (l.map Prod.fst)).length +
+        (delimit (bitEncode a.2) ++ bitEncode (l.map Prod.snd)).length
+    simp only [List.length_append, length_delimit] at ih ⊢
+    omega
+
+private theorem length_encode_cons (a : ℕ × ℕ) (l : List (ℕ × ℕ)) :
+    (bitEncode (a :: l)).length = 2 * (bitEncode a).length + 1 + (bitEncode l).length := by
+  change (delimit (bitEncode a) ++ bitEncode l).length = _
+  simp only [List.length_append, length_delimit]
+
+private theorem length_encode_le_of_sublist {l₁ l₂ : List (ℕ × ℕ)} (h : l₁.Sublist l₂) :
+    (bitEncode l₁).length ≤ (bitEncode l₂).length := by
+  induction h with
+  | slnil => exact le_rfl
+  | cons a _ ih =>
+    rw [length_encode_cons]
+    omega
+  | cons_cons a _ ih =>
+    rw [length_encode_cons, length_encode_cons]
+    omega
+
+/-- **The certificate is short.** An induced matching, a sublist of the edge list, is encoded in at
+most `8 |x|` bits on an encoding `x` of the instance. -/
+private theorem length_certificate_le {x : List Bool} {i : MaximumInducedMatchingInstance}
+    (hx : bitDecode x = some i) {M : List (ℕ × ℕ)} (hsub : M.Sublist i.2.1) :
+    (bitEncode M).length ≤ 8 * x.length := by
+  obtain ⟨n, E, K⟩ := i
+  obtain ⟨-, hx₁⟩ := decode_pair_fields hx
+  obtain ⟨hE, -⟩ := decode_pair_fields hx₁
+  have hp := Cslib.Complexity.PolynomialEncoding.ListNatPair.projection_length_le hE
+  have h₁ := length_frames (afterFrame x)
+  have h₂ := length_afterFrame_le x
+  have h₃ := length_encode_le_of_sublist hsub
+  rw [length_encode_pairs E] at h₃
+  omega
+
+/-- **MAXIMUM INDUCED MATCHING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem maximumInducedMatching_mem_NP :
+    maximumInducedMatchingDec ∈ Cslib.Complexity.NP := by
+  classical
+  refine ⟨Polynomial.C 8 * Polynomial.X, verify, polyVerify, fun x => ?_⟩
+  cases hx : bitDecode (α := MaximumInducedMatchingInstance) x with
+  | none =>
+    simp [maximumInducedMatchingDec, hx, verify_of_decode_none_left hx]
+  | some i =>
+    simp only [maximumInducedMatchingDec, hx, decide_eq_true_eq]
+    constructor
+    · rintro ⟨hw, M, hsub, hK, -, hind⟩
+      refine ⟨bitEncode M, ?_, ?_⟩
+      · simpa using length_certificate_le hx hsub
+      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
+        exact check_complete hw hsub hK hind
+    · rintro ⟨w, -, hv⟩
+      cases hw : bitDecode (α := Certificate) w with
+      | none => simp [verify_of_decode_none_right hw] at hv
+      | some M =>
+        rw [verify_of_decode hx hw] at hv
+        exact check_sound hv
+
+end MetaMathlibExt.Complexity.NPComplete.MaximumInducedMatching
+
