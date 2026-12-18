@@ -6,10 +6,9 @@ AND, OR, NOT and $\mathrm{MOD}_m$ gates.
 
 **Theorem (Razborov, Smolensky).** For distinct primes $p$ and $q$, $\mathrm{MOD}_p \notin \mathsf{ACC}^0(q)$.
 
-For $p = 2$ and $q = 3$ the proof gives a quantitative bound. A depth-$h$ circuit with $\mathrm{MOD}_3$ gates and $S$ gates agrees with a polynomial over
-$\mathbb{F}_3$ of degree $(2\ell)^h$ on all but an $S/2^\ell$ fraction of the inputs. No polynomial of degree $\sqrt n$ over $\mathbb{F}_3$ agrees with parity on more than
-a $\frac{49}{50}$ fraction of the inputs. Taking $2\ell = n^{1/(2d)}$ for depth $d$, every depth-$d$ circuit with $\mathrm{MOD}_3$ gates computing parity on $n$ bits has
-$2^{\Omega(n^{1/(2d)})}$ gates.
+## Remarks
+
+The source's claims beyond the statement above. For parity versus $\mathsf{AC}^0[3]$, the [polynomial approximation bound](razborovsmolensky-polynomial-approximation-of.md) gives a polynomial of degree at most $(2\ell)^d$ with disagreement at most $S2^{-\ell}$ for a circuit of depth $d$ and size $S$. For sufficiently large $n$, degree at most $\sqrt n$ forces disagreement with parity on at least $1/50$ of the $n$-bit inputs. With $\ell=\lfloor n^{1/(2d)}/2\rfloor$, any depth-$d$ circuit computing parity therefore needs $2^{\Omega(n^{1/(2d)})}$ gates for fixed $d$ (Arora and Barak, Section 13.2, proof of Theorem 13.5).
 
 ## Sources
 
