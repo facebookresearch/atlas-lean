@@ -10,11 +10,12 @@ LICENSE file in the root directory of this source tree.
 # CONJUNCTIVE QUERY CONTAINMENT belongs to NP
 
 Source:
-A. K. Chandra and P. M. Merlin, "Optimal implementation of conjunctive queries in relational
-data bases", Proceedings of the 9th Annual ACM Symposium on Theory of Computing (STOC 1977),
-77-90, doi:10.1145/800105.803397 (not read; unverified);
 S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley (1995),
-Theorem 6.2.10(a) (not read; unverified).
+Section 6.2, Theorem 6.2.10(a), pp. 120-121 (containment of tableau queries is NP-complete,
+also for single-relation typed tableau queries without constants; Bibliographic Notes, p. 135,
+credit Theorem 6.2.10 to A. K. Chandra and P. M. Merlin, "Optimal implementation of conjunctive
+queries in relational data bases", Proceedings of the 9th Annual ACM Symposium on Theory of
+Computing (STOC 1977), 77-90, doi:10.1145/800105.803397 (not read; unverified)).
 -/
 module
 
@@ -56,11 +57,12 @@ The pair-list certificate pattern (`Certificate`, `consistentRaw`, `pairEqRaw`, 
   it to `check`.
 * `conjunctiveQueryContainment_mem_NP`: CONJUNCTIVE QUERY CONTAINMENT belongs to NP.
 
-Source: A. K. Chandra and P. M. Merlin, "Optimal implementation of conjunctive queries in
-relational data bases", Proceedings of the 9th Annual ACM Symposium on Theory of Computing
-(STOC 1977), 77-90, doi:10.1145/800105.803397 (not read; unverified); S. Abiteboul, R. Hull and
-V. Vianu, *Foundations of Databases*, Addison-Wesley (1995), Theorem 6.2.10(a)
-(not read; unverified).
+Source: S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley (1995),
+Section 6.2, Theorem 6.2.10(a), pp. 120-121 (containment of tableau queries is NP-complete,
+also for single-relation typed tableau queries without constants; Bibliographic Notes, p. 135,
+credit Theorem 6.2.10 to A. K. Chandra and P. M. Merlin, "Optimal implementation of conjunctive
+queries in relational data bases", Proceedings of the 9th Annual ACM Symposium on Theory of
+Computing (STOC 1977), 77-90, doi:10.1145/800105.803397 (not read; unverified)).
 -/
 
 @[expose] public section
@@ -550,7 +552,9 @@ private theorem length_encode_pairs_le (T : Certificate) (a b : ℕ)
     (h : ∀ p ∈ T, p.1.size ≤ a ∧ p.2.size ≤ b) :
     (bitEncode T).length ≤ T.length * (4 * a + 2 * b + 3) := by
   induction T with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
+  | nil =>
+    change (0 : ℕ) ≤ _
+    exact Nat.zero_le _
   | cons p T ih =>
     have hp := h p (by simp)
     have hT := ih fun q hq => h q (by simp [hq])
