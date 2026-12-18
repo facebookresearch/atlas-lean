@@ -37,7 +37,7 @@ girth at least `9` (no cycle of length less than `9`), and a positive integer `K
 QUESTION: does `G` contain a set `S` of pairwise non-adjacent vertices with `|S| ≤ K` such that
 every vertex of `G` is in `S` or adjacent to a vertex of `S`?
 
-This is the restriction of INDEPENDENT DOMINATING SET (`IndependentDominatingSetWanted`) to the
+This is the restriction of INDEPENDENT DOMINATING SET (`IndependentDominatingSetDefs`) to the
 ISGCI class gc_1226, bipartite ∩ girth >= 9 ∩ maximum degree 3 ∩ planar. The instance type, the
 graph and the question are the parent's
 (`IndependentDominatingSet.IndependentDominatingSetInstance`,
