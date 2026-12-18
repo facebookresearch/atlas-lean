@@ -31,3 +31,15 @@
 - [Two rounds with a perfect expert](regret-eq.md)
 - [Regret le](regret-le.md)
 - [No pathwise guarantee for one random draw](realized-gt.md)
+
+## Time-varying learning rates and small losses
+
+Cesa-Bianchi and Lugosi's exponentially weighted average forecaster predicts a weighted mean of the experts'
+predictions for any convex loss. With learning rates that decrease like $1/\sqrt{t}$ its regret bound holds for every
+horizon at once, and with a rate tuned to the best expert's loss its regret is small when that loss is small.
+
+- [Exponentially weighted average forecaster with time-varying learning rates](exponentially-weighted-average-forecaster.md)
+- [Log-ratio of exponential sums at two rates](log-ratio-of-exponential-sums-at-two-rates.md)
+- [Regret of the exponentially weighted average forecaster with rates $\sqrt{8 \ln N / t}$](regret-of-the-exponentially-weighted-forecaster-with-time-varying-rates.md)
+- [Loss bound of the exponentially weighted average forecaster in terms of the best expert's loss](loss-bound-of-the-exponentially-weighted-forecaster-in-terms-of-the-best-loss.md)
+- [Regret of the exponentially weighted average forecaster tuned to the best expert's loss](regret-of-the-exponentially-weighted-forecaster-tuned-to-the-best-loss.md)
