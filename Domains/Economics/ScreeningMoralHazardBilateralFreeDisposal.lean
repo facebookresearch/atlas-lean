@@ -37,11 +37,12 @@ are absent.
 The two efforts are `false` (low, `e = 0`) and `true` (high, `e = 1`). A type's incremental
 expected payment `∑_i (p^θ_{1,i} - p^θ_{0,i}) g_i` under a vector `g` is the payment gain
 `paymentGain M.prob θ true false g`, and the weak order is a relation `r` with `r θ θ'` read as
-`θ ⪰ θ'`. The single contract scales the contract `w*` of the least working type `θ*` by the
-factor `α ∈ [0, 1]` at which `θ*`'s incentive to work binds (`α = 0` when `θ*`'s incremental
-cost is not positive), and is `0` when no type works: every type then pays no more at its old
-effort, every working type still works, and a type that starts working raises the principal's
-payoff, since `x - αw*` is nondecreasing.
+`θ ⪰ θ'`. The single contract scales the contract `w*` of the least working type `θ*` by a
+factor `α ∈ [0, 1]` (`α = 0` when `θ*`'s incremental cost is not positive): `θ*`'s incentive to
+work then binds when that cost is nonnegative and is slack when it is negative. The single
+contract is `0` when no type works. Every type then pays no more at its old effort, every working
+type still works, and a type that starts working does not lower the principal's payoff, by
+assumption 3, since `x - αw*` is nondecreasing.
 
 ## References
 
@@ -192,7 +193,8 @@ theorem bilateral_free_disposal_single_contract_dominance [TopologicalSpace Θ]
       (fun θ h => absurd (h.symm.trans (hnone θ)) (by decide)) θ
     simp only [Pi.zero_apply, mul_zero, sum_const_zero]
     exact sum_nonneg fun i _ => mul_nonneg (M.prob_nonneg _ _ _) (m.limitedLiability θ i)
-  · -- `θs` is a least working type: scale its contract until its incentive to work binds.
+  · -- `θs` is a least working type: scale its contract until its incentive to work binds, or
+    -- by `0` when its incremental cost is negative, where that incentive is slack.
     obtain ⟨hws, hws_net⟩ := hbfd θs
     set ws := m.contract θs with hws_def
     set a := paymentGain M.prob θs true false ws with ha_def
